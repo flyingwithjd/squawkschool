@@ -1,9 +1,9 @@
-import {paceFlight,pathTools} from "./motion.js?v=32027c5e6d";
-import {pavement} from "./pavement.js?v=32027c5e6d";
-import {populateValley} from "./valley.js?v=32027c5e6d";
+import {paceFlight,pathTools} from "./motion.js?v=275de93dad";
+import {pavement} from "./pavement.js?v=275de93dad";
+import {populateValley} from "./valley.js?v=275de93dad";
 // One follow camera tracks the student and nearby radio traffic.
 import * as THREE from "three";
-import { buildAircraftModel } from "./aircraft-models.js?v=32027c5e6d";
+import { buildAircraftModel } from "./aircraft-models.js?v=275de93dad";
 
 const BG = 0x0a0b0e;
 // Dusk palette (Squawk School Dark Ink). Fog colour = the horizon haze so the ground, the
@@ -505,7 +505,7 @@ function buildAirportGeometry(airport, glows, lighting) {
     const pad = new THREE.Mesh(
       new THREE.PlaneGeometry(ap.w, ap.h),
       new THREE.MeshStandardMaterial({
-        color: ap.nonMovement ? 0x161922 : 0x1b1f2a,
+        color: ap.nonMovement ? 0x161922 : 0x202938,
         roughness: 0.9,
         metalness: 0.05,
       })
@@ -530,6 +530,7 @@ function buildAirportGeometry(airport, glows, lighting) {
       ag.add(pool);
     }
 
+    if(ap.id==="runup")continue; // No seam across the bay entrance.
     const pts = [
       new THREE.Vector3(-ap.w / 2, 0.06, -ap.h / 2),
       new THREE.Vector3(ap.w / 2, 0.06, -ap.h / 2),
@@ -565,6 +566,12 @@ function buildAirportGeometry(airport, glows, lighting) {
 
   // Batch the turn fillets and marking ribbons into one draw per material.
   const layout=pavement(airport);
+  function edgeLight(x,z){
+    const marker=new THREE.Mesh(blueMarkerGeo,blueMarkerMat);
+    marker.position.set(x,.45,z);
+    root.add(marker,makeLight(glows.blue,x,1.05,z,3,.68));
+  }
+  for(const [x,z] of layout.bayLights)edgeLight(x,z);
   const batches={asphalt:[],white:[],yellow:[],edge:[]};
   function triangle(batch,a,b,c,y) {
     for(const p of [a,b,c])batches[batch].push(p[0],y,p[1]);
@@ -633,10 +640,7 @@ function buildAirportGeometry(airport, glows, lighting) {
           const lx = px + (dz / len) * off;
           const lz = pz + (-dx / len) * off;
           if (pointNearAnyRunway(lx, lz)) continue;
-          const m = new THREE.Mesh(blueMarkerGeo, blueMarkerMat);
-          m.position.set(lx, 0.45, lz);
-          root.add(m);
-          root.add(makeLight(glows.blue, lx, 1.05, lz, 3.0, 0.68));
+          edgeLight(lx,lz);
         }
       }
     }
@@ -1152,19 +1156,14 @@ export function createAirportScene(container, airport, weather = null) {
     const nodes = nodeIds.map((id) => airport.nodes[id]).filter(Boolean);
     if (nodes.length < 2) return;
 
-    const lifted = nodes.map((n) => ({
-      x: n.x,
-      y: n.ground ? 0.55 : Math.max(0.55, n.y || 0),
-      z: n.z,
-      ground:n.ground,hdg:n.hdg,onRunway:n.onRunway,lineUp:n.lineUp,via:n.via,
-    }));
-    const curve = buildFlightCurve(buildShapedWaypoints(lifted[0],lifted.slice(1)));
+    const curve = buildFlightCurve(buildShapedWaypoints(nodes[0],nodes.slice(1)));
     if (!curve) return;
 
     routeGroup = new THREE.Group();
+    routeGroup.position.y = .28;
     routeCurve = curve;
     const isAir = nodes.some((n) => !n.ground);
-    const segs = Math.min(160, Math.max(48, Math.round(curve.getLength() / 6)));
+    const segs = clamp(Math.ceil(curve.getLength() / (isAir ? 4 : 1.5)),48,480);
     const tube = new THREE.Mesh(
       new THREE.TubeGeometry(curve, segs, .14, 5, false),
       new THREE.MeshBasicMaterial({ color: ACC_BRIGHT, transparent: true, opacity: 0.58, depthWrite: false })
@@ -1262,6 +1261,12 @@ export function createAirportScene(container, airport, weather = null) {
       radioWaves.group.position.set(0, 1.8, 0);
       wrap.add(radioWaves.group);
 
+      // A taxiway can be used in either direction. Orient newly spawned
+      // traffic along its actual outbound segment before it becomes visible.
+      const first=typeof t.path?.[0]==="string"?airport.nodes[t.path[0]]:t.path?.[0];
+      if(pose.ground && first?.ground && !airport.nodes[t.nodeId]?.bay){
+        pose.hdg=vecToHdg(first.x-pose.x,first.z-pose.z,pose.hdg);
+      }
       const st = {
         x: pose.x,
         y: pose.y,
@@ -1294,6 +1299,14 @@ export function createAirportScene(container, airport, weather = null) {
     }
   }
 
+  // Recover the pad geometry for departures, including resumed lessons
+  // and other aircraft restored from saved coordinates.
+  function startWaypoint(st) {
+    const pad=airport.nodes.runup;
+    const bay=st.onGround && pad && Math.hypot(st.x-pad.x,st.z-pad.z)<.1 ? pad.bay : null;
+    return {x:st.x,y:st.y,z:st.z,hdg:st.hdg,ground:st.onGround,bay};
+  }
+
   function animateTraffic(moves = [], { onDone = null } = {}) {
     const valid = (moves || []).filter((m) => m && m.id && Array.isArray(m.path) && m.path.length);
     if (!valid.length) {
@@ -1313,13 +1326,7 @@ export function createAirportScene(container, airport, weather = null) {
       const targetNodes = mv.path.map((id) => (typeof id === "string" ? airport.nodes[id] : id)).filter(Boolean);
       if (!targetNodes.length) continue;
 
-      const startWp = {
-        x: tr.state.x,
-        y: tr.state.y,
-        z: tr.state.z,
-        hdg: tr.state.hdg,
-        ground: tr.state.onGround,
-      };
+      const startWp = startWaypoint(tr.state);
       const shaped = buildShapedWaypoints(startWp, targetNodes);
       const curve = buildFlightCurve(shaped);
       if (!curve) {
@@ -1338,7 +1345,14 @@ export function createAirportScene(container, airport, weather = null) {
       const endsGround = Boolean(targetNodes[targetNodes.length - 1].ground);
       const isTakeoff = startsGround && !endsGround;
       const isLanding = !startsGround && endsGround;
-      const dur = mv.durationMs || clamp(len * (startsGround && endsGround ? 20 : 10.5), 3800, 7400);
+      const minimum = mv.durationMs || clamp(len * (startsGround && endsGround ? 20 : 10.5), 3800, 7400);
+      const pace=paceFlight(curve,minimum,startsGround && endsGround,{traffic:true});
+      // If the student is following another arrival, let the whole leg
+      // unfold together so the student never freezes in midair waiting
+      // for a traffic animation to finish. Keep ground holds independent.
+      if(onDone && activeAnim && !state.onGround && !activeAnim.elapsed){
+        activeAnim.dur=Math.max(activeAnim.dur,pace.dur);
+      }
 
       remaining++;
       tr.anim = {
@@ -1349,7 +1363,7 @@ export function createAirportScene(container, airport, weather = null) {
         isPureGround:startsGround && endsGround,
         len,
         t0: performance.now(),
-        ...paceFlight(curve,dur,startsGround && endsGround),
+        ...pace,
         removeOnDone: Boolean(mv.removeOnDone),
         onDone: doneOne,
       };
@@ -1398,7 +1412,7 @@ export function createAirportScene(container, airport, weather = null) {
   const camPos = new THREE.Vector3(0, 22, 40);
   const camLook = new THREE.Vector3(0, 2, 0);
   let camSnapped = false;
-  let followYaw=0;
+  let followYaw=0,watchBlend=0,watchAngle=0;
   let camDolly = null;
 
   function startCameraDolly(dur = 1350, lift = 22) {
@@ -1502,6 +1516,7 @@ export function createAirportScene(container, airport, weather = null) {
     state.steer = 0;
     state.moving = false;
     state.animProgress = 0;
+    watchBlend=watchAngle=0;
     state.onGround = Boolean(n.ground);
     state.departing = Boolean(n.ground) || /^(go_around|upwind|dep_|cross)/.test(nodeId);
     beamMesh.visible = state.onGround;
@@ -1517,7 +1532,7 @@ export function createAirportScene(container, airport, weather = null) {
       return;
     }
 
-    const startWp = { x: state.x, y: state.y, z: state.z, hdg: state.hdg, ground: state.onGround };
+    const startWp = startWaypoint(state);
     const shapedWps = buildShapedWaypoints(startWp, targetNodes);
     const curve = buildFlightCurve(shapedWps);
     if (!curve) {
@@ -1668,12 +1683,14 @@ export function createAirportScene(container, airport, weather = null) {
     const aheadHdg = vecToHdg(tmpTanAhead.x, tmpTanAhead.z, tanHdg);
     const turnDelta = angleDiffDeg(recentHdg, aheadHdg);
 
+    const ground=tmpPos.y<.08;
     const end=anim.lastNode.hdg??tanHdg;
-    const blend=smootherstep((uRaw-.80)/.2)*(1-smootherstep((Math.abs(angleDiffDeg(tanHdg,end))-12)/18));
+    // The taxi curve already ends on its tangent. Pulling the nose toward
+    // a checkpoint's nominal heading can cut the last part of the turn.
+    const blend=ground?0:smootherstep((uRaw-.80)/.2)*(1-smootherstep((Math.abs(angleDiffDeg(tanHdg,end))-12)/18));
     const desired=lerpAngleDeg(tanHdg,end,blend);
     const hdgDiff=angleDiffDeg(st.hdg,desired);
-    const ground=tmpPos.y<.08;
-    const rate=(ground?98:68)*dt;
+    const rate=(ground?54:68)*dt;
     st.hdg=(st.hdg+clamp(hdgDiff*(1-Math.exp(-13*dt)),-rate,rate)+360)%360;
     if(st.steer!=null)st.steer+=(clamp(-turnDelta*.012,-.28,.28)-st.steer)*(1-Math.exp(-6*dt));
     st.onGround=ground;
@@ -1873,17 +1890,33 @@ export function createAirportScene(container, airport, weather = null) {
       const pattern=smootherstep(state.y/14)*(1-smootherstep((Math.hypot(state.x-center.x,state.z-center.z)-530)/310));
       const orbit=108*phase*(1.14-.14*phase)*pattern;
       const taxiView=activeAnim?.isTouchAndGo ? 0 : activeAnim?.isLanding ? smootherstep((state.animProgress-.77)/.23) : 1;
-      const lateral=18*taxiView*(1-climb)*(1-smootherstep(Math.abs(state.steer)*6))*(1-smootherstep((state.y+state.animProgress*(activeAnim?.isTakeoff?12:0))/5));
-      const offset=orbit+lateral;
+      const lateral=12*taxiView*(1-climb)*(1-smootherstep((state.y+state.animProgress*(activeAnim?.isTakeoff?12:0))/5));
+      // Stay behind the student while holding short. Pan gently with the
+      // arrival through the narrow part of the view, then return to center.
+      const visitor=state.onGround && !activeAnim && !reduceMotion.matches &&
+        aiTraffic.find(t=>t.visible && t.anim?.isLanding && t.role!=="ambient");
+      let weight=0,bearing=0;
+      if(visitor){
+        const dx=visitor.state.x-state.x,dz=visitor.state.z-state.z;
+        const ahead=dir.x*dx+dir.z*dz;
+        if(ahead>0){
+          weight=1-smootherstep((Math.hypot(dx,dz)-65)/95);
+          bearing=clamp(angleDiffDeg(state.hdg,vecToHdg(dx,dz))*.65,-31,31);
+        }
+      }
+      const ease=1-Math.exp(-2.8*dt);
+      watchBlend+=(weight-watchBlend)*ease;
+      watchAngle+=(weight*bearing-watchAngle)*ease;
+      const offset=orbit+lateral*(1-watchBlend)+watchAngle;
       const desiredYaw=state.hdg+offset;
-      const yawStep=(state.onGround?95:62)*dt;
+      const yawStep=(state.onGround?58:62)*dt;
       // Bound the orbit as well as the airframe. At a runway overflight
       // the bearing can change by 180 degrees in just a handful of frames.
       followYaw=camSnapped && !camDolly
         ? (followYaw+clamp(angleDiffDeg(followYaw,desiredYaw),-yawStep,yawStep)+360)%360
         : desiredYaw;
       const axis=hdgToVec(followYaw);
-      const back=Math.max(18.8+5*climb,16/Math.max(.45,camera.aspect));
+      const back=Math.max(18.8+5*climb,16/Math.max(.45,camera.aspect))+watchBlend*9;
       const tilt=.33+.25*pattern*phase+.05*climb;
       const lead=back*(.55-.18*pattern);
       targetCamPos.set(state.x-axis.x*back,state.y+1.2+back*tilt,state.z-axis.z*back);

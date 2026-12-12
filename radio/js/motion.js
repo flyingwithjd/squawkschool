@@ -1,11 +1,11 @@
-import {LEAD_RADIUS} from "./pavement.js?v=32027c5e6d";
+import {LEAD_RADIUS,TAXI_RADIUS,bayLane} from "./pavement.js?v=275de93dad";
 // Plan speed against distance once per leg. A time-compressed straight can
 // run quickly, but the same groundspeed through a taxi corner looks like a skid.
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 const delta=(a,b)=>((b-a+540)%360)-180;
 const angle=(p,q)=>Math.atan2(q.x-p.x,p.z-q.z)*180/Math.PI;
 
-export function paceFlight(curve,minimumMs,groundOnly=false) {
+export function paceFlight(curve,minimumMs,groundOnly=false,{traffic=false}={}) {
   const length=curve.getLength();
   const count=clamp(Math.ceil(length/.65),80,3000);
   const ds=length/count, points=curve.getSpacedPoints(count);
@@ -19,18 +19,41 @@ export function paceFlight(curve,minimumMs,groundOnly=false) {
     const span=Math.max(1,Math.round((p.y<1?1.8:6)/ds));
     return angle(at(i-span),at(i+span));
   });
+  // The airfield is drawn at a much larger scale than the surrounding
+  // circuit. Budget time for the close pass, flare and rollout even when
+  // the scenario requests a whole landing in just a few seconds.
+  const touchdown=!groundOnly && points[0].y>1 ? points.findIndex(p=>p.y<.08) : -1;
+  const touchAndGo=touchdown>=0 && points[count].y>1;
+  // Scale a longer rollout (e.g. the jet exiting at Whiskey) separately
+  // from a light aircraft crossing the threshold just ahead of the student.
+  const passSpeed=clamp((count-touchdown)*ds*.075,21,36);
+  const rollLimit=touchAndGo?118:90;
+  const rollAccel=traffic?23:touchAndGo?85:55;
+  function trafficLimit(i){
+    if(groundOnly)return 32;
+    if(touchdown>=0){
+      const distance=(i-touchdown)*ds;
+      if(distance<0)return passSpeed+Math.max(0,-distance-95)*.32;
+      if(!touchAndGo)return Math.max(17,passSpeed-distance*.022);
+      return passSpeed+distance*.35; // touch and go
+    }
+    return points[i].y<1 ? 76 : 160;
+  }
   const speeds=points.map((p,i)=>{
     const ground=p.y<1, span=Math.max(1,Math.round((ground?3:10)/ds));
     const first=Math.max(0,i-span),last=Math.min(count,i+span);
     const wide=Math.abs(delta(heading[first],heading[last]))/((last-first)*ds);
     const local=Math.abs(delta(angle(at(i-1),p),angle(p,at(i+1))))/ds;
     const bend=i>0&&i<count?Math.max(wide,local*.87):wide;
-    const straight=groundOnly?95:ground?118:clamp(length*.32,125,260);
-    return clamp((ground?66:turnRate)/Math.max(bend,.01),ground?5:12,straight);
+    const straight=groundOnly?54:ground?rollLimit:clamp(length*.32,125,260);
+    const limit=traffic?Math.min(trafficLimit(i),straight):straight;
+    return clamp((ground?42:turnRate)/Math.max(bend,.01),ground?2:12,limit);
   });
   // Bound acceleration in both directions so braking starts before a turn.
-  speeds[0]=speeds[count]=0;
-  const accel=i=>groundOnly?68:points[i].y<1?85:airborneAccel;
+  // A visitor on final is already moving at the start of the shot.
+  if(!traffic || touchdown<0)speeds[0]=0;
+  speeds[count]=0;
+  const accel=i=>groundOnly?32:points[i].y<1?rollAccel:airborneAccel;
   for(let i=1;i<count;i++)speeds[i]=Math.min(speeds[i],Math.sqrt(speeds[i-1]**2+2*accel(i)*ds));
   for(let i=count-1;i>0;i--)speeds[i]=Math.min(speeds[i],Math.sqrt(speeds[i+1]**2+2*accel(i)*ds));
   const time=[0];
@@ -116,9 +139,6 @@ export function coursePlan(nodes){
 }
 
 export function pathTools(THREE){
-  const hdgToVec=hdg=>new THREE.Vector3(Math.sin(hdg*Math.PI/180),0,-Math.cos(hdg*Math.PI/180));
-  const vecToHdg=(dx,dz)=>Math.atan2(dx,-dz)*180/Math.PI;
-  const angleDiffDeg=delta;
   function buildFlightCurve(waypoints) {
     // Ease into and out of the leg along the nose vector.
     const pts=[];
@@ -134,7 +154,8 @@ export function pathTools(THREE){
       const line=pts[next].clone().sub(pts[index]);
       const length=Math.hypot(line.x,line.z);
       if(length<18) return null;
-      const direction=hdgToVec(node.hdg).multiplyScalar(sign);
+      const dir=unit(node.hdg);
+      const direction=new THREE.Vector3(dir.x*sign,0,dir.z*sign);
       const alignment=line.dot(direction)/length;
       if(alignment<.05 || alignment>.99999 || nodes[next].arc) return null;
       const distance=Math.min(90,length*.36);
@@ -151,8 +172,13 @@ export function pathTools(THREE){
     const controls=[pts[0]];
     for(let i=1;i<pts.length;i++){
       const a=pts[i-1],b=pts[i],len=a.distanceTo(b);
-      const reach=(a.y<1&&b.y<1)?12:140;
-      if(len>2*reach)controls.push(a.clone().lerp(b,reach/len),b.clone().lerp(a,reach/len));
+      const ground=a.y<1 && b.y<1;
+      // At the join between a long straight and a small arc, keep the
+      // two handles similar in length so the nose turns at a steady rate.
+      const from=ground?Math.min(12,pts[i-2]?.distanceTo(a)??12):140;
+      const to=ground?Math.min(12,pts[i+1]?.distanceTo(b)??12):140;
+      if(from<len*.5)controls.push(a.clone().lerp(b,from/len));
+      if(to<len*.5)controls.push(b.clone().lerp(a,to/len));
       controls.push(b);
     }
     const knots=controls.slice(1).map((q,i)=>q.clone().lerp(controls[i],.5));
@@ -168,80 +194,106 @@ export function pathTools(THREE){
     return curve;
   }
 
-  function buildShapedWaypoints(startWp, targetNodes) {
-    const rawWps = [startWp, ...targetNodes];
-    const shaped = [startWp];
-    for (let i = 1; i < rawWps.length; i++) {
-      const prev = rawWps[i - 1];
-      const cur = rawWps[i];
-      // Give a course reversal room to develop outside the pattern.
-      for(const point of cur.via||[])shaped.push({...point,y:cur.y,ground:false});
-      // Finish lining up tangent to the runway even when stopping to wait.
-      if (cur.lineUp && prev.ground && !prev.onRunway) {
-        const forward=hdgToVec(cur.hdg), r=LEAD_RADIUS;
-        const x=cur.x-forward.x*r, z=cur.z-forward.z*r;
-        const distance=Math.hypot(prev.x-x,prev.z-z);
-        if (distance>r) for(let j=0;j<5;j++) {
-          const angle=j*Math.PI/10, across=r*(1-Math.sin(angle))/distance;
-          const along=r*(1-Math.cos(angle));
+  return {buildFlightCurve,buildShapedWaypoints};
+}
+
+// Intersections of successive arc tangents. The first and last handles
+// lie on the two straights, including when the path stops on the runway.
+const quarter=Array.from({length:12},(_,i)=>{
+  const theta=(i+.5)*Math.PI/24,k=Math.cos(Math.PI/48);
+  return [1-Math.sin(theta)/k,1-Math.cos(theta)/k];
+});
+
+export function buildShapedWaypoints(startWp, targetNodes) {
+  const rawWps = [startWp, ...targetNodes];
+  const shaped = [startWp];
+  for (let i = 1; i < rawWps.length; i++) {
+    const prev = rawWps[i - 1];
+    const cur = rawWps[i];
+    if(prev.ground && cur.ground && prev!==cur) {
+      if(prev.bay){
+        shaped.push(...bayLane(prev,true));
+        shaped.at(-1).bayExit=true;
+      }
+      if(cur.bay)shaped.push(...bayLane(cur,false));
+    }
+    // Give a course reversal room to develop outside the pattern.
+    for(const point of cur.via||[])shaped.push({...point,y:cur.y,ground:false});
+    // Finish lining up tangent to the runway even when stopping to wait.
+    if (cur.lineUp && prev.ground && !prev.onRunway) {
+      const forward=unit(cur.hdg), r=LEAD_RADIUS;
+      const x=cur.x-forward.x*r, z=cur.z-forward.z*r;
+      const distance=Math.hypot(prev.x-x,prev.z-z);
+      if(distance>r){
+        for(const [a,b] of quarter){
+          const across=r*a/distance,along=r*b;
           shaped.push({...cur,x:x+(prev.x-x)*across+forward.x*along,
                               z:z+(prev.z-z)*across+forward.z*along});
         }
-      }
-      // Landing flare transition (from final or short_fin down to touchdown zone)
-      if ((prev.y || 0) >= 6 && cur.ground && cur.onRunway) {
-        shaped.push({
-          x: prev.x + (cur.x - prev.x) * 0.56,
-          y: Math.max(2.6, (prev.y || 0) * 0.26),
-          z: prev.z + (cur.z - prev.z) * 0.56,
-          hdg: cur.hdg,
-          ground: false,
-        });
-      }
-      // Takeoff / touch-and-go rotation transition
-      if (prev.ground && prev.onRunway && !cur.ground && (cur.y || 0) >= 20) {
-        shaped.push({
-          x: prev.x + (cur.x - prev.x) * 0.34,
-          y: 2.8,
-          z: prev.z + (cur.z - prev.z) * 0.34,
-          hdg: prev.hdg,
-          ground: false,
-        });
-      }
-      shaped.push(cur);
-    }
-    return roundCorners(coursePlan(shaped));
-  }
-
-  // Replace sharp airborne corners (e.g. base -> final) with a tangent fillet so the turn is a
-  // smooth arc instead of a sudden yaw at the waypoint.
-  function roundCorners(wps) {
-    if (wps.length < 3) return wps;
-    const out = [wps[0]];
-    for (let i = 1; i < wps.length - 1; i++) {
-      const a = wps[i - 1], c = wps[i], n = wps[i + 1];
-      if(a.arc || c.arc || n.arc){out.push(c);continue;}
-      const airborne = (c.y || 0) > 6 && (a.y || 0) > 6 && (n.y || 0) > 2;
-      const ix = c.x - a.x, iz = c.z - a.z, ox = n.x - c.x, oz = n.z - c.z;
-      const li = Math.hypot(ix, iz), lo = Math.hypot(ox, oz);
-      const taxi=a.ground && c.ground && n.ground;
-      if ((!airborne && !taxi) || li < 4 || lo < 4) { out.push(c); continue; }
-      const turn = Math.abs(angleDiffDeg(vecToHdg(ix, iz), vecToHdg(ox, oz)));
-      if (turn < (airborne?56:28)) { out.push(c); continue; }
-      const r = Math.min(li * 0.45, lo * 0.45, taxi?(c.onRunway?LEAD_RADIUS:8):64);
-      const yIn = (c.y || 0) + ((a.y || 0) - (c.y || 0)) * (r / li);
-      const yOut = (c.y || 0) + ((n.y || 0) - (c.y || 0)) * (r / lo);
-      // Sample a tangent quadratic fillet. Extra knots stop the long
-      // adjacent straights from pulling the turn outside the taxi pavement.
-      for(let j=0;j<=4;j++){
-        const u=j/4,a=(1-u)**2,b=u*u;
-        out.push({...c,x:c.x+r*(b*ox/lo-a*ix/li),z:c.z+r*(b*oz/lo-a*iz/li),
-          y:a*yIn+(1-a-b)*(c.y||0)+b*yOut});
+        // The next point supplies the tangent on a continuing takeoff.
+        if(rawWps[i+1]?.onRunway)continue;
       }
     }
-    out.push(wps[wps.length - 1]);
-    return out;
+    // Landing flare transition (from final or short_fin down to touchdown zone)
+    if ((prev.y || 0) >= 6 && cur.ground && cur.onRunway) {
+      shaped.push({
+        x: prev.x + (cur.x - prev.x) * 0.56,
+        y: Math.max(2.6, (prev.y || 0) * 0.26),
+        z: prev.z + (cur.z - prev.z) * 0.56,
+        hdg: cur.hdg,
+        ground: false,
+      });
+    }
+    // Takeoff / touch-and-go rotation transition
+    if (prev.ground && prev.onRunway && !cur.ground && (cur.y || 0) >= 20) {
+      shaped.push({
+        x: prev.x + (cur.x - prev.x) * 0.34,
+        y: 2.8,
+        z: prev.z + (cur.z - prev.z) * 0.34,
+        hdg: prev.hdg,
+        ground: false,
+      });
+    }
+    shaped.push(cur);
   }
+  return roundCorners(coursePlan(shaped));
+}
 
-  return {buildFlightCurve,buildShapedWaypoints};
+// Replace intersection waypoints with tangent turns before fitting the spline.
+function roundCorners(wps) {
+  if (wps.length < 3) return wps;
+  const out = [wps[0]];
+  for (let i = 1; i < wps.length - 1; i++) {
+    const a = wps[i - 1], c = wps[i], n = wps[i + 1];
+    if(a.arc || c.arc || n.arc){out.push(c);continue;}
+    const airborne = (c.y || 0) > 6 && (a.y || 0) > 6 && (n.y || 0) > 2;
+    const ix = c.x - a.x, iz = c.z - a.z, ox = n.x - c.x, oz = n.z - c.z;
+    const li = Math.hypot(ix, iz), lo = Math.hypot(ox, oz);
+    const taxi=a.ground && c.ground && n.ground;
+    if ((!airborne && !taxi) || li < 4 || lo < 4) { out.push(c); continue; }
+    const turn = Math.abs(delta(angle(a,c),angle(c,n)));
+    if (turn < (airborne?56:28)) { out.push(c); continue; }
+    // Follow the same quarter circles as the painted intersections.
+    // Leave at least half of a short straight for a possible second bend.
+    if(taxi && Math.abs(turn-90)<1){
+      const r=Math.min(a.bayExit?li:li/2,lo/2,c.onRunway?LEAD_RADIUS:TAXI_RADIUS);
+      for(const [a,b] of quarter){
+        const back=r*a/li,forward=r*b/lo;
+        out.push({...c,x:c.x-back*ix+forward*ox,z:c.z-back*iz+forward*oz});
+      }
+      continue;
+    }
+    const r = Math.min(li*.45,lo*.45,taxi?TAXI_RADIUS:64);
+    const yIn = (c.y || 0) + ((a.y || 0) - (c.y || 0)) * (r / li);
+    const yOut = (c.y || 0) + ((n.y || 0) - (c.y || 0)) * (r / lo);
+    // Sample a tangent quadratic fillet. Extra knots stop the long
+    // adjacent straights from pulling the turn outside the taxi pavement.
+    for(let j=0;j<=4;j++){
+      const u=j/4,a=(1-u)**2,b=u*u;
+      out.push({...c,x:c.x+r*(b*ox/lo-a*ix/li),z:c.z+r*(b*oz/lo-a*iz/li),
+        y:a*yIn+(1-a-b)*(c.y||0)+b*yOut});
+    }
+  }
+  out.push(wps[wps.length - 1]);
+  return out;
 }

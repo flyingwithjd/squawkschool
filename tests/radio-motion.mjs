@@ -1,5 +1,6 @@
 import * as THREE from "../vendor/three/build/three.module.js";
 import {pathTools,paceFlight} from "../radio/js/motion.js";
+import {pavement} from "../radio/js/pavement.js";
 import {createAirport} from "../radio/data/airports.js";
 import assert from "node:assert/strict";
 
@@ -84,4 +85,74 @@ for(let n=1;n<=36;n++)for(const id of ["KSQF","KSQR"]){
   }
   if(id==="KSQR")assert.equal(nodes.dw_mid.hdg,nodes.extend_28r.hdg);
 }
-console.log("Taxi and circuit motion passed at seven orientations and finals on all 36 runways.");
+
+// Compare the *flown* spline against the airport paint instead of checking
+// just waypoints, which would miss excursions between intersections.
+function checkTaxi(airport,routes){
+  const {paint,taxi,blocked,bayLights}=pavement(airport);
+  const marks=paint.filter(p=>p.kind==="center"||p.kind==="turn").flatMap(({path})=>
+    path.slice(1).map(([x,z],i)=>{
+      const [a,b]=path[i],dx=x-a,dz=z-b;
+      return p=>{
+        const f=Math.max(0,Math.min(1,((p.x-a)*dx+(p.z-b)*dz)/(dx*dx+dz*dz)));
+        return (p.x-a-f*dx)**2+(p.z-b-f*dz)**2;
+      };
+    }));
+  const main=taxi[0],pad=airport.nodes.runup;
+  const center=(pad.x-main.x)*main.dx+(pad.z-main.z)*main.dz;
+  for(const d of [-pad.bay.reach,0,pad.bay.reach]){
+    assert.ok(blocked(main,center+d,1));
+    if(d<=0)assert.ok(!blocked(main,center+d,-1));
+  }
+  assert.equal(bayLights.length,3);
+  for(const route of routes){
+    const [start,...targets]=route.split(" ").map(key=>airport.nodes[key]);
+    const curve=buildFlightCurve(buildShapedWaypoints(start,targets));
+    const {dur,distance}=paceFlight(curve,3400,true);
+    const frames=Math.ceil(dur*.06);
+    let heading=start.hdg;
+    for(let i=0;i<=frames;i++){
+      const u=distance(i/frames),p=curve.getPointAt(u),v=curve.getTangentAt(u);
+      const next=Math.atan2(v.x,-v.z)*180/Math.PI;
+      assert.ok(Math.abs((next-heading+540)%360-180)<1.5,route+" abrupt change at "+i);
+      heading=next;
+      assert.ok(marks.some(d2=>d2(p)<.2**2),route+" off center at "+p.x+","+p.z);
+    }
+    assert.ok(Math.abs((targets.at(-1).hdg-heading+540)%360-180)<.25,route);
+  }
+}
+for(let n=1;n<=36;n++){
+  const tower=createAirport("KSQR",{tower:n}),field=createAirport("KSQF",{field:n});
+  checkTaxi(tower,[
+    "ramp_edge twy_b_w twy_b_join",
+    "twy_b_join twy_b_f twy_b_c twy_b_d twy_b_m hs_28r",
+    "ramp_edge twy_b_w twy_b_f twy_b_c twy_b_d runup",
+    "runup twy_b_m hs_28r",
+    "clear_f_s twy_a_f twy_a_c twy_a_d twy_a_m hs_28l"
+  ]);
+  checkTaxi(field,["twy_a_w twy_a_mid twy_a_a3 twy_a_e hs_30","runup twy_a_e hs_30"]);
+
+  // Watch from the hold line, including the original 4.2 second script.
+  for(const [airport,route,hold,ms] of [
+    [field,"short_fin rwy_30_td rwy_30_mid rwy_30_ex clear_mid","hs_30",4200],
+    [tower,"final_2mi short_fin rwy_28r_td rwy_28r_md rwy_28r_w twy_b_whiskey twy_b_w","hs_28r_f",5600]
+  ]){
+    const [start,...targets]=route.split(" ").map(key=>airport.nodes[key]);
+    const curve=buildFlightCurve(buildShapedWaypoints(start,targets));
+    const {dur,distance}=paceFlight(curve,ms,false,{traffic:true});
+    const h=airport.nodes[hold],rad=h.hdg*Math.PI/180;
+    let firstGround=0,visible=0,prev=0;
+    for(let t=0;t<=dur;t+=20){
+      const u=distance(t/dur),p=curve.getPointAt(u);
+      assert.ok(u>=prev && u<=1);
+      prev=u;
+      if(!firstGround && p.y<.08)firstGround=t;
+      // Count time in the central 40 units of the student's field of view.
+      if(Math.abs((p.x-h.x)*Math.cos(rad)+(p.z-h.z)*Math.sin(rad))<20)visible+=20;
+    }
+    assert.ok(firstGround>4000 && dur-firstGround>6000,route+" rushed landing");
+    assert.ok(visible>=1200,route+" crossed in "+visible+" ms");
+    assert.ok(curve.getPointAt(distance(1)).distanceTo(targets.at(-1))<.01);
+  }
+}
+console.log("Taxi centerlines, turn rates, traffic landings and circuit motion passed across all 36 runway settings.");

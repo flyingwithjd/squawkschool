@@ -1,6 +1,6 @@
 // Each random draw keeps its original teaching objective, but places it in a
 // longer sequence. The flight seed fixes the choices for Restart lesson.
-import {AIRPORTS} from "./airports.js?v=32027c5e6d";
+import {AIRPORTS} from "./airports.js?v=275de93dad";
 const pick=list=>list[Math.floor(Math.random()*list.length)];
 const check=(...keys)=>keys.map(k=>({label:k.split("|")[0],any:k.split("|"),critical:true}));
 const right={runway:"28R",runwayCritical:true};
@@ -130,7 +130,7 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
     const interruptions=["unfamiliar","intersection","give-way"];
     const stop=interruptions.includes(key)?key:pick([null,null,...interruptions]);
     part("taxi",true);
-    move("Check the diagram before moving.","Join Bravo",["ramp_edge","twy_b_w"]);
+    move("Check the diagram before moving.","Join Bravo",["ramp_edge","twy_b_w","twy_b_join"]);
     if(stop==="give-way")part(stop);
     else if(stop) {
       move("Continue on Bravo.","Stop at Foxtrot",["twy_b_f"]);
@@ -138,7 +138,7 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
     }
     if(stop)call("ground","The conflict is resolved. Read back the revised taxi instruction.","Runway 28R, taxi via Bravo Mike",
       {...right,taxiways:["B","M"],taxiCritical:true},"Runway 28R, cleared for takeoff","Runway 28R, taxi via Bravo Mike");
-    move("Finish your checks and taxi to Mike.","Hold short at Mike",[...(position==="twy_b_w"?["twy_b_f"]:[]),"twy_b_c","twy_b_d","runup","twy_b_m","hs_28r"],
+    move("Continue on Bravo and turn onto Mike.","Hold short at Mike",[...(position==="twy_b_join"?["twy_b_f"]:[]),"twy_b_c","twy_b_d","twy_b_m","hs_28r"],
       "Enter the runway","Taxi instructions stop at the hold line.");
     if(key==="blocked"||(!["short","lineup"].includes(key)&&Math.random()<.35)){
       call("tower","Switch to Tower. Report ready at Mike for Runway 28R.","holding short Runway 28R at Mike, ready for departure",

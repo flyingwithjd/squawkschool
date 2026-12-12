@@ -1,5 +1,5 @@
 // Share the lesson model and its off-screen render budget across both entry points.
-import { reduced } from "../core/util.js?v=32027c5e6d";
+import { reduced } from "../core/util.js?v=275de93dad";
 export async function mountHero172(host,compact=false) {
   const fig=document.createElement("figure");
   fig.className="hero172";
@@ -8,7 +8,7 @@ export async function mountHero172(host,compact=false) {
   host.append(fig);
   let S;
   try {
-    const {planeStage}=await import("../viz/planestage.js?v=32027c5e6d");
+    const {planeStage}=await import("../viz/planestage.js?v=275de93dad");
     if(!fig.isConnected)return;
     S=planeStage(stage,{view:{tg:[-3,4,0],az:-52,el:18,d:50},orbit:false,maxFps:compact?18:30,transparent:true});
   } catch {

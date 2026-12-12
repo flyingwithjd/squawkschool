@@ -1,6 +1,21 @@
 // Shared plan-view geometry in world coordinates. The training airports use
 // orthogonal intersections, rotated together with the runway selection.
-export const LEAD_RADIUS=12;
+export const LEAD_RADIUS=12, TAXI_RADIUS=8;
+
+// A through lane stays straight past the bay. Only an aircraft stopping
+// for checks follows its painted lead-in and lead-out, tangent at both ends.
+export function bayLane(node,exit) {
+  const {depth,reach}=node.bay;
+  const h=node.hdg*Math.PI/180,dx=Math.sin(h),dz=-Math.cos(h);
+  const lane=[];
+  for(let i=0;i<=20;i++){
+    const t=(exit?i:20-i)/20;
+    const along=(exit?1:-1)*(3+(reach-3)*t);
+    const across=depth*t*t*(3-2*t);
+    lane.push({x:node.x+dx*along-dz*across,z:node.z+dz*along+dx*across,y:0,ground:true});
+  }
+  return lane;
+}
 const EPS=.06; // airport coordinates are rounded to hundredths
 function strip([x,z,endX,endZ],width,runway=false) {
   const length=Math.hypot(endX-x,endZ-z);
@@ -24,7 +39,7 @@ const side=(s,other,direction)=>(s.dz*other.dx-s.dx*other.dz)*direction>0?1:0;
 export function pavement(airport) {
   const taxi=airport.taxiways.flatMap(t=>t.segments.map(seg=>strip(seg,t.width)));
   const runways=airport.runways.map(r=>strip([r.x1,r.z1,r.x2,r.z2],r.width,true));
-  const paint=[],corners=[],lines=[...taxi,...runways];
+  const paint=[],corners=[],bayLights=[],lines=[...taxi,...runways];
   for(const [i,a] of taxi.entries())for(const b of lines.slice(i+1)){
     if(Math.abs(a.dx*b.dx+a.dz*b.dz)>.001)continue;
     const ta=(b.x-a.x)*a.dx+(b.z-a.z)*a.dz;
@@ -33,7 +48,7 @@ export function pavement(airport) {
     const [x,z]=a.at(ta);
     const across=arms(a,ta),along=arms(b,tb);
     const offset=b.runway?1.25:0;
-    const radius=b.runway?LEAD_RADIUS:8;
+    const radius=b.runway?LEAD_RADIUS:TAXI_RADIUS;
     // A through route keeps its straight centerline. A terminating route
     // branches only toward the available pavement, never off the threshold.
     if(across.length===1)a.centers.push([ta-radius-offset,ta+radius+offset]);
@@ -58,6 +73,32 @@ export function pavement(airport) {
       paint.push({kind:b.runway?"lead":"turn",path});
     }
   }
+  const pad=airport.aprons.find(a=>a.id==="runup"),stop=airport.nodes.runup;
+  if(pad && stop?.bay){
+    const lane=[...bayLane(stop,false),stop,...bayLane(stop,true)];
+    paint.push({kind:"center",path:lane.map(p=>[p.x,p.z])});
+    // Open only the edge facing the apron, including its edge lights.
+    for(const s of taxi){
+      const t=(pad.x-s.x)*s.dx+(pad.z-s.z)*s.dz;
+      const offset=(pad.x-s.x)*s.dz-(pad.z-s.z)*s.dx;
+      if(t<pad.w/2 || t>s.length-pad.w/2 || Math.abs(offset)>pad.h/2)continue;
+      const sign=Math.sign(offset),half=pad.w/2;
+      s.gaps[sign>0?1:0].push([t-half,t+half]);
+      const edge=s.width/2-.45,outer=Math.abs(offset)+pad.h/2-.45;
+      const at=(along,out)=>s.at(t+along,sign*out);
+      // Wrap the edge stripe and lights around the outside of the bay.
+      const end=side=>{
+        const path=[at(side*half,edge)];
+        for(let i=0;i<=8;i++){
+          const a=i*Math.PI/16;
+          path.push(at(side*(half-6.45+6*Math.cos(a)),outer-6+6*Math.sin(a)));
+        }
+        return path;
+      };
+      paint.push({kind:"edge",path:[...end(-1),...end(1).reverse()]});
+      for(const u of [-.72,0,.72])bayLights.push(at(half*u,outer+1.7));
+    }
+  }
   for(const s of lines) {
     if(!s.runway)for(const [a,b] of ranges(s,s.centers))paint.push({kind:"center",path:[s.at(a),s.at(b)]});
     for(const [index,sign] of [-1,1].entries()) {
@@ -68,5 +109,5 @@ export function pavement(airport) {
     }
   }
   const blocked=(s,t,sign)=>s.gaps[sign===1?1:0].some(([a,b])=>t>=a-1&&t<=b+1);
-  return {paint,corners,runways,taxi,blocked};
+  return {paint,corners,runways,taxi,blocked,bayLights};
 }

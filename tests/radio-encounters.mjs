@@ -31,6 +31,15 @@ for(let n=1;n<=36;n++){
   for(const s of run.steps){
     if(s.id==="continue-0" || s.id==="continue-1")assert.equal(position,"final_2mi");
     if(s.id==="continue-2")assert.equal(position,"final_28r");
+    if(s.routeHint?.includes("twy_b_w") && position==="ramp") {
+      // Complete the turn onto Bravo before the next radio checkpoint.
+      assert.equal(s.routeHint.at(-1),"twy_b_join");
+    }
+    if(s.routeHint?.at(-1)==="hs_28r"){
+      assert.equal(s.routeHint[0],position);
+      assert.equal(s.routeHint.includes("runup"),false);
+      assert.equal(s.routeHint.at(-2),"twy_b_m");
+    }
     if(s.id==="around-0")assert.equal(position,"short_fin");
     if(s.id==="continue-1")assert.deepEqual(s.replyPath,["final_28r"]);
     position=s.replyPath?.at(-1) || s.choices?.find(c=>c.correct)?.path?.at(-1) || position;

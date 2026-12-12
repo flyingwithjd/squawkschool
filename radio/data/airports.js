@@ -1,5 +1,5 @@
-import {LEAD_RADIUS} from "../js/pavement.js?v=32027c5e6d";
-import {runwayPlan} from "./runways.js?v=32027c5e6d";
+import {LEAD_RADIUS} from "../js/pavement.js?v=275de93dad";
+import {runwayPlan} from "./runways.js?v=275de93dad";
 // Fictional generic training airports for Squawk School Radio Trainer:
 //  - KSQR: Squawk Regional  — Class C Towered, Parallel Runways 10L/28R & 10R/28L
 //  - KSQF: Squawk Field Airport (Fictional training airport) — Non-Towered CTAF 122.8, Runway 12/30 (Right Traffic 30 / Left Traffic 12)
@@ -115,7 +115,7 @@ function buildKSQR(delta=0) {
     aprons: [
       { id: "fbo", label: "FBO RAMP", ...R.pt(-152, -154), w: 94, h: 42, angleDeg: R.rotDeg, nonMovement: true },
       { id: "terminal", label: "TERMINAL", ...R.pt(55, -154), w: 124, h: 42, angleDeg: R.rotDeg, nonMovement: true },
-      { id: "runup", label: "RUN-UP", ...R.pt(182, -116), w: 38, h: 20, angleDeg: R.rotDeg, nonMovement: false },
+      { id: "runup", label: "RUN-UP", ...R.pt(182, -108), w: 72, h: 26, angleDeg: R.rotDeg, nonMovement: false },
     ],
     hotSpots: [
       {
@@ -173,6 +173,7 @@ function buildKSQR(delta=0) {
       ramp:       N(-145, -148, 0, 180, { area: "the FBO Ramp", ground: true }),
       ramp_edge:  N(-145, -122, 0, 180, { area: "FBO Movement Boundary", ground: true }),
       twy_b_w:    N(-145, -96,  0, 90,  { area: "Taxiway B (West)", ground: true }),
+      twy_b_join: N(-129, -96,  0, 90,  { area: "Taxiway B before Foxtrot", ground: true }),
       twy_b_f:    N(-115, -96,  0, 90,  { area: "Taxiway B at Foxtrot", ground: true }),
       hs_28r_f:   N(-115, -72,  0, 180, { area: "Hold Short Runway 28R at Foxtrot", ground: true, holdShort: "28R" }),
       cross_28r:  N(-115, -42,  0, 180, { area: "Crossing Runway 10L/28R on Foxtrot", ground: true, onRunway: "28R" }),
@@ -185,7 +186,7 @@ function buildKSQR(delta=0) {
       rwy_28l_md: N(20,   78,   0, 270, { area: "Runway 28L Takeoff Roll", ground: true, onRunway: "28L" }),
       twy_b_c:    N(5,    -96,  0, 90,  { area: "Taxiway B at Charlie", ground: true }),
       twy_b_d:    N(120,  -96,  0, 90,  { area: "Taxiway B at Delta", ground: true }),
-      runup:      N(182,  -114, 0, 90, { area: "Run-Up Pad (Runway 28R)", ground: true }),
+      runup:      N(182,  -114, 0, 90, { bay: {depth:18,reach:33}, area: "Run-Up Pad (Runway 28R)", ground: true }),
       twy_b_m:    N(225,  -96,  0, 180, { area: "Taxiway B at Mike", ground: true }),
       hs_28r:     N(225,  -72,  0, 180, { area: "Hold Short Runway 28R at Mike", ground: true, holdShort: "28R" }),
       rwy_28r_lu: N(225-LEAD_RADIUS,  -42,  0, 270, { lineUp:true, area: "Runway 28R — Lined Up", ground: true, onRunway: "28R" }),
@@ -273,11 +274,11 @@ function buildKSQF(delta=0) {
     twyLabels: [
       { ...R.pt(-125, -68), t: "A" },
       { ...R.pt(25, -68), t: "A" },
-      { ...R.pt(140, -68), t: "A" },
+      { ...R.pt(110, -70), t: "A" },
     ],
     aprons: [
       { id: "ramp", label: "FBO RAMP", ...R.pt(-85, -118), w: 94, h: 42, angleDeg: R.rotDeg, nonMovement: true },
-      { id: "runup", label: "RUN-UP", ...R.pt(158, -74), w: 34, h: 20, angleDeg: R.rotDeg, nonMovement: false },
+      { id: "runup", label: "RUN-UP", ...R.pt(158, -66), w: 62, h: 24, angleDeg: R.rotDeg, nonMovement: false },
     ],
     hotSpots: [],
     holdLines: [
@@ -314,7 +315,7 @@ function buildKSQF(delta=0) {
       twy_a_w:       N(-75, -56,  0, 90,  { area: "Taxiway A", ground: true }),
       twy_a_mid:     N(-35, -56,  0, 90,  { area: "Taxiway A (Midfield)", ground: true }),
       twy_a_a3:      N(85,  -56,  0, 90,  { area: "Taxiway A (East-Mid)", ground: true }),
-      runup:         N(158, -72,  0, 90, { area: "Run-Up Pad (Runway 30)", ground: true }),
+      runup:         N(158, -72,  0, 90, { bay: {depth:16,reach:28}, area: "Run-Up Pad (Runway 30)", ground: true }),
       twy_a_e:       N(195, -56,  0, 180, { area: "Taxiway A (Approach End 30)", ground: true }),
       hs_30:         N(195, -28,  0, 180, { area: "Hold Short Runway 30 on Alpha", ground: true, holdShort: "30" }),
       rwy_30_lu:     N(195-LEAD_RADIUS, 0,    0, 270, { lineUp:true, area: "Runway 30 — Taking the Runway", ground: true, onRunway: "30" }),

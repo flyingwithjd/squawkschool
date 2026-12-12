@@ -1,7 +1,7 @@
-import {buildEncounter} from "./encounters.js?v=32027c5e6d";
+import {buildEncounter} from "./encounters.js?v=275de93dad";
 // Short radio exchanges, in teaching order. All distances, positions and runway
 // references use the same airport frame as the full flights (runwayPlan).
-import {AIRPORTS} from "./airports.js?v=32027c5e6d";
+import {AIRPORTS} from "./airports.js?v=275de93dad";
 const traffic=[
   ["Bonanza eight eight Bravo","Bonanza 88B","bonanza","traffic2"],
   ["Skyhawk five zero niner Kilo","Skyhawk 509K","c172","traffic3"],
@@ -140,7 +140,7 @@ ground("unfamiliar","Lost on the taxi diagram","twy_b_f",({say})=>{
     "at Bravo and Foxtrot, request progressive taxi","taxiing to the ramp",{keywords:kw("bravo","foxtrot","progressive|directions|taxi instructions")},"hold position");
   say("Confirm you’ll stay put while Ground checks.","holding position","continuing taxi",{keywords:kw(wait)});
 });
-ground("give-way","An unexpected stop","twy_b_w",({listen,say})=>{
+ground("give-way","An unexpected stop","twy_b_join",({listen,say})=>{
   listen("You’re on Bravo, taxiing for departure. Ground has a change.","hold position, give way to the fuel truck");
   say("Acknowledge the stop and the vehicle you’ll wait for.","holding position, giving way to the fuel truck","continuing taxi",{keywords:kw(wait,"truck|vehicle")});
 });

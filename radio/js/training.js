@@ -1,12 +1,12 @@
-import {horizon,rose} from "../../js/views/illustrations.js?v=32027c5e6d";
-import {situations} from "../data/situations.js?v=32027c5e6d";
-import {runwayPlan} from "../data/runways.js?v=32027c5e6d";
-import { lessons } from "../data/decisions.js?v=32027c5e6d";
-import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=32027c5e6d";
-import { esc } from "../../js/core/util.js?v=32027c5e6d";
-import { createAirportDiagram } from "./diagram.js?v=32027c5e6d";
-import { createAirport } from "../data/airports.js?v=32027c5e6d";
-import { MISSION_CATALOG } from "../data/missions.js?v=32027c5e6d";
+import {horizon,rose} from "../../js/views/illustrations.js?v=275de93dad";
+import {situations} from "../data/situations.js?v=275de93dad";
+import {runwayPlan} from "../data/runways.js?v=275de93dad";
+import { lessons } from "../data/decisions.js?v=275de93dad";
+import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=275de93dad";
+import { esc } from "../../js/core/util.js?v=275de93dad";
+import { createAirportDiagram } from "./diagram.js?v=275de93dad";
+import { createAirport } from "../data/airports.js?v=275de93dad";
+import { MISSION_CATALOG } from "../data/missions.js?v=275de93dad";
 
 const ordered = [...MISSION_CATALOG].sort((a,b)=>a.order-b.order);
 const find = id=>ordered.find(m=>m.id===id);
