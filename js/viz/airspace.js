@@ -2,9 +2,9 @@
 // Class E surface area and a 700 ft AGL transition area, under the Class E blanket and Class A above. Horizontal distances are to
 // scale with each other (standard or typical values, marked as such); heights are exaggerated about 17x. Airports sit at sea level
 // so MSL and AGL match. Tap a shell or a chip to light a class up and see its altitudes. Static scene: draws only on change.
-import { frame, chips } from "./base.js?v=a485d24511";
-import { placeProjected } from "./label-layout.js?v=a485d24511";
-import { planeStage } from "./planestage.js?v=a485d24511";
+import { frame, chips } from "./base.js?v=d2b8a35f49";
+import { placeProjected } from "./label-layout.js?v=d2b8a35f49";
+import { planeStage } from "./planestage.js?v=d2b8a35f49";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";

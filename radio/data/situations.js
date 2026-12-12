@@ -1,7 +1,7 @@
-import {buildEncounter} from "./encounters.js?v=a485d24511";
+import {buildEncounter} from "./encounters.js?v=d2b8a35f49";
 // Short radio exchanges, in teaching order. All distances, positions and runway
 // references use the same airport frame as the full flights (runwayPlan).
-import {AIRPORTS} from "./airports.js?v=a485d24511";
+import {AIRPORTS} from "./airports.js?v=d2b8a35f49";
 const traffic=[
   ["Bonanza eight eight Bravo","Bonanza 88B","bonanza","traffic2"],
   ["Skyhawk five zero niner Kilo","Skyhawk 509K","c172","traffic3"],

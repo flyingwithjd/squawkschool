@@ -9,6 +9,8 @@ try {
  const errors=[];
  p.on("pageerror",e=>errors.push(e));
  await replayTranscripts(p);
+ // Exercise the mocked device voice without waiting for real recordings.
+ await p.route("**/radio/audio/*.mp3",r=>r.abort());
  await p.addInitScript(()=>{
    localStorage.setItem("sqs.access","1");
    const tower=location.search.includes("radio-continue");
@@ -19,7 +21,7 @@ try {
    const final=location.search.includes("rw02");
    const downwind=location.search.includes("rw23");
    const practice=tower||occupied||spacing||final||downwind||departure;
-   localStorage.setItem("sqs.radio.v1",JSON.stringify({mode:busy?"practice":"learn",natural:false,tail:location.search.includes("clipped")?"N172SP":practice?"N575Y":"N831FW",runways:{field:downwind?23:final?2:spacing?34:(occupied||departure)?11:30,tower:location.search.includes("rw12")?12:30},inputMode:"ptt",light:true}));
+   localStorage.setItem("sqs.radio.v1",JSON.stringify({mode:busy?"practice":"learn",tail:location.search.includes("clipped")?"N172SP":practice?"N575Y":"N831FW",runways:{field:downwind?23:final?2:spacing?34:(occupied||departure)?11:30,tower:location.search.includes("rw12")?12:30},inputMode:"ptt",light:true}));
    if(busy) speechSynthesis.speak=u=>{u.onstart?.();if(u.text.trim()) window.lastVoice=u};
    if(practice) speechSynthesis.speak=u=>{u.onstart?.();setTimeout(()=>u.onend?.(),10)};
  });

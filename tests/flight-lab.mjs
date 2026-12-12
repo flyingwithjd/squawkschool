@@ -35,9 +35,11 @@ try {
     p.on("pageerror",e=>errors.push(e.message));
     p.on("console",m=>{if(m.type()==="error" && m.text().includes("viz failed"))errors.push(m.text())});
     p.setDefaultTimeout(14000);
+    // Exercise the mocked device voice without waiting for real recordings.
+    await p.route("**/radio/audio/*.mp3",r=>r.abort());
     await p.addInitScript(()=>{
       localStorage.setItem("sqs.access","1");
-      if(!localStorage.getItem("sqs.radio.v1"))localStorage.setItem("sqs.radio.v1",JSON.stringify({runways:{field:30,tower:14},inputMode:"type",natural:false}));
+      if(!localStorage.getItem("sqs.radio.v1"))localStorage.setItem("sqs.radio.v1",JSON.stringify({runways:{field:30,tower:14},inputMode:"type"}));
       speechSynthesis.speak=u=>{u.onstart?.();setTimeout(()=>u.onend?.(),10)};
     });
     const read=()=>p.evaluate(()=>JSON.parse(localStorage.getItem("ppg.v1")).lab);

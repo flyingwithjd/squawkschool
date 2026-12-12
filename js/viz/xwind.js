@@ -1,11 +1,11 @@
 // Wind components and wind correction angle. Runway (or course) always points up the screen.
 // Headwind = V cos θ, crosswind = V sin θ (θ = wind direction minus runway heading). WCA = asin(XW / TAS).
 // Wind is drawn as moving points of light. Sources: PHAK Ch 16 (wind triangle); AFH 9 (crosswind); C172S POH 4 (demonstrated crosswind).
-import { frame, chips, slider, svg, readout, loop, ACC, FAINT, FAINT2, INK, D2R } from "./base.js?v=a485d24511";
-import { s, reduced } from "../core/util.js?v=a485d24511";
-import { T, topPlane } from "./shapes.js?v=a485d24511";
+import { frame, chips, slider, svg, readout, loop, ACC, FAINT, FAINT2, INK, D2R } from "./base.js?v=d2b8a35f49";
+import { s, reduced } from "../core/util.js?v=d2b8a35f49";
+import { T, topPlane } from "./shapes.js?v=d2b8a35f49";
 const RX = 470, RY0 = 120, RY1 = 720, VX = 1160, VY = 430, SC = 13;
-import { responsive, vb } from "./phone.js?v=a485d24511";
+import { responsive, vb } from "./phone.js?v=d2b8a35f49";
 export const mount = responsive(build);
 function build(host, opts, PH) {
   const wca = opts.mode === "wca";

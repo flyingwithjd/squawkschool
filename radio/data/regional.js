@@ -1,4 +1,4 @@
-import {speakAltimeter,spellString} from "../js/callsign.js?v=a485d24511";
+import {speakAltimeter,spellString} from "../js/callsign.js?v=d2b8a35f49";
 // Squawk Regional's fictional Class C procedures. Ground also handles VFR
 // departure information here. A frequency assignment isn't a handoff.
 // AIM 3-2-4, 4-2-3, 4-3-14, 4-3-18 and 4-3-20.

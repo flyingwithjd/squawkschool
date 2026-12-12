@@ -8,9 +8,11 @@ try {
     const errors=[];
     p.on("pageerror",e=>{errors.push(e);console.error(e)});
     p.setDefaultTimeout(5500);
+    // Exercise the mocked device voice without waiting for real recordings.
+    await p.route("**/radio/audio/*.mp3",r=>r.abort());
     await p.addInitScript(()=>{
       localStorage.setItem("sqs.access","1");
-      localStorage.setItem("sqs.radio.v1", JSON.stringify({natural:false,tail:"N831FW",inputMode:"type",light:innerWidth!==1366}));
+      localStorage.setItem("sqs.radio.v1", JSON.stringify({tail:"N831FW",inputMode:"type",light:innerWidth!==1366}));
       speechSynthesis.speak=u=>{u.onstart?.();setTimeout(()=>u.onend?.(),10)};
     });
     await p.goto("http://127.0.0.1:8765/radio/");

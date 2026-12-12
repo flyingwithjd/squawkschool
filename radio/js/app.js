@@ -1,13 +1,13 @@
-import {liveFlight} from "./live-flight.js?v=a485d24511";
-import {responseClock,missionFacts} from "./checkride.js?v=a485d24511";
-import {pilotSpeech} from "./pilot-speech.js?v=a485d24511";
-import {buildChoices,assemble} from "./build-call.js?v=a485d24511";
-import {situations,drawSituation} from "../data/situations.js?v=a485d24511";
-import {spokenExample,spokenPilotCall} from "./phraseology.js?v=a485d24511";
-import {runwayPlan,runwayNumber} from "../data/runways.js?v=a485d24511";
-import {localClips} from "./voice.js?v=a485d24511";
-import {welcome,library,bindTraining} from "./training.js?v=a485d24511";
-import {createMapScene} from "./map-scene.js?v=a485d24511";
+import {liveFlight} from "./live-flight.js?v=d2b8a35f49";
+import {responseClock,missionFacts} from "./checkride.js?v=d2b8a35f49";
+import {pilotSpeech} from "./pilot-speech.js?v=d2b8a35f49";
+import {buildChoices,assemble} from "./build-call.js?v=d2b8a35f49";
+import {situations,drawSituation} from "../data/situations.js?v=d2b8a35f49";
+import {spokenExample,spokenPilotCall} from "./phraseology.js?v=d2b8a35f49";
+import {runwayPlan,runwayNumber} from "../data/runways.js?v=d2b8a35f49";
+import {localClips} from "./voice.js?v=d2b8a35f49";
+import {welcome,library,bindTraining} from "./training.js?v=d2b8a35f49";
+import {createMapScene} from "./map-scene.js?v=d2b8a35f49";
 // Squawk School Radio Trainer — v3 Full-Screen Glass Cockpit Controller.
 // Hub: Callsign setup, natural multi-voice selector, Random Flight Generator, smooth in-place filtering,
 //      and research-backed Real-World Slang Decoder.
@@ -15,16 +15,17 @@ import {createMapScene} from "./map-scene.js?v=a485d24511";
 //      moving map (with magenta Direct-To line + Class D ring), floating ATC subtitle, and an ALWAYS-VISIBLE
 //      bottom thumb dock (Hold-to-Talk PTT, compact Tap-to-Build drawer, Type bar, Retry Call & Continue).
 
-import { whenUnlocked } from "../../js/gate.js?v=a485d24511";
-import { esc } from "../../js/core/util.js?v=a485d24511";
-import { createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=a485d24511";
-import { journey,secondLeg,MISSION_CATALOG, pickAmbientChatter } from "../data/missions.js?v=a485d24511";
-import { AIRCRAFT_TYPES, buildCallsign, randomTail, sanitizeTail, speakRunway } from "./callsign.js?v=a485d24511";
-import { createRadioAudio } from "./audio.js?v=a485d24511";
-import { interpretTransmission,evaluateTransmission } from "./evaluator.js?v=a485d24511";
-import { createAirportScene } from "./scene3d.js?v=a485d24511";
-import { createAirportDiagram } from "./diagram.js?v=a485d24511";
-import { termify, initTermPopovers } from "./terms.js?v=a485d24511";
+import { whenUnlocked } from "../../js/gate.js?v=d2b8a35f49";
+import { esc } from "../../js/core/util.js?v=d2b8a35f49";
+import { createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=d2b8a35f49";
+import { journey,secondLeg,MISSION_CATALOG, pickAmbientChatter } from "../data/missions.js?v=d2b8a35f49";
+import { AIRCRAFT_TYPES, buildCallsign, randomTail, sanitizeTail } from "./callsign.js?v=d2b8a35f49";
+import {pilotVoices,validPilotVoice} from "./voice-pack.js?v=d2b8a35f49";
+import { createRadioAudio } from "./audio.js?v=d2b8a35f49";
+import { interpretTransmission,evaluateTransmission } from "./evaluator.js?v=d2b8a35f49";
+import { createAirportScene } from "./scene3d.js?v=d2b8a35f49";
+import { createAirportDiagram } from "./diagram.js?v=d2b8a35f49";
+import { termify, initTermPopovers } from "./terms.js?v=d2b8a35f49";
 
 const STORE_KEY = "sqs.radio.v1";
 
@@ -91,9 +92,9 @@ function loadStore() {
         realism: mode==="learn"?"guided":"real",
         inputMode: parsed.inputMode || "ptt", // "ptt" | "builder" | "type"
         filter: parsed.filter || "all",
-        voice: parsed.voice || "auto",
+        pilotVoice: validPilotVoice(parsed.pilotVoice),
         mode,level:["medium","hard"].includes(parsed.level)?parsed.level:"easy",
-        situationHistory:Array.isArray(parsed.situationHistory)?parsed.situationHistory:[],natural:parsed.natural ?? true,drills:parsed.drills || {}, resume:parsed.resume, rate:parsed.rate || 1, tap:!!parsed.tap,
+        situationHistory:Array.isArray(parsed.situationHistory)?parsed.situationHistory:[],drills:parsed.drills || {}, resume:parsed.resume, rate:parsed.rate || 1, tap:!!parsed.tap,
         lighting:parsed.lighting || "dusk",haze:!!parsed.haze,radioVolume:parsed.radioVolume??1,trafficVolume:parsed.trafficVolume??1,
         light:!!parsed.light,clean:!!parsed.clean,left:!!parsed.left,weak:parsed.weak || [],
         missions: migrateMissions(parsed.missions || {}),
@@ -107,8 +108,7 @@ function loadStore() {
     realism: "guided",
     inputMode: "ptt",
     filter: "all",
-    voice: "auto",
-    natural:true,
+    pilotVoice: "pilot",
     missions: {}, lighting:"dusk",radioVolume:1,trafficVolume:1,mode:"learn",level:"easy", drills:{}, rate:1, weak:[],
   };
 }
@@ -147,8 +147,6 @@ window.addEventListener("pagehide",()=>clips.clear());
 const audio = createRadioAudio();
 const recognizer = pilotSpeech();
 const store = loadStore();
-audio.setPreferredVoice(store.voice);
-audio.setNatural(store.natural);
 // Default gracefully to Tap-to-Build only if voice recognition isn't supported and user hasn't picked
 if (!recognizer.supported && store.inputMode === "ptt") {
   store.inputMode = "builder";
@@ -195,10 +193,6 @@ function renderHub() {
 
 
 
-  const voiceNote = !audio.speechSupported()
-    ? "This browser can't speak ATC voices. Every transmission is shown as text instead."
-    : "Tap Preview to check audio. On iPhone or iPad, adjust media volume while it plays and check the selected speaker. Older devices may need Silent Mode off.";
-
   main.innerHTML = `
     <div class="rd-hub">
       ${welcome(store)}
@@ -215,15 +209,20 @@ function renderHub() {
           <div class="rd-cs-preview" id="rd-cs-preview"></div>
         </section>
 
-        <section aria-label="Realism and voice">
-          <span class="label">Guidance and voices</span>
-          <div class="rd-natural"><label><input id="natural" type="checkbox" ${store.natural?"checked":""}> Natural voices</label><button class="rd-mini-btn" id="natural-test">Preview</button></div>
-          <p class="rd-realism-desc" id="natural-caption"><a href="https://huggingface.co/kyutai/pocket-tts-without-voice-cloning" target="_blank" rel="noopener">Pocket TTS</a> by Kyutai voices ATC with Marius. Pilots use separate voices. Select Clear audio to remove the radio effects. Your device fills in for missing recordings.</p>
+        <section aria-label="Radio voices">
+          <label class="label" for="rd-voice-sel">Your radio voice</label>
           <div class="rd-voice-row">
-            <select class="rd-voice-select" id="rd-voice-sel" aria-label="ATC voice"></select>
-            <button type="button" class="rd-mini-btn" id="rd-voice-test">Test voice</button>
+            <select class="rd-voice-select" id="rd-voice-sel" aria-describedby="pilot-note">
+              ${Object.entries(pilotVoices).map(([id,name])=>`<option value="${id}" ${id===store.pilotVoice?"selected":""}>${name}</option>`).join("")}
+            </select>
+            <button type="button" class="rd-mini-btn" id="rd-voice-test" aria-label="Preview your radio voice">Preview</button>
           </div>
-          <p class="rd-realism-desc">${esc(voiceNote)}</p>
+          <p class="rd-realism-desc" id="pilot-note">Hear your examples and accepted Type and Build calls in this voice. Your device reads any wording outside the recording library.</p>
+          <div class="rd-voice-row rd-controller">
+            <span>ATC · Marius</span>
+            <button type="button" class="rd-mini-btn" id="natural-test" aria-label="Preview controller voice">Preview</button>
+          </div>
+          <p class="rd-realism-desc">ATC audio generated with <a href="https://huggingface.co/kyutai/pocket-tts-without-voice-cloning" target="_blank" rel="noopener">Pocket TTS</a> by Kyutai · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
         </section>
       </div>
 
@@ -290,7 +289,7 @@ function renderHub() {
     }
   }
   const preview=main.querySelector(".rd-airframe");
-  import("../../js/views/hero172.js?v=a485d24511").then(m=>{if(preview.isConnected)m.mountHero172(preview,true)});
+  import("../../js/views/hero172.js?v=d2b8a35f49").then(m=>{if(preview.isConnected)m.mountHero172(preview,true)});
   main.querySelector("#random-situation").onclick=()=>startRandomSituation();
   main.querySelectorAll("[data-situation]").forEach(b=>b.onclick=()=>{
     audio.unlock();
@@ -302,36 +301,6 @@ function renderHub() {
   const randBtn = main.querySelector("#rd-cs-rand");
   const previewEl = main.querySelector("#rd-cs-preview");
   const realismDesc = main.querySelector("#rd-realism-desc");
-  const voiceSel = main.querySelector("#rd-voice-sel");
-  const voiceTest = main.querySelector("#rd-voice-test");
-
-  function populateVoices() {
-    const list = audio.getRankedVoices();
-    voiceSel.innerHTML = `<option value="auto">Auto (Best natural multi-voice)</option>` +
-      list.map((v) => `<option value="${esc(v.name)}" ${v.name === store.voice ? "selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("");
-    if (store.voice !== "auto" && !list.some((v) => v.name === store.voice)) {
-      voiceSel.value = "auto";
-    }
-  }
-  populateVoices();
-  audio.onVoicesReady(() => { if (main.contains(voiceSel)) populateVoices(); });
-
-  voiceSel.addEventListener("change", () => {
-    store.voice = voiceSel.value;
-    audio.setPreferredVoice(store.voice);
-    saveStore(store);
-  });
-
-  voiceTest.addEventListener("click", () => {
-    audio.unlock();
-    const c = buildCallsign(store.tail, store.type);
-    audio.speak({
-      text: `${c.abbrevTts}, Squawk Tower, runway ${speakRunway(store.runways.tower)} right, cleared for takeoff.`,
-      role: "tower",
-      realism: store.realism, speed:store.rate, clean:store.clean,
-    });
-  });
-
   function refreshCallsignPreview() {
     const c = buildCallsign(store.tail, store.type);
     main.querySelector("#profile").textContent=c.displayFull+" · "+store.mode;
@@ -1420,7 +1389,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
       if(!current() || audio.isMuted())return;
       pending.speaking=true;
       try {
-        await audio.speak({text:spokenPilotCall(rawText,callsign),role:"pilot",
+        await audio.speak({text:spokenPilotCall(rawText,callsign),role:"pilot",pilotVoice:store.pilotVoice,
           speed:live?1:store.rate,volume:store.radioVolume,clean:store.clean,
           onStart:()=>{ledEl.className="rd-com-led tx"},
           onNoVoice:()=>showToast("Pilot voice unavailable. Your call is shown on screen.")});
@@ -1884,7 +1853,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
         exampleButton.dataset.playing="1";
         exampleButton.textContent="Stop";
         audio.unlock();
-        await audio.speak({text:spokenPilotCall(text,callsign),role:"pilot",speed:store.rate,clean:true,onNoVoice:()=>showToast("No voice available. Follow the written example.")});
+        await audio.speak({text:spokenPilotCall(text,callsign),role:"pilot",pilotVoice:store.pilotVoice,speed:store.rate,clean:true,onNoVoice:()=>showToast("No voice available. Follow the written example.")});
         delete exampleButton.dataset.playing;
         exampleButton.textContent=label;
         };

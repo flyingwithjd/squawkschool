@@ -127,18 +127,19 @@ body.in-sim #top {
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
+  justify-content: space-between;
 }
+.rd-controller { border-top: 1px solid var(--line); padding-top: 10px; }
+.rd-voice-row .rd-mini-btn { min-height: 44px; min-width: 92px; }
 .rd-voice-select {
-  flex: 1 1 180px;
+  flex: 1 1 112px;
   min-width: 0;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 11px;
   border-radius: 11px;
   border: 1px solid var(--line2);
   background: var(--panel);
-  font: 500 13.5px/1 var(--sans);
+  font: 500 16px/1 var(--sans);
   color: var(--ink);
 }
 .rd-voice-select:focus { border-color: var(--acc); outline: none; }
@@ -1380,10 +1381,6 @@ body.in-sim #top {
   .fs-console .fs-ptt,.fs-console .fs-sidebtn{min-height:44px;padding-inline:8px}
 }
 
-.rd-natural{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.rd-natural label{display:flex;align-items:center;gap:8px;font-size:15px}
-.rd-natural input{width:18px;height:18px;accent-color:var(--acc)}
-.rd-natural .rd-mini-btn{min-height:40px}
 .fs-app .rd-map-only svg{height:100%;max-height:100%}
 #hear-example{display:block;margin-top:10px}
 .fs-console:has(.fs-spk-pill.traffic:not([hidden])) .fs-atc-spk{display:none}

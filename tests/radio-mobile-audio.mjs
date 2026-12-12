@@ -18,7 +18,7 @@ function instrument(scenario) {
     const prefs=JSON.parse(localStorage.getItem("sqs.radio.v1"));
     prefs.situationHistory="ramp depart local inbound clear taxi short straight finish transfer parking"
       .split(" ").filter(id=>id!==scenario).map(id=>"radio-"+id);
-    prefs.natural=scenario!=="parking";
+    prefs.natural=scenario!=="parking"; // A stale opt-out must not silence the new voices.
     localStorage.setItem("sqs.radio.v1",JSON.stringify(prefs));
   }
   if (!navigator.audioSession) Object.defineProperty(navigator,"audioSession",{value:{type:"auto"}});
@@ -89,7 +89,7 @@ async function check(device){
   }
   await p.goto(base);
   if(device.includes("iPhone")){
-    await p.tap(".rd-prefs:has(#natural) summary");
+    await p.tap(".rd-prefs:has(#rd-voice-sel) summary");
     await p.tap("#natural-test");
     await expectVoice(1);
     await p.tap("#natural-test");
@@ -167,13 +167,9 @@ async function randomFlight(scenario){
     await p.evaluate(()=>window.heard=window.__rd.step.hint);
     await p.tap("#fs-ptt-btn");
   }
-  if(scenario==="parking"){
-    await p.waitForFunction(()=>window.synth.length>0);
-    assert.equal(await p.evaluate(()=>window.staticStarts),0);
-  }
   await p.waitForFunction(()=>window.sample?.peak>.05);
   assert.equal(await p.evaluate(()=>window.calls),1);
-  assert.equal(await p.evaluate(()=>window.synth.length),scenario==="parking"?1:0);
+  assert.equal(await p.evaluate(()=>window.synth.length),0);
   assert.equal(attempts,scenario==="ramp"?2:1);
   if(scenario==="ramp")assert.ok(await p.evaluate(()=>window.silentFilter));
   console.log("Random",scenario,"voice peak",await p.evaluate(()=>window.sample.peak.toFixed(3)));

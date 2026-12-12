@@ -1,12 +1,13 @@
-import {horizon,rose} from "../../js/views/illustrations.js?v=a485d24511";
-import {situations} from "../data/situations.js?v=a485d24511";
-import {runwayPlan} from "../data/runways.js?v=a485d24511";
-import { lessons } from "../data/decisions.js?v=a485d24511";
-import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=a485d24511";
-import { esc } from "../../js/core/util.js?v=a485d24511";
-import { createAirportDiagram } from "./diagram.js?v=a485d24511";
-import { createAirport } from "../data/airports.js?v=a485d24511";
-import { MISSION_CATALOG } from "../data/missions.js?v=a485d24511";
+import {validPilotVoice} from "./voice-pack.js?v=d2b8a35f49";
+import {horizon,rose} from "../../js/views/illustrations.js?v=d2b8a35f49";
+import {situations} from "../data/situations.js?v=d2b8a35f49";
+import {runwayPlan} from "../data/runways.js?v=d2b8a35f49";
+import { lessons } from "../data/decisions.js?v=d2b8a35f49";
+import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=d2b8a35f49";
+import { esc } from "../../js/core/util.js?v=d2b8a35f49";
+import { createAirportDiagram } from "./diagram.js?v=d2b8a35f49";
+import { createAirport } from "../data/airports.js?v=d2b8a35f49";
+import { MISSION_CATALOG } from "../data/missions.js?v=d2b8a35f49";
 
 const ordered = [...MISSION_CATALOG].sort((a,b)=>a.order-b.order);
 const find = id=>ordered.find(m=>m.id===id);
@@ -204,19 +205,35 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
     audio.unlock();
     startDrill({queue,main,store,save,audio,home});
   });
-  const natural=el("natural"),demo=el("natural-test");
-  natural.onchange=()=>{
-    audio.stop();store.natural=natural.checked;audio.setNatural(store.natural);save(store);
+  el("rd-voice-sel").onchange=e=>{
+    audio.stop();
+    store.pilotVoice=validPilotVoice(e.target.value);
+    save(store);
   };
-  demo.onclick=async()=>{
-    if(demo.dataset.playing) {audio.stop();return}
-    audio.unlock();
-    if(audio.isMuted()) {demo.textContent="Audio muted";setTimeout(()=>{if(!demo.dataset.playing)demo.textContent="Preview"},1600);return}
-    demo.dataset.playing="yes";demo.textContent="Stop";
-    const playback=audio.speak({text:"Skyhawk five seven five Yankee, traffic on a two mile final. Report in sight.",role:"tower",clean:store.clean,volume:store.radioVolume,speed:store.rate});
-    await playback;
-    delete demo.dataset.playing;demo.textContent="Preview";
-  };
+  function bindVoicePreview(button,role,text) {
+    const label=button.getAttribute("aria-label");
+    button.onclick=async()=>{
+      if(button.dataset.playing){audio.stop();return}
+      audio.unlock();
+      if(audio.isMuted() || !store.radioVolume) {
+        button.textContent="Audio muted";
+        setTimeout(()=>{if(!button.dataset.playing)button.textContent="Preview"},1600);
+        return;
+      }
+      button.dataset.playing="yes";
+      button.textContent="Stop";
+      button.setAttribute("aria-label","Stop preview");
+      try {
+        await audio.speak({text,role,pilotVoice:store.pilotVoice,clean:store.clean,volume:store.radioVolume,speed:store.rate});
+      } finally {
+        delete button.dataset.playing;
+        button.textContent="Preview";
+        button.setAttribute("aria-label",label);
+      }
+    };
+  }
+  bindVoicePreview(el("rd-voice-test"),"pilot","Squawk Field traffic, Skyhawk Five Seven Five Yankee, right downwind runway two one, Squawk Field.");
+  bindVoicePreview(el("natural-test"),"tower","Skyhawk five seven five Yankee, traffic on a two mile final. Report in sight.");
   el("rate").onchange=e=>{store.rate=+e.target.value;save(store)};
   el("press").onchange=e=>{store.tap=e.target.value==="tap";save(store)};
   el("lighting").onchange=e=>{store.lighting=e.target.value;save(store)};

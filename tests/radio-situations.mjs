@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import {situations,drawSituation} from "../radio/data/situations.js";
 import {createAirport,randomWeather} from "../radio/data/airports.js";
 import {buildCallsign,speakRunway} from "../radio/js/callsign.js";
-import {spokenExample} from "../radio/js/phraseology.js";
+import {MISSION_CATALOG} from "../radio/data/missions.js";
+import {spokenExample,spokenPilotCall} from "../radio/js/phraseology.js";
 import {phrases} from "../radio/data/phrases.js";
-import {voiceParts} from "../radio/js/voice-pack.js";
+import {voiceParts,pilotVoices} from "../radio/js/voice-pack.js";
 import {evaluateTransmission,normalizeAviationText} from "../radio/js/evaluator.js";
 import {runwayPlan} from "../radio/data/runways.js";
 import {existsSync} from "node:fs";
@@ -14,6 +15,21 @@ assert.notEqual(store.situationHistory.at(-1),drawSituation(store).id);
 for (const voice of Object.values(phrases)) {
   for(let i=1;i<=36;i++)assert.ok(voice["runway "+speakRunway(i)]);
   for(const id of Object.values(voice))assert.ok(existsSync(new URL("../radio/audio/"+id+".mp3",import.meta.url)),id);
+}
+// The same phrase inventory must cover manual calls in every student voice.
+for(const id of Object.keys(pilotVoices))assert.deepEqual(Object.keys(phrases[id]),Object.keys(phrases.pilot));
+for(const mission of [...MISSION_CATALOG,...situations]){
+  const callsign=buildCallsign("N72JD"),selection={field:21,tower:13};
+  const airport=createAirport(mission.airportId,selection);
+  const run=runwayPlan(mission.airportId,selection).scenario(mission.build(callsign,randomWeather(mission.airportId,airport)));
+  for(const step of run.steps){
+    if(!step.evalSpec)continue;
+    for(const input of [step.hint,step.builder?.map(b=>b.opts[0]).join(", ")]){
+      if(!input)continue;
+      const line=spokenPilotCall(input,callsign);
+      assert.ok(voiceParts(line,"pilot"),mission.id+" "+line);
+    }
+  }
 }
 const fails=new Map();
 let count=0,voiceCount=0;

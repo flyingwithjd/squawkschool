@@ -1,9 +1,9 @@
 // Crab vs sideslip vs forward slip on final (AFH 9). Top view of the runway with the ground track, plus a rear-view bank inset.
-import { frame, chips, row, slider, readout, svg, ACC, FAINT, FAINT2 } from "./base.js?v=a485d24511";
-import { s } from "../core/util.js?v=a485d24511";
-import { T, topPlane, rearPlane, arrow, setArrow } from "./shapes.js?v=a485d24511";
-import { responsive, vb } from "./phone.js?v=a485d24511";
-import { windField } from "./windfield.js?v=a485d24511";
+import { frame, chips, row, slider, readout, svg, ACC, FAINT, FAINT2 } from "./base.js?v=d2b8a35f49";
+import { s } from "../core/util.js?v=d2b8a35f49";
+import { T, topPlane, rearPlane, arrow, setArrow } from "./shapes.js?v=d2b8a35f49";
+import { responsive, vb } from "./phone.js?v=d2b8a35f49";
+import { windField } from "./windfield.js?v=d2b8a35f49";
 const M = {
   crab: { label: "Crab · wings level", big: "Nose into the wind", text: "Heading is turned into the wind so the track follows the centerline. Wings are level and the controls are coordinated. Fine on final, but the airplane must not touch down sideways." },
   side: { label: "Sideslip · wing low", big: "Low wing, opposite rudder", text: "Lower the upwind wing to stop the drift and hold opposite rudder to keep the nose on the centerline. The longitudinal axis stays aligned with the runway, so you can touch down on the upwind main wheel first. The POH notes this wing-low method gives the best control in a crosswind." },

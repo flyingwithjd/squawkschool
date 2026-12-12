@@ -7,9 +7,11 @@ try {
   const errors=[];
   p.on("pageerror",e=>errors.push(e.message));
   p.setDefaultTimeout(30000);
+  // Exercise the mocked device voice without waiting for real recordings.
+  await p.route("**/radio/audio/*.mp3",r=>r.abort());
   await p.addInitScript(()=>{
     localStorage.setItem("sqs.access","1");
-    localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N575Y",natural:false,inputMode:"type",runways:{field:21,tower:11}}));
+    localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N575Y",inputMode:"type",runways:{field:21,tower:11}}));
     const busy=location.search.includes("sqf-busy-saturday");
     speechSynthesis.speak=u=>{u.onstart?.();if(!busy || !u.text.trim())setTimeout(()=>u.onend?.(),100)};
   });

@@ -12,10 +12,11 @@ try{
  p.setDefaultTimeout(6500);
  const errors=[];
  p.on("pageerror",e=>errors.push(e));
+ // Exercise the mocked device voice without waiting for real recordings.
+ await p.route("**/radio/audio/*.mp3",r=>r.abort());
  await p.addInitScript(()=>{
-   const natural=location.search.includes("natural");
    localStorage.setItem("sqs.access","1");
-   localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N575Y",light:true,inputMode:"type",natural}));
+   localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N575Y",light:true,inputMode:"type",pilotVoice:"am_onyx"}));
    window.said=[];
    speechSynthesis.speak=u=>{
      u.onstart?.();
@@ -80,10 +81,15 @@ try{
  await send("Negative contact, Skyhawk 575Y");
  await p.waitForFunction(()=>window.__rd.state.stepIdx===2);
  assert.match((await log()).at(-1),/extend downwind/i);
- await open("sqf-pattern-first&natural");
+ await p.unroute("**/radio/audio/*.mp3");
+ const requested=[];
+ p.on("request",r=>{if(r.url().endsWith(".mp3"))requested.push(r.url().split("/").at(-1))});
+ await open("sqf-pattern-first");
  await send(line);
  await p.waitForFunction(()=>window.naturalStarted);
  assert.deepEqual(await log(),[]);
+ const {voiceParts}=await import("../radio/js/voice-pack.js");
+ for(const id of voiceParts(spokenPilotCall(line,cs),"pilot","am_onyx"))assert.ok(requested.includes(id+".mp3"));
  await p.click("#fs-retry-btn");
  await p.locator("#fs-mute-btn").evaluate(btn=>btn.click());
  await p.evaluate(()=>window.naturalStarted=false);
@@ -91,6 +97,22 @@ try{
  await p.click("#fs-continue-btn");
  await p.waitForSelector(".fs-taxi-btn");
  assert.equal(await p.evaluate(()=>window.naturalStarted),false);
+ // Exercise actual Build audio after the incoming controller finishes.
+ await open("radio-searching");
+ await p.waitForSelector("#fs-type-in",{timeout:15000});
+ await p.click("[data-inmode=builder]");
+ await p.click('[data-val="traffic in sight"]');
+ await p.click('[data-val="Skyhawk Five Seven Five Yankee"]');
+ requested.length=0;
+ const beforeBuild=await log();
+ await p.evaluate(()=>window.naturalStarted=false);
+ await p.click("#fs-tx-b");
+ await p.waitForFunction(()=>window.naturalStarted);
+ for(const id of voiceParts("Traffic in sight, Skyhawk Five Seven Five Yankee","pilot","am_onyx")){
+   assert.ok(requested.includes(id+".mp3"));
+ }
+ assert.deepEqual(await log(),beforeBuild);
+ await p.route("**/radio/audio/*.mp3",r=>r.abort());
  await open("sqr-cold-dep");
  await p.click("#fs-listen-next");
  await p.waitForFunction(()=>window.__rd.step.id==="call-ground");

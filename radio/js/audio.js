@@ -1,4 +1,4 @@
-import {voiceParts,composeVoice,hasVoice} from "./voice-pack.js?v=a485d24511";
+import {voiceParts,composeVoice,hasVoice} from "./voice-pack.js?v=d2b8a35f49";
 // VHF Radio Audio Engine for Squawk School Radio Trainer (v2 — Natural Multi-Voice).
 // Ranks browser voices to prefer Neural / Natural / Premium / Enhanced / Google / Apple Siri voices
 // and filters out robotic/novelty legacy voices. Spreads distinct voices across ATIS, Ground, Tower,
@@ -35,12 +35,9 @@ export function createRadioAudio() {
   let staticGain = null;
   let muted = false;
   let transmitting = false;
-  let natural=false;
   let activeTimer = null;
   let cancelSpeech = null;
   let rankedVoices = [];
-  let preferredVoiceName = "auto";
-  let onVoicesReadyCbs = [];
 
   const ROLE_PROFILES = {
     pilot:    { rateClean: 1, rateReal: 1, pitch: 1, staticVol: 0.03, slot: 5 },
@@ -66,7 +63,7 @@ export function createRadioAudio() {
       .sort((a, b) => b.score - a.score);
     // Fallback to any English voice if all were filtered
     rankedVoices = (scored.length ? scored.map((x) => x.v) : en);
-    onVoicesReadyCbs.forEach((cb) => { try { cb(rankedVoices); } catch (e) {} });
+
   }
   loadVoices();
   if ("speechSynthesis" in window && typeof window.speechSynthesis.addEventListener === "function") {
@@ -340,12 +337,6 @@ export function createRadioAudio() {
     if (!rankedVoices.length) loadVoices();
     if (!rankedVoices.length) return null;
 
-    // If the user explicitly picked a voice for ATC, use it for ATC roles while still varying traffic roles!
-    if (preferredVoiceName && preferredVoiceName !== "auto") {
-      const chosen = rankedVoices.find((v) => v.name === preferredVoiceName);
-      if (chosen && !role.startsWith("traffic")) return chosen;
-    }
-
     // Spread top-tier natural voices cleanly across ATIS, Ground, Tower, and 3 distinct traffic pilots
     const topPool = rankedVoices.slice(0, Math.min(8, rankedVoices.length));
     const prof = ROLE_PROFILES[role] || ROLE_PROFILES.ground;
@@ -387,7 +378,7 @@ export function createRadioAudio() {
   }
 
   let lastSpeechOk = null; // null = unknown, true = a voice started, false = no voice played
-  function speak({ volume=1,speed=1, clean=false, text, role = "ground", realism = "guided", audioUrl = null, onStart = null, onEnd = null, onNoVoice = null } = {}) {
+  function speak({ volume=1,speed=1, clean=false, text, role = "ground", realism = "guided", pilotVoice, audioUrl = null, onStart = null, onEnd = null, onNoVoice = null } = {}) {
     const wasSpeaking = !unlockPending && "speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
     stop();
     const mySeq = speechSeq;
@@ -395,9 +386,9 @@ export function createRadioAudio() {
     const prof = ROLE_PROFILES[role] || ROLE_PROFILES.ground;
 
     // Each route can fall back once. Never bounce between two failed routes.
-    const clip=!muted && audioUrl!==false && voiceParts(text,role);
+    const clip=!muted && audioUrl!==false && voiceParts(text,role,pilotVoice);
     const options={volume,speed,clean,realism,onStart,onEnd,onNoVoice};
-    if (natural && clip) {
+    if (clip) {
       const fallback=()=>speak({volume,speed,clean,text,role,realism,audioUrl:false,onStart,onEnd,onNoVoice});
       return playNatural(clip,prof,options,fallback);
     }
@@ -429,21 +420,7 @@ export function createRadioAudio() {
 
       const unavailable=reason=>{
         if(done || mySeq!==speechSeq)return;
-        if(!started && clip) {
-          // A device voice was selected but never started. Recover with
-          // the exact recording, without changing the saved preference.
-          done=true;
-          cancelSpeech=null;
-          clearTimeout(startWatch);
-          stop();
-          resolve(playNatural(clip,prof,options,()=>{
-            lastSpeechOk=false;
-            onNoVoice?.(reason);
-            onEnd?.();
-            return {spoken:false};
-          }));
-          return;
-        }
+
         lastSpeechOk=false;
         onNoVoice?.(reason);
         finish(false);
@@ -599,17 +576,6 @@ export function createRadioAudio() {
     playKeyDown,
     playSquelchTail,
     playAlert,
-    getRankedVoices: () => {
-      if (!rankedVoices.length) loadVoices();
-      return rankedVoices.slice(0, 14);
-    },
-    onVoicesReady: (cb) => {
-      onVoicesReadyCbs.push(cb);
-      if (rankedVoices.length) cb(rankedVoices);
-    },
-    setNatural:enabled=>{natural=enabled},
-    setPreferredVoice: (name) => { preferredVoiceName = name || "auto"; },
-    getPreferredVoice: () => preferredVoiceName,
     isTransmitting: () => transmitting,
     speechStatus: () => lastSpeechOk,
     speechSupported: () => "speechSynthesis" in window,

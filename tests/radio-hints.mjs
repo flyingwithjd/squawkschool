@@ -15,9 +15,11 @@ try {
     const errors=[];
     p.on("pageerror",e=>{errors.push(e);console.error(e)});
     await replayTranscripts(p);
+    // Exercise the mocked device voice without waiting for real recordings.
+    await p.route("**/radio/audio/*.mp3",r=>r.abort());
     await p.addInitScript(({mode,history})=>{
       localStorage.setItem("sqs.access","1");
-      localStorage.setItem("sqs.radio.v1",JSON.stringify({situationHistory:history,mode,realism:mode==="learn"?"guided":"real",natural:false,tail:"N575Y",inputMode:"ptt",light:true}));
+      localStorage.setItem("sqs.radio.v1",JSON.stringify({situationHistory:history,mode,realism:mode==="learn"?"guided":"real",tail:"N575Y",inputMode:"ptt",light:true}));
       speechSynthesis.speak=u=>{window.spoken=u.text;u.onstart?.();setTimeout(()=>u.onend?.(),10)};
     },{mode,history});
     await p.goto(home);

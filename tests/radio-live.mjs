@@ -25,9 +25,11 @@ const p=await b.newPage({viewport:{width:390,height:844}});
 const errors=[];
 p.on("pageerror",e=>{errors.push(e.message);console.error(e)});
 p.setDefaultTimeout(7000);
+// Exercise the mocked device voice without waiting for real recordings.
+await p.route("**/radio/audio/*.mp3",r=>r.abort());
 await p.addInitScript(history=>{
   localStorage.setItem("sqs.access","1");
-  localStorage.setItem("sqs.radio.v1",JSON.stringify({natural:false,tail:"N575Y",inputMode:"type",light:!location.search.includes("webgl"),situationHistory:history}));
+  localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N575Y",inputMode:"type",light:!location.search.includes("webgl"),situationHistory:history}));
   window.said=[];
   window.offset=0;
   const real=performance.now.bind(performance);
