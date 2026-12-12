@@ -1,13 +1,13 @@
-import {liveFlight} from "./live-flight.js?v=5044c2b8ed";
-import {responseClock,missionFacts} from "./checkride.js?v=5044c2b8ed";
-import {pilotSpeech} from "./pilot-speech.js?v=5044c2b8ed";
-import {buildChoices,assemble} from "./build-call.js?v=5044c2b8ed";
-import {situations,drawSituation} from "../data/situations.js?v=5044c2b8ed";
-import {spokenExample,spokenPilotCall} from "./phraseology.js?v=5044c2b8ed";
-import {runwayPlan,runwayNumber} from "../data/runways.js?v=5044c2b8ed";
-import {localClips} from "./voice.js?v=5044c2b8ed";
-import {welcome,library,bindTraining} from "./training.js?v=5044c2b8ed";
-import {createMapScene} from "./map-scene.js?v=5044c2b8ed";
+import {liveFlight} from "./live-flight.js?v=173fa0ced1";
+import {responseClock,missionFacts} from "./checkride.js?v=173fa0ced1";
+import {pilotSpeech} from "./pilot-speech.js?v=173fa0ced1";
+import {buildChoices,assemble} from "./build-call.js?v=173fa0ced1";
+import {situations,drawSituation} from "../data/situations.js?v=173fa0ced1";
+import {spokenExample,spokenPilotCall} from "./phraseology.js?v=173fa0ced1";
+import {runwayPlan,runwayNumber} from "../data/runways.js?v=173fa0ced1";
+import {localClips} from "./voice.js?v=173fa0ced1";
+import {welcome,library,bindTraining} from "./training.js?v=173fa0ced1";
+import {createMapScene} from "./map-scene.js?v=173fa0ced1";
 // Squawk School Radio Trainer — v3 Full-Screen Glass Cockpit Controller.
 // Hub: Callsign setup, natural multi-voice selector, Random Flight Generator, smooth in-place filtering,
 //      and research-backed Real-World Slang Decoder.
@@ -15,16 +15,16 @@ import {createMapScene} from "./map-scene.js?v=5044c2b8ed";
 //      moving map (with magenta Direct-To line + Class D ring), floating ATC subtitle, and an ALWAYS-VISIBLE
 //      bottom thumb dock (Hold-to-Talk PTT, compact Tap-to-Build drawer, Type bar, Retry Call & Continue).
 
-import { whenUnlocked } from "../../js/gate.js?v=5044c2b8ed";
-import { esc } from "../../js/core/util.js?v=5044c2b8ed";
-import { createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=5044c2b8ed";
-import { journey,secondLeg,MISSION_CATALOG, pickAmbientChatter } from "../data/missions.js?v=5044c2b8ed";
-import { AIRCRAFT_TYPES, buildCallsign, randomTail, sanitizeTail, speakRunway } from "./callsign.js?v=5044c2b8ed";
-import { createRadioAudio } from "./audio.js?v=5044c2b8ed";
-import { interpretTransmission,evaluateTransmission } from "./evaluator.js?v=5044c2b8ed";
-import { createAirportScene } from "./scene3d.js?v=5044c2b8ed";
-import { createAirportDiagram } from "./diagram.js?v=5044c2b8ed";
-import { termify, initTermPopovers } from "./terms.js?v=5044c2b8ed";
+import { whenUnlocked } from "../../js/gate.js?v=173fa0ced1";
+import { esc } from "../../js/core/util.js?v=173fa0ced1";
+import { createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=173fa0ced1";
+import { journey,secondLeg,MISSION_CATALOG, pickAmbientChatter } from "../data/missions.js?v=173fa0ced1";
+import { AIRCRAFT_TYPES, buildCallsign, randomTail, sanitizeTail, speakRunway } from "./callsign.js?v=173fa0ced1";
+import { createRadioAudio } from "./audio.js?v=173fa0ced1";
+import { interpretTransmission,evaluateTransmission } from "./evaluator.js?v=173fa0ced1";
+import { createAirportScene } from "./scene3d.js?v=173fa0ced1";
+import { createAirportDiagram } from "./diagram.js?v=173fa0ced1";
+import { termify, initTermPopovers } from "./terms.js?v=173fa0ced1";
 
 const STORE_KEY = "sqs.radio.v1";
 
@@ -290,7 +290,7 @@ function renderHub() {
     }
   }
   const preview=main.querySelector(".rd-airframe");
-  import("../../js/views/hero172.js?v=5044c2b8ed").then(m=>{if(preview.isConnected)m.mountHero172(preview,true)});
+  import("../../js/views/hero172.js?v=173fa0ced1").then(m=>{if(preview.isConnected)m.mountHero172(preview,true)});
   main.querySelector("#random-situation").onclick=()=>startRandomSituation();
   main.querySelectorAll("[data-situation]").forEach(b=>b.onclick=()=>{
     audio.unlock();
@@ -439,7 +439,6 @@ function renderHub() {
   main.querySelectorAll("[data-realism]").forEach((btn) => {
     btn.addEventListener("click", () => {
       if(store.mode===btn.dataset.realism)return;
-      main.querySelector(".rd-ready")?.remove();
       const wasLive=store.mode==="checkride";
       store.mode = btn.dataset.realism;
       store.realism = store.mode==="learn"?"guided":"real";
@@ -468,7 +467,6 @@ function renderHub() {
   describeLevel();
   main.querySelector("#scenario-level").onchange=e=>{
     store.level=e.target.value;
-    main.querySelector(".rd-ready")?.remove();
     saveStore(store);
     describeLevel();
   };
@@ -503,36 +501,9 @@ function startRandomSituation(scope="any") {
   startMission(meta,null,null,null,{runways:{...store.runways,[key]:1+Math.floor(Math.random()*36)}});
 }
 
-// Confirm in context. No flight, radio playback or clock starts while
-// the student is reading the briefing or preparing their microphone.
-function confirmLive(meta,begin) {
-  if (!main.querySelector(".rd-hub,.rd-debrief")) renderHub();
-  main.querySelector(".rd-ready")?.remove();
-  const source=main.querySelector(":focus")?.closest(".rd-flight-row,.rd-case,.rd-answer,.rd-gen,.rd-random,.btns");
-  const anchor=source?.closest(".rd-opening") || source || main.querySelector(meta.isRandom?".rd-random,.rd-restart-row":".rd-opening,.rd-restart-row");
-  const panel=document.createElement("section");
-  panel.className="rd-ready";
-  panel.setAttribute("role","region");
-  panel.setAttribute("aria-label","Checkride briefing");
-  panel.innerHTML=`<b>Checkride · ${meta.isRandom?"Random situation · "+store.level:esc(runwayPlan(meta.airportId,store.runways).text(meta.title))}</b>
-    <p id="live-brief">Tune COM1 and respond before time runs out. Miss a call or choose a wrong action and the flight ends. Transmit “say again” for a repeat. Aircraft keep moving.</p>
-    <div class="btns"><button class="btn pri" id="start-live" aria-describedby="live-brief">I’m ready · Start</button>
-    <button class="btn" id="cancel-live">Cancel</button></div>`;
-  anchor.after(panel);
-  const ready=panel.querySelector("#start-live");
-  const useMic=recognizer.ready && !recognizer.denied && store.inputMode==="ptt";
-  ready.textContent=useMic?"I’m ready · Start":"I’m ready · Start with typing";
-  if(!store.radioVolume || !store.trafficVolume){
-    panel.querySelector("#live-brief").textContent+=" Your "+(!store.radioVolume?"ATC":"traffic")+" volume is off. Turn it up in Aircraft & audio before starting.";
-  }
-  ready.onclick=()=>{audio.unlock();begin()};
-  panel.querySelector("#cancel-live").onclick=()=>{panel.remove();source?.focus()};
-  ready.focus({preventScroll:true});
-  panel.scrollIntoView({block:"nearest"});
-}
-function startMission(meta, resume=null, single=null, carry=null, restart=null,confirmed=false) {
+function startMission(meta, resume=null, single=null, carry=null, restart=null) {
   const live=store.mode==="checkride",guided=store.mode==="learn";
-  if(live && !carry && !confirmed) return confirmLive(meta,()=>startMission(meta,null,single,null,restart,true));
+  if(live)resume=null;
   // Typing for this checkride must not replace the saved training input.
   let inputMode=live && (!recognizer.ready || recognizer.denied || store.inputMode==="builder")?"type":store.inputMode;
   function selectInput(value){
@@ -592,7 +563,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null,c
   document.title = `${plan.text(meta.title)} · Radio · Squawk School`;
 
   const state = {
-    runways, stepIdx: 0, live,
+    runways, stepIdx: 0, live, standby:live && !carry,
     nodeId: run.startNode,
     activeFreq: run.startFreq,
     abbrevAllowed: false,
@@ -742,7 +713,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null,c
     failLive(step.kind==="taxi"?"No action before the decision deadline.":step.kind==="listen"?"You missed the frequency change.":
       "No response in time on "+airport.freqs[step.freqKey].label+".");
   },()=>performance.now(),motion.nextLimit):null;
-  const ticker=live?setInterval(clock.tick,125):null;
+  let ticker;
   function failLive(reason){
     if(state.finished || !dockEl.isConnected)return;
     state.failure={reason,example:currentStep()?.hint || currentStep()?.choices?.find(c=>c.correct)?.label,
@@ -924,7 +895,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null,c
 
   function restartLesson() {
     const firstLeg=meta===secondLeg && !single;
-    startMission(firstLeg?journey:meta,null,single,null,firstLeg?{runways}:{runways,weather,seed:runSeed},state.modal==="reset");
+    startMission(firstLeg?journey:meta,null,single,null,firstLeg?{runways}:{runways,weather,seed:runSeed});
   }
   main.querySelector("#fs-reset").onclick=()=>openModal("reset");
   main.querySelector("#fs-gps").addEventListener("click", () => openModal("diagram"));
@@ -943,7 +914,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null,c
   }
 
   function tuneFreq(freq, { quiet = false } = {}) {
-    if(live && (!clock.tick() || receiving || state.waitingForContinue || state.moving || state.pttLive))return;
+    if(live && (state.standby || !clock.tick() || receiving || state.waitingForContinue || state.moving || state.pttLive))return;
     if (freq===state.activeFreq && receiving) return;
     if (state.activeFreq!==freq) {
       if(airport.type==="towered" && (state.moving || state.pendingExchange?.busy || state.pttLive ||
@@ -2312,13 +2283,46 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null,c
       || (s.id==="atis" && !meta.arrival && meta.id!=="sqr-cold-dep")
       || (s.id==="readback-tower-ho" && meta.id==="sqr-standby-trap"))) : null;
   const savedId=resume?.stepId || savedSteps?.[resume.stepIdx]?.id;
-  enterStep(savedId?Math.max(0,run.steps.findIndex(s=>s.id===savedId)):resume?.stepIdx || 0);
-  if (resume?.lastAtc && currentStep().kind!=="listen") renderAtcPill();
-  if (single && previousMessage && currentStep().kind==="readback") {
-    playBroadcast(previousMessage).then(()=>{
-      if(live && !state.finished && dockEl.isConnected)clock.start(currentStep(),inputMode==="type");
-    });
+  function beginFlight(){
+    if(live){
+      motion.start();
+      ticker=setInterval(clock.tick,125);
+    }
+    enterStep(savedId?Math.max(0,run.steps.findIndex(s=>s.id===savedId)):resume?.stepIdx || 0);
+    if (resume?.lastAtc && currentStep().kind!=="listen") renderAtcPill();
+    if (single && previousMessage && currentStep().kind==="readback") {
+      playBroadcast(previousMessage).then(()=>{
+        if(live && !state.finished && dockEl.isConnected)clock.start(currentStep(),inputMode==="type");
+      });
+    }
   }
+
+  // Open the actual cockpit on the first click. The live clock, flight tracks
+  // and first transmission all start together, after the student is ready.
+  if(!state.standby)return beginFlight();
+  const com=main.querySelector(".fs-com");
+  com.inert=true;
+  panel.dataset.phase="ready";
+  const method=inputMode==="type"?"Typing":store.tap?"Tap to talk":"Hold to talk";
+  const muted=!store.radioVolume || !store.trafficVolume;
+  dockEl.innerHTML=`<section class="fs-ready" aria-labelledby="ready-airport">
+    <h2 id="ready-airport">${esc(airport.name)}</h2>
+    <div class="fs-ready-info">${esc(callsign.displayFull)} · ${method}</div>
+    <p id="live-brief">Tune COM1 and respond in real time. A missed call or wrong action ends the flight. Transmit “say again” for a repeat.</p>
+    ${muted?`<p class="fs-ready-warning">${!store.radioVolume?"ATC":"Traffic"} volume is off. Adjust it in Aircraft &amp; audio before starting.</p>`:""}
+  </section>`;
+  actions.innerHTML='<button type="button" class="btn pri" id="start-live" aria-describedby="live-brief">I’m ready – Start</button>';
+  const ready=actions.querySelector("#start-live");
+  ready.onclick=()=>{
+    if(!state.standby || !ready.isConnected || state.modal)return;
+    state.standby=false;
+    audio.unlock();
+    com.inert=false;
+    dockEl.replaceChildren();
+    actions.replaceChildren();
+    beginFlight();
+  };
+  ready.focus({preventScroll:true});
 }
 
 initTermPopovers();

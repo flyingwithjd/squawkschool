@@ -3,9 +3,9 @@
 // real-world slang ("nineteen one", "point niner", "wilco"), mandatory readbacks (AIM 4-4-7),
 // and returns a full item-by-item checklist for crisp retryable feedback.
 
-import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=5044c2b8ed";
-import {altitudeWords} from "./phraseology.js?v=5044c2b8ed";
-import { PHONETIC, speakRunway } from "./callsign.js?v=5044c2b8ed";
+import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=173fa0ced1";
+import {altitudeWords} from "./phraseology.js?v=173fa0ced1";
+import { PHONETIC, speakRunway } from "./callsign.js?v=173fa0ced1";
 
 const PHONETIC_TO_CHAR = {};
 for (const [ch, word] of Object.entries(PHONETIC)) {
@@ -150,6 +150,13 @@ export function detectIntent(text) {
   return options.length>1?"conflict":options[0]?.[0] || null;
 }
 
+// Group familiar initials before single letters can be interpreted as a
+// tail suffix, taxiway or number. Leave other letters and phonetics intact.
+const RADIO_INITIALS = new RegExp(
+  "\\b(?:" + ["fbo","vfr","ifr","atis","awos","asos","ctaf","gps","ils","vor"]
+    .map(word => [...word].join(" *")).join("|") + ")\\b", "g"
+);
+
 /**
  * Normalize raw spoken or tapped aviation transcript into lowercase clean text + digit/phonetic forms.
  */
@@ -160,7 +167,9 @@ export function normalizeAviationText(raw) {
   s = s.replace(/(\d)\.(?=\d)/g, "$1 point ");
   s = s.replace(/[.,!?;:"'()]/g, " ");
   s = s.replace(/-/g, " ");
-  s = repairTranscript(normalizePosition(s));
+  s = repairTranscript(normalizePosition(s))
+    .replace(/\bf *b *(?:oh|zero|0)(?= (?:ramp|parking)\b)/g, "fbo")
+    .replace(RADIO_INITIALS, word => word.replaceAll(" ", ""));
 
   s = s
     .replace(/\bnine\s*er\b/g, "niner")

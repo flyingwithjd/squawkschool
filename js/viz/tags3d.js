@@ -1,7 +1,7 @@
 // Projected labels with one or more leaders. The dot always stays on the
 // current 3D anchor. Only the text box moves to make room for its neighbors.
-import { h, s, clamp } from "../core/util.js?v=5044c2b8ed";
-import { arrangeLabels } from "./label-layout.js?v=5044c2b8ed";
+import { h, s, clamp } from "../core/util.js?v=173fa0ced1";
+import { arrangeLabels } from "./label-layout.js?v=173fa0ced1";
 
 export function tags3d(stage) {
   const svg = s("svg", { class: "t3-lines", "aria-hidden": "true" });

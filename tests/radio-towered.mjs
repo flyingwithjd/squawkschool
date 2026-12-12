@@ -82,3 +82,31 @@ assert.equal(leg.initialTraffic.length,0);
 assert.equal(leg.steps.find(s=>s.stageTraffic).id,"inbound-leg");
 assert.ok(!grade(step(leg,"traffic"),"traffic in sight Skyhawk 575Y").passed);
 console.log("Towered flows, handoffs, traffic reports and clearances passed");
+
+// The model sometimes spells a position immediately after the registration.
+// Neither the first letter nor the O-as-zero belongs to the callsign.
+{
+  const romeo={...weather,atisCode:"R",atisWord:"Romeo"};
+  const spec=situations.find(m=>m.id==="radio-taxi").build(callsign,romeo).steps[0].evalSpec;
+  const call="squawk ground skyhawk five seven five yankee f b o ramp with information romeo request taxi";
+  const score=(text,voice=true,tail=callsign)=>evaluateTransmission(text,spec,{...ctx,voice,callsign:tail,weather:romeo});
+  for(const voice of [true,false]){
+    for(const location of ["f b o","F.B.O.","f-b-o","FB O","F BO","fbo","f b oh","f b 0"]){
+      assert.equal(score(call.replace("f b o",location),voice).score,100,location);
+    }
+    for(const tail of ["N575","N575Y","N172SP","N73001"]){
+      const id=buildCallsign(tail);
+      const text=call.replace("skyhawk five seven five yankee",id.fullSpoken);
+      assert.equal(score(text,voice,id).score,100,tail);
+    }
+    for(const wrong of ["five seven five yankee foxtrot","five seven five bravo","five two five yankee","five seven five"]){
+      const result=score(call.replace("five seven five yankee",wrong),voice);
+      assert.ok(result.missingCritical.includes("Callsign (Skyhawk 575Y)"),wrong);
+    }
+    assert.ok(!score(call.replace("f b o ramp ",""),voice).passed);
+    assert.ok(!score(call.replace("romeo","mike"),voice).passed);
+    assert.equal(score(call.replace("f b o ramp","f b o").replace("information","a t i s"),voice).score,100);
+    assert.equal(score(call.replace("f b o ramp","v f r at the ramp"),voice).score,100);
+  }
+  console.log("Spelled aviation abbreviations after callsigns passed");
+}

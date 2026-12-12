@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import {pathTools} from "./motion.js?v=5044c2b8ed";
-import {FEET_PER_UNIT} from "../data/airports.js?v=5044c2b8ed";
+import {pathTools} from "./motion.js?v=173fa0ced1";
+import {FEET_PER_UNIT} from "../data/airports.js?v=173fa0ced1";
 
 const {buildFlightCurve,buildShapedWaypoints}=pathTools(THREE);
 const bearing=(x,z)=>(Math.atan2(x,-z)*180/Math.PI+360)%360;
@@ -117,7 +117,11 @@ export function liveFlight(scene,airport,onMiss){
       }
     }
   }
-  frame=requestAnimationFrame(tick);
+  function start(){
+    if(stopped || frame!=null)return;
+    frame=requestAnimationFrame(tick);
+    for(const {initial} of actors.values())if(initial)traffic(initial);
+  }
   function traffic(move,done){
     const actor=actors.get(move.id);
     if(!actor || actor.done.has(move)){done?.();return}
@@ -142,8 +146,9 @@ export function liveFlight(scene,airport,onMiss){
     scene.setTraffic(list.map(t=>({...t,path:null})));
     for(const t of list){
       const node=nodes[t.nodeId]||t;
-      actors.set(t.id,{node,done:new Set(),sequence:[]});
-      if(t.path?.length)traffic(t);
+      const initial=t.path?.length?t:null;
+      actors.set(t.id,{node,done:new Set(),sequence:[],initial});
+      if(initial && frame!=null)traffic(initial);
     }
   }
   function prepare(steps,nodeId){
@@ -189,5 +194,5 @@ export function liveFlight(scene,airport,onMiss){
     const job=tracks.get(null);
     return job && !job.ready?job.start+1000*Math.min(job.duration,job.touchdown-4):Infinity;
   }
-  return {prepare,setTraffic,animateToNodes,animateTraffic,nextLimit,destroy(){stopped=true;cancelAnimationFrame(frame);tracks.clear()}};
+  return {start,prepare,setTraffic,animateToNodes,animateTraffic,nextLimit,destroy(){stopped=true;cancelAnimationFrame(frame);tracks.clear()}};
 }
