@@ -1,11 +1,11 @@
 // 3D part explorer and feature tour for the C172S wireframe.
-import { frame, chips } from "./base.js?v=2d7b13c5c6";
-import { planeStage } from "./planestage.js?v=2d7b13c5c6";
-import { h, reduced } from "../core/util.js?v=2d7b13c5c6";
-import { mount as taxiWind } from "./taxiwind.js?v=2d7b13c5c6";
-import { mount as walkaround } from "./walkaround.js?v=2d7b13c5c6";
-import { systems } from "./systems3d.js?v=2d7b13c5c6";
-import { tags3d } from "./tags3d.js?v=2d7b13c5c6";
+import { frame, chips } from "./base.js?v=3361e81ad8";
+import { planeStage } from "./planestage.js?v=3361e81ad8";
+import { h, reduced } from "../core/util.js?v=3361e81ad8";
+import { mount as taxiWind } from "./taxiwind.js?v=3361e81ad8";
+import { mount as walkaround } from "./walkaround.js?v=3361e81ad8";
+import { systems } from "./systems3d.js?v=3361e81ad8";
+import { tags3d } from "./tags3d.js?v=3361e81ad8";
 // Pose sign conventions (model): ail>0 rolls right, elev<0 = trailing edge up (nose up), rud>0 = right rudder, steer>0 = nose wheel left.
 const PARTS = {
   fuselage: { name: "Fuselage", group: "Major component", hl: ["fuselage", "fairing"], view: "iso", text: "The central body. Carries crew, passengers and cargo, and joins the wings and tail. Semimonocoque aluminum on the 172." },
@@ -76,6 +76,9 @@ export function mount(host, opts = {}) {
     subHint = h("span", { class: "label p3hint" }); r2.prepend(subHint);
     markChip(null);   // the parts row sits under the components row, so the component buttons never move when it changes
     F.caption(INTRO[0], INTRO[1]); F.explain(INTRO[2]);
+    const inside=document.createElement("a");
+    inside.className="flight-link";inside.href="#/flight/cockpit";
+    inside.textContent="Explore the cockpit →";host.append(inside);
   } else if (mode === "systems") {
     const stop = systems(S, F, { cowl, animatePose, setPoseNow: (p) => { S.animate(null); curPose = { ...p }; S.pose(curPose); } }); F.on(stop);
   } else {
@@ -117,5 +120,5 @@ export function mount(host, opts = {}) {
     });
     F.caption("Four seats · high wing", "Cessna 172S"); F.explain("The 172S's key facts on one view; the table below has the details. Turn it with the View slider.");
   }
-  return { destroy() { S.destroy(); F.destroy(); } };
+  return { destroy() { S.destroy(); F.destroy(); host.querySelector('a[href="#/flight/cockpit"]')?.remove(); } };
 }

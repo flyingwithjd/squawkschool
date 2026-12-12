@@ -12,11 +12,11 @@
 // Thrust acts along the propeller shaft (turns with the airplane); lift is perpendicular and drag parallel to the flight
 // path; weight is always straight down. The camera is a near-side view so arrow lengths read true. Grey 'before'
 // arrows beside the solid ones keep the steady-cruise length. Arrows show direction and relative change, not scale.
-import { frame, chips, row } from "./base.js?v=2d7b13c5c6";
-import { h, reduced } from "../core/util.js?v=2d7b13c5c6";
-import { planeStage } from "./planestage.js?v=2d7b13c5c6";
-import { tags3d } from "./tags3d.js?v=2d7b13c5c6";
-import { INFO } from "./forces.js?v=2d7b13c5c6";
+import { frame, chips, row } from "./base.js?v=3361e81ad8";
+import { h, reduced } from "../core/util.js?v=3361e81ad8";
+import { planeStage } from "./planestage.js?v=3361e81ad8";
+import { tags3d } from "./tags3d.js?v=3361e81ad8";
+import { INFO } from "./forces.js?v=3361e81ad8";
 const CG = [-1.2, 4.6, 0], D2R = Math.PI / 180, ACC = 0xffad42, GHOST = 0xA8ADB4, V0 = 105;
 // anchor on the airframe (model ft), base length, ghost offset (world ft), tag offset dx, dy
 // Drag is drawn aft from the wing's trailing edge, through the clear air above the tailcone, so the long side view fits a phone.

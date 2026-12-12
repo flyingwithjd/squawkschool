@@ -4,9 +4,9 @@ import * as THREE from "three";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
-import { buildPlane } from "./c172-model.js?v=2d7b13c5c6";
-import { viewControl, sideName } from "./viewctl.js?v=2d7b13c5c6";
-import { reduced, clamp } from "../core/util.js?v=2d7b13c5c6";
+import { buildPlane } from "./c172-model.js?v=3361e81ad8";
+import { viewControl, sideName } from "./viewctl.js?v=3361e81ad8";
+import { reduced, clamp } from "../core/util.js?v=3361e81ad8";
 const ACC = 0xffad42, INK = 0xf2f1ec, BG = 0x0a0a0b, D = Math.PI / 180;
 const s5 = (t) => { t = clamp(t, 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 export const VIEWS = {
@@ -24,7 +24,7 @@ export function planeStage(stage, { view = "iso", orbit = true, viewNames = null
   renderer.setClearColor(0x0f1620, transparent ? 0 : 1); renderer.debug.checkShaderErrors = false;   // skip the synchronous shader-log readback (a stall on first draw of each program)
   const scene = new THREE.Scene(); const res = new THREE.Vector2(1, 1);
   const camera = new THREE.PerspectiveCamera(fov, 16 / 9, 0.1, 800);
-  const P = model ? model(THREE) : buildPlane(THREE); const pivot = new THREE.Group(); scene.add(pivot);
+  const P = model ? model(THREE) : buildPlane(THREE,transparent ? {exteriorOnly:true,freeze:true} : {}); const pivot = new THREE.Group(); scene.add(pivot);
   const CG = cg ? new THREE.Vector3(...cg) : new THREE.Vector3(-1.2, 4.6, 0); P.root.position.sub(CG); pivot.position.copy(CG); pivot.add(P.root);
   const inkMat = new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: transparent ? 0.83 : 0.6 });
   const coreMat = new LineMaterial({ color: ACC, linewidth: 2.4, resolution: res }), glowMat = new LineMaterial({ color: ACC, linewidth: PHONE ? 6 : 9, transparent: true, opacity: PHONE ? 0.15 : 0.22, depthWrite: false, blending: THREE.AdditiveBlending, resolution: res });
@@ -59,7 +59,7 @@ export function planeStage(stage, { view = "iso", orbit = true, viewNames = null
   function focus(names, dur = 320) { names = [].concat(names || []).filter((n) => ACCENT[n]); Object.keys(ACCENT).forEach((n) => { if (!names.includes(n)) ACCENT[n].forEach((sb) => (sb.c.visible = sb.gl.visible = false)); });
     const now = performance.now(); hl = names; progT0 = now - drawDur - 1; fadeT0 = now; fadeDur = reduced() ? 1 : dur; kick(dur + 60); }
   // Amber fill on the faces of the named parts (e.g. a deflected control surface), on top of the accent lines. Pass [] to clear.
-  const tintMat = P.meshes[0] ? P.meshes[0].material.clone() : null; if (tintMat) tintMat.color.setHex(0x934609);
+  const tintMat = P.meshes[0] ? P.meshes[0].material.clone() : null; if (tintMat) { tintMat.vertexColors=false; tintMat.color.setHex(0x934609); }
   function tint(names) { names = [].concat(names || []); P.meshes.forEach((m) => { m.userData.mat0 ||= m.material; m.material = tintMat && names.includes(m.userData.part) ? tintMat : m.userData.mat0; }); kick(); }
   // camera state (spherical around a target), eased transitions
   const V0 = typeof view === "string" ? VIEWS[view] : view; const cs = { ...V0, tg: [...V0.tg] }; let camTw = null;

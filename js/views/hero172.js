@@ -1,5 +1,5 @@
 // Share the lesson model and its off-screen render budget across both entry points.
-import { reduced } from "../core/util.js?v=2d7b13c5c6";
+import { reduced } from "../core/util.js?v=3361e81ad8";
 export async function mountHero172(host,compact=false) {
   const fig=document.createElement("figure");
   fig.className="hero172";
@@ -8,19 +8,13 @@ export async function mountHero172(host,compact=false) {
   host.append(fig);
   let S;
   try {
-    const {planeStage}=await import("../viz/planestage.js?v=2d7b13c5c6");
+    const {planeStage}=await import("../viz/planestage.js?v=3361e81ad8");
     if(!fig.isConnected)return;
-    S=planeStage(stage,{view:{tg:[-3,4,0],az:-52,el:18,d:50},orbit:false,maxFps:compact?18:30,transparent:true});
+    S=planeStage(stage,{view:{tg:[-3,4,0],az:-54,el:12,d:47},orbit:false,maxFps:compact?18:30,transparent:true});
   } catch {
     stage.replaceChildren();
     stage.classList.add("static-airframe");
     return;
-  }
-  // Thin gold edges pick out the control surfaces while keeping the whole silhouette legible.
-  for(const key of ["rudder","ailerons","propeller"])for(const line of S.inkLines[key]||[]){
-    line.material=line.material.clone();
-    line.material.color.setHex(0xffb346);
-    line.material.opacity=1;
   }
   let last=0,time=0,moving=!reduced()&&!compact;
   if(!compact){

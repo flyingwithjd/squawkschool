@@ -1,19 +1,21 @@
-import { buildPitot } from "./pitot3d.js?v=2d7b13c5c6";
-// Cessna 172S, minimal technical model (v4: separated control surfaces, trim tab, IO-360 engine, fuel tank outlines, nose steering).
-// Cessna 172S, minimal technical model. Units: feet. x forward (spinner tip x=+8.0), y up (ground y=0), z right.
+import { buildPitot } from "./pitot3d.js?v=3361e81ad8";
+import { dressSkyhawk,packExterior } from "./skyhawk-skin.js?v=3361e81ad8";
+// Feet, +X forward, +Y up and +Z starboard. Surface landmarks are shared
+// by the lesson overlays, radio fleet and cockpit's external inspection view.
 // Sourced: span 36 ft 1 in, length 27 ft 2 in, height 8 ft 11 in, horizontal tail span 11 ft 4 in, wheelbase 65 in,
 // prop 76 in 2-blade fixed pitch, prop ground clearance 11.25 in, 4 seats (Textron 172S spec / 172S Information Manual / AOPA).
 export const FT_SPAN = 36 + 1 / 12, FT_LEN = 27 + 2 / 12, FT_H = 8 + 11 / 12;
 export function buildPlane(THREE, opts = {}) {
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, w) => a + (b - a) * w;
-  const faceMat = new THREE.MeshBasicMaterial({ color: 0x111a25, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  const faceMat = new THREE.MeshBasicMaterial({ color: 0x182537, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  const detailMat=new THREE.MeshBasicMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,side:THREE.DoubleSide,toneMapped:false});
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const parts = {}, meshes = [];
   const part = (name) => (parts[name] ||= { name, subs: [] });
   // sub = one object3D carrying faces + its own line segments (local coords)
   let TAG = null; const tag = (t) => (TAG = t);
   function addSub(name, parent, geo, segs, obj) { const o = obj || new THREE.Group(); if (!obj) parent.add(o);
-    if (geo) { const m = new THREE.Mesh(geo, faceMat); o.add(m); meshes.push(m); m.userData.part = name; m.userData.tag = TAG || name; }
+    if (geo) { const m = new THREE.Mesh(geo, geo.attributes.color?detailMat:faceMat); o.add(m); meshes.push(m); m.userData.part = name; m.userData.tag = TAG || name; }
     const s = segs || (geo ? Array.from(new THREE.EdgesGeometry(geo, 22).attributes.position.array) : []);
     part(name).subs.push({ obj: o, segs: s }); return o; }
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -31,29 +33,47 @@ export function buildPlane(THREE, opts = {}) {
   const polyl = (pts, close) => { const s = []; for (let i = 0; i < pts.length - (close ? 0 : 1); i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; s.push(a.x, a.y, a.z, b.x, b.y, b.z); } return s; };
 
   // ---------- fuselage + cowling (superellipse sections) ----------
-  const ST = [[7.35, 0.64, 3.5, 4.74, 2.2], [6.2, 1.5, 2.85, 5.0, 2.6], [4.6, 1.8, 2.35, 5.15, 3.0], [3.4, 1.87, 2.1, 5.35, 3.6], [1.6, 1.9, 2.0, 6.36, 4.6], [-1.0, 1.9, 2.0, 6.38, 4.8],
-    [-3.75, 1.8, 2.2, 6.36, 4.4], [-6.5, 1.25, 2.68, 5.5, 3.2], [-10, 0.78, 3.1, 5.12, 2.6], [-14, 0.47, 3.6, 5.0, 2.4], [-17.3, 0.25, 4.0, 4.9, 2.2]];
-  const s5 = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
-  const sec = (x) => { for (let k = 0; k < ST.length - 1; k++) if (x <= ST[k][0] && x >= ST[k + 1][0]) { const w = s5((ST[k][0] - x) / (ST[k][0] - ST[k + 1][0])); return [1, 2, 3, 4].map((c) => lerp(ST[k][c], ST[k + 1][c], w)); } return x > ST[0][0] ? ST[0].slice(1) : ST.at(-1).slice(1); };
-  const NE = 2.7, NR = 24;
+  const ST=[
+    [7.35,.67,3.42,4.77,2.2],[7.14,1.09,3.11,4.94,2.5],[6.49,1.53,2.69,5.05,2.9],
+    [5.4,1.72,2.42,5.13,3.3],[3.62,1.86,2.14,5.23,3.7],[2.9,1.89,2.05,5.49,4.1],
+    [1.49,1.91,2,6.42,4.5],[-1.19,1.91,2,6.47,4.6],[-3.76,1.79,2.18,6.40,4.3],
+    [-4.72,1.65,2.37,6.11,3.7],[-6.58,1.29,2.70,5.28,3.2],[-7.51,1.11,2.84,5.12,3],
+    [-11.5,.72,3.32,4.99,2.6],[-14.6,.45,3.71,4.91,2.3],[-17.3,.24,4.04,4.79,2.15]
+  ];
+  // Smooth longitudinal derivatives across unequal station spacing. A smoothstep
+  // per pair would make the skin go flat at every frame along the tail cone.
+  const sec=x=>{
+    const k=Math.max(1,ST.findIndex(row=>row[0]<=Math.max(x,-17.3)));
+    const a=ST[k-1],b=ST[k],before=ST[Math.max(0,k-2)],after=ST[Math.min(k+1,ST.length-1)];
+    const dx=b[0]-a[0],t=clamp((x-a[0])/dx);
+    return [1,2,3,4].map(j=>{
+      const v0=dx*(b[j]-before[j])/(b[0]-before[0]), v1=dx*(after[j]-a[j])/(after[0]-a[0]);
+      return lerp(a[j],b[j],t*t*(3-2*t))+t*(1-t)*((1-t)*v0-t*v1);
+    });
+  };
+  const NR = 28;
   const surf = (x, th, off = 0) => { const [w, yb, yt, ne] = sec(x), yc = (yb + yt) / 2, hh = (yt - yb) / 2, c = Math.cos(th), s = Math.sin(th);
     return V(x, yc + (hh + off) * Math.sign(s) * Math.abs(s) ** (2 / ne), (w + off) * Math.sign(c) * Math.abs(c) ** (2 / ne)); };
   const ring = (x) => Array.from({ length: NR }, (_, i) => surf(x, -Math.PI / 2 + (2 * Math.PI * i) / NR));
   const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => lerp(a, b, i / n));
   const XF = 3.62;   // firewall = POH datum FS 0 (Fig 6-1): spinner tip FS -53, MAC LE FS 25.9
-  const cowlR = range(7.35, XF, 8).map(ring), fusR = range(XF, -17.3, 44).map(ring);
-  tag("cowling"); const cowlG = loft(cowlR, true, false); addSub("cowling", body, cowlG, [...segLines(cowlR, 2, [0, 3, 6, 9, 12, 15, 18, 21]),
-    ...[1, -1].flatMap((sd) => polyl(range(0, 1, 10).map((u) => { const a = u * 2 * Math.PI; return surf(6.75 + 0.22 * Math.cos(a), (sd > 0 ? 0.55 : Math.PI - 0.55) + 0.12 * Math.sin(a), 0.02); }), true))]);
-  const L8 = [0, 3, 6, 9, 12, 15, 18, 21];
-  const win = (x0, x1, t0, t1, sd) => { const T = (t) => (sd > 0 ? t : Math.PI - t), pts = [];
-    range(x0, x1, 8).forEach((x) => pts.push(surf(x, T(t0), 0.02))); range(t0, t1, 4).forEach((t) => pts.push(surf(x1, T(t), 0.02)));
-    range(x1, x0, 8).forEach((x) => pts.push(surf(x, T(t1), 0.02))); range(t1, t0, 4).forEach((t) => pts.push(surf(x0, T(t), 0.02))); return polyl(pts, true); };
-  const ws = []; for (const sd of [1, -1]) ws.push(...win(1.25, -1.55, 0.3, 1.05, sd), ...win(-1.8, -3.8, 0.3, 0.95, sd));
-  ws.push(...win(3.3, 1.5, 0.62, Math.PI - 0.62, 1), ...win(-3.85, -6.0, 1.0, Math.PI - 1.0, 1));
-  tag("fuselage"); addSub("fuselage", body, loft(fusR, true, true), [...segLines(fusR, 4, L8), ...ws]);
+  const cowlR = range(7.35, XF, 10).map(ring), fusR = range(XF,-17.3,48).map(ring);
+  const shadedHull=(rings,caps)=>{
+    const geo=loft(rings,true,caps),colors=[],base=new THREE.Color(0x0d1622),sky=new THREE.Color(0x304258),c=new THREE.Color();
+    // A baked skylight gradient keeps the body legible without scene lights.
+    for(let i=0;i<geo.attributes.position.count;i++){
+      const n=i%NR;
+      c.lerpColors(base,sky,(.5-.5*Math.cos(2*Math.PI*n/NR))**1.75);
+      colors.push(c.r,c.g,c.b);
+    }
+    geo.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));return geo;
+  };
+  const rails=[0,3,7,11,14,17,21,25];
+  tag("cowling");addSub("cowling",body,shadedHull(cowlR,false),segLines(cowlR,4,rails));
+  tag("fuselage");addSub("fuselage",body,shadedHull(fusR,true),segLines(fusR,6,rails));
   // ---------- propeller: spinner + 2 blades (76 in dia, ground clearance 11.25 in) ----------
   const PROP_Y = 4.12, prop = new THREE.Group(); prop.position.set(7.32, PROP_Y, 0); body.add(prop);
-  const sp = new THREE.LatheGeometry(range(0, 1, 7).map((u) => new THREE.Vector2(0.63 * Math.sqrt(Math.max(0, 1 - u ** 1.7)) + 0.001, u * 0.72)), 14); sp.rotateZ(-Math.PI / 2);
+  const sp = new THREE.LatheGeometry(range(0, 1, 7).map((u) => new THREE.Vector2(0.629 * Math.sqrt(Math.max(0, 1 - u ** 1.7)) + 0.001, u * 0.68)), 14); sp.rotateZ(-Math.PI / 2);
   const bladeG = (sgn) => { const rs = range(0.45, 3.167, 9), rings = rs.map((r) => { const u = (r - 0.45) / 2.72, c = lerp(0.42, 0.26, u) * (u > 0.85 ? Math.sqrt(1 - ((u - 0.85) / 0.152) ** 2 * 0.9) : 1), th = 0.06,
       phi = Math.atan(5.0 / (2 * Math.PI * r)); const cd = [Math.sin(phi), Math.cos(phi)], nd = [Math.cos(phi), -Math.sin(phi)];
       return [[-c / 2, -th / 2], [c / 2, -th / 2], [c / 2, th / 2], [-c / 2, th / 2]].map(([a, b]) => V(0.15 + cd[0] * a + nd[0] * b, sgn * r, sgn * (cd[1] * a + nd[1] * b))); });
@@ -67,7 +87,7 @@ export function buildPlane(THREE, opts = {}) {
   const Nn = (u) => N(u) / N(0.3), HF = 0.75;
   const wst = (a) => { const o = clamp((a - 7.5) / (FT_SPAN / 2 - 7.5)); return { le: lerp(1.6, 1.15, o), te: lerp(-3.75, -2.40, o), t: lerp(0.7, 0.45, clamp((a - 1.9) / (FT_SPAN / 2 - 1.9))), y: 6.62 + Math.max(0, a - 1.9) * DIH }; };
   const wingRing = (a, sd) => { const w = wst(a), c = w.le - w.te, us = range(0, 1, 9).map((v) => HF * (v * v)), up = us.map((u) => V(w.le - u * c, w.y + 0.6 * w.t * Nn(Math.max(u, 1e-4)), sd * a)),
-      lo = us.slice(1, -1).reverse().map((u) => V(w.le - u * c, w.y - 0.4 * w.t * Nn(Math.max(u, 1e-4)), sd * a)); return [...up, ...lo]; };
+      lo = us.slice(1).reverse().map((u) => V(w.le - u * c, w.y - 0.4 * w.t * Nn(Math.max(u, 1e-4)), sd * a)); return [...up, ...lo]; };
   const pivots = {};
   for (const sd of [1, -1]) {
     const as = [0, 1.9, 3.5, 5.5, 7.2, 8.6, 10.5, 12.5, 14.5, 16.5, FT_SPAN / 2 - 0.25, FT_SPAN / 2], rr = as.map((a) => wingRing(a, sd));
@@ -84,14 +104,26 @@ export function buildPlane(THREE, opts = {}) {
       const rs = [0, 1.0, 1.98].map(te); tag(sd > 0 ? "wingR" : "wingL"); addSub("wing", body, loft(rs, true, true), segLines(rs, 2, [1, 2, 3])); }
     surface("flaps", 2.0, 9.4); surface("ailerons", 9.6, 17.2);
     // strut (fuselage lower side -> wing underside)
-    const a = surf(-0.3, sd > 0 ? -0.55 : Math.PI + 0.55, -0.04), b = V(-0.75, wst(8.4).y - 0.25, sd * 8.4), L = a.distanceTo(b), sg = new THREE.CylinderGeometry(0.1, 0.1, L, 8);
-    sg.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize())); sg.translate(...a.clone().add(b).multiplyScalar(0.5).toArray()); sg.scale(1, 1, 1);
-    tag(sd > 0 ? "strutR" : "strutL"); addSub("struts", body, sg, polyl([a, b], false));
+    const lower=surf(.08,sd>0?-.68:Math.PI+.68,-.07), upper=V(-.58,wst(8.55).y-.17,sd*8.55);
+    const spar=[0,.058,.94,1].map((u,i)=>{
+      const p=lower.clone().lerp(upper,u),width=i===0?.29:i===3?.25:.155;
+      return range(0,7,7).map(j=>{const a=j*Math.PI/4;
+        return V(p.x+width*Math.cos(a),p.y+.065*Math.sin(a),p.z-sd*.041*Math.sin(a));
+      });
+    });
+    tag(sd>0?"strutR":"strutL");addSub("struts",body,loft(spar),segLines(spar,1,[0,2,4,6]));
   }
+  dressSkyhawk(THREE,{surf,wing:wst,span:FT_SPAN,body,
+    top(a,u,sd){
+      const w=wst(a);
+      return V(lerp(w.le,w.te,u),w.y+.6*w.t*Nn(u)+.027,sd*a);
+    },
+    register(name,parent,geometry,lines){tag(name+"Detail");addSub(name,parent,geometry,lines);}
+  });
   // wing root fairing: fills cabin roof -> wing underside along the whole root chord (windshield sweeps into the LE, rear window into the TE)
   { const w0 = wst(0), c0 = w0.le - w0.te, lowerY = (x) => { const u = (w0.le - x) / c0; if (u <= 0.5) return w0.y + 0.1 * w0.t * Nn(Math.max(u, 1e-4)) - 0.03; if (u <= 0.68) return w0.y + 0.08; if (u <= 0.8) return w0.y + 0.19; if (u <= 0.9) return w0.y + 0.08;
       const tl = 0.4 * w0.t * Nn(HF) * 0.98, f = (u - HF) / (1 - HF); return w0.y - 0.01; };
-    const roofY = (x, z) => { let best = null; for (let i = 0; i <= 60; i++) { const p = surf(x, (Math.PI * i) / 60); if (best === null || Math.abs(p.z - z) < Math.abs(best.z - z)) best = p; } return best.y; };
+    const roofY = (x, z) => { const [w,yb,yt,n]=sec(x);return (yb+yt+(yt-yb)*Math.pow(Math.max(0,1-Math.abs(z/w)**n),1/n))/2; };
     const zs = range(-1.95, 1.95, 12), xs = range(w0.le - 0.02, w0.te + 0.05, 16);
     const rings = xs.map((x) => [...zs.map((z) => V(x, lowerY(x) + 0.03, z)), ...zs.slice().reverse().map((z) => V(x, roofY(x, z) - 0.06, z))]);
     tag("fairing"); addSub("fairing", body, loft(rings, true, true), segLines(rings, 16, [0, 12, 13, 25])); }
@@ -118,16 +150,25 @@ export function buildPlane(THREE, opts = {}) {
   const XN = XF + 7 / 12, XM = XN - 65 / 12, TR = 4.1, RW = 17.5 / 24;   // nose wheel FS ~-7, mains FS ~58 (Fig 6-1); tire ODs 17.5/14 in ASSUMED (6.00x6 / 5.00x5)
   const steer = new THREE.Group(); steer.position.set(XN, 0, 0); gear.add(steer);   // nose wheel steers about a vertical axis (POH p.7-12: ~10 deg each side with the pedals)
   const WHEELS = [];   // hub groups: pose({wheel}) spins each one (rad of roll = distance / radius)
-  const wheelSet = (x, z, r, pantL, par = gear, ox = 0) => { const w = new THREE.CylinderGeometry(r, r, 0.4, 14); w.rotateX(Math.PI / 2); const hub = new THREE.Group(); hub.position.set(x - ox, r, z); hub.userData.r = r; par.add(hub); WHEELS.push(hub);
-    const spokes = [-1, 1].flatMap((f) => [...polyl([V(-r * 0.8, 0, f * 0.205), V(r * 0.8, 0, f * 0.205)], false), ...polyl([V(0, -r * 0.8, f * 0.205), V(0, r * 0.8, f * 0.205)], false)]);
-    tag("wheel" + z); addSub("gear", null, w, [...Array.from(new THREE.EdgesGeometry(w, 22).attributes.position.array), ...spokes], hub);
-    const p = new THREE.SphereGeometry(1, 14, 7); p.scale(pantL, r * 0.82, 0.3); p.translate(x - 0.12 - ox, r + 0.06, z); tag("pant" + z); addSub("gear", par, p); };
+  const wheelSet = (x,z,r,pantL,par=gear,ox=0)=>{
+    const hub=new THREE.Group();hub.position.set(x-ox,r,z);hub.userData.r=r;par.add(hub);WHEELS.push(hub);
+    const tire=[[-.22,.44],[-.21,.77],[-.16,.94],[-.08,1],[.08,1],[.16,.94],[.21,.77],[.22,.44]]
+      .map(([dz,k])=>range(0,19,19).map(i=>V(k*r*Math.cos(i*Math.PI/10),k*r*Math.sin(i*Math.PI/10),dz)));
+    const rims=[];
+    for(const f of [-1,1])for(const k of [.16,.47])rims.push(...polyl(range(0,19,19).map(i=>V(k*r*Math.cos(i*Math.PI/10),k*r*Math.sin(i*Math.PI/10),f*.224)),true));
+    tag("wheel"+z);addSub("gear",null,loft(tire),[...segLines(tire,3,[0,5,10,15]),...rims],hub);
+    // Open-bottom wheel fairing. Leave the tire and hub visible below the skirt.
+    const shell=[[.93,.015],[.74,.69],[.34,1],[0,1.02],[-.46,.88],[-.87,.46],[-1.15,.04]].map(([u,k])=>
+      range(0,Math.PI,12).map(a=>V(x-ox+u*pantL,r+.055-u*.09+Math.sin(a)*k*r*1.12,z+k*.321*Math.cos(a))));
+    tag("pant"+z);addSub("gear",par,loft(shell,true,true),segLines(shell,2,[0,3,6,9,12]));
+  };
   wheelSet(XM, TR, RW, 1.25); wheelSet(XM, -TR, RW, 1.25); wheelSet(XN, 0, 14 / 24, 1.0, steer, XN);
   const leg = (a, b, r) => { const L = a.distanceTo(b), g = new THREE.CylinderGeometry(r, r * 1.4, L, 8); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), a.clone().sub(b).normalize())); g.translate(...a.clone().add(b).multiplyScalar(0.5).toArray()); return g; };
   const legs = new THREE.Group(); body.add(legs);
   [1, -1].forEach((sd) => tag("leg" + sd * 4.1) && addSub("gear", legs, leg(surf(XM + 0.1, sd > 0 ? -0.9 : Math.PI + 0.9, -0.04), V(XM, RW + 0.1, sd * (TR - 0.25)), 0.09)));
   tag("leg0"); addSub("gear", legs, leg(V(XN - 0.35, 2.85, 0), V(XN, 14 / 24 + 0.12, 0), 0.11));
   // ---------- Lycoming IO-360-L2A (POH p.1-4 / 7-19: horizontally opposed, 4 cylinders, fuel injected, wet sump p.7-21). Minimal, schematic. ----------
+  if(!opts.exteriorOnly){
   const engine = new THREE.Group(); body.add(engine); const CY = PROP_Y + 0.03;
   const box = (x0, x1, y0, y1, hz2) => { const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, 2 * hz2); g.translate((x0 + x1) / 2, (y0 + y1) / 2, 0); return g; };
   const tube = (pts, r) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, r, 6, false);
@@ -145,18 +186,24 @@ export function buildPlane(THREE, opts = {}) {
   CYLS.forEach(([xc, sd]) => { tag("exhaust"); addSub("engine", engine, tube([V(xc - 0.18, CY - 0.3, sd * 1.3), V(xc - 0.25, 3.1, sd * 1.25), V(4.1, 2.9, sd * 0.95)], 0.07)); });
   { const g = new THREE.CylinderGeometry(0.17, 0.17, 2.0, 12); g.rotateX(Math.PI / 2); g.translate(4.0, 2.85, 0); tag("exhaust"); addSub("engine", engine, g);
     tag("exhaust"); addSub("engine", engine, tube([V(4.0, 2.75, 0.45), V(3.9, 2.45, 0.45), V(3.72, 2.2, 0.45)], 0.08)); }
+  }
   // ---------- fuel: one integral tank in each wing (POH p.7-23); outline drawn on the upper skin, inboard (extent schematic) ----------
-  for (const sd of [1, -1]) { const up = (a, u) => { const w = wst(a), c = w.le - w.te; return V(w.le - u * c, w.y + 0.6 * w.t * Nn(Math.max(u, 1e-4)) + 0.03, sd * a); };
+  if(!opts.exteriorOnly) for (const sd of [1, -1]) { const up = (a, u) => { const w = wst(a), c = w.le - w.te; return V(w.le - u * c, w.y + 0.6 * w.t * Nn(Math.max(u, 1e-4)) + 0.03, sd * a); };
     const pts = [...range(2.3, 7.2, 10).map((a) => up(a, 0.06)), ...range(0.06, 0.5, 6).map((u) => up(7.2, u)), ...range(7.2, 2.3, 10).map((a) => up(a, 0.5)), ...range(0.5, 0.06, 6).map((u) => up(2.3, u))];
     tag(sd > 0 ? "tankR" : "tankL"); addSub("fuel", body, null, polyl(pts, true)); }
   // ---------- pitot: short L under the left wing, just outboard of the strut (POH 7) ----------
   { const pit = buildPitot(THREE, { style: "model", fill: faceMat, parent: body }); tag("pitot"); addSub("pitot", body, null, pit.segs, pit.group); }
   // ---------- 76 in propeller diameter dimension (lines only) ----------
-  { const R = 38 / 12, xd = 8.45; tag("propDim"); addSub("propDim", body, null, [...polyl([V(xd, PROP_Y - R, 0), V(xd, PROP_Y + R, 0)], false), ...polyl([V(7.6, PROP_Y + R, 0), V(xd + 0.15, PROP_Y + R, 0)], false), ...polyl([V(7.6, PROP_Y - R, 0), V(xd + 0.15, PROP_Y - R, 0)], false)]); }
+  if (!opts.exteriorOnly) { const R = 38 / 12, xd = 8.45; tag("propDim"); addSub("propDim", body, null, [...polyl([V(xd, PROP_Y - R, 0), V(xd, PROP_Y + R, 0)], false), ...polyl([V(7.6, PROP_Y + R, 0), V(xd + 0.15, PROP_Y + R, 0)], false), ...polyl([V(7.6, PROP_Y - R, 0), V(xd + 0.15, PROP_Y - R, 0)], false)]); }
   // ---------- animation (pure function of t) ----------
   const rot = (pv, ang) => pv.quaternion.setFromAxisAngle(pv.userData.axis, ang);
   function pose(a) { pspin.rotation.x = a.prop || 0; (pivots.flaps || []).forEach((p) => rot(p.pv, a.flap || 0)); (pivots.ailerons || []).forEach((p) => rot(p.pv, (a.ail || 0) * (p.sd < 0 ? 1 : -1)));
     rot(epv, a.elev || 0); rot(tpv, a.trim || 0); rot(rpv, a.rud || 0); steer.rotation.y = a.steer || 0; WHEELS.forEach((h, i) => (h.rotation.z = -((i < 2 ? a.wheel : a.wheelN) || 0) / h.userData.r)); body.position.y = -(a.squat || 0); root.updateMatrixWorld(true); }
-  pose({});
+  pose({prop:opts.freeze ? -.44 : 0});
+  if(opts.exteriorOnly){
+    const joints=new Set([body,pspin,steer,...WHEELS,tpv,...Object.values(pivots).flat().map(p=>p.pv)]);
+    packExterior(THREE,root,parts,joints,opts.freeze);
+    return {root,parts:{},meshes:[],pose:opts.freeze?()=>{}:pose,PROP_Y};
+  }
   return { root, parts, meshes, pose, PROP_Y, noseWheel: [XN, 14 / 24, 0], surf, sec };
 }

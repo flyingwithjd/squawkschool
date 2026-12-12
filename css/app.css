@@ -1870,3 +1870,76 @@ input,select,textarea,progress{accent-color:var(--acc)}
  .proc-bar{gap:8px 15px}
  .proc-profile a{font-size:clamp(11px,3.3vw,14px)}
 }
+
+/* Flight Lab • conventional 172S cockpit */
+.page.ck{max-width:1270px;padding:clamp(16px,2vw,30px) clamp(14px,4vw,56px) 80px}
+.ck-head,.ck-row,.ck-tabs,.ck-actions,.ck-guide,.ck-footer,.ck-tune{display:flex;gap:10px;align-items:center}
+.ck-head,.ck-footer{justify-content:space-between;flex-wrap:wrap}
+.ck-head{margin-bottom:14px}
+.ck-head h1{font-size:clamp(29px,3.6vw,48px);letter-spacing:-.05em;line-height:1.13;margin:6px 0 0}
+.ck-head a,.ck-footer a,.lab-header .ck-entry{color:var(--acc);text-decoration:none}
+.ck button,.ck select{min-height:44px;padding:8px 14px;font:600 15px/1.35 var(--sans);border:1px solid var(--line2);background:var(--surface);border-radius:11px;color:var(--ink);cursor:pointer}
+.ck select{max-width:100%;padding-right:6px}
+.ck button:hover,.ck select:hover{border-color:var(--ink3)}
+.ck button:disabled{opacity:.5;cursor:default}
+.ck button[aria-pressed=true],.ck [data-swap]{color:var(--dark-ink);background:linear-gradient(100deg,#ffca64,var(--acc));border-color:var(--acc)}
+.ck-frame{border:1px solid var(--line2);border-radius:20px;overflow:hidden;background:var(--surface)}
+.ck-tabs{background:#0c121a;gap:4px;padding:9px 12px;overflow:auto;scrollbar-width:thin}
+.ck-tabs button{background:transparent;border-color:transparent;color:var(--ink2);font-size:14px;font-weight:500;flex:1}
+.ck-tabs [data-bay=outside]{border-color:var(--line2)}
+.ck-view{height:clamp(365px,min(50vw,56vh),630px);position:relative;background:radial-gradient(ellipse at 46% 24%,#2b445b 0%,#172638 43%,#0e1723 85%);overflow:hidden;isolation:isolate}
+@media(min-width:901px){
+  .ck-view{max-height:max(330px,calc(100svh - 365px))}
+  .ck-guide:not([hidden])+.ck-frame .ck-view{max-height:max(315px,calc(100svh - 448px))}
+}
+.ck-view canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y pinch-zoom;cursor:pointer}
+.ck-view[data-bay=outside] canvas{cursor:grab}
+.ck-hud,.ck-rpm{position:absolute;z-index:1;pointer-events:none;font:500 12px/1.3 var(--mono);color:var(--ink);letter-spacing:.085em;text-transform:uppercase;top:12px;padding:6px 9px;border-radius:6px;background:#07101bda}
+.ck-hud{left:12px}.ck-rpm{right:12px;color:var(--gold)}
+.ck-inspect{display:grid;grid-template-columns:minmax(230px,1fr) minmax(325px,1.1fr);padding:18px 22px;gap:7px 22px;align-items:center;border-top:1px solid var(--line2)}
+.ck-readout{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ck-readout select{font-size:17px;margin-left:-6px;padding:3px 5px;background:transparent;border-color:transparent}
+.ck-readout select option{background:var(--surface)}
+.ck-readout output{font:500 15px/1.45 var(--mono);color:var(--gold)}
+.ck-actions{grid-column:2;grid-row:1 / 3;justify-content:center;gap:8px}
+.ck-actions input[type=range]{width:auto;min-width:60px;flex:1;height:44px;margin:0;accent-color:var(--acc);cursor:pointer}
+.ck-actions [data-step]{font-size:19px;min-width:44px;padding:4px}
+.ck-yoke{flex:1;min-width:0}.ck-yoke label{font-size:14px;display:flex;align-items:center;gap:14px}
+.ck-guide{background:#241f18;border:1px solid #845f2d;padding:12px 18px;gap:16px;margin-bottom:14px;border-radius:14px;font-size:16px;line-height:1.45}
+.ck-guide strong{font-weight:500;flex:1}.ck-guide .label{color:var(--acc)}.ck-guide[hidden]{display:none}
+.ck-note,.ck-about{color:var(--ink2);font-size:14px;line-height:1.5;margin:0}
+.ck-tune{font:500 13px var(--mono);gap:5px}
+.ck-footer{margin:20px 0 12px;font-size:15px}
+@media(max-width:880px){
+  .ck-view{height:clamp(300px,62vw,480px)}
+  .ck-inspect{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px}
+  .ck-actions{flex-wrap:wrap}
+  .ck-readout{justify-content:space-between;gap:2px 8px}
+  .ck-tabs button{padding:6px}
+  .lab-header>div:last-child{flex-wrap:wrap}
+}
+@media(max-width:640px){
+  .ck-head{margin-bottom:12px}
+  .ck-row{width:100%}.ck-row select{flex:1}
+  .ck-frame{border-radius:14px}
+  .ck-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px}
+  .ck-tabs button{min-height:40px;font-size:13px;padding:2px}
+  .ck-tabs [data-bay=outside]{grid-column:span 2}
+  .ck-hud,.ck-rpm{top:6px;font-size:10px;padding:3px 6px}
+  .ck-hud{left:6px}.ck-rpm{right:6px}
+  .ck-view{height:clamp(230px,78vw,385px)}
+  .ck-view[data-bay=radio]{height:clamp(292px,88vw,380px)}
+  .ck-view[data-drill=setup][data-bay=radio]{height:clamp(196px,54vw,290px)}
+  .ck-view[data-drill=setup][data-bay=flight]{height:clamp(220px,72vw,335px)}
+  .ck-guide{flex-wrap:wrap;padding:10px;gap:6px;font-size:14px}
+  .ck-guide strong{min-width:60%}.ck-guide button{padding:4px 7px;font-size:13px}
+  .ck-readout select{font-size:16px}.ck-actions button{padding:8px 11px}
+  .ck-actions [data-swap]{width:100%}
+  .ck-footer{font-size:14px}.ck-about{font-size:13px}
+  .lab-header .btn.ck-entry{order:3;color:var(--acc)}
+}
+.ck-view[data-control=yoke]:not([data-bay=outside]) canvas{touch-action:pinch-zoom}
+@media(max-width:640px){
+  .ck-view[data-bay=switches],.ck-view[data-bay=power]{height:clamp(170px,48vw,245px)}
+  .ck-view[data-drill=mags][data-bay=engine]{height:clamp(220px,65vw,280px)}
+}

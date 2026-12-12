@@ -1,13 +1,13 @@
 // Procedures hub (#/procedures) and a practice view for each flow (#/procedures/<id>).
 // Ground and flight items use the shared flow trainer; hand propping uses the memory drill;
 // emergencies use the existing chair-fly checklists (memory items, not a cockpit flow).
-import { h, esc } from "../core/util.js?v=2d7b13c5c6";
-import { mountViz } from "../viz/index.js?v=2d7b13c5c6";
+import { h, esc } from "../core/util.js?v=3361e81ad8";
+import { mountViz } from "../viz/index.js?v=3361e81ad8";
 
 const page = (host) => { const p = h("div", { class: "page" }); host.append(p); return p; };
 const foot = () => `<div class="footer">Squawk School is a study aid for ground training. It does not replace instruction from an authorized instructor, the FAA handbooks, the regulations, or your aircraft's Pilot's Operating Handbook. Figures for the Cessna 172S are stated from the manufacturer's published limitations for study; always use the POH for the airplane you fly. <a href="#/about">Sources and licenses</a></div>`;
 
-import { findInGroups } from "./find.js?v=2d7b13c5c6";
+import { findInGroups } from "./find.js?v=3361e81ad8";
 export const GROUPS = [
   { id: "ground", title: "Ground", items: ["walk", "bstart", "start", "handprop", "runup", "afterland", "secure"] },
   { id: "flight", title: "Flight", items: ["takeoff", "climb", "cruise", "descent", "preland", "landing", "goaround"] },
@@ -57,6 +57,7 @@ function profile() {
 function hub(host) {
   const p = page(host);
   p.innerHTML = `<section class="hero"><span class="label">Procedures</span><h1>Cessna 172S checklists</h1><p>Pick a phase to practice, or browse the full list below. Confirm procedures and speeds with your instructor and your airplane’s POH.</p></section>
+  <a class="flight-link" href="#/flight/cockpit">Open the 172S cockpit →</a>
   ${profile()}
   ${GROUPS.map((g) => `<div class="tools-group" id="proc-${g.id}"><span class="label tools-head">${esc(g.title)}</span><div class="tool-list">${g.items.map(row).join("")}</div></div>`).join("")}
   ${foot()}`;
@@ -74,7 +75,7 @@ function practice(host, id) {
   const phase = {runup:2,takeoff:3,landing:5,goaround:5}[id];
   const lab = phase != null ? `<a class="proc-back" href="#/flight/${phase}">Flight Lab</a>` : "";
   const lesson = P.lesson ? `<a class="proc-back" href="${P.lesson}">In the lesson</a>` : "";
-  p.innerHTML = `<section class="hero proc-hero"><div class="proc-bar"><a class="proc-back" href="#/procedures">All procedures</a>${lesson}${lab}<span class="label">${esc(P.src)}</span></div><h1>${esc(P.title)}</h1></section>
+  p.innerHTML = `<section class="hero proc-hero"><div class="proc-bar"><a class="proc-back" href="#/procedures">All procedures</a>${lesson}${lab}${id==="runup"?'<a class="proc-back" href="#/flight/cockpit/mags">Try the magnetos</a>':""}<span class="label">${esc(P.src)}</span></div><h1>${esc(P.title)}</h1></section>
   <div class="proc-viz"></div>${foot()}`;
   const slot = p.querySelector(".proc-viz");
   let viz = null;

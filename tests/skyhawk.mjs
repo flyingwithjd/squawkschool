@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import * as T from "../vendor/three/build/three.module.js";
+import {buildPlane,FT_SPAN,FT_H,FT_LEN} from "../js/viz/c172-model.js";
+import {parked,readings,change,airframePose,drills} from "../js/core/skyhawk.js";
+import {station,stations,atPoint} from "../js/viz/flightdeck.js";
+for(const t of stations)assert.equal(atPoint(t.x,t.y),t.key);
+assert.equal(stations.length,new Set(stations.map(t=>t.key)).size);
+assert.deepEqual(station("alt").bay,"flight");
+let s=parked();
+assert.equal(readings(s).altitude,-100);
+assert.equal(change(s,"dg",361).dg,1);
+assert.equal(change(s,"dg",-1).dg,359);
+assert.equal(change(s,"flaps",62).flaps,30);
+assert.equal(change(s,"mixture",-1).mixture,50);
+assert.equal(change(s,"ignition","bad"),s);
+const unpowered=change(s,"master",false);
+assert.equal(change(unpowered,"flip"),unpowered);
+assert.equal(change(unpowered,"flaps",20),unpowered);
+assert.equal(readings(unpowered).rpm,1000);
+assert.equal(readings(unpowered).oil,0);
+for(const [i,[k,v]] of [["baro",3002],["dg",280],["standby",118100],["flip"]].entries()){
+  s=change(s,k,v);assert.ok(drills.setup[i][2](s));
+}
+assert.equal(s.standby,121700);
+s=change(parked(),"throttle",1800);
+for(const [ign,rpm] of [["BOTH",1800],["R",1720],["BOTH",1800],["L",1700]]){
+  s=change(s,"ignition",ign);assert.equal(readings(s).rpm,rpm);
+}
+for(const opts of [{},{exteriorOnly:true},{exteriorOnly:true,freeze:true}]){
+  const plane=buildPlane(T,opts),box=new T.Box3().setFromObject(plane.root,true),size=box.getSize(new T.Vector3());
+  assert.ok(Math.abs(size.x-FT_LEN)<.06 && Math.abs(size.y-FT_H)<.015 && Math.abs(size.z-FT_SPAN)<.005,JSON.stringify(size));
+  assert.ok(Math.abs(box.min.y)<.002);
+  let draws=0,faces=0;
+  plane.root.traverse(o=>{
+    if(!o.geometry)return;
+    assert.ok(o.geometry.attributes.position.array.every(Number.isFinite));
+    draws++;if(o.isMesh)faces+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;
+  });
+  if(opts.exteriorOnly)assert.ok(draws<=(opts.freeze?2:32));
+  if(!opts.exteriorOnly){
+    for(const key of ["gear","engine","propeller","pitot","wing","trimtab","ailerons","elevator","fuel","struts","cowling"])assert.ok(plane.parts[key]);
+    assert.ok(plane.parts.fuselage.subs.length>1);
+  }
+  const snap=()=>{
+    plane.root.updateMatrixWorld(true);
+    const values=[];
+    plane.root.traverse(o=>{if(o.isMesh)values.push(...o.matrixWorld.elements)});
+    return values;
+  };
+  const before=snap();
+  plane.pose(airframePose({...s,roll:40,flaps:20,pitch:-15,trim:3}));
+  if(!opts.freeze)assert.notDeepEqual(snap(),before);
+  console.log(opts.freeze?"Display":opts.exteriorOnly?"Moving":"Study",draws,"draws,",faces,"triangles");
+}

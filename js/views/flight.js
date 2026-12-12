@@ -1,7 +1,7 @@
-import { S, save } from "../core/store.js?v=2d7b13c5c6";
-import { newCircuit, validCircuit, planCircuit, phases, lessons } from "../core/circuit.js?v=2d7b13c5c6";
-import { circuitMap, movePlane } from "./circuit-map.js?v=2d7b13c5c6";
-import { mountViz, destroyAll } from "../viz/index.js?v=2d7b13c5c6";
+import { S, save } from "../core/store.js?v=3361e81ad8";
+import { newCircuit, validCircuit, planCircuit, phases, lessons } from "../core/circuit.js?v=3361e81ad8";
+import { circuitMap, movePlane } from "./circuit-map.js?v=3361e81ad8";
+import { mountViz, destroyAll } from "../viz/index.js?v=3361e81ad8";
 
 const letters = "ABC";
 export function flightLab(main, jump) {
@@ -35,7 +35,7 @@ export function flightLab(main, jump) {
     const step = steps[i];
     const title = `<header class="lab-header">
       <div><span class="label">Squawk Field · Non-towered</span><h1>Flight Lab</h1></div>
-      <div><label>Runway <select id="lab-runway" aria-label="Runway">${Array.from({length:36},(_,n)=>`<option ${runway===n+1?"selected":""}>${n+1}</option>`).join("")}</select></label>
+      <div><a class="btn ck-entry" href="#/flight/cockpit">Cockpit ↗</a><label>Runway <select id="lab-runway" aria-label="Runway">${Array.from({length:36},(_,n)=>`<option ${runway===n+1?"selected":""}>${n+1}</option>`).join("")}</select></label>
         <button class="btn" id="lab-new">New circuit <span aria-hidden="true">↻</span></button>
       </div></header>
       <nav aria-label="Flight phases" class="lab-phases">${phases.map((p,n)=>`<button data-phase="${n}" aria-label="${p}, ${answers[n]==null?"unanswered":correct(n)?"correct":"review"}" ${i===n?'aria-current="step"':""}><span aria-hidden="true">${answers[n]==null?"0"+(n+1):correct(n)?"✓":"×"}</span>${p}</button>`).join("")}</nav>`;

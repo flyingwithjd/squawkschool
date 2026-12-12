@@ -3,7 +3,7 @@
 //   +X = nose forward, +Y = up (ground y = 0), +Z = right wing.
 // Piston singles, a rear-engine business jet and two underwing-engine transports.
 
-import { buildPlane } from "../../js/viz/c172-model.js?v=2d7b13c5c6";
+import { buildPlane, FT_SPAN } from "../../js/viz/c172-model.js?v=3361e81ad8";
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -233,45 +233,11 @@ function addMeshWithWire(THREE, parent, geo, bodyMat, edgeMat, threshold = 24) {
   return m;
 }
 
-// 1. High-Poly Cessna 172S Skyhawk (reuses c172-model.js + adds shaded skin, glass & prop disc)
+// 1. The shared Skyhawk. Keep each moving hinge independent, without the
+// internal engine and the teaching overlays used in the systems lessons.
 function buildSkyhawkModel(THREE, glows, opts = {}) {
-  const isPlayer = Boolean(opts.isPlayer);
-  const accentHex = opts.accentHex ?? (isPlayer ? 0x3b82f6 : 0xf59e0b);
-  const skinHex = opts.skinHex ?? (isPlayer ? 0x1e2430 : 0x262119);
-  const wireHex = opts.wireHex ?? (isPlayer ? 0xf2f1ec : 0xfbbf24);
-
-  const planeData = buildPlane(THREE);
-  const skinMat = new THREE.MeshBasicMaterial({
-    color: skinHex, toneMapped:false,
-    side: THREE.DoubleSide,
-    polygonOffset: true,
-    polygonOffsetFactor: 1,
-    polygonOffsetUnits: 1,
-  });
-  const wireMat = new THREE.LineBasicMaterial({ color: wireHex, transparent: true, opacity: 0.80, toneMapped:false });
-  const accMat = new THREE.LineBasicMaterial({ color: accentHex, transparent: true, opacity: 0.95 });
-  const INKLESS = new Set(["fuel", "propDim", "engine"]);
-
-  // Match the flat blueprint skin on the Radio home page.
-  for (const m of planeData.meshes) {
-    if (m.userData.part === "engine" || m.userData.part === "propDim") {
-      m.visible = false;
-      continue;
-    }
-    m.material = skinMat;
-  }
-
-  for (const [name, part] of Object.entries(planeData.parts)) {
-    if (INKLESS.has(name)) continue;
-    const mat = name === "propeller" || name === "fairing" ? accMat : wireMat;
-    part.subs.forEach((sb) => {
-      if (!sb.segs.length) return;
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute("position", new THREE.Float32BufferAttribute(sb.segs, 3));
-      sb.obj.add(new THREE.LineSegments(geo, mat));
-    });
-  }
-
+  const accentHex = opts.accentHex ?? 0xffad42;
+  const planeData = buildPlane(THREE,{exteriorOnly:true});
   const root = new THREE.Group();
   const scale = opts.scale ?? 0.24;
   planeData.root.scale.setScalar(scale);
@@ -289,19 +255,20 @@ function buildSkyhawkModel(THREE, glows, opts = {}) {
     })
   );
   propDisc.rotation.y = Math.PI / 2;
-  propDisc.position.set(7.55 * scale, 4.12 * scale, 0);
+  propDisc.position.set(7.55 * scale, planeData.PROP_Y * scale, 0);
   root.add(propDisc);
 
   const lights = addFaaLights(THREE, root, glows, {
-    wingX: 0.1 * (scale / 0.24),
-    wingY: 1.65 * (scale / 0.24),
-    wingZ: 4.35 * (scale / 0.24),
+    wingX: .72 * scale,
+    wingY: 7.17 * scale,
+    wingZ: FT_SPAN / 2 * scale,
     tailX: -4.45 * (scale / 0.24),
     tailY: 1.65 * (scale / 0.24),
     noseX: 1.9 * (scale / 0.24),
     noseY: 0.92 * (scale / 0.24),
     scale: scale / 0.24,
   });
+  lights.beacon.position.set(-17.30 * scale, 8.92 * scale, 0);
 
   return {
     root,

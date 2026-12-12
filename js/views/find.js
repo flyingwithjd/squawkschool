@@ -1,4 +1,4 @@
-import { h } from "../core/util.js?v=2d7b13c5c6";
+import { h } from "../core/util.js?v=3361e81ad8";
 
 // Filter whole groups as well as individual entries, preserving expanded tasks.
 export function findInGroups(page, selector, label) {
