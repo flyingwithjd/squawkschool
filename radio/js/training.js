@@ -1,12 +1,12 @@
-import {horizon,rose} from "../../js/views/illustrations.js?v=1daeae206a";
-import {situations} from "../data/situations.js?v=1daeae206a";
-import {runwayPlan} from "../data/runways.js?v=1daeae206a";
-import { lessons } from "../data/decisions.js?v=1daeae206a";
-import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=1daeae206a";
-import { esc } from "../../js/core/util.js?v=1daeae206a";
-import { createAirportDiagram } from "./diagram.js?v=1daeae206a";
-import { createAirport } from "../data/airports.js?v=1daeae206a";
-import { MISSION_CATALOG } from "../data/missions.js?v=1daeae206a";
+import {horizon,rose} from "../../js/views/illustrations.js?v=32027c5e6d";
+import {situations} from "../data/situations.js?v=32027c5e6d";
+import {runwayPlan} from "../data/runways.js?v=32027c5e6d";
+import { lessons } from "../data/decisions.js?v=32027c5e6d";
+import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=32027c5e6d";
+import { esc } from "../../js/core/util.js?v=32027c5e6d";
+import { createAirportDiagram } from "./diagram.js?v=32027c5e6d";
+import { createAirport } from "../data/airports.js?v=32027c5e6d";
+import { MISSION_CATALOG } from "../data/missions.js?v=32027c5e6d";
 
 const ordered = [...MISSION_CATALOG].sort((a,b)=>a.order-b.order);
 const find = id=>ordered.find(m=>m.id===id);
@@ -51,7 +51,7 @@ export function welcome(store) {
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
       </svg>
-      <span>Download · 55 MB</span>
+      <span>Download · 56 MB</span>
     </button>
     <button type="button" id="mic-test" hidden>Test mic</button>
   </section>
@@ -229,7 +229,7 @@ export function bindTraining({main,store,audio,save,launch,home,hub,recognizer,s
     progress.value=recognizer.progress;
     download.hidden=ready || !supported || phase==="restoring" || phase==="loading";
     download.disabled=phase!=="needed" && phase!=="error";
-    download.querySelector("span").textContent=phase==="error"?"Retry · 55 MB":"Download · 55 MB";
+    download.querySelector("span").textContent=phase==="error"?"Retry · 56 MB":"Download · 56 MB";
     mic.hidden=!ready;
     el("record").disabled=!ready;
   });

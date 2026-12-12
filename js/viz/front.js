@@ -3,10 +3,10 @@
 // front's warm air slides up a shallow slope, so layered clouds run far ahead. Flows run continuously while on screen: air moving
 // along the surface, rain, and the ground sliding west under the front (the front advancing east). Stand ahead of it, under it or
 // behind it and both fronts are compared for that spot. Vertical scale is greatly exaggerated; distances are not to scale.
-import { frame, chips } from "./base.js?v=1daeae206a";
-import { placeProjected } from "./label-layout.js?v=1daeae206a";
-import { planeStage } from "./planestage.js?v=1daeae206a";
-import { reduced } from "../core/util.js?v=1daeae206a";
+import { frame, chips } from "./base.js?v=32027c5e6d";
+import { placeProjected } from "./label-layout.js?v=32027c5e6d";
+import { planeStage } from "./planestage.js?v=32027c5e6d";
+import { reduced } from "../core/util.js?v=32027c5e6d";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";

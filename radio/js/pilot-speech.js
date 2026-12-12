@@ -1,6 +1,6 @@
-import {repairPilotSpeech} from "./radio-lexicon.js?v=1daeae206a";
+import {repairPilotSpeech} from "./radio-lexicon.js?v=32027c5e6d";
 
-// Voice always uses P1. Only the two verified model assets are persisted.
+// P2 reuses the verified P1 encoder and runtime. The worker updates the word classifier.
 // The worker receives the waveform, never the lesson or the expected answer.
 export function pilotSpeech() {
   const supported=!!(globalThis.DecompressionStream && globalThis.Worker && globalThis.WebAssembly && globalThis.MediaRecorder &&
@@ -67,7 +67,7 @@ export function pilotSpeech() {
     progress=0;
     update(cachedOnly?"restoring":"loading");
     try {
-      const instance=new Worker(new URL("worker.mjs?setup=2",dir),{type:"module"});
+      const instance=new Worker(new URL("worker.mjs?setup=3",dir),{type:"module"});
       worker=instance;
       loading=setTimeout(broken,180000);
       instance.onerror=()=>{if(instance===worker)broken()};

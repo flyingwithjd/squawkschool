@@ -45,7 +45,7 @@ try{
  await p.waitForSelector(".rd-asr[data-phase=needed]");
  assert.equal(assets.length,0);
  assert.match(await p.innerText("#pilot-status"),/requires this download/);
- assert.match(await p.innerText("#pilot-asr"),/55 MB/);
+ assert.match(await p.innerText("#pilot-asr"),/56 MB/);
  assert.ok(await p.isHidden("#mic-test"));
  await p.evaluate(()=>{
    const progress=document.querySelector("#pilot-progress");
@@ -70,6 +70,11 @@ try{
    await p.click(btn);
    assert.ok(await p.evaluate(()=>window.stream.getTracks().every(t=>t.readyState==="ended")));
  }
+ for(const digit of ["seven","two"]){
+   await say("#mic-test",["unable","request full length","skyhawk","five",digit,"five","yankee"]);
+   await p.waitForFunction(()=>document.querySelector("#mic-test").textContent==="Test mic");
+   assert.equal(await p.innerText("#mic-status"),"Heard “unable request full length skyhawk five "+digit+" five yankee”");
+ }
  await say("#mic-test",["skyhawk one seven two sierra papa"]);
  await p.waitForFunction(()=>document.querySelector("#mic-status").textContent.includes("sierra papa"));
  await say("#mic-test",["squawk field traffic","skyhawk five seven five yankee","right crosswind","runway two","remaining in the pattern","squawk field"]);
@@ -93,7 +98,7 @@ try{
  const other=await p.context().newPage();
  other.setDefaultTimeout(19000);
  const watchDownloads=page=>page.on("request",r=>{
-   if(/(pilot|runtime)\.bin$/.test(r.url()))assets.push(r.url());
+   if(/(pilot|runtime|head-v2)\.bin$/.test(r.url()))assets.push(r.url());
  });
  watchDownloads(other);
  await other.goto(url);
@@ -102,6 +107,26 @@ try{
  assert.equal(assets.filter(x=>x.endsWith("/pilot.bin")).length,1);
  assert.equal(assets.filter(x=>x.endsWith("/runtime.bin")).length,1);
  assert.equal(await other.evaluate(()=>window.stream===undefined && !window.browserCalls),true);
+ const heads=()=>assets.filter(x=>x.endsWith("/head-v2.bin")).length;
+ assert.equal(heads(),1);
+ // Simulate an existing P1 installation. Upgrade the small classifier only.
+ await other.evaluate(async()=>{const c=await caches.open("sqs-pilot-p1");await c.delete("./asr/p1/head-v2.bin")});
+ await other.reload();
+ await other.waitForSelector(".rd-asr[data-phase=ready]");
+ assert.equal(heads(),2);
+ assert.equal(assets.filter(x=>x.endsWith("/pilot.bin")).length,1);
+ // Reject an invalid cached classifier, then recover with a fresh download.
+ await other.evaluate(async()=>{
+   const c=await caches.open("sqs-pilot-p1");
+   await c.put("./asr/p1/head-v2.bin",new Response(new Uint8Array(20)));
+ });
+ await other.reload();
+ await other.waitForSelector(".rd-asr[data-phase=error]");
+ await other.click("#pilot-asr");
+ await other.waitForSelector(".rd-asr[data-phase=ready]");
+ assert.equal(heads(),3);
+ assert.equal(assets.filter(x=>x.endsWith("/pilot.bin")).length,1);
+ assert.equal(assets.filter(x=>x.endsWith("/runtime.bin")).length,1);
  await other.close();
  // Fresh profile, direct flight link, interrupted download and recovery.
  const fresh=await b.newPage({viewport:{width:320,height:568}});

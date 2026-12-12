@@ -1,7 +1,13 @@
 // Squawk School pilot speech. No scenario, transcript hints or expected answers enter this worker.
 import * as ort from './ort.wasm.bundle.min.mjs';
+import {rankWords,transcript} from './ctc.mjs?v=2';
 ort.env.wasm.numThreads=1;
-const files={"pilot.bin": {"size": 51919801, "sha256": "72b99ae941eeff8d1e872a215116eccdc0928227addd3443a9264f4cd7a51401"}, "runtime.bin": {"size": 3086571, "sha256": "23948dae70173a7697c121249f4ebd05af83025a8775d3c294108136f144553f"}};
+const files={
+  "head-v2.bin": {"size": 1148357, "sha256": "c220baed92abd6cb4848e5e91b4d0748a79397a0dfa4aba7a358786a350a5c79"},
+  "pilot.bin": {"size": 51919801, "sha256": "72b99ae941eeff8d1e872a215116eccdc0928227addd3443a9264f4cd7a51401"},
+  "runtime.bin": {"size": 3086571, "sha256": "23948dae70173a7697c121249f4ebd05af83025a8775d3c294108136f144553f"}
+};
+const downloadSize=Object.values(files).reduce((sum,file)=>sum+file.size,0);
 let downloaded=0;
 async function unpack(file,cachedOnly){
   const {size,sha256}=files[file];
@@ -11,7 +17,7 @@ async function unpack(file,cachedOnly){
   try{cache=await caches.open("sqs-pilot-p1");res=await cache.match(url)}catch{}
   const fromCache=!!res;
   if(!res && cachedOnly)throw Error("Model no longer cached");
-  if(!res)res=await get(file);
+  if(!res)res=await get(file,'no-store');
   const reader=res.body.getReader(), bytes=new Uint8Array(size);
   let offset=0,last=-1;
   for(;;){
@@ -23,7 +29,7 @@ async function unpack(file,cachedOnly){
     }
     bytes.set(value,offset);offset+=value.length;
     downloaded+=value.length;
-    const progress=Math.floor(100*downloaded/(files["runtime.bin"].size+files["pilot.bin"].size));
+    const progress=Math.floor(100*downloaded/downloadSize);
     if(progress!==last)postMessage({progress});
     last=progress;
   }
@@ -86,8 +92,8 @@ function features(samples){
   }
   return new ort.Tensor('float32',data,[1,80,frames]);
 }
-async function get(file){
-  const res=await fetch(new URL(file,import.meta.url),{cache:'force-cache'});
+async function get(file,cache='force-cache'){
+  const res=await fetch(new URL(file,import.meta.url),{cache});
   if(!res.ok)throw Error('Download failed');
   return res;
 }
@@ -104,6 +110,12 @@ async function init(cachedOnly){
   words=await (await get('radio.json')).json();
   ort.env.wasm.wasmBinary=await unpack('runtime.bin',cachedOnly);
   const bytes=await unpack('pilot.bin',cachedOnly);
+  // P2 keeps P1's entire encoder. Only the trailing ONNX initializers and
+  // metadata change. Both byte streams are pinned by length and SHA-256.
+  // An existing install can update the small head after verifying the base.
+  const head=await unpack('head-v2.bin',false);
+  if(bytes.length!==68446507 || head.length!==1239063)throw Error('Model mismatch');
+  bytes.set(head,bytes.length-head.length);
   engine=await ort.InferenceSession.create(bytes,{executionProviders:['wasm'],graphOptimizationLevel:'all'});
 }
 async function decode(pcm){
@@ -117,22 +129,26 @@ async function decode(pcm){
     if(e/320>0.002**2){if(first<0)first=i;active++;last=i+320}
   }
   if(active<8)return empty;
-  const audio_signal=features(pcm.subarray(Math.max(first-3200,0),last+3200));
+  const speech=pcm.subarray(Math.max(first-3200,0),last+3200);
+  const start=performance.now();
+  const firstPass=await listen(speech);
+  // The encoder steps by 80 ms. A half-step of leading silence lets short
+  // syllables land in different frames. Reuse the same model and cap work
+  // on slow devices and long calls. No extra microphone access.
+  if(firstPass[0].total>=.90 || performance.now()-start>1200 || speech.length>12*16000){
+    return transcript(words,firstPass);
+  }
+  const shifted=new Float32Array(speech.length+640);
+  shifted.set(speech,640);
+  return transcript(words,firstPass,await listen(shifted));
+}
+async function listen(pcm){
+  const audio_signal=features(pcm);
   const length=new ort.Tensor('int64',BigInt64Array.of(BigInt(audio_signal.dims[2])),[1]);
   const out=await engine.run({audio_signal,length});
   const p=out[engine.outputNames[0]];
   if(p.dims[2]!==words.length)throw Error('Vocabulary mismatch');
-  const tokens=[];
-  let prev=0;
-  for(let i=0;i<p.data.length;i+=words.length){
-    let id=0;
-    for(let j=1;j<words.length;j++)if(p.data[i+j]>p.data[i+id])id=j;
-    if(id && id!==prev)tokens.push({word:words[id],p:p.data[i+id]});
-    else if(id)tokens.at(-1).p=Math.max(tokens.at(-1).p,p.data[i+id]);
-    prev=id;
-  }
-  if(!tokens.length)return empty;
-  return {text:tokens.map(t=>t.word).join(' '),confidence:Math.min(...tokens.map(t=>t.p))};
+  return rankWords(p.data,words.length);
 }
 self.onmessage=async({data})=>{
   try{

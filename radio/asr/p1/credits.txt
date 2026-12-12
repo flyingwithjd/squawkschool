@@ -1,4 +1,4 @@
-Squawk School aviation recognition beta · P1
+Squawk School aviation recognition beta · P2
 For simulation and student practice only. Speech recognition is imperfect.
 The model can omit words or substitute similar sounds, especially in free-form
 speech. Review the transcript when unsure. Use Type for unsupported vocabulary.
@@ -11,7 +11,10 @@ Quantized encoder export via k2-fsa/sherpa-onnx
 https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
 Squawk School retained the first ten encoder blocks, shortened the position
 table for short transmissions and replaced the original decoder with a new
-CTC word recognizer trained on synthetic pilot transmissions. No endorsement
+CTC word recognizer trained on synthetic pilot transmissions. P2 reuses the P1
+encoder and fine-tunes the classifier with additional continuous speech,
+contrasting callsigns and omissions, room reflections and noise. It compares
+alternative word timings locally, without a lesson answer. No endorsement
 by the original authors is implied.
 
 Synthetic training audio generated locally with Kokoro-82M v1.0
