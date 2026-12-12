@@ -1,13 +1,14 @@
-import {liveFlight} from "./live-flight.js?v=d2b8a35f49";
-import {responseClock,missionFacts} from "./checkride.js?v=d2b8a35f49";
-import {pilotSpeech} from "./pilot-speech.js?v=d2b8a35f49";
-import {buildChoices,assemble} from "./build-call.js?v=d2b8a35f49";
-import {situations,drawSituation} from "../data/situations.js?v=d2b8a35f49";
-import {spokenExample,spokenPilotCall} from "./phraseology.js?v=d2b8a35f49";
-import {runwayPlan,runwayNumber} from "../data/runways.js?v=d2b8a35f49";
-import {localClips} from "./voice.js?v=d2b8a35f49";
-import {welcome,library,bindTraining} from "./training.js?v=d2b8a35f49";
-import {createMapScene} from "./map-scene.js?v=d2b8a35f49";
+import {assignControllers,controllers} from "./controller-voices.js?v=2d7b13c5c6";
+import {liveFlight} from "./live-flight.js?v=2d7b13c5c6";
+import {responseClock,missionFacts} from "./checkride.js?v=2d7b13c5c6";
+import {pilotSpeech} from "./pilot-speech.js?v=2d7b13c5c6";
+import {buildChoices,assemble} from "./build-call.js?v=2d7b13c5c6";
+import {situations,drawSituation} from "../data/situations.js?v=2d7b13c5c6";
+import {spokenExample,spokenPilotCall} from "./phraseology.js?v=2d7b13c5c6";
+import {runwayPlan,runwayNumber} from "../data/runways.js?v=2d7b13c5c6";
+import {localClips} from "./voice.js?v=2d7b13c5c6";
+import {welcome,library,bindTraining} from "./training.js?v=2d7b13c5c6";
+import {createMapScene} from "./map-scene.js?v=2d7b13c5c6";
 // Squawk School Radio Trainer — v3 Full-Screen Glass Cockpit Controller.
 // Hub: Callsign setup, natural multi-voice selector, Random Flight Generator, smooth in-place filtering,
 //      and research-backed Real-World Slang Decoder.
@@ -15,17 +16,17 @@ import {createMapScene} from "./map-scene.js?v=d2b8a35f49";
 //      moving map (with magenta Direct-To line + Class D ring), floating ATC subtitle, and an ALWAYS-VISIBLE
 //      bottom thumb dock (Hold-to-Talk PTT, compact Tap-to-Build drawer, Type bar, Retry Call & Continue).
 
-import { whenUnlocked } from "../../js/gate.js?v=d2b8a35f49";
-import { esc } from "../../js/core/util.js?v=d2b8a35f49";
-import { createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=d2b8a35f49";
-import { journey,secondLeg,MISSION_CATALOG, pickAmbientChatter } from "../data/missions.js?v=d2b8a35f49";
-import { AIRCRAFT_TYPES, buildCallsign, randomTail, sanitizeTail } from "./callsign.js?v=d2b8a35f49";
-import {pilotVoices,validPilotVoice} from "./voice-pack.js?v=d2b8a35f49";
-import { createRadioAudio } from "./audio.js?v=d2b8a35f49";
-import { interpretTransmission,evaluateTransmission } from "./evaluator.js?v=d2b8a35f49";
-import { createAirportScene } from "./scene3d.js?v=d2b8a35f49";
-import { createAirportDiagram } from "./diagram.js?v=d2b8a35f49";
-import { termify, initTermPopovers } from "./terms.js?v=d2b8a35f49";
+import { whenUnlocked } from "../../js/gate.js?v=2d7b13c5c6";
+import { esc } from "../../js/core/util.js?v=2d7b13c5c6";
+import { createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=2d7b13c5c6";
+import { journey,secondLeg,MISSION_CATALOG, pickAmbientChatter } from "../data/missions.js?v=2d7b13c5c6";
+import { AIRCRAFT_TYPES, buildCallsign, randomTail, sanitizeTail } from "./callsign.js?v=2d7b13c5c6";
+import {pilotVoices,validPilotVoice} from "./voice-pack.js?v=2d7b13c5c6";
+import { createRadioAudio } from "./audio.js?v=2d7b13c5c6";
+import { interpretTransmission,evaluateTransmission } from "./evaluator.js?v=2d7b13c5c6";
+import { createAirportScene } from "./scene3d.js?v=2d7b13c5c6";
+import { createAirportDiagram } from "./diagram.js?v=2d7b13c5c6";
+import { termify, initTermPopovers } from "./terms.js?v=2d7b13c5c6";
 
 const STORE_KEY = "sqs.radio.v1";
 
@@ -219,10 +220,10 @@ function renderHub() {
           </div>
           <p class="rd-realism-desc" id="pilot-note">Hear your examples and accepted Type and Build calls in this voice. Your device reads any wording outside the recording library.</p>
           <div class="rd-voice-row rd-controller">
-            <span>ATC · Marius</span>
+            <span id="controller-name" aria-live="polite">ATC · ${Object.keys(controllers).length} voices</span>
             <button type="button" class="rd-mini-btn" id="natural-test" aria-label="Preview controller voice">Preview</button>
           </div>
-          <p class="rd-realism-desc">ATC audio generated with <a href="https://huggingface.co/kyutai/pocket-tts-without-voice-cloning" target="_blank" rel="noopener">Pocket TTS</a> by Kyutai · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+          <p class="rd-realism-desc">Each controller gets a random voice for the flight. <a href="./audio/credits.txt" target="_blank" rel="noopener">Voice credits</a></p>
         </section>
       </div>
 
@@ -289,7 +290,7 @@ function renderHub() {
     }
   }
   const preview=main.querySelector(".rd-airframe");
-  import("../../js/views/hero172.js?v=d2b8a35f49").then(m=>{if(preview.isConnected)m.mountHero172(preview,true)});
+  import("../../js/views/hero172.js?v=2d7b13c5c6").then(m=>{if(preview.isConnected)m.mountHero172(preview,true)});
   main.querySelector("#random-situation").onclick=()=>startRandomSituation();
   main.querySelectorAll("[data-situation]").forEach(b=>b.onclick=()=>{
     audio.unlock();
@@ -533,6 +534,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
 
   const state = {
     runways, stepIdx: 0, live, standby:live && !carry,
+    controllers:assignControllers(store.pilotVoice,resume?.controllers || carry?.controllers || restart?.controllers),
     nodeId: run.startNode,
     activeFreq: run.startFreq,
     abbrevAllowed: false,
@@ -864,7 +866,8 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
 
   function restartLesson() {
     const firstLeg=meta===secondLeg && !single;
-    startMission(firstLeg?journey:meta,null,single,null,firstLeg?{runways}:{runways,weather,seed:runSeed});
+    const settings=firstLeg ? {runways} : {runways,weather,seed:runSeed};
+    startMission(firstLeg?journey:meta,null,single,null,{...settings,controllers:state.controllers});
   }
   main.querySelector("#fs-reset").onclick=()=>openModal("reset");
   main.querySelector("#fs-gps").addEventListener("click", () => openModal("diagram"));
@@ -986,11 +989,12 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     renderAtcPill();
     beginSpeakerVisualFocus(msg);
     const muted = audio.isMuted();
+    const role=msg.voiceRole || msg.role || "ground";
     const playback=audio.speak({
       text: msg.tts || spokenExample(msg.text),
-      role: msg.voiceRole || msg.role || "ground",
+      role,controllerVoice:state.controllers[role],
       realism: store.realism, speed:live?1:slow ? .75 : store.rate, clean:store.clean,
-      volume:/traffic|ambient/.test(msg.voiceRole||msg.role)?store.trafficVolume:store.radioVolume,
+      volume:(msg.trafficId || /traffic|ambient/.test(role)) ? store.trafficVolume : store.radioVolume,
       onStart: () => { ledEl.className = "rd-com-led rx"; },
       onNoVoice: () => {
         if (!state.voiceFail) {
@@ -1094,7 +1098,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     }
     if (!live && !single && !meta.isRandom && !meta.situation) {
       const {nodeId,activeFreq,abbrevAllowed,attempts,incursions,radioLog,kb,intents,tngCount,lastAtc}=state;
-      store.resume=JSON.parse(JSON.stringify({id:meta.id,runways,arrival:!!meta.arrival,unable,seed:runSeed,weather,stepId:step.id,stepIdx:idx,nodeId,activeFreq,abbrevAllowed,attempts,incursions,radioLog,kb,intents,tngCount,lastAtc,tips:[...state.tipsCollected],traffic:scene3d.getTrafficPositions().map(t=>({...t,model:t.kind}))}));
+      store.resume=JSON.parse(JSON.stringify({id:meta.id,runways,controllers:state.controllers,arrival:!!meta.arrival,unable,seed:runSeed,weather,stepId:step.id,stepIdx:idx,nodeId,activeFreq,abbrevAllowed,attempts,incursions,radioLog,kb,intents,tngCount,lastAtc,tips:[...state.tipsCollected],traffic:scene3d.getTrafficPositions().map(t=>({...t,model:t.kind}))}));
       saveStore(store);
     }
     updateRouteHint();

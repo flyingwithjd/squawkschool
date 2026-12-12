@@ -1,4 +1,4 @@
-import {voiceParts,composeVoice,hasVoice} from "./voice-pack.js?v=d2b8a35f49";
+import {voiceParts,composeVoice,hasVoice} from "./voice-pack.js?v=2d7b13c5c6";
 // VHF Radio Audio Engine for Squawk School Radio Trainer (v2 — Natural Multi-Voice).
 // Ranks browser voices to prefer Neural / Natural / Premium / Enhanced / Google / Apple Siri voices
 // and filters out robotic/novelty legacy voices. Spreads distinct voices across ATIS, Ground, Tower,
@@ -378,7 +378,7 @@ export function createRadioAudio() {
   }
 
   let lastSpeechOk = null; // null = unknown, true = a voice started, false = no voice played
-  function speak({ volume=1,speed=1, clean=false, text, role = "ground", realism = "guided", pilotVoice, audioUrl = null, onStart = null, onEnd = null, onNoVoice = null } = {}) {
+  function speak({ volume=1,speed=1, clean=false, text, role = "ground", realism = "guided", pilotVoice, controllerVoice, audioUrl = null, onStart = null, onEnd = null, onNoVoice = null } = {}) {
     const wasSpeaking = !unlockPending && "speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
     stop();
     const mySeq = speechSeq;
@@ -386,7 +386,7 @@ export function createRadioAudio() {
     const prof = ROLE_PROFILES[role] || ROLE_PROFILES.ground;
 
     // Each route can fall back once. Never bounce between two failed routes.
-    const clip=!muted && audioUrl!==false && voiceParts(text,role,pilotVoice);
+    const clip=!muted && audioUrl!==false && voiceParts(text,role,pilotVoice,controllerVoice);
     const options={volume,speed,clean,realism,onStart,onEnd,onNoVoice};
     if (clip) {
       const fallback=()=>speak({volume,speed,clean,text,role,realism,audioUrl:false,onStart,onEnd,onNoVoice});

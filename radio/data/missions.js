@@ -1,5 +1,5 @@
-import {departureInfo,departureHandoff,approachCode,approachTransfer,approachCheckIn,towerAtis,afterLanding} from "./regional.js?v=d2b8a35f49";
-import {airspaceMissions,normalPattern,enroute} from "./airspace.js?v=d2b8a35f49";
+import {departureInfo,departureHandoff,approachCode,approachTransfer,approachCheckIn,towerAtis,afterLanding} from "./regional.js?v=2d7b13c5c6";
+import {airspaceMissions,normalPattern,enroute} from "./airspace.js?v=2d7b13c5c6";
 // 9 Generic Aviation Radio Missions + Dynamic Random Flight Generator.
 // - 5 Towered Class C missions at KSQR (Squawk Regional, Squawk Regional ID)
 // - 4 Non-Towered CTAF missions at KSQF (Squawk Field Airport, Squawk Field ID — Right Traffic Rwy 30!)
@@ -11,7 +11,7 @@ import {
   speakRunway,
   speakFreq,
   speakAltimeter,
-} from "../js/callsign.js?v=d2b8a35f49";
+} from "../js/callsign.js?v=2d7b13c5c6";
 
 function wrongAtisWord(currentWord) {
   const pool = ["Alfa", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Kilo", "Mike", "Romeo", "Tango"];
@@ -2131,7 +2131,8 @@ export function pickAmbientChatter(airportId, freqKey, excludeLabels = []) {
   if (!pool.length) return null;
   const actor = pool[Math.floor(Math.random() * pool.length)];
   const trafficId = `amb-${actor.id}`;
-  const base = { trafficId, voiceRole: actor.role };
+  // The controller addresses the traffic on Ground and Tower. On CTAF the pilot speaks.
+  const base = { trafficId };
   if (airportId === "KSQR" && freqKey === "ground") {
     return {
       ...base,
@@ -2148,7 +2149,7 @@ export function pickAmbientChatter(airportId, freqKey, excludeLabels = []) {
       ...base,
       role: "tower",
       speaker: "Squawk Tower · 118.1",
-      text: `${actor.call}, Runway 28 Right cleared touch and go, wind calm.`,
+      text: `${actor.call}, Runway 28 Right, cleared touch and go.`,
       tts: `${actor.spoken}, runway two eight right cleared touch and go.`,
       cue: `${actor.call} is on final for 28 Right doing a touch and go. If Tower sequences you behind it, you follow it.`,
       spawn: { id: trafficId, label: actor.call, model: actor.model, role: "ambient", nodeId: "final_2mi", path: ["final_28r", "short_fin", "rwy_28r_td", "rwy_28r_md", "upwind_28r"], durationMs: 22000 },
@@ -2157,7 +2158,7 @@ export function pickAmbientChatter(airportId, freqKey, excludeLabels = []) {
   if (airportId === "KSQF" && freqKey === "ctaf") {
     // 6 NM east (90 scene units per NM east of the field centre), 4,500 ft above the sea-level field.
     return {
-      ...base,
+      ...base, voiceRole: actor.role,
       role: "ambient",
       speaker: `CTAF (${actor.call}) · 122.8`,
       text: `Squawk Field traffic, ${actor.call}, 6 miles east at 4,500, inbound right downwind Runway 30, Squawk Field.`,

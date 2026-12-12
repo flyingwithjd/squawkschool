@@ -1,0 +1,32 @@
+SQUAWK SCHOOL   /   RADIO
+Voice credits
+
+The recordings use synthetic speech. We trimmed silence, normalized levels,
+filtered the audio, adjusted the speed and encoded it to MP3. The radio
+effect adds compression and filtering in the browser.
+
+POCKET TTS
+Pocket TTS by Kyutai, CC BY 4.0
+https://huggingface.co/kyutai/pocket-tts-without-voice-cloning
+https://huggingface.co/kyutai/tts-voices
+https://creativecommons.org/licenses/by/4.0/
+
+Marius uses Selfie from the Unmute Voice Donation Project.
+Bill Boerst uses the Voice-Zero collection from LibriVox.
+Both voice sources are CC0.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+George (p315), Jane (p339), Mary (p333) and Michael (p360) use
+Kyutai's enhanced VCTK samples, utterance 023.
+CSTR VCTK Corpus 0.92 by Junichi Yamagishi, Christophe Veaux and
+Kirsten MacDonald, University of Edinburgh, 2019. CC BY 4.0.
+https://doi.org/10.7488/ds/2645
+
+KOKORO
+Kokoro-82M v1.0 by hexgrad, Apache 2.0
+https://huggingface.co/hexgrad/Kokoro-82M
+https://www.apache.org/licenses/LICENSE-2.0
+
+Controller presets include Kore, River, Echo, Eric, Fenrir, Liam, Puck
+and Onyx. Student presets include Heart, Bella, Eric and Onyx.
+Other training recordings also use Kokoro.

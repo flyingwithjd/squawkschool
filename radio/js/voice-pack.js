@@ -1,7 +1,8 @@
-import {marius} from "../data/marius.js?v=d2b8a35f49";
-import {spellString} from "./callsign.js?v=d2b8a35f49";
-import {phrases} from "../data/phrases.js?v=d2b8a35f49";
-import {clipsByText} from "../data/natural.js?v=d2b8a35f49";
+import {controllerClip} from "./controller-voices.js?v=2d7b13c5c6";
+import {marius} from "../data/marius.js?v=2d7b13c5c6";
+import {spellString} from "./callsign.js?v=2d7b13c5c6";
+import {phrases} from "../data/phrases.js?v=2d7b13c5c6";
+import {clipsByText} from "../data/natural.js?v=2d7b13c5c6";
 
 export const pilotVoices = Object.freeze({
   pilot: "Heart", am_eric: "Eric", af_bella: "Bella", am_onyx: "Onyx"
@@ -13,7 +14,7 @@ export function validPilotVoice(id) {
 
 // Match the entire spoken message in a single voice. Never substitute a similar
 // callsign or an adjacent runway when one piece of a recording is unavailable.
-export function voiceParts(text,role,pilotVoice) {
+export function voiceParts(text,role,pilotVoice,controllerVoice) {
   const clean=text.toLowerCase().replace(/[,.!?:]/g," ").replace(/\s+/g," ").trim();
   // A fixed recording for a listening drill must never override the student's voice.
   if(role==="pilot")return matchLine(phrases[validPilotVoice(pilotVoice)],clean);
@@ -21,7 +22,7 @@ export function voiceParts(text,role,pilotVoice) {
     const words=text.replace(/\b\d+\b/g,n=>spellString(n)).toLowerCase()
       .replace(/[,.!?:]/g," ").replace(/\s+/g," ").trim();
     const line=matchLine(marius,words);
-    if(line)return line;
+    if(line)return line.map(id=>controllerClip(controllerVoice,id));
   }
   if(Object.hasOwn(clipsByText,text)) return [clipsByText[text]];
   let voice="control";

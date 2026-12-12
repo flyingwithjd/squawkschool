@@ -1,6 +1,7 @@
-import { buildCallsign, spellString } from "./callsign.js?v=d2b8a35f49";
-import { lessons } from "../data/decisions.js?v=d2b8a35f49";
-import { esc } from "../../js/core/util.js?v=d2b8a35f49";
+import {assignControllers} from "./controller-voices.js?v=2d7b13c5c6";
+import { buildCallsign, spellString } from "./callsign.js?v=2d7b13c5c6";
+import { lessons } from "../data/decisions.js?v=2d7b13c5c6";
+import { esc } from "../../js/core/util.js?v=2d7b13c5c6";
 
 export const questions = lessons.flatMap(([topic,section,items],group)=>items.map(([text,prompt,answer,other,why],i)=>({
   topic,section,text,prompt,answer,other,why,group,id:group+"-"+i
@@ -34,6 +35,7 @@ export function phoneticRound() {
 
 export function startDrill({queue,main,store,save,audio,home}) {
   let index=0;
+  const {tower}=assignControllers(store.pilotVoice);
   const errors=[];
   function render() {
     audio.stop();
@@ -60,7 +62,7 @@ export function startDrill({queue,main,store,save,audio,home}) {
       '<div role="status" id="coach"></div></section>';
     main.querySelector("h1").focus();
     const block=main.querySelector("blockquote");
-    const play=()=>audio.speak({text:q.text,role:q.group===1 || q.group===6?"traffic1":"tower",realism:store.realism,clean:store.clean,speed:store.rate,volume:[1,6].includes(q.group)?store.trafficVolume:store.radioVolume,onNoVoice:()=>block.hidden=false});
+    const play=()=>audio.speak({text:q.text,controllerVoice:tower,role:q.group===1 || q.group===6?"traffic1":"tower",realism:store.realism,clean:store.clean,speed:store.rate,volume:[1,6].includes(q.group)?store.trafficVolume:store.radioVolume,onNoVoice:()=>block.hidden=false});
     main.querySelector("#listen").onclick=()=>{audio.unlock();play()};
     main.querySelector("#transcript").onclick=()=>block.hidden=!block.hidden;
     main.querySelectorAll("[data-choice]").forEach(btn=>btn.onclick=()=>{

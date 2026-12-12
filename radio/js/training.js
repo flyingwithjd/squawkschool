@@ -1,13 +1,14 @@
-import {validPilotVoice} from "./voice-pack.js?v=d2b8a35f49";
-import {horizon,rose} from "../../js/views/illustrations.js?v=d2b8a35f49";
-import {situations} from "../data/situations.js?v=d2b8a35f49";
-import {runwayPlan} from "../data/runways.js?v=d2b8a35f49";
-import { lessons } from "../data/decisions.js?v=d2b8a35f49";
-import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=d2b8a35f49";
-import { esc } from "../../js/core/util.js?v=d2b8a35f49";
-import { createAirportDiagram } from "./diagram.js?v=d2b8a35f49";
-import { createAirport } from "../data/airports.js?v=d2b8a35f49";
-import { MISSION_CATALOG } from "../data/missions.js?v=d2b8a35f49";
+import {controllers} from "./controller-voices.js?v=2d7b13c5c6";
+import {validPilotVoice} from "./voice-pack.js?v=2d7b13c5c6";
+import {horizon,rose} from "../../js/views/illustrations.js?v=2d7b13c5c6";
+import {situations} from "../data/situations.js?v=2d7b13c5c6";
+import {runwayPlan} from "../data/runways.js?v=2d7b13c5c6";
+import { lessons } from "../data/decisions.js?v=2d7b13c5c6";
+import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=2d7b13c5c6";
+import { esc } from "../../js/core/util.js?v=2d7b13c5c6";
+import { createAirportDiagram } from "./diagram.js?v=2d7b13c5c6";
+import { createAirport } from "../data/airports.js?v=2d7b13c5c6";
+import { MISSION_CATALOG } from "../data/missions.js?v=2d7b13c5c6";
 
 const ordered = [...MISSION_CATALOG].sort((a,b)=>a.order-b.order);
 const find = id=>ordered.find(m=>m.id===id);
@@ -210,6 +211,10 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
     store.pilotVoice=validPilotVoice(e.target.value);
     save(store);
   };
+  const controllerName=el("controller-name");
+  const idleLabel=controllerName.textContent;
+  let previews=[];
+  let lastController;
   function bindVoicePreview(button,role,text) {
     const label=button.getAttribute("aria-label");
     button.onclick=async()=>{
@@ -224,8 +229,19 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
       button.textContent="Stop";
       button.setAttribute("aria-label","Stop preview");
       try {
-        await audio.speak({text,role,pilotVoice:store.pilotVoice,clean:store.clean,volume:store.radioVolume,speed:store.rate});
+        let controllerVoice;
+        if(role==="tower"){
+          // Let the student hear every preset before repeating a preview.
+          if(!previews.length)previews=Object.keys(controllers);
+          const choices=previews.filter(id=>id!==lastController);
+          controllerVoice=choices[Math.floor(Math.random()*choices.length)];
+          previews.splice(previews.indexOf(controllerVoice),1);
+          lastController=controllerVoice;
+          controllerName.textContent="ATC · "+controllers[controllerVoice];
+        }
+        await audio.speak({text,role,controllerVoice,pilotVoice:store.pilotVoice,clean:store.clean,volume:store.radioVolume,speed:store.rate});
       } finally {
+        if(role==="tower")controllerName.textContent=idleLabel;
         delete button.dataset.playing;
         button.textContent="Preview";
         button.setAttribute("aria-label",label);

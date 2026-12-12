@@ -68,6 +68,21 @@ try {
    assert.equal(await p.locator(".rd-case:visible").count(),situations.length);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  }
+ // Check the roster through a page reload, a saved flight and an explicit restart.
+ await p.goto(home+"?flight=sqr-pattern-slang");
+ await p.waitForSelector("#fs-exit");
+ const roster=()=>p.evaluate(()=>window.__rd.state.controllers);
+ const assigned=await roster();
+ assert.equal(new Set(Object.values(assigned)).size,4);
+ await p.click("#fs-exit");
+ await p.goto(home);
+ await p.click("#launch");
+ await p.waitForSelector("#fs-exit");
+ assert.equal(await p.evaluate(()=>window.__rd.meta.id),"sqr-pattern-slang");
+ assert.deepEqual(await roster(),assigned);
+ await p.click("#fs-reset");
+ await p.click("#confirm-reset");
+ assert.deepEqual(await roster(),assigned);
  await p.goto(home+"?flight=sqf-pattern-first");
  await p.waitForSelector("#fs-exit");
  assert.ok(await p.locator("#top").isHidden());

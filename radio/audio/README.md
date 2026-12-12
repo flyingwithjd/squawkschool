@@ -1,18 +1,27 @@
 # Radio voice pack
 
-Ground, Tower, Approach and Departure use the Marius preset from [Pocket TTS by Kyutai](https://huggingface.co/kyutai/pocket-tts-without-voice-cloning) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [voice credits](https://huggingface.co/kyutai/tts-voices)). The synthetic speech is trimmed, normalized, filtered, sped up 6% and encoded to MP3. The browser applies compression and radio effects during playback unless Clear audio is enabled. Recordings play automatically. Unavailable lines fall back to device speech.
+Each flight draws distinct voices for Tower, Ground, Approach and Departure from the 14 presets in [controller-voices.js](../js/controller-voices.js). The roster excludes the selected student preset. Replays, restarts and resumed flights keep their assignments. See [voice credits](credits.txt) for source and attribution details.
 
-To regenerate the controller pack, install pocket-tts==4.0.1 and FFmpeg, then run
+All controllers share the phrase inventory in tools/radio-marius.mjs. Marius uses the original recording IDs. Every other clip uses the prefix `c1-<preset>-` and the same phrase ID. Change the prefix in the renderer and the client if the recording recipe changes. The browser fetches only the parts of the current call. Unavailable lines fall back to device speech.
+
+To regenerate, use FFmpeg and Python with pocket-tts==4.0.1 or kokoro-onnx in the corresponding environment. Set KOKORO_DIR to the folder holding model.onnx and voices.bin.
 
 ```sh
 node tools/radio-marius.mjs > /tmp/marius-jobs.json
 python3 tools/render-radio-marius.py /tmp/marius-jobs.json
+for voice in bill_boerst george jane mary michael; do
+  python3 tools/render-radio-controllers.py /tmp/marius-jobs.json "$voice"
+done
+for voice in af_kore af_river am_echo am_eric am_fenrir am_liam am_puck am_onyx; do
+  python3 tools/render-radio-controllers.py /tmp/marius-jobs.json "$voice" --kokoro "$KOKORO_DIR"
+done
 node tests/radio-marius.mjs
+node tests/radio-controllers.mjs
 ```
 
 Pilot voices, other traffic and backup recordings were generated locally with [Kokoro-82M v1.0](https://huggingface.co/hexgrad/Kokoro-82M) using kokoro-onnx. Students can choose Heart (af_heart), Eric (am_eric), Bella (af_bella) or Onyx (am_onyx) for their examples and accepted Type and Build transmissions. No audio from students or instructional videos is included. The trainer streams only the pieces it needs. The model weights are not shipped.
 
-The 43 listening questions and the standby cue have fixed recordings. The other files are reusable phrases, keyed by speaker and spoken words. Edit the inventory in tools/radio-phrases.mjs. With Node, Python, kokoro-onnx, numpy, FFmpeg and a local model directory containing model.onnx and voices.bin, run from the repository root
+Each listening round draws a controller for the ATC calls. The 43 listening questions and the standby cue also have fixed recordings for narration, traffic and fallback. The other files are reusable phrases, keyed by speaker and spoken words. Edit the inventory in tools/radio-phrases.mjs. With Node, Python, kokoro-onnx, numpy, FFmpeg and a local model directory containing model.onnx and voices.bin, run from the repository root
 
 ```sh
 node tools/radio-phrases.mjs > /tmp/voice-jobs.json
