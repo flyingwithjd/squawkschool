@@ -1,4 +1,4 @@
-import {createAirportDiagram} from "./diagram.js?v=c128789f5b";
+import {createAirportDiagram} from "./diagram.js?v=a485d24511";
 
 // Render the same lesson at checkpoint positions without a WebGL context.
 export function createMapScene(host,airport) {

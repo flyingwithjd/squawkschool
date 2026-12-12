@@ -10,13 +10,24 @@ const browser=process.env.WEBKIT ? await webkit.launch() : await chromium.launch
   args:["--enable-unsafe-swiftshader"]
 });
 
-function instrument() {
+function instrument(scenario) {
   localStorage.setItem("sqs.access","1");
   localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N172SP",light:true,inputMode:"ptt",tap:false,mode:"learn",natural:true}));
+  if(scenario) {
+    // Leave a single entry in the easy deck while exercising the real random button.
+    const prefs=JSON.parse(localStorage.getItem("sqs.radio.v1"));
+    prefs.situationHistory="ramp depart local inbound clear taxi short straight finish transfer parking"
+      .split(" ").filter(id=>id!==scenario).map(id=>"radio-"+id);
+    prefs.natural=scenario!=="parking";
+    localStorage.setItem("sqs.radio.v1",JSON.stringify(prefs));
+  }
   if (!navigator.audioSession) Object.defineProperty(navigator,"audioSession",{value:{type:"auto"}});
   window.synth=[];
   speechSynthesis.speak=u=>{
-    if(u.text.trim()) window.synth.push(u.text);
+    if(u.text.trim()) {
+      window.synth.push(u.text);
+      if(scenario)return; // Simulate a device voice that never starts.
+    }
     u.onstart?.();
     setTimeout(()=>u.onend?.(),15);
   };
@@ -26,7 +37,7 @@ function instrument() {
   let monitor;
   AudioNode.prototype.connect=function(...args){
     const c=this.context;
-    if(args[0]===c.destination) {
+    if(c instanceof AudioContext && args[0]===c.destination) {
       if(!monitor) {
         monitor=c.createAnalyser();
         const silence=c.createGain();
@@ -45,9 +56,13 @@ function instrument() {
     return connect.apply(this,args);
   };
   window.calls=0;
+  window.staticStarts=0;
   const start=AudioBufferSourceNode.prototype.start;
   AudioBufferSourceNode.prototype.start=function(...args){
-    if(!this.loop && this.buffer?.duration>2){
+    // Do not let receiver hiss pass the speech check. The short key click
+    // has also ended before the first measurement at 300 ms.
+    if(this.loop){window.staticStarts++;this.disconnect()}
+    if(this.context instanceof AudioContext && !this.loop && this.buffer?.duration>2){
       window.output=this.context;
       window.calls++;
       window.sample={type:navigator.audioSession.type,state:this.context.state,peak:0,after:this.context.currentTime+.3};
@@ -121,7 +136,51 @@ async function check(device){
   assert.deepEqual(errors,[]);
   await p.close();
 }
+async function randomFlight(scenario){
+  const p=await browser.newPage(devices["iPhone 14"]);
+  p.setDefaultTimeout(15000);
+  await replayTranscripts(p);
+  await p.addInitScript(instrument,scenario);
+  let firstClip,attempts=0;
+  await p.route("**/*.mp3",async route=>{
+    const url=route.request().url();
+    firstClip??=url;
+    if(url===firstClip && ++attempts===1) {
+      if(scenario==="ramp")return route.fulfill({status:503});
+      if(scenario==="taxi")await new Promise(resolve=>setTimeout(resolve,4800));
+    }
+    await route.continue();
+  });
+  await p.goto(base);
+  if(scenario==="ramp") {
+    // Make the radio filter return silence. The original clip must still play.
+    await p.evaluate(()=>{
+      OfflineAudioContext.prototype.startRendering=function(){
+        window.silentFilter=true;
+        return Promise.resolve(this.createBuffer(1,this.length,this.sampleRate));
+      };
+    });
+  }
+  await p.tap("#random-situation");
+  assert.equal(await p.evaluate(()=>window.__rd.meta.id),"radio-"+scenario);
+  if(scenario==="taxi"){
+    await p.evaluate(()=>window.heard=window.__rd.step.hint);
+    await p.tap("#fs-ptt-btn");
+  }
+  if(scenario==="parking"){
+    await p.waitForFunction(()=>window.synth.length>0);
+    assert.equal(await p.evaluate(()=>window.staticStarts),0);
+  }
+  await p.waitForFunction(()=>window.sample?.peak>.05);
+  assert.equal(await p.evaluate(()=>window.calls),1);
+  assert.equal(await p.evaluate(()=>window.synth.length),scenario==="parking"?1:0);
+  assert.equal(attempts,scenario==="ramp"?2:1);
+  if(scenario==="ramp")assert.ok(await p.evaluate(()=>window.silentFilter));
+  console.log("Random",scenario,"voice peak",await p.evaluate(()=>window.sample.peak.toFixed(3)));
+  await p.close();
+}
 try{
   await check("iPad (gen 7)");
   await check("iPhone 14");
+  for(const scenario of ["ramp","taxi","parking"])await randomFlight(scenario);
 } finally {await browser.close()}

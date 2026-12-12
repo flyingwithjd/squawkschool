@@ -1,7 +1,7 @@
-import {marius} from "../data/marius.js?v=c128789f5b";
-import {spellString} from "./callsign.js?v=c128789f5b";
-import {phrases} from "../data/phrases.js?v=c128789f5b";
-import {clipsByText} from "../data/natural.js?v=c128789f5b";
+import {marius} from "../data/marius.js?v=a485d24511";
+import {spellString} from "./callsign.js?v=a485d24511";
+import {phrases} from "../data/phrases.js?v=a485d24511";
+import {clipsByText} from "../data/natural.js?v=a485d24511";
 
 // Match the entire spoken message in a single voice. Never substitute a similar
 // callsign or an adjacent runway when one piece of a recording is unavailable.
@@ -39,22 +39,44 @@ function matchLine(bank,clean){
   return paths[0] || null;
 }
 
+// Check the voice itself before adding hiss. A successful decode can still
+// yield empty samples. Retry only the affected fragment, bypassing cache.
+export function hasVoice(buffer) {
+  const samples=buffer.getChannelData(0);
+  for(let i=0;i<samples.length;i++) if(Math.abs(samples[i])>.005)return true;
+  return false;
+}
+
+async function loadPart(c,id,signal) {
+  const url=new URL("../audio/"+id+".mp3",import.meta.url);
+  for(let attempt=0;;attempt++) {
+    try {
+      const response=await fetch(url,{signal,cache:attempt?"reload":"default"});
+      if(!response.ok)throw Error("clip unavailable");
+      const part=await c.decodeAudioData(await response.arrayBuffer());
+      if(!hasVoice(part))throw Error("silent clip");
+      return part;
+    } catch(error) {
+      if(attempt || signal.aborted)throw error;
+    }
+  }
+}
+
 // Decode before keying the mic. One buffer keeps the radio effect continuous,
 // even on mobile and even if one of the clips was slow to download.
 export async function composeVoice(c,clips,signal) {
   const loaded=new Map();
   const parts=await Promise.all(clips.map(id=>{
-    if(!loaded.has(id)) loaded.set(id,fetch(new URL("../audio/"+id+".mp3",import.meta.url),{signal})
-      .then(resp=>{if(!resp.ok) throw Error("clip unavailable");return resp.arrayBuffer()})
-      .then(arr=>c.decodeAudioData(arr)));
+    if(!loaded.has(id))loaded.set(id,loadPart(c,id,signal));
     return loaded.get(id);
   }));
   if(parts.length===1) return parts[0];
   const line=c.createBuffer(1,parts.reduce((n,p)=>n+p.length,0),c.sampleRate);
   let offset=0;
   for(const part of parts) {
-    line.getChannelData(0).set(part.getChannelData(0),offset);
+    line.copyToChannel(part.getChannelData(0),0,offset);
     offset+=part.length;
   }
+  if(!hasVoice(line))throw Error("silent transmission");
   return line;
 }

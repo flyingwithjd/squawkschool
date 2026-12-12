@@ -1,12 +1,12 @@
-import {horizon,rose} from "../../js/views/illustrations.js?v=c128789f5b";
-import {situations} from "../data/situations.js?v=c128789f5b";
-import {runwayPlan} from "../data/runways.js?v=c128789f5b";
-import { lessons } from "../data/decisions.js?v=c128789f5b";
-import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=c128789f5b";
-import { esc } from "../../js/core/util.js?v=c128789f5b";
-import { createAirportDiagram } from "./diagram.js?v=c128789f5b";
-import { createAirport } from "../data/airports.js?v=c128789f5b";
-import { MISSION_CATALOG } from "../data/missions.js?v=c128789f5b";
+import {horizon,rose} from "../../js/views/illustrations.js?v=a485d24511";
+import {situations} from "../data/situations.js?v=a485d24511";
+import {runwayPlan} from "../data/runways.js?v=a485d24511";
+import { lessons } from "../data/decisions.js?v=a485d24511";
+import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=a485d24511";
+import { esc } from "../../js/core/util.js?v=a485d24511";
+import { createAirportDiagram } from "./diagram.js?v=a485d24511";
+import { createAirport } from "../data/airports.js?v=a485d24511";
+import { MISSION_CATALOG } from "../data/missions.js?v=a485d24511";
 
 const ordered = [...MISSION_CATALOG].sort((a,b)=>a.order-b.order);
 const find = id=>ordered.find(m=>m.id===id);
@@ -213,9 +213,7 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
     audio.unlock();
     if(audio.isMuted()) {demo.textContent="Audio muted";setTimeout(()=>{if(!demo.dataset.playing)demo.textContent="Preview"},1600);return}
     demo.dataset.playing="yes";demo.textContent="Stop";
-    audio.setNatural(true);
     const playback=audio.speak({text:"Skyhawk five seven five Yankee, traffic on a two mile final. Report in sight.",role:"tower",clean:store.clean,volume:store.radioVolume,speed:store.rate});
-    audio.setNatural(store.natural);
     await playback;
     delete demo.dataset.playing;demo.textContent="Preview";
   };

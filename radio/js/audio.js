@@ -1,4 +1,4 @@
-import {voiceParts,composeVoice} from "./voice-pack.js?v=c128789f5b";
+import {voiceParts,composeVoice,hasVoice} from "./voice-pack.js?v=a485d24511";
 // VHF Radio Audio Engine for Squawk School Radio Trainer (v2 — Natural Multi-Voice).
 // Ranks browser voices to prefer Neural / Natural / Premium / Enhanced / Google / Apple Siri voices
 // and filters out robotic/novelty legacy voices. Spreads distinct voices across ATIS, Ground, Tower,
@@ -232,6 +232,27 @@ export function createRadioAudio() {
     for(let i=1;i<chain.length;i++)chain[i-1].connect(chain[i]);
   }
 
+  // On mobile, render the voice path before opening the radio. This lets us
+  // verify the filtered samples independently of the static. If the effect
+  // graph stalls or yields silence, play the original voice on the same bus.
+  const mobileOutput=appleMobile || /Android/i.test(navigator.userAgent);
+  async function mobileRadioBuffer(buf) {
+    let timer;
+    try {
+      const offline=new OfflineAudioContext(1,buf.length,buf.sampleRate);
+      const src=offline.createBufferSource();
+      src.buffer=buf;
+      radioChannel(offline,src,offline.destination);
+      src.start();
+      const filtered=await Promise.race([
+        offline.startRendering(),
+        new Promise(resolve=>{timer=setTimeout(resolve,600)})
+      ]);
+      if(filtered && hasVoice(filtered))return filtered;
+    } catch {} finally {clearTimeout(timer)}
+    return buf;
+  }
+
   function playKeyDown(volume=1) {
     if (muted) return;
     const c = ensureCtx();
@@ -373,41 +394,70 @@ export function createRadioAudio() {
     selectSession();
     const prof = ROLE_PROFILES[role] || ROLE_PROFILES.ground;
 
-    const clip=natural && audioUrl!==false ? voiceParts(text,role) : null;
-    if (clip && !muted) {
+    // Each route can fall back once. Never bounce between two failed routes.
+    const clip=!muted && audioUrl!==false && voiceParts(text,role);
+    const options={volume,speed,clean,realism,onStart,onEnd,onNoVoice};
+    if (natural && clip) {
       const fallback=()=>speak({volume,speed,clean,text,role,realism,audioUrl:false,onStart,onEnd,onNoVoice});
-      return playNatural(clip,prof,{volume,speed,clean,realism,onStart,onEnd,onNoVoice},fallback);
+      return playNatural(clip,prof,options,fallback);
     }
 
     return new Promise((resolve) => {
       transmitting = true;
-      if (onStart) onStart();
-      // The radio-static graph must never block speech: any WebAudio failure is ignored.
-      try { if(!clean && volume) { playKeyDown(volume); startStaticBed(prof.staticVol*volume); } } catch (e) {}
-
-      let done = false;
+      let started=false, done=false, startWatch;
+      // Device speech and Web Audio are independent. A queued utterance
+      // may never start, so don't transmit static for it.
+      const begin=()=>{
+        if(started || done || mySeq!==speechSeq)return;
+        started=true;
+        clearTimeout(startWatch);
+        lastSpeechOk=true;
+        onStart?.();
+        try { if(!clean && volume) { playKeyDown(volume); startStaticBed(prof.staticVol*volume); } } catch {}
+      };
       const finish = (spoken = true) => {
         if (done) return;
         done = true;
         cancelSpeech=null;
         if (mySeq === speechSeq) transmitting = false;
         if (activeTimer) { clearTimeout(activeTimer); activeTimer = null; }
-        try { stopStaticBed(); if(!clean && volume)playSquelchTail(.15*volume); } catch (e) {}
+        clearTimeout(startWatch);
+        try { stopStaticBed(); if(started && !clean && volume)playSquelchTail(.15*volume); } catch (e) {}
         if (onEnd) onEnd();
         resolve({ spoken });
       };
 
+      const unavailable=reason=>{
+        if(done || mySeq!==speechSeq)return;
+        if(!started && clip) {
+          // A device voice was selected but never started. Recover with
+          // the exact recording, without changing the saved preference.
+          done=true;
+          cancelSpeech=null;
+          clearTimeout(startWatch);
+          stop();
+          resolve(playNatural(clip,prof,options,()=>{
+            lastSpeechOk=false;
+            onNoVoice?.(reason);
+            onEnd?.();
+            return {spoken:false};
+          }));
+          return;
+        }
+        lastSpeechOk=false;
+        onNoVoice?.(reason);
+        finish(false);
+      };
       // Resolve waiters even when the browser never fires onend after cancel().
-      cancelSpeech=()=>{done=true;resolve({spoken:false,cancelled:true})};
-      if (muted || !("speechSynthesis" in window)) {
+      cancelSpeech=()=>{done=true;clearTimeout(startWatch);resolve({spoken:false,cancelled:true})};
+      if (!muted && !("speechSynthesis" in window))return unavailable("unsupported");
+      if (muted) {
         const ms = Math.max(900, Math.min(4200, (text || "").length * 26));
         activeTimer = setTimeout(() => finish(false), ms);
-        if (!muted && onNoVoice) onNoVoice("unsupported");
         return;
       }
 
       const chunks = chunkText(text);
-      let started = false;
       let retriedDefault = false;
       const v = pickVoice(role);
       const isNatural = v && (NATURAL_BONUS.test(v.name) || GOOGLE_BONUS.test(v.name));
@@ -415,42 +465,32 @@ export function createRadioAudio() {
       activeTimer = setTimeout(() => finish(started), safetyMs);
 
       // If no voice has started after 2.5 s, assume the browser blocked it (common on iOS).
-      const startWatch = setTimeout(() => {
-        if (!started && !done && mySeq === speechSeq) {
-          lastSpeechOk = false;
-          if (onNoVoice) onNoVoice("blocked");
-        }
-      }, 2500);
+      startWatch=setTimeout(()=>unavailable("blocked"),2500);
 
       const sayChunk = (i, useVoice) => {
         if (done || mySeq !== speechSeq) return;
-        if (i >= chunks.length) { clearTimeout(startWatch); finish(true); return; }
+        if (i >= chunks.length) return started ? finish(true) : unavailable("blocked");
         try {
           const u = new SpeechSynthesisUtterance(chunks[i]);
           if (useVoice && v) { u.voice = v; u.lang = v.lang || "en-US"; } else { u.lang = "en-US"; }
           u.rate = speed * (realism === "real" ? prof.rateReal : prof.rateClean);
           u.pitch = isNatural ? 1.0 + (prof.pitch - 1.0) * 0.35 : prof.pitch;
           u.volume = volume;
-          u.onstart = () => { started = true; lastSpeechOk = true; };
+          u.onstart = begin;
           u.onend = () => sayChunk(i + 1, useVoice);
           u.onerror = (ev) => {
             const err = ev && ev.error;
             if (done || mySeq!==speechSeq) return;
-            if (err === "interrupted" || err === "canceled") return finish(false);
+            if (err === "interrupted" || err === "canceled") return unavailable(err);
             // A chosen voice that isn't installed fails instantly on some Android phones: retry with the default voice.
             if (!started && useVoice && v && !retriedDefault) { retriedDefault = true; sayChunk(i, false); return; }
-            lastSpeechOk = false;
-            onNoVoice?.(err || "error");
-            finish(false);
+            unavailable(err || "error");
           };
           window.speechSynthesis.speak(u);
           // Chrome and Safari can leave the queue paused after a tab switch.
           try { if (window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch (e) {}
         } catch (e) {
-          clearTimeout(startWatch);
-          lastSpeechOk = false;
-          onNoVoice?.("error");
-          finish(false);
+          unavailable("error");
         }
       };
       // Safari drops an utterance queued in the same tick as cancel(): wait a moment if we just cancelled.
@@ -491,9 +531,13 @@ export function createRadioAudio() {
         release();
         resolve(fallback());
       };
-      activeTimer=setTimeout(fail,4500);
+      // Multi-part transmissions can take longer than the one-clip preview
+      // on a cold connection. Cancel still aborts every in-flight fetch.
+      activeTimer=setTimeout(fail,9000);
       Promise.all([composeVoice(c,clip,abort.signal),waitForOutput(c,abort.signal)])
         .then(async ([buf])=>{
+          if(done)return;
+          if(mobileOutput && !clean)buf=await mobileRadioBuffer(buf);
           if(done)return;
           // A tab switch or mic takeover can interrupt output during decode.
           if(c.state!=="running") await waitForOutput(c,abort.signal);
@@ -506,7 +550,7 @@ export function createRadioAudio() {
           source=c.createBufferSource();
           source.buffer=buf;
           source.playbackRate.value=Math.min(1.28,Math.max(.78,speed*(realism==="real"?1.07:1)));
-          if(clean) source.connect(gain);
+          if(clean || mobileOutput) source.connect(gain);
           else radioChannel(c,source,gain);
           source.onended=()=>{
             if(done)return;

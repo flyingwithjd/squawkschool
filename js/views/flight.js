@@ -1,7 +1,7 @@
-import { S, save } from "../core/store.js?v=c128789f5b";
-import { newCircuit, validCircuit, planCircuit, phases, lessons } from "../core/circuit.js?v=c128789f5b";
-import { circuitMap, movePlane } from "./circuit-map.js?v=c128789f5b";
-import { mountViz, destroyAll } from "../viz/index.js?v=c128789f5b";
+import { S, save } from "../core/store.js?v=a485d24511";
+import { newCircuit, validCircuit, planCircuit, phases, lessons } from "../core/circuit.js?v=a485d24511";
+import { circuitMap, movePlane } from "./circuit-map.js?v=a485d24511";
+import { mountViz, destroyAll } from "../viz/index.js?v=a485d24511";
 
 const letters = "ABC";
 export function flightLab(main, jump) {

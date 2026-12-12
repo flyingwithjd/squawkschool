@@ -1,7 +1,7 @@
 // Screen-space callouts. Follow the projected part directly, maintaining the
 // vertical order of nearby labels until they have enough room to pass.
 // All coordinates are CSS pixels. No tween, second clock or settling frames.
-import { clamp } from "../core/util.js?v=c128789f5b";
+import { clamp } from "../core/util.js?v=a485d24511";
 
 export function arrangeLabels(boxes, top, bottom) {
   // As the horizontal gap closes, smoothly make room for a full line of
