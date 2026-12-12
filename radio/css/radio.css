@@ -22,47 +22,8 @@ body.in-sim {
   width: 100vw;
   overscroll-behavior: none;
 }
-body.in-sim .rd-top {
+body.in-sim #top {
   display: none !important;
-}
-
-.rd-top {
-  gap: 14px;
-  padding: 14px var(--pad);
-  padding-top: max(14px, env(safe-area-inset-top));
-}
-
-.rd-topnav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: nowrap;
-}
-
-.rd-navbtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 38px;
-  padding: 0 13px;
-  border-radius: 999px;
-  border: 1px solid var(--line2);
-  background: transparent;
-  color: var(--ink2);
-  text-decoration: none;
-  font: 500 11.5px/1 var(--mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transition: border-color 0.25s, color 0.25s, background 0.25s;
-}
-.rd-navbtn[hidden] { display: none; }
-.rd-navbtn[aria-pressed="true"] {
-  color: var(--amber);
-  border-color: rgba(245, 158, 11, 0.55);
-}
-@media (hover: hover) and (pointer: fine) {
-  .rd-navbtn:hover { color: var(--ink); border-color: rgba(242, 241, 236, 0.42); }
 }
 
 /* ==================== HUB VIEW ==================== */
@@ -979,7 +940,6 @@ body.in-sim .rd-top {
 .rd-tips-list li { margin: 6px 0; }
 
 /* ==================== MOBILE FULL-SCREEN PRECISION (<=680px) ==================== */
-.rd-nav-short { display: none; }
 .fs-desk-only { display: inline; }
 
 @media (max-width: 960px) {
@@ -1002,13 +962,6 @@ body.in-sim .rd-top {
 }
 
 @media (max-width: 680px) {
-  .rd-top { gap: 8px; padding: 11px 12px; padding-top: max(11px, env(safe-area-inset-top)); }
-  .rd-top .brand-n, .rd-top .brand-t { display: none; }
-  .rd-topnav { gap: 6px; }
-  .rd-nav-full { display: none; }
-  .rd-nav-short { display: inline; }
-  .rd-navbtn { padding: 0 11px; font-size: 11px; letter-spacing: 0.08em; min-height: 34px; }
-
   .fs-desk-only { display: none; }
   .fs-top { gap: 5px; }
   .fs-iconbtn { min-height: 32px; padding: 0 11px; font-size: 11px; }
@@ -1525,7 +1478,7 @@ body.in-sim .rd-top {
 .rd-airframe .bearing-rose{width:68%}
 .rd-airframe .hero172-stage{inset:-9% -6%}
 .rd-brief,.rd-launch{position:relative;z-index:1}
-.rd-navbtn,.rd-mini-btn,.rd-opt{border-radius:10px}
+.rd-mini-btn,.rd-opt{border-radius:10px}
 .rd-tabs .chip.on,.fs-console .rd-opt.on,.fs-freq.on{background:#372814;color:var(--gold);border-color:var(--acc);box-shadow:none}
 .fs-console .fs-ptt:not(.live){color:#ffdb93;background:#342712;border-color:#ad7733}
 .fs-console .fs-sidebtn.pri,.fs-sidebtn.pri{color:var(--dark-ink);background:var(--acc);border-color:var(--acc);box-shadow:none}
@@ -1533,13 +1486,8 @@ body.in-sim .rd-top {
 .fs-console .fs-hint{background:#302516}
 .fs-console .fs-builder-foot{background:#151e29}
 @media(max-width:760px){.rd-airframe{min-height:0}.rd-airframe .terrain{display:none}.rd-airframe .bearing-rose{width:195px}.rd-airframe .hero172-stage{inset:-14px 0}}
-@media(max-width:600px){.rd-top .brand-n,.rd-top .brand-t{display:none}.rd-top .rd-navbtn{padding-inline:9px;font-size:12px;letter-spacing:0}.rd-topnav{gap:5px}.rd-top .brand-m{height:16px}}
-@media(max-width:370px){.rd-top .rd-navbtn{padding-inline:7px;font-size:11px}.rd-top .brand-m{height:13px}}
 
-.rd-topnav .rd-navbtn{font:500 14px/1 var(--sans);min-height:42px;letter-spacing:0;text-transform:none;background:var(--surface)}
 .rd-hub{max-width:1260px}
-@media(max-width:600px){.rd-topnav .rd-navbtn{min-height:38px;font-size:13px}}
-@media(max-width:370px){.rd-topnav .rd-navbtn{font-size:11px}}
 
 /* Optional on-device pilot recognition */
 /* On-device voice setup, shared across every flight. */

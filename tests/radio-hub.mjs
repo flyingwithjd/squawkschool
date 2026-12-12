@@ -15,11 +15,25 @@ try {
    speechSynthesis.speak=u=>{u.onstart?.();setTimeout(()=>u.onend?.(),10)};
    Object.defineProperty(navigator,"clipboard",{value:{writeText:async text=>{window.copied=text}}});
  });
+ const nav=()=>p.locator("#top a").evaluateAll(links=>links.map(a=>[a.innerText,a.href]));
+ const current=()=>p.locator('#top .on[aria-current="page"]').evaluateAll(links=>links.map(a=>a.dataset.nav));
  for(const width of [1366,768,390,320]) {
    await p.setViewportSize({width,height:width<700?844:960});
    await p.goto(home);
    await p.waitForSelector("#random-situation");
    await p.evaluate(()=>document.fonts.ready);
+   const radioNav=await nav();
+   assert.deepEqual(await current(),["radio"]);
+   assert.equal(await p.locator("#top button").count(),0);
+   await p.click("#top .brand");
+   await p.waitForSelector('#main[data-page="home"]');
+   assert.deepEqual(await current(),["home"]);
+   await p.click('[data-nav="flight"]');
+   await p.waitForSelector('#main[data-page="flight"]');
+   assert.deepEqual(await current(),["flight"]);
+   assert.deepEqual(await nav(),radioNav);
+   await p.click('[data-nav="radio"]');
+   await p.waitForSelector("#random-situation");
    assert.match(await p.textContent("#rwy-summary"),/Non-towered 21\/3Towered 35L\/17R · 35R\/17L/);
    const share=p.locator("[data-share]").first();
    await p.waitForTimeout(400);
@@ -38,6 +52,7 @@ try {
  }
  await p.goto(home+"?flight=sqf-pattern-first");
  await p.waitForSelector("#fs-exit");
+ assert.ok(await p.locator("#top").isHidden());
  await p.click("#fs-exit");
  await p.click("#random-situation");
  await p.waitForSelector("#fs-dock");
@@ -59,6 +74,7 @@ try {
      await p.waitForFunction(id=>document.querySelector(".rd-debrief")||window.__rd.step?.id!==id,step.id);
    }
    await p.waitForSelector(".rd-debrief");
+   assert.deepEqual(await current(),["radio"]);
    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem("sqs.radio.v1")).resume.id),"sqf-pattern-first");
  };
  assert.ok(await p.evaluate(()=>window.__rd.run.steps.filter(s=>s.evalSpec).length>=3));

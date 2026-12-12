@@ -6,10 +6,10 @@
 // exhaust inside the shroud lets fumes into the cabin; CO LVL HIGH comes on at 50 ppm or more; checklist: CABIN HT OFF, CABIN
 // AIR ON, vents OPEN, windows OPEN (163 KIAS max), and if it stays on, land as soon as practical. The ppm values are
 // illustrative; only the 50 ppm alarm point is from the POH.
-import { chips, row } from "./base.js?v=275de93dad";
-import { h } from "../core/util.js?v=275de93dad";
-import { pxScene, T, L, P, C, R, INK, GRAY, DIM, ACC } from "./kit.js?v=275de93dad";
-import { anim, COL } from "./dial.js?v=275de93dad";
+import { chips, row } from "./base.js?v=fb9c7e9b24";
+import { h } from "../core/util.js?v=fb9c7e9b24";
+import { pxScene, T, L, P, C, R, INK, GRAY, DIM, ACC } from "./kit.js?v=fb9c7e9b24";
+import { anim, COL } from "./dial.js?v=fb9c7e9b24";
 const ALARM = 50;
 export function mount(host) {
   let heat = true, air = false, vents = false, crack = false, ppm = 0;

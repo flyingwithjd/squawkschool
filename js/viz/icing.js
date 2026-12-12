@@ -6,10 +6,10 @@
 // as ice is seen; thermal anti-ice should be on before entering icing; a weeping wing pumps antifreeze through small holes
 // to prevent ice and can also deice; the systems are not meant for long-term flight in icing. AC 91-74B: water that runs
 // back past a heated area can refreeze behind it (runback ice). Ice growth rates and the lift/drag bars are illustrative.
-import { chips, row } from "./base.js?v=275de93dad";
-import { h } from "../core/util.js?v=275de93dad";
-import { pxScene, T, L, P, C, R, INK, GRAY, DIM, ACC } from "./kit.js?v=275de93dad";
-import { anim, COL } from "./dial.js?v=275de93dad";
+import { chips, row } from "./base.js?v=fb9c7e9b24";
+import { h } from "../core/util.js?v=fb9c7e9b24";
+import { pxScene, T, L, P, C, R, INK, GRAY, DIM, ACC } from "./kit.js?v=fb9c7e9b24";
+import { anim, COL } from "./dial.js?v=fb9c7e9b24";
 const ICE = "#CFE6FF";
 const SAY = {
   none: ["No protection", "Most trainers aren't certified for icing. If you meet it, exit at once: turn back or change altitude."],

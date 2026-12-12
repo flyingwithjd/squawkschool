@@ -1,11 +1,11 @@
-import {pilotSpeech} from "./pilot-speech.js?v=275de93dad";
-import {buildChoices,assemble} from "./build-call.js?v=275de93dad";
-import {situations,drawSituation} from "../data/situations.js?v=275de93dad";
-import {spokenExample,spokenPilotCall} from "./phraseology.js?v=275de93dad";
-import {runwayPlan,runwayNumber} from "../data/runways.js?v=275de93dad";
-import {localClips} from "./voice.js?v=275de93dad";
-import {welcome,library,bindTraining} from "./training.js?v=275de93dad";
-import {createMapScene} from "./map-scene.js?v=275de93dad";
+import {pilotSpeech} from "./pilot-speech.js?v=fb9c7e9b24";
+import {buildChoices,assemble} from "./build-call.js?v=fb9c7e9b24";
+import {situations,drawSituation} from "../data/situations.js?v=fb9c7e9b24";
+import {spokenExample,spokenPilotCall} from "./phraseology.js?v=fb9c7e9b24";
+import {runwayPlan,runwayNumber} from "../data/runways.js?v=fb9c7e9b24";
+import {localClips} from "./voice.js?v=fb9c7e9b24";
+import {welcome,library,bindTraining} from "./training.js?v=fb9c7e9b24";
+import {createMapScene} from "./map-scene.js?v=fb9c7e9b24";
 // Squawk School Radio Trainer — v3 Full-Screen Glass Cockpit Controller.
 // Hub: Callsign setup, natural multi-voice selector, Random Flight Generator, smooth in-place filtering,
 //      and research-backed Real-World Slang Decoder.
@@ -13,16 +13,16 @@ import {createMapScene} from "./map-scene.js?v=275de93dad";
 //      moving map (with magenta Direct-To line + Class D ring), floating ATC subtitle, and an ALWAYS-VISIBLE
 //      bottom thumb dock (Hold-to-Talk PTT, compact Tap-to-Build drawer, Type bar, Retry Call & Continue).
 
-import { whenUnlocked } from "../../js/gate.js?v=275de93dad";
-import { esc } from "../../js/core/util.js?v=275de93dad";
-import { createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=275de93dad";
-import { journey,secondLeg,MISSION_CATALOG, generateRandomMission, pickAmbientChatter } from "../data/missions.js?v=275de93dad";
-import { AIRCRAFT_TYPES, buildCallsign, randomTail, sanitizeTail, speakRunway } from "./callsign.js?v=275de93dad";
-import { createRadioAudio } from "./audio.js?v=275de93dad";
-import { interpretTransmission,evaluateTransmission } from "./evaluator.js?v=275de93dad";
-import { createAirportScene } from "./scene3d.js?v=275de93dad";
-import { createAirportDiagram } from "./diagram.js?v=275de93dad";
-import { termify, initTermPopovers } from "./terms.js?v=275de93dad";
+import { whenUnlocked } from "../../js/gate.js?v=fb9c7e9b24";
+import { esc } from "../../js/core/util.js?v=fb9c7e9b24";
+import { createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=fb9c7e9b24";
+import { journey,secondLeg,MISSION_CATALOG, generateRandomMission, pickAmbientChatter } from "../data/missions.js?v=fb9c7e9b24";
+import { AIRCRAFT_TYPES, buildCallsign, randomTail, sanitizeTail, speakRunway } from "./callsign.js?v=fb9c7e9b24";
+import { createRadioAudio } from "./audio.js?v=fb9c7e9b24";
+import { interpretTransmission,evaluateTransmission } from "./evaluator.js?v=fb9c7e9b24";
+import { createAirportScene } from "./scene3d.js?v=fb9c7e9b24";
+import { createAirportDiagram } from "./diagram.js?v=fb9c7e9b24";
+import { termify, initTermPopovers } from "./terms.js?v=fb9c7e9b24";
 
 const STORE_KEY = "sqs.radio.v1";
 
@@ -137,9 +137,6 @@ function shuffleWithSeed(arr, seedStr) {
 }
 
 const main = document.getElementById("radio-main");
-const hubBtn = document.getElementById("rd-hub-btn");
-const muteBtn = document.getElementById("rd-mute-btn");
-const brandLink = document.getElementById("rd-brand-link");
 const toastEl = document.getElementById("toast");
 
 const clips=localClips();
@@ -165,19 +162,10 @@ function showToast(msg) {
   toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
 }
 
-function setMutedUI() {
-  const m = audio.isMuted();
-  muteBtn.textContent = m ? "Muted" : "Audio";
-  muteBtn.setAttribute("aria-pressed", m ? "true" : "false");
-}
-muteBtn.addEventListener("click", () => {
-  audio.unlock();
-  audio.setMuted(!audio.isMuted());
-  setMutedUI();
-});
-
-hubBtn.addEventListener("click", () => renderHub());
-brandLink.addEventListener("click", (e) => {
+// Keep the in-page return from drills and debriefs. Modified clicks
+// still open the Radio link in a new tab or window.
+document.getElementById("rd-hub-btn").addEventListener("click", (e) => {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
   renderHub();
 });
@@ -197,7 +185,8 @@ function clearActive() {
 function renderHub() {
   clearActive();
   clips.clear();
-  hubBtn.hidden = true;
+  // The mute control only lives in the flight menu. Keep drills audible on return.
+  if (audio.isMuted()) audio.setMuted(false);
   document.title = "Radio Trainer · Squawk School";
   window.scrollTo({ top: 0, behavior: "instant" });
 
@@ -302,13 +291,13 @@ function renderHub() {
     }
   }
   const preview=main.querySelector(".rd-airframe");
-  import("../../js/views/hero172.js?v=275de93dad").then(m=>{if(preview.isConnected)m.mountHero172(preview,true)});
+  import("../../js/views/hero172.js?v=fb9c7e9b24").then(m=>{if(preview.isConnected)m.mountHero172(preview,true)});
   main.querySelector("#random-situation").onclick=startRandomSituation;
   main.querySelectorAll("[data-situation]").forEach(b=>b.onclick=()=>{
     audio.unlock();
     startMission(situations.find(m=>m.id===b.dataset.situation));
   });
-  bindTraining({main,store,audio,save:saveStore,launch:startMission,home:renderHub,hub:hubBtn,recognizer,singles,onRunwayChange:()=>{renderMissionGrid();if(!main.querySelector("#single-list").hidden) singles(main.querySelector("#single-list"));}});
+  bindTraining({main,store,audio,save:saveStore,launch:startMission,home:renderHub,recognizer,singles,onRunwayChange:()=>{renderMissionGrid();if(!main.querySelector("#single-list").hidden) singles(main.querySelector("#single-list"));}});
   const tailInput = main.querySelector("#rd-cs-tail");
   const typeSelect = main.querySelector("#rd-cs-type");
   const randBtn = main.querySelector("#rd-cs-rand");
@@ -808,7 +797,6 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     const m = audio.isMuted();
     fsMuteBtn.textContent = m ? "Unmute" : "Mute";
     fsMuteBtn.setAttribute("aria-pressed", m ? "true" : "false");
-    setMutedUI();
   });
 
   // Modals: Full GPS Diagram, Kneeboard, Radio Log
@@ -2028,7 +2016,6 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     }
     if (meta===journey && !single) return startMission(secondLeg,null,null,state);
     clearActive();
-    hubBtn.hidden = false;
     audio.playAlert("ok");
 
     const scores = state.attempts.map(a=>a.score);
@@ -2157,7 +2144,6 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
   if (single && previousMessage && currentStep().kind==="readback") playBroadcast(previousMessage);
 }
 
-setMutedUI();
 initTermPopovers();
 whenUnlocked(() => {
   const url=new URL(location.href);

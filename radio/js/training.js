@@ -1,12 +1,12 @@
-import {horizon,rose} from "../../js/views/illustrations.js?v=275de93dad";
-import {situations} from "../data/situations.js?v=275de93dad";
-import {runwayPlan} from "../data/runways.js?v=275de93dad";
-import { lessons } from "../data/decisions.js?v=275de93dad";
-import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=275de93dad";
-import { esc } from "../../js/core/util.js?v=275de93dad";
-import { createAirportDiagram } from "./diagram.js?v=275de93dad";
-import { createAirport } from "../data/airports.js?v=275de93dad";
-import { MISSION_CATALOG } from "../data/missions.js?v=275de93dad";
+import {horizon,rose} from "../../js/views/illustrations.js?v=fb9c7e9b24";
+import {situations} from "../data/situations.js?v=fb9c7e9b24";
+import {runwayPlan} from "../data/runways.js?v=fb9c7e9b24";
+import { lessons } from "../data/decisions.js?v=fb9c7e9b24";
+import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=fb9c7e9b24";
+import { esc } from "../../js/core/util.js?v=fb9c7e9b24";
+import { createAirportDiagram } from "./diagram.js?v=fb9c7e9b24";
+import { createAirport } from "../data/airports.js?v=fb9c7e9b24";
+import { MISSION_CATALOG } from "../data/missions.js?v=fb9c7e9b24";
 
 const ordered = [...MISSION_CATALOG].sort((a,b)=>a.order-b.order);
 const find = id=>ordered.find(m=>m.id===id);
@@ -106,7 +106,7 @@ export function library(store) {
   <section id="single-list" hidden><h2>Practice one call</h2><p class="dim">Jump directly to a transmission or readback. Your saved flight stays in place.</p></section>`;
 }
 
-export function bindTraining({main,store,audio,save,launch,home,hub,recognizer,singles,onRunwayChange}) {
+export function bindTraining({main,store,audio,save,launch,home,recognizer,singles,onRunwayChange}) {
   const el = id=>main.querySelector("#"+id);
   const mission=next(store);
   const saved=mission.id===store.resume?.id;
@@ -178,7 +178,6 @@ export function bindTraining({main,store,audio,save,launch,home,hub,recognizer,s
     recognizer.cancel();
     audio.setMicActive(false);
     audio.unlock();
-    hub.hidden=false;
     startDrill({queue,main,store,save,audio,home});
   });
   const natural=el("natural"),demo=el("natural-test");

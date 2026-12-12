@@ -7,9 +7,9 @@
 // gyroscopic attitude indicator for IFR; 91.205(c)(4): a landing light only if operated for hire; 91.213(d): without an
 // MEL, inoperative equipment not otherwise required must be removed or deactivated and placarded "Inoperative". The placard
 // wording here is an example, not a copy of any airplane's placard.
-import { chips, row } from "./base.js?v=275de93dad";
-import { pxScene, T, R, hit, INK, GRAY, DIM, ACC } from "./kit.js?v=275de93dad";
-import { COL } from "./dial.js?v=275de93dad";
+import { chips, row } from "./base.js?v=fb9c7e9b24";
+import { pxScene, T, R, hit, INK, GRAY, DIM, ACC } from "./kit.js?v=fb9c7e9b24";
+import { COL } from "./dial.js?v=fb9c7e9b24";
 const LINES = [
   ["cat", "NORMAL CATEGORY: NO ACROBATIC", "MANEUVERS, INCLUDING SPINS, APPROVED", "Category limits come from Section 2 of your airplane's POH; the placard repeats the key ones."],
   ["kinds", "KINDS OF OPERATION:", "DAY · NIGHT · VFR · IFR", "What the airplane is approved for. Each kind also needs its required equipment installed and working."],

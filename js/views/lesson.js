@@ -1,25 +1,25 @@
-import { lessons as labLessons, phases } from "../core/circuit.js?v=275de93dad";
-import { h, esc, pct } from "../core/util.js?v=275de93dad";
-import { S, save, lessonState } from "../core/store.js?v=275de93dad";
-import { LESSONS, lessonItems } from "../../data/index.js?v=275de93dad";
-import { lessonStats, onlyReached, nextLesson, isKnown } from "../core/progress.js?v=275de93dad";
-import { plan, pick, pickDrill, KC_SET, wrapPool, pageIds, pageStats, pageBlind, cpState, cpMark, finish } from "../core/flow.js?v=275de93dad";
-import { get } from "../core/srs.js?v=275de93dad";
-import { rich, autoTerms } from "../core/rich.js?v=275de93dad";
-import { mountViz, destroyAll } from "../viz/index.js?v=275de93dad";
-import { practiceSet, allLabel, session } from "./quiz.js?v=275de93dad";
-import { mergeSections } from "./merge-sections.js?v=275de93dad";
-import { PAGE_ORDER } from "../../data/order.js?v=275de93dad";
-import { progressMenu, readingHtml } from "./progmenu.js?v=275de93dad";
-import { lessonReading } from "../core/reading.js?v=275de93dad";
-import { figLinks } from "./figview.js?v=275de93dad";
-import { accLinks } from "./accidents.js?v=275de93dad";
+import { lessons as labLessons, phases } from "../core/circuit.js?v=fb9c7e9b24";
+import { h, esc, pct } from "../core/util.js?v=fb9c7e9b24";
+import { S, save, lessonState } from "../core/store.js?v=fb9c7e9b24";
+import { LESSONS, lessonItems } from "../../data/index.js?v=fb9c7e9b24";
+import { lessonStats, onlyReached, nextLesson, isKnown } from "../core/progress.js?v=fb9c7e9b24";
+import { plan, pick, pickDrill, KC_SET, wrapPool, pageIds, pageStats, pageBlind, cpState, cpMark, finish } from "../core/flow.js?v=fb9c7e9b24";
+import { get } from "../core/srs.js?v=fb9c7e9b24";
+import { rich, autoTerms } from "../core/rich.js?v=fb9c7e9b24";
+import { mountViz, destroyAll } from "../viz/index.js?v=fb9c7e9b24";
+import { practiceSet, allLabel, session } from "./quiz.js?v=fb9c7e9b24";
+import { mergeSections } from "./merge-sections.js?v=fb9c7e9b24";
+import { PAGE_ORDER } from "../../data/order.js?v=fb9c7e9b24";
+import { progressMenu, readingHtml } from "./progmenu.js?v=fb9c7e9b24";
+import { lessonReading } from "../core/reading.js?v=fb9c7e9b24";
+import { figLinks } from "./figview.js?v=fb9c7e9b24";
+import { accLinks } from "./accidents.js?v=fb9c7e9b24";
 export { mergeSections };
 const KIND = { ground: "Ground lesson", flight: "Flight lesson briefing", module: "Module unit" };
 // Lesson text is code-split: question banks load up front (the review engine needs them); prose loads when the lesson opens.
 // Supplement sections (data/text/x/<id>.js) slot in after the section named by `at` ("^" = first), else at the end.
 export function loadLesson(id) { const L0 = LESSONS[id]; if (!L0) return Promise.reject(new Error("Lesson not found."));
-  return Promise.all([import(`../../data/text/${id}.js?v=275de93dad`), L0.textx ? import(`../../data/text/x/${id}.js?v=275de93dad`) : null])
+  return Promise.all([import(`../../data/text/${id}.js?v=fb9c7e9b24`), L0.textx ? import(`../../data/text/x/${id}.js?v=fb9c7e9b24`) : null])
     .then(([m, x]) => ({ ...L0, ...m.default, sections: mergeSections(m.default.sections || [], x ? x.default.sections || [] : [], PAGE_ORDER[id]) })); }
 // One page of lesson prose with its visuals, Know/Do/Risk card and ACS codes (also used by the Review blind spots lesson).
 export function renderPage(sec, S0, terms = autoTerms, lesson = null) {
