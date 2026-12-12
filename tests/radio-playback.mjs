@@ -64,7 +64,7 @@ try{
  assert.match((await log())[1],/^traffic in sight, Skyhawk Five Seven Five Yankee/i);
  await end();
  await p.waitForFunction(()=>window.said.length===3);
- assert.match((await log())[2],/follow that traffic/i);
+ assert.match((await log())[2],/number two,? follow the (?:Cherokee|Bonanza)/i);
  await end();
  await p.waitForFunction(()=>window.__rd.state.stepIdx===2);
  assert.match(await p.evaluate(()=>window.__rd.step.hint),/number two/i);

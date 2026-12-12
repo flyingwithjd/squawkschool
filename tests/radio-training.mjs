@@ -33,6 +33,10 @@ try {
     await click("#next");
     await click("#rd-hub-btn");
     await click("#launch");
+    assert.equal(await p.evaluate(()=>window.__rd.state.nodeId),"ramp");
+    assert.equal(await p.evaluate(()=>window.__rd.step.id),"awos");
+    await click("#fs-exit");
+    await click("[data-mission=sqf-pattern-first]");
     await shot("flight");
     await p.fill("#fs-type-in","Skyhawk 831FW left base 30");
     await click("#fs-type-form button");

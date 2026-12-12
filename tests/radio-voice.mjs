@@ -43,7 +43,7 @@ try {
  const departure=p.locator("#single-list details").filter({hasText:"Run-up done"}).first();
  await departure.locator("summary").click();
  await departure.locator(".rd-answer").filter({hasText:"Run-up done"}).click();
- await p.click("#fs-hint-btn");
+ assert.ok(await p.isVisible("#hear-example"));
  assert.match(await p.innerText(".fs-hint"),/Runway three zero/i);
  await say("squawkfield traffic Skyhawk 1 foxtrot whiskey taking Runway 30 for departure to the north squawk field");
  assert.match(await p.innerText(".fs-fb"),/Excellent/);

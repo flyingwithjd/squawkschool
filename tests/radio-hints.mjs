@@ -32,12 +32,26 @@ try {
       },{capture:true,once:true});
     });
     await p.click("#random-situation");
+    if(mode==="checkride"){
+      await p.click("#start-live");
+      await p.waitForSelector("#fs-ptt-btn");
+      assert.equal(await p.locator("#fs-hint-btn,#fs-call-help,#fs-continue-btn").count(),0);
+      await p.evaluate(()=>window.heard="Squawk Ground Skyhawk 575 Yankee with information Mike request taxi");
+      await p.locator("#fs-ptt-btn").click({delay:100});
+      await p.waitForSelector(".rd-result");
+      assert.match(await p.innerText(".rd-debrief-h"),/failed/i);
+      assert.match(await p.innerText(".rd-result"),/ramp/i);
+      assert.deepEqual(errors,[]);
+      await p.close();
+      continue;
+    }
     await p.waitForSelector("#fs-ptt-btn");
     assert.match(await p.innerText(".fs-cue"),/FBO ramp with information Mike/);
-    const checkride=mode==="checkride";
+    const guided=mode==="learn";
     const btn=p.locator("#fs-hint-btn"),help=p.locator("#fs-call-help");
-    assert.equal(await btn.count(),checkride?0:1);
-    if(!checkride) assert.match(await btn.textContent(),/Example/);
+    assert.equal(await btn.count(),1);
+    assert.equal(await help.isVisible(),guided);
+    assert.match(await btn.textContent(),/example/i);
     const say=async text=>{
       await p.evaluate(t=>window.heard=t,text);
       await p.locator("#fs-ptt-btn").click({delay:100});
@@ -51,22 +65,15 @@ try {
     await say("squat ground Skyhawk 575 Yankee with information Mike requesting taxi via Bravo");
     assert.match(await p.innerText(".fs-checklist"),/4 of 5 items heard[\s\S]*✗ Starting position \(FBO ramp\)/);
     await visible(btn);
-    assert.equal(await btn.getAttribute("aria-expanded"),"false");
-    assert.ok(!await help.isVisible());
-    await btn.click();
+    assert.equal(await help.isVisible(),guided);
+    if(!guided)await btn.click();
     assert.equal(await btn.getAttribute("aria-expanded"),"true");
     assert.match(await help.innerText(),/FBO ramp.*callsign/);
     await visible(help.locator("p").first());
     if(process.env.RADIO_SHOTS)await p.screenshot({path:process.env.RADIO_SHOTS+"/hint"+width+".png"});
-    if(checkride) {
-      assert.equal(await p.locator("#hear-example,.fs-hint details").count(),0);
-    } else {
-      assert.ok(!await p.locator("#hear-example").isVisible());
-      await help.locator("summary").click();
-      assert.match(await help.innerText(),/Squawk Ground, Skyhawk Five Seven Five Yankee, FBO ramp, with information Mike, request taxi/);
-      await p.click("#hear-example");
-      await p.waitForFunction(()=>/information Mike/i.test(window.spoken));
-    }
+    assert.match(await help.innerText(),/Squawk Ground, Skyhawk Five Seven Five Yankee, FBO ramp, with information Mike, request taxi/);
+    await p.click("#hear-example");
+    await p.waitForFunction(()=>/information Mike/i.test(window.spoken));
     assert.equal(await p.evaluate(()=>window.__rd.state.attempts.length),1);
     await p.click("#fs-edit-heard");
     const draft="Squawk Ground Skyhawk 575 Yankee at the FBO ramp with information Mike request taxi";
@@ -80,10 +87,10 @@ try {
     assert.equal(await p.evaluate(()=>window.__rd.state.attempts.at(-1).score),100);
     const {hint:answer,evalSpec}=await p.evaluate(()=>window.__rd.step);
     await say(answer.replace(/Runway \d+R/i,""));
-    await btn.click();
+    if(!guided)await btn.click();
     assert.ok((await help.innerText()).includes("runway "+speakRunway(evalSpec.runway)));
     await say(answer.replace(/Bravo Mike/i,"Mike Bravo"));
-    await btn.click();
+    if(!guided)await btn.click();
     assert.match(await help.innerText(),/Bravo, Mike/);
     assert.doesNotMatch(await help.innerText(),/FBO ramp/);
     assert.deepEqual(errors,[]);

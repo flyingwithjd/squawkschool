@@ -94,8 +94,8 @@ async function check(device){
     assert.equal(await p.evaluate(()=>window.__rd.state.stepIdx),0);
     await p.waitForSelector("#fs-listen-replay");
   } else {
-    await p.tap("#launch");
-    await p.tap("#fs-hint-btn");
+    await p.tap("[data-mission=sqf-pattern-first]");
+    assert.ok(await p.isVisible("#hear-example"));
     await p.tap("#hear-example");
     await expectVoice(1);
     assert.ok(clips.length>1,"Example should assemble multiple MP3s");

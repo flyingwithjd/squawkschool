@@ -1,7 +1,7 @@
-import {buildEncounter} from "./encounters.js?v=b1bb37527d";
+import {buildEncounter} from "./encounters.js?v=5044c2b8ed";
 // Short radio exchanges, in teaching order. All distances, positions and runway
 // references use the same airport frame as the full flights (runwayPlan).
-import {AIRPORTS} from "./airports.js?v=b1bb37527d";
+import {AIRPORTS} from "./airports.js?v=5044c2b8ed";
 const traffic=[
   ["Bonanza eight eight Bravo","Bonanza 88B","bonanza","traffic2"],
   ["Skyhawk five zero niner Kilo","Skyhawk 509K","c172","traffic3"],
@@ -154,6 +154,67 @@ ground("intersection","Full length needed","twy_b_f",({listen,say})=>{
   listen("Your performance calculation requires the full runway.","can you accept an intersection departure at Foxtrot");
   say("Decline the intersection and request the full runway.","unable, request full length","affirmative",{keywords:kw("unable|negative|cannot","full length|full runway")});
 });
+// Interruptions and amendments can also be flown individually from the library.
+for(const [turn,node] of [["Foxtrot","twy_b_join"],["Mike","twy_b_d"]]){
+  ground("yield-"+turn.toLowerCase(),"Stop before "+turn,node,({listen,say})=>{
+    listen("Taxiing on Bravo. Ground changes your clearance.","hold short of "+turn);
+    say("Acknowledge the new taxi limit.","hold short of "+turn,"cross "+turn,
+      {keywords:kw("hold short|holding short",turn),forbid:["cross","crossing"]});
+  });
+}
+tower("closed","A lap before departure","hs_28r",({say})=>{
+  say("Ready at Mike. You’d like a lap of the pattern before leaving.",
+    "holding short Runway 28R at Mike, ready for departure, request right closed traffic","request straight out",
+    {holdShort:"28R",keywords:kw("ready","closed traffic|right traffic|pattern")},
+    "right closed traffic approved, Runway 28R, cleared for takeoff");
+  say("Read back the clearance and traffic direction.","right closed traffic, Runway 28R, cleared for takeoff",
+    "straight out approved",{...rwy,keywords:kw("right closed traffic|right traffic",takeoff)});
+});
+tower("touch","One more landing","dw_mid",({say})=>{
+  say("Midfield on right downwind. Tower requested a report. You want another circuit.",
+    "midfield right downwind Runway 28R, touch and go","full stop",
+    {...rwy,keywords:kw("right downwind","touch and go")},"Runway 28R, cleared touch and go, make right closed traffic");
+  say("Acknowledge the clearance and pattern direction.","Runway 28R, cleared touch and go, right closed traffic",
+    "cleared to land",{...rwy,keywords:kw("cleared touch and go|cleared for touch and go|cleared for the touch and go","right traffic|right closed traffic")});
+});
+tower("finish","Last lap of the day","dw_mid",({say})=>{
+  say("Tower asked you to report midfield. This will be your last landing.",
+    "midfield right downwind Runway 28R, full stop this time","touch and go",
+    {...rwy,keywords:kw("right downwind","full stop|to land")},"Runway 28R, cleared to land");
+  say("Read back your landing clearance.","Runway 28R, cleared to land","cleared touch and go",
+    {...rwy,keywords:kw("cleared to land|cleared land")});
+});
+tower("base-report","A reporting point on base","dw_mid",({listen,say})=>{
+  listen("You’re established on right downwind. Listen for your next report.","report right base");
+  say("Confirm where you will report.","report right base","turning final",{keywords:kw("base")});
+});
+tower("go-pattern","A go-around into closed traffic","final_28r",({listen,say})=>{
+  listen("You’re on final. Listen for a change of plan.","go around, make right traffic");
+  say("Fly first, then acknowledge the go-around and traffic direction.","going around, making right traffic",
+    "continuing to land",{keywords:kw(go,"right traffic|right closed traffic"),forbid:["cleared to land"]});
+});
+field("crosswind","Another pilot joins the circuit","upwind_30",({hear,say})=>{
+  hear("dw_30","right downwind Runway 30, full stop","Climbing past the end of the runway. Check for traffic.");
+  say("You see the aircraft ahead. Announce your turn to crosswind and your plan to stay in the pattern.",
+    "turning right crosswind Runway 30, remaining in the pattern","departing the pattern",
+    {keywords:[...kw("right crosswind"),{any:["in the pattern","closed traffic"],label:"Remaining in the pattern",stayingInPattern:true,critical:true}]});
+});
+field("distance","Someone is waiting to depart","final_30",({hear,say})=>{
+  hear("hs_30","holding short Runway 30, how far out are you","One mile from the threshold. A pilot at the hold line calls you.");
+  say("Give the pilot your distance on final and your landing plan. You intend to stop.",
+    "one mile final Runway 30, for a full stop","taking Runway 30",
+    {keywords:kw("one mile|1 mile","final","full stop")});
+});
+field("circuit","Another trip around","dw_30",({hear,say})=>{
+  hear("upwind_30","on the go Runway 30","You’re abeam midfield. You’re planning a touch-and-go.");
+  say("Announce your downwind position and intentions.",
+    "right downwind Runway 30, for a touch and go","right base Runway 30",
+    {keywords:kw("right downwind","touch and go")});
+});
+field("unstable","Too high on final","final_30",({say})=>{
+  say("On final, your approach is unstable. You’ve started a go-around. Announce it when able.",
+    "going around Runway 30","full stop",{ctafGoAround:true,keywords:kw(go)});
+});
 tower("short","Departure delayed","hs_28r",({say})=>{
   say("At Mike, ready to depart. Call Tower holding short of Runway 28R.",
     "holding short Runway 28R at Mike, ready for departure","lined up Runway 28R",{holdShort:"28R",keywords:kw("Ready for departure|ready|departure")},"hold short Runway 28R, landing traffic");
@@ -165,7 +226,7 @@ tower("lineup","One clearance at a time","hs_28r",({listen,say})=>{
     "Runway 28R, line up and wait","Runway 28R, cleared for takeoff",{...rwy,keywords:kw("line up and wait|line up wait"),forbid:["takeoff","take off","departing"]});
 });
 tower("straight","Your turn is delayed","hs_28r",({listen,say})=>{
-  listen("You requested a right turn after departure. Listen for an amendment.","Runway 28R, cleared for takeoff, fly runway heading, I will call your turn");
+  listen("You requested a right turn after departure. Listen for an amendment.","fly runway heading, I’ll call your turn, Runway 28R, cleared for takeoff");
   say("Read back the clearance and initial heading instruction.","Runway 28R, cleared for takeoff, fly runway heading","turning right after departure",
     {...rwy,keywords:kw(takeoff,"runway heading"),forbid:["turning right","turning left"]});
 });
@@ -187,11 +248,11 @@ tower("base","Wait for the base call","dw_mid",({listen,say})=>{
 });
 // The example shows one possible report. The pilot's report drives sequencing.
 for(const exampleSeen of [false,true]) tower(exampleSeen?"sighted":"searching",exampleSeen?"Bonanza on final":"Cherokee on final","dw_mid",({listen,say,contact})=>{
-  listen("You’re on downwind. Tower points out traffic on final.","traffic on a two mile final, report in sight");
+  listen("You’re on downwind. Tower points out traffic on final.","traffic, "+(exampleSeen?"Bonanza":"Cherokee")+" on a two mile final, report in sight");
   const prompt="Look for the aircraft on two-mile final. Report whether you can see it. A map symbol alone doesn’t count.";
   if(contact ? contact==="sighted" : exampleSeen) {
     say(prompt,"traffic in sight","traffic no factor",{trafficReport:"sequence"},
-      "follow that traffic, number two, Runway 28R, cleared to land");
+      "number two, follow the "+(exampleSeen?"Bonanza":"Cherokee")+", Runway 28R, cleared to land");
     say("Read back the sequence, runway and landing clearance.","number two, Runway 28R, cleared to land","number one, Runway 28L",
       {...rwy,keywords:kw("number two|number 2|following|follow","cleared to land|cleared land")});
   } else {
@@ -256,15 +317,26 @@ situation("vector","A vector for traffic","KSQR","outside","approach",({listen,s
 });
 export const situations=cases;
 
-// A shuffle bag prevents repeats until each topic has appeared, even across reloads.
-export function drawSituation(store) {
+// The level picks the operational problem. The guidance mode never enters
+// the draw or the seeded build, so it can be changed for a repeat flight.
+const topics={
+  easy:"ramp depart local inbound clear taxi short straight finish transfer parking",
+  medium:"wait crosswind distance circuit overfly spacing give-way unfamiliar yield-mike lineup closed touch base-report option sighted base combined entry-ksqm",
+  hard:"merge unstable occupied intersection yield-foxtrot crossing blocked searching continue around go-pattern vector entry-ksqi entry-ksqr"
+};
+export function drawSituation(store,scope="any") {
+  const level=store.level;
+  const keys=topics[level]?.split(" ");
+  const deck=cases.filter(m=>(!keys||keys.includes(m.id.slice(6))) &&
+    (scope==="any" || (scope==="nontowered")===(m.airportId==="KSQF")));
   const seen=new Set(store.situationHistory);
-  let pool=cases.filter(m=>!seen.has(m.id));
+  let pool=deck.filter(m=>!seen.has(m.id));
   if(!pool.length) {
-    pool=cases.filter(m=>m.id!==store.situationHistory.at(-1));
-    seen.clear();
+    pool=deck.filter(m=>m.id!==store.situationHistory.at(-1));
+    for(const m of deck)seen.delete(m.id);
   }
   const meta=pick(pool);
   store.situationHistory=[...seen,meta.id];
-  return {...meta,isRandom:true,randomScope:"situation",build:(cs,w,realism,opts)=>buildEncounter(meta,cases,cs,w,opts)};
+  return {...meta,isRandom:true,randomScope:scope,level,
+    build:(cs,w,realism,opts)=>buildEncounter(meta,cases,cs,w,{...opts,level})};
 }

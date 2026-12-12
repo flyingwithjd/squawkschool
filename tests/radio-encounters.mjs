@@ -13,16 +13,23 @@ const random=Math.random;
 let seed=15;
 Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 try{
-for(let n=1;n<=36;n++){
- const store={};
+for(const level of [undefined,"easy","medium","hard"]){
+ const seen=new Set(),paths=new Set();
+ for(let n=1;n<=36;n++){
+ const store={level},deck=new Set();
  for(let i=0;i<situations.length;i++){
   const m=drawSituation(store), sel={field:n,tower:n};
+  if(deck.has(m.id))break;
+  deck.add(m.id);
+  seen.add(m.id);
+  assert.equal(m.level,level);
   const airport=createAirport(m.airportId,sel);
   const callsign=buildCallsign("N575Y"),weather=randomWeather(m.airportId,airport);
   const run=runwayPlan(m.airportId,sel).scenario(m.build(callsign,weather));
   const ids=run.steps.map(s=>s.id);
   assert.equal(new Set(ids).size,ids.length,m.id+" "+ids);
   variants.add(ids.join(","));
+  paths.add(ids.join(","));
   const count=run.steps.filter(s=>s.evalSpec).length;
   lengths.push(count);
   assert.ok(count>=3,m.id);
@@ -84,6 +91,22 @@ for(let n=1;n<=36;n++){
     }
   }
  }
+ assert.equal(deck.size,seen.size);
+ }
+ if(level){
+   console.log(level,seen.size,"topics",paths.size,"sequences");
+   assert.ok(paths.size>=seen.size-1);
+   for(const scope of ["towered","nontowered"]){
+     const store={level};
+     for(let i=0;i<50;i++){
+       const prev=store.situationHistory?.at(-1);
+       const m=drawSituation(store,scope);
+       assert.ok(seen.has(m.id));
+       assert.notEqual(m.id,prev);
+       assert.equal(m.airportId==="KSQF",scope==="nontowered");
+     }
+   }
+ }else assert.equal(seen.size,situations.length);
 }
 } finally {Math.random=random}
 for(const x of failures)console.log(...x);

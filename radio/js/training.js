@@ -1,19 +1,19 @@
-import {horizon,rose} from "../../js/views/illustrations.js?v=b1bb37527d";
-import {situations} from "../data/situations.js?v=b1bb37527d";
-import {runwayPlan} from "../data/runways.js?v=b1bb37527d";
-import { lessons } from "../data/decisions.js?v=b1bb37527d";
-import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=b1bb37527d";
-import { esc } from "../../js/core/util.js?v=b1bb37527d";
-import { createAirportDiagram } from "./diagram.js?v=b1bb37527d";
-import { createAirport } from "../data/airports.js?v=b1bb37527d";
-import { MISSION_CATALOG } from "../data/missions.js?v=b1bb37527d";
+import {horizon,rose} from "../../js/views/illustrations.js?v=5044c2b8ed";
+import {situations} from "../data/situations.js?v=5044c2b8ed";
+import {runwayPlan} from "../data/runways.js?v=5044c2b8ed";
+import { lessons } from "../data/decisions.js?v=5044c2b8ed";
+import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=5044c2b8ed";
+import { esc } from "../../js/core/util.js?v=5044c2b8ed";
+import { createAirportDiagram } from "./diagram.js?v=5044c2b8ed";
+import { createAirport } from "../data/airports.js?v=5044c2b8ed";
+import { MISSION_CATALOG } from "../data/missions.js?v=5044c2b8ed";
 
 const ordered = [...MISSION_CATALOG].sort((a,b)=>a.order-b.order);
 const find = id=>ordered.find(m=>m.id===id);
 const next = store=>find(store.resume?.id) || ordered.find(m=>!store.missions[m.id]?.done) || ordered[0];
 export function welcome(store) {
   const mission = next(store);
-  const resume = mission.id===store.resume?.id;
+  const resume = mission.id===store.resume?.id && store.mode!=="checkride";
   const completed = ordered.filter(m=>store.missions[m.id]?.done).length;
 
   return `<div class="rd-heading">
@@ -22,6 +22,13 @@ export function welcome(store) {
       <div aria-hidden="true">${ordered.map(m=>`<i class="${store.missions[m.id]?.done?"done":m===mission?"current":""}"></i>`).join("")}</div>
     </div>
   </div>
+  <section class="rd-modes" aria-label="Training mode">
+    <div role="group" aria-label="Training mode">
+      ${[["learn","Learn"],["practice","Practice"],["checkride","Checkride"]].map(([id,name])=>
+        `<button type="button" data-realism="${id}" aria-pressed="${store.mode===id}" aria-describedby="rd-realism-desc">${name}</button>`).join("")}
+    </div>
+    <p id="rd-realism-desc" aria-live="polite"></p>
+  </section>
   <section class="rd-opening">
     <div class="rd-brief">
       <div class="label">${resume?"Resume · Step "+(store.resume.stepIdx+1):"Up next · "+mission.duration} · ${mission.airportId}</div>
@@ -30,7 +37,24 @@ export function welcome(store) {
     </div>
     <div class="rd-airframe" aria-hidden="true">${horizon()}${rose()}</div>
     <div class="btns rd-launch"><button class="btn pri arrow" id="launch">${resume?"Resume flight":"Start flight"}</button>
-      <button class="btn" id="random-situation" title="A multi-step flight with a random runway">Random situation</button></div>
+    </div>
+  </section>
+  <section class="rd-random" aria-labelledby="random-title">
+    <div class="rd-random-copy">
+      <h2 id="random-title">Random situation</h2>
+      <p id="rd-level-desc" aria-live="polite"></p>
+    </div>
+    <label for="scenario-level">Scenario difficulty
+      <select id="scenario-level" aria-describedby="rd-level-desc">
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+    </label>
+    <button type="button" class="btn" id="random-situation" aria-label="Start random situation">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2q3 0 5-4M14 9q2-3 4-3h3m-3-3 3 3-3 3"/></svg>
+      Fly random
+    </button>
   </section>
   <section class="rd-asr" data-phase="checking" aria-labelledby="pilot-title">
     <svg class="rd-wave" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
@@ -109,13 +133,13 @@ export function library(store) {
 export function bindTraining({main,store,audio,save,launch,home,recognizer,singles,onRunwayChange}) {
   const el = id=>main.querySelector("#"+id);
   const mission=next(store);
-  const saved=mission.id===store.resume?.id;
+  const saved=mission.id===store.resume?.id && store.mode!=="checkride";
   function preview(key) {
     const selected=saved ? store.resume.runways || {} : store.runways;
     const ap=createAirport(mission.airportId,selected);
     el("next-title").textContent=runwayPlan(ap.id,selected).text(mission.title);
     el("brief-copy").textContent=mission.id==="sqf-pattern-first"
-      ? "Make the downwind, base and final calls for Runway "+ap.activeRunway+". Speak, type or build each call."
+      ? "Make the downwind, base and final calls for Runway "+ap.activeRunway+". Choose whether to land or fly another circuit."
       : runwayPlan(ap.id,selected).text(mission.short);
     const field=runwayPlan("KSQF",store.runways), tower=runwayPlan("KSQR",store.runways);
     el("summary-field").textContent=field.number+"/"+field.other;
@@ -153,7 +177,7 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
     change("field");
   };
   preview(mission.kind==="towered"?"tower":"field");
-  el("launch").onclick=()=>{audio.unlock();launch(mission,mission.id===store.resume?.id?store.resume:null)};
+  el("launch").onclick=()=>{audio.unlock();launch(mission,saved?store.resume:null)};
   const tabs=main.querySelectorAll("[data-tab]");
   function select(n) {
     tabs.forEach(b=>{b.classList.toggle("on",+b.dataset.tab===n);b.setAttribute("aria-pressed",String(+b.dataset.tab===n))});

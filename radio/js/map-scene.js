@@ -1,4 +1,4 @@
-import {createAirportDiagram} from "./diagram.js?v=b1bb37527d";
+import {createAirportDiagram} from "./diagram.js?v=5044c2b8ed";
 
 // Render the same lesson at checkpoint positions without a WebGL context.
 export function createMapScene(host,airport) {
@@ -17,8 +17,17 @@ export function createMapScene(host,airport) {
   }
   const noop=()=>{};
   return {
+    setLivePose(id,pose){
+      if(id){
+        const t=traffic.find(t=>t.id===id);
+        if(t){Object.assign(t,pose);diagram.setTraffic(traffic)}
+      }else{
+        Object.assign(own,pose);
+        diagram.updateOwnship(own.x,own.z,own.hdg,own.onGround);
+      }
+    },
     placeAtNode,setTraffic,getState:()=>own,getTrafficPositions:()=>traffic,
-    addTraffic:t=>setTraffic([...traffic,t]),removeTraffic:id=>setTraffic(traffic.filter(t=>t.id!==id)),
+    addTraffic:t=>setTraffic([...traffic,t]),removeTraffic:id=>{traffic=traffic.filter(t=>t.id!==id);diagram.setTraffic(traffic)},
     animateToNodes(path,{onDone}){placeAtNode(path.at(-1));queueMicrotask(onDone)},
     animateTraffic(moves,{onDone}) {
       setTraffic(traffic.map(t=>{

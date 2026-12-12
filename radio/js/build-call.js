@@ -1,7 +1,7 @@
 // Work from the actual exchange after runway rotation and weather selection.
 // Keep the choice boundaries separate from the more permissive speech parser.
-import {reciprocal} from "../data/runways.js?v=b1bb37527d";
-import {buildCallsign} from "./callsign.js?v=b1bb37527d";
+import {reciprocal} from "../data/runways.js?v=5044c2b8ed";
+import {buildCallsign} from "./callsign.js?v=5044c2b8ed";
 
 const directions=["north","northeast","east","southeast","south","southwest","west","northwest"];
 const bearing=/\b(north(?:east|west)?|south(?:east|west)?|east|west)(?=bound|\b)/i;
@@ -104,6 +104,8 @@ export function buildChoices(step,cs,airport,abbrevAllowed=false) {
       const valid=step.evalSpec.trafficReport==="unseen"?[text]:options([text,...reports]);
       return add("Traffic",[...reports,"traffic no factor"].filter(v=>!text.toLowerCase().startsWith(v)),valid);
     }
+    if(/^one mile final$/i.test(text))return add("Position",["two mile final","three mile final"]);
+    if(/^full stop this time$/i.test(text))return add("Intentions",["touch and go","request the option"]);
     if(/^passing 700$/i.test(text))return add("Altitude",["passing 1,700","passing 2,700"]);
     if(/^climbing VFR$/i.test(text))return add("Flight path",["level VFR","descending VFR"]);
     if(/^Taxi to the FBO via Bravo$/i.test(text))return add("Taxi route",["Taxi to the FBO via Alfa","Taxi to the FBO via Charlie"]);

@@ -9,13 +9,13 @@
 // Preignition is ignition before the normally timed spark, from residual hot spots: a carbon deposit on a spark plug, a
 // cracked spark plug insulator or other cylinder damage; it causes power loss and high temperatures. The two can occur
 // together, and one can cause the other. Spark timing, flame speeds and the pressure curves are illustrative.
-import { frame, chips, row } from "./base.js?v=b1bb37527d";
-import { planeStage } from "./planestage.js?v=b1bb37527d";
-import { modelKit, fitView } from "./section-models.js?v=b1bb37527d";
-import { h, s, reduced } from "../core/util.js?v=b1bb37527d";
+import { frame, chips, row } from "./base.js?v=5044c2b8ed";
+import { planeStage } from "./planestage.js?v=5044c2b8ed";
+import { modelKit, fitView } from "./section-models.js?v=5044c2b8ed";
+import { h, s, reduced } from "../core/util.js?v=5044c2b8ed";
 import * as THREE from "three";
-import { T, L, P, C, R, INK, GRAY, DIM, ACC } from "./kit.js?v=b1bb37527d";
-import { anim, COL } from "./dial.js?v=b1bb37527d";
+import { T, L, P, C, R, INK, GRAY, DIM, ACC } from "./kit.js?v=5044c2b8ed";
+import { anim, COL } from "./dial.js?v=5044c2b8ed";
 const A0 = -90, A1 = 90, SPARK = -20, KNOCK = 14, HOT = -55;
 // cylinder pressure (0-1 scale) at crank angle a (deg after top dead center) for each case
 export function press(kind, a) {

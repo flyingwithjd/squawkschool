@@ -55,7 +55,7 @@ for(const id of ["radio-searching","radio-sighted"]){
    const s=run.steps[1];
    assert.equal(grade(s,s.hint).contact,contact);
    const follow=contact==="sighted";
-   assert.equal(/follow that traffic/i.test(s.atcReply.text),follow);
+   assert.equal(/number two,? follow the (?:Cherokee|Bonanza)/i.test(s.atcReply.text),follow);
    assert.equal(run.steps.some(s=>s.choices?.some(c=>c.label==="Keep extending")),!follow);
    for(const text of ["traffic no factor","negative contact traffic in sight","roger"])
      assert.ok(!grade(s,text+" Skyhawk 575Y").passed);

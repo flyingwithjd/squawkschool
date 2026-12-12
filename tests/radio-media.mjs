@@ -30,8 +30,9 @@ try {
   await p.selectOption("#lighting","day");
   await p.check("#record");
   await click("[data-tab='4']");
-  await click("#single-list summary");
-  await click("#single-list .rd-answer");
+  const pattern=p.locator("#single-list details").filter({hasText:"Downwind to landing"});
+  await pattern.locator("summary").click();
+  await pattern.locator(".rd-answer").first().click();
   await p.waitForSelector("#fs-canvas canvas");
   await p.waitForTimeout(1300);
   await p.screenshot({path:"/tmp/sqsday.png"});

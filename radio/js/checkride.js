@@ -1,0 +1,94 @@
+// These are simulator response windows, not prescribed ATC time limits.
+// An absolute deadline survives re-rendering, tuning, open maps and tab changes.
+export function responseClock(display,expire,now=()=>performance.now(),limit=()=>Infinity){
+  let deadline=0,grace=false;
+  function clear(){
+    deadline=0;
+    display.textContent="Live";
+    display.classList.remove("urgent");
+  }
+  function tick(){
+    if(!deadline)return true;
+    const left=Math.ceil((Math.min(deadline,limit())-now())/1000);
+    if(left<=0){
+      clear();
+      expire();
+      return false;
+    }
+    display.classList.toggle("urgent",left<=5);
+    display.textContent=left+"s";
+    return true;
+  }
+  function start(step,typing,tuning=false){
+    const window=step.kind==="taxi"?12:step.kind==="listen"?15:
+      (step.kind==="readback"?15:22)+(typing?20:0)+(tuning?8:0);
+    deadline=now()+window*1000;
+    grace=false;
+    tick();
+  }
+  function released(){
+    if(!deadline || grace || !tick())return;
+    // A recording released in time may still be decoding locally.
+    deadline=Math.max(deadline,now()+3500);
+    grace=true;
+  }
+  return {start,clear,tick,released};
+}
+
+// Only facts the pilot would know without the instructor. In particular,
+// never expose the contents of an incoming clearance or an expected readback.
+export function missionFacts(step,meta,node,run,weather,plan){
+  if(step.kind==="readback"){
+    if(step.id.startsWith("intersection-"))return "Your takeoff calculation requires the entire runway.";
+    if(step.evalSpec?.trafficReport==="unseen")return "You can’t see the reported traffic.";
+    return "";
+  }
+  if(step.kind==="taxi")return "";
+  const id=step.id;
+  const field=meta.airportId==="KSQF";
+  const goals={
+    "sqf-first-flight":"One right-hand circuit, then a full stop.",
+    "sqf-dep":"Departure to the north.",
+    "sqf-inbound":"Inbound to land and park.",
+    "sqf-pattern-first":"Pattern work. Choose a full stop or another circuit on final.",
+    "field-to-regional":meta.arrival?"Flight following to Regional.":"Northbound departure for Regional.",
+    "sqf-teardrop":"Overhead entry via midfield at 1,500 ft.",
+    "sqr-cold-dep":"VFR departure to the west.",
+    "sqr-pattern-slang":"Pattern work. You’d like the option.",
+    "sqf-busy-saturday":"You see the straight-in traffic. You’ll follow it.",
+    "radio-closed":"One lap in the pattern.",
+    "radio-intersection":"You need the full runway for performance.",
+    "radio-touch":"One more circuit.",
+    "radio-circuit":"One touch-and-go, then a full stop."
+  };
+  let task=goals[meta.id]||"";
+  if(/^(taxi-0|call-ground-hs|ramp-1)$/.test(id))task="Ready to taxi for departure.";
+  if(/^(check|verify)$/.test(id))task="You’re unsure of your landing clearance.";
+  if(/^unfamiliar/.test(id))task="Stopped. You’re unsure how to reach the runway.";
+  if(/^intersection/.test(id))task="Your takeoff calculation requires the entire runway.";
+  if(/^unstable/.test(id))task="High and fast. You’ve discontinued the approach.";
+  if(/^overfly/.test(id))task="You plan to cross above the field and join from the far side.";
+  if(/^wait-/.test(id))task="Ready for departure. Landing traffic has priority.";
+  if(/^occupied-/.test(id))task="The runway is occupied. You’re discontinuing the approach.";
+  if(/^short-/.test(id))task="Run-up complete. Ready for departure.";
+  if(/^spacing|^merge/.test(id))task="Traffic in sight. You’ll follow it.";
+  if(/^distance|^finish/.test(id))task="This landing ends your flight.";
+  if(/^touch|^circuit/.test(id))task="You plan a touch-and-go.";
+  if(/^option|^opt-request/.test(id))task="You want the option.";
+  if(/^closed|^local|^crosswind/.test(id))task="You’re staying in the pattern.";
+  if(/^depart-/.test(id))task="Departure to the north.";
+  if(/^entry-|^initial|^inbound|^st-call/.test(id))task="Inbound to land and park.";
+  if(node.ground && /clear|parking|ramp$/.test(id))task="Destination: FBO ramp.";
+  if(/^exchange/.test(id)){
+    if(step.evalSpec?.altitude===1500 && field)task="Overhead entry to the pattern from the far side.";
+    else if(step.evalSpec?.altitude)task="Inbound to land and park.";
+    else if(node.ground)task=field?"Destination: FBO ramp.":"Ready for departure.";
+    else if(step.evalSpec?.keywords?.some(k=>k.any.includes("touch and go")))task="One touch-and-go.";
+    else task="You intend to land and park.";
+  }
+  const conditions=[];
+  if(field)conditions.push("Runway 30 · Right traffic");
+  if(step.evalSpec?.atis && !run.steps.some(s=>s.freqKey==="atis"))conditions.push("ATIS "+weather.atisWord);
+  if(task)conditions.push(task);
+  return plan.text(conditions.join(" · "));
+}

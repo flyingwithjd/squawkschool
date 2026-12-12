@@ -22,6 +22,22 @@ try {
    await p.goto(home);
    await p.waitForSelector("#random-situation");
    await p.evaluate(()=>document.fonts.ready);
+   const level=p.getByRole("combobox",{name:"Scenario difficulty"});
+   assert.equal(await level.count(),1);
+   assert.deepEqual(await level.locator("option").allTextContents(),["Easy","Medium","Hard"]);
+   assert.equal(await level.inputValue(),"easy");
+   const nextTitle=await p.innerText("#next-title");
+   await level.selectOption("hard");
+   assert.equal(await p.getAttribute("[data-realism=learn]","aria-pressed"),"true");
+   assert.match(await p.innerText("#rd-level-desc"),/revised clearances/);
+   await p.click("[data-realism=practice]");
+   assert.equal(await level.inputValue(),"hard");
+   assert.equal(await p.innerText("#next-title"),nextTitle);
+   await p.reload();
+   assert.equal(await level.inputValue(),"hard");
+   assert.equal(await p.getAttribute("[data-realism=practice]","aria-pressed"),"true");
+   await p.click("[data-realism=learn]");
+   await level.selectOption("easy");
    const radioNav=await nav();
    assert.deepEqual(await current(),["radio"]);
    assert.equal(await p.locator("#top button").count(),0);
@@ -35,7 +51,7 @@ try {
    await p.click('[data-nav="radio"]');
    await p.waitForSelector("#random-situation");
    assert.match(await p.textContent("#rwy-summary"),/Non-towered 21\/3Towered 35L\/17R · 35R\/17L/);
-   const share=p.locator("[data-share]").first();
+   const share=p.locator("[data-share=sqf-pattern-first]");
    await p.waitForTimeout(400);
    await p.screenshot({path:"/tmp/hub"+width+".png"});
    await p.locator(".rd-flight-row").first().screenshot({path:"/tmp/row"+width+".png"});
@@ -65,7 +81,7 @@ try {
      if(step.kind==="taxi")await p.locator(".fs-taxi-btn").filter({hasText:step.choices.find(c=>c.correct).label}).first().click();
      else if(step.kind==="listen")await p.click("#fs-listen-next");
      else {
-       await p.click("#fs-hint-btn");
+       assert.ok(await p.isVisible("#hear-example"));
        await p.click("#hear-example");
        await p.fill("#fs-type-in",step.hint);
        await p.click("#fs-type-form button");

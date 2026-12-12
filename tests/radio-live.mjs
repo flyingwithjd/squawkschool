@@ -1,0 +1,139 @@
+// Run against localhost:8765. Advance the test clock between samples;
+// production Checkride never exposes a seek/skip switch.
+import {createRequire} from "node:module";
+import assert from "node:assert/strict";
+import {responseClock} from "../radio/js/checkride.js";
+import {situations} from "../radio/data/situations.js";
+const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
+const home=process.env.RADIO_URL||"http://127.0.0.1:8765/radio/";
+let elapsed=0,expired=0;
+const clock=responseClock({classList:{toggle(){},remove(){}}},()=>expired++,()=>elapsed);
+clock.start({kind:"readback"},false);
+elapsed=14999;
+assert.ok(clock.tick());
+clock.released();
+elapsed=18000;
+clock.released();
+elapsed=18500;
+assert.ok(!clock.tick());
+assert.equal(expired,1);
+const b=process.env.WEBKIT?await webkit.launch():await chromium.launch({
+  executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),
+  args:["--enable-unsafe-swiftshader"]});
+try{
+const p=await b.newPage({viewport:{width:390,height:844}});
+const errors=[];
+p.on("pageerror",e=>{errors.push(e.message);console.error(e)});
+p.setDefaultTimeout(7000);
+await p.addInitScript(history=>{
+  localStorage.setItem("sqs.access","1");
+  localStorage.setItem("sqs.radio.v1",JSON.stringify({natural:false,tail:"N575Y",inputMode:"type",light:!location.search.includes("webgl"),situationHistory:history}));
+  window.said=[];
+  window.offset=0;
+  const real=performance.now.bind(performance);
+  performance.now=()=>real()+window.offset;
+  const frame=requestAnimationFrame;
+  window.requestAnimationFrame=cb=>frame(t=>cb(t+window.offset));
+  // Retain a stable speech mock across WebKit's native wrapper lifetimes.
+  Object.defineProperty(window,"speechSynthesis",{value:{
+    getVoices:()=>[],addEventListener(){},cancel(){},
+    speak(u){
+      if(u.text.trim())window.said.push(u.text);
+      u.onstart?.();
+      setTimeout(()=>u.onend?.(),15);
+    }
+  }});
+},situations.filter(m=>m.id!=="radio-distance").map(m=>m.id));
+const advance=async ms=>p.evaluate(ms=>new Promise(resolve=>{
+  window.offset+=ms;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()));
+}),ms);
+const open=async (id,query="")=>{
+  await p.goto(home+query);
+  await p.waitForSelector("#launch");
+  assert.equal(await p.getAttribute("[data-realism=learn]","aria-pressed"),"true");
+  await p.click("[data-realism=checkride]");
+  await p.click(id);
+  await p.waitForSelector("#start-live");
+  assert.equal(await p.locator("#fs-app").count(),0);
+  await p.click("#start-live");
+  await p.waitForSelector("#fs-app");
+};
+const tx=async text=>{
+  await p.fill("#fs-type-in",text);
+  await p.click("#fs-type-form button");
+};
+const pose=()=>p.evaluate(()=>window.__rd.scene.getState());
+await open("#launch");
+await p.waitForFunction(()=>window.__rd.step.id==="ctaf-taxi");
+assert.equal(await p.evaluate(()=>window.__rd.state.nodeId),"ramp");
+assert.equal(await p.evaluate(()=>window.__rd.state.activeFreq),"118.325");
+await p.click("[data-fkey=ctaf]");
+assert.equal(await p.locator("#fs-listen-next,#fs-hint-btn,#fs-sayagain,#fs-toggletxt,#fs-skip-anim").count(),0);
+await tx(await p.evaluate(()=>window.__rd.step.hint));
+await p.waitForFunction(()=>window.__rd.state.moving);
+const ramp=await pose();
+await advance(4000);
+const taxi=await pose();
+assert.ok(Math.hypot(taxi.x-ramp.x,taxi.z-ramp.z)>2 && Math.hypot(taxi.x-ramp.x,taxi.z-ramp.z)<22);
+assert.equal(await p.locator("#fs-skip-anim,#fs-continue-btn").count(),0);
+await advance(200000);
+await p.waitForFunction(()=>window.__rd.step.id==="ctaf-depart");
+const hold=await pose();
+await advance(4000);
+assert.equal((await pose()).x,hold.x);
+await p.click("#fs-gps");
+await advance(45000);
+await p.waitForSelector(".rd-result");
+assert.match(await p.innerText(".rd-debrief-h"),/failed/i);
+assert.ok(!await p.evaluate(()=>JSON.parse(localStorage.getItem("sqs.radio.v1")).missions["sqf-first-flight"]));
+await open("[data-mission=sqf-pattern-first]",process.env.WEBKIT?"":"?webgl");
+if(!process.env.WEBKIT)await p.waitForSelector("#fs-canvas canvas");
+const start=await pose();
+await advance(3200);
+const moving=await pose();
+assert.ok(!moving.onGround && Math.hypot(start.x-moving.x,start.z-moving.z)>4);
+await p.click("#fs-exit");
+await p.selectOption("#scenario-level","medium");
+await p.click("#random-situation");
+await p.click("#start-live");
+await p.waitForSelector("#fs-app");
+assert.equal(await p.evaluate(()=>window.__rd.meta.id),"radio-distance");
+assert.equal(await p.evaluate(()=>window.__rd.meta.level),"medium");
+const visitor=()=>p.evaluate(()=>window.__rd.scene.getTrafficPositions()[0]);
+const far=await visitor();
+await advance(2500);
+const near=await visitor();
+assert.ok(Math.hypot(near.x-far.x,near.z-far.z)>1);
+await p.goto(home);
+await p.click("[data-realism=checkride]");
+await p.click("[data-tab='7']");
+await p.click("[data-situation=radio-continue]");
+await p.click("#start-live");
+await p.waitForSelector("#fs-type-in");
+const last=await p.evaluate(()=>window.said.at(-1));
+assert.match(last,/continue/i);
+await advance(29000);
+await tx("Squawk Tower Skyhawk Five Seven Five Yankee say again please");
+await p.waitForFunction(()=>window.said.length>=2 && document.querySelector("#fs-type-in")).catch(async err=>{
+  console.error(await p.evaluate(()=>[window.said,window.__rd.state.radioLog, document.body.innerText.slice(0,280)]));
+  throw err;
+});
+assert.equal(await p.evaluate(()=>window.said.at(-1)),last);
+assert.equal(await p.evaluate(()=>window.__rd.state.attempts.length),0);
+await p.keyboard.press("Escape");
+await p.evaluate(()=>document.activeElement.blur());
+await p.keyboard.press("r");
+assert.equal(await p.evaluate(()=>window.said.length),2);
+await advance(7200);
+await tx(await p.evaluate(()=>window.__rd.step.hint));
+await p.waitForFunction(()=>window.__rd.state.moving);
+await advance(55000);
+await p.waitForFunction(()=>window.__rd.step.id==="continue-2");
+await tx(await p.evaluate(()=>window.__rd.step.hint));
+await p.waitForSelector(".rd-debrief");
+assert.match(await p.innerText(".rd-debrief-h"),/passed/i);
+assert.equal(await p.evaluate(()=>window.__rd.state.attempts.length),2);
+assert.deepEqual(errors,[]);
+console.log("Live flight, traffic, no pre-start timer, frequency, real taxi, hold, timeout, say again and landing readback passed");
+}finally{await b.close()}

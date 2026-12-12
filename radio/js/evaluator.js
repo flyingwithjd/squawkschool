@@ -3,9 +3,9 @@
 // real-world slang ("nineteen one", "point niner", "wilco"), mandatory readbacks (AIM 4-4-7),
 // and returns a full item-by-item checklist for crisp retryable feedback.
 
-import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=b1bb37527d";
-import {altitudeWords} from "./phraseology.js?v=b1bb37527d";
-import { PHONETIC, speakRunway } from "./callsign.js?v=b1bb37527d";
+import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=5044c2b8ed";
+import {altitudeWords} from "./phraseology.js?v=5044c2b8ed";
+import { PHONETIC, speakRunway } from "./callsign.js?v=5044c2b8ed";
 
 const PHONETIC_TO_CHAR = {};
 for (const [ch, word] of Object.entries(PHONETIC)) {
@@ -267,7 +267,7 @@ function matchesCallsign(norm, callsign, allowAbbrev = true) {
     if (!/^n?\d+[a-z]{0,2}$/.test(parts[i])) continue;
     let id = parts[i].replace(/^n/,"");
     while (i+1<parts.length) {
-      if (norm.words[i+2]==="miles") break;
+      if (/^miles?$/.test(norm.words[i+2])) break;
       // A digit or phonetic letter continues a registration ("one seven
       // to Sierra Papa"). A following request ends it ("575 for taxi").
       if (["for","to"].includes(norm.words[i+1]) && (startsRadioPhrase(norm.words[i+1],norm.words[i+2]) ||
@@ -395,7 +395,7 @@ export function evaluateTransmission(rawText, spec, ctx) {
   const norm = normalizeAviationText(interpretTransmission(rawText,spec,ctx));
   const { callsign, weather, airport, abbrevAllowed } = ctx;
 
-  if (!spec.requestRepeat && /\bsay again\b|\brepeat\b/.test(norm.text) && norm.words.length <= 8) {
+  if (!spec.requestRepeat && /\b(?:say (?:that )?again|repeat|come again)\b/.test(norm.text)) {
     return {
       passed: false,
       perfect: false,

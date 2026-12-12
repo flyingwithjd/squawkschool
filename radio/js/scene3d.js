@@ -1,9 +1,9 @@
-import {paceFlight,pathTools} from "./motion.js?v=b1bb37527d";
-import {pavement} from "./pavement.js?v=b1bb37527d";
-import {populateValley} from "./valley.js?v=b1bb37527d";
+import {paceFlight,pathTools} from "./motion.js?v=5044c2b8ed";
+import {pavement} from "./pavement.js?v=5044c2b8ed";
+import {populateValley} from "./valley.js?v=5044c2b8ed";
 // One follow camera tracks the student and nearby radio traffic.
 import * as THREE from "three";
-import { buildAircraftModel } from "./aircraft-models.js?v=b1bb37527d";
+import { buildAircraftModel } from "./aircraft-models.js?v=5044c2b8ed";
 
 const BG = 0x0a0b0e;
 // Dusk palette (Squawk School Dark Ink). Fog colour = the horizon haze so the ground, the
@@ -1734,7 +1734,7 @@ export function createAirportScene(container, airport, weather = null) {
   function step(now) {
     rafId = null;
     if (destroyed || document.hidden || paused || !onScreen) return;
-    const moving=activeAnim || camDolly || aiTraffic.some(t=>t.anim);
+    const moving=state.moving || activeAnim || camDolly || aiTraffic.some(t=>t.anim);
     const interval=1000/(moving&&!reduceMotion.matches?60:30);
     if (now - lastFrameT < interval-1) {
       rafId = requestAnimationFrame(step);
@@ -1823,7 +1823,7 @@ export function createAirportScene(container, airport, weather = null) {
       state.animProgress = uRaw;
       beamMesh.visible = state.onGround;
       if (uRaw >= 1) finishActiveAnim();
-    } else {
+    } else if(!state.moving) {
       const relax = 1 - Math.exp(-6 * dt);
       state.steer *= (1 - relax);
       state.pitch *= (1 - relax);
@@ -2014,6 +2014,16 @@ export function createAirportScene(container, airport, weather = null) {
   kick();
 
   return {
+    setLivePose(id,pose){
+      const tr=id && aiTraffic.find(t=>t.id===id);
+      const st=id?tr?.state:state;
+      if(!st)return;
+      if(st.wheelDist!=null)st.wheelDist+=Math.hypot(st.x-pose.x,st.z-pose.z)*2.4;
+      if(pose.onGround || pose.pitch>0)st.departing=true;
+      else if(pose.pitch<0)st.departing=false;
+      Object.assign(st,pose);
+      if(tr)applyAircraftTransform(tr.wrap,st);
+    },
     placeAtNode,
     animateToNodes,
     skipAnimation,
