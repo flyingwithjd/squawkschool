@@ -45,6 +45,26 @@ const clash=transcript(words,rank([[.05,.95,0]]),rank([[.05,0,.95]]));
 assert.equal(clash.text,"seven");
 assert.equal(clash.confidence,0);
 
+// Context can break a tie between competing acoustic hypotheses. It may
+// never invent an alternative or silently accept a disputed transcript.
+const phraseWords=["","request","full","length","left","seven","two","unable"];
+const h=(total,...tokens)=>({key:String.fromCharCode(...tokens),total});
+const context={ids:[0,1,2,3,4,5,5,6],protected:[false,false,true,false,true,true,true,true],
+  pairs:{[1*512+2]:100,[2*512+3]:100,[3*512]:100}};
+const phrase=(a,b)=>transcript(phraseWords,a,b,context);
+const complete=h(.49,1,2,3),other=h(.51,1,2,4);
+assert.deepEqual(phrase([other,complete],[h(.51,1,2,3),h(.49,1,2,4)]),{text:"request full length",confidence:0});
+const missing=h(.51,1,3),different=h(.51,1,4);
+assert.equal(phrase([missing,complete],[different,complete]).text,"request length");
+assert.equal(phrase([h(1,1,3)],[h(1,1,3)]).text,"request length");
+assert.equal(phrase([h(.99,5),h(.01,1,2,3)],[h(.98,6)]).text,"seven");
+// A rare candidate below the support floor stays out even if its pair
+// score is large. Context classes for all digits have identical weights.
+const rareContext={...context,pairs:{[1*512+3]:255,[3*512]:255}};
+assert.equal(transcript(phraseWords,[h(.99,1),h(.01,1,3)],[h(1,5)],rareContext).text,"seven");
+assert.equal(phrase([h(.8,1,5)],[h(.9,1,6)]).text,"request two");
+assert.equal(phrase([h(.95,7,1,3)],[h(.91,7,1,4)]).text,"unable request length");
+
 // The grader must still reject a wrong digit or omission even if both were
 // plausible recognizer errors. Never use the assigned identifier as a hint.
 const airport=createAirport("KSQR"),weather=randomWeather("KSQR",airport);

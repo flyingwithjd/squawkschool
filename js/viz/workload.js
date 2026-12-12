@@ -1,6 +1,6 @@
 // Workload management (PHAK 2): move tasks out of the busy pattern into quieter phases. Bar heights are illustrative, not measured.
-import { chips } from "./base.js?v=fb9c7e9b24";
-import { pxScene, T, L, R, hit, ACC, INK, GRAY, DIM, ACCF, ACCM } from "./kit.js?v=fb9c7e9b24";
+import { chips } from "./base.js?v=b1bb37527d";
+import { pxScene, T, L, R, hit, ACC, INK, GRAY, DIM, ACCF, ACCM } from "./kit.js?v=b1bb37527d";
 const PH = [["Preflight", 2], ["Climb", 4], ["Cruise", 2], ["Descent", 4], ["Pattern", 6]];
 const TASKS = [
   ["Review the airport diagram", 2, 0], ["Set frequencies", 1, 0], ["Get ATIS / ASOS", 1, 2], ["Before-landing checklist", 2, 3],

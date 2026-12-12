@@ -38,22 +38,52 @@ export function rankWords(data,width){
   return beam;
 }
 
-// Compare whole transcripts from two frame alignments. Never splice words
-// from different readings or supply a missing word from the lesson.
-export function transcript(words,first,second){
+// Only break a disagreement between timings. A candidate must be an
+// entire acoustic hypothesis, with enough support to compete. A word
+// pair can never supply a missing token or combine parts of two calls.
+function choose(first,second,context){
+  const mass=new Map();
+  for(const {key,total} of [...first,...second]){
+    mass.set(key,(mass.get(key)||0)+total);
+  }
+  const floor=.15*Math.max(first[0].total,second[0].total);
+  // Each digit has the same context class, as do the phonetic letters.
+  // Keep critical words in exactly the order heard by one leading read.
+  function signature(key){
+    let out='';
+    for(const c of key)if(context.protected[c.charCodeAt(0)])out+=c;
+    return out;
+  }
+  const allowed=context && new Set([signature(first[0].key),signature(second[0].key)]);
+  let best=first[0].key,high=-Infinity;
+  for(const [key,p] of mass){
+    if(!key || p<floor)continue;
+    let score=Math.log(p);
+    if(context){
+      if(!allowed.has(signature(key)))continue;
+      // Pair scores are quantized at 20 units per natural log point.
+      // Center the bonus per word to keep longer readings competitive.
+      let previous=context.ids[0];
+      for(const c of key){
+        const next=context.ids[c.charCodeAt(0)];
+        score+=.5*((context.pairs[previous*512+next]||0)/20-3);
+        previous=next;
+      }
+      score+=.5*(context.pairs[previous*512+context.ids[0]]||0)/20;
+    }
+    if(score>high){best=key;high=score}
+  }
+  return best;
+}
+
+export function transcript(words,first,second,context){
   let {key,total}=first[0];
   if(second){
-    const other=second[0];
-    if(key===other.key){
-      total=(total+other.total)/2;
+    if(key===second[0].key){
+      total=(total+second[0].total)/2;
     }else{
-      // Prefer the better corroborated of the two readings. A distant
-      // shared alternative (including silence) should never win by default.
-      const support=(list,k)=>list.find(h=>h.key===k)?.total || 0;
-      if(other.key && (!key || other.total*support(first,other.key)>total*support(second,key))){
-        key=other.key;
-      }
-      // A disagreement must go through the editable review before scoring.
+      key=choose(first,second,context);
+      // A disagreement must go through editable review before scoring.
       total=0;
     }
   }

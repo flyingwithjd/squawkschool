@@ -1,15 +1,15 @@
 // Squawk School pilot speech. No scenario, transcript hints or expected answers enter this worker.
 import * as ort from './ort.wasm.bundle.min.mjs';
-import {rankWords,transcript} from './ctc.mjs?v=2';
+import {rankWords,transcript} from './ctc.mjs?v=3';
 ort.env.wasm.numThreads=1;
 const files={
-  "head-v2.bin": {"size": 1148357, "sha256": "c220baed92abd6cb4848e5e91b4d0748a79397a0dfa4aba7a358786a350a5c79"},
+  "head-v3.bin": {"size": 1328825, "sha256": "658c5e39ba650fac8d0c0ea0bac7b381a8dacddce19de8876bb73c339534f5af"},
   "pilot.bin": {"size": 51919801, "sha256": "72b99ae941eeff8d1e872a215116eccdc0928227addd3443a9264f4cd7a51401"},
   "runtime.bin": {"size": 3086571, "sha256": "23948dae70173a7697c121249f4ebd05af83025a8775d3c294108136f144553f"}
 };
 const downloadSize=Object.values(files).reduce((sum,file)=>sum+file.size,0);
 let downloaded=0;
-async function unpack(file,cachedOnly){
+async function unpack(file,cachedOnly,target){
   const {size,sha256}=files[file];
   const url=new URL(file,import.meta.url).href;
   let cache,res;
@@ -41,9 +41,22 @@ async function unpack(file,cachedOnly){
   }
   if(!fromCache && cache)try{await cache.put(url,new Response(bytes))}catch{}
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
+  if(!target)return new Uint8Array(await new Response(stream).arrayBuffer());
+
+  // Stream the larger encoder into the final allocation. Avoid a second
+  // full-size model buffer on phones while extending the word projection.
+  const decoded=stream.getReader();
+  let pos=0;
+  for(;;){
+    const {done,value}=await decoded.read();
+    if(done)break;
+    target.set(value,pos);
+    pos+=value.length;
+  }
+  if(pos!==target.length)throw Error('Encoder length mismatch');
+  return target;
 }
-let engine, words, window400, filters;
+let engine, words, context, window400, filters;
 
 // Match the 16 kHz, 25 ms Hann window and 10 ms hop used in training.
 const cos=[],sin=[],rev=[];
@@ -107,15 +120,25 @@ async function init(cachedOnly){
     }
     return row;
   });
-  words=await (await get('radio.json')).json();
   ort.env.wasm.wasmBinary=await unpack('runtime.bin',cachedOnly);
-  const bytes=await unpack('pilot.bin',cachedOnly);
-  // P2 keeps P1's entire encoder. Only the trailing ONNX initializers and
-  // metadata change. Both byte streams are pinned by length and SHA-256.
-  // An existing install can update the small head after verifying the base.
-  const head=await unpack('head-v2.bin',false);
-  if(bytes.length!==68446507 || head.length!==1239063)throw Error('Model mismatch');
-  bytes.set(head,bytes.length-head.length);
+  const modelSize=68598651;
+  const bytes=new Uint8Array(modelSize);
+  await unpack('pilot.bin',cachedOnly,bytes.subarray(0,68446507));
+
+  // The vocabulary and the corresponding classifier share one verified
+  // digest and cache key. The wider vocabulary changes the ONNX graph
+  // length in its header. Everything between the header and head is P1.
+  const patch=await unpack('head-v3.bin',false);
+  const headerSize=32, headOffset=67207444;
+  const headerStart=4+new DataView(patch.buffer).getUint32(0,true);
+  if(patch.length-headerStart-headerSize!==modelSize-headOffset)throw Error('Model mismatch');
+  ({words,context}=JSON.parse(new TextDecoder().decode(patch.subarray(4,headerStart))));
+  if(words.length!==387 || words[0]!=='' ||
+     context.ids.length!==words.length || context.protected.length!==words.length){
+    throw Error('Vocabulary mismatch');
+  }
+  bytes.set(patch.subarray(headerStart,headerStart+headerSize));
+  bytes.set(patch.subarray(headerStart+headerSize),headOffset);
   engine=await ort.InferenceSession.create(bytes,{executionProviders:['wasm'],graphOptimizationLevel:'all'});
 }
 async function decode(pcm){
@@ -140,7 +163,7 @@ async function decode(pcm){
   }
   const shifted=new Float32Array(speech.length+640);
   shifted.set(speech,640);
-  return transcript(words,firstPass,await listen(shifted));
+  return transcript(words,firstPass,await listen(shifted),context);
 }
 async function listen(pcm){
   const audio_signal=features(pcm);

@@ -1,9 +1,9 @@
 // Airport lighting (AIM 2-1; PHAK Ch 14). Beacon, runway and taxiway lights, PAPI (fly the slider), 2-bar VASI, and
 // pilot-controlled lighting (key the mic). Light colors are real because the color is the message.
-import { frame, chips, slider, svg, loop, readout, FAINT, FAINT2, INK, ACC } from "./base.js?v=fb9c7e9b24";
-import { s, h, reduced } from "../core/util.js?v=fb9c7e9b24";
-import { T } from "./shapes.js?v=fb9c7e9b24";
-import { responsive, vb } from "./phone.js?v=fb9c7e9b24";
+import { frame, chips, slider, svg, loop, readout, FAINT, FAINT2, INK, ACC } from "./base.js?v=b1bb37527d";
+import { s, h, reduced } from "../core/util.js?v=b1bb37527d";
+import { T } from "./shapes.js?v=b1bb37527d";
+import { responsive, vb } from "./phone.js?v=b1bb37527d";
 const C = { w: "#FFF7E0", g: "#39D98A", r: "#FF4D4D", y: "#FFC93C", b: "#4D8DFF" };
 const dot0 = (p, x, y, c, r = 7, op = 1) => s("circle", { cx: x, cy: y, r, fill: C[c] || c, opacity: op }, p);
 export const mount = responsive(build);

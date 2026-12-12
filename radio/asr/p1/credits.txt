@@ -1,4 +1,4 @@
-Squawk School aviation recognition beta · P2
+Squawk School aviation recognition beta · P3
 For simulation and student practice only. Speech recognition is imperfect.
 The model can omit words or substitute similar sounds, especially in free-form
 speech. Review the transcript when unsure. Use Type for unsupported vocabulary.
@@ -11,15 +11,31 @@ Quantized encoder export via k2-fsa/sherpa-onnx
 https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
 Squawk School retained the first ten encoder blocks, shortened the position
 table for short transmissions and replaced the original decoder with a new
-CTC word recognizer trained on synthetic pilot transmissions. P2 reuses the P1
-encoder and fine-tunes the classifier with additional continuous speech,
-contrasting callsigns and omissions, room reflections and noise. It compares
-alternative word timings locally, without a lesson answer. No endorsement
-by the original authors is implied.
+CTC word recognizer. P3 fine-tunes the word classifier on a mix of synthetic
+practice calls and selected real radio speech, with noise and room effects
+on the synthetic examples. It ranks competing readings with learned word
+pairs. No lesson answers are used. No endorsement by the authors is implied.
+
+Radio data · Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+TartanAviation · Carnegie Mellon University AirLab
+Jay Patrikar, Joao Dantas, Brady Moon, Milad Hamidi, Sourish Ghosh,
+Nikhil Keetha, Ian Higgins, Atharva Chandak, Takashi Yoneyama and
+Sebastian Scherer (2024). TartanAviation: Image, Speech, and ADS-B
+Trajectory Datasets for Terminal Airspace Operations.
+https://arxiv.org/abs/2403.03372
+https://github.com/castacks/TartanAviation
+Segmented recordings and ASR labels by twangodev · CC BY 4.0
+https://huggingface.co/datasets/twangodev/tartanaviation-atc-adsb
+https://huggingface.co/datasets/twangodev/tartanaviation-atc-adsb-utterances
+https://huggingface.co/datasets/twangodev/tartanaviation-atc-labels
+We filtered the recordings and machine labels, standardized spelling,
+extracted speech features and counted word pairs. Only model parameters
+and vocabulary ship in the recognizer. Labels may contain mistakes.
 
 Synthetic training audio generated locally with Kokoro-82M v1.0
 https://huggingface.co/hexgrad/Kokoro-82M (Apache 2.0).
-No student recordings, third-party radio recordings or OpenATC weights used.
+No Squawk School student recordings were used in training.
 
 ONNX Runtime Web 1.23.2 by Microsoft Corporation, MIT.
 https://github.com/microsoft/onnxruntime
