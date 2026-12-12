@@ -93,6 +93,9 @@ async function check(device){
     await expectVoice(1);
     assert.equal(await p.evaluate(()=>window.__rd.state.stepIdx),0);
     await p.waitForSelector("#fs-listen-replay");
+    assert.equal(await p.locator("#fs-listen-next").count(),0);
+    await p.waitForSelector("#fs-ptt-btn");
+    assert.ok(await p.isVisible("#fs-sayagain"));
   } else {
     await p.tap("[data-mission=sqf-pattern-first]");
     assert.ok(await p.isVisible("#hear-example"));

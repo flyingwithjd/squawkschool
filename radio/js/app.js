@@ -1,13 +1,13 @@
-import {liveFlight} from "./live-flight.js?v=173fa0ced1";
-import {responseClock,missionFacts} from "./checkride.js?v=173fa0ced1";
-import {pilotSpeech} from "./pilot-speech.js?v=173fa0ced1";
-import {buildChoices,assemble} from "./build-call.js?v=173fa0ced1";
-import {situations,drawSituation} from "../data/situations.js?v=173fa0ced1";
-import {spokenExample,spokenPilotCall} from "./phraseology.js?v=173fa0ced1";
-import {runwayPlan,runwayNumber} from "../data/runways.js?v=173fa0ced1";
-import {localClips} from "./voice.js?v=173fa0ced1";
-import {welcome,library,bindTraining} from "./training.js?v=173fa0ced1";
-import {createMapScene} from "./map-scene.js?v=173fa0ced1";
+import {liveFlight} from "./live-flight.js?v=c128789f5b";
+import {responseClock,missionFacts} from "./checkride.js?v=c128789f5b";
+import {pilotSpeech} from "./pilot-speech.js?v=c128789f5b";
+import {buildChoices,assemble} from "./build-call.js?v=c128789f5b";
+import {situations,drawSituation} from "../data/situations.js?v=c128789f5b";
+import {spokenExample,spokenPilotCall} from "./phraseology.js?v=c128789f5b";
+import {runwayPlan,runwayNumber} from "../data/runways.js?v=c128789f5b";
+import {localClips} from "./voice.js?v=c128789f5b";
+import {welcome,library,bindTraining} from "./training.js?v=c128789f5b";
+import {createMapScene} from "./map-scene.js?v=c128789f5b";
 // Squawk School Radio Trainer — v3 Full-Screen Glass Cockpit Controller.
 // Hub: Callsign setup, natural multi-voice selector, Random Flight Generator, smooth in-place filtering,
 //      and research-backed Real-World Slang Decoder.
@@ -15,16 +15,16 @@ import {createMapScene} from "./map-scene.js?v=173fa0ced1";
 //      moving map (with magenta Direct-To line + Class D ring), floating ATC subtitle, and an ALWAYS-VISIBLE
 //      bottom thumb dock (Hold-to-Talk PTT, compact Tap-to-Build drawer, Type bar, Retry Call & Continue).
 
-import { whenUnlocked } from "../../js/gate.js?v=173fa0ced1";
-import { esc } from "../../js/core/util.js?v=173fa0ced1";
-import { createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=173fa0ced1";
-import { journey,secondLeg,MISSION_CATALOG, pickAmbientChatter } from "../data/missions.js?v=173fa0ced1";
-import { AIRCRAFT_TYPES, buildCallsign, randomTail, sanitizeTail, speakRunway } from "./callsign.js?v=173fa0ced1";
-import { createRadioAudio } from "./audio.js?v=173fa0ced1";
-import { interpretTransmission,evaluateTransmission } from "./evaluator.js?v=173fa0ced1";
-import { createAirportScene } from "./scene3d.js?v=173fa0ced1";
-import { createAirportDiagram } from "./diagram.js?v=173fa0ced1";
-import { termify, initTermPopovers } from "./terms.js?v=173fa0ced1";
+import { whenUnlocked } from "../../js/gate.js?v=c128789f5b";
+import { esc } from "../../js/core/util.js?v=c128789f5b";
+import { createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=c128789f5b";
+import { journey,secondLeg,MISSION_CATALOG, pickAmbientChatter } from "../data/missions.js?v=c128789f5b";
+import { AIRCRAFT_TYPES, buildCallsign, randomTail, sanitizeTail, speakRunway } from "./callsign.js?v=c128789f5b";
+import { createRadioAudio } from "./audio.js?v=c128789f5b";
+import { interpretTransmission,evaluateTransmission } from "./evaluator.js?v=c128789f5b";
+import { createAirportScene } from "./scene3d.js?v=c128789f5b";
+import { createAirportDiagram } from "./diagram.js?v=c128789f5b";
+import { termify, initTermPopovers } from "./terms.js?v=c128789f5b";
 
 const STORE_KEY = "sqs.radio.v1";
 
@@ -290,7 +290,7 @@ function renderHub() {
     }
   }
   const preview=main.querySelector(".rd-airframe");
-  import("../../js/views/hero172.js?v=173fa0ced1").then(m=>{if(preview.isConnected)m.mountHero172(preview,true)});
+  import("../../js/views/hero172.js?v=c128789f5b").then(m=>{if(preview.isConnected)m.mountHero172(preview,true)});
   main.querySelector("#random-situation").onclick=()=>startRandomSituation();
   main.querySelectorAll("[data-situation]").forEach(b=>b.onclick=()=>{
     audio.unlock();
@@ -952,10 +952,22 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     b.addEventListener("click", () => { audio.unlock(); tuneFreq(b.dataset.freq); });
   });
 
+  // A reply on the same channel follows the audio directly. Weather and
+  // station changes still have a separate step to copy or tune.
+  function leadsToReply(index) {
+    const step = run.steps[index], next = run.steps[index + 1];
+    return step?.kind === "listen" && step.broadcast && next && next.freqKey === step.freqKey &&
+      (next.kind === "readback" || next.kind === "transmit");
+  }
+
   async function receiveStep(step){
     clock?.clear();
     await playBroadcast(step.broadcast);
-    if(live && !state.finished && dockEl.isConnected && currentStep()===step)enterStep(state.stepIdx+1);
+    if (!live && !leadsToReply(state.stepIdx)) return;
+    // Replay may have replaced the first playback, or the pilot tuned away.
+    if (!await waitForRadio() || state.finished || currentStep() !== step ||
+        state.activeFreq !== airport.freqs[step.freqKey]?.freq) return;
+    enterStep(state.stepIdx + 1);
   }
 
   function currentStep() {
@@ -1129,7 +1141,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     }
     syncHud();
 
-    if (step.kind==="transmit" && !receiving && !single) {
+    if (step.kind==="transmit" && !receiving && !single && !leadsToReply(idx-1)) {
       atcEl.hidden=true;
     }
     if (step.kind === "listen" && step.broadcast) {
@@ -1736,7 +1748,12 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
 
     // Shared links and Flight Lab can open on a call before any tap in this page.
     const tapToPlay = step.kind === "listen" && step.broadcast && !wrongFreq && audio.needsTap();
-    if (step.kind === "listen") {
+    if (leadsToReply(state.stepIdx) && !tapToPlay && !wrongFreq) {
+      html += `<div class="fs-controls">
+        <span class="fs-sidebtn fs-progress">Listening…</span>
+        <button type="button" class="fs-sidebtn" id="fs-listen-replay">↻ Replay</button>
+      </div>`;
+    } else if (step.kind === "listen") {
       html += `
         <div class="fs-controls">
           ${tapToPlay ? "" : '<button type="button" class="fs-sidebtn" id="fs-listen-replay">↻ Replay</button>'}
@@ -1747,7 +1764,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
       if (state.moving) {
         html += `
           <div class="fs-controls">
-            <div class="fs-sidebtn" style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--acc)">${state.holding?"Holding position…":airport.nodes[state.nodeId]?.ground ? "Taxiing…" : "Flying…"}</div>
+            <span class="fs-sidebtn fs-progress">${state.holding?"Holding position…":airport.nodes[state.nodeId]?.ground ? "Taxiing…" : "Flying…"}</span>
             <button type="button" class="fs-sidebtn" id="fs-skip-anim" title="Jump to next checkpoint">Skip ⏭</button>
           </div>
         `;
@@ -1766,9 +1783,9 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
         `;
       }
     } else if (step.replyPath && state.pendingExchange?.busy && state.nodeId===step.replyPath.at(-1)) {
-      html += `<div class="fs-controls"><span class="fs-sidebtn">Listen to Tower</span></div>`;
+      html += `<div class="fs-controls"><span class="fs-sidebtn fs-progress">Listen to Tower</span></div>`;
     } else if (state.moving && step.replyPath) {
-      html += `<div class="fs-controls"><span class="fs-sidebtn">Continuing on final…</span><button type="button" class="fs-sidebtn" id="fs-skip-anim">Skip ⏭</button></div>`;
+      html += `<div class="fs-controls"><span class="fs-sidebtn fs-progress">Continuing on final…</span><button type="button" class="fs-sidebtn" id="fs-skip-anim">Skip ⏭</button></div>`;
     } else if (state.waitingForContinue) {
       html += `
         <div class="fs-controls">

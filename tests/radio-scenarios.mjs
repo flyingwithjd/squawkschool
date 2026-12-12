@@ -24,7 +24,7 @@ try {
      if(st.kind==="taxi") {
        await p.locator(".fs-taxi-btn").filter({hasText:st.choices.find(c=>c.correct).label}).first().click();
      } else if(st.kind==="listen") {
-       await p.locator("#fs-listen-next").click();
+       if(await p.isVisible("#fs-listen-next"))await p.click("#fs-listen-next");
      } else {
        let text=st.hint;
        if(branch==="unable" && st.id==="readback-option") text="Unable short approach Skyhawk 831FW";

@@ -35,7 +35,7 @@ try {
   await p.check("#natural");
   await p.click("[data-mission='sqf-busy-saturday']");
   await p.waitForFunction(()=>window.started>1);
-  await p.click("#fs-listen-next");
+  assert.equal(await p.locator("#fs-listen-next").count(),0);
   await p.waitForTimeout(120);
   assert.equal(await p.evaluate(()=>window.__rd.state.stepIdx),0);
   await p.click("#fs-exit");

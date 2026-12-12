@@ -676,6 +676,17 @@ body.in-sim #top {
   gap: 8px;
 }
 
+.fs-controls > span {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  white-space: normal;
+}
+.fs-controls > .fs-progress {
+  flex: 1;
+  color: var(--acc);
+}
+
 .fs-ptt {
   flex: 1 1 auto;
   min-height: 54px;

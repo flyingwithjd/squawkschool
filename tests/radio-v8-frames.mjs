@@ -56,7 +56,8 @@ if (which === "traffic") {
       const c = pg.locator("#fs-continue-btn"); if (await c.count()) await c.click();
       await pg.waitForTimeout(400);
     } else if (st.kind === "listen") {
-      await pg.locator("#fs-listen-next").click();
+      if (await pg.isVisible("#fs-listen-next")) await pg.click("#fs-listen-next");
+      else await pg.waitForFunction(() => window.__rd.step?.kind !== "listen");
     }
     if (/crosswind/.test(st.id) && n > 8) break;
   }

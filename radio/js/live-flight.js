@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import {pathTools} from "./motion.js?v=173fa0ced1";
-import {FEET_PER_UNIT} from "../data/airports.js?v=173fa0ced1";
+import {pathTools} from "./motion.js?v=c128789f5b";
+import {FEET_PER_UNIT} from "../data/airports.js?v=c128789f5b";
 
 const {buildFlightCurve,buildShapedWaypoints}=pathTools(THREE);
 const bearing=(x,z)=>(Math.atan2(x,-z)*180/Math.PI+360)%360;

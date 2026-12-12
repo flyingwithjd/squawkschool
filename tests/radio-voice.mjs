@@ -12,13 +12,15 @@ try {
  await p.addInitScript(()=>{
    localStorage.setItem("sqs.access","1");
    const tower=location.search.includes("radio-continue");
+   const busy=location.search.includes("sqf-busy-saturday");
    const spacing=location.search.includes("radio-spacing");
    const occupied=location.search.includes("radio-occupied");
    const departure=location.search.includes("radio-depart");
    const final=location.search.includes("rw02");
    const downwind=location.search.includes("rw23");
    const practice=tower||occupied||spacing||final||downwind||departure;
-   localStorage.setItem("sqs.radio.v1",JSON.stringify({natural:false,tail:location.search.includes("clipped")?"N172SP":practice?"N575Y":"N831FW",runways:{field:downwind?23:final?2:spacing?34:(occupied||departure)?11:30,tower:location.search.includes("rw12")?12:30},inputMode:"ptt",light:true}));
+   localStorage.setItem("sqs.radio.v1",JSON.stringify({mode:busy?"practice":"learn",natural:false,tail:location.search.includes("clipped")?"N172SP":practice?"N575Y":"N831FW",runways:{field:downwind?23:final?2:spacing?34:(occupied||departure)?11:30,tower:location.search.includes("rw12")?12:30},inputMode:"ptt",light:true}));
+   if(busy) speechSynthesis.speak=u=>{u.onstart?.();if(u.text.trim()) window.lastVoice=u};
    if(practice) speechSynthesis.speak=u=>{u.onstart?.();setTimeout(()=>u.onend?.(),10)};
  });
  await p.goto("http://127.0.0.1:8765/radio/?flight=sqf-pattern-first");
@@ -121,7 +123,7 @@ try {
    if(opening==="squawkfield")await p.click("#fs-retry-btn");
  }
  await p.goto("http://127.0.0.1:8765/radio/?flight=radio-depart");
- await p.click("#fs-listen-next");
+ await p.waitForSelector("#fs-ptt-btn");
  const departing="squawkfield traffic Skyhawk 75 Yankee taking Runway 114 departure to the southeast Scofield";
  await say(departing);
  assert.equal(await p.innerText(".fs-heard p"),departing);
@@ -133,19 +135,19 @@ try {
  await say(departing.replace("114","124"),[departing.replace("114","11 for")]);
  assert.equal(await p.locator("#fs-continue-btn").count(),0);
  await p.goto("http://127.0.0.1:8765/radio/?flight=radio-spacing");
- await p.click("#fs-listen-next");
+ await p.waitForSelector("#fs-ptt-btn");
  await say("squawkfield traffic Skyhawk 75 Yankee extending right down when Runway 34 to follow squawk field");
  assert.match(await p.innerText(".fs-fb"),/Good call · 92%/);
  assert.deepEqual(await p.evaluate(()=>window.__rd.state.attempts.at(-1).checks.map(c=>c.ok)),Array(6).fill(true));
  await p.goto("http://127.0.0.1:8765/radio/?flight=radio-occupied");
- await p.click("#fs-listen-next");
+ await p.waitForSelector("#fs-ptt-btn");
  await say("going around Skyhawk 575 Yankee");
  assert.match(await p.innerText(".fs-fb"),/Good call · 92%/);
  assert.match(await p.innerText(".fs-fb"),/Nearby airports/);
  await p.click("#fs-continue-btn");
  assert.equal(await p.locator(".rd-stat b").first().innerText(),"92%");
  await p.click("#restart-top");
- await p.click("#fs-listen-next");
+ await p.waitForSelector("#fs-ptt-btn");
  await say("Squawk Field traffic Skyhawk 575 Yankee going around runway 11 Squawk Field");
  assert.match(await p.innerText(".fs-fb"),/Excellent · 100%/);
  assert.doesNotMatch(await p.innerText(".fs-fb"),/each digit/);
@@ -153,7 +155,7 @@ try {
  await p.click("#fs-continue-btn");
  assert.equal(await p.locator(".rd-stat b").first().innerText(),"100%");
  await p.goto("http://127.0.0.1:8765/radio/?flight=radio-continue");
- await p.click("#fs-listen-next");
+ await p.waitForSelector("#fs-ptt-btn");
  await say("continuing Runway 30 right Skyhawk 575 Yankee");
  await p.waitForFunction(()=>window.__rd.step.id==="continue-2");
  await say("clear DeLand Runway 30 right Skyhawk 575 Yankee");
@@ -161,16 +163,22 @@ try {
  await p.click(".fs-interpret summary");
  assert.match(await p.innerText(".fs-fb"),/cleared to land/i);
  await p.goto("http://127.0.0.1:8765/radio/?flight=radio-continue&rw12");
- await p.click("#fs-listen-next");
+ await p.waitForSelector("#fs-ptt-btn");
  await say("continue Runway one to write Skyhawk 575 Yankee");
  await p.waitForFunction(()=>window.__rd.step.id==="continue-2");
  assert.equal(await p.evaluate(()=>window.__rd.state.attempts[0].score),100);
- await p.addInitScript(()=>{speechSynthesis.speak=u=>{u.onstart?.();if(u.text.trim()) window.lastVoice=u}});
  await p.goto("http://127.0.0.1:8765/radio/?flight=sqf-busy-saturday");
- await p.click("#fs-listen-next");
+ await p.waitForFunction(()=>window.lastVoice);
+ assert.equal(await p.locator("#fs-listen-next,#fs-ptt-btn").count(),0);
+ // The first playback is cancelled on Replay. Only the replacement can open the mic.
+ await p.evaluate(()=>window.firstVoice=window.lastVoice);
+ await p.click("#fs-listen-replay");
+ await p.waitForFunction(()=>window.lastVoice!==window.firstVoice);
  assert.equal(await p.evaluate(()=>window.__rd.step.id),"listen-busy-1");
  await p.evaluate(()=>window.lastVoice.onend());
  await p.waitForFunction(()=>window.__rd.step.id==="ctaf-sequence");
+ await p.waitForSelector("#fs-ptt-btn");
+ assert.ok(await p.isVisible("#fs-sayagain"));
  assert.deepEqual(errors,[]);
  console.log("Voice paths passed");
 } finally {await b.close()}

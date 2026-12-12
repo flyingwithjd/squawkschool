@@ -2,9 +2,9 @@
 // has flown into cloud and turns back the way it came, wings banked no more than 10° as the AFH advises a pilot without
 // instrument training, holding altitude. The slider is time since the turn began; the attitude indicator shows the bank.
 // Rate: 1,091 × tan(bank) ÷ TAS (kt) degrees per second. Static scene.
-import { slider, row } from "./base.js?v=173fa0ced1";
-import { pxScene, T, L, C, P, ACC, INK, GRAY } from "./kit.js?v=173fa0ced1";
-import { drawAI } from "./attind.js?v=173fa0ced1";
+import { slider, row } from "./base.js?v=c128789f5b";
+import { pxScene, T, L, C, P, ACC, INK, GRAY } from "./kit.js?v=c128789f5b";
+import { drawAI } from "./attind.js?v=c128789f5b";
 const D = Math.PI / 180, TAS = 100, BANK = 10, RATE = (1091 * Math.tan(BANK * D)) / TAS, TT = Math.ceil(180 / RATE);
 const halo = (t) => { t.setAttribute("stroke", "#0a0a0a"); t.setAttribute("stroke-width", 3); t.setAttribute("paint-order", "stroke"); return t; };
 

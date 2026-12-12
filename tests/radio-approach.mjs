@@ -10,7 +10,8 @@ try {
   await p.addInitScript(()=>{
     localStorage.setItem("sqs.access","1");
     localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N575Y",natural:false,inputMode:"type",runways:{field:21,tower:11}}));
-    speechSynthesis.speak=u=>{u.onstart?.();setTimeout(()=>u.onend?.(),100)};
+    const busy=location.search.includes("sqf-busy-saturday");
+    speechSynthesis.speak=u=>{u.onstart?.();if(!busy || !u.text.trim())setTimeout(()=>u.onend?.(),100)};
   });
   const flight=async id=>{
     await p.goto("http://127.0.0.1:8765/radio/?flight="+id);
@@ -23,7 +24,18 @@ try {
   const telemetry=()=>p.locator("#fs-gps-telem").textContent();
   await flight("radio-continue");
   assert.match(await telemetry(),/2.0 NM · FINAL.*650 FT/);
-  await p.click("#fs-listen-next");
+  await p.waitForSelector("#fs-type-in");
+  assert.equal(await p.locator("#fs-listen-next").count(),0);
+  async function centered(text) {
+    const label=p.locator(".fs-controls > span").filter({hasText:text});
+    const offset=await label.evaluate(el=>{
+      const range=document.createRange();
+      range.selectNodeContents(el);
+      const ink=range.getBoundingClientRect(),box=el.getBoundingClientRect();
+      return Math.abs(ink.top+ink.bottom-box.top-box.bottom)/2;
+    });
+    assert.ok(offset<=2,text+" vertical offset "+offset);
+  }
   await send("cleared to land Runway 11 right Skyhawk 575 Yankee");
   await p.waitForFunction(()=>window.__rd.state.attempts.at(-1)?.passed===false);
   assert.equal(await p.evaluate(()=>window.__rd.state.nodeId),"final_2mi");
@@ -36,6 +48,11 @@ try {
   assert.match(during[0],/continue/i);
   assert.ok(during[1]>350/22 && during[1]<650/22);
   assert.equal(during[2],false);
+  await centered("Continuing on final");
+  await p.evaluate(()=>{speechSynthesis.speak=u=>{u.onstart?.();window.tower=u}});
+  await p.waitForFunction(()=>window.tower);
+  await centered("Listen to Tower");
+  await p.evaluate(()=>window.tower.onend());
   await p.waitForFunction(()=>window.__rd.step.id==="continue-2");
   assert.equal(await p.evaluate(()=>window.__rd.state.nodeId),"final_28r");
   assert.match(await telemetry(),/1.0 NM · FINAL.*350 FT/);
@@ -86,8 +103,6 @@ try {
   await flight("sqf-pattern-first");
   await rightBase("dw_30_ext",["base_30","final_30"]);
   await flight("sqf-busy-saturday");
-  await p.evaluate(()=>{speechSynthesis.speak=u=>{u.onstart?.();setTimeout(()=>u.onend?.(),5000)}});
-  await p.click('.fs-freq[data-fkey="ctaf"]');
   await p.click("#fs-listen-replay");
   await p.waitForFunction(()=>window.__rd.scene.getSpeakerFocus()?.type==="traffic");
   assert.match(await p.evaluate(()=>window.__rd.scene.getSpeakerFocus().label),/Bonanza 44B/);

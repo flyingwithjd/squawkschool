@@ -52,7 +52,7 @@ try{
  await end();
  await p.waitForSelector(".fs-taxi-btn");
  await open("radio-searching");
- await p.click("#fs-listen-next");
+ await p.waitForSelector("#fs-type-in");
  await p.click("[data-inmode=builder]");
  await p.click('[data-val="traffic in sight"]');
  await p.click('[data-val="Skyhawk Five Seven Five Yankee"]');
@@ -70,7 +70,7 @@ try{
  assert.match(await p.evaluate(()=>window.__rd.step.hint),/number two/i);
  assert.equal((await log()).length,3);
  await open("radio-sighted");
- await p.click("#fs-listen-next");
+ await p.waitForSelector("#fs-type-in");
  await p.evaluate(()=>window.hold=true);
  await send("Negative contact, Skyhawk 575Y");
  await p.click("#fs-retry-btn");

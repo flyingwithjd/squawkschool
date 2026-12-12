@@ -79,7 +79,7 @@ try {
      const step=await p.evaluate(()=>window.__rd.step);
      if(step.freqKey && !await p.locator('[data-fkey="'+step.freqKey+'"].on').count())await p.click('[data-fkey="'+step.freqKey+'"]');
      if(step.kind==="taxi")await p.locator(".fs-taxi-btn").filter({hasText:step.choices.find(c=>c.correct).label}).first().click();
-     else if(step.kind==="listen")await p.click("#fs-listen-next");
+     else if(step.kind==="listen"){if(await p.isVisible("#fs-listen-next"))await p.click("#fs-listen-next")}
      else {
        assert.ok(await p.isVisible("#hear-example"));
        await p.click("#hear-example");

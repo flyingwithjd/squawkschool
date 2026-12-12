@@ -85,7 +85,8 @@ async function fly(say = (st) => st.hint, { onTng = null, maxSteps = 80 } = {}) 
     const st = await pg.evaluate(() => { const s = window.__rd.step; if (!s) return null; return { id: s.id, kind: s.kind, hint: s.hint, freqKey: s.freqKey, tng: !!s.tng, decide: !!s.decide, correct: (s.choices || []).find((c) => c.correct)?.label, intentKw: (s.evalSpec?.keywords || []).some((k) => k && k.intent && !k.optional) }; });
     if (!st) { await pg.waitForTimeout(300); continue; }
     if (st.kind === "listen") {
-      await pg.locator("#fs-listen-next").click();
+      if (await pg.isVisible("#fs-listen-next")) await pg.click("#fs-listen-next");
+      else await pg.waitForFunction(() => window.__rd.step?.kind !== "listen");
     } else if (st.kind === "taxi") {
       await waitIdle();
       await pg.locator(".fs-taxi-btn", { hasText: st.correct }).first().click();

@@ -1,7 +1,7 @@
-import {buildEncounter} from "./encounters.js?v=173fa0ced1";
+import {buildEncounter} from "./encounters.js?v=c128789f5b";
 // Short radio exchanges, in teaching order. All distances, positions and runway
 // references use the same airport frame as the full flights (runwayPlan).
-import {AIRPORTS} from "./airports.js?v=173fa0ced1";
+import {AIRPORTS} from "./airports.js?v=c128789f5b";
 const traffic=[
   ["Bonanza eight eight Bravo","Bonanza 88B","bonanza","traffic2"],
   ["Skyhawk five zero niner Kilo","Skyhawk 509K","c172","traffic3"],
@@ -32,7 +32,7 @@ function situation(id,title,airportId,startNode,freqKey,script) {
         const role=actor?.[3]||freqKey;
         const broadcast={role,speaker:actor?.[1]||freq.label,text:actor?text:call+", "+text+"."};
         if(actor) broadcast.trafficId="visitor";
-        steps.push({kind:"listen",freqKey,prompt,broadcast,nextLabel:"Your call →"});
+        steps.push({kind:"listen",freqKey,prompt,broadcast});
       }
       function hear(node,phrase,prompt) {
         const actor=pick(traffic.filter(a=>a[1]!==cs.displayFull));

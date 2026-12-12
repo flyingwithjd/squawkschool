@@ -1,12 +1,12 @@
 // The practice engine UI: multiple choice and ordered sequences, each followed by a one-tap confidence rating; learn/review/exam modes.
-import { h, esc, shuffle, fmtDue, toast } from "../core/util.js?v=173fa0ced1";
-import { review, get, CONF, isBlind, MISS_DELAY } from "../core/srs.js?v=173fa0ced1";
-import { nextDue, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=173fa0ced1";
-import { S, save } from "../core/store.js?v=173fa0ced1";
-import { item } from "../../data/index.js?v=173fa0ced1";
-import { TOPICS, LESSONS } from "../../data/index.js?v=173fa0ced1";
-import { rich, autoTerms } from "../core/rich.js?v=173fa0ced1";
-import { figViewer } from "./figview.js?v=173fa0ced1";
+import { h, esc, shuffle, fmtDue, toast } from "../core/util.js?v=c128789f5b";
+import { review, get, CONF, isBlind, MISS_DELAY } from "../core/srs.js?v=c128789f5b";
+import { nextDue, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=c128789f5b";
+import { S, save } from "../core/store.js?v=c128789f5b";
+import { item } from "../../data/index.js?v=c128789f5b";
+import { TOPICS, LESSONS } from "../../data/index.js?v=c128789f5b";
+import { rich, autoTerms } from "../core/rich.js?v=c128789f5b";
+import { figViewer } from "./figview.js?v=c128789f5b";
 const KEYS = "ABCDEFG";
 // Keep the next action in view. After a choice is picked, the "How sure are you?" chips; after the confidence tap, the
 // feedback and its Next / Finish button. On phones and iPad (up to 760 px) the bottom nav is fixed over the page, so the

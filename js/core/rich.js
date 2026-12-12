@@ -1,5 +1,5 @@
-import { GLOSSARY } from "../../data/glossary.js?v=173fa0ced1";
-import { esc } from "./util.js?v=173fa0ced1";
+import { GLOSSARY } from "../../data/glossary.js?v=c128789f5b";
+import { esc } from "./util.js?v=c128789f5b";
 const norm = (k) => k.toLowerCase().replace(/[’']/g, "'").trim();
 export const G = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) => [norm(k), { term: k, ...v }]));
 // Other spellings that point at one entry (VSO is often written VS0; ACS is the short name).

@@ -1,16 +1,16 @@
-import { findInGroups } from "./find.js?v=173fa0ced1";
+import { findInGroups } from "./find.js?v=c128789f5b";
 // ACS readiness map (#/acs): for every single-engine land task in FAA-S-ACS-6C, how much the course teaches (elements cited
 // on pages), how well you know the questions on those pages (readiness from your answers, as on Now), and your checkride oral
 // self-grades. Read-only: it reads ppg.v1 and sqs.oral.v1 and writes nothing. Static page, no animation.
-import { h, esc } from "../core/util.js?v=173fa0ced1";
-import { autoTerms } from "../core/rich.js?v=173fa0ced1";
-import { ACS_AREAS, ACS_TASKS, ACS_EL } from "../../data/acs.js?v=173fa0ced1";
-import { EP, TP } from "../../data/acspages.js?v=173fa0ced1";
-import { pageIds, pagesOf } from "../core/flow.js?v=173fa0ced1";
-import { stats } from "../core/progress.js?v=173fa0ced1";
-import { LESSONS } from "../../data/index.js?v=173fa0ced1";
-import { TASKS as ORAL_TASKS } from "../../data/oral.js?v=173fa0ced1";
-import { taskStats, oralGrades } from "./oral.js?v=173fa0ced1";
+import { h, esc } from "../core/util.js?v=c128789f5b";
+import { autoTerms } from "../core/rich.js?v=c128789f5b";
+import { ACS_AREAS, ACS_TASKS, ACS_EL } from "../../data/acs.js?v=c128789f5b";
+import { EP, TP } from "../../data/acspages.js?v=c128789f5b";
+import { pageIds, pagesOf } from "../core/flow.js?v=c128789f5b";
+import { stats } from "../core/progress.js?v=c128789f5b";
+import { LESSONS } from "../../data/index.js?v=c128789f5b";
+import { TASKS as ORAL_TASKS } from "../../data/oral.js?v=c128789f5b";
+import { taskStats, oralGrades } from "./oral.js?v=c128789f5b";
 const pct = (v) => Math.round(v * 100) + "%";
 const bar = (v, cls = "") => `<span class="acs-bar ${cls}" role="img" aria-label="${pct(v)}"><i style="width:${Math.max(0, Math.min(1, v)) * 100}%"></i></span>`;
 const short = (c) => c.replace(/^PA\./, "");
