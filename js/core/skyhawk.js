@@ -44,6 +44,12 @@ export function readings(s){
     temp:powered?172:0,fuelL:powered?20:0,fuelR:powered?19:0,
     amps:!powered?0:charging?3:-load,vacuum,flow:rpm?Math.round(rpm*rpm/490000*10)/10:0};
 }
+// Fixed for the whole rotation. Leave room for the nearer wingtip, whose
+// apparent span grows under perspective. The minimum covers the vertical fit.
+export function exteriorCamera(aspect){
+  const distance=Math.max(32,Math.hypot(18.5,60/aspect));
+  return {distance,rise:1+distance*.28};
+}
 export function airframePose(s,prop=0){
   return {prop,flap:s.flaps*Math.PI/180,ail:s.roll*.003,elev:-s.pitch*.003,trim:s.trim*.017};
 }

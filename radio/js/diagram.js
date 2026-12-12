@@ -1,5 +1,5 @@
-import {coursePlan,buildShapedWaypoints} from "./motion.js?v=3361e81ad8";
-import {pavement} from "./pavement.js?v=3361e81ad8";
+import {coursePlan,buildShapedWaypoints} from "./motion.js?v=be3ecb2775";
+import {pavement} from "./pavement.js?v=be3ecb2775";
 // Live G1000 / ForeFlight-style GPS Moving Map & Airport Diagram (v5 — KSQR Class C & KSQF CTAF).
 // Supports true-heading rotated runways (10L/28R, 10R/28L, 12/30), Class C 5 NM magenta ring,
 // dynamic 10 NM auto-framing, live-moving choreographed ADS-B traffic, and pulsing active-speaker rings.

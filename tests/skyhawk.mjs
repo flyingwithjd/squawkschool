@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import * as T from "../vendor/three/build/three.module.js";
 import {buildPlane,FT_SPAN,FT_H,FT_LEN} from "../js/viz/c172-model.js";
-import {parked,readings,change,airframePose,drills} from "../js/core/skyhawk.js";
+import {parked,readings,change,airframePose,drills,exteriorCamera} from "../js/core/skyhawk.js";
 import {station,stations,atPoint} from "../js/viz/flightdeck.js";
 for(const t of stations)assert.equal(atPoint(t.x,t.y),t.key);
 assert.equal(stations.length,new Set(stations.map(t=>t.key)).size);
@@ -40,6 +40,25 @@ for(const opts of [{},{exteriorOnly:true},{exteriorOnly:true,freeze:true}]){
   if(!opts.exteriorOnly){
     for(const key of ["gear","engine","propeller","pitot","wing","trimtab","ailerons","elevator","fuel","struts","cowling"])assert.ok(plane.parts[key]);
     assert.ok(plane.parts.fuselage.subs.length>1);
+  }
+  if(opts.exteriorOnly&&!opts.freeze){
+    // The perspective extrema of each vertex as it travels around the view
+    // center form an ellipse. Check both axes for the entire orbit.
+    for(const aspect of [1,1.2,1.4,1.65,1.8,1.9,2,2.1,2.2,2.4,2.8,3.1,3.7]){
+      const {distance,rise}=exteriorCamera(aspect),D=Math.hypot(distance,rise);
+      const sin=rise/D,cos=distance/D,limit=.94*Math.tan(37*Math.PI/360);
+      const v=new T.Vector3();
+      plane.root.traverse(o=>{
+        if(!o.geometry)return;
+        const a=o.geometry.attributes.position;
+        for(let i=0;i<a.count;i++){
+          v.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld);
+          const radius=Math.hypot(v.x+4,v.z),height=v.y-4,depth=D-sin*height;
+          assert.ok(radius<limit*aspect*Math.sqrt(depth**2-(radius*cos)**2));
+          for(const z of [radius,-radius])assert.ok(Math.abs(cos*height-z*sin)<limit*(depth-cos*z));
+        }
+      });
+    }
   }
   const snap=()=>{
     plane.root.updateMatrixWorld(true);

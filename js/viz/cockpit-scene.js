@@ -1,7 +1,7 @@
 import * as T from "three";
-import {buildPlane} from "./c172-model.js?v=3361e81ad8";
-import {airframePose} from "../core/skyhawk.js?v=3361e81ad8";
-import {atPoint,bays,paintPanel,W,H} from "./flightdeck.js?v=3361e81ad8";
+import {buildPlane} from "./c172-model.js?v=be3ecb2775";
+import {airframePose,exteriorCamera} from "../core/skyhawk.js?v=be3ecb2775";
+import {atPoint,bays,paintPanel,W,H} from "./flightdeck.js?v=be3ecb2775";
 const V=(x,y,z=0)=>new T.Vector3(x,y,z);
 const metal=0x202f41,edge=0x8093a8,ink=0x111b28,amber=0xffb044;
 function mesh(parent,g,color,x=0,y=0,z=0){
@@ -146,8 +146,8 @@ export function createDeck(host,select,move,turn){
         air=buildPlane(T,{exteriorOnly:true});airScene.add(air.root);
         const grid=new T.GridHelper(90,22,0x3f5268,0x213148);airScene.add(grid);
       }
-      const d=Math.max(31,61/camera.aspect);
-      camera.position.set(-4+Math.cos(angle)*d,5+d*.28,Math.sin(angle)*d);camera.lookAt(-4,4,0);
+      const {distance:d,rise}=exteriorCamera(camera.aspect);
+      camera.position.set(-4+Math.cos(angle)*d,4+rise,Math.sin(angle)*d);camera.lookAt(-4,4,0);
       const goal=airframePose(state,-.52);
       if(!pose||reduce.matches)pose=goal;
       const dt=Math.min(42,t-last);last=t;
