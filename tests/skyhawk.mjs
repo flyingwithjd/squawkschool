@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import * as T from "../vendor/three/build/three.module.js";
 import {buildPlane,FT_SPAN,FT_H,FT_LEN} from "../js/viz/c172-model.js";
-import {parked,readings,change,airframePose,drills,exteriorCamera} from "../js/core/skyhawk.js";
+import {parked,readings,change,airframePose,drills,exteriorCamera,exteriorFov,exteriorPivot} from "../js/core/skyhawk.js";
 import {station,stations,atPoint} from "../js/viz/flightdeck.js";
 for(const t of stations)assert.equal(atPoint(t.x,t.y),t.key);
 assert.equal(stations.length,new Set(stations.map(t=>t.key)).size);
@@ -59,23 +59,49 @@ for(const opts of [{},{exteriorOnly:true},{exteriorOnly:true,freeze:true}]){
     assert.equal(bands.size,4);
   }
   if(opts.exteriorOnly&&!opts.freeze){
+    let goldElevator=false;
+    plane.root.traverse(o=>{
+      if(!o.isLineSegments||o.parent.position.x!==-16.4)return;
+      const colors=o.geometry.attributes.color;
+      for(let i=0;i<colors.count;i++)assert.equal(new T.Color().fromBufferAttribute(colors,i).getHex(),0xffb344);
+      goldElevator=true;
+    });
+    assert.ok(goldElevator,"elevator has its own gold outline");
     // The perspective extrema of each vertex as it travels around the view
     // center form an ellipse. Check both axes for the entire orbit.
-    for(const aspect of [1,1.2,1.4,1.65,1.8,1.9,2,2.1,2.2,2.4,2.8,3.1,3.7]){
+    const pivot=new T.Group(),v=new T.Vector3();
+    pivot.position.set(...exteriorPivot);
+    plane.root.position.sub(pivot.position);
+    pivot.add(plane.root);
+    const limit=.94*Math.tan(exteriorFov*Math.PI/360);
+    const cameras=[.85,1,1.2,1.4,1.55,1.65,1.8,1.9,2,2.1,2.2,2.4,2.8,3.1,3.7].map(aspect=>{
       const {distance,rise}=exteriorCamera(aspect),D=Math.hypot(distance,rise);
-      const sin=rise/D,cos=distance/D,limit=.94*Math.tan(37*Math.PI/360);
-      const v=new T.Vector3();
+      return {aspect,D,sin:rise/D,cos:distance/D};
+    });
+    for(const roll of [-100,0,100])for(const pitch of [-100,0,100]){
+      const pose=airframePose({...s,roll,pitch,flaps:30});
+      assert.equal(Math.sign(pose.bank),Math.sign(roll));
+      assert.equal(Math.sign(pose.pitch),Math.sign(pitch));
+      assert.equal(Math.sign(pose.ail),Math.sign(roll));
+      assert.equal(Math.sign(-pose.elev),Math.sign(pitch));
+      pivot.rotation.set(pose.bank,0,pose.pitch,"YZX");
+      plane.pose(pose);pivot.updateMatrixWorld(true);
       plane.root.traverse(o=>{
         if(!o.geometry)return;
         const a=o.geometry.attributes.position;
         for(let i=0;i<a.count;i++){
           v.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld);
-          const radius=Math.hypot(v.x+4,v.z),height=v.y-4,depth=D-sin*height;
-          assert.ok(radius<limit*aspect*Math.sqrt(depth**2-(radius*cos)**2));
-          for(const z of [radius,-radius])assert.ok(Math.abs(cos*height-z*sin)<limit*(depth-cos*z));
+          assert.ok(v.y>-3,"airplane intersects grid");
+          const radius=Math.hypot(v.x+4,v.z),height=v.y-4;
+          for(const {aspect,D,sin,cos} of cameras){
+            const depth=D-sin*height;
+            assert.ok(radius<limit*aspect*Math.sqrt(depth**2-(radius*cos)**2));
+            for(const z of [radius,-radius])assert.ok(Math.abs(cos*height-z*sin)<limit*(depth-cos*z));
+          }
         }
       });
     }
+    pivot.remove(plane.root);plane.root.position.set(0,0,0);plane.pose({});
   }
   const snap=()=>{
     plane.root.updateMatrixWorld(true);

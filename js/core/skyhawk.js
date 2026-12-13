@@ -44,14 +44,20 @@ export function readings(s){
     temp:powered?172:0,fuelL:powered?20:0,fuelR:powered?19:0,
     amps:!powered?0:charging?3:-load,vacuum,flow:rpm?Math.round(rpm*rpm/490000*10)/10:0};
 }
-// Fixed for the whole rotation. Leave room for the nearer wingtip, whose
-// apparent span grows under perspective. The minimum covers the vertical fit.
+// Keep the orbit fixed as the wheel moves. Allow for a banked wingtip
+// passing close to the camera as well as the full span on narrow screens.
+export const exteriorFov=20;
 export function exteriorCamera(aspect){
-  const distance=Math.max(32,Math.hypot(18.5,60/aspect));
-  return {distance,rise:1+distance*.28};
+  const distance=Math.max(72,Math.hypot(18.5,112/aspect));
+  return {distance,rise:1+distance*.26};
 }
+// Outside illustrates the direction of the response. These bounded angles
+// are a visual aid only, independent of the stationary instrument readings.
+export const exteriorPivot=[-1.2,4.6,0];
 export function airframePose(s,prop=0){
-  return {prop,flap:s.flaps*Math.PI/180,ail:s.roll*.003,elev:-s.pitch*.003,trim:s.trim*.017};
+  const rad=Math.PI/180;
+  return {prop,flap:s.flaps*rad,ail:s.roll*.003,elev:-s.pitch*.003,trim:s.trim*.017,
+    bank:s.roll*.20*rad,pitch:s.pitch*.12*rad};
 }
 // A check advances only on an observable state change at the right control.
 // Distinguish these short drills from the complete procedures in startflow.

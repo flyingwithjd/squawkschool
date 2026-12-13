@@ -82,10 +82,27 @@ try{
     assert.match(await text(),/^BOTH .*1000 RPM/);
     await part("flaps");await tap(await point(901,471,545,266,1116,535));
     if(!isFlat){
+      // Observe the actual airframe in the rendered scene. The sliders used
+      // to update both the text and the hinges without moving the airplane.
+      await p.evaluate(async()=>{
+        const {Scene}=await import("three");
+        const after=Scene.prototype.onAfterRender;
+        Scene.prototype.onAfterRender=function(...args){
+          if(this.children.some(o=>o.type==="GridHelper")){
+            window.airframe=this.children.find(o=>o.isGroup);
+            Scene.prototype.onAfterRender=after;
+          }
+          return after.apply(this,args);
+        };
+      });
       await bay("outside");assert.match(await text(),/20°/);
-      await part("yoke");await range("roll",75);await range("pitch",-40);
+      await part("yoke");await range("roll",75);
+      await p.waitForFunction(()=>window.airframe?.rotation.x>0 && window.airframe.rotation.z===0);
+      await range("pitch",-40);
+      await p.waitForFunction(()=>window.airframe.rotation.z<0 && window.airframe.rotation.x>0);
       assert.match(await text(),/75.*-40/);
       await click("[data-center]");assert.match(await text(),/Roll 0 · Pitch 0/);
+      await p.waitForFunction(()=>window.airframe.rotation.z===0 && window.airframe.rotation.x===0);
       await fit();
     }
     await part("master");await choose(0);await part("com");

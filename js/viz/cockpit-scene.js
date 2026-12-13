@@ -1,7 +1,7 @@
 import * as T from "three";
-import {buildPlane} from "./c172-model.js?v=45dd4e1758";
-import {airframePose,exteriorCamera} from "../core/skyhawk.js?v=45dd4e1758";
-import {atPoint,bays,paintPanel,W,H} from "./flightdeck.js?v=45dd4e1758";
+import {buildPlane} from "./c172-model.js?v=10c39e4b21";
+import {airframePose,exteriorCamera,exteriorFov,exteriorPivot} from "../core/skyhawk.js?v=10c39e4b21";
+import {atPoint,bays,paintPanel,W,H} from "./flightdeck.js?v=10c39e4b21";
 const V=(x,y,z=0)=>new T.Vector3(x,y,z);
 const metal=0x202f41,edge=0x8093a8,ink=0x111b28,amber=0xffb044;
 function mesh(parent,g,color,x=0,y=0,z=0){
@@ -111,6 +111,7 @@ export function createDeck(host,select,move,turn){
   let width=1,height=1,box=null,frame=0,state,selected,bay,air,angle=-2.42,hidden=false,drag;
   const reduce=matchMedia("(prefers-reduced-motion: reduce)");
   let curr=null,dirty=true,pose=null,last=0;
+  const attitude=new T.Group(),orbit=new T.PerspectiveCamera(exteriorFov,1,1,500);
   function draw(){
     frame=0;
     if(!state||hidden)return;
@@ -143,11 +144,15 @@ export function createDeck(host,select,move,turn){
     }
     if(outside){
       if(!air){
-        air=buildPlane(T,{exteriorOnly:true});airScene.add(air.root);
-        const grid=new T.GridHelper(90,22,0x3f5268,0x213148);airScene.add(grid);
+        air=buildPlane(T,{exteriorOnly:true});
+        attitude.position.set(...exteriorPivot);
+        air.root.position.sub(attitude.position);
+        attitude.add(air.root);airScene.add(attitude);
+        const grid=new T.GridHelper(90,22,0x3f5268,0x213148);
+        grid.position.y=-3;airScene.add(grid);
       }
-      const {distance:d,rise}=exteriorCamera(camera.aspect);
-      camera.position.set(-4+Math.cos(angle)*d,4+rise,Math.sin(angle)*d);camera.lookAt(-4,4,0);
+      const {distance:d,rise}=exteriorCamera(orbit.aspect);
+      orbit.position.set(-4+Math.cos(angle)*d,4+rise,Math.sin(angle)*d);orbit.lookAt(-4,4,0);
       const goal=airframePose(state,-.52);
       if(!pose||reduce.matches)pose=goal;
       const dt=Math.min(42,t-last);last=t;
@@ -155,11 +160,16 @@ export function createDeck(host,select,move,turn){
       for(const k in goal){
         const delta=goal[k]-pose[k];
         if(Math.abs(delta)<.0004)pose[k]=goal[k];
-        else {pose[k]+=delta*(1-Math.exp(-dt/(k==="flap"?290:75)));moving=true}
+        else {
+          // The surfaces lead the airframe. Ease both back to level on Center.
+          const tau=k==="flap"?290:k==="bank"||k==="pitch"?175:75;
+          pose[k]+=delta*(1-Math.exp(-dt/tau));moving=true;
+        }
       }
       if(moving)request();
+      attitude.rotation.set(pose.bank,0,pose.pitch,"YZX");
       air.pose(pose);
-      renderer.render(airScene,camera);return;
+      renderer.render(airScene,orbit);return;
     }
     const d=fit*.5/camera.aspect/Math.tan(Math.PI*camera.fov/360);
     camera.position.set(x,-y+d*.30*full,d);camera.lookAt(x,-y,0);
@@ -170,7 +180,7 @@ export function createDeck(host,select,move,turn){
   const ro=new ResizeObserver(()=>{
     width=host.clientWidth||1;height=host.clientHeight||1;
     const ratio=Math.min(devicePixelRatio||1,1.6,2048/width);
-    camera.aspect=width/height;camera.updateProjectionMatrix();
+    for(const c of [camera,orbit]){c.aspect=width/height;c.updateProjectionMatrix()}
     if(renderer){renderer.setPixelRatio(ratio);renderer.setSize(width,height,false)}
     else{view.width=width*ratio;view.height=height*ratio}
     box=null;request();
@@ -227,6 +237,7 @@ export function createDeck(host,select,move,turn){
   return {webgl:!!renderer,
     update(s,key,next){
       if(curr&&next!==bay)box=bay==="outside"?null:{from:curr,until:performance.now()+420};
+      if(next!==bay)pose=null;
       state=s;selected=key;bay=next;
       dirty=true;
       request();

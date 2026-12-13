@@ -1,14 +1,14 @@
-import {assignControllers,controllers} from "./controller-voices.js?v=45dd4e1758";
-import {liveFlight} from "./live-flight.js?v=45dd4e1758";
-import {responseClock,missionFacts} from "./checkride.js?v=45dd4e1758";
-import {pilotSpeech} from "./pilot-speech.js?v=45dd4e1758";
-import {buildChoices,assemble} from "./build-call.js?v=45dd4e1758";
-import {situations,drawSituation} from "../data/situations.js?v=45dd4e1758";
-import {spokenExample,spokenPilotCall} from "./phraseology.js?v=45dd4e1758";
-import {runwayPlan,runwayNumber} from "../data/runways.js?v=45dd4e1758";
-import {localClips} from "./voice.js?v=45dd4e1758";
-import {welcome,library,bindTraining} from "./training.js?v=45dd4e1758";
-import {createMapScene} from "./map-scene.js?v=45dd4e1758";
+import {assignControllers,controllers} from "./controller-voices.js?v=10c39e4b21";
+import {liveFlight} from "./live-flight.js?v=10c39e4b21";
+import {responseClock,missionFacts} from "./checkride.js?v=10c39e4b21";
+import {pilotSpeech} from "./pilot-speech.js?v=10c39e4b21";
+import {buildChoices,assemble} from "./build-call.js?v=10c39e4b21";
+import {situations,drawSituation} from "../data/situations.js?v=10c39e4b21";
+import {spokenExample,spokenPilotCall} from "./phraseology.js?v=10c39e4b21";
+import {runwayPlan,runwayNumber} from "../data/runways.js?v=10c39e4b21";
+import {localClips} from "./voice.js?v=10c39e4b21";
+import {welcome,library,bindTraining} from "./training.js?v=10c39e4b21";
+import {createMapScene} from "./map-scene.js?v=10c39e4b21";
 // Squawk School Radio Trainer — v3 Full-Screen Glass Cockpit Controller.
 // Hub: Callsign setup, natural multi-voice selector, Random Flight Generator, smooth in-place filtering,
 //      and research-backed Real-World Slang Decoder.
@@ -16,17 +16,17 @@ import {createMapScene} from "./map-scene.js?v=45dd4e1758";
 //      moving map (with magenta Direct-To line + Class D ring), floating ATC subtitle, and an ALWAYS-VISIBLE
 //      bottom thumb dock (Hold-to-Talk PTT, compact Tap-to-Build drawer, Type bar, Retry Call & Continue).
 
-import { whenUnlocked } from "../../js/gate.js?v=45dd4e1758";
-import { esc } from "../../js/core/util.js?v=45dd4e1758";
-import { createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=45dd4e1758";
-import { journey,secondLeg,MISSION_CATALOG, pickAmbientChatter } from "../data/missions.js?v=45dd4e1758";
-import { AIRCRAFT_TYPES, buildCallsign, randomTail, sanitizeTail } from "./callsign.js?v=45dd4e1758";
-import {pilotVoices,validPilotVoice} from "./voice-pack.js?v=45dd4e1758";
-import { createRadioAudio } from "./audio.js?v=45dd4e1758";
-import { interpretTransmission,evaluateTransmission } from "./evaluator.js?v=45dd4e1758";
-import { createAirportScene } from "./scene3d.js?v=45dd4e1758";
-import { createAirportDiagram } from "./diagram.js?v=45dd4e1758";
-import { termify, initTermPopovers } from "./terms.js?v=45dd4e1758";
+import { whenUnlocked } from "../../js/gate.js?v=10c39e4b21";
+import { esc } from "../../js/core/util.js?v=10c39e4b21";
+import { createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=10c39e4b21";
+import { journey,secondLeg,MISSION_CATALOG, pickAmbientChatter } from "../data/missions.js?v=10c39e4b21";
+import { AIRCRAFT_TYPES, buildCallsign, randomTail, sanitizeTail } from "./callsign.js?v=10c39e4b21";
+import {pilotVoices,validPilotVoice} from "./voice-pack.js?v=10c39e4b21";
+import { createRadioAudio } from "./audio.js?v=10c39e4b21";
+import { interpretTransmission,evaluateTransmission } from "./evaluator.js?v=10c39e4b21";
+import { createAirportScene } from "./scene3d.js?v=10c39e4b21";
+import { createAirportDiagram } from "./diagram.js?v=10c39e4b21";
+import { termify, initTermPopovers } from "./terms.js?v=10c39e4b21";
 
 const STORE_KEY = "sqs.radio.v1";
 
@@ -290,7 +290,7 @@ function renderHub() {
     }
   }
   const preview=main.querySelector(".rd-airframe");
-  import("../../js/views/hero172.js?v=45dd4e1758").then(m=>{if(preview.isConnected)m.mountHero172(preview,true)});
+  import("../../js/views/hero172.js?v=10c39e4b21").then(m=>{if(preview.isConnected)m.mountHero172(preview,true)});
   main.querySelector("#random-situation").onclick=()=>startRandomSituation();
   main.querySelectorAll("[data-situation]").forEach(b=>b.onclick=()=>{
     audio.unlock();

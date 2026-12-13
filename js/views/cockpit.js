@@ -1,9 +1,9 @@
 // Lazy-loaded by Flight Lab. Each visit is a fresh, parked airplane. The
 // course, radio flights and the six decisions in Flight Lab have separate state.
-import {parked,fields,change,readings,frequency,pressure,heading,drills} from "../core/skyhawk.js?v=45dd4e1758";
-import {station,stations,bays} from "../viz/flightdeck.js?v=45dd4e1758";
-import {createDeck} from "../viz/cockpit-scene.js?v=45dd4e1758";
-import {sanitizeTail} from "../../radio/js/callsign.js?v=45dd4e1758";
+import {parked,fields,change,readings,frequency,pressure,heading,drills} from "../core/skyhawk.js?v=10c39e4b21";
+import {station,stations,bays} from "../viz/flightdeck.js?v=10c39e4b21";
+import {createDeck} from "../viz/cockpit-scene.js?v=10c39e4b21";
+import {sanitizeTail} from "../../radio/js/callsign.js?v=10c39e4b21";
 
 const explanations={
   asi:"The airspeed needle stays at zero while parked. The white arc shows the flap operating range.",
@@ -181,7 +181,7 @@ export function mountCockpit(host,mode){
     }
     for(const a of actions.querySelectorAll("[data-step],[data-swap]"))a.disabled=key==="com"&&!r.com;
     let description=explanations[key]||"Change the switch position and check the electrical load on the ammeter.";
-    if(bay==="outside"&&key==="yoke")description="Move the sliders to check the ailerons and elevator. Choose Wing flaps or Elevator trim in the control list to inspect those surfaces.";
+    if(bay==="outside"&&key==="yoke")description="Watch the ailerons and elevator outlined in gold. Select Center to return to level. This preview only affects the outside view.";
     if(key==="com"&&!r.com)description="Switch on the battery and avionics to use COM1.";
     if(!deck.webgl){
       if(key==="flaps")description="Choose a flap setting and check the position indicator.";

@@ -140,7 +140,7 @@ export function packExterior(T,root,parts,joints,freeze){
     return buckets.get(p);
   }
   for(const {name,subs} of Object.values(parts)){
-    const color=["rudder","ailerons","propeller"].includes(name)?accent:ink;
+    const color=["rudder","ailerons","elevator","propeller"].includes(name)?accent:ink;
     for(const {obj,segs} of subs){
       const b=bucket(obj), mat=new T.Matrix4().multiplyMatrices(b.local,obj.matrixWorld);
       for(let i=0;i<segs.length;i+=3){

@@ -56,7 +56,14 @@ try {
       assert.deepEqual(await p.locator(".lab-options button").evaluateAll(btns=>btns.map(b=>b.lastChild.textContent)),step.options);
       if(width===1366 || width===390) {
         await p.click(".lab-practice summary");
-        await p.waitForSelector("#lab-model .viz");
+        const visual = await p.waitForSelector("#lab-model .viz");
+        const integrated = await visual.evaluate(el => {
+          const style = getComputedStyle(el);
+          const summary = el.closest("details").querySelector("summary");
+          return style.borderWidth === "0px" && style.borderRadius === "0px" && style.margin === "0px"
+            && Math.abs(el.getBoundingClientRect().top - summary.getBoundingClientRect().bottom) < 1;
+        });
+        assert(integrated, "Flight Lab should have a single frame at " + width + "px, phase " + i);
         await fits();
         await p.click(".lab-practice summary");
         await p.waitForSelector("#lab-model .viz",{state:"detached"});

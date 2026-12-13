@@ -1833,14 +1833,19 @@ input,select,textarea,progress{accent-color:var(--acc)}
 .flight-link{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font:500 15px/1.4 var(--sans);color:var(--acc)}
 .flight-link:hover,.lab-foot a:hover{text-decoration:underline}
 .lab-practice{scroll-margin-top:84px}
-.lab-practice summary{cursor:pointer;padding:15px 20px;font-size:17px;font-weight:600}
-.lab-practice summary::marker{color:var(--acc)}
-.viz .chip,.lab-practice summary{text-wrap:balance}
+/* The disclosure owns the frame. Reuse the same visuals as the lessons without a second card. */
+.lab-practice > summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 20px;list-style:none;font:600 17px/1.4 var(--sans)}
+.lab-practice > summary::-webkit-details-marker{display:none}
+.lab-practice > summary::after{content:"";flex:none;width:8px;height:8px;margin-right:3px;border:solid var(--acc);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.lab-practice[open] > summary::after{transform:translateY(2px) rotate(225deg)}
+.lab-practice > summary:focus-visible{outline-offset:-3px;border-radius:16px}
+.lab-practice[open] > summary{border-bottom:1px solid var(--line)}
+.lab-practice [data-viz] > .viz{margin:0;border:0;border-radius:0;background:transparent}
+.viz .chip,.lab-practice > summary{text-wrap:balance}
 @media(max-width:400px){
-  .lab-practice summary{padding:14px 12px;font-size:16px}
+  .lab-practice > summary{padding:14px 12px;font-size:16px}
   .wbsheet > summary{letter-spacing:.08em;font-size:11px}
 }
-.lab-practice[open]{overflow:visible}
 .lab-foot{font-size:14px;line-height:1.55;color:var(--ink3);margin-top:20px}
 .lab-foot a{display:block;color:var(--ink2);margin-top:8px}
 .lab-rpm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}

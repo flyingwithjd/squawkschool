@@ -1,8 +1,8 @@
-import {controllerClip} from "./controller-voices.js?v=45dd4e1758";
-import {marius} from "../data/marius.js?v=45dd4e1758";
-import {spellString} from "./callsign.js?v=45dd4e1758";
-import {phrases} from "../data/phrases.js?v=45dd4e1758";
-import {clipsByText} from "../data/natural.js?v=45dd4e1758";
+import {controllerClip} from "./controller-voices.js?v=10c39e4b21";
+import {marius} from "../data/marius.js?v=10c39e4b21";
+import {spellString} from "./callsign.js?v=10c39e4b21";
+import {phrases} from "../data/phrases.js?v=10c39e4b21";
+import {clipsByText} from "../data/natural.js?v=10c39e4b21";
 
 export const pilotVoices = Object.freeze({
   pilot: "Heart", am_eric: "Eric", af_bella: "Bella", am_onyx: "Onyx"

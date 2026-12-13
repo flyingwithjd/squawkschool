@@ -1,6 +1,6 @@
 // The six basic flight instruments grouped by power source. Fail a source and see what you lose.
-import { frame, chips, svg, ACC, FAINT, FAINT2 } from "./base.js?v=45dd4e1758";
-import { s } from "../core/util.js?v=45dd4e1758";
+import { frame, chips, svg, ACC, FAINT, FAINT2 } from "./base.js?v=10c39e4b21";
+import { s } from "../core/util.js?v=10c39e4b21";
 const INST = [
   { k: "asi", name: "Airspeed", src: "ps", t: "Pitot and static pressure. Compares ram pressure with static pressure." },
   { k: "ai", name: "Attitude", src: "vac", t: "Vacuum gyro, rigidity in space. Shows pitch and bank against an artificial horizon." },
