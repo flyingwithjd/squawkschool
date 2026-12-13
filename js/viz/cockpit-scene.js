@@ -1,10 +1,10 @@
 import * as T from "three";
-import {buildPlane} from "./c172-model.js?v=a6cd468f53";
-import {airframePose,exteriorCamera,exteriorFov,exteriorPivot} from "../core/skyhawk.js?v=a6cd468f53";
-import {atPoint,bays,paintPanel,W,H} from "./flightdeck.js?v=a6cd468f53";
-import {glassView,glassHit,glassSelection} from "./glass-deck.js?v=a6cd468f53";
-import {finishPanel} from "./flow-panel.js?v=a6cd468f53";
-import {columns,wheelY,grips,hub,wheelPath,drawWheels,flatWheelPath} from "./yoke.js?v=a6cd468f53";
+import {buildPlane} from "./c172-model.js?v=ad2af984b6";
+import {airframePose,exteriorCamera,exteriorFov,exteriorPivot} from "../core/skyhawk.js?v=ad2af984b6";
+import {atPoint,bays,paintPanel,W,H} from "./flightdeck.js?v=ad2af984b6";
+import {glassView,glassHit,glassSelection} from "./glass-deck.js?v=ad2af984b6";
+import {finishPanel} from "./flow-panel.js?v=ad2af984b6";
+import {columns,wheelY,grips,hub,wheelPath,drawWheels,flatWheelPath} from "./yoke.js?v=ad2af984b6";
 const V=(x,y,z=0)=>new T.Vector3(x,y,z);
 const metal=0x202f41,edge=0x8093a8,ink=0x111b28,amber=0xffb044;
 function mesh(parent,g,color,x=0,y=0,z=0){

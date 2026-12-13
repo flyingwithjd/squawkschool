@@ -124,14 +124,30 @@ export function dressSkyhawk(T, {surf,wing,top,body,register,span}) {
   for(const p of [cabin,nose,wings,tail])p.finish();
 }
 
+// Shared finish for the working Skyhawk and the static display aircraft.
+export function exteriorBatches(T){
+  const lines=new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.87,toneMapped:false});
+  const skin=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,toneMapped:false});
+  function geometry(position,color){
+    const g=new T.BufferGeometry();
+    g.setAttribute("position",new T.Float32BufferAttribute(position,3));
+    g.setAttribute("color",new T.Float32BufferAttribute(color,3));return g;
+  }
+  return function attach(parent,b){
+    if(b.points.length){
+      const g=geometry(b.points,b.paint);g.setIndex(b.indices);
+      parent.add(new T.Mesh(g,skin));
+    }
+    if(b.edges.length)parent.add(new T.LineSegments(geometry(b.edges,b.colors),lines));
+  };
+}
+
 // The rotating display needs only two draws. In Radio and the panel trainer
 // keep independent batches under each working hinge, including the trim tab.
 export function packExterior(T,root,parts,joints,freeze){
   root.updateMatrixWorld(true);
   const buckets=new Map(), v=new T.Vector3();
   const accent=new T.Color(0xffb344), ink=new T.Color(0xccdaed);
-  const lines=new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.87,toneMapped:false});
-  const skin=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,toneMapped:false});
   const meshes=[];
   function bucket(object){
     let p=object;
@@ -164,16 +180,6 @@ export function packExterior(T,root,parts,joints,freeze){
     g.dispose();
   }
   for(const m of new Set(meshes.map(m=>m.material)))m.dispose();
-  function geometry(position,color){
-    const g=new T.BufferGeometry();
-    g.setAttribute("position",new T.Float32BufferAttribute(position,3));
-    g.setAttribute("color",new T.Float32BufferAttribute(color,3));return g;
-  }
-  for(const [parent,b] of buckets){
-    if(b.points.length){
-      const g=geometry(b.points,b.paint);g.setIndex(b.indices);
-      parent.add(new T.Mesh(g,skin));
-    }
-    if(b.edges.length)parent.add(new T.LineSegments(geometry(b.edges,b.colors),lines));
-  }
+  const attach=exteriorBatches(T);
+  for(const [parent,b] of buckets)attach(parent,b);
 }

@@ -1157,7 +1157,6 @@ html.locked #gate { display: flex; }
 @media (max-width: 520px) { .viz.fcard .fc-cols { grid-template-columns: 1fr; gap: 8px; } }
 .hero172-slot { margin: 4px 0 18px; max-width: 760px; } .hero172 { margin: 0; border: 1px solid var(--line, #222); border-radius: 14px; overflow: hidden; background: #090d13; }
 .hero172-stage { position: relative; aspect-ratio: 16 / 7; } .hero172-stage canvas { display: block; width: 100%; height: 100%; }
-.hero172 figcaption { font: 500 11px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink2, #999); padding: 8px 12px; border-top: 1px solid var(--line, #222); }
 @media (max-width: 700px) { .hero172-stage { aspect-ratio: 16 / 9; } }
 .hero-start:has(+ .hero172-slot) { margin-bottom: 20px; }
 /* FAA figure viewer (js/views/figview.js): a native scroll box, white figure on the ink page, controls right above it */
@@ -1643,8 +1642,6 @@ input,select,textarea,progress{accent-color:var(--acc)}
 .hero172{border:0;border-radius:0;background:none;margin:0;position:absolute;inset:0}
 .hero172-stage{position:absolute;inset:0;aspect-ratio:auto}
 .static-airframe{background:url(../radio/css/skyhawk.png) no-repeat center/contain}
-.hero172 figcaption{position:absolute;bottom:16px;right:20px;display:flex;align-items:center;gap:14px;border:0;padding:0;letter-spacing:.12em;font-size:11px;color:var(--ink)}
-.hero172 figcaption button{background:#111a26;border:1px solid #465466;color:var(--gold);border-radius:50%;width:40px;height:40px;font:600 12px var(--sans)}
 .home-practice .list-head{align-items:center;margin:32px 0 16px;padding:0;border:0}
 .home-practice h2{font-size:25px}
 .home-practice .list-head a{font-size:15px;color:var(--acc);text-decoration:none}
@@ -1704,8 +1701,6 @@ input,select,textarea,progress{accent-color:var(--acc)}
   .hero-start .start-btns{margin-top:19px}
   .hero-start .btn,.hero-start .start-btns .btn.pri{min-width:0;padding:8px 14px;font-size:15px;min-height:46px}
   .hero172-slot,.return-flight .hero172-slot{height:clamp(194px,60vw,315px);min-height:0;margin-top:12px;overflow:hidden}
-  .hero172-stage{bottom:20px}
-  .hero172 figcaption{right:12px;bottom:10px}
   .hero172-slot .bearing-rose{width:min(66%,300px);top:48%}
   .hero172-slot .terrain{width:120%;mask-image:none}
   .home-options{grid-template-columns:1fr;gap:10px}

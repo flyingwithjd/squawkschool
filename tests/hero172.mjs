@@ -1,9 +1,10 @@
-// First-visit screen: Begin stays visible on a phone, the turning 172 draws at <= 30 fps on screen, 0 off screen, 0 with reduced motion.
+// First-visit screen: Begin stays visible on a phone, the fleet draws at <= 30 fps on screen, 0 off screen, 0 with reduced motion.
 // Usage: node tests/hero172.mjs
-import { createRequire } from "module"; const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html";
+import { createRequire } from "module"; const { chromium, webkit } = createRequire(import.meta.url)("playwright-core");
+const BASE = process.env.BASE || "http://127.0.0.1:8765/index.html";
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log("   FAIL " + m); } else console.log("   ok   " + m); };
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const chrome = process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome");
+const b = process.env.WEBKIT ? await webkit.launch() : await chromium.launch({ executablePath: chrome, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const init = () => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} window.__draws = 0; for (const C of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) if (C) { const f = C.prototype.clear; C.prototype.clear = function (...a) { window.__draws++; return f.apply(this, a); }; } };
 for (const [w, hgt, rm] of [[390, 844, false], [360, 640, false], [1100, 800, false], [390, 844, true]]) {
   const ctx = await b.newContext({ viewport: { width: w, height: hgt }, hasTouch: w < 700, isMobile: w < 700, reducedMotion: rm ? "reduce" : "no-preference" });
@@ -13,8 +14,24 @@ for (const [w, hgt, rm] of [[390, 844, false], [360, 640, false], [1100, 800, fa
   const r = await pg.evaluate(() => { const b = document.getElementById("begin").getBoundingClientRect(), f = document.querySelector(".hero172").getBoundingClientRect(); return { bb: b.bottom, ih: innerHeight, ft: f.top, bt: b.top, fl: f.left, br: b.right }; });
   ok(r.bt >= 0 && r.bb <= r.ih, `${L}: Begin visible without scrolling (bottom ${Math.round(r.bb)} of ${r.ih})`);
   ok(w < 700 ? r.ft > r.bb : r.fl > r.br, `${L}: model clears Begin on the correct axis`);
+  ok(!await pg.locator(".hero172 figcaption, .hero172 button").count(), L + ": no aircraft label or pause button");
+  const stage=pg.locator(".hero172-stage");
+  ok(await stage.getAttribute("data-aircraft")==="c172", L + ": opens with the Skyhawk");
   const d0 = await pg.evaluate(() => window.__draws); await pg.waitForTimeout(2000); const d1 = await pg.evaluate(() => window.__draws); const fps = (d1 - d0) / 2;
   if (rm) ok(d1 - d0 === 0, `${L}: still (${d1 - d0} draws in 2 s)`); else ok(fps >= 10 && fps <= 31, `${L}: on screen ${fps} draws/s (cap 30)`);
+  if (w===1100) {
+    await stage.evaluate(el=>new Promise((resolve,reject)=>{
+      const timeout=setTimeout(()=>reject(new Error("No Vision Jet")),14000);
+      const check=()=>{if(el.dataset.aircraft==="sf50"){clearTimeout(timeout);resolve()}else requestAnimationFrame(check)};
+      check();
+    }));
+    ok(await pg.locator(".hero172 canvas").count()===1,L+": handed off to Vision Jet on a single canvas");
+    await pg.emulateMedia({reducedMotion:"reduce"});
+    await pg.waitForTimeout(550);
+    ok(await stage.getAttribute("data-aircraft")==="c172",L+": reduced motion freezes the Skyhawk");
+    await pg.emulateMedia({reducedMotion:"no-preference"});
+  }
+  if(rm)ok(await pg.evaluate(()=>!performance.getEntriesByType("resource").some(e=>e.name.includes("display-fleet.js"))), L+": no extra model bundle");
   // The new home screen fits on tall displays. Allow enough scroll distance to exercise the observer.
   await pg.evaluate(() => { document.body.style.minHeight = "300vh"; window.scrollTo(0, document.querySelector(".hero172").getBoundingClientRect().bottom + scrollY + 40); }); await pg.waitForTimeout(700);
   const o0 = await pg.evaluate(() => window.__draws); await pg.waitForTimeout(1500); const o1 = await pg.evaluate(() => window.__draws);
