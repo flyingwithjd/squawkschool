@@ -1,12 +1,8 @@
-import {buildEncounter} from "./encounters.js?v=ad2af984b6";
+import {buildEncounter} from "./encounters.js?v=491e7fe5cf";
 // Short radio exchanges, in teaching order. All distances, positions and runway
 // references use the same airport frame as the full flights (runwayPlan).
-import {AIRPORTS} from "./airports.js?v=ad2af984b6";
-const traffic=[
-  ["Bonanza eight eight Bravo","Bonanza 88B","bonanza","traffic2"],
-  ["Skyhawk five zero niner Kilo","Skyhawk 509K","c172","traffic3"],
-  ["Cherokee four one two Mike","Cherokee 412M","lowwing","traffic1"]
-];
+import {AIRPORTS} from "./airports.js?v=491e7fe5cf";
+import {bonanza,cherokee,arrivals,patternTraffic,pickTraffic,trafficAt} from "./traffic.js?v=491e7fe5cf";
 const pick=list=>list[Math.floor(Math.random()*list.length)];
 const kw=(...items)=>items.map(item=>{
   const any=item.split("|");
@@ -24,20 +20,20 @@ const remain="remain outside|remaining outside|stay outside|staying outside|will
 const cases=[];
 function situation(id,title,airportId,startNode,freqKey,script) {
   cases.push({id:"radio-"+id,title,airportId,situation:true,order:cases.length+1,
-    badge:AIRPORTS[airportId].freqs[freqKey].short,build(cs,w,realism,{contact}={}) {
+    badge:AIRPORTS[airportId].freqs[freqKey].short,build(cs,w,realism,{contact,visitor,excludeTraffic=[]}={}) {
       const ap=AIRPORTS[airportId], freq=ap.freqs[freqKey], field=freqKey==="ctaf";
       const call=cs.fullSpoken;
       const steps=[],initialTraffic=[],altitudeOverride={};
       function listen(prompt,text,actor) {
-        const role=actor?.[3]||freqKey;
-        const broadcast={role,speaker:actor?.[1]||freq.label,text:actor?text:call+", "+text+"."};
+        const role=actor?.role||freqKey;
+        const broadcast={role,speaker:actor?.call||freq.label,text:actor?text:call+", "+text+"."};
         if(actor) broadcast.trafficId="visitor";
         steps.push({kind:"listen",freqKey,prompt,broadcast});
       }
       function hear(node,phrase,prompt) {
-        const actor=pick(traffic.filter(a=>a[1]!==cs.displayFull));
-        initialTraffic.push({id:"visitor",nodeId:node,model:actor[2],role:actor[3],label:actor[1]});
-        listen(prompt,`Squawk Field traffic, ${actor[0]}, ${phrase}, Squawk Field.`,actor);
+        const actor=visitor||pickTraffic(node==="final_3mi"?arrivals:patternTraffic,[cs.displayFull,...excludeTraffic]);
+        initialTraffic.push(trafficAt(actor,"visitor",node));
+        listen(prompt,`Squawk Field traffic, ${actor.spoken}, ${phrase}, Squawk Field.`,actor);
       }
       function say(prompt,phrase,distractor,spec={},reply) {
         const readback=!field && steps.length>0;
@@ -58,11 +54,10 @@ function situation(id,title,airportId,startNode,freqKey,script) {
         altitudeOverride[startNode]=ft;
         return {ft,alt:ft.toLocaleString("en-US")};
       }
-      if(id==="sighted" || id==="searching") {
-        const actor=id==="searching"?traffic[2]:traffic[0];
-        initialTraffic.push({id:"on-final",nodeId:"final_2mi",model:actor[2],role:actor[3],label:actor[1]});
-      }
-      script({hear,listen,say,level,info:w.atisWord,contact});
+      const arrival=visitor||(id==="sighted"?bonanza:cherokee);
+      if(id==="sighted" || id==="searching")initialTraffic.push(trafficAt(arrival,"on-final","final_2mi"));
+      if(id==="short")initialTraffic.push(trafficAt(arrival,"arrival","final_28r"));
+      script({hear,listen,say,level,info:w.atisWord,contact,arrival});
       steps.forEach((step,i)=>step.id=id+"-"+i);
       return {startNode,startFreq:freq.freq,initialTraffic,altitudeOverride,steps};
     }});
@@ -215,9 +210,9 @@ field("unstable","Too high on final","final_30",({say})=>{
   say("On final, your approach is unstable. You’ve started a go-around. Announce it when able.",
     "going around Runway 30","full stop",{ctafGoAround:true,keywords:kw(go)});
 });
-tower("short","Departure delayed","hs_28r",({say})=>{
+tower("short","Departure delayed","hs_28r",({say,arrival})=>{
   say("At Mike, ready to depart. Call Tower holding short of Runway 28R.",
-    "holding short Runway 28R at Mike, ready for departure","lined up Runway 28R",{holdShort:"28R",keywords:kw("Ready for departure|ready|departure")},"hold short Runway 28R, landing traffic");
+    "holding short Runway 28R at Mike, ready for departure","lined up Runway 28R",{holdShort:"28R",keywords:kw("Ready for departure|ready|departure")},"hold short Runway 28R, "+arrival.short+" on final");
   say("Read back the hold instruction with the parallel designator.","hold short Runway 28R","cleared for takeoff Runway 28R",{holdShort:"28R"});
 });
 tower("lineup","One clearance at a time","hs_28r",({listen,say})=>{
@@ -247,12 +242,12 @@ tower("base","Wait for the base call","dw_mid",({listen,say})=>{
     {keywords:kw("extend|extending","base"),forbid:["turning base"]});
 });
 // The example shows one possible report. The pilot's report drives sequencing.
-for(const exampleSeen of [false,true]) tower(exampleSeen?"sighted":"searching",exampleSeen?"Bonanza on final":"Cherokee on final","dw_mid",({listen,say,contact})=>{
-  listen("You’re on downwind. Tower points out traffic on final.","traffic, "+(exampleSeen?"Bonanza":"Cherokee")+" on a two mile final, report in sight");
+for(const exampleSeen of [false,true]) tower(exampleSeen?"sighted":"searching",exampleSeen?"Bonanza on final":"Cherokee on final","dw_mid",({listen,say,contact,arrival})=>{
+  listen("You’re on downwind. Tower points out traffic on final.","traffic, "+arrival.short+" on a two mile final, report in sight");
   const prompt="Look for the aircraft on two-mile final. Report whether you can see it. A map symbol alone doesn’t count.";
   if(contact ? contact==="sighted" : exampleSeen) {
     say(prompt,"traffic in sight","traffic no factor",{trafficReport:"sequence"},
-      "number two, follow the "+(exampleSeen?"Bonanza":"Cherokee")+", Runway 28R, cleared to land");
+      "number two, follow the "+arrival.short+", Runway 28R, cleared to land");
     say("Read back the sequence, runway and landing clearance.","number two, Runway 28R, cleared to land","number one, Runway 28L",
       {...rwy,keywords:kw("number two|number 2|following|follow","cleared to land|cleared land")});
   } else {
@@ -337,6 +332,7 @@ export function drawSituation(store,scope="any") {
   }
   const meta=pick(pool);
   store.situationHistory=[...seen,meta.id];
-  return {...meta,isRandom:true,randomScope:scope,level,
-    build:(cs,w,realism,opts)=>buildEncounter(meta,cases,cs,w,{...opts,level})};
+  const title=["radio-sighted","radio-searching"].includes(meta.id)?"Traffic on final":meta.title;
+  return {...meta,title,isRandom:true,randomScope:scope,level,
+    build:(cs,w,realism,opts)=>buildEncounter(meta,cases,cs,w,{...opts,level,variedTraffic:true})};
 }

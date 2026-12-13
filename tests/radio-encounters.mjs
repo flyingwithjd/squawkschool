@@ -6,8 +6,10 @@ import {createAirport,randomWeather} from "../radio/data/airports.js";
 import {spokenExample} from "../radio/js/phraseology.js";
 import {evaluateTransmission} from "../radio/js/evaluator.js";
 import {voiceParts} from "../radio/js/voice-pack.js";
+import {visitors,arrivals} from "../radio/data/traffic.js";
 
 const failures=new Map(),lengths=[],variants=new Set();
+const heard={KSQF:new Set(),KSQR:new Set()};
 let voiceChecks=0;
 const random=Math.random;
 let seed=15;
@@ -50,7 +52,12 @@ for(const level of [undefined,"easy","medium","hard"]){
     if(s.id==="around-0")assert.equal(position,"short_fin");
     if(s.id==="continue-1")assert.deepEqual(s.replyPath,["final_28r"]);
     position=s.replyPath?.at(-1) || s.choices?.find(c=>c.correct)?.path?.at(-1) || position;
-    if(s.stageTraffic)actors=s.stageTraffic;
+    if(s.stageTraffic){
+      if(["wait-0","local-0","depart-0","occupied-0"].includes(s.id)){
+        assert.equal(s.stageTraffic[0].label,actors[0].label,s.id+" changed pilot");
+      }
+      actors=s.stageTraffic;
+    }
     for(const a of actors)assert.ok(airport.nodes[a.nodeId]);
     for(const ch of s.choices||[]) if(ch.correct){
       for(const node of ch.path)assert.ok(airport.nodes[node],node);
@@ -63,6 +70,23 @@ for(const level of [undefined,"easy","medium","hard"]){
       const actor=actors.find(a=>a.id===s.broadcast.trafficId);
       assert.equal(s.broadcast.role,actor.role);
       assert.equal(s.broadcast.speaker,actor.label);
+      const pilot=visitors.find(a=>a.call===actor.label);
+      assert.ok(s.broadcast.text.includes(pilot.spoken),s.broadcast.text);
+      assert.equal(actor.model,pilot.model);
+      heard[m.airportId].add(actor.model);
+    }
+    if(["sighted-0","searching-0","short-0"].includes(s.id)){
+      const actor=actors.find(a=>a.id===(s.id==="short-0"?"arrival":"on-final"));
+      const pilot=arrivals.find(a=>a.call===actor.label);
+      const msg=s.broadcast||s.atcReply;
+      assert.ok(msg.text.includes(pilot.short+" on"),msg.text);
+      assert.equal(actor.model,pilot.model);
+      heard[m.airportId].add(actor.model);
+    }
+    if(s.atcReply?.text.includes("follow the ")){
+      const target=actors.find(a=>a.id==="on-final");
+      const pilot=arrivals.find(a=>a.call===target.label);
+      assert.ok(s.atcReply.text.includes("follow the "+pilot.short+","),s.atcReply.text);
     }
     if(s.freqKey)assert.ok(airport.freqs[s.freqKey],m.id);
     for(const msg of [s.atcReply,s.broadcast,s.hint && {text:s.hint,role:"pilot"}].filter(Boolean)){
@@ -109,6 +133,9 @@ for(const level of [undefined,"easy","medium","hard"]){
  }else assert.equal(seen.size,situations.length);
 }
 } finally {Math.random=random}
+for(const [field,models] of Object.entries(heard)){
+  for(const a of arrivals)assert.ok(models.has(a.model),field+" never featured "+a.model);
+}
 for(const x of failures)console.log(...x);
 console.log(voiceChecks,"pattern transcripts",lengths.length,"flights",variants.size,"sequences",Math.min(...lengths),"-",Math.max(...lengths),"student calls");
 assert.equal(failures.size,0);

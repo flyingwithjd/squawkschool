@@ -1,7 +1,7 @@
-// Original exterior studies for the home banner. Coordinates in the station
+// Shared exterior geometry for the home banner and Radio. Coordinates in the station
 // tables are feet aft of the spinner, height, and distance to starboard.
 // These are display models, independent of the trainer's articulated airframe.
-import {exteriorBatches} from "./skyhawk-skin.js?v=ad2af984b6";
+import {exteriorBatches} from "./skyhawk-skin.js?v=491e7fe5cf";
 
 const {PI,sin,cos,sqrt,abs}=Math, tau=2*PI;
 const sides=[-1,1],mix=(a,b,t)=>a+(b-a)*t;
@@ -28,8 +28,27 @@ function section(rows,x,smooth=false){
 
 // Build into indexed panels and only the intentional edges. No triangulation
 // diagonals, transparent glass, textures, or independent objects per rib.
-function airframeKit(T){
-  const b={points:[],indices:[],paint:[],edges:[],colors:[]}, palette=new Map();
+function airframeKit(T,articulated=false){
+  const batch=()=>({points:[],indices:[],paint:[],edges:[],colors:[]});
+  const palette=new Map(),root=new T.Group(),attach=exteriorBatches(T);
+  const rotors=[],gear=[];
+  let b=batch();
+  // On Home these panels go into the same two draws as the fuselage. In
+  // Radio, batch each moving part in the local frame of its own hinge.
+  function moving(name,pivot,draw){
+    if(!articulated){draw();return}
+    const shell=b;
+    b=batch();
+    draw();
+    const part=new T.Group();
+    part.name=name;
+    attach(part,b);
+    for(const o of part.children)o.geometry.translate(-pivot.x,-pivot.y,-pivot.z);
+    part.position.copy(pivot);
+    root.add(part);
+    b=shell;
+    return part;
+  }
   const pt=(x,y,z=0)=>new T.Vector3(-x,y,z);
   function rgb(hex){
     if(!palette.has(hex))palette.set(hex,new T.Color(hex).toArray());
@@ -178,16 +197,19 @@ function airframeKit(T){
   function prop(x,y,z,r,n,phase=.25){
     loft([[x,.018,y-.018,y+.018],[x+.18,.28,y-.28,y+.28],[x+.55,.44,y-.44,y+.44],[x+.94,.46,y-.46,y+.46]],
       {z,steps:16,rings:[x+.7,x+.94],rails:[0,PI,.5*PI,-.5*PI]});
-    for(let i=0;i<n;i++){
-      const a=phase+i*tau/n;
-      const blade=(u,v)=>{
-        const radius=mix(.35,r,u),width=.075+.29*sin(PI*u)**.55;
-        const sweep=.19*u*u+width*(v-.5);
-        return pt(x+.72+(.5-v)*width*(.9-.78*u),y+radius*cos(a)-sweep*sin(a),z+radius*sin(a)+sweep*cos(a));
-      };
-      patch(12,1,blade,(u,v)=>u>.91?gold:navy,gold);
-      path([blade(.86,0),blade(.86,1)],ink);
-    }
+    const rotor=moving("propeller",pt(x+.72,y,z),()=>{
+      for(let i=0;i<n;i++){
+        const a=phase+i*tau/n;
+        const blade=(u,v)=>{
+          const radius=mix(.35,r,u),width=.075+.29*sin(PI*u)**.55;
+          const sweep=.19*u*u+width*(v-.5);
+          return pt(x+.72+(.5-v)*width*(.9-.78*u),y+radius*cos(a)-sweep*sin(a),z+radius*sin(a)+sweep*cos(a));
+        };
+        patch(12,1,blade,(u,v)=>u>.91?gold:navy,gold);
+        path([blade(.86,0),blade(.86,1)],ink);
+      }
+    });
+    if(rotor)rotors.push(rotor);
   }
   function inlet(x,y,z,w,h){
     const oval=(u,v)=>pt(x-.045*v,y+h*v*sin(tau*u),z+w*v*pow(cos(tau*u),.78));
@@ -232,16 +254,32 @@ function airframeKit(T){
     for(const s of sides)rod(pt(nose,y+.52),pt(nose,y-.08,s*.22),.06);
     wheel(nose,y-.08,0,.55,pants);
   }
+  // These two aircraft are shown clean in the banner. Radio needs wheels
+  // that meet the runway, and individual struts that fold into the airframe.
+  function retractable(main,track,mainY,nose,noseY,ground){
+    if(!articulated)return;
+    for(const side of [-1,0,1]){
+      const x=side?main:nose,z=side*track,r=side?.65:.48;
+      const top=pt(x,side?mainY:noseY,z),hub=pt(x,ground+r,z);
+      const part=moving("gear",top,()=>{
+        const fork=hub.clone().add(pt(0,r*.91));
+        rod(top,fork,side?.105:.09,alloy);
+        for(const sign of sides)rod(fork,hub.clone().add(pt(0,0,sign*r*.31)),.052);
+        wheel(x,hub.y,z,r,false);
+      });
+      gear.push({part,side});
+    }
+  }
   function finish(){
-    const root=new T.Group();
-    exteriorBatches(T)(root,b);
+    attach(root,b);
     return root;
   }
-  return {body,pt,rod,path,stroke,patch,loft,foil,prop,cowling,inlet,wheel,fixedGear,finish};
+  return {body,pt,rod,path,stroke,patch,loft,foil,prop,cowling,inlet,wheel,fixedGear,retractable,rotors,gear,finish};
 }
 
 // SF50. Dorsal turbofan, paired ruddervators and the shorter ventral fins.
-function vision({body,foil,loft,pt,stroke,path,patch}){
+function vision({body,foil,loft,pt,stroke,path,patch,retractable}){
+  retractable(14.3,4.51,-1.21,4.9,-2.34,-4.16);
   const hull=body([[0,.03,-1.04,-.98],[.8,1.12,-1.66,-.28],[2,1.84,-2.15,.27],
     [4,2.34,-2.56,.73],[5.4,2.57,-2.72,1.16],[7.9,2.86,-2.78,2.68],[10,2.93,-2.76,2.97],
     [13.3,2.82,-2.68,2.89],[16.5,2.45,-2.36,2.4],[19.7,1.9,-1.51,1.86],
@@ -279,15 +317,16 @@ function cirrus({body,foil,prop,cowling,fixedGear}){
   const fus=body([[.92,1.45,-.87,.78],[1.5,1.61,-1.12,.92],[4.8,1.95,-1.42,1.11],[5.87,2.03,-1.53,1.31],
     [8.45,2.17,-1.61,2.67],[10.44,2.17,-1.57,2.78],[12.5,1.99,-1.35,2.56],[15.2,1.49,-.96,1.85],
     [18,.97,-.45,1.25],[22,.53,.06,.95],[24.6,.38,.32,.83],[25.76,.08,.56,.7]],[1.31,4.84,12.96,16.24,20.78,24.41]);
-  fus.wind(5.44,8.12,.106);
-  fus.pane(8.44,11.03,.085,1.12,.26,.08);
-  fus.pane(11.34,14.65,.113,.98,.16,1.18);
+  fus.wind(5.44,8.12,.075);
+  fus.pane(8.39,11.03,.063,1.14,.33,.08);
+  fus.pane(11.34,15.05,.09,1.04,.09,1.95);
   fus.hatch([[8.17,.21],[8.45,1.24],[11.12,1.21],[11.22,-.37],[10.6,-.67],[8.38,-.67],[7.65,-.43]],10.58);
   fus.hatch([[13.26,.015],[15.34,.014],[15.21,-.65],[13.28,-.68]]);
-  fus.stripe([[1,-.21,.01],[4.6,-.27,.1],[11,-.43,.14],[15.2,-.24,.13],[19.5,.1,.25],[24.3,.62,.03]]);
-  fus.stripe([[3,-.13,.01],[9,-.18,.04],[14,-.11,.05],[20.5,.61,.024]],alloy);
+  fus.stripe([[1,-.18,.01],[4.6,-.26,.09],[11,-.49,.15],[14,-.4,.12],[18.4,.13,.36],[22.4,.96,.02]]);
+  fus.stripe([[4,-.08,.01],[10,-.25,.04],[14,-.2,.05],[19.4,.82,.018]],alloy);
   fus.aerial(13.5,.69);
-  foil([[0,6.8,5.5],[3.3,6.85,5.34],[10.73,7.47,4.05],[18.6,8.63,2.48],[19.24,9.23,1.57]],
+  // Outboard leading-edge cuff and tapered tips.
+  foil([[0,6.8,5.5],[3.3,6.85,5.34],[10.63,7.66,3.87],[10.8,7.36,4.15],[18.6,8.63,2.48],[19.24,9.23,1.57]],
     -1.23,4.9,{split:.595,ribs:11,cap:true,tip:true});
   foil([[0,20.19,5.76],[.82,21.17,4.79],[4.27,24.12,1.88]],.56,90,{fin:true,split:.14,slash:true,ribs:4});
   foil([[0,21.42,3.8],[5.78,22.67,2.3],[6.23,23,1.85]],.42,3,{split:.075,ribs:4});
@@ -329,7 +368,8 @@ function archer({body,foil,prop,cowling,rod,pt,wheel}){
 
 // DA42. Glider-like wing with upturned tips, a high T-tail and two
 // separately lofted engine pods blending into the wing. Gear retracted.
-function diamond({body,foil,loft,prop,inlet,pt,rod,stroke}){
+function diamond({body,foil,loft,prop,inlet,pt,rod,stroke,retractable}){
+  retractable(10.74,6.72,-.89,3.1,-1.19,-4.04);
   const fus=body([[0,.04,-.41,-.32],[1.22,1.19,-1.15,.49],[3.92,1.7,-1.6,.86],[6.24,1.97,-1.77,1.14],
     [9,2.07,-1.75,2.63],[11.22,2.04,-1.65,2.68],[13.5,1.8,-1.33,2.29],[16.2,1.17,-.67,1.57],
     [19,.72,-.15,1.14],[24.24,.38,.39,1.05],[26.9,.1,.62,1]],[2.91,5.54,14.92,18.61,22.95]);
@@ -403,4 +443,23 @@ export function buildDisplayPlane(T,id){
   const root=model.finish();
   root.name=id;
   return root;
+}
+
+// Animated variant for nearby traffic. Same contours and paint, no trace
+// buffers. Rotation and retraction never require a geometry rebuild.
+export function buildTrafficPlane(T,id){
+  const model=airframeKit(T,true);
+  designs[id](model);
+  const root=model.finish();
+  root.name=id;
+  const {rotors,gear}=model;
+  return {root,pose(prop,extension){
+    for(const rotor of rotors)rotor.rotation.x=prop;
+    for(const {part,side} of gear){
+      part.visible=extension>0;
+      const angle=(1-extension)*PI/2;
+      if(side)part.rotation.x=side*angle;
+      else part.rotation.z=-angle;
+    }
+  }};
 }

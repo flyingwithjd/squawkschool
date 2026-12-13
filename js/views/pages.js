@@ -1,21 +1,21 @@
-import { studyInfo, readinessRule, blindRule } from "./studyhelp.js?v=ad2af984b6";
-import { validCircuit, phases } from "../core/circuit.js?v=ad2af984b6";
-import { drawing, horizon, rose } from "./illustrations.js?v=ad2af984b6";
-import { h, esc, pct, reviewTime, toast, download, shuffle } from "../core/util.js?v=ad2af984b6";
-import { S, save, exportJSON, importJSON, reset } from "../core/store.js?v=ad2af984b6";
-import { get, nextReviewAt, blindIds } from "../core/srs.js?v=ad2af984b6";
-import { STAGES, MODULES, STAGE_CHECK, SUBJECTS } from "../../data/course.js?v=ad2af984b6";
-import { LESSONS, QUESTIONS, TOPICS, ORDER, lessonItems, secKey } from "../../data/index.js?v=ad2af984b6";
-import { stageProgress, stats, classify, topicList, dueIds, nextDue, nextLesson, weakest, nextChunk, buildQueue, lessonDone, blindList, onlyReached } from "../core/progress.js?v=ad2af984b6";
-import { session, practiceSet } from "./quiz.js?v=ad2af984b6";
-import { nextStep, pagesOf, pageIndex, pageIds, pageStats, wrapPool } from "../core/flow.js?v=ad2af984b6";
-import { blindPages, blindLesson } from "./blindlesson.js?v=ad2af984b6";
-import { G, rich } from "../core/rich.js?v=ad2af984b6";
-import { T5, dayKey } from "../core/today.js?v=ad2af984b6";
-import { ktHistory, ktDay } from "../core/kthist.js?v=ad2af984b6";
-import { reachedSet } from "../core/progress.js?v=ad2af984b6";
-import { recommendedReading, stageReading, BOOKS } from "../core/reading.js?v=ad2af984b6";
-import { mountViz } from "../viz/index.js?v=ad2af984b6";
+import { studyInfo, readinessRule, blindRule } from "./studyhelp.js?v=491e7fe5cf";
+import { validCircuit, phases } from "../core/circuit.js?v=491e7fe5cf";
+import { drawing, horizon, rose } from "./illustrations.js?v=491e7fe5cf";
+import { h, esc, pct, reviewTime, toast, download, shuffle } from "../core/util.js?v=491e7fe5cf";
+import { S, save, exportJSON, importJSON, reset } from "../core/store.js?v=491e7fe5cf";
+import { get, nextReviewAt, blindIds } from "../core/srs.js?v=491e7fe5cf";
+import { STAGES, MODULES, STAGE_CHECK, SUBJECTS } from "../../data/course.js?v=491e7fe5cf";
+import { LESSONS, QUESTIONS, TOPICS, ORDER, lessonItems, secKey } from "../../data/index.js?v=491e7fe5cf";
+import { stageProgress, stats, classify, topicList, dueIds, nextDue, nextLesson, weakest, nextChunk, buildQueue, lessonDone, blindList, onlyReached } from "../core/progress.js?v=491e7fe5cf";
+import { session, practiceSet } from "./quiz.js?v=491e7fe5cf";
+import { nextStep, pagesOf, pageIndex, pageIds, pageStats, wrapPool } from "../core/flow.js?v=491e7fe5cf";
+import { blindPages, blindLesson } from "./blindlesson.js?v=491e7fe5cf";
+import { G, rich } from "../core/rich.js?v=491e7fe5cf";
+import { T5, dayKey } from "../core/today.js?v=491e7fe5cf";
+import { ktHistory, ktDay } from "../core/kthist.js?v=491e7fe5cf";
+import { reachedSet } from "../core/progress.js?v=491e7fe5cf";
+import { recommendedReading, stageReading, BOOKS } from "../core/reading.js?v=491e7fe5cf";
+import { mountViz } from "../viz/index.js?v=491e7fe5cf";
 const page = (host) => { const p = h("div", { class: "page" }); host.append(p); return p; };
 const meter = (x, big) => `<div class="meter${big ? " big" : ""}"><i style="width:${x * 100}%"></i></div>`;
 const stageLessons = (s) => [...s.ground, ...s.flight].flatMap((id) => [id, ...((LESSONS[id] && LESSONS[id].includes) || [])]);
@@ -85,7 +85,7 @@ function finishHome(p){
   const display=p.querySelector(".home-flight");
   display.insertAdjacentHTML("beforeend",`<div class="hero172-slot">${horizon()}${rose()}</div>`);
   const slot=display.querySelector(".hero172-slot");
-  import("./hero172.js?v=ad2af984b6").then(m=>{if(slot.isConnected)m.mountHero172(slot)});
+  import("./hero172.js?v=491e7fe5cf").then(m=>{if(slot.isConnected)m.mountHero172(slot)});
   const lab=S().lab;
   const count=validCircuit(lab) ? lab.answers.filter(Number.isInteger).length : 0;
   const card=(href,key,title,copy)=>`<a href="${href}" class="home-card">${drawing(key)}<div><h3>${title}</h3><p>${copy}</p></div><span aria-hidden="true">↗</span></a>`;
@@ -102,7 +102,7 @@ function todayQueue() { const ready = blindList({ ready: true }), due = dueIds()
   const fresh = pool.filter((id) => !get(id) || !get(id).n);
   return [...new Set([...ready, ...due, ...shuffle(fresh)])].slice(0, T5.GOAL); }
 // Scenario of the day: one scenario card per day, picked from lessons you've opened (any lesson if none yet). Same pick all day.
-async function scenOfDay() { const { SCEN } = await import("../../data/scenarios.js?v=ad2af984b6");
+async function scenOfDay() { const { SCEN } = await import("../../data/scenarios.js?v=491e7fe5cf");
   const R = reachedSet(), seen = new Set([...R].map((k) => k.split("/")[0]));
   let pool = Object.entries(SCEN).filter(([l]) => seen.has(l)); if (!pool.length) pool = Object.entries(SCEN);
   const all = pool.flatMap(([l, a]) => a.map((s) => ({ l, s }))); if (!all.length) return null;
@@ -331,7 +331,7 @@ export function tools(host) {
     </div>
   </div>${foot()}`;
 }
-export { sim, check } from "./checks.js?v=ad2af984b6";
+export { sim, check } from "./checks.js?v=491e7fe5cf";
 export function glossary(host, focus) { const p = page(host); const keys = Object.keys(G).sort(); const slug = (k) => k.replace(/\s+/g, "-");
   p.innerHTML = `<section class="hero"><span class="label">Glossary</span><h1>Terms, plainly</h1><p>Every underlined term in a lesson opens its definition. Airspeed symbols like V<sub>FE</sub> are explained with the dial in <a href="#/lesson/vs1">V-speeds</a>.</p></section>`;
   const inp = h("input", { type: "search", placeholder: "Search terms and definitions", "aria-label": "Search terms and definitions" }); p.append(h("div", { class: "field", style: "max-width:28rem" }, inp)); const list = h("div", { class: "mt" }); p.append(list);
@@ -358,4 +358,4 @@ export function about(host) { const p = page(host);
   <p>Citations name the chapter, section or regulation. Procedures are marked to confirm with your instructor and your aircraft's POH, because flight schools and airplanes differ.</p>
   <h4>Software and fonts</h4><ul><li>three.js r181, MIT License</li><li>GSAP 3.14, GreenSock Standard "No Charge" License (vendored, not loaded in this build)</li><li>Inter and IBM Plex Mono, SIL Open Font License 1.1</li></ul><p>License texts are in the LICENSES folder.</p>
   <h4>Not affiliated</h4><p>Squawk School is an independent study aid. Not affiliated with or endorsed by the FAA or Textron Aviation. Cessna and Skyhawk are trademarks of their owner.</p></div>`; }
-export { coverage, presolo } from "./checks.js?v=ad2af984b6";
+export { coverage, presolo } from "./checks.js?v=491e7fe5cf";

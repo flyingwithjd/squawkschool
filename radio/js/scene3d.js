@@ -1,9 +1,10 @@
-import {paceFlight,pathTools} from "./motion.js?v=ad2af984b6";
-import {pavement} from "./pavement.js?v=ad2af984b6";
-import {populateValley} from "./valley.js?v=ad2af984b6";
+import {paceFlight,pathTools} from "./motion.js?v=491e7fe5cf";
+import {pavement} from "./pavement.js?v=491e7fe5cf";
+import {populateValley} from "./valley.js?v=491e7fe5cf";
 // One follow camera tracks the student and nearby radio traffic.
 import * as THREE from "three";
-import { buildAircraftModel } from "./aircraft-models.js?v=ad2af984b6";
+import {trafficModel} from "../data/traffic.js?v=491e7fe5cf";
+import { buildAircraftModel } from "./aircraft-models.js?v=491e7fe5cf";
 
 const BG = 0x0a0b0e;
 // Dusk palette (Squawk School Dark Ink). Fog colour = the horizon haze so the ground, the
@@ -55,15 +56,6 @@ function clamp(v, lo, hi) {
 function smootherstep(t) {
   const x = clamp(t, 0, 1);
   return x * x * x * (x * (x * 6 - 15) + 10);
-}
-
-function inferModelKind(label = "") {
-  const s = String(label).toLowerCase();
-  if (/express|horizon|southwest|citation|lear|jet|embraer|crj|boeing/.test(s)) return "jet";
-  if (/bonanza|v35/.test(s)) return "bonanza";
-  if (/cub|pa18|j3/.test(s)) return "cub";
-  if (/cherokee|pa28|archer|warrior|mooney|cirrus|da40/.test(s)) return "lowwing";
-  return "c172";
 }
 
 function makeCanvasTexture(w, h, drawFn) {
@@ -1237,8 +1229,7 @@ export function createAirportScene(container, airport, weather = null) {
     {
       if (t.id) removeTraffic(t.id);
       const pose = resolveNodeOrPose(t);
-      const kind = /express|horizon|airbus|boeing/i.test(t.label) ? "airliner"
-        : /mooney/i.test(t.label) ? "mooney" : t.model || inferModelKind(t.label);
+      const kind = trafficModel(t);
       const transport=kind==="airliner" || kind==="widebody" || kind==="jet";
       const model = buildAircraftModel(THREE, kind, glows, { isPlayer: false, accentHex: t.accentHex });
       const wrap = new THREE.Group();
@@ -1285,6 +1276,7 @@ export function createAirportScene(container, airport, weather = null) {
         role: t.role || null,
         label: t.label || "",
         kind,
+        transport,
         model,
         wrap,
         labelSprite,
@@ -1788,7 +1780,7 @@ export function createAirportScene(container, airport, weather = null) {
         const d = camPos.distanceTo(tr.wrap.position);
         const k = clamp(d / 95, 0.7, 9);
         tr.labelSprite.scale.set(11.5 * k, 2.2 * k, 1);
-        tr.labelSprite.position.y = (tr.model.span>10 ? 10.5 : 5.4) + (k - 1) * 1.4;
+        tr.labelSprite.position.y = (tr.transport ? 10.5 : 5.4) + (k - 1) * 1.4;
         // While it's talking, the on-screen card names it, so the 3D tag steps aside.
         tr.labelSprite.visible = d<600 && !(speakerFocus && speakerFocus.traffic === tr);
       }
@@ -1804,7 +1796,11 @@ export function createAirportScene(container, airport, weather = null) {
         applyAircraftTransform(tr.wrap,tr.state);
       }
       tr.state.flap=flaps(tr.state,dt);
-      tr.model.pose({gearDown:tr.state.y<45,prop:tr.state.propAngle,flap:tr.state.flap,ail:clamp(tr.state.bank*.018,-.35,.35),elev:tr.state.pitch*.024});
+      tr.model.pose({
+        gearDown:tr.state.y<45,altitude:tr.state.y,extension:1-smootherstep((tr.state.y-34)/8),
+        prop:tr.state.propAngle,flap:tr.state.flap,
+        ail:clamp(tr.state.bank*.018,-.35,.35),elev:tr.state.pitch*.024,
+      });
       if (tr.model.lights) {
         tr.model.lights.beacon.material.opacity = 0.25 + 0.75 * Math.pow(Math.max(0, Math.sin(tSec * 4.2 + i * 1.1)), 4);
         const sc = (tSec + i * 0.37) % 1.35;
@@ -1868,13 +1864,15 @@ export function createAirportScene(container, airport, weather = null) {
         );
         targetCamLook.set(tp.x, tp.y + 1, tp.z);
       } else if (speakerFocus.type === "traffic" && speakerFocus.traffic) {
-        const ts = speakerFocus.traffic.state;
-        // Broadside three-quarter view, scaled to the span of the speaker.
-        const framing=speakerFocus.traffic.model.span/8.7;
-        const axis=hdgToVec(ts.hdg-53);
-        const radius=framing*Math.max(17,16/camera.aspect);
+        const {state:ts,model,kind,transport}=speakerFocus.traffic;
+        // Show the twin's engines and the Cirrus canopy from ahead, the
+        // Vision Jet's engine and the other aircraft from the rear quarter.
+        const framing=model.span/8.7;
+        const angle=kind==="da42"?149:kind==="sr22"?127:53;
+        const axis=hdgToVec(ts.hdg-angle);
+        const radius=framing*(transport?Math.max(17,16/camera.aspect):Math.max(13.3,13/camera.aspect));
         targetCamPos.set(ts.x-axis.x*radius,ts.y+1.1*framing+radius*.29,ts.z-axis.z*radius);
-        targetCamLook.set(ts.x,ts.y+1.1*framing,ts.z).addScaledVector(hdgToVec(ts.hdg),radius*.07);
+        targetCamLook.set(ts.x,ts.y+1.1*framing,ts.z).addScaledVector(hdgToVec(ts.hdg),radius*.018);
       }
     } else {
       const dir=hdgToVec(state.hdg);

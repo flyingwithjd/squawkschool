@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {statSync} from "node:fs";
 import {marius} from "../radio/data/marius.js";
 import {pickAmbientChatter} from "../radio/data/missions.js";
+import {visitors,localTraffic,arrivals} from "../radio/data/traffic.js";
 import {assignControllers,controllerClip,controllers} from "../radio/js/controller-voices.js";
 import {voiceParts,pilotVoices} from "../radio/js/voice-pack.js";
 
@@ -38,13 +39,31 @@ for(const id of voices){
     assert.deepEqual(voiceParts(other,role,"af_bella",id),voiceParts(other,role,"af_bella"));
   }
 }
-for(const role of ["ground","tower"]){
-  const msg=pickAmbientChatter("KSQR",role);
-  assert.equal(msg.voiceRole||msg.role,role);
-  const ids=voiceParts(msg.tts,role,undefined,"jane");
-  assert.ok(ids?.length && ids.every(id=>id.startsWith("c1-jane-")));
+for(const role of ["ground","tower","ctaf"]){
+  const field=role==="ctaf";
+  for(const actor of role==="ground"?visitors:localTraffic){
+    const exclude=visitors.filter(a=>a!==actor).map(a=>a.call);
+    const msg=pickAmbientChatter(field?"KSQF":"KSQR",role,exclude);
+    assert.equal(msg.voiceRole||msg.role,field?actor.role:role);
+    assert.equal(msg.spawn.id,msg.trafficId);
+    assert.equal(msg.spawn.model,actor.model);
+    assert.equal(msg.spawn.label,actor.call);
+    assert.ok(msg.tts.includes(actor.spoken));
+    const ids=voiceParts(msg.tts,msg.voiceRole||role,undefined,"jane");
+    assert.ok(ids?.length,msg.tts);
+    if(!field)assert.ok(ids.every(id=>id.startsWith("c1-jane-")),msg.tts);
+  }
 }
-assert.match(pickAmbientChatter("KSQF","ctaf").voiceRole,/^traffic/);
+for(const {short} of arrivals){
+  for(const call of [
+    "hold short Runway 28 Right, "+short+" on final",
+    "traffic, "+short+" on a two mile final, report in sight",
+    "number two, follow the "+short+", Runway 28 Right, cleared to land"
+  ]){
+    const ids=voiceParts("Skyhawk five seven five Yankee, "+call+".","tower",undefined,"jane");
+    assert.ok(ids?.length && ids.every(id=>id.startsWith("c1-jane-")),call);
+  }
+}
 const files=new Set();
 for(const voice of voices)for(const phraseId of Object.values(marius)){
   const id=controllerClip(voice,phraseId);

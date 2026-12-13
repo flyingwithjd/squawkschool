@@ -1,9 +1,10 @@
-import {departureInfo,departureHandoff,approachCode,approachTransfer,approachCheckIn,towerAtis,afterLanding} from "./regional.js?v=ad2af984b6";
-import {airspaceMissions,normalPattern,enroute} from "./airspace.js?v=ad2af984b6";
+import {cherokee,mooney,vision,visitors,localTraffic,trafficAt,pickTraffic} from "./traffic.js?v=491e7fe5cf";
+import {departureInfo,departureHandoff,approachCode,approachTransfer,approachCheckIn,towerAtis,afterLanding} from "./regional.js?v=491e7fe5cf";
+import {airspaceMissions,normalPattern,enroute} from "./airspace.js?v=491e7fe5cf";
 // 9 Generic Aviation Radio Missions + Dynamic Random Flight Generator.
 // - 5 Towered Class C missions at KSQR (Squawk Regional, Squawk Regional ID)
 // - 4 Non-Towered CTAF missions at KSQF (Squawk Field Airport, Squawk Field ID — Right Traffic Rwy 30!)
-// Every traffic aircraft uses a real high-poly 3D model (c172, bonanza, lowwing, cub, jet) positioned at an
+// Every traffic aircraft uses a 3D model matching its radio identity positioned at an
 // actual airport node, and choreographed `trafficMoves` animate them landing, rolling out, and clearing runways
 // BEFORE they ever announce "clear of the runway"!
 
@@ -11,7 +12,7 @@ import {
   speakRunway,
   speakFreq,
   speakAltimeter,
-} from "../js/callsign.js?v=ad2af984b6";
+} from "../js/callsign.js?v=491e7fe5cf";
 
 function wrongAtisWord(currentWord) {
   const pool = ["Alfa", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Kilo", "Mike", "Romeo", "Tango"];
@@ -447,7 +448,7 @@ export const MISSION_CATALOG = [
         startNode: "ramp",
         startFreq: "127.4",
         initialTraffic: [
-          { id: "boi-jet1", nodeId: "twy_a_c", model: "jet", label: "Express 412" },
+          { id: "boi-jet1", nodeId: "twy_a_c", model: "airliner", label: "Express 412" },
         ],
         steps: [
           towerAtis(w),
@@ -672,7 +673,7 @@ export const MISSION_CATALOG = [
         startFreq: "127.4",
         initialTraffic: [
           // High-poly Express regional jet on 2-mile final for Runway 28R!
-          { id: "sw412", nodeId: "final_2mi", model: "jet", role: "traffic1", label: "Express 412" },
+          { id: "sw412", nodeId: "final_2mi", model: "airliner", role: "traffic1", label: "Express 412" },
         ],
         steps: [
           towerAtis(w),
@@ -959,7 +960,7 @@ export const MISSION_CATALOG = [
         startFreq: "127.4",
         initialTraffic: [
           // High-poly low-wing Cherokee on 2-mile final for Runway 28R!
-          { id: "ch412", nodeId: "final_2mi", model: "lowwing", role: "traffic1", label: "Cherokee 412M" },
+          trafficAt(cherokee,"ch412","final_2mi"),
         ],
         steps: [
           towerAtis(w),
@@ -1377,8 +1378,8 @@ export const MISSION_CATALOG = [
         startNode: "outside",
         startFreq: "127.4",
         initialTraffic: [
-          { id: "m77x", nodeId: "dw_mid", model: "lowwing", label: "Mooney 77X" },
-          { id: "sw901", nodeId: "final_2mi", model: "jet", label: "Express 901" },
+          trafficAt(mooney,"m77x","dw_mid"),
+          { id: "sw901", nodeId: "final_2mi", model: "airliner", label: "Express 901" },
         ],
         steps: [
           towerAtis(w),
@@ -2100,36 +2101,19 @@ export const MISSION_CATALOG = [
 
 // ==================== MULTI-VOICE TRAFFIC & RANDOM FLIGHT GENERATOR ====================
 
-const TRAFFIC_ACTORS = [
-  { id: "tr-cherokee", call: "Cherokee 412M", spoken: "Cherokee four one two mike", short: "Cherokee", model: "lowwing", role: "traffic1" },
-  { id: "tr-bonanza",  call: "Bonanza 88B",   spoken: "Bonanza eight eight bravo",  short: "Bonanza",  model: "bonanza", role: "traffic2" },
-  { id: "tr-skyhawk",  call: "Skyhawk 509K",  spoken: "Skyhawk five zero niner kilo", short: "Skyhawk", model: "c172",   role: "traffic3" },
-  { id: "tr-mooney",   call: "Mooney 77X",    spoken: "Mooney seven seven x-ray",   short: "Mooney",   model: "lowwing", role: "traffic1" },
-  { id: "tr-cub",      call: "Yellow Cub",    spoken: "yellow Cub",                 short: "Cub",      model: "cub",     role: "traffic2" },
-];
-
 const JET_ACTORS = [
-  { id: "tr-sw",  call: "Express 412",  spoken: "Express four twelve",  short: "Express jet", model: "jet", role: "traffic1" },
-  { id: "tr-qxe", call: "Express 845",  spoken: "Express eight forty five", short: "Horizon jet", model: "jet", role: "traffic2" },
+  vision,
+  { id: "tr-sw",  call: "Express 412",  spoken: "Express four twelve",  short: "Express jet", model: "airliner", role: "traffic1" },
+  { id: "tr-qxe", call: "Express 845",  spoken: "Express eight forty five", short: "Express jet", model: "airliner", role: "traffic2" },
   { id: "tr-cit", call: "Citation 92C", spoken: "Citation niner two charlie", short: "Citation", model: "jet", role: "traffic3" },
 ];
-
-function pickDistinct(arr, n = 2) {
-  const copy = [...arr];
-  const out = [];
-  while (out.length < n && copy.length) {
-    out.push(copy.splice(Math.floor(Math.random() * copy.length), 1)[0]);
-  }
-  return out;
-}
 
 // Background radio calls from other pilots during "real" pace flights. Every aircraft heard here is
 // also put into the 3D scene and onto the GPS (the `spawn` block) at the position the call states,
 // so you can find it and plan around it.
 export function pickAmbientChatter(airportId, freqKey, excludeLabels = []) {
-  const pool = TRAFFIC_ACTORS.filter((a) => !excludeLabels.includes(a.call));
-  if (!pool.length) return null;
-  const actor = pool[Math.floor(Math.random() * pool.length)];
+  const actor=pickTraffic(freqKey==="ground"?visitors:localTraffic,excludeLabels);
+  if(!actor)return null;
   const trafficId = `amb-${actor.id}`;
   // The controller addresses the traffic on Ground and Tower. On CTAF the pilot speaks.
   const base = { trafficId };
@@ -2172,8 +2156,9 @@ export function pickAmbientChatter(airportId, freqKey, excludeLabels = []) {
 
 export function generateRandomMission(scope = "any") {
   const pickKind = scope === "towered" ? "towered" : scope === "nontowered" ? "nontowered" : Math.random() < 0.5 ? "towered" : "nontowered";
-  const [actorA, actorB] = pickDistinct(TRAFFIC_ACTORS, 2);
-  const [jetA] = pickDistinct(JET_ACTORS, 1);
+  const actorA=pickTraffic(visitors);
+  const actorB=pickTraffic(localTraffic.filter(a=>a.role!==actorA.role));
+  const jetA=pickTraffic(JET_ACTORS);
   const id = `rand-${pickKind}-${Date.now().toString(36)}`;
 
   if (pickKind === "towered") {
@@ -2233,7 +2218,7 @@ export function generateRandomMission(scope = "any") {
                   ? `${gndCall}, Squawk Ground, Runway 28 Left, taxi via Bravo, Foxtrot, hold short of Runway 28 Right — ${jetA.short} on final.`
                   : `${gndCall}, Squawk Ground, Runway 28 Right, taxi via Bravo.`,
                 tts: doHoldShort
-                  ? `${gndTts}, Squawk Ground, runway two eight left, taxi via bravo, foxtrot, hold short of runway two eight right.`
+                  ? `${gndTts}, Squawk Ground, runway two eight left, taxi via bravo, foxtrot, hold short of runway two eight right. ${jetA.short} on final.`
                   : `${gndTts}, Squawk Ground, runway two eight right, taxi via bravo.`,
                 setsAbbrev: true,
               },
@@ -2282,7 +2267,7 @@ export function generateRandomMission(scope = "any") {
                   role: "ground",
                   speaker: "Squawk Ground · 121.7",
                   text: `${gndCall}, ${jetA.short} is clear — cross Runway 28 Right at Foxtrot, Alpha to 28 Left, Tower eighteen-one.`,
-                  tts: `${gndTts}, cross runway two eight right at foxtrot, alfa to two eight left, contact tower eighteen one.`,
+                  tts: `${gndTts}, ${jetA.short} is clear, cross runway two eight right at foxtrot, alfa to two eight left, contact tower eighteen one.`,
                 },
               },
               {
@@ -2378,7 +2363,7 @@ export function generateRandomMission(scope = "any") {
             startNode: "ramp",
             startFreq: "127.4",
             initialTraffic: [
-              { id: jetA.id, nodeId: "final_2mi", model: "jet", role: jetA.role, label: jetA.call },
+              trafficAt(jetA,jetA.id,"final_2mi"),
             ],
             steps,
           };
@@ -2411,7 +2396,7 @@ export function generateRandomMission(scope = "any") {
           startFreq: "127.4",
           altitudeOverride: { outside: inboundAlt },
           initialTraffic: [
-            { id: actorA.id, nodeId: "final_2mi", model: actorA.model, role: actorA.role, label: actorA.call },
+            trafficAt(actorA,actorA.id,"final_2mi"),
           ],
           steps: [
             towerAtis(w),
@@ -2596,8 +2581,8 @@ export function generateRandomMission(scope = "any") {
         startFreq: "122.8",
         altitudeOverride: { inbound_ne: inboundAlt },
         initialTraffic: [
-          { id: actorA.id, nodeId: "final_3mi", model: actorA.model, role: actorA.role, label: actorA.call },
-          { id: actorB.id, nodeId: "cross_30", model: actorB.model, role: actorB.role, label: actorB.call },
+          trafficAt(actorA,actorA.id,"final_3mi"),
+          trafficAt(actorB,actorB.id,"cross_30"),
         ],
         steps: [
           {

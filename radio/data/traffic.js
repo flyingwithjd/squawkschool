@@ -1,0 +1,55 @@
+// One identity follows an aircraft through the script, voice pack, traffic
+// tracks and both displays. Keep the registration separate from runway text.
+import {spellString} from "../js/callsign.js?v=491e7fe5cf";
+
+function pilot(id,short,tail,model,role){
+  return {id:"tr-"+id,short,model,role,call:short+" "+tail,
+    spoken:short+" "+spellString(tail,{tts:true}).toLowerCase()};
+}
+export const cherokee=pilot("cherokee","Cherokee","412M","pa28","traffic1");
+export const bonanza=pilot("bonanza","Bonanza","88B","bonanza","traffic2");
+export const skyhawk=pilot("skyhawk","Skyhawk","509K","c172","traffic3");
+export const mooney=pilot("mooney","Mooney","77X","mooney","traffic1");
+export const cub={id:"tr-cub",short:"Cub",model:"cub",role:"traffic2",call:"Yellow Cub",spoken:"yellow Cub"};
+export const cirrus=pilot("cirrus","Cirrus","62S","sr22","traffic2");
+export const twin=pilot("diamond","Twin Star","36D","da42","traffic1");
+export const pitts=pilot("pitts","Pitts","53P","s2c","traffic3");
+export const vision=pilot("vision","Vision Jet","82V","sf50","traffic2");
+
+// Keep faster straight-in arrivals separate from local pattern traffic.
+export const patternTraffic=[bonanza,skyhawk,cherokee,cirrus,twin,pitts];
+export const arrivals=[cherokee,bonanza,cirrus,twin,vision,pitts];
+export const localTraffic=[...patternTraffic,mooney,cub];
+export const visitors=[...localTraffic,vision];
+export const trafficBanks={traffic1:"cherokee",traffic2:"bonanza",traffic3:"skyhawk"};
+
+export function trafficAt(actor,id,nodeId){
+  return {id,nodeId,model:actor.model,role:actor.role,label:actor.call};
+}
+export function pickTraffic(pool,exclude=[]){
+  const available=pool.filter(a=>!exclude.includes(a.call));
+  return available[Math.floor(Math.random()*available.length)];
+}
+
+// Older saved flights can carry generic "lowwing" and "jet" hints.
+// Prefer a specific aircraft name, with the model key for abbreviated tags.
+const aliases=[
+  [/\b(?:vision\s*jet|cirrus\s*jet|sf[ -]?50)\b/i,"sf50"],
+  [/\b(?:da[ -]?42|twin\s*star|diamond twin)\b/i,"da42"],
+  [/\b(?:pitts|s[ -]?2c)\b/i,"s2c"],
+  [/\b(?:cherokee|archer|warrior|pa[ -]?28(?:-\d+)?)\b/i,"pa28"],
+  [/\b(?:cirrus|sr[ -]?22t?)\b/i,"sr22"],
+  [/\b(?:skyhawk|c[ -]?172s?)\b/i,"c172"],
+  [/\b(?:mooney|m20)\b/i,"mooney"],
+  [/\b(?:bonanza|v35)\b/i,"bonanza"],
+  [/\b(?:cub|pa[ -]?18|j[ -]?3)\b/i,"cub"],
+  [/\b(?:express|horizon|southwest|airbus|boeing|embraer|crj)\b/i,"airliner"],
+  [/\b(?:citation|learjet|lear)\b/i,"jet"],
+];
+export function trafficModel({label="",model,kind}){
+  const hint=model||kind;
+  if(hint==="widebody")return hint;
+  return visitors.find(a=>a.call===label)?.model
+    || aliases.find(([re])=>re.test(label))?.[1]
+    || hint || (/\bjet\b/i.test(label)?"jet":/\bda[ -]?40\b/i.test(label)?"lowwing":"c172");
+}

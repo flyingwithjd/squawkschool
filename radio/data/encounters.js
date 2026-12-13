@@ -1,6 +1,7 @@
 // Each random draw keeps its original teaching objective, but places it in a
 // longer sequence. The flight seed fixes the choices for Restart lesson.
-import {AIRPORTS} from "./airports.js?v=ad2af984b6";
+import {AIRPORTS} from "./airports.js?v=491e7fe5cf";
+import {arrivals,pickTraffic,visitors} from "./traffic.js?v=491e7fe5cf";
 const pick=list=>list[Math.floor(Math.random()*list.length)];
 const check=(...keys)=>keys.map(k=>({label:k.split("|")[0],any:k.split("|"),critical:true}));
 const right={runway:"28R",runwayCritical:true};
@@ -14,9 +15,14 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
   const easy=options?.level==="easy",hard=options?.level==="hard";
   let position;
   const push=(...steps)=>run.steps.push(...steps);
-  function part(name,start=false) {
+  const seenTraffic=[cs.displayFull];
+  function part(name,start=false,visitor) {
     const meta=cases.find(m=>m.id==="radio-"+name);
-    const scene=meta.build(cs,weather,undefined,options);
+    if(options?.variedTraffic && ["short","sighted","searching"].includes(name)){
+      visitor=pickTraffic(arrivals,seenTraffic);
+    }
+    const scene=meta.build(cs,weather,undefined,{...options,visitor,excludeTraffic:seenTraffic});
+    for(const a of scene.initialTraffic)seenTraffic.push(a.label);
     if(start) {
       run.startNode=position=scene.startNode;
       run.startFreq=scene.startFreq;
@@ -56,20 +62,12 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
       "Turn onto the runway","Check final and base before entering. A taxi announcement does not reserve the runway.",
       [{id:"visitor",path:["dw_30_ext","base_30","final_30","short_fin"],durationMs:5600}]);
     // Keep the same arrival in view and on frequency through landing.
-    const arriving=run.initialTraffic[0];
-    const identity=run.steps[0].broadcast.text.split(", ")[1];
-    function sameTraffic(scene,node) {
-      const listen=scene.steps[0];
-      listen.stageTraffic=[{...arriving,nodeId:node}];
-      listen.broadcast.speaker=arriving.label;
-      listen.broadcast.role=arriving.role;
-      listen.broadcast.text=listen.broadcast.text.replace(/traffic, [^,]+,/,"traffic, "+identity+",");
-    }
-    sameTraffic(part("wait"),"short_fin");
+    const arriving=visitors.find(a=>a.call===run.initialTraffic[0].label);
+    part("wait",false,arriving);
     move("A landing aircraft is crossing the threshold. What will you do?","Wait until it clears",[position],
       "Line up behind it","Stay behind the line until the landing traffic is clear.",
       [{id:"visitor",path:["rwy_30_td","rwy_30_mid","rwy_30_ex","clear_mid"],durationMs:4200}]);
-    sameTraffic(part(local?"local":"depart"),"clear_mid");
+    part(local?"local":"depart",false,arriving);
     move("You have checked the approach and runway again.","Depart Runway 30",["rwy_30_lu","rwy_30_mid","upwind_30","cross_30",local?"dw_30":"dep_ne"]);
     if(local) {
       report("right downwind");
@@ -159,12 +157,8 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
     report("final",", full stop");
     const go=key==="occupied"||(key!=="clear"&&Math.random()<.4);
     if(go){
-      const prior=run.steps.findLast(s=>s.broadcast);
-      const blocked=part("occupied").steps[0];
-      blocked.stageTraffic=prior.stageTraffic.map(a=>({...a,nodeId:"rwy_30_mid"}));
-      blocked.broadcast.speaker=prior.broadcast.speaker;
-      blocked.broadcast.role=prior.broadcast.role;
-      blocked.broadcast.text=prior.broadcast.text.split(", ").slice(0,2).join(", ")+", still on Runway 30, Squawk Field.";
+      const prior=run.steps.findLast(s=>s.stageTraffic).stageTraffic[0];
+      part("occupied",false,visitors.find(a=>a.call===prior.label));
       move("Continue the go-around and rejoin when safe.","Climb and rejoin right traffic",["low_30","upwind_30","cross_30","dw_30"],"Land behind the traffic","The runway is occupied.");
       report("right downwind");
       if(hard && Math.random()<.55)fieldFinish("land",[
@@ -223,8 +217,7 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
         {holdShort:"28R",keywords:check("Ready for departure|ready|departure")},"lined up Runway 28R");
       part("blocked");
     }else {
-      const short=part("short");
-      short.steps[0].stageTraffic=[{id:"arrival",label:"Cherokee 412M",model:"lowwing",nodeId:"final_28r"}];
+      part("short");
       move("An arrival is landing on your runway.","Stay behind the line",[position],"Enter the runway",
         "Remain short until Tower issues a new instruction.",
         [{id:"arrival",path:["short_fin","rwy_28r_td","rwy_28r_md","rwy_28r_ex","clear_f"],removeOnDone:true}]);

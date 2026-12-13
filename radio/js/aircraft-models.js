@@ -3,7 +3,8 @@
 //   +X = nose forward, +Y = up (ground y = 0), +Z = right wing.
 // Piston singles, a rear-engine business jet and two underwing-engine transports.
 
-import { buildPlane, FT_SPAN } from "../../js/viz/c172-model.js?v=ad2af984b6";
+import {buildTrafficPlane} from "../../js/viz/display-fleet.js?v=491e7fe5cf";
+import { buildPlane, FT_SPAN } from "../../js/viz/c172-model.js?v=491e7fe5cf";
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -750,6 +751,42 @@ function buildJetModel(THREE, glows, opts = {}) {
   };
 }
 
+// Home geometry is in feet aft of the nose. Centre it on the wing and
+// translate the wheel contact plane to y=0 in the same units as the Skyhawk.
+// Light locations stay in aircraft coordinates so they pitch with the Pitts.
+const fleetMounts={
+  pa28:{center:9.2,height:3.84,wing:[8.35,.7,17.75],tail:[23.75,1.32],beacon:[22.3,3.53],nose:[1.1,-.55]},
+  sr22:{center:9,height:4.09,wing:[9.4,.44,19.17],tail:[25.68,1.16],beacon:[24.42,4.84],nose:[1,-.5]},
+  sf50:{center:14.1,height:4.16,wing:[16.15,.16,19.35],tail:[27.99,1.36],beacon:[14.52,2.91],nose:[2.19,-1.96]},
+  da42:{center:10.72,height:4.04,wing:[12.32,2.02,22.27],tail:[27.91,7.11],beacon:[25.49,6.99],nose:[1.87,-1.26]},
+  s2c:{center:5.35,height:3.97,wing:[4.13,3.15,10],tail:[17.58,1.52],beacon:[15.83,4],nose:[1,-.61]},
+};
+function fleetAircraft(T,kind,glows,opts){
+  const mount=fleetMounts[kind],scale=opts.scale??.24;
+  const root=new T.Group(),frame=new T.Group(),plane=buildTrafficPlane(T,kind);
+  root.add(frame);
+  frame.add(plane.root);
+  frame.scale.setScalar(scale);
+  const {center,height,wing,tail,beacon,nose}=mount;
+  frame.position.set(center*scale,height*scale,0);
+  const lights=addFaaLights(T,frame,glows,{
+    wingX:-wing[0],wingY:wing[1],wingZ:wing[2],tailX:-tail[0],tailY:tail[1],
+    noseX:-nose[0],noseY:nose[1],scale:1/.24
+  });
+  lights.beacon.position.set(-beacon[0],beacon[1],0);
+  function pose({prop=0,gearDown=true,extension=gearDown?1:0,altitude=0}={}){
+    plane.pose(prop,extension);
+    if(kind==="s2c"){
+      // Settle onto the tailwheel around the main axle on rollout.
+      const angle=.2315*(1-clamp(altitude/2.5,0,1));
+      frame.rotation.z=angle;
+      frame.position.y=scale*(.52+3.45*Math.cos(angle)+3.88*Math.sin(angle));
+    }
+  }
+  pose();
+  return {root,lights,span:wing[2]*2*scale,pose};
+}
+
 function assemble(THREE, kind = "c172", glows, opts = {}) {
   switch (kind) {
     case "airliner":
@@ -758,7 +795,6 @@ function assemble(THREE, kind = "c172", glows, opts = {}) {
     case "bonanza":
       return buildLowWingModel(THREE, glows, { ...opts, vTail: true });
     case "lowwing":
-    case "cherokee":
     case "mooney":
       return buildLowWingModel(THREE, glows, { ...opts, mooney:kind==="mooney", vTail: false });
     case "cub":
@@ -901,6 +937,8 @@ function batchPanels(T,root){
 }
 
 export function buildAircraftModel(T,kind="c172",glows,options={}){
+  if(kind==="cherokee")kind="pa28";
+  if(Object.hasOwn(fleetMounts,kind))return fleetAircraft(T,kind,glows,options);
   const model=assemble(T,kind,glows,{...options,skinHex:0x111c2d,wireHex:0xd0def1,accentHex:0xffad42});
   if(kind!=="c172" && model.root.children.some(c=>c.isLineSegments))batchPanels(T,model.root);
   model.span??=kind==="jet"?11.7:8.7;

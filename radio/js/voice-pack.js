@@ -1,8 +1,9 @@
-import {controllerClip} from "./controller-voices.js?v=ad2af984b6";
-import {marius} from "../data/marius.js?v=ad2af984b6";
-import {spellString} from "./callsign.js?v=ad2af984b6";
-import {phrases} from "../data/phrases.js?v=ad2af984b6";
-import {clipsByText} from "../data/natural.js?v=ad2af984b6";
+import {controllerClip} from "./controller-voices.js?v=491e7fe5cf";
+import {marius} from "../data/marius.js?v=491e7fe5cf";
+import {spellString} from "./callsign.js?v=491e7fe5cf";
+import {phrases} from "../data/phrases.js?v=491e7fe5cf";
+import {clipsByText} from "../data/natural.js?v=491e7fe5cf";
+import {trafficBanks,visitors} from "../data/traffic.js?v=491e7fe5cf";
 
 export const pilotVoices = Object.freeze({
   pilot: "Heart", am_eric: "Eric", af_bella: "Bella", am_onyx: "Onyx"
@@ -27,7 +28,8 @@ export function voiceParts(text,role,pilotVoice,controllerVoice) {
   if(Object.hasOwn(clipsByText,text)) return [clipsByText[text]];
   let voice="control";
   if(/^(?:squawk field traffic|appreciate that)/.test(clean)) {
-    voice=/\bbonanza\b/.test(clean)?"bonanza":/\b(?:cherokee|mooney)\b/.test(clean)?"cherokee":"skyhawk";
+    const actor=visitors.find(a=>clean.includes(a.spoken.toLowerCase()));
+    voice=actor?trafficBanks[actor.role]:/\bbonanza\b/.test(clean)?"bonanza":/\b(?:cherokee|mooney)\b/.test(clean)?"cherokee":"skyhawk";
   }
   return matchLine(phrases[voice],clean);
 }

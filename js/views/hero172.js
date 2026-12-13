@@ -1,8 +1,13 @@
 // Radio keeps its single Skyhawk preview. Home uses the same WebGL stage
 // and frame budget for an entire rotating fleet.
-import {airframeTrace} from "./airframe-trace.js?v=ad2af984b6";
+import {airframeTrace} from "./airframe-trace.js?v=491e7fe5cf";
 
-const fleet=["c172","sf50","sr22","pa28","da42","s2c"];
+// Start each turn where its silhouette reads best. The twin separates the
+// two low-wing singles, which show opposite sides of the aircraft.
+const fleet=[
+  {id:"c172",start:0}, {id:"sf50",start:58}, {id:"sr22",start:83},
+  {id:"da42",start:-6}, {id:"pa28",start:256}, {id:"s2c",start:290}
+];
 const duration=9000,traceMs=1440,turn=58*Math.PI/180;
 
 // Fit an entire turn once, including perspective. Use the silhouette of the
@@ -44,7 +49,7 @@ function flyBy(S,stage,motion){
     root.visible=false;
     cache.set(id,{root,draw:airframeTrace(root,id==="c172")});
   }
-  add(fleet[0],S.P.root);
+  add(fleet[0].id,S.P.root);
   let loading=false,build,offline=false;
   function prepare(id){
     if(cache.has(id)||loading||offline)return;
@@ -54,7 +59,7 @@ function flyBy(S,stage,motion){
     const create=async()=>{
       try{
         if(!stage.isConnected||motion.matches)return;
-        build??=(await import("../viz/display-fleet.js?v=ad2af984b6")).buildDisplayPlane;
+        build??=(await import("../viz/display-fleet.js?v=491e7fe5cf")).buildDisplayPlane;
         if(!stage.isConnected||motion.matches)return;
         const root=build(S.THREE,id);
         add(id,root);
@@ -88,20 +93,20 @@ function flyBy(S,stage,motion){
       entering=leaving;
       leaving=false;
     }
-    const id=fleet[pass%fleet.length];
+    const {id,start}=fleet[pass%fleet.length];
     if(active!==cache.get(id)||aspect!==S.camera.aspect){
       if(active)active.root.visible=false;
       active=cache.get(id);
       active.root.visible=true;
       stage.dataset.aircraft=id;
       aspect=S.camera.aspect;
-      pose=frameTurn(S,active.root,pass*turn);
+      pose=frameTurn(S,active.root,start*Math.PI/180);
     }
     pose(reverse?1-elapsed/duration:elapsed/duration);
     // Only commit to an exit during the fully drawn hold. A late import
     // cannot join mid-erase and make half the wireframe disappear.
     if(!motion.matches&&elapsed>=traceMs&&elapsed<duration-traceMs){
-      const next=fleet[(pass+1)%fleet.length];
+      const next=fleet[(pass+1)%fleet.length].id;
       prepare(next);
       leaving=cache.has(next);
     }
@@ -121,7 +126,7 @@ export async function mountHero172(host,compact=false) {
   host.append(fig);
   let S;
   try {
-    const {planeStage}=await import("../viz/planestage.js?v=ad2af984b6");
+    const {planeStage}=await import("../viz/planestage.js?v=491e7fe5cf");
     if(!fig.isConnected)return;
     const view=compact?{tg:[-3,4,0],az:-54,el:12,d:47}:{tg:[0,0,0],az:-55,el:14,d:110};
     S=planeStage(stage,{view,fov:compact?34:16,orbit:false,maxFps:compact?18:30,transparent:true});

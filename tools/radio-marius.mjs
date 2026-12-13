@@ -5,6 +5,8 @@ import {writeFileSync} from "node:fs";
 import {clipsByText} from "../radio/data/natural.js";
 import {phrases} from "../radio/data/phrases.js";
 
+import {arrivals} from "../radio/data/traffic.js";
+
 const lines=[
   "Skyhawk five seven five Yankee, traffic on a two mile final. Report in sight.",
   "Skyhawk five seven five Yankee, number two, follow that traffic. Runway two eight right, cleared to land.",
@@ -49,8 +51,12 @@ const lines=[
   "roger, cancel option clearance, extend downwind, I will call your base.",
   "two Sierra Papa", "one Foxtrot Whiskey", "seven five Yankee",
   "Number two, follow that traffic","Number two, follow the Cherokee","Number two, follow the Bonanza",
-  "Traffic, Cherokee on a two mile final. Report in sight.",
-  "Traffic, Bonanza on a two mile final. Report in sight.",
+  ...arrivals.flatMap(({short})=>[
+    "Traffic, "+short+" on a two mile final. Report in sight.",
+    "Number two, follow the "+short,
+    short+" on final",
+    "number two following a "+short+" on final",
+  ]),
   "Continue, traffic holding in position","Continue, traffic rolling out",
   "Right closed traffic approved","Make right closed traffic","Cleared touch and go",
   "Report right base","Turn right base now","Number one","Straight out approved",

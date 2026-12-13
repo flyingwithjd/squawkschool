@@ -3,10 +3,10 @@
 // lessons up to 25): see budget() below. Checks are never a gate: "Skip for now" moves on, and a lesson counts as finished
 // once its pages are read or its wrap-up is done or skipped.
 // Progress lives in lessons[id] inside ppg.v1 (additive): cp[key] = { done, ok, n } or { skip }, fin = time finished.
-import { get, canAsk, isBlind } from "./srs.js?v=ad2af984b6";
-import { QUESTIONS, secKey, lessonItems } from "../../data/index.js?v=ad2af984b6";
-import { reachedSet, isReached, stats } from "./progress.js?v=ad2af984b6";
-import { S, save } from "./store.js?v=ad2af984b6";
+import { get, canAsk, isBlind } from "./srs.js?v=491e7fe5cf";
+import { QUESTIONS, secKey, lessonItems } from "../../data/index.js?v=491e7fe5cf";
+import { reachedSet, isReached, stats } from "./progress.js?v=491e7fe5cf";
+import { S, save } from "./store.js?v=491e7fe5cf";
 // Question ids by page key "lesson/sec", in bank order.
 let BY = null; export function byPage() { if (BY) return BY; BY = {}; for (const q of Object.values(QUESTIONS)) { const k = secKey(q); if (k) (BY[k] ||= []).push(q.id); } return BY; }
 export const pageIds = (lid, sid) => byPage()[lid + "/" + sid] || [];
@@ -59,9 +59,9 @@ export function cpMark(lid, key, v) { const ls = (S().lessons[lid] ||= { visited
 export function finish(lid) { const ls = (S().lessons[lid] ||= { visited: 0, sec: 0, read: [] }); if (!ls.fin) { ls.fin = Date.now(); save(); } }
 // The one next step for the Now page: a quick check whose pages are read but which was neither done nor skipped, else the
 // lesson in progress (most recently opened, not finished), else the next lesson in course order.
-import PI from "../../data/pageindex.js?v=ad2af984b6";
-import { LESSONS, ORDER } from "../../data/index.js?v=ad2af984b6";
-import { lessonDone, nextLesson } from "./progress.js?v=ad2af984b6";
+import PI from "../../data/pageindex.js?v=491e7fe5cf";
+import { LESSONS, ORDER } from "../../data/index.js?v=491e7fe5cf";
+import { lessonDone, nextLesson } from "./progress.js?v=491e7fe5cf";
 export const pagesOf = (lid) => (PI.lessons[lid] || []).map(([id, label, title]) => ({ id, label, title }));
 export const pageIndex = () => PI;
 // The recommendation follows syllabus order: the earliest unfinished unit. A one-click peek at a later lesson never moves it.
