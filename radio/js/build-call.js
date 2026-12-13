@@ -1,7 +1,7 @@
 // Work from the actual exchange after runway rotation and weather selection.
 // Keep the choice boundaries separate from the more permissive speech parser.
-import {reciprocal} from "../data/runways.js?v=6f738f444f";
-import {buildCallsign} from "./callsign.js?v=6f738f444f";
+import {reciprocal} from "../data/runways.js?v=b9aaf965f6";
+import {buildCallsign} from "./callsign.js?v=b9aaf965f6";
 
 const directions=["north","northeast","east","southeast","south","southwest","west","northwest"];
 const bearing=/\b(north(?:east|west)?|south(?:east|west)?|east|west)(?=bound|\b)/i;

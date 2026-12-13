@@ -15,6 +15,9 @@ for(const glass of [false,true]){
     assert.equal(after("thr","mix").mixture,0);
     assert.equal(readings(after("thr","mix","key")).rpm,0);
     assert.equal(readings(after("thr","mix","key","mix")).rpm,1000);
+    const powered=["malt","key","mix",glass?"bus1":"avn"];
+    assert.equal(after(...powered).flaps,30);
+    assert.equal(after(...powered,"flp").flaps,0);
   }
 }
 for(const t of stations)assert.equal(atPoint(t.x,t.y),t.key);

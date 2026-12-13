@@ -83,6 +83,7 @@ try{
             const expect=(val,why)=>{if(!val)throw new Error([flow,panel,engine,text(),why].join(" "))};
             chip("learn");chip(panel);if(engine)chip(engine);
             const answers=[];
+            const startLength=(panel==="r"?15:17)-(engine==="warm"?3:0);
             while(!text().includes("Flow learned")){
               const ids=[...root.querySelectorAll(".sf-c.on")].map(el=>el.dataset.id);
               expect(ids.length&&answers.length<35,"missing target");
@@ -94,7 +95,7 @@ try{
                 expect(ids.includes("alt")&&ids.includes("stbyAlt"),"highlight both altimeters");
               const display=get(".sf-viewport").dataset.displays;
               if(panel==="g"&&flow==="start"){
-                expect(display===(answers.length<=3?"off":"pfd"),"wrong power state");
+                expect(display===(answers.length<=3?"off":answers.length===startLength?"both":"pfd"),"wrong power state");
                 if(text().includes("annunciator"))expect(ids.includes("ann"),"highlight annunciator");
                 if(answers.length===4)expect(+get('[data-id=oil] rect').getAttribute("x")<200,"engine strip must be on PFD");
               }
@@ -103,15 +104,62 @@ try{
               expect(text().includes("Flow learned")||text().includes("Step "+(answers.length+1)+" of "),"did not advance exactly once");
             }
             if(flow==="runup")expect(answers.length===(panel==="r"?19:21),"run-up length");
-            if(flow==="start"){
-              expect(answers.length===(panel==="r"?15:16)-(engine==="warm"?3:0),"start length");
+            if(engine){
+              expect(answers.length===startLength+(flow==="bstart"?(panel==="r"?10:9):0),"start length");
+              expect(answers.at(-1).includes("flp"),"missing before-taxi flap check");
               if(panel==="g")expect(get(".sf-viewport").dataset.displays==="both"&&+get('[data-id=oil] rect').getAttribute("x")>800,"powered MFD");
             }
             chip("practice");
             for(const [i,ids] of answers.entries()){
               expect(!get(".sf-c.on"),"premature hint");
               expect(text().includes("Step "+(i+1)+" of "),"wrong prompt");
+              const prompt=get(".sf-item").textContent;
               get('[data-id="'+ids[0]+'"]').dispatchEvent(new MouseEvent("click",{bubbles:true}));
+              const stage=get(".sf-operate");
+              if(["mix","thr","key","flp","pump"].includes(ids[0])&&!prompt.includes("friction"))
+                expect(!stage.hidden,"location alone credited");
+              for(let part=0;!stage.hidden;part++){
+                expect(part<4,"could not complete adjustment");
+                expect(root.scrollWidth<=root.clientWidth+1&&stage.scrollWidth<=stage.clientWidth+1,"adjustment overflow");
+                const knob=stage.querySelector("input");
+                if(knob?.getAttribute("aria-label")==="Roll"){
+                  for(const axis of stage.querySelectorAll("input")){
+                    for(const v of [-100,100,0]){axis.value=v;axis.dispatchEvent(new Event("input"))}
+                  }
+                }else if(knob){
+                  const kind=knob.getAttribute("aria-label");
+                  if(engine&&kind==="Flaps"){
+                    expect(knob.value==="30"&&prompt.includes("RETRACT"),"flaps must start down");
+                    if(panel==="g")expect(prompt.includes("Before taxi"),"missing pre-taxi cue");
+                  }
+                  if(flow==="takeoff"&&panel==="g"&&kind==="Flaps"){
+                    expect(knob.value==="0","confirmed flaps up changed between steps");
+                    stage.querySelector(".sf-check").click();
+                    expect(stage.hidden,"could not verify flaps up");
+                    continue;
+                  }
+                  const v=kind==="Throttle"?(/1\/4/.test(prompt)?2:/1800/.test(prompt)?1800:
+                    /IDLE/.test(prompt)?(part?1000:800):flow==="descent"?1700:flow==="cruise"?2200:2500):
+                    kind==="Mixture"?(/FULL RICH until/.test(prompt)?(part?0:100):/CUTOFF/.test(prompt)?0:flow==="cruise"?70:100):
+                    kind==="Ignition"?(flow==="runup"?[1,3,2,3][part]:flow==="secure"?0:4):
+                    kind==="Flaps"?(flow==="goaround"?(prompt.includes("20°")?20:part?0:10):
+                      flow==="landing"?20:/RETRACT|UP$/.test(prompt)?0:10):0;
+                  knob.value=v;
+                  knob.dispatchEvent(new Event("input"));
+                }else{
+                  for(const group of stage.querySelectorAll(".sf-rocker")){
+                    const name=group.getAttribute("aria-label");
+                    const desired=name==="Standby"?(flow==="secure"?"Off":part?"Arm":"Test"):
+                      name==="Fuel"?(flow==="secure"?"Left":"Both"):name==="Brake"?(/RELEASE/.test(prompt)?"Release":"Set"):
+                      /OFF/.test(prompt)?"Off":"On";
+                    const control=[...group.querySelectorAll("button")].find(b=>b.textContent===desired);
+                    expect(control,"missing switch position "+desired);
+                    control.click();
+                  }
+                }
+                stage.querySelector(".sf-check").click();
+                expect(stage.hidden||stage.querySelector(".sf-setting-error").hidden,"correct setting rejected");
+              }
             }
             expect(text().includes(answers.length+" of "+answers.length+" first try"),"scoring");
             return answers.length;
@@ -131,7 +179,7 @@ try{
       await tap(deck.locator(".sf-outside"));
       await deck.locator('[aria-label=Pitch]').fill("80");
       assert.equal(await deck.locator(".sf-viewport").getAttribute("data-view"),"outside");
-      await tap(deck.getByText("Center",{exact:true}));
+      await tap(deck.getByRole("button",{name:"Center",exact:true}));
       assert.equal(await deck.locator('[aria-label=Pitch]').inputValue(),"0");
       await tap(deck.locator(".sf-outside"));
     }else assert.ok(await deck.locator("[data-flat=true]").count());
@@ -143,6 +191,8 @@ try{
     await tap(deck.locator('[data-v=practice]'));
     await tap(deck.getByText("Show me",{exact:true}));
     await tap(deck.locator(".sf-panel [data-id=brk] rect"));
+    await tap(deck.getByRole("button",{name:"Set",exact:true}));
+    await tap(deck.locator(".sf-check"));
     await tap(deck.locator(".sf-extras [data-id=seat]"));
     assert.match(await deck.locator(".sf-card").innerText(),/step 3 of 19/i);
     await tap(deck.locator(".sf-extras [data-id=door]"));
@@ -159,6 +209,14 @@ try{
     assert.equal(await over(.5,.7),"yoke");
     assert.notEqual(await over(.5,.27),"yoke","gap above the hub");
     await p.touchscreen.tap(wheel.x+.92*wheel.width,wheel.y+.33*wheel.height);
+    await tap(deck.locator(".sf-check"));
+    assert.match(await deck.locator(".sf-card").innerText(),/step 4 of 19/i);
+    for(const axis of ["Roll","Pitch"]){
+      await deck.getByLabel(axis,{exact:true}).fill("-100");
+      await deck.getByLabel(axis,{exact:true}).fill("100");
+    }
+    await tap(deck.getByRole("button",{name:"Center",exact:true}));
+    await tap(deck.locator(".sf-check"));
     assert.match(await deck.locator(".sf-card").innerText(),/step 5 of 19/i);
     for(const route of embedded){
       await open("lesson/"+route);

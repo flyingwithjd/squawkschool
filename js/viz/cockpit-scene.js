@@ -1,10 +1,10 @@
 import * as T from "three";
-import {buildPlane} from "./c172-model.js?v=6f738f444f";
-import {airframePose,exteriorCamera,exteriorFov,exteriorPivot} from "../core/skyhawk.js?v=6f738f444f";
-import {atPoint,bays,paintPanel,W,H} from "./flightdeck.js?v=6f738f444f";
-import {glassView,glassHit,glassSelection} from "./glass-deck.js?v=6f738f444f";
-import {finishPanel} from "./flow-panel.js?v=6f738f444f";
-import {columns,wheelY,grips,hub,wheelPath,drawWheels,flatWheelPath} from "./yoke.js?v=6f738f444f";
+import {buildPlane} from "./c172-model.js?v=b9aaf965f6";
+import {airframePose,exteriorCamera,exteriorFov,exteriorPivot} from "../core/skyhawk.js?v=b9aaf965f6";
+import {atPoint,bays,paintPanel,W,H} from "./flightdeck.js?v=b9aaf965f6";
+import {glassView,glassHit,glassSelection} from "./glass-deck.js?v=b9aaf965f6";
+import {finishPanel} from "./flow-panel.js?v=b9aaf965f6";
+import {columns,wheelY,grips,hub,wheelPath,drawWheels,flatWheelPath} from "./yoke.js?v=b9aaf965f6";
 const V=(x,y,z=0)=>new T.Vector3(x,y,z);
 const metal=0x202f41,edge=0x8093a8,ink=0x111b28,amber=0xffb044;
 function mesh(parent,g,color,x=0,y=0,z=0){
@@ -70,7 +70,7 @@ function deck(scene,tex){
       w.rotation.z=-s.roll*.011;w.position.z=77+s.pitch*.29;w.visible=show;
       for(const child of w.children)if(child.isMesh&&child.children[0])child.children[0].material.color.setHex(highlight?amber:0x55677b);
     }
-    throttle.position.z=3+(2350-s.throttle)*.019;
+    throttle.position.z=s.opening!=null?48-s.opening*4:3+(2350-s.throttle)*.019;
     mixture.position.z=3+(100-s.mixture)*.29;
   }};
 }
@@ -278,7 +278,7 @@ export function createDeck(host,select,move,turn,procedure=null){
     update(s,key,next){
       if(curr&&(next!==bay||state.glass!==s.glass||state.single!==s.single))box=bay==="outside"||state.glass!==s.glass?null:{from:curr,until:performance.now()+420};
       if(next!==bay)pose=null;
-      if(renderer&&s.starting&&state?.starting&&s.glass===state.glass&&!reduce.matches&&
+      if(renderer&&s.starting&&!s.practicing&&state?.starting&&s.glass===state.glass&&!reduce.matches&&
         (s.throttle!==state.throttle||s.mixture!==state.mixture)){
         travel={throttle:state.throttle-s.throttle,mixture:state.mixture-s.mixture,until:performance.now()+260};
       }else travel=null;

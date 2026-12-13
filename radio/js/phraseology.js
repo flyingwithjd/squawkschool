@@ -1,4 +1,4 @@
-import {DIGITS_TTS,speakRunway,speakFreq,spellString} from "./callsign.js?v=6f738f444f";
+import {DIGITS_TTS,speakRunway,speakFreq,spellString} from "./callsign.js?v=b9aaf965f6";
 
 export function altitudeWords(n) {
   if (!n) return "zero";

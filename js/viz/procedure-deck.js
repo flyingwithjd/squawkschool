@@ -1,9 +1,10 @@
 // Reuse Flight Lab's renderer. The target layer lives on the panel plane,
 // with native keyboard and touch controls for checks away from the panel.
-import {createDeck} from "./cockpit-scene.js?v=6f738f444f";
-import {panelState,panelTargets} from "./flow-panel.js?v=6f738f444f";
-import {readings} from "../core/skyhawk.js?v=6f738f444f";
-import {s,h} from "../core/util.js?v=6f738f444f";
+import {createDeck} from "./cockpit-scene.js?v=b9aaf965f6";
+import {panelState,panelTargets,practiceState} from "./flow-panel.js?v=b9aaf965f6";
+import {practiceControls} from "./practice-controls.js?v=b9aaf965f6";
+import {readings} from "../core/skyhawk.js?v=b9aaf965f6";
+import {s,h} from "../core/util.js?v=b9aaf965f6";
 
 const areas={
   all:["Full panel",750,263,1560,765],
@@ -45,16 +46,42 @@ const zone=id=>{
   if(["thr","mix","trim","flp"].includes(id))return "power";
   return id==="ap"?"ap":id==="yoke"?"controls":id in cabin?"all":"switches";
 };
-export function procedureDeck(sw,svg,flow,hook,meta){
+export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
   const viewport=h("div",{class:"sf-viewport"},svg);
   const bar=h("div",{class:"sf-tools"}),extras=h("div",{class:"sf-extras"}),demo=h("div",{class:"sf-demo"});
   const view=h("select",{"aria-label":"Cockpit view"});
   const label=h("output",{class:"sf-indication","aria-label":"Cockpit status"});
   const focus=h("button",{type:"button",class:"sf-focus"});
-  bar.append(h("label",{},view),focus,label);
-  sw.replaceChildren(viewport,bar,extras,demo);
+  const editor=h("div",{class:"sf-operate",hidden:true});
+  const hint=h("span",{class:"sf-zoom-hint",role:"status"});
+  const moving=h("output",{class:"sf-drag-value",hidden:true});
+  viewport.append(moving);
+  bar.append(h("label",{},view),focus,label,hint);
+  sw.replaceChildren(editor,viewport,bar,extras,demo);
   let state,bay="all",targets={},glass=false,active=[],mode,views;
+  let snapshot,settings={},index=-1,gesture,ignoreClick=false,picking=false,followZoom=false;
   const nodes={};
+  const practice=practiceControls(editor,{
+    read:()=>state,follow,
+    grade(ok,confirmed){
+      if(ok)Object.assign(settings,confirmed);
+      grade(ok);
+    },
+    preview(patch){
+      Object.assign(settings,patch);
+      state=practiceState(flow,snapshot,settings);
+      syncTargets();
+      refresh();
+    },
+    selectControl(id){
+      markSelected();
+      if(nodes[id])choose(bank(id));
+    }
+  });
+  function markSelected(){
+    const ids=practice.ids();
+    for(const el of sw.querySelectorAll(".sf-c"))el.classList.toggle("selected",ids.includes(el.dataset.id));
+  }
   function bank(id){
     if(!glass){
       if(id==="ann")return "ann";
@@ -85,6 +112,8 @@ export function procedureDeck(sw,svg,flow,hook,meta){
     }
   });
   function build(panel,steps){
+    resetGesture();
+    settings={};index=-1;picking=false;followZoom=false;
     glass=panel==="g";
     targets=panelTargets(glass);
     views={...areas,...(glass?glassAreas:{})};
@@ -122,23 +151,119 @@ export function procedureDeck(sw,svg,flow,hook,meta){
     viewport.dataset.view=bay;
     const toggle=demo.querySelector(".sf-outside");
     if(toggle)toggle.textContent=outside?"Inside":"Outside";
-    label.textContent=outside?"Drag to rotate":glass&&!state.master?
+    label.textContent=outside?"Drag to rotate":state.batteryMode==="Test"?"TEST":glass&&!state.master?
       (state.standbyOn?"STBY BATT":"PFD off"):r.rpm.toLocaleString("en-US")+" RPM";
-    const canFocus=nodes[active[0]];
-    const elsewhere=canFocus&&bay!=="all"&&bay!=="outside"&&bay!==bank(active[0]);
-    focus.hidden=!canFocus&&bay==="all";
-    focus.textContent=elsewhere?"Show control":bay!=="all"?"Full panel":"Zoom in";
+    const target=practice.ids()[0]||active[0];
+    const elsewhere=nodes[target]&&bay!=="all"&&!outside&&bay!==bank(target);
+    focus.textContent=picking?"Cancel":elsewhere?"Show control":bay!=="all"?"Full panel":"Zoom in";
+    focus.setAttribute("aria-pressed",String(picking));
+    viewport.classList.toggle("sf-picking",picking);
+    const tip=picking?"Choose an area on the panel":"Press and hold to zoom";
+    if(hint.textContent!==tip)hint.textContent=tip;
+    hint.hidden=outside;
     renderer.update(state,null,bay);
   }
   function choose(b){
+    picking=false;
     bay=b;
     refresh();
   }
-  view.onchange=()=>choose(view.value);
+  view.onchange=()=>{followZoom=false;choose(view.value)};
   focus.onclick=()=>{
-    const target=active[0];
-    choose(nodes[target]&&bay!==bank(target)&&bay!=="outside"?bank(target):"all");
+    const target=practice.ids()[0]||active[0];
+    if(bay==="all"&&!nodes[target]){
+      picking=!picking;
+      refresh();
+      return;
+    }
+    const next=nodes[target]&&bay!==bank(target)&&bay!=="outside"?bank(target):"all";
+    followZoom=mode==="learn"&&next!=="all";
+    choose(next);
   };
+  // Inspection consumes the gesture, including the browser's synthesized click.
+  // A short tap still performs the step in Learn or selects a Practice control.
+  function inspect(e){
+    const id=e.target.closest("[data-id]")?.dataset.id;
+    const pos=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const region=pos.y>420?(pos.x<320?"master":pos.x<660?"lights":pos.x<1160?"power":"ap"):
+      pos.x>810?"radios":pos.x<260&&!glass?"gauges":"flight";
+    const next=id?bank(id):region;
+    choose(bay===next?"all":next);
+  }
+  function resetGesture(){
+    clearTimeout(gesture?.timer);
+    moving.hidden=true;
+    gesture=null;
+    ignoreClick=false;
+  }
+  svg.addEventListener("pointerdown",e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    resetGesture();
+    const id=e.target.closest("[data-id]")?.dataset.id;
+    gesture={id,x:e.clientX,y:e.clientY,pointer:e.pointerId};
+    if(id==="key"){
+      const r=nodes.key.getBoundingClientRect();
+      const x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+      if(Math.hypot(x,y)>r.width*.12)gesture.grip={x,y};
+    }
+    if(!picking)gesture.timer=setTimeout(()=>{
+      ignoreClick=true;
+      inspect(e);
+    },500);
+  });
+  svg.addEventListener("pointermove",e=>{
+    if(!gesture||gesture.pointer!==e.pointerId||picking)return;
+    const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+    if(!gesture.drag){
+      if(ignoreClick||Math.hypot(dx,dy)<6)return;
+      clearTimeout(gesture.timer);
+      if(mode!=="practice")return;
+      gesture.drag=practice.startDrag(gesture.id,gesture.grip);
+      if(!gesture.drag)return;
+      svg.setPointerCapture(e.pointerId);
+      markSelected();
+      ignoreClick=true;
+    }
+    gesture.drag.move(dx,dy);
+    if(editor.hidden){
+      moving.textContent=gesture.drag.readout();
+      moving.hidden=false;
+    }
+  });
+  // Some browsers use the root SVG's pan-y policy even for a handle with
+  // touch-action:none. Keep a vertical lever drag from turning into a page
+  // scroll, while leaving blank space and multi-touch gestures available.
+  svg.addEventListener("touchmove",e=>{
+    if(gesture?.drag&&e.touches.length===1&&e.cancelable)e.preventDefault();
+  },{passive:false});
+  function endGesture(e){
+    if(!gesture||gesture.pointer!==e.pointerId)return;
+    // On touch, moving capture from the hit shape to the SVG also emits a
+    // bubbling lostpointercapture on that shape. The drag is still active.
+    if(e.type==="lostpointercapture"&&e.target!==svg)return;
+    clearTimeout(gesture.timer);
+    const drag=gesture.drag;
+    gesture=null;
+    moving.hidden=true;
+    drag?.finish(e.type==="pointercancel"||e.type==="lostpointercapture");
+  }
+  for(const event of ["pointerup","pointercancel","lostpointercapture"])svg.addEventListener(event,endGesture);
+  svg.addEventListener("pointerleave",()=>{if(!gesture?.drag)resetGesture()});
+  svg.addEventListener("click",e=>{
+    if(ignoreClick||picking){
+      e.stopPropagation();
+      if(picking)inspect(e);
+      ignoreClick=false;
+    }
+  },true);
+  svg.addEventListener("contextmenu",e=>e.preventDefault());
+  sw.addEventListener("keydown",e=>{
+    if(e.key==="Escape"){followZoom=false;choose("all")}
+    else if(picking&&(e.key==="Enter"||e.key===" ")&&svg.contains(e.target)){
+      e.preventDefault();e.stopPropagation();
+      choose(bank(e.target.closest("[data-id]").dataset.id));
+    }
+  },true);
   function runupTools(id){
     demo.replaceChildren();demo.hidden=true;
     if(flow!=="runup"||mode!=="learn")return;
@@ -170,12 +295,7 @@ export function procedureDeck(sw,svg,flow,hook,meta){
       demo.prepend(toggle);
     }
   }
-  function update(steps,index,currentMode,show,justDone){
-    const previousArea=active.length?bank(active[0]):null;
-    mode=currentMode;
-    active=show;
-    view.querySelector('[value="outside"]')?.remove();
-    state=panelState(flow,glass,steps.slice(0,index));
+  function syncTargets(){
     if(glass){
       targets=panelTargets(glass,state.single);
       viewport.dataset.displays=state.single?(state.standbyOn||state.master?"pfd":"off"):"both";
@@ -185,6 +305,21 @@ export function procedureDeck(sw,svg,flow,hook,meta){
         rect.setAttribute("width",width);
       }
     }else delete viewport.dataset.displays;
+  }
+  function update(steps,nextIndex,currentMode,show,justDone,nextControls){
+    const previousArea=active.length?bank(active[0]):null;
+    mode=currentMode;
+    active=show;
+    picking=false;
+    view.querySelector('[value="outside"]')?.remove();
+    snapshot=panelState(flow,glass,steps.slice(0,nextIndex));
+    state=mode==="practice"?practiceState(flow,snapshot,settings):snapshot;
+    if(index!==nextIndex){
+      index=nextIndex;
+      practice.prepare(mode==="practice"?steps[index]:null,glass);
+      markSelected();
+    }
+    syncTargets();
     for(const node of extras.children)node.hidden=mode==="learn"&&!show.includes(node.dataset.id);
     extras.hidden=![...extras.children].some(node=>!node.hidden);
     runupTools(show[0]);
@@ -192,9 +327,11 @@ export function procedureDeck(sw,svg,flow,hook,meta){
     const compact=viewport.clientWidth<700||matchMedia("(pointer:coarse)").matches;
     const target=show.length?bank(show[0]):"all";
     // Keep a chosen close-up across consecutive controls on the same panel.
-    const stay=justDone&&mode==="learn"&&previousArea===target&&(bay===target||bay==="all");
-    if(!stay)bay=compact||mode==="practice"?target:"all";
+    const stay=justDone&&(mode==="learn"?previousArea===target&&(bay===target||bay==="all"):
+      nextControls.some(id=>bank(id)===bay));
+    if(!stay)bay=compact||followZoom||mode==="practice"?target:"all";
     refresh();
   }
-  return {build,update,destroy:()=>renderer.destroy()};
+  return {build,update,operate:practice.open,adjustable:practice.adjustable,
+    destroy(){resetGesture();renderer.destroy()}};
 }

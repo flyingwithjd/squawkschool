@@ -1,7 +1,7 @@
 // Shared trainer symbols. Keep silhouettes recognizable at map scale. At
 // larger scales show the cabin and control surfaces in a second line weight.
-import { s } from "../core/util.js?v=6f738f444f";
-import { FAINT2 } from "./base.js?v=6f738f444f";
+import { s } from "../core/util.js?v=b9aaf965f6";
+import { FAINT2 } from "./base.js?v=b9aaf965f6";
 function outline(parent,{stroke=FAINT2,w=2,fill="#182a3e"}){
   const g=s("g",{fill,stroke,"stroke-width":w,"stroke-linejoin":"round","stroke-linecap":"round"},parent);
   const path=(d,attrs={})=>s("path",{d,"data-ink":stroke,...attrs},g);

@@ -1,5 +1,5 @@
-import { buildPitot } from "./pitot3d.js?v=6f738f444f";
-import { dressSkyhawk,packExterior } from "./skyhawk-skin.js?v=6f738f444f";
+import { buildPitot } from "./pitot3d.js?v=b9aaf965f6";
+import { dressSkyhawk,packExterior } from "./skyhawk-skin.js?v=b9aaf965f6";
 // Feet, +X forward, +Y up and +Z starboard. Surface landmarks are shared
 // by the lesson overlays, radio fleet and cockpit's external inspection view.
 // Sourced: span 36 ft 1 in, length 27 ft 2 in, height 8 ft 11 in, horizontal tail span 11 ft 4 in, wheelbase 65 in,

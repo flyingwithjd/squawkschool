@@ -1,0 +1,126 @@
+// A real hold, drag and release exercise. In particular, the click synthesized
+// after pointerup must not answer the next checklist item.
+import {createRequire} from "node:module";
+import assert from "node:assert/strict";
+const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
+const browser=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({
+  executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),
+  args:["--enable-unsafe-swiftshader"]
+});
+const base=process.env.BASE||"http://127.0.0.1:8765/";
+try{
+  for(const [width,height] of [[1280,830],[390,844],[768,1024]]){
+    const touch=width<1000;
+    const page=await browser.newPage({viewport:{width,height},hasTouch:touch,reducedMotion:"reduce"});
+    const errors=[];
+    page.on("pageerror",e=>errors.push(e.message));
+    page.setDefaultTimeout(4500);
+    await page.addInitScript(()=>{localStorage.setItem("sqs.access","1");localStorage.setItem("sqs.panel","r")});
+    await page.goto(base+"#/procedures/start");
+    const deck=page.locator(".sf-deck");
+    await deck.locator("canvas").waitFor();
+    const get=q=>deck.locator(q);
+    const hit=id=>get('.sf-panel [data-id="'+id+'"] rect');
+    const use=async el=>{
+      await el.evaluate(e=>e.scrollIntoView({block:"center"}));
+      if(touch)await el.tap();else await el.click();
+    };
+    const click=id=>use(hit(id));
+    const btn=name=>use(deck.getByRole("button",{name,exact:true}));
+    const step=async n=>assert.match(await get(".sf-card .label").textContent(),new RegExp("^Step "+n+" of "));
+    const camera=()=>get(".sf-viewport").getAttribute("data-view");
+    const input=get(".sf-operate input");
+    const check=()=>use(get(".sf-check"));
+    const client=touch&&!process.env.WEBKIT?await page.context().newCDPSession(page):null;
+    const drag=async(id,dx,dy,hold=false)=>{
+      const el=hit(id);
+      await el.evaluate(n=>n.scrollIntoView({block:"center"}));
+      const box=await el.boundingBox();
+      const x=box.x+box.width/2,y=box.y+box.height/2;
+      const send=(type,points)=>client.send("Input.dispatchTouchEvent",{type,touchPoints:points});
+      if(client)await send("touchStart",[{x,y}]);
+      else{await page.mouse.move(x,y);await page.mouse.down()}
+      if(hold)await page.waitForTimeout(620);
+      if(client){
+        if(!hold)for(let i=1;i<=6;i++)await send("touchMove",[{x:x+i*dx/6,y:y+i*dy/6}]);
+        await send("touchEnd",[]);
+      }else{
+        await page.mouse.move(x+dx,y+dy,{steps:6});
+        await page.mouse.up();
+      }
+      await page.waitForTimeout(65);
+    };
+    await btn("Practice");
+    await use(get(".sf-focus"));await click("mix");
+    assert.equal(await camera(),"power");await step(1);
+    assert.equal(await get(".sf-c.on").count(),0);
+    await use(get(".sf-focus"));
+    await drag("thr",0,0,true);
+    assert.equal(await camera(),"power");await step(1);
+    assert.equal(await get(".sf-operate").isVisible(),false);
+    await click("thr");await step(1);
+    await input.fill("4");await check();await step(1);
+    assert.ok(await get(".sf-setting-error").isVisible());
+    await use(get(".sf-focus"));await step(1);
+    assert.equal(await input.inputValue(),"4");
+    await btn("Start over");
+    await drag("thr",40,0);
+    assert.equal(await input.inputValue(),"2");
+    await step(1);await check();await step(2);
+    assert.equal(await camera(),"power");
+    await drag("mix",-165,0);
+    assert.equal(await input.inputValue(),"0");
+    await check();await step(3);
+    await use(get(".sf-extras [data-id=prop]"));
+    await click("mbat");
+    for(const name of ["ALT","BAT"])await use(deck.getByRole("group",{name,exact:true}).getByText("On",{exact:true}));
+    await check();await step(5);
+    await click("bcn");await btn("On");await check();
+    await click("pump");await btn("On");await check();
+    await click("mix");await input.press("End");await check();await step(7);
+    await input.press("Home");await check();await step(8);
+    await click("pump");await btn("Off");await check();
+    await click("key");await step(9);
+    await input.fill("3");await step(9);
+    await drag("key",65,0);await step(10);
+    assert.ok(await get(".sf-operate").isHidden());
+    await click("mix");await input.press("End");await check();
+    assert.equal(await get(".sf-indication").textContent(),"1,000 RPM");
+    await click("oil");await click("nav");await btn("On");await check();
+    await click("avn");await btn("On");await check();await click("rad");
+    await click("flp");await input.press("Home");await check();
+    assert.match(await get(".sf-card").innerText(),/15 of 15 first try/i);
+    if(width===390){
+      await use(get('.chip[data-v="g"]'));
+      await btn("Warm");
+      await click("thr");await input.fill("2");await check();
+      await click("mix");await input.press("Home");await check();
+      await click("stby");await btn("Test");await check();await btn("Arm");await check();
+      await click("oil");await use(get(".sf-extras [data-id=prop]"));
+      await click("malt");
+      const enable=async groups=>{
+        for(const name of groups)await use(deck.getByRole("group",{name,exact:true}).getByText("On",{exact:true}));
+        await check();
+      };
+      await enable(["ALT","BAT"]);
+      await click("bcn");await btn("On");await check();
+      await click("key");await input.press("End");await step(9);
+      await click("mix");await input.press("End");await check();
+      await click("oil");await click("amm");
+      await click("nav");await btn("On");await check();
+      await click("bus1");await enable(["Bus 1","Bus 2"]);
+      await step(14);await click("flp");
+      assert.equal(await input.inputValue(),"30");
+      await input.fill("10");await check();await step(14);
+      assert.match(await get(".sf-setting-error").textContent(),/10°.*Up/);
+      await drag("flp",0,-65);
+      assert.equal(await input.inputValue(),"0");
+      await check();
+      assert.match(await get(".sf-card").innerText(),/13 of 14 first try/i);
+      console.log("G1000 warm start required flaps up after avionics");
+    }
+    assert.deepEqual(errors,[]);
+    console.log(width,client?"touch":"mouse","inspection, control travel, starter release and first-try scoring passed");
+    await page.close();
+  }
+}finally{await browser.close()}

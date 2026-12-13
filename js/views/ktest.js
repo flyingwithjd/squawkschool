@@ -3,17 +3,17 @@
 // areas of operation whose tasks its page teaches (data/acspages.js), and each area gets a share of the 60 from our estimate of
 // the real test's emphasis (W below; JD approved weighting toward Area I, Dec 2026). About 11 FAA figure questions per test.
 // Open at any time: the bank is the full course, not only pages already read. Misses become a short study list.
-import { h, esc, shuffle, goHash } from "../core/util.js?v=6f738f444f";
-import { examOrder } from "../core/srs.js?v=6f738f444f";
-import { S, save } from "../core/store.js?v=6f738f444f";
-import { QUESTIONS, LESSONS, secKey } from "../../data/index.js?v=6f738f444f";
-import { ACS_AREAS } from "../../data/acs.js?v=6f738f444f";
-import { TP } from "../../data/acspages.js?v=6f738f444f";
-import { reachedSet, isReached } from "../core/progress.js?v=6f738f444f";
-import { pagesOf } from "../core/flow.js?v=6f738f444f";
-import { session } from "./quiz.js?v=6f738f444f";
-import { ktHistory, ktRecord, ktDay } from "../core/kthist.js?v=6f738f444f";
-import { autoTerms } from "../core/rich.js?v=6f738f444f";
+import { h, esc, shuffle, goHash } from "../core/util.js?v=b9aaf965f6";
+import { examOrder } from "../core/srs.js?v=b9aaf965f6";
+import { S, save } from "../core/store.js?v=b9aaf965f6";
+import { QUESTIONS, LESSONS, secKey } from "../../data/index.js?v=b9aaf965f6";
+import { ACS_AREAS } from "../../data/acs.js?v=b9aaf965f6";
+import { TP } from "../../data/acspages.js?v=b9aaf965f6";
+import { reachedSet, isReached } from "../core/progress.js?v=b9aaf965f6";
+import { pagesOf } from "../core/flow.js?v=b9aaf965f6";
+import { session } from "./quiz.js?v=b9aaf965f6";
+import { ktHistory, ktRecord, ktDay } from "../core/kthist.js?v=b9aaf965f6";
+import { autoTerms } from "../core/rich.js?v=b9aaf965f6";
 export const KT = { n: 60, minutes: 120, pass: 0.7, title: "FAA-style knowledge test" };
 // Target questions per area out of 60: our estimate, not an FAA number. The written test leans heavily on Area I (regulations,
 // weather, airspace, performance and W&B, aeromedical, ADM) and navigation, and much less on flight maneuvers. Page -> its areas.

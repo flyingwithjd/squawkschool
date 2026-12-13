@@ -1,7 +1,7 @@
 // Procedure artwork in the Skyhawk panel's logical coordinates. Both the
 // texture and the accessible targets use this layout, even without WebGL.
-import {station} from "./flightdeck.js?v=6f738f444f";
-import {parked,readings,heading,frequency,pressure} from "../core/skyhawk.js?v=6f738f444f";
+import {station} from "./flightdeck.js?v=b9aaf965f6";
+import {parked,readings,heading,frequency,pressure} from "../core/skyhawk.js?v=b9aaf965f6";
 
 export const controls={
   asi:"asi",att:"ai",alt:"alt",hdg:"dg",tc:"tc",vsi:"vsi",tach:"rpm",oil:"oil",fuelq:"fuel",amm:"vac",
@@ -111,6 +111,20 @@ export function panelState(flow,isGlass,completed){
   s.bus2=s.avionics;
   s.single=isGlass&&!readings(s).mfd;
   return s;
+}
+
+// Practice starts from the same snapshot as Learn. Keep actual student
+// settings across steps, while the scenario still supplies speed and altitude.
+export function practiceState(flow,s,settings){
+  const initial={tank:"Both",fuelOn:true,batteryMode:s.standbyOn?"Arm":"Off"};
+  if(s.starting)initial.opening=0;
+  if(flow==="runup"||flow==="secure"||flow==="bstart")initial.brake=false;
+  if(flow==="runup")initial.trim=-2;
+  if(flow==="cruise"||flow==="descent")initial.throttle=2350;
+  if(flow==="descent"||flow==="preland")initial.mixture=75;
+  const result={...s,...initial,...settings,practicing:true};
+  result.single=result.glass&&!readings(result).mfd;
+  return result;
 }
 
 const ink="#e0eaf3",muted="#9aaec0",dark="#080f18",edge="#506077",amber="#ffb344",green="#69dab5",aqua="#80d9fa";
@@ -254,7 +268,9 @@ export function finishPanel(c,s){
     box(245,435,462,101,"#15212e");
     for(const [i,[,key,label]] of glassSwitches.entries()){
       const x=268+i*46;
-      text(label,x,446,11);box(x-17,462,34,57,dark,edge);box(x-13,s[key]?465:488,26,26,s[key]?"#bacbdb":"#344659",edge);
+      const test=key==="standbyOn"&&s.batteryMode==="Test";
+      text(label,x,446,11);box(x-17,462,34,57,dark,edge);box(x-13,test?477:s[key]?465:488,26,26,test?amber:s[key]?"#bacbdb":"#344659",edge);
+      if(test)text("TEST",x,490,9,dark);
     }
     text("AVIONICS",337,528,10,muted);
     box(705,439,66,142,"#15212e");

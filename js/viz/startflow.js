@@ -1,13 +1,13 @@
 // The lessons and procedure hub share the same Learn and Practice flows.
 // The walk-around uses a top view. The cockpit uses the Flight Lab deck.
 // Sources: C172S POH 4 (round-gauge and NAV III), AFH 1 and 2, PHAK 2.
-import { preferredPanel,rememberPanel } from "../core/skyhawk.js?v=6f738f444f";
-import { procedureDeck } from "./procedure-deck.js?v=6f738f444f";
-import { frame, chips, row } from "./base.js?v=6f738f444f";
-import { zoomer } from "./zoom.js?v=6f738f444f";
-import { h, s, esc, reduced } from "../core/util.js?v=6f738f444f";
-import { rich } from "../core/rich.js?v=6f738f444f";
-import { DRILLS } from "./chairfly.js?v=6f738f444f";
+import { preferredPanel,rememberPanel } from "../core/skyhawk.js?v=b9aaf965f6";
+import { procedureDeck } from "./procedure-deck.js?v=b9aaf965f6";
+import { frame, chips, row } from "./base.js?v=b9aaf965f6";
+import { zoomer } from "./zoom.js?v=b9aaf965f6";
+import { h, s, esc, reduced } from "../core/util.js?v=b9aaf965f6";
+import { rich } from "../core/rich.js?v=b9aaf965f6";
+import { DRILLS } from "./chairfly.js?v=b9aaf965f6";
 const T = (attrs, str) => { const e = s("text", attrs); e.textContent = str; return e; };
 const LIGHTS = ["bcn", "land", "taxi", "nav", "strb"];
 const MASTER = ["malt", "mbat"];
@@ -28,7 +28,7 @@ const WHY = {
   nav: "[[Position lights]] are required from sunset to sunrise; many pilots use them by day too.",
   avn: "Avionics come on only after the start, away from the starter's voltage spikes (POH caution).",
   rad: "Set your frequencies and listen to the [[ATIS]] before you taxi.",
-  flp: "The flaps went down for the preflight walk-around. Bring them up for the taxi.",
+  flp: "In this exercise the walk-around left the flaps down. Retract them before taxi. You’ll set the takeoff position during run-up.",
   stby: "Proves the [[standby battery]] can run the [[PFD]] if main power fails: TEST for 10 seconds with the lamp on, then ARM.",
   eis: "Confirms the engine display and the standby battery work before the main battery comes on: no red X's, BUS E at least 24 volts.",
   amps: "The [[alternator]] is now charging: amps positive, and the LOW VOLTS [[annunciator]] gone.",
@@ -46,7 +46,7 @@ const WHY = {
 };
 const START = {
   r: [["thr", 0, "thr"], ["mix", 0, "cut"], ["prop", 0, "prop"], [["malt", "mbat"], 0, "mst"], ["bcn", 0, "bcn"], ["pump", 1, "pon"], ["mix", 1, "prime"], ["pump", 1, "poff"], ["key", 2, "key"], ["mix", 2, "rich"], ["oil", 2, "oil"], ["nav", 3, "nav"], ["avn", 3, "avn"], ["rad", 3, "rad"], ["flp", 3, "flp"]],
-  g: [["thr", 0, "thr"], ["mix", 0, "cut"], ["stby", 0, "stby"], [["eng", "ann"], 0, "eis"], ["prop", 0, "prop"], [["malt", "mbat"], 0, "mst"], ["bcn", 0, "bcn"], ["pump", 1, "pon"], ["mix", 1, "prime"], ["pump", 1, "poff"], ["key", 2, "key"], ["mix", 2, "rich"], ["oil", 2, "oil"], [["amm", "ann"], 3, "amps"], ["nav", 3, "nav"], [["bus1", "bus2"], 3, "avn"]],
+  g: [["thr", 0, "thr"], ["mix", 0, "cut"], ["stby", 0, "stby"], [["eng", "ann"], 0, "eis"], ["prop", 0, "prop"], [["malt", "mbat"], 0, "mst"], ["bcn", 0, "bcn"], ["pump", 1, "pon"], ["mix", 1, "prime"], ["pump", 1, "poff"], ["key", 2, "key"], ["mix", 2, "rich"], ["oil", 2, "oil"], [["amm", "ann"], 3, "amps"], ["nav", 3, "nav"], [["bus1", "bus2"], 3, "avn"], ["flp", 3, "flp"]],
 };
 const BSTART = {
   r: [["ckl", "pre"], ["ckl", "brief"], ["seat", "seat"], ["brk", "brk"], ["cb", "cb"], [LIGHTS, "elec"], [AVN("r"), "avoff"], ["fsel", "fsel"], ["fsh", "fsh"], ["cb", "acb"]],
@@ -74,7 +74,8 @@ const startActions = {
   fsel:["Select both","Both selected"], fsh:["Verify on","Shutoff checked"]
 };
 const ST = (c, p, t, w, n) => ({ c, p, t, w, n });
-const START_NOTE = (pn) => (pn === "g" ? "Items are from the Cessna 172S NAV III (G1000) POH, which adds the standby battery and bus checks before power-up." : "Items are from the round-gauge Cessna 172S POH: an ignition switch and one avionics master, no standby battery.") + ` ${esc(DRILLS.start.note)}`;
+const adjust = (action, ...args) => ({ ...ST(...args), action });
+const START_NOTE = (pn) => (pn === "g" ? "This flow follows the Cessna 172S NAV III (G1000) POH through avionics power-up, then adds the University of Dubuque’s before-taxi flap check." : "Items are from the round-gauge Cessna 172S POH: an ignition switch and one avionics master, no standby battery.") + ` ${esc(DRILLS.start.note)}`;
 
 const TAKEOFF_NOTE = `<b>A short takeoff flow, then the printed checklist.</b> Speeds are from the Cessna 172S POH for study. Rotate, climb and flap speeds on your airplane may differ. `;
 const CLIMB_NOTE = `<b>Enroute climb is a short three-item flow.</b> Speeds and mixture advice are from the Cessna 172S POH for study. `;
@@ -96,71 +97,71 @@ const FLOWS = {
     src: (pn) => `C172S POH 4${pn === "g" ? " (NAV III)" : ""} · AFH 1, 2 · PHAK 2 · AIH 3 · AC 120-71B · 14 CFR 91.107` },
   runup: { cap: "Before takeoff flow", title: (pn) => "Run-up · " + (pn === "g" ? "G1000" : "round gauges"), ph: ["Cabin", "Instruments", "Run-up", "Ready"], panels: true,
     steps: (pn) => (pn === "g" ? [
-      ST("brk", 0, "Parking brake: SET", "Holds the airplane for the [[run-up]]. Still look outside between items in case it creeps (AFH 2)."),
+      adjust("brk", "brk", 0, "Parking brake: SET", "Holds the airplane for the [[run-up]]. Still look outside between items in case it creeps (AFH 2)."),
       ST("seat", 0, "Seat backs, seats and seat belts: UPRIGHT and SECURE", "Seat backs upright and every belt fastened for takeoff."),
       ST("door", 0, "Cabin doors: CLOSED and LOCKED", "A door that pops open on takeoff is loud and distracting. If it happens, fly the airplane first."),
-      ST("yoke", 0, "Flight controls: FREE and CORRECT", "Full travel every way, and each surface moves the right way. It also catches a forgotten [[control lock]]."),
+      adjust("sweep", "yoke", 0, "Flight controls: FREE and CORRECT", "Full travel every way, and each surface moves the right way. It also catches a forgotten [[control lock]]."),
       ST("inst", 1, "Flight instruments (PFD): CHECK, no red X's", "A red X on the [[PFD]] means a sensor or display has failed."),
       ST(["alt", "stbyAlt"], 1, "Altimeters (PFD and standby): SET; standby instruments: CHECK", "Both [[altimeters|altimeter]] set to the local setting should read close to field elevation."),
       ST("fuelq", 1, "Fuel quantity: CHECK", "The gauges should match what you saw in the tanks. The POH advises against flying with both in the yellow band."),
-      ST("mix", 1, "Mixture: RICH", "Full rich for the run-up and takeoff at most airports; your POH covers leaning at high elevation."),
-      ST("fsel", 1, "Fuel selector: SET BOTH", "Take off and land with the [[fuel selector]] on BOTH."),
-      ST("trim", 1, "Elevator trim: SET FOR TAKEOFF", "Mis-set trim can make the nose rise sharply or feel heavy at liftoff."),
-      ST("thr", 2, "Throttle: 1800 RPM", "The POH's run-up power: enough load to test the [[magnetos]] and engine."),
-      ST("key", 2, "[[Ignition switch]] ([[magnetos]]): CHECK (175 RPM max drop, 50 RPM difference)", "R, BOTH, L, BOTH: the engine must run smoothly on each magneto alone, within the POH limits."),
+      adjust("rich", "mix", 1, "Mixture: RICH", "Full rich for the run-up and takeoff at most airports; your POH covers leaning at high elevation."),
+      adjust("fsel", "fsel", 1, "Fuel selector: SET BOTH", "Take off and land with the [[fuel selector]] on BOTH."),
+      adjust("trim", "trim", 1, "Elevator trim: SET FOR TAKEOFF", "Mis-set trim can make the nose rise sharply or feel heavy at liftoff."),
+      adjust("runup", "thr", 2, "Throttle: 1800 RPM", "The POH's run-up power: enough load to test the [[magnetos]] and engine."),
+      adjust("mags", "key", 2, "[[Ignition switch]] ([[magnetos]]): CHECK (175 RPM max drop, 50 RPM difference)", "R, BOTH, L, BOTH: the engine must run smoothly on each magneto alone, within the POH limits."),
       ST("eng", 2, "VAC, engine indicators, ammeters and voltmeters: CHECK", "Vacuum in range for the standby gyro, engine readings in the green, both batteries charging."),
       ST("ann", 2, "Annunciators: CHECK, none shown", "The G1000 shows [[annunciators|annunciator]] on the PFD. None should be showing before takeoff."),
-      ST("thr", 2, "Throttle: CHECK IDLE, then 1000 RPM or LESS", "A smooth idle shows the engine won't quit when you pull power to land."),
+      adjust("idleCheck", "thr", 2, "Throttle: CHECK IDLE, then 1000 RPM or LESS", "A smooth idle shows the engine won't quit when you pull power to land."),
       ST("thr", 2, "Throttle friction lock: ADJUST", "Snug enough that the throttle stays put on takeoff, loose enough to move."),
       ST(["inst", "mfd"], 3, "COM, NAV, flight plan, XPDR and CDI source: SET", "Frequencies, flight plan and [[transponder]] set, and the [[CDI]] on the right source so the needle means what you think.", "the PFD and MFD"),
-      ST("flp", 3, "Wing flaps: UP to 10° (10° preferred)", "Up to 10° for a normal takeoff; the POH prefers 10°."),
+      adjust("takeoffFlaps", "flp", 3, "Wing flaps: UP to 10° (10° preferred)", "Up to 10° for a normal takeoff; the POH prefers 10°."),
       ST("door", 3, "Cabin windows: CLOSED and LOCKED", "Windows shut before the takeoff roll."),
-      ST("strb", 3, "STROBE lights: ON", "[[Strobes|strobe lights]] make you easier to see on the runway and in the air."),
-      ST("brk", 3, "Brakes: RELEASE", "Ready to taxi to the runway. Brief the takeoff out loud first (AFH 2)."),
+      adjust("strb", "strb", 3, "STROBE lights: ON", "[[Strobes|strobe lights]] make you easier to see on the runway and in the air."),
+      adjust("release", "brk", 3, "Brakes: RELEASE", "Ready to taxi to the runway. Brief the takeoff out loud first (AFH 2)."),
     ] : [
-      ST("brk", 0, "Parking brake: SET", "Holds the airplane for the [[run-up]]. Still look outside between items in case it creeps (AFH 2)."),
+      adjust("brk", "brk", 0, "Parking brake: SET", "Holds the airplane for the [[run-up]]. Still look outside between items in case it creeps (AFH 2)."),
       ST("seat", 0, "Seat backs, seats and seat belts: UPRIGHT and SECURE", "Seat backs upright and every belt fastened for takeoff."),
       ST("door", 0, "Cabin doors: CLOSED and LOCKED", "A door that pops open on takeoff is loud and distracting. If it happens, fly the airplane first."),
-      ST("yoke", 0, "Flight controls: FREE and CORRECT", "Full travel every way, and each surface moves the right way. It also catches a forgotten [[control lock]]."),
+      adjust("sweep", "yoke", 0, "Flight controls: FREE and CORRECT", "Full travel every way, and each surface moves the right way. It also catches a forgotten [[control lock]]."),
       ST(["alt", "hdg"], 1, "Flight instruments: CHECK and SET", "[[Altimeter|altimeter]] set to the local setting, close to field elevation; heading indicator matched to the compass.", "the altimeter and the heading indicator"),
       ST("fuelq", 1, "Fuel quantity: CHECK", "The gauges should match what you saw in the tanks."),
-      ST("mix", 1, "Mixture: RICH", "Full rich for the run-up and takeoff at most airports; your POH covers leaning at high elevation."),
-      ST("fsel", 1, "Fuel selector: RECHECK BOTH", "Take off and land with the [[fuel selector]] on BOTH."),
-      ST("thr", 2, "Throttle: 1800 RPM", "The POH's run-up power: enough load to test the [[magnetos]] and engine."),
-      ST("key", 2, "[[Ignition switch]] ([[magnetos]]): CHECK (150 RPM max drop, 50 RPM difference)", "R, BOTH, L, BOTH: the engine must run smoothly on each magneto alone, within the POH limits."),
+      adjust("rich", "mix", 1, "Mixture: RICH", "Full rich for the run-up and takeoff at most airports; your POH covers leaning at high elevation."),
+      adjust("fsel", "fsel", 1, "Fuel selector: RECHECK BOTH", "Take off and land with the [[fuel selector]] on BOTH."),
+      adjust("runup", "thr", 2, "Throttle: 1800 RPM", "The POH's run-up power: enough load to test the [[magnetos]] and engine."),
+      adjust("mags", "key", 2, "[[Ignition switch]] ([[magnetos]]): CHECK (150 RPM max drop, 50 RPM difference)", "R, BOTH, L, BOTH: the engine must run smoothly on each magneto alone, within the POH limits."),
       ST("eng", 2, "Vacuum gage, engine instruments and ammeter: CHECK", "[[Suction|suction gauge]] in the green for the gyros, engine readings in the green, the [[ammeter]] showing a charge."),
       ST("ann", 2, "Annunciator panel: none lit", "A lit [[annunciator]] (low fuel, oil pressure, vacuum or volts) needs attention before takeoff."),
-      ST("thr", 2, "Throttle: CHECK IDLE, then 1000 RPM or LESS", "A smooth idle shows the engine won't quit when you pull power to land."),
+      adjust("idleCheck", "thr", 2, "Throttle: CHECK IDLE, then 1000 RPM or LESS", "A smooth idle shows the engine won't quit when you pull power to land."),
       ST("thr", 2, "Throttle friction lock: ADJUST", "Snug enough that the throttle stays put on takeoff, loose enough to move."),
-      ST("strb", 3, "Strobe lights: AS DESIRED", "[[Strobes|strobe lights]] make you easier to see on the runway and in the air."),
+      adjust("strb", "strb", 3, "Strobe lights: AS DESIRED", "[[Strobes|strobe lights]] make you easier to see on the runway and in the air."),
       ST("rad", 3, "Radios and avionics: SET", "Tower or CTAF frequency, [[transponder]] and navigation set before you roll."),
-      ST("trim", 3, "Elevator trim: SET for takeoff", "Mis-set trim can make the nose rise sharply or feel heavy at liftoff."),
-      ST("flp", 3, "Wing flaps: SET for takeoff (0° to 10°)", "0° to 10° for a normal takeoff, per the POH."),
-      ST("brk", 3, "Brakes: RELEASE", "Ready to taxi to the runway. Brief the takeoff out loud first (AFH 2)."),
+      adjust("trim", "trim", 3, "Elevator trim: SET for takeoff", "Mis-set trim can make the nose rise sharply or feel heavy at liftoff."),
+      adjust("takeoffFlaps", "flp", 3, "Wing flaps: SET for takeoff (0° to 10°)", "0° to 10° for a normal takeoff, per the POH."),
+      adjust("release", "brk", 3, "Brakes: RELEASE", "Ready to taxi to the runway. Brief the takeoff out loud first (AFH 2)."),
     ]),
     text: (pn) => LEARN + `Do it in the [[run-up]] area, nose as nearly into the wind as you can, and look outside between items in case the brakes slip ([[AFH]] 2). ` + (pn === "g" ? "Items are from the Cessna 172S NAV III (G1000) POH. Autopilot, flight director, ALT SEL and 12-volt items are left out, and a few are combined." : "Items are from the round-gauge Cessna 172S POH. \"If installed\" items (autopilot, electric trim, NAV/GPS switch) are left out, and the magneto and engine checks at 1800 RPM are grouped."),
     src: (pn) => `C172S POH 4 Before Takeoff${pn === "g" ? " (NAV III)" : ""} · AFH 1, 2 · PHAK 2 · AC 120-71B` },
   secure: { cap: "Securing flow", title: (pn) => "Shutdown and securing · " + (pn === "g" ? "G1000" : "round gauges"), ph: ["Shut down", "Power off", "Secure"], panels: true,
     steps: (pn) => (pn === "g" ? [
-      ST("brk", 0, "Parking brake: SET", "Holds the airplane while you shut down and get out."),
-      ST("thr", 0, "Throttle: IDLE", "Pulled full out, so the engine is at its slowest before you stop it."),
-      ST(LIGHTS, 0, "Electrical equipment: OFF", "Lights and other loads off, so nothing is left on to drain the battery.", "the light switches"),
-      ST(["bus1", "bus2"], 0, "AVIONICS (BUS 1 and 2): OFF", "Avionics off before the engine and power go off."),
-      ST("mix", 0, "Mixture: IDLE CUTOFF", "Cutting off the fuel stops the engine cleanly, with no fuel left to fire."),
-      ST("key", 1, "[[Ignition switch]]: OFF", "With the [[magnetos]] off the engine can't fire if the prop is moved. Still treat every prop as live (POH)."),
-      ST(MASTER, 1, "MASTER (ALT and BAT): OFF", "The [[master switch]] off saves the main battery."),
-      ST("stby", 1, "STBY BATT: OFF", "The [[standby battery]] has its own switch. Left on, it drains."),
+      adjust("brk", "brk", 0, "Parking brake: SET", "Holds the airplane while you shut down and get out."),
+      adjust("idle", "thr", 0, "Throttle: IDLE", "Pulled full out, so the engine is at its slowest before you stop it."),
+      adjust("elec", LIGHTS, 0, "Electrical equipment: OFF", "Lights and other loads off, so nothing is left on to drain the battery.", "the light switches"),
+      adjust("avoff", ["bus1", "bus2"], 0, "AVIONICS (BUS 1 and 2): OFF", "Avionics off before the engine and power go off."),
+      adjust("cut", "mix", 0, "Mixture: IDLE CUTOFF", "Cutting off the fuel stops the engine cleanly, with no fuel left to fire."),
+      adjust("keyOff", "key", 1, "[[Ignition switch]]: OFF", "With the [[magnetos]] off the engine can't fire if the prop is moved. Still treat every prop as live (POH)."),
+      adjust("masterOff", MASTER, 1, "MASTER (ALT and BAT): OFF", "The [[master switch]] off saves the main battery."),
+      adjust("standbyOff", "stby", 1, "STBY BATT: OFF", "The [[standby battery]] has its own switch. Left on, it drains."),
       ST("yoke", 2, "Control lock: INSTALL", "Locks the [[ailerons|Ailerons]] and [[elevator|Elevator]] so wind can't slam them against their stops ([[control lock]])."),
-      ST("fsel", 2, "Fuel selector: LEFT or RIGHT", "Prevents fuel crossfeeding between the tanks while parked (POH)."),
+      adjust("parkTank", "fsel", 2, "Fuel selector: LEFT or RIGHT", "Prevents fuel crossfeeding between the tanks while parked (POH)."),
     ] : [
-      ST("brk", 0, "Parking brake: SET", "Holds the airplane while you shut down and get out."),
-      ST(LIGHTS, 0, "Electrical equipment: OFF", "Lights and other loads off, so nothing is left on to drain the battery.", "the light switches"),
-      ST("avn", 0, "Avionics master: OFF", "Avionics off before the engine and power go off."),
-      ST("mix", 0, "Mixture: IDLE CUTOFF", "Cutting off the fuel stops the engine cleanly, with no fuel left to fire."),
-      ST("key", 1, "[[Ignition switch]]: OFF", "With the [[magnetos]] off the engine can't fire if the prop is moved. Still treat every prop as live (POH)."),
-      ST(MASTER, 1, "Master switch: OFF", "The [[master switch]] off saves the battery."),
+      adjust("brk", "brk", 0, "Parking brake: SET", "Holds the airplane while you shut down and get out."),
+      adjust("elec", LIGHTS, 0, "Electrical equipment: OFF", "Lights and other loads off, so nothing is left on to drain the battery.", "the light switches"),
+      adjust("avoff", "avn", 0, "Avionics master: OFF", "Avionics off before the engine and power go off."),
+      adjust("cut", "mix", 0, "Mixture: IDLE CUTOFF", "Cutting off the fuel stops the engine cleanly, with no fuel left to fire."),
+      adjust("keyOff", "key", 1, "[[Ignition switch]]: OFF", "With the [[magnetos]] off the engine can't fire if the prop is moved. Still treat every prop as live (POH)."),
+      adjust("masterOff", MASTER, 1, "Master switch: OFF", "The [[master switch]] off saves the battery."),
       ST("yoke", 2, "Control lock: INSTALL", "Locks the [[ailerons|Ailerons]] and [[elevator|Elevator]] so wind can't slam them against their stops ([[control lock]])."),
-      ST("fsel", 2, "Fuel selector: LEFT or RIGHT", "Prevents fuel crossfeeding between the tanks while parked (POH)."),
+      adjust("parkTank", "fsel", 2, "Fuel selector: LEFT or RIGHT", "Prevents fuel crossfeeding between the tanks while parked (POH)."),
     ]),
     text: (pn) => LEARN + `Then outside: [[tiedowns|tiedown]] (chains snug but not taut, ropes cinched), pitot cover, cowl plugs and gust locks ([[AFH]] 2). ` + (pn === "g" ? "Items are from the Cessna 172S NAV III (G1000) POH, which adds throttle idle and the standby battery." : "Items are from the round-gauge Cessna 172S POH: an ignition switch and one avionics master, no standby battery."),
     src: (pn) => `C172S POH 4 Securing Airplane${pn === "g" ? " (NAV III)" : ""} · AFH 1, 2 · PHAK 2 · AC 120-71B` },
@@ -179,48 +180,48 @@ const FLOWS = {
     src: () => "C172S POH 4 Preflight Inspection · AFH 1, 2 · PHAK 2 · AC 120-71B" },
   takeoff: { cap: "Normal takeoff flow", title: () => "Normal takeoff", ph: ["Set", "Roll", "Climb out"], panels: true,
     steps: () => [
-      ST("flp", 0, "Wing flaps: 0° to 10°", "The 172S prefers 10° for a normal takeoff. Confirm the setting you planned."),
-      ST("thr", 1, "Throttle: FULL OPEN", "Smoothly to the stop. Check that you have full power and the engine instruments are in the green before you commit."),
-      ST("mix", 1, "Mixture: RICH (lean above 3,000 ft for max RPM)", "Full rich at most airports. At high elevation, lean just enough to get maximum RPM."),
+      adjust("takeoffFlaps", "flp", 0, "Wing flaps: 0° to 10°", "The 172S prefers 10° for a normal takeoff. Confirm the setting you planned."),
+      adjust("full", "thr", 1, "Throttle: FULL OPEN", "Smoothly to the stop. Check that you have full power and the engine instruments are in the green before you commit."),
+      adjust("rich", "mix", 1, "Mixture: RICH (lean above 3,000 ft for max RPM)", "Full rich at most airports. At high elevation, lean just enough to get maximum RPM."),
       ST("yoke", 1, "Lift the nose wheel at 55 KIAS", "A smooth rotation at the POH speed. Don't yank it off."),
       ST("asi", 2, "Climb at 70–80 KIAS", "A little faster than best-rate after liftoff gives you a better view over the nose and cools the engine."),
-      ST("flp", 2, "Wing flaps: RETRACT", "Once you're climbing and accelerating, flaps come up. Retract them before you pick up too much speed."),
+      adjust("flp", "flp", 2, "Wing flaps: RETRACT", "Once you're climbing and accelerating, flaps come up. Retract them before you pick up too much speed."),
     ],
     text: () => TAKEOFF_NOTE,
     src: () => "C172S POH 4 Normal Takeoff · AFH 5" },
   climb: { cap: "Enroute climb flow", title: () => "Enroute climb", ph: ["Speed", "Power"], panels: true,
     steps: () => [
       ST("asi", 0, "Airspeed: 70–85 KIAS", "A cruise climb, faster than best-rate, improves cooling and forward visibility."),
-      ST("thr", 1, "Throttle: FULL OPEN", "Leave it full in the climb unless your POH or CFI says otherwise."),
-      ST("mix", 1, "Mixture: RICH (lean above 3,000 ft for max RPM)", "Full rich down low. Above 3,000 feet, lean to maximum RPM so the engine doesn't run too rich."),
+      adjust("full", "thr", 1, "Throttle: FULL OPEN", "Leave it full in the climb unless your POH or CFI says otherwise."),
+      adjust("rich", "mix", 1, "Mixture: RICH (lean above 3,000 ft for max RPM)", "Full rich down low. Above 3,000 feet, lean to maximum RPM so the engine doesn't run too rich."),
     ],
     text: () => CLIMB_NOTE,
     src: () => "C172S POH 4 Enroute Climb · AFH 3" },
   cruise: { cap: "Cruise flow", title: () => "Cruise", ph: ["Power", "Trim", "Mixture"], panels: true,
     steps: () => [
-      ST("thr", 0, "Power: 2,100–2,700 RPM (no more than 75% recommended)", "Set cruise power from the POH performance table. More than 75% wears the engine and uses more fuel."),
+      adjust("cruise", "thr", 0, "Power: 2,100–2,700 RPM (no more than 75% recommended)", "Set cruise power from the POH performance table. More than 75% wears the engine and uses more fuel."),
       ST("trim", 1, "Elevator trim: ADJUST", "Trim off the pressure so you can fly hands-off and watch outside."),
-      ST("mix", 2, "Mixture: LEAN", "Lean for the cruise power you set. The POH and your CFI will show you how on your airplane."),
+      adjust("lean", "mix", 2, "Mixture: LEAN", "Lean for the cruise power you set. The POH and your CFI will show you how on your airplane."),
     ],
     text: () => CRUISE_NOTE,
     src: () => "C172S POH 4 Cruise · AFH 3" },
   descent: { cap: "Descent flow", title: () => "Descent", ph: ["Power", "Setup", "Config"], panels: true,
     steps: () => [
-      ST("thr", 0, "Power: AS DESIRED", "Reduce power to start down. Pitch for the airspeed you want."),
-      ST("mix", 0, "Mixture: ADJUST (full rich for idle power)", "Enrichen as you descend so the engine runs smoothly. Full rich before idle power."),
+      adjust("reduce", "thr", 0, "Power: AS DESIRED", "Reduce power to start down. Pitch for the airspeed you want."),
+      adjust("enrich", "mix", 0, "Mixture: ADJUST (full rich for idle power)", "Enrichen as you descend so the engine runs smoothly. Full rich before idle power."),
       ST("alt", 1, "Altimeter: SET", "The local setting, so pattern altitude and minimums are correct."),
       ST("rad", 1, "Radios and navigation: SET", "Frequencies, the airport and any approach or visual references you planned."),
-      ST("fsel", 2, "Fuel selector: BOTH", "Take off and land on BOTH. Set it now, before the pattern gets busy."),
-      ST("flp", 2, "Wing flaps: AS DESIRED (0–10° below 110 KIAS, 10–30° below 85 KIAS)", "Don't exceed the flap speed for the setting you want."),
+      adjust("fsel", "fsel", 2, "Fuel selector: BOTH", "Take off and land on BOTH. Set it now, before the pattern gets busy."),
+      adjust("takeoffFlaps", "flp", 2, "Wing flaps: AS DESIRED (0–10° below 110 KIAS, 10–30° below 85 KIAS)", "Don't exceed the flap speed for the setting you want."),
     ],
     text: () => DESC_NOTE,
     src: () => "C172S POH 4 Descent · AFH 8, 9" },
   preland: { cap: "Before landing flow", title: () => "Before landing", ph: ["Cabin", "Engine", "Ready"], panels: true,
     steps: (pn) => [
       ST("seat", 0, "Seat backs: MOST UPRIGHT; seats and belts: SECURE", "Upright seats and locked belts for landing, you and your passengers."),
-      ST("fsel", 1, "Fuel selector: BOTH", "Land with the [[fuel selector]] on BOTH."),
-      ST("mix", 1, "Mixture: RICH", "Full rich for the go-around you might need."),
-      ST(["land", "taxi"], 2, "Landing and taxi lights: ON", "The 172S before-landing item is both on (POH 4). In the pattern or enroute, the POH recommends the taxi light only, to save the landing light."),
+      adjust("fsel", "fsel", 1, "Fuel selector: BOTH", "Land with the [[fuel selector]] on BOTH."),
+      adjust("rich", "mix", 1, "Mixture: RICH", "Full rich for the go-around you might need."),
+      adjust("landingLights", ["land", "taxi"], 2, "Landing and taxi lights: ON", "The 172S before-landing item is both on (POH 4). In the pattern or enroute, the POH recommends the taxi light only, to save the landing light."),
       ST("ap", 2, "Autopilot: OFF (if installed)", "Hand-fly the landing. If you have an autopilot, it comes off before short final (POH 4)."),
     ],
     text: () => PRELAND_NOTE,
@@ -228,7 +229,7 @@ const FLOWS = {
   landing: { cap: "Normal landing flow", title: () => "Normal landing", ph: ["Approach", "Touchdown", "Roll"], panels: true,
     steps: () => [
       ST("asi", 0, "Airspeed: 65–75 KIAS with flaps up", "A stable approach starts with the right speed before you add more flaps."),
-      ST("flp", 0, "Wing flaps: AS DESIRED (0–10° below 110 KIAS, 10–30° below 85 KIAS)", "Add flaps in stages. Don't exceed the speed for the next setting."),
+      adjust("landingFlaps", "flp", 0, "Wing flaps: AS DESIRED (0–10° below 110 KIAS, 10–30° below 85 KIAS)", "Add flaps in stages. Don't exceed the speed for the next setting."),
       ST("asi", 0, "Airspeed: 60–70 KIAS with flaps down", "On final with flaps down, slow to the POH approach band."),
       ST("yoke", 1, "Touchdown: main wheels first", "Hold it off until the mains settle. Don't drop it on the nosewheel."),
       ST("yoke", 2, "Landing roll: lower the nose wheel gently", "Once the mains are down, ease the nose on. Don't force it."),
@@ -238,17 +239,17 @@ const FLOWS = {
     src: () => "C172S POH 4 Normal Landing · AFH 8, 9" },
   goaround: { cap: "Go-around flow", title: () => "Balked landing (go-around)", ph: ["Power", "Climb"], panels: true,
     steps: () => [
-      ST("thr", 0, "Throttle: FULL OPEN", "Power first. The airplane is slow and dirty; it needs power immediately."),
-      ST("flp", 0, "Wing flaps: RETRACT TO 20°", "Take some flap out right after full power so you can climb, but not all at once."),
+      adjust("full", "thr", 0, "Throttle: FULL OPEN", "Power first. The airplane is slow and dirty; it needs power immediately."),
+      adjust("flaps20", "flp", 0, "Wing flaps: RETRACT TO 20°", "Take some flap out right after full power so you can climb, but not all at once."),
       ST("asi", 1, "Climb speed: 60 KIAS", "Pitch for 60 until you're climbing away."),
-      ST("flp", 1, "Wing flaps: 10° until obstacles are clear, then retract after 65 KIAS", "Once you're safe and accelerating, the rest of the flaps come up."),
+      adjust("retract", "flp", 1, "Wing flaps: 10° until obstacles are clear, then retract after 65 KIAS", "Once you're safe and accelerating, the rest of the flaps come up."),
     ],
     text: () => GO_NOTE,
     src: () => "C172S POH 4 Balked Landing · AFH 8" },
   afterland: { cap: "After landing flow", title: () => "After landing", ph: ["Clear", "Flaps"], panels: true,
     steps: () => [
       ST("brk", 0, "Clear the runway and stop", "Don't start the after-landing items until you're past the holding-position markings and stopped ([[AFH]] 2)."),
-      ST("flp", 1, "Wing flaps: UP", "The 172S after-landing checklist is short: flaps up. Positively identify the flap switch before you move it ([[AFH]] 2)."),
+      adjust("flp", "flp", 1, "Wing flaps: UP", "The 172S after-landing checklist is short: flaps up. Positively identify the flap switch before you move it ([[AFH]] 2)."),
     ],
     text: () => AFTER_NOTE,
     src: () => "C172S POH 4 After Landing · AFH 2" },
@@ -328,13 +329,10 @@ export function mount(host, opts = {}) {
   const note=h("p",{class:"sf-why sf-note",hidden:true});
   if(!FL.walk)wrap.append(note);
   const G = {};
-  const deck = FL.walk ? null : procedureDeck(sw,svg,opts.flow||"start",hook,CT);
+  const deck = FL.walk ? null : procedureDeck(sw,svg,opts.flow||"start",hook,CT,gradeSetting,followStep);
   if (deck) {
     F.on(deck.destroy);
     phases.addEventListener("click",e=>{if(e.target.closest("button"))followStep()});
-    btns.addEventListener("click",()=>{
-      if(mode==="practice")btns.scrollIntoView({block:"nearest",behavior:reduced()?"instant":"smooth"});
-    });
   }
   const Z = FL.walk ? zoomer(svg, "0 0 360 252") : null;
   let zk=null,zoomShow;
@@ -452,7 +450,9 @@ export function mount(host, opts = {}) {
     const nav=document.querySelector("nav.nav");
     const bottom=(nav&&getComputedStyle(nav).position==="fixed"?nav.getBoundingClientRect().top:innerHeight)-8;
     const target=sw.querySelector(".sf-extras:not([hidden])")||sw.querySelector(".sf-viewport");
-    const end=Math.max(btns.getBoundingClientRect().bottom,done?prompt.bottom:target.getBoundingClientRect().bottom);
+    const tools=sw.querySelector(".sf-tools").getBoundingClientRect().bottom;
+    const end=done?Math.max(btns.getBoundingClientRect().bottom,prompt.bottom):
+      Math.max(target.getBoundingClientRect().bottom,tools-prompt.top<=bottom-top?tools:0);
     const delta=Math.min(prompt.top-top,Math.max(0,end-bottom));
     if(Math.abs(delta)>1)window.scrollBy({top:delta,behavior:reduced()?"instant":"smooth"});
   }
@@ -466,6 +466,15 @@ export function mount(host, opts = {}) {
       (control||btns.querySelector(".pri"))?.focus({preventScroll:true});
     }
     followStep();
+  }
+  function gradeSetting(ok){
+    if(done||mode!=="practice")return;
+    if(!ok){tries++;return}
+    const it=list()[i];
+    if(!tries)firstOk++;else missed.push(it.t);
+    tries=0;
+    advance(it);
+    if(deck)followStep();
   }
   function tap(id) {
     if (done) return;
@@ -485,13 +494,13 @@ export function mount(host, opts = {}) {
       return;
     }
     if (expand(it.c).includes(id)) {
-      if (!tries) firstOk++; else missed.push(it.t);
-      tries = 0;
-      advance(it);
+      if(!deck?.operate(id,G[id].matches(":focus-visible")))gradeSetting(true);
       return;
     }
     tries++; const g = G[id]; if (g) { g.classList.remove("bad"); void g.getBoundingClientRect(); g.classList.add("bad"); setTimeout(() => g.classList.remove("bad"), 450); }
-    render(null, tries); }
+    render(null, tries);
+    if(deck)followStep();
+  }
   function showHint(it){
     const verb=matchMedia("(pointer: coarse)").matches?"Tap":"Click";
     const ids=expand(it.c);
@@ -518,16 +527,17 @@ export function mount(host, opts = {}) {
     const was = !done && prev && (justDone||FL.walk) ? expand(prev.c) : [];
     for (const [id, g] of Object.entries(G)) { g.classList.toggle("on", show.includes(id)); if(FL.walk)g.setAttribute("aria-pressed",String(show.includes(id))); g.classList.toggle("was", was.includes(id) && !show.includes(id)); }
     if (zk && show.length && show.some((id) => { const q = pos(id), b = Z.box; return q && (q.x < b[0] + 4 || q.x > b[0] + b[2] - 4 || q.y < b[1] + 4 || q.y > b[1] + b[3] - 4); })) zoomShow(null);
-    const guided=mode==="learn"&&!done;
+    const guided=!done;
     if(deck){
+      wrap.classList.toggle("sf-practicing",mode==="practice"&&!done);
       if(wrap.classList.contains("sf-guided")!==guided){
         wrap.classList.toggle("sf-guided",guided);
         // Keep the primary action next to the prompt, including in tab order.
         if(guided)sw.before(card,btns);
         else sw.after(card,btns);
       }
-      note.hidden=!guided;
-      deck.update(L,i,mode,show,justDone);
+      note.hidden=done||mode==="practice"&&!justDone;
+      deck.update(L,i,mode,show,justDone,done?[]:expand(it.c));
     }
     btns.replaceChildren();
     const unit = FL.walk ? "Station" : "Step";
@@ -536,7 +546,7 @@ export function mount(host, opts = {}) {
       const nx = mode === "learn" ? "practice" : "learn";
       const again=m=>{
         modeChips.set(m);setMode(m);
-        if(deck&&mode==="learn")followStep();
+        if(deck)followStep();
       };
       btns.append(nb("Again", () => again(mode), "btn pri"), nb(mode === "learn" ? "Practice it" : "Back to learn", () => again(nx), "btn ghost")); return; }
     const head = `<span class="label">${unit} ${i + 1} of ${L.length} · ${esc(PHF[it.p])}</span>`;
@@ -562,7 +572,16 @@ export function mount(host, opts = {}) {
       }
       return;
     }
-    const prompt = FL.walk ? "Tap that station on the airplane." : "Tap where you'd do this. Choose a view to zoom in.";
+    if(deck){
+      const prompt=it.action==="key"?"Turn the key clockwise or drag the slider right.":deck.adjustable()?
+        "Drag or select the control, then press Check.":"Tap where you'd do this.";
+      const cue=tries2?(expand(it.c).length>1?"Find a gold control":"Find "+nameOf(it)):justDone?"✓ Step "+i+" complete":"";
+      card.innerHTML=`<div class="sf-head">${head}<span class="sf-cue${justDone?" success":""}">${esc(cue)}</span></div>${itemHtml(it)}<p class="sf-why">${prompt}</p>`;
+      if(justDone)note.innerHTML=`<span class="sf-ok">✓ ${rich(justDone.t)}</span> ${rich(justDone.w)}`;
+      btns.append(nb("Start over", reset, "btn ghost"),nb("Show me",()=>{render(null,1);followStep()},"btn ghost"));
+      return;
+    }
+    const prompt = "Tap that station on the airplane.";
     const last = justDone ? `<p class="sf-ok">✓ ${rich(justDone.t)}</p><p class="sf-why">${rich(justDone.w)}</p>` : "";
     const hint = tries2 >= 1 ? `<p class="sf-why">Look for ${esc(nameOf(it))}, lit in amber.</p>` : "";
     card.innerHTML = `${head}<p class="sf-item">${rich(it.t)}</p><p class="sf-why">${prompt}</p>${hint || last}`;

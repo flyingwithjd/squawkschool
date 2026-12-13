@@ -1,8 +1,8 @@
 // Kit for the newer visuals: SVG drawn in real screen pixels, so every label is a true 11–14 px on any device,
 // plus small HTML building blocks (step lists, decision cards). Each scene redraws itself when the stage resizes.
-import { topPlane } from "./shapes.js?v=6f738f444f";
-import { frame, ACC, INK, FAINT, FAINT2 } from "./base.js?v=6f738f444f";
-import { s, h } from "../core/util.js?v=6f738f444f";
+import { topPlane } from "./shapes.js?v=b9aaf965f6";
+import { frame, ACC, INK, FAINT, FAINT2 } from "./base.js?v=b9aaf965f6";
+import { s, h } from "../core/util.js?v=b9aaf965f6";
 export { ACC, INK, FAINT, FAINT2 };
 export const GRAY = "rgba(196,215,236,.82)", DIM = "rgba(183,207,234,.39)", ACCF = "rgba(255,173,66,.16)", ACCM = "rgba(255,173,66,.45)";
 export const MONO = "IBM Plex Mono, ui-monospace, Menlo, monospace", SANS = "Inter, system-ui, sans-serif";

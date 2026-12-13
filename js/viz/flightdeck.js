@@ -1,6 +1,6 @@
 // The panel is one texture shared by the three-dimensional deck and the 2D
 // fallback. Hit targets and artwork use the same logical, top-left coordinates.
-import {readings,pressure,heading,frequency} from "../core/skyhawk.js?v=6f738f444f";
+import {readings,pressure,heading,frequency,openings} from "../core/skyhawk.js?v=b9aaf965f6";
 export const W=1500,H=604;
 export const bays={
   all:["Panel",750,225,1570,873],
@@ -192,7 +192,8 @@ export function paintPanel(c,s,selection){
   circle(90,509,35,dark,line,2);
   for(const [i,k] of ["R","L","BOTH"].entries())txt(k,90+(i-1)*36,468+(i!==1?11:0),11,k===s.ignition?gold:muted);
   if(s.procedure)txt("OFF",46,511,10,s.ignition==="OFF"?gold:muted);
-  c.save();c.translate(90,509);c.rotate(rad(({OFF:-90,R:-50,L:0,BOTH:50})[s.ignition]));
+  if(s.starting)txt("START",138,511,9,s.ignition==="START"?gold:muted);
+  c.save();c.translate(90,509);c.rotate(rad(({OFF:-90,R:-50,L:0,BOTH:50,START:90})[s.ignition]));
   box(-6,-30,12,45,steel,ice);box(-4,-27,8,10,gold);c.restore();
   toggles.forEach(([key,name,label],i)=>{
     if(s.glass&&i>=2)return;
@@ -212,7 +213,8 @@ export function paintPanel(c,s,selection){
   for(const [key,label,l] of [["throttle","THROTTLE","T"],["mixture","MIXTURE","M"]]){
     const {x,y}=station(key);
     if(s.starting){
-      const setting=key==="throttle"?(s.throttle?"¼ IN":"CLOSED"):(s.mixture?"RICH":"CUTOFF");
+      const setting=key==="throttle"?openings[s.opening??(s.throttle?2:0)].toUpperCase():
+        s.mixture===100?"RICH":s.mixture===0?"CUTOFF":s.mixture+"%";
       txt(label,x,y-61,12);txt(setting,x,y-43,14,gold);
     }else txt(label,x,y-50,14);
     circle(x,y+14,39,dark,line,3);circle(x,y+14,30,key==="mixture"?"#af4637":"#293341",muted);txt(l,x,y+14,23);

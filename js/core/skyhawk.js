@@ -12,6 +12,7 @@ export const fields = {
 export const frequency=khz=>(khz/1000).toFixed(3);
 export const heading=deg=>String(deg||360).padStart(3,"0")+"°";
 export const pressure=hundredths=>(hundredths/100).toFixed(2);
+export const openings=["Closed","⅛ in","¼ in","⅜ in","½ in","⅝ in","¾ in","⅞ in","1 in"];
 export function parked(){
   return {baro:2992,dg:276,obs:270,ref:0,throttle:1000,mixture:100,trim:0,flaps:0,
     ignition:"BOTH",roll:0,pitch:0,master:true,alternator:true,avionics:true,
@@ -46,7 +47,7 @@ export function change(s,key,value){
 export function readings(s){
   // Fixed field and compass references for this exercise. The barometric
   // change is the approximate near-sea-level 10 ft per .01 inHg.
-  const rpm=s.ignition==="OFF"?0:Math.max(0,Math.round(s.throttle*(s.mixture/100)**.24)-({R:80,L:100,BOTH:0})[s.ignition]);
+  const rpm=s.ignition==="OFF"||s.ignition==="START"?0:Math.max(0,Math.round(s.throttle*(s.mixture/100)**.24)-({R:80,L:100,BOTH:0})[s.ignition]);
   const powered=s.master, charging=powered&&s.alternator&&rpm>=900;
   const vacuum=rpm<800?0:Math.min(5.1,rpm/280);
   const pfd=powered||!!(s.glass&&s.standbyOn);
