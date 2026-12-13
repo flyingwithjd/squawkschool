@@ -1,7 +1,7 @@
 // One explanation for the progress cards, lesson checks and review feedback.
 // Pass the same counts used to draw the adjacent percentage, including its scope.
-import { h, pct } from "../core/util.js?v=efd2956e7b";
-import { BLIND_CLEAR, MISS_DELAY, HOUR, blindTarget } from "../core/srs.js?v=efd2956e7b";
+import { h, pct } from "../core/util.js?v=630b4ab111";
+import { BLIND_CLEAR, MISS_DELAY, HOUR, blindTarget } from "../core/srs.js?v=630b4ab111";
 
 const readyTitle = "How readiness works";
 const blindTitle = "How to clear blind spots";

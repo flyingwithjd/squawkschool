@@ -1,10 +1,10 @@
-import {paceFlight,pathTools} from "./motion.js?v=efd2956e7b";
-import {pavement} from "./pavement.js?v=efd2956e7b";
-import {populateValley} from "./valley.js?v=efd2956e7b";
+import {paceFlight,pathTools} from "./motion.js?v=630b4ab111";
+import {pavement} from "./pavement.js?v=630b4ab111";
+import {populateValley} from "./valley.js?v=630b4ab111";
 // One follow camera tracks the student and nearby radio traffic.
 import * as THREE from "three";
-import {trafficModel} from "../data/traffic.js?v=efd2956e7b";
-import { buildAircraftModel } from "./aircraft-models.js?v=efd2956e7b";
+import {trafficModel} from "../data/traffic.js?v=630b4ab111";
+import { buildAircraftModel } from "./aircraft-models.js?v=630b4ab111";
 
 const BG = 0x0a0b0e;
 // Dusk palette (Squawk School Dark Ink). Fog colour = the horizon haze so the ground, the
@@ -1315,7 +1315,7 @@ export function createAirportScene(container, airport, weather = null) {
 
     for (const mv of valid) {
       const tr = aiTraffic.find((a) => a.id === mv.id);
-      if (!tr) continue;
+      if (!tr?.visible) continue;
       const targetNodes = mv.path.map((id) => (typeof id === "string" ? airport.nodes[id] : id)).filter(Boolean);
       if (!targetNodes.length) continue;
 
@@ -1340,11 +1340,13 @@ export function createAirportScene(container, airport, weather = null) {
       const isLanding = !startsGround && endsGround;
       const minimum = mv.durationMs || clamp(len * (startsGround && endsGround ? 20 : 10.5), 3800, 7400);
       const pace=paceFlight(curve,minimum,startsGround && endsGround,{traffic:true});
-      // If the student is following another arrival, let the whole leg
-      // unfold together so the student never freezes in midair waiting
-      // for a traffic animation to finish. Keep ground holds independent.
-      if(onDone && activeAnim && !state.onGround && !activeAnim.elapsed){
-        activeAnim.dur=Math.max(activeAnim.dur,pace.dur);
+      // Paired airborne shots share a clock. Don't add a full, close-up
+      // landing and taxi sequence to a short downwind leg. Keep longer
+      // student maneuvers intact and leave ground holds at their own pace.
+      const paired = onDone && activeAnim && !state.onGround;
+      if (paired) {
+        pace.dur = Math.min(pace.dur, Math.max(activeAnim.dur, 10000));
+        activeAnim.dur = Math.max(activeAnim.dur, pace.dur);
       }
 
       remaining++;
@@ -1355,10 +1357,10 @@ export function createAirportScene(container, airport, weather = null) {
         isLanding,
         isPureGround:startsGround && endsGround,
         len,
-        t0: performance.now(),
+        t0: paired ? activeAnim.t0 : performance.now(),
         ...pace,
         removeOnDone: Boolean(mv.removeOnDone),
-        onDone: doneOne,
+        onDone: onDone ? doneOne : null,
       };
     }
 
@@ -1597,10 +1599,28 @@ export function createAirportScene(container, airport, weather = null) {
   }
 
   function skipAnimation() {
-    if (activeAnim) finishActiveAnim(true);
     for (const tr of aiTraffic) {
       if (tr.anim) finishTrafficAnim(tr,true);
     }
+    if (activeAnim) finishActiveAnim(true);
+  }
+
+  // The console also ticks when the 3D viewport is offscreen or WebGL has
+  // stopped drawing. Settle overdue moves through the normal callbacks so
+  // the next radio step never depends on one last rendered frame.
+  function syncMovement() {
+    const now = suspendedAt ?? performance.now();
+    let remaining = 0;
+    function overdue(anim) {
+      const ms = anim.t0 + anim.dur - now;
+      remaining = Math.max(remaining, ms);
+      return suspendedAt === null && ms < -250;
+    }
+    for (const tr of aiTraffic) {
+      if (tr.anim?.onDone && overdue(tr.anim)) finishTrafficAnim(tr,true);
+    }
+    if (activeAnim && overdue(activeAnim)) finishActiveAnim(true);
+    return {remaining, holding: !activeAnim};
   }
 
   function flashIncursion() {
@@ -1631,6 +1651,7 @@ export function createAirportScene(container, airport, weather = null) {
   // rests at 30 fps and can reach 60 in motion. It drops to zero frames when paused (debrief,
   // menus), when the tab is hidden, or when the 3D view is scrolled off screen.
   let paused = false;
+  let suspendedAt = document.hidden ? performance.now() : null;
   let onScreen = true;
 
   const tmpPos = new THREE.Vector3();
@@ -1650,11 +1671,9 @@ export function createAirportScene(container, airport, weather = null) {
   }
 
   function advanceSplineEntity(st, anim, now, dt) {
-    // A background tab or stalled renderer must not teleport an aircraft.
-    const elapsed=clamp(now-anim.t0,0,dt*1000);
-    anim.t0=now;
-    anim.elapsed=(anim.elapsed||0)+elapsed;
-    const uRaw=clamp(anim.elapsed/anim.dur,0,1);
+    // Clamp the visual smoothing step, never the flight clock. At 5 fps
+    // counting just 65 ms per frame used to triple the duration of a leg.
+    const uRaw=clamp((now-anim.t0)/anim.dur,0,1);
     const s=anim.distance(uRaw);
     anim.curve.getPointAt(s,tmpPos);
     // A short chord filters local spline noise. Preview the turn in time,
@@ -2001,7 +2020,20 @@ export function createAirportScene(container, airport, weather = null) {
     }
   }
 
-  const onVis = () => { if (!document.hidden) kick(); };
+  const onVis = () => {
+    if (document.hidden || paused) {
+      suspendedAt ??= performance.now();
+      return;
+    }
+    if (suspendedAt !== null) {
+      const now = performance.now();
+      for (const anim of [activeAnim,...aiTraffic.map(tr=>tr.anim)]) {
+        if (anim) anim.t0 += now - Math.max(anim.t0,suspendedAt);
+      }
+      suspendedAt = null;
+    }
+    kick();
+  };
   document.addEventListener("visibilitychange", onVis);
   let io = null;
   if (typeof IntersectionObserver !== "undefined") {
@@ -2027,6 +2059,7 @@ export function createAirportScene(container, airport, weather = null) {
     placeAtNode,
     animateToNodes,
     skipAnimation,
+    syncMovement,
     setRouteHint,
     setTraffic,
     animateTraffic,
@@ -2042,7 +2075,7 @@ export function createAirportScene(container, airport, weather = null) {
     setPaused(p) {
       paused = !!p;
       if (paused && rafId) { cancelAnimationFrame(rafId); rafId = null; }
-      if (!paused) kick();
+      onVis();
     },
     isAnimating: () => !!rafId,
     destroy() {

@@ -18,6 +18,8 @@ try {
   const flight=async id=>{
     await p.goto("http://127.0.0.1:8765/radio/?flight="+id);
     await p.waitForSelector("#fs-canvas canvas");
+    const play = p.locator("#fs-listen-next").filter({hasText:"Play call"});
+    if (await play.isVisible()) await play.click();
   };
   const send=async text=>{
     await p.fill("#fs-type-in",text);
