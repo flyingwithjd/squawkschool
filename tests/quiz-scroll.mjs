@@ -4,9 +4,9 @@
 // review, blind spots and an ordering question, at iPhone 390x844, iPad 744x1133 and desktop 1440x900.
 // Usage: node tests/quiz-scroll.mjs [SHOTDIR]     (BASE=https://squawkschool.com/ for the live site)
 import { createRequire } from "module";
-const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
+const { chromium } = createRequire(import.meta.url)("playwright-core");
 const BASE = process.env.BASE || "http://localhost:8765/"; const shot = process.argv[2];
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--disable-gpu", "--renderer-process-limit=1"] });
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--disable-gpu", "--renderer-process-limit=1"] });
 const fails = []; const ok = (c, m) => { if (!c) fails.push(m); else console.log("  ok", m); };
 const MARGIN = 12;   // required clear space between the button and the bottom nav
 const VPS = [[390, 844], [744, 1133], [1440, 900]];
@@ -53,6 +53,17 @@ async function answerOne(pg, label, { shotName } = {}) {
   await pg.locator(".conf .chip").last().click(); await settle(pg);
   g = await geo(pg);
   ok(g.nb && g.nb.bottom <= g.navTop - MARGIN && g.nb.top >= g.headBottom, `${label}: "${g.nbText}" fully visible above the bottom nav after answering (button ${g.nb && g.nb.top}-${g.nb && g.nb.bottom}, nav top ${g.navTop}, scrollY ${g.sy})`);
+  // A fractional loss of width used to split "Next" between the x and t.
+  const oneLine = await pg.locator(".verdict button[data-primary]").evaluate(btn => {
+    const text = document.createRange();
+    text.selectNodeContents(btn);
+    const width = btn.style.width;
+    btn.style.width = (btn.offsetWidth - 1) + "px";
+    const lines = text.getClientRects().length;
+    btn.style.width = width;
+    return lines === 1;
+  });
+  ok(oneLine, `${label}: "${g.nbText}" stays on one line with a pixel less space`);
   if (shotName && shot) await pg.screenshot({ path: `${shot}/${shotName}` });
   return g;
 }

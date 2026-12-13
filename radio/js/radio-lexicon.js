@@ -1,4 +1,4 @@
-import {decodeRadioIntents} from "./radio-intent.js?v=9b0e6a2a5a";
+import {decodeRadioIntents} from "./radio-intent.js?v=f862f76982";
 
 // Shared speech vocabulary. Choose by airport environment, never by the answer
 // key. Each row is a spoken phrase followed by its common dictation variants.

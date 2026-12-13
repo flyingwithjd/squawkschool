@@ -1943,10 +1943,13 @@ input,select,textarea,progress{accent-color:var(--acc)}
   .ck-view[data-drill=mags][data-bay=engine]{height:clamp(220px,65vw,280px)}
 }
 
+/* Long lesson titles can wrap at spaces. Quiz actions keep the single-line button style. */
+.sec a.btn.arrow,
+.sec :is(.cp-btns, .next-btns) > .btn.arrow{max-width:100%;white-space:normal;text-align:left;line-height:1.4;padding-block:12px;overflow-wrap:break-word}
+.sec .btn.arrow::after{flex:none}
+
 /* Lesson graphics share the instrument panel's ink, backplate and trace colors.
    Chart legends, airspace boundaries and instrument arcs retain their own colors. */
-.sec .btn.arrow{max-width:100%;white-space:normal;text-align:left;line-height:1.4;padding-block:12px;overflow-wrap:anywhere}
-.sec .btn.arrow::after{flex:none}
 .viz .corner{opacity:1;color:#a4b4c6;letter-spacing:.125em}
 .viz .stage:not(.has3d){background-color:#101924}
 .viz .ctrl-lab,.viz .slider label{color:#aabacd}
