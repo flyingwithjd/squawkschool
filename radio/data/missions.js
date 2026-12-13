@@ -1,6 +1,6 @@
-import {cherokee,mooney,vision,visitors,localTraffic,trafficAt,pickTraffic} from "./traffic.js?v=630b4ab111";
-import {departureInfo,departureHandoff,approachCode,approachTransfer,approachCheckIn,towerAtis,afterLanding} from "./regional.js?v=630b4ab111";
-import {airspaceMissions,normalPattern,enroute} from "./airspace.js?v=630b4ab111";
+import {cherokee,mooney,vision,visitors,localTraffic,trafficAt,pickTraffic} from "./traffic.js?v=717b9c56c7";
+import {departureInfo,departureHandoff,approachCode,approachTransfer,approachCheckIn,towerAtis,afterLanding} from "./regional.js?v=717b9c56c7";
+import {airspaceMissions,normalPattern,enroute} from "./airspace.js?v=717b9c56c7";
 // 9 Generic Aviation Radio Missions + Dynamic Random Flight Generator.
 // - 5 Towered Class C missions at KSQR (Squawk Regional, Squawk Regional ID)
 // - 4 Non-Towered CTAF missions at KSQF (Squawk Field Airport, Squawk Field ID — Right Traffic Rwy 30!)
@@ -13,7 +13,7 @@ import {
   speakFreq,
   speakAltimeter,
   spellString,
-} from "../js/callsign.js?v=630b4ab111";
+} from "../js/callsign.js?v=717b9c56c7";
 
 function wrongAtisWord(currentWord) {
   const pool = ["Alfa", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Kilo", "Mike", "Romeo", "Tango"];

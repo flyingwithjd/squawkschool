@@ -1,7 +1,7 @@
 // Projected labels with one or more leaders. The dot always stays on the
 // current 3D anchor. Only the text box moves to make room for its neighbors.
-import { h, s, clamp } from "../core/util.js?v=630b4ab111";
-import { arrangeLabels } from "./label-layout.js?v=630b4ab111";
+import { h, s, clamp } from "../core/util.js?v=717b9c56c7";
+import { arrangeLabels } from "./label-layout.js?v=717b9c56c7";
 
 // Give the camera and projected labels the same safe area. Measure on
 // layout changes, including when a corner wraps after a font loads.

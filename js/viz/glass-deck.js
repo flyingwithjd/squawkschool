@@ -1,8 +1,8 @@
 // Flight Lab uses the same two screens, reversionary engine strip and switch
 // shelf as the checklist trainer. Its selection, highlight and zoom follow
 // the actual location of each control when display power changes.
-import {bays,stations} from "./flightdeck.js?v=630b4ab111";
-import {panelTargets,glassSwitches,controls,pfdRect} from "./flow-panel.js?v=630b4ab111";
+import {bays,stations} from "./flightdeck.js?v=717b9c56c7";
+import {panelTargets,glassSwitches,controls,pfdRect} from "./flow-panel.js?v=717b9c56c7";
 
 const labels={
   ai:"Attitude",dg:"Heading bug",obs:"Selected course",vac:"Electrical system",

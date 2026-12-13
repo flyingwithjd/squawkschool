@@ -1,6 +1,6 @@
 // The panel is one texture shared by the three-dimensional deck and the 2D
 // fallback. Hit targets and artwork use the same logical, top-left coordinates.
-import {readings,pressure,heading,frequency,openings} from "../core/skyhawk.js?v=630b4ab111";
+import {readings,pressure,heading,frequency,openings} from "../core/skyhawk.js?v=717b9c56c7";
 export const W=1500,H=604;
 export const bays={
   all:["Panel",750,225,1570,873],

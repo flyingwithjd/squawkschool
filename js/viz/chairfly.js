@@ -1,9 +1,9 @@
 // Chair-fly trainer: tap the checklist items in order from memory. Items are from the C172S POH Section 3/4.
 // Baseline is the round-gauge C172S POH (r: ignition switch, avionics master, no standby battery); the Panel switch shows the
 // 172S NAV III (G1000) POH version (steps). Confirm with your CFI and your aircraft's POH.
-import { preferredPanel,rememberPanel } from "../core/skyhawk.js?v=630b4ab111";
-import { frame, chips } from "./base.js?v=630b4ab111";
-import { h, esc, shuffle } from "../core/util.js?v=630b4ab111";
+import { preferredPanel,rememberPanel } from "../core/skyhawk.js?v=717b9c56c7";
+import { frame, chips } from "./base.js?v=717b9c56c7";
+import { h, esc, shuffle } from "../core/util.js?v=717b9c56c7";
 export const DRILLS = {
   roll: { name: "Engine failure, takeoff roll", src: "C172S POH 3", steps: ["Throttle: IDLE", "Brakes: APPLY", "Wing flaps: RETRACT", "Mixture: IDLE CUTOFF", "Ignition switch: OFF", "STBY BATT: OFF", "Master (ALT and BAT): OFF"], r: ["Throttle: IDLE", "Brakes: APPLY", "Wing flaps: RETRACT", "Mixture: IDLE CUTOFF", "Ignition switch: OFF", "Master switch: OFF"] },
   after: { name: "Engine failure after takeoff", src: "C172S POH 3", steps: ["Airspeed: 70 KIAS flaps up, 65 KIAS flaps 10° to full", "Mixture: IDLE CUTOFF", "Fuel shutoff valve: OFF", "Ignition switch: OFF", "Wing flaps: AS REQUIRED (full recommended)", "STBY BATT: OFF", "Master (ALT and BAT): OFF", "Cabin door: UNLATCH", "Land: STRAIGHT AHEAD"], r: ["Airspeed: 70 KIAS flaps up, 65 KIAS flaps down", "Mixture: IDLE CUTOFF", "Fuel shutoff valve: OFF", "Ignition switch: OFF", "Wing flaps: AS REQUIRED", "Master switch: OFF", "Cabin door: UNLATCH", "Land: STRAIGHT AHEAD"] },

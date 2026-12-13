@@ -1,10 +1,10 @@
 // Lazy-loaded by Flight Lab. Each visit is a fresh, parked airplane. The
 // course, radio flights and the six decisions in Flight Lab have separate state.
-import {preferredPanel,rememberPanel,parked,fields,change,readings,frequency,pressure,heading,drills} from "../core/skyhawk.js?v=630b4ab111";
-import {station,stations,bays} from "../viz/flightdeck.js?v=630b4ab111";
-import {glassBays,glassStation,glassStations} from "../viz/glass-deck.js?v=630b4ab111";
-import {createDeck} from "../viz/cockpit-scene.js?v=630b4ab111";
-import {sanitizeTail} from "../../radio/js/callsign.js?v=630b4ab111";
+import {preferredPanel,rememberPanel,parked,fields,change,readings,frequency,pressure,heading,drills} from "../core/skyhawk.js?v=717b9c56c7";
+import {station,stations,bays} from "../viz/flightdeck.js?v=717b9c56c7";
+import {glassBays,glassStation,glassStations} from "../viz/glass-deck.js?v=717b9c56c7";
+import {createDeck} from "../viz/cockpit-scene.js?v=717b9c56c7";
+import {sanitizeTail} from "../../radio/js/callsign.js?v=717b9c56c7";
 
 const explanations={
   asi:"The airspeed needle stays at zero while parked. The white arc shows the flap operating range.",

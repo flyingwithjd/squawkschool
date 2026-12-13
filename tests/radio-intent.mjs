@@ -74,6 +74,44 @@ for(const raw of ["cross one four","cross one","climbing up one thousand","up on
 }
 console.log("Pattern phrase interpretation, landing intentions, distances, headings and crossing instructions passed.");
 
+// The same CTAF station brackets the call. A spurious "mid" can occur on
+// either end, including on the ground, but cannot count as a position.
+{
+  const airport=createAirport("KSQF",{field:29}),weather=randomWeather("KSQF",airport);
+  const callsign=buildCallsign("N172SP");
+  const run=situations.find(m=>m.id==="radio-clear").build(callsign,weather);
+  const spec=runwayPlan("KSQF",{field:29}).scenario(run).steps.at(-1).evalSpec;
+  const ctx={airport,callsign,weather,voice:true,airborneCTAF:false};
+  const grade=(text,voice=true)=>evaluateTransmission(text,spec,{...ctx,voice});
+  const clean="squawk field traffic skyhawk one seven two sierra papa clear of runway two niner on alpha squawk field";
+  const heard=clean.replace("field","midfield");
+  for(const raw of [heard,clean.replace("field","mid field"),clean.replace(/field$/,"midfield")]){
+    assert.equal(repairPilotSpeech(raw),clean);
+    assert.equal(repairPilotSpeech(raw,false),clean);
+    const result=grade(raw);
+    assert.equal(result.score,100,raw);
+    assert.equal(result.checklist.filter(c=>c.ok).length,6);
+    assert.ok(!grade(raw,false).perfect);
+  }
+  for(const raw of [heard.replace("alpha squawk","alpha not squawk"),heard.replace(/field$/,"midfield"),
+      heard.replace(/ squawk field$/,""),"squawk midfield traffic, squawk field"]){
+    assert.equal(repairPilotSpeech(raw,false),raw);
+  }
+  for(const raw of [heard.replace("two niner","two eight"),heard.replace("seven","five"),
+      heard.replace("squawk midfield","midfield"),heard.replace("squawk midfield","squawk regional"),
+      heard.replace("midfield traffic","midfield tower"),heard.replace(/ squawk field$/,""),
+      heard.replace(/squawk field$/,"Clark Field"),heard.replace(/field$/,"midfield")]){
+    assert.ok(!grade(raw).passed,raw);
+  }
+  const crossing=heard.replace("clear of","crossing midfield");
+  assert.equal(repairPilotSpeech(crossing,true),clean.replace("clear of","crossing midfield"));
+  assert.equal(repairPilotSpeech(clean.replace("clear of","midfield right downwind"),true),
+    clean.replace("clear of","midfield right downwind"));
+  const position={...spec,keywords:[{label:"midfield",any:["midfield"],critical:true}]};
+  assert.ok(!evaluateTransmission(heard,position,ctx).passed);
+  assert.ok(evaluateTransmission(crossing,position,ctx).passed);
+}
+
 // Regression from a P1 midfield crossing. The decoder must never consult the
 // assigned runway or altitude to choose "for a" over "four eight".
 {
