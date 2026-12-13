@@ -10,7 +10,7 @@ const base=process.env.BASE||"http://127.0.0.1:8765/";
 const flows=["bstart","start","runup","secure","takeoff","climb","cruise","descent","preland","landing","goaround","afterland"];
 const embedded=["gl1/ground","gl1/runup","fw1/start","fw1/sec"];
 try{
-  for(const [width,height,flat] of [[390,844],[768,1024],[1280,950],[320,660,true]]){
+  for(const [width,height,flat] of [[390,844],[768,1024],[1280,760],[320,660,true]]){
     const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:"reduce"});
     p.setDefaultTimeout(6000);
     const errors=[];
@@ -32,6 +32,44 @@ try{
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),hash+" overflow");
     }
     const routes=width===390?flows:["start","runup"];
+    // Operate the controls at their real screen positions. Camera buttons
+    // must never change the checklist, or vice versa within the power bay.
+    await open("procedures/start");
+    const use=el=>width>=1000?el.click():el.tap();
+    const step=async (number,id)=>{
+      assert.ok((await deck.locator(".sf-card .label").textContent()).startsWith("Step "+number+" of "));
+      assert.equal(await deck.locator(".sf-c.on").first().getAttribute("data-id"),id);
+    };
+    for(const panel of ["r","g"]){
+      await use(deck.locator('[data-v="'+panel+'"]'));
+      const view=deck.locator(".sf-viewport");
+      const initial=await view.getAttribute("data-view");
+      const zoom=deck.locator(".sf-focus");
+      const action=deck.locator(".sf-btns .pri");
+      await step(1,"thr");
+      assert.match(await action.innerText(),/Open throttle/i);
+      await use(zoom);
+      assert.notEqual(await view.getAttribute("data-view"),initial);
+      await use(zoom);
+      await step(1,"thr");
+      await use(deck.locator('[data-id=mix] rect'));
+      await step(1,"thr");
+      assert.match(await deck.locator(".sf-cue").textContent(),/Try the throttle/);
+      await use(deck.locator('[data-id=thr] rect'));
+      await step(2,"mix");
+      assert.match(await deck.locator(".sf-cue").textContent(),/Throttle open ¼ in/);
+      assert.equal(await view.getAttribute("data-view"),initial);
+      const back=deck.locator(".sf-btns .ghost");
+      await use(back);
+      await step(1,"thr");
+      await use(action);
+      await step(2,"mix");
+      await use(back);
+      await deck.locator('[data-id=thr]').press("Enter");
+      await step(2,"mix");
+      await deck.locator('[data-id=mix]').press("Space");
+      await step(3,panel==="g"?"stby":"prop");
+    }
     let count=0;
     for(const flow of routes){
       await open("procedures/"+flow);
@@ -50,6 +88,7 @@ try{
               expect(ids.length&&answers.length<35,"missing target");
               expect(!/NaN|undefined/.test(root.innerText),"bad value");
               expect(root.scrollWidth<=root.clientWidth+1,"horizontal overflow");
+              expect(get(".sf-wrap").clientHeight<=get(".stage").clientHeight+1,"clipped controls");
               answers.push(ids);
               if(panel==="g"&&flow==="runup"&&text().includes("PFD and standby"))
                 expect(ids.includes("alt")&&ids.includes("stbyAlt"),"highlight both altimeters");
@@ -59,7 +98,9 @@ try{
                 if(text().includes("annunciator"))expect(ids.includes("ann"),"highlight annunciator");
                 if(answers.length===4)expect(+get('[data-id=oil] rect').getAttribute("x")<200,"engine strip must be on PFD");
               }
-              get(".sf-btns .pri").click();
+              if(engine==="warm")get(".sf-btns .pri").click();
+              else get(".sf-c.on").dispatchEvent(new MouseEvent("click",{bubbles:true}));
+              expect(text().includes("Flow learned")||text().includes("Step "+(answers.length+1)+" of "),"did not advance exactly once");
             }
             if(flow==="runup")expect(answers.length===(panel==="r"?19:21),"run-up length");
             if(flow==="start"){

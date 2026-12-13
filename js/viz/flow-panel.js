@@ -1,7 +1,7 @@
 // Procedure artwork in the Skyhawk panel's logical coordinates. Both the
 // texture and the accessible targets use this layout, even without WebGL.
-import {station} from "./flightdeck.js?v=2532fab565";
-import {parked,readings,heading,frequency,pressure} from "../core/skyhawk.js?v=2532fab565";
+import {station} from "./flightdeck.js?v=6f738f444f";
+import {parked,readings,heading,frequency,pressure} from "../core/skyhawk.js?v=6f738f444f";
 
 export const controls={
   asi:"asi",att:"ai",alt:"alt",hdg:"dg",tc:"tc",vsi:"vsi",tach:"rpm",oil:"oil",fuelq:"fuel",amm:"vac",
@@ -64,18 +64,20 @@ export function panelState(flow,isGlass,completed){
     [s.ias,s.vsi,s.altitude,s.throttle]=airborne;
     s.brake=false;
   }
-  if(setup)Object.assign(s,{throttle:0,master:false,alternator:false,ignition:"OFF",avionics:false,beacon:false,nav:false,flaps:30});
+  if(setup)Object.assign(s,{starting:true,throttle:0,master:false,alternator:false,ignition:"OFF",avionics:false,beacon:false,nav:false,flaps:30});
   if(flow==="goaround"||flow==="afterland")s.flaps=30;
   for(const {c,p} of completed){
     const id=Array.isArray(c)?c[0]:c;
     if(setup){
+      // Throttle is an idle power target, independent of indicated RPM.
+      // Opening it moves the knob even with the ignition still off.
+      if(id==="thr")s.throttle=1000;
       if(id==="malt")s.master=s.alternator=true;
       if(id==="stby")s.standbyOn=true;
       if(id==="bcn")s.beacon=true;
       if(id==="pump")s.pump=!s.pump;
       if(id==="mix")s.mixture=s.ignition==="OFF"?0:100;
       if(id==="key")s.ignition="BOTH";
-      if(s.ignition==="BOTH"&&s.mixture)s.throttle=1000;
       if(id==="avn"||id==="bus1")s.avionics=s.master;
       if(id==="nav")s.nav=true;
       if(id==="flp")s.flaps=0;

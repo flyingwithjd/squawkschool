@@ -1260,8 +1260,9 @@ html.locked #gate { display: flex; }
 .kt-row b { font-variant-numeric: tabular-nums; }
 .kt-row.miss b { color: var(--warn, #f5a524); }
 @media (max-width: 420px) { .kt-sum { gap: 8px; } .kt-sum > div { padding: 10px; } .kt-sum b { font-size: 22px; } }
-/* Engine-start flow trainer (startflow): phases strip, simplified panel, a fixed-height card and a fixed button row */
-.viz.startflow .stage { aspect-ratio: auto; min-height: 0; display: block; touch-action: auto; }
+/* The cockpit viewport has its own height limit. Its instructions, tools and
+   off-panel buttons must remain accessible even on short laptop screens. */
+.viz.startflow .stage { aspect-ratio: auto; min-height: 0; max-height: none; display: block; touch-action: auto; }
 .sf-wrap { padding: 12px clamp(12px, 3vw, 28px) 16px; display: flex; flex-direction: column; gap: 10px; }
 .sf-phases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .sf-ph { border: 1px solid var(--line); border-radius: 8px; padding: 5px 5px 4px; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
@@ -2230,6 +2231,49 @@ html:has(.study-help[open]) { overflow: hidden; }
   .sf-deck .sf-phases .sf-ph{padding:5px 2px}
   .sf-deck .sf-sw :is(button,select){padding-inline:6px;gap:4px;font-size:12px}
   .sf-deck .sf-demo .label{letter-spacing:.04em;font-size:10px}
+}
+/* The instruction and its target stay together in guided cockpit flows. */
+.sf-deck .sf-guided .sf-card{grid-column:1/-1;min-height:0;padding:12px 18px;gap:4px;justify-content:center}
+.sf-deck .sf-guided .sf-sw{border-top:1px solid var(--line)}
+.sf-head{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.sf-head .label{margin:0;white-space:nowrap}
+.sf-cue{font:550 14px/1.4 var(--sans);color:#ffcd7b}
+.sf-cue.success{color:#88dfb8}
+.sf-cue.retry{color:var(--ink)}
+.sf-deck .sf-guided .sf-item{font-size:clamp(16px,2cqw,20px)}
+.sf-deck .sf-note{grid-column:1/-1;min-width:0;padding:14px 18px;margin:0}
+.sf-deck .sf-guided .sf-btns{grid-template-columns:auto auto;align-self:center;margin:0;padding-block:12px}
+.sf-deck .sf-guided .sf-btns .btn{min-width:0}
+.sf-guided .sf-panel .sf-c:not(.on){cursor:default}
+.sf-deck .sf-guided .sf-c.on:hover .sf-body{stroke:#ffca69;fill:#ffb34445}
+@container(min-width:636px){
+  .sf-deck .sf-guided .sf-card{grid-column:1;grid-row:2}
+  .sf-deck .sf-guided .sf-btns{grid-column:2;grid-row:2}
+  .sf-head{justify-content:flex-start;column-gap:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .sf-guided .sf-panel .sf-c.was .sf-body{animation:sf-confirm .65s ease-out}
+  @keyframes sf-confirm{from{stroke:#88dfb8;stroke-width:2.5;fill:#73cfac55}to{stroke:transparent;fill:transparent}}
+}
+@container(max-width:635px){
+  .sf-deck .sf-guided .sf-card{padding:10px 12px 0;gap:3px}
+  .sf-deck .sf-note{font-size:14px;line-height:1.38;padding:10px 12px 12px}
+  .sf-deck .sf-guided .sf-btns{grid-template-columns:minmax(72px,.6fr) minmax(max-content,1fr);padding:8px 12px 10px}
+  .sf-head .label{font-size:11px;letter-spacing:.085em}
+  .sf-cue{font-size:13px}
+  .sf-section{display:none}
+}
+@container(max-width:339px){
+  .sf-deck .sf-guided .sf-btns .btn{padding-inline:8px;font-size:14px}
+  .sf-deck .sf-guided .sf-btns{padding-inline:8px}
+  .sf-cue{font-size:12px}
+}
+@media(max-height:740px){
+  .sf-deck .sf-guided .sf-viewport[data-view=power]{height:clamp(155px,44cqw,43svh)}
+  .proc-viz .viz.sf-deck{margin-top:0}
+}
+@media(max-height:500px){
+  .sf-deck .sf-guided .sf-viewport{height:clamp(155px,48svh,220px)}
 }
 @media(prefers-reduced-motion:no-preference){
   .hero172-stage.static-airframe{animation:airframe-sketch .95s ease-out both}

@@ -4,6 +4,19 @@ import {buildPlane,FT_SPAN,FT_H,FT_LEN} from "../js/viz/c172-model.js";
 import {parked,readings,change,airframePose,drills,exteriorCamera,exteriorFov,exteriorPivot} from "../js/core/skyhawk.js";
 import {airframeTrace} from "../js/views/airframe-trace.js";
 import {station,stations,atPoint} from "../js/viz/flightdeck.js";
+import {panelState} from "../js/viz/flow-panel.js";
+for(const glass of [false,true]){
+  for(const flow of ["start","bstart"]){
+    const after=(...ids)=>panelState(flow,glass,ids.map(c=>({c})));
+    const opened=after("thr");
+    assert.ok(opened.throttle>0);
+    assert.equal(readings(opened).rpm,0);
+    assert.equal(after().throttle,0);
+    assert.equal(after("thr","mix").mixture,0);
+    assert.equal(readings(after("thr","mix","key")).rpm,0);
+    assert.equal(readings(after("thr","mix","key","mix")).rpm,1000);
+  }
+}
 for(const t of stations)assert.equal(atPoint(t.x,t.y),t.key);
 assert.equal(stations.length,new Set(stations.map(t=>t.key)).size);
 assert.deepEqual(station("alt").bay,"flight");

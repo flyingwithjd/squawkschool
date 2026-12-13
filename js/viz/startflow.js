@@ -1,13 +1,13 @@
 // The lessons and procedure hub share the same Learn and Practice flows.
 // The walk-around uses a top view. The cockpit uses the Flight Lab deck.
 // Sources: C172S POH 4 (round-gauge and NAV III), AFH 1 and 2, PHAK 2.
-import { preferredPanel,rememberPanel } from "../core/skyhawk.js?v=2532fab565";
-import { procedureDeck } from "./procedure-deck.js?v=2532fab565";
-import { frame, chips, row } from "./base.js?v=2532fab565";
-import { zoomer } from "./zoom.js?v=2532fab565";
-import { h, s, esc, reduced } from "../core/util.js?v=2532fab565";
-import { rich } from "../core/rich.js?v=2532fab565";
-import { DRILLS } from "./chairfly.js?v=2532fab565";
+import { preferredPanel,rememberPanel } from "../core/skyhawk.js?v=6f738f444f";
+import { procedureDeck } from "./procedure-deck.js?v=6f738f444f";
+import { frame, chips, row } from "./base.js?v=6f738f444f";
+import { zoomer } from "./zoom.js?v=6f738f444f";
+import { h, s, esc, reduced } from "../core/util.js?v=6f738f444f";
+import { rich } from "../core/rich.js?v=6f738f444f";
+import { DRILLS } from "./chairfly.js?v=6f738f444f";
 const T = (attrs, str) => { const e = s("text", attrs); e.textContent = str; return e; };
 const LIGHTS = ["bcn", "land", "taxi", "nav", "strb"];
 const MASTER = ["malt", "mbat"];
@@ -53,8 +53,26 @@ const BSTART = {
   g: [["ckl", "pre"], ["ckl", "brief"], ["seat", "seat"], ["brk", "brk"], ["cb", "cb"], [LIGHTS, "elec"], [AVN("g"), "avoff"], ["fsel", "fsel"], ["fsh", "fsh"]],
 };
 const linkIgn = (t) => String(t).replace(/\bIgnition switch\b/g, "[[Ignition switch]]");
-const startSteps = (pn, shift) => START[pn].map(([c, p, w], k) => ({ c, p: p + shift, w: WHY[w], t: linkIgn((pn === "g" ? DRILLS.start.steps : DRILLS.start.r)[k]), prime: p === 1 }));
-const bstartSteps = (pn) => BSTART[pn].map(([c, w], k) => ({ c, p: 0, w: WHY[w], t: (pn === "g" ? DRILLS.bstart.steps : DRILLS.bstart.r)[k], n: w === "elec" ? "the light switches" : null }));
+const startSteps = (pn, shift) => START[pn].map(([c, p, w], k) => ({ c, action:w, p: p + shift, w: WHY[w], t: linkIgn((pn === "g" ? DRILLS.start.steps : DRILLS.start.r)[k]), prime: p === 1 }));
+const bstartSteps = (pn) => BSTART[pn].map(([c, w], k) => ({ c, action:w, p: 0, w: WHY[w], t: (pn === "g" ? DRILLS.bstart.steps : DRILLS.bstart.r)[k], n: w === "elec" ? "the light switches" : null }));
+// A large, named alternative to touching a small cockpit control. The
+// checklist text stays authoritative for the exact setting and conditions.
+const startActions = {
+  thr:["Open throttle","Throttle open ¼ in"], cut:["Set cutoff","Mixture at cutoff"],
+  prop:["Check area","Area checked"], mst:["Master on","Master on"],
+  bcn:["Beacon on","Beacon on"], pon:["Pump on","Pump on"],
+  prime:["Prime engine","Primed · back at cutoff"], poff:["Pump off","Pump off"],
+  key:["Turn key","Key back on BOTH"], rich:["Set rich","Mixture rich"],
+  oil:["Check oil","Oil pressure checked"], nav:["Set lights","Lights set"],
+  avn:["Avionics on","Avionics on"], rad:["Radios on","Radios on"],
+  flp:["Raise flaps","Flaps up"], stby:["Test & arm","Standby armed"],
+  eis:["Check gauges","Gauges checked"], amps:["Check amps","Amps checked"],
+  pre:["Confirm","Preflight confirmed"], brief:["Brief","Briefing complete"],
+  seat:["Check seats","Seats checked"], brk:["Set brakes","Brakes set"],
+  cb:["Check breakers","Breakers checked"], acb:["Check breakers","Breakers checked"],
+  elec:["Check lights","Lights checked"], avoff:["Check avionics","Avionics off"],
+  fsel:["Select both","Both selected"], fsh:["Verify on","Shutoff checked"]
+};
 const ST = (c, p, t, w, n) => ({ c, p, t, w, n });
 const START_NOTE = (pn) => (pn === "g" ? "Items are from the Cessna 172S NAV III (G1000) POH, which adds the standby battery and bus checks before power-up." : "Items are from the round-gauge Cessna 172S POH: an ignition switch and one avionics master, no standby battery.") + ` ${esc(DRILLS.start.note)}`;
 
@@ -66,7 +84,7 @@ const PRELAND_NOTE = `<b>The before-landing flow, before you turn final.</b> Do 
 const LAND_NOTE = `<b>A stable approach, then a main-wheel touchdown.</b> Speeds are from the Cessna 172S POH for study. Your CFI will refine the sight picture. `;
 const GO_NOTE = `<b>Power, flaps, pitch — in that order.</b> A go-around is a normal procedure, not an emergency. Talk it through with your CFI. `;
 const AFTER_NOTE = `<b>Clear the runway first, then flaps up.</b> The 172S POH after-landing list is one item; the AFH adds when to do it. `;
-const LEARN = `<b>Learn it, then practice it.</b> Each item lights its control in the order your hand moves, with a one-line reason: knowing why makes a procedure easier to remember (the FAA's Aviation Instructor's Handbook). Say each item out loud and touch the control; saying and touching makes a missed item less likely ([[PHAK]] 2). <b>Flow, then verify:</b> once the flow is solid, do it from memory, then read the printed checklist to confirm every item ([[AFH]] 1). Until then, read each item and do it. `;
+const LEARN = `<b>Learn it, then practice it.</b> Say each item out loud and select the highlighted control to complete the step. You can also use the gold button. Use Back to undo a step and the view menu to look around. In Practice, find the controls from memory, then verify every item with the printed checklist ([[AFH]] 1). `;
 const FLOWS = {
   start: { cap: "Engine start flow", title: (pn) => "Starting engine · " + (pn === "g" ? "G1000" : "round gauges"), ph: ["Set up", "Prime", "Start", "After start"], warm: true, panels: true,
     steps: (pn) => startSteps(pn, 0),
@@ -307,15 +325,16 @@ export function mount(host, opts = {}) {
   const svg = s("svg", { viewBox: FL.walk ? "0 0 360 252" : "0 0 1500 604", class: "sf-panel", role: "group", "aria-label": FL.walk ? "Cessna 172S viewed from above with the walk-around stations" : "Cessna 172S cockpit controls" });
   const sw = h("div", { class: "sf-sw" }); sw.append(svg);
   const card = h("div", { class: "sf-card", "aria-live": "polite" }); const btns = h("div", { class: "sf-btns" }); wrap.append(phases, sw, card, btns);
+  const note=h("p",{class:"sf-why sf-note",hidden:true});
+  if(!FL.walk)wrap.append(note);
   const G = {};
   const deck = FL.walk ? null : procedureDeck(sw,svg,opts.flow||"start",hook,CT);
   if (deck) {
     F.on(deck.destroy);
-    // A longer prompt or a new set of controls can push Next beneath
-    // the phone navigation. Only follow explicit step navigation.
-    const follow = () => btns.scrollIntoView({block:"nearest",behavior:reduced()?"instant":"smooth"});
-    btns.addEventListener("click", follow);
-    phases.addEventListener("click", e => { if (e.target.closest("button")) follow(); });
+    phases.addEventListener("click",e=>{if(e.target.closest("button"))followStep()});
+    btns.addEventListener("click",()=>{
+      if(mode==="practice")btns.scrollIntoView({block:"nearest",behavior:reduced()?"instant":"smooth"});
+    });
   }
   const Z = FL.walk ? zoomer(svg, "0 0 360 252") : null;
   let zk=null,zoomShow;
@@ -341,7 +360,7 @@ export function mount(host, opts = {}) {
   const pos = (id) => STN[id];
   const nameOf = (it) => it.n || ids(it.c).map((c) => (G[c] ? G[c].getAttribute("aria-label") : (FL.walk ? STN[c].l.toLowerCase() : CT[c].name))).join(" or ");
   function hook(g, id) { g.setAttribute("data-id", id);
-    g.addEventListener("click", () => tap(id)); if(g.tagName!=="BUTTON")g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(id); } }); G[id] = g; }
+    g.addEventListener("click", () => tap(id)); if(g.tagName!=="BUTTON")g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if(!e.repeat)tap(id); } }); G[id] = g; }
   // Split hit padding between the walk-around markers and their labels.
   function boxOf(els) { let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
     for (const el of els) { const b = el.getBBox(); x1 = Math.min(x1, b.x); y1 = Math.min(y1, b.y); x2 = Math.max(x2, b.x + b.width); y2 = Math.max(y2, b.y + b.height); }
@@ -425,16 +444,46 @@ export function mount(host, opts = {}) {
     done=i>=list().length;
     render(previous);
   }
+  function followStep(){
+    // Keep the current instruction and its target together when the student
+    // scrolls to operate the panel. Leave the page alone when both are visible.
+    const prompt=card.getBoundingClientRect();
+    const top=(document.querySelector(".top")?.getBoundingClientRect().bottom||0)+8;
+    const nav=document.querySelector("nav.nav");
+    const bottom=(nav&&getComputedStyle(nav).position==="fixed"?nav.getBoundingClientRect().top:innerHeight)-8;
+    const target=sw.querySelector(".sf-extras:not([hidden])")||sw.querySelector(".sf-viewport");
+    const end=Math.max(btns.getBoundingClientRect().bottom,done?prompt.bottom:target.getBoundingClientRect().bottom);
+    const delta=Math.min(prompt.top-top,Math.max(0,end-bottom));
+    if(Math.abs(delta)>1)window.scrollBy({top:delta,behavior:reduced()?"instant":"smooth"});
+  }
+  function perform(step,source){
+    const keyboard=source?.matches(":focus-visible");
+    const fromButton=btns.contains(source);
+    advance(step);
+    if(keyboard){
+      // The next panel target may still be outside the moving camera.
+      const control=!fromButton&&wrap.querySelector('.sf-c.on:not([aria-hidden="true"])');
+      (control||btns.querySelector(".pri"))?.focus({preventScroll:true});
+    }
+    followStep();
+  }
   function tap(id) {
     if (done) return;
-    const L=list();
+    const L=list(),it=L[i];
     if (mode==="learn") {
-      if(FL.walk){const index=L.findIndex(step=>step.c===id);if(index>=0){i=index;render()}}
-      else if(G[id]?.tagName==="BUTTON")advance();
-      else deck.inspect(id);
+      if(FL.walk){
+        const index=L.findIndex(step=>step.c===id);
+        if(index>=0){i=index;render()}
+      }else if(expand(it.c).includes(id)){
+        perform(it,G[id]);
+      }else{
+        // A miss in Learn is a cue, never a score, a zoom or an action.
+        const cue=card.querySelector(".sf-cue");
+        cue.className="sf-cue retry";
+        cue.textContent="Try "+(expand(it.c).length>1?"a gold control":nameOf(it));
+      }
       return;
     }
-    const it=L[i];
     if (expand(it.c).includes(id)) {
       if (!tries) firstOk++; else missed.push(it.t);
       tries = 0;
@@ -443,6 +492,12 @@ export function mount(host, opts = {}) {
     }
     tries++; const g = G[id]; if (g) { g.classList.remove("bad"); void g.getBoundingClientRect(); g.classList.add("bad"); setTimeout(() => g.classList.remove("bad"), 450); }
     render(null, tries); }
+  function showHint(it){
+    const verb=matchMedia("(pointer: coarse)").matches?"Tap":"Click";
+    const ids=expand(it.c);
+    if(ids.length>1)return verb+" a gold control";
+    return verb+" "+CT[ids[0]].name;
+  }
   const itemHtml = (it) => `<p class="sf-item">${rich(it.t)}</p>${it.k ? `<p class="sf-chk">${rich(it.k)}</p>` : ""}`;
   function render(justDone = null, tries2 = 0) { const L = list(), it = L[Math.min(i, L.length - 1)], prev = i > 0 ? L[i - 1] : null;
     svg.classList.remove("nolab"); svg.classList.toggle("nonum", mode !== "learn");
@@ -460,21 +515,51 @@ export function mount(host, opts = {}) {
       });
     }
     const show = !done && (mode === "learn" || (mode === "practice" && tries2 >= 1)) ? expand(it.c) : [];
-    const was = !done && prev ? expand(prev.c) : [];
+    const was = !done && prev && (justDone||FL.walk) ? expand(prev.c) : [];
     for (const [id, g] of Object.entries(G)) { g.classList.toggle("on", show.includes(id)); if(FL.walk)g.setAttribute("aria-pressed",String(show.includes(id))); g.classList.toggle("was", was.includes(id) && !show.includes(id)); }
     if (zk && show.length && show.some((id) => { const q = pos(id), b = Z.box; return q && (q.x < b[0] + 4 || q.x > b[0] + b[2] - 4 || q.y < b[1] + 4 || q.y > b[1] + b[3] - 4); })) zoomShow(null);
-    if(deck)deck.update(L,i,mode,show);
-    btns.innerHTML = "";   // card + buttons keep the same slots in every mode, so nothing jumps
+    const guided=mode==="learn"&&!done;
+    if(deck){
+      if(wrap.classList.contains("sf-guided")!==guided){
+        wrap.classList.toggle("sf-guided",guided);
+        // Keep the primary action next to the prompt, including in tab order.
+        if(guided)sw.before(card,btns);
+        else sw.after(card,btns);
+      }
+      note.hidden=!guided;
+      deck.update(L,i,mode,show,justDone);
+    }
+    btns.replaceChildren();
     const unit = FL.walk ? "Station" : "Step";
     if (done) {
       card.innerHTML = `<span class="label">${mode === "learn" ? "Flow learned" : `Flow complete · ${firstOk} of ${L.length} first try`}</span><p class="sf-item">Now verify with the printed checklist.</p><p class="sf-why">${FL.walk ? "Walk it again with the POH checklist in hand and read every item at each station." : "Read each item and confirm it's set, then say \"checklist complete.\""}${missed.length ? ` Missed: ${missed.map((x) => esc(plain(x).split(":")[0])).join(", ")}.` : ""}</p>`;
       const nx = mode === "learn" ? "practice" : "learn";
-      btns.append(nb("Again", reset, "btn pri"), nb(mode === "learn" ? "Practice it" : "Back to learn", () => { modeChips.set(nx); setMode(nx); }, "btn ghost")); return; }
+      const again=m=>{
+        modeChips.set(m);setMode(m);
+        if(deck&&mode==="learn")followStep();
+      };
+      btns.append(nb("Again", () => again(mode), "btn pri"), nb(mode === "learn" ? "Practice it" : "Back to learn", () => again(nx), "btn ghost")); return; }
     const head = `<span class="label">${unit} ${i + 1} of ${L.length} · ${esc(PHF[it.p])}</span>`;
-    if (mode === "learn") { card.innerHTML = `${head}${itemHtml(it)}<p class="sf-why">${rich(it.w)}</p>`;
-      const back = nb("← Back", () => { if (i > 0) { i--; render(); } }, "btn ghost");
+    if (mode === "learn") {
+      const back = nb("← Back", () => {
+        if(i===0)return;
+        const keyboard=back.matches(":focus-visible");
+        i--;render();
+        if(keyboard)btns.querySelector(i?".ghost":".pri").focus({preventScroll:true});
+        if(deck)followStep();
+      }, "btn ghost");
       back.disabled = i === 0;
-      btns.append(back, nb(i === L.length - 1 ? "Finish →" : "Next →", () => advance(), "btn pri"));
+      if(deck){
+        const action=startActions[it.action]?.[0]|| (i===L.length-1?"Finish":"Next");
+        const completed=justDone&&(startActions[justDone.action]?.[1]||"Step "+i+" complete");
+        const cue=completed?"✓ "+completed:showHint(it);
+        card.innerHTML=`<div class="sf-head"><span class="label">Step ${i+1} of ${L.length}<span class="sf-section"> · ${esc(PHF[it.p])}</span></span><span class="sf-cue${completed?" success":""}">${esc(cue)}</span></div>${itemHtml(it)}`;
+        note.innerHTML=rich(it.w);
+        btns.append(back,nb(action+" →",e=>perform(it,e.currentTarget),"btn pri"));
+      }else{
+        card.innerHTML=`${head}${itemHtml(it)}<p class="sf-why">${rich(it.w)}</p>`;
+        btns.append(back, nb(i === L.length - 1 ? "Finish →" : "Next →", () => advance(), "btn pri"));
+      }
       return;
     }
     const prompt = FL.walk ? "Tap that station on the airplane." : "Tap where you'd do this. Choose a view to zoom in.";

@@ -1,9 +1,9 @@
 // Reuse Flight Lab's renderer. The target layer lives on the panel plane,
 // with native keyboard and touch controls for checks away from the panel.
-import {createDeck} from "./cockpit-scene.js?v=2532fab565";
-import {panelState,panelTargets} from "./flow-panel.js?v=2532fab565";
-import {readings} from "../core/skyhawk.js?v=2532fab565";
-import {s,h} from "../core/util.js?v=2532fab565";
+import {createDeck} from "./cockpit-scene.js?v=6f738f444f";
+import {panelState,panelTargets} from "./flow-panel.js?v=6f738f444f";
+import {readings} from "../core/skyhawk.js?v=6f738f444f";
+import {s,h} from "../core/util.js?v=6f738f444f";
 
 const areas={
   all:["Full panel",750,263,1560,765],
@@ -15,7 +15,7 @@ const areas={
   radios:["Radios",969,219,404,461],
   switches:["Switches",344,474,664,303],
   master:["Ignition & master",194,484,354,269],
-  lights:["Lights",468,498,318,227],
+  lights:["Pump & lights",461,498,365,227],
   power:["Power",904,507,554,240],
   controls:["Yoke",418,390,513,359],
   ap:["Autopilot",1305,493,390,235]
@@ -26,8 +26,7 @@ const glassAreas={
   radios:["MFD",1140,217,709,425],
   switches:["Switches",357,498,725,252],
   master:["Ignition & master",214,484,411,269],
-  lights:["Lights",548,498,325,227],
-  power:["Power",935,510,492,230]
+  lights:["Pump & lights",540,498,352,227]
 };
 const cabin={
   ckl:["Checklist","M6 4h12v17H6z M9 3h6v4H9z M9 11l2 2 4-4 M9 17h6"],
@@ -42,7 +41,7 @@ const zone=id=>{
   if(["asi","att","tc","hdg","vsi","alt","stbyAlt","ann"].includes(id))return "flight";
   if(["rad","mfd"].includes(id))return "radios";
   if(["key","malt","mbat","avn","bus1","bus2","stby"].includes(id))return "master";
-  if(["bcn","land","taxi","nav","strb"].includes(id))return "lights";
+  if(["pump","bcn","land","taxi","nav","strb"].includes(id))return "lights";
   if(["thr","mix","trim","flp"].includes(id))return "power";
   return id==="ap"?"ap":id==="yoke"?"controls":id in cabin?"all":"switches";
 };
@@ -126,8 +125,9 @@ export function procedureDeck(sw,svg,flow,hook,meta){
     label.textContent=outside?"Drag to rotate":glass&&!state.master?
       (state.standbyOn?"STBY BATT":"PFD off"):r.rpm.toLocaleString("en-US")+" RPM";
     const canFocus=nodes[active[0]];
+    const elsewhere=canFocus&&bay!=="all"&&bay!=="outside"&&bay!==bank(active[0]);
     focus.hidden=!canFocus&&bay==="all";
-    focus.textContent=bay!=="all"?"Full panel":"Zoom in";
+    focus.textContent=elsewhere?"Show control":bay!=="all"?"Full panel":"Zoom in";
     renderer.update(state,null,bay);
   }
   function choose(b){
@@ -135,7 +135,10 @@ export function procedureDeck(sw,svg,flow,hook,meta){
     refresh();
   }
   view.onchange=()=>choose(view.value);
-  focus.onclick=()=>choose(bay==="all"?bank(active[0]):"all");
+  focus.onclick=()=>{
+    const target=active[0];
+    choose(nodes[target]&&bay!==bank(target)&&bay!=="outside"?bank(target):"all");
+  };
   function runupTools(id){
     demo.replaceChildren();demo.hidden=true;
     if(flow!=="runup"||mode!=="learn")return;
@@ -167,7 +170,8 @@ export function procedureDeck(sw,svg,flow,hook,meta){
       demo.prepend(toggle);
     }
   }
-  function update(steps,index,currentMode,show){
+  function update(steps,index,currentMode,show,justDone){
+    const previousArea=active.length?bank(active[0]):null;
     mode=currentMode;
     active=show;
     view.querySelector('[value="outside"]')?.remove();
@@ -185,12 +189,12 @@ export function procedureDeck(sw,svg,flow,hook,meta){
     extras.hidden=![...extras.children].some(node=>!node.hidden);
     runupTools(show[0]);
     // A practice answer stays unmarked until a miss or an explicit hint.
-    const compact=viewport.clientWidth<700;
-    bay=show.length&&(compact||mode==="practice")?bank(show[0]):"all";
+    const compact=viewport.clientWidth<700||matchMedia("(pointer:coarse)").matches;
+    const target=show.length?bank(show[0]):"all";
+    // Keep a chosen close-up across consecutive controls on the same panel.
+    const stay=justDone&&mode==="learn"&&previousArea===target&&(bay===target||bay==="all");
+    if(!stay)bay=compact||mode==="practice"?target:"all";
     refresh();
   }
-  function inspect(id){
-    if(nodes[id])choose(bay===bank(id)?"all":bank(id));
-  }
-  return {build,update,inspect,destroy:()=>renderer.destroy()};
+  return {build,update,destroy:()=>renderer.destroy()};
 }

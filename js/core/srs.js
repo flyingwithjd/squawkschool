@@ -1,6 +1,6 @@
 // Spaced review. Only a first or scheduled Certain success can earn readiness.
 // Keep session accuracy and long-term mastery separate from readiness.
-import { item, setItem, S, migrate } from "./store.js?v=2532fab565";
+import { item, setItem, S, migrate } from "./store.js?v=6f738f444f";
 export const DAY = 864e5, MIN = 6e4, HOUR = 36e5;
 export const CONF = { guess: { q: 3, label: "Guessed" }, unsure: { q: 4, label: "Fairly sure" }, sure: { q: 5, label: "Certain" } };
 // Readiness credit for a question, from its latest graded answer. A miss is always 0. Tune here only.

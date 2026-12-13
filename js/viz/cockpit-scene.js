@@ -1,10 +1,10 @@
 import * as T from "three";
-import {buildPlane} from "./c172-model.js?v=2532fab565";
-import {airframePose,exteriorCamera,exteriorFov,exteriorPivot} from "../core/skyhawk.js?v=2532fab565";
-import {atPoint,bays,paintPanel,W,H} from "./flightdeck.js?v=2532fab565";
-import {glassView,glassHit,glassSelection} from "./glass-deck.js?v=2532fab565";
-import {finishPanel} from "./flow-panel.js?v=2532fab565";
-import {columns,wheelY,grips,hub,wheelPath,drawWheels,flatWheelPath} from "./yoke.js?v=2532fab565";
+import {buildPlane} from "./c172-model.js?v=6f738f444f";
+import {airframePose,exteriorCamera,exteriorFov,exteriorPivot} from "../core/skyhawk.js?v=6f738f444f";
+import {atPoint,bays,paintPanel,W,H} from "./flightdeck.js?v=6f738f444f";
+import {glassView,glassHit,glassSelection} from "./glass-deck.js?v=6f738f444f";
+import {finishPanel} from "./flow-panel.js?v=6f738f444f";
+import {columns,wheelY,grips,hub,wheelPath,drawWheels,flatWheelPath} from "./yoke.js?v=6f738f444f";
 const V=(x,y,z=0)=>new T.Vector3(x,y,z);
 const metal=0x202f41,edge=0x8093a8,ink=0x111b28,amber=0xffb044;
 function mesh(parent,g,color,x=0,y=0,z=0){
@@ -115,13 +115,15 @@ export function createDeck(host,select,move,turn,procedure=null){
   let renderer;
   try{renderer=new T.WebGLRenderer({canvas:view,alpha:true,antialias:true,powerPreference:"low-power"})}catch{}
   if(!renderer)host.dataset.flat="true";
-  const scene=new T.Scene(),airScene=new T.Scene(),camera=new T.PerspectiveCamera(37,1,1,35000);
+  // A longer lens keeps the extended knobs inside the panel-plane targets
+  // in the procedure close-ups. Flight Lab picks the meshes directly.
+  const scene=new T.Scene(),airScene=new T.Scene(),camera=new T.PerspectiveCamera(procedure?24:37,1,1,35000);
   const panel=renderer?deck(scene,tex):null;
   if(renderer)scenery(scene);
   const ray=new T.Raycaster();
   let width=1,height=1,box=null,frame=0,state,selected,bay,air,angle=-2.42,hidden=false,drag;
   const reduce=matchMedia("(prefers-reduced-motion: reduce)");
-  let curr=null,dirty=true,pose=null,last=0;
+  let curr=null,dirty=true,pose=null,last=0,travel=null;
   const attitude=new T.Group(),orbit=new T.PerspectiveCamera(exteriorFov,1,1,500);
   const showWheels=()=>procedure?procedure.wheels():bay==="all"||selected==="yoke";
   function draw(){
@@ -198,7 +200,15 @@ export function createDeck(host,select,move,turn,procedure=null){
     }
     const d=fit*.5/camera.aspect/Math.tan(Math.PI*camera.fov/360);
     camera.position.set(x,-y+d*.30*full,d);camera.lookAt(x,-y,0);
-    panel.set(state,showWheels(),selected==="yoke");
+    // Move just the knobs. The panel texture and checklist already reflect
+    // the completed step and don't need repainting on every animation frame.
+    let shown=state;
+    if(travel&&t<travel.until&&!reduce.matches){
+      const remaining=((travel.until-t)/260)**2;
+      shown={...state,throttle:state.throttle+travel.throttle*remaining,mixture:state.mixture+travel.mixture*remaining};
+      request();
+    }else travel=null;
+    panel.set(shown,showWheels(),selected==="yoke");
     renderer.render(scene,camera);align();
   }
   function request(){if(!frame&&!hidden)frame=requestAnimationFrame(draw)}
@@ -268,6 +278,10 @@ export function createDeck(host,select,move,turn,procedure=null){
     update(s,key,next){
       if(curr&&(next!==bay||state.glass!==s.glass||state.single!==s.single))box=bay==="outside"||state.glass!==s.glass?null:{from:curr,until:performance.now()+420};
       if(next!==bay)pose=null;
+      if(renderer&&s.starting&&state?.starting&&s.glass===state.glass&&!reduce.matches&&
+        (s.throttle!==state.throttle||s.mixture!==state.mixture)){
+        travel={throttle:state.throttle-s.throttle,mixture:state.mixture-s.mixture,until:performance.now()+260};
+      }else travel=null;
       state=s;selected=key;bay=next;
       dirty=true;
       request();

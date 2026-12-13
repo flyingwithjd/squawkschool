@@ -45,7 +45,7 @@ async function showMode(p, mode) {
   }
 }
 
-// Learn taps inspect a bank, and a Practice miss zooms into a hint.
+// Learn follows the active step, and a Practice miss zooms into a hint.
 async function fullPanel(p) {
   await p.evaluate(async () => {
     const sel=document.querySelector(".sf-tools select");

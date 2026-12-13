@@ -1,6 +1,6 @@
 // The panel is one texture shared by the three-dimensional deck and the 2D
 // fallback. Hit targets and artwork use the same logical, top-left coordinates.
-import {readings,pressure,heading,frequency} from "../core/skyhawk.js?v=2532fab565";
+import {readings,pressure,heading,frequency} from "../core/skyhawk.js?v=6f738f444f";
 export const W=1500,H=604;
 export const bays={
   all:["Panel",750,225,1570,873],
@@ -210,7 +210,12 @@ export function paintPanel(c,s,selection){
     path([[716,519-s.trim*4],[734,519-s.trim*4]],gold,4);txt("TO",747,519,10);
   }
   for(const [key,label,l] of [["throttle","THROTTLE","T"],["mixture","MIXTURE","M"]]){
-    const {x,y}=station(key);txt(label,x,y-50,14);circle(x,y+14,39,dark,line,3);circle(x,y+14,30,key==="mixture"?"#af4637":"#293341",muted);txt(l,x,y+14,23);
+    const {x,y}=station(key);
+    if(s.starting){
+      const setting=key==="throttle"?(s.throttle?"¼ IN":"CLOSED"):(s.mixture?"RICH":"CUTOFF");
+      txt(label,x,y-61,12);txt(setting,x,y-43,14,gold);
+    }else txt(label,x,y-50,14);
+    circle(x,y+14,39,dark,line,3);circle(x,y+14,30,key==="mixture"?"#af4637":"#293341",muted);txt(l,x,y+14,23);
   }
   txt("FLAPS",1095,453,14);box(1072,470,14,103,dark,steel);
   [0,10,20,30].forEach((n,i)=>txt(n||"UP",1117,479+i*28,12,n===s.flaps?gold:muted));
