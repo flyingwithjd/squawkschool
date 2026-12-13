@@ -32,8 +32,8 @@ try{
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),hash+" overflow");
     }
     const routes=width===390?flows:["start","runup"];
-    // Operate the controls at their real screen positions. Camera buttons
-    // must never change the checklist, or vice versa within the power bay.
+    // Camera buttons must never change the checklist. A successful Check
+    // returns to the full panel, even within the same group of controls.
     await open("procedures/start");
     const use=el=>width>=1000?el.click():el.tap();
     const step=async (number,id)=>{
@@ -67,7 +67,7 @@ try{
       await slider.fill("2");await use(action);
       await step(2,"mix");
       assert.match(await deck.locator(".sf-cue").textContent(),/Throttle open ¼ in/);
-      assert.equal(await view.getAttribute("data-view"),"power");
+      assert.equal(await view.getAttribute("data-view"),"all");
       await slider.fill("40");
       await use(deck.locator(".sf-btns .ghost"));
       await step(1,"thr");assert.equal(await slider.inputValue(),"0");
@@ -152,6 +152,7 @@ try{
                 }
                 stage.querySelector(".sf-check").click();
                 expect(!stillHere()||stage.querySelector(".sf-setting-error").hidden,"correct setting rejected");
+                expect(get(".sf-viewport").dataset.view==="all","check did not restore the full panel");
               }
             }
             const answers=[];

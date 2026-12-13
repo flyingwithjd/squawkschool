@@ -1,13 +1,13 @@
 // The lessons and procedure hub share the same Learn and Practice flows.
 // The walk-around uses a top view. The cockpit uses the Flight Lab deck.
 // Sources: C172S POH 4 (round-gauge and NAV III), AFH 1 and 2, PHAK 2.
-import { preferredPanel,rememberPanel } from "../core/skyhawk.js?v=8480bd1aae";
-import { procedureDeck } from "./procedure-deck.js?v=8480bd1aae";
-import { frame, chips, row } from "./base.js?v=8480bd1aae";
-import { zoomer } from "./zoom.js?v=8480bd1aae";
-import { h, s, esc, reduced } from "../core/util.js?v=8480bd1aae";
-import { rich } from "../core/rich.js?v=8480bd1aae";
-import { DRILLS } from "./chairfly.js?v=8480bd1aae";
+import { preferredPanel,rememberPanel } from "../core/skyhawk.js?v=8d5134aa42";
+import { procedureDeck } from "./procedure-deck.js?v=8d5134aa42";
+import { frame, chips, row } from "./base.js?v=8d5134aa42";
+import { zoomer } from "./zoom.js?v=8d5134aa42";
+import { h, s, esc, reduced } from "../core/util.js?v=8d5134aa42";
+import { rich } from "../core/rich.js?v=8d5134aa42";
+import { DRILLS } from "./chairfly.js?v=8d5134aa42";
 const T = (attrs, str) => { const e = s("text", attrs); e.textContent = str; return e; };
 const LIGHTS = ["bcn", "land", "taxi", "nav", "strb"];
 const MASTER = ["malt", "mbat"];
@@ -438,17 +438,22 @@ export function mount(host, opts = {}) {
     done=i>=list().length;
     render(previous);
   }
-  function followStep(){
+  function followStep(editor){
     // Keep the current instruction and its target together when the student
     // scrolls to operate the panel. Leave the page alone when both are visible.
-    const prompt=card.getBoundingClientRect();
+    const prompt=(editor||card).getBoundingClientRect();
     const top=(document.querySelector(".top")?.getBoundingClientRect().bottom||0)+8;
     const nav=document.querySelector("nav.nav");
     const bottom=(nav&&getComputedStyle(nav).position==="fixed"?nav.getBoundingClientRect().top:innerHeight)-8;
-    const target=sw.querySelector(".sf-extras:not([hidden])")||sw.querySelector(".sf-viewport");
-    const tools=sw.querySelector(".sf-tools").getBoundingClientRect().bottom;
-    const end=done?Math.max(btns.getBoundingClientRect().bottom,prompt.bottom):
-      Math.max(target.getBoundingClientRect().bottom,tools-prompt.top<=bottom-top?tools:0);
+    // While adjusting, reveal only the editor. Re-centering on the prompt
+    // on pointerup moves a perfectly visible control out from under the hand.
+    let end=prompt.bottom;
+    if(!editor&&done)end=Math.max(btns.getBoundingClientRect().bottom,end);
+    else if(!editor){
+      const target=sw.querySelector(".sf-extras:not([hidden])")||sw.querySelector(".sf-viewport");
+      const tools=sw.querySelector(".sf-tools").getBoundingClientRect().bottom;
+      end=Math.max(target.getBoundingClientRect().bottom,tools-prompt.top<=bottom-top?tools:0);
+    }
     const delta=Math.min(prompt.top-top,Math.max(0,end-bottom));
     if(Math.abs(delta)>1)window.scrollBy({top:delta,behavior:reduced()?"instant":"smooth"});
   }
@@ -542,7 +547,7 @@ export function mount(host, opts = {}) {
         else sw.after(card,btns);
       }
       note.hidden=done||mode==="practice"&&!justDone;
-      deck.update(L,i,mode,show,justDone,done?[]:expand(it.c));
+      deck.update(L,i,mode,show,justDone);
       wrap.classList.toggle("sf-coached",mode==="learn"&&deck.adjustable());
     }
     btns.replaceChildren();

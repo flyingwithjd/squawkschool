@@ -1,7 +1,7 @@
 // A checklist item may require several distinct settings. Keep the order and
 // acceptable positions independent of the wording, camera and input device.
-import {h,clamp} from "../core/util.js?v=8480bd1aae";
-import {openings,readings} from "../core/skyhawk.js?v=8480bd1aae";
+import {h,clamp} from "../core/util.js?v=8d5134aa42";
+import {openings,readings} from "../core/skyhawk.js?v=8d5134aa42";
 
 const detents=["OFF","R","L","BOTH","START"];
 const range=(id,key,title,min,max,step,format,ends)=>({id,key,title,min,max,step,format,ends});
@@ -112,7 +112,7 @@ function guidance(action,{controls,target,cue},part,alreadySet){
 
 // The editor owns the uncommitted settings for one checklist step. Changing
 // zoom or asking for a hint never resets a knob or submits an answer.
-export function practiceControls(host,{read,preview,grade,selectControl,follow}){
+export function practiceControls(host,{read,preview,grade,selectControl,partPassed,follow}){
   let stages=[],part=0,selected=false,action,feedback,paint=[],guided=false;
   const visited=new Set();
   const stage=()=>stages[part];
@@ -141,6 +141,7 @@ export function practiceControls(host,{read,preview,grade,selectControl,follow})
     if(part+1<stages.length){
       part++;
       render();
+      partPassed();
       focusControl();
       follow();
     }else{
@@ -233,7 +234,7 @@ export function practiceControls(host,{read,preview,grade,selectControl,follow})
       change(c,!current(c));
     }
     if(!drag){
-      selectControl(id);
+      selectControl(id,!keyboard);
       if(keyboard)focusControl();
       follow();
     }
@@ -277,7 +278,9 @@ export function practiceControls(host,{read,preview,grade,selectControl,follow})
           change(c,initial);
           if(action==="sweep")change(pitch,originalPitch);
         }
-        else{selectControl(id);follow();release()}
+        // A drag already selected the control on pointermove. Releasing it
+        // commits the gesture, never a second tap or a camera request.
+        else{follow();release()}
       }
     };
   }

@@ -45,7 +45,7 @@ async function showMode(p, mode) {
   }
 }
 
-// Learn follows the active step, and a Practice miss zooms into a hint.
+// Touch layouts may start on a close-up. Audit every target at full scale.
 async function fullPanel(p) {
   await p.evaluate(async () => {
     const sel=document.querySelector(".sf-tools select");

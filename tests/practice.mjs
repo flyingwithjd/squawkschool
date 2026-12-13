@@ -29,12 +29,22 @@ try{
     const btn=name=>use(deck.getByRole("button",{name,exact:true}));
     const step=async n=>assert.match(await get(".sf-card .label").textContent(),new RegExp("^Step "+n+" of "));
     const camera=()=>get(".sf-viewport").getAttribute("data-view");
+    const panelBounds=()=>get(".sf-panel").evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return [el.getAttribute("viewBox"),r.x,Math.round(r.y+scrollY),r.width,r.height];
+    });
     const input=get(".sf-operate input");
     const check=()=>use(get(".sf-check"));
     const client=touch&&!process.env.WEBKIT?await page.context().newCDPSession(page):null;
     const drag=async(id,dx,dy,hold=false)=>{
       const el=hit(id);
-      await el.evaluate(n=>n.scrollIntoView({block:"center"}));
+      // The renderer aligns hit targets on the next frame. Raw pointer
+      // dispatch, unlike Playwright's tap(), does not wait for a stable hit.
+      const initialScroll=await el.evaluate(async n=>{
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        n.scrollIntoView({block:"center"});
+        return scrollY;
+      });
       const box=await el.boundingBox();
       const x=box.x+box.width/2,y=box.y+box.height/2;
       const send=(type,points)=>client.send("Input.dispatchTouchEvent",{type,touchPoints:points});
@@ -49,22 +59,32 @@ try{
         await page.mouse.up();
       }
       await page.waitForTimeout(65);
+      return initialScroll;
     };
     // Guided controls should already be live. No locating tap, auto-fill
     // button or first-try scoring, even when the student needs a retry.
+    assert.equal(await camera(),touch?"power":"all");
     await drag("thr",40,0);
     assert.equal(await input.inputValue(),"2");
+    assert.equal(await camera(),touch?"power":"all");
+    if(!touch)await use(get(".sf-focus"));
+    assert.equal(await camera(),"power");
     await step(1);await check();await step(2);
+    assert.equal(await camera(),"all");
     await drag("mix",-165,0);
     assert.equal(await input.inputValue(),"0");
     await check();await step(3);
     await use(get(".sf-extras [data-id=prop]"));
     await click("mbat");await check();await step(4);
+    assert.equal(await camera(),!touch?"all":width===390?"master":"switches");
     assert.match(await get(".sf-setting-error").textContent(),/ALT/);
     await click("malt");await check();await step(5);
+    assert.equal(await camera(),"all");
     await btn("Go to Prime");
     await click("pump");await check();await step(7);
+    await use(get(".sf-focus"));assert.equal(await camera(),"power");
     await input.press("End");await check();await step(7);
+    assert.equal(await camera(),"all");
     assert.match(await get(".sf-sequence").textContent(),/2 \/ 2 .*Cutoff/);
     await check();await step(7);
     await input.press("Home");await check();await step(8);
@@ -81,26 +101,54 @@ try{
     assert.equal(await get(".sf-c.on").count(),0);
     await use(get(".sf-focus"));
     await drag("thr",0,0,true);
-    assert.equal(await camera(),"power");await step(1);
+    assert.equal(await camera(),"all");await step(1);
     assert.equal(await get(".sf-operate").isVisible(),false);
     await click("thr");await step(1);
+    assert.equal(await camera(),"all");
+    // Exercise an animated round trip as well as reduced-motion views.
+    await page.emulateMedia({reducedMotion:"no-preference"});
+    const overview=await get(".sf-panel").getAttribute("viewBox");
+    await use(get(".sf-focus"));
+    await page.waitForFunction(full=>document.querySelector(".sf-panel").getAttribute("viewBox")!==full,overview);
     await input.fill("4");await check();await step(1);
+    assert.equal(await camera(),"power","keep the current area on an incorrect setting");
     assert.ok(await get(".sf-setting-error").isVisible());
-    await use(get(".sf-focus"));await step(1);
     assert.equal(await input.inputValue(),"4");
+    await input.fill("2");await check();await step(2);
+    assert.equal(await camera(),"all");
+    await page.waitForFunction(full=>document.querySelector(".sf-panel").getAttribute("viewBox")===full,overview);
+    await page.emulateMedia({reducedMotion:"reduce"});
     await btn("Start over");
-    await drag("thr",40,0);
+    const original=await panelBounds();
+    const beforeScroll=await drag("thr",40,0);
+    assert.deepEqual(await panelBounds(),original,"releasing a drag must not move or zoom the panel");
+    assert.equal(await page.evaluate(()=>scrollY),beforeScroll,"no scroll when Check already fits");
     assert.equal(await input.inputValue(),"2");
     await step(1);await check();await step(2);
-    assert.equal(await camera(),"power");
+    assert.equal(await camera(),"all");
     await drag("mix",-165,0);
     assert.equal(await input.inputValue(),"0");
     await check();await step(3);
     await use(get(".sf-extras [data-id=prop]"));
     await click("mbat");
+    assert.equal(await camera(),!touch?"all":width===390?"master":"switches");
+    if(width===390){
+      for(const [w,h,area] of [[844,390,"switches"],[390,844,"master"]]){
+        await page.setViewportSize({width:w,height:h});
+        await get('.sf-viewport[data-view="'+area+'"]').waitFor();
+        await step(4);
+      }
+    }
     for(const name of ["ALT","BAT"])await use(deck.getByRole("group",{name,exact:true}).getByText("On",{exact:true}));
     await check();await step(5);
+    assert.equal(await camera(),"all");
+    if(touch){
+      const area=width===390?"lights":"switches";
+      await use(get('[data-area="'+area+'"]'));
+      assert.equal(await camera(),area);await step(5);
+    }
     await click("bcn");await btn("On");await check();
+    assert.equal(await camera(),"all");
     await click("pump");await btn("On");await check();
     await click("mix");await input.press("End");await check();await step(7);
     await input.press("Home");await check();await step(8);

@@ -2207,7 +2207,6 @@ html:has(.study-help[open]) { overflow: hidden; }
   .sf-deck .sf-card{padding:14px 14px 6px;min-height:132px}
   .sf-deck .sf-btns{padding:8px 12px 14px}
   .sf-tools,.sf-extras,.sf-demo{width:100%;padding-inline:10px}
-  .sf-deck .sf-viewport[data-displays][data-view=engine]{height:clamp(275px,84cqw,335px)}
   .sf-deck .sf-tools label{max-width:42%;min-width:0}
   .sf-deck .sf-tools label select{max-width:100%}
   .sf-deck .sf-sw :is(button,select){min-height:43px;padding:6px 9px;font-size:13px}
@@ -2259,7 +2258,6 @@ html:has(.study-help[open]) { overflow: hidden; }
   .sf-cue{font-size:12px}
 }
 @media(max-height:740px){
-  .sf-deck .sf-guided .sf-viewport[data-view=power]{height:clamp(155px,44cqw,43svh)}
   .proc-viz .viz.sf-deck{margin-top:0}
 }
 @media(max-height:500px){
@@ -2281,11 +2279,15 @@ html:has(.study-help[open]) { overflow: hidden; }
 .sf-deck .sf-panel{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .sf-deck .sf-picking .sf-panel,.sf-deck .sf-picking .sf-panel .sf-c .sf-body{cursor:zoom-in}
 .sf-deck .sf-tools{flex:1 1 auto}
+.sf-deck .sf-tools:has(.sf-areas:not([hidden])){flex-basis:100%}
+.sf-deck .sf-areas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:1 0 100%}
+.sf-deck .sf-areas button{min-width:0;min-height:44px;padding-inline:4px;font-size:clamp(12px,3.5cqw,14px)}
 .sf-deck .sf-zoom-hint{margin-left:auto;font-size:13px;color:var(--ink2)}
 .sf-drag-value{position:absolute;z-index:2;top:9px;right:10px;padding:6px 10px;background:#0a101af5;border-radius:6px;color:#ffce7f;font:600 14px/1.35 var(--mono);pointer-events:none}
 .sf-deck .sf-tools .sf-focus{color:#ffd486;border-color:#855d28}
 .sf-deck .sf-tools .sf-focus::before{content:"";width:15px;height:15px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' stroke='%23ffd486' stroke-width='2' fill='none' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M13 13l5 5'/%3E%3C/svg%3E")}
 .sf-deck .sf-operate{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 18px;align-items:center;flex:1 0 100%;min-width:0;margin-bottom:-9px;padding:12px 18px;background:#131f2c;border-bottom:1px solid var(--line)}
+.sf-deck .sf-practicing .sf-operate{margin:-9px 0 0}
 .sf-adjustments{display:flex;flex-wrap:wrap;gap:8px 16px;min-width:0}
 .sf-dial{display:flex;align-items:center;gap:6px 18px;min-width:0;flex:1 1 100%}
 .sf-readout{display:flex;gap:4px 12px;justify-content:center;flex-direction:column;min-width:114px}
