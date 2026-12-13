@@ -1,14 +1,14 @@
-import {assignControllers,controllers} from "./controller-voices.js?v=717b9c56c7";
-import {liveFlight} from "./live-flight.js?v=717b9c56c7";
-import {responseClock,missionFacts} from "./checkride.js?v=717b9c56c7";
-import {pilotSpeech} from "./pilot-speech.js?v=717b9c56c7";
-import {buildChoices,assemble} from "./build-call.js?v=717b9c56c7";
-import {situations,drawSituation} from "../data/situations.js?v=717b9c56c7";
-import {spokenExample,spokenPilotCall} from "./phraseology.js?v=717b9c56c7";
-import {runwayPlan,runwayNumber} from "../data/runways.js?v=717b9c56c7";
-import {localClips} from "./voice.js?v=717b9c56c7";
-import {welcome,library,bindTraining} from "./training.js?v=717b9c56c7";
-import {createMapScene} from "./map-scene.js?v=717b9c56c7";
+import {assignControllers,controllers} from "./controller-voices.js?v=a469c04084";
+import {liveFlight} from "./live-flight.js?v=a469c04084";
+import {responseClock,missionFacts} from "./checkride.js?v=a469c04084";
+import {pilotSpeech} from "./pilot-speech.js?v=a469c04084";
+import {buildChoices,assemble} from "./build-call.js?v=a469c04084";
+import {situations,drawSituation} from "../data/situations.js?v=a469c04084";
+import {spokenExample,spokenPilotCall} from "./phraseology.js?v=a469c04084";
+import {runwayPlan,runwayNumber} from "../data/runways.js?v=a469c04084";
+import {localClips} from "./voice.js?v=a469c04084";
+import {welcome,library,bindTraining} from "./training.js?v=a469c04084";
+import {createMapScene} from "./map-scene.js?v=a469c04084";
 // Squawk School Radio Trainer — v3 Full-Screen Glass Cockpit Controller.
 // Hub: Callsign setup, natural multi-voice selector, Random Flight Generator, smooth in-place filtering,
 //      and research-backed Real-World Slang Decoder.
@@ -16,18 +16,18 @@ import {createMapScene} from "./map-scene.js?v=717b9c56c7";
 //      moving map (with magenta Direct-To line + Class D ring), floating ATC subtitle, and an ALWAYS-VISIBLE
 //      bottom thumb dock (Hold-to-Talk PTT, compact Tap-to-Build drawer, Type bar, Retry Call & Continue).
 
-import { whenUnlocked } from "../../js/gate.js?v=717b9c56c7";
-import { esc } from "../../js/core/util.js?v=717b9c56c7";
-import { createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=717b9c56c7";
-import { journey,secondLeg,MISSION_CATALOG, pickAmbientChatter,buildAwosBroadcast } from "../data/missions.js?v=717b9c56c7";
-import {towerAtis} from "../data/regional.js?v=717b9c56c7";
-import { AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail } from "./callsign.js?v=717b9c56c7";
-import {pilotVoices,validPilotVoice} from "./voice-pack.js?v=717b9c56c7";
-import { createRadioAudio } from "./audio.js?v=717b9c56c7";
-import { interpretTransmission,evaluateTransmission,transcriptEdits } from "./evaluator.js?v=717b9c56c7";
-import { createAirportScene } from "./scene3d.js?v=717b9c56c7";
-import { createAirportDiagram } from "./diagram.js?v=717b9c56c7";
-import { termify, initTermPopovers } from "./terms.js?v=717b9c56c7";
+import { whenUnlocked } from "../../js/gate.js?v=a469c04084";
+import { esc } from "../../js/core/util.js?v=a469c04084";
+import { createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=a469c04084";
+import { journey,secondLeg,MISSION_CATALOG, pickAmbientChatter,buildAwosBroadcast } from "../data/missions.js?v=a469c04084";
+import {towerAtis} from "../data/regional.js?v=a469c04084";
+import { AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail } from "./callsign.js?v=a469c04084";
+import {pilotVoices,validPilotVoice} from "./voice-pack.js?v=a469c04084";
+import { createRadioAudio } from "./audio.js?v=a469c04084";
+import { interpretTransmission,evaluateTransmission,transcriptEdits } from "./evaluator.js?v=a469c04084";
+import { createAirportScene } from "./scene3d.js?v=a469c04084";
+import { createAirportDiagram } from "./diagram.js?v=a469c04084";
+import { termify, initTermPopovers } from "./terms.js?v=a469c04084";
 
 const STORE_KEY = "sqs.radio.v1";
 
@@ -300,7 +300,7 @@ function renderHub() {
   }
   const preview=main.querySelector(".rd-airframe");
   const aircraftSelect=main.querySelector("#rd-aircraft");
-  const stage=import("../../js/views/hero172.js?v=717b9c56c7").then(m=>{
+  const stage=import("../../js/views/hero172.js?v=a469c04084").then(m=>{
     if(preview.isConnected)return m.mountHero172(preview,true,store.model);
   });
   main.querySelector("#random-situation").onclick=()=>startRandomSituation();

@@ -85,7 +85,9 @@ console.log("Pattern phrase interpretation, landing intentions, distances, headi
   const grade=(text,voice=true)=>evaluateTransmission(text,spec,{...ctx,voice});
   const clean="squawk field traffic skyhawk one seven two sierra papa clear of runway two niner on alpha squawk field";
   const heard=clean.replace("field","midfield");
-  for(const raw of [heard,clean.replace("field","mid field"),clean.replace(/field$/,"midfield")]){
+  const both=heard.replace(/field$/,"midfield");
+  for(const raw of [heard,both,both+" field",clean.replaceAll("field","mid field"),
+      clean.replace("field","mid field"),clean.replace(/field$/,"midfield")]){
     assert.equal(repairPilotSpeech(raw),clean);
     assert.equal(repairPilotSpeech(raw,false),clean);
     const result=grade(raw);
@@ -93,22 +95,41 @@ console.log("Pattern phrase interpretation, landing intentions, distances, headi
     assert.equal(result.checklist.filter(c=>c.ok).length,6);
     assert.ok(!grade(raw,false).perfect);
   }
-  for(const raw of [heard.replace("alpha squawk","alpha not squawk"),heard.replace(/field$/,"midfield"),
-      heard.replace(/ squawk field$/,""),"squawk midfield traffic, squawk field"]){
+  // Single mentions must work even without the other half of the call.
+  const noClosing=heard.replace(/ squawk field$/,"");
+  const noOpening=both.replace(/^squawk midfield traffic /,"");
+  for(const [raw,fixed] of [
+    ["squawk midfield","squawk field"],
+    ["squawk midfield traffic, squawk field","squawk field traffic, squawk field"],
+    ["Squawk mid-field traffic, Skyhawk 172SP","Squawk field traffic, Skyhawk 172SP"],
+    ["Skyhawk 172SP, squawk mid field traffic.","Skyhawk 172SP, squawk field traffic."],
+    [noOpening,clean.replace(/^squawk field traffic /,"")],
+    [noClosing,clean.replace(/ squawk field$/,"")]
+  ]){
+    for(const airborne of [undefined,false,true])assert.equal(repairPilotSpeech(raw,airborne),fixed);
+  }
+  assert.ok(grade(noClosing).checklist[0].ok);
+  assert.ok(!grade(noOpening).checklist[0].ok);
+  assert.ok(grade(noOpening).checklist.at(-1).ok);
+  assert.ok(!grade(noClosing).checklist.at(-1).ok);
+  assert.equal(grade(noClosing).score,grade(clean.replace(/ squawk field$/,"")).score);
+  for(const raw of [heard.replace("alpha squawk","alpha not squawk"),"negative squawk midfield",
+      "squawk midfield tower","squawk one two zero zero report midfield","crossing midfield",
+      "midfield traffic","skyhawk midfield right downwind","clark field traffic crossing midfield clark field"]){
     assert.equal(repairPilotSpeech(raw,false),raw);
   }
   for(const raw of [heard.replace("two niner","two eight"),heard.replace("seven","five"),
       heard.replace("squawk midfield","midfield"),heard.replace("squawk midfield","squawk regional"),
-      heard.replace("midfield traffic","midfield tower"),heard.replace(/ squawk field$/,""),
-      heard.replace(/squawk field$/,"Clark Field"),heard.replace(/field$/,"midfield")]){
+      heard.replace("midfield traffic","midfield tower"),
+      heard.replace(/squawk field$/,"Clark Field"),noOpening,"squawk midfield traffic, squawk field"]){
     assert.ok(!grade(raw).passed,raw);
   }
-  const crossing=heard.replace("clear of","crossing midfield");
+  const crossing=both.replace("clear of","crossing midfield");
   assert.equal(repairPilotSpeech(crossing,true),clean.replace("clear of","crossing midfield"));
   assert.equal(repairPilotSpeech(clean.replace("clear of","midfield right downwind"),true),
     clean.replace("clear of","midfield right downwind"));
   const position={...spec,keywords:[{label:"midfield",any:["midfield"],critical:true}]};
-  assert.ok(!evaluateTransmission(heard,position,ctx).passed);
+  assert.ok(!evaluateTransmission(both,position,ctx).passed);
   assert.ok(evaluateTransmission(crossing,position,ctx).passed);
 }
 

@@ -1,4 +1,4 @@
-import {decodeRadioIntents} from "./radio-intent.js?v=717b9c56c7";
+import {decodeRadioIntents} from "./radio-intent.js?v=a469c04084";
 
 // Shared speech vocabulary. Choose by airport environment, never by the answer
 // key. Each row is a spoken phrase followed by its common dictation variants.
@@ -84,19 +84,20 @@ function squawkSound(name,withField) {
   return withField && /^(?:skw?[ao][ktd]?|kw[ao][ktd]|rok)$/.test(key);
 }
 
-// A CTAF transmission names the airport twice. Resolve a compound ending
-// in "field" only at a station boundary, with a clean copy at the other
-// end of this same call. Never borrow a position report or a lesson hint.
-function repeatedStation(text) {
-  const opening = text.match(/^(\s*squawk[\s‑–-]+)(mid[\s‑–-]*)?field[\s,.:;-]+traffic\b/i);
-  if (!opening) return text;
-  const closing = text.match(/\b(squawk[\s‑–-]+)(mid[\s‑–-]*)?field(?:[\s,.-]+traffic)?[\s,.!?]*$/i);
-  if (!closing || !!opening[2] === !!closing[2]) return text;
-  const body = text.slice(opening[0].length,closing.index);
-  if (!/\w/.test(body) || /\b(?:not|negative|correction|cancel)[\s,.-]+$/i.test(body)) return text;
-  const name = opening[2] ? opening : closing;
-  const start = name.index + name[1].length;
-  return text.slice(0,start) + text.slice(start + name[2].length);
+// The recognizer can insert "mid" at either or both ends of a CTAF call.
+// Use the address and sign-off independently, including a mic test of just
+// the name. Leave position reports and explicitly corrected names alone.
+function repairStationName(text) {
+  if (/\b(?:not|negative|correction|cancel)[\s,.-]+squawk\b/i.test(text)) return text;
+  // An explicit sign-off at a different field contradicts the address.
+  const signOff = text.match(/\b([a-z]+)[\s‑–-]+field(?:[\s,.-]+traffic)?[\s,.!?]*$/i);
+  if (signOff && !/^(?:mid|midfield)$/i.test(signOff[1]) && !squawkSound(signOff[1],true)) return text;
+  return text.replace(/\b(squawk[\s‑–-]+)mid[\s‑–-]*(field)\b(?:\s+field\b)?/gi, (name,prefix,field,index) => {
+    const after = text.slice(index + name.length);
+    const opening = !text.slice(0,index).trim() && /^[\s,.:;-]+traffic\b/i.test(after);
+    const closing = /^(?:[\s,.-]+traffic)?[\s,.!?]*$/i.test(after);
+    return opening || closing ? prefix + field : name;
+  });
 }
 
 export function matchFieldName(text) {
@@ -197,7 +198,7 @@ export function repairManeuverLinks(text){
 // In a mic test there is no aircraft state, so require an addressed pattern call.
 export function repairPilotSpeech(text,airborneCTAF){
   // This also applies to ground calls such as "clear of runway ...".
-  text=repeatedStation(text);
+  text=repairStationName(text);
   // Collapse a partial first syllable followed by the complete word.
   // Do this before the CTAF-only repairs and preserve any negation.
   text=text.replace(/^\s*enter\s+(?=international (?:ground|tower|approach|departure)\b)/i,"")

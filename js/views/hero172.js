@@ -1,6 +1,6 @@
 // Radio keeps a single selected preview. Home uses the same WebGL stage
 // and frame budget for an entire rotating fleet.
-import {airframeTrace} from "./airframe-trace.js?v=717b9c56c7";
+import {airframeTrace} from "./airframe-trace.js?v=a469c04084";
 
 const fleet=["c172","sf50","sr22","da42","pa28","s2c"];
 const duration=9000,traceMs=1440,turn=58*Math.PI/180;
@@ -56,7 +56,7 @@ function flyBy(S,stage,motion){
     const create=async()=>{
       try{
         if(!stage.isConnected||motion.matches)return;
-        build??=(await import("../viz/display-fleet.js?v=717b9c56c7")).buildDisplayPlane;
+        build??=(await import("../viz/display-fleet.js?v=a469c04084")).buildDisplayPlane;
         if(!stage.isConnected||motion.matches)return;
         const root=build(S.THREE,id);
         add(id,root);
@@ -148,7 +148,7 @@ function radioPreview(S,stage,motion){
       if(id!=="c172"){
         let buildDisplayPlane;
         try{
-          ({buildDisplayPlane}=await import("../viz/display-fleet.js?v=717b9c56c7"));
+          ({buildDisplayPlane}=await import("../viz/display-fleet.js?v=a469c04084"));
         }catch{
           if(wanted!==id || !stage.isConnected)return;
           if(active)active.root.visible=false;
@@ -182,7 +182,7 @@ export async function mountHero172(host,compact=false,aircraft="c172") {
   host.append(fig);
   let S;
   try {
-    const {planeStage}=await import("../viz/planestage.js?v=717b9c56c7");
+    const {planeStage}=await import("../viz/planestage.js?v=a469c04084");
     if(!fig.isConnected)return;
     const view={tg:[0,0,0],az:-55,el:14,d:110};
     S=planeStage(stage,{view,fov:16,orbit:false,maxFps:compact?18:30,transparent:true});

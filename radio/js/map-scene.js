@@ -1,5 +1,5 @@
-import {trafficModel} from "../data/traffic.js?v=717b9c56c7";
-import {createAirportDiagram} from "./diagram.js?v=717b9c56c7";
+import {trafficModel} from "../data/traffic.js?v=a469c04084";
+import {createAirportDiagram} from "./diagram.js?v=a469c04084";
 
 // Render the same lesson at checkpoint positions without a WebGL context.
 export function createMapScene(host,airport) {
