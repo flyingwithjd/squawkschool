@@ -1,15 +1,15 @@
-import { studyInfo } from "./studyhelp.js?v=a469c04084";
+import { studyInfo } from "./studyhelp.js?v=840ed1d49f";
 // "Review blind spots": one flow that rereads the exact pages behind your open blind spots, then asks only those blind
 // spots. The 12-hour rule holds: a blind spot is asked only once its wait is over; the pages can be reread any time.
-import { h, esc, reviewTime } from "../core/util.js?v=a469c04084";
-import { canAsk, isBlind, nextReviewAt } from "../core/srs.js?v=a469c04084";
-import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/index.js?v=a469c04084";
-import { blindList } from "../core/progress.js?v=a469c04084";
-import { pagesOf } from "../core/flow.js?v=a469c04084";
-import { destroyAll } from "../viz/index.js?v=a469c04084";
-import { loadLesson, renderPage } from "./lesson.js?v=a469c04084";
-import { session } from "./quiz.js?v=a469c04084";
-import { progressMenu } from "./progmenu.js?v=a469c04084";
+import { h, esc, reviewTime } from "../core/util.js?v=840ed1d49f";
+import { canAsk, isBlind, nextReviewAt } from "../core/srs.js?v=840ed1d49f";
+import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/index.js?v=840ed1d49f";
+import { blindList } from "../core/progress.js?v=840ed1d49f";
+import { pagesOf } from "../core/flow.js?v=840ed1d49f";
+import { destroyAll } from "../viz/index.js?v=840ed1d49f";
+import { loadLesson, renderPage } from "./lesson.js?v=840ed1d49f";
+import { session } from "./quiz.js?v=840ed1d49f";
+import { progressMenu } from "./progmenu.js?v=840ed1d49f";
 const MAXP = 6;
 const lpos = (lid) => { const k = ORDER.indexOf(lid); if (k >= 0) return k * 100; const P = ORDER.find((o) => (LESSONS[o].includes || []).includes(lid)); return P ? ORDER.indexOf(P) * 100 + 50 : 9e4; };
 // Pages behind open blind spots, Certain misses first (up to 6 pages a sitting), shown in course order.

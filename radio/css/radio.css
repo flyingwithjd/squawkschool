@@ -1592,7 +1592,12 @@ body.in-sim #top {
 .rd-random button{gap:9px;min-height:46px;font-size:15px}
 .rd-random button svg{color:var(--gold)}
 .fs-console #fs-dock .fs-live-facts{order:-1}
-.fs-status:has(#fs-clock:empty){color:var(--acc)}
+@media(max-height:700px) and (orientation:portrait){
+  .fs-console:has(.fs-typeform){max-height:60dvh}
+}
+.fs-status:has(#fs-skip-preview){color:var(--acc)}
+#fs-skip-preview{font:inherit;letter-spacing:.04em;color:var(--ink2);padding:0 6px;min-height:34px;margin:-11px -6px -8px 0;border:0;background:none;cursor:pointer}
+#fs-skip-preview:is(:hover,:focus-visible){color:var(--gold)}
 @media(max-width:840px){
   .rd-random{grid-template-columns:1fr 1fr;align-items:end;gap:12px;padding:16px}
   .rd-random-copy{grid-column:1/-1}

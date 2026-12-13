@@ -43,22 +43,30 @@ try {
   await send("cleared to land Runway 11 right Skyhawk 575 Yankee");
   await p.waitForFunction(()=>window.__rd.state.attempts.at(-1)?.passed===false);
   assert.equal(await p.evaluate(()=>window.__rd.state.nodeId),"final_2mi");
+  // The clearance can play while the visual is still on final.
+  await p.evaluate(()=>{speechSynthesis.speak=u=>{
+    u.onstart?.();
+    if(/cleared to land/i.test(u.text))window.tower=u;
+    else setTimeout(()=>u.onend?.(),30);
+  }});
   await send("continuing Runway 11 right Skyhawk 575 Yankee");
   await p.waitForFunction(()=>window.__rd.scene.getState().animProgress>.18);
   const during=await p.evaluate(()=>{
     const {scene,state}=window.__rd;
     return [state.lastAtc.text,scene.getState().y,!!scene.getSpeakerFocus()];
   });
-  assert.match(during[0],/continue/i);
+  assert.match(during[0],/cleared to land/i);
   assert.ok(during[1]>350/22 && during[1]<650/22);
   assert.equal(during[2],false);
-  await centered("Continuing on final");
-  await p.evaluate(()=>{speechSynthesis.speak=u=>{u.onstart?.();window.tower=u}});
   await p.waitForFunction(()=>window.tower);
   await centered("Listen to Tower");
   await p.evaluate(()=>window.tower.onend());
   await p.waitForFunction(()=>window.__rd.step.id==="continue-2");
   assert.equal(await p.evaluate(()=>window.__rd.state.nodeId),"final_28r");
+  assert.ok(await p.evaluate(()=>window.__rd.scene.getState().moving));
+  await p.fill("#fs-type-in","cleared to land");
+  await p.click("#fs-skip-preview");
+  assert.equal(await p.inputValue("#fs-type-in"),"cleared to land");
   assert.match(await telemetry(),/1.0 NM · FINAL.*350 FT/);
   assert.match(await p.evaluate(()=>window.__rd.state.lastAtc.text),/cleared to land/i);
   assert.equal(await p.evaluate(()=>!!window.__rd.scene.getSpeakerFocus()),false);

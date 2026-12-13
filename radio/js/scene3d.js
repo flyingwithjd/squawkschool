@@ -1,10 +1,10 @@
-import {paceFlight,pathTools} from "./motion.js?v=a469c04084";
-import {pavement} from "./pavement.js?v=a469c04084";
-import {populateValley} from "./valley.js?v=a469c04084";
+import {paceFlight,pathTools} from "./motion.js?v=840ed1d49f";
+import {pavement} from "./pavement.js?v=840ed1d49f";
+import {populateValley} from "./valley.js?v=840ed1d49f";
 // One follow camera tracks the student and nearby radio traffic.
 import * as THREE from "three";
-import {trafficModel} from "../data/traffic.js?v=a469c04084";
-import { buildAircraftModel } from "./aircraft-models.js?v=a469c04084";
+import {trafficModel} from "../data/traffic.js?v=840ed1d49f";
+import { buildAircraftModel } from "./aircraft-models.js?v=840ed1d49f";
 
 const BG = 0x0a0b0e;
 // Dusk palette (Squawk School Dark Ink). Fog colour = the horizon haze so the ground, the
@@ -1300,7 +1300,7 @@ export function createAirportScene(container, airport, weather = null) {
     return {x:st.x,y:st.y,z:st.z,hdg:st.hdg,ground:st.onGround,bay};
   }
 
-  function animateTraffic(moves = [], { onDone = null } = {}) {
+  function animateTraffic(moves = [], { onDone = null, preview = false } = {}) {
     const valid = (moves || []).filter((m) => m && m.id && Array.isArray(m.path) && m.path.length);
     if (!valid.length) {
       if (onDone) onDone();
@@ -1343,7 +1343,7 @@ export function createAirportScene(container, airport, weather = null) {
       // Paired airborne shots share a clock. Don't add a full, close-up
       // landing and taxi sequence to a short downwind leg. Keep longer
       // student maneuvers intact and leave ground holds at their own pace.
-      const paired = onDone && activeAnim && !state.onGround;
+      const paired = (preview || onDone) && activeAnim && !state.onGround;
       if (paired) {
         pace.dur = Math.min(pace.dur, Math.max(activeAnim.dur, 10000));
         activeAnim.dur = Math.max(activeAnim.dur, pace.dur);
@@ -1359,6 +1359,7 @@ export function createAirportScene(container, airport, weather = null) {
         len,
         t0: paired ? activeAnim.t0 : performance.now(),
         ...pace,
+        preview,
         removeOnDone: Boolean(mv.removeOnDone),
         onDone: onDone ? doneOne : null,
       };
@@ -1386,19 +1387,20 @@ export function createAirportScene(container, airport, weather = null) {
     if (anim.onDone) anim.onDone();
   }
 
-  function getTrafficPositions() {
+  // A saved lesson resumes at the reporting point even when the student
+  // reached the next call before its visual replay finished.
+  function getTrafficPositions({checkpoint=false} = {}) {
     return aiTraffic
-      .filter((t) => t.visible)
-      .map((t) => ({
-        id: t.id,
-        role: t.role,
-        label: t.label,
-        kind: t.kind,
-        x: t.state.x,
-        y: t.state.y,
-        z: t.state.z,
-        hdg: t.state.hdg,
-      }));
+      .filter(t=>t.visible && !(checkpoint && t.anim?.preview && t.anim.removeOnDone))
+      .map(t=>{
+        const end=checkpoint && t.anim?.preview;
+        const pose=end ? t.anim.lastNode : t.state;
+        return {
+          id:t.id, role:t.role, label:t.label, kind:t.kind,
+          x:pose.x, y:pose.y || 0, z:pose.z,
+          hdg:end ? arrivalHeading(t.anim) : pose.hdg,
+        };
+      });
   }
 
   // Radio handoffs start at the current pose even when interrupted.
@@ -1598,11 +1600,14 @@ export function createAirportScene(container, airport, weather = null) {
     if (done) done();
   }
 
-  function skipAnimation() {
+  function skipAnimation({previewOnly=false} = {}) {
     for (const tr of aiTraffic) {
-      if (tr.anim) finishTrafficAnim(tr,true);
+      if (tr.anim && (!previewOnly || tr.anim.preview)) finishTrafficAnim(tr,true);
     }
-    if (activeAnim) finishActiveAnim(true);
+    if (activeAnim) {
+      if (previewOnly) camSnapped = false;
+      finishActiveAnim(true);
+    }
   }
 
   // The console also ticks when the 3D viewport is offscreen or WebGL has
@@ -1617,10 +1622,10 @@ export function createAirportScene(container, airport, weather = null) {
       return suspendedAt === null && ms < -250;
     }
     for (const tr of aiTraffic) {
-      if (tr.anim?.onDone && overdue(tr.anim)) finishTrafficAnim(tr,true);
+      if ((tr.anim?.onDone || tr.anim?.preview) && overdue(tr.anim)) finishTrafficAnim(tr,true);
     }
     if (activeAnim && overdue(activeAnim)) finishActiveAnim(true);
-    return {remaining, holding: !activeAnim};
+    return {remaining, holding: !activeAnim, playing: !!activeAnim || aiTraffic.some(t=>t.anim?.preview)};
   }
 
   function flashIncursion() {

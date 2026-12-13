@@ -1,14 +1,14 @@
-import {assignControllers,controllers} from "./controller-voices.js?v=a469c04084";
-import {liveFlight} from "./live-flight.js?v=a469c04084";
-import {responseClock,missionFacts} from "./checkride.js?v=a469c04084";
-import {pilotSpeech} from "./pilot-speech.js?v=a469c04084";
-import {buildChoices,assemble} from "./build-call.js?v=a469c04084";
-import {situations,drawSituation} from "../data/situations.js?v=a469c04084";
-import {spokenExample,spokenPilotCall} from "./phraseology.js?v=a469c04084";
-import {runwayPlan,runwayNumber} from "../data/runways.js?v=a469c04084";
-import {localClips} from "./voice.js?v=a469c04084";
-import {welcome,library,bindTraining} from "./training.js?v=a469c04084";
-import {createMapScene} from "./map-scene.js?v=a469c04084";
+import {assignControllers,controllers} from "./controller-voices.js?v=840ed1d49f";
+import {liveFlight} from "./live-flight.js?v=840ed1d49f";
+import {responseClock,missionFacts} from "./checkride.js?v=840ed1d49f";
+import {pilotSpeech} from "./pilot-speech.js?v=840ed1d49f";
+import {buildChoices,assemble} from "./build-call.js?v=840ed1d49f";
+import {situations,drawSituation} from "../data/situations.js?v=840ed1d49f";
+import {spokenExample,spokenPilotCall} from "./phraseology.js?v=840ed1d49f";
+import {runwayPlan,runwayNumber} from "../data/runways.js?v=840ed1d49f";
+import {localClips} from "./voice.js?v=840ed1d49f";
+import {welcome,library,bindTraining} from "./training.js?v=840ed1d49f";
+import {createMapScene} from "./map-scene.js?v=840ed1d49f";
 // Squawk School Radio Trainer — v3 Full-Screen Glass Cockpit Controller.
 // Hub: Callsign setup, natural multi-voice selector, Random Flight Generator, smooth in-place filtering,
 //      and research-backed Real-World Slang Decoder.
@@ -16,18 +16,18 @@ import {createMapScene} from "./map-scene.js?v=a469c04084";
 //      moving map (with magenta Direct-To line + Class D ring), floating ATC subtitle, and an ALWAYS-VISIBLE
 //      bottom thumb dock (Hold-to-Talk PTT, compact Tap-to-Build drawer, Type bar, Retry Call & Continue).
 
-import { whenUnlocked } from "../../js/gate.js?v=a469c04084";
-import { esc } from "../../js/core/util.js?v=a469c04084";
-import { createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=a469c04084";
-import { journey,secondLeg,MISSION_CATALOG, pickAmbientChatter,buildAwosBroadcast } from "../data/missions.js?v=a469c04084";
-import {towerAtis} from "../data/regional.js?v=a469c04084";
-import { AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail } from "./callsign.js?v=a469c04084";
-import {pilotVoices,validPilotVoice} from "./voice-pack.js?v=a469c04084";
-import { createRadioAudio } from "./audio.js?v=a469c04084";
-import { interpretTransmission,evaluateTransmission,transcriptEdits } from "./evaluator.js?v=a469c04084";
-import { createAirportScene } from "./scene3d.js?v=a469c04084";
-import { createAirportDiagram } from "./diagram.js?v=a469c04084";
-import { termify, initTermPopovers } from "./terms.js?v=a469c04084";
+import { whenUnlocked } from "../../js/gate.js?v=840ed1d49f";
+import { esc } from "../../js/core/util.js?v=840ed1d49f";
+import { createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=840ed1d49f";
+import { journey,secondLeg,MISSION_CATALOG, pickAmbientChatter,buildAwosBroadcast } from "../data/missions.js?v=840ed1d49f";
+import {towerAtis} from "../data/regional.js?v=840ed1d49f";
+import { AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail } from "./callsign.js?v=840ed1d49f";
+import {pilotVoices,validPilotVoice} from "./voice-pack.js?v=840ed1d49f";
+import { createRadioAudio } from "./audio.js?v=840ed1d49f";
+import { interpretTransmission,evaluateTransmission,transcriptEdits } from "./evaluator.js?v=840ed1d49f";
+import { createAirportScene } from "./scene3d.js?v=840ed1d49f";
+import { createAirportDiagram } from "./diagram.js?v=840ed1d49f";
+import { termify, initTermPopovers } from "./terms.js?v=840ed1d49f";
 
 const STORE_KEY = "sqs.radio.v1";
 
@@ -300,7 +300,7 @@ function renderHub() {
   }
   const preview=main.querySelector(".rd-airframe");
   const aircraftSelect=main.querySelector("#rd-aircraft");
-  const stage=import("../../js/views/hero172.js?v=a469c04084").then(m=>{
+  const stage=import("../../js/views/hero172.js?v=840ed1d49f").then(m=>{
     if(preview.isConnected)return m.mountHero172(preview,true,store.model);
   });
   main.querySelector("#random-situation").onclick=()=>startRandomSituation();
@@ -653,7 +653,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
         <div class="fs-gps-loc" id="fs-gps-loc"></div>
       </div>
 
-      <div class="fs-console"><div class="fs-status"><span>${esc(store.mode)}</span><span id="fs-clock" role="timer"></span></div><div class="fs-flow">
+      <div class="fs-console"><div class="fs-status"><span>${esc(store.mode)}</span>${live?'<span id="fs-clock" role="timer"></span>':'<button type="button" id="fs-skip-preview" hidden>Skip animation ⏭</button>'}</div><div class="fs-flow">
       <!-- Floating Speaker Focus Camera Badge (visible when camera pans to Tower or speaking aircraft) -->
       <button type="button" class="fs-spk-pill" id="fs-spk-pill" hidden></button>
 
@@ -709,6 +709,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
   let speakerReturnTimer = null;
   let activeSpeakerMsg = null;
 
+  const skipPreview=panel.querySelector("#fs-skip-preview");
   const motion=live?liveFlight(scene3d,airport,failLive):scene3d;
   const clock=live?responseClock(main.querySelector("#fs-clock"),()=>{
     const step=currentStep();
@@ -794,7 +795,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
 
     let node = airport.nodes[state.nodeId];
     // While flying a leg, caption the GPS with the nearest point on the path being flown.
-    if (state.moving && state.movePath && state.movePath.length) {
+    if ((state.moving || s.moving) && state.movePath?.length) {
       let best = Infinity;
       for (const id of state.movePath) {
         const n = airport.nodes[id];
@@ -825,10 +826,11 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
   }
   syncHud();
   const syncInterval = setInterval(() => {
-    if (!live && state.moving && scene3d.syncMovement) {
-      const {remaining, holding} = scene3d.syncMovement();
+    if (!live && (state.moving || !skipPreview.hidden) && scene3d.syncMovement) {
+      const {remaining, holding, playing} = scene3d.syncMovement();
       // Finishing a leg can enter a new step or dispose this scene.
       if (state.finished || !dockEl.isConnected) return;
+      if (!playing) skipPreview.hidden=true;
       const label = actions.querySelector("#fs-movement");
       if (state.moving && label && remaining > 0) {
         const phase = holding ? "Holding" : scene3d.getState().onGround ? "Taxiing" : "Flying";
@@ -1011,7 +1013,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     if (fullDiagInstance) fullDiagInstance.setActiveSpeaker(msg);
     // Keep the approach, runway and holding position visible during critical calls.
     const node=airport.nodes[state.nodeId];
-    const protect=state.moving || node?.onRunway || /^(final|short_fin|hs_|base_|wide_base|go_around)/.test(state.nodeId);
+    const protect=state.moving || scene3d.getState().moving || node?.onRunway || /^(final|short_fin|hs_|base_|wide_base|go_around)/.test(state.nodeId);
     if (!protect) scene3d.focusSpeaker(msg);
     else scene3d.clearSpeakerFocus();
   }
@@ -1151,7 +1153,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     }
     if (!live && !single && !meta.isRandom && !meta.situation) {
       const {nodeId,activeFreq,abbrevAllowed,attempts,incursions,radioLog,kb,intents,tngCount,lastAtc}=state;
-      store.resume=JSON.parse(JSON.stringify({id:meta.id,runways,controllers:state.controllers,arrival:!!meta.arrival,unable,seed:runSeed,weather,stepId:step.id,stepIdx:idx,nodeId,activeFreq,abbrevAllowed,attempts,incursions,radioLog,kb,intents,tngCount,lastAtc,tips:[...state.tipsCollected],traffic:scene3d.getTrafficPositions().map(t=>({...t,model:t.kind}))}));
+      store.resume=JSON.parse(JSON.stringify({id:meta.id,runways,controllers:state.controllers,arrival:!!meta.arrival,unable,seed:runSeed,weather,stepId:step.id,stepIdx:idx,nodeId,activeFreq,abbrevAllowed,attempts,incursions,radioLog,kb,intents,tngCount,lastAtc,tips:[...state.tipsCollected],traffic:scene3d.getTrafficPositions({checkpoint:true}).map(t=>({...t,model:t.kind}))}));
       saveStore(store);
     }
     updateRouteHint();
@@ -1463,17 +1465,19 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     async function finishExchange() {
       await pilotDone;
       if (reply && current() && liveStep.replyPath && state.nodeId!==liveStep.replyPath.at(-1)) {
-        // In live mode join the approach already in progress. The next
-        // clearance is issued at the reporting point in every mode.
-        state.movePath=liveStep.replyPath;
-        state.moving=true;
         scene3d.clearSpeakerFocus();
-        renderDock();
-        await new Promise(onDone=>motion.animateToNodes(liveStep.replyPath,{onDone}));
-        if(!current())return;
-        state.nodeId=liveStep.replyPath.at(-1);
-        if(live)motion.prepare(run.steps.slice(state.stepIdx+1),state.nodeId);
-        state.moving=false;
+        if (live) {
+          state.movePath=liveStep.replyPath;
+          state.moving=true;
+          renderDock();
+          await new Promise(onDone=>motion.animateToNodes(liveStep.replyPath,{onDone}));
+          if(!current())return;
+          state.nodeId=liveStep.replyPath.at(-1);
+          motion.prepare(run.steps.slice(state.stepIdx+1),state.nodeId);
+          state.moving=false;
+        } else {
+          previewLeg(liveStep.replyPath);
+        }
         renderDock();
         syncHud();
       }
@@ -1498,6 +1502,30 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
         }
       }, 260);
     }
+  }
+
+  // Learn and Practice advance the radio at once. The scene can play the
+  // route underneath the new prompt, but it never owns the next step or
+  // re-renders an in-progress recording, draft or readback when it ends.
+  function finishPreview() {
+    if (!skipPreview || skipPreview.hidden) return;
+    scene3d.skipAnimation({previewOnly:true});
+    skipPreview.hidden=true;
+    syncHud();
+  }
+  if (skipPreview) skipPreview.onclick=finishPreview;
+
+  function previewLeg(path,trafficMoves,clearFirst=false) {
+    finishPreview();
+    const hold=path.length===1 && path[0]===state.nodeId;
+    state.movePath=path;
+    state.nodeId=path.at(-1);
+    if (!hold) scene3d.animateToNodes(path);
+    if (trafficMoves?.length) scene3d.animateTraffic(trafficMoves,{preview:true});
+    // The map-only renderer is already at the checkpoint. For holds and
+    // runway crossings, show the cleared scene before issuing a clearance.
+    skipPreview.hidden=!scene3d.syncMovement;
+    if (hold || clearFirst) finishPreview();
   }
 
   function handleTaxiChoice(choice) {
@@ -1533,18 +1561,25 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     miniGps.setActiveSpeaker(null);
     if (fullDiagInstance) fullDiagInstance.setActiveSpeaker(null);
 
-    state.moving = true;
-    state.movePath = choice.path || [];
-    state.holding=state.movePath.length===1 && state.movePath[0]===state.nodeId;
-    state.feedback = null;
-    renderDock();
-
     const step = currentStep();
+    const next = run.steps[state.stepIdx+1];
+    // Keep the skippable closing shot when there is no more radio work.
+    const preview = !live && Boolean(next || step.arrivalAtc || meta===journey);
+    state.feedback = null;
+    if (!preview) {
+      finishPreview();
+      state.moving = true;
+      state.movePath = choice.path;
+      state.holding=choice.path.length===1 && choice.path[0]===state.nodeId;
+      renderDock();
+    }
+
     if (step.tng) {
       state.tngCount += 1;
       showToast(`Touch-and-go ${state.tngCount}: power up and climb out.`);
     }
-    if (!live && !meta.situation && state.stepIdx+1<run.steps.length && !step.arrivalAtc && (store.realism === "real" || meta.isRandom) && Math.random() < 0.55) {
+    // Background chatter can accompany a route decision, never an open mic.
+    if (!live && !meta.situation && next?.kind==="taxi" && !step.arrivalAtc && (store.realism === "real" || meta.isRandom) && Math.random() < 0.55) {
       const fk = getFreqKeyByFreq(state.activeFreq);
       const chatter = fk ? plan.scenario(pickAmbientChatter(airport.id, fk, [callsign.displayFull,...scene3d.getTrafficPositions().map(t=>t.label)])) : null;
       if (chatter?.spawn?.x != null && plan.delta) {
@@ -1559,7 +1594,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
       }
       if (chatter) {
         setTimeout(() => {
-          if (!dockEl.isConnected || currentStep()!==step || !state.moving || audio.isTransmitting()) return;
+          if (!dockEl.isConnected || currentStep()!==next || skipPreview.hidden || audio.isTransmitting()) return;
           // Anyone you hear is put in the scene and on the GPS where their call says they are.
           if (chatter.spawn) {
             if (state.ambientId && state.ambientId !== chatter.spawn.id) scene3d.removeTraffic(state.ambientId);
@@ -1573,12 +1608,9 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     }
 
     const hasTrafficMoves = Array.isArray(choice.trafficMoves) && choice.trafficMoves.length > 0;
-    // Lessons coordinate both aircraft. Live flights only wait on the ground.
-    const waitForTraffic=hasTrafficMoves && (!live || airport.nodes[choice.path.at(-1)]?.ground);
-    let pendingAnims = waitForTraffic ? 2 : 1;
-    const onAllDone = () => {
-      pendingAnims--;
-      if (pendingAnims !== 0 || !dockEl.isConnected || state.finished || currentStep() !== step) return;
+    const endsOnGround=airport.nodes[choice.path.at(-1)]?.ground;
+    const advance = () => {
+      if (!dockEl.isConnected || state.finished || currentStep() !== step) return;
       state.moving = false;
       state.nodeId = choice.path[choice.path.length - 1];
       syncHud();
@@ -1597,7 +1629,18 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
       }
     };
 
-    // Set up the student's timeline first so paired traffic can share it.
+    if (preview) {
+      const clearFirst=hasTrafficMoves && step.arrivalAtc && (endsOnGround || step.arrivalAtc.trafficId);
+      previewLeg(choice.path,choice.trafficMoves,clearFirst);
+      advance();
+      return;
+    }
+
+    // Checkride still waits for a safe crossing. Airborne traffic never
+    // delays the student's live timeline.
+    const waitForTraffic=live && hasTrafficMoves && endsOnGround;
+    let pendingAnims = waitForTraffic ? 2 : 1;
+    const onAllDone = () => { if (--pendingAnims===0) advance(); };
     if (!state.holding) motion.animateToNodes(choice.path, { onDone: onAllDone });
     if (hasTrafficMoves) {
       motion.animateTraffic(choice.trafficMoves, { onDone: waitForTraffic?onAllDone:null });
@@ -1825,8 +1868,6 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
       }
     } else if (step.replyPath && state.pendingExchange?.busy && state.nodeId===step.replyPath.at(-1)) {
       html += `<div class="fs-controls"><span class="fs-sidebtn fs-progress">Listen to Tower</span></div>`;
-    } else if (state.moving && step.replyPath) {
-      html += `<div class="fs-controls"><span class="fs-sidebtn fs-progress">Continuing on final…</span><button type="button" class="fs-sidebtn" id="fs-skip-anim">Skip ⏭</button></div>`;
     } else if (state.waitingForContinue) {
       html += `
         <div class="fs-controls">

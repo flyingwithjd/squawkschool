@@ -1,5 +1,5 @@
-import {trafficModel} from "../data/traffic.js?v=a469c04084";
-import {createAirportDiagram} from "./diagram.js?v=a469c04084";
+import {trafficModel} from "../data/traffic.js?v=840ed1d49f";
+import {createAirportDiagram} from "./diagram.js?v=840ed1d49f";
 
 // Render the same lesson at checkpoint positions without a WebGL context.
 export function createMapScene(host,airport) {
@@ -29,13 +29,15 @@ export function createMapScene(host,airport) {
     },
     placeAtNode,setTraffic,getState:()=>own,getTrafficPositions:()=>traffic,
     addTraffic:t=>setTraffic([...traffic,t]),removeTraffic:id=>{traffic=traffic.filter(t=>t.id!==id);diagram.setTraffic(traffic)},
-    animateToNodes(path,{onDone}){placeAtNode(path.at(-1));queueMicrotask(onDone)},
-    animateTraffic(moves,{onDone}) {
-      setTraffic(traffic.map(t=>{
-        const end=moves.find(m=>m.id===t.id)?.path.at(-1);
+    animateToNodes(path,{onDone}={}){placeAtNode(path.at(-1));if(onDone)queueMicrotask(onDone)},
+    animateTraffic(moves,{onDone}={}) {
+      setTraffic(traffic.flatMap(t=>{
+        const move=moves.find(m=>m.id===t.id);
+        if(move?.removeOnDone)return [];
+        const end=move?.path.at(-1);
         return end?{...t,nodeId:typeof end==="string"?end:null,...(typeof end==="object"?end:{})}:t;
       }));
-      queueMicrotask(onDone);
+      if(onDone)queueMicrotask(onDone);
     },
     focusSpeaker:diagram.setActiveSpeaker,clearSpeakerFocus:()=>diagram.setActiveSpeaker(null),
     setRouteHint:diagram.setRouteHint,setSpeakerFocusListener:noop,flashIncursion:noop,

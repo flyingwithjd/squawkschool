@@ -1,12 +1,12 @@
 // Stage checks (timed written), the pre-solo written practice exam, and the syllabus coverage checklist.
-import { h, esc, shuffle, goHash } from "../core/util.js?v=a469c04084";
-import { examOrder } from "../core/srs.js?v=a469c04084";
-import { S, save } from "../core/store.js?v=a469c04084";
-import { STAGES, STAGE_CHECK } from "../../data/course.js?v=a469c04084";
-import { LESSONS, QUESTIONS, TOPICS, lessonItems } from "../../data/index.js?v=a469c04084";
-import { stats, reachedSet, isReached } from "../core/progress.js?v=a469c04084";
-import { session } from "./quiz.js?v=a469c04084";
-import { rich } from "../core/rich.js?v=a469c04084";
+import { h, esc, shuffle, goHash } from "../core/util.js?v=840ed1d49f";
+import { examOrder } from "../core/srs.js?v=840ed1d49f";
+import { S, save } from "../core/store.js?v=840ed1d49f";
+import { STAGES, STAGE_CHECK } from "../../data/course.js?v=840ed1d49f";
+import { LESSONS, QUESTIONS, TOPICS, lessonItems } from "../../data/index.js?v=840ed1d49f";
+import { stats, reachedSet, isReached } from "../core/progress.js?v=840ed1d49f";
+import { session } from "./quiz.js?v=840ed1d49f";
+import { rich } from "../core/rich.js?v=840ed1d49f";
 const page = (host) => { const p = h("div", { class: "page" }); host.append(p); return p; };
 const foot = `<div class="footer">Squawk School is a study aid. Your school's syllabus, your instructor and the FAA sources decide what a stage check covers and how it is graded.</div>`;
 const sid = (k) => STAGES.find((s) => s.id === k);

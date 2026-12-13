@@ -124,7 +124,13 @@ try {
    assert.deepEqual(await p.evaluate(()=>window.__rd.state.attempts.at(-1).checks.map(c=>c.ok)),Array(6).fill(true));
    if(opening==="squawkfield")await p.click("#fs-retry-btn");
  }
- await p.goto("http://127.0.0.1:8765/radio/?flight=radio-depart");
+ async function openCall(id){
+   await p.goto("http://127.0.0.1:8765/radio/?flight="+id);
+   await p.waitForSelector("#fs-dock");
+   const play=p.locator("#fs-listen-next").filter({hasText:"Play call"});
+   if(await play.isVisible())await play.click();
+ }
+ await openCall("radio-depart");
  await p.waitForSelector("#fs-ptt-btn");
  const departing="squawkfield traffic Skyhawk 75 Yankee taking Runway 114 departure to the southeast Scofield";
  await say(departing);
@@ -136,12 +142,12 @@ try {
  await p.click("#fs-retry-btn");
  await say(departing.replace("114","124"),[departing.replace("114","11 for")]);
  assert.equal(await p.locator("#fs-continue-btn").count(),0);
- await p.goto("http://127.0.0.1:8765/radio/?flight=radio-spacing");
+ await openCall("radio-spacing");
  await p.waitForSelector("#fs-ptt-btn");
  await say("squawkfield traffic Skyhawk 75 Yankee extending right down when Runway 34 to follow squawk field");
  assert.match(await p.innerText(".fs-fb"),/Good call · 92%/);
  assert.deepEqual(await p.evaluate(()=>window.__rd.state.attempts.at(-1).checks.map(c=>c.ok)),Array(6).fill(true));
- await p.goto("http://127.0.0.1:8765/radio/?flight=radio-occupied");
+ await openCall("radio-occupied");
  await p.waitForSelector("#fs-ptt-btn");
  await say("going around Skyhawk 575 Yankee");
  assert.match(await p.innerText(".fs-fb"),/Good call · 92%/);
@@ -156,7 +162,7 @@ try {
  assert.equal(await p.evaluate(()=>window.__rd.state.attempts.at(-1).score),100);
  await p.click("#fs-continue-btn");
  assert.equal(await p.locator(".rd-stat b").first().innerText(),"100%");
- await p.goto("http://127.0.0.1:8765/radio/?flight=radio-continue");
+ await openCall("radio-continue");
  await p.waitForSelector("#fs-ptt-btn");
  await say("continuing Runway 30 right Skyhawk 575 Yankee");
  await p.waitForFunction(()=>window.__rd.step.id==="continue-2");
@@ -164,12 +170,12 @@ try {
  assert.match(await p.innerText(".fs-fb"),/Excellent/);
  await p.click(".fs-interpret summary");
  assert.match(await p.innerText(".fs-fb"),/cleared to land/i);
- await p.goto("http://127.0.0.1:8765/radio/?flight=radio-continue&rw12");
+ await openCall("radio-continue&rw12");
  await p.waitForSelector("#fs-ptt-btn");
  await say("continue Runway one to write Skyhawk 575 Yankee");
  await p.waitForFunction(()=>window.__rd.step.id==="continue-2");
  assert.equal(await p.evaluate(()=>window.__rd.state.attempts[0].score),100);
- await p.goto("http://127.0.0.1:8765/radio/?flight=sqf-busy-saturday");
+ await openCall("sqf-busy-saturday");
  await p.waitForFunction(()=>window.lastVoice);
  assert.equal(await p.locator("#fs-listen-next,#fs-ptt-btn").count(),0);
  // The first playback is cancelled on Replay. Only the replacement can open the mic.

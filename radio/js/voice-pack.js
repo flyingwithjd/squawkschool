@@ -1,10 +1,10 @@
-import {controllerClip} from "./controller-voices.js?v=a469c04084";
-import {marius} from "../data/marius.js?v=a469c04084";
-import {spellString} from "./callsign.js?v=a469c04084";
-import {phrases} from "../data/phrases.js?v=a469c04084";
-import {clipsByText} from "../data/natural.js?v=a469c04084";
-import {weatherVoice} from "../data/weather-voice.js?v=a469c04084";
-import {trafficBanks,visitors} from "../data/traffic.js?v=a469c04084";
+import {controllerClip} from "./controller-voices.js?v=840ed1d49f";
+import {marius} from "../data/marius.js?v=840ed1d49f";
+import {spellString} from "./callsign.js?v=840ed1d49f";
+import {phrases} from "../data/phrases.js?v=840ed1d49f";
+import {clipsByText} from "../data/natural.js?v=840ed1d49f";
+import {weatherVoice} from "../data/weather-voice.js?v=840ed1d49f";
+import {trafficBanks,visitors} from "../data/traffic.js?v=840ed1d49f";
 
 export const pilotVoices = Object.freeze({
   pilot: "Heart", am_eric: "Eric", af_bella: "Bella", am_onyx: "Onyx"
