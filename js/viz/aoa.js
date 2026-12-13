@@ -2,10 +2,10 @@
 // streamlines flow continuously (faster and closer together over the top: lower pressure, Bernoulli), the lift arrow and the lift
 // curve respond, and past the critical angle the upper flow separates into a churning wake. Illustrative airfoil (NACA 2412-like)
 // and an illustrative lift curve, not data for any specific wing. PHAK Ch 4, 5.
-import { frame, slider, readout } from "./base.js?v=b9aaf965f6";
-import { placeProjected } from "./label-layout.js?v=b9aaf965f6";
-import { planeStage } from "./planestage.js?v=b9aaf965f6";
-import { reduced, clamp } from "../core/util.js?v=b9aaf965f6";
+import { frame, slider, readout } from "./base.js?v=8480bd1aae";
+import { placeProjected } from "./label-layout.js?v=8480bd1aae";
+import { planeStage } from "./planestage.js?v=8480bd1aae";
+import { reduced, clamp } from "../core/util.js?v=8480bd1aae";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";

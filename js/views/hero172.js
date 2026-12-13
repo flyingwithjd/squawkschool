@@ -1,5 +1,5 @@
 // Share the lesson model and its off-screen render budget across both entry points.
-import { airframeTrace } from "./airframe-trace.js?v=b9aaf965f6";
+import { airframeTrace } from "./airframe-trace.js?v=8480bd1aae";
 export async function mountHero172(host,compact=false) {
   const fig=document.createElement("figure");
   fig.className="hero172";
@@ -8,7 +8,7 @@ export async function mountHero172(host,compact=false) {
   host.append(fig);
   let S;
   try {
-    const {planeStage}=await import("../viz/planestage.js?v=b9aaf965f6");
+    const {planeStage}=await import("../viz/planestage.js?v=8480bd1aae");
     if(!fig.isConnected)return;
     S=planeStage(stage,{view:{tg:[-3,4,0],az:-54,el:12,d:47},orbit:false,maxFps:compact?18:30,transparent:true});
   } catch {

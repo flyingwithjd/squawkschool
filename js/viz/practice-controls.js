@@ -1,7 +1,7 @@
 // A checklist item may require several distinct settings. Keep the order and
 // acceptable positions independent of the wording, camera and input device.
-import {h,clamp} from "../core/util.js?v=b9aaf965f6";
-import {openings,readings} from "../core/skyhawk.js?v=b9aaf965f6";
+import {h,clamp} from "../core/util.js?v=8480bd1aae";
+import {openings,readings} from "../core/skyhawk.js?v=8480bd1aae";
 
 const detents=["OFF","R","L","BOTH","START"];
 const range=(id,key,title,min,max,step,format,ends)=>({id,key,title,min,max,step,format,ends});
@@ -20,18 +20,16 @@ const pump=rocker("pump","pump","Fuel pump");
 const brake=select("brk","brake","Brake",[false,true],["Release","Set"]);
 const selector=select("fsel","tank","Fuel",["Left","Both","Right"]);
 const standby=select("stby","batteryMode","Standby",["Off","Test","Arm"]);
+const setting=(c,v)=>c.labels?c.labels[c.values.indexOf(v)]:c.positions?v:c.format(v);
 
 // Some items are observations, e.g. reading an instrument. Only those
 // continue to take a single tap. A matching setting can be verified as-is.
 export function practicePlan(action,glass){
   const avionics=glass?[rocker("bus1","avionics","Bus 1"),rocker("bus2","bus2","Bus 2")]:[rocker("avn","avionics","Avionics")];
   const stage=(controls,ok,cue="")=>({controls:[controls].flat(),ok,cue});
-  const value=(control,wanted,cue)=>{
-    const format=v=>control.labels?control.labels[control.values.indexOf(v)]:control.positions?v:control.format(v);
-    return {...stage(control,s=>s[control.key]===wanted,cue),
-      retry:s=>control.title+" is at "+format(s[control.key])+". Set it to "+format(wanted)+"."};
-  };
-  const all=(controls,on)=>({...stage(controls,s=>controls.every(c=>s[c.key]===on)),
+  const value=(control,wanted,cue)=>({...stage(control,s=>s[control.key]===wanted,cue),target:wanted,
+    retry:s=>control.title+" is at "+setting(control,s[control.key])+". Set it to "+setting(control,wanted)+"."});
+  const all=(controls,on)=>({...stage(controls,s=>controls.every(c=>s[c.key]===on)),target:on,
     retry:s=>"Switch "+controls.filter(c=>s[c.key]!==on).map(c=>c.title).join(" and ")+(on?" on.":" off.")});
   const key=(wanted,cue)=>{
     const positions=action==="key"?detents:detents.slice(0,-1);
@@ -47,7 +45,7 @@ export function practicePlan(action,glass){
     case "mst":case "masterOff":return [all(master,action==="mst")];
     case "bcn":return [value(lights[0],true)];
     case "nav":return [stage(lights[3],()=>true)];
-    case "strb":return [stage(lights[4],s=>!glass||s.strobe)];
+    case "strb":return [glass?value(lights[4],true):stage(lights[4],()=>true)];
     case "landingLights":return [all(lights.slice(1,3),true)];
     case "elec":return [all(lights,false)];
     case "avn":case "avoff":return [all(avionics,action==="avn")];
@@ -81,10 +79,41 @@ export function practicePlan(action,glass){
   }
 }
 
+// The instructions and marks use the same targets as the checks.
+function guidance(action,{controls,target,cue},part,alreadySet){
+  const c=controls[0];
+  if(action==="key")return "Turn the key or slide to START. Release to return to BOTH.";
+  if(action==="sweep")return "Move both sliders to each end, center them, then press Check.";
+  let move;
+  if(target!==undefined){
+    const to=setting(c,target);
+    if(alreadySet)move=controls.length>1?"Verify every switch is "+to:"Verify the setting is "+to;
+    else if(action==="retract"&&part)move="Once clear and above 65 KIAS, slide to Up";
+    else if(c.positions)move="Turn the key or slide to "+to;
+    else if(c.values)move=controls.length>1?"Set each switch to "+to:"Select "+to;
+    else if(c.key==="flaps")move="Move the flap lever or slider to "+to;
+    else move="Drag the "+c.title.toLowerCase()+" or slider to "+to;
+  }else{
+    move={
+      nav:"Choose On or Off for the conditions",
+      strb:"Choose On or Off",
+      parkTank:"Select Left or Right",
+      idleCheck:"Set the slider to 1,000 RPM or less",
+      cruise:"Set the slider between 2,100 and 2,700 RPM",
+      reduce:"Move the slider below 2,350 RPM",
+      lean:"Move the slider left of Rich, keeping it above Cutoff",
+      enrich:"Move the slider above 75%. At idle, use Rich",
+      takeoffFlaps:"Select Up or 10°",
+      landingFlaps:"Move the slider to 10°, 20° or 30°"
+    }[action]||cue;
+  }
+  return move+", then press Check.";
+}
+
 // The editor owns the uncommitted settings for one checklist step. Changing
 // zoom or asking for a hint never resets a knob or submits an answer.
 export function practiceControls(host,{read,preview,grade,selectControl,follow}){
-  let stages=[],part=0,selected=false,action,feedback,paint=[];
+  let stages=[],part=0,selected=false,action,feedback,paint=[],guided=false;
   const visited=new Set();
   const stage=()=>stages[part];
   const find=id=>stage()?.controls.find(c=>c.id===id);
@@ -145,10 +174,20 @@ export function practiceControls(host,{read,preview,grade,selectControl,follow})
         }
       }
     });
-    return h("div",{class:"sf-dial","data-for":c.id},h("div",{class:"sf-readout"},label,out),h("div",{class:"sf-track"},input,marks));
+    const track=h("div",{class:"sf-track"},input,marks);
+    if(guided&&stage().target!==undefined){
+      const goal=stage().target;
+      const pos=c.positions?c.positions.indexOf(goal):goal;
+      const marker=h("span",{class:"sf-goal","aria-hidden":"true"});
+      marker.style.left=(pos-c.min)*100/(c.max-c.min)+"%";
+      track.append(h("span",{class:"sf-goal-rail"},marker));
+      input.setAttribute("aria-description","Target "+setting(c,goal));
+    }
+    return h("div",{class:"sf-dial","data-for":c.id},h("div",{class:"sf-readout"},label,out),track);
   }
   function options(c){
     const buttons=c.values.map((v,i)=>h("button",{type:"button",onclick:()=>change(c,v)},c.labels[i]));
+    if(guided&&stage().target!==undefined)buttons[c.values.indexOf(stage().target)].classList.add("sf-goal-option");
     paint.push(()=>buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(c.values[i]===current(c)))));
     return h("div",{class:"sf-rocker",role:"group","aria-label":c.title},h("span",{},c.title),...buttons);
   }
@@ -159,15 +198,20 @@ export function practiceControls(host,{read,preview,grade,selectControl,follow})
     const submit=h("button",{class:"sf-check",type:"button",onclick:check},"Check");
     feedback=h("div",{class:"sf-setting-error",role:"alert",hidden:true});
     host.replaceChildren();
-    if(cue){
+    if(guided||cue){
       const prefix=stages.length>1?(part+1)+" / "+stages.length+" · ":"";
-      const status=h("div",{class:"sf-sequence",role:"status"},prefix+cue);
+      const status=h("div",{class:"sf-sequence",role:"status"},prefix+(guided?guidance(action,stage(),part,stage().ok(read(),visited)):cue));
       if(action==="mags"){
         const tach=h("output",{class:"sf-value"});
         status.append(tach);
         paint.push(()=>{tach.textContent=readings(read()).rpm.toLocaleString("en-US")+" RPM"});
       }
       host.append(status);
+    }
+    if(guided){
+      // The spring-loaded starter advances on release without another tap.
+      submit.hidden=action==="key";
+      paint.push(()=>host.classList.toggle("sf-matched",stage().ok(read(),visited)));
     }
     if(action==="sweep")body.append(h("button",{type:"button",onclick:()=>{change(roll,0);change(pitch,0)}},"Center"));
     host.append(body,submit,feedback);
@@ -238,11 +282,15 @@ export function practiceControls(host,{read,preview,grade,selectControl,follow})
     };
   }
   return {
-    prepare(step,glass){
+    prepare(step,glass,learn){
       action=step?.action;
       stages=practicePlan(action,glass);
-      selected=false;part=0;paint=[];visited.clear();
+      guided=learn;
+      selected=guided&&stages.length>0;
+      part=0;paint=[];visited.clear();
+      host.classList.remove("sf-matched");
       host.replaceChildren();host.hidden=true;
+      if(selected)render();
     },
     open,startDrag,
     adjustable:()=>stages.length>0,

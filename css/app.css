@@ -2185,9 +2185,7 @@ html:has(.study-help[open]) { overflow: hidden; }
 .sf-deck .sf-sw button.bad{border-color:#ff9380}
 .sf-indication{color:var(--ink2);font:500 12px/1.4 var(--mono);margin-left:5px}
 .sf-extras svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.sf-demo{flex-basis:100%;border-top:1px solid var(--line);padding-top:9px;gap:8px 12px}
-.sf-demo label{display:flex;align-items:center;flex:1;gap:10px;font-size:14px}
-.sf-demo input[type=range]{min-width:70px;width:100%;accent-color:var(--acc)}
+.sf-demo{justify-content:center}
 .sf-deck .sf-card{padding:17px 20px;min-height:138px;border:0;gap:6px;min-width:0}
 .sf-deck .sf-card .label{color:var(--acc)}
 .sf-deck .sf-btns{scroll-margin-bottom:12px;align-self:start;padding:16px 18px 16px 0;gap:8px}
@@ -2216,13 +2214,6 @@ html:has(.study-help[open]) { overflow: hidden; }
   .sf-deck .sf-sw select{min-width:100px}
   .sf-indication{margin-left:auto;font-size:11px}
   .sf-extras .sf-c{flex:1}
-  .sf-demo{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,auto);gap:5px 10px}
-  .sf-demo:has(input){grid-template-columns:minmax(0,1fr) auto}
-  .sf-demo label{grid-column:1}
-  .sf-demo:has(input) button{grid-column:2}
-  .sf-demo .sf-outside{grid-row:1}
-  .sf-demo label input{max-width:calc(100% - 55px)}
-  .sf-demo :is(input,button){margin:0}
 }
 @container(max-width:339px){
   .viz.sf-deck>.ctrl:has(.ctrl-row){padding-inline:5px;gap:5px}
@@ -2230,7 +2221,6 @@ html:has(.study-help[open]) { overflow: hidden; }
   .sf-deck .sf-phases .sf-pn{font-size:11px}
   .sf-deck .sf-phases .sf-ph{padding:5px 2px}
   .sf-deck .sf-sw :is(button,select){padding-inline:6px;gap:4px;font-size:12px}
-  .sf-deck .sf-demo .label{letter-spacing:.04em;font-size:10px}
 }
 /* The instruction and its target stay together in guided cockpit flows. */
 .sf-deck .sf-guided .sf-card{grid-column:1/-1;min-height:0;padding:12px 18px;gap:4px;justify-content:center}
@@ -2280,13 +2270,13 @@ html:has(.study-help[open]) { overflow: hidden; }
   @keyframes airframe-sketch{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
 }
 
-/* Practice keeps the selected control, readout and Check in one place. */
+/* Both modes share the cockpit controls. Learn opens them with targets. */
 .sf-deck .sf-practicing .sf-card{gap:3px}
 .sf-deck .sf-practicing .sf-why{font-size:14px}
 .sf-deck .sf-practicing .sf-panel .sf-c{cursor:pointer}
 .sf-deck .sf-practicing .sf-panel .sf-c.selected .sf-body{stroke:var(--acc);stroke-width:2;fill:#ffb34418;cursor:grab}
-.sf-deck .sf-practicing .sf-panel .sf-c.selected:active .sf-body{cursor:grabbing}
-.sf-deck .sf-practicing .sf-panel .sf-c:is([data-id=thr],[data-id=mix],[data-id=key],[data-id=trim],[data-id=flp],[data-id=yoke],.selected) .sf-body{touch-action:none}
+.sf-deck .sf-guided .sf-panel .sf-c.selected:active .sf-body{cursor:grabbing}
+.sf-deck .sf-guided .sf-panel .sf-c:is([data-id=thr],[data-id=mix],[data-id=key],[data-id=trim],[data-id=flp],[data-id=yoke],.selected) .sf-body{touch-action:none}
 .sf-deck .sf-practicing .sf-btns .btn:last-child{background:#1e2936;border:1px solid #415366;color:#e1ecf7}
 .sf-deck .sf-panel{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .sf-deck .sf-picking .sf-panel,.sf-deck .sf-picking .sf-panel .sf-c .sf-body{cursor:zoom-in}
@@ -2355,3 +2345,21 @@ html:has(.study-help[open]) { overflow: hidden; }
 .sf-operate:has([data-for=yoke]) .sf-adjustments{display:contents}
 .sf-operate:has([data-for=yoke]) .sf-dial{grid-column:1/-1}
 .sf-operate:has([data-for=yoke]) .sf-adjustments button{justify-self:end}
+
+.sf-deck .sf-coached .sf-btns{grid-template-columns:auto}
+.sf-deck .sf-coached .sf-c.on .sf-body{cursor:grab}
+.sf-deck .sf-coached .sf-operate:has(.sf-check[hidden]) .sf-adjustments{grid-column:1/-1}
+.sf-coached .sf-track{position:relative}
+.sf-goal-rail{position:absolute;inset:0 14px auto;height:42px;pointer-events:none}
+.sf-goal{position:absolute;top:1px;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--acc)}
+.sf-deck .sf-coached .sf-rocker .sf-goal-option[aria-pressed=false]{border:1px dashed var(--acc);color:#ffcf83}
+.sf-deck .sf-coached .sf-rocker .sf-goal-option[aria-pressed=true]{color:#a2f0cd;background:#102f28;border-color:#6ecaa8;box-shadow:none}
+.sf-coached .sf-matched .sf-readout .sf-value{color:#91e6bf}
+.sf-coached .sf-matched .sf-goal{border-top-color:#91e6bf}
+.sf-coached .sf-sequence{line-height:1.42}
+@container(max-width:635px){
+  .viz.sf-deck .sf-coached{grid-template-columns:minmax(0,1fr) auto}
+  .sf-deck .sf-coached .sf-card{grid-column:1;padding-bottom:10px}
+  .sf-deck .sf-coached .sf-btns{grid-column:2;padding-left:0}
+  .sf-deck .sf-coached .sf-btns .btn{font-size:14px;min-height:42px;padding-inline:9px}
+}

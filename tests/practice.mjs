@@ -50,7 +50,32 @@ try{
       }
       await page.waitForTimeout(65);
     };
+    // Guided controls should already be live. No locating tap, auto-fill
+    // button or first-try scoring, even when the student needs a retry.
+    await drag("thr",40,0);
+    assert.equal(await input.inputValue(),"2");
+    await step(1);await check();await step(2);
+    await drag("mix",-165,0);
+    assert.equal(await input.inputValue(),"0");
+    await check();await step(3);
+    await use(get(".sf-extras [data-id=prop]"));
+    await click("mbat");await check();await step(4);
+    assert.match(await get(".sf-setting-error").textContent(),/ALT/);
+    await click("malt");await check();await step(5);
+    await btn("Go to Prime");
+    await click("pump");await check();await step(7);
+    await input.press("End");await check();await step(7);
+    assert.match(await get(".sf-sequence").textContent(),/2 \/ 2 .*Cutoff/);
+    await check();await step(7);
+    await input.press("Home");await check();await step(8);
+    await use(get(".sf-btns .ghost"));await step(7);
+    assert.equal(await input.inputValue(),"0");
+    assert.match(await get(".sf-sequence").textContent(),/1 \/ 2 .*Rich/);
+    await btn("Go to Start");await step(9);
+    await drag("key",145,0);await step(10);
+    assert.equal(await input.getAttribute("aria-label"),"Mixture");
     await btn("Practice");
+    assert.equal(await get(".sf-goal,.sf-goal-option").count(),0);
     await use(get(".sf-focus"));await click("mix");
     assert.equal(await camera(),"power");await step(1);
     assert.equal(await get(".sf-c.on").count(),0);

@@ -1,7 +1,7 @@
 // Procedure artwork in the Skyhawk panel's logical coordinates. Both the
 // texture and the accessible targets use this layout, even without WebGL.
-import {station} from "./flightdeck.js?v=b9aaf965f6";
-import {parked,readings,heading,frequency,pressure} from "../core/skyhawk.js?v=b9aaf965f6";
+import {station} from "./flightdeck.js?v=8480bd1aae";
+import {parked,readings,heading,frequency,pressure} from "../core/skyhawk.js?v=8480bd1aae";
 
 export const controls={
   asi:"asi",att:"ai",alt:"alt",hdg:"dg",tc:"tc",vsi:"vsi",tach:"rpm",oil:"oil",fuelq:"fuel",amm:"vac",
@@ -113,15 +113,15 @@ export function panelState(flow,isGlass,completed){
   return s;
 }
 
-// Practice starts from the same snapshot as Learn. Keep actual student
-// settings across steps, while the scenario still supplies speed and altitude.
-export function practiceState(flow,s,settings){
+// Either mode can operate the controls. A phase jump in Learn uses the
+// scenario's completed actions for any settings the student skipped.
+export function practiceState(flow,s,settings,completed){
   const initial={tank:"Both",fuelOn:true,batteryMode:s.standbyOn?"Arm":"Off"};
-  if(s.starting)initial.opening=0;
-  if(flow==="runup"||flow==="secure"||flow==="bstart")initial.brake=false;
-  if(flow==="runup")initial.trim=-2;
-  if(flow==="cruise"||flow==="descent")initial.throttle=2350;
-  if(flow==="descent"||flow==="preland")initial.mixture=75;
+  if(s.starting)initial.opening=s.throttle?2:0;
+  if(["runup","secure","bstart"].includes(flow)&&!completed.has("brk"))initial.brake=false;
+  if(flow==="runup"&&!completed.has("trim"))initial.trim=-2;
+  if(flow==="descent"&&!completed.has("reduce"))initial.throttle=2350;
+  if((flow==="descent"&&!completed.has("enrich"))||(flow==="preland"&&!completed.has("rich")))initial.mixture=75;
   const result={...s,...initial,...settings,practicing:true};
   result.single=result.glass&&!readings(result).mfd;
   return result;

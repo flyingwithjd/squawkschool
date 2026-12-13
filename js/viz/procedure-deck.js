@@ -1,10 +1,10 @@
 // Reuse Flight Lab's renderer. The target layer lives on the panel plane,
 // with native keyboard and touch controls for checks away from the panel.
-import {createDeck} from "./cockpit-scene.js?v=b9aaf965f6";
-import {panelState,panelTargets,practiceState} from "./flow-panel.js?v=b9aaf965f6";
-import {practiceControls} from "./practice-controls.js?v=b9aaf965f6";
-import {readings} from "../core/skyhawk.js?v=b9aaf965f6";
-import {s,h} from "../core/util.js?v=b9aaf965f6";
+import {createDeck} from "./cockpit-scene.js?v=8480bd1aae";
+import {panelState,panelTargets,practiceState} from "./flow-panel.js?v=8480bd1aae";
+import {practiceControls} from "./practice-controls.js?v=8480bd1aae";
+import {readings} from "../core/skyhawk.js?v=8480bd1aae";
+import {s,h} from "../core/util.js?v=8480bd1aae";
 
 const areas={
   all:["Full panel",750,263,1560,765],
@@ -60,7 +60,8 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
   sw.replaceChildren(editor,viewport,bar,extras,demo);
   let state,bay="all",targets={},glass=false,active=[],mode,views;
   let snapshot,settings={},index=-1,gesture,ignoreClick=false,picking=false,followZoom=false;
-  const nodes={};
+  const nodes={},history=[];
+  let completed;
   const practice=practiceControls(editor,{
     read:()=>state,follow,
     grade(ok,confirmed){
@@ -69,7 +70,7 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
     },
     preview(patch){
       Object.assign(settings,patch);
-      state=practiceState(flow,snapshot,settings);
+      state=practiceState(flow,snapshot,settings,completed);
       syncTargets();
       refresh();
     },
@@ -113,7 +114,7 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
   });
   function build(panel,steps){
     resetGesture();
-    settings={};index=-1;picking=false;followZoom=false;
+    history.length=0;settings={};index=-1;picking=false;followZoom=false;
     glass=panel==="g";
     targets=panelTargets(glass);
     views={...areas,...(glass?glassAreas:{})};
@@ -181,7 +182,7 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
     choose(next);
   };
   // Inspection consumes the gesture, including the browser's synthesized click.
-  // A short tap still performs the step in Learn or selects a Practice control.
+  // A short tap selects a control or confirms an observation in either mode.
   function inspect(e){
     const id=e.target.closest("[data-id]")?.dataset.id;
     const pos=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
@@ -217,7 +218,6 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
     if(!gesture.drag){
       if(ignoreClick||Math.hypot(dx,dy)<6)return;
       clearTimeout(gesture.timer);
-      if(mode!=="practice")return;
       gesture.drag=practice.startDrag(gesture.id,gesture.grip);
       if(!gesture.drag)return;
       svg.setPointerCapture(e.pointerId);
@@ -266,33 +266,11 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
   },true);
   function runupTools(id){
     demo.replaceChildren();demo.hidden=true;
-    if(flow!=="runup"||mode!=="learn")return;
-    if(id==="key"){
-      demo.hidden=false;
-      demo.append(h("span",{class:"label"},"Ignition"));
-      const positions=["R","BOTH","L"].map(k=>h("button",{type:"button","aria-pressed":k===state.ignition?"true":"false",onclick:()=>{
-        state={...state,ignition:k};
-        for(const b of positions)b.setAttribute("aria-pressed",String(b.textContent===k));
-        refresh();
-      }},k));
-      demo.append(...positions);
-    }
-    if(id==="yoke"&&renderer.webgl){
+    // The same yoke inputs drive the panel and the exterior inspection.
+    if(flow==="runup"&&mode==="learn"&&id==="yoke"&&renderer.webgl){
       demo.hidden=false;
       view.add(new Option("Outside","outside"));
-      const sliders=["Roll","Pitch"].map(title=>{
-        const input=h("input",{type:"range",min:-100,max:100,step:1,value:0,"aria-label":title,oninput:()=>{
-          state={...state,[title.toLowerCase()]:Number(input.value)};
-          if(bay!=="outside")bay="controls";
-          refresh();
-        }});
-        return h("label",{},title,input);
-      });
-      demo.append(...sliders,h("button",{type:"button",onclick:()=>{
-        state={...state,roll:0,pitch:0};demo.querySelectorAll("input").forEach(el=>el.value=0);refresh();
-      }},"Center"));
-      const toggle=h("button",{type:"button",class:"sf-outside",onclick:()=>choose(bay==="outside"?"controls":"outside")},"Outside");
-      demo.prepend(toggle);
+      demo.append(h("button",{type:"button",class:"sf-outside",onclick:()=>choose(bay==="outside"?"controls":"outside")},"Outside"));
     }
   }
   function syncTargets(){
@@ -312,11 +290,21 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
     active=show;
     picking=false;
     view.querySelector('[value="outside"]')?.remove();
-    snapshot=panelState(flow,glass,steps.slice(0,nextIndex));
-    state=mode==="practice"?practiceState(flow,snapshot,settings):snapshot;
-    if(index!==nextIndex){
+    const prior=steps.slice(0,nextIndex);
+    completed=new Set(prior.map(item=>item.action));
+    snapshot=panelState(flow,glass,prior);
+    // Back and phase links revisit the start of a step, including its
+    // substeps. Discard pending edits and any later branch of the flow.
+    const revisit=mode==="learn"&&!justDone;
+    if(revisit){
+      settings={...history[nextIndex]};
+      history.length=nextIndex;
+    }
+    state=practiceState(flow,snapshot,settings,completed);
+    if(revisit||index!==nextIndex){
       index=nextIndex;
-      practice.prepare(mode==="practice"?steps[index]:null,glass);
+      if(mode==="learn")history[index]={...settings};
+      practice.prepare(steps[index],glass,mode==="learn");
       markSelected();
     }
     syncTargets();

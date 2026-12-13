@@ -3,9 +3,9 @@
 // real-world slang ("nineteen one", "point niner", "wilco"), mandatory readbacks (AIM 4-4-7),
 // and returns a full item-by-item checklist for crisp retryable feedback.
 
-import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=b9aaf965f6";
-import {altitudeWords} from "./phraseology.js?v=b9aaf965f6";
-import { PHONETIC, speakRunway } from "./callsign.js?v=b9aaf965f6";
+import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=8480bd1aae";
+import {altitudeWords} from "./phraseology.js?v=8480bd1aae";
+import { PHONETIC, speakRunway } from "./callsign.js?v=8480bd1aae";
 
 const PHONETIC_TO_CHAR = {};
 for (const [ch, word] of Object.entries(PHONETIC)) {

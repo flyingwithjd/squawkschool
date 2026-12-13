@@ -45,9 +45,13 @@ try{
       const view=deck.locator(".sf-viewport");
       const initial=await view.getAttribute("data-view");
       const zoom=deck.locator(".sf-focus");
-      const action=deck.locator(".sf-btns .pri");
+      const action=deck.locator(".sf-check");
+      const slider=deck.locator(".sf-operate input");
       await step(1,"thr");
-      assert.match(await action.innerText(),/Open throttle/i);
+      assert.equal(await deck.locator(".sf-btns .pri").count(),0,"no automatic completion");
+      assert.match(await deck.locator(".sf-sequence").textContent(),/¼ in/);
+      assert.equal(await slider.inputValue(),"0");
+      assert.equal(await deck.locator(".sf-goal").count(),1);
       await use(zoom);
       assert.notEqual(await view.getAttribute("data-view"),initial);
       await use(zoom);
@@ -56,18 +60,23 @@ try{
       await step(1,"thr");
       assert.match(await deck.locator(".sf-cue").textContent(),/Try the throttle/);
       await use(deck.locator('[data-id=thr] rect'));
+      await step(1,"thr");
+      await slider.fill("4");await use(action);
+      await step(1,"thr");
+      assert.match(await deck.locator(".sf-setting-error").textContent(),/½ in.*¼ in/);
+      await slider.fill("2");await use(action);
       await step(2,"mix");
       assert.match(await deck.locator(".sf-cue").textContent(),/Throttle open ¼ in/);
-      assert.equal(await view.getAttribute("data-view"),initial);
-      const back=deck.locator(".sf-btns .ghost");
-      await use(back);
-      await step(1,"thr");
-      await use(action);
-      await step(2,"mix");
-      await use(back);
+      assert.equal(await view.getAttribute("data-view"),"power");
+      await slider.fill("40");
+      await use(deck.locator(".sf-btns .ghost"));
+      await step(1,"thr");assert.equal(await slider.inputValue(),"0");
       await deck.locator('[data-id=thr]').press("Enter");
-      await step(2,"mix");
-      await deck.locator('[data-id=mix]').press("Space");
+      await step(1,"thr");
+      await slider.press("ArrowRight");await slider.press("ArrowRight");await slider.press("Enter");
+      await step(2,"mix");assert.equal(await slider.inputValue(),"100");
+      await deck.locator('[data-id=mix]').press("Space");await step(2,"mix");
+      await slider.press("Home");await slider.press("Enter");
       await step(3,panel==="g"?"stby":"prop");
     }
     let count=0;
@@ -82,6 +91,69 @@ try{
             const text=()=>get(".sf-card").textContent;
             const expect=(val,why)=>{if(!val)throw new Error([flow,panel,engine,text(),why].join(" "))};
             chip("learn");chip(panel);if(engine)chip(engine);
+            function operate(number,ids,learn){
+              const prompt=get(".sf-item").textContent;
+              const stage=get(".sf-operate");
+              const stillHere=()=>text().includes("Step "+number+" of ");
+              if(!learn||stage.hidden){
+                if(learn&&engine==="warm")get(".sf-btns .pri").click();
+                else get('[data-id="'+ids[0]+'"]').dispatchEvent(new MouseEvent("click",{bubbles:true}));
+              }
+              if(["mix","thr","key","flp","pump"].includes(ids[0])&&!prompt.includes("friction"))
+                expect(stillHere()&&!stage.hidden,"location alone credited");
+              for(let part=0;stillHere();part++){
+                expect(!stage.hidden,"missing editor");
+                if(learn){
+                  expect(!get(".sf-btns .pri")&&get(".sf-c.selected.on"),"missing guided control");
+                  expect(get(".sf-sequence")?.textContent.length>10,"missing instructions");
+                }else expect(!get(".sf-goal,.sf-goal-option"),"leaked target");
+                expect(part<4,"could not complete adjustment");
+                expect(root.scrollWidth<=root.clientWidth+1&&stage.scrollWidth<=stage.clientWidth+1,"adjustment overflow");
+                const knob=stage.querySelector("input");
+                if(knob?.getAttribute("aria-label")==="Roll"){
+                  for(const axis of stage.querySelectorAll("input")){
+                    for(const v of [-100,100,0]){axis.value=v;axis.dispatchEvent(new Event("input"))}
+                  }
+                }else if(knob){
+                  const kind=knob.getAttribute("aria-label");
+                  if(engine&&kind==="Flaps"){
+                    expect(knob.value==="30"&&prompt.includes("RETRACT"),"flaps must start down");
+                    if(panel==="g")expect(prompt.includes("Before taxi"),"missing pre-taxi cue");
+                  }
+                  if(flow==="takeoff"&&panel==="g"&&kind==="Flaps"){
+                    expect(knob.value==="0","confirmed flaps up changed between steps");
+                    stage.querySelector(".sf-check").click();
+                    expect(!stillHere(),"could not verify flaps up");
+                    continue;
+                  }
+                  const v=kind==="Throttle"?(/1\/4/.test(prompt)?2:/1800/.test(prompt)?1800:
+                    /IDLE/.test(prompt)?(part?1000:800):flow==="descent"?1700:flow==="cruise"?2200:2500):
+                    kind==="Mixture"?(/FULL RICH until/.test(prompt)?(part?0:100):/CUTOFF/.test(prompt)?0:flow==="cruise"?70:100):
+                    kind==="Ignition"?(flow==="runup"?[1,3,2,3][part]:flow==="secure"?0:4):
+                    kind==="Flaps"?(flow==="goaround"?(prompt.includes("20°")?20:part?0:10):
+                      flow==="landing"?20:/RETRACT|UP$/.test(prompt)?0:10):0;
+                  knob.value=v;
+                  knob.dispatchEvent(new Event("input"));
+                  if(kind==="Ignition"&&v===4){
+                    knob.dispatchEvent(new Event("change"));
+                    expect(!stillHere(),"key failed to spring back");
+                    continue;
+                  }
+                }else{
+                  for(const group of stage.querySelectorAll(".sf-rocker")){
+                    const name=group.getAttribute("aria-label");
+                    const desired=name==="Standby"?(flow==="secure"?"Off":part?"Arm":"Test"):
+                      name==="Fuel"?(flow==="secure"?"Left":"Both"):name==="Brake"?(/RELEASE/.test(prompt)?"Release":"Set"):
+                      /OFF/.test(prompt)?"Off":"On";
+                    const control=[...group.querySelectorAll("button")].find(b=>b.textContent===desired);
+                    expect(control,"missing switch position "+desired);
+                    control.click();
+                  }
+                }
+                stage.querySelector(".sf-check").click();
+                expect(!stillHere()||stage.querySelector(".sf-setting-error").hidden,"correct setting rejected");
+              }
+            }
             const answers=[];
             const startLength=(panel==="r"?15:17)-(engine==="warm"?3:0);
             while(!text().includes("Flow learned")){
@@ -99,8 +171,7 @@ try{
                 if(text().includes("annunciator"))expect(ids.includes("ann"),"highlight annunciator");
                 if(answers.length===4)expect(+get('[data-id=oil] rect').getAttribute("x")<200,"engine strip must be on PFD");
               }
-              if(engine==="warm")get(".sf-btns .pri").click();
-              else get(".sf-c.on").dispatchEvent(new MouseEvent("click",{bubbles:true}));
+              operate(answers.length,ids,true);
               expect(text().includes("Flow learned")||text().includes("Step "+(answers.length+1)+" of "),"did not advance exactly once");
             }
             if(flow==="runup")expect(answers.length===(panel==="r"?19:21),"run-up length");
@@ -113,53 +184,7 @@ try{
             for(const [i,ids] of answers.entries()){
               expect(!get(".sf-c.on"),"premature hint");
               expect(text().includes("Step "+(i+1)+" of "),"wrong prompt");
-              const prompt=get(".sf-item").textContent;
-              get('[data-id="'+ids[0]+'"]').dispatchEvent(new MouseEvent("click",{bubbles:true}));
-              const stage=get(".sf-operate");
-              if(["mix","thr","key","flp","pump"].includes(ids[0])&&!prompt.includes("friction"))
-                expect(!stage.hidden,"location alone credited");
-              for(let part=0;!stage.hidden;part++){
-                expect(part<4,"could not complete adjustment");
-                expect(root.scrollWidth<=root.clientWidth+1&&stage.scrollWidth<=stage.clientWidth+1,"adjustment overflow");
-                const knob=stage.querySelector("input");
-                if(knob?.getAttribute("aria-label")==="Roll"){
-                  for(const axis of stage.querySelectorAll("input")){
-                    for(const v of [-100,100,0]){axis.value=v;axis.dispatchEvent(new Event("input"))}
-                  }
-                }else if(knob){
-                  const kind=knob.getAttribute("aria-label");
-                  if(engine&&kind==="Flaps"){
-                    expect(knob.value==="30"&&prompt.includes("RETRACT"),"flaps must start down");
-                    if(panel==="g")expect(prompt.includes("Before taxi"),"missing pre-taxi cue");
-                  }
-                  if(flow==="takeoff"&&panel==="g"&&kind==="Flaps"){
-                    expect(knob.value==="0","confirmed flaps up changed between steps");
-                    stage.querySelector(".sf-check").click();
-                    expect(stage.hidden,"could not verify flaps up");
-                    continue;
-                  }
-                  const v=kind==="Throttle"?(/1\/4/.test(prompt)?2:/1800/.test(prompt)?1800:
-                    /IDLE/.test(prompt)?(part?1000:800):flow==="descent"?1700:flow==="cruise"?2200:2500):
-                    kind==="Mixture"?(/FULL RICH until/.test(prompt)?(part?0:100):/CUTOFF/.test(prompt)?0:flow==="cruise"?70:100):
-                    kind==="Ignition"?(flow==="runup"?[1,3,2,3][part]:flow==="secure"?0:4):
-                    kind==="Flaps"?(flow==="goaround"?(prompt.includes("20°")?20:part?0:10):
-                      flow==="landing"?20:/RETRACT|UP$/.test(prompt)?0:10):0;
-                  knob.value=v;
-                  knob.dispatchEvent(new Event("input"));
-                }else{
-                  for(const group of stage.querySelectorAll(".sf-rocker")){
-                    const name=group.getAttribute("aria-label");
-                    const desired=name==="Standby"?(flow==="secure"?"Off":part?"Arm":"Test"):
-                      name==="Fuel"?(flow==="secure"?"Left":"Both"):name==="Brake"?(/RELEASE/.test(prompt)?"Release":"Set"):
-                      /OFF/.test(prompt)?"Off":"On";
-                    const control=[...group.querySelectorAll("button")].find(b=>b.textContent===desired);
-                    expect(control,"missing switch position "+desired);
-                    control.click();
-                  }
-                }
-                stage.querySelector(".sf-check").click();
-                expect(stage.hidden||stage.querySelector(".sf-setting-error").hidden,"correct setting rejected");
-              }
+              operate(i+1,ids,false);
             }
             expect(text().includes(answers.length+" of "+answers.length+" first try"),"scoring");
             return answers.length;
@@ -174,7 +199,9 @@ try{
     const tap=async el=>{await el.evaluate(n=>n.scrollIntoView({block:"center"}));await el.tap()};
     await tap(deck.locator('[data-v=r]'));
     const next=()=>tap(deck.locator(".sf-btns .pri"));
-    await next();await next();await next();
+    const check=()=>tap(deck.locator(".sf-check"));
+    await tap(deck.locator(".sf-goal-option"));await check();
+    await next();await next();
     if(await deck.locator(".sf-outside").count()){
       await tap(deck.locator(".sf-outside"));
       await deck.locator('[aria-label=Pitch]').fill("80");
@@ -183,10 +210,14 @@ try{
       assert.equal(await deck.locator('[aria-label=Pitch]').inputValue(),"0");
       await tap(deck.locator(".sf-outside"));
     }else assert.ok(await deck.locator("[data-flat=true]").count());
-    await tap(deck.getByLabel("Go to Run-up"));await next();
-    for(const [pos,rpm] of [["R","1,720"],["BOTH","1,800"],["L","1,700"]]){
-      await tap(deck.locator(".sf-demo").getByText(pos,{exact:true}));
+    await tap(deck.getByLabel("Go to Run-up"));
+    const lever=deck.locator(".sf-operate input");
+    await lever.fill("1800");await check();
+    for(const [value,pos,rpm] of [[1,"R","1,720"],[3,"BOTH","1,800"],[2,"L","1,700"],[3,"BOTH","1,800"]]){
+      assert.equal(await lever.getAttribute("aria-description"),"Target "+pos);
+      await lever.fill(String(value));
       assert.equal(await deck.locator("output.sf-indication").textContent(),rpm+" RPM");
+      await check();
     }
     await tap(deck.locator('[data-v=practice]'));
     await tap(deck.getByText("Show me",{exact:true}));
