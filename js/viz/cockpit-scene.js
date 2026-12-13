@@ -1,7 +1,10 @@
 import * as T from "three";
-import {buildPlane} from "./c172-model.js?v=28fc2ff025";
-import {airframePose,exteriorCamera,exteriorFov,exteriorPivot} from "../core/skyhawk.js?v=28fc2ff025";
-import {atPoint,bays,paintPanel,W,H} from "./flightdeck.js?v=28fc2ff025";
+import {buildPlane} from "./c172-model.js?v=2532fab565";
+import {airframePose,exteriorCamera,exteriorFov,exteriorPivot} from "../core/skyhawk.js?v=2532fab565";
+import {atPoint,bays,paintPanel,W,H} from "./flightdeck.js?v=2532fab565";
+import {glassView,glassHit,glassSelection} from "./glass-deck.js?v=2532fab565";
+import {finishPanel} from "./flow-panel.js?v=2532fab565";
+import {columns,wheelY,grips,hub,wheelPath,drawWheels,flatWheelPath} from "./yoke.js?v=2532fab565";
 const V=(x,y,z=0)=>new T.Vector3(x,y,z);
 const metal=0x202f41,edge=0x8093a8,ink=0x111b28,amber=0xffb044;
 function mesh(parent,g,color,x=0,y=0,z=0){
@@ -49,22 +52,24 @@ function deck(scene,tex){
     knobs.push(k);
   }
   const wheels=[];
-  for(const x of [418,1285]){
-    const wheel=new T.Group();roof.add(wheel);wheels.push(wheel);wheel.position.set(x,-423,77);
+  for(const x of columns){
+    const wheel=new T.Group();roof.add(wheel);wheels.push(wheel);wheel.position.set(x,-wheelY,77);
     const column=outline(mesh(wheel,new T.CylinderGeometry(16,16,167,18),0x1e2734,0,0,-62));
     column.rotation.x=Math.PI/2;
     for(const d of [-1,1]){
-      const handle=[[0,10],[67,-5],[83,2],[85,38],[82,66],[91,76],[107,73],[111,27],[100,-20],[84,-34],[64,-35],[0,-16]];
-      solid(wheel,handle.map(([i,j])=>[i*d,j]),23,9,0x111c2a,4);
+      solid(wheel,grips.map(([i,j])=>[i*d,j]),23,9,0x111c2a,4);
     }
-    solid(wheel,[[-35,18],[35,18],[30,-20],[0,-33],[-30,-20]],14,29,metal);
+    solid(wheel,hub,14,29,metal);
     wire(wheel,[V(-18,2,48),V(18,2,48),V(-12,-4,48),V(12,-4,48),V(0,7,48),V(0,-18,48)],amber);
     mesh(wheel,new T.BoxGeometry(12,6,10),0xe66a47,-96,78,22);
     wheel.traverse(m=>{if(m.isMesh)m.userData.key="yoke"});
   }
-  return {panel,wheels,set(s,show){
+  return {panel,wheels,set(s,show,highlight){
     for(const k of knobs)k.visible=!s.glass;
-    for(const w of wheels){w.rotation.z=-s.roll*.011;w.position.z=77+s.pitch*.29;w.visible=show}
+    for(const w of wheels){
+      w.rotation.z=-s.roll*.011;w.position.z=77+s.pitch*.29;w.visible=show;
+      for(const child of w.children)if(child.isMesh&&child.children[0])child.children[0].material.color.setHex(highlight?amber:0x55677b);
+    }
     throttle.position.z=3+(2350-s.throttle)*.019;
     mixture.position.z=3+(100-s.mixture)*.29;
   }};
@@ -118,22 +123,25 @@ export function createDeck(host,select,move,turn,procedure=null){
   const reduce=matchMedia("(prefers-reduced-motion: reduce)");
   let curr=null,dirty=true,pose=null,last=0;
   const attitude=new T.Group(),orbit=new T.PerspectiveCamera(exteriorFov,1,1,500);
+  const showWheels=()=>procedure?procedure.wheels():bay==="all"||selected==="yoke";
   function draw(){
     frame=0;
     if(!state||hidden)return;
     const outside=bay==="outside"&&renderer;
-    let [_,cx,cy,w,h]=procedure?.framing(bay,width,height)||bays[bay]||bays.all;
+    let [_,cx,cy,w,h]=procedure?.framing(bay,width,height)||(state.glass?glassView(state,bay,selected):bays[bay])||bays.all;
     // The full panel is a useful locator. In a guided check, let the pilot
     // read the needle without squeezing a 3-inch instrument into 50 pixels.
-    if(host.dataset.drill==="setup"&&width<690&&bay==="radio"){
+    if(!state.glass&&host.dataset.drill==="setup"&&width<690&&bay==="radio"){
       cx=969;cy=203;w=313;h=143;
     }
-    if(host.dataset.drill==="mags"&&width<690&&bay==="engine"){
+    if(!state.glass&&host.dataset.drill==="mags"&&width<690&&bay==="engine"){
       cx=744;cy=150;w=230;h=224;
     }
     if(dirty&&!outside){
-      paintPanel(ctx,state,procedure?null:selected);
-      procedure?.finish(ctx,state,!renderer);
+      paintPanel(ctx,state,procedure||state.glass?null:selected);
+      if(procedure||state.glass)finishPanel(ctx,state);
+      if(!procedure&&state.glass)glassSelection(ctx,state,selected);
+      if(!renderer&&showWheels())drawWheels(ctx,state,selected==="yoke");
       tex.needsUpdate=true;dirty=false;
     }
     const dest=[cx,cy,Math.max(w,h*width/height),bay==="all"&&!procedure?1:0];
@@ -145,11 +153,19 @@ export function createDeck(host,select,move,turn,procedure=null){
       frame=requestAnimationFrame(draw);
     }else {curr=dest;box=null}
     const [x,y,fit,full]=curr;
-    if(procedure&&!outside)procedure.align(x,y,fit,fit*height/width);
+    function align(){
+      if(!procedure)return;
+      const h=fit*height/width;
+      const paths=showWheels()?columns.map((cx,i)=>!renderer?flatWheelPath(cx,state):wheelPath((u,v,z)=>{
+        const p=V(u,v,z).applyMatrix4(panel.wheels[i].matrixWorld).project(camera);
+        return [x+p.x*fit/2,y-p.y*h/2];
+      })):[];
+      procedure.align(x,y,fit,h,paths);
+    }
     if(!renderer){
       const c=view.getContext("2d"),d=view.width/fit;
       c.setTransform(d,0,0,d,view.width/2-x*d,view.height/2-y*d);
-      c.clearRect(-W,-H,3*W,3*H);c.drawImage(face,0,0,W,H);return;
+      c.clearRect(-W,-H,3*W,3*H);c.drawImage(face,0,0,W,H);align();return;
     }
     if(outside){
       if(!air){
@@ -182,8 +198,8 @@ export function createDeck(host,select,move,turn,procedure=null){
     }
     const d=fit*.5/camera.aspect/Math.tan(Math.PI*camera.fov/360);
     camera.position.set(x,-y+d*.30*full,d);camera.lookAt(x,-y,0);
-    panel.set(state,procedure?procedure.wheels():full>.75||selected==="yoke");
-    renderer.render(scene,camera);
+    panel.set(state,showWheels(),selected==="yoke");
+    renderer.render(scene,camera);align();
   }
   function request(){if(!frame&&!hidden)frame=requestAnimationFrame(draw)}
   const ro=new ResizeObserver(()=>{
@@ -199,17 +215,20 @@ export function createDeck(host,select,move,turn,procedure=null){
   function hit(e){
     const rect=view.getBoundingClientRect(),u=(e.clientX-rect.left)/rect.width,v=(e.clientY-rect.top)/rect.height;
     function target(x,y){
-      if(x>=927&&x<=1008&&y>=224&&y<=268)return "flip";
-      if(x>=850&&x<902&&y>223&&y<268)return "mhz";
+      if(!renderer&&showWheels()&&columns.some(cx=>ctx.isPointInPath(new Path2D(flatWheelPath(cx,state)),x*scale,y*scale)))return "yoke";
+      if(!state.glass&&x>=927&&x<=1008&&y>=224&&y<=268)return "flip";
+      if(!state.glass&&x>=850&&x<902&&y>223&&y<268)return "mhz";
       if(x>=35&&x<=145&&y>=459&&y<=494)return x<72?"R":x<108?"L":"BOTH";
       if(x>=1054&&x<=1146&&y>=465&&y<577)return "flap"+Math.floor((y-465)/28)*10;
-      return atPoint(x,y);
+      const key=state.glass?glassHit(state,x,y):atPoint(x,y);
+      return key==="yoke"?null:key;
     }
     if(!renderer)return target(curr[0]+(u-.5)*curr[2],curr[1]+(v-.5)*curr[2]*height/width);
     ray.setFromCamera({x:u*2-1,y:1-v*2},camera);
     for(const {object,uv} of ray.intersectObjects(scene.children,true)){
       if(!object.isMesh)continue;
-      if(object.userData.key==="yoke"&&!panel.wheels[0].visible)continue;
+      // Raycaster also intersects children of hidden knobs and wheels.
+      if(object.parent?.visible===false)continue;
       if(object.userData.key)return object.userData.key;
       if(object===panel.panel)return target(uv.x*W,(1-uv.y)*H);
     }
@@ -247,7 +266,7 @@ export function createDeck(host,select,move,turn,procedure=null){
   };
   return {webgl:!!renderer,
     update(s,key,next){
-      if(curr&&next!==bay)box=bay==="outside"?null:{from:curr,until:performance.now()+420};
+      if(curr&&(next!==bay||state.glass!==s.glass||state.single!==s.single))box=bay==="outside"||state.glass!==s.glass?null:{from:curr,until:performance.now()+420};
       if(next!==bay)pose=null;
       state=s;selected=key;bay=next;
       dirty=true;

@@ -1,8 +1,9 @@
 // Chair-fly trainer: tap the checklist items in order from memory. Items are from the C172S POH Section 3/4.
 // Baseline is the round-gauge C172S POH (r: ignition switch, avionics master, no standby battery); the Panel switch shows the
 // 172S NAV III (G1000) POH version (steps). Confirm with your CFI and your aircraft's POH.
-import { frame, chips } from "./base.js?v=28fc2ff025";
-import { h, esc, shuffle } from "../core/util.js?v=28fc2ff025";
+import { preferredPanel,rememberPanel } from "../core/skyhawk.js?v=2532fab565";
+import { frame, chips } from "./base.js?v=2532fab565";
+import { h, esc, shuffle } from "../core/util.js?v=2532fab565";
 export const DRILLS = {
   roll: { name: "Engine failure, takeoff roll", src: "C172S POH 3", steps: ["Throttle: IDLE", "Brakes: APPLY", "Wing flaps: RETRACT", "Mixture: IDLE CUTOFF", "Ignition switch: OFF", "STBY BATT: OFF", "Master (ALT and BAT): OFF"], r: ["Throttle: IDLE", "Brakes: APPLY", "Wing flaps: RETRACT", "Mixture: IDLE CUTOFF", "Ignition switch: OFF", "Master switch: OFF"] },
   after: { name: "Engine failure after takeoff", src: "C172S POH 3", steps: ["Airspeed: 70 KIAS flaps up, 65 KIAS flaps 10° to full", "Mixture: IDLE CUTOFF", "Fuel shutoff valve: OFF", "Ignition switch: OFF", "Wing flaps: AS REQUIRED (full recommended)", "STBY BATT: OFF", "Master (ALT and BAT): OFF", "Cabin door: UNLATCH", "Land: STRAIGHT AHEAD"], r: ["Airspeed: 70 KIAS flaps up, 65 KIAS flaps down", "Mixture: IDLE CUTOFF", "Fuel shutoff valve: OFF", "Ignition switch: OFF", "Wing flaps: AS REQUIRED", "Master switch: OFF", "Cabin door: UNLATCH", "Land: STRAIGHT AHEAD"] },
@@ -21,8 +22,8 @@ export const DRILLS = {
 };
 const CH = 6;   // steps on screen at a time
 const PANELS = [["r", "Round gauges"], ["g", "G1000"]];
-let panel = (() => { try { return localStorage.getItem("sqs.panel") === "g" ? "g" : "r"; } catch (e) { return "r"; } })();
 export function mount(host, opts = {}) {
+  let panel=preferredPanel();
   const keys = opts.drills || ["after", "restart", "forced"]; let key = keys[0], pool, next, miss, t0;
   const F = frame(host, { cls: "capin chairfly ctrl-top", corners: { tl: "Chair-fly", tr: "Confirm with your CFI and POH" } }); F.root.insertBefore(F.ctrl, F.stage); // pickers on top so switching never moves them
   const wrap = h("div", { class: "cf-wrap" }); F.stage.append(wrap);
@@ -45,7 +46,7 @@ export function mount(host, opts = {}) {
       : `Items are from the round-gauge Cessna 172S POH: an ignition switch and one avionics master, no standby battery. Flying a G1000 172S? Switch the panel above.`)
       + (D.note ? ` ${esc(D.note)}` : "") + (key === "secure" ? " The last two items come from the AFH, not the POH." : "") + ` Say each item aloud and touch the control as you tap it. Speed comes from accuracy. Your airplane's checklist may differ. <b>Confirm with your CFI and your aircraft's POH.</b> <span class="src">${esc(D.src)}${key === "secure" ? " · AFH 2" : ""}${panel === "g" ? " (NAV III)" : ""}</span>`); }
   if (keys.length > 1) chips(F.ctrl, keys.map((k) => [k, DRILLS[k].name]), key, (v) => { key = v; reset(); }, { label: "Checklist" });
-  chips(F.ctrl, PANELS, panel, (v) => { panel = v || "r"; try { localStorage.setItem("sqs.panel", panel); } catch (e) {} reset(); }, { label: "Panel" });
+  chips(F.ctrl, PANELS, panel, (v) => { panel = v || "r"; rememberPanel(panel); reset(); }, { label: "Panel" });
   reset();
   return { destroy: () => F.destroy() };
 }

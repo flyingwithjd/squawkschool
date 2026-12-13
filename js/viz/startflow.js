@@ -1,12 +1,13 @@
 // The lessons and procedure hub share the same Learn and Practice flows.
 // The walk-around uses a top view. The cockpit uses the Flight Lab deck.
 // Sources: C172S POH 4 (round-gauge and NAV III), AFH 1 and 2, PHAK 2.
-import { procedureDeck } from "./procedure-deck.js?v=28fc2ff025";
-import { frame, chips, row } from "./base.js?v=28fc2ff025";
-import { zoomer } from "./zoom.js?v=28fc2ff025";
-import { h, s, esc, reduced } from "../core/util.js?v=28fc2ff025";
-import { rich } from "../core/rich.js?v=28fc2ff025";
-import { DRILLS } from "./chairfly.js?v=28fc2ff025";
+import { preferredPanel,rememberPanel } from "../core/skyhawk.js?v=2532fab565";
+import { procedureDeck } from "./procedure-deck.js?v=2532fab565";
+import { frame, chips, row } from "./base.js?v=2532fab565";
+import { zoomer } from "./zoom.js?v=2532fab565";
+import { h, s, esc, reduced } from "../core/util.js?v=2532fab565";
+import { rich } from "../core/rich.js?v=2532fab565";
+import { DRILLS } from "./chairfly.js?v=2532fab565";
 const T = (attrs, str) => { const e = s("text", attrs); e.textContent = str; return e; };
 const LIGHTS = ["bcn", "land", "taxi", "nav", "strb"];
 const MASTER = ["malt", "mbat"];
@@ -295,7 +296,6 @@ const ids = (c) => (Array.isArray(c) ? c : [c]);
 const plain = (s) => String(s || "").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, "$1");
 const INST_PARTS = { r: ["asi", "att", "alt", "tc", "hdg", "vsi"], g: ["asi", "att", "alt", "hdg", "vsi"] };
 const ENG_PARTS = ["tach", "oil", "fuelq", "amm"];
-const preferredPanel = () => { try { return localStorage.getItem("sqs.panel") === "g" ? "g" : "r"; } catch (e) { return "r"; } };
 export function mount(host, opts = {}) {
   const FL = FLOWS[opts.flow] || FLOWS.start, PH = FL.ph, PHF = FL.phFull || FL.ph;
   let panel = preferredPanel(), mode = "learn", warm = false, i = 0, tries = 0, firstOk = 0, missed = [], done = false;
@@ -492,7 +492,7 @@ export function mount(host, opts = {}) {
   function setMode(m) { mode = m === "practice" ? "practice" : "learn"; reset(); }
   const r1 = row(F.ctrl, "Mode"); const modeChips = chips(r1, [["learn", "Learn"], ["practice", "Practice"]], mode, (v) => setMode(v || "learn"), { label: "Mode" });
   if (FL.panels) { const r2 = row(F.ctrl, null); r2.classList.add("sf-opts"); const o1 = h("div", { class: "sf-opt" }, h("span", { class: "label ctrl-lab" }, "Panel")); r2.append(o1);
-    chips(o1, [["r", "Round"], ["g", "G1000"]], panel, (v) => { panel = v || "r"; try { localStorage.setItem("sqs.panel", panel); } catch (e) {} reset(); explain(); }, { label: "Panel" });
+    chips(o1, [["r", "Round"], ["g", "G1000"]], panel, (v) => { panel = v || "r"; rememberPanel(panel); reset(); explain(); }, { label: "Panel" });
     if (FL.warm) { const o2 = h("div", { class: "sf-opt" }, h("span", { class: "label ctrl-lab" }, "Engine")); r2.append(o2); chips(o2, [["cold", "Cold"], ["warm", "Warm"]], "cold", (v) => { warm = v === "warm"; reset(); }, { label: "Engine" }); } }
   function explain() { const P = pn(); F.caption(FL.cap, FL.title(P));
     F.explain(rich(FL.text(P) + `${FL.walk ? "" : " This practice panel shows example readings. Control positions vary between airplanes."} <b>Confirm with your [[CFI]] and your airplane's [[POH]].</b> <span class="src">${FL.src(P)}</span>`)); }

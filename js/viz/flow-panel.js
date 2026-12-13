@@ -1,21 +1,21 @@
 // Procedure artwork in the Skyhawk panel's logical coordinates. Both the
 // texture and the accessible targets use this layout, even without WebGL.
-import {station} from "./flightdeck.js?v=28fc2ff025";
-import {parked,readings,heading,frequency,pressure} from "../core/skyhawk.js?v=28fc2ff025";
+import {station} from "./flightdeck.js?v=2532fab565";
+import {parked,readings,heading,frequency,pressure} from "../core/skyhawk.js?v=2532fab565";
 
-const controls={
+export const controls={
   asi:"asi",att:"ai",alt:"alt",hdg:"dg",tc:"tc",vsi:"vsi",tach:"rpm",oil:"oil",fuelq:"fuel",amm:"vac",
   key:"ignition",malt:"alternator",mbat:"master",avn:"avionics",pump:"pump",bcn:"beacon",land:"landing",
   taxi:"taxi",nav:"nav",strb:"strobe",brk:"brake",thr:"throttle",mix:"mixture",flp:"flaps",trim:"trim"
 };
-const glassSwitches=[
-  ["stby","standbyOn","STBY"],["bus1","avionics","BUS 1"],["bus2","avionics","BUS 2"],["pump","pump","PUMP"],
+export const glassSwitches=[
+  ["stby","standbyOn","STBY"],["bus1","avionics","BUS 1"],["bus2","bus2","BUS 2"],["pump","pump","PUMP"],
   ["bcn","beacon","BCN"],["land","landing","LAND"],["taxi","taxi","TAXI"],
   ["nav","nav","NAV"],["strb","strobe","STRB"],[null,"pitot","PITOT"]
 ];
 const shared={
   brk:[145,540,181,50],
-  cb:[340,541,260,44],yoke:[322,393,192,44],ap:[1174,453,263,92]
+  cb:[340,541,260,44],ap:[1174,453,263,92]
 };
 const analog={ann:[504,18,303,44],rad:[838,14,264,403]};
 const glass={
@@ -27,12 +27,14 @@ const glass={
 // The NAV III puts engine information on the PFD during start (172S
 // NAV III POH sections 4 and 7). Use the same transform for art and taps.
 const eisWidth=125, compactScale=(526-eisWidth)/526;
+export function pfdRect([x,y,w,h],single){
+  return single?[76+eisWidth+(x-76)*compactScale,y,w*compactScale,h]:[x,y,w,h];
+}
 export function panelTargets(isGlass,single=false){
   const rects={...shared,...(isGlass?glass:analog)};
   if(isGlass&&single){
     for(const id of ["asi","att","hdg","alt","vsi"]){
-      const [x,y,w,h]=glass[id];
-      rects[id]=[76+eisWidth+(x-76)*compactScale,y,w*compactScale,h];
+      rects[id]=pfdRect(glass[id],true);
     }
     for(const id of ["tach","oil","fuelq","amm"])rects[id]=[76,...glass[id].slice(1)];
   }
@@ -104,12 +106,13 @@ export function panelState(flow,isGlass,completed){
     }else if(flow==="afterland"&&id==="flp")s.flaps=0;
     else if(flow==="preland"&&id==="land")s.landing=s.taxi=true;
   }
-  s.single=isGlass&&!s.avionics;
+  s.bus2=s.avionics;
+  s.single=isGlass&&!readings(s).mfd;
   return s;
 }
 
 const ink="#e0eaf3",muted="#9aaec0",dark="#080f18",edge="#506077",amber="#ffb344",green="#69dab5",aqua="#80d9fa";
-export function finishPanel(c,s,flat,wheels){
+export function finishPanel(c,s){
   const r=readings(s);
   function box(x,y,w,h,color,border=null,radius=5){
     c.beginPath();c.roundRect(x,y,w,h,radius);c.fillStyle=color;c.fill();
@@ -135,6 +138,8 @@ export function finishPanel(c,s,flat,wheels){
     text(k,1207+i*49,507,13);
   }
   if(s.glass){
+    const ias=s.ias??r.ias, altitude=s.altitude??r.altitude, vsi=s.vsi??r.vsi;
+    const lab=!s.procedure;
     // Two glass displays with speed and altitude tapes, attitude, heading,
     // engine strip and a schematic map. Same control shelf as the round deck.
     box(10,10,1480,414,"#202e3d",edge,20);
@@ -153,7 +158,16 @@ export function finishPanel(c,s,flat,wheels){
       }
       for(let i=0;i<12;i++)box(x+56+i*45,381,38,11,"#223240",edge,2);
     }
-    for(const [y,unit,v] of [[116,"STBY AIR",s.ias],[227,"ATT","—"],[338,"ALT",s.altitude]]){
+    if(lab){
+      // COM transfer key, COM tuning, CRS/BARO and HDG controls.
+      box(631,124,34,22,"#263847",edge);text("⇄",648,135,19,ink);
+      for(const [x,y,caption] of [[648,177,"COM"],[648,234,"BARO"],[53,234,"HDG"]]){
+        box(x-20,y-23,40,55,"#0a111a");
+        circle(x,y,16,edge);circle(x,y,14,dark);circle(x,y,9,"#34475b");
+        path([[x,y-13],[x,y-6]],ink,2);text(caption,x,y+23,10,muted);
+      }
+    }
+    for(const [y,unit,v] of [[116,"STBY AIR",ias],[227,"ATT","—"],[338,"ALT",altitude]]){
       circle(748,y,50,edge);circle(748,y,47,dark);
       if(unit==="ATT"){
         c.save();c.beginPath();c.arc(748,y,40,0,Math.PI*2);c.clip();
@@ -161,24 +175,39 @@ export function finishPanel(c,s,flat,wheels){
         path([[721,y],[741,y],[748,y+6],[755,y],[775,y]],amber,3);c.restore();
       }else{text(unit,748,y-14,12,muted);text(v,748,y+9,19)}
     }
-    if(s.master||s.standbyOn){
+    if(r.pfd){
       c.save();
       if(s.single){c.translate(76+eisWidth,0);c.scale(compactScale,1);c.translate(-76,0)}
       box(76,70,526,304,"#112539",edge);
-      text("NAV  113.50",149,83,13,aqua);text("HDG  "+heading(s.dg),313,83,13);
-      text("COM  "+frequency(s.active),509,83,13,aqua);
+      text("NAV  113.50",149,83,13,aqua);text("HDG  "+heading(s.dg),289,83,13,lab?aqua:ink);
+      if(lab){
+        text("COM1",393,83,13,muted);
+        text(frequency(s.active),459,83,16,green);
+        box(508,73,87,20,"#152c3d",aqua,2);
+        text(frequency(s.standby),551,83,16,aqua);
+      }else text("COM  "+frequency(s.active),509,83,13,aqua);
       box(156,96,290,91,"#256493",null,0);box(156,187,290,98,"#805939",null,0);
       path([[156,187],[446,187]],ink,2);
       for(let i=-3;i<=3;i++)if(i)path([[301-(i%2?12:24),187+20*i],[301+(i%2?12:24),187+20*i]]);
       path([[209,187],[264,187],[275,195],[301,184],[327,195],[338,187],[393,187]],amber,4);
       circle(301,307,63,edge);circle(301,307,61,dark);
+      const bearing=lab?r.compass:s.dg;
       for(let i=0;i<36;i++){
-        c.save();c.translate(301,307);c.rotate(i*Math.PI/18);path([[0,-58],[0,-52]]);
-        if(i%3===0)text(((s.dg/10+i)%36)||36,0,-42,11);
+        c.save();c.translate(301,307);c.rotate((10*i-bearing)*Math.PI/180);path([[0,-58],[0,-52]]);
+        if(i%3===0)text(i||36,0,-42,11);
+        c.restore();
+      }
+      if(lab){
+        text("CRS",405,287,11,muted);text(heading(s.obs),405,306,15,green);
+        text(heading(bearing),301,230,15);
+        c.save();c.translate(301,307);c.rotate((s.dg-bearing)*Math.PI/180);
+        path([[-9,-62],[-9,-55],[0,-59],[9,-55],[9,-62],[-9,-62]],aqua,3);
+        c.rotate((s.obs-s.dg)*Math.PI/180);
+        path([[0,49],[0,-47],[-5,-37],[0,-47],[5,-37]],green,2);
         c.restore();
       }
       path([[301,266],[301,342],[301,301],[266,308],[301,301],[336,308]],ink,3);
-      for(const [x,v,delta,title,unit] of [[114,s.ias,10,"KIAS","KT"],[488,s.altitude,100,"ALT",pressure(s.baro)],[567,s.vsi,500,"VSI","FPM"]]){
+      for(const [x,v,delta,title,unit] of [[114,ias,10,"KIAS","KT"],[488,altitude,100,"ALT",pressure(s.baro)],[567,vsi,500,"VSI","FPM"]]){
         box(x-33,102,66,209,"#263847",edge);
         for(let n=-2;n<=3;n++)if(n&&(x!==114||v>=n*delta)){
           text(v-n*delta,x-3,201+n*26,13,muted);path([[x+23,201+n*26],[x+31,201+n*26]]);
@@ -189,7 +218,7 @@ export function finishPanel(c,s,flat,wheels){
       c.restore();
       const x=s.single?138:935;
       box(x-62,70,124,305,"#0c1926",edge);
-      const gauges=[["RPM",r.rpm,r.rpm/3000],["OIL PSI",r.oil,r.oil/115],["FUEL GAL",s.master?r.fuelL+"   "+r.fuelR:"–   –",r.fuelL/26.5]];
+      const gauges=[["RPM",r.rpm,r.rpm/3000],["OIL PSI",lab&&!s.master?"–":r.oil,r.oil/115],["FUEL GAL",s.master?r.fuelL+"   "+r.fuelR:"–   –",r.fuelL/26.5]];
       for(const [i,[label,value,fraction]] of gauges.entries()){
         const y=76+71*i;
         text(label,x,y+12,13,muted);text(value,x,y+35,18,ink);
@@ -202,20 +231,23 @@ export function finishPanel(c,s,flat,wheels){
       text("BATT S   "+(standby?"-4":r.charging?"+2":" 0")+" A",x,338,13,ink);
       text("BATT M   "+(r.amps>0?"+":"")+r.amps+" A",x,358,13,ink);
     }
-    if(s.master&&s.avionics){
+    if(r.mfd){
       box(998,70,421,305,"#132638",edge);
       c.save();c.beginPath();c.rect(999,71,418,303);c.clip();
+      const range=lab?s.mapRange:5;
+      c.save();c.translate(1200,235);c.scale(5/range,5/range);c.translate(-1200,-235);
       for(let x=939;x<1450;x+=48)path([[x,71],[x+110,374]],"#1e3447");
       for(let y=20;y<460;y+=48)path([[999,y],[1418,y-115]],"#1e3447");
       for(let i=0;i<5;i++){
         const y=128+i*42;
         path(Array.from({length:83},(_,j)=>[998+j*5.3,y+28*Math.sin(j*.135+i*.4)+14*Math.cos(j*.28)]),"#365161",1.3);
       }
+      c.restore();
       for(const radius of [65,118]){
         c.beginPath();c.arc(1200,235,radius,0,Math.PI*2);c.strokeStyle="#758b9e";c.stroke();
       }
       path([[1200,178],[1200,292]],"#99bad0",8);path([[1200,212],[1200,254],[1200,230],[1178,236],[1200,230],[1222,236]],ink,3);
-      text("KSQF",1267,230,15,aqua);text("MAP   •   5 NM",1085,92,14);c.restore();
+      text("KSQF",1267,230,15,aqua);text("MAP   •   "+range+" NM",1085,92,14);c.restore();
     }
     box(245,435,462,101,"#15212e");
     for(const [i,[,key,label]] of glassSwitches.entries()){
@@ -225,13 +257,6 @@ export function finishPanel(c,s,flat,wheels){
     text("AVIONICS",337,528,10,muted);
     box(705,439,66,142,"#15212e");
     text("TRIM",738,449,11);box(714,470,30,95,dark,edge);for(let i=0;i<9;i++)path([[717,476+10*i],[741,476+10*i]],edge,2);
-    path([[747,518],[766,518]],amber,4);
-  }
-  if(flat&&wheels){
-    for(const x of [418,1285]){
-      const wheel=[[x-95,356],[x-95,435],[x-70,443],[x,420],[x+70,443],[x+95,435],[x+95,356]];
-      path(wheel,muted,26);path(wheel,dark,23);box(x-31,406,62,38,dark,muted,9);
-      path([[x-17,422],[x+17,422],[x,422],[x,433]],amber,2);
-    }
+    path([[747,518-s.trim*4],[766,518-s.trim*4]],amber,4);
   }
 }

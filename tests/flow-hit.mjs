@@ -83,7 +83,11 @@ function auditFn() {
       const r = reveal(el);
       if (r.width < 0.5 || r.height < 0.5) continue;
       if (r.top < 4 || r.bottom > navTop - 2 || r.left < 0 || r.right > innerWidth) continue;
-      bodies.push({ id, x: r.left + r.width / 2, y: r.top + r.height / 2, ev: at(r.left + r.width / 2, r.top + r.height / 2) });
+      // The yoke is hollow above the hub. Check both grips as well as the hub.
+      for(const [u,v] of id==="yoke"?[[.5,.70],[.075,.3],[.925,.3]]:[[.5,.5]]){
+        const x=r.left+r.width*u,y=r.top+r.height*v;
+        bodies.push({id,x,y,ev:at(x,y)});
+      }
     }
     for (const el of g.querySelectorAll(".sf-lab")) {
       const r = reveal(el);
@@ -134,7 +138,7 @@ for (const [w, h, vname] of VIEWS) {
         await fullPanel(p);
         await p.waitForFunction(()=> {
           const box=document.querySelector(".sf-panel").viewBox.baseVal;
-          return box.width>=1559 && !document.querySelector(".sf-panel g[aria-hidden=true]");
+          return box.width>=1559 && !document.querySelector(".sf-panel g[aria-hidden=true]:not([data-id=yoke])");
         },null,{timeout:4000});
         await arm(p);
         const m = await p.evaluate(auditFn);
@@ -180,7 +184,7 @@ for (const [w, h, vname] of VIEWS) {
             if (r.top < 8) window.scrollBy(0, r.top - 8);
             r = el.getBoundingClientRect();
             if (r.top < 4 || r.bottom > navTop - 2 || r.left < 0 || r.right > innerWidth) return null;
-            return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+            return { x: r.left + r.width / 2, y: r.top + r.height * (id==="yoke"?.70:.5) };
           }, body.id);
           if (!pt) continue;
           await arm(p);

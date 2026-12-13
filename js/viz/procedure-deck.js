@@ -1,9 +1,9 @@
 // Reuse Flight Lab's renderer. The target layer lives on the panel plane,
 // with native keyboard and touch controls for checks away from the panel.
-import {createDeck} from "./cockpit-scene.js?v=28fc2ff025";
-import {panelState,panelTargets,finishPanel} from "./flow-panel.js?v=28fc2ff025";
-import {readings} from "../core/skyhawk.js?v=28fc2ff025";
-import {s,h} from "../core/util.js?v=28fc2ff025";
+import {createDeck} from "./cockpit-scene.js?v=2532fab565";
+import {panelState,panelTargets} from "./flow-panel.js?v=2532fab565";
+import {readings} from "../core/skyhawk.js?v=2532fab565";
+import {s,h} from "../core/util.js?v=2532fab565";
 
 const areas={
   all:["Full panel",750,263,1560,765],
@@ -69,9 +69,12 @@ export function procedureDeck(sw,svg,flow,hook,meta){
   const renderer=createDeck(viewport,null,null,null,{
     framing:b=>b==="engine"&&state.single?["Engine",189,223,322,371]:views?.[b]||areas.all,
     wheels,
-    finish:(c,s,flat)=>finishPanel(c,s,flat,wheels()),
-    align(x,y,w,height){
+    align(x,y,w,height,paths){
       svg.setAttribute("viewBox",[x-w/2,y-height/2,w,height].join(" "));
+      const wheel=nodes.yoke;
+      wheel.setAttribute("tabindex",paths.length?"0":"-1");
+      wheel.setAttribute("aria-hidden",String(!paths.length));
+      for(const [i,path] of wheel.querySelectorAll("path").entries())path.setAttribute("d",paths[i]||"");
       for(const [id,[left,top,width,ht]] of Object.entries(targets)){
         const off=Math.abs(left+width/2-x)>w/2 || Math.abs(top+ht/2-y)>height/2;
         const g=nodes[id];
@@ -100,6 +103,11 @@ export function procedureDeck(sw,svg,flow,hook,meta){
       s("rect",{x,y,width:w,height,rx:w===height?w/2:Math.min(9,w/8),class:"sf-body"},g);
       nodes[id]=g;hook(g,id);
     }
+    // Wheels project in front of the panel. Keep their open centers clear,
+    // and let either seat's wheel count as the same checklist control.
+    const wheel=s("g",{class:"sf-c",role:"button","aria-label":meta.yoke.name,tabindex:0},svg);
+    for(let i=0;i<2;i++)s("path",{class:"sf-body","stroke-linejoin":"round"},wheel);
+    nodes.yoke=wheel;hook(wheel,"yoke");
     const used=new Set(steps.flatMap(x=>x.c));
     for(const [id,[name,path]] of Object.entries(cabin)){
       if(!used.has(id))continue;
@@ -117,7 +125,7 @@ export function procedureDeck(sw,svg,flow,hook,meta){
     if(toggle)toggle.textContent=outside?"Inside":"Outside";
     label.textContent=outside?"Drag to rotate":glass&&!state.master?
       (state.standbyOn?"STBY BATT":"PFD off"):r.rpm.toLocaleString("en-US")+" RPM";
-    const canFocus=targets[active[0]];
+    const canFocus=nodes[active[0]];
     focus.hidden=!canFocus&&bay==="all";
     focus.textContent=bay!=="all"?"Full panel":"Zoom in";
     renderer.update(state,null,bay);
@@ -182,7 +190,7 @@ export function procedureDeck(sw,svg,flow,hook,meta){
     refresh();
   }
   function inspect(id){
-    if(targets[id])choose(bay===bank(id)?"all":bank(id));
+    if(nodes[id])choose(bay===bank(id)?"all":bank(id));
   }
   return {build,update,inspect,destroy:()=>renderer.destroy()};
 }

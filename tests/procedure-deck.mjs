@@ -104,6 +104,21 @@ try{
     await tap(deck.locator(".sf-panel [data-id=brk] rect"));
     await tap(deck.locator(".sf-extras [data-id=seat]"));
     assert.match(await deck.locator(".sf-card").innerText(),/step 3 of 19/i);
+    await tap(deck.locator(".sf-extras [data-id=door]"));
+    await tap(deck.getByText("Show me",{exact:true}));
+    await deck.locator(".sf-tools select").selectOption("controls");
+    const grip=deck.locator(".sf-panel [data-id=yoke] path").first();
+    await grip.evaluate(el=>el.scrollIntoView({block:"center"}));
+    await p.waitForTimeout(120);
+    const wheel=await grip.boundingBox();
+    const over=(u,v)=>p.evaluate(([x,y])=>document.elementFromPoint(x,y)?.closest("[data-id]")?.dataset.id,
+      [wheel.x+u*wheel.width,wheel.y+v*wheel.height]);
+    assert.equal(await over(.08,.33),"yoke");
+    assert.equal(await over(.92,.33),"yoke");
+    assert.equal(await over(.5,.7),"yoke");
+    assert.notEqual(await over(.5,.27),"yoke","gap above the hub");
+    await p.touchscreen.tap(wheel.x+.92*wheel.width,wheel.y+.33*wheel.height);
+    assert.match(await deck.locator(".sf-card").innerText(),/step 5 of 19/i);
     for(const route of embedded){
       await open("lesson/"+route);
       await tap(deck.locator('[data-v=g]'));
