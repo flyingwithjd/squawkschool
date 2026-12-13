@@ -1,14 +1,14 @@
-import {assignControllers,controllers} from "./controller-voices.js?v=75b5d47c2b";
-import {liveFlight} from "./live-flight.js?v=75b5d47c2b";
-import {responseClock,missionFacts} from "./checkride.js?v=75b5d47c2b";
-import {pilotSpeech} from "./pilot-speech.js?v=75b5d47c2b";
-import {buildChoices,assemble} from "./build-call.js?v=75b5d47c2b";
-import {situations,drawSituation} from "../data/situations.js?v=75b5d47c2b";
-import {spokenExample,spokenPilotCall} from "./phraseology.js?v=75b5d47c2b";
-import {runwayPlan,runwayNumber} from "../data/runways.js?v=75b5d47c2b";
-import {localClips} from "./voice.js?v=75b5d47c2b";
-import {welcome,library,bindTraining} from "./training.js?v=75b5d47c2b";
-import {createMapScene} from "./map-scene.js?v=75b5d47c2b";
+import {assignControllers,controllers} from "./controller-voices.js?v=efd2956e7b";
+import {liveFlight} from "./live-flight.js?v=efd2956e7b";
+import {responseClock,missionFacts} from "./checkride.js?v=efd2956e7b";
+import {pilotSpeech} from "./pilot-speech.js?v=efd2956e7b";
+import {buildChoices,assemble} from "./build-call.js?v=efd2956e7b";
+import {situations,drawSituation} from "../data/situations.js?v=efd2956e7b";
+import {spokenExample,spokenPilotCall} from "./phraseology.js?v=efd2956e7b";
+import {runwayPlan,runwayNumber} from "../data/runways.js?v=efd2956e7b";
+import {localClips} from "./voice.js?v=efd2956e7b";
+import {welcome,library,bindTraining} from "./training.js?v=efd2956e7b";
+import {createMapScene} from "./map-scene.js?v=efd2956e7b";
 // Squawk School Radio Trainer — v3 Full-Screen Glass Cockpit Controller.
 // Hub: Callsign setup, natural multi-voice selector, Random Flight Generator, smooth in-place filtering,
 //      and research-backed Real-World Slang Decoder.
@@ -16,18 +16,18 @@ import {createMapScene} from "./map-scene.js?v=75b5d47c2b";
 //      moving map (with magenta Direct-To line + Class D ring), floating ATC subtitle, and an ALWAYS-VISIBLE
 //      bottom thumb dock (Hold-to-Talk PTT, compact Tap-to-Build drawer, Type bar, Retry Call & Continue).
 
-import { whenUnlocked } from "../../js/gate.js?v=75b5d47c2b";
-import { esc } from "../../js/core/util.js?v=75b5d47c2b";
-import { createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=75b5d47c2b";
-import { journey,secondLeg,MISSION_CATALOG, pickAmbientChatter,buildAwosBroadcast } from "../data/missions.js?v=75b5d47c2b";
-import {towerAtis} from "../data/regional.js?v=75b5d47c2b";
-import { AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail } from "./callsign.js?v=75b5d47c2b";
-import {pilotVoices,validPilotVoice} from "./voice-pack.js?v=75b5d47c2b";
-import { createRadioAudio } from "./audio.js?v=75b5d47c2b";
-import { interpretTransmission,evaluateTransmission,transcriptEdits } from "./evaluator.js?v=75b5d47c2b";
-import { createAirportScene } from "./scene3d.js?v=75b5d47c2b";
-import { createAirportDiagram } from "./diagram.js?v=75b5d47c2b";
-import { termify, initTermPopovers } from "./terms.js?v=75b5d47c2b";
+import { whenUnlocked } from "../../js/gate.js?v=efd2956e7b";
+import { esc } from "../../js/core/util.js?v=efd2956e7b";
+import { createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=efd2956e7b";
+import { journey,secondLeg,MISSION_CATALOG, pickAmbientChatter,buildAwosBroadcast } from "../data/missions.js?v=efd2956e7b";
+import {towerAtis} from "../data/regional.js?v=efd2956e7b";
+import { AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail } from "./callsign.js?v=efd2956e7b";
+import {pilotVoices,validPilotVoice} from "./voice-pack.js?v=efd2956e7b";
+import { createRadioAudio } from "./audio.js?v=efd2956e7b";
+import { interpretTransmission,evaluateTransmission,transcriptEdits } from "./evaluator.js?v=efd2956e7b";
+import { createAirportScene } from "./scene3d.js?v=efd2956e7b";
+import { createAirportDiagram } from "./diagram.js?v=efd2956e7b";
+import { termify, initTermPopovers } from "./terms.js?v=efd2956e7b";
 
 const STORE_KEY = "sqs.radio.v1";
 
@@ -98,7 +98,11 @@ function loadStore() {
         filter: parsed.filter || "all",
         pilotVoice: validPilotVoice(parsed.pilotVoice),
         mode,level:["medium","hard"].includes(parsed.level)?parsed.level:"easy",
-        situationHistory:Array.isArray(parsed.situationHistory)?parsed.situationHistory:[],drills:parsed.drills || {}, resume:parsed.resume, rate:parsed.rate || 1, tap:!!parsed.tap,
+        situationHistory:Array.isArray(parsed.situationHistory)?parsed.situationHistory:[],
+        situationDecks:parsed.situationDecks && typeof parsed.situationDecks==="object"?parsed.situationDecks:{},
+        recentFlights:Array.isArray(parsed.recentFlights)?parsed.recentFlights.slice(-4):[],
+        lastRandomRunway:parsed.lastRandomRunway,
+        drills:parsed.drills || {}, resume:parsed.resume, rate:parsed.rate || 1, tap:!!parsed.tap,
         lighting:parsed.lighting || "dusk",haze:!!parsed.haze,radioVolume:parsed.radioVolume??1,trafficVolume:parsed.trafficVolume??1,
         light:!!parsed.light,clean:!!parsed.clean,left:!!parsed.left,weak:parsed.weak || [],
         missions: migrateMissions(parsed.missions || {}),
@@ -296,7 +300,7 @@ function renderHub() {
   }
   const preview=main.querySelector(".rd-airframe");
   const aircraftSelect=main.querySelector("#rd-aircraft");
-  const stage=import("../../js/views/hero172.js?v=75b5d47c2b").then(m=>{
+  const stage=import("../../js/views/hero172.js?v=efd2956e7b").then(m=>{
     if(preview.isConnected)return m.mountHero172(preview,true,store.model);
   });
   main.querySelector("#random-situation").onclick=()=>startRandomSituation();
@@ -494,7 +498,7 @@ function startRandomSituation(scope="any") {
   const meta=drawSituation(store,scope);
   saveStore(store);
   const key=meta.airportId==="KSQF"?"field":"tower";
-  startMission(meta,null,null,null,{runways:{...store.runways,[key]:1+Math.floor(Math.random()*36)}});
+  startMission(meta,null,null,null,{runways:{...store.runways,[key]:meta.runway}});
 }
 
 function startMission(meta, resume=null, single=null, carry=null, restart=null) {

@@ -98,7 +98,7 @@ try{
  const other=await p.context().newPage();
  other.setDefaultTimeout(19000);
  const watchDownloads=page=>page.on("request",r=>{
-   if(/(pilot|runtime|head-v4)\.bin$/.test(r.url()))assets.push(r.url());
+   if(/(pilot|runtime|head-v\d+)\.bin$/.test(r.url()))assets.push(r.url());
  });
  watchDownloads(other);
  await other.goto(url);
@@ -107,23 +107,24 @@ try{
  assert.equal(assets.filter(x=>x.endsWith("/pilot.bin")).length,1);
  assert.equal(assets.filter(x=>x.endsWith("/runtime.bin")).length,1);
  assert.equal(await other.evaluate(()=>window.stream===undefined && !window.browserCalls),true);
- const heads=()=>assets.filter(x=>x.endsWith("/head-v4.bin")).length;
+ const heads=()=>assets.filter(x=>x.endsWith("/head-v5.bin")).length;
  assert.equal(heads(),1);
- // Simulate a P2 installation. Only download the new vocabulary and classifier.
+ // An existing P4 installation needs only the new classifier.
  await other.evaluate(async()=>{
    const c=await caches.open("sqs-pilot-p1");
-   await c.put("./asr/p1/head-v2.bin",new Response(new Uint8Array(20)));
-   await c.delete("./asr/p1/head-v4.bin");
+   await c.put("./asr/p1/head-v4.bin",new Response(new Uint8Array(20)));
+   await c.delete("./asr/p1/head-v5.bin");
  });
  await other.reload();
  await other.waitForSelector(".rd-asr[data-phase=ready]");
  assert.equal(heads(),2);
- assert.ok(!assets.some(x=>x.endsWith("/radio.json")||x.endsWith("/head-v2.bin")));
+ assert.ok(!assets.some(x=>x.endsWith("/radio.json")||/head-v[234]\.bin$/.test(x)));
  assert.equal(assets.filter(x=>x.endsWith("/pilot.bin")).length,1);
+ assert.equal(assets.filter(x=>x.endsWith("/runtime.bin")).length,1);
  // Reject an invalid cached classifier, then recover with a fresh download.
  await other.evaluate(async()=>{
    const c=await caches.open("sqs-pilot-p1");
-   await c.put("./asr/p1/head-v4.bin",new Response(new Uint8Array(20)));
+   await c.put("./asr/p1/head-v5.bin",new Response(new Uint8Array(20)));
  });
  await other.reload();
  await other.waitForSelector(".rd-asr[data-phase=error]");

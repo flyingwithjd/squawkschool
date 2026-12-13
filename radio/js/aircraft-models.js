@@ -3,8 +3,8 @@
 //   +X = nose forward, +Y = up (ground y = 0), +Z = right wing.
 // Piston singles, a rear-engine business jet and two underwing-engine transports.
 
-import {buildTrafficPlane} from "../../js/viz/display-fleet.js?v=75b5d47c2b";
-import { buildPlane, FT_SPAN } from "../../js/viz/c172-model.js?v=75b5d47c2b";
+import {buildTrafficPlane} from "../../js/viz/display-fleet.js?v=efd2956e7b";
+import { buildPlane, FT_SPAN } from "../../js/viz/c172-model.js?v=efd2956e7b";
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;

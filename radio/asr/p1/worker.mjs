@@ -3,7 +3,7 @@ import * as ort from './ort.wasm.bundle.min.mjs';
 import {rankWords,transcript} from './ctc.mjs?v=3';
 ort.env.wasm.numThreads=1;
 const files={
-  "head-v4.bin": {"size": 1333737, "sha256": "08ebeacc556db7277315e44ebb536dd3756f031c53f216487f898157b80856a1"},
+  "head-v5.bin": {"size": 1333266, "sha256": "74fc7dd386dd2bdf043c495668d2c97083f9d0f21402517d09d06c3d9a42ef1b"},
   "pilot.bin": {"size": 51919801, "sha256": "72b99ae941eeff8d1e872a215116eccdc0928227addd3443a9264f4cd7a51401"},
   "runtime.bin": {"size": 3086571, "sha256": "23948dae70173a7697c121249f4ebd05af83025a8775d3c294108136f144553f"}
 };
@@ -128,7 +128,7 @@ async function init(cachedOnly){
   // The vocabulary and the corresponding classifier share one verified
   // digest and cache key. The wider vocabulary changes the ONNX graph
   // length in its header. Everything between the header and head is P1.
-  const patch=await unpack('head-v4.bin',false);
+  const patch=await unpack('head-v5.bin',false);
   const headerSize=32, headOffset=67207444;
   const headerStart=4+new DataView(patch.buffer).getUint32(0,true);
   if(patch.length-headerStart-headerSize!==modelSize-headOffset)throw Error('Model mismatch');

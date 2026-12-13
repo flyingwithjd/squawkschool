@@ -1,8 +1,8 @@
-import {buildEncounter} from "./encounters.js?v=75b5d47c2b";
+import {buildEncounter} from "./encounters.js?v=efd2956e7b";
 // Short radio exchanges, in teaching order. All distances, positions and runway
 // references use the same airport frame as the full flights (runwayPlan).
-import {AIRPORTS} from "./airports.js?v=75b5d47c2b";
-import {bonanza,cherokee,arrivals,patternTraffic,pickTraffic,trafficAt} from "./traffic.js?v=75b5d47c2b";
+import {AIRPORTS} from "./airports.js?v=efd2956e7b";
+import {bonanza,cherokee,arrivals,patternTraffic,pickTraffic,trafficAt} from "./traffic.js?v=efd2956e7b";
 const pick=list=>list[Math.floor(Math.random()*list.length)];
 const kw=(...items)=>items.map(item=>{
   const any=item.split("|");
@@ -312,27 +312,99 @@ situation("vector","A vector for traffic","KSQR","outside","approach",({listen,s
 });
 export const situations=cases;
 
-// The level picks the operational problem. The guidance mode never enters
-// the draw or the seeded build, so it can be changed for a repeat flight.
+// Higher levels can use familiar starting points. In encounters.js they
+// lead into a second problem (e.g. sequencing behind a straight-in arrival).
+// Guidance mode never changes the deck or the seeded build.
 const topics={
-  easy:"ramp depart local inbound clear taxi short straight finish transfer parking",
-  medium:"wait crosswind distance circuit overfly spacing give-way unfamiliar yield-mike lineup closed touch base-report option sighted base combined entry-ksqm",
-  hard:"merge unstable occupied intersection yield-foxtrot crossing blocked searching continue around go-pattern vector entry-ksqi entry-ksqr"
+  easy:"ramp depart local inbound clear crosswind circuit taxi short straight finish transfer parking touch entry-ksqm",
+  medium:"ramp local inbound wait crosswind distance circuit overfly spacing merge unstable give-way unfamiliar yield-mike lineup closed touch base-report option sighted base combined entry-ksqm around",
+  hard:"ramp local wait inbound overfly crosswind circuit distance spacing merge unstable occupied intersection yield-foxtrot crossing blocked searching continue around go-pattern vector entry-ksqi entry-ksqr"
 };
+// Several different drills can feel identical when flown end to end. Keep
+// the first radio task and the decision the pilot has to make separate.
+const families={
+  ramp:"ramp taxi straight",
+  taxi:"give-way unfamiliar yield-mike yield-foxtrot intersection crossing",
+  hold:"short wait local depart lineup closed blocked",
+  entry:"inbound overfly merge entry-ksqm entry-ksqi entry-ksqr",
+  circuit:"crosswind distance circuit touch finish transfer base-report option go-pattern clear",
+  sequence:"spacing occupied sighted searching base continue",
+  final:"parking combined around unstable",
+  enroute:"vector"
+};
+const family=new Map(Object.entries(families).flatMap(([name,list])=>list.split(" ").map(k=>["radio-"+k,name])));
+const goAround=new Set(["radio-unstable","radio-occupied","radio-around","radio-go-pattern"]);
+const trafficReport=m=>m?.id==="radio-sighted" || m?.id==="radio-searching";
+// A change of difficulty can give a familiar series of calls a new title.
+function exercise(m){
+  if(goAround.has(m.id))return "go-around";
+  if(trafficReport(m))return "traffic";
+  if(m.id==="radio-continue")return "radio-base";
+  if(m.id==="radio-transfer")return "radio-base-report";
+  return m.id;
+}
+const isField=m=>m.airportId==="KSQF";
+const byId=new Map(cases.map(m=>[m.id,m]));
+
+function chooseFlight(pool,recent) {
+  // Keep the bag intact when there is a choice. Avoid leaving all the
+  // go-arounds or all the towered flights for the end of the cycle.
+  function prefer(test){
+    const candidates=pool.filter(test);
+    if(candidates.length)pool=candidates;
+  }
+  const last=recent.at(-1);
+  const conflicts=pool.filter(m=>goAround.has(m.id)).length;
+  if(recent.slice(-2).some(m=>goAround.has(m.id)))prefer(m=>!goAround.has(m.id));
+  else if(conflicts*3>=pool.length)prefer(m=>goAround.has(m.id));
+  else if(recent.some(m=>goAround.has(m.id)))prefer(m=>!goAround.has(m.id));
+  const fields=pool.filter(isField).length;
+  const towers=pool.length-fields;
+  if(last && recent.length>1 && isField(last)===isField(recent.at(-2)))prefer(m=>isField(m)!==isField(last));
+  else if(last && Math.abs(fields-towers)>1)prefer(m=>isField(m)===(fields>towers));
+  else if(last)prefer(m=>isField(m)!==isField(last));
+  for(const prev of recent.slice().reverse()){
+    prefer(m=>m.id!==prev.id);
+    prefer(m=>family.get(m.id)!==family.get(prev.id));
+  }
+  return pick(pool);
+}
+
 export function drawSituation(store,scope="any") {
   const level=store.level;
   const keys=topics[level]?.split(" ");
   const deck=cases.filter(m=>(!keys||keys.includes(m.id.slice(6))) &&
-    (scope==="any" || (scope==="nontowered")===(m.airportId==="KSQF")));
-  const seen=new Set(store.situationHistory);
+    (scope==="any" || (scope==="nontowered")===isField(m)));
+  const id=level||"all";
+  const bags=store.situationDecks ??= {};
+  // Accept saved decks from before per-level tracking was introduced.
+  const prior=bags[id]??(Object.keys(bags).length?[]:store.situationHistory);
+  const seen=new Set(Array.isArray(prior)?prior.filter(k=>byId.has(k)):[]);
+  const history=store.recentFlights?.length?store.recentFlights:[...seen].slice(-1);
+  const recent=history.map(k=>byId.get(k)).filter(Boolean).slice(-4);
   let pool=deck.filter(m=>!seen.has(m.id));
   if(!pool.length) {
-    pool=deck.filter(m=>m.id!==store.situationHistory.at(-1));
+    pool=deck;
     for(const m of deck)seen.delete(m.id);
   }
-  const meta=pick(pool);
-  store.situationHistory=[...seen,meta.id];
-  const title=["radio-sighted","radio-searching"].includes(meta.id)?"Traffic on final":meta.title;
-  return {...meta,title,isRandom:true,randomScope:scope,level,
+  // Switching filters or levels can strand one incompatible card. Fill
+  // the gap from the same requested deck, leaving the skipped card due.
+  const last=recent.at(-1);
+  const different=m=>!last || exercise(m)!==exercise(last);
+  // If one exercise occupies over half the remaining slots, use one
+  // now while there's still another exercise available to separate them.
+  const counts=new Map();
+  for(const m of pool)counts.set(exercise(m),(counts.get(exercise(m))||0)+1);
+  const urgent=pool.filter(m=>different(m) && counts.get(exercise(m))*2>pool.length);
+  if(urgent.length)pool=urgent;
+  pool=(pool.some(different)?pool:deck).filter(different);
+  const meta=chooseFlight(pool,recent);
+  seen.delete(meta.id);
+  bags[id]=store.situationHistory=[...seen,meta.id];
+  store.recentFlights=[...recent.slice(-3).map(m=>m.id),meta.id];
+  const runway=pick(Array.from({length:36},(_,i)=>i+1).filter(n=>n!==store.lastRandomRunway));
+  store.lastRandomRunway=runway;
+  const title=trafficReport(meta)?"Traffic on final":meta.title;
+  return {...meta,title,isRandom:true,randomScope:scope,level,runway,
     build:(cs,w,realism,opts)=>buildEncounter(meta,cases,cs,w,{...opts,level,variedTraffic:true})};
 }

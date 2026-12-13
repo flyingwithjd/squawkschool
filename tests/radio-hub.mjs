@@ -113,7 +113,24 @@ try {
  assert.ok(await p.evaluate(()=>window.__rd.run.steps.filter(s=>s.evalSpec).length>=3));
  await finish();
  await p.click("#rd-next-rand");
- assert.notEqual(await p.evaluate(()=>window.__rd.meta.id),first);
+ const draw=()=>p.evaluate(()=>{
+   const {meta,run}=window.__rd;
+   const prefs=JSON.parse(localStorage.getItem("sqs.radio.v1"));
+   return {id:meta.id,runway:meta.runway,history:prefs.recentFlights,steps:run.steps.map(s=>s.id)};
+ });
+ const second=await draw();
+ assert.notEqual(second.id,first);
+ assert.deepEqual(second.history.slice(-2),[first,second.id]);
+ await p.click("#fs-exit");
+ await p.reload();
+ await p.click("#random-situation");
+ const third=await draw();
+ assert.deepEqual(third.history.slice(-3),[first,second.id,third.id]);
+ assert.notEqual(third.runway,second.runway);
+ assert.notDeepEqual(third.steps,second.steps);
+ await p.click("#fs-reset");
+ await p.click("#confirm-reset");
+ assert.deepEqual(await draw(),third,"Restart should replay the same flight and leave the deck alone");
  await p.click("#fs-exit");
  await p.click("[data-tab='7']");
  await p.click("[data-situation='radio-blocked']");

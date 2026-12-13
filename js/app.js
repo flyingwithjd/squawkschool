@@ -1,16 +1,16 @@
-import { initStudyHelp } from "./views/studyhelp.js?v=75b5d47c2b";
-import { whenUnlocked } from "./gate.js?v=75b5d47c2b";
-import { initPopovers } from "./core/rich.js?v=75b5d47c2b";
-import { destroyAll } from "./viz/index.js?v=75b5d47c2b";
-import * as pages from "./views/pages.js?v=75b5d47c2b";
-import { lessonView } from "./views/lesson.js?v=75b5d47c2b";
-import { figures } from "./views/figview.js?v=75b5d47c2b";
-import { oral } from "./views/oral.js?v=75b5d47c2b";
-import { acs } from "./views/acs.js?v=75b5d47c2b";
-import { accidents } from "./views/accidents.js?v=75b5d47c2b";
-import { ktest } from "./views/ktest.js?v=75b5d47c2b";
-import { procedures } from "./views/procedures.js?v=75b5d47c2b";
-import { flightLab } from "./views/flight.js?v=75b5d47c2b";
+import { initStudyHelp } from "./views/studyhelp.js?v=efd2956e7b";
+import { whenUnlocked } from "./gate.js?v=efd2956e7b";
+import { initPopovers } from "./core/rich.js?v=efd2956e7b";
+import { destroyAll } from "./viz/index.js?v=efd2956e7b";
+import * as pages from "./views/pages.js?v=efd2956e7b";
+import { lessonView } from "./views/lesson.js?v=efd2956e7b";
+import { figures } from "./views/figview.js?v=efd2956e7b";
+import { oral } from "./views/oral.js?v=efd2956e7b";
+import { acs } from "./views/acs.js?v=efd2956e7b";
+import { accidents } from "./views/accidents.js?v=efd2956e7b";
+import { ktest } from "./views/ktest.js?v=efd2956e7b";
+import { procedures } from "./views/procedures.js?v=efd2956e7b";
+import { flightLab } from "./views/flight.js?v=efd2956e7b";
 const main = document.getElementById("main");
 const VIZ_HOST = ".viz, .figv, .hero172";
 function blockVizSelect(e) { if (e.target && e.target.closest && e.target.closest(VIZ_HOST)) e.preventDefault(); }
@@ -19,7 +19,7 @@ document.addEventListener("contextmenu", blockVizSelect);
 let cleanup = [];
 function cockpit(mode){
   let closed=false, dispose;
-  import("./views/cockpit.js?v=75b5d47c2b").then(({mountCockpit})=>{
+  import("./views/cockpit.js?v=efd2956e7b").then(({mountCockpit})=>{
     if(!closed)dispose=mountCockpit(main,mode);
   }).catch(error=>{
     console.error(error);

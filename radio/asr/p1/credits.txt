@@ -1,4 +1,4 @@
-Squawk School aviation recognition beta · P4
+Squawk School aviation recognition beta · P5
 For simulation and student practice only. Speech recognition is imperfect.
 The model can omit words or substitute similar sounds, especially in free-form
 speech. Review the transcript when unsure. Use Type for unsupported vocabulary.
@@ -15,6 +15,9 @@ CTC word recognizer. P3 fine-tunes the word classifier on a mix of synthetic
 practice calls and selected real radio speech, with noise and room effects
 on the synthetic examples. It ranks competing readings with learned word
 pairs. P4 adds aircraft names and airspace calls from synthetic speech.
+P5 tunes the word recognizer with additional filtered KAGC and KBTP
+radio recordings, replaying earlier training examples and keeping the
+encoder, vocabulary and word-pair table fixed.
 No lesson answers are used. No endorsement by the authors is implied.
 
 Radio data · Creative Commons Attribution 4.0 International

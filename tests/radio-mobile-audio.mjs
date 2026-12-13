@@ -1,4 +1,5 @@
 import {replayTranscripts} from "./fixtures/radio-transcripts.mjs";
+import {situations} from "../radio/data/situations.js";
 // Run with WEBKIT=1 for native WebKit. Device profiles exercise our iOS paths,
 // but a physical device is still needed to check the speaker and Silent Mode.
 import assert from "node:assert/strict";
@@ -10,14 +11,13 @@ const browser=process.env.WEBKIT ? await webkit.launch() : await chromium.launch
   args:["--enable-unsafe-swiftshader"]
 });
 
-function instrument(scenario) {
+function instrument({scenario,history}={}) {
   localStorage.setItem("sqs.access","1");
   localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N172SP",light:true,inputMode:"ptt",tap:false,mode:"learn",natural:true}));
   if(scenario) {
     // Leave a single entry in the easy deck while exercising the real random button.
     const prefs=JSON.parse(localStorage.getItem("sqs.radio.v1"));
-    prefs.situationHistory="ramp depart local inbound clear taxi short straight finish transfer parking"
-      .split(" ").filter(id=>id!==scenario).map(id=>"radio-"+id);
+    prefs.situationHistory=history;
     prefs.natural=scenario!=="parking"; // A stale opt-out must not silence the new voices.
     localStorage.setItem("sqs.radio.v1",JSON.stringify(prefs));
   }
@@ -140,7 +140,8 @@ async function randomFlight(scenario){
   const p=await browser.newPage(devices["iPhone 14"]);
   p.setDefaultTimeout(15000);
   await replayTranscripts(p);
-  await p.addInitScript(instrument,scenario);
+  const history=situations.map(m=>m.id).filter(id=>id!=="radio-"+scenario);
+  await p.addInitScript(instrument,{scenario,history});
   let firstClip,attempts=0;
   await p.route("**/*.mp3",async route=>{
     const url=route.request().url();
