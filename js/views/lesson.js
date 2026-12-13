@@ -1,25 +1,25 @@
-import { lessons as labLessons, phases } from "../core/circuit.js?v=f862f76982";
-import { h, esc, pct } from "../core/util.js?v=f862f76982";
-import { S, save, lessonState } from "../core/store.js?v=f862f76982";
-import { LESSONS, lessonItems } from "../../data/index.js?v=f862f76982";
-import { lessonStats, onlyReached, nextLesson, isKnown } from "../core/progress.js?v=f862f76982";
-import { plan, pick, pickDrill, KC_SET, wrapPool, pageIds, pageStats, pageBlind, cpState, cpMark, finish } from "../core/flow.js?v=f862f76982";
-import { get } from "../core/srs.js?v=f862f76982";
-import { rich, autoTerms } from "../core/rich.js?v=f862f76982";
-import { mountViz, destroyAll } from "../viz/index.js?v=f862f76982";
-import { practiceSet, allLabel, session } from "./quiz.js?v=f862f76982";
-import { mergeSections } from "./merge-sections.js?v=f862f76982";
-import { PAGE_ORDER } from "../../data/order.js?v=f862f76982";
-import { progressMenu, readingHtml } from "./progmenu.js?v=f862f76982";
-import { lessonReading } from "../core/reading.js?v=f862f76982";
-import { figLinks } from "./figview.js?v=f862f76982";
-import { accLinks } from "./accidents.js?v=f862f76982";
+import { lessons as labLessons, phases } from "../core/circuit.js?v=79c50f1534";
+import { h, esc, pct, reviewTime } from "../core/util.js?v=79c50f1534";
+import { S, save, lessonState } from "../core/store.js?v=79c50f1534";
+import { LESSONS } from "../../data/index.js?v=79c50f1534";
+import { stats, onlyReached, nextLesson } from "../core/progress.js?v=79c50f1534";
+import { pagesOf, plan, pick, pickDrill, KC_SET, wrapPool, pageIds, pageStats, pageBlind, cpState, cpMark, finish } from "../core/flow.js?v=79c50f1534";
+import { get, nextReviewAt } from "../core/srs.js?v=79c50f1534";
+import { rich, autoTerms } from "../core/rich.js?v=79c50f1534";
+import { mountViz, destroyAll } from "../viz/index.js?v=79c50f1534";
+import { practiceSet, allLabel, session } from "./quiz.js?v=79c50f1534";
+import { mergeSections } from "./merge-sections.js?v=79c50f1534";
+import { PAGE_ORDER } from "../../data/order.js?v=79c50f1534";
+import { progressMenu, readingHtml } from "./progmenu.js?v=79c50f1534";
+import { lessonReading } from "../core/reading.js?v=79c50f1534";
+import { figLinks } from "./figview.js?v=79c50f1534";
+import { accLinks } from "./accidents.js?v=79c50f1534";
 export { mergeSections };
 const KIND = { ground: "Ground lesson", flight: "Flight lesson briefing", module: "Module unit" };
 // Lesson text is code-split: question banks load up front (the review engine needs them); prose loads when the lesson opens.
 // Supplement sections (data/text/x/<id>.js) slot in after the section named by `at` ("^" = first), else at the end.
 export function loadLesson(id) { const L0 = LESSONS[id]; if (!L0) return Promise.reject(new Error("Lesson not found."));
-  return Promise.all([import(`../../data/text/${id}.js?v=f862f76982`), L0.textx ? import(`../../data/text/x/${id}.js?v=f862f76982`) : null])
+  return Promise.all([import(`../../data/text/${id}.js?v=79c50f1534`), L0.textx ? import(`../../data/text/x/${id}.js?v=79c50f1534`) : null])
     .then(([m, x]) => ({ ...L0, ...m.default, sections: mergeSections(m.default.sections || [], x ? x.default.sections || [] : [], PAGE_ORDER[id]) })); }
 // One page of lesson prose with its visuals, Know/Do/Risk card and ACS codes (also used by the Review blind spots lesson).
 export function renderPage(sec, S0, terms = autoTerms, lesson = null) {
@@ -50,7 +50,7 @@ export function lessonView(host, id, secIdx) {
 // lesson); a string is a page id or a step key (check1, check2, brief, wrap).
 function resolve(steps, sections, hasPrep, v) { const at = (key) => steps.findIndex((s) => s.key === key);
   if (typeof v === "number") return v < sections.length ? at(String(v)) : hasPrep && v === sections.length ? at("brief") : at("wrap");
-  if (typeof v === "string") { const k = sections.findIndex((s) => s.id === v); if (k >= 0) return at(String(k)); if (v === "check" || v === "checkyourself") return at("wrap"); const i = at(v); return i >= 0 ? i : null; }
+  if (typeof v === "string") { const k = sections.findIndex((s) => s.id === v); if (k >= 0) return at(String(k)); if (v === "check" || v === "checkyourself") return at("wrap"); const i = at(v); return i >= 0 ? i : /^check\d+$/.test(v) ? at("wrap") : null; }
   return null; }
 function build(p, L, id, secIdx) {
   const ls = lessonState(id); ls.visited = Date.now(); ls.total = L.sections.length;
@@ -58,7 +58,8 @@ function build(p, L, id, secIdx) {
   let cur = resolve(steps, sections, hasPrep, secIdx);
   if (cur == null || cur < 0) { const a = ls.at != null ? resolve(steps, sections, hasPrep, ls.at) : null; cur = a != null && a >= 0 ? a : resolve(steps, sections, hasPrep, ls.sec || 0);
     if (cur == null || cur < 0) cur = 0; }
-  const nItems = lessonItems(id).length;
+  const bank = wrapPool(id, sections, !L.includes);
+  const nItems = bank.length;
   const top = h("section", { class: "hero", style: "margin-bottom:0" });
   const tagLine = `${L.code} · Stage ${L.stage || 1} · ${KIND[L.kind] || ""}`;
   top.innerHTML = `<span class="label">${esc(tagLine)}</span><h1>${esc(L.title)}</h1>${L.intro ? `<p>${rich(L.intro)}</p>` : ""}`;
@@ -67,7 +68,7 @@ function build(p, L, id, secIdx) {
   const terms = id === "vs1" ? () => {} : autoTerms;
   terms(top.querySelector("p")); p.append(top);
   // Included units: a collapsed list on the first page and the wrap-up only, so it never pushes every page's content down.
-  let inc = null; if (L.includes) { inc = h("details", { class: "mt units-inc" }); inc.innerHTML = `<summary class="list-head mt2"><span class="label">This lesson includes ${L.includes.length} units ▾</span><span class="label">Readiness</span></summary>${L.includes.map((u) => { const U = LESSONS[u]; const s = lessonStats(u); return `<a class="row" href="#/lesson/${u}"><span class="code">${U.code}</span><span><div class="t">${esc(U.title)}</div><div class="s">${esc(U.short || "")}</div></span><span><div class="meter"><i style="width:${Math.round(s.readiness * 100)}%"></i></div></span></a>`; }).join("")}`; p.append(inc); }
+  let inc = null; if (L.includes) { inc = h("details", { class: "mt units-inc" }); inc.innerHTML = `<summary class="list-head mt2"><span class="label"><span class="intro">This lesson includes </span>${L.includes.length} units ▾</span><span class="label">Readiness</span></summary>${L.includes.map((u) => { const U = LESSONS[u]; const s = stats(wrapPool(u, pagesOf(u), !U.includes)); return `<a class="row" href="#/lesson/${u}"><span class="code">${U.code}</span><span><div class="t">${esc(U.title)}</div><div class="s">${esc(U.short || "")}</div></span><span><div class="meter"><i style="width:${s.readiness * 100}%"></i></div></span></a>`; }).join("")}`; p.append(inc); }
   // One progress header: thin bar, "12 / 28 | page title", and a list of every page, quick check and the wrap-up (with the readiness and references).
   const prog = progressMenu({ label: "Lesson", listLabel: "All pages", onGo: (i) => go(i) }); p.append(prog.el);
   const body = h("div"); p.append(body);
@@ -82,7 +83,7 @@ function build(p, L, id, secIdx) {
       const st = s.kind === "cp" ? (c ? (c.skip ? "Skipped" : `${c.ok} of ${c.n} right`) : `${s.size} questions`) : s.kind === "wrap" ? kcLine() : "";
       return { i, on, cls: "chk" + (done && !on ? " done" : ""), ic: done && !on ? "✓" : "•", t: s.label, st: on ? "Now" : st }; });
     prog.update({ lab: `${pos} / ${nPages}`, width: String(nPages).length * 2 + 3, pct: pos / nPages, title, spoken: `Page ${pos} of ${nPages}`, rows, sum: `${nRead} of ${nPages} read`,
-      foot: `<span class="pct" id="lready">${nItems} items · readiness ${pct(lessonStats(id).readiness)}</span>${readingHtml(lessonReading(id))}` }); }
+      foot: `<span class="pct" id="lready">${nItems} items · readiness ${pct(stats(bank).readiness)}</span>${readingHtml(lessonReading(id))}` }); }
   const legacy = (s) => s.kind === "sec" ? s.si : s.kind === "cp" ? s.to : sections.length;
   function go(i, scroll = true) { cur = i; ls.sec = legacy(steps[i]); ls.at = steps[i].key; save(); history.replaceState(null, "", `#/lesson/${id}/${steps[i].key}`); render(); if (scroll) toTop(); }
   // a new section always opens at the very top: an instant jump (a smooth scroll from the bottom of a long section can be
@@ -113,56 +114,72 @@ function build(p, L, id, secIdx) {
   // A quick check after every 2-3 pages: 2-6 questions (flow.js budget) from only those pages, never a gate.
   function checkpoint(sec, s) { const pool = s.pages.flatMap((sid) => pageIds(id, sid)); const ids = pick(pool, s.size); const unread = s.pages.filter((sid) => !ls.read.includes(sid));
     const titles = s.pages.map((sid) => sections.find((x) => x.id === sid)).map((x) => x.title || x.label);
+    const due = nextReviewAt(onlyReached(pool));
     const st = cpState(id, s.key); const range = s.from === s.to ? `page ${s.from + 1}` : `pages ${s.from + 1}–${s.to + 1}`;
     sec.innerHTML = `<span class="label">Quick Check ${s.n} · ${range}</span><h2>Quick Check</h2>`;
     const intro = h("div", { class: "cp-intro" }); sec.append(intro);
     const msg = ids.length ? `${ids.length} question${ids.length > 1 ? "s" : ""} on ${esc(titles.join(", "))}. After each answer, tap how sure you are.${st && st.done ? ` Last time: ${st.ok} of ${st.n} right.` : ""}`
-      : unread.length ? `Read ${unread.length > 1 ? "these pages" : "this page"} first: only pages you've opened are asked.` : "You answered these a moment ago. They'll come back later. Carry on reading.";
+      : Number.isFinite(due)
+        ? `You’re caught up. Next review from these pages ${reviewTime(due)}.${unread.length ? " Read the remaining pages to unlock more questions." : ""}`
+        : "Read these pages first to unlock their questions.";
     intro.innerHTML = `<p class="dim mt cp-msg">${msg}</p>`;
     const startB = h("button", { class: "btn pri arrow", type: "button", "data-primary": "" }, "Start");
     startB.onclick = () => { const box = startSession(sec);
       sess = session(box, { queue: ids, mode: "learn", title: `${L.code} · Quick Check ${s.n}`, label: `${L.code} · Quick Check ${s.n}`, inLesson: true, doneLabel: "Quick Check done", onExit: () => go(cur + 1),
         endButtons: ({ correct, total }) => { if (total) cpMark(id, s.key, { done: 1, ok: correct, n: total }); mark(); const nx = steps[cur + 1]; const b = h("div", { class: "btns mt2 next-btns" });
           const c = h("button", { class: "btn pri arrow", type: "button", "data-primary": "" }, `Continue · ${nx.label}`); c.onclick = () => go(cur + 1); b.append(c); return b; } }); };
-    const bt = h("div", { class: "btns mt cp-btns" }); if (ids.length) bt.append(startB); bt.append(skipBtn(() => { if (ids.length) cpMark(id, s.key, { skip: 1 }); go(cur + 1); })); intro.append(bt); }
+    const bt = h("div", { class: "btns mt cp-btns" }); if (ids.length) bt.append(startB); if (ids.length) bt.append(skipBtn(() => { cpMark(id, s.key, { skip: 1 }); go(cur + 1); }));
+    else bt.append(h("button", { class: "btn pri arrow", type: "button", onclick: () => go(cur + 1) }, "Continue")); intro.append(bt); }
   // Lesson finished card: readiness, the weakest pages read so far, and where to go next.
-  function finishedCard() { const st = lessonStats(id); const nl = nextLesson(); const N = nl && nl !== id ? LESSONS[nl] : null;
+  function finishedCard() { const st = stats(bank); const nl = nextLesson(); const N = nl && nl !== id ? LESSONS[nl] : null;
     const weak = sections.map((S0, si) => ({ S0, si, n: pageIds(id, S0.id).length, st: pageStats(id, S0.id) })).filter((x) => x.n && ls.read.includes(x.S0.id) && x.st.readiness < 0.75).sort((a, b) => a.st.readiness - b.st.readiness).slice(0, 3);
     const el = h("div", { class: "card finished mt2" }); el.innerHTML = `<span class="label">Lesson finished</span><div class="num mt">${pct(st.readiness)}<small>readiness</small></div>${meter(st.readiness)}
-      <p class="dim mt" style="font-size:16px">A lesson counts as finished once you have been through the pages. Readiness grows as you answer correctly and with confidence over several reviews; the questions come back on their own.</p>
+      <p class="dim mt" style="font-size:16px">You’ve read every page. Readiness counts questions you got right with “Certain” and no open blind spot.</p>
       ${weak.length ? `<span class="label mt2" style="display:block">Weakest pages</span><div class="plist">${weak.map((w) => `<button type="button" class="prow" data-si="${w.si}"><span class="n">${String(w.si + 1).padStart(2, "0")}</span><span class="t">${esc(w.S0.title || w.S0.label)}</span><span class="r"><span class="meter"><i style="width:${Math.round(w.st.readiness * 100)}%"></i></span><span class="pr">${pct(w.st.readiness)}</span></span></button>`).join("")}</div>` : ""}`;
     el.querySelectorAll("[data-si]").forEach((b) => (b.onclick = () => go(steps.findIndex((s) => s.kind === "sec" && s.si === +b.dataset.si))));
     const b = h("div", { class: "btns mt2 next-btns" }); if (N) b.append(h("a", { class: "btn pri arrow", href: `#/lesson/${N.id}` }, `Next · ${N.code} ${N.title}`));
     const radioFlight = id==="rc1"?"sqf-pattern-first":/airspace/i.test(L.title)?"municipal-arrival":/airport operations|runway incursion/i.test(L.title)?"sqr-holdshort-hs1":/traffic pattern/i.test(L.title)?"sqf-inbound":null;
     if (radioFlight) b.append(h("a",{class:"btn",href:"./radio/?flight="+radioFlight},"Practice on the radio"));
     const bk = h("button", { class: "btn" + (N ? " ghost" : " pri"), type: "button" }, "Back to course"); bk.onclick = backTo; b.append(bk); el.append(b); return el; }
-  const meter = (x) => `<div class="meter big mt"><i style="width:${Math.round(x * 100)}%"></i></div>`;
-  // Knowledge Check: a continuous drill over the whole lesson, 15 at a time, unanswered first, then missed and unsure, with no
-  // cooldown. "Keep going" launches the next 15 straight from the results; nothing here is a gate.
-  const kcAll = () => wrapPool(id, sections, !L.includes);
-  function kcCounts() { const all = kcAll(); let answered = 0, known = 0; for (const q of all) { const it = get(q); if (it && it.n) answered++; if (isKnown(q)) known++; } return { all, total: all.length, answered, known, reached: onlyReached(all).length }; }
+  const meter = (x) => `<div class="meter big mt"><i style="width:${x * 100}%"></i></div>`;
+  // Knowledge Check draws new and due questions from the lesson.
+  function kcCounts() {
+    const { total, seen: answered, known, readiness } = stats(bank);
+    return { all: bank, total, answered, known, readiness, reached: onlyReached(bank).length };
+  }
   function kcLine() { const c = kcCounts(); return `${c.answered} / ${c.total} answered`; }
-  function wrapUp(sec) { const c = kcCounts(); const seen = new Set(); const ids = pickDrill(c.all, KC_SET);
+  function wrapUp(sec) { const c = kcCounts(); const seen = new Set();
+    // A standalone drill can always use a full set. After Quick Checks,
+    // start with the shorter mixed set and make more practice optional.
+    const size = !ls.fin && Object.values(ls.cp || {}).some((entry) => entry.done) ? steps[steps.length - 1].size : KC_SET;
+    const ids = pickDrill(c.all, size);
     sec.innerHTML = `<span class="label">Knowledge Check · ${esc(L.code)}</span><h2>Knowledge Check</h2>`;
     const intro = h("div", { class: "cp-intro" }); sec.append(intro);
-    const stat = `<p class="kc-stat mt"><b>${c.answered} / ${c.total}</b> answered<span class="kc-dot">·</span><b>${c.known}</b> known for sure<span class="kc-dot">·</span>readiness <b>${pct(lessonStats(id).readiness)}</b></p>`;
-    const msg = !c.reached ? "Open the pages of this lesson first; their questions show up here." : `Work through unanswered and weak questions ${KC_SET} at a time, and keep going as long as you like. Moving on never requires 100%.${c.reached < c.total ? ` ${c.reached} of ${c.total} are open now: only pages you've read are asked.` : ""}`;
+    const stat = `<p class="kc-stat mt"><b>${c.answered} / ${c.total}</b> answered<span class="kc-dot">·</span><b>${c.known}</b> known for sure<span class="kc-dot">·</span>readiness <b>${pct(c.readiness)}</b></p>`;
+    const reached = onlyReached(c.all);
+    const msg = !c.reached ? "Open a lesson page to unlock its questions."
+      : !ids.length ? `You’re caught up on the pages you’ve read. Next review ${reviewTime(nextReviewAt(reached))}.`
+      : `${c.reached < c.total ? `You’ve unlocked ${c.reached} of ${c.total} questions so far. ` : ""}Practice new questions and due reviews. Readiness counts questions you get right with “Certain” and no open blind spot.`;
     intro.innerHTML = `${stat}<p class="dim mt cp-msg" style="max-width:48rem">${msg}</p>`;
     const bt = h("div", { class: "btns mt cp-btns" });
-    const done = () => { finish(id); mark(); };
+    const unread = steps.findIndex((step) => step.kind === "sec" && !ls.read.includes(sections[step.si].id));
+    const resume = (primary) => h("button", { type: "button", class: "btn arrow" + (primary ? " pri" : ""), onclick: () => go(unread) }, "Continue reading");
+    const done = () => { if (unread < 0) finish(id); mark(); };
     if (ids.length) { const sb = h("button", { class: "btn pri arrow", type: "button", "data-primary": "" }, `${c.answered ? "Continue" : "Start"} · ${ids.length} question${ids.length > 1 ? "s" : ""}`); bt.append(sb);
       sb.onclick = () => { const box = startSession(sec); runKC(box, ids); }; }
-    if (c.reached) { const allB = h("button", { class: "btn", type: "button" }, allLabel(id, c.reached)); allB.onclick = () => { const box = startSession(sec); sess = practiceSet(box, { ids: c.all, key: id, all: true, title: L.code, label: L.code, onExit: backTo, inLesson: true }); }; bt.append(allB); }
-    bt.append(skipBtn(() => { done(); intro.innerHTML = ""; intro.append(finishedCard()); }));
-    intro.append(bt); if (ls.fin) intro.append(finishedCard());
+    if (ids.length) { const allB = h("button", { class: "btn", type: "button" }, allLabel(reached)); allB.onclick = () => { const box = startSession(sec); sess = practiceSet(box, { ids: c.all, key: id, all: true, title: L.code, label: L.code, onExit: backTo, inLesson: true }); }; bt.append(allB); }
+    if (unread >= 0) bt.append(resume(!ids.length));
+    else if (ids.length && !ls.fin) bt.append(skipBtn(() => { done(); intro.innerHTML = ""; intro.append(finishedCard()); }));
+    intro.append(bt); if (unread < 0 && (ls.fin || !ids.length)) intro.append(finishedCard());
     function runKC(box, q) { q.forEach((x) => seen.add(x)); box.innerHTML = "";
       sess = session(box, { queue: q, mode: "learn", title: `${L.code} · Knowledge Check`, label: `${L.code} · Knowledge Check`, inLesson: true, doneLabel: "Knowledge Check set done", onExit: backTo,
-        endButtons: () => { done(); const nx = pickDrill(kcAll(), KC_SET, seen); const k = kcCounts(); const w = h("div", { class: "kc-end" });
+        endButtons: () => { done(); const nx = pickDrill(bank, KC_SET, seen); const k = kcCounts(); const w = h("div", { class: "kc-end" });
           w.insertAdjacentHTML("beforeend", `<p class="kc-stat mt"><b>${k.answered} / ${k.total}</b> answered<span class="kc-dot">·</span><b>${k.known}</b> known for sure</p>`);
           const b = h("div", { class: "btns mt2 next-btns" });
           if (nx.length) { const kg = h("button", { class: "btn pri arrow", type: "button", "data-primary": "", id: "kc-more" }, `Keep going · next ${nx.length}`); kg.onclick = () => { runKC(box, nx); box.scrollIntoView({ block: "start" }); }; b.append(kg); }
           const nl = nextLesson(); const N = nl && nl !== id ? LESSONS[nl] : null;
-          if (N) b.append(h("a", { class: "btn" + (nx.length ? "" : " pri") + " arrow", href: `#/lesson/${N.id}` }, `Next lesson · ${N.code}`));
+          if (unread >= 0) b.append(resume(!nx.length));
+          else if (N) b.append(h("a", { class: "btn" + (nx.length ? "" : " pri") + " arrow", href: `#/lesson/${N.id}` }, `Next lesson · ${N.code}`));
           const bk = h("button", { class: "btn ghost", type: "button" }, "Back to course"); bk.onclick = backTo; b.append(bk); w.append(b); return w; } }); } }
   function briefing(sec) { const P = L.prep;
     sec.innerHTML = `<span class="label">Briefing card</span><h2>Before and after the flight</h2>

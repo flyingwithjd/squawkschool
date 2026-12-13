@@ -1,12 +1,12 @@
 // The practice engine UI: multiple choice and ordered sequences, each followed by a one-tap confidence rating; learn/review/exam modes.
-import { h, esc, shuffle, fmtDue, toast } from "../core/util.js?v=f862f76982";
-import { review, get, CONF, isBlind, MISS_DELAY } from "../core/srs.js?v=f862f76982";
-import { nextDue, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=f862f76982";
-import { S, save } from "../core/store.js?v=f862f76982";
-import { item } from "../../data/index.js?v=f862f76982";
-import { TOPICS, LESSONS } from "../../data/index.js?v=f862f76982";
-import { rich, autoTerms } from "../core/rich.js?v=f862f76982";
-import { figViewer } from "./figview.js?v=f862f76982";
+import { h, esc, shuffle, reviewTime, toast } from "../core/util.js?v=79c50f1534";
+import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from "../core/srs.js?v=79c50f1534";
+import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=79c50f1534";
+import { S, save } from "../core/store.js?v=79c50f1534";
+import { item } from "../../data/index.js?v=79c50f1534";
+import { TOPICS, LESSONS } from "../../data/index.js?v=79c50f1534";
+import { rich, autoTerms } from "../core/rich.js?v=79c50f1534";
+import { figViewer } from "./figview.js?v=79c50f1534";
 const KEYS = "ABCDEFG";
 // Keep the next action in view. After a choice is picked, the "How sure are you?" chips; after the confidence tap, the
 // feedback and its Next / Finish button. On phones and iPad (up to 760 px) the bottom nav is fixed over the page, so the
@@ -41,7 +41,7 @@ function revealTop(el) {
 export function session(host, opts) {
   const { queue, extra = [], mode = "review", title = "Review", label = "", onExit, onFinish, minutes = 0, passMark = 0.7, intro = "", check = false, all = null, count = null, onAnswer = null, inLesson = false } = opts;
   const seen = opts.seen || new Set(); const more = opts.more || (extra.length ? (ex) => extra.filter((id) => !ex.has(id)).slice(0, 10) : null);
-  const exam = mode === "exam"; let i = 0; const q = [...new Set(queue)].filter((id) => !seen.has(id)); const results = []; let t0 = Date.now(), timerI = null;
+  const exam = mode === "exam"; let i = 0; const q = [...new Set(queue)].filter((id) => !seen.has(id) && (exam || canAsk(id))); const results = []; let t0 = Date.now(), timerI = null;
   const base = count ? count.base : 0, total = count ? count.total : q.length;
   const wrap = h("div", { class: "quiz" }); host.append(wrap);
   const top = h("div", { class: "qhead" }); const lab = h("span", { class: "label" }, label || title); const right = h("span", { class: "label" });
@@ -58,16 +58,26 @@ export function session(host, opts) {
   const destroy = () => { clearInterval(timerI); document.removeEventListener("keydown", keyH); };
   function progress() { const done = Math.min(total, base + i); bar.firstChild.style.width = `${(done / Math.max(1, total)) * 100}%`; if (!exam) right.textContent = `Answered ${done} / ${total}`; }
   function next() { i++; if (i >= q.length) return finish(); show(); }
-  function show() { progress(); const fresh = i > 0 && body.childElementCount > 0; body.innerHTML = ""; const it = item(q[i]); if (!it) return next(); const topic = TOPICS[it.t];
+  function show() { progress(); const fresh = i > 0 && body.childElementCount > 0; body.innerHTML = ""; const it = item(q[i]); if (!it || (!exam && !canAsk(it.id))) return next(); const topic = TOPICS[it.t];
     const lb = h("div", { class: "label mb qlab" }, h("span", {}, [topic ? topic.title : "", it.lesson && LESSONS[it.lesson] && !inLesson ? " · " + LESSONS[it.lesson].code : ""].join("")));
     if (!exam && isBlind(it.id)) lb.append(h("span", { class: "tag acc blind-tag" }, "Blind spot")); body.append(lb); if (fresh) requestAnimationFrame(() => revealTop(top));
     if (it.type === "order") return order(it); return mc(it); }
   // An answer to a question that is not due yet counts as practice ahead: it never stretches the schedule (misses always count).
   function record(it, ok, conf, quality, pick) { const before = get(it.id); const now = Date.now(); const src = !exam && before && before.n && before.due > now ? "ahead" : mode;
     const r = review(it.id, { ok, conf, q: quality, source: src, now }); seen.add(it.id); results.push({ id: it.id, ok, conf, q: quality, t: it.t, pick }); onAnswer && onAnswer(it.id, ok); return { r, before }; }
-  function scheduleNote(r, ok, guessed) { const again = `You'll see this again ${fmtDue(r.due)}.`; return !ok ? `Missed, so it's a blind spot. ${again}` : guessed ? `A lucky guess still gets another look. ${again}` : again; }
-  function verdict(it, ok, r, extraHtml = "", guessed = false) { if (exam) return next();
-    const v = h("div", { class: "verdict", "aria-live": "polite" }); v.innerHTML = `<div class="big">${ok ? "Correct." : "Not quite."}</div>${extraHtml}<div class="prose"><p>${rich(it.why || "")}</p>${it.src ? `<p class="src">${esc(it.src)}</p>` : ""}</div><p class="label">${esc(scheduleNote(r, ok, guessed))}</p>`; autoTerms(v.querySelector(".prose"));
+  function scheduleNote(id, r) {
+    const e = r.h[r.h.length - 1], b = S().blind[id];
+    const target = b && blindTarget(b);
+    let text;
+    if (!e.ok) text = `Blind spot. Get it right ${target} times in a row at review, each time marked “Certain”.`;
+    else if (e.early) text = "Early practice. This answer can’t earn readiness.";
+    else if (b && !b.done) text = `Blind spot · ${b.k} of ${target} correct in a row with “Certain”.`;
+    else if (!isKnown(id)) text = "Correct answers count toward readiness when you mark “Certain”.";
+    else text = b?.done === e.t ? "Blind spot cleared. Counts toward readiness." : "Counts toward readiness.";
+    return `<p class="review-note">${esc(text)}<span>Next review ${esc(reviewTime(r.due, e.t))}</span></p>`;
+  }
+  function verdict(it, ok, r, extraHtml = "") { if (exam) return next();
+    const v = h("div", { class: "verdict", "aria-live": "polite" }); v.innerHTML = `<div class="big">${ok ? "Correct." : "Not quite."}</div>${extraHtml}<div class="prose"><p>${rich(it.why || "")}</p>${it.src ? `<p class="src">${esc(it.src)}</p>` : ""}</div>${scheduleNote(it.id, r)}`; autoTerms(v.querySelector(".prose"));
     const nb = h("button", { class: "btn pri arrow", "data-primary": "", type: "button" }, i + 1 >= q.length ? "Finish" : "Next"); nb.onclick = next; v.append(h("div", { class: "btns mt" }, nb)); body.append(v); nb.focus({ preventScroll: true }); requestAnimationFrame(() => revealBelow(nb.parentElement)); }
   function mc(it) {
     body.append(h("p", { class: "qtext" })); body.lastChild.innerHTML = rich(it.q);
@@ -81,7 +91,7 @@ export function session(host, opts) {
     if (useConf) { confBox.append(h("span", { class: "label" }, "How sure are you?")); const cc = h("div", { class: "chips" }); Object.entries(CONF).forEach(([k, v]) => { const b = h("button", { class: "chip", type: "button" }, v.label); b.onclick = () => submit(k); cc.append(b); }); confBox.append(cc); body.append(confBox); }
     else { confBox.append(h("div", { class: "btns" }, check)); body.append(confBox); check.onclick = () => submit(null); }
     function submit(conf) { if (sel == null) return; const ok = sel === it.a; const { r } = record(it, ok, conf, null, sel); confBox.remove(); btns.forEach((b, n) => { b.disabled = true; const k = order[n]; if (k === it.a) b.classList.add("right"); else if (k === sel) b.classList.add("wrong"); else b.classList.add("mute"); });
-      if (exam) return next(); verdict(it, ok, r, "", ok && conf === "guess"); }
+      if (exam) return next(); verdict(it, ok, r, ""); }
   }
   function order(it) {
     body.append(h("p", { class: "qtext" })); body.lastChild.innerHTML = rich(it.q); const items = shuffle(it.items.map((x, k) => ({ x, k }))); if (items.every((o, n) => o.k === n) && items.length > 1) items.reverse();
@@ -91,7 +101,7 @@ export function session(host, opts) {
       const row = h("div", { class: "order-item" }, h("span", { class: "n" }, String(n + 1).padStart(2, "0")), h("span", {}, o.x), h("span", { class: "mv" }, up, dn)); list.append(row); }); };
     draw(); const useConf = true;
     const go = (conf) => { const ok = items.every((o, n) => o.k === n); const { r } = record(it, ok, conf, null, items.map((o) => o.k)); [...list.children].forEach((row, n) => { row.classList.add(items[n].k === n ? "ok" : "bad"); row.querySelectorAll("button").forEach((b) => (b.disabled = true)); }); ctl.remove();
-      verdict(it, ok, r, ok ? "" : `<ol class="prose mt">${it.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`, ok && conf === "guess"); };
+      verdict(it, ok, r, ok ? "" : `<ol class="prose mt">${it.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`); };
     const ctl = h("div", { class: "conf" });
     if (useConf) { ctl.append(h("span", { class: "label" }, "How sure are you?")); const cc = h("div", { class: "chips" }); Object.entries(CONF).forEach(([k, v]) => { const b = h("button", { class: "chip", type: "button" }, v.label); b.onclick = () => go(k); cc.append(b); }); ctl.append(cc); }
     else { const b = h("button", { class: "btn pri", type: "button", "data-primary": "" }, "Check order"); b.onclick = () => go(null); ctl.append(h("div", { class: "btns" }, b)); }
@@ -113,11 +123,11 @@ export function session(host, opts) {
   // The end of a practice session: score, a one-line confidence check, what to do next, then every miss with the answer and why.
   function summary(el, fr, correct) {
     const cal = Object.entries(CONF).map(([k, v]) => { const a = fr.filter((r) => r.conf === k); return a.length ? `${v.label} ${a.filter((r) => r.ok).length}/${a.length}` : ""; }).filter(Boolean);
-    const nd = nextDue();
+    const ids = fr.map((r) => r.id), nd = nextReviewAt(ids);
     el.innerHTML = `<span class="label">${esc(opts.doneLabel || "Session complete")}</span><h2 class="mt">${fr.length ? `${correct} of ${fr.length} correct` : "Nothing answered"}</h2>
       ${cal.length ? `<p class="label mt cal" title="Correct out of answered, by how sure you were">Right by confidence · ${esc(cal.join(" · "))}</p>` : ""}
-      ${isFinite(nd) ? `<p class="dim mt" style="font-size:17px">Your next review is ${esc(fmtDue(nd))}.</p>` : ""}`;
-    if (opts.finishedAll && opts.finishedAll()) el.insertAdjacentHTML("beforeend", `<p class="dim mt" style="font-size:17px">That's all ${total} questions. Starting again begins at the first one.</p>`);
+      ${isFinite(nd) ? `<p class="dim mt" style="font-size:17px">${ids.filter(isKnown).length} of ${ids.length} known for sure. Next review from this set ${esc(reviewTime(nd))}.</p>` : ""}`;
+    if (opts.finishedAll && opts.finishedAll()) el.insertAdjacentHTML("beforeend", `<p class="dim mt" style="font-size:17px">You’ve finished all available questions in this set.</p>`);
     el.append(opts.endButtons ? opts.endButtons({ correct, total: fr.length, results: fr }) : nextButtons(true));
     const missed = fr.filter((r) => !r.ok); if (missed.length) { const box = h("div", { class: "missed mt2" }); box.innerHTML = `<h3>Missed · ${missed.length}</h3>` + missed.map(missCard).join(""); autoTerms(box); el.append(box); } }
   function missCard(r) { const it = item(r.id); let mine = "", right = "";
@@ -125,26 +135,38 @@ export function session(host, opts) {
     else { if (r.pick != null && it.c[r.pick] != null) mine = `<p class="ans no"><span class="lab2">Your answer</span>${rich(it.c[r.pick])}</p>`; right = `<p class="ans yes"><span class="lab2">Correct</span>${rich(it.c[it.a])}</p>`; }
     return `<div class="card mt miss"><p class="mq">${rich(it.q)}</p>${mine}${right}${it.why ? `<p class="dim" style="margin:10px 0 0;font-size:16px">${rich(it.why)}</p>` : ""}${it.src ? `<p class="src" style="margin-top:8px">${esc(it.src)}</p>` : ""}</div>`; }
   // One stable button group: Keep going (primary while there is more), All N, Done.
-  function nextButtons(afterSession) { const b = h("div", { class: "btns mt2 next-btns" }); const nx = more ? more(seen) : [];
+  function nextButtons(afterSession) { const b = h("div", { class: "btns mt2 next-btns" }); const nx = more ? more(seen).filter((id) => !seen.has(id) && canAsk(id)) : [];
+    const allText = all?.label;
     if (nx.length) { const k = h("button", { class: "btn pri arrow", type: "button", "data-primary": "" }, `Keep going · ${nx.length} more`); k.onclick = () => { host.innerHTML = ""; session(host, { ...opts, queue: nx, seen, mode: mode === "ahead" ? "learn" : mode, count: count ? { base: base + results.length, total } : null }); }; b.append(k); }
-    if (all) { const a = h("button", { class: "btn" + (nx.length ? "" : " pri"), type: "button" }, all.label); a.onclick = () => { host.innerHTML = ""; all.start(); }; b.append(a); }
-    const d = h("button", { class: "btn" + (nx.length || all ? " ghost" : " pri"), type: "button" }, afterSession ? "Done" : "Back"); d.onclick = () => onExit && onExit(); b.append(d); return b; }
+    if (allText) { const a = h("button", { class: "btn" + (nx.length ? "" : " pri"), type: "button" }, allText); a.onclick = () => { host.innerHTML = ""; all.start(); }; b.append(a); }
+    const d = h("button", { class: "btn" + (nx.length || allText ? " ghost" : " pri"), type: "button" }, afterSession ? "Done" : "Back"); d.onclick = () => onExit && onExit(); b.append(d); return b; }
   if (!q.length) { endBtn.remove(); body.innerHTML = `<h3>Nothing to review right now.</h3><p class="dim mt">${intro || "Everything here is set to come back later."}</p>`; body.append(opts.endButtons ? opts.endButtons({ correct: 0, total: 0, results: [] }) : nextButtons(false)); destroy(); return { destroy }; }
   show(); return { destroy };
 }
 
-// Practice for one lesson or module. A normal session is due items, a few new ones and up to 3 blind spots from earlier
-// lessons; "Keep going" adds 10 more at a time; "All N questions" walks the whole set in order and remembers its place
-// (S().qa[key] = next position, an additive field inside ppg.v1).
-export function allLabel(key, n) { const at = (S().qa || {})[key] || 0; return at > 0 && at < n ? `All questions · ${at} / ${n}` : `All ${n} questions`; }
+// Walk the available bank in order. The cursor is a position in the original
+// bank, so newly due items behind it still get a turn after wraparound.
+export function allLabel(ids) {
+  const n = ids.filter((id) => canAsk(id)).length;
+  if (!n) return "";
+  return n === ids.length ? `All ${n} question${n === 1 ? "" : "s"}` : `All available · ${n}`;
+}
 export function practiceSet(host, { ids, key, title, label, onExit, all = false, blindMax = 3, inLesson = false }) {
-  ids = onlyReached(ids.filter((id) => item(id)));   // only pages the learner has opened
-  const allPath = { get label() { return allLabel(key, ids.length); }, start: () => runAll() };
+  ids = onlyReached([...new Set(ids)].filter((id) => item(id)));
+  const allPath = { get label() { return allLabel(ids); }, start: () => runAll() };
+  const due = nextReviewAt(ids);
+  const intro = Number.isFinite(due) ? `Next review from this set ${reviewTime(due)}.` : "Open a lesson page to unlock its questions.";
   if (all) return runAll();
-  const seen = new Set(); let { queue } = buildQueue(ids, { max: 20, blindMax });
-  if (!queue.length) queue = nextChunk(ids, seen, 10);   // nothing due or new: go straight to the next 10 (practice ahead)
-  return session(host, { queue, seen, mode: "learn", title, label, onExit, more: (ex) => nextChunk(ids, ex, 10), all: allPath, inLesson });
-  function runAll() { const qa = (S().qa ||= {}); if (!(qa[key] < ids.length)) qa[key] = 0; const seen = new Set(); const from = qa[key];
-    return session(host, { queue: ids.slice(from, from + 10), mode: "learn", title, label, onExit, seen, count: { base: from, total: ids.length }, inLesson,
-      onAnswer: (id) => { qa[key] = Math.max(qa[key] || 0, ids.indexOf(id) + 1); save(); }, more: () => ids.slice(qa[key], qa[key] + 10), all: null, finishedAll: () => qa[key] >= ids.length }); }
+  const { queue } = buildQueue(ids, { max: 20, blindMax });
+  return session(host, { queue, mode: "learn", title, label, intro, onExit, more: (ex) => nextChunk(ids, ex, 10), all: allPath, inLesson });
+  function runAll() {
+    const from = S().qa?.[key] || 0;
+    const available = [...ids.slice(from), ...ids.slice(0, from)].filter((id) => canAsk(id));
+    const seen = new Set();
+    const chunk = () => available.filter((id) => !seen.has(id) && canAsk(id)).slice(0, 10);
+    return session(host, { queue: chunk(), mode: "learn", title, label, intro, onExit, seen,
+      count: { base: 0, total: available.length }, inLesson,
+      onAnswer: (id) => { (S().qa ||= {})[key] = (ids.indexOf(id) + 1) % ids.length; save(); },
+      more: chunk, finishedAll: () => seen.size === available.length });
+  }
 }

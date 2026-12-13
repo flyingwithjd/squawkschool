@@ -62,6 +62,24 @@ try{
       problems.push(...await page.evaluate(()=>{
         const issues=[];
         if(document.documentElement.scrollWidth>innerWidth+2)issues.push("page overflow");
+        // Navigation can wrap between words, including at 320px. A split
+        // word is invisible to scrollWidth checks, so measure its line boxes.
+        for(const el of document.querySelectorAll(".pg-t,.pg-l,.prog-ttl,.sec .btn,.sec .chip,summary.label")){
+          if(!el.offsetWidth || el.closest("[hidden]"))continue;
+          if(el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2)
+            issues.push("clipped control "+el.innerText.slice(0,40));
+          const nodes=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+          const range=document.createRange();
+          for(let t=nodes.nextNode();t;t=nodes.nextNode()){
+            for(const word of t.data.matchAll(/[a-zA-Z0-9]{2,}/g)){
+              range.setStart(t,word.index);
+              range.setEnd(t,word.index+word[0].length);
+              const boxes=[...range.getClientRects()].filter(r=>r.width>0);
+              if(boxes.length>1 && Math.abs(boxes.at(-1).top-boxes[0].top)>4)
+                issues.push("split button word "+word[0]);
+            }
+          }
+        }
         for(const host of document.querySelectorAll(".sec [data-viz]")){
           const name=host.dataset.viz;
           const rect=host.getBoundingClientRect();

@@ -1,0 +1,80 @@
+// Browser regression for a student who misses one question, opens a new tab
+// and tries every study route while the rest of the page is waiting too.
+import { createRequire } from "node:module";
+import assert from "node:assert/strict";
+const { chromium, webkit } = createRequire(import.meta.url)("playwright-core");
+const base = process.env.BASE || "http://127.0.0.1:8765/";
+const browser = await (process.env.WEBKIT ? webkit.launch() : chromium.launch({
+  executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"),
+  args: ["--enable-unsafe-swiftshader"]
+}));
+try {
+  const width = +(process.env.WIDTH || 390);
+  const ctx = await browser.newContext({ viewport: { width, height: width < 360 ? 568 : 860 }, reducedMotion: "reduce" });
+  const errors = [];
+  ctx.on("page", p => p.on("pageerror", e => errors.push(e.message)));
+  const t = new Date(2026, 11, 12, 2, 10).getTime();
+  await ctx.addInitScript(time => {
+    if (location.protocol === "about:") return;
+    localStorage.setItem("sqs.access","1");
+    Date.now = () => Number(sessionStorage.getItem("testTime") || time);
+  }, t);
+  const page = await ctx.newPage(), idle = await ctx.newPage();
+  page.setDefaultTimeout(4500);
+  const go = async route => {
+    await page.goto(base + "#/" + route);
+    await page.waitForFunction(() => document.querySelector("main")?.innerText.trim().length > 10);
+    await page.waitForTimeout(120);
+  };
+  await go("course");
+  await idle.goto(base + "#/course");
+  await idle.waitForSelector("#cq");
+  const { id, topic, text } = await page.evaluate(async () => {
+    const tag = document.querySelector('meta[name="build"]').content;
+    const core = path => import("/js/core/" + path + ".js?v=" + tag);
+    const {QUESTIONS} = await import("/data/index.js?v=" + tag);
+    const {pageIds} = await core("flow"), s = await core("store"), {review} = await core("srs");
+    s.lessonState("gl3").read.push("forces");
+    const [id, ...rest] = pageIds("gl3","forces");
+    for (const other of rest) review(other, {ok:true, conf:"sure"});
+    return {id, topic:QUESTIONS[id].t, text:QUESTIONS[id].q};
+  });
+  await go("practice/gl3");
+  await page.waitForSelector(".qtext");
+  const wrong = await page.evaluate(async id => {
+    const {QUESTIONS} = await import("/data/index.js?v=" + document.querySelector('meta[name="build"]').content);
+    const q = QUESTIONS[id], correct = q.c[q.a];
+    return [...document.querySelectorAll(".choice")].findIndex(b => b.lastChild.textContent !== correct);
+  }, id);
+  await page.locator(".choice").nth(wrong).click();
+  await page.locator(".conf .chip").last().click();
+  assert.match(await page.locator(".review-note").innerText(), /Blind spot.*3.*\nNext review in 12 hours/);
+  const due = t + 12 * 3600000;
+  await idle.waitForFunction(async id => {
+    const v = document.querySelector('meta[name="build"]').content;
+    return (await import("/js/core/srs.js?v=" + v)).isBlind(id);
+  }, id);
+  await idle.close();
+  await page.locator(".verdict button").click();
+  assert.equal(await page.locator(".next-btns button").count(), 1);
+  const setTime = ts => page.evaluate(t => sessionStorage.setItem("testTime", String(t)), ts);
+  await setTime(t + 3 * 60000);
+  await page.reload();
+  assert.equal(await page.evaluate(id => JSON.parse(localStorage.getItem("ppg.v1")).items[id].due, id), due);
+  for (const route of ["practice/gl3","review","today","drill/"+topic,"lesson/gl3/check1","lesson/gl3/wrap","blindspots/quiz"]) {
+    await go(route);
+    assert.equal(await page.locator(".qtext, #bl-start, .next-btns .btn.arrow").count(), 0, route);
+    assert.match(await page.locator("main").innerText(), /in 12 hours/i, route);
+  }
+  await setTime(due - 1);
+  await go("review");
+  assert.match(await page.locator("main").innerText(), /in 1 minute/i);
+  await setTime(due);
+  await go("");
+  await page.locator(".review-status a").click();
+  await page.waitForSelector(".qtext");
+  assert.equal(await page.locator(".qtext").textContent(), text);
+  assert.equal(await page.locator(".blind-tag").count(), 1);
+  assert.deepEqual(errors, []);
+  console.log("PASS cross-tab save, reload, seven study routes and due-time retry at", width);
+} finally { await browser.close(); }

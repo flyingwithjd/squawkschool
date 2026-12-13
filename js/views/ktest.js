@@ -3,16 +3,17 @@
 // areas of operation whose tasks its page teaches (data/acspages.js), and each area gets a share of the 60 from our estimate of
 // the real test's emphasis (W below; JD approved weighting toward Area I, Dec 2026). About 11 FAA figure questions per test.
 // Open at any time: the bank is the full course, not only pages already read. Misses become a short study list.
-import { h, esc, shuffle, goHash } from "../core/util.js?v=f862f76982";
-import { S, save } from "../core/store.js?v=f862f76982";
-import { QUESTIONS, LESSONS, secKey } from "../../data/index.js?v=f862f76982";
-import { ACS_AREAS } from "../../data/acs.js?v=f862f76982";
-import { TP } from "../../data/acspages.js?v=f862f76982";
-import { reachedSet, isReached } from "../core/progress.js?v=f862f76982";
-import { pagesOf } from "../core/flow.js?v=f862f76982";
-import { session } from "./quiz.js?v=f862f76982";
-import { ktHistory, ktRecord, ktDay } from "../core/kthist.js?v=f862f76982";
-import { autoTerms } from "../core/rich.js?v=f862f76982";
+import { h, esc, shuffle, goHash } from "../core/util.js?v=79c50f1534";
+import { examOrder } from "../core/srs.js?v=79c50f1534";
+import { S, save } from "../core/store.js?v=79c50f1534";
+import { QUESTIONS, LESSONS, secKey } from "../../data/index.js?v=79c50f1534";
+import { ACS_AREAS } from "../../data/acs.js?v=79c50f1534";
+import { TP } from "../../data/acspages.js?v=79c50f1534";
+import { reachedSet, isReached } from "../core/progress.js?v=79c50f1534";
+import { pagesOf } from "../core/flow.js?v=79c50f1534";
+import { session } from "./quiz.js?v=79c50f1534";
+import { ktHistory, ktRecord, ktDay } from "../core/kthist.js?v=79c50f1534";
+import { autoTerms } from "../core/rich.js?v=79c50f1534";
 export const KT = { n: 60, minutes: 120, pass: 0.7, title: "FAA-style knowledge test" };
 // Target questions per area out of 60: our estimate, not an FAA number. The written test leans heavily on Area I (regulations,
 // weather, airspace, performance and W&B, aeromedical, ADM) and navigation, and much less on flight maneuvers. Page -> its areas.
@@ -36,7 +37,7 @@ export function plan(P, n = KT.n) { const live = Object.keys(ACS_AREAS).filter((
 // Within each area about 22% of its slots go to FAA figure questions when it has them: about 11 per 60-question test.
 const FIG_SHARE = 0.22;
 export function draw(P, out) { const used = new Set(), byArea = {};
-  for (const a of Object.keys(out).sort((x, y) => P[x].length - P[y].length)) { const free = shuffle(P[a].filter((id) => !used.has(id)));
+  for (const a of Object.keys(out).sort((x, y) => P[x].length - P[y].length)) { const free = examOrder(shuffle(P[a].filter((id) => !used.has(id))));
     const figs = free.filter((id) => QUESTIONS[id].fig), nf = Math.min(figs.length, Math.round(out[a] * FIG_SHARE));
     const pick = [...figs.slice(0, nf), ...free.filter((id) => !QUESTIONS[id].fig)].slice(0, out[a]);
     if (pick.length < out[a]) pick.push(...figs.slice(nf, nf + out[a] - pick.length));
@@ -69,7 +70,7 @@ export function studyRecs(queue, got) {
   return { recs, known: known.length, miss: missed.length };
 }
 export function recsHtml(s) {
-  const known = s.known ? `<p class="dim" style="font-size:16px">You already knew ${s.known} question${s.known === 1 ? "" : "s"} from lessons you haven't studied yet.</p>` : "";
+  const known = s.known ? `<p class="dim" style="font-size:16px">You correctly answered ${s.known} question${s.known === 1 ? "" : "s"} from lessons you haven't studied yet.</p>` : "";
   if (!s.recs.length) return `<section class="card mt2 kt-recs" id="kt-recs"><span class="label">Recommended study</span><p>Nothing stood out to restudy. Keep going with the course when you're ready.</p>${known}</section>`;
   const first = s.recs[0];
   return `<section class="card mt2 kt-recs" id="kt-recs"><span class="label">Recommended study</span>
@@ -80,7 +81,7 @@ export function recsHtml(s) {
 
 export function ktest(host) { const p = page(host); const P = pools(true), out = plan(P), n = Object.values(out).reduce((s, k) => s + k, 0), full = P;
   const minutes = KT.minutes, hist = ktHistory().slice(-5).reverse();
-  p.innerHTML = `<section class="hero"><span class="label">FAA-style knowledge test · Private Pilot Airplane</span><h1>60 questions, 2 hours</h1><p>Take a timed practice test with FAA figures. You’ll get your score and a study plan at the end. The passing score here is 70%. Stage Checks use 80%.</p></section>
+  p.innerHTML = `<section class="hero"><span class="label">FAA-style knowledge test · Private Pilot Airplane</span><h1>60 questions, 2 hours</h1><p>Take a timed practice test with FAA figures. You’ll get your score and a study plan at the end. The passing score here is 70%. Stage Checks use 80%.</p><p>Full exams can include material you haven’t studied and questions scheduled for later. An early correct answer won’t increase readiness.</p></section>
   ${hist.length ? histCard(hist) : ""}
   <div class="kt-sum"><div><span class="label">Questions</span><b>${n}</b><small>drawn fresh each attempt</small></div><div><span class="label">Time</span><b>${minutes} min</b><small>same as the FAA test</small></div><div><span class="label">To pass</span><b>70%</b><small>${Math.ceil(KT.n * KT.pass)} of ${KT.n} correct</small></div></div>
   <h3 class="mt2">Questions by ACS area</h3><p class="dim" style="font-size:15px">This is our estimated mix. Expect more questions on preflight preparation and navigation. About 11 questions use figures.</p>

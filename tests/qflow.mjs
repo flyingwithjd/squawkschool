@@ -45,7 +45,7 @@ const sum = await pg.evaluate(() => { const v = document.querySelector(".verdict
 ok(sum.h2 === "9 of 12 correct", "summary score: " + sum.h2);
 ok(/Certain 9\/12/.test(sum.cal), "calibration line: " + sum.cal);
 ok(sum.btns[0] && /^Keep going · 10 more$/.test(sum.btns[0][0]) && sum.btns[0][1], "Keep going · 10 more is the primary button: " + JSON.stringify(sum.btns));
-ok(sum.btns.some(([t]) => /^All \d+ questions$/.test(t)) && sum.btns.some(([t]) => t === "Done"), "All N and Done buttons present");
+ok(sum.btns.some(([t]) => /^All available · \d+$/.test(t)) && sum.btns.some(([t]) => t === "Done"), "All N and Done buttons present");
 ok(sum.miss === 3 && sum.your === 3 && sum.why === 3, "3 missed cards with your answer, the correct one and the explanation");
 if (shot) { await pg.evaluate(() => window.scrollTo(0, 0)); await pg.waitForTimeout(500); await pg.screenshot({ path: shot + "/qf_02_end_summary.png" }); }
 // ---- 2. Keep going: 10 new questions, none repeated
@@ -53,21 +53,26 @@ await pg.locator(".next-btns button", { hasText: "Keep going" }).click(); await 
 const c1 = await cur(); ok(c1.counter === "Answered 0 / 10", "Keep going counter: " + c1.counter);
 const more = []; while (await pg.locator(".qtext").count()) { const c = await answer(false, 1); if (!c) break; more.push(c.id); if (!(await nextQ())) break; if (more.length > 12) break; }
 ok(more.length === 10 && more.every((id) => !asked.includes(id)), "Keep going brings 10 questions not yet asked");
-s = await state(); ok(more.every((id) => s.items[id].rw === 0.5), "Fairly sure answers get readiness credit 0.5");
+s = await state(); ok(more.every((id) => s.items[id].rw === 0), "Fairly sure answers earn no readiness");
 
 // ---- 3. All N questions path remembers its place
 await pg.goto(BASE + "#/lesson/gl2"); await pg.waitForTimeout(900);
 for (let i = 0; i < 40 && !(await pg.locator("h2", { hasText: "Knowledge Check" }).count()); i++) { await pg.locator(".secnav .pg.next").click(); await pg.waitForTimeout(150); }
-const allBtn = pg.locator("button", { hasText: /^All \d+ questions$/ }); ok(await allBtn.count() === 1, "lesson Wrap-up offers All N questions");
+const allBtn = pg.locator("button", { hasText: /^All available · \d+$/ }); ok(await allBtn.count() === 1, "lesson Wrap-up offers All N questions");
 const N = +(await allBtn.textContent()).match(/\d+/)[0]; await allBtn.click(); await pg.waitForSelector(".qtext");
 let c2 = await cur(); ok(c2.counter === `Answered 0 / ${N}`, "All path counter: " + c2.counter);
-for (let i = 0; i < 4; i++) { await answer(false); await nextQ(); }
+const ordered = [];
+for (let i = 0; i < 4; i++) { ordered.push((await answer(false)).id); await nextQ(); }
+ok(ordered.every(id => ![...asked, ...more].includes(id)), "All skips every waiting question");
+const nextId = (await cur()).id;
 c2 = await cur(); ok(c2.counter === `Answered 4 / ${N}`, "All path advances: " + c2.counter);
 if (shot) { await pg.waitForTimeout(500); await pg.screenshot({ path: shot + "/qf_03_all_path.png" }); }
-await pg.goto(BASE + "#/lesson/gl2"); await pg.waitForTimeout(900);
-for (let i = 0; i < 40 && !(await pg.locator("h2", { hasText: "Knowledge Check" }).count()); i++) { await pg.locator(".secnav .pg.next").click(); await pg.waitForTimeout(150); }
-const resume = pg.locator("button", { hasText: /^All questions · 4 \/ \d+$/ }); ok(await resume.count() === 1, "All path remembers its place (All questions · 4 / N)");
-await resume.click(); await pg.waitForSelector(".qtext"); c2 = await cur(); ok(c2.counter === `Answered 4 / ${N}`, "resumes at 4: " + c2.counter);
+await pg.goto(BASE + "#/course");
+await pg.waitForSelector("#cq");
+await pg.goto(BASE + "#/lesson/gl2/wrap"); await pg.waitForSelector(".cp-btns");
+const resume = pg.locator("button", { hasText: `All available · ${N - 4}` }); ok(await resume.count() === 1, "All counts only available questions");
+await resume.click(); await pg.waitForSelector(".qtext"); c2 = await cur();
+ok(c2.id === nextId && c2.counter === `Answered 0 / ${N - 4}`, "resumes at the next available question: " + c2.counter);
 ok(!(await pg.locator(".secnav").count()), "no lesson pager under a running session");
 
 // ---- 4. 12 hours later: blind spots come back inside a later lesson's session, with the badge, and on the Now page

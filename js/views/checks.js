@@ -1,11 +1,12 @@
 // Stage checks (timed written), the pre-solo written practice exam, and the syllabus coverage checklist.
-import { h, esc, shuffle, goHash } from "../core/util.js?v=f862f76982";
-import { S, save } from "../core/store.js?v=f862f76982";
-import { STAGES, STAGE_CHECK } from "../../data/course.js?v=f862f76982";
-import { LESSONS, QUESTIONS, TOPICS, lessonItems } from "../../data/index.js?v=f862f76982";
-import { stats, reachedSet, isReached } from "../core/progress.js?v=f862f76982";
-import { session } from "./quiz.js?v=f862f76982";
-import { rich } from "../core/rich.js?v=f862f76982";
+import { h, esc, shuffle, goHash } from "../core/util.js?v=79c50f1534";
+import { examOrder } from "../core/srs.js?v=79c50f1534";
+import { S, save } from "../core/store.js?v=79c50f1534";
+import { STAGES, STAGE_CHECK } from "../../data/course.js?v=79c50f1534";
+import { LESSONS, QUESTIONS, TOPICS, lessonItems } from "../../data/index.js?v=79c50f1534";
+import { stats, reachedSet, isReached } from "../core/progress.js?v=79c50f1534";
+import { session } from "./quiz.js?v=79c50f1534";
+import { rich } from "../core/rich.js?v=79c50f1534";
 const page = (host) => { const p = h("div", { class: "page" }); host.append(p); return p; };
 const foot = `<div class="footer">Squawk School is a study aid. Your school's syllabus, your instructor and the FAA sources decide what a stage check covers and how it is graded.</div>`;
 const sid = (k) => STAGES.find((s) => s.id === k);
@@ -15,8 +16,10 @@ function draw(pool, n, filter = () => true) {
   const pick = (reachedOnly) => { const R = reachedSet();
     const groups = pool.map((id) => shuffle((LESSONS[id]?.questions || []).filter((q) => filter(q) && (!reachedOnly || isReached(q.id, R))).map((q) => q.id))).filter((g) => g.length);
     const total = groups.reduce((a, g) => a + g.length, 0); if (!total) return [];
-    let qs = []; groups.forEach((g) => qs.push(...g.slice(0, Math.max(1, Math.round((g.length / total) * n)))));
-    return shuffle(qs).slice(0, n); };
+    let qs = []; groups.forEach((g) => qs.push(...examOrder(g).slice(0, Math.max(1, Math.round((g.length / total) * n)))));
+    const selected = new Set(qs);
+    const rest = groups.flat().filter((id) => !selected.has(id));
+    return examOrder([...shuffle([...selected]), ...shuffle(rest)]).slice(0, n); };
   const reached = pick(true); return reached.length >= n ? reached : pick(false);
 }
 export function sim(host) { const p = page(host); const hist = (S().sims || []).slice(-6).reverse();
@@ -28,7 +31,7 @@ export function sim(host) { const p = page(host); const hist = (S().sims || []).
 export function check(host, k, mode) { const c = STAGE_CHECK[k]; if (!c) { const p = page(host); p.innerHTML = "<h2>Not found.</h2>"; return; }
   if (!mode) { location.hash = "#/sim"; return; }
   const p = page(host); const queue = draw(c.pool, c.n);
-  p.innerHTML = `<section class="hero"><span class="label">${esc(c.title)} · written · covers ${esc(c.covers)}</span><h1>No hints. Timed.</h1><p>${c.n} questions across ${esc(c.covers)}, ${c.minutes} minutes, no feedback until the end. 80% passes. Then review every miss: the explanation, the source, and why the wrong answer looked right.</p></section>`;
+  p.innerHTML = `<section class="hero"><span class="label">${esc(c.title)} · written · covers ${esc(c.covers)}</span><h1>No hints. Timed.</h1><p>${c.n} questions across ${esc(c.covers)}, ${c.minutes} minutes, no feedback until the end. 80% passes. Review missed questions at the end.</p><p>Full exams can include material you haven’t studied and questions scheduled for later. An early correct answer won’t increase readiness.</p></section>`;
   const b = h("button", { class: "btn pri arrow", type: "button" }, "Begin"); p.append(h("div", { class: "btns" }, ...(queue.length ? [b] : []), h("a", { class: "btn ghost", href: "#/sim" }, "All checks")));
   b.onclick = () => { p.innerHTML = "";
     session(p, { queue, mode: "exam", title: c.title, label: c.title + " · written", minutes: c.minutes, passMark: c.pass, onExit: () => (location.hash = "#/sim"), onFinish: (r) => { S().sims.push({ t: Date.now(), n: r.total, ok: r.correct, score: r.score, title: c.title }); save(); } }); };
@@ -58,9 +61,9 @@ export function presolo(host) { const p = page(host); const st = S(); st.presolo
     AIRPORT_Q.forEach(([q, src], i) => { const ta = h("textarea", { "aria-label": q, rows: 2, placeholder: "Your answer" }); ta.value = st.presolo.ans[i] || ""; ta.oninput = () => { st.presolo.ans[i] = ta.value; save(); };
       const wrap = h("div", { class: "mt" }); wrap.innerHTML = `<p style="margin:0 0 6px;font-weight:600">${i + 1}. ${esc(q.replace(/your airport/g, ap))}</p><p class="src" style="margin:0 0 8px">${esc(src)}</p>`; wrap.append(ta); c2.append(wrap); }); };
   inp.oninput = () => { st.presolo.airport = inp.value; save(); clearTimeout(inp._t); inp._t = setTimeout(drawWS, 400); }; drawWS();
-  const c3 = h("div", { class: "card mt" }); c3.innerHTML = `<span class="label">Practice test · ${Math.min(30, pool.length)} questions</span><p class="dim mt" style="font-size:16px">Drawn from ${pool.length} questions on student pilot rules, airworthiness and equipment, airspace and weather minimums, pattern and airport procedures, and the 172S's limitations. No timer. Aim for 100% after review: that is the real standard.</p>`;
+  const c3 = h("div", { class: "card mt" }); c3.innerHTML = `<span class="label">Practice test · ${Math.min(30, pool.length)} questions</span><p class="dim mt" style="font-size:16px">Drawn from ${pool.length} questions on student pilot rules, airworthiness and equipment, airspace and weather minimums, pattern and airport procedures, and the 172S's limitations. No timer. This full practice test can include unread material and scheduled questions. Early correct answers don’t increase readiness.</p>`;
   const b = h("button", { class: "btn pri arrow", type: "button" }, "Start the practice test"); if (pool.length) c3.append(h("div", { class: "btns mt" }, b)); p.append(c3);
-  b.onclick = () => { p.innerHTML = ""; session(p, { queue: shuffle(pool).slice(0, 30), mode: "exam", passMark: 0.8, title: "Pre-solo written (practice)", label: "Pre-solo written · practice", onExit: () => goHash("#/presolo"), onFinish: (r) => { S().sims.push({ t: Date.now(), n: r.total, ok: r.correct, score: r.score, title: "Pre-solo written" }); save(); } }); };
+  b.onclick = () => { p.innerHTML = ""; session(p, { queue: examOrder(shuffle(pool)).slice(0, 30), mode: "exam", passMark: 0.8, title: "Pre-solo written (practice)", label: "Pre-solo written · practice", onExit: () => goHash("#/presolo"), onFinish: (r) => { S().sims.push({ t: Date.now(), n: r.total, ok: r.correct, score: r.score, title: "Pre-solo written" }); save(); } }); };
   p.insertAdjacentHTML("beforeend", foot); }
 // ---------- Syllabus coverage checklist ----------
 let COV = null;

@@ -1,5 +1,5 @@
 // Never asked about an unread page: a fresh learner who has opened only the first page of a lesson is asked only questions
-// tagged with that page, in the lesson's quick checks and wrap-up, practice, review, a topic drill and the stage-check written.
+// tagged with that page, in the lesson's quick checks and wrap-up, practice, review, and a topic drill. Explicit full exams can draw from the whole syllabus.
 // Every answer shows the Guessed / Fairly sure / Certain step.  Usage: node tests/reach-only.mjs  (390x844 phone)
 import { createRequire } from "module";
 const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
@@ -38,11 +38,11 @@ await pg.goto(BASE + `#/review`); await pg.waitForTimeout(800); const rv = await
 const otherTopic = await pg.evaluate(async ({ v, L, page1 }) => { const d = await import(`/data/index.js?v=${v}`); return Object.values(d.QUESTIONS).find((q) => q.lesson === L && d.secKey(q) !== page1).t; }, { v: await V(), L, page1 });
 await pg.goto(BASE + `#/drill/${otherTopic}`); await pg.waitForTimeout(800); const dr = await runAll(10);
 ok(dr.asked.every((c) => c.page === page1), `drill on ${otherTopic} asks nothing from unread pages (${dr.asked.length} asked)`);
-// stage-check written and pre-solo draw only from read pages too
+// Full exams are clearly marked and keep their full length even for a new learner.
 await pg.goto(BASE + `#/check/s1/written`); await pg.waitForTimeout(700); const beg = pg.locator("button", { hasText: "Begin" });
-if (await beg.count()) { await beg.click(); await pg.waitForSelector(".qtext"); const ex = await runAll(45); ok(ex.asked.every((c) => c.page === page1), `stage check asks only ${page1} (${ex.asked.length})`); ok(ex.conf === ex.asked.length, "the timed check also asks how sure you are"); }
+if (await beg.count()) { ok(/Full exams can include/.test(await pg.locator("main").innerText()), "stage exam discloses full-bank draw"); await beg.click(); await pg.waitForSelector(".qtext"); const ex = await runAll(45); ok(ex.asked.length === 40 && new Set(ex.asked.map(c => c.id)).size === 40, "full stage exam contains 40 different questions"); ok(ex.conf === ex.asked.length, "the timed check also asks how sure you are"); }
 else ok(true, "stage check has nothing to ask yet");
-await pg.goto(BASE + `#/presolo`); await pg.waitForTimeout(600); ok(!(await pg.locator("button", { hasText: "Start the practice test" }).count()), "pre-solo practice test waits until its pages are read");
+await pg.goto(BASE + `#/presolo`); await pg.waitForTimeout(600); ok(await pg.locator("button", { hasText: "Start the practice test" }).count() && /unread material/.test(await pg.locator("main").innerText()), "pre-solo practice exam discloses full-bank draw");
 // opening page 2 adds exactly that page
 await pg.goto(BASE + `#/lesson/${L}/1`); await pg.waitForTimeout(800); await pg.goto(BASE + `#/practice/${L}`); await pg.waitForTimeout(800); const r3 = await runAll(25);
 const p2 = await pg.evaluate(({ L }) => JSON.parse(localStorage.getItem("ppg.v1")).lessons[L].read, { L });

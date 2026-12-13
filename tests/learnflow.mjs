@@ -31,7 +31,7 @@ await shot("learnB-now-new");
 // ---------- quick check 1 sits after page 3 of 12 and asks only pages 1-3 ----------
 await pg.goto(BASE + `#/lesson/${L}/0`); await pg.waitForTimeout(1000);
 const dashes = await pg.evaluate(() => [...document.querySelectorAll(".prog-row")].map((b) => (b.classList.contains("chk") ? "C" : "p")).join(""));
-ok(dashes === "pppCpppCpppppC" || /^(p{2,3}C)+p{2,3}C$/.test(dashes), `checks every 2-3 pages, wrap-up last (${dashes})`);
+ok(/^(p{2,3}C)+C$/.test(dashes), `checks every 2-3 pages, wrap-up last (${dashes})`);
 for (let i = 0; i < 3; i++) await next();
 ok(/#\/lesson\/gl3\/check1$/.test(pg.url()), "after page 3 comes Quick check 1: " + pg.url());
 ok(await pg.locator(".skip-now", { hasText: "Skip for now" }).count() === 1, "the quick check offers a small Skip for now");
@@ -67,7 +67,15 @@ const first = await cur(); ok(first.id === miss, `the wrap-up starts with the mi
 const reached = new Set((await st()).lessons[L].read.map((x) => `${L}/${x}`));
 asked = await runSession({ conf: 1 }); ok(asked.length === P3.wrap, `wrap-up asks the rest of the pass (${asked.length} of ${P3.wrap})`); ok(asked.every((c) => reached.has(c.page)), "wrap-up asks only pages opened");
 await shot("learnB-wrapup"); s = await st();
-ok(s.lessons[L].fin && (await pg.locator(".card.finished", { hasText: "Lesson finished" }).count()) === 1 && /readiness/.test(await pg.locator(".card.finished").innerText()), "lesson marked finished with readiness shown");
+ok(!s.lessons[L].fin && /known for sure/.test(await pg.locator(".kc-end").innerText()), "partial wrap-up shows knowledge and leaves the lesson in progress");
+await pg.getByRole("button", { name: "Continue reading" }).click();
+ok(/gl3\/7$/.test(pg.url()), "partial wrap-up resumes at the first unread page");
+for (let i = 8; i < pages.length; i++) {
+  await pg.goto(BASE + "#/lesson/" + L + "/" + i); await pg.waitForTimeout(200);
+}
+await pg.goto(BASE + "#/lesson/" + L + "/wrap");
+await pg.locator(".skip-now").click();
+ok(/readiness/.test(await pg.locator(".card.finished").innerText()), "finished lesson shows readiness after all pages are read");
 await pg.locator(".card.finished").scrollIntoViewIfNeeded(); await shot("learnB-finished");
 // ---------- Review blind spots lesson ----------
 await pg.goto(BASE + "#/"); await pg.waitForTimeout(900);

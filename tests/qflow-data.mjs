@@ -12,7 +12,7 @@ const e = (days, ok, c, s = "learn") => ({ t: NOW - days * D, ok, c, s });
 const OLD = { v: 1, created: NOW - 30 * D, items: {
   "gl2-01": it([e(3, false, "sure")], { reps: 0, ivl: 0, due: NOW - 3 * D + 6e5, lapses: 1 }),          // open, Certain
   "gl2-02": it([e(5, false, "unsure"), e(4, true, "sure"), e(3, true, "sure")], { lapses: 1 }),          // cleared: 2 days correct
-  "gl2-03": it([e(5, false, "sure"), e(4, true, "sure"), e(3, true, "unsure")], { lapses: 1 }),          // open: Certain miss needs 3
+  "gl2-03": it([e(5, false, "sure"), e(4, true, "sure"), e(3, true, "sure")], { lapses: 1 }),          // open: Certain miss needs 3
   "gl2-04": it([e(40, true, "sure"), e(30, true, "sure")], { reps: 4, ivl: 30 }),                        // mastered, Certain
   "gl2-05": it([e(40, true, "sure"), e(30, true, "unsure")], { reps: 4, ivl: 30 }),                      // long interval but Fairly sure
   "gl2-06": it([e(2, true, "guess")]),
@@ -50,16 +50,19 @@ const r = await pg.evaluate(async ({ OLD, NOW, D }) => { const v = document.quer
   // practice ahead: a correct early answer never stretches the schedule; a correct guess pulls it in
   const due0 = srs.get("gl3-02").due; a = srs.review("gl3-02", { ok: true, conf: "sure", source: "ahead", now: t + 1000 }); out.ahead = [a.due === due0, a.rw];
   a = srs.review("gl3-02", { ok: true, conf: "guess", source: "ahead", now: t + 2000 }); out.aheadGuess = [near(a.due, t + 12 * 36e5), a.rw];
-  // blind spot clearing: Certain miss needs 3 correct days; same-day repeats and guesses do not count
+  // blind spot clearing: Certain miss needs 3 correct days; a guess resets the streak
   const T = t + 10 * D; srs.review("gl3-05", { ok: false, conf: "sure", now: T });
   srs.review("gl3-05", { ok: true, conf: "sure", now: T + 60e3 }); const k0 = st.S().blind["gl3-05"].k;
   srs.review("gl3-05", { ok: true, conf: "sure", now: T + D }); srs.review("gl3-05", { ok: true, conf: "sure", now: T + D + 60e3 }); srs.review("gl3-05", { ok: true, conf: "guess", now: T + 2 * D });
-  const mid = { ...st.S().blind["gl3-05"] }; srs.review("gl3-05", { ok: true, conf: "sure", now: T + 3 * D }); srs.review("gl3-05", { ok: true, conf: "unsure", now: T + 4 * D });
+  const mid = { ...st.S().blind["gl3-05"] }; srs.review("gl3-05", { ok: true, conf: "sure", now: T + 3 * D }); srs.review("gl3-05", { ok: true, conf: "sure", now: T + 4 * D });
+  out.notYet = !st.S().blind["gl3-05"].done;
+  srs.review("gl3-05", { ok: true, conf: "sure", now: T + 7 * D });
   out.clear = [k0, mid.k, !!mid.done, !!st.S().blind["gl3-05"].done];
-  srs.review("gl3-06", { ok: false, conf: "unsure", now: T }); srs.review("gl3-06", { ok: true, conf: "unsure", now: T + D }); srs.review("gl3-06", { ok: true, conf: "sure", now: T + 2 * D }); out.clear2 = !!st.S().blind["gl3-06"].done;
+  srs.review("gl3-06", { ok: false, conf: "unsure", now: T }); srs.review("gl3-06", { ok: true, conf: "unsure", now: T + D }); srs.review("gl3-06", { ok: true, conf: "sure", now: T + 2 * D }); out.unsureBlocked = !st.S().blind["gl3-06"].done;
+  srs.review("gl3-06", { ok: true, conf: "sure", now: T + 3 * D }); out.clear2 = !!st.S().blind["gl3-06"].done;
   // a lesson is 100% only when every item's latest answer is Certain and correct
   const vs = data.lessonItems("vs1"); vs.forEach((id) => srs.review(id, { ok: true, conf: "sure", now: t })); out.full = pr.lessonStats("vs1").readiness;
-  srs.review(vs[0], { ok: true, conf: "unsure", now: t + 1 }); out.notFull = pr.lessonStats("vs1").readiness; out.vsN = vs.length;
+  srs.review(vs[0], { ok: true, conf: "unsure", now: t + D }); out.notFull = pr.lessonStats("vs1").readiness; out.vsN = vs.length;
   return out; }, { OLD, NOW, D });
 ok(r.v === 1 && r.keys.join() === "ppg.v1,sqs.access", "still one progress key ppg.v1 with v:1 (" + r.keys + ")");
 ok(r.itemsSame, "old item state and question ids are untouched by the migration");
@@ -74,20 +77,20 @@ ok(B["gl2-03"] && !B["gl2-03"].done && B["gl2-03"].k === 2, "a Certain miss need
 ok(B["gl2-08"] && !B["gl2-08"].done && B["gl2-08"].k === 0, "a correct guess does not count toward clearing");
 ok(!B["gl2-04"] && !B["gl2-05"] && !B["gl2-06"] && !B["gl2-07"], "questions never missed are not blind spots");
 ok(!r.blindList.includes("zz-removed-9") && r.blindList.join() === "gl2-03,gl2-01,gl2-08", "open list: Certain first, oldest first, unknown ids skipped (" + r.blindList + ")");
-ok(Math.abs(r.ready - 3.5) < 1e-9, "old-save readiness credit for GL2 = 3.5 (1 + 0.5 + 0 + 0.5 + 1 + 0.5 + 0 + 0); got " + r.ready);
+ok(Math.abs(r.ready - 2) < 1e-9, "old-save readiness credit for GL2 = 2 (only the cleared miss and the clean Certain answer); got " + r.ready);
 ok(r.lv[0] === 4 && r.lv[1] === 2, "Mastered needs a Certain latest answer (levels " + r.lv + ")");
-ok(JSON.stringify(r.W) === JSON.stringify({ guess: 0, unsure: 0.5, sure: 1 }) && r.delay === 12 * 36e5, "weights constant {guess 0, unsure 0.5, sure 1}, miss delay 12 h");
+ok(JSON.stringify(r.W) === JSON.stringify({ guess: 0, unsure: 0, sure: 1 }) && r.delay === 12 * 36e5, "weights constant {guess 0, unsure 0, sure 1}, miss delay 12 h");
 ok(r.importBlind, "importing an old export rebuilds the same blind spots and keeps items");
 ok(r.guess.join() === "0,0,true,false", "correct + Guessed: credit 0, back in 12 h, not a blind spot (" + r.guess + ")");
-ok(r.unsure.join() === "0.5,true", "correct + Fairly sure: credit 0.5");
+ok(r.unsure.join() === "0,true", "correct + Fairly sure: no credit, back in 24 hours");
 ok(r.sure.join() === "1,true", "correct + Certain: credit 1");
 ok(r.miss.join() === "0,true,true,sure", "miss: credit 0, back in 12 h, Certain blind spot (" + r.miss + ")");
-ok(r.examKeeps === 1, "an exam answer without a rating keeps the earlier Certain credit");
-ok(r.ahead.join() === "true,1", "practice ahead never stretches the schedule");
+ok(r.examKeeps === 0, "an unrated scheduled answer is unconfirmed");
+ok(r.ahead.join() === "true,0", "practice ahead cannot promote an unsure answer or stretch the schedule");
 ok(r.aheadGuess.join() === "true,0", "a correct guess while ahead pulls the review in to 12 h");
-ok(r.clear.join() === "0,1,false,true", "blind clearing: same-day and guesses ignored, Certain miss clears on the 3rd day (" + r.clear + ")");
-ok(r.clear2, "a non-Certain miss clears after 2 correct days");
-ok(r.full === 1 && r.notFull < 1 && Math.abs(r.notFull - (r.vsN - 0.5) / r.vsN) < 1e-9, `lesson readiness 100% only when all Certain (${r.full}, then ${r.notFull.toFixed(3)})`);
+ok(r.notYet && r.clear.join() === "0,0,false,true", "blind clearing: guesses restart the streak, a Certain miss needs 3 consecutive scheduled successes (" + r.clear + ")");
+ok(r.unsureBlocked && r.clear2, "a non-Certain miss needs two scheduled Certain successes");
+ok(r.full === 1 && r.notFull < 1 && Math.abs(r.notFull - (r.vsN - 1) / r.vsN) < 1e-9, `lesson readiness 100% only when all Certain (${r.full}, then ${r.notFull.toFixed(3)})`);
 ok(!errs.length, "no page errors " + errs.join(" | "));
 await b.close();
 console.log(fails.length ? "FAIL\n" + fails.join("\n") : "PASS qflow-data"); process.exit(fails.length ? 1 : 0);

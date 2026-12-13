@@ -1,17 +1,16 @@
-import { findInGroups } from "./find.js?v=f862f76982";
+import { findInGroups } from "./find.js?v=79c50f1534";
 // ACS readiness map (#/acs): for every single-engine land task in FAA-S-ACS-6C, how much the course teaches (elements cited
 // on pages), how well you know the questions on those pages (readiness from your answers, as on Now), and your checkride oral
 // self-grades. Read-only: it reads ppg.v1 and sqs.oral.v1 and writes nothing. Static page, no animation.
-import { h, esc } from "../core/util.js?v=f862f76982";
-import { autoTerms } from "../core/rich.js?v=f862f76982";
-import { ACS_AREAS, ACS_TASKS, ACS_EL } from "../../data/acs.js?v=f862f76982";
-import { EP, TP } from "../../data/acspages.js?v=f862f76982";
-import { pageIds, pagesOf } from "../core/flow.js?v=f862f76982";
-import { stats } from "../core/progress.js?v=f862f76982";
-import { LESSONS } from "../../data/index.js?v=f862f76982";
-import { TASKS as ORAL_TASKS } from "../../data/oral.js?v=f862f76982";
-import { taskStats, oralGrades } from "./oral.js?v=f862f76982";
-const pct = (v) => Math.round(v * 100) + "%";
+import { h, esc, pct } from "../core/util.js?v=79c50f1534";
+import { autoTerms } from "../core/rich.js?v=79c50f1534";
+import { ACS_AREAS, ACS_TASKS, ACS_EL } from "../../data/acs.js?v=79c50f1534";
+import { EP, TP } from "../../data/acspages.js?v=79c50f1534";
+import { pageIds, pagesOf } from "../core/flow.js?v=79c50f1534";
+import { stats } from "../core/progress.js?v=79c50f1534";
+import { LESSONS } from "../../data/index.js?v=79c50f1534";
+import { TASKS as ORAL_TASKS } from "../../data/oral.js?v=79c50f1534";
+import { taskStats, oralGrades } from "./oral.js?v=79c50f1534";
 const bar = (v, cls = "") => `<span class="acs-bar ${cls}" role="img" aria-label="${pct(v)}"><i style="width:${Math.max(0, Math.min(1, v)) * 100}%"></i></span>`;
 const short = (c) => c.replace(/^PA\./, "");
 const pgName = (x) => { const [l, s] = x.split("/"), pg = pagesOf(l).find((q) => q.id === s), L = LESSONS[l]; return `${L ? L.code || l.toUpperCase() : l} · ${pg ? String(pg.label || pg.title).split(" · ")[0] : s}`; };
@@ -22,7 +21,7 @@ export function acs(host) {
   const all = stats([...new Set(Object.keys(ACS_TASKS).flatMap(idsOf))]);
   p.innerHTML = `<section class="hero"><span class="label">ACS readiness map · FAA-S-ACS-6C</span><h1>Checkride readiness</h1><p>Choose a task to see which knowledge and risk management elements the course covers. Compare your quiz results with your oral self-grades. Your instructor decides when you’re ready.</p></section>
   <div class="acs-sum"><div><span class="label">Elements taught</span><b>${taught} / ${allEl.length}</b>${bar(taught / allEl.length)}</div><div><span class="label">Your readiness</span><b>${pct(all.readiness)}</b>${bar(all.readiness, "you")}<small>${all.seen} of ${all.total} questions answered</small></div><div><span class="label">Oral answered</span><b>${Object.keys(g).length}</b><small><a href="#/oral">Checkride oral →</a></small></div></div>
-  <p class="dim mt" style="font-size:15px">Readiness counts each question by your latest answer: Certain and correct counts fully, Fairly sure counts half, and a guess, a miss or an unseen question counts zero. Skills (S) elements are flown with your CFI, so they're not counted here. Tap a task for its elements.</p>`;
+  <p class="dim mt" style="font-size:15px">Readiness counts questions answered correctly with Certain and no open blind spot. Skills (S) elements are flown with your CFI, so they're not counted here. Tap a task for its elements.</p>`;
   for (const [a, name] of Object.entries(ACS_AREAS)) { const codes = Object.keys(ACS_TASKS).filter((c) => c.split(".")[1] === a);
     const sec = h("section", { class: "mt2 acs-area" }); sec.innerHTML = `<span class="label">Area ${a} · ${esc(name)}</span>`;
     for (const c of codes) { const els = allEl.filter((k) => k.startsWith(c + ".")), tn = els.filter((k) => EP[k]).length, st = stats(idsOf(c)), os = ORAL_TASKS[c] ? taskStats(c, g) : null;

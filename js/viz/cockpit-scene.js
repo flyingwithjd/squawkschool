@@ -1,7 +1,7 @@
 import * as T from "three";
-import {buildPlane} from "./c172-model.js?v=f862f76982";
-import {airframePose,exteriorCamera} from "../core/skyhawk.js?v=f862f76982";
-import {atPoint,bays,paintPanel,W,H} from "./flightdeck.js?v=f862f76982";
+import {buildPlane} from "./c172-model.js?v=79c50f1534";
+import {airframePose,exteriorCamera} from "../core/skyhawk.js?v=79c50f1534";
+import {atPoint,bays,paintPanel,W,H} from "./flightdeck.js?v=79c50f1534";
 const V=(x,y,z=0)=>new T.Vector3(x,y,z);
 const metal=0x202f41,edge=0x8093a8,ink=0x111b28,amber=0xffb044;
 function mesh(parent,g,color,x=0,y=0,z=0){
