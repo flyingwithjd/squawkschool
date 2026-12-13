@@ -93,7 +93,9 @@ for (const [w, h, touch] of sizes) {
   // ---- steady controls across steps
   const sets = []; for (const r of ["#/lesson/gl2/0", "#/lesson/gl2/11", "#/lesson/gl2/27", "#/lesson/gl2/check1", "#/lesson/gl2/wrap"]) { await go(r); const i = await info(); sets.push([r, i.lab, i.ttl, i.trig.h, i.chev.x, i.chev.w, i.labR.w, i.trig.y - i.prog.y]); }
   ok(new Set(sets.map((s) => `${s[3]}|${s[4]}|${s[5]}|${s[6]}|${s[7]}`)).size === 1, "button, label and chevron keep the same size and place on a page, a quick check and the wrap-up: " + sets.map((s) => `${s[1]} ${s[2]}`).join(" / "));
-  const wrap = sets[4]; ok(wrap[1] === "28 / 28" && wrap[2] === "Knowledge Check", "knowledge check reads 28 / 28 | Knowledge Check");
+  const wrap = sets[4];
+  const read = await pg.locator(".prog-sum").textContent();
+  ok(wrap[1] === read.replace(/ of /, " / ").replace(/ read$/, "") && wrap[2] === "Knowledge Check", "knowledge check shows actual page coverage");
   // ---- one other lesson (more pages, a briefing-card lesson) and the route stays the same
   for (const r of ["#/lesson/gl3/4", "#/lesson/fl1/0", "#/lesson/gl11/priv"]) { await go(r); const i = await info(); ok(/^\d+ \/ \d+$/.test(i.lab) && i.ttl.length > 2 && await pg.locator(".prog").count() === 1, `${r}: ${i.lab} | ${i.ttl}`); }
   await go("#/lesson/fl1/brief"); { const i = await info(); ok(i.ttl === "Briefing card", `flight lesson briefing step reads "${i.lab} | ${i.ttl}"`); }

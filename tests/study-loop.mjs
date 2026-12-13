@@ -45,7 +45,7 @@ for (const [w, h, name] of [[390, 844, "iphone"], [744, 1133, "ipad"]]) {
   const ki = steps.findIndex((t) => /Knowledge Check/.test(t)); ok(ki > 0 && /Quick Check 10/.test(steps[ki - 1]), `GL2: Quick Check 10 sits right before the Knowledge Check (${steps[ki - 1]})`);
   // GL2 Knowledge Check
   await go("#/lesson/gl2/wrap"); const sb = pg.locator(".cp-btns [data-primary]"); const st = await sb.textContent();
-  ok(/^Continue · 15 questions$/.test(st.trim()), `GL2 KC primary: "${st.trim()}"`); ok(/31 \/ 189\s*answered/.test(await pg.locator(".kc-stat").first().textContent()), "GL2 KC shows 31 / 189 answered");
+  ok(/^Practice 15 questions$/.test(st.trim()), `GL2 KC primary: "${st.trim()}"`); ok(/31 \/ 189\s*answered/.test(await pg.locator(".kc-stat").first().textContent()), "GL2 KC shows 31 / 189 answered");
   await layout(pg, "KC intro"); await pg.screenshot({ path: OUT + `kc-intro-${name}.png` });
   await sb.click(); await pg.waitForTimeout(700); ok(/Answered 0 \/ 15/.test(await pg.locator(".qhead").textContent()), "Start launches 15 questions");
   await pg.locator(".choice:not([disabled])").first().click(); await pg.waitForTimeout(300); await pg.locator(".conf .chip").last().click(); await pg.waitForTimeout(400);

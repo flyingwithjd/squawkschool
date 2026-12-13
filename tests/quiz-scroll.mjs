@@ -45,7 +45,7 @@ async function readGL2(pg) { await pg.goto(BASE + "#/lesson/gl2/0"); await pg.wa
   for (let i = 0; i < 60 && !(await pg.locator("h2", { hasText: "Knowledge Check" }).count()); i++) { await pg.evaluate(() => document.querySelector(".secnav .pg.next").click()); await pg.waitForTimeout(120); } }
 const clickText = (pg, sel, re) => pg.evaluate(([sel, src]) => { const re = new RegExp(src); const x = [...document.querySelectorAll(sel)].find((e) => re.test(e.textContent.trim())); if (x) x.click(); return !!x; }, [sel, re.source]);
 async function startWrap(pg) { await pg.goto(BASE + "#/lesson/gl2/wrap"); await pg.waitForTimeout(900);
-  if (!(await clickText(pg, ".cp-btns button", /^All /))) await clickText(pg, ".cp-btns button", /^Start/); await pg.waitForSelector(".qtext", { timeout: 8000 }); await pg.waitForTimeout(500); }
+  if (!(await clickText(pg, ".cp-btns button", /^All /))) await clickText(pg, ".cp-btns button", /^(Practice|Review) /); await pg.waitForSelector(".qtext", { timeout: 8000 }); await pg.waitForTimeout(500); }
 async function answerOne(pg, label, { shotName } = {}) {
   await pg.locator(".choice:not([disabled])").first().click(); await settle(pg);
   let g = await geo(pg);

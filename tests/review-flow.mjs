@@ -75,6 +75,34 @@ try {
   await page.waitForSelector(".qtext");
   assert.equal(await page.locator(".qtext").textContent(), text);
   assert.equal(await page.locator(".blind-tag").count(), 1);
+  // GL1: its first page unlocks 11 items. A normal set can contain all
+  // eleven. Once a second page is read there are 18 and the choices differ.
+  await go("lesson/gl1/0");
+  await go("lesson/gl1/wrap");
+  const buttons = page.locator(".cp-btns button");
+  assert.equal(await page.locator(".secnav").count(), 0);
+  assert.equal(await page.locator(".prog-lab").textContent(), "1 / 18");
+  assert.deepEqual(await buttons.allTextContents(), ["Practice 11 questions", "Continue reading"]);
+  await page.evaluate(async () => {
+    const v = document.querySelector('meta[name="build"]').content;
+    const {review} = await import("/js/core/srs.js?v=" + v);
+    const {pageIds} = await import("/js/core/flow.js?v=" + v);
+    pageIds("gl1", "parts").forEach((id, i) => review(id, {ok:i < 6, conf:"sure"}));
+  });
+  await page.reload();
+  await page.waitForSelector(".cp-intro");
+  assert.deepEqual(await buttons.allTextContents(), ["Continue reading"]);
+  assert.match(await page.locator(".kc-stat").textContent(), /11 \/ 123 answered.*6 known for sure.*5%/);
+  await setTime(due + 24 * 3600000);
+  await page.reload();
+  await page.waitForSelector(".cp-intro");
+  assert.deepEqual(await buttons.allTextContents(), ["Review 11 questions", "Continue reading"]);
+  await page.getByRole("button", {name:"Continue reading"}).click();
+  await page.waitForURL("**/#/lesson/gl1/1");
+  await go("lesson/gl1/wrap");
+  assert.deepEqual(await buttons.allTextContents(), ["Practice 15 questions", "All 18 in order", "Continue reading"]);
+  await page.getByRole("button", {name:"All 18 in order"}).click();
+  assert.match(await page.locator(".qhead").textContent(), /Answered 0 \/ 18/);
   assert.deepEqual(errors, []);
-  console.log("PASS cross-tab save, reload, seven study routes and due-time retry at", width);
+  console.log("PASS cross-tab save, reload, seven study routes, due-time retry and GL1 set choices at", width);
 } finally { await browser.close(); }

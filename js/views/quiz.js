@@ -1,12 +1,12 @@
 // The practice engine UI: multiple choice and ordered sequences, each followed by a one-tap confidence rating; learn/review/exam modes.
-import { h, esc, shuffle, reviewTime, toast } from "../core/util.js?v=79c50f1534";
-import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from "../core/srs.js?v=79c50f1534";
-import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=79c50f1534";
-import { S, save } from "../core/store.js?v=79c50f1534";
-import { item } from "../../data/index.js?v=79c50f1534";
-import { TOPICS, LESSONS } from "../../data/index.js?v=79c50f1534";
-import { rich, autoTerms } from "../core/rich.js?v=79c50f1534";
-import { figViewer } from "./figview.js?v=79c50f1534";
+import { h, esc, shuffle, reviewTime, toast } from "../core/util.js?v=aadb994bb5";
+import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from "../core/srs.js?v=aadb994bb5";
+import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=aadb994bb5";
+import { S, save } from "../core/store.js?v=aadb994bb5";
+import { item } from "../../data/index.js?v=aadb994bb5";
+import { TOPICS, LESSONS } from "../../data/index.js?v=aadb994bb5";
+import { rich, autoTerms } from "../core/rich.js?v=aadb994bb5";
+import { figViewer } from "./figview.js?v=aadb994bb5";
 const KEYS = "ABCDEFG";
 // Keep the next action in view. After a choice is picked, the "How sure are you?" chips; after the confidence tap, the
 // feedback and its Next / Finish button. On phones and iPad (up to 760 px) the bottom nav is fixed over the page, so the
@@ -37,12 +37,12 @@ function revealTop(el) {
 }
 // Each question is asked at most once per sitting (`seen` is shared by chained "Keep going" sessions). A miss is never
 // re-asked in the same session: it is scheduled 12 hours out and opens a blind spot that comes back in later sessions.
-// more(seen) -> next ids for "Keep going"; all = { label, start() } for the go-through-everything path; count = { base, total } fixes the counter.
+// more(seen) -> next ids for "Keep going"; all = { label(size), start() } for the longer ordered set.
 export function session(host, opts) {
-  const { queue, extra = [], mode = "review", title = "Review", label = "", onExit, onFinish, minutes = 0, passMark = 0.7, intro = "", check = false, all = null, count = null, onAnswer = null, inLesson = false } = opts;
+  const { queue, extra = [], mode = "review", title = "Review", label = "", onExit, onFinish, minutes = 0, passMark = 0.7, intro = "", check = false, all = null, onAnswer = null, inLesson = false } = opts;
   const seen = opts.seen || new Set(); const more = opts.more || (extra.length ? (ex) => extra.filter((id) => !ex.has(id)).slice(0, 10) : null);
   const exam = mode === "exam"; let i = 0; const q = [...new Set(queue)].filter((id) => !seen.has(id) && (exam || canAsk(id))); const results = []; let t0 = Date.now(), timerI = null;
-  const base = count ? count.base : 0, total = count ? count.total : q.length;
+  const total = q.length;
   const wrap = h("div", { class: "quiz" }); host.append(wrap);
   const top = h("div", { class: "qhead" }); const lab = h("span", { class: "label" }, label || title); const right = h("span", { class: "label" });
   // "End session" lives in the top corner, far from Next, and asks for a second tap, so it can't end a session by accident.
@@ -56,7 +56,7 @@ export function session(host, opts) {
   const keyH = (e) => { if (!body.isConnected) return document.removeEventListener("keydown", keyH); const n = KEYS.indexOf(e.key.toUpperCase()); const idx = /^[1-7]$/.test(e.key) ? +e.key - 1 : n; const ch = body.querySelectorAll(".choice:not([disabled])"); if (idx >= 0 && ch[idx] && !e.metaKey && !e.ctrlKey && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) { ch[idx].click(); } else if (e.key === "Enter") { const b = body.querySelector("[data-primary]:not([disabled])"); if (b && document.activeElement.tagName !== "BUTTON") { e.preventDefault(); b.click(); } } };
   document.addEventListener("keydown", keyH);
   const destroy = () => { clearInterval(timerI); document.removeEventListener("keydown", keyH); };
-  function progress() { const done = Math.min(total, base + i); bar.firstChild.style.width = `${(done / Math.max(1, total)) * 100}%`; if (!exam) right.textContent = `Answered ${done} / ${total}`; }
+  function progress() { const done = Math.min(total, i); bar.firstChild.style.width = `${(done / Math.max(1, total)) * 100}%`; if (!exam) right.textContent = `Answered ${done} / ${total}`; }
   function next() { i++; if (i >= q.length) return finish(); show(); }
   function show() { progress(); const fresh = i > 0 && body.childElementCount > 0; body.innerHTML = ""; const it = item(q[i]); if (!it || (!exam && !canAsk(it.id))) return next(); const topic = TOPICS[it.t];
     const lb = h("div", { class: "label mb qlab" }, h("span", {}, [topic ? topic.title : "", it.lesson && LESSONS[it.lesson] && !inLesson ? " · " + LESSONS[it.lesson].code : ""].join("")));
@@ -136,8 +136,8 @@ export function session(host, opts) {
     return `<div class="card mt miss"><p class="mq">${rich(it.q)}</p>${mine}${right}${it.why ? `<p class="dim" style="margin:10px 0 0;font-size:16px">${rich(it.why)}</p>` : ""}${it.src ? `<p class="src" style="margin-top:8px">${esc(it.src)}</p>` : ""}</div>`; }
   // One stable button group: Keep going (primary while there is more), All N, Done.
   function nextButtons(afterSession) { const b = h("div", { class: "btns mt2 next-btns" }); const nx = more ? more(seen).filter((id) => !seen.has(id) && canAsk(id)) : [];
-    const allText = all?.label;
-    if (nx.length) { const k = h("button", { class: "btn pri arrow", type: "button", "data-primary": "" }, `Keep going · ${nx.length} more`); k.onclick = () => { host.innerHTML = ""; session(host, { ...opts, queue: nx, seen, mode: mode === "ahead" ? "learn" : mode, count: count ? { base: base + results.length, total } : null }); }; b.append(k); }
+    const allText = all?.label(nx.length);
+    if (nx.length) { const k = h("button", { class: "btn pri arrow", type: "button", "data-primary": "" }, `Keep going · ${nx.length} more`); k.onclick = () => { host.innerHTML = ""; session(host, { ...opts, queue: nx, seen, mode: mode === "ahead" ? "learn" : mode }); }; b.append(k); }
     if (allText) { const a = h("button", { class: "btn" + (nx.length ? "" : " pri"), type: "button" }, allText); a.onclick = () => { host.innerHTML = ""; all.start(); }; b.append(a); }
     const d = h("button", { class: "btn" + (nx.length || allText ? " ghost" : " pri"), type: "button" }, afterSession ? "Done" : "Back"); d.onclick = () => onExit && onExit(); b.append(d); return b; }
   if (!q.length) { endBtn.remove(); body.innerHTML = `<h3>Nothing to review right now.</h3><p class="dim mt">${intro || "Everything here is set to come back later."}</p>`; body.append(opts.endButtons ? opts.endButtons({ correct: 0, total: 0, results: [] }) : nextButtons(false)); destroy(); return { destroy }; }
@@ -146,14 +146,14 @@ export function session(host, opts) {
 
 // Walk the available bank in order. The cursor is a position in the original
 // bank, so newly due items behind it still get a turn after wraparound.
-export function allLabel(ids) {
+export function allLabel(ids, setSize) {
   const n = ids.filter((id) => canAsk(id)).length;
-  if (!n) return "";
-  return n === ids.length ? `All ${n} question${n === 1 ? "" : "s"}` : `All available · ${n}`;
+  // Two ways into the same questions look like two different assignments.
+  return n > setSize ? `All ${n} in order` : "";
 }
 export function practiceSet(host, { ids, key, title, label, onExit, all = false, blindMax = 3, inLesson = false }) {
   ids = onlyReached([...new Set(ids)].filter((id) => item(id)));
-  const allPath = { get label() { return allLabel(ids); }, start: () => runAll() };
+  const allPath = { label: size => allLabel(ids, size), start: () => runAll() };
   const due = nextReviewAt(ids);
   const intro = Number.isFinite(due) ? `Next review from this set ${reviewTime(due)}.` : "Open a lesson page to unlock its questions.";
   if (all) return runAll();
@@ -163,10 +163,8 @@ export function practiceSet(host, { ids, key, title, label, onExit, all = false,
     const from = S().qa?.[key] || 0;
     const available = [...ids.slice(from), ...ids.slice(0, from)].filter((id) => canAsk(id));
     const seen = new Set();
-    const chunk = () => available.filter((id) => !seen.has(id) && canAsk(id)).slice(0, 10);
-    return session(host, { queue: chunk(), mode: "learn", title, label, intro, onExit, seen,
-      count: { base: 0, total: available.length }, inLesson,
+    return session(host, { queue: available, mode: "learn", title, label, intro, onExit, seen, inLesson,
       onAnswer: (id) => { (S().qa ||= {})[key] = (ids.indexOf(id) + 1) % ids.length; save(); },
-      more: chunk, finishedAll: () => seen.size === available.length });
+      finishedAll: () => seen.size === available.length });
   }
 }

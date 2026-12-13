@@ -1509,9 +1509,13 @@ a.tool-row > span:first-child { min-width: 0; }
 .quiz .qhead.in-lesson { margin-bottom: 14px; }
 @media (max-width: 760px) { .quiz-in-lesson { margin-top: 16px; } .quiz .qhead.in-lesson { margin-bottom: 12px; } }
 /* Knowledge Check stats line */
-.kc-stat { font: 500 13px/1.5 var(--mono); letter-spacing: .06em; color: var(--ink2); margin-bottom: 0; }
+.kc-stat { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 22px; font: 500 13px/1.5 var(--mono); letter-spacing: .06em; color: var(--ink2); margin-bottom: 0; }
 .kc-stat b { color: var(--ink); font-weight: 600; }
-.kc-dot { margin: 0 8px; color: var(--ink3); }
+.kc-stat > span { white-space: nowrap; }
+@media(max-width:520px) {
+  .kc-stat { gap: 4px 14px; font-size: 12px; letter-spacing: .025em; }
+  .kc-stat ~ .cp-btns > .btn { width: 100%; justify-content: center; }
+}
 /* Course rows: pages + questions line, Knowledge Check and Stage Check pills */
 .lrow { border-bottom: 1px solid var(--line); }
 .lrow > .row { border-bottom: 0; padding-bottom: 12px; }

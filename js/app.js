@@ -1,15 +1,15 @@
-import { whenUnlocked } from "./gate.js?v=79c50f1534";
-import { initPopovers } from "./core/rich.js?v=79c50f1534";
-import { destroyAll } from "./viz/index.js?v=79c50f1534";
-import * as pages from "./views/pages.js?v=79c50f1534";
-import { lessonView } from "./views/lesson.js?v=79c50f1534";
-import { figures } from "./views/figview.js?v=79c50f1534";
-import { oral } from "./views/oral.js?v=79c50f1534";
-import { acs } from "./views/acs.js?v=79c50f1534";
-import { accidents } from "./views/accidents.js?v=79c50f1534";
-import { ktest } from "./views/ktest.js?v=79c50f1534";
-import { procedures } from "./views/procedures.js?v=79c50f1534";
-import { flightLab } from "./views/flight.js?v=79c50f1534";
+import { whenUnlocked } from "./gate.js?v=aadb994bb5";
+import { initPopovers } from "./core/rich.js?v=aadb994bb5";
+import { destroyAll } from "./viz/index.js?v=aadb994bb5";
+import * as pages from "./views/pages.js?v=aadb994bb5";
+import { lessonView } from "./views/lesson.js?v=aadb994bb5";
+import { figures } from "./views/figview.js?v=aadb994bb5";
+import { oral } from "./views/oral.js?v=aadb994bb5";
+import { acs } from "./views/acs.js?v=aadb994bb5";
+import { accidents } from "./views/accidents.js?v=aadb994bb5";
+import { ktest } from "./views/ktest.js?v=aadb994bb5";
+import { procedures } from "./views/procedures.js?v=aadb994bb5";
+import { flightLab } from "./views/flight.js?v=aadb994bb5";
 const main = document.getElementById("main");
 const VIZ_HOST = ".viz, .figv, .hero172";
 function blockVizSelect(e) { if (e.target && e.target.closest && e.target.closest(VIZ_HOST)) e.preventDefault(); }
@@ -18,7 +18,7 @@ document.addEventListener("contextmenu", blockVizSelect);
 let cleanup = [];
 function cockpit(mode){
   let closed=false, dispose;
-  import("./views/cockpit.js?v=79c50f1534").then(({mountCockpit})=>{
+  import("./views/cockpit.js?v=aadb994bb5").then(({mountCockpit})=>{
     if(!closed)dispose=mountCockpit(main,mode);
   }).catch(error=>{
     console.error(error);

@@ -45,7 +45,7 @@ const sum = await pg.evaluate(() => { const v = document.querySelector(".verdict
 ok(sum.h2 === "9 of 12 correct", "summary score: " + sum.h2);
 ok(/Certain 9\/12/.test(sum.cal), "calibration line: " + sum.cal);
 ok(sum.btns[0] && /^Keep going · 10 more$/.test(sum.btns[0][0]) && sum.btns[0][1], "Keep going · 10 more is the primary button: " + JSON.stringify(sum.btns));
-ok(sum.btns.some(([t]) => /^All available · \d+$/.test(t)) && sum.btns.some(([t]) => t === "Done"), "All N and Done buttons present");
+ok(sum.btns.some(([t]) => /^All \d+ in order$/.test(t)) && sum.btns.some(([t]) => t === "Done"), "All N and Done buttons present");
 ok(sum.miss === 3 && sum.your === 3 && sum.why === 3, "3 missed cards with your answer, the correct one and the explanation");
 if (shot) { await pg.evaluate(() => window.scrollTo(0, 0)); await pg.waitForTimeout(500); await pg.screenshot({ path: shot + "/qf_02_end_summary.png" }); }
 // ---- 2. Keep going: 10 new questions, none repeated
@@ -58,7 +58,7 @@ s = await state(); ok(more.every((id) => s.items[id].rw === 0), "Fairly sure ans
 // ---- 3. All N questions path remembers its place
 await pg.goto(BASE + "#/lesson/gl2"); await pg.waitForTimeout(900);
 for (let i = 0; i < 40 && !(await pg.locator("h2", { hasText: "Knowledge Check" }).count()); i++) { await pg.locator(".secnav .pg.next").click(); await pg.waitForTimeout(150); }
-const allBtn = pg.locator("button", { hasText: /^All available · \d+$/ }); ok(await allBtn.count() === 1, "lesson Wrap-up offers All N questions");
+const allBtn = pg.locator("button", { hasText: /^All \d+ in order$/ }); ok(await allBtn.count() === 1, "lesson Wrap-up offers All N questions");
 const N = +(await allBtn.textContent()).match(/\d+/)[0]; await allBtn.click(); await pg.waitForSelector(".qtext");
 let c2 = await cur(); ok(c2.counter === `Answered 0 / ${N}`, "All path counter: " + c2.counter);
 const ordered = [];
@@ -70,7 +70,7 @@ if (shot) { await pg.waitForTimeout(500); await pg.screenshot({ path: shot + "/q
 await pg.goto(BASE + "#/course");
 await pg.waitForSelector("#cq");
 await pg.goto(BASE + "#/lesson/gl2/wrap"); await pg.waitForSelector(".cp-btns");
-const resume = pg.locator("button", { hasText: `All available · ${N - 4}` }); ok(await resume.count() === 1, "All counts only available questions");
+const resume = pg.locator("button", { hasText: `All ${N - 4} in order` }); ok(await resume.count() === 1, "All counts only available questions");
 await resume.click(); await pg.waitForSelector(".qtext"); c2 = await cur();
 ok(c2.id === nextId && c2.counter === `Answered 0 / ${N - 4}`, "resumes at the next available question: " + c2.counter);
 ok(!(await pg.locator(".secnav").count()), "no lesson pager under a running session");
