@@ -1,14 +1,15 @@
+import { studyInfo } from "./studyhelp.js?v=45dd4e1758";
 // "Review blind spots": one flow that rereads the exact pages behind your open blind spots, then asks only those blind
 // spots. The 12-hour rule holds: a blind spot is asked only once its wait is over; the pages can be reread any time.
-import { h, esc, reviewTime } from "../core/util.js?v=aadb994bb5";
-import { canAsk, isBlind, nextReviewAt } from "../core/srs.js?v=aadb994bb5";
-import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/index.js?v=aadb994bb5";
-import { blindList } from "../core/progress.js?v=aadb994bb5";
-import { pagesOf } from "../core/flow.js?v=aadb994bb5";
-import { destroyAll } from "../viz/index.js?v=aadb994bb5";
-import { loadLesson, renderPage } from "./lesson.js?v=aadb994bb5";
-import { session } from "./quiz.js?v=aadb994bb5";
-import { progressMenu } from "./progmenu.js?v=aadb994bb5";
+import { h, esc, reviewTime } from "../core/util.js?v=45dd4e1758";
+import { canAsk, isBlind, nextReviewAt } from "../core/srs.js?v=45dd4e1758";
+import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/index.js?v=45dd4e1758";
+import { blindList } from "../core/progress.js?v=45dd4e1758";
+import { pagesOf } from "../core/flow.js?v=45dd4e1758";
+import { destroyAll } from "../viz/index.js?v=45dd4e1758";
+import { loadLesson, renderPage } from "./lesson.js?v=45dd4e1758";
+import { session } from "./quiz.js?v=45dd4e1758";
+import { progressMenu } from "./progmenu.js?v=45dd4e1758";
 const MAXP = 6;
 const lpos = (lid) => { const k = ORDER.indexOf(lid); if (k >= 0) return k * 100; const P = ORDER.find((o) => (LESSONS[o].includes || []).includes(lid)); return P ? ORDER.indexOf(P) * 100 + 50 : 9e4; };
 // Pages behind open blind spots, Certain misses first (up to 6 pages a sitting), shown in course order.
@@ -21,7 +22,7 @@ export function blindLesson(host, at) {
   const ids = pages.flatMap((x) => x.ids); let ready = [];
   const steps = [{ kind: "intro", label: "Overview" }, ...pages.map((x) => ({ kind: "page", x, label: x.page.title || x.page.label })), { kind: "quiz", label: "Blind spot questions" }];
   let cur = at === "quiz" ? steps.length - 1 : Math.max(0, Math.min(steps.length - 1, +at || 0)); let sess = null, dead = false;
-  const top = h("section", { class: "hero", style: "margin-bottom:0" }); top.innerHTML = `<span class="label">Lesson · your blind spots</span><h1>Review blind spots</h1>`; p.append(top);
+  const top = h("section", { class: "hero", style: "margin-bottom:0" }); top.innerHTML = `<span class="label">Lesson · your blind spots${studyInfo("blind")}</span><h1>Review blind spots</h1>`; p.append(top);
   if (!ids.length) { top.insertAdjacentHTML("beforeend", `<p>No blind spots right now. A question you miss lands here, with the page that teaches it, and comes back 12 hours later.</p><div class="btns mt"><a class="btn pri arrow" href="#/">Back to what to work on now</a></div>`); return { destroy() {} }; }
   const prog = progressMenu({ label: "Blind spot steps", listLabel: "All steps", onGo: (i) => go(i) }); p.append(prog.el); const body = h("div"); p.append(body);
   const go = (i) => { cur = i; history.replaceState(null, "", `#/blindspots/${steps[i].kind === "quiz" ? "quiz" : i}`); render(); window.scrollTo({ top: 0, left: 0, behavior: "instant" }); requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" })); };
@@ -36,7 +37,7 @@ export function blindLesson(host, at) {
   function render() {
     ready = ids.filter((id) => isBlind(id) && canAsk(id)); sess && sess.destroy && sess.destroy(); sess = null; destroyAll(); body.innerHTML = ""; mark();
     top.classList.toggle("compact", cur > 0); const sec = h("section", { class: "sec" }); body.append(sec); const s = steps[cur];
-    if (s.kind === "intro") { sec.innerHTML = `<p class="dim" style="font-size:18px;max-width:46rem">You have ${ids.length} blind spot${ids.length > 1 ? "s" : ""} on ${pages.length === 1 ? "one page" : `${pages.length} pages`}${allPages > pages.length ? ` (the first ${pages.length} of ${allPages}; the rest come next time)` : ""}. Reread the pages anytime. To clear a blind spot, answer correctly and mark Certain on two reviews in a row. A miss marked Certain takes three. ${esc(quizNote())}</p>
+    if (s.kind === "intro") { sec.innerHTML = `<p class="dim" style="font-size:18px;max-width:46rem">You have ${ids.length} blind spot${ids.length > 1 ? "s" : ""} on ${pages.length === 1 ? "one page" : `${pages.length} pages`}${allPages > pages.length ? ` (the first ${pages.length} of ${allPages}; the rest come next time)` : ""}. Reread the pages anytime. ${esc(quizNote())}</p>
       <div class="plist mt">${pages.map((x, i) => `<button type="button" class="prow" data-i="${i + 1}"><span class="n">${esc(LESSONS[x.lid].code)}</span><span class="t">${esc(x.page.title || x.page.label)}</span><span class="r"><span class="tag acc">Blind spot</span><span class="pr">${x.ids.length}</span></span></button>`).join("")}</div>`;
       sec.querySelectorAll(".prow").forEach((b) => (b.onclick = () => go(+b.dataset.i)));
       const bt = h("div", { class: "btns mt2 cp-btns" }); const a = h("button", { class: "btn pri arrow", type: "button", id: "bl-read" }, "Start reading"); a.onclick = () => go(1);

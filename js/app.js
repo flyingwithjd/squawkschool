@@ -1,15 +1,16 @@
-import { whenUnlocked } from "./gate.js?v=aadb994bb5";
-import { initPopovers } from "./core/rich.js?v=aadb994bb5";
-import { destroyAll } from "./viz/index.js?v=aadb994bb5";
-import * as pages from "./views/pages.js?v=aadb994bb5";
-import { lessonView } from "./views/lesson.js?v=aadb994bb5";
-import { figures } from "./views/figview.js?v=aadb994bb5";
-import { oral } from "./views/oral.js?v=aadb994bb5";
-import { acs } from "./views/acs.js?v=aadb994bb5";
-import { accidents } from "./views/accidents.js?v=aadb994bb5";
-import { ktest } from "./views/ktest.js?v=aadb994bb5";
-import { procedures } from "./views/procedures.js?v=aadb994bb5";
-import { flightLab } from "./views/flight.js?v=aadb994bb5";
+import { initStudyHelp } from "./views/studyhelp.js?v=45dd4e1758";
+import { whenUnlocked } from "./gate.js?v=45dd4e1758";
+import { initPopovers } from "./core/rich.js?v=45dd4e1758";
+import { destroyAll } from "./viz/index.js?v=45dd4e1758";
+import * as pages from "./views/pages.js?v=45dd4e1758";
+import { lessonView } from "./views/lesson.js?v=45dd4e1758";
+import { figures } from "./views/figview.js?v=45dd4e1758";
+import { oral } from "./views/oral.js?v=45dd4e1758";
+import { acs } from "./views/acs.js?v=45dd4e1758";
+import { accidents } from "./views/accidents.js?v=45dd4e1758";
+import { ktest } from "./views/ktest.js?v=45dd4e1758";
+import { procedures } from "./views/procedures.js?v=45dd4e1758";
+import { flightLab } from "./views/flight.js?v=45dd4e1758";
 const main = document.getElementById("main");
 const VIZ_HOST = ".viz, .figv, .hero172";
 function blockVizSelect(e) { if (e.target && e.target.closest && e.target.closest(VIZ_HOST)) e.preventDefault(); }
@@ -18,7 +19,7 @@ document.addEventListener("contextmenu", blockVizSelect);
 let cleanup = [];
 function cockpit(mode){
   let closed=false, dispose;
-  import("./views/cockpit.js?v=aadb994bb5").then(({mountCockpit})=>{
+  import("./views/cockpit.js?v=45dd4e1758").then(({mountCockpit})=>{
     if(!closed)dispose=mountCockpit(main,mode);
   }).catch(error=>{
     console.error(error);
@@ -74,6 +75,7 @@ route.sameLesson = (h) => (route.last || "").split("/").slice(0, 3).join("/") ==
 // the app handles scroll itself: without this, Back/Forward restores the old (often bottom) position after the new page renders
 try { history.scrollRestoration = "manual"; } catch (e) {}
 initPopovers();
+initStudyHelp(main);
 whenUnlocked(() => { addEventListener("hashchange", route); route(); }); // nothing renders until the entry gate is passed
 // Stale-cache guard: GitHub Pages lets a browser keep index.html for up to 10 minutes (longer for a home-screen app), so
 // a phone can keep running an old build. On load and whenever the tab comes back, fetch the page uncached and compare its

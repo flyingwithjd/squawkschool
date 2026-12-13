@@ -1,7 +1,7 @@
 // ATC light gun signals (AIM 4-3-13; 14 CFR 91.125). Pick where you are, tap a signal, read its meaning.
-import { frame, chips, svg, loop, FAINT, FAINT2, INK } from "./base.js?v=aadb994bb5";
-import { s, reduced } from "../core/util.js?v=aadb994bb5";
-import { T, sidePlane } from "./shapes.js?v=aadb994bb5";
+import { frame, chips, svg, loop, FAINT, FAINT2, INK } from "./base.js?v=45dd4e1758";
+import { s, reduced } from "../core/util.js?v=45dd4e1758";
+import { T, sidePlane } from "./shapes.js?v=45dd4e1758";
 const COL = { g: "#39D98A", r: "#FF4D4D", w: "#FFF7E0" };
 const SIG = {
   sg: ["Steady green", ["g"], "steady", "Cleared for takeoff", "Cleared to land"],
@@ -11,7 +11,7 @@ const SIG = {
   fw: ["Flashing white", ["w"], "flash", "Return to starting point on airport", "Not applicable"],
   rg: ["Alternating red and green", ["r", "g"], "alt", "Exercise extreme caution", "Exercise extreme caution"],
 };
-import { responsive, vb } from "./phone.js?v=aadb994bb5";
+import { responsive, vb } from "./phone.js?v=45dd4e1758";
 export const mount = responsive(build);
 function build(host, opts, P) {
   const F = frame(host, { cls: P ? "capin" : "", corners: { tl: "Light gun signals", tr: "AIM 4-3-13" } });

@@ -26,7 +26,28 @@ try {
     await page.waitForFunction(() => document.querySelector("main")?.innerText.trim().length > 10);
     await page.waitForTimeout(120);
   };
+  const dialog = page.getByRole("dialog");
+  async function checkHelp(container, match, dismiss = "Escape") {
+    const trigger = page.locator(container + " .study-info").first();
+    const before = page.url();
+    await trigger.click();
+    await dialog.waitFor();
+    const description = await dialog.innerText();
+    assert.match(description, match);
+    if (container === ".kc-stat") assert.match(description, /4 shared questions count under other units/);
+    assert.match(description, /2 scheduled reviews in a row/);
+    assert.match(description, /Certain takes 3 in a row/);
+    assert.match(description, /12 hours/);
+    assert.ok(await dialog.evaluate(d => d.scrollWidth <= d.clientWidth && d.offsetWidth <= innerWidth && d.offsetHeight <= innerHeight));
+    if (dismiss === "outside") await page.mouse.click(2, 2);
+    else if (dismiss === "button") await dialog.getByRole("button", { name: "Close" }).click();
+    else await page.keyboard.press(dismiss);
+    await dialog.waitFor({ state: "detached" });
+    assert.ok(await trigger.evaluate(b => b === document.activeElement));
+    assert.equal(page.url(), before);
+  }
   await go("course");
+  await checkHelp("#stage-1", /How readiness works/);
   await idle.goto(base + "#/course");
   await idle.waitForSelector("#cq");
   const { id, topic, text } = await page.evaluate(async () => {
@@ -47,7 +68,9 @@ try {
     return [...document.querySelectorAll(".choice")].findIndex(b => b.lastChild.textContent !== correct);
   }, id);
   await page.locator(".choice").nth(wrong).click();
+  await checkHelp(".conf", /quiz points/, "button");
   await page.locator(".conf .chip").last().click();
+  await checkHelp(".review-note", /0 \/ 3/);
   assert.match(await page.locator(".review-note").innerText(), /Blind spot.*3.*\nNext review in 12 hours/);
   const due = t + 12 * 3600000;
   await idle.waitForFunction(async id => {
@@ -55,7 +78,7 @@ try {
     return (await import("/js/core/srs.js?v=" + v)).isBlind(id);
   }, id);
   await idle.close();
-  await page.locator(".verdict button").click();
+  await page.locator(".verdict [data-primary]").click();
   assert.equal(await page.locator(".next-btns button").count(), 1);
   const setTime = ts => page.evaluate(t => sessionStorage.setItem("testTime", String(t)), ts);
   await setTime(t + 3 * 60000);
@@ -93,6 +116,18 @@ try {
   await page.waitForSelector(".cp-intro");
   assert.deepEqual(await buttons.allTextContents(), ["Continue reading"]);
   assert.match(await page.locator(".kc-stat").textContent(), /11 \/ 123 answered.*6 known for sure.*5%/);
+  await checkHelp(".kc-stat", /5%\s+6 of 123 known for sure/, "outside");
+  await page.locator(".prog-trig").click();
+  await checkHelp("#lready", /6 of 123/);
+  assert.ok(await page.locator(".prog-menu").isVisible(), "Escape only closes the dialog");
+  await page.locator(".prog-trig").click();
+  await go("");
+  await checkHelp("#ready-card", /Stage progress includes every unit/);
+  await checkHelp("#blind-card", /How to clear blind spots/, "button");
+  await page.locator("#blind-card .go").click();
+  await page.waitForURL("**/#/blindspots");
+  await checkHelp(".blind-lesson .hero", /Any miss opens a blind spot/);
+  await go("lesson/gl1/wrap");
   await setTime(due + 24 * 3600000);
   await page.reload();
   await page.waitForSelector(".cp-intro");

@@ -1,7 +1,7 @@
 // Mastery, readiness and blind-spot analytics, all derived from per-item SRS state.
-import { get, isBlind, nextReviewAt, level, isDue, recentAcc, readyW, blindIds, DAY } from "./srs.js?v=aadb994bb5";
-import { LESSONS, QUESTIONS, TOPICS, ORDER, item, lessonItems, secKey } from "../../data/index.js?v=aadb994bb5";
-import { S, migrate } from "./store.js?v=aadb994bb5";
+import { get, isBlind, nextReviewAt, level, isDue, recentAcc, readyW, blindIds, DAY } from "./srs.js?v=45dd4e1758";
+import { LESSONS, QUESTIONS, TOPICS, ORDER, item, lessonItems, secKey } from "../../data/index.js?v=45dd4e1758";
+import { S, migrate } from "./store.js?v=45dd4e1758";
 export const allIds = () => Object.keys(QUESTIONS);
 // ---------- Pages reached: a learner is only ever asked about a page they have opened ----------
 // A page is reached once it is opened in its lesson (lessons[id].read, kept since the first version) or, for progress saved
@@ -87,5 +87,6 @@ export const isKnown = (id) => !isBlind(id) && readyW(get(id)) === 1;
 // questions of units you've started (null before any). Readiness itself is unchanged (stats()).
 export function stageProgress(n) { const units = stageUnits(n); const ids = stageQIds(n); const studied = [...new Set(units.filter(startedL).flatMap((id) => lessonItems(id, { deep: false })))];
   let answered = 0, mastered = 0; for (const id of ids) { const it = get(id); if (it && it.n) answered++; if (isKnown(id)) mastered++; }
-  return { lessonsDone: units.filter((id) => lessonDone(id)).length, lessonsTotal: units.length, studiedReadiness: studied.length ? stats(studied).readiness : null, studiedTotal: studied.length,
+  const studiedStats = stats(studied);
+  return { lessonsDone: units.filter((id) => lessonDone(id)).length, lessonsTotal: units.length, studiedReadiness: studied.length ? studiedStats.readiness : null, studiedTotal: studied.length, studiedKnown: studiedStats.known,
     answered, mastered, total: ids.length, readiness: stats(ids).readiness }; }

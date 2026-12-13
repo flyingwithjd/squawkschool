@@ -1,5 +1,5 @@
-import { reduced } from "../core/util.js?v=aadb994bb5";
-import { heading } from "../core/circuit.js?v=aadb994bb5";
+import { reduced } from "../core/util.js?v=45dd4e1758";
+import { heading } from "../core/circuit.js?v=45dd4e1758";
 
 // Runway-up schematic. Each segment ends at the next decision point.
 // The airplane stays on the ramp side of the holding position through run-up.
