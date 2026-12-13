@@ -3,9 +3,13 @@
 // real-world slang ("nineteen one", "point niner", "wilco"), mandatory readbacks (AIM 4-4-7),
 // and returns a full item-by-item checklist for crisp retryable feedback.
 
-import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=491e7fe5cf";
-import {altitudeWords} from "./phraseology.js?v=491e7fe5cf";
-import { PHONETIC, speakRunway } from "./callsign.js?v=491e7fe5cf";
+import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=75b5d47c2b";
+import {altitudeWords} from "./phraseology.js?v=75b5d47c2b";
+import { AIRCRAFT_TYPES, DIGITS_TTS, PHONETIC, speakRunway } from "./callsign.js?v=75b5d47c2b";
+
+const aircraftNames=[...AIRCRAFT_TYPES.map(t=>t.id.toLowerCase()),"piper","bonanza"].join("|");
+const aircraftPrefix=new RegExp("\\b(?:"+aircraftNames+")\\b");
+const aircraftRegistration=new RegExp(aircraftPrefix.source+" \\d+[a-z]{0,2}\\b","g");
 
 const PHONETIC_TO_CHAR = {};
 for (const [ch, word] of Object.entries(PHONETIC)) {
@@ -396,6 +400,34 @@ export function interpretTransmission(text,spec,ctx) {
   return matchRadioPhrases(text,ctx);
 }
 
+// Editable choices for the pilot. These never enter normalization, grading
+// or the acoustic decoder. Keep both numbers audible in the review UI.
+export function transcriptEdits(text,spec){
+  if(/\b(?:negative|not|unable|never|no|correction|cancel)\b/i.test(text))return [];
+  const edits=[];
+  const keywords=(spec.keywords||[]).flatMap(k=>k.any||[]);
+  if(keywords.some(k=>/^\d+ miles /.test(k))){
+    const m=text.match(/\b(two|twelve) miles? (?=(?:north|south|east|west))/i);
+    if(m && !/\b(?:one|twenty|thirty) $/i.test(text.slice(0,m.index))){
+      edits.push({from:m[0].trim(),to:(m[1].toLowerCase()==="two"?"twelve":"two")+" miles"});
+    }
+  }
+  if(spec.altitude){
+    // Spoken digit groups like "three zero five zero" can be 3050 or
+    // a missegmented "three thousand five hundred". Never swap silently.
+    const m=text.match(/\b(\w+) zero (\w+) zero(?= (?:feet|with|information|inbound|request)|$)/i);
+    if(m){
+      const a=DIGITS_TTS.indexOf(m[1].toLowerCase()), b=DIGITS_TTS.indexOf(m[2].toLowerCase());
+      if(a>0 && b>0)edits.push({from:m[0],to:altitudeWords(a*1000+b*100)});
+    }
+  }
+  if(keywords.includes("direct")){
+    const m=text.match(/\bproceed (?:to|two) right\b(?! (?:base|downwind|traffic|turn|crosswind|heading))/i);
+    if(m)edits.push({from:m[0],to:"proceed direct"});
+  }
+  return edits;
+}
+
 /**
  * Evaluate a pilot transmission (from voice, typed text, or Tap-to-Build) against step expectations.
  * Returns { passed, perfect, needsReadback, checklist, missingCritical, missingStandard, polishTips, summary, score }.
@@ -481,6 +513,12 @@ export function evaluateTransmission(rawText, spec, ctx) {
       return;
     }
     let phrases = kw.any;
+    if(phrases.includes("cleared into bravo")){
+      phrases=[...phrases,"cleared bravo airspace","cleared the bravo airspace","cleared class bravo","cleared into the class bravo"];
+      if(/\b(?:negative|not|no|never|unable|cancelled|outside|without)\b/.test(norm.text))phrases=[];
+    }
+    if(phrases.includes("remain outside") && /\b(?:negative|not|no|never|unable|inside|without)\b/.test(norm.text))phrases=[];
+    if(phrases.includes("direct") && /\b(?:negative|not|never|unable|turn (?:left|right))\b/.test(norm.text))phrases=[];
     if (side.length) {
       // A pattern leg with a side: the side word is required ("right base", not just "base").
       phrases = kw.any.filter((p) => /\b(left|right)\b/i.test(p));
@@ -627,7 +665,7 @@ export function evaluateTransmission(rawText, spec, ctx) {
     // Exclude positions, traffic sequence and registrations from runway calls.
     const runwayText = assigned.replace(/\b\d+ (?:miles?|nm)\b/g,"")
       .replace(/\brunway number\b/g,"runway").replace(/\bnumber \d+\b/g,"")
-      .replace(/\b(?:skyhawk|cessna|archer|piper|november|cherokee|bonanza) \d+[a-z]{0,2}\b/g,"");
+      .replace(aircraftRegistration,"");
     // On a single strip, “runway three zero, right closed traffic” describes a turn.
     const numbered=/[lrc]$/i.test(spec.runway)?assigned:
       assigned.replace(/\b(?:left|right) (?:closed traffic|traffic|pattern|turn|crosswind|downwind|base)\b/g,"");
@@ -683,7 +721,7 @@ export function evaluateTransmission(rawText, spec, ctx) {
         checkItem(norm.text.includes(words.join(" ")),"Taxi route in order ("+spec.taxiways.join(" → ")+")",true,routeHint);
       }
       for (const tw of spec.taxiways) {
-        const beforeId=norm.text.split(/\b(?:skyhawk|cessna|archer|cherokee|warrior|november)\b/)[0];
+        const beforeId=norm.text.split(aircraftPrefix)[0];
         const route=spec.taxiCritical && beforeId.trim()?beforeId:norm.text;
         checkItem(matchesTaxiway({text:route},tw),"Taxiway "+(PHONETIC[tw] || tw),Boolean(spec.taxiCritical),routeHint);
       }

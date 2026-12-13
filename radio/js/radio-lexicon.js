@@ -1,4 +1,4 @@
-import {decodeRadioIntents} from "./radio-intent.js?v=491e7fe5cf";
+import {decodeRadioIntents} from "./radio-intent.js?v=75b5d47c2b";
 
 // Shared speech vocabulary. Choose by airport environment, never by the answer
 // key. Each row is a spoken phrase followed by its common dictation variants.
@@ -181,6 +181,11 @@ export function repairManeuverLinks(text){
 // and the pilot's own words to separate a clipped leg from a runway crossing.
 // In a mic test there is no aircraft state, so require an addressed pattern call.
 export function repairPilotSpeech(text,airborneCTAF){
+  // Collapse a partial first syllable followed by the complete word.
+  // Do this before the CTAF-only repairs and preserve any negation.
+  text=text.replace(/^\s*enter\s+(?=international (?:ground|tower|approach|departure)\b)/i,"")
+    .replace(/\b(remain(?:ing)?|stay(?:ing)?) out outside\b/gi,"$1 outside")
+    .replace(/\bcleared (?:to into|in to) (?=(?:the )?(?:class )?(?:bravo|charlie)\b)/gi,"cleared into ");
   text=repairManeuverLinks(text);
   if(airborneCTAF===false || /\b(?:ground|tower|taxi\w*|hold|holding|short|ramp|parking|via|cleared|crossing runway)\b/i.test(text))return text;
   if(airborneCTAF==null && !/\bfield traffic\b/i.test(text))return text;

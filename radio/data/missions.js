@@ -1,6 +1,6 @@
-import {cherokee,mooney,vision,visitors,localTraffic,trafficAt,pickTraffic} from "./traffic.js?v=491e7fe5cf";
-import {departureInfo,departureHandoff,approachCode,approachTransfer,approachCheckIn,towerAtis,afterLanding} from "./regional.js?v=491e7fe5cf";
-import {airspaceMissions,normalPattern,enroute} from "./airspace.js?v=491e7fe5cf";
+import {cherokee,mooney,vision,visitors,localTraffic,trafficAt,pickTraffic} from "./traffic.js?v=75b5d47c2b";
+import {departureInfo,departureHandoff,approachCode,approachTransfer,approachCheckIn,towerAtis,afterLanding} from "./regional.js?v=75b5d47c2b";
+import {airspaceMissions,normalPattern,enroute} from "./airspace.js?v=75b5d47c2b";
 // 9 Generic Aviation Radio Missions + Dynamic Random Flight Generator.
 // - 5 Towered Class C missions at KSQR (Squawk Regional, Squawk Regional ID)
 // - 4 Non-Towered CTAF missions at KSQF (Squawk Field Airport, Squawk Field ID — Right Traffic Rwy 30!)
@@ -12,7 +12,8 @@ import {
   speakRunway,
   speakFreq,
   speakAltimeter,
-} from "../js/callsign.js?v=491e7fe5cf";
+  spellString,
+} from "../js/callsign.js?v=75b5d47c2b";
 
 function wrongAtisWord(currentWord) {
   const pool = ["Alfa", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Kilo", "Mike", "Romeo", "Tango"];
@@ -20,14 +21,15 @@ function wrongAtisWord(currentWord) {
   return others[Math.floor(Math.random() * others.length)];
 }
 
-function buildAwosBroadcast(airport, w) {
-  const windSpoken = `${String(w.windDir).padStart(3, "0").split("").join(" ")} at ${w.windSpd}`;
+export function buildAwosBroadcast(airport, w) {
+  const windSpoken = `${spellString(String(w.windDir).padStart(3, "0"))} at ${spellString(w.windSpd)}`;
   const altSpoken = speakAltimeter(w.altimeter);
+  const temp = w.temp == null || w.dew == null ? "" : ` Temperature ${w.temp}, dew point ${w.dew}.`;
   return {
     role: "awos",
     speaker: `${airport.shortName} AWOS · ${airport.freqs.awos.freq}`,
-    text: `${airport.name} automated weather observation. Wind ${String(w.windDir).padStart(3, "0")} at ${w.windSpd}. Visibility 10, sky clear. Temperature ${w.temp}, dew point ${w.dew}. Altimeter ${w.altimeter}.`,
-    tts: `${airport.name} automated weather observation. Wind ${windSpoken}. Visibility one zero, sky clear. Altimeter ${altSpoken}.`,
+    text: `${airport.name} automated weather observation. Wind ${String(w.windDir).padStart(3, "0")} at ${w.windSpd}. Visibility 10, sky clear.${temp} Altimeter ${w.altimeter}.`,
+    tts: `${airport.name} automated weather observation. Wind ${windSpoken}. Visibility one zero, sky clear.${temp.replace(/\d+/g,n=>spellString(n))} Altimeter ${altSpoken}.`,
   };
 }
 

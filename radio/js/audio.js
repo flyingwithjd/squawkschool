@@ -1,4 +1,4 @@
-import {voiceParts,composeVoice,hasVoice} from "./voice-pack.js?v=491e7fe5cf";
+import {voiceParts,composeVoice,hasVoice} from "./voice-pack.js?v=75b5d47c2b";
 // VHF Radio Audio Engine for Squawk School Radio Trainer (v2 — Natural Multi-Voice).
 // Ranks browser voices to prefer Neural / Natural / Premium / Enhanced / Google / Apple Siri voices
 // and filters out robotic/novelty legacy voices. Spreads distinct voices across ATIS, Ground, Tower,
@@ -570,7 +570,9 @@ export function createRadioAudio() {
   return {
     unlock,
     setMicActive,
-    needsTap: () => appleMobile && !enabled && !muted,
+    // A direct flight link can start on a weather frequency before a
+    // gesture has unlocked audio, including in desktop Chrome.
+    needsTap: () => !enabled && !muted && (appleMobile || navigator.userActivation?.hasBeenActive===false),
     speak,
     stop,
     playKeyDown,

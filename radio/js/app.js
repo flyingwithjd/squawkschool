@@ -1,14 +1,14 @@
-import {assignControllers,controllers} from "./controller-voices.js?v=491e7fe5cf";
-import {liveFlight} from "./live-flight.js?v=491e7fe5cf";
-import {responseClock,missionFacts} from "./checkride.js?v=491e7fe5cf";
-import {pilotSpeech} from "./pilot-speech.js?v=491e7fe5cf";
-import {buildChoices,assemble} from "./build-call.js?v=491e7fe5cf";
-import {situations,drawSituation} from "../data/situations.js?v=491e7fe5cf";
-import {spokenExample,spokenPilotCall} from "./phraseology.js?v=491e7fe5cf";
-import {runwayPlan,runwayNumber} from "../data/runways.js?v=491e7fe5cf";
-import {localClips} from "./voice.js?v=491e7fe5cf";
-import {welcome,library,bindTraining} from "./training.js?v=491e7fe5cf";
-import {createMapScene} from "./map-scene.js?v=491e7fe5cf";
+import {assignControllers,controllers} from "./controller-voices.js?v=75b5d47c2b";
+import {liveFlight} from "./live-flight.js?v=75b5d47c2b";
+import {responseClock,missionFacts} from "./checkride.js?v=75b5d47c2b";
+import {pilotSpeech} from "./pilot-speech.js?v=75b5d47c2b";
+import {buildChoices,assemble} from "./build-call.js?v=75b5d47c2b";
+import {situations,drawSituation} from "../data/situations.js?v=75b5d47c2b";
+import {spokenExample,spokenPilotCall} from "./phraseology.js?v=75b5d47c2b";
+import {runwayPlan,runwayNumber} from "../data/runways.js?v=75b5d47c2b";
+import {localClips} from "./voice.js?v=75b5d47c2b";
+import {welcome,library,bindTraining} from "./training.js?v=75b5d47c2b";
+import {createMapScene} from "./map-scene.js?v=75b5d47c2b";
 // Squawk School Radio Trainer — v3 Full-Screen Glass Cockpit Controller.
 // Hub: Callsign setup, natural multi-voice selector, Random Flight Generator, smooth in-place filtering,
 //      and research-backed Real-World Slang Decoder.
@@ -16,17 +16,18 @@ import {createMapScene} from "./map-scene.js?v=491e7fe5cf";
 //      moving map (with magenta Direct-To line + Class D ring), floating ATC subtitle, and an ALWAYS-VISIBLE
 //      bottom thumb dock (Hold-to-Talk PTT, compact Tap-to-Build drawer, Type bar, Retry Call & Continue).
 
-import { whenUnlocked } from "../../js/gate.js?v=491e7fe5cf";
-import { esc } from "../../js/core/util.js?v=491e7fe5cf";
-import { createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=491e7fe5cf";
-import { journey,secondLeg,MISSION_CATALOG, pickAmbientChatter } from "../data/missions.js?v=491e7fe5cf";
-import { AIRCRAFT_TYPES, buildCallsign, randomTail, sanitizeTail } from "./callsign.js?v=491e7fe5cf";
-import {pilotVoices,validPilotVoice} from "./voice-pack.js?v=491e7fe5cf";
-import { createRadioAudio } from "./audio.js?v=491e7fe5cf";
-import { interpretTransmission,evaluateTransmission } from "./evaluator.js?v=491e7fe5cf";
-import { createAirportScene } from "./scene3d.js?v=491e7fe5cf";
-import { createAirportDiagram } from "./diagram.js?v=491e7fe5cf";
-import { termify, initTermPopovers } from "./terms.js?v=491e7fe5cf";
+import { whenUnlocked } from "../../js/gate.js?v=75b5d47c2b";
+import { esc } from "../../js/core/util.js?v=75b5d47c2b";
+import { createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=75b5d47c2b";
+import { journey,secondLeg,MISSION_CATALOG, pickAmbientChatter,buildAwosBroadcast } from "../data/missions.js?v=75b5d47c2b";
+import {towerAtis} from "../data/regional.js?v=75b5d47c2b";
+import { AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail } from "./callsign.js?v=75b5d47c2b";
+import {pilotVoices,validPilotVoice} from "./voice-pack.js?v=75b5d47c2b";
+import { createRadioAudio } from "./audio.js?v=75b5d47c2b";
+import { interpretTransmission,evaluateTransmission,transcriptEdits } from "./evaluator.js?v=75b5d47c2b";
+import { createAirportScene } from "./scene3d.js?v=75b5d47c2b";
+import { createAirportDiagram } from "./diagram.js?v=75b5d47c2b";
+import { termify, initTermPopovers } from "./terms.js?v=75b5d47c2b";
 
 const STORE_KEY = "sqs.radio.v1";
 
@@ -86,10 +87,12 @@ function loadStore() {
     if (raw) {
       const parsed = JSON.parse(raw);
       const mode=["practice","checkride"].includes(parsed.mode)?parsed.mode:"learn";
+      const aircraft=radioAircraft(parsed);
       return {
         runways:{field:runwayNumber(parsed.runways?.field,30),tower:runwayNumber(parsed.runways?.tower,28)},
         tail: sanitizeTail(parsed.tail || "N172SP"),
-        type: parsed.type || "Skyhawk",
+        model: aircraft.model,
+        type: parsed.type==="November" || aircraft.names.includes(parsed.type) ? parsed.type : aircraft.names[0],
         realism: mode==="learn"?"guided":"real",
         inputMode: parsed.inputMode || "ptt", // "ptt" | "builder" | "type"
         filter: parsed.filter || "all",
@@ -105,7 +108,7 @@ function loadStore() {
   return {
     runways:{field:30,tower:28},
     tail: "N172SP",
-    type: "Skyhawk",
+    model: "c172", type: "Skyhawk",
     realism: "guided",
     inputMode: "ptt",
     filter: "all",
@@ -199,11 +202,13 @@ function renderHub() {
       ${welcome(store)}
       <div class="rd-setup">
         <section aria-label="Aircraft callsign">
-          <span class="label">Your aircraft callsign</span>
+          <label class="label" for="rd-aircraft">Your aircraft</label>
+          <select class="rd-cs-select" id="rd-aircraft">
+            ${RADIO_AIRCRAFT.map(a=>`<option value="${a.model}" ${a===radioAircraft(store)?"selected":""}>${esc(a.name)}</option>`).join("")}
+          </select>
+          <span class="label">Callsign</span>
           <div class="rd-cs-row">
-            <select class="rd-cs-select" id="rd-cs-type" aria-label="Aircraft type">
-              ${AIRCRAFT_TYPES.map((t) => `<option value="${esc(t.id)}" ${t.id === store.type ? "selected" : ""}>${esc(t.label)}</option>`).join("")}
-            </select>
+            <select class="rd-cs-select" id="rd-cs-type" aria-label="Callsign prefix"></select>
             <input class="rd-cs-input" id="rd-cs-tail" value="${esc(store.tail)}" maxlength="6" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Tail number" placeholder="N172SP">
             <button type="button" class="rd-cs-rand" id="rd-cs-rand">Random tail</button>
           </div>
@@ -290,7 +295,10 @@ function renderHub() {
     }
   }
   const preview=main.querySelector(".rd-airframe");
-  import("../../js/views/hero172.js?v=491e7fe5cf").then(m=>{if(preview.isConnected)m.mountHero172(preview,true)});
+  const aircraftSelect=main.querySelector("#rd-aircraft");
+  const stage=import("../../js/views/hero172.js?v=75b5d47c2b").then(m=>{
+    if(preview.isConnected)return m.mountHero172(preview,true,store.model);
+  });
   main.querySelector("#random-situation").onclick=()=>startRandomSituation();
   main.querySelectorAll("[data-situation]").forEach(b=>b.onclick=()=>{
     audio.unlock();
@@ -302,6 +310,11 @@ function renderHub() {
   const randBtn = main.querySelector("#rd-cs-rand");
   const previewEl = main.querySelector("#rd-cs-preview");
   const realismDesc = main.querySelector("#rd-realism-desc");
+  function refreshPrefixes(){
+    const {names}=radioAircraft(store);
+    typeSelect.replaceChildren(...AIRCRAFT_TYPES.filter(t=>!t.dropN || names.includes(t.id))
+      .map(t=>new Option(t.label,t.id,false,t.id===store.type)));
+  }
   function refreshCallsignPreview() {
     const c = buildCallsign(store.tail, store.type);
     main.querySelector("#profile").textContent=c.displayFull+" · "+store.mode;
@@ -373,6 +386,7 @@ function renderHub() {
     });
   }
 
+  refreshPrefixes();
   refreshCallsignPreview();
   refreshRealismDesc();
   renderMissionGrid();
@@ -390,6 +404,18 @@ function renderHub() {
     tailInput.value = store.tail;
     saveStore(store);
     refreshCallsignPreview();
+  });
+
+  aircraftSelect.addEventListener("change", () => {
+    audio.stop();
+    store.model=aircraftSelect.value;
+    store.type=radioAircraft(store).names[0];
+    saveStore(store);
+    refreshPrefixes();
+    refreshCallsignPreview();
+    stage.then(s=>{if(preview.isConnected)s?.setAircraft(store.model)});
+    const list=main.querySelector("#single-list");
+    if(!list.hidden)singles(list);
   });
 
   typeSelect.addEventListener("change", () => {
@@ -663,7 +689,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
 
   let scene3d;
   if (!store.light) {
-    try { scene3d=createAirportScene(canvasHost,airport,{...weather,lighting:store.lighting,haze:store.haze,lowWing:["Archer","Warrior","Cherokee"].includes(callsign.type)}); }
+    try { scene3d=createAirportScene(canvasHost,airport,{...weather,lighting:store.lighting,haze:store.haze,aircraft:store.model}); }
     catch (e) { showToast("3D unavailable. Switched to the airport map."); }
   }
   if (!scene3d) {
@@ -898,7 +924,9 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
       audio.stop();
       // If a student switches early and comes back, retain the original
       // instruction for Replay without broadcasting it on another channel.
-      if(state.lastAtc)state.lastChannel={freq:state.activeFreq,msg:state.lastAtc};
+      if(state.lastAtc && !["atis","awos"].includes(state.lastAtc.role)){
+        state.lastChannel={freq:state.activeFreq,msg:state.lastAtc};
+      }
       state.lastAtc=state.lastChannel?.freq===freq?state.lastChannel.msg:null;
       renderAtcPill();
     }
@@ -917,6 +945,12 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     const step = currentStep();
     if (step && step.kind === "listen" && airport.freqs[step.freqKey]?.freq === freq && step.broadcast) {
       receiveStep(step);
+    } else if (!quiet && step && !state.moving && !state.pttLive) {
+      // A student can copy weather on any flight, even one that starts
+      // directly on Ground or Approach. Never advance the lesson for this.
+      const station=getFreqKeyByFreq(freq);
+      if(station==="atis") playBroadcast(plan.scenario(towerAtis(weather,airport.name)).broadcast);
+      if(station==="awos") playBroadcast(buildAwosBroadcast(airport,weather));
     }
     renderDock();
   }
@@ -1219,6 +1253,11 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     if(localResult && !live && (localResult.confidence<0.65 || !res.passed) && !res.sayAgain){
       state.reviewVoice=true;
       state.voiceDraft=rawText;
+      const missed=res.checklist.filter(item=>!item.ok).map(item=>item.label);
+      state.voiceEdits=transcriptEdits(rawText,{
+        altitude:missed.some(label=>label.startsWith("Altitude")) && spec.altitude,
+        keywords:spec.keywords?.filter(k=>missed.includes(k.label))
+      });
       renderDock();
       return;
     }
@@ -1667,7 +1706,9 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
       html+=`<form class="fs-review-call" id="fs-type-form">
         <label for="fs-type-in">Is this what you said?</label>
         <textarea id="fs-type-in" rows="4" autocapitalize="off" autocorrect="off" spellcheck="false">${esc(state.voiceDraft)}</textarea>
-        <small>Check the transcript or record again. No score yet.</small>
+        ${state.voiceEdits?.length?`<small>Change only what you said differently. No score yet.</small>
+          <div class="fs-voice-edits">${state.voiceEdits.map(({from,to},i)=>`<button type="button" data-edit="${i}" aria-pressed="false">${esc(from)} → ${esc(to)}</button>`).join("")}</div>`:
+        "<small>Check the transcript or record again. No score yet.</small>"}
         <button type="submit" class="btn pri">Grade this call</button>
       </form>`;
     } else if (isComms && (inputMode === "type" || state.editHeard || (!guided && inputMode==="builder"))) {
@@ -1801,7 +1842,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     if(live && !recognizer.ready && inputMode==="type")controls?.remove();
     if(controls?.isConnected)actions.append(controls);
     panel.dataset.phase=step.kind;
-    panel.classList.toggle("has-feedback",!!state.feedback);
+    panel.classList.toggle("has-feedback",!!state.feedback || state.reviewVoice);
     panel.classList.toggle("moving",!!state.moving);
     flow.scrollTop=0;
     dockEl.querySelectorAll("details").forEach(d=>d.addEventListener("toggle",()=>{
@@ -1976,7 +2017,20 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
 
     const typeForm = dockEl.querySelector("#fs-type-form");
     if (typeForm) {
-      if(live)dockEl.querySelector("#fs-type-in").oninput=e=>state.voiceDraft=e.target.value;
+      const input=typeForm.querySelector("#fs-type-in");
+      if(live || state.reviewVoice)input.oninput=()=>state.voiceDraft=input.value;
+      for(const button of typeForm.querySelectorAll("[data-edit]")){
+        const {from,to}=state.voiceEdits[button.dataset.edit];
+        button.onclick=()=>{
+          const undo=button.getAttribute("aria-pressed")==="true";
+          const original=undo?to:from;
+          if(!input.value.includes(original)){input.focus();return}
+          input.value=input.value.replace(original,undo?from:to);
+          state.voiceDraft=input.value;
+          button.setAttribute("aria-pressed",String(!undo));
+          button.textContent=undo?from+" → "+to:"Undo · "+to;
+        };
+      }
       typeForm.addEventListener("submit", (e) => {
         e.preventDefault();
         audio.unlock();
@@ -2020,6 +2074,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
         state.clip=null;
 
         dockEl.querySelector(".fs-review-call")?.remove();
+        panel.classList.remove("has-feedback");
         state.reviewVoice=false;
         state.pttLive = true;
         state.voiceDraft = "";

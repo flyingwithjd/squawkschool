@@ -23,6 +23,7 @@ Kirsten MacDonald, University of Edinburgh, 2019. CC BY 4.0.
 https://doi.org/10.7488/ds/2645
 
 KOKORO
+ATIS and AWOS use Sarah with fixed-pitch vocoder processing.
 Kokoro-82M v1.0 by hexgrad, Apache 2.0
 https://huggingface.co/hexgrad/Kokoro-82M
 https://www.apache.org/licenses/LICENSE-2.0

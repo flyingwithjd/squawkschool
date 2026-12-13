@@ -1,9 +1,10 @@
-import {controllerClip} from "./controller-voices.js?v=491e7fe5cf";
-import {marius} from "../data/marius.js?v=491e7fe5cf";
-import {spellString} from "./callsign.js?v=491e7fe5cf";
-import {phrases} from "../data/phrases.js?v=491e7fe5cf";
-import {clipsByText} from "../data/natural.js?v=491e7fe5cf";
-import {trafficBanks,visitors} from "../data/traffic.js?v=491e7fe5cf";
+import {controllerClip} from "./controller-voices.js?v=75b5d47c2b";
+import {marius} from "../data/marius.js?v=75b5d47c2b";
+import {spellString} from "./callsign.js?v=75b5d47c2b";
+import {phrases} from "../data/phrases.js?v=75b5d47c2b";
+import {clipsByText} from "../data/natural.js?v=75b5d47c2b";
+import {weatherVoice} from "../data/weather-voice.js?v=75b5d47c2b";
+import {trafficBanks,visitors} from "../data/traffic.js?v=75b5d47c2b";
 
 export const pilotVoices = Object.freeze({
   pilot: "Heart", am_eric: "Eric", af_bella: "Bella", am_onyx: "Onyx"
@@ -17,6 +18,10 @@ export function validPilotVoice(id) {
 // callsign or an adjacent runway when one piece of a recording is unavailable.
 export function voiceParts(text,role,pilotVoice,controllerVoice) {
   const clean=text.toLowerCase().replace(/[,.!?:]/g," ").replace(/\s+/g," ").trim();
+  if(role==="atis" || role==="awos"){
+    const report=clean.replace(/\b\d+\b/g,n=>spellString(n).toLowerCase());
+    return matchLine(weatherVoice,report);
+  }
   // A fixed recording for a listening drill must never override the student's voice.
   if(role==="pilot")return matchLine(phrases[validPilotVoice(pilotVoice)],clean);
   if(["tower","approach","departure","ground"].includes(role)){

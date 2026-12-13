@@ -1,14 +1,15 @@
-import {controllers} from "./controller-voices.js?v=491e7fe5cf";
-import {validPilotVoice} from "./voice-pack.js?v=491e7fe5cf";
-import {horizon,rose} from "../../js/views/illustrations.js?v=491e7fe5cf";
-import {situations} from "../data/situations.js?v=491e7fe5cf";
-import {runwayPlan} from "../data/runways.js?v=491e7fe5cf";
-import { lessons } from "../data/decisions.js?v=491e7fe5cf";
-import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=491e7fe5cf";
-import { esc } from "../../js/core/util.js?v=491e7fe5cf";
-import { createAirportDiagram } from "./diagram.js?v=491e7fe5cf";
-import { createAirport } from "../data/airports.js?v=491e7fe5cf";
-import { MISSION_CATALOG } from "../data/missions.js?v=491e7fe5cf";
+import {controllers} from "./controller-voices.js?v=75b5d47c2b";
+import {validPilotVoice} from "./voice-pack.js?v=75b5d47c2b";
+import {buildCallsign} from "./callsign.js?v=75b5d47c2b";
+import {horizon,rose} from "../../js/views/illustrations.js?v=75b5d47c2b";
+import {situations} from "../data/situations.js?v=75b5d47c2b";
+import {runwayPlan} from "../data/runways.js?v=75b5d47c2b";
+import { lessons } from "../data/decisions.js?v=75b5d47c2b";
+import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=75b5d47c2b";
+import { esc } from "../../js/core/util.js?v=75b5d47c2b";
+import { createAirportDiagram } from "./diagram.js?v=75b5d47c2b";
+import { createAirport } from "../data/airports.js?v=75b5d47c2b";
+import { MISSION_CATALOG } from "../data/missions.js?v=75b5d47c2b";
 
 const ordered = [...MISSION_CATALOG].sort((a,b)=>a.order-b.order);
 const find = id=>ordered.find(m=>m.id===id);
@@ -215,7 +216,7 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
   const idleLabel=controllerName.textContent;
   let previews=[];
   let lastController;
-  function bindVoicePreview(button,role,text) {
+  function bindVoicePreview(button,role,example) {
     const label=button.getAttribute("aria-label");
     button.onclick=async()=>{
       if(button.dataset.playing){audio.stop();return}
@@ -239,6 +240,7 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
           lastController=controllerVoice;
           controllerName.textContent="ATC · "+controllers[controllerVoice];
         }
+        const text=example(buildCallsign(store.tail,store.type).fullTts);
         await audio.speak({text,role,controllerVoice,pilotVoice:store.pilotVoice,clean:store.clean,volume:store.radioVolume,speed:store.rate});
       } finally {
         if(role==="tower")controllerName.textContent=idleLabel;
@@ -248,8 +250,8 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
       }
     };
   }
-  bindVoicePreview(el("rd-voice-test"),"pilot","Squawk Field traffic, Skyhawk Five Seven Five Yankee, right downwind runway two one, Squawk Field.");
-  bindVoicePreview(el("natural-test"),"tower","Skyhawk five seven five Yankee, traffic on a two mile final. Report in sight.");
+  bindVoicePreview(el("rd-voice-test"),"pilot",call=>"Squawk Field traffic, "+call+", right downwind runway two one, Squawk Field.");
+  bindVoicePreview(el("natural-test"),"tower",call=>call+", traffic on a two mile final. Report in sight.");
   el("rate").onchange=e=>{store.rate=+e.target.value;save(store)};
   el("press").onchange=e=>{store.tap=e.target.value==="tap";save(store)};
   el("lighting").onchange=e=>{store.lighting=e.target.value;save(store)};

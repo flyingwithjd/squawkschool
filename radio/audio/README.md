@@ -4,9 +4,12 @@ Each flight draws distinct voices for Tower, Ground, Approach and Departure from
 
 All controllers share the phrase inventory in tools/radio-marius.mjs. Marius uses the original recording IDs. Every other clip uses the prefix `c1-<preset>-` and the same phrase ID. Change the prefix in the renderer and the client if the recording recipe changes. The browser fetches only the parts of the current call. Unavailable lines fall back to device speech.
 
+ATIS and AWOS share a separate automated voice. The `wx-*` fragments in [weather-voice.js](../data/weather-voice.js) cover station names, weather terms and digits. Each time you tune in, the trainer assembles the report using the flight's weather and runway plan. Keep the text and spoken report in sync when adding a new station and run `node tests/radio-weather.mjs` with the development server on port 8765.
+
 To regenerate, use FFmpeg and Python with pocket-tts==4.0.1 or kokoro-onnx in the corresponding environment. Set KOKORO_DIR to the folder holding model.onnx and voices.bin.
 
 ```sh
+python3 tools/render-radio-weather.py "$KOKORO_DIR"
 node tools/radio-marius.mjs > /tmp/marius-jobs.json
 python3 tools/render-radio-marius.py /tmp/marius-jobs.json
 for voice in bill_boerst george jane mary michael; do

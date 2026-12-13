@@ -98,7 +98,7 @@ try{
  const other=await p.context().newPage();
  other.setDefaultTimeout(19000);
  const watchDownloads=page=>page.on("request",r=>{
-   if(/(pilot|runtime|head-v3)\.bin$/.test(r.url()))assets.push(r.url());
+   if(/(pilot|runtime|head-v4)\.bin$/.test(r.url()))assets.push(r.url());
  });
  watchDownloads(other);
  await other.goto(url);
@@ -107,13 +107,13 @@ try{
  assert.equal(assets.filter(x=>x.endsWith("/pilot.bin")).length,1);
  assert.equal(assets.filter(x=>x.endsWith("/runtime.bin")).length,1);
  assert.equal(await other.evaluate(()=>window.stream===undefined && !window.browserCalls),true);
- const heads=()=>assets.filter(x=>x.endsWith("/head-v3.bin")).length;
+ const heads=()=>assets.filter(x=>x.endsWith("/head-v4.bin")).length;
  assert.equal(heads(),1);
  // Simulate a P2 installation. Only download the new vocabulary and classifier.
  await other.evaluate(async()=>{
    const c=await caches.open("sqs-pilot-p1");
    await c.put("./asr/p1/head-v2.bin",new Response(new Uint8Array(20)));
-   await c.delete("./asr/p1/head-v3.bin");
+   await c.delete("./asr/p1/head-v4.bin");
  });
  await other.reload();
  await other.waitForSelector(".rd-asr[data-phase=ready]");
@@ -123,7 +123,7 @@ try{
  // Reject an invalid cached classifier, then recover with a fresh download.
  await other.evaluate(async()=>{
    const c=await caches.open("sqs-pilot-p1");
-   await c.put("./asr/p1/head-v3.bin",new Response(new Uint8Array(20)));
+   await c.put("./asr/p1/head-v4.bin",new Response(new Uint8Array(20)));
  });
  await other.reload();
  await other.waitForSelector(".rd-asr[data-phase=error]");

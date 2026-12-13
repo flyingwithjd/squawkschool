@@ -46,7 +46,7 @@ body.in-sim #top {
 
 .rd-setup {
   display: grid;
-  grid-template-columns: 1.3fr 1fr;
+  grid-template-columns: minmax(0,1.3fr) minmax(0,1fr);
   gap: 1px;
   background: var(--line);
   border: 1px solid var(--line);
@@ -62,7 +62,7 @@ body.in-sim #top {
   gap: 13px;
 }
 @media (max-width: 860px) {
-  .rd-setup { grid-template-columns: 1fr; }
+  .rd-setup { grid-template-columns: minmax(0,1fr); }
 }
 
 .rd-cs-row { display: flex; flex-wrap: wrap; gap: 11px; align-items: stretch; }
@@ -81,6 +81,7 @@ body.in-sim #top {
 .rd-cs-input:focus { border-color: var(--acc); outline: none; }
 
 .rd-cs-select {
+  min-width:0;max-width:100%;
   min-height: 46px;
   padding: 0 12px;
   border-radius: 12px;
@@ -1459,6 +1460,7 @@ body.in-sim #top {
 .fs-console #fs-dock .fs-taxi-grid{position:static;box-shadow:none}
 @media(max-width:860px) and (orientation:portrait),(max-width:680px) and (min-height:535px){
   .fs-console:has(.fs-builder){max-height:64dvh}
+  .fs-console:has(.fs-review-call){max-height:min(74dvh,calc(100dvh - var(--bar) - 50px))}
   .fs-console:has(.fs-fb details[open]){max-height:60dvh}
 }
 .fs-console #fs-listen-next{white-space:normal;line-height:1.25;padding-inline:10px}
@@ -1537,9 +1539,13 @@ body.in-sim #top {
   .rd-asr[data-phase=ready] .rd-wave{align-self:center}
   .rd-asr[data-phase=ready] p{display:none}
 }
-.fs-review-call {display:grid;gap:10px;padding:14px;background:var(--panel);border:1px solid var(--line2);border-radius:12px}
+.fs-review-call {order:-2;display:grid;gap:10px;padding:14px;background:var(--panel);border:1px solid var(--line2);border-radius:12px}
 .fs-review-call label {font-weight:700}
 .fs-review-call small {color:var(--ink2)}
+.fs-console:has(.fs-review-call) .fs-cue{display:none}
+.fs-voice-edits{display:flex;flex-wrap:wrap;gap:6px}
+.fs-voice-edits button{min-height:42px;padding:7px 10px;font-size:14px;line-height:1.4;white-space:normal;text-align:left;border-radius:9px;border:1px solid var(--line2);color:var(--gold);background:var(--bg)}
+.fs-voice-edits button[aria-pressed=true]{border-color:var(--acc)}
 .fs-review-call textarea {resize:vertical;min-width:0;width:100%;padding:10px;line-height:1.5;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:8px}
 
 /* Coaching applies to every flight. Difficulty belongs to Random. */

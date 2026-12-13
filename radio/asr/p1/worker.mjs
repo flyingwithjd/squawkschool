@@ -3,7 +3,7 @@ import * as ort from './ort.wasm.bundle.min.mjs';
 import {rankWords,transcript} from './ctc.mjs?v=3';
 ort.env.wasm.numThreads=1;
 const files={
-  "head-v3.bin": {"size": 1328825, "sha256": "658c5e39ba650fac8d0c0ea0bac7b381a8dacddce19de8876bb73c339534f5af"},
+  "head-v4.bin": {"size": 1333737, "sha256": "08ebeacc556db7277315e44ebb536dd3756f031c53f216487f898157b80856a1"},
   "pilot.bin": {"size": 51919801, "sha256": "72b99ae941eeff8d1e872a215116eccdc0928227addd3443a9264f4cd7a51401"},
   "runtime.bin": {"size": 3086571, "sha256": "23948dae70173a7697c121249f4ebd05af83025a8775d3c294108136f144553f"}
 };
@@ -121,19 +121,19 @@ async function init(cachedOnly){
     return row;
   });
   ort.env.wasm.wasmBinary=await unpack('runtime.bin',cachedOnly);
-  const modelSize=68598651;
+  const modelSize=68603791;
   const bytes=new Uint8Array(modelSize);
   await unpack('pilot.bin',cachedOnly,bytes.subarray(0,68446507));
 
   // The vocabulary and the corresponding classifier share one verified
   // digest and cache key. The wider vocabulary changes the ONNX graph
   // length in its header. Everything between the header and head is P1.
-  const patch=await unpack('head-v3.bin',false);
+  const patch=await unpack('head-v4.bin',false);
   const headerSize=32, headOffset=67207444;
   const headerStart=4+new DataView(patch.buffer).getUint32(0,true);
   if(patch.length-headerStart-headerSize!==modelSize-headOffset)throw Error('Model mismatch');
   ({words,context}=JSON.parse(new TextDecoder().decode(patch.subarray(4,headerStart))));
-  if(words.length!==387 || words[0]!=='' ||
+  if(words.length!==392 || words[0]!=='' ||
      context.ids.length!==words.length || context.protected.length!==words.length){
     throw Error('Vocabulary mismatch');
   }

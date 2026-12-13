@@ -2,7 +2,7 @@ import {createRequire} from "module";
 import assert from "node:assert/strict";
 const {chromium}=createRequire(import.meta.url)("playwright-core");
 const b=await chromium.launch({executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),args:["--enable-unsafe-swiftshader"]});
-import {controllers,controllerClip} from "../radio/js/controller-voices.js";
+import {controllers} from "../radio/js/controller-voices.js";
 import {clipsByText} from "../radio/data/natural.js";
 import {pilotVoices,voiceParts} from "../radio/js/voice-pack.js";
 import {phrases} from "../radio/data/phrases.js";
@@ -40,7 +40,8 @@ try {
     const name=(await p.innerText("#controller-name")).split(" · ")[1];
     const voice=Object.keys(controllers).find(id=>controllers[id]===name);
     assert.ok(voice,name);
-    assert.ok(clips.some(u=>u.endsWith("/"+controllerClip(voice,"mfc426775cbfc")+".mp3")),voice);
+    const call=voiceParts("Skyhawk eight three one Foxtrot Whiskey","tower",undefined,voice);
+    assert.ok(call?.length && call.every(id=>clips.some(u=>u.endsWith("/"+id+".mp3"))),voice);
     previewed.add(voice);
     await p.click("#natural-test");
   }

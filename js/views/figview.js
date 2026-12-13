@@ -1,13 +1,13 @@
-import { findInGroups } from "./find.js?v=491e7fe5cf";
+import { findInGroups } from "./find.js?v=75b5d47c2b";
 // FAA figure viewer and the Figure practice pages (#/figures, #/figures/<n>).
 // The viewer is a native scroll box: at Fit the figure fills the box exactly, so a one-finger swipe scrolls the page; zoomed
 // in, the box scrolls in both directions and hands the swipe back to the page at its edges (no scroll trap). Two-finger pinch,
 // Ctrl+wheel, double-click/double-tap and the − / + / Fit buttons zoom about a point. Nothing animates: 0 frames when idle.
-import { h, esc } from "../core/util.js?v=491e7fe5cf";
-import { FIGS, GROUPS, SUPP, credit, figLink } from "../../data/figures.js?v=491e7fe5cf";
-import { QUESTIONS, LESSONS } from "../../data/index.js?v=491e7fe5cf";
-import { session } from "./quiz.js?v=491e7fe5cf";
-import { autoTerms } from "../core/rich.js?v=491e7fe5cf";
+import { h, esc } from "../core/util.js?v=75b5d47c2b";
+import { FIGS, GROUPS, SUPP, credit, figLink } from "../../data/figures.js?v=75b5d47c2b";
+import { QUESTIONS, LESSONS } from "../../data/index.js?v=75b5d47c2b";
+import { session } from "./quiz.js?v=75b5d47c2b";
+import { autoTerms } from "../core/rich.js?v=75b5d47c2b";
 const STEPS = [1, 1.5, 2, 3, 4, 6];
 export function figViewer(nums, { compact = false } = {}) {
   nums = [].concat(nums).filter((n) => FIGS[n]); const wrap = h("div", { class: "figv" + (compact ? " compact" : "") });

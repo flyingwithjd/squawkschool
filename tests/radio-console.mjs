@@ -19,6 +19,7 @@ try {
  for(const [width,height] of [[390,844],[320,568],[844,390],[768,1024],[1366,768]]){
    await p.setViewportSize({width,height});
    await p.goto("http://127.0.0.1:8765/radio/?flight=sqf-dep");
+   if(await p.isVisible("#fs-listen-next:text('Play call')"))await p.click("#fs-listen-next");
    await p.click("#fs-listen-next");
    await p.evaluate(()=>window.heard="squawkfield traffic skyhawk 575 Yankee taxiing to Runway 21 squat field");
    await p.locator("#fs-ptt-btn").click({delay:100});

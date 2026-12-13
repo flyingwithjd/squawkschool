@@ -1,7 +1,7 @@
 // Offline inventory for the local Kokoro voice pack. One speaker throughout a call.
 import {createHash} from "node:crypto";
 import {writeFileSync,existsSync} from "node:fs";
-import {speakRunway,buildCallsign,PHONETIC,DIGITS_TTS,AIRCRAFT_TYPES} from "../radio/js/callsign.js";
+import {speakRunway,buildCallsign,PHONETIC,DIGITS_TTS,AIRCRAFT_TYPES,RADIO_AIRCRAFT} from "../radio/js/callsign.js";
 import {altitudeWords} from "../radio/js/phraseology.js";
 import {ATIS_LETTERS,AIRPORTS} from "../radio/data/airports.js";
 
@@ -15,7 +15,10 @@ const runways=Array.from({length:36},(_,i)=>"runway "+speakRunway(i+1));
 const common=[...runways,...[...heights].map(altitudeWords),"right","left"];
 const positions=[...directions,"six miles","eight miles","ten miles","twelve miles","inbound right downwind","Squawk Field traffic","Squawk Field","full stop","right downwind","right base","final","clear of","on alfa"];
 const tails=[
-  ...["N172SP","N831FW","N575Y"].flatMap(t=>[buildCallsign(t).fullTts,buildCallsign(t).abbrevTts]),
+  ...RADIO_AIRCRAFT.flatMap(a=>["N172SP","N831FW","N575Y"].flatMap(t=>{
+    const cs=buildCallsign(t,a.names[0]);
+    return [cs.fullTts,cs.abbrevTts];
+  })),
   ...AIRCRAFT_TYPES.map(t=>t.short),...DIGITS_TTS,...Object.values(PHONETIC)
 ];
 function add(speaker,voice,phrases) {
@@ -31,7 +34,8 @@ function add(speaker,voice,phrases) {
 add("pilot","af_heart",[...common,...positions,...tails,...ATIS_LETTERS.map(a=>"with information "+a.word)]);
 add("control","am_fenrir",[...common,...tails]);
 for(const [role,voice,ids] of [
-  ["bonanza","am_michael",["Bonanza four four bravo","Bonanza eight eight bravo","three mile straight in","on alfa thanks for the spacing","Appreciate that Skyhawk Bonanza four four bravo over"]],
+  ["bonanza","am_michael",["Bonanza four four bravo","Bonanza eight eight bravo","three mile straight in","on alfa thanks for the spacing",
+    ...AIRCRAFT_TYPES.map(t=>"Appreciate that "+t.short+" Bonanza four four bravo over")]],
   ["skyhawk","af_kore",["Skyhawk five one two kilo","Skyhawk five zero niner kilo","yellow cub"]],
   ["cherokee","am_echo",["Cherokee four one two mike","Mooney seven seven x-ray"]]
 ]) add(role,voice,[...common,...positions,...ids,

@@ -1,8 +1,8 @@
 // Spatial disorientation (PHAK FAA-H-8083-25C ch 17; AIM 8-1-5): what the airplane is really doing beside what your
 // inner ear tells you, for four vestibular illusions, with the wrong reaction and the fix. Static scene.
-import { rearPlane, sidePlane } from "./shapes.js?v=491e7fe5cf";
-import { chips, row } from "./base.js?v=491e7fe5cf";
-import { pxScene, T, L, P, ACC, INK, GRAY } from "./kit.js?v=491e7fe5cf";
+import { rearPlane, sidePlane } from "./shapes.js?v=75b5d47c2b";
+import { chips, row } from "./base.js?v=75b5d47c2b";
+import { pxScene, T, L, P, ACC, INK, GRAY } from "./kit.js?v=75b5d47c2b";
 // view: "rear" (bank) or "side" (pitch). real/felt: angle in degrees (+ = right wing down, or nose up). note: small tag under the panel.
 const IL = {
   leans: { n: "The leans", view: "rear", real: 0, felt: -15, rn: "wings level", fn: "banked left",

@@ -1,10 +1,10 @@
-import {paceFlight,pathTools} from "./motion.js?v=491e7fe5cf";
-import {pavement} from "./pavement.js?v=491e7fe5cf";
-import {populateValley} from "./valley.js?v=491e7fe5cf";
+import {paceFlight,pathTools} from "./motion.js?v=75b5d47c2b";
+import {pavement} from "./pavement.js?v=75b5d47c2b";
+import {populateValley} from "./valley.js?v=75b5d47c2b";
 // One follow camera tracks the student and nearby radio traffic.
 import * as THREE from "three";
-import {trafficModel} from "../data/traffic.js?v=491e7fe5cf";
-import { buildAircraftModel } from "./aircraft-models.js?v=491e7fe5cf";
+import {trafficModel} from "../data/traffic.js?v=75b5d47c2b";
+import { buildAircraftModel } from "./aircraft-models.js?v=75b5d47c2b";
 
 const BG = 0x0a0b0e;
 // Dusk palette (Squawk School Dark Ink). Fog colour = the horizon haze so the ground, the
@@ -1090,8 +1090,9 @@ export function createAirportScene(container, airport, weather = null) {
     ws.rotation.y = hdgToRotY(windBlowTo);
   });
 
-  // Player's upgraded high-poly shaded + wireframe Cessna 172S
-  const playerModel = buildAircraftModel(THREE, weather?.lowWing?"lowwing":"c172", glows, { isPlayer: true });
+  const playerKind=weather?.aircraft || (weather?.lowWing?"pa28":"c172");
+  const playerModel = buildAircraftModel(THREE,playerKind,glows,{isPlayer:true});
+  const spanScale=playerModel.span/8.7;
   const planeWrap = new THREE.Group();
   planeWrap.add(playerModel.root);
 
@@ -1121,7 +1122,7 @@ export function createAirportScene(container, airport, weather = null) {
     ctx.fillRect(61,14,17,100);
     ctx.fillRect(23,42,9,44);
   });
-  const shadow=new THREE.Mesh(new THREE.PlaneGeometry(11,11),
+  const shadow=new THREE.Mesh(new THREE.PlaneGeometry(11*spanScale,11*spanScale),
     new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));
   shadow.rotation.x=-Math.PI/2;
   scene.add(shadow);
@@ -1837,6 +1838,7 @@ export function createAirportScene(container, airport, weather = null) {
     beamMesh.material.opacity=.024*(1-smootherstep(state.y/9));
     beamMesh.visible=state.y<9;
     playerModel.pose({
+      altitude:state.y,extension:1-smootherstep((state.y-34)/8),
       prop: state.propAngle,
       wheel: state.wheelDist,
       wheelN: state.wheelDist,
@@ -1914,7 +1916,7 @@ export function createAirportScene(container, airport, weather = null) {
         ? (followYaw+clamp(angleDiffDeg(followYaw,desiredYaw),-yawStep,yawStep)+360)%360
         : desiredYaw;
       const axis=hdgToVec(followYaw);
-      const back=Math.max(18.8+5*climb,16/Math.max(.45,camera.aspect))+watchBlend*9;
+      const back=Math.max(18.8+5*climb,16/Math.max(.45,camera.aspect))*Math.max(.74,spanScale)+watchBlend*9;
       const tilt=.33+.25*pattern*phase+.05*climb;
       const lead=back*(.55-.18*pattern);
       targetCamPos.set(state.x-axis.x*back,state.y+1.2+back*tilt,state.z-axis.z*back);
@@ -2036,7 +2038,7 @@ export function createAirportScene(container, airport, weather = null) {
     setSpeakerFocusListener,
     getSpeakerFocus: () => speakerFocus,
     flashIncursion,
-    getState: () => ({ ...state }),
+    getState: () => ({ ...state,aircraft:playerKind }),
     setPaused(p) {
       paused = !!p;
       if (paused && rafId) { cancelAnimationFrame(rafId); rafId = null; }

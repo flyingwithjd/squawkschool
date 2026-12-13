@@ -18,14 +18,25 @@ export const DIGITS_TTS = [
   "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "niner",
 ];
 
-export const AIRCRAFT_TYPES = [
-  { id: "Skyhawk", label: "Skyhawk", short: "Skyhawk", dropN: true },
-  { id: "Cessna", label: "Cessna", short: "Cessna", dropN: true },
-  { id: "Archer", label: "Archer", short: "Archer", dropN: true },
-  { id: "Warrior", label: "Warrior", short: "Warrior", dropN: true },
-  { id: "Cherokee", label: "Cherokee", short: "Cherokee", dropN: true },
-  { id: "November", label: "November (N-number only)", short: "November", dropN: false },
+// The model controls the preview and flight. Its first radio name is the
+// default when switching aircraft. Keep older callsign choices on reload.
+export const RADIO_AIRCRAFT = [
+  {model:"c172", name:"Cessna 172S", names:["Skyhawk","Cessna"]},
+  {model:"sr22", name:"Cirrus SR22", names:["Cirrus"]},
+  {model:"pa28", name:"Piper PA-28", names:["Archer","Cherokee","Warrior"]},
+  {model:"da42", name:"Diamond DA42", names:["Twin Star"]},
+  {model:"sf50", name:"Cirrus Vision Jet", names:["Vision Jet"]},
+  {model:"s2c", name:"Pitts S-2C", names:["Pitts"]},
 ];
+export const AIRCRAFT_TYPES = [
+  ...RADIO_AIRCRAFT.flatMap(a=>a.names.map(id=>({id,label:id,short:id,dropN:true}))),
+  {id:"November",label:"November (N-number only)",short:"November",dropN:false},
+];
+
+export function radioAircraft({model,type}){
+  return RADIO_AIRCRAFT.find(a=>a.model===model)
+    || RADIO_AIRCRAFT.find(a=>a.names.includes(type)) || RADIO_AIRCRAFT[0];
+}
 
 const RANDOM_TAILS = [
   "N172SP", "N738KT", "N5241G", "N914CA", "N6082E", "N247JR",
