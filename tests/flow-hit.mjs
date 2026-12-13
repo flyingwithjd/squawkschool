@@ -4,7 +4,7 @@
 import { createRequire } from "module";
 const { chromium } = createRequire(import.meta.url)("playwright-core");
 const BASE = process.env.BASE || "http://127.0.0.1:8765/index.html";
-const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--no-sandbox"] });
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--enable-unsafe-swiftshader"] });
 
 const ROUTES = [
   ["#/lesson/gl1/ground", "start"],
@@ -45,6 +45,17 @@ async function showMode(p, mode) {
   }
 }
 
+// Learn taps inspect a bank, and a Practice miss zooms into a hint.
+async function fullPanel(p) {
+  await p.evaluate(async () => {
+    const sel=document.querySelector(".sf-tools select");
+    if(!sel||sel.value==="all")return;
+    sel.value="all";
+    sel.dispatchEvent(new Event("change"));
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  });
+}
+
 function auditFn() {
   const ov = (a, b) => a.x + a.w > b.x + 0.05 && b.x + b.w > a.x + 0.05 && a.y + a.h > b.y + 0.05 && b.y + b.h > a.y + 0.05;
   const svg = document.querySelector("svg.sf-panel");
@@ -65,7 +76,7 @@ function auditFn() {
   for (const g of svg.querySelectorAll(".sf-c")) {
     const id = g.getAttribute("data-id");
     if (!id) continue;
-    for (const el of g.querySelectorAll(".sf-hit")) {
+    for (const el of g.querySelectorAll(svg.closest(".sf-deck") ? "rect.sf-body" : ".sf-hit")) {
       hits.push({ id, x: +el.getAttribute("x"), y: +el.getAttribute("y"), w: +el.getAttribute("width"), h: +el.getAttribute("height") });
     }
     for (const el of g.querySelectorAll(".sf-body")) {
@@ -98,7 +109,7 @@ let fail = 0, ok = 0;
 const seenTap = new Set();
 for (const [w, h, vname] of VIEWS) {
   for (const pn of ["r", "g"]) {
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true });
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, reducedMotion: "reduce" });
     const p = await ctx.newPage();
     await p.addInitScript((pn) => { try { localStorage.setItem("sqs.access", "1"); localStorage.setItem("sqs.panel", pn); } catch {} }, pn);
     for (const [route, name] of ROUTES) {
@@ -117,6 +128,14 @@ for (const [w, h, vname] of VIEWS) {
           await Promise.allSettled(transitions.map(a => a.finished));
         });
         await showMode(p, mode);
+        // Embedded panels can start off-screen. Their renderer sleeps until
+        // intersection, so let the camera and its hit plane settle together.
+        await p.locator(".sf-viewport").evaluate(el=>el.scrollIntoView({block:"center"}));
+        await fullPanel(p);
+        await p.waitForFunction(()=> {
+          const box=document.querySelector(".sf-panel").viewBox.baseVal;
+          return box.width>=1559 && !document.querySelector(".sf-panel g[aria-hidden=true]");
+        },null,{timeout:4000});
         await arm(p);
         const m = await p.evaluate(auditFn);
         if (m.err) { fail++; console.log("FAIL", tag, m.err); continue; }
@@ -138,6 +157,7 @@ for (const [w, h, vname] of VIEWS) {
           const key = `${vname}:${pn}:${mode}:${body.id}:${tapAll ? name : "row"}`;
           if (seenTap.has(key)) continue;
           seenTap.add(key);
+          await fullPanel(p);
           await p.evaluate(({ x, y }) => {
             window.__hit = null;
             const nav = document.querySelector("nav.nav");

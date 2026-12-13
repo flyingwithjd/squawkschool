@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import * as T from "../vendor/three/build/three.module.js";
 import {buildPlane,FT_SPAN,FT_H,FT_LEN} from "../js/viz/c172-model.js";
 import {parked,readings,change,airframePose,drills,exteriorCamera,exteriorFov,exteriorPivot} from "../js/core/skyhawk.js";
+import {airframeTrace} from "../js/views/airframe-trace.js";
 import {station,stations,atPoint} from "../js/viz/flightdeck.js";
 for(const t of stations)assert.equal(atPoint(t.x,t.y),t.key);
 assert.equal(stations.length,new Set(stations.map(t=>t.key)).size);
 assert.deepEqual(station("alt").bay,"flight");
 let s=parked();
 assert.equal(readings(s).altitude,-100);
+assert.equal(readings({...s,ignition:"OFF"}).rpm,0);
 assert.equal(change(s,"dg",361).dg,1);
 assert.equal(change(s,"dg",-1).dg,359);
 assert.equal(change(s,"flaps",62).flaps,30);
@@ -37,6 +39,32 @@ for(const opts of [{},{exteriorOnly:true},{exteriorOnly:true,freeze:true}]){
     draws++;if(o.isMesh)faces+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;
   });
   if(opts.exteriorOnly)assert.ok(draws<=(opts.freeze?2:32));
+  if(opts.freeze){
+    const wire=plane.root.getObjectByProperty("isLineSegments",true);
+    const skin=plane.root.getObjectByProperty("isMesh",true);
+    const {position,color}=wire.geometry.attributes;
+    const points=position.array.slice(), ink=color.array.slice();
+    const draw=airframeTrace(plane.root);
+    const length=()=>{
+      const a=position.array;
+      let sum=0;
+      for(let i=0;i<a.length;i+=6)sum+=Math.hypot(a[i]-a[i+3],a[i+1]-a[i+4],a[i+2]-a[i+5]);
+      return sum;
+    };
+    const total=length();
+    draw(0);assert.equal(length(),0);assert.equal(skin.material.opacity,0);
+    let last=0;
+    for(const t of [.2,.4,.6,.8]){
+      draw(t);
+      const l=length();assert.ok(l>last&&l<total);
+      last=l;
+    }
+    draw(1);
+    assert.deepEqual(position.array,points);
+    assert.deepEqual(color.array,ink);
+    assert.equal(skin.material.transparent,false);
+    assert.equal(skin.material.opacity,1);
+  }
   if(!opts.exteriorOnly){
     for(const key of ["gear","engine","propeller","pitot","wing","trimtab","ailerons","elevator","fuel","struts","cowling"])assert.ok(plane.parts[key]);
     assert.ok(plane.parts.fuselage.subs.length>1);

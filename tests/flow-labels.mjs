@@ -1,8 +1,8 @@
 import { createRequire } from "module";
-const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html";
+const { chromium } = createRequire(import.meta.url)("playwright-core");
+const BASE = process.env.BASE || "http://127.0.0.1:8765/index.html";
 const PAD = 0.6;
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--no-sandbox"] });
 
 async function measure(p) {
   return p.evaluate((PAD) => {

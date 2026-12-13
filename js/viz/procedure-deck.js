@@ -1,0 +1,188 @@
+// Reuse Flight Lab's renderer. The target layer lives on the panel plane,
+// with native keyboard and touch controls for checks away from the panel.
+import {createDeck} from "./cockpit-scene.js?v=28fc2ff025";
+import {panelState,panelTargets,finishPanel} from "./flow-panel.js?v=28fc2ff025";
+import {readings} from "../core/skyhawk.js?v=28fc2ff025";
+import {s,h} from "../core/util.js?v=28fc2ff025";
+
+const areas={
+  all:["Full panel",750,263,1560,765],
+  flight:["Flight",419,214,530,436],
+  engine:["Engine",425,212,850,442],
+  gauges:["Oil & fuel",160,241,327,385],
+  tach:["Tachometer",738,162,263,255],
+  ann:["Annunciators",654,114,390,234],
+  radios:["Radios",969,219,404,461],
+  switches:["Switches",344,474,664,303],
+  master:["Ignition & master",194,484,354,269],
+  lights:["Lights",468,498,318,227],
+  power:["Power",904,507,554,240],
+  controls:["Yoke",418,390,513,359],
+  ap:["Autopilot",1305,493,390,235]
+};
+const glassAreas={
+  flight:["PFD",427,215,803,449],
+  engine:["Engine",944,217,323,373],
+  radios:["MFD",1140,217,709,425],
+  switches:["Switches",357,498,725,252],
+  master:["Ignition & master",214,484,411,269],
+  lights:["Lights",548,498,325,227],
+  power:["Power",935,510,492,230]
+};
+const cabin={
+  ckl:["Checklist","M6 4h12v17H6z M9 3h6v4H9z M9 11l2 2 4-4 M9 17h6"],
+  prop:["Prop area","M2 12a10 10 0 1 1 20 0 10 10 0 1 1-20 0 M12 12Q3 4 10 4L12 12Q21 20 14 20Z"],
+  seat:["Seat & belts","M7 6a2 2 0 1 0 0-4 2 2 0 1 0 0 4 M6 9l3 7h8l3 5 M2 10l4 10h8 M7 13l7-6"],
+  door:["Door","M4 21V4l12-2 4 8v11H4z M7 6l7-1 3 6H7z M14 15h3"],
+  fsel:["Fuel selector","M2 12a10 10 0 1 1 20 0 10 10 0 1 1-20 0 M12 5l-3 8h6l-3-8Z M12 13v5"],
+  fsh:["Fuel shutoff","M4 7h16v5H4z M10 12v7h4v-7 M4 4h16"]
+};
+const zone=id=>{
+  if(["tach","fuelq","oil","amm"].includes(id))return "engine";
+  if(["asi","att","tc","hdg","vsi","alt","stbyAlt","ann"].includes(id))return "flight";
+  if(["rad","mfd"].includes(id))return "radios";
+  if(["key","malt","mbat","avn","bus1","bus2","stby"].includes(id))return "master";
+  if(["bcn","land","taxi","nav","strb"].includes(id))return "lights";
+  if(["thr","mix","trim","flp"].includes(id))return "power";
+  return id==="ap"?"ap":id==="yoke"?"controls":id in cabin?"all":"switches";
+};
+export function procedureDeck(sw,svg,flow,hook,meta){
+  const viewport=h("div",{class:"sf-viewport"},svg);
+  const bar=h("div",{class:"sf-tools"}),extras=h("div",{class:"sf-extras"}),demo=h("div",{class:"sf-demo"});
+  const view=h("select",{"aria-label":"Cockpit view"});
+  const label=h("output",{class:"sf-indication","aria-label":"Cockpit status"});
+  const focus=h("button",{type:"button",class:"sf-focus"});
+  bar.append(h("label",{},view),focus,label);
+  sw.replaceChildren(viewport,bar,extras,demo);
+  let state,bay="all",targets={},glass=false,active=[],mode,views;
+  const nodes={};
+  function bank(id){
+    if(!glass){
+      if(id==="ann")return "ann";
+      if(zone(id)==="engine"&&active.length<4)return id==="tach"?"tach":"gauges";
+    }
+    return zone(id);
+  }
+  // The wheel projects over the switch labels when looking straight on.
+  const wheels=()=>bay==="controls"||bay==="all"&&
+    (mode==="practice"||!["lights","master","ap"].includes(zone(active[0])));
+  const renderer=createDeck(viewport,null,null,null,{
+    framing:b=>b==="engine"&&state.single?["Engine",189,223,322,371]:views?.[b]||areas.all,
+    wheels,
+    finish:(c,s,flat)=>finishPanel(c,s,flat,wheels()),
+    align(x,y,w,height){
+      svg.setAttribute("viewBox",[x-w/2,y-height/2,w,height].join(" "));
+      for(const [id,[left,top,width,ht]] of Object.entries(targets)){
+        const off=Math.abs(left+width/2-x)>w/2 || Math.abs(top+ht/2-y)>height/2;
+        const g=nodes[id];
+        if(g.getAttribute("tabindex")!==(off?"-1":"0")){
+          g.setAttribute("tabindex",off?"-1":"0");
+          g.setAttribute("aria-hidden",String(off));
+        }
+      }
+    }
+  });
+  function build(panel,steps){
+    glass=panel==="g";
+    targets=panelTargets(glass);
+    views={...areas,...(glass?glassAreas:{})};
+    if(glass){delete views.gauges;delete views.tach;delete views.ann}
+    view.replaceChildren(...Object.entries(views).map(([k,[name]])=>new Option(name,k)));
+    for(const id in nodes)delete nodes[id];
+    svg.replaceChildren();
+    extras.replaceChildren();
+    for(const group of glass?["MASTER","AVIONICS"]:["MASTER"])
+      s("desc",{class:"sf-lab"},svg).textContent=group;
+    for(const [id,[x,y,w,height]] of Object.entries(targets)){
+      const {label,name}=meta[id];
+      const g=s("g",{class:"sf-c",role:"button","aria-label":name,tabindex:0},svg);
+      s("title",{class:"sf-lab"},g).textContent=label;
+      s("rect",{x,y,width:w,height,rx:w===height?w/2:Math.min(9,w/8),class:"sf-body"},g);
+      nodes[id]=g;hook(g,id);
+    }
+    const used=new Set(steps.flatMap(x=>x.c));
+    for(const [id,[name,path]] of Object.entries(cabin)){
+      if(!used.has(id))continue;
+      const icon=s("svg",{"aria-hidden":"true",viewBox:"0 0 24 24"});
+      s("path",{d:path},icon);
+      const button=h("button",{type:"button",class:"sf-c","aria-label":meta[id].name},icon,name);
+      hook(button,id);extras.append(button);
+    }
+  }
+  function refresh(){
+    const outside=bay==="outside",r=readings(state);
+    view.value=bay;
+    viewport.dataset.view=bay;
+    const toggle=demo.querySelector(".sf-outside");
+    if(toggle)toggle.textContent=outside?"Inside":"Outside";
+    label.textContent=outside?"Drag to rotate":glass&&!state.master?
+      (state.standbyOn?"STBY BATT":"PFD off"):r.rpm.toLocaleString("en-US")+" RPM";
+    const canFocus=targets[active[0]];
+    focus.hidden=!canFocus&&bay==="all";
+    focus.textContent=bay!=="all"?"Full panel":"Zoom in";
+    renderer.update(state,null,bay);
+  }
+  function choose(b){
+    bay=b;
+    refresh();
+  }
+  view.onchange=()=>choose(view.value);
+  focus.onclick=()=>choose(bay==="all"?bank(active[0]):"all");
+  function runupTools(id){
+    demo.replaceChildren();demo.hidden=true;
+    if(flow!=="runup"||mode!=="learn")return;
+    if(id==="key"){
+      demo.hidden=false;
+      demo.append(h("span",{class:"label"},"Ignition"));
+      const positions=["R","BOTH","L"].map(k=>h("button",{type:"button","aria-pressed":k===state.ignition?"true":"false",onclick:()=>{
+        state={...state,ignition:k};
+        for(const b of positions)b.setAttribute("aria-pressed",String(b.textContent===k));
+        refresh();
+      }},k));
+      demo.append(...positions);
+    }
+    if(id==="yoke"&&renderer.webgl){
+      demo.hidden=false;
+      view.add(new Option("Outside","outside"));
+      const sliders=["Roll","Pitch"].map(title=>{
+        const input=h("input",{type:"range",min:-100,max:100,step:1,value:0,"aria-label":title,oninput:()=>{
+          state={...state,[title.toLowerCase()]:Number(input.value)};
+          if(bay!=="outside")bay="controls";
+          refresh();
+        }});
+        return h("label",{},title,input);
+      });
+      demo.append(...sliders,h("button",{type:"button",onclick:()=>{
+        state={...state,roll:0,pitch:0};demo.querySelectorAll("input").forEach(el=>el.value=0);refresh();
+      }},"Center"));
+      const toggle=h("button",{type:"button",class:"sf-outside",onclick:()=>choose(bay==="outside"?"controls":"outside")},"Outside");
+      demo.prepend(toggle);
+    }
+  }
+  function update(steps,index,currentMode,show){
+    mode=currentMode;
+    active=show;
+    view.querySelector('[value="outside"]')?.remove();
+    state=panelState(flow,glass,steps.slice(0,index));
+    if(glass){
+      targets=panelTargets(glass,state.single);
+      viewport.dataset.displays=state.single?(state.standbyOn||state.master?"pfd":"off"):"both";
+      for(const [id,[x,,width]] of Object.entries(targets)){
+        const rect=nodes[id].querySelector("rect");
+        rect.setAttribute("x",x);
+        rect.setAttribute("width",width);
+      }
+    }else delete viewport.dataset.displays;
+    for(const node of extras.children)node.hidden=mode==="learn"&&!show.includes(node.dataset.id);
+    extras.hidden=![...extras.children].some(node=>!node.hidden);
+    runupTools(show[0]);
+    // A practice answer stays unmarked until a miss or an explicit hint.
+    const compact=viewport.clientWidth<700;
+    bay=show.length&&(compact||mode==="practice")?bank(show[0]):"all";
+    refresh();
+  }
+  function inspect(id){
+    if(targets[id])choose(bay===bank(id)?"all":bank(id));
+  }
+  return {build,update,inspect,destroy:()=>renderer.destroy()};
+}

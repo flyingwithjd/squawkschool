@@ -1,6 +1,6 @@
 // The panel is one texture shared by the three-dimensional deck and the 2D
 // fallback. Hit targets and artwork use the same logical, top-left coordinates.
-import {readings,pressure,heading,frequency} from "../core/skyhawk.js?v=10c39e4b21";
+import {readings,pressure,heading,frequency} from "../core/skyhawk.js?v=28fc2ff025";
 export const W=1500,H=604;
 export const bays={
   all:["Panel",750,225,1570,873],
@@ -111,7 +111,7 @@ export function paintPanel(c,s,selection){
     arc(a(48),a(129),62,green);arc(a(129),a(163),62,gold);arc(a(40),a(85),57,ice,2.4);
     path([xy(a(163),51),xy(a(163),65)],"#ef6452",3);
     ticks(a(20),a(180),32,4,i=>20+i*5);
-    txt("AIRSPEED",0,-22,10);txt("KNOTS",0,22,10,muted);needle(a(r.ias));
+    txt("AIRSPEED",0,-22,10);txt("KNOTS",0,22,10,muted);needle(a(s.ias??r.ias));
   });
   dial("ai",()=>{
     c.save();c.beginPath();c.arc(0,0,61,0,2*pi);c.clip();
@@ -126,7 +126,8 @@ export function paintPanel(c,s,selection){
   dial("alt",()=>{
     ticks(0,360,50,5,i=>i/5%10);txt("ALT",0,-23,12);txt("FEET",0,24,9,muted);
     box(16,-8,43,16,"#162334",line);txt(pressure(s.baro),37,0,10,gold);
-    needle(r.altitude*.036,29,muted);needle(r.altitude*.36);
+    const altitude=s.altitude??r.altitude;
+    needle(altitude*.036,29,muted);needle(altitude*.36);
   });
   dial("tc",()=>{
     for(const d of [-110,-90,90,110])path([xy(d,50),xy(d,62)],ice,3);
@@ -145,7 +146,7 @@ export function paintPanel(c,s,selection){
       path([xy(a,i%5?56:50),xy(a,61)],ice,i%5?1:2);
       if(i%5===0)txt(Math.abs(i),...xy(a,42),11);
     }
-    txt("VERTICAL",2,-22,9);txt("FT / MIN",0,17,9,muted);txt("× 100",0,28,10);needle(-90+r.vsi*.08);
+    txt("VERTICAL",2,-22,9);txt("FT / MIN",0,17,9,muted);txt("× 100",0,28,10);needle(-90+(s.vsi??r.vsi)*.08);
   });
   dial("rpm",()=>{
     ticks(-140,140,35,5,i=>i);arc(28,60,62,green);arc(60,76,62,green,1.5);arc(74.5,77.5,61,"#fc6864",6);
@@ -185,14 +186,15 @@ export function paintPanel(c,s,selection){
   box(1120,62,342,294,"#192533",line,18);box(1236,84,112,22,dark,steel);
   txt("CESSNA",1291,201,24,muted);txt("S K Y H A W K    S P",1291,231,13,muted);
   for(const x of [1140,1442])for(const y of [86,334])screw(x,y);
-  txt("MAGNETOS",90,450,11);
+  txt(s.procedure?"IGNITION":"MAGNETOS",90,450,11);
   circle(90,509,35,dark,line,2);
   for(const [i,k] of ["R","L","BOTH"].entries())txt(k,90+(i-1)*36,468+(i!==1?11:0),11,k===s.ignition?gold:muted);
-  c.save();c.translate(90,509);c.rotate(rad(({R:-50,L:0,BOTH:50})[s.ignition]));
+  if(s.procedure)txt("OFF",46,511,10,s.ignition==="OFF"?gold:muted);
+  c.save();c.translate(90,509);c.rotate(rad(({OFF:-90,R:-50,L:0,BOTH:50})[s.ignition]));
   box(-6,-30,12,45,steel,ice);box(-4,-27,8,10,gold);c.restore();
   toggles.forEach(([key,name,label],i)=>{
     const {x,y}=station(key);
-    txt(label,x,y-43,11,s[key]?ice:muted);
+    txt(s.procedure&&key==="landing"?"LAND":label,x,y-43,11,s[key]?ice:muted);
     box(x-17,y-27,34,58,dark,steel);
     box(x-13,y+(s[key]?-23:-1),26,27,i<2?"#ac473c":s[key]?"#bacbdb":"#344659",line,3);
     path([[x-8,y+3],[x+8,y+3]],dark,2);

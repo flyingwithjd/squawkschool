@@ -35,7 +35,7 @@ export function change(s,key,value){
 export function readings(s){
   // Fixed field and compass references for this exercise. The barometric
   // change is the approximate near-sea-level 10 ft per .01 inHg.
-  const rpm=Math.max(0,Math.round(s.throttle*(s.mixture/100)**.24)-({R:80,L:100,BOTH:0})[s.ignition]);
+  const rpm=s.ignition==="OFF"?0:Math.max(0,Math.round(s.throttle*(s.mixture/100)**.24)-({R:80,L:100,BOTH:0})[s.ignition]);
   const powered=s.master, charging=powered&&s.alternator&&rpm>=900;
   const vacuum=rpm<800?0:Math.min(5.1,rpm/280);
   const load=5+3*s.nav+4*s.pump+9*s.pitot+4*s.landing+4*s.taxi+3*s.strobe+4*s.avionics;

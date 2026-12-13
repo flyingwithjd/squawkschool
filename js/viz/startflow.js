@@ -1,18 +1,12 @@
-// Flow trainer: one component for the cockpit flows and the walk-around. Each flow is a list of POH items grouped into a few
-// phases; the control (or walk-around station) for each item lights blue in order, with a dashed arrow from the last one.
-// Two modes in fixed positions:
-//   Learn    step through: the control lights up and each item says why;
-//   Practice tap the control for the next item (a miss names the phase, a second miss shows it).
-// Every flow ends with "flow, then verify with the printed checklist" (AFH 1, AC 120-71B 5.1.2).
-// Flows: start, bstart, runup, secure, walk, plus the in-flight normal-procedure set used on #/procedures
-// (takeoff, climb, cruise, descent, preland, landing, goaround, afterland).
-// Only the controls a flow uses are labeled and tappable; the rest of the panel is drawn faint for context.
-// Static: draws only on a tap (no animation loop). Sources: C172S POH 4 (round-gauge and NAV III), AFH 1 and 2, PHAK 2.
-import { frame, chips, row } from "./base.js?v=10c39e4b21";
-import { zoomer } from "./zoom.js?v=10c39e4b21";
-import { h, s, esc } from "../core/util.js?v=10c39e4b21";
-import { rich } from "../core/rich.js?v=10c39e4b21";
-import { DRILLS } from "./chairfly.js?v=10c39e4b21";
+// The lessons and procedure hub share the same Learn and Practice flows.
+// The walk-around uses a top view. The cockpit uses the Flight Lab deck.
+// Sources: C172S POH 4 (round-gauge and NAV III), AFH 1 and 2, PHAK 2.
+import { procedureDeck } from "./procedure-deck.js?v=28fc2ff025";
+import { frame, chips, row } from "./base.js?v=28fc2ff025";
+import { zoomer } from "./zoom.js?v=28fc2ff025";
+import { h, s, esc, reduced } from "../core/util.js?v=28fc2ff025";
+import { rich } from "../core/rich.js?v=28fc2ff025";
+import { DRILLS } from "./chairfly.js?v=28fc2ff025";
 const T = (attrs, str) => { const e = s("text", attrs); e.textContent = str; return e; };
 const LIGHTS = ["bcn", "land", "taxi", "nav", "strb"];
 const MASTER = ["malt", "mbat"];
@@ -51,11 +45,11 @@ const WHY = {
 };
 const START = {
   r: [["thr", 0, "thr"], ["mix", 0, "cut"], ["prop", 0, "prop"], [["malt", "mbat"], 0, "mst"], ["bcn", 0, "bcn"], ["pump", 1, "pon"], ["mix", 1, "prime"], ["pump", 1, "poff"], ["key", 2, "key"], ["mix", 2, "rich"], ["oil", 2, "oil"], ["nav", 3, "nav"], ["avn", 3, "avn"], ["rad", 3, "rad"], ["flp", 3, "flp"]],
-  g: [["thr", 0, "thr"], ["mix", 0, "cut"], ["stby", 0, "stby"], ["eng", 0, "eis"], ["prop", 0, "prop"], [["malt", "mbat"], 0, "mst"], ["bcn", 0, "bcn"], ["pump", 1, "pon"], ["mix", 1, "prime"], ["pump", 1, "poff"], ["key", 2, "key"], ["mix", 2, "rich"], ["oil", 2, "oil"], ["amm", 3, "amps"], ["nav", 3, "nav"], [["bus1", "bus2"], 3, "avn"]],
+  g: [["thr", 0, "thr"], ["mix", 0, "cut"], ["stby", 0, "stby"], [["eng", "ann"], 0, "eis"], ["prop", 0, "prop"], [["malt", "mbat"], 0, "mst"], ["bcn", 0, "bcn"], ["pump", 1, "pon"], ["mix", 1, "prime"], ["pump", 1, "poff"], ["key", 2, "key"], ["mix", 2, "rich"], ["oil", 2, "oil"], [["amm", "ann"], 3, "amps"], ["nav", 3, "nav"], [["bus1", "bus2"], 3, "avn"]],
 };
 const BSTART = {
-  r: [["ckl", "pre"], ["ckl", "brief"], ["seat", "seat"], ["brk", "brk"], ["cb", "cb"], [LIGHTS, "elec"], "AVN_PLACEHOLDER_AVOFF", ["fsel", "fsel"], ["fsh", "fsh"], ["cb", "acb"]],
-  g: [["ckl", "pre"], ["ckl", "brief"], ["seat", "seat"], ["brk", "brk"], ["cb", "cb"], [LIGHTS, "elec"], "AVN_PLACEHOLDER_AVOFF", ["fsel", "fsel"], ["fsh", "fsh"]],
+  r: [["ckl", "pre"], ["ckl", "brief"], ["seat", "seat"], ["brk", "brk"], ["cb", "cb"], [LIGHTS, "elec"], [AVN("r"), "avoff"], ["fsel", "fsel"], ["fsh", "fsh"], ["cb", "acb"]],
+  g: [["ckl", "pre"], ["ckl", "brief"], ["seat", "seat"], ["brk", "brk"], ["cb", "cb"], [LIGHTS, "elec"], [AVN("g"), "avoff"], ["fsel", "fsel"], ["fsh", "fsh"]],
 };
 const linkIgn = (t) => String(t).replace(/\bIgnition switch\b/g, "[[Ignition switch]]");
 const startSteps = (pn, shift) => START[pn].map(([c, p, w], k) => ({ c, p: p + shift, w: WHY[w], t: linkIgn((pn === "g" ? DRILLS.start.steps : DRILLS.start.r)[k]), prime: p === 1 }));
@@ -88,7 +82,7 @@ const FLOWS = {
       ST("door", 0, "Cabin doors: CLOSED and LOCKED", "A door that pops open on takeoff is loud and distracting. If it happens, fly the airplane first."),
       ST("yoke", 0, "Flight controls: FREE and CORRECT", "Full travel every way, and each surface moves the right way. It also catches a forgotten [[control lock]]."),
       ST("inst", 1, "Flight instruments (PFD): CHECK, no red X's", "A red X on the [[PFD]] means a sensor or display has failed."),
-      ST("alt", 1, "Altimeters (PFD and standby): SET; standby instruments: CHECK", "Both [[altimeters|altimeter]] set to the local setting should read close to field elevation."),
+      ST(["alt", "stbyAlt"], 1, "Altimeters (PFD and standby): SET; standby instruments: CHECK", "Both [[altimeters|altimeter]] set to the local setting should read close to field elevation."),
       ST("fuelq", 1, "Fuel quantity: CHECK", "The gauges should match what you saw in the tanks. The POH advises against flying with both in the yellow band."),
       ST("mix", 1, "Mixture: RICH", "Full rich for the run-up and takeoff at most airports; your POH covers leaning at high elevation."),
       ST("fsel", 1, "Fuel selector: SET BOTH", "Take off and land with the [[fuel selector]] on BOTH."),
@@ -208,7 +202,7 @@ const FLOWS = {
       ST("fsel", 1, "Fuel selector: BOTH", "Land with the [[fuel selector]] on BOTH."),
       ST("mix", 1, "Mixture: RICH", "Full rich for the go-around you might need."),
       ST(["land", "taxi"], 2, "Landing and taxi lights: ON", "The 172S before-landing item is both on (POH 4). In the pattern or enroute, the POH recommends the taxi light only, to save the landing light."),
-      ST(AVN(pn), 2, "Autopilot: OFF (if installed)", "Hand-fly the landing. If you have an autopilot, it comes off before short final (POH 4)."),
+      ST("ap", 2, "Autopilot: OFF (if installed)", "Hand-fly the landing. If you have an autopilot, it comes off before short final (POH 4)."),
     ],
     text: () => PRELAND_NOTE,
     src: () => "C172S POH 4 Before Landing · AFH 8, 9" },
@@ -240,34 +234,51 @@ const FLOWS = {
     text: () => AFTER_NOTE,
     src: () => "C172S POH 4 After Landing · AFH 2" },
 };
-// ---------- panel controls (viewBox 360 wide). Panel row labels on two lines (176 / 188), floor row on 254 / 266 ----------
 const CT = {
-  prop: { x: 180, y: 13, l: "PROP AREA", side: 1, n: "the propeller area" }, ckl: { x: 21, y: 12, l: "CHECKLIST", side: 1, n: "the checklist" },
-  ann: { x: 38, y: 20, l: "ANNUNCIATORS", top: 1, n: "the annunciator panel", hmin: 14 },
-  eng: { x: 38, y: 71, l: "ENGINE", ly: 124, n: "the engine gauges" }, inst: { x: 135, y: 72, l: "INSTRUMENTS", ly: 124, n: "the flight instruments" },
-  asi: { x: 95, y: 52, l: "AIRSPEED", ly: 124, n: "the airspeed indicator" }, att: { x: 135, y: 52, l: "ATTITUDE", ly: 124, n: "the attitude indicator" },
-  alt: { x: 175, y: 52, l: "ALTIMETER", ly: 124, n: "the altimeter" }, tc: { x: 95, y: 92, l: "TURN COORD", ly: 124, n: "the turn coordinator" },
-  hdg: { x: 135, y: 92, l: "HEADING", ly: 124, n: "the heading indicator" }, vsi: { x: 175, y: 92, l: "VSI", ly: 124, n: "the vertical speed indicator" },
-  tach: { x: 38, y: 43, l: "TACH", ly: 124, n: "the tachometer" }, oil: { x: 38, y: 61, l: "OIL PRESS", ly: 124, n: "the oil pressure gauge" },
-  fuelq: { x: 38, y: 79, l: "FUEL QTY", ly: 124, n: "the fuel quantity gauges" }, amm: { x: 38, y: 97, l: "AMMETER", ly: 124, n: "the ammeter" },
-  rad: { x: 250, y: 73, l: "RADIOS", ly: 124, n: "the radios" }, mfd: { x: 285, y: 75, l: "MFD", in: 1, n: "the MFD" },
-  key: { x: 22, y: 152, l: "IGNITION", ly: 176, n: "the ignition switch" },
-  malt: { x: 46, y: 152, l: "ALT", ly: 188, n: "the ALT half of the master switch" }, mbat: { x: 64, y: 152, l: "BAT", ly: 188, n: "the BAT half of the master switch" },
-  stby: { x: 82, y: 152, l: "STBY BATT", ly: 176, n: "the STBY BATT switch" }, pump: { x: 108, y: 152, l: "FUEL PUMP", ly: 188, n: "the fuel pump switch" },
-  bcn: { x: 130, y: 152, l: "BEACON", ly: 176, n: "the beacon switch" },
-  land: { x: 148, y: 152, l: "LAND", ly: 188, n: "the landing light switch" }, taxi: { x: 174, y: 152, l: "TAXI", ly: 188, n: "the taxi light switch" },
-  nav: { x: 188, y: 152, l: "NAV", ly: 176, n: "the nav light switch" }, strb: { x: 207, y: 152, l: "STROBE", ly: 188, n: "the strobe switch" },
-  avn: { x: 233, y: 152, l: "AVIONICS", ly: 176, n: "the avionics master switch" },
-  bus1: { x: 216, y: 152, l: "BUS 1", ly: 176, n: "avionics bus 1" }, bus2: { x: 252, y: 152, l: "BUS 2", ly: 176, n: "avionics bus 2" },
-  thr: { x: 262, y: 152, l: "THROTTLE", ly: 188, n: "the throttle" },
-  mix: { x: 296, y: 152, l: "MIXTURE", ly: 176, n: "the mixture" }, flp: { x: 336, y: 147, l: "FLAPS", ly: 188, n: "the flap lever" },
-  door: { x: 16, y: 222, l: "DOOR", ly: 254, n: "the door", floor: 1 }, seat: { x: 50, y: 222, l: "SEAT", ly: 266, n: "the seat and belts", floor: 1 },
-  brk: { x: 86, y: 224, l: "BRAKES", ly: 254, n: "the brakes", floor: 1 }, yoke: { x: 128, y: 220, l: "YOKE", ly: 266, n: "the yoke", floor: 1 },
-  trim: { x: 168, y: 222, l: "TRIM", ly: 254, n: "the trim wheel", floor: 1 }, fsel: { x: 204, y: 222, l: "FUEL SEL", ly: 266, n: "the fuel selector", floor: 1 },
-  fsh: { x: 240, y: 222, l: "SHUTOFF", ly: 254, n: "the fuel shutoff valve", floor: 1 }, cb: { x: 300, y: 222, l: "BREAKERS", ly: 266, n: "the circuit breakers", floor: 1 },
+  prop: {label:"PROP AREA",name:"the propeller area"},
+  ckl: {label:"CHECKLIST",name:"the checklist"},
+  ann: {label:"ANNUNCIATORS",name:"the annunciator panel"},
+  eng: {label:"ENGINE",name:"the engine gauges"},
+  inst: {label:"INSTRUMENTS",name:"the flight instruments"},
+  asi: {label:"AIRSPEED",name:"the airspeed indicator"},
+  att: {label:"ATTITUDE",name:"the attitude indicator"},
+  alt: {label:"ALTIMETER",name:"the altimeter"},
+  stbyAlt: {label:"STBY ALT",name:"the standby altimeter"},
+  tc: {label:"TURN COORD",name:"the turn coordinator"},
+  hdg: {label:"HEADING",name:"the heading indicator"},
+  vsi: {label:"VSI",name:"the vertical speed indicator"},
+  tach: {label:"TACH",name:"the tachometer"},
+  oil: {label:"OIL PRESS",name:"the oil pressure gauge"},
+  fuelq: {label:"FUEL QTY",name:"the fuel quantity gauges"},
+  amm: {label:"AMMETER",name:"the ammeter"},
+  rad: {label:"RADIOS",name:"the radios"},
+  mfd: {label:"MFD",name:"the MFD"},
+  key: {label:"IGNITION",name:"the ignition switch"},
+  malt: {label:"ALT",name:"the ALT half of the master switch"},
+  mbat: {label:"BAT",name:"the BAT half of the master switch"},
+  stby: {label:"STBY BATT",name:"the STBY BATT switch"},
+  pump: {label:"FUEL PUMP",name:"the fuel pump switch"},
+  bcn: {label:"BEACON",name:"the beacon switch"},
+  land: {label:"LAND",name:"the landing light switch"},
+  taxi: {label:"TAXI",name:"the taxi light switch"},
+  nav: {label:"NAV",name:"the nav light switch"},
+  strb: {label:"STROBE",name:"the strobe switch"},
+  avn: {label:"AVIONICS",name:"the avionics master switch"},
+  bus1: {label:"BUS 1",name:"avionics bus 1"},
+  bus2: {label:"BUS 2",name:"avionics bus 2"},
+  thr: {label:"THROTTLE",name:"the throttle"},
+  mix: {label:"MIXTURE",name:"the mixture"},
+  flp: {label:"FLAPS",name:"the flap lever"},
+  door: {label:"DOOR",name:"the door"},
+  seat: {label:"SEAT",name:"the seat and belts"},
+  brk: {label:"BRAKES",name:"the brakes"},
+  yoke: {label:"YOKE",name:"the yoke"},
+  trim: {label:"TRIM",name:"the trim wheel"},
+  fsel: {label:"FUEL SEL",name:"the fuel selector"},
+  fsh: {label:"SHUTOFF",name:"the fuel shutoff valve"},
+  cb: {label:"BREAKERS",name:"the circuit breakers"},
+  ap: {label:"AUTOPILOT",name:"the autopilot controls"}
 };
-const BASE = ["prop", "eng", "inst", "key", "malt", "mbat", "stby", "pump", "bcn", "land", "taxi", "nav", "strb", "avn", "bus1", "bus2", "thr", "mix", "flp", "rad", "mfd"];
-const FLOOR = ["door", "seat", "brk", "yoke", "trim", "fsel", "fsh", "cb"];
 // Registration points in the orthographic render from tools/render-skyhawk.mjs.
 // The leader ends on the airframe. Markers and text remain live SVG targets.
 const STN = {
@@ -284,69 +295,70 @@ const ids = (c) => (Array.isArray(c) ? c : [c]);
 const plain = (s) => String(s || "").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, "$1");
 const INST_PARTS = { r: ["asi", "att", "alt", "tc", "hdg", "vsi"], g: ["asi", "att", "alt", "hdg", "vsi"] };
 const ENG_PARTS = ["tach", "oil", "fuelq", "amm"];
-let panel = (() => { try { return localStorage.getItem("sqs.panel") === "g" ? "g" : "r"; } catch (e) { return "r"; } })();
+const preferredPanel = () => { try { return localStorage.getItem("sqs.panel") === "g" ? "g" : "r"; } catch (e) { return "r"; } };
 export function mount(host, opts = {}) {
   const FL = FLOWS[opts.flow] || FLOWS.start, PH = FL.ph, PHF = FL.phFull || FL.ph;
-  let mode = "learn", warm = false, i = 0, tries = 0, firstOk = 0, missed = [], t0 = 0, done = false;
-  const F = frame(host, { cls: "capin startflow ctrl-top" + (FL.walk ? " sf-walkflow" : ""), corners: {} }); F.root.insertBefore(F.ctrl, F.stage);
+  let panel = preferredPanel(), mode = "learn", warm = false, i = 0, tries = 0, firstOk = 0, missed = [], done = false;
+  const F = frame(host, { cls: "capin startflow ctrl-top" + (FL.walk ? " sf-walkflow" : " sf-deck"), corners: {} }); F.root.insertBefore(F.ctrl, F.stage);
   const wrap = h("div", { class: "sf-wrap" }); F.stage.append(wrap);
   const phases = h("div", { class: "sf-phases" + (PH.length > 4 ? " n5" : "") }); phases.style.gridTemplateColumns = `repeat(${PH.length}, 1fr)`;
   const pn = () => (FL.panels ? panel : "r");
   const allSteps = (p) => FL.steps(p);
-  const floor = !FL.walk && ["r", "g"].some((p) => allSteps(p).some((x) => ids(x.c).some((c) => CT[c].floor)));
-  const VH = FL.walk ? 252 : floor ? 272 : 196;
-  const svg = s("svg", { viewBox: `0 0 360 ${VH}`, class: "sf-panel", role: "group", "aria-label": FL.walk ? "Cessna 172S viewed from above with the walk-around stations" : "Simplified Cessna 172S instrument panel" });
+  const svg = s("svg", { viewBox: FL.walk ? "0 0 360 252" : "0 0 1500 604", class: "sf-panel", role: "group", "aria-label": FL.walk ? "Cessna 172S viewed from above with the walk-around stations" : "Cessna 172S cockpit controls" });
   const sw = h("div", { class: "sf-sw" }); sw.append(svg);
   const card = h("div", { class: "sf-card", "aria-live": "polite" }); const btns = h("div", { class: "sf-btns" }); wrap.append(phases, sw, card, btns);
-  // Phones: a "Zoom in" group (own row) fills the picture with one area; the same button or the "Full view" pill zooms back out. Opens at full view.
-  const Z = zoomer(svg, `0 0 360 ${VH}`), back = h("button", { type: "button", class: "zoom-back", "aria-label": "Zoom out to the full view" }, "Full view"); sw.append(back);
-  const mqP = window.matchMedia("(max-width: 600px)"); let zk = null, zChips = null; const zr = row(F.ctrl, "Zoom in"); zr.classList.add("sf-zoom");
-  const AREAS = (P) => FL.walk ? [["nose", "Nose", [180, 50, 190]], ["lw", "Left wing", [95, 90, 190]], ["rw", "Right wing", [265, 90, 190]], ["cab", "Cabin", [180, 115, 190]], ["tail", "Tail", [180, 192, 190]]]
-    : P === "g" ? [["eng", "Engine gauges", [215, 80, 170]], ["pfd", "Flight display", [122, 80, 170]], ["mfd", "MFD", [280, 80, 170]], ["swl", "Switches left", [100, 168, 200]], ["swr", "Switches right", [260, 168, 200]]].concat(floor ? [["fll", "Floor left", [100, 238, 200]], ["flr", "Floor right", [260, 238, 200]]] : [])
-    : [["eng", "Engine gauges", [60, 82, 170]], ["inst", "Flight instruments", [135, 82, 170]], ["rad", "Radios", [250, 82, 170]], ["swl", "Switches left", [100, 168, 200]], ["swr", "Switches right", [260, 168, 200]]].concat(floor ? [["fll", "Floor left", [100, 238, 200]], ["flr", "Floor right", [260, 238, 200]]] : []);
-  const zoomShow = (k) => { zk = k; zChips && zChips.set(k); back.classList.toggle("show", !!k); if (!k) { Z.reset(); return; } const a = AREAS(pn()).find((x) => x[0] === k); a && Z.to(a[2]); };
-  const buildZoom = () => { zr.querySelector(".chips")?.remove(); zChips = chips(zr, AREAS(pn()).map((a) => [a[0], a[1]]), null, (k) => zoomShow(k && k !== zk ? k : null), { label: "Zoom in", toggle: true }); };
-  back.addEventListener("click", () => zoomShow(null));
-  const mqz = () => { if (!mqP.matches && zk) zoomShow(null); }; mqP.addEventListener("change", mqz); F.on(() => mqP.removeEventListener("change", mqz));
+  const G = {};
+  const deck = FL.walk ? null : procedureDeck(sw,svg,opts.flow||"start",hook,CT);
+  if (deck) {
+    F.on(deck.destroy);
+    // A longer prompt or a new set of controls can push Next beneath
+    // the phone navigation. Only follow explicit step navigation.
+    const follow = () => btns.scrollIntoView({block:"nearest",behavior:reduced()?"instant":"smooth"});
+    btns.addEventListener("click", follow);
+    phases.addEventListener("click", e => { if (e.target.closest("button")) follow(); });
+  }
+  const Z = FL.walk ? zoomer(svg, "0 0 360 252") : null;
+  let zk=null,zoomShow;
+  if(FL.walk){
+    const areas=[["nose", "Nose", [180, 50, 190]], ["lw", "Left wing", [95, 90, 190]], ["rw", "Right wing", [265, 90, 190]], ["cab", "Cabin", [180, 115, 190]], ["tail", "Tail", [180, 192, 190]]];
+    const back=h("button",{type:"button",class:"zoom-back","aria-label":"Zoom out to the full view"},"Full view");
+    sw.append(back);
+    const zr=row(F.ctrl,"Zoom in");zr.classList.add("sf-zoom");
+    const zChips=chips(zr,areas.map(([k,name])=>[k,name]),null,k=>zoomShow(k),{label:"Zoom in",toggle:true});
+    zoomShow=k=>{
+      zk=k;zChips.set(k);back.classList.toggle("show",!!k);
+      if(k)Z.to(areas.find(a=>a[0]===k)[2]);else Z.reset();
+    };
+    back.onclick=()=>zoomShow(null);
+    const mq=matchMedia("(max-width:600px)"),resetZoom=()=>{if(!mq.matches&&zk)zoomShow(null)};
+    mq.addEventListener("change",resetZoom);F.on(()=>mq.removeEventListener("change",resetZoom));
+  }
   const list = () => allSteps(pn()).filter((x) => !(warm && x.prime));
   const expand = (c) => {
     const P = pn(), inst = INST_PARTS[P], eng = ENG_PARTS;
-    return ids(c).flatMap((id) => (id === "inst" ? inst : id === "eng" ? eng : [id]));
+    return ids(c).flatMap((id) => (id === "inst" ? inst : id === "eng" ? eng : P==="g"&&id==="rad" ? ["mfd"] : [id]));
   };
-  const pos = (id) => (FL.walk ? STN[id] : CT[id]);
-  const nameOf = (it) => it.n || ids(it.c).map((c) => (G[c] ? G[c].getAttribute("aria-label") : (FL.walk ? STN[c].l.toLowerCase() : CT[c].n))).join(" or ");
-  const G = {};   // control id -> <g>
+  const pos = (id) => STN[id];
+  const nameOf = (it) => it.n || ids(it.c).map((c) => (G[c] ? G[c].getAttribute("aria-label") : (FL.walk ? STN[c].l.toLowerCase() : CT[c].name))).join(" or ");
   function hook(g, id) { g.setAttribute("data-id", id);
-    g.addEventListener("click", () => tap(id)); g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(id); } }); G[id] = g; }
-  // Hit targets follow the visible body (and the label, if it is unambiguous), never the
-  // group's bbox. Including the label in getBBox made short words like STROBE sit under a
-  // later, wider neighbor such as AVIONICS. Padding is split at the midpoint of each gap.
+    g.addEventListener("click", () => tap(id)); if(g.tagName!=="BUTTON")g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(id); } }); G[id] = g; }
+  // Split hit padding between the walk-around markers and their labels.
   function boxOf(els) { let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
     for (const el of els) { const b = el.getBBox(); x1 = Math.min(x1, b.x); y1 = Math.min(y1, b.y); x2 = Math.max(x2, b.x + b.width); y2 = Math.max(y2, b.y + b.height); }
     return isFinite(x1) ? { x: x1, y: y1, w: x2 - x1, h: y2 - y1 } : null; }
   const ov = (a, b) => a.x + a.w > b.x + 0.05 && b.x + b.w > a.x + 0.05 && a.y + a.h > b.y + 0.05 && b.y + b.h > a.y + 0.05;
   const gap = (a, b, xy) => { const s = xy === "x" ? "w" : "h", a0 = a[xy], a1 = a[xy] + a[s], b0 = b[xy], b1 = b[xy] + b[s];
     return a1 <= b0 ? { mid: (a1 + b0) / 2, g: b0 - a1 } : b1 <= a0 ? { mid: (b1 + a0) / 2, g: a0 - b1 } : { mid: (a0 + a1 + b0 + b1) / 4, g: Math.max(a0, b0) - Math.min(a1, b1) }; };
-  function shrink(A, r, xy, m, aLow, past) {
+  function shrink(A, r, xy, m, aLow) {
     const s = xy === "x" ? "w" : "h", end = A[xy] + A[s];
-    const edge = past ? m : (aLow ? Math.max(m, r[xy] + r[s]) : Math.min(m, r[xy]));
+    const edge = aLow ? Math.max(m, r[xy] + r[s]) : Math.min(m, r[xy]);
     if (aLow) A[s] = Math.max(0.01, Math.min(end, edge) - A[xy]);
     else { A[xy] = Math.min(Math.max(A[xy], edge), end - 0.01); A[s] = Math.max(0.01, end - A[xy]); }
   }
-  const inside = (outer, inner) => { const ox = Math.min(outer.x + outer.w, inner.x + inner.w) - Math.max(outer.x, inner.x), oy = Math.min(outer.y + outer.h, inner.y + inner.h) - Math.max(outer.y, inner.y); const ia = inner.w * inner.h; return ia > 1 && ox > 0 && oy > 0 && ox * oy > 0.6 * ia; };
   function clipOne(A, aR, B, bR) {
     if (!ov(A, B)) return;
-    if (inside(aR, bR)) {   // A is the larger body; yield the strip the smaller control occupies (G1000 MFD vs engine column)
-      const l = bR.x - aR.x, rgt = aR.x + aR.w - (bR.x + bR.w), t = bR.y - aR.y, bo = aR.y + aR.h - (bR.y + bR.h);
-      const edge = Math.min(l, rgt, t, bo);
-      if (edge === l) shrink(A, aR, "x", Math.max(bR.x + bR.w, B.x + B.w), false, true);
-      else if (edge === rgt) shrink(A, aR, "x", Math.min(bR.x, B.x), true, true);
-      else if (edge === t) shrink(A, aR, "y", Math.max(bR.y + bR.h, B.y + B.h), false, true);
-      else shrink(A, aR, "y", Math.min(bR.y, B.y), true, true);
-      return;
-    }
     const gx = gap(aR, bR, "x"), gy = gap(aR, bR, "y"), aLowX = aR.x + aR.w / 2 <= bR.x + bR.w / 2, aLowY = aR.y + aR.h / 2 <= bR.y + bR.h / 2;
-    if (gx.g >= gy.g) shrink(A, aR, "x", gx.mid, aLowX, false); else shrink(A, aR, "y", gy.mid, aLowY, false);
+    if (gx.g >= gy.g) shrink(A, aR, "x", gx.mid, aLowX); else shrink(A, aR, "y", gy.mid, aLowY);
   }
   function placeHits() {
     const items = [];
@@ -355,7 +367,7 @@ export function mount(host, opts = {}) {
       g.querySelectorAll(".sf-hit").forEach((el) => el.remove());
       const body = boxOf([...g.querySelectorAll(".sf-body")]);
       if (!body) continue;
-      const pad = FL.walk ? 15 : 8, cx = body.x + body.w / 2, cy = body.y + body.h / 2;
+      const pad = 15, cx = body.x + body.w / 2, cy = body.y + body.h / 2;
       const hw = Math.max(28, body.w + pad * 2), hh = Math.max((pos(id) || {}).hmin || 32, body.h + pad * 2);
       const labs = [...g.querySelectorAll(".sf-lab")].map((el) => {
         const b = el.getBBox();
@@ -401,196 +413,57 @@ export function mount(host, opts = {}) {
       svg.append(g);hook(g,id);
     }
   }
-  function drawPanel() { const P = pn(), add = (el) => (svg.append(el), el), used = new Set(list().flatMap((x) => ids(x.c)));
-    const ln = (x1, y1, x2, y2, c = "sf-faint") => add(s("line", { x1, y1, x2, y2, class: c }));
-    const rc = (x, y, w, hh, c = "sf-faint", rx = 3) => s("rect", { x, y, width: w, height: hh, rx, class: c });
-    ln(4, 26, 356, 26, "sf-edge");   // glareshield
-    if (floor) { ln(4, 198, 356, 198, "sf-faint"); }
-    if (P === "g") { add(rc(182, 40, 16, 70)); }   // audio panel
-    CT.eng.x = P === "g" ? 220 : 38; CT.inst.x = P === "g" ? 122 : 135; CT.inst.y = P === "g" ? 75 : 72;
-    CT.inst.l = P === "g" ? "PFD" : "INSTRUMENTS"; CT.inst.in = P === "g" ? 1 : 0; CT.inst.ly = P === "g" ? 0 : 124; CT.key.l = "IGNITION"; CT.key.n = "the ignition switch";
-    CT.ann.top = P !== "g"; CT.ann.x = P === "g" ? 122 : 38; CT.ann.y = P === "g" ? 38 : 20; CT.ann.ly = P === "g" ? 28 : 0;
-    if (P === "g") {
-      Object.assign(CT.asi, { x: 79, y: 69 }); Object.assign(CT.att, { x: 119, y: 70 }); Object.assign(CT.alt, { x: 159, y: 65 });
-      Object.assign(CT.hdg, { x: 122, y: 106 }); Object.assign(CT.vsi, { x: 169, y: 66 });
-      Object.assign(CT.tach, { x: 220, y: 46 }); Object.assign(CT.oil, { x: 220, y: 64 }); Object.assign(CT.fuelq, { x: 220, y: 82 }); Object.assign(CT.amm, { x: 220, y: 100 });
-    } else {
-      Object.assign(CT.asi, { x: 95, y: 52 }); Object.assign(CT.att, { x: 135, y: 52 }); Object.assign(CT.alt, { x: 175, y: 52 });
-      Object.assign(CT.tc, { x: 95, y: 92 }); Object.assign(CT.hdg, { x: 135, y: 92 }); Object.assign(CT.vsi, { x: 175, y: 92 });
-      Object.assign(CT.tach, { x: 38, y: 43 }); Object.assign(CT.oil, { x: 38, y: 61 }); Object.assign(CT.fuelq, { x: 38, y: 79 }); Object.assign(CT.amm, { x: 38, y: 97 });
-    }
-    const D = {
-      prop: (g) => g.append(s("ellipse", { cx: 180, cy: 13, rx: 44, ry: 6, class: "sf-body" }), s("circle", { cx: 180, cy: 13, r: 3, class: "sf-body" })),
-      ckl: (g) => g.append(s("rect", { x: 14, y: 2, width: 14, height: 12, rx: 2, class: "sf-body" }), s("line", { x1: 17, y1: 6, x2: 25, y2: 6, class: "sf-mark" }), s("line", { x1: 17, y1: 10, x2: 25, y2: 10, class: "sf-mark" })),
-      ann: (g) => g.append(P === "g" ? s("rect", { x: 78, y: 34, width: 88, height: 8, rx: 1, class: "sf-body" }) : s("rect", { x: 14, y: 16, width: 48, height: 7, rx: 1, class: "sf-body" })),
-      inst: (g) => { if (P === "g") g.append(s("rect", { x: 70, y: 34, width: 104, height: 82, rx: 3, class: "sf-body" })); else for (const [x, y] of [[95, 52], [135, 52], [175, 52], [95, 92], [135, 92], [175, 92]]) g.append(s("circle", { cx: x, cy: y, r: 16, class: "sf-body" })); },
-      mfd: (g) => g.append(s("rect", { x: 206, y: 34, width: 112, height: 82, rx: 3, class: "sf-body" })),
-      eng: (g) => { if (P === "g") g.append(s("rect", { x: 208, y: 38, width: 24, height: 74, rx: 2, class: "sf-body" }), ...[50, 64, 78, 92].map((y) => s("line", { x1: 212, y1: y, x2: 228, y2: y, class: "sf-mark" })));
-        else g.append(...[36, 54, 72, 90].map((y) => s("rect", { x: 14, y, width: 48, height: 14, rx: 3, class: "sf-body" }))); },
-      asi: (g) => g.append(P === "g" ? s("rect", { x: 72, y: 42, width: 14, height: 54, rx: 1, class: "sf-body" }) : s("circle", { cx: 95, cy: 52, r: 16, class: "sf-body" })),
-      att: (g) => g.append(P === "g" ? s("rect", { x: 88, y: 44, width: 62, height: 52, rx: 2, class: "sf-body" }) : s("circle", { cx: 135, cy: 52, r: 16, class: "sf-body" })),
-      alt: (g) => g.append(P === "g" ? s("rect", { x: 152, y: 42, width: 14, height: 46, rx: 1, class: "sf-body" }) : s("circle", { cx: 175, cy: 52, r: 16, class: "sf-body" })),
-      tc: (g) => g.append(s("circle", { cx: 95, cy: 92, r: 16, class: "sf-body" })),
-      hdg: (g) => g.append(P === "g" ? s("rect", { x: 88, y: 100, width: 68, height: 12, rx: 1, class: "sf-body" }) : s("circle", { cx: 135, cy: 92, r: 16, class: "sf-body" })),
-      vsi: (g) => g.append(P === "g" ? s("rect", { x: 166, y: 48, width: 6, height: 36, rx: 1, class: "sf-body" }) : s("circle", { cx: 175, cy: 92, r: 16, class: "sf-body" })),
-      tach: (g) => g.append(P === "g" ? s("rect", { x: 208, y: 38, width: 24, height: 16, rx: 1, class: "sf-body" }) : s("rect", { x: 14, y: 36, width: 48, height: 14, rx: 3, class: "sf-body" })),
-      oil: (g) => g.append(P === "g" ? s("rect", { x: 208, y: 56, width: 24, height: 14, rx: 1, class: "sf-body" }) : s("rect", { x: 14, y: 54, width: 48, height: 14, rx: 3, class: "sf-body" })),
-      fuelq: (g) => g.append(P === "g" ? s("rect", { x: 208, y: 72, width: 24, height: 14, rx: 1, class: "sf-body" }) : s("rect", { x: 14, y: 72, width: 48, height: 14, rx: 3, class: "sf-body" })),
-      amm: (g) => g.append(P === "g" ? s("rect", { x: 208, y: 88, width: 24, height: 16, rx: 1, class: "sf-body" }) : s("rect", { x: 14, y: 90, width: 48, height: 14, rx: 3, class: "sf-body" })),
-      rad: (g) => g.append(...[34, 54, 74, 94].map((y) => s("rect", { x: 220, y, width: 60, height: 16, rx: 2, class: "sf-body" }))),
-      key: (g) => g.append(s("circle", { cx: 22, cy: 152, r: 10, class: "sf-body" }), s("line", { x1: 22, y1: 146, x2: 22, y2: 158, class: "sf-mark" })),
-      malt: (g) => g.append(s("rect", { x: 46, y: 141, width: 8, height: 22, rx: 2, class: "sf-body" })), mbat: (g) => g.append(s("rect", { x: 56, y: 141, width: 8, height: 22, rx: 2, class: "sf-body" })),
-      stby: (g) => g.append(s("rect", { x: 77, y: 142, width: 10, height: 20, rx: 2, class: "sf-body" })),
-      pump: (g) => g.append(s("rect", { x: 103, y: 142, width: 10, height: 20, rx: 2, class: "sf-body" })),
-      bcn: (g) => g.append(s("rect", { x: 125, y: 142, width: 10, height: 20, rx: 2, class: "sf-body" })),
-      land: (g) => g.append(s("rect", { x: 145, y: 142, width: 10, height: 20, rx: 2, class: "sf-body" })), taxi: (g) => g.append(s("rect", { x: 164, y: 142, width: 10, height: 20, rx: 2, class: "sf-body" })),
-      nav: (g) => g.append(s("rect", { x: 183, y: 142, width: 10, height: 20, rx: 2, class: "sf-body" })),
-      strb: (g) => g.append(s("rect", { x: 202, y: 142, width: 10, height: 20, rx: 2, class: "sf-body" })),
-      avn: (g) => g.append(s("rect", { x: 223, y: 141, width: 18, height: 22, rx: 2, class: "sf-body" })),
-      bus1: (g) => g.append(s("rect", { x: 223, y: 141, width: 9, height: 22, rx: 2, class: "sf-body" })),
-      bus2: (g) => g.append(s("rect", { x: 234, y: 141, width: 9, height: 22, rx: 2, class: "sf-body" })),
-      thr: (g) => g.append(s("line", { x1: 262, y1: 132, x2: 262, y2: 144, class: "sf-mark" }), s("circle", { cx: 262, cy: 152, r: 8, class: "sf-body" })),
-      mix: (g) => g.append(s("line", { x1: 296, y1: 132, x2: 296, y2: 144, class: "sf-mark" }), s("circle", { cx: 296, cy: 152, r: 8, class: "sf-body" }), s("circle", { cx: 296, cy: 152, r: 4, class: "sf-mark" })),
-      flp: (g) => g.append(s("rect", { x: 332, y: 128, width: 8, height: 36, rx: 3, class: "sf-mark" }), s("rect", { x: 326, y: 128, width: 20, height: 8, rx: 2, class: "sf-body" })),
-      door: (g) => g.append(s("rect", { x: 8, y: 206, width: 16, height: 32, rx: 3, class: "sf-body" }), s("line", { x1: 19, y1: 220, x2: 19, y2: 226, class: "sf-mark" })),
-      seat: (g) => g.append(s("rect", { x: 42, y: 204, width: 16, height: 18, rx: 3, class: "sf-body" }), s("rect", { x: 40, y: 224, width: 20, height: 12, rx: 3, class: "sf-body" })),
-      brk: (g) => g.append(s("rect", { x: 78, y: 214, width: 6, height: 22, rx: 2, class: "sf-body" }), s("rect", { x: 88, y: 214, width: 6, height: 22, rx: 2, class: "sf-body" })),
-      yoke: (g) => g.append(s("path", { d: "M112,212 L112,226 Q112,230 116,230 L140,230 Q144,230 144,226 L144,212", class: "sf-body", style: "fill:none" }), s("rect", { x: 125, y: 222, width: 6, height: 14, rx: 1, class: "sf-body" })),
-      trim: (g) => g.append(s("rect", { x: 163, y: 206, width: 10, height: 32, rx: 5, class: "sf-body" }), ...[214, 222, 230].map((y) => s("line", { x1: 165, y1: y, x2: 171, y2: y, class: "sf-mark" }))),
-      fsel: (g) => g.append(s("circle", { cx: 204, cy: 222, r: 11, class: "sf-body" }), s("line", { x1: 204, y1: 213, x2: 204, y2: 231, class: "sf-mark" })),
-      fsh: (g) => g.append(s("line", { x1: 240, y1: 214, x2: 240, y2: 230, class: "sf-mark" }), s("circle", { cx: 240, cy: 214, r: 6, class: "sf-body" })),
-      cb: (g) => { for (let r = 0; r < 2; r++) for (let k = 0; k < 5; k++) g.append(s("circle", { cx: 284 + k * 8, cy: 216 + r * 12, r: 3, class: "sf-body" })); },
-    };
-    const has = (id) => !((P === "r" && (id === "stby" || id === "mfd" || id === "bus1" || id === "bus2")) || (P === "g" && (id === "rad" || id === "tc" || id === "avn")));
-    const instP = INST_PARTS[P], engP = ENG_PARTS, practice = mode === "practice";
-    const instSplit = practice || used.has("inst") || instP.some((k) => used.has(k));
-    const engSplit = practice || used.has("eng") || engP.some((k) => used.has(k));
-    const usedDraw = new Set(used);
-    if (used.has("inst") || instSplit) instP.forEach((k) => { if (used.has("inst") || used.has(k) || practice) usedDraw.add(k); });
-    if (used.has("eng") || engSplit) engP.forEach((k) => { if (used.has("eng") || used.has(k) || practice) usedDraw.add(k); });
-    if (instSplit) { const g = s("g", { class: "sf-off" }); D.inst(g); svg.append(g); }
-    if (engSplit) { const g = s("g", { class: "sf-off" }); D.eng(g); svg.append(g); }
-    const skipGroup = (id) => (id === "inst" && instSplit) || (id === "eng" && engSplit);
-    const order = ["prop", "ckl", "inst", "mfd", "eng", "ann", "rad", "asi", "att", "alt", "tc", "hdg", "vsi", "tach", "oil", "fuelq", "amm", "key", "malt", "mbat", "stby", "pump", "bcn", "land", "taxi", "nav", "strb", "avn", "bus1", "bus2", "thr", "mix", "flp", ...FLOOR];
-    const isPart = (id) => instP.includes(id) || engP.includes(id);
-    const tightTop = practice || instSplit;
-    const partLab = (id) => (P === "g" ? {
-      asi: { x: 79, y: 124, l: "AIRSPEED" }, att: { x: 122, y: 78, l: "ATTITUDE" }, alt: { x: 159, y: 124, l: "ALTIMETER" },
-      hdg: { x: 122, y: 136, l: "HEADING" }, vsi: { x: 188, y: 124, l: "VSI" },
-      tach: { x: 220, y: 46, l: "TACH" }, oil: { x: 220, y: 64, l: "OIL" }, fuelq: { x: 220, y: 82, l: "FUEL" }, amm: { x: 220, y: 100, l: "AMPS" },
-    } : {
-      asi: { x: 90, y: 32, l: "AIRSPEED" }, att: { x: 135, y: 32, l: "ATTITUDE" }, alt: { x: 184, y: 32, l: "ALTIMETER" },
-      tc: { x: 108, y: 124, l: "TURN COORD", anchor: "end" }, hdg: { x: 140, y: 124, l: "HEADING" }, vsi: { x: 188, y: 124, l: "VSI" },
-      tach: { x: 38, y: 43, l: "TACH" }, oil: { x: 38, y: 61, l: "OIL" }, fuelq: { x: 38, y: 79, l: "FUEL" }, amm: { x: 38, y: 97, l: "AMPS" },
-    })[id];
-    // Eyebrow labels: checklist sits to the right of its icon; ANNUN sits in the open
-    // glare, never in the strip, under the icon, or on the G1000 PFD bezel.
-    const topLab = (id) => (P === "g" ? {
-      ckl: { x: 36, y: 10, l: "CHECKLIST", anchor: "start" }, ann: { x: 114, y: 22, l: "ANNUN" },
-    } : {
-      ckl: { x: 34, y: 10, l: "CHECKLIST", anchor: "start" }, ann: { x: 100, y: 10, l: "ANNUN", anchor: "start" },
-    })[id];
-    const addLab = (g, id, c, quiet) => {
-      const cls = "sf-lab" + (quiet ? " sf-qlab" : "") + (isPart(id) ? " sf-ilab" : "");
-      const pl = partLab(id) || topLab(id);
-      if (pl) { g.append(T(Object.assign({ x: pl.x, y: pl.y, class: cls }, pl.anchor ? { style: "text-anchor:" + pl.anchor } : {}), pl.l)); return; }
-      if (c.in) g.append(T({ x: c.x, y: 79, class: cls }, c.l));
-      else if (c.side) g.append(T({ x: c.x + (id === "prop" ? 52 : 13), y: c.y + 4, class: cls, style: "text-anchor:start" }, c.l));
-      else if (c.top) g.append(T({ x: 68, y: 23, class: cls, style: "text-anchor:start" }, c.l));
-      else {
-        const y0 = c.floor ? 240 : 165;
-        if (c.ly > 170) {
-          // Land the tick on the control's actual ink. A pair (LAND/TAXI, MASTER, etc.)
-          // gets a short bracket across both bodies so the line doesn't point at the gap.
-          let cx = c.x, left = c.x, right = c.x, multi = false;
-          const bodies = [...g.querySelectorAll(".sf-body")];
-          if (bodies.length) {
-            let x1 = Infinity, x2 = -Infinity;
-            for (const el of bodies) {
-              const b = el.getBBox();
-              x1 = Math.min(x1, b.x);
-              x2 = Math.max(x2, b.x + b.width);
-            }
-            if (isFinite(x1) && x2 > x1) { left = x1; right = x2; cx = (x1 + x2) / 2; multi = bodies.length > 1; }
-          }
-          if (multi) g.append(s("line", { x1: left, y1: y0, x2: right, y2: y0, class: "sf-tick sf-bracket" }));
-          g.append(s("line", { x1: cx, y1: y0, x2: cx, y2: c.ly - 9, class: "sf-tick" }));
-        }
-        g.append(T({ x: c.x, y: c.ly, class: cls }, c.l));
-      }
-    };
-    for (const id of order) {
-      if (!has(id) || skipGroup(id) || (FLOOR.includes(id) && !floor)) continue;
-      const needed = usedDraw.has(id);
-      if (!needed && !practice) {
-        if (BASE.includes(id) || (floor && FLOOR.includes(id))) { const g = s("g", { class: "sf-off" }); D[id](g); svg.append(g); if (P === "g" && (id === "inst" || id === "mfd")) add(T({ x: CT[id].x, y: 79, class: "sf-dim" }, id === "inst" ? "PFD" : "MFD")); }
-        continue;
-      }
-      const c = CT[id], g = s("g", { class: "sf-c", tabindex: "0", role: "button", "aria-label": c.n }); D[id](g); svg.append(g);
-      addLab(g, id, c, practice && !needed);
-      hook(g, id);
-    }
-    // Panel legends from the 172S POH: the split rocker is labeled MASTER, with ALT and BAT
-    // on the two halves (POH 7). The G1000 avionics master is labeled AVIONICS over BUS 1 and 2.
-    const cap = (ids, x, y, lab) => {
-      const on = ids.some((id) => usedDraw.has(id) || (practice && has(id)));
-      if (!on) return;
-      const quiet = practice && !ids.some((id) => usedDraw.has(id));
-      svg.append(T({ x, y, class: "sf-lab" + (quiet ? " sf-qlab" : "") }, lab));
-    };
-    // Recessed bezels and scale marks only. This locator does not show
-    // live readings, and annotations must not intercept practice taps.
-    if(P==="r"){
-      const deco=add(s("g",{class:"sf-bezels","pointer-events":"none","aria-hidden":"true"}));
-      const ticks=Array.from({length:24},(_,i)=>{
-        const a=i*Math.PI/12;
-        const at=r=>[(r*Math.sin(a)).toFixed(2),(r*Math.cos(a)).toFixed(2)].join(" ");
-        return "M"+at(i%3?12.8:11.2)+"L"+at(14.25);
-      }).join("");
-      for(const x of [95,135,175])for(const y of [52,92]){
-        const dial=s("g",{transform:`translate(${x} ${y})`},deco);
-        s("circle",{r:14.5},dial);
-        s("path",{d:ticks},dial);
-      }
-      for(const y of [34,54,74,94]){
-        for(const cx of [226,274])s("circle",{cx,cy:y+8,r:2.8},deco);
-        s("rect",{x:232,y:y+3,width:36,height:10,rx:1},deco);
-      }
-    }
-    cap(["malt", "mbat"], 55, 136, "MASTER");
-    if (P === "g") cap(["bus1", "bus2"], 233, 136, "AVIONICS");
-    }
-  function drawAll() { svg.innerHTML = ""; for (const k in G) delete G[k];
-    if (FL.walk) drawWalk(); else drawPanel();
-    svg.append(s("line", { class: "sf-path", x1: 0, y1: 0, x2: 0, y2: 0, "marker-end": "url(#sfarr)", visibility: "hidden" }));
-    const defs = s("defs"); const m = s("marker", { id: "sfarr", viewBox: "0 0 8 8", refX: 7, refY: 4, markerWidth: 6, markerHeight: 6, orient: "auto" }); m.append(s("path", { d: "M0,0 L8,4 L0,8 z", class: "sf-arrhead" })); defs.append(m); svg.prepend(defs);
-    placeHits(); }
+  function drawAll(){
+    for(const k in G)delete G[k];
+    if(deck)deck.build(pn(),list());
+    else {svg.replaceChildren();drawWalk();placeHits()}
+  }
   const nb = (label, fn, cls = "btn") => { const b = h("button", { type: "button", class: cls }, label); b.onclick = fn; return b; };
-  function reset() { i = 0; tries = 0; firstOk = 0; missed = []; t0 = 0; done = false; drawAll(); if (zk) zoomShow(null); buildZoom(); fitCard(); render(); }
+  function reset() { i = 0; tries = 0; firstOk = 0; missed = []; done = false; drawAll(); if (zk) zoomShow(null); if(FL.walk)fitCard(); render(); }
+  function advance(previous){
+    i++;
+    done=i>=list().length;
+    render(previous);
+  }
   function tap(id) {
     if (done) return;
     const L=list();
     if (mode==="learn") {
       if(FL.walk){const index=L.findIndex(step=>step.c===id);if(index>=0){i=index;render()}}
+      else if(G[id]?.tagName==="BUTTON")advance();
+      else deck.inspect(id);
       return;
     }
-    const it=L[i]; if (!t0) t0 = performance.now();
-    if (expand(it.c).includes(id)) { if (!tries) firstOk++; else missed.push(it.t); tries = 0; i++; if (i >= L.length) done = true; render(it); return; }
-    tries++; const g = G[id]; if (g) { g.classList.remove("bad"); void g.getBBox(); g.classList.add("bad"); setTimeout(() => g.classList.remove("bad"), 450); }
+    const it=L[i];
+    if (expand(it.c).includes(id)) {
+      if (!tries) firstOk++; else missed.push(it.t);
+      tries = 0;
+      advance(it);
+      return;
+    }
+    tries++; const g = G[id]; if (g) { g.classList.remove("bad"); void g.getBoundingClientRect(); g.classList.add("bad"); setTimeout(() => g.classList.remove("bad"), 450); }
     render(null, tries); }
   const itemHtml = (it) => `<p class="sf-item">${rich(it.t)}</p>${it.k ? `<p class="sf-chk">${rich(it.k)}</p>` : ""}`;
   function render(justDone = null, tries2 = 0) { const L = list(), it = L[Math.min(i, L.length - 1)], prev = i > 0 ? L[i - 1] : null;
     svg.classList.remove("nolab"); svg.classList.toggle("nonum", mode !== "learn");
     phases.innerHTML = PH.map((p, k) => { const n = L.filter((x) => x.p === k).length, skip = FL.warm && warm && n === 0, cur = !done && it.p === k, past = done || (L.findIndex((x) => x.p === k) < i && !cur);
       return `<div class="sf-ph${cur ? " cur" : ""}${past && !skip ? " past" : ""}${skip ? " sf-skip" : ""}"><span class="sf-pn">${esc(p)}</span><span class="sf-pc">${skip ? "warm: skip" : n + (n === 1 ? " item" : " items")}</span></div>`; }).join("");
+    if(deck&&mode==="learn"){
+      [...phases.children].forEach((node,k)=>{
+        const index=L.findIndex(x=>x.p===k);
+        if(index<0)return;
+        const jump=nb("",()=>{i=index;done=false;render();phases.children[k].focus({preventScroll:true})},node.className);
+        jump.innerHTML=node.innerHTML;
+        jump.setAttribute("aria-label","Go to "+PHF[k]);
+        if(node.classList.contains("cur"))jump.setAttribute("aria-current","step");
+        node.replaceWith(jump);
+      });
+    }
     const show = !done && (mode === "learn" || (mode === "practice" && tries2 >= 1)) ? expand(it.c) : [];
     const was = !done && prev ? expand(prev.c) : [];
     for (const [id, g] of Object.entries(G)) { g.classList.toggle("on", show.includes(id)); if(FL.walk)g.setAttribute("aria-pressed",String(show.includes(id))); g.classList.toggle("was", was.includes(id) && !show.includes(id)); }
     if (zk && show.length && show.some((id) => { const q = pos(id), b = Z.box; return q && (q.x < b[0] + 4 || q.x > b[0] + b[2] - 4 || q.y < b[1] + 4 || q.y > b[1] + b[3] - 4); })) zoomShow(null);
-    const path = svg.querySelector(".sf-path"), a = prev && !Array.isArray(prev.c) && pos(prev.c), b = show.length === 1 && pos(show[0]);
-    if (!FL.walk && mode === "learn" && a && b && prev.c !== show[0]) { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), k = Math.min(14, d / 3);
-      path.setAttribute("x1", a.x + (dx / d) * k); path.setAttribute("y1", a.y + (dy / d) * k); path.setAttribute("x2", b.x - (dx / d) * k); path.setAttribute("y2", b.y - (dy / d) * k); path.setAttribute("visibility", "visible"); }
-    else path.setAttribute("visibility", "hidden");
+    if(deck)deck.update(L,i,mode,show);
     btns.innerHTML = "";   // card + buttons keep the same slots in every mode, so nothing jumps
     const unit = FL.walk ? "Station" : "Step";
     if (done) {
@@ -599,26 +472,30 @@ export function mount(host, opts = {}) {
       btns.append(nb("Again", reset, "btn pri"), nb(mode === "learn" ? "Practice it" : "Back to learn", () => { modeChips.set(nx); setMode(nx); }, "btn ghost")); return; }
     const head = `<span class="label">${unit} ${i + 1} of ${L.length} · ${esc(PHF[it.p])}</span>`;
     if (mode === "learn") { card.innerHTML = `${head}${itemHtml(it)}<p class="sf-why">${rich(it.w)}</p>`;
-      const back = nb("← Back", () => { if (i > 0) { i--; render(); } }, "btn ghost"); back.disabled = i === 0; btns.append(back, nb(i === L.length - 1 ? "Finish →" : "Next →", () => { i++; if (i >= L.length) { i = L.length; done = true; } render(); }, "btn pri")); return; }
-    const prompt = FL.walk ? "Tap that station on the airplane." : "Tap where you'd do this.";
+      const back = nb("← Back", () => { if (i > 0) { i--; render(); } }, "btn ghost");
+      back.disabled = i === 0;
+      btns.append(back, nb(i === L.length - 1 ? "Finish →" : "Next →", () => advance(), "btn pri"));
+      return;
+    }
+    const prompt = FL.walk ? "Tap that station on the airplane." : "Tap where you'd do this. Choose a view to zoom in.";
     const last = justDone ? `<p class="sf-ok">✓ ${rich(justDone.t)}</p><p class="sf-why">${rich(justDone.w)}</p>` : "";
-    const hint = tries2 >= 1 ? `<p class="sf-why">Not that one. It's ${esc(nameOf(it))}, lit in amber.</p>` : "";
+    const hint = tries2 >= 1 ? `<p class="sf-why">Look for ${esc(nameOf(it))}, lit in amber.</p>` : "";
     card.innerHTML = `${head}<p class="sf-item">${rich(it.t)}</p><p class="sf-why">${prompt}</p>${hint || last}`;
     btns.append(nb("Start over", reset, "btn ghost"), nb("Show me", () => render(null, 1), "btn ghost")); }
-  // The card keeps the height of its tallest possible content (both panels, every step, the finish), so the buttons never move.
+  // Keep the walk-around controls stationary across all eight stations.
   function fitCard() { const L = ["r", "g"].flatMap((p) => allSteps(p)), keep = card.innerHTML; card.style.minHeight = "0"; let mx = 0;
     for (const it of L) { card.innerHTML = `<span class="label">Step 10 of 25 · ${esc(PHF[it.p])}</span>${itemHtml(it)}<p class="sf-why">${rich(it.w)}</p>`; mx = Math.max(mx, Math.ceil(card.getBoundingClientRect().height));
       card.innerHTML = `<span class="label">Step 10 of 25 · ${esc(PHF[it.p])}</span><p class="sf-item">${esc(it.t)}</p><p class="sf-why">Tap where you'd do this.</p><p class="sf-ok">✓ ${esc(it.t)}</p><p class="sf-why">${rich(it.w)}</p>`; mx = Math.max(mx, Math.ceil(card.getBoundingClientRect().height)); }
     card.innerHTML = `<span class="label">Flow complete · 15 of 25 first try</span><p class="sf-item">Now verify with the printed checklist.</p><p class="sf-why">Walk it again with the POH checklist in hand and read every item at each station. Missed: Mixture, Fuel pump, Magnetos.</p>`; mx = Math.max(mx, Math.ceil(card.getBoundingClientRect().height));
     card.innerHTML = keep; card.style.minHeight = mx + "px"; }
-  let rz = 0; const onRz = () => { clearTimeout(rz); rz = setTimeout(fitCard, 150); }; addEventListener("resize", onRz); F.on(() => { clearTimeout(rz); removeEventListener("resize", onRz); });
+  if(FL.walk){let rz = 0; const onRz = () => { clearTimeout(rz); rz = setTimeout(fitCard, 150); }; addEventListener("resize", onRz); F.on(() => { clearTimeout(rz); removeEventListener("resize", onRz); });}
   function setMode(m) { mode = m === "practice" ? "practice" : "learn"; reset(); }
   const r1 = row(F.ctrl, "Mode"); const modeChips = chips(r1, [["learn", "Learn"], ["practice", "Practice"]], mode, (v) => setMode(v || "learn"), { label: "Mode" });
   if (FL.panels) { const r2 = row(F.ctrl, null); r2.classList.add("sf-opts"); const o1 = h("div", { class: "sf-opt" }, h("span", { class: "label ctrl-lab" }, "Panel")); r2.append(o1);
     chips(o1, [["r", "Round"], ["g", "G1000"]], panel, (v) => { panel = v || "r"; try { localStorage.setItem("sqs.panel", panel); } catch (e) {} reset(); explain(); }, { label: "Panel" });
     if (FL.warm) { const o2 = h("div", { class: "sf-opt" }, h("span", { class: "label ctrl-lab" }, "Engine")); r2.append(o2); chips(o2, [["cold", "Cold"], ["warm", "Warm"]], "cold", (v) => { warm = v === "warm"; reset(); }, { label: "Engine" }); } }
   function explain() { const P = pn(); F.caption(FL.cap, FL.title(P));
-    F.explain(rich(FL.text(P) + `${FL.walk ? "" : " The panel is simplified; switch positions vary between airplanes."} <b>Confirm with your [[CFI]] and your airplane's [[POH]].</b> <span class="src">${FL.src(P)}</span>`)); }
+    F.explain(rich(FL.text(P) + `${FL.walk ? "" : " This practice panel shows example readings. Control positions vary between airplanes."} <b>Confirm with your [[CFI]] and your airplane's [[POH]].</b> <span class="src">${FL.src(P)}</span>`)); }
   explain(); reset();
   return { destroy: () => F.destroy() };
 }

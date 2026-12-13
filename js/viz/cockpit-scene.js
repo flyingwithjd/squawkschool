@@ -1,7 +1,7 @@
 import * as T from "three";
-import {buildPlane} from "./c172-model.js?v=10c39e4b21";
-import {airframePose,exteriorCamera,exteriorFov,exteriorPivot} from "../core/skyhawk.js?v=10c39e4b21";
-import {atPoint,bays,paintPanel,W,H} from "./flightdeck.js?v=10c39e4b21";
+import {buildPlane} from "./c172-model.js?v=28fc2ff025";
+import {airframePose,exteriorCamera,exteriorFov,exteriorPivot} from "../core/skyhawk.js?v=28fc2ff025";
+import {atPoint,bays,paintPanel,W,H} from "./flightdeck.js?v=28fc2ff025";
 const V=(x,y,z=0)=>new T.Vector3(x,y,z);
 const metal=0x202f41,edge=0x8093a8,ink=0x111b28,amber=0xffb044;
 function mesh(parent,g,color,x=0,y=0,z=0){
@@ -43,8 +43,10 @@ function deck(scene,tex){
     return group;
   }
   const throttle=knob(831,518,0x202835,25,"throttle"),mixture=knob(965,518,0x9d392c,24,"mixture");
+  const knobs=[];
   for(const [x,y,key] of [[526,203,"alt"],[362,365,"dg"],[474,365,"dg"],[691,368,"obs"],[419,209,"ai"],[873,244,"com"],[1065,244,"com"]]){
     const k=knob(x,y,0x202936,9,key==="com"&&x<969?"mhz":key); k.scale.z=.36;
+    knobs.push(k);
   }
   const wheels=[];
   for(const x of [418,1285]){
@@ -61,6 +63,7 @@ function deck(scene,tex){
     wheel.traverse(m=>{if(m.isMesh)m.userData.key="yoke"});
   }
   return {panel,wheels,set(s,show){
+    for(const k of knobs)k.visible=!s.glass;
     for(const w of wheels){w.rotation.z=-s.roll*.011;w.position.z=77+s.pitch*.29;w.visible=show}
     throttle.position.z=3+(2350-s.throttle)*.019;
     mixture.position.z=3+(100-s.mixture)*.29;
@@ -92,9 +95,12 @@ function dispose(scene){
   scene.traverse(o=>{if(o.geometry)resources.add(o.geometry);if(o.material)resources.add(o.material)});
   resources.forEach(o=>o.dispose());
 }
-export function createDeck(host,select,move,turn){
+// Procedure mode shares the aircraft, lighting, controls and camera. Its
+// accessible hit layer tracks the panel plane, including during a zoom.
+export function createDeck(host,select,move,turn,procedure=null){
   const view=document.createElement("canvas");
-  view.setAttribute("aria-label","Skyhawk cockpit. Choose any instrument below for keyboard controls.");
+  if(procedure)view.setAttribute("aria-hidden","true");
+  else view.setAttribute("aria-label","Skyhawk cockpit. Choose any instrument below for keyboard controls.");
   host.prepend(view);
   const face=document.createElement("canvas"),ctx=face.getContext("2d");
   const scale=window.innerWidth<=700?1.25:Math.min(1.5,2048/W);
@@ -116,7 +122,7 @@ export function createDeck(host,select,move,turn){
     frame=0;
     if(!state||hidden)return;
     const outside=bay==="outside"&&renderer;
-    let [_,cx,cy,w,h]=bays[bay]||bays.all;
+    let [_,cx,cy,w,h]=procedure?.framing(bay,width,height)||bays[bay]||bays.all;
     // The full panel is a useful locator. In a guided check, let the pilot
     // read the needle without squeezing a 3-inch instrument into 50 pixels.
     if(host.dataset.drill==="setup"&&width<690&&bay==="radio"){
@@ -126,9 +132,11 @@ export function createDeck(host,select,move,turn){
       cx=744;cy=150;w=230;h=224;
     }
     if(dirty&&!outside){
-      paintPanel(ctx,state,selected);tex.needsUpdate=true;dirty=false;
+      paintPanel(ctx,state,procedure?null:selected);
+      procedure?.finish(ctx,state,!renderer);
+      tex.needsUpdate=true;dirty=false;
     }
-    const dest=[cx,cy,Math.max(w,h*width/height),bay==="all"?1:0];
+    const dest=[cx,cy,Math.max(w,h*width/height),bay==="all"&&!procedure?1:0];
     if(!curr||outside||reduce.matches)curr=dest;
     const t=performance.now();
     if(box&&t<box.until&&!reduce.matches&&!outside){
@@ -137,6 +145,7 @@ export function createDeck(host,select,move,turn){
       frame=requestAnimationFrame(draw);
     }else {curr=dest;box=null}
     const [x,y,fit,full]=curr;
+    if(procedure&&!outside)procedure.align(x,y,fit,fit*height/width);
     if(!renderer){
       const c=view.getContext("2d"),d=view.width/fit;
       c.setTransform(d,0,0,d,view.width/2-x*d,view.height/2-y*d);
@@ -173,7 +182,7 @@ export function createDeck(host,select,move,turn){
     }
     const d=fit*.5/camera.aspect/Math.tan(Math.PI*camera.fov/360);
     camera.position.set(x,-y+d*.30*full,d);camera.lookAt(x,-y,0);
-    panel.set(state,full>.75||selected==="yoke");
+    panel.set(state,procedure?procedure.wheels():full>.75||selected==="yoke");
     renderer.render(scene,camera);
   }
   function request(){if(!frame&&!hidden)frame=requestAnimationFrame(draw)}
@@ -206,6 +215,7 @@ export function createDeck(host,select,move,turn){
     }
   }
   view.onpointerdown=e=>{
+    if(procedure&&bay!=="outside")return;
     if(e.button!==0||!curr||!e.isPrimary)return;
     const key=bay==="outside"?bay:hit(e);
     if(!key)return;
@@ -213,6 +223,7 @@ export function createDeck(host,select,move,turn){
     view.setPointerCapture(e.pointerId);
   };
   view.onpointermove=e=>{
+    if(procedure&&bay!=="outside")return;
     if(!e.isPrimary)return;
     if(!drag){
       if(e.pointerType==="mouse"&&curr&&bay!=="outside")view.style.cursor=hit(e)?"pointer":"default";

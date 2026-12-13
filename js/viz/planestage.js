@@ -4,9 +4,9 @@ import * as THREE from "three";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
-import { buildPlane } from "./c172-model.js?v=10c39e4b21";
-import { viewControl, sideName } from "./viewctl.js?v=10c39e4b21";
-import { reduced, clamp } from "../core/util.js?v=10c39e4b21";
+import { buildPlane } from "./c172-model.js?v=28fc2ff025";
+import { viewControl, sideName } from "./viewctl.js?v=28fc2ff025";
+import { reduced, clamp } from "../core/util.js?v=28fc2ff025";
 const ACC = 0xffad42, INK = 0xf2f1ec, BG = 0x0a0a0b, D = Math.PI / 180;
 const s5 = (t) => { t = clamp(t, 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 export const VIEWS = {
@@ -169,7 +169,8 @@ export function planeStage(stage, { view = "iso", orbit = true, viewNames = null
   resize();
   // Warm up the accent-line and light-sprite shader programs now. They start hidden, so the first tap used to stall
   // ~100 ms compiling and linking them. One invisible draw (0 instances, 0 opacity) links every program up front.
-  { const tmp = []; scene.traverse((o) => { if (!o.visible && (o.isLineSegments2 || o.isSprite)) { tmp.push([o, o.isSprite ? o.material.opacity : o.geometry.instanceCount]); o.visible = true; if (o.isSprite) o.material.opacity = 0; else o.geometry.instanceCount = 0; } });
+  // Banner stages have no accent objects and draw their own first frame.
+  if (!transparent) { const tmp = []; scene.traverse((o) => { if (!o.visible && (o.isLineSegments2 || o.isSprite)) { tmp.push([o, o.isSprite ? o.material.opacity : o.geometry.instanceCount]); o.visible = true; if (o.isSprite) o.material.opacity = 0; else o.geometry.instanceCount = 0; } });
     try { renderer.render(scene, camera); } catch (e) {}
     tmp.forEach(([o, v]) => { o.visible = false; if (o.isSprite) o.material.opacity = v; else o.geometry.instanceCount = v; }); }
   kick(1000);

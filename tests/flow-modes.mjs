@@ -1,11 +1,13 @@
 // Flow trainer has only Learn and Practice. Labels stay visible in Practice. No Recall.
 import { createRequire } from "module";
-const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
-const BASE = process.env.SBASE || "http://localhost:8765/index.html";
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const { chromium } = createRequire(import.meta.url)("playwright-core");
+const BASE = process.env.SBASE || "http://127.0.0.1:8765/index.html";
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const ctx = await b.newContext({ viewport: { width: 744, height: 1133 } });
 const pg = await ctx.newPage();
 await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); localStorage.setItem("sqs.panel", "r"); } catch {} });
+const errs = [];
+pg.on("pageerror", (e) => errs.push(e.message));
 let bad = 0; const ok = (c, m) => { console.log((c ? "   ok   " : "   FAIL ") + m); if (!c) bad++; };
 
 async function open(hash) {
@@ -62,8 +64,6 @@ const mnemo = await pg.evaluate(() => {
 });
 ok(mnemo.hasLearn && mnemo.hasPractice && !mnemo.hasRecall, "Hand-prop mnemonic: Learn and Practice only");
 
-const errs = [];
-pg.on("pageerror", (e) => errs.push(e.message));
 ok(!errs.length, "no page errors" + (errs.length ? ": " + errs.join("; ") : ""));
 await b.close();
 if (bad) { console.log("flow-modes: " + bad + " failed"); process.exit(1); }
