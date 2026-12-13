@@ -1121,9 +1121,9 @@ html.locked #gate { display: flex; }
 .viz.scen .hv-body { gap: 10px; padding: 14px 14px 16px; }
 .viz.scen .sc-set, .viz.scen .sc-q { margin: 0; font-size: 16px; line-height: 1.5; } .viz.scen .sc-q { font-weight: 700; } .viz.scen .sc-prev { margin: 0; color: var(--ink2); font-size: 14px; }
 .viz.scen .sc-opts { display: flex; flex-direction: column; gap: 8px; }
-.viz.scen .sc-opt { text-align: left; font: 500 15px/1.4 var(--sans); color: var(--ink); background: #111113; border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; cursor: pointer; }
+.viz.scen .sc-opt { text-align: left; font: 500 15px/1.4 var(--sans); color: var(--ink); background: #0d1621; min-height: 44px; border: 1px solid var(--line2); border-radius: 10px; padding: 11px 13px; cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { .viz.scen .sc-opt:hover:not(:disabled) { border-color: var(--acc); } }
-.viz.scen .sc-opt:disabled { cursor: default; } .viz.scen .sc-opt.dim { opacity: .55; } .viz.scen .sc-opt.best { border-color: var(--acc); opacity: 1; }
+.viz.scen .sc-opt:disabled { cursor: default; } .viz.scen .sc-opt.dim { opacity: .55; } .viz.scen .sc-opt.best { border-color: var(--acc); background: #302516; opacity: 1; }
 .viz.scen .sc-opt.picked { opacity: 1; box-shadow: 0 0 0 2px var(--acc) inset; } .viz.scen .sc-opt.picked.no { box-shadow: 0 0 0 2px #ef4444 inset; border-color: #ef4444; } .viz.scen .sc-opt.picked.ok { box-shadow: 0 0 0 2px #fbbf24 inset; border-color: #fbbf24; }
 .viz.scen .sc-out:empty { display: none; } .viz.scen .sc-out { border-top: 1px solid var(--line); padding-top: 12px; } .viz.scen .sc-out h4 { font: 800 20px/1.2 var(--sans); margin: 0 0 6px; } .viz.scen .sc-out h4.acc { color: var(--acc); }
 .viz.scen .sc-out p { margin: 6px 0; font-size: 15px; line-height: 1.5; } .viz.scen .sc-deb { font-weight: 600; } .viz.scen .sc-next { margin-top: 8px; }
@@ -1433,8 +1433,7 @@ a.tool-row > span:first-child { min-width: 0; }
   .viz.instp.ipx .ip-cell { transition: opacity .35s; }
   .viz.instp.ipx .stage.zoomed .ip-cell:not(.zsel) { opacity: 0; pointer-events: none; }
   .viz .sf-sw { position: relative; }
-  .viz .sf-sw .zoom-back { top: 8px; bottom: auto; right: 8px; min-height: 34px; min-width: 0; padding: 0 12px; }
-  .viz .sf-sw .zoom-back::after { content: ""; position: absolute; inset: -6px; }
+  .viz .sf-sw .zoom-back { top: 8px; bottom: auto; right: 8px; min-height: 44px; min-width: 0; padding: 0 12px; }
   .viz .sf-zoom .chip { min-height: 44px; }
 }
 
@@ -1943,3 +1942,114 @@ input,select,textarea,progress{accent-color:var(--acc)}
   .ck-view[data-bay=switches],.ck-view[data-bay=power]{height:clamp(170px,48vw,245px)}
   .ck-view[data-drill=mags][data-bay=engine]{height:clamp(220px,65vw,280px)}
 }
+
+/* Lesson graphics share the instrument panel's ink, backplate and trace colors.
+   Chart legends, airspace boundaries and instrument arcs retain their own colors. */
+.sec .btn.arrow{max-width:100%;white-space:normal;text-align:left;line-height:1.4;padding-block:12px;overflow-wrap:anywhere}
+.sec .btn.arrow::after{flex:none}
+.viz .corner{opacity:1;color:#a4b4c6;letter-spacing:.125em}
+.viz .stage:not(.has3d){background-color:#101924}
+.viz .ctrl-lab,.viz .slider label{color:#aabacd}
+.viz .sf-sw .zoom-back{width:max-content;white-space:nowrap;letter-spacing:.02em}
+.viz .sf-sw .zoom-back:not(.show){visibility:hidden}
+.viz .sf-panel{background-color:#0d1621;border-color:#304155}
+.sf-panel .sf-body{fill:#192838;stroke:#9baec5}
+.sf-panel .sf-mark{stroke:#d8e4ef}
+.sf-panel .sf-bezels{stroke:#819ab3;stroke-width:.65;opacity:.65;fill:none}
+.sf-panel .sf-bezels path{stroke-width:.9}
+.sf-panel .sf-qlab{fill:#94a7bf}
+.sf-panel .sf-lab{fill:#ccdae8}
+.sf-panel .sf-off .sf-body,.sf-panel .sf-off .sf-mark{stroke:#50647c}
+.sf-panel .sf-faint{stroke:#48596e}
+.sf-panel .sf-c.on .sf-body{fill:#523716}
+.sf-panel .sf-c.bad .sf-body{stroke:#ff9380}
+.sf-panel .sf-c:focus-visible .sf-body{stroke:#fff}
+.sf-walkflow .sf-panel{
+  background-image:linear-gradient(#819ec510 1px,transparent 1px),linear-gradient(90deg,#819ec510 1px,transparent 1px),radial-gradient(ellipse at 50% 34%,#1e3147,transparent 72%);
+  background-size:7.14% 10%,7.14% 10%,cover;
+  background-position:50% 50%;
+}
+.sf-walkflow .sf-ring{fill:none;stroke:none}
+.sf-walkflow .sf-pin{fill:#b7cbe0}
+.sf-walkflow .sf-pointer{stroke:#b7cbe0;stroke-width:.8}
+.sf-walkflow .sf-num{font:700 10px var(--mono)}
+.sf-walkflow .sf-body{fill:#0d1927;stroke:#99afc8;stroke-width:1}
+.sf-walkflow .sf-lab{font:550 10px var(--sans);letter-spacing:0;fill:#d5e2f2}
+.sf-walkflow .sf-c.on .sf-body{fill:var(--acc);stroke:#ffd691;stroke-width:1}
+.sf-walkflow .sf-c.on .sf-num{fill:#1e1609}
+.sf-walkflow .sf-c.on .sf-ring{stroke:var(--acc);stroke-opacity:.45;fill:#ffad4220}
+.sf-walkflow .sf-c.on .sf-pointer{stroke:var(--acc)}
+.sf-walkflow .sf-c.on .sf-pin,.sf-walkflow .nonum .sf-c.on .sf-body{fill:var(--acc)}
+.sf-walkflow .nonum .sf-body{fill:#16273d}
+.sf-walkflow .sf-dot{visibility:hidden}
+.sf-walkflow .nonum .sf-dot{visibility:visible;fill:#b7cbe0}
+.sf-walkflow .nonum .on .sf-dot{fill:#1e1609}
+.sf-walkflow .sf-c:focus-visible .sf-ring{stroke:#fff;stroke-width:1.5}
+.sf-walkflow .sf-ph.cur{background:#382a17}
+.sf-walkflow .sf-ph.cur .sf-pn{color:#ffcc7e}
+.sf-walkflow .sf-pc{color:#9cacc1}
+@media(min-width:950px){
+  .sf-walkflow .sf-wrap{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(258px,1fr);grid-template-rows:auto 1fr auto;gap:16px 22px;padding-block:22px}
+  .sf-walkflow .sf-phases{grid-column:1/-1}
+  .sf-walkflow .sf-sw{grid-row:2/4;align-self:center}
+  .sf-walkflow .sf-card{border:0;padding-top:8px;gap:12px}
+  .sf-walkflow .sf-item{font-size:21px}
+  .sf-walkflow .sf-chk,.sf-walkflow .sf-why{font-size:15px;line-height:1.5}
+  .sf-walkflow .sf-phases .sf-ph{padding:7px 12px;flex-direction:row;align-items:center;justify-content:space-between}
+  .sf-walkflow .sf-phases .sf-pn{font-size:14px}
+  .sf-walkflow .sf-phases .sf-pc{font-size:11px}
+}
+/* Decision drills use the same high-contrast controls as the instrument panels. */
+.mn-det h4{font:600 clamp(17px,2vw,22px)/1.4 var(--sans);margin:8px 0 0}
+.mn-det .label{color:var(--ink2);letter-spacing:.09em}
+.mn-det p{margin:6px 0 12px;color:var(--ink2)}
+.mn-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,168px),1fr));gap:8px}
+.mn-l{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line2);border-radius:10px;min-height:48px;padding:9px 12px;background:#0c141e;color:var(--ink);font:500 14px/1.25 var(--sans)}
+.mn-l b{color:#a7bdd4;font:600 13px var(--mono);border-right:1px solid var(--line2);padding-right:10px}
+.mn-row:not([data-done]) .mn-l:hover,.mn-l.on{border-color:var(--acc);background:#362915}
+.mn-l.on,.mn-l.on b{color:#ffbf6b}
+.mn-row[data-done] .mn-l{cursor:default}
+@media(max-width:440px){
+  .viz .ctrl .slider:has(> input[type=range]){
+    grid-template-columns:minmax(0,1fr) auto;gap:0 10px;min-width:0;flex-basis:100%;
+  }
+  .viz .ctrl .slider label{white-space:normal;line-height:1.35}
+  .viz .ctrl .slider input[type=range]{grid-row:2;grid-column:1/-1;width:100%;min-width:0;margin:0;min-height:40px}
+  .viz .ctrl .slider output{grid-row:1;grid-column:2;min-width:0}
+  [data-viz=riskmatrix] .hv-body{padding-inline:7px}
+  [data-viz=riskmatrix] .hv-grid{gap:3px}
+  [data-viz=riskmatrix] .hv-cell{padding:0;font:600 11px/1.2 var(--sans);letter-spacing:0;text-transform:none}
+  [data-viz=riskmatrix] .hv-hd{padding:0;font:500 11px/1.2 var(--sans);letter-spacing:0;text-transform:none}
+  .sf-walkflow .sf-num{font-size:12px}
+  .sf-walkflow .sf-lab{font-size:12px}
+  .sf-phases .sf-pn,.sf-phases .sf-pc{white-space:normal}
+  .sf-phases .sf-pc{letter-spacing:0;margin-top:auto}
+  .sf-phases{gap:4px}
+}
+@media(max-width:380px){
+  .viz.fus3d.pfit:not(.slfirst) .ctrl .chips:has(> .chip:nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .viz.fus3d .chip:nth-child(3):last-child{grid-column:1/-1}
+  .viz.tw .ctrl .chip{white-space:normal;font-size:13px;line-height:1.2;padding-inline:2px;text-align:center}
+  .sf-phases .sf-ph,.sf-phases.n5 .sf-ph{padding-inline:3px}
+  .sf-phases .sf-pc,.sf-phases.n5 .sf-pc{font-size:10px}
+  .sf-walkflow .sf-pc{display:none}
+  .sf-walkflow .sf-ph{text-align:center;padding-block:8px}
+}
+
+/* Fixed-size rows need a minimum drawing area even on a short phone. */
+[data-viz=certladder] .stage{min-height:300px}
+[data-viz=starter] .stage{min-height:390px}
+[data-viz=koel] .stage{min-height:340px}
+[data-viz=costshare] .stage{min-height:376px}
+[data-viz=asrsgate] .stage{min-height:342px}
+[data-viz=navlog] .stage{min-height:352px}
+[data-viz=e6b] .stage{min-height:320px}
+@media(max-width:700px){
+  [data-viz=starter] .stage{min-height:498px}
+  [data-viz=koel] .stage{min-height:470px}
+}
+
+/* Overview labels stay legible at phone scale and clear the magnified detail. */
+.viz .mark-zoom .plan-key { visibility: hidden; }
+.viz .plan-label { font-size: 30px; }
+@media (max-width: 700px) { .viz .plan-label { font-size: 48px; } }

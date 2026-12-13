@@ -1,8 +1,8 @@
 // Right-of-way (14 CFR 91.113), seen from above (landing: from the side). Pick a situation: the aircraft with the right-of-way is
 // drawn in the accent, the one that gives way in ink with its new course dashed; a faint X marks where the two paths would meet.
-import { frame, chips, svg, drawOn, ACC } from "./base.js?v=be3ecb2775";
-import { s } from "../core/util.js?v=be3ecb2775";
-import { T } from "./shapes.js?v=be3ecb2775";
+import { frame, chips, svg, drawOn, ACC } from "./base.js?v=9b0e6a2a5a";
+import { s } from "../core/util.js?v=9b0e6a2a5a";
+import { T, topPlane, sidePlane } from "./shapes.js?v=9b0e6a2a5a";
 const INK = "#F2F1EC";
 const CASES = {
   conv: { cap: ["Converging", "The one on the right has it"], t: "Same category, about the same altitude, converging (not head-on): the aircraft to the other's right has the right-of-way. The other gives way and does not pass over, under or ahead unless well clear. <span class=\"src\">91.113(b), (d)</span>", a: [700, 640, -45], b: [1180, 420, -135], who: "b", give: "M700,640 Q760,560 860,600" },
@@ -12,9 +12,12 @@ const CASES = {
   cat: { cap: ["Different categories", "Least maneuverable first"], t: "A balloon has the right-of-way over any other category. A glider over powered aircraft. An airship over other powered aircraft, except one towing or refueling another, which has it over all other powered aircraft. An aircraft in distress has it over everyone. <span class=\"src\">91.113(c), (d)</span>", list: true },
 };
 // top-down airplane, nose along +x, about 150 units span; side-view airplane for the landing case
-const TOP = "M64,0 L48,-8 L-46,-6 L-58,0 L-46,6 L48,8 Z M14,-8 L6,-74 L-10,-74 L-8,-8 Z M14,8 L6,74 L-10,74 L-8,8 Z M-40,-6 L-48,-28 L-58,-28 L-56,-6 Z M-40,6 L-48,28 L-58,28 L-56,6 Z";
-const SIDE = "M70,4 L56,-8 L22,-14 L-40,-8 L-62,-34 L-74,-34 L-70,6 L50,12 Z M-6,-14 L30,-14";
-function plane(g, x, y, rot, on, side) { return s("path", { d: side ? SIDE : TOP, transform: `translate(${x} ${y}) rotate(${rot}) scale(1.3)`, fill: "#0B0B0C", stroke: on ? ACC : INK, "stroke-width": 3, "stroke-linejoin": "round", opacity: on ? 1 : 0.85, ...(on ? { filter: "url(#gw)" } : {}) }, g); }
+function plane(g, x, y, rot, on, side) {
+  const transform=side?"scale(-.30 .30)":"rotate(90) scale(.212)";
+  const icon=s("g",{transform:`translate(${x} ${y}) rotate(${rot}) ${transform}`},g);
+  (side?sidePlane:topPlane)(icon,{stroke:on?ACC:INK,fill:on?"#402e19":"#1b3047",w:side?10:14});
+  return icon;
+}
 function arrow(g, d, on) { return s("path", { d, fill: "none", stroke: on ? ACC : INK, "stroke-width": 3, opacity: on ? 0.9 : 0.55, "marker-end": on ? "url(#ah)" : "url(#ahw)" }, g); }
 function dashed(g, d) { const p = s("path", { d, fill: "none", stroke: INK, "stroke-width": 3.5, "stroke-dasharray": "14 12", opacity: 0.85, "marker-end": "url(#ahw)" }, g); drawOn(p, { dur: 1400 }); return p; }
 function cross(g, x, y) { s("path", { d: `M${x - 16},${y - 16} L${x + 16},${y + 16} M${x + 16},${y - 16} L${x - 16},${y + 16}`, stroke: INK, "stroke-width": 3, opacity: 0.35 }, g); }

@@ -1,8 +1,8 @@
 // A one-page navigation log for a fictional three-leg trip (PHAK 16): pick a leg and a wind; the heading chain
 // (TC ± WCA = TH, ± variation = MH, ± deviation = CH) and the leg's groundspeed, time and fuel update, with trip totals.
 // Static scene: redraws only on input or resize.
-import { slider, chips, row } from "./base.js?v=be3ecb2775";
-import { pxScene, T, L, C, P, R, ACC, INK, GRAY, DIM, ACCF, BODY } from "./kit.js?v=be3ecb2775";
+import { slider, chips, row } from "./base.js?v=9b0e6a2a5a";
+import { pxScene, T, L, C, P, R, ACC, INK, GRAY, DIM, ACCF, BODY } from "./kit.js?v=9b0e6a2a5a";
 const TAS = 110, GPH = 8.5, VAR = 6;                     // variation 6°E: subtract
 const LEGS = [["Riverton", "Bridge", 62, 18], ["Bridge", "Lake", 95, 26], ["Lake", "Cedar Flat", 40, 21]];
 const DEV = (mh) => (mh < 90 ? 2 : mh < 180 ? 0 : mh < 270 ? -2 : 1);   // the airplane's compass card (made up)
@@ -46,8 +46,8 @@ export function mount(host) {
     // numbers for this leg and the trip
     const tot = res.reduce((s, r) => ({ d: s.d + r.dist, t: s.t + r.ete, f: s.f + r.fuel }), { d: 0, t: 0, f: 0 }), resv = GPH / 2;
     if (ph) { const [, , , dist] = LEGS[leg];
-      T(g, x0, y + 8, `${dist} NM · GS ${Math.round(cur.gs)} kt · ${Math.round(cur.ete)} min · ${cur.fuel.toFixed(1)} gal`, { size: 12, fill: INK, weight: 600 });
-      T(g, x0, y + 28, `TRIP ${tot.d} NM · ${Math.round(tot.t)} min · ${(Math.round(tot.f * 10) / 10 + resv).toFixed(1)} gal with reserve`, { size: 11, fill: GRAY }); }
+      T(g, x0, y + 8, `${dist} NM · GS ${Math.round(cur.gs)} kt · ${Math.round(cur.ete)} min · ${cur.fuel.toFixed(1)} gal`, { size: 12, fill: INK, weight: 600, mono: false });
+      T(g, x0, y + 28, `TRIP ${tot.d} NM · ${Math.round(tot.t)} min · ${(Math.round(tot.f * 10) / 10 + resv).toFixed(1)} gal with reserve`, { size: 12, fill: GRAY, mono: false }); }
     else { const cols = [["DIST", `${LEGS[leg][3]} NM`], ["GS", `${Math.round(cur.gs)} kt`], ["ETE", `${Math.round(cur.ete)} min`], ["FUEL", `${cur.fuel.toFixed(1)} gal`]];
       cols.forEach(([k, v], i) => { const cx = x0 + i * 110; T(g, cx, y + 6, k, { size: 11, fill: GRAY }); T(g, cx, y + 26, v, { size: 16, fill: INK, weight: 700 }); });
       T(g, x0, y + 52, `TRIP ${tot.d} NM · ${Math.round(tot.t)} min · ${(Math.round(tot.f * 10) / 10).toFixed(1)} gal + ${resv.toFixed(1)} gal day reserve = ${(Math.round(tot.f * 10) / 10 + resv).toFixed(1)} gal`, { size: 12, fill: GRAY, weight: 600 }); }

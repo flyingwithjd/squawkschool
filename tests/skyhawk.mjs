@@ -40,6 +40,23 @@ for(const opts of [{},{exteriorOnly:true},{exteriorOnly:true,freeze:true}]){
   if(!opts.exteriorOnly){
     for(const key of ["gear","engine","propeller","pitot","wing","trimtab","ailerons","elevator","fuel","struts","cowling"])assert.ok(plane.parts[key]);
     assert.ok(plane.parts.fuselage.subs.length>1);
+    // The two enamel strips are coplanar with each side of the fixed
+    // vertical stabilizer. Check their full extent, including both tips.
+    const bands=new Set();
+    plane.root.traverse(o=>{
+      if(!o.isMesh||o.userData.tag!=="finDetail")return;
+      const {position:a,color}=o.geometry.attributes;
+      for(let i=0;i<a.count;i++){
+        const x=a.getX(i),y=a.getY(i),z=a.getZ(i);
+        if(Math.abs(Math.abs(z)-.162)>.0001 || y<7 || y>8.5)continue;
+        const paint=new T.Color().fromBufferAttribute(color,i).getHex();
+        if(paint!==0xffb344&&paint!==0xa4b9ca)continue;
+        assert.ok(x>=-17.45-.30*(y-4.75)/4.10+.07,"paint crosses the rudder hinge");
+        assert.ok(x<=-13.4-3.55*(y-5.42)/3.43-.05,"paint crosses the leading edge");
+        bands.add(Math.sign(z)+":"+paint);
+      }
+    });
+    assert.equal(bands.size,4);
   }
   if(opts.exteriorOnly&&!opts.freeze){
     // The perspective extrema of each vertex as it travels around the view

@@ -1,7 +1,7 @@
 // Drag vs airspeed: slide the airspeed, watch parasite and induced drag trade off. Simple textbook model:
 // parasite ∝ V², induced ∝ 1/V², with the minimum placed at the 172S best-glide speed (68 KIAS, POH Sec 3). Labels in screen px.
-import { slider, chips } from "./base.js?v=be3ecb2775";
-import { pxScene, T, L, P, C, ACC, INK, GRAY, DIM } from "./kit.js?v=be3ecb2775";
+import { slider, chips } from "./base.js?v=9b0e6a2a5a";
+import { pxScene, T, L, P, C, ACC, INK, GRAY, DIM } from "./kit.js?v=9b0e6a2a5a";
 const VLD = 68, V0 = 42, V1 = 140, VMP = VLD / Math.pow(3, 0.25);
 const par = (v) => (v / VLD) ** 2, ind = (v) => (VLD / v) ** 2, tot = (v) => par(v) + ind(v);
 export function mount(host) {
@@ -21,7 +21,7 @@ export function mount(host) {
     T(g, X(100), Y(ind(100)) - 8, "INDUCED", { size: 11, fill: sel === "induced" ? ACC : GRAY });
     T(g, X(108), Y(tot(108)) - 12, "TOTAL", { anchor: "end", size: 11, fill: sel === "total" ? ACC : INK });
     L(g, X(VLD), Y0, X(VLD), Y1 + 30, { stroke: GRAY, dash: "5 6", w: 1.2 }); T(g, X(VLD) + 6, Y1 + 24, ph ? "L/D MAX 68" : "L/D MAX · BEST GLIDE 68", { size: 11, fill: GRAY });
-    L(g, X(VMP), Y0, X(VMP), Y1 + 60, { stroke: DIM, dash: "2 6", w: 1.2 }); T(g, X(VMP) - 4, Y1 + 54, ph ? "MIN PWR" : "MIN POWER (MODEL)", { anchor: "end", size: 11, fill: GRAY });
+    L(g, X(VMP), Y0, X(VMP), Y1 + 60, { stroke: DIM, dash: "2 6", w: 1.2 }); T(g, X(VMP) - 4, Y1 + 54, X(VMP) < 134 ? "MIN PWR" : "MIN POWER (MODEL)", { anchor: "end", size: 11, fill: GRAY });
     L(g, X(V), Y0, X(V), Y1, { stroke: ACC, w: 1.2, op: 0.6 });
     for (const [k, f] of [["parasite", par], ["induced", ind]]) C(g, X(V), Y(f(V)), 5, { fill: INK });
     C(g, X(V), Y(tot(V)), 7, { fill: ACC });

@@ -3,9 +3,9 @@
 // the course, distance, time, fuel and hazards on the line. Lost: a description of what's below you; tap where you
 // think you are, then check it with a VOR radial. Chart colors are kept on purpose (blue = towered, magenta =
 // nontowered). Static scene: draws only on a tap. 1 chart unit = 0.5 NM. Not for navigation.
-import { chips, row } from "./base.js?v=be3ecb2775";
-import { h } from "../core/util.js?v=be3ecb2775";
-import { pxScene, T, L, C, P, R, hit, wrapT, ACC, INK, GRAY } from "./kit.js?v=be3ecb2775";
+import { chips, row } from "./base.js?v=9b0e6a2a5a";
+import { h } from "../core/util.js?v=9b0e6a2a5a";
+import { pxScene, T, L, C, P, R, hit, wrapT, ACC, INK, GRAY } from "./kit.js?v=9b0e6a2a5a";
 const MAG = "#D946EF", BLU = "#60A5FA", VAR = 6, TAS = 110, GPH = 8.5;
 const SRC = `<span class="src">FAA Aeronautical Chart User's Guide · PHAK 16</span>`;
 // chart geometry (units; x east, y south; 100 x 80 units = 50 x 40 NM)
@@ -172,7 +172,7 @@ export function mount(host) {
     // banner cue (two lines reserved) and scale bar
     const cue = mode === "find" ? `Find ${PROMPT[tgt] || IT[tgt][1]}.` : mode === "div" ? DIV[di].cue + " Tap an airport." : LOST[li].cue + " Tap where you are.";
     wrapT(cue, Math.floor((W - 16) / 7.6)).slice(0, 2).forEach((s, i) => T(g, 8, top + 12 + i * 16, s, { size: 12, fill: i ? INK : ACC, weight: 600 }));
-    { const len = 20 * k, x0 = ox + 4, y = H - 12; L(g, x0, y, x0 + len, y, { stroke: INK, w: 2 }); L(g, x0, y - 4, x0, y + 4, { stroke: INK, w: 1.5 }); L(g, x0 + len, y - 4, x0 + len, y + 4, { stroke: INK, w: 1.5 }); T(g, x0 + len + 8, y + 4, "10 NM · made up, not for navigation", { size: 11, fill: GRAY }); }
+    { const len = 20 * k, x0 = W < 345 ? 10 : ox + 4, y = H - 12; L(g, x0, y, x0 + len, y, { stroke: INK, w: 2 }); L(g, x0, y - 4, x0, y + 4, { stroke: INK, w: 1.5 }); L(g, x0 + len, y - 4, x0 + len, y + 4, { stroke: INK, w: 1.5 }); T(g, x0 + len + 8, y + 4, W < 345 ? "10 NM · Fictional · Not for navigation" : "10 NM · made up, not for navigation", { size: 11, fill: GRAY, mono: W >= 345 }); }
     // caption and explanation
     bNext.textContent = "Next ›";
     if (mode === "find") { const it = IT[tgt]; S.F.caption(`Find it ${fi + 1}/${FIND.length}`, `First-try score ${score}`);

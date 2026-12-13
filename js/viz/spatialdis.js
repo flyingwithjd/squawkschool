@@ -1,8 +1,8 @@
 // Spatial disorientation (PHAK FAA-H-8083-25C ch 17; AIM 8-1-5): what the airplane is really doing beside what your
 // inner ear tells you, for four vestibular illusions, with the wrong reaction and the fix. Static scene.
-import { chips, row } from "./base.js?v=be3ecb2775";
-import { pxScene, T, L, C, P, ACC, INK, GRAY } from "./kit.js?v=be3ecb2775";
-const D = Math.PI / 180;
+import { rearPlane, sidePlane } from "./shapes.js?v=9b0e6a2a5a";
+import { chips, row } from "./base.js?v=9b0e6a2a5a";
+import { pxScene, T, L, P, ACC, INK, GRAY } from "./kit.js?v=9b0e6a2a5a";
 // view: "rear" (bank) or "side" (pitch). real/felt: angle in degrees (+ = right wing down, or nose up). note: small tag under the panel.
 const IL = {
   leans: { n: "The leans", view: "rear", real: 0, felt: -15, rn: "wings level", fn: "banked left",
@@ -19,12 +19,9 @@ const IL = {
     why: "The otolith organs can't tell acceleration from tilt: being pressed back in the seat feels like the nose coming up. Deceleration feels like nose down. Hold the takeoff attitude on the instruments." },
 };
 function plane(g, cx, cy, k, view, ang, col) {
-  if (view === "rear") { const a = ang * D, ca = Math.cos(a), sa = Math.sin(a), r = (x, y) => [cx + x * ca - y * sa, cy + x * sa + y * ca];
-    L(g, ...r(-k, 0), ...r(k, 0), { stroke: col, w: 3 }); C(g, cx, cy, k * 0.14, { fill: "#111113", stroke: col, sw: 2 });
-    L(g, ...r(0, -k * 0.14), ...r(0, -k * 0.5), { stroke: col, w: 2.4 }); L(g, ...r(-k * 0.3, -k * 0.08), ...r(k * 0.3, -k * 0.08), { stroke: col, w: 1.6 }); return; }
-  const a = -ang * D, ca = Math.cos(a), sa = Math.sin(a), r = (x, y) => [cx + x * ca - y * sa, cy + x * sa + y * ca], pt = (x, y) => r(x, y).map((v) => v.toFixed(1)).join(",");
-  P(g, `M${pt(k, 0)} L${pt(k * 0.7, -k * 0.12)} L${pt(-k * 0.75, -k * 0.08)} L${pt(-k * 0.95, -k * 0.42)} L${pt(-k, -k * 0.42)} L${pt(-k, k * 0.04)} L${pt(k * 0.7, k * 0.1)} Z`, { stroke: col, w: 2, fill: "#111113" });
-  L(g, ...r(-k * 0.1, 0), ...r(k * 0.3, 0), { stroke: col, w: 2.4 });
+  const rear=view==="rear", scale=k/(rear?450:320);
+  const icon=(rear?rearPlane:sidePlane)(g,{stroke:col,w:1.4/scale,fill:col===ACC?"#382919":"#1a2d40"});
+  icon.setAttribute("transform",`translate(${cx} ${cy}) rotate(${rear?ang:-ang}) scale(${rear?scale:-scale} ${scale})`);
 }
 export function mount(host) {
   let il = "leans";

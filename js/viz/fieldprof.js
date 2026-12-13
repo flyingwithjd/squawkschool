@@ -1,8 +1,9 @@
 // Takeoff and landing profiles (AFH FAA-H-8083-3C ch 6, 9; ACS PA.IV): a side view, not to scale, of the normal, short-field
 // and soft-field takeoff or landing. Numbered points on the path match the numbered steps under the visual; the focused
 // technique's path is blue. Speeds are named, never numbered: use your airplane's POH. Static scene.
-import { chips, row } from "./base.js?v=be3ecb2775";
-import { pxScene, T, L, C, P, R, ACC, INK, GRAY } from "./kit.js?v=be3ecb2775";
+import { sidePlane } from "./shapes.js?v=9b0e6a2a5a";
+import { chips, row } from "./base.js?v=9b0e6a2a5a";
+import { pxScene, T, L, C, P, R, ACC, INK, GRAY } from "./kit.js?v=9b0e6a2a5a";
 const STEPS = {
   "to-normal": ["Normal takeoff", "Line up on the centerline, add full power smoothly, check the engine gauges and airspeed alive, and hold right rudder.", "At the POH rotation speed, raise the nose to the liftoff attitude and let the airplane fly off.", "Pitch for V<sub>Y</sub> and hold it, +10/−5 kt on the test, with wind-drift correction.", "Climb straight ahead to a safe altitude, then follow the departure or pattern."],
   "to-short": ["Short-field takeoff", "Use every foot: start at the very beginning of the runway, flaps as the POH says, hold the brakes, full power, then release.", "Rotate at the POH speed. Don't pull the airplane off early.", "Climb at V<sub>X</sub>, +10/−5 kt, until the obstacle is cleared or you're 50 ft up.", "Then lower the nose to V<sub>Y</sub>, +10/−5 kt, and clean up the flaps as the POH says."],
@@ -17,9 +18,8 @@ export function mount(host, opts = {}) {
   chips(row(S.F.ctrl), [["to", "Takeoff"], ["ld", "Landing"]], ph, (v) => { ph = v || ph; S.redraw(); }, { label: "Phase" });
   chips(row(S.F.ctrl), [["normal", "Normal"], ["short", "Short field"], ["soft", "Soft field"]], tq, (v) => { tq = v || tq; S.redraw(); }, { label: "Technique" });
   function plane(g, x, y, ang, col) {   // tiny side view, nose toward +x, rotated by ang (radians, nose-up negative y)
-    const c = Math.cos(ang), s = Math.sin(ang), p = (dx, dy) => `${(x + dx * c + dy * s).toFixed(1)},${(y - dx * s + dy * c).toFixed(1)}`;
-    P(g, `M${p(-16, -1)} L${p(12, -1)} L${p(15, 1)} L${p(12, 3)} L${p(-14, 3)} Z M${p(-14, -1)} L${p(-18, -8)} L${p(-12, -8)} L${p(-9, -1)} M${p(-3, -2)} L${p(5, -2)}`, { stroke: col, w: 1.6, fill: "#0a0a0a" });
-    C(g, ...p(6, 6).split(",").map(Number), 2, { fill: col }); C(g, ...p(-6, 6).split(",").map(Number), 2, { fill: col });
+    const icon=sidePlane(g,{stroke:col,w:18});
+    icon.setAttribute("transform",`translate(${x} ${y}) rotate(${-ang*180/Math.PI}) scale(-.058 .0625)`);
   }
   // geometry in u (0..1 across) and v (0 = ground, 1 = top of the scene); heights are exaggerated
   const GEO = {
@@ -34,16 +34,17 @@ export function mount(host, opts = {}) {
     const x0 = 14, x1 = W - 14, gy = H - 30, hTop = top + 20, span = x1 - x0, key = `${ph}-${tq}`, st = STEPS[key], G = GEO[key];
     const X = (u) => x0 + u * span, Y = (v) => gy - 8 - v * (gy - 8 - hTop);
     L(g, x0, gy, x1, gy, { stroke: GRAY, w: 1 });
-    const [r0, r1] = G.rw.map(X); R(g, r0, gy - 3, r1 - r0, 6, { fill: "#2a2a2e", stroke: "rgba(242,241,236,.5)", sw: 1 });
+    const [r0, r1] = G.rw.map(X); R(g, r0, gy - 3, r1 - r0, 6, { fill: "#27384a", stroke: "rgba(242,241,236,.5)", sw: 1 });
     if (tq === "soft") for (let x = r0 + 4; x < r1 - 2; x += 7) L(g, x, gy - 3, x + 2, gy - 8, { stroke: "rgba(74,222,128,.55)", w: 1.2 });
     const rl = tq === "soft" ? "soft or grass runway" : tq === "short" ? "short runway" : "runway";
     if (ph === "to") T(g, (r0 + r1) / 2, gy + 18, rl, { size: 11, fill: GRAY, anchor: "middle" }); else T(g, r0 - 8, gy + 18, rl, { size: 11, fill: GRAY, anchor: "end" });
     if (G.obs) { const ox = X(G.obs[0]), oy = Y(G.obs[1]); L(g, ox, gy, ox, oy, { stroke: INK, w: 2 }); P(g, `M${ox - 8},${oy + 16} L${ox},${oy - 2} L${ox + 8},${oy + 16} Z`, { stroke: INK, w: 1.4, fill: "#0a0a0a" }); T(g, ox + (ph === "to" ? 12 : -12), oy + 12, "50 ft", { size: 11, fill: GRAY, anchor: ph === "to" ? "start" : "end" }); }
     if (G.aim != null) { const ax = X(G.aim); C(g, ax, gy, 4, { stroke: INK, sw: 1.6 });
-      if (G.tol) { const tw = G.tol[1] * span; R(g, ax, gy + 5, tw, 4, { fill: ACC, op: 0.75 }); T(g, ax, gy + 20, `aim point · ≤${G.tol[0]} ft`, { size: 11, fill: GRAY }); } else T(g, ax, gy + 20, "aim point", { size: 11, fill: GRAY }); }
+      if (G.tol) { const tw = G.tol[1] * span; R(g, ax, gy + 5, tw, 4, { fill: ACC, op: 0.75 }); T(g, W - 6, gy + 20, `aim point · ≤${G.tol[0]} ft`, { size: 11, fill: GRAY, anchor:"end" }); } else T(g, ax, gy + 20, "aim point", { size: 11, fill: GRAY }); }
     P(g, G.path.map(([u, v], i) => `${i ? "L" : "M"}${X(u).toFixed(1)},${Y(v).toFixed(1)}`).join(" "), { stroke: ACC, w: 2.6 });
     plane(g, X(G.end[0]), Y(G.end[1]) - 6, G.end[2], INK);
-    G.n.forEach(([u, v], i) => { const x = X(u), y = Y(v) - 20; C(g, x, y, 9, { fill: "#0a0a0a", stroke: INK, sw: 1.4 }); T(g, x, y + 4, String(i + 1), { size: 11, weight: 700, anchor: "middle" }); });
+    G.n.forEach(([u, v], i) => { const x = X(u), nearPlane = Math.abs(x-X(G.end[0]))<36 && Math.abs(Y(v)-Y(G.end[1]))<25;
+      const y = Y(v) - (nearPlane ? 37 : 20); C(g, x, y, 9, { fill: "#13263b", stroke: INK, sw: 1.4 }); T(g, x, y + 4, String(i + 1), { size: 11, weight: 700, anchor: "middle" }); });
     S.F.caption(`${ph === "to" ? "Takeoff" : "Landing"} · numbered steps below`, st[0]);
     S.F.explain(`<ol class="fp-steps">${st.slice(1).map((t) => `<li>${t}</li>`).join("")}</ol><p class="dim">Speeds, flap settings and procedures come from your airplane's POH; your CFI will show you each one. <span class="src">AFH 6, 9 · FAA-S-ACS-6C PA.IV</span></p>`);
   }

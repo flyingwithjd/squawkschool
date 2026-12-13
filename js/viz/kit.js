@@ -1,9 +1,10 @@
 // Kit for the newer visuals: SVG drawn in real screen pixels, so every label is a true 11–14 px on any device,
 // plus small HTML building blocks (step lists, decision cards). Each scene redraws itself when the stage resizes.
-import { frame, ACC, INK, FAINT, FAINT2 } from "./base.js?v=be3ecb2775";
-import { s, h } from "../core/util.js?v=be3ecb2775";
+import { topPlane } from "./shapes.js?v=9b0e6a2a5a";
+import { frame, ACC, INK, FAINT, FAINT2 } from "./base.js?v=9b0e6a2a5a";
+import { s, h } from "../core/util.js?v=9b0e6a2a5a";
 export { ACC, INK, FAINT, FAINT2 };
-export const GRAY = "rgba(242,241,236,.55)", DIM = "rgba(242,241,236,.3)", ACCF = "rgba(255,173,66,.16)", ACCM = "rgba(255,173,66,.45)";
+export const GRAY = "rgba(196,215,236,.82)", DIM = "rgba(183,207,234,.39)", ACCF = "rgba(255,173,66,.16)", ACCM = "rgba(255,173,66,.45)";
 export const MONO = "IBM Plex Mono, ui-monospace, Menlo, monospace", SANS = "Inter, system-ui, sans-serif";
 
 // Frame + full-stage SVG in pixel units. draw(g, W, H) is called on every meaningful resize and on redraw().
@@ -45,8 +46,9 @@ export function hit(g, el, label, fn) { el.setAttribute("tabindex", "0"); el.set
   el.addEventListener("click", fn); el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } }); return el; }
 // Simple top-down airplane silhouette centered at 0,0 pointing up, ~sz px span.
 export function planeTop(g, x, y, rot, sz = 28, { stroke = INK, fill = "none", w = 1.6 } = {}) {
-  const k = sz / 28, gg = s("g", { transform: `translate(${r1(x)} ${r1(y)}) rotate(${r1(rot)}) scale(${r1(k * 100) / 100})` }, g);
-  P(gg, "M0,-13 L1.6,-9 L1.6,-3 L14,0 L14,2.4 L1.6,1.6 L1.2,8 L5,10 L5,12 L0,11.2 L-5,12 L-5,10 L-1.2,8 L-1.6,1.6 L-14,2.4 L-14,0 L-1.6,-3 L-1.6,-9 Z", { stroke, fill, w: w / k });
+  const k = sz / 900;
+  const gg = s("g", { transform: `translate(${r1(x)} ${r1(y)}) rotate(${r1(rot)}) scale(${k})` }, g);
+  topPlane(gg, {stroke,fill:fill==="none"?undefined:fill,w:w/k});
   return gg;
 }
 // ---------- HTML helpers ----------

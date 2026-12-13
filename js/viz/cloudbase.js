@@ -1,8 +1,8 @@
 // Cloud base from the temperature / dew point spread (PHAK Ch 12). A lifted, unsaturated parcel cools about 5.4 °F
 // per 1,000 ft while its dew point falls about 1 °F per 1,000 ft, so they close at 4.4 °F per 1,000 ft. Where they meet, cloud.
-import { frame, slider, svg, readout, drawOn, ACC, FAINT, FAINT2, INK } from "./base.js?v=be3ecb2775";
-import { s } from "../core/util.js?v=be3ecb2775";
-import { T } from "./shapes.js?v=be3ecb2775";
+import { frame, slider, svg, readout, drawOn, ACC, FAINT, FAINT2, INK } from "./base.js?v=9b0e6a2a5a";
+import { s } from "../core/util.js?v=9b0e6a2a5a";
+import { T } from "./shapes.js?v=9b0e6a2a5a";
 // Phones get a portrait chart (560 wide) so every label renders at 11px or more; wider screens keep the landscape one.
 const mq = window.matchMedia("(max-width: 600px)");
 export function mount(host, opts = {}) { let inst = build(host, opts, mq.matches); const sw = () => { inst.destroy(); host.replaceChildren(); inst = build(host, opts, mq.matches); };
@@ -10,7 +10,7 @@ export function mount(host, opts = {}) { let inst = build(host, opts, mq.matches
 function build(host, opts, P) {
   const F = frame(host, { cls: "capin", corners: { tl: P ? "Rising air" : "Rising air · estimate", tr: "PHAK Ch 12" } });
   const VW = P ? 560 : 1600, TOP = P ? 48 : 0, VH = P ? 470 : 900; if (P) F.stage.style.aspectRatio = `${VW} / ${VH + TOP}`; const el = svg(F.stage, `0 ${-TOP} ${VW} ${VH + TOP}`); const g = s("g", {}, el);
-  const X0 = P ? 105 : 220, X1 = P ? 545 : 1460, Y0 = P ? 370 : 800, Y1 = P ? 40 : 90, fs = P ? 19 : 14, k = P ? 0.45 : 1, AMAX = 12000, TMIN = 20, TMAX = 110;
+  const X0 = P ? 105 : 220, X1 = P ? 512 : 1460, Y0 = P ? 370 : 800, Y1 = P ? 40 : 90, fs = P ? 19 : 14, k = P ? 0.45 : 1, AMAX = 12000, TMIN = 20, TMAX = 110;
   const xT = (t) => X0 + ((t - TMIN) / (TMAX - TMIN)) * (X1 - X0), yA = (a) => Y0 - (a / AMAX) * (Y0 - Y1);
   for (let a = 0; a <= AMAX; a += 2000) { s("line", { x1: X0, y1: yA(a), x2: X1, y2: yA(a), stroke: FAINT, "stroke-width": 1 }, g); T(g, X0 - (P ? 10 : 16), yA(a) + (P ? 7 : 5), (a / 1000) + "k ft", { anchor: "end", size: fs, op: P ? 0.6 : 0.5 }); }
   for (let t = 30; t <= 110; t += 20) T(g, xT(t), Y0 + (P ? 30 : 34), t + " °F", { anchor: "middle", size: fs, op: P ? 0.6 : 0.5 });

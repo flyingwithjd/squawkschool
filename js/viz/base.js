@@ -1,8 +1,8 @@
 // Shared building blocks for every visualization: frame, corner labels, caption, sliders, chips,
 // and the signature "point of light" line draw (a bright head with a glowing tail lays the line down).
-import { h, s, esc, ease, reduced, clamp } from "../core/util.js?v=be3ecb2775";
+import { h, s, esc, ease, reduced, clamp } from "../core/util.js?v=9b0e6a2a5a";
 export const ACC = "#ffad42", INK = "#F2F1EC";
-export const FAINT = "rgba(242,241,236,.22)", FAINT2 = "rgba(242,241,236,.4)";
+export const FAINT = "rgba(184,207,230,.29)", FAINT2 = "rgba(201,220,241,.57)";
 
 export function frame(host, { cls = "", corners = {}, caption = null, explain = "", clamp = false } = {}) {
   const root = h("figure", { class: "viz " + cls }); const stage = h("div", { class: "stage" }); root.append(stage);

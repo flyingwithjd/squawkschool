@@ -7,9 +7,9 @@
 // gyroscopic attitude indicator for IFR; 91.205(c)(4): a landing light only if operated for hire; 91.213(d): without an
 // MEL, inoperative equipment not otherwise required must be removed or deactivated and placarded "Inoperative". The placard
 // wording here is an example, not a copy of any airplane's placard.
-import { chips, row } from "./base.js?v=be3ecb2775";
-import { pxScene, T, R, hit, INK, GRAY, DIM, ACC } from "./kit.js?v=be3ecb2775";
-import { COL } from "./dial.js?v=be3ecb2775";
+import { chips, row } from "./base.js?v=9b0e6a2a5a";
+import { pxScene, T, R, hit, INK, GRAY, DIM, ACC } from "./kit.js?v=9b0e6a2a5a";
+import { COL } from "./dial.js?v=9b0e6a2a5a";
 const LINES = [
   ["cat", "NORMAL CATEGORY: NO ACROBATIC", "MANEUVERS, INCLUDING SPINS, APPROVED", "Category limits come from Section 2 of your airplane's POH; the placard repeats the key ones."],
   ["kinds", "KINDS OF OPERATION:", "DAY · NIGHT · VFR · IFR", "What the airplane is approved for. Each kind also needs its required equipment installed and working."],
@@ -35,7 +35,8 @@ export function mount(host) {
     T(g, px + pw / 2, py + 20, "OPERATING LIMITATIONS (EXAMPLE)", { size: 11, anchor: "middle", fill: GRAY });
     LINES.forEach(([k, a, b], i) => { const y = py + 30 + i * (lh * 2 + 22), on = focus === k || (k === "ice" && fl === "ice") || (k === "kinds" && fl !== "ice" && focus == null);
       const z = R(g, px + 8, y, pw - 16, lh * 2 + 14, { fill: on ? "rgba(255,173,66,.16)" : "transparent", stroke: on ? ACC : "none", sw: 1.2, rx: 4 });
-      T(g, px + 16, y + 18, a, { size: 11, fill: on ? INK : GRAY, weight: 600 }); T(g, px + 16, y + 18 + lh, b, { size: 11, fill: on ? INK : GRAY, weight: 600 });
+      const lines = k==="cat" && pw<295 ? ["NORMAL CATEGORY:", "NO ACROBATIC MANEUVERS,", "INCLUDING SPINS, APPROVED"] : [a,b];
+      lines.forEach((text,j)=>T(g,px+16,y+(lines.length===3?12+j*14:18+j*lh),text,{size:11,fill:on?INK:GRAY,weight:600,mono:pw>=295,ls:0}));
       hit(g, z, a + " " + b, () => { focus = focus === k ? null : k; S.redraw(); }); });
     // checklist for the planned flight
     const cx = wide ? px + pw + 28 : px, cy0 = wide ? py + 4 : py + 3 * (lh * 2 + 22) + 58, cw = wide ? W - cx - 20 : W - 28;

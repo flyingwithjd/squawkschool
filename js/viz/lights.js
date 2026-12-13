@@ -1,9 +1,9 @@
 // Airport lighting (AIM 2-1; PHAK Ch 14). Beacon, runway and taxiway lights, PAPI (fly the slider), 2-bar VASI, and
 // pilot-controlled lighting (key the mic). Light colors are real because the color is the message.
-import { frame, chips, slider, svg, loop, readout, FAINT, FAINT2, INK, ACC } from "./base.js?v=be3ecb2775";
-import { s, h, reduced } from "../core/util.js?v=be3ecb2775";
-import { T } from "./shapes.js?v=be3ecb2775";
-import { responsive, vb } from "./phone.js?v=be3ecb2775";
+import { frame, chips, slider, svg, loop, readout, FAINT, FAINT2, INK, ACC } from "./base.js?v=9b0e6a2a5a";
+import { s, h, reduced } from "../core/util.js?v=9b0e6a2a5a";
+import { T, sidePlane } from "./shapes.js?v=9b0e6a2a5a";
+import { responsive, vb } from "./phone.js?v=9b0e6a2a5a";
 const C = { w: "#FFF7E0", g: "#39D98A", r: "#FF4D4D", y: "#FFC93C", b: "#4D8DFF" };
 const dot0 = (p, x, y, c, r = 7, op = 1) => s("circle", { cx: x, cy: y, r, fill: C[c] || c, opacity: op }, p);
 export const mount = responsive(build);
@@ -18,16 +18,16 @@ function build(host, opts, PH) {
   let mode = opts.mode || "papi", anim = null, sub = null; const clean = () => { anim && anim.stop(); anim = null; extra.innerHTML = ""; sub && sub.el.remove(); sub = null; g.innerHTML = ""; };
   const MODES = {
     beacon() { const types = { land: ["w", "g"], water: ["w", "y"], heli: ["g", "y", "w"], mil: ["w2", "g"] };
-      let ty = "land"; s("path", { d: "M800,720 L780,420 L820,420 Z M760,420 L840,420", stroke: FAINT2, "stroke-width": 2, fill: "none" }, g); s("line", { x1: 400, y1: 720, x2: 1200, y2: 720, stroke: FAINT, "stroke-width": 1.5 }, g);
+      let ty = "land"; s("path", { d: "M744 720 L782 430 H818 L856 720 M769 530 H831 M755 632 H845 M782 430 L831 530 L755 632 L856 720 M818 430 L769 530 L845 632 L744 720 M754 430 H846 V404 M754 430 V404 M754 416 H846 M774 403 V366 H826 V403", stroke: FAINT2, "stroke-width": 2, fill: "none" }, g); s("line", { x1: 400, y1: 720, x2: 1200, y2: 720, stroke: FAINT, "stroke-width": 1.5 }, g);
       const lamp = s("circle", { cx: 800, cy: 395, r: 26, fill: C.w }, g), halo = s("circle", { cx: 800, cy: 395, r: 90, fill: C.w, opacity: 0.12, filter: "url(#gw2)" }, g);
       const set = (c, o) => { const col = C[c.replace("2", "")]; lamp.setAttribute("fill", col); halo.setAttribute("fill", col); lamp.setAttribute("opacity", o); halo.setAttribute("opacity", o * 0.25); };
       const info = { land: ["Lighted land airport", "White and green"], water: ["Lighted water airport", "White and yellow"], heli: ["Lighted heliport", "Green, yellow, white"], mil: ["Military airport", "Two quick whites, then green"] };
-      const show = () => { F.caption(info[ty][0], info[ty][1]); F.explain(`Airport beacons flash 24 to 30 times per minute (heliports 30 to 45). Military beacons put two quick white flashes between the green ones. In Class B, C, D or E surface areas, a beacon running in daylight often means visibility under 3 miles and/or ceiling under 1,000 ft, but don't rely on it: check the weather. <span class="src">AIM 2-1-9</span>`); };
+      const show = () => { if (reduced()) set(types[ty][0], 1); F.caption(info[ty][0], info[ty][1]); F.explain(`Airport beacons flash 24 to 30 times per minute (heliports 30 to 45). Military beacons put two quick white flashes between the green ones. In Class B, C, D or E surface areas, a beacon running in daylight often means visibility under 3 miles and/or ceiling under 1,000 ft, but don't rely on it: check the weather. <span class="src">AIM 2-1-9</span>`); };
       sub = chips(F.ctrl, [["land", "Land"], ["water", "Water"], ["heli", "Heliport"], ["mil", "Military"]], ty, (v) => { ty = v; t0 = 0; show(); }, { label: "Beacon type" });
       let t0 = 0; // 27 flashes/min ≈ 2.2 s per flash; military: dual-peaked white
       anim = loop(F, (now) => { t0 ||= now; const seq = types[ty], per = ty === "heli" ? 1600 : 2200, t = (now - t0) % (per * seq.length), i = Math.floor(t / per), ph = (t % per) / per;
         const c = seq[i]; let o = Math.max(0, 1 - Math.abs(ph - 0.2) / 0.16); if (c === "w2") o = Math.max(0, 1 - Math.abs(ph - 0.12) / 0.05, 1 - Math.abs(ph - 0.28) / 0.05); set(c, 0.08 + o * 0.92); });
-      if (reduced()) set("w", 1); anim.start(); show(); },
+      if (!reduced()) anim.start(); show(); },
     runway() { const X0 = 160, X1 = PH ? 700 : 1500, Yt = 300, Yb = 520; let inst = true;
       const draw = () => { g.innerHTML = ""; s("rect", { x: X0, y: Yt, width: X1 - X0, height: Yb - Yt, fill: "none", stroke: FAINT, "stroke-width": 1 }, g);
         const caut = X1 - Math.min(2000 * 0.24, (X1 - X0) / 2);
@@ -48,8 +48,9 @@ function build(host, opts, PH) {
       anim = loop(F, (now) => { const a = Math.floor(now / 500) % 2; gl[0].setAttribute("opacity", a ? 1 : 0.1); gl[1].setAttribute("opacity", a ? 0.1 : 1); }); anim.start();
       F.caption("Taxiway lights", "Blue edges, green center"); F.explain("Taxiway edge lights are blue; centerline lights are steady green. Runway guard lights flash yellow at the holding position to make a runway intersection conspicuous. A lit red stop bar across the taxiway: <b>never cross it</b>, even with a clearance. <span class=\"src\">AIM 2-1-10</span>"); },
     papi() { const GX = 1250, GY = 640, EX = PH ? 5 : 1, PX = PH ? 790 : 300, RL = PH ? 530 : 1100, tan3 = Math.tan(3 * Math.PI / 180); s("line", { x1: 120, y1: GY, x2: 1540, y2: GY, stroke: FAINT2, "stroke-width": 2 }, g); s("rect", { x: GX - 20, y: GY - 6, width: 300, height: 6, fill: INK, opacity: 0.5 }, g);
-      const ref = s("line", { x1: GX, y1: GY, x2: GX - RL, y2: GY - RL * tan3 * EX, stroke: FAINT, "stroke-width": 1.5, "stroke-dasharray": "6 8" }, g); T(g, PH ? 860 : 200, PH ? GY - 390 * tan3 * EX - 12 : GY - 1000 * tan3 + 28, "3° glidepath", { size: TS, op: 0.45 });
-      const path = s("line", { x1: GX, y1: GY, x2: 260, y2: GY, stroke: ACC, "stroke-width": 3, filter: "url(#gw)" }, g); const pl = s("path", { d: "M-24,0 L24,0 M-6,-14 L-2,0 M8,0 L-2,-2", stroke: INK, "stroke-width": 3, fill: "none" }, g);
+      const ref = s("line", { x1: GX, y1: GY, x2: GX - RL, y2: GY - RL * tan3 * EX, stroke: FAINT, "stroke-width": 1.5, "stroke-dasharray": "6 8" }, g); T(g, PH ? 929 : 410, PH ? GY - 321 * tan3 * EX - 25 : GY - 840 * tan3 - 18, "3° glidepath", { size: TS, op: 0.45 });
+      const path = s("line", { x1: GX, y1: GY, x2: 260, y2: GY, stroke: ACC, "stroke-width": 3, filter: "url(#gw)" }, g); const pl = s("g", {}, g);
+      sidePlane(pl,{stroke:INK,w:14}).setAttribute("transform","scale(-.138 .138)");
       const box = s("rect", { x: 980, y: 90, width: 440, height: 120, rx: 14, fill: "none", stroke: FAINT, "stroke-width": 1.5 }, g); T(g, 1200, 240, "PAPI · what you see", { anchor: "middle", size: TS, op: 0.5 });
       const L = [0, 1, 2, 3].map((i) => dot(g, 1050 + i * 100, 150, "w", PH ? 30 : 24)); const thr = [2.5, 2.83, 3.17, 3.5]; // outer (left) to inner (nearest runway)
       const ro = readout(F.ctrl, [["a", "glidepath"], ["s", "lights"]]);

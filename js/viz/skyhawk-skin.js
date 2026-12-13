@@ -46,12 +46,12 @@ export function dressSkyhawk(T, {surf,wing,top,body,register,span}) {
     return {patch,seam,rod,finish};
   }
   const cabin=sheet("fuselage"), nose=sheet("cowling"), wings=sheet("wing"), tail=sheet("fin");
-  const glass=(u,v)=>v>.88?0x263c50:v>.6?0x294661:v>.4?0x18344b:v>.18?0x112536:0x091724;
+  // Matte glazing. Keep the wire perimeter and real window posts as the
+  // only highlights, independent of the viewing direction.
+  const glass=0x0b1624;
   // A single raked windscreen, unbroken across the pilot's field of view.
-  cabin.patch((u,v)=>surf(mix(3.49,1.45,v)-.52*(2*u-1)**4*(1-v),mix(.27,Math.PI-.27,u),.045),26,8,
-    (u,v)=>glass(u,Math.sin(Math.PI*u)*.26+v*.63));
-  cabin.patch((u,v)=>surf(mix(-6.52,-3.89,v)+.46*(2*u-1)**4,mix(.48,Math.PI-.48,u),.046),20,9,
-    (u,v)=>glass(u,v*.72+Math.sin(Math.PI*u)*.18));
+  cabin.patch((u,v)=>surf(mix(3.49,1.45,v)-.52*(2*u-1)**4*(1-v),mix(.27,Math.PI-.27,u),.045),26,8,glass);
+  cabin.patch((u,v)=>surf(mix(-6.52,-3.89,v)+.46*(2*u-1)**4,mix(.48,Math.PI-.48,u),.046),20,9,glass);
   for(const sd of [-1,1]){
     const side=(x,t,h=.046)=>surf(x,sd===1?t:Math.PI-t,h);
     // Rounded gasket corners, two posts and the swept aft quarter window.
@@ -98,8 +98,18 @@ export function dressSkyhawk(T, {surf,wing,top,body,register,span}) {
     const q=wing(8.9);
     wings.rod(pt(-.87,q.y-.20,sd*8.9),pt(-.87,q.y-.43,sd*8.9),.034,alloy);
     const z=sd*.162;
-    tail.patch((u,v)=>pt(mix(-17.58,-16.16,u)-v*.34,7.08+.90*u+.32*v,z),2,1,gold,false);
-    tail.patch((u,v)=>pt(mix(-17.61,-16.57,u)-v*.20,7.69+.68*u+.13*v,z),2,1,alloy,false);
+    // Pin the ends to the sloping edges of the fixed fin. The small
+    // setback keeps both bands clear of the hinge even at full deflection.
+    function band(y0,y1,h,paint){
+      tail.patch((u,v)=>{
+        const y=mix(y0,y1,u)+v*h;
+        const aft=-17.45-.30*(y0+v*h-4.75)/4.10;
+        const fore=-13.40-3.55*(y1+v*h-5.42)/3.43;
+        return pt(mix(aft+.096,fore-.074,u),y,z);
+      },3,1,paint,false);
+    }
+    band(7.04,7.83,.33,gold);
+    band(7.60,8.32,.13,alloy);
     tail.seam([pt(-14.2,5.22,z),pt(-16.94,8.65,z),pt(-17.57,8.65,z)]);
     tail.rod(pt(-17.05,7.91,z),pt(-18.16,7.82,1.36*sd),.021,alloy);
   }

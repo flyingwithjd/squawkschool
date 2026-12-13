@@ -3,19 +3,32 @@
 // performance instruments follow a moment later (PHAK 3 / AFH attitude flying). Readings are examples, not POH numbers.
 // Faces are simplified from the PHAK Ch 8 figures and a round-gauge C172S panel.
 // Airspeed markings reuse the V-speeds dial (C172S POH Fig 2-2); tachometer markings are C172S POH Fig 2-3 (sea-level green arc).
-import { frame, chips, row, FAINT, FAINT2 } from "./base.js?v=be3ecb2775";
-import { domZoomer } from "./zoom.js?v=be3ecb2775";
-import { s, h, reduced } from "../core/util.js?v=be3ecb2775";
-import { rich } from "../core/rich.js?v=be3ecb2775";
-const INK = "#F2F1EC", DIM = "rgba(242,241,236,.6)", FACE = "#111113";
+import { frame, chips, row, FAINT, FAINT2 } from "./base.js?v=9b0e6a2a5a";
+import { domZoomer } from "./zoom.js?v=9b0e6a2a5a";
+import { s, h, reduced } from "../core/util.js?v=9b0e6a2a5a";
+import { rich } from "../core/rich.js?v=9b0e6a2a5a";
+const INK = "#F2F1EC", DIM = "#adbed1", FACE = "#09121d";
 const COL = { white: "#F2F1EC", green: "#3FA66B", yellow: "#D9B23A", red: "#D9493E", sky: "#2E4D6B", ground: "#634631" };
 const P = (a, r) => { const t = (a * Math.PI) / 180; return [+(Math.sin(t) * r).toFixed(2), +(-Math.cos(t) * r).toFixed(2)]; };
 const arc = (a0, a1, r) => { const [x1, y1] = P(a0, r), [x2, y2] = P(a1, r); return `M${x1},${y1} A${r},${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x2},${y2}`; };
 const txt = (g, x, y, t, o = {}) => { const e = s("text", { x, y, "text-anchor": "middle", "dominant-baseline": "central", fill: o.fill || DIM, "font-size": o.size || 14, "font-family": o.mono ? "IBM Plex Mono" : "Inter", "font-weight": o.w || 600, ...(o.attrs || {}) }, g); e.textContent = t; return e; };
 const tick = (g, a, r1, r2, w = 1.6, col = FAINT2) => { const [x1, y1] = P(a, r1), [x2, y2] = P(a, r2); s("line", { x1, y1, x2, y2, stroke: col, "stroke-width": w }, g); };
 function base(label) { const el = s("svg", { viewBox: "-100 -100 200 200", role: "img", "aria-label": label, class: "ip-svg" });
-  s("circle", { r: 98, fill: "#0A0A0B", stroke: FAINT, "stroke-width": 1.5 }, el); s("circle", { r: 92, fill: FACE }, el); return el; }
-const hub = (g) => { s("circle", { r: 6, fill: INK }, g); s("circle", { r: 2.2, fill: FACE }, g); };
+  // A matte case around the existing 92-unit dial. Keep the movement and
+  // its scale entirely inside the bezel so the readings stay unchanged.
+  s("rect",{x:-99,y:-99,width:198,height:198,rx:20,fill:"#142131",stroke:"#374c63","stroke-width":1.5},el);
+  for(const x of [-83,83])for(const y of [-83,83]){
+    s("circle",{cx:x,cy:y,r:6,fill:"#0b131d",stroke:"#5d7389","stroke-width":1.2},el);
+    s("path",{d:`M${x-3} ${y+2}l6 -4`,stroke:"#8298ae","stroke-width":1.3},el);
+  }
+  s("circle",{r:97,fill:"#233346",stroke:"#70879e","stroke-width":1.2},el);
+  s("circle",{r:92,fill:FACE,stroke:"#060b12","stroke-width":3},el);
+  return el;
+}
+const hub = (g) => {
+  s("circle",{r:6,fill:"#26394b",stroke:INK,"stroke-width":1.8},g);
+  s("circle",{r:2,fill:INK},g);
+};
 // Numerals sit above the hands with a thin face-colored halo, so a hand pointing at a number never hides it.
 const finish = (el) => { el.querySelectorAll(":scope > text").forEach((t) => { t.setAttribute("stroke", FACE); t.setAttribute("stroke-width", 3.2); t.setAttribute("paint-order", "stroke"); el.append(t); }); hub(el); return el; };
 const needle = (g, a, len, w = 3.2) => { const n = s("g", { transform: `rotate(${a})` }, g); s("path", { d: `M${-w},14 L${-w * 0.7},${-len + 8} L0,${-len} L${w * 0.7},${-len + 8} L${w},14 Z`, fill: INK }, n); return n; };

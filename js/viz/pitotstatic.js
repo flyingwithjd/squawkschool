@@ -1,9 +1,9 @@
 // Pitot-static blockage trainer. Pick a failure, then fly a steady climb or descent and watch which gauges go wrong.
 // Each gauge shows what it SHOULD read under it, and turns amber (with an ✗) when it disagrees with the truth.
 // Pressures use ~1 in. Hg per 1,000 ft (PHAK 8) and q = ½ρV²; magnitudes are illustrative of direction and size.
-import { chips, row, loop } from "./base.js?v=be3ecb2775";
-import { clamp, h as el } from "../core/util.js?v=be3ecb2775";
-import { pxScene, T, L, P, R, C, ACC, INK, GRAY, tw } from "./kit.js?v=be3ecb2775";
+import { chips, row, loop } from "./base.js?v=9b0e6a2a5a";
+import { clamp, h as el } from "../core/util.js?v=9b0e6a2a5a";
+import { pxScene, T, L, P, R, C, ACC, INK, GRAY, tw } from "./kit.js?v=9b0e6a2a5a";
 const CASES = {
   ok: ["Normal", "All three instruments read correctly. Pick a failure to see what changes."],
   pitot: ["Pitot blocked, drain open", "Ram air can't enter and the air in the line leaks out the drain, so the airspeed indicator drops to zero. The altimeter and VSI still work because they use only static pressure."],
@@ -24,7 +24,8 @@ export function mount(host) {
     G = names.map((nm, i) => { const cx = 12 + gw * (i + 0.5);
       const name = T(g, cx, top + lab * 0.8, nm, { anchor: "middle", size: ph ? 11 : 12, fill: GRAY, weight: 600 });
       const norm = T(g, cx, top + lab * 1.9, "", { anchor: "middle", size: 11, fill: GRAY });
-      const ring = C(g, cx, gy, r, { stroke: GRAY, sw: 1.5 });
+      const ring = C(g, cx, gy, r, { fill: "#213247", stroke: GRAY, sw: 1.5 });
+      C(g, cx, gy, r - 3, { fill: "#09121d", stroke: "#090e15", sw: 1 });
       const needle = L(g, cx, gy, cx, gy - r + 8, { stroke: INK, w: 3 });
       C(g, cx, gy, 4, { fill: INK });
       const val = T(g, cx, gy + r * 0.48, "", { anchor: "middle", size: ph ? 16 : 22, fill: INK, mono: false, weight: 800 });

@@ -10,11 +10,11 @@
 // don't "bridge"); thermal anti-ice should be on before entering icing; a weeping wing pumps antifreeze through small
 // holes to prevent ice and can also deice; none is meant for long flight in icing. AC 91-74B: water that runs back past a
 // heated area can refreeze behind it (runback ice). Ice growth rates and the lift/drag meters are illustrative.
-import { frame, chips, row } from "./base.js?v=be3ecb2775";
-import { h } from "../core/util.js?v=be3ecb2775";
-import { planeStage } from "./planestage.js?v=be3ecb2775";
-import { tags3d } from "./tags3d.js?v=be3ecb2775";
-import { buildPitot } from "./pitot3d.js?v=be3ecb2775";
+import { frame, chips, row } from "./base.js?v=9b0e6a2a5a";
+import { h } from "../core/util.js?v=9b0e6a2a5a";
+import { planeStage } from "./planestage.js?v=9b0e6a2a5a";
+import { tags3d, reserveTitle } from "./tags3d.js?v=9b0e6a2a5a";
+import { buildPitot } from "./pitot3d.js?v=9b0e6a2a5a";
 const ACC = 0xffad42, ICE = 0xd6ecff, HEAT = 0xef4444, FLUID = 0x22d3ee, DIH = Math.tan(1.73 * Math.PI / 180);
 const SAY = {
   none: ["No protection", "Most trainers aren't certified for icing. If you meet it, exit at once: turn back or change altitude."],
@@ -28,8 +28,7 @@ export function mount(host) {
   const F = frame(host, { cls: "icing3d capin", corners: { tl: "Anti-ice and deice", tr: "PHAK 7" } });
   // Side-front view of the mid-span leading edge and the short L-shaped pitot under the left wing; high enough to see runback ice
   const S = planeStage(F.stage, { orbit: false, view: { tg: [0.85, 6.35, -9.0], az: -72, el: 8, d: 11.5 }, maxFps: 30 }), THREE = S.THREE, G = S.cueGroup;
-  const topY = () => { const c = F.stage.querySelector(".corner.tl"), r = F.stage.querySelector(".corner.tr"); return Math.max(34, ...[c, r].filter(Boolean).map((e) => e.offsetTop + e.offsetHeight + 6)); };
-  const band = () => S.setTopBand(topY()); band(); requestAnimationFrame(band);
+  const topY = reserveTitle(F, S);
   S.highlight([]);
   const mat = (c, op = 1) => new THREE.MeshBasicMaterial({ color: c, transparent: op < 1, opacity: op });
   const curve = (a0, a1, dx = 0, dy = 0) => new THREE.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => { const p = LE(a0 + ((a1 - a0) * i) / 8); return new THREE.Vector3(p[0] + dx, p[1] + dy, p[2]); }));

@@ -3,8 +3,8 @@
 // are added to the empty airplane's, and the total weight and moment are plotted on the envelope.
 // A sample airplane only (172-like arms and envelope); always use your airplane's POH and its actual empty weight.
 // Static scene: redraws only on input or resize.
-import { slider, chips, row } from "./base.js?v=be3ecb2775";
-import { pxScene, T, L, C, P, R, ACC, INK, GRAY, DIM } from "./kit.js?v=be3ecb2775";
+import { slider, chips, row } from "./base.js?v=9b0e6a2a5a";
+import { pxScene, T, L, C, P, R, ACC, INK, GRAY, DIM } from "./kit.js?v=9b0e6a2a5a";
 const EW = 1642, EM = 62.6, MAXW = 2550;
 const ST = [["front", "Pilot + front seat", 37, 400], ["rear", "Rear seats", 73, 400], ["fuel", "Fuel", 48, 318], ["bag", "Baggage", 95, 120]];
 const ENV = [[35, 1500], [35, 1950], [41, 2550], [47.3, 2550], [47.3, 1500]];                 // CG in, weight lb
@@ -33,7 +33,7 @@ export function mount(host) {
         const short = ["FRONT", "FUEL", "REAR", "BAG"][["front", "fuel", "rear", "bag"].indexOf(k)], ex = X(mm), ey = Y(ww);
         T(g, ex, ey - 6, short, { size: 11, fill: GRAY, anchor: ex > x1 - 20 ? "end" : "middle" });
         if (lb[k] > 0) { const px = X(mom[k]), py = Y(lb[k]); L(g, x0, py, px, py, { stroke: ACC, w: 1.2, dash: "3 3" }); L(g, px, py, px, y0, { stroke: ACC, w: 1.2, dash: "3 3" }); C(g, px, py, 3.5, { fill: ACC }); } });
-      if (ph) T(g, x0, H - 12, "Across to the line, down to the moment", { size: 11, fill: GRAY }); }
+      if (ph) T(g, x0, H - 12, "Across to the line, down to the moment", { size: 11, fill: GRAY, mono: false }); }
     // ---- moment envelope: weight up, moment/1000 across
     if (showE) { const x0 = ph ? 52 : 52 + pw + gap + 30, y0 = H - bot - 22, y1 = top + 14, x1 = x0 + pw, M0 = 50, M1 = 125, W0 = 1500, W1 = 2600;
       const X = (m) => x0 + ((m - M0) / (M1 - M0)) * (x1 - x0), Y = (w) => y0 - ((w - W0) / (W1 - W0)) * (y0 - y1);

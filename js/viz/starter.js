@@ -7,10 +7,10 @@
 // duty cycle 10 s cranking then 20 s cool down, repeat two more times, then 10 minutes cool down. AFH 2: a starter that stays
 // engaged shows a continuous, very high current draw on the ammeter (some airplanes have a starter-engaged light): shut down.
 // The cranking time before the engine catches and the amps are illustrative.
-import { chips, row } from "./base.js?v=be3ecb2775";
-import { h, s } from "../core/util.js?v=be3ecb2775";
-import { pxScene, T, L, P, C, R, INK, GRAY, DIM, ACC } from "./kit.js?v=be3ecb2775";
-import { anim, COL } from "./dial.js?v=be3ecb2775";
+import { chips, row } from "./base.js?v=9b0e6a2a5a";
+import { h, s } from "../core/util.js?v=9b0e6a2a5a";
+import { pxScene, T, L, P, C, R, INK, GRAY, DIM, ACC } from "./kit.js?v=9b0e6a2a5a";
+import { anim, COL } from "./dial.js?v=9b0e6a2a5a";
 const CASES = { normal: "Normal start", nostart: "Won't start", stuck: "Starter stays engaged" };
 export function mount(host) {
   let cs = "normal", master = false, hold = false, crank = 0, cool = 0, cycles = 0, running = false, spun = 0, t = 0, over = false;

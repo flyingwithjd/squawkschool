@@ -1,7 +1,7 @@
-import {assignControllers} from "./controller-voices.js?v=be3ecb2775";
-import { buildCallsign, spellString } from "./callsign.js?v=be3ecb2775";
-import { lessons } from "../data/decisions.js?v=be3ecb2775";
-import { esc } from "../../js/core/util.js?v=be3ecb2775";
+import {assignControllers} from "./controller-voices.js?v=9b0e6a2a5a";
+import { buildCallsign, spellString } from "./callsign.js?v=9b0e6a2a5a";
+import { lessons } from "../data/decisions.js?v=9b0e6a2a5a";
+import { esc } from "../../js/core/util.js?v=9b0e6a2a5a";
 
 export const questions = lessons.flatMap(([topic,section,items],group)=>items.map(([text,prompt,answer,other,why],i)=>({
   topic,section,text,prompt,answer,other,why,group,id:group+"-"+i

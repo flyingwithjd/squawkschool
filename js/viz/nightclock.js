@@ -1,6 +1,6 @@
 // Three definitions of night (14 CFR 1.1, 61.57(b), 91.209): drag the clock through an example evening.
-import { slider } from "./base.js?v=be3ecb2775";
-import { pxScene, T, L, R, ACC, INK, GRAY, DIM, ACCF, ACCM, fmtTime } from "./kit.js?v=be3ecb2775";
+import { slider } from "./base.js?v=9b0e6a2a5a";
+import { pxScene, T, L, R, ACC, INK, GRAY, DIM, ACCF, ACCM, fmtTime } from "./kit.js?v=9b0e6a2a5a";
 export function mount(host) {
   // Example evening only. Real sunset and civil twilight times vary by date and place: look them up.
   let ss = 19 * 60 + 30, tw = 30, t = 20 * 60 + 15;
@@ -16,15 +16,20 @@ export function mount(host) {
     ];
     const rh = Math.min(64, (H - top - 70) / 3.4), y0 = top + 26;
     // sunset marker
-    L(g, X(ss), top + 8, X(ss), y0 + rows.length * rh, { stroke: GRAY, dash: "3 4" }); T(g, X(ss), top + 6, "SUNSET " + fmtTime(ss), { anchor: X(ss) > W * 0.6 ? "end" : "middle", size: 11, fill: GRAY });
+    T(g, X(ss), top + 6, "SUNSET " + fmtTime(ss), { anchor: X(ss) > W * 0.6 ? "end" : "middle", size: 11, fill: GRAY });
     rows.forEach(([lab, src, a, b, on], i) => { const y = y0 + i * rh, act = on(t);
-      T(g, x0, y + 12, lab, { size: 11, fill: act ? INK : GRAY }); T(g, x1, y + 12, src, { anchor: "end", size: 11, fill: GRAY });
+      T(g, x0, y + 12, lab, { size: 11, fill: act ? INK : GRAY, mono: W >= 340 }); T(g, x1, y + 12, src, { anchor: "end", size: 11, fill: GRAY });
       R(g, x0, y + 20, x1 - x0, 14, { fill: "rgba(242,241,236,.05)", rx: 3 });
       R(g, X(a), y + 20, X(b) - X(a), 14, { fill: act ? ACC : ACCM, rx: 3 });
-      T(g, X(a) + 4, y + 50, (i === 1 ? "END OF CIVIL TWILIGHT " : i === 2 ? "SUNSET + 1 H " : "") + fmtTime(a), { anchor: X(a) > W * 0.55 ? "end" : "start", size: 11, fill: GRAY });
+      const stamp=(i === 1 ? "END OF CIVIL TWILIGHT " : i === 2 ? "SUNSET + 1 H " : "") + fmtTime(a);
+      T(g, Math.min(X(a)+4,x1-stamp.length*7.3), y+50, stamp, {size:11,fill:GRAY});
     });
-    // time cursor
-    L(g, X(t), y0 - 6, X(t), y0 + rows.length * rh, { stroke: INK, w: 2 });
+    // Keep the reference marks off the row labels and timestamps.
+    rows.forEach((_,i)=>{
+      const y=y0+i*rh;
+      L(g,X(ss),y+17,X(ss),y+37,{stroke:GRAY,dash:"2 3"});
+      L(g,X(t),y+17,X(t),y+37,{stroke:INK,w:2});
+    });
     const yb = y0 + rows.length * rh + 22;
     for (const m of [19 * 60, 20 * 60, 21 * 60, 22 * 60]) T(g, X(m), yb, fmtTime(m), { anchor: m === t1 ? "end" : "middle", size: 11, fill: GRAY });
     const n = rows.filter((r) => r[4](t)).length;

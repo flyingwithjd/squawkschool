@@ -1,7 +1,7 @@
 // Winds aloft (FB) to groundspeed: pick the altitude with the best wind for your true course (PHAK 13; AWH).
 // Made-up forecast in the real format, never current weather. Static scene: redraws only on input or resize.
-import { slider, row } from "./base.js?v=be3ecb2775";
-import { pxScene, T, L, C, P, R, ACC, INK, GRAY } from "./kit.js?v=be3ecb2775";
+import { slider, row } from "./base.js?v=9b0e6a2a5a";
+import { pxScene, T, L, C, P, R, ACC, INK, GRAY } from "./kit.js?v=9b0e6a2a5a";
 const FB = [[12000, "2742-03"], [9000, "2728+03"], [6000, "2615+09"], [3000, "9900"]];
 function dec(code) { if (code.startsWith("9900")) return { d: 0, s: 0, t: null, lv: true };
   let d = +code.slice(0, 2) * 10, s = +code.slice(2, 4); if (d > 360) { d -= 500; s += 100; }
@@ -17,7 +17,7 @@ export function mount(host) {
     const rows = FB.map(([alt, code]) => { const w = dec(code), rel = rad(w.d - tc), head = w.s * Math.cos(rel), cross = w.s * Math.sin(rel);
       const gs = Math.sqrt(Math.max(0, tas * tas - cross * cross)) - head; return { alt, code, w, head, gs }; });
     const best = rows.reduce((a, b) => (b.gs > a.gs ? b : a));
-    const cAlt = x0, cCode = x0 + (ph ? 58 : 92), cRose = cCode + (ph ? 102 : 244), bar0 = cRose + (ph ? 26 : 40), gsMax = 170;
+    const cAlt = x0, cCode = x0 + (ph ? 38 : 92), cRose = cCode + (ph ? 96 : 244), bar0 = cRose + (ph ? 23 : 40), gsMax = 170;
     rows.forEach((r, i) => {
       const y = top + 6 + i * rh, ym = y + rh / 2, on = r === best;
       if (i) L(g, x0, y, x1, y, { stroke: "rgba(242,241,236,.12)", w: 1 });
@@ -32,9 +32,10 @@ export function mount(host) {
       if (!r.w.lv) { const a = rad(r.w.d - tc); L(g, cRose + Math.sin(a) * rr * 0.95, ym - Math.cos(a) * rr * 0.95, cRose - Math.sin(a) * rr * 0.55, ym + Math.cos(a) * rr * 0.55, { stroke: ACC, w: 2, arrow: true }); }
       else C(g, cRose, ym, 2.5, { fill: GRAY });
       const bw = ((x1 - bar0 - (ph ? 0 : 6)) * Math.max(0, r.gs)) / gsMax, bh = Math.min(22, rh * 0.4);
-      R(g, bar0, ym - bh / 2, bw, bh, { fill: on ? ACC : "rgba(242,241,236,.18)", stroke: on ? "none" : "rgba(242,241,236,.5)", sw: 1, rx: 3 });
-      const lab = `${Math.round(r.gs)} kt`, inside = bw > 60;
-      T(g, inside ? bar0 + bw - 6 : bar0 + bw + 6, ym + 4, lab, { size: 12, anchor: inside ? "end" : "start", fill: on ? (inside ? "#0a0a0a" : ACC) : INK, weight: 600 });
+      R(g, bar0, ym - bh / 2, bw, bh, { fill: on && bw >= 55 ? ACC : on ? "#564021" : "#2b3f54", stroke: on ? "none" : "rgba(242,241,236,.5)", sw: 1, rx: 3 });
+      const lab = `${Math.round(r.gs)} kt`, inside = bw >= 55;
+      const right = bar0+bw+60 > x1;
+      T(g, inside ? bar0 + bw - 6 : right ? x1 : bar0 + bw + 6, ym + 4, lab, { size: 12, anchor: inside || right ? "end" : "start", fill: on ? (inside ? "#0a0a0a" : ACC) : INK, weight: 600 });
       if (!ph) T(g, bar0, ym - bh / 2 - 6, r.w.lv ? "no wind effect" : r.head >= 0.5 ? `${Math.round(r.head)} kt headwind` : r.head <= -0.5 ? `${Math.round(-r.head)} kt tailwind` : "pure crosswind", { size: 11, fill: GRAY });
     });
     S.F.caption(`True course ${String(tc).padStart(3, "0")}° · TAS ${tas} kt · groundspeed`, `Best: ${best.alt.toLocaleString()} ft, ${Math.round(best.gs)} kt`);

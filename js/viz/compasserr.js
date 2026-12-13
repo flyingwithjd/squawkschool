@@ -1,8 +1,8 @@
 // Magnetic compass errors from dip (PHAK 8): northerly turning error and acceleration error (ANDS).
 // Two dials: the heading indicator shows where the airplane really points; the compass shows what the magnet says.
 // The turning-error size is schematic, scaled with the "15° plus half your latitude" rule of thumb (largest on north/south headings, zero on east/west).
-import { chips, slider } from "./base.js?v=be3ecb2775";
-import { pxScene, T, L, C, ACC, INK, GRAY, DIM, wrap } from "./kit.js?v=be3ecb2775";
+import { chips, slider } from "./base.js?v=9b0e6a2a5a";
+import { pxScene, T, L, C, ACC, INK, GRAY, DIM, wrap } from "./kit.js?v=9b0e6a2a5a";
 const NAMES = { 0: "N", 90: "E", 180: "S", 270: "W" };
 export function mount(host) {
   let mode = "turn", from = "n", spd = "acc", hdgEW = 90, prog = 20, lat = 44;
@@ -47,7 +47,7 @@ export function mount(host) {
     }
     dial(g, xA, cy, r, actual, "HEADING INDICATOR", false);
     dial(g, xB, cy, r, shown, "MAGNETIC COMPASS", true);
-    T(g, W / 2, Math.min(H - 10, cy + r + 62), mode === "turn" ? "NORTHERN HEMISPHERE · ERROR SIZE SCHEMATIC" : "NORTHERN HEMISPHERE · SWING SIZE SCHEMATIC", { anchor: "middle", size: 11, fill: DIM });
+    T(g, W / 2, Math.min(H - 10, cy + r + 62), W < 340 ? "Northern hemisphere · schematic" : mode === "turn" ? "NORTHERN HEMISPHERE · ERROR SIZE SCHEMATIC" : "NORTHERN HEMISPHERE · SWING SIZE SCHEMATIC", { anchor: "middle", size: 11, fill: DIM });
     S.F.caption(cap, sub); S.F.explain(ex);
   }
   return { destroy() { S.F.destroy(); } };

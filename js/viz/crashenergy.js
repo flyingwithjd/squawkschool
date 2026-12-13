@@ -1,6 +1,6 @@
 // Crash energy grows with the square of speed (AFH 18): at a uniform 9 G, about 9.4 ft to stop from 50 mph, 37.6 ft from 100 mph.
-import { slider, readout } from "./base.js?v=be3ecb2775";
-import { pxScene, T, L, R, ACC, INK, GRAY, DIM, ACCF } from "./kit.js?v=be3ecb2775";
+import { slider, readout } from "./base.js?v=9b0e6a2a5a";
+import { pxScene, T, L, R, ACC, INK, GRAY, DIM, ACCF } from "./kit.js?v=9b0e6a2a5a";
 export function mount(host) {
   let v = 50;
   const S = pxScene(host, { corners: { tl: "Touchdown speed vs energy", tr: "AFH 18" } }, draw);
@@ -23,7 +23,7 @@ export function mount(host) {
     for (const ft of [0, 10, 20, 30, 40]) { L(g, fx(ft), gy, fx(ft), gy + 6, { stroke: GRAY }); T(g, fx(ft), gy + 22, ft + " ft", { anchor: ft === 40 ? "end" : ft === 0 ? "start" : "middle", size: 11, fill: GRAY }); }
     R(g, x0, gy - 30, fx(d) - x0, 22, { fill: ACCF, stroke: ACC, rx: 3 });
     const lab = d.toFixed(1) + " ft"; const lx = fx(d); T(g, lx + 8 > x1 - 60 ? lx - 8 : lx + 8, gy - 14, lab, { anchor: lx + 8 > x1 - 60 ? "end" : "start", size: 14, fill: INK });
-    T(g, x0, H - 16, "Double the speed → four times the energy", { size: ph ? 11 : 12, fill: INK });
+    T(g, x0, H - 16, "Double the speed → four times the energy", { size: ph ? 12 : 13, fill: INK, mono: false });
     set("e", "×" + k.toFixed(2).replace(/\.?0+$/, "")); set("d", d.toFixed(1) + " ft");
     S.F.explain(v <= 50 ? "Slow is survivable: touch down at the lowest controllable airspeed, into the wind if you can, and let crops, brush or small trees absorb the energy. <span class=\"src\">AFH 18</span>"
       : `At ${v} mph you carry ${k.toFixed(1)}× the energy of a 50 mph touchdown and need ${d.toFixed(1)} ft to stop at the same 9 G. Every knot you shed before contact counts. <span class="src">AFH 18</span>`);

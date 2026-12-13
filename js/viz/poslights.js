@@ -1,6 +1,6 @@
 // Position lights at night (AFH 11, 14 CFR 91.113): turn the other airplane and see which lights face you.
-import { slider } from "./base.js?v=be3ecb2775";
-import { pxScene, T, L, C, planeTop, ACC, INK, GRAY, DIM } from "./kit.js?v=be3ecb2775";
+import { slider } from "./base.js?v=9b0e6a2a5a";
+import { pxScene, T, L, C, planeTop, ACC, INK, GRAY, DIM } from "./kit.js?v=9b0e6a2a5a";
 const RED = "#E5484D", GRN = "#30A46C";
 export function mount(host) {
   let hdg = 270;
@@ -19,8 +19,8 @@ export function mount(host) {
     else { what = "Only green: crossing from your left to your right."; verdict = "If you're converging, it's on your left: you have the right-of-way, but keep watching."; }
     // other airplane (screen: up = north)
     planeTop(g, mx, my, hdg, sz, { stroke: GRAY, w: 1.6 });
-    const k = sz / 28, rt = (x, y) => { const a = (hdg * Math.PI) / 180; return [mx + (x * Math.cos(a) - y * Math.sin(a)) * k, my + (x * Math.sin(a) + y * Math.cos(a)) * k]; };
-    const [lx, ly] = rt(-14, 1.2), [gx, gy] = rt(14, 1.2), [tx, ty] = rt(0, 12);
+    const k = sz / 900, rt = (x, y) => { const a = (hdg * Math.PI) / 180; return [mx + (x * Math.cos(a) - y * Math.sin(a)) * k, my + (x * Math.sin(a) + y * Math.cos(a)) * k]; };
+    const [lx, ly] = rt(-448, -102), [gx, gy] = rt(448, -102), [tx, ty] = rt(0, 300);
     C(g, lx, ly, 6, { fill: RED }); C(g, gx, gy, 6, { fill: GRN }); C(g, tx, ty, 5, { fill: INK });
     // you, looking north
     planeTop(g, mx, you, 0, ph ? 30 : 36, { stroke: ACC, w: 2 }); T(g, mx + 30, you + 4, "YOU", { size: 11, fill: ACC });

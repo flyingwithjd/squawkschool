@@ -1,20 +1,20 @@
-import { validCircuit, phases } from "../core/circuit.js?v=be3ecb2775";
-import { drawing, horizon, rose } from "./illustrations.js?v=be3ecb2775";
-import { h, esc, pct, fmtDue, toast, download, shuffle } from "../core/util.js?v=be3ecb2775";
-import { S, save, exportJSON, importJSON, reset } from "../core/store.js?v=be3ecb2775";
-import { get } from "../core/srs.js?v=be3ecb2775";
-import { STAGES, MODULES, STAGE_CHECK, SUBJECTS } from "../../data/course.js?v=be3ecb2775";
-import { LESSONS, QUESTIONS, TOPICS, ORDER, lessonItems } from "../../data/index.js?v=be3ecb2775";
-import { stageProgress, stats, lessonStats, classify, topicList, dueIds, nextDue, nextLesson, weakest, buildQueue, lessonDone, blindList, onlyReached } from "../core/progress.js?v=be3ecb2775";
-import { session, practiceSet } from "./quiz.js?v=be3ecb2775";
-import { nextStep, pagesOf, pageIndex, pageIds, pageStats, wrapPool } from "../core/flow.js?v=be3ecb2775";
-import { blindPages, blindLesson } from "./blindlesson.js?v=be3ecb2775";
-import { G, rich } from "../core/rich.js?v=be3ecb2775";
-import { T5, dayKey } from "../core/today.js?v=be3ecb2775";
-import { ktHistory, ktDay } from "../core/kthist.js?v=be3ecb2775";
-import { reachedSet } from "../core/progress.js?v=be3ecb2775";
-import { recommendedReading, stageReading, BOOKS } from "../core/reading.js?v=be3ecb2775";
-import { mountViz } from "../viz/index.js?v=be3ecb2775";
+import { validCircuit, phases } from "../core/circuit.js?v=9b0e6a2a5a";
+import { drawing, horizon, rose } from "./illustrations.js?v=9b0e6a2a5a";
+import { h, esc, pct, fmtDue, toast, download, shuffle } from "../core/util.js?v=9b0e6a2a5a";
+import { S, save, exportJSON, importJSON, reset } from "../core/store.js?v=9b0e6a2a5a";
+import { get } from "../core/srs.js?v=9b0e6a2a5a";
+import { STAGES, MODULES, STAGE_CHECK, SUBJECTS } from "../../data/course.js?v=9b0e6a2a5a";
+import { LESSONS, QUESTIONS, TOPICS, ORDER, lessonItems } from "../../data/index.js?v=9b0e6a2a5a";
+import { stageProgress, stats, lessonStats, classify, topicList, dueIds, nextDue, nextLesson, weakest, buildQueue, lessonDone, blindList, onlyReached } from "../core/progress.js?v=9b0e6a2a5a";
+import { session, practiceSet } from "./quiz.js?v=9b0e6a2a5a";
+import { nextStep, pagesOf, pageIndex, pageIds, pageStats, wrapPool } from "../core/flow.js?v=9b0e6a2a5a";
+import { blindPages, blindLesson } from "./blindlesson.js?v=9b0e6a2a5a";
+import { G, rich } from "../core/rich.js?v=9b0e6a2a5a";
+import { T5, dayKey } from "../core/today.js?v=9b0e6a2a5a";
+import { ktHistory, ktDay } from "../core/kthist.js?v=9b0e6a2a5a";
+import { reachedSet } from "../core/progress.js?v=9b0e6a2a5a";
+import { recommendedReading, stageReading, BOOKS } from "../core/reading.js?v=9b0e6a2a5a";
+import { mountViz } from "../viz/index.js?v=9b0e6a2a5a";
 const page = (host) => { const p = h("div", { class: "page" }); host.append(p); return p; };
 const meter = (x, big) => `<div class="meter${big ? " big" : ""}"><i style="width:${Math.round(x * 100)}%"></i></div>`;
 const stageLessons = (s) => [...s.ground, ...s.flight].flatMap((id) => [id, ...((LESSONS[id] && LESSONS[id].includes) || [])]);
@@ -73,7 +73,7 @@ function finishHome(p){
   const display=p.querySelector(".home-flight");
   display.insertAdjacentHTML("beforeend",`<div class="hero172-slot">${horizon()}${rose()}</div>`);
   const slot=display.querySelector(".hero172-slot");
-  import("./hero172.js?v=be3ecb2775").then(m=>{if(slot.isConnected)m.mountHero172(slot)});
+  import("./hero172.js?v=9b0e6a2a5a").then(m=>{if(slot.isConnected)m.mountHero172(slot)});
   const lab=S().lab;
   const count=validCircuit(lab) ? lab.answers.filter(Number.isInteger).length : 0;
   const card=(href,key,title,copy)=>`<a href="${href}" class="home-card">${drawing(key)}<div><h3>${title}</h3><p>${copy}</p></div><span aria-hidden="true">↗</span></a>`;
@@ -90,7 +90,7 @@ function todayQueue() { const ready = blindList({ ready: true }), due = dueIds()
   const fresh = pool.filter((id) => !get(id) || !get(id).n);
   return [...new Set([...ready, ...due, ...shuffle(fresh)])].slice(0, T5.GOAL); }
 // Scenario of the day: one scenario card per day, picked from lessons you've opened (any lesson if none yet). Same pick all day.
-async function scenOfDay() { const { SCEN } = await import("../../data/scenarios.js?v=be3ecb2775");
+async function scenOfDay() { const { SCEN } = await import("../../data/scenarios.js?v=9b0e6a2a5a");
   const R = reachedSet(), seen = new Set([...R].map((k) => k.split("/")[0]));
   let pool = Object.entries(SCEN).filter(([l]) => seen.has(l)); if (!pool.length) pool = Object.entries(SCEN);
   const all = pool.flatMap(([l, a]) => a.map((s) => ({ l, s }))); if (!all.length) return null;
@@ -268,7 +268,7 @@ export function tools(host) {
     </div>
   </div>${foot()}`;
 }
-export { sim, check } from "./checks.js?v=be3ecb2775";
+export { sim, check } from "./checks.js?v=9b0e6a2a5a";
 export function glossary(host, focus) { const p = page(host); const keys = Object.keys(G).sort(); const slug = (k) => k.replace(/\s+/g, "-");
   p.innerHTML = `<section class="hero"><span class="label">Glossary</span><h1>Terms, plainly</h1><p>Every underlined term in a lesson opens its definition. Airspeed symbols like V<sub>FE</sub> are explained with the dial in <a href="#/lesson/vs1">V-speeds</a>.</p></section>`;
   const inp = h("input", { type: "search", placeholder: "Search terms and definitions", "aria-label": "Search terms and definitions" }); p.append(h("div", { class: "field", style: "max-width:28rem" }, inp)); const list = h("div", { class: "mt" }); p.append(list);
@@ -293,4 +293,4 @@ export function about(host) { const p = page(host);
   <p>Citations name the chapter, section or regulation. Procedures are marked to confirm with your instructor and your aircraft's POH, because flight schools and airplanes differ.</p>
   <h4>Software and fonts</h4><ul><li>three.js r181, MIT License</li><li>GSAP 3.14, GreenSock Standard "No Charge" License (vendored, not loaded in this build)</li><li>Inter and IBM Plex Mono, SIL Open Font License 1.1</li></ul><p>License texts are in the LICENSES folder.</p>
   <h4>Not affiliated</h4><p>Squawk School is an independent study aid. Not affiliated with or endorsed by the FAA or Textron Aviation. Cessna and Skyhawk are trademarks of their owner.</p></div>`; }
-export { coverage, presolo } from "./checks.js?v=be3ecb2775";
+export { coverage, presolo } from "./checks.js?v=9b0e6a2a5a";

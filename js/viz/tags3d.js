@@ -1,7 +1,23 @@
 // Projected labels with one or more leaders. The dot always stays on the
 // current 3D anchor. Only the text box moves to make room for its neighbors.
-import { h, s, clamp } from "../core/util.js?v=be3ecb2775";
-import { arrangeLabels } from "./label-layout.js?v=be3ecb2775";
+import { h, s, clamp } from "../core/util.js?v=9b0e6a2a5a";
+import { arrangeLabels } from "./label-layout.js?v=9b0e6a2a5a";
+
+// Give the camera and projected labels the same safe area. Measure on
+// layout changes, including when a corner wraps after a font loads.
+export function reserveTitle(frame, scene) {
+  const titles = [...frame.stage.querySelectorAll(".corner.tl, .corner.tr")];
+  let top;
+  function measure() {
+    top = Math.max(34, ...titles.map(t => t.offsetTop + t.offsetHeight + 6));
+    scene.setTopBand(top);
+  }
+  const observer = new ResizeObserver(measure);
+  for (const el of [frame.stage, ...titles]) observer.observe(el);
+  frame.on(() => observer.disconnect());
+  measure();
+  return () => top;
+}
 
 export function tags3d(stage) {
   const svg = s("svg", { class: "t3-lines", "aria-hidden": "true" });

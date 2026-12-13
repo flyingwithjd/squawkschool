@@ -5,12 +5,12 @@
 // opts.limits: the POH Sec 2 fuel limitations (fuelState() from fuellim.js): 28 gal per tank, 1.5 unusable each;
 // BOTH for takeoff and landing; LEFT/RIGHT for level flight only; one tank dry: slips/skids 30 s max; engine-driven pump
 // failure stops the engine until the aux pump is ON (POH 3).
-import { frame, chips, slider, row } from "./base.js?v=be3ecb2775";
-import { h } from "../core/util.js?v=be3ecb2775";
-import { rich } from "../core/rich.js?v=be3ecb2775";
-import { planeStage } from "./planestage.js?v=be3ecb2775";
-import { tags3d } from "./tags3d.js?v=be3ecb2775";
-import { fuelState } from "./fuellim.js?v=be3ecb2775";
+import { frame, chips, slider, row } from "./base.js?v=9b0e6a2a5a";
+import { h } from "../core/util.js?v=9b0e6a2a5a";
+import { rich } from "../core/rich.js?v=9b0e6a2a5a";
+import { planeStage } from "./planestage.js?v=9b0e6a2a5a";
+import { tags3d, reserveTitle } from "./tags3d.js?v=9b0e6a2a5a";
+import { fuelState } from "./fuellim.js?v=9b0e6a2a5a";
 const ACC = 0x3b82f6, OFF = 0x4b5160, RED = 0xef4444, CAP = 28, UNUSE = 1.5;
 const NODES = [
   ["tank", "Wing tanks", "Vented integral tanks in each wing: 28 gal each, 26.5 usable. Fuel flows to the selector by gravity.", { tg: [0.2, 5.6, 0], az: -32, el: 30, d: 30 }],
@@ -30,9 +30,9 @@ const TK = (s) => ({ x: 0.2, y: 6.72, z: s * 5.15 });
 export function mount(host, opts = {}) {
   const LIM = !!opts.limits;
   const F = frame(host, { cls: LIM ? "fuel3d lim capin" : "fuel3d capin", corners: { tl: LIM ? "Fuel limitations · 172S" : "Fuel system · 172S", tr: LIM ? "POH 2, 3" : "C172S POH 7" } });
-  const OV = LIM ? { tg: [0.8, 5.0, 0], az: -14, el: 26, d: 41 } : { tg: [0.6, 4.9, 0], az: -36, el: 30, d: 34 };
+  const OV = LIM ? { tg: [0.8, 5.0, 0], az: -14, el: 26, d: 41, fitAll: true } : { tg: [0.6, 4.9, 0], az: -36, el: 30, d: 34, fitAll: true };
   const S = planeStage(F.stage, { view: OV, maxFps: 30 }), THREE = S.THREE, G = S.cueGroup;
-  const topY = () => { const c = F.stage.querySelector(".corner.tl"), r = F.stage.querySelector(".corner.tr"); return Math.max(34, ...[c, r].filter(Boolean).map((e) => e.offsetTop + e.offsetHeight + 6)); };
+  const topY = reserveTitle(F, S);
   S.highlight([]); S.setInkOpacity(0.4);
   const xm = (c, op = 0.9) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, depthTest: false, depthWrite: false });
   const xl = (c) => new THREE.LineBasicMaterial({ color: c, transparent: true, depthTest: false });

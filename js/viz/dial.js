@@ -1,8 +1,8 @@
 // Shared pieces for the GL2 systems visuals: round instrument dials in screen px, a G1000-style EIS strip cell,
 // and an animation driver capped at 30 fps that stops itself (zero frames) as soon as nothing is moving.
-import { loop } from "./base.js?v=be3ecb2775";
-import { s, reduced } from "../core/util.js?v=be3ecb2775";
-import { T, P, L, C, R, INK, GRAY, DIM, ACC, r1 } from "./kit.js?v=be3ecb2775";
+import { loop } from "./base.js?v=9b0e6a2a5a";
+import { s, reduced } from "../core/util.js?v=9b0e6a2a5a";
+import { T, P, L, C, R, INK, GRAY, DIM, ACC, r1 } from "./kit.js?v=9b0e6a2a5a";
 export const COL = { white: "#F2F1EC", green: "#3FA66B", yellow: "#D9B23A", red: "#D9493E", cyan: "#4FC3E0" };
 const D2R = Math.PI / 180;
 // step(dt) returns true while something is still changing; the loop sleeps when it returns false and wakes on kick().
@@ -19,7 +19,8 @@ export function dial(g, cx, cy, r, o) {
   const clampv = (v) => Math.min(max, Math.max(min, v)); const ang = (v) => a0 + ((a1 - a0) * (clampv(v) - min)) / (max - min);
   const pt = (a, rr) => [cx + Math.sin(a * D2R) * rr, cy - Math.cos(a * D2R) * rr];
   const gg = s("g", { opacity: dim ? 0.45 : 1 }, g);
-  C(gg, cx, cy, r, { fill: "#0A0A0B", stroke: focus ? ACC : GRAY, sw: focus ? 2.4 : 1.4 });
+  C(gg, cx, cy, r, { fill: "#24364a", stroke: focus ? ACC : "#8199b2", sw: focus ? 2.4 : 1.2 });
+  C(gg, cx, cy, r - 3, { fill: "#09121d", stroke: "#060c14", sw: 1.4 });
   arcs.forEach(([f, t, col]) => { const A = ang(f), B = ang(t), rr = r - 7; const [x0, y0] = pt(A, rr), [x1, y1] = pt(B, rr);
     P(gg, `M${r1(x0)},${r1(y0)} A${rr},${rr} 0 ${B - A > 180 ? 1 : 0} 1 ${r1(x1)},${r1(y1)}`, { stroke: COL[col] || col, w: 5 }); });
   reds.forEach((v) => { const a = ang(v), [x0, y0] = pt(a, r - 15), [x1, y1] = pt(a, r - 1); L(gg, x0, y0, x1, y1, { stroke: COL.red, w: 3 }); });

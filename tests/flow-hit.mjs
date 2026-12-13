@@ -2,9 +2,9 @@
 // Hit rects of different controls must not overlap. The switch-row bug was STROBE sitting
 // under AVIONICS after group-bbox hit targets were inflated by the labels.
 import { createRequire } from "module";
-const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html";
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+const { chromium } = createRequire(import.meta.url)("playwright-core");
+const BASE = process.env.BASE || "http://127.0.0.1:8765/index.html";
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--no-sandbox"] });
 
 const ROUTES = [
   ["#/lesson/gl1/ground", "start"],
@@ -106,6 +106,16 @@ for (const [w, h, vname] of VIEWS) {
         const tag = `${name} ${pn} ${mode} ${vname}`;
         await p.goto(BASE + route, { waitUntil: "domcontentloaded", timeout: 30000 });
         await p.waitForSelector(".viz.startflow svg.sf-panel", { timeout: 8000 });
+        // A tap uses absolute coordinates. Wait for the incoming page and
+        // its fonts to settle before measuring touch targets.
+        await p.evaluate(async () => {
+          await document.fonts.ready;
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          const panel = document.querySelector("svg.sf-panel");
+          const transitions = document.getAnimations().filter(a =>
+            a.effect?.target?.contains(panel) && Number.isFinite(a.effect.getComputedTiming().endTime));
+          await Promise.allSettled(transitions.map(a => a.finished));
+        });
         await showMode(p, mode);
         await arm(p);
         const m = await p.evaluate(auditFn);

@@ -8,11 +8,11 @@
 // (takeoff, climb, cruise, descent, preland, landing, goaround, afterland).
 // Only the controls a flow uses are labeled and tappable; the rest of the panel is drawn faint for context.
 // Static: draws only on a tap (no animation loop). Sources: C172S POH 4 (round-gauge and NAV III), AFH 1 and 2, PHAK 2.
-import { frame, chips, row } from "./base.js?v=be3ecb2775";
-import { zoomer } from "./zoom.js?v=be3ecb2775";
-import { h, s, esc } from "../core/util.js?v=be3ecb2775";
-import { rich } from "../core/rich.js?v=be3ecb2775";
-import { DRILLS } from "./chairfly.js?v=be3ecb2775";
+import { frame, chips, row } from "./base.js?v=9b0e6a2a5a";
+import { zoomer } from "./zoom.js?v=9b0e6a2a5a";
+import { h, s, esc } from "../core/util.js?v=9b0e6a2a5a";
+import { rich } from "../core/rich.js?v=9b0e6a2a5a";
+import { DRILLS } from "./chairfly.js?v=9b0e6a2a5a";
 const T = (attrs, str) => { const e = s("text", attrs); e.textContent = str; return e; };
 const LIGHTS = ["bcn", "land", "taxi", "nav", "strb"];
 const MASTER = ["malt", "mbat"];
@@ -268,12 +268,17 @@ const CT = {
 };
 const BASE = ["prop", "eng", "inst", "key", "malt", "mbat", "stby", "pump", "bcn", "land", "taxi", "nav", "strb", "avn", "bus1", "bus2", "thr", "mix", "flp", "rad", "mfd"];
 const FLOOR = ["door", "seat", "brk", "yoke", "trim", "fsel", "fsh", "cb"];
-// walk-around stations on a top-down outline (viewBox 360 x 216), nose up
+// Registration points in the orthographic render from tools/render-skyhawk.mjs.
+// The leader ends on the airframe. Markers and text remain live SVG targets.
 const STN = {
-  s1: { x: 180, y: 108, l: "CABIN", lx: 180, ly: 132 }, s2: { x: 180, y: 199, l: "TAIL", lx: 234, ly: 202, a: "start" },
-  s3: { x: 292, y: 96, l: "R TRAILING EDGE", lx: 292, ly: 117 }, s4: { x: 232, y: 79, l: "R WING", lx: 232, ly: 58 },
-  s5: { x: 180, y: 36, l: "NOSE", lx: 198, ly: 40, a: "start" }, s6: { x: 128, y: 79, l: "L WING", lx: 128, ly: 58 },
-  s7: { x: 64, y: 64, l: "L LEADING EDGE", lx: 64, ly: 49 }, s8: { x: 64, y: 96, l: "L TRAILING EDGE", lx: 64, ly: 117 },
+  s1:{x:180,y:121,l:"Cabin",lx:206,ly:124,a:"start"},
+  s2:{x:180,y:214,l:"Tail",lx:237,ly:218,a:"start"},
+  s3:{x:287,y:128,l:"R trailing edge",lx:287,ly:153,edge:102},
+  s4:{x:229,y:86,l:"R wing",lx:229,ly:60},
+  s5:{x:180,y:42,l:"Nose",lx:201,ly:38,a:"start"},
+  s6:{x:131,y:86,l:"L wing",lx:131,ly:60},
+  s7:{x:73,y:45,l:"L leading edge",lx:73,ly:23,edge:72},
+  s8:{x:73,y:128,l:"L trailing edge",lx:73,ly:153,edge:102},
 };
 const ids = (c) => (Array.isArray(c) ? c : [c]);
 const plain = (s) => String(s || "").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, "$1");
@@ -289,14 +294,14 @@ export function mount(host, opts = {}) {
   const pn = () => (FL.panels ? panel : "r");
   const allSteps = (p) => FL.steps(p);
   const floor = !FL.walk && ["r", "g"].some((p) => allSteps(p).some((x) => ids(x.c).some((c) => CT[c].floor)));
-  const VH = FL.walk ? 216 : floor ? 272 : 196;
-  const svg = s("svg", { viewBox: `0 0 360 ${VH}`, class: "sf-panel", role: "group", "aria-label": FL.walk ? "Top-down outline of a Cessna 172 with the walk-around stations" : "Simplified Cessna 172S instrument panel" });
+  const VH = FL.walk ? 252 : floor ? 272 : 196;
+  const svg = s("svg", { viewBox: `0 0 360 ${VH}`, class: "sf-panel", role: "group", "aria-label": FL.walk ? "Cessna 172S viewed from above with the walk-around stations" : "Simplified Cessna 172S instrument panel" });
   const sw = h("div", { class: "sf-sw" }); sw.append(svg);
   const card = h("div", { class: "sf-card", "aria-live": "polite" }); const btns = h("div", { class: "sf-btns" }); wrap.append(phases, sw, card, btns);
   // Phones: a "Zoom in" group (own row) fills the picture with one area; the same button or the "Full view" pill zooms back out. Opens at full view.
   const Z = zoomer(svg, `0 0 360 ${VH}`), back = h("button", { type: "button", class: "zoom-back", "aria-label": "Zoom out to the full view" }, "Full view"); sw.append(back);
   const mqP = window.matchMedia("(max-width: 600px)"); let zk = null, zChips = null; const zr = row(F.ctrl, "Zoom in"); zr.classList.add("sf-zoom");
-  const AREAS = (P) => FL.walk ? [["nose", "Nose", [180, 50, 190]], ["lw", "Left wing", [95, 85, 190]], ["rw", "Right wing", [265, 85, 190]], ["cab", "Cabin", [180, 115, 190]], ["tail", "Tail", [180, 180, 190]]]
+  const AREAS = (P) => FL.walk ? [["nose", "Nose", [180, 50, 190]], ["lw", "Left wing", [95, 90, 190]], ["rw", "Right wing", [265, 90, 190]], ["cab", "Cabin", [180, 115, 190]], ["tail", "Tail", [180, 192, 190]]]
     : P === "g" ? [["eng", "Engine gauges", [215, 80, 170]], ["pfd", "Flight display", [122, 80, 170]], ["mfd", "MFD", [280, 80, 170]], ["swl", "Switches left", [100, 168, 200]], ["swr", "Switches right", [260, 168, 200]]].concat(floor ? [["fll", "Floor left", [100, 238, 200]], ["flr", "Floor right", [260, 238, 200]]] : [])
     : [["eng", "Engine gauges", [60, 82, 170]], ["inst", "Flight instruments", [135, 82, 170]], ["rad", "Radios", [250, 82, 170]], ["swl", "Switches left", [100, 168, 200]], ["swr", "Switches right", [260, 168, 200]]].concat(floor ? [["fll", "Floor left", [100, 238, 200]], ["flr", "Floor right", [260, 238, 200]]] : []);
   const zoomShow = (k) => { zk = k; zChips && zChips.set(k); back.classList.toggle("show", !!k); if (!k) { Z.reset(); return; } const a = AREAS(pn()).find((x) => x[0] === k); a && Z.to(a[2]); };
@@ -350,7 +355,7 @@ export function mount(host, opts = {}) {
       g.querySelectorAll(".sf-hit").forEach((el) => el.remove());
       const body = boxOf([...g.querySelectorAll(".sf-body")]);
       if (!body) continue;
-      const pad = 8, cx = body.x + body.w / 2, cy = body.y + body.h / 2;
+      const pad = FL.walk ? 15 : 8, cx = body.x + body.w / 2, cy = body.y + body.h / 2;
       const hw = Math.max(28, body.w + pad * 2), hh = Math.max((pos(id) || {}).hmin || 32, body.h + pad * 2);
       const labs = [...g.querySelectorAll(".sf-lab")].map((el) => {
         const b = el.getBBox();
@@ -377,18 +382,25 @@ export function mount(host, opts = {}) {
       }
     }
   }
-  function drawWalk() { const add = (el) => (svg.append(el), el);
-    add(s("rect", { x: 18, y: 66, width: 324, height: 26, rx: 4, class: "sf-air" }));                       // wing
-    for (const [x1, x2] of [[30, 100], [100, 162], [198, 260], [260, 330]]) add(s("line", { x1, y1: 85, x2, y2: 85, class: "sf-faint" }));
-    for (const x of [100, 260]) add(s("line", { x1: x, y1: 85, x2: x, y2: 92, class: "sf-faint" }));
-    add(s("path", { d: "M136,192 L224,192 L222,206 L138,206 Z", class: "sf-air" })); add(s("line", { x1: 140, y1: 200, x2: 220, y2: 200, class: "sf-faint" }));   // stabilizer, elevator
-    for (const x of [148, 204]) add(s("rect", { x, y: 104, width: 8, height: 14, rx: 2, class: "sf-air" }));          // main wheels
-    add(s("path", { d: "M172,22 Q180,16 188,22 L196,48 L198,128 L186,206 L174,206 L162,128 L164,48 Z", class: "sf-air" }));   // fuselage
-    add(s("rect", { x: 178, y: 168, width: 4, height: 40, rx: 1, class: "sf-air" }));                                  // fin
-    add(s("line", { x1: 156, y1: 16, x2: 204, y2: 16, class: "sf-edge" }));                                             // propeller
-    for (const id of Object.keys(STN)) { const c = STN[id], n = id.slice(1), g = s("g", { class: "sf-c", tabindex: "0", role: "button", "aria-label": "the " + c.l.toLowerCase().replace(/^r /, "right ").replace(/^l /, "left ") + " station" });
-      g.append(s("circle", { cx: c.x, cy: c.y, r: 9, class: "sf-body" }), T({ x: c.x, y: c.y + 3, class: "sf-num" }, n), T(Object.assign({ x: c.lx, y: c.ly, class: "sf-lab" }, c.a ? { style: "text-anchor:" + c.a } : {}), c.l));
-      svg.append(g); hook(g, id); } }
+  function drawWalk() {
+    const plan=s("image",{href:new URL("../../assets/skyhawk-plan.png",import.meta.url).href,
+      width:360,height:252,"aria-hidden":"true","pointer-events":"none"});
+    svg.append(plan);
+    for (const [id,c] of Object.entries(STN)) {
+      const g=s("g",{class:"sf-c",tabindex:"0",role:"button",
+        "aria-label":"the "+c.l.toLowerCase().replace(/^r /,"right ").replace(/^l /,"left ")+" station"});
+      if(c.edge){
+        g.append(s("line",{x1:c.x,y1:c.y,x2:c.x,y2:c.edge,class:"sf-pointer"}),
+          s("circle",{cx:c.x,cy:c.edge,r:1.65,class:"sf-pin"}));
+      }
+      g.append(s("circle",{cx:c.x,cy:c.y,r:14,class:"sf-ring"}),
+        s("circle",{cx:c.x,cy:c.y,r:10.4,class:"sf-body"}),
+        s("circle",{cx:c.x,cy:c.y,r:2.6,class:"sf-dot","aria-hidden":"true"}),
+        T({x:c.x,y:c.y+3.5,class:"sf-num"},id.slice(1)),
+        T({x:c.lx,y:c.ly,class:"sf-lab",style:"text-anchor:"+(c.a||"middle")},c.l));
+      svg.append(g);hook(g,id);
+    }
+  }
   function drawPanel() { const P = pn(), add = (el) => (svg.append(el), el), used = new Set(list().flatMap((x) => ids(x.c)));
     const ln = (x1, y1, x2, y2, c = "sf-faint") => add(s("line", { x1, y1, x2, y2, class: c }));
     const rc = (x, y, w, hh, c = "sf-faint", rx = 3) => s("rect", { x, y, width: w, height: hh, rx, class: c });
@@ -526,6 +538,25 @@ export function mount(host, opts = {}) {
       const quiet = practice && !ids.some((id) => usedDraw.has(id));
       svg.append(T({ x, y, class: "sf-lab" + (quiet ? " sf-qlab" : "") }, lab));
     };
+    // Recessed bezels and scale marks only. This locator does not show
+    // live readings, and annotations must not intercept practice taps.
+    if(P==="r"){
+      const deco=add(s("g",{class:"sf-bezels","pointer-events":"none","aria-hidden":"true"}));
+      const ticks=Array.from({length:24},(_,i)=>{
+        const a=i*Math.PI/12;
+        const at=r=>[(r*Math.sin(a)).toFixed(2),(r*Math.cos(a)).toFixed(2)].join(" ");
+        return "M"+at(i%3?12.8:11.2)+"L"+at(14.25);
+      }).join("");
+      for(const x of [95,135,175])for(const y of [52,92]){
+        const dial=s("g",{transform:`translate(${x} ${y})`},deco);
+        s("circle",{r:14.5},dial);
+        s("path",{d:ticks},dial);
+      }
+      for(const y of [34,54,74,94]){
+        for(const cx of [226,274])s("circle",{cx,cy:y+8,r:2.8},deco);
+        s("rect",{x:232,y:y+3,width:36,height:10,rx:1},deco);
+      }
+    }
     cap(["malt", "mbat"], 55, 136, "MASTER");
     if (P === "g") cap(["bus1", "bus2"], 233, 136, "AVIONICS");
     }
@@ -536,7 +567,14 @@ export function mount(host, opts = {}) {
     placeHits(); }
   const nb = (label, fn, cls = "btn") => { const b = h("button", { type: "button", class: cls }, label); b.onclick = fn; return b; };
   function reset() { i = 0; tries = 0; firstOk = 0; missed = []; t0 = 0; done = false; drawAll(); if (zk) zoomShow(null); buildZoom(); fitCard(); render(); }
-  function tap(id) { if (mode === "learn" || done) return; const L = list(), it = L[i]; if (!t0) t0 = performance.now();
+  function tap(id) {
+    if (done) return;
+    const L=list();
+    if (mode==="learn") {
+      if(FL.walk){const index=L.findIndex(step=>step.c===id);if(index>=0){i=index;render()}}
+      return;
+    }
+    const it=L[i]; if (!t0) t0 = performance.now();
     if (expand(it.c).includes(id)) { if (!tries) firstOk++; else missed.push(it.t); tries = 0; i++; if (i >= L.length) done = true; render(it); return; }
     tries++; const g = G[id]; if (g) { g.classList.remove("bad"); void g.getBBox(); g.classList.add("bad"); setTimeout(() => g.classList.remove("bad"), 450); }
     render(null, tries); }
@@ -547,10 +585,10 @@ export function mount(host, opts = {}) {
       return `<div class="sf-ph${cur ? " cur" : ""}${past && !skip ? " past" : ""}${skip ? " sf-skip" : ""}"><span class="sf-pn">${esc(p)}</span><span class="sf-pc">${skip ? "warm: skip" : n + (n === 1 ? " item" : " items")}</span></div>`; }).join("");
     const show = !done && (mode === "learn" || (mode === "practice" && tries2 >= 1)) ? expand(it.c) : [];
     const was = !done && prev ? expand(prev.c) : [];
-    for (const [id, g] of Object.entries(G)) { g.classList.toggle("on", show.includes(id)); g.classList.toggle("was", was.includes(id) && !show.includes(id)); }
+    for (const [id, g] of Object.entries(G)) { g.classList.toggle("on", show.includes(id)); if(FL.walk)g.setAttribute("aria-pressed",String(show.includes(id))); g.classList.toggle("was", was.includes(id) && !show.includes(id)); }
     if (zk && show.length && show.some((id) => { const q = pos(id), b = Z.box; return q && (q.x < b[0] + 4 || q.x > b[0] + b[2] - 4 || q.y < b[1] + 4 || q.y > b[1] + b[3] - 4); })) zoomShow(null);
     const path = svg.querySelector(".sf-path"), a = prev && !Array.isArray(prev.c) && pos(prev.c), b = show.length === 1 && pos(show[0]);
-    if (mode === "learn" && a && b && prev.c !== show[0]) { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), k = Math.min(14, d / 3);
+    if (!FL.walk && mode === "learn" && a && b && prev.c !== show[0]) { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), k = Math.min(14, d / 3);
       path.setAttribute("x1", a.x + (dx / d) * k); path.setAttribute("y1", a.y + (dy / d) * k); path.setAttribute("x2", b.x - (dx / d) * k); path.setAttribute("y2", b.y - (dy / d) * k); path.setAttribute("visibility", "visible"); }
     else path.setAttribute("visibility", "hidden");
     btns.innerHTML = "";   // card + buttons keep the same slots in every mode, so nothing jumps

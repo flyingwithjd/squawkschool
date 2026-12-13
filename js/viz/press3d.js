@@ -4,19 +4,19 @@
 // Numbers: an example airplane holds an 8,000 ft cabin until it reaches its maximum differential (6.1 psid, the PHAK
 // example), then the cabin climbs with the airplane. Facts and pressure table: see pressurization.js (PHAK 7, Fig 7-41;
 // TUC PHAK Fig 17-1). Decompression durations are illustrative.
-import { frame, slider, chips, row } from "./base.js?v=be3ecb2775";
-import { h } from "../core/util.js?v=be3ecb2775";
-import { planeStage } from "./planestage.js?v=be3ecb2775";
-import { tags3d } from "./tags3d.js?v=be3ecb2775";
-import { psi, cabin } from "./pressurization.js?v=be3ecb2775";
-import { TUC } from "./hypoxia.js?v=be3ecb2775";
+import { frame, slider, chips, row } from "./base.js?v=9b0e6a2a5a";
+import { h } from "../core/util.js?v=9b0e6a2a5a";
+import { planeStage } from "./planestage.js?v=9b0e6a2a5a";
+import { tags3d, reserveTitle } from "./tags3d.js?v=9b0e6a2a5a";
+import { psi, cabin } from "./pressurization.js?v=9b0e6a2a5a";
+import { TUC } from "./hypoxia.js?v=9b0e6a2a5a";
 const ACC = 0x3b82f6, RED = 0xef4444, MAXD = 6.1, SEL = 8000, TOP = 30000;
 const tucAt = (a) => { let t = null; for (const [hh, x] of TUC) if (a >= hh) t = [hh, x]; return t; };
 const ft = (v) => (Math.round(v / 100) * 100).toLocaleString() + " ft";
 export function mount(host) {
   const F = frame(host, { cls: "press3d capin", corners: { tl: "Pressurization (example)", tr: "PHAK 7" } });
   const S = planeStage(F.stage, { orbit: false, view: { tg: [-1.2, 4.7, 0], az: -62, el: 16, d: 30 }, maxFps: 30 }), THREE = S.THREE, G = S.cueGroup;
-  const topY = () => { const c = F.stage.querySelector(".corner.tl"), r = F.stage.querySelector(".corner.tr"); return Math.max(34, ...[c, r].filter(Boolean).map((e) => e.offsetTop + e.offsetHeight + 6)); };
+  const topY = reserveTitle(F, S);
   S.highlight([]); S.setInkOpacity(0.35);
   const xm = (c, op) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, depthTest: false, depthWrite: false });
   const xl = (c) => new THREE.LineBasicMaterial({ color: c, transparent: true, depthTest: false });
