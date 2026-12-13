@@ -53,7 +53,7 @@ export function readings(s){
   const pfd=powered||!!(s.glass&&s.standbyOn);
   const load=5+3*s.nav+4*s.pump+9*s.pitot+4*s.landing+4*s.taxi+3*s.strobe+(s.glass?2*s.avionics+2*s.bus2:4*s.avionics);
   return {rpm,altitude:(s.baro-3002)*10,compass:280,ias:0,vsi:0,
-    powered,pfd,mfd:powered&&s.bus2,com:comPower(s),charging,oil:powered&&rpm?Math.min(78,Math.round(rpm*.055)):0,
+    powered,pitotHeat:powered&&s.pitot,pfd,mfd:powered&&s.bus2,com:comPower(s),charging,oil:powered&&rpm?Math.min(78,Math.round(rpm*.055)):0,
     temp:powered?172:0,fuelL:powered?20:0,fuelR:powered?19:0,
     amps:!powered?0:charging?3:-load,vacuum,flow:rpm?Math.round(rpm*rpm/490000*10)/10:0};
 }

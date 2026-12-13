@@ -1,17 +1,17 @@
 // Procedure artwork in the Skyhawk panel's logical coordinates. Both the
 // texture and the accessible targets use this layout, even without WebGL.
-import {station} from "./flightdeck.js?v=8d5134aa42";
-import {parked,readings,heading,frequency,pressure} from "../core/skyhawk.js?v=8d5134aa42";
+import {station} from "./flightdeck.js?v=a6cd468f53";
+import {parked,readings,heading,frequency,pressure} from "../core/skyhawk.js?v=a6cd468f53";
 
 export const controls={
   asi:"asi",att:"ai",alt:"alt",hdg:"dg",tc:"tc",vsi:"vsi",tach:"rpm",oil:"oil",fuelq:"fuel",amm:"vac",
   key:"ignition",malt:"alternator",mbat:"master",avn:"avionics",pump:"pump",bcn:"beacon",land:"landing",
-  taxi:"taxi",nav:"nav",strb:"strobe",brk:"brake",thr:"throttle",mix:"mixture",flp:"flaps",trim:"trim"
+  taxi:"taxi",nav:"nav",strb:"strobe",pitot:"pitot",brk:"brake",thr:"throttle",mix:"mixture",flp:"flaps",trim:"trim"
 };
 export const glassSwitches=[
   ["stby","standbyOn","STBY"],["bus1","avionics","BUS 1"],["bus2","bus2","BUS 2"],["pump","pump","PUMP"],
   ["bcn","beacon","BCN"],["land","landing","LAND"],["taxi","taxi","TAXI"],
-  ["nav","nav","NAV"],["strb","strobe","STRB"],[null,"pitot","PITOT"]
+  ["nav","nav","NAV"],["strb","strobe","STRB"],["pitot","pitot","PITOT"]
 ];
 const shared={
   brk:[145,540,181,50],
@@ -39,7 +39,7 @@ export function panelTargets(isGlass,single=false){
     for(const id of ["tach","oil","fuelq","amm"])rects[id]=[76,...glass[id].slice(1)];
   }
   if(isGlass)glassSwitches.forEach(([id],i)=>{
-    if(id)rects[id]=[246+i*46,439,44,94];
+    rects[id]=[246+i*46,439,44,94];
   });
   for(const [id,key] of Object.entries(controls)){
     if(rects[id]||isGlass&&["tc","avn"].includes(id))continue;
@@ -82,7 +82,7 @@ export function panelState(flow,isGlass,completed){
       if(id==="nav")s.nav=true;
       if(id==="flp")s.flaps=0;
     }else if(flow==="secure"){
-      if(id==="bcn")s.beacon=s.landing=s.taxi=s.nav=s.strobe=false;
+      if(id==="bcn")s.beacon=s.landing=s.taxi=s.nav=s.strobe=s.pitot=false;
       if(id==="avn"||id==="bus1")s.avionics=false;
       if(id==="mix")s.throttle=s.mixture=0;
       if(id==="key")s.ignition="OFF";
@@ -270,6 +270,7 @@ export function finishPanel(c,s){
       const x=268+i*46;
       const test=key==="standbyOn"&&s.batteryMode==="Test";
       text(label,x,446,11);box(x-17,462,34,57,dark,edge);box(x-13,test?477:s[key]?465:488,26,26,test?amber:s[key]?"#bacbdb":"#344659",edge);
+      if(key==="pitot")text("HEAT",x,528,10,r.pitotHeat?amber:muted);
       if(test)text("TEST",x,490,9,dark);
     }
     text("AVIONICS",337,528,10,muted);

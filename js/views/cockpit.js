@@ -1,10 +1,10 @@
 // Lazy-loaded by Flight Lab. Each visit is a fresh, parked airplane. The
 // course, radio flights and the six decisions in Flight Lab have separate state.
-import {preferredPanel,rememberPanel,parked,fields,change,readings,frequency,pressure,heading,drills} from "../core/skyhawk.js?v=8d5134aa42";
-import {station,stations,bays} from "../viz/flightdeck.js?v=8d5134aa42";
-import {glassBays,glassStation,glassStations} from "../viz/glass-deck.js?v=8d5134aa42";
-import {createDeck} from "../viz/cockpit-scene.js?v=8d5134aa42";
-import {sanitizeTail} from "../../radio/js/callsign.js?v=8d5134aa42";
+import {preferredPanel,rememberPanel,parked,fields,change,readings,frequency,pressure,heading,drills} from "../core/skyhawk.js?v=a6cd468f53";
+import {station,stations,bays} from "../viz/flightdeck.js?v=a6cd468f53";
+import {glassBays,glassStation,glassStations} from "../viz/glass-deck.js?v=a6cd468f53";
+import {createDeck} from "../viz/cockpit-scene.js?v=a6cd468f53";
+import {sanitizeTail} from "../../radio/js/callsign.js?v=a6cd468f53";
 
 const explanations={
   asi:"The airspeed needle stays at zero while parked. The white arc shows the flap operating range.",
@@ -227,7 +227,8 @@ export function mountCockpit(host,mode){
     q(".ck-view").dataset.drill=lesson&&cursor<lesson.length?choice.value:"";
     const flightOff=glass&&!r.pfd&&onDisplay.has(key);
     const format=(glass?glassFmt:fmt)[key];
-    const output=flightOff?"Display off":format?.(s,r)??(s[key]?"On":"Off");
+    const output=key==="pitot"&&s.pitot?(r.pitotHeat?"On · powered":"On · no power"):
+      flightOff?"Display off":format?.(s,r)??(s[key]?"On":"Off");
     part.value=key;q("output").textContent=output;
     q(".ck-rpm").textContent=r.rpm.toLocaleString("en-US")+" RPM";
     q(".ck-hud").textContent=bay==="outside"?"Drag to rotate":bay==="radio"?"COM 1 · "+(r.com?frequency(s.active):"OFF"):bay==="map"?"MFD · "+(r.mfd?"KSQF":"OFF"):bay==="flight"?"Compass · "+heading(r.compass):tail+" · Parked";
@@ -256,6 +257,7 @@ export function mountCockpit(host,mode){
       if(key==="yoke")description="Use the sliders to change roll and pitch. The 3D exterior needs WebGL.";
     }
     if(key==="flaps"&&!s.master)description="The electric flaps need battery power.";
+    if(key==="pitot")description="Pitot heat powers a heater in the pitot tube under the left wing. Try switching the battery master off to see the difference between switch position and power.";
     if(key==="throttle"&&lesson===drills.mags&&cursor===0&&(!s.brake||s.mixture!==100||s.ignition!=="BOTH"))description="Reset the exercise to restore the parking brake, mixture and magnetos.";
     q(".ck-note").textContent=description;
     deck.update(glass?{...s,single:!r.mfd}:s,v.key,bay);

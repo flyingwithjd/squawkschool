@@ -80,6 +80,10 @@ try{
     assert.match(await text(),/^R .*920 RPM/);
     await tap(await point(350,489,690,219,126,478));
     assert.match(await text(),/^BOTH .*1000 RPM/);
+    await tap(await point(350,489,690,219,590,489));
+    assert.equal(await p.inputValue("#ck-part"),"pitot");
+    assert.equal(await text(),"On · powered");
+    await choose(0);assert.equal(await text(),"Off");
     await part("flaps");await tap(await point(901,471,545,266,1116,535));
     if(!isFlat){
       // Observe the actual airframe in the rendered scene. The sliders used
@@ -135,12 +139,16 @@ try{
     assert.match(await p.innerText(".ck-guide"),/complete[\s\S]*80 RPM.*100 RPM.*20 RPM/i);
     await mode("explore");
     await bay("map");await range("mapRange",8);assert.equal(await text(),"8 NM");
-    await bay("switches");await tap(await point(365,486,734,275,360,490));
+    await bay("switches");await tap(await point(365,486,734,275,682,490));
+    assert.equal(await p.inputValue("#ck-part"),"pitot");
+    assert.equal(await text(),"On · powered");
+    await tap(await point(365,486,734,275,360,490));
     assert.equal(await p.inputValue("#ck-part"),"bus2");assert.equal(await displays(),"pfd");
     await bay("engine");await tap(await point(151,217,316,400,138,177));
     assert.equal(await p.inputValue("#ck-part"),"oil");
     await bay("map");assert.ok(await p.isDisabled("[data-range=mapRange]"));
     await part("master");await choose(0);assert.equal(await displays(),"pfd");
+    await part("pitot");assert.equal(await text(),"On · no power");
     await part("standbyOn");await choose(0);assert.equal(await displays(),"off");
     await part("com");assert.ok(await p.isDisabled("[data-swap]"));
     await click("#ck-reset");assert.equal(await displays(),"both");

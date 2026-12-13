@@ -76,7 +76,7 @@ try{
     await check();await step(3);
     await use(get(".sf-extras [data-id=prop]"));
     await click("mbat");await check();await step(4);
-    assert.equal(await camera(),!touch?"all":width===390?"master":"switches");
+    assert.equal(await camera(),touch?"switches":"all");
     assert.match(await get(".sf-setting-error").textContent(),/ALT/);
     await click("malt");await check();await step(5);
     assert.equal(await camera(),"all");
@@ -95,6 +95,12 @@ try{
     await drag("key",145,0);await step(10);
     assert.equal(await input.getAttribute("aria-label"),"Mixture");
     await btn("Practice");
+    assert.equal(await get(".sf-item").textContent(),"Throttle");
+    const unmarked=async()=>assert.equal(await get(".sf-c.on,.sf-c.was,.sf-c.selected,.sf-c.bad,.sf-goal,.sf-goal-option").count(),0);
+    await click("mix");await step(1);await unmarked();
+    await btn("Show area");await step(1);await unmarked();
+    assert.equal(await camera(),"power");
+    await use(get(".sf-focus"));
     assert.equal(await get(".sf-goal,.sf-goal-option").count(),0);
     await use(get(".sf-focus"));await click("mix");
     assert.equal(await camera(),"power");await step(1);
@@ -111,10 +117,12 @@ try{
     await use(get(".sf-focus"));
     await page.waitForFunction(full=>document.querySelector(".sf-panel").getAttribute("viewBox")!==full,overview);
     await input.fill("4");await check();await step(1);
+    await unmarked();
     assert.equal(await camera(),"power","keep the current area on an incorrect setting");
     assert.ok(await get(".sf-setting-error").isVisible());
     assert.equal(await input.inputValue(),"4");
     await input.fill("2");await check();await step(2);
+    await unmarked();
     assert.equal(await camera(),"all");
     await page.waitForFunction(full=>document.querySelector(".sf-panel").getAttribute("viewBox")===full,overview);
     await page.emulateMedia({reducedMotion:"reduce"});
@@ -131,9 +139,9 @@ try{
     await check();await step(3);
     await use(get(".sf-extras [data-id=prop]"));
     await click("mbat");
-    assert.equal(await camera(),!touch?"all":width===390?"master":"switches");
+    assert.equal(await camera(),touch?"switches":"all");
     if(width===390){
-      for(const [w,h,area] of [[844,390,"switches"],[390,844,"master"]]){
+      for(const [w,h,area] of [[844,390,"switches"],[390,844,"switches"]]){
         await page.setViewportSize({width:w,height:h});
         await get('.sf-viewport[data-view="'+area+'"]').waitFor();
         await step(4);
@@ -143,14 +151,15 @@ try{
     await check();await step(5);
     assert.equal(await camera(),"all");
     if(touch){
-      const area=width===390?"lights":"switches";
-      await use(get('[data-area="'+area+'"]'));
-      assert.equal(await camera(),area);await step(5);
+      assert.equal(await get('[data-area=master],[data-area=lights]').count(),0);
+      await use(get('[data-area=switches]'));
+      assert.equal(await camera(),"switches");await step(5);
     }
     await click("bcn");await btn("On");await check();
     assert.equal(await camera(),"all");
     await click("pump");await btn("On");await check();
     await click("mix");await input.press("End");await check();await step(7);
+    assert.equal(await get(".sf-sequence").textContent(),"Part 2 / 2");
     await input.press("Home");await check();await step(8);
     await click("pump");await btn("Off");await check();
     await click("key");await step(9);
@@ -185,7 +194,7 @@ try{
       await step(14);await click("flp");
       assert.equal(await input.inputValue(),"30");
       await input.fill("10");await check();await step(14);
-      assert.match(await get(".sf-setting-error").textContent(),/10°.*Up/);
+      assert.doesNotMatch(await get(".sf-setting-error").textContent(),/Up/);
       await drag("flp",0,-65);
       assert.equal(await input.inputValue(),"0");
       await check();

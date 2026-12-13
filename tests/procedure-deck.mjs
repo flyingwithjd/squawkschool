@@ -91,8 +91,7 @@ try{
             const text=()=>get(".sf-card").textContent;
             const expect=(val,why)=>{if(!val)throw new Error([flow,panel,engine,text(),why].join(" "))};
             chip("learn");chip(panel);if(engine)chip(engine);
-            function operate(number,ids,learn){
-              const prompt=get(".sf-item").textContent;
+            function operate(number,ids,learn,prompt){
               const stage=get(".sf-operate");
               const stillHere=()=>text().includes("Step "+number+" of ");
               if(!learn||stage.hidden){
@@ -106,7 +105,10 @@ try{
                 if(learn){
                   expect(!get(".sf-btns .pri")&&get(".sf-c.selected.on"),"missing guided control");
                   expect(get(".sf-sequence")?.textContent.length>10,"missing instructions");
-                }else expect(!get(".sf-goal,.sf-goal-option"),"leaked target");
+                }else{
+                  expect(!get(".sf-goal,.sf-goal-option,.sf-c.on,.sf-c.selected,.sf-c.was"),"leaked target");
+                  expect(get(".sf-item").textContent===prompt.split(":")[0],"unexpected practice cue");
+                }
                 expect(part<4,"could not complete adjustment");
                 expect(root.scrollWidth<=root.clientWidth+1&&stage.scrollWidth<=stage.clientWidth+1,"adjustment overflow");
                 const knob=stage.querySelector("input");
@@ -163,7 +165,8 @@ try{
               expect(!/NaN|undefined/.test(root.innerText),"bad value");
               expect(root.scrollWidth<=root.clientWidth+1,"horizontal overflow");
               expect(get(".sf-wrap").clientHeight<=get(".stage").clientHeight+1,"clipped controls");
-              answers.push(ids);
+              const prompt=get(".sf-item").textContent;
+              answers.push({ids,prompt});
               if(panel==="g"&&flow==="runup"&&text().includes("PFD and standby"))
                 expect(ids.includes("alt")&&ids.includes("stbyAlt"),"highlight both altimeters");
               const display=get(".sf-viewport").dataset.displays;
@@ -172,20 +175,20 @@ try{
                 if(text().includes("annunciator"))expect(ids.includes("ann"),"highlight annunciator");
                 if(answers.length===4)expect(+get('[data-id=oil] rect').getAttribute("x")<200,"engine strip must be on PFD");
               }
-              operate(answers.length,ids,true);
+              operate(answers.length,ids,true,prompt);
               expect(text().includes("Flow learned")||text().includes("Step "+(answers.length+1)+" of "),"did not advance exactly once");
             }
             if(flow==="runup")expect(answers.length===(panel==="r"?19:21),"run-up length");
             if(engine){
               expect(answers.length===startLength+(flow==="bstart"?(panel==="r"?10:9):0),"start length");
-              expect(answers.at(-1).includes("flp"),"missing before-taxi flap check");
+              expect(answers.at(-1).ids.includes("flp"),"missing before-taxi flap check");
               if(panel==="g")expect(get(".sf-viewport").dataset.displays==="both"&&+get('[data-id=oil] rect').getAttribute("x")>800,"powered MFD");
             }
             chip("practice");
-            for(const [i,ids] of answers.entries()){
-              expect(!get(".sf-c.on"),"premature hint");
+            for(const [i,{ids,prompt}] of answers.entries()){
+              expect(!get(".sf-c.on,.sf-c.was,.sf-c.selected"),"premature hint");
               expect(text().includes("Step "+(i+1)+" of "),"wrong prompt");
-              operate(i+1,ids,false);
+              operate(i+1,ids,false,prompt);
             }
             expect(text().includes(answers.length+" of "+answers.length+" first try"),"scoring");
             return answers.length;
@@ -221,14 +224,16 @@ try{
       await check();
     }
     await tap(deck.locator('[data-v=practice]'));
-    await tap(deck.getByText("Show me",{exact:true}));
+    await tap(deck.getByText("Show area",{exact:true}));
+    assert.equal(await deck.locator(".sf-viewport").getAttribute("data-view"),"switches");
+    assert.equal(await deck.locator(".sf-c.on,.sf-c.was,.sf-c.selected").count(),0);
     await tap(deck.locator(".sf-panel [data-id=brk] rect"));
     await tap(deck.getByRole("button",{name:"Set",exact:true}));
     await tap(deck.locator(".sf-check"));
     await tap(deck.locator(".sf-extras [data-id=seat]"));
     assert.match(await deck.locator(".sf-card").innerText(),/step 3 of 19/i);
     await tap(deck.locator(".sf-extras [data-id=door]"));
-    await tap(deck.getByText("Show me",{exact:true}));
+    await tap(deck.getByText("Show area",{exact:true}));
     await deck.locator(".sf-tools select").selectOption("controls");
     const grip=deck.locator(".sf-panel [data-id=yoke] path").first();
     await grip.evaluate(el=>el.scrollIntoView({block:"center"}));
@@ -250,11 +255,46 @@ try{
     await tap(deck.getByRole("button",{name:"Center",exact:true}));
     await tap(deck.locator(".sf-check"));
     assert.match(await deck.locator(".sf-card").innerText(),/step 5 of 19/i);
+    // Check the far ends of the combined shelf at real tap coordinates.
+    // One live load must fail the electrical check even with all lights off.
+    await open("procedures/secure");
+    for(const panel of ["r","g"]){
+      await tap(deck.locator('[data-v="'+panel+'"]'));
+      await tap(deck.locator('[data-v=learn]'));
+      await tap(deck.locator(".sf-goal-option"));await check();
+      if(panel==="g"){await deck.locator(".sf-operate input").press("Home");await check()}
+      assert.equal(await deck.locator(".sf-c.on[data-id=pitot]").count(),1);
+      await deck.locator(".sf-tools select").selectOption("switches");
+      await p.waitForFunction(()=>document.querySelector(".sf-panel").viewBox.baseVal.width<1500);
+      assert.equal(await deck.locator('.sf-tools option:is([value=master],[value=lights])').count(),0);
+      for(const id of ["key","mbat","bcn","pitot"]){
+        const box=await deck.locator('[data-id="'+id+'"] rect').boundingBox();
+        const viewport=await deck.locator(".sf-viewport").boundingBox();
+        assert.ok(box.x>=viewport.x&&box.x+box.width<=viewport.x+viewport.width,id+" outside the switch view");
+      }
+      for(const button of await deck.locator(".sf-goal-option").all())await tap(button);
+      const heat=deck.locator('[data-id=pitot] rect');
+      await tap(heat);await check();
+      assert.match(await deck.locator(".sf-setting-error").innerText(),/Pitot heat/);
+      await tap(heat);await check();
+      assert.match(await deck.locator(".sf-item").textContent(),/avionics/i);
+      assert.equal(await deck.locator(".sf-viewport").getAttribute("data-view"),"all");
+    }
     for(const route of embedded){
       await open("lesson/"+route);
       await tap(deck.locator('[data-v=g]'));
       assert.ok(await deck.locator("[data-displays]").count());
     }
+    await p.goto(base+"#/procedures/walk");
+    const walk=p.locator(".sf-walkflow");
+    await tap(walk.locator('[data-v=practice]'));
+    await tap(walk.locator('[data-id=s2] .sf-dot'));
+    await tap(walk.getByText("Show area",{exact:true}));
+    await walk.locator(".zoom-back.show").waitFor();
+    assert.equal(await walk.locator(".sf-c.on,.sf-c.was,.sf-c.bad").count(),0);
+    await tap(walk.locator('[data-id=s1] .sf-dot'));
+    assert.match(await walk.locator(".sf-card").textContent(),/Station 2 of 8/);
+    assert.equal(await walk.locator(".sf-c.on,.sf-c.was,.zoom-back.show").count(),0);
     assert.deepEqual(errors,[]);
     console.log(width,count,"steps in Learn and Practice, run-up interactions and embedded lessons passed");
     await p.close();

@@ -1,15 +1,15 @@
 // The lessons and procedure hub share the same Learn and Practice flows.
 // The walk-around uses a top view. The cockpit uses the Flight Lab deck.
 // Sources: C172S POH 4 (round-gauge and NAV III), AFH 1 and 2, PHAK 2.
-import { preferredPanel,rememberPanel } from "../core/skyhawk.js?v=8d5134aa42";
-import { procedureDeck } from "./procedure-deck.js?v=8d5134aa42";
-import { frame, chips, row } from "./base.js?v=8d5134aa42";
-import { zoomer } from "./zoom.js?v=8d5134aa42";
-import { h, s, esc, reduced } from "../core/util.js?v=8d5134aa42";
-import { rich } from "../core/rich.js?v=8d5134aa42";
-import { DRILLS } from "./chairfly.js?v=8d5134aa42";
+import { preferredPanel,rememberPanel } from "../core/skyhawk.js?v=a6cd468f53";
+import { equipmentIds } from "./practice-controls.js?v=a6cd468f53";
+import { procedureDeck } from "./procedure-deck.js?v=a6cd468f53";
+import { frame, chips, row } from "./base.js?v=a6cd468f53";
+import { zoomer } from "./zoom.js?v=a6cd468f53";
+import { h, s, esc, reduced } from "../core/util.js?v=a6cd468f53";
+import { rich } from "../core/rich.js?v=a6cd468f53";
+import { DRILLS } from "./chairfly.js?v=a6cd468f53";
 const T = (attrs, str) => { const e = s("text", attrs); e.textContent = str; return e; };
-const LIGHTS = ["bcn", "land", "taxi", "nav", "strb"];
 const MASTER = ["malt", "mbat"];
 const AVN = (pn) => (pn === "g" ? ["bus1", "bus2"] : "avn");
 // ---------- engine start (shared by GL1 Start and taxi and FW1 Before start) ----------
@@ -38,7 +38,7 @@ const WHY = {
   seat: "A seat that slides back on takeoff pulls you away from the controls. Tug the belt to check the reel locks.",
   brk: "Press both pedals to feel for firm brakes, then set the parking brake so the airplane can't roll at start.",
   cb: "A popped [[circuit breaker]] points to an electrical fault: don't start until you know why.",
-  elec: "Lights and other loads off, so the [[starter]] gets the battery's full power.",
+  elec: "Check the lights and [[pitot heat]] switches are off before engine start.",
   avoff: "POH caution: the avionics stay off during start to prevent possible damage.",
   fsel: "BOTH feeds the engine from both tanks ([[fuel selector]]).",
   fsh: "Pushed full in, the [[fuel shutoff valve]] is ON. Pulled out, the engine gets no fuel.",
@@ -49,12 +49,12 @@ const START = {
   g: [["thr", 0, "thr"], ["mix", 0, "cut"], ["stby", 0, "stby"], [["eng", "ann"], 0, "eis"], ["prop", 0, "prop"], [["malt", "mbat"], 0, "mst"], ["bcn", 0, "bcn"], ["pump", 1, "pon"], ["mix", 1, "prime"], ["pump", 1, "poff"], ["key", 2, "key"], ["mix", 2, "rich"], ["oil", 2, "oil"], [["amm", "ann"], 3, "amps"], ["nav", 3, "nav"], [["bus1", "bus2"], 3, "avn"], ["flp", 3, "flp"]],
 };
 const BSTART = {
-  r: [["ckl", "pre"], ["ckl", "brief"], ["seat", "seat"], ["brk", "brk"], ["cb", "cb"], [LIGHTS, "elec"], [AVN("r"), "avoff"], ["fsel", "fsel"], ["fsh", "fsh"], ["cb", "acb"]],
-  g: [["ckl", "pre"], ["ckl", "brief"], ["seat", "seat"], ["brk", "brk"], ["cb", "cb"], [LIGHTS, "elec"], [AVN("g"), "avoff"], ["fsel", "fsel"], ["fsh", "fsh"]],
+  r: [["ckl", "pre"], ["ckl", "brief"], ["seat", "seat"], ["brk", "brk"], ["cb", "cb"], [equipmentIds, "elec"], [AVN("r"), "avoff"], ["fsel", "fsel"], ["fsh", "fsh"], ["cb", "acb"]],
+  g: [["ckl", "pre"], ["ckl", "brief"], ["seat", "seat"], ["brk", "brk"], ["cb", "cb"], [equipmentIds, "elec"], [AVN("g"), "avoff"], ["fsel", "fsel"], ["fsh", "fsh"]],
 };
 const linkIgn = (t) => String(t).replace(/\bIgnition switch\b/g, "[[Ignition switch]]");
 const startSteps = (pn, shift) => START[pn].map(([c, p, w], k) => ({ c, action:w, p: p + shift, w: WHY[w], t: linkIgn((pn === "g" ? DRILLS.start.steps : DRILLS.start.r)[k]), prime: p === 1 }));
-const bstartSteps = (pn) => BSTART[pn].map(([c, w], k) => ({ c, action:w, p: 0, w: WHY[w], t: (pn === "g" ? DRILLS.bstart.steps : DRILLS.bstart.r)[k], n: w === "elec" ? "the light switches" : null }));
+const bstartSteps = (pn) => BSTART[pn].map(([c, w], k) => ({ c, action:w, p: 0, w: WHY[w], t: (pn === "g" ? DRILLS.bstart.steps : DRILLS.bstart.r)[k], n: w === "elec" ? "the lights and pitot heat switches" : null }));
 // Only inspection items have a one-tap alternative to the panel.
 const inspectAction={
   prop:"Check area",oil:"Check oil",rad:"Radios on",eis:"Check gauges",amps:"Check amps",
@@ -67,7 +67,7 @@ const confirmation={
   avn:"Avionics on",rad:"Radios on",flp:"Flaps up",stby:"Standby armed",
   eis:"Gauges checked",amps:"Amps checked",pre:"Preflight confirmed",brief:"Briefing complete",
   seat:"Seats checked",brk:"Brakes set",cb:"Breakers checked",acb:"Breakers checked",
-  elec:"Lights checked",avoff:"Avionics off",fsel:"Both selected",fsh:"Shutoff checked"
+  elec:"Electrical equipment checked",avoff:"Avionics off",fsel:"Both selected",fsh:"Shutoff checked"
 };
 const ST = (c, p, t, w, n) => ({ c, p, t, w, n });
 const adjust = (action, ...args) => ({ ...ST(...args), action });
@@ -81,7 +81,7 @@ const PRELAND_NOTE = `<b>The before-landing flow, before you turn final.</b> Do 
 const LAND_NOTE = `<b>A stable approach, then a main-wheel touchdown.</b> Speeds are from the Cessna 172S POH for study. Your CFI will refine the sight picture. `;
 const GO_NOTE = `<b>Power, flaps, pitch — in that order.</b> A go-around is a normal procedure, not an emergency. Talk it through with your CFI. `;
 const AFTER_NOTE = `<b>Clear the runway first, then flaps up.</b> The 172S POH after-landing list is one item; the AFH adds when to do it. `;
-const LEARN = `<b>Learn it, then practice it.</b> Say each item out loud. Move the highlighted control or use the slider or switches above the panel. Press Check to confirm the setting. For an inspection, tap the highlighted item. Use Back to repeat a step. In Practice, find the controls from memory, then verify every item with the printed checklist ([[AFH]] 1). `;
+const LEARN = `<b>Learn it, then practice it.</b> Say each item out loud. Move the highlighted control or use the slider or switches above the panel. Press Check to confirm the setting. For an inspection, tap the highlighted item. Use Back to repeat a step. In Practice, recall each setting and use Show area if you need help finding the controls. Verify every item with the printed checklist ([[AFH]] 1). `;
 const FLOWS = {
   start: { cap: "Engine start flow", title: (pn) => "Starting engine · " + (pn === "g" ? "G1000" : "round gauges"), ph: ["Set up", "Prime", "Start", "After start"], warm: true, panels: true,
     steps: (pn) => startSteps(pn, 0),
@@ -141,7 +141,7 @@ const FLOWS = {
     steps: (pn) => (pn === "g" ? [
       adjust("brk", "brk", 0, "Parking brake: SET", "Holds the airplane while you shut down and get out."),
       adjust("idle", "thr", 0, "Throttle: IDLE", "Pulled full out, so the engine is at its slowest before you stop it."),
-      adjust("elec", LIGHTS, 0, "Electrical equipment: OFF", "Lights and other loads off, so nothing is left on to drain the battery.", "the light switches"),
+      adjust("elec", equipmentIds, 0, "Electrical equipment: OFF", "Switch off the lights and [[pitot heat]] to remove those electrical loads.", "the lights and pitot heat switches"),
       adjust("avoff", ["bus1", "bus2"], 0, "AVIONICS (BUS 1 and 2): OFF", "Avionics off before the engine and power go off."),
       adjust("cut", "mix", 0, "Mixture: IDLE CUTOFF", "Cutting off the fuel stops the engine cleanly, with no fuel left to fire."),
       adjust("keyOff", "key", 1, "[[Ignition switch]]: OFF", "With the [[magnetos]] off the engine can't fire if the prop is moved. Still treat every prop as live (POH)."),
@@ -151,7 +151,7 @@ const FLOWS = {
       adjust("parkTank", "fsel", 2, "Fuel selector: LEFT or RIGHT", "Prevents fuel crossfeeding between the tanks while parked (POH)."),
     ] : [
       adjust("brk", "brk", 0, "Parking brake: SET", "Holds the airplane while you shut down and get out."),
-      adjust("elec", LIGHTS, 0, "Electrical equipment: OFF", "Lights and other loads off, so nothing is left on to drain the battery.", "the light switches"),
+      adjust("elec", equipmentIds, 0, "Electrical equipment: OFF", "Switch off the lights and [[pitot heat]] to remove those electrical loads.", "the lights and pitot heat switches"),
       adjust("avoff", "avn", 0, "Avionics master: OFF", "Avionics off before the engine and power go off."),
       adjust("cut", "mix", 0, "Mixture: IDLE CUTOFF", "Cutting off the fuel stops the engine cleanly, with no fuel left to fire."),
       adjust("keyOff", "key", 1, "[[Ignition switch]]: OFF", "With the [[magnetos]] off the engine can't fire if the prop is moved. Still treat every prop as live (POH)."),
@@ -279,6 +279,7 @@ const CT = {
   taxi: {label:"TAXI",name:"the taxi light switch"},
   nav: {label:"NAV",name:"the nav light switch"},
   strb: {label:"STROBE",name:"the strobe switch"},
+  pitot: {label:"PITOT HEAT",name:"the pitot heat switch"},
   avn: {label:"AVIONICS",name:"the avionics master switch"},
   bus1: {label:"BUS 1",name:"avionics bus 1"},
   bus2: {label:"BUS 2",name:"avionics bus 2"},
@@ -486,6 +487,7 @@ export function mount(host, opts = {}) {
     const L=list(),it=L[i];
     const correct=expand(it.c).includes(id);
     if(correct&&deck?.adjustable()){
+      if(mode==="practice"&&tries)card.querySelector(".sf-cue").textContent="";
       deck.operate(id,G[id].matches(":focus-visible"));
       return;
     }
@@ -507,7 +509,7 @@ export function mount(host, opts = {}) {
       gradeSetting(true);
       return;
     }
-    tries++; const g = G[id]; if (g) { g.classList.remove("bad"); void g.getBoundingClientRect(); g.classList.add("bad"); setTimeout(() => g.classList.remove("bad"), 450); }
+    tries++;
     render(null, tries);
     if(deck)followStep();
   }
@@ -533,10 +535,11 @@ export function mount(host, opts = {}) {
         node.replaceWith(jump);
       });
     }
-    const show = !done && (mode === "learn" || (mode === "practice" && tries2 >= 1)) ? expand(it.c) : [];
-    const was = !done && prev && (justDone||FL.walk) ? expand(prev.c) : [];
+    const teaching = !done && mode==="learn";
+    const show = teaching ? expand(it.c) : [];
+    const was = teaching && prev && (justDone||FL.walk) ? expand(prev.c) : [];
     for (const [id, g] of Object.entries(G)) { g.classList.toggle("on", show.includes(id)); if(FL.walk)g.setAttribute("aria-pressed",String(show.includes(id))); g.classList.toggle("was", was.includes(id) && !show.includes(id)); }
-    if (zk && show.length && show.some((id) => { const q = pos(id), b = Z.box; return q && (q.x < b[0] + 4 || q.x > b[0] + b[2] - 4 || q.y < b[1] + 4 || q.y > b[1] + b[3] - 4); })) zoomShow(null);
+    if (zk && (justDone || show.some((id) => { const q = pos(id), b = Z.box; return q && (q.x < b[0] + 4 || q.x > b[0] + b[2] - 4 || q.y < b[1] + 4 || q.y > b[1] + b[3] - 4); }))) zoomShow(null);
     const guided=!done;
     if(deck){
       wrap.classList.toggle("sf-practicing",mode==="practice"&&!done);
@@ -585,19 +588,29 @@ export function mount(host, opts = {}) {
       return;
     }
     if(deck){
-      const prompt=it.action==="key"?"Turn the key clockwise or drag the slider right.":deck.adjustable()?
+      const prompt=it.action==="key"?"Turn the key or use the slider.":deck.adjustable()?
         "Drag or select the control, then press Check.":"Tap where you'd do this.";
-      const cue=tries2?(expand(it.c).length>1?"Find a gold control":"Find "+nameOf(it)):justDone?"✓ Step "+i+" complete":"";
-      card.innerHTML=`<div class="sf-head">${head}<span class="sf-cue${justDone?" success":""}">${esc(cue)}</span></div>${itemHtml(it)}<p class="sf-why">${prompt}</p>`;
+      const cue=tries2?"Try another control":justDone?"✓ Step "+i+" complete":"";
+      // For an adjustment the student supplies the response to the checklist
+      // challenge. Keep the full item in the confirmation after it is checked.
+      const item=deck.adjustable()?{...it,t:it.t.split(":")[0]}:it;
+      card.innerHTML=`<div class="sf-head">${head}<span class="sf-cue${justDone?" success":""}">${esc(cue)}</span></div>${itemHtml(item)}<p class="sf-why">${prompt}</p>`;
       if(justDone)note.innerHTML=`<span class="sf-ok">✓ ${rich(justDone.t)}</span> ${rich(justDone.w)}`;
-      btns.append(nb("Start over", reset, "btn ghost"),nb("Show me",()=>{render(null,1);followStep()},"btn ghost"));
+      btns.append(nb("Start over", reset, "btn ghost"),nb("Show area",()=>{
+        const id=expand(it.c)[0];
+        deck.showArea(id);
+        if(G[id].tagName==="BUTTON")card.querySelector(".sf-why").textContent="Look below the panel.";
+        followStep();
+      },"btn ghost"));
       return;
     }
     const prompt = "Tap that station on the airplane.";
     const last = justDone ? `<p class="sf-ok">✓ ${rich(justDone.t)}</p><p class="sf-why">${rich(justDone.w)}</p>` : "";
-    const hint = tries2 >= 1 ? `<p class="sf-why">Look for ${esc(nameOf(it))}, lit in amber.</p>` : "";
+    const hint = tries2 >= 1 ? '<p class="sf-why">Try another station.</p>' : "";
     card.innerHTML = `${head}<p class="sf-item">${rich(it.t)}</p><p class="sf-why">${prompt}</p>${hint || last}`;
-    btns.append(nb("Start over", reset, "btn ghost"), nb("Show me", () => render(null, 1), "btn ghost")); }
+    btns.append(nb("Start over", reset, "btn ghost"), nb("Show area", () => {
+      zoomShow(({s1:"cab",s2:"tail",s3:"rw",s4:"rw",s5:"nose",s6:"lw",s7:"lw",s8:"lw"})[it.c]);
+    }, "btn ghost")); }
   // Keep the walk-around controls stationary across all eight stations.
   function fitCard() { const L = ["r", "g"].flatMap((p) => allSteps(p)), keep = card.innerHTML; card.style.minHeight = "0"; let mx = 0;
     for (const it of L) { card.innerHTML = `<span class="label">Step 10 of 25 · ${esc(PHF[it.p])}</span>${itemHtml(it)}<p class="sf-why">${rich(it.w)}</p>`; mx = Math.max(mx, Math.ceil(card.getBoundingClientRect().height));

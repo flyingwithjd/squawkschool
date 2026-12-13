@@ -1,17 +1,17 @@
-import { studyInfo } from "./studyhelp.js?v=8d5134aa42";
-import { findInGroups } from "./find.js?v=8d5134aa42";
+import { studyInfo } from "./studyhelp.js?v=a6cd468f53";
+import { findInGroups } from "./find.js?v=a6cd468f53";
 // ACS readiness map (#/acs): for every single-engine land task in FAA-S-ACS-6C, how much the course teaches (elements cited
 // on pages), how well you know the questions on those pages (readiness from your answers, as on Now), and your checkride oral
 // self-grades. Read-only: it reads ppg.v1 and sqs.oral.v1 and writes nothing. Static page, no animation.
-import { h, esc, pct } from "../core/util.js?v=8d5134aa42";
-import { autoTerms } from "../core/rich.js?v=8d5134aa42";
-import { ACS_AREAS, ACS_TASKS, ACS_EL } from "../../data/acs.js?v=8d5134aa42";
-import { EP, TP } from "../../data/acspages.js?v=8d5134aa42";
-import { pageIds, pagesOf } from "../core/flow.js?v=8d5134aa42";
-import { stats } from "../core/progress.js?v=8d5134aa42";
-import { LESSONS } from "../../data/index.js?v=8d5134aa42";
-import { TASKS as ORAL_TASKS } from "../../data/oral.js?v=8d5134aa42";
-import { taskStats, oralGrades } from "./oral.js?v=8d5134aa42";
+import { h, esc, pct } from "../core/util.js?v=a6cd468f53";
+import { autoTerms } from "../core/rich.js?v=a6cd468f53";
+import { ACS_AREAS, ACS_TASKS, ACS_EL } from "../../data/acs.js?v=a6cd468f53";
+import { EP, TP } from "../../data/acspages.js?v=a6cd468f53";
+import { pageIds, pagesOf } from "../core/flow.js?v=a6cd468f53";
+import { stats } from "../core/progress.js?v=a6cd468f53";
+import { LESSONS } from "../../data/index.js?v=a6cd468f53";
+import { TASKS as ORAL_TASKS } from "../../data/oral.js?v=a6cd468f53";
+import { taskStats, oralGrades } from "./oral.js?v=a6cd468f53";
 const bar = (v, cls = "") => `<span class="acs-bar ${cls}" role="img" aria-label="${pct(v)}"><i style="width:${Math.max(0, Math.min(1, v)) * 100}%"></i></span>`;
 const short = (c) => c.replace(/^PA\./, "");
 const pgName = (x) => { const [l, s] = x.split("/"), pg = pagesOf(l).find((q) => q.id === s), L = LESSONS[l]; return `${L ? L.code || l.toUpperCase() : l} · ${pg ? String(pg.label || pg.title).split(" · ")[0] : s}`; };

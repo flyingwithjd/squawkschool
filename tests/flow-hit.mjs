@@ -199,7 +199,6 @@ for (const [w, h, vname] of VIEWS) {
             if (got2 !== body.id) { fail++; console.log("FAIL", tag, `tap ${body.id} registered ${got2 || got}`); }
             else ok++;
           } else ok++;
-          // Practice mode advances or flashes; redraw keeps hits. Re-arm if the tree was rebuilt (it isn't on a miss/hit except render classes).
         }
       }
     }

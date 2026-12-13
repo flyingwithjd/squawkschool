@@ -1,6 +1,6 @@
 // The panel is one texture shared by the three-dimensional deck and the 2D
 // fallback. Hit targets and artwork use the same logical, top-left coordinates.
-import {readings,pressure,heading,frequency,openings} from "../core/skyhawk.js?v=8d5134aa42";
+import {readings,pressure,heading,frequency,openings} from "../core/skyhawk.js?v=a6cd468f53";
 export const W=1500,H=604;
 export const bays={
   all:["Panel",750,225,1570,873],
@@ -199,6 +199,7 @@ export function paintPanel(c,s,selection){
     if(s.glass&&i>=2)return;
     const {x,y}=station(key);
     txt(s.procedure&&key==="landing"?"LAND":label,x,y-43,11,s[key]?ice:muted);
+    if(key==="pitot")txt("HEAT",x,528,10,r.pitotHeat?gold:muted);
     box(x-17,y-27,34,58,dark,steel);
     box(x-13,y+(s[key]?-23:-1),26,27,i<2?"#ac473c":s[key]?"#bacbdb":"#344659",line,3);
     path([[x-8,y+3],[x+8,y+3]],dark,2);

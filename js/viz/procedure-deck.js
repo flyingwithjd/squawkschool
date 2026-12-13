@@ -1,10 +1,10 @@
 // Reuse Flight Lab's renderer. The target layer lives on the panel plane,
 // with native keyboard and touch controls for checks away from the panel.
-import {createDeck} from "./cockpit-scene.js?v=8d5134aa42";
-import {panelState,panelTargets,practiceState} from "./flow-panel.js?v=8d5134aa42";
-import {practiceControls} from "./practice-controls.js?v=8d5134aa42";
-import {readings} from "../core/skyhawk.js?v=8d5134aa42";
-import {s,h} from "../core/util.js?v=8d5134aa42";
+import {createDeck} from "./cockpit-scene.js?v=a6cd468f53";
+import {panelState,panelTargets,practiceState} from "./flow-panel.js?v=a6cd468f53";
+import {practiceControls} from "./practice-controls.js?v=a6cd468f53";
+import {readings} from "../core/skyhawk.js?v=a6cd468f53";
+import {s,h} from "../core/util.js?v=a6cd468f53";
 
 const areas={
   all:["Full panel",750,263,1560,765],
@@ -15,8 +15,6 @@ const areas={
   ann:["Annunciators",654,114,390,234],
   radios:["Radios",969,219,404,461],
   switches:["Switches",344,474,664,303],
-  master:["Ignition & master",194,484,354,269],
-  lights:["Pump & lights",461,498,365,227],
   power:["Power",904,507,554,240],
   controls:["Yoke",418,390,513,359],
   ap:["Autopilot",1305,493,390,235]
@@ -25,20 +23,11 @@ const glassAreas={
   flight:["PFD",427,215,803,449],
   engine:["Engine",944,217,323,373],
   radios:["MFD",1140,217,709,425],
-  switches:["Switches",357,498,725,252],
-  master:["Ignition & master",214,484,411,269],
-  lights:["Pump & lights",540,498,352,227]
+  switches:["Switches",357,498,725,252]
 };
-// Use one scale for the whole switch row on tablets. On a phone, overlap
-// the two switch close-ups so the ignition, avionics and pump stay legible.
-const touchAreas={
-  power:["Power",902,488,542,226],
-  switches:["Switches",360,488,728,240],
-  master:["Ignition & master",210,488,416,226],
-  lights:["Pump & lights",450,488,416,226]
-};
+// Fit the whole row, from the ignition through pitot heat, in one view.
+const phonePower=["Power",902,488,542,226];
 const tabletPower=["Power",923,488,728,240];
-const glassLights=["Pump & lights",506,488,416,226];
 const cabin={
   ckl:["Checklist","M6 4h12v17H6z M9 3h6v4H9z M9 11l2 2 4-4 M9 17h6"],
   prop:["Prop area","M2 12a10 10 0 1 1 20 0 10 10 0 1 1-20 0 M12 12Q3 4 10 4L12 12Q21 20 14 20Z"],
@@ -51,8 +40,6 @@ const zone=id=>{
   if(["tach","fuelq","oil","amm"].includes(id))return "engine";
   if(["asi","att","tc","hdg","vsi","alt","stbyAlt","ann"].includes(id))return "flight";
   if(["rad","mfd"].includes(id))return "radios";
-  if(["key","malt","mbat","avn","bus1","bus2","stby"].includes(id))return "master";
-  if(["pump","bcn","land","taxi","nav","strb"].includes(id))return "lights";
   if(["thr","mix","trim","flp"].includes(id))return "power";
   return id==="ap"?"ap":id==="yoke"?"controls":id in cabin?"all":"switches";
 };
@@ -100,29 +87,24 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
     }
   });
   function markSelected(){
-    const ids=practice.ids();
+    const ids=mode==="learn"?practice.ids():[];
     for(const el of sw.querySelectorAll(".sf-c"))el.classList.toggle("selected",ids.includes(el.dataset.id));
   }
   function bank(id){
-    if(!glass){
+    if(mode==="learn"&&!glass){
       if(id==="ann")return "ann";
       if(zone(id)==="engine"&&active.length<4)return id==="tach"?"tach":"gauges";
     }
-    const area=zone(id);
-    return device==="tablet"&&(area==="master"||area==="lights")?"switches":area;
+    return zone(id);
   }
   function framing(b){
     if(b==="engine"&&state.single)return ["Engine",189,223,322,371];
-    if(device!=="desktop"){
-      if(b==="power"&&device==="tablet")return tabletPower;
-      if(b==="lights"&&glass)return glassLights;
-      if(touchAreas[b])return touchAreas[b];
-    }
+    if(b==="power"&&device!=="desktop")return device==="tablet"?tabletPower:phonePower;
     return views?.[b]||areas.all;
   }
   // The wheel projects over the switch labels when looking straight on.
   const wheels=()=>bay==="controls"||bay==="all"&&
-    (mode==="practice"||!["lights","master","ap"].includes(zone(active[0])));
+    (mode==="practice"||!active.length||!["switches","ap"].includes(zone(active[0])));
   const renderer=createDeck(viewport,null,null,null,{
     framing,
     wheels,
@@ -189,10 +171,9 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
   function buildShortcuts(){
     shortcuts.replaceChildren();
     if(mode==="practice"&&device!=="desktop"){
-      const banks=device==="tablet"?["flight","engine","switches","power"]:["master","lights","power","engine"];
+      const banks=device==="tablet"?["flight","engine","switches","power"]:["switches","power","engine"];
       for(const id of banks){
-        const name=id==="master"?"Master":id==="lights"?"Lights":views[id][0];
-        shortcuts.append(h("button",{type:"button","data-area":id,onclick:()=>manual(id)},name));
+        shortcuts.append(h("button",{type:"button","data-area":id,onclick:()=>manual(id)},views[id][0]));
       }
     }
   }
@@ -202,11 +183,6 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
     // Rotation changes the available space, not the student's selection.
     if(next==="desktop"||device==="desktop")touchZoom=next!=="desktop";
     device=next;
-    if(device==="tablet"&&(bay==="master"||bay==="lights"))bay="switches";
-    else if(device==="phone"&&bay==="switches"){
-      const target=practice.ids()[0]||active[0];
-      if(zone(target)==="master"||zone(target)==="lights")bay=zone(target);
-    }
     buildShortcuts();
     refresh();
   }
@@ -259,7 +235,7 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
   function inspect(e){
     const id=e.target.closest("[data-id]")?.dataset.id;
     const pos=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
-    const region=pos.y>420?(pos.x<320?"master":pos.x<660?"lights":pos.x<1160?"power":"ap"):
+    const region=pos.y>420?(pos.x<(glass?705:635)?"switches":pos.x<1160?"power":"ap"):
       pos.x>810?"radios":pos.x<260&&!glass?"gauges":"flight";
     manual(id?bank(id):region);
   }
@@ -386,5 +362,6 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
     refresh();
   }
   return {build,update,operate:practice.open,adjustable:practice.adjustable,
+    showArea:id=>choose(zone(id)),
     destroy(){resetGesture();sizeObserver.disconnect();coarse.removeEventListener("change",resize);renderer.destroy()}};
 }

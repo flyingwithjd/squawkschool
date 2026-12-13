@@ -1,7 +1,7 @@
 // A checklist item may require several distinct settings. Keep the order and
 // acceptable positions independent of the wording, camera and input device.
-import {h,clamp} from "../core/util.js?v=8d5134aa42";
-import {openings,readings} from "../core/skyhawk.js?v=8d5134aa42";
+import {h,clamp} from "../core/util.js?v=a6cd468f53";
+import {openings,readings} from "../core/skyhawk.js?v=a6cd468f53";
 
 const detents=["OFF","R","L","BOTH","START"];
 const range=(id,key,title,min,max,step,format,ends)=>({id,key,title,min,max,step,format,ends});
@@ -16,6 +16,8 @@ const select=(id,key,title,values,labels=values)=>({id,key,title,values,labels})
 const rocker=(id,key,title)=>select(id,key,title,[false,true],["Off","On"]);
 const master=[rocker("malt","alternator","ALT"),rocker("mbat","master","BAT")];
 const lights=[rocker("bcn","beacon","BCN"),rocker("land","landing","Land"),rocker("taxi","taxi","Taxi"),rocker("nav","nav","Nav"),rocker("strb","strobe","Strobe")];
+const electrical=[...lights,rocker("pitot","pitot","Pitot heat")];
+export const equipmentIds=electrical.map(c=>c.id);
 const pump=rocker("pump","pump","Fuel pump");
 const brake=select("brk","brake","Brake",[false,true],["Release","Set"]);
 const selector=select("fsel","tank","Fuel",["Left","Both","Right"]);
@@ -47,7 +49,7 @@ export function practicePlan(action,glass){
     case "nav":return [stage(lights[3],()=>true)];
     case "strb":return [glass?value(lights[4],true):stage(lights[4],()=>true)];
     case "landingLights":return [all(lights.slice(1,3),true)];
-    case "elec":return [all(lights,false)];
+    case "elec":return [all(electrical,false)];
     case "avn":case "avoff":return [all(avionics,action==="avn")];
     case "stby":return [value(standby,"Test","Test"),value(standby,"Arm","Arm")];
     case "standbyOff":return [value(standby,"Off")];
@@ -132,7 +134,7 @@ export function practiceControls(host,{read,preview,grade,selectControl,partPass
     if(!selected)return;
     if(!stage().ok(read(),visited)){
       grade(false);
-      feedback.textContent=stage().retry?.(read(),visited)||"Check the setting and try again.";
+      feedback.textContent=(guided&&stage().retry?.(read(),visited))||"Check the setting and try again.";
       feedback.hidden=false;
       follow();
       return;
@@ -193,15 +195,18 @@ export function practiceControls(host,{read,preview,grade,selectControl,partPass
     return h("div",{class:"sf-rocker",role:"group","aria-label":c.title},h("span",{},c.title),...buttons);
   }
   function render(){
-    const {controls,cue}=stage();
+    const {controls}=stage();
     paint=[];
     const body=h("div",{class:"sf-adjustments"},controls.map(c=>c.values?options(c):slider(c)));
+    if(action==="elec")body.classList.add("sf-equipment");
     const submit=h("button",{class:"sf-check",type:"button",onclick:check},"Check");
     feedback=h("div",{class:"sf-setting-error",role:"alert",hidden:true});
     host.replaceChildren();
-    if(guided||cue){
-      const prefix=stages.length>1?(part+1)+" / "+stages.length+" · ":"";
-      const status=h("div",{class:"sf-sequence",role:"status"},prefix+(guided?guidance(action,stage(),part,stage().ok(read(),visited)):cue));
+    if(guided||stages.length>1){
+      const count=(part+1)+" / "+stages.length;
+      const prefix=stages.length>1?count+" · ":"";
+      const status=h("div",{class:"sf-sequence",role:"status"},guided?
+        prefix+guidance(action,stage(),part,stage().ok(read(),visited)):"Part "+count);
       if(action==="mags"){
         const tach=h("output",{class:"sf-value"});
         status.append(tach);
