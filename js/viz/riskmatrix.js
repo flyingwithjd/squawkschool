@@ -1,7 +1,7 @@
 // FAA-H-8083-2A fig. 4-1. Each rating belongs to a single illustrative
 // hazard. These judgments are fixed examples, never live go/no-go advice.
-import { htmlScene } from "./kit.js?v=5a3fd54fcd";
-import { h } from "../core/util.js?v=5a3fd54fcd";
+import { htmlScene } from "./kit.js?v=95fd0e4f1e";
+import { h } from "../core/util.js?v=95fd0e4f1e";
 
 const likelihood = [
   ["Probable","Prob.","could happen repeatedly"],

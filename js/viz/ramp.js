@@ -1,10 +1,10 @@
 // First lesson. The same short exercise works with the live Skyhawk
 // or with a vector drawing when WebGL is unavailable.
-import { h } from "../core/util.js?v=5a3fd54fcd";
+import { h } from "../core/util.js?v=95fd0e4f1e";
 
-import { partButtons, ivoryParts } from "./part-preview.js?v=5a3fd54fcd";
-import { illustrateTerms } from "../core/rich.js?v=5a3fd54fcd";
-import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=5a3fd54fcd";
+import { partButtons, ivoryParts } from "./part-preview.js?v=95fd0e4f1e";
+import { illustrateTerms } from "../core/rich.js?v=95fd0e4f1e";
+import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=95fd0e4f1e";
 
 const wing = { tg: [-5, 4.6, 0], az: 153, el: 15, d: 27, fitAll: true };
 const side = { tg: [-5, 4.4, 0], az: -74, el: 10, d: 27, fitAll: true };

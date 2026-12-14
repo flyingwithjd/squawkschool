@@ -1,5 +1,5 @@
-import { buildPitot } from "./pitot3d.js?v=5a3fd54fcd";
-import { dressSkyhawk,packExterior } from "./skyhawk-skin.js?v=5a3fd54fcd";
+import { buildPitot } from "./pitot3d.js?v=95fd0e4f1e";
+import { dressSkyhawk,packExterior } from "./skyhawk-skin.js?v=95fd0e4f1e";
 // Feet, +X forward, +Y up and +Z starboard. Surface landmarks are shared
 // by the lesson overlays, radio fleet and cockpit's external inspection view.
 // Overall dimensions from Textron’s published Skyhawk specifications. The mesh,

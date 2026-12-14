@@ -1,8 +1,8 @@
 // Original comparison exercise. These are selected conditions from the
 // 172S Nav III (GFC 700, vacuum standby) example, POH 2, pp. 2-14 and 2-15.
 // A zero in a single column never decides whether an airplane may depart.
-import { htmlScene } from "./kit.js?v=5a3fd54fcd";
-import { h } from "../core/util.js?v=5a3fd54fcd";
+import { htmlScene } from "./kit.js?v=95fd0e4f1e";
+import { h } from "../core/util.js?v=95fd0e4f1e";
 
 const flights = { day:"Day VFR", night:"Night VFR", ifr:"Day IFR", ifrNight:"Night IFR" };
 const equipment = {

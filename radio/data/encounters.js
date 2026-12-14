@@ -1,7 +1,7 @@
 // Each random draw keeps its original teaching objective, but places it in a
 // longer sequence. The flight seed fixes the choices for Restart lesson.
-import {AIRPORTS} from "./airports.js?v=5a3fd54fcd";
-import {arrivals,pickTraffic,visitors} from "./traffic.js?v=5a3fd54fcd";
+import {AIRPORTS} from "./airports.js?v=95fd0e4f1e";
+import {arrivals,pickTraffic,visitors} from "./traffic.js?v=95fd0e4f1e";
 const pick=list=>list[Math.floor(Math.random()*list.length)];
 const check=(...keys)=>keys.map(k=>({label:k.split("|")[0],any:k.split("|"),critical:true}));
 const right={runway:"28R",runwayCritical:true};

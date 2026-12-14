@@ -1,9 +1,9 @@
 // Taxiway and holding position markings (AIM 2-3-4, 2-3-5, 2-3-6; FAA hot spots). Plan view, schematic, not to scale.
 // Tap a marking; switch between taxiing out and exiting the runway to see which side of the hold line you are on.
-import { frame, chips, row, svg, isolate, tween, drawOn, ACC, FAINT, FAINT2, INK } from "./base.js?v=5a3fd54fcd";
-import { s } from "../core/util.js?v=5a3fd54fcd";
-import { T, topPlane } from "./shapes.js?v=5a3fd54fcd";
-import { zoomer } from "./zoom.js?v=5a3fd54fcd";
+import { frame, chips, row, svg, isolate, tween, drawOn, ACC, FAINT, FAINT2, INK } from "./base.js?v=95fd0e4f1e";
+import { s } from "../core/util.js?v=95fd0e4f1e";
+import { T, topPlane } from "./shapes.js?v=95fd0e4f1e";
+import { zoomer } from "./zoom.js?v=95fd0e4f1e";
 const Y = "#f2cf60", TX = 800, TW = 46, RY = 170, RH = 80, HOLD = 330;
 const INFO = {
   center: ["Taxiway centerline", "Keep the nosewheel on it", "A continuous yellow line. Keep the airplane centered over it. Being on the centerline does <b>not</b> guarantee wingtip clearance from other aircraft or objects. <span class=\"src\">AIM 2-3-4</span>"],

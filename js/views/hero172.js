@@ -1,9 +1,9 @@
 // Radio keeps a single selected preview. Home uses the same WebGL stage
 // and frame budget for an entire rotating fleet.
-import {airframeTrace} from "./airframe-trace.js?v=5a3fd54fcd";
+import {airframeTrace} from "./airframe-trace.js?v=95fd0e4f1e";
 
-import {GOLD} from "../viz/wire-palette.js?v=5a3fd54fcd";
-import {centers} from "../viz/airframe-centers.js?v=5a3fd54fcd";
+import {GOLD} from "../viz/wire-palette.js?v=95fd0e4f1e";
+import {centers} from "../viz/airframe-centers.js?v=95fd0e4f1e";
 
 // One revolution per circuit keeps the same viewing angles every time.
 // The DA42 crosses nose-on during pass two, then the Vision Jet turns
@@ -56,7 +56,7 @@ function flyBy(S,stage,motion){
     const create=async()=>{
       try{
         if(!stage.isConnected||motion.matches)return;
-        build??=(await import("../viz/display-fleet.js?v=5a3fd54fcd")).buildDisplayPlane;
+        build??=(await import("../viz/display-fleet.js?v=95fd0e4f1e")).buildDisplayPlane;
         if(!stage.isConnected||motion.matches)return;
         const root=build(S.THREE,id,GOLD);
         add(id,root);
@@ -149,7 +149,7 @@ function radioPreview(S,stage,motion){
       if(id!=="c172"){
         let buildDisplayPlane;
         try{
-          ({buildDisplayPlane}=await import("../viz/display-fleet.js?v=5a3fd54fcd"));
+          ({buildDisplayPlane}=await import("../viz/display-fleet.js?v=95fd0e4f1e"));
         }catch{
           if(wanted!==id || !stage.isConnected)return;
           if(active)active.root.visible=false;
@@ -183,7 +183,7 @@ export async function mountHero172(host,compact=false,aircraft="c172") {
   host.append(fig);
   let S;
   try {
-    const {planeStage}=await import("../viz/planestage.js?v=5a3fd54fcd");
+    const {planeStage}=await import("../viz/planestage.js?v=95fd0e4f1e");
     if(!fig.isConnected)return;
     const view=compact?{tg:[0,0,0],az:-55,el:14,d:110,fixedFrame:true}:homeView;
     S=planeStage(stage,{view,fov:16,orbit:false,maxFps:compact?18:30,transparent:true,accent:GOLD});

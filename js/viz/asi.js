@@ -1,6 +1,6 @@
 // C172S airspeed indicator: tap an arc or line to read its meaning (values from POH Sec 2; unmarked speeds from Sec 4).
-import { frame, chips, row, svg, slider, ACC, FAINT, FAINT2 } from "./base.js?v=5a3fd54fcd";
-import { h, s } from "../core/util.js?v=5a3fd54fcd";
+import { frame, chips, row, svg, slider, ACC, FAINT, FAINT2 } from "./base.js?v=95fd0e4f1e";
+import { h, s } from "../core/util.js?v=95fd0e4f1e";
 const MIN = 30, MAX = 180, A0 = -150, A1 = 150; // dial range (illustrative layout)
 const ang = (v) => A0 + ((v - MIN) / (MAX - MIN)) * (A1 - A0);
 const COLOR = { white:"#f2f1ec", green:"#57d398", yellow:"#ffda63", red:"#ff6f64" };
