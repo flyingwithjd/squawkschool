@@ -1,5 +1,5 @@
-import { partButtons } from "./part-preview.js?v=68a4e99917";
-import { GOLD, IVORY } from "./wire-palette.js?v=68a4e99917";
+import { partButtons } from "./part-preview.js?v=125d15fa20";
+import { GOLD, IVORY } from "./wire-palette.js?v=125d15fa20";
 // The four forces in 3D on the 172 (GL1 "aero", GL3) as a scripted, step-by-step animation (PHAK Ch 5).
 // Each first/then combination plays 3-4 captioned phases from steady cruise, with every arrow, the airspeed and the
 // attitude easing smoothly between phases, then holds the end state (static scene, no frames while idle).
@@ -14,11 +14,11 @@ import { GOLD, IVORY } from "./wire-palette.js?v=68a4e99917";
 // Thrust acts along the propeller shaft (turns with the airplane); lift is perpendicular and drag parallel to the flight
 // path; weight is always straight down. The camera is a near-side view so arrow lengths read true. Grey 'before'
 // arrows beside the solid ones keep the steady-cruise length. Arrows show direction and relative change, not scale.
-import { frame, chips, row } from "./base.js?v=68a4e99917";
-import { h, reduced } from "../core/util.js?v=68a4e99917";
-import { planeStage } from "./planestage.js?v=68a4e99917";
-import { tags3d } from "./tags3d.js?v=68a4e99917";
-import { INFO } from "./forces.js?v=68a4e99917";
+import { frame, chips, row } from "./base.js?v=125d15fa20";
+import { h, reduced } from "../core/util.js?v=125d15fa20";
+import { planeStage } from "./planestage.js?v=125d15fa20";
+import { tags3d } from "./tags3d.js?v=125d15fa20";
+import { INFO } from "./forces.js?v=125d15fa20";
 const CG = [-1.2, 4.6, 0], D2R = Math.PI / 180, GHOST = 0xA8ADB4, V0 = 105;
 // anchor on the airframe (model ft), base length, ghost offset (world ft), tag offset dx, dy
 // Drag is drawn aft from the wing's trailing edge, through the clear air above the tailcone, so the long side view fits a phone.

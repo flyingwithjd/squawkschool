@@ -1,4 +1,4 @@
-import {towerAtis,afterLanding} from "./regional.js?v=68a4e99917";
+import {towerAtis,afterLanding} from "./regional.js?v=125d15fa20";
 // Additional airspace exercises on the shared parallel-runway training layout.
 const keyword=(label,...any)=>({label,any,critical:true});
 const runway={runway:"28R",runwayCritical:true};

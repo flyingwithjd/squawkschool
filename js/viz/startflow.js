@@ -1,14 +1,14 @@
 // The lessons and procedure hub share the same Learn and Practice flows.
 // The walk-around uses a top view. The cockpit uses the Flight Lab deck.
 // Sources: C172S POH 4 (round-gauge and NAV III), AFH 1 and 2, PHAK 2.
-import { preferredPanel,rememberPanel } from "../core/skyhawk.js?v=68a4e99917";
-import { equipmentIds } from "./practice-controls.js?v=68a4e99917";
-import { procedureDeck } from "./procedure-deck.js?v=68a4e99917";
-import { frame, chips, row } from "./base.js?v=68a4e99917";
-import { zoomer } from "./zoom.js?v=68a4e99917";
-import { h, s, esc, reduced } from "../core/util.js?v=68a4e99917";
-import { rich } from "../core/rich.js?v=68a4e99917";
-import { DRILLS } from "./normal-drills.js?v=68a4e99917";
+import { preferredPanel,rememberPanel } from "../core/skyhawk.js?v=125d15fa20";
+import { equipmentIds } from "./practice-controls.js?v=125d15fa20";
+import { procedureDeck } from "./procedure-deck.js?v=125d15fa20";
+import { frame, chips, row } from "./base.js?v=125d15fa20";
+import { zoomer } from "./zoom.js?v=125d15fa20";
+import { h, s, esc, reduced } from "../core/util.js?v=125d15fa20";
+import { rich } from "../core/rich.js?v=125d15fa20";
+import { DRILLS } from "./normal-drills.js?v=125d15fa20";
 const T = (attrs, str) => { const e = s("text", attrs); e.textContent = str; return e; };
 const MASTER = ["malt", "mbat"];
 const AVN = (pn) => (pn === "g" ? ["bus1", "bus2"] : "avn");

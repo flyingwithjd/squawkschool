@@ -1,9 +1,9 @@
 // One situation, several sets of evidence. Reveal the reasoning only on request.
 // No score or scheduling side effects. The student chooses what to save.
-import { h } from "../core/util.js?v=68a4e99917";
-import { S, save } from "../core/store.js?v=68a4e99917";
-import { CASES } from "../../data/worked.js?v=68a4e99917";
-import { picture } from "./worked-art.js?v=68a4e99917";
+import { h } from "../core/util.js?v=125d15fa20";
+import { S, save } from "../core/store.js?v=125d15fa20";
+import { CASES } from "../../data/worked.js?v=125d15fa20";
+import { picture } from "./worked-art.js?v=125d15fa20";
 
 export function mount(host, { example, initial = null }) {
   const item = CASES[example];

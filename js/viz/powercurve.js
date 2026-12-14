@@ -1,7 +1,7 @@
 // Two independent vertical scales, one airspeed axis. Steady level flight,
 // fixed weight, density and configuration, parabolic drag polar. No aircraft
 // speed or power setting can be read off this model (PHAK Chs 5 and 11).
-import { h, s } from "../core/util.js?v=68a4e99917";
+import { h, s } from "../core/util.js?v=125d15fa20";
 
 const minPower = 3 ** (-1 / 4);
 export function curveAt(v) {
