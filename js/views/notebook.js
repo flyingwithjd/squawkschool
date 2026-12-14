@@ -1,12 +1,12 @@
-import { PAR_TITLE, SOLO_TITLE } from "../core/kthist.js?v=54fb932fb6";
+import { PAR_TITLE, SOLO_TITLE } from "../core/kthist.js?v=c4c21baf9d";
 // Learner-owned debrief. The notes and observations live in the existing
 // progress export. They never change a score, a review date or an endorsement.
-import { h, pct, download } from "../core/util.js?v=54fb932fb6";
-import { S, save } from "../core/store.js?v=54fb932fb6";
-import { pagesOf } from "../core/flow.js?v=54fb932fb6";
-import { isKnown, blindList } from "../core/progress.js?v=54fb932fb6";
-import { STAGE_CHECK } from "../../data/course.js?v=54fb932fb6";
-import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/index.js?v=54fb932fb6";
+import { h, pct, download } from "../core/util.js?v=c4c21baf9d";
+import { S, save } from "../core/store.js?v=c4c21baf9d";
+import { pagesOf } from "../core/flow.js?v=c4c21baf9d";
+import { isKnown, blindList } from "../core/progress.js?v=c4c21baf9d";
+import { STAGE_CHECK } from "../../data/course.js?v=c4c21baf9d";
+import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/index.js?v=c4c21baf9d";
 
 export function noteField(unit, prompt = "Question for my instructor", showLink = true) {
   const field = h("textarea", { rows: 2, maxlength: 1600, placeholder: "Add a note…" });

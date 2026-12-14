@@ -1,13 +1,13 @@
-import { ramp } from "./ramp.js?v=54fb932fb6";
+import { ramp } from "./ramp.js?v=c4c21baf9d";
 // 3D part explorer and feature tour for the C172S wireframe.
-import { frame, chips } from "./base.js?v=54fb932fb6";
-import { planeStage } from "./planestage.js?v=54fb932fb6";
-import { h, reduced } from "../core/util.js?v=54fb932fb6";
-import { mount as taxiWind } from "./taxiwind.js?v=54fb932fb6";
-import { mount as walkaround } from "./walkaround.js?v=54fb932fb6";
-import { systems } from "./systems3d.js?v=54fb932fb6";
-import { tags3d } from "./tags3d.js?v=54fb932fb6";
-import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=54fb932fb6";
+import { frame, chips } from "./base.js?v=c4c21baf9d";
+import { planeStage } from "./planestage.js?v=c4c21baf9d";
+import { h, reduced } from "../core/util.js?v=c4c21baf9d";
+import { mount as taxiWind } from "./taxiwind.js?v=c4c21baf9d";
+import { mount as walkaround } from "./walkaround.js?v=c4c21baf9d";
+import { systems } from "./systems3d.js?v=c4c21baf9d";
+import { tags3d } from "./tags3d.js?v=c4c21baf9d";
+import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=c4c21baf9d";
 export function mount(host, opts = {}) {
   const { mode = "explore" } = opts;
   if (mode === "taxi") return taxiWind(host, opts);   // taxiing in wind: control positions on the same 3D airplane (AFH Ch 2)

@@ -1,6 +1,6 @@
 // Voice only. Decode phrases independently of the flight, assigned runway
 // and answer key. Each path must account for every word it consumes.
-import {pronunciations} from "../data/pronunciations.js?v=54fb932fb6";
+import {pronunciations} from "../data/pronunciations.js?v=c4c21baf9d";
 
 const sounds={};
 for(const [part,groups] of Object.entries(pronunciations)){

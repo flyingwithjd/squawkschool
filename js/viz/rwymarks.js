@@ -1,8 +1,8 @@
 // Runway markings by runway type (AIM 2-3-3, TBL 2-3-1; AC 150/5340-1M). Pick a runway type, then tap a marking.
 // Plan view, approach from the left. Lengths along the runway are roughly to scale; width is exaggerated for legibility.
-import { frame, chips, row, svg, isolate, ACC, FAINT, FAINT2, INK } from "./base.js?v=54fb932fb6";
-import { s } from "../core/util.js?v=54fb932fb6";
-import { T } from "./shapes.js?v=54fb932fb6";
+import { frame, chips, row, svg, isolate, ACC, FAINT, FAINT2, INK } from "./base.js?v=c4c21baf9d";
+import { s } from "../core/util.js?v=c4c21baf9d";
+import { T } from "./shapes.js?v=c4c21baf9d";
 const K = 0.36, X0 = 360, CY = 360, HW = 120; // px per ft, threshold x, centerline y, half-width px
 const fx = (ft) => X0 + ft * K;
 const W = "#e2ebf5", Y = "#f2cf60";
@@ -22,8 +22,8 @@ const INFO = {
 const layouts = [["4", "60 ft"], ["6", "75 ft"], ["8", "100 ft"], ["12", "150 ft"], ["16", "200 ft"], ["fixed", "Check chart"]];
 const ORDER = ["desig", "center", "thresh", "aim", "tdz", "side", "disp", "bar", "demarc", "chev"];
 const HAS = { visual: ["desig", "center"], nonprec: ["desig", "center", "thresh", "aim"], prec: ["desig", "center", "thresh", "aim", "tdz", "side"], disp: ["chev", "demarc", "disp", "bar", "desig", "center", "thresh", "aim"] };
-import { responsive } from "./phone.js?v=54fb932fb6";
-import { zoomer } from "./zoom.js?v=54fb932fb6";
+import { responsive } from "./phone.js?v=c4c21baf9d";
+import { zoomer } from "./zoom.js?v=c4c21baf9d";
 export const mount = responsive(build);
 function build(host, opts, PH, saved) {
   const F = frame(host, { cls: PH ? "rwy-plan zb capin" : "rwy-plan", corners: { tl: PH ? "Runway markings" : "Runway markings · plan view", tr: PH ? "AIM 2-3-3" : "AIM 2-3-3 · AC 150/5340-1M" } });
