@@ -35,6 +35,17 @@
 <script type="importmap">
 { "imports": { "three": "./vendor/three/build/three.module.js?v=c4c21baf9d", "three/addons/": "./vendor/three/addons/" } }
 </script>
+<script>
+// Fetch the opening Skyhawk while the course modules are loading.
+if (!location.hash || location.hash === "#/") {
+  const version = document.querySelector('meta[name="build"]').content;
+  const preload = attrs => document.head.append(Object.assign(document.createElement("link"), attrs));
+  preload({rel:"preload", as:"image", href:"assets/skyhawk-home.webp", fetchPriority:"high"});
+  for (const path of ["js/views/hero172.js", "js/viz/planestage.js"]) {
+    preload({rel:"modulepreload", href:path+"?v="+version});
+  }
+}
+</script>
 <link rel="stylesheet" href="css/activities.css?v=c4c21baf9d">
 </head>
 <body>

@@ -70,32 +70,29 @@ for(const [id,length,span] of [["c172",27.17,36.08],["sf50",30.7,38.7],["sr22",2
   assert.deepEqual(wire.material.map(m=>m.depthFunc),[T.GreaterDepth,T.LessEqualDepth]);
   assert.ok(wire.material[0].opacity<.25*wire.material[1].opacity,"faint far side");
   for(let i=0;i<color.count;i++)assert.ok(color.getZ(i)>color.getX(i),id+" no permanent gold");
-  // Home and Radio share accents on controls and propellers.
+  // Home and Radio reserve gold for primary controls.
   // Unselected lesson models above keep neutral ink.
   const home=skyhawk?buildPlane(T,{exteriorOnly:true,freeze:true,accent:GOLD}).root:buildDisplayPlane(T,id,GOLD);
   const pen=home.getObjectByProperty("isLineSegments",true).geometry.attributes;
   const gold=new T.Color(GOLD),rgb=new T.Color();
-  const tips=new Set(),blades=new Set();
-  let tail=false,fan=false;
+  // Position checks include every vertex along the hinge and trailing
+  // edge. A prop, fan or flap stroke in the inner wing would fail here.
+  const minAileron={c172:9.59,sf50:11.8,sr22:11.38,pa28:10.54,da42:13.8,s2c:3.78};
+  const tips=new Set();
+  let tail=false;
   for(let i=0;i<pen.position.count;i++){
     if(rgb.fromBufferAttribute(pen.color,i).getHex()!==gold.getHex())continue;
     const x=pen.position.getX(i),z=pen.position.getZ(i);
-    if(Math.abs(z)>.3*span)tips.add(Math.sign(z));
-    if(x<(skyhawk?-14:-.68*length) && (id!=="sf50"||Math.abs(z)>2))tail=true;
-    if(id==="sf50" && x< -15 && x> -24 && Math.abs(z)<1.5 && pen.position.getY(i)>1){
-      // Measure along the tilted duct axis. The intake rim and pylon
-      // must remain neutral, even at the top and bottom of the lip.
-      const y=pen.position.getY(i)-3.23;
-      const depth=-x-.19*y;
-      assert.ok(depth>16.38 && depth<16.47 && Math.hypot(y,z)<1,"only fan and hub, never the nacelle");
-      fan=true;
+    if(x<(skyhawk?-14:-.68*length)){
+      if(id==="sf50")assert.ok(x< -24,"Only the rear V-tail can be gold behind the wings");
+      tail=true;
+    }else{
+      assert.ok(Math.abs(z)>=minAileron[id],id+" only outboard ailerons on the wing");
+      tips.add(Math.sign(z));
     }
-    if(x>(skyhawk?7:id==="da42"?-5.1:-1))blades.add(id==="da42"?Math.sign(z):1);
   }
-  if(id==="sf50")assert.ok(fan,"gold on the inlet fan");
   assert.equal(tips.size,2,id+" both wings accented");
   assert.ok(tail,id+" tail controls accented");
-  assert.equal(blades.size,id==="sf50"?0:id==="da42"?2:1,id+" propeller accents");
   const homeInk=pen.color.array.slice();
   const trace=airframeTrace(home,skyhawk);
   for(const t of [0,.62,1,.62,0,1])trace(t);

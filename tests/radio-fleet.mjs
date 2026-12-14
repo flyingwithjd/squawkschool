@@ -48,8 +48,9 @@ for(const kind of kinds){
   assert.ok(ink>100 && faces>200,kind+" wire and surface geometry");
   const size=bounds.getSize(new T.Vector3());
   assert.ok(size.x>4 && size.y>1 && size.z>(kind==="s2c"?4.7:5),kind);
-  assert.ok(gold>0 && gold<ink*.25,kind+" accent stays local to controls and propulsion");
+  assert.ok(gold>0 && gold<ink*.25,kind+" accent stays local to primary controls");
   assert.ok(marked.min.z<-.34*size.z && marked.max.z>.34*size.z,kind+" both outboard wing controls");
+  assert.ok(marked.max.x<bounds.max.x-.18*size.x,kind+" nose and propellers stay neutral");
   assert.ok(marked.min.x<bounds.min.x+.12*size.x,kind+" tail control");
   // Articulation splits the display geometry into independent batches but
   // should preserve every gold stroke from the matching home aircraft.

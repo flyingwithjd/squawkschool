@@ -9,8 +9,27 @@ const init = () => { try { localStorage.setItem("sqs.access", "1"); } catch (e) 
 for (const [w, hgt, rm] of [[390, 844, false], [360, 640, false], [1100, 800, false], [390, 844, true]]) {
   const ctx = await b.newContext({ viewport: { width: w, height: hgt }, hasTouch: w < 700, isMobile: w < 700, reducedMotion: rm ? "reduce" : "no-preference" });
   const pg = await ctx.newPage(); await pg.addInitScript(init); const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
-  await pg.goto(BASE + "#/"); await pg.waitForSelector(".hero172 canvas", { timeout: 20000 }); await pg.waitForTimeout(2500);
   const L = `${w}x${hgt}${rm ? " reduced" : ""}`;
+  // Simulate a slow 3D module. The opening frame must be available on its own.
+  let release, fleetRequested = false;
+  if (w === 390 && !rm) {
+    const held = new Promise(resolve => { release = resolve; });
+    await pg.route(/planestage\.js/, async route => { await held; await route.continue(); });
+    pg.on("request", req => { if (req.url().includes("display-fleet.js")) fleetRequested = true; });
+  }
+  await pg.goto(BASE + "#/", { waitUntil: "domcontentloaded" });
+  if (release) {
+    const first = pg.locator(".hero172-opening img");
+    await first.evaluate(img => img.decode());
+    ok(await first.isVisible() && !fleetRequested, L + ": Skyhawk visible before renderer or fleet loads");
+    release();
+  }
+  await pg.waitForSelector(".hero172 canvas", { timeout: 20000 });
+  if (release) {
+    await pg.locator(".hero172-opening img").waitFor({ state: "detached" });
+    ok(!fleetRequested, L + ": Skyhawk draws before fleet request");
+  }
+  await pg.waitForTimeout(2500);
   const r = await pg.evaluate(() => { const b = document.getElementById("begin").getBoundingClientRect(), f = document.querySelector(".hero172").getBoundingClientRect(); return { bb: b.bottom, ih: innerHeight, ft: f.top, bt: b.top, fl: f.left, br: b.right }; });
   ok(r.bt >= 0 && r.bb <= r.ih, `${L}: Begin visible without scrolling (bottom ${Math.round(r.bb)} of ${r.ih})`);
   ok(w < 700 ? r.ft > r.bb : r.fl > r.br, `${L}: model clears Begin on the correct axis`);

@@ -10,7 +10,7 @@ import {centers} from "../viz/airframe-centers.js?v=c4c21baf9d";
 // from a front quarter view to a profile so its inlet is visible.
 export const fleet=["c172","da42","sf50","sr22","s2c","pa28"];
 export const homeView={tg:[0,0,0],az:-84,el:18,d:110,fixedFrame:true};
-export const stillPose=.68;
+export const stillPose=0; // Match the opening image even when motion is disabled.
 const duration=9000,traceMs=1440,turn=Math.PI*2/fleet.length;
 
 // Fit one complete revolution around the same fixed point on every frame.
@@ -40,7 +40,7 @@ export function frameTurn(S,root,start,sweep=turn){
   return progress=>{pivot.rotation.y=start+sweep*progress;};
 }
 
-function flyBy(S,stage,motion){
+function flyBy(S,stage,motion,poster){
   const cache=new Map();
   function add(id,root){
     root.visible=false;
@@ -71,7 +71,9 @@ function flyBy(S,stage,motion){
     else setTimeout(create,0);
   }
   let active,pose,aspect,pass=0,last=0,elapsed=0,turns=0;
-  let entering=true,leaving=false;
+  // The first reveal runs on the shared wrapper while WebGL starts up.
+  // Later aircraft use the usual geometry trace as they enter and leave.
+  let entering=!poster,leaving=false;
   S.animate(now=>{
     if(motion.matches){
       if(turns)pose=null;
@@ -113,6 +115,10 @@ function flyBy(S,stage,motion){
     const drawIn=entering?elapsed/traceMs:1;
     const drawOut=leaving?(duration-elapsed)/traceMs:1;
     active.draw(Math.min(1,drawIn,drawOut));
+    if(poster){
+      poster.remove();
+      poster=null;
+    }
     return !motion.matches;
   },{idle:true});
 }
@@ -175,6 +181,7 @@ function radioPreview(S,stage,motion){
 }
 
 export async function mountHero172(host,compact=false,aircraft="c172") {
+  const poster=compact?null:host.querySelector(":scope > img");
   const fig=document.createElement("figure");
   fig.className="hero172";
   fig.setAttribute("aria-hidden","true");
@@ -188,6 +195,7 @@ export async function mountHero172(host,compact=false,aircraft="c172") {
     const view=compact?{tg:[0,0,0],az:-55,el:14,d:110,fixedFrame:true}:homeView;
     S=planeStage(stage,{view,fov:16,orbit:false,maxFps:compact?18:30,transparent:true,accent:GOLD});
   } catch {
+    if(poster){fig.remove();return;}
     stage.replaceChildren();
     still(stage,aircraft);
     if(!compact)stage.style.backgroundImage='url("'+new URL("../../assets/skyhawk-home.webp",import.meta.url)+'")';
@@ -200,7 +208,7 @@ export async function mountHero172(host,compact=false,aircraft="c172") {
   if(compact){
     S.setAircraft=radioPreview(S,stage,motion);
     S.setAircraft(aircraft);
-  }else flyBy(S,stage,motion);
+  }else flyBy(S,stage,motion,poster);
   const mo=new MutationObserver(()=>{if(!fig.isConnected){mo.disconnect();motion.removeEventListener("change",motionChange);S.destroy()}});
   mo.observe(document.body,{childList:true,subtree:true});
   return S;

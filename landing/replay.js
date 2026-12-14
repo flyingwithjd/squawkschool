@@ -147,7 +147,7 @@ const LandingReplay=(()=>{
     let az,el,ca,sa,ce,se
     const wires=Object.entries(window.SkyhawkLines).map(([name,[pts,delta]])=>({
       name,pts,delta,coords:new Float32Array(pts.length),
-      gold:['elevator','trimtab','rudder','ailerons','flaps','propeller'].includes(name)
+      gold:['elevator','rudder','ailerons'].includes(name)
     }))
     function project(x,y,z,out,i){
       const along=(x+4)*sa-z*ca
@@ -298,7 +298,7 @@ const LandingReplay=(()=>{
       c.clearRect(0,0,w,h)
       c.translate(left,middle);c.scale(scale,scale)
       c.lineCap='round'
-      pavement(c,surface,f.env,scale,project,markings,active,f.treeHit?.tree,f.snag?.hit,f.rockHit,time,reduced)
+      pavement(c,surface,f.env,scale,project,markings,active,f.treeHit?.tree,f.snag?.hit,f.rockHit,time,reduced,surface.h+4+distance*se)
       if(active)wreck.shadows(c,elapsed,scale)
       const outline=new Path2D()
       mask.build(transform,outline,active?wreck.meshes:undefined)
@@ -349,8 +349,9 @@ const LandingReplay=(()=>{
     }
   }
 
-  function pavement(c,p,env,scale,project,markings,damaged,hitTree,hitHole,rockHit,time,reduced) {
+  function pavement(c,p,env,scale,project,markings,damaged,hitTree,hitHole,rockHit,time,reduced,eyeHeight) {
     const elevation=Landing.surfaceHeight(env,p.s)
+    const flat=(x,z)=>project(x,Landing.surfaceHeight(env,p.s+x)-elevation-p.h,z)
     function point(x,z){
       const drop=env.cliff?Landing.downslope(p.s+x,p.x+z):0
       return project(x,Landing.surfaceHeight(env,p.s+x)-elevation-p.h+drop,z)
@@ -370,35 +371,6 @@ const LandingReplay=(()=>{
         }
       }
     }
-    function seam(x,z,x2,z2){
-      path([point(x,z),point(x2,z2)],false)
-      c.stroke()
-    }
-    function strip(x,z,length,width,color){
-      path([point(x,z),point(x+length,z),point(x+length,z+width),point(x,z+width)],true)
-      c.fillStyle=color;c.fill()
-    }
-    const near=-p.s, far=env.length-p.s
-    const half=env.width/2, center=-p.x
-    if(env.cliff){
-      const lo=Math.max(0,Math.floor((p.s-320)/4)*4), hi=Math.min(env.length,Math.ceil((p.s+320)/4)*4)
-      const outline=[point(lo-p.s,center-half),point(hi-p.s,center-half)]
-      for(let s=hi;s>=lo;s-=4)outline.push(point(s-p.s,Landing.rim(s)-p.x))
-      path(outline,true)
-      c.fillStyle='#40557435';c.fill()
-    }else strip(near,center-half,far-near,env.width,'#40557435')
-    c.strokeStyle='#7391b82b';c.lineWidth=.8/scale
-    for(let j=-20;j<=20;j++){
-      const x=12*j-p.s%12,z=-12*j-p.x%12
-      c.globalAlpha=clamp(2-Math.abs(x)/114,0,1)
-      if(env.cliff){
-        const edge=Landing.rim(x+p.s)-p.x
-        if(edge> -280)seam(x,-280,x,edge)
-      }else seam(x,-280,x,280)
-      c.globalAlpha=clamp(2-Math.abs(z)/114,0,1)
-      if(!env.cliff || z+p.x<=half)seam(-280,z,280,z)
-    }
-    c.globalAlpha=1
     if(env.cliff){
       // Survey lines follow the same rock surface that supports the wreck.
       // Anchor rows in world space, including during reverse scrubbing.
@@ -432,11 +404,55 @@ const LandingReplay=(()=>{
       }
       c.globalAlpha=1
     }
-    const colors={edge:'#afc8e468',center:'#b4cfed55',threshold:'#a4c2e542',number:'#a4c2e542',zone:'#a4c2e531',aim:'#a4c2e531'}
-    for(const {kind,points} of markings){
-      path(points.map(([x,s])=>point(s-p.s,x-p.x)),true)
-      c.fillStyle=colors[kind]
-      c.fill()
+
+    // The shelf hides the downhill face everywhere a ray from above
+    // intersects flat ground first. Use the same lip for the runway,
+    // grid and cliff, including the wider approach before the threshold.
+    if(!env.cliff || eyeHeight>0){
+      if(env.cliff){
+        const first=Math.floor((p.s-320)/4)*4,last=Math.ceil((p.s+320)/4)*4
+        const shelf=[flat(first-p.s,-600),flat(last-p.s,-600)]
+        for(let s=last;s>=first;s-=4)shelf.push(flat(s-p.s,Landing.rim(s)-p.x))
+        c.save()
+        path(shelf,true)
+        c.clip()
+        // Clear only the rock behind the translucent surface. The actual
+        // sky is the canvas background, so it stays intact.
+        c.save()
+        c.resetTransform()
+        c.clearRect(0,0,c.canvas.width,c.canvas.height)
+        c.restore()
+      }
+      drawTop()
+      if(env.cliff)c.restore()
+    }
+    function drawTop(){
+      function seam(x,z,x2,z2){
+        path([flat(x,z),flat(x2,z2)],false)
+        c.stroke()
+      }
+      function strip(x,z,length,width,color){
+        path([flat(x,z),flat(x+length,z),flat(x+length,z+width),flat(x,z+width)],true)
+        c.fillStyle=color;c.fill()
+      }
+      const near=-p.s, far=env.length-p.s
+      const half=env.width/2, center=-p.x
+      strip(near,center-half,far-near,env.width,'#40557435')
+      c.strokeStyle='#7391b82b';c.lineWidth=.8/scale
+      for(let j=-20;j<=20;j++){
+        const x=12*j-p.s%12,z=-12*j-p.x%12
+        c.globalAlpha=clamp(2-Math.abs(x)/114,0,1)
+        seam(x,-280,x,280)
+        c.globalAlpha=clamp(2-Math.abs(z)/114,0,1)
+        seam(-280,z,280,z)
+      }
+      c.globalAlpha=1
+      const colors={edge:'#afc8e468',center:'#b4cfed55',threshold:'#a4c2e542',number:'#a4c2e542',zone:'#a4c2e531',aim:'#a4c2e531'}
+      for(const {kind,points} of markings){
+        path(points.map(([x,s])=>flat(s-p.s,x-p.x)),true)
+        c.fillStyle=colors[kind]
+        c.fill()
+      }
     }
     if(env.potholes)for(const a of env.potholes){
       if(Math.abs(a.s-p.s)>125)continue

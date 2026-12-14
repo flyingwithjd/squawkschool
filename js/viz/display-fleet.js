@@ -154,13 +154,13 @@ function airframeKit(T,articulated=false,accent){
         const r=face*(half+offset);
         return pt(x+u*c,base+d*h+r*w,side*(rootZ+d*w-r*h));
       };
-      // Accent actual moving panels only. Leave the roots, tips, winglets
-      // and ventral fins in their neutral ink on the rotating display.
+      // Split is the inboard end of the primary control. On a wing,
+      // the flap lies inboard of it. The PA-28's tab is aft of its hinge.
       const gold=!fixed && accent;
-      const start=cap || split>.3 ? .12 : .09;
       const along=(u,face,c)=>{
-        if(!gold || (u<hinge && !stabilator))return path(cuts.map(t=>at(t,u,face,.006)),c);
-        const sections=[0,start,.98,1];
+        const primary=stabilator ? u<=hinge : u>=hinge;
+        if(!gold || !primary)return path(cuts.map(t=>at(t,u,face,.006)),c);
+        const sections=[0,split,.98,1];
         for(let i=1;i<sections.length;i++){
           const a=sections[i-1],b=sections[i];
           const span=[a,...cuts.filter(t=>t>a && t<b),b];
@@ -172,14 +172,14 @@ function airframeKit(T,articulated=false,accent){
         for(const t of cuts)path(chord.slice(0,-2).map(u=>at(t,u,face,.008)),stabilator && gold ? gold : t===1?rim:fin?ink:seam);
         along(hinge,face,ink);
         if(cap || (span>7 && !fin))along(.29,face,seam);
-        const ends=gold ? [start,...(split>start+.04 && split<.97?[split]:[]),.98] : [split,.98];
-        for(const t of ends)path([at(t,hinge,face,.012),at(t,1,face,.012)],gold||ink);
+        if(cap)path([at(.12,hinge,face,.012),at(.12,1,face,.012)],ink);
+        for(const t of [split,.98])path([at(t,hinge,face,.012),at(t,1,face,.012)],stabilator?ink:gold||ink);
       }
       if(cap){
         // Access plates and the flap/aileron break on the trailing edge.
         for(const side of sides){
           for(const d of [.21,.39,split-.035]){
-            path([at(d,.72,side,.014),at(d,.985,side,.014)],gold||seam);
+            path([at(d,.72,side,.014),at(d,.985,side,.014)],seam);
           }
           stroke(16,u=>at(.44+.009*sin(tau*u),.58+.036*cos(tau*u),side,.018),seam);
         }
@@ -202,8 +202,8 @@ function airframeKit(T,articulated=false,accent){
           const sweep=.19*u*u+width*(v-.5);
           return pt(x+.72+(.5-v)*width*(.9-.78*u),y+radius*cos(a)-sweep*sin(a),z+radius*sin(a)+sweep*cos(a));
         };
-        patch(12,1,blade,accent||rim);
-        path([blade(.86,0),blade(.86,1)],accent||ink);
+        patch(12,1,blade,rim);
+        path([blade(.86,0),blade(.86,1)],ink);
       }
     });
     if(rotor)rotors.push(rotor);
@@ -270,11 +270,11 @@ function airframeKit(T,articulated=false,accent){
     attach(root,b);
     return root;
   }
-  return {body,pt,rod,path,stroke,patch,loft,foil,prop,cowling,inlet,wheel,fixedGear,retractable,rotors,gear,finish,accent};
+  return {body,pt,rod,path,stroke,patch,loft,foil,prop,cowling,inlet,wheel,fixedGear,retractable,rotors,gear,finish};
 }
 
 // SF50. Dorsal turbofan, paired ruddervators and the shorter ventral fins.
-function vision({body,foil,loft,pt,stroke,path,patch,retractable,accent}){
+function vision({body,foil,loft,pt,stroke,path,patch,retractable}){
   retractable(14.3,4.51,-1.21,4.9,-2.34,-4.16);
   const hull=body([[0,.028,-1.38,-1.31],[.29,.66,-1.72,-.99],[1.36,1.48,-2.05,-.52],
     [3.18,2.07,-2.44,.19],[4.47,2.39,-2.62,.70],[6,2.62,-2.77,1.68],
@@ -329,9 +329,9 @@ function vision({body,foil,loft,pt,stroke,path,patch,retractable,accent}){
   for(let i=0;i<8;i++)path(duct.map(([x,r])=>circle(x,r,tau*i/8)),seam);
   patch(1,28,(u,v)=>circle(16.68,u*1.16,v*tau));
   patch(1,24,(u,v)=>circle(23.25,.62*u,v*tau));
-  for(let i=0;i<16;i++)stroke(5,t=>circle(16.44,mix(.2,.935,t),tau*i/16+t*.23),accent||seam);
-  stroke(24,t=>circle(16.4,.2,t*tau),accent||ink);
-  stroke(32,t=>circle(16.44,.935,t*tau),accent||seam);
+  for(let i=0;i<16;i++)stroke(5,t=>circle(16.44,mix(.2,.935,t),tau*i/16+t*.23),seam);
+  stroke(24,t=>circle(16.4,.2,t*tau),ink);
+  stroke(32,t=>circle(16.44,.935,t*tau),seam);
 }
 
 // SR22. Curving canopy, tapered outboard panels and long wheel fairings.

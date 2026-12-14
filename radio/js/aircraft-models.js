@@ -1,5 +1,5 @@
 import {cabinCurve,section,sectionWidth} from "../../js/viz/cabin-curve.js?v=c4c21baf9d";
-import {RIM} from "../../js/viz/airframe-wire.js?v=c4c21baf9d";
+import {RIM,RIB} from "../../js/viz/airframe-wire.js?v=c4c21baf9d";
 import {GOLD} from "../../js/viz/wire-palette.js?v=c4c21baf9d";
 import {centers} from "../../js/viz/airframe-centers.js?v=c4c21baf9d";
 import {exteriorBatches} from "../../js/viz/skyhawk-skin.js?v=c4c21baf9d";
@@ -54,14 +54,16 @@ function loftRings(THREE, rings, closed = true, caps = true, panels = null, glas
   const join=(a,b,control=false)=>(control?controls:drawing).push(a.x,a.y,a.z,b.x,b.y,b.z);
   const edge=n/2, upper=edge-2, lower=edge+2;
   const rails=wing?[0,upper,edge,lower]:Array.from({length:8},(_,i)=>Math.round(i*n/8));
-  const start=panels==="aileron"?4:1, end=rings.length-2;
+  // The inner flap ends at station five. The Cub has a longer
+  // aileron, and the tail controls extend almost to the root.
+  const start=panels==="wing"?5:panels==="aileron"?4:1, end=rings.length-2;
   // Join the lower formers to the sill. On passenger jets the doors
   // extend below this line, so use the next pair of rails down instead.
   const sill=glass?.doors?rails[1]:n/4;
   const inCabin=k=>glass && rings[k][0].x>=glass.aft && rings[k][0].x<=glass.fore;
   rings.forEach((ring,k)=>{
     const cabin=inCabin(k);
-    const boundary=wing && (k===start || k===end || (panels==="wing" && k===5));
+    const boundary=wing && (k===start || k===end);
     if(wing || !(k%2) || k===rings.length-1)
       ring.forEach((a,i)=>{
         if(!cabin||i<sill||i>=n-sill)join(a,ring[(i+1)%n],boundary && i>=upper && i<lower);
@@ -132,7 +134,7 @@ function verticalFin(T,shape,depth){
 // Inside the intake only. The lip, nacelle and exhaust stay neutral.
 function fanFace(T,radius) {
   const g=new T.CircleGeometry(radius,24);
-  const vanes=g.userData.controls=[];
+  const vanes=g.userData.vanes=[];
   const point=(a,r)=>[Math.cos(a)*r*radius,Math.sin(a)*r*radius,.003];
   for(let i=0;i<16;i++){
     const a=i*Math.PI/8,hub=point(a,.19);
@@ -290,7 +292,7 @@ function buildPropAssembly(THREE, { x, y, radius = 0.78, blades = 2, accentHex =
   disc.position.x = 0.08;
   group.add(disc);
 
-  batchPanels(THREE,spin,GOLD);
+  batchPanels(THREE,spin);
   return { group, spin, disc };
 }
 
@@ -930,7 +932,7 @@ function passengerJet(T,glows,opts,wide){
 
 // Merge the static hierarchy using its local transforms. The spinner, gear
 // and other moving groups have their own buffers and retain their pivots.
-function batchPanels(T,root,accent){
+function batchPanels(T,root){
   const b={points:[],indices:[],edges:[],colors:[],lofts:[]};
   const p=new T.Vector3(),color=new T.Color();
   const local=new T.Matrix4();
@@ -956,7 +958,7 @@ function batchPanels(T,root,accent){
     local.multiplyMatrices(inverse,m.matrixWorld);
     // Pack window and control strokes alongside the existing neutral wires.
     // No extra draw calls or per-frame color work for traffic.
-    for(const [strokes,hex] of [[g.userData.controls,GOLD],[g.userData.glass,RIM]]){
+    for(const [strokes,hex] of [[g.userData.controls,GOLD],[g.userData.glass,RIM],[g.userData.vanes,RIB]]){
       if(!strokes)continue;
       color.setHex(hex);
       for(let i=0;i<strokes.length;i+=3){
@@ -974,12 +976,12 @@ function batchPanels(T,root,accent){
         // Rails on struts, spinner and tires close their outlines at grazing angles.
         const shape=g.type==="CylinderGeometry"||g.type==="SphereGeometry"||g.type==="LatheGeometry";
         const edges=new T.EdgesGeometry(g,shape?36:32);
-        draw(edges,accent??0x9fb4cf);
+        draw(edges,RIB);
         edges.dispose();
         if(shape){
           const steps=g.parameters.radialSegments||g.parameters.widthSegments||g.parameters.segments;
           const across=g.type==="LatheGeometry";
-          b.lofts.push({points:b.points,offset:start*3,accent,across,steps,rows:g.type==="CylinderGeometry"?g.parameters.heightSegments+1:a.count/(steps+1),stride:steps+1});
+          b.lofts.push({points:b.points,offset:start*3,across,steps,rows:g.type==="CylinderGeometry"?g.parameters.heightSegments+1:a.count/(steps+1),stride:steps+1});
         }
       }
     }

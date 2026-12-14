@@ -81,9 +81,12 @@ export function home(host) {
 }
 function finishHome(p){
   const display=p.querySelector(".home-flight");
-  display.insertAdjacentHTML("beforeend",`<div class="hero172-slot">${horizon()}${rose()}</div>`);
-  const slot=display.querySelector(".hero172-slot");
-  import("./hero172.js?v=c4c21baf9d").then(m=>{if(slot.isConnected)m.mountHero172(slot)});
+  display.insertAdjacentHTML("beforeend",`<div class="hero172-slot">${horizon()}${rose()}
+    <div class="hero172-opening"><img src="assets/skyhawk-home.webp" alt="" fetchpriority="high"></div>
+  </div>`);
+  const slot=display.querySelector(".hero172-opening");
+  import("./hero172.js?v=c4c21baf9d").then(m=>{if(slot.isConnected)return m.mountHero172(slot)})
+    .catch(error=>console.warn("Using the opening Skyhawk image",error));
   const lab=S().lab;
   const count=validCircuit(lab) ? lab.answers.filter(Number.isInteger).length : 0;
   const card=(href,key,title,copy)=>`<a href="${href}" class="home-card">${drawing(key)}<div><h3>${title}</h3><p>${copy}</p></div><span aria-hidden="true">↗</span></a>`;
