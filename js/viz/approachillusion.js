@@ -1,8 +1,8 @@
 // GL15 & GL17. Project the same approach from one fixed eye position.
 // Shapes, terrain and lights are drawn once per change, never on a timer.
 // Illusion directions: AIM 8-1-5, AFH 11 and PHAK 17.
-import { frame, chips } from "./base.js?v=125d15fa20";
-import { h } from "../core/util.js?v=125d15fa20";
+import { frame, chips } from "./base.js?v=48b0a45472";
+import { h } from "../core/util.js?v=48b0a45472";
 
 export const illusions={
   black:{label:"Black hole", error:"low", cue:"Only the runway and its lights stand out against dark terrain.",

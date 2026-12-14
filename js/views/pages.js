@@ -1,23 +1,23 @@
-import { SKILLS, APPLICATIONS } from "../../data/skills.js?v=125d15fa20";
-import { PATH } from "../../data/path.js?v=125d15fa20";
-import { studyInfo, readinessRule, blindRule } from "./studyhelp.js?v=125d15fa20";
-import { validCircuit, phases } from "../core/circuit.js?v=125d15fa20";
-import { drawing, horizon, rose } from "./illustrations.js?v=125d15fa20";
-import { h, esc, pct, reviewTime, toast, download, shuffle } from "../core/util.js?v=125d15fa20";
-import { S, save, exportJSON, importJSON, reset } from "../core/store.js?v=125d15fa20";
-import { get, nextReviewAt, blindIds } from "../core/srs.js?v=125d15fa20";
-import { STAGES, MODULES, SUBJECTS, MISSIONS } from "../../data/course.js?v=125d15fa20";
-import { LESSONS, QUESTIONS, TOPICS, ORDER, lessonItems, secKey } from "../../data/index.js?v=125d15fa20";
-import { allIds as allCourseIds, readingProgress, stageProgress, stats, classify, topicList, dueIds, nextDue, nextChunk, lessonDone, blindList, onlyReached } from "../core/progress.js?v=125d15fa20";
-import { session, practiceSet } from "./quiz.js?v=125d15fa20";
-import { nextStep, readingLink, pagesOf, pageIndex, pageIds, wrapPool } from "../core/flow.js?v=125d15fa20";
-import { blindLesson } from "./blindlesson.js?v=125d15fa20";
-import { G } from "../core/rich.js?v=125d15fa20";
-import { T5 } from "../core/today.js?v=125d15fa20";
-import { ktHistory, ktDay } from "../core/kthist.js?v=125d15fa20";
-import { reachedSet, reviewSet, REVIEW_SIZE } from "../core/progress.js?v=125d15fa20";
-import { recommendedReading, stageReading, BOOKS } from "../core/reading.js?v=125d15fa20";
-import { mountViz } from "../viz/index.js?v=125d15fa20";
+import { SKILLS, APPLICATIONS } from "../../data/skills.js?v=48b0a45472";
+import { PATH } from "../../data/path.js?v=48b0a45472";
+import { studyInfo, readinessRule, blindRule } from "./studyhelp.js?v=48b0a45472";
+import { validCircuit, phases } from "../core/circuit.js?v=48b0a45472";
+import { drawing, horizon, rose } from "./illustrations.js?v=48b0a45472";
+import { h, esc, pct, reviewTime, toast, download, shuffle } from "../core/util.js?v=48b0a45472";
+import { S, save, exportJSON, importJSON, reset } from "../core/store.js?v=48b0a45472";
+import { get, nextReviewAt, blindIds } from "../core/srs.js?v=48b0a45472";
+import { STAGES, MODULES, SUBJECTS, MISSIONS } from "../../data/course.js?v=48b0a45472";
+import { LESSONS, QUESTIONS, TOPICS, ORDER, lessonItems, secKey } from "../../data/index.js?v=48b0a45472";
+import { allIds as allCourseIds, readingProgress, stageProgress, stats, classify, topicList, dueIds, nextDue, nextChunk, lessonDone, blindList, onlyReached } from "../core/progress.js?v=48b0a45472";
+import { session, practiceSet } from "./quiz.js?v=48b0a45472";
+import { nextStep, readingLink, pagesOf, pageIndex, pageIds, wrapPool } from "../core/flow.js?v=48b0a45472";
+import { blindLesson } from "./blindlesson.js?v=48b0a45472";
+import { G } from "../core/rich.js?v=48b0a45472";
+import { T5 } from "../core/today.js?v=48b0a45472";
+import { ktHistory, ktDay } from "../core/kthist.js?v=48b0a45472";
+import { reachedSet, reviewSet, REVIEW_SIZE } from "../core/progress.js?v=48b0a45472";
+import { recommendedReading, stageReading, BOOKS } from "../core/reading.js?v=48b0a45472";
+import { mountViz } from "../viz/index.js?v=48b0a45472";
 const page = (host) => { const p = h("div", { class: "page" }); host.append(p); return p; };
 const meter = (x, big) => `<div class="meter${big ? " big" : ""}"><i style="width:${x * 100}%"></i></div>`;
 const curStage = (lesson = nextStep().lid) => STAGES.find(s => s.n === (LESSONS[lesson]?.stage || 4)) || STAGES[0];
@@ -83,7 +83,7 @@ function finishHome(p){
   const display=p.querySelector(".home-flight");
   display.insertAdjacentHTML("beforeend",`<div class="hero172-slot">${horizon()}${rose()}</div>`);
   const slot=display.querySelector(".hero172-slot");
-  import("./hero172.js?v=125d15fa20").then(m=>{if(slot.isConnected)m.mountHero172(slot)});
+  import("./hero172.js?v=48b0a45472").then(m=>{if(slot.isConnected)m.mountHero172(slot)});
   const lab=S().lab;
   const count=validCircuit(lab) ? lab.answers.filter(Number.isInteger).length : 0;
   const card=(href,key,title,copy)=>`<a href="${href}" class="home-card">${drawing(key)}<div><h3>${title}</h3><p>${copy}</p></div><span aria-hidden="true">↗</span></a>`;
@@ -102,7 +102,7 @@ function todayQueue() { const ready = blindList({ ready: true }), due = dueIds()
 // Offer situations tied to a specific page the student has actually seen.
 // Before the first relevant page, they can preview a GL1 case with a reading link.
 async function scenOfDay() {
-  const { SCEN } = await import("../../data/scenarios.js?v=125d15fa20");
+  const { SCEN } = await import("../../data/scenarios.js?v=48b0a45472");
   const reached = reachedSet();
   const all = Object.entries(SCEN).flatMap(([l, cases]) => cases.map(s => ({ l, s, key: l + "/" + s.id })));
   const keys = all.filter(({s}) => reached.has(s.reading)).map(d => d.key);
@@ -406,7 +406,7 @@ export function tools(host) {
     </div>
   </div>${foot()}`;
 }
-export { sim, check } from "./checks.js?v=125d15fa20";
+export { sim, check } from "./checks.js?v=48b0a45472";
 export function glossary(host, focus) { const p = page(host); const keys = Object.keys(G).sort(); const slug = (k) => k.replace(/\s+/g, "-");
   p.innerHTML = `<section class="hero"><span class="label">Glossary</span><h1>Terms, plainly</h1><p>Every underlined term in a lesson opens its definition. Airspeed symbols like V<sub>FE</sub> are explained with the dial in <a href="#/lesson/vs1">V-speeds</a>.</p></section>`;
   const inp = h("input", { type: "search", placeholder: "Search terms and definitions", "aria-label": "Search terms and definitions" }); p.append(h("div", { class: "field", style: "max-width:28rem" }, inp)); const list = h("div", { class: "mt" }); p.append(list);
@@ -486,4 +486,4 @@ export function about(host) {
     ["GSAP","Bundled library notice","./LICENSES/GSAP-NOTICE.txt"]
   ]);
 }
-export { coverage, presolo } from "./checks.js?v=125d15fa20";
+export { coverage, presolo } from "./checks.js?v=48b0a45472";

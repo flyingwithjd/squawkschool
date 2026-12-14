@@ -1,8 +1,8 @@
 // FL8 · AFH 6 & 9, private pilot ACS IV.A–F. Illustrative profiles.
 // Coordinates are normalized to make the changes in slope easy to compare.
 // No distances, obstacle margins or airspeeds are derived from this drawing.
-import { frame, chips } from "./base.js?v=125d15fa20";
-import { h, s, reduced } from "../core/util.js?v=125d15fa20";
+import { frame, chips } from "./base.js?v=48b0a45472";
+import { h, s, reduced } from "../core/util.js?v=48b0a45472";
 
 const skyhawk=new URL("../../assets/skyhawk-small.png",import.meta.url).href;
 const steps={

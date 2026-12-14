@@ -1,11 +1,11 @@
 // Traffic pattern in ink 3D (AC 90-66C, AIM 4-3-3): the C172 model flies a rectangle with round turns around runway 9 on a loop,
 // climbing on departure, level at pattern altitude on downwind, descending from abeam the approach end to a touch-and-go. The
 // leg it is on (or the leg you pick) is drawn in the accent, the rest of the track in dim ink; corner drop lines show height.
-import { frame, chips, row } from "./base.js?v=125d15fa20";
-import { planeStage } from "./planestage.js?v=125d15fa20";
-import { groundGrid } from "./ground-grid.js?v=125d15fa20";
-import { PATHS, RWL, OFF, XX, BX, PA, build } from "./pattern-path.js?v=125d15fa20";
-import { reduced, h } from "../core/util.js?v=125d15fa20";
+import { frame, chips, row } from "./base.js?v=48b0a45472";
+import { planeStage } from "./planestage.js?v=48b0a45472";
+import { groundGrid } from "./ground-grid.js?v=48b0a45472";
+import { PATHS, RWL, OFF, XX, BX, PA, build } from "./pattern-path.js?v=48b0a45472";
+import { reduced, h } from "../core/util.js?v=48b0a45472";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";

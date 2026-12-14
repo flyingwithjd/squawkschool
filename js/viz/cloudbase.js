@@ -1,10 +1,10 @@
 // Cloud base from the temperature / dew point spread (PHAK Ch 12). A lifted, unsaturated parcel cools about 5.4 °F
 // per 1,000 ft while its dew point falls about 1 °F per 1,000 ft, so they close at 4.4 °F per 1,000 ft. Where they meet, cloud.
-import { frame, slider, svg, readout, drawOn, ACC, FAINT, FAINT2, INK } from "./base.js?v=125d15fa20";
-import { s } from "../core/util.js?v=125d15fa20";
-import { T } from "./shapes.js?v=125d15fa20";
+import { frame, slider, svg, readout, drawOn, ACC, FAINT, FAINT2, INK } from "./base.js?v=48b0a45472";
+import { s } from "../core/util.js?v=48b0a45472";
+import { T } from "./shapes.js?v=48b0a45472";
 // Phones get a portrait chart (560 wide) so every label renders at 11px or more; wider screens keep the landscape one.
-import { responsive } from "./phone.js?v=125d15fa20";
+import { responsive } from "./phone.js?v=48b0a45472";
 export const mount = responsive(build);
 function build(host, opts, P, saved) {
   const F = frame(host, { cls: "capin", corners: { tl: P ? "Rising air" : "Rising air · estimate", tr: "PHAK Ch 12" } });

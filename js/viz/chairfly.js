@@ -1,10 +1,10 @@
 // An unscored walk-through before asking a student to recall the order.
 // Only the checks for the current panel can enter the practice pool.
-import { preferredPanel, rememberPanel } from "../core/skyhawk.js?v=125d15fa20";
-import { frame, chips } from "./base.js?v=125d15fa20";
-import { h, shuffle } from "../core/util.js?v=125d15fa20";
-import { exercises } from "../../data/emergency-steps.js?v=125d15fa20";
-import { illustration } from "./emergency-art.js?v=125d15fa20";
+import { preferredPanel, rememberPanel } from "../core/skyhawk.js?v=48b0a45472";
+import { frame, chips } from "./base.js?v=48b0a45472";
+import { h, shuffle } from "../core/util.js?v=48b0a45472";
+import { exercises } from "../../data/emergency-steps.js?v=48b0a45472";
+import { illustration } from "./emergency-art.js?v=48b0a45472";
 
 const button=(text,action,cls="btn")=>h("button",{type:"button",class:cls,onclick:action},text);
 const label=text=>h("span",{class:"label"},text);
