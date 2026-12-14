@@ -1,14 +1,14 @@
 // Practice a decision, see its consequence, then work the changed situation.
 // Each case keeps its own state while the student switches tabs. These exercises
 // never write an answer or a due date in the scored question bank.
-import { htmlScene } from "./kit.js?v=c4c21baf9d";
-import { chips } from "./base.js?v=c4c21baf9d";
-import { sceneArt } from "./case-art.js?v=c4c21baf9d";
-import { h, shuffle } from "../core/util.js?v=c4c21baf9d";
-import { autoTerms } from "../core/rich.js?v=c4c21baf9d";
-import { parseSrc } from "../core/reading.js?v=c4c21baf9d";
-import { pagesOf } from "../core/flow.js?v=c4c21baf9d";
-import { SCEN } from "../../data/scenarios.js?v=c4c21baf9d";
+import { htmlScene } from "./kit.js?v=3a537aa7c6";
+import { chips } from "./base.js?v=3a537aa7c6";
+import { sceneArt } from "./case-art.js?v=3a537aa7c6";
+import { h, shuffle } from "../core/util.js?v=3a537aa7c6";
+import { autoTerms } from "../core/rich.js?v=3a537aa7c6";
+import { parseSrc } from "../core/reading.js?v=3a537aa7c6";
+import { pagesOf } from "../core/flow.js?v=3a537aa7c6";
+import { SCEN } from "../../data/scenarios.js?v=3a537aa7c6";
 
 const button = (cls, text, onclick) => h("button", { type:"button", class:cls, onclick }, text);
 const prose = (cls, str) => autoTerms(h("p", {class: cls}, str));

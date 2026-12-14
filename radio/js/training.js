@@ -1,15 +1,15 @@
-import {controllers} from "./controller-voices.js?v=c4c21baf9d";
-import {validPilotVoice} from "./voice-pack.js?v=c4c21baf9d";
-import {buildCallsign} from "./callsign.js?v=c4c21baf9d";
-import {horizon,rose} from "../../js/views/illustrations.js?v=c4c21baf9d";
-import {situations} from "../data/situations.js?v=c4c21baf9d";
-import {runwayPlan} from "../data/runways.js?v=c4c21baf9d";
-import { lessons } from "../data/decisions.js?v=c4c21baf9d";
-import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=c4c21baf9d";
-import { esc } from "../../js/core/util.js?v=c4c21baf9d";
-import { createAirportDiagram } from "./diagram.js?v=c4c21baf9d";
-import { createAirport } from "../data/airports.js?v=c4c21baf9d";
-import { MISSION_CATALOG } from "../data/missions.js?v=c4c21baf9d";
+import {controllers} from "./controller-voices.js?v=3a537aa7c6";
+import {validPilotVoice} from "./voice-pack.js?v=3a537aa7c6";
+import {buildCallsign} from "./callsign.js?v=3a537aa7c6";
+import {horizon,rose} from "../../js/views/illustrations.js?v=3a537aa7c6";
+import {situations} from "../data/situations.js?v=3a537aa7c6";
+import {runwayPlan} from "../data/runways.js?v=3a537aa7c6";
+import { lessons } from "../data/decisions.js?v=3a537aa7c6";
+import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=3a537aa7c6";
+import { esc } from "../../js/core/util.js?v=3a537aa7c6";
+import { createAirportDiagram } from "./diagram.js?v=3a537aa7c6";
+import { createAirport } from "../data/airports.js?v=3a537aa7c6";
+import { MISSION_CATALOG } from "../data/missions.js?v=3a537aa7c6";
 
 const ordered = [...MISSION_CATALOG].sort((a,b)=>a.order-b.order);
 const find = id=>ordered.find(m=>m.id===id);

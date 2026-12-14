@@ -1,7 +1,7 @@
 // Small situation sketches, built from the same orthographic 172S renders
 // as the lessons. All numbers and cues are repeated in the accessible text.
 // Schematic only. No distances or clearance limits are derived from the art.
-import { esc, h } from "../core/util.js?v=c4c21baf9d";
+import { esc, h } from "../core/util.js?v=3a537aa7c6";
 
 const top = new URL("../../assets/skyhawk-overhead.png", import.meta.url).href;
 const side = new URL("../../assets/skyhawk-small.png", import.meta.url).href;

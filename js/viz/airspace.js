@@ -1,11 +1,11 @@
-import { GOLD, IVORY } from "./wire-palette.js?v=c4c21baf9d";
+import { GOLD, IVORY } from "./wire-palette.js?v=3a537aa7c6";
 // Airspace in 3D (AIM 3-2, 14 CFR 71): an "upside-down wedding cake" Class B, a Class C, a Class D and a non-towered airport with a
 // Class E surface area and a 700 ft AGL transition area, under the Class E blanket and Class A above. Horizontal distances are to
 // scale with each other (standard or typical values, marked as such); heights are exaggerated about 17x. Airports sit at sea level
 // so MSL and AGL match. Tap a shell or a chip to light a class up and see its altitudes. Static scene: draws only on change.
-import { frame, chips } from "./base.js?v=c4c21baf9d";
-import { placeProjected } from "./label-layout.js?v=c4c21baf9d";
-import { planeStage } from "./planestage.js?v=c4c21baf9d";
+import { frame, chips } from "./base.js?v=3a537aa7c6";
+import { placeProjected } from "./label-layout.js?v=3a537aa7c6";
+import { planeStage } from "./planestage.js?v=3a537aa7c6";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";

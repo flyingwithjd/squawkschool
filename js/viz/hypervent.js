@@ -1,7 +1,7 @@
 // Hypoxia vs hyperventilation (PHAK FAA-H-8083-25C ch 17): symptoms overlap. Protect against low oxygen
 // first. Drawn as two overlapping boxes (a square Venn). Static scene.
-import { chips, row } from "./base.js?v=c4c21baf9d";
-import { pxScene, T, R, ACC, INK, GRAY, ACCF } from "./kit.js?v=c4c21baf9d";
+import { chips, row } from "./base.js?v=3a537aa7c6";
+import { pxScene, T, R, ACC, INK, GRAY, ACCF } from "./kit.js?v=3a537aa7c6";
 // These examples do not diagnose either problem.
 const COL = [["Hypoxia", ["blue lips, nails", "headache", "euphoria", "slow reactions", "drowsy"]],
   ["Can be either", ["lightheaded", "tingling", "vision dims", "can pass out"]],

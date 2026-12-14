@@ -1,10 +1,10 @@
-import {paceFlight,pathTools} from "./motion.js?v=c4c21baf9d";
-import {pavement} from "./pavement.js?v=c4c21baf9d";
-import {populateValley} from "./valley.js?v=c4c21baf9d";
+import {paceFlight,pathTools} from "./motion.js?v=3a537aa7c6";
+import {pavement} from "./pavement.js?v=3a537aa7c6";
+import {populateValley} from "./valley.js?v=3a537aa7c6";
 // One follow camera tracks the student and nearby radio traffic.
 import * as THREE from "three";
-import {trafficModel} from "../data/traffic.js?v=c4c21baf9d";
-import { buildAircraftModel } from "./aircraft-models.js?v=c4c21baf9d";
+import {trafficModel} from "../data/traffic.js?v=3a537aa7c6";
+import { buildAircraftModel } from "./aircraft-models.js?v=3a537aa7c6";
 
 const BG = 0x0a0b0e;
 // Dusk palette (Squawk School Dark Ink). Fog colour = the horizon haze so the ground, the

@@ -2,7 +2,7 @@
 // student can compare the output of each type while keeping the gas path
 // stationary. Single representative gas generator. Internal spool layouts,
 // bearings and inlets vary considerably by installation. PHAK Ch 7.
-import {h,s} from "../core/util.js?v=c4c21baf9d";
+import {h,s} from "../core/util.js?v=3a537aa7c6";
 const kinds={
   fan:["Turbofan","Air around the core","Follow the outer path. The fan sends some air through the core and some around it. In a high-bypass engine that outer stream supplies much of the thrust and helps reduce exhaust noise."],
   jet:["Turbojet","A fast exhaust jet","Here the air goes through the core. After the turbine takes enough energy to drive the compressor, the nozzle accelerates the hot gas to produce thrust."],

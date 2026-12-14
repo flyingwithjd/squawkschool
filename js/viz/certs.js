@@ -1,7 +1,7 @@
 // ARROW is a memory aid. The examples deliberately omit official forms,
 // seals, real registrations and owner data. The pilot inspects each field.
-import { htmlScene } from "./kit.js?v=c4c21baf9d";
-import { h } from "../core/util.js?v=c4c21baf9d";
+import { htmlScene } from "./kit.js?v=3a537aa7c6";
+import { h } from "../core/util.js?v=3a537aa7c6";
 
 const plane = new URL("../../assets/skyhawk-overhead.png",import.meta.url).href;
 const papers = [

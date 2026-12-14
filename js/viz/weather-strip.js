@@ -1,6 +1,6 @@
 // Small, report-specific sketches. Heights come from the practice tokens.
 // A surface report supplies cloud bases, not the vertical depth of clouds.
-import { s } from "../core/util.js?v=c4c21baf9d";
+import { s } from "../core/util.js?v=3a537aa7c6";
 const ink="#ebf4fc", blue="#a7c6e6", accent="#ffb348", muted="#49637d";
 const aircraft=new URL("../../assets/skyhawk-side.png",import.meta.url).href;
 const feet=n=>n.toLocaleString("en-US");

@@ -1,5 +1,5 @@
 // A transparent sampler cup. Colors and proportions are intentionally illustrative.
-import { s } from "../core/util.js?v=c4c21baf9d";
+import { s } from "../core/util.js?v=3a537aa7c6";
 let next=0;
 export function sampleArt(svg,kind,revealed,white){
   const id="sample"+(++next);
