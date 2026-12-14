@@ -70,8 +70,8 @@ for(const [id,length,span] of [["c172",27.17,36.08],["sf50",30.7,38.7],["sr22",2
   assert.deepEqual(wire.material.map(m=>m.depthFunc),[T.GreaterDepth,T.LessEqualDepth]);
   assert.ok(wire.material[0].opacity<.25*wire.material[1].opacity,"faint far side");
   for(let i=0;i<color.count;i++)assert.ok(color.getZ(i)>color.getX(i),id+" no permanent gold");
-  // The home accent belongs to the actual controls and propellers.
-  // Radio previews and unselected lesson models above keep neutral ink.
+  // Home and Radio share accents on controls and propellers.
+  // Unselected lesson models above keep neutral ink.
   const home=skyhawk?buildPlane(T,{exteriorOnly:true,freeze:true,accent:GOLD}).root:buildDisplayPlane(T,id,GOLD);
   const pen=home.getObjectByProperty("isLineSegments",true).geometry.attributes;
   const gold=new T.Color(GOLD),rgb=new T.Color();

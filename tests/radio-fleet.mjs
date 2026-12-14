@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import * as T from "../vendor/three/build/three.module.js";
 import {buildAircraftModel} from "../radio/js/aircraft-models.js";
+import {GOLD} from "../js/viz/wire-palette.js";
+import {buildPlane} from "../js/viz/c172-model.js";
+import {buildDisplayPlane} from "../js/viz/display-fleet.js";
 import {trafficModel,visitors} from "../radio/data/traffic.js";
 
 for(const a of visitors)assert.equal(trafficModel({label:a.call}),a.model);
@@ -17,7 +20,8 @@ const kinds=["c172","lowwing","mooney","bonanza","cub","jet","airliner","widebod
 for(const kind of kinds){
   const model=buildAircraftModel(T,kind,glows);
   model.pose({prop:1.5,flap:.18,gearDown:true});
-  let ink=0,faces=0;
+  let ink=0,faces=0,gold=0;
+  const color=new T.Color(),vertex=new T.Vector3(),marked=new T.Box3();
   const bounds=new T.Box3();
   model.root.updateMatrixWorld(true);
   model.root.traverseVisible(o=>{
@@ -32,13 +36,31 @@ for(const kind of kinds){
     if(o.isLineSegments){
       assert.equal(o.material[0].depthFunc,T.GreaterDepth,kind+" hidden wires");
       const c=o.geometry.attributes.color;
-      for(let i=0;i<c.count;i++)assert.ok(c.getZ(i)>c.getX(i),kind+" no paint stripes");
+      for(let i=0;i<c.count;i++){
+        if(color.fromBufferAttribute(c,i).getHex()===GOLD){
+          marked.expandByPoint(vertex.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld));
+          gold++;
+        }else assert.ok(c.getZ(i)>c.getX(i),kind+" neutral airframe outside gold accents");
+      }
     }
     bounds.expandByObject(o,true);
   });
   assert.ok(ink>100 && faces>200,kind+" wire and surface geometry");
   const size=bounds.getSize(new T.Vector3());
   assert.ok(size.x>4 && size.y>1 && size.z>(kind==="s2c"?4.7:5),kind);
+  assert.ok(gold>0 && gold<ink*.25,kind+" accent stays local to controls and propulsion");
+  assert.ok(marked.min.z<-.34*size.z && marked.max.z>.34*size.z,kind+" both outboard wing controls");
+  assert.ok(marked.min.x<bounds.min.x+.12*size.x,kind+" tail control");
+  // Articulation splits the display geometry into independent batches but
+  // should preserve every gold stroke from the matching home aircraft.
+  if(kind==="c172" || kind in propellers){
+    const display=kind==="c172" ? buildPlane(T,{exteriorOnly:true,freeze:true,accent:GOLD}).root
+      : buildDisplayPlane(T,kind,GOLD);
+    const c=display.getObjectByProperty("isLineSegments",true).geometry.attributes.color;
+    let expected=0;
+    for(let i=0;i<c.count;i++)if(color.fromBufferAttribute(c,i).getHex()===GOLD)expected++;
+    assert.equal(gold,expected,kind+" home and Radio gold wire counts");
+  }
   forms.add([size.x,size.y,size.z,ink].join("/"));
   if(kind in propellers){
     assert.ok(model.root.getObjectByName(kind),kind);

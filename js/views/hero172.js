@@ -158,7 +158,7 @@ function radioPreview(S,stage,motion){
           return;
         }
         if(wanted!==id||!stage.isConnected||active?.id===id)return;
-        root=buildDisplayPlane(S.THREE,id);
+        root=buildDisplayPlane(S.THREE,id,GOLD);
         S.pivot.add(root);
       }
       cache.set(id,{id,root,draw:airframeTrace(root,id==="c172")});
@@ -186,7 +186,7 @@ export async function mountHero172(host,compact=false,aircraft="c172") {
     const {planeStage}=await import("../viz/planestage.js?v=5a3fd54fcd");
     if(!fig.isConnected)return;
     const view=compact?{tg:[0,0,0],az:-55,el:14,d:110,fixedFrame:true}:homeView;
-    S=planeStage(stage,{view,fov:16,orbit:false,maxFps:compact?18:30,transparent:true,accent:compact?undefined:GOLD});
+    S=planeStage(stage,{view,fov:16,orbit:false,maxFps:compact?18:30,transparent:true,accent:GOLD});
   } catch {
     stage.replaceChildren();
     still(stage,aircraft);

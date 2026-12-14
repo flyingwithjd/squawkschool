@@ -452,8 +452,8 @@ export function buildDisplayPlane(T,id,accent){
 
 // Animated variant for nearby traffic. Same contours, no trace
 // buffers. Rotation and retraction never require a geometry rebuild.
-export function buildTrafficPlane(T,id){
-  const model=airframeKit(T,true);
+export function buildTrafficPlane(T,id,accent){
+  const model=airframeKit(T,true,accent);
   designs[id](model);
   const root=model.finish();
   root.name=id;

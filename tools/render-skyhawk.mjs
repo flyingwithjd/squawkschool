@@ -44,14 +44,14 @@ try{
     camera.position.setFromSphericalCoords(110,76*Math.PI/180,145*Math.PI/180);
     camera.lookAt(0,0,0);camera.updateMatrixWorld();
     scene.clear();scene.add(pivot);
+    const home=buildPlane(T,{exteriorOnly:true,freeze:true,accent:GOLD}).root;
     for(const id of ["c172","sf50","sr22","pa28","da42","s2c"]){
-      const root=id==="c172"?skyhawk:buildDisplayPlane(T,id);
+      const root=id==="c172"?home:buildDisplayPlane(T,id,GOLD);
       pivot.clear();pivot.add(root);
       frameTurn({camera,pivot},root,0,0)(0);
       const path=id==="c172"?"skyhawk.png":id+".webp";
       images["radio/css/"+path]=draw(camera,800,400,id==="c172"?"image/png":"image/webp");
     }
-    const home=buildPlane(T,{exteriorOnly:true,freeze:true,accent:GOLD}).root;
     camera.position.setFromSphericalCoords(homeView.d,(90-homeView.el)*Math.PI/180,(90-homeView.az)*Math.PI/180);
     camera.lookAt(0,0,0);camera.updateMatrixWorld();
     pivot.clear();pivot.add(home);

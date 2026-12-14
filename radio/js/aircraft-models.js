@@ -1,3 +1,4 @@
+import {GOLD} from "../../js/viz/wire-palette.js?v=5a3fd54fcd";
 import {centers} from "../../js/viz/airframe-centers.js?v=5a3fd54fcd";
 import {exteriorBatches} from "../../js/viz/skyhawk-skin.js?v=5a3fd54fcd";
 // Shared ghost wireframe for the aircraft in the Radio trainer.
@@ -11,7 +12,8 @@ import { buildPlane, FT_SPAN } from "../../js/viz/c172-model.js?v=5a3fd54fcd";
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;
 
-function loftRings(THREE, rings, closed = true, caps = true, wing = false, glass = null) {
+function loftRings(THREE, rings, closed = true, caps = true, panels = null, glass = null) {
+  const wing=!!panels;
   const n = rings[0].length;
   const pos = [];
   const idx = [];
@@ -43,21 +45,28 @@ function loftRings(THREE, rings, closed = true, caps = true, wing = false, glass
   g.setIndex(idx);
   if(!wing)g.userData.loft={rows:rings.length,steps:n};
   // Draw stations, longerons and hinge lines, never the tessellation diagonals.
-  const drawing=[];
-  const join=(a,b)=>drawing.push(a.x,a.y,a.z,b.x,b.y,b.z);
-  const rails=wing?[0,8,10,12]:Array.from({length:8},(_,i)=>Math.round(i*n/8));
+  // The wing rings run from the nose of the airfoil to the trailing edge
+  // and back. Split only the hinge and trailing-edge strokes at the panel
+  // boundaries. The leading edge, ribs, root and tip keep their normal ink.
+  const drawing=[],controls=[];
+  const join=(a,b,control=false)=>(control?controls:drawing).push(a.x,a.y,a.z,b.x,b.y,b.z);
+  const edge=n/2, upper=edge-2, lower=edge+2;
+  const rails=wing?[0,upper,edge,lower]:Array.from({length:8},(_,i)=>Math.round(i*n/8));
+  const start=panels==="aileron"?4:1, end=rings.length-2;
   rings.forEach((ring,k)=>{
     const cabin=glass&&ring[0].x>=glass[1]&&ring[0].x<=glass[0];
+    const boundary=wing && (k===start || k===end || (panels==="wing" && k===5));
     if(wing || !(k%2) || k===rings.length-1)
       ring.forEach((a,i)=>{
-        if(!cabin||i<n*.25||i>=n*.75)join(a,ring[(i+1)%n]);
+        if(!cabin||i<n*.25||i>=n*.75)join(a,ring[(i+1)%n],boundary && i>=upper && i<lower);
       });
     if(k)for(const i of rails){
       if(glass&&ring[0].x<=glass[0]&&rings[k-1][0].x>=glass[1]&&i>=n*.25&&i<=n*.75)continue;
-      join(rings[k-1][i],ring[i]);
+      join(rings[k-1][i],ring[i],wing && i!==0 && k>start && k<=end);
     }
   });
   g.userData.contours=drawing;
+  if(controls.length)g.userData.controls=controls;
   return g;
 }
 
@@ -66,7 +75,7 @@ function nacaThickness(u) {
   return 5 * 0.12 * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x ** 3 - 0.1015 * x ** 4);
 }
 
-function buildAirfoilWing(THREE, { spanHalf, rootChord, tipChord, rootX, tipX, rootY, dihedralDeg = 4, sweep = 0, thicknessScale = 1, side = 1 }) {
+function buildAirfoilWing(THREE, { spanHalf, rootChord, tipChord, rootX, tipX, rootY, dihedralDeg = 4, sweep = 0, thicknessScale = 1, side = 1, panels = "wing" }) {
   const sections = 8;
   const chordSamples = 10;
   const dihRad = (dihedralDeg * Math.PI) / 180;
@@ -93,7 +102,37 @@ function buildAirfoilWing(THREE, { spanHalf, rootChord, tipChord, rootX, tipX, r
     }
     rings.push([...up, ...lo]);
   }
-  return loftRings(THREE, rings, true, true, true);
+  return loftRings(THREE, rings, true, true, panels);
+}
+
+// The traffic-only fins have four corners, starting at the forward root.
+// Draw the rudder on both faces, inset from the fin tip and tail cone.
+function verticalFin(T,shape,depth){
+  const g=new T.ExtrudeGeometry(shape,{depth,bevelEnabled:false});
+  g.translate(0,0,-depth/2);
+  const [root,top,tip,heel]=shape.getPoints();
+  const controls=g.userData.controls=[];
+  for(const z of [-1,1]){
+    const point=(height,chord)=>{
+      const p=root.clone().lerp(top,height).lerp(heel.clone().lerp(tip,height),chord);
+      return [p.x,p.y,z*(depth/2+.002)];
+    };
+    const a=point(.1,.7),b=point(.95,.7),c=point(.95,1),d=point(.1,1);
+    controls.push(...a,...b,...b,...c,...c,...d,...d,...a);
+  }
+  return g;
+}
+
+// Inside the intake only. The lip, nacelle and exhaust stay neutral.
+function fanFace(T,radius) {
+  const g=new T.CircleGeometry(radius,24);
+  const vanes=g.userData.controls=[];
+  const point=(a,r)=>[Math.cos(a)*r*radius,Math.sin(a)*r*radius,.003];
+  for(let i=0;i<16;i++){
+    const a=i*Math.PI/8,hub=point(a,.19);
+    vanes.push(...hub,...point(a+.24,.94),...hub,...point(a+Math.PI/8,.19));
+  }
+  return g;
 }
 
 function buildLoftedFuselage(THREE, stations, radialSegs = 20, glass = null) {
@@ -249,7 +288,7 @@ function buildPropAssembly(THREE, { x, y, radius = 0.78, blades = 2, accentHex =
   disc.position.x = 0.08;
   group.add(disc);
 
-  batchPanels(THREE,spin);
+  batchPanels(THREE,spin,GOLD);
   return { group, spin, disc };
 }
 
@@ -271,7 +310,7 @@ function addMeshWithWire(THREE, parent, geo, bodyMat, edgeMat, threshold = 24) {
 // internal engine and the teaching overlays used in the systems lessons.
 function buildSkyhawkModel(THREE, glows, opts = {}) {
   const accentHex = opts.accentHex ?? 0xffad42;
-  const planeData = buildPlane(THREE,{exteriorOnly:true});
+  const planeData = buildPlane(THREE,{exteriorOnly:true,accent:GOLD});
   const root = new THREE.Group();
   const scale = opts.scale ?? 0.24;
   planeData.root.scale.setScalar(scale);
@@ -371,7 +410,7 @@ function buildLowWingModel(THREE, glows, opts = {}) {
   if (vTail) {
     for (const side of [1, -1]) {
       const vtGeo = buildAirfoilWing(THREE, {
-        spanHalf: 1.65,
+        spanHalf: 1.65, panels:"tail",
         rootChord: 0.92,
         tipChord: 0.52,
         rootX: -3.25,
@@ -387,7 +426,7 @@ function buildLowWingModel(THREE, glows, opts = {}) {
     // Swept horizontal stabilator
     for (const side of [1, -1]) {
       const hs = buildAirfoilWing(THREE, {
-        spanHalf: 1.55,
+        spanHalf: 1.55, panels:"tail",
         rootChord: 0.76,
         tipChord: 0.54,
         rootX: -3.35,
@@ -406,8 +445,7 @@ function buildLowWingModel(THREE, glows, opts = {}) {
       new THREE.Vector2(mooney?-3.91:-4.22, 2.42),
       new THREE.Vector2(-4.15, 1.14),
     ]);
-    const finGeo = new THREE.ExtrudeGeometry(finShape, { depth: 0.1, bevelEnabled: false });
-    finGeo.translate(0, 0, -0.05);
+    const finGeo = verticalFin(THREE,finShape,0.1);
     addMeshWithWire(THREE, root, finGeo, bodyMat, wireMat, 20);
   }
 
@@ -492,7 +530,7 @@ function buildCubModel(THREE, glows, opts = {}) {
   const strutMat = new THREE.MeshStandardMaterial({ color: 0x1e2028, metalness: 0.5, roughness: 0.4 });
   for (const side of [1, -1]) {
     const wg = buildAirfoilWing(THREE, {
-      spanHalf: 4.5,
+      spanHalf: 4.5, panels:"aileron",
       rootChord: 1.36,
       tipChord: 1.30,
       rootX: 0.65,
@@ -517,7 +555,7 @@ function buildCubModel(THREE, glows, opts = {}) {
   // Rounded Cub horizontal stabilizer & vertical fin
   for (const side of [1, -1]) {
     const hs = buildAirfoilWing(THREE, {
-      spanHalf: 1.35,
+      spanHalf: 1.35, panels:"tail",
       rootChord: 0.68,
       tipChord: 0.52,
       rootX: -3.22,
@@ -534,8 +572,7 @@ function buildCubModel(THREE, glows, opts = {}) {
     new THREE.Vector2(-3.98, 2.18),
     new THREE.Vector2(-3.92, 1.05),
   ]);
-  const finGeo = new THREE.ExtrudeGeometry(finShape, { depth: 0.09, bevelEnabled: false });
-  finGeo.translate(0, 0, -0.045);
+  const finGeo = verticalFin(THREE,finShape,0.09);
   addMeshWithWire(THREE, root, finGeo, bodyMat, wireMat, 20);
 
   // Conventional taildragger bush tires + tailwheel
@@ -658,7 +695,10 @@ function buildJetModel(THREE, glows, opts = {}) {
       const a=i*Math.PI/4;
       frame(THREE,root,wireMat,[-1,1].map(k=>[-3.1+k*.97,1.92+(.35+k*.02)*Math.sin(a),side*1.18+(.35+k*.02)*Math.cos(a)]));
     }
-    eng.add(nac, lip, core);
+    const fan = new THREE.Mesh(fanFace(THREE,.29),exhaustMat);
+    fan.rotation.y = Math.PI/2;
+    fan.position.x = .977;
+    eng.add(nac, lip, fan, core);
     root.add(eng);
   }
 
@@ -669,13 +709,12 @@ function buildJetModel(THREE, glows, opts = {}) {
     new THREE.Vector2(-6.15, 4.35),
     new THREE.Vector2(-5.5, 1.85),
   ]);
-  const finGeo = new THREE.ExtrudeGeometry(finShape, { depth: 0.16, bevelEnabled: false });
-  finGeo.translate(0, 0, -0.08);
+  const finGeo = verticalFin(THREE,finShape,0.16);
   addMeshWithWire(THREE, root, finGeo, accentMat, wireMat, 20);
 
   for (const side of [1, -1]) {
     const hs = buildAirfoilWing(THREE, {
-      spanHalf: 2.35,
+      spanHalf: 2.35, panels:"tail",
       rootChord: 1.05,
       tipChord: 0.52,
       rootX: -5.05,
@@ -730,7 +769,7 @@ const fleetMounts={
 };
 function fleetAircraft(T,kind,glows,opts){
   const mount=fleetMounts[kind],scale=opts.scale??.24;
-  const root=new T.Group(),frame=new T.Group(),plane=buildTrafficPlane(T,kind);
+  const root=new T.Group(),frame=new T.Group(),plane=buildTrafficPlane(T,kind,GOLD);
   root.add(frame);
   frame.add(plane.root);
   frame.scale.setScalar(scale);
@@ -784,7 +823,7 @@ function passengerJet(T,glows,opts,wide){
   const rubber=new T.MeshBasicMaterial({color:0x080d16});
   const line=new T.LineBasicMaterial({color:opts.wireHex});
   const mesh=(geo,mat=skin)=>addMeshWithWire(T,root,geo,mat,line,26);
-  const detail=[],blue=[];
+  const detail=[];
   const segment=(list,...points)=>{
     for(let i=1;i<points.length;i++)list.push(...points[i-1],...points[i]);
   };
@@ -825,7 +864,7 @@ function passengerJet(T,glows,opts,wide){
     const tip=-half*.31,h=wy+span*.102;
     panel([[tip,h,s*span],[tip-.94,h,s*span],[tip-1.42,h+(wide?.48:1.42),s*(span+(wide?1.4:.38))],
       [tip-1.09,h+(wide?.48:1.42),s*(span+(wide?1.4:.38))]],glass);
-    mesh(buildAirfoilWing(T,{spanHalf:span*.39,rootChord:half*.2,tipChord:.76,rootX:-half*.72,tipX:-half*.96,rootY:y+.34,dihedralDeg:8,side:s}));
+    mesh(buildAirfoilWing(T,{spanHalf:span*.39,panels:"tail",rootChord:half*.2,tipChord:.76,rootX:-half*.72,tipX:-half*.96,rootY:y+.34,dihedralDeg:8,side:s}));
     // Underwing pylons, rolled intake lip, fan vanes and stepped exhaust.
     const z=s*span*.355,ex=half*.125,ey=wide?1.55:1.34,r=wide?1.14:.9;
     panel([[ex-.95,ey,z],[ex+1,ey,z],[ex+.46,wy+.46,z],[ex-1.86,wy+.46,z]],skin);
@@ -833,24 +872,15 @@ function passengerJet(T,glows,opts,wide){
       .map(([x,w])=>Array.from({length:24},(_,i)=>new T.Vector3(ex+x*r,ey+Math.sin(i*Math.PI/12)*w*r,z+Math.cos(i*Math.PI/12)*w*r)));
     mesh(loftRings(T,rings));
     for(const [x,w] of [[1.305,.72],[-1.75,.22]]){
-      const disk=new T.Mesh(new T.CircleGeometry(w*r,24),rubber);
+      const disk=new T.Mesh(x>0 ? fanFace(T,w*r) : new T.CircleGeometry(w*r,24),rubber);
       disk.position.set(ex+x*r,ey,z);
       disk.rotation.y=Math.sign(x)*Math.PI/2;
       root.add(disk);
     }
-    for(let j=0;j<16;j++){
-      const a=j*Math.PI/8;
-      const fan=(d,t)=>[ex+1.32*r,ey+Math.sin(t)*d*r,z+Math.cos(t)*d*r];
-      segment(blue,fan(.14,a),fan(.68,a+.24));
-    }
   }
-  const fin=new T.ExtrudeGeometry(new T.Shape([[-.52,.38],[-.91,wide?5.9:4.95],[-1,wide?5.9:4.95],[-.96,.45]].map(([x,h])=>new T.Vector2(x*half,y+h))),{depth:.18,bevelEnabled:false});
-  fin.translate(0,0,-.09);
+  const fin=verticalFin(T,new T.Shape([[-.52,.38],[-.91,wide?5.9:4.95],[-1,wide?5.9:4.95],[-.96,.45]].map(([x,h])=>new T.Vector2(x*half,y+h))),.18);
   mesh(fin);
-  for(const s of [-1,1])segment(blue,[-half*.94,y+.9,s*.11],[-half*.959,y+(wide?5.9:4.95),s*.11]);
-  for(const [coords,color] of [[detail,opts.wireHex],[blue,opts.accentHex]]){
-    root.add(new T.LineSegments(new T.BufferGeometry().setAttribute("position",new T.Float32BufferAttribute(coords,3)),new T.LineBasicMaterial({color})));
-  }
+  root.add(new T.LineSegments(new T.BufferGeometry().setAttribute("position",new T.Float32BufferAttribute(detail,3)),line));
   for(const z of [0,-span*.158,span*.158]){
     const x=z?-half*.105:half*.77;
     const strut=new T.Mesh(new T.CylinderGeometry(.085,.085,1.7,8),glass);
@@ -870,7 +900,7 @@ function passengerJet(T,glows,opts,wide){
 
 // Merge the static hierarchy using its local transforms. The spinner, gear
 // and other moving groups have their own buffers and retain their pivots.
-function batchPanels(T,root){
+function batchPanels(T,root,accent){
   const b={points:[],indices:[],edges:[],colors:[],lofts:[]};
   const p=new T.Vector3(),color=new T.Color();
   const local=new T.Matrix4();
@@ -894,6 +924,16 @@ function batchPanels(T,root){
     if(m.isMesh&&m.material.transparent)return; // prop disc
     const g=m.geometry;
     local.multiplyMatrices(inverse,m.matrixWorld);
+    // Pack the exact control strokes alongside the existing neutral wires.
+    // No extra draw calls or per-frame color work for traffic.
+    const controls=g.userData.controls;
+    if(controls){
+      color.setHex(GOLD);
+      for(let i=0;i<controls.length;i+=3){
+        p.fromArray(controls,i).applyMatrix4(local).toArray(b.edges,b.edges.length);
+        color.toArray(b.colors,b.colors.length);
+      }
+    }
     if(m.isLineSegments)draw(g,0xc4d7e9);
     else{
       const start=b.points.length/3,a=g.attributes.position;
@@ -904,12 +944,12 @@ function batchPanels(T,root){
         // Rails on struts, spinner and tires close their outlines at grazing angles.
         const shape=g.type==="CylinderGeometry"||g.type==="SphereGeometry"||g.type==="LatheGeometry";
         const edges=new T.EdgesGeometry(g,shape?36:32);
-        draw(edges,0x9fb4cf);
+        draw(edges,accent??0x9fb4cf);
         edges.dispose();
         if(shape){
           const steps=g.parameters.radialSegments||g.parameters.widthSegments||g.parameters.segments;
           const across=g.type==="LatheGeometry";
-          b.lofts.push({points:b.points,offset:start*3,across,steps,rows:g.type==="CylinderGeometry"?g.parameters.heightSegments+1:a.count/(steps+1),stride:steps+1});
+          b.lofts.push({points:b.points,offset:start*3,accent,across,steps,rows:g.type==="CylinderGeometry"?g.parameters.heightSegments+1:a.count/(steps+1),stride:steps+1});
         }
       }
     }
