@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en" class="locked">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090e14">
+  <title>Landing Challenge · Cessna 172S</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <style>html.locked body>:not(#gate),html:not(.locked) #gate{display:none!important}</style>
+  <link rel="stylesheet" href="style.css">
+  <link id="gate-style" rel="stylesheet" href="../css/app.css">
+  <script defer src="flight.js"></script>
+  <script defer src="airfield.js"></script>
+  <script defer src="weather.js"></script>
+  <script defer src="scenery.js"></script>
+  <script defer src="engine-samples.js"></script>
+  <script defer src="audio.js"></script>
+  <script defer src="skyhawk.js"></script>
+  <script defer src="impact.js"></script>
+  <script defer src="damage.js"></script>
+  <script defer src="replay.js"></script>
+  <script defer src="sessions.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<div id="gate" class="gate" hidden>
+  <form class="gate-box" autocomplete="off">
+    <svg class="gate-mark" viewBox="2 35 98 34" aria-hidden="true" focusable="false"><mask id="sqgap1" maskUnits="userSpaceOnUse" x="0" y="30" width="110" height="45"><rect x="0" y="30" width="110" height="45" fill="#fff"/><path d="M4 64 C22 52 42 38 58 38 C68 38 73 46 70 54 C67 61 58 64 46 65 C32 66 16 66 4 64 Z" fill="none" stroke="#000" stroke-width="0.8"/></mask><g mask="url(#sqgap1)"><path d="M68 42 L86 42 L71 48 Z" fill="#F2F1EC"/><path d="M67.75 51 L84 61 L63.6 58.6 Z" fill="#F2F1EC"/></g><path d="M4 64 C22 52 42 38 58 38 C68 38 73 46 70 54 C67 61 58 64 46 65 C32 66 16 66 4 64 Z" fill="#F2F1EC"/><circle cx="59" cy="46" r="3.4" fill="#090d13"/><path d="M88.09 46.12 A10 10 0 0 1 88.09 57.88" fill="none" stroke="#ffda65" stroke-width="5" stroke-linecap="round"/><path d="M93.75 42.01 A17 17 0 0 1 93.75 61.99" fill="none" stroke="#ffad42" stroke-width="5" stroke-linecap="round"/></svg>
+    <div class="gate-word mono">Squawk School</div>
+    <h1 class="gate-h">Learn it. Squawk it.</h1>
+    <label class="label" for="gate-code">Access code</label>
+    <div class="gate-row"><input id="gate-code" name="code" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" autofocus required><button class="btn pri" type="submit">Enter</button></div>
+    <p class="gate-err" role="status" aria-live="polite"></p>
+  </form>
+</div>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <symbol id="squawk" viewBox="2 35 98 34"><mask id="sqgap2" maskUnits="userSpaceOnUse" x="0" y="30" width="110" height="45"><rect x="0" y="30" width="110" height="45" fill="#fff"/><path d="M4 64 C22 52 42 38 58 38 C68 38 73 46 70 54 C67 61 58 64 46 65 C32 66 16 66 4 64 Z" fill="none" stroke="#000" stroke-width="0.8"/></mask><g mask="url(#sqgap2)"><path d="M68 42 L86 42 L71 48 Z" fill="#F2F1EC"/><path d="M67.75 51 L84 61 L63.6 58.6 Z" fill="#F2F1EC"/></g><path d="M4 64 C22 52 42 38 58 38 C68 38 73 46 70 54 C67 61 58 64 46 65 C32 66 16 66 4 64 Z" fill="#F2F1EC"/><circle cx="59" cy="46" r="3.4" fill="#090d13"/><path d="M88.09 46.12 A10 10 0 0 1 88.09 57.88" fill="none" stroke="#ffda65" stroke-width="5" stroke-linecap="round"/><path d="M93.75 42.01 A17 17 0 0 1 93.75 61.99" fill="none" stroke="#ffad42" stroke-width="5" stroke-linecap="round"/></symbol>
+    <symbol id="retry" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.4 9a2.7 2.7 0 1 1 4.4 2.1c-1.2.85-1.8 1.5-1.8 2.6M12 17h.02"/></symbol>
+    <symbol id="pause-icon" viewBox="0 0 24 24"><path stroke-width="3" d="M8.5 5v14m7-14v14"/></symbol>
+    <symbol id="audio" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
+    <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m-5 0 5-5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z" fill="currentColor"/></symbol>
+    <symbol id="wind" viewBox="0 0 24 24"><path d="M3 8h9a2.6 2.6 0 1 0-2.6-2.6M2 12h17a2.7 2.7 0 1 0-2.7-2.7M5 16h8a2.5 2.5 0 1 1-2.5 2.5"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="strip" viewBox="0 0 24 24"><path d="M3 21 7 3h10l4 18M12 6v1m0 4v2m0 4v3"/></symbol>
+  </defs>
+</svg>
+<main>
+  <header>
+    <a class="brand" href="../#/" aria-label="Back to Squawk School">
+      <svg viewBox="0 0 98 34" aria-hidden="true"><use href="#squawk"/></svg>
+      <h1>Landing Challenge</h1>
+    </a>
+    <div class="modes" role="group" aria-label="Flight mode">
+      <button data-choice="practice" aria-pressed="true">Practice</button>
+      <button data-choice="challenge" aria-pressed="false">Challenge</button>
+      <button data-choice="daily" aria-pressed="false">Daily</button>
+    </div>
+    <nav aria-label="Simulator controls">
+      <button id="markers" aria-label="Runway markers" aria-pressed="true" aria-keyshortcuts="M" title="Hide runway markers (M)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21 8 3h8l3 18M12 6v1m0 4v2m0 4v3"/><path stroke-width="2.5" d="M1 14h6m10 0h6"/></svg>
+        <span>Markers</span>
+      </button>
+      <button class="icon" id="sound" title="Mute sound" aria-label="Sound" aria-pressed="true"><svg><use href="#audio"/></svg></button>
+      <button class="icon" id="restart" title="Restart (R)" aria-label="Restart"><svg><use href="#retry"/></svg></button>
+      <button id="guide" aria-label="How to fly"><svg><use href="#help"/></svg><span>How to fly</span></button>
+    </nav>
+  </header>
+  <section class="sim" data-mode="ready" aria-label="Landing simulator">
+    <div id="courses" role="radiogroup" aria-label="Choose a course" hidden></div>
+    <div class="window">
+      <canvas id="view" aria-label="Pilot's view on approach to runway 27 at sunset"></canvas>
+      <div class="hud">
+        <span><svg><use href="#strip"/></svg> <span id="runway">RWY 27</span></span>
+        <div class="heading"><div id="tape"></div><b id="heading">270°</b></div>
+        <svg id="bank" viewBox="-55 -20 110 40" aria-hidden="true">
+          <path d="M-51 0h12 M39 0h12" stroke="#f2f1ec"/>
+          <g id="bankWings" stroke="currentColor" stroke-width="2.4">
+            <path d="M-32 0h20l5 4 M32 0H12L7 4"/>
+            <circle r="1.5" fill="currentColor"/>
+          </g>
+        </svg>
+        <span id="status"><svg><use href="#wind"/></svg><span id="windRead">2 kt →</span></span>
+      </div>
+      <div id="callout" hidden></div>
+    </div>
+    <div class="panel">
+      <div class="readout">
+        <div class="label">Airspeed</div>
+        <div class="value"><b id="speed">65</b> KIAS</div>
+        <div class="scale"><i id="speedMark"></i></div>
+        <div class="secondary">Pitch <span id="pitch">−0.4°</span></div>
+      </div>
+      <div id="control" role="group" aria-label="Yoke. Grab to start the approach. Drag down to raise the nose, up to lower it, or sideways to bank.">
+        <div class="track" aria-hidden="true"><i id="deflection"></i></div>
+        <div id="yoke">
+          <svg viewBox="-118 -86 236 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <!-- Squawk School cockpit grip profile and hub, viewed from the pilot seat. -->
+              <g id="grip" stroke-linejoin="round">
+                <path class="rear" d="M0-10 62 1 77-5 78-40 76-68 85-78 101-75 105-29 94 16 78 30 58 31 0 16Z"/>
+                <path class="face" d="M0-10 67 5 83-2 85-38 82-66 91-76 107-73 111-27 100 20 84 34 64 35 0 16Z"/>
+                <path class="seams" d="M85-78 91-76M101-75 107-73M76-68 82-66M78-40 85-38M77-5 83-2M62 1 67 5M34 2 66 9 87 1 89-38 86-65 93-72 104-70 107-27 97 18 83 30 64 31 31 21"/>
+                <path class="seams" d="M91-76 93-72M107-73 104-70M111-27 107-27M100 20 97 18M84 34 83 30M64 35 64 31M67 5 66 9M83-2 87 1M85-38 89-38M82-66 86-65"/>
+              </g>
+            </defs>
+            <path d="m-102-75 1-5 12-2 1 5" fill="#d36a50"/>
+            <use href="#grip" transform="scale(-1 1)"/>
+            <use href="#grip"/>
+            <g stroke-linejoin="round">
+              <path class="rear" d="M-39-21H32L35-18 30 20 0 33-5 30-34 17Z"/>
+              <path class="face" d="M-35-18H35L30 20 0 33-30 20Z"/>
+              <path class="seams" d="M-32-15H32L27 18 0 30-27 18ZM-39-21-35-18"/>
+            </g>
+            <use href="#squawk" x="-23" y="-6" width="46" height="16"/>
+          </svg>
+        </div>
+      </div>
+      <div class="readout">
+        <div class="label">Height</div>
+        <div class="value"><b id="height">155</b> FT</div>
+        <div class="scale"><i id="heightMark"></i></div>
+        <div class="secondary"><span id="vsread">−345</span> FPM</div>
+      </div>
+    </div>
+    <div class="rail">
+      <div class="instructions">
+        <div id="phase" class="eyebrow"></div>
+        <div class="guidance" aria-live="polite"><strong id="tip">Grab the yoke to start.</strong><span id="detail">Pull down to raise the nose. Move left or right to bank.</span></div>
+      </div>
+      <div class="actions">
+        <button id="watch" class="plain"><svg><use href="#play"/></svg>Watch demo</button>
+        <button id="shuffle" class="plain" hidden>New field</button>
+        <button class="primary" id="fly"><span id="launch">Start approach</span><svg><use href="#arrow"/></svg></button>
+        <button id="pause"><svg><use href="#pause-icon"/></svg><span>Pause</span></button>
+        <button class="primary" id="take">Take control</button>
+      </div>
+    </div>
+    <div class="overlay" id="overlay" hidden>
+      <section class="sheet" aria-labelledby="title" role="dialog" aria-modal="true">
+        <button id="dismiss" aria-label="Close" class="icon"><svg><use href="#cross"/></svg></button>
+        <div class="reportHead">
+          <b class="grade" hidden></b>
+          <div class="eyebrow" id="kicker"></div>
+          <h2 id="title" tabindex="-1"></h2>
+        </div>
+        <div id="replayPanel" hidden></div>
+        <div id="content"></div>
+        <div id="options"></div>
+      </section>
+    </div>
+  </section>
+  <footer><span>Experimental simulator · For practice only</span><span id="best"></span></footer>
+</main>
+</body>
+</html>

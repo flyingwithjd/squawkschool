@@ -1,0 +1,209 @@
+// Web Audio runs entirely offline. One graph is reused across flights.
+function createLandingAudio(ctx, samples) {
+  'use strict'
+  const {clamp} = Landing
+  function gain(to, level = 0) {
+    const node = ctx.createGain()
+    node.gain.value = level
+    node.connect(to)
+    return node
+  }
+  function filter(type, frequency, q, to) {
+    const node = ctx.createBiquadFilter()
+    node.type = type
+    node.frequency.value = frequency
+    node.Q.value = q
+    node.connect(to)
+    return node
+  }
+  function loop(buffer, to, offset = 0) {
+    const node = ctx.createBufferSource()
+    node.buffer = buffer
+    node.loop = true
+    node.connect(to)
+    node.start(0, offset)
+    return node
+  }
+  function pcm(encoded, sampleRate = samples.sampleRate) {
+    // Raw signed PCM avoids codec and file:// restrictions on mobile.
+    const bytes = atob(encoded)
+    const buffer = ctx.createBuffer(1, bytes.length / 2, sampleRate)
+    const channel = buffer.getChannelData(0)
+    for (let i = 0; i < channel.length; ++i) {
+      const word = bytes.charCodeAt(2*i) | (bytes.charCodeAt(2*i+1) << 8)
+      channel[i] = (word >= 32768 ? word - 65536 : word) / 32768
+    }
+    return buffer
+  }
+  const output = ctx.createDynamicsCompressor()
+  output.threshold.value = -7
+  output.knee.value = 6
+  output.ratio.value = 8
+  output.attack.value = .003
+  output.release.value = .18
+  output.connect(gain(ctx.destination, .84))
+
+  const cabin = gain(output), impacts = gain(output, 1)
+  const approach = gain(cabin), idle = gain(cabin)
+  const prop = loop(pcm(samples.final), approach)
+  const tickover = loop(pcm(samples.idle), idle)
+
+  // Separate stereo airflow from the low-frequency vibration of the tires.
+  const noise = ctx.createBuffer(2, ctx.sampleRate * 3, ctx.sampleRate)
+  for (let c = 0; c < 2; ++c) {
+    const data = noise.getChannelData(c)
+    for (let i = 0; i < data.length; ++i) data[i] = 2 * Math.random() - 1
+  }
+  const wind = gain(cabin), wheels = gain(cabin)
+  const air = loop(noise, filter('bandpass', 330, .84, wind))
+  air.connect(filter('bandpass', 1380, 1.15, gain(wind, .23)))
+  // The low buffeting and brighter air wash share the actual gust
+  // envelope. Let the whoosh trail the pressure peak by a few tenths.
+  const gust=gain(cabin)
+  const rush=filter('bandpass',580,.72,gain(gust,.54))
+  air.connect(rush)
+  air.connect(filter('bandpass',148,.86,gust))
+  air.connect(filter('bandpass',1670,1.1,gain(gust,.13)))
+  // Rain on the windshield and the low, rolling return from each flash.
+  // Both follow simulation time and pass through the cabin mute envelope.
+  const rain=gain(cabin), thunder=gain(cabin)
+  air.connect(filter('bandpass',3100,.65,rain))
+  air.connect(filter('lowpass',125,.65,thunder))
+  air.connect(filter('bandpass',205,1.4,gain(thunder,.22)))
+  const road = filter('bandpass', 100, .85, wheels)
+  const rumble = loop(noise, road, 1)
+  rumble.connect(filter('bandpass', 415, 1.2, gain(wheels, .12)))
+
+  // A continuous reed with a little breath and pitch movement as suction builds.
+  const horn = gain(output)
+  const reed = ctx.createOscillator()
+  const harmonics = Float32Array.of(0, 1, .53, .36, .22, .09, .08, .04)
+  reed.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(harmonics.length), harmonics))
+  reed.frequency.value = 785
+  reed.connect(horn)
+  reed.start()
+  const breath = loop(noise, filter('bandpass', 1560, 4, gain(horn, .55)), 2)
+  breath.connect(filter('lowpass', 39, 0, gain(reed.frequency, 205)))
+  const flutter = ctx.createOscillator()
+  flutter.frequency.value = 11.4
+  flutter.connect(gain(reed.frequency, 3.5))
+  flutter.start()
+
+  function warning(strength, t) {
+    reed.frequency.setTargetAtTime(750 + 52 * strength, t, .092)
+    horn.gain.setTargetAtTime(.105 * strength, t, strength ? .036 : .022)
+  }
+
+  // A short tire spin-up followed by a slower suspension impact. The sink
+  // rate changes the energy of the bump, not the volume of the whole mix.
+  function touchdown(contact, nose, t, spinning = false) {
+    const force = clamp(contact.sink / 440, .1, 1.5)
+    const wheel = gain(impacts, nose ? .52 : .7)
+    let source = wheel
+    if (!nose && ctx.createStereoPanner) {
+      source = ctx.createStereoPanner()
+      source.pan.value = contact.key === 'left' ? -.37 : .37
+      source.connect(wheel)
+    }
+    const speed = clamp(contact.speed / 56, 0, 1.35) * (spinning ? .28 : 1)
+    function burst(from, to, q, level, duration, delay) {
+      const env = gain(source), start = t + delay
+      const band = filter('bandpass', from, q, env)
+      band.frequency.setValueAtTime(from, start)
+      band.frequency.exponentialRampToValueAtTime(to, start + duration)
+      env.gain.setValueAtTime(0, start)
+      env.gain.linearRampToValueAtTime(level, start + .016)
+      env.gain.exponentialRampToValueAtTime(.0001, start + duration)
+      const src = ctx.createBufferSource()
+      src.buffer = noise
+      src.connect(band)
+      src.start(start, Math.random(), duration)
+    }
+    burst(1530, 480, 22, speed * (nose ? .31 : 1.18 + .6 * force), .43, 0)
+    if (!nose) burst(1290, 375, 34, speed * .91, .36, .032)
+    burst(142, 54, 1.1, .58 + 2.26 * force, .58, .022)
+    burst(446, 145, 1.6, .09 + .68 * force, .26, .055)
+    if (force > .6) burst(254, 88, 1.3, (force - .6) * 1.45, .32, .118)
+  }
+  let previousImpact, previousTouches, previousSnag, gustLevel=0, heard = 0, playing = false, strength = 0
+  function update(f, on, t = ctx.currentTime) {
+    const ratio = clamp(Landing.airspeed(f) / Landing.TRIM, 0, 1.4)
+    const last = f.impacts.at(-1)
+    const continuous = playing && on
+    if (on !== playing) {
+      cabin.gain.setTargetAtTime(on ? 1 : 0, t, on ? .06 : .016)
+      playing = on
+    }
+    if (strength !== (on ? f.warning : 0)) {
+      strength = on ? f.warning : 0
+      warning(strength, t)
+    }
+    // Let a hard impact decay naturally under the report. Muting, pausing
+    // and restarting still silence all contact sounds.
+    impacts.gain.setTargetAtTime(on || (f.ended && last && last === previousImpact) ? 1 : 0, t, .01)
+    if (on) {
+      const volume = 1 - .18 * strength
+      // Ease back the approach recording as thrust reduces. Only switch to
+      // the idle recording on the same simulation frame as the HUD cue.
+      const finalLevel = f.idle ? 0 : volume * (.46 + .23 * f.power)
+      const idleLevel = f.idle ? .41 * volume : 0
+      if (!continuous || previousTouches !== f.touches) {
+        // A restart must not carry the last landing's idle into the next final.
+        approach.gain.setValueAtTime(finalLevel,t)
+        idle.gain.setValueAtTime(idleLevel,t)
+      } else {
+        approach.gain.setTargetAtTime(finalLevel,t,f.idle ? .105 : .18)
+        idle.gain.setTargetAtTime(idleLevel,t,.065)
+      }
+      prop.playbackRate.setTargetAtTime(.64 + .12 * f.power + .14 * (ratio-1), t, .23)
+      tickover.playbackRate.setTargetAtTime(.70 + .27 * ratio, t, .36)
+      wind.gain.setTargetAtTime(.217 * ratio ** 2, t, .13)
+      const burst=clamp((f.wind.burst||0)/4.5,0,1)
+      const level=burst**1.4*1.55*ratio
+      if(!continuous || previousTouches!==f.touches)gust.gain.setValueAtTime(level,t)
+      else gust.gain.setTargetAtTime(level,t,level>gustLevel?.052:.29)
+      rush.frequency.setTargetAtTime(390+640*burst,t,.095)
+      gustLevel=level
+      let roll=0
+      if(f.env.storm)for(const flash of f.env.storm){
+        const age=f.time-flash.time-flash.delay
+        if(age<0 || age>5)continue
+        roll+=Math.exp(-.84*age)*(2.3+.52*Math.sin(15*age)+.35*Math.cos(8*age))
+      }
+      thunder.gain.setTargetAtTime(roll,t,.048)
+      rain.gain.setTargetAtTime(f.env.storm?.055+.009*Math.sin(f.time*2.4):0,t,.11)
+      const load = f.wheels.left.flex + f.wheels.right.flex + f.wheels.nose.flex
+      const rattle=f.env.grass && f.contact ? Math.min(1.5,Math.abs(f.suspensionRate)*.52):0
+      wheels.gain.setTargetAtTime(f.contact ? clamp(load*9+rattle,0,2.4)*f.speed/Landing.TRIM : 0, t, rattle?.025:.085)
+      road.frequency.setTargetAtTime(55 + 90 * ratio + 58*rattle, t, .055)
+      if (continuous && previousTouches === f.touches) {
+        if(f.snag && f.snag!==previousSnag){
+          touchdown({...f.snag,sink:f.snag.shock*60},f.snag.key==='nose',t,true)
+        }
+        for(let i=heard;i<f.touches.length;i++){
+          const hit=f.touches[i]
+          const spinning=f.touches.slice(0,i).some(e=>e.key===hit.key)
+          touchdown(hit, hit.key==='nose', t+hit.time-f.touches[heard].time, spinning)
+        }
+      }
+    }
+    previousSnag = f.snag
+    previousImpact = last
+    previousTouches = f.touches
+    heard = f.touches.length
+  }
+  function preview() {
+    stopPreview()
+    const t = ctx.currentTime
+    warning(.47, t)
+    warning(.9, t + .32)
+    warning(0, t + 1.55)
+  }
+  function stopPreview() {
+    const t = ctx.currentTime
+    horn.gain.cancelScheduledValues(t)
+    reed.frequency.cancelScheduledValues(t)
+    warning(0, t)
+  }
+  return {update, preview, stopPreview}
+}

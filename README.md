@@ -17,7 +17,7 @@ The site is static. The browser fetches lesson modules, illustrations, aircraft,
 - A fresh guided pass selects 120 questions per teaching stage. GL1 introduces four sets of three questions. A return visit can select different eligible questions. Finishing a reading and knowing all its answers are separate milestones.
 - The 1,992-item bank supports additional practice. The home screen offers the next step. The subject guide provides another way in. The practice test is a separate activity with its own history. Its question selection is an editorial mix and does not predict an FAA score.
 - A correct, eligible answer marked **Certain** can count toward readiness. A miss opens a blind spot. Rereading is always available. A missed item waits 12 hours before scheduled practice. Clearing it takes two consecutive correct, Certain answers at scheduled reviews, or three if the miss was marked Certain. Review sets contain at most five items.
-- Aircraft procedures, Flight Lab and Radio remain available separately. Speech recognition can mishear a call. Check the transcript before relying on the feedback.
+- The Activities menu opens Flight Lab, Landing Challenge, Radio Trainer and Checklists. Landing Challenge runs as a separate activity at [landing/](landing/). Speech recognition can mishear a call. Check the transcript before relying on the feedback.
 
 ## Edit the course
 
@@ -30,6 +30,7 @@ The site is static. The browser fetches lesson modules, illustrations, aircraft,
 | `js/viz/`, `data/worked.js`, `data/figure-guides.js` | Interactive visuals, worked decisions and guided figure reading |
 | `js/core/reading.js`, `data/glossary.js` | Reading links and in-page definitions |
 | `js/core/store.js`, `js/core/srs.js`, `js/core/progress.js` | Student data, review schedule, eligibility and progress |
+| `js/activities.js`, `css/activities.css`, `landing/` | Activities menu and the standalone landing simulator |
 | `LICENSES/`, `radio/audio/README.md`, `radio/asr/p1/` | Asset notices and model credits |
 
 Keep question IDs and unit/page keys stable. Saved attempts, due dates, notes and links refer to them. When moving an existing question, check `PREVIOUS_PAGES` in `data/path.js` so prior readers keep their scheduled review. When adding a question, check its source against the current publication, explain the decision and verify that the linked page teaches it. Review every answer option after shuffling.
@@ -60,7 +61,7 @@ QA_DIR="$(mktemp -d)"
 npm install --prefix "$QA_DIR" playwright-core
 export NODE_PATH="$QA_DIR/node_modules"
 "$QA_DIR/node_modules/.bin/playwright-core" install webkit
-for test in primary-nav learning-journey ground-layout part-preview ramp-feedback flight-principles lesson-instruments lesson-previews figure-walks review-sets
+for test in primary-nav activities learning-journey ground-layout part-preview ramp-feedback flight-principles lesson-instruments lesson-previews figure-walks review-sets
 do
   node "tests/$test.mjs" || exit 1
   WEBKIT=1 node "tests/$test.mjs" || exit 1

@@ -1,0 +1,986 @@
+// Point mass in a local runway frame. Feet, seconds and degrees except for
+// flight-path angle (radians). Speed is the magnitude of the velocity vector.
+(function (root) {
+  'use strict'
+  const G = 32.174, KNOT = 1.68781, RAD = Math.PI / 180
+  // See CALIBRATION.md for the measured approach and rollout references.
+  // The simulated air mass is standard sea level. Integrate the velocity
+  // vector in ft/s. Convert to indicated knots for the instruments.
+  const TRIM = 67.5 * KNOT, FINAL = -3 * RAD, TRIM_PITCH = -.4
+  const TRIM_ALPHA = TRIM_PITCH - FINAL / RAD
+  // The model mesh is level when all tires touch. The recorded instrument
+  // datum on a level rollout sits about 2.5 degrees above that gear plane.
+  const REST_PITCH = 2.5
+  const SPAN = 36, WING_HEIGHT = 7, CRITICAL = 16.5
+  // Full-flap, power-off reference at 2,550 lb. Lift coefficients are
+  // relative to the 2,300 lb, 65 KIAS approach, not absolute airfoil CL.
+  const CL_MAX = (TRIM / (48*KNOT)) ** 2 * (2550 / 2300) / Math.cos(FINAL)
+  const runway = { width: 150, length: 5800, aim: 850, idleHeight: 20, roundoutHeight: 18 }
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi))
+  const damp = (a, b, speed, dt) => a + (b - a) * (1 - Math.exp(-speed * dt))
+  const path = (s, env=runway) => (s - env.aim) * Math.tan(FINAL)
+  const smooth = t => {
+    t = clamp(t, 0, 1)
+    return t * t * (3 - 2 * t)
+  }
+  // One immutable set of conditions per flight. Wind and buffet use elapsed
+  // simulation time and distance, so retrying a seed replays the same weather.
+  function scenario(mode='practice',seed=1,level=1) {
+    const practice=mode==='practice'
+    let state=seed>>>0
+    // Mix adjacent calendar dates before choosing a field and weather.
+    function random() {
+      state=(state+0x9e3779b9)>>>0
+      let n=Math.imul(state^(state>>>16),0x85ebca6b)
+      n=Math.imul(n^(n>>>13),0xc2b2ae35)
+      return ((n^(n>>>16))>>>0)/4294967296
+    }
+    level=clamp(level,1,5)
+    const fields=[
+      ['Valley',150,0,1],['Pine Ridge',100,.003,1.45],
+      ['Summit',85,.005,1.8],['Mesa',180,-.004,.64],
+      ['Canyon',72,-.002,1.7],['Lakeside',200,.002,.75]
+    ]
+    const [name,width,slope,ridges]=fields[practice?0:Math.floor(random()*(level===1?2:fields.length))]
+    const weight=practice?2300:[2150,2250,2350,2450][Math.floor(random()*4)]
+    const cross=practice?4:(random()<.5?-1:1)*Math.round(2+level+2*random())
+    return {mode,seed,level,name,width,slope,ridges,weight,cross,length:runway.length,aim:runway.aim,
+      trim:TRIM*Math.sqrt(weight/2300),head:practice?0:Math.round(random()*5),
+      phase:practice?0:random()*Math.PI*2, gust:practice?1:.62+.24*level,
+      offset:practice?0:Math.round((random()-.5)*(30+level*9))}
+  }
+  // Practice changes the available space while keeping the entry energy
+  // and a repeatable wind sequence per field. Aim is where the unflared glide intersects.
+  const airports = {
+    easy:       {label:'Intro',        name:'Valley',     width:150, length:5800, aim:850, ridges:1, cross:1.71, gust:.32},
+    medium:     {label:'Intermediate', name:'High Mesa',  width:100, length:3600, aim:750, ridges:.67, mesa:true, cross:4, gust:1.25},
+    hard:       {label:'Advanced',     name:'Pine Hollow',width:28,  length:1520, aim:550, ridges:1.48, grass:true, cross:-6, gust:1.56,
+      cloud:{base:96,top:139}},
+    impossible: {label:'Extreme',      name:'The Notch',  width:20,  length:1370, aim:480, ridges:1.85, grass:true, night:true, cliff:true, fog:136, cross:-6, gust:1.6}
+  }
+  // Scatter a whole wood, then leave a clearing with independent,
+  // scalloped edges. One seeded map drives both cameras and collisions.
+  function forest({length,night}) {
+    let seed=night?731:1049
+    const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+    const trees=[], cells=new Map()
+    // Reject overlapping trunks without comparing every pair of trees.
+    function grow(x,s,h,r){
+      const a=Math.floor(x/24), b=Math.floor(s/24), key=a+128*b
+      for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+        const group=cells.get(key+i+128*j)
+        if(group)for(const t of group){
+          if((x-t.x)**2+(s-t.s)**2 < (.77*(t.r+r))**2)return
+        }
+      }
+      const t={x,s,h,r,tint:Math.floor(rand()*12)}
+      if(!cells.has(key))cells.set(key,[])
+      cells.get(key).push(t)
+      trees.push(t)
+    }
+    if(night){
+      // Older trees at the lip of each stand set the clearance challenge.
+      // A shallow final can catch the gear even with both wings level.
+      grow(-3.8,-826,60,11)
+      grow(4.6,-542,48,9)
+      grow(-4.4,-324,37,8)
+      grow(4,-174,30,7)
+    }else{
+      grow(1.5,-722,59,11)
+      grow(-4,-383,42,9)
+      grow(3.8,-274,36,7)
+    }
+    // A few fixed snags on the shoulders. Elsewhere density follows
+    // undulating glades, tapering over hundreds of feet into open country.
+    if(night){
+      grow(111,-1218,77,13)
+      grow(-32,108,58,9)
+      grow(33,109,57,10)
+      grow(-33,1136,46,10)
+      grow(33.2,1156,56,10)
+      grow(-4,length+28,44,10)
+      grow(9,length+42,39,9)
+    }
+    for(let i=0;i<11200;i++){
+      const s=-3120+rand()*(length+4900), x=(rand()-.5)*2520, d=Math.abs(x)
+      const side=x<0?-1:1
+      // The night strip occupies a shelf. A few wind-bent pines cling to
+      // the open rim and the inner slope is rock above the bases of the trees.
+      if(night && (x< -cliffEdge(s) || x>approachWidth(s)))continue
+      const age=.5+.24*Math.sin(s*.032+x*.028)+.26*Math.cos(x*.09-s*.012)
+      const glade=.5+.28*Math.sin(s*.011+x*.013)+.22*Math.cos(x*.021-s*.006)
+      const density=(.12+.78*glade)*smooth((1260-d)/1070)*smooth((length+1750-s)/1180)
+      if(rand()>density+(night?.21:.05)*smooth((100-d)/60))continue
+      const edge=Math.sin(s*.016+side*1.4)+.68*Math.cos(s*.035+side*2.7)+.37*Math.sin(s*.117)
+      const lip=night?-140+24*Math.sin(.066*x)-.009*x*x:-262+52*Math.sin(.042*x)-.008*x*x
+      const end=length+(night?26:110)+25*Math.sin(x*.055)
+      let h=18+27*age+rand()*29
+      if(s<lip){
+        if(d<40 && s> -1300){
+          h=Math.min(h,Math.max(18,(night?480:550)-s)*.046*(.64+.18*age+.18*rand()))
+        }
+      }else if(s<end){
+        const gap=night?30+Math.max(0,edge)*13:41+Math.max(0,edge+.8)*24
+        if(d<gap || (night && side>0 && rand()<.82))continue
+        if(night && side>0)h*=.55
+      }
+      if(rand()<.15)h*=.5
+      const r=Math.min(14,h*(.14+rand()*.13)+1)
+      if(s>=lip && s<end && d-r<(night?22.75:31))continue
+      grow(x,s,h,r)
+    }
+    // Narrower bands of new growth near the strip, with large breaks
+    // between groups. Broadening the approach avoids a corridor.
+    for(let i=0;i<(night?640:140);i++){
+      const s=rand()*(length+3100)-2680, side=rand()<.5?-1:1
+      const distance=rand()**1.15*(night?132:460)
+      const x=side*distance
+      if(night && (x< -cliffEdge(s) || x>approachWidth(s)))continue
+      const clearing=s> (night?-147:-265) && s<length+(night?32:106)
+      if(clearing && (distance< (night?34:47)+12*(1+Math.sin(s*.026+side*2)) || (night && side>0)))continue
+      const h=Math.min(21+rand()*44, !clearing && s<0 && distance<40 ? ((night?480:550)-s)*.044 : 72)
+      grow(x,s,h,Math.min(11,h*.19+1))
+    }
+    // Only trees with a footing on the shelf can stop the airplane.
+    return trees.filter(t=>!night || t.x<=rim(t.s)-1).sort((a,b)=>b.s-a.s)
+  }
+  // Width of the bench measured from the strip center. The same edges
+  // constrain the standing timber, the drawn rock and wing clearance.
+  const cliffEdge=s=>77+18*Math.sin(.009*s)+8*Math.cos(.023*s)+4*Math.sin(.057*s)
+  const approachWidth=s=>49+10*Math.cos(s*.012)+3*Math.sin(s*.031)+76*smooth((-s-80)/1050)
+
+  // The wooded approach narrows to a shelf. The outer tire loses its
+  // footing at the right-hand stakes. Below them are two uneven rock
+  // faces, broken by an apron of scree. Distances are in runway feet.
+  const shelf=s=>10+(approachWidth(s)-10)*smooth((-s-35)/230)
+  // The remaining turf ends in scallops where the shoulder broke away.
+  // A washout can take a wheel even inside the former line of lamps.
+  const washouts=[[58,22,1.2],[181,43,2.3],[308,29,1.6],[462,40,2.55],
+    [571,31,1.8],[751,44,2.25],[862,23,1.4],[1031,52,2.5],[1170,28,1.8],[1294,34,2.2]]
+  function rim(s){
+    if(s<0 || s>1370)return shelf(s)
+    for(const [center,span,cut] of washouts){
+      if(s<center-span)break
+      if(s>center+span)continue
+      const r=Math.abs(s-center)/span
+      return 10-cut*(1-r*r)*(.9+.09*Math.sin(s*.64)+.08*Math.cos(s*.29))
+    }
+    return 10
+  }
+  function downslope(s,x){
+    if(x<7)return 0
+    const d=x-rim(s)
+    if(d<=0)return 0
+    const fold=2.4*Math.sin(.038*s)+1.3*Math.sin(.079*s)+.7*Math.cos(.16*s)
+    const lower=d+fold*smooth(d/15)
+    return -1.65*lower+1.04*Math.max(0,lower-28)-.74*Math.max(0,lower-48)+
+      .95*Math.max(0,lower-106)
+  }
+
+  // A single set of cross sections drives the visible cliff and contact.
+  // Each vertex is [lateral position, station, height] in runway feet.
+  const wallEnd=3440, wallStep=40
+  function rockWall(){
+    return Array.from({length:1+(wallEnd+3200)/wallStep},(_,i)=>{
+      const s=wallEnd-i*wallStep, x=-cliffEdge(s)
+      const taper=clamp((3460-s)/1510,0,1)
+      const h=(166+34*Math.sin(.0063*s)+7*Math.cos(.033*s)+16*Math.sin(.011*s))*taper
+      return [[x+8,s,0],[x,s,(13+5*Math.cos(.023*s))*taper],
+        [x-10,s,h*.39],[x-25,s,h*.47],[x-42,s,h*.84],[x-62,s,h],
+        [x-155,s,h+(38+20*Math.cos(s*.016))*taper],
+        [x-338,s,h+(227+90*Math.sin(s*.004)+20*Math.cos(s*.024))*taper],
+        [x-660,s,h+(385+95*Math.sin(s*.008)+40*Math.sin(s*.021))*taper],
+        [x-1420,s,h+(628+210*Math.cos(s*.003)+44*Math.sin(s*.011))*taper]]
+    })
+  }
+  function rockLimit(wall,s,h){
+    const index=(wallEnd-s)/wallStep, i=Math.floor(index)
+    if(i<0 || i>=wall.length-1)return -Infinity
+    const a=wall[i], b=wall[i+1], t=index-i
+    let x=a[0][0]+t*(b[0][0]-a[0][0]), y=0
+    for(let k=1;k<a.length;k++){
+      const top=a[k][2]+t*(b[k][2]-a[k][2]), left=a[k][0]+t*(b[k][0]-a[k][0])
+      if(h<=top)return x+(left-x)*Math.max(0,h-y)/(top-y)
+      x=left; y=top
+    }
+    return -Infinity
+  }
+
+  // Precompute the skyline on the upwind side of each clearing. Blend
+  // neighboring stands rather than switching wind on and off at trunks.
+  const spacing=24, first=-3000
+  function canopy(env){
+    const rows=Array.from({length:Math.ceil((env.length+3600)/spacing)},()=>({height:0,fetch:0}))
+    const side=Math.sign(env.cross)
+    for(const t of env.trees){
+      const distance=-side*t.x
+      if(distance<16 || distance>185)continue
+      const i=Math.round((t.s-first)/spacing)
+      for(let j=Math.max(0,i-6); j<=Math.min(rows.length-1,i+6);j++){
+        const crown=t.h*Math.exp(-(((first+j*spacing-t.s)/94)**2)-distance/375)
+        if(crown>rows[j].height)rows[j]={height:crown,fetch:distance}
+      }
+    }
+    return rows
+  }
+  function shelter(env,s,h,x){
+    if(!env.canopy)return 0
+    const index=clamp((s-first)/spacing,0,env.canopy.length-1.001)
+    const i=Math.floor(index), a=env.canopy[i], b=env.canopy[i+1]
+    const attenuation=row=>{
+      const height=row.height
+      const fetch=row.fetch+Math.sign(env.cross)*x
+      return smooth((height-h)/Math.max(14,.65*height))*smooth((height*5-fetch)/95)
+    }
+    const left=attenuation(a)
+    return left+(attenuation(b)-left)*smooth(index-i)
+  }
+
+  // The Notch has eroded depressions in the same height field as the
+  // wheel tracks. The contour changes continuously through the lip.
+  const potholes=[
+    [65,-6,17,3,-.35],[218,-2,14,4,-.56],[367,-4,12,4,-.63],
+    [512,5.4,10,3,-.86],[612,1.2,12,2.6,-.74],[648,-7.4,12,2.5,-.88],
+    [736,-6.6,8,2.45,-.94],[805,-1.9,9,1.65,-.96],[849,7.4,9,2.1,-1.05],
+    [968,2.3,9,1.6,-.91],[1058,7.2,11,2.4,-.98],[1103,-6.7,10,2.9,-1.02],
+    [1190,-1.8,8,2,-.65],[1264,-4,11,3,-.27],[1341,6,10,3,-.5]
+  ].map(([s,x,l,r,h])=>({s,x,l,r,h}))
+  function relief(env,s,x){
+    if(!env.grass || s<0 || s>env.length)return 0
+    // Broad swells carry shorter corrugations. The packed center lane is
+    // smoother than the shoulders and the turf beyond the landing patch.
+    const edge=smooth((Math.abs(x)-5.6)/(env.night?3.5:9))
+    const rough=.12+.68*smooth((s-895)/190)+.78*edge
+    const crown=.048*Math.sin(.052*s+.13*x)+.031*Math.cos(.092*s-.28*x)
+    const ripple=.039*Math.sin(.16*s+.5*x)+.022*Math.cos(.37*s-.76*x)+.012*Math.sin(.65*s+x)
+    let y=(crown+rough*ripple)*(env.night?1:.78)*smooth(s/32)*smooth((env.length-s)/32)
+    if(env.potholes)for(const a of env.potholes){
+      if(Math.abs(s-a.s)>=a.l)continue
+      const u=(s-a.s)/a.l,v=(x-a.x)/a.r, d=u*u+v*v
+      // The tread can drop into the hollow and catch the steeper far
+      // wall. Keep both height and slope continuous at the outer edge.
+      if(d<1)y+=a.h*(1-d)**2*(1-3.65*d*smooth((u+.2)/.66))
+    }
+    return y
+  }
+  // One simulation clock keeps distant cloud flashes and their delayed
+  // thunder together through pauses, retries and demo takeovers.
+  const storm=[
+    {time:3.6,bearing:-.22,delay:2.2},
+    {time:13.3,bearing:.29,delay:1.6},
+    {time:23.8,bearing:-.35,delay:2.5},
+    {time:34,bearing:.21,delay:2}
+  ]
+  function practice(difficulty='easy') {
+    const env={...scenario(),...airports[difficulty],difficulty}
+    if(env.grass){
+      if(env.cliff)env.wall=rockWall()
+      if(env.cloud)env.storm=storm
+      if(env.night)env.potholes=potholes
+      env.trees=forest(env)
+      env.canopy=canopy(env)
+    }
+    return env
+  }
+  function daily(date=new Date()) {
+    const day=date.toISOString().slice(0,10)
+    return {...scenario('daily',Number(day.replaceAll('-','')),3),day}
+  }
+  function wind(start,s,time,h,env,lateral=0) {
+    if(start==='flare')return {cross:0,up:0,head:0,roll:0,burst:0}
+    const station=s
+    s+=runway.aim-env.aim
+    const side=Math.sign(env.cross)
+    let drift=env.cross*KNOT
+    const a=env.phase, t=time+a, g=env.gust, approach=smooth(-s/640)
+    const gust=Math.sin(.91*t+2*a)*.52+Math.sin(1.83*t+a)*.32+Math.sin(3.14*t)*.16
+    const x=(s+2100)/110
+    let cross=side*KNOT*(Math.abs(env.cross)+g*(approach*(1.55*Math.sin(.47*x)-.9*Math.sin(.84*x))+.92*gust))
+    let up=g*(approach*(-2.25*Math.sin(.38*x+a)-.48*Math.sin(.89*x))+
+      smooth(h/55)*(.55*Math.sin(1.53*t)+.35*Math.sin(2.34*t+2*a)))
+    let roll=g*(.94*Math.cos(1.61*t)+.48*Math.cos(3.72*t)) + .005*cross
+    // Air spilling over the mesa and the ridges above the forest.
+    const pulse=(center,span)=>Math.exp(-(((station-center)/span)**2))
+    if(env.mesa){
+      const blast=1.9*pulse(-1490,138)+2.8*pulse(-680,110)+2.1*pulse(62,98)
+      cross+=KNOT*blast
+      up+=.66*blast*smooth(h/40)
+      roll+=.16*blast
+    }
+    if(env.grass){
+      const ridge=pulse(-470,170), clearing=pulse(env.night?350:260,124)
+      const strength=env.night?1:.7
+      cross+=side*strength*KNOT*(2.4*ridge+2.7*clearing)
+      up+=strength*smooth(h/30)*(1.3*ridge-1.65*pulse(-210,130))
+      roll+=side*strength*(2.7*ridge+2.1*clearing)
+    }
+    if(env.storm){
+      // A gust front on the near side of the rain shaft. The strongest
+      // sink comes after breakout, followed by lift over the tall pines.
+      const outflow=pulse(-835,138), rebound=pulse(-565,100)
+      const exposed=smooth(h/45)
+      cross+=side*KNOT*(3.25*outflow-1.55*rebound)
+      up+=exposed*(1.3*pulse(-1100,110)-5.1*outflow+1.85*rebound)
+      roll+=side*exposed*(3.8*outflow-2.9*rebound)
+    }
+    if(env.cliff){
+      // Air climbing from the valley spills over the lip. The strongest
+      // lift is on the exposed right edge. Eddies follow the bends in the
+      // cliff, changing both sink and roll on the way into the cut.
+      const exposed=smooth((station+1050)/850)*smooth(h/33)
+      const windward=Math.exp(-(((lateral-shelf(station))/54)**2))
+      const eddy=Math.sin(.031*station+1.7*t)+.48*Math.sin(.061*station-2.3*t)
+      const strength=exposed*clamp(-cross/(6*KNOT),.25,1.6)
+      up+=strength*(1.65*windward+2.1*eddy)
+      roll-=strength*(1.6*windward+2.8*eddy)
+      // The flow turns upward at the lip. The horizontal component
+      // weakens close to the surface, even across gaps in the trees.
+      const lee=smooth((station+430)/240)*(1-smooth(h/26))*windward
+      drift*=1-.67*lee
+      cross*=1-.67*lee
+      roll*=1-.56*lee
+    }
+    // Dampen turbulence more than steady drift below the local canopy.
+    const shade=shelter(env,station,h,lateral)
+    const steady=drift*(1-.73*shade)
+    cross=steady+(cross-drift)*(1-.92*shade)
+    up*=1-.92*shade
+    roll*=1-.92*shade
+    if(env.difficulty==='easy'){
+      const scale=Math.min(1, (3*5280/3600)/Math.hypot(cross,up))
+      cross*=scale
+      up*=scale
+    }
+    const head=KNOT*(env.head+(env.mode==="practice"?0:g)*(.46*Math.sin(.76*t)+.19*Math.sin(2.3*t)))
+    const burst=Math.hypot((cross-steady)/KNOT,up*.56,roll*.42)
+    return {cross,up,roll,head,burst}
+  }
+  // Heading and air-relative track separate as the assisted rudder aligns
+  // the fuselage in the flare. Lateral motion still depends on bank and wind.
+  function groundVelocity(f) {
+    if(f.contact)return {x:f.sideSpeed,s:f.speed}
+    const speed=f.speed*Math.cos(f.gamma)
+    return {x:speed*Math.sin(f.track*RAD)+f.wind.cross, s:speed*Math.cos(f.track*RAD)-f.wind.head}
+  }
+  // In the contact solver speed is longitudinal groundspeed. Instruments
+  // and the aerodynamic loads must still use the flow over the airframe.
+  function airspeed(f) {
+    return f.contact ? Math.hypot(f.speed+f.wind.head,f.sideSpeed-f.wind.cross) : f.speed
+  }
+  // Carry momentum through a change of wind or a return to flight. The
+  // velocity over the runway is continuous, even as airspeed and AoA change.
+  function relativeMotion(f, v, vertical, w) {
+    const forward=v.s+w.head, right=v.x-w.cross, up=vertical-w.up
+    const horizontal=Math.hypot(forward,right)
+    f.speed=Math.max(1,Math.hypot(horizontal,up))
+    f.track=Math.atan2(right,forward)/RAD
+    f.gamma=Math.atan2(up,horizontal)
+    f.alpha=f.pitch-f.gamma/RAD
+    f.wind=w
+  }
+  const surfaceHeight=(env,s)=>Math.max(0,s)*env.slope
+  const slopeAngle=f=>Math.atan(f.env.slope)/RAD
+  const gear={left:-4.1,right:4.1,nose:0}
+  const wheelbase=65/12
+  const gearPitch=f=>(f.pitch-REST_PITCH-slopeAngle(f))*RAD
+  function tire(f,key){
+    const yaw=f.yaw*RAD, ahead=key==='nose'?wheelbase:0
+    return {s:f.s+ahead*Math.cos(yaw)-gear[key]*Math.sin(yaw),
+      x:f.x+ahead*Math.sin(yaw)+gear[key]*Math.cos(yaw)*Math.cos(f.bank*RAD)}
+  }
+  function heights(f) {
+    const drop=4.1*Math.sin(f.bank*RAD)
+    const dh={left:drop,right:-drop,nose:wheelbase*Math.sin(gearPitch(f))}
+    if(f.env.grass && (f.contact || f.h<5))for(const key of Object.keys(gear)){
+      const {s,x}=tire(f,key)
+      dh[key]-=relief(f.env,s,x)
+    }
+    return dh
+  }
+  // Rise of the ground across a tire-sized footprint, including sideways
+  // travel. The same lip is much harder on a wheel at high speed.
+  function groundRise(f,key){
+    if(!f.env.grass)return 0
+    const {s,x}=tire(f,key),v=groundVelocity(f)
+    const dt=.65/Math.max(10,v.s)
+    return (relief(f.env,s+v.s*dt,x+v.x*dt)-relief(f.env,s-v.s*dt,x-v.x*dt))/(2*dt)
+  }
+  function wheelRate(f,key) {
+    return key==='nose'
+      ? wheelbase*Math.cos(gearPitch(f))*f.pitchRate*RAD
+      : -gear[key]*Math.cos(f.bank*RAD)*f.rollRate*RAD
+  }
+  const firstHeight=f=>-Math.min(...Object.values(heights(f)))
+  const clearance=f=>Math.max(0,(f.contact?f.axle:f.h)-firstHeight(f))
+  // Test the low wingtip and tail against the runway using the wireframe's
+  // dimensions in feet from the mains. Rolling onto one tire lifts the axle.
+  function strike(f) {
+    const bank=Math.abs(f.bank)*RAD, pitch=gearPitch(f)
+    const cb=Math.cos(bank), sb=Math.sin(bank), cp=Math.cos(pitch), sp=Math.sin(pitch)
+    const tip=f.axle+(6.93*cb-18.04*sb)*cp+Math.min(-.99*sp,2.36*sp)
+    const tail=f.axle+(4.52*cb-5.67*sb)*cp-16.1*sp
+    const rudder=f.axle+4.75*cb*cp-17.49*sp
+    if(tip<=0)return 'Wing strike'
+    if(Math.min(tail,rudder)<=0)return 'Tail strike'
+  }
+  // Longitudinal position only. This projects the current descent to
+  // wheel contact without predicting the flare or correcting for drift.
+  function projectedStation(f) {
+    if (f.idle || f.contact || f.ended || f.h <= 0 || f.vz >= 0) return null
+    const speed=groundVelocity(f).s
+    const closing=-f.vz+(f.s<0?f.env.slope*speed:0)
+    if(closing<=0)return null
+    const station=f.s+speed*(f.h+surfaceHeight(f.env,-f.s))/closing
+    return station >= 0 && station <= f.env.length ? station : null
+  }
+  // Handbook Fig 5-1, full flaps. The two ends outside the chart are
+  // continuous estimates for rollout and high-speed excursions.
+  function indicated(kcas) {
+    if(kcas<50)return .8*kcas
+    if(kcas<56)return 40+(kcas-50)*10/6
+    if(kcas<63)return 50+(kcas-56)*10/7
+    if(kcas<81)return 60+(kcas-63)*10/9
+    return kcas-1
+  }
+  // Preserve the incoming airspeed sample at the instant of impact.
+  const kias=f=>indicated(f.contact?.time===f.time ? f.contact.speed : airspeed(f)/KNOT)
+  // Fade the assisted throttle over the last 36 ft before idle. Keep a
+  // little power short of the threshold and never add it back in a float.
+  const approachPower=(s,h)=>Math.max(s<0 ? .12 : 0,smooth((h-runway.idleHeight)/36))
+  function initial(start = 'final', env=scenario()) {
+    const s = env.aim - (start === 'flare' ? 730 : 2950)
+    const air=wind(start,s,0,path(s,env),env)
+    const f = {
+      env, start, s, h:path(s,env), x:env.offset,
+      track:0, sideSpeed:0, axle:0, suspensionRate:0, noseSink:0, rollBank:0, rollOffset:0,
+      wheels:Object.fromEntries(Object.keys(gear).map(key=>[key,{down:false,flex:0,touched:false}])),
+      touches:[], buffet:0,
+      wind: air, yaw: 0, bank: 0, rollRate: 0, pitch: TRIM_PITCH, pitchRate: 0, alpha: TRIM_ALPHA,
+      speed: env.trim, gamma: FINAL, vz: env.trim * Math.sin(FINAL)+air.up,
+      stalled: false, warning: 0, separated: 0, hadStall: false, groundEffect: 0,
+      time: 0, pull: 0, turn: 0, power: 1, idle: false, contact: null,
+      impacts: [], bounces: 0, bounceHeight: 0, outsideTime: 0, unstable: false,
+      rollTime: 0, settledTime: 0, ended: false, reason: '', flareTime: null, roundout: null, balloon: 0, minSpeed: env.trim
+    }
+    f.power=approachPower(s,clearance(f))
+    return f
+  }
+  function missed(f, reason) {
+    f.warning = 0
+    f.ended = true
+    f.reason = reason
+  }
+  // Continue in the replay solver once the right wheel loses support.
+  // No fictitious wheel contact on the empty side of the landing strip.
+  function overEdge(f){
+    if(!f.env.cliff || f.s<0 || f.s>f.env.length)return false
+    const wheel=tire(f,'right')
+    // Match the rollout's outside-main boundary, even while the
+    // airplane is banked and its projected track is slightly narrower.
+    if(Math.max(f.x+gear.right,wheel.x)<=rim(wheel.s))return false
+    f.departure={s:f.s,x:f.x,time:f.time}
+    missed(f,'Over the edge')
+    return true
+  }
+  // Sweep the span and fuselage through the tapered crowns. Work in
+  // runway feet from the main axle, using the same attitude as the replay.
+  function obstacleStrike(f) {
+    const trees=f.env.trees, axle=f.contact?f.axle:f.h
+    if(!trees || (axle>94 && !(f.env.wall && f.x< -16)))return false
+    const roll=f.bank*RAD, pitch=gearPitch(f), yaw=f.yaw*RAD
+    const cb=Math.cos(roll), sb=Math.sin(roll), cp=Math.cos(pitch), sp=Math.sin(pitch)
+    const cy=Math.cos(yaw), sy=Math.sin(yaw)
+    if(f.env.wall && f.x< -16){
+      const check=(along,y,span,part)=>{
+        const up=y*cb-span*sb, right=y*sb+span*cb, fore=along*cp-up*sp
+        const s=f.s+fore*cy-right*sy, h=axle+along*sp+up*cp
+        const x=f.x+fore*sy+right*cy
+        if(x>rockLimit(f.env.wall,s,h))return false
+        f.rockHit={side:-1,part,along,span,y,s}
+        missed(f,'Rock strike')
+        return true
+      }
+      if(check(.7,7,-18,'wing') || check(-15,4.7,-5.7,'tail') ||
+         check(8,3.8,0,'body') || check(0,.63,-4.1,'left'))return true
+    }
+    // Find the closest point on each projected segment. Include the chord
+    // and trunk, so a fast glancing pass cannot slip between sample points.
+    function segment(tree,along,y,z,dx,dz,r,part){
+      const up=y*cb-z*sb, right=y*sb+z*cb
+      const fore=along*cp-up*sp, dFore=dx*cp+dz*sb*sp, dRight=dz*cb
+      const ds=tree.s-f.s-(fore*cy-right*sy), lateral=tree.x-f.x-(fore*sy+right*cy)
+      const a=dFore*cy-dRight*sy, b=dFore*sy+dRight*cy
+      const t=dx||dz?clamp((a*ds+b*lateral)/(a*a+b*b),0,1):0
+      const height=axle+(along+dx*t)*sp+(up-dz*t*sb)*cp
+      const radius=r+Math.max(.55,tree.r*clamp((1-height/tree.h)/.83,0,1))
+      if(height>tree.h+r || (ds-a*t)**2+(lateral-b*t)**2>radius*radius)return false
+      const side=(z+dz*t || tree.x-f.x)<0?-1:1
+      f.treeHit={tree,side,part,along:along+dx*t,span:z+dz*t,y}
+      missed(f,'Tree strike')
+      return true
+    }
+    // Stations increase monotonically. Advance a per-flight cursor so
+    // even dense forest costs only a short slice of trees per physics tick.
+    let index=f.treeIndex??trees.length-1
+    while(index>=0 && trees[index].s<f.s-34)index--
+    f.treeIndex=index
+    for(let i=index;i>=0;i--){
+      const tree=trees[i]
+      if(tree.s>f.s+34)break
+      if(Math.abs(tree.x-f.x)>35 || axle>tree.h+14)continue
+      if(segment(tree, .7,7,-18,0,36,1.45,'wing') ||
+         segment(tree,-5,3.8,0,13,0,1.9,'body') ||
+         segment(tree,-15,4.7,-5.7,0,11.4,1,'tail'))return true
+      if(Math.abs(tree.x-f.x)<20 && axle<tree.h+4){
+        for(const key of ['left','right','nose']){
+          const x=key==='nose'?wheelbase:0
+          if(segment(tree,x,.63,gear[key],0,0,.65,key))return true
+        }
+      }
+    }
+    return false
+  }
+  function wheelEvent(f,key,sink) {
+    const event={key,time:f.time,s:f.s,sink:Math.max(0,sink),speed:groundVelocity(f).s/KNOT}
+    f.touches.push(event)
+    if(key==='nose')f.noseSink=Math.max(f.noseSink,event.sink)
+  }
+  function snag(f,key,rise,closing,compression){
+    if(!f.env.potholes || rise<6 || closing<9 || compression<.012)return false
+    const pos=tire(f,key)
+    const hit=f.env.potholes.find(a=>((pos.s-a.s)/a.l)**2+((pos.x-a.x)/a.r)**2<1)
+    if(!hit)return false
+    // Estimate a short shock load from the closing rate and strut travel.
+    // An unloaded wheel above the lip cannot trigger a failure.
+    const shock=closing*Math.min(1,.45+compression*4)
+    if(shock<(key==='nose'?9:11))return false
+    f.snag={key,hit,shock,speed:f.speed/KNOT,time:f.time}
+    missed(f,'Pothole strike')
+    return true
+  }
+  // Resolve three independent struts. Lift can unload them again.
+  function rollout(f,dt) {
+    f.rollTime+=dt
+    f.wind=wind(f.start,f.s,f.time,0,f.env,f.x)
+
+    const dh=heights(f), loads={}
+    let total=0
+    for(const key of Object.keys(gear)){
+      const leg=f.wheels[key], nose=key==='nose'
+      const compression=clamp(-f.axle-dh[key],0,.65)
+      const rise=groundRise(f,key)
+      const rate=f.suspensionRate+wheelRate(f,key)-rise
+      if(compression>0 && !leg.touched){
+        wheelEvent(f,key,-rate*60)
+        leg.touched=true
+      }
+      leg.down=compression>0
+      leg.flex=compression
+      if(leg.down && snag(f,key,rise,-rate,compression))return
+      // Progressive spring and velocity damping. A tire cannot pull on
+      // the pavement during extension. The nose strut absorbs more energy.
+      const spring=(nose?130:160)*compression*(1+3*compression**2)
+      const damper=(nose?9:4.2)*rate
+      loads[key]=leg.down ? Math.max(0,spring-damper)*2300/f.env.weight : 0
+      total+=loads[key]
+    }
+
+    // Air loads persist during compression and unloading. Drag, tire
+    // friction and braking act on the rolling speed over the pavement.
+    const forward=f.speed+f.wind.head, lateral=f.sideSpeed-f.wind.cross
+    const flow=airspeed(f)
+    const q=(flow/f.env.trim)**2
+    const up=f.suspensionRate+f.speed*f.env.slope-f.wind.up
+    f.alpha=f.pitch-Math.atan2(up,Math.max(25,flow))/RAD
+    f.separated=damp(f.separated,0,3,dt)
+    const {lift,drag}=aero(flow,f.alpha,0,f.separated,f.env.trim)
+    const bank=f.bank*RAD
+    const normal=total+lift*Math.cos(bank)-G
+    f.buffet=damp(f.buffet,normal,6,dt)
+    f.suspensionRate+=dt*normal
+    f.axle+=dt*f.suspensionRate
+    const mains=loads.left+loads.right
+    const moment=(f.pull*72-5-3*(f.alpha-REST_PITCH))*q+7.5*loads.nose-1.45*mains
+    f.pitchRate+=dt*(moment-4.4*f.pitchRate)
+    f.pitch=clamp(f.pitch+dt*f.pitchRate,-6,19)
+    const torque=(f.turn*100+f.wind.roll*2+1.1*f.wind.cross)*q+7.5*(loads.left-loads.right)
+    f.rollRate+=dt*(torque-4.5*f.rollRate)
+    f.bank+=dt*f.rollRate
+
+    // Share available grip between lateral tire scrub and auto braking.
+    const tireSlip=f.sideSpeed-f.speed*Math.sin(f.yaw*RAD)
+    const grip=.58*total
+    const scrub=clamp(7*tireSlip,-grip,grip)
+    const brake=Math.min(.34*mains*smooth((f.rollTime-1.5)/1.5),Math.sqrt(Math.max(0,grip*grip-scrub*scrub)))
+    const slip=f.yaw*RAD-Math.atan2(lateral,Math.max(1,forward))
+    const side=lift*Math.sin(bank)+.26*G*q*Math.sin(slip)
+    f.sideSpeed+=dt*(side-scrub)
+    f.yaw=damp(f.yaw,0,1.6+2*clamp(total/G,0,1),dt)
+    f.speed=Math.max(0,f.speed-dt*(drag+.022*total+brake+G*f.env.slope))
+    f.s+=dt*f.speed
+    f.x+=dt*f.sideSpeed
+    if(obstacleStrike(f))return
+    if(overEdge(f))return
+    f.rollOffset=Math.max(f.rollOffset,Math.abs(f.x))
+    f.rollBank=Math.max(f.rollBank,Math.abs(f.bank))
+    const grounded=f.wheels.left.down && f.wheels.right.down && f.wheels.nose.down
+    f.settledTime=grounded ? f.settledTime+dt : 0
+    const damage=strike(f)
+    if(damage)f.strike=damage
+    // Past the end, keep moving if the airplane can still reach the
+    // tree line. Crossing the boundary can never become a successful stop.
+    const beyond=f.env.grass && f.s+wheelbase>f.env.length
+    if(beyond && (!f.env.night || f.speed<.5 || f.s>f.env.length+100))missed(f,'Overrun')
+    else if(!beyond && (f.s>f.env.length || Math.abs(f.x)>f.env.width/2-4.1))missed(f,'Left the runway')
+    else if(damage)missed(f,damage)
+    else if(f.settledTime>=1 && (f.env.grass ? f.speed<.5 : f.rollTime>=6)){
+      if(f.env.grass)f.speed=f.sideSpeed=0
+      f.ended=true
+    }
+    else if(!total && clearance(f)>(f.env.grass && f.suspensionRate<.45 ? .16 : 1/12)){
+      // Once all three tires clear the surface, carry the real rebound
+      // velocity and attitude into free flight. Ignore suspension chatter.
+      relativeMotion(f,groundVelocity(f),f.suspensionRate+f.speed*f.env.slope,f.wind)
+      f.h=f.axle
+      f.vz=f.suspensionRate
+      f.contact.liftAtRelease=lift*Math.cos(bank)/G
+      f.contact=null
+      f.bounceHeight=Math.max(f.bounceHeight,clearance(f))
+      f.bounces++
+      f.rollTime=f.settledTime=0
+      for(const wheel of Object.values(f.wheels)){
+        wheel.down=wheel.touched=false
+        wheel.flex=0
+      }
+    }
+  }
+  // Fraction of induced drag relieved. Wheel clearance is different from
+  // wing height. Interpolate the approximate handbook trend with a smooth fit.
+  function groundEffect(h) {
+    const ratio = (Math.max(0,h) + WING_HEIGHT) / SPAN
+    return .56 / (1 + (ratio / .218) ** 2.38)
+  }
+  const parasite = 2.04, induced = 1.86
+  const approachThrust = parasite + induced + G * Math.sin(FINAL)
+  function attachedLift(alpha) {
+    // Blend into peak lift with zero slope at the critical angle.
+    const slope=.09, limit=TRIM_ALPHA+(CL_MAX-1)/slope
+    const width=2*(CRITICAL-limit)
+    if(alpha<=CRITICAL-width)return Math.max(-.55,1+slope*(alpha-TRIM_ALPHA))
+    return CL_MAX-slope*Math.max(0,CRITICAL-alpha)**2/(2*width)
+  }
+
+  // Approximate the pneumatic inlet using the wing's angle of attack.
+  // At the current lift demand, Vstall / V = sqrt(CL / CLmax). The margin
+  // shrinks under load even above the usual approach-to-stall speed.
+  function stallWarning(f) {
+    if (f.stalled) return 1
+    const ratio = Math.sqrt(Math.max(0, attachedLift(f.alpha)) / CL_MAX)
+    const margin = f.speed / KNOT * (1 - ratio)
+    // A small dead band keeps the horn from chattering near onset.
+    if (margin > (f.warning ? 6.8 : 6.2)) return 0
+    return .42 + .58 * smooth((6.2 - margin) / 3)
+  }
+  function aero(speed, alpha, height, separation, trim=TRIM) {
+    const q = (speed / trim) ** 2
+    const relief = groundEffect(height)
+    const attached = attachedLift(alpha)
+    const cl = attached * (1 + .19 * relief) * (1 - .64 * separation)
+    const lift = G * Math.cos(FINAL) * q * cl
+    const drag = q * (parasite + induced * cl * cl * (1 - relief) + 12 * separation)
+    return { lift, drag, relief }
+  }
+  function impact(f, sink) {
+    const dh=heights(f), v=groundVelocity(f)
+    const low=Math.min(...Object.values(dh))
+    const keys=Object.keys(dh).filter(k=>dh[k]-low<.004)
+    const rises=keys.map(k=>groundRise(f,k))
+    const rates=keys.map((k,i)=>Math.max(0,sink+60*(rises[i]-wheelRate(f,k))))
+    keys.forEach((key,i)=>wheelEvent(f,key,rates[i]))
+    f.axle=-low
+    const c = {
+      sink: Math.max(...rates), first:keys, lateral:v.x, pitch:f.pitch-slopeAngle(f), bank:f.bank, drift:f.yaw, cross:f.wind.cross/KNOT,
+      speed:f.speed/KNOT, x:f.x, s:f.s, time:f.time, stalled:f.stalled
+    }
+    f.impacts.push(c)
+    f.h = f.warning = f.power = 0
+    const damage=strike(f)
+    if(damage)f.strike=damage
+    const excessive=c.sink>900 || c.pitch < REST_PITCH-7
+    if (f.stalled && excessive) missed(f, 'Stall at impact')
+    else if (f.s < 0) missed(f, 'Short of the runway')
+    else if (f.s > f.env.length) missed(f, 'Beyond the runway')
+    else if (Math.abs(f.x) > f.env.width / 2 - 4.1) missed(f, 'Off the runway')
+    else if (damage) missed(f, damage)
+    else if (excessive) missed(f, 'Excessive impact')
+    if(!f.reason || f.reason==='Excessive impact'){
+      keys.some((key,i)=>snag(f,key,rises[i],rates[i]/60,rates[i]/60/120))
+    }
+    f.contact = c
+    f.stalled = false
+    f.vz = f.gamma = 0
+    f.speed = Math.max(0,v.s)
+    f.sideSpeed=v.x
+    f.suspensionRate=-sink/60
+    for(const key of keys)f.wheels[key].touched=true
+  }
+  function advance(f, input, dt) {
+    if (f.ended) return
+    f.time += dt
+    f.pull = damp(f.pull, clamp(input.pull, -1, 1), 13, dt)
+    f.turn = damp(f.turn, clamp(input.turn, -1, 1), 13, dt)
+    if (f.contact) return rollout(f, dt)
+
+    const w=wind(f.start,f.s,f.time,f.h,f.env,f.x)
+    relativeMotion(f,groundVelocity(f),f.speed*Math.sin(f.gamma)+f.wind.up,w)
+    // Elevator moment fights the airplane's tendency to return to trimmed AoA.
+    // No speed governor. Pulling trades kinetic energy for height and drag.
+    const q = (f.speed / f.env.trim) ** 2
+    // Aileron deflection commands a roll rate. Centering the yoke no
+    // longer snaps the wings level. Countersteer to stop the bank.
+    const rollCommand = (32*f.turn - .22*f.bank + f.wind.roll) * Math.sqrt(q)
+    f.rollRate = damp(f.rollRate, rollCommand, 5.4, dt)
+    f.bank = clamp(f.bank + f.rollRate*dt, -35, 35)
+    const alpha = f.pitch - f.gamma / RAD
+    // Give forward pressure more authority through mid travel. Below
+    // trim, let the descent steepen instead of rapidly leveling the nose.
+    // The speed change still comes from gravity, thrust and drag below.
+    const push = Math.max(0, -f.pull)
+    const pitchError = f.pitch - TRIM_PITCH
+    const elevator = 19.5 * f.pull - 5 * push * (1 - push)
+    const moment = elevator - (alpha - TRIM_ALPHA) - (pitchError < 0 ? .19 : .32) * pitchError
+    const response = q * (2300/f.env.weight) * (1 + .48 * smooth(push * 5))
+    const accel = 12 * response * moment - 6 * Math.sqrt(response) * f.pitchRate - 75 * f.separated
+    f.pitchRate = clamp(f.pitchRate + accel * dt, -30, 24)
+    f.pitch = clamp(f.pitch + f.pitchRate * dt, -26, 25)
+    f.alpha = f.pitch - f.gamma / RAD
+    // Hysteresis keeps flow separated until the angle has actually decreased.
+    if (f.alpha >= CRITICAL) f.stalled = f.hadStall = true
+    if (f.alpha < CRITICAL - 3.2) f.stalled = false
+    f.warning = stallWarning(f)
+    f.separated = damp(f.separated, f.stalled ? 1 : 0, f.stalled ? 6 : 3, dt)
+    // Allow time to correct the initial offset. Grade the last part of
+    // final as well as the instant power comes off. Brief gusts are OK.
+    const height=clearance(f)
+    if (!f.idle && f.s >= f.env.aim-2200) {
+      const error = Math.abs(path(f.s,f.env)-f.h)
+      const speedError = Math.abs((f.speed-f.env.trim)/KNOT)
+      if (error>9 || Math.abs(f.x)>24 || Math.abs(f.bank)>9 || speedError>6) f.outsideTime += dt
+      if (f.s >= 0 && height < runway.idleHeight) {
+        f.idle = true
+        f.unstable = f.outsideTime>2 || Math.abs(f.x)>18 || Math.abs(f.bank)>5 ||
+          Math.abs(f.yaw)>3 || speedError>5 || f.vz < -9 || f.vz > -2 || error>10
+      }
+    }
+    if (f.h < runway.roundoutHeight && f.s >= 0 && f.roundout === null) f.roundout = f.time
+    if (f.flareTime === null && !f.impacts.length && f.pitch > TRIM_PITCH + 1.5 && f.pull>.04 && f.idle) f.flareTime = f.time
+
+    const {lift,drag,relief}=aero(f.speed,f.alpha,f.h,f.separated,f.env.trim)
+    f.groundEffect=relief
+    const bank = f.bank * RAD
+    f.power = f.idle ? 0 : Math.min(f.power,approachPower(f.s,height))
+    const thrust = f.power * approachThrust
+    const oldH=f.h, oldV=f.vz
+    const normal=lift * Math.cos(bank) - G * Math.cos(f.gamma)
+    // The assisted rudder brings the nose around in the flare. The resulting
+    // slip produces a side force and drag, not an instantaneous change of track.
+    const slip=Math.sin((f.yaw-f.track)*RAD)
+    const side=.26*G*q*slip
+    const along=thrust - drag - side*slip - G * Math.sin(f.gamma)
+    f.gamma += dt * normal / f.speed
+    f.speed = Math.max(1, f.speed + dt * along)
+    f.minSpeed=Math.min(f.minSpeed,f.speed)
+    f.buffet=damp(f.buffet,normal,5,dt)
+    const forward=f.speed*Math.cos(f.gamma)
+    f.track+=dt*(lift*Math.sin(bank)+side)/(RAD*Math.max(1,forward))
+    const v=groundVelocity(f)
+    const correction=smooth((42-f.h)/37)*Math.atan2(w.cross,forward)/RAD
+    f.yaw=damp(f.yaw,f.track+correction-.032*f.rollRate,4,dt)
+    f.vz=f.speed*Math.sin(f.gamma)+w.up-(f.s>=0?f.env.slope*v.s:0)
+    f.h+=.5*(oldV+f.vz)*dt
+    const floor=firstHeight(f)
+    if (f.bounces) f.bounceHeight = Math.max(f.bounceHeight, f.h-floor)
+    else if (f.idle && f.vz > 0) f.balloon += f.vz * dt
+    const portion=f.h<=floor && oldH>f.h?clamp((oldH-floor)/(oldH-f.h),0,1):1
+    f.s += v.s * dt * portion
+    f.x += v.x * dt * portion
+    if(obstacleStrike(f))return
+    if (f.h <= floor) {
+      if(overEdge(f))return
+      impact(f, -(oldV + (f.vz - oldV)*portion) * 60)
+    } else if (Math.abs(f.x) > 340 || Math.abs(f.yaw) > 35 ||
+               f.s > f.env.length+(f.env.night?100:0) || f.time > 56) {
+      missed(f, 'Approach discontinued')
+    }
+  }
+
+  // A soft first wheel can conceal a heavy second main during rollout.
+  function mainSink(f) {
+    return f.touches.reduce((peak,t)=>t.key==='nose'?peak:Math.max(peak,t.sink),0)
+  }
+  // These are challenge rules, not aircraft limits or certification standards.
+  function hardestImpact(f) {
+    return f.impacts.reduce((worst,c) => !worst || c.sink > worst.sink ? c : worst, f.contact)
+  }
+  // [letter, minimum points, maximum landing cost]. A+ has its own
+  // precision checks. Lower cost means a softer, better aligned arrival.
+  const bands=[
+    ['A+',950,-1],['A',900,65],['A-',850,92],
+    ['B+',800,115],['B',750,140],['B-',700,165],
+    ['C+',600,205],['C',500,245],['C-',400,285],
+    ['D+',335,330],['D',265,400],['D-',200,Infinity]
+  ]
+  function scoreLetter(points){
+    return bands.find(([,floor])=>points>=floor)?.[0] || 'F'
+  }
+  function grade(f) {
+    const c = hardestImpact(f)
+    const failure=f.reason || (f.impacts.some(hit=>hit.stalled) && 'Stall at impact')
+    if (failure) {
+      const feedback = {
+        'Over the edge':'The right main wheel went past the edge of the shelf. Follow the stakes and line up with the worn tracks before touchdown.',
+        'Rock strike':'You hit the mountainside. Watch the left wingtip as the rock wall bends toward the strip.',
+        'Tree strike':f.treeHit?.tree.s<0?'You clipped the canopy before the clearing. Watch the treetops under the nose as you cross the last stand.':'The trees caught the airplane. Watch for drift through the entire rollout.',
+        'Pothole strike':'A wheel caught the far lip of a pothole. Look for the dark hollows and check the wheel tracks in replay.',
+        'Tail strike':'The nose rose too far. Try less back pressure during the flare and rollout.',
+        'Wing strike':'Too much bank at contact. Correct drift earlier and level the wings before the flare.',
+        'Stall at impact':'The wing stalled and the descent steepened. Try a smaller, more gradual pull and watch how much speed you trade for height.',
+        'Short of the runway':'You touched down before the threshold. Pushing the yoke forward steepened the descent. Try staying closer to the starting attitude.',
+        'Excessive impact':'The descent was too steep at contact. Aim for a smooth transition without climbing away from the surface.',
+        'Overrun':'You ran out of grass before the airplane stopped. Touch down earlier and watch your speed in the flare.',
+        'Off the runway':'Your wheels missed the strip. Correct the drift earlier and level the wings.',
+        'Left the runway':'You ran out of room during rollout. Check both touchdown location and alignment.',
+        'Beyond the runway':'The airplane floated past the runway. Try a smaller pull.',
+        'Approach discontinued':'The runway is out of reach. Try smaller corrections to keep the centerline in view.'
+      }
+      return { letter: c||f.treeHit||f.rockHit||f.departure?'F':'—', title:failure, text:feedback[failure] }
+    }
+    if (f.bounces) {
+      const high = f.bounceHeight>4
+      const severe = high || c.sink>480 || c.pitch<REST_PITCH || f.bounces>1 || f.rollBank>11
+      const first=f.impacts[0]
+      const text=first.liftAtRelease>=1
+        ? 'The wings were still making enough lift to unload the wheels. Check your speed and back pressure around the first touchdown.'
+        : 'Watch how the gear compressed at contact and the airplane rose again. Check your sink rate and pitch in the replay.'
+      return {letter:severe?'F':'D', title:f.bounces>1?'Repeated bounces':high?'Severe bounce':'Bounced landing',
+        text:text+' A severe bounce calls for a go-around.'}
+    }
+    if (f.rollBank>11) {
+      return {letter:'F', title:'Excessive bank on rollout',
+        text:'The airplane rolled too far onto one main wheel. Check the replay for the moment the opposite wing began to rise.'}
+    }
+    const bank=Math.abs(c.bank), heading=Math.abs(c.drift), offset=Math.abs(c.x)
+    const sideways=Math.abs(c.lateral)
+    const sink=Math.max(c.sink,mainSink(f))
+    const badRoll=f.rollOffset>15 || f.rollBank>5 || f.noseSink>55 || !f.wheels.nose.touched
+    // A small bank into a crosswind allows upwind-main-first contact.
+    // A downwind bank earns no allowance. Drift limits still apply.
+    const bankLimit=c.bank*c.cross<0 ? Math.min(3,1+.2*Math.abs(c.cross)) : 1
+    const aligned=bank<=bankLimit && heading<=.65 && offset<=4 && sideways<=1.2
+    const cleanRoll=f.rollOffset<=7 && f.rollBank<3 && f.noseSink<=25 && f.wheels.nose.touched
+    const weightFactor=f.env.trim/TRIM
+    // Grade on equivalent calibrated speed after correcting for weight.
+    // The practice band corresponds to 44–51 indicated knots.
+    const equivalent=c.speed/weightFactor
+    // Grade in the same touchdown window relative to each glide path.
+    const station=c.s+runway.aim-f.env.aim
+    const excellent=aligned && cleanRoll && sink<=40 && station>=900 && station<=1250 &&
+      c.pitch>=6 && c.pitch<=9.5 && equivalent>=52.4 && equivalent<=56.7 && f.balloon<.5 && !f.hadStall && !f.unstable
+    const tooFast=equivalent>59, flat=c.pitch<4.5
+    const penalty=Math.max(0,bank-bankLimit)*12 + Math.max(0,heading-.65)*26 +
+      Math.max(0,offset-4)*2 + Math.max(0,Math.abs(station-1100)-300)*.17 +
+      Math.max(0,equivalent-56.7)*13 + Math.max(0,52.4-equivalent)*16 +
+      Math.max(0,sideways-1.2)*30 + Math.max(0,f.rollOffset-7)*2 + Math.max(0,f.noseSink-25)*1.3 +
+      Math.max(0,5-c.pitch)*30 + Math.max(0,c.pitch-9.5)*22 + f.balloon*7
+    const unsafe=f.hadStall || c.first.includes('nose') || sideways>6 || c.pitch<REST_PITCH || bank>7 || heading>5 || offset>48 || station>2500
+    const cost=Math.max(sink+penalty,unsafe?331:badRoll||f.unstable?116:0)
+    const letter=excellent?'A+':bands.find(([,,limit])=>cost<=limit)[0]
+    let title='Smooth landing', text='Good timing. Check the replay to see where you started the flare.'
+    if(excellent) {
+      title='Precision landing'
+      text='You settled gently, on speed and close to the centerline, with the wings level and the nose up.'
+    } else if(f.hadStall) {
+      title='Stall on final'
+      text='You regained lift before touchdown, but the approach included a stall. Try smaller pitch changes.'
+    } else if(badRoll || f.noseSink>25) {
+      title='Check the rollout'
+      text=f.rollOffset>15 || f.rollBank>5?'Watch lateral drift through touchdown and keep the wings under control as the wheels take the load.'
+        :'Lower the nose gradually as speed falls. Keep using the yoke after the mains touch.'
+    } else if(f.balloon>2 || equivalent<48) {
+      title='Too much pull'
+      text='The plane traded speed for height and then sank. Try easing back more gradually as the runway comes up.'
+    } else if(c.pitch<REST_PITCH || c.first.includes('nose')) {
+      title='Nose low'
+      text=f.flareTime===null?'The nose stayed low. Start a small, gradual pull a little earlier in the flare.'
+        :'The airplane was still descending quickly. Try increasing back pressure smoothly through the last few feet.'
+    } else if(sideways>2 || heading>1.5 || bank>3 || offset>12) {
+      title='Check alignment'
+      text='Finish the correction sooner. Level the wings and look for any remaining sideways drift.'
+    } else if(station>1400 || station<800) {
+      title=station>1400?'Long landing':'Early touchdown'
+      text='Look for the paired white markers about '+(f.env.aim+170).toLocaleString('en-US')+' ft past the threshold.'
+    } else if(tooFast || flat) {
+      title=flat?'Nearly flat':'Fast touchdown'
+      text='Ease the nose up a little more through the flare. Watch the airspeed as you hold the plane just above the runway.'
+    } else if(sink>92) {
+      title=sink>165?'Firm touchdown':'Good landing'
+      text='Try a touch more back pressure in the last few feet to soften contact.'
+    } else if(!cleanRoll) {
+      text='The main wheels settled softly. Refine the nosewheel contact and track the centerline through rollout.'
+    } else if(!aligned) {
+      text='Soft contact. For an A+, refine the lineup and finish with wings level.'
+    } else if(f.unstable) {
+      title='Unstable approach'
+      text='A smooth touchdown is only part of the grade. Settle the speed, descent and alignment before power comes off.'
+    } else if(sink>40) {
+      text='You were close. An A+ takes a touchdown at 40 ft/min or less, plus precise speed, position and attitude.'
+    } else {
+      text='Soft contact. Check your touchdown speed, pitch and position against the A+ targets.'
+    }
+    return {letter,title,text}
+  }
+  // Letter bands keep a lower grade from outranking a higher one.
+  function score(f) {
+    const result=grade(f), c=hardestImpact(f)
+    const index=bands.findIndex(([letter])=>letter===result.letter)
+    if(index<0 || !c)return 0
+    const floor=bands[index][1],ceiling=index?bands[index-1][1]-1:1000
+    const deductions=Math.max(mainSink(f),c.sink)*.48 + Math.abs(c.x)*2 + Math.abs(c.s-(f.env.aim+250))*.065 +
+      Math.abs(c.speed*TRIM/f.env.trim-54)*3 + Math.abs(c.bank)*4 +
+      Math.abs(c.lateral)*6 + Math.abs(c.pitch-7.5)*3 + f.rollOffset + f.noseSink*.14 + 60*f.bounces
+    return Math.round(floor+(ceiling-floor)*Math.exp(-deductions/150))
+  }
+  // The demonstration flies the same model as a player, with a gradual pull.
+  function demo(f) {
+    const track = groundVelocity(f)
+    if(f.contact)return {pull:clamp(.25*(1-f.rollTime/8),0,.25),turn:-f.wind.cross*.018}
+    const windBank=-.1*f.wind.cross*smooth((42-f.h)/37)
+    const bank = clamp(windBank-.25*f.x - 1.7*track.x,-12,12)
+    // Hold a little right aileron into the valley wind as the demo
+    // crosses the last stand of pines.
+    const correction=f.env.cliff && f.start==='final'?.006*clamp((f.s+1150)/350,0,1):0
+    const turn = clamp((2.6*(bank-f.bank) + .22*f.bank-f.wind.roll)/32+correction,-1,1)
+    const glide = .004*(path(f.s,f.env)-f.h) - .034*(f.vz-track.s*Math.tan(FINAL))
+    // Feed in back pressure as thrust falls, then make a progressive flare.
+    const trimPull=f.env.storm && f.start==='final'?.068:.073
+    let pull = trimPull*(1-f.power) + (f.idle ? 0 : clamp(glide,-.13,.17))
+    if (f.roundout!==null) {
+      const elapsed=f.time-f.roundout
+      const flare=f.start==='flare' ? (f.env.night?.131:.14)
+        : ({easy:.156,medium:.141,hard:.185,impossible:.148}[f.env.difficulty]??.165)
+      pull=clamp(flare+.052*elapsed,0,.75)
+    }
+    return {turn,pull}
+  }
+  // Direct forward travel, finer control when pulling back in the flare.
+  function yoke(dx,dy,travel) {
+    function curve(delta,dead,linear=false) {
+      const deflection=clamp((Math.abs(delta)/travel-dead)/(1-dead),0,1)
+      return Math.sign(delta)*deflection*(linear ? 1 : .32+.68*deflection)
+    }
+    return {pull:curve(dy,.015,dy<0),turn:curve(dx,.05)}
+  }
+  const api = { indicated, kias, REST_PITCH, TRIM, CRITICAL, scenario, airports, practice, daily, score, scoreLetter, surfaceHeight, firstHeight, clearance, airspeed, initial, advance, grade, demo, yoke, aero, groundEffect, path, groundVelocity, projectedStation, hardestImpact, mainSink, clamp, KNOT, runway, wheelbase, relief, wind, cliffEdge, rockLimit, rim, downslope, dt: 1 / 120 }
+  if (typeof module !== 'undefined') module.exports = api
+  else root.Landing = api
+})(globalThis)

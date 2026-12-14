@@ -90,7 +90,7 @@ function finishHome(p){
   p.insertAdjacentHTML("beforeend",`<section class="home-practice"><div class="list-head"><h2>Practice</h2><a href="#/tools">All tools →</a></div>
     <div class="home-options">
       ${card("#/flight","route","Flight Lab",count ? `${count} of ${phases.length} decisions · ${count===phases.length?"Review your flight":"Pick up where you left off"}`:"Work through six decisions on one circuit.")}
-      ${card("./radio/","tower","Radio trainer","Talk to Ground, Tower or local traffic.")}
+      ${card("./radio/","tower","Radio Trainer","Talk to Ground, Tower or local traffic.")}
       ${card("#/ktest","test","Practice test","60 FAA-style questions in two hours.")}
     </div></section>${foot()}`);
 }

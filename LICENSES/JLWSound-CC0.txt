@@ -1,0 +1,9 @@
+Small plane (Cessna) engine start, idle, and takeoff.
+JLWSound, Freesound
+https://freesound.org/people/JLWSound/sounds/322321/
+Creative Commons Zero (CC0 1.0 Universal)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Two short excerpts from a Cessna 172E cockpit recording were trimmed,
+equalized, downmixed, resampled to 16 kHz, level matched, and crossfaded
+into the approach and idle loops in engine-samples.js.

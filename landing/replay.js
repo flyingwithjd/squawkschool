@@ -1,0 +1,669 @@
+// Record the actual trajectory, including dynamics after the mains touch.
+// Navigation and scrubbing never advance or modify the live simulation.
+const LandingReplay=(()=>{
+  'use strict'
+  const Landing=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
+  const field=typeof module!=='undefined'?require('./airfield.js'):Airfield
+  const damageModel=typeof module!=='undefined'?require('./damage.js'):LandingDamage
+  const {clamp, REST_PITCH}=Landing
+  const D=Math.PI/180
+  // A rear three-quarter angle keeps the runway and side profile in view.
+  const defaultView={az:54,el:5.5}
+  const legs={left:'Left main',right:'Right main',nose:'Nosewheel'}
+  function record(history,f) {
+    const last=history.at(-1)
+    if(last && !f.ended && f.time-last.time<1/40-1e-6 && last.hits===f.touches.length &&
+      last.bounces===f.bounces && last.idle===f.idle && last.stall===f.stalled)return
+    history.push({time:f.time,s:f.s,x:f.x,h:f.contact?f.axle:f.h,clearance:Landing.clearance(f),bank:f.bank,pitch:f.pitch,yaw:f.yaw,
+      pull:f.pull,turn:f.turn,kt:Landing.kias(f),vs:f.vz*60,track:f.track,
+      left:f.wheels.left.flex,right:f.wheels.right.flex,nose:f.wheels.nose.flex,
+      hits:f.touches.length,bounces:f.bounces,stall:f.stalled,idle:f.idle})
+  }
+  function events(f,history) {
+    const list=[]
+    function add(label,time) { if(time!=null)list.push({label,time}) }
+    add('Idle',history.find(p=>p.idle)?.time)
+    add('Flare',f.flareTime)
+    add('Stall',history.find(p=>p.stall)?.time)
+    for(let i=0;i<f.touches.length;i++){
+      const hit=f.touches[i], next=f.touches[i+1]
+      if(hit.key!=='nose' && next?.time===hit.time && next.key!=='nose'){
+        add('Both mains',hit.time)
+        i++
+      }else add(legs[hit.key],hit.time)
+    }
+    for(let i=0;i<f.bounces;i++){
+      const arc=history.filter(p=>p.time>=f.impacts[i].time && p.time<(f.impacts[i+1]?.time??Infinity))
+      const peak=arc.reduce((a,b)=>!a||a.clearance<b.clearance?b:a,null)
+      if(peak)add('Bounce '+(i+1),peak.time)
+    }
+    if(f.balloon>.5) {
+      const rising=history.find(p=>p.idle && !p.hits && p.vs>15)
+      if(rising)add('Balloon',rising.time)
+    }
+    return list.sort((a,b)=>a.time-b.time)
+  }
+  // A reference glide and curved roundout ending 250 ft past the glide intercept.
+  // Reference heights are measured above local pavement at the same distance.
+  function reference(s,env=Landing.runway) {
+    s+=Landing.runway.aim-env.aim
+    const m=Math.tan(3*D)
+    return s<600 ? (850-s)*m : m*Math.max(0,1100-s)**2/1000
+  }
+  function trace(points,end,env) {
+    const a=points[0], b=points.at(-1)
+    const x=p=>1000*(p.time-a.time)/(end-a.time||1)
+    const scale=76/Math.max(10,reference(a.s,env),...points.map(p=>p.clearance))
+    const path=height=>points.map(p=>x(p).toFixed(2)+','+(88-scale*Math.max(0,height(p))).toFixed(2)).join(' ')
+    return '<svg class="trace" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Your height in gold against a dashed reference glide at the same runway distance">'+
+      '<path d="M0 88H1000" stroke="#435367"/><path d="M0 38H1000" stroke="#26384c"/>'+
+      (end>b.time?'<rect x="'+x(b)+'" width="'+(1000-x(b))+'" height="100" fill="#ffaf431b"/>'+
+        '<path d="M'+x(b)+' 0v100" stroke="#ffbf56" stroke-dasharray="3 3"/>':'')+
+      '<polyline points="'+path(p=>p.clearance)+'" stroke="#ffbe52" fill="none"/>'+
+      '<polyline points="'+path(p=>reference(p.s,env))+'" stroke="#bcd8f4" stroke-dasharray="4 5" fill="none"/></svg>'
+  }
+  function sample(points,time) {
+    let lo=0,hi=points.length-1
+    while(hi-lo>1){
+      const mid=(hi+lo)>>1
+      if(points[mid].time<=time)lo=mid
+      else hi=mid
+    }
+    const a=points[lo], b=points[hi], mix=clamp((time-a.time)/(b.time-a.time||1),0,1)
+    if(mix>=1)return b
+    const p={...a}
+    for(const key of Object.keys(a)){
+      if(typeof a[key]==='number' && key!=='hits' && key!=='bounces')p[key]+=(b[key]-a[key])*mix
+    }
+    return p
+  }
+
+  // Surface depth is independent of device pixel ratio. Keep the original
+  // wires as vector paths, fading strokes which sit behind the airframe.
+  function depthMask() {
+    const W=512, H=448, unit=10
+    const depth=new Float32Array(W*H)
+    const meshes=window.SkyhawkShell.map(mesh=>({...mesh,xyz:new Float32Array(mesh.points.length)}))
+    function face(v,a,b,c) {
+      const x=v[a],y=v[a+1],z=v[a+2]
+      const bx=v[b]-x,by=v[b+1]-y,cx=v[c]-x,cy=v[c+1]-y
+      const det=bx*cy-cx*by
+      if(Math.abs(det)<.001)return
+      const x0=Math.max(0,Math.ceil(x+Math.min(0,bx,cx))),x1=Math.min(W-1,x+Math.max(0,bx,cx))
+      const y0=Math.max(0,Math.ceil(y+Math.min(0,by,cy))),y1=Math.min(H-1,y+Math.max(0,by,cy))
+      for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){
+        const s=((i-x)*cy-(j-y)*cx)/det
+        const t=((j-y)*bx-(i-x)*by)/det
+        if(s<0||t<0||s+t>1)continue
+        const pos=j*W+i
+        depth[pos]=Math.max(depth[pos],z+s*(v[b+2]-z)+t*(v[c+2]-z))
+      }
+    }
+    function hidden(u,v,z){
+      const x=Math.round(W/2+u*unit),y=Math.round(H/2+v*unit)
+      return x>=0 && x<W && y>=0 && y<H && depth[y*W+x]>z+.006
+    }
+    function build(transform,outline,surfaces=meshes){
+      depth.fill(0)
+      for(const {points,xyz:v,indices,steps,rows,project=transform,culled} of surfaces){
+        if(culled)continue
+        for(let i=0;i<points.length;i+=3){
+          project(points[i]/1000,points[i+1]/1000,points[i+2]/1000,v,i)
+          v[i]=W/2+unit*v[i]
+          v[i+1]=H/2+unit*v[i+1]
+        }
+        if(!steps){
+          if(indices)for(let i=0;i<indices.length;i+=3)face(v,3*indices[i],3*indices[i+1],3*indices[i+2])
+          else for(let i=0;i<v.length;i+=9)face(v,i,i+3,i+6)
+          continue
+        }
+        // Follow edges where adjacent fuselage panels turn out of view.
+        // This closes the sloped roof behind the rear glass at any attitude.
+        const stride=steps*3
+        const winding=(a,b,c)=>(v[b]-v[a])*(v[c+1]-v[a+1])-(v[c]-v[a])*(v[b+1]-v[a+1])
+        function edge(a,b){
+          outline.moveTo((v[a]-W/2)/unit,(v[a+1]-H/2)/unit)
+          outline.lineTo((v[b]-W/2)/unit,(v[b+1]-H/2)/unit)
+        }
+        for(let row=0;row<rows-1;row++)for(let j=0;j<steps;j++){
+          const a=row*stride+j*3,b=row*stride+(j+1)%steps*3,c=a+stride,d=b+stride
+          face(v,a,b,d);face(v,a,d,c)
+          const prev=row*stride+(j+steps-1)%steps*3
+          if(winding(a,d,c)*winding(prev,a,c)<0)edge(a,c)
+          if(row && winding(a,b,d)*winding(a-stride,b,a)<0)edge(a,b)
+          if(winding(a,b,d)*winding(a,d,c)<0)edge(a,d)
+        }
+      }
+    }
+    return {build,hidden}
+  }
+
+  // Orbit the aircraft in the runway frame. The camera follows translation
+  // but does not bank or pitch with the plane.
+  function renderer(canvas,f,points,damage=damageModel.assess(f)) {
+    const mask=depthMask(), c=canvas.getContext('2d')
+    const markings=field.markings(f.env.width,f.env.length,f.env)
+    const distance=100
+    let az,el,ca,sa,ce,se
+    const wires=Object.entries(window.SkyhawkLines).map(([name,[pts,delta]])=>({
+      name,pts,delta,coords:new Float32Array(pts.length),
+      gold:['elevator','trimtab','rudder','ailerons','flaps','propeller'].includes(name)
+    }))
+    function project(x,y,z,out,i){
+      const along=(x+4)*sa-z*ca
+      const depth=1+(along*ce-(y-4)*se)/distance
+      const u=(x+4)*ca+z*sa, v=-along*se-(y-4)*ce
+      if(!out)return [u,v,depth]
+      out[i]=u/depth
+      out[i+1]=v/depth
+      out[i+2]=1/depth
+    }
+    function attitude(p,output=project){
+      const pitch=D*(p.pitch-REST_PITCH), bank=D*p.bank, yaw=D*p.yaw
+      const cp=Math.cos(pitch),sp=Math.sin(pitch),cb=Math.cos(bank),sb=Math.sin(bank),cy=Math.cos(yaw),sy=Math.sin(yaw)
+      return function transform(x,y,z,out,i){
+        const up=y*cb-z*sb,right=y*sb+z*cb
+        const long=cp*x-sp*up,alt=sp*x+cp*up
+        output(long*cy-right*sy,alt,long*sy+right*cy,out,i)
+      }
+    }
+
+    // Fit one camera to the whole clip. Per-frame silhouette bounds track
+    // the prop tips during the flare and move even a stationary aircraft.
+    // Project eight corners per component, including all control travel and
+    // the propeller's swept disc. No dependence on frame rate or scrub order.
+    const hub=4.12
+    const corners=[]
+    for(const {name,pts,delta} of wires){
+      const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity]
+      let radius=0
+      for(let i=0;i<pts.length;i+=3){
+        for(let j=0;j<3;j++){
+          const v=pts[i+j]*.001, travel=delta?Math.abs(delta[i+j])*.001:0
+          lo[j]=Math.min(lo[j],v-travel)
+          hi[j]=Math.max(hi[j],v+travel)
+        }
+        if(name==='propeller')radius=Math.max(radius,Math.hypot(pts[i+1]*.001-hub,pts[i+2]*.001))
+      }
+      if(radius){
+        lo[1]=hub-radius; hi[1]=hub+radius
+        lo[2]=-radius; hi[2]=radius
+      }
+      for(const x of [lo[0],hi[0]])for(const y of [lo[1],hi[1]])for(const z of [lo[2],hi[2]])corners.push([x,y,z])
+    }
+    // Cache the full clip's 3D bounds once. Only an orbit changes their
+    // projection, so spinning blades and playback cannot shake the camera.
+    const bounds=new Float32Array(points.length*corners.length*3)
+    let cursor=0
+    function include(x,y,z){
+      bounds[cursor++]=x;bounds[cursor++]=y;bounds[cursor++]=z
+    }
+    for(const point of points){
+      const transform=attitude(point,include)
+      for(const [x,y,z] of corners)transform(x,y,z)
+    }
+    let xmin,xmax,ymin,ymax
+    function aim(view){
+      az=view.az;el=view.el
+      ca=Math.cos(az*D);sa=Math.sin(az*D)
+      ce=Math.cos(el*D);se=Math.sin(el*D)
+      xmin=ymin=Infinity;xmax=ymax=-Infinity
+      const projected=[0,0,0]
+      for(let i=0;i<bounds.length;i+=3){
+        project(bounds[i],bounds[i+1],bounds[i+2],projected,0)
+        xmin=Math.min(xmin,projected[0]);xmax=Math.max(xmax,projected[0])
+        ymin=Math.min(ymin,projected[1]);ymax=Math.max(ymax,projected[1])
+      }
+    }
+    function pose(p,transform){
+      const flex={gearLeft:p.left,gearRight:p.right,gearNose:p.nose}
+      const pc=Math.cos(p.time*17),ps=Math.sin(p.time*17)
+      for(const {name,pts,delta,coords} of wires){
+        const deflect=name==='ailerons'?p.turn:name==='rudder'?clamp((p.yaw-p.track)/10,-1,1):p.pull
+        for(let i=0;i<pts.length;i+=3){
+          const x=(pts[i]+(delta?delta[i]*deflect:0))*.001
+          let y=(pts[i+1]+(delta?delta[i+1]*deflect:0))*.001
+          let z=(pts[i+2]+(delta?delta[i+2]*deflect:0))*.001
+          if(name==='propeller') {
+            const a=y-hub
+            y=hub+a*pc-z*ps
+            z=a*ps+z*pc
+          }
+          if(flex[name])y+=flex[name]*clamp(2-y,0,1)
+          transform(x,y,z,coords,i)
+        }
+      }
+    }
+    const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    let wreck
+    if(damage){
+      // Freeze control deflections, gear flex and propeller phase at the hit.
+      const last=points.at(-1)
+      pose(last,(x,y,z,out,i)=>{out[i]=x;out[i+1]=y;out[i+2]=z})
+      wreck=damageModel.prepare(f,last,damage,wires,window.SkyhawkShell)
+    }
+    return function draw(p,view=defaultView,time=p.time){
+      const w=canvas.clientWidth,h=canvas.clientHeight
+      if(!w||!h)return
+      if(az!==view.az||el!==view.el)aim(view)
+      const dpr=Math.min(devicePixelRatio||1,2)
+      if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+        canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr)
+      }
+      const elapsed=damage?time-damage.time:0
+      const active=elapsed>0
+      const wide=damage?.kind==='breakup', strike=damage?.kind==='wing'
+      const q=clamp(elapsed/1.45,0,1),ease=q*q*(3-2*q)
+      if(damage){
+        const lift=reduced?0:(f.departure?16:wide?23:strike?15:9)*ease
+        const elevation=el+lift*clamp((82-el)/60,0,1)
+        ce=Math.cos(elevation*D);se=Math.sin(elevation*D)
+      }
+      const transform=attitude(p)
+      let surface=p
+      if(active){
+        surface=wreck.frame(elapsed,project)
+        for(const {pts,coords,project:place,culled} of wreck.parts)
+          if(!culled)for(let i=0;i<pts.length;i+=3)place(pts[i],pts[i+1],pts[i+2],coords,i)
+      }else pose(p,transform)
+      // Follow the skid and smoothly widen the shot to include the debris.
+      const normal=Math.min(w/36,h/19,w*.92/(xmax-xmin),h*.82/(ymax-ymin))
+      // Frame the primary wreck, not each fragment. Lock the post-impact
+      // zoom even if a wheel rolls far behind the camera.
+      let scale=normal*(1-ease*(f.departure ? .52 : wide ? .36 : strike ? .22 : .16))
+      const centerX=(xmin+xmax)/2*(1-ease)+ease*4*ca
+      let centerY=(ymin+ymax)/2*(1-ease)+ease*(2*ce-4*sa*se)
+      // Keep the attached tail in the shot when a collapsed nose lifts it.
+      if(active && !wide){
+        let top=Infinity,bottom=-Infinity,half=0
+        for(const {body,coords} of wreck.parts){
+          if(body!=='cabin')continue
+          for(let j=0;j<coords.length;j+=3){
+            top=Math.min(top,coords[j+1])
+            bottom=Math.max(bottom,coords[j+1])
+            half=Math.max(half,Math.abs(coords[j]-centerX))
+          }
+        }
+        scale=Math.min(scale,w*.46/half,h*.8/(bottom-top))
+        centerY=clamp(centerY,bottom-h*.40/scale,top+h*.40/scale)
+      }
+      const left=w/2-scale*centerX
+      const middle=h*.50-scale*centerY
+      c.setTransform(dpr,0,0,dpr,0,0)
+      c.clearRect(0,0,w,h)
+      c.translate(left,middle);c.scale(scale,scale)
+      c.lineCap='round'
+      pavement(c,surface,f.env,scale,project,markings,active,f.treeHit?.tree,f.snag?.hit,f.rockHit,time,reduced)
+      if(active)wreck.shadows(c,elapsed,scale)
+      const outline=new Path2D()
+      mask.build(transform,outline,active?wreck.meshes:undefined)
+      const pens=[new Path2D(),new Path2D(),new Path2D(),new Path2D()]
+      // Keep the far tire legible through the wireframe during a bank.
+      const hiddenTires=new Path2D()
+      for(const {name,pts,gold,coords:v,culled} of active?wreck.parts:wires){
+        if(culled)continue
+        const gear=name.startsWith('gear')
+        for(let i=0;i<v.length;i+=6){
+          const behind=mask.hidden((v[i]+v[i+3])/2,(v[i+1]+v[i+4])/2,(v[i+2]+v[i+5])/2)
+          const tire=gear && !active && Math.max(pts[i+1],pts[i+4])<1650
+          const pen=behind && tire ? hiddenTires : pens[(gold?1:0)+(behind?0:2)]
+          pen.moveTo(v[i],v[i+1]);pen.lineTo(v[i+3],v[i+4])
+        }
+      }
+      function ink(path,color,width){
+        c.strokeStyle=color;c.lineWidth=width/scale;c.stroke(path)
+      }
+      ink(pens[0],'#a5c4ed38',.8)
+      ink(pens[1],'#ffcd626b',1)
+      ink(hiddenTires,'#bbd6f595',.95)
+      ink(pens[2],'#c5daf1c0',.95)
+      ink(outline,'#d2e5fbce',1.12)
+      ink(pens[3],'#ffcd62',1.32)
+      if(active){
+        wreck.sparks(c,elapsed,scale)
+        return surface
+      }
+      const pos=[], cy=Math.cos(p.yaw*D), sy=Math.sin(p.yaw*D)
+      for(const key of ['left','right','nose']){
+        const hit=f.touches.some(e=>e.key===key && Math.abs(p.time-e.time)<.16)
+        if(!hit&&!p[key])continue
+        const x=key==='nose'?65/12:0,z=key==='left'?-4.1:key==='right'?4.1:0
+        const fore=x*cy-z*sy,side=x*sy+z*cy
+        project(fore,-p.h+f.env.slope*fore,side,pos,0)
+        c.beginPath()
+        c.arc(pos[0],pos[1],(hit?4.5:2.4)/scale,0,2*Math.PI)
+        c.fillStyle=hit?'#fff4c5':'#ffc257';c.fill()
+      }
+    }
+  }
+
+  function pavement(c,p,env,scale,project,markings,damaged,hitTree,hitHole,rockHit,time,reduced) {
+    const elevation=Landing.surfaceHeight(env,p.s)
+    function point(x,z){
+      const drop=env.cliff?Landing.downslope(p.s+x,p.x+z):0
+      return project(x,Landing.surfaceHeight(env,p.s+x)-elevation-p.h+drop,z)
+    }
+    // Clip before dividing by depth. Runway corners often pass behind
+    // this low camera long before the landing gear reaches the threshold.
+    function path(vertices,loop){
+      const near=.1
+      c.beginPath()
+      for(let i=0;i<vertices.length;i++){
+        const a=vertices[i],b=vertices[(i+1)%vertices.length]
+        if(a[2]>=near)c.lineTo(a[0]/a[2],a[1]/a[2])
+        if(!loop && i===vertices.length-1)break
+        if((a[2]>=near)!==(b[2]>=near)){
+          const t=(near-a[2])/(b[2]-a[2])
+          c.lineTo((a[0]+t*(b[0]-a[0]))/near,(a[1]+t*(b[1]-a[1]))/near)
+        }
+      }
+    }
+    function seam(x,z,x2,z2){
+      path([point(x,z),point(x2,z2)],false)
+      c.stroke()
+    }
+    function strip(x,z,length,width,color){
+      path([point(x,z),point(x+length,z),point(x+length,z+width),point(x,z+width)],true)
+      c.fillStyle=color;c.fill()
+    }
+    const near=-p.s, far=env.length-p.s
+    const half=env.width/2, center=-p.x
+    if(env.cliff){
+      const lo=Math.max(0,Math.floor((p.s-320)/4)*4), hi=Math.min(env.length,Math.ceil((p.s+320)/4)*4)
+      const outline=[point(lo-p.s,center-half),point(hi-p.s,center-half)]
+      for(let s=hi;s>=lo;s-=4)outline.push(point(s-p.s,Landing.rim(s)-p.x))
+      path(outline,true)
+      c.fillStyle='#40557435';c.fill()
+    }else strip(near,center-half,far-near,env.width,'#40557435')
+    c.strokeStyle='#7391b82b';c.lineWidth=.8/scale
+    for(let j=-20;j<=20;j++){
+      const x=12*j-p.s%12,z=-12*j-p.x%12
+      c.globalAlpha=clamp(2-Math.abs(x)/114,0,1)
+      if(env.cliff){
+        const edge=Landing.rim(x+p.s)-p.x
+        if(edge> -280)seam(x,-280,x,edge)
+      }else seam(x,-280,x,280)
+      c.globalAlpha=clamp(2-Math.abs(z)/114,0,1)
+      if(!env.cliff || z+p.x<=half)seam(-280,z,280,z)
+    }
+    c.globalAlpha=1
+    if(env.cliff){
+      // Survey lines follow the same rock surface that supports the wreck.
+      // Anchor rows in world space, including during reverse scrubbing.
+      const start=Math.ceil((p.s+176)/8)*8
+      const lo=Math.max(0,Math.floor((p.x-140)/6)*6)
+      const hi=Math.max(84,p.x+96)
+      const section=s=>{
+        const row=[], edge=Landing.rim(s)
+        for(let d=lo;d<=hi;d+=6)row.push(point(s-p.s,edge+d-p.x))
+        return row
+      }
+      let far=section(start)
+      for(let s=start-8;s>p.s-144;s-=8){
+        const near=section(s)
+        const fade=clamp((160-Math.abs(s-p.s))/62,0,1)
+        c.globalAlpha=fade
+        c.lineWidth=.7/scale
+        c.strokeStyle='#7296bb55'
+        path(near,false);c.stroke()
+        for(let j=0;j<near.length-1;j++){
+          const depth=lo+j*6, facet=Math.sin(s*.18+depth*.23)
+          const a=near[j], b=far[j], d=near[j+1], e=far[j+1]
+          path([a,b,facet>0?d:e],true)
+          c.fillStyle=facet>0?'#57759c2b':'#03091450'
+          c.fill()
+          path([a,b],false)
+          c.strokeStyle=depth===0?'#ffd197ac':'#739ac34d'
+          c.stroke()
+        }
+        far=near
+      }
+      c.globalAlpha=1
+    }
+    const colors={edge:'#afc8e468',center:'#b4cfed55',threshold:'#a4c2e542',number:'#a4c2e542',zone:'#a4c2e531',aim:'#a4c2e531'}
+    for(const {kind,points} of markings){
+      path(points.map(([x,s])=>point(s-p.s,x-p.x)),true)
+      c.fillStyle=colors[kind]
+      c.fill()
+    }
+    if(env.potholes)for(const a of env.potholes){
+      if(Math.abs(a.s-p.s)>125)continue
+      const hit=a===hitHole
+      c.strokeStyle=hit?'#ffbd63':'#b47c58b5'
+      c.lineWidth=(hit?1.5:.85)/scale
+      for(const radius of [1,.65,.33]){
+        const ring=[]
+        for(let i=0;i<=20;i++){
+          const angle=i*Math.PI/10
+          const x=a.x+a.r*radius*Math.sin(angle),s=a.s+a.l*radius*Math.cos(angle)
+          ring.push(project(s-p.s,Landing.relief(env,s,x)-p.h,x-p.x))
+        }
+        path(ring,true)
+        c.stroke()
+      }
+    }
+    if(env.wall && rockHit){
+      const vertex=([x,s,y])=>project(s-p.s,y-p.h,x-p.x)
+      c.lineWidth=.85/scale
+      for(let i=1;i<env.wall.length;i++){
+        const near=env.wall[i], far=env.wall[i-1], s=near[0][1]
+        if(Math.abs(s-p.s)>200)continue
+        const hit=rockHit.s>=s && rockHit.s<far[0][1]
+        c.strokeStyle=hit?'#ffc170aa':'#91b1d452'
+        path(near.map(vertex),false);c.stroke()
+        for(let j=0;j<near.length;j++){
+          path([vertex(near[j]),vertex(far[j])],false);c.stroke()
+        }
+      }
+    }
+    if(env.cliff){
+      for(const lamp of field.shelfLights){
+        const x=lamp.s-p.s,z=lamp.x-p.x
+        if(Math.abs(x)>155 || Math.abs(z)>120)continue
+        const fallen=lamp.state==='fallen',fault=lamp.state==='fault'
+        const a=project(x+(fallen?.74:0),(fallen?.14:fault?1.05:1.65)-p.h,z-(fallen?1.55:fault?.45:0))
+        if(a[2]<.3)continue
+        const power=field.power(lamp,time,reduced)
+        path([point(x,z),a],false)
+        c.strokeStyle='#8da0b6a0';c.lineWidth=1.15/scale;c.stroke()
+        c.beginPath()
+        c.arc(a[0]/a[2],a[1]/a[2],Math.max(1.35/scale,.17/a[2]),0,Math.PI*2)
+        c.globalAlpha=.3+.7*power
+        c.fillStyle=power?'#ffe0a5':'#8e7461';c.fill()
+      }
+      c.globalAlpha=1
+    }
+    // Keep nearby trees transparent in the orbit view, so the wing and
+    // the point of contact stay visible through the foreground branches.
+    if(env.trees){
+      for(const tree of env.trees){
+        const x=tree.s-p.s, z=tree.x-p.x, distance=Math.hypot(x,z)
+        if(distance>120 || (tree!==hitTree && distance>65 && tree.h<44))continue
+        const pine=(h,d=0)=>project(x,h-p.h,z+d)
+        const trunk=pine(0), hit=tree===hitTree
+        if(trunk[2]<.44)continue
+        c.globalAlpha=clamp((145-distance)/80,0,1)*(hit?.95:trunk[2]<1?.13:.27)
+        c.strokeStyle=hit?'#ffc170':'#77afae'
+        c.lineWidth=(hit?1.3:.85)/scale
+        path([trunk,pine(tree.h)],false);c.stroke()
+        for(let j=0;j<4;j++){
+          const y=tree.h*(.15+.19*j),r=tree.r*(1-j*.22)
+          const a=pine(y,-r),b=pine(y,r)
+          path([a,pine(y+tree.h*.28),b,pine(y+tree.h*.035),a],true)
+          c.fillStyle='#1b424966';c.fill();c.stroke()
+        }
+      }
+      c.globalAlpha=1
+    }
+    // A soft tire shadow gives a height cue through flare and rebound.
+    if(!damaged && p.h<10){
+      c.fillStyle='rgba(3,8,16,'+(.5*clamp(1-p.h/10,0,1))+')'
+      const cy=Math.cos(p.yaw*D),sy=Math.sin(p.yaw*D)
+      for(const z of [-4.1,4.1,0]){
+        const ring=[]
+        for(let k=0;k<24;k++){
+          const a=k*Math.PI/12
+          const x=(z===0?65/12:0)+(1.45+p.h*.16)*Math.cos(a)
+          const side=z+(.95+p.h*.12)*Math.sin(a)
+          ring.push(point(x*cy-side*sy,x*sy+side*cy))
+        }
+        path(ring,true)
+        c.fill()
+      }
+    }
+  }
+  function open(f,history,container,damage=damageModel.assess(f)) {
+    // Keep the first contact and its lead-in even after a long recovery.
+    const from=Math.min(f.time-15,(f.impacts[0]?.time??f.time)-6)
+    const points=history.filter(p=>p.time>=from-1e-6)
+    const start=points[0].time,end=f.time+(damage?.duration||0)
+    const marks=events(f,history).filter(e=>e.time>=start)
+    let speed=1
+    container.innerHTML='<div class="film"><canvas tabindex="0" aria-label="Landing replay. Drag or use the arrow keys to rotate. Press Home to reset the view."></canvas>'+
+      '<div class="flightTag"></div><span class="clock"></span>'+
+      '<button type="button" class="resetView" hidden><svg aria-hidden="true"><use href="#retry"/></svg>Reset view</button>'+
+      '<span class="orbitHint" aria-hidden="true">Drag to rotate</span></div>'+
+      '<div class="numbers"></div>'+
+      '<div class="transport"><button class="play" aria-keyshortcuts="Space" title="Play or pause (Space)"><svg aria-hidden="true"><use href="#play"/></svg></button>'+
+      '<div class="seek">'+trace(points,end,f.env)+'<i></i><input type="range" aria-label="Replay time" min="'+start+'" max="'+end+'" step="any"></div>'+
+      '<button class="rate" title="Playback speed">'+speed+'×</button></div>'+
+      '<div class="legend"><span>Your height</span><span>Reference glide</span><b></b></div>'+
+      '<div class="jumps" role="group" aria-label="Jump to an event"></div>'
+    const el=s=>container.querySelector(s)
+    const canvas=el('canvas'), slider=el('input'), play=el('.play'), rate=el('.rate')
+    const draw=renderer(canvas,f,points,damage)
+    const resetView=el('.resetView')
+    const view={...defaultView}
+    let time=Math.max(start,(f.treeHit||f.rockHit||f.departure||f.snag?f.time:f.impacts[0]?.time??end)-3.5)
+    let playing=false,previous,frame,previousStats
+    let drag,orbitFrame
+    function rotate(az,el){
+      view.az=(az%360+360)%360
+      view.el=clamp(el,1.5,82)
+      resetView.hidden=view.az===defaultView.az && view.el===defaultView.el
+      // During playback the regular tick will draw the new angle. When
+      // paused, coalesce pointer updates without touching the playhead.
+      if(!playing && orbitFrame==null)orbitFrame=requestAnimationFrame(()=>{
+        orbitFrame=null
+        draw(sample(points,time),view,time)
+      })
+    }
+    canvas.onpointerdown=e=>{
+      if(!e.isPrimary || e.button!==0 || drag)return
+      canvas.setPointerCapture(e.pointerId)
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY}
+      canvas.classList.add('dragging')
+    }
+    canvas.onpointermove=e=>{
+      if(drag?.id!==e.pointerId)return
+      const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+      drag.x=e.clientX;drag.y=e.clientY
+      rotate(view.az+dx*240/canvas.clientWidth,view.el+dy*110/canvas.clientHeight)
+    }
+    canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+      if(drag?.id!==e.pointerId)return
+      drag=null
+      canvas.classList.remove('dragging')
+    }
+    resetView.onclick=()=>{
+      canvas.focus({preventScroll:true})
+      rotate(defaultView.az,defaultView.el)
+    }
+    canvas.onkeydown=e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey)return
+      switch(e.key){
+        case 'ArrowLeft': rotate(view.az-10,view.el);break
+        case 'ArrowRight': rotate(view.az+10,view.el);break
+        case 'ArrowUp': rotate(view.az,view.el+5);break
+        case 'ArrowDown': rotate(view.az,view.el-5);break
+        case 'Home': rotate(defaultView.az,defaultView.el);break
+        default:return
+      }
+      e.preventDefault()
+    }
+    const jumps=marks.map(m=>{
+      const button=document.createElement('button')
+      button.textContent=m.label
+      button.onclick=()=>{time=m.time;pause();render()}
+      el('.jumps').append(button)
+      return button
+    })
+    if(damage){
+      const button=document.createElement('button')
+      button.textContent=f.departure?'Replay fall':'Replay impact'
+      button.className='impact'
+      button.onclick=()=>{
+        pause()
+        time=Math.max(start,damage.time-1)
+        render()
+        toggle()
+      }
+      el('.jumps').append(button)
+    }
+    function render() {
+      const p=sample(points,time)
+      const impacted=damage && time>=damage.time
+      const current=marks.findLastIndex(e=>time>=e.time-.001)
+      jumps.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===current)))
+      const m=marks[current], at=m && time-m.time<.6
+      el('.flightTag').textContent=impacted?damage.label:at?m.label:p.stall?'Stall':p.bounces && p.clearance>.05?'Bounce':p.hits?'Rollout':p.idle?'Idle':'Final'
+      const wreck=draw(p,view,time)
+      const contact=f.touches.find(k=>Math.abs(time-k.time)<.004)
+      const vs=impacted && f.contact?.time===damage.time?-f.contact.sink:contact?-contact.sink:p.vs
+      const metric=(n,u)=>'<span>'+n+' <small>'+u+'</small></span>'
+      const fall=f.departure && wreck
+      const stats=fall?metric(Math.max(0,-wreck.h).toFixed(1),'ft down')+
+        metric(Math.max(0,wreck.x-Landing.rim(wreck.s)).toFixed(1),'ft out')+
+        metric(Math.round(wreck.s-f.s),'ft along')+metric((time-f.time).toFixed(1),'sec'):
+        metric(Math.round(p.kt),'kias')+metric(Math.round(vs),'fpm')+
+        metric(p.clearance.toFixed(1),'ft')+metric(p.pitch.toFixed(1)+'°','pitch')
+      if(previousStats!==stats){el('.numbers').innerHTML=stats;previousStats=stats}
+      el('.clock').textContent=(time-start).toFixed(1)+' / '+(end-start).toFixed(1)+' s'
+      const error=p.clearance-reference(p.s,f.env)
+      el('.legend b').textContent=impacted?(f.departure?'From the edge':'At impact'):Math.abs(error)<.05?'On profile':Math.abs(error).toFixed(1)+' ft '+(error>=0?'above':'below')
+      el('.seek i').style.left=(100*(time-start)/(end-start))+'%'
+      slider.value=String(time)
+      slider.setAttribute('aria-valuetext',(time-start).toFixed(1)+' seconds')
+    }
+    function playback(state,icon) {
+      play.setAttribute('aria-label',state+' replay')
+      play.querySelector('use').setAttribute('href','#'+icon)
+    }
+    function pause(){
+      playing=false
+      playback(time>=end?'Restart':'Play',time>=end?'retry':'play')
+      cancelAnimationFrame(frame)
+    }
+    function tick(now){
+      if(previous!=null)time=Math.min(end,time+speed*Math.min(.1,(now-previous)/1000))
+      previous=now
+      render()
+      if(time>=end)pause()
+      else frame=requestAnimationFrame(tick)
+    }
+    function toggle(){
+      if(playing)return pause()
+      if(time>=end)time=start
+      previous=null;playing=true;playback('Pause','pause-icon');frame=requestAnimationFrame(tick)
+    }
+    slider.oninput=()=>{
+      // Range inputs can round the last timestamp just below the clip end.
+      time=end-slider.valueAsNumber<1e-6 ? end : slider.valueAsNumber
+      pause()
+      render()
+    }
+    play.onclick=toggle
+    rate.onclick=()=>{speed=speed===.5?1:speed===1 ? .25 : .5;rate.textContent=speed+'×'}
+    const resize=new ResizeObserver(render)
+    resize.observe(canvas)
+    render()
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)toggle()
+    else pause()
+    const dispose=()=>{pause();resize.disconnect();cancelAnimationFrame(orbitFrame)}
+    dispose.pause=pause
+    dispose.toggle=toggle
+    return dispose
+  }
+  return {record,open,reference,events,sample,renderer}
+})()
+if(typeof module!=='undefined')module.exports=LandingReplay

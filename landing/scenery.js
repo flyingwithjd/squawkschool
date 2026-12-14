@@ -1,0 +1,966 @@
+// Project an airport in runway coordinates onto the pilot's view. All scenery
+// shares the aircraft camera, including the approach lights and pavement marks.
+(function () {
+  'use strict'
+  const { runway, clamp } = Landing
+  const PI = Math.PI, D = PI / 180
+  const random = (seed) => () => ((seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296)
+  const rand = random(172)
+  const mix = (lo, hi) => lo + (hi - lo) * rand()
+  const city = Array.from({length: 1050}, () => [mix(-1, 1), rand(), mix(.2, 1), rand()])
+  const stars = Array.from({length: 320}, () => [mix(-1, 1), rand(), mix(.25, 1)])
+  const clouds = Array.from({length: 74}, () => [mix(-1, 1), mix(.035,.21), mix(.012,.17), mix(.001,.008)])
+  const trees = Array.from({length: 770}, () => [
+    (rand() < .5 ? 1 : -1) * mix(650, 2600), mix(-500,5500), mix(11,55)
+  ]).sort((a,b) => b[1] - a[1])
+  const grass = Array.from({length: 830}, () => [
+    mix(-1800,1800), mix(-850,2450), mix(5,65), mix(1,7)
+  ])
+  const asphalt = Array.from({length: 410}, () => [mix(-73,73), mix(0,2000), mix(7,44), mix(.2,1.6)])
+  function airport(canvas) {
+    const main = canvas.getContext('2d', {alpha:false})
+    let c=main, L, night, mesa, light, beam
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
+    let paintLayout, lightBar, fieldEnv
+    let R, terrain, width, height, focal, reach, eye, ca, sa, cp, sp, f, sky, haze, sunX
+    function shape(pts, color, edge, weight = 1, pen = c) {
+      pen.beginPath()
+      for (let i=0; i<pts.length; i++) pen.lineTo(pts[i][0],pts[i][1])
+      if (color) { pen.closePath(); pen.fillStyle = color; pen.fill() }
+      if (edge) { pen.lineWidth = weight; pen.strokeStyle = edge; pen.stroke() }
+    }
+    function line(x1,y1,x2,y2,color,weight=1) {
+      c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2)
+      c.lineWidth = weight; c.strokeStyle = color; c.stroke()
+    }
+    function circle(x,y,r,color) {
+      c.beginPath(); c.arc(x,y,r,0,PI*2); c.fillStyle = color; c.fill()
+    }
+    function gradient(a,b,colors,pen = c) {
+      const g = pen.createLinearGradient(0,a,0,b)
+      for (const [position, color] of colors) g.addColorStop(position,color)
+      return g
+    }
+    function glow(x,y,r,inner,outer) {
+      const g = c.createRadialGradient(x,y,0,x,y,r)
+      g.addColorStop(0,inner); g.addColorStop(1,outer)
+      c.fillStyle = g; c.fillRect(x-r,y-r,2*r,2*r)
+    }
+    let mountains
+    // Keep the ridge faces, contour lines and mesh in the same world frame.
+    // Selecting every fourth point *after* viewport clipping used to shuffle
+    // the shading each time the heading moved by a single vertex.
+    function buildMountains(dpr) {
+      const half = Math.hypot(width*.5,height*.55) + .64*focal
+      const topEdge = Math.ceil(focal*.24)
+      const strip = document.createElement('canvas')
+      const scale = Math.min(Math.max(1.5,dpr),4096/(2*half))
+      strip.width = Math.ceil(2*half*scale)
+      strip.height = Math.ceil((topEdge+12)*scale)
+      const pen = strip.getContext('2d')
+      pen.setTransform(scale,0,0,scale,half*scale,topEdge*scale)
+      if(mesa){
+        // Stepped sandstone buttes against the morning sky. Cache the
+        // skyline once, like the mountain panorama on the other courses.
+        const rng=random(74)
+        for(let k=0;k<3;k++){
+          const shade=['#c2a7a0','#b77e68','#8f5648'][k]
+          const shadow=['#9e94a0','#965f5b','#673f42'][k]
+          const rim=['#ffdfb5','#ffbf83','#e89459'][k]
+          let u=-half
+          const floor=-focal*(.023-.008*k)
+          pen.fillStyle=shade
+          pen.fillRect(-half,floor,2*half,12-floor)
+          while(u<half){
+            const span=focal*(.064+.24*rng()), x=u+span*.5
+            const high=focal*(.03+.098*rng())*(1-.15*k)*clamp(Math.abs(x/focal)*5,.13,1)
+            const crown=span*(.09+.23*rng())
+            const top=floor-high, end=u+span
+            const a=x-crown,b=x+crown
+            const profile=[[u,floor],[a-span*.095,top+high*.42],[a-span*.028,top+high*.39],[a,top],
+              [x,top+1.4],[b,top],[b+1,top+high*.23],[b+span*.075,top+high*.28],[b+span*.092,top+high*.55],[end,floor]]
+            shape(profile,shade,null,1,pen)
+            shape([...profile.slice(5),[x+span*.09,floor],[b-span*.026,top+high*.57]],shadow,null,1,pen)
+            shape([profile[2],profile[3],profile[4],profile[5]],null,rim,1.35,pen)
+            for(let j=1;j<=5;j++){
+              const y=top+high*(.08*j+.02*rng())
+              shape([[a-1,y],[b-1,y+.6]],null,j%2?'#fdd09845':'#53313247',1,pen)
+            }
+            for(let j=0;j<6;j++){
+              const v=u+span*(.11+.12*j)
+              shape([[v,floor],[.7*v+.3*x,top+high*(.42+.33*rng())],[v+span*.08,floor]],j%2?'#ffd7a214':'#552a3d24',null,1,pen)
+            }
+            u=end+focal*rng()*.09
+          }
+        }
+        return heading=>c.drawImage(strip,-half-heading*focal,-topEdge,strip.width/scale,strip.height/scale)
+      }
+      // Fractal ridges in the distance. The closest ridge has survey mesh lines.
+      const ridges = night ? [
+        ['#1d2c4b','#253958',.051,.036],
+        ['#121e34','#192b43',.041,.042],
+        ['#0c1729','#102139',.032,.039],
+        ['#080f19','#0a1523',.016,.038]
+      ] : [
+        ['#a37374','#c89378',.061,.042],
+        ['#665876','#a27b7b',.046,.055],
+        ['#394462','#74627a',.032,.042],
+        ['#202f48','#414458',.016,.045]
+      ]
+      ridges.forEach(([top,bottom,base,amp],k) => {
+        const profile = [], step = 1.35/440, n = 8*Math.ceil(half/(step*focal*8))
+        for (let i=-n;i<=n;i++) {
+          const a = i*step, x = a*focal
+          const p = a*13 + 3.72*k
+          const wave = .27*Math.sin(p*1.9)+.16*Math.cos(p*4.5)+.08*Math.sin(p*10.8)+.046*Math.sin(p*17.4)+.042*Math.cos(p*32)
+          const size = .25 + .75 * Math.min(1,Math.abs(a)*3.9)
+          const y = -.68*terrain*(base + amp*(.47+wave)*size - (.017-.004*k)*Math.exp(-a*a*38))*focal
+          profile.push([x,y])
+        }
+        shape([[-half,12],...profile,[half,12]],gradient(-focal*.115,0,[[0,top],[1,bottom]],pen),null,1,pen)
+        if(night){
+          shape(profile,null,'#98caff2c',.7,pen)
+          return
+        }
+        shape(profile,null,k===3?'#b1c5ed54':'#ffd7b640',.8,pen)
+        for(let i=4;i<profile.length-5;i+=4) {
+          const [x,y]=profile[i], [x2,y2]=profile[i+4]
+          if (y<y2) shape([[x,y],[x2,y2],[x+y*.37,0]],k===3?'#14294043':'#412d5317',null,1,pen)
+          if(k===3 && i%8===0) shape([[x,y],[x*1.06+16,0]],null,'#97b0d724',.75,pen)
+        }
+        if(k===3) for(let t=.23;t<1;t+=.23) {
+          shape(profile.map(([x,y])=>[x*(1+.06*t)+16*t,y*(1-t)]),null,'#a1b3ce22',.7,pen)
+        }
+      })
+      // A continuous distant treeline ties the projected trees to the
+      // foothills across the whole valley, including the open margins.
+      if(f.env.grass){
+        const rng=random(912)
+        for(let k=0;k<3;k++){
+          const ridge=[[-half,12]]
+          for(let x=-half;x<half+2;x+=1.7){
+            const u=x/focal
+            const rise=.009+.006*Math.cos(u*14+3*k)+.004*Math.sin(u*32+k)
+            const y=-focal*(rise*(1-.27*k)+.003*rng())
+            ridge.push([x,y])
+          }
+          ridge.push([half,12])
+          shape(ridge,(night?['#16243a','#101d2f','#0d1928']:['#425061','#344659','#253b48'])[k],null,1,pen)
+        }
+      }
+      return (heading, altitude) => {
+        const rise = .68 * altitude * .000009 * focal
+        c.drawImage(strip,-half-heading*focal,-topEdge-rise,strip.width/scale,strip.height/scale)
+      }
+    }
+    // Soft ridgelines behind the clearing at Pine Hollow. Keep each on
+    // its own depth plane, so they recede smoothly below the canopy.
+    function distantWoodland(){
+      const rng=random(812)
+      for(let k=0;k<3;k++){
+        const z=10500-k*2450-f.s, scale=focal/z
+        const line=[]
+        for(let i=-300;i<=300;i++){
+          const x=i*44, u=x/z-f.yaw*D
+          if(Math.abs(u)>reach/focal+.08)continue
+          const rise=17*Math.sin(.0016*x+k*5)+9*Math.sin(.004*x+k)+rng()*24
+          line.push([u*focal,(eye-24-rise)*scale])
+        }
+        const y=(eye+165)*scale
+        const tint=['#324555','#293f49','#233b40'][k]
+        line.push([reach+50,y],[-reach-50,y])
+        shape(line,gradient((eye-40)*scale,y,[[0,tint],[1,tint+'00']]))
+      }
+    }
+    // Night fog closes in unevenly along the approach. Visibility is in
+    // world feet. Nearby objects keep their contrast as distant ones vanish.
+    let visibility
+    const atmosphere=LandingWeather.renderer()
+    const transmission=d=>Math.exp(-Math.max(0,d)/visibility)
+    const fogColor='#485971'
+    function landscape() {
+      if(night){
+        c.fillStyle=sky
+        c.fillRect(-reach,-reach,reach*2,reach*2)
+        return
+      }
+      const sx = sunX, sy = -focal * .071
+      c.fillStyle = sky; c.fillRect(-reach,-reach,2*reach,reach+1)
+      if(mesa){
+        const sun=focal*(.18-f.yaw*D)
+        glow(sun,-.096*focal,.36*focal,'#fff2ca99','#ffdeac00')
+        circle(sun,-.096*focal,.017*focal,'#fffadc')
+        for(const [cx,cy,cw,ch] of clouds){
+          const x=(cx-f.yaw*D)*focal,y=-cy*focal,w=cw*focal
+          if(Math.abs(x)>reach+w)continue
+          const h=ch*focal*.52
+          shape([[x-w,y+h],[x-w*.2,y-h],[x+w*.25,y-1.7*h],[x+w,y-2*h],[x+w*.1,y]],'#fff7d858')
+        }
+      }else if(!night){
+        if(f.env.storm)c.globalAlpha=.45
+        glow(sx, sy, .31*focal,'#ffac5d98','#ff9b4600')
+        glow(sx, sy, .081*focal,'#ffca76e8','#ff934600')
+        if(!f.env.storm)circle(sx, sy,.015*focal,'#fff4c9')
+        c.globalAlpha=1
+      }
+      if(!mesa && !f.env.storm)for (const [xx,yy,r] of stars) {
+        const x = (xx-f.yaw*D)*focal, y = -yy*focal*.65
+        if ((!night && y > -.108*focal) || Math.abs(x) > reach) continue
+        circle(x,y,r*(night?.66:.85),night?'#b2d6fb86':'#fff5cc72')
+      }
+      if(!mesa && !f.env.storm)for (const [cx,cy,cw,ch] of clouds) {
+        const x = (cx-f.yaw*D)*focal, y = -cy*focal, w=cw*focal, h=ch*focal
+        if (x+w< -reach || x-w>reach) continue
+        const color = cy>.12?'#a49ab122':'#ffd8aa45'
+        shape([[x-w,y],[x-w*.21,y-h*.7],[x,y-h],[x+w*.34,y-h*.9],[x+w*.5,y-h*.45],[x+w,y-h*.34],[x+w*.14,y+h*.2]],color)
+        line(x-w*.3,y+h*.6,x+w*.82,y+h*.3,'#ffc79836',.7)
+      }
+      if(f.env.storm && !reduced.matches)for(const flash of f.env.storm){
+        const age=f.time-flash.time
+        if(age<0 || age>1.5)continue
+        // Broad sheet lightning behind the ridge, never a full white frame.
+        c.globalAlpha=(1-Math.exp(-age*22))*Math.exp(-age*3.3)
+        glow(focal*(flash.bearing-f.yaw*D),-.09*focal,.55*focal,'#b8d5ffe0','#739ffe00')
+        c.globalAlpha=1
+      }
+      mountains(f.yaw * D, f.h)
+      if(f.env.storm)atmosphere(c,f,eye,{focal,ca,sa,cp,sp},reduced.matches,true)
+      if(f.env.grass || mesa){
+        const ground=mesa?['#b57554','#b5835d','#94654a']:
+          ['#253b48','#233b3c','#162a2d']
+        c.fillStyle=gradient(0,.32*focal,[[0,ground[0]],[.3,ground[1]],[1,ground[2]]])
+        c.fillRect(-reach,0,reach*2,reach)
+        if(f.env.grass && !night)distantWoodland()
+        return
+      }
+      c.fillStyle = gradient(0,reach,[[0,'#4e4c5a'],[.04,'#2e3644'],[.18,'#172738'],[1,'#101928']])
+      c.fillRect(-reach,0,reach*2,reach)
+      for(const [cx,cy,l,hue] of city) {
+        const x=(cx-f.yaw*D)*focal, y=focal*(.014*cy*cy - .002)
+        if(Math.abs(x)>reach) continue
+        c.fillStyle = hue<.23?'#c1e7ff9e':hue>.6?'#ffb459bd':'#fff0bb9c'
+        c.fillRect(x,y,1.35*l,.55+l*.6)
+      }
+    }
+    function project(x,s,h=0) {
+      const dx=x-f.x, ds=s-f.s
+      h+=Landing.surfaceHeight(f.env,s)-Landing.surfaceHeight(f.env,f.s)
+      const depth=(ds*ca+dx*sa)*cp-(eye-h)*sp
+      const scale=focal/Math.max(.25,depth)
+      return [(dx*ca-ds*sa)*scale,(eye-h)*scale/cp,scale,depth]
+    }
+    // Clip at the near plane so stripes and lights pass under the viewpoint.
+    function poly(pts,color,edge,weight) {
+      let q = pts.map(v=>project(...v))
+      if(q.some(p=>p[3]<1)) {
+        const clipped=[]
+        for(let i=0;i<pts.length;i++) {
+          const j=(i+1)%pts.length, a=q[i][3], b=q[j][3]
+          if(a>=1) clipped.push(q[i])
+          if((a>=1)!==(b>=1)) {
+            const t=(1-a)/(b-a)
+            clipped.push(project(...pts[i].map((v,l)=>v+(pts[j][l]-v)*t)))
+          }
+        }
+        q=clipped
+      }
+      if(q.length<3 || q.every(p=>p[0]<-reach) || q.every(p=>p[0]>reach) || q.every(p=>p[1]>reach)) return
+      shape(q,color,edge,weight)
+    }
+    function rect(x,s,w,l,color) {
+      if(s+l<f.s-120 && Math.abs(x)<200) return
+      poly([[x,s],[x+w,s],[x+w,s+l],[x,s+l]],color)
+    }
+    function lamp(x,s,type,scale=1,y=.55) {
+      const [u,v,k,z]=project(x,s,y)
+      if(z<1||Math.abs(u)>reach||v>reach)return
+      const r=clamp(.47+.54*k,.45,3.3)*scale
+      c.fillStyle=type[0]; c.globalAlpha=.065
+      circle(u,v,3.85*r,type[0])
+      circle(u,v,2.35*r,type[0])
+      c.globalAlpha=.28
+      circle(u,v,1.65*r,type[0])
+      c.globalAlpha=1
+      circle(u,v,r,type[1])
+    }
+    const white=['#ffce7a','#fff5d4'], blue=['#488dff','#83cffc'], green=['#3cf9ca','#9affcd'], red=['#ff5a32','#ff6548']
+    function tower(x,s) {
+      function level(w,b,h,front,side,roof,offset=0) {
+        const a=x-w/2+offset,z=s+w*.75
+        poly([[a,s,b],[a,z,b],[a,z,b+h],[a,s,b+h]],side)
+        poly([[a,s,b],[a+w,s,b],[a+w,s,b+h],[a,s,b+h]],front)
+        if(eye>b+h)poly([[a,s,b+h],[a,z,b+h],[a+w,z,b+h],[a+w,s,b+h]],roof)
+      }
+      level(22,0,78,'#202b3c','#545061','#606575')
+      level(4,0,78,'#324058','#5f5761','#494959',5)
+      level(33,75,7,'#182233','#2f3646','#6a717d')
+      level(42,82,3,'#192231','#202835','#6a717d')
+      level(37,85,11,'#606578','#e19e63','#666a73')
+      for(let j=-16;j<=17;j+=7)level(5,86,8,'#ffc576','#ff9b51','#ee9651',j)
+      level(43,96,3,'#121923','#2d374d','#8b7983')
+      level(16,99,5,'#232e44','#39465a','#39465a')
+      level(1,104,18,'#272e3a','#343643','#50525f')
+      lamp(x,s,red,1.25,122)
+    }
+    function hangar(x,s,w,h) {
+      const b=x+w, d=s+100, k=x<0?b:x
+      poly([[k,s,0],[k,d,0],[k,d,h],[k,s,h]],x<0?'#212b3a':'#5a5362')
+      poly([[x,s,0],[b,s,0],[b,s,h],[x+w*.5,s,h+11],[x,s,h]],'#283346')
+      poly([[k,s,h],[k,d,h],[x+w*.5,d,h+11],[x+w*.5,s,h+11]],'#53576a','#b6a4a983',.7)
+      rect(x-8,s-20,w+16,20,'#394252')
+      for(let i=6;i<w-12;i+=w/5) {
+        poly([[x+i,s,0],[x+i+w*.16,s,0],[x+i+w*.16,s,h*.75],[x+i,s,h*.75]],'#151f31')
+        lamp(x+i,s,white,.79,h*.86)
+      }
+    }
+    function field() {
+      if(f.env.grass)return
+      if(!mesa)for(let i=0;i<17;i++){
+        const x = 105+i*31
+        rect(x,-1600,15,6100,'#080c1810')
+        rect(-x,-1600,15,6100,'#070c1914')
+      }
+      for(const [x,s,len,w] of grass) {
+        const z = s+Math.ceil((f.s-s)/3300)*3300
+        if(z<f.s || z>f.s+2400 || Math.abs(x-f.x)>1.25*(z-f.s)+len) continue
+        rect(x,z,len,w,mesa?(x>0?'#f4c79142':'#5531374a'):x>0?'#879bb923':'#aaa6a81a')
+      }
+      for (const [x,s,h] of trees) {
+        const [u,v,k,z]=project(x,s)
+        if(z<=0 || Math.abs(u)>reach || v>reach) continue
+        const r=h*k
+        if(mesa){
+          const b=r*(.25+.35*Math.sin(s)**2)
+          shape([[u-b,v],[u-b*.94,v-b*.18],[u-b*.2,v-b*.31],[u+b*.4,v-b*.19],[u+b,v]],x%3<1?'#774b3c88':'#b96435aa')
+          continue
+        }
+        shape([[u-r*.36,v],[u-r*.2,v-r*.7],[u,v-r],[u+r*.35,v]],'#192c3a')
+      }
+      if(mesa){
+        rect(171,40,275,L-350,'#343e4e')
+        for(const s of [260,L-500]){
+          rect(R,s,158,52,'#414651')
+          rect(R,s+26,153,1.5,'#d19750')
+          for(let x=R+16;x<200;x+=32)lamp(x,s,blue)
+        }
+        for(let i=0;i<5;i++)hangar(258,1860-i*335,128,32)
+        tower(228,305)
+        return
+      }
+      rect(275,-600,340,5600,'#354053')
+      rect(205,-600,74,270,'#3d4651')
+      rect(205,-340,38,L,'#444855')
+      rect(223,-340,1.1,L,'#d19750')
+      for(const s of [350,1460,2860,4600]) {
+        rect(R-1,s,234-R,61,'#424857')
+        rect(R-1,s+30,225-R,1,'#d7a65b')
+        for(let x=110;x<=220;x+=30) { lamp(x,s,blue); lamp(x,s+61,blue) }
+      }
+      for(let s=-300;s<L;s+=88) {lamp(205,s,blue);lamp(243,s,blue)}
+      for(let i=0;i<6;i++)hangar(-670,4250-i*620,180,45-i*2)
+      for(let i=0;i<6;i++)hangar(394,4100-i*500,165,42)
+      tower(358,886)
+      hangar(396,495,128,36)
+      hangar(335,234,146,30)
+    }
+    const paint='#e5ded1', lightPaint='#fcf1de'
+    function surface() {
+      rect(-R-10,0,2*R+20,L,'#303442')
+      rect(-R,0,2*R,L,'#474956')
+      rect(-R+4,0,R*2-8,L,mesa?'#646367':'#55525a')
+      for(let x=-R+15;x<R;x+=20) rect(x,0,.32,L,'#1a1e2857')
+      for(let s=0;s<L;s+=65)rect(-R,s,R*2,.45,'#1519294d')
+      for(const [x,s,len,w] of asphalt) {
+        const z=s+Math.floor(f.s/2000)*2000
+        for (let a=z; a<Math.min(L,f.s+1800);a+=2000) if(a>=0 && a+len>=f.s)rect(x*R/75,a,w,len,'#262a372a')
+      }
+      for(const {kind,points} of paintLayout) {
+        poly(points,kind==='threshold'||kind==='number'?lightPaint:paint)
+      }
+      for(const side of [-1,1]) {
+        const k=Math.min(R/75,1)
+        for(let i=0;i<15;i++) rect(side*(7+i*.7)*k-1,500+i*29,1.6,600+i*12,'#161a2328')
+      }
+      c.fillStyle=haze; c.fillRect(-reach,0,reach*2,reach)
+      for(let s=0;s<L;s+=115) { lamp(-R-3,s,white,1.13); lamp(R+3,s,white,1.13) }
+      for(let x=3-R;x<=R;x+=12) lamp(x,0,green,1.1)
+      for(let s=L<5800?-600:-1500;s<0;s+=100) {
+        if(s<f.s) continue
+        for(let x=-8;x<=8;x+=4)lamp(x,s,white,.82,1.7)
+        if(s===-500 || s===-1000)for(let x=14;x<=56;x+=7) {lamp(x,s,white,.8,1.7);lamp(-x,s,white,.8,1.7)}
+      }
+    }
+    // Evergreen silhouettes with layered boughs, cut once per palette
+    // and reused at perspective scale. The trunk positions, crown radii
+    // and heights are the same ones tested against the airplane.
+    const sprites=new Map()
+    function pineSprite(variant,lighting){
+      const key=lighting+variant
+      if(sprites.has(key))return sprites.get(key)
+      const tile=document.createElement('canvas')
+      tile.width=144;tile.height=384
+      const pen=tile.getContext('2d'),rng=random(574+variant*17)
+      const lit=lighting==='beam',dusk=lighting==='dusk'
+      const tone=variant%4
+      const deep=lit?'#172821':dusk?'#112530':'#040a11'
+      const mid=lit?['#38583e','#485339','#49684a','#355247'][tone]:
+        dusk?['#2e4a46','#203d47','#344850','#304749'][tone]:'#0b1922'
+      const rim=lit?'#b1ac6b':dusk?'#bc8a6c':'#132334'
+      const lean=rng()*26-13, center=y=>72+lean*(1-y/384)
+      shape([[center(4),4],[68,384],[76,384]],lit?'#775137':dusk?'#352d2a':'#070d15',null,1,pen)
+      const tiers=8+variant%7, base=246+rng()*98
+      // Alternate clusters of boughs, leaving gaps near the lower trunk.
+      // Keep the silhouette identical in the ambient and illuminated layers.
+      for(let j=tiers;j>=0;j--){
+        const t=j/tiers,y=base*t, x=center(y)
+        const spread=10+variant%5+56*t**(.64+variant%4*.15)
+        for(const side of [-1,1]){
+          const w=side*spread*(.72+.28*rng()), drop=18+30*rng()
+          const outline=[[x-side*3,y-35]]
+          for(let k=1;k<=7;k++){
+            const q=k/7, u=x+w*q, v=y+drop*q**1.45
+            outline.push([u,v-rng()*10],[u+side*(3+rng()*5),v+10*rng()])
+          }
+          for(let k=6;k>=1;k--){
+            const q=k/7
+            outline.push([x+w*q,y+18+drop*q],[x+w*q-side*3,y+8+drop*q])
+          }
+          outline.push([x-side*3,y+20])
+          shape(outline,deep,null,1,pen)
+          pen.globalAlpha=.5+.48*rng()
+          shape([...outline.slice(0,15),[x+w*.58,y+drop*.52],[x-side*2,y+6]],mid,null,1,pen)
+          pen.globalAlpha=(side<0?.46:.19)*rng()
+          shape(outline.slice(1,15),null,rim,lit?2.4:1.3,pen)
+          pen.globalAlpha=1
+        }
+      }
+      sprites.set(key,tile)
+      return tile
+    }
+    // Project once per frame. Reuse the visible list for the light pass.
+    const visible=[]
+    function pines(lit){
+      if(!lit){
+        let count=0
+        const maxU=width*.51+height*.55*Math.abs(Math.sin(f.bank*D))
+        for(const t of f.env.trees){
+          const ds=t.s-f.s
+          if(ds< -180)break
+          const dx=t.x-f.x,z=ds*ca+dx*sa
+          if(z<1 || Math.abs(dx*ca-ds*sa)>z*(maxU/focal+.09)+t.r+14)continue
+          // Distant saplings merge into the taller canopy.
+          if(z>(night?visibility*5.5:4500))continue
+          const [u,v,k,depth]=project(t.x,t.s)
+          if(depth<1 || Math.abs(u)>maxU+t.r*k+20)continue
+          const [top,y,scale]=project(t.x,t.s,t.h)
+          const r=t.r*(scale+k)*.5
+          if(v< -height || y>height || r>width*4)continue
+          const entry=visible[count] || (visible[count]={})
+          entry.x=(u+top)*.5-r
+          entry.y=y
+          entry.w=r*2
+          entry.h=v-y
+          entry.depth=depth
+          entry.tint=t.tint
+          entry.edge=clamp((1260-Math.abs(t.x))/490,0,1)
+          count++
+        }
+        visible.length=count
+      }
+      for(const t of visible){
+        if(t.depth>4500 || !t.edge)continue
+        if(lit && (t.depth>3100 || t.x>focal*.34 || t.x+t.w< -focal*.34))continue
+        if(lit)c.globalAlpha=t.edge*transmission(t.depth*1.4)
+        else {
+          // Aerial perspective follows each tree's range, never the
+          // height of a horizontal strip painted across the windshield.
+          c.globalAlpha=t.edge*(night?transmission(t.depth*1.22):clamp((4500-t.depth)/3900,0,1)/(1+(t.depth/1900)**2))
+          if(t.w>5){
+            // Spread the contact shadow across the uneven understory.
+            c.fillStyle=night?'#01060c45':'#06171f46'
+            for(const r of [.78,.42]){
+              c.beginPath()
+              c.ellipse(t.x+(.5+r*.19)*t.w,t.y+t.h,t.w*r,t.w*r*.12,0,0,2*PI)
+              c.fill()
+            }
+          }
+        }
+        c.drawImage(pineSprite(t.tint,lit?'beam':night?'dark':'dusk'),t.x,t.y,t.w,t.h)
+      }
+      c.globalAlpha=1
+    }
+    // Bake the entire track once, using the wheel solver's height field.
+    // Washouts get their colour from depth and slope, just like the ruts.
+    // Downsample along the runway so far corrugations merge into the turf.
+    const tracks=new Map()
+    function trackTexture(env){
+      const density=2, w=env.width*density+1, h=env.length*density
+      const heights=new Float32Array(w*h), tone=new Float32Array(w*h)
+      for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+        heights[j*w+i]=Landing.relief(env,j/density,i/density-env.width/2)
+      }
+      const noise=random(935)
+      for(let j=0;j<h;j++){
+        const s=j/density, shift=.22*Math.sin(s*.036)+.08*Math.sin(s*.17)
+        for(let i=0;i<w;i++){
+          const x=i/density-env.width/2, k=j*w+i, y=heights[k]
+          const slope=heights[Math.min(k+w,heights.length-1)]-heights[Math.max(k-w,0)]
+          const across=heights[k+(i<w-1?1:0)]-heights[k-(i>0?1:0)]
+          const rut=Math.abs(Math.abs(x-shift)-4.1)
+          const wear=clamp(1.35-rut,0,1)
+          const verge=clamp((env.width/2-Math.abs(x))*.35,0,1)
+          const turf=5*Math.sin(.08*s+.42*x)+4*Math.cos(s*.16-.83*x)+5*Math.cos(3*x+.016*s)
+          const grain=(noise()-.5)*17
+          // Raking light reveals a continuous, worn trail. The shaded wall
+          // deepens progressively into exposed soil at the base of a hole.
+          const soil=env.night?Math.min(0,y+.05)*173:0
+          const shade=clamp(slope*265-across*66,-64,58)
+          tone[k]=122+turf+grain+shade+soil+27*y-24*wear-21*(1-verge)
+        }
+      }
+      const levels=[tone]
+      for(let n=h;n>8;n=Math.floor(n/2)){
+        const prev=levels.at(-1), next=new Float32Array(Math.floor(n/2)*w)
+        for(let i=0;i<next.length;i++){
+          const k=i+Math.floor(i/w)*w
+          next[i]=(prev[k]+prev[k+w])*.5
+        }
+        levels.push(next)
+      }
+      const colors=new Uint8ClampedArray(256*4)
+      for(let i=0;i<256;i++){
+        const shade=i/122
+        colors.set(env.night?[168*shade+13,148*shade+11,101*shade+10,255]
+          :[74*shade+8,91*shade+13,76*shade+19,255],i*4)
+      }
+      return {w,levels,density,colors:new Uint32Array(colors.buffer)}
+    }
+    const surfaceTile=document.createElement('canvas').getContext('2d')
+    let framePixels, pixels
+    function roughField(){
+      // Inverse perspective scanlines. Each row sees just the footprint
+      // between the two edges, without a distance cutoff for any feature.
+      const bounds=c.getTransform().inverse()
+      const {width:w,height:h}=c.canvas
+      const corners=[bounds.transformPoint({x:0,y:0}),bounds.transformPoint({x:w,y:0}),
+        bounds.transformPoint({x:0,y:h}),bounds.transformPoint({x:w,y:h})]
+      const left=Math.floor(Math.min(...corners.map(p=>p.x)))
+      const right=Math.ceil(Math.max(...corners.map(p=>p.x)))
+      const bottom=Math.ceil(Math.max(...corners.map(p=>p.y)))
+      if(bottom<=0 || eye<=0)return
+      const scale=Math.min(1,1200/(right-left),600/bottom)
+      const cols=Math.ceil((right-left)*scale), rows=Math.ceil(bottom*scale)
+      if(!framePixels || framePixels.width<cols || framePixels.height<rows){
+        const tile=surfaceTile.canvas
+        tile.width=128*Math.ceil(Math.max(tile.width,cols)/128)
+        tile.height=128*Math.ceil(Math.max(tile.height,rows)/128)
+        framePixels=surfaceTile.createImageData(tile.width,tile.height)
+        pixels=new Uint32Array(framePixels.data.buffer)
+      }
+      const key=f.env.difficulty
+      if(!tracks.has(key))tracks.set(key,trackTexture(f.env))
+      const {w:stride,levels,density,colors}=tracks.get(key)
+      let min=cols,max=0,first=rows,last=0
+      for(let j=0;j<rows;j++){
+        const depth=eye*focal*scale/((j+.5)*cp)
+        const along=(depth+eye*sp)/cp, step=depth/(focal*scale)
+        const x0=f.x+along*sa+(left*scale+.5)*step*ca
+        const a=Math.max(0,Math.ceil((-R-x0)/(step*ca)))
+        const b=Math.min(cols,Math.ceil((R-x0)/(step*ca)))
+        if(a>=b)continue
+        const station=f.s+along*ca-(left*scale+.5+a)*step*sa
+        const ds=-step*sa
+        if(Math.min(station,station+(b-a)*ds)>L || Math.max(station,station+(b-a)*ds)<0)continue
+        const lip=night && !ds?Landing.rim(station):R
+        const level=clamp(Math.floor(Math.log2(density*depth/((j+.5)*cp))),0,levels.length-1)
+        const data=levels[level], rate=density/(1<<level)
+        const offset=j*framePixels.width
+        let x=(x0+a*step*ca+R)*density, z=station*rate
+        for(let i=a;i<b;i++,x+=step*ca*density,z+=ds*rate){
+          if(z<0 || z>=L*rate)continue
+          if(night && x>=(R+7)*density && x>=(R+(ds?Landing.rim(z/rate):lip))*density)continue
+          const row=Math.min(Math.floor(z),data.length/stride-2)
+          const col=Math.floor(x), frac=x-col, k=row*stride+col
+          const v=data[k]+frac*(data[k+1]-data[k])
+          const u=data[k+stride]+frac*(data[k+stride+1]-data[k+stride])
+          pixels[offset+i]=colors[clamp(Math.round(v+(u-v)*Math.min(1,z-row)),0,255)]
+        }
+        min=Math.min(min,a); max=Math.max(max,b)
+        first=Math.min(first,j); last=j+1
+      }
+      if(max<=min)return
+      surfaceTile.putImageData(framePixels,0,0,min,first,max-min,last-first)
+      c.drawImage(surfaceTile.canvas,min,first,max-min,last-first,
+        left+min/scale,first/scale,(max-min)/scale,(last-first)/scale)
+      pixels.fill(0,first*framePixels.width,last*framePixels.width)
+    }
+    // The fog hides the valley floor. Keep the near face visible,
+    // following the ragged edge where the runway has given way.
+    function shelf(lit){
+      // Light cannot illuminate the void beyond the outer shoulder.
+      const edge=[], inside=[]
+      const far=Math.min(3400,Math.ceil((f.s+visibility*6)/20)*20)
+      for(let s=far;s>f.s-200;s-=s>0 && s<=L && s-f.s<520?4:20){
+        edge.push([Landing.rim(s),s])
+        inside.push([-Landing.cliffEdge(s)-8,s])
+      }
+      if(!lit){
+        // Continue the right face down into the valley, using the
+        // same breaks in the incline as the descent in the replay.
+        const foot=([x,s],d)=>[x+d,s,Landing.downslope(s,x+d)]
+        for(let j=1;j<edge.length;j++){
+          const a=edge[j], b=edge[j-1]
+          let u=foot(a,0),v=foot(b,0)
+          for(const depth of [28,48,106,220]){
+            c.globalAlpha=transmission((a[1]-f.s)*.65+depth*1.55)
+            const p=foot(a,depth),q=foot(b,depth)
+            poly([u,v,q,p],depth===48?'#223043':'#101c2b')
+            poly([u,v,p],Math.cos(depth+a[1])>0?'#7891ad12':'#01051140')
+            u=p; v=q
+          }
+        }
+      }
+      c.globalAlpha=1
+      poly([...edge,...inside.reverse()],lit?'#574e39':'#162231')
+      if(!lit)for(let j=1;j<edge.length;j++){
+        const [x,s]=edge[j], [x2,s2]=edge[j-1]
+        poly([[x-2,s],[x2-2,s2],[x2,s2],[x,s]],'#293e53')
+      }
+    }
+    function rockWall(lit){
+      // Irregular buttresses and sloping shelves share the terrain profile.
+      const wall=f.env.wall
+      for(let i=1;i<wall.length;i++){
+        const near=wall[i], far=wall[i-1], s=near[0][1], d=s-f.s
+        if(d< -220)break
+        if(d>visibility*(lit?4:6))continue
+        const through=transmission(Math.hypot(d,near[0][0]-f.x)*.78)
+        const light=Math.sin(.086*s)+Math.cos(.29*s)*.45
+        c.globalAlpha=lit?.8*through**1.6:through
+        // Draw the mass behind the near escarpment first. The broad
+        // slopes and the short rock faces meet along the same crest.
+        if(!lit){
+          for(let j=near.length-2;j>=5;j--){
+            const a=near[j], b=far[j], e=near[j+1], g=far[j+1]
+            c.globalAlpha=through*transmission((j-5)*95)
+            const hue=['#1c3048','#15253b','#20324b','#172a43'][j-5]
+            poly([a,b,g,e],hue,hue,.7)
+            const slope=g[2]-e[2]
+            poly([a,b,slope<0?e:g],slope<0?'#030c1a6b':'#7eacd526')
+          }
+        }
+        if(!lit)c.globalAlpha=through
+        for(let j=4;j>=0;j--){
+          const band=j===2||j===4
+          const a=near[j], b=far[j], e=near[j+1], g=far[j+1]
+          const shade=lit?(band?'#766d55':'#514f48'):
+            band?'#2b405b':light>0?'#1b2c43':'#132034'
+          poly([a,b,g,e],shade,lit?null:shade,.65)
+          poly([a,b,light<0?e:g],light<0?'#060c1980':'#9fbee21e')
+          if(!lit && band){
+            const p=project(...g), q=project(...e)
+            if(p[3]>5 && q[3]>5)line(p[0],p[1],q[0],q[1],'#8ab1d359',.86)
+          }
+        }
+      }
+      c.globalAlpha=1
+    }
+    function meadow(lit){
+      const dark=night&&!lit
+      if(night)shelf(lit)
+      else rect(-R-70,-125,2*R+140,L+167,'#24373a')
+      // The meadow extends out to the tree line with a ragged verge.
+      for(const side of [-1,1]){
+        if(night && side>0)continue
+        const fringe=[[side*R,0],[side*R,L]]
+        for(let s=L;s>0;s-=8){
+          const verge=5+2.5*Math.sin(.052*s+side*2)+1.2*Math.cos(.19*s+side)+Math.cos(.7*s)
+          fringe.push([side*(R+verge),s])
+        }
+        poly(fringe,dark?'#101920':lit?'#71643c':'#314a49')
+      }
+      if(!night)rect(-R,0,2*R,L,'#526f65')
+      else if(dark){
+        const row=[[-R,0],[-R,L]]
+        for(let s=L;s>=0;s-=4)row.push([Landing.rim(s),s])
+        poly(row,'#111d23')
+      }
+      if(!dark){
+        roughField()
+        for(const {points} of paintLayout)poly(points,'#fffae1')
+        if(night)brokenVerge()
+      }
+      if(night){
+        // In the ground plane, distance is inversely proportional to
+        // the projected ordinate. Evaluate this before drawing trees.
+        const unit=eye*focal/(visibility*cp)
+        if(dark){
+          c.fillStyle=gradient(0,unit*5,[[0,fogColor],[.035,fogColor],[.07,fogColor+'f2'],
+            [.1,fogColor+'dd'],[.19,fogColor+'a6'],[.4,fogColor+'60'],[1,fogColor+'28']])
+          c.fillRect(-reach,0,reach*2,reach)
+        }
+        return
+      }
+      // Reflective stakes on the grass strip at Pine Hollow.
+      for(const side of [-1,1])for(let s=L;s>=0;s-=s%100||100){
+        const x=side*(R+1),[u,v,k,z]=project(x,s,1.45)
+        if(z<1||Math.abs(u)>reach||v>reach)continue
+        line(u,v,u,v+1.45*k,'#28291d',Math.max(.55,.32*k))
+        line(u,v,u,v+Math.max(.75,.48*k),s===L?'#ff753a':'#fff6cf',Math.max(1.35,.49*k))
+      }
+      c.globalAlpha=1
+    }
+    // The broken verge is anchored to the same lip as the tire solver.
+    // Small slivers of turf, exposed soil and fissures sit inside it.
+    function brokenVerge(){
+      const far=Math.min(L-2,Math.floor((f.s+520)/2)*2)
+      const lip=s=>[Landing.rim(s),s]
+      for(let s=far;s>Math.max(0,f.s-15);s-=2){
+        const [x]=lip(s),[y]=lip(s-2)
+        const cut=R-x
+        if(cut<.02 && R-y<.02)continue
+        const a=x-.18-.32*Math.abs(Math.sin(s*17)), b=y-.27
+        poly([[x,s],[y,s-2],[b,s-2],[a,s]],'#312928')
+        poly([[x,s],[a,s],[b,s-2]],'#7a5038')
+        if(s%6===0){
+          const dx=.55+cut*.4, z=s+Math.sin(s)*2
+          poly([[x,s],[a-dx*.5,z],[a-dx,z-.25],[a-dx*.49,z-.33],[a,s-.18]],'#362e28')
+        }
+      }
+    }
+
+    function damagedLights(){
+      for(const lamp of Airfield.shelfLights){
+        const {s,x,state}=lamp
+        const [u,v,k,d]=project(x,s)
+        if(d<2 || d>visibility*7 || Math.abs(u)>reach+40 || v>reach+64)continue
+        const failed=state==='fault'
+        const fallen=state==='fallen'
+        const [a,b]=project(x+(fallen?-1.55:failed?-.45:0),s+(fallen?.74:0),fallen?.14:failed?1.05:1.65)
+        const strength=Airfield.power(lamp,f.time,reduced.matches)
+        const post=transmission(d)
+        c.globalAlpha=post
+        line(u,v,a,b,'#141821',Math.max(.6,k*.22))
+        line(u+.04*k,v,a+.04*k,b,'#8e8271',Math.max(.4,k*.07))
+        line(a,b,a,b+.29*k,'#101825',Math.max(1.35,k*.46))
+        if(fallen){
+          // Broken stub, detached lens and two pieces of the old casing.
+          line(u,v,u,v-.35*k,'#151d22',Math.max(1,k*.27))
+          poly([[x-.3,s],[x-.52,s-.6],[x-.85,s-.23]],'#9b8069')
+          poly([[x-1.7,s+.41],[x-2.1,s+.64],[x-1.81,s+.9]],'#28201d')
+          circle(a-.27*k,b+.1*k,.11*k,'#b18463')
+        }
+        if(strength<=0)continue
+        const size=clamp(.21*k,1.15,10)
+        const light=clamp(1.95*transmission(.65*d)-.022,0,1)*strength
+        c.globalAlpha=light
+        const spread=clamp(k*3.2,8,46)
+        glow(a,b,spread*1.85,'#ffd38230','#ffb96e00')
+        glow(a,b,spread,'#ffd493a0','#ffb35300')
+        circle(a,b,size,'#fff5db')
+        if(post>.12){
+          c.save()
+          c.translate(u,v); c.scale(1,.22)
+          glow(0,0,k*2.45,'#ffc76539','#ffb77300')
+          c.restore()
+        }
+      }
+      c.globalAlpha=1
+    }
+    // Two layers of short, wind-blown streaks in the landing lights.
+    // Batch each layer into a single stroke, with no per-drop allocation.
+    const rain=random(771), drops=Array.from({length:300},()=>[rain(),rain(),rain()])
+    function rainStreaks(dpr){
+      if(reduced.matches)return
+      c.save()
+      c.setTransform(dpr,0,0,dpr,0,0)
+      const drift=.18+f.wind.cross*.014+Math.sin(f.bank*D)
+      const flow=clamp(f.speed/110,.05,1.2)
+      const count=Math.min(150,Math.round(width*height/2900))
+      for(let layer=0;layer<2;layer++){
+        c.beginPath()
+        for(let i=0;i<count;i++){
+          const [u,v,z]=drops[layer*150+i]
+          const t=(v+f.time*(1.25+z+layer*.76))%1
+          const x=((u+.5)%1-.5)*(1+t*.45*flow)
+          const px=width*(.5+x)+drift*(t-.5)*height
+          const py=height*(t*1.1-.05)
+          const len=(4+5*z+layer*4)*clamp(height/340,.74,1.3)
+          c.moveTo(px,py)
+          c.lineTo(px+len*(drift+x*flow),py+len)
+        }
+        c.strokeStyle=layer?'#badfff40':'#8fb4df2b'
+        c.lineWidth=layer?.95:.7
+        c.stroke()
+      }
+      c.restore()
+    }
+    function landingLights(dpr){
+      // World projection gives the lit terrain depth and occlusion. The
+      // elliptical beam is fixed to the nose, so pitch sweeps the spot and
+      // yaw moves it off the strip without moving the camera independently.
+      c=light
+      c.setTransform(1,0,0,1,0,0)
+      c.clearRect(0,0,c.canvas.width,c.canvas.height)
+      c.setTransform(main.getTransform())
+      meadow(true)
+      // The landing beam loses contrast on both the outward and return path.
+      c.save()
+      c.globalCompositeOperation='destination-in'
+      c.fillStyle=gradient(0,eye*focal/visibility*5,[[0,'#0000'],[.055,'#0000'],[.12,'#0001'],
+        [.21,'#0004'],[.4,'#0008'],[1,'#000c']])
+      c.fillRect(-reach,-reach,2*reach,2*reach)
+      c.restore()
+      rockWall(true)
+      pines(true)
+      c.save()
+      c.globalCompositeOperation='destination-in'
+      c.setTransform(dpr,0,0,dpr,width*.5*dpr,(height*.456+focal*.04)*dpr)
+      c.scale(focal*.30,focal*.136)
+      c.fillStyle=beam
+      c.fillRect(-6,-6,12,12)
+      c.restore()
+      c=main
+      c.save()
+      c.setTransform(1,0,0,1,0,0)
+      c.drawImage(light.canvas,0,0)
+      c.restore()
+    }
+    function approachSlopeLights(eyeElevation) {
+      const {s,h,units}=lightBar
+      const signals=Airfield.signal(lightBar,f.x,f.s,eyeElevation)
+      if(!signals.length)return
+      c.save()
+      for(let i=0;i<units.length;i++){
+        const {x}=units[i], {white,intensity}=signals[i]
+        const [u,v,k,depth]=project(x,s,h)
+        if(depth<1 || Math.abs(u)>reach+8 || v>reach+8)continue
+        // Keep the boxes on the ground as the airplane leaves the beams.
+        if(k>.56){
+          rect(x-2,s-1,4,4,'#343d49')
+          poly([[x-1.5,s,.35],[x+1.5,s,.35],[x+1.5,s,1.65],[x-1.5,s,1.65]],'#20232c')
+          poly([[x-1.5,s,1.65],[x+1.5,s,1.65],[x+1.5,s+2,1.65],[x-1.5,s+2,1.65]],'#a29a92')
+        }
+        if(!intensity)continue
+        // Bright cores must remain individually readable on small screens.
+        const r=Math.min(8*k,clamp(1.8+.87*k,1.8,4.4))
+        c.globalAlpha=intensity
+        const color='rgb(255,'+Math.round(33+222*white)+','+Math.round(29+226*white)+')'
+        glow(u,v,r*3.1,white>.5?'#fff6dca8':'#ff2400ca','#ff552200')
+        circle(u,v,r+.65,'#301d29b8')
+        circle(u,v,r,color)
+        c.globalAlpha=1
+      }
+      c.restore()
+    }
+    function edgeMarkers() {
+      const s=Landing.projectedStation(f)
+      if (s===null) return
+      // Project each tick on the ground outside the edge stripe. Keep it
+      // legible at a distance and fade before idle or at either runway end.
+      const clear=f.env.cloud?clamp((f.env.cloud.base-eye)/14,0,1):1
+      const fade=clamp(Math.min(clear,(f.h-runway.idleHeight)/6,s/60,(L-s)/120),0,1)
+      if (!fade) return
+      c.save()
+      c.globalAlpha=fade*fade*(3-2*fade)
+      c.lineCap='round'
+      for (const side of [-1,1]) {
+        const [x,y,k,z]=project(side*(R+2),s)
+        if (z<1) continue
+        // Leave space between the gold tick and the inboard PAPI box
+        // even when the whole runway spans only a few pixels on a phone.
+        const length=Math.min(22*k,clamp(13*k,10,22))
+        const [u,v]=project(side*(R+2+length/k),s)
+        const weight=clamp(2*k,2.2,3.4)
+        line(x,y,u,v,'#0a111cb3',weight+2)
+        line(x,y,u,v,'#ffcf59',weight)
+      }
+      c.restore()
+    }
+    return function render(flight, markers) {
+      f=flight
+      if(fieldEnv!==f.env) {
+        fieldEnv=f.env
+        R=fieldEnv.width/2
+        L=fieldEnv.length
+        night=fieldEnv.night
+        mesa=fieldEnv.mesa
+        paintLayout=Airfield.markings(fieldEnv.width,L,fieldEnv)
+        lightBar=Airfield.papi(fieldEnv)
+      }
+      const w=canvas.clientWidth,h=canvas.clientHeight
+      if (!w||!h) return
+      const dpr=Math.min(window.devicePixelRatio||1,2)
+      if (terrain!==f.env.ridges||w!==width||h!==height||canvas.width!==Math.round(w*dpr)) {
+        terrain=f.env.ridges; width=w; height=h
+        canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr)
+        focal=clamp(width*1.29,height*1.78,height*2.87)
+        reach=Math.hypot(w*.5,h*.55)+.52*focal+4
+        mountains=night?null:buildMountains(dpr)
+        if(night){
+          if(!light)light=document.createElement('canvas').getContext('2d')
+          light.canvas.width=canvas.width;light.canvas.height=canvas.height
+          sky=gradient(-.42*focal,.36*focal,[[0,'#0b1426'],[.41,'#334661'],[.54,fogColor],[1,'#23314b']])
+          beam=light.createRadialGradient(0,0,0,0,0,1)
+          for(const [r,alpha] of [[0,1],[.16,.94],[.34,.59],[.56,.28],[.8,.067],[1,0]]){
+            beam.addColorStop(r,'rgba(0,0,0,'+alpha+')')
+          }
+        }else if(mesa){
+          sky=gradient(-.25*focal,0,[[0,'#224773'],[.44,'#619abd'],[.77,'#bad7d7'],[1,'#ffdfac']])
+        }else if(f.env.storm){
+          sky=gradient(-.19*focal,0,[[0,'#0d182c'],[.43,'#384765'],[.74,'#886074'],[1,'#f19a60']])
+        }else sky=gradient(-.165*focal,0,[[0,'#0a172d'],[.30,'#273e60'],[.48,'#916a7c'],[.63,'#f79469'],[.84,'#ffb073'],[1,'#fed59a']])
+        haze=mesa?gradient(0,.063*focal,[[0,'#fad1a788'],[1,'#f8b77a00']]):gradient(0,.057*focal,[[0,'#b1948da1'],[.39,'#c07b6440'],[1,'#a5857600']])
+      }
+      if(night)visibility=f.env.fog+17*Math.sin(.009*f.s)+12*Math.cos(.014*f.s+.8)
+      const last=f.touches.at(-1)
+      const age=last ? f.time-last.time : 0
+      const bump=last ? -.8*Math.exp(-age*6)*Math.sin(age*20)*Math.min(1.8,last.sink/340) : 0
+      // Subtle inertial lag, strut response and breathing of the airframe.
+      const motion=reduced.matches?0:1
+      const taxi=f.contact?Math.min(1,f.speed/90)*Math.sin(f.s*.38):0
+      const nod=clamp(-f.pitchRate*.026-f.buffet*.011,-.62,.62)
+      // The pilot view and exterior share the three-wheel reference. The
+      // eye is slightly ahead of the mains and rises as the nose rotates.
+      const body=(f.pitch-Landing.REST_PITCH)*D
+      const pitch=body+(motion*(bump+nod+taxi*.028))*D
+      cp=Math.cos(pitch); sp=Math.sin(pitch); ca=Math.cos(f.yaw*D); sa=Math.sin(f.yaw*D)
+      const pilotHeight=(f.contact?f.axle:f.h)+5.25*Math.cos(body)*Math.cos(f.bank*D)+1.5*Math.sin(body)
+      eye=pilotHeight+motion*clamp(f.buffet*.004,-.09,.09)
+      sunX= -(Math.min(.158,width*.244/focal) + f.yaw*D)*focal
+      c.setTransform(dpr,0,0,dpr,0,0)
+      c.save()
+      c.translate(width*.5,height*.456)
+      c.rotate((-f.bank+motion*f.rollRate*.033)*D)
+      c.translate(0,focal*Math.tan(pitch))
+      landscape()
+      if(!night)field()
+      if(f.env.grass){
+        meadow(false)
+        if(night)rockWall(false)
+        // Below the deck the treetops are in front of its underside.
+        const belowDeck=f.env.cloud && eye<f.env.cloud.base-22
+        if(belowDeck)atmosphere(c,f,eye,{focal,ca,sa,cp,sp},reduced.matches)
+        pines(false)
+        if(night){
+          landingLights(dpr)
+          atmosphere(c,f,eye,{focal,ca,sa,cp,sp},reduced.matches)
+          glow(0,.085*focal,.26*focal,'#ecdab123','#eedebb00')
+          damagedLights()
+        }
+        if(f.env.storm){
+          if(!belowDeck)atmosphere(c,f,eye,{focal,ca,sa,cp,sp},reduced.matches)
+          rainStreaks(dpr)
+        }
+      }else{
+        surface()
+        approachSlopeLights(pilotHeight+Landing.surfaceHeight(f.env,f.s))
+      }
+      if (markers && !night) edgeMarkers()
+      c.restore()
+      const shade=gradient(0,h,[[0,'#07112091'],[.25,'#07091400'],[.65,'#050d1800'],[1,'#01051082']])
+      c.fillStyle=shade;c.fillRect(0,0,w,h)
+    }
+  }
+  window.airport=airport
+})()

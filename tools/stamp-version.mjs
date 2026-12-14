@@ -9,13 +9,20 @@ const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e
 const files = [
   ...walk(path.join(ROOT, "js")),
   ...walk(path.join(ROOT, "data")),
+  ...walk(path.join(ROOT, "landing")),
   ...(fs.existsSync(path.join(ROOT, "radio")) ? walk(path.join(ROOT, "radio")) : []),
 ].sort();
 const CSS = path.join(ROOT, "css/app.css"), HTML = path.join(ROOT, "index.html");
 const RCSS = path.join(ROOT, "radio/css/radio.css"), RHTML = path.join(ROOT, "radio/index.html");
-const extra = [RCSS, RHTML, path.join(ROOT, "css/learn.css")].filter((f) => fs.existsSync(f));
+const LCSS = path.join(ROOT, "landing/style.css"), LHTML = path.join(ROOT, "landing/index.html");
+const extra = [RCSS, RHTML, LCSS, LHTML, path.join(ROOT, "css/activities.css"), path.join(ROOT, "css/learn.css")].filter((f) => fs.existsSync(f));
 const strip = (t) => t.replace(/\?v=[0-9a-f]+/g, "").replace(/<meta name="build" content="[^"]*">\n?/, "");
 const hash = crypto.createHash("sha1"); for (const f of [...files, CSS, HTML, ...extra]) { hash.update(path.relative(ROOT, f)); hash.update(strip(fs.readFileSync(f, "utf8"))); }
+const courses = path.join(ROOT, "landing/courses");
+for (const image of fs.readdirSync(courses).filter(f => f.endsWith(".webp")).sort()) {
+  hash.update(image);
+  hash.update(fs.readFileSync(path.join(courses, image)));
+}
 const V = hash.digest("hex").slice(0, 10), Q = "?v=" + V;
 let changed = 0; const put = (f, t) => { if (fs.readFileSync(f, "utf8") !== t) { fs.writeFileSync(f, t); changed++; } };
 for (const f of files) { let t = strip(fs.readFileSync(f, "utf8"));
@@ -26,7 +33,8 @@ let html = strip(fs.readFileSync(HTML, "utf8"));
 html = html.replace(/href="css\/(app|learn)\.css"/g, `href="css/$1.css${Q}"`).replace(/src="js\/app\.js"/, `src="js/app.js${Q}"`)
   .replace(/("three":\s*"[^"]+?\.js)"/, `$1${Q}"`).replace(/<meta name="build" content="[^"]*">\n?/, "")
   .replace(/(<meta name="theme-color"[^>]*>\n)/, `$1<meta name="build" content="${V}">\n`);
-put(HTML, html);
+const stampMenu = t => t.replace(/((?:src|href)="(?:\.\.\/)?(?:js\/activities\.js|css\/activities\.css))"/g, `$1${Q}"`);
+put(HTML, stampMenu(html));
 if (fs.existsSync(RHTML)) {
   let rhtml = strip(fs.readFileSync(RHTML, "utf8"));
   rhtml = rhtml
@@ -36,6 +44,10 @@ if (fs.existsSync(RHTML)) {
     .replace(/("three":\s*"[^"]+?\.js)"/, `$1${Q}"`)
     .replace(/<meta name="build" content="[^"]*">\n?/, "")
     .replace(/(<meta name="theme-color"[^>]*>\n)/, `$1<meta name="build" content="${V}">\n`);
-  put(RHTML, rhtml);
+  put(RHTML, stampMenu(rhtml));
 }
+put(LHTML, strip(fs.readFileSync(LHTML, "utf8"))
+  .replace(/((?:src|href)="[^"]+?\.(?:css|js))"/g, `$1${Q}"`)
+  .replace(/(<meta name="theme-color"[^>]*>\n)/, `$1<meta name="build" content="${V}">\n`));
+put(LCSS, strip(fs.readFileSync(LCSS, "utf8")).replace(/url\((courses\/[^)]+?\.webp)\)/g, `url($1${Q})`));
 console.log(`build ${V}: ${changed} file(s) updated`);
