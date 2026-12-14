@@ -5,12 +5,19 @@ import {buildDisplayPlane} from "../js/viz/display-fleet.js";
 import {airframeTrace} from "../js/views/airframe-trace.js";
 import {GOLD} from "../js/viz/wire-palette.js";
 import {centers} from "../js/viz/airframe-centers.js";
-import {frameTurn} from "../js/views/hero172.js";
+import {frameTurn,fleet,homeView} from "../js/views/hero172.js";
 
 // Check the actual projected vertices throughout a pass, including the
 // positions between framing samples and very different banner aspect ratios.
 const camera=new T.PerspectiveCamera(16,1,.1,800),pivot=new T.Group();
-camera.position.setFromSphericalCoords(110,76*Math.PI/180,145*Math.PI/180);
+const sweep=2*Math.PI/fleet.length;
+const bearing=(kind,t)=>homeView.az+360*(fleet.indexOf(kind)+t)/fleet.length;
+assert.equal(fleet[2],"sf50","Vision Jet is third");
+for(const t of [.16,.5,.84]){
+  assert.ok(Math.abs(bearing("da42",t))<40,"keep both nacelles visible");
+  assert.ok(bearing("sf50",t)>30 && bearing("sf50",t)<90,"show the intake before the profile");
+}
+camera.position.setFromSphericalCoords(homeView.d,(90-homeView.el)*Math.PI/180,(90-homeView.az)*Math.PI/180);
 camera.lookAt(0,0,0);
 camera.updateMatrixWorld();
 const view=new T.Matrix4(),clip=new T.Matrix4();
@@ -32,7 +39,7 @@ function fit(root){
         pivot.updateMatrixWorld(true);
         assert.ok(balance.clone().applyMatrix4(root.matrixWorld).length()<1e-8,root.name+" balance point drift");
         assert.equal(pivot.scale.x,scale,"no zoom while turning");
-        assert.ok(Math.abs(pivot.rotation.y-(i*Math.PI/4+58*Math.PI/180*j/21))<1e-8,"even angular speed");
+        assert.ok(Math.abs(pivot.rotation.y-(i*Math.PI/4+sweep*j/21))<1e-8,"even angular speed");
         const mesh=root.getObjectByProperty("isMesh",true);
         const a=mesh.geometry.attributes.position.array;
         const m=clip.multiplyMatrices(view,mesh.matrixWorld).elements;
@@ -69,14 +76,19 @@ for(const [id,length,span] of [["c172",27.17,36.08],["sf50",30.7,38.7],["sr22",2
   const pen=home.getObjectByProperty("isLineSegments",true).geometry.attributes;
   const gold=new T.Color(GOLD),rgb=new T.Color();
   const tips=new Set(),blades=new Set();
-  let tail=false;
+  let tail=false,fan=false;
   for(let i=0;i<pen.position.count;i++){
     if(rgb.fromBufferAttribute(pen.color,i).getHex()!==gold.getHex())continue;
     const x=pen.position.getX(i),z=pen.position.getZ(i);
     if(Math.abs(z)>.3*span)tips.add(Math.sign(z));
-    if(x<(skyhawk?-14:-.68*length))tail=true;
+    if(x<(skyhawk?-14:-.68*length) && (id!=="sf50"||Math.abs(z)>2))tail=true;
+    if(id==="sf50" && x< -17 && x> -23.1 && Math.abs(z)<1.4 && pen.position.getY(i)>2){
+      assert.ok(x>=-17.57 && x<=-17.5 && Math.hypot(pen.position.getY(i)-3.27,z)<1,"only fan and hub, never the nacelle");
+      fan=true;
+    }
     if(x>(skyhawk?7:id==="da42"?-5.1:-1))blades.add(id==="da42"?Math.sign(z):1);
   }
+  if(id==="sf50")assert.ok(fan,"gold on the inlet fan");
   assert.equal(tips.size,2,id+" both wings accented");
   assert.ok(tail,id+" tail controls accented");
   assert.equal(blades.size,id==="sf50"?0:id==="da42"?2:1,id+" propeller accents");

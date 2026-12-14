@@ -11,7 +11,7 @@ try{
     const T=await import("three"),{buildPlane}=await import("./js/viz/c172-model.js");
     const {buildDisplayPlane}=await import("./js/viz/display-fleet.js");
     const {GOLD}=await import("./js/viz/wire-palette.js");
-    const {frameTurn}=await import("./js/views/hero172.js");
+    const {frameTurn,homeView,stillPose}=await import("./js/views/hero172.js");
     const r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
     const scene=new T.Scene();
     const skyhawk=buildPlane(T,{exteriorOnly:true,freeze:true}).root;
@@ -47,13 +47,15 @@ try{
     for(const id of ["c172","sf50","sr22","pa28","da42","s2c"]){
       const root=id==="c172"?skyhawk:buildDisplayPlane(T,id);
       pivot.clear();pivot.add(root);
-      frameTurn({camera,pivot},root,0)(.24);
+      frameTurn({camera,pivot},root,0,0)(0);
       const path=id==="c172"?"skyhawk.png":id+".webp";
       images["radio/css/"+path]=draw(camera,800,400,id==="c172"?"image/png":"image/webp");
     }
     const home=buildPlane(T,{exteriorOnly:true,freeze:true,accent:GOLD}).root;
+    camera.position.setFromSphericalCoords(homeView.d,(90-homeView.el)*Math.PI/180,(90-homeView.az)*Math.PI/180);
+    camera.lookAt(0,0,0);camera.updateMatrixWorld();
     pivot.clear();pivot.add(home);
-    frameTurn({camera,pivot},home,0)(.24);
+    frameTurn({camera,pivot},home,0)(stillPose);
     images["assets/skyhawk-home.webp"]=draw(camera,800,400,"image/webp");
     r.dispose();
     return images;

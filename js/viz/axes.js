@@ -3,11 +3,11 @@
 // Model signs: ail>0 = right aileron TE up / left down (roll right); elev<0 = elevator TE up (nose up); rud>0 = rudder TE right (nose right).
 import { frame, chips } from "./base.js?v=840ed1d49f";
 import { planeStage } from "./planestage.js?v=840ed1d49f";
-import { h } from "../core/util.js?v=840ed1d49f";
+import { clamp, h } from "../core/util.js?v=840ed1d49f";
 const DEF = 28;   // visual surface deflection, deg. Exaggerated for clarity; real travel is smaller (see the POH).
 const AX = {
   roll: { label: "Longitudinal axis · ailerons", dir: ["right", "left"], verb: "Rolling", held: "Banked", line: [[14, 0, 0], [-24, 0, 0]], att: "bank", amp: 30, hl: ["ailerons"], pose: (s) => ({ ail: s * DEF }),
-    view: { tg: [-2, 3.4, 0], az: -150, el: 14, d: 54, fitAll: true },
+    view: { tg: [-2, 3.4, 0], az: -162, el: 15, d: 54, fitAll: true },
     inp: (s) => (s > 0 ? "Yoke right" : "Yoke left"), say: (s) => (s > 0 ? "Right aileron UP · left aileron DOWN" : "Left aileron UP · right aileron DOWN"),
     tags: (s) => [[[-3.0, 6.97 + 0.55 * s, 13.4], s > 0 ? "▲ UP" : "▼ DOWN"], [[-3.0, 6.97 - 0.55 * s, -13.4], s > 0 ? "▼ DOWN" : "▲ UP"]], off: "Ailerons neutral · roll stops",
     text: "Turn the yoke right and the <b>right aileron goes up</b> while the <b>left aileron goes down</b>. The change in camber generally increases lift on the left and reduces it on the right. The airplane starts rolling right about the longitudinal axis. Turn left and it is the mirror image. <span class=\"src\">PHAK 6</span>" },
@@ -19,7 +19,7 @@ const AX = {
   yaw: { label: "Vertical axis · rudder", dir: ["right", "left"], verb: "Yawing", held: "Nose", line: [[0, -9, 0], [0, 12, 0]], att: "yaw", amp: 20, hl: ["rudder"], pose: (s) => ({ rud: s * DEF }),
     view: { tg: [-5, 4.8, 0], az: -125, el: 38, d: 49, fitAll: true },
     inp: (s) => (s > 0 ? "Right pedal" : "Left pedal"), say: (s) => (s > 0 ? "Rudder trailing edge RIGHT" : "Rudder trailing edge LEFT"),
-    tags: (s) => [[[-19.1, 6.6, 0.6 * s], s > 0 ? "RIGHT" : "LEFT"]], off: "Rudder neutral · yaw stops",
+    tags: (s) => [[[-18.4, 8.86, 0.44 * s], s > 0 ? "RIGHT" : "LEFT"]], off: "Rudder neutral · yaw stops",
     text: "Press the right rudder pedal and the <b>rudder deflects right</b>. Air pushes the tail left, so the nose yaws right about the vertical axis. Left pedal does the opposite. <span class=\"src\">PHAK 6</span>" },
 };
 // One loop of the demo: [seconds, surface from, to, attitude from, to] with surface and attitude as fractions (+1 = right / nose up).
@@ -51,10 +51,36 @@ export function mount(host) {
   // Small labels pinned to each deflected trailing edge (positioned in the same frame as the render, no extra loop).
   const TAG = "position:absolute;left:0;top:0;z-index:3;pointer-events:none;white-space:nowrap;font:600 11px/1 var(--mono);letter-spacing:.12em;color:#ffe2a9;background:rgba(10,10,11,.78);border:1px solid #ffad42;border-radius:4px;padding:4px 6px;opacity:0;will-change:transform";
   const tagEls = [0, 1].map(() => { const e = document.createElement("div"); e.className = "axtag"; e.setAttribute("aria-hidden", "true"); e.style.cssText = TAG; F.stage.append(e); return e; });
-  function tags(st) { const A = AX[key], sg = st.s1 || Math.sign(st.s), on = Math.abs(st.s) > 0.05, list = on ? A.tags(sg) : [];
-    tagEls.forEach((e, i) => { const t = list[i]; if (!t) { e.style.opacity = "0"; return; } const p = S.project(t[0]); if (e.textContent !== t[1]) e.textContent = t[1];
-      e.style.opacity = String(Math.min(1, Math.abs(st.s) * 2)); e.style.transform = `translate3d(${p.x.toFixed(2)}px,${p.y.toFixed(2)}px,0) translate(-50%,-140%)`; }); }
-  function apply(st) { pose = st; const A = AX[key]; S.setAttitude({ pitch: 0, bank: 0, yaw: 0, [A.att]: st.a * A.amp }); S.pose({ ail: 0, elev: 0, rud: 0, ...A.pose(st.s) }); tags(st);
+  function tags(st) {
+    const list = Math.abs(st.s) > .05 ? AX[key].tags(st.s) : [];
+    const labels = list.map(([point,text]) => {
+      const p = S.project(point);
+      let top = p.y;
+      // At full bank a label placed at the middle of the aileron can
+      // cover its upper edge. Follow the higher end as the camera turns.
+      if (key === "roll") {
+        const side = Math.sign(point[2]);
+        for (const z of [9.6,17.2]) top = Math.min(top,S.project([-2.6,7.3,side*z]).y);
+      }
+      const x = clamp(p.x,34,F.stage.clientWidth-34);
+      return {x, y:Math.max(60,top-10), text};
+    });
+    // Seen end-on, opposite wings can project to the same point.
+    if (labels.length===2 && Math.abs(labels[0].x-labels[1].x)<60 && Math.abs(labels[0].y-labels[1].y)<25) {
+      const [l,r] = labels.sort((a,b)=>a.x-b.x);
+      const mid = clamp((l.x+r.x)/2,66,F.stage.clientWidth-66);
+      l.x = mid-32;
+      r.x = mid+32;
+    }
+    tagEls.forEach((e,i) => {
+      const label = labels[i];
+      if (!label) { e.style.opacity="0"; return; }
+      if (e.textContent!==label.text) e.textContent=label.text;
+      e.style.opacity=String(Math.min(1,Math.abs(st.s)*2));
+      e.style.transform=`translate3d(${label.x.toFixed(2)}px,${label.y.toFixed(2)}px,0) translate(-50%,-100%)`;
+    });
+  }
+  function apply(st) { pose = st; const A = AX[key]; S.setAttitude({ pitch: 0, bank: 0, yaw: 0, [A.att]: st.a * A.amp }); S.pose({ ail: 0, elev: 0, rud: 0, ...A.pose(st.s) });
     const side = (v) => A.dir[v > 0 ? 0 : 1];
     if (st.s1 !== 0 && st.ds !== 0) caption(A.say(st.s1), A.inp(st.s1));            // cause: the surface moves first
     else if (st.s1 !== 0) caption(A.say(st.s1), `${A.verb} ${side(st.da || st.s1)}`);   // effect: the airplane rotates

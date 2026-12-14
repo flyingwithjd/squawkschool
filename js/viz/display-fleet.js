@@ -287,11 +287,11 @@ function airframeKit(T,articulated=false,accent){
     attach(root,b);
     return root;
   }
-  return {body,pt,rod,path,stroke,patch,loft,foil,prop,cowling,inlet,wheel,fixedGear,retractable,rotors,gear,finish};
+  return {body,pt,rod,path,stroke,patch,loft,foil,prop,cowling,inlet,wheel,fixedGear,retractable,rotors,gear,finish,accent};
 }
 
 // SF50. Dorsal turbofan, paired ruddervators and the shorter ventral fins.
-function vision({body,foil,loft,pt,stroke,path,patch,retractable}){
+function vision({body,foil,loft,pt,stroke,path,patch,retractable,accent}){
   retractable(14.3,4.51,-1.21,4.9,-2.34,-4.16);
   const hull=body([[0,.03,-1.04,-.98],[.8,1.12,-1.66,-.28],[2,1.84,-2.15,.27],
     [4,2.34,-2.56,.73],[5.4,2.57,-2.72,1.16],[7.9,2.86,-2.78,2.68],[10,2.93,-2.76,2.97],
@@ -319,8 +319,11 @@ function vision({body,foil,loft,pt,stroke,path,patch,retractable}){
   for(let i=0;i<8;i++)path(duct.map(([x,r])=>circle(x,r,tau*i/8)),seam);
   patch(1,28,(u,v)=>circle(17.79,u*1.21,v*tau));
   patch(1,24,(u,v)=>circle(22.31,.64*u,v*tau));
-  for(let i=0;i<16;i++)stroke(5,t=>circle(17.75,mix(.25,1.08,t),tau*i/16+t*.23),seam);
-  stroke(16,t=>circle(17.68,.24,t*tau),ink);
+  // The intake lip and nacelle stay cool. Recess the fan just inside
+  // the opening so it reads as a rotor, even at a three-quarter angle.
+  for(let i=0;i<16;i++)stroke(5,t=>circle(17.56,mix(.24,.98,t),tau*i/16+t*.23),accent||seam);
+  stroke(24,t=>circle(17.51,.24,t*tau),accent||ink);
+  stroke(32,t=>circle(17.56,.98,t*tau),accent||seam);
 }
 
 // SR22. Curving canopy, tapered outboard panels and long wheel fairings.

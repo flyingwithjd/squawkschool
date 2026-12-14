@@ -6,6 +6,7 @@ import {diagramTest} from "./viz-driver.mjs";
 await diagramTest(async({p,open,press,width})=>{
   const host=await open("gl1/axes",'.sec [data-viz="axes"]');
   const canvas=host.locator(".stage canvas").first();
+  await press(host.locator('button[data-v="flight"]'));
   for(const axis of ["roll","pitch","yaw"]){
     await press(host.locator('button[data-v="'+axis+'"]'));
     await canvas.evaluate(c=>c.scrollIntoView({block:"center",behavior:"instant"}));
@@ -40,6 +41,29 @@ await diagramTest(async({p,open,press,width})=>{
     assert.ok(pixels.wire>width,axis+" airframe too faint");
     assert.ok(pixels.gold>20,axis+" missing control surface");
     assert.equal(pixels.goldSpan>.3,axis==="roll","only roll should light both wingtips");
+    for(const value of [-100,100]){
+      await host.locator(".axis-input").evaluate((control,value)=>{
+        control.value=String(value);
+        control.dispatchEvent(new Event("input"));
+      },value);
+      await p.waitForTimeout(160);
+      const boxes=await host.locator(".stage").evaluate(stage=>{
+        const box=stage.getBoundingClientRect();
+        const tags=[...stage.querySelectorAll(".axtag")].filter(t=>+t.style.opacity>0);
+        const labels=[...stage.querySelectorAll(".corner"),...tags];
+        for(const tag of tags){
+          const b=tag.getBoundingClientRect();
+          if(b.left<box.left || b.right>box.right || b.top<box.top || b.bottom>box.bottom)return "clipped "+tag.textContent;
+          for(const label of labels){
+            if(label===tag)continue;
+            const c=label.getBoundingClientRect();
+            if(b.left<c.right && b.right>c.left && b.top<c.bottom && b.bottom>c.top)return "overlap "+label.textContent;
+          }
+        }
+        return tags.length;
+      });
+      assert.equal(boxes,axis==="roll"?2:1,axis+" "+value+" "+boxes);
+    }
   }
 },{prepare:async p=>{
   if(process.env.SOFT)await p.addInitScript(()=>{

@@ -139,6 +139,9 @@
 .manual-axis .caption .big { font-size:clamp(19px,2vw,24px); }
 .manual-axis .stage { max-height: min(48svh,440px); }
 @media(max-width:660px) {
+  /* Keep the moving surface labels clear of the two-line heading. */
+  .manual-axis .stage { min-height:min(280px,52svh); }
+  .manual-axis .stage canvas { top:54px; height:calc(100% - 54px); }
   .manual-axis .axis-mode,.manual-axis .axis-tools { gap:8px; }
   .manual-axis .axis-mode .chips { width:100%; }
   .manual-axis .axis-mode button,.manual-axis .axis-tools .chip { flex:1 1 0; }

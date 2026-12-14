@@ -81,6 +81,12 @@ try {
     await dialog.waitFor({state:"detached"});
     assert.equal(await fromPage.evaluate(b=>b===document.activeElement),true);
     await page.locator('.figlink[href="#/figures/32"]').click();
+    // A figure link is a reference. Finish the source page to unlock its questions.
+    await page.locator(".figure-start a").waitFor();
+    assert.equal(await page.locator(".figure-start button").count(),0);
+    await page.locator(".figure-start a").click();
+    await page.locator(".secnav .pg.next").click();
+    await visit("figures/32");
     await page.locator(".figure-start button").click();
     await page.locator(".quiz .figv").waitFor();
     assert.equal(await page.locator(".quiz .fig-guide").count(),0);

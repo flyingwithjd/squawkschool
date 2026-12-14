@@ -5,8 +5,13 @@ import {airframeTrace} from "./airframe-trace.js?v=840ed1d49f";
 import {GOLD} from "../viz/wire-palette.js";
 import {centers} from "../viz/airframe-centers.js";
 
-const fleet=["c172","sf50","sr22","da42","pa28","s2c"];
-const duration=9000,traceMs=1440,turn=58*Math.PI/180;
+// One revolution per circuit keeps the same viewing angles every time.
+// The DA42 crosses nose-on during pass two, then the Vision Jet turns
+// from a front quarter view to a profile so its inlet is visible.
+export const fleet=["c172","da42","sf50","sr22","s2c","pa28"];
+export const homeView={tg:[0,0,0],az:-84,el:18,d:110,fixedFrame:true};
+export const stillPose=.68;
+const duration=9000,traceMs=1440,turn=Math.PI*2/fleet.length;
 
 // Fit one complete revolution around the same fixed point on every frame.
 // A vertex at radius r sweeps a circle about Y. Its furthest projection
@@ -71,7 +76,7 @@ function flyBy(S,stage,motion){
     if(motion.matches){
       if(turns)pose=null;
       pass=last=turns=0;
-      elapsed=.24*duration;
+      elapsed=stillPose*duration;
       entering=leaving=false;
     }else{
       if(last)elapsed+=Math.min(80,now-last);
@@ -79,9 +84,10 @@ function flyBy(S,stage,motion){
     }
     if(elapsed>=duration){
       elapsed-=duration;
-      if(leaving)pass++;
-      // Even a late model download must not reverse the rotation.
+      // A missed handoff leaves the current plane turning. Future
+      // aircraft stay in their own angular slots even on a slow network.
       turns++;
+      if(leaving)pass=turns;
       pose=null;
       entering=leaving;
       leaving=false;
@@ -100,7 +106,7 @@ function flyBy(S,stage,motion){
     // Only commit to an exit during the fully drawn hold. A late import
     // cannot join mid-erase and make half the wireframe disappear.
     if(!motion.matches&&elapsed>=traceMs&&elapsed<duration-traceMs){
-      const next=fleet[(pass+1)%fleet.length];
+      const next=fleet[(turns+1)%fleet.length];
       prepare(next);
       leaving=cache.has(next);
     }
@@ -179,7 +185,7 @@ export async function mountHero172(host,compact=false,aircraft="c172") {
   try {
     const {planeStage}=await import("../viz/planestage.js?v=840ed1d49f");
     if(!fig.isConnected)return;
-    const view={tg:[0,0,0],az:-55,el:14,d:110,fixedFrame:true};
+    const view=compact?{tg:[0,0,0],az:-55,el:14,d:110,fixedFrame:true}:homeView;
     S=planeStage(stage,{view,fov:16,orbit:false,maxFps:compact?18:30,transparent:true,accent:compact?undefined:GOLD});
   } catch {
     stage.replaceChildren();
