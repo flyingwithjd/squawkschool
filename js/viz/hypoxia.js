@@ -1,8 +1,8 @@
 // Illustrate one level interval at the selected cabin pressure altitude.
 // §91.211(a) governs the minimums. Equipment and physiological observations
 // are separate, since choosing a system cannot predict a pilot's response.
-import { frame, slider } from "./base.js?v=f9815a33bb";
-import { h } from "../core/util.js?v=f9815a33bb";
+import { frame, slider } from "./base.js?v=68a4e99917";
+import { h } from "../core/util.js?v=68a4e99917";
 
 // PHAK Fig 17-1 examples, also used in the pressurization illustrations.
 export const TUC = [[20000, "30 min or more"], [22000, "5–10 min"], [25000, "3–5 min"], [28000, "2½–3 min"], [30000, "1–2 min"], [35000, "30–60 s"], [40000, "15–20 s"], [45000, "9–15 s"]];

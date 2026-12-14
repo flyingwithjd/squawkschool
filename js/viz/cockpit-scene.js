@@ -1,14 +1,14 @@
-import { hoverPointer } from "./part-preview.js?v=f9815a33bb";
-import { groundGrid } from "./ground-grid.js?v=f9815a33bb";
+import { hoverPointer } from "./part-preview.js?v=68a4e99917";
+import { groundGrid } from "./ground-grid.js?v=68a4e99917";
 import * as T from "three";
-import {wireFocus} from "./wire-focus.js?v=f9815a33bb";
-import {GOLD,IVORY,selectedInk,previewInk} from "./wire-palette.js?v=f9815a33bb";
-import {buildPlane} from "./c172-model.js?v=f9815a33bb";
-import {airframePose,exteriorCamera,exteriorFov,exteriorPivot} from "../core/skyhawk.js?v=f9815a33bb";
-import {atPoint,bays,paintPanel,panelWire,W,H} from "./flightdeck.js?v=f9815a33bb";
-import {glassView,glassTarget,glassSelection} from "./glass-deck.js?v=f9815a33bb";
-import {finishPanel} from "./flow-panel.js?v=f9815a33bb";
-import {columns,wheelY,grips,hub,wheelPath,drawWheels,flatWheelPath} from "./yoke.js?v=f9815a33bb";
+import {wireFocus} from "./wire-focus.js?v=68a4e99917";
+import {GOLD,IVORY,selectedInk,previewInk} from "./wire-palette.js?v=68a4e99917";
+import {buildPlane} from "./c172-model.js?v=68a4e99917";
+import {airframePose,exteriorCamera,exteriorFov,exteriorPivot} from "../core/skyhawk.js?v=68a4e99917";
+import {atPoint,bays,paintPanel,panelWire,W,H} from "./flightdeck.js?v=68a4e99917";
+import {glassView,glassTarget,glassSelection} from "./glass-deck.js?v=68a4e99917";
+import {finishPanel} from "./flow-panel.js?v=68a4e99917";
+import {columns,wheelY,grips,hub,wheelPath,drawWheels,flatWheelPath} from "./yoke.js?v=68a4e99917";
 const V=(x,y,z=0)=>new T.Vector3(x,y,z);
 const metal=0x202f41,edge=0x8093a8,ink=0x111b28,amber=0xffb044;
 function mesh(parent,g,color,x=0,y=0,z=0){

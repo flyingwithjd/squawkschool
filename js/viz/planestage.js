@@ -1,18 +1,18 @@
-import { airframeInk, partLines } from "./airframe-wire.js?v=f9815a33bb";
-import { groundGrid } from "./ground-grid.js?v=f9815a33bb";
-import { centers } from "./airframe-centers.js?v=f9815a33bb";
-import { wireFocus } from "./wire-focus.js?v=f9815a33bb";
-import { partPreview, partButtons } from "./part-preview.js?v=f9815a33bb";
-import { lessonRenderer, releaseLessonRenderer } from "./lesson-renderer.js?v=f9815a33bb";
+import { airframeInk, partLines } from "./airframe-wire.js?v=68a4e99917";
+import { groundGrid } from "./ground-grid.js?v=68a4e99917";
+import { centers } from "./airframe-centers.js?v=68a4e99917";
+import { wireFocus } from "./wire-focus.js?v=68a4e99917";
+import { partPreview, partButtons } from "./part-preview.js?v=68a4e99917";
+import { lessonRenderer, releaseLessonRenderer } from "./lesson-renderer.js?v=68a4e99917";
 // Live, interactive version of the C172S wireframe explainer scene.
 // Depth masks and wire geometry support identical picks in both renderers.
 import * as THREE from "three";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
-import { buildPlane } from "./c172-model.js?v=f9815a33bb";
-import { viewControl, sideName } from "./viewctl.js?v=f9815a33bb";
-import { reduced, clamp } from "../core/util.js?v=f9815a33bb";
+import { buildPlane } from "./c172-model.js?v=68a4e99917";
+import { viewControl, sideName } from "./viewctl.js?v=68a4e99917";
+import { reduced, clamp } from "../core/util.js?v=68a4e99917";
 const INK = 0xf2f1ec, D = Math.PI / 180;
 const s5 = (t) => { t = clamp(t, 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 export const VIEWS = {

@@ -1,7 +1,7 @@
 // One illustrative mosaic. The later outline is a possible evolution,
 // not a prediction based on the observed echo or a route-clearance tool.
-import { h,s } from "../core/util.js?v=f9815a33bb";
-import { frame, chips, slider } from "./base.js?v=f9815a33bb";
+import { h,s } from "../core/util.js?v=68a4e99917";
+import { frame, chips, slider } from "./base.js?v=68a4e99917";
 
 const plane = new URL("../../assets/skyhawk-overhead.png",import.meta.url).href;
 const time = n => "16:" + String(n).padStart(2,"0") + "Z";

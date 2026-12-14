@@ -4,12 +4,12 @@
 // Numbers: an example airplane holds an 8,000 ft cabin until it reaches its maximum differential (6.1 psid, the PHAK
 // example), then the cabin climbs with the airplane. Facts and pressure table: see pressurization.js (PHAK 7, Fig 7-41;
 // TUC PHAK Fig 17-1). Decompression durations are illustrative.
-import { frame, slider, chips, row } from "./base.js?v=f9815a33bb";
-import { h } from "../core/util.js?v=f9815a33bb";
-import { planeStage } from "./planestage.js?v=f9815a33bb";
-import { tags3d, reserveTitle } from "./tags3d.js?v=f9815a33bb";
-import { psi, cabin } from "./pressurization.js?v=f9815a33bb";
-import { TUC } from "./hypoxia.js?v=f9815a33bb";
+import { frame, slider, chips, row } from "./base.js?v=68a4e99917";
+import { h } from "../core/util.js?v=68a4e99917";
+import { planeStage } from "./planestage.js?v=68a4e99917";
+import { tags3d, reserveTitle } from "./tags3d.js?v=68a4e99917";
+import { psi, cabin } from "./pressurization.js?v=68a4e99917";
+import { TUC } from "./hypoxia.js?v=68a4e99917";
 const ACC = 0x3b82f6, RED = 0xef4444, MAXD = 6.1, SEL = 8000, TOP = 30000;
 const tucAt = (a) => { let t = null; for (const [hh, x] of TUC) if (a >= hh) t = [hh, x]; return t; };
 const ft = (v) => (Math.round(v / 100) * 100).toLocaleString() + " ft";

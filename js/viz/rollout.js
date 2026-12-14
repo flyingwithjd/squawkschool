@@ -1,9 +1,9 @@
 // FL11. A coordinated, level turn with constant true airspeed. Pick a lead
 // angle, then see the turn continue as bank comes out. No wind correction
 // is involved in a turn to a heading. IFH Ch 7, PHAK Ch 5 and ACS VIII.D.
-import { h, s, reduced } from "../core/util.js?v=f9815a33bb";
-import { instrumentCase, headingGauge } from "./instpanel.js?v=f9815a33bb";
-import { drawAI } from "./attind.js?v=f9815a33bb";
+import { h, s, reduced } from "../core/util.js?v=68a4e99917";
+import { instrumentCase, headingGauge } from "./instpanel.js?v=68a4e99917";
+import { drawAI } from "./attind.js?v=68a4e99917";
 
 const rad = Math.PI / 180;
 const maneuvers = [

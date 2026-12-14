@@ -1,16 +1,16 @@
 // Optional practice test. The mix and question wording are Squawk School’s.
 // Format reference: FAA Airman Knowledge Testing Matrix, PAR.
-import { SKILLS } from "../../data/skills.js?v=f9815a33bb";
-import { h, esc, shuffle, goHash } from "../core/util.js?v=f9815a33bb";
-import { canAsk } from "../core/srs.js?v=f9815a33bb";
-import { QUESTIONS, LESSONS, secKey } from "../../data/index.js?v=f9815a33bb";
-import { ACS_AREAS } from "../../data/acs.js?v=f9815a33bb";
-import { TP } from "../../data/acspages.js?v=f9815a33bb";
-import { reachedSet, isReached } from "../core/progress.js?v=f9815a33bb";
-import { pagesOf } from "../core/flow.js?v=f9815a33bb";
-import { session } from "./quiz.js?v=f9815a33bb";
-import { ktHistory, recordAttempt, ktDay, PAR_TITLE } from "../core/kthist.js?v=f9815a33bb";
-import { autoTerms } from "../core/rich.js?v=f9815a33bb";
+import { SKILLS } from "../../data/skills.js?v=68a4e99917";
+import { h, esc, shuffle, goHash } from "../core/util.js?v=68a4e99917";
+import { canAsk } from "../core/srs.js?v=68a4e99917";
+import { QUESTIONS, LESSONS, secKey } from "../../data/index.js?v=68a4e99917";
+import { ACS_AREAS } from "../../data/acs.js?v=68a4e99917";
+import { TP } from "../../data/acspages.js?v=68a4e99917";
+import { reachedSet, isReached } from "../core/progress.js?v=68a4e99917";
+import { pagesOf } from "../core/flow.js?v=68a4e99917";
+import { session } from "./quiz.js?v=68a4e99917";
+import { ktHistory, recordAttempt, ktDay, PAR_TITLE } from "../core/kthist.js?v=68a4e99917";
+import { autoTerms } from "../core/rich.js?v=68a4e99917";
 export const KT = { n: 60, minutes: 120, pass: 0.7, title: PAR_TITLE };
 // Our target number per area for a complete 60-question session.
 const W = { I: 27, II: 4, III: 4, IV: 3, V: 1, VI: 8, VII: 3, VIII: 3, IX: 4, XI: 2, XII: 1 };
