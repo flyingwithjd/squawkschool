@@ -201,6 +201,17 @@ whenUnlocked(() => {
   // Create and resume audio only from a user gesture. Keep the same graph
   // for retries, but let the device sleep when there's nothing to play.
   const AudioEngine = window.AudioContext || window.webkitAudioContext
+  // Match Radio Trainer's playback route, including desktop-mode iPadOS.
+  const appleMobile = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+    (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1)
+  function setPlayback(on) {
+    if(!appleMobile)return
+    try {
+      const session=navigator.audioSession
+      const type=on && !document.hidden?'playback':'auto'
+      if(session && session.type!==type)session.type=type
+    } catch { /* The session API is optional on older devices. */ }
+  }
   const toggle = $('sound')
   let ctx, sleepTimer, audible = !!AudioEngine
   function showSoundState() {
@@ -210,7 +221,8 @@ whenUnlocked(() => {
   }
   function unavailable() {
     audible = false
-    toggle.disabled = true
+    toggle.disabled = !AudioEngine
+    setPlayback(false)
     showSoundState()
     ctx?.close().catch(()=>{})
     ctx = sound = null
@@ -218,11 +230,24 @@ whenUnlocked(() => {
   }
   if(!AudioEngine) unavailable()
   function wakeSound() {
-    if(!audible)return
+    if(!audible || document.hidden)return
     clearTimeout(sleepTimer)
+    setPlayback(true)
+    if(ctx?.state==='closed')ctx=sound=null
     try {
+      const prime=!ctx || ctx.state!=='running'
       ctx ||= new AudioEngine()
-      ctx.resume().catch(unavailable)
+      // A touch may be accepted only on release. Keep the graph and retry
+      // on the next gesture instead of permanently disabling the button.
+      if(prime){
+        try { ctx.resume().catch(()=>{}) } catch {}
+        if(appleMobile){
+          const source=ctx.createBufferSource()
+          source.buffer=ctx.createBuffer(1,1,ctx.sampleRate)
+          source.connect(ctx.destination)
+          source.start()
+        }
+      }
       sound ||= createLandingAudio(ctx, LandingSamples)
     } catch {
       unavailable()
@@ -230,7 +255,10 @@ whenUnlocked(() => {
   }
   function sleepAfter(ms) {
     clearTimeout(sleepTimer)
-    sleepTimer=setTimeout(()=>ctx?.suspend().catch(()=>{}),ms)
+    sleepTimer=setTimeout(()=>{
+      ctx?.suspend().catch(()=>{})
+      setPlayback(false)
+    },ms)
   }
   function syncSound() {
     const on = audible && active()
@@ -238,6 +266,17 @@ whenUnlocked(() => {
     sound?.update(f,on)
     if(ctx && !on)sleepAfter(dialog==='result'?600:180)
   }
+  function restoreOutput() {
+    if(!audible || !active() || document.hidden)return
+    if(ctx?.state!=='running')syncSound()
+    else setPlayback(true)
+  }
+  // Reuse the same gesture that flies the airplane. Safari can treat touch
+  // events differently from pointerdown, especially on a press and hold.
+  control.addEventListener('touchstart',restoreOutput,{passive:true})
+  control.addEventListener('touchend',restoreOutput,{passive:true})
+  window.addEventListener('focus',restoreOutput)
+  window.addEventListener('pageshow',restoreOutput)
   toggle.onclick=()=>{
     audible = !audible
     showSoundState()
@@ -261,7 +300,7 @@ whenUnlocked(() => {
       carry-=dt
     }
     render()
-    if(audible)sound?.update(f,true)
+    if(audible && ctx?.state==='running')sound?.update(f,true)
     if(f.ended) result()
     else frame=requestAnimationFrame(run)
   }
@@ -456,6 +495,7 @@ whenUnlocked(() => {
     if(dialog||drag||e.button!==0)return
     e.preventDefault()
     if(mode==='ready' || mode==='demo')start('fly')
+    else restoreOutput()
     // Daily can return to setup if the date or attempt count changed.
     if(mode!=='fly')return
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,travel:clamp(control.clientWidth*.55,72,180)}
@@ -490,7 +530,8 @@ whenUnlocked(() => {
   })
   window.addEventListener('blur',()=>{ if(active())pause(); else if(drag)release({pointerId:drag.id}) })
   document.addEventListener('visibilitychange',()=>{
-    if(!document.hidden)return
+    if(!document.hidden)return restoreOutput()
+    setPlayback(false)
     if(dialog==='help')sound?.stopPreview()
     if(disposeReplay)disposeReplay.pause()
     pause()
