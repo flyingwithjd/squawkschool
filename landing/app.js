@@ -9,6 +9,9 @@ whenUnlocked(() => {
   const courses=$('courses')
   const requested=new URLSearchParams(location.search).get('field')
   let course=Object.hasOwn(Landing.airports,requested)?requested:'easy'
+  // A fresh approach and the course picker both wait for a start gesture.
+  // Only entering Practice or using the course button brings the cards back.
+  let picking=true
   for(const [id,field] of Object.entries(Landing.airports)){
     const card=document.createElement('label')
     card.className='course-card'
@@ -42,9 +45,11 @@ whenUnlocked(() => {
   }
   function choose(next) {
     game=next
+    picking=game==='practice'
     if(game==='challenge' && !challenge)nextField()
     reset()
   }
+  $('landing-home').onclick=()=>choose('practice')
   for(const b of choices)b.onclick=()=>choose(b.dataset.choice)
   $('shuffle').onclick=()=>{ nextField(); reset() }
   const dailyBest=n=>n?'Daily best · '+Landing.scoreLetter(n)+' · '+n+' / 1,000':'Daily best · 0 / 1,000'
@@ -56,8 +61,10 @@ whenUnlocked(() => {
       b.disabled=mode!=='ready'
     }
     $('shuffle').hidden=game!=='challenge' || mode!=='ready'
-    courses.hidden=game!=='practice' || mode!=='ready'
+    courses.hidden=!picking
     document.querySelector('.window').hidden=!courses.hidden
+    $('flight-name').textContent=f.env.name
+    $('restart').hidden=mode==='ready'
     markerButton.hidden=game!=='practice' || !!f.env.night
     const daily=game==='daily'?log.read(f.env.day):null
     control.inert=mode==='ready' && daily?.used===3
@@ -326,6 +333,7 @@ whenUnlocked(() => {
       $('view').setAttribute('aria-label','Pilot’s view of '+env.name+(env.night?' in dense fog on a damaged mountain strip':env.grass?' in low clouds and rain at dusk':env.mesa?' in daylight':' at sunset'))
       clearInput()
     } else {
+      picking=false
       document.activeElement.blur()
       frame=requestAnimationFrame(run)
     }
@@ -353,7 +361,7 @@ whenUnlocked(() => {
     $('overlay').hidden=false
     document.querySelector('.sheet').scrollTop=0
     $('title').focus({preventScroll:true})
-    for (const area of document.querySelectorAll('header,#courses,.window,.panel,.rail'))area.inert=true
+    for (const area of document.querySelectorAll('.modes,header nav,#courses,.window,.panel,.rail'))area.inert=true
   }
   function close() {
     if(disposeReplay){
@@ -369,7 +377,7 @@ whenUnlocked(() => {
     }
     dialog=''
     $('overlay').hidden=true
-    for (const area of document.querySelectorAll('header,#courses,.window,.panel,.rail'))area.inert=false
+    for (const area of document.querySelectorAll('.modes,header nav,#courses,.window,.panel,.rail'))area.inert=false
     if(previousFocus && previousFocus!==document.body)previousFocus.focus({preventScroll:true})
     previousFocus=null
   }
@@ -506,17 +514,13 @@ whenUnlocked(() => {
   for(const event of ['pointerup','pointercancel','lostpointercapture'])control.addEventListener(event,release)
   window.addEventListener('keydown',e=>{
     if(dialog) {
+      if(e.target.closest?.('header') && e.key!=='Escape')return
       if(e.key==='Escape'|| (dialog==='pause' && e.code==='Space' && e.target===$('title'))) {e.preventDefault();resume()}
       else if(dialog==='result' && e.code==='Space' && !e.metaKey && !e.ctrlKey && !e.altKey){
         e.preventDefault()
         if(!e.repeat)disposeReplay.toggle()
       }
       else if(e.code==='KeyR'&&!e.metaKey&&!e.ctrlKey)reset()
-      else if(e.key==='Tab') {
-        const items=[...$('overlay').querySelectorAll('button,a,input')].filter(b=>b.offsetWidth)
-        if(e.shiftKey && [items[0],$('title')].includes(e.target)){e.preventDefault();items.at(-1).focus()}
-        else if(!e.shiftKey && e.target===items.at(-1)){e.preventDefault();items[0].focus()}
-      }
       return
     }
     if(e.metaKey||e.ctrlKey||e.altKey)return

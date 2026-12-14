@@ -45,12 +45,38 @@ await diagramTest(async({p,press})=>{
   await press(p.locator("#watch"));
   await p.locator(".sim[data-mode=demo] #view").waitFor();
   await press(p.locator("#restart"));
+  await p.locator(".sim[data-mode=ready] #view").waitFor();
+  assert.ok(await p.locator("#courses").isHidden());
+  assert.equal(await p.locator("#phase").textContent(),"Pine Hollow");
+  // Fly hands-off until grading, using the game's normal simulation steps.
+  await p.evaluate(()=>{
+    const raf=window.requestAnimationFrame, queue=[];
+    try{
+      window.requestAnimationFrame=fn=>queue.push(fn);
+      document.querySelector("#fly").click();
+      for(let i=0;i<600 && document.querySelector("#overlay").hidden;i++){
+        for(const fn of queue.splice(0))fn(i*100);
+      }
+    } finally {
+      window.requestAnimationFrame=raf;
+      queue.forEach(fn=>window.requestAnimationFrame(fn));
+    }
+  });
+  await press(p.getByRole("button",{name:"Try again"}));
+  await p.locator(".sim[data-mode=ready] #view").waitFor();
+  assert.ok(await p.locator("#courses").isHidden());
+  assert.equal(await p.locator("#phase").textContent(),"Pine Hollow");
+  await press(p.getByRole("button",{name:"Landing Challenge",exact:true}));
+  await p.locator("#courses").waitFor();
   await press(p.getByRole("radio",{name:/The Notch/}));
   await press(p.locator("#control"));
   await p.locator(".sim[data-mode=fly] #view").waitFor();
   await press(p.locator("#restart"));
   assert.equal(await p.locator("#phase").textContent(),"The Notch");
-  await press(p.locator(".brand"));
+  await p.locator(".sim[data-mode=ready] #view").waitFor();
+  await press(p.locator("#fly"));
+  await press(p.locator("#pause"));
+  await press(p.getByRole("link",{name:"Squawk School home"}));
   await p.waitForURL(new URL("#/",root).href);
   await p.locator("#activities").waitFor();
 },{widths:"320,768,1366"});

@@ -15,10 +15,14 @@ body,h1,h2,p {margin:0}
 body {background:radial-gradient(ellipse at top,#17233377,transparent 76%);-webkit-tap-highlight-color:transparent}
 main {width:min(100%,1520px);padding:0 clamp(12px,3.2vw,52px);margin:auto;min-height:570px;height:100vh;height:100dvh;max-height:1120px;display:flex;flex-direction:column}
 header,nav,.brand,footer,.hud,.hud>span,.rail,.actions,#options,button,.eyebrow {display:flex;align-items:center}
-header {flex:none;height:clamp(68px,9.7vh,98px);gap:20px}
-.brand {text-decoration:none;gap:12px;color:var(--amber)}
-.brand>svg {width:62px;height:25px}
-h1 {color:var(--ink);font-size:clamp(24px,2.1vw,31px);letter-spacing:-.048em;font-weight:800}
+header {flex:none;height:clamp(68px,9.7vh,98px);gap:18px}
+.destinations {display:flex;align-items:center;gap:18px}
+.brand {gap:9px;color:var(--ink);text-decoration:none;font-weight:800;font-size:18px;line-height:1;letter-spacing:-.045em;white-space:nowrap;min-height:40px}
+.brand>svg {width:55px;height:19px}
+#landing-home {font-size:14px;font-weight:500;white-space:nowrap;gap:8px;padding-inline:12px}
+#landing-home svg {width:18px;height:18px;color:var(--amber)}
+#flight-name {display:none}
+header [inert] {opacity:.45}
 nav {margin-left:auto;gap:10px}
 button {cursor:pointer;font:inherit}
 button {background:var(--panel);color:var(--ink);border:1px solid #39485b;border-radius:11px;min-height:44px;gap:9px;justify-content:center;padding:0 16px;font-size:15px;font-weight:600;transition:background .12s,border-color .12s}
@@ -147,9 +151,6 @@ h2 {font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.036em;margin
   .scale i {height:10px}
   main {padding:0 10px;min-height:580px}
   header {gap:8px;height:65px;padding-inline:4px}
-  .brand {gap:8px}
-  .brand>svg {width:45px;height:22px}
-  h1 {font-size:clamp(17px,5.4vw,22px);white-space:nowrap}
   #guide span {display:none}
   nav {gap:6px}
   button.icon,#guide,#markers {padding:0;width:38px;min-height:39px}
@@ -188,9 +189,7 @@ h2 {font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.036em;margin
 @media(max-height:570px) and (orientation:landscape){
   main {min-height:320px;padding:0 10px}
   header {height:45px}
-  h1 {font-size:20px}
   nav button,#guide,#markers,button.icon {min-height:35px;width:35px;padding:0}
-  .brand svg {width:45px}
   .sim {--panel-height:min(25vh,120px);border-radius:12px}
   .readout {font-size:10px;width:min(18vw,130px)}
   .value {margin:3px 0}
@@ -222,9 +221,6 @@ h2 {font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.036em;margin
   .guidance strong {font-size:14px}
   header {gap:5px}
   nav {gap:4px}
-  .brand {gap:4px}
-  .brand>svg {width:clamp(28px,calc(100vw - 293px),42px)}
-  h1 {font-size:clamp(16px,5vw,18px)}
 }
 
 @supports(padding:max(1px, 1%)) {
@@ -250,21 +246,44 @@ body:not([data-game=practice]) #phase {display:flex}
 body:not([data-game=practice]) .instructions {gap:12px}
 body:not([data-game=practice]) .guidance {padding-left:14px}
 #kicker {padding-right:30px}
-@media(max-width:1130px) {
-  header {gap:12px}
+@media(max-width:1200px) {
+  header,.destinations {gap:12px}
   .modes {margin-left:0;gap:2px}
   .modes button {padding-inline:10px}
-  body:not([data-game=practice]) .guidance {padding:0}
-  body:not([data-game=practice]) .instructions {gap:4px}
   #markers span {display:none}
   #markers {width:44px;padding:0}
 }
-@media(max-width:930px) {
+@media(max-width:1130px){
+  body:not([data-game=practice]) .guidance {padding:0}
+  body:not([data-game=practice]) .instructions {gap:4px}
+}
+@media(max-width:1040px) {
+  header,.destinations {gap:9px}
+  .brand {font-size:16px;gap:7px}
+  .brand svg {width:43px;height:15px}
+  #landing-home {font-size:13px;gap:6px;min-height:39px;padding-inline:9px}
+  #guide span {display:none}
+  #markers,#guide,nav button.icon {width:38px;min-height:39px;padding:0}
+  nav {gap:6px}
+}
+@media(max-width:880px) {
   body:not([data-active]) header {height:auto;padding-block:10px;flex-wrap:wrap;gap:8px}
   .modes {width:100%;order:3}
   .modes button {flex:1;padding-inline:3px}
   [data-active] .modes {display:none}
-  #markers {width:38px}
+}
+@media(max-width:650px) and (min-height:571px), (max-width:650px) and (orientation:portrait){
+  header,body:not([data-active]) header {height:auto;padding:8px 0;flex-wrap:wrap;gap:6px}
+  .destinations {width:100%;justify-content:space-between;gap:4px}
+  .modes {order:0;flex:1;width:auto;gap:0}
+  .modes button {font-size:clamp(12px,3.3vw,14px);min-height:33px;flex:auto;padding-inline:2px}
+  [data-active] #flight-name {display:flex;flex:1;font-size:11px}
+}
+@media(max-width:370px) {
+  .brand {font-size:14px;gap:5px}
+  .brand svg {width:33px;height:13px}
+  #landing-home {font-size:12px;padding-inline:7px;gap:5px}
+  #landing-home svg {width:15px}
 }
 @media(max-width:880px) and (min-height:571px), (max-width:880px) and (orientation:portrait) {
   /* Keep the yoke under the same fingertip as the launch buttons disappear. */
@@ -278,19 +297,30 @@ body:not([data-game=practice]) .guidance {padding-left:14px}
   body:not([data-active]) header {padding-inline:0}
 }
 @media(max-height:570px) and (orientation:landscape){
-  body:not([data-active]) header {height:45px;flex-wrap:nowrap;padding:0;gap:4px}
+  header,body:not([data-active]) header {height:45px;flex-wrap:nowrap;padding:0;gap:5px}
+  .destinations {gap:10px}
+  #landing-home {min-height:34px;padding-inline:8px}
+  #guide,nav button.icon,#markers {width:34px;min-height:34px}
   .modes {order:0;width:auto;padding:0;border:none;margin:auto}
   .modes button {font-size:12px;padding:0 8px;min-height:34px}
   header nav {margin-left:auto;gap:4px}
   #markers {width:35px}
   #markers span {display:none}
-  body:not([data-active]) .brand svg {display:none}
   body:not([data-game=practice]) #detail {display:block;font-size:11px}
   body:not([data-game=practice]) #phase {font-size:10px}
   .sim[data-mode=fly] .rail,.sim[data-mode=demo] .rail {min-height:66px}
 }
-@media(max-height:570px) and (orientation:landscape) and (max-width:525px){
-  body:not([data-active]) h1 {display:none}
+
+@media(max-height:570px) and (orientation:landscape) and (max-width:705px) {
+  .brand {font-size:14px;gap:4px}
+  .brand svg {width:32px;height:12px}
+  #landing-home {font-size:12px;padding-inline:6px}
+  .modes button {padding-inline:5px}
+}
+@media(max-height:570px) and (orientation:landscape) and (max-width:635px){
+  body:not([data-active]) header {height:auto;padding-block:4px;flex-wrap:wrap;row-gap:2px}
+  body:not([data-active]) .destinations {width:100%;justify-content:space-between}
+  .modes {margin:0;flex:1}
 }
 
 /* The grade and the last seconds of flight share a single report. */
@@ -399,7 +429,7 @@ body:not([data-game=practice]) .guidance {padding-left:14px}
   .film {aspect-ratio:1.7}
 }
 @media(max-height:570px) and (orientation:landscape) {
-  .overlay {position:fixed;padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))}
+  .overlay {padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))}
   .sheet {padding:14px}
   [data-page=result] .sheet {width:min(100%,900px);grid-template-columns:minmax(0,1.25fr) minmax(236px,1fr);gap:0 15px;padding:12px}
   [data-page=result] .reportHead {column-gap:9px;margin:0 0 8px}
@@ -487,11 +517,8 @@ body:not([data-game=practice]) .guidance {padding-left:14px}
   [data-game=practice] .sim[data-mode=ready] .instructions {gap:4px}
 }
 @media(max-width:460px) {
-  h1 {font-size:clamp(14px,4.45vw,20px)}
-  .brand>svg {width:clamp(23px,calc(18vw - 36px),42px)}
   header,body:not([data-active]) header {column-gap:4px;padding-inline:0}
   nav {gap:4px}
-  .brand {gap:5px}
 }
 @media(max-width:344px){
   nav button.icon,#guide,#markers {width:32px}
@@ -518,6 +545,4 @@ body:not([data-game=practice]) .guidance {padding-left:14px}
 @media(max-height:570px) and (orientation:landscape){
   .sim[data-mode=ready] .rail {min-height:66px}
   [data-mode=ready] .instructions {display:grid;gap:3px}
-  [data-mode=ready] h1 {font-size:16px}
-  body:not([data-active]) h1 {font-size:clamp(14px,2.2vw,18px)}
 }
