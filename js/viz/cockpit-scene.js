@@ -100,7 +100,7 @@ function scenery(scene){
 }
 function dispose(scene){
   const resources=new Set();
-  scene.traverse(o=>{if(o.geometry)resources.add(o.geometry);if(o.material)resources.add(o.material)});
+  scene.traverse(o=>{if(o.geometry)resources.add(o.geometry);if(o.material)for(const m of [].concat(o.material))resources.add(m)});
   resources.forEach(o=>o.dispose());
 }
 // Procedure mode shares the aircraft, lighting, controls and camera. Its

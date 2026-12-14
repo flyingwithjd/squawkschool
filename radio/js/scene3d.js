@@ -1220,7 +1220,7 @@ export function createAirportScene(container, airport, weather = null) {
     const resources=new Set();
     old.wrap.traverse(obj=>{
       if (!obj.isSprite && obj.geometry) resources.add(obj.geometry);
-      if (obj.material) resources.add(obj.material);
+      if (obj.material) for(const mat of [].concat(obj.material))resources.add(mat);
     });
     for (const resource of resources) resource.dispose();
   }

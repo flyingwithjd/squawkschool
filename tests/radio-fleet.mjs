@@ -25,7 +25,15 @@ for(const kind of kinds){
     const pos=o.geometry.attributes.position;
     assert.ok(pos.array.every(Number.isFinite),kind);
     if(o.isLineSegments)ink+=pos.count;
-    if(o.isMesh)faces+=pos.count;
+    if(o.isMesh){
+      faces+=pos.count;
+      if(!o.material.transparent)assert.equal(o.material.colorWrite,false,kind+" depth-only shell");
+    }
+    if(o.isLineSegments){
+      assert.equal(o.material[0].depthFunc,T.GreaterDepth,kind+" hidden wires");
+      const c=o.geometry.attributes.color;
+      for(let i=0;i<c.count;i++)assert.ok(c.getZ(i)>c.getX(i),kind+" no paint stripes");
+    }
     bounds.expandByObject(o,true);
   });
   assert.ok(ink>100 && faces>200,kind+" wire and surface geometry");

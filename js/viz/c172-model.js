@@ -7,17 +7,17 @@ import { dressSkyhawk,packExterior } from "./skyhawk-skin.js?v=840ed1d49f";
 export const FT_SPAN = 36 + 1 / 12, FT_LEN = 27 + 2 / 12, FT_H = 8 + 11 / 12;
 export function buildPlane(THREE, opts = {}) {
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, w) => a + (b - a) * w;
-  const faceMat = new THREE.MeshBasicMaterial({ color: 0x182537, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
-  const detailMat=new THREE.MeshBasicMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,side:THREE.DoubleSide,toneMapped:false});
+  const faceMat = new THREE.MeshBasicMaterial({ colorWrite:false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  root.name="c172";
   const parts = {}, meshes = [];
   const part = (name) => (parts[name] ||= { name, subs: [] });
   // sub = one object3D carrying faces + its own line segments (local coords)
   let TAG = null; const tag = (t) => (TAG = t);
   function addSub(name, parent, geo, segs, obj) { const o = obj || new THREE.Group(); if (!obj) parent.add(o);
-    if (geo) { const m = new THREE.Mesh(geo, geo.attributes.color?detailMat:faceMat); o.add(m); meshes.push(m); m.userData.part = name; m.userData.tag = TAG || name; }
+    if (geo) { const m = new THREE.Mesh(geo, faceMat); o.add(m); meshes.push(m); m.userData.part = name; m.userData.tag = TAG || name; }
     const s = segs || (geo ? Array.from(new THREE.EdgesGeometry(geo, 22).attributes.position.array) : []);
-    part(name).subs.push({ obj: o, segs: s }); return o; }
+    part(name).subs.push({ obj: o, segs: s, tag: TAG||name, geometry:geo }); return o; }
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   // ---------- loft helper: rings[k] = array of Vector3 (same count) ----------
   function loft(rings, closed = true, caps = true) {
@@ -58,19 +58,37 @@ export function buildPlane(THREE, opts = {}) {
   const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => lerp(a, b, i / n));
   const XF = 3.62;   // firewall = POH datum FS 0 (Fig 6-1): spinner tip FS -53, MAC LE FS 25.9
   const cowlR = range(7.35, XF, 10).map(ring), fusR = range(XF,-17.3,48).map(ring);
-  const shadedHull=(rings,caps)=>{
-    const geo=loft(rings,true,caps),colors=[],base=new THREE.Color(0x0d1622),sky=new THREE.Color(0x304258),c=new THREE.Color();
-    // A baked skylight gradient keeps the body legible without scene lights.
-    for(let i=0;i<geo.attributes.position.count;i++){
-      const n=i%NR;
-      c.lerpColors(base,sky,(.5-.5*Math.cos(2*Math.PI*n/NR))**1.75);
-      colors.push(c.r,c.g,c.b);
+  // The skin is a depth mask. Keep frames and stringers below the
+  // windows, and follow the door posts instead of passing through glass.
+  function hull(name,rings,caps){
+    const geo=loft(rings,true,caps);
+    geo.userData.loft={rows:rings.length,steps:NR};
+    const seams=[];
+    function line(a,b){seams.push(a.x,a.y,a.z,b.x,b.y,b.z)}
+    for(let k=0;k<rings.length;k++){
+      const row=rings[k],x=row[0].x;
+      const cowl=name==="cowling";
+      const cabin=!cowl&&x> -6.82;
+      // Continuous formers run round the tail cone, half-frames stop at
+      // the window sill, and the baggage hatch interrupts the port frame.
+      if(cowl?k%3===0:k%6===0||k===48){
+        for(let i=0;i<NR;i++){
+          if(cabin&&k&&i>=7&&i<21)continue;
+          if(k===18&&i>=21&&i<25)continue;
+          line(row[i],row[(i+1)%NR]);
+        }
+      }
+      if(k===0)continue;
+      for(const i of [0,3,7,11,14,17,21,25]){
+        if(cabin&&(i===11||i===14||i===17))continue;
+        if(!cowl&&k===24&&(i===11||i===17))continue;
+        line(rings[k-1][i],row[i]);
+      }
     }
-    geo.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));return geo;
-  };
-  const rails=[0,3,7,11,14,17,21,25];
-  tag("cowling");addSub("cowling",body,shadedHull(cowlR,false),segLines(cowlR,4,rails));
-  tag("fuselage");addSub("fuselage",body,shadedHull(fusR,true),segLines(fusR,6,rails));
+    tag(name);addSub(name,body,geo,seams);
+  }
+  hull("cowling",cowlR,false);
+  hull("fuselage",fusR,true);
   // ---------- propeller: spinner + 2 blades (76 in dia, ground clearance 11.25 in) ----------
   const PROP_Y = 4.12, prop = new THREE.Group(); prop.position.set(7.32, PROP_Y, 0); body.add(prop);
   const sp = new THREE.LatheGeometry(range(0, 1, 7).map((u) => new THREE.Vector2(0.629 * Math.sqrt(Math.max(0, 1 - u ** 1.7)) + 0.001, u * 0.68)), 14); sp.rotateZ(-Math.PI / 2);
@@ -78,6 +96,7 @@ export function buildPlane(THREE, opts = {}) {
       phi = Math.atan(5.0 / (2 * Math.PI * r)); const cd = [Math.sin(phi), Math.cos(phi)], nd = [Math.cos(phi), -Math.sin(phi)];
       return [[-c / 2, -th / 2], [c / 2, -th / 2], [c / 2, th / 2], [-c / 2, th / 2]].map(([a, b]) => V(0.15 + cd[0] * a + nd[0] * b, sgn * r, sgn * (cd[1] * a + nd[1] * b))); });
     return { g: loft(rings, true, true), s: segLines(rings, 3, [0, 1, 2, 3]) }; };
+  sp.userData.loft={rows:8,steps:14,across:true};
   const pspin = new THREE.Group(); prop.add(pspin);
   const spinSub = new THREE.Group(); pspin.add(spinSub); tag("spinner"); addSub("propeller", null, sp, null, spinSub);
   { const bp = new THREE.CylinderGeometry(0.63, 0.63, 0.03, 18); bp.rotateZ(Math.PI / 2); bp.translate(0.015, 0, 0); const o = new THREE.Group(); pspin.add(o); tag("spinner"); addSub("propeller", null, bp, [], o); }   // spinner bulkhead (blade/hub mount)
@@ -90,14 +109,14 @@ export function buildPlane(THREE, opts = {}) {
       lo = us.slice(1).reverse().map((u) => V(w.le - u * c, w.y - 0.4 * w.t * Nn(Math.max(u, 1e-4)), sd * a)); return [...up, ...lo]; };
   const pivots = {};
   for (const sd of [1, -1]) {
-    const as = [0, 1.9, 3.5, 5.5, 7.2, 8.6, 10.5, 12.5, 14.5, 16.5, FT_SPAN / 2 - 0.25, FT_SPAN / 2], rr = as.map((a) => wingRing(a, sd));
-    tag(sd > 0 ? "wingR" : "wingL"); addSub("wing", body, loft(rr, true, true), segLines(rr, 1, [0, 4, 9, 13]));
+    const as = [0, 1.9, 3.5, 5.5, 7.5, 9.5, 11.5, 13.5, 15.5, 17.25, FT_SPAN / 2], rr = as.map((a) => wingRing(a, sd));
+    tag(sd > 0 ? "wingR" : "wingL"); addSub("wing", body, loft(rr, true, true), segLines(rr, 1, [0, 4, 9, 10, 14]).slice(sd<0?rr[0].length*6:0));
     const surface = (name, a0, a1) => { const h0 = wst(a0), h1 = wst(a1), hp = (w) => V(w.le - HF * (w.le - w.te), w.y + 0.1 * w.t * Nn(HF), 0);
       const p0 = hp(h0); p0.z = sd * a0; const p1 = hp(h1); p1.z = sd * a1; const pv = new THREE.Group(); pv.position.copy(p0); body.add(pv);
       const axis = p1.clone().sub(p0).normalize(); if (axis.z < 0) axis.negate(); pv.userData.axis = axis;
       const cs = (a) => { const w = wst(a), c = w.le - w.te, xh = w.le - HF * c, tu = 0.6 * w.t * Nn(HF), tl = 0.4 * w.t * Nn(HF);
         return [V(xh + 0.05, w.y + 0.1 * w.t, sd * a), V(xh - 0.02, w.y + tu * 0.96, sd * a), V(w.te, w.y + 0.02, sd * a), V(xh - 0.02, w.y - tl * 0.96, sd * a)].map((p) => p.sub(p0)); };
-      const rs = range(a0, a1, 4).map(cs); const o = new THREE.Group(); pv.add(o); tag(name + (sd > 0 ? "R" : "L")); addSub(name, null, loft(rs, true, true), segLines(rs, 4, [0, 1, 2, 3]), o);
+      const rs = range(a0, a1, 4).map(cs); const o = new THREE.Group(); pv.add(o); tag(name + (sd > 0 ? "R" : "L")); addSub(name, null, loft(rs, true, true), segLines(rs, 2, [0, 1, 2, 3]), o);
       (pivots[name] ||= []).push({ pv, sd }); };
     { const te = (a) => { const w = wst(a), c = w.le - w.te, xh = w.le - HF * c, tu = 0.6 * w.t * Nn(HF), tl = 0.4 * w.t * Nn(HF);   // fixed full-chord centre section over the cabin
         return [V(xh + 0.05, w.y + 0.1 * w.t, sd * a), V(xh - 0.02, w.y + tu * 0.98, sd * a), V(w.te, w.y + 0.02, sd * a), V(xh - 0.02, w.y - tl * 0.98, sd * a)]; };
@@ -124,9 +143,21 @@ export function buildPlane(THREE, opts = {}) {
   { const w0 = wst(0), c0 = w0.le - w0.te, lowerY = (x) => { const u = (w0.le - x) / c0; if (u <= 0.5) return w0.y + 0.1 * w0.t * Nn(Math.max(u, 1e-4)) - 0.03; if (u <= 0.68) return w0.y + 0.08; if (u <= 0.8) return w0.y + 0.19; if (u <= 0.9) return w0.y + 0.08;
       const tl = 0.4 * w0.t * Nn(HF) * 0.98, f = (u - HF) / (1 - HF); return w0.y - 0.01; };
     const roofY = (x, z) => { const [w,yb,yt,n]=sec(x);return (yb+yt+(yt-yb)*Math.pow(Math.max(0,1-Math.abs(z/w)**n),1/n))/2; };
-    const zs = range(-1.95, 1.95, 12), xs = range(w0.le - 0.02, w0.te + 0.05, 16);
-    const rings = xs.map((x) => [...zs.map((z) => V(x, lowerY(x) + 0.03, z)), ...zs.slice().reverse().map((z) => V(x, roofY(x, z) - 0.06, z))]);
-    tag("fairing"); addSub("fairing", body, loft(rings, true, true), segLines(rings, 16, [0, 12, 13, 25])); }
+    // Keep the fairing up on the roof. A fixed width wider than the
+    // cabin creates a skirt that masks part of the side windows.
+    const rings = range(w0.le-.02,w0.te+.05,16).map(x=>{
+      const half=sec(x)[0]*.85,zs=range(-half,half,12);
+      return [...zs.map(z=>V(x,lowerY(x)+.03,z)),...zs.reverse().map(z=>V(x,roofY(x,z)-.06,z))];
+    });
+    const strips=[];
+    for(let j=0;j<rings.length;j++){
+      const a=rings[j];
+      for(const i of [0,12]){
+        if(j)strips.push(...rings[j-1][i].toArray(),...a[i].toArray());
+        if(j%4===0)strips.push(...a[i].toArray(),...a[25-i].toArray());
+      }
+    }
+    tag("fairing"); addSub("fairing", body, loft(rings, true, true), strips); }
   // ---------- tail: horizontal stab (11 ft 4 in span) + elevator with trim tab; swept fin + rudder ----------
   const flat = (pts, th, planeXZ, y0 = 0) => { const sh = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))); const g = new THREE.ExtrudeGeometry(sh, { depth: th, bevelEnabled: false }); g.translate(0, 0, -th / 2);
     if (planeXZ) { g.rotateX(Math.PI / 2); g.translate(0, y0, 0); } return g; };
@@ -145,6 +176,27 @@ export function buildPlane(THREE, opts = {}) {
   const rh0 = V(-17.47, 4.75, 0), rh1 = V(-17.77, 8.85, 0), rpv = new THREE.Group(); rpv.position.copy(rh0); rpv.userData.axis = rh1.clone().sub(rh0).normalize(); body.add(rpv);
   const rg = flat([[-17.47, 4.75], [-17.77, 8.85], [-18.5, FT_H], [-19.0, 7.3], [-19.15, 5.0], [-18.7, 4.75]], 0.18, false); rg.translate(17.47, -4.75, 0);
   const ro = new THREE.Group(); rpv.add(ro); tag("rudderSurf"); addSub("rudder", null, rg, null, ro); pivots.rudder = [{ pv: rpv, sd: 1 }];
+  // Panel lines follow each hinge in its own coordinate system.
+  const join=(part,...points)=>{
+    const segs=parts[part].subs[0].segs;
+    for(let i=1;i<points.length;i++)segs.push(...points[i-1],...points[i]);
+  };
+  for(const sd of [-1,1]){
+    for(const y of [5.47,6.42,7.37,8.36]){
+      const hinge=-17.45-.3*(y-4.75)/4.1;
+      const leading=-13.4-3.55*(y-5.42)/3.43;
+      const trailing=y<7.3?-19.15+.15*(y-5)/2.3:-19+.5*(y-7.3)/(FT_H-7.3);
+      join("fin",[leading,y,sd*.152],[hinge,y,sd*.152]);
+      join("rudder",[hinge-.02+17.47,y-4.75,sd*.092],[trailing+17.47,y-4.75,sd*.092]);
+    }
+    for(const z of [1.01,2.12,3.21,4.38,5.36]){
+      const leading=-14.1-.9*(z-.4)/(hz-.4);
+      for(const f of [-1,1]){
+        join("hstab",[leading,HY+.102*f,z*sd],[-16.4,HY+.102*f,z*sd]);
+        join("elevator",[0,.062*f,z*sd],[(sd>0&&z<TZ1?TX:ETE(z))+16.4,.062*f,z*sd]);
+      }
+    }
+  }
   // ---------- fixed tricycle gear with fairings (wheelbase 65 in) ----------
   const gear = new THREE.Group(); root.add(gear);   // stays on the ground while the body compresses
   const XN = XF + 7 / 12, XM = XN - 65 / 12, TR = 4.1, RW = 17.5 / 24;   // nose wheel FS ~-7, mains FS ~58 (Fig 6-1); tire ODs 17.5/14 in ASSUMED (6.00x6 / 5.00x5)
@@ -156,7 +208,9 @@ export function buildPlane(THREE, opts = {}) {
       .map(([dz,k])=>range(0,19,19).map(i=>V(k*r*Math.cos(i*Math.PI/10),k*r*Math.sin(i*Math.PI/10),dz)));
     const rims=[];
     for(const f of [-1,1])for(const k of [.16,.47])rims.push(...polyl(range(0,19,19).map(i=>V(k*r*Math.cos(i*Math.PI/10),k*r*Math.sin(i*Math.PI/10),f*.224)),true));
-    tag("wheel"+z);addSub("gear",null,loft(tire),[...segLines(tire,3,[0,5,10,15]),...rims],hub);
+    const wheel=loft(tire);
+    wheel.userData.loft={rows:tire.length,steps:20};
+    tag("wheel"+z);addSub("gear",null,wheel,[...segLines(tire,3,[0,5,10,15]),...rims],hub);
     // Open-bottom wheel fairing. Leave the tire and hub visible below the skirt.
     const shell=[[.93,.015],[.74,.69],[.34,1],[0,1.02],[-.46,.88],[-.87,.46],[-1.15,.04]].map(([u,k])=>
       range(0,Math.PI,12).map(a=>V(x-ox+u*pantL,r+.055-u*.09+Math.sin(a)*k*r*1.12,z+k*.321*Math.cos(a))));
@@ -202,8 +256,8 @@ export function buildPlane(THREE, opts = {}) {
   pose({prop:opts.freeze ? -.44 : 0});
   if(opts.exteriorOnly){
     const joints=new Set([body,pspin,steer,...WHEELS,tpv,...Object.values(pivots).flat().map(p=>p.pv)]);
-    packExterior(THREE,root,parts,joints,opts.freeze);
-    const result={root,parts:{},meshes:[],pose:opts.freeze?()=>{}:pose,PROP_Y};
+    const ink=packExterior(THREE,root,parts,joints,opts.freeze,opts.accent);
+    const result={root,ink,parts:{},meshes:[],pose:opts.freeze?()=>{}:pose,PROP_Y};
     if(opts.focusControls && !opts.freeze){
       // Flight Lab keeps the same low draw count as Radio. Reuse the
       // packed line buffers under each hinge for its optional focus wire.
@@ -218,12 +272,11 @@ export function buildPlane(THREE, opts = {}) {
           o.userData.part=name;
           result.meshes.push(o);
         }else{
-          result.ink=o.material;
           if(name!=="fixed")part.subs.push({obj:o.parent,segs:o.geometry.attributes.position.array});
         }
       });
     }
     return result;
   }
-  return { root, parts, meshes, pose, PROP_Y, noseWheel: [XN, 14 / 24, 0], surf, sec };
+  return { root, parts, meshes, pose, PROP_Y, airframe:true, noseWheel: [XN, 14 / 24, 0], surf, sec };
 }

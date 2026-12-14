@@ -1,8 +1,10 @@
+import { airframeInk, partLines } from "./airframe-wire.js";
+import { centers } from "./airframe-centers.js";
 import { wireFocus } from "./wire-focus.js?v=840ed1d49f";
 import { partPreview, partButtons } from "./part-preview.js?v=840ed1d49f";
 import { lessonRenderer, releaseLessonRenderer } from "./lesson-renderer.js?v=840ed1d49f";
 // Live, interactive version of the C172S wireframe explainer scene.
-// Opaque geometry supports the same component focus in WebGL and software.
+// Depth masks and wire geometry support identical picks in both renderers.
 import * as THREE from "three";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
@@ -21,23 +23,28 @@ export const VIEWS = {
 // model: optional small model in the same { root, parts, meshes } format (section views, see section-models.js)
 // orbit: show the View slider under the stage (true for whole-airplane and scene views). The picture itself never captures a
 // swipe or the mouse wheel, so the page always scrolls over it. viewNames: name the side you look from (airplane models).
-export function planeStage(stage, { view = "iso", orbit = true, viewNames = null, onPick = null, describePick = null, ortho = false, ground = false, maxFps = 64, transparent = false, model = null, cg = null, fov = 34 } = {}) {
-  const renderer = lessonRenderer({ antialias: transparent || !matchMedia("(max-width: 760px)").matches, alpha: transparent, powerPreference: "low-power" });
+export function planeStage(stage, { view = "iso", orbit = true, viewNames = null, onPick = null, describePick = null, ortho = false, ground = false, maxFps = 64, transparent = false, model = null, cg = null, fov = 34, accent } = {}) {
+  const renderer = lessonRenderer({ antialias: !model || transparent || !matchMedia("(max-width: 760px)").matches, alpha: transparent, powerPreference: "low-power" });
   const canvas=renderer.domElement;
   stage.prepend(canvas);
-  renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));   // retina / iPad: 1.5x (+ MSAA on larger screens) looks the same as 2x and fills ~45% fewer pixels
+  renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));   // retina / iPad: 1.5x (+ MSAA on airframes) looks the same as 2x and fills ~45% fewer pixels
   renderer.setClearColor(0x0f1620, transparent ? 0 : 1); renderer.debug.checkShaderErrors = false;   // skip the synchronous shader-log readback (a stall on first draw of each program)
   const scene = new THREE.Scene(); const res = new THREE.Vector2(1, 1);
   const camera = new THREE.PerspectiveCamera(fov, 16 / 9, 0.1, 800);
-  const P = model ? model(THREE) : buildPlane(THREE,transparent ? {exteriorOnly:true,freeze:true} : {}); const pivot = new THREE.Group(); scene.add(pivot);
-  const CG = cg ? new THREE.Vector3(...cg) : new THREE.Vector3(-1.2, 4.6, 0); P.root.position.sub(CG); pivot.position.copy(CG); pivot.add(P.root);
-  const inkMat = new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: transparent ? 0.83 : 0.6 });
+  const P = model ? model(THREE) : buildPlane(THREE,transparent ? {exteriorOnly:true,freeze:true,accent} : {}); const pivot = new THREE.Group(); scene.add(pivot);
+  const CG = new THREE.Vector3(...(cg || centers.c172)); P.root.position.sub(CG); pivot.position.copy(CG); pivot.add(P.root);
+  const inkMat = P.airframe ? airframeInk(THREE) : new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: transparent ? 0.83 : 0.6 });
   const inkLines = {};
   for (const [name,part] of Object.entries(P.parts)) {
     inkLines[name] = [];
     if (name === "fuel" || name === "propDim") continue;
-    for (const {obj,segs} of part.subs) {
+    for (const sb of part.subs) {
+      const {obj,segs}=sb;
       if (!segs.length) continue;
+      if(P.airframe){
+        inkLines[name].push(partLines(THREE,inkMat,name,sb));
+        continue;
+      }
       const g = new THREE.BufferGeometry();
       g.setAttribute("position",new THREE.Float32BufferAttribute(segs,3));
       const line = new THREE.LineSegments(g,inkMat);
@@ -240,7 +247,7 @@ export function planeStage(stage, { view = "iso", orbit = true, viewNames = null
       // Dispose GPU resources as well as the renderer; shared geometries/materials are released just once.
       const geometries = new Set(), materials = new Set(), textures = new Set();
       scene.traverse((o) => { if (o.geometry) geometries.add(o.geometry); for (const m of [].concat(o.material || [])) materials.add(m); });
-      wires.materials(materials); materials.add(inkMat);
+      wires.materials(materials); if(inkMat.isMaterial)materials.add(inkMat);
       materials.forEach((m) => { for (const v of Object.values(m)) if (v && v.isTexture) textures.add(v); m.dispose(); });
       geometries.forEach((g) => g.dispose()); textures.forEach((t) => t.dispose()); releaseLessonRenderer(renderer); } };
 }

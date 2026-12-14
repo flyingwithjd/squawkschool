@@ -3,6 +3,8 @@ import * as T from "../vendor/three/build/three.module.js";
 import {buildPlane} from "../js/viz/c172-model.js";
 import {buildDisplayPlane} from "../js/viz/display-fleet.js";
 import {airframeTrace} from "../js/views/airframe-trace.js";
+import {GOLD} from "../js/viz/wire-palette.js";
+import {centers} from "../js/viz/airframe-centers.js";
 import {frameTurn} from "../js/views/hero172.js";
 
 // Check the actual projected vertices throughout a pass, including the
@@ -19,11 +21,18 @@ function fit(root){
     camera.aspect=aspect;
     camera.updateProjectionMatrix();
     view.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+    const balance=new T.Vector3(...centers[root.name]);
+    let scale;
     for(let i=0;i<8;i++){
       const pose=frameTurn({camera,pivot,THREE:T},root,i*Math.PI/4);
+      scale??=pivot.scale.x;
+      assert.equal(pivot.scale.x,scale,"fit is independent of the start angle");
       for(let j=0;j<=21;j++){
         pose(j/21);
         pivot.updateMatrixWorld(true);
+        assert.ok(balance.clone().applyMatrix4(root.matrixWorld).length()<1e-8,root.name+" balance point drift");
+        assert.equal(pivot.scale.x,scale,"no zoom while turning");
+        assert.ok(Math.abs(pivot.rotation.y-(i*Math.PI/4+58*Math.PI/180*j/21))<1e-8,"even angular speed");
         const mesh=root.getObjectByProperty("isMesh",true);
         const a=mesh.geometry.attributes.position.array;
         const m=clip.multiplyMatrices(view,mesh.matrixWorld).elements;
@@ -49,6 +58,32 @@ for(const [id,length,span] of [["c172",27.17,36.08],["sf50",30.7,38.7],["sr22",2
   assert.equal(batches.length,2);
   const wire=batches.find(o=>o.isLineSegments),skin=batches.find(o=>o.isMesh);
   const {position,color}=wire.geometry.attributes;
+  assert.equal(skin.material.colorWrite,false,"the backdrop shows through "+id);
+  assert.equal(skin.material.depthWrite,true);
+  assert.deepEqual(wire.material.map(m=>m.depthFunc),[T.GreaterDepth,T.LessEqualDepth]);
+  assert.ok(wire.material[0].opacity<.25*wire.material[1].opacity,"faint far side");
+  for(let i=0;i<color.count;i++)assert.ok(color.getZ(i)>color.getX(i),id+" no permanent gold");
+  // The home accent belongs to the actual controls and propellers.
+  // Radio previews and unselected lesson models above keep neutral ink.
+  const home=skyhawk?buildPlane(T,{exteriorOnly:true,freeze:true,accent:GOLD}).root:buildDisplayPlane(T,id,GOLD);
+  const pen=home.getObjectByProperty("isLineSegments",true).geometry.attributes;
+  const gold=new T.Color(GOLD),rgb=new T.Color();
+  const tips=new Set(),blades=new Set();
+  let tail=false;
+  for(let i=0;i<pen.position.count;i++){
+    if(rgb.fromBufferAttribute(pen.color,i).getHex()!==gold.getHex())continue;
+    const x=pen.position.getX(i),z=pen.position.getZ(i);
+    if(Math.abs(z)>.3*span)tips.add(Math.sign(z));
+    if(x<(skyhawk?-14:-.68*length))tail=true;
+    if(x>(skyhawk?7:id==="da42"?-5.1:-1))blades.add(id==="da42"?Math.sign(z):1);
+  }
+  assert.equal(tips.size,2,id+" both wings accented");
+  assert.ok(tail,id+" tail controls accented");
+  assert.equal(blades.size,id==="sf50"?0:id==="da42"?2:1,id+" propeller accents");
+  const homeInk=pen.color.array.slice();
+  const trace=airframeTrace(home,skyhawk);
+  for(const t of [0,.62,1,.62,0,1])trace(t);
+  assert.deepEqual(pen.color.array,homeInk,"draw and erase preserve accents");
   const triangles=skin.geometry.index.count/3;
   assert.ok(triangles<=12000&&position.count<16000);
   for(const batch of batches)for(const a of Object.values(batch.geometry.attributes))assert.ok(a.array.every(Number.isFinite));

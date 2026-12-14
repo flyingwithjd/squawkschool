@@ -42,7 +42,8 @@ try {
     assert.deepEqual(await selected(),[]);
     assert.equal(await svg.locator(".sf-num:visible").count(),0);
     await press(station(3).locator(".sf-body"));
-    assert.deepEqual(await selected(),["s1"]);
+    assert.deepEqual(await selected(),[],"Practice gives feedback without revealing the answer");
+    assert.match(await flow.locator(".sf-card").textContent(),/Try another station/);
     for(let i=1;i<=8;i++)await press(station(i).locator(".sf-body"));
     assert.match(await flow.locator(".sf-card").textContent(),/7 of 8 first try/);
     assert.deepEqual(errors,[]);

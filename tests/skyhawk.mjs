@@ -85,7 +85,7 @@ for(const opts of [{},{exteriorOnly:true},{exteriorOnly:true,focusControls:true}
       return sum;
     };
     const total=length();
-    draw(0);assert.equal(length(),0);assert.equal(skin.material.opacity,0);
+    draw(0);assert.equal(length(),0);assert.equal(skin.material.colorWrite,false);
     let last=0;
     for(const t of [.2,.4,.6,.8]){
       draw(t);
@@ -101,23 +101,25 @@ for(const opts of [{},{exteriorOnly:true},{exteriorOnly:true,focusControls:true}
   if(!opts.exteriorOnly){
     for(const key of ["gear","engine","propeller","pitot","wing","trimtab","ailerons","elevator","fuel","struts","cowling"])assert.ok(plane.parts[key]);
     assert.ok(plane.parts.fuselage.subs.length>1);
-    // The two enamel strips are coplanar with each side of the fixed
-    // vertical stabilizer. Check their full extent, including both tips.
-    const bands=new Set();
-    plane.root.traverse(o=>{
-      if(!o.isMesh||o.userData.tag!=="finDetail")return;
-      const {position:a,color}=o.geometry.attributes;
-      for(let i=0;i<a.count;i++){
-        const x=a.getX(i),y=a.getY(i),z=a.getZ(i);
-        if(Math.abs(Math.abs(z)-.162)>.0001 || y<7 || y>8.5)continue;
-        const paint=new T.Color().fromBufferAttribute(color,i).getHex();
-        if(paint!==0xffb344&&paint!==0xa4b9ca)continue;
-        assert.ok(x>=-17.45-.30*(y-4.75)/4.10+.07,"paint crosses the rudder hinge");
-        assert.ok(x<=-13.4-3.55*(y-5.42)/3.43-.05,"paint crosses the leading edge");
-        bands.add(Math.sign(z)+":"+paint);
+    // Check both sides in profile. The main and aft screens used to
+    // intersect the side glass, creating little triangles in the windows.
+    const detail=plane.parts.fuselage.subs.find(s=>s.tag==="fuselageDetail");
+    const points=detail.segs;
+    const side=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+    for(const sign of [1,-1]){
+      const profile=[];
+      for(let i=0;i<points.length;i+=6){
+        const a=points.slice(i,i+3),b=points.slice(i+3,i+6);
+        if(Math.min(a[1],b[1])<4||Math.min(a[2]*sign,b[2]*sign)<.2)continue;
+        for(const [c,d] of profile){
+          const cross=side(a,b,c)*side(a,b,d)<-1e-10 && side(c,d,a)*side(c,d,b)<-1e-10;
+          assert.ok(!cross,"Crossed window edges "+[a,b,c,d].join(" / "));
+        }
+        profile.push([a,b]);
       }
-    });
-    assert.equal(bands.size,4);
+      assert.ok(profile.length>130,"screen and pane outlines on both sides");
+    }
+    assert.ok(plane.meshes.every(m=>!m.material.colorWrite),"the shell only masks hidden lines");
   }
   if(opts.focusControls) {
     const counts=Object.fromEntries(Object.entries(plane.parts).map(([k,p])=>[k,p.subs.length]));
@@ -131,14 +133,14 @@ for(const opts of [{},{exteriorOnly:true},{exteriorOnly:true,focusControls:true}
     assert.ok(draws+counts.ailerons+counts.elevator<=32);
   }
   if(opts.exteriorOnly&&!opts.freeze&&!opts.focusControls){
-    let goldElevator=false;
+    let elevator=false;
     plane.root.traverse(o=>{
       if(!o.isLineSegments||o.parent.position.x!==-16.4)return;
       const colors=o.geometry.attributes.color;
-      for(let i=0;i<colors.count;i++)assert.equal(new T.Color().fromBufferAttribute(colors,i).getHex(),0xffb344);
-      goldElevator=true;
+      for(let i=0;i<colors.count;i++)assert.ok(colors.getZ(i)>colors.getX(i),"neutral elevator when idle");
+      elevator=true;
     });
-    assert.ok(goldElevator,"elevator has its own gold outline");
+    assert.ok(elevator,"elevator has its own selectable outline");
     // The perspective extrema of each vertex as it travels around the view
     // center form an ellipse. Check both axes for the entire orbit.
     const pivot=new T.Group(),v=new T.Vector3();

@@ -2,42 +2,37 @@
 // and frame budget for an entire rotating fleet.
 import {airframeTrace} from "./airframe-trace.js?v=840ed1d49f";
 
+import {GOLD} from "../viz/wire-palette.js";
+import {centers} from "../viz/airframe-centers.js";
+
 const fleet=["c172","sf50","sr22","da42","pa28","s2c"];
 const duration=9000,traceMs=1440,turn=58*Math.PI/180;
 
-// Fit an entire turn once, including perspective. Use the silhouette of the
-// actual mesh so even the long twin's wingtips stay clear of the frame.
-// Only the centre moves during the turn. No zooming as the span foreshortens.
+// Fit one complete revolution around the same fixed point on every frame.
+// A vertex at radius r sweeps a circle about Y. Its furthest projection
+// onto a plane normal n is r * hypot(nx,nz) + y * ny. Apply that to the
+// four padded frustum planes, including depth, once per model or resize.
+// Neither the start angle nor a wing passing the camera changes the fit.
 export function frameTurn(S,root,start,sweep=turn){
-  const {camera,THREE:T}=S,geo=root.getObjectByProperty("isMesh",true).geometry;
-  if(!geo.boundingBox)geo.computeBoundingBox();
-  const center=geo.boundingBox.getCenter(new T.Vector3());
-  root.position.copy(center).negate();
-  const m=camera.matrixWorld.elements,d=camera.position.length();
+  const {camera,pivot}=S;
+  const [cx,cy,cz]=centers[root.name]||centers.c172;
+  root.position.set(-cx,-cy,-cz);
+  pivot.position.set(0,0,0);
+  const m=camera.matrixWorld.elements;
   const tan=Math.tan(camera.fov*Math.PI/360),mx=tan*camera.aspect*.91,my=tan*.84;
-  const points=geo.attributes.position.array,offsets=[],steps=sweep?12:1;
-  let scale=Infinity;
-  for(let i=0;i<=steps;i++){
-    const a=start+sweep*i/steps,c=Math.cos(a),s=Math.sin(a);
-    let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity;
-    for(let j=0;j<points.length;j+=3){
-      const dx=points[j]-center.x,y=points[j+1]-center.y,dz=points[j+2]-center.z;
-      const x=c*dx+s*dz,z=c*dz-s*dx;
-      const u=x*m[0]+y*m[1]+z*m[2],v=x*m[4]+y*m[5]+z*m[6],w=x*m[8]+y*m[9]+z*m[10];
-      l=Math.min(l,u-mx*w);r=Math.max(r,u+mx*w);
-      b=Math.min(b,v-my*w);t=Math.max(t,v+my*w);
-    }
-    scale=Math.min(scale,2*d*mx/(r-l),2*d*my/(t-b));
-    offsets.push(new T.Vector3(-(l+r)/2,-(b+t)/2,0).applyQuaternion(camera.quaternion));
+  const planes=[];
+  for(const [i,size] of [[0,mx],[4,my]])for(const sign of [-1,1]){
+    const a=sign/size;
+    planes.push([Math.hypot(m[8]+a*m[i],m[10]+a*m[i+2]),m[9]+a*m[i+1]]);
   }
-  const path=sweep?new T.CatmullRomCurve3(offsets,false,"catmullrom"):null;
-  S.pivot.scale.setScalar(scale);
-  return progress=>{
-    S.pivot.rotation.y=start+sweep*progress;
-    if(path)path.getPoint(progress,S.pivot.position);
-    else S.pivot.position.copy(offsets[0]);
-    S.pivot.position.multiplyScalar(scale);
-  };
+  const points=root.getObjectByProperty("isMesh",true).geometry.attributes.position;
+  let reach=0;
+  for(let i=0;i<points.count;i++){
+    const r=Math.hypot(points.getX(i)-cx,points.getZ(i)-cz),y=points.getY(i)-cy;
+    for(const edge of planes)reach=Math.max(reach,r*edge[0]+y*edge[1]);
+  }
+  pivot.scale.setScalar(camera.position.length()/reach);
+  return progress=>{pivot.rotation.y=start+sweep*progress;};
 }
 
 function flyBy(S,stage,motion){
@@ -58,7 +53,7 @@ function flyBy(S,stage,motion){
         if(!stage.isConnected||motion.matches)return;
         build??=(await import("../viz/display-fleet.js?v=840ed1d49f")).buildDisplayPlane;
         if(!stage.isConnected||motion.matches)return;
-        const root=build(S.THREE,id);
+        const root=build(S.THREE,id,GOLD);
         add(id,root);
         S.pivot.add(root);
       }catch(error){
@@ -184,11 +179,12 @@ export async function mountHero172(host,compact=false,aircraft="c172") {
   try {
     const {planeStage}=await import("../viz/planestage.js?v=840ed1d49f");
     if(!fig.isConnected)return;
-    const view={tg:[0,0,0],az:-55,el:14,d:110};
-    S=planeStage(stage,{view,fov:16,orbit:false,maxFps:compact?18:30,transparent:true});
+    const view={tg:[0,0,0],az:-55,el:14,d:110,fixedFrame:true};
+    S=planeStage(stage,{view,fov:16,orbit:false,maxFps:compact?18:30,transparent:true,accent:compact?undefined:GOLD});
   } catch {
     stage.replaceChildren();
     still(stage,aircraft);
+    if(!compact)stage.style.backgroundImage='url("'+new URL("../../assets/skyhawk-home.webp",import.meta.url)+'")';
     if(compact)return {setAircraft:id=>still(stage,id)};
     return;
   }

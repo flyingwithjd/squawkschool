@@ -1,3 +1,4 @@
+import {centers} from "../viz/airframe-centers.js";
 // C172S round and G1000 panels. A stationary training rig, not a flight or engine
 // dynamics model. All units on this boundary are the ones printed on the panel.
 // Source for the panel, run-up and markings: 172S POH §§2, 4 and 7, Fig 7-2.
@@ -66,7 +67,7 @@ export function exteriorCamera(aspect){
 }
 // Outside illustrates the direction of the response. These bounded angles
 // are a visual aid only, independent of the stationary instrument readings.
-export const exteriorPivot=[-1.2,4.6,0];
+export const exteriorPivot=centers.c172;
 export function airframePose(s,prop=0){
   const rad=Math.PI/180;
   return {prop,flap:s.flaps*rad,ail:s.roll*.003,elev:-s.pitch*.003,trim:s.trim*.017,

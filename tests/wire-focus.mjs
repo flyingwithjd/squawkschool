@@ -85,7 +85,12 @@ await diagramTest(async({p,open})=>{
   const correct=await frame();
   console.log({right,correct});
   assert.ok(right.gold>=correct.gold*.7&&correct.gold>10);
-  assert.ok(right.context<bare.context*.6,"The airframe should stay quiet");
+  // Keep most of the unselected structure legible, with enough separation
+  // to distinguish the selected surfaces from the surrounding wires.
+  for (const stage of [right,correct]) {
+    const retained=stage.context/bare.context;
+    assert.ok(retained>.63 && retained<.95,"Airframe context during selection: "+retained);
+  }
   // Direct picking has its own pointerup path.
   await tour.locator(".ramp-feedback .btn, .ramp-panel .btn.pri").first().click();
   await p.mouse.move(2,2);

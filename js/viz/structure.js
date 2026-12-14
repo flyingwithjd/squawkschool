@@ -1,3 +1,4 @@
+import {contextWire} from "./airframe-wire.js";
 import { partButtons } from "./part-preview.js?v=840ed1d49f";
 import { GOLD, IVORY } from "./wire-palette.js?v=840ed1d49f";
 import { lessonRenderer, releaseLessonRenderer } from "./lesson-renderer.js?v=840ed1d49f";
@@ -75,8 +76,6 @@ export function mount(host) {
     mono: { m: VEGA, root: VEGA.root, surf: VEGA.surf, sec: VEGA.sec, XF: VEGA.XF, XT: VEGA.XT }, semi: { m: null, root: P.root, surf: P.surf, sec: P.sec, XF: 3.62, XT: -17.3 } };
   let surf = P.surf, sec = P.sec, XF = 3.62, XT = -17.3;   // firewall, tail-cone end of the current model (local coords)
   const clipW = [new THREE.Plane(V(0, 0, -1), WCUT), new THREE.Plane(V(0, 0, 1), WCUT)];
-  const inkMat = new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0.4 });
-  const wingInk = new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0.3, clippingPlanes: clipW });
   const HIDE = new Set(["fuselage", "fairing", "engine", "fuel", "propDim", "ailerons"]), GHOST = new Set(["wing", "flaps", "struts"]);
   // the context airplane's ink edges: every part's segments merged into two LineSegments (solid / ghosted wing), in the root's
   // frame, so the 172 costs 2 draw calls of ink instead of one per sub-part (keeps Semimonocoque within the draw-call budget)
@@ -85,7 +84,8 @@ export function mount(host) {
     sb.obj.traverse((o) => { if (o.isMesh && o.userData.part === name) o.visible = !HIDE.has(name) && !GHOST.has(name); });
     if (!HIDE.has(name) && sb.segs.length) { sb.obj.updateMatrixWorld(true); const m = new THREE.Matrix4().multiplyMatrices(toRoot, sb.obj.matrixWorld), out = inkSegs[GHOST.has(name) ? "ghost" : "solid"];
       for (let i = 0; i < sb.segs.length; i += 3) { tv.set(sb.segs[i], sb.segs[i + 1], sb.segs[i + 2]).applyMatrix4(m); out.push(tv.x, tv.y, tv.z); } } });
-  for (const [k, a] of Object.entries(inkSegs)) if (a.length) { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(a, 3)); P.root.add(new THREE.LineSegments(g, k === "ghost" ? wingInk : inkMat)); }
+  contextWire(THREE,P.root,inkSegs.solid,.54);
+  contextWire(THREE,P.root,inkSegs.ghost,.34,clipW);
   // ---------- fuselage pieces (rebuilt for each type) ----------
   // Performance: every member of one part type (all longerons, all diagonals, ...) is merged into ONE mesh with its own
   // material, so a whole mode draws in a handful of calls and isolating a part is a material colour swap, not a rebuild.
@@ -151,11 +151,11 @@ export function mount(host) {
   const lineBuckets = new Map();
   const polyLine = (pts, mat) => { let a = lineBuckets.get(mat); if (!a) lineBuckets.set(mat, (a = [])); for (let i = 0; i + 1 < pts.length; i++) a.push(pts[i].x, pts[i].y, pts[i].z, pts[i + 1].x, pts[i + 1].y, pts[i + 1].z); return mat; };
   function flushLines() { for (const [mat, a] of lineBuckets) { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(a, 3)); const l = new THREE.LineSegments(g, mat); l.renderOrder = 5; grp.add(l); } lineBuckets.clear(); }
-  function windows(o = 0.5) { const m = M(lineMat(INK, o)), T = (t, sd) => (sd > 0 ? t : Math.PI - t);
-    const win = (x0, x1, t0, t1, sd) => { const pts = []; range(x0, x1, 8).forEach((x) => pts.push(surf(x, T(t0, sd), 0.02))); range(t0, t1, 4).forEach((t) => pts.push(surf(x1, T(t, sd), 0.02)));
-      range(x1, x0, 8).forEach((x) => pts.push(surf(x, T(t1, sd), 0.02))); range(t1, t0, 4).forEach((t) => pts.push(surf(x0, T(t, sd), 0.02))); polyLine(pts, m); };
-    for (const sd of [1, -1]) { win(1.25, -1.55, 0.3, 1.05, sd); win(-1.8, -3.8, 0.3, 0.95, sd); }
-    win(3.3, 1.5, 0.62, Math.PI - 0.62, 1); win(-3.85, -6.0, 1.0, Math.PI - 1.0, 1); }
+  function windows(opacity) {
+    // Use the lesson airframe's actual windows, doors and windshield.
+    const detail=P.parts.fuselage.subs.find(p=>p.tag==="fuselageDetail");
+    lineBuckets.set(M(lineMat(0xc4d7e9,opacity)),detail.segs);
+  }
   // firewall bulkhead: a filled disc + its rim line; def = [colour, fill opacity, rim opacity]
   function disc(key, x, def) { const pts = ringPts(x, -0.03, 48); const pos = [x, sec(x)[1] / 2 + sec(x)[2] / 2, 0]; pts.forEach((p) => pos.push(p.x, p.y, p.z)); const idx = []; for (let i = 1; i < pts.length; i++) idx.push(0, i, i + 1 > pts.length - 1 ? 1 : i + 1);
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
@@ -387,6 +387,13 @@ export function mount(host) {
   const desc = h("p", { class: "fus-desc", "aria-live": "polite" }); desc.textContent = ALL_DESC; F.root.insertBefore(desc, F.ctrl);
   const exEl = h("p", { class: "fus-ex" }); exEl.textContent = "Example: " + TYPES.truss.ex; F.root.insertBefore(exEl, desc);
   makePartChips();
-  F.on(() => { alive = false; previews.abort(); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis); controls.dispose(); clear(); CUB.dispose(); VEGA.dispose(); releaseLessonRenderer(renderer); });
+  F.on(() => { alive = false; previews.abort(); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis); controls.dispose(); clear(); CUB.dispose(); VEGA.dispose();
+    const materials=new Set();
+    P.root.traverse(o=>{
+      o.geometry?.dispose();
+      for(const m of [].concat(o.material||[]))materials.add(m);
+    });
+    for(const m of materials)m.dispose();
+    releaseLessonRenderer(renderer); });
   return { destroy() { F.destroy(); } };
 }

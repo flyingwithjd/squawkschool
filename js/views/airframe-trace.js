@@ -42,27 +42,17 @@ export function airframeTrace(root,skyhawk=true){
     times[i]=Math.min(.91,from);
     times[i+1]=Math.min(.93,to);
   }
-  // Render a depth-only airframe first, so back edges stay hidden. The
-  // paint comes in after the lines. No extra objects or animation loop.
+  // Keep the depth mask fixed throughout both passes. The same wires
+  // retrace their own path in reverse with no material or sorting change.
   let previous;
   return function draw(t){
     if(t===previous)return;
     previous=t;
-    // Restore depth-first rendering on the way back out, too.
-    const tracing=t<1;
-    if(skin.material.transparent!==tracing){
-      skin.material.transparent=skin.material.forceSinglePass=tracing;
-      skin.material.needsUpdate=true;
-      skin.renderOrder=tracing?-1:0;
-    }
     position.needsUpdate=color.needsUpdate=true;
-    if(!tracing){
+    if(t>=1){
       position.array.set(points);color.array.set(ink);
-      skin.material.opacity=1;
       return;
     }
-    const fade=Math.min(1,Math.max(0,(t-.66)/.34));
-    skin.material.opacity=fade*fade*(3-2*fade);
     for(let i=0;i<times.length;i+=2){
       const a=times[i]<=times[i+1]?i:i+1,b=a===i?i+1:i;
       const k=Math.min(1,Math.max(0,(t-times[a])/(times[b]-times[a]||.001)));
@@ -71,13 +61,13 @@ export function airframeTrace(root,skyhawk=true){
         position.array[end]=points[start]+(points[end]-points[start])*k;
       }
     }
-    // An amber highlight travels with each stroke and cools to its original ink.
+    // A cool, pale leading edge settles back into the original wire.
     for(let i=0;i<times.length;i++){
       const light=Math.max(0,1-Math.abs(t-times[i])/.068);
       const j=i*3;
       color.array[j]=ink[j]+(1-ink[j])*light;
-      color.array[j+1]=ink[j+1]+(.57-ink[j+1])*light;
-      color.array[j+2]=ink[j+2]+(.13-ink[j+2])*light;
+      color.array[j+1]=ink[j+1]+(1-ink[j+1])*light;
+      color.array[j+2]=ink[j+2]+(1-ink[j+2])*light;
     }
   };
 }

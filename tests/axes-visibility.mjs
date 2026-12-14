@@ -1,0 +1,51 @@
+// Check the actual lesson pixels. On a narrow screen the wingtips must
+// remain in frame and the gold surfaces must have a visible aircraft around them.
+import assert from "node:assert/strict";
+import {diagramTest} from "./viz-driver.mjs";
+
+await diagramTest(async({p,open,press,width})=>{
+  const host=await open("gl1/axes",'.sec [data-viz="axes"]');
+  const canvas=host.locator(".stage canvas").first();
+  for(const axis of ["roll","pitch","yaw"]){
+    await press(host.locator('button[data-v="'+axis+'"]'));
+    await canvas.evaluate(c=>c.scrollIntoView({block:"center",behavior:"instant"}));
+    await p.waitForTimeout(240);
+    const pixels=await p.evaluate(async png=>{
+      const img=new Image();
+      img.src="data:image/png;base64,"+png;
+      await img.decode();
+      const c=document.createElement("canvas"),ctx=c.getContext("2d");
+      const w=c.width=img.width,h=c.height=img.height;
+      ctx.drawImage(img,0,0);
+      const data=ctx.getImageData(0,0,w,h).data;
+      let wire=0,gold=0,margin=w,first=w,last=0;
+      for(let i=0;i<data.length;i+=4){
+        const r=data[i],g=data[i+1],b=data[i+2],x=i/4%w;
+        // Ignore captions in the top band, the navy grid and the blue axis.
+        if(i/4<w*h*.15)continue;
+        if(r>80 && b>=r && b<r*1.6){
+          wire++;
+          margin=Math.min(margin,x,w-1-x);
+        }
+        if(r>150 && g>105 && b<r*.65){
+          gold++;
+          first=Math.min(first,x);
+          last=Math.max(last,x);
+        }
+      }
+      return {wire,gold,margin,goldSpan:(last-first)/w};
+    },(await canvas.screenshot()).toString("base64"));
+    console.log(width,axis,pixels);
+    assert.ok(pixels.margin>=3,axis+" clipped silhouette");
+    assert.ok(pixels.wire>width,axis+" airframe too faint");
+    assert.ok(pixels.gold>20,axis+" missing control surface");
+    assert.equal(pixels.goldSpan>.3,axis==="roll","only roll should light both wingtips");
+  }
+},{prepare:async p=>{
+  if(process.env.SOFT)await p.addInitScript(()=>{
+    const get=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(type,...args){
+      return type.includes("webgl")?null:get.call(this,type,...args);
+    };
+  });
+}});

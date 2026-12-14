@@ -14,7 +14,7 @@ const TAU = Math.PI * 2;
 export function buildGearModel(THREE) {
   const V = (x, y, z) => new THREE.Vector3(x, y, z), lerp = (a, b, k) => a + (b - a) * k, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const p172 = buildPlane(THREE);
-  const body = new THREE.MeshBasicMaterial({ color: 0x0a0a0b, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  const body = new THREE.MeshBasicMaterial({ colorWrite:false, color: 0x0a0a0b, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
   const W = new THREE.Group(), A = new THREE.Group(); W.add(A); A.add(p172.root);
   const parts = { ...p172.parts }, meshes = p172.meshes.slice();
   const part = (n) => (parts[n] ||= { name: n, subs: [] });

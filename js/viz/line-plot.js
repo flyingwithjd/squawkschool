@@ -2,13 +2,15 @@
 // teaching geometry, including animated positions and wide LineSegments2
 // paths. It deliberately leaves out textures, cast shadows and GPU effects.
 // The depth buffer holds reciprocal clip-space w (nearer = larger).
-import { Matrix4, Vector3, Color } from "three";
+import { Matrix4, Vector3, Color, GreaterDepth } from "three";
 
 export function plotter(ctx,info){
   let w=0,h=0,image,rgba,depth,vertices=new Float32Array(3072);
   const clip=new Matrix4(),local=new Matrix4(),view=new Matrix4();
   const point=new Vector3(),color=new Color();
   const items=[];
+  const cameraPosition=new Vector3(),eye=new Vector3(),inverse=new Matrix4();
+  let occluded=false, tint;
   let alpha=1,write=true,test=true,paint=true,offset=false;
   let red=0,green=0,blue=0,ratio=1;
   const ink=hex=>{red=(hex>>16)&255;green=(hex>>8)&255;blue=hex&255;};
@@ -45,6 +47,7 @@ export function plotter(ctx,info){
   }
   function vertexInk(attr,i){
     color.fromBufferAttribute(attr,i);
+    if(tint)color.multiply(tint);
     ink(color.getHex());
   }
   function triangle(i,j,k,colors){
@@ -103,7 +106,7 @@ export function plotter(ctx,info){
       const from=Math.max(0,Math.ceil(b-r-.5)),to=Math.min(minor,Math.ceil(b+r-.5));
       for(let c=from;c<to;c++){
         const p=steep?a*w+c:c*w+a;
-        if(test&&depth[p]>z)continue;
+        if(test&&(occluded?depth[p]<=z:depth[p]>z))continue;
         const coverage=Math.min(1,r-Math.abs(c+.5-b));
         if(write&&coverage>.6)depth[p]=Math.max(z/1.0007,depth[p]);
         pixel(p,alpha*coverage);
@@ -130,6 +133,8 @@ export function plotter(ctx,info){
     if(mat.uniforms?.uA)alpha=mat.uniforms.uA.value;
     paint=mat.colorWrite!==false&&alpha>.002;
     test=mat.depthTest;
+    occluded=mat.depthFunc===GreaterDepth;
+    tint=mat.color;
     write=test&&mat.depthWrite;
     offset=mat.polygonOffset;
     if(!write&&!paint)return;
@@ -176,10 +181,22 @@ export function plotter(ctx,info){
       }
     }else if(obj.isLine){
       const step=obj.isLineSegments?2:1;
+      // Match the GPU's view-dependent silhouette in the software renderer.
+      const rim=geo.userData.rimStart??Infinity;
+      const {flankA,flankB}=attrs;
+      const pen=attrs.along && colors && !occluded;
+      if(end>rim)eye.copy(cameraPosition).applyMatrix4(inverse.copy(local).invert());
       for(let i=begin;i<end-1;i+=step){
         const a=index?index[i]:i,b=index?index[i+1]:i+1;
+        if(i>=rim){
+          const x=eye.x-pos.getX(a),y=eye.y-pos.getY(a),z=eye.z-pos.getZ(a);
+          const left=x*flankA.getX(a)+y*flankA.getY(a)+z*flankA.getZ(a);
+          const right=x*flankB.getX(a)+y*flankB.getY(a)+z*flankB.getZ(a);
+          if(left*right>0)continue;
+        }
         if(colors)vertexInk(colors,a);
-        stroke(a*3,b*3,Math.max(1,ratio*.86),null);
+        const weight=pen ? (colors.getX(a)>.73 ? 1.35 : colors.getX(a)<.44 ? .77 : 1) : .86;
+        stroke(a*3,b*3,Math.max(1,ratio*weight),null);
       }
       if(obj.isLineLoop&&end>begin+1)stroke(3*(index?index[end-1]:end-1),3*(index?index[begin]:begin),ratio,null);
     }else if(obj.isMesh){
@@ -210,6 +227,7 @@ export function plotter(ctx,info){
     info.render.calls=info.render.triangles=0;
     scene.updateMatrixWorld();
     camera.updateMatrixWorld();
+    cameraPosition.setFromMatrixPosition(camera.matrixWorld);
     view.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
     items.length=0;
     scene.traverseVisible(collect);

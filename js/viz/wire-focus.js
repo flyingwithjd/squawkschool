@@ -1,4 +1,4 @@
-// Quiet Focus. The original, opaque faces still hide edges on the far side.
+// Quiet Wire. Depth masks keep the visible strokes distinct from the far side.
 // Gold confirms a part. Ivory previews a part or holds an unconfirmed answer.
 import * as T from "three";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
@@ -55,13 +55,16 @@ export function wireFocus(model, ink, inkLines, resolution, kick) {
   const parts = new Map(Object.entries(model.parts).map(([key,part])=>[key,{
     key,part,tentative:false,faces:[],materials:new Map(),from:0,to:0,level:0,last:-1,lastDim:-1
   }]));
-  let baseOpacity = ink.opacity, ready = false, dirty = false;
+  const quiet=!!ink.focus;
+  // A thin airframe has no filled surfaces to keep the silhouette readable.
+  const attenuation = quiet ? .24 : .755;
+  let baseOpacity = ink.opacity, ready = quiet, dirty = false;
   let start = 0, duration = 0, dim = 0, from = 0, to = 0;
   let hovering = new Set(), paintedHover = hovering;
   function lines(group) {
     // Allocate one clean stroke only for parts that are actually shown.
     const mat = new LineMaterial({
-      color:GOLD, linewidth:1.45, resolution, transparent:true, depthWrite:false
+      color:GOLD, linewidth:quiet ? 1.95 : 1.45, resolution, transparent:true, depthWrite:false
     });
     group.wire = mat;
     group.part.subs.forEach(({obj,segs})=>{
@@ -91,7 +94,7 @@ export function wireFocus(model, ink, inkLines, resolution, kick) {
     from = confirming ? 1 : dim;
     to = Number(!!next.size);
     start = performance.now();
-    duration = reduced() || (!moving && from===to) ? 0 : confirming ? Math.min(240,ms) : ms;
+    duration = reduced() || (!moving && from===to) ? 0 : quiet ? Math.min(ms,200) : confirming ? Math.min(240,ms) : ms;
     dirty = true;
     kick();
   }
@@ -107,7 +110,7 @@ export function wireFocus(model, ink, inkLines, resolution, kick) {
     dim = from+(to-from)*ease(t/.88);
     paintedHover = hovering;
     const fade = hovering.size ? 1 : dim;
-    ink.opacity = baseOpacity * (1-.755*fade);
+    ink.opacity = baseOpacity * (1-attenuation*fade);
     const amount = ease(t/.7);
     for (const p of parts.values()) {
       p.level = p.from + (p.to-p.from)*amount;
@@ -120,10 +123,14 @@ export function wireFocus(model, ink, inkLines, resolution, kick) {
         p.last = lit;
         p.lastDim = muted;
       }
+      // A confirmed part stays gold under a resting cursor. Hover can
+      // announce a different target without restarting the scene fade.
+      const color=p.tentative || (preview && !p.to) ? IVORY : GOLD;
+      if(quiet)ink.focus(p.key,lit,color);
       if (lit>.001 && !p.wire) lines(p);
       if (!p.wire) continue;
       p.wire.visible = lit>.001 && (!inkLines[p.key]?.length || inkLines[p.key].some(l=>l.visible));
-      p.wire.color.setHex(preview || p.tentative ? IVORY : GOLD);
+      p.wire.color.setHex(color);
       p.wire.opacity = lit;
     }
     dirty = t<.88;
@@ -132,7 +139,7 @@ export function wireFocus(model, ink, inkLines, resolution, kick) {
   return {
     select, hover, update,
     resize() { for (const p of parts.values()) p.wire?.resolution.copy(resolution); },
-    opacity(value) { baseOpacity=value; ink.opacity=value*(1-.755*(paintedHover.size?1:dim)); },
+    opacity(value) { baseOpacity=value; ink.opacity=value*(1-attenuation*(paintedHover.size?1:dim)); },
     materials(set) { for(const p of parts.values()) for(const m of p.materials.keys()) set.add(m); }
   };
 }

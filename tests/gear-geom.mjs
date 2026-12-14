@@ -1,6 +1,6 @@
 // Landing-gear geometry, sampled in node (no browser): nothing may poke through the cabin top or sides at any frame of the retract
 // animation, the Cub is a real taildragger (CG behind the mains, no nosewheel, tail low), floats and skis stay clear of the airplane.
-import * as THREE from "/workspace/pgs-build/node_modules/three/build/three.module.js";
+import * as THREE from "../vendor/three/build/three.module.js";
 import { buildGearModel, XM, FL, SKI_LIFT } from "../js/viz/gearparts.js";
 const G = buildGearModel(THREE);
 const propNose = () => { G.W.updateMatrixWorld(true); const b = new THREE.Box3(); for (const sb of G.model.parts.propeller.subs) b.expandByObject(sb.obj); return b.max.x; };

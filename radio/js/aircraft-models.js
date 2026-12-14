@@ -1,4 +1,6 @@
-// High-Polygon Shaded + Technical-Wireframe 3D Aircraft Models for Squawk School Radio Trainer.
+import {centers} from "../../js/viz/airframe-centers.js";
+import {exteriorBatches} from "../../js/viz/skyhawk-skin.js";
+// Shared ghost wireframe for the aircraft in the Radio trainer.
 // All models share the exact local coordinate convention of c172-model.js:
 //   +X = nose forward, +Y = up (ground y = 0), +Z = right wing.
 // Piston singles, a rear-engine business jet and two underwing-engine transports.
@@ -9,7 +11,7 @@ import { buildPlane, FT_SPAN } from "../../js/viz/c172-model.js?v=840ed1d49f";
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;
 
-function loftRings(THREE, rings, closed = true, caps = true, wing = false) {
+function loftRings(THREE, rings, closed = true, caps = true, wing = false, glass = null) {
   const n = rings[0].length;
   const pos = [];
   const idx = [];
@@ -39,15 +41,21 @@ function loftRings(THREE, rings, closed = true, caps = true, wing = false) {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setIndex(idx);
-  g.computeVertexNormals();
+  if(!wing)g.userData.loft={rows:rings.length,steps:n};
   // Draw stations, longerons and hinge lines, never the tessellation diagonals.
   const drawing=[];
   const join=(a,b)=>drawing.push(a.x,a.y,a.z,b.x,b.y,b.z);
-  const rails=wing?[0,3,8,10,12,17]:Array.from({length:8},(_,i)=>Math.round(i*n/8));
+  const rails=wing?[0,8,10,12]:Array.from({length:8},(_,i)=>Math.round(i*n/8));
   rings.forEach((ring,k)=>{
+    const cabin=glass&&ring[0].x>=glass[1]&&ring[0].x<=glass[0];
     if(wing || !(k%2) || k===rings.length-1)
-      ring.forEach((a,i)=>join(a,ring[(i+1)%n]));
-    if(k)for(const i of rails)join(rings[k-1][i],ring[i]);
+      ring.forEach((a,i)=>{
+        if(!cabin||i<n*.25||i>=n*.75)join(a,ring[(i+1)%n]);
+      });
+    if(k)for(const i of rails){
+      if(glass&&ring[0].x<=glass[0]&&rings[k-1][0].x>=glass[1]&&i>=n*.25&&i<=n*.75)continue;
+      join(rings[k-1][i],ring[i]);
+    }
   });
   g.userData.contours=drawing;
   return g;
@@ -88,7 +96,7 @@ function buildAirfoilWing(THREE, { spanHalf, rootChord, tipChord, rootX, tipX, r
   return loftRings(THREE, rings, true, true, true);
 }
 
-function buildLoftedFuselage(THREE, stations, radialSegs = 20) {
+function buildLoftedFuselage(THREE, stations, radialSegs = 20, glass = null) {
   const s5 = (t) => {
     const c = clamp(t, 0, 1);
     return c * c * (3 - 2 * c);
@@ -130,7 +138,14 @@ function buildLoftedFuselage(THREE, stations, radialSegs = 20) {
     }
     return ring;
   });
-  return loftRings(THREE, rings, true, true);
+  const geo=loftRings(THREE,rings,true,true,false,glass);
+  // Trace the glazing directly on this fuselage, leaving a post between panes.
+  // A second sphere or box in the cabin hides the window frame on rotation.
+  if(glass)geo.userData.surface=(x,angle,side)=>{
+    const [w,low,high,n]=evalSec(x),power=v=>Math.sign(v)*Math.abs(v)**(2/n);
+    return [x,(low+high)/2+((high-low)/2+.014)*power(Math.sin(angle)),side*(w+.014)*power(Math.cos(angle))];
+  };
+  return geo;
 }
 
 // A framed polyline can follow a curved canopy or wing without drawing
@@ -139,6 +154,26 @@ function frame(T,root,mat,points) {
   const lines=[];
   for(let i=1;i<points.length;i++)lines.push(...points[i-1],...points[i]);
   root.add(new T.LineSegments(new T.BufferGeometry().setAttribute("position",new T.Float32BufferAttribute(lines,3)),mat));
+}
+
+function glazing(T,root,wire,surface,front,post,panes){
+  const run=(n,at)=>frame(T,root,wire,Array.from({length:n+1},(_,i)=>at(i/n)));
+  for(const side of [-1,1]){
+    // One wraparound screen and a separate row of side windows.
+    const glass=(u,v)=>surface(lerp(front-.19*u*u,post+.05,v),lerp(Math.PI/2,lerp(.12,1.01,v),u),side);
+    for(const v of [0,1])run(12,u=>glass(u,v));
+    run(8,v=>glass(1,v));
+    for(const [a,b,sill,top,rake=0,taper=0] of panes){
+      const pane=(u,v)=>{
+        const corner=Math.min(.05,(a-b)*.18)*(2*v-1)**8;
+        return surface(lerp(a-rake*v-corner,b+taper*v+corner,u),lerp(sill,top,v),side);
+      };
+      for(const t of [0,1]){
+        run(8,u=>pane(u,t));
+        run(8,v=>pane(t,v));
+      }
+    }
+  }
 }
 
 function addFaaLights(THREE, root, glows, { wingX, wingY, wingZ, tailX, tailY, noseX, noseY, scale = 1 }) {
@@ -189,17 +224,13 @@ function buildPropAssembly(THREE, { x, y, radius = 0.78, blades = 2, accentHex =
   spin.add(spinner);
 
   const bladeMat = new THREE.MeshStandardMaterial({ color: 0x1e222b, metalness: 0.35, roughness: 0.45 });
-  const tipMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
   for (let b = 0; b < blades; b++) {
     const bg = new THREE.Group();
     bg.rotation.x = (b / blades) * Math.PI * 2;
     const blade = new THREE.Mesh(new THREE.BoxGeometry(0.03, radius, 0.12), bladeMat);
     blade.position.set(0.06, radius * 0.5, 0);
     blade.rotation.y = 0.22;
-    const tip = new THREE.Mesh(new THREE.BoxGeometry(0.032, radius * 0.12, 0.122), tipMat);
-    tip.position.set(0.06, radius * 0.93, 0);
-    tip.rotation.y = 0.22;
-    bg.add(blade, tip);
+    bg.add(blade);
     spin.add(bg);
   }
 
@@ -209,7 +240,7 @@ function buildPropAssembly(THREE, { x, y, radius = 0.78, blades = 2, accentHex =
     new THREE.MeshBasicMaterial({
       color: accentHex,
       transparent: true,
-      opacity: 0.16,
+      opacity: 0.05,
       side: THREE.DoubleSide,
       depthWrite: false,
     })
@@ -218,6 +249,7 @@ function buildPropAssembly(THREE, { x, y, radius = 0.78, blades = 2, accentHex =
   disc.position.x = 0.08;
   group.add(disc);
 
+  batchPanels(THREE,spin);
   return { group, spin, disc };
 }
 
@@ -225,6 +257,7 @@ function addMeshWithWire(THREE, parent, geo, bodyMat, edgeMat, threshold = 24) {
   const m = new THREE.Mesh(geo, bodyMat);
   parent.add(m);
   if (edgeMat) {
+    geo.userData.outlined=true;
     const points=geo.userData.contours;
     const lines=points ? new THREE.BufferGeometry().setAttribute("position",new THREE.Float32BufferAttribute(points,3))
       : new THREE.EdgesGeometry(geo, threshold);
@@ -250,7 +283,7 @@ function buildSkyhawkModel(THREE, glows, opts = {}) {
     new THREE.MeshBasicMaterial({
       color: accentHex,
       transparent: true,
-      opacity: 0.07,
+      opacity: 0.045,
       side: THREE.DoubleSide,
       depthWrite: false,
     })
@@ -297,13 +330,6 @@ function buildLowWingModel(THREE, glows, opts = {}) {
     polygonOffsetUnits: 1,
   });
   const pantMat = new THREE.MeshBasicMaterial({color:0x1c334e});
-  const glassMat = new THREE.MeshStandardMaterial({
-    color: 0x0b1628,
-    emissive: accentHex,
-    emissiveIntensity: 0.16,
-    metalness: 0.85,
-    roughness: 0.12,
-  });
   const wireMat = new THREE.LineBasicMaterial({ color: wireHex, transparent: true, opacity: 0.72 });
 
   // Sculpted streamlined fuselage (11 stations, superellipse cross-sections)
@@ -319,28 +345,11 @@ function buildLowWingModel(THREE, glows, opts = {}) {
     [-3.10, 0.22, 0.88, 1.28, 2.4],
     [-4.15, 0.12, 0.98, 1.22, 2.2],
   ];
-  addMeshWithWire(THREE, root, buildLoftedFuselage(THREE, stations, 20), bodyMat, wireMat, 26);
-
-  // Sleek bubble canopy greenhouse
-  const canopyGeo = new THREE.SphereGeometry(0.56, 18, 12);
-  canopyGeo.scale(2.15, 0.72, 0.96);
-  const canopy = new THREE.Mesh(canopyGeo, glassMat);
-  canopy.position.set(-0.22, 1.44, 0);
-  root.add(canopy);
-  for(const side of [-1,1]){
-    const p=(x,h,z)=>[x,h,z*side];
-    frame(THREE,root,wireMat,[p(.99,1.36,0),p(.85,1.35,.53),p(.47,1.65,.54),
-      p(-.29,1.72,.54),p(-1.05,1.57,.5),p(-1.23,1.31,.54),p(.85,1.35,.53)]);
-    frame(THREE,root,wireMat,[p(-.28,1.3,.61),p(-.29,1.72,.54),p(-.3,1.85,0)]);
-    frame(THREE,root,wireMat,[p(.47,1.65,.54),p(.4,1.79,0),p(.99,1.46,0)]);
-  }
-
-  // Follow the taper of the skin instead of intersecting it with a box.
-  const trim=[];
-  for(const side of [-1,1])for(let i=1;i<stations.length;i++){
-    for(const [x,w,b,t] of stations.slice(i-1,i+1))trim.push(x,(b+t)/2,side*(w+.008));
-  }
-  root.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position",new THREE.Float32BufferAttribute(trim,3)),new THREE.LineBasicMaterial({color:accentHex})));
+  const fuselage=buildLoftedFuselage(THREE,stations,20,[1.16,-1.34]);
+  addMeshWithWire(THREE,root,fuselage,bodyMat,wireMat);
+  glazing(THREE,root,wireMat,fuselage.userData.surface,1.12,.66,[
+    [.60,-.24,.09,.96,.10,.02],[-.32,-1.28,.10,.9,0,.24]
+  ]);
 
   // Tapered low-mounted NACA airfoil wings with 5.5° upward dihedral!
   for (const side of [1, -1]) {
@@ -461,13 +470,6 @@ function buildCubModel(THREE, glows, opts = {}) {
     polygonOffsetFactor: 1,
     polygonOffsetUnits: 1,
   });
-  const glassMat = new THREE.MeshStandardMaterial({
-    color: 0x0c1118,
-    emissive: accentHex,
-    emissiveIntensity: 0.1,
-    metalness: 0.7,
-    roughness: 0.18,
-  });
   const wireMat = new THREE.LineBasicMaterial({ color: wireHex, transparent: true, opacity: 0.85 });
 
   // Classic slim Cub fuselage (tail slightly lower for taildragger stance when parked)
@@ -480,17 +482,11 @@ function buildCubModel(THREE, glows, opts = {}) {
     [-2.55, 0.20, 0.84, 1.28, 2.5],
     [-3.85, 0.08, 0.92, 1.15, 2.2],
   ];
-  addMeshWithWire(THREE, root, buildLoftedFuselage(THREE, stations, 16), bodyMat, wireMat, 24);
-
-  // Side cockpit glazing
-  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.52, 0.88), glassMat);
-  cabin.position.set(0.12, 1.38, 0);
-  root.add(cabin);
-  for(const side of [-1,1]){
-    const z=side*.448;
-    frame(THREE,root,wireMat,[[.895,1.12,z],[-.66,1.12,z],[-.66,1.65,z],[.895,1.65,z],[.895,1.12,z]]);
-    frame(THREE,root,wireMat,[[.18,1.12,z],[.18,1.65,z]]);
-  }
+  const fuselage=buildLoftedFuselage(THREE,stations,16,[1.4,-.93]);
+  addMeshWithWire(THREE,root,fuselage,bodyMat,wireMat);
+  glazing(THREE,root,wireMat,fuselage.userData.surface,1.36,.86,[
+    [.8,.20,.04,.93],[.13,-.88,.04,.93,0,.11]
+  ]);
 
   // High constant-chord airfoil wings + classic V-struts
   const strutMat = new THREE.MeshStandardMaterial({ color: 0x1e2028, metalness: 0.5, roughness: 0.4 });
@@ -587,7 +583,6 @@ function buildCubModel(THREE, glows, opts = {}) {
 
 // 4. Sleek Business / Regional Jet (Citation / Embraer / Express at KSQR Class C)
 function buildJetModel(THREE, glows, opts = {}) {
-  const accentHex = opts.accentHex ?? 0x38bdf8;
   const skinHex = opts.skinHex ?? 0x222836;
   const wireHex = opts.wireHex ?? 0xe2e8f0;
 
@@ -601,13 +596,6 @@ function buildJetModel(THREE, glows, opts = {}) {
     polygonOffsetUnits: 1,
   });
   const accentMat = new THREE.MeshBasicMaterial({color:0x213b60});
-  const glassMat = new THREE.MeshStandardMaterial({
-    color: 0x071324,
-    emissive: 0x38bdf8,
-    emissiveIntensity: 0.24,
-    metalness: 0.9,
-    roughness: 0.08,
-  });
   const wireMat = new THREE.LineBasicMaterial({ color: wireHex, transparent: true, opacity: 0.62 });
 
   // Sleek pressurized jet fuselage (larger presence at KSQR!)
@@ -621,31 +609,11 @@ function buildJetModel(THREE, glows, opts = {}) {
     [-5.2, 0.38, 1.24, 2.05, 2.2],
     [-6.1, 0.16, 1.44, 1.85, 2.0],
   ];
-  addMeshWithWire(THREE, root, buildLoftedFuselage(THREE, stations, 22), bodyMat, wireMat, 28);
-
-  // Cockpit wrap-around windshield
-  const wsGeo = new THREE.SphereGeometry(0.76, 16, 10);
-  wsGeo.scale(1.45, 0.68, 1.04);
-  const ws = new THREE.Mesh(wsGeo, glassMat);
-  ws.position.set(3.85, 1.98, 0);
-  root.add(ws);
-  for(const side of [-1,1]){
-    const p=(x,y,z)=>[x,y,z*side];
-    frame(THREE,root,wireMat,[p(4.96,1.98,0),p(4.45,1.98,.7),p(3.67,1.98,.82),
-      p(3.51,2.34,.62),p(4.12,2.37,.52),p(4.34,2.45,0),p(4.96,1.98,0)]);
-    frame(THREE,root,wireMat,[p(4.12,2.37,.52),p(4.45,1.98,.7)]);
-  }
-
-  // Subtle illuminated cabin windows along both sides
-  const winMat = new THREE.MeshBasicMaterial({ color: 0x83bafa });
-  for (let wx = 2.0; wx >= -2.0; wx -= 0.65) {
-    for (const side of [1, -1]) {
-      const w = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.16), winMat);
-      w.position.set(wx, 1.85, side * 0.87);
-      w.rotation.y = side > 0 ? 0 : Math.PI;
-      root.add(w);
-    }
-  }
+  const fuselage=buildLoftedFuselage(THREE,stations,24,[4.96,-2.34]);
+  addMeshWithWire(THREE,root,fuselage,bodyMat,wireMat);
+  const panes=[[3.96,3.21,.24,.94,.09]];
+  for(let x=2.46;x>=-2.04;x-=.62)panes.push([x,x-.23,.08,.33]);
+  glazing(THREE,root,wireMat,fuselage.userData.surface,4.88,4.05,panes);
 
   // Swept airfoil wings + upward blended winglets
   for (const side of [1, -1]) {
@@ -667,6 +635,7 @@ function buildJetModel(THREE, glows, opts = {}) {
     const rim=[[-1.65,h,side*5.8],[-2.29,h,side*5.8],[-2.58,h+.82,side*6],[-2.35,h+.85,side*6]];
     winglet.setAttribute("position",new THREE.Float32BufferAttribute(rim.flat(),3));
     winglet.setIndex([0,1,2,0,2,3]);
+    winglet.userData.outlined=true;
     root.add(new THREE.Mesh(winglet,accentMat));
     frame(THREE,root,wireMat,[...rim,rim[0]]);
   }
@@ -685,13 +654,11 @@ function buildJetModel(THREE, glows, opts = {}) {
     const core = new THREE.Mesh(new THREE.CircleGeometry(0.24, 12), exhaustMat);
     core.rotation.y = -Math.PI / 2;
     core.position.x = -0.98;
-    const seams=new THREE.LineSegments(new THREE.EdgesGeometry(nac.geometry,28),wireMat);
     for(let i=0;i<8;i++){
       const a=i*Math.PI/4;
       frame(THREE,root,wireMat,[-1,1].map(k=>[-3.1+k*.97,1.92+(.35+k*.02)*Math.sin(a),side*1.18+(.35+k*.02)*Math.cos(a)]));
     }
-    seams.rotation.copy(nac.rotation);
-    eng.add(nac, lip, core, seams);
+    eng.add(nac, lip, core);
     root.add(eng);
   }
 
@@ -755,11 +722,11 @@ function buildJetModel(THREE, glows, opts = {}) {
 // translate the wheel contact plane to y=0 in the same units as the Skyhawk.
 // Light locations stay in aircraft coordinates so they pitch with the Pitts.
 const fleetMounts={
-  pa28:{center:9.2,height:3.84,wing:[8.35,.7,17.75],tail:[23.75,1.32],beacon:[22.3,3.53],nose:[1.1,-.55]},
-  sr22:{center:9,height:4.09,wing:[9.4,.44,19.17],tail:[25.68,1.16],beacon:[24.42,4.84],nose:[1,-.5]},
-  sf50:{center:14.1,height:4.16,wing:[16.15,.16,19.35],tail:[27.99,1.36],beacon:[14.52,2.91],nose:[2.19,-1.96]},
-  da42:{center:10.72,height:4.04,wing:[12.32,2.02,22.27],tail:[27.91,7.11],beacon:[25.49,6.99],nose:[1.87,-1.26]},
-  s2c:{center:5.35,height:3.97,wing:[4.13,3.15,10],tail:[17.58,1.52],beacon:[15.83,4],nose:[1,-.61]},
+  pa28:{height:3.84,wing:[8.35,.7,17.75],tail:[23.75,1.32],beacon:[22.3,3.53],nose:[1.1,-.55]},
+  sr22:{height:4.09,wing:[9.4,.44,19.17],tail:[25.68,1.16],beacon:[24.42,4.84],nose:[1,-.5]},
+  sf50:{height:4.16,wing:[16.15,.16,19.35],tail:[27.99,1.36],beacon:[14.52,2.91],nose:[2.19,-1.96]},
+  da42:{height:4.04,wing:[12.32,2.02,22.27],tail:[27.91,7.11],beacon:[25.49,6.99],nose:[1.87,-1.26]},
+  s2c:{height:3.97,wing:[4.13,3.15,10],tail:[17.58,1.52],beacon:[15.83,4],nose:[1,-.61]},
 };
 function fleetAircraft(T,kind,glows,opts){
   const mount=fleetMounts[kind],scale=opts.scale??.24;
@@ -767,7 +734,8 @@ function fleetAircraft(T,kind,glows,opts){
   root.add(frame);
   frame.add(plane.root);
   frame.scale.setScalar(scale);
-  const {center,height,wing,tail,beacon,nose}=mount;
+  const {height,wing,tail,beacon,nose}=mount;
+  const center=-centers[kind][0];
   frame.position.set(center*scale,height*scale,0);
   const lights=addFaaLights(T,frame,glows,{
     wingX:-wing[0],wingY:wing[1],wingZ:wing[2],tailX:-tail[0],tailY:tail[1],
@@ -826,21 +794,21 @@ function passengerJet(T,glows,opts,wide){
     [.72,1,0,1],[.46,1,0,1],[.17,1,0,1],[-.12,1,0,1],[-.42,1,0,1],[-.61,1,0,1],
     [-.72,.95,.08,.92],[-.82,.75,.19,.74],[-.92,.44,.33,.46],[-1,.09,.46,.11]]
     .map(([x,w,c,h])=>[x*half,w*radius,y+(c-h)*radius,y+(c+h)*radius,2]);
-  mesh(buildLoftedFuselage(T,stations,24));
+  mesh(buildLoftedFuselage(T,stations,24,[half*.945,-half*.62]));
   const panel=(coords,mat)=>{
     const g=new T.BufferGeometry();
     g.setAttribute("position",new T.Float32BufferAttribute(coords.flat(),3));
     g.setIndex([0,1,2,0,2,3]);
+    g.userData.outlined=true;
     root.add(new T.Mesh(g,mat));
     segment(detail,...coords,coords[0]);
   };
   for(const s of [-1,1]){
-    // Windshield facets, belt line, passenger windows and door outlines.
+    // Windshield facets, passenger windows and door outlines.
     const nose=(x,h,w)=>[x*half,y+h*radius,s*w*radius];
     panel([nose(.938,.14,0),nose(.93,.12,.46),nose(.87,.48,.61),nose(.87,.55,0)],glass);
     panel([nose(.93,.12,.46),nose(.855,.1,.92),nose(.825,.39,.9),nose(.87,.48,.61)],glass);
     const outer=(x,h)=>[x,y+h*radius,s*(radius*Math.sqrt(1-h*h)+.018)];
-    segment(blue,outer(.73*half,-.12),outer(-.61*half,-.12));
     for(let i=0;i<=(wide?37:28);i++){
       const x=half*(.694-1.285*i/(wide?37:28));
       if(i===0||i===(wide?37:28)||i===14){
@@ -848,9 +816,8 @@ function passengerJet(T,glows,opts,wide){
         for(const sign of [-1,1])for(let j=0;j<=8;j++)door.push(outer(x+.22*sign,sign*(j*.11-.44)));
         segment(detail,...door,door[0]);
       }else{
-        const z=s*(radius+.012);
-        segment(blue,[x,y+.06,z],[x,y+.30,z]);
-        segment(detail,[x-.055,y+.09,z],[x-.055,y+.27,z]);
+        const a=outer(x-.069,.055),b=outer(x+.069,.055);
+        segment(detail,a,b,outer(x+.069,.224),outer(x-.069,.224),a);
       }
     }
     const wy=y-.58*radius;
@@ -901,45 +868,63 @@ function passengerJet(T,glows,opts,wide){
   return {root,lights,span:2*span,pose({gearDown=true}={}){gear.visible=gearDown}};
 }
 
-// Flatten the fixed panels into one surface draw and two ink draws. Moving
-// assemblies, lights and the Skyhawk's articulated parts keep their pivots.
+// Merge the static hierarchy using its local transforms. The spinner, gear
+// and other moving groups have their own buffers and retain their pivots.
 function batchPanels(T,root){
-  const positions=[],colors=[],ink=[],tint=[];
-  for(const m of [...root.children]){
-    if(m.isSprite||(!m.isMesh&&!m.isLineSegments)||m.material.transparent&&m.isMesh)continue;
-    m.updateMatrix();
+  const b={points:[],indices:[],edges:[],colors:[],lofts:[]};
+  const p=new T.Vector3(),color=new T.Color();
+  const local=new T.Matrix4();
+  root.updateWorldMatrix(true,true);
+  const inverse=root.matrixWorld.clone().invert();
+  const remove=[];
+  function draw(geo,hex){
+    const a=geo.attributes.position;
+    color.setHex(hex);
+    for(let i=0;i<(geo.index?.count??a.count);i++){
+      p.fromBufferAttribute(a,geo.index?.getX(i)??i).applyMatrix4(local).toArray(b.edges,b.edges.length);
+      color.toArray(b.colors,b.colors.length);
+    }
+  }
+  function collect(m){
+    if(m.isSprite||m.userData.batched)return;
+    if(!m.isMesh&&!m.isLineSegments){
+      for(const child of m.children)collect(child);
+      return;
+    }
+    if(m.isMesh&&m.material.transparent)return; // prop disc
     const g=m.geometry;
-    const append=(geo,buffer)=>{
-      const a=geo.attributes.position,p=new T.Vector3();
-      for(let i=0;i<(geo.index?.count??a.count);i++){
-        p.fromBufferAttribute(a,geo.index?geo.index.getX(i):i).applyMatrix4(m.matrix);
-        buffer.push(p.x,p.y,p.z);
-        if(buffer===positions)colors.push(...m.material.color.toArray());
-      }
-    };
-    if(m.isLineSegments)append(g,m.material.color.r<.45?tint:ink);
+    local.multiplyMatrices(inverse,m.matrixWorld);
+    if(m.isLineSegments)draw(g,0xc4d7e9);
     else{
-      append(g,positions);
-      if(!g.userData.contours && !g.type.startsWith("Extrude")){
-        const edges=new T.EdgesGeometry(g,g.type==="SphereGeometry"?19:32);
-        append(edges,ink);
+      const start=b.points.length/3,a=g.attributes.position;
+      if(g.userData.loft)b.lofts.push({...g.userData.loft,points:b.points,offset:b.points.length});
+      for(let i=0;i<a.count;i++)p.fromBufferAttribute(a,i).applyMatrix4(local).toArray(b.points,b.points.length);
+      for(let i=0;i<(g.index?.count??a.count);i++)b.indices.push(start+(g.index?.getX(i)??i));
+      if(!g.userData.outlined){
+        // Rails on struts, spinner and tires close their outlines at grazing angles.
+        const shape=g.type==="CylinderGeometry"||g.type==="SphereGeometry"||g.type==="LatheGeometry";
+        const edges=new T.EdgesGeometry(g,shape?36:32);
+        draw(edges,0x9fb4cf);
         edges.dispose();
+        if(shape){
+          const steps=g.parameters.radialSegments||g.parameters.widthSegments||g.parameters.segments;
+          const across=g.type==="LatheGeometry";
+          b.lofts.push({points:b.points,offset:start*3,across,steps,rows:g.type==="CylinderGeometry"?g.parameters.heightSegments+1:a.count/(steps+1),stride:steps+1});
+        }
       }
     }
-    root.remove(m);
-    g.dispose();
+    remove.push(m);
   }
-  const geometry=a=>new T.BufferGeometry().setAttribute("position",new T.Float32BufferAttribute(a,3));
-  const shell=geometry(positions).setAttribute("color",new T.Float32BufferAttribute(colors,3));
-  root.add(new T.Mesh(shell,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,toneMapped:false})));
-  for(const [a,color,opacity] of [[ink,0xc9dbf1,.76],[tint,0xffbc55,.95]])if(a.length)
-    root.add(new T.LineSegments(geometry(a),new T.LineBasicMaterial({color,transparent:true,opacity,depthWrite:false,toneMapped:false})));
+  for(const m of root.children)collect(m);
+  for(const m of remove){m.removeFromParent();m.geometry.dispose()}
+  exteriorBatches(T)(root,b);
+  root.userData.batched=true;
 }
 
 export function buildAircraftModel(T,kind="c172",glows,options={}){
   if(kind==="cherokee")kind="pa28";
   if(Object.hasOwn(fleetMounts,kind))return fleetAircraft(T,kind,glows,options);
-  const model=assemble(T,kind,glows,{...options,skinHex:0x111c2d,wireHex:0xd0def1,accentHex:0xffad42});
+  const model=assemble(T,kind,glows,{...options,skinHex:0x111c2d,wireHex:0xd0def1,accentHex:0xa4bed7});
   if(kind!=="c172" && model.root.children.some(c=>c.isLineSegments))batchPanels(T,model.root);
   model.span??=kind==="jet"?11.7:8.7;
   return model;

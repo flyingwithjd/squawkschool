@@ -7,17 +7,17 @@ import { h } from "../core/util.js?v=840ed1d49f";
 const DEF = 28;   // visual surface deflection, deg. Exaggerated for clarity; real travel is smaller (see the POH).
 const AX = {
   roll: { label: "Longitudinal axis · ailerons", dir: ["right", "left"], verb: "Rolling", held: "Banked", line: [[14, 0, 0], [-24, 0, 0]], att: "bank", amp: 30, hl: ["ailerons"], pose: (s) => ({ ail: s * DEF }),
-    view: { tg: [-2, 3.4, 0], az: -150, el: 14, d: 56 },
+    view: { tg: [-2, 3.4, 0], az: -150, el: 14, d: 54, fitAll: true },
     inp: (s) => (s > 0 ? "Yoke right" : "Yoke left"), say: (s) => (s > 0 ? "Right aileron UP · left aileron DOWN" : "Left aileron UP · right aileron DOWN"),
     tags: (s) => [[[-3.0, 6.97 + 0.55 * s, 13.4], s > 0 ? "▲ UP" : "▼ DOWN"], [[-3.0, 6.97 - 0.55 * s, -13.4], s > 0 ? "▼ DOWN" : "▲ UP"]], off: "Ailerons neutral · roll stops",
     text: "Turn the yoke right and the <b>right aileron goes up</b> while the <b>left aileron goes down</b>. The change in camber generally increases lift on the left and reduces it on the right. The airplane starts rolling right about the longitudinal axis. Turn left and it is the mirror image. <span class=\"src\">PHAK 6</span>" },
   pitch: { label: "Lateral axis · elevator", dir: ["up", "down"], verb: "Pitching", held: "Nose", line: [[0, 0, -22], [0, 0, 22]], att: "pitch", amp: 14, hl: ["elevator"], pose: (s) => ({ elev: -s * DEF }),
-    view: { tg: [-7, 4.8, 0], az: -58, el: 12, d: 50 },
+    view: { tg: [-7, 4.8, 0], az: -58, el: 12, d: 45, fitAll: true },
     inp: (s) => (s > 0 ? "Yoke back" : "Yoke forward"), say: (s) => (s > 0 ? "Elevator trailing edge UP" : "Elevator trailing edge DOWN"),
     tags: (s) => [[[-17.7, 4.62 + 0.6 * s, -3.5], s > 0 ? "▲ UP" : "▼ DOWN"]], off: "Elevator neutral · pitch change stops",
     text: "Pull the yoke back and the <b>elevator trailing edge goes up</b>. That pushes the tail down, which rotates the nose up about the lateral axis. Push forward and the elevator goes down, the tail rises and the nose pitches down. <span class=\"src\">PHAK 6</span>" },
   yaw: { label: "Vertical axis · rudder", dir: ["right", "left"], verb: "Yawing", held: "Nose", line: [[0, -9, 0], [0, 12, 0]], att: "yaw", amp: 20, hl: ["rudder"], pose: (s) => ({ rud: s * DEF }),
-    view: { tg: [-5, 4.8, 0], az: -125, el: 38, d: 50 },
+    view: { tg: [-5, 4.8, 0], az: -125, el: 38, d: 49, fitAll: true },
     inp: (s) => (s > 0 ? "Right pedal" : "Left pedal"), say: (s) => (s > 0 ? "Rudder trailing edge RIGHT" : "Rudder trailing edge LEFT"),
     tags: (s) => [[[-19.1, 6.6, 0.6 * s], s > 0 ? "RIGHT" : "LEFT"]], off: "Rudder neutral · yaw stops",
     text: "Press the right rudder pedal and the <b>rudder deflects right</b>. Air pushes the tail left, so the nose yaws right about the vertical axis. Left pedal does the opposite. <span class=\"src\">PHAK 6</span>" },
@@ -106,13 +106,14 @@ export function mount(host) {
     S.highlight(A.hl);
     lastCap = "";
     input.value = 0;
-    input.setAttribute("aria-label", k === "yaw" ? "Rudder pedals" : k === "roll" ? "Turn the control wheel" : "Push or pull the control wheel");
+    input.setAttribute("aria-label", k === "yaw" ? "Rudder pedals" : k === "roll" ? "Turn the yoke" : "Push or pull the yoke");
     left.textContent = A.inp(-1);
     right.textContent = A.inp(1);
     showMode();
+    // Fit the wings in the neutral pose even if the previous demo stopped mid-bank.
+    direct();
     S.setView(A.view, first ? 1 : 900);
     first = false;
-    direct();
   }
   input.oninput = () => { stop(); direct(); };
   center.onclick = () => { input.value = 0; stop(); direct(); };
