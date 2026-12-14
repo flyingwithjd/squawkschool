@@ -60,8 +60,8 @@ await diagramTest(async({p,press})=>{
   await press(p.getByRole("button",{name:/Pine Hollow/}));
   assert.equal(await p.locator("#phase").textContent(),"Pine Hollow");
   await press(p.locator("#fly"));
-  await p.locator(".sim[data-mode=countdown] #countdown").waitFor();
-  await press(p.locator("#cancel"));
+  assert.equal(await p.locator(".sim").getAttribute("data-mode"),"fly");
+  await press(p.locator("#restart"));
   await p.locator(".sim[data-mode=ready] #control").waitFor();
   await press(p.locator("#watch"));
   await p.locator(".sim[data-mode=demo] #view").waitFor();
@@ -70,27 +70,22 @@ await diagramTest(async({p,press})=>{
   assert.ok(await p.locator("#courses").isHidden());
   assert.equal(await p.locator("#phase").textContent(),"Pine Hollow");
   // Fly hands-off until grading, using the game's normal simulation steps.
-  const countdown=await p.evaluate(()=>{
+  await p.evaluate(()=>{
     const raf=window.requestAnimationFrame, queue=[];
-    const samples=[],height=document.querySelector("#height").textContent;
+    const height=document.querySelector("#height").textContent;
     try{
       window.requestAnimationFrame=fn=>queue.push(fn);
       document.querySelector("#fly").click();
       for(let i=0;i<600 && document.querySelector("#overlay").hidden;i++){
         for(const fn of queue.splice(0))fn(i*100);
-        if(i<=30 && i%10===0){
-          const sim=document.querySelector(".sim");
-          if(height!==document.querySelector("#height").textContent)throw Error("Aircraft moved during countdown");
-          samples.push(sim.dataset.mode==="fly"?"fly":document.querySelector("#seconds").textContent);
-        }
+        if(i===5 && height===document.querySelector("#height").textContent)
+          throw Error("Aircraft should descend immediately after Start approach");
       }
-      return samples;
     } finally {
       window.requestAnimationFrame=raf;
       queue.forEach(fn=>window.requestAnimationFrame(fn));
     }
   });
-  assert.deepEqual(countdown,["3","2","1","fly"]);
   await press(p.getByRole("button",{name:"Try again"}));
   await p.locator(".sim[data-mode=ready] #view").waitFor();
   assert.ok(await p.locator("#courses").isHidden());
@@ -100,12 +95,12 @@ await diagramTest(async({p,press})=>{
   await checkHeader(true);
   await press(p.getByRole("button",{name:/The Notch/}));
   await press(p.locator("#control"));
-  await p.locator("#countdown").waitFor();
-  await p.locator(".sim[data-mode=fly] #view").waitFor();
+  assert.equal(await p.locator(".sim").getAttribute("data-mode"),"fly");
   await press(p.locator("#restart"));
   assert.equal(await p.locator("#phase").textContent(),"The Notch");
   await p.locator(".sim[data-mode=ready] #view").waitFor();
-  await press(p.locator("#fly"));
+  await p.keyboard.press("Space");
+  assert.equal(await p.locator(".sim").getAttribute("data-mode"),"fly");
   await press(p.locator("#pause"));
   await press(p.getByRole("link",{name:"Squawk School home"}));
   await p.waitForURL(new URL("#/",root).href);

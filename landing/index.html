@@ -104,9 +104,6 @@
         <span id="status"><svg><use href="#wind"/></svg><span id="windRead">2 kt →</span></span>
       </div>
       <div id="callout" hidden></div>
-      <div id="countdown" role="status" aria-live="polite" aria-atomic="true" hidden>
-        <span>Get ready</span><b id="seconds">3</b>
-      </div>
     </div>
     <div class="panel" hidden>
       <div class="readout">
@@ -115,7 +112,7 @@
         <div class="scale"><i id="speedMark"></i></div>
         <div class="secondary">Pitch <span id="pitch">−0.4°</span></div>
       </div>
-      <div id="control" role="group" aria-label="Yoke. Grab to start the countdown. Drag down to raise the nose, up to lower it, or sideways to bank.">
+      <div id="control" role="group" aria-label="Yoke. Grab to start the approach. Drag down to raise the nose, up to lower it, or sideways to bank.">
         <div class="track" aria-hidden="true"><i id="deflection"></i></div>
         <div id="yoke">
           <svg viewBox="-118 -86 236 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -156,7 +153,6 @@
         <button id="watch" class="plain"><svg><use href="#play"/></svg>Watch demo</button>
         <button id="shuffle" class="plain" hidden>New field</button>
         <button class="primary" id="fly"><span id="launch">Start approach</span><svg><use href="#arrow"/></svg></button>
-        <button id="cancel">Cancel</button>
         <button id="pause"><svg><use href="#pause-icon"/></svg><span>Pause</span></button>
         <button class="primary" id="take">Take control</button>
       </div>

@@ -99,19 +99,7 @@ nav [aria-pressed=true] {color:var(--gold)}
 .eyebrow {color:var(--amber);font-size:13px;letter-spacing:.14em}
 #phase {white-space:nowrap}
 .actions {gap:clamp(8px,1vw,20px);flex:none}
-#pause,#watch,#fly,#take,#cancel {display:none}
-[data-mode=countdown] #cancel {display:flex}
-#countdown {
-  position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);pointer-events:none;
-  display:grid;place-items:center;gap:3px;padding:12px 18px;
-  background:#09121fe8;border:1px solid #ffcf6870;border-radius:16px;
-  font:500 11px var(--mono);letter-spacing:.13em;text-transform:uppercase
-}
-#seconds {color:var(--gold);font:600 clamp(36px,6vh,58px)/1 Inter,sans-serif;letter-spacing:0}
-@media(max-height:450px) and (orientation:landscape) {
-  #countdown {top:65%;padding:5px 10px;display:flex;gap:10px;border-radius:10px}
-  #seconds {font-size:26px}
-}
+#pause,#watch,#fly,#take {display:none}
 [data-mode=ready] :is(#watch,#fly),[data-mode=demo] :is(#take,#pause),[data-mode=fly] #pause {display:flex}
 [data-mode=ready] #phase {color:var(--gold)}
 footer {min-height:clamp(36px,5.3vh,56px);justify-content:space-between;font-size:10px;color:#8b9aae;letter-spacing:.11em}

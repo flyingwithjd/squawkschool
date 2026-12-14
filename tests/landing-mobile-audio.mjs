@@ -66,7 +66,7 @@ async function check(device,launch){
   await p.tap(".course-card[data-field=easy]");
   await p.tap(launch);
   if(launch!=="#watch"){
-    assert.ok(await p.isVisible("#countdown"));
+    assert.equal(await p.locator(".sim").getAttribute("data-mode"),"fly");
     assert.ok(await p.evaluate(()=>!!probe.ctx),"The first gesture should prime audio");
   }
   await playing();
