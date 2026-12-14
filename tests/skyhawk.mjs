@@ -118,7 +118,20 @@ for(const opts of [{},{exteriorOnly:true},{exteriorOnly:true,focusControls:true}
         profile.push([a,b]);
       }
       assert.ok(profile.length>130,"screen and pane outlines on both sides");
+      // One windscreen, door pane, rear quarter window, aft screen and
+      // the door surround. Keep the aft pane free of a spurious divider.
+      const cuts=profile.filter(([a,b])=>(a[1]<5)!==(b[1]<5));
+      assert.equal(cuts.length,10,"two unbroken side windows between front and aft glass");
     }
+    const belly=plane.parts.fuselage.subs.find(s=>s.tag==="fuselage").segs;
+    let underDoor=false;
+    for(let i=0;i<belly.length;i+=6){
+      const [x,y,,u,v]=belly.slice(i,i+6);
+      if(x!==u||x<=-1.7||x>=1.3)continue;
+      assert.ok(Math.max(y,v)<2.6,"a fuselage frame crosses the cabin door");
+      underDoor=true;
+    }
+    assert.ok(underDoor,"keep the lower fuselage frames beneath the doors");
     assert.ok(plane.meshes.every(m=>!m.material.colorWrite),"the shell only masks hidden lines");
   }
   if(opts.focusControls) {

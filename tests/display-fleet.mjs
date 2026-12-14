@@ -82,8 +82,12 @@ for(const [id,length,span] of [["c172",27.17,36.08],["sf50",30.7,38.7],["sr22",2
     const x=pen.position.getX(i),z=pen.position.getZ(i);
     if(Math.abs(z)>.3*span)tips.add(Math.sign(z));
     if(x<(skyhawk?-14:-.68*length) && (id!=="sf50"||Math.abs(z)>2))tail=true;
-    if(id==="sf50" && x< -17 && x> -23.1 && Math.abs(z)<1.4 && pen.position.getY(i)>2){
-      assert.ok(x>=-17.57 && x<=-17.5 && Math.hypot(pen.position.getY(i)-3.27,z)<1,"only fan and hub, never the nacelle");
+    if(id==="sf50" && x< -15 && x> -24 && Math.abs(z)<1.5 && pen.position.getY(i)>1){
+      // Measure along the tilted duct axis. The intake rim and pylon
+      // must remain neutral, even at the top and bottom of the lip.
+      const y=pen.position.getY(i)-3.23;
+      const depth=-x-.19*y;
+      assert.ok(depth>16.38 && depth<16.47 && Math.hypot(y,z)<1,"only fan and hub, never the nacelle");
       fan=true;
     }
     if(x>(skyhawk?7:id==="da42"?-5.1:-1))blades.add(id==="da42"?Math.sign(z):1);

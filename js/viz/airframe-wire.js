@@ -146,24 +146,37 @@ function addContour(T,b,{points,offset=0,rows,steps,stride=steps,across=false,ac
     return new T.Vector3().fromArray(points,offset+3*idx);
   };
   const rings=Array.from({length:rows},(_,i)=>Array.from({length:steps},(_,j)=>pos(i,j)));
+  // Use the actual face on each side of an outline. On a twisted panel
+  // (especially where the windshield rises), the silhouette can cross
+  // the panel diagonally. A rail alone leaves a gap as the camera turns.
+  // Nearly flat panels share a normal, avoiding a third stroke per quad.
+  const previous=Array.from({length:steps},()=>new T.Vector3());
   const u=new T.Vector3(),v=new T.Vector3(),a=new T.Vector3(),c=new T.Vector3();
-  function edge(p,q,s,t){
-    u.subVectors(q,p);
-    a.crossVectors(u,v.subVectors(s,p));
-    c.crossVectors(v.subVectors(t,p),u);
-    if(a.lengthSq()<1e-13||c.lengthSq()<1e-13)return;
-    a.normalize();c.normalize();
-    if(a.dot(c)>.999995)return;
+  const start=new T.Vector3(),last=new T.Vector3();
+  function edge(p,q,n,m){
+    if(n.dot(m)>.999995||!n.lengthSq()||!m.lengthSq())return;
     p.toArray(b.edges,b.edges.length);q.toArray(b.edges,b.edges.length);
     b.colors.push(...ink,...ink);
-    for(let n=0;n<2;n++){
-      a.toArray(left,left.length);c.toArray(right,right.length);
+    for(let k=0;k<2;k++){
+      n.toArray(left,left.length);m.toArray(right,right.length);
     }
   }
-  for(let i=0;i<rows-1;i++)for(let j=0;j<steps;j++){
-    const next=(j+1)%steps,row=rings[i];
-    edge(row[j],rings[i+1][j],rings[i+1][next],row[(j+steps-1)%steps]);
-    if(i)edge(row[j],row[next],rings[i+1][next],rings[i-1][j]);
+  for(let i=0;i<rows-1;i++){
+    const row=rings[i],aft=rings[i+1];
+    for(let j=0;j<steps;j++){
+      const next=(j+1)%steps,p=row[j],q=aft[j],r=aft[next],s=row[next];
+      u.subVectors(r,p);
+      a.crossVectors(v.subVectors(q,p),u).normalize();
+      c.crossVectors(u,v.subVectors(s,p)).normalize();
+      if(a.dot(c)>.9995)c.copy(a.add(c).normalize());
+      else edge(p,r,a,c);
+      if(j)edge(p,q,last,a);
+      else start.copy(a);
+      if(i)edge(p,s,previous[j],c);
+      previous[j].copy(a);
+      last.copy(c);
+    }
+    edge(row[0],aft[0],last,start);
   }
 }
 

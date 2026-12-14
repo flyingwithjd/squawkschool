@@ -1,8 +1,9 @@
+import {cabinCurve,sectionWidth} from "./cabin-curve.js";
 import {airframeInk,penColor} from "./airframe-wire.js?v=95fd0e4f1e";
 // Fitted detail panels act as depth masks. Their edges supply the visible ink.
 // Surfaces are sampled on the airframe itself, including the wraparound glass.
 // Local units are feet. The door seams and fittings are illustrative.
-export function dressSkyhawk(T, {surf,wing,top,body,register,span}) {
+export function dressSkyhawk(T, {surf,section,wing,top,body,register,span}) {
   const pt=(x,y,z)=>new T.Vector3(x,y,z), mix=(a,b,t)=>a+(b-a)*t;
   const seq=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n));
   function sheet(name) {
@@ -40,39 +41,40 @@ export function dressSkyhawk(T, {surf,wing,top,body,register,span}) {
     return {patch,outline,seam,rod,finish};
   }
   const cabin=sheet("fuselage"), nose=sheet("cowling"), wings=sheet("wing"), tail=sheet("fin");
-  // The top and bottom arcs wrap around the cabin. The outer edges of
-  // each screen climb with the adjoining side glass, leaving solid posts.
-  // A fixed polar angle here made the glass cut across the side windows.
-  // Flush details need no second shell. A raised pane would hide its own
-  // edges and the roofline seen from the side.
-  function screen(start,end,sill,header,sweep,cap){
-    cabin.outline((u,v)=>{
-      const wrap=(2*u-1)**4;
-      const x=mix(start+sweep*wrap,end+cap*wrap,v);
-      const angle=mix(sill,header,v);
-      return surf(x,mix(angle,Math.PI-angle,u),.033);
-    },24,12);
-  }
-  screen(3.48,1.43,.083,.925,-.52,.17);
-  screen(-6.54,-3.92,.135,.997,.14,.02);
+  // Use the same station data as the depth mask. The windscreen and
+  // aft wrap turn over the roof, while the side sills use elevations
+  // so they don't bend down with the engine cowling or the tail cone.
   for(const sd of [-1,1]){
-    const side=(x,t,h=.035)=>surf(x,sd===1?t:Math.PI-t,h);
-    function pane(x0,x1,t0,t1,sweep,backSweep){
-      cabin.outline((u,v)=>{
-        const inset=.084*(Math.abs(2*v-1)**10);
-        return side(mix(x0+sweep*v-inset,x1+backSweep*v+inset,u),mix(t0,t1,v));
-      },12,16);
-    }
-    pane(2.66,-.89,.045,.795,-1.29,-.08);
-    pane(-1.22,-3.62,.049,.79,-.07,.025);
-    pane(-3.88,-6.05,.064,.618,-.028,1.61);
-    // A continuous door frame sits below the front window. Avoid a
-    // second set of edges across the glass, especially on side views.
-    cabin.seam(seq(14,t=>side(2.68-.33*t,.047-.91*t)));
-    cabin.seam(seq(16,t=>side(-1.06-.058*t,.885-1.75*t)));
-    cabin.seam(seq(14,u=>side(mix(2.35,-1.118,u),-.865)));
-    cabin.rod(side(-.46,-.041,.063),side(-.90,-.041,.063),.031);
-    if(sd<0)pane(-3.29,-5.46,-.70,-.046,-.02,-.4);
+    const side=(x,t,h=.025)=>surf(x,sd===1?t:Math.PI-t,h);
+    const screen=coords=>cabin.seam(cabinCurve(side,coords,9));
+    const panel=coords=>cabin.seam(cabinCurve((x,y)=>{
+      const [w,low,high,n]=section(x);
+      const width=sectionWidth(y,w,low,high,n);
+      return pt(x,y,sd*(width+.024));
+    },coords,6));
+    // One-piece windscreen. Sweep the lower corners aft around the
+    // instrument panel, clear of the lift strut and the two door posts.
+    screen([[3.43,Math.PI/2],[3.43,1.11,3.38,.57,3.13,.355],
+      [2.86,.153,2.11,.045,1.62,.024],[1.46,.017,1.41,.059,1.37,.153],
+      [1.31,.294,1.18,.568,1.28,.781],[1.37,.992,1.68,1.23,1.68,Math.PI/2]]);
+    // One opening door window and one continuous aft side window.
+    panel([[.93,4.58],[-1.4,4.41],[-1.57,4.4,-1.63,4.46,-1.63,4.62],
+      [-1.62,5.5],[-1.62,5.67,-1.57,5.72,-1.39,5.74],[.56,5.91],
+      [.75,5.93,.84,5.87,.88,5.69],[1.09,4.86],[1.14,4.67,1.08,4.59,.93,4.58]]);
+    panel([[-2.1,4.39],[-2.93,4.34,-3.81,4.38,-4.36,4.5],
+      [-4.59,4.55,-4.62,4.66,-4.49,4.88],[-4.13,5.51,-3.99,5.56,-3.36,5.62],
+      [-2.12,5.71],[-1.98,5.72,-1.92,5.67,-1.92,5.52],[-1.91,4.61],
+      [-1.91,4.46,-1.94,4.4,-2.1,4.39]]);
+    // The quarter post separates the aft side window from the rear screen.
+    screen([[-6.22,Math.PI/2],[-6.22,1.05,-6.11,.60,-5.88,.355],
+      [-5.73,.194,-5.40,.097,-5.20,.089],[-5.04,.082,-4.97,.123,-4.88,.202],
+      [-4.63,.43,-4.38,.706,-4.18,.866],[-4.04,.98,-3.93,1.23,-3.93,Math.PI/2]]);
+    panel([[1.00,6.03],[1.36,4.43],[1.42,2.88],[1.42,2.6,1.35,2.51,1.12,2.51],
+      [-1.42,2.51],[-1.73,2.51,-1.78,2.63,-1.78,2.97],[-1.78,5.94]]);
+    cabin.rod(side(-.83,-.01,.055),side(-1.29,-.01,.055),.029);
+    if(sd<0)panel([[-4.18,4.19],[-5.38,4.25],[-5.56,4.25,-5.61,4.2,-5.6,4.05],
+      [-5.49,3.04],[-5.48,2.91,-5.39,2.86,-5.24,2.85],[-4.14,2.77],
+      [-3.98,2.76,-3.92,2.8,-3.93,2.95],[-3.99,4.02],[-4,4.15,-4.04,4.18,-4.18,4.19]]);
     // Cowl cheeks and top inspection hatch.
     nose.patch((u,v)=>side(7.33-u*.75-.12*(2*v-1)**2,.06+v*.57,.044),7,6);
     nose.seam(seq(16,u=>side(7.29-u*3.64,-.68,.038)));
@@ -95,7 +97,7 @@ export function dressSkyhawk(T, {surf,wing,top,body,register,span}) {
     tail.rod(pt(-17.22,8.66,z),pt(-17.62,8.70,1.31*sd),.021);
   }
   // Dorsal aerials, beacon, air filter and exhaust outlet.
-  for(const x of [-4.12,-6.9]){
+  for(const x of [-3.46,-6.9]){
     const p=surf(x,Math.PI/2);
     cabin.rod(p,pt(p.x-.47,p.y+1.04,0),.037);
   }

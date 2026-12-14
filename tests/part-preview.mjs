@@ -115,8 +115,9 @@ await diagramTest(async({p,width,touch,open,press})=>{
     await p.waitForTimeout(140);
     assert.equal(await hovered(),null,"Leaving the struts clears the preview");
     assert.ok((await cv.screenshot()).equals(wings),"Restore the original wings");
-    // Projected right brace, from its root out to the wing.
-    const spot=await point("struts",[[.584,.597],[.582,.597],[.58,.6],[.58,.602],[.582,.599],[.602,.588],[.553,.619],[.368,.528]]);
+    // Center of the forward brace. The fitted view varies by a few
+    // pixels between the animated, instant and software camera paths.
+    const spot=await point("struts",[[.584,.612],[.584,.62],[.602,.601],[.602,.61]]);
     await p.waitForTimeout(160);
     assert.equal(await tag.innerText(),"Lift struts");
     assert.ok((await cv.screenshot()).equals(brace),"Button and strut should preview the same brace");

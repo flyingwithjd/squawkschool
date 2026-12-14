@@ -1,3 +1,4 @@
+import {cabinCurve,sectionWidth} from "./cabin-curve.js";
 import {contextWire} from "./airframe-wire.js?v=95fd0e4f1e";
 // Context airplanes for the fuselage-construction visual (GL1 "Truss, shell, or both"), drawn in the same thin-ink style as the 172.
 // Units: feet. x forward, y up, z right; the model is built level and then set on its tailwheel (3-point attitude).
@@ -53,10 +54,19 @@ export function buildClassic(THREE, kind, { WCUT = 8.75, gear = true } = {}) {  
   const wingLines = (st, ribs) => { for (const sd of [1, -1]) { const ringAt = (z) => { const w = st(z), c = w.le - w.te, us = range(0, 1, 10).map((v) => v * v);
         const up = us.map((u) => V(w.le - u * c, w.y + w.t * 0.62 * N4(Math.max(u, 1e-4)) / 0.06, sd * z)), lo = us.slice(1, -1).reverse().map((u) => V(w.le - u * c, w.y - w.t * (w.flat ? 0.12 : 0.38) * N4(Math.max(u, 1e-4)) / 0.06, sd * z)); return [...up, ...lo]; };
       const rr = ribs.map(ringAt); ringLines(rr, 1, [0, 4, 10, 15], W); rr.forEach((r, k) => { if (k === rr.length - 1) poly(L, r, true); }); const e = st(WCUT); EXT.push(V(e.le, e.y, sd * WCUT), V(e.te, e.y, sd * WCUT)); } };
-  // windows on the fuselage surface (ink)
-  const win = (x0, x1, t0, t1, sd, off = 0.02) => { const T = (t) => (sd > 0 ? t : Math.PI - t), pts = [];
-    range(x0, x1, 8).forEach((x) => pts.push(surf(x, T(t0), off))); range(t0, t1, 4).forEach((t) => pts.push(surf(x1, T(t), off)));
-    range(x1, x0, 8).forEach((x) => pts.push(surf(x, T(t1), off))); range(t1, t0, 4).forEach((t) => pts.push(surf(x0, T(t), off))); poly(L, pts, true); };
+  // Fit the glass to the same shell used by the cutaway. Leave the
+  // structural members visible beneath it in the construction lesson.
+  const crown=Math.PI/2;
+  function screen(coords){
+    for(const side of [-1,1]){
+      poly(L,cabinCurve((x,a)=>surf(x,side===1?a:Math.PI-a,.025),coords));
+    }
+  }
+  function pane(coords){
+    for(const side of [-1,1]){
+      poly(L,cabinCurve((x,y)=>V(x,y,side*(sectionWidth(y,...sec(x))+.025)),coords,5));
+    }
+  }
   const NR = 24, ring = (x, off = 0) => Array.from({ length: NR }, (_, i) => surf(x, TH(i, NR), off));
   let tilt, pivot, partsInfo;
   if (cub) {
@@ -66,9 +76,13 @@ export function buildClassic(THREE, kind, { WCUT = 8.75, gear = true } = {}) {  
     for (const sd of [1, -1]) for (const x of [4.55, 3.75]) { const p = surf(x, sd > 0 ? 0.25 : Math.PI - 0.25, -0.15); const b = new THREE.BoxGeometry(0.55, 0.62, 0.5); b.translate(p.x, p.y, p.z + sd * 0.3); addFaces(b);
       for (const k of [0.1, 0.25, 0.4]) poly(L, [V(p.x - 0.3, p.y - 0.31, p.z + sd * (0.1 + k)), V(p.x - 0.3, p.y + 0.31, p.z + sd * (0.1 + k)), V(p.x + 0.3, p.y + 0.31, p.z + sd * (0.1 + k)), V(p.x + 0.3, p.y - 0.31, p.z + sd * (0.1 + k))], true); }
     prop(5.5, 3.45, 3.0, 0.42, 0.3);
-    // side windows + windshield + door line
-    for (const sd of [1, -1]) { win(1.5, -1.5, 0.45, 1.25, sd); win(-1.7, -3.2, 0.6, 1.2, sd); }
-    win(2.9, 1.6, 0.85, Math.PI - 0.85, 1);
+    // Steep windscreen, tandem seats and a tapering rear quarter window.
+    screen([[3.06,crown],[3.03,1.02,2.87,.34,2.64,.14],
+      [2.53,.035,2.45,.055,2.36,.13],[1.59,.94],[1.48,1.17,1.52,1.39,1.52,crown]]);
+    pane([[2.24,3.93],[1.48,5.51],[-.10,5.5],[-.1,3.92],[2.24,3.93]]);
+    pane([[-.26,3.92],[-.26,5.5],[-1.97,5.47],[-1.73,3.92],[-.26,3.92]]);
+    pane([[-1.9,3.92],[-2.15,5.46],[-2.68,5.37,-4.32,4.81,-4.35,4.37],
+      [-4.39,3.95,-4.03,3.91,-3.82,3.91],[-1.9,3.92]]);
     // wing: constant chord 5 ft 3 in, flat-bottomed, on top of the cabin; ribs every ~1.2 ft (fabric over ribs)
     const wst = () => ({ le: 1.7, te: -3.55, t: 0.76, y: 5.86, flat: true });
     wingLines(wst, [0, 1.2, 2.4, 3.6, 4.8, 6.0, 7.2, 8.0, WCUT]);
@@ -100,9 +114,20 @@ export function buildClassic(THREE, kind, { WCUT = 8.75, gear = true } = {}) {  
       b.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), V(0, Math.sin(a), Math.cos(a)))); b.translate(c.x, c.y, c.z); addFaces(b);
       poly(L, range(0, Math.PI * 2, 8).map((t) => c.clone().add(V(0.2 * Math.cos(t), 0, 0)).add(V(0, -Math.cos(a), Math.sin(a)).multiplyScalar(0.2 * Math.sin(t))).addScaledVector(V(0, Math.sin(a), Math.cos(a)), 0.31)), true); }
     prop(ST[0][0] + 0.1, yc, 4.3, 0.55, 0.42);
-    // windshield + cabin windows (a row along each side) + cabin door
-    win(3.9, 2.6, 0.95, Math.PI - 0.95, 1);
-    for (const sd of [1, -1]) { for (const [a, b] of [[2.2, 0.6], [0.3, -1.3], [-1.6, -3.2]]) win(a, b, 0.42, 0.95, sd); }
+    // Passenger Vega. The pilot sits immediately behind the radial
+    // cowling, ahead of the run of smaller, rounded rectangular lights.
+    screen([[4.53,crown],[4.53,1.13,4.35,.63,4.21,.35],
+      [4.17,.28,4.1,.26,4.06,.29],[3.55,1.11],[3.52,crown]]);
+    poly(L,cabinCurve((x,a)=>surf(x,a,.026),[[4.53,crown],[3.52,crown]]));
+    pane([[3.9,4.77],[3.62,5.68],[3.56,5.84,3.42,5.84,3.21,5.84],
+      [2.51,5.83],[2.5,4.75],[3.9,4.77]]);
+    for(let i=0;i<4;i++){
+      const x=2.15-1.85*i;
+      pane([[x,4.85],[x,5.59],[x,5.71,x-.05,5.76,x-.17,5.76],
+        [x-1.25,5.76],[x-1.42,5.76,x-1.44,5.72,x-1.44,5.58],
+        [x-1.44,4.85],[x-1.44,4.73,x-1.41,4.69,x-1.27,4.69],
+        [x-.16,4.69],[x-.04,4.69,x,4.75,x,4.85]]);
+    }
     // cantilever wing: thick root, tapered, upper surface flush with the top of the fuselage (no struts)
     const wst = (z) => { const o = clamp(z / 20.5); return { le: lerp(3.4, 2.2, o), te: lerp(-4.4, -2.0, o), t: lerp(1.15, 0.6, o), y: 6.05, flat: false }; };
     wingLines(wst, [0, 1.4, 2.8, 4.2, 5.6, 7.0, WCUT]);

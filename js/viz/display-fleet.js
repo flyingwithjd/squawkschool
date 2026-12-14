@@ -2,28 +2,13 @@
 // tables are feet aft of the spinner, height, and distance to starboard.
 // These are display models, independent of the trainer's articulated airframe.
 import {EDGE as ink,RIB as seam,RIM as rim} from "./airframe-wire.js?v=95fd0e4f1e";
+import {cabinCurve,section,sectionWidth} from "./cabin-curve.js";
 import {exteriorBatches} from "./skyhawk-skin.js?v=95fd0e4f1e";
 
 const {PI,sin,cos,sqrt,abs}=Math, tau=2*PI;
 const sides=[-1,1],mix=(a,b,t)=>a+(b-a)*t;
 const seq=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
 const pow=(x,p)=>Math.sign(x)*abs(x)**p;
-
-// Interpolate a table at a station without overshoot at changes in taper.
-function section(rows,x,smooth=false){
-  let i=0;
-  while(i<rows.length-2&&rows[i+1][0]<x)i++;
-  const a=rows[i],b=rows[i+1],dx=b[0]-a[0],t=Math.max(0,Math.min(1,(x-a[0])/dx));
-  if(!smooth)return a.map((v,k)=>mix(v,b[k],t));
-  const slope=(j,k)=>(rows[j+1][k]-rows[j][k])/(rows[j+1][0]-rows[j][0]);
-  function tangent(j,k){
-    if(!j)return slope(0,k);
-    if(j===rows.length-1)return slope(j-1,k);
-    const l=slope(j-1,k),r=slope(j,k);
-    return l*r<=0?0:2*l*r/(l+r);
-  }
-  return a.map((v,k)=>mix(v,b[k],t*t*(3-2*t))+dx*t*(1-t)*mix(tangent(i,k),-tangent(i+1,k),t));
-}
 
 // Build into indexed panels and only the intentional edges. No triangulation
 // diagonals, transparent glass, textures, or independent objects per rib.
@@ -107,52 +92,50 @@ function airframeKit(T,articulated=false,accent){
     for(const x of [first,last])patch(steps,1,(u,v)=>surface(x,u*tau).lerp(surface(x,u*tau+PI),v/2));
     return surface;
   }
-  function body(rows,rings,power=.9){
-    const skin=loft(rows,{rings,power,steps:32,rails:[-PI/2,-.64,PI+.64]});
-    // Lower formers stop at the sill. Never draw a bulkhead across a pane.
-    const left=rows[0][0],length=rows.at(-1)[0]-left;
+  function body(rows,rings,power=.9,{sill=-.022,panels=[],lower=-.64}={}){
+    const skin=loft(rows,{rings,power,steps:32,rails:[-PI/2,lower,PI-lower]});
+    // Stop the frame at each cabin door or baggage hatch. Each opening
+    // gives its side (0 for both), sill intersections and floor height.
+    const left=rows[0][0],right=rows.at(-1)[0],spacing=(right-left)/13;
     for(const side of sides){
-      stroke(48,t=>skin(left+length*t,-.022,.02,side),ink);
-    }
-    const spacing=length/13;
-    for(let i=1;i<13;i++){
-      const x=left+spacing*i;
-      if(!rings.some(r=>abs(x-r)<spacing*.47)){
-        stroke(16,t=>skin(x,-.022-t*(PI-.044),.018),seam);
+      const cuts=panels.filter(([s])=>!s || s===side);
+      let from=left;
+      for(const [,end,next] of [...cuts,[side,right,right]]){
+        stroke(Math.ceil((end-from)*4),t=>skin(mix(from,end,t),sill,.02,side),ink);
+        from=next;
       }
-    }
-    function wind(front,back,sill=.08){
-      // Raked wraparound screen, with the lower corners swept aft.
-      const glass=(u,v)=>{
-        const angle=mix(sill,1.09,u),bend=(2*v-1)**4;
-        return skin(mix(front+.65*bend,back+.18*bend,u),mix(angle,PI-angle,v),.046);
-      };
-      outline(14,26,glass,rim);
-    }
-    function pane(x1,x2,a0,a1,lean=0,taper=0){
-      for(const s of sides){
-        const glass=(u,v)=>{
-          const corner=.19*(1-sqrt(Math.max(0,1-(2*v-1)**6)));
-          return skin(mix(x1+corner+lean*v,x2-corner-taper*v,u),mix(a0,a1,v),.052,s);
-        };
-        outline(12,14,glass,ink);
-      }
-    }
-    function hatch(coords,handle,faces=sides){
-      for(const s of faces){
-        const points=[...coords,coords[0]];
-        for(let i=1;i<points.length;i++){
-          const [x,a]=points[i-1],[y,d]=points[i];
-          stroke(6,t=>skin(mix(x,y,t),mix(a,d,t),.035,s),seam);
+      for(let i=1;i<13;i++){
+        const x=left+spacing*i;
+        if(rings.some(r=>abs(x-r)<spacing*.47))continue;
+        const cut=cuts.find(([,a,b])=>x>=a&&x<=b);
+        let top=sill;
+        if(cut){
+          const [,,low,high]=section(rows,x,true);
+          top=Math.asin(pow((2*cut[3]-low-high)/(high-low),1/power));
         }
-        if(handle)stroke(4,t=>skin(handle+.44*t,-.16,.055,s),ink);
+        stroke(8,t=>skin(x,mix(top,-PI/2,t),.018,side),seam);
       }
+    }
+    // From center sill to center header on each side. Sample the angle
+    // around the hull so the screen can wrap smoothly over the crown.
+    function screen(coords,divider=false){
+      for(const s of sides)path(cabinCurve((x,a)=>skin(x,a,.025,s),coords,9),rim);
+      if(divider)stroke(16,u=>skin(mix(coords[0][0],coords.at(-1).at(-2),u),PI/2,.022),ink);
+    }
+    // Side glass and door outlines use actual elevations. A constant
+    // polar angle would warp the sill where the roof drops aft.
+    function sidePath(coords,c=ink,faces=sides){
+      for(const s of faces)path(cabinCurve((x,y)=>{
+        const [,w,low,high]=section(rows,x,true);
+        const width=sectionWidth(y,w,low,high,2/power);
+        return pt(x,y,s*(width+.026));
+      },coords,c===seam?5:7),c);
     }
     function aerial(x,height,sweep=.32){
       const p=skin(x,PI/2);
       patch(1,1,(u,v)=>p.clone().add(pt(sweep*v+u*mix(.38,.08,v),height*v)),ink);
     }
-    return {skin,wind,pane,hatch,aerial};
+    return {skin,screen,sidePath,aerial};
   }
   // A lifting surface can be horizontal, vertical or canted. Sections give
   // distance from the root, leading edge station and chord. The hinge line
@@ -293,50 +276,90 @@ function airframeKit(T,articulated=false,accent){
 // SF50. Dorsal turbofan, paired ruddervators and the shorter ventral fins.
 function vision({body,foil,loft,pt,stroke,path,patch,retractable,accent}){
   retractable(14.3,4.51,-1.21,4.9,-2.34,-4.16);
-  const hull=body([[0,.03,-1.04,-.98],[.8,1.12,-1.66,-.28],[2,1.84,-2.15,.27],
-    [4,2.34,-2.56,.73],[5.4,2.57,-2.72,1.16],[7.9,2.86,-2.78,2.68],[10,2.93,-2.76,2.97],
-    [13.3,2.82,-2.68,2.89],[16.5,2.45,-2.36,2.4],[19.7,1.9,-1.51,1.86],
-    [23.5,1.04,-.42,1.58],[26.4,.6,.28,1.41],[28,.1,.84,1.13]],[2.25,4.9,17.1,21.7,26.2]);
-  hull.wind(4.98,7.87,.17);
-  hull.pane(8.24,10.72,.065,1.02,.25,.15);
-  hull.pane(10.99,13.31,.07,.9,.06,.14);
-  hull.pane(13.66,15.97,.11,.81,.01,.26);
-  hull.hatch([[8.16,1.13],[10.83,1.1],[10.87,-.48],[10.5,-.74],[8.44,-.71],[8.08,-.54]],10.17,[-1]);
-  hull.hatch([[1.69,.14],[4.67,.25],[4.72,-.18],[2,-.28]]);
-  hull.aerial(12,.62);
-  foil([[0,10.8,7.55],[3,11.36,6.92],[9,12.9,4.92],[18.9,15.6,2.47],[19.44,16.05,1.93]],
-    -1.77,5.6,{split:.62,ribs:11,tip:true,cap:true});
-  foil([[0,21.4,5.9],[1.4,22.33,5.25],[8.8,28.18,2.52]],.69,46,{split:.1,thick:.085,ribs:5});
-  foil([[0,21.9,4.63],[2.45,25.67,1.32]],.49,-52,{ribs:2,split:.99,thick:.075,fixed:true});
-  // Blended pylon, rolled intake lip over a recessed fan and hollow exhaust.
-  loft([[15.9,.21,1.79,2.31],[17.9,.84,1.42,2.61],[20.3,.88,1.5,2.67],[23.3,.18,1.26,1.77]],{rails:[0,PI]});
-  const circle=(x,r,a)=>pt(x,3.27+r*sin(a),r*cos(a));
-  const duct=[[17.47,1.02],[17.31,1.08],[17.29,1.22],[17.49,1.31],[18.32,1.38],[20.13,1.32],
-    [21.36,1.18],[22.18,1],[22.34,.85],[22.94,.78],[22.98,.69],[22.3,.58]];
+  const hull=body([[0,.028,-1.38,-1.31],[.29,.66,-1.72,-.99],[1.36,1.48,-2.05,-.52],
+    [3.18,2.07,-2.44,.19],[4.47,2.39,-2.62,.70],[6,2.62,-2.77,1.68],
+    [7.9,2.81,-2.87,2.51],[10.8,2.94,-2.86,2.95],[13.1,2.86,-2.76,2.86],
+    [15.85,2.55,-2.45,2.33],[18.8,2.04,-1.86,1.76],[21.9,1.46,-1.02,1.39],
+    [25.5,.81,-.2,1.07],[29.45,.37,.35,.87],[30.63,.035,.69,.78]],[1.33,4.03,18.9,22.94,26.42,29.45],.96,
+    {panels:[[-1,7.89,10.38,-2.19]],lower:-.95});
+  // The SF50 screen is a wide visor. Its sill sweeps almost as far
+  // back as the header, with a rounded corner just ahead of the door.
+  hull.screen([[4.54,PI/2],[4.54,1.19,4.83,.875,5.31,.67],
+    [5.90,.419,6.53,.273,7.05,.25],[7.72,.215,7.98,.35,8.16,.58],
+    [8.36,.83,8.29,.943,8.03,1.004],[7.66,1.10,7.14,1.25,7.14,PI/2]],true);
+  // Three progressively smaller cabin windows. The forward port
+  // window sits inside the cabin door.
+  function cabinWindow(x,base,w,h,rake){
+    const pane=[[.36,0],[.07,0,-.005,.105,0,.43],[.005,.84,.135,1,.53,1],
+      [.88,1,1,.88,1,.57],[1,.12,.865,0,.54,0],[.36,0]];
+    hull.sidePath(pane.map(row=>row.map((v,j)=>j%2?base+h*v:x+w*v+rake*row[j+1])),rim);
+  }
+  cabinWindow(8.5,.48,1.54,1.51,.41);
+  cabinWindow(10.81,.50,1.47,1.39,.31);
+  cabinWindow(13.03,.54,1.18,1.12,.20);
+  hull.sidePath([[7.95,-.05],[8.51,1.97],[8.6,2.24,8.78,2.36,9.1,2.36],
+    [10.32,2.36],[10.72,2.36,10.87,2.18,10.79,1.82],[9.95,-1.83],
+    [9.88,-2.10,9.7,-2.19,9.46,-2.19],[7.82,-2.19],
+    [7.48,-2.19,7.38,-2.05,7.48,-1.72],[7.95,-.05]],seam,[-1]);
+  hull.sidePath([[8.72,.24],[9.4,.24]],ink,[-1]);
+  for(const s of sides){
+    stroke(10,t=>hull.skin(mix(1.33,3.47,t),mix(.08,.255,t),.02,s),seam);
+    stroke(10,t=>hull.skin(3.47-.35*t*t,mix(.255,PI/2,t),.02,s),seam);
+  }
+  hull.aerial(13.54,.32,.19);
+  // Nearly straight trailing edge, swept leading edge and turned-up tips.
+  foil([[0,10.83,5.98],[3,11.04,5.69],[10,11.68,4.88],[18.42,12.48,3.88],[19.15,12.87,3.42]],
+    -1.63,3.8,{split:.62,ribs:11,tip:true,cap:true});
+  foil([[0,12.87,3.42],[.37,13.27,2.65],[.64,14.88,.94]],-.35,69,{rootZ:19.12,ribs:1,thick:.06,fixed:true});
+  foil([[0,23.9,5.43],[1.33,24.73,4.7],[9.18,28.14,2.55]],.54,40,{split:.1,thick:.085,ribs:5});
+  foil([[0,24.35,4.86],[2.45,26.46,2.9]],.46,-37,{ribs:2,split:.99,thick:.075,fixed:true});
+  // The nacelle descends toward the exhaust. The inlet has a flatter
+  // bottom, a neutral rolled lip and a smaller fan recessed behind it.
+  loft([[15.37,.1,2.12,2.35],[17.24,.81,1.66,2.64],[20.45,.85,1.31,2.25],
+    [23.92,.14,1.24,1.5]],{rails:[0,PI]});
+  function circle(x,r,a){
+    const s=sin(a),h=s<0?-.77*(-s)**.68:.95*s;
+    return pt(x+.19*h*r,3.23-.202*(x-16.31)+h*r,r*cos(a));
+  }
+  const duct=[[16.46,.98],[16.18,1.04],[16.14,1.14],[16.42,1.23],[17.73,1.31],
+    [20.32,1.26],[22.36,1.09],[23.31,.94],[23.4,.79],[23.67,.73],[23.68,.62],[23.21,.57]];
   const point=(u,v)=>{const [x,r]=duct[Math.round(u*(duct.length-1))];return circle(x,r,v*tau)};
   patch(duct.length-1,32,point);
   for(const i of [0,2,4,6,7,9,10])stroke(32,u=>circle(...duct[i],tau*u),i===2?rim:ink);
   for(let i=0;i<8;i++)path(duct.map(([x,r])=>circle(x,r,tau*i/8)),seam);
-  patch(1,28,(u,v)=>circle(17.79,u*1.21,v*tau));
-  patch(1,24,(u,v)=>circle(22.31,.64*u,v*tau));
-  // The intake lip and nacelle stay cool. Recess the fan just inside
-  // the opening so it reads as a rotor, even at a three-quarter angle.
-  for(let i=0;i<16;i++)stroke(5,t=>circle(17.56,mix(.24,.98,t),tau*i/16+t*.23),accent||seam);
-  stroke(24,t=>circle(17.51,.24,t*tau),accent||ink);
-  stroke(32,t=>circle(17.56,.98,t*tau),accent||seam);
+  patch(1,28,(u,v)=>circle(16.68,u*1.16,v*tau));
+  patch(1,24,(u,v)=>circle(23.25,.62*u,v*tau));
+  for(let i=0;i<16;i++)stroke(5,t=>circle(16.44,mix(.2,.935,t),tau*i/16+t*.23),accent||seam);
+  stroke(24,t=>circle(16.4,.2,t*tau),accent||ink);
+  stroke(32,t=>circle(16.44,.935,t*tau),accent||seam);
 }
 
 // SR22. Curving canopy, tapered outboard panels and long wheel fairings.
 function cirrus({body,foil,prop,cowling,fixedGear}){
-  const fus=body([[.92,1.45,-.87,.78],[1.5,1.61,-1.12,.92],[4.8,1.95,-1.42,1.11],[5.87,2.03,-1.53,1.31],
-    [8.45,2.17,-1.61,2.67],[10.44,2.17,-1.57,2.78],[12.5,1.99,-1.35,2.56],[15.2,1.49,-.96,1.85],
-    [18,.97,-.45,1.25],[22,.53,.06,.95],[24.6,.38,.32,.83],[25.76,.08,.56,.7]],[1.31,4.84,16.24,20.78,24.41]);
-  fus.wind(5.44,8.12,.075);
-  fus.pane(8.39,11.03,.063,1.14,.33,.08);
-  fus.pane(11.34,15.05,.09,1.04,.09,1.95);
-  fus.hatch([[8.17,.21],[8.45,1.24],[11.12,1.21],[11.22,-.37],[10.6,-.67],[8.38,-.67],[7.65,-.43]],10.58);
-  fus.hatch([[13.26,.015],[15.34,.014],[15.21,-.65],[13.28,-.68]]);
-  fus.aerial(13.5,.69);
+  const fus=body([[.92,1.45,-.87,.78],[1.5,1.61,-1.12,.92],[4.8,1.95,-1.42,1.11],
+    [5.48,2,-1.5,1.19],[6.86,2.09,-1.58,2.14],[8.8,2.17,-1.61,2.67],
+    [10,2.16,-1.57,2.66],[12.5,1.99,-1.35,2.27],[15.25,1.49,-.96,1.63],
+    [18,.97,-.45,1.08],[21,.59,-.02,.86],[24.6,.38,.32,.83],[25.76,.08,.56,.7]],
+    [1.31,4.84,16.24,20.78,24.41],.9,
+    {sill:-.19,panels:[[0,8.45,11.47,-.94],[-1,13.34,15.51,-.64]]});
+  // Unbroken windscreen, raked door posts and the characteristic
+  // rounded rear quarter window below the descending roof.
+  fus.screen([[5.54,PI/2],[5.54,1.19,5.88,.829,6.24,.61],
+    [6.73,.312,7.57,.075,8.01,.042],[8.31,.019,8.36,.13,8.42,.35],
+    [8.53,.62,8.76,.83,8.68,.95],[8.57,1.12,8.14,1.23,8.14,PI/2]]);
+  fus.sidePath([[9.06,.56],[9.08,.88,9.26,1.62,9.4,2.02],
+    [9.45,2.2,9.52,2.26,9.73,2.26],[10.34,2.26,11.08,2.19,11.48,2.09],
+    [11.64,2.06,11.68,1.96,11.61,1.69],[11.36,.60],
+    [11.31,.42,11.25,.38,11.02,.38],[9.34,.39],[9.14,.39,9.05,.42,9.06,.56]],rim);
+  fus.sidePath([[11.97,.61],[12.23,1.82],[12.26,1.93,12.32,1.95,12.48,1.92],
+    [13.31,1.76,14.51,1.39,14.51,.92],[14.51,.46,13.63,.38,12.28,.38],
+    [11.99,.38,11.93,.44,11.97,.61]],rim);
+  fus.sidePath([[8.97,2.27],[8.46,.22],[8.32,-.71,8.43,-.94,8.81,-.94],
+    [10.4,-.94],[10.86,-.94,11.22,-.85,11.44,-.12],[11.99,2.11],
+    [12.06,2.45,9.06,2.71,8.97,2.27]],seam);
+  fus.sidePath([[10.73,.16],[11.17,.16]]);
+  fus.sidePath([[13.34,.15],[15.51,.15],[15.51,-.64],[13.34,-.64],[13.34,.15]],seam,[-1]);
+  fus.aerial(12.01,.67);
   // Outboard leading-edge cuff and tapered tips.
   foil([[0,6.8,5.5],[3.3,6.85,5.34],[10.63,7.66,3.87],[10.8,7.36,4.15],[18.6,8.63,2.48],[19.24,9.23,1.57]],
     -1.23,4.9,{split:.595,ribs:11,cap:true,tip:true});
@@ -350,15 +373,29 @@ function cirrus({body,foil,prop,cowling,fixedGear}){
 // exposed oleos and a single moving stabilator with an anti-servo tab.
 function archer({body,foil,prop,cowling,rod,pt,wheel}){
   const fus=body([[.92,1.42,-.86,.74],[1.5,1.53,-1.14,.8],[4.79,1.75,-1.48,.88],
-    [5.86,1.86,-1.61,1.07],[7.63,1.89,-1.7,2.21],[10.72,1.89,-1.65,2.25],[12.48,1.71,-1.45,2.14],
-    [14.64,1.32,-1.03,1.47],[17.86,.88,-.42,1.03],[21.72,.46,.08,.87],[23.3,.08,.39,.65]],
-    [1.46,4.81,15.05,18.4,21.55],.72);
-  fus.wind(5.38,7.33,.17);
-  fus.pane(7.69,10.94,.18,1.03,.13,.08);
-  fus.pane(11.26,13.99,.18,.99,0,.63);
-  fus.hatch([[7.34,.95],[10.99,1.16],[11.06,-.5],[10.79,-.78],[7.41,-.75],[7.21,-.43]],10.36,[1]);
-  fus.hatch([[12.94,.03],[14.8,.03],[14.71,-.78],[12.96,-.78]],null,[1]);
-  fus.aerial(10.82,.93,.19);fus.aerial(15.91,.61);
+    [5.17,1.80,-1.51,.90],[6.11,1.86,-1.61,1.53],[7.9,1.89,-1.7,2.18],
+    [9,1.89,-1.69,2.20],[11.41,1.79,-1.55,1.97],[14.66,1.32,-1.03,1.43],
+    [17.86,.88,-.42,1.03],[21.72,.46,.08,.87],[23.3,.08,.39,.65]],
+    [1.46,4.81,15.05,18.4,21.55],.72,
+    {panels:[[1,7.16,10.19,-.82],[1,12.7,14.87,-.64]]});
+  fus.screen([[5.26,PI/2],[5.26,1.18,5.49,.74,5.84,.55],
+    [6.12,.398,6.48,.225,6.88,.185],[7.08,.165,7.11,.23,7.22,.376],
+    [7.41,.562,7.76,.81,7.66,.91],[7.56,1.02,7.24,1.15,7.24,PI/2]],true);
+  // Three side windows. The rear pair stay separate as the cabin tapers.
+  function panel(left,right,sill,top,fall,lean){
+    const r=.15,a=left+lean;
+    fus.sidePath([[left+r,sill],[right-r,sill],[right,sill,right,sill+.043,right,sill+r],
+      [right,top-fall-r],[right,top-fall,right-.03,top-fall+.02,right-r,top-fall+.02],
+      [a+r,top],[a+.03,top,a,top-.03,a-.05,top-r],
+      [left,sill+r],[left-.04,sill+.06,left,sill,left+r,sill]],rim);
+  }
+  panel(7.56,10.02,.54,1.79,.123,.44);
+  panel(10.52,12.21,.54,1.62,.196,.02);
+  panel(12.74,14.02,.54,1.35,.20,.01);
+  fus.sidePath([[7.87,1.90],[7.16,.34],[7.12,-.82],[10.16,-.82],[10.21,1.86],[7.87,1.90]],seam,[1]);
+  fus.sidePath([[9.54,.29],[9.94,.29]],ink,[1]);
+  fus.sidePath([[12.7,.35],[14.9,.35],[14.84,-.64],[12.7,-.64],[12.7,.35]],seam,[1]);
+  fus.aerial(10.82,.58,.09);fus.aerial(14.92,.73,.9);
   foil([[0,6.47,5.61],[7.5,6.47,5.61],[17.19,7.76,3.16],[17.87,8.08,2.77]],
     -1.41,6.7,{split:.596,ribs:10,tip:true,cap:true,thick:.146});
   foil([[0,17.16,6.28],[.64,19.1,4.54],[2.97,21.5,2.5]],.53,90,{fin:true,ribs:5,split:.09});
@@ -380,15 +417,23 @@ function archer({body,foil,prop,cowling,rod,pt,wheel}){
 // separately lofted engine pods blending into the wing. Gear retracted.
 function diamond({body,foil,loft,prop,inlet,pt,rod,stroke,retractable}){
   retractable(10.74,6.72,-.89,3.1,-1.19,-4.04);
-  const fus=body([[0,.04,-.41,-.32],[1.22,1.19,-1.15,.49],[3.92,1.7,-1.6,.86],[6.24,1.97,-1.77,1.14],
-    [9,2.07,-1.75,2.63],[11.22,2.04,-1.65,2.68],[13.5,1.8,-1.33,2.29],[16.2,1.17,-.67,1.57],
-    [19,.72,-.15,1.14],[24.24,.38,.39,1.05],[26.9,.1,.62,1]],[2.91,5.54,15.45,18.61,22.95]);
-  fus.wind(5.68,9.24,.01);
-  fus.pane(9.58,11.61,.014,1.23,.1,.02);
-  fus.pane(11.94,14.91,.08,1.08,.08,.79);
-  fus.hatch([[6.53,-.09],[11.72,-.131],[11.79,1.4],[9.66,1.41],[9.41,1.25],[9.25,-.02]]);
-  fus.hatch([[.93,.35],[5.32,.45],[5.4,-.14],[1,-.21]]);
-  fus.aerial(14.5,.59);
+  const fus=body([[0,.04,-.41,-.32],[1.22,1.19,-1.15,.49],[3.92,1.7,-1.6,.86],
+    [6.52,1.99,-1.77,1.21],[8.13,2.03,-1.78,2.02],[10.62,2.07,-1.68,2.68],
+    [12.03,2,-1.56,2.7],[13.94,1.78,-1.31,2.46],[16.51,1.13,-.65,1.62],
+    [19,.72,-.15,1.14],[24.24,.38,.39,1.05],[26.9,.1,.62,1]],
+    [2.91,5.54,16.79,19.16,22.95]);
+  // The front canopy wraps right around the pilots to the wide bow.
+  // There is no post between a separate windscreen and pilot window.
+  fus.screen([[6.69,PI/2],[6.69,1.21,6.94,.89,7.49,.63],
+    [8.27,.261,9.78,.03,11.29,.01],[11.81,.008,11.91,.061,11.92,.25],
+    [11.96,.84,11.85,1.19,11.85,PI/2]]);
+  fus.sidePath([[12.48,.75],[12.45,1.27,12.44,1.93,12.46,2.37],
+    [12.47,2.48,12.50,2.51,12.67,2.50],[14.32,2.37,15.81,1.70,15.81,1.31],
+    [15.81,1.04,14.64,.76,12.81,.53],[12.58,.5,12.49,.54,12.48,.75]],rim);
+  fus.sidePath([[7.29,.81],[9.15,.23,11.63,.31,11.86,.32],
+    [12.16,.33,12.19,.46,12.16,.78],[12.14,2.55]],seam);
+  fus.sidePath([[1.25,.11],[5.20,.49],[5.25,-.35],[1.25,-.47],[1.25,.11]],seam);
+  fus.aerial(15.92,.66,.82);
   foil([[0,8.55,6.35],[6,8.58,6.11],[12,9.64,4.49],[19,10.7,2.71],[21.68,11.26,1.73]],
     -1.19,4.05,{split:.64,ribs:13,cap:true});
   foil([[0,11.26,1.73],[.43,11.51,1.44],[1.79,12.23,.68]],.34,69,{rootZ:21.62,fixed:true,ribs:2,thick:.08,tip:true,split:.1});
@@ -414,11 +459,19 @@ function pitts({body,foil,loft,prop,cowling,pt,rod,path,wheel}){
   const fus=body([[.92,1.38,-.94,.86],[1.63,1.47,-1.22,1.02],[3.44,1.42,-1.34,1.06],
     [5.07,1.36,-1.32,1.02],[7.93,1.31,-1.1,1.24],[10.19,1.09,-.8,1.53],
     [11.5,.89,-.59,1.39],[14,.51,-.24,.94],[16.92,.09,.01,.64]],[1.26,3.48,5.27,10.29,11.69,13.71,15.16],.84);
-  const canopy=loft([[4.89,.29,.84,1.04],[5.57,.99,.68,1.95],[6.72,1.19,.56,2.48],
-    [8.88,1.13,.61,2.57],[10.3,.93,.75,2.17],[11.06,.57,.97,1.37]],{rings:[5.87,8.11,10.18],rails:[-.36,PI+.36,PI/2]});
-  for(const s of sides){
-    path(seq(20,u=>canopy(5.28+u*5.4,-.45,.036,s)),rim);
-    path(seq(20,u=>canopy(5.28+u*5.4,1.01,.034,s)),seam);
+  // The bubble canopy meets the upper fuselage along a single sill.
+  // Derive its half-width at each station from that joint, then mirror
+  // the lower half inside the turtledeck. Only the exposed bows get ink.
+  const hood=[[5.19,1.56,1.035],[5.53,1.04,1.43],[5.98,.72,1.85],
+    [6.78,.56,2.28],[7.68,.51,2.53],[8.39,.51,2.62],[9.43,.5,2.53],
+    [10.68,.57,2.17],[11.29,.71,1.88],[11.72,1.04,1.61],[11.96,1.56,1.32]];
+  const bubble=loft(hood.map(([x,a,top])=>{
+    const sill=fus.skin(x,a);
+    return [x,sill.z,2*sill.y-top,top];
+  }),{steps:20});
+  for(const s of sides)path(seq(44,u=>bubble(mix(5.19,11.96,u),0,.026,s)),rim);
+  for(const [base,lean] of [[5.98,.36],[8.08,.38],[11.31,-.08]]){
+    path(seq(24,u=>bubble(base+lean*sin(PI*u),PI*u,.018)),base===8.08?ink:rim);
   }
   foil([[0,2.62,3.24],[9.52,3.59,3.16],[10,3.86,2.75]],3.1,0,{ribs:10,split:.42,thick:.13});
   foil([[0,4.41,3.23],[8.64,4.44,3.12],[9.04,4.73,2.77]],-1.01,2,{ribs:9,split:.42,thick:.13});

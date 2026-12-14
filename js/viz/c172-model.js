@@ -74,14 +74,43 @@ export function buildPlane(THREE, opts = {}) {
       if(cowl?k%3===0:k%6===0||k===48){
         for(let i=0;i<NR;i++){
           if(cabin&&k&&i>=7&&i<21)continue;
-          if(k===18&&i>=21&&i<25)continue;
-          line(row[i],row[(i+1)%NR]);
+          const a=row[i],b=row[(i+1)%NR];
+          const door=cabin&&x<1.42&&x>-1.78;
+          const baggage=cabin&&x< -3.93&&x> -5.60&&i>=21;
+          if(door||baggage){
+            // The bottom of a ring is index zero. Keep the belly line
+            // and end each side exactly at the lower edge of the door.
+            const floor=baggage?2.79:x< -1.42?2.56:2.51;
+            if(Math.min(a.y,b.y)>=floor)continue;
+            if(Math.max(a.y,b.y)>floor){
+              const [,low,high,n]=sec(x);
+              const angle=-Math.asin(((low+high-2*floor)/(high-low))**(n/2));
+              line(a.y<b.y?a:b,surf(x,i<7?angle:Math.PI-angle));
+              continue;
+            }
+          }
+          line(a,b);
         }
       }
       if(k===0)continue;
       for(const i of [0,3,7,11,14,17,21,25]){
         if(cabin&&(i===11||i===14||i===17))continue;
         if(!cowl&&k===24&&(i===11||i===17))continue;
+        if(cabin&&(i===7||i===21)){
+          // Terminate the belt line at the doors instead of projecting
+          // a stringer across the door handle and baggage compartment.
+          const front=rings[k-1][i];
+          if(x<1.36&&front.x> -1.78){
+            if(front.x>1.36)line(front,surf(1.36,i===7?0:Math.PI));
+            if(x< -1.78)line(surf(-1.78,i===7?0:Math.PI),row[i]);
+            continue;
+          }
+          if(i===21&&x< -3.97&&front.x> -5.59){
+            if(front.x> -3.97)line(front,surf(-3.97,Math.PI));
+            if(x< -5.59)line(surf(-5.59,Math.PI),row[i]);
+            continue;
+          }
+        }
         line(rings[k-1][i],row[i]);
       }
     }
@@ -123,7 +152,7 @@ export function buildPlane(THREE, opts = {}) {
       const rs = [0, 1.0, 1.98].map(te); tag(sd > 0 ? "wingR" : "wingL"); addSub("wing", body, loft(rs, true, true), segLines(rs, 2, [1, 2, 3])); }
     surface("flaps", 2.0, 9.4); surface("ailerons", 9.6, 17.2);
     // strut (fuselage lower side -> wing underside)
-    const lower=surf(.08,sd>0?-.68:Math.PI+.68,-.07), upper=V(-.58,wst(8.55).y-.17,sd*8.55);
+    const lower=surf(1.75,sd>0?-.68:Math.PI+.68,-.07), upper=V(.58,wst(8.55).y-.17,sd*8.55);
     const spar=[0,.058,.94,1].map((u,i)=>{
       const p=lower.clone().lerp(upper,u),width=i===0?.29:i===3?.25:.155;
       return range(0,7,7).map(j=>{const a=j*Math.PI/4;
@@ -132,7 +161,7 @@ export function buildPlane(THREE, opts = {}) {
     });
     tag(sd>0?"strutR":"strutL");addSub("struts",body,loft(spar),segLines(spar,1,[0,2,4,6]));
   }
-  dressSkyhawk(THREE,{surf,wing:wst,span:FT_SPAN,body,
+  dressSkyhawk(THREE,{surf,section:sec,wing:wst,span:FT_SPAN,body,
     top(a,u,sd){
       const w=wst(a);
       return V(lerp(w.le,w.te,u),w.y+.6*w.t*Nn(u)+.027,sd*a);

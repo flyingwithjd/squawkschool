@@ -1,3 +1,5 @@
+import {cabinCurve,section,sectionWidth} from "../../js/viz/cabin-curve.js";
+import {RIM} from "../../js/viz/airframe-wire.js";
 import {GOLD} from "../../js/viz/wire-palette.js?v=95fd0e4f1e";
 import {centers} from "../../js/viz/airframe-centers.js?v=95fd0e4f1e";
 import {exteriorBatches} from "../../js/viz/skyhawk-skin.js?v=95fd0e4f1e";
@@ -53,15 +55,19 @@ function loftRings(THREE, rings, closed = true, caps = true, panels = null, glas
   const edge=n/2, upper=edge-2, lower=edge+2;
   const rails=wing?[0,upper,edge,lower]:Array.from({length:8},(_,i)=>Math.round(i*n/8));
   const start=panels==="aileron"?4:1, end=rings.length-2;
+  // Join the lower formers to the sill. On passenger jets the doors
+  // extend below this line, so use the next pair of rails down instead.
+  const sill=glass?.doors?rails[1]:n/4;
+  const inCabin=k=>glass && rings[k][0].x>=glass.aft && rings[k][0].x<=glass.fore;
   rings.forEach((ring,k)=>{
-    const cabin=glass&&ring[0].x>=glass[1]&&ring[0].x<=glass[0];
+    const cabin=inCabin(k);
     const boundary=wing && (k===start || k===end || (panels==="wing" && k===5));
     if(wing || !(k%2) || k===rings.length-1)
       ring.forEach((a,i)=>{
-        if(!cabin||i<n*.25||i>=n*.75)join(a,ring[(i+1)%n],boundary && i>=upper && i<lower);
+        if(!cabin||i<sill||i>=n-sill)join(a,ring[(i+1)%n],boundary && i>=upper && i<lower);
       });
     if(k)for(const i of rails){
-      if(glass&&ring[0].x<=glass[0]&&rings[k-1][0].x>=glass[1]&&i>=n*.25&&i<=n*.75)continue;
+      if((cabin||inCabin(k-1))&&i>sill&&i<n-sill)continue;
       join(rings[k-1][i],ring[i],wing && i!==0 && k>start && k<=end);
     }
   });
@@ -135,20 +141,11 @@ function fanFace(T,radius) {
   return g;
 }
 
-function buildLoftedFuselage(THREE, stations, radialSegs = 20, glass = null) {
-  const s5 = (t) => {
-    const c = clamp(t, 0, 1);
-    return c * c * (3 - 2 * c);
-  };
-  const evalSec = (x) => {
-    for (let k = 0; k < stations.length - 1; k++) {
-      if (x <= stations[k][0] && x >= stations[k + 1][0]) {
-        const w = s5((stations[k][0] - x) / (stations[k][0] - stations[k + 1][0]));
-        return [1, 2, 3, 4].map((c) => lerp(stations[k][c], stations[k + 1][c], w));
-      }
-    }
-    return x > stations[0][0] ? stations[0].slice(1) : stations[stations.length - 1].slice(1);
-  };
+// A single section function for the depth shell, windscreen and side glass.
+// Traffic stations run nose to tail in descending X.
+function buildLoftedFuselage(THREE,stations,radialSegs,fore,aft,doors=false) {
+  const rows=stations.map(([x,...rest])=>[-x,...rest]);
+  const evalSec=x=>section(rows,-x,true).slice(1);
   const xs = [];
   for (let k = 0; k < stations.length - 1; k++) {
     const steps = k === 0 || k === stations.length - 2 ? 3 : 2;
@@ -164,7 +161,8 @@ function buildLoftedFuselage(THREE, stations, radialSegs = 20, glass = null) {
     const hh = (yt - yb) / 2;
     const ring = [];
     for (let i = 0; i < radialSegs; i++) {
-      const th = -Math.PI / 2 + (2 * Math.PI * i) / radialSegs;
+      const angle=-Math.PI/2+2*Math.PI*i/radialSegs;
+      const th=angle-.022*Math.cos(angle);
       const c = Math.cos(th);
       const s = Math.sin(th);
       ring.push(
@@ -177,14 +175,38 @@ function buildLoftedFuselage(THREE, stations, radialSegs = 20, glass = null) {
     }
     return ring;
   });
-  const geo=loftRings(THREE,rings,true,true,false,glass);
-  // Trace the glazing directly on this fuselage, leaving a post between panes.
-  // A second sphere or box in the cabin hides the window frame on rotation.
-  if(glass)geo.userData.surface=(x,angle,side)=>{
-    const [w,low,high,n]=evalSec(x),power=v=>Math.sign(v)*Math.abs(v)**(2/n);
-    return [x,(low+high)/2+((high-low)/2+.014)*power(Math.sin(angle)),side*(w+.014)*power(Math.cos(angle))];
+  const geo=loftRings(THREE,rings,true,true,null,{fore,aft,doors});
+  const lines=geo.userData.glass=[];
+  const path=points=>{
+    for(let i=1;i<points.length;i++)lines.push(...points[i-1],...points[i]);
   };
-  return geo;
+  // Angle around the hull for windscreens. Centerline is PI/2. A split
+  // screen has just one post joining the center sill to the header.
+  function screen(coords,split=false){
+    const at=(x,a,side)=>{
+      const [w,low,high,n]=evalSec(x),power=v=>Math.sign(v)*Math.abs(v)**(2/n);
+      return [x,(low+high)/2+((high-low)/2+.008)*power(Math.sin(a)),side*(w+.008)*power(Math.cos(a))];
+    };
+    for(const side of [-1,1])path(cabinCurve((x,a)=>at(x,a,side),coords,6));
+    if(split)path(cabinCurve((x,a)=>at(x,a,1),[coords[0],coords.at(-1).slice(-2)],8));
+  }
+  // Side windows are drafted in profile. Solve for the changing beam
+  // rather than moving the window sill up and down with each station.
+  function sidePath(coords,steps=5){
+    for(const s of [-1,1])path(cabinCurve((x,h)=>{
+      const width=sectionWidth(h,...evalSec(x));
+      return [x,h,s*(width+.009)];
+    },coords,steps));
+  }
+  return {geo,screen,sidePath};
+}
+
+// Rounded pressure windows. A short curve on these small panes holds up
+// better than four hard corners when a visitor crosses the radio view.
+function port(x,y,w,h){
+  return [[x,y-h],[x+w*.83,y-h,x+w,y-h*.65,x+w,y],
+    [x+w,y+h*.65,x+w*.83,y+h,x,y+h],[x-w*.83,y+h,x-w,y+h*.65,x-w,y],
+    [x-w,y-h*.65,x-w*.83,y-h,x,y-h]];
 }
 
 // A framed polyline can follow a curved canopy or wing without drawing
@@ -193,26 +215,6 @@ function frame(T,root,mat,points) {
   const lines=[];
   for(let i=1;i<points.length;i++)lines.push(...points[i-1],...points[i]);
   root.add(new T.LineSegments(new T.BufferGeometry().setAttribute("position",new T.Float32BufferAttribute(lines,3)),mat));
-}
-
-function glazing(T,root,wire,surface,front,post,panes){
-  const run=(n,at)=>frame(T,root,wire,Array.from({length:n+1},(_,i)=>at(i/n)));
-  for(const side of [-1,1]){
-    // One wraparound screen and a separate row of side windows.
-    const glass=(u,v)=>surface(lerp(front-.19*u*u,post+.05,v),lerp(Math.PI/2,lerp(.12,1.01,v),u),side);
-    for(const v of [0,1])run(12,u=>glass(u,v));
-    run(8,v=>glass(1,v));
-    for(const [a,b,sill,top,rake=0,taper=0] of panes){
-      const pane=(u,v)=>{
-        const corner=Math.min(.05,(a-b)*.18)*(2*v-1)**8;
-        return surface(lerp(a-rake*v-corner,b+taper*v+corner,u),lerp(sill,top,v),side);
-      };
-      for(const t of [0,1]){
-        run(8,u=>pane(u,t));
-        run(8,v=>pane(t,v));
-      }
-    }
-  }
 }
 
 function addFaaLights(THREE, root, glows, { wingX, wingY, wingZ, tailX, tailY, noseX, noseY, scale = 1 }) {
@@ -371,24 +373,45 @@ function buildLowWingModel(THREE, glows, opts = {}) {
   const pantMat = new THREE.MeshBasicMaterial({color:0x1c334e});
   const wireMat = new THREE.LineBasicMaterial({ color: wireHex, transparent: true, opacity: 0.72 });
 
-  // Sculpted streamlined fuselage (11 stations, superellipse cross-sections)
-  // Units scaled directly to match C172S world size (~8.6 units wingspan, ~6.6 units length)
+  // The Bonanza's roof falls away behind the third light. The M20's
+  // long windshield sweeps farther back into a lower, flatter cabin.
   const stations = [
-    [2.35, 0.18, 0.82, 1.18, 2.2],
-    [1.85, 0.46, 0.62, 1.34, 2.5],
-    [1.15, 0.56, 0.56, 1.44, 2.8],
-    [0.55, 0.60, 0.55, 1.72, 3.2],
-    [-0.25, 0.60, 0.56, 1.76, 3.4],
-    [-1.15, 0.52, 0.62, 1.66, 3.0],
-    [-2.05, 0.36, 0.74, 1.42, 2.6],
-    [-3.10, 0.22, 0.88, 1.28, 2.4],
-    [-4.15, 0.12, 0.98, 1.22, 2.2],
+    [2.35, .18, .82, 1.18, 2.2],
+    [1.85, .46, .62, 1.34, 2.5],
+    [1.15, .56, .56, 1.41, 2.8],
+    [.50, .6, .55, mooney?1.64:1.74, 3.1],
+    [-.25, .6, .56, mooney?1.7:1.78, 3.3],
+    [-1.15, .52, .62, vTail?1.66:1.61, 3],
+    [-2.05, .36, .74, vTail?1.49:1.42, 2.6],
+    [-3.1, .22, .88, 1.28, 2.4],
+    [-4.15, .12, .98, 1.22, 2.2],
   ];
-  const fuselage=buildLoftedFuselage(THREE,stations,20,[1.16,-1.34]);
-  addMeshWithWire(THREE,root,fuselage,bodyMat,wireMat);
-  glazing(THREE,root,wireMat,fuselage.userData.surface,1.12,.66,[
-    [.60,-.24,.09,.96,.10,.02],[-.32,-1.28,.10,.9,0,.24]
-  ]);
+  const {geo,screen,sidePath}=buildLoftedFuselage(THREE,stations,24,1.21,vTail?-1.93:-1.63);
+  addMeshWithWire(THREE,root,geo,bodyMat,wireMat);
+  const crown=Math.PI/2;
+  if(vTail){
+    screen([[1.14,crown],[1.14,1.06,1,.18,.91,.105],
+      [.84,.045,.81,.11,.78,.25],[.73,.48,.61,.83,.56,.98],[.49,1.18,.50,1.39,.50,crown]],true);
+    sidePath([[.72,1.25],[.68,1.35],[.53,1.58,.51,1.66,.36,1.66],
+      [-.1,1.67],[-.18,1.67,-.19,1.65,-.19,1.58],[-.19,1.28],[-.19,1.22,-.17,1.21,-.12,1.21],[.66,1.21],[.72,1.21,.73,1.22,.72,1.25]]);
+    sidePath([[-.29,1.22],[-.29,1.66],[-.93,1.61],[-.99,1.6,-1,1.57,-1,1.53],
+      [-1,1.26],[-1,1.22,-.98,1.22,-.94,1.22],[-.29,1.22]]);
+    sidePath([[-1.1,1.22],[-1.1,1.58],[-1.32,1.56,-1.69,1.5,-1.83,1.44],
+      [-1.96,1.38,-1.84,1.23,-1.73,1.23],[-1.1,1.22]]);
+  }else if(mooney){
+    screen([[1.18,crown],[1.1,1.01,.9,.24,.82,.14],
+      [.77,.06,.69,.12,.65,.23],[.39,.9],[.31,1.11,.32,1.4,.32,crown]]);
+    sidePath([[.6,1.21],[.41,1.55],[.38,1.6,.36,1.61,.29,1.61],
+      [-.13,1.62],[-.19,1.62,-.2,1.59,-.2,1.53],[-.2,1.2],[.55,1.2],[.6,1.2,.61,1.2,.6,1.21]]);
+    sidePath([[-.31,1.2],[-.31,1.61],[-.73,1.6,-1.21,1.56,-1.43,1.49],
+      [-1.54,1.46,-1.59,1.26,-1.45,1.21],[-.31,1.2]]);
+  }else{
+    screen([[1.14,crown],[1.13,.9,.94,.21,.86,.13],
+      [.81,.06,.74,.09,.73,.2],[.57,.94],[.53,1.22,.54,1.41,.54,crown]],true);
+    sidePath([[.64,1.22],[.5,1.59],[.47,1.65,.43,1.66,.39,1.66],[-.24,1.66],[-.24,1.22],[.64,1.22]]);
+    sidePath([[-.33,1.22],[-.33,1.65],[-.94,1.61],[-1.05,1.6,-1.38,1.37,-1.37,1.27],
+      [-1.36,1.21,-1.33,1.22,-1.23,1.22],[-.33,1.22]]);
+  }
 
   // Tapered low-mounted NACA airfoil wings with 5.5° upward dihedral!
   for (const side of [1, -1]) {
@@ -510,21 +533,22 @@ function buildCubModel(THREE, glows, opts = {}) {
   });
   const wireMat = new THREE.LineBasicMaterial({ color: wireHex, transparent: true, opacity: 0.85 });
 
-  // Classic slim Cub fuselage (tail slightly lower for taildragger stance when parked)
+  // Tandem cabin with a steep windscreen and a tapered quarter light
+  // behind the rear seat. Keep the cowling low ahead of the front post.
   const stations = [
-    [2.15, 0.20, 0.92, 1.30, 2.4],
-    [1.55, 0.36, 0.72, 1.48, 3.0],
-    [0.85, 0.42, 0.68, 1.72, 3.8],
-    [-0.55, 0.42, 0.70, 1.74, 3.8],
-    [-1.45, 0.34, 0.76, 1.54, 3.0],
-    [-2.55, 0.20, 0.84, 1.28, 2.5],
-    [-3.85, 0.08, 0.92, 1.15, 2.2],
+    [2.15,.2,.92,1.30,2.4],[1.55,.36,.72,1.39,3],
+    [1.15,.39,.68,1.42,3.6],[.73,.42,.68,1.74,4.2],
+    [-.55,.42,.70,1.74,4.2],[-1.27,.36,.75,1.58,3.1],
+    [-2.55,.2,.84,1.28,2.5],[-3.85,.08,.92,1.15,2.2],
   ];
-  const fuselage=buildLoftedFuselage(THREE,stations,16,[1.4,-.93]);
-  addMeshWithWire(THREE,root,fuselage,bodyMat,wireMat);
-  glazing(THREE,root,wireMat,fuselage.userData.surface,1.36,.86,[
-    [.8,.20,.04,.93],[.13,-.88,.04,.93,0,.11]
-  ]);
+  const {geo,screen,sidePath}=buildLoftedFuselage(THREE,stations,24,1.18,-1.32);
+  addMeshWithWire(THREE,root,geo,bodyMat,wireMat);
+  screen([[1.18,Math.PI/2],[1.18,1.15,1.12,.29,1.10,.105],
+    [1.06,.08,1,.1,.975,.16],[.72,.85],[.69,1.16,.68,1.4,.68,Math.PI/2]]);
+  sidePath([[.94,1.18],[.65,1.68],[.14,1.68],[.14,1.18],[.94,1.18]]);
+  sidePath([[.09,1.18],[.09,1.68],[-.57,1.68],[-.49,1.18],[.09,1.18]]);
+  sidePath([[-.55,1.18],[-.64,1.66],[-.84,1.63,-1.25,1.42,-1.25,1.32],
+    [-1.25,1.19,-1.16,1.18,-1.08,1.18],[-.55,1.18]]);
 
   // High constant-chord airfoil wings + classic V-struts
   const strutMat = new THREE.MeshStandardMaterial({ color: 0x1e2028, metalness: 0.5, roughness: 0.4 });
@@ -542,14 +566,14 @@ function buildCubModel(THREE, glows, opts = {}) {
     });
     addMeshWithWire(THREE, root, wg, bodyMat, wireMat, 22);
 
-    // Wing strut
-    const pA = new THREE.Vector3(0.05, 0.72, side * 0.36);
-    const pB = new THREE.Vector3(0.05, 1.86, side * 2.3);
-    const len = pA.distanceTo(pB);
-    const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, len, 6), strutMat);
-    strut.position.copy(pA).add(pB).multiplyScalar(0.5);
-    strut.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pB.clone().sub(pA).normalize());
-    root.add(strut);
+    const base=new THREE.Vector3(.31,.72,side*.36);
+    for(const x of [.53,-.52]){
+      const tip=new THREE.Vector3(x,1.84,side*2.5);
+      const rod=new THREE.Mesh(new THREE.CylinderGeometry(.019,.019,base.distanceTo(tip),6),strutMat);
+      rod.position.copy(base).lerp(tip,.5);
+      rod.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),tip.sub(base).normalize());
+      root.add(rod);
+    }
   }
 
   // Rounded Cub horizontal stabilizer & vertical fin
@@ -646,12 +670,14 @@ function buildJetModel(THREE, glows, opts = {}) {
     [-5.2, 0.38, 1.24, 2.05, 2.2],
     [-6.1, 0.16, 1.44, 1.85, 2.0],
   ];
-  const fuselage=buildLoftedFuselage(THREE,stations,24,[4.96,-2.34]);
-  addMeshWithWire(THREE,root,fuselage,bodyMat,wireMat);
-  const panes=[[3.96,3.21,.24,.94,.09]];
-  for(let x=2.46;x>=-2.04;x-=.62)panes.push([x,x-.23,.08,.33]);
-  glazing(THREE,root,wireMat,fuselage.userData.surface,4.88,4.05,panes);
-
+  const {geo,screen,sidePath}=buildLoftedFuselage(THREE,stations,32,4.78,-2.34);
+  addMeshWithWire(THREE,root,geo,bodyMat,wireMat);
+  // Split flight deck ahead of a row of tall oval pressure windows.
+  screen([[4.64,Math.PI/2],[4.60,1.15,4.47,.62,4.36,.43],
+    [4.28,.32,4.17,.3,4.1,.35],[3.86,.95],[3.85,1.08,3.88,1.37,3.9,Math.PI/2]],true);
+  sidePath([[4.04,1.91],[3.76,2.26],[3.67,2.34,3.37,2.34,3.25,2.32],
+    [3.17,2.3,3.15,1.89,3.22,1.87],[3.92,1.86],[4.01,1.86,4.05,1.87,4.04,1.91]]);
+  for(let i=0;i<7;i++)sidePath(port(2.24-.68*i,1.96,.123,.188),4);
   // Swept airfoil wings + upward blended winglets
   for (const side of [1, -1]) {
     const wg = buildAirfoilWing(THREE, {
@@ -763,7 +789,7 @@ function buildJetModel(THREE, glows, opts = {}) {
 const fleetMounts={
   pa28:{height:3.84,wing:[8.35,.7,17.75],tail:[23.75,1.32],beacon:[22.3,3.53],nose:[1.1,-.55]},
   sr22:{height:4.09,wing:[9.4,.44,19.17],tail:[25.68,1.16],beacon:[24.42,4.84],nose:[1,-.5]},
-  sf50:{height:4.16,wing:[16.15,.16,19.35],tail:[27.99,1.36],beacon:[14.52,2.91],nose:[2.19,-1.96]},
+  sf50:{height:4.16,wing:[14.18,.13,19.36],tail:[30.51,.78],beacon:[14.52,2.65],nose:[2.19,-1.96]},
   da42:{height:4.04,wing:[12.32,2.02,22.27],tail:[27.91,7.11],beacon:[25.49,6.99],nose:[1.87,-1.26]},
   s2c:{height:3.97,wing:[4.13,3.15,10],tail:[17.58,1.52],beacon:[15.83,4],nose:[1,-.61]},
 };
@@ -829,11 +855,31 @@ function passengerJet(T,glows,opts,wide){
   };
   const half=wide?16.6:12.3, radius=wide?1.63:1.26, y=radius+1.32;
   const span=wide?16.9:11.9;
-  const stations=[[1,.05,-.23,.07],[.97,.43,-.2,.32],[.91,.77,-.13,.64],[.83,.95,0,.97],
+  const stations=[[1,.05,-.23,.07],[.97,.43,-.2,.32],[.938,.68,-.12,.48],
+    [.91,.79,-.11,.61],[.881,.88,-.025,.86],[.83,.96,0,.97],
     [.72,1,0,1],[.46,1,0,1],[.17,1,0,1],[-.12,1,0,1],[-.42,1,0,1],[-.61,1,0,1],
     [-.72,.95,.08,.92],[-.82,.75,.19,.74],[-.92,.44,.33,.46],[-1,.09,.46,.11]]
     .map(([x,w,c,h])=>[x*half,w*radius,y+(c-h)*radius,y+(c+h)*radius,2]);
-  mesh(buildLoftedFuselage(T,stations,24,[half*.945,-half*.62]));
+  const {geo,screen,sidePath}=buildLoftedFuselage(T,stations,32,half*.95,-half*.62,true);
+  mesh(geo);
+  // Three lights on each side with individual posts. Use angle around
+  // the changing nose section so the eyebrow never floats off the shell.
+  const facet=points=>sidePath(points.map(([x,h])=>[x*half,y+radius*h]));
+  screen([[.938*half,Math.PI/2],[.935*half,1.20,.925*half,.83,.911*half,.58],
+    [.876*half,.90],[.878*half,1.12,.882*half,1.38,.884*half,Math.PI/2]],true);
+  facet([[.905,.225],[.856,.203],[.842,.566],[.870,.636],[.905,.225]]);
+  facet(wide?[[.85,.203],[.817,.214],[.812,.49],[.835,.554],[.85,.203]]:
+    [[.85,.203],[.818,.217],[.823,.475],[.835,.554],[.85,.203]]);
+  const count=wide?37:28;
+  for(let i=0;i<=count;i++){
+    const x=half*(.694-1.285*i/count);
+    if(i===0||i===count||i===14){
+      const w=radius*.17,h=radius*.44,r=.08;
+      sidePath([[x-w,y-h+r],[x-w,y+h-r],[x-w,y+h,x-w,y+h,x-w+r,y+h],
+        [x+w-r,y+h],[x+w,y+h,x+w,y+h,x+w,y+h-r],[x+w,y-h+r],
+        [x+w,y-h,x+w,y-h,x+w-r,y-h],[x-w+r,y-h],[x-w,y-h,x-w,y-h,x-w,y-h+r]],4);
+    }else sidePath(port(x,y+.14*radius,radius*.058,radius*.088),3);
+  }
   const panel=(coords,mat)=>{
     const g=new T.BufferGeometry();
     g.setAttribute("position",new T.Float32BufferAttribute(coords.flat(),3));
@@ -843,22 +889,6 @@ function passengerJet(T,glows,opts,wide){
     segment(detail,...coords,coords[0]);
   };
   for(const s of [-1,1]){
-    // Windshield facets, passenger windows and door outlines.
-    const nose=(x,h,w)=>[x*half,y+h*radius,s*w*radius];
-    panel([nose(.938,.14,0),nose(.93,.12,.46),nose(.87,.48,.61),nose(.87,.55,0)],glass);
-    panel([nose(.93,.12,.46),nose(.855,.1,.92),nose(.825,.39,.9),nose(.87,.48,.61)],glass);
-    const outer=(x,h)=>[x,y+h*radius,s*(radius*Math.sqrt(1-h*h)+.018)];
-    for(let i=0;i<=(wide?37:28);i++){
-      const x=half*(.694-1.285*i/(wide?37:28));
-      if(i===0||i===(wide?37:28)||i===14){
-        const door=[];
-        for(const sign of [-1,1])for(let j=0;j<=8;j++)door.push(outer(x+.22*sign,sign*(j*.11-.44)));
-        segment(detail,...door,door[0]);
-      }else{
-        const a=outer(x-.069,.055),b=outer(x+.069,.055);
-        segment(detail,a,b,outer(x+.069,.224),outer(x-.069,.224),a);
-      }
-    }
     const wy=y-.58*radius;
     mesh(buildAirfoilWing(T,{spanHalf:span,rootChord:half*.44,tipChord:1.13,rootX:half*.24,tipX:-half*.31,rootY:wy,dihedralDeg:5.8,side:s}));
     const tip=-half*.31,h=wy+span*.102;
@@ -924,13 +954,13 @@ function batchPanels(T,root,accent){
     if(m.isMesh&&m.material.transparent)return; // prop disc
     const g=m.geometry;
     local.multiplyMatrices(inverse,m.matrixWorld);
-    // Pack the exact control strokes alongside the existing neutral wires.
+    // Pack window and control strokes alongside the existing neutral wires.
     // No extra draw calls or per-frame color work for traffic.
-    const controls=g.userData.controls;
-    if(controls){
-      color.setHex(GOLD);
-      for(let i=0;i<controls.length;i+=3){
-        p.fromArray(controls,i).applyMatrix4(local).toArray(b.edges,b.edges.length);
+    for(const [strokes,hex] of [[g.userData.controls,GOLD],[g.userData.glass,RIM]]){
+      if(!strokes)continue;
+      color.setHex(hex);
+      for(let i=0;i<strokes.length;i+=3){
+        p.fromArray(strokes,i).applyMatrix4(local).toArray(b.edges,b.edges.length);
         color.toArray(b.colors,b.colors.length);
       }
     }
