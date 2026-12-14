@@ -2,6 +2,17 @@
 // replaces the selection, moves the camera or changes the lesson.
 import { h } from "../core/util.js?v=5a3fd54fcd";
 
+// Within a selected assembly, isolate its hovered detail in gold by
+// turning the other selected parts ivory. Unrelated previews still use
+// ivory, so hovering cannot give away the answer to a ramp question.
+export function ivoryParts(selected, hovered) {
+  if (!hovered.size) return hovered;
+  const detail = hovered.size < selected.size && [...hovered].every(key=>selected.has(key));
+  const ivory = new Set(detail ? selected : hovered);
+  for (const key of detail ? hovered : selected) ivory.delete(key);
+  return ivory;
+}
+
 // Mobile WebKit may synthesize a mouse move at the tap coordinates
 // after feedback scrolls into view. A real mouse can be a secondary
 // device, so check any-hover rather than guessing from screen width.

@@ -102,7 +102,7 @@
 /* Show the engine through the cowling only while inspecting it. */
 .ramp-static .cutaway:not(.lit,.preview) { display:none; }
 .ramp-static svg:has(.lit,.preview) > g { stroke:#526171; fill:var(--surface); }
-.ramp-static .lit:not(.tentative),.ramp-static .lit:not(.tentative) * { stroke:var(--gold); fill:#182537; }
+.ramp-static .lit:not(.tentative,.preview),.ramp-static .lit:not(.tentative,.preview) * { stroke:var(--gold); fill:#182537; }
 .ramp-static svg:not(:has(.preview)) .tentative,
 .ramp-static svg:not(:has(.preview)) .tentative *,
 .ramp-static .preview,.ramp-static .preview * { stroke:var(--ink); fill:#182537; }

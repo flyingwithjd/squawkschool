@@ -26,7 +26,7 @@ export function mount(host, opts = {}) {
     return {name, targets: PARTS[name].hl, text: PARTS[name].name};
   }
   const S = planeStage(F.stage, {
-    view:"iso", ground:Boolean(opts.ramp), maxFps:mode==="systems"?30:64, describePick,
+    view:"iso", ground:Boolean(opts.ramp), maxFps:mode==="systems"?30:64, describePick, onPreview:showCowl,
     onPick:mode==="explore" ? p=>pickRamp?.(p) || (p && MAP[p] ? select(MAP[p]) : !p && cur && reset()) : null
   });
   // Corner labels (type top-left, dimensions top-right) live in a band above the canvas, never over the model.
@@ -42,7 +42,22 @@ export function mount(host, opts = {}) {
   let curPose = {};
   // Cowling: solid (default), wire = outline only so the engine shows through (faces hidden), or hidden entirely.
   // Accent lines (LineSegments2 are meshes too) are left to highlight(), which runs right after.
-  function cowl(show, wire = false) { (S.inkLines.cowling || []).forEach((l) => (l.visible = show || wire)); S.P.parts.cowling.subs.forEach((sb) => sb.obj.traverse((o) => o.isMesh && !o.isLineSegments2 && (o.visible = show && !wire))); S.kick(); }
+  let cowlMode;
+  function cowl(show, wire = false) {
+    const next = wire ? "wire" : show ? "closed" : "hidden";
+    if (next === cowlMode) return;
+    cowlMode = next;
+    for (const line of S.inkLines.cowling) line.visible = show || wire;
+    for (const mesh of S.P.meshes) if (mesh.userData.part === "cowling") mesh.visible = show && !wire;
+    S.kick();
+  }
+  // A detail may be inside the closed cowling, or be the cowling itself
+  // while the engine is exposed. Preview the cutaway without changing view.
+  function showCowl(preview = []) {
+    const selected = PARTS[cur];
+    const peek = selected?.hideCowl ? preview.includes("cowling") : preview.includes("engine");
+    cowl(!selected?.hideCowl, selected?.cowlWire || peek);
+  }
   // A major component can stay open for navigation while its selected
   // detail is the only part shown in gold. A second tap on the detail
   // returns to that component, and a second tap on the component clears it.
@@ -51,8 +66,8 @@ export function mount(host, opts = {}) {
     if (subHint) subHint.textContent = !major ? "Pick a component to see its parts" : list.length ? "" : "Tap another component to see its parts"; if (subHint) subHint.style.display = subHint.textContent ? "" : "none"; }
   const markChip = (key) => { const major = key ? PARENT[key] || key : null; if (groups[0]) groups[0].set(major); if (groups[1]) groups[1].set(PARENT[key] ? key : null); showSubs(major); };
   const INTRO = ["Five major components", "Try the wings", "Which parts move in opposite directions when you turn the yoke? Choose <b>Wings</b>, then <b>Ailerons</b> to test your prediction. Compare them with <b>Flaps</b>. Move the View slider to rotate the airplane."];
-  function reset() { cur = null; markChip(null); cowl(true); S.highlight([]); S.setView("iso"); animatePose({}); F.caption(INTRO[0], INTRO[1]); F.explain(INTRO[2]); }
-  function select(key) { const P = PARTS[key]; if (!P) return; cur = key; markChip(key); cowl(!P.hideCowl && !P.cowlWire, P.cowlWire); S.highlight(P.hl); S.setView(P.view); animatePose(P.pose || {}); F.caption(P.group, P.name); F.explain(P.text); }
+  function reset() { cur = null; markChip(null); showCowl(); S.highlight([]); S.setView("iso"); animatePose({}); F.caption(INTRO[0], INTRO[1]); F.explain(INTRO[2]); }
+  function select(key) { const P = PARTS[key]; if (!P) return; cur = key; markChip(key); showCowl(); S.highlight(P.hl); S.setView(P.view); animatePose(P.pose || {}); F.caption(P.group, P.name); F.explain(P.text); }
   if (mode === "explore") {
     if (!opts.ramp) {
       const option = key => [key, PARTS[key].name];
@@ -95,7 +110,8 @@ export function mount(host, opts = {}) {
       pickRamp = ramp(F, {
         previewButtons:S.previewButtons,
         show(parts, pose, {view, tentative} = {}) {
-          cowl(true);
+          cur = null;
+          showCowl();
           S.focus(parts, 240, {tentative});
           if (view) { band(); S.setView(view, 850); }
           animatePose(pose, reduced() ? 1 : 620);
@@ -103,7 +119,8 @@ export function mount(host, opts = {}) {
         explore(key) {
           const part = PARTS[key];
           band();
-          cowl(!part.hideCowl && !part.cowlWire, part.cowlWire);
+          cur = key;
+          showCowl();
           S.highlight(part.hl);
           S.setView(part.view);
           animatePose(part.pose || {}, reduced() ? 1 : 680);

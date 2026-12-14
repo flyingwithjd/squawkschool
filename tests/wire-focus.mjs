@@ -134,6 +134,45 @@ await diagramTest(async({p,open})=>{
   console.log({wrongGear,solvedGear});
   assert.ok(wrongGear.ivory>solvedGear.ivory && wrongGear.gold<solvedGear.gold);
   assert.equal(await color(choices.nth(2)),gold);
+
+  // Hovering a detail within a gold assembly must change the wires, not
+  // just the label. Keep only the detail gold and the explanation in place.
+  await tour.locator(".ramp-panel .btn.pri").click();
+  await tour.locator('.tour-nav [data-v=powerplant]').click();
+  await p.mouse.move(2,2);
+  await p.waitForTimeout(1750);
+  const full=await frame();
+  const chip=key=>tour.locator('.tour-detail [data-v="'+key+'"]');
+  for(const key of ["engine","cowling","propeller"]){
+    await chip(key).hover();
+    await p.waitForTimeout(150);
+    const peek=await frame();
+    assert.equal(await hovered(),key);
+    assert.equal(await tour.locator(".tour-text h3").innerText(),"Powerplant");
+    assert.ok(peek.gold>full.gold*.07 && peek.gold<full.gold*.65,key+" alone stays gold");
+    assert.ok(peek.ivory>full.ivory+500,key+" turns the other wires white");
+  }
+  await p.mouse.move(2,2);
+  await p.waitForTimeout(160);
+  assert.deepEqual(await frame(),full,"Restore all three gold parts on leave");
+  await chip("engine").click();
+  await p.waitForTimeout(400);
+  const exposed=await frame();
+  // WebKit on macOS uses Option+Tab to include buttons.
+  await chip("engine").focus();
+  await p.keyboard.press(process.env.WEBKIT && process.platform==="darwin" ? "Alt+Tab" : "Tab");
+  await p.waitForTimeout(160);
+  assert.equal(await hovered(),"cowling");
+  assert.ok((await frame()).ivory>exposed.ivory+300,"Keyboard focus can preview the hidden cowling");
+  await p.keyboard.press("Enter");
+  await p.waitForTimeout(400);
+  const closed=await frame();
+  await chip("engine").hover();
+  await p.waitForTimeout(160);
+  assert.ok((await frame()).ivory>closed.ivory+300,"The engine is visible through a selected cowling");
+  await p.mouse.move(2,2);
+  await p.waitForTimeout(160);
+  assert.deepEqual(await frame(),closed,"Close the temporary cutaway on leave");
 },{widths:"1366",prepare:async p=>{
   if(!software)return;
   await p.addInitScript(()=>{

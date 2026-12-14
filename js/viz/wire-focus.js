@@ -4,6 +4,7 @@ import * as T from "three";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+import { ivoryParts } from "./part-preview.js?v=5a3fd54fcd";
 import { reduced } from "../core/util.js?v=5a3fd54fcd";
 
 import { GOLD, IVORY, NAVY } from "./wire-palette.js?v=5a3fd54fcd";
@@ -53,14 +54,14 @@ function surfaceColors(model, parts) {
 
 export function wireFocus(model, ink, inkLines, resolution, kick) {
   const parts = new Map(Object.entries(model.parts).map(([key,part])=>[key,{
-    key,part,tentative:false,faces:[],materials:new Map(),from:0,to:0,level:0,last:-1,lastDim:-1
+    key,part,color:GOLD,tentative:false,faces:[],materials:new Map(),from:0,to:0,level:0,last:-1,lastDim:-1
   }]));
   const quiet=!!ink.focus;
   // A thin airframe has no filled surfaces to keep the silhouette readable.
   const attenuation = quiet ? .24 : .755;
   let baseOpacity = ink.opacity, ready = quiet, dirty = false;
   let start = 0, duration = 0, dim = 0, from = 0, to = 0;
-  let hovering = new Set(), paintedHover = hovering;
+  let selected = new Set(), hovering = new Set(), paintedHover = hovering, ivory = hovering;
   function lines(group) {
     // Allocate one clean stroke only for parts that are actually shown.
     const mat = new LineMaterial({
@@ -83,6 +84,8 @@ export function wireFocus(model, ink, inkLines, resolution, kick) {
     const confirming = next.size > 0 && [...next].every(k=>paintedHover.has(k));
     if (!confirming && ![...parts.values()].some(p=>
       p.to!==Number(next.has(p.key)) || (p.to && p.tentative!==tentative))) return;
+    selected = next;
+    ivory = ivoryParts(selected, hovering);
     let moving=false;
     for (const p of parts.values()) {
       p.to = Number(next.has(p.key));
@@ -100,6 +103,7 @@ export function wireFocus(model, ink, inkLines, resolution, kick) {
   }
   function hover(names) {
     hovering = new Set(names.filter(name=>parts.has(name)));
+    ivory = ivoryParts(selected, hovering);
     dirty = true;
     kick();
   }
@@ -123,14 +127,14 @@ export function wireFocus(model, ink, inkLines, resolution, kick) {
         p.last = lit;
         p.lastDim = muted;
       }
-      // A confirmed part stays gold under a resting cursor. Hover can
-      // announce a different target without restarting the scene fade.
-      const color=p.tentative || (preview && !p.to) ? IVORY : GOLD;
-      if(quiet)ink.focus(p.key,lit,color);
+      // Hold the last hue through fade-out. Clicking a gold detail must
+      // not flash its ivory neighbors back to gold as they recede.
+      if (p.to || preview) p.color = p.tentative || ivory.has(p.key) ? IVORY : GOLD;
+      if(quiet)ink.focus(p.key,lit,p.color);
       if (lit>.001 && !p.wire) lines(p);
       if (!p.wire) continue;
       p.wire.visible = lit>.001 && (!inkLines[p.key]?.length || inkLines[p.key].some(l=>l.visible));
-      p.wire.color.setHex(color);
+      p.wire.color.setHex(p.color);
       p.wire.opacity = lit;
     }
     dirty = t<.88;

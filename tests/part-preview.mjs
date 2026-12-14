@@ -179,6 +179,10 @@ await diagramTest(async({p,width,touch,open,press})=>{
     assert.equal(await braces.getAttribute("aria-pressed"),"false");
     await press(pre.locator(".chip[data-v=powerplant]"));
     await centre(cv);await wait();
+    await point("cowling",[[.54,.39],[.55,.38],[.55,.4],[.6,.42]]);
+    assert.equal(await tag.innerText(),"Cowling");
+    await point("propeller",[[.42,.35],[.42,.32],[.42,.49],[.42,.52]]);
+    assert.equal(await tag.innerText(),"Propeller");
     const target=await point("engine",[[.5,.49],[.47,.47],[.49,.52],[.55,.56]]);
     assert.equal(await tag.innerText(),"Engine");
     await p.mouse.click(target.x,target.y);

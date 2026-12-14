@@ -106,6 +106,17 @@ await diagramTest(async({p,open,press,touch})=>{
     await press(wings);
     assert.equal(await stroke(part("wing")),gold);
     assert.notEqual(await stroke(part("struts")),gold);
+    await press(root.locator(".tour-nav [data-v=powerplant]"));
+    const details=["engine","cowling","propeller"];
+    for(const key of details)assert.equal(await stroke(part(key)),gold);
+    if(!touch){
+      for(const key of details){
+        await root.locator(".tour-detail [data-v="+key+"]").hover();
+        for(const id of details)assert.equal(await stroke(part(id)),id===key?gold:ivory);
+      }
+      await p.mouse.move(2,2);
+      for(const key of details)assert.equal(await stroke(part(key)),gold);
+    }
   }
   await press(root.locator(".ramp-switch"));
   await empty();

@@ -2,7 +2,7 @@
 // or with a vector drawing when WebGL is unavailable.
 import { h } from "../core/util.js?v=5a3fd54fcd";
 
-import { partButtons } from "./part-preview.js?v=5a3fd54fcd";
+import { partButtons, ivoryParts } from "./part-preview.js?v=5a3fd54fcd";
 import { illustrateTerms } from "../core/rich.js?v=5a3fd54fcd";
 import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=5a3fd54fcd";
 
@@ -314,8 +314,10 @@ export function staticRamp(host) {
     flat:true,
     previewButtons(group,resolve) {
       const show=keys=>{
+        const selected = new Set([...stage.querySelectorAll(".lit")].map(el=>el.dataset.part));
+        const ivory = ivoryParts(selected, new Set(keys));
         for (const el of stage.querySelectorAll("[data-part]"))
-          el.classList.toggle("preview",keys.includes(el.dataset.part));
+          el.classList.toggle("preview",ivory.has(el.dataset.part));
       };
       return partButtons(group,resolve,show,controller.signal,"button,[data-clickable]");
     },

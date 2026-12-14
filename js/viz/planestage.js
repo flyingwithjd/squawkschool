@@ -23,7 +23,7 @@ export const VIEWS = {
 // model: optional small model in the same { root, parts, meshes } format (section views, see section-models.js)
 // orbit: show the View slider under the stage (true for whole-airplane and scene views). The picture itself never captures a
 // swipe or the mouse wheel, so the page always scrolls over it. viewNames: name the side you look from (airplane models).
-export function planeStage(stage, { view = "iso", orbit = true, viewNames = null, onPick = null, describePick = null, ortho = false, ground = false, maxFps = 64, transparent = false, model = null, cg = null, fov = 34, accent } = {}) {
+export function planeStage(stage, { view = "iso", orbit = true, viewNames = null, onPick = null, describePick = null, onPreview = null, ortho = false, ground = false, maxFps = 64, transparent = false, model = null, cg = null, fov = 34, accent } = {}) {
   const renderer = lessonRenderer({ antialias: !model || transparent || !matchMedia("(max-width: 760px)").matches, alpha: transparent, powerPreference: "low-power" });
   const canvas=renderer.domElement;
   stage.prepend(canvas);
@@ -131,14 +131,24 @@ export function planeStage(stage, { view = "iso", orbit = true, viewNames = null
       ndc.set((e.clientX - r.left) * 2 / r.width - 1, 1 - (e.clientY - r.top) * 2 / r.height);
       ray.setFromCamera(ndc, camera);
       if(intersect)return intersect(ray);
-      // Three.js also intersects invisible meshes, including the cowling
-      // that opens when you look inside the engine compartment.
+      // A wire-only cowling can be picked around the exposed engine.
+      // Let the engine and propeller win through it. A fully hidden
+      // cowling has no ink and must never intercept a pick.
+      let shell = null;
       for (const {object} of ray.intersectObjects(pickable, false)) {
+        const {part} = object.userData;
+        if (!object.visible && part === "cowling" && inkLines.cowling?.some(line=>line.visible)) {
+          shell = object.userData;
+          continue;
+        }
         let obj=object;
         while (obj && obj.visible) obj=obj.parent;
-        if (!obj && object.material.visible) return object.userData;
+        if (!obj && object.material.visible) {
+          if (shell && part !== "engine" && part !== "propeller") return shell;
+          return object.userData;
+        }
       }
-      return null;
+      return shell;
     };
     if (describe) preview=partPreview({stage,canvas,hover,hitTest,describe,signal:picks.signal});
     hit.addEventListener("pointerdown", (e) => {
@@ -162,7 +172,10 @@ export function planeStage(stage, { view = "iso", orbit = true, viewNames = null
       pick(target?.part || null,target?.tag || null);
     }, {signal:picks.signal});
   }
-  if(onPick)enablePicking({pick:onPick,describe:describePick});
+  if(onPick)enablePicking({
+    pick:onPick, describe:describePick,
+    hover(parts) { onPreview?.(parts); wires.hover(parts); }
+  });
   // project a model-space point (feet) to stage pixels, for SVG overlays
   const tmp = new THREE.Vector3();
   const cueMats = [];
