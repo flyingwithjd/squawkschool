@@ -1,9 +1,9 @@
 // Timed checks always sample all missions. Page access belongs to the
 // self-paced practice queues. Keep new and due items first within a mission.
-import { MISSIONS } from "../../data/course.js?v=3a537aa7c6";
-import { LESSONS } from "../../data/index.js?v=3a537aa7c6";
-import { shuffle } from "./util.js?v=3a537aa7c6";
-import { examOrder } from "./srs.js?v=3a537aa7c6";
+import { MISSIONS } from "../../data/course.js?v=db967e18d6";
+import { LESSONS } from "../../data/index.js?v=db967e18d6";
+import { shuffle } from "./util.js?v=db967e18d6";
+import { examOrder } from "./srs.js?v=db967e18d6";
 
 export function drawCheck(check) {
   const allowed = new Set(check.pool);

@@ -1,7 +1,7 @@
-import { frame, slider, chips } from "./base.js?v=3a537aa7c6";
-import { s, h } from "../core/util.js?v=3a537aa7c6";
+import { frame, slider, chips } from "./base.js?v=db967e18d6";
+import { s, h } from "../core/util.js?v=db967e18d6";
 
-import { loads, loading, limits, fwd, digits, maxBurn } from "./weight.js?v=3a537aa7c6";
+import { loads, loading, limits, fwd, digits, maxBurn } from "./weight.js?v=db967e18d6";
 
 const amber="#ffb445", sky="#9ad8ff", pale="#bed1e6", warn="#ff9d83";
 function chart(stage) {

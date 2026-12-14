@@ -1,5 +1,5 @@
-import {cabinCurve,sectionWidth} from "./cabin-curve.js?v=3a537aa7c6";
-import {airframeInk,penColor} from "./airframe-wire.js?v=3a537aa7c6";
+import {cabinCurve,sectionWidth} from "./cabin-curve.js?v=db967e18d6";
+import {airframeInk,penColor} from "./airframe-wire.js?v=db967e18d6";
 // Fitted detail panels act as depth masks. Their edges supply the visible ink.
 // Surfaces are sampled on the airframe itself, including the wraparound glass.
 // Local units are feet. The door seams and fittings are illustrative.
