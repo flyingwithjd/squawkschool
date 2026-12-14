@@ -202,8 +202,8 @@ function airframeKit(T,articulated=false,accent){
           const sweep=.19*u*u+width*(v-.5);
           return pt(x+.72+(.5-v)*width*(.9-.78*u),y+radius*cos(a)-sweep*sin(a),z+radius*sin(a)+sweep*cos(a));
         };
-        patch(12,1,blade,rim);
-        path([blade(.86,0),blade(.86,1)],ink);
+        patch(12,1,blade,accent||rim);
+        path([blade(.86,0),blade(.86,1)],accent||ink);
       }
     });
     if(rotor)rotors.push(rotor);
@@ -270,11 +270,11 @@ function airframeKit(T,articulated=false,accent){
     attach(root,b);
     return root;
   }
-  return {body,pt,rod,path,stroke,patch,loft,foil,prop,cowling,inlet,wheel,fixedGear,retractable,rotors,gear,finish};
+  return {body,pt,rod,path,stroke,patch,loft,foil,prop,cowling,inlet,wheel,fixedGear,retractable,rotors,gear,finish,accent};
 }
 
 // SF50. Dorsal turbofan, paired ruddervators and the shorter ventral fins.
-function vision({body,foil,loft,pt,stroke,path,patch,retractable}){
+function vision({body,foil,loft,pt,stroke,path,patch,retractable,accent}){
   retractable(14.3,4.51,-1.21,4.9,-2.34,-4.16);
   const hull=body([[0,.028,-1.38,-1.31],[.29,.66,-1.72,-.99],[1.36,1.48,-2.05,-.52],
     [3.18,2.07,-2.44,.19],[4.47,2.39,-2.62,.70],[6,2.62,-2.77,1.68],
@@ -329,9 +329,9 @@ function vision({body,foil,loft,pt,stroke,path,patch,retractable}){
   for(let i=0;i<8;i++)path(duct.map(([x,r])=>circle(x,r,tau*i/8)),seam);
   patch(1,28,(u,v)=>circle(16.68,u*1.16,v*tau));
   patch(1,24,(u,v)=>circle(23.25,.62*u,v*tau));
-  for(let i=0;i<16;i++)stroke(5,t=>circle(16.44,mix(.2,.935,t),tau*i/16+t*.23),seam);
-  stroke(24,t=>circle(16.4,.2,t*tau),ink);
-  stroke(32,t=>circle(16.44,.935,t*tau),seam);
+  for(let i=0;i<16;i++)stroke(5,t=>circle(16.44,mix(.2,.935,t),tau*i/16+t*.23),accent||seam);
+  stroke(24,t=>circle(16.4,.2,t*tau),accent||ink);
+  stroke(32,t=>circle(16.44,.935,t*tau),accent||seam);
 }
 
 // SR22. Curving canopy, tapered outboard panels and long wheel fairings.

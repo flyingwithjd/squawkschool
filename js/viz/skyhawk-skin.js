@@ -125,7 +125,7 @@ export function exteriorBatches(T){
 
 // The rotating display uses one surface and one shared stroke buffer. In Radio and the panel trainer
 // keep independent batches under each working hinge, including the trim tab.
-const primaryControls=new Set(["ailerons","rudder","elevator"]);
+const displayAccents=new Set(["ailerons","rudder","elevator","propeller"]);
 export function packExterior(T,root,parts,joints,freeze,accent){
   root.updateMatrixWorld(true);
   const buckets=new Map(), v=new T.Vector3();
@@ -142,7 +142,7 @@ export function packExterior(T,root,parts,joints,freeze,accent){
       const b=bucket(obj), mat=new T.Matrix4().multiplyMatrices(b.local,obj.matrixWorld);
       b.key=b.key===undefined||b.key===name?name:"fixed";
       for(let i=0;i<segs.length;i+=3){
-        if(i%6===0)color.setHex(accent && primaryControls.has(name) ? accent : penColor(name,tag,segs,i));
+        if(i%6===0)color.setHex(accent && displayAccents.has(name) ? accent : penColor(name,tag,segs,i));
         v.fromArray(segs,i).applyMatrix4(mat).toArray(b.edges,b.edges.length);
         color.toArray(b.colors,b.colors.length);
       }
@@ -152,7 +152,7 @@ export function packExterior(T,root,parts,joints,freeze,accent){
   for(const m of meshes){
     const g=m.geometry,b=bucket(m),offset=b.points.length/3;
     const mat=new T.Matrix4().multiplyMatrices(b.local,m.matrixWorld);
-    if(g.userData.loft)(b.lofts??=[]).push({...g.userData.loft,points:b.points,offset:b.points.length,accent:primaryControls.has(m.userData.part)?accent:undefined});
+    if(g.userData.loft)(b.lofts??=[]).push({...g.userData.loft,points:b.points,offset:b.points.length,accent:displayAccents.has(m.userData.part)?accent:undefined});
     const {position}=g.attributes;
     for(let i=0;i<position.count;i++){
       v.fromBufferAttribute(position,i).applyMatrix4(mat).toArray(b.points,b.points.length);

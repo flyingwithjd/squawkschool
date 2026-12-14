@@ -70,20 +70,27 @@ for(const [id,length,span] of [["c172",27.17,36.08],["sf50",30.7,38.7],["sr22",2
   assert.deepEqual(wire.material.map(m=>m.depthFunc),[T.GreaterDepth,T.LessEqualDepth]);
   assert.ok(wire.material[0].opacity<.25*wire.material[1].opacity,"faint far side");
   for(let i=0;i<color.count;i++)assert.ok(color.getZ(i)>color.getX(i),id+" no permanent gold");
-  // Home and Radio reserve gold for primary controls.
+  // Home and Radio accent the primary controls, propellers and fan.
   // Unselected lesson models above keep neutral ink.
   const home=skyhawk?buildPlane(T,{exteriorOnly:true,freeze:true,accent:GOLD}).root:buildDisplayPlane(T,id,GOLD);
   const pen=home.getObjectByProperty("isLineSegments",true).geometry.attributes;
   const gold=new T.Color(GOLD),rgb=new T.Color();
   // Position checks include every vertex along the hinge and trailing
-  // edge. A prop, fan or flap stroke in the inner wing would fail here.
+  // edge. The inboard flaps must stay neutral.
   const minAileron={c172:9.59,sf50:11.8,sr22:11.38,pa28:10.54,da42:13.8,s2c:3.78};
-  const tips=new Set();
-  let tail=false;
+  const tips=new Set(),blades=new Set();
+  let tail=false,fan=false;
   for(let i=0;i<pen.position.count;i++){
     if(rgb.fromBufferAttribute(pen.color,i).getHex()!==gold.getHex())continue;
     const x=pen.position.getX(i),z=pen.position.getZ(i);
-    if(x<(skyhawk?-14:-.68*length)){
+    if(id==="sf50" && x< -15 && x> -24 && Math.abs(z)<1.5 && pen.position.getY(i)>1){
+      const y=pen.position.getY(i)-3.23;
+      const depth=-x-.19*y;
+      assert.ok(depth>16.38 && depth<16.47 && Math.hypot(y,z)<1,"only fan and hub, never the nacelle");
+      fan=true;
+    }else if(x>(skyhawk?7:id==="da42"?-5.2:-1)){
+      blades.add(id==="da42"?Math.sign(z):1);
+    }else if(x<(skyhawk?-14:-.68*length)){
       if(id==="sf50")assert.ok(x< -24,"Only the rear V-tail can be gold behind the wings");
       tail=true;
     }else{
@@ -92,6 +99,8 @@ for(const [id,length,span] of [["c172",27.17,36.08],["sf50",30.7,38.7],["sr22",2
     }
   }
   assert.equal(tips.size,2,id+" both wings accented");
+  assert.equal(fan,id==="sf50",id+" fan accent");
+  assert.equal(blades.size,id==="sf50"?0:id==="da42"?2:1,id+" propeller accents");
   assert.ok(tail,id+" tail controls accented");
   const homeInk=pen.color.array.slice();
   const trace=airframeTrace(home,skyhawk);

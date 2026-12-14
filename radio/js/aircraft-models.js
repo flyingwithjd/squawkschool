@@ -292,7 +292,7 @@ function buildPropAssembly(THREE, { x, y, radius = 0.78, blades = 2, accentHex =
   disc.position.x = 0.08;
   group.add(disc);
 
-  batchPanels(THREE,spin);
+  batchPanels(THREE,spin,GOLD);
   return { group, spin, disc };
 }
 
@@ -932,7 +932,7 @@ function passengerJet(T,glows,opts,wide){
 
 // Merge the static hierarchy using its local transforms. The spinner, gear
 // and other moving groups have their own buffers and retain their pivots.
-function batchPanels(T,root){
+function batchPanels(T,root,accent){
   const b={points:[],indices:[],edges:[],colors:[],lofts:[]};
   const p=new T.Vector3(),color=new T.Color();
   const local=new T.Matrix4();
@@ -958,7 +958,7 @@ function batchPanels(T,root){
     local.multiplyMatrices(inverse,m.matrixWorld);
     // Pack window and control strokes alongside the existing neutral wires.
     // No extra draw calls or per-frame color work for traffic.
-    for(const [strokes,hex] of [[g.userData.controls,GOLD],[g.userData.glass,RIM],[g.userData.vanes,RIB]]){
+    for(const [strokes,hex] of [[g.userData.controls,GOLD],[g.userData.glass,RIM],[g.userData.vanes,GOLD]]){
       if(!strokes)continue;
       color.setHex(hex);
       for(let i=0;i<strokes.length;i+=3){
@@ -976,12 +976,12 @@ function batchPanels(T,root){
         // Rails on struts, spinner and tires close their outlines at grazing angles.
         const shape=g.type==="CylinderGeometry"||g.type==="SphereGeometry"||g.type==="LatheGeometry";
         const edges=new T.EdgesGeometry(g,shape?36:32);
-        draw(edges,RIB);
+        draw(edges,accent??RIB);
         edges.dispose();
         if(shape){
           const steps=g.parameters.radialSegments||g.parameters.widthSegments||g.parameters.segments;
           const across=g.type==="LatheGeometry";
-          b.lofts.push({points:b.points,offset:start*3,across,steps,rows:g.type==="CylinderGeometry"?g.parameters.heightSegments+1:a.count/(steps+1),stride:steps+1});
+          b.lofts.push({points:b.points,offset:start*3,accent,across,steps,rows:g.type==="CylinderGeometry"?g.parameters.heightSegments+1:a.count/(steps+1),stride:steps+1});
         }
       }
     }

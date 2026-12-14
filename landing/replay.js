@@ -147,7 +147,7 @@ const LandingReplay=(()=>{
     let az,el,ca,sa,ce,se
     const wires=Object.entries(window.SkyhawkLines).map(([name,[pts,delta]])=>({
       name,pts,delta,coords:new Float32Array(pts.length),
-      gold:['elevator','rudder','ailerons'].includes(name)
+      gold:['elevator','rudder','ailerons','propeller'].includes(name)
     }))
     function project(x,y,z,out,i){
       const along=(x+4)*sa-z*ca
