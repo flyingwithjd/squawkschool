@@ -1,4 +1,5 @@
 import { hoverPointer } from "./part-preview.js?v=f9815a33bb";
+import { groundGrid } from "./ground-grid.js?v=f9815a33bb";
 import * as T from "three";
 import {wireFocus} from "./wire-focus.js?v=f9815a33bb";
 import {GOLD,IVORY,selectedInk,previewInk} from "./wire-palette.js?v=f9815a33bb";
@@ -188,7 +189,7 @@ export function createDeck(host,select,move,turn,procedure=null){
         attitude.position.set(...exteriorPivot);
         air.root.position.sub(attitude.position);
         attitude.add(air.root);airScene.add(attitude);
-        const grid=new T.GridHelper(90,22,0x3f5268,0x213148);
+        const grid=groundGrid(90,22,0x213148,1,0x3f5268);
         grid.position.y=-3;airScene.add(grid);
       }
       if(selected!==outsideKey){

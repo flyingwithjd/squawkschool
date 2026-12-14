@@ -6,12 +6,14 @@ import { partButtons, ivoryParts } from "./part-preview.js?v=f9815a33bb";
 import { illustrateTerms } from "../core/rich.js?v=f9815a33bb";
 import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=f9815a33bb";
 
-const wing = { tg: [-5, 4.6, 0], az: 153, el: 15, d: 27, fitAll: true };
-const side = { tg: [-5, 4.4, 0], az: -74, el: 10, d: 27, fitAll: true };
-const nose = { tg: [-4, 4.3, 0], az: -19, el: 5, d: 27, fitAll: true };
+// Orbit near the wing spar so the nearer wingtip doesn't force a distant
+// camera. A longer lens keeps both wingtips legible on a wide, short stage.
+const wing = { tg: [-1.6, 3.65, 0], az: 153, el: 15, fov: 25, d: 27, fitAll: true };
+const side = { tg: [-4.25, 3.9, 0], az: -74, el: 10, fov: 18, d: 27, fitAll: true };
+const nose = { tg: [-3.2, 4, 0], az: -19, el: 5, fov: 18, d: 27, fitAll: true };
 const stations = [
   {
-    ask: "Turn the yoke (control wheel) to the right. Which panels move in opposite directions?",
+    ask: "The pilot turns the yoke (control wheel) to the right. Which panels move in opposite directions?",
     view: wing, answer: "ailerons", hits: ["ailerons"],
     options: [["flaps", "Inner wing panels"], ["ailerons", "Outer wing panels"], ["tail", "Tail surfaces"]],
     feedback: {

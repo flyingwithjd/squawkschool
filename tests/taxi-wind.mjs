@@ -1,9 +1,10 @@
 // Regression: AFH Ch 2 Fig 2-15 positions on the actual hinged meshes, wind, stable controls, fit, continuous animation, visibility pause, reduced motion and disposal.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-const {chromium}=createRequire('/workspace/pgs-build/')('playwright-core');
+const {chromium}=createRequire(import.meta.url)('playwright-core');
 const base=process.env.BASE||'http://localhost:8765/index.html';
-const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const executablePath=process.env.CHROME_PATH||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'/usr/bin/google-chrome');
+const b=await chromium.launch({executablePath,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const errors=[];
 try {
  for(const [w,h] of [[744,1133],[390,844],[1024,768]]) {
@@ -36,6 +37,11 @@ try {
     await p.screenshot({path:`screenshots/gl1_taxi_${key}_744x1133.png`});
    }
   }
+  // Three uploads the elevator highlight on its first tailwind. Compare
+  // repeated use with the first complete set of cases, including that wire.
+  const warm=(await snap()).memory;
+  assert.equal(warm.textures,first.memory.textures);
+  assert.ok(warm.geometries<=first.memory.geometries+1,'only the elevator outline may be new');
   // Regression for the reported stall: wind must still move well after eight seconds with no interaction.
   await p.locator('.tw .stage').scrollIntoViewIfNeeded(); await p.waitForTimeout(8500);
   const late = await snap(); await p.waitForTimeout(450); const later = await snap();
@@ -71,7 +77,7 @@ try {
   const t0=Date.now(),f0=(await snap()).frames;await p.waitForTimeout(1100);const rate=((await snap()).frames-f0)*1000/(Date.now()-t0);assert.ok(rate<=31.5,`frame cap ${rate}`);
   // Repeated selections reuse cue geometry rather than accumulating it.
   for(let i=0;i<24;i++) await p.locator(`.tw .chip[data-v="${i%2?'tr':'hl'}"]`).click();
-  await p.waitForTimeout(1800);assert.deepEqual((await snap()).memory,first.memory,'geometry/texture leak');
+  await p.waitForTimeout(1800);assert.deepEqual((await snap()).memory,warm,'geometry/texture leak');
   await p.emulateMedia({reducedMotion:'reduce'});await p.locator('.tw .chip[data-v="tl"]').click();await p.waitForTimeout(1700);
   assert.equal((await snap()).ail,1);assert.equal((await snap()).elev,1);
   const a=await snap();await p.waitForTimeout(500);assert.equal((await snap()).frames,a.frames,'reduced-motion idle');

@@ -3,6 +3,7 @@
 // leg it is on (or the leg you pick) is drawn in the accent, the rest of the track in dim ink; corner drop lines show height.
 import { frame, chips, row } from "./base.js?v=f9815a33bb";
 import { planeStage } from "./planestage.js?v=f9815a33bb";
+import { groundGrid } from "./ground-grid.js?v=f9815a33bb";
 import { PATHS, RWL, OFF, XX, BX, PA, build } from "./pattern-path.js?v=f9815a33bb";
 import { reduced, h } from "../core/util.js?v=f9815a33bb";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
@@ -43,7 +44,9 @@ export function mount(host, opts = {}) {
   const segs = (pairs, mat) => { const g = new LineSegmentsGeometry(); g.setPositions(new Float32Array(pairs.flat(2))); const l = new LineSegments2(g, mat); l.frustumCulled = false; world.add(l); return l; };
   const INK = 0xf2f1ec, ACC = 0xffad42;
   // ground: faint grid; runway outline, threshold bars, numbers, centerline, aiming-point blocks
-  const grid = new T.GridHelper(1750, 70, INK, INK); grid.material.transparent = true; grid.material.opacity = 0.05; grid.position.set(RWL / 2, 0, 0); world.add(grid);
+  const grid = groundGrid(1750, 70, INK, .05);
+  grid.position.set(RWL / 2, 0, 0);
+  world.add(grid);
   const w = RWW / 2, rw = [[[0, 0, -w], [RWL, 0, -w]], [[0, 0, w], [RWL, 0, w]], [[0, 0, -w], [0, 0, w]], [[RWL, 0, -w], [RWL, 0, w]]];
   for (let x = 34; x < RWL - 34; x += 12) rw.push([[x, 0, 0], [x + 6, 0, 0]]);
   for (const [x0, dir] of [[2, 1], [RWL - 2, -1]]) { for (let z = -w + 3; z <= w - 3 + 1e-6; z += 3) rw.push([[x0, 0, z], [x0 + dir * 7, 0, z]]);
@@ -132,8 +135,10 @@ export function mount(host, opts = {}) {
     cam.aspect = asp; cam.updateProjectionMatrix(); const az = side < 0 ? 90 : -90; let lo = 50, hi = 3000;
     for (let it = 0; it < 30; it++) { const d = (lo + hi) / 2; const e = EL * Math.PI / 180, a = az * Math.PI / 180; cam.position.set(tg[0] + d * Math.cos(e) * Math.cos(a), tg[1] + d * Math.sin(e), tg[2] + d * Math.cos(e) * Math.sin(a)); cam.lookAt(...tg); cam.updateMatrixWorld();
       const ok = corners.every((c) => { const q = c.clone().project(cam); return Math.abs(q.x) < 0.96 && q.y < 0.86 && q.y > -Math.min(.94,1-30/r.height); }); if (ok) hi = d; else lo = d; }
-    // Keep the small trainer legible on the longer overflight route.
-    planeScale = Math.min(2.3, Math.max(.92, hi * .61 / r.height * .62));
+    // Aim for a 32 px span so the nose and heading are legible even
+    // on the longer overflight route. Keep the circuit itself in view.
+    const feetPerPixel = 2 * hi * Math.tan(cam.fov * Math.PI / 360) / (r.height - band);
+    planeScale = Math.min(3.4, Math.max(.92, feetPerPixel * 32 / 36));
     const model = S.pivot.children[0];
     model.scale.setScalar(planeScale);
     model.position.copy(S.CG).multiplyScalar(-planeScale);

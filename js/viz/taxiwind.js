@@ -57,8 +57,8 @@ export function mount(host, { start = "hl" } = {}) {
   const mq = matchMedia("(max-width: 600px)"), place = () => { (mq.matches ? F.stage : col).append(yoke.item); yoke.item.classList.toggle("tw-inset", mq.matches); };
   place(); mq.addEventListener("change", place); F.on(() => mq.removeEventListener("change", place));
   // fixed camera: from behind and a little left and above, so left is left and both ailerons and the elevator read clearly; orbit stays free
-  const view = () => { const r = F.stage.getBoundingClientRect(), asp = r.width / Math.max(1, r.height); return { tg: [-5, 4.2, 0], az: -168, el: 24, d: clamp(78 / Math.min(1.5, Math.max(0.75, asp)), 52, 104) }; };
-  queueMicrotask(() => S.setView(view(), 1));
+  const view = { tg: [-2, 2.8, 0], az: -168, el: 20, d: 32, fov: 24, fitAll: true };
+  S.setView(view, 1);
   // Camera-facing wind ribbons: one instanced draw, not thin world-space lines that disappear end-on.
   // Paths go past both sides of the airplane at wing height. Curves are illustrative, not aerodynamic simulation.
   const T = S.THREE, C = [-4.5, 6.8, 0], lanes = [-20,-14,-8,0,8,14,20];
@@ -137,6 +137,6 @@ export function mount(host, { start = "hl" } = {}) {
   };
   pick(start);
   // Read-only camera controls for angle/visibility regression, not an extra render loop.
-  F.stage.__taxiView = (az,el) => S.setView({...view(),az,el,d:Math.max(view().d,68)},1);
+  F.stage.__taxiView = (az,el) => S.setView({...view,az,el,d:68},1);
   return { destroy() { delete F.stage.__taxi; delete F.stage.__taxiView; S.destroy(); F.destroy(); }, _state: () => ({ cur, ...v, dir }) };
 }

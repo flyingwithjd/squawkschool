@@ -83,7 +83,7 @@ export function plotter(ctx,info){
 
   // Step along the major axis and cover neighbouring pixels according to
   // distance. This keeps thin lines smooth without a second, enlarged image.
-  function stroke(i,j,size,dash,start=0,end=0){
+  function stroke(i,j,size,dash,start=0,end=0,alpha0=1,alpha1=1){
     const v=vertices;
     const az=v[i+2],bz=v[j+2];
     if(!az||!bz)return;
@@ -102,14 +102,16 @@ export function plotter(ctx,info){
         const period=dash.dashSize+dash.gapSize;
         if((d%period+period)%period>dash.dashSize)continue;
       }
-      const b=y+slope*(a+.5-x),z=(az+u*(bz-az))*1.0007;
+      const b=y+slope*(a+.5-x),invW=az+u*(bz-az),z=invW*1.0007;
+      // Interpolate vertex alpha in perspective, just like the GPU grid.
+      const opacity=alpha*(alpha0===alpha1?alpha0:alpha0+(alpha1-alpha0)*u*bz/invW);
       const from=Math.max(0,Math.ceil(b-r-.5)),to=Math.min(minor,Math.ceil(b+r-.5));
       for(let c=from;c<to;c++){
         const p=steep?a*w+c:c*w+a;
         if(test&&(occluded?depth[p]<=z:depth[p]>z))continue;
         const coverage=Math.min(1,r-Math.abs(c+.5-b));
         if(write&&coverage>.6)depth[p]=Math.max(z/1.0007,depth[p]);
-        pixel(p,alpha*coverage);
+        pixel(p,opacity*coverage);
       }
     }
   }
@@ -196,7 +198,9 @@ export function plotter(ctx,info){
         }
         if(colors)vertexInk(colors,a);
         const weight=pen ? (colors.getX(a)>.73 ? 1.35 : colors.getX(a)<.44 ? .77 : 1) : .86;
-        stroke(a*3,b*3,Math.max(1,ratio*weight),null);
+        const size=Math.max(1,ratio*weight);
+        if(colors?.itemSize===4)stroke(a*3,b*3,size,null,0,0,colors.getW(a),colors.getW(b));
+        else stroke(a*3,b*3,size,null);
       }
       if(obj.isLineLoop&&end>begin+1)stroke(3*(index?index[end-1]:end-1),3*(index?index[begin]:begin),ratio,null);
     }else if(obj.isMesh){

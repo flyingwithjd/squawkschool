@@ -51,7 +51,7 @@ const PARTS = {
 };
 const ALL_DESC = "Amber carries the load. Tap a label or a part to see it on its own.";
 const DENT_LABEL = ["DENT", "shell can buckle", true, "dent", "t"];
-const VIEW = { az: -62, el: 20, tg: [-5.2, 4.3, 0] };
+const VIEW = { az: -72, el: 10, tg: [-5.2, 4.3, 0] };
 
 export function mount(host) {
   const F = frame(host, { cls: "tall capin fus3d" });
@@ -61,7 +61,7 @@ export function mount(host) {
   stage.prepend(canvas);
   renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));   // retina/iPad: 1.5x + MSAA looks the same and fills ~45% fewer pixels than 2x
   renderer.setClearColor(BG, 1); renderer.localClippingEnabled = true; renderer.debug.checkShaderErrors = false;
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 4 / 3, 0.1, 500);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(20, 4 / 3, 0.1, 500);
   scene.add(new THREE.AmbientLight(0xffffff, 1.1)); const sun = new THREE.DirectionalLight(0xffffff, 1.9); sun.position.set(14, 22, -18); scene.add(sun);
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
 

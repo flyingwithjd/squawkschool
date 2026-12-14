@@ -24,8 +24,9 @@ const SAY = {
 };
 export function mount(host) {
   let axes = 2, ap = false, lat = "ROL", vert = "PIT", hdg = 90, bank = 0, alt = 5500, sel = 6500, pitch = 0, run = false, step = 0, cb = true, msg = null, flash = 0;
-  const F = frame(host, { cls: "ap3d capin", corners: { tl: "Autopilot", tr: "PHAK 6 · POH 3, 9" } });
-  const S = planeStage(F.stage, { orbit: false, view: { tg: [-3.4, 4.7, 0], az: 206, el: 18, d: 50 }, maxFps: 30 });
+  const F = frame(host, { cls: "ap3d capin", heading: true, corners: { tl: "Autopilot", tr: "PHAK 6 · POH 3, 9" } });
+  // Leave space for the bank and pitch changes below the mode indicator.
+  const S = planeStage(F.stage, { orbit: false, view: { tg: [-1.9, 4, 0], az: 206, el: 15, d: 65, fov: 20, fitAll: true }, maxFps: 30 });
   const ann = h("div", { class: "ap-ann" }); const AC = Array.from({ length: 5 }, () => { const c = h("span"); ann.append(c); return c; }); F.stage.append(ann);
   const band = () => S.setTopBand(ann.offsetTop + ann.offsetHeight + 6); requestAnimationFrame(band);
   const TG = tags3d(F.stage), tR = TG.add("Roll servo → ailerons", { dx: -30, dy: -44 }), tP = TG.add("Pitch servo → elevator", { dx: 30, dy: -40 }), tT = TG.add("Trim running", { dx: 30, dy: 44 });

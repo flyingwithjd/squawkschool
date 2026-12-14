@@ -25,12 +25,11 @@ const CASE = {
     end: "The swerve grew into a ground loop: with the CG behind the mains, a small swerve keeps getting bigger." },
 };
 // Low 3/4 front-side views: whole airplane in frame, gear visible. Overhead is reserved for the swerve.
+const side = { tg: [-4.6, 2.6, 0], az: -73, el: 6, d: 32, fov: 21, fitAll: true };
+// Keep the same framing when comparing the two wheel arrangements.
 const VIEW = {
-  tri:   { tg: [-1.4, 1.55, 0], az: -68, el: 6, d: 50 },
-  tail:  { tg: [-1.4, 1.55, 0], az: -68, el: 6, d: 50 },   // same target x, angle and distance as tricycle, so switching gear types never slides the view (JD t102u)
-  retr:  { tg: [-1.4, 1.9, 0], az: -68, el: 6, d: 50 },
-  float: { tg: [-2.0, 2.3, 0], az: -68, el: 7, d: 54 },
-  ski:   { tg: [-1.4, 1.5, 0], az: -68, el: 6, d: 50 }
+  tri: side, tail: side, retr: side, ski: side,
+  float: { ...side, tg: [-4.6, 3, 0], el: 7 }
 };
 // Swerve scene: the runway runs along +x (direction of travel). The camera sits above and behind the airplane, looking down the runway.
 const SWERVEV = { tg: [6, 0, 0], az: 180, el: 62, d: 92 };

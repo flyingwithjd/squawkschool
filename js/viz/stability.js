@@ -14,7 +14,7 @@ const FS_FWD = 35.0, FS_AFT = 47.3, FS_COL = 50.5;   // CG limits (C172S, normal
 const XCOL = X(FS_COL), XV = (fs) => XCOL + (X(fs) - XCOL) * 3,   // CG travel drawn 3x for legibility
   YB = 4.6, XT = -16.0, YT = 4.62, ACC = 0xffad42;
 export function mount(host) {
-  const F = frame(host, { cls: "capin stab3d", corners: { tl: "CG and stability", tr: "PHAK 5 · POH 6" } });
+  const F = frame(host, { cls: "capin stab3d", heading: true, corners: { tl: "CG and stability", tr: "PHAK 5 · POH 6" } });
   const S = planeStage(F.stage, { view: { tg: [-4.6, 4.2, 0], az: -90, el: 6, d: 46 }, orbit: false,   // a side-on seesaw: other angles add nothing
     maxFps: 30, cg: [XCOL, YB, 0], fov: 30 }); const T = S.THREE;
   // the pivot of the seesaw: a fixed ink wedge under the center of lift (drawn just in front of the airplane), and a level line
@@ -32,16 +32,18 @@ export function mount(host) {
   const tLift = tag("Lift"), tW = tag("Weight · CG", "acc"), tT = tag("Tail down-force"), tP = tag("Center of lift · pivot", "", false);
   tP.at = [XCOL, YB - 5.4, ZP];
   function placeTags() {
-    placeProjected(F.stage, tags, t => S.project(t.at, t.local), F.stage.clientWidth < 560 ? 44 : 32);
+    placeProjected(F.stage, tags, t => S.project(t.at, t.local), 8);
   }
   // camera: frame the airplane, the pivot and the arrows on any stage
   const cam = new T.PerspectiveCamera(30, 1, 0.1, 800);
-  function fit() { const r = F.stage.getBoundingClientRect(); if (!r.width) return; cam.aspect = r.width / Math.max(1, r.height); cam.updateProjectionMatrix(); const tg = [-4.4, 4.4, 0], az = -90, el = 6;
+  function fit() { const r = F.stage.getBoundingClientRect(); if (!r.width) return; cam.aspect = r.width / Math.max(1, r.height); cam.updateProjectionMatrix(); const tg = [-5.4, 4.4, 0], az = -90, el = 6;
     const pts = [[9.2, YB + 6.3], [9.2, YB - 5.9], [XT - 3.2, YB + 6.3], [XT - 3.2, YB - 5.9]].map(([x, y]) => new T.Vector3(x, y, 0)); let lo = 5, hi = 400;
     for (let it = 0; it < 28; it++) { const d = (lo + hi) / 2, e = (el * Math.PI) / 180, a = (az * Math.PI) / 180; cam.position.set(tg[0] + d * Math.cos(e) * Math.cos(a), tg[1] + d * Math.sin(e), tg[2] + d * Math.cos(e) * Math.sin(a)); cam.lookAt(...tg); cam.updateMatrixWorld();
-      const ok = pts.every((c) => { const q = c.clone().project(cam); return Math.abs(q.x) < 0.97 && q.y < 0.78 && q.y > -0.95; }); if (ok) hi = d; else lo = d; }
-    S.setView({ tg, az, el, d: hi }, 1); }
-  new ResizeObserver(() => fit()).observe(F.stage);
+      const ok = pts.every((c) => { const q = c.clone().project(cam); return Math.abs(q.x) < 0.87 && q.y < 0.74 && q.y > -0.9; }); if (ok) hi = d; else lo = d; }
+    // The profile already includes the arrows and pivot. A full orbit
+    // would reserve an extra wingspan in this fixed side view.
+    S.setView({ tg, az, el, d: hi, fixedFrame: true }, 1); }
+  const ro = new ResizeObserver(fit); ro.observe(F.stage); F.on(() => ro.disconnect());
   const set = readout(F.ctrl, [["s", "stall speed"], ["c", "cruise"], ["st", "stability"], ["e", "elevator force"]]);
   let cg = 0.4, t0 = null;
   const fsOf = (v) => FS_FWD + v * (FS_AFT - FS_FWD);

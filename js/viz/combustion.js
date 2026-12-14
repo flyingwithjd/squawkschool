@@ -98,17 +98,25 @@ export function mount(host) {
   const M3 = S.P; S.renderer.localClippingEnabled = true;
   // camera: one fixed view for every case (slightly from the front and above the cut), framed to the whole cylinder, valve
   // springs, plugs and crank. Switching Normal / Detonation / Preignition never moves, rescales or reframes it.
-  const VZ = { az: 80, el: 11, fov: 22 }, FIT = [[-8.6, 0, 0], [-8.6, -1.6, 0], [0.35, BR + 2.85, 0], [0.35, -BR - 2.85, 0], [XC + 4.2, 0, -0.7], [XC, 4.2, -0.7], [XC, -4.2, -0.7], [BAR, BR + 1.3, 0], [BAR, -BR - 1.3, 0], [0, 0, -BR - 1.6]];
-  const band = (dur = 1) => { const sr = F.stage.getBoundingClientRect(); if (!sr.height) return; let b = 0; F.stage.querySelectorAll(".corner").forEach((c) => { if (c.textContent.trim()) b = Math.max(b, c.getBoundingClientRect().bottom - sr.top); }); S.setTopBand(b ? b + 4 : 0);
-    const Hh = Math.max(1, sr.height - (+F.stage.dataset.band || 0)); S.setView({ ...fitView(THREE, FIT, VZ, sr.width / Hh, sr.width < 360 ? .54 : sr.width < 520 ? .64 : .77, Math.min(.8, 1-65/Hh)), fixedFrame:true }, typeof dur === "number" ? dur : 1); lab.dirty = performance.now() + (typeof dur === "number" && dur > 1 ? dur + 200 : 400); S.kick(); };
+  const valveEnd = -4.8;
+  const VZ = { az: 80, el: 11, fov: 22 }, FIT = [[valveEnd, 0, 0], [valveEnd, -1.6, 0], [0.35, BR + 2.85, 0], [0.35, -BR - 2.85, 0], [XC + 4.2, 0, -0.7], [XC, 4.2, -0.7], [XC, -4.2, -0.7], [BAR, BR + 1.3, 0], [BAR, -BR - 1.3, 0], [0, 0, -BR - 1.6]];
+  let labelsDirty = true;
+  function band() { const sr = F.stage.getBoundingClientRect(); if (!sr.height) return; let b = 0; F.stage.querySelectorAll(".corner").forEach((c) => { if (c.textContent.trim()) b = Math.max(b, c.getBoundingClientRect().bottom - sr.top); }); S.setTopBand(b ? b + 4 : 0);
+    const {width, height} = S.renderer.domElement.getBoundingClientRect();
+    if (!width || !height) return;
+    labelsDirty = true;
+    S.setView({ ...fitView(THREE, FIT, VZ, width / height, .9, Math.min(.8, 1-65/height)), fixedFrame:true }, 1);
+  }
   const bro = new ResizeObserver(() => band()); bro.observe(F.stage); F.on(() => bro.disconnect());
   // part labels projected from the model into an SVG over the stage
-  const lab = s("svg", { class: "full lab3d", role: "img" }, F.stage); let lg = s("g", {}, lab); lab.dirty = 0;
+  const lab = s("svg", { class: "full lab3d", role: "img" }, F.stage); let lg = s("g", {}, lab);
+  // Project after the camera refit, including the first reduced-motion frame.
+  S.setOverlay(() => { if (labelsDirty) { labels(); labelsDirty = false; } });
   function labels() { const W = F.stage.clientWidth, H = F.stage.clientHeight, ph = W < 520, k = fixed ? "normal" : kind; lab.setAttribute("viewBox", `0 0 ${W} ${H}`); lg.remove(); lg = s("g", {}, lab);
     // a dark halo behind every label keeps it readable where it meets an edge line
     const at = (p, str, o = {}) => { const q = S.project(p); const e = T(lg, Math.max(6, Math.min(W - 6, q.x + (o.dx || 0))), q.y + (o.dy || 0), str, { size: 11.5, anchor: o.anchor || "middle", fill: o.fill || GRAY }); e.setAttribute("stroke", "#000"); e.setAttribute("stroke-width", "4"); e.setAttribute("paint-order", "stroke"); e.setAttribute("stroke-linejoin", "round"); return e; };
     // valve labels sit left of the valve springs (the stem ends), plug labels above the top plug and below the bottom one, clear of the fins
-    at([-8.6, 1.15, 0], ph ? "intake" : "intake valve", { anchor: "end", dx: -7, dy: ph ? -1 : 4 }); at([-8.6, -1.15, 0], ph ? "exhaust" : "exhaust valve", { anchor: "end", dx: -7, dy: ph ? 10 : 4 });
+    at([valveEnd, 1.15, 0], ph ? "intake" : "intake valve", { anchor: "end", dx: -7, dy: ph ? -1 : 4 }); at([valveEnd, -1.15, 0], ph ? "exhaust" : "exhaust valve", { anchor: "end", dx: -7, dy: ph ? 10 : 4 });
     at([PLUGS[0].x, BR + 2.85, 0], ph ? "plug · left mag" : "spark plug · left magneto", { anchor: "start", dx: 12, dy: -19 }); { // bottom label: below the lowest projected fin edge (the fins reach lower on wide screens) and below the plug
       const yb = Math.max(S.project([PLUGS[1].x, -BR - 2.85, 0]).y + 36, H - 12);   // fins reach lower on wide stages, so sit on the stage floor beside the plug tip
       at([PLUGS[1].x, -BR - 2.85, 0], ph ? "plug · right mag" : "spark plug · right magneto", { anchor: "start", dx: 12, dy: Math.min(H - 6, yb) - S.project([PLUGS[1].x, -BR - 2.85, 0]).y }); }
@@ -135,7 +143,7 @@ export function mount(host) {
     hotS.opacity = k === "pre" ? 1 : 0; hotS.set([[PLUGS[1].tip[0] - 0.1, PLUGS[1].tip[1] + 0.05, 0.03], [PLUGS[1].tip[0] + 0.3, PLUGS[1].tip[1] + 0.05, 0.03]]);
     shocks.forEach((sh2, j) => { const r = f > 0.01 ? 0.4 + ((a - KNOCK) * 0.12 + j * 0.7) % 2.4 : 0; sh2.opacity = f > 0.01 ? 0.9 * f : 0; if (f > 0.01) sh2.set(Array.from({ length: 33 }, (_, i) => { const an = (i / 32) * 2 * Math.PI; return [Math.max(domeX(0), Math.min(cx - 0.05, (cx - 0.2) * 0.62 + r * Math.cos(an))), Math.max(-BR + 0.1, Math.min(BR - 0.1, r * Math.sin(an))), 0.04]; })); });
     const dmg = k !== "normal" && a > -10 && a < 40; crownL.opacity = dmg ? 0.95 : 0; crownL.set([[cx + 0.02, BR - 0.1, 0.05], [cx + 0.02, -BR + 0.1, 0.05]]);
-    labels(); S.kick(); }
+    labelsDirty = true; S.kick(); }
   // the flame front in the cut plane: the sphere's edge, kept inside the chamber (roof, crown, bore)
   const fronts = [0, 1, 2].map(() => S.cueLine(49, { width: 2.4, opacity: 0, color: 0xffd27a }));
   const fcol = new THREE.Color();

@@ -77,12 +77,13 @@ function trimWheel(parent, { onchange }) {
 
 export function mount(host, { mode = "primary" } = {}) {
   const F = frame(host, { cls: "tall", corners: { tl: mode === "primary" ? "Primary flight controls" : "Trim and flaps", tr: mode === "primary" ? "Drag the yoke and pedals" : "PHAK 6 · POH 7" } });
-  const S = planeStage(F.stage, { view: mode === "primary" ? "rear" : "tailR", orbit: mode === "primary" });   // trim/flaps keeps its fixed close-ups of the tab and flap
+  // Allow 30 ft of vertical travel at the pivot for a banked wingtip.
+  // On a phone the wingspan sets the distance instead.
+  const primaryView = { tg: [-1.9, 4.35, 0], az: -154, el: 12, d: 85, fov: 20, fitAll: true };
+  const S = planeStage(F.stage, { view: mode === "primary" ? primaryView : "tailR", orbit: mode === "primary" });   // trim/flaps keeps its fixed close-ups of the tab and flap
   let st = { ail: 0, elev: 0, rud: 0 }, att = { pitch: 0, bank: 0, yaw: 0 };
   const cleanup = [];
   if (mode === "primary") {
-    const pv = () => { const r = F.stage.getBoundingClientRect(); return { tg: [-5, 5, 0], az: -150, el: 16, d: r.width < 560 ? 60 : 42 }; };
-    queueMicrotask(() => S.setView(pv(), 1));
     S.highlight(["ailerons", "elevator", "rudder"]);
     // title band above, the 3D view with the cockpit controls right beside it (below it on phones), words band under them
     F.root.classList.add("tf", "pf");

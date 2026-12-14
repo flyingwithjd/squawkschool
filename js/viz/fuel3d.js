@@ -29,10 +29,10 @@ const NOZ = [[4.55, 4.35, -1.05], [5.55, 4.35, -1.05], [4.55, 4.35, 1.05], [5.55
 const TK = (s) => ({ x: 0.2, y: 6.72, z: s * 5.15 });
 export function mount(host, opts = {}) {
   const LIM = !!opts.limits;
-  const F = frame(host, { cls: LIM ? "fuel3d lim capin" : "fuel3d capin", corners: { tl: LIM ? "Fuel limitations · 172S" : "Fuel system · 172S", tr: LIM ? "POH 2, 3" : "C172S POH 7" } });
-  const OV = LIM ? { tg: [0.8, 5.0, 0], az: -14, el: 26, d: 41, fitAll: true } : { tg: [0.6, 4.9, 0], az: -36, el: 30, d: 34, fitAll: true };
+  const F = frame(host, { cls: LIM ? "fuel3d lim capin" : "fuel3d capin", heading: LIM, corners: { tl: LIM ? "Fuel limitations · 172S" : "Fuel system · 172S", tr: LIM ? "POH 2, 3" : "C172S POH 7" } });
+  const OV = { tg: [-2.4, LIM ? 4 : 4.5, 0], az: LIM ? -14 : -33, el: LIM ? 18 : 25, d: 32, fov: 22, fitAll: true };
   const S = planeStage(F.stage, { view: OV, maxFps: 30 }), THREE = S.THREE, G = S.cueGroup;
-  const topY = reserveTitle(F, S);
+  const topY = LIM ? () => 6 : reserveTitle(F, S);
   S.highlight([]); S.setInkOpacity(0.4);
   const xm = (c, op = 0.9) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, depthTest: false, depthWrite: false });
   const xl = (c) => new THREE.LineBasicMaterial({ color: c, transparent: true, depthTest: false });
@@ -74,6 +74,10 @@ export function mount(host, opts = {}) {
   }
   let st = null, last = performance.now(), ph = 0, capK = "";
   function upd() { pickSel.set(sel);
+    if (LIM) {
+      tL.el.textContent = `Left:\n${Math.max(0, qL - UNUSE).toFixed(1)} gal usable`;
+      tR.el.textContent = `Right:\n${Math.max(0, qR - UNUSE).toFixed(1)} gal usable`;
+    }
     st = LIM ? fuelState({ qL, qR, sel, flight, edp, aux, t }) : { feed: sel === "BOTH" ? ["L", "R"] : [sel[0]], run: !shut, warn: null };
     const run = st.run, feeds = (k) => st.feed.includes(k) && (!LIM || (k === "L" ? qL : qR) > UNUSE);
     L.L.on = feeds("L") && run; L.R.on = feeds("R") && run; L.main.on = run; spider.forEach((s) => (s.on = run));
@@ -97,8 +101,14 @@ export function mount(host, opts = {}) {
     const items = [];
     if (step >= 0) { const k = NODES[step][0]; if (tPart.el.textContent !== NODES[step][1]) tPart.el.textContent = NODES[step][1]; tPart.on = true; const at = k === "tank" ? [TK(-1).x, TK(-1).y, TK(-1).z] : k === "noz" ? NOZ[0] : P[k]; items.push({ t: tPart, q: S.project(at) }); tPart.dx = -40; tPart.dy = 46; } else { tPart.on = false; items.push({t: tPart, q: null}); }
     const showT = step <= 0; tL.on = tR.on = showT && (LIM || step === 0);
-    if (LIM) { tL.el.textContent = `Left: ${Math.max(0, qL - UNUSE).toFixed(1)} gal usable`; tR.el.textContent = `Right: ${Math.max(0, qR - UNUSE).toFixed(1)} gal usable`; tL.dx = 10; tL.dy = 50; tR.dx = -10; tR.dy = 50; }
-    items.push({ t: tL, q: S.project([TK(-1).x, TK(-1).y, TK(-1).z - 1.5]) }, { t: tR, q: S.project([TK(1).x, TK(1).y, TK(1).z + 1.5]) });
+    // The readings follow their tanks across the lower margin, leaving
+    // the fuel lines visible even when the two labels need to stack.
+    const mid = F.stage.clientWidth / 2;
+    for (const side of [-1, 1]) {
+      const tank = TK(side), q = S.project([tank.x, tank.y, tank.z + side * 1.5]);
+      const center = LIM ? { x: mid + (q.x - mid) * 1.65, y: F.stage.clientHeight - 27 } : null;
+      items.push({ t: side < 0 ? tL : tR, q, center });
+    }
     TG.place(items, topY());
     return lines.some((o) => o.on) || (LIM && st && st.warn && st.warn[0] === "dry" && t < 30); }, { idle: true });
   upd();
