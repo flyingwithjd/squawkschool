@@ -1,6 +1,6 @@
-# Build notes: Squawk School (formerly Private Pilot Ground School), Stage 1 (v1)
+# Historical build notes for Squawk School
 
-These notes are updated as work goes, so an interruption loses nothing. The times are America/Boise.
+This log records earlier versions. See [the README](README.md) for current features, course structure, verification and release instructions. Earlier counts and references to retired activities are historical.
 
 ## Inventory at resume (2026-10-31, 5:15 PM MDT)
 
@@ -132,7 +132,7 @@ These notes are updated as work goes, so an interruption loses nothing. The time
 ### 2026-10-31, late evening MDT: full 19-lesson ground syllabus (content expansion)
 
 - 2026-11-01 rebase onto b16e75f (trim wheel on the left side, larger; trim wheel overlaid in the stage, elevator floats opposite the tab via one shared animator, cause-effect caption; app.css union-merged; vertical trimWheel, forward = nose down, close-up tab view; trim wheel moves only the tab, opens on the right side, tab tinted; yoke pad elev = -y; flaps flapTo tween + show() `cur` guard; trim tab highlighted alone, viewed from the right via planestage `tailR`): controls/axes/plane3d/planestage kept from main. No yoke, pad or trim-tab view added in this branch (emergflow mentions the trim tab in text only). Trim wording aligned with 962acb3: gl2 Trim text and gl2-05 explanation now say the wheel moves only the tab and the elevator floats the opposite way only in flight from the air load on the tab; emergflow linkage line reworded; new question gl2c-29 (what moves when you roll trim on the ground). New gl2 paragraph "Why tab up means nose-down trim" (PHAK 6 Fig 6-20: tab moves the elevator, not the airplane) and question gl2c-30. Total 1,459 questions. Smoke caught x/gl3 wake viz opened with an invalid mode ("takeoff"); fixed to "dep". Same rule applied app-wide in base.js frame().caption(): caption label and headline are updated in place, so the underline draws on once per visual and no longer replays on slider or chip changes (checked on gl13 compass and gl14 VOR: same element, new text).
-- **Scope:** every content item of a 19-lesson, four-stage Part 141 Appendix B private pilot ground course is now taught: explanation (cited inline, FAA sources only), 3 or more multiple-choice questions, and oral items per lesson. Mapped to FAA-S-ACS-6C. Not tailored to one student or school; no syllabus text copied.
+- The earlier four-stage outline covered 19 ground lessons and included a separate recall activity. The current course uses its own sequence of missions.
 - **Stage 1 (GL1–GL6):** supplements for GL1–GL5 (atmosphere, airports, performance, stall chart, runway factors, DA chart, wind components, reversed command, 91.103) plus coverage batches gl1c–gl5c. GL6 stage check.
 - **Stage 2 (GL7–GL12):** weather theory and services (fronts, pressure measurement, Coriolis, briefings, G-AIRMET/SIGMET/convective SIGMET, FB, prog charts, datalink age), emergencies, airspace (SUA, TFR, MTR, TRSA, LAA), regulations (Parts 1/43/61/71/91/141, NTSB 830, AIM, P/CG, eCFR, ACs, ACS). GL12 stage check.
 - **Stage 3 (GL13–GL18):** flight instruments, navigation, night operations, ADM, aeromedical. GL18 stage check.

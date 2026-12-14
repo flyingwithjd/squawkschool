@@ -1,55 +1,107 @@
-// Kinds of operation: an example operating-limitations placard (tap each line) and a go/no-go check for a planned flight.
-// Pick the flight (day VFR, night VFR, IFR, into known icing) and an inoperative item, and see whether the POH kinds of
-// operation, the required equipment (14 CFR 91.205(b), (c), (d) and the equipment list/KOEL) and 91.213(d) allow it.
-// Facts: a POH Section 2 lists the kinds of operation the airplane is approved for and whether flight into known icing is
-// prohibited; the placard shows the kinds of operation as equipped at certification; approved is not the same as equipped
-// (the equipment for that kind of flight must be installed and working). 91.205(c): position lights at night; 91.205(d):
-// gyroscopic attitude indicator for IFR; 91.205(c)(4): a landing light only if operated for hire; 91.213(d): without an
-// MEL, inoperative equipment not otherwise required must be removed or deactivated and placarded "Inoperative". The placard
-// wording here is an example, not a copy of any airplane's placard.
-import { chips, row } from "./base.js?v=840ed1d49f";
-import { pxScene, T, R, hit, INK, GRAY, DIM, ACC } from "./kit.js?v=840ed1d49f";
-import { COL } from "./dial.js?v=840ed1d49f";
-const LINES = [
-  ["cat", "NORMAL CATEGORY: NO ACROBATIC", "MANEUVERS, INCLUDING SPINS, APPROVED", "Category limits come from Section 2 of your airplane's POH; the placard repeats the key ones."],
-  ["kinds", "KINDS OF OPERATION:", "DAY · NIGHT · VFR · IFR", "What the airplane is approved for. Each kind also needs its required equipment installed and working."],
-  ["ice", "FLIGHT INTO KNOWN ICING", "PROHIBITED", "Most trainers aren't certified for icing. If you meet it anyway, exit the icing conditions at once."],
-];
-const FLIGHT = { day: "Day VFR", night: "Night VFR", ifr: "IFR", ice: "Known icing" };
-const ITEM = { none: "Nothing", land: "Landing light", pos: "Position lights", ai: "Attitude indicator" };
-export function verdict(f, it) {
-  if (f === "ice") return ["Prohibited", "The POH prohibits flight into known icing, whatever ice protection or equipment is installed."];
-  if (it === "pos" && f !== "day") return ["No-go", "Position lights are required at night (91.205(c)). Fly by day instead, or get them fixed first."];
-  if (it === "ai" && f === "ifr") return ["No-go", "IFR requires a gyroscopic attitude indicator (91.205(d)). Fly VFR instead, or get it fixed first."];
-  if (it !== "none") return ["Go, if placarded", "If nothing lists it as required: deactivate or remove it and placard it Inoperative (91.213(d))."];
-  return ["Go", "Approved in the POH, and all the equipment this flight requires is installed and working. Go."];
-}
-export function mount(host) {
-  let fl = "day", it = "none", focus = null;
-  const S = pxScene(host, { cls: "xtall koel", corners: { tl: "Kinds of operation", tr: "POH 2 · 14 CFR 91.205, 91.213" } }, draw);
-  const r0 = row(S.F.ctrl, "Flight"); chips(r0, Object.entries(FLIGHT), fl, (k) => { fl = k || "day"; S.redraw(); }, { label: "Flight" });
-  const r1 = row(S.F.ctrl, "Inoperative"); chips(r1, Object.entries(ITEM), it, (k) => { it = k || "none"; S.redraw(); }, { label: "Inoperative" });
-  function draw(g, W, H, top) {
-    const wide = W >= 600, px = wide ? 28 : 14, pw = Math.min(wide ? W * 0.5 : W - 28, 330), lh = 18, ph0 = 3 * (lh * 2 + 22) + 30, py = wide ? top + Math.max(10, (H - top - ph0) / 2 - 10) : top + 10;
-    R(g, px, py, pw, 3 * (lh * 2 + 22) + 30, { fill: "#141416", stroke: GRAY, sw: 1.4, rx: 4 });
-    T(g, px + pw / 2, py + 20, "OPERATING LIMITATIONS (EXAMPLE)", { size: 11, anchor: "middle", fill: GRAY });
-    LINES.forEach(([k, a, b], i) => { const y = py + 30 + i * (lh * 2 + 22), on = focus === k || (k === "ice" && fl === "ice") || (k === "kinds" && fl !== "ice" && focus == null);
-      const z = R(g, px + 8, y, pw - 16, lh * 2 + 14, { fill: on ? "rgba(255,173,66,.16)" : "transparent", stroke: on ? ACC : "none", sw: 1.2, rx: 4 });
-      const lines = k==="cat" && pw<295 ? ["NORMAL CATEGORY:", "NO ACROBATIC MANEUVERS,", "INCLUDING SPINS, APPROVED"] : [a,b];
-      lines.forEach((text,j)=>T(g,px+16,y+(lines.length===3?12+j*14:18+j*lh),text,{size:11,fill:on?INK:GRAY,weight:600,mono:pw>=295,ls:0}));
-      hit(g, z, a + " " + b, () => { focus = focus === k ? null : k; S.redraw(); }); });
-    // checklist for the planned flight
-    const cx = wide ? px + pw + 28 : px, cy0 = wide ? py + 4 : py + 3 * (lh * 2 + 22) + 58, cw = wide ? W - cx - 20 : W - 28;
-    const ok = (b) => (b ? COL.green : COL.red);
-    const apr = fl !== "ice", req = !(it === "pos" && (fl === "night")) && !(it === "ai" && fl === "ifr");
-    const rows = [["POH kinds of operation", apr ? "approved" : "prohibited", apr],
-      ["Required equipment", { day: "91.205(b)", night: "91.205(b) + (c)", ifr: "91.205(b) + (d)", ice: "—" }[fl], apr],
-      ["Inoperative item", it === "none" ? "none" : !apr ? "—" : req ? "placard it" : "required", it === "none" || req]];
-    T(g, cx, cy0 + 12, FLIGHT[fl].toUpperCase(), { size: 12, fill: ACC, weight: 700 });
-    rows.forEach(([a, b, good], i) => { const y = cy0 + 40 + i * 40; T(g, cx, y, a, { size: 11, fill: GRAY }); T(g, cx, y + 17, b, { size: 13, fill: ok(good), weight: 600 }); });
-    const v = verdict(fl, it), L0 = focus ? LINES.find((l) => l[0] === focus) : null;
-    S.F.caption(L0 ? "Placard" : v[0], L0 ? L0[3] : v[1]);
+// Original comparison exercise. These are selected conditions from the
+// 172S Nav III (GFC 700, vacuum standby) example, POH 2, pp. 2-14 and 2-15.
+// A zero in a single column never decides whether an airplane may depart.
+import { htmlScene } from "./kit.js?v=840ed1d49f";
+import { h } from "../core/util.js?v=840ed1d49f";
+
+const flights = { day:"Day VFR", night:"Night VFR", ifr:"Day IFR", ifrNight:"Night IFR" };
+const equipment = {
+  pos: "Position lights", land: "Landing light", ai: "Standby attitude indicator",
+  strobe: "Strobe system", taxi: "Taxi light", main: "Primary airspeed display",
+};
+
+function required(flight, item, hire) {
+  const ifr = flight === "ifr" || flight === "ifrNight";
+  const night = flight === "night" || flight === "ifrNight";
+  switch (item) {
+    case "pos": return night || ifr;
+    case "land": return night && hire;
+    case "ai": return ifr;
+    case "strobe": case "main": return true;
+    case "taxi": return false;
+    default: throw new Error("Missing training item");
   }
-  S.F.explain(`<p>Tap a placard line. Your airplane's POH Section 2 lists its approved kinds of operation, and its equipment list or KOEL says what each one needs.</p>`);
-  return { destroy: () => S.F.destroy() };
+}
+
+export function verdict(flight, item, hire = false, ice = false) {
+  if (ice || flight === "ice") return ["Prohibited", "This airplane is not approved for flight into known icing. Changing the equipment selection cannot change that limitation."];
+  const needed = required(flight,item,hire);
+  if (needed) {
+    const reason = {
+      pos: flight === "ifr"
+        ? "The day IFR column requires the position lights even in bright daylight. The airplane’s equipment list adds a requirement beyond the usual night lighting rule."
+        : "This column requires position lights. Night VFR equipment includes them, and §91.209 also requires their use from sunset to sunrise here.",
+      land:"For hire at night, the landing light is required by both the equipment list note and §91.205(c)(4).",
+      ai:"The example requires both attitude indicators for IFR. A working primary display cannot stand in for a required standby instrument.",
+      strobe:"This airplane requires the strobe system in every column. Working position lights cannot substitute for that system.",
+      main:"The example requires the primary airspeed indication for every operation. A working standby instrument alone cannot satisfy that entry.",
+    }[item];
+    return ["Required for this flight", reason];
+  }
+  const reason = {
+    pos:"No position lights are listed for day VFR here. Check the actual flight times too. The use rule in §91.209 begins at sunset in the contiguous U.S.",
+    land:"The landing light note applies to flights for hire at night. Check the other requirements and consider how a failed light would affect a landing.",
+    ai:"This example lists no standby attitude requirement for VFR. Find out what failed and whether it affected other instruments.",
+    taxi:"This row has zeros in all four columns. Consider whether you could safely see obstructions or follow the taxi route without the light.",
+  }[item];
+  return ["More checks needed", reason];
+}
+
+export function mount(host, {equipment: link} = {}) {
+  const {F,body}=htmlScene(host,{cls:"koel"});
+  let flight="day";
+  const choice=h("select",{"aria-label":"Inoperative item"},Object.entries(equipment).map(([value,t])=>h("option",{value},t)));
+  const hire=h("input",{type:"checkbox"}), ice=h("input",{type:"checkbox"});
+  const hireLabel=h("label",{},hire,"For hire");
+  const row=h("div",{class:"ko-options"},hireLabel,h("label",{},ice,"Known icing"));
+  const profile=h("div",{class:"ko-flights",role:"group","aria-label":"Select the planned flight"});
+  const output=h("div",{class:"ko-result","aria-live":"polite","aria-atomic":"true"});
+  const cells=Object.entries(flights).map(([key,name])=>{
+    const value=h("b");
+    const button=h("button",{type:"button","data-v":key},h("span",{},name),value);
+    button.onclick=()=>{ flight=key; draw(); };
+    profile.append(button);
+    return {key,name,button,value};
+  });
+  body.append(
+    h("div",{class:"hv-tag"},"172S Nav III · Equipment example"),
+    h("label",{class:"ko-fault"},"Inoperative item",choice),
+    row,
+    h("p",{class:"ko-legend"},"How many must work? Select a flight."),
+    profile,output,
+    h("details",{class:"ko-notes"},
+      h("summary",{},"Read the operating limits"),
+      h("p",{},"The placard in this example allows day and night VFR and IFR when properly equipped. It prohibits flight into known icing. In the normal category, aerobatics including spins are prohibited."),
+      h("p",{},"Compare the airplane’s approved limitations with its equipment list, the actual operation and all other requirements. This example assumes U.S. operations outside Alaska, with day flights entirely between sunrise and sunset.")));
+  const next = link && h("button",{type:"button",class:"btn arrow",onclick:link.open},"Check the other rules");
+  if (next) output.after(next);
+  function draw() {
+    const item=choice.value;
+    hireLabel.hidden=item!=="land";
+    const forHire=item==="land" && hire.checked;
+    for (const {key,name,button,value} of cells) {
+      const count=Number(required(key,item,forHire));
+      value.textContent=String(count);
+      button.setAttribute("aria-pressed",String(flight===key));
+      button.setAttribute("aria-label",name+" · "+count+" required by this entry");
+    }
+    const [title,why]=verdict(flight,item,forHire,ice.checked);
+    const stop=ice.checked || required(flight,item,forHire);
+    output.classList.toggle("ko-stop",stop);
+    output.replaceChildren(h("strong",{},title),h("p",{},why));
+    if (!stop) output.append(h("p",{},"Zero applies to this entry alone. The other requirements still matter."));
+    if (link) {
+      next.hidden=stop;
+      link.case={
+        name:equipment[item]+" · "+flights[flight]+(forHire?" · For hire":""),
+        prohibited:ice.checked,
+        minimum:Number(required(flight,item,forHire)),
+      };
+      link.reset?.();
+    }
+  }
+  for (const input of [choice,hire,ice]) input.onchange=draw;
+  F.explain('Selected requirements for a GFC 700 example with a vacuum standby instrument. Check the approved handbook and supplements for the actual airplane. <span class="src">C172S POH 2 · 14 CFR 91.205, 91.209, 91.213</span>');
+  draw();
+  return { destroy:()=>F.destroy() };
 }

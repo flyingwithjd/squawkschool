@@ -13,7 +13,7 @@ export async function buildIndex() {
   for (const id of ids) { const L = D.LESSONS[id]; const m = await import(R + `data/text/${id}.js`); const xf = R + `data/text/x/${id}.js`; const x = L.textx && fs.existsSync(xf) ? await import(xf) : null;
     const ss = mergeSections(m.default.sections || [], x ? x.default.sections || [] : [], PAGE_ORDER[id]);
     lessons[id] = ss.map((s) => [s.id, String(s.label || "").replace(/\s+/g, " ").trim(), String(s.title || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim()]);
-    ss.forEach((s) => text.push([id + "/" + s.id, [s.title, s.body, s.body2, s.kdr && [s.kdr.k, s.kdr.d, s.kdr.r].join(" ")].join(" ").replace(/<[^>]+>/g, " ").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, a, b) => a + " " + (b || "")).toLowerCase()])); }
+    ss.forEach((s) => text.push([id + "/" + s.id, [s.title, s.first?.text, s.body, s.body2, s.kdr && [s.kdr.k, s.kdr.d, s.kdr.r].join(" ")].join(" ").replace(/<[^>]+>/g, " ").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, a, b) => a + " " + (b || "")).toLowerCase()])); }
   const terms = {}; const rx = (k) => new RegExp("(^|[^a-z0-9])" + k.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(s|es)?([^a-z0-9]|$)");
   for (const k of Object.keys(G).sort()) { const re = rx(k); const hit = text.find(([, t]) => re.test(t)); if (hit) terms[k] = hit[0]; }
   return { lessons, terms }; }

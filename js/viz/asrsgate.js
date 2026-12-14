@@ -23,10 +23,10 @@ export function mount(host) {
     });
     // end node
     const ex = x1 - 8; C(g, ex, cy, 8, { fill: all ? ACC : "none", stroke: all ? ACC : DIM, sw: 2 });
-    const msg = all ? "Penalty waived. The FAA can still find the violation, but no fine or suspension." : broke === 3 ? "Too late for the waiver: it needs a report within 10 days." : broke === 1 ? "No waiver: accidents and crimes are wholly excluded. An accident still goes to the NTSB." : "No waiver for this one. Filing still helps safety and stays confidential.";
+    const msg = all ? "Waiver possible. A violation finding can remain." : broke === 3 ? "Outside this scenario’s 10-day window." : broke === 1 ? "Accidents and crimes are excluded. Check NTSB duties separately." : "A condition for the waiver is missing.";
     let y = cy + (ph ? 92 : 96); wrapT(msg, Math.floor((W - 32) / 7.6)).forEach((t) => { T(g, x0, y, t, { size: 14, fill: all ? ACC : INK, weight: 600, mono: false }); y += 20; });
-    S.F.caption("ASRS report", all ? "Penalty waived" : "No waiver");
-    S.F.explain(`The FAA treats a timely NASA report as a constructive attitude. It won't impose a civil penalty or suspension when the violation was inadvertent, involved no criminal offense, accident or lack of competency, you have no violation found in the previous 5 years, and you filed within 10 days of the event or of when you became aware of it. The FAA can't use the report itself in enforcement. <span class="src">AC 00-46F · 14 CFR 91.25</span>`);
+    S.F.caption("ASRS report", all ? "Waiver possible" : "Condition unmet");
+    S.F.explain(`Assume the pilot knew of the event when it happened, has proof of filing and faces no disqualifying competency action. Change one fact. A report alone cannot guarantee relief. The five-year question concerns a prior FAA violation finding. Accident and criminal information are exceptions to the evidence restriction. <span class="src">AC 00-46F · 14 CFR 91.25</span>`);
   }
   return { destroy() { S.F.destroy(); } };
 }

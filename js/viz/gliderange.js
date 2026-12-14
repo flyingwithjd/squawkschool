@@ -1,0 +1,93 @@
+// Constant sink, horizontal airspeed and wind over flat ground. The
+// arithmetic illustrates drift and range. This isn't a POH glide chart.
+import { h, s } from "../core/util.js?v=840ed1d49f";
+import { frame, chips, slider } from "./base.js?v=840ed1d49f";
+
+const plane=new URL("../../assets/skyhawk-small.png",import.meta.url).href;
+const sink=600, horizontal=72, field=6;
+export function footprint(height,wind) {
+  const minutes=height/sink;
+  const speed=horizontal+wind;
+  const nm=speed*minutes/60, still=horizontal*minutes/60;
+  return {minutes,speed,nm,still,delta:nm-field};
+}
+const decimal=n=>Number(n.toFixed(1)).toString();
+const ft=n=>n.toLocaleString("en-US")+" ft";
+
+export function mount(host) {
+  const F=frame(host,{cls:"glide-range route-lesson",heading:true,
+    corners:{tl:"Glide distance", tr:"Not to scale"}});
+  const chart=s("svg",{class:"full",role:"img"},F.stage);
+  const height=slider(F.ctrl,{label:"Height",min:1200,max:3600,step:300,value:3000,fmt:ft,oninput:update});
+  const wind=chips(F.ctrl,[["-12","Headwind"],["0","Calm"],["12","Tailwind"]],"-12",update,{label:"Wind along the path"});
+  const title=h("h3"), explanation=h("p"), compare=h("p",{class:"assumptions"});
+  F.explainEl.append(h("div",{"aria-live":"polite","aria-atomic":"true"},title,explanation),compare);
+  F.explainEl.style.display="block";
+
+  const gold="#ffc260",ice="#b6d1ee",chalk="#eff4fd";
+  const line=(d,stroke,width=1,dash="")=>s("path",{d,fill:"none",stroke,"stroke-width":width,"stroke-dasharray":dash},chart);
+  const label=(x,y,text,fill=ice,size=13,anchor="middle")=>{
+    s("text",{x,y,fill,"font-family":"var(--mono)","font-size":size,"text-anchor":anchor},chart).textContent=text;
+  };
+  function draw(){
+    const W=F.stage.clientWidth,H=F.stage.clientHeight;
+    if(!W||!H)return;
+    const ftAbove=height.value,w=+wind.value;
+    const {nm,still}=footprint(ftAbove,w);
+    const right=W-16, origin=Math.min(95,Math.max(47,W*.13)), base=H-51;
+    const x=n=>origin+(right-origin)*n/9;
+    const y=a=>base-(base-52)*a/3600;
+    chart.replaceChildren();
+    chart.setAttribute("viewBox",`0 0 ${W} ${H}`);
+    s("rect",{width:W,height:base,fill:"#102033"},chart);
+    s("rect",{y:base,width:W,height:H-base,fill:"#17262a"},chart);
+    for(let tick=0;tick<=9;tick++){
+      line(`M${x(tick)} 0V${base}`,"#82b5dc1c");
+      if(tick%3===0||W>540) {
+        line(`M${x(tick)} ${base}v7`,ice);
+        if(tick!==6)label(x(tick),base+24,String(tick));
+      }
+    }
+    for(let a=600;a<=3600;a+=600)line(`M0 ${y(a)}H${W}`,"#82b5dc1c",1,"4 4");
+    line(`M0 ${base}H${W}`,"#779898");
+    line(`M${x(6)} ${base-33}V${base+7}`,chalk,1.5,"4 3");
+    line(`M${x(6)} ${base}h${(right-origin)/12}`,chalk,5);
+    label(x(6),base+24,W<470?"Field":"6",chalk);
+    label(x(6),base+42,W<470?"6 NM":"Field · 6 NM",ice,12);
+    if(W>=470)label(14,base+24,"NM",ice,13,"start");
+    const sy=y(ftAbove);
+    if(w!==0){
+      line(`M${origin} ${sy}L${x(still)} ${base}`,ice,1.5,"5 5");
+      s("circle",{cx:x(still),cy:base,r:3,fill:ice},chart);
+    }
+    line(`M${origin} ${base}V${sy}`,ice,1.1,"3 4");
+    line(`M${origin} ${sy}L${x(nm)} ${base}`,gold,2.4);
+    s("circle",{cx:x(nm),cy:base,r:5,fill:gold,stroke:"#41372a","stroke-width":1.5},chart);
+    const span=Math.min(origin*1.64,113);
+    s("image",{x:-span/2,y:-span*.166,width:span,height:span*.332,
+      href:plane,transform:`translate(${origin} ${sy}) rotate(4) scale(-1,1)`},chart);
+    label(origin,sy-span*.17-7,ft(ftAbove),gold,W<400?12:14);
+    label(W-14,23,w ? (w>0?"12 kt →":"← 12 kt") : "Calm",ice,14,"end");
+  }
+  function update(){
+    const w=+wind.value, h=height.value;
+    const {minutes,speed,nm,delta}=footprint(h,w);
+    const duration=decimal(minutes)+" min",distance=decimal(nm)+" NM";
+    const difference=decimal(Math.abs(delta));
+    chart.setAttribute("aria-label",`Gliding from ${ft(h)} above the field, ${speed} kt over the ground, ${duration} aloft, ${distance} traveled. The field is 6 NM away.`);
+    height.input.setAttribute("aria-valuetext",ft(h)+" above the field");
+    title.textContent=distance+" · "+duration+" aloft";
+    explanation.textContent=(delta===0?"That reaches the field with no height to spare." :
+      delta<0 ? `That’s ${difference} NM short of the field.` :
+      `That’s ${difference} NM beyond the field in a straight line.`)
+      +" "+(w ? `At ${speed} kt groundspeed, compare the gold path with the dashed calm path.` :
+      "Try a headwind. Does the time aloft change?");
+    compare.textContent="Example only. Horizontal airspeed 72 kt, sink 600 ft/min. Flat terrain, no turns or approach allowance. Use the aircraft’s glide chart and leave margin.";
+    draw();
+  }
+  const observer=new ResizeObserver(draw);
+  observer.observe(F.stage);
+  F.on(()=>observer.disconnect());
+  update();
+  return F;
+}

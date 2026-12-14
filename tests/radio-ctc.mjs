@@ -68,11 +68,11 @@ assert.equal(phrase([h(.95,7,1,3)],[h(.91,7,1,4)]).text,"unable request length")
 // The grader must still reject a wrong digit or omission even if both were
 // plausible recognizer errors. Never use the assigned identifier as a hint.
 const airport=createAirport("KSQR"),weather=randomWeather("KSQR",airport);
-for(const [tail,digit] of [["N575Y","seven"],["N525Y","two"]]){
+for(const [tail,digit] of [["N576Y","seven"],["N526Y","two"]]){
   const callsign=buildCallsign(tail);
   const spec=situations.find(m=>m.id==="radio-intersection").build(callsign,weather).steps.at(-1).evalSpec;
   for(const spoken of ["seven","two"])for(const full of [true,false]){
-    const raw="unable request "+(full?"full ":"")+"length skyhawk five "+spoken+" five yankee";
+    const raw="unable request "+(full?"full ":"")+"length skyhawk five "+spoken+" six yankee";
     const result=evaluateTransmission(raw,spec,{voice:true,airport,callsign,weather});
     assert.equal(result.passed,full && spoken===digit,tail+" "+raw);
   }

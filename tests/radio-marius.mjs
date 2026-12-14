@@ -22,9 +22,9 @@ for(let runway=1;runway<=36;runway++){
   const phrase="runway "+speakRunway(runway+"R")+", cleared to land";
   assert.equal(controller(phrase,"tower").length,1);
 }
-controller("Skyhawk five seven five Yankee, hold position, give way to the fuel truck","ground");
+controller("Skyhawk five seven six Yankee, hold position, give way to the fuel truck","ground");
 controller("Contact Squawk Tower one one eight point one","approach");
 controller("Radar service terminated, squawk VFR, frequency change approved","departure");
-const pilot=voiceParts("Traffic in sight, Skyhawk Five Seven Five Yankee.","pilot");
+const pilot=voiceParts("Traffic in sight, Skyhawk Five Seven Six Yankee.","pilot");
 assert.ok(pilot?.length && pilot.every(id=>!clips.has(id)));
 console.log(clips.size,"Marius files and all runway combinations verified");

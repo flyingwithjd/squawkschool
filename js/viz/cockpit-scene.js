@@ -1,8 +1,11 @@
+import { hoverPointer } from "./part-preview.js?v=840ed1d49f";
 import * as T from "three";
+import {wireFocus} from "./wire-focus.js?v=840ed1d49f";
+import {GOLD,IVORY,selectedInk,previewInk} from "./wire-palette.js?v=840ed1d49f";
 import {buildPlane} from "./c172-model.js?v=840ed1d49f";
 import {airframePose,exteriorCamera,exteriorFov,exteriorPivot} from "../core/skyhawk.js?v=840ed1d49f";
-import {atPoint,bays,paintPanel,W,H} from "./flightdeck.js?v=840ed1d49f";
-import {glassView,glassHit,glassSelection} from "./glass-deck.js?v=840ed1d49f";
+import {atPoint,bays,paintPanel,panelWire,W,H} from "./flightdeck.js?v=840ed1d49f";
+import {glassView,glassTarget,glassSelection} from "./glass-deck.js?v=840ed1d49f";
 import {finishPanel} from "./flow-panel.js?v=840ed1d49f";
 import {columns,wheelY,grips,hub,wheelPath,drawWheels,flatWheelPath} from "./yoke.js?v=840ed1d49f";
 const V=(x,y,z=0)=>new T.Vector3(x,y,z);
@@ -68,7 +71,7 @@ function deck(scene,tex){
     for(const k of knobs)k.visible=!s.glass;
     for(const w of wheels){
       w.rotation.z=-s.roll*.011;w.position.z=77+s.pitch*.29;w.visible=show;
-      for(const child of w.children)if(child.isMesh&&child.children[0])child.children[0].material.color.setHex(highlight?amber:0x55677b);
+      for(const child of w.children)if(child.isMesh&&child.children[0])child.children[0].material.color.setHex(highlight??0x55677b);
     }
     throttle.position.z=s.opening!=null?48-s.opening*4:3+(2350-s.throttle)*.019;
     mixture.position.z=3+(100-s.mixture)*.29;
@@ -121,10 +124,13 @@ export function createDeck(host,select,move,turn,procedure=null){
   const panel=renderer?deck(scene,tex):null;
   if(renderer)scenery(scene);
   const ray=new T.Raycaster();
-  let width=1,height=1,box=null,frame=0,state,selected,bay,air,angle=-2.42,hidden=false,drag;
+  let width=1,height=1,box=null,frame=0,state,selected,bay,air,angle=2.42,hidden=false,drag;
   const reduce=matchMedia("(prefers-reduced-motion: reduce)");
   let curr=null,dirty=true,pose=null,last=0,travel=null;
   const attitude=new T.Group(),orbit=new T.PerspectiveCamera(exteriorFov,1,1,500);
+  const resolution=new T.Vector2(1,1);
+  const surfaces={yoke:["ailerons","elevator"],trim:["trimtab"],flaps:["flaps"]};
+  let hover=null,wire=null,outsideKey=null;
   const showWheels=()=>procedure?procedure.wheels():bay==="all"||selected==="yoke";
   function draw(){
     frame=0;
@@ -139,11 +145,17 @@ export function createDeck(host,select,move,turn,procedure=null){
     if(!state.glass&&host.dataset.drill==="mags"&&width<690&&bay==="engine"){
       cx=744;cy=150;w=230;h=224;
     }
+    const wheelInk=procedure?null:hover?.part==="yoke"?IVORY:selected==="yoke"?GOLD:null;
     if(dirty&&!outside){
-      paintPanel(ctx,state,procedure||state.glass?null:selected);
+      paintPanel(ctx,state);
       if(procedure||state.glass)finishPanel(ctx,state);
-      if(!procedure&&state.glass)glassSelection(ctx,state,selected);
-      if(!renderer&&showWheels())drawWheels(ctx,state,selected==="yoke");
+      if(!procedure){
+        const outline=(key,ink)=>state.glass?glassSelection(ctx,state,key,ink):panelWire(ctx,key,ink);
+        if(selected!==hover?.part||hover?.rect)outline(selected,selectedInk);
+        if(hover?.rect)panelWire(ctx,hover.part,previewInk,hover.rect,hover.radius);
+        else if(hover)outline(hover.part,previewInk);
+      }
+      if(!renderer&&showWheels())drawWheels(ctx,state,wheelInk===IVORY?previewInk:wheelInk===GOLD?selectedInk:null);
       tex.needsUpdate=true;dirty=false;
     }
     const dest=[cx,cy,Math.max(w,h*width/height),bay==="all"&&!procedure?1:0];
@@ -171,13 +183,19 @@ export function createDeck(host,select,move,turn,procedure=null){
     }
     if(outside){
       if(!air){
-        air=buildPlane(T,{exteriorOnly:true});
+        air=buildPlane(T,{exteriorOnly:true,focusControls:true});
+        wire=wireFocus(air,air.ink,{},resolution,request);
         attitude.position.set(...exteriorPivot);
         air.root.position.sub(attitude.position);
         attitude.add(air.root);airScene.add(attitude);
         const grid=new T.GridHelper(90,22,0x3f5268,0x213148);
         grid.position.y=-3;airScene.add(grid);
       }
+      if(selected!==outsideKey){
+        wire.select(surfaces[selected]||[],outsideKey===null?700:250);
+        outsideKey=selected;
+      }
+      if(wire.update(t))request();
       const {distance:d,rise}=exteriorCamera(orbit.aspect);
       orbit.position.set(-4+Math.cos(angle)*d,4+rise,Math.sin(angle)*d);orbit.lookAt(-4,4,0);
       const goal=airframePose(state,-.52);
@@ -208,7 +226,7 @@ export function createDeck(host,select,move,turn,procedure=null){
       shown={...state,throttle:state.throttle+travel.throttle*remaining,mixture:state.mixture+travel.mixture*remaining};
       request();
     }else travel=null;
-    panel.set(shown,showWheels(),selected==="yoke");
+    panel.set(shown,showWheels(),wheelInk);
     renderer.render(scene,camera);align();
   }
   function request(){if(!frame&&!hidden)frame=requestAnimationFrame(draw)}
@@ -218,10 +236,13 @@ export function createDeck(host,select,move,turn,procedure=null){
     for(const c of [camera,orbit]){c.aspect=width/height;c.updateProjectionMatrix()}
     if(renderer){renderer.setPixelRatio(ratio);renderer.setSize(width,height,false)}
     else{view.width=width*ratio;view.height=height*ratio}
+    resolution.set(view.width,view.height);
+    wire?.resize();
+    clearPreview();
     box=null;request();
   });
   ro.observe(host);
-  const io=new IntersectionObserver(([e])=>{hidden=!e.isIntersecting;if(!hidden)request()});io.observe(host);
+  const io=new IntersectionObserver(([e])=>{hidden=!e.isIntersecting;if(!hidden)request();else clearPreview()});io.observe(host);
   function hit(e){
     const rect=view.getBoundingClientRect(),u=(e.clientX-rect.left)/rect.width,v=(e.clientY-rect.top)/rect.height;
     function target(x,y){
@@ -230,7 +251,8 @@ export function createDeck(host,select,move,turn,procedure=null){
       if(!state.glass&&x>=850&&x<902&&y>223&&y<268)return "mhz";
       if(x>=35&&x<=145&&y>=459&&y<=494)return x<72?"R":x<108?"L":"BOTH";
       if(x>=1054&&x<=1146&&y>=465&&y<577)return "flap"+Math.floor((y-465)/28)*10;
-      const key=state.glass?glassHit(state,x,y):atPoint(x,y);
+      if(state.glass)return glassTarget(state,x,y);
+      const key=atPoint(x,y);
       return key==="yoke"?null:key;
     }
     if(!renderer)return target(curr[0]+(u-.5)*curr[2],curr[1]+(v-.5)*curr[2]*height/width);
@@ -238,15 +260,34 @@ export function createDeck(host,select,move,turn,procedure=null){
     for(const {object,uv} of ray.intersectObjects(scene.children,true)){
       if(!object.isMesh)continue;
       // Raycaster also intersects children of hidden knobs and wheels.
-      if(object.parent?.visible===false)continue;
+      if(!object.visible||object.parent?.visible===false)continue;
       if(object.userData.key)return object.userData.key;
       if(object===panel.panel)return target(uv.x*W,(1-uv.y)*H);
     }
   }
+  const keyOf=target=>target?.key??target;
+  function setPreview(target){
+    const key=keyOf(target);
+    const part=!key?null:key==="mhz"||key==="flip"?"com":
+      ["R","L","BOTH"].includes(key)?"ignition":key.startsWith("flap")?"flaps":key;
+    if((hover?.part??null)===part&&hover?.rect===target?.rect)return;
+    hover=part?{part,rect:target?.rect,radius:target?.radius}:null;
+    if(part)view.dataset.hoverPart=part;
+    else delete view.dataset.hoverPart;
+    dirty=true;
+    request();
+  }
+  const clearPreview=()=>setPreview(null);
+  if(!procedure){
+    view.onpointerleave=clearPreview;
+    window.addEventListener("blur",clearPreview);
+    window.addEventListener("scroll",clearPreview,{passive:true,capture:true});
+  }
   view.onpointerdown=e=>{
     if(procedure&&bay!=="outside")return;
     if(e.button!==0||!curr||!e.isPrimary)return;
-    const key=bay==="outside"?bay:hit(e);
+    clearPreview();
+    const key=bay==="outside"?bay:keyOf(hit(e));
     if(!key)return;
     drag={key,x:e.clientX,y:e.clientY,angle,state,changed:false};
     view.setPointerCapture(e.pointerId);
@@ -255,7 +296,8 @@ export function createDeck(host,select,move,turn,procedure=null){
     if(procedure&&bay!=="outside")return;
     if(!e.isPrimary)return;
     if(!drag){
-      if(e.pointerType==="mouse"&&curr&&bay!=="outside")view.style.cursor=hit(e)?"pointer":"default";
+      if(!procedure&&hoverPointer(e)&&!e.buttons&&curr&&!box&&bay!=="outside")setPreview(hit(e));
+      else clearPreview();
       return;
     }
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
@@ -268,16 +310,17 @@ export function createDeck(host,select,move,turn,procedure=null){
       if(turn(control,drag.state,dx))drag=null;
     }
   };
-  view.onpointercancel=()=>{drag=null};
+  view.onpointercancel=view.onlostpointercapture=()=>{drag=null;clearPreview()};
   view.onpointerup=e=>{
     if(!e.isPrimary)return;
-    if(drag&&!drag.changed&&drag.key!=="outside"&&hit(e)===drag.key)select(drag.key);
+    if(drag&&!drag.changed&&drag.key!=="outside"&&keyOf(hit(e))===drag.key)select(drag.key);
     drag=null;
   };
   return {webgl:!!renderer,
     update(s,key,next){
       if(curr&&(next!==bay||state.glass!==s.glass||state.single!==s.single))box=bay==="outside"||state.glass!==s.glass?null:{from:curr,until:performance.now()+420};
       if(next!==bay)pose=null;
+      if(hover&&(next!==bay||state.glass!==s.glass||state.single!==s.single||selected!==key))clearPreview();
       if(renderer&&s.starting&&!s.practicing&&state?.starting&&s.glass===state.glass&&!reduce.matches&&
         (s.throttle!==state.throttle||s.mixture!==state.mixture)){
         travel={throttle:state.throttle-s.throttle,mixture:state.mixture-s.mixture,until:performance.now()+260};
@@ -287,6 +330,8 @@ export function createDeck(host,select,move,turn,procedure=null){
       request();
     },
     destroy(){
+      window.removeEventListener("blur",clearPreview);
+      window.removeEventListener("scroll",clearPreview,true);
       cancelAnimationFrame(frame);io.disconnect();ro.disconnect();dispose(scene);dispose(airScene);tex.dispose();
       renderer?.dispose();renderer?.forceContextLoss();view.remove();face.width=face.height=0;
     }};

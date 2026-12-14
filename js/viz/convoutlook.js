@@ -26,7 +26,7 @@ export function mount(host) {
     K.forEach((q) => { const on = q[0] === sel; const e = P(gg, path(q[5]), { fill: q[4], stroke: on ? "#FFFFFF" : "rgba(0,0,0,.55)", w: on ? 3 : 1, op: 1 }); e.setAttribute("fill-opacity", on ? 0.95 : 0.55); hit(gg, e, `${q[2]}: ${q[3]}`, () => { sel = q[0]; S.redraw(); }); });
     R(g, ox, oy, 100 * k, 60 * k, { stroke: "rgba(242,241,236,.25)", sw: 1 });
     // ring numbers along a ray to the upper left, between each boundary and the next
-    K.forEach((q, i) => { const r0 = q[5], r1 = i < K.length - 1 ? K[i + 1][5] : 0, a = 1.15, rr = rad((r0 + r1) / 2, a); const [x, y] = m(CX + Math.cos(a) * rr * 1.5, CY + Math.sin(a) * rr);
+    K.forEach((q, i) => { const r0 = q[5], r1 = i < K.length - 1 ? K[i + 1][5] : 0, a = i%2===0 ? 1.69 : .73, rr = rad((r0 + r1) / 2, a); const [x, y] = m(CX + Math.cos(a) * rr * 1.5, CY + Math.sin(a) * rr);
       const t = T(g, x, y + 4, q[1], { size: 12, weight: 700, fill: "#0a0a0a", anchor: "middle" }); t.style.pointerEvents = "none"; });
     // route
     const A = [6, 52], B = [96, 6]; let worst = -1; for (let s = 0; s <= 80; s++) { const x = A[0] + (B[0] - A[0]) * s / 80, y = A[1] + (B[1] - A[1]) * s / 80; K.forEach((q, i) => { if (inside(x, y, q[5]) && i > worst) worst = i; }); }

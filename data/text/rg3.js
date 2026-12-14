@@ -12,6 +12,7 @@ export default {
       kdr: { k: "Preflight action.", d: "Gather the information for the flight.", r: "Departing without key information.", codes: ["PA.I.C.K1", "PA.II.A.K4", "PA.II.A.R3"] } },
     { id: "fuel", label: "Fuel · 14 CFR 91.151", title: "Fuel requirements and reserves",
       body: `<p>Day VFR: enough fuel to reach your first point of intended landing, then fly 30 more minutes at normal cruise. At night: 45 minutes. Wind and forecast weather count. These are legal minimums. <span class="src">14 CFR 91.151</span></p>`,
+      viz: { type: "worked", opts: { example: "rg3/fuel" } },
       kdr: { k: "Fuel requirements.", d: "Plan fuel with reserves.", r: "Fuel exhaustion.", codes: ["PA.I.F.K2a", "PA.II.A.R2"] } },
     { id: "alc", label: "Alcohol · 14 CFR 91.17", title: "Alcohol and drugs (8 hours)",
       body: `<p>No acting as a crewmember within 8 hours of drinking alcohol, while under the influence, at 0.04 or more, or while using any drug that affects your faculties. Don't carry a passenger who appears intoxicated, except in an emergency. <span class="src">14 CFR 91.17</span></p>
@@ -20,10 +21,9 @@ export default {
     { id: "alt", label: "Minimum altitudes · 14 CFR 91.119", title: "Minimum safe altitudes",
       body: `<p>Anywhere: high enough to make an emergency landing without undue hazard if the engine quits. Over congested areas: 1,000 ft above the highest obstacle within 2,000 ft. Elsewhere: 500 ft above the surface; over open water or sparsely populated areas, no closer than 500 ft to any person, vessel, vehicle or structure. Takeoff and landing are excepted. <span class="src">14 CFR 91.119</span></p>`,
       kdr: { k: "Minimum safe altitudes.", d: "Plan altitudes that leave a place to land.", r: "Low-altitude maneuvering.", codes: ["PA.IX.B.R1", "PA.IX.B.R5"] } },
-    { id: "scn", label: "Scenarios · ACS", title: "Scenarios: what would you do?",
-      body: `<p>Two made-up situations, each with two decisions. Pick what you would do, then read why. There's often more than one safe answer; the card shows the best one and the reasons. <span class="src">FAA-S-ACS-6C · PHAK 2</span></p>`,
+    { id: "scn", label: "Flight decisions", title: "Check the clock and the records",
+      body: `<p>Decide whether the fuel plan and maintenance records support the trip.</p>`,
       viz: { type: "scenario", opts: { set: "rg3" } },
-      body2: `<p>Talk each one through out loud, then ask your CFI to run a version at your own airport, with your airplane's POH numbers.</p>`,
       kdr: { k: "Equipment and fuel decisions.", d: "Apply 91.151, 91.207 and 91.413.", r: "Low fuel and overdue checks.", codes: ["PA.I.D.R6", "PA.VI.A.R3", "PA.II.B.R2", "PA.II.A.R2"] } },
   ],
 };

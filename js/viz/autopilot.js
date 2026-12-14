@@ -16,7 +16,7 @@ const tw = (v, t, s) => (Math.abs(t - v) <= s ? t : v + Math.sign(t - v) * s);
 const STEPS = [["grasp", "Grasp wheel"], ["disc", "Hold A/P DISC"], ["trim", "Trim by hand"], ["cb", "Pull AP breaker"], ["rel", "Release DISC"]];
 const SAY = {
   grasp: ["Wheel in hand", "Good: fly the airplane first. Now press and hold the autopilot disconnect for the whole recovery."],
-  disc: ["Disconnect held", "Holding the disconnect stops the trim motor. Now retrim by hand to take the pressure off the wheel."],
+  disc: ["Disconnect held", "Holding the disconnect stops the trim motor. Now retrim by hand to take the pressure off the yoke."],
   trim: ["Retrimmed", "The nose is back where you want it. Pull the autopilot circuit breaker so the trim can't run again."],
   cb: ["Breaker out", "The autopilot and its electric trim have no power now. You can let go of the disconnect button."],
   rel: ["Recovered", "Hand-fly from here. Don't re-engage the autopilot until the malfunction has been found and fixed."],

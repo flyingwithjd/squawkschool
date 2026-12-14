@@ -45,7 +45,7 @@ export function mount(host) {
     const wide = W >= 600, d = dOf(m, alt), z = zone(d, alt, m), pw = power(d); if (d + OFF[1] < 0) peaked = true; if (m >= 95) peaked = false;
     const base = 2450 - alt * 0.015, rpm = pw ? base - (1 - pw) * 900 : 0, egtV = (x) => 0.85 + dEgt(x) / 600;
     // chart: EGT (yellow) and RPM (blue) against the mixture setting, full rich at left, idle cutoff at right
-    const cx0 = wide ? 50 : 44, cx1 = wide ? W * 0.6 : W - 18, cy0 = top + 26, cy1 = wide ? H - 34 : top + (H - top) * 0.5;
+    const cx0 = wide ? 50 : 44, cx1 = wide ? W * 0.6 : W - 18, cy0 = top + 26, cy1 = wide ? H - 34 : top + (H - top) * 0.45;
     const mlo = Math.max(0, mFor(QUIT, alt) - 12), X = (mm) => cx0 + ((100 - Math.max(mm, mlo)) / (100 - mlo)) * (cx1 - cx0), YE = (e) => cy0 + 14 + (-e / 320) * (cy1 - cy0 - 28), YR = (r) => cy1 - 10 - ((r - (base - 700)) / 760) * (cy1 - cy0 - 34);
     R(g, cx0, cy0, cx1 - cx0, cy1 - cy0, { fill: "#0d0d10", stroke: "rgba(242,241,236,.14)", sw: 1, rx: 6 });
     for (let k = 1; k < 4; k++) L(g, cx0 + 1, cy0 + ((cy1 - cy0) * k) / 4, cx1 - 1, cy0 + ((cy1 - cy0) * k) / 4, { stroke: "rgba(242,241,236,.06)", w: 1 });
@@ -59,7 +59,9 @@ export function mount(host) {
     L(g, X(mp), cy0, X(mp), cy1, { stroke: z === "peak" ? INK : DIM, w: 1, dash: "3 4" }); L(g, X(mr), cy0, X(mr), cy1, { stroke: z === "rec" ? INK : DIM, w: 1, dash: "3 4" });
     T(g, X(mp) + 4, cy0 - 8, "peak EGT", { size: 11, fill: z === "peak" ? INK : GRAY }); T(g, X(mr) - 4, cy0 - 8, "50 °F rich", { size: 11, anchor: "end", fill: z === "rec" ? INK : GRAY });
     T(g, cx0, cy1 + 16, "◂ rich", { size: 11, fill: DIM }); T(g, cx1, cy1 + 16, "lean ▸", { size: 11, anchor: "end", fill: DIM });
-    const d0 = dOf(100, alt); T(g, cx0 + 8, YE(dEgt(d0)) - 9, "EGT", { size: 11, fill: COL.yellow, weight: 600 }); T(g, cx0 + 8, YR(base - (1 - power(d0)) * 900) + 17, "RPM", { size: 11, fill: ACC, weight: 600 });
+    // Separate the two curves' keys from their crossing point at full rich.
+    T(g, cx0-11, cy0+16, "EGT", { size:11, anchor:"end", fill:COL.yellow, weight:600 });
+    T(g, cx0-11, cy0+36, "RPM", { size:11, anchor:"end", fill:ACC, weight:600 });
     // where you are now: a cursor line and two glowing points
     L(g, X(m), cy0 + 2, X(m), cy1 - 2, { stroke: pw ? "rgba(242,241,236,.35)" : COL.red, w: pw ? 1.2 : 2 });
     if (pw) { C(g, X(m), YE(Math.max(-320, dEgt(d))), 10, { fill: "rgba(217,178,58,.22)" }); C(g, X(m), YE(Math.max(-320, dEgt(d))), 5.5, { fill: COL.yellow, stroke: INK, sw: 1.4 });

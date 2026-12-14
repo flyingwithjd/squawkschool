@@ -52,7 +52,7 @@ function pedalsCtl(parent, { onmove }) {
 // Vertical trim wheel, like the 172S: roll it forward (up) for nose down, back (down) for nose up. It stays where you leave it.
 function trimWheel(parent, { onchange }) {
   const W = 64, H = 170, sx = 16, sw = 32, sy = 22, sh = H - 44;
-  const box = h("div", { class: "pad trimwheel", role: "slider", tabindex: "0", "aria-label": "Trim wheel", "aria-valuemin": "-1", "aria-valuemax": "1", "aria-valuenow": "0" });
+  const box = h("div", { class: "pad trimwheel", role: "slider", tabindex: "0", "aria-label": "Trim wheel", "aria-orientation": "vertical", "aria-valuemin": "-1", "aria-valuemax": "1", "aria-valuenow": "0" });
   const sv = s("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", height: "100%" }, box);
   const txt = (y, t) => { const e = s("text", { x: W / 2, y, "text-anchor": "middle", fill: "rgba(242,241,236,.55)", "font-size": 10, "font-family": "IBM Plex Mono, monospace", "letter-spacing": ".08em" }, sv); e.textContent = t; };
   txt(12, "NOSE DN"); txt(H - 4, "NOSE UP");
@@ -61,14 +61,18 @@ function trimWheel(parent, { onchange }) {
   const g = s("g", { "clip-path": `url(#${clipId})` }, sv); const ridges = [];
   for (let i = -1; i <= Math.ceil(126 / 9) + 1; i++) ridges.push(s("line", { x1: sx + 5, x2: sx + sw - 5, y1: 0, y2: 0, stroke: "rgba(242,241,236,.35)", "stroke-width": 1.5 }, g));
   const idx = s("line", { x1: sx - 6, x2: sx + sw + 6, y1: 0, y2: 0, stroke: "#ffad42", "stroke-width": 3, "stroke-linecap": "round" }, sv);
-  let v = 0, drag = false, y0 = 0, v0 = 0;
-  const draw = () => { const off = (((v * 60) % 9) + 9) % 9; ridges.forEach((r, i) => { const y = sy + (i - 1) * 9 + off; r.setAttribute("y1", y); r.setAttribute("y2", y); }); const iy = sy + sh / 2 + v * (sh / 2 - 8); idx.setAttribute("y1", iy); idx.setAttribute("y2", iy); box.setAttribute("aria-valuenow", v.toFixed(2)); };
+  let v = 0, drag = false, y0 = 0, v0 = 0, travel = 1;
+  const draw = () => { const off = (((v * 60) % 9) + 9) % 9; ridges.forEach((r, i) => { const y = sy + (i - 1) * 9 + off; r.setAttribute("y1", y); r.setAttribute("y2", y); }); const iy = sy + sh / 2 + v * (sh / 2 - 8); idx.setAttribute("y1", iy); idx.setAttribute("y2", iy); box.setAttribute("aria-valuenow", v.toFixed(2));
+    box.setAttribute("aria-valuetext", v ? Math.round(Math.abs(v)*100)+"% nose "+(v>0?"up":"down") : "Centered"); };
   const set = (nv) => { v = clamp(Math.round(nv * 20) / 20, -1, 1); draw(); onchange(v); };   // v>0 = rolled back (down) = nose-up trim (trim>0)
-  box.addEventListener("pointerdown", (e) => { e.stopPropagation(); drag = true; box.setPointerCapture(e.pointerId); y0 = e.clientY; v0 = v; });
-  box.addEventListener("pointermove", (e) => { if (drag) set(v0 + (e.clientY - y0) / (sh / 2)); });
+  box.addEventListener("pointerdown", (e) => { e.stopPropagation(); drag = true; box.setPointerCapture(e.pointerId); y0 = e.clientY; v0 = v;
+    // Use the rendered track length, including the SVG's letterboxing.
+    const r=sv.getBoundingClientRect();
+    travel=Math.max(1,(sh/2-8)*Math.min(r.width/W,r.height/H)); });
+  box.addEventListener("pointermove", (e) => { if (drag) set(v0 + (e.clientY - y0) / travel); });
   const up = () => (drag = false); box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
-  box.addEventListener("keydown", (e) => { const m = { ArrowUp: -0.1, ArrowDown: 0.1 }[e.key]; if (m) { e.preventDefault(); set(v + m); } if (e.key === "0") set(0); });
-  parent.append(box); draw(); return { set };
+  box.addEventListener("keydown", (e) => { const m = { ArrowUp: -0.1, ArrowDown: 0.1 }[e.key]; if (m) { e.preventDefault(); set(v + m); } if (e.key === "0" || e.key === "Home") { e.preventDefault(); set(0); } });
+  parent.append(box); draw(); return { set, box };
 }
 
 export function mount(host, { mode = "primary" } = {}) {
@@ -86,11 +90,11 @@ export function mount(host, { mode = "primary" } = {}) {
     const body = h("div", { class: "pf-body" }), col = h("div", { class: "pf-ctl" });
     F.root.insertBefore(title, F.stage); F.root.insertBefore(body, F.stage); body.append(col, F.stage); body.after(chain); if (S.viewCtl) F.stage.after(S.viewCtl.el);   // the View slider stays right under the picture (see .pf-body > .viewctl)
     const words = () => { const p = []; if (Math.abs(st.ail) > 0.15) p.push(`Right aileron ${st.ail > 0 ? "up" : "down"}, left ${st.ail > 0 ? "down" : "up"}: roll ${st.ail > 0 ? "right" : "left"}`); if (Math.abs(st.elev) > 0.15) p.push(`Elevator ${st.elev < 0 ? "up" : "down"}: nose ${st.elev < 0 ? "up" : "down"}`); if (Math.abs(st.rud) > 0.15) p.push(`Rudder ${st.rud > 0 ? "right" : "left"}: nose yaws ${st.rud > 0 ? "right" : "left"}`); return p; };
-    let lastTint = "", lastWords = "";   // amber fill on whichever surfaces are deflected
+    let lastFocus = "", lastWords = "";   // focus on whichever surfaces are deflected
     let upd = () => { S.pose({ ail: st.ail * 28, elev: st.elev * 28, rud: st.rud * 28, steer: -st.rud * 10 }); const acts = [[Math.abs(st.ail), st.ail > 0 ? "roll right" : "roll left"], [Math.abs(st.elev), st.elev < 0 ? "pitch up" : "pitch down"], [Math.abs(st.rud), st.rud > 0 ? "yaw right" : "yaw left"]].filter((a) => a[0] > 0.15).sort((p, q) => q[0] - p[0]).slice(0, 2).map((a) => a[1]);
       const big = acts.length ? (acts.join(" + ")).replace(/^./, (c) => c.toUpperCase()) : "Hands off";
       if (title.textContent !== big) title.textContent = big; const wd = words().join(" · ") || "Drag the yoke or press a pedal."; if (wd !== lastWords) { lastWords = wd; chain.textContent = wd; }
-      const tn = [Math.abs(st.ail) > 0.15 && "ailerons", Math.abs(st.elev) > 0.15 && "elevator", Math.abs(st.rud) > 0.15 && "rudder"].filter(Boolean).join(); if (tn !== lastTint) { lastTint = tn; S.tint(tn ? tn.split(",") : []); } };
+      const tn = [Math.abs(st.ail) > 0.15 && "ailerons", Math.abs(st.elev) > 0.15 && "elevator", Math.abs(st.rud) > 0.15 && "rudder"].filter(Boolean).join(); if (tn !== lastFocus) { lastFocus = tn; S.focus(tn ? tn.split(",") : ["ailerons","elevator","rudder"], 155); } };
     F.explain("Turn the yoke left or right to roll. Pull it toward you (drag down) for nose up, push it (drag up) for nose down. Push the left pedal for left yaw, the right pedal for right yaw. Keyboard: focus a control and use the arrow keys; 0 centers it. <span class=\"src\">PHAK Ch 6, flight controls. Surface movement exaggerated for clarity.</span>");
     const yoke = yokeCtl(col, { onmove: (x, y) => { st.ail = x; st.elev = -y; upd(); } });
     const ped = pedalsCtl(col, { onmove: (x) => { st.rud = x; upd(); } });

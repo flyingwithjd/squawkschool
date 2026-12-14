@@ -1,20 +1,57 @@
 // Mastery, readiness and blind-spot analytics, all derived from per-item SRS state.
 import { get, isBlind, nextReviewAt, level, isDue, recentAcc, readyW, blindIds, DAY } from "./srs.js?v=840ed1d49f";
 import { LESSONS, QUESTIONS, TOPICS, ORDER, item, lessonItems, secKey } from "../../data/index.js?v=840ed1d49f";
+import { REVISIT, PREVIOUS_PAGES } from "../../data/path.js?v=840ed1d49f";
+import PI from "../../data/pageindex.js?v=840ed1d49f";
 import { S, migrate } from "./store.js?v=840ed1d49f";
 export const allIds = () => Object.keys(QUESTIONS);
 // ---------- Pages reached: a learner is only ever asked about a page they have opened ----------
-// A page is reached once it is opened in its lesson (lessons[id].read, kept since the first version) or, for progress saved
+// A page is reached once the student finishes it in the lesson (lessons[id].read, kept since the first version) or, for progress saved
 // before this rule existed, granted once by the migration below (S().reach["lesson/sec"] = time).
 export function reachedSet() { const s = S(), out = new Set(Object.keys(s.reach || {}));
   for (const [lid, ls] of Object.entries(s.lessons || {})) for (const sec of (ls && ls.read) || []) out.add(lid + "/" + sec);
   return out; }
-export function isReached(id, R = reachedSet()) { const k = secKey(QUESTIONS[id]); return !!k && R.has(k); }
+export function isReached(id, R = reachedSet()) {
+  const k = secKey(QUESTIONS[id]);
+  if (!k) return false;
+  if (R.has(k)) return true;
+  // Existing learners keep the exact review they scheduled. This never
+  // marks its new teaching page read or exposes other questions on it.
+  const old = PREVIOUS_PAGES[id];
+  return !!old && R.has(old) && !!get(id)?.n;
+}
 export function onlyReached(ids, R = reachedSet()) { return ids.filter((id) => isReached(id, R)); }
+// A historical page count or a visit to a wrap-up cannot tell us which
+// pages are still missing after a course revision or an import.
+export function readingProgress(id, state = S()) {
+  const pages = PI.lessons[id] || [];
+  const saved = state.lessons[id]?.read;
+  const read = new Set(Array.isArray(saved) ? saved : []);
+  const gap = pages.findIndex(([key]) => !read.has(key));
+  return {
+    pages: pages.length,
+    read: pages.filter(([key]) => read.has(key)).length,
+    gap,
+    done: pages.length > 0 && gap < 0
+  };
+}
 // Older progress: every page behind a question already answered, and every page of a lesson already finished, counts as reached.
-migrate((s) => { if (s.reachInit) return; s.reach ||= {}; const now = Date.now(); const give = (q) => { const k = secKey(q); if (k && !s.reach[k]) s.reach[k] = now; };
+migrate((s) => {
+  if (s.reachInit) return;
+  s.reach ||= {};
+  const now = Date.now();
+  const give = q => {
+    const k = PREVIOUS_PAGES[q.id] || secKey(q);
+    if (k && !s.reach[k]) s.reach[k] = now;
+  };
   for (const [id, it] of Object.entries(s.items || {})) if (it && it.n && QUESTIONS[id]) give(QUESTIONS[id]);
-  for (const [lid, ls] of Object.entries(s.lessons || {})) if (ls && ls.total && (ls.read || []).length >= ls.total) for (const id of lessonItems(lid)) give(QUESTIONS[id]);
+  // Early exports used different page IDs. Preserve access to the questions
+  // in those completed units, separately from which current pages need reading.
+  for (const [lid, ls] of Object.entries(s.lessons || {})) {
+    if (LESSONS[lid] && ls?.total && Array.isArray(ls.read) && new Set(ls.read).size >= ls.total) {
+      for (const id of lessonItems(lid)) give(QUESTIONS[id]);
+    }
+  }
   s.reachInit = 1; });
 // Readiness counts known items. Coverage counts every question attempted.
 // `over` counts open blind spots that were missed while marked Certain.
@@ -41,8 +78,13 @@ export function classify(t, st = stats(t.ids)) {
 }
 export function dueIds(now = Date.now()) { const R = reachedSet(); return allIds().filter((id) => isDue(get(id), now) && isReached(id, R)).sort((a, b) => get(a).due - get(b).due); }
 export const nextDue = () => nextReviewAt(onlyReached(allIds()));
-export function lessonDone(id) { const L = LESSONS[id]; const ls = S().lessons[id]; return !!(ls && L && (ls.fin || (ls.total && ls.read && ls.read.length >= ls.total))); }
-// The next lesson whose pages are not all read. Practicing a read lesson's questions is offered separately (Now: "Practice … Knowledge Check").
+export const lessonDone = id => readingProgress(id).done;
+// The home page recommends the first unread unit. Inside a lesson, a
+// student following a later stage can keep going in sequence.
+export function followingLesson(id) {
+  const i = ORDER.indexOf(id);
+  return i < 0 ? null : ORDER[i + 1] || null;
+}
 export function nextLesson() { for (const id of ORDER) { if (LESSONS[id] && !lessonDone(id)) return id; } return null; }
 export function weakest(k = 3) {
   return topicList().map((t) => { const st = stats(t.ids); return { t, st, c: classify(t, st) }; }).filter((x) => x.st.seen && ["weak", "over", "fading", "building"].includes(x.c))
@@ -52,6 +94,15 @@ export function weakest(k = 3) {
 // Open blind spots that exist in the question bank, Certain misses first. `ready` = only those whose 12-hour wait is over.
 export function blindList({ ready = false, now = Date.now() } = {}) { const R = reachedSet();
   return blindIds().filter((id) => item(id) && isReached(id, R) && (!ready || !get(id) || get(id).due <= now)); }
+// Small reviews work the same way on the dashboard and on the missed
+// lessons page. Recheck eligibility on every continuation (including when
+// another tab has just submitted an answer). Never pad with a new item.
+export const REVIEW_SIZE = 5;
+export function reviewSet({blindOnly=false, seen=new Set(), now=Date.now()} = {}) {
+  const priority = blindList({ready:true, now});
+  const ids = blindOnly ? priority : [...new Set([...priority, ...dueIds(now)])];
+  return ids.filter(id => !seen.has(id)).slice(0, REVIEW_SIZE);
+}
 // Build a study queue: due first (most overdue), then a few new ones, with up to `blindMax` ready blind spots from
 // anywhere in the course spread through it. Nothing in `exclude` (already answered this sitting) is ever repeated, and
 // nothing from a page the learner hasn't reached is ever asked.
@@ -78,14 +129,35 @@ export { item };
 // ---------- Stage progress (Now and Course) ----------
 // Every unit whose stage is n (module units take their parent's stage), so Stage 1 counts all 26 of its units.
 export function stageUnits(n) { return Object.keys(LESSONS).filter((id) => (LESSONS[id].stage || 1) === n); }
-export const stageQIds = (n) => [...new Set(stageUnits(n).flatMap((id) => lessonItems(id, { deep: false })))];
-// "Practiced": at least one question answered, or every page read. Opening a page of a later unit does not count.
-const startedL = (id) => { const ls = (S().lessons || {})[id]; return lessonItems(id, { deep: false }).some((q) => { const it = get(q); return it && it.n; }) || !!(ls && ls.total && (ls.read || []).length >= ls.total); };
+// A question keeps its schedule when its primary practice home changes.
+// Give later applications (e.g. gyro failures in the instrument mission)
+// one primary practice home. Preserve the original home of an item already
+// answered before this route was introduced, including imported saves.
+const later = new Map(Object.entries(REVISIT).flatMap(([unit, ids]) => ids.map(id => [id, unit])));
+migrate(s => {
+  if (s.practiceKept) return;
+  s.practiceKept = Object.fromEntries([...later.keys()].filter(id => s.items?.[id]?.n).map(id => [id, true]));
+});
+export function practiceHome(id) {
+  return (!S().practiceKept?.[id] && later.get(id)) || QUESTIONS[id]?.lesson;
+}
+export function stageQIds(n) {
+  const units = new Set(stageUnits(n));
+  return allIds().filter(id => units.has(practiceHome(id)));
+}
+function startedL(id) {
+  return lessonDone(id) || lessonItems(id, { deep: false }).some(q => get(q)?.n);
+}
 // Known = latest answer was correct and Certain (full readiness credit).
 export const isKnown = (id) => !isBlind(id) && readyW(get(id)) === 1;
-// lessonsDone/lessonsTotal, answered/mastered/total over the whole stage, and studiedReadiness: readiness only over the
-// questions of units you've started (null before any). Readiness itself is unchanged (stats()).
-export function stageProgress(n) { const units = stageUnits(n); const ids = stageQIds(n); const studied = [...new Set(units.filter(startedL).flatMap((id) => lessonItems(id, { deep: false })))];
+// A full-bank score counts each item once. An early voluntary attempt
+// on a later application counts without unlocking the rest of that unit.
+export function stageProgress(n) {
+  // The final review recaps all stages, including the earlier missions.
+  const units = n == null ? ORDER : stageUnits(n);
+  const ids = n == null ? allIds() : stageQIds(n);
+  const started = new Set(units.filter(startedL));
+  const studied = ids.filter(id => started.has(practiceHome(id)) || get(id)?.n);
   let answered = 0, mastered = 0; for (const id of ids) { const it = get(id); if (it && it.n) answered++; if (isKnown(id)) mastered++; }
   const studiedStats = stats(studied);
   return { lessonsDone: units.filter((id) => lessonDone(id)).length, lessonsTotal: units.length, studiedReadiness: studied.length ? studiedStats.readiness : null, studiedTotal: studied.length, studiedKnown: studiedStats.known,

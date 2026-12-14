@@ -1,47 +1,128 @@
-// "Airworthy today?" (GL1 "papers"): pick a situation and the record list shows which line fails, in red, with the rule,
-// and the verdict flips between "Records say go" and "Grounded" (or "No-go until fixed" where the rule is narrower).
-// The use toggle matters only for the 100-hour line (required for hire or instruction, not for private use).
-// Sources: 14 CFR 91.203(a), 91.207(c),(d),(f), 91.215, 91.409(a),(b), 91.413; AFH Ch 2.
+// Compare the same record under two uses. Every case is a domestic day-VFR
+// cross-country in a normally registered, standard-category light trainer.
+// All unlisted items are assumed current. This is a reading exercise.
 import { htmlScene } from "./kit.js?v=840ed1d49f";
-import { chips } from "./base.js?v=840ed1d49f";
 import { h } from "../core/util.js?v=840ed1d49f";
-const MO = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const lastDay = (y, m) => new Date(y, m + 1, 0).getDate();
-// months ago each item was done (battery: months until the replace-by date), hours since the 100-hour, papers on board
-const BASE = { ann: 4, hun: 64, xpd: 9, elt: 7, bat: 14, reg: true };
-const SCEN = { ok: {}, ann: { ann: 13 }, hun: { hun: 104 }, xpd: { xpd: 25 }, bat: { bat: -1 }, reg: { reg: false } };
+
+const airplane = new URL("../../assets/skyhawk-side.png", import.meta.url).href;
+const trainingDate = "Feb 29, 2028"; // Deliberate end-of-month edge, independent of the device clock.
+const names = {
+  ann:"Annual inspection", time:"Time since inspection", xp:"Transponder test",
+  elt:"ELT inspection", cell:"ELT transmitter use", reg:"Registration"
+};
+const entries = {
+  ann:["Nov 8, 2027", "A November 2027 annual runs through November 30, 2028.", "91.409(a)"],
+  time:["64 hours", "64 hours since the last annual or 100-hour inspection leaves room for today’s lesson.", "91.409(b)"],
+  xp:["Jun 9, 2026", "The transponder test is good through June 30, 2028. Count 24 calendar months.", "91.413"],
+  elt:["Nov 8, 2027", "The ELT inspection runs through November 30, 2028. Count 12 calendar months.", "91.207(d)"],
+  cell:["18 min total", "18 minutes is within the one-hour use limit. The battery life limit is a separate check.", "91.207(c)"],
+  reg:["On board · exp. 2031", "The current registration matches the airplane and is on board.", "91.203(a)"]
+};
+const records = [
+  {
+    keys:["ann","time","xp","elt"], key:"time", value:"104 hours", title:"Who supplies the airplane?",
+    context:"Compare the time since the most recent annual or 100-hour inspection.",
+    miss:"The school provides both the airplane and paid instruction. The 100-hour limit applies. Extra time to reach an inspection site cannot be used for this lesson.",
+    pass:"You supply your own airplane and hire only the instructor. This lesson alone does not trigger the 100-hour rule. The annual still applies."
+  },
+  {
+    keys:["reg","time","ann","elt"], key:"ann", value:"Feb 2, 2027", title:"When does the annual expire?",
+    context:"The mechanic signed on February 2 of last year. Use calendar months.",
+    pass:"Through today. Twelve calendar months take that February inspection through the last day of February 2028, a leap year. Tomorrow would be too late."
+  },
+  {
+    keys:["xp","ann","time","elt"], key:"ann", value:"Jan 26, 2027", title:"Two different inspection clocks",
+    context:"A mechanic completed a 100-hour inspection 12 flight hours ago.", override:{time:"12 hours"},
+    miss:"The annual expired January 31, 2028. A 100-hour inspection cannot renew it. An annual can satisfy the 100-hour requirement."
+  },
+  {
+    keys:["ann","cell","elt","time"], key:"cell", value:"42 min + 23 min", title:"Add the activations",
+    context:"Two activations since the last battery change. This trip takes us 80 NM from home.",
+    miss:"65 minutes is more than one cumulative hour. The ELT battery needs replacement or recharging as applicable. Its inspection date is a separate check."
+  },
+  {
+    keys:["ann","time","elt","xp"], key:"xp", value:"Jan 31, 2026", title:"Into Class C",
+    context:"Your planned route enters Class C and requires the transponder. No deviation has been authorized.",
+    miss:"The 24-calendar-month test ran out January 31, 2028. You cannot use this transponder on the planned flight until the required check is complete.", ref:"91.413, 91.215"
+  },
+  {
+    keys:["reg","xp","ann","time"], key:"reg", value:"At the office", title:"A document left behind",
+    context:"The aircraft is registered, but the certificate is at the office. You have no valid temporary authority.",
+    miss:"Registration is current but the document is missing from the airplane. Get the current certificate on board before departure."
+  },
+  {
+    keys:["time","xp","elt","ann"], key:"elt", value:"Jan 5, 2027", title:"Battery or transmitter?",
+    context:"The battery was replaced last month. This flight goes 80 NM from home.",
+    miss:"The 12-calendar-month ELT inspection expired January 31. A change of battery alone does not satisfy the ELT inspection."
+  }
+];
+export function recordCase(index, owner) {
+  const file = records[index];
+  const issue = file.miss && !(file.pass && owner) ? file.key : null;
+  const rows = file.keys.map(key => ({
+    key, name:names[key], value:key === file.key ? file.value : (file.override?.[key] || entries[key][0]),
+    feedback:key === file.key ? (issue ? file.miss : file.pass) : entries[key][1],
+    ref:key === file.key && file.ref || entries[key][2]
+  }));
+  return { issue, rows, title:file.title, context:file.context };
+}
+
 export function mount(host) {
-  const now = new Date(), Y = now.getFullYear(), M = now.getMonth();
-  const mo = (k) => { const i = Y * 12 + M + k; return [Math.floor(i / 12), ((i % 12) + 12) % 12]; };
-  const fmt = ([y, m]) => `${MO[m]} ${y}`, end = ([y, m]) => `${MO[m]} ${lastDay(y, m)}, ${y}`;
-  let scen = "ok", hire = true;
-  const { F, body } = htmlScene(host, { cls: "airworthy ctrl-top" }); F.root.insertBefore(F.ctrl, F.stage);   // chips on top: the list below can never push them
-  chips(F.ctrl, [["ok", "All current"], ["ann", "Annual expired"], ["hun", "100-hour over"], ["xpd", "Transponder overdue"], ["bat", "ELT battery due"], ["reg", "No registration"]], scen, (v) => { scen = v; draw(); }, { label: "Situation" });
-  const use = chips(F.ctrl, [["hire", "For hire / instruction"], ["own", "Private use"]], "hire", (v) => { hire = v === "hire"; draw(); }, { label: "How the airplane is used" });
-  F.ctrl.append(h("p", { class: "aw-hint" }, "Pick a situation. Use type matters only for the 100-hour."));
-  body.append(h("div", { class: "hv-tag" }, `Records on ${MO[M]} ${now.getDate()}, ${Y}`));
-  const out = h("div", { class: "hv-out aw-out", "aria-live": "polite" }); body.append(out);
-  const list = h("div", { class: "aw-list" }); body.append(list); const els = {};
-  [["ann", "Annual"], ["hun", "100-hour"], ["xpd", "Transponder"], ["elt", "ELT inspection"], ["bat", "ELT battery"], ["reg", "Papers · ARROW"]].forEach(([k, t]) => {
-    const sm = h("small", {}, ""), badge = h("span", { class: "aw-badge" }, ""), row = h("div", { class: "aw-row" }, h("div", { class: "aw-txt" }, h("b", {}, t), sm), badge); list.append(row); els[k] = { row, sm, badge }; });
-  const set = (k, st, txt) => { const e = els[k]; e.sm.textContent = txt; e.badge.textContent = st === "bad" ? "FAIL" : st === "na" ? "N/A" : "OK"; e.badge.className = "aw-badge " + (st === "bad" ? "no" : st === "na" ? "na" : "go"); e.row.classList.toggle("bad", st === "bad"); };
-  function draw() { const v = { ...BASE, ...SCEN[scen] }; let verdict = null;
-    const cal = (k, n, label, rule, why) => { const thru = mo(-v[k] + n); if (v[k] <= n) { set(k, "ok", `Good through ${end(thru)}`); return; }
-      set(k, "bad", `Ran out ${end(thru)}`); verdict = verdict || why(end(thru)); };
-    cal("ann", 12, "Annual", "91.409(a)", (d) => ["Grounded", `The annual ran out ${d}. Grounded until an annual is signed off. <span class="src">14 CFR 91.409(a)</span>`]);
-    if (!hire) set("hun", "na", "Not required for private use");
-    else if (v.hun <= 100) set("hun", "ok", `${v.hun} h since · ${100 - v.hun} h left`);
-    else { set("hun", "bad", `${v.hun} h since · over by ${v.hun - 100} h`); verdict = verdict || ["Grounded", `Flown for hire or instruction and 4 h past the 100-hour. The only flight allowed is to the inspection (up to 10 h over). <span class="src">14 CFR 91.409(b)</span>`]; }
-    cal("xpd", 24, "Transponder check", "91.413", (d) => ["No-go until fixed", `The transponder check ran out ${d}. No transponder use until it is tested, so no flying where one is required. <span class="src">14 CFR 91.413, 91.215</span>`]);
-    cal("elt", 12, "ELT inspection", "91.207(d)", () => ["Grounded", ""]);
-    if (v.bat >= 0) set("bat", "ok", `Replace by ${end(mo(v.bat))}`);
-    else { const d = end(mo(v.bat)); set("bat", "bad", `Replace-by date passed ${d}`); verdict = verdict || ["No-go until fixed", `The ELT battery was due for replacement by ${d}. Replace it first. Local training within 50 NM is one narrow exception; ask your school. <span class="src">14 CFR 91.207(c), (f)</span>`]; }
-    if (v.reg) set("reg", "ok", "ARROW: all on board (radio license only if international)");
-    else { set("reg", "bad", "R missing: no registration certificate"); verdict = verdict || ["Grounded", `The registration certificate (or the temporary copy of the application) must be on board. <span class="src">14 CFR 91.203(a), 47.31(c)</span>`]; }
-    out.innerHTML = verdict ? `<h4 class="aw-verdict no">${verdict[0]}</h4><p>${verdict[1]}</p>`
-      : `<h4 class="aw-verdict acc">Records say go</h4><p>${scen === "hun" && !hire ? "Flown privately, the 100-hour doesn't apply. " : ""}Next: your walkaround, then yourself with <a href="#/lesson/ad1/0">IMSAFE</a>. <span class="src">14 CFR 91.7 · AFH Ch 2</span></p>`;
+  const { F, body } = htmlScene(host, { cls:"airworthy" });
+  let index = 0, owner = false, showComparison = false;
+  const tag = (text) => h("span", {class:"aw-meta"}, text);
+  const prompt = h("div",{class:"aw-stem"}), list = h("div",{class:"aw-sheet",role:"group","aria-label":"Check the four entries"});
+  const note = h("div",{class:"aw-note","aria-live":"polite","aria-atomic":"true"});
+  const counter = tag("");
+  const arrow = (glyph,label,delta) => h("button",{type:"button","aria-label":label,onclick(){
+    index = (index + delta + records.length) % records.length;
+    showComparison = false;
+    draw();
+  }},glyph);
+  const flip = h("div",{class:"aw-pager"},arrow("←","Previous record",-1),counter,arrow("→","Next record",1));
+  const switches = ["School trainer", "Your airplane"].map((label,i) =>
+    h("button",{type:"button",onclick(){ if (owner !== !!i) { owner=!!i; draw(); } }},label));
+  const booking = h("div",{class:"aw-booking",role:"group","aria-label":"Who provides the airplane?"}, switches);
+  const trip = h("section",{class:"aw-trip"},h("div",{class:"aw-banner"}, tag("C172S · Sample log"),
+    h("img",{src:airplane,alt:"",width:300,height:100})),booking,prompt);
+  const recordsPanel = h("div",{class:"aw-check"},tag("Which entry, if any, stops this flight?"), list,note);
+  body.append(h("div",{class:"aw-top"},h("div",{},tag(trainingDate),h("h3",{},"Check the records")),flip),
+    h("div",{class:"aw-columns"},trip,recordsPanel));
+  function draw() {
+    const file = recordCase(index,owner);
+    counter.textContent = `${index+1} / ${records.length}`;
+    switches.forEach((btn,i)=>btn.setAttribute("aria-pressed",String(owner === !!i)));
+    prompt.replaceChildren(h("p",{},owner ? "You own the airplane and pay an instructor for a one-hour lesson." : "The school provides the airplane and instructor for a one-hour paid lesson."),
+      h("p",{},file.context));
+    const picks = [...file.rows,{key:"clear",name:"All four check out"}];
+    function check(chosen, comparison = false) {
+      const correct = chosen.key === (file.issue || "clear");
+      const cited = chosen.key === "clear" ? file.rows.find(r=>r.key === (file.issue || records[index].key)) : chosen;
+      const reveal = correct || chosen.key === "clear";
+      if (index === 0 && reveal) showComparison = true;
+      const title = comparison ? (owner ? "Your airplane passes this check." : "The school lesson has to wait.") :
+        correct ? (file.issue ? "Good catch. Stop here." : "These entries check out.") :
+        reveal ? `Check the ${cited.name.toLowerCase()}.` : "That entry checks out.";
+      Array.from(list.children).forEach((btn,i)=>{
+        const key=picks[i].key;
+        btn.setAttribute("aria-pressed",String(btn.dataset.key===chosen.key));
+        btn.classList.toggle("is-issue",reveal && key === file.issue);
+        btn.classList.toggle("is-clear",key===chosen.key && correct && !file.issue);
+      });
+      note.className="aw-note answered";
+      note.replaceChildren(h("strong",{},title),h("p",{},cited.feedback),
+        h("span",{class:"src"},`14 CFR ${cited.ref}`),
+        h("p",{class:"aw-try"},reveal ? (index===0 ? "Switch who provides the airplane to compare." : "Use the arrows to try another log.") : "Try another entry, or choose all four."));
+    }
+    list.replaceChildren(...picks.map((row)=>h("button",{type:"button",class:"aw-entry","data-key":row.key,"aria-pressed":"false",onclick:()=>check(row)},
+      h("span",{},row.name),row.value ? h("b",{},row.value) : null)));
+    if (showComparison) {
+      check(picks.find(r=>r.key === (file.issue || "clear")), true);
+      return;
+    }
+    note.className="aw-note";
+    note.replaceChildren(h("strong",{},file.title),h("p",{},"Assume all other checks are current. This exercise covers four entries only."));
   }
   draw();
-  F.explain("Calendar months run to the end of the month: an annual done any day in March is good through the end of March next year. Airworthiness directives and inoperative equipment (91.417, 91.213) are checked too; your school's status sheet lists them.");
-  return { destroy() { F.destroy(); } };
+  return {destroy(){ F.destroy(); }};
 }

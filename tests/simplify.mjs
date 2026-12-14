@@ -1,10 +1,10 @@
 // The simplified student experience: minimal Now page, no study plan or goals, all practice tools open from the start,
 // Find a Lesson without stage buttons, End session away from Next (two taps), calm blind-spots page, FAA-style test Done + history.
 // Usage: node tests/simplify.mjs [SHOTDIR]
-import { createRequire } from "module"; import { seedProgress } from "/workspace/p1/seed.mjs";
-const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
-const BASE = process.env.SBASE || "http://localhost:8765/index.html"; const shots = process.argv[2];
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+import { createRequire } from "module"; import { seedProgress } from "./study-fixture.mjs";
+const { chromium } = createRequire(import.meta.url)("playwright-core");
+const BASE = process.env.SBASE || "http://127.0.0.1:8765/index.html"; const shots = process.argv[2];
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 let bad = 0; const ok = (c, m) => { console.log((c ? "   ok   " : "   FAIL ") + m); if (!c) bad++; };
 const mk = async () => { const ctx = await b.newContext({ viewport: { width: 744, height: 1133 }, hasTouch: true }); const pg = await ctx.newPage(); const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
   await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} }); return { ctx, pg, errs }; };
@@ -13,7 +13,7 @@ const BAN = /study plan|test date|minutes a day|min a day|daily goal|goal settin
 // ---- new user
 { const { ctx, pg, errs } = await mk(); await pg.goto(BASE + "#/"); await pg.waitForSelector("#begin"); await pg.waitForTimeout(700);
   let t = await text(pg); ok(!BAN.test(t), "new-user home mentions none of the removed things"); ok(!(await pg.$("#due-card, #plan-card, .today-card, .sod")), "no due / plan / today cards on home");
-  ok(await pg.evaluate(() => [...document.querySelectorAll("main a.btn, main button")].filter((e) => e.offsetParent).length) <= 3, "home has at most 3 buttons");
+  ok(await pg.evaluate(() => [...document.querySelectorAll("main a.btn, main button:not(.study-info)")].filter((e) => e.offsetParent).length) <= 3, "home has at most 3 buttons");
   if (shots) await pg.screenshot({ path: shots + "/home-new.png" });
   await pg.goto(BASE + "#/tools"); await pg.waitForTimeout(700); t = await text(pg);
   ok(/FAA-style/i.test(t) && /#\/ktest/.test(await pg.locator("#ktest-tile").getAttribute("href") || ""), "Tools: FAA-style test is open before the first lesson");
@@ -21,7 +21,7 @@ const BAN = /study plan|test date|minutes a day|min a day|daily goal|goal settin
   ok((await pg.locator("#tools-practice a[href='#/sim']").count()) === 1, "Tools: stage checks is in Test yourself");
   ok((await pg.locator("#tools-practice a[href='#/figures']").count()) === 1, "Tools: figure practice is in Test yourself");
   ok((await pg.locator("#tools-practice a[href='#/today']").count()) === 1, "Tools: quick practice is in Test yourself");
-  ok((await pg.locator("#tools-practice a[href='#/oral']").count()) === 1, "Tools: oral is in Test yourself");
+  ok((await pg.locator("#tools-practice a[href='#/oral']").count()) === 0, "Tools omits retired exam prompts");
   ok((await pg.locator("#tools-practice a[href='#/presolo']").count()) === 1, "Tools: pre-solo is in Test yourself");
   ok((await pg.locator("#tools-practice a[href='#/scenario']").count()) === 1, "Tools: scenario is in Test yourself");
   ok((await pg.locator("#tools-proc a[href='#/procedures']").count()) >= 1, "Tools: Procedures section links to the hub");
@@ -33,10 +33,16 @@ const BAN = /study plan|test date|minutes a day|min a day|daily goal|goal settin
   await pg.goto(BASE + "#/check/s1/written"); await pg.waitForTimeout(700); t = await text(pg);
   ok(/40 questions/i.test(t) && !/No questions yet|Finish a lesson first/i.test(t) && (await pg.locator("button", { hasText: /^Begin$/ }).count()) > 0, "new user can start a full Stage 1 written check");
   await pg.goto(BASE + "#/ktest"); await pg.waitForTimeout(700); ok(/60 questions/i.test(await text(pg)) && (await pg.locator("button", { hasText: /Begin the test/ }).count()) > 0, "#/ktest is open before the first lesson");
-  await pg.goto(BASE + "#/course"); await pg.waitForTimeout(700); ok((await pg.locator("main a.btn").filter({ hasText: /Pre-solo/i }).count()) > 0, "Find a Lesson: Pre-solo written is available");
-  ok((await pg.locator("#cf-stage").count()) === 0 && (await pg.locator(".finder .chip").count()) > 3, "Find a Lesson: subject buttons only");
-  const hdrs = await pg.evaluate(() => [...document.querySelectorAll("main .list-head .label, main h2, main h3")].map((e) => e.textContent.trim()).filter((s) => /^Stage \d/.test(s)));
-  ok(hdrs.length >= 4, "Find a Lesson: lessons grouped under Stage headers: " + hdrs.join(" | "));
+  await pg.goto(BASE + "#/course");
+  await pg.locator(".study-options summary").click();
+  ok(await pg.locator(".study-options a[href='#/presolo']").isVisible(), "Course offers optional pre-solo review");
+  ok(await pg.locator("#cf-subj option").count() > 3, "Course has a compact subject selector");
+  const stages = pg.locator(".course-jump button");
+  ok(await stages.count() === 4, "Three stages plus a review");
+  for (let i = 0; i < 4; i++) {
+    await stages.nth(i).click();
+    ok(await pg.locator("#stage-" + (i+1)).isVisible() && await pg.locator(".course-stage:visible").count() === 1, "Only the selected stage opens");
+  }
   if (shots) await pg.screenshot({ path: shots + "/course.png" });
   await pg.goto(BASE + "#/map"); await pg.waitForTimeout(700); t = await text(pg); ok(!BAN.test(t) && !/Never seen/i.test(t), "Blind spots page for a new user shows no unseen list"); if (shots) await pg.screenshot({ path: shots + "/map-new.png" });
   await pg.goto(BASE + "#/settings"); await pg.waitForTimeout(700); ok(!BAN.test(await text(pg)), "Settings: no study time, test date or goals");
@@ -45,8 +51,8 @@ const BAN = /study plan|test date|minutes a day|min a day|daily goal|goal settin
 { const { ctx, pg, errs } = await mk(); await seedProgress(pg, BASE, { lessons: ["gl1"], answers: 16, miss: 3, kt: true });
   await pg.goto(BASE + "#/"); await pg.waitForSelector("#next-step"); await pg.waitForTimeout(700); let t = await text(pg);
   ok(!BAN.test(t), "home with progress mentions none of the removed things"); ok(!!(await pg.$("#ready-card")) && !!(await pg.$("#blind-card")), "home: readiness + blind spots cards");
-  ok(/Practice test: 78%/.test(t), "home: last practice test shown in the readiness card: " + (t.match(/Practice test[^\n]*/) || [""])[0]);
-  ok(await pg.evaluate(() => [...document.querySelectorAll("main a.btn, main button")].filter((e) => e.offsetParent).length) <= 4, "home with progress: at most 4 buttons");
+  ok(/Last practice test · 78%/.test(t), "home: last practice test shown in the readiness card: " + (t.match(/Last practice test[^\n]*/) || [""])[0]);
+  ok(await pg.evaluate(() => [...document.querySelectorAll("main a.btn, main button:not(.study-info)")].filter((e) => e.offsetParent && !e.closest("details:not([open])")).length) <= 4, "home with progress: at most 4 visible actions outside help");
   if (shots) await pg.screenshot({ path: shots + "/home-progress.png" });
   await pg.goto(BASE + "#/tools"); await pg.waitForTimeout(700); t = await text(pg); ok(/FAA-style/i.test(t) && /Figure practice/i.test(t), "Tools: tests still appear after a finished lesson");
   ok((await pg.locator("#ktest-tile").getAttribute("href")) === "#/ktest", "Tools: unlocked FAA-style tile goes to the test");

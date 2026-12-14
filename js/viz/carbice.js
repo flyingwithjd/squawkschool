@@ -77,11 +77,23 @@ export function mount(host) {
   let viewDur = 1, focusSet = null, labUntil = 0;
   const bro = new ResizeObserver(band); bro.observe(F.stage); F.on(() => bro.disconnect());
   function labels() { const W = F.stage.clientWidth, H = F.stage.clientHeight; lab.setAttribute("viewBox", `0 0 ${W} ${H}`); lg.remove(); lg = s("g", {}, lab); const fi = eng === "fi", rk = risk(oat, rh), ph = W < 520;
-    const at = (p, str, o = {}) => { const q = S.project(p); T(lg, Math.max(6, Math.min(W - 6, q.x + (o.dx || 0))), q.y + (o.dy || 0), str, { size: 12.2, anchor: o.anchor || "middle", fill: o.fill || GRAY }); };
+    const at = (p, str, o = {}) => {
+      const q = S.project(p), anchor = o.anchor || "middle";
+      // Clamp the whole monospaced label. Clamping its attachment point
+      // still lets the last few words run off a narrow phone.
+      const width = Math.min(W - 12, str.length * 7.7);
+      const before = anchor === "start" ? 0 : anchor === "end" ? width : width / 2;
+      const x = Math.max(6 + before, Math.min(W - 6 - (width - before), q.x + (o.dx || 0)));
+      const y = Math.max(14, Math.min(H - 12, q.y + (o.dy || 0)));
+      const text = T(lg, x, y, str, { size:12, anchor, fill:o.fill || GRAY });
+      text.setAttribute("stroke", "#0d1521");
+      text.setAttribute("stroke-width", "3");
+      text.setAttribute("paint-order", "stroke");
+    };
     if (!fi) { at([0, R0 + WT, 0], ph ? "venturi: up to 70 °F colder" : "venturi: up to 70 °F colder", { dy: -12, fill: rk ? COL.cyan : GRAY });
       at([X0, 0, 0], heat ? "heated air" : `air ${oat} °F`, { dy: -10, anchor: "start", dx: -4, fill: heat ? WARM : INK });
-      at([(BOWL.x0 + BOWL.x1) / 2, BOWL.y1, 0], "float bowl", { dy: 16 }); if (ph) at([NZX, LEVEL + 0.45, 0], "nozzle", { anchor: "start", dx: 5, dy: 4, fill: FUEL_T }); else at([NZX + 0.14, (BOWL.y0 + LEVEL) / 2 + 0.05, 0], "fuel nozzle", { anchor: "start", dx: 8, dy: 4, fill: FUEL_T });
-      at([TVX, -(R0 + WT), 0], "throttle valve", ph ? { dy: 16, anchor: "start", dx: -14 } : { dy: 18 }); }
+      at([(BOWL.x0 + BOWL.x1) / 2, BOWL.y1, 0], "float bowl", { dy: 16 }); if (ph) at([NZX, LEVEL + 0.45, 0], "nozzle", { anchor: W<335 ? "end" : "start", dx: W<335 ? -5 : 5, dy: 4, fill: FUEL_T }); else at([NZX + 0.14, (BOWL.y0 + LEVEL) / 2 + 0.05, 0], "fuel nozzle", { anchor: "start", dx: 8, dy: 4, fill: FUEL_T });
+      at([TVX, -(R0 + WT), 0], "throttle valve", ph ? { dy: W<335 ? 21 : 16, anchor: "start", dx: -14 } : { dy: 18 }); }
     else { at([-2.2, -(R0 + WT), 0], filt ? "filter iced" : "air filter", { dy: 16, fill: filt ? ICE : GRAY }); if (ph) at([0.75, R0 + WT + 0.3, 0], filt ? "alt air door open" : "alt air door", { anchor: "start", dx: 8, dy: 0, fill: filt ? ACC : GRAY }); else at([-0.75, R0 + WT + 0.3, 0], filt ? "alternate air door open" : "alternate air door", { anchor: "end", dx: -6, dy: 0, fill: filt ? ACC : GRAY });
       at([2.0, -(R0 + WT) - 0.85, 0], "fuel/air control unit", { dy: 18 }); at([X0, 0, 0], "air", { dy: -10, anchor: "start", dx: -4, fill: INK }); } }
   // ---------- 3D cues: streamlines, frost layers, inlet and outlet arrows ----------

@@ -1,0 +1,176 @@
+import assert from "node:assert/strict";
+import {createRequire} from "node:module";
+globalThis.window={addEventListener(){},matchMedia(){return {matches:false}}};
+const {loads,loading,maxBurn}=await import("../js/viz/weight.js");
+const {totals,forwardEdge}=await import("../js/viz/loadgraph.js");
+assert.equal(forwardEdge[12][0],85.5);
+assert.equal(forwardEdge[24][0],104.55);
+const snap={front:340,rear:170,bagA:60,fuel:40};
+assert.equal(totals(snap).index,104.81);
+assert.equal(totals({...snap,rear:0,bagA:0}).index,86.7);
+for(const w of [0,5,90,120]){
+  const moved=totals({...snap,front:340-w,bagA:w});
+  assert.equal(moved.w,2392);
+  assert.ok(Math.abs(moved.index-(99.11+w*(95-37)/1000))<.00001);
+}
+const top=totals({front:400,rear:400,bagA:120,fuel:53});
+assert.equal(top.warning,"heavy");
+assert.equal(top.w,2880);
+assert.equal(top.index,133.264);
+
+const base=loads.sample;
+const r=loading(base);
+assert.deepEqual([r.ramp.w,r.ramp.m,r.takeoff.w,r.takeoff.m],[2558,113210,2550,112826]);
+assert.equal(r.takeoff.cg.toFixed(1),"44.2");
+assert.equal(r.normal,true);
+assert.equal(r.utility,false);
+assert.equal(loading(loads.heavy).normal,false);
+assert.equal(loading({...loads.heavy,bagA:56}).normal,true);
+assert.equal(loading(loads.trip).landing.w,2406);
+assert.equal(loading(loads.trip).landing.m,105914);
+assert.equal(loading(loads.utility).utility,false);
+assert.equal(loading({...loads.utility,bagA:0}).utility,true);
+assert.equal(loading({...loads.utility,bagA:0,rear:1}).utility,false);
+assert.equal(loading({...loads.utility,bagA:0,bagB:1}).utility,false);
+assert.equal(loading({...loads.utility,bagA:75,bagB:46}).normal,false);
+assert.equal(loading({...loads.utility,bagA:74,bagB:46}).normal,true);
+for(const bad of [{empty:0},{index:NaN},{front:0},{empty:Infinity},{index:Infinity},{empty:-500},{index:0},{bagA:-1},{burn:31,fuel:31},{fuel:54},{fuel:0},{fuel:1}]){
+  const d=loading({...base,...bad});assert.ok(d.error);assert.equal(d.takeoff,undefined);
+}
+for(const [w,fwd,aft,which] of [[1950,35,40.5,"utility"],[2110,36.6,40.5,"utility"],[2200,37.5,40.5,"utility"],[2400,39.5,47.3,"normal"],[2550,41,47.3,"normal"]]){
+  const front=w===1950?240:300, fuel=w===1950?20:35;
+  const v={...base,front,fuel,rear:0,bagA:0,empty:w+8-front-fuel*6};
+  for(const [target,ok] of [[fwd,true],[fwd-.01,false],[aft,true],[aft+.01,false]]){
+    const index=(target*w-front*37-(fuel*6-8)*48)/1000;
+    assert.equal(loading({...v,index})[which],ok,`${w} lb at ${target} in`);
+  }
+  const over=loading({...v,index:(w*((fwd+aft)/2)-front*37-(fuel*6-8)*48)/1000,front:front+1});
+  if(w===2550||w===2200)assert.equal(over[which],false);
+}
+const before={...loads.utility,empty:1500,index:49.525,front:150,bagA:0,fuel:48,burn:0};
+assert.equal(loading(before).utility,true);
+const low=loading({...before,burn:30});
+assert.equal(low.landing.normal,"forward");
+assert.ok(!low.utility&&!low.normal);
+let tries=0;
+for(let fuel=2;fuel<=53;fuel++){
+  assert.equal(maxBurn(fuel),fuel-2);
+  assert.ok(loading({...base,fuel,burn:maxBurn(fuel)+1}).error);
+  for(let burn=0;burn<=maxBurn(fuel);burn++){
+    const {remaining,landing,takeoff}=loading({...base,fuel,burn});
+    assert.ok(remaining>=0 && landing.w>=base.empty);
+    assert.equal(landing.w+6*burn,takeoff.w);
+    assert.equal(landing.m+6*48*burn,takeoff.m);
+    tries++;
+  }
+}
+console.log("PASS limits, landing-only exclusion, worksheet and",tries,"fuel combinations");
+if (process.env.BROWSER) {
+  const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
+  const browser=process.env.WEBKIT ? await webkit.launch():await chromium.launch({
+    executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome")
+  });
+  try {
+    for(const width of (process.env.WIDTHS||"320,360,390,440,460,540,768,810,1024,1366").split(",").map(Number)){
+      const touch=width<1200, height=width<370?640:width<720?844:width<900?1024:820;
+      const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:"reduce"});
+      const errors=[];
+      p.setDefaultTimeout(8000);p.on("pageerror",e=>errors.push(e.message));
+      await p.addInitScript(()=>localStorage.setItem("sqs.access","1"));
+      await p.goto((process.env.BASE||"http://127.0.0.1:8765/")+"#/lesson/gl5/calc");
+      const panel=p.locator(".viz.wb-lab");
+      const press=selector=>touch?panel.locator(selector).tap():panel.locator(selector).click();
+      await panel.waitFor();await p.evaluate(()=>document.fonts.ready);
+      await press("summary");
+      await press('[data-v="heavy"]');
+      assert.match(await panel.locator(".wb-result p").innerText(),/20 lb/);
+      await press('[data-v="trip"]');
+      assert.match(await panel.locator(".wb-result h3").innerText(),/forward/);
+      const range=panel.locator('input[type="range"]');
+      await range.nth(4).fill("5");
+      assert.equal(await range.nth(5).inputValue(),"3");
+      await range.nth(4).fill("0");
+      assert.equal(await range.nth(5).isDisabled(),true);
+      assert.equal(await panel.locator(".wbtable tr").count(),0);
+      await press('[data-v="utility"]');
+      assert.equal(await range.nth(5).inputValue(),"16");
+      await range.nth(2).fill("0");
+      assert.match(await panel.locator(".wb-result h3").innerText(),/Fits the utility/);
+      await panel.locator('input[type="number"]').first().fill("");
+      assert.equal(await panel.locator(".wb-points b").first().textContent(),"—");
+      const issues=await panel.evaluate(el=>{
+        const issues=[];
+        function check(){
+          for(const x of [el,...el.querySelectorAll("*")]){
+            if (x.clientWidth && (x.scrollWidth>x.clientWidth+2 || x.tagName==="BUTTON"&&(x.scrollHeight>x.clientHeight+1||x.clientHeight<42))) issues.push([x.tagName,x.className,x.clientWidth,x.scrollWidth]);
+          }
+          const svg=el.querySelector("svg");
+          const wrap=svg.getBoundingClientRect();
+          for(const t of svg.querySelectorAll("text,circle")){
+            const box=t.getBoundingClientRect();
+            if (box.right>wrap.right+1||box.left<wrap.left-1||box.bottom>wrap.bottom+1||box.top<wrap.top-1) issues.push(["clip",t.textContent]);
+          }
+          if (el.textContent.match(/Infinity|NaN/))issues.push("invalid");
+        }
+        check();
+        const set=(i,value)=>{i.value=value;i.dispatchEvent(new Event("input"))};
+        for(const opt of el.querySelectorAll(".wb-options .chips button")){
+          opt.click();check();
+          const [weight,m]=el.querySelectorAll('input[type="number"]');
+          for (const w of [1500,2200]) for(const i of [45,110]){
+            set(weight,w);set(m,i);check();
+          }
+        }
+        return issues.slice(0,8);
+      });
+      assert.deepEqual(issues,[],"width "+width+" "+JSON.stringify(issues));
+      await p.goto((process.env.BASE||"http://127.0.0.1:8765/")+"#/lesson/gl5/wbgraph");
+      const flow=p.locator(".viz.wbg");
+      await flow.locator(".wb-trace b").waitFor();
+      assert.equal(await flow.locator(".wb-trace b").innerText(),"11.52");
+      const chartIssues=await flow.evaluate(el=>{
+        const issues=[],controls=el.querySelector(".ctrl");
+        const toggle=getComputedStyle(el.querySelector(".wb-steps")).display!=="none";
+        const go=()=>{
+          for(const x of [el,...el.querySelectorAll("*")]){
+            if (x.clientWidth && (x.scrollWidth>x.clientWidth+2 || x.tagName==="BUTTON"&&(x.scrollHeight>x.clientHeight+1||x.clientHeight<42))) issues.push([x.tagName,x.className,x.clientWidth,x.scrollWidth]);
+          }
+          const svg=el.querySelector("svg"),wrap=svg.getBoundingClientRect(),rects=[];
+          for(const text of svg.querySelectorAll("text")){
+            const a=text.getBoundingClientRect();
+            if(a.right>wrap.right+1||a.left<wrap.left-1||a.bottom>wrap.bottom+1||a.top<wrap.top-1)issues.push(["clip",text.textContent]);
+            if(rects.some(b=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top))issues.push(["collision",text.textContent]);
+            rects.push(a);
+          }
+          const pts=svg.querySelectorAll("circle");
+          if(pts.length!==(toggle?2:4))issues.push(["markers",pts.length]);
+          for(const marker of pts){
+            const a=marker.getBoundingClientRect();
+            if(a.right>wrap.right+1||a.left<wrap.left-1||a.bottom>wrap.bottom+1||a.top<wrap.top-1)issues.push(["point",a.top,a.left]);
+          }
+          if(el.textContent.match(/Infinity|NaN/))issues.push("invalid answer");
+        };
+        for(const station of controls.querySelectorAll(".chips button")){
+          station.click();
+          const active=controls.querySelectorAll(".slider:not([hidden]) input");
+          if(active.length!==1)throw Error("stations");
+          const range=active[0];
+          for(const n of [range.min,range.max]){
+            range.value=n;
+            range.dispatchEvent(new Event("input"));
+            if(toggle)for(const mode of el.querySelectorAll(".wb-steps button")){mode.click();go()}
+            else go();
+          }
+        }
+        if(!el.querySelector(".wb-trace").textContent.includes("133.264"))issues.push(["lost adjustments"]);
+        controls.querySelector(":scope>button").click();
+        if(el.querySelector(".wb-trace b").textContent!=="11.52")issues.push(["reset"]);
+        return issues.slice(0,8);
+      });
+      assert.deepEqual(chartIssues,[],"graph "+width+" "+JSON.stringify(chartIssues));
+
+      assert.deepEqual(errors,[]);
+      await p.close();console.log(width,"presets, adjustment, reset, worksheet and plot");
+    }
+  }finally{await browser.close()}
+}

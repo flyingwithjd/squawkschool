@@ -7,7 +7,7 @@ import {buildCallsign} from "../radio/js/callsign.js";
 import {AIRPORTS,randomWeather} from "../radio/data/airports.js";
 import {evaluateTransmission} from "../radio/js/evaluator.js";
 import {buildChoices,assemble} from "../radio/js/build-call.js";
-const callsign=buildCallsign("N575Y");
+const callsign=buildCallsign("N576Y");
 const airport=AIRPORTS.KSQR,weather=randomWeather("KSQR");
 const ctx={airport,callsign,weather};
 const mission=id=>MISSION_CATALOG.find(m=>m.id===id).build(callsign,weather,"guided");
@@ -22,9 +22,9 @@ for(const id of ["sqr-cold-dep","sqr-holdshort-hs1"]) {
  assert.equal(step(run,"ack-departure").freqKey,"tower");
  const s=step(run,"copy-departure");
  for(const wrong of ["Departure 125.7 squawk 4263","Departure 125.2 squawk 4632","Tower 125.2 squawk 4263","Departure 125.2"])
-   assert.ok(!grade(s,wrong+", Skyhawk 575Y").passed,wrong);
- assert.ok(grade(s,"Departure one two five point two squawk four two six three Skyhawk 575Y").passed);
- assert.ok(!grade(step(run,"check-in-departure"),"Squawk Tower Skyhawk 575Y ready for departure passing 700").passed);
+   assert.ok(!grade(s,wrong+", Skyhawk 576Y").passed,wrong);
+ assert.ok(grade(s,"Departure one two five point two squawk four two six three Skyhawk 576Y").passed);
+ assert.ok(!grade(step(run,"check-in-departure"),"Squawk Tower Skyhawk 576Y ready for departure passing 700").passed);
 }
 for(const id of ["sqr-standby-trap","sqr-arrival","municipal-arrival","international-arrival"]){
  const run=mission(id);
@@ -58,8 +58,8 @@ for(const id of ["radio-searching","radio-sighted"]){
    assert.equal(/number two,? follow the (?:Cherokee|Bonanza)/i.test(s.atcReply.text),follow);
    assert.equal(run.steps.some(s=>s.choices?.some(c=>c.label==="Keep extending")),!follow);
    for(const text of ["traffic no factor","negative contact traffic in sight","roger"])
-     assert.ok(!grade(s,text+" Skyhawk 575Y").passed);
-   assert.equal(grade(s,"traffic not in sight Skyhawk 575Y").contact,"searching");
+     assert.ok(!grade(s,text+" Skyhawk 576Y").passed);
+   assert.equal(grade(s,"traffic not in sight Skyhawk 576Y").contact,"searching");
  }
 }
 // The tower belongs to Squawk Regional. A position report and a
@@ -67,7 +67,7 @@ for(const id of ["radio-searching","radio-sighted"]){
 const crossing=situations.find(m=>m.id==="radio-crossing");
 const far=runwayPlan("KSQR",{tower:5}).scenario(buildEncounter(crossing,situations,callsign,weather,{}));
 const first=far.steps.find(s=>s.evalSpec?.holdShort==="5L");
-const heard="squawkfield Tower Skyhawk 575 Yankee holding short of Runway five left";
+const heard="squawkfield Tower Skyhawk 576 Yankee holding short of Runway five left";
 const towerCall=text=>evaluateTransmission(text,first.evalSpec,{...ctx,voice:true});
 assert.deepEqual(towerCall(heard).missingCritical,["Squawk Tower","Ready for departure"]);
 assert.match(towerCall(heard).polishTips.join(" "),/Squawk Field is non-towered.*Squawk Regional.*Squawk Tower/);
@@ -80,7 +80,7 @@ assert.ok(!towerCall(corrected.replace("Tower","Ground")+" ready for departure")
 const leg=secondLeg.build(callsign,weather,"guided");
 assert.equal(leg.initialTraffic.length,0);
 assert.equal(leg.steps.find(s=>s.stageTraffic).id,"inbound-leg");
-assert.ok(!grade(step(leg,"traffic"),"traffic in sight Skyhawk 575Y").passed);
+assert.ok(!grade(step(leg,"traffic"),"traffic in sight Skyhawk 576Y").passed);
 console.log("Towered flows, handoffs, traffic reports and clearances passed");
 
 // The model sometimes spells a position immediately after the registration.
@@ -88,20 +88,20 @@ console.log("Towered flows, handoffs, traffic reports and clearances passed");
 {
   const romeo={...weather,atisCode:"R",atisWord:"Romeo"};
   const spec=situations.find(m=>m.id==="radio-taxi").build(callsign,romeo).steps[0].evalSpec;
-  const call="squawk ground skyhawk five seven five yankee f b o ramp with information romeo request taxi";
+  const call="squawk ground skyhawk five seven six yankee f b o ramp with information romeo request taxi";
   const score=(text,voice=true,tail=callsign)=>evaluateTransmission(text,spec,{...ctx,voice,callsign:tail,weather:romeo});
   for(const voice of [true,false]){
     for(const location of ["f b o","F.B.O.","f-b-o","FB O","F BO","fbo","f b oh","f b 0"]){
       assert.equal(score(call.replace("f b o",location),voice).score,100,location);
     }
-    for(const tail of ["N575","N575Y","N172SP","N73001"]){
+    for(const tail of ["N576","N576Y","N172SP","N73001"]){
       const id=buildCallsign(tail);
-      const text=call.replace("skyhawk five seven five yankee",id.fullSpoken);
+      const text=call.replace("skyhawk five seven six yankee",id.fullSpoken);
       assert.equal(score(text,voice,id).score,100,tail);
     }
-    for(const wrong of ["five seven five yankee foxtrot","five seven five bravo","five two five yankee","five seven five"]){
-      const result=score(call.replace("five seven five yankee",wrong),voice);
-      assert.ok(result.missingCritical.includes("Callsign (Skyhawk 575Y)"),wrong);
+    for(const wrong of ["five seven six yankee foxtrot","five seven six bravo","five two six yankee","five seven six"]){
+      const result=score(call.replace("five seven six yankee",wrong),voice);
+      assert.ok(result.missingCritical.includes("Callsign (Skyhawk 576Y)"),wrong);
     }
     assert.ok(!score(call.replace("f b o ramp ",""),voice).passed);
     assert.ok(!score(call.replace("romeo","mike"),voice).passed);

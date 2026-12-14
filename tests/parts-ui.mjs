@@ -3,14 +3,17 @@
 import { createRequire } from "module"; const require = createRequire(import.meta.url);
 const { chromium } = require("playwright-core");
 const tag = process.argv[2] || "check", base = process.argv[3] || "http://localhost:8765/index.html";
-const OUT = process.env.OUT || "/workspace/pilot-ground-school/screenshots/";
+const OUT = process.env.OUT || "./screenshots/";
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 let fail = 0;
 const sizes = (process.env.SIZES || "390x844@3,1366x1024@1").split(",");
 for (const sz of sizes) { const [wh, dpr] = sz.split("@"); const [w, hh] = wh.split("x").map(Number);
   const ctx = await b.newContext({ viewport: { width: w, height: hh }, deviceScaleFactor: +dpr || 1, isMobile: w < 700, hasTouch: w < 700 }); const pg = await ctx.newPage(); await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} }); /* entry gate */  const errs = [];
   pg.on("pageerror", (e) => errs.push(e.message)); pg.on("console", (m) => m.type() === "error" && errs.push(m.text()));
-  await pg.goto(base + "#/lesson/gl1/0"); await pg.waitForTimeout(2500);
+  // The full explorer lives in Preflight. GL1 opens the guided ramp
+  // instead and is covered by ramp-feedback and part-preview.
+  await pg.goto(base + "#/lesson/fl1/pre");
+  await pg.locator("[data-viz=plane3d] .chip[data-v=wing]").waitFor();
   const viz = pg.locator(".viz").first(); await viz.scrollIntoViewIfNeeded(); await pg.evaluate(() => { const v = document.querySelector(".viz"); window.scrollTo(0, v.getBoundingClientRect().top + scrollY - 70); });
   await pg.waitForTimeout(1500);
   for (const name of ["Wings", "Ailerons", "Fuselage"]) { await viz.locator(".chip", { hasText: new RegExp("^" + name + "$") }).click(); await pg.waitForTimeout(1600); }
@@ -49,7 +52,7 @@ for (const sz of sizes) { const [wh, dpr] = sz.split("@"); const [w, hh] = wh.sp
   if (process.env.DESELECT) { // tap active chip again -> default; tap empty canvas -> default; orbit drag keeps selection
     const state = () => pg.evaluate(() => { const v = document.querySelector(".viz"); return { on: [...v.querySelectorAll(".chip")].filter((c) => c.classList.contains("on") || c.getAttribute("aria-pressed") === "true").map((c) => c.textContent), big: v.querySelector(".caption .big")?.textContent }; });
     const chip = (n) => viz.locator(".chip", { hasText: new RegExp("^" + n + "$") });
-    const isDefault = (st) => st.on.length === 0 && st.big === "Tap a part";
+    const isDefault = (st) => st.on.length === 0 && st.big === "Try the wings";
     const res = [];
     await chip("Wings").click(); await pg.waitForTimeout(1200); // clear the selected parent
     await chip("Wings").click(); await pg.waitForTimeout(1200); const a1 = await state(); await chip("Wings").click(); await pg.waitForTimeout(1800); const a2 = await state();

@@ -29,7 +29,7 @@ p.setDefaultTimeout(7000);
 await p.route("**/radio/audio/*.mp3",r=>r.abort());
 await p.addInitScript(history=>{
   localStorage.setItem("sqs.access","1");
-  localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N575Y",inputMode:"type",light:!location.search.includes("webgl"),situationHistory:history}));
+  localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N576Y",inputMode:"type",light:!location.search.includes("webgl"),situationHistory:history}));
   window.said=[];
   window.offset=0;
   const real=performance.now.bind(performance);
@@ -142,7 +142,7 @@ await p.waitForSelector("#fs-type-in");
 const last=await p.evaluate(()=>window.said.at(-1));
 assert.match(last,/continue/i);
 await advance(29000);
-await tx("Squawk Tower Skyhawk Five Seven Five Yankee say again please");
+await tx("Squawk Tower Skyhawk Five Seven Six Yankee say again please");
 await p.waitForFunction(()=>window.said.length>=2 && document.querySelector("#fs-type-in")).catch(async err=>{
   console.error(await p.evaluate(()=>[window.said,window.__rd.state.radioLog, document.body.innerText.slice(0,280)]));
   throw err;

@@ -48,10 +48,10 @@ export const VS = {
   vg: { label: "Best glide", sub: "G", name: "Best glide (maximum glide)", v: 68, where: "Not on the dial",
     means: "With the engine out, the speed that carries you the farthest for the altitude you have.",
     why: "It gives you the most choices of where to land. Pitch for it first, then trim. Faster or slower, you come down short.",
-    vary: "The POH glide chart is for flaps up, propeller windmilling and zero wind. V<sub>G</sub> is common shorthand; 14 CFR 1.2 does not list it.", src: "C172S POH Sec 3, Fig 3-1 · AFH Ch 3" },
+    vary: "The POH glide chart assumes 2,550 lb, flaps up, propeller windmilling and zero wind. V<sub>G</sub> is common shorthand; 14 CFR 1.2 does not list it.", src: "C172S POH Sec 3, Fig 3-1 · AFH Ch 3" },
   va: { sub: "A", name: "Design maneuvering speed", where: "Not on the dial", variants: { label: "Weight", def: "2550", opts: [["2550", "2,550 lb", 105], ["2200", "2,200 lb", 98], ["1900", "1,900 lb", 90]] },
-    means: "At or below it, a full, abrupt control input stalls the wing before the load can exceed the airplane's limit load.",
-    why: "A stall caps the load. A lighter airplane stalls at a lower speed, so it reaches its limit load at a lower speed too: V<sub>A</sub> goes down as weight goes down.",
+    means: "A design speed based on a single full control movement in one axis. Use smooth inputs at all speeds.",
+    why: "In a single pull-up a lighter airplane reaches the same load factor with less lift. Its design maneuvering speed goes down.",
     vary: "105 KIAS at 2,550 lb, 98 at 2,200 lb, 90 at 1,900 lb. Below V<sub>A</sub> you are still not protected from full inputs in more than one axis, or repeated full inputs.", src: "C172S POH Fig 2-1 · 14 CFR 1.2 · PHAK Ch 5, 8" },
 };
 const ON = ["vs0", "vs1", "vfe", "vno", "yel", "vne"], OFF = ["vr", "vx", "vy", "vg", "va"];

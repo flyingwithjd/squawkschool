@@ -14,7 +14,7 @@ const airport=createAirport("KSQR");
 const names=new Set();
 for(const {names:prefixes} of RADIO_AIRCRAFT){
   for(const prefix of prefixes){
-    for(const tail of ["N172SP","N575Y","N831FW","N409GG"]){
+    for(const tail of ["N172SP","N576Y","N831FW","N409GG"]){
       const callsign=buildCallsign(tail,prefix);
       for(const id of Object.keys(controllers)){
         const ids=voiceParts(callsign.fullTts+", traffic on a two mile final. Report in sight.","tower",null,id);
@@ -45,7 +45,7 @@ try{
   p.on("pageerror",e=>errors.push(e.message));
   await p.addInitScript(()=>{
     localStorage.setItem("sqs.access","1");
-    if(!localStorage.getItem("sqs.radio.v1"))localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N575Y",inputMode:"type",light:false}));
+    if(!localStorage.getItem("sqs.radio.v1"))localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N576Y",inputMode:"type",light:false}));
   });
   let i=0;
   for(const {model,names:[type]} of RADIO_AIRCRAFT){
@@ -55,7 +55,7 @@ try{
     await p.click(".rd-prefs:has(#rd-aircraft) summary");
     if(i===1)assert.equal(await p.inputValue("#rd-aircraft"),"c172");
     await p.selectOption("#rd-aircraft",model);
-    assert.equal(await p.inputValue("#rd-cs-tail"),"N575Y");
+    assert.equal(await p.inputValue("#rd-cs-tail"),"N576Y");
     assert.equal(await p.inputValue("#rd-cs-type"),type);
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
     await p.locator('.rd-airframe [data-aircraft="'+model+'"] canvas').waitFor();
@@ -63,7 +63,7 @@ try{
     await p.waitForSelector("#fs-type-in");
     const state=await p.evaluate(()=>({model:__rd.scene.getState().aircraft,hint:__rd.step.hint,reply:__rd.step.atcReply.text}));
     assert.equal(state.model,model);
-    const call=buildCallsign("N575Y",type).fullSpoken;
+    const call=buildCallsign("N576Y",type).fullSpoken;
     assert.ok(state.hint.includes(call) && state.reply.startsWith(call),state.hint);
     if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+"/"+model+".png"});
     await p.fill("#fs-type-in",state.hint);

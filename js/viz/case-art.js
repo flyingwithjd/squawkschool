@@ -1,0 +1,317 @@
+// Small situation sketches, built from the same orthographic 172S renders
+// as the lessons. All numbers and cues are repeated in the accessible text.
+// Schematic only. No distances or clearance limits are derived from the art.
+import { esc, h } from "../core/util.js?v=840ed1d49f";
+
+const top = new URL("../../assets/skyhawk-overhead.png", import.meta.url).href;
+const side = new URL("../../assets/skyhawk-small.png", import.meta.url).href;
+const gold = "#ffb346", pale = "#ffe19a", ice = "#c1d6eb", white = "#eff5fc";
+const line = "#476079", faint = "#253a51", dark = "#0b1420", red = "#ff907c", mint = "#87dfbb";
+const N = (count, draw) => Array.from({length: count}, (_, i) => draw(i)).join("");
+const group = (x, y, angle, art) => `<g transform="translate(${x} ${y}) rotate(${angle})">${art}</g>`;
+const rect = (x, y, w, ht, fill, stroke = "none", r = 0) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${ht}" rx="${r}" fill="${fill}" stroke="${stroke}"/>`;
+const dot = (x, y, r, fill, stroke = "none") =>
+  `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}"/>`;
+const path = (d, stroke = line, w = 1.3, fill = "none", dash = "") =>
+  `<path d="${d}" stroke="${stroke}" stroke-width="${w}" fill="${fill}" stroke-dasharray="${dash || "none"}"/>`;
+const text = (x, y, v, color = ice, size = 15, anchor = "middle") =>
+  `<text x="${x}" y="${y}" fill="${color}" text-anchor="${anchor}" font-size="${size}">${esc(v)}</text>`;
+function plane(x,y,w=80,angle=0,profile=false,right=false) {
+  const height = w * (profile ? 1/3 : .7);
+  const view = `<image href="${profile ? side : top}" x="${-w/2}" y="${-height/2}" width="${w}" height="${height}"/>`;
+  return group(x,y,angle,right ? `<g transform="scale(-1 1)">${view}</g>` : view);
+}
+const arrow = (x, y, a, len, c = gold) => group(x,y,a,
+  path(`M0 0H${len}m-9 -6 9 6-9 6`,c,2.6));
+const ground = pos => path(`M-8 ${pos}H368`,line,1.4) +
+  N(24,i=>path(`M${i*16} ${pos+1}l-10 8`,faint,1.3));
+
+// A small dispatch strip keeps times, readings and limits side by side.
+// It deliberately omits the calculation the student needs to make.
+function strip(title, a, b) {
+  const col = (x,[label,value],c) => text(x,96,value,c,value.length<=8?26:19)+text(x,127,label,ice,14);
+  return text(180,32,title,pale,15)+path("M18 50H342 M180 66V133",line,1)+col(91,a,white)+col(269,b,gold);
+}
+function timeline(left,right,first,last) {
+  return path("M44 76H317",ice,1.6)+N(17,i=>path(`M${45+16.8*i} 77v${i%4?6:12}`,line))+
+    dot(45,76,6,gold)+dot(315,76,6,dark,gold)+dot(315,76,2.5,pale)+
+    text(20,48,left,white,21,"start")+text(340,48,right,gold,21,"end")+
+    text(20,120,first,ice,15,"start")+text(340,120,last,ice,15,"end");
+}
+function taxiway(d) {
+  return path(d,"#334963",26)+path(d,"#192a40",24)+path(d,"#e9c45c",1.8);
+}
+function runway(x, y, width, angle=0) {
+  return group(x,y,angle,rect(0,-15,width,30,"#243347","#8295ab",1)+
+    path(`M25 0H${width-12}`,white,1.5,"none","10 8")+
+    N(6,i=>path(`M5 ${i*4-10}h12`,"#dbeafa",1.6))+
+    N(Math.floor(width/17),i=>dot(i*17+7,-15,1.45,white)+dot(i*17+7,15,1.45,white)));
+}
+function arrival(id,second) {
+  const waiting=id==="hold";
+  return taxiway("M181 161V53")+runway(141,53,234)+
+    path("M-4 53H135",gold,1.6,"none","6 5")+
+    path("M169 91H193 M169 87H193",pale,1.6)+path("M169 83H193 M169 79H193",pale,1.5,"none","3 3")+
+    plane(second && waiting ? 26:64,53,56,90)+plane(181,waiting?122:54,64)+
+    text(12,111,waiting ? (second?"3 MI CALL":"1 MI FINAL") : "SHORT FINAL",gold,15,"start")+
+    text(222,waiting?128:102,waiting?"YOU":"OCCUPIED",white,15,"start");
+}
+function taxi(second) {
+  return taxiway("M-10 113H203Q232 113 232 87V34")+runway(124,-12,190,90)+runway(196,34,182)+
+    path("M93 102v22 M89 102v22",pale,1.6)+path("M97 102v22 M101 102v22",pale,1.4,"none","3 3")+
+    rect(72,63,35,23,"#a23c34","#e7a99b",2)+text(89,80,"18",white,16)+
+    text(93,28,"18",ice,16)+text(258,82,"RWY 09",white,16,"start")+
+    rect(159,126,24,23,dark,gold,2)+text(171,143,"B",gold,17)+
+    plane(second?64:39,113,54,90);
+}
+function jet(x,y) {
+  const wing="M6 0L-20 -46L-26 -46L-12 -3Z";
+  const half=path(wing,pale,1.3,"#885622")+
+    path("M-28 0L-39 -16H-45L-40 0",pale,1.1,"#744721")+
+    rect(-7,-21,13,6,"#543918",pale,2)+path("M-21 -43L-7 -3",gold,.8);
+  return group(x,y,0,half+`<g transform="scale(1 -1)">${half}</g>`+
+    path("M-44 0 Q-32 -5 -19 -5 H23 Q37 -5 42 0 Q37 5 23 5 H-19 Q-32 5 -44 0Z",pale,1.4,"#765228")+
+    path("M-37 0H-23M29 -4L33 0 29 4M21 0H-13",pale,1,"none","3 1"));
+}
+function wake(second) {
+  const x=second?251:168;
+  return runway(86,78,294)+path("M0 78H80",ice,1,"none","5 6")+
+    N(2,i=>path(`M${x-22} ${i?120:36}q-27 ${i?13:-13} -56 0t-57 0t-57 0`,gold,1.5,"none","6 3"))+
+    jet(x,78)+path(`M${x} 27V133`,pale,1.6,"none","3 4")+
+    text(18,21,"JET TOUCHDOWN",gold,15,"start")+text(342,145,"RUNWAY LEFT",white,15,"end");
+}
+function wind(from,label,taxi=false) {
+  const a=(from-90)*Math.PI/180;
+  const x=taxi?176:171;
+  return (taxi?taxiway(`M${x} -4V164`):runway(x,-8,176,90))+
+    plane(x,79,86)+arrow(x+78*Math.cos(a),79+78*Math.sin(a),from+90,43)+
+    text(from>180?342:14,35,label,gold,16,from>180?"end":"start")+
+    text(from>180?342:14,61,taxi?"WIND FROM":"KT",ice,14,from>180?"end":"start");
+}
+function route(label,leg,value,next) {
+  return path("M26 84H338",line,2)+path("M26 84H130",gold,2.2)+
+    dot(26,84,6,dark,pale)+dot(338,84,6,dark,ice)+
+    plane(130,84,62,90)+text(78,31,label,ice,16)+text(234,31,leg,ice,16)+
+    text(78,137,value,gold,18)+text(234,137,next,white,18);
+}
+function approach(id, second) {
+  const onBase = id==="base";
+  const night = id==="hole";
+  if (onBase) return runway(153,-30,86,90)+path("M153 60V163",ice,1.6,"none","5 5")+
+    path("M15 128H153Q182 128 197 106",gold,2.4)+plane(201,101,64,37)+
+    arrow(45,64,0,55)+text(20,42,"WIND",gold,15,"start")+text(341,126,"BASE",ice,16,"end");
+  // Side view looking toward the threshold on the left.
+  const low = night && second;
+  const y=low?98:id==="stab"?30:id==="dist"?43:65;
+  return (night ? N(6,i=>path(`M120 ${130+i*5}l252 ${i*1.5}`,faint,1)) : ground(124))+
+    rect(-4,116,117,8,"#40526c",line,1)+N(7,i=>dot(i*16+9,115,1.7,white))+
+    (night && !second ? "" : path("M88 114L358 35",ice,1.4,"none","5 6"))+
+    plane(247,y,111,id==="stab"?-8:0,true)+
+    (low?N(4,i=>dot(40+i*16,91,5.5,red)):text(14,28,night?"DARK WATER":id==="stab"?"300 FT":id==="dist"?"FAST · HIGH":"FINAL",gold,15,"start"));
+}
+function profile(id,second) {
+  const landing = id==="bounce";
+  const trees = id==="short" || (id==="grass"&&second) || id==="da";
+  const high = id==="da";
+  const grass = id==="grass";
+  const heading=landing?"BOUNCE":grass?"DRY GRASS":high?"HIGH FIELD":id==="horn"?"CLIMB":"SHORT FIELD";
+  const readout=landing?(second?"SLIGHT":"SEVERE"):grass?"2,200 FT":high?"30 °C":id==="horn"?"BUFFET":"TREES";
+  return ground(130)+path("M-2 128H276",grass?mint:ice,3)+
+    (grass ? N(26,i=>path(`M${i*11} 126l-4 -6m4 6 1 -6`,"#7ab694",1)):"")+
+    (trees?N(3,i=>group(289+25*i,129,0,path(`M-12 -5L0 -${45+i*12}L12 -5ZM0 -5V0`,"#82a7b2",1,"#163244"))):"")+
+    text(12,25,heading,ice,15,"start")+text(348,25,readout,gold,15,"end")+
+    (landing?path(`M350 67Q246 92 220 115Q198 ${second?102:70} 156 ${second?109:78}`,gold,1.5,"none","6 4"):"")+
+    plane(146,landing?(second?105:74):id==="horn"?72:109,118,landing?3:id==="horn"?-17:0,true,!landing);
+}
+function altitudeBand(id,second) {
+  const bravo=id==="classb", restricted=id==="tfr";
+  const color=bravo?"#78b8ff":restricted?red:"#8fcaff";
+  const edge = restricted ? "M172 19H360V133H172Z" : bravo ? "M106 8H363V130H319V66H106Z" : "M188 13H372V133H188Z";
+  const label = bravo ? "CLASS B":restricted?"TFR":"CLASS D";
+  return ground(133) + path(edge,color,1.6,restricted?"#371e29":"#132d48",bravo?"":"7 5")+
+    text(270,46,label,color,17)+plane(88,98,96,0,true,true)+
+    path(bravo?"M147 98l77 -43":"M147 98h28",gold,1.8,"none","5 5")+
+    (!bravo && !restricted?text(273,108,second?"CALLSIGN":"GENERIC",pale,15):"");
+}
+function ridge() {
+  const land="M0 130L48 110 84 79 113 70 134 47 169 77 194 114 267 131 302 112 360 123V166H0Z";
+  return path(land,line,1.5,"#192d40") + N(4,i=>path(`M-18 ${140+i*11}L70 ${115+i*9} 134 ${63+i*17} 201 ${130+i*10} 285 ${142+i*4} 368 ${130+i*7}`,line,1))+
+    N(3,i=>path(`M99 ${34-8*i} C165 ${4-7*i},188 ${80-9*i},246 ${54-7*i} S330 ${23-i*8},362 ${39-i*8}`,"#507392",1.3))+
+    path("M247 37 Q293 5 344 29Q302 48 247 37Z",ice,1.3,"#466179")+
+    path("M211 93q12-20 25-11q15-22 31-5q15-8 24 8q-32 6-80 8",ice,1,"#3e556b")+
+    text(41,28,"30 KT",gold,16)+arrow(13,44,0,56);
+}
+function cloud(x,y,k=1) {
+  return `<g transform="translate(${x} ${y}) scale(${k})">`+
+    path("M-53 13C-62 -7-43 -20-29 -15C-27 -44 15 -46 21 -21Q42 -24 45 -8Q62 -6 57 13Z",ice,1.6,"#2b455e")+
+    path("M-28 -15Q-19 -14-15 -7M21 -21Q14 -21 10 -17",line)+"</g>";
+}
+function weather(id) {
+  if(id==="wave") return ridge();
+  const storm=id==="storm",front=id==="front",low=id==="micro";
+  if(storm||front||low) {
+    const caption = low ? "GAIN +15 KT":front ? "2 PM" : "40 MI";
+    return ground(130) + N(7,i=>path(`M${208+i*16} 66l-18 ${30+(i*17)%30}`,"#6590b5",1.7))+
+      cloud(291,41,1.3)+cloud(222,54,1.05)+plane(75,92,100,0,true,true)+
+      text(14,32,caption,gold,17,"start")+
+      (low?arrow(165,91,180,35):front?path("M151 11L119 130","#78b8ff",2.4)+
+        N(3,i=>path(`M${147-i*10} ${30+i*36}l-6 22 20-5Z`,"#78b8ff",1.5,"#4987cb")):"");
+  }
+  const fog=id==="fog", black=id==="nightwx";
+  return (black?N(20,i=>dot(25+(i*103)%300,80+(i*47)%60,i%2?.8:1.5,i%3?line:ice)):"")+
+    plane(78,68,107,2,true,true)+
+    N(10,i=>path(`M${i*9+123} ${43+i*9}q40 -12 102 0t166 -3`,"#90aec9",1+i*.24))+
+    text(15,29,fog?"AFTER SUNSET":black?"NIGHT":"HAZE",gold,16,"start")+
+    (fog?text(16,129,"2 °C SPREAD",white,16,"start"):"");
+}
+function lightSignal(id,second) {
+  const groundMode=id==="gun",c=groundMode && !second?mint: red;
+  const flash=groundMode;
+  return (groundMode?(second?runway(-12,106,214):taxiway("M-3 106H134Q153 106 153 128V160")):
+    path("M8 114L96 114Q113 114 130 104",ice,1,"none","5 5"))+
+    plane(74,106,83,90)+
+    path("M249 139l5-56h42l5 56M235 48h80l-8 31h-64Z",ice,1.5,"#192b3f")+
+    path("M245 46L275 35 305 46M267 38V15",ice,1.6)+
+    path("M243 84H307 M241 79H309 M238 141H310",line,2.4)+
+    path("M255 49l4 22M295 49l-4 22",line)+
+    dot(275,62,16,"#060c14",ice)+dot(275,62,10,c)+
+    (flash ? N(3,i=>path(`M225 ${62+(i-1)*8}l-15 ${(i-1)*6}`,c,2.1)) : "")+
+    text(13,25,groundMode?"ON GROUND":"IN FLIGHT",ice,14,"start")+
+    text(13,50,groundMode?(second?"FLASHING RED":"FLASHING GREEN"):"STEADY RED",c,16,"start");
+}
+function bearingDial(roll, label, value,second=false) {
+  const ticks=N(19,i=>group(79,78,(i-9)*10,path("M0 -62v"+(i%3===0?9:4),i%3===0?white:line,1.4)));
+  const ring=dot(79,78,67,"#111f2e",line)+dot(79,78,51,"#23405b",ice);
+  const curve="M-50 0H50A50 50 0 0 1 -50 0Z";
+  return ring+ticks+group(79,78,-roll,path(curve,line,1,"#44332a")+path("M-50 0H50M-10 -22H10M-17 22H17M-7 -11H7M-7 11H7",white,1.4))+
+    path("M40 78H63L70 84 M118 78H95L88 84",gold,3)+dot(79,78,2.8,gold)+
+    text(168,58,label,ice,15,"start")+text(168,96,value,second?red:gold,value.length<9?26:19,"start");
+}
+function power(label,value,needle,extra) {
+  const base=dot(79,78,65,"#162435",line)+dot(79,78,56,dark,line)+
+    (value==="YELLOW ARC"?path("M128 54A54 54 0 0 1 128 101",gold,4):"");
+  return base+N(31,i=>group(79,78,-125+i*250/30,path("M0 -52v"+(i%5?5:11),i%5?line:ice,i%5?1.3:2.2)))+
+    group(79,78,needle,path("M-2 10V-34L0 -45L2 -34V10Z",gold,1,gold))+dot(79,78,6,line,ice)+
+    text(79,117,label,ice,14)+text(168,61,value,gold,value.length>10?17:24,"start")+
+    text(168,99,extra,white,15,"start");
+}
+function radios(first, second) {
+  return text(15,28,first,ice,15,"start") + text(345,28,"VHF",gold,15,"end")+
+    N(63,i=>{const ht=(second.includes("OUT")?1.4:Math.abs(Math.sin(i*.23)*Math.sin(i*.78))*20+2);
+      return path(`M${16+i*5.3} ${71-ht}v${ht*2}`,i<32?gold:ice,2.4);})+
+    text(180,133,second,white,second.length>20?16:21);
+}
+function taf(second) {
+  if (second) return strip("EN ROUTE",["AHEAD","Lowering"],["BEHIND","Clear"]);
+  return text(180,30,"TEMPO 1417/1419",pale,19)+
+    path("M22 82H338",line,1.7)+rect(101,72,158,19,"#61411e",gold,2)+
+    path("M180 49V102",white,2,"none","4 4")+
+    N(5,i=>text(22+79*i,122,(16+i)+"Z",i===2?gold:ice,16))+
+    text(180,62,"ETA",white,14);
+}
+function leg(id, second,unit) {
+  if (id==="night45") return text(16,29,"NIGHT VFR",ice,16,"start")+
+    N(2,i=>text(16,63+i*55,i?"ON BOARD":"TRIP",white,15,"start")+
+      text(342,63+i*55,i?"120 MIN":"90 MIN",i?gold:white,17,"end")+
+      rect(16,74+i*55,i?326:244.5,6,i?gold:ice,"none",3));
+  if (id==="fuel" && unit==="gl14") return route("32 NM","64 NM","24 MIN",second?"20 MIN LEFT":"TIME ?");
+  if (id==="gps"||id==="lost")
+    return path("M4 58L87 65L119 0M74 166L121 106L207 100L288 -2M184 165L231 146L366 150",line,1.4)+
+      path("M-4 129C55 162 107 17 222 71S309 105 365 19","#527598",4)+
+      path("M44 104L291 59",gold,1.7,"none","6 5")+dot(44,104,6,dark,pale)+
+      text(16,38,id==="gps"?"TABLET OFF":"POSITION ?",white,16,"start")+plane(205,74,78,80)+
+      text(16,140,id==="gps"?"6 MIN AGO":second?"LOW FUEL":"LAST FIX",pale,15,"start");
+  return "";
+}
+function fieldCheck(id,second) {
+  if(id==="circle") {
+    if (second) return path("M89 133V43L108 31M50 135H172",ice,2)+
+      path("M108 20L274 40V57L108 79Z",ice,1.4,"#da802b")+
+      path("M141 24L144 74L174 70L171 28ZM204 32L206 66L231 62L230 35Z",white,1,white)+
+      text(229,121,"FULL EXTENSION",ice,15);
+    // Viewed from above, the base legs are on the north side. The
+    // eastern arm points north for a right base onto westbound 27.
+    return N(12,i=>group(95,78,i*30,path("M-7 -38H7",ice,5)))+
+      path("M46 78H16V56",ice,5)+path("M144 78H174V56",gold,5)+
+      text(193,58,"RUNWAY 27",ice,15,"start")+text(193,96,"RIGHT TRAFFIC",gold,18,"start");
+  }
+  if(id==="wake2" && second) return taxiway("M0 120H360")+
+    dot(231,54,39,"#264057",ice)+dot(231,54,34,"none",line)+
+    group(231,54,-20,path("M0 -36V36M-36 0H36",pale,3)+dot(0,0,5,gold))+
+    plane(71,120,60,90)+text(20,42,"LOW HOVER",white,16,"start");
+  if(id==="wake2")return taxiway("M111 166V49")+runway(70,49,306)+
+    path("M99 82H123 M99 86H123",pale,1.5)+path("M99 78H123M99 74H123",pale,1.4,"none","3 3")+
+    plane(111,118,60)+jet(274,52)+text(186,132,"ROTATION ?",gold,16,"start");
+  if(id==="inop")return plane(112,79,186,0)+
+    dot(second?187:69,second?62:56,13,"none",gold)+
+    path(second?"M181 56l12 12m0-12-12 12":"M63 50l12 12m0-12-12 12",red,2.4)+
+    text(219,64,second?"STROBES":"LANDING",ice,17,"start")+text(219,95,second?"INOP":"LIGHT OUT",gold,18,"start");
+  return "";
+}
+function facts(id,second) {
+  const a={
+    eng: ["POWER LOSS",["HEIGHT AGL","3,000 ft"], ["AIRPORT","15 mi"]],
+    fire: ["IN FLIGHT",["HEIGHT","4,500 ft"], ["PANEL",second?"Isolated":"Smoke"]],
+    press: second ? ["PREFLIGHT",["LIGHT","Inop"],["MEL","None"]]:["WEATHER",["NOW","At limits"],["LATER","Worse"]],
+    med: ["FITNESS",["MEDICATION",second?"Checked":"Taken"],["SYMPTOMS","Congested"]],
+    docs:["DOCUMENT CHECK",["ON BOARD",second?"Registration":"Airworthiness"],["MISSING",second?"Limitations":"Registration"]],
+    fuel:["FUEL CHECK",["RECEIPT","Full"],["SAMPLE",second?"Water":"Unchecked"]],
+    over:["WEIGHT AND BALANCE",["WEIGHT",second?"In range":"+120 lb"],["CG","Unchecked"]],
+    share:["TRIP COSTS",[second?"ROUTE":"PILOT",second?"On request":"0%"],[second?"OFFER":"PASSENGER",second?"Public":"100%"]],
+    rev:["LOGBOOK",["REVIEW","25 mo ago"],["OTHER",second?"8 mo ago":"None"]],
+    static:second?["ALTERNATE STATIC",["SOURCE","Cabin"],["PRESSURE","Lower"]]:["CLIMB",["ALTIMETER","Frozen"],["VSI","Zero"]],
+    pax:["STUDENT PILOT",["FLIGHT","Solo"],[second?"ENDORSEMENT":"REQUEST",second?"95 days":"1 guest"]],
+    vis:["DAY SOLO",["VISIBILITY",second?"Falling":"4 SM"],["ENDORSEMENT","5 SM"]],
+    eltx:second?["TRANSPONDER",["TEST","25 mo ago"],["DEVIATION","None"]]:["ELT",["BATTERY","Expired"],["EXCEPTION","None"]],
+    attitude:["DECISION POINT",["AHEAD","Worse"],["BEHIND","Clear"]],
+    pave:["RISK CHECK",["PILOT","Tired"],["AIRPLANE","Defect"]],
+  }[id];
+  return a ? strip(...a) : "";
+}
+export function sketch(unit,id,step) {
+  const next=step>0;
+  switch(id) {
+    case "hold": case "rwy": return arrival(id,next);
+    case "taxi": return taxi(next);
+    case "wake": return wake(next);
+    case "circle": case "inop": case "wake2": return fieldCheck(id,next);
+    case "taxiw": return next?wind(45,"RIGHT FRONT",true):wind(225,"LEFT REAR",true);
+    case "xw": return next?wind(0,"10 G 20"):wind(60,"15 G 25");
+    case "base": case "dist": case "hole": case "stab": return approach(id,next);
+    case "short": case "grass": case "da": case "horn": case "bounce": return profile(id,next);
+    case "classb": case "classd": case "tfr": return altitudeBand(id,next);
+    case "wave": case "front": case "storm": case "fog": case "nightwx": case "micro": case "imc": return weather(id);
+    case "gun": return lightSignal(id,next);
+    case "nordo": return next?lightSignal(id,next):radios("10 MI · VFR","BOTH RADIOS OUT");
+    case "dark":return radios("NIGHT","PANEL + RADIO OUT");
+    case "say":return radios("TOWER",next?"HOLD SHORT · 18":"… RUNWAY …");
+    case "taf":return taf(next);
+    case "gps": case "lost": case "night45": return leg(id,next,unit);
+    case "fuel": return unit==="gl14"?leg(id,next,unit):facts(id,next);
+    case "alt":return power("AMPS","DISCHARGE",-60,next?"WEAK RADIO":"LOW VOLTAGE");
+    case "pitot":return power("KNOTS","ZERO",-125,next?"CLEAR OF ICE":"ICE FORMING");
+    case "turb":return power("KNOTS","YELLOW ARC",84,next?"LIGHT LOAD":"ROUGH AIR");
+    case "mag":return power("RPM","−250 RPM",-47,next?"RECHECK":"LEFT MAG");
+    case "carb":return power("RPM",next?"DROPPING":"FALLING",next?-16:0,next?"FULL HEAT":"15 °C · HUMID");
+    case "accel":return bearingDial(next?60:48,next?"LEVEL TURN":"STEEP TURN",next?"60° BANK":"BUFFET");
+    case "wingdrop":return bearingDial(-32,"POWER OFF","WING DROP");
+    case "fix":return bearingDial(0,"ALTITUDE","+200 FT");
+    case "vac":return bearingDial(14,"SUCTION","LOW",true);
+    case "spinrec":return bearingDial(-42,"STALL + YAW",next?"STOPPED":"ROTATING");
+    case "tired":return strip("FITNESS",["SLEEP","5 hours"],["SHIFT","12 hours"]);
+    case "alc":return timeline("10 PM","8 AM","LAST DRINK","FLIGHT");
+    case "dive":return strip("POST-DIVE",["SURFACED","8 AM"],["ALTITUDE","6,500 ft"]);
+    case "cur":return next?timeline("SUNSET","+2 HOURS","LOCAL TIME","TAKEOFF"):
+      timeline("LAST FLIGHT","TODAY","4 MONTHS AGO","DAY VFR");
+    default:return facts(id,next);
+  }
+}
+
+export function sceneArt(unit,id,step) {
+  const art=sketch(unit,id,step);
+  if(!art)return null;
+  const wrap=h("div",{class:"sc-art","aria-hidden":"true"});
+  wrap.innerHTML=`<svg viewBox="0 0 360 156" focusable="false">${art}</svg>`;
+  return wrap;
+}

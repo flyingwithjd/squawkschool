@@ -26,7 +26,7 @@ for(const level of [undefined,"easy","medium","hard"]){
   seen.add(m.id);
   assert.equal(m.level,level);
   const airport=createAirport(m.airportId,sel);
-  const callsign=buildCallsign("N575Y"),weather=randomWeather(m.airportId,airport);
+  const callsign=buildCallsign("N576Y"),weather=randomWeather(m.airportId,airport);
   const run=runwayPlan(m.airportId,sel).scenario(m.build(callsign,weather));
   const ids=run.steps.map(s=>s.id);
   assert.equal(new Set(ids).size,ids.length,m.id+" "+ids);
@@ -105,9 +105,9 @@ for(const level of [undefined,"easy","medium","hard"]){
     }
     if(s.id==="occupied-1"){
       const ctx={airport,callsign,weather,voice:true};
-      assert.ok(evaluateTransmission("going around Skyhawk 575 Yankee",s.evalSpec,ctx).passed);
+      assert.ok(evaluateTransmission("going around Skyhawk 576 Yankee",s.evalSpec,ctx).passed);
       assert.equal(evaluateTransmission(s.hint,s.evalSpec,ctx).score,100);
-      assert.ok(!evaluateTransmission("going around runway "+(n%36+1)+" Skyhawk 575 Yankee",s.evalSpec,ctx).passed);
+      assert.ok(!evaluateTransmission("going around runway "+(n%36+1)+" Skyhawk 576 Yankee",s.evalSpec,ctx).passed);
     }
     for(const input of [s.hint,spokenExample(s.hint),s.builder.map(slot=>slot.opts[0]).join(", ")]){
       const r=evaluateTransmission(input,s.evalSpec,{airport,callsign,weather});

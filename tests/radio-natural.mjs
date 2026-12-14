@@ -49,7 +49,7 @@ try {
   assert.equal(await p.locator("#natural").count(),0);
   const sel=p.locator("#rd-voice-sel");
   assert.equal(await sel.inputValue(),"pilot");
-  const towerExample="Skyhawk five seven five Yankee, traffic on a two mile final. Report in sight.";
+  const towerExample="Skyhawk five seven six Yankee, traffic on a two mile final. Report in sight.";
   for(const [i,id] of Object.keys(pilotVoices).entries()){
     assert.deepEqual(Object.keys(phrases[id]),Object.keys(phrases.pilot));
     assert.deepEqual(voiceParts(towerExample,"tower",id),voiceParts(towerExample,"tower"));

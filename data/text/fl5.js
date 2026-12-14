@@ -13,7 +13,9 @@ export default {
     { id: "risk", label: "Limits · POH 4", title: "Slip limits in the POH",
       body: `<p>The NAV III 172S POH says steep slips with more than 20° of flap can cause a slight tendency for the elevator to oscillate. Some earlier 172 POHs say to avoid such slips. <span class="src">POH 4</span> Some airplanes limit slips in duration or by fuel quantity. <span class="src">AFH 9</span></p>
 <p>Common errors: poor pitch control, reacting to wrong airspeed readings, carrying too much power, slipping the same way as the crosswind, and transitioning to a sideslip too late. <span class="src">AFH 9</span> <span class="dim">Confirm with your CFI and your aircraft's POH.</span></p>`,
-      kdr: { k: "POH limitations for slips.", d: "Follow aircraft-specific guidance.", r: "Unstable approach.", codes: ["PA.IV.M.R7", "PA.IV.M.R9"] } },
+      body2: `<p><strong>Choose the runway first.</strong> Check wind, surface, distance, obstacles and the touchdown area against aircraft performance and your skills. A forward slip can increase descent without a large gain in speed. It won’t fix an unsafe runway, wake, wind shear or a rushed approach. Maintain the traffic scan and go around early if you can’t return to a controlled landing. <span class="src">AFH 9</span></p>`,
+      viz: { type: "worked", opts: { example: "fl5/risk" } },
+      kdr: { k: "POH limitations for slips.", d: "Follow aircraft-specific guidance.", r: "Unstable approach.", codes: ["PA.IV.M.R7", "PA.IV.M.R9", "PA.IV.M.R1", "PA.IV.M.R2", "PA.IV.M.R3", "PA.IV.M.R4", "PA.IV.M.R6"] } },
   ],
   prep: {
     expect: ["Forward slips at altitude, then on final from a high approach.", "Sideslips down the runway centerline at low altitude.", "Recovery to a normal landing attitude before touchdown."],

@@ -7,7 +7,7 @@ const BASE = process.env.BASE || "http://localhost:8765/index.html";
 const ALL = { catlim: "vg", ignition: "magcheck", fuellim: "fuel3d", induct: "carbice", elec: "elecsys", oilcool: "enginegauges", mixture: "mixture", prop: "prop", secctl: "flaptypes", icing: "icing3d", oxygen: "hypoxia", koel: "koel", press: "press3d", heat: "heat3d", ap: "ap3d", airframe: "gear3d", starting: "starter" };
 Object.assign(ALL, { "gl3/stab": "stability", "gl3/lift": "aoa", "fl3/slow": "aoa", "gl10/overview": "airspace", "gl7/front": "front", "gl4/legs": "pattern", "gl4/entry": "pattern", "ap7/entry": "pattern" });
 // GL1 papers visuals are addressed as lesson/section
-Object.assign(ALL, { "gl1/papers": "certs", "gl1/papers:airworthy": "airworthy", "gl1/cert": "pilotpath", "gl1/walk": "plane3d", "gl1/aero:forces3d": "forces3d", "gl1/insts:instpanel": "instpanel", "gl1/subs": "plane3d", "gl1/engine:combustion": "combustion", "gl1/c172": "plane3d", "gl1/handprop:mnemo": "mnemo", "gl2/fuel:fuel3d": "fuel3d", "gl2/gyro:instpanel": "instpanel" });
+Object.assign(ALL, { "gl1/papers": "certs", "gl1/papers:airworthy": "airworthy", "gl1/cert": "pilotpath", "gl1/walk": "plane3d", "gl1/aero:forces3d": "forces3d", "gl1/insts:instpanel": "instpanel", "gl1/subs": "plane3d", "gl1/engine": "engine4", "gl1/engine:combustion": "combustion", "gl1/c172": "plane3d", "gl1/handprop:mnemo": "mnemo", "gl2/fuel:fuel3d": "fuel3d", "gl2/gyro:instpanel": "instpanel" });
 const want = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(ALL);
 let bad = 0; const ok = (c, m) => { if (!c) bad++; console.log((c ? "   ok   " : "   FAIL ") + m); };
 const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
@@ -17,6 +17,10 @@ for (const [w, hh] of [[390, 844], [744, 1133]]) {
   const errs = []; pg.on("pageerror", (e) => errs.push(e.message)); const cdp = await ctx.newCDPSession(pg);
   for (const sec of want) { const type = ALL[sec], tag = `${type} @ ${w}x${hh}`;
     await pg.goto("about:blank"); await pg.goto(BASE + "#/lesson/" + (sec.includes("/") ? sec.split(":")[0] : "gl2/" + sec)); await pg.waitForTimeout(1300);
+    if (sec==="gl1/engine:combustion") {
+      await pg.locator(".switch-lesson-view button").nth(1).tap();
+      await pg.locator('[data-viz="combustion"] canvas').first().waitFor();
+    }
     const r = await pg.evaluate((type) => { const v = document.querySelector(`[data-viz="${type}"]`); if (!v) return null; const fig = v.querySelector("figure.viz") || v;
       const top = document.querySelector(".top"), nav = document.querySelector(".nav"); const hb = top ? top.getBoundingClientRect().height : 0;
       window.scrollTo(0, fig.getBoundingClientRect().top + scrollY - hb);

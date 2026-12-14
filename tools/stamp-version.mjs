@@ -13,7 +13,7 @@ const files = [
 ].sort();
 const CSS = path.join(ROOT, "css/app.css"), HTML = path.join(ROOT, "index.html");
 const RCSS = path.join(ROOT, "radio/css/radio.css"), RHTML = path.join(ROOT, "radio/index.html");
-const extra = [RCSS, RHTML].filter((f) => fs.existsSync(f));
+const extra = [RCSS, RHTML, path.join(ROOT, "css/learn.css")].filter((f) => fs.existsSync(f));
 const strip = (t) => t.replace(/\?v=[0-9a-f]+/g, "").replace(/<meta name="build" content="[^"]*">\n?/, "");
 const hash = crypto.createHash("sha1"); for (const f of [...files, CSS, HTML, ...extra]) { hash.update(path.relative(ROOT, f)); hash.update(strip(fs.readFileSync(f, "utf8"))); }
 const V = hash.digest("hex").slice(0, 10), Q = "?v=" + V;
@@ -23,7 +23,7 @@ for (const f of files) { let t = strip(fs.readFileSync(f, "utf8"));
   t = t.replace(/((?:\bfrom|\bimport)\s*\(?\s*)(["'`])(\.{1,2}\/[^"'`]*?\.js)\2/g, (m, pre, q, spec) => `${pre}${q}${spec}${Q}${q}`);
   put(f, t); }
 let html = strip(fs.readFileSync(HTML, "utf8"));
-html = html.replace(/href="css\/app\.css"/, `href="css/app.css${Q}"`).replace(/src="js\/app\.js"/, `src="js/app.js${Q}"`)
+html = html.replace(/href="css\/(app|learn)\.css"/g, `href="css/$1.css${Q}"`).replace(/src="js\/app\.js"/, `src="js/app.js${Q}"`)
   .replace(/("three":\s*"[^"]+?\.js)"/, `$1${Q}"`).replace(/<meta name="build" content="[^"]*">\n?/, "")
   .replace(/(<meta name="theme-color"[^>]*>\n)/, `$1<meta name="build" content="${V}">\n`);
 put(HTML, html);

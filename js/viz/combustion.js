@@ -100,7 +100,7 @@ export function mount(host) {
   // springs, plugs and crank. Switching Normal / Detonation / Preignition never moves, rescales or reframes it.
   const VZ = { az: 80, el: 11, fov: 22 }, FIT = [[-8.6, 0, 0], [-8.6, -1.6, 0], [0.35, BR + 2.85, 0], [0.35, -BR - 2.85, 0], [XC + 4.2, 0, -0.7], [XC, 4.2, -0.7], [XC, -4.2, -0.7], [BAR, BR + 1.3, 0], [BAR, -BR - 1.3, 0], [0, 0, -BR - 1.6]];
   const band = (dur = 1) => { const sr = F.stage.getBoundingClientRect(); if (!sr.height) return; let b = 0; F.stage.querySelectorAll(".corner").forEach((c) => { if (c.textContent.trim()) b = Math.max(b, c.getBoundingClientRect().bottom - sr.top); }); S.setTopBand(b ? b + 4 : 0);
-    const Hh = Math.max(1, sr.height - (+F.stage.dataset.band || 0)); S.setView(fitView(THREE, FIT, VZ, sr.width / Hh, 0.84, 0.86), typeof dur === "number" ? dur : 1); lab.dirty = performance.now() + (typeof dur === "number" && dur > 1 ? dur + 200 : 400); S.kick(); };
+    const Hh = Math.max(1, sr.height - (+F.stage.dataset.band || 0)); S.setView({ ...fitView(THREE, FIT, VZ, sr.width / Hh, sr.width < 360 ? .54 : sr.width < 520 ? .64 : .77, Math.min(.8, 1-65/Hh)), fixedFrame:true }, typeof dur === "number" ? dur : 1); lab.dirty = performance.now() + (typeof dur === "number" && dur > 1 ? dur + 200 : 400); S.kick(); };
   const bro = new ResizeObserver(() => band()); bro.observe(F.stage); F.on(() => bro.disconnect());
   // part labels projected from the model into an SVG over the stage
   const lab = s("svg", { class: "full lab3d", role: "img" }, F.stage); let lg = s("g", {}, lab); lab.dirty = 0;
@@ -108,7 +108,7 @@ export function mount(host) {
     // a dark halo behind every label keeps it readable where it meets an edge line
     const at = (p, str, o = {}) => { const q = S.project(p); const e = T(lg, Math.max(6, Math.min(W - 6, q.x + (o.dx || 0))), q.y + (o.dy || 0), str, { size: 11.5, anchor: o.anchor || "middle", fill: o.fill || GRAY }); e.setAttribute("stroke", "#000"); e.setAttribute("stroke-width", "4"); e.setAttribute("paint-order", "stroke"); e.setAttribute("stroke-linejoin", "round"); return e; };
     // valve labels sit left of the valve springs (the stem ends), plug labels above the top plug and below the bottom one, clear of the fins
-    at([-8.6, 1.15, 0], ph ? "intake" : "intake valve", { anchor: "end", dx: -10, dy: 4 }); at([-8.6, -1.15, 0], ph ? "exhaust" : "exhaust valve", { anchor: "end", dx: -10, dy: 4 });
+    at([-8.6, 1.15, 0], ph ? "intake" : "intake valve", { anchor: "end", dx: -7, dy: ph ? -1 : 4 }); at([-8.6, -1.15, 0], ph ? "exhaust" : "exhaust valve", { anchor: "end", dx: -7, dy: ph ? 10 : 4 });
     at([PLUGS[0].x, BR + 2.85, 0], ph ? "plug · left mag" : "spark plug · left magneto", { anchor: "start", dx: 12, dy: -19 }); { // bottom label: below the lowest projected fin edge (the fins reach lower on wide screens) and below the plug
       const yb = Math.max(S.project([PLUGS[1].x, -BR - 2.85, 0]).y + 36, H - 12);   // fins reach lower on wide stages, so sit on the stage floor beside the plug tip
       at([PLUGS[1].x, -BR - 2.85, 0], ph ? "plug · right mag" : "spark plug · right magneto", { anchor: "start", dx: 12, dy: Math.min(H - 6, yb) - S.project([PLUGS[1].x, -BR - 2.85, 0]).y }); }
@@ -152,7 +152,7 @@ export function mount(host) {
     else T(g, 16, 18, "Cylinder pressure", { size: 11.5, fill: INK, weight: 600 });
     R(g, gx0, gy0, gx1 - gx0, gy1 - gy0, { stroke: "rgba(242,241,236,.16)", sw: 1, fill: "#0d0d10" }); L(g, X(0), gy0, X(0), gy1, { stroke: DIM, w: 1, dash: "3 4" });
     for (let an = -60; an <= 60; an += 30) if (an) L(g, X(an), gy0, X(an), gy1, { stroke: "rgba(242,241,236,.06)", w: 1 });
-    T(g, X(0), gy1 + 15, "top dead center", { size: 11.5, anchor: "middle", fill: GRAY }); T(g, gx0, gy1 + 15, "compression", { size: 11.5, fill: DIM }); T(g, gx1, gy1 + 15, "power", { size: 11.5, anchor: "end", fill: DIM });
+    T(g, X(0), gy1 + 15, W < 350 ? "TDC" : "top dead center", { size: 11.5, anchor: "middle", fill: GRAY }); T(g, gx0, gy1 + 15, "compression", { size: 11.5, fill: DIM }); T(g, gx1, gy1 + 15, "power", { size: 11.5, anchor: "end", fill: DIM });
     let m = ""; for (let an = A0; an <= A1; an += 2) m += (m ? "L" : "M") + X(an).toFixed(1) + "," + Y(press("none", an)).toFixed(1); P(g, m, { stroke: DIM, w: 1.2, dash: "4 4" });
     if (k !== "normal") { let n = ""; for (let an = A0; an <= A1; an += 2) n += (n ? "L" : "M") + X(an).toFixed(1) + "," + Y(press("normal", an)).toFixed(1); P(g, n, { stroke: GRAY, w: 1.2 }); }
     let p = ""; for (let an = A0; an <= a; an += 1) p += (p ? "L" : "M") + X(an).toFixed(1) + "," + Y(press(k, an)).toFixed(1);

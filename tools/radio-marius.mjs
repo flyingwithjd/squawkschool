@@ -8,8 +8,6 @@ import {phrases} from "../radio/data/phrases.js";
 import {arrivals} from "../radio/data/traffic.js";
 
 const lines=[
-  "Skyhawk five seven five Yankee, traffic on a two mile final. Report in sight.",
-  "Skyhawk five seven five Yankee, number two, follow that traffic. Runway two eight right, cleared to land.",
   "Traffic on a two mile final, report in sight.",
   "Follow that traffic, number two",
   "Extend downwind, I will call your base.",
@@ -49,7 +47,7 @@ const lines=[
   "traffic no factor, radar service terminated, squawk V F R, frequency change approved",
   "say altitude", "Aircraft calling, standby.", "continue, traffic departing",
   "roger, cancel option clearance, extend downwind, I will call your base.",
-  "two Sierra Papa", "one Foxtrot Whiskey", "seven five Yankee",
+  "two Sierra Papa", "one Foxtrot Whiskey",
   "Number two, follow that traffic","Number two, follow the Cherokee","Number two, follow the Bonanza",
   ...arrivals.flatMap(({short})=>[
     "Traffic, "+short+" on a two mile final. Report in sight.",

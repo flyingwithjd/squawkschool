@@ -2,9 +2,9 @@ import {createRequire} from "module";
 import assert from "node:assert/strict";
 import {buildCallsign} from "../radio/js/callsign.js";
 import {spokenPilotCall} from "../radio/js/phraseology.js";
-const cs=buildCallsign("N575Y");
-assert.equal(spokenPilotCall("Skyhawk 575Y, Runway 28R, Tower 118.1",cs),"Skyhawk Five Seven Five Yankee, Runway two eight right, Tower one one eight point one");
-assert.equal(spokenPilotCall("N575Y, heading 090, 4500",cs),"November Five Seven Five Yankee, heading Zero Niner Zero, four thousand five hundred");
+const cs=buildCallsign("N576Y");
+assert.equal(spokenPilotCall("Skyhawk 576Y, Runway 28R, Tower 118.1",cs),"Skyhawk Five Seven Six Yankee, Runway two eight right, Tower one one eight point one");
+assert.equal(spokenPilotCall("N576Y, heading 090, 4500",cs),"November Five Seven Six Yankee, heading Zero Niner Zero, four thousand five hundred");
 const {chromium}=createRequire(import.meta.url)("playwright-core");
 const b=await chromium.launch({executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),args:["--enable-unsafe-swiftshader"]});
 try{
@@ -16,7 +16,7 @@ try{
  await p.route("**/radio/audio/*.mp3",r=>r.abort());
  await p.addInitScript(()=>{
    localStorage.setItem("sqs.access","1");
-   localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N575Y",light:true,inputMode:"type",pilotVoice:"am_onyx"}));
+   localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N576Y",light:true,inputMode:"type",pilotVoice:"am_onyx"}));
    window.said=[];
    speechSynthesis.speak=u=>{
      u.onstart?.();
@@ -47,10 +47,10 @@ try{
  await send("Wrong");
  assert.equal((await log()).length,0);
  await p.evaluate(()=>window.hold=true);
- const line="Squawk Field traffic Skyhawk 575Y right downwind runway 30 Squawk Field";
+ const line="Squawk Field traffic Skyhawk 576Y right downwind runway 30 Squawk Field";
  await send(line);
  await p.click("#fs-continue-btn");
- assert.deepEqual(await log(),["Squawk Field traffic Skyhawk Five Seven Five Yankee right downwind Runway three zero Squawk Field"]);
+ assert.deepEqual(await log(),["Squawk Field traffic Skyhawk Five Seven Six Yankee right downwind Runway three zero Squawk Field"]);
  assert.equal(await p.evaluate(()=>window.__rd.state.stepIdx),0);
  await end();
  await p.waitForSelector(".fs-taxi-btn");
@@ -58,13 +58,13 @@ try{
  await p.waitForSelector("#fs-type-in");
  await p.click("[data-inmode=builder]");
  await p.click('[data-val="traffic in sight"]');
- await p.click('[data-val="Skyhawk Five Seven Five Yankee"]');
+ await p.click('[data-val="Skyhawk Five Seven Six Yankee"]');
  await p.evaluate(()=>window.hold=true);
  await p.click("#fs-tx-b");
  await p.click("#fs-continue-btn");
  await p.waitForTimeout(360);
  assert.equal((await log()).length,2);
- assert.match((await log())[1],/^traffic in sight, Skyhawk Five Seven Five Yankee/i);
+ assert.match((await log())[1],/^traffic in sight, Skyhawk Five Seven Six Yankee/i);
  await end();
  await p.waitForFunction(()=>window.said.length===3);
  assert.match((await log())[2],/number two,? follow the (?:Cherokee|Bonanza)/i);
@@ -75,12 +75,12 @@ try{
  await open("radio-sighted");
  await p.waitForSelector("#fs-type-in");
  await p.evaluate(()=>window.hold=true);
- await send("Negative contact, Skyhawk 575Y");
+ await send("Negative contact, Skyhawk 576Y");
  await p.click("#fs-retry-btn");
  await p.waitForTimeout(390);
  assert.equal((await log()).length,2);
  await p.evaluate(()=>window.hold=false);
- await send("Negative contact, Skyhawk 575Y");
+ await send("Negative contact, Skyhawk 576Y");
  await p.waitForFunction(()=>window.__rd.state.stepIdx===2);
  assert.match((await log()).at(-1),/extend downwind/i);
  await p.unroute("**/radio/audio/*.mp3");
@@ -104,13 +104,13 @@ try{
  await p.waitForSelector("#fs-type-in",{timeout:15000});
  await p.click("[data-inmode=builder]");
  await p.click('[data-val="traffic in sight"]');
- await p.click('[data-val="Skyhawk Five Seven Five Yankee"]');
+ await p.click('[data-val="Skyhawk Five Seven Six Yankee"]');
  requested.length=0;
  const beforeBuild=await log();
  await p.evaluate(()=>window.naturalStarted=false);
  await p.click("#fs-tx-b");
  await p.waitForFunction(()=>window.naturalStarted);
- for(const id of voiceParts("Traffic in sight, Skyhawk Five Seven Five Yankee","pilot","am_onyx")){
+ for(const id of voiceParts("Traffic in sight, Skyhawk Five Seven Six Yankee","pilot","am_onyx")){
    assert.ok(requested.includes(id+".mp3"));
  }
  assert.deepEqual(await log(),beforeBuild);

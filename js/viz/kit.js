@@ -8,8 +8,8 @@ export const GRAY = "rgba(196,215,236,.82)", DIM = "rgba(183,207,234,.39)", ACCF
 export const MONO = "IBM Plex Mono, ui-monospace, Menlo, monospace", SANS = "Inter, system-ui, sans-serif";
 
 // Frame + full-stage SVG in pixel units. draw(g, W, H) is called on every meaningful resize and on redraw().
-export function pxScene(host, { corners = {}, cls = "", explain = "", caption = null } = {}, draw) {
-  const F = frame(host, { cls: "capin px " + cls, corners, explain, caption });
+export function pxScene(host, { corners = {}, cls = "", explain = "", caption = null, heading = false } = {}, draw) {
+  const F = frame(host, { cls: "capin px " + cls, corners, explain, caption, heading });
   const el = s("svg", { class: "full", role: "img" }); F.stage.prepend(el);
   const defs = s("defs", {}, el);
   defs.innerHTML = `<marker id="kah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${ACC}"/></marker>
@@ -19,7 +19,7 @@ export function pxScene(host, { corners = {}, cls = "", explain = "", caption = 
   const api = { F, el, get W() { return W; }, get H() { return H; },
     redraw() { W = F.stage.clientWidth || 640; H = F.stage.clientHeight || 400; el.setAttribute("viewBox", `0 0 ${W} ${H}`); g.remove(); g = s("g", {}, el);
       // content starts below the HTML corner labels, which can wrap to two lines on a phone
-      const top = Math.max(30, ...[...F.stage.querySelectorAll(".corner.tl, .corner.tr")].map((c) => c.offsetTop + c.offsetHeight)) + 12;
+      const top = heading ? 12 : Math.max(30, ...[...F.stage.querySelectorAll(".corner.tl, .corner.tr")].map((c) => c.offsetTop + c.offsetHeight)) + 12;
       draw(g, W, H, top); },
     get phone() { return W < 520; } };
   let lw = 0, lh = 0; const ro = new ResizeObserver(() => { const w = F.stage.clientWidth, hh = F.stage.clientHeight; if (Math.abs(w - lw) > 4 || Math.abs(hh - lh) > 4) { lw = w; lh = hh; api.redraw(); } });

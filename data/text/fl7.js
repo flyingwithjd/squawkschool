@@ -1,18 +1,20 @@
 export default {
   sections: [
-    { id: "what", label: "Stage Check · 14 CFR 141", title: "What to expect on the stage check flight",
-      body: `<p>The Stage 1 check flight confirms you can fly the maneuvers from FL1 to FL6 safely and explain them. A check instructor, not your regular one, flies with you. Expect a short oral first, then the flight: preflight and taxi, the four fundamentals, slow flight and stalls, ground reference maneuvers, a go-around, slips and a simulated engine failure. <span class="src">14 CFR Part 141 App. B</span></p>
-<p>Your school's syllabus sets the exact items and standards. The ACS tolerances in these lessons show what "good" looks like at the end of training. <span class="src">FAA-S-ACS-6C</span></p>`,
-      kdr: { k: "Each FL1–FL6 maneuver: purpose, procedure, errors.", d: "Fly them safely with your instructor's standards.", r: "Rushing the preflight on check day.", codes: ["PA.II.A.K3", "PA.VII.A.K1"] } },
-    { id: "talk", label: "Before the flight", title: "Preparing for the oral: say it out loud",
-      body: `<p>Examiners ask "why" and "what if." Practice answering out loud in full sentences, with your instructor or on your own. Each question in this course asks how sure you are; answering honestly shows which "why" questions you can really explain.</p>
-<p>The scenario questions in the next step test judgment. Most have one clearly safest answer. If two look right, choose the one that keeps the airplane under control first.</p>`,
-      kdr: { k: "Model answers for each maneuver.", d: "Explain while flying (talk the flow).", r: "Freezing on an unexpected question: fly the airplane, then think.", codes: ["PA.IV.N.R1", "PA.IX.B.K1"] } },
+    { id: "what", label: "Flight review · AFH 2 · PHAK 2", title: "Your next flight with an instructor",
+      body: `<p>Choose a maneuver you’d like to try again with your instructor. Start with one specific observation. Here’s an example from a rectangular course.</p>`,
+      viz: { type: "worked", opts: { example: "fl7/what" } },
+      body2: `<p>Brief the task, responsibilities and safe practice area with your instructor. Agree on the first cue to watch and how you’ll know you’re improving. <a href="#/lesson/fl6/rect">Review the rectangular course →</a></p>`,
+      kdr: { k: "Each FL1–FL6 maneuver: purpose, procedure, errors.", d: "Fly them safely with your instructor's standards.", r: "Rushing the preflight to fit in one more maneuver.", codes: ["PA.II.A.K3", "PA.VII.A.K1"] } },
+    { id: "talk", label: "Before the flight · AFH 9", title: "Choose one thing to improve",
+      body: `<p>On the last trip around the pattern, you felt rushed turning final. Compare the two paths from above. When could you first have spotted the difference?</p>`,
+      viz: { type: "worked", opts: { example: "fl7/talk" } },
+      body2: `<p>Ask your instructor to demonstrate comfortable spacing and discuss when to go around. <a href="#/lesson/fl4/dec">Revisit the go-around decision →</a></p>`,
+      kdr: { k: "An early cue that the approach needs attention.", d: "Compare two approaches with your instructor.", r: "Trying to salvage a rushed landing.", codes: ["PA.IV.N.R1"] } },
   ],
   prep: {
-    expect: ["A brief oral, then a flight with a check instructor.", "Every Stage 1 maneuver, in an order you may not expect.", "A simulated engine failure and a go-around when you least expect them."],
-    chairfly: ["Fly the whole check flight in your chair: preflight to shutdown.", "Say each maneuver's entry, standards and recovery out loud.", "Run the engine-failure and balked-landing flows with your hands."],
-    mistakes: ["Skipping clearing turns.", "Forgetting the checklist under pressure.", "Not saying when you are unsure. Asking is safe and expected."],
-    debrief: ["Which maneuver felt weakest?", "Which oral question surprised you?", "What will you practice before Stage 2?"],
+    expect: ["Compare the view outside with your plan.", "Agree with your instructor on who is flying and which task to revisit."],
+    chairfly: ["Picture the first cue that would make you pause or change the plan.", "Review the matching checklist with your instructor."],
+    mistakes: ["Rushing the preflight.", "Continuing an approach after the agreed limits have been exceeded."],
+    debrief: ["Which cue did you notice first?", "What would you like to see again?"],
   },
 };

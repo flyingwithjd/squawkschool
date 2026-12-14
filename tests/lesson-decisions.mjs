@@ -1,0 +1,195 @@
+// Aircraft-specific equipment can be more restrictive than the day VFR
+// list. Keep the data and the answer synchronized across both lesson panes.
+import {createRequire} from "node:module";
+import assert from "node:assert/strict";
+import {relative} from "../js/viz/bearing.js";
+import {verdict} from "../js/viz/koel.js";
+import {balanceChange} from "../js/viz/arm.js";
+import {layerAt} from "../js/viz/efloor.js";
+// Every possible arm and weight, including the two training examples.
+// Cross-check displacement by computing the two complete loading states.
+for(let arm=40;arm<=100;arm+=5)for(let weight=5;weight<=45;weight+=5){
+  const {total,moment,delta,shift}=balanceChange(arm,weight);
+  const empty=1985;
+  const cg=x=>(empty*42.3 + x*weight)/(empty+weight);
+  assert.equal(total,empty+weight);
+  assert.equal(moment,arm*weight);
+  assert.equal(delta,arm*weight-weight*40);
+  assert(Math.abs(shift-(cg(arm)-cg(40)))<1e-10);
+}
+console.log("PASS · 117 bag loads compared with moment and CG from scratch");
+for (const night of [false,true]) for (const east of [false,true]) {
+  for (let alt=4400; alt<=5600; alt+=100) {
+    const floor=east?4700:5200, r=layerAt(alt,east,night);
+    assert.equal(r.agl,alt-4000);
+    assert.equal(r.delta,alt-floor);
+    assert.equal(r.weather,alt>floor?"E":"G");
+    assert.equal(r.visibility,night || alt>floor ? 3:1);
+    assert.equal(r.clear,!night && alt<=floor);
+    assert.equal(r.student,night?5:3);
+  }
+}
+const headings=["day","night","ifr","ifrNight"];
+for(const [item,counts] of Object.entries({pos:"0111",land:"0000",ai:"0011",strobe:"1111",taxi:"0000",main:"1111"})) {
+  for(const [i,flight] of headings.entries()) {
+    const expected=counts[i]==="1" ? "Required for this flight" : "More checks needed";
+    assert.equal(verdict(flight,item)[0],expected);
+    assert.equal(verdict(flight,item,false,true)[0],"Prohibited");
+    if (item==="land") assert.equal(verdict(flight,item,true)[0],i%2 ? "Required for this flight":"More checks needed");
+  }
+}
+const targets=[];
+for(let i=0;i<4;++i) {
+  const fixed=[];
+  for(const side of [-1,1]) {
+    const start=relative(i,side,0);
+    const stop=relative(i,side,20);
+    if(Math.abs(stop.bearing-start.bearing)<.001) {
+      assert.ok(stop.distance<.45*start.distance);
+      fixed.push(side);
+    } else assert.ok(Math.abs(stop.cx-start.cx)>40);
+    for(let s=0;s<20;s+=.25) {
+      const q=relative(i,side,s);
+      assert.ok(q.cx>40 && q.cx<560 && q.z>0);
+    }
+  }
+  assert.equal(fixed.length,1);
+  targets.push(fixed[0]<0?"Left":"Right");
+}
+console.log("PASS · equipment requirements and four traffic geometries");
+if (process.env.BROWSER) {
+  const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
+  const home=process.env.BASE || "http://127.0.0.1:8765/";
+  const b=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({
+    executablePath:process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome")
+  });
+  try {
+    for (const [width,height] of [[320,640],[390,844],[768,1024],[1366,880]]) {
+      const touch=width<1100, errors=[];
+      const page=await b.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch,reducedMotion:"reduce"});
+      page.setDefaultTimeout(5000);
+      page.on("pageerror",e=>errors.push(e.message));
+      await page.addInitScript(()=>localStorage.setItem("sqs.access","1"));
+      const tap=el=>touch ? el.tap() : el.click();
+      const use=(selector)=>tap(page.locator(selector));
+      const choose=(text)=>tap(page.locator(".inop-check .on").getByRole("button",{name:text,exact:true}));
+      const out=page.locator(".inop-check .hv-out");
+      await page.goto(home+"#/lesson/gl2/koel");
+      await page.locator(".ko-flights").waitFor();
+      await use(".ko-flights [data-v=ifr]");
+      assert.match(await page.locator(".ko-result").innerText(),/day IFR/);
+      assert.ok(await page.locator(".koel .btn").isHidden());
+      await use(".switch-lesson-view button:nth-child(2)");
+      await choose("No"); await choose("No");
+      assert.match(await out.innerText(),/requires one/);
+      await use(".switch-lesson-view button:first-child");
+      await page.locator(".ko-fault select").selectOption("land");
+      await use(".ko-flights [data-v=night]");
+      const hire=page.locator(".ko-options input").first();
+      await tap(hire);
+      assert.match(await page.locator(".ko-result").innerText(),/for hire/i);
+      await tap(hire);
+      assert.ok(await page.locator(".koel .btn").isVisible());
+      await use(".koel .btn");
+      assert.match(await page.locator(".inop-intro").innerText(),/Landing light.*Night VFR.*0/);
+      await choose("Unsure");
+      assert.match(await out.innerText(),/certification basis/);
+      for(let i=0;i<4;++i) await choose("No");
+      assert.match(await out.innerText(),/no hazard/);
+      await tap(page.locator(".inop-check").getByRole("button",{name:"Back"}));
+      await choose("Yes");
+      assert.match(await out.innerText(),/cannot use/);
+      await use(".switch-lesson-view button:first-child");
+      await tap(page.locator(".ko-options input").last());
+      await use(".switch-lesson-view button:nth-child(2)");
+      assert.match(await out.innerText(),/prohibits/);
+      assert.equal(await page.locator(".inop-check .hv-step").count(),0);
+      await page.goto(home+"#/lesson/gl4/see");
+      const screen=page.locator(".lookout"), time=screen.locator('input[type="range"]');
+      const timer=screen.locator(".lookout-time button");
+      await time.waitFor();
+      for (const side of targets) {
+        assert.equal(await time.inputValue(),"0");
+        await tap(timer);
+        assert.equal(await time.inputValue(),"5");
+        assert.match(await time.getAttribute("aria-valuetext"),/5\.0 seconds.*Left traffic.*Right traffic/);
+        await time.press("End");
+        assert.equal(await time.inputValue(),"20");
+        await tap(screen.getByRole("button",{name:side,exact:true}));
+        assert.match(await screen.locator(".explain").innerText(),/^Yes\./);
+        await tap(screen.getByRole("button",{name:"New view"}));
+      }
+      await page.emulateMedia({reducedMotion:"no-preference"});
+      await screen.evaluate(el=>el.scrollIntoView({block:"center"}));
+      await tap(timer);
+      await page.waitForFunction(()=>+document.querySelector(".lookout input")?.value>0);
+      await tap(timer);
+      const t=await time.inputValue();
+      await page.waitForTimeout(150);
+      assert.equal(await time.inputValue(),t);
+      assert.ok(+t<20);
+      await page.goto(home+"#/lesson/gl5/terms");
+      const bag=page.locator(".bag-arm");
+      const move=bag.getByRole("slider",{name:"Arm"});
+      await move.waitFor();
+      assert.match(await bag.innerText(),/600 lb-in/);
+      const x0=await bag.locator("svg g").last().evaluate(g=>g.getBoundingClientRect().x);
+      await move.press("End");
+      assert.equal(await move.inputValue(),"100");
+      assert.match(await bag.innerText(),/1,500 lb-in[\s\S]*adds 900 lb-in[\s\S]*0.45 in aft/);
+      const plane=await bag.locator("svg image").boundingBox();
+      const x1=await bag.locator("svg g").last().evaluate(g=>g.getBoundingClientRect().x);
+      assert(Math.abs((x1-x0) - plane.width/6)<1);
+      await bag.getByRole("slider",{name:"Bag"}).press("ArrowRight");
+      assert.match(await bag.innerText(),/20 lb × 100 in = 2,000 lb-in/);
+      const errs=await bag.locator("svg").evaluate(s=>{
+        const a=s.getBoundingClientRect();
+        return [...s.querySelectorAll("text")].filter(t=>{
+          const b=t.getBoundingClientRect();
+          return b.left<a.left-1 || b.right>a.right+1 || b.bottom>a.bottom+1;
+        }).map(t=>t.textContent);
+      });
+      assert.deepEqual(errs,[]);
+      await page.goto(home+"#/lesson/gl10/eg");
+      const layers=page.locator(".efloor"), dial=layers.locator("input");
+      const rule=layers.locator(".ef-rule"), label=layers.locator("svg");
+      await dial.waitFor();
+      assert.match(await label.getAttribute("aria-label"),/West at 4,900\sft MSL/);
+      assert.match(await rule.innerText(),/Class G by day requires 1 SM/);
+      await tap(layers.getByRole("button",{name:"East"}));
+      assert.match(await rule.innerText(),/Class E by day requires 3 SM/);
+      await dial.press("ArrowLeft");
+      await dial.press("ArrowLeft");
+      assert.match(await rule.innerText(),/exact base[\s\S]*Class G by day requires 1 SM/);
+      await tap(layers.getByRole("button",{name:"Night"}));
+      assert.match(await rule.innerText(),/Class G at night requires 3 SM[\s\S]*at least 5 SM/);
+      await dial.press("ArrowRight");
+      assert.match(await rule.innerText(),/Class E at night/);
+      const metrics=await layers.evaluate(host=>{
+        const alt=host.querySelector("input"), el=host.querySelector("svg");
+        const positions=[];
+        for(let h=4400; h<=5600; h+=100) {
+          alt.value=h;
+          alt.dispatchEvent(new Event("input",{bubbles:true}));
+          const r=el.querySelector("g").getBoundingClientRect();
+          const frame=el.getBoundingClientRect();
+          const errors=[...el.querySelectorAll("text")].filter(n=>{
+            const a=n.getBoundingClientRect();
+            return a.left<frame.left || a.right>frame.right ||
+              a.left<r.right && a.right>r.left && a.top<r.bottom && a.bottom>r.top;
+          }).map(n=>n.textContent);
+          positions.push([h, r.top, errors]);
+        }
+        return positions;
+      });
+      for(const [i,row] of metrics.entries()){
+        assert.deepEqual(row[2],[],JSON.stringify(row));
+        if(i)assert(metrics[i-1][1]>row[1]);
+      }
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      assert.deepEqual(errors,[]);
+      console.log(width+"px equipment, deferral, bearing, stepped and continuous playback, weight and balance, airspace floors OK");
+      await page.close();
+    }
+  } finally { await b.close(); }
+}

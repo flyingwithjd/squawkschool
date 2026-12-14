@@ -21,7 +21,7 @@ const INFO = {
 const BOX = { center: [650, 700, 700], enh: [TX, HOLD + 60, 380], hold: [TX, HOLD - 15, 420], ils: [TX, 607, 380], twy: [620, 700, 420], edge: [TX - 20, 450, 700], edged: [TX - TW - 60, 495, 420], nmb: [TX + TW + 150, 730, 600], sps: [TX, HOLD + 153, 300], hs: [700, 700, 500] };
 const WALK = { out: [TX, HOLD - 5, 480], exit: [TX, HOLD - 5, 480] };
 export function mount(host) {
-  const F = frame(host, { cls: "capin hm", corners: { tl: "Taxiway markings", tr: "AIM 2-3-4 to 2-3-6" } });
+  const F = frame(host, { heading:true, cls: "capin hm", corners: { tl: "Taxiway markings", tr: "AIM 2-3-4 to 2-3-6" } });
   const el = svg(F.stage, "0 0 1600 900"); const g = s("g", {}, el), G = {}, mk = (k) => (G[k] = s("g", { class: "tap", role: "button", tabindex: 0, "aria-label": INFO[k][0] }, g));
   const L = (p, x1, y1, x2, y2, dash, w = 4) => s("line", { x1, y1, x2, y2, stroke: Y, "stroke-width": w, "data-ink": Y, ...(dash ? { "stroke-dasharray": dash } : {}) }, p);
   const hit = (p, x, y, w, h) => s("rect", { x, y, width: w, height: h, fill: "transparent" }, p);

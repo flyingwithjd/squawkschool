@@ -5,10 +5,10 @@ import { h, shuffle } from "../core/util.js?v=840ed1d49f";
 // scenario: [chip label, cue, first-step options (first is right), why, [steps...], source]
 const SETS = {
   fire: [
-    ["Engine fire", "Smoke and flames from the cowling.", ["Cut off the fuel: mixture idle cutoff, fuel shutoff OFF", "Open the vents to clear the smoke", "Try a restart to blow the fire out"], "Fuel feeds the fire. Starve it first, and don't restart.",
+    ["Engine fire", "In flight in the conventional 172S. Flames at the cowling.", ["Cut off the fuel: mixture idle cutoff, fuel shutoff OFF", "Open the vents to clear the smoke", "Try a restart to blow the fire out"], "Fuel feeds the fire. Starve it first, and don't restart.",
       ["Mixture idle cutoff, fuel shutoff valve OFF", "Fuel pump and master OFF", "Cabin heat and air closed", "100 KIAS (faster within limits if the fire continues)", "Forced landing; don't restart"], "AFH 18 · C172S POH 3"],
     ["Electrical fire", "The smell of burning insulation.", ["Remove electrical power", "Open the vents to clear the smell", "Reset the popped breakers"], "Electricity is the heat source. Take it away, then fight what's left.",
-      ["Master and all switches OFF except the ignition", "Vents and cabin heat closed", "Use the extinguisher", "Ventilate only once the fire is out", "If you need power: breakers checked (don't reset a popped one), circuits back one at a time", "Land as soon as possible"], "AFH 18 · C172S POH 3"],
+      ["Isolate electrical power per the checklist. In the Nav III example, standby battery then master OFF", "Close vents, heat and air", "Use the extinguisher. Follow the remaining switch steps for this panel", "Ventilate only once the fire is out", "If essential power is needed, follow the restoration procedure. Leave popped breakers open", "Land as soon as possible"], "AFH 18 · C172S POH 3"],
     ["Cabin fire", "Smoke in the cabin from a heater or wiring.", ["Shut down the faulty system", "Open every vent", "Climb to find smoother air"], "Remove the source first. Airflow can feed a fire.",
       ["Shut down the faulty system", "Use the extinguisher", "Ventilate; if smoke gets worse, close the vents immediately", "Land as soon as possible"], "AFH 18"],
   ],
@@ -22,15 +22,15 @@ const SETS = {
   ],
   sys: [
     ["Alternator", "LOW VOLTS and the ammeter shows a discharge.", ["Shed load and plan to land", "Keep everything on and continue", "Turn the master off and on repeatedly"], "The battery alone may last only minutes under a heavy load.",
-      ["Try one reset: alternator breaker, cycle the master", "If it fails: alternator off", "Shed every nonessential load; tell ATC", "Land at the nearest suitable airport; expect a no-flap landing", "With the alternator off, the compass can be off by up to 25°"], "AFH 18 · C172S POH 3"],
+      ["Maintain control and cross-check voltage and current", "Use the charging fault procedure for this airplane", "Reduce nonessential loads as directed", "Communicate early and arrange a timely landing", "Plan for the possible loss of electric flaps and displays"], "AFH 18 · C172S POH 3"],
     ["Static blockage", "In a descent the altimeter lags and the airspeed reads fast.", ["Open the alternate static source", "Pull the pitot heat breaker", "Trust the airspeed and pitch down"], "A static blockage hides until you change altitude.",
-      ["Recognize: altimeter lags, VSI shows too little, airspeed reads fast in a descent", "Open the alternate static source while climbing or descending", "If the needles jump, keep using it", "Glass cockpits: the backups may share the same ports"], "AFH 18"],
+      ["Recognize: altimeter lags, VSI shows too little, airspeed reads fast in a descent", "Use the alternate static source as directed by the POH", "Apply the published corrections and cross-check trends", "Glass cockpits: the backups may share the same ports"], "AFH 18"],
     ["Oil pressure", "Low oil pressure with high oil temperature.", ["Prepare for a forced landing and land ASAP", "Climb to cool the engine", "Ignore it if the engine sounds normal"], "Together these mean a failing engine.",
       ["Fly the airplane first", "Turn toward the nearest landing site", "Land as soon as possible, ready for a forced landing", "Use the POH table of indications and causes"], "AFH 18"],
   ],
   imc: [
-    ["Inadvertent IMC", "The natural horizon is gone.", ["Wings level on the attitude indicator", "Turn back immediately with a steep bank", "Descend quickly to find the ground"], "Untrained pilots typically lose control within about 10 minutes. Keeping the wings level comes first.",
-      ["Recognize and accept it: it's an emergency", "Trim for hands-off level flight; fingertip pressure", "Wings level first; pitch changes no more than one bar width", "Turns: no more than 10° of bank", "Climb at most one bar up; descend no more than 500 fpm; no climbing or descending turns", "Tell ATC you're a VFR pilot in IMC and follow their headings"], "AFH 18 · AIM 6-2"],
+    ["Inadvertent IMC", "The natural horizon is gone.", ["Wings level on the attitude indicator", "Turn back immediately with a steep bank", "Descend quickly to find the ground"], "Losing the horizon is an emergency even on a clear night. Use the instruments to keep control and ask for help early.",
+      ["Accept the emergency. Level the wings and cross-check pitch and airspeed", "Trim and use small corrections", "Declare the emergency to ATC. Give your limitations and ask for help reaching visual conditions", "If a turn is needed, keep bank shallow, at most 10°", "Avoid climbing or descending turns. Verify terrain clearance before any descent"], "AFH 18 · AIM 6-2"],
   ],
   night: [
     ["Engine failure at night", "Quiet, and dark below.", ["Best glide, turn toward an airport", "Turn on the landing light immediately", "Pull up to stretch the glide"], "Same first step as by day: fly the airplane.",

@@ -73,7 +73,7 @@ function leadPts(mag, pl, slot) { const k = mag, sm = k === "r" ? 1 : -1, cap = 
   return [cap, [cap[0] - 0.8, cap[1] - 1.2, cap[2] + sm * 0.8], [-13.2, 0.4, sm * (5.4 + o)], [-8.2, -1.6, sm * (8.9 + o)], [pl.c.x - 1.8, -3.0, sm * (9.8 + o)], [end[0], end[1] - 0.6, end[2]], end]; }
 export function mount(host) {
   let pos = "BOTH", fault = "normal", rpm = 1800, running = true, crank = 0, log = {};
-  const F = frame(host, { cls: "capin sec3d mag3d", corners: { tl: "Ignition · runup at 1,800 RPM", tr: "POH 4, 7 · PHAK 7" } });
+  const F = frame(host, { cls: "capin sec3d mag3d", corners: { tl: "Run-up · 1,800 RPM", tr: "POH 4, 7 · PHAK 7" } });
   F.root.dataset.live = "1";   // plugs flicker while the engine runs on screen; zero frames offscreen
   const S = planeStage(F.stage, { model: engModel, cg: [0, 0, 0], orbit: false, maxFps: 30, fov: 24, view: { tg: [-3, 1, 0], az: -148, el: 36, d: 70, fov: 24 } });
   const M3 = S.P;
@@ -82,7 +82,7 @@ export function mount(host) {
   const VZ = { az: -158, el: 46, fov: 24 }, FIT = [[-20.5, 3.4, 0], [-20.5, 3.4, -1.5], [8, 0, 0], [-13, 7, 0], [-11.6, -1.2, 2.5], [-11.6, -1.2, -2.5]];
   for (const c of CYL) for (const dx of [-2.8, 2.8]) for (const y of [-3.4, 4.6]) FIT.push([c.x + dx, y, c.s * 13.1]);
   const band = (dur = 1) => { const sr = F.stage.getBoundingClientRect(); if (!sr.height) return; let b = 0; F.stage.querySelectorAll(".corner").forEach((c) => { if (c.textContent.trim()) b = Math.max(b, c.getBoundingClientRect().bottom - sr.top); }); S.setTopBand(b ? b + 4 : 0);
-    const Hh = Math.max(1, sr.height - (+F.stage.dataset.band || 0)); S.setView(fitView(THREE, FIT, VZ, sr.width / Hh, 0.9, 0.84), typeof dur === "number" ? dur : 1); labDirty = performance.now() + (typeof dur === "number" && dur > 1 ? dur + 200 : 400); S.kick(); };
+    const Hh = Math.max(1, sr.height - (+F.stage.dataset.band || 0)); S.setView({ ...fitView(THREE, FIT, VZ, sr.width / Hh, 0.86, Math.min(.81, Math.max(.48, 1-82/Hh))), fixedFrame:true }, typeof dur === "number" ? dur : 1); lgDone = false; labDirty = performance.now() + (typeof dur === "number" && dur > 1 ? dur + 200 : 400); S.kick(); };
   let labDirty = 0; const bro = new ResizeObserver(() => band()); bro.observe(F.stage); F.on(() => bro.disconnect());
   // harness leads and P-leads as real 3D wires (depth-tested): gray insulation, glowing in the magneto's color while it fires
   const COLM = { r: 0xffad42, l: 0xf2f1ec }, wireG = (pts, r = 0.17) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q)), false, "catmullrom", 0.2), 64, r, 8);
@@ -100,15 +100,51 @@ export function mount(host) {
   const flashes = M3.plugs.map((pl) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 12), sMat(pl.mag === "r" ? 0x7fb0ff : 0xffffff)); m.position.copy(pl.g.localToWorld(new THREE.Vector3(0, pl.up ? -0.3 : 0.3, 0))); m.renderOrder = 8; S.scene.add(m); return m; });
   // labels over the stage
   const lab = s("svg", { class: "full lab3d", role: "img" }, F.stage); let lg = s("g", {}, lab);
-  function labels() { const W = F.stage.clientWidth, H = F.stage.clientHeight, ph = W < 520, Fa = FAULT[fault]; lab.setAttribute("viewBox", `0 0 ${W} ${H}`); lg.remove(); lg = s("g", {}, lab); const f = shown();
-    const at = (p, str, o = {}) => { const q = S.project(p, false); return T(lg, Math.max(6, Math.min(W - 6, q.x + (o.dx || 0))), q.y + (o.dy || 0), str, { size: 11, anchor: o.anchor || "middle", fill: o.fill || GRAY, weight: o.w }); };
-    const live = running || crank > 0;
-    at([MAG.r[0] - 1, MAG.r[1] - 1.6, MAG.r[2] + 1.6], ph ? "right mag" : "right magneto", { dy: 14, anchor: "start", dx: 2, fill: f.r && live ? ACC : GRAY, w: 600 });
-    at([MAG.l[0] - 1, MAG.l[1] - 1.6, MAG.l[2] - 1.6], ph ? "left mag" : "left magneto", { dy: 14, anchor: "end", dx: -2, fill: f.l && live ? INK : GRAY, w: 600 });
-    at([KEYP.l[0], KEYP.l[1], 0], ph ? "P-leads to key" : "P-leads to the key", { dy: 16, fill: GRAY });
-    for (const c of CYL) { const e = at([c.x, 4.2, c.s * 12.4], "cyl " + c.n + (Fa.rough && c.n === 1 ? " fouled" : ""), { dy: -8, fill: Fa.rough && c.n === 1 ? COL.yellow : INK, w: 600 }); e.setAttribute("font-size", "12"); e.setAttribute("stroke", "#000"); e.setAttribute("stroke-width", "3"); e.setAttribute("paint-order", "stroke"); }
-    if (crank > 0) at([8.4, 0.8, 0], "starter cranking", { dy: -22, fill: ACC, w: 600 });
-    if (Fa.hot) at([KEYP.l[0], KEYP.l[1], 0], (Fa.hot === "L" ? "left" : "right") + " P-lead broken", { dy: 31, fill: COL.red }); }
+  function labels() {
+    const W = F.stage.clientWidth, H = F.stage.clientHeight, ph = W < 520;
+    if (!W || !H) return;
+    const Fa = FAULT[fault], f = shown(), live = running || crank > 0;
+    const top = (+F.stage.dataset.band || 0) + 14;
+    lab.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    lg.replaceChildren();
+    // The nose-on failure view compresses the two cylinder pairs. Separate
+    // rows in screen space and keep the ground leads below both magnetos.
+    const caption = (x, y, text, fill, size=12) => {
+      const pad = text.length * (size*.32 + .4) + 5;
+      const tx = Math.max(pad, Math.min(W-pad, x));
+      const t = T(lg, tx, y, text, { size, anchor:"middle", weight:600, fill });
+      t.setAttribute("stroke", "#0b111a");
+      t.setAttribute("stroke-width", "4");
+      t.setAttribute("stroke-linejoin", "round");
+      t.setAttribute("paint-order", "stroke");
+    };
+    const ground = S.project([KEYP.l[0], KEYP.l[1], 0], false);
+    const ends = ["l", "r"].map(k => {
+      const [x,y,z] = MAG[k];
+      return S.project([x-1, y-1.6, z], false);
+    });
+    const row = Math.min(H-32, Math.max(ends[0].y, ends[1].y) + 29);
+    const leadY = Math.min(H-10, Math.max(row+21, ground.y+17));
+    for (const [i, k] of ["l","r"].entries()) {
+      const q = ends[i], dx = i===0 ? -1 : 1;
+      const tx = Math.min(W*.8, Math.max(W*.2, q.x + dx * (ph ? 34 : 54)));
+      const ink = f[k] && live ? (i ? ACC : INK) : GRAY;
+      L(lg, q.x, q.y, tx, row-13, { stroke:ink, w:1.1, op:.85 });
+      C(lg, q.x, q.y, 2.4, { fill:ink });
+      caption(tx, row, (i ? "right" : "left") + (ph ? " mag" : " magneto"), ink, ph ? 11 : 12);
+    }
+    L(lg, ground.x, ground.y, ground.x, leadY-13, { stroke:GRAY, w:1, op:.85 });
+    caption(ground.x, leadY, Fa.hot ? (Fa.hot==="L" ? "Left" : "Right") + " P-lead broken" : (ph ? "P-leads to key" : "P-leads to the key"), Fa.hot ? "#ffaaa3" : GRAY, 11);
+    const rows = {};
+    for (const c of CYL) {
+      const q = S.project([c.x, 4.2, c.s * 12.4], false);
+      const failed = Fa.rough && c.n === 1;
+      const cap = Math.min(row - 22 - (c.n <= 2 ? 20 : 0), q.y-9);
+      const y = rows[c.s] = Math.max(top + (crank > 0 ? 20 : 0), cap, (rows[c.s]||0)+20);
+      caption(q.x, y, "cyl " + c.n + (failed ? " fouled" : ""), failed ? COL.yellow : INK);
+    }
+    if (crank > 0) caption(W/2, top, "starter cranking", ACC);
+  }
   // which plugs fire: flicker in firing order 1-3-2-4 while running or cranking
   let ph0 = 0; const ORDER = [1, 3, 2, 4];
   function scene3d(now = performance.now()) { const f = shown(), Fa = FAULT[fault], live = (running && rpm > 150) || crank > 0, rate = crank > 0 ? 1.2 : 2.6;
@@ -152,22 +188,22 @@ export function mount(host) {
     tach = dial(g, tx, ty, tr, { min: 0, max: 3000, arcs: [[2100, 2500, "green"]], reds: [2700], ticks: [500, 1000, 1500, 2000, 2500], nums: [[1000, "10"], [2000, "20"]], title: "RPM ×100", focus: true, fmt: (v) => String(Math.round(v / 5) * 5) }); tach.set(rpm);
     // check log
     const lx = wide ? tx + tr + 28 : 16, ly = wide ? 30 : ky + kr + 52, lw = (wide ? W - 16 : W - 16) - lx;
-    const rows = [["Right mag drop", log.R === undefined ? "–" : log.R === "quit" ? "quits" : log.R + " RPM", log.R === "quit" || log.R === 0 || log.R > 150], ["Left mag drop", log.L === undefined ? "–" : log.L === "quit" ? "quits" : log.L + " RPM", log.L === "quit" || log.L === 0 || log.L > 150], ["Limits (172S)", "150 max · 50 apart", false]];
+    const rows = [["Right mag drop", log.R === undefined ? "–" : log.R === "quit" ? "quits" : log.R + " RPM", log.R === "quit" || log.R === 0 || log.R > 150], ["Left mag drop", log.L === undefined ? "–" : log.L === "quit" ? "quits" : log.L + " RPM", log.L === "quit" || log.L === 0 || log.L > 150], ["Example limits", "150 max · 50 apart", false]];
     T(g, lx, ly, "Mag check", { size: 11, fill: INK, weight: 600 });
     rows.forEach(([k, v, bad], i) => { const y = ly + 26 + i * 26; T(g, lx, y, k, { size: 11, fill: GRAY }); T(g, lx + lw, y, v, { size: 12, anchor: "end", fill: bad ? COL.red : INK, weight: 600 }); L(g, lx, y + 9, lx + lw, y + 9, { stroke: "rgba(242,241,236,.07)", w: 1 }); });
     const done = log.R !== undefined && log.L !== undefined, vd = verdict(fault); if (!wide) Hh = ly + 26 * 4 + 16;
-    T(g, lx, ly + 26 * 4 + 2, done ? (vd === "ok" ? "Within limits: OK to fly" : "Out of limits: don't fly") : "R, BOTH, L, BOTH", { size: 12, fill: done ? (vd === "ok" ? COL.green : COL.red) : GRAY, weight: 600 });
+    T(g, lx, ly + 26 * 4 + 2, done ? (vd === "ok" ? "Drops within limits" : "Out of limits: don't fly") : "R, BOTH, L, BOTH", { size: 12, fill: done ? (vd === "ok" ? COL.green : COL.red) : GRAY, weight: 600 });
     // caption
     const drop = (k) => (log[k] === undefined ? "–" : log[k] === "quit" ? "quits" : log[k] + " RPM");
     let cap;
     if (!running) cap = ["Engine stopped",  "Key to START to crank it again."];
     else if (crank > 0) cap = ["Cranking", "START closes the starter contactor and the starter cranks the engine. Release and the key springs back to BOTH. Which magnetos fire at START: check your airplane's POH."];
     else if (pos === "OFF" && Fa.hot) cap = ["Still running with the key OFF", "The left magneto's P-lead is broken, so OFF can't ground it. Only idle cutoff stops this engine. Treat every prop as live."];
-    else if (pos === "BOTH") cap = ["Both magnetos", log.R !== undefined && log.L !== undefined ? `Right drop ${drop("R")}, left drop ${drop("L")}. ${verdict(fault) === "ok" ? "Within limits: OK to fly." : "Out of limits: don't fly."}` : "Turn the key to R, back to BOTH, then L, back to BOTH."];
+    else if (pos === "BOTH") cap = ["Both magnetos", log.R !== undefined && log.L !== undefined ? `Right drop ${drop("R")}, left drop ${drop("L")}. ${verdict(fault) === "ok" ? "This check is within limits." : "Out of limits: don't fly."}` : "Turn the key to R, back to BOTH, then L, back to BOTH."];
     else if (pos === "R" || pos === "L") { const d = log[pos]; cap = [pos === "R" ? "Right magneto only" : "Left magneto only", d === "quit" ? "The engine quits on this magneto. Don't fly." : d === 0 ? "No drop. That's not normal: suspect a broken P-lead (ground wire) or timing. Don't fly." : `Drop ${d} RPM (example). Limit 150 RPM, and 50 RPM difference between sides.`]; }
     else cap = ["Key OFF", "Both P-leads grounded, so neither magneto fires. The engine stops."];
     F.caption(cap[0], cap[1]); return Hh; }
-  F.explain(`<p>Each magneto fires one of the two plugs in every cylinder, so either one alone keeps the engine running, with a small RPM drop. The key works by grounding: a magneto's P-lead runs to the switch, and grounding it stops that magneto from firing. The check: R, back to BOTH to clear the plugs, L, back to BOTH. Your airplane's POH gives the limits; in the 172S, 150 RPM max drop and 50 RPM max difference. Magnetos don't need the battery or the master switch.</p>`);
+  F.explain(`<p>Each magneto fires one of the two plugs in every cylinder, so either one alone keeps the engine running, with a small RPM drop. The key works by grounding: a magneto's P-lead runs to the switch, and grounding it stops that magneto from firing. The check: R, back to BOTH to clear the plugs, L, back to BOTH. This 172S example allows up to 150 RPM on either side and a 50 RPM difference. Check the POH for your airplane. Magnetos don't need the battery or the master switch.</p>`);
   band(); redraw();
   return { destroy: () => { A.stop(); S.destroy(); F.destroy(); } };
 }

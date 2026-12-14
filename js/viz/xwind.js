@@ -1,65 +1,256 @@
-// Wind components and wind correction angle. Runway (or course) always points up the screen.
-// Headwind = V cos θ, crosswind = V sin θ (θ = wind direction minus runway heading). WCA = asin(XW / TAS).
-// Wind is drawn as moving points of light. Sources: PHAK Ch 16 (wind triangle); AFH 9 (crosswind); C172S POH 4 (demonstrated crosswind).
-import { frame, chips, slider, svg, readout, loop, ACC, FAINT, FAINT2, INK, D2R } from "./base.js?v=840ed1d49f";
-import { s, reduced } from "../core/util.js?v=840ed1d49f";
+// Same course-up reference for the wind, airplane and the two vector diagrams.
+// PHAK Ch 16, AFH Ch 9 and the specific 172S handbook cited in WX1.
+import { frame, chips, slider, svg, loop, ACC, INK } from "./base.js?v=840ed1d49f";
+import { h, s } from "../core/util.js?v=840ed1d49f";
 import { T, topPlane } from "./shapes.js?v=840ed1d49f";
-const RX = 470, RY0 = 120, RY1 = 720, VX = 1160, VY = 430, SC = 13;
-import { responsive, vb } from "./phone.js?v=840ed1d49f";
-export const mount = responsive(build);
-function build(host, opts, PH) {
-  const wca = opts.mode === "wca";
-  const F = frame(host, { cls: "capin", corners: { tl: PH ? (wca ? "Wind triangle" : "Wind components") : wca ? "Wind triangle · plan view" : "Wind components · plan view", tr: wca ? "PHAK 16" : "PHAK 16 · AFH 9" } });
-  const el = svg(F.stage, vb(F, PH, [0, 0, 1600, 900], [300, -48, 1180, 830])), fs = PH ? 38 : 15;
-  const dots = s("g", {}, el), g = s("g", {}, el);
-  // runway or course line
-  if (!wca) { s("rect", { x: RX - 40, y: RY0, width: 80, height: RY1 - RY0, fill: "none", stroke: FAINT2, "stroke-width": 2 }, g);
-    for (let y = RY0 + 110; y < RY1 - 110; y += 60) s("line", { x1: RX, y1: y, x2: RX, y2: y + 30, stroke: FAINT2, "stroke-width": 3 }, g); }
-  else { s("line", { x1: RX, y1: RY0 - 20, x2: RX, y2: RY1, stroke: FAINT2, "stroke-width": 2, "stroke-dasharray": "10 10" }, g); }
-  const num = T(g, RX, RY1 - 30, "", { anchor: "middle", size: PH ? 44 : 30, op: 0.85, sans: true, weight: 800 });
-  const pl = s("g", {}, g); topPlane(pl, { stroke: INK, w: 26 });
-  // vector diagram
-  const vg = s("g", {}, el);
-  s("circle", { cx: VX, cy: VY, r: 4, fill: INK }, vg);
-  s("line", { x1: VX, y1: VY - 260, x2: VX, y2: VY + 260, stroke: FAINT, "stroke-width": 1.5, "stroke-dasharray": "4 8" }, vg);
-  s("line", { x1: VX - 260, y1: VY, x2: VX + 260, y2: VY, stroke: FAINT, "stroke-width": 1.5, "stroke-dasharray": "4 8" }, vg);
-  const wv = s("line", { stroke: ACC, "stroke-width": 5, "marker-end": "url(#ah)", filter: "url(#gw)" }, vg);
-  const hv = s("line", { stroke: INK, "stroke-width": 3, "marker-end": "url(#ahw)" }, vg);
-  const xv = s("line", { stroke: INK, "stroke-width": 3, "marker-end": "url(#ahw)" }, vg);
-  const hl = T(vg, 0, 0, "", { size: fs, op: 0.85 }), xl = T(vg, 0, 0, "", { size: fs, op: 0.85 }), wl = T(vg, 0, 0, "", { size: fs, op: 1, fill: ACC });
-  T(vg, VX, VY - 280, wca ? "course" : "runway heading", { anchor: "middle", size: PH ? 38 : 13, op: PH ? 0.7 : 0.5 });
-  const ro = readout(F.ctrl, wca ? [["wca", "wind correction"], ["hdg", "heading"], ["gs", "groundspeed"], ["xw", "crosswind"]] : [["ang", "angle off"], ["hw", "head/tailwind"], ["xw", "crosswind"], ["lim", "C172S demo, flaps full"]]);
-  let rh = opts.rwy ?? 270, wd = opts.wind ?? 310, wk = opts.kt ?? 15, tas = 110;
-  const N = window.innerWidth < 700 ? 36 : 70, P = Array.from({ length: N }, () => ({ x: Math.random() * 1600, y: Math.random() * 900 }));
-  const dEl = P.map(() => s("circle", { r: 2.6, fill: ACC, opacity: 0.7 }, dots));
-  const L = (a, x1, y1, x2, y2) => { a.setAttribute("x1", x1); a.setAttribute("y1", y1); a.setAttribute("x2", x2); a.setAttribute("y2", y2); };
-  const at = (t, x, y) => { t.setAttribute("x", x); t.setAttribute("y", y); };
-  function comps() { const th = (((wd - rh) % 360) + 540) % 360 - 180; const hw = wk * Math.cos(th * D2R), xw = wk * Math.sin(th * D2R); return { th, hw, xw }; }
-  const run = loop(F, (now, dt) => { const { th } = comps(); const vx = -Math.sin(th * D2R), vy = Math.cos(th * D2R), sp = (wk / 10) * dt * 0.12;
-    P.forEach((p, i) => { p.x += vx * sp * 10; p.y += vy * sp * 10; if (p.x < 0) p.x += 1600; if (p.x > 1600) p.x -= 1600; if (p.y < 0) p.y += 900; if (p.y > 900) p.y -= 900;
-      dEl[i].setAttribute("cx", p.x); dEl[i].setAttribute("cy", p.y); }); });
-  function update() { const { th, hw, xw } = comps();
-    // the wind vector points where the air goes (from θ to θ+180)
-    const ux = Math.sin(th * D2R), uy = -Math.cos(th * D2R);
-    L(wv, VX + ux * wk * SC, VY + uy * wk * SC, VX, VY); if (PH) { at(wl, VX + 300, VY + 262); wl.setAttribute("text-anchor", "end"); } else { at(wl, VX + ux * (wk * SC + 24), VY + uy * (wk * SC + 24) + 5); wl.setAttribute("text-anchor", ux >= 0 ? "start" : "end"); } wl.textContent = PH ? `wind ${String(wd).padStart(3, "0")}° ${wk} kt` : `wind ${String(wd).padStart(3, "0")}° / ${wk} kt`;
-    L(hv, VX, VY - hw * SC, VX, VY); at(hl, VX - 14, VY - hw * SC / 2); hl.setAttribute("text-anchor", "end"); hl.textContent = hw >= 0 ? `${PH ? "head" : "headwind"} ${Math.round(hw)}` : `${PH ? "tail" : "tailwind"} ${Math.round(-hw)}`;
-    L(xv, VX + xw * SC, VY - hw * SC, VX, VY - hw * SC); at(xl, VX + xw * SC / 2, VY - hw * SC + (hw >= 0 ? -14 : 30)); xl.setAttribute("text-anchor", "middle"); xl.textContent = `${PH ? "cross" : "crosswind"} ${Math.abs(Math.round(xw))}`;
-    const r = Math.round(rh / 10) || 36; num.textContent = wca ? `course ${String(rh).padStart(3, "0")}°` : String(r).padStart(2, "0");
-    if (wca) { const ratio = Math.max(-1, Math.min(1, xw / tas)), w = Math.asin(ratio) / D2R, gs = tas * Math.cos(w * D2R) - hw;
-      pl.setAttribute("transform", `translate(${RX} 420) rotate(${w}) scale(.12)`);
-      ro("wca", `${Math.abs(w).toFixed(0)}° ${w > 0.5 ? "right" : w < -0.5 ? "left" : ""}`); ro("hdg", String(Math.round(((rh + w) % 360 + 360) % 360)).padStart(3, "0") + "°"); ro("gs", Math.round(gs) + " kt"); ro("xw", Math.abs(Math.round(xw)) + " kt");
-      F.caption(`Crab ${Math.abs(w).toFixed(0)}° into the wind`, `Heading ${String(Math.round(((rh + w) % 360 + 360) % 360)).padStart(3, "0")}°, GS ${Math.round(gs)} kt`);
-      F.explain(`To hold the course, point the nose into the wind by the wind correction angle: WCA = arcsin(crosswind ÷ TAS). A ${Math.abs(Math.round(xw))} kt crosswind at ${tas} kt TAS needs about ${Math.abs(w).toFixed(0)}°. Headwind lowers groundspeed and tailwind raises it. Your E6B or flight computer solves the same triangle. <span class="src">PHAK Ch 16</span>`); }
-    else { pl.setAttribute("transform", `translate(${RX} ${RY1 - 170}) scale(.075)`);
-      ro("ang", Math.abs(Math.round(th)) + "°"); ro("hw", hw >= 0 ? Math.round(hw) + " kt head" : Math.round(-hw) + " kt tail"); ro("xw", Math.abs(Math.round(xw)) + " kt " + (xw > 0.5 ? "from right" : xw < -0.5 ? "from left" : ""));
-      ro("lim", Math.abs(xw) > 15 ? "above 15 kt" : "15 kt");
-      F.caption(`Runway ${String(r).padStart(2, "0")} · wind ${String(wd).padStart(3, "0")}/${wk}`, `${Math.abs(Math.round(xw))} kt crosswind`);
-      F.explain(`Headwind = wind × cos(angle); crosswind = wind × sin(angle). At 30° off the runway the crosswind is half the wind; at 45° about 0.7; at 60° about 0.9. The C172S POH lists a maximum demonstrated crosswind of 15 kt for landing with full flaps (20 kt with flaps 10° or for takeoff). It is a demonstrated value, not a limitation. ${hw < 0 ? "<strong>This is a tailwind.</strong> Consider the other runway." : ""} <span class="src">PHAK Ch 16; C172S POH 1, 4</span>`); }
+import { responsive } from "./phone.js?v=840ed1d49f";
+import { bearing, circle, runway, windTriangle } from "./wind-math.js?v=840ed1d49f";
+
+const cool = "#95cbe9", pale = "#b0c4d7", grid = "#2b4056";
+const round = v => Math.round(Math.abs(v) * 10 + 1e-8) / 10;
+const knots = v => round(v) + " kt";
+const line = (parent,d,stroke=grid,w=1,more={}) =>
+  s("path",{d,stroke,"stroke-width":w,fill:"none","stroke-linecap":"round",...more},parent);
+const turn = (el,a) => el.setAttribute("transform", `rotate(${a})`);
+function label(parent,x,y,t,size=14,color=pale,anchor="middle") {
+  size=Math.max(17,size);
+  const n=T(parent,x,y,t,{anchor,size,op:1,fill:color,weight:500,upper:false});
+  n.setAttribute("letter-spacing",.2);
+  return n;
+}
+
+// A velocity arrow with a head that shrinks instead of reversing when the
+// component becomes small. Keep its endpoint on the actual vector tip.
+function vector(parent,color) {
+  const stem=line(parent,"",color,3.25);
+  const tip=s("path",{fill:color},parent);
+  return (x1,y1,x2,y2)=>{
+    const dx=x2-x1, dy=y2-y1, length=Math.hypot(dx,dy);
+    if(length<.8){stem.setAttribute("d","");tip.setAttribute("d","");return;}
+    const size=Math.min(11,length*.65), vx=dx/length, vy=dy/length;
+    const x=x2-vx*size,y=y2-vy*size;
+    stem.setAttribute("d",`M${x1} ${y1}L${x} ${y}`);
+    tip.setAttribute("d",`M${x2} ${y2}L${x-vy*size*.5} ${y+vx*size*.5}L${x+vy*size*.5} ${y-vx*size*.5}Z`);
+  };
+}
+
+function plan(parent,F,wca) {
+  const g=s("g",{transform:"translate(200 201)"},parent);
+  s("circle",{r:191,fill:"#0a1422",stroke:grid},g);
+  for(const r of [76,141,152])s("circle",{r,fill:"none",stroke:grid,"stroke-dasharray":r===76?"2 6":""},g);
+  line(g,"M-140 0 H140 M0 -140 V140",grid,1,{"stroke-dasharray":"4 6"});
+  const rim=s("g",{},g);
+  // Labels stay upright when the heading changes.
+  const marks=[];
+  for(let i=0;i<360;i+=5) {
+    const major=i%30===0;
+    line(rim,`M0 -142 V-${major?154:i%10===0?149:146}`,major?pale:"#667d94",major?1.8:1,{transform:`rotate(${i})`});
+    if(major) marks.push({angle:i,n:label(g,0,0,bearing(i).slice(0,3),15,i%90===0?INK:pale)});
   }
-  slider(F.ctrl, { label: wca ? "Course" : "Runway heading", min: 10, max: 360, step: 10, value: rh, fmt: (v) => String(v).padStart(3, "0") + "°", oninput: (v) => { rh = v; update(); } });
-  slider(F.ctrl, { label: "Wind from", min: 0, max: 355, step: 5, value: wd, fmt: (v) => String(v).padStart(3, "0") + "°", oninput: (v) => { wd = v; update(); } });
-  slider(F.ctrl, { label: "Wind speed", min: 0, max: 30, value: wk, fmt: (v) => v + " kt", oninput: (v) => { wk = v; update(); } });
-  if (wca) slider(F.ctrl, { label: "True airspeed", min: 60, max: 140, step: 5, value: tas, fmt: (v) => v + " kt", oninput: (v) => { tas = v; update(); } });
-  update(); if (reduced()) P.forEach((p, i) => { dEl[i].setAttribute("cx", p.x); dEl[i].setAttribute("cy", p.y); }); run.start();
-  return { destroy: () => F.destroy() };
+  const air=s("g",{"stroke-dasharray":"6 55",opacity:.46},g);
+  for(let j=-5;j<=5;j++){
+    const x=j*24, r=Math.sqrt(133**2-x**2);
+    line(air,`M${x} ${-r}V${r}`,ACC,1.4,{pathLength:2*r});
+  }
+  let drift=0,speed=0;
+  const motion=loop(F,(_,ms)=>{
+    drift=(drift+speed*ms*.0027)%61;
+    air.setAttribute("stroke-dashoffset",-drift);
+  });
+  let near,far;
+  if(wca) {
+    line(g,"M0 132 V-131",cool,2.4,{"stroke-dasharray":"6 5"});
+    line(g,"M-6 -123 L0 -134 6 -123",cool,2.4);
+  } else {
+    s("rect",{x:-19,y:-124,width:38,height:248,fill:"#28374b",stroke:"#8ba4c0"},g);
+    line(g,"M-16 -122V122M16 -122V122","#a9bbce",1);
+    line(g,"M0 -86 V86",INK,1.6,{"stroke-dasharray":"8 6"});
+    for(let i=-5;i<=5;i++)if(i) {
+      const x=i*2.6;
+      line(g,`M${x} -120 v10 M${x} 120 v-10`,INK,1.45);
+    }
+    near=label(g,0,105,"",15,INK);
+    far=label(g,0,105,"",15,INK);
+    turn(far,180);
+  }
+  const airplane=s("g",{},g);
+  if(wca)line(airplane,"M0 -34 V-127",INK,2);
+  topPlane(s("g",{transform:"scale(.13)"},airplane),{stroke:"#d5e5f2",w:7,fill:"#162638"});
+  const wind=s("g",{},g);
+  // This fixed-length pointer identifies the source. The adjacent velocity
+  // plot shows magnitude to scale.
+  line(wind,"M0 -130 V-82","#0b121c",8);
+  line(wind,"M0 -130 V-82",ACC,4);
+  s("path",{d:"M-8 -84 L0 -68 8 -84Z",fill:ACC,stroke:"#0b121c","stroke-width":1},wind);
+  s("circle",{cx:0,cy:-134,r:6,fill:ACC,stroke:"#161b22","stroke-width":2},wind);
+  const grip=s("circle",{cx:0,cy:-124,r:28,fill:"transparent"},wind);
+  grip.style.cssText="touch-action:none;cursor:grab";
+  return {g,grip,update(course,kt,t) {
+    turn(rim,-course);
+    for(const {angle,n} of marks) {
+      const a=(angle-course)*Math.PI/180;
+      n.setAttribute("x",170*Math.sin(a)); n.setAttribute("y",5-170*Math.cos(a));
+    }
+    if(near){near.textContent=runway(course);far.textContent=runway(course+180);}
+    turn(airplane,wca?t.correction:0);
+    turn(wind,t.angle);turn(air,t.angle);
+    speed=kt;
+    for(const n of [air,wind])n.setAttribute("visibility",kt?"visible":"hidden");
+    if(kt)motion.start();else motion.stop();
+  }};
+}
+
+
+function triangle(parent,wca) {
+  const plot=s("g",{transform:"translate(200 167)"},parent);
+  for(let x=-120;x<=120;x+=30)line(plot,`M${x} -132 V132 M-144 ${x}H144`,grid,1,{opacity:.7});
+  const top=label(parent,200,23,wca?"VELOCITY TRIANGLE":"WIND COMPONENTS",14);
+  const direction=label(parent,200,315,"",15,ACC);
+  const foot=s("g",{transform:"translate(26 347)"},parent);
+  const summary=(x,c,name)=>{
+    line(foot,`M${x} -5h21`,c,3);
+    label(foot,x+29,0,name,14,INK,"start");
+    return label(foot,x+29,24,"",16,c,"start");
+  };
+  const first=summary(0,INK,wca?"True airspeed":"Across");
+  const second=summary(187,cool,wca?"Groundspeed":"Along");
+  const fill=s("path",{fill:"#83c0ff",opacity:.10},plot);
+  const along=vector(plot,cool);
+  const across=vector(plot,INK);
+  const wind=vector(plot,ACC);
+  const base=s("circle",{r:4.2,fill:INK},plot);
+  return (course,from,kt,tas,t)=>{
+    const {cross,head,gs,along:forward}=t;
+    direction.textContent=kt?`Wind from ${bearing(from)} · ${kt} kt`:"Calm";
+    first.textContent=wca?knots(tas):knots(cross)+(cross>0?" R":cross<0?" L":"");
+    second.textContent=wca?knots(gs):knots(head)+(head<0?" tail":head>0?" head":"");
+    let fromX,fromY,bendX,bendY,endX,endY;
+    // For course correction, the air and wind vectors add to the ground
+    // vector. For runway work, the two components add to the wind vector.
+    if(wca) {
+      const k=241/Math.max(gs,forward);
+      fromX=-cross*k/2;fromY=120.5;
+      bendX=-fromX;bendY=fromY-forward*k;
+      endX=fromX;endY=fromY-gs*k;
+    } else {
+      const k=8;
+      fromX=cross*k/2;fromY=-head*k/2;
+      bendX=-fromX;bendY=fromY;
+      endX=-fromX;endY=-fromY;
+    }
+    fill.setAttribute("d",`M${fromX} ${fromY}L${bendX} ${bendY}L${endX} ${endY}Z`);
+    base.setAttribute("cx",fromX);base.setAttribute("cy",fromY);
+    const collinear=wca?Math.abs(cross)<1e-8:cross===0||head===0;
+    // Separate parallel arrows when a component lies directly under the resultant.
+    const dx=collinear&&(wca||!cross)?8:0,dy=collinear&&!wca&&cross?8:0;
+    if (wca) {
+      along(fromX-dx,fromY,endX-dx,endY);
+      across(fromX+dx,fromY,bendX+dx,bendY);
+      wind(bendX+3*dx,bendY,endX+3*dx,endY);
+    } else {
+      across(fromX,fromY-dy,bendX,bendY-dy);
+      along(bendX-dx,bendY,endX-dx,endY);
+      wind(fromX+dx,fromY+dy,endX+dx,endY+dy);
+    }
+    top.textContent=(!wca && head===0 && kt)?"DIRECT CROSSWIND":
+      wca?"VELOCITY TRIANGLE":head<0?"TAILWIND COMPONENTS":"WIND COMPONENTS";
+  };
+}
+
+export const mount=responsive(build);
+function build(host,opts,phone,saved) {
+  const wca=opts.mode==="wca";
+  let course=saved.course??opts.rwy??270, from=saved.from??opts.wind??310;
+  let kt=saved.kt??opts.kt??15,tas=saved.tas??110,view=saved.view||"plan";
+  const F=frame(host,{cls:"wind-lab",heading:true,corners:{tl:"Plan view",tr:"Wind"}});
+  const el=svg(F.stage,phone?"0 0 400 400":"0 0 848 400");
+  el.setAttribute("role","img");
+  F.stage.style.aspectRatio=phone?"1":"848 / 400";
+  const compass=s("g",{},el);
+  const diagram=s("g",{transform:phone?"":"translate(438 0)"},el);
+  if(!phone)line(el,"M421 32 V368",grid,1);
+  const dial=plan(compass,F,wca);
+  const plot=triangle(diagram,wca);
+  function layout(value) {
+    view=value;
+    compass.style.display=phone&&value!=="plan"?"none":"";
+    diagram.style.display=phone&&value==="plan"?"none":"";
+  }
+  if(phone) {
+    const switcher=chips(F.root,[["plan","Plan view"],["vectors",wca?"Wind triangle":"Components"]],view,layout,{label:"Wind diagram"});
+    F.stage.before(switcher.el);
+  }
+  layout(view);
+  const status=h("div",{class:"wind-stats"});
+  const makeStat=name=>{
+    const b=h("b",{});
+    status.append(h("div",{},h("span",{},name),b));
+    return b;
+  };
+  const primary=makeStat(wca?"Heading":"Crosswind");
+  const secondary=makeStat(wca?"Correction":"Along");
+  const third=makeStat(wca?"Groundspeed":opts.personal?"Your limit":"Angle off");
+  const note=h("p",{class:"wind-note"});
+  F.stage.after(status,note);
+  const hdg=slider(F.ctrl,{label:wca?"Course":"Runway",min:10,max:360,step:10,value:course,fmt:bearing,oninput:v=>{course=v;update();}});
+  const wd=slider(F.ctrl,{label:"Wind from",min:0,max:355,step:5,value:from,fmt:bearing,oninput:v=>{from=v;update();}});
+  slider(F.ctrl,{label:"Wind speed",min:0,max:30,value:kt,fmt:knots,oninput:v=>{kt=v;update();}});
+  let flip;
+  if(wca)slider(F.ctrl,{label:"True airspeed",min:60,max:140,step:5,value:tas,fmt:knots,oninput:v=>{tas=v;update();}});
+  else {
+    flip=h("button",{class:"chip wind-flip",type:"button"});
+    flip.onclick=()=>hdg.set(circle(course+180)||360);
+    F.ctrl.append(flip);
+  }
+  function update() {
+    const t=windTriangle(course,from,kt,tas);
+    const cross=knots(t.cross)+(t.cross>0?" from right":t.cross<0?" from left":"");
+    const along=knots(t.head)+(t.head<0?" tail":t.head>0?" head":"");
+    const hd=bearing(t.heading), corr=round(t.correction)+"°"+(t.cross>0?" right":t.cross<0?" left":"");
+    const title=wca?`Course ${bearing(course)}`:`Runway ${runway(course)} · ${bearing(course)}`;
+    const winds=kt?`Wind ${bearing(from)} · ${kt} kt`:"Calm";
+    F.corner("tl",title);F.corner("tr",winds);
+    el.setAttribute("aria-label",`${title}. ${winds}. ${cross} crosswind. ${along} along the track.`+
+      (wca?` Steer ${hd} for ${knots(t.gs)} groundspeed.`:""));
+    dial.update(course,kt,t);plot(course,from,kt,tas,t);
+    primary.textContent=wca?hd:phone?cross.replace(" from "," "):cross;
+    secondary.textContent=wca?corr:along;
+    third.textContent=wca?knots(t.gs):opts.personal?knots(opts.personal):kt?Math.abs(t.angle)+"°":"—";
+    const excess=opts.personal && Math.abs(t.cross)>opts.personal+1e-8;
+    status.classList.toggle("over",!!excess);
+    if(flip)flip.textContent="Compare Runway "+runway(course+180);
+    if(wca) {
+      note.textContent=t.cross?`Point the nose ${corr} of course to cancel the sideways drift.`:
+        "No drift to correct. The nose and ground track line up.";
+    } else {
+      const warning=opts.personal?(excess?"Above your limit. ":
+        Math.abs(Math.abs(t.cross)-opts.personal)<1e-8?"At your limit. ":"Below your crosswind limit. "):"";
+      note.textContent=excess?"Both ends exceed your limit. The crosswind stays just as strong from the other side.":warning+
+        (!kt?"There is no wind component along or across this runway.":
+        t.head<0?"Tailwind. Compare the other end before deciding.":
+        t.head===0?"Direct crosswind. Switching ends only changes which side it comes from.":
+        "Compare the other end. The headwind turns into a tailwind and the crosswind changes sides.");
+    }
+  }
+  // Drag only the amber handle. Touching the rest of the drawing scrolls the lesson.
+  function drag(e) {
+    const m=dial.g.getScreenCTM();
+    if(!m)return;
+    const pt=el.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+    const {x,y}=pt.matrixTransform(m.inverse());
+    if(Math.hypot(x,y)<20)return;
+    wd.set(circle(Math.round((course+Math.atan2(x,-y)*180/Math.PI)/5)*5));
+  }
+  dial.grip.addEventListener("pointerdown",e=>{
+    if(e.button!==0||!e.isPrimary)return;
+    dial.grip.setPointerCapture(e.pointerId);
+  });
+  dial.grip.addEventListener("pointermove",e=>{
+    if(dial.grip.hasPointerCapture(e.pointerId))drag(e);
+  });
+  F.explain("Drag the amber arrow or change <strong>Wind from</strong>. The arrow points where the air is going. Use the same north reference for every direction. "+
+    (wca?"The white airspeed arrow plus the amber wind arrow gives the blue ground track. Try lowering true airspeed with a crosswind. Watch the angle between the nose and the course grow. <span class='src'>PHAK Ch 16</span>":
+    "For a wind 30° off the runway, half the wind speed acts across it. At 60°, about 87% does. For a precise calculation, multiply wind speed by the sine of the angle for crosswind and the cosine for headwind. <span class='src'>PHAK Ch 16 · AFH Ch 9</span>"));
+  update();
+  return {snapshot:()=>({course,kt,from,tas,view}),destroy:()=>F.destroy()};
 }

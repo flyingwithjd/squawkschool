@@ -4,10 +4,9 @@ import { frame, slider, svg, readout, drawOn, ACC, FAINT, FAINT2, INK } from "./
 import { s } from "../core/util.js?v=840ed1d49f";
 import { T } from "./shapes.js?v=840ed1d49f";
 // Phones get a portrait chart (560 wide) so every label renders at 11px or more; wider screens keep the landscape one.
-const mq = window.matchMedia("(max-width: 600px)");
-export function mount(host, opts = {}) { let inst = build(host, opts, mq.matches); const sw = () => { inst.destroy(); host.replaceChildren(); inst = build(host, opts, mq.matches); };
-  mq.addEventListener("change", sw); return { destroy() { mq.removeEventListener("change", sw); inst.destroy(); } }; }
-function build(host, opts, P) {
+import { responsive } from "./phone.js?v=840ed1d49f";
+export const mount = responsive(build);
+function build(host, opts, P, saved) {
   const F = frame(host, { cls: "capin", corners: { tl: P ? "Rising air" : "Rising air · estimate", tr: "PHAK Ch 12" } });
   const VW = P ? 560 : 1600, TOP = P ? 48 : 0, VH = P ? 470 : 900; if (P) F.stage.style.aspectRatio = `${VW} / ${VH + TOP}`; const el = svg(F.stage, `0 ${-TOP} ${VW} ${VH + TOP}`); const g = s("g", {}, el);
   const X0 = P ? 105 : 220, X1 = P ? 512 : 1460, Y0 = P ? 370 : 800, Y1 = P ? 40 : 90, fs = P ? 19 : 14, k = P ? 0.45 : 1, AMAX = 12000, TMIN = 20, TMAX = 110;
@@ -19,7 +18,7 @@ function build(host, opts, P) {
   const cl = s("path", { fill: "none", stroke: ACC, "stroke-width": 2.5 }, g);
   const tLab = T(g, 0, 0, P ? "solid: temp −5.4 °F / 1,000 ft" : "temperature −5.4 °F / 1,000 ft", { size: fs, op: 0.8 }), dLab = T(g, 0, 0, P ? "dashed: dew pt −1 °F / 1,000 ft" : "dew point −1 °F / 1,000 ft", { size: fs, op: 0.7 });
   const ro = readout(F.ctrl, [["sp", "spread"], ["b", "cloud base AGL"]]);
-  let t = opts.t ?? 85, d = opts.d ?? 71, first = true;
+  let t = saved.t ?? opts.t ?? 85, d = saved.d ?? opts.d ?? 71, first = true;
   function update() { if (d > t) d = t; const sp = t - d, b = (sp / 4.4) * 1000, aTop = Math.min(AMAX, Math.max(b, 2000));
     tl.setAttribute("x1", xT(t)); tl.setAttribute("y1", Y0); tl.setAttribute("x2", xT(t - 5.4 * aTop / 1000)); tl.setAttribute("y2", yA(aTop));
     dl.setAttribute("x1", xT(d)); dl.setAttribute("y1", Y0); dl.setAttribute("x2", xT(d - aTop / 1000)); dl.setAttribute("y2", yA(aTop));
@@ -33,5 +32,5 @@ function build(host, opts, P) {
   const sd = slider(F.ctrl, { label: "Dew point", min: 20, max: 100, value: d, fmt: (v) => v + " °F", oninput: (v) => { d = Math.min(v, t); if (v > t) sd.set(t, false); update(); } });
   slider(F.ctrl, { label: "Temperature", min: 30, max: 105, value: t, fmt: (v) => v + " °F", oninput: (v) => { t = v; if (d > t) { d = t; sd.set(t, false); } update(); } });
   update();
-  return { destroy: () => F.destroy() };
+  return { snapshot: () => ({ t, d }), destroy: () => F.destroy() };
 }

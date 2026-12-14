@@ -1,9 +1,9 @@
 // POH Find-it: a normal Next button advances; tabs only answer; no "tap any tab" hint.
 import { createRequire } from "module";
-const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html";
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
-const ctx = await b.newContext({ viewport: { width: 744, height: 1133 }, deviceScaleFactor: 2, hasTouch: true });
+const { chromium, webkit } = createRequire(import.meta.url)("playwright-core");
+const BASE = process.env.BASE || "http://127.0.0.1:8765/index.html";
+const b = process.env.WEBKIT ? await webkit.launch() : await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--no-sandbox"] });
+const ctx = await b.newContext({ viewport: { width: +(process.env.W||744), height: +(process.env.H||1133) }, deviceScaleFactor: 2, hasTouch: true });
 const p = await ctx.newPage();
 await p.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch {} });
 let bad = 0;
@@ -19,7 +19,7 @@ await p.locator(".viz.px .poh-bar").waitFor({ state: "attached" });
 
 const body = await p.evaluate(() => document.querySelector(".viz.px")?.innerText || "");
 ok(!/TAP ANY TAB/i.test(body), "no 'TAP ANY TAB FOR THE NEXT ONE' copy");
-ok(/FIND IT · 1 OF 10/i.test(await p.evaluate(() => [...document.querySelectorAll(".viz.px svg text")].map((t) => t.textContent).join("\n"))), "starts at FIND IT · 1 OF 10");
+ok(/FIND IT · 1 OF 10/i.test(await p.evaluate(() => [...document.querySelectorAll(".viz.px .book-id,.viz.px .book-note")].map((t) => t.textContent).join("\n"))), "starts at FIND IT · 1 OF 10");
 
 const nextVis = await p.evaluate(() => {
   const b = document.querySelector(".viz.px .poh-bar .btn.pri");
@@ -31,13 +31,16 @@ ok(nextVis.present, "Next button is in the visual");
 ok(nextVis.vis === "visible" && nextVis.disabled, "Next is visible but disabled before an answer");
 
 async function tab(n) {
-  const loc = p.locator(`.viz.px svg [aria-label^="Section ${n},"]`);
+  const loc = p.locator(`.viz.px .book-tabs [aria-label^="Section ${n},"]`);
   await loc.first().scrollIntoViewIfNeeded();
-  await loc.first().click();
+  if (await loc.first().isDisabled()) {
+    // The last answered lookup stays locked until Next.
+    await loc.first().evaluate(el => el.click());
+  } else await loc.first().click();
   await p.waitForTimeout(80);
 }
 async function texts() {
-  return p.evaluate(() => [...document.querySelectorAll(".viz.px svg text")].map((t) => t.textContent).join("\n"));
+  return p.evaluate(() => [...document.querySelectorAll(".viz.px .book-id,.viz.px .book-note")].map((t) => t.textContent).join("\n"));
 }
 async function itemNo() {
   const t = await texts();

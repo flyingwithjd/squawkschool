@@ -1,0 +1,72 @@
+// One situation, several sets of evidence. Reveal the reasoning only on request.
+// No score or scheduling side effects. The student chooses what to save.
+import { h } from "../core/util.js?v=840ed1d49f";
+import { S, save } from "../core/store.js?v=840ed1d49f";
+import { CASES } from "../../data/worked.js?v=840ed1d49f";
+import { picture } from "./worked-art.js?v=840ed1d49f";
+
+export function mount(host, { example, initial = null }) {
+  const item = CASES[example];
+  const unit = example.split("/")[0];
+  const panel = h("section", { class:"worked-example", "aria-label": item.name });
+  const tabs = h("div", { class:"worked-choice", role:"group", "aria-label":"Change the situation" });
+  const prompt = h("p", { class:"worked-ask" });
+  const caption = h("p", { class:"worked-cue" });
+  const figure = h("div", { class:"worked-art" });
+  const why = h("div", { class:"worked-reason" });
+  const record = h("button", {type:"button", class:"worked-save"});
+  const result = h("p", {});
+  const toggle = h("button", {type:"button", class:"btn worked-toggle"});
+  const source = h("a", {class:"worked-ref", href:item.source[1], target:"_blank", rel:"noopener"}, item.source[0] + " ↗");
+  const footer = h("div", { class:"worked-actions" }, record, source);
+  why.append(result, footer);
+  const info = h("div", { "aria-live":"polite", "aria-atomic":"true" }, caption, prompt);
+  const side = h("div", { class:"worked-body" }, info, toggle, why);
+  const illustration = h("div", { class:"worked-illustration" }, tabs, figure);
+  panel.append(h("div", { class:"worked-top" },
+    h("span", { class:"label" }, "Try a change"), h("h3", {}, item.name)), illustration, side);
+  host.append(panel);
+  let current = 0;
+  const shown = new Set();
+  const key = () => example + "/" + current;
+  function saved() {
+    const has = !!S().fieldwork?.[key()];
+    record.setAttribute("aria-pressed", String(has));
+    record.textContent = has ? "✓ Saved to notes" : "Save to notes";
+    record.title = has ? "Remove from my study notes" : "Save this example in my study notes";
+  }
+  function explain() {
+    const open = shown.has(current);
+    why.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "Hide reasoning" : "Show reasoning";
+    result.textContent = item.states[current].why;
+    saved();
+  }
+  function choose(i) {
+    current = i;
+    const v = item.states[i];
+    [...tabs.children].forEach((child,j) => child.setAttribute("aria-pressed", String(i === j)));
+    figure.innerHTML = picture(item.art, i, v);
+    const [name, href] = v.source || item.source;
+    source.href = href;
+    source.textContent = name + " ↗";
+    caption.textContent = v.cue;
+    prompt.textContent = v.ask;
+    explain();
+  }
+  toggle.onclick = () => { if (shown.has(current)) shown.delete(current); else shown.add(current); explain(); };
+  record.onclick = () => {
+    const notes = S().fieldwork ||= {};
+    const v = item.states[current];
+    if (notes[key()]) delete notes[key()];
+    else notes[key()] = { unit, page:example, summary:`${item.name} · ${v.label}. ${v.cue} ${v.why}` };
+    save(); saved();
+  };
+  for (const [i, v] of item.states.entries()) {
+    tabs.append(h("button", {type:"button", onclick: () => choose(i)}, v.label));
+  }
+  const start = Number.isInteger(initial) && item.states[initial] ? initial : 0;
+  choose(start);
+  return {destroy() { panel.remove(); }};
+}

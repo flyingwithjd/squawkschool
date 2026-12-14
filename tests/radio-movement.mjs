@@ -27,7 +27,7 @@ try {
       intents:[],attempts:[],radioLog:[],tips:[],incursions:0,kb:{}
     };
     localStorage.setItem("sqs.radio.v1",JSON.stringify({
-      tail:"N575Y",mode:["ground","mic"].includes(test)?"learn":"practice",
+      tail:"N576Y",mode:["ground","mic"].includes(test)?"learn":"practice",
       inputMode:test==="mic"?"ptt":"type",tap:true,light:test==="map",level:"hard",
       situationHistory:history,resume
     }));

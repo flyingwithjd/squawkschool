@@ -2,9 +2,9 @@
 // end summary with Keep going, "All N questions" path that remembers its place, blind spots resurfacing (with badge)
 // in a later lesson's session, and the Now page Blind spots card.  Usage: node tests/qflow.mjs [SHOTDIR]
 import { createRequire } from "module";
-const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/"; const shot = process.argv[2];
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--disable-gpu", "--renderer-process-limit=1"] });
+const { chromium } = createRequire(import.meta.url)("playwright-core");
+const BASE = process.env.BASE || "http://127.0.0.1:8765/"; const shot = process.argv[2];
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--disable-gpu", "--renderer-process-limit=1"] });
 const fails = []; const ok = (c, m) => { if (!c) fails.push(m); else console.log("  ok", m); };
 const ctx = await b.newContext({ viewport: { width: 744, height: 1133 }, hasTouch: true }); const pg = await ctx.newPage();
 await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} }); const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
@@ -18,14 +18,20 @@ const answer = async (miss, conf = 2) => { const c = await cur(); if (!c) return
   if (c.type === "mc") { const ch = pg.locator(".choice:not([disabled])"); const n = await ch.count(); let pick = 0;
     for (let k = 0; k < n; k++) { const t = (await ch.nth(k).innerText()).replace(/^[A-G]\s*/, "").trim(); if ((t === c.right) !== miss) { pick = k; break; } }
     await ch.nth(pick).click(); await pg.locator(".conf .chip").nth(conf).click(); }
-  else if (c.type === "order") { await pg.locator(".conf .chip").nth(conf).click(); }
+  else if (c.type === "order") { await pg.locator(".order-pick").evaluateAll(buttons=>buttons.slice(0,-1).forEach(b=>b.click())); await pg.locator(".conf .chip").nth(conf).click(); }
   await pg.waitForTimeout(120); return c; };
 const nextQ = async () => { const nx = pg.locator(".verdict button", { hasText: /^(Next|Finish)$/ }); if (await nx.count()) { await nx.first().click(); await pg.waitForTimeout(150); return true; } return false; };
 const state = () => pg.evaluate(() => JSON.parse(localStorage.getItem("ppg.v1") || "null"));
 
 // Only pages the learner has opened are asked: read a lesson through to its Wrap-up first.
 const readAll = async (lid) => { await pg.goto(BASE + "#/lesson/" + lid + "/0"); await pg.waitForTimeout(700);
-  for (let i = 0; i < 60 && !(await pg.locator("h2", { hasText: "Knowledge Check" }).count()); i++) { await pg.locator(".secnav .pg.next").click(); await pg.waitForTimeout(120); } };
+  for (let i=0; i<60 && !pg.url().endsWith("/wrap"); i++) {
+    const step = pg.locator(".secnav .pg.next, .cp-btns .skip-now");
+    await step.first().click();
+    await pg.waitForTimeout(150);
+  }
+  if (!pg.url().endsWith("/wrap")) throw new Error("Lesson did not reach its wrap up");
+};
 await readAll("gl2");
 // ---- 1. a GL2 session: miss the first 3 (Certain), answer the rest right
 await pg.goto(BASE + "#/practice/gl2"); await pg.waitForSelector(".qtext"); await pg.waitForTimeout(400);
@@ -56,8 +62,8 @@ ok(more.length === 10 && more.every((id) => !asked.includes(id)), "Keep going br
 s = await state(); ok(more.every((id) => s.items[id].rw === 0), "Fairly sure answers earn no readiness");
 
 // ---- 3. All N questions path remembers its place
-await pg.goto(BASE + "#/lesson/gl2"); await pg.waitForTimeout(900);
-for (let i = 0; i < 40 && !(await pg.locator("h2", { hasText: "Knowledge Check" }).count()); i++) { await pg.locator(".secnav .pg.next").click(); await pg.waitForTimeout(150); }
+await pg.goto(BASE + "#/lesson/gl2/wrap");
+await pg.locator(".kc-detail > summary").click();
 const allBtn = pg.locator("button", { hasText: /^All \d+ in order$/ }); ok(await allBtn.count() === 1, "lesson Wrap-up offers All N questions");
 const N = +(await allBtn.textContent()).match(/\d+/)[0]; await allBtn.click(); await pg.waitForSelector(".qtext");
 let c2 = await cur(); ok(c2.counter === `Answered 0 / ${N}`, "All path counter: " + c2.counter);
@@ -70,6 +76,7 @@ if (shot) { await pg.waitForTimeout(500); await pg.screenshot({ path: shot + "/q
 await pg.goto(BASE + "#/course");
 await pg.waitForSelector("#cq");
 await pg.goto(BASE + "#/lesson/gl2/wrap"); await pg.waitForSelector(".cp-btns");
+await pg.locator(".kc-detail > summary").click();
 const resume = pg.locator("button", { hasText: `All ${N - 4} in order` }); ok(await resume.count() === 1, "All counts only available questions");
 await resume.click(); await pg.waitForSelector(".qtext"); c2 = await cur();
 ok(c2.id === nextId && c2.counter === `Answered 0 / ${N - 4}`, "resumes at the next available question: " + c2.counter);

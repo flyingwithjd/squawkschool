@@ -11,8 +11,10 @@ export default {
       viz: { type: "compass", opts: { hdg: 360, map: "lr" } },
       kdr: { k: "Runway designators; wind references.", d: "Confirm the runway on the heading indicator before takeoff.", r: "Wrong-runway takeoffs at multi-runway airports.", codes: ["PA.III.B.S4", "PA.II.D.R2"] } },
     { id: "prep", label: "Before you taxi · ACS PA.II.D", title: "Briefing the airport diagram before taxi",
-      body: `<p>Look at the airport diagram before you move. Find your parking spot, the runway you expect and the route to it, every runway you must cross, and any [[hot spot|hot spot]] (circles or ellipses labeled HS 1, HS 2 and so on). The [[chart supplement]] lists them. <span class="src">ACS PA.II.D.S2; FAA Runway Safety: Hot Spots</span></p>
-<p>The next lessons go through every line, sign and light you'll pass on the way. Confirm local procedures with your CFI.</p>`,
-      kdr: { k: "Airport diagrams, hot spots and the Chart Supplement.", d: "Use an airport diagram and plan the taxi route.", r: "Incursions; distraction while taxiing.", codes: ["PA.II.D.K1", "PA.II.D.K6a", "PA.II.D.S2", "PA.II.D.R4"] } },
+      body: `<p>Look at the airport diagram before you move. Find your parking spot, the runway you expect and the route to it, every runway you must cross, and any [[hot spot|hot spot]] (circles or ellipses labeled HS 1, HS 2 and so on). The [[chart supplement]] lists them. <span class="src">ACS PA.II.D · FAA Runway Safety</span></p>
+<p>Before releasing the brakes, trace the clearance with a finger. Say the next turn and where you must stop. Set radios and charts now. If you need to look down later, first stop somewhere safe and clear of runways.</p>`,
+      body2: `<p><strong>If visibility drops,</strong> slow down enough to stop within what you can see. If you lose your place on a taxiway, stop clear of the runway, tell ground where you think you are and ask for help. If you might be on a runway, alert ATC immediately. Avoid stopping on a runway. Ask for progressive taxi instructions whenever the route is unclear. <span class="src">AIM 4-3-18 · AC 91-73B</span></p>`,
+      viz: { type: "worked", opts: { example: "ap1/prep" } },
+      kdr: { k: "Airport diagrams, hot spots and the Chart Supplement.", d: "Use an airport diagram and plan the taxi route.", r: "Incursions; distraction while taxiing.", codes: ["PA.II.D.K1", "PA.II.D.K6a", "PA.II.D.S2", "PA.II.D.R4", "PA.II.D.K6e"] } },
   ],
 };

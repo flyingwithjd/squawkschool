@@ -1,0 +1,115 @@
+import {createRequire} from "node:module";
+import assert from "node:assert/strict";
+globalThis.window={addEventListener(){},matchMedia(){return {matches:false}}};
+const {searches,groupsFor,groupInfo}=await import("../js/viz/metar.js");
+const {windGroup}=await import("../js/viz/weather-strip.js");
+let groups=0,prompts=0;
+for(const [kind,set] of Object.entries(searches)){
+  const tokens=groupsFor(kind);
+  tokens.forEach((tok,i)=>{
+    const [label,def]=groupInfo(kind,i);
+    assert.ok(label!=="Group"&&def&&!/(undefined|NaN|Not decoded)/.test(def),[kind,i,tok,label,def]);
+  });
+  for(const [target,question,hint] of set){
+    const matches=tokens.filter(t=>t===target||t.startsWith(target+" "));
+    assert.equal(matches.length,1,kind+" "+target);
+    assert.ok(question.endsWith("?")&&hint.length>12);
+  }
+  assert.equal(set.length,6);
+  assert.equal(new Set(set.map(item=>item[0])).size,6);
+  prompts+=set.length;groups+=tokens.length;
+}
+const info=(kind,t)=>groupInfo(kind,groupsFor(kind).indexOf(t))[1];
+assert.match(info("metar","OVC030"),/already lower at 1,200 ft/);
+assert.match(info("metar2","SCT035"),/does not set a ceiling/);
+assert.match(info("taf","BKN008"),/800 ft AGL/);
+assert.match(info("taf","BKN090"),/sets the ceiling/);
+assert.match(info("taf","1202/1205"),/02:00 UTC.*05:00 UTC/);
+assert.match(info("pirep","/WV 27025KT"),/magnetic/);
+assert.match(info("pirep","/FL065"),/6,500 ft MSL/);
+assert.deepEqual(windGroup("731960"),{direction:230,knots:119,temp:-60,variable:false});
+assert.deepEqual(windGroup("9900"),{direction:null,knots:null,temp:null,variable:true});
+assert.deepEqual(windGroup("2714"),{direction:270,knots:14,temp:null,variable:false});
+assert.deepEqual(windGroup("2321-04"),{direction:230,knots:21,temp:-4,variable:false});
+console.log("PASS",groups,"weather groups and",prompts,"single-answer searches");
+if(process.env.BROWSER){
+  const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
+  const browser=process.env.WEBKIT?await webkit.launch():await chromium.launch({executablePath:process.env.CHROME_PATH||(process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome")});
+  try{
+    for(const width of (process.env.WIDTHS||"320,360,390,480,590,690,700,768,820,1024,1366").split(",").map(Number)){
+      const touch=width<1120, height=width<380?658:width<720?844:width<900?1024:860;
+      const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:"reduce"});
+      const errors=[];
+      p.setDefaultTimeout(7000);
+      p.on("pageerror",e=>errors.push(e.message));
+      await p.addInitScript(()=>localStorage.setItem("sqs.access","1"));
+      const act=async node=>touch?node.tap():node.click();
+      const root=p.locator(".viz.metar");
+      for(const [kind,set] of Object.entries(searches)){
+        if(kind!=="metar2"){
+          await p.goto((process.env.BASE||"http://127.0.0.1:8765/")+"#/lesson/gl8/"+kind);
+          await p.getByRole("button",{name:groupsFor(kind)[0],exact:true}).first().waitFor();
+          await p.evaluate(()=>document.fonts.ready);
+        }else await act(root.locator('[data-v="metar2"]'));
+        const groups=root.locator(".mt-tok");
+        assert.equal(await groups.count(),groupsFor(kind).length);
+        await act(groups.last());
+        assert.equal(await root.locator(".mt-det h4").textContent(),groupsFor(kind).at(-1));
+        const result=await root.evaluate((el,{set,kind})=>{
+          const $=sel=>el.querySelector(sel);
+          const items=Array.from(el.querySelectorAll(".mt-tok"));
+          const bounds=label=>{
+            for(const x of [el,...el.querySelectorAll("*")]){
+              if(x.clientWidth&&(x.scrollWidth>x.clientWidth+2||(x.tagName==="BUTTON"&&(x.offsetHeight<44||x.scrollHeight>x.clientHeight+1))))throw Error([kind,label,"overflow or small target",x.className,x.textContent.slice(0,15),x.offsetHeight,x.scrollWidth,x.clientWidth]);
+            }
+            const frame=$(".mt-art svg").getBoundingClientRect(),rects=[];
+            for(const t of el.querySelectorAll(".mt-art svg text")){
+              const r=t.getBoundingClientRect();
+              if(r.left<frame.left-.5||r.right>frame.right+.5||r.top<frame.top-.5||r.bottom>frame.bottom+.5)throw Error([kind,"clip",t.textContent,frame.width,r.right-frame.right]);
+              const clash=rects.find(b=>b.r.left<r.right-1&&b.r.right>r.left+1&&b.r.top<r.bottom-1&&b.r.bottom>r.top+1);
+              if(clash)throw Error([kind,"overlap",clash.name,t.textContent,frame.width]);
+              rects.push({r,name:t.textContent});
+            }
+          };
+          for(const node of items){
+            node.click();bounds(node.textContent);
+            if(node.getAttribute("aria-pressed")!=="true"||$(".mt-det h4").textContent!==node.textContent)throw Error("bad selection");
+          }
+          $('[data-v="find"]').click();
+          for(const [i,[correct,q,hint]] of set.entries()){
+            if($(".mt-prompt p").textContent!==q)throw Error([kind,q,"prompt"]);
+            items[0].click();
+            if(!$(".mt-tok.incorrect")||!$(".mt-det").textContent.includes(hint))throw Error([kind,correct,"feedback"]);
+            bounds("retry");
+            const target=items.find(x=>x.textContent===correct||x.textContent.startsWith(correct+" "));
+            target.click();bounds("success");
+            if(!$(".mt-tok.complete")||!$('[data-action="next"]'))throw Error([kind,correct,"success"]);
+            if(i===1){
+              $('[data-v="read"]').click();
+              if($(".mt-det h4").textContent!==items.at(-1).textContent)throw Error("lost reading state");
+              $('[data-v="find"]').click();
+            }
+            if(i<set.length-1)$('[data-action="next"]').click();
+          }
+          return $(".mt-prog").textContent;
+        },{set,kind});
+        assert.match(result,/3 \/ 3/);
+        await act(root.locator(".mt-det button").last());
+        assert.equal(await root.locator('[data-v="read"]').getAttribute("aria-pressed"),"true");
+        if(kind==="metar"&&!touch){
+          await root.locator('[data-v="find"]').click();
+          const correct=groupsFor(kind).indexOf(set[0][0]);
+          await groups.nth(correct).focus();
+          await p.keyboard.press("Enter");
+          assert.equal(await p.evaluate(()=>document.activeElement.dataset.action),"next");
+          await p.keyboard.press("Enter");
+          assert.equal(await p.evaluate(()=>document.activeElement.textContent),"METAR");
+          await root.locator('[data-v="read"]').click();
+        }
+      }
+      await p.close();
+      assert.deepEqual(errors,[]);
+      console.log(width,"five reports, retries, next, preserving progress and returning to reading");
+    }
+  }finally{await browser.close()}
+}

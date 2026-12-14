@@ -60,7 +60,7 @@ export function mount(host) {
     front([[64, 4], [74, 6], [84, 7], [96, 6]], "alt", 1, "stat", ms);
     { const pts = [[76, 47], [84, 52], [92, 58]]; const e = P(g, pathD(pts, ms), { stroke: TR, w: on("trof") ? 3.4 : 2.2, dash: "7 5" }); taps.push(["trof", e]); }
     // pressure centers
-    const ctr = (x, y, ch, pr, key, col, f) => { const [a, b] = f(x, y); halo(T(g, a, b + 10, ch, { size: 28, weight: 800, anchor: "middle", fill: on(key) ? INK : col, mono: false })); halo(T(g, a, b + 26, pr, { size: 11, weight: 600, anchor: "middle", fill: on(key) ? INK : GRAY })); const d = C(g, a, b + 4, 20, { fill: "rgba(0,0,0,0)" }); d.style.pointerEvents = "all"; taps.push([key, d]); };
+    const ctr = (x, y, ch, pr, key, col, f) => { const [a, b] = f(x, y); halo(T(g, a, b + 10, ch, { size: 28, weight: 800, anchor: "middle", fill: on(key) ? INK : col, mono: false })); halo(T(g, a, b + 30, pr, { size: 11, weight: 600, anchor: "middle", fill: on(key) ? INK : GRAY })); const d = C(g, a, b + 4, 20, { fill: "rgba(0,0,0,0)" }); d.style.pointerEvents = "all"; taps.push([key, d]); };
     ctr(14, 24, "H", "1028", "hi", CB, ms); ctr(50, 22, "L", "996", "lo", WR, m);
     // label for the picked symbol, near it
     const LAB = { cold: [44, 50, ms], warm: [80, 36, m], occl: [54, 26, m], stat: [90, 7, ms], trof: [84, 52, ms], iso: [50, 41, m], chance: [82, 27, m], likely: [34, 47, m] };

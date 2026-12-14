@@ -7,10 +7,10 @@ import { autoTerms } from "../core/rich.js?v=840ed1d49f";
 const SETS = {
   mot: { tl: "Queasy or poisoned?", tr: "PHAK 17", items: [
     ["Motion sickness", ["Nausea, general discomfort", "Dizziness, paleness", "Sweating, vomiting"], ["Open the fresh-air vents", "Look outside at a fixed point", "Avoid unnecessary head movement", "No drowsy medications for pilots"], "Conflicting messages from the inner ear, eyes and body. It usually fades within the first few lessons."],
-    ["Carbon monoxide", ["Headache, blurred vision", "Dizziness, drowsiness", "Loss of muscle power", "Often no smell at all"], ["Heater off", "Fresh-air vents and windows open", "Oxygen if available", "Land as soon as practical"], "Colorless and odorless; it can leak in through the heater from a cracked exhaust. Carry a CO detector."]] },
-  dehyd: { tl: "Water, heat and cold", tr: "PHAK 17", items: [
-    ["Dehydration", ["Headache", "Fatigue (often the first sign)", "Cramps, sleepiness, dizziness"], ["Drink 2–4 quarts a day as a guide", "Drink before you're thirsty", "Limit coffee, tea and alcohol"], "Thirst shows up at about a 1.5-quart deficit, which is already too late."],
-    ["Heatstroke", ["Body can't control its temperature", "First sign may be collapse"], ["Carry water on long flights", "About 1 pint an hour in moderate heat", "About 1 quart an hour in severe heat"], "Hot cockpits on the ramp are the classic setup. Ventilate and keep drinking."],
+    ["Carbon monoxide", ["Headache, blurred vision", "Dizziness, drowsiness", "Loss of muscle power", "CO itself has no smell"], ["Heater off", "Fresh-air vents and windows open", "Oxygen if available", "Land as soon as possible"], "Colorless and odorless; it can leak in through the heater from a cracked exhaust. Carry a CO detector."]] },
+  dehyd: { tl: "Water, heat and cold", tr: "PHAK 17 · CDC", items: [
+    ["Dehydration", ["Headache", "Unusual fatigue", "Cramps or dizziness"], ["Stop and cool down", "Plan water and rest breaks", "Reassess fitness to fly"], "Thirst can come late. These signs can have other causes. Stay on the ground if you feel unwell."],
+    ["Heatstroke", ["Very hot after heat exposure", "Confusion or collapse", "Skin may be dry or sweaty"], ["Call 911 on the ramp", "Move to a cooler place", "Start rapid cooling now"], "Stay with the person. Do not wait for sweating to stop before calling for help."],
     ["Hypothermia", ["Shivering at first", "Then impaired while still feeling alert"], ["Dress for the outside temperature", "Carry seasonal survival gear", "Act early: land if you're getting cold"], "Cabin heat helps, but heater use brings carbon monoxide risk."]] },
 };
 export function mount(host, opts = {}) {

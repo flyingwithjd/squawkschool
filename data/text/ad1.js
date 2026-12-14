@@ -1,7 +1,7 @@
 export default {
   sections: [
     { id: "fit", label: "IMSAFE · PHAK Ch 2", title: "IMSAFE fitness check",
-      body: `<p>You're one of the risk factors in every flight. Before each one, run IMSAFE. Read what each letter stands for, then switch to Practice and put them in order from memory. <span class="src">PHAK Ch 2</span></p>
+      body: `<p>You slept three hours last night and have a long flight ahead. Which part of IMSAFE needs another look? Open the list to check, then try three situations in Practice. <span class="src">PHAK Ch 2</span></p>
 <p>Ask yourself each question. Illness: am I sick? Medication: am I taking any medicine that might affect my judgment or make me drowsy? Stress: am I under pressure from work, or worried about money, health or family? Alcohol: have I been drinking within 8 hours? Within 24 hours? Alcohol also makes you more prone to disorientation and [[hypoxia|Hypoxia]]. Fatigue: am I tired and not adequately rested? Emotion: am I emotionally upset? <span class="src">PHAK Ch 2</span></p>`,
       viz: { type: "mnemo", opts: { set: "imsafe" } },
       kdr: { k: "Stress, fatigue and alcohol effects.", d: "Perform a self-assessment.", r: "Aeromedical issues.", codes: ["PA.I.H.K1g", "PA.I.H.K1h", "PA.I.H.S2", "PA.I.H.R1"] } },
@@ -16,10 +16,9 @@ export default {
 <p>The five, with the thought that gives each away and its antidote. Anti-authority, "Don't tell me": Follow the rules. They are usually right. Impulsivity, "Do something quickly": Not so fast. Think first. Invulnerability, "It won't happen to me": It could happen to me. Macho, "I can do it": Taking chances is foolish. Resignation, "What's the use?": I'm not helpless. I can make a difference. <span class="src">PHAK Ch 2, Fig 2-4</span></p>`,
       viz: { type: "attitude", opts: {} },
       kdr: { k: "Hazardous attitudes.", d: "Identify and counter hazardous attitudes.", r: "Hazardous attitudes.", codes: ["PA.I.H.K4", "PA.I.H.R2"] } },
-    { id: "scn", label: "Scenarios · ACS", title: "Scenarios: what would you do?",
-      body: `<p>Two made-up situations, each with two decisions. Pick what you would do, then read why. There's often more than one safe answer; the card shows the best one and the reasons. <span class="src">FAA-S-ACS-6C · PHAK 2</span></p>`,
+    { id: "scn", label: "Flight decisions", title: "What’s influencing your decision?",
+      body: `<p>Spot the pressure changing your thinking. Choose one action that gives you more options.</p>`,
       viz: { type: "scenario", opts: { set: "ad1" } },
-      body2: `<p>Talk each one through out loud, then ask your CFI to run a version at your own airport, with your airplane's POH numbers.</p>`,
       kdr: { k: "Hazardous attitudes and PAVE in practice.", d: "Name the attitude and reduce stacked risks.", r: "Small risks that add up.", codes: ["PA.I.H.R2", "PA.I.D.R1", "PA.I.D.R4"] } },
   ],
 };

@@ -1,0 +1,206 @@
+// Run with node tests/knowledge-areas.mjs. The seed makes failures reproducible.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+globalThis.window = { addEventListener(){}, matchMedia(){ return {matches:false}; } };
+const records = new Map();
+globalThis.localStorage = {
+  getItem: key => records.get(key) || null,
+  setItem: (key,value) => records.set(key,value)
+};
+const v = readFileSync(new URL("../index.html",import.meta.url),"utf8").match(/name="build" content="([^"]+)"/)[1];
+const load = path => import("../"+path+".js?v="+v);
+const { QUESTIONS, LESSONS, secKey, ORDER } = await load("data/index");
+const { SKILLS, APPLICATIONS } = await load("data/skills");
+const { FIGS, figureName } = await load("data/figures");
+const { loadLesson } = await load("js/views/lesson");
+const { CASES } = await load("data/worked");
+const { picture } = await load("js/viz/worked-art");
+const { pagesOf, pageIds, nextStep } = await load("js/core/flow");
+const { lessonDone, followingLesson, stageProgress } = await load("js/core/progress");
+const { choiceOrder } = await load("js/views/quiz");
+const { draw, plan, pools, studyRecs, KT } = await load("js/views/ktest");
+const { S, importJSON, exportJSON, reset } = await load("js/core/store");
+const { recordAttempt, PAR_TITLE, ktHistory } = await load("js/core/kthist");
+
+const all = new Set(ORDER.flatMap(id => pagesOf(id).map(page => id+"/"+page.id)));
+const { parseSrc, lessonReading } = await load("js/core/reading");
+for (const it of [...Object.values(QUESTIONS),...ORDER.flatMap(key=>(LESSONS[key].refs||[]).map(src=>({src})))]) {
+  const refs = parseSrc(it.src);
+  assert.ok(refs.length,it.id+" missing source "+it.src);
+  assert.ok(refs.every(r=>r.title && r.chapter && (r.book==="POH" || /^https:\/\/www\.(faa|ecfr|fda|cdc)\.gov\//.test(r.url))), it.src);
+  assert.equal(new Set(refs.map(r=>r.id)).size,refs.length);
+}
+assert.ok(lessonReading("fl11").main.some(row=>row.id==="ifh7"));
+assert.ok(parseSrc("FAA-H-8083-15B ch 7")[0].url.endsWith("#page=162"));
+assert.deepEqual(parseSrc("AWH 24, 27").map(r=>r.url.split("#")[1]),["page=285","page=402"]);
+assert.deepEqual(parseSrc("14 CFR 91.7(b), 91.403(a) · 49 CFR 830.5").map(r=>r.url.split("/current/")[1]),
+  ["title-14/section-91.7","title-14/section-91.403","title-49/section-830.5"]);
+const { ACS_TASKS, ACS_EL } = await load("data/acs");
+const { FOCUS } = await load("data/acs-focus");
+const { EP, TP } = await load("data/acspages");
+const { lookup, taskKeys, pageName } = await load("js/core/acs-index");
+const topics = Object.values(FOCUS).flat();
+const official = JSON.parse(readFileSync(new URL("./fixtures/acs-6c.json",import.meta.url),"utf8")).codes;
+assert.deepEqual(official.filter(c=>/\.[KR]\d/.test(c)).sort(),[...topics.map(t=>t.code),...Object.keys(ACS_EL)].sort());
+assert.equal(topics.length,168);
+assert.equal(new Set(topics.map(t=>t.code)).size,topics.length);
+assert.equal(lookup().byTask.size,45);
+assert.equal(Object.keys(ACS_EL).length,391);
+for (const [k,els] of Object.entries(FOCUS)) {
+  assert.ok(ACS_EL[k] && els.every(e=>e.code.slice(0,-1)===k),k);
+}
+for (const [code,pages] of [
+  ...Object.keys(ACS_TASKS).map(code=>[code,TP[code]]),
+  ...Object.keys(ACS_EL).map(code=>[code,EP[code]]),
+  ...topics.map(row=>[row.code,row.pages])
+]) {
+  const result = lookup(code.toLowerCase());
+  assert.equal(result.hits[0].code,code);
+  assert.ok(pages?.length && pages.every(key=>all.has(key) && pageName(key).length),code);
+  assert.deepEqual(result.hits[0].pages,pages);
+}
+assert.deepEqual(lookup("I.C.K2A, PA.I.C.K2a PA.VII.C.K3").hits.map(r=>r.code),["PA.I.C.K2a","PA.VII.C.K3"]);
+assert.equal(lookup("PA.I.G.K1f").hits[0].pages[0],"gl2/elec");
+assert.deepEqual(lookup("PA.I.G.K1k PA.VIII.E.K1a PA.III.A.R3 PA.I.C.K222").hits,[]);
+assert.ok(lookup("airworthiness").byTask.has("PA.I.B"));
+assert.ok(lookup("wind shear").byTask.has("PA.I.C"));
+assert.deepEqual(taskKeys(["PA.I.B.R2","PA.I.B.K1a","PA.II.D"]),["PA.I.B","PA.II.D"]);
+const { rollPlan, headingText } = await load("js/viz/rollout");
+for (const [dir,target,kt,lead] of [[1,10,80,6],[-1,350,120,9]]) {
+  for (let i=0;i<=16;i++) {
+    const plan = rollPlan({dir,target,kt},i);
+    const before = plan.at(0);
+    assert.ok(Math.abs(before.heading-target+dir*i)<.0001);
+    assert.ok(before.bank*dir > 0);
+    let prev = before;
+    for (let n=1;n<=100;n++) {
+      const cur = plan.at(n*plan.duration/100);
+      assert.ok((cur.heading-prev.heading)*dir>0 && Math.abs(cur.bank) < Math.abs(prev.bank));
+      prev = cur;
+    }
+    assert.ok(Math.abs(prev.bank)<1e-7);
+    assert.equal(Math.round(prev.swept),lead);
+    assert.equal(headingText(prev.heading)===headingText(target),i===lead);
+  }
+}
+assert.deepEqual([0,359.75,-.7,361].map(headingText),["360°","360°","359°","001°"]);
+assert.equal(SKILLS.length,13);
+assert.equal(new Set(Object.values(FIGS).map(figureName)).size,Object.keys(FIGS).length);
+assert.deepEqual(Object.keys(APPLICATIONS).sort(),SKILLS.map(s => s.id).sort());
+const examples = [];
+for (const id of ORDER) {
+  for (const page of (await loadLesson(id)).sections) {
+    for (const view of [page.viz].flat()) {
+      if (view?.type !== "worked") continue;
+      assert.equal(view.opts.example,id+"/"+page.id);
+      examples.push(view.opts.example);
+    }
+  }
+}
+assert.deepEqual(examples.sort(),Object.keys(CASES).sort());
+for (const [dest,title] of Object.values(APPLICATIONS)) {
+  assert.ok(title);
+  const [route,id,page,kind,i] = dest.split("/");
+  if (route === "figures") assert.ok(FIGS[id],dest);
+  else {
+    assert.equal(route,"lesson");
+    assert.equal(kind,"example");
+    assert.ok(CASES[id+"/"+page]?.states[i-1],dest);
+  }
+}
+assert.equal(new Set(SKILLS.map(s => s.id)).size,13);
+for (const skill of SKILLS) {
+  assert.ok(skill.task && skill.steps.length >= 2,skill.id);
+  for (const [key,goal] of skill.steps) {
+    assert.ok(all.has(key) && goal,key);
+    assert.ok(pageIds(...key.split("/")).length, key+" questions");
+  }
+}
+let drawings = 0;
+for (const [key, item] of Object.entries(CASES)) {
+  assert.ok(all.has(key),key);
+  assert.match(item.source[1],/^https:\/\//);
+  const states = new Set();
+  item.states.forEach((s,i) => {
+    assert.ok(s.label && s.cue && s.ask && s.why && s.alt, key);
+    const art = picture(item.art,i,s);
+    assert.match(art,/<svg role="img" aria-label="[^"]+"/);
+    assert.doesNotMatch(art,/NaN|undefined|Infinity/);
+    states.add(art);
+    drawings++;
+  });
+  assert.ok(states.size >= 2 && states.size === item.states.length,key);
+}
+
+const pages = id => pagesOf(id).map(p => p.id);
+const one = pages("gl1");
+const history = S().lessons;
+history.gl1 = { total: 2, fin:1, at:"wrap", read:[one[0],one[0],"retired",one.at(-1)] };
+assert.equal(lessonDone("gl1"),false);
+assert.equal(nextStep().nRead,2);
+assert.equal(nextStep().href,"#/lesson/gl1/1");
+history.gl1 = { total:one.length, read:one };
+assert.equal(nextStep().lid,ORDER[1]);
+for (const [i,id] of ORDER.entries()) {
+  history[id] = { total:pages(id).length, read:pages(id) };
+  assert.equal(followingLesson(id), ORDER[i+1] || null,id);
+}
+assert.equal(nextStep().kind,"complete");
+assert.equal(stageProgress().lessonsDone,ORDER.length);
+assert.equal(stageProgress().total,Object.keys(QUESTIONS).length);
+reset();
+
+let seed = 16364;
+const original = Math.random;
+Math.random = () => (seed = (Math.imul(seed,1664525) + 1013904223) >>> 0) / 4294967296;
+const choices = Object.values(QUESTIONS).filter(q => Array.isArray(q.c) && !q.type);
+const positions = [0,0,0];
+for (const q of choices) {
+  const full = choiceOrder(q).sort((a,b)=>a-b);
+  assert.deepEqual(full,q.c.map((_,i)=>i),q.id);
+  assert.ok(!q.c.some(answer => /\b(?:all|none) of (?:the )?(?:above|these)\b|\bboth [ABC] and [ABC]\b/i.test(answer)),q.id);
+  const reduced = choiceOrder(q,3);
+  assert.equal(new Set(reduced).size,3);
+  assert.ok(reduced.includes(q.a) && reduced.every(i=>q.c[i]),q.id);
+  positions[reduced.indexOf(q.a)]++;
+}
+assert.ok(positions.every(n => n/choices.length > .28 && n/choices.length < .38));
+const p = pools(true);
+const target = plan(p);
+const required = [
+  ...SKILLS.map(s=>s.steps.map(([key])=>key)),
+  ["gl8/metar","gl8/taf","gl8/fb","gl8/pirep"],
+  ["gl10/wx","gl10/classes","gl10/chart","gl10/eg"],
+  ["gl17/sd","gl17/hyp","gl17/opt","gl17/dcs","gl17/alc"]
+];
+const before = exportJSON();
+let minPages = Infinity, minFigures = Infinity;
+for (let turn = 0; turn < 250; turn++) {
+  const {queue,byArea} = draw(p,target);
+  assert.equal(queue.length,KT.n);
+  assert.equal(new Set(queue).size,KT.n);
+  const qs = queue.map(id=>QUESTIONS[id]);
+  assert.equal(new Set(qs.map(q=>q.q.toLowerCase().trim())).size,KT.n);
+  const keys = new Set(qs.map(q=>secKey(q)));
+  for (const route of required) assert.ok(route.some(k=>keys.has(k)),route.join(", "));
+  for (const [area,n] of Object.entries(target)) assert.equal(queue.filter(id=>byArea[id]===area).length,n);
+  minPages = Math.min(minPages,keys.size);
+  minFigures = Math.min(minFigures,qs.filter(q=>q.fig).length);
+  const rec = studyRecs(queue,{[queue[0]]:false,[queue[1]]:true});
+  assert.equal(rec.miss,1);
+  assert.equal(rec.recs[0].href,"#/lesson/"+secKey(qs[0]));
+}
+Math.random = original;
+assert.ok(minPages>=52 && minFigures>=8);
+assert.deepEqual(JSON.parse(exportJSON()).state,JSON.parse(before).state);
+const preview = { total:60, correct:0, answered:0, score:0, missed:[] };
+recordAttempt(preview,PAR_TITLE);
+assert.equal(ktHistory().length,0);
+recordAttempt({...preview, answered:1, missed:[choices[0].id]},PAR_TITLE);
+assert.equal(ktHistory().length,1);
+const backup = exportJSON();
+reset();
+assert.equal(ktHistory().length,0);
+importJSON(backup);
+assert.deepEqual(ktHistory()[0].missed,[choices[0].id]);
+console.log(SKILLS.length,"subject routes,",drawings,"illustrations,",choices.length,"questions with choices, 250 practice tests. Minimum distinct pages",minPages,"and figures",minFigures);

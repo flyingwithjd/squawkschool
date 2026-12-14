@@ -1,7 +1,7 @@
 // Flight Lab uses the same two screens, reversionary engine strip and switch
 // shelf as the checklist trainer. Its selection, highlight and zoom follow
 // the actual location of each control when display power changes.
-import {bays,stations} from "./flightdeck.js?v=840ed1d49f";
+import {bays,stations,panelWire} from "./flightdeck.js?v=840ed1d49f";
 import {panelTargets,glassSwitches,controls,pfdRect} from "./flow-panel.js?v=840ed1d49f";
 
 const labels={
@@ -42,25 +42,26 @@ function locations(single){
 }
 const layout=[locations(false),locations(true)];
 const boxes=s=>layout[Number(s.single)];
-export function glassHit(s,x,y){
-  // Knobs around the PFD bezel and backup instruments between the displays.
-  if(x>=625&&x<671){
-    if(y>=116&&y<155)return "flip";
-    if(y>=155&&y<205)return "com";
-    if(y>=211&&y<260)return "alt";
+// A bezel knob and a standby instrument can address the same reading
+// as a display. Preview the target under the pointer in each case.
+const bezel=[
+  {key:"flip",rect:[625,116,46,39]},
+  {key:"com",rect:[625,155,46,50]},
+  {key:"alt",rect:[625,211,46,49]},
+  {key:"dg",rect:[30,204,46,54]},
+  ...["asi","ai","alt"].map((key,i)=>({key,rect:[698,66+i*111,100,100],radius:50}))
+];
+export function glassTarget(s,x,y){
+  for(const target of bezel){
+    const [l,t,w,h]=target.rect;
+    if(x>=l&&x<l+w&&y>=t&&y<t+h)return target;
   }
-  if(x>=30&&x<76&&y>=204&&y<=258)return "dg";
-  if(x>=698&&x<=798&&y>=66&&y<388)return y<171?"asi":y<282?"ai":"alt";
-  const regions=boxes(s);
-  for(const [key,[l,t,w,h]] of Object.entries(regions)){
+  for(const [key,[l,t,w,h]] of Object.entries(boxes(s))){
     if(x<l||x>l+w||y<t||y>t+h)continue;
-    if(key==="com"&&x<l+w*.56)return "mhz";
-    return key;
+    return {key:key==="com"&&x<l+w*.56?"mhz":key};
   }
 }
-export function glassSelection(c,s,key){
+export function glassSelection(c,s,key,ink){
   const rect=boxes(s)[key];
-  if(!rect)return;
-  c.save();c.beginPath();c.roundRect(...rect,key==="dg"?60:5);
-  c.strokeStyle="#ffb64c";c.lineWidth=3;c.stroke();c.restore();
+  if(rect)panelWire(c,key,ink,rect,key==="dg"?60:5);
 }

@@ -1,54 +1,176 @@
-// Weight & balance calculator that plots on the C172S CG envelope (limits from POH Sec 2; arms from POH Sec 6).
-// Defaults reproduce the POH sample loading problem's empty weight. Always use YOUR airplane's actual empty weight and moment.
-import { frame, slider, chips, readout, svg, ACC, FAINT, FAINT2 } from "./base.js?v=840ed1d49f";
+import { frame, slider, chips } from "./base.js?v=840ed1d49f";
 import { s, h } from "../core/util.js?v=840ed1d49f";
-import { T } from "./shapes.js?v=840ed1d49f";
-const ARM = { front: 37, rear: 73, bagA: 95, bagB: 123, fuel: 48 };
-const NORMAL = [[35, 1500], [35, 1950], [41, 2550], [47.3, 2550], [47.3, 1500]], UTIL = [[35, 1500], [35, 1950], [37.5, 2200], [40.5, 2200], [40.5, 1500]];
-const fwdLimit = (w) => (w <= 1950 ? 35 : 35 + ((w - 1950) / 600) * 6);
-export function mount(host) {
-  const F = frame(host, { cls: "tall capin", clamp: true });   // no corner labels: the chart title row carries the axis name
-  const el = svg(F.stage, "0 0 800 600"); const g = s("g", {}, el);   // compact viewBox so labels stay ~11 px on a 390 px phone
-  const X0 = 146, X1 = 782, Y0 = 500, Y1 = 64, C0 = 33, C1 = 49, W0 = 1500, W1 = 2650;
-  const X = (c) => X0 + ((c - C0) / (C1 - C0)) * (X1 - X0), Y = (w) => Y0 - ((w - W0) / (W1 - W0)) * (Y0 - Y1);
-  s("path", { d: `M${X0},${Y1} L${X0},${Y0} L${X1},${Y0}`, fill: "none", stroke: FAINT2, "stroke-width": 1.5 }, g);
-  for (let c = 34; c <= 48; c += 2) { s("line", { x1: X(c), y1: Y0, x2: X(c), y2: Y0 + 10, stroke: FAINT2 }, g); T(g, X(c), Y0 + 36, c, { anchor: "middle", size: 26, op: 0.65 }); }
-  for (let w = 1600; w <= 2600; w += 200) { s("line", { x1: X0 - 10, y1: Y(w), x2: X0, y2: Y(w), stroke: FAINT2 }, g); T(g, X0 - 14, Y(w) + 9, w.toLocaleString(), { anchor: "end", size: 26, op: 0.65 }); }
-  T(g, X1, Y0 + 82, "CG · inches aft of datum", { anchor: "end", size: 26, op: 0.6 }); T(g, 18, Y1 - 28, "C172S CG envelope · weight lb", { size: 26, op: 0.6 });
-  const poly = (P, attrs) => s("path", { d: "M" + P.map(([c, w]) => `${X(c).toFixed(1)},${Y(w).toFixed(1)}`).join(" L"), fill: "none", ...attrs }, g);
-  const envN = poly(NORMAL, { stroke: "#F2F1EC", "stroke-width": 2.5, opacity: 0.8 }); const envU = poly(UTIL, { stroke: FAINT2, "stroke-width": 1.5, "stroke-dasharray": "8 8" });
-  T(g, X(44.15), Y(2550) + 34, "max 2,550 lb", { anchor: "middle", size: 26, op: 0.65 }); T(g, X(38.9), Y(2200) + 30, "utility", { anchor: "middle", size: 26, op: 0.55 });
-  const path = s("line", { stroke: ACC, "stroke-width": 2.5, "stroke-dasharray": "6 6", opacity: 0.8 }, g);
-  const pTO = s("circle", { r: 9, fill: ACC, filter: "url(#gw)" }, g), pL = s("circle", { r: 8, fill: "none", stroke: ACC, "stroke-width": 3 }, g);
-  const tTO = T(g, 0, 0, "takeoff", { size: 26, op: 0.95, fill: ACC }), tL = T(g, 0, 0, "landing", { size: 26, op: 0.8, fill: ACC });
-  // empty weight inputs
-  const emp = h("div", { class: "numrow" });
-  const num = (label, v, step) => { const i = h("input", { type: "number", value: v, step, inputmode: "decimal", "aria-label": label }); emp.append(h("label", {}, h("span", { class: "label" }, label), i)); i.addEventListener("input", calc); return i; };
-  const eW = num("Empty weight lb", 1642, 1), eM = num("Empty moment ÷1000", 62.6, 0.1);   // placed in the worksheet drawer below
-  const V = { front: 340, rear: 310, bagA: 56, bagB: 0, fuel: 35, burn: 0 };
-  const S = {};
-  const add = (k, label, max, unit = "lb") => (S[k] = slider(F.ctrl, { label, min: 0, max, step: 1, value: V[k], fmt: (v) => `${v} ${unit}`, oninput: (v) => { V[k] = v; if (k === "fuel" && V.burn > v) S.burn.set(v, false), (V.burn = v); calc(); } }));
-  add("front", "Pilot + front passenger", 440); add("rear", "Rear seats", 400); add("bagA", "Baggage area A", 120); add("bagB", "Baggage area B", 50); add("fuel", "Fuel (usable)", 53, "gal"); add("burn", "Fuel burned in flight", 53, "gal");
-  const set = readout(F.ctrl, [["w", "takeoff weight"], ["m", "moment ÷1000"], ["cg", "takeoff CG"], ["lcg", "landing CG"]]); F.ctrl.lastElementChild.classList.add("wb4");
-  const wbd = h("details", { class: "wbsheet" }); wbd.append(h("summary", { class: "label" }, "Empty weight and worksheet")); const tbl = h("div", { class: "wbtable" }); wbd.append(emp, tbl); F.ctrl.append(wbd);   // the full worksheet folds away so the envelope and sliders fit one phone screen
-  function calc() { const ew = +eW.value || 0, em = (+eM.value || 0) * 1000;
-    const rows = [["Empty", ew, ew ? em / ew : 0, em], ["Front seats", V.front, ARM.front], ["Rear seats", V.rear, ARM.rear], ["Baggage A", V.bagA, ARM.bagA], ["Baggage B", V.bagB, ARM.bagB], ["Fuel", V.fuel * 6, ARM.fuel], ["Start, taxi, runup", -8, 0, -400]].map((r) => [r[0], r[1], r[2], r[3] ?? r[1] * r[2]]);
-    const ramp = rows.slice(0, 6).reduce((a, r) => a + r[1], 0); const w = rows.reduce((a, r) => a + r[1], 0), m = rows.reduce((a, r) => a + r[3], 0), cg = m / w;
-    const lw = w - V.burn * 6, lm = m - V.burn * 6 * ARM.fuel, lcg = lm / lw;
-    tbl.innerHTML = `<table><thead><tr><th>Item</th><th>Weight</th><th>Arm</th><th>Moment/1000</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${r[0]}</td><td>${Math.round(r[1])}</td><td>${r[2] ? r[2].toFixed(1) : "–"}</td><td>${(r[3] / 1000).toFixed(1)}</td></tr>`).join("")}<tr class="tot"><td>Takeoff</td><td>${Math.round(w)}</td><td>${cg.toFixed(1)}</td><td>${(m / 1000).toFixed(1)}</td></tr></tbody></table>`;
-    set("w", `${Math.round(w).toLocaleString()} lb`); set("m", (m / 1000).toFixed(1)); set("cg", `${cg.toFixed(1)} in`); set("lcg", `${lcg.toFixed(1)} in`);
-    const pos = (c, ww) => [Math.min(X1, Math.max(X0, X(c))), Math.min(Y0, Math.max(Y1, Y(ww)))];
-    const [x1, y1] = pos(cg, w), [x2, y2] = pos(lcg, lw); pTO.setAttribute("cx", x1); pTO.setAttribute("cy", y1); pL.setAttribute("cx", x2); pL.setAttribute("cy", y2); pL.style.display = V.burn ? "" : "none"; tL.style.display = V.burn ? "" : "none";
-    path.setAttribute("x1", x1); path.setAttribute("y1", y1); path.setAttribute("x2", x2); path.setAttribute("y2", y2); // labels sit beside their dots, flipping left near the right edge and below the dot near the top so nothing is clipped
-    const lab = (t, x, y, dy) => { const left = x > X1 - 130; t.setAttribute("text-anchor", left ? "end" : "start"); t.setAttribute("x", x + (left ? -16 : 16)); t.setAttribute("y", Math.max(Y1 + 26, y + dy)); };
-    lab(tTO, x1, y1, -12); lab(tL, x2, y2, 30);
-    const issues = []; if (ramp > 2558) issues.push(`over the 2,558 lb maximum ramp weight`); if (w > 2550) issues.push(`over the 2,550 lb maximum takeoff weight by ${Math.round(w - 2550)} lb`);
-    if (V.bagA + V.bagB > 120) issues.push("combined baggage over 120 lb"); if (cg < fwdLimit(w)) issues.push("CG forward of the limit"); if (cg > 47.3) issues.push("CG aft of the 47.3 in limit");
-    if (lw && (lcg < fwdLimit(lw) || lcg > 47.3)) issues.push("landing CG outside the envelope");
-    const util = w <= 2200 && cg >= (w <= 1950 ? 35 : 35 + ((w - 1950) / 250) * 2.5) && cg <= 40.5 && V.rear === 0 && V.bagA + V.bagB === 0;
-    envN.setAttribute("stroke", issues.length ? "#F2F1EC" : ACC); envN.setAttribute("filter", issues.length ? "" : "url(#gw)");
-    F.caption(issues.length ? "Outside limits" : util ? "Within limits · utility too" : "Within limits", issues.length ? "Do not fly this loading" : `${Math.round(w).toLocaleString()} lb at ${cg.toFixed(1)} in`);
-    F.explain(issues.length ? "This loading is " + issues.join("; ") + ". Move or remove weight and recompute." : `CG = total moment ÷ total weight. The POH allows 8 lb of fuel for start, taxi and runup between ramp (2,558 lb max) and takeoff weight. Fuel sits at station 48, near the CG, so burning it moves the CG only a little. ${util ? "With no rear passengers or baggage, the utility category limits are also met." : "Utility category needs ≤ 2,200 lb, no rear passengers and no baggage."} <span class="src">POH 2, 6</span> <span class="dim">The defaults reproduce the POH sample loading; use your aircraft's actual W&amp;B record.</span>`); }
-  calc();
-  return { destroy() { F.destroy(); } };
+
+import { loads, loading, limits, fwd, digits, maxBurn } from "./weight.js?v=840ed1d49f";
+
+const amber="#ffb445", sky="#9ad8ff", pale="#bed1e6", warn="#ff9d83";
+function chart(stage) {
+  const svg=s("svg",{class:"full",role:"img"},stage);
+  const grid=s("g",{},svg), points=s("g",{},svg);
+  let last;
+  function plot(d) {
+    const width=Math.max(240,stage.clientWidth),height=Math.max(192,stage.clientHeight);
+    const narrow=width<396, fs=narrow?11:13, x0=narrow?47:58, x1=width-20, y0=height-29, y1=25;
+    const phases=d.error?[]:[d.takeoff,d.landing];
+    // Expand the axes for unusual loads. Never park a data point on an
+    // envelope edge just because the actual value is outside the plot.
+    const lo=Math.min(33,...phases.map(p=>Math.floor(p.cg)-1)),
+      hi=Math.max(49,...phases.map(p=>Math.ceil(p.cg)+1)),
+      top=Math.max(2700,...phases.map(p=>Math.ceil((p.w+40)/200)*200));
+    const X=c=>x0+(c-lo)/(hi-lo)*(x1-x0);
+    const Y=w=>y0-(w-1500)/(top-1500)*(y0-y1);
+    const stamp=[width,height,lo,hi,top].join("-");
+    if (last!==stamp) {
+      last=stamp;
+      svg.setAttribute("viewBox",`0 0 ${width} ${height}`);
+      grid.replaceChildren();
+      const text=(x,y,value,anchor="middle")=>{
+        s("text",{x,y,fill:pale,"font-family":"var(--mono)","font-size":fs,"text-anchor":anchor},grid).textContent=value;
+      };
+      const line=(xA,yA,xB,yB)=>s("path",{d:`M${xA},${yA}L${xB},${yB}`,stroke:"#324455","stroke-width":.85},grid);
+      text(13,fs+3,"LB","start"); text(x1,fs+3,"CG · INCHES AFT OF DATUM","end");
+      const dx=(hi-lo)*27/(x1-x0);
+      const tick=[2,3,4,5,10,15,20].find(k=>k>=dx)||25;
+      for(let x=Math.ceil(lo/tick)*tick;x<=hi;x+=tick){
+        line(X(x),y0,X(x),y1);
+        text(X(x),y0+18,x);
+      }
+      for(let w=1600;w<=top;w+=((top-1500)*22/(y0-y1)>200?400:200)){
+        line(x0,Y(w),x1,Y(w));
+        text(x0-7,Y(w)+4,digits(w),"end");
+      }
+      line(x0,y1,x0,y0);line(x0,y0,x1,y0);
+      for(const [key,rule] of Object.entries(limits)){
+        const normal=key==="normal",w=rule.weight;
+        const pts=[[35,1500],[35,1950],[fwd(w),w],[rule.aft,w],[rule.aft,1500]];
+        s("path",{d:"M"+pts.map(([c,w])=>`${X(c)},${Y(w)}`).join("L"),
+          stroke:normal?amber:sky,fill:normal?amber:sky,"fill-opacity":normal ? .07 : .09,
+          "stroke-width":normal?1.9:1.6,"stroke-dasharray":normal?"none":"5 4","stroke-linejoin":"round"},grid);
+      }
+    }
+    points.replaceChildren();
+    if (d.error) {svg.setAttribute("aria-label","Center of gravity envelopes. "+d.error);return;}
+    const [a,b]=phases;
+    svg.setAttribute("aria-label",phases.map(p=>`${p.name} at ${digits(p.w)} pounds, CG ${p.cg.toFixed(2)} inches.`).join(" "));
+    const x=X(a.cg),y=Y(a.w),u=X(b.cg),v=Y(b.w);
+    const color=a.normal?warn:amber;
+    s("path",{d:`M${x0} ${y}H${x}V${y0}`,stroke:color,fill:"none","stroke-dasharray":"2 4",opacity:.78},points);
+    if (a.w!==b.w){
+      const track=[];
+      for(let i=0;i<=16;i++){
+        const w=a.w+(b.w-a.w)*i/16, m=a.m+(b.m-a.m)*i/16;
+        track.push(`${X(m/w)} ${Y(w)}`);
+      }
+      s("path",{d:"M"+track.join("L"),stroke:sky,"stroke-width":2.4,fill:"none"},points);
+    }
+    s("circle",{cx:x,cy:y,r:11,fill:color,opacity:.17},points);
+    s("circle",{cx:x,cy:y,r:5,fill:color,stroke:"#0d1723","stroke-width":1.4},points);
+    // The diamond surrounds the takeoff marker if there was no burn.
+    s("path",{d:`M${u} ${v-8}l8 8 -8 8 -8 -8Z`,stroke:b.normal?warn:sky,
+      fill:Math.hypot(x-u,y-v)<12?"none":"#0b1725","stroke-width":1.9},points);
+  }
+  return plot;
+}
+
+
+function notes(id,v,d) {
+  if (d.error) return ["Check the inputs",d.error];
+  if (d.issues.length) return ["Outside normal limits",d.issues.join(" ")];
+  if (id==="utility")
+    return d.utility ? ["Fits the utility limits","Both points fit the dashed envelope. The rear seats and baggage areas are empty."] :
+      ["Normal only",d.utilIssue];
+  if (id==="heavy")
+    return ["Back inside the limits",v.fuel<loads.sample.fuel ?
+      "You reduced fuel. Check trip needs and reserves separately. Try solving it again with all 35 gallons." :
+      "Recheck each limit after changing the load. The bags also have a combined limit of 120 lb."];
+  if (v.burn||id==="trip") {
+    return v.burn ? ["The CG moves forward",
+      `Fuel sits aft of this CG. After taxi and ${v.burn} gal in flight, ${d.remaining.toFixed(1)} gal of usable fuel remain. Check reserves separately.`] :
+      ["The points coincide","Increase in-flight burn to trace the landing point."];
+  }
+  return [d.utility?"Fits the utility limits":"Within normal limits",
+    d.ramp.w===2558?"You’re at the ramp and takeoff limits. Select Extra bag to see what changes.":
+    `Ramp weight is ${digits(d.ramp.w)} lb. Subtract 8 lb for start, taxi and runup. Change Fuel burned to compare takeoff and landing.`];
+}
+
+export function mount(host){
+  const F=frame(host,{cls:"wb-lab"});
+  const choices=h("div",{class:"wb-options"});
+  F.root.prepend(choices);
+  const select=chips(choices,[["sample","Sample"],["heavy","Extra bag"],["trip","Fuel burn"],["utility","Utility"]],
+    "sample",reset,{label:"Try a loading problem. Select again to reset it."});
+  const refresh=h("button",{class:"chip",type:"button",onclick:()=>reset(select.value)},"Reset");
+  choices.append(refresh);
+  const plot=chart(F.stage);
+  const legend=h("div",{class:"wb-key"},h("span",{},"Normal"),h("span",{},"Utility"));
+  const read=h("div",{class:"wb-points"});
+  const fields=["Takeoff","Landing"].map((phase,i)=>{
+    const number=h("b");
+    read.append(h("div",{},h("span",{},h("i",{"aria-hidden":"true"},i?"◇":"●"),phase),number));
+    return number;
+  });
+  const visual=h("div",{class:"wb-chart"});
+  F.stage.before(visual);
+  visual.append(legend,F.stage,read);
+  const title=h("h3"),body=h("p");
+  const feedback=h("div",{class:"wb-result",role:"status","aria-atomic":"true"},title,body);
+  F.ctrl.after(feedback);
+
+  const settings=h("div",{class:"numrow"});
+  function input(label,min,max,step){
+    const el=h("input",{type:"number",inputmode:"decimal",min,max,step,"aria-label":label});
+    settings.append(h("label",{},h("span",{class:"label"},label),el));
+    el.addEventListener("input",update);
+    return el;
+  }
+  const empty=input("Empty weight (lb)",1500,2200,1),index=input("Moment ÷ 1,000",45,110,.001);
+  const table=h("div",{class:"wbtable"}),fix=h("p",{class:"wb-fix",role:"status"});
+  const sheet=h("details",{class:"wbsheet"},h("summary",{class:"label"},"Empty weight and worksheet"),
+    settings,fix,table,h("p",{},"Moment index = pounds × arm in inches ÷ 1,000. The engine start, taxi and runup allowance is 8 lb. This exercise leaves fuel reserves for you to check separately."));
+  feedback.after(sheet);
+  F.explain('Practice loading only. For a flight, use the airplane’s current records, actual arms and approved limits. <span class="src">C172S POH 2, 6</span>');
+
+  const controls={};
+  for(const [key,label,max,unit="lb"] of [
+    ["front","Front seats",440],["rear","Rear seats",400],["bagA","Bag A",120],["bagB","Bag B",50],
+    ["fuel","Ramp fuel",53,"gal"],["burn","Fuel burned",51,"gal"]
+  ]) controls[key]=slider(F.ctrl,{label,min:0,max,value:loads.sample[key],fmt:n=>n+" "+unit,oninput:update});
+  let current;
+  function reset(id){
+    const v=loads[id];
+    empty.value=v.empty;index.value=v.index;
+    controls.burn.input.max=maxBurn(v.fuel);
+    for(const [key,control] of Object.entries(controls))control.set(v[key],false);
+    update();
+  }
+  function update(){
+    const cap=maxBurn(controls.fuel.value);
+    if (+controls.burn.input.max!==cap){
+      const burn=Math.min(cap,controls.burn.value);
+      controls.burn.input.max=cap;
+      controls.burn.set(burn,false);
+    }
+    // Restoring a preset can also re-enable a previously empty slider.
+    controls.burn.input.disabled=cap===0;
+    controls.burn.input.setAttribute("aria-valuetext",`${controls.burn.value} gallons in flight, up to ${cap} whole gallons after taxi`);
+    const v={empty:empty.valueAsNumber,index:index.valueAsNumber};
+    for(const [key,c] of Object.entries(controls))v[key]=c.value;
+    current=loading(v);
+    plot(current);
+    const {error,rows,takeoff,landing}=current;
+    for (const [i,p] of [takeoff,landing].entries())
+      fields[i].textContent=error?"—":`${digits(p.w)} lb · ${p.cg.toFixed(2)} in`;
+    const [a,b]=notes(select.value,v,current);
+    feedback.dataset.tone=error||!current.normal?"warning":"normal";
+    title.textContent=a;body.textContent=b;
+    fix.hidden=!error;fix.textContent=error||"";
+    table.innerHTML=error?"":`<table aria-label="Loading calculation"><thead><tr><th scope="col">Load</th><th scope="col">lb</th><th scope="col">Arm (in)</th><th scope="col">Index</th></tr></thead><tbody>${rows.map(p=>
+      `<tr class="${[current.ramp,takeoff,landing].includes(p)?"tot":""}"><td>${p.name}</td><td>${digits(p.w)}</td><td>${p.cg.toFixed(2)}</td><td>${(p.m/1000).toFixed(3)}</td></tr>`
+    ).join("")}</tbody></table>`;
+  }
+  reset("sample");
+  const watch=new ResizeObserver(()=>plot(current));
+  watch.observe(F.stage);
+  F.on(()=>watch.disconnect());
+  return F;
 }

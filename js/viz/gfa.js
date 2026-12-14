@@ -46,7 +46,7 @@ export function mount(host) {
     else T(g, ox + 4, oy + 60 * k + 15, layer === "cld" ? "bases and tops in hundreds of ft MSL" : "wind kt · RA rain area", { size: 11, fill: GRAY });
     const ww = wpt[2], why = worst === 0 ? "VFR all the way" : `${CAT[worst][0]} · ${[ww.ceil != null && ww.ceil <= 3000 ? ww.ceil.toLocaleString() + " ft" : "", ww.vis <= 5 ? ww.vis + " SM" : ""].filter(Boolean).join(", ")}`;
     S.F.caption(`A to B · ${hr ? "+" + hr + " h" : "now"} · worst on the route`, why);
-    S.F.explain(`The GFA puts observations and forecasts for the next 18 hours on one zoomable map: ceiling and visibility (flight category), clouds (coverage, bases and tops in feet MSL), precipitation, thunderstorms, winds, icing and turbulence, with AIRMETs and SIGMETs overlaid. Slide the time and watch the low cross your route. The grids are computer-model output, so check the TAFs and METARs for the airports you'll use. This forecast is made up, never current weather. <span class="src">AWH 27, 28 · aviationweather.gov GFA</span>`);
+    S.F.explain(`The GFA puts observations and forecasts for the next 18 hours on one zoomable map: ceiling and visibility (flight category), clouds (coverage, bases and tops in feet MSL), precipitation, thunderstorms, winds, icing and turbulence, with G-AIRMETs and SIGMETs overlaid. Slide the time and watch the low cross your route. The grids are computer-model output, so check the TAFs and METARs for the airports you'll use. This forecast is made up, never current weather. <span class="src">AWH 27, 28 · aviationweather.gov GFA</span>`);
   }
   return { destroy() { S.F.destroy(); } };
 }

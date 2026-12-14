@@ -9,9 +9,9 @@ export const rwyNum = (hdg) => { let n = Math.round(((hdg % 360) + 360) % 360 / 
 const card = (a) => ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"][Math.round((((a % 360) + 360) % 360) / 45) % 8];
 import { responsive, vb } from "./phone.js?v=840ed1d49f";
 export const mount = responsive(build);
-function build(host, opts, PH) {
-  const F = frame(host, { cls: PH ? "capin" : "", corners: { tl: PH ? "Runway numbers" : "Runway numbering · magnetic", tr: PH ? "AIM 4-3-6" : "AIM 4-3-6 · AIM 2-3-3" } });
-  const el = svg(F.stage, vb(F, PH, [0, 0, 1600, 900], [690, -10, 740, 830])); const g = s("g", {}, el);
+function build(host, opts, PH, saved) {
+  const F = frame(host, { heading:true, cls: PH ? "capin" : "", corners: { tl: PH ? "Runway numbers" : "Runway numbering · magnetic", tr: PH ? "AIM 4-3-6" : "AIM 4-3-6 · AIM 2-3-3" } });
+  const el = svg(F.stage, vb(F, PH, [0, 0, 1600, 900], [650, -10, 820, 845])); const g = s("g", {}, el);
   // rose
   for (let a = 0; a < 360; a += 5) { const big = a % 30 === 0, mid = a % 10 === 0; const [x1, y1] = pt(a, R), [x2, y2] = pt(a, R - (big ? 26 : mid ? 16 : 8));
     s("line", { x1, y1, x2, y2, stroke: big ? FAINT2 : FAINT, "stroke-width": big ? 2 : 1.2 }, g);
@@ -19,10 +19,10 @@ function build(host, opts, PH) {
   s("circle", { cx: CX, cy: CY, r: R, fill: "none", stroke: FAINT, "stroke-width": 1.5 }, g);
   const rw = s("g", {}, g), arrowG = s("g", {}, g);
   const big1 = T(g, PH ? 700 : 110, PH ? 160 : 300, "", { size: PH ? 120 : 150, op: 1, sans: true, weight: 800, upper: false });
-  const sub1 = T(g, 116, 350, "", { size: 17, op: 0.6 }); if (PH) sub1.style.display = "none";
+  const sub1 = T(g, 116, 374, "", { size: 23, op: 0.6 }); if (PH) sub1.style.display = "none";
   const big2 = T(g, PH ? 700 : 110, PH ? 800 : 560, "", { size: PH ? 70 : 90, op: 0.45, sans: true, weight: 800, upper: false });
-  const sub2 = T(g, 116, 600, "", { size: 17, op: 0.5 }); if (PH) sub2.style.display = "none";
-  let hdg = opts.hdg ?? 274, par = "1";
+  const sub2 = T(g, 116, 620, "", { size: 23, op: 0.5 }); if (PH) sub2.style.display = "none";
+  let hdg = saved.hdg ?? opts.hdg ?? 274, par = saved.par ?? "1";
   function draw(anim) { rw.innerHTML = ""; arrowG.innerHTML = "";
     const n = rwyNum(hdg), m = rwyNum(hdg + 180), L = 520, W = 54;
     const offs = par === "1" ? [0] : par === "2" ? [-1, 1] : [-1, 0, 1], gap = 96;
@@ -50,11 +50,30 @@ function build(host, opts, PH) {
   chips(F.ctrl, [["1", "Single"], ["2", "L / R"], ["3", "L / C / R"]], par, (v) => { par = v; draw(true); }, { label: "Parallel runways" });
   // quiz
   const qb = h("button", { class: "chip", type: "button" }, "Quiz me"); F.ctrl.append(qb); const qWrap = h("div", { class: "quizrow", style: "flex-basis:100%;display:none" }); F.ctrl.append(qWrap);
-  qb.addEventListener("click", () => { const n = 1 + Math.floor(Math.random() * 36); const right = n * 10;
-    const opts = shuffle([right, (right + 180) % 360 || 360, (right + 90) % 360 || 360, (right + 270) % 360 || 360]);
-    qWrap.style.display = ""; qWrap.innerHTML = ""; qWrap.append(h("p", { style: "margin:0 0 10px" }, `Cleared to land runway ${n}. Which way will you be pointing?`));
-    chips(qWrap, opts.map((o) => [String(o), `${String(o).padStart(3, "0")}° ${card(o)}`]), null, (v) => { const ok = +v === right; hdg = right; sl.set(right, false); draw(true);
-      F.explain(`${ok ? "<b>Correct.</b>" : "<b>Not quite.</b>"} Runway ${n} points about ${String(right).padStart(3, "0")}° magnetic: add a zero. ${ok ? "" : "The reciprocal, " + rwyNum(right + 180) + ", is the other end."} <span class="src">AIM 4-3-6</span>`); }, { label: "Answer" }); });
+  let quiz = saved.quiz;
+  qb.addEventListener("click", () => {
+    const n = 1 + Math.floor(Math.random() * 36), right = n * 10;
+    quiz = { n, choices: shuffle([right, ...[90, 180, 270].map(d => (right + d) % 360 || 360)]) };
+    showQuiz();
+  });
+  function showQuiz() {
+    const { n, choices, answer } = quiz, right = n * 10;
+    qWrap.style.display = "";
+    qWrap.replaceChildren(h("p", { style: "margin:0 0 10px" }, `On final for Runway ${n}, which way will you be pointing, approximately?`));
+    function feedback(v) {
+      const ok = +v === right;
+      F.explain(`<b>${ok ? "Correct." : "Not quite."}</b> Add a zero to the runway number. Runway ${n} points about ${String(right).padStart(3, "0")}° magnetic. ${ok ? "" : `The opposite end is Runway ${rwyNum(right + 180)}.`} <span class="src">AIM 2-3-3</span>`);
+    }
+    chips(qWrap, choices.map(o => [String(o), `${String(o).padStart(3, "0")}° ${card(o)}`]), answer, v => {
+      quiz.answer = v;
+      hdg = right;
+      sl.set(right, false);
+      draw(true);
+      feedback(v);
+    }, { label: "Answer" });
+    if (answer && hdg === right) feedback(answer);
+  }
   draw(true);
-  return { destroy: () => F.destroy() };
+  if (quiz) showQuiz();
+  return { snapshot: () => ({ hdg, par, quiz }), destroy: () => F.destroy() };
 }

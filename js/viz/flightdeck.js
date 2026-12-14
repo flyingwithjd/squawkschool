@@ -32,13 +32,13 @@ item("trim","Elevator trim","power",704,510,112,149);
 item("throttle","Throttle","power",831,504,108,150);
 item("mixture","Mixture","power",965,504,106,150);
 item("flaps","Wing flaps","power",1095,507,105,153);
-item("yoke","Control wheel","flight",418,405,196,36);
+item("yoke","Yoke","flight",418,405,196,36);
 export const stations=targets;
 export const station=key=>targets.find(t=>t.key===key);
 export const atPoint=(x,y)=>targets.find(t=>Math.abs(t.x-x)<t.w/2&&Math.abs(t.y-y)<t.h/2)?.key;
 const ice="#e4ebf3",muted="#99adbf",gold="#ffb64c",steel="#405366",dark="#080e16",line="#657789",green="#73cfac";
 const pi=Math.PI,rad=d=>d*pi/180;
-export function paintPanel(c,s,selection){
+export function paintPanel(c,s){
   const r=readings(s);
   function box(x,y,w,h,fill,outline,corner=4){
     c.beginPath();c.roundRect(x,y,w,h,corner);c.fillStyle=fill;c.fill();
@@ -112,7 +112,7 @@ export function paintPanel(c,s,selection){
       arc(a(48),a(129),62,green);arc(a(129),a(163),62,gold);arc(a(40),a(85),57,ice,2.4);
       path([xy(a(163),51),xy(a(163),65)],"#ef6452",3);
       ticks(a(20),a(180),32,4,i=>20+i*5);
-      txt("AIRSPEED",0,-22,10);txt("KNOTS",0,22,10,muted);needle(a(s.ias??r.ias));
+      txt("AIRSPEED",0,-17,9.2);txt("KNOTS",0,22,10,muted);needle(a(s.ias??r.ias));
     });
     dial("ai",()=>{
       c.save();c.beginPath();c.arc(0,0,61,0,2*pi);c.clip();
@@ -213,7 +213,7 @@ export function paintPanel(c,s,selection){
   }
   for(const [key,label,l] of [["throttle","THROTTLE","T"],["mixture","MIXTURE","M"]]){
     const {x,y}=station(key);
-    if(s.starting){
+    if(s.starting || (key==="mixture"&&s.showMixture)){
       const setting=key==="throttle"?openings[s.opening??(s.throttle?2:0)].toUpperCase():
         s.mixture===100?"RICH":s.mixture===0?"CUTOFF":s.mixture+"%";
       txt(label,x,y-61,12);txt(setting,x,y-43,14,gold);
@@ -223,8 +223,22 @@ export function paintPanel(c,s,selection){
   txt("FLAPS",1095,453,14);box(1072,470,14,103,dark,steel);
   [0,10,20,30].forEach((n,i)=>txt(n||"UP",1117,479+i*28,12,n===s.flaps?gold:muted));
   box(1059,472+s.flaps*2.8,41,14,ice,muted);
-  if(selection&&selection!=="yoke"){
-    const {x,y,w,h}=station(selection);
-    c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,w===h?w/2:8);c.strokeStyle=gold;c.lineWidth=3;c.stroke();
+}
+
+// Outline just the instrument, preserving the face, warnings and numbers.
+export function panelWire(c,key,ink,rect=null,radius=null) {
+  if(!rect){
+    const target=station(key);
+    if(!target||key==="yoke")return;
+    const {x,y,w,h}=target;
+    rect=[x-w/2,y-h/2,w,h];
+    radius=w===h?w/2:8;
   }
+  c.save();
+  c.beginPath();
+  c.roundRect(...rect,radius??5);
+  c.strokeStyle=ink;
+  c.lineWidth=3;
+  c.stroke();
+  c.restore();
 }

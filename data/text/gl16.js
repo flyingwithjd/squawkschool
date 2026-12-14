@@ -2,31 +2,23 @@
 // (FAA-H-8083-2A) Ch 4 and 6; AC 60-22. The ADM module units (AD1 IMSAFE/PAVE/attitudes, AD2 3P/DECIDE/scenarios) are part of this lesson.
 export default {
   sections: [
-    { id: "why", label: "What ADM is · PHAK 2 · AC 60-22", title: "What ADM is: aeronautical decision making",
-      body: `<p><strong>Aeronautical decision-making (ADM)</strong> is a systematic approach to the mental process pilots use to consistently find the best course of action for a given set of circumstances. <span class="src">PHAK 2 · AC 60-22</span></p>
-<p><strong>Why it matters</strong>: the PHAK estimates that about <strong>80%</strong> of aviation accidents are related to human factors. Most happen during <strong>landing (24.1%)</strong> and <strong>takeoff (23.4%)</strong>, a small part of total flight time. <span class="src">PHAK 2, Fig 2-1</span></p>
-<p><strong>History</strong>: <span class="src">PHAK 2</span></p>
-<ul><li>The airlines developed the first ADM programs, as crew resource management (<strong>CRM</strong>).</li>
-<li>FAA research led to six ADM manuals in <strong>1987</strong>.</li>
-<li>Students trained with them made about <strong>10–50% fewer judgment errors</strong>.</li>
-<li>One operator flying about 400,000 hours a year saw a <strong>54% drop</strong> in its accident rate.</li></ul>
-<p>The lesson: judgment isn't just a by-product of experience. It can be trained.</p>
-<p><strong>The ADM process</strong>: <span class="src">PHAK 2</span></p>
-<ol><li>Identify hazardous attitudes.</li>
-<li>Learn behavior-modification techniques.</li>
-<li>Recognize and cope with stress.</li>
-<li>Develop risk-assessment skills.</li>
-<li>Use all resources.</li>
-<li>Evaluate your own ADM.</li></ol>
-<p class="note"><strong>Current reference:</strong> AC 60-22 (1991) is still the FAA's ADM advisory circular. The PHAK and the Risk Management Handbook (FAA-H-8083-2A) carry the newer material.</p>`,
-      kdr: { k: "Definition and history of ADM; human factors in accidents.", d: "Explain why ADM is trained, not just learned by experience.", r: "Assuming experience alone produces good judgment.", codes: ["PA.I.H.K4"] } },
+    { id: "why", label: "What ADM is · PHAK 2 · AC 60-22", title: "Set a limit while you have options",
+      body: `<p>You promised to be home before dark. The wind has shifted and the new arrival time is later than you planned. It’s easier to choose a stopping point now than when the light is fading.</p>
+<p><strong>Aeronautical decision-making (ADM)</strong> means using a repeatable way to choose what to do. Before takeoff, name a condition that would change your plan, decide where you’ll check it and have another option ready.</p>
+<ul><li><strong>Recognize pressure.</strong> A deadline or a passenger can bias a decision. Tell them in advance that you might stop short.</li>
+<li><strong>Protect your attention.</strong> Takeoff and landing leave little time to recover from a distraction. Set up early, defer other tasks and be ready to stop or go around as appropriate.</li>
+<li><strong>Rehearse and review.</strong> Use your instructor, other crewmembers, ATC and the tools you have. Compare the decision with what was knowable at the time. A lucky outcome can hide a poor choice.</li></ul>
+<p>Judgment improves with deliberate practice. Try making a second plan before you reveal the reasoning. <span class="src">PHAK 2 · Risk Management Handbook</span></p>`,
+      viz: { type: "worked", opts: { example: "gl16/why" } },
+      kdr: { k: "How time pressure and distraction affect decisions.", d: "Choose a decision point and an alternative before departure.", r: "Assuming experience alone produces good judgment.", codes: ["PA.I.H.K4"] } },
     { id: "risk", label: "Hazard, risk and the risk matrix · PHAK 2 · RMH 4", title: "A hazard is here now; risk is what it could do",
+      first: { more: "One hazard at a time", text: `A wet runway is a <strong>hazard</strong>. Running past the end is one possible outcome. How <strong>likely</strong> is it, and how <strong>severe</strong> could it be? Find the intersection, then change the plan and see which part of the risk changes.</p><p>These are sample judgments for practice. Make your own assessment with an instructor.` },
       body: `<p>A <strong>hazard</strong> is a present event, object or circumstance that could contribute to an undesired future event (a forecast of IMC, a tired pilot, a short runway). <strong>Risk</strong> is the future impact of a hazard that isn't controlled or eliminated. <span class="src">PHAK 2</span></p>
 <p>The Risk Management Handbook rates risk by <strong>likelihood</strong> and <strong>severity</strong>. <span class="src">RMH 4</span></p>
 <ul><li><strong>Likelihood</strong>: probable (may occur several times), occasional (may occur sometime), remote (unlikely but possible), improbable (highly unlikely).</li>
 <li><strong>Severity</strong>: catastrophic (fatalities or total loss), critical (severe injury or major damage), marginal (minor injury or damage), negligible (less than minor).</li></ul>`,
       viz: { type: "riskmatrix" },
-      body2: `<p><strong>Reading the result</strong>: high and serious mean <strong>no-go</strong>, unless you can lower the risk and a new assessment comes out medium or low. Medium means go, but mitigate where you can. Beware of skewing your inputs because you want to go. <span class="src">RMH 4</span></p>
+      body2: `<p><strong>Read the result.</strong> High or serious means no-go on this matrix. Change the plan and reassess. At medium or low, still look for ways to reduce the risk. A rating for one hazard can’t establish whether the whole trip is safe. <span class="src">RMH 4</span></p>
 <p><strong>The six-step process</strong> (PHAK Fig 2-3): <span class="src">PHAK 2</span></p>
 <ol><li>Identify hazards.</li>
 <li>Assess risks.</li>
@@ -41,7 +33,7 @@ export default {
 <li>Build risk management into every stage of planning and flight.</li></ul>`,
       kdr: { k: "Hazard versus risk; likelihood and severity; the risk management process.", d: "Rate a hazard on the matrix and pick controls.", r: "Skewing the assessment to justify going.", codes: ["PA.I.H.K4", "PA.II.B.S4", "PA.I.D.R4"] } },
     { id: "pave", label: "PAVE, personal minimums, external pressures · PHAK 2", title: "PAVE, personal minimums and external pressures",
-      body: `<p>The four PAVE categories cover the whole flight. The <a href="#/lesson/ad1">Fitness and Risk</a> unit drills them; here's how they fit together. Set <strong>personal minimums</strong> for each one. Your limits come from your own experience and proficiency, not just what's legal. For example, if you've flown a 10-knot crosswind and the POH shows 15, your limit is 10 until more training with a CFI. <span class="src">PHAK 2</span></p>`,
+      body: `<p>The four PAVE categories cover the whole flight. The <a href="#/lesson/ad1">Fitness and Risk</a> unit drills them; here's how they fit together. Set <strong>personal minimums</strong> for each one. Agree on a conservative limit with your instructor before the flight. A 15-knot demonstrated crosswind in a handbook does not cancel your own 10-knot limit. A single landing in 10 knots doesn’t prove you can repeat it in gusts or on a narrow runway. Build proficiency with an instructor before raising the limit. <span class="src">PHAK 2</span></p>`,
       viz: { type: "mnemo", opts: { set: "pave" } },
       body2: `<p>The PHAK calls <strong>external pressures</strong> the single most important key to risk management, because they can make you ignore all the other risks. Defuse them in advance with personal SOPs: <span class="src">PHAK 2</span></p>
 <ul><li>Build in time for an extra fuel or weather stop.</li>
@@ -67,7 +59,8 @@ export default {
 <li>before descent</li>
 <li>just before the final approach [[fix]], or before entering the traffic pattern if VFR</li></ul>`,
       viz: { type: "mnemo", opts: { set: "p5" } },
-      body2: `<p>The PHAK warns that late nights, fatigue and sustained flight above 5,000 ft can make pilots less critical and more accepting, just as the hardest part of the flight arrives. Plan each arrival as if you might divert. <span class="src">PHAK 2</span></p>`,
+      body2: `<p>The PHAK warns that late nights, fatigue and sustained flight above 5,000 ft can make pilots less critical and more accepting, just as the hardest part of the flight arrives. Plan each arrival as if you might divert. <span class="src">PHAK 2</span></p>
+<p><strong>Flying alone?</strong> The same ideas that help a crew share information and tasks also apply to one pilot. Ask ATC for help, use Flight Service, and ask a briefed passenger to help look for traffic. You retain responsibility. <span class="src">PHAK 2</span></p>`,
       kdr: { k: "CRM and SRM; the 5P check and its decision points.", d: "Do a 5P review at each decision point.", r: "Sliding into acceptance mode late in a long flight.", codes: ["PA.I.H.K4", "PA.II.B.S4"] } },
     { id: "att", label: "Hazardous attitudes · PHAK 2, Fig 2-4", title: "Hazardous attitudes and antidotes",
       body: `<p>Five hazardous attitudes interfere with sound decisions. When you catch the thought, <strong>label it as hazardous</strong>, then say its <strong>antidote</strong>. <span class="src">PHAK 2</span></p>
@@ -100,7 +93,7 @@ export default {
 <p>The same problem can rate differently depending on context. The PHAK's example is a cabin door popping open: minor on a clear VFR day, serious in IMC with a new clearance coming. <span class="src">PHAK 2</span></p>`,
       kdr: { k: "Analytical (DECIDE) and automatic decision-making.", d: "Pick the right model for the time available.", r: "Acting before detecting the real problem.", codes: ["PA.I.H.K4"] } },
     { id: "pit", label: "Operational pitfalls · PHAK 2, Fig 2-15", title: "Operational pitfalls",
-      body: `<p>The PHAK lists classic behavioral traps. Experienced pilots fall into them most, because they want to finish as planned, please passengers and meet schedules. Read each trap and why it happens, then switch to Practice and put the list in order. <span class="src">PHAK 2</span></p>`,
+      body: `<p>A pilot who insists on reaching the destination and a pilot who tries to impress a friend may both launch in bad weather. What is driving each one? In Practice, look for the clue that distinguishes one trap from another. <span class="src">PHAK 2</span></p>`,
       viz: { type: "mnemo", opts: { set: "pitfalls" } },
       body2: `<p>Examiners like scenario questions such as "the ceiling's lowering, you're 20 minutes from home and your passenger has a dinner reservation". Name the pitfall (get-there-itis, scud running, continued VFR into IMC), then give your alternative. <span class="src">PHAK 2</span></p>`,
       kdr: { k: "Operational pitfalls.", d: "Name the pitfall in a scenario and the way out.", r: "Scud running and continued VFR into IMC.", codes: ["PA.I.H.K4", "PA.I.D.R4"] } },
@@ -126,18 +119,18 @@ export default {
     { id: "auto", label: "Automation management · PHAK 2", title: "Automation management",
       body: `<p>Automation (PFD, MFD, GPS and autopilot) is a huge safety advance, but it can hide errors, and it can lull pilots into complacency. Humans are poor passive monitors: the more reliable the system, the worse we watch it. Don't become the "passenger in command". <span class="src">PHAK 2</span></p>
 <p><strong>Habits that work</strong>: <span class="src">PHAK 2</span></p>
-<ul><li>Verify all programming before departure against a paper log.</li>
+<ul><li>Before departure, compare the loaded route with an independently prepared log or chart. Check identifiers, distances and courses leg by leg. Two linked displays can repeat the same mistake.</li>
 <li>Always know which autopilot modes are engaged and which are armed, and use callouts even when solo.</li>
 <li>Use the VOR to back up GPS and vice versa.</li>
 <li>Stop, look and read before pushing buttons.</li>
 <li>Match automation use to your proficiency.</li></ul>
 <p><strong>A known trap</strong>: on some systems, switching the navigation source while the autopilot is tracking in NAV mode drops it to wings-level (ROL) until you re-engage NAV. <span class="src">PHAK 2</span></p>
 <p>Keep your stick-and-rudder skills sharp. Automation doesn't replace basic airmanship, and the PHAK says risk rises when pilots believe gadgets make up for skill. <span class="src">PHAK 2</span></p>`,
-      kdr: { k: "Automation management; complacency; programming and mode awareness.", d: "Verify programming and call out mode changes.", r: "Complacency and mode confusion.", codes: ["PA.II.B.R1", "PA.II.B.S3"] } },
-    { id: "scn", label: "Scenarios · ACS", title: "Scenarios: what would you do?",
-      body: `<p>Three made-up situations, each with two decisions. Pick what you would do, then read why. There's often more than one safe answer; the card shows the best one and the reasons. <span class="src">FAA-S-ACS-6C · PHAK 2</span></p>`,
+      body2: `<p>Before borrowing a familiar model with an unfamiliar panel, practice a frequency change, navigation source change and automation disconnect on the ground. Get an instructor checkout if any step takes all your attention. <span class="src">PHAK 2</span></p>`,
+      kdr: { k: "Automation management; complacency; programming and mode awareness.", d: "Verify programming and call out mode changes.", r: "Complacency and mode confusion.", codes: ["PA.II.B.R1", "PA.II.B.S3", "PA.I.A.R2"] } },
+    { id: "scn", label: "Flight decisions", title: "When plans get in the way",
+      body: `<p>See what a deadline, a long shift or a conversation can do to your next decision.</p>`,
       viz: { type: "scenario", opts: { set: "gl16" } },
-      body2: `<p>Talk each one through out loud, then ask your CFI to run a version at your own airport, with your airplane's POH numbers.</p>`,
       kdr: { k: "Decision making under pressure, fatigue and distraction.", d: "Apply personal minimums and IMSAFE; go around when rushed.", r: "External pressures and hazardous attitudes.", codes: ["PA.I.D.R4", "PA.I.H.R2", "PA.I.D.R1", "PA.I.H.R1", "PA.IV.B.R6", "PA.I.H.R3"] } },
   ],
 };

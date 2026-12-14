@@ -13,7 +13,7 @@ const SIG = {
 };
 import { responsive, vb } from "./phone.js?v=840ed1d49f";
 export const mount = responsive(build);
-function build(host, opts, P) {
+function build(host, opts, P, saved) {
   const F = frame(host, { cls: P ? "capin" : "", corners: { tl: "Light gun signals", tr: "AIM 4-3-13" } });
   const el = svg(F.stage, vb(F, P, [0, 0, 1600, 900], [250, 72, 1150, 830])), fs = P ? 38 : 14; const g = s("g", {}, el);
   // The tower and pavement stay still. Aircraft position and beam angle
@@ -30,7 +30,7 @@ function build(host, opts, P) {
   const plane=sidePlane(g,{stroke:INK,w:7});
   const you=T(g,535,0,"",{anchor:"middle",size:P?36:21,op:.9});
   const lamp = s("circle", { cx: 1190, cy: 320, r: 26, fill: COL.g }, g), halo = s("circle", { cx: 1190, cy: 320, r: 80, fill: COL.g, opacity: 0.2, filter: "url(#gw2)" }, g);
-  let where = opts.where || "ground", k = "sg";
+  let where = saved.where ?? opts.where ?? "ground", k = saved.k ?? "sg";
   const paint = (c, o) => { [lamp, halo, beam].forEach((e) => e.setAttribute("fill", COL[c])); lamp.setAttribute("opacity", o); halo.setAttribute("opacity", 0.25 * o); beam.setAttribute("opacity", 0.1 * o); };
   const run = loop(F, (now) => { const [, cols, kind] = SIG[k]; if (kind === "steady") paint(cols[0], 1); else if (kind === "flash") paint(cols[0], Math.floor(now / 450) % 2 ? 1 : 0.05); else paint(cols[Math.floor(now / 700) % 2], 1); });
   function show() { const [name, cols, , gnd, air] = SIG[k]; if (reduced()) paint(cols[0], 1); const m = where === "ground" ? gnd : air;
@@ -44,5 +44,5 @@ function build(host, opts, P) {
   chips(F.ctrl, [["ground", "On the ground"], ["air", "In flight"]], where, (v) => { where = v; show(); }, { label: "Where you are" });
   chips(F.ctrl, Object.entries(SIG).map(([id, v]) => [id, v[0]]), k, (v) => { k = v; show(); }, { label: "Signal" });
   show(); run.start();
-  return { destroy: () => F.destroy() };
+  return { snapshot: () => ({ where, k }), destroy: () => F.destroy() };
 }

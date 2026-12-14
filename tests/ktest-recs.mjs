@@ -1,8 +1,8 @@
 // studyRecs groups misses by lesson, most missed first, max 5, links to a lesson page.
 import { createRequire } from "module";
-const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
-const BASE = process.env.SBASE || "http://localhost:8765/index.html";
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const { chromium } = createRequire(import.meta.url)("playwright-core");
+const BASE = process.env.SBASE || "http://127.0.0.1:8765/index.html";
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const ctx = await b.newContext({ viewport: { width: 744, height: 1133 } });
 const pg = await ctx.newPage(); await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} });
 const errs = []; pg.on("pageerror", (e) => errs.push(e.message));

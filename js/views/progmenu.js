@@ -20,14 +20,22 @@ export function progressMenu({ label = "Lesson", listLabel = "All pages", onGo }
   function update(s) {
     bar.setAttribute("aria-valuenow", String(Math.round(s.pct * 100))); bar.firstElementChild.style.width = Math.round(s.pct * 1000) / 10 + "%";
     const lab = $(".prog-lab"); lab.textContent = s.lab; lab.style.setProperty("--n", s.width || s.lab.length);
-    $(".prog-ttl").textContent = s.title; trig.setAttribute("aria-label", `Contents. ${s.spoken || s.lab}: ${s.title}`);
+    const title = $(".prog-ttl");
+    title.textContent = s.title;
+    const topic = $(".prog-topic");
+    if (s.topic) {
+      const t = topic || h("span", { class:"prog-topic" });
+      t.textContent = s.topic;
+      if (!topic) title.after(t);
+    } else topic?.remove();
+    trig.setAttribute("aria-label", `Contents. ${s.spoken || s.lab}, ${s.topic || s.title}`);
     $(".prog-sum").textContent = s.sum || "";
     const filters = [["all", "All"], ["unread", "Unread"], ["checks", "Checks"], ["reading", "Reading"]]
       .filter(([key]) => key === "all" || (key === "reading" ? s.reading : s.rows.some(r => key === "unread" ? r.unread : r.check)));
     head.innerHTML = filters.length > 1
       ? filters.map(([key, name]) => `<button type="button" data-view="${key}" aria-pressed="${key === "all"}">${name}</button>`).join("")
       : `<span class="label">${esc(listLabel)}</span>`;
-    list.innerHTML = s.rows.map(r => `<li data-kind="${r.unread ? "unread" : r.check ? "checks" : "page"}"><button type="button" class="prog-row ${r.cls || ""}${r.on ? " on" : ""}" data-i="${r.i}"${r.on ? ' aria-current="step"' : ""}><span class="ic" aria-hidden="true">${esc(r.ic)}</span><span class="t">${esc(r.t)}</span><span class="st">${r.tag ? `<span class="prog-tag">${esc(r.tag)}</span>` : ""}${r.st ? esc(r.st) : ""}</span></button></li>`).join("");
+    list.innerHTML = s.rows.map(r => `<li data-kind="${r.unread ? "unread" : r.check ? "checks" : "page"}">${r.group ? `<span class="prog-group">${esc(r.group)}</span>` : ""}<button type="button" class="prog-row ${r.cls || ""}${r.on ? " on" : ""}" data-i="${r.i}"${r.on ? ' aria-current="step"' : ""}><span class="ic" aria-hidden="true">${esc(r.ic)}</span><span class="t">${esc(r.t)}</span><span class="st">${r.tag ? `<span class="prog-tag">${esc(r.tag)}</span>` : ""}${r.st ? esc(r.st) : ""}</span></button></li>`).join("");
     reading.innerHTML = s.reading || "";
     $(".prog-metric").innerHTML = s.foot || "";
     $(".prog-foot").hidden = !s.foot && !s.sum;
@@ -41,6 +49,7 @@ export function progressMenu({ label = "Lesson", listLabel = "All pages", onGo }
     for (const b of head.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.view === view));
     reading.hidden = view !== "reading";
     list.hidden = !reading.hidden;
+    list.classList.toggle("filtered", view !== "all");
     if (!reading.hidden) { reading.scrollTop = 0; return; }
     for (const li of list.children) li.hidden = view !== "all" && li.dataset.kind !== view;
     // Keep the current step in context without scrolling the lesson underneath.

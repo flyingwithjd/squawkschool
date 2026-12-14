@@ -1,0 +1,167 @@
+import { h, s, shuffle } from "../core/util.js?v=840ed1d49f";
+import { topPlane } from "./shapes.js?v=840ed1d49f";
+import { traffic, reports, positions } from "./call-map.js?v=840ed1d49f";
+import { lessonVoice } from "./lesson-voice.js?v=840ed1d49f";
+
+const gold = "#ffbf5f", ink = "#ebf3fd", muted = "#a7bbd2", blue = "#20354b";
+const NS = "http://www.w3.org/2000/svg";
+const title = name => name.charAt(0).toUpperCase() + name.slice(1);
+const letter = i => "ABC"[i];
+function draw(map,t,hidden,options,choose) {
+  map.replaceChildren();
+  const rect=(x,y,width,height,fill,rx=0)=>s("rect",{x,y,width,height,fill,rx},map);
+  const path=(d,stroke,width=1,attrs={})=>s("path",{d,stroke,fill:"none","stroke-width":width,...attrs},map);
+  const label=(x,y,msg,fill=ink,size=14,angle=0)=>{
+    const node=s("text",{x,y,fill,"text-anchor":"middle","font-size":size,"font-weight":600,
+      transform:`rotate(${angle} ${x} ${y})`},map);
+    node.textContent=msg;
+    return node;
+  };
+  // Field geometry is fixed in earth coordinates even when traffic reverses.
+  rect(0,0,360,268,"#0c1522");
+  for(let x=12;x<360;x+=24) path(`M${x} 0v268`,"#152437",.65);
+  for(let y=14;y<268;y+=24) path(`M0 ${y}h360`,"#152437",.65);
+  label(332,18,"N",muted,13);
+  path("M332 40V25m-5 7 5-7 5 7",muted,1.5);
+  // A parallel taxiway, apron and three small hangars on the north side.
+  rect(147,73,70,25,blue,2);
+  const taxi = "M109 126 V105 Q109 100 114 100 H246 Q251 100 251 105 V126 M196 124 V100";
+  path(taxi,blue,9);
+  path(taxi,"#8d825b",1);
+  for(const x of [154,174,194]) {
+    rect(x,77,16,11,"#182a3d",1);
+    path(`M${x} 88v-11h16v11z m0-6h16`,"#405a72",.85);
+  }
+  rect(94,121,172,26,"#344b65",1);
+  for(const y of [123,145]) path(`M95 ${y}H265`,muted,.8);
+  path("M125 134H235",ink,1.2,{"stroke-dasharray":"9 5"});
+  label(109,134,"9",ink,15,90).setAttribute("dominant-baseline","central");
+  label(251,134,"27",ink,14,-90).setAttribute("dominant-baseline","central");
+  for(const x of [96,260]) for(let y=126;y<=142;y+=3) rect(x,y,4,1.5,muted);
+  for(let x=98;x<=262;x+=16)for(const y of [119,149])
+    s("circle",{cx:x,cy:y,r:.95,fill:"#bcd5e6",opacity:.72},map);
+
+  if (hidden) {
+    map.setAttribute("aria-label","North-up diagram. Runway 9 lands east and Runway 27 lands west. Choose one of the three marked locations.");
+    // The keyboard and screen reader equivalents are the labeled buttons.
+    options.forEach(({X,Y},i)=>{
+      const g=s("g",{class:"call-target","aria-hidden":"true"},map);
+      s("circle",{cx:X,cy:Y,r:28,fill:"transparent"},g);
+      s("circle",{cx:X,cy:Y,r:17,fill:"#172b42",stroke:"#a7cbec","stroke-width":1.4},g);
+      g.append(label(X,Y+5,letter(i),ink,16));
+      g.addEventListener("click",()=>choose(i));
+    });
+    return;
+  }
+
+  const {x,y,X,Y,track}=t;
+  const transform=`translate(180 134) scale(${x} ${y}) translate(-180 -134)`;
+  // One nominal turn radius gives tangent joins on all four corners.
+  const circuit="M266 134 H294 Q318 134 318 110 V70 Q318 46 294 46 H66 Q42 46 42 70 V110 Q42 134 66 134 H94";
+  path(circuit,"#7092b7",1.7,{transform,"stroke-dasharray":"5 4"});
+  const segments = {crosswind:"M294 134 Q318 134 318 110 V70",downwind:"M277 46 H86",
+    base:"M66 46 Q42 46 42 70 V110",final:"M42 110 Q42 134 66 134 H94"};
+  path(segments[t.leg],gold,2.2,{transform,class:"call-highlight","stroke-linecap":"round",pathLength:1});
+  for (const d of ["M282 130l6 4-6 4","M314 79l4-7 4 7","M238 42l-7 4 7 4","M38 100l4 7 4-7","M78 130l6 4-6 4"])
+    path(d,"#bfdaef",1.9,{transform});
+  const plane=s("g",{transform:`translate(${X} ${Y}) rotate(${track})`},map);
+  s("circle",{cx:0,cy:0,r:24,fill:"#211e1a",stroke:gold,opacity:.96},plane);
+  topPlane(plane,{stroke:gold,w:18,fill:"#84542a"}).setAttribute("transform","scale(.044)");
+  const captionY=y===1?208:37;
+  label(180,captionY, `${title(t.leg)} · ${title(t.along)}bound`,gold,15);
+  label(180,captionY+21, `${title(t.where)} of the field`,muted,14);
+  map.setAttribute("aria-label", `North up. ${t.hand} traffic, Runway ${t.rwy}. ${title(t.leg)}, flying ${t.along} on the ${t.where} side.`);
+}
+
+export function mount(host,{find=false}={}) {
+  const panel=h("figure",{class:"call-exercise"});
+  const heading=h("h3",{},find?"Where is the caller?":"Which side of the runway?");
+  const header=h("div",{class:"call-head"},h("span",{class:"label"},find?"CTAF · position report":"Traffic pattern"),heading);
+  const left=h("div",{class:"call-field"});
+  const map=document.createElementNS(NS,"svg");
+  map.setAttribute("viewBox","0 0 360 268");
+  map.setAttribute("role","img");
+  const controls=h("div",{class:"call-choices"});
+  const spoken=h("p",{class:"call-script"});
+  const feedback=h("div",{class:"call-response",role:"status"});
+  const right=h("div",{class:"call-info"});
+  let t=reports[0], index=0, options=[], answered=false;
+  const audio=lessonVoice(()=>t.text);
+  const next=h("button",{type:"button",class:"btn call-next"},"Next call →");
+  const headingHint=h("p",{class:"label call-source"}, "North up · not to scale");
+  const callTitle=h("p",{class:"label call-number"});
+  left.append(map,headingHint);
+  if(find) right.append(callTitle,spoken,audio.el,controls,feedback,next);
+  else right.append(controls,feedback,spoken,audio.el);
+  panel.append(header,left,right);
+  host.append(panel);
+
+  function refresh() {
+    audio.stop();
+    spoken.textContent=`“${t.text}”`;
+    feedback.replaceChildren();
+    if(find) {
+      answered=false;
+      options=shuffle(positions(t));
+      next.hidden=true;
+      callTitle.textContent=`Call ${index+1} of ${reports.length} · Find the plane`;
+      controls.replaceChildren(...options.map((opt,i)=>h("button",{class:"call-location",type:"button",
+        onclick:()=>choose(i)},h("b",{},letter(i)),title(opt.where))));
+    } else {
+      feedback.textContent=t.explanation;
+    }
+    draw(map,t,find,options,choose);
+  }
+  function choose(i) {
+    if(answered) return;
+    answered=true;
+    const correct=options.indexOf(t);
+    const buttons=controls.querySelectorAll("button");
+    for (const [j,b] of buttons.entries()) {
+      b.setAttribute("aria-disabled","true");
+      b.classList.toggle("located",j===correct);
+      b.classList.toggle("misplaced",j===i&&i!==correct);
+      if (j===correct) b.firstChild.textContent="✓";
+      if (j===i&&i!==correct) b.firstChild.textContent="×";
+    }
+    draw(map,t,false);
+    const start=correct===i?"You found it.":`Look ${t.where} of the field.`;
+    feedback.append(h("strong",{},start+" "),document.createTextNode(t.explanation));
+    next.hidden=false;
+    if (left.getBoundingClientRect().bottom < 140) left.scrollIntoView({block:"start"});
+    next.textContent=index===reports.length-1?"Repeat calls":"Next call →";
+  }
+  if(find) {
+    controls.setAttribute("role","group");
+    controls.setAttribute("aria-label","Caller location relative to the airport");
+    next.addEventListener("click",()=>{
+      index=(index+1)%reports.length;
+      t=reports[index];
+      refresh();
+      (audio.el.hidden ? controls.querySelector("button") : audio.el.querySelector("button")).focus({preventScroll:true});
+      if(left.getBoundingClientRect().top<0) left.scrollIntoView({block:"start"});
+    });
+  } else {
+    for(const [key,caption,items] of [
+      ["rwy","Runway",[9,27]],["hand","Traffic",["left","right"]],
+      ["leg","Leg",["crosswind","downwind","base","final"]]
+    ]) {
+      const group=h("div",{class:"call-switch",role:"group","aria-label":caption});
+      for(const value of items) {
+        const btn=h("button",{type:"button","aria-pressed":String(t[key]===value)},title(String(value)));
+        btn.addEventListener("click",()=>{
+          if(t[key]===value)return;
+          const v={...t,[key]:value};
+          t=traffic(v.rwy,v.hand,v.leg);
+          for(const el of group.children) el.setAttribute("aria-pressed",String(el===btn));
+          refresh();
+        });
+        group.append(btn);
+      }
+      controls.append(h("div",{class:"call-group"},h("span",{class:"label"},caption),group));
+    }
+  }
+  panel.classList.toggle("is-find",find);
+  refresh();
+  return {destroy(){audio.destroy();panel.remove();}};
+}

@@ -2,13 +2,13 @@
 // and desktop 1440x900. For each visual: tap every control and check that no two SVG labels overlap, every label stays inside
 // the stage, and labels are at least 11 px; the page never throws; once settled the visual draws zero frames (idle);
 // and at iPad size a touch swipe that starts on a 2D visual scrolls the page (3D orbit canvases keep the swipe). Usage: node tests/gl2-visuals.mjs [sectionId ...]
-import { createRequire } from "module"; const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html";
+import { createRequire } from "module"; const { chromium } = createRequire(import.meta.url)("playwright-core");
+const BASE = process.env.BASE || "http://127.0.0.1:8765/index.html";
 const ALL = { engine: "engine4", catlim: "vg", ignition: "magcheck", fuellim: "fuel3d", induct: "carbice", elec: "elecsys", oilcool: "enginegauges", mixture: "mixture", prop: "prop", secctl: "flaptypes", icing: "icing3d", oxygen: "hypoxia", koel: "koel", press: "press3d", heat: "heat3d", ap: "ap3d", airframe: "gear3d", starting: "starter" };
 const want = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(ALL);
 const SIZES = [[744, 1133, true], [390, 844, true], [1440, 900, false]];
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log("   FAIL " + m); } };
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const overlaps = (pg, type) => pg.evaluate((type) => { const v = document.querySelector(`[data-viz="${type}"]`); if (!v) return ["visual not found"]; const out = [];
   const st = v.querySelector(".stage").getBoundingClientRect();
   // SVG labels in the stage, and in a strip under a 3D stage (.vstrip), each checked against its own box
@@ -38,12 +38,28 @@ for (const [w, h, touch] of SIZES) {
     // live visuals (continuous airflow while on screen, data-live="1") must draw zero frames once scrolled offscreen
     const live = await pg.evaluate((type) => { const v = document.querySelector(`[data-viz="${type}"]`); return v.dataset.live === "1" || !!v.querySelector('[data-live="1"]'); }, type);
     if (!live) ok(f1 - f0 <= 1, `${tag}: idle visual still drew ${f1 - f0} frames in 1.5 s`);
-    else { const y1 = await pg.evaluate(() => scrollY); await pg.evaluate((type) => { const v = document.querySelector(`[data-viz="${type}"]`); window.scrollTo(0, v.getBoundingClientRect().bottom + scrollY + 40); }, type); await pg.waitForTimeout(700);
+    else {
+      const y1 = await pg.evaluate(() => scrollY);
+      const outside = await pg.evaluate((type) => {
+        const v = document.querySelector(`[data-viz="${type}"]`);
+        // Collapsed reading sections can end before the diagram has left
+        // a tall viewport. Add scroll room and verify it really is outside.
+        const spacer = document.createElement("div");
+        spacer.id = "scroll-test";
+        spacer.style.height = "110vh";
+        document.body.append(spacer);
+        window.scrollTo(0, v.getBoundingClientRect().bottom + scrollY + 40);
+        return v.getBoundingClientRect().bottom < 0;
+      }, type);
+      ok(outside, `${tag}: did not scroll the entire diagram out of view`);
+      await pg.waitForTimeout(700);
       const g0 = await pg.evaluate(() => window.__raf); await pg.waitForTimeout(1500); const g1 = await pg.evaluate(() => window.__raf);
       ok(g1 - g0 <= 1, `${tag}: live visual drew ${g1 - g0} frames in 1.5 s while offscreen`); await pg.evaluate((y) => window.scrollTo(0, y), y1); await pg.waitForTimeout(400); }
     if (touch && w === 744) {
       const orbit = await pg.evaluate((type) => { const c = document.querySelector(`[data-viz="${type}"] .stage canvas`); return !!c && getComputedStyle(c).touchAction === "none"; }, type);
       if (!orbit) {
+        // Short lessons must still have room to scroll before simulating a swipe.
+        await pg.evaluate(() => { document.body.style.paddingBottom = "110vh"; });
         const r = await pg.evaluate((type) => { const s = document.querySelector(`[data-viz="${type}"] .stage`).getBoundingClientRect(); return { x: s.left + s.width * 0.08, y: Math.min(s.top + s.height * 0.6, innerHeight - 260) }; }, type);
         const y0 = await pg.evaluate(() => scrollY); await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: r.x, y: r.y }] });
         for (let k = 1; k <= 12; k++) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: r.x, y: r.y - k * 20 }] }); await pg.waitForTimeout(16); }

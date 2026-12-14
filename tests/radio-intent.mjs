@@ -8,9 +8,9 @@ import {situations} from "../radio/data/situations.js";
 import {runwayPlan} from "../radio/data/runways.js";
 import {createAirport,randomWeather} from "../radio/data/airports.js";
 
-const callsign=buildCallsign("N575Y");
+const callsign=buildCallsign("N576Y");
 const anchor=situations.find(m=>m.id==="radio-merge");
-const call=(leg,rwy)=>`Squawk Field traffic Skyhawk 575 Yankee ${leg} for runway ${rwy} Squawk Field`;
+const call=(leg,rwy)=>`Squawk Field traffic Skyhawk 576 Yankee ${leg} for runway ${rwy} Squawk Field`;
 let tested=0;
 for(let n=1;n<=36;n++){
   const airport=createAirport("KSQF",{field:n}),weather=randomWeather("KSQF",airport);
@@ -39,7 +39,7 @@ for(let n=1;n<=36;n++){
     const raw=call("right down one",wrong);
     assert.ok(!grade(raw,[good]).passed,raw);
   }
-  assert.ok(!grade(good.replace("575","585"),[good]).passed);
+  assert.ok(!grade(good.replace("576","585"),[good]).passed);
   assert.ok(!evaluateTransmission(call("right down one",n),spec,{...ctx,voice:false}).passed);
   assert.ok(!grade(call("right town won",n)).passed);
   assert.ok(grade(call("right town won",n),[good]).perfect);
@@ -141,7 +141,7 @@ console.log("Pattern phrase interpretation, landing intentions, distances, headi
   const scene=buildEncounter(overfly,situations,callsign,weather,{});
   const spec=runwayPlan("KSQF",{field:3}).scenario(scene).steps.find(s=>s.evalSpec?.altitude===1500).evalSpec;
   const context={voice:true,airport,callsign,weather};
-  const report=(alt,link)=>"squawk field traffic skyhawk five seven five yankee crossing midfield at "+alt+" "+link+" teardrop to right downwind runway three squawk field";
+  const report=(alt,link)=>"squawk field traffic skyhawk five seven six yankee crossing midfield at "+alt+" "+link+" teardrop to right downwind runway three squawk field";
   const grade=text=>evaluateTransmission(text,spec,context);
   const standard="one thousand five hundred";
   for(const alt of [standard,"one five hundred","fifteen hundred","1,500"]){
@@ -162,7 +162,7 @@ console.log("Pattern phrase interpretation, landing intentions, distances, headi
   assert.ok(!grade(report("","four eight")).passed);
   assert.ok(!grade(example.replace("runway three","runway four")).passed);
   assert.ok(!grade(example.replace("right downwind","left downwind")).passed);
-  assert.ok(!grade(example.replace("five seven five","four eight five")).passed);
+  assert.ok(!grade(example.replace("five seven six","four eight five")).passed);
   for(const maneuver of ["touch and go","full stop","low approach","right downwind","left base"]){
     const text="inbound at four thousand five hundred four eight "+maneuver;
     assert.equal(repairManeuverLinks(text),text.replace("four eight","for a"));
@@ -179,7 +179,7 @@ console.log("P1 maneuver links, altitude coaching and protected number groups pa
 {
   const meta=MISSION_CATALOG.find(m=>m.id==="sqf-pattern-first");
   const run=meta.build(callsign,{},"guided",{intents:["tng"]});
-  const words=(leg,rwy,intent)=>"squawk field traffic skyhawk five seven five yankee "+leg+" runway "+rwy+" "+intent+" squawk field";
+  const words=(leg,rwy,intent)=>"squawk field traffic skyhawk five seven six yankee "+leg+" runway "+rwy+" "+intent+" squawk field";
   const staying="remaining in the pattern";
   const screenshot=words("right cross","two","remaining the pattern");
   assert.equal(repairPilotSpeech(screenshot),words("right crosswind","two",staying));
@@ -199,7 +199,7 @@ console.log("P1 maneuver links, altitude coaching and protected number groups pa
     const clipped=words("right cross",runway,"remaining the pattern");
     assert.equal(grade(clipped,{voice:false}).passed,false);
     assert.equal(grade(clipped,{airborneCTAF:false}).passed,false);
-    assert.equal(grade(clipped.replace("five seven five","five eight five")).passed,false);
+    assert.equal(grade(clipped.replace("five seven six","five eight five")).passed,false);
     assert.equal(grade(words("right cross",speakRunway(n%36+1),staying)).passed,false);
     for(const leg of ["cross","crossing","left cross","right downwind","right base","not right cross","not right crosswind"]){
       assert.equal(grade(words(leg,runway,staying)).passed,false,leg);
@@ -218,7 +218,7 @@ console.log("P1 maneuver links, altitude coaching and protected number groups pa
   assert.equal(repairPilotSpeech("cross runway two",true),"cross runway two");
   assert.equal(repairPilotSpeech("runway two right cross runway three",true),"runway two right cross runway three");
   assert.equal(repairPilotSpeech("turning left cross runway two",true),"turning left crosswind runway two");
-  const crossing="cross runway two eight right at foxtrot skyhawk five seven five yankee";
+  const crossing="cross runway two eight right at foxtrot skyhawk five seven six yankee";
   const spec={callsign:true,crossRunway:"28R",crossAt:"F"};
   assert.ok(evaluateTransmission(crossing,spec,ground).perfect);
   assert.ok(!evaluateTransmission(crossing.replace("cross","right crosswind"),spec,ground).passed);

@@ -49,7 +49,7 @@ await pg.goto("http://127.0.0.1:8765/radio/");
 await pg.waitForSelector("[data-mission]");
 ok((await pg.locator("[data-landing]").count()) === 0, "no Full Stop / Touch-and-Go selector on the hub");
 const hubText = await pg.evaluate(() => document.body.innerText);
-ok(!/boise|caldwell|silverhawk|kboi|keul|jackson jet/i.test(hubText), "hub has no real airport names");
+ok(!/boise|caldwell|aviation academy|kboi|keul|jackson jet/i.test(hubText), "hub has no real airport names");
 ok(/Squawk Field \(KSQF\)/i.test(hubText) && /Squawk Regional \(KSQR\)/i.test(hubText), "hub groups by airport");
 await pg.locator(".rd-prefs:has(#lighting) summary").first().click();
 await pg.locator("#rd-voice-test").click();

@@ -4,9 +4,15 @@ import { h, s, esc, ease, reduced, clamp } from "../core/util.js?v=840ed1d49f";
 export const ACC = "#ffad42", INK = "#F2F1EC";
 export const FAINT = "rgba(184,207,230,.29)", FAINT2 = "rgba(201,220,241,.57)";
 
-export function frame(host, { cls = "", corners = {}, caption = null, explain = "", clamp = false } = {}) {
+export function frame(host, { cls = "", corners = {}, heading = false, caption = null, explain = "", clamp = false } = {}) {
   const root = h("figure", { class: "viz " + cls }); const stage = h("div", { class: "stage" }); root.append(stage);
-  for (const k of ["tl", "tr", "bl", "br"]) if (corners[k]) stage.append(h("div", { class: "corner " + k }, corners[k]));
+  // Leave the whole plot available for labels on dense charts. A heading
+  // wraps with the text size and never covers a tick, reading or hit area.
+  const bar = heading ? h("div", { class:"viz-heading" }) : null;
+  if (bar) stage.before(bar);
+  for (const k of ["tl", "tr", "bl", "br"]) {
+    if (corners[k]) (bar && k.startsWith("t") ? bar : stage).append(h("div", { class:"corner " + k }, corners[k]));
+  }
   const cap = h("div", { class: "caption" }); stage.append(cap);
   const ctrl = h("div", { class: "ctrl" }); const ex = h("div", { class: "explain" });
   root.append(ctrl, ex); if (cls.includes("capin")) root.insertBefore(cap, ctrl); host.append(root);
@@ -14,7 +20,7 @@ export function frame(host, { cls = "", corners = {}, caption = null, explain = 
     // update the caption text in place so the headline underline draws on once per visual, never again on a value or label change
     caption(label, big) { if (!label && !big) { cap.innerHTML = ""; return; } const l = cap.querySelector(".label"), b = cap.querySelector(".big"); if (!!l === !!label && !!b === !!big && (l || b)) { if (l && l.textContent !== label) l.textContent = label; if (b && b.textContent !== big) b.textContent = big; return; } cap.innerHTML = `${label ? `<span class="label">${esc(label)}</span>` : ""}${big ? `<span class="big">${esc(big)}</span>` : ""}`; },
     explain(html) { ex.innerHTML = html || ""; ex.style.display = html ? "" : "none"; if (clamp) fold(); },
-    corner(k, text) { let c = stage.querySelector(".corner." + k); if (!c) { c = h("div", { class: "corner " + k }); stage.append(c); } c.textContent = text || ""; },
+    corner(k, text) { let c = root.querySelector(".corner." + k); if (!c) { c = h("div", { class: "corner " + k }); stage.append(c); } c.textContent = text || ""; },
     on(fn) { api.cleanup.push(fn); }, destroy() { api.cleanup.forEach((f) => { try { f(); } catch (e) {} }); root.remove(); } };
   // clamp: a long explanation shows four lines and a More button (the full text, sources included, stays in the page)
   let more = null; function fold() { if (!more) { ex.classList.add("ex-clamp"); more = h("button", { type: "button", class: "ex-more", "aria-expanded": "false" }, "Full explanation ▾"); ex.before(more);   // above the text, so it never moves when the text opens
@@ -30,8 +36,8 @@ export function frame(host, { cls = "", corners = {}, caption = null, explain = 
 // slider fit on one phone screen; then the option chips (compact, wrapping rows), then any strip, chart or readout drawn
 // under the stage, and the headline last. Runs once after mount, when the controls exist; nothing moves afterwards.
 // Visuals laid out for one phone screen (picture, controls, then text). Add a visual here once its phone layout is checked (PHONEFIT_PROGRESS.md).
-export const PHONE_FIT = new Set(["holdmarks", "wb", "structure", "enginegauges", "elecsys", "pitotstatic", "vspeeds", "perf", "vfrmins", "fus3d", "groundref", "enggauges", "vg", "mixture", "xwind", "elec3d", "densalt"]);
-export const LIVE_FIRST = new Set(["aoa", "stability", "flaptypes", "prop", "mixture", "carbice", "combustion", "engine4", "magcheck", "starter", "vg", "fuellim", "fuel3d", "elecsys", "enginegauges", "icing", "icing3d", "hypoxia", "koel", "pressurization", "press3d", "cabinheat", "heat3d", "autopilot", "ap3d", "gear", "gear3d", "certs"]);
+export const PHONE_FIT = new Set(["holdmarks", "structure", "elecsys", "pitotstatic", "vspeeds", "perf", "vfrmins", "fus3d", "groundref", "vg", "mixture", "xwind", "elec3d", "densalt"]);
+export const LIVE_FIRST = new Set(["aoa", "stability", "flaptypes", "prop", "mixture", "carbice", "combustion", "engine4", "magcheck", "starter", "vg", "fuellim", "fuel3d", "elecsys", "icing", "icing3d", "hypoxia", "koel", "pressurization", "press3d", "cabinheat", "heat3d", "autopilot", "ap3d", "gear", "gear3d"]);
 function liveFirst(root, stage, ctrl, cap, ex) {
   const items = [...ctrl.children].filter((c) => c.classList.contains("slider") || (c.classList.contains("ctrl-row") && c.querySelector(".slider")));
   const top = stage.nextElementSibling && stage.nextElementSibling.classList.contains("viewctl") ? stage.nextElementSibling : stage;   // the View slider stays glued to the picture

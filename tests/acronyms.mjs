@@ -27,9 +27,6 @@ for (const f of files) { const m = (await import(f)).default;
   for (const s of m.sections || []) { const t = strip((s.body || "") + " " + (s.body2 || ""));
     for (const x of t.matchAll(TOK)) { const k = x[1]; if (PLAIN[k] && G[PLAIN[k]]) { tapped++; continue; } if (k in ALLOW) continue;
       (miss[k] ||= []).push(f.split("/text/")[1] + "#" + s.id); } } }
-// Checkride oral prompts (data/oral.js) render through autoTerms too.
-{ const { ORAL } = await import("../data/oral.js"); for (const o of ORAL) { const t = strip([o.q, ...o.pts].join(" "));
-  for (const x of t.matchAll(TOK)) { const k = x[1]; if (PLAIN[k] && G[PLAIN[k]]) { tapped++; continue; } if (k in ALLOW) continue; (miss[k] ||= []).push("oral#" + o.id); } } }
 // Accident-lesson library (data/accidents.js) renders through autoTerms too.
 { const { ACCIDENTS } = await import("../data/accidents.js"); for (const a of ACCIDENTS) { const t = strip([a.title, a.pattern, ...a.story, ...a.breaks].join(" "));
   for (const x of t.matchAll(TOK)) { const k = x[1]; if (PLAIN[k] && G[PLAIN[k]]) { tapped++; continue; } if (k in ALLOW) continue; (miss[k] ||= []).push("accidents#" + a.id); } } }
@@ -40,11 +37,11 @@ if (process.argv.includes("--static")) process.exit(bad ? 1 : 0);
 
 // Part 2 (browser): GL1 "Records first, then the airplane" - every listed term is a tappable .gl button; each opens the popover,
 // which stays inside the viewport, never covers its own term, and the buttons don't break the line layout. 1440, 744 and 390.
-const { createRequire } = await import("module"); const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html", shotDir = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : null;
+const { createRequire } = await import("module"); const { chromium } = createRequire(import.meta.url)("playwright-core");
+const BASE = process.env.BASE || "http://127.0.0.1:8765/index.html", shotDir = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : null;
 const NEED = { "Airworthiness, records and certificates": ["airworthy", "pilot in command", "annual inspection", "calendar month", "100-hour inspection", "transponder", "elt", "ad", "inoperative equipment", "airworthiness certificate", "registration certificate", "afm", "poh", "placard", "compass correction card", "data plate", "cfr", "afh"],
   "Visual preflight inspection": ["poh", "vsi", "crazing", "spars", "100ll", "fuel sump", "strut", "shimmy damper", "cowling", "cfi"] };
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const ok = (c, m) => { if (!c) { bad++; console.log("   FAIL", m); } };
 for (const [w, hh] of [[1440, 900], [744, 1133], [390, 844]]) {
   const ctx = await b.newContext({ viewport: { width: w, height: hh }, isMobile: w < 700, hasTouch: w < 1100 }); const pg = await ctx.newPage();
@@ -55,6 +52,7 @@ for (const [w, hh] of [[1440, 900], [744, 1133], [390, 844]]) {
   await pg.goto(BASE + "#/lesson/gl1/" + (title === "Airworthiness, records and certificates" ? "papers" : "walk")); await pg.waitForSelector("h2"); await pg.waitForTimeout(900);
   const sec = pg.locator("h2", { hasText: title }).locator("xpath=ancestor::*[.//p][1]");
   ok(await sec.count(), `${w}: ${title} section not found`);
+  await sec.locator(".lesson-depth > summary, .lesson-key > summary").evaluateAll(nodes => nodes.forEach(n => { if (!n.parentNode.open) n.click(); }));
   const terms = await sec.evaluate((s) => [...s.querySelectorAll(".gl")].map((x) => x.dataset.term));
   for (const t of need) ok(terms.includes(t), `${w} ${title}: '${t}' is not tappable (have ${terms.join(", ")})`);
   ok(!(await sec.evaluate((s) => s.querySelector("h1 .gl, h2 .gl, h3 .gl, .src .gl, .label .gl"))), `${w}: a term was wrapped inside a heading/source/label`);

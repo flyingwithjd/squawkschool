@@ -1,44 +1,105 @@
-// The learning flow inside a lesson: pages in groups of 2-3, a quick check after each group (drawn only from the pages just
-// read), and a wrap-up across the lesson at the end. One pass asks about 20 questions (short units about 15-20, very long
-// lessons up to 25): see budget() below. Checks are never a gate: "Skip for now" moves on, and a lesson counts as finished
-// once its pages are read or its wrap-up is done or skipped.
-// Progress lives in lessons[id] inside ppg.v1 (additive): cp[key] = { done, ok, n } or { skip }, fin = time finished.
+// The unit plan is shared by Now, Contents, lessons and lesson review.
+// Keys of teaching pages stay numeric so saved links survive a new route.
+import { PATH, FIRST_LOOK, REVISIT } from "../../data/path.js?v=840ed1d49f";
 import { get, canAsk, isBlind } from "./srs.js?v=840ed1d49f";
 import { QUESTIONS, secKey, lessonItems } from "../../data/index.js?v=840ed1d49f";
-import { reachedSet, isReached, stats } from "./progress.js?v=840ed1d49f";
+import { practiceHome, reachedSet, isReached, stats } from "./progress.js?v=840ed1d49f";
 import { S, save } from "./store.js?v=840ed1d49f";
 // Question ids by page key "lesson/sec", in bank order.
 let BY = null; export function byPage() { if (BY) return BY; BY = {}; for (const q of Object.values(QUESTIONS)) { const k = secKey(q); if (k) (BY[k] ||= []).push(q.id); } return BY; }
 export const pageIds = (lid, sid) => byPage()[lid + "/" + sid] || [];
 export const pageStats = (lid, sid) => stats(pageIds(lid, sid));
 export const pageBlind = (lid, sid) => pageIds(lid, sid).filter((id) => isBlind(id)).length;
-// Split n pages into groups of 2-3 (3 pages: a check after the first 2; 1-2 pages: no quick check, only the wrap-up).
-export function groups(n) { if (n === 3) return [[0, 1], [2]]; if (n < 3) return [Array.from({ length: n }, (_, i) => i)]; const k = Math.ceil(n / 3), base = Math.floor(n / k), extra = n % k; const out = []; let at = 0;
-  for (let g = 0; g < k; g++) { const sz = base + (g < extra ? 1 : 0); out.push(Array.from({ length: sz }, (_, i) => at + i)); at += sz; } return out; }
-// Budget the first pass as a whole. Reserve at least five places for mixed
-// retrieval at the end, with optional longer practice sets after that.
-export const PASS = 20, PASS_LONG = 25, KC_SET = 15;
-export function budget(checkPools, wrapPool) {
-  const goal = checkPools.length >= 6 ? PASS_LONG : PASS;
-  let left = goal;
-  const checks = checkPools.map((size, i) => {
-    const count = Math.min(size, 4, Math.floor((left - 5) / (checkPools.length - i)));
-    left -= count;
-    return count;
+export const KC_SET = 15;
+export function plan(lid, sections, hasPrep) {
+  const path = PATH[lid] || { count: KC_SET };
+  const blocks = path.blocks || [["*", path.count, ""]];
+  const steps = [];
+  let from = 0;
+  blocks.forEach(([end, size, title], block) => {
+    const last = block === blocks.length - 1;
+    const to = last ? sections.length - 1 : sections.findIndex(s => s.id === end);
+    const pages = sections.slice(from, to + 1).map(s => s.id);
+    const common = { from, to, block, title, pages };
+    for (let si = from; si <= to; si++) {
+      steps.push({ ...common, kind: "sec", si, key: String(si), label: sections[si].label });
+    }
+    if (last) {
+      if (hasPrep) steps.push({ kind: "prep", key: "brief", label: "Briefing card" });
+      steps.push({ ...common, kind: "wrap", key: "wrap", size, label: lid === "gl19" ? "Course debrief" : "Knowledge Check" });
+    } else {
+      const n = block + 1;
+      const pool = pages.flatMap(sid => pageIds(lid, sid)).length;
+      steps.push({ ...common, kind: "cp", key: "check" + n, n, pool, size, label: `Quick Check ${n}` });
+    }
+    from = to + 1;
   });
-  return { checks, wrap: Math.min(wrapPool, KC_SET, left) };
+  return steps;
 }
-// Steps of a lesson: { kind: "sec" | "cp" | "prep" | "wrap", key, label }. Section keys stay their index so old links keep working.
-export function plan(lid, sections, hasPrep) { const steps = []; let n = 0; const g = groups(sections.length);
-  g.forEach((grp) => { grp.forEach((si) => steps.push({ kind: "sec", si, key: String(si), label: sections[si].label }));
-    if (g.length > 1 && grp.length >= 2) { const pages = grp.map((si) => sections[si].id); const pool = pages.flatMap((sid) => pageIds(lid, sid));
-      if (pool.length) { n++; steps.push({ kind: "cp", key: "check" + n, n, pages, from: grp[0], to: grp[grp.length - 1], pool: pool.length, label: `Quick Check ${n}` }); } } });
-  if (hasPrep) steps.push({ kind: "prep", key: "brief", label: "Briefing card" });
-  const L = LESSONS[lid]; const cps = steps.filter((s) => s.kind === "cp"); const b = budget(cps.map((s) => s.pool), wrapPool(lid, sections, !!L && !L.includes).length);
-  cps.forEach((s, i) => (s.size = b.checks[i]));
-  steps.push({ kind: "wrap", key: "wrap", label: "Knowledge Check", size: b.wrap }); return steps; }
-// Every question a lesson's wrap-up can draw from: questions tagged with its pages plus its own bank (stage reviews point at earlier pages).
-export function wrapPool(lid, sections, deep = false) { return [...new Set([...sections.flatMap((s) => pageIds(lid, s.id)), ...lessonItems(lid, { deep })])]; }
+// All linked questions remain available on demand. Later applications
+// return to their source pages for rereading and still need those pages open.
+export function wrapPool(lid, sections, deep = false) {
+  return [...new Set([...sections.flatMap(s => pageIds(lid, s.id)), ...lessonItems(lid, { deep }), ...(REVISIT[lid] || [])])];
+}
+// Save only the guided check in progress, separately from mastery. Returning
+// to a half-finished check must not fill its answered slots with new questions.
+// Revalidate the page, size and remaining IDs after curriculum or schedule changes.
+export function pendingCheck(lid, step, pool, now = Date.now()) {
+  const draft = S().lessons[lid]?.checksInProgress?.[step.key];
+  if (!draft || draft.end !== step.pages.at(-1) || draft.size !== step.size ||
+    !Array.isArray(draft.previous) || !Array.isArray(draft.left) ||
+    !draft.previous.length || draft.previous.length + draft.left.length > step.size) return null;
+  const reached = reachedSet();
+  const valid = id => pool.includes(id) && QUESTIONS[id] && isReached(id, reached);
+  if (!draft.previous.every(r => valid(r?.id) && get(r.id)?.n && typeof r.ok === "boolean")) return null;
+  const done = new Set(draft.previous.map(r => r.id));
+  if (done.size !== draft.previous.length) return null;
+  const left = [...new Set(draft.left)].filter(id => valid(id) && !done.has(id) && canAsk(id, now));
+  return left.length ? { previous:draft.previous, left } : null;
+}
+
+// A draft is written only after a real response, never by previewing a check.
+// Mark the last answer immediately, even if the tab closes before Finish.
+export function trackCheck(lid, step, ids, draft = null) {
+  const lesson = S().lessons[lid];
+  const previous = draft?.previous || [];
+  const left = new Set(ids);
+  return {
+    previous,
+    onRecord(results) {
+      left.delete(results.at(-1).id);
+      if (left.size) {
+        const partial = lesson.checksInProgress ||= {};
+        partial[step.key] = { end:step.pages.at(-1), size:step.size,
+          previous:results.slice(), left:[...left], time:Date.now() };
+      } else if (step.kind === "cp") {
+        cpMark(lid, step.key, {done:1, n:results.length, ok:results.filter(r=>r.ok).length});
+      } else {
+        if (lesson.checksInProgress) delete lesson.checksInProgress[step.key];
+        if (readingProgress(lid).done) finish(lid);
+      }
+      save(true);
+    }
+  };
+}
+
+// Keep each stop short, even when earlier ones were skipped. Draw one
+// contextual callback in applicable wrap-ups and leave the remaining
+// positions to the current unit. Earlier steps never draw later pages.
+export function guidedSet(lid, step, pool, now = Date.now()) {
+  const draft = pendingCheck(lid, step, pool, now);
+  if (draft) return draft.left;
+  const wrap = step.kind === "wrap";
+  const candidates = pick(pool, pool.length, { wrap, now });
+  const allowed = new Set(candidates);
+  const focus = (FIRST_LOOK[lid]?.[step.key] || []).filter(id => allowed.has(id) && !get(id)?.n);
+  const local = candidates.filter(id => practiceHome(id) === lid);
+  const current = local.filter(id => step.pages.includes(secKey(QUESTIONS[id])?.split("/")[1]) && QUESTIONS[id].lesson === lid);
+  const recap = wrap ? local.filter(id => QUESTIONS[id].lesson !== lid).slice(0, 1) : [];
+  // Leave room for both new material and a mixed review.
+  const due = wrap ? local.filter(id => get(id)?.n).slice(0, Math.ceil(step.size / 2)) : [];
+  return [...new Set([...due, ...focus, ...recap, ...current.slice(0, Math.ceil(step.size / 2)), ...local, ...candidates])].slice(0, step.size);
+}
 const last = (id) => { const it = get(id); const h = it && it.h; return h && h.length ? h[h.length - 1] : null; };
 // Rank: quick checks prefer never-seen, then missed, then low confidence; the wrap-up prefers missed, then low confidence, then
 // never-seen. Within a rank the pages take turns, so a check covers each page it draws from.
@@ -54,23 +115,71 @@ export function pick(pool, n, { wrap = false, now = Date.now() } = {}) {
   const rank = (id) => [score(id, wrap), pos[id], order.indexOf(secKey(QUESTIONS[id]))];
   const sorted = ids.slice().sort((a, b) => { const A = rank(a), B = rank(b); return A[0] - B[0] || A[1] - B[1] || A[2] - B[2]; });
   return sorted.filter((id) => canAsk(id, now)).slice(0, n); }
-export const cpState = (lid, key) => ((S().lessons[lid] || {}).cp || {})[key] || null;
-export function cpMark(lid, key, v) { const ls = (S().lessons[lid] ||= { visited: 0, sec: 0, read: [] }); (ls.cp ||= {})[key] = { ...v, t: Date.now() }; save(); }
-export function finish(lid) { const ls = (S().lessons[lid] ||= { visited: 0, sec: 0, read: [] }); if (!ls.fin) { ls.fin = Date.now(); save(); } }
-// The one next step for the Now page: a quick check whose pages are read but which was neither done nor skipped, else the
-// lesson in progress (most recently opened, not finished), else the next lesson in course order.
+export function cpState(lid, key) {
+  const result = S().lessons[lid]?.cp?.[key];
+  return result?.end === PATH[lid]?.blocks?.[Number(key.slice(5)) - 1]?.[0] ? result || null : null;
+}
+export function cpMark(lid, key, v) {
+  const ls = (S().lessons[lid] ||= { visited: 0, sec: 0, read: [] });
+  if (ls.checksInProgress) delete ls.checksInProgress[key];
+  const cp = (ls.cp ||= {});
+  if (cp[key] && !cp[key].end) (ls.priorChecks ||= {})[key] = cp[key];
+  cp[key] = { ...v, end: PATH[lid].blocks[Number(key.slice(5)) - 1][0], t: Date.now() };
+  save();
+}
+export function finish(lid) {
+  const ls = (S().lessons[lid] ||= { visited: 0, sec: 0, read: [] });
+  if (ls.checksInProgress) delete ls.checksInProgress.wrap;
+  ls.fin ||= Date.now();
+  save();
+}
 import PI from "../../data/pageindex.js?v=840ed1d49f";
-import { LESSONS, ORDER } from "../../data/index.js?v=840ed1d49f";
-import { lessonDone, nextLesson } from "./progress.js?v=840ed1d49f";
+import { LESSONS } from "../../data/index.js?v=840ed1d49f";
+import { nextLesson, readingProgress } from "./progress.js?v=840ed1d49f";
 export const pagesOf = (lid) => (PI.lessons[lid] || []).map(([id, label, title]) => ({ id, label, title }));
 export const pageIndex = () => PI;
-// The recommendation follows syllabus order: the earliest unfinished unit. A one-click peek at a later lesson never moves it.
-export function nextStep() { const ls = S().lessons || {};
-  const first = nextLesson(); const going = first && ls[first] && (ls[first].read || []).length ? [[first, ls[first]]] : [];
-  if (going.length) { const [lid, x] = going[0]; const secs = pagesOf(lid); const steps = plan(lid, secs, !!LESSONS[lid].prep); const read = new Set(x.read);
-    let left = 0; const cp = steps.find((s) => s.kind === "cp" && s.pages.every((p) => read.has(p)) && !cpState(lid, s.key) && (left = pick(s.pages.flatMap((p) => pageIds(lid, p)), s.size).length));
-    const nRead = secs.filter((s) => read.has(s.id)).length;
-    if (cp) return { kind: "cp", lid, href: `#/lesson/${lid}/${cp.key}`, step: cp, left, nRead, nPages: secs.length };
-    return { kind: "continue", lid, href: `#/lesson/${lid}`, nRead, nPages: secs.length }; }
-  const nl = nextLesson(); if (nl) return { kind: "begin", lid: nl, href: `#/lesson/${nl}`, nRead: ((ls[nl] || {}).read || []).length, nPages: pagesOf(nl).length };
-  return { kind: "exam", href: "#/check/s4" }; }
+// A direct link to a reference page or practice set need not be where the
+// student stopped reading. Keep an in-sequence page, otherwise fill the gap.
+export function readingLink(lid, progress = readingProgress(lid)) {
+  const root = `#/lesson/${lid}`;
+  const ls = S().lessons[lid];
+  if (!ls) return root;
+  const at = ls.at ?? ls.sec;
+  const page = /^\d+$/.test(String(at)) ? Number(at) : -1;
+  if (progress.done) return page >= 0 && page < progress.pages ? root : root + "/0";
+  if (page >= 0 && page === progress.gap) return root;
+  return root + "/" + progress.gap;
+}
+
+// A one-page visit to a later mission leaves the suggested route alone.
+export function nextStep() {
+  // Reading the last page already counts toward pages read. A wrap-up the
+  // student actually started can still be resumed from Now and Course.
+  const recent = Object.entries(S().lessons).filter(([id, ls]) => PATH[id] && ls?.checksInProgress)
+    .flatMap(([id,ls]) => Object.entries(ls.checksInProgress).map(([key, check]) => ({id,key,time:check?.time})))
+    .sort((a,b)=>b.time-a.time)[0];
+  if (recent && !Object.values(S().lessons).some(ls=>ls?.visited > recent.time && ls !== S().lessons[recent.id])) {
+    const { id, key } = recent;
+    const pages = pagesOf(id), L = LESSONS[id];
+    const step = plan(id, pages, !!L.prep).find(s => s.key === key && (s.kind === "cp" || s.kind === "wrap"));
+    if (step) {
+      const pool = step.kind === "wrap" ? wrapPool(id,pages,!L.includes) : step.pages.flatMap(s => pageIds(id,s));
+      const draft = pendingCheck(id,step,pool);
+      if (draft) return { lid:id, nRead:readingProgress(id).read, nPages:pages.length, kind:"resume",
+        href:`#/lesson/${id}/${key}`, step, left:draft.left.length };
+    }
+  }
+  const lid = nextLesson();
+  if (!lid) return { kind: "complete", href: "#/notebook" };
+  const p = readingProgress(lid);
+  const lesson = { lid, nRead: p.read, nPages: p.pages };
+  if (p.read) {
+    const steps = plan(lid, pagesOf(lid), !!LESSONS[lid].prep);
+    const cp = steps.find(s => s.kind === "cp" && s.to + 1 === p.gap && !cpState(lid, s.key));
+    if (cp) {
+      const left = guidedSet(lid, cp, cp.pages.flatMap(id => pageIds(lid, id))).length;
+      if (left) return { ...lesson, kind: "cp", href: `#/lesson/${lid}/${cp.key}`, step: cp, left };
+    }
+  }
+  return { ...lesson, kind: p.read ? "continue" : "begin", href: readingLink(lid, p) };
+}

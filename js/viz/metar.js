@@ -1,25 +1,25 @@
-// METAR / TAF / FB decoder (PHAK Ch 13). Tap any group to decode it. Strings are the PHAK's published
-// examples, shown as EXAMPLES only: never current weather and never for flight planning.
+// Original U.S. report examples. The decoder covers the groups shown here.
 import { frame, chips } from "./base.js?v=840ed1d49f";
 import { h, esc } from "../core/util.js?v=840ed1d49f";
+import { weatherStrip, windGroup } from "./weather-strip.js?v=840ed1d49f";
 const EX = {
-  metar: { src: "PHAK Ch 13 (METAR example)", text: "METAR KGGG 161753Z AUTO 14021G26KT 3/4SM +TSRA BR BKN008 OVC012CB 18/17 A2970 RMK PRESFR" },
-  metar2: { src: "PHAK Fig 12-25 (St. Louis report along a warm front; groups put in standard order)", text: "METAR KSTL 1950Z 21018KT 1SM -RA OVC010 18/18 A2960" },
-  taf: { src: "PHAK Ch 13 (TAF example)", text: "TAF KPIR 111130Z 1112/1212 TEMPO 1112/1114 5SM BR FM1500 16015G25KT P6SM SCT040 BKN250 FM120000 14012KT P6SM BKN080 OVC150 PROB30 1200/1204 3SM TSRA BKN030CB FM120400 1408KT P6SM SCT040 OVC080 TEMPO 1204/1208 3SM TSRA OVC030CB" },
-  fb: { src: "PHAK Fig 13-9 and its explanation (AMA and DEN groups, plus the PHAK's two coding examples)", text: "FB AMA 6000 2714 DEN 9000 2321-04 9900 731960" },
-  pirep: { src: "Made-up PIREP in the standard format · AIM 7-1-18 · AWH", made: true, text: "ABC UA /OV ABC090020 /TM 1645 /FL065 /TP C172 /SK BKN035-TOP055 /WX FV05SM HZ /TA 08 /WV 270025 /TB LGT-MOD 040-060 /IC NEG /RM SMOOTH ABV 070" },
+  metar: { src: "AIM 7-1 · U.S. METAR", made:true, text:"METAR KDSM 121653Z 14012G20KT 3SM -RA BR BKN012 OVC030 17/16 A2978 RMK AO2" },
+  metar2: { src: "AIM 7-1 · U.S. METAR", made:true, text:"METAR KMCI 171953Z 23012KT 190V270 10SM SCT035 BKN080 24/12 A3002 RMK AO2" },
+  taf: { src: "AIM 7-1 · U.S. TAF", made:true, text:"TAF KDSM 111130Z 1112/1212 10006KT P6SM SCT020 TEMPO 1112/1114 3SM BR BKN008 FM111500 16012G22KT P6SM SCT040 BKN090 FM120000 18008KT P6SM BKN060 PROB30 1202/1205 3SM TSRA BKN030CB" },
+  fb: { src: "PHAK 13 · AWH 27", text: "FB AMA 6000 2714 DEN 9000 2321-04 9900 731960" },
+  pirep: { src: "AIM 7-1-18 · AWH 24", made: true, text: "ABC UA /OV ABC090020 /TM 1645 /FL065 /TP C172 /SK BKN035-TOP055 /WX FV05SM HZ /TA 08 /WV 27025KT /TB LGT-MOD 040-060 /IC NEG /RM SMOOTH ABV 070" },
 };
 const PR = {
-  UA: ["Type", "UA is a routine pilot report. UUA is an urgent one: tornado, funnel cloud, severe turbulence or icing, hail, low-level wind shear, volcanic ash."],
+  UA: ["Type", "UA is routine. Urgent reports use UUA for hazards such as severe turbulence, severe icing or volcanic ash."],
   "/OV": ["Location", "Where it happened, from a navaid: ABC090020 means 20 NM on the 090° radial from the ABC VOR. It can also be an airport or a route between two points."],
   "/TM": ["Time", "When it happened, in UTC (Zulu): 16:45 Z."],
-  "/FL": ["Altitude", "Altitude in hundreds of feet MSL: 065 is 6,500 ft. UNKN if unknown, DURD or DURC during descent or climb."],
+  "/FL": ["Altitude", "Read 065 in hundreds of feet. The pilot reported 6,500 ft MSL. The turbulence group gives a different altitude range."],
   "/TP": ["Aircraft type", "The reporting aircraft. Turbulence and icing reports mean most from a type like yours: light chop in a jet can be moderate in a small airplane."],
   "/SK": ["Sky cover", "Bases and tops in hundreds of feet MSL: broken clouds based at 3,500 ft with tops at 5,500 ft."],
   "/WX": ["Weather", "Flight visibility 5 SM in haze. FV is flight visibility, as the pilot saw it, not a surface report."],
   "/TA": ["Temperature", "Outside air temperature in °C: 8 °C. M means minus."],
   "/WV": ["Wind", "Wind at the reported altitude: from 270° at 25 kt. The AIM's PIREP table gives the direction in degrees magnetic, unlike METAR and winds-aloft winds, which are true."],
-  "/TB": ["Turbulence", "Light to moderate turbulence between 4,000 and 6,000 ft MSL. Intensity: LGT, MOD, SEV, EXTRM; CHOP or CAT when reported."],
+  "/TB": ["Turbulence", "Light to moderate turbulence from 4,000 to 6,000 ft MSL. The pilot reported at 6,500 ft, above this layer."],
   "/IC": ["Icing", "NEG means no icing. Otherwise intensity (TRACE, LGT, MOD, SEV), type (RIME, CLR, MX) and altitudes."],
   "/RM": ["Remarks", "Anything else useful, in plain words: smooth above 7,000 ft."],
 };
@@ -34,22 +34,23 @@ const ft = (n) => (+n * 100).toLocaleString("en-US") + " ft AGL";
 const hr = (s) => s.slice(0, 2) + ":" + s.slice(2, 4) + " UTC";
 function decode(tok, i, all, kind) {
   let m;
-  if (kind === "pirep") { if (i === 0) return ["Station", "The nearest weather reporting location to what was seen (ABC is made up)."]; const k = (tok.match(/^\/[A-Z]{2}|^UU?A$/) || [""])[0]; return PR[k] || ["Group", "Not decoded here. See AIM 7-1-18."]; }
+  if (kind === "pirep") { if (i === 0) return ["Station", "This exercise uses a fictional reporting station, ABC. The location of the encounter comes after /OV."]; const k = (tok.match(/^\/[A-Z]{2}|^UU?A$/) || [""])[0]; return PR[k] || ["Group", "Not decoded here. See AIM 7-1-18."]; }
   if (kind === "fb") {
     if (tok === "FB") return ["Product", "Winds and temperatures aloft forecast"];
     if (/^[A-Z]{3}$/.test(tok)) return ["Station", `${tok === "AMA" ? "Amarillo (elevation 3,605 ft, so the lowest reported level is 6,000 ft)" : tok === "DEN" ? "Denver (elevation 5,431 ft, so the lowest reported level is 9,000 ft)" : tok}. No winds are forecast within 1,500 ft of station elevation and no temperatures within 2,500 ft.`];
-    if (tok === "9900") return ["Wind", "Light and variable (forecast less than 5 kt). PHAK coding example."];
-    if (/^\d{4,5}$/.test(tok) && tok.endsWith("000")) return ["Altitude", `${(+tok).toLocaleString("en-US")} ft. Through 12,000 ft these are true altitudes; 18,000 ft and up are flight levels.`];
-    if ((m = tok.match(/^(\d{2})(\d{2})([+-]\d{2}|\d{2})?$/))) {
-      let d = +m[1] * 10, sp = +m[2], ex = ""; if (d > 360) { d -= 500; sp += 100; ex = " Direction over 360 means 50 was added to the direction and 100 subtracted from the speed. PHAK coding example."; }
-      const tc = m[3] == null ? "" : `, temperature ${m[3][0] === "+" || m[3][0] === "-" ? +m[3] : -+m[3]} °C${/^\d/.test(m[3]) ? " (no sign: above 24,000 ft temperatures are negative)" : ""}`;
-      return ["Wind and temp", `From ${String(d).padStart(3, "0")}° true at ${sp} kt${tc}. Winds aloft are referenced to true north.${ex}`];
+    if (tok === "9900") return ["Wind", "Light and variable, used for wind below 5 kt. Read this special code before applying the high-speed rule."];
+    if (/^\d{4,5}$/.test(tok) && tok.endsWith("000")) return ["Altitude", `${(+tok).toLocaleString("en-US")} ft. This example uses a forecast level in feet MSL.`];
+    if (/^\d{4}([+-]?\d{2})?$/.test(tok)) {
+      const {direction,knots,temp}=windGroup(tok);
+      const tc=temp==null?"":`, temperature ${temp} °C`;
+      const extra=knots>=100?" Subtract 50 from the first pair and add 100 to the speed. Above 24,000 ft the temperature is negative even without a minus sign.":temp==null?" This level is less than 2,500 ft above the station, so temperature is omitted.":" Read the first pair in tens of degrees true, the second in knots.";
+      return ["Wind and temperature",`From ${direction}° true at ${knots} kt${tc}.${extra}`];
     }
   }
-  if (tok === "METAR") return ["Type", "Routine weather report, sent at regular intervals. SPECI is the special report for rapidly changing conditions."];
-  if (tok === "SPECI") return ["Type", "Special report, issued any time conditions change rapidly."];
-  if (tok === "TAF") return ["Type", "Terminal aerodrome forecast for the 5 SM radius around the airport. TAF AMD is an amended forecast."];
-  if (i === 1 && /^[KP][A-Z0-9]{3}$/.test(tok)) return ["Station", `${tok}. In the 48 contiguous states, K plus the three-letter identifier. Alaska starts with PA and Hawaii with PH.`];
+  if (tok === "METAR") return ["Type", "Routine weather report, sent at regular intervals. A SPECI is issued when specified changes or events occur between routine observations."];
+  if (tok === "SPECI") return ["Type", "A special observation when specified changes or events occur between routine reports."];
+  if (tok === "TAF") return ["Type", "A U.S. terminal aerodrome forecast covers a 5 SM radius from the center of the airport’s runway complex. AMD marks an amendment."];
+  if (i === 1 && /^[KP][A-Z0-9]{3}$/.test(tok)) return ["Station", `${tok}. In the 48 contiguous states, K plus the three-letter identifier. Many Alaska identifiers start with PA. In Hawaii, look for PH.`];
   if ((m = tok.match(/^(\d{2})(\d{4})Z$/))) return [kind === "taf" ? "Issued" : "Date and time", `Day ${m[1]} of the month at ${hr(m[2])} (Zulu).`];
   if ((m = tok.match(/^(\d{4})Z$/))) return ["Time", `${hr(m[1])} (Zulu). This chart-style report leaves out the day.`];
   if ((m = tok.match(/^(\d{2})(\d{2})\/(\d{2})(\d{2})$/))) return [all[i - 1] === "TEMPO" || all[i - 1] === "PROB30" ? "Period" : "Valid", `From day ${m[1]} at ${m[2]}:00 UTC to day ${m[3]} at ${m[4]}:00 UTC.`];
@@ -59,20 +60,28 @@ function decode(tok, i, all, kind) {
     if (tok === "00000KT") return ["Wind", "Calm"];
     return ["Wind", `${m[1] === "VRB" ? "Variable" : "From " + m[1] + "° true"} at ${+m[2]} kt${m[3] ? `, gusting to ${+m[3]} kt` : ""}. ${kind === "taf" ? "TAF" : "METAR"} winds are referenced to true north.`];
   }
-  if (tok === "1408KT") return ["Wind", "Printed this way in the PHAK example. Standard coding is five digits (14008KT), so read it as 140° true at 8 kt."];
+  if (tok === "AO2") return ["Station", "Automated station with a precipitation discriminator. It can distinguish liquid from frozen precipitation."];
   if ((m = tok.match(/^(\d{3})V(\d{3})$/))) return ["Wind", `Direction varies between ${m[1]}° and ${m[2]}°.`];
   if (tok === "P6SM") return ["Visibility", "More than 6 statute miles"];
   if ((m = tok.match(/^(\d+(?: \d\/\d)?|\d\/\d)SM$/))) return ["Visibility", `${m[1]} statute mile${m[1] === "1" ? "" : "s"} prevailing visibility`];
   if ((m = tok.match(/^R(\d{2}[LRC]?)\/(\d{4})FT$/))) return ["RVR", `Runway visual range on runway ${m[1]}: ${(+m[2]).toLocaleString("en-US")} ft`];
-  if ((m = tok.match(/^(FEW|SCT|BKN|OVC|VV)(\d{3})(CB|TCU)?$/))) return ["Sky", `${SKY[m[1]][0].toUpperCase() + SKY[m[1]].slice(1)} at ${ft(m[2])}${m[3] === "CB" ? ", cumulonimbus" : m[3] === "TCU" ? ", towering cumulus" : ""}.${m[1] === "BKN" || m[1] === "OVC" || m[1] === "VV" ? " Broken, overcast or vertical visibility counts as a ceiling." : ""}`];
+  if ((m = tok.match(/^(FEW|SCT|BKN|OVC|VV)(\d{3})(CB|TCU)?$/))) {
+    const sky=SKY[m[1]], group=sky[0].toUpperCase()+sky.slice(1);
+    const clouds=m[3]==="CB"?", cumulonimbus":m[3]==="TCU"?", towering cumulus":"";
+    let start=i;
+    while(start>0&&!/^(FM|TEMPO|PROB)/.test(all[start-1]))start--;
+    const lower=all.slice(start,i).find(x=>/^(BKN|OVC|VV)/.test(x));
+    const extra=!/^(BKN|OVC|VV)/.test(tok)?" This amount of cover does not set a ceiling.":lower?
+      ` The ceiling is lower at ${ft(lower.slice(3,6))}.`:" This sets the ceiling for this group of conditions.";
+    return ["Sky",`${group} at ${ft(m[2])}${clouds}.${extra}`];
+  }
   if (SKY[tok]) return ["Sky", SKY[tok]];
-  if ((m = tok.match(/^(M?\d{2})\/(M?\d{2})$/))) { const c = (x) => (x[0] === "M" ? "−" + +x.slice(1) : +x) + " °C"; return ["Temp / dew point", `Temperature ${c(m[1])}, dew point ${c(m[2])}. M means minus. A small spread means fog or low cloud is likely.`]; }
+  if ((m = tok.match(/^(M?\d{2})\/(M?\d{2})$/))) { const c = (x) => (x[0] === "M" ? "−" + +x.slice(1) : +x) + " °C"; return ["Temp / dew point", `Temperature ${c(m[1])}, dew point ${c(m[2])}. M means minus. A small spread means the air is close to saturation. Watch for fog or low cloud if it cools further.`]; }
   if ((m = tok.match(/^A(\d{2})(\d{2})$/))) return ["Altimeter", `${m[1]}.${m[2]} inches of mercury`];
   if (tok === "RMK") return ["Remarks", "Everything after RMK is remarks."];
   if (tok === "PRESFR") return ["Remark", "Pressure falling rapidly (PRESRR = rising rapidly)."];
-  if ((m = tok.match(/^FM(\d{2})(\d{2})(\d{2})$/))) return ["Change: FROM", `From day ${m[1]} at ${m[2]}:${m[3]} UTC: a rapid, significant change, usually within an hour. Everything after replaces the forecast before.`];
-  if ((m = tok.match(/^FM(\d{2})(\d{2})$/))) return ["Change: FROM", `From ${m[1]}:${m[2]} UTC: a rapid, significant change, usually within an hour.`];
-  if (tok === "TEMPO") return ["Change: TEMPO", "Temporary fluctuations, each expected to last less than an hour."];
+  if ((m = tok.match(/^FM(\d{2})(\d{2})(\d{2})$/))) return ["Change · FROM", `New prevailing conditions start on day ${m[1]} at ${m[2]}:${m[3]} UTC. Read the wind, visibility and sky after this point together.`];
+  if (tok === "TEMPO") return ["Change: TEMPO", "Each fluctuation lasts less than an hour. Together they occupy less than half the period. Other prevailing conditions still apply."];
   if (tok === "PROB30") return ["PROB30", "A 30% probability of the conditions that follow (typically thunderstorms and precipitation)."];
   if ((m = tok.match(/^([+-]|VC)?([A-Z]{2,8})$/))) { const parts = m[2].match(/.{2}/g) || []; if (parts.length && parts.every((p) => WX[p]) && m[2].length % 2 === 0) {
     const pr = parts.some((p) => ["DZ", "RA", "SN", "SG", "IC", "PL", "GR", "GS"].includes(p));
@@ -84,23 +93,158 @@ function decode(tok, i, all, kind) {
 }
 function tokenize(t) { if (/^[A-Z]{3} UU?A /.test(t)) { const [st, ty, ...r] = t.split(" "); return [st, ty, ...tokenizePirep(r.join(" "))]; }
   const a = t.split(/\s+/), out = []; for (let i = 0; i < a.length; i++) { if (/^\d$/.test(a[i]) && /^\d\/\dSM$/.test(a[i + 1] || "")) { out.push(a[i] + " " + a[i + 1]); i++; } else out.push(a[i]); } return out; }
-export function mount(host, opts = {}) {
-  const F = frame(host, { cls: "metar capin ctrl-top" }); F.root.insertBefore(F.ctrl, F.stage); // picker on top so switching never moves it
-  const wrap = h("div", { class: "mt-wrap" }); F.stage.prepend(wrap);
-  const tag = h("div", { class: "mt-tag" });
-  const line = h("div", { class: "mt-line", role: "group", "aria-label": "report groups" }); const det = h("div", { class: "mt-det", "aria-live": "polite" });
-  const prog = h("div", { class: "mt-prog" }); wrap.append(tag, line, prog, det);
-  let kind = opts.kind || "metar", seen = new Set();
-  const keys = opts.kinds || ["metar", "metar2", "taf", "fb"];
-  const names = { metar: "METAR", metar2: "METAR 2", taf: "TAF", fb: "Winds aloft (FB)", pirep: "PIREP" };
-  function render() { const ex = EX[kind], toks = tokenize(ex.text), k = kind.startsWith("metar") ? "metar" : kind; seen = new Set(); line.innerHTML = ""; tag.textContent = `${ex.made ? "Made-up example" : "Example from the FAA handbook"} · not current weather · do not use for flight`;
-    toks.forEach((t, i) => { const b = h("button", { class: "mt-tok", type: "button" }, t); b.addEventListener("click", () => pick(i, b)); line.append(b); });
-    const pick = (i, b) => { line.querySelectorAll(".mt-tok").forEach((x) => x.classList.remove("on")); b.classList.add("on"); seen.add(i); b.classList.add("seen");
-      const [lab, txt] = decode(toks[i], i, toks, k); det.innerHTML = `<span class="label">${esc(lab)}</span><h4>${esc(toks[i])}</h4><p>${esc(txt)}</p>`;
-      prog.textContent = `${seen.size} / ${toks.length} groups decoded`; };
-    det.innerHTML = `<p class="dim">Tap each group, left to right. Try to say what it means before you tap.</p>`; prog.textContent = `0 / ${toks.length} groups decoded`;
-    F.explain(`<span class="src">${esc(ex.src)}</span>`); }
-  if (keys.length > 1) chips(F.ctrl, keys.map((k) => [k, names[k]]), kind, (v) => { kind = v; render(); }, { label: "Product" });
+
+const firstHint={
+  metar:"Read from left to right. Compare the lowest broken layer with the overcast above it. The bars show examples of sky coverage.",
+  metar2:"Which matters for the ceiling, the lower scattered layer or the higher broken one? The bars show examples of sky coverage.",
+  taf:"Start with your arrival time in UTC. Find its prevailing block, then check the two shorter windows for possible changes.",
+  fb:"These are separate examples from the handbook. Try 2714 and 2321-04, then compare the last two groups. The dot marks where the wind comes from.",
+  pirep:"Compare the airplane’s altitude with the clouds and the reported turbulence. All heights in this example refer to mean sea level."
+};
+// Every prompt points at a unique piece of evidence in its report. The
+// searches are ungraded. Nothing leaves this lesson or enters the review queue.
+export const searches={
+  metar:[
+    ["BKN012","Which layer sets the ceiling?","Start at the lowest broken or overcast layer."],
+    ["14012G20KT","Where would you check the peak gust before choosing a runway?","Find G followed by the gust in knots."],
+    ["17/16","Which pair tells you how close the air is to saturation?","Look for temperature and dew point together."],
+    ["3SM","Which group gives prevailing visibility?","U.S. visibility uses statute miles."],
+    ["A2978","Which group would you use to set the altimeter?","Find a pressure in hundredths of an inch of mercury."],
+    ["121653Z","What tells you when the observation was taken?","Look for a day, time and the Zulu suffix."]
+  ],
+  metar2:[
+    ["BKN080","Which layer sets the ceiling at this station?","A scattered layer can lie beneath the ceiling."],
+    ["190V270","Which group shows the range of wind directions?","Find two directions separated by V."],
+    ["SCT035","Which is the lowest reported cloud layer?","Find the smallest cloud height, even if it does not count as a ceiling."],
+    ["24/12","Where would you check the dew point?","Look for a pair of temperatures in Celsius."],
+    ["A3002","What tells you to set 30.02 inHg?","An A precedes the altimeter setting."],
+    ["AO2","What tells you the station can distinguish types of precipitation?","Look in the remarks after RMK."]
+  ],
+  taf:[
+    ["1112/1212","Which group gives the full forecast period?","Find the start and end day-hour pairs before the first wind group."],
+    ["BKN008","Which group warns of a temporary 800 ft ceiling?","Look between TEMPO and the next FM group."],
+    ["FM111500","Where do new prevailing conditions start at 15Z on the 11th?","Look for FROM, then the day, hour and minutes."],
+    ["16012G22KT","Which wind group applies at 18Z on the 11th?","Find the most recent FROM group before arrival, then read its wind."],
+    ["PROB30","Which group gives the chance of the thunderstorms?","A probability group starts the last forecast window."],
+    ["1202/1205","Which group gives the time window for possible thunderstorms?","Read the period after the probability code."]
+  ],
+  fb:[
+    ["2321-04","Which forecast gives a headwind of 21 kt on a true course of 230°?","The first pair gives the direction the wind comes from, in tens of degrees."],
+    ["9900","Which group means light and variable?","Look for the special code used for speeds under 5 kt."],
+    ["731960","Which group has a wind above 100 kt?","Look for a direction pair increased by 50, excluding the light and variable code."],
+    ["2714","Which group shows wind from the west at 14 kt?","The first two digits represent 270° true."],
+    ["AMA","Which station has an example at 6,000 ft?","Find the three-letter identifier just ahead of the altitude."],
+    ["9000","Which altitude is paired with −4 °C?","Find the altitude before the group ending in −04."]
+  ],
+  pirep:[
+    ["/TB","Which group describes what the ride was like below the airplane?","Look for an intensity and a layer of turbulence."],
+    ["/FL065","Which group gives the reporting altitude?","Look for a three-digit height in hundreds of feet."],
+    ["/TP","What tells you whether this pilot was in a similar airplane?","The aircraft type helps you compare turbulence reports."],
+    ["/OV","Which group places the observation on a map?","Look for the navigation aid, radial and distance."],
+    ["/SK","Which group gives both cloud bases and tops?","Find a layer followed by TOP."],
+    ["/TM","Which group lets you judge how old the report is?","Find the time in UTC, expressed as four digits."]
+  ]
+};
+
+export const groupsFor=kind=>tokenize(EX[kind].text);
+export const groupInfo=(kind,i)=>{
+  const tokens=groupsFor(kind);
+  return decode(tokens[i],i,tokens,kind.startsWith("metar")?"metar":kind);
+};
+export function mount(host,opts={}){
+  const F=frame(host,{cls:"metar capin ctrl-top"});
+  F.root.insertBefore(F.ctrl,F.stage);
+  const keys=opts.kinds||["metar","metar2","taf","fb"];
+  const names={metar:"METAR 1",metar2:"METAR 2",taf:"TAF",fb:"Winds aloft",pirep:"PIREP"};
+  let kind=opts.kind||keys[0],finding=false;
+  const wrap=h("div",{class:"mt-wrap"});
+  const tag=h("div",{class:"mt-tag"},"Training example · Not current weather");
+  const line=h("div",{class:"mt-line",role:"group","aria-label":"Weather report groups"});
+  const message=h("p"), detail=h("div",{class:"mt-det","aria-live":"polite"});
+  const prog=h("div",{class:"mt-prog"});
+  const prompt=h("div",{class:"mt-prompt","aria-live":"polite"},prog,message);
+  const illustration=h("div",{class:"mt-art"});
+  const notes=h("div",{class:"mt-response"},illustration,detail);
+  wrap.append(tag,prompt,line,notes);
+  F.stage.prepend(wrap);
+  const state=new Map(keys.map(k=>[k,{seen:new Set(),selected:-1,offset:0,step:0,guess:-1}]));
+  const mode=chips(F.ctrl,[["read","Read it"],["find","Find it"]],"read",v=>{finding=v==="find";render()}, {label:"Practice mode"});
+  if(keys.length>1)chips(F.ctrl,keys.map(k=>[k,names[k]]),kind,v=>{kind=v;render()},{label:"Weather report"});
+  const art=weatherStrip(illustration);
+  function render(focusFirst=false){
+    const st=state.get(kind);
+    const tokens=groupsFor(kind), deck=searches[kind], steps=3;
+    const [key,question,hint]=deck[(st.offset+st.step)%deck.length];
+    const target=tokens.findIndex(t=>t===key||t.startsWith(key+" "));
+    const complete=target>=0&&st.guess===target, selected=finding?st.guess:st.selected;
+    const active=selected>=0;
+    const [label,explanation]=active?groupInfo(kind,selected):[];
+    const finish=complete&&st.step===steps-1;
+    prog.textContent=finding?`Find it · ${st.step+1} / ${steps} · Unscored`:`${st.seen.size} / ${tokens.length} groups read`;
+    message.textContent=finding?question:"Select any group to read it in plain language.";
+    prompt.classList.toggle("finding",finding);
+    if(line.dataset.kind!==kind){
+      line.dataset.kind=kind;
+      line.replaceChildren(...tokens.map((t,i)=>h("button",{type:"button",class:"mt-tok",onclick:event=>{
+        if(finding){
+          if(event.currentTarget.getAttribute("aria-disabled")==="true")return;
+          state.get(kind).guess=i;
+        }else{
+          state.get(kind).selected=i;
+          state.get(kind).seen.add(i);
+        }
+        render();
+      }},t)));
+    }
+    [...line.children].forEach((b,i)=>{
+      const right=i===selected;
+      b.setAttribute("aria-pressed",String(right));
+      b.classList.toggle("on",right);
+      b.classList.toggle("seen",!finding&&st.seen.has(i));
+      b.classList.toggle("incorrect",right&&finding&&!complete);
+      b.classList.toggle("complete",right&&finding&&complete);
+      if(finding&&complete)b.setAttribute("aria-disabled","true");
+      else b.removeAttribute("aria-disabled");
+    });
+    const token=tokens[selected]||"";
+    const aiming=kind==="fb"&&finding;
+    art.show(kind,tokens,aiming?target:selected,aiming?!complete:finding&&!active);
+    notes.classList.toggle("finding",finding);
+    detail.replaceChildren();
+    if(finding&&!active){
+      detail.append(h("p",{class:"dim"},"Pick the group that answers the question. You can try as often as you like."));
+    }else if(!finding&&!active){
+      detail.append(h("span",{class:"label"},"Start here"),h("p",{},firstHint[kind]));
+    }else{
+      const heading=h("span",{class:"label"},finding?complete?"Found it · "+label:"Try again":label);
+      const text=h("p",{},finding&&!complete?hint:explanation);
+      if(finding&&!complete)heading.textContent="Try again · "+label;
+      detail.append(heading,h("h4",{},token),text);
+      if(finding&&complete){
+        const next=h("button",{type:"button",class:"chip on","data-action":"next",onclick:()=>{
+          if(finish){st.offset=(st.offset+steps)%deck.length;st.step=0}
+          else st.step++;
+          st.guess=-1;
+          render(true);
+        }},finish?"Try three more":"Next group →");
+        detail.append(next);
+        if(finish)detail.append(h("button",{type:"button",class:"chip",onclick:()=>{
+          st.offset=(st.offset+steps)%deck.length;st.guess=-1;st.step=0;
+          mode.set("read");finding=false;render(true);
+        }},"Back to reading"));
+        // One tab reaches the feedback action. Touch and pointer retain scroll.
+        for(const b of line.children)b.tabIndex=-1;
+        if(line.contains(document.activeElement)&&document.activeElement.matches(":focus-visible"))next.focus();
+      }
+    }
+    if(!(finding&&complete))for(const b of line.children)b.tabIndex=0;
+    if(focusFirst){
+      line.firstElementChild.focus({preventScroll:true});
+      if(prompt.getBoundingClientRect().top<90)prompt.scrollIntoView({block:"center"});
+    }
+    F.explain(`<span class="src">${esc(EX[kind].src)}</span>`);
+  }
   render();
-  return { destroy: () => F.destroy() };
+  F.on(()=>art.destroy());
+  return F;
 }

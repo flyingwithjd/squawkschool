@@ -15,9 +15,9 @@ const MODES = {
     ex: `Within 100 to 200 ft of the ground, vortices spread outward at 2 to 3 kt. A crosswind slows the upwind vortex and speeds the downwind one, so a 1 to 5 kt cross component can leave the upwind vortex in the touchdown zone. A light quartering tailwind needs maximum caution. Wait at least 2 minutes after a larger airplane's low approach or touch-and-go. <span class="src">AIM 7-4-4, 7-4-6</span>` },
 };
 export const mount = responsive(build);
-function build(host, opts, P) {
+function build(host, opts, P, saved) {
   const F = frame(host, { cls: "capin", corners: { tl: P ? "Wake turbulence" : "Wake turbulence · schematic", tr: "AIM 7-4" } });
-  const K = P ? 0.4 : 1, KY = P ? 0.62 : 1, VK = P ? 0.6 : 1, el = svg(F.stage, vb(F, P, [0, 0, 1600, 900], [0, -48, 640, 570])); let gAll = null, g = s("g", {}, el), mode = opts.mode || "land", xwk = 3, t0 = 0, parts = [];
+  const K = P ? 0.4 : 1, KY = P ? 0.62 : 1, VK = P ? 0.6 : 1, el = svg(F.stage, vb(F, P, [0, 0, 1600, 900], [0, -48, 640, 570])); let gAll = null, g = s("g", {}, el), mode = saved.mode ?? opts.mode ?? "land", xwk = saved.xwk ?? 3, t0 = 0, parts = [];
   const vort = (parent) => { const vg = s("g", {}, parent); const pts = Array.from({ length: 10 }, (_, i) => s("circle", { r: 3, fill: ACC, opacity: 0.25 + i * 0.07 }, vg)); s("circle", { r: 26, fill: "none", stroke: FAINT, "stroke-width": 1.5 }, vg); return { vg, pts }; };
   function build() { build0(); if (P) g.querySelectorAll("[stroke-width]").forEach((e) => { e.setAttribute("stroke-width", e.getAttribute("stroke-width") * 2.2); const d = e.getAttribute("stroke-dasharray"); if (d) e.setAttribute("stroke-dasharray", d.split(" ").map((n) => n * 2.2).join(" ")); }); }
   function build0() { (gAll || g).remove(); g = s("g", {}, el); gAll = g; parts = []; t0 = performance.now();
@@ -53,5 +53,5 @@ function build(host, opts, P) {
   const sl = slider(F.ctrl, { label: "Crosswind", min: 0, max: 8, value: xwk, fmt: (v) => v + " kt", oninput: (v) => { xwk = v; t0 = performance.now(); } });
   sl.el.style.display = mode === "xw" ? "" : "none";
   build(); update(); run.start();
-  return { destroy: () => F.destroy() };
+  return { snapshot: () => ({ mode, xwk }), destroy: () => F.destroy() };
 }

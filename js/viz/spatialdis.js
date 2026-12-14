@@ -7,7 +7,7 @@ import { pxScene, T, L, P, ACC, INK, GRAY } from "./kit.js?v=840ed1d49f";
 const IL = {
   leans: { n: "The leans", view: "rear", real: 0, felt: -15, rn: "wings level", fn: "banked left",
     cap: "You just rolled out of a slow turn", wrong: "You lean or roll right to “level” and start a turn again.",
-    why: "A slow roll into a turn, below about 2° per second, never reached your inner ear. When you rolled level again, the ear only sensed that roll and reports a bank the other way." },
+    why: "Your inner ear missed the gentle bank to the right. It felt the quicker roll to the left as you leveled. Check the instruments before trusting that sensation." },
   spiral: { n: "Graveyard spiral", view: "rear", real: 30, felt: 0, rn: "30° bank, descending", fn: "wings level",
     cap: "Long coordinated turn: the turning feeling has faded", wrong: "You see altitude dropping and pull back, which only tightens the descending turn.",
     why: "After several seconds of steady turning, the fluid in the canals moves with you and the feeling stops. Level the wings by the attitude indicator first, then raise the nose." },

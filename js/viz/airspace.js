@@ -1,3 +1,4 @@
+import { GOLD, IVORY } from "./wire-palette.js?v=840ed1d49f";
 // Airspace in 3D (AIM 3-2, 14 CFR 71): an "upside-down wedding cake" Class B, a Class C, a Class D and a non-towered airport with a
 // Class E surface area and a 700 ft AGL transition area, under the Class E blanket and Class A above. Horizontal distances are to
 // scale with each other (standard or typical values, marked as such); heights are exaggerated about 17x. Airports sit at sea level
@@ -9,14 +10,14 @@ import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 const INFO = {
-  A: ["Class A", "18,000 ft MSL up to and including FL600", "IFR only. Not for VFR pilots.", "AIM 3-2-2"],
+  A: ["Class A", "18,000 ft MSL up to and including FL600", "Plan to stay out under VFR. IFR is required unless specifically authorized.", "AIM 3-2-2"],
   B: ["Class B", "Generally surface to 10,000 ft MSL around the busiest airports, in layers like an upside-down wedding cake. Each one is tailored: the 10, 20 and 30 NM rings and 3,000/6,000 ft shelf floors shown are typical, not standard", "ATC clearance to enter. Transponder with altitude reporting and ADS-B Out within the 30 NM Mode C veil. Student pilots need specific training and an endorsement, and some Class B primary airports are off-limits to student solo.", "AIM 3-2-3 · 14 CFR 61.95, 91.131"],
   C: ["Class C", "Generally surface to 4,000 ft above the airport: a 5 NM surface area, plus a shelf out to 10 NM from 1,200 ft above the airport", "Two-way radio contact before entry. Transponder with altitude reporting and ADS-B Out.", "AIM 3-2-4"],
   D: ["Class D", "Generally surface to 2,500 ft above the airport, around airports with an operating control tower. The lateral size is tailored; about 4 NM is typical", "Two-way radio contact before entry.", "AIM 3-2-5"],
-  E: ["Class E", "Controlled airspace that isn't A, B, C or D. Often begins at 700 ft AGL (magenta vignette) or 1,200 ft AGL (blue vignette), or at the surface around some airports; runs up to, not including, 18,000 ft MSL", "No ATC contact required for VFR. Weather minimums apply.", "AIM 3-2-6"],
-  G: ["Class G", "Uncontrolled: whatever is left below Class E", "No ATC contact required. Lowest weather minimums.", "AIM 3-3"],
+  E: ["Class E", "Controlled airspace that isn't A, B, C or D. Often begins at 700 ft AGL (magenta vignette) or 1,200 ft AGL. A blue vignette can indicate 1,200 ft AGL or higher. Class E can also begin at the surface. Check the chart.", "Class E alone requires no radio call under basic VFR. Check weather and equipment rules.", "AIM 3-2-6"],
+  G: ["Class G", "Uncontrolled: whatever is left below Class E", "The class alone requires no VFR radio contact. Weather minimums depend on height and time of day.", "AIM 3-3"],
 };
-const INK = 0xf2f1ec, ACC = 0xffad42;
+const INK = IVORY;
 const NM = 0.5, Y = (ft) => (ft <= 10000 ? ft / 700 : 10000 / 700 + (ft - 10000) / 1600);   // 1 unit = 2 NM across; 700 ft up to 10,000 ft, compressed above
 const GX = [-38, 25], GZ = [-17, 17];   // ground extent
 // airports: [x, z]
@@ -67,11 +68,23 @@ export function mount(host) {
     for (const a of [AZ + 90, AZ - 90]) { const rad = (a * Math.PI) / 180; ls.push([[cx + r1 * Math.cos(rad), y0, cz + r1 * Math.sin(rad)], [cx + r1 * Math.cos(rad), y1, cz + r1 * Math.sin(rad)]]); }
     segs(ls, K[k].line); });
   // labels: a letter per class always; the selected class adds its altitudes and sizes
-  const TAG = "position:absolute;left:0;top:0;z-index:3;pointer-events:none;white-space:nowrap;font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#ffe2a9;background:rgba(10,10,11,.78);border:1px solid #ffad42;border-radius:4px;padding:4px 6px;transform:translate(-50%,-50%)";
-  const sty = document.createElement("style"); sty.textContent = ".as3-tag.let{font:600 15px/1 var(--sans,system-ui)!important;letter-spacing:0!important;text-transform:none!important;color:rgba(242,241,236,.8)!important;border:0!important;background:none!important;padding:2px!important;text-shadow:0 0 3px #000,0 0 6px #000,0 0 10px #000}.as3-tag.let.on{color:#fff!important;font-size:18px!important}@media (max-width:560px){.as3-tag{font-size:10px!important;padding:3px 5px!important;letter-spacing:.05em!important}}"; F.stage.append(sty);
   let tags = [];
-  const tag = (text, at, cls = "") => { const e = document.createElement("div"); e.className = "as3-tag " + cls; e.style.cssText = TAG; e.textContent = text; e.setAttribute("aria-hidden", "true"); F.stage.append(e); const t = { e, at }; tags.push(t); return t; };
-  const letters = Object.entries(LETTER).map(([k, at]) => tag(k, at, "let"));
+  function tag(text, at, letter=false) {
+    const e = document.createElement(letter ? "button" : "span");
+    e.className = letter ? "as3-tag let" : "as3-tag";
+    e.textContent = text;
+    if (letter) {
+      e.type = "button";
+      e.dataset.v = text;
+      e.setAttribute("aria-label", "Class " + text);
+      e.addEventListener("click", () => choose(text));
+    } else e.setAttribute("aria-hidden", "true");
+    F.stage.append(e);
+    const t = {e, at};
+    tags.push(t);
+    return t;
+  }
+  const letters = Object.entries(LETTER).map(([k, at]) => tag(k, at, true));
   let sTags = [];
   function placeTags() {
     const top = F.stage.clientWidth < 560 ? 44 : 32;
@@ -82,23 +95,53 @@ export function mount(host) {
       return off ? null : q;
     }, top);
   }
+  function outline(preview=null){
+    for(const k of "ABCDEG"){
+      const active=k===sel, over=k===preview, broad=k==="E"||k==="A";
+      const {line,fill}=K[k];
+      line.color.setHex(over?IVORY:active?GOLD:INK);
+      line.opacity=active||over?1:(broad ? .18 : .55)*(preview||sel!=="all" ? .64 : 1);
+      line.linewidth=active||over?2:1.2;
+      fill.color.setHex(INK);
+      fill.opacity=k==="E"?0:k==="A" ? .025 : .05;
+    }
+    letters.forEach(t=>{
+      const key=t.e.dataset.v;
+      t.e.setAttribute("aria-pressed",String(key===sel));
+      t.e.classList.toggle("on",key===sel);
+      t.e.classList.toggle("preview",key===preview);
+    });
+    S.kick();
+  }
   function apply() {
-    for (const k of "ABCDEG") { const on = k === sel; K[k].line.color.setHex(on ? ACC : INK); K[k].line.opacity = on ? 1 : k === "E" || k === "A" ? 0.18 : 0.55; K[k].line.linewidth = on ? 2.2 : 1.2;
-      K[k].fill.color.setHex(on ? ACC : INK); K[k].fill.opacity = on ? (k === "E" || k === "A" || k === "G" ? 0.1 : 0.22) : k === "E" ? 0 : k === "A" ? 0.025 : 0.05; }
-    letters.forEach((t, i) => t.e.classList.toggle("on", Object.keys(LETTER)[i] === sel));
+    outline();
     sTags.forEach((t) => t.e.remove()); tags = tags.filter((t) => !sTags.includes(t)); sTags = (TAGS[sel] || []).map(([txt, at]) => tag(txt, at));
-    fit(900); if (sel === "all") { F.caption("Airspace classes", "Tap a class to light it up."); F.explain(`Class B, C and D are the rooms around busier airports, Class E is the controlled blanket over most of the country, Class G is what's left underneath, and Class A starts at 18,000 ft MSL. Sizes shown are the standard or typical ones; real areas are tailored, so always check the sectional. <span class="src">AIM 3-2 · 14 CFR 71</span>`); S.kick(); return; }
+    fit(900); if (sel === "all") { F.caption("Airspace classes", "Select an airspace class."); F.explain(`Class B, C and D are the rooms around busier airports, Class E is the controlled blanket over most of the country, Class G is what's left underneath, and Class A starts at 18,000 ft MSL. Sizes shown are the standard or typical ones; real areas are tailored, so always check the sectional. <span class="src">AIM 3-2 · 14 CFR 71</span>`); S.kick(); return; }
     const I = INFO[sel]; F.caption(I[0], I[2].split(".")[0] + ".");
     F.explain(`<b>${I[0]}:</b> ${I[1]}. ${I[2]} <span class="src">${I[3]} · 14 CFR 71</span> <span class="src">Heights exaggerated about 17× up to 10,000 ft and compressed above; airports drawn at sea level so MSL equals AGL.</span>`); S.kick(); }
-  const ch = chips(F.ctrl, [["all", "All"], ...["B", "C", "D", "E", "G", "A"].map((k) => [k, "Class " + k])], sel, (v) => { sel = v || sel; apply(); }, { label: "Airspace class" });
-  // tap: the most specific shell under the finger wins (B/C/D/E-airport shells over the A/E/G blankets)
-  const cv = S.renderer.domElement, ray = new T.Raycaster(), ndc = new T.Vector2(); let dn = null;
-  const pick = [...Object.values(K).flatMap((k) => k.meshes)];
-  cv.addEventListener("pointerdown", (e) => { dn = [e.clientX, e.clientY, performance.now()]; });
-  cv.addEventListener("pointerup", (e) => { const d = dn; dn = null; if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 8 || performance.now() - d[2] > 450) return; const r = cv.getBoundingClientRect();
-    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, S.camera); const hits = ray.intersectObjects(pick, false); if (!hits.length) return;
-    const shell = hits.find((h) => !h.object.userData.blanket), k = (shell || hits[0]).object.userData.cls;
-    sel = k; ch.set(k); apply(); });
+  const ch = chips(F.ctrl, [["all", "All"], ...["B", "C", "D", "E", "G", "A"].map((k) => [k, "Class " + k])], sel, choose, { label: "Airspace class" });
+  function choose(k) {
+    if (!k || k===sel) return;
+    sel=k;
+    ch.set(k);
+    apply();
+  }
+  // Both hover and tap prefer individual airport shells over the
+  // surrounding A/E/G volumes. Only activation changes the framing.
+  const volumes=Object.values(K).flatMap(k=>k.meshes);
+  S.enablePicking({
+    intersect(ray){
+      const hits=ray.intersectObjects(volumes,false);
+      const hit=hits.find(h=>!h.object.userData.blanket)||hits[0];
+      return hit?{part:hit.object.userData.cls}:null;
+    },
+    describe:k=>({name:k,targets:[k]}),
+    hover:keys=>outline(keys[0]),
+    pick:choose
+  });
+  // A letter can sit over an overlapping volume after projection. Target
+  // its own shell, just like the corresponding button below the picture.
+  S.previewButtons(F.root,b=>K[b.dataset.v]?[b.dataset.v]:null,b=>({name:b.dataset.v}));
   // camera: fit the whole cake on any stage
   const cam = new T.PerspectiveCamera(30, 1, 0.1, 4000);
   // each class gets its own framing: B, C and D zoom in on their shells; E, G and A show the whole block
@@ -111,7 +154,9 @@ export function mount(host) {
     for (let it = 0; it < 30; it++) { const d = (lo + hi) / 2, e = (el * Math.PI) / 180, a = (az * Math.PI) / 180; cam.position.set(tg[0] + d * Math.cos(e) * Math.cos(a), tg[1] + d * Math.sin(e), tg[2] + d * Math.cos(e) * Math.sin(a)); cam.lookAt(...tg); cam.updateMatrixWorld();
       const ok = pts.every((c) => { const q = c.clone().project(cam); return q.z < 1 && Math.abs(q.x) < 0.95 && q.y < 0.76 && q.y > -0.92; }); if (ok) hi = d; else lo = d; }
     S.setView({ tg, az, el, d: hi }, dur); }
-  new ResizeObserver(() => fit()).observe(F.stage);
+  const resize=new ResizeObserver(()=>fit());
+  resize.observe(F.stage);
+  F.on(()=>resize.disconnect());
   apply(); fit(1);
   S.animate(() => { const r = S.renderer.getDrawingBufferSize(new T.Vector2()); if (r.x !== res.x || r.y !== res.y) { res.copy(r); mats.forEach((m) => m.resolution.copy(res)); } placeTags(); return false; }, { idle: true });
   return { destroy() { tags.forEach((t) => t.e.remove()); mats.forEach((m) => m.dispose()); S.destroy(); F.destroy(); } };

@@ -77,7 +77,7 @@ function flyBy(S,stage,motion){
       if(turns)pose=null;
       pass=last=turns=0;
       elapsed=.24*duration;
-      entering=leaving=reverse=false;
+      entering=leaving=false;
     }else{
       if(last)elapsed+=Math.min(80,now-last);
       last=now;

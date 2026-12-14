@@ -42,8 +42,8 @@ export function mount(host) {
     T(g, vx0, vy - 12, "FLIGHT VISIBILITY", { size: 11, fill: GRAY });
     S.F.caption(m.n + (m.night ? (night ? " · night" : " · day") : ""), coc ? `${vis} SM, clear of clouds` : `${vis} SM · ${below}/${above.toLocaleString()}/${horiz}`);
     let ex = coc ? `Stay clear of clouds with at least ${vis} SM flight visibility.` : `Keep ${vis} SM flight visibility and stay ${below} ft below, ${above.toLocaleString()} ft above and ${horiz} horizontally from clouds.`;
-    if (a === "G12" && night) ex += " Exception: at night within ½ mile of the runway in the traffic pattern, 1 SM and clear of clouds.";
-    if (a === "CDE") ex += " Inside a surface area you also need a 1,000 ft ceiling, and 3 SM ground visibility to take off, land or enter the pattern.";
+    if (a === "G12" && night) ex += " An airplane below 1,200 ft AGL in the traffic pattern within ½ mile of the runway may use 1 SM and clear of clouds at night.";
+    if (a === "CDE" || a === "B") ex += " In an airport surface area, basic VFR below the ceiling requires at least a 1,000 ft ceiling. Takeoff, landing and pattern entry require 3 SM ground visibility, or flight visibility if none is reported.";
     if (!m.night && night) ex += " Same at night.";
     S.F.explain(ex + " Student solo: at least 3 SM by day and 5 SM at night, and your endorsement limits come first. <span class=\"src\">14 CFR 91.155 · 61.89</span>");
   }

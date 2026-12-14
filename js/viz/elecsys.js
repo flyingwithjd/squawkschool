@@ -1,108 +1,119 @@
-// The 172S electrical system in 3D (x-ray on the airplane, blue = powered): battery, belt-driven alternator, split master (BAT/ALT), ALT FLD breaker, bus bar, breakers,
-// loads and the avionics master. Round-dial panel (ammeter + VOLTS light) or G1000 (M BUS / M BATT / S BATT, LOW VOLTS,
-// HIGH VOLTS, STBY BATT). Pick a failure, then run the POH checklist one step at a time.
-// Facts: C172S POH (round dial) Sec 3/7: 28 V, 60 A alternator, 24 V battery; VOLTS below 24.5 V; overvoltage sensor shuts the
-// alternator down at about 31.5 V by opening ALT FLD; a nuisance trip may clear with the reset; VOLTS checklist steps 1-9;
-// excess charge: alternator OFF (compass deviation up to 25 deg), nonessential OFF, terminate; low-RPM taxi VOLTS is normal.
-// G1000 172S POH Sec 3/7: normal bus about 28.0 V; HIGH VOLTS above 32.0; LOW VOLTS below 24.5; LOW VOLTS checklist with
-// M BUS 27.5 V minimum and M BATT charging; below 20 V on M BUS the standby battery powers the essential bus for at least 30 min.
-// Amps and the battery-time bar are illustrative, not published values.
+// Interactive power traces. Values are illustrative and deliberately static until
+// the learner changes a condition. An ammeter is not an endurance clock.
 import { chips, row, frame } from "./base.js?v=840ed1d49f";
 import { planeStage } from "./planestage.js?v=840ed1d49f";
 import { tags3d } from "./tags3d.js?v=840ed1d49f";
 import { glowSprite, lightPulse, landingBeam } from "./lightglow.js?v=840ed1d49f";
 import { buildPitot } from "./pitot3d.js?v=840ed1d49f";
 import { rich } from "../core/rich.js?v=840ed1d49f";
-import { s as svgEl } from "../core/util.js?v=840ed1d49f";
-import { h } from "../core/util.js?v=840ed1d49f";
-import { pxScene, T, L, P, C, R, INK, GRAY, DIM, ACC, ACCF } from "./kit.js?v=840ed1d49f";
-import { dial, eisCell, anim, COL } from "./dial.js?v=840ed1d49f";
-const CASES = { normal: "Normal", nuis: "Overvoltage trip", altfail: "Alternator failed", lowrpm: "Low-RPM taxi", sensor: "Too much charge" };
-const LIST = {
-  round: { volts: ["Avionics master OFF", "ALT FLD breaker CHECK IN", "Master switch OFF (both sides)", "Master switch ON", "VOLTS CHECK OFF", "Avionics master ON"],
-    again: ["Alternator OFF", "Nonessential equipment OFF", "Land as soon as practical"], charge: ["Alternator OFF", "Nonessential equipment OFF", "Land as soon as practical"], rpm: ["Add RPM", "VOLTS CHECK OFF"] },
-  g1000: { volts: ["MASTER (ALT only) OFF", "ALT FIELD breaker CHECK IN", "MASTER (ALT and BAT) ON", "LOW VOLTS CHECK OFF", "M BUS VOLTS CHECK 27.5 V min", "M BATT AMPS CHECK charging (+)"],
-    again: ["MASTER (ALT only) OFF", "Reduce electrical load", "Land as soon as practical"], charge: ["MASTER (ALT only) OFF", "Reduce electrical load", "Land as soon as practical"], rpm: ["Throttle 1000 RPM", "LOW VOLTS CHECK OFF"] },
-};
+import { h, s as svgEl } from "../core/util.js?v=840ed1d49f";
+import { T, R, GRAY, DIM } from "./kit.js?v=840ed1d49f";
+import { dial, eisCell, COL } from "./dial.js?v=840ed1d49f";
+
+const CASES = { normal: "Normal", altfail: "Alternator failed", lowrpm: "Low-RPM taxi", sensor: "High voltage", reserve: "Low battery" };
+// Fixed, illustrative current draws make before/after comparisons reproducible.
+// Main bus only. Standby equipment and capacity depend on the installation.
+const LOADS = [
+  ["land", "Landing light", 5], ["pitot", "Pitot heat", 8],
+  ["nav", "Nav lights", 2], ["beacon", "Beacon", 2],
+  ["strobes", "Strobes", 3], ["avion", "Radios", 4]
+];
+
+function power(panel, fc, st) {
+  const draw = LOADS.reduce((sum, [key, , amps]) => sum + (st[key] ? amps : 0), 2);
+  const failed = fc === "altfail" || fc === "reserve";
+  const output = failed ? 0 : fc === "lowrpm" ? 8 : fc === "sensor" ? draw + 40 : draw + 2;
+  const amps = output - draw;
+  const lowV = amps < 0, highV = fc === "sensor";
+  const stby = panel === "g1000" && fc === "reserve";
+  const v = highV ? 32.5 : fc === "reserve" ? 19.5 : lowV ? 24 : fc === "lowrpm" ? 26 : 28;
+  return { draw, output, amps, v, lowV, highV, stby, failed };
+}
 export function mount(host) {
-  let panel = "round", fc = "normal", st;
-  const fresh = () => ({ bat: true, alt: true, fld: true, avion: true, land: false, pitot: false, nav: true, beacon: true, strobes: false, rpm: false, cleared: false, charge: 1, list: null, step: 0, done: false });
-  st = fresh();
-  const F = frame(host, { cls: "elec3d capin", clamp: true, corners: { tl: "Electrical system · 28 V", tr: "POH 3, 7" } });
+  let panel = "round", fc = "normal", lastLoad = null;
+  const preset = () => ({ land: false, pitot: false, nav: true, beacon: true, strobes: false, avion: true });
+  let st = preset();
+  const F = frame(host, { cls: "elec3d capin", clamp: true, corners: { tl: "Electrical system · 28 V", tr: "Example" } });
   const S3 = planeStage(F.stage, { view: { tg: [-2.6, 4.8, 0], az: -38, el: 24, d: 50 }, maxFps: 30 }), X = buildX(S3);
   const gsv = svgEl("svg", { class: "el-g", viewBox: "0 0 360 120", role: "img", "aria-label": "Electrical gauges" });
-  const S = { F, redraw: () => render() };
-  const r0 = row(F.ctrl, "Panel"); chips(r0, [["round", "Round dials"], ["g1000", "G1000"]], panel, (v) => { panel = v || "round"; setCase(fc); }, { label: "Panel" });
-  const r1 = row(F.ctrl, "Case"); const cc = chips(r1, Object.entries(CASES), fc, (v) => setCase(v || "normal"), { label: "Case" });
-  const r2 = row(F.ctrl, "Loads"); const ld = {}; const lg = h("div", { class: "chips", role: "group", "aria-label": "Loads" }); r2.append(lg);
-  let lastLoad = null;
-  [["land", "Landing light"], ["pitot", "Pitot heat"], ["nav", "Nav lights"], ["beacon", "Beacon"], ["strobes", "Strobes"], ["avion", "Avionics"]].forEach(([k, t]) => { const b = h("button", { class: "chip", type: "button", "aria-pressed": "false" }, t); lg.append(b);
-    ld[k] = { set(v) { b.classList.toggle("on", !!v); b.setAttribute("aria-pressed", v ? "true" : "false"); } }; ld[k].set(st[k]); b.addEventListener("click", () => { st[k] = !st[k]; lastLoad = k; ld[k].set(st[k]); upd(); }); });
-  const r3 = row(F.ctrl, "Checklist"); const cg = h("div", { class: "chips", role: "group", "aria-label": "Checklist" }); r3.append(cg); const nb = h("button", { class: "chip", type: "button" }, "Next step"); const rb = h("button", { class: "chip", type: "button" }, "Start over");
-  cg.append(nb, rb); nb.addEventListener("click", next); rb.addEventListener("click", () => setCase(fc));
-  function setCase(k) { fc = k; cc.set(k); st = fresh(); if (k === "nuis" || k === "altfail") st.fld = false; for (const x in ld) ld[x].set(st[x]); upd(); }
-  // electrical state from the switches
-  function calc() { const altOK = st.alt && st.fld && fc !== "altfail" && (fc !== "nuis" || st.cleared), low = fc === "lowrpm" && !st.rpm;
-    const n = 1 + (st.land ? 2 : 0) + (st.pitot ? 2 : 0) + (st.nav ? 1 : 0) + (st.beacon ? 1 : 0) + (st.strobes ? 1 : 0) + (st.avion ? 2 : 0);
-    let v = 0, amps = 0, src = "none";
-    if (altOK && !low) { v = fc === "sensor" ? (panel === "g1000" ? 32.5 : 31) : 28; amps = fc === "sensor" ? 40 : 2; src = "alt"; }
-    else if (st.bat && st.charge > 0) { v = low ? 24.2 : st.charge > 0.12 ? 24 : 19.5; amps = -n * 1.6; src = "bat"; }
-    const stby = panel === "g1000" && st.bat && v < 20 && v > 0 || (panel === "g1000" && src === "bat" && st.charge <= 0.12);
-    return { v, amps, src, n, lowV: v > 0 && v < 24.5, highV: panel === "g1000" ? v > 32 : fc === "sensor" && src === "alt", stby }; }
-  function listFor() { if (fc === "lowrpm") return "rpm"; if (fc === "sensor") return "charge"; if (fc === "normal") return null; return st.list || "volts"; }
-  function next() { const k = listFor(); if (!k || st.done) return; const L0 = LIST[panel][k], s = L0[st.step]; if (!s) return; apply(s); st.step++;
-    if (st.step >= L0.length) { if (k === "volts" && calc().lowV) { st.list = "again"; st.step = 0; } else st.done = true; } upd(); }
-  function apply(s) { const t = s.toLowerCase();
-    if (t.startsWith("avionics master off")) st.avion = false; else if (t.startsWith("avionics master on")) st.avion = true;
-    else if (t.includes("check in")) st.fld = true;
-    else if (t.includes("alt only) off") || t.startsWith("alternator off")) st.alt = false;
-    else if (t.includes("off (both")) { st.alt = false; st.bat = false; }
-    else if (t.startsWith("master switch on") || t.includes("(alt and bat) on")) { st.alt = true; st.bat = true; if (fc === "nuis" && st.fld) st.cleared = true; }
-    else if (t.startsWith("nonessential") || t.startsWith("reduce")) { st.land = false; st.pitot = false; st.nav = false; st.beacon = false; st.strobes = false; if (panel === "g1000") st.avion = false; }
-    else if (t.startsWith("add rpm") || t.startsWith("throttle 1000")) st.rpm = true;
-    for (const x in ld) ld[x].set(st[x]); }
-  F.ctrl.prepend(gsv);
-  let lastT = performance.now();
-  const lightsOn = (c) => (st.nav || st.beacon || st.strobes || st.land) && c.v > 0;
-  const flowNeeded = (c) => lightsOn(c) || (c.src === "bat" && st.charge > 0);
-  function tickLights(now) { const t = (now ?? performance.now()) / 1000, c = calc();
-    const on = { land: st.land && c.v > 0, nav: st.nav && c.v > 0, beacon: st.beacon && c.v > 0, strobes: st.strobes && c.v > 0 };
-    X.hint(lastLoad); X.pulse(t, on); X.place();
-    F.stage.dataset.strobe = String(Math.round((on.strobes ? lightPulse(t, "strobe") : 0) * 100));
-    F.stage.dataset.beacon = String(Math.round((on.beacon ? lightPulse(t, "beacon") : 0) * 100)); }
+  F.ctrl.append(gsv);
+  const summary = h("output", { class: "electric-summary", "aria-live": "polite", "aria-atomic": "true" });
+  F.ctrl.append(summary);
+  chips(row(F.ctrl, "Panel"), [["round", "Round dials"], ["g1000", "G1000"]], panel,
+    (value) => { panel = value || "round"; update(); }, { label: "Panel" });
+  const modes = chips(row(F.ctrl, "Case"), Object.entries(CASES), fc,
+    (value) => { fc = value || "normal"; lastLoad = null; update(); }, { label: "Case" });
+  const switches = h("div", { class: "chips", role: "group", "aria-label": "Loads" });
+  row(F.ctrl, "Loads").append(switches);
+  const buttons = LOADS.map(([key, label]) => {
+    const button = h("button", { class: "chip", type: "button" }, label);
+    button.addEventListener("click", () => { st[key] = !st[key]; lastLoad = key; update(); });
+    switches.append(button);
+    return [key, button];
+  });
+  const reset = h("button", { class: "chip", type: "button" }, "Reset");
+  reset.addEventListener("click", () => {
+    st = preset(); lastLoad = null; fc = "normal"; modes.set(fc); update();
+  });
+  switches.append(reset);
+
+  const lit = () => st.nav || st.beacon || st.strobes || st.land;
+  function tickLights(now) {
+    const t = now / 1000;
+    X.hint(lastLoad);
+    X.pulse(t, st);
+    X.place();
+    F.stage.dataset.strobe = String(Math.round((st.strobes ? lightPulse(t, "strobe") : 0) * 100));
+    F.stage.dataset.beacon = String(Math.round((st.beacon ? lightPulse(t, "beacon") : 0) * 100));
+  }
   // The stage already ticks the lights and their labels on each drawing
   // frame. Let it own scheduling and pause everything off screen.
-  function syncFlow() { S3.setFlow(flowNeeded(calc())); }
-  S3.animate(() => { const now = performance.now(), dt = Math.min(0.1, (now - lastT) / 1000); lastT = now; const c = calc(); if (c.src === "bat" && st.charge > 0) { st.charge = Math.max(0, st.charge - dt * 0.004 * c.n); if (Math.random() < 0.1) render(); }
-    tickLights(now); return flowNeeded(c); }, { idle: true });
-  const A = { kick() { syncFlow(); }, stop() {} };
-  let gauges = [];
-  function upd() { S.redraw(); syncFlow(); }
-  function render() {
-    const c = calc(), busLive = c.v > 0;
-    X.set({ bat: c.src === "bat" || (st.bat && busLive), batSrc: c.src === "bat", alt: c.src === "alt", altBad: fc === "altfail" || (fc === "sensor" && c.src === "alt") || !st.fld, bus: busLive,
-      land: st.land && busLive, nav: st.nav && busLive, beacon: st.beacon && busLive, strobes: st.strobes && busLive, pitot: st.pitot && busLive, avion: st.avion && busLive, charge: st.charge });
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  S3.animate(() => {
+    tickLights(motion.matches ? 100 : performance.now());
+    return !motion.matches && lit();
+  }, { idle: true });
+  function update() {
+    for (const [k, button] of buttons) {
+      button.classList.toggle("on", st[k]);
+      button.setAttribute("aria-pressed", String(st[k]));
+    }
+    const c = power(panel, fc, st);
+    X.set({ ...st, bat: true, batSrc: c.lowV, alt: !c.failed, altBad: c.failed || c.highV, bus: true });
+    S3.setFlow(!motion.matches && lit());
+    tickLights(motion.matches ? 100 : performance.now());
     // gauges (instrument faces)
     gsv.replaceChildren(); const g = svgEl("g", {}, gsv);
-    if (panel === "round") { const am = dial(g, 70, 62, 48, { min: -60, max: 60, a0: -60, a1: 60, ticks: [-60, -30, 0, 30, 60], title: "AMPS", focus: true }); for (const x of g.querySelectorAll("text")) if (x.textContent.toUpperCase() === "AMPS") x.setAttribute("font-size", 12.5); am.set(Math.max(-60, Math.min(60, c.amps * (c.amps > 30 ? 1.5 : 3))));
+    if (panel === "round") { const am = dial(g, 70, 62, 48, { min: -60, max: 60, a0: -60, a1: 60, ticks: [-60, -30, 0, 30, 60], title: "AMPS", focus: true }); for (const x of g.querySelectorAll("text")) if (x.textContent.toUpperCase() === "AMPS") x.setAttribute("font-size", 12.5); am.set(c.amps);
       T(g, 34, 66, "−", { size: 14, anchor: "middle", fill: GRAY }); T(g, 106, 66, "+", { size: 14, anchor: "middle", fill: GRAY });
       R(g, 160, 44, 90, 36, { rx: 4, fill: c.lowV ? COL.red : "#1a1a1c", stroke: GRAY, sw: 1 }); T(g, 205, 67, "VOLTS", { size: 13, anchor: "middle", fill: c.lowV ? "#fff" : DIM, weight: 700 });
-      if (c.src === "bat") { T(g, 270, 50, "BATTERY", { size: 11, fill: GRAY }); R(g, 270, 58, 80, 8, { stroke: GRAY, sw: 1, rx: 3 }); R(g, 270, 58, 80 * st.charge, 8, { fill: st.charge < 0.25 ? COL.red : COL.yellow, rx: 3 }); }
+      T(g, 308, 51, "BATTERY", { size: 11, fill: GRAY, anchor: "middle" });
+      T(g, 308, 74, (c.amps > 0 ? "+" : "") + c.amps + " A", { size: 16, fill: c.lowV || c.highV ? COL.yellow : "#f2f1ec", anchor: "middle", weight: 700 });
     } else { eisCell(g, 8, 22, 190, { label: "M BUS VOLTS", min: 18, max: 34, reds: [24.5, 32], value: c.v || 18, fmt: (v) => (c.v ? v.toFixed(1) : "0.0"), focus: true });
       eisCell(g, 8, 60, 190, { label: "M BATT AMPS", min: -40, max: 40, value: c.amps, fmt: (v) => (v > 0 ? "+" : "") + v.toFixed(0) });
       eisCell(g, 8, 98, 190, { label: "S BATT AMPS", min: -10, max: 10, value: c.stby ? -4 : 0, fmt: (v) => (v > 0 ? "+" : "") + v.toFixed(0) });
       [["LOW VOLTS", c.lowV, COL.red], ["HIGH VOLTS", c.highV, COL.red], ["STBY BATT", c.stby, COL.yellow]].forEach(([t, lit, col], i) => {
         R(g, 230, 8 + i * 38, 120, 26, { rx: 3, fill: lit ? col : "#1a1a1c", stroke: GRAY, sw: 1 }); T(g, 290, 25 + i * 38, t, { size: 11, anchor: "middle", fill: lit ? "#000" : DIM, weight: 700 }); }); }
-    // caption
-    const k = listFor(), Lst = k && LIST[panel][k]; let cap;
-    if (fc === "normal") cap = [busLive ? "Alternator carrying the load" : "No power", c.src === "alt" ? "About 28 volts on the bus; the battery is charging. Magnetos run the engine either way. Nav lights: red left, green right, white tail." : "Try the cases below."];
-    else if (st.done) cap = c.lowV || c.src === "bat" ? ["On the battery", "Battery only: time is limited. Save it for flaps and lights, and land as soon as practical."] : ["Charging again", fc === "nuis" ? "It was a nuisance trip; the reset brought the alternator back." : "Back to normal."];
-    else cap = [`Step ${st.step + 1} of ${Lst.length}: ${Lst[st.step]}`, st.list === "again" ? "VOLTS came back: the alternator has failed. Shed load." : fc === "lowrpm" ? (panel === "round" ? "VOLTS at low RPM with a load is normal. More RPM and it goes out; no master recycle." : "LOW VOLTS below 1000 RPM: bring it up to 1000 and check.") : fc === "sensor" ? (panel === "round" ? "Ammeter at full charge: the overvoltage sensor didn't trip. Alternator OFF can add up to 25° of compass deviation." : "HIGH VOLTS: the alternator is supplying too much voltage.") : (panel === "round" ? "VOLTS on, ammeter showing discharge. Tap Next step." : "LOW VOLTS on, M BATT showing discharge. Tap Next step.")];
-    F.caption(cap[0], cap[1]); nb.disabled = !k || st.done;
+    const current = c.amps === 0 ? "balanced" : c.amps < 0 ? "discharging" : "charging";
+    summary.replaceChildren(...[["Alternator", `${c.output} A`], ["Loads", `${c.draw} A`], ["Battery", current]].map(([name, value]) => {
+      const part = h("span", {}, name);
+      part.append(h("strong", {}, value));
+      return part;
+    }));
+    gsv.setAttribute("aria-label", `${panel === "round" ? "Ammeter" : "G1000"}, ${c.amps} amps at the main battery, ${c.v} volts.${c.stby ? " Standby supply active." : ""}`);
+    const [title, note] = {
+      normal: ["Alternator supplying the bus", "Add a load. In this example the alternator picks it up and the battery keeps charging."],
+      altfail: ["Battery supplying the bus", "Toggle a load. Watch how much current the battery must supply while the alternator is offline."],
+      lowrpm: ["Limited output at idle", c.lowV ? "The loads need more than this alternator can deliver at idle. Try switching off a load." : "Demand now fits the available output. Check any warning using the POH before flight."],
+      sensor: ["Abnormal charging", "The charging current stays high. Treat this as a fault and consult the airplane’s checklist."],
+      reserve: ["Main battery running low", c.stby ? "The standby supply now serves selected equipment. It cannot power every load." : "Low voltage can take equipment offline. An ammeter alone cannot tell you how long you have."]
+    }[fc];
+    F.caption(title, note);
   }
-  F.explain(rich(`<p>Amber parts and wires are powered; grey ones are dead. [[Position lights|Nav lights]] are red on the left wingtip, green on the right and white on the tail (14 CFR 23.2530, 23.1385, 91.209). The [[Beacon|beacon]] on top of the fin flashes red; white [[Strobe lights|strobes]] flash at each wingtip. The landing light sits in the left wing leading edge. Locations follow the C172S POH Sec 7; wiring routes are schematic. The battery starts the engine; once running, the alternator carries every load and recharges the battery. The magnetos don't use the bus. Your airplane's POH has the exact checklist.</p>`));
-  render(); syncFlow();
-  return { destroy: () => { S3.destroy(); F.destroy(); } };
+  F.explain(rich(`<p>Amber traces show powered circuits. Try <strong>Alternator failed</strong>, then toggle the landing light. A negative battery reading means the battery is supplying current. Magnetos have their own ignition source.</p><p>This training diagram uses sample loads and voltages. Real loads, standby equipment and required lights vary. Use the aircraft checklist for failures and load shedding. <span class="src">PHAK 7 · AFH 18 · POH 3, 7</span></p>`));
+  motion.addEventListener?.("change", update);
+  update();
+  return { destroy: () => { motion.removeEventListener?.("change", update); S3.destroy(); F.destroy(); } };
 }
 
 // ---- 3D x-ray of the electrical system (positions as in systems3d.js, per C172S POH 7) ----

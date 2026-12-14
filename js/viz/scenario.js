@@ -1,43 +1,153 @@
-// Scenario cards (review plan item 3): made-up situations at generic airports, two decisions each, every choice graded and
-// explained, tagged with the ACS risk-management elements it practices. Data: data/scenarios.js. HTML scene, no animation.
+// Practice a decision, see its consequence, then work the changed situation.
+// Each case keeps its own state while the student switches tabs. These exercises
+// never write an answer or a due date in the scored question bank.
 import { htmlScene } from "./kit.js?v=840ed1d49f";
 import { chips } from "./base.js?v=840ed1d49f";
-import { h } from "../core/util.js?v=840ed1d49f";
+import { sceneArt } from "./case-art.js?v=840ed1d49f";
+import { h, shuffle } from "../core/util.js?v=840ed1d49f";
 import { autoTerms } from "../core/rich.js?v=840ed1d49f";
+import { parseSrc } from "../core/reading.js?v=840ed1d49f";
+import { pagesOf } from "../core/flow.js?v=840ed1d49f";
 import { SCEN } from "../../data/scenarios.js?v=840ed1d49f";
-const GR = { best: ["Best choice", "go"], ok: ["Workable, not best", "ok"], poor: ["Risky", "no"] };
-// stable shuffle per scenario step, so the best answer isn't always first
-const order = (seed, n) => { let x = 0; for (const c of seed) x = (x * 31 + c.charCodeAt(0)) >>> 0; const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { x = (x * 1103515245 + 12345) >>> 0; const j = x % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const terms = (el) => { autoTerms(el); return el; };   // run before the element joins the .viz, which the auto-linker skips
-export function mount(host, opts = {}) {
-  const list = (SCEN[opts.set] || []).filter((s) => !opts.only || s.id === opts.only); let cur = 0, step = 0, picks = [];
-  const { F, body } = htmlScene(host, { cls: "scen ctrl-top" }); F.root.insertBefore(F.ctrl, F.stage);   // chips on top: the card below can never push them
-  if (list.length > 1) chips(F.ctrl, list.map((s, i) => [i, s.t]), 0, (v) => { cur = +v; step = 0; picks = []; draw(); }, { label: "Scenario" });
-  function draw() {
-    const S = list[cur]; if (!S) return; body.replaceChildren();
-    const st = S.steps[step];
-    body.append(h("div", { class: "hv-tag" }, `Made-up scenario · decision ${step + 1} of ${S.steps.length}`));
-    if (step === 0) body.append(terms(h("p", { class: "sc-set" }, S.set)));
-    else body.append(h("p", { class: "sc-prev" }, `Your last choice: ${GR[picks[picks.length - 1]][0].toLowerCase()}.`));
-    body.append(terms(h("p", { class: "sc-q" }, st.q)));
-    const box = h("div", { class: "sc-opts", role: "group", "aria-label": "Choices" }); body.append(box);
-    const out = h("div", { class: "sc-out", "aria-live": "polite" }); body.append(out);
-    const btns = order(S.id + step, st.o.length).map((i) => { const [t, g, why, nx] = st.o[i];
-      const b = h("button", { type: "button", class: "sc-opt" }, t); terms(b);
-      b.addEventListener("click", () => { if (box.dataset.done) return; box.dataset.done = "1"; picks.push(g);
-        btns.forEach(([bb, gg]) => { bb.disabled = true; bb.classList.add(gg === "best" ? "best" : "dim"); }); b.classList.add("picked", GR[g][1]);
-        const next = nx != null ? nx : step + 1, last = next < 0 || next >= S.steps.length;
-        const best = st.o[0], card = h("div", {});
-        card.innerHTML = `<h4 class="${g === "best" ? "acc" : ""}">${GR[g][0]}</h4><p>${why}</p>${g !== "best" ? `<p><strong>Best:</strong> ${best[0]} ${best[2]}</p>` : ""}`;
-        out.append(terms(card));
-        if (last) { const n = picks.filter((p) => p === "best").length; if (opts.onDone) opts.onDone();
-          out.append(terms(h("p", { class: "sc-deb" }, `${S.deb} You made the best choice ${n} of ${picks.length} times.`)), h("p", { class: "src" }, `ACS ${S.acs.join(", ")} · ${S.src}`));
-          const again = h("button", { type: "button", class: "btn sc-next" }, "Try it again"); again.addEventListener("click", () => { step = 0; picks = []; draw(); }); out.append(h("div", {}, again)); }
-        else { const nb = h("button", { type: "button", class: "btn arrow sc-next" }, "Next decision"); nb.addEventListener("click", () => { step = next; draw(); }); out.append(h("div", {}, nb)); }
+
+const button = (cls, text, onclick) => h("button", { type:"button", class:cls, onclick }, text);
+const prose = (cls, str) => autoTerms(h("p", {class: cls}, str));
+const letters = "ABC";
+export const optionsFor = (decision, random = Math.random) => shuffle(decision.o, random);
+function attempt(item) {
+  return { step:0, choices:item.steps.map(q => optionsFor(q)), answers:[] };
+}
+
+// Keep the reason and next action in view, even if the last answer was
+// selected near the bottom of a phone. Don't move a page that already fits.
+function bringIntoView(el) {
+  const focus = el.querySelector("[tabindex='-1']") || el;
+  focus.focus({ preventScroll:true });
+  const r = el.getBoundingClientRect();
+  const top = Math.max(14, (document.querySelector(".top")?.getBoundingClientRect().bottom || 0) + 12);
+  if (r.top < top || r.bottom > innerHeight - 68) window.scrollBy(0, r.top - top);
+}
+
+function references(item) {
+  const d = h("details", {class:"sc-sources"}, h("summary", {}, "Sources and standards"));
+  for (const r of parseSrc(item.src)) {
+    const label = r.chapter + (r.title && r.title !== r.chapter ? " · " + r.title : "");
+    d.append(r.url ? h("a", {href:r.url, target:"_blank", rel:"noopener"}, label + " ↗") : h("span", {}, label));
+  }
+  d.append(h("p", {class:"src"}, item.src),h("p", {class:"src"}, "Private Pilot ACS · " + item.acs.join(" · ")));
+  return d;
+}
+
+export function mount(host, opts={}) {
+  const list=(SCEN[opts.set] || []).filter(s => !opts.only || s.id === opts.only);
+  const {F,body}=htmlScene(host,{cls:"scen ctrl-top"});
+  F.root.insertBefore(F.ctrl,F.stage);
+  const sessions=list.map(attempt);
+  let active=0, tabs, select;
+  const complete = i => sessions[i].answers.length === list[i].steps.length;
+  if (list.length>1) {
+    tabs=chips(F.ctrl,list.map((s,i)=>[i,s.t]),0,i=>openCase(+i),{label:"Choose a situation"});
+    select=h("select",{"aria-label":"Choose a situation",onchange:e=>openCase(+e.target.value)},
+      list.map((item,i)=>h("option",{value:i},item.t)));
+    F.ctrl.append(select);
+  }
+  function updateTabs() {
+    if (!tabs) return;
+    tabs.set(active);
+    select.value=String(active);
+    const buttons=tabs.el.querySelectorAll("button");
+    list.forEach((item,i)=>{
+      const label = (complete(i) ? "✓ " : "") + item.t;
+      buttons[i].textContent = select.options[i].textContent = label;
+      buttons[i].setAttribute("aria-label", item.t + (complete(i) ? ", complete" : ""));
+    });
+  }
+  function openCase(i, focus=false) {
+    active=i;
+    draw(focus);
+  }
+  function ask(state,decision,choices,answerBox) {
+    const box=h("div",{class:"sc-opts",role:"group","aria-label":"Choose your response"});
+    choices.forEach(([label],i) => {
+      const b=button("sc-opt", [h("span",{"aria-hidden":"true"},letters[i]),h("span",{},label)],()=>{
+        // Discard clicks on a stale choice if the view has already changed.
+        if (!b.isConnected || state.answers[state.step] != null) return;
+        state.answers.push(i);
+        if(complete(active)){
+          updateTabs();
+          opts.onDone?.();
+        }
+        feedback(state,decision,choices,answerBox);
+        bringIntoView(answerBox);
       });
-      box.append(b); return [b, g]; });
+      box.append(b);
+    });
+    answerBox.append(h("h3",{class:"sc-q",tabindex:"-1"},decision.q),box);
+  }
+  function feedback(state,decision,choices,box) {
+    const item=list[active], last=complete(active);
+    const pick=state.answers[state.step];
+    const [label,grade,reason]=choices[pick];
+    const best=choices.find(c=>c[1]==="best");
+    const correct=grade==="best";
+    const response=h("div",{class:"sc-out"},
+      h("h3",{class:"sc-mark "+(correct?"sc-good":"sc-rethink"),tabindex:"-1"},
+        correct?"Good decision":"Reconsider this choice"),
+      h("p",{class:"sc-pick"},h("strong",{},letters[pick]+" · "+label)),
+      prose("sc-why",reason));
+    if(!correct) response.append(h("p",{class:"sc-better"},
+      h("strong",{},"Better choice")," ",best[0]),prose("sc-why",best[2]));
+    if(last)response.append(prose("sc-deb",item.deb));
+    const compare=h("details",{class:"sc-compare"},
+      h("summary",{},"Compare all three choices"),h("p",{},decision.q));
+    choices.forEach(([answer,quality,why],i)=>{
+      const tag=i===pick ? "Your choice" : quality==="best" ? "Best choice" : "";
+      compare.append(h("div",{class:"sc-option-note"},
+        tag ? h("span",{class:"hv-tag"},tag) : null,
+        h("strong",{},letters[i]+" · "+answer),prose("sc-why",why)));
+    });
+    const actions=h("div",{class:"sc-actions"});
+    if(!last) {
+      actions.append(button("btn arrow sc-next","Next decision",()=>{state.step++;draw(true);}));
+    } else {
+      const next=list.findIndex((_,i)=>!complete(i));
+      if(next>=0)actions.append(button("btn arrow sc-next","Next situation",()=>openCase(next,true)));
+      actions.append(button("btn ghost sc-again","Try again",()=>{
+        sessions[active]=attempt(item);
+        draw(true);
+      }));
+      const [unit,page]=item.reading.split("/");
+      const reading=pagesOf(unit).find(p=>p.id===page);
+      actions.append(h("a",{class:"sc-read",href:"#/lesson/"+item.reading},"Review " + (reading?.title || "the lesson") + " →"));
+    }
+    response.append(actions,compare);
+    if(last)response.append(references(item));
+    box.replaceChildren(response);
+  }
+  function draw(focus=false) {
+    const item=list[active];
+    if(!item) return;
+    updateTabs();
+    const state=sessions[active], index=state.step;
+    const decision=item.steps[index], choices=state.choices[index];
+    const prefix=h("div",{class:"sc-index"},
+      h("span",{class:"hv-tag"},"Decision "+(index+1)+" of "+item.steps.length),
+      h("span",{class:"sc-steps","aria-hidden":"true"},
+        item.steps.map((_,i)=>h("i",{class:i<=index?"on":""}))));
+    const left=h("div",{class:"sc-context"},sceneArt(opts.set,item.id,index));
+    if(index===0)left.append(prose("sc-set",item.set));
+    else {
+      const first=state.choices[0][state.answers[0]];
+      left.append(h("details",{class:"sc-earlier"},
+        h("summary",{},"Previous decision"),prose("sc-set",item.set),h("p",{},item.steps[0].q),
+        h("p",{},h("strong",{},"You chose "),first[0]),prose("sc-why",first[2])));
+    }
+    const box=h("div",{class:"sc-decision"});
+    body.replaceChildren(left,h("div",{class:"sc-panel"},prefix,box));
+    if(state.answers[index]!=null)feedback(state,decision,choices,box);
+    else ask(state,decision,choices,box);
+    if(focus)bringIntoView(body);
   }
   draw();
-  F.explain(`Each scenario is a made-up example at a generic airport. Pick what you would do; every choice is explained. Then ask your CFI to run one at your own airport. <span class="src">FAA-S-ACS-6C · PHAK 2</span>`);
-  return { destroy() { F.destroy(); } };
+  return {destroy(){F.destroy();}};
 }

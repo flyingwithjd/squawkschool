@@ -7,14 +7,14 @@ import {MISSION_CATALOG} from "../radio/data/missions.js";
 import {situations} from "../radio/data/situations.js";
 import {runwayPlan} from "../radio/data/runways.js";
 
-const callsign=buildCallsign("N575Y"),airport=createAirport("KSQR",{tower:30});
+const callsign=buildCallsign("N576Y"),airport=createAirport("KSQR",{tower:30});
 const weather=randomWeather("KSQR",airport);
 const ctx={voice:true,callsign,airport,weather};
 const run=runwayPlan("KSQR",{tower:30}).scenario(situations.find(m=>m.id==="radio-continue").build(callsign,weather));
 const spec=run.steps.at(-1).evalSpec;
-const raw="clear DeLand Runway 30 right Skyhawk 575 Yankee";
+const raw="clear DeLand Runway 30 right Skyhawk 576 Yankee";
 const match=interpretTransmission(raw,spec,ctx);
-assert.equal(match,"cleared to land Runway 30 right Skyhawk 575 Yankee");
+assert.equal(match,"cleared to land Runway 30 right Skyhawk 576 Yankee");
 assert.ok(evaluateTransmission(raw,spec,ctx).perfect);
 assert.ok(!evaluateTransmission(raw,spec,{...ctx,voice:false}).passed);
 assert.ok(!evaluateTransmission(raw,run.steps[1].evalSpec,ctx).passed);
@@ -24,12 +24,12 @@ for(const phrase of ["clear da land","cleared DeLand","clear 2 land","cleared tw
 for(const phrase of ["clear of","cleared for takeoff","to land","not clear DeLand","go around clear DeLand","clear DeLand cleared for takeoff","never clear DeLand","cancel clear deland","uncleared to land","unable clear DeLand","line up in weight","go around","clear for the auction","clear"]){
   assert.ok(!evaluateTransmission(raw.replace("clear DeLand",phrase),spec,{...ctx,alternatives:[match]}).passed,phrase);
 }
-for(const bad of [raw.replace("right","left"),raw.replace("30","31"),raw.replace("575","573"),raw.replace("right","")]){
+for(const bad of [raw.replace("right","left"),raw.replace("30","31"),raw.replace("576","573"),raw.replace("right","")]){
   assert.ok(!evaluateTransmission(bad,spec,{...ctx,alternatives:[match]}).passed,bad);
 }
 for(const [a,b] of [["clear for take off","cleared for takeoff"],["lineup and weight","line up and wait"],
  ["whole short","hold short"],["traffic insight","traffic in sight"],["negative contract","negative contact"],
- ["cleared to land N 575","cleared to land N 575"],["traffic not in sight","traffic not in sight"]]){
+ ["cleared to land N 576","cleared to land N 576"],["traffic not in sight","traffic not in sight"]]){
   assert.equal(matchRadioPhrases(a,ctx),b);
 }
 assert.equal(matchRadioPhrases("cleared tu lant",ctx),"cleared tu lant");
@@ -68,22 +68,22 @@ const fieldAirport=createAirport("KSQF",{field:11});
 const occupied=situations.find(m=>m.id==="radio-occupied");
 const goAround=runwayPlan("KSQF",{field:11}).scenario(occupied.build(callsign,{})).steps.at(-1).evalSpec;
 const grade=(text,voice=true)=>evaluateTransmission(text,goAround,{voice,callsign,airport:fieldAirport});
-const brief="going around Skyhawk 575 Yankee";
-for (const input of [brief,"unable to land "+brief,"Skyhawk 575 Yankee going around","Squawk Field traffic Skyhawk 575 Yankee going around",
-  "Skyhawk 575 Yankee going around runway 11","Skyhawk 575 Yankee going around traffic on runway 11"]) {
+const brief="going around Skyhawk 576 Yankee";
+for (const input of [brief,"unable to land "+brief,"Skyhawk 576 Yankee going around","Squawk Field traffic Skyhawk 576 Yankee going around",
+  "Skyhawk 576 Yankee going around runway 11","Skyhawk 576 Yankee going around traffic on runway 11"]) {
   const result=grade(input);
   assert.ok(result.passed && !result.perfect && !result.needsReadback,input);
   assert.equal(result.polishTips.length,1,input);
   assert.ok(result.checklist.every(c=>c.ok),input);
 }
 assert.ok(grade(brief,false).passed);
-for(const input of ["going around","Skyhawk 575 Yankee","not "+brief,"going around Skyhawk 573 Yankee",
+for(const input of ["going around","Skyhawk 576 Yankee","not "+brief,"going around Skyhawk 573 Yankee",
   "Boulder traffic "+brief,"Boulder Field traffic "+brief,"Squawk Field tower "+brief,
-  brief+" runway 12",brief+" runway 11 right",brief+" landing","going around 29 Skyhawk 575 Yankee","going around 11 right Skyhawk 575 Yankee"]){
+  brief+" runway 12",brief+" runway 11 right",brief+" landing","going around 29 Skyhawk 576 Yankee","going around 11 right Skyhawk 576 Yankee"]){
   assert.ok(!grade(input).passed,input);
 }
 for (const number of ["11","one one","1 1","1-1","eleven"]) {
-  const full="Squawk Field traffic Skyhawk 575 Yankee going around runway "+number+" Squawk Field";
+  const full="Squawk Field traffic Skyhawk 576 Yankee going around runway "+number+" Squawk Field";
   const result=grade(full);
   assert.equal(result.score,100,number);
   assert.deepEqual(result.polishTips,[]);
@@ -96,7 +96,7 @@ for(const number of ["30","three zero","thirty"]){
 }
 const towerGo=situations.find(m=>m.id==="radio-around").build(callsign,weather).steps.at(-1).evalSpec;
 assert.ok(!evaluateTransmission(brief,towerGo,ctx).passed);
-assert.ok(evaluateTransmission("going around runway heading Skyhawk 575 Yankee",towerGo,ctx).perfect);
+assert.ok(evaluateTransmission("going around runway heading Skyhawk 576 Yankee",towerGo,ctx).perfect);
 console.log("Brief CTAF go-arounds, tower instructions and voice runway scores passed");
 
 // Exercise the voice channel independently of the expected answer. Any
@@ -104,7 +104,7 @@ console.log("Brief CTAF go-arounds, tower instructions and voice runway scores p
 const spoken=["oh","won","too","tree","for","fife","six","seven","ate","niner"];
 const sides={R:["write","wright","rite","right"],L:["left","lift"],C:["centre","center"]};
 const voiceCall=(phrase,runway,extra={})=>evaluateTransmission(
-  "continue Runway "+phrase+" Skyhawk 575 Yankee",
+  "continue Runway "+phrase+" Skyhawk 576 Yankee",
   {...run.steps[1].evalSpec,runway},{...ctx,...extra});
 assert.equal(voiceCall("one to write","12R").score,100);
 assert.ok(!voiceCall("one to write","12R",{voice:false}).passed);
@@ -125,7 +125,7 @@ for(let n=1;n<=36;n++){
         assert.ok(voiceCall(phrase,n+side).perfect,phrase);
       }
     }
-    const alternatives=["continue runway "+n+side+" Skyhawk 575 Yankee"];
+    const alternatives=["continue runway "+n+side+" Skyhawk 576 Yankee"];
     for(const wrong of [digits.join(" "),n+(side==="R"?" lift":" write"),(n%36+1)+side]){
       assert.ok(!voiceCall(wrong,n+side,{alternatives}).passed,wrong+" for "+n+side);
     }
@@ -140,12 +140,12 @@ const spacing=situations.find(m=>m.id==="radio-spacing");
 for(let n=1;n<=36;n++){
   const airport=createAirport("KSQF",{field:n}), weather=randomWeather("KSQF",airport);
   const spec=runwayPlan("KSQF",{field:n}).scenario(spacing.build(callsign,weather)).steps.at(-1).evalSpec;
-  const call=num=>`squawkfield traffic Skyhawk 75 Yankee extending right down when Runway ${num} to follow squawk field`;
+  const call=num=>`squawkfield traffic Skyhawk 76 Yankee extending right down when Runway ${num} to follow squawk field`;
   const score=text=>evaluateTransmission(text,spec,{voice:true,airport,weather,callsign});
   for(const num of [n,speakRunway(n),String(n).split("").map(d=>spoken[d]).join(" ")]){
     const result=score(call(num));
     assert.ok(result.passed && result.checklist.every(c=>c.ok),call(num));
-    assert.equal(score(call(num).replace("75 Yankee","575 Yankee")).score,100,call(num));
+    assert.equal(score(call(num).replace("76 Yankee","576 Yankee")).score,100,call(num));
   }
   for(const wrong of [n%36+1,n+"2",...(n===32?[3,30]:[])]){
     assert.ok(!score(call(wrong)).passed,call(wrong)+" for runway "+n);
@@ -181,14 +181,14 @@ for(let n=1;n<=36;n++){
     for(const number of variants){
       for(const intent of ["full stop","touch and go","low approach","stop and go"]){
         const closing=names[(i+n)%names.length];
-        const text=`${name} traffic Skyhawk 575 Yankee final Runway ${number} ${intent} ${closing}`;
+        const text=`${name} traffic Skyhawk 576 Yankee final Runway ${number} ${intent} ${closing}`;
         const result=grade(text);
         assert.ok(result.perfect,text+" for "+n+" "+result.summary);
         combinations++;
       }
     }
   }
-  const call=number=>`Scofield traffic Skyhawk 575 Yankee final Runway ${number} full stop squawkfield`;
+  const call=number=>`Scofield traffic Skyhawk 576 Yankee final Runway ${number} full stop squawkfield`;
   for(const wrong of [n%36+1,n+" left",n+" right",n+"2",""]){
     assert.ok(!grade(call(wrong)).passed,call(wrong)+" for "+n);
   }
@@ -198,7 +198,7 @@ for(let n=1;n<=36;n++){
       const result=grade(text);
       assert.equal(result.score,100,text);
       assert.equal(result.checklist.filter(c=>c.ok).length,6);
-      assert.equal(interpretTransmission(text,spec,{voice:true,airport}),"Squawk Field traffic Skyhawk 575 Yankee final Runway 2 full stop Squawk Field");
+      assert.equal(interpretTransmission(text,spec,{voice:true,airport}),"Squawk Field traffic Skyhawk 576 Yankee final Runway 2 full stop Squawk Field");
     }
     assert.ok(!grade(call("to"),false).passed);
     for(const phrase of ["two miles final","number two final","final to","final runway to the ramp","final runway for","final runway to left"]){
@@ -231,7 +231,7 @@ for(let n=1;n<=36;n++){
   const plan=runwayPlan("KSQF",{field:n});
   const spec=plan.scenario(departure.build(callsign,weather)).steps.at(-1).evalSpec;
   const context={voice:true,airport,weather,callsign};
-  const call=num=>`squawkfield traffic Skyhawk 575 Yankee taking Runway ${num} departure to the ${plan.text("north")} Scofield`;
+  const call=num=>`squawkfield traffic Skyhawk 576 Yankee taking Runway ${num} departure to the ${plan.text("north")} Scofield`;
   // For 1–3 the unpadded form with a trailing 4 is a real runway.
   const digits=String(n).padStart(2,"0");
   for(const form of new Set([digits+"4",digits+" 4",digits+", 4",digits[0]+" "+digits[1]+"4",
@@ -302,25 +302,25 @@ for(const phrase of ["information Pop","taxi via Pop","taxi to Pop","Pop up","Si
 // changes in both CTAF address positions, including out-of-dictionary words.
 const rw2=runwayPlan("KSQF",{field:2}).scenario(pattern).steps[0].evalSpec;
 const rw2ctx={voice:true,callsign,airport:createAirport("KSQF",{field:2})};
-const transcript="squac field traffic Skyhawk 575 Yankee right down when Runway 2 at 1,000 ft squawkfield";
+const transcript="squac field traffic Skyhawk 576 Yankee right down when Runway 2 at 1,000 ft squawkfield";
 const replay=evaluateTransmission(transcript,rw2,rw2ctx);
 assert.equal(replay.score,100);
 assert.deepEqual(replay.checklist.map(c=>c.ok),Array(5).fill(true));
-const heardName=name=>interpretTransmission(name+" traffic Skyhawk 575 Yankee right down one for runway 2 "+name,rw2,rw2ctx);
+const heardName=name=>interpretTransmission(name+" traffic Skyhawk 576 Yankee right down one for runway 2 "+name,rw2,rw2ctx);
 let airportForms=0;
 for(const initial of ["squ","skw","sqw","scw","qu"])for(const vowel of ["a","aw","o","au","oa"])
   for(const last of ["c","k","ck","q","que"])for(const split of [""," ","-"])for(const end of ["field","filled","feeld","feel"]){
     const name=initial+vowel+last+split+end;
-    assert.equal(heardName(name),"Squawk Field traffic Skyhawk 575 Yankee right downwind for runway 2 Squawk Field",name);
+    assert.equal(heardName(name),"Squawk Field traffic Skyhawk 576 Yankee right downwind for runway 2 Squawk Field",name);
     airportForms++;
   }
 for(const name of ["Squac","Bakersfield","Springfield","Clark Field","Lake Field","Sky Field","Squawk Tower","Squawk Regional","Squac Airport"]){
-  assert.equal(heardName(name),name+" traffic Skyhawk 575 Yankee right downwind for runway 2 "+name);
+  assert.equal(heardName(name),name+" traffic Skyhawk 576 Yankee right downwind for runway 2 "+name);
 }
 assert.equal(interpretTransmission("Skyhawk passing squac field northbound",rw2,rw2ctx),"Skyhawk passing squac field northbound");
 assert.equal(interpretTransmission(transcript,rw2,{...rw2ctx,voice:false}),transcript);
 for(const role of ["Tower","Approach","Ground","Departure"]){
-  assert.equal(matchRadioPhrases("squac "+role+" Skyhawk 575 Yankee",ctx),"Squawk "+role+" Skyhawk 575 Yankee");
-  assert.equal(matchRadioPhrases("squac field "+role+" Skyhawk 575 Yankee",ctx),"squac field "+role+" Skyhawk 575 Yankee");
+  assert.equal(matchRadioPhrases("squac "+role+" Skyhawk 576 Yankee",ctx),"Squawk "+role+" Skyhawk 576 Yankee");
+  assert.equal(matchRadioPhrases("squac field "+role+" Skyhawk 576 Yankee",ctx),"squac field "+role+" Skyhawk 576 Yankee");
 }
 console.log(airportForms,"generated airport pronunciations passed in both opening and closing positions.");

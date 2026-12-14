@@ -1,4 +1,4 @@
-// Ground reference maneuvers (AFH 6): fly a fixed ground track in wind. Bank, crab and groundspeed are computed from the wind triangle
+// Ground reference maneuvers (AFH 7): fly a fixed ground track in wind. Bank, crab and groundspeed are computed from the wind triangle
 // for a 90 KTAS airplane; bank uses tan(bank) = GS^2 * curvature / g. Illustrative model, not a procedure.
 import { frame, slider, chips, readout, svg, loop, ACC, FAINT, FAINT2 } from "./base.js?v=840ed1d49f";
 import { s, reduced } from "../core/util.js?v=840ed1d49f";
@@ -16,8 +16,8 @@ function course(mode) { const pts = []; const R = 1300; // ft
   for (let i = 0; i < N; i++) { const d = (i / N) * tot; while (d > acc + seg[si].L) { acc += seg[si].L; si++; } pts.push(seg[si].f(d - acc)); } return pts; }
 import { responsive, vb } from "./phone.js?v=840ed1d49f";
 export const mount = responsive(build);
-function build(host, opts, PH) {
-  const F = frame(host, { cls: PH ? "capin" : "", corners: { tl: PH ? "Ground reference" : "Ground reference · top view", tr: "AFH 6 · model" } });
+function build(host, opts, PH, saved) {
+  const F = frame(host, { cls: PH ? "capin" : "", corners: { tl: PH ? "Ground reference" : "Ground reference · top view", tr: "AFH 7 · model" } });
   const el = svg(F.stage, vb(F, PH, [0, 0, 1600, 900], [270, -16, 1060, 790])), fs = PH ? 36 : 14; const CX = 800, CY = 400;
   const wf = windField(F, el, { n: 70, op: 0.35 });
   const g = s("g", {}, el); const trackG = s("g", {}, g);
@@ -25,7 +25,7 @@ function build(host, opts, PH) {
   const hdgLine = s("line", { stroke: "#F2F1EC", "stroke-width": 2, opacity: 0.6, "stroke-dasharray": "6 6" }, g);
   const label = T(g, 0, 0, "", { size: 16, op: 0.85, fill: ACC });
   T(el, PH ? 1320 : 1540, PH ? 125 : 60, "N ↑", { anchor: "end", size: PH ? 36 : 16, op: PH ? 0.7 : 0.5 });
-  const st = { mode: opts.mode || "point", from: 270, kt: 15, u: 0, fly: true }; let P = [], data = [];
+  const st = { mode: opts.mode || "point", from: 270, kt: 15, u: 0, fly: true, ...saved }; let P = [], data = [];
   const set = readout(F.ctrl, [["gs", "groundspeed"], ["crab", "wind correction"], ["bank", "bank needed"], ["leg", "headed"]]);
   function solve() { const to = ((st.from + 180) * Math.PI) / 180, wx = Math.sin(to) * st.kt, wy = -Math.cos(to) * st.kt;
     data = P.map((p) => { const tw = p.tx * wx + p.ty * wy, cross = wx * wx + wy * wy - tw * tw, gs = tw + Math.sqrt(Math.max(0, TAS * TAS - cross));
@@ -48,14 +48,14 @@ function build(host, opts, PH) {
     if (st.mode === "point") { s("circle", { cx: CX, cy: CY, r: 7, fill: "#F2F1EC", opacity: 0.8 }, ref); PH ? T(ref, CX, CY + 70, "reference point", { anchor: "middle", size: fs, op: 0.7 }) : T(ref, CX + 14, CY + 28, "reference point", { size: 14, op: 0.5 }); }
     else { s("rect", { x: CX - 1600 * SC, y: CY - 500 * SC, width: 3200 * SC, height: 1000 * SC, fill: "none", stroke: FAINT2, "stroke-width": 1.5, "stroke-dasharray": "4 8" }, ref); T(ref, CX, CY + 6, "field boundary", { anchor: "middle", size: fs, op: PH ? 0.7 : 0.45 }); }
     solve(); place(); }
-  F.explain(`The track stays fixed over the ground; the wind does not. Wind changes your <b>groundspeed</b>, so the bank needed to hold the same ground radius changes too: steepest when headed downwind (fastest), shallowest upwind. On straight legs, crab into the wind. The thick bright segments are where bank is steepest. <span class="src">AFH 6 · ACS PA.V.B.K2, K3</span> Model: 90 KTAS, about 1,300 ft radius.`);
+  F.explain(`The track stays fixed over the ground; the wind does not. Wind changes your <b>groundspeed</b>, so the bank needed to hold the same ground radius changes too: steepest when headed downwind (fastest), shallowest upwind. On straight legs, crab into the wind. The thick bright segments are where bank is steepest. <span class="src">AFH 7 · ACS PA.V.B.K2, K3</span> Model: 90 KTAS, about 1,300 ft radius.`);
   chips(F.ctrl, [["point", "Turns around a point"], ["rect", "Rectangular course"]], st.mode, (v) => { st.mode = v; build(); }, { label: "Maneuver" });
   slider(F.ctrl, { label: "Wind from", min: 0, max: 350, step: 10, value: st.from, fmt: (v) => `${String(v).padStart(3, "0")}°`, oninput: (v) => { st.from = v; wf.set(st.from, st.kt); solve(); place(); } });
   slider(F.ctrl, { label: "Wind speed", min: 0, max: 25, step: 1, value: st.kt, fmt: (v) => `${v} kt`, oninput: (v) => { st.kt = v; wf.set(st.from, st.kt); solve(); place(); } });
-  const pos = slider(F.ctrl, { label: "Position", min: 0, max: 0.999, step: 0.002, value: 0, fmt: (v) => `${Math.round(v * 100)}%`, oninput: (v) => { st.u = v; L.stop(); if (!reduced()) btn.textContent = "Fly"; place(); } });
-  const btn = document.createElement("button"); btn.className = "btn"; btn.type = "button"; btn.textContent = reduced() ? "Step" : "Pause"; F.ctrl.append(btn);
+  const pos = slider(F.ctrl, { label: "Position", min: 0, max: 0.999, step: 0.002, value: st.u, fmt: (v) => `${Math.round(v * 100)}%`, oninput: (v) => { st.u = v; L.stop(); if (!reduced()) btn.textContent = "Fly"; place(); } });
+  const btn = document.createElement("button"); btn.className = "btn"; btn.type = "button"; btn.textContent = reduced() ? "Step" : st.fly ? "Pause" : "Fly"; F.ctrl.append(btn);
   const L = loop(F, (now, dt) => { st.u = (st.u + dt / 26000) % 1; pos.set(st.u, false); place(); });
   btn.onclick = () => { if (reduced()) { st.u = (st.u + 1 / 16) % 1; pos.set(st.u, false); place(); return; } if (btn.textContent === "Pause") { L.stop(); btn.textContent = "Fly"; } else { L.start(); btn.textContent = "Pause"; } };
-  wf.set(st.from, st.kt); build(); L.start();
-  return { destroy() { F.destroy(); } };
+  wf.set(st.from, st.kt); build(); if (st.fly) L.start(); else L.stop();
+  return { snapshot: () => ({ ...st, fly: btn.textContent !== "Fly" }), destroy() { F.destroy(); } };
 }

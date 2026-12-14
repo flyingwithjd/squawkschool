@@ -1,7 +1,10 @@
+import { partButtons } from "./part-preview.js?v=840ed1d49f";
+import { GOLD, IVORY } from "./wire-palette.js?v=840ed1d49f";
+import { lessonRenderer, releaseLessonRenderer } from "./lesson-renderer.js?v=840ed1d49f";
 // Fuselage construction in 3D: truss, monocoque, semimonocoque (PHAK FAA-H-8083-25C Ch 3; AMT Airframe FAA-H-8083-31 Ch 1).
 // A light high-wing airplane in 3/4 view (the View slider turns it). The cowling, tail, gear and prop are solid context in thin ink;
 // the wings are ghosted and cut off near the root so the fuselage stays the focus. Only the fuselage structure changes:
-// amber = carries the load, gray = shape / covering only. Labels sit in the four corners of the stage (never over each other)
+// gold = carries the load, gray = shape / covering only. Labels sit in the four corners of the stage (never over each other)
 // with leader lines to the part they name.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -11,7 +14,7 @@ import { frame, chips } from "./base.js?v=840ed1d49f";
 import { viewControl, sideName } from "./viewctl.js?v=840ed1d49f";
 import { h, s, reduced, clamp } from "../core/util.js?v=840ed1d49f";
 
-const ACC = 0xffad42, INK = 0xf2f1ec, BG = 0x0a0a0b, D = Math.PI / 180;
+const INK = IVORY, BG = 0x0f1620, D = Math.PI / 180;
 const TYPES = {
   truss: { big: "Truss", ex: "Piper J-3 Cub", load: "The tube frame carries the load",
     text: "<b>What carries the load:</b> the welded steel-tube frame. Lengthwise tubes called <b>longerons</b> are tied together by vertical and horizontal struts, and <b>diagonal</b> struts make triangles so the frame resists loads from any direction. <b>Formers</b> and <b>stringers</b> only shape the <b>fabric covering</b>, which carries no structural load. Strong, but not streamlined: seen end-on the frame is square or rectangular. Older and simpler designs. <span class=\"src\">PHAK 3 · AMT Airframe 1</span>" },
@@ -52,8 +55,9 @@ const VIEW = { az: -62, el: 20, tg: [-5.2, 4.3, 0] };
 export function mount(host) {
   const F = frame(host, { cls: "tall capin fus3d" });
   const stage = F.stage;
-  const canvas = document.createElement("canvas"); stage.prepend(canvas);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "low-power" });
+  const renderer = lessonRenderer({ antialias: true, alpha: false, powerPreference: "low-power" });
+  const canvas=renderer.domElement;
+  stage.prepend(canvas);
   renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));   // retina/iPad: 1.5x + MSAA looks the same and fills ~45% fewer pixels than 2x
   renderer.setClearColor(BG, 1); renderer.localClippingEnabled = true; renderer.debug.checkShaderErrors = false;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 4 / 3, 0.1, 500);
@@ -86,13 +90,13 @@ export function mount(host) {
   // Performance: every member of one part type (all longerons, all diagonals, ...) is merged into ONE mesh with its own
   // material, so a whole mode draws in a handful of calls and isolating a part is a material colour swap, not a rebuild.
   const grp = new THREE.Group(); scene.add(grp);   // takes the current model's transform (the Cub and Vega sit on their tailwheels)
-  const RN = new THREE.Vector3(); let RK = 0;   // reveal plane in world space for the current model: normal RN, local x -> constant offset RK
   const skinMat = (color, base, rim) => new THREE.ShaderMaterial({ uniforms: { uC: { value: new THREE.Color(color) }, uA: { value: base }, uF: { value: rim } }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
     vertexShader: "varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }",
-    fragmentShader: "uniform vec3 uC; uniform float uA; uniform float uF; varying vec3 vN; varying vec3 vV; void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(uC, clamp(uA + uF * pow(f, 2.4), 0.0, 1.0)); }" });
-  const reveal = new THREE.Plane(V(1, 0, 0), 99);   // sweeps nose -> tail when a type is chosen (the point-of-light draw-on, in 3D)
-  // member looks: amber = carries the load, gray = shape only, white = the rest of the structure while one part is isolated
-  const LOOK = { amber: [ACC, 0x663000], thin: [0xffd178, 0x421f06], gray: [0x7c7b77, 0x1a1a1a], white: [0xb9b8b2, 0x262624] };
+    fragmentShader: "uniform vec3 uC; uniform float uA; uniform float uF; varying vec3 vN; varying vec3 vV; void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(uC, clamp(uA + uF * pow(f, 2.4), 0.0, 1.0));\n#include <colorspace_fragment>\n}" });
+  // Keep the load-carrying framework distinct in the overview. Only
+  // interactive labels and the parts row can preview or isolate a member.
+  const LOOK = {gold:GOLD, thin:0xe3c873, gray:0x8997a9};
+  const muted = new THREE.Color(0x455466);
   const lineMat = (c, o) => new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: o });
   const mats = [];   // every material made for the current mode (disposed with it)
   const M = (m) => (mats.push(m), m);
@@ -105,10 +109,19 @@ export function mount(host) {
       if (g.index) { const a = g.index.array; for (let i = 0; i < a.length; i++) idx[oi + i] = a[i] + ov; oi += a.length; } else { for (let i = 0; i < n; i++) idx[oi + i] = ov + i; oi += n; } ov += n; g.dispose(); });
     const out = new THREE.BufferGeometry(); out.setAttribute("position", new THREE.BufferAttribute(pos, 3)); out.setAttribute("normal", new THREE.BufferAttribute(nor, 3)); out.setIndex(new THREE.BufferAttribute(idx, 1)); return out; }
   function addPart(key, objs, set) { const p = (parts[key] ||= { objs: [], sets: [] }); p.objs.push(...objs); p.sets.push(set); }
-  function finish() { for (const [key, b] of Object.entries(buckets)) { const def = LOOK[b.look];
-      const mat = M(new THREE.MeshLambertMaterial({ color: def[0], emissive: def[1], clippingPlanes: [reveal] })); const mesh = new THREE.Mesh(merge(b.geos), mat); grp.add(mesh);
-      addPart(key, [mesh], (st) => { const c = st === "def" ? def : st === "on" ? LOOK.amber : LOOK.white; mat.color.setHex(c[0]); mat.emissive.setHex(c[1]); }); }
-    buckets = {}; }
+  function finish() {
+    for (const [key, b] of Object.entries(buckets)) {
+      const base = LOOK[b.look];
+      const mat = M(new THREE.MeshBasicMaterial({color:base}));
+      const mesh = new THREE.Mesh(merge(b.geos),mat);
+      grp.add(mesh);
+      addPart(key,[mesh],(st,amount)=>{
+        if(st==="off")mat.color.copy(muted);
+        else mat.color.setHex(st==="hover"?IVORY:st==="on"?GOLD:base).lerp(muted,1-amount);
+      });
+    }
+    buckets={};
+  }
   const rod = (key, look, a, b, r) => { const L = a.distanceTo(b); if (L < 1e-4) return; const g = new THREE.CylinderGeometry(r, r, L, 8, 1, true);
     g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize())); g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); put(key, look, g);
     const j = new THREE.SphereGeometry(r * 1.15, 8, 5); j.translate(a.x, a.y, a.z); put(key, look, j); };
@@ -122,7 +135,7 @@ export function mount(host) {
   const inCut = (x, th) => x <= CUT.x0 && x >= CUT.x1 && angd(th, Math.PI) >= CUT.t0 - Math.PI && angd(th, Math.PI) <= CUT.t1 - Math.PI;
   // skin: [base, rim] for default / isolated / dimmed (white)
   // on / dim: [colour, fill, rim] when this part is isolated / another part is. The fill is a uniform alpha so a skin still reads face-on (side view), the rim draws its silhouette.
-  function skin(key, color, look, { cut = false, dent = false, off = 0, on = [ACC, 0.06, 0.8], dim = [INK, 0.02, 0.2] } = {}) {
+  function skin(key, color, look, { cut = false, dent = false, off = 0, on = [GOLD, 0.06, 0.8], dim = [INK, 0.02, 0.2] } = {}) {
     const NX = 56, NT = 56, pos = [], idx = [];
     for (let i = 0; i <= NX; i++) { const x = XF + ((XT - XF) * i) / NX; for (let j = 0; j <= NT; j++) { const th = TH(j, NT);
       let o = off; if (dent) { const dx = x - DENT.x, dt = angd(th, DENT.th); o -= 0.42 * Math.exp(-((dx / DENT.dx) ** 2) - ((dt / DENT.dt) ** 2)); }
@@ -131,7 +144,7 @@ export function mount(host) {
       const a = i * (NT + 1) + j, b = a + 1, c = a + NT + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
     const mat = M(skinMat(color, look[0], look[1])); const m = new THREE.Mesh(g, mat); m.renderOrder = 4; grp.add(m);
-    addPart(key, [m], (st) => { const [c, a, f] = st === "def" ? [color, look[0], look[1]] : st === "on" ? on : dim; mat.uniforms.uC.value.setHex(c); mat.uniforms.uA.value = a; mat.uniforms.uF.value = f; });
+    addPart(key, [m], (st) => { const [c, a, f] = st === "def" ? [color, look[0], look[1]] : st === "hover" ? [IVORY,0.055,0.95] : st === "on" ? on : dim; mat.uniforms.uC.value.setHex(c); mat.uniforms.uA.value = a; mat.uniforms.uF.value = f; });
     return m; }
   const ringPts = (x, off = -0.02, n = 72, t0 = 0, t1 = Math.PI * 2) => range(t0, t1, n).map((t) => surf(x, -Math.PI / 2 + t, off));
   // all polylines that share one material go into one LineSegments
@@ -148,32 +161,32 @@ export function mount(host) {
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
     const fm = M(new THREE.MeshBasicMaterial({ color: def[0], transparent: true, opacity: def[1], side: THREE.DoubleSide, depthWrite: false })), m = new THREE.Mesh(g, fm); m.renderOrder = 3; grp.add(m);
     const lm = M(lineMat(def[0], def[2])); polyLine(pts, lm);
-    addPart(key, [m], (st) => { const [c, a, b] = st === "def" ? def : st === "on" ? [ACC, 0.16, 0.95] : [INK, 0.08, 0.5]; fm.color.setHex(c); fm.opacity = a; lm.color.setHex(c); lm.opacity = b; }); }
+    addPart(key, [m], (st) => { const [c, a, b] = st === "def" ? def : st === "hover" ? [IVORY,0.05,1] : st === "on" ? [GOLD,0.065,1] : [INK,0.02,0.22]; fm.color.setHex(c); fm.opacity = a; lm.color.setHex(c); lm.opacity = b; }); }
   const anchors = {};
   // Truss: four longerons at the corners of a box section, verticals + horizontals at each station, diagonals in every bay.
   function buildTruss() {
     const ST = range(XF, XT + 0.3, 9);   // ten stations, nine bays (J-3 Cub: welded 4130 steel tube)
     const C = (x, up, sd) => { const [w, yb, yt] = sec(x), yc = (yb + yt) / 2, hh = (yt - yb) / 2; const ytop = x > XF - 7 ? Math.min(yt - 0.35, yc + hh * 0.62) : yc + hh * 0.7; return V(x, up ? ytop : yb + hh * 0.16, sd * w * 0.86); };
     const R = 0.075, r = 0.055;
-    for (const up of [1, 0]) for (const sd of [1, -1]) for (let i = 0; i < ST.length - 1; i++) rod("lon", "amber", C(ST[i], up, sd), C(ST[i + 1], up, sd), R);
-    ST.forEach((x, i) => { for (const sd of [1, -1]) rod("strut", "amber", C(x, 0, sd), C(x, 1, sd), r); for (const up of [1, 0]) rod("strut", "amber", C(x, up, -1), C(x, up, 1), r);
-      if (i < ST.length - 1) { const u = ST[i + 1], a = i % 2 === 0; for (const sd of [1, -1]) rod("dia", "amber", a ? C(x, 0, sd) : C(x, 1, sd), a ? C(u, 1, sd) : C(u, 0, sd), r);
-        rod("dia", "amber", C(x, 1, a ? -1 : 1), C(u, 1, a ? 1 : -1), r * 0.9); rod("dia", "amber", C(x, 0, a ? 1 : -1), C(u, 0, a ? -1 : 1), r * 0.9); } });
+    for (const up of [1, 0]) for (const sd of [1, -1]) for (let i = 0; i < ST.length - 1; i++) rod("lon", "gold", C(ST[i], up, sd), C(ST[i + 1], up, sd), R);
+    ST.forEach((x, i) => { for (const sd of [1, -1]) rod("strut", "gold", C(x, 0, sd), C(x, 1, sd), r); for (const up of [1, 0]) rod("strut", "gold", C(x, up, -1), C(x, up, 1), r);
+      if (i < ST.length - 1) { const u = ST[i + 1], a = i % 2 === 0; for (const sd of [1, -1]) rod("dia", "gold", a ? C(x, 0, sd) : C(x, 1, sd), a ? C(u, 1, sd) : C(u, 0, sd), r);
+        rod("dia", "gold", C(x, 1, a ? -1 : 1), C(u, 1, a ? 1 : -1), r * 0.9); rod("dia", "gold", C(x, 0, a ? 1 : -1), C(u, 0, a ? -1 : 1), r * 0.9); } });
     // formers over the top (turtle deck) and a few stringers: they only shape the fabric
     ST.slice(4, 9).forEach((x) => tube("shape", "gray", ringPts(x, -0.06, 24, Math.PI * 0.12, Math.PI * 0.88), 0.03));
     [0.25, 0.5, 0.75].forEach((t) => tube("shape", "gray", range(ST[4], XT + 0.6, 10).map((x) => surf(x, Math.PI * (0.12 + 0.76 * t), -0.06)), 0.025));
     // fabric: a soft veil with a rim silhouette, plus rib-stitch rows at each station and tapes along the seams, so its surface reads side-on too
-    skin("fab", INK, [0.05, 0.3], { on: [ACC, 0.24, 0.9], dim: [INK, 0.015, 0.14] });
+    skin("fab", INK, [0.05, 0.3], { on: [GOLD,0.065,0.95], dim: [INK, 0.015, 0.14] });
     const fl = M(lineMat(INK, 0.2)), fo = 0.025;
     ST.slice(1, -1).forEach((x) => { const rg = range(0, Math.PI * 2, 64).map((t) => surf(x, t, fo)); for (let k = 0; k + 1 < rg.length; k += 2) polyLine([rg[k], rg[k + 1]], fl); });   // stitches
     [Math.PI * 0.5, Math.PI * 0.8, Math.PI, Math.PI * 1.25, -Math.PI * 0.5, Math.PI * 0.2, 0, -Math.PI * 0.25].forEach((t) => polyLine(range(XF - 0.1, XT + 0.2, 36).map((x) => surf(x, t, fo)), fl));   // tapes
-    addPart("fab", [], (st) => { fl.color.setHex(st === "on" ? ACC : INK); fl.opacity = st === "def" ? 0.2 : st === "on" ? 0.8 : 0.07; });
+    addPart("fab", [], (st) => { fl.color.setHex(st === "on" ? GOLD : INK); fl.opacity = st === "def" ? 0.2 : st === "off" ? 0.07 : 0.95; });
     anchors.lon = C(XF - 2.6, 1, -1); anchors.dia = C(ST[3], 0, -1).lerp(C(ST[4], 1, -1), 0.5); anchors.strut = C(ST[6], 0, -1).lerp(C(ST[6], 1, -1), 0.4); anchors.fab = surf(ST[7] - 0.8, Math.PI * 0.55, 0);
   }
   function buildMono(dent) {
     disc("bulk", XF, [INK, 0.1, 0.6]);
     const FR = range(XF - 2.4, XT + 1.4, 7); FR.forEach((x) => tube("form", "gray", ringPts(x, -0.06), 0.035, true));
-    skin("skin", ACC, dent ? [0.045, 0.6] : [0.06, 0.8], { dent, on: [ACC, 0.16, 0.9] });
+    skin("skin", GOLD, dent ? [0.045, 0.6] : [0.06, 0.8], { dent, on: [GOLD,0.065,0.95] });
     anchors.skin = surf(XF - 7.4, Math.PI * 0.62, 0); anchors.form = surf(FR[5], Math.PI * 1.25, -0.06); anchors.bulk = surf(XF, Math.PI * 0.9, -0.1).lerp(V(XF, 4.2, 0), 0.35);
     if (dent) { // dent outline + buckle lines on the skin
       const m = M(lineMat(INK, 0.95)), m2 = M(lineMat(INK, 0.6)), m3 = M(lineMat(INK, 0.55));
@@ -183,18 +196,18 @@ export function mount(host) {
     anchors.dent = surf(DENT.x, DENT.th, -0.4);
   }
   function buildSemi() {
-    disc("bulk", XF, [ACC, 0.12, 0.9]);
+    disc("bulk", XF, [GOLD, 0.12, 0.9]);
     const FR = range(1.6, -16.4, 12);
-    FR.forEach((x) => tube("form", "amber", ringPts(x, -0.07), 0.04, true));
+    FR.forEach((x) => tube("form", "gold", ringPts(x, -0.07), 0.04, true));
     const NS = 18; for (let j = 0; j < NS; j++) { const th = TH(j + 0.5, NS); tube("str", "thin", range(XF, XT + 0.4, 20).map((x) => surf(x, th, -0.1)), 0.022); }
     const LONG = [Math.PI * 0.5 - 0.62, Math.PI * 0.5 + 0.62, -Math.PI * 0.5 + 0.62, -Math.PI * 0.5 - 0.62];   // four heavy longerons near the corners
-    LONG.forEach((th) => tube("lon", "amber", range(XF, XT + 0.4, 24).map((x) => surf(x, th, -0.12)), 0.07));
-    skin("skin", ACC, [0.05, 0.7], { cut: true, on: [ACC, 0.16, 0.9] }); windows(0.5);
+    LONG.forEach((th) => tube("lon", "gold", range(XF, XT + 0.4, 24).map((x) => surf(x, th, -0.12)), 0.07));
+    skin("skin", GOLD, [0.05, 0.7], { cut: true, on: [GOLD,0.065,0.95] }); windows(0.5);
     // cut edge of the skin, drawn in the accent (part of the skin)
-    const e = [], m = M(lineMat(ACC, 0.95)), tA = CUT.t0, tB = CUT.t1;
+    const e = [], m = M(lineMat(GOLD, 0.95)), tA = CUT.t0, tB = CUT.t1;
     range(CUT.x0, CUT.x1, 30).forEach((x) => e.push(surf(x, tA, 0.01))); range(tA, tB, 16).forEach((t) => e.push(surf(CUT.x1, t, 0.01)));
     range(CUT.x1, CUT.x0, 30).forEach((x) => e.push(surf(x, tB, 0.01))); range(tB, tA, 16).forEach((t) => e.push(surf(CUT.x0, t, 0.01))); polyLine(e, m);
-    addPart("skin", [], (st) => { m.color.setHex(st === "off" ? INK : ACC); m.opacity = st === "off" ? 0.45 : 0.95; });
+    addPart("skin", [], (st) => { m.color.setHex(st === "off" || st === "hover" ? INK : GOLD); m.opacity = st === "off" ? 0.2 : 0.95; });
     anchors.skin = surf(-0.6, Math.PI * 0.56, 0); anchors.form = surf(FR[8], Math.PI + 0.6, -0.07); anchors.str = surf(-11.0, TH(9.5, NS), -0.1); anchors.lon = surf(-4.0, LONG[3] + 2 * Math.PI, -0.12);
     // wing structure inside the ghosted wing stubs (same planform as c172-model.js wst()): two spars, ribs, and the wing's own stringers. PHAK 3
     const DIH = Math.tan(1.73 * D), NA = (u) => 0.2969 * Math.sqrt(u) - 0.126 * u - 0.3516 * u * u + 0.2843 * u ** 3 - 0.1015 * u ** 4, NN = (u) => NA(u) / NA(0.3);
@@ -202,8 +215,8 @@ export function mount(host) {
     const wp = (a, sd, u, up) => { const w = wst(a), c = w.le - w.te; return V(w.le - u * c, w.y + (up ? 0.6 : -0.4) * w.t * NN(Math.max(u, 1e-3)) * (up ? 1 : 1), sd * a); };
     const WA = range(0.3, WCUT - 0.15, 14);
     for (const sd of [1, -1]) {
-      [0.22, 0.68].forEach((u) => { const top = WA.map((a) => wp(a, sd, u, true)), bot = WA.map((a) => wp(a, sd, u, false)); tube("spar", "amber", top, 0.05); tube("spar", "amber", bot, 0.05);
-        [0, 4, 8, 12, 14].forEach((i) => rod("spar", "amber", top[i], bot[i], 0.03)); });
+      [0.22, 0.68].forEach((u) => { const top = WA.map((a) => wp(a, sd, u, true)), bot = WA.map((a) => wp(a, sd, u, false)); tube("spar", "gold", top, 0.05); tube("spar", "gold", bot, 0.05);
+        [0, 4, 8, 12, 14].forEach((i) => rod("spar", "gold", top[i], bot[i], 0.03)); });
       range(1.0, WCUT - 0.3, 6).forEach((a) => { const us = range(0, 0.95, 14); tube("rib", "thin", [...us.map((u) => wp(a, sd, u, true)), ...us.slice(1, -1).reverse().map((u) => wp(a, sd, u, false))], 0.025, true); });
       [0.08, 0.4, 0.55, 0.85].forEach((u) => tube("wstr", "thin", WA.map((a) => wp(a, sd, u, true)), 0.016));
     }
@@ -279,14 +292,19 @@ export function mount(host) {
       for (let a = 0; ok && a < 360; a += 15) ok = clearAt(d, a); if (ok) hi = d; else lo = d; }
     camera.position.copy(controls.target).addScaledVector(dir, hi); camera.lookAt(controls.target); }
   const curAngles = () => { const o = camera.position.clone().sub(controls.target); const d = o.length(); return [Math.atan2(o.z, o.x) / D, Math.asin(clamp(o.y / d, -1, 1)) / D]; };
-  // Render on demand only: a frame is drawn when something changed (drag, damping, the reveal sweep, a part tap), never idle.
-  let memDirty = true, raf = 0, alive = true, visible = !document.hidden, until = 0, sweep = null, dirty = true;
-  let lastDraw = 0; const MIN_DT = 1000 / 64;   // cap at ~60 fps on 120 Hz displays
+  // Render on demand only: a frame is drawn when something changed (drag, damping, a short fade, a part tap), never idle.
+  let memDirty = true, raf = 0, alive = true, visible = !document.hidden, until = 0, fadeStart = null, dirty = true;
+  let lastDraw = 0; const MIN_DT = renderer.isDiagram ? 1000/20 - .4 : 1000 / 64;   // cap at ~60 fps on 120 Hz displays
   function frameFn(now) { raf = 0; if (!alive) return; if (now - lastDraw < MIN_DT && visible) { raf = requestAnimationFrame(frameFn); return; } lastDraw = now; const moved = controls.update();
-    if (sweep) { const k = clamp((now - sweep) / 1100, 0, 1), e = 1 - (1 - k) ** 3; reveal.constant = -(XF + 0.6 + (XT - 1 - XF - 0.6) * e + RK); if (k >= 1) { sweep = null; reveal.constant = 99; } dirty = true; }
+    if (fadeStart!==null) {
+      const t=clamp((now-fadeStart)/700,0,1);
+      paint(t*t*(3-2*t));
+      if(t===1)fadeStart=null;
+      dirty=true;
+    }
     if (moved || dirty) { renderer.render(scene, camera); stage.dataset.calls = renderer.info.render.calls; stage.dataset.tris = renderer.info.render.triangles; place(); dirty = false;
       if (memDirty) { memDirty = false; stage.dataset.mem = renderer.info.memory.geometries + "," + renderer.info.memory.textures + "," + mats.length; } }
-    if (visible && (now < until || sweep)) raf = requestAnimationFrame(frameFn); }
+    if (visible && (now < until || fadeStart!==null)) raf = requestAnimationFrame(frameFn); }
   function kick(ms = 300) { dirty = true; until = Math.max(until, performance.now() + ms); if (!raf && alive && visible) raf = requestAnimationFrame(frameFn); }
   controls.addEventListener("change", () => kick(controls.enableDamping ? 400 : 60)); controls.addEventListener("start", () => kick(400));
   let lastW = 0;
@@ -302,25 +320,62 @@ export function mount(host) {
   let type = "truss", dent = false, sel = null, dentW = 0; const dentOn = () => type === "mono" && dentW > 0;
   function relabel() { const L = LABELS[type].slice(); if (type === "mono" && dent) L[1] = DENT_LABEL; /* the dent takes the place of "no stringers" (same top row) */ setLabels(L); }
   function clear() { grp.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); mats.forEach((m) => m.dispose()); mats.length = 0; grp.clear(); Object.keys(anchors).forEach((k) => delete anchors[k]); Object.keys(parts).forEach((k) => delete parts[k]); }
-  // isolate one part type (amber) with the rest of this mode's structure white; null = everything in its normal colours
-  function isolate(key) { sel = key && parts[key] ? key : null;
-    for (const [k, p] of Object.entries(parts)) p.sets.forEach((f) => f(!sel ? "def" : k === sel ? "on" : "off"));
+  let preview=null;
+  function paint(amount=1){
+    for(const [k,p] of Object.entries(parts)){
+      const state=preview===k?"hover":sel===k?"on":sel||preview?"off":"def";
+      for(const set of p.sets)set(state,amount);
+    }
+  }
+  function renderFocus(){
+    fadeStart=null;
+    paint();
+    for(const c of cur){
+      const active=!!c.key&&c.key===sel;
+      const pointed=!!c.key&&c.key===preview;
+      c.e.classList.toggle("preview",pointed);
+      c.line?.classList.toggle("selected",active);
+      c.dot?.classList.toggle("selected",active);
+      c.line?.classList.toggle("preview",pointed);
+      c.dot?.classList.toggle("preview",pointed);
+    }
+    kick();
+  }
+  function showPreview(key){
+    if(preview===key)return;
+    preview=key;
+    renderFocus();
+  }
+  const previews=new AbortController();
+  function watchParts(parent) {
+    partButtons(parent,b=>{
+      const key=b.dataset.k||b.dataset.v;
+      return parts[key]?[key]:null;
+    },keys=>showPreview(keys[0]||null),previews.signal);
+  }
+  function isolate(key) {
+    sel=key&&parts[key]?key:null;
+    preview=null;
+    renderFocus();
     partChips && partChips.set(sel || "all"); markLabels();
     const P = sel && PARTS[type].find((x) => x[0] === sel); const T = TYPES[type];
     F.caption(P ? T.big + " · part" : T.load, P ? P[1] : T.big); desc.textContent = P ? P[2] : ALL_DESC; stage.dataset.sel = sel || "all"; kick(); }
   // switch the context airplane + the frame the structure is built in (local coords of that model)
   function useModel() { const Mo = MODELS[type]; ({ surf, sec, XF, XT } = Mo); for (const k in MODELS) MODELS[k].root.visible = k === type;
     grp.position.copy(Mo.root.position); grp.rotation.copy(Mo.root.rotation); grp.updateMatrixWorld(true);
-    RN.set(Math.cos(Mo.root.rotation.z), Math.sin(Mo.root.rotation.z), 0); reveal.normal.copy(RN); RK = RN.dot(Mo.root.position); const ex = "Example: " + TYPES[type].ex; if (exEl.textContent !== ex) exEl.textContent = ex; }
+    const ex = "Example: " + TYPES[type].ex; if (exEl.textContent !== ex) exEl.textContent = ex; }
   function draw(animate = true) { clear(); useModel();
     ({ truss: buildTruss, mono: () => buildMono(dent), semi: buildSemi })[type](); finish(); flushLines(); memDirty = true;
     for (const k in anchors) anchors[k].applyMatrix4(grp.matrixWorld);   // label anchors in world space
-    if (animate && !reduced() && type !== "mono") { sweep = performance.now(); reveal.constant = -(XF + 0.6 + RK); } else { sweep = null; reveal.constant = 99; }
     stage.dataset.type = type; dentUI(); relabel(); const T = TYPES[type]; F.explain(`<p>${T.text} <span class="dim">Turn it with the View slider.</span></p>`);
-    isolate(null); kick(1400); }
+    isolate(null);
+    if(animate&&!reduced()&&type!=="mono")fadeStart=performance.now();
+    kick();
+  }
   chips(F.ctrl, [["truss", "Truss"], ["mono", "Monocoque"], ["semi", "Semimonocoque"]], type, (v) => { if (!v) return; type = v; dent = false; makePartChips(); draw(); }, { label: "Construction type" });
   // part chips, directly under the type row; the row is rebuilt per type in a wrapper that keeps the tallest type's height (never jumps)
   const partsWrap = h("div", { class: "fus-parts" }); F.ctrl.append(partsWrap); let partChips = null;
+  watchParts(stage);watchParts(partsWrap);
   function makePartChips() { partsWrap.textContent = ""; partChips = chips(partsWrap, [["all", "All"], ...PARTS[type].map((p) => [p[0], p[1]])], sel || "all", (v) => isolate(!v || v === "all" ? null : v), { label: "Part", toggle: true }); }
   function fitPartsRow() { const keep = type; partsWrap.style.minHeight = ""; let mh = 0; for (const t of Object.keys(PARTS)) { type = t; makePartChips(); mh = Math.max(mh, partsWrap.offsetHeight); } type = keep; makePartChips(); partsWrap.style.minHeight = mh + "px"; }
   // "Show a dent" lives inside the stage (bottom centre, between the bottom labels), only in Monocoque. Fixed width, so it never shifts when it flips to "Hide dent".
@@ -332,6 +387,6 @@ export function mount(host) {
   const desc = h("p", { class: "fus-desc", "aria-live": "polite" }); desc.textContent = ALL_DESC; F.root.insertBefore(desc, F.ctrl);
   const exEl = h("p", { class: "fus-ex" }); exEl.textContent = "Example: " + TYPES.truss.ex; F.root.insertBefore(exEl, desc);
   makePartChips();
-  F.on(() => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis); controls.dispose(); clear(); CUB.dispose(); VEGA.dispose(); renderer.dispose(); renderer.forceContextLoss && renderer.forceContextLoss(); });
+  F.on(() => { alive = false; previews.abort(); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis); controls.dispose(); clear(); CUB.dispose(); VEGA.dispose(); releaseLessonRenderer(renderer); });
   return { destroy() { F.destroy(); } };
 }

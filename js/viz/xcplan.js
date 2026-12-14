@@ -27,7 +27,7 @@ const STEPS = [
     w: "Pressure altitude = 2,400 + (29.92 − 29.82) × 1,000 = 2,500 ft. Standard there is about 10 °C, so it's 15 °C hot: about 120 ft per degree adds 1,800 ft, for 4,300 ft density altitude. The 2,250 ft obstacle distance fits 4,200 ft with margin. (PHAK 4, 11)" },
   { k: "wx", n: "Weather", t: "6 · Weather (made up)",
     d: ["METAR KXAF 241653Z 31008KT 10SM SCT060 25/08 A2982", "TAF KXBV 241130Z 2412/2512 30010KT P6SM SCT050", "     FM242100 27015G25KT 5SM -TSRA BKN040CB", "Convective outlook: TSTM area over Bramble Valley after 21Z", "Planned departure 1700Z · ETA about 1750Z"],
-    q: "At your ETA, which TAF period applies?", c: ["The first period: VFR", "FM2100: thunderstorms", "Neither; the TAF expired"], a: 0,
+    q: "At your ETA, which TAF period applies?", c: ["The first period: VFR", "FM242100 with thunderstorms", "Neither; the TAF expired"], a: 0,
     w: "1750Z is before the FM242100 group, so the first period is in effect: wind 300° at 10, visibility more than 6 SM, scattered at 5,000 ft. Storms are forecast from 2100Z, only about three hours later. Note that margin. (AIM 7-1 · AWH 27)" },
   { k: "air", n: "Airspace", t: "7 · Airspace and NOTAMs",
     d: ["Fenwick Class C outer shelf: 41/25 (2,500–4,100 ft MSL)", "NOTAM: !XBV RWY 09/27 CLSD 1600-2000Z", "KXBV also has runway 15/33: 3,100 ft, paved", "Made-up landing distance over 50 ft: 1,350 ft"],

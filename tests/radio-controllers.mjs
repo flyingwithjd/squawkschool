@@ -28,7 +28,7 @@ const stale=assignControllers("pilot",{tower:"missing",ground:"mary",approach:"m
 assert.equal(new Set(Object.values(stale)).size,4);
 assert.ok(Object.values(stale).every(v=>voices.includes(v)));
 
-const text="Skyhawk five seven five Yankee, Runway two one right, cleared to land.";
+const text="Skyhawk five seven six Yankee, Runway two one right, cleared to land.";
 const base=voiceParts(text,"tower");
 assert.ok(base.length>=2);
 for(const id of voices){
@@ -60,7 +60,7 @@ for(const {short} of arrivals){
     "traffic, "+short+" on a two mile final, report in sight",
     "number two, follow the "+short+", Runway 28 Right, cleared to land"
   ]){
-    const ids=voiceParts("Skyhawk five seven five Yankee, "+call+".","tower",undefined,"jane");
+    const ids=voiceParts("Skyhawk five seven six Yankee, "+call+".","tower",undefined,"jane");
     assert.ok(ids?.length && ids.every(id=>id.startsWith("c1-jane-")),call);
   }
 }

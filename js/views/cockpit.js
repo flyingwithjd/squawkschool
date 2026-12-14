@@ -24,8 +24,8 @@ const explanations={
   throttle:"The black knob sets engine power. Move it to see the tachometer and oil pressure respond.",
   mixture:"The red knob controls the fuel and air mixture. This warm-engine demonstration covers part of its travel.",
   flaps:"Tap a flap setting and switch to the outside view to see both flaps move together.",
-  yoke:"Drag the wheel or use the sliders. Switch to the outside view to see the ailerons and elevator respond.",
-  trim:"The wheel moves the elevator trim tab. Zero is the takeoff mark in this trainer.",
+  yoke:"Drag the yoke or use the sliders. Switch to the outside view to see the ailerons and elevator respond.",
+  trim:"The trim wheel moves the elevator trim tab. Zero is the takeoff mark in this trainer.",
   master:"The battery side of the split master controls power to the panel in this exercise. Ignition is independent.",
   alternator:"Watch the ammeter. With the alternator off, the battery supplies the electrical load.",
   avionics:"The avionics master powers the radio stack when the main bus is on."

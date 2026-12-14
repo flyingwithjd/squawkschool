@@ -1,55 +1,121 @@
-// FAA-style weight and balance drill, redrawn in ink (PHAK 10; the knowledge test uses a loading graph and a
-// center-of-gravity moment envelope). Set the loads: each one is read off its station line as a moment, the moments
-// are added to the empty airplane's, and the total weight and moment are plotted on the envelope.
-// A sample airplane only (172-like arms and envelope); always use your airplane's POH and its actual empty weight.
-// Static scene: redraws only on input or resize.
-import { slider, chips, row } from "./base.js?v=840ed1d49f";
-import { pxScene, T, L, C, P, R, ACC, INK, GRAY, DIM } from "./kit.js?v=840ed1d49f";
-const EW = 1642, EM = 62.6, MAXW = 2550;
-const ST = [["front", "Pilot + front seat", 37, 400], ["rear", "Rear seats", 73, 400], ["fuel", "Fuel", 48, 318], ["bag", "Baggage", 95, 120]];
-const ENV = [[35, 1500], [35, 1950], [41, 2550], [47.3, 2550], [47.3, 1500]];                 // CG in, weight lb
-const inEnv = (cg, w) => { if (w > MAXW || w < 1500 || cg > 47.3) return false; const fwd = w <= 1950 ? 35 : 35 + ((w - 1950) / 600) * 6; return cg >= fwd; };
-export function mount(host) {
-  const V = { front: 340, rear: 170, fuel: 40, bag: 60 }; let view = "both";
-  const S = pxScene(host, { cls: "wbg", corners: { tl: "Loading graph and envelope · sample airplane", tr: "PHAK 10" } }, draw);
-  const vchips = chips(row(S.F.ctrl), [["load", "1 · Loading graph"], ["env", "2 · Envelope"]], "load", (v) => { view = v; S.redraw(); }, { label: "Show" });
-  vchips.el.classList.add("phone-only");
-  for (const [k, lab, , max] of ST) slider(row(S.F.ctrl), { label: lab, min: 0, max: k === "fuel" ? 53 : max, step: k === "fuel" ? 1 : 10, value: V[k], fmt: (v) => (k === "fuel" ? `${v} gal` : `${v} lb`), oninput: (v) => { V[k] = v; S.redraw(); } });
-  function draw(g, W, H, top) {
-    const ph = W < 520, lb = { front: V.front, rear: V.rear, fuel: V.fuel * 6, bag: V.bag };
-    const mom = Object.fromEntries(ST.map(([k, , arm]) => [k, (lb[k] * arm) / 1000]));
-    const tw = EW + Object.values(lb).reduce((a, b) => a + b, 0), tm = EM + Object.values(mom).reduce((a, b) => a + b, 0), cg = (tm * 1000) / tw, ok = inEnv(cg, tw);
-    const showL = !ph || view !== "env", showE = !ph || view === "env";
-    const bot = ph ? 40 : 34, gap = 46, pw = ph ? W - 70 : (W - 70 - gap - 40) / 2;
-    // ---- loading graph: load (lb) up, moment/1000 across
-    if (showL) { const x0 = 52, y0 = H - bot - 22, y1 = top + 14, x1 = x0 + pw, MX = 30, MY = 400;
-      const X = (m) => x0 + (m / MX) * (x1 - x0), Y = (w) => y0 - (w / MY) * (y0 - y1);
-      for (let m = 0; m <= MX; m += 5) { L(g, X(m), y0, X(m), y1, { stroke: "rgba(242,241,236,.08)", w: 1 }); T(g, X(m), y0 + 15, String(m), { size: 11, fill: GRAY, anchor: "middle" }); }
-      for (let w = 0; w <= MY; w += 100) { L(g, x0, Y(w), x1, Y(w), { stroke: "rgba(242,241,236,.08)", w: 1 }); T(g, x0 - 6, Y(w) + 4, String(w), { size: 11, fill: GRAY, anchor: "end" }); }
-      T(g, x0, y1 - 6, "LOAD lb", { size: 11, fill: GRAY }); T(g, x1, y0 + 30, "MOMENT ÷ 1000", { size: 11, fill: GRAY, anchor: "end" });
-      ST.forEach(([k, lab, arm, max], i) => { const mm = Math.min(MX, (MY * arm) / 1000), ww = (mm * 1000) / arm;
-        L(g, X(0), Y(0), X(mm), Y(ww), { stroke: INK, w: 1.4 });
-        // short station name just above the top end of its line (the ends are far enough apart not to collide)
-        const short = ["FRONT", "FUEL", "REAR", "BAG"][["front", "fuel", "rear", "bag"].indexOf(k)], ex = X(mm), ey = Y(ww);
-        T(g, ex, ey - 6, short, { size: 11, fill: GRAY, anchor: ex > x1 - 20 ? "end" : "middle" });
-        if (lb[k] > 0) { const px = X(mom[k]), py = Y(lb[k]); L(g, x0, py, px, py, { stroke: ACC, w: 1.2, dash: "3 3" }); L(g, px, py, px, y0, { stroke: ACC, w: 1.2, dash: "3 3" }); C(g, px, py, 3.5, { fill: ACC }); } });
-      if (ph) T(g, x0, H - 12, "Across to the line, down to the moment", { size: 11, fill: GRAY, mono: false }); }
-    // ---- moment envelope: weight up, moment/1000 across
-    if (showE) { const x0 = ph ? 52 : 52 + pw + gap + 30, y0 = H - bot - 22, y1 = top + 14, x1 = x0 + pw, M0 = 50, M1 = 125, W0 = 1500, W1 = 2600;
-      const X = (m) => x0 + ((m - M0) / (M1 - M0)) * (x1 - x0), Y = (w) => y0 - ((w - W0) / (W1 - W0)) * (y0 - y1);
-      for (let m = 50; m <= 125; m += ph ? 25 : 15) T(g, X(m), y0 + 15, String(m), { size: 11, fill: GRAY, anchor: "middle" });
-      for (let w = 1600; w <= 2600; w += 200) { L(g, x0, Y(w), x1, Y(w), { stroke: "rgba(242,241,236,.08)", w: 1 }); T(g, x0 - 6, Y(w) + 4, w.toLocaleString(), { size: 11, fill: GRAY, anchor: "end" }); }
-      L(g, x0, y0, x1, y0, { stroke: "rgba(242,241,236,.3)", w: 1 });
-      T(g, x0, y1 - 6, "WEIGHT lb", { size: 11, fill: GRAY }); T(g, x1, y0 + 30, "MOMENT ÷ 1000", { size: 11, fill: GRAY, anchor: "end" });
-      P(g, "M" + ENV.map(([c, w]) => `${X((c * w) / 1000)},${Y(w)}`).join(" L") + " Z", { stroke: INK, w: 2, fill: "rgba(242,241,236,.04)" });
-      T(g, X((44 * 2550) / 1000), Y(2550) - 6, "MAX 2,550", { size: 11, fill: GRAY, anchor: "middle" });
-      const px = Math.max(x0, Math.min(x1, X(tm))), py = Math.max(y1, Math.min(y0, Y(tw)));
-      L(g, x0, py, px, py, { stroke: ok ? ACC : INK, w: 1.2, dash: "3 3" }); L(g, px, py, px, y0, { stroke: ok ? ACC : INK, w: 1.2, dash: "3 3" });
-      C(g, px, py, 6, { fill: ok ? ACC : "#000", stroke: ok ? ACC : INK, sw: 2 }); if (!ok) { L(g, px - 4, py - 4, px + 4, py + 4, { stroke: INK, w: 2 }); L(g, px - 4, py + 4, px + 4, py - 4, { stroke: INK, w: 2 }); }
-      if (ph) T(g, x0, H - 12, `${tw.toLocaleString()} lb at ${tm.toFixed(1)}: ${ok ? "inside, OK to fly" : "outside the envelope"}`, { size: 11, fill: ok ? ACC : INK }); }
-    if (!ph) T(g, 52, H - 12, `MOMENTS: empty ${EM} + ${mom.front.toFixed(1)} + ${mom.rear.toFixed(1)} + ${mom.fuel.toFixed(1)} + ${mom.bag.toFixed(1)} = ${tm.toFixed(1)}`, { size: 11, fill: GRAY });
-    S.F.caption(`${tw.toLocaleString()} lb · moment ${tm.toFixed(1)} · CG ${cg.toFixed(1)} in`, tw > MAXW ? "Over max weight" : ok ? "Inside the envelope" : "CG out of limits");
-    S.F.explain(`Read each load across to its station line and down to its moment (÷ 1000). Add them to the empty airplane's ${EW} lb and ${EM}, then plot total weight against total moment: inside the envelope is within limits. Fuel is 6 lb per gallon. This is a sample airplane; use your airplane's POH and its actual empty weight and moment. <span class="src">PHAK 10 · FAA-H-8083-1B</span>`);
+// Transfer one station across a loading graph and into a moment envelope.
+// These are loads at the instant of weighing, with no implicit taxi or trip.
+import { slider, chips } from "./base.js?v=840ed1d49f";
+import { pxScene, T, L, C, P, ACC, INK, GRAY } from "./kit.js?v=840ed1d49f";
+import { h } from "../core/util.js?v=840ed1d49f";
+import { ARM, LB_PER_GAL, loads, limits, fwd, digits, outside } from "./weight.js?v=840ed1d49f";
+
+const initial={front:340,rear:170,fuel:40,bagA:60};
+const stations=[
+  ["front","Front",100,400], ["rear","Rear",0,400], ["fuel","Fuel",0,53], ["bagA","Bag",0,120]
+];
+const rule=limits.normal;
+const number=v=>Number(v.toFixed(3)).toString();
+export function totals(v) {
+  const {empty,index}=loads.sample;
+  let w=empty, m=index*1000;
+  const rows={};
+  for(const [key] of stations){
+    const weight=key==="fuel"?v[key]*LB_PER_GAL:v[key];
+    const moment=weight*ARM[key];
+    rows[key]={w:weight,index:moment/1000};
+    w+=weight;m+=moment;
   }
-  return { destroy() { S.F.destroy(); } };
+  const cg=m/w;
+  return {rows,w,index:m/1000,cg,warning:outside({cg,w},rule)};
+}
+
+// The forward edge is a straight line in CG space but a quadratic in
+// moment index. Sample it instead of connecting only the two endpoints.
+export const forwardEdge=Array.from({length:25},(_,n)=>{
+  const w=1950+n*25;
+  return [w*fwd(w)/1000,w];
+});
+
+export function mount(host) {
+  const load={...initial}, ranges={}, values={};
+  const S=pxScene(host,{cls:"wbg"},draw), {F}=S;
+  const graph=chips(F.root,[["load","1 · Station"],["env","2 · Total"]],"load",()=>S.redraw(),{label:"Choose graph"});
+  graph.el.classList.add("wb-steps");
+  F.stage.before(graph.el);
+  const tabs=chips(F.ctrl,stations.map(([k,name])=>[k,name]),"fuel",()=>S.redraw(),{label:"Load to trace"});
+  for(const [k,name,min,max] of stations){
+    const btn=tabs.el.querySelector(`[data-v="${k}"]`);
+    values[k]=h("b");btn.append(values[k]);
+    ranges[k]=slider(F.ctrl,{label:k==="bagA"?"Baggage A":k==="fuel"?name:name+" seats",
+      min,max,step:k==="fuel"?1:5,value:load[k],fmt:v=>v+(k==="fuel"?" gal":" lb"),
+      oninput:v=>{load[k]=v;S.redraw()}});
+  }
+  const reset=h("button",{type:"button",class:"chip",onclick:()=>{
+    for(const [k] of stations)ranges[k].set(load[k]=initial[k],false);
+    tabs.set("fuel");graph.set("load");S.redraw();
+  }},"Reset");
+  F.ctrl.append(reset);
+  const read=h("div",{class:"wb-trace","aria-live":"polite","aria-atomic":"true"});
+  const subtotal=h("p"), sum=h("p"),decision=h("p");
+  read.append(subtotal,sum,decision);
+  F.ctrl.after(read);
+  F.explain('Practice snapshot. The fuel setting is the amount on board at the instant plotted. For flight, use the airplane’s actual records and check every phase and limit. <span class="src">PHAK 10 · C172S POH 2, 6</span>');
+  function draw(g,W,H){
+    const active=tabs.value, single=W<674, d=totals(load), row=d.rows[active];
+    const width=single?W:W/2;
+    graph.el.style.display=single?"grid":"none";
+    for(const [k] of stations){
+      values[k].textContent=load[k]+(k==="fuel"?" gal":" lb");
+      ranges[k].el.hidden=k!==active;
+    }
+    const fs=width<394?11:12;
+    const label=(x,y,v,anchor="middle",fill=GRAY)=>T(g,x,y,v,{size:fs,anchor,fill,ls:.2});
+    const grid={stroke:"#324253",w:.85};
+    function axis(x0,x1,y0,y1,X,Y,xTicks,yTicks,tag){
+      for(const tick of xTicks){
+        L(g,X(tick),y0,X(tick),y1,grid);
+        label(X(tick),y0+17,tick);
+      }
+      for(const tick of yTicks){
+        L(g,x0,Y(tick),x1,Y(tick),grid);
+        label(x0-7,Y(tick)+4,digits(tick),"end");
+      }
+      L(g,x0,y1,x0,y0,{stroke:GRAY,w:1});
+      L(g,x0,y0,x1,y0,{stroke:GRAY,w:1});
+      label(x0,21,tag,"start",INK);
+      label(x1,H-9,"MOMENT ÷ 1,000","end");
+    }
+    function mark(x0,y0,x,y,color){
+      P(g,`M${x0} ${y} H${x} V${y0}`,{stroke:color,dash:"4 3",w:1.6});
+      C(g,x,y,11,{fill:color,op:.14});
+      C(g,x,y,5,{fill:color,stroke:"#0b1726",sw:1.4});
+    }
+    const y0=H-43,y1=50;
+    if(!single||graph.value==="load"){
+      const x0=42,x1=width-23,X=m=>x0+m/30*(x1-x0),Y=w=>y0-w/400*(y0-y1);
+      axis(x0,x1,y0,y1,X,Y,[0,5,10,15,20,25,30],[0,100,200,300,400],"1 · LOAD (LB)");
+      for(const [k,name] of stations){
+        const m=Math.min(30,.4*ARM[k]),y=Y(m*1000/ARM[k]);
+        L(g,x0,y0,X(m),y,{stroke:k===active?ACC:"#8199b1",w:k===active?2.3:1.3});
+        label(X(m),y-7,name.toUpperCase(),k==="front"?"end":k==="fuel"?"start":k==="bagA"?"end":"middle",k===active?ACC:GRAY);
+      }
+      mark(x0,y0,X(row.index),Y(row.w),ACC);
+    }
+    if(!single)L(g,width,10,width,H-10,grid);
+    if(!single||graph.value==="env"){
+      const x0=W-width+54,x1=W-23,X=m=>x0+(m-50)/90*(x1-x0),Y=w=>y0-(w-1500)/1500*(y0-y1);
+      axis(x0,x1,y0,y1,X,Y,[50,65,80,95,110,125,140],[1600,1800,2000,2200,2400,2600,2800,3000],"2 · TOTAL WEIGHT (LB)");
+      const envelope=[[1500*fwd(1500)/1000,1500],...forwardEdge,[rule.aft*rule.weight/1000,rule.weight],[rule.aft*1500/1000,1500]];
+      P(g,"M"+envelope.map(([m,w])=>`${X(m)},${Y(w)}`).join("L")+"Z",
+        {stroke:"#a3d7ff",w:1.8,fill:"rgba(134,193,255,.09)"});
+      mark(x0,y0,X(d.index),Y(d.w),d.warning?"#ff9982":ACC);
+    }
+    const component=active==="fuel"?`${load.fuel} gal × ${LB_PER_GAL} = ${row.w} lb. `:"";
+    subtotal.textContent=`${component}${row.w} lb × ${ARM[active]} in ÷ 1,000 = ${number(row.index)}`;
+    sum.replaceChildren("Index total ",number(loads.sample.index));
+    for(const [k] of stations)sum.append(" + ",h(k===active?"b":"span",{},number(d.rows[k].index)));
+    sum.append(" = ",h("strong",{},number(d.index)));
+    const state=d.warning==="heavy"?`${digits(d.w-rule.weight)} lb over the weight limit`:
+      d.warning?`CG too far ${d.warning}`:"Inside the envelope";
+    decision.textContent=`${state} · ${digits(d.w)} lb · CG ${d.cg.toFixed(2)} in`;
+    decision.dataset.warn=String(!!d.warning);
+    S.el.setAttribute("aria-label",[subtotal,sum,decision].map(p=>p.textContent).join(". "));
+  }
+  return F;
 }

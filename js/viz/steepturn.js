@@ -11,7 +11,7 @@ export function mount(host) {
   slider(row(S.F.ctrl), { label: "Bank", min: 0, max: 60, step: 5, value: bank, fmt: (v) => `${v}°`, oninput: (v) => { bank = +v; S.redraw(); } });
   function draw(g, W, H, top) {
     const ph = W < 520, n = 1 / Math.cos(bank * D), vs = Math.sqrt(n), tn = Math.tan(bank * D);
-    const tp = ph ? top + 48 : top, cx = ph ? W / 2 : W * 0.33, cy = ph ? tp + (H - tp) * 0.5 : top + (H - top) * 0.55, k = Math.min(ph ? W * 0.32 : W * 0.2, (H - tp) * 0.34);
+    const tp = ph ? top + 86 : top, cx = ph ? W / 2 : W * 0.33, cy = ph ? tp + (H - tp) * 0.5 : top + (H - top) * 0.55, k = Math.min(ph ? W * 0.32 : W * 0.2, (H - tp) * 0.34);
     // horizon reference
     L(g, 12, cy, ph ? W - 12 : W * 0.62, cy, { stroke: "rgba(242,241,236,.18)", w: 1, dash: "4 6" });
     const a = bank * D, ca = Math.cos(a), sa = Math.sin(a), rot = (x, y) => [cx + x * ca - y * sa, cy + x * sa + y * ca];   // right turn: right wing down on screen
@@ -30,7 +30,13 @@ export function mount(host) {
     const rx = ph ? 16 : W * 0.66, ry = ph ? top + 6 : top + 26, lh = ph ? 18 : 24;
     const rate = bank ? (1091 * tn) / 100 : 0, rad = bank ? (168.8 * 168.8) / (32.17 * tn) : null;
     const rows = [["Load factor", `${n.toFixed(2)} G`], ["Stall speed", `+${Math.round((vs - 1) * 100)}%`], ["Turn rate", bank ? `${rate.toFixed(1)}°/s` : "0°/s"], ["Radius", rad ? `${Math.round(rad / 10) * 10} ft` : "straight"]];
-    if (ph) { rows.forEach(([l, v], i) => { const x = 16 + (i % 2) * (W - 32) / 2, y = ry + Math.floor(i / 2) * 22; T(g, x, y, l, { size: 11, fill: GRAY }); T(g, x + (W - 32) / 2 - 12, y, v, { size: 13, weight: 700, anchor: "end" }); }); }
+    if (ph) {
+      rows.forEach(([label, value], i) => {
+        const x = 18 + (i%2) * (W - 24)/2, y = ry + Math.floor(i/2)*41;
+        T(g, x, y, label, { size:11, fill:GRAY });
+        T(g, x, y+18, value, { size:15, weight:700 });
+      });
+    }
     else rows.forEach(([l, v], i) => { T(g, rx, ry + i * lh * 1.6, l, { size: 11, fill: GRAY }); T(g, rx, ry + i * lh * 1.6 + 18, v, { size: 16, weight: 700 }); });
     if (!ph) T(g, rx, ry + 4 * lh * 1.6 + 4, "rate and radius at 100 KTAS", { size: 11, fill: GRAY });
     const band = bank >= 40 && bank <= 50;

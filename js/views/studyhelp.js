@@ -18,8 +18,8 @@ export function studyInfo(scope = "course", counts) {
 
 const scopes = {
   lesson: "The total includes questions on unread pages too.",
-  studied: "A unit counts here once you answer one of its questions or read every page. Stage progress includes every unit.",
-  acs: "This covers quiz questions linked to ACS tasks. Oral self-grades are separate."
+  stage: "This measures the entire stage, including optional questions. Your lesson count only shows what you’ve read. Each question earns credit in just one stage.",
+  studied: "Once you answer a question or read a whole unit, its practice set counts here. Some topics return in a later stage. Each question counts in one stage only. Early attempts still count."
 };
 
 export const readinessRule = `Readiness is the percentage of questions you know for sure. Each needs a correct answer marked <strong>Certain</strong> and no open blind spot. Other correct answers still earn quiz points.`;

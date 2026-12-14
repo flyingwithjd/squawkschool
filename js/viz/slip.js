@@ -10,7 +10,7 @@ const M = {
   fwd: { label: "Forward slip · lose altitude", big: "Steeper, not faster", text: "Lower a wing and use opposite rudder to yaw the nose away from the track. The track stays the same, the fuselage presents its side to the airflow, and drag goes up, so you descend steeply without gaining airspeed. Control airspeed with pitch. With a crosswind, slip with the upwind wing low." },
 };
 export const mount = responsive(build);
-function build(host, opts, P) {
+function build(host, opts, P, saved) {
   const F = frame(host, { cls: P ? "capin" : "", corners: { tl: P ? "Final approach" : "Final approach · top view", tr: "AFH 9 · POH 4" } });
   const el = svg(F.stage, vb(F, P, [0, 0, 1600, 900], [380, -48, 1150, 948])), fs = P ? 38 : 15;
   const wf = windField(F, el, { x: 0, y: 0, w: 1130, h: 900, n: 55, op: 0.3 });
@@ -27,8 +27,8 @@ function build(host, opts, P) {
   const ix = 1340, iy = 300; s("rect", { x: 1150, y: 90, width: 380, height: P ? 450 : 400, fill: "none", stroke: FAINT, "stroke-width": 1, rx: 12 }, g); T(g, 1170, P ? 134 : 124, "from behind", { size: P ? 38 : 14, op: P ? 0.7 : 0.5 });
   const rear = s("g", {}, g); rearPlane(rear, { stroke: "#F2F1EC", w: 6 }); const lift = arrow(g, ix, iy, ix, iy - 150, { accent: true, w: 4 });
   s("line", { x1: 1180, y1: iy + 120, x2: 1500, y2: iy + 120, stroke: FAINT2, "stroke-width": 1.5 }, g);
-  const vs = T(g, 1340, P ? 462 : 460, "", { anchor: "middle", size: fs, op: 0.75 }), vs2 = P ? T(g, 1340, 504, "", { anchor: "middle", size: fs, op: 0.75 }) : null;
-  const st = { m: opts.mode || "side", xw: 10 }; const set = readout(row(F.ctrl), [["ail", "aileron"], ["rud", "rudder"], ["axis", "nose vs runway"], ["sink", "descent"]]);
+  const vs = T(g, 1340, P ? 448 : 460, "", { anchor: "middle", size: fs, op: 0.75 }), vs2 = P ? T(g, 1340, 508, "", { anchor: "middle", size: fs, op: 0.75 }) : null;
+  const st = { m: opts.mode || "side", xw: 10, ...saved }; const set = readout(row(F.ctrl), [["ail", "aileron"], ["rud", "rudder"], ["axis", "nose vs runway"], ["sink", "descent"]]);
   function upd() { const m = M[st.m], xw = st.xw; const dir = xw >= 0 ? 1 : -1, mag = Math.abs(xw); // + = wind from the right
     const crab = st.m === "crab" ? (Math.asin(Math.min(1, mag / 65)) * 180) / Math.PI * dir : 0; // 65 KIAS approach
 const bank = st.m === "side" ? dir * Math.min(20, 2 + mag * 1.0) : st.m === "fwd" ? (dir || 1) * 18 : 0;
@@ -46,5 +46,5 @@ const bank = st.m === "side" ? dir * Math.min(20, 2 + mag * 1.0) : st.m === "fwd
   const r2 = row(F.ctrl); // readout on its own row so its changing width never pushes the controls sideways
   chips(r2, [["crab", "Crab"], ["side", "Sideslip"], ["fwd", "Forward slip"]], st.m, (v) => { st.m = v; upd(); }, { label: "Technique" });
   slider(r2, { label: "Crosswind (− left / + right)", min: -15, max: 15, step: 1, value: st.xw, fmt: (v) => (v ? `${Math.abs(v)} kt ${v > 0 ? "R" : "L"}` : "calm"), oninput: (v) => { st.xw = v; upd(); } });
-  upd(); return { destroy() { F.destroy(); } };
+  upd(); return { snapshot: () => ({ ...st }), destroy() { F.destroy(); } };
 }

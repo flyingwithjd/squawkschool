@@ -1,14 +1,15 @@
-// GL6 lesson text · Stage 1 check. Structure: 14 CFR Part 141 App. B; ACS FAA-S-ACS-6C.
+// Original practice decisions. No test score is required to continue.
 export default {
   sections: [
-    { id: "what", label: "Stage Check · 14 CFR 141", title: "What a stage check is",
-      body: `<p>A Part 141 course is split into stages. At the end of each, a different instructor (often the chief instructor or a check instructor) confirms you met the stage objectives before you move on. <span class="src">14 CFR Part 141 App. B</span></p>\n<p>Stage 1 covers the airplane, its systems and limits, aerodynamics, airport operations, weight and balance and performance, plus basic rules for student pilots. The check usually has a knowledge test and an oral discussion.</p>`,
-      kdr: { k: "Everything in GL1–GL5 and the Stage 1 units.", d: "Explain it in your own words and apply it to a scenario.", r: "Knowing answers without knowing why.", codes: ["PA.I.F.K1", "PA.I.G.K1"] } },
-    { id: "how", label: "How to use this", title: "Practice test: timed written",
-      body: `<p><strong>Timed written.</strong> <a href="#/check/s1/written">Start the Stage 1 written</a>: 40 questions from every Stage 1 lesson and unit, 60 minutes. <strong>80% passes.</strong> There's no feedback until the end; then every miss is listed with its explanation and source, and fed into your review schedule.</p>
-<p><strong>Rate every answer.</strong> After each question, tap how sure you were. A miss you were Certain about becomes a blind spot right away, so the check shows where you are overconfident, not just what you missed.</p>
-<p><strong>Mixed questions.</strong> The next step mixes topics on purpose, the way an examiner connects them. Mixed practice feels harder than lesson-by-lesson practice, and that's what makes it stick.</p>
-<p class="note">Your school's syllabus sets the real format and who gives the check. Use this to find your weak spots first.</p>`,
-      kdr: { k: "Your blind spots.", d: "Score 80% or better on the timed written, then review every miss.", r: "Over-confidence: check the progress map for topics marked confident but wrong.", codes: ["PA.I.H.R4"] } },
+    { id: "what", label: "Stage 1 review · PHAK 10, 11", title: "There’s one more bag",
+      body: `<p>A friend arrives with a 30 lb bag. The day has warmed up since you checked performance. Start with the load sheet and decide how much of the bag could come along.</p>`,
+      viz: { type: "worked", opts: { example: "gl6/what" } },
+      body2: `<p>Even if the bag fits, what will the higher temperature do to your runway margin? <a href="#/lesson/gl5/wbgraph">Check weight and balance →</a></p>`,
+      kdr: {"k": "A change in load affects more than total weight.", "d": "Recalculate the weight, balance and runway margins.", "r": "Less fuel to carry more luggage can erase a reserve.", "codes": ["PA.I.F.K1", "PA.I.F.K2", "PA.I.F.R2"]} },
+    { id: "how", label: "One change · PHAK 11", title: "What if the wind changes?",
+      body: `<p>Now the wind shifts. The runway is long enough to lift off, but there are trees at the end. Compare the two distances on the sketch before deciding.</p>`,
+      viz: { type: "worked", opts: { example: "gl6/how" } },
+      body2: `<p>These invented distances are for practice. Use the actual handbook, technique and conditions when planning a flight. <a href="#/lesson/gl5/tochart">Read a takeoff chart →</a></p>`,
+      kdr: {"k": "Wind affects takeoff distance and obstacle clearance.", "d": "Identify the distance that matters for the trees.", "r": "A short ground roll can still leave too little climb margin.", "codes": ["PA.I.F.K2", "PA.I.F.R3"]} },
   ],
 };

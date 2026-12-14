@@ -282,7 +282,7 @@ function matchesCallsign(norm, callsign, allowAbbrev = true) {
     while (i+1<parts.length) {
       if (/^miles?$/.test(norm.words[i+2])) break;
       // A digit or phonetic letter continues a registration ("one seven
-      // to Sierra Papa"). A following request ends it ("575 for taxi").
+      // to Sierra Papa"). A following request ends it ("172 for taxi").
       if (["for","to"].includes(norm.words[i+1]) && (startsRadioPhrase(norm.words[i+1],norm.words[i+2]) ||
           !/^(?:\d+[a-z]{0,2}|[a-z]{1,2})$/.test(parts[i+2]))) break;
       const next = parts[i+1];

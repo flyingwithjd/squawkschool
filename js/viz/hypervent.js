@@ -1,14 +1,15 @@
-// Hypoxia vs hyperventilation (PHAK FAA-H-8083-25C ch 17): their symptoms overlap, so the situation decides what to do
+// Hypoxia vs hyperventilation (PHAK FAA-H-8083-25C ch 17): symptoms overlap. Protect against low oxygen
 // first. Drawn as two overlapping boxes (a square Venn). Static scene.
 import { chips, row } from "./base.js?v=840ed1d49f";
 import { pxScene, T, R, ACC, INK, GRAY, ACCF } from "./kit.js?v=840ed1d49f";
-const COL = [["Hypoxia only", ["blue lips, nails", "headache", "euphoria", "slow reactions", "drowsy"]],
-  ["Both", ["lightheaded", "tingling", "vision dims", "can pass out"]],
+// These examples do not diagnose either problem.
+const COL = [["Hypoxia", ["blue lips, nails", "headache", "euphoria", "slow reactions", "drowsy"]],
+  ["Can be either", ["lightheaded", "tingling", "vision dims", "can pass out"]],
   ["Hyperventilation", ["fast breathing", "hot and cold", "muscle spasms"]]];
 const SC = {
-  calm: { n: "Anxious, low altitude", on: [1, 2], cap: "3,000 ft, nervous, breathing fast", big: "Likely hyperventilation", t: "At low altitude, hypoxia is unlikely for a healthy pilot. Slow your breathing: talk aloud, or breathe into a paper bag. Recovery is usually quick." },
-  high: { n: "High, no oxygen", on: [0, 1], cap: "13,000 ft for an hour, no oxygen", big: "Suspect hypoxia", t: "Euphoria hides it. Use oxygen or descend now; then follow 91.211 and the AIM (oxygen above 10,000 ft by day, 5,000 ft at night)." },
-  oxy: { n: "On oxygen, symptoms", on: [0, 1, 2], cap: "Using oxygen, tingling and lightheaded", big: "Check oxygen first", t: "It could be either. The PHAK says to check the oxygen equipment and flow rate first, then slow your breathing." },
+  calm: { n: "Anxious, low altitude", on: [1, 2], cap: "3,000 ft, nervous, breathing fast", big: "Avoid assuming anxiety", t: "Speaking slowly can help control rapid breathing. Watch for other causes, including exhaust in the cabin. Get help for symptoms that persist or worsen." },
+  high: { n: "High, no oxygen", on: [0, 1], cap: "Cabin at 13,000 ft for one hour", big: "Suspect hypoxia", t: "Maintain control, use oxygen, descend to a safe altitude and get help. At 13,000 ft cabin pressure altitude the crew needed oxygen for the time beyond 30 minutes." },
+  oxy: { n: "On oxygen, symptoms", on: [0, 1, 2], cap: "Using oxygen, tingling and lightheaded", big: "Check oxygen first", t: "Maintain control. Select 100% oxygen if the system allows it and check delivery. Control breathing. Suspected hypoxia calls for a safe descent and prompt help." },
 };
 export function mount(host) {
   let sc = "calm";
@@ -20,7 +21,7 @@ export function mount(host) {
     const item = (x, y, str, lit, anchor) => T(g, x, y, str, { size: 14, mono: false, weight: 500, fill: lit ? INK : "rgba(242,241,236,.45)", anchor });
     const head = (x, y, str, lit, anchor) => T(g, x, y, str, { size: 12, weight: 700, fill: lit ? INK : GRAY, anchor });
     if (ph) {
-      // stacked bands: hypoxia box covers bands 1-2, hyperventilation box covers bands 2-3, the overlap is "Both"
+      // stacked bands: hypoxia box covers bands 1-2, hyperventilation box covers bands 2-3, the overlap is "Can be either"
       const y0 = top + 2, avail = H - y0 - 8, rows = [3, 2, 2], lh = 21, hb = rows.map((r) => 30 + r * lh), gap = (avail - hb.reduce((a, b) => a + b)) / 2;
       const ys = [y0, y0 + hb[0] + gap, y0 + hb[0] + hb[1] + 2 * gap];
       box(m, ys[0], W - 2 * m - 8, ys[1] + hb[1] - ys[0], hx); box(m + 8, ys[1] - 4, W - 2 * m - 8, ys[2] + hb[2] - ys[1] + 4, vx, "5 4");
@@ -34,7 +35,7 @@ export function mount(host) {
         head(x, y0 + 26, hd, lit, "middle"); items.forEach((t, j) => item(x, y0 + 54 + j * lh, t, lit, "middle")); });
     }
     S.F.caption(u.cap, u.big);
-    S.F.explain(`${u.t} Hypoxia is too little oxygen; hyperventilation is too much carbon dioxide breathed off, usually from stress. <span class="src">PHAK 17 · 14 CFR 91.211 · AIM 8-1-2</span>`);
+    S.F.explain(`${u.t} These symptoms can overlap. Both conditions can occur at the same time. <span class="src">PHAK 17 · 14 CFR 91.211 · AIM 8-1-3</span>`);
   }
   return { destroy() { S.F.destroy(); } };
 }

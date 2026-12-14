@@ -2,13 +2,15 @@
 // unique question ids, known topics, every question's section (page) tag, the syllabus coverage map and the pre-solo topic list. Exits 1 on any problem.
 import fs from "fs";
 const warns = []; const ow = console.warn, oe = console.error; console.warn = (...a) => warns.push(a.join(" ")); console.error = (...a) => warns.push(a.join(" "));
-const acs = JSON.parse(fs.readFileSync("/workspace/refs/acs_all.json", "utf8"));
+const fixture = JSON.parse(fs.readFileSync(new URL("./fixtures/acs-6c.json",import.meta.url),"utf8"));
+const acs = new Set(fixture.codes);
+const extra = process.env.ACS_FILE ? JSON.parse(fs.readFileSync(process.env.ACS_FILE,"utf8")) : null;
 const { LESSONS, QUESTIONS, TOPICS, ORDER, secKey } = await import("../data/index.js");
 console.warn = ow; console.error = oe;
 const G0 = (await import("../data/glossary.js")).default || {}; const nk = (k) => k.toLowerCase().replace(/[’']/g, "'").trim();
 const G = Object.fromEntries(Object.keys(G0).map((k) => [nk(k), 1])); const hasG = (k) => [k, k.replace(/s$/, ""), k.replace(/es$/, ""), k.replace(/ies$/, "y")].some((x) => G[x]);
 let bad = 0; const missingG = new Set(); const report = [];
-const chk = (c, where) => { if (!acs[c]) { console.log("BAD ACS", c, where); bad++; } };
+const chk = (c, where) => { if (!acs.has(c) || (extra && !extra[c])) { console.log("BAD ACS", c, where); bad++; } };
 for (const id of Object.keys(LESSONS)) {
   const L = LESSONS[id]; let t = null; try { t = (await import(`../data/text/${id}.js`)).default; } catch (e) { console.log("NO TEXT", id, e.message); }
   if (L.oral && L.oral.length) { console.log("ORAL ITEMS LEFT", id); bad++; }   // oral items were retired
@@ -29,9 +31,16 @@ for (const L of Object.values(LESSONS)) for (const q of L.questions || []) { if 
 // whose page the learner has opened, so a missing or wrong tag would hide a question or ask about an unread page.
 const secsOf = {}; const pages = async (lid) => { if (secsOf[lid]) return secsOf[lid]; let s = []; try { s = [...((await import(`../data/text/${lid}.js`)).default.sections || [])]; } catch {} try { s.push(...((await import(`../data/text/x/${lid}.js`)).default.sections || [])); } catch {} return (secsOf[lid] = new Set(s.map((x) => x.id))); };
 const pos = (lid) => { const k = ORDER.indexOf(lid); return k >= 0 ? k : ORDER.indexOf(LESSONS[lid]?.parent); };
+// A permanent question ID may predate the lesson where it is now first
+// practiced. A later teaching page must be available by the *assigned* unit.
+const { REVISIT } = await import("../data/path.js");
+const assigned = new Map(Object.entries(REVISIT).flatMap(([home, ids]) => ids.map(id => [id,home])));
 let nSec = 0; for (const q of Object.values(QUESTIONS)) { const k = secKey(q); if (!k) { console.log("NO SECTION", q.id); bad++; continue; }
   const [lid, sid] = k.split("/"); if (!LESSONS[lid] || !(await pages(lid)).has(sid)) { console.log("BAD SECTION", q.id, k); bad++; continue; }
-  if (lid !== q.lesson && !(pos(lid) <= pos(q.lesson))) { console.log("SECTION LATER THAN LESSON", q.id, k); bad++; continue; } nSec++; }
+  const home = assigned.get(q.id) || q.lesson;
+  if (pos(lid) < 0 || pos(home) < pos(lid)) { console.log("SECTION LATER THAN PRACTICE", q.id, k, home); bad++; continue; }
+  nSec++;
+}
 const { RETIRED } = await import("../data/index.js"); const RMAP = (await import("../data/retired.js")).default;
 const QS = (await import("../data/qsec.js")).default; for (const id of Object.keys(QS)) if (!QUESTIONS[id] && !RETIRED.has(id)) { console.log("STALE qsec.js ENTRY", id); bad++; }
 
@@ -45,10 +54,9 @@ console.log("section tags", nSec, "of", Object.keys(QUESTIONS).length);
 // Coverage: data/coverage.json must exist, be built from the current map, and every link must resolve to a real section.
 const cvPath = new URL("../data/coverage.json", import.meta.url);
 if (!fs.existsSync(cvPath)) { console.log("NO data/coverage.json (run node tools/build-coverage.mjs)"); bad++; }
-else { const cv = JSON.parse(fs.readFileSync(cvPath, "utf8")); const { COVERAGE } = await import("../data/coverage-src.js");
-  const nItems = Object.values(COVERAGE).reduce((a, l) => a + l.items.length, 0); const got = cv.lessons.reduce((a, l) => a + l.items.length, 0);
-  if (nItems !== got) { console.log("COVERAGE STALE", nItems, "items in map,", got, "in coverage.json"); bad++; }
-  for (const l of cv.lessons) for (const it of l.items) { if (it.status === "missing") { console.log("COVERAGE MISSING", l.lesson, it.item); bad++; }
+else { const cv = JSON.parse(fs.readFileSync(cvPath, "utf8")); const { buildCoverage } = await import("../data/coverage-src.js");
+  if (JSON.stringify(cv) !== JSON.stringify(await buildCoverage())) { console.log("COVERAGE STALE"); bad++; }
+  for (const l of cv.lessons) for (const it of l.items) { if (!it.item || !it.where?.length) { console.log("COVERAGE MISSING", l.lesson, it.item); bad++; }
     for (const w of it.where || []) { let t = null; try { t = (await import(`../data/text/${w.lesson}.js`)).default; } catch {}
       const secs = [...(t?.sections || [])]; try { secs.push(...((await import(`../data/text/x/${w.lesson}.js`)).default.sections || [])); } catch {}
       if (!secs.some((s) => s.id === w.sec)) { console.log("COVERAGE BAD LINK", l.lesson, it.item, w.lesson + "/" + w.sec); bad++; } } }

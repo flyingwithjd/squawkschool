@@ -19,7 +19,7 @@ try {
     await p.route("**/radio/audio/*.mp3",r=>r.abort());
     await p.addInitScript(({mode,history})=>{
       localStorage.setItem("sqs.access","1");
-      localStorage.setItem("sqs.radio.v1",JSON.stringify({situationHistory:history,mode,realism:mode==="learn"?"guided":"real",tail:"N575Y",inputMode:"ptt",light:true}));
+      localStorage.setItem("sqs.radio.v1",JSON.stringify({situationHistory:history,mode,realism:mode==="learn"?"guided":"real",tail:"N576Y",inputMode:"ptt",light:true}));
       speechSynthesis.speak=u=>{window.spoken=u.text;u.onstart?.();setTimeout(()=>u.onend?.(),10)};
     },{mode,history});
     await p.goto(home);
@@ -38,7 +38,7 @@ try {
       await p.click("#start-live");
       await p.waitForSelector("#fs-ptt-btn");
       assert.equal(await p.locator("#fs-hint-btn,#fs-call-help,#fs-continue-btn").count(),0);
-      await p.evaluate(()=>window.heard="Squawk Ground Skyhawk 575 Yankee with information Mike request taxi");
+      await p.evaluate(()=>window.heard="Squawk Ground Skyhawk 576 Yankee with information Mike request taxi");
       await p.locator("#fs-ptt-btn").click({delay:100});
       await p.waitForSelector(".rd-result");
       assert.match(await p.innerText(".rd-debrief-h"),/failed/i);
@@ -64,7 +64,7 @@ try {
       return r.top>=f.top-1 && r.bottom<=f.bottom+1 && r.left>=0 && r.right<=innerWidth+1 &&
         document.documentElement.scrollWidth<=innerWidth && document.querySelector(".fs-action-bar").getBoundingClientRect().bottom<=innerHeight+1;
     }),mode+" "+width+" "+locator);
-    await say("squat ground Skyhawk 575 Yankee with information Mike requesting taxi via Bravo");
+    await say("squat ground Skyhawk 576 Yankee with information Mike requesting taxi via Bravo");
     assert.match(await p.innerText(".fs-checklist"),/4 of 5 items heard[\s\S]*✗ Starting position \(FBO ramp\)/);
     await visible(btn);
     assert.equal(await help.isVisible(),guided);
@@ -73,12 +73,12 @@ try {
     assert.match(await help.innerText(),/FBO ramp.*callsign/);
     await visible(help.locator("p").first());
     if(process.env.RADIO_SHOTS)await p.screenshot({path:process.env.RADIO_SHOTS+"/hint"+width+".png"});
-    assert.match(await help.innerText(),/Squawk Ground, Skyhawk Five Seven Five Yankee, FBO ramp, with information Mike, request taxi/);
+    assert.match(await help.innerText(),/Squawk Ground, Skyhawk Five Seven Six Yankee, FBO ramp, with information Mike, request taxi/);
     await p.click("#hear-example");
     await p.waitForFunction(()=>/information Mike/i.test(window.spoken));
     assert.equal(await p.evaluate(()=>window.__rd.state.attempts.length),1);
     await p.click("#fs-edit-heard");
-    const draft="Squawk Ground Skyhawk 575 Yankee at the FBO ramp with information Mike request taxi";
+    const draft="Squawk Ground Skyhawk 576 Yankee at the FBO ramp with information Mike request taxi";
     await p.fill("#fs-type-in",draft);
     await btn.click();
     await btn.click();

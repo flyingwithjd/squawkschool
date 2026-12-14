@@ -13,7 +13,7 @@ const orig=Math.random;
 Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 try {
 for(let n=1;n<=36;n++){
-  const c=buildCallsign(["N831FW","N575Y","N82","N73001"][n%4],n%5?"Skyhawk":"November"),store={};
+  const c=buildCallsign(["N831FW","N576Y","N82","N73001"][n%4],n%5?"Skyhawk":"November"),store={};
   for(const m of [...MISSION_CATALOG,secondLeg,...situations,...situations.map(()=>drawSituation(store)),generateRandomMission("towered"),generateRandomMission("nontowered")]){
     const sel={field:n,tower:n},airport=createAirport(m.airportId,sel),weather=randomWeather(m.airportId,airport);
     const run=runwayPlan(airport.id,sel).scenario(m.build(c,weather,"guided",{intents:n%2?["tng","full"]:[],unable:n%3===0}));

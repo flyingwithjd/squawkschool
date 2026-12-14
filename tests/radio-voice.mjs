@@ -21,7 +21,7 @@ try {
    const final=location.search.includes("rw02");
    const downwind=location.search.includes("rw23");
    const practice=tower||occupied||spacing||final||downwind||departure;
-   localStorage.setItem("sqs.radio.v1",JSON.stringify({mode:busy?"practice":"learn",tail:location.search.includes("clipped")?"N172SP":practice?"N575Y":"N831FW",runways:{field:downwind?23:final?2:spacing?34:(occupied||departure)?11:30,tower:location.search.includes("rw12")?12:30},inputMode:"ptt",light:true}));
+   localStorage.setItem("sqs.radio.v1",JSON.stringify({mode:busy?"practice":"learn",tail:location.search.includes("clipped")?"N172SP":practice?"N576Y":"N831FW",runways:{field:downwind?23:final?2:spacing?34:(occupied||departure)?11:30,tower:location.search.includes("rw12")?12:30},inputMode:"ptt",light:true}));
    if(busy) speechSynthesis.speak=u=>{u.onstart?.();if(u.text.trim()) window.lastVoice=u};
    if(practice) speechSynthesis.speak=u=>{u.onstart?.();setTimeout(()=>u.onend?.(),10)};
  });
@@ -75,7 +75,7 @@ try {
  await p.click(".fs-interpret summary");
  assert.equal(await p.innerText(".fs-interpret p"),clipped.replace("Sierra Pop","Sierra Papa"));
  await p.goto("http://127.0.0.1:8765/radio/?flight=sqf-pattern-first&rw23");
- const rawLeg="Squawk Field traffic Skyhawk 575 Yankee right down one for runway 23 Squawk Field";
+ const rawLeg="Squawk Field traffic Skyhawk 576 Yankee right down one for runway 23 Squawk Field";
  const interpretedLeg=rawLeg.replace("down one","downwind");
  await say(rawLeg);
  assert.match(await p.innerText(".fs-fb"),/Excellent · 100%/);
@@ -91,7 +91,7 @@ try {
  await p.click("#fs-edit-heard");
  assert.equal(await p.inputValue("#fs-type-in"),interpretedLeg.replace("23","32"));
  await p.goto("http://127.0.0.1:8765/radio/?flight=sqf-pattern-first&rw02");
- const fieldName="squac field traffic Skyhawk 575 Yankee right down when Runway 2 at 1,000 ft squawkfield";
+ const fieldName="squac field traffic Skyhawk 576 Yankee right down when Runway 2 at 1,000 ft squawkfield";
  await say(fieldName);
  assert.match(await p.innerText(".fs-fb"),/Excellent · 100%/);
  assert.equal(await p.innerText(".fs-heard p"),fieldName);
@@ -103,7 +103,7 @@ try {
    await p.click("#fs-continue-btn");
    await p.click(".fs-taxi-btn");
    if(await p.isVisible("#fs-skip-anim"))await p.click("#fs-skip-anim");
-   await say("squawk field traffic skyhawk five seven five yankee "+text+" squawk field");
+   await say("squawk field traffic skyhawk five seven six yankee "+text+" squawk field");
    assert.match(await p.innerText(".fs-fb"),/Excellent · 100%/,text);
  }
  assert.deepEqual(await p.evaluate(()=>window.__rd.state.attempts.at(-1).checks.map(c=>c.ok)),Array(6).fill(true));
@@ -115,7 +115,7 @@ try {
  await pattern.locator("summary").click();
  await pattern.locator(".rd-answer").filter({hasText:"You're on final for Runway 2."}).first().click();
  for(const opening of ["squawkfield","Scofield"]){
-   const raw=opening+" traffic Skyhawk 575 Yankee final Runway to full stop squawkfield";
+   const raw=opening+" traffic Skyhawk 576 Yankee final Runway to full stop squawkfield";
    await say(raw);
    assert.match(await p.innerText(".fs-fb"),/Excellent · 100%/);
    assert.equal(await p.innerText(".fs-heard p"),raw);
@@ -132,7 +132,7 @@ try {
  }
  await openCall("radio-depart");
  await p.waitForSelector("#fs-ptt-btn");
- const departing="squawkfield traffic Skyhawk 75 Yankee taking Runway 114 departure to the southeast Scofield";
+ const departing="squawkfield traffic Skyhawk 76 Yankee taking Runway 114 departure to the southeast Scofield";
  await say(departing);
  assert.equal(await p.innerText(".fs-heard p"),departing);
  assert.match(await p.innerText(".fs-fb"),/Good call · 92%/);
@@ -144,19 +144,19 @@ try {
  assert.equal(await p.locator("#fs-continue-btn").count(),0);
  await openCall("radio-spacing");
  await p.waitForSelector("#fs-ptt-btn");
- await say("squawkfield traffic Skyhawk 75 Yankee extending right down when Runway 34 to follow squawk field");
+ await say("squawkfield traffic Skyhawk 76 Yankee extending right down when Runway 34 to follow squawk field");
  assert.match(await p.innerText(".fs-fb"),/Good call · 92%/);
  assert.deepEqual(await p.evaluate(()=>window.__rd.state.attempts.at(-1).checks.map(c=>c.ok)),Array(6).fill(true));
  await openCall("radio-occupied");
  await p.waitForSelector("#fs-ptt-btn");
- await say("going around Skyhawk 575 Yankee");
+ await say("going around Skyhawk 576 Yankee");
  assert.match(await p.innerText(".fs-fb"),/Good call · 92%/);
  assert.match(await p.innerText(".fs-fb"),/Nearby airports/);
  await p.click("#fs-continue-btn");
  assert.equal(await p.locator(".rd-stat b").first().innerText(),"92%");
  await p.click("#restart-top");
  await p.waitForSelector("#fs-ptt-btn");
- await say("Squawk Field traffic Skyhawk 575 Yankee going around runway 11 Squawk Field");
+ await say("Squawk Field traffic Skyhawk 576 Yankee going around runway 11 Squawk Field");
  assert.match(await p.innerText(".fs-fb"),/Excellent · 100%/);
  assert.doesNotMatch(await p.innerText(".fs-fb"),/each digit/);
  assert.equal(await p.evaluate(()=>window.__rd.state.attempts.at(-1).score),100);
@@ -164,15 +164,15 @@ try {
  assert.equal(await p.locator(".rd-stat b").first().innerText(),"100%");
  await openCall("radio-continue");
  await p.waitForSelector("#fs-ptt-btn");
- await say("continuing Runway 30 right Skyhawk 575 Yankee");
+ await say("continuing Runway 30 right Skyhawk 576 Yankee");
  await p.waitForFunction(()=>window.__rd.step.id==="continue-2");
- await say("clear DeLand Runway 30 right Skyhawk 575 Yankee");
+ await say("clear DeLand Runway 30 right Skyhawk 576 Yankee");
  assert.match(await p.innerText(".fs-fb"),/Excellent/);
  await p.click(".fs-interpret summary");
  assert.match(await p.innerText(".fs-fb"),/cleared to land/i);
  await openCall("radio-continue&rw12");
  await p.waitForSelector("#fs-ptt-btn");
- await say("continue Runway one to write Skyhawk 575 Yankee");
+ await say("continue Runway one to write Skyhawk 576 Yankee");
  await p.waitForFunction(()=>window.__rd.step.id==="continue-2");
  assert.equal(await p.evaluate(()=>window.__rd.state.attempts[0].score),100);
  await openCall("sqf-busy-saturday");

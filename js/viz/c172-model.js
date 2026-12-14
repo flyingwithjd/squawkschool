@@ -2,8 +2,8 @@ import { buildPitot } from "./pitot3d.js?v=840ed1d49f";
 import { dressSkyhawk,packExterior } from "./skyhawk-skin.js?v=840ed1d49f";
 // Feet, +X forward, +Y up and +Z starboard. Surface landmarks are shared
 // by the lesson overlays, radio fleet and cockpit's external inspection view.
-// Sourced: span 36 ft 1 in, length 27 ft 2 in, height 8 ft 11 in, horizontal tail span 11 ft 4 in, wheelbase 65 in,
-// prop 76 in 2-blade fixed pitch, prop ground clearance 11.25 in, 4 seats (Textron 172S spec / 172S Information Manual / AOPA).
+// Overall dimensions from Textron’s published Skyhawk specifications. The mesh,
+// linkages and clearances are illustrative. See data/c172s-facts-source.md.
 export const FT_SPAN = 36 + 1 / 12, FT_LEN = 27 + 2 / 12, FT_H = 8 + 11 / 12;
 export function buildPlane(THREE, opts = {}) {
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, w) => a + (b - a) * w;
@@ -203,7 +203,27 @@ export function buildPlane(THREE, opts = {}) {
   if(opts.exteriorOnly){
     const joints=new Set([body,pspin,steer,...WHEELS,tpv,...Object.values(pivots).flat().map(p=>p.pv)]);
     packExterior(THREE,root,parts,joints,opts.freeze);
-    return {root,parts:{},meshes:[],pose:opts.freeze?()=>{}:pose,PROP_Y};
+    const result={root,parts:{},meshes:[],pose:opts.freeze?()=>{}:pose,PROP_Y};
+    if(opts.focusControls && !opts.freeze){
+      // Flight Lab keeps the same low draw count as Radio. Reuse the
+      // packed line buffers under each hinge for its optional focus wire.
+      const names=new Map([[tpv,"trimtab"]]);
+      for(const key of ["flaps","ailerons","elevator","rudder"])
+        for(const {pv} of pivots[key])names.set(pv,key);
+      root.traverse(o=>{
+        if(!o.isMesh&&!o.isLineSegments)return;
+        const name=names.get(o.parent)||"fixed";
+        const part=result.parts[name]??={subs:[]};
+        if(o.isMesh){
+          o.userData.part=name;
+          result.meshes.push(o);
+        }else{
+          result.ink=o.material;
+          if(name!=="fixed")part.subs.push({obj:o.parent,segs:o.geometry.attributes.position.array});
+        }
+      });
+    }
+    return result;
   }
   return { root, parts, meshes, pose, PROP_Y, noseWheel: [XN, 14 / 24, 0], surf, sec };
 }

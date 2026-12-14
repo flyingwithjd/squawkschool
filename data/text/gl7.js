@@ -24,6 +24,7 @@ export default {
     { id: "cloud", label: "Clouds and ceilings · PHAK 12", title: "Cloud types and ceilings",
       body: `<p>Low clouds (stratus, stratocumulus, nimbostratus) sit near the surface. Middle clouds form around 6,500–20,000 ft AGL (altostratus, altocumulus) and may hold icing. High clouds, above 20,000 ft, are ice crystals (cirrus, cirrostratus, cirrocumulus). Towering cumulus and cumulonimbus grow through all of them. <span class="src">PHAK 12</span></p>
 <p>A [[ceiling]] is the lowest layer reported broken (5/8–7/8) or overcast (8/8), or the vertical visibility into an obscuration. Ice pellets mean an inversion with freezing rain above; [[virga]] is rain that evaporates before reaching the ground. <span class="src">PHAK 12</span></p>`,
+      viz: { type: "worked", opts: { example: "gl7/cloud" } },
       kdr: { k: "Cloud families, ceiling definition, precipitation types.", d: "Name the cloud you see and what it implies.", r: "Embedded thunderstorms hidden in other cloud.", codes: ["PA.I.C.K3f", "PA.I.C.K3d"] } },
     { id: "front", label: "Air masses and fronts · PHAK 12", title: "Fronts: where two air masses meet",
       body: `<p>An air mass takes on the temperature and moisture of its source region (polar or tropical, continental or maritime). A [[front]] is the boundary between two, named by whether the advancing air is warmer or colder: warm, cold, stationary or occluded. A front always means a change in weather and a wind shift. Pick a front and walk through it. <span class="src">PHAK 12</span></p>`,
@@ -39,10 +40,9 @@ export default {
       body2: `<p>Every thunderstorm is a hazard, and you can't see which hazards one holds: turbulence with drafts that can exceed 3,000 fpm, hail, lightning, icing, wind shear, tornadoes, low ceilings and altimeter errors. Circle severe storms by at least 20 NM. A [[squall line]] is the single most intense weather hazard to aircraft. <span class="src">PHAK 12</span></p>
 <p>Expect structural icing whenever the temperature is near 0 °C and visible moisture is present. Clear ice can build very fast between 0 and −15 °C. Flight into known icing conditions is prohibited in the C172S. <span class="src">PHAK 12; POH 2</span></p>`,
       kdr: { k: "Thunderstorm ingredients, life cycle and hazards; icing conditions.", d: "Plan around storms with a 20 NM margin, or wait.", r: "Thinking a gap or a dark area under a storm is safe to fly through.", codes: ["PA.I.C.K3h", "PA.I.C.K3i", "PA.I.C.R1c"] } },
-    { id: "scn", label: "Scenarios · ACS", title: "Scenarios: what would you do?",
-      body: `<p>Two made-up situations, each with two decisions. Pick what you would do, then read why. There's often more than one safe answer; the card shows the best one and the reasons. <span class="src">FAA-S-ACS-6C · PHAK 2</span></p>`,
+    { id: "scn", label: "Flight decisions", title: "Read the sky before you go",
+      body: `<p>Use the shape of the clouds and the wind to decide if your plan still works.</p>`,
       viz: { type: "scenario", opts: { set: "gl7" } },
-      body2: `<p>Talk each one through out loud, then ask your CFI to run a version at your own airport, with your airplane's POH numbers.</p>`,
       kdr: { k: "Weather theory decisions: cold fronts and mountain wave.", d: "Predict the weather a front or ridge will bring.", r: "Fronts and terrain-driven turbulence.", codes: ["PA.I.C.R1", "PA.I.D.R3"] } },
   ],
 };

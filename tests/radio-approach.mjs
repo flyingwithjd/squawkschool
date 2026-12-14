@@ -11,7 +11,7 @@ try {
   await p.route("**/radio/audio/*.mp3",r=>r.abort());
   await p.addInitScript(()=>{
     localStorage.setItem("sqs.access","1");
-    localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N575Y",inputMode:"type",runways:{field:21,tower:11}}));
+    localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N576Y",inputMode:"type",runways:{field:21,tower:11}}));
     const busy=location.search.includes("sqf-busy-saturday");
     speechSynthesis.speak=u=>{u.onstart?.();if(!busy || !u.text.trim())setTimeout(()=>u.onend?.(),100)};
   });
@@ -40,7 +40,7 @@ try {
     });
     assert.ok(offset<=2,text+" vertical offset "+offset);
   }
-  await send("cleared to land Runway 11 right Skyhawk 575 Yankee");
+  await send("cleared to land Runway 11 right Skyhawk 576 Yankee");
   await p.waitForFunction(()=>window.__rd.state.attempts.at(-1)?.passed===false);
   assert.equal(await p.evaluate(()=>window.__rd.state.nodeId),"final_2mi");
   // The clearance can play while the visual is still on final.
@@ -49,7 +49,7 @@ try {
     if(/cleared to land/i.test(u.text))window.tower=u;
     else setTimeout(()=>u.onend?.(),30);
   }});
-  await send("continuing Runway 11 right Skyhawk 575 Yankee");
+  await send("continuing Runway 11 right Skyhawk 576 Yankee");
   await p.waitForFunction(()=>window.__rd.scene.getState().animProgress>.18);
   const during=await p.evaluate(()=>{
     const {scene,state}=window.__rd;

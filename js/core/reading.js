@@ -1,7 +1,7 @@
 // Study guide: maps the FAA source tags on every question and lesson ("PHAK Ch 7", "AFH 9", "AIM 4-3-6", "14 CFR 91.205",
 // "C172S POH Sec 5") to a readable chapter title and an official FAA / eCFR link. Nothing here touches progress (ppg.v1).
 import { STAGES, MODULES } from "../../data/course.js?v=840ed1d49f";
-import { LESSONS, QUESTIONS, TOPICS, lessonItems } from "../../data/index.js?v=840ed1d49f";
+import { LESSONS, QUESTIONS, TOPICS, lessonItems, secKey } from "../../data/index.js?v=840ed1d49f";
 import { blindList } from "./progress.js?v=840ed1d49f";
 import { get } from "./srs.js?v=840ed1d49f";
 
@@ -11,31 +11,109 @@ const PHAK_S = ["", "chapter-1-introduction-flying", "chapter-2-aeronautical-dec
 const AFH_T = ["", "Introduction to Flight Training", "Ground Operations", "Basic Flight Maneuvers", "Energy Management: Mastering Altitude and Airspeed Control", "Maintaining Aircraft Control: Upset Prevention and Recovery Training", "Takeoffs and Departure Climbs", "Ground Reference Maneuvers", "Airport Traffic Patterns", "Approaches and Landings", "Performance Maneuvers", "Night Operations", "Transition to Complex Airplanes", "Transition to Multiengine Airplanes", "Transition to Tailwheel Airplanes", "Transition to Turbopropeller-Powered Airplanes", "Transition to Jet-Powered Airplanes", "Transition to Light Sport Airplanes (LSA)", "Emergency Procedures"];
 const AIM_T = ["", "Air Navigation", "Aeronautical Lighting and Other Airport Visual Aids", "Airspace", "Air Traffic Control", "Air Traffic Procedures", "Emergency Procedures", "Safety of Flight", "Medical Facts for Pilots"];
 const POH_T = { 1: "General", 2: "Limitations", 3: "Emergency Procedures", 4: "Normal Procedures", 5: "Performance", 6: "Weight and Balance", 7: "Systems Description", 8: "Handling and Service" };
-export const BOOKS = { PHAK: "Pilot's Handbook of Aeronautical Knowledge", AFH: "Airplane Flying Handbook", AWH: "Aviation Weather Handbook", AIM: "Aeronautical Information Manual", CFR: "14 CFR (eCFR)", ACS: "Private Pilot ACS", POH: "Your airplane's POH" };
-const ORDER = ["PHAK", "AFH", "AWH", "AIM", "CFR", "ACS", "POH"];
+export const BOOKS = { PHAK: "Pilot's Handbook of Aeronautical Knowledge", AFH: "Airplane Flying Handbook", AWH: "Aviation Weather Handbook", AIM: "Aeronautical Information Manual", CFR: "Code of Federal Regulations", IFH:"Instrument Flying Handbook", RMH:"Risk Management Handbook", FAA:"FAA guides and circulars", ACS: "Private Pilot ACS", POH: "Your airplane's POH", Health: "Health and first aid" };
+const ORDER = ["PHAK", "AFH", "IFH", "AWH", "RMH", "AIM", "CFR","FAA", "ACS", "POH", "Health"];
 const afhUrl = (n) => `${FAA}/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/${String(n + 1).padStart(2, "0")}_afh_ch${n}.pdf`;
 
-// One source tag -> a list of entries { id, book, ord, chapter, title, url }. Unknown tags (NTSB, AC, Glossary...) give nothing.
+const references = [
+  [/\bAC 90-48E\b/i, "ac9048e", "AC 90-48E", "Pilots’ role in collision avoidance", "1041368"],
+  [/\bFAA Order 1320\.46D\b/i, "acsys", "FAA Order 1320.46D", "Advisory circular numbering", "documentlibrary/media/order/faa_order_1320.46d.pdf#page=10"],
+  [/\bAC 61-65\b/i, "ac6165", "AC 61-65", "Current pilot and instructor certification circular", "regulations_policies/advisory_circulars/index.cfm/go/document.current/documentNumber/61-65"],
+  [/PHAK Glossary/i, "phak-glossary", "PHAK", "Handbook glossary", "regulations_policies/handbooks_manuals/aviation/phak"],
+  [/FAA CAMI, Introduction/i, "cami-phys", "FAA CAMI", "Introduction to Aviation Physiology", "sites/faa.gov/files/2022-11/Intro_Aviation_Physiology.pdf"],
+  [/^FAA Runway Safety$/i, "runways", "Runway safety", "Avoiding runway incursions", "airports/runway_safety"],
+  [/\b(?:Chart User|Charting Notice|Chart Guide)/i, "charts", "Chart guide", "Aeronautical Chart Users’ Guide", "air_traffic/flight_info/aeronav/Digital_Products/aero_guide/"],
+  [/Hot Spots?/i, "hotspots", "Runway safety", "Airport hot spots", "airports/runway_safety/hotspots"],
+  [/\b(?:P\/CG|Pilot\/Controller Glossary)/i, "pcg", "P/CG", "Pilot/Controller Glossary", "air_traffic/publications/atpubs/pcg_html/index.html"],
+  [/FAA Seaplane Handbook 2/i, "sea2", "Seaplane 2", "Seaplane components", "sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/seaplane_handbook/faa-h-8083-23-2.pdf#page=5"],
+  [/FAA NOTAM program/i, "notam", "NOTAMs", "Flight notices and restrictions", "pilots/safety/notams_tfr"],
+  [/Flight Service|JO 7210\.887/i, "fss", "Flight Service", "Briefings and flight information", "about/office_org/headquarters_offices/ato/service_units/systemops/fs"],
+  [/FAA CAMI .*Basic Survival Training/i, "cami", "FAA CAMI", "Survival training", "pilots/training/airman_education/survival_training"],
+  [/\bAC 90-66C\b/i, "ac9066", "AC 90-66C", "Non-Towered Airport Flight Operations", "1041885"],
+  [/\bAC 00-46F\b/i, "ac0046", "AC 00-46F", "Aviation Safety Reporting Program", "1039459"],
+  [/\bAC 91-74B\b/i, "ac9174", "AC 91-74B", "Pilot Guide to Flight in Icing Conditions", "1028388"],
+  [/\bAC 61-107B\b/i, "ac61107", "AC 61-107B", "High altitude operations", "1020859"],
+  [/\bAC 60-22\b/i, "ac6022", "AC 60-22", "Aeronautical Decision Making", "regulations_policies/advisory_circulars/index.cfm/go/document.current/documentnumber/60-22"],
+  [/150\/5340-1M\b/i, "markings", "AC 150/5340-1M", "Airport markings", "airports/resources/advisory_circulars/index.cfm/go/document.current/documentNumber/150_5340-1"],
+  [/150\/5340-18H\b/i, "signs", "AC 150/5340-18H", "Airport sign systems", "documentLibrary/media/Advisory_Circular/AC-150-5340-18H-Airport-Signs.pdf"]
+];
+const ifhTitles = {5:"Flight Instruments",6:"Attitude Instrument Flying",7:"Basic Instrument Maneuvers",11:"Emergency Operations"};
+const ifhURL = FAA+"/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf";
+const weatherURL = FAA+"/regulationspolicies/handbooksmanuals/aviation/faa-h-8083-28b-aviation-weather-handbook";
+const riskURL = FAA+"/regulationspolicies/handbooksmanuals/risk-management-handbook-faa-h-8083-2a";
+// Physical page numbers from the chapter openings in editions 15B and 28B.
+// Check these when changing editions. A browser without PDF anchors still
+// receives the entire document and the visible chapter number.
+const ifhStart = {5:96,6:134,7:162,11:326};
+const weatherStart = {3:24,24:285,25:343,26:368,27:402,28:470};
+const weatherPDF = FAA+"/sites/faa.gov/files/FAA-H-8083-28B.pdf";
+const ecfr = "https://www.ecfr.gov/current/title-";
+
+// A question may cite more than one work. Repeated references to the same
+// chapter in a single source line count once towards recommended reading.
 export function parseSrc(str) {
-  const out = [], s = String(str || "");
-  const nums = (t) => (t.match(/\d+/g) || []).map(Number);
-  for (const m of s.matchAll(/\b(PHAK|AFH)\s*(?:Ch\.?\s*)?(\d+(?:\s*(?:,|&|and)\s*\d+)*)/g))
-    for (const n of nums(m[2])) { const T = m[1] === "PHAK" ? PHAK_T : AFH_T; if (n < 1 || n >= T.length) continue;
-      out.push({ id: m[1].toLowerCase() + n, book: m[1], ord: n, chapter: `${m[1]} Ch ${n}`, title: T[n], url: m[1] === "PHAK" ? `${FAA}/regulationspolicies/handbooksmanuals/aviation/phak/${PHAK_S[n]}` : afhUrl(n) }); }
-  for (const m of s.matchAll(/\bAWH\s*(?:Ch\.?\s*)?(\d+)/g)) out.push({ id: "awh" + m[1], book: "AWH", ord: +m[1], chapter: `AWH Ch ${m[1]}`, title: "Aviation Weather Handbook", url: `${FAA}/sites/faa.gov/files/FAA-H-8083-28B.pdf` });
-  for (const m of s.matchAll(/\bAIM\s*(\d)-(\d+)/g)) { const c = +m[1], sc = +m[2]; if (c < 1 || c > 8) continue;
-    out.push({ id: `aim${c}-${sc}`, book: "AIM", ord: c * 100 + sc, chapter: `AIM ${c}-${sc}`, title: `Chapter ${c}, ${AIM_T[c]} · Section ${sc}`, url: `${FAA}/air_traffic/publications/atpubs/aim_html/chap${c}_section_${sc}.html` }); }
-  const cfr = s.match(/14 CFR\s*([^·;]*)/); if (cfr) for (const m of cfr[1].matchAll(/\b(\d{1,3})\.(\d{1,4})\b/g)) out.push({ id: `cfr${m[1]}.${m[2]}`, book: "CFR", ord: +m[1] * 10000 + +m[2], chapter: `14 CFR ${m[1]}.${m[2]}`, title: "Federal Aviation Regulations", url: `https://www.ecfr.gov/current/title-14/section-${m[1]}.${m[2]}` });
-  if (/\bACS\b|FAA-S-ACS/.test(s)) out.push({ id: "acs", book: "ACS", ord: 0, chapter: "Private Pilot ACS", title: "Airman Certification Standards (FAA-S-ACS-6C)", url: `${FAA}/training_testing/testing/acs/private_airplane_acs_6.pdf` });
-  const poh = s.match(/POH\s*(?:Sec\.?\s*)?(\d+(?:\s*(?:,|&|and)\s*\d+)*)/); if (poh || /POH/.test(s)) out.push({ id: "poh", book: "POH", ord: 0, chapter: "Your airplane's POH", title: "Check the sections your airplane's POH covers", url: null, secs: poh ? nums(poh[1]) : [] });
-  return out;
+  const out = new Map();
+  const add = (id,book,ord,chapter,title,url,secs) => out.set(id,{id,book,ord,chapter,title,url,secs});
+  const s = String(str || "").replace(/^(61|91)\./,"14 CFR $1.").replace(/Risk Management Handbook/gi,"RMH").replace(/Instrument Flying Handbook/gi,"IFH")
+    .replace(/\b(PHAK|IFH|AWH|AFH|RMH)\s*\(FAA-H-[^)]+\)/gi,"$1")
+    .replace(/FAA-H-8083-15B\b/gi,"IFH").replace(/FAA-H-8083-28B\b/gi,"AWH");
+  const nums = t => (t.match(/\d+/g) || []).map(Number);
+  for (const m of s.matchAll(/\b(PHAK|AFH|AWH|IFH|RMH)\s*(?:(?:ch(?:apter)?s?\.?|Fig\.?)\s*)?(\d+(?:\s*(?:,|&|and|–)\s*\d+)*)/gi)) {
+    const book = m[1].toUpperCase();
+    for (const n of nums(m[2])) {
+      const titles = {PHAK:PHAK_T,AFH:AFH_T,IFH:ifhTitles}[book];
+      if (!n || (Array.isArray(titles) && !titles[n])) continue;
+      const url = book==="PHAK" ? `${FAA}/regulationspolicies/handbooksmanuals/aviation/phak/${PHAK_S[n]}` :
+        book==="AFH" ? afhUrl(n) : book==="IFH" ? ifhURL+(ifhStart[n] ? "#page="+ifhStart[n] : "") :
+        book==="RMH" ? riskURL : weatherStart[n] ? weatherPDF+"#page="+weatherStart[n] : weatherURL;
+      add(book.toLowerCase()+n,book,n,book+" Ch "+n,titles?.[n] || BOOKS[book],url);
+    }
+  }
+  for (const [book,url] of [["IFH",ifhURL],["RMH",riskURL],["AWH",weatherURL],["AFH",FAA+"/regulations_policies/handbooks_manuals/aviation/airplane_handbook"]]) {
+    if (new RegExp("\\b"+book+"\\b","i").test(s) && ![...out.values()].some(r=>r.book===book)) add(book.toLowerCase(),book,0,book,BOOKS[book],url);
+  }
+  for (const m of s.matchAll(/\bAIM\s*(\d)-(\d+)/gi)) {
+    const c = +m[1], sc = +m[2];
+    if (c<1 || c>8) continue;
+    add(`aim${c}-${sc}`,"AIM",c*100+sc,`AIM ${c}-${sc}`,`Chapter ${c}, ${AIM_T[c]} · Section ${sc}`,`${FAA}/air_traffic/publications/aim_html/chap${c}_section_${sc}.html`);
+  }
+  if (/\bAIM\b/.test(s) && !/P\/CG|Pilot\/Controller Glossary/i.test(s) && ![...out.values()].some(r=>r.book==="AIM")) {
+    const n = s.match(/AIM Ch\s*(\d+)/i)?.[1];
+    add("aim"+(n || ""),"AIM",n ? +n*100 : 0,n ? "AIM Ch "+n : "AIM",AIM_T[n] || BOOKS.AIM,n ? FAA+"/air_traffic/publications/aim_html/chap"+n+"_section_1.html" : FAA+"/air_traffic/publications/atpubs/aim_html/");
+  }
+  for (const m of s.matchAll(/\b(14|47|49) CFR\s*(?:Parts?\s*)?[§\s]*(\d{1,3}(?:\.\d+)?(?:\([a-z0-9]+\))*(?:\s*(?:,|&|and)\s*§?\s*\d{1,3}(?:\.\d+)?(?:\([a-z0-9]+\))*)*)/gi)) {
+    const title = m[1];
+    for (const section of m[2].replace(/\([^)]*\)/g,"").match(/\d+(?:\.\d+)?/g)) {
+      const [part,num] = section.split(".");
+      const region = num ? "section-" : "part-";
+      const chapter = title+" CFR "+(num ? "" : "Part ")+section;
+      const subtitle = title==="49" ? "NTSB reporting and notification" : title==="47" ? "FCC aviation services" : "Federal Aviation Regulations";
+      add("cfr"+(title==="14" ? "" : title+"-")+section,"CFR",+part*10000+Number(num || 0),chapter,subtitle,ecfr+title+"/"+region+section);
+    }
+  }
+  if (/CDC heat stroke/i.test(s)) add("heat","Health",3,"CDC","Heat-related illnesses and first aid","https://www.cdc.gov/niosh/heat-stress/about/illnesses.html");
+  if (/FAA Fatigue in Aviation/i.test(s)) add("tired","Health",4,"FAA","Fatigue in Aviation","https://www.faa.gov/pilots/safety/pilotsafetybrochures/media/fatigue_aviation.pdf");
+  if (/FDA pulse oximeters/i.test(s)) add("pulse","Health",1,"FDA","Pulse Oximeter Basics","https://www.fda.gov/consumers/consumer-updates/pulse-oximeter-basics");
+  if (/ANZCOR 9\.2\.8/i.test(s)) add("breathing","Health",2,"First aid","Rapid breathing and rebreathing risk","https://www.anzcor.org/home/first-aid/guideline-9-2-8-first-aid-management-of-rapid-breathing-including-panic-attack");
+  if (/^eCFR$/i.test(s)) add("ecfr","CFR",0,"eCFR","Electronic Code of Federal Regulations",ecfr+"14");
+  for (const [match,id,chapter,title,dest] of references) {
+    if (!match.test(s)) continue;
+    const url = /^\d+$/.test(dest) ? FAA+"/regulations_policies/advisory_circulars/index.cfm/go/document.information/documentID/"+dest : FAA+"/"+dest;
+    add(id,"FAA",references.findIndex(row=>row[1]===id),chapter,title,url);
+  }
+  if (/\bACS\b|FAA-S-ACS/.test(s)) add("acs","ACS",0,"Private Pilot ACS","Airman Certification Standards (FAA-S-ACS-6C)",FAA+"/training_testing/testing/acs/private_airplane_acs_6.pdf");
+  const poh = s.match(/POH\s*(?:Sec(?:tion)?s?\.?\s*)?(\d+(?:\s*(?:,|&|and)\s*\d+)*)/i);
+  if (/\bPOH\b/.test(s)) add("poh","POH",0,"Your airplane's POH","Check the applicable handbook",null,poh ? nums(poh[1]) : []);
+  return [...out.values()];
 }
+
+
 const lessonLabel = (lid) => (LESSONS[lid] && LESSONS[lid].code) || lid;
 // Merge entries into a map: id -> { ...entry, weakCount, count, lessons:Set, sampleTopics:Set, secs:Set }
 function add(map, e, lid, weak, topic) {
   let r = map.get(e.id); if (!r) { r = { ...e, weakCount: 0, count: 0, lessons: new Set(), sampleTopics: new Set(), secs: new Set() }; map.set(e.id, r); }
   r.count++; if (weak) r.weakCount++; if (lid) r.lessons.add(lessonLabel(lid)); if (topic) r.sampleTopics.add(topic); (e.secs || []).forEach((n) => r.secs.add(n)); }
-const fin = (r) => ({ id: r.id, book: r.book, ord: r.ord, chapter: r.chapter, title: r.title, url: r.url, count: r.count, weakCount: r.weakCount, lessons: [...r.lessons], sampleTopics: [...r.sampleTopics].slice(0, 3), secs: [...r.secs].sort((a, b) => a - b) });
+const fin = (r) => ({ id: r.id, page:r.page, book: r.book, ord: r.ord, chapter: r.chapter, title: r.title, url: r.url, count: r.count, weakCount: r.weakCount, lessons: [...r.lessons], sampleTopics: [...r.sampleTopics].slice(0, 3), secs: [...r.secs].sort((a, b) => a - b) });
 const cmp = (a, b) => ORDER.indexOf(a.book) - ORDER.indexOf(b.book) || a.ord - b.ord;
 const pohTitle = (r) => (r.secs.length ? "Sections " + r.secs.map((n) => (POH_T[n] ? `${n} (${POH_T[n]})` : n)).join(", ") : "Look up the matching section");
 
@@ -44,7 +122,12 @@ const pohTitle = (r) => (r.secs.length ? "Sections " + r.secs.map((n) => (POH_T[
 export function recommendedReading() {
   const map = new Map(); const ids = new Set(blindList());
   for (const id of Object.keys(QUESTIONS)) { if (ids.has(id)) continue; const it = get(id); const l = it && it.h && it.h[it.h.length - 1]; if (l && l.ok && (l.c === "guess" || l.c === "unsure")) ids.add(id); }
-  for (const id of ids) { const q = QUESTIONS[id]; if (!q) continue; for (const e of parseSrc(q.src)) add(map, e, q.lesson, true, TOPICS[q.t] && TOPICS[q.t].title); }
+  for (const id of ids) { const q = QUESTIONS[id]; if (!q) continue; for (const e of parseSrc(q.src)) {
+    const page = secKey(q);
+    add(map, e, page?.split("/")[0] || q.lesson, true, TOPICS[q.t]?.title);
+    const r = map.get(e.id);
+    if (!r.page && page) r.page = page;
+  } }
   return [...map.values()].map((r) => { const o = fin(r); if (o.book === "POH") o.title = pohTitle(r); return o; }).sort((a, b) => b.weakCount - a.weakCount || cmp(a, b));
 }
 function tally(lids, { weak = false } = {}) { const map = new Map();
@@ -57,7 +140,7 @@ const named = (r) => { const o = fin(r); if (o.book === "POH") o.title = pohTitl
 const LR = {};
 export function lessonReading(lid) { if (LR[lid]) return LR[lid];
   const all = [...tally([lid]).values()].map(named); const poh = all.find((r) => r.book === "POH");
-  const main = all.filter((r) => ["PHAK", "AFH", "AWH", "AIM", "CFR"].includes(r.book)).sort((a, b) => b.count - a.count || cmp(a, b)).slice(0, 4).sort(cmp);
+  const main = all.filter((r) => r.book !== "ACS" && r.book !== "POH").sort((a, b) => b.count - a.count || cmp(a, b)).slice(0, 4).sort(cmp);
   return (LR[lid] = { main, poh: poh || null });
 }
 // Reading list for a whole stage: every unit taught in it (including module units), most-used sources first, in book order.

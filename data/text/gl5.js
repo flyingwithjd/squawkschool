@@ -2,20 +2,27 @@
 export default {
   sections: [
     { id: "terms", label: "Weight & balance terms · PHAK 10", title: "Weight, arm, moment",
-      body: `<p>Every item in the airplane has a <strong>weight</strong> and an <strong>arm</strong>, its distance in inches from the [[datum]]. Multiply them and you get its [[moment]]. Add up the weights and the moments, divide, and you have the [[center of gravity]]. <span class="src">PHAK 10</span></p>
-<p>In the 172S the datum is the lower front face of the firewall, so every arm is a positive number of inches aft of it. <span class="src">POH 2</span></p>
-<ul><li><strong>Standard empty weight</strong>: airframe, engine, fixed equipment, unusable fuel and full oil.</li><li><strong>Basic empty weight</strong>: standard empty plus installed optional equipment. Your airplane's actual figure is in its weight and balance record.</li><li><strong>Useful load</strong>: everything you add (people, baggage, usable fuel). Maximum weight minus basic empty weight.</li></ul>
+      body: `<p>Move a 15 lb bag from the front of the airplane to the back. The weight stays the same. What happens to the balance?</p>
+<p>The <strong>[[datum]]</strong> is an imaginary vertical plane chosen by the manufacturer. The <strong>arm</strong> measures horizontal distance from it. Multiply weight by arm to find the <strong>[[moment]]</strong>. Divide the total moment by total weight to find the airplane’s [[center of gravity]]. <span class="src">PHAK 10</span></p>
+<p>In this 172S the datum is at the lower front face of the firewall. Aft arms are positive and forward arms are negative. The sliders illustrate distance and weight. Use the airplane’s actual loading stations and limits when planning a flight. <span class="src">POH 2</span></p>
+`,
+      viz: { type: "arm", after: "p:nth-of-type(2)" },
+      body2: `<ul><li><strong>Standard empty weight</strong>: airframe, engine, fixed equipment, unusable fuel and full oil.</li><li><strong>Basic empty weight</strong>: standard empty plus installed optional equipment. Your airplane's actual figure is in its weight and balance record.</li><li><strong>Useful load</strong>: everything you add (people, baggage, usable fuel). Maximum weight minus basic empty weight.</li></ul>
 <p>Standard weights: gasoline 6 lb per gallon, oil 7.5 lb per gallon. Use actual weights when you have them. <span class="src">PHAK 10</span></p>`,
       kdr: { k: "Datum, arm, moment, CG; empty weight terms; useful load.", d: "Find your airplane's actual empty weight and moment in its records.", r: "Using a sample airplane's numbers instead of your own.", codes: ["PA.I.F.K2f"] } },
     { id: "calc", label: "Computing CG · POH 6", title: "Computing CG and plotting the envelope",
-      body: `<p>Load the airplane below. The point is your takeoff weight and CG; slide the fuel burned to see where you will land. The envelope comes from the POH limits: forward 35.0 in at 1,950 lb or less, sloping to 41.0 in at 2,550 lb; aft 47.3 in at all weights. <span class="src">POH 2</span></p>`,
+      body: `<p>You’re just inside the limits when someone arrives with another 20 lb bag. Select <strong>Extra bag</strong>. Can you fix the load without cutting fuel? Then try <strong>Utility</strong>. A point inside the dashed line is only part of the check.</p>`,
       viz: { type: "wb" },
-      body2: `<p>Seat arms in the POH sample are 37 in for the front seats (they slide from 34 to 46) and 73 in for the rear. Baggage area A is at 95 in, area B at 123 in, and fuel at 48 in. <span class="src">POH 6</span></p>`,
+      body2: `<p><strong>Follow one load.</strong> Select Sample and open the worksheet. Ramp weight is 2,558 lb. Allow 8 lb for start, taxi and runup to get 2,550 lb at takeoff. Multiply the takeoff moment index by 1,000 before dividing by weight. The worksheet shows 112.826. Divide 112,826 lb-in by 2,550 lb to get <strong>44.25 inches</strong> aft of the datum. Select Fuel burn to see the CG move forward as you use fuel behind it. <span class="src">C172S POH 6</span></p>
+<p>Our 172S example uses arms of 37 in in front (adjustable from 34 to 46) and 73 in in back. Baggage A is at 95 in, B at 123 in and fuel at 48 in. Use the actual loading positions when they differ. <span class="src">C172S POH 6</span></p>
+<h3>Read the two envelopes</h3><p>Both forward limits start 35 in aft of the datum at 1,950 lb or less. Follow the sloping boundary up as weight increases.</p>
+<ul><li><strong>Normal</strong> reaches 41 in at 2,550 lb. The aft limit stays at 47.3 in. Maximum ramp weight is 2,558 lb. Both takeoff and landing are limited to 2,550 lb. Baggage limits are 120 lb in A, 50 lb in B and 120 lb combined.</li><li><strong>Utility</strong> reaches 37.5 in at 2,200 lb. The aft limit stays at 40.5 in. Maximum ramp weight is 2,208 lb. Both takeoff and landing are limited to 2,200 lb. Leave the rear seat and both baggage areas empty.</li></ul><span class="src">C172S POH 2</span>`,
       kdr: { k: "How to compute weight, moment and CG and read the envelope.", d: "Compute W&B before every flight, including the landing CG.", r: "Mental math and 'it's always fine' with full seats and baggage.", codes: ["PA.I.F.S1"] } },
     { id: "shift", label: "Moving weight · PHAK 10", title: "Move weight, move CG",
       body: `<p>When you move weight inside the airplane, total weight stays the same but the moment changes. A proportion gives the shift directly: <strong>weight moved ÷ total weight = CG change ÷ distance moved</strong>. <span class="src">PHAK 10</span></p>
 <p>Example: in an 8,000 lb airplane, moving 100 lb back 120 in moves the CG 1.5 in aft. Adding weight works the same way, using the new total weight and the distance from the old CG.</p>
 <p>Loading problems are usually fixed by moving baggage or a passenger, or by carrying less fuel.</p>`,
+      viz: { type: "worked", opts: { example: "gl5/shift" } },
       kdr: { k: "Weight-shift and weight-change formulas.", d: "Correct an out-of-CG loading.", r: "Fixing weight by burning fuel you will need.", codes: ["PA.I.F.S1"] } },
     { id: "effects", label: "Effects of loading · PHAK 10", title: "Effects of weight and CG on performance",
       body: `<p>An overloaded airplane may not leave the ground, and if it does it may handle unexpectedly. The PHAK lists higher takeoff speed, a longer takeoff run, a lower rate and angle of climb, a lower maximum altitude, shorter range, lower cruise speed, reduced maneuverability, a higher stall speed, a higher approach and landing speed and a longer landing roll. <span class="src">PHAK 10</span></p>
@@ -33,10 +40,9 @@ export default {
       body2: `<p>Tables assume the technique in the POH, a new airplane, and a paved, level, dry runway. Slope, wet grass, soft ground, a tired engine or a late rotation all add distance that the chart does not show. Many instructors teach a personal margin on top of the book number. <span class="src">PHAK 11 · ACS PA.I.F.R3</span></p>
 <p><strong>14 CFR 91.103, preflight action</strong>: before every flight you must become familiar with all available information, including runway lengths at the airports you'll use and takeoff and landing distance data. For a flight not in the vicinity of an airport, that also includes weather reports and forecasts, fuel requirements, alternatives if the flight can't be completed as planned, and known ATC traffic delays. <span class="src">14 CFR 91.103</span></p>`,
       kdr: { k: "Using performance tables and their notes.", d: "Compute takeoff and landing distance for the conditions.", r: "Differences between calculated and actual performance.", codes: ["PA.I.F.S2", "PA.I.F.R3"] } },
-    { id: "scn", label: "Scenarios · ACS", title: "Scenarios: what would you do?",
-      body: `<p>Three made-up situations, each with two decisions. Pick what you would do, then read why. There's often more than one safe answer; the card shows the best one and the reasons. <span class="src">FAA-S-ACS-6C · PHAK 2</span></p>`,
+    { id: "scn", label: "Flight decisions", title: "Will the numbers work today?",
+      body: `<p>A heavier load, a hot afternoon and a grass runway each change the calculation.</p>`,
       viz: { type: "scenario", opts: { set: "gl5" } },
-      body2: `<p>Talk each one through out loud, then ask your CFI to run a version at your own airport, with your airplane's POH numbers.</p>`,
       kdr: { k: "Weight, balance and performance decisions.", d: "Stay within weight and CG; correct performance for altitude, temperature and surface.", r: "Calculated versus actual performance.", codes: ["PA.I.F.R1", "PA.I.F.R2", "PA.I.F.R3", "PA.IV.C.R1"] } },
   ],
 };

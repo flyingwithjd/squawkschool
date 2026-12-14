@@ -1,9 +1,9 @@
 // Question-flow data rules: the in-place ppg.v1 migration from an old save (and an old export), readiness weights,
 // 12-hour scheduling of misses and correct guesses, blind-spot clearing, and practice-ahead.  Usage: node tests/qflow-data.mjs
 import { createRequire } from "module";
-const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/";
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--disable-gpu", "--renderer-process-limit=1"] });
+const { chromium } = createRequire(import.meta.url)("playwright-core");
+const BASE = process.env.BASE || "http://127.0.0.1:8765/";
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--disable-gpu", "--renderer-process-limit=1"] });
 const fails = []; const ok = (c, m) => { if (!c) fails.push(m); else console.log("  ok", m); };
 const D = 864e5, NOW = Date.now();
 const it = (h, x = {}) => ({ ef: 2.5, reps: 1, ivl: 1, due: NOW + D, lapses: 0, n: h.length, ok: h.filter((e) => e.ok).length, last: h.length ? h[h.length - 1].t : 0, h, ...x });

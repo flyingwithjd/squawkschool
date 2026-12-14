@@ -1,5 +1,7 @@
+import { GOLD, IVORY, selectedInk, previewInk } from "./wire-palette.js?v=840ed1d49f";
+import { partButtons } from "./part-preview.js?v=840ed1d49f";
 // The propeller as a rotating wing, on a 3D two-blade propeller (planeStage) that turns slowly while on screen, with the
-// chosen blade station (hub, mid, tip) lit as a white band on one blade; under the controls, one big blade section at that
+// chosen blade station (hub, mid, tip) lit as a gold band on one blade; under the controls, one big blade section at that
 // station: blade speed + airspeed make the relative wind, and the angle of attack is the arc between it and the chord. Fixed pitch: airspeed and throttle
 // set the RPM. Constant speed: the governor changes the blade angle to hold the RPM set with the prop control, and the
 // throttle sets manifold pressure. A "No twist" toggle shows why blades are twisted.
@@ -35,9 +37,9 @@ function blurTex(THREE) { const N = 256, cv = document.createElement("canvas"); 
     const edge = Math.min(1, (1 - r) / 0.05) * Math.min(1, (r - F0) / 0.08); const k = (j * N + i) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = 225; im.data[k + 3] = Math.round(255 * Math.min(0.6, a) * edge * (0.55 + 0.45 * r)); }
   cx.putImageData(im, 0, 0); const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; return tx; }
 // the airplane's own propeller (c172-model.js) in the standard ink look: its blades turn via pose({ prop }) and are lit in
-// the accent; the three station bands are thin white overlays on one blade; the governor's pitch change turns each blade
+// the accent; the three station bands are movable overlays on one blade; the governor's pitch change turns each blade
 // about its own axis.
-function propModel(THREE) { const P = buildPlane(THREE), blades = [], bands = [], band = new THREE.MeshBasicMaterial({ color: 0xf2f1ec });
+function propModel(THREE) { const P = buildPlane(THREE), blades = [], bands = [], band = new THREE.MeshBasicMaterial({ color: GOLD });
   P.parts.propeller.subs.forEach((sb) => { let bl = false; sb.obj.traverse((o) => { if (o.isMesh && o.userData.tag === "blade") bl = true; }); if (bl) blades.push({ pg: sb.obj, vars: { tw: new THREE.Group(), fl: new THREE.Group() } }); });
   const hub = blades[0].pg.parent;
   // station r (ft) on the model's blade: chord lerp(0.42, 0.26), blade angle atan(5 / 2 pi r), 0.15 ft ahead of the hub plane
@@ -71,11 +73,18 @@ export function mount(host) {
   // station numbers ride on the blade: projected each frame next to the lit band
   const lab = s("svg", { class: "full lab3d", role: "img" }, F.stage); let lg = s("g", {}, lab);
   const wp = new THREE.Vector3();
+  let preview = null;
   function labels() { const r = F.stage.getBoundingClientRect(); lab.setAttribute("viewBox", `0 0 ${r.width} ${r.height}`); lg.remove(); lg = s("g", {}, lab);
-    M3.bands.forEach((m, i) => { if (i !== stn) return; m.updateWorldMatrix(true, false); m.geometry.boundingSphere || m.geometry.computeBoundingSphere(); wp.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrixWorld); const q = S.project([wp.x, wp.y, wp.z], false), c0 = S.project([PX, PY, 0], false);
+    M3.bands.forEach((m, i) => { if (!m.visible) return; m.updateWorldMatrix(true, false); m.geometry.boundingSphere || m.geometry.computeBoundingSphere(); wp.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrixWorld); const q = S.project([wp.x, wp.y, wp.z], false), c0 = S.project([PX, PY, 0], false);
       const dx = q.x - c0.x, dy = q.y - c0.y, n = Math.hypot(dx, dy) || 1, ox = (-dy / n) * 22, oy = (dx / n) * 22;
-      const tx = T(lg, q.x + ox, q.y + oy + 4, ["hub", "mid", "tip"][i], { size: 12, anchor: "middle", fill: "#ffffff", weight: 700 }); tx.setAttribute("stroke", "#000"); tx.setAttribute("stroke-width", "3"); tx.setAttribute("paint-order", "stroke"); }); }
-  const showBand = () => { M3.bands.forEach((m, i) => { m.visible = i === stn; }); S.kick(); };
+      const tx = T(lg, q.x + ox, q.y + oy + 4, ["hub", "mid", "tip"][i], { size: 12, anchor: "middle", fill: preview===null ? selectedInk : previewInk, weight: 700 }); tx.setAttribute("stroke", "#000"); tx.setAttribute("stroke-width", "3"); tx.setAttribute("paint-order", "stroke"); }); }
+  // Move only the cut marker on hover. Keep the selected cross section,
+  // RPM and camera still until the student chooses a new station.
+  function showBand() {
+    M3.bands[0].material.color.setHex(preview===null ? GOLD : IVORY);
+    M3.bands.forEach((m,i)=>{ m.visible = i === (preview ?? stn); });
+    S.kick();
+  }
   // the blade section + gauges: their own SVG strip under the controls, drawn in screen pixels
   const strip = h("div", { class: "vstrip" }); F.stage.after(strip);
   const svgEl = s("svg", { class: "full", role: "img" }, strip); s("defs", {}, svgEl).innerHTML = `<marker id="pkahg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${GRAY}"/></marker><marker id="pkahw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${INK}"/></marker>`;
@@ -86,6 +95,12 @@ export function mount(host) {
   const r0 = row(F.ctrl, "Prop"); chips(r0, [["fixed", "Fixed pitch"], ["cs", "Constant speed"]], mode, (k) => { mode = k || "fixed"; glide(mode === "cs" ? -28 : -54, mode === "cs" ? 18 : 14); r4.classList.toggle("off", mode !== "cs"); rs.input.disabled = mode !== "cs"; b75 = targetB(); rpmCS = set; upd(); }, { label: "Prop" });
   const r1 = row(F.ctrl, "Blade"); chips(r1, [["tw", "Twisted"], ["flat", "No twist"]], "tw", (k) => { twist = k !== "flat"; glide(twist ? -54 : -40, twist ? 14 : 26); upd(); }, { label: "Blade" });
   const r5 = row(F.ctrl, "Station"); chips(r5, [["0", "Hub"], ["1", "Mid"], ["2", "Tip"]], String(stn), (k) => { if (k == null) return; stn = +k; showBand(); redraw(); }, { label: "Blade station" });
+  const previews = new AbortController();
+  partButtons(r5, b=>[Number(b.dataset.v)], keys=>{
+    preview = keys[0] ?? null;
+    showBand();
+  }, previews.signal);
+  F.on(()=>previews.abort());
   const r2 = row(F.ctrl, "Fly"); const sv = slider(r2, { label: "Airspeed", min: 0, max: 150, value: v, fmt: (x) => x + " KIAS", oninput: (x) => { v = x; pre.set(null); upd(); } });
   const st = slider(r2, { label: "Throttle", min: 0, max: 100, value: thr * 100, fmt: (x) => (x >= 100 ? "Full" : x <= 0 ? "Idle" : x + "%"), oninput: (x) => { thr = x / 100; pre.set(null); upd(); } });
   const r3 = row(F.ctrl, "Try"); const pre = chips(r3, [["static", "Static"], ["climb", "Climb"], ["cruise", "Cruise"], ["dive", "Dive"]], "static", (k) => {
@@ -120,8 +135,8 @@ export function mount(host) {
     const cb = Math.cos(be * D), sb = Math.sin(be * D), f2 = (n) => n.toFixed(1), rot = (el, x, y, a) => el.setAttribute("transform", `rotate(${f2(a)} ${f2(x)} ${f2(y)})`);
     T(g, x0, top + 8, ["Near the hub", "Mid-blade", "Near the tip"][stn], { size: 13, weight: 600 });
     T(g, x0, top + 25, `blade angle ${Math.round(be)}°`, { size: 11.5, fill: GRAY });
-    T(g, x0 + pw, top + 8, `angle of attack ${Math.round(aoa)}°`, { size: 13, weight: 600, anchor: "end", fill: col });
-    if (bad) T(g, x0 + pw, top + 25, aoa < 0 ? "negative: no useful thrust" : "very high: may stall", { size: 11.5, anchor: "end", fill: COL.red });
+    T(g, x0 + pw, top + 8, `${pw<330 ? "AOA" : "angle of attack"} ${Math.round(aoa)}°`, { size: 13, weight: 600, anchor: "end", fill: col });
+    if (bad) T(g, x0 + pw, top + 25, pw<340 ? (aoa<0 ? "negative" : "stall risk") : (aoa<0 ? "negative, little thrust" : "very high, may stall"), { size: 11.5, anchor: "end", fill: COL.red });
     L(g, x0, le[1], x0 + pw, le[1], { stroke: DIM, w: 1, dash: "3 5" }); T(g, x0, le[1] + 32, "plane of rotation", { size: 11, fill: DIM });
     // the velocity triangle: blade speed (left), airspeed (up), and the relative wind that results, pointing at the blade
     const qx = le[0] - u * k, qy = le[1] - va * k, hyp = Math.hypot(u, va) * k, ah = va * k; let rw = null;
@@ -156,8 +171,8 @@ export function mount(host) {
       lt.setAttribute("stroke", "#0A0A0B"); lt.setAttribute("stroke-width", "4"); lt.setAttribute("paint-order", "stroke"); }
     // one line on what the station shows
     const by = Math.max(le[1] + 56, le[1] + sb * c + 38), spread = Math.max(...stall) - Math.min(...stall);
-    const l1 = !twist ? "No twist: the same blade angle at every station." : ["Slowest part of the blade: steepest blade angle.", "Middle speed: middle blade angle.", "Fastest part of the blade: flattest blade angle."][stn];
-    const l2 = twist && spread < 7 && Math.max(...stall) <= 15 ? "Twist keeps the angle of attack about the same." : !twist && Math.min(...stall) < 0 ? "So the hub meets the air at a negative angle." : "";
+    const l1 = !twist ? "Same blade angle along the blade." : ["Slowest here. Steepest blade angle.", "Middle speed and blade angle.", "Fastest here. Flattest blade angle."][stn];
+    const l2 = twist && spread < 7 && Math.max(...stall) <= 15 ? "Twist helps keep AOA similar." : !twist && Math.min(...stall) < 0 ? "Near the hub, AOA is negative." : "";
     T(g, x0, by, l1, { size: 13, fill: INK, mono: false }); if (l2) T(g, x0, by + 18, l2, { size: 12, fill: GRAY, mono: false });
     T(g, x0, by + (l2 ? 36 : 18), "angles illustrative", { size: 11, fill: DIM });
     const sH = by + (l2 ? 36 : 18) + 4 - top;
@@ -166,14 +181,14 @@ export function mount(host) {
     const tach = (x, y, r) => dial(g, x, y, r, { min: 0, max: 3500, arcs: [[2100, 2500, "green"]], reds: [2700], ticks: [0, 500, 1000, 1500, 2000, 2500, 3000, 3500], nums: [[1000, "10"], [2000, "20"], [3000, "30"]], title: "RPM ×100", focus: true, value: rpm, fmt: (x2) => String(Math.round(x2 / 10) * 10) });
     const mp = (x, y, r) => dial(g, x, y, r, { min: 10, max: 35, ticks: [10, 15, 20, 25, 30, 35], nums: [[15, "15"], [25, "25"]], title: "MAN PRESS", sub: "in. Hg", value: 12 + thr * 16 });
     const note = (x, y, anchor) => { if (cs) T(g, x, y, gov, { size: 11, anchor, fill: Math.abs(tilt) > 0.15 ? ACC : GRAY });
-      else T(g, x, y, rpm > 2700 ? "Over the red line" : "Tach = power", { size: 12, anchor, fill: rpm > 2700 ? COL.red : INK, weight: 600 }); };
+      else T(g, x, y, rpm > 2700 ? "Above redline" : "Fixed pitch", { size: 12, anchor, fill: rpm > 2700 ? COL.red : INK, weight: 600 }); };
     let Hh;
     if (wide) { const gx0 = W - pad - gcw, gxc = gx0 + gcw / 2; L(g, gx0, top + 4, gx0, top + sH, { stroke: "rgba(242,241,236,.07)", w: 1 });
       if (cs) { const r = 56, y1 = top + r + 2; tach(gxc, y1, r); mp(gxc, y1 + 2 * r + 16, r); Hh = y1 + 3 * r + 34; note(gxc, Hh - 8, "middle"); Hh = Math.max(Hh, top + sH + 10); }
       else { const r = Math.min(64, gcw / 2 - 8), y1 = top + 8 + r; tach(gxc, y1, r); note(gxc, y1 + r + 26, "middle"); Hh = Math.max(top + sH + 10, y1 + r + 40); } }
     else { const iy0 = top + sH + 14, r = 56, gy = iy0 + r + 6; L(g, pad, iy0 - 4, W - pad, iy0 - 4, { stroke: "rgba(242,241,236,.08)", w: 1 });
       if (cs) { tach(pad + r + 2, gy, r); mp(W - pad - r - 2, gy, r); Hh = gy + r + 32; note(W / 2, Hh - 10, "middle"); }
-      else { tach(pad + r + 2, gy, r); const tx = pad + 2 * r + 20; note(tx, gy - 4, "start"); ["fixed pitch: RPM follows", "throttle and airspeed"].forEach((s2, j) => T(g, tx, gy + 14 + j * 15, s2, { size: 11, fill: GRAY })); Hh = gy + r + 12; } }
+      else { tach(pad + r + 2, gy, r); const tx = pad + 2 * r + 20; note(tx, gy - 4, "start"); (W < 350 ? ["RPM varies with", "throttle and", "airspeed."] : ["RPM varies with", "throttle and airspeed."]).forEach((s2, j) => T(g, tx, gy + 14 + j * 15, s2, { size: 11, fill: GRAY })); Hh = gy + r + 12; } }
     let cap;
     const neg = Math.min(...stall);
     if (!twist && neg < 0) cap = ["No twist", "Same blade angle everywhere: the hub has a negative angle of attack while the tip works hard."];
@@ -187,7 +202,7 @@ export function mount(host) {
     F.caption(cap[0], cap[1]);
     return Hh;
   }
-  F.explain(`<p>Pick a station: the white band on the highlighted blade shows where the section below is cut. A propeller blade is a wing turning in a circle, so it meets the air from two motions at once: forward with the airplane (airspeed) and around the hub (blade speed). Together they make the relative wind, and the angle of attack is the angle between it and the blade's chord. The tip travels much farther each turn than the hub, so the blade is twisted to a flatter angle there; that keeps the angle of attack about the same from hub to tip. On a fixed-pitch prop, more airspeed tilts the relative wind and shrinks the angle of attack, so the prop speeds up: that's why RPM rises in a dive. A constant-speed prop changes the blade angle instead, to hold the RPM you set. The spin is slowed way down. Your airplane's POH gives the static RPM range.</p>`);
+  F.explain(`<p>Pick a station. The gold band on the blade marks the cross section shown in the diagram. A propeller blade is a wing turning in a circle, so it meets the air from two motions at once: forward with the airplane (airspeed) and around the hub (blade speed). Together they make the relative wind, and the angle of attack is the angle between it and the blade's chord. The tip travels much farther each turn than the hub, so the blade is twisted to a flatter angle there; that keeps the angle of attack about the same from hub to tip. On a fixed-pitch prop, more airspeed tilts the relative wind and shrinks the angle of attack, so the prop speeds up: that's why RPM rises in a dive. A constant-speed prop changes the blade angle instead, to hold the RPM you set. The spin is slowed way down. Your airplane's POH gives the static RPM range.</p>`);
   showBand(); band(); upd();
   return { destroy: () => { A.stop(); S.destroy(); F.destroy(); } };
 }

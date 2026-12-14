@@ -13,8 +13,8 @@ const mq = window.matchMedia("(max-width: 600px)");
 export function mount(host) { let inst = build(host, mq.matches); const sw = () => { inst.destroy(); host.replaceChildren(); inst = build(host, mq.matches); };
   mq.addEventListener("change", sw); return { destroy() { mq.removeEventListener("change", sw); inst.destroy(); } }; }
 function build(host, P) {
-  const F = frame(host, { cls: "capin", corners: { tl: P ? "Short-field" : "Short-field distance · 2,550 lb", tr: "POH Sec 5" } });
-  const VW = P ? 560 : 1600, TOP = P ? 48 : 0, VH = P ? 420 : 900; if (P) F.stage.style.aspectRatio = `${VW} / ${VH + TOP}`; const el = svg(F.stage, `0 ${-TOP} ${VW} ${VH + TOP}`); const g = s("g", {}, el);
+  const F = frame(host, { heading:true, cls: "capin", corners: { tl: P ? "Short-field" : "Short-field distance · 2,550 lb", tr: "POH Sec 5" } });
+  const VW = P ? 560 : 1600, TOP = P ? 24 : 0, VH = P ? 420 : 900; if (P) F.stage.style.aspectRatio = `${VW} / ${VH + TOP}`; const el = svg(F.stage, `0 ${-TOP} ${VW} ${VH + TOP}`); const g = s("g", {}, el);
   const RX = P ? 40 : 120, RY = P ? 272 : 680, H = P ? 230 : 360, SC = (P ? 480 : 1400) / 5000, fs = P ? 19 : 17; const X = (ft) => RX + ft * SC;
   const rwy = s("rect", { x: RX, y: RY, height: 26, fill: "none", stroke: "#F2F1EC", "stroke-width": 2, opacity: 0.7 }, g);
   const roll = s("line", { y1: RY + 13, y2: RY + 13, stroke: ACC, "stroke-width": 8, filter: "url(#gw)", "stroke-linecap": "round" }, g);

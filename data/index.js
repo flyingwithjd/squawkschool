@@ -1,5 +1,5 @@
 // Gathers every lesson/module file into lookup tables used by the learning engine.
-import { STAGES, MODULES } from "./course.js?v=840ed1d49f";
+import { STAGES, MODULES, MISSIONS } from "./course.js?v=840ed1d49f";
 import gl1 from "./lessons/gl1.js?v=840ed1d49f"; import gl2 from "./lessons/gl2.js?v=840ed1d49f"; import gl3 from "./lessons/gl3.js?v=840ed1d49f"; import gl4 from "./lessons/gl4.js?v=840ed1d49f"; import gl5 from "./lessons/gl5.js?v=840ed1d49f"; import gl6 from "./lessons/gl6.js?v=840ed1d49f";
 import fl1 from "./lessons/fl1.js?v=840ed1d49f"; import fl2 from "./lessons/fl2.js?v=840ed1d49f"; import fl3 from "./lessons/fl3.js?v=840ed1d49f"; import fl4 from "./lessons/fl4.js?v=840ed1d49f"; import fl5 from "./lessons/fl5.js?v=840ed1d49f"; import fl6 from "./lessons/fl6.js?v=840ed1d49f"; import fl7 from "./lessons/fl7.js?v=840ed1d49f"; import fl9 from "./lessons/fl9.js?v=840ed1d49f"; import fl11 from "./lessons/fl11.js?v=840ed1d49f"; import fl10 from "./lessons/fl10.js?v=840ed1d49f"; import fl8 from "./lessons/fl8.js?v=840ed1d49f";
 import gl7 from "./lessons/gl7.js?v=840ed1d49f"; import gl8 from "./lessons/gl8.js?v=840ed1d49f"; import gl9 from "./lessons/gl9.js?v=840ed1d49f"; import gl10 from "./lessons/gl10.js?v=840ed1d49f"; import gl11 from "./lessons/gl11.js?v=840ed1d49f"; import gl12 from "./lessons/gl12.js?v=840ed1d49f";
@@ -10,8 +10,8 @@ import x1 from "./lessons/x/gl1.js?v=840ed1d49f"; import x2 from "./lessons/x/gl
 import c1 from "./lessons/c/gl1.js?v=840ed1d49f"; import c2 from "./lessons/c/gl2.js?v=840ed1d49f"; import c3 from "./lessons/c/gl3.js?v=840ed1d49f"; import c4 from "./lessons/c/gl4.js?v=840ed1d49f"; import c5 from "./lessons/c/gl5.js?v=840ed1d49f"; import c7 from "./lessons/c/gl7.js?v=840ed1d49f"; import c8 from "./lessons/c/gl8.js?v=840ed1d49f"; import c9 from "./lessons/c/gl9.js?v=840ed1d49f"; import c10 from "./lessons/c/gl10.js?v=840ed1d49f"; import c11 from "./lessons/c/gl11.js?v=840ed1d49f"; import c13 from "./lessons/c/gl13.js?v=840ed1d49f"; import c14 from "./lessons/c/gl14.js?v=840ed1d49f"; import c15 from "./lessons/c/gl15.js?v=840ed1d49f"; import c16 from "./lessons/c/gl16.js?v=840ed1d49f"; import c17 from "./lessons/c/gl17.js?v=840ed1d49f";
 import airport from "./modules/airport.js?v=840ed1d49f"; import wind from "./modules/wind.js?v=840ed1d49f"; import radio from "./modules/radio.js?v=840ed1d49f"; import regs from "./modules/regs.js?v=840ed1d49f";
 import emerg from "./modules/emerg.js?v=840ed1d49f"; import adm from "./modules/adm.js?v=840ed1d49f"; import flows from "./modules/flows.js?v=840ed1d49f"; import mnemo from "./modules/mnemo.js?v=840ed1d49f"; import vspeeds from "./modules/vspeeds.js?v=840ed1d49f";
-// Questions written from the retired oral items, and the page (section) every question comes from.
-import oralmc from "./lessons/oralmc.js?v=840ed1d49f"; import fill from "./lessons/fill.js?v=840ed1d49f"; import QSEC from "./qsec.js?v=840ed1d49f"; import RETIRED_MAP from "./retired.js?v=840ed1d49f"; import RULES from "./lessons/rules.js?v=840ed1d49f"; import P2 from "./lessons/p2.js?v=840ed1d49f"; import FIGQ from "./lessons/figq.js?v=840ed1d49f"; import P3 from "./lessons/p3.js?v=840ed1d49f";
+// Additional multiple-choice questions, and the page (section) every question comes from.
+import applied from "./lessons/applied.js?v=840ed1d49f"; import fill from "./lessons/fill.js?v=840ed1d49f"; import QSEC from "./qsec.js?v=840ed1d49f"; import RETIRED_MAP from "./retired.js?v=840ed1d49f"; import RULES from "./lessons/rules.js?v=840ed1d49f"; import P2 from "./lessons/p2.js?v=840ed1d49f"; import FIGQ from "./lessons/figq.js?v=840ed1d49f"; import P3 from "./lessons/p3.js?v=840ed1d49f";
 const SUPP = { gl1: x1, gl2: x2, gl3: x3, gl4: x4, gl5: x5, gl6: x6, gl7: x7, gl8: x8 };
 for (const [id, X] of Object.entries(SUPP)) { const L = { gl1, gl2, gl3, gl4, gl5, gl6, gl7, gl8 }[id];
   if (L.__merged) continue; L.__merged = true;   // idempotent even if this module is ever evaluated twice
@@ -23,7 +23,7 @@ const COV = { gl1: [gl1, c1], gl2: [gl2, c2], gl3: [gl3, c3], gl4: [gl4, c4], gl
 for (const [L, C] of Object.values(COV)) { if (L.__cmerged) continue; L.__cmerged = true;
   L.questions = [...(L.questions || []), ...(C.questions || [])]; }
 const ALL = [gl1, gl2, gl3, gl4, gl5, gl6, fl1, fl2, fl3, fl4, fl5, fl6, fl7, fl8, fl9, fl10, fl11, gl7, gl8, gl9, gl10, gl11, gl12, gl13, gl14, gl15, gl16, gl17, gl18, gl19, ...airport, ...wind, ...radio, ...regs, ...emerg, ...adm, ...flows, ...mnemo, ...vspeeds];
-for (const L of ALL) if (oralmc[L.id] && !L.__omerged) { L.__omerged = true; L.questions = [...(L.questions || []), ...oralmc[L.id]]; }
+for (const L of ALL) if (applied[L.id] && !L.__omerged) { L.__omerged = true; L.questions = [...(L.questions || []), ...applied[L.id]]; }
 // Step C: questions that fill thin units and pages (data/lessons/fill.js).
 for (const L of ALL) if (fill[L.id] && !L.__fmerged) { L.__fmerged = true; L.questions = [...(L.questions || []), ...fill[L.id]]; }
 // P1c rules batch (data/lessons/rules.js): new pages' topics and questions.
@@ -34,8 +34,6 @@ for (const L of ALL) if (P2.questions[L.id] && !L.__p2merged) { L.__p2merged = t
 for (const L of ALL) if (FIGQ.questions[L.id] && !L.__fgmerged) { L.__fgmerged = true; L.topics = { ...(L.topics || {}), ...(FIGQ.topics[L.id] || {}) }; L.questions = [...(L.questions || []), ...FIGQ.questions[L.id]]; }
 // Phase 3 batches (data/lessons/p3.js): questions for the Phase 3 tools.
 for (const L of ALL) if (P3.questions[L.id] && !L.__p3merged) { L.__p3merged = true; L.topics = { ...(L.topics || {}), ...(P3.topics[L.id] || {}) }; L.questions = [...(L.questions || []), ...P3.questions[L.id]]; }
-// Oral (say-it-out-loud) items were retired: confidence on every answer now carries that signal. Old answers to them stay
-// in saved progress, harmlessly ignored.
 // Retired near-duplicates (data/retired.js) are dropped here; their ids stay reserved in the source files.
 export const RETIRED = new Set(Object.keys(RETIRED_MAP));
 for (const L of ALL) if (!L.__rmerged) { L.__rmerged = true; L.questions = (L.questions || []).filter((q) => !RETIRED.has(q.id)); }
@@ -49,10 +47,7 @@ for (const m of MODULES) for (const u of m.units) if (LESSONS[u]) LESSONS[u].mod
 // A module unit belongs to the stage of the ground lesson that includes it.
 for (const L of Object.values(LESSONS)) for (const u of L.includes || []) if (LESSONS[u]) { LESSONS[u].parent = L.id; LESSONS[u].stage = L.stage; }
 export const SYLLABUS = STAGES.flatMap((s) => [...s.ground, ...s.flight].map((id) => ({ id, stage: s.id })));
-// Recommended order interleaves ground and flight like a Part 141 syllabus: each flight lesson follows the ground it depends on.
-export const ORDER = ["gl1", "fw1", "fl1", "gl2", "vs1", "gl3", "fl2", "fl3", "gl4", "ap1", "ap2", "ap3", "ap4", "ap5", "ap6", "ap7", "rc1", "wx1", "wx2", "wx3", "fl4", "fl5", "gl5", "wx4", "fl6", "gl6", "fl7",
-  "gl7", "gl8", "gl9", "em1", "em2", "gl10", "gl11", "rg1", "rg2", "rg3", "gl12",
-  "gl13", "gl14", "gl15", "gl16", "ad1", "ad2", "gl17", "mn1", "gl18", "gl19"];
+export const ORDER = MISSIONS.flatMap(m => m.units);
 export const item = (id) => QUESTIONS[id];
 export function lessonItems(id, { deep = true } = {}) { const L = LESSONS[id]; if (!L) return [];
   let ids = (L.questions || []).map((q) => q.id);

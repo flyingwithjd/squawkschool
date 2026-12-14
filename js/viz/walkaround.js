@@ -63,6 +63,7 @@ export function mount(host) {
     F.corner("tr", `${right} of ${tries} right`); }
   bGround.onclick = () => answer(true); bOk.onclick = () => answer(false);
   bNext.onclick = () => { const s = STATIONS[si]; fi = (fi + 1) % s.f.length; show(); };
+  S.previewButtons(st.el,b=>STATIONS[b.dataset.v]?.hl);
   function go(i) { si = i; fi = 0; st.set(String(i)); const s = STATIONS[i]; S.highlight(s.hl); S.setView(s.view); F.caption(`Station ${i + 1} of 6`, s.t); F.explain(`<b>Check here:</b> ${rich(s.check)} <span class="src">AFH 2 · your POH</span>`); show(); }
   go(0);
   return { destroy() { S.destroy(); F.destroy(); } };

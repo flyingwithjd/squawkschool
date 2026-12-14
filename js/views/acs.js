@@ -1,39 +1,102 @@
-import { studyInfo } from "./studyhelp.js?v=840ed1d49f";
-import { findInGroups } from "./find.js?v=840ed1d49f";
-// ACS readiness map (#/acs): for every single-engine land task in FAA-S-ACS-6C, how much the course teaches (elements cited
-// on pages), how well you know the questions on those pages (readiness from your answers, as on Now), and your checkride oral
-// self-grades. Read-only: it reads ppg.v1 and sqs.oral.v1 and writes nothing. Static page, no animation.
-import { h, esc, pct } from "../core/util.js?v=840ed1d49f";
-import { autoTerms } from "../core/rich.js?v=840ed1d49f";
-import { ACS_AREAS, ACS_TASKS, ACS_EL } from "../../data/acs.js?v=840ed1d49f";
-import { EP, TP } from "../../data/acspages.js?v=840ed1d49f";
-import { pageIds, pagesOf } from "../core/flow.js?v=840ed1d49f";
-import { stats } from "../core/progress.js?v=840ed1d49f";
-import { LESSONS } from "../../data/index.js?v=840ed1d49f";
-import { TASKS as ORAL_TASKS } from "../../data/oral.js?v=840ed1d49f";
-import { taskStats, oralGrades } from "./oral.js?v=840ed1d49f";
-const bar = (v, cls = "") => `<span class="acs-bar ${cls}" role="img" aria-label="${pct(v)}"><i style="width:${Math.max(0, Math.min(1, v)) * 100}%"></i></span>`;
-const short = (c) => c.replace(/^PA\./, "");
-const pgName = (x) => { const [l, s] = x.split("/"), pg = pagesOf(l).find((q) => q.id === s), L = LESSONS[l]; return `${L ? L.code || l.toUpperCase() : l} · ${pg ? String(pg.label || pg.title).split(" · ")[0] : s}`; };
-export function acs(host) {
-  const p = h("div", { class: "page" }); host.append(p); window.scrollTo(0, 0);
-  const g = oralGrades(), allEl = Object.keys(ACS_EL), taught = allEl.filter((k) => EP[k]).length;
-  const idsOf = (task) => [...new Set((TP[task] || []).flatMap((pg) => { const [l, s] = pg.split("/"); return pageIds(l, s); }))];
-  const all = stats([...new Set(Object.keys(ACS_TASKS).flatMap(idsOf))]);
-  p.innerHTML = `<section class="hero"><span class="label">ACS readiness map · FAA-S-ACS-6C</span><h1>Checkride readiness</h1><p>Choose a task to see which knowledge and risk management elements the course covers. Compare your quiz results with your oral self-grades. Your instructor decides when you’re ready.</p></section>
-  <div class="acs-sum"><div><span class="label">Elements taught</span><b>${taught} / ${allEl.length}</b>${bar(taught / allEl.length)}</div><div><span class="label">Readiness${studyInfo("acs", all)}</span><b>${pct(all.readiness)}</b>${bar(all.readiness, "you")}<small>${all.seen} of ${all.total} questions answered</small></div><div><span class="label">Oral answered</span><b>${Object.keys(g).length}</b><small><a href="#/oral">Checkride oral →</a></small></div></div>
-  <p class="dim mt" style="font-size:15px">Skills (S) elements are flown with your CFI, so they're not counted here. Tap a task for its elements.</p>`;
-  for (const [a, name] of Object.entries(ACS_AREAS)) { const codes = Object.keys(ACS_TASKS).filter((c) => c.split(".")[1] === a);
-    const sec = h("section", { class: "mt2 acs-area" }); sec.innerHTML = `<span class="label">Area ${a} · ${esc(name)}</span>`;
-    for (const c of codes) { const els = allEl.filter((k) => k.startsWith(c + ".")), tn = els.filter((k) => EP[k]).length, st = stats(idsOf(c)), os = ORAL_TASKS[c] ? taskStats(c, g) : null;
-      const d = h("details", { class: "acs-task" });
-      d.innerHTML = `<summary><span class="code">${esc(short(c))}</span><span class="acs-name">${esc(ACS_TASKS[c])}</span><span class="acs-ms"><span class="acs-m"><span class="acs-k">Taught</span><b>${tn}/${els.length}</b>${bar(els.length ? tn / els.length : 0)}</span><span class="acs-m"><span class="acs-k">You</span><b>${st.total ? pct(st.readiness) : "—"}</b>${bar(st.readiness, "you")}</span><span class="acs-m"><span class="acs-k">Oral</span><b>${os ? `${os.good}/${os.n}` : "—"}</b>${bar(os ? os.good / os.n : 0, "oral")}</span></span></summary>`;
-      const body = h("div", { class: "acs-body" });
-      body.innerHTML = `<ul class="acs-els">${els.map((k) => { const pg = EP[k] || []; return `<li class="${pg.length ? "on" : "off"}"><span class="code">${esc(k.split(".").pop())}</span><span>${esc(ACS_EL[k])}${pg.length ? ` <span class="acs-where">${pg.slice(0, 3).map((x) => `<a href="#/lesson/${x}">${esc(pgName(x))}</a>`).join(" ")}</span>` : ` <span class="acs-where dim">not taught here yet</span>`}</span></li>`; }).join("")}</ul>
-        <p class="acs-foot">${st.total ? `${st.seen} of ${st.total} questions answered on these pages. ` : "No questions on these pages yet. "}${os ? `<a href="#/oral/${c}">Oral practice for this task →</a>` : ""}</p>`;
-      d.append(body); sec.append(d); }
-    p.append(sec); }
-  findInGroups(p, ".acs-task", "Search ACS tasks and elements");
-  p.append(h("p", { class: "src mt2", style: "white-space:normal" }, "Tasks and elements: FAA-S-ACS-6C, Private Pilot for Airplane Category Airman Certification Standards (November 2023), single-engine land; seaplane- and multiengine-only tasks are left out. Each course page lists the ACS codes it teaches."));
-  autoTerms(p);
+// A reading index, never an estimate of practical test proficiency.
+import { h } from "../core/util.js?v=840ed1d49f";
+import { ACS_AREAS, ACS_TASKS } from "../../data/acs.js?v=840ed1d49f";
+import { lookup, pageName } from "../core/acs-index.js?v=840ed1d49f";
+const documentURL = "https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf";
+const codeText = code => h("span", { class:"code" }, code);
+const toPage = key => h("a", {href:"#/lesson/"+key}, pageName(key));
+
+function reading(pages) {
+  const first = pages.slice(0,3);
+  const links = h("div", {class:"acs-where"}, first.map(toPage));
+  if (pages.length > first.length) {
+    links.append(h("details", {}, h("summary", {}, "More related pages"), pages.slice(first.length).map(toPage)));
+  }
+  return links;
+}
+function element(row) {
+  const {code,topic,parts,pages} = row;
+  const name = code.split(".").pop();
+  const category = name[0]==="R" ? "Risk" : "Knowledge";
+  const title = parts?.length ? topic.split(":")[0] : topic;
+  const block = h("li", {}, h("span", {class:"acs-type"}, category, " ", name), h("strong", {}, title));
+  if (!parts?.length) block.append(reading(pages));
+  else {
+    for (const part of parts) block.append(h("div", {class:"acs-part"},
+      h("span", {},codeText(part.code.split(".").pop()), " ", part.topic),
+      reading(part.pages)));
+  }
+  return block;
+}
+
+function taskRow(code, items, expand) {
+  const row = h("details", {class:"acs-task",open:expand});
+  row.append(h("summary", {},codeText(code.slice(3)), h("span", {class:"acs-name"}, ACS_TASKS[code])));
+  const reveal = () => {
+    if (row.open && row.children.length === 1) {
+      row.append(h("ul", {class:"acs-els"}, items.map(element)));
+    }
+  };
+  row.addEventListener("toggle",reveal);
+  reveal();
+  return row;
+}
+function hit(item) {
+  const { code,parent,task,topic,pages } = item;
+  if (task===code) return taskRow(code,lookup().byTask.get(task),true);
+  const main = lookup().byTask.get(task).find(s => s.code===parent);
+  const heading = h("h2", {}, main?.parts.length ? topic.split(":")[0] : topic);
+  const wrap = h("section",{class:"acs-hit"},h("span", {class:"label"},h("span", {class:"acs-code"},code)," · "+ACS_TASKS[task]),heading);
+  if (code===parent && main?.parts.length) {
+    for (const part of main.parts) wrap.append(h("div", {class:"acs-part"},
+      h("span", {},codeText(part.code.split(".").pop()), " ", part.topic), reading(part.pages)));
+  } else wrap.append(reading(pages));
+  wrap.append(h("a", {class:"acs-more", href:"#/acs/"+task},"All topics for "+task+" →"));
+  return wrap;
+}
+
+export function acs(host, initial = "") {
+  const p = h("div", {class:"page acs-lookup"});
+  host.append(p);
+  window.scrollTo(0,0);
+  const field = h("input", {type:"search", "aria-label":"Find an ACS topic or code",
+    placeholder:"e.g. wind shear or PA.I.C.K2", autocomplete:"off", autocapitalize:"off", spellcheck:"false", maxlength:512});
+  const status = h("span", {role:"status"});
+  const clear = h("button", {type:"button",class:"btn ghost",hidden:true},"Clear search");
+  const results = h("div", {class:"acs-results"});
+  p.append(h("section", {class:"hero"}, h("span", {class:"label"},"Private pilot · Single-engine land"),
+    h("h1",{},"Find a lesson by ACS code"),
+    h("p",{},"Search the Airman Certification Standards by topic, or paste one or more codes from your FAA knowledge test report.")),
+    h("div", {class:"field find-groups"}, field,h("div",{class:"acs-status"},status,clear)),
+    results,
+    h("p",{class:"dim mt2"},"This guide covers knowledge and risk management. Review missed topics and flight skills with your instructor. ",
+      h("a",{href:documentURL, target:"_blank", rel:"noopener"},"FAA-S-ACS-6C ↗")));
+  function update() {
+    const value = field.value.trim();
+    const {hits, unknown, byTask} = lookup(value);
+    results.replaceChildren();
+    clear.hidden = !value;
+    if (hits) {
+      status.textContent = hits.length===1 ? "1 code found" : hits.length+" codes found";
+      if (unknown.length) {
+        results.append(h("p", {class:"acs-error"}, "No match in this guide for "+unknown.join(", ")+". Check the code or search by topic."));
+      }
+      results.append(...hits.map(hit));
+    } else {
+      status.textContent = !value ? "" : byTask.size===1 ? "1 task found" : byTask.size ? byTask.size+" tasks found" : "No matches. Try a shorter search.";
+      for (const [a, name] of Object.entries(ACS_AREAS)) {
+        const codes = [...byTask.keys()].filter(key => key.split(".")[1] === a);
+        if (!codes.length) continue;
+        results.append(h("section",{class:"acs-area"}, h("h2", {class:"label"}, "Area "+a+" · "+name),
+          codes.map(code => taskRow(code,byTask.get(code),byTask.size===1))));
+      }
+    }
+    // Restore verified codes on Back from a lesson. Never save free text or a report.
+    const path = hits?.length && !unknown.length ? "#/acs/"+hits.map(x=>x.code).join("+") : "#/acs";
+    if (location.hash!==path) history.replaceState(history.state,"",path);
+  }
+  field.oninput = update;
+  clear.onclick = () => { field.value=""; update(); field.focus(); };
+  field.value = initial.replace(/\+/g,", ");
+  update();
 }

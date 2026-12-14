@@ -14,7 +14,7 @@ export function validCircuit(lab) {
     && lab.answers.every(v => v === null || inRange(v, 0, 2))
     && inRange(lab.phase, 0, phases.length) && (lab.phase < phases.length || !lab.answers.includes(null));
 }
-const aim = "https://www.faa.gov/air_traffic/publications/atpubs/aim_html/";
+const aim = "https://www.faa.gov/air_traffic/publications/aim_html/";
 const markings = ["FAA airport markings", aim + "chap2_section_3.html"];
 
 export function planCircuit({runway, seed}) {

@@ -40,7 +40,7 @@ function situation(id,title,airportId,startNode,freqKey,script) {
         const chunks=field?["Squawk Field traffic",call,phrase,"Squawk Field"]:
           readback?[phrase,call]:[freq.label,call,phrase];
         const builder=chunks.map(part=>part===phrase?{label:readback?"Readback":"Message",opts:[part,distractor]}:
-          part===call?{label:"Aircraft",opts:[call,cs.abbrevSpoken===call?"November five five Echo":cs.abbrevSpoken]}:
+          part===call?{label:"Aircraft",opts:[call,cs.abbrevSpoken===call?"November five six Echo":cs.abbrevSpoken]}:
           {label:part==="Squawk Field"?"Close":"Station",opts:[part]});
         const step={kind:readback?"readback":"transmit",freqKey,prompt,hint:chunks.join(", ")+".",builder,
           evalSpec:{callsign:true,allowAbbrev:false,...(!readback && {facility:[field?"Squawk Field":freq.label],facilityCritical:true}),

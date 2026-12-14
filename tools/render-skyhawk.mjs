@@ -22,10 +22,19 @@ try{
     const s=7.9, plan=new T.OrthographicCamera(-180/s,180/s,126/s,-126/s,.1,100);
     plan.up.set(1,0,0);plan.position.set(-5.565,55,0);plan.lookAt(-5.565,0,0);
     const fallback=draw(iso,1400,700);
+    // Looking along +Z, nose left. Frame spans 30 × 10 ft. The model
+    // firewall (+3.62) is 6 ft from the left edge, FS 0 in the arm lesson.
+    const side=new T.OrthographicCamera(-15,15,5,-5,.1,100);
+    side.position.set(-5.38,4.5,-55);side.lookAt(-5.38,4.5,0);
+    const profile=draw(side,1260,420);
+    // Retain the wire thickness in small moving illustrations.
+    const small=draw(side,300,100);
     const airframe=buildPlane(T,{exteriorOnly:true});
     airframe.pose({prop:Math.PI/2});
     scene.clear();scene.add(airframe.root);
-    return {"radio/css/skyhawk.png":fallback,"assets/skyhawk-plan.png":draw(plan,1440,1008)};
+    return {"assets/skyhawk-overhead.png":draw(plan,240,168),"assets/skyhawk-small.png":small,"assets/skyhawk-side.png":profile,"radio/css/skyhawk.png":fallback,"assets/skyhawk-plan.png":draw(plan,1440,1008)};
   });
-  for(const [name,data] of Object.entries(images))writeFileSync(name,Buffer.from(data,"base64"));
+  for(const [name,data] of Object.entries(images)){
+    if(process.argv.length<3 || process.argv.slice(2).includes(name))writeFileSync(name,Buffer.from(data,"base64"));
+  }
 }finally{await b.close()}

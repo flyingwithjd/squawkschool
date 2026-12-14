@@ -13,7 +13,7 @@ try {
  await p.route("**/radio/audio/*.mp3",r=>r.abort());
  await p.addInitScript(()=>{
    localStorage.setItem("sqs.access","1");
-   localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N575Y",inputMode:"ptt",light:true,runways:{field:21,tower:35}}));
+   localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N576Y",inputMode:"ptt",light:true,runways:{field:21,tower:35}}));
    speechSynthesis.speak=u=>{u.onstart?.();setTimeout(()=>u.onend?.(),10)};
  });
  for(const [width,height] of [[390,844],[320,568],[844,390],[768,1024],[1366,768]]){
@@ -21,7 +21,7 @@ try {
    await p.goto("http://127.0.0.1:8765/radio/?flight=sqf-dep");
    if(await p.isVisible("#fs-listen-next:text('Play call')"))await p.click("#fs-listen-next");
    await p.click("#fs-listen-next");
-   await p.evaluate(()=>window.heard="squawkfield traffic skyhawk 575 Yankee taxiing to Runway 21 squat field");
+   await p.evaluate(()=>window.heard="squawkfield traffic skyhawk 576 Yankee taxiing to Runway 21 squat field");
    await p.locator("#fs-ptt-btn").click({delay:100});
    await p.click(".fs-interpret summary");
    await p.waitForTimeout(250);
@@ -36,7 +36,7 @@ try {
    await p.click("#fs-continue-btn");
    await p.click(".fs-taxi-btn");
    await p.click("[data-inmode=builder]");
-   const opts=["Squawk Field traffic","Skyhawk Five Seven Five Yankee","departing","Runway 21","westbound departure","Squawk Field"];
+   const opts=["Squawk Field traffic","Skyhawk Five Seven Six Yankee","departing","Runway 21","westbound departure","Squawk Field"];
    for(const [i,answer] of opts.entries()){
      const choices=p.locator('[data-slot="'+i+'"]');
      const list=await choices.allTextContents();
@@ -45,7 +45,7 @@ try {
      await choices.nth(list.indexOf(answer)).click();
    }
    await p.waitForTimeout(250);
-   assert.equal(await p.textContent(".fs-builder-prev"),"Squawk Field traffic, Skyhawk Five Seven Five Yankee, departing Runway 21, westbound departure, Squawk Field");
+   assert.equal(await p.textContent(".fs-builder-prev"),"Squawk Field traffic, Skyhawk Five Seven Six Yankee, departing Runway 21, westbound departure, Squawk Field");
    await p.click("#hear-built");
    await p.click('[data-revise="3"]');
    await p.click('[data-val="Runway 3"]');

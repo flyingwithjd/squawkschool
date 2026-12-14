@@ -1,25 +1,21 @@
-// FAA-style simulated knowledge test (#/ktest): 60 questions, 2 hours, 70% to pass, like the FAA Private Pilot Airplane (PAR)
-// test, alongside the 80% stage checks. The question mix comes from the ACS areas: each multiple-choice question belongs to the
-// areas of operation whose tasks its page teaches (data/acspages.js), and each area gets a share of the 60 from our estimate of
-// the real test's emphasis (W below; JD approved weighting toward Area I, Dec 2026). About 11 FAA figure questions per test.
-// Open at any time: the bank is the full course, not only pages already read. Misses become a short study list.
+// Optional practice test. The mix and question wording are Squawk School’s.
+// Format reference: FAA Airman Knowledge Testing Matrix, PAR.
+import { SKILLS } from "../../data/skills.js?v=840ed1d49f";
 import { h, esc, shuffle, goHash } from "../core/util.js?v=840ed1d49f";
-import { examOrder } from "../core/srs.js?v=840ed1d49f";
-import { S, save } from "../core/store.js?v=840ed1d49f";
+import { canAsk } from "../core/srs.js?v=840ed1d49f";
 import { QUESTIONS, LESSONS, secKey } from "../../data/index.js?v=840ed1d49f";
 import { ACS_AREAS } from "../../data/acs.js?v=840ed1d49f";
 import { TP } from "../../data/acspages.js?v=840ed1d49f";
 import { reachedSet, isReached } from "../core/progress.js?v=840ed1d49f";
 import { pagesOf } from "../core/flow.js?v=840ed1d49f";
 import { session } from "./quiz.js?v=840ed1d49f";
-import { ktHistory, ktRecord, ktDay } from "../core/kthist.js?v=840ed1d49f";
+import { ktHistory, recordAttempt, ktDay, PAR_TITLE } from "../core/kthist.js?v=840ed1d49f";
 import { autoTerms } from "../core/rich.js?v=840ed1d49f";
-export const KT = { n: 60, minutes: 120, pass: 0.7, title: "FAA-style knowledge test" };
-// Target questions per area out of 60: our estimate, not an FAA number. The written test leans heavily on Area I (regulations,
-// weather, airspace, performance and W&B, aeromedical, ADM) and navigation, and much less on flight maneuvers. Page -> its areas.
+export const KT = { n: 60, minutes: 120, pass: 0.7, title: PAR_TITLE };
+// Our target number per area for a complete 60-question session.
 const W = { I: 27, II: 4, III: 4, IV: 3, V: 1, VI: 8, VII: 3, VIII: 3, IX: 4, XI: 2, XII: 1 };
 const PA = {}; for (const [t, pgs] of Object.entries(TP)) for (const pg of pgs) (PA[pg] ||= new Set()).add(t.split(".")[1]);
-export function areasOf(q) { return [...(PA[`${q.lesson}/${q.sec}`] || [])]; }
+export function areasOf(q) { return [...(PA[secKey(q)] || [])]; }
 // Pool per area: multiple-choice questions only (the FAA test has no ordering items). all=true uses the whole bank.
 export function pools(all = false) { const R = reachedSet(), P = {};
   for (const q of Object.values(QUESTIONS)) { if (q.type || !Array.isArray(q.c) || (!all && !isReached(q.id, R))) continue; for (const a of areasOf(q)) (P[a] ||= []).push(q.id); }
@@ -34,31 +30,72 @@ export function plan(P, n = KT.n) { const live = Object.keys(ACS_AREAS).filter((
     left -= given; open = open.filter((a) => out[a] < cap[a]); }
   for (const a of live) if (!out[a] && avail >= live.length) { const big = live.reduce((m, b) => (out[b] > out[m] ? b : m), live[0]); out[big]--; out[a]++; }
   return out; }
-// Within each area about 22% of its slots go to FAA figure questions when it has them: about 11 per 60-question test.
+// Use a range of page keys within each area. Allocate one slot per knowledge
+// route before filling the remaining seats. All forms are our practice mix.
+const SKILL_KEYS = [
+  ...SKILLS.map(s => s.steps.map(([key]) => key)),
+  ["gl10/wx","gl10/classes","gl10/chart","gl10/eg"],
+  ["gl7/cloud","gl7/front","gl7/ts","gl7/fog","gl7/stab"],
+  ["gl17/sd","gl17/hyp","gl17/opt","gl17/dcs","gl17/alc"],
+  ["gl8/metar","gl8/taf","gl8/fb","gl8/pirep"],
+].map(keys => new Set(keys));
 const FIG_SHARE = 0.22;
-export function draw(P, out) { const used = new Set(), byArea = {};
-  for (const a of Object.keys(out).sort((x, y) => P[x].length - P[y].length)) { const free = examOrder(shuffle(P[a].filter((id) => !used.has(id))));
-    const figs = free.filter((id) => QUESTIONS[id].fig), nf = Math.min(figs.length, Math.round(out[a] * FIG_SHARE));
-    const pick = [...figs.slice(0, nf), ...free.filter((id) => !QUESTIONS[id].fig)].slice(0, out[a]);
-    if (pick.length < out[a]) pick.push(...figs.slice(nf, nf + out[a] - pick.length));
-    pick.forEach((id) => { used.add(id); byArea[id] = a; }); }
-  return { queue: shuffle([...used]), byArea }; }
+export function draw(P, out) {
+  const byArea = {}, pages = new Set(), stems = new Set(), figs = new Set();
+  const slots = {...out};
+  const areas = Object.keys(out).sort((a,b)=>P[a].length-P[b].length);
+  const bank = areas.flatMap(a => shuffle(P[a]).map(id => {
+    const q = QUESTIONS[id];
+    return {id, a, key:secKey(q), stem:q.q.toLowerCase().trim(), fig:q.fig && String(q.fig), ready:canAsk(id)};
+  }));
+  const quota = Object.fromEntries(areas.map(a=>[a, Math.round(out[a] * FIG_SHARE)]));
+  // Preserve normal review spacing whenever the available pool permits it.
+  // Prefer a different concept and a different figure on the next question.
+  function take(candidates) {
+    let pick, high = -Infinity;
+    for (const c of candidates) {
+      if (!slots[c.a] || byArea[c.id]) continue;
+      const rank = (c.ready ? 64 : 0) + (stems.has(c.stem) ? 0 : 32)
+        + (!!c.fig === (quota[c.a] > 0) ? 16 : 0)
+        + (pages.has(c.key) ? 0 : 8) + (c.fig && figs.has(c.fig) ? 0 : 4)
+        + slots[c.a] / (out[c.a] + 1);
+      if (rank > high) { high=rank; pick=c; }
+    }
+    if (!pick) return false;
+    const {id,a,key,stem,fig} = pick;
+    byArea[id] = a;
+    slots[a]--;
+    pages.add(key);
+    stems.add(stem);
+    if (fig) { figs.add(fig); quota[a]--; }
+    return true;
+  }
+  if (Object.values(out).reduce((sum,n)=>sum+n,0) === KT.n) {
+    const routes = SKILL_KEYS.map(keys=>bank.filter(c=>keys.has(c.key)));
+    routes.sort((a,b)=>a.length-b.length).forEach(take);
+  }
+  for (const a of areas) {
+    const candidates = bank.filter(c=>c.a===a);
+    while (slots[a] && take(candidates)) {}
+  }
+  return { queue:shuffle(Object.keys(byArea)), byArea };
+}
+
 const page = (host) => { const p = h("div", { class: "page" }); host.append(p); window.scrollTo(0, 0); return p; };
-const roman = (a) => `Area ${a}`;
 // Your last test and the few before it, at the top of the start screen: date, score and pass or not yet
 const histCard = (hist) => { const L = hist[0], pass = L.score >= KT.pass;
-  return `<section class="card kt-last" id="kt-last"><span class="label">Your last test</span><div class="kt-last-row"><b class="kt-big">${Math.round(L.score * 100)}%</b><div><div class="t">${pass ? "Passing" : "Not yet passing"} · ${L.ok} of ${L.n}</div><div class="dim">${ktDay(L.t)}${hist.length > 1 ? ` · ${hist.length - 1} earlier` : ""}</div></div></div>
+  return `<section class="card kt-last" id="kt-last"><span class="label">Your last test</span><div class="kt-last-row"><b class="kt-big">${Math.round(L.score * 100)}%</b><div><div class="t">${pass ? "Passing" : "Not yet passing"} · ${L.ok} of ${L.n}${L.answered < L.n ? ` · ${L.n - L.answered} unanswered` : ""}</div><div class="dim">${ktDay(L.t)}${hist.length > 1 ? ` · ${hist.length - 1} earlier` : ""}</div></div></div>
   ${hist.length > 1 ? `<div class="kt-hist" aria-label="Earlier tests">${hist.slice(1).map((x) => `<span><b>${Math.round(x.score * 100)}%</b>${ktDay(x.t)}</span>`).join("")}</div>` : ""}</section>`; };
 
 // Lessons to restudy after a test, most missed first. Links go to the page that produced the most misses in that lesson.
 export function studyRecs(queue, got) {
   const R = reachedSet();
-  const missed = queue.filter((id) => !got[id]), known = queue.filter((id) => got[id] && QUESTIONS[id] && !isReached(id, R));
+  const missed = queue.filter((id) => got[id] === false), known = queue.filter((id) => got[id] && QUESTIONS[id] && !isReached(id, R));
   const by = {};
   for (const id of missed) {
     const q = QUESTIONS[id]; if (!q || !q.lesson) continue;
-    const row = (by[q.lesson] ||= { lid: q.lesson, n: 0, secs: {} }); row.n++;
-    const sid = q.sec && !String(q.sec).includes("/") ? q.sec : (secKey(q) || "").split("/")[1];
+    const [lid, sid] = (secKey(q) || q.lesson).split("/");
+    const row = (by[lid] ||= { lid, n: 0, secs: {} }); row.n++;
     if (sid) row.secs[sid] = (row.secs[sid] || 0) + 1;
   }
   const recs = Object.values(by).sort((a, b) => b.n - a.n).slice(0, 5).map((r) => {
@@ -71,9 +108,9 @@ export function studyRecs(queue, got) {
 }
 export function recsHtml(s) {
   const known = s.known ? `<p class="dim" style="font-size:16px">You correctly answered ${s.known} question${s.known === 1 ? "" : "s"} from lessons you haven't studied yet.</p>` : "";
-  if (!s.recs.length) return `<section class="card mt2 kt-recs" id="kt-recs"><span class="label">Recommended study</span><p>Nothing stood out to restudy. Keep going with the course when you're ready.</p>${known}</section>`;
+  if (!s.recs.length) return `<section class="mt2 kt-recs" id="kt-recs"><span class="label">Recommended study</span><p>Nothing stood out to restudy. Keep going with the course when you're ready.</p>${known}</section>`;
   const first = s.recs[0];
-  return `<section class="card mt2 kt-recs" id="kt-recs"><span class="label">Recommended study</span>
+  return `<section class="mt2 kt-recs" id="kt-recs"><span class="label">Recommended study</span>
   <p>These are the lessons where you missed the most. Start with the first one.</p>${known}
   <div class="btns mt"><a class="btn pri arrow" id="kt-start" href="${first.href}">Start with this</a></div>
   <div class="kt-rec-list mt">${s.recs.map((r, i) => `<a class="kt-rec" href="${esc(r.href)}"><span class="n">${i + 1}</span><span><div class="t">${esc(r.title)}</div><div class="s">${r.n} missed${r.page ? ` · ${esc(r.page)}` : ""}</div></span></a>`).join("")}</div></section>`;
@@ -81,24 +118,25 @@ export function recsHtml(s) {
 
 export function ktest(host) { const p = page(host); const P = pools(true), out = plan(P), n = Object.values(out).reduce((s, k) => s + k, 0), full = P;
   const minutes = KT.minutes, hist = ktHistory().slice(-5).reverse();
-  p.innerHTML = `<section class="hero"><span class="label">FAA-style knowledge test · Private Pilot Airplane</span><h1>60 questions, 2 hours</h1><p>Take a timed practice test with FAA figures. You’ll get your score and a study plan at the end. The passing score here is 70%. Stage Checks use 80%.</p><p>Full exams can include material you haven’t studied and questions scheduled for later. An early correct answer won’t increase readiness.</p></section>
+  p.innerHTML = `<section class="hero"><span class="label">FAA-style knowledge test · Private Pilot Airplane</span><h1>60 questions, 2 hours</h1><p>Work through a mixed set with three choices per question. At the end you’ll get a score and lesson links for what you missed.</p><p>This optional test can include new topics and scheduled reviews. Early correct answers won’t increase readiness.</p></section>
   ${hist.length ? histCard(hist) : ""}
   <div class="kt-sum"><div><span class="label">Questions</span><b>${n}</b><small>drawn fresh each attempt</small></div><div><span class="label">Time</span><b>${minutes} min</b><small>same as the FAA test</small></div><div><span class="label">To pass</span><b>70%</b><small>${Math.ceil(KT.n * KT.pass)} of ${KT.n} correct</small></div></div>
-  <h3 class="mt2">Questions by ACS area</h3><p class="dim" style="font-size:15px">This is our estimated mix. Expect more questions on preflight preparation and navigation. About 11 questions use figures.</p>
-  <div class="kt-areas">${Object.keys(ACS_AREAS).filter((a) => W[a] && (full[a] || []).length).map((a) => `<div class="kt-row"><span class="code">${esc(a)}</span><span class="kt-name">${esc(ACS_AREAS[a])}</span><span class="kt-share" aria-hidden="true"><i style="width:${(out[a] || 0)*100/Math.max(...Object.values(out))}%"></i></span><b>${out[a] || 0}</b></div>`).join("")}</div>`;
+  <details class="check-pages mt2"><summary>What’s on this practice test?</summary><p class="dim">This is our practice mix. It covers the 13 private pilot knowledge areas, with extra emphasis on preflight decisions and navigation. Some questions use FAA figures.</p>
+  <div class="kt-areas">${Object.keys(ACS_AREAS).filter((a) => W[a] && (full[a] || []).length).map((a) => `<div class="kt-row"><span class="code">${esc(a)}</span><span class="kt-name">${esc(ACS_AREAS[a])}</span><span class="kt-share" aria-hidden="true"><i style="width:${(out[a] || 0)*100/Math.max(...Object.values(out))}%"></i></span><b>${out[a] || 0}</b></div>`).join("")}</div></details>`;
   const b = h("button", { class: "btn pri arrow", type: "button" }, "Begin the test"); p.querySelector(".kt-sum").after(h("div", { class: "btns mt" }, b, h("a", { class: "btn ghost", href: "#/sim" }, "Stage Checks")));
-  p.insertAdjacentHTML("beforeend", `<p class="src mt2" style="white-space:normal">Format: FAA Airman Knowledge Testing Matrix, Private Pilot Airplane (PAR): 60 questions, 2.0 hours, 70% minimum passing score. The real test has three answer choices; these questions have four. Areas: FAA-S-ACS-6C. Figures: FAA-CT-8080-2H.</p>`);
+  p.insertAdjacentHTML("beforeend", `<p class="src mt2" style="white-space:normal">Practice questions by Squawk School · FAA-S-ACS-6C · FAA-CT-8080-2H · <a href="https://www.faa.gov/training_testing/testing/acs/acs_knowledge_test_table.pdf" target="_blank" rel="noopener">FAA test format ↗</a></p>`);
   autoTerms(p);
   b.onclick = () => { const { queue, byArea } = draw(P, out), got = {}; p.innerHTML = ""; window.scrollTo(0, 0);
-    session(p, { queue, mode: "exam", title: KT.title, label: `${KT.title} · ${queue.length} questions`, minutes, passMark: KT.pass, onExit: () => goHash("#/ktest"),
+    session(p, { queue, mode: "exam", choiceLimit:3, title: KT.title, label: `${KT.title} · ${queue.length} questions`, minutes, passMark: KT.pass, onExit: () => goHash("#/ktest"),
       onAnswer: (id, ok) => { got[id] = !!ok; },
-      onFinish: (r) => { const prev = ktHistory().slice(-1)[0]; S().sims.push({ t: Date.now(), n: r.total, ok: r.correct, score: r.score, title: KT.title }); save(); ktRecord(r);
+      onFinish: (r) => { const prev = ktHistory().slice(-1)[0]; recordAttempt(r, KT.title);
         const rows = Object.keys(ACS_AREAS).map((a) => { const ids = queue.filter((id) => byArea[id] === a); if (!ids.length) return ""; const ok = ids.filter((id) => got[id]).length;
           return `<div class="kt-row${ok < ids.length ? " miss" : ""}"><span class="code">${esc(a)}</span><span class="kt-name">${esc(ACS_AREAS[a])}</span><b>${ok}/${ids.length}</b></div>`; }).join("");
-        const rec = recsHtml(studyRecs(queue, got));
-        const c = h("div", { class: "card mt2 kt-result" }); c.innerHTML = `${prev ? `<p class="dim" style="font-size:16px;margin:0 0 14px">Last time: ${Math.round(prev.score * 100)}% on ${ktDay(prev.t)}. This time: ${Math.round(r.score * 100)}%.</p>` : ""}<span class="label">By ACS area</span><p class="dim" style="font-size:15px;margin:6px 0 10px">Like the ACS codes on an FAA test report, this shows where your misses were. Unanswered questions count as misses. Go over every miss with your CFI.</p><div class="kt-areas">${rows}</div>`;
-        setTimeout(() => { const v = p.querySelector(".verdict"); if (!v) { p.insertAdjacentHTML("beforeend", rec); p.append(c); autoTerms(p); return; }
-          const topic = [...v.querySelectorAll("h3")].find((e) => /By topic/.test(e.textContent));
-          (topic || v.querySelector(".btns") || v).insertAdjacentHTML(topic ? "beforebegin" : "beforebegin", rec);
-          v.after(c); autoTerms(v); autoTerms(c); }, 0); } }); };
+        const rec = r.answered ? recsHtml(studyRecs(queue, got)) : "";
+        const c = h("details", { class: "check-pages kt-result" }); c.innerHTML = `<summary>Score by ACS area</summary>${prev ? `<p class="dim" style="font-size:16px;margin:0 0 14px">Last time: ${Math.round(prev.score * 100)}% on ${ktDay(prev.t)}. This time: ${Math.round(r.score * 100)}%.</p>` : ""}<p class="dim">Scores follow our practice mix. Unanswered questions count toward your total.</p><div class="kt-areas">${rows}</div>`;
+        return el => {
+          el.insertAdjacentHTML("beforeend",rec);
+          el.append(c);
+          autoTerms(el);
+        }; } }); };
 }

@@ -1,55 +1,122 @@
-// Chair-fly trainer: tap the checklist items in order from memory. Items are from the C172S POH Section 3/4.
-// Baseline is the round-gauge C172S POH (r: ignition switch, avionics master, no standby battery); the Panel switch shows the
-// 172S NAV III (G1000) POH version (steps). Confirm with your CFI and your aircraft's POH.
-import { preferredPanel,rememberPanel } from "../core/skyhawk.js?v=840ed1d49f";
+// An unscored walk-through before asking a student to recall the order.
+// Only the checks for the current panel can enter the practice pool.
+import { preferredPanel, rememberPanel } from "../core/skyhawk.js?v=840ed1d49f";
 import { frame, chips } from "./base.js?v=840ed1d49f";
-import { h, esc, shuffle } from "../core/util.js?v=840ed1d49f";
-export const DRILLS = {
-  roll: { name: "Engine failure, takeoff roll", src: "C172S POH 3", steps: ["Throttle: IDLE", "Brakes: APPLY", "Wing flaps: RETRACT", "Mixture: IDLE CUTOFF", "Ignition switch: OFF", "STBY BATT: OFF", "Master (ALT and BAT): OFF"], r: ["Throttle: IDLE", "Brakes: APPLY", "Wing flaps: RETRACT", "Mixture: IDLE CUTOFF", "Ignition switch: OFF", "Master switch: OFF"] },
-  after: { name: "Engine failure after takeoff", src: "C172S POH 3", steps: ["Airspeed: 70 KIAS flaps up, 65 KIAS flaps 10° to full", "Mixture: IDLE CUTOFF", "Fuel shutoff valve: OFF", "Ignition switch: OFF", "Wing flaps: AS REQUIRED (full recommended)", "STBY BATT: OFF", "Master (ALT and BAT): OFF", "Cabin door: UNLATCH", "Land: STRAIGHT AHEAD"], r: ["Airspeed: 70 KIAS flaps up, 65 KIAS flaps down", "Mixture: IDLE CUTOFF", "Fuel shutoff valve: OFF", "Ignition switch: OFF", "Wing flaps: AS REQUIRED", "Master switch: OFF", "Cabin door: UNLATCH", "Land: STRAIGHT AHEAD"] },
-  restart: { name: "Engine failure in flight (restart)", src: "C172S POH 3", steps: ["Airspeed: 68 KIAS (best glide)", "Fuel shutoff valve: ON", "Fuel selector: BOTH", "Fuel pump: ON", "Mixture: RICH (if restart has not occurred)", "Ignition switch: BOTH (START if the propeller has stopped)", "Fuel pump: OFF"], r: ["Airspeed: 68 KIAS (best glide)", "Fuel shutoff valve: ON", "Fuel selector: BOTH", "Fuel pump: ON", "Mixture: RICH (if restart has not occurred)", "Ignition switch: BOTH (START if the propeller has stopped)", "Fuel pump: OFF"] },
-  forced: { name: "Emergency landing without power", src: "C172S POH 3", steps: ["Seat backs: MOST UPRIGHT", "Seats and seat belts: SECURE", "Airspeed: 70 KIAS flaps up, 65 KIAS flaps 10° to full", "Mixture: IDLE CUTOFF", "Fuel shutoff valve: OFF", "Ignition switch: OFF", "Wing flaps: AS REQUIRED (full recommended)", "STBY BATT: OFF", "Master: OFF when landing is assured", "Doors: UNLATCH before touchdown", "Touchdown: SLIGHTLY TAIL LOW", "Brakes: APPLY HEAVILY"], r: ["Seat backs: MOST UPRIGHT", "Seats and seat belts: SECURE", "Airspeed: 70 KIAS flaps up, 65 KIAS flaps down", "Mixture: IDLE CUTOFF", "Fuel shutoff valve: OFF", "Ignition switch: OFF", "Wing flaps: AS REQUIRED (30° recommended)", "Master switch: OFF when landing is assured", "Doors: UNLATCH before touchdown", "Touchdown: SLIGHTLY TAIL LOW", "Brakes: APPLY HEAVILY"] },
-  efire: { name: "Engine fire in flight", src: "C172S POH 3", steps: ["Mixture: IDLE CUTOFF", "Fuel shutoff valve: OFF", "Fuel pump: OFF", "Master (ALT and BAT): OFF", "Cabin vents: OPEN as needed", "Cabin heat and cabin air: OFF", "Airspeed: 100 KIAS (faster if needed, within limits)", "Forced landing: EXECUTE"], r: ["Mixture: IDLE CUTOFF", "Fuel shutoff valve: OFF", "Fuel pump: OFF", "Master switch: OFF", "Cabin heat and air: OFF (except overhead vents)", "Airspeed: 100 KIAS (faster if needed, within limits)", "Forced landing: EXECUTE"] },
-  elfire: { name: "Electrical fire in flight", src: "C172S POH 3", steps: ["STBY BATT: OFF", "Master (ALT and BAT): OFF", "Cabin vents: CLOSED", "Cabin heat and cabin air: OFF", "Fire extinguisher: ACTIVATE (if available)", "Avionics (BUS 1 and 2): OFF", "All other switches except the ignition switch: OFF", "Vents, heat and air: OPEN when the fire is out"], r: ["Master switch: OFF", "Vents, cabin air and heat: CLOSED", "Fire extinguisher: ACTIVATE (if available)", "Avionics master: OFF", "All other switches except the ignition switch: OFF", "Vents, cabin air and heat: OPEN when the fire is out"] },
-  secure: { name: "Securing airplane", src: "C172S POH 4", steps: ["Parking brake: SET", "Throttle: IDLE", "Electrical equipment: OFF", "Avionics (BUS 1 and 2): OFF", "Mixture: IDLE CUTOFF", "Ignition switch: OFF", "Master (ALT and BAT): OFF", "STBY BATT: OFF", "Control lock: INSTALL", "Fuel selector: LEFT or RIGHT", "Tiedowns: chains snug, not taut; ropes cinched (AFH)", "Pitot cover, cowl plugs, rudder gust lock: INSTALL (AFH)"], r: ["Parking brake: SET", "Electrical equipment and autopilot: OFF", "Avionics master: OFF", "Mixture: IDLE CUTOFF", "Ignition switch: OFF", "Master switch: OFF", "Control lock: INSTALL", "Fuel selector: LEFT or RIGHT", "Tiedowns: chains snug, not taut; ropes cinched (AFH)", "Pitot cover, cowl plugs, rudder gust lock: INSTALL (AFH)"] },
-  // After the NAV III battery start, include the before-taxi flap check from
-  // University of Dubuque, Cessna 172S NAV III checklist, p. 1.
-  // https://www.dbq.edu/media/Academics/Aviation/Forms/Cessna-172S---Normal-and-Emergency-Checklists.pdf
-  start: { name: "Starting engine", src: "C172S POH 4", steps: ["Throttle: OPEN 1/4 INCH", "Mixture: IDLE CUTOFF", "STBY BATT: TEST, then ARM", "Engine indicators, BUS E and M BUS volts, BATT S amps, STBY BATT annunciator: CHECK", "Propeller area: CLEAR", "MASTER (ALT and BAT): ON", "BEACON: ON", "FUEL PUMP: ON", "Mixture: FULL RICH until stable fuel flow, then IDLE CUTOFF", "FUEL PUMP: OFF", "Ignition switch: START (release when engine starts)", "Mixture: ADVANCE smoothly to RICH", "Oil pressure: CHECK (green in 30 to 60 s)", "Amps and LOW VOLTS annunciator: CHECK", "NAV lights: ON as required", "AVIONICS (BUS 1 and 2): ON", "Before taxi · Wing flaps: RETRACT"],
-    r: ["Throttle: OPEN 1/4 INCH", "Mixture: IDLE CUTOFF", "Propeller area: CLEAR", "Master switch: ON", "Flashing beacon: ON", "Auxiliary fuel pump: ON", "Mixture: FULL RICH until stable fuel flow, then IDLE CUTOFF", "Auxiliary fuel pump: OFF", "Ignition switch: START (release when engine starts)", "Mixture: ADVANCE smoothly to RICH", "Oil pressure: CHECK", "Navigation lights: ON as required", "Avionics master: ON", "Radios: ON", "Flaps: RETRACT"],
-    note: "A warm engine skips the priming steps (fuel pump on, mixture rich, fuel pump off)." },
-  runup: { name: "Before takeoff (run-up)", src: "C172S POH 4", steps: ["Parking brake: SET", "Seat backs: MOST UPRIGHT", "Seats and seat belts: CHECK SECURE", "Cabin doors: CLOSED and LOCKED", "Flight controls: FREE and CORRECT", "Flight instruments (PFD): CHECK, no red X's", "Altimeters (PFD and standby): SET", "Fuel quantity: CHECK", "Mixture: RICH", "Fuel selector: SET BOTH", "Elevator trim: SET FOR TAKEOFF", "Throttle: 1800 RPM; magnetos (175 RPM max drop, 50 RPM difference), VAC, engine indicators, ammeters and voltmeters: CHECK", "Annunciators: CHECK none shown", "Throttle: CHECK IDLE", "Throttle: 1000 RPM or LESS", "Throttle friction lock: ADJUST", "COM, NAV, flight plan, XPDR and CDI source: SET", "Wing flaps: UP to 10° (10° preferred)", "Cabin windows: CLOSED and LOCKED", "STROBE lights: ON", "Brakes: RELEASE"],
-    r: ["Parking brake: SET", "Seat backs: MOST UPRIGHT", "Seats and seat belts: CHECK SECURE", "Cabin doors: CLOSED and LOCKED", "Flight controls: FREE and CORRECT", "Flight instruments: CHECK and SET", "Fuel quantity: CHECK", "Mixture: RICH", "Fuel selector: RECHECK BOTH", "Throttle: 1800 RPM; magnetos (150 RPM max drop, 50 RPM difference), vacuum, engine instruments and ammeter: CHECK", "Annunciator panel: none lit", "Throttle: CHECK IDLE", "Throttle: 1000 RPM or LESS", "Throttle friction lock: ADJUST", "Strobe lights: AS DESIRED", "Radios and avionics: SET", "Elevator trim: SET for takeoff", "Wing flaps: SET for takeoff (0° to 10°)", "Brakes: RELEASE"],
-    note: "Autopilot and other \"if installed\" items are left out." },
-  bstart: { name: "Before starting engine", src: "C172S POH 4", steps: ["Preflight inspection: COMPLETE", "Passenger briefing: COMPLETE", "Seats and seat belts: ADJUST and LOCK", "Brakes: TEST and SET", "Circuit breakers: CHECK IN", "Electrical equipment: OFF", "Avionics (BUS 1 and 2): OFF", "Fuel selector: BOTH", "Fuel shutoff valve: ON"], r: ["Preflight inspection: COMPLETE", "Passenger briefing: COMPLETE", "Seats and seat belts: ADJUST and LOCK", "Brakes: TEST and SET", "Circuit breakers: CHECK IN", "Electrical equipment: OFF", "Avionics master: OFF", "Fuel selector: BOTH", "Fuel shutoff valve: ON", "Avionics circuit breakers: CHECK IN"] },
-};
-const CH = 6;   // steps on screen at a time
-const PANELS = [["r", "Round gauges"], ["g", "G1000"]];
-export function mount(host, opts = {}) {
-  let panel=preferredPanel();
-  const keys = opts.drills || ["after", "restart", "forced"]; let key = keys[0], pool, next, miss, t0;
-  const F = frame(host, { cls: "capin chairfly ctrl-top", corners: { tl: "Chair-fly", tr: "Confirm with your CFI and POH" } }); F.root.insertBefore(F.ctrl, F.stage); // pickers on top so switching never moves them
-  const wrap = h("div", { class: "cf-wrap" }); F.stage.append(wrap);
-  const steps = () => (panel === "g" ? DRILLS[key].steps : DRILLS[key].r);
-  function reset() { const D = DRILLS[key]; pool = shuffle(steps().map((s, i) => ({ s, i }))); next = 0; miss = 0; t0 = 0; draw(); F.caption("Tap the steps in order", D.name + (panel === "g" ? " · G1000" : " · round gauges")); }
-  function draw(flash) { const D = DRILLS[key], S = steps(); wrap.innerHTML = "";
-    // Long checklists come in chunks of CH: only the current chunk's steps are on screen, so the drill fits one phone screen.
-    // Earlier chunks fold into one line; the full list shows at the end.
-    const fin = next >= S.length, c0 = fin ? 0 : Math.floor(next / CH) * CH, c1 = Math.min(S.length, c0 + CH);
-    const done = h("ol", { class: "cf-done", start: c0 + 1 }); S.slice(c0, next).forEach((s) => { const li = h("li"); li.textContent = s; done.append(li); });
-    const prev = c0 > 0 ? h("p", { class: "label cf-prev" }, `✓ Steps 1–${c0} done`) : null;
-    const left = h("div", { class: "cf-pool" });
-    pool.filter((o) => o.i >= next && o.i < c1).forEach((o) => { const b = h("button", { type: "button", class: "cf-item" + (flash === o.i ? " bad" : "") }); b.textContent = o.s;
-      b.addEventListener("click", () => { if (!t0) t0 = performance.now(); if (o.i === next) { next++; draw(); } else { miss++; draw(o.i); } }); left.append(b); });
-    const stat = h("p", { class: "label cf-stat" });
-    if (next >= S.length) { const sec = t0 ? ((performance.now() - t0) / 1000).toFixed(1) : "0"; stat.textContent = `Complete · ${sec} s · ${miss} wrong tap${miss === 1 ? "" : "s"}`; const again = h("button", { type: "button", class: "btn" }); again.textContent = "Again"; again.onclick = reset; wrap.append(done, stat, again); }
-    else { stat.textContent = `Step ${next + 1} of ${S.length}${miss ? ` · ${miss} wrong` : ""}`; if (prev) wrap.append(prev); wrap.append(done, stat, left); }
-    F.explain((panel === "g"
-      ? `Items are from the Cessna 172S NAV III (G1000) POH: an ignition (magnetos) switch, AVIONICS BUS 1 and 2, and a STBY BATT switch for the standby battery.`
-      : `Items are from the round-gauge Cessna 172S POH: an ignition switch and one avionics master, no standby battery. Flying a G1000 172S? Switch the panel above.`)
-      + (D.note ? ` ${esc(D.note)}` : "") + (key === "secure" ? " The last two items come from the AFH, not the POH." : "") + ` Say each item aloud and touch the control as you tap it. Speed comes from accuracy. Your airplane's checklist may differ. <b>Confirm with your CFI and your aircraft's POH.</b> <span class="src">${esc(D.src)}${key === "secure" ? " · AFH 2" : ""}${panel === "g" ? " (NAV III)" : ""}</span>`); }
-  if (keys.length > 1) chips(F.ctrl, keys.map((k) => [k, DRILLS[k].name]), key, (v) => { key = v; reset(); }, { label: "Checklist" });
-  chips(F.ctrl, PANELS, panel, (v) => { panel = v || "r"; rememberPanel(panel); reset(); }, { label: "Panel" });
-  reset();
-  return { destroy: () => F.destroy() };
+import { h, shuffle } from "../core/util.js?v=840ed1d49f";
+import { exercises } from "../../data/emergency-steps.js?v=840ed1d49f";
+import { illustration } from "./emergency-art.js?v=840ed1d49f";
+
+const button=(text,action,cls="btn")=>h("button",{type:"button",class:cls,onclick:action},text);
+const label=text=>h("span",{class:"label"},text);
+const part=(text,cls)=>h("p",{class:cls},text);
+const speak=item=>item.title+" · "+item.action;
+
+export function mount(host,opts={}) {
+  const keys=opts.drills||["after","restart","forced"];
+  let key=keys[0], panel=preferredPanel(), mode="learn";
+  let n=0, sequence, usedHelp, retry, missed;
+  const F=frame(host,{cls:"chairfly"});
+  F.stage.before(F.ctrl);
+  const heading=h("div",{class:"cf-title"});
+  const bar=h("div",{class:"cf-line"},h("i"));
+  const content=h("div",{class:"cf-body"});
+  const nav=h("div",{class:"cf-nav"});
+  F.stage.replaceChildren(heading,bar,content,nav);
+  function setup(focus=false) {
+    sequence=exercises[key].steps(panel==="g");
+    missed=new Set();
+    F.explain(`Study example · Cessna 172S ${panel==="g"?"Nav III, GFC 700 (172SPHBUS-04)":"round gauges (172SIM, rev. 5)"}, section 3. Use the checklist for your own airplane with your instructor.`);
+    go(0,focus);
+  }
+  function go(to,focus=true){
+    n=to;
+    usedHelp=false;
+    retry=false;
+    draw(focus);
+  }
+  const method=chips(F.ctrl,[["learn","Learn"],["practice","Practice"]],mode,v=>{if(mode!==v){mode=v;setup();}},{label:"Mode"});
+  const panelChoice=chips(F.ctrl,[["r","Round gauges"],["g","G1000"]],panel,v=>{
+    if(panel===v)return;
+    panel=v;rememberPanel(panel);setup();
+  },{label:"Panel"});
+  panelChoice.el.classList.add("cf-panel");
+  if(keys.length>1) {
+    const leg=chips(F.ctrl,keys.map(k=>[k,exercises[k].short]),key,v=>{if(key!==v){key=v;setup();}},{label:"When"});
+    F.ctrl.prepend(leg.el);
+  }
+  function draw(focus=false){
+    const example=exercises[key], length=sequence.length;
+    const done=n>=length;
+    const asking=mode==="practice"&&!done&&!retry;
+    const state=done?"Review":`Step ${n+1} of ${length}`;
+    const lead=h("span",{class:"cf-count"},state);
+    heading.replaceChildren(h("b",{},example.name),lead);
+    bar.firstChild.style.width=(done?100:(asking?n:n+1)*100/length)+"%";
+    content.replaceChildren();nav.replaceChildren();
+    const first=h("div",{class:"cf-copy",tabindex:-1,role:"group","aria-label":example.name+" · "+state});
+    content.className="cf-body"+(done?" cf-review":asking?" cf-pick":"");
+    const reset=button("Start over",()=>go(0),"btn ghost");
+    if(done) {
+      const detail=part(example.final.answer,"cf-why");
+      detail.hidden=true;
+      const reveal=button("Check my reasoning",()=>{
+        reveal.setAttribute("aria-expanded",String(detail.hidden));
+        detail.hidden=!detail.hidden;
+        reveal.textContent=detail.hidden?"Check my reasoning":"Hide explanation";
+      });
+      reveal.setAttribute("aria-expanded","false");
+      first.append(label("Think it through"),h("h3",{},example.final.question),reveal,detail);
+      const summary=h("details",{class:"cf-summary"},h("summary",{},"Review the sequence"),
+        h("ol",{},sequence.map((item,i)=>h("li",{class:missed.has(i)?"cf-revisit":""},speak(item),missed.has(i)?h("span",{}," · revisit"):null))));
+      if(mode==="practice")first.append(part(missed.size?`Review ${missed.size} ${missed.size===1?"step":"steps"} you needed help with below.`:"You recalled every step in this sequence.","cf-last"));
+      first.append(summary);
+      content.append(first);
+      nav.append(reset,button(mode==="learn"?"Try from memory":"Walk through again",()=>{
+        mode=mode==="learn"?"practice":"learn";
+        method.set(mode);setup(true);
+      },"btn pri"));
+    } else if(asking) {
+      const hint=part("","cf-feedback");
+      hint.setAttribute("role","status");
+      first.append(label(n?"Last step":"Situation"),part(n?speak(sequence[n-1]):example.intro,"cf-last"),h("h3",{},n?"What comes next?":"What comes first?"),hint);
+      const pool=h("div",{class:"cf-pool"});
+      // Mix neighboring actions and other real items. Keep the last step a
+      // retrieval exercise even when only one new action remains.
+      const ids=sequence.map((_,i)=>i).filter(i=>i!==n&&i!==n-1);
+      const near=ids.filter(i=>Math.abs(i-n)<=3);
+      const one=shuffle(near.length?near:ids)[0];
+      const two=shuffle(ids.filter(i=>i!==one))[0];
+      for(const i of shuffle([n,one,two])) {
+        const item=sequence[i];
+        const pick=button(speak(item),()=>{
+          if(i===n){retry=true;draw(true);return;}
+          missed.add(n);
+          pick.disabled=true;
+          hint.textContent=i<n?"You already did that. Which item follows the last step?":"That comes later in this sequence. Try another step.";
+        },"cf-item");
+        pool.append(pick);
+      }
+      content.append(first,pool);
+      nav.append(reset,button("Show this step",()=>{
+        missed.add(n);usedHelp=true;retry=true;draw(true);
+      }));
+    } else {
+      const item=sequence[n];
+      const cue=mode==="learn"?"":usedHelp?"Review · ":"Correct · ";
+      first.append(label(cue+item.title),h("h3",{},item.action),part(item.why,"cf-why"));
+      content.append(illustration(panel==="g",sequence,n),first);
+      const back=n&&mode==="learn"?button("Back",()=>go(n-1)):reset;
+      if(!n&&mode==="learn")back.hidden=true;
+      nav.append(back,button(n===length-1?"Review":"Next step →",()=>go(n+1),"btn pri"));
+    }
+    if(focus) {
+      first.focus({preventScroll:true});
+      const b=heading.getBoundingClientRect();
+      // When coming from the bottom of a long step on a small screen,
+      // keep the new instruction and its picture in view.
+      if(b.top<68)heading.scrollIntoView({block:"start",behavior:"instant"});
+    }
+  }
+  setup();
+  return {destroy:()=>F.destroy()};
 }

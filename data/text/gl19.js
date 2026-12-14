@@ -1,14 +1,14 @@
-// GL19 lesson text · Stage 4 check. Structure: 14 CFR Part 141 App. B; ACS FAA-S-ACS-6C.
+// Original practice decisions. No test score is required to continue.
 export default {
   sections: [
-    { id: "what", label: "Stage Check · 14 CFR 141", title: "What the end-of-course test is",
-      body: `<p>The end-of-course test covers the whole ground course. Part 141 courses end with a final knowledge test and, at many schools, an oral review. Its purpose is to get you ready for the FAA private pilot knowledge test and the oral part of the practical test, which follows the ACS. <span class="src">14 CFR Part 141 App. B · FAA-S-ACS-6C</span></p>\n<p>To take the FAA knowledge test you need an endorsement from an authorized instructor certifying you completed the required ground training or home study and are prepared. The FAA sets the minimum passing grade. Aim for 80% or better here, then review every miss. <span class="src">14 CFR 61.35</span></p>`,
-      kdr: { k: "Everything in the whole course (Stages 1–3).", d: "Explain it in your own words and apply it to a scenario.", r: "Knowing answers without knowing why.", codes: ["PA.I.A.K1", "PA.I.H.K4"] } },
-    { id: "how", label: "How to use this", title: "Practice end-of-course test",
-      body: `<p><strong>Timed written.</strong> <a href="#/check/s4/written">Start the end-of-course written</a>: 60 questions across the whole course, 120 minutes. <strong>80% passes.</strong> There's no feedback until the end; then every miss is listed with its explanation and source, and fed into your review schedule.</p>
-<p><strong>Rate every answer.</strong> After each question, tap how sure you were. A miss you were Certain about becomes a blind spot right away, so the check shows where you are overconfident, not just what you missed.</p>
-<p><strong>Mixed questions.</strong> The next step mixes topics on purpose, the way an examiner connects them. Mixed practice feels harder than lesson-by-lesson practice, and that's what makes it stick.</p>
-<p class="note">Your school's syllabus sets the real format and who gives the check. Use this to find your weak spots first.</p>`,
-      kdr: { k: "Your blind spots.", d: "Score 80% or better on the timed written, then review every miss.", r: "Over-confidence: check the progress map for topics marked confident but wrong.", codes: ["PA.I.H.R4"] } },
+    { id: "what", label: "Course review · PHAK 2, 16 · 14 CFR 91.151", title: "The destination just closed",
+      body: `<p>Halfway through a daylight trip, you learn the destination runway has closed. The closest airport lies across a ridge, and your passenger has a meeting. Keep flying, locate yourself and compare two ways out.</p>`,
+      viz: { type: "worked", opts: { example: "gl19/what" } },
+      body2: `<p>How would you explain the change to your passenger? Include the options, remaining fuel and the first risk you want to avoid. <a href="#/lesson/gl16/pave">Identify external pressures →</a></p>`,
+      kdr: {"k": "A nearby airport is useful only if the route and landing work.", "d": "Find the first missing fact that could change your choice.", "r": "A passenger’s deadline can push a pilot past a better option.", "codes": ["PA.VI.C.K1", "PA.VI.C.R3", "PA.I.D.R4"]} },
+    { id: "how", label: "One change · PHAK 2", title: "How would you know you’re ready?",
+      body: `<p>Try the same decision with a different wind, one less hour of daylight or a change in the aircraft’s load. Can you find the right source, do the calculation and notice when your original answer stops working?</p>
+<details class="worked"><summary>Compare your reasoning</summary><p>Open your notes for a page to revisit or a question to ask your instructor. If you want a timed rehearsal, the practice test is in Tools. A practice score doesn’t authorize a flight or replace instructor review.</p><a href="#/lesson/gl14/lost">Review alternatives →</a></details>`,
+      kdr: {"k": "A new condition can make the old decision inappropriate.", "d": "Change one input and explain the choice again.", "r": "Recognizing the answer from memory can hide a gap in reasoning.", "codes": ["PA.I.H.K4", "PA.I.H.R4"]} },
   ],
 };

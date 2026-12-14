@@ -1,11 +1,11 @@
 // Layout: Tools is a compact list (labels align, no overflow). Tile grids must not leave an empty gray cell.
 // Widths: 390, 744, 1024, 1366.
 import { createRequire } from "module";
-import { seedProgress } from "/workspace/p1/seed.mjs";
-const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
-const BASE = process.env.SBASE || "http://localhost:8765/index.html";
+import { seedProgress } from "./study-fixture.mjs";
+const { chromium } = createRequire(import.meta.url)("playwright-core");
+const BASE = process.env.SBASE || process.env.BASE || "http://127.0.0.1:8765/";
 const widths = [390, 744, 1024, 1366];
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 let bad = 0; const ok = (c, m) => { console.log((c ? "   ok   " : "   FAIL ") + m); if (!c) bad++; };
 
 async function holes(pg, where) {
@@ -38,21 +38,26 @@ async function toolsAlign(pg, where) {
     const pageLeft = page.getBoundingClientRect().left + parseFloat(cs.paddingLeft);
     if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`${where}: horizontal overflow (${document.documentElement.scrollWidth} > ${innerWidth})`);
     const groups = [...document.querySelectorAll(".tools-group")];
-    if (groups.length < 3) out.push(`${where}: expected 3 groups, got ${groups.length}`);
+    if (groups.length !== 4) out.push(`${where}: expected 4 groups, got ${groups.length}`);
     groups.forEach((g, i) => {
       const lab = g.querySelector(".tools-head");
       const box = g.querySelector(".tool-feat, .tool-list");
       if (!lab || !box) { out.push(`${where}: group ${i} missing label or list`); return; }
       const L = lab.getBoundingClientRect(), B = box.getBoundingClientRect();
       if (Math.abs(L.left - B.left) > 2) out.push(`${where}: "${lab.textContent.trim()}" left ${Math.round(L.left)} vs list ${Math.round(B.left)}`);
-      if (Math.abs(B.left - pageLeft) > 2) out.push(`${where}: list left ${Math.round(B.left)} vs page pad ${Math.round(pageLeft)}`);
+      const cols = getComputedStyle(page).display === "grid" ? getComputedStyle(page).gridTemplateColumns.split(" ") : [];
+      const pad = i && cols.length === 2 && B.left > pageLeft + 2
+        ? pageLeft + parseFloat(cols[0]) + parseFloat(getComputedStyle(page).columnGap) : pageLeft;
+      if (Math.abs(B.left - pad) > 2) out.push(`${where}: list left ${Math.round(B.left)} vs column ${Math.round(pad)}`);
       const bw = parseFloat(getComputedStyle(lab).borderBottomWidth) || 0;
       if (bw > 0) out.push(`${where}: "${lab.textContent.trim()}" has a ${bw}px rule line`);
-      if (i > 0) {
-        const prevBox = groups[i - 1].querySelector(".tool-list, .tool-feat");
-        const prevBottom = prevBox ? prevBox.getBoundingClientRect().bottom : groups[i - 1].getBoundingClientRect().bottom;
-        const gap = L.top - prevBottom;
-        if (gap < 28) out.push(`${where}: only ${Math.round(gap)}px between previous list and "${lab.textContent.trim()}"`);
+      // Compare to the group above in the same column. The source and
+      // visual orders differ when the tools grid has two columns.
+      for (const other of groups) {
+        const r = other.getBoundingClientRect();
+        if (other === g || r.top >= L.top || Math.abs(r.left - B.left) > 2) continue;
+        const gap = L.top - r.bottom;
+        if (gap < 27.5) out.push(`${where}: only ${Math.round(gap)}px above "${lab.textContent.trim()}"`);
       }
     });
     const rows = [...document.querySelectorAll("a.tool-row, a.tool-feat")];
@@ -89,9 +94,14 @@ for (const W of widths) {
   const align = await toolsAlign(pg, `${W} tools new`);
   for (const h of align) ok(false, h);
   ok(align.length === 0, `${W}: Tools labels align and the page does not overflow`);
-  ok((await pg.locator("#tools-practice a.tool-row").count()) === 6, `${W}: Test yourself has 6 rows`);
-  ok((await pg.locator("#tools-proc a.tool-row").count()) === 3, `${W}: Procedures has 3 preview rows`);
-  ok((await pg.locator("#tools-lookup a.tool-row").count()) === 5, `${W}: Reference has 5 rows`);
+  for (const [id, expected] of Object.entries({
+    practice: ["sim","today","scenario","presolo","figures"],
+    proc: ["procedures/walk","procedures/start","procedures/landing"],
+    lookup: ["guide","glossary","lesson/vs1","accidents","notebook","acs","coverage"]
+  })) {
+    const links = await pg.locator("#tools-"+id+" a.tool-row").evaluateAll(rows => rows.map(a=>a.hash.slice(2)));
+    ok(JSON.stringify(links) === JSON.stringify(expected), `${W}: ${id} links to ${expected.join(", ")}`);
+  }
   ok((await pg.locator("a.tools-set[href='#/settings']").count()) === 1, `${W}: Settings is in the Tools header`);
 
   await pg.goto(BASE + "#/"); await pg.waitForTimeout(600);

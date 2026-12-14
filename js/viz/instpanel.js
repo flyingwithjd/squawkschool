@@ -71,10 +71,12 @@ function card(el, hdg, rT, rL, size) { const g = s("g", { transform: `rotate(${-
   for (let a = 0; a < 360; a += 5) tick(g, a, a % 10 ? rT - 5 : rT - 9, rT, a % 30 === 0 ? 2 : 1.2);
   for (const [a, t] of Object.entries(CARD)) { const [x, y] = P(+a, rL); txt(g, x, y, t, { size, fill: /[NESW]/.test(t) ? INK : DIM, w: 700, attrs: { transform: `rotate(${a} ${x} ${y})` } }); }
   return g; }
-function hi(hdg) { const el = base(`Heading indicator reading ${hdg} degrees`); card(el, hdg, 90, 68, 15);
+export { base as instrumentCase };
+export function headingGauge(hdg = 0) { const el = base(`Heading indicator reading ${hdg} degrees`); const compass = card(el, hdg, 90, 68, 15);
   for (const a of [45, 135, 225, 315]) { const [x, y] = P(a, 93); s("circle", { cx: x, cy: y, r: 2, fill: FAINT2 }, el); }
   s("path", { d: "M0,-74 L-5,-86 L5,-86 Z", fill: INK }, el); // lubber line
-  s("path", { d: "M0,-30 L0,26 M-24,-2 L24,-2 M-10,22 L10,22", stroke: INK, "stroke-width": 4, "stroke-linecap": "round", fill: "none" }, el); return el; }
+  s("path", { d: "M0,-30 L0,26 M-24,-2 L24,-2 M-10,22 L10,22", stroke: INK, "stroke-width": 4, "stroke-linecap": "round", fill: "none" }, el); return { el, compass }; }
+const hi = hdg => headingGauge(hdg).el;
 
 // Turn coordinator: miniature airplane (wings level), level and standard-rate index marks, inclinometer ball
 function tc() { const el = base("Turn coordinator, wings level, ball centered");

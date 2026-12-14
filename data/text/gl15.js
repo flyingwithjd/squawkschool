@@ -14,6 +14,7 @@ export default {
 <p class="note">Currency is the legal minimum, not proficiency. Examiners like to ask you to separate the two (ACS "night currency versus proficiency").</p>`,
       kdr: { k: "The three definitions of night; 61.57(b) currency; night training requirements.", d: "Say which definition a given rule uses and whether you are current to carry passengers.", r: "Confusing currency with proficiency.", codes: ["PA.I.A.K1", "PA.XI.A.R5"] } },
     { id: "vision", label: "Night vision · AFH 11 · PHAK 17", title: "Night vision",
+      first: { more: "How rods, cones and lighting affect your scan", text: `Try looking just to one side of a dim light. The center of your retina, the <strong>fovea</strong>, contains cones but no rods. A faint light can disappear there. Looking about <strong>10° off center</strong> puts the image on more light-sensitive rods.</p><p>At night, move your scan in short steps and pause no longer than 2–3 seconds at each stop. Allow about 30 minutes for full dark adaptation. Protect it from bright lights.` },
       body: `<p>This lesson starts with how your eyes work in the dark. The legal meanings of night, for logging, passengers and lights, come a few pages later in "What counts as night (three definitions)".</p>
 <p>The retina has two kinds of receptors: <span class="src">AFH 11 · PHAK 17</span></p>
 <ul><li><strong>Cones</strong> are packed in the center (the fovea is all cones). They give color, detail and day vision.</li>
@@ -34,13 +35,14 @@ export default {
       kdr: { k: "Rods and cones; night blind spot; off-center viewing; dark adaptation; oxygen and night vision.", d: "Scan in 10° steps, avoid bright light, and keep cockpit lighting dim.", r: "Staring at a light until it fades; losing adaptation to a bright light.", codes: ["PA.XI.A.K1", "PA.XI.A.K5", "PA.XI.A.R3"] } },
     { id: "illus", label: "Night illusions · AFH 11 · PHAK 17", title: "Night illusions",
       body: `<p><strong>False horizon</strong>: ground lights and stars blend together, or a sloping cloud bank or patterns of ground lights suggest a horizon that isn't level. <strong>Autokinesis</strong>: a stationary light you stare at for many seconds appears to move. Both affect vision only, and both can lead to loss of control. Keep scanning, and trust the attitude indicator. <span class="src">AFH 11 · PHAK 17</span></p>
-<p><strong>Approach illusions</strong> push you high or low:</p>`,
-      body2: `<ul><li><strong>Black hole / featureless terrain</strong> (over water or dark land, only runway lights visible) makes you think you're higher than you are, so you fly <strong>low</strong>. In the worst case you land short.</li>
-<li><strong>Bright runway and approach lights</strong> with little else lit make the runway look closer, so you fly <strong>high</strong>.</li>
-<li><strong>Narrow or upsloping runway</strong> also makes you feel high, so you fly <strong>low</strong>. A wide or downsloping runway does the opposite.</li>
+<p>Select <strong>Compare</strong> to see a reference runway, then return to the changed view. Your height and distance are fixed. Which way could the new picture pull you?</p>`,
+      viz: { type: "approachillusion" },
+      body2: `<ul><li><strong>Black hole / featureless terrain</strong> (over water or dark land, only runway lights visible) can make you feel high and tempt you to fly <strong>low</strong>. In the worst case you land short.</li>
+<li><strong>Bright runway and approach lights</strong> with little else lit can make the runway look closer and draw you <strong>high</strong>.</li>
+<li><strong>Narrow or upsloping runway</strong> can make you feel high and tempt you to fly <strong>low</strong>. A wide or downsloping runway does the opposite.</li>
 <li><strong>Roads and trains</strong>: a line of lights can be mistaken for a runway.</li></ul>
 <p><strong>Defenses</strong>: study the airport diagram and Chart Supplement, fly the VASI or PAPI, cross-check the altimeter, and go around whenever your position or altitude relative to the runway is in doubt. <span class="src">AFH 11 · PHAK 17</span></p>
-<div class="btns mt"><a class="btn arrow" href="#/lesson/gl17/opt">Try each approach illusion yourself (GL17)</a></div>`,
+`,
       kdr: { k: "False horizon, autokinesis, black hole and other approach illusions.", d: "Name the illusion and the error it causes; use a VASI or PAPI and the altimeter.", r: "Landing short on a black-hole approach.", codes: ["PA.XI.A.K8", "PA.XI.A.R3", "PA.I.H.K1k"] } },
     { id: "equip", label: "Pilot and airplane equipment · AFH 11 · 14 CFR 91.205(c), 91.209", title: "Night equipment: pilot and airplane",
       body: `<p><strong>You</strong>: at least one reliable flashlight (white for preflight; red or dim white in the cockpit) with spare batteries; charts for the route and the <em>adjacent</em> charts, because towns show up far away at night; an organized cockpit with everything within reach before you taxi. Set any EFB's brightness low. <span class="src">AFH 11</span></p>
@@ -79,6 +81,7 @@ export default {
 <p><strong>Charts</strong>: draw course lines in <strong>black</strong> so they show under dim light. Good night checkpoints are airport beacons, lighted obstructions, towns and highway traffic. If you use GPS, load and check the waypoints and database before takeoff. <span class="src">AFH 11</span></p>
 <p><strong>Preflight</strong>: use a white flashlight for the walk-around. Switch every exterior light on briefly, and tap the position-light fixtures: a flicker means a loose connection, so fix it before flight. Sweep the ramp with the flashlight for chocks, ladders and holes. <span class="src">AFH 11</span></p>
 <p><strong>Training</strong>: practice basic maneuvers at night, including some with the cockpit lights <em>off</em> (blackout practice) to rehearse an electrical or panel-light failure. Practice unusual-attitude recovery only with an instructor. <span class="src">AFH 11</span></p>`,
+      viz: { type: "worked", opts: { example: "gl15/prep" } },
       kdr: { k: "Weather factors at night; chart preparation; night preflight.", d: "Plan checkpoints that show up at night; check every light.", r: "Fog forming after dark on a small temperature/dew point spread.", codes: ["PA.XI.A.R6", "PA.XI.A.K5"] } },
     { id: "ground", label: "Start, taxi and run-up · AFH 11 · AIM 4-3-24", title: "Night start, taxi and run-up",
       body: `<p><strong>Start</strong>: organize the cockpit first. Clear the propeller area with special care: turn the beacon on or flash the position lights, but also look methodically. Leave unnecessary electrical equipment off until the engine is running. <span class="src">AFH 11</span></p>
@@ -129,10 +132,9 @@ export default {
       body2: `<p><strong>Electrical problems</strong>: the C172S POH says to conserve battery power for the flaps and, at night, for the landing lights during landing. Keep the flashlight within easy reach. A spatial disorientation episode at night is an emergency: trust the attitude indicator. <span class="src">C172S POH 3 · PHAK 17</span></p>
 <p>The AFH notes that continued flight into adverse weather and poor judgment cause more serious accidents than engine failures. The best night emergency plan is a conservative go/no-go decision. <span class="src">AFH 11</span></p>${CFI}`,
       kdr: { k: "Night engine failure and electrical failure procedures.", d: "Brief a night engine-out plan and how you'd conserve battery power.", r: "Landing in the dark with no plan; draining the battery.", codes: ["PA.IX.B.K1", "PA.IX.C.K1", "PA.XI.A.R2"] } },
-    { id: "scn", label: "Scenarios · ACS", title: "Scenarios: what would you do?",
-      body: `<p>Three made-up situations, each with two decisions. Pick what you would do, then read why. There's often more than one safe answer; the card shows the best one and the reasons. <span class="src">FAA-S-ACS-6C · PHAK 2</span></p>`,
+    { id: "scn", label: "Flight decisions", title: "What can you see at night?",
+      body: `<p>Separate the cues you can trust from the ones that can fool you after dark.</p>`,
       viz: { type: "scenario", opts: { set: "gl15" } },
-      body2: `<p>Talk each one through out loud, then ask your CFI to run a version at your own airport, with your airplane's POH numbers.</p>`,
       kdr: { k: "Night decisions: electrical failure, dark approaches and invisible weather.", d: "Handle a night failure and avoid night illusions.", r: "Night illusions and weather you can't see.", codes: ["PA.XI.A.R7", "PA.IX.C.R1", "PA.XI.A.R3", "PA.XI.A.R6", "PA.VIII.A.R1"] } },
   ],
 };

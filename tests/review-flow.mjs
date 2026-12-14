@@ -34,7 +34,7 @@ try {
     await dialog.waitFor();
     const description = await dialog.innerText();
     assert.match(description, match);
-    if (container === ".kc-stat") assert.match(description, /4 shared questions count under other units/);
+    if (container === ".kc-stat") assert.match(description, /35 shared questions count under other units/);
     assert.match(description, /2 scheduled reviews in a row/);
     assert.match(description, /Certain takes 3 in a row/);
     assert.match(description, /12 hours/);
@@ -46,8 +46,8 @@ try {
     assert.ok(await trigger.evaluate(b => b === document.activeElement));
     assert.equal(page.url(), before);
   }
-  await go("course");
-  await checkHelp("#stage-1", /How readiness works/);
+  await go("review");
+  await checkHelp(".review-new", /How readiness works/);
   await idle.goto(base + "#/course");
   await idle.waitForSelector("#cq");
   const { id, topic, text } = await page.evaluate(async () => {
@@ -105,7 +105,7 @@ try {
   const buttons = page.locator(".cp-btns button");
   assert.equal(await page.locator(".secnav").count(), 0);
   assert.equal(await page.locator(".prog-lab").textContent(), "1 / 18");
-  assert.deepEqual(await buttons.allTextContents(), ["Practice 11 questions", "Continue reading"]);
+  assert.deepEqual(await buttons.allTextContents(), ["Continue reading", "Practice 3 questions"]);
   await page.evaluate(async () => {
     const v = document.querySelector('meta[name="build"]').content;
     const {review} = await import("/js/core/srs.js?v=" + v);
@@ -115,14 +115,15 @@ try {
   await page.reload();
   await page.waitForSelector(".cp-intro");
   assert.deepEqual(await buttons.allTextContents(), ["Continue reading"]);
-  assert.match(await page.locator(".kc-stat").textContent(), /11 \/ 123 answered.*6 known for sure.*5%/);
+  await page.locator(".kc-detail > summary").click();
+  assert.match(await page.locator(".kc-stat").textContent(), /11 of 123 tried.*6 known for sure.*5%/);
   await checkHelp(".kc-stat", /5%\s+6 of 123 known for sure/, "outside");
   await page.locator(".prog-trig").click();
   await checkHelp("#lready", /6 of 123/);
   assert.ok(await page.locator(".prog-menu").isVisible(), "Escape only closes the dialog");
   await page.locator(".prog-trig").click();
   await go("");
-  await checkHelp("#ready-card", /Stage progress includes every unit/);
+  await checkHelp("#ready-card", /entire stage/);
   await checkHelp("#blind-card", /How to clear blind spots/, "button");
   await page.locator("#blind-card .go").click();
   await page.waitForURL("**/#/blindspots");
@@ -131,11 +132,12 @@ try {
   await setTime(due + 24 * 3600000);
   await page.reload();
   await page.waitForSelector(".cp-intro");
-  assert.deepEqual(await buttons.allTextContents(), ["Review 11 questions", "Continue reading"]);
+  assert.deepEqual(await buttons.allTextContents(), ["Continue reading", "Review 3 questions"]);
   await page.getByRole("button", {name:"Continue reading"}).click();
   await page.waitForURL("**/#/lesson/gl1/1");
   await go("lesson/gl1/wrap");
-  assert.deepEqual(await buttons.allTextContents(), ["Practice 15 questions", "All 18 in order", "Continue reading"]);
+  assert.deepEqual(await buttons.allTextContents(), ["Continue reading", "Review 3 questions"]);
+  await page.locator(".kc-detail > summary").click();
   await page.getByRole("button", {name:"All 18 in order"}).click();
   assert.match(await page.locator(".qhead").textContent(), /Answered 0 \/ 18/);
   assert.deepEqual(errors, []);

@@ -233,7 +233,7 @@ export function mount(host) {
   const r2 = row(F.ctrl, "Move"); const sd = slider(r2, { label: "Deflection", min: 0, max: 100, value: tgt * 100, fmt: (x) => x + "%", oninput: (x) => { tgt = x / 100; go(); } });
   const ra = row(F.ctrl, "Wing angle"); const sa = slider(ra, { label: "Angle of attack", min: 0, max: 26, value: aoa, fmt: (x) => x + "°", oninput: (x) => { aoaT = x; go(); } });
   function pick(d, t) { dev = d; tail = t; wc.set(d); tc.set(t); sa.input.disabled = !!t; ra.classList.toggle("off", !!t); sd.input.disabled = d === "slot"; r2.classList.toggle("off", d === "slot");
-    const wasTail = tail0, wasLE = le0; tail0 = !!t; le0 = !t && (d === "slot" || d === "slat"); k = 0; const f = FOCUS[t || d], fl = [...f, ...(ALSO[t] || [])]; if (first) { S.highlight(fl); first = false; } else S.focus(fl); S.tint(f); if (wasTail !== tail0 || wasLE !== le0) fit(1100); apply(); go(); }
+    const wasTail = tail0, wasLE = le0; tail0 = !!t; le0 = !t && (d === "slot" || d === "slat"); k = 0; const f = FOCUS[t || d], fl = [...f, ...(ALSO[t] || [])]; if (first) { S.highlight(fl); first = false; } else S.focus(fl); if (wasTail !== tail0 || wasLE !== le0) fit(1100); apply(); go(); }
   // motion: deflection and angle of attack ease to their targets, then the surfaces stop (the airflow keeps drifting on screen)
   let last = 0, running = false;
   const tick = (now) => { const dt = Math.min(0.064, (now - (last || now)) / 1000); last = now; let busy = false;

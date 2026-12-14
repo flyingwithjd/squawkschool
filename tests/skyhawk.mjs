@@ -3,8 +3,15 @@ import * as T from "../vendor/three/build/three.module.js";
 import {buildPlane,FT_SPAN,FT_H,FT_LEN} from "../js/viz/c172-model.js";
 import {parked,readings,change,airframePose,drills,exteriorCamera,exteriorFov,exteriorPivot} from "../js/core/skyhawk.js";
 import {airframeTrace} from "../js/views/airframe-trace.js";
+import {PARTS, MAP, SUBS} from "../js/viz/skyhawk-parts.js";
 import {station,stations,atPoint} from "../js/viz/flightdeck.js";
 import {panelState} from "../js/viz/flow-panel.js";
+// The navigation group must never expand the wing highlight to its braces.
+assert.deepEqual(PARTS.wing.hl,["wing","ailerons","flaps"]);
+for (const key of ["struts","fuel"]) {
+  assert.ok(SUBS.wing.includes(key));
+  assert.deepEqual(PARTS[MAP[key]].hl,[key]);
+}
 for(const glass of [false,true]){
   for(const flow of ["start","bstart"]){
     const after=(...ids)=>panelState(flow,glass,ids.map(c=>({c})));
@@ -54,7 +61,7 @@ s=change(parked(),"throttle",1800);
 for(const [ign,rpm] of [["BOTH",1800],["R",1720],["BOTH",1800],["L",1700]]){
   s=change(s,"ignition",ign);assert.equal(readings(s).rpm,rpm);
 }
-for(const opts of [{},{exteriorOnly:true},{exteriorOnly:true,freeze:true}]){
+for(const opts of [{},{exteriorOnly:true},{exteriorOnly:true,focusControls:true},{exteriorOnly:true,freeze:true}]){
   const plane=buildPlane(T,opts),box=new T.Box3().setFromObject(plane.root,true),size=box.getSize(new T.Vector3());
   assert.ok(Math.abs(size.x-FT_LEN)<.06 && Math.abs(size.y-FT_H)<.015 && Math.abs(size.z-FT_SPAN)<.005,JSON.stringify(size));
   assert.ok(Math.abs(box.min.y)<.002);
@@ -112,7 +119,18 @@ for(const opts of [{},{exteriorOnly:true},{exteriorOnly:true,freeze:true}]){
     });
     assert.equal(bands.size,4);
   }
-  if(opts.exteriorOnly&&!opts.freeze){
+  if(opts.focusControls) {
+    const counts=Object.fromEntries(Object.entries(plane.parts).map(([k,p])=>[k,p.subs.length]));
+    assert.deepEqual(counts,{fixed:0,flaps:2,ailerons:2,trimtab:1,elevator:1,rudder:1});
+    // Focus follows the hinge and reuses vertices. No second airframe.
+    for (const [name,part] of Object.entries(plane.parts)) for(const {obj,segs} of part.subs){
+      assert.ok(plane.meshes.some(o=>o.userData.part===name && o.parent===obj),name);
+      assert.ok(obj.children.some(o=>o.isLineSegments && o.geometry.attributes.position.array===segs),name);
+      assert.ok(segs.length>0 && segs.length%6===0);
+    }
+    assert.ok(draws+counts.ailerons+counts.elevator<=32);
+  }
+  if(opts.exteriorOnly&&!opts.freeze&&!opts.focusControls){
     let goldElevator=false;
     plane.root.traverse(o=>{
       if(!o.isLineSegments||o.parent.position.x!==-16.4)return;
@@ -166,5 +184,5 @@ for(const opts of [{},{exteriorOnly:true},{exteriorOnly:true,freeze:true}]){
   const before=snap();
   plane.pose(airframePose({...s,roll:40,flaps:20,pitch:-15,trim:3}));
   if(!opts.freeze)assert.notDeepEqual(snap(),before);
-  console.log(opts.freeze?"Display":opts.exteriorOnly?"Moving":"Study",draws,"draws,",faces,"triangles");
+  console.log(opts.freeze?"Display":opts.focusControls?"Cockpit":opts.exteriorOnly?"Moving":"Study",draws,"draws,",faces,"triangles");
 }

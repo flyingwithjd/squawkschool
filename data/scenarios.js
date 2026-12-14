@@ -1,237 +1,237 @@
-// Scenario cards: short made-up situations at generic airports, two or three decisions each, every choice explained.
-// Each option is [text, grade, why, next?]: grade "best" | "ok" | "poor"; next is the step index to go to (default: the
-// following step; -1 ends). The best option is written first; the card shuffles the order on screen.
-// acs: ACS FAA-S-ACS-6C risk-management (R) elements the scenario practices. src: the FAA references behind the answers.
+// Original two-decision exercises. The reading is a stable lesson/page link.
+// Each choice is [text, grade, explanation]. One best answer per decision,
+// written first for review. The exercise shuffles the displayed choices.
+// The ACS tags identify relevant concepts, risks or skills. No flight-skill credit.
 import { SCEN3 } from "./scenarios3.js?v=840ed1d49f";
 import { SCEN2 } from "./scenarios2.js?v=840ed1d49f";
 export const SCEN = {
   gl4: [
-    { id: "hold", t: "Traffic on final", acs: ["PA.III.B.R1", "PA.IV.A.R7"], src: "AIM 4-1-9 · AC 90-66C · AFH 7",
-      set: "A non-towered field with a 3,000 ft runway. You've finished the run-up and are holding short. You heard no calls, but you see a landing light on about a 1-mile final.",
+    { id: "hold", t: "Traffic on final", reading: "gl4/row", acs: ["PA.III.B.R1", "PA.IV.A.R7"], src: "14 CFR 91.113(g) · AIM 4-1-9 · AC 90-66C",
+      set: "You’re ready for takeoff at a non-towered field. The frequency is quiet, but a landing light is getting bigger about a mile out on final.",
       steps: [
-        { q: "What do you do?", o: [
-          ["Stay behind the hold line and let it land.", "best", "Not every airplane has a radio, and some pilots don't call. Anything on final has the right of way over you on the ground (14 CFR 91.113(g))."],
-          ["Announce that you're departing and go quickly.", "poor", "An airplane on short final is committed. If you're slow, it has to go around low and slow, right over you."],
-          ["Taxi onto the runway and wait for a gap.", "poor", "Sitting on the runway with an airplane on final is how runway collisions happen. At a non-towered field, nobody is sequencing you."]] },
-        { q: "It lands and clears. Now another pilot calls a 3-mile final. You're ready.", o: [
-          ["Look at final and base both ways, announce 'departing runway', and go only if you're clearly well ahead of it.", "best", "A prompt takeoff ahead of an airplane at 3 miles is normal, if you look, announce and don't dawdle. If in doubt, wait."],
-          ["Go without a call; it's far enough out.", "poor", "The radio call costs two seconds and tells the other pilot what you're doing. Always self-announce on the CTAF."],
-          ["Wait until it lands, whatever the spacing.", "ok", "Safe, and never wrong. But at a busy field, a 3-mile gap is usually plenty when you're ready to roll."]] }],
-      deb: "See and avoid first, radio second. At a non-towered field, you are your own controller." },
-    { id: "taxi", t: "A runway you didn't expect", acs: ["PA.II.D.R2", "PA.II.D.R4"], src: "AIM 4-3-18 · AC 91-73B · PHAK 14",
-      set: "A towered airport. You almost always depart on runway 27. Ground says: \"Runway 9, taxi via Bravo, hold short of runway 27.\"",
+        { q: "What do you do with the airplane?", o: [
+          ["Hold short and watch the arrival.", "best", "The airplane on final has priority. Stay clear even if you hear no call."],
+          ["Call your departure and roll now.", "poor", "The pilot may be on a different frequency or have no radio. Your transmission doesn’t establish separation."],
+          ["Line up so you can see final better.", "poor", "Moving the nose across the line puts part of your airplane in the arrival’s path."]] },
+        { q: "The first airplane clears. Another pilot reports a 3-mile final, but haze keeps you from seeing it. What would settle the decision?", o: [
+          ["Wait until you can verify a safe gap.", "best", "Base the decision on what you can verify. Scan the runway and approaches, then announce before departing when clear."],
+          ["Work out the gap at trainer speed.", "poor", "Three miles means very different times for different airplanes. You don’t know the speed or how current the report is."],
+          ["Ask if they mind a quick departure.", "poor", "A radio agreement still leaves the other traffic and the spacing unverified."]] }],
+      deb: "A radio call helps people find each other. It can’t tell you the runway is yours." },
+    { id: "taxi", t: "A runway you didn't expect", reading: "gl4/incursion", acs: ["PA.II.D.R2", "PA.II.D.R4"], src: "AIM 4-3-18 · 14 CFR 91.129(i) · PHAK 14",
+      set: "You usually leave on Runway 27. Today Ground says, “Runway Nine, taxi via Bravo, hold short of Runway One Eight.” A separate runway crosses Bravo.",
       steps: [
-        { q: "How do you read it back?", o: [
-          ["\"Runway 9, taxi via Bravo, hold short runway 27,\" then trace the route on the airport diagram.", "best", "Read back the runway, the route and every hold-short exactly. The diagram check catches the gap between what you heard and what you expected."],
-          ["\"Taxi to 27 via Bravo.\"", "poor", "Expectation bias: you heard what you usually hear. Ground can't catch the mistake if you never say the hold-short."],
-          ["\"Roger,\" and taxi the usual way.", "poor", "A hold-short instruction must always be read back, and 'the usual way' may cross a runway you weren't cleared to cross."]] },
-        { q: "You reach a hold line and you aren't sure whether it's runway 27 or a taxiway marking.", o: [
-          ["Stop before the line and ask Ground.", "best", "When in doubt, stop and ask. You need an explicit clearance to cross any runway, and the question costs seconds."],
-          ["Cross; you were cleared to runway 9, which covers it.", "poor", "Not anymore: every runway crossing needs its own clearance. A taxi clearance to a runway no longer includes crossing others."],
-          ["Cross slowly, watching for traffic.", "poor", "Looking isn't a clearance. Crossing a hold line without one is a runway incursion even if nothing happens."]] }],
-      deb: "Write taxi instructions down, read back every hold-short, and stop when unsure." },
-    { id: "wake", t: "Behind a larger airplane", acs: ["PA.III.B.R3"], src: "AIM 7-4 · PHAK 14 · AC 90-23G",
-      set: "A towered airport, calm wind. Tower clears you to land number two, following a large jet on a 3-mile final to the same runway.",
+        { q: "Which readback goes with your callsign?", o: [
+          ["“Runway 9 via Bravo, hold short Runway 18.”", "best", "You confirmed both the assigned runway and the specific runway you must stop before. Check the diagram before moving."],
+          ["“Runway 27 via Bravo, hold short Runway 18.”", "poor", "Runway 27 is the familiar departure. Ground assigned the other direction today."],
+          ["“Runway 9 via Bravo, hold short at the crossing.”", "poor", "Name Runway 18 in the hold-short readback so Ground can catch a misunderstanding."]] },
+        { q: "On Bravo, the markings ahead don’t match your mental picture. What next?", o: [
+          ["Stop before the line and ask Ground.", "best", "Stay clear while you resolve your location. Give Ground your last known position and ask for progressive taxi if needed."],
+          ["Follow the trainer on Bravo ahead.", "poor", "The other pilot may have an entirely different clearance."],
+          ["Cross the line to read the far sign.", "poor", "The painted line may already be protecting the runway. A better view isn’t a crossing clearance."]] }],
+      deb: "Trace the route while stopped. Mark every hold point before the wheels move." },
+    { id: "wake", t: "Behind a larger airplane", reading: "wx3/wake", acs: ["PA.III.B.R3"], src: "AIM 7-4 · PHAK 14",
+      set: "Tower clears you to land behind a large jet on the same runway. You have the jet in sight. There’s a light quartering tailwind.",
       steps: [
-        { q: "How do you fly the approach?", o: [
-          ["Stay at or above the jet's approach path and plan to land beyond where it touched down.", "best", "Vortices sink and stay behind the jet. Above its path and past its touchdown point, you're clear of them."],
-          ["Fly a lower, flatter approach to keep it in sight.", "poor", "Below its path is exactly where the vortices sink. That puts you in them close to the ground."],
-          ["Land short of its touchdown point so you can turn off early.", "poor", "Before its touchdown point the jet was still flying and making vortices. Landing short of it puts you in them."]] },
-        { q: "Calm wind is the worst case. Why?", o: [
-          ["The vortices can sit on or drift slowly along the runway instead of being blown away.", "best", "A light crosswind or quartering tailwind can even hold one vortex over the runway. Calm or light wind means more caution, not less."],
-          ["Calm air makes the jet's vortices stronger.", "ok", "Vortex strength depends on the jet's weight, speed and configuration (heavy, clean, slow is worst). The wind decides where they go."],
-          ["It isn't; wind spreads them out across the airport.", "poor", "Wind moves vortices, it doesn't make them more dangerous. Calm air lets them linger."]] }],
-      deb: "Above the path, beyond the touchdown point, and extra caution in light wind." },
+        { q: "Which flight path helps you avoid its wake?", o: [
+          ["Stay at or above its path and touch down beyond it.", "best", "Vortices trail the lifting wing and sink. Note its touchdown and check how much runway will remain for you."],
+          ["Fly a little lower and land on the jet’s marks.", "poor", "Flying below the jet’s glidepath can put you in the descending vortices."],
+          ["Fly a steeper path to touch down short of the jet.", "poor", "A steeper approach still takes you through the wake if you aim short of the touchdown point."]] },
+        { q: "The jet floats a long way. Landing beyond it would leave less runway than you planned. What now?", o: [
+          ["Go around and tell Tower.", "best", "Keep clear of the jet’s wake during the go-around and coordinate with Tower. A light quartering tailwind can keep wake near your path."],
+          ["Aim for the jet’s tire marks.", "poor", "The touchdown marks are where the jet stopped generating substantial lift. There is little margin there."],
+          ["Touch down just before the jet.", "poor", "Chasing extra pavement would put you under the jet’s flight path."]] }],
+      deb: "If you can’t avoid the wake and still land with room to stop, ask for spacing or go around." },
   ],
   gl9: [
-    { id: "eng", t: "Engine quits in cruise", acs: ["PA.IX.B.R1", "PA.IX.B.R6"], src: "AFH 18 · PHAK 17 · your airplane's POH",
-      set: "3,000 ft above the ground over farmland, 15 NM from the nearest airport. The engine coughs and goes quiet.",
+    { id: "eng", t: "Engine quits in cruise", reading: "gl9/kinds", acs: ["PA.IX.B.R1", "PA.IX.B.R6"], src: "AFH 18 · AIM 6-3 · Aircraft POH",
+      set: "Over open farmland at 3,000 feet above the ground, the engine stops. The nearest airport is 15 miles away. The airspeed is falling.",
       steps: [
-        { q: "First action?", o: [
-          ["Pitch for best glide speed and trim.", "best", "Airspeed first. Every second at the wrong speed costs altitude you need for everything else."],
-          ["Start troubleshooting right away.", "ok", "You'll do it, but only after the airplane is gliding at best glide. Altitude is your time budget; don't spend it on a slow airplane.", 1],
-          ["Turn toward the airport 15 NM away.", "poor", "From 3,000 ft most trainers glide roughly 4–5 NM. Stretching for an airport out of reach is a leading cause of fatal engine-out accidents."]] },
-        { q: "You're gliding. A long, smooth field is just off your left wing. A restart attempt fails.", o: [
-          ["Commit to the field, fly a planned pattern to it, call for help if there's time, and secure the engine per the checklist.", "best", "Pick early, then fly the airplane to that field. Calls and checklists happen around the flying, never instead of it."],
-          ["Keep trying restarts all the way down.", "poor", "Fixating on the engine is how pilots arrive at the field too high, too low or too fast. Set a cutoff altitude and then commit."],
-          ["Look for a better field farther away.", "poor", "A good field within easy reach beats a perfect one you might not reach. Changing your mind low is dangerous."]] }],
-      deb: "Airspeed, best field, checklist, then communicate. Aviate, navigate, communicate." },
-    { id: "fire", t: "Smell of burning insulation", acs: ["PA.IX.C.R1", "PA.III.A.R2"], src: "PHAK 17 · AFH 18 · your airplane's POH",
-      set: "Cruising at 4,500 ft, you smell hot electrical insulation and see a thin wisp of smoke from behind the panel.",
+        { q: "What needs your attention first?", o: [
+          ["Set the glide attitude and airspeed.", "best", "Control the airplane. Establish the recommended glide speed for the airplane and conditions, trim and identify a reachable site."],
+          ["Turn toward the nearest airport.", "poor", "A nearby field may be within reach. Turning toward an unreachable airport can take you away from it."],
+          ["Transmit your position and MAYDAY.", "poor", "Calling early is valuable once you have control and a landing plan. The radio won’t stop the airspeed decaying."]] },
+        { q: "A restart attempt fails. You have a long, clear field within reach. Where do you focus?", o: [
+          ["Fly a planned approach to the field.", "best", "Protect the approach, checking wind, wires and surface. Use the emergency checklist and call for help as time permits."],
+          ["Hold a level attitude for another restart.", "poor", "With no power, holding the nose up can spend the speed you need for control."],
+          ["Trade speed to stretch the glide to a road.", "poor", "Trying to stretch a glide risks a stall. Roads can also hide wires, vehicles and signs."]] }],
+      deb: "Protect control and the landing site. Fit the checklist and radio calls into the time left." },
+    { id: "fire", t: "Smell of burning insulation", reading: "gl9/fire", acs: ["PA.IX.C.R1", "PA.III.A.R2"], src: "AFH 18 · AIM 6-3 · Aircraft POH",
+      set: "At 4,500 feet you smell hot insulation. Smoke curls out from behind the panel. You have a suitable airport close by.",
       steps: [
-        { q: "What do you do?", o: [
-          ["Run the electrical fire checklist from the POH. In many trainers it starts with the master switch off.", "best", "Removing power is what stops most electrical fires. The checklist also covers when to open vents: usually only after the fire is out."],
-          ["Open all the vents and windows first.", "poor", "Fresh air can feed a fire. Most POHs say vents closed until the fire is out, then ventilate."],
-          ["Continue to your destination, 40 minutes away, and have it checked there.", "poor", "Fire is the one emergency that never waits. Land at the nearest suitable airport."]] },
-        { q: "With the master off, the smoke stops. The radios are dead.", o: [
-          ["Leave the power off and land at the nearest suitable airport.", "best", "Don't test whether the fire comes back. If you must talk to a tower, the POH tells you whether you may restore power to one item at a time."],
-          ["Turn the master back on to see if it was a fluke.", "poor", "If it wasn't a fluke, you've restarted a fire in a closed cabin."],
-          ["Continue with no power to the original destination.", "poor", "A fire that stopped can restart, and you've lost lights, radios and maybe the flaps. Land soon."]] }],
-      deb: "Fire: checklist, power off, land at the nearest suitable airport." },
-    { id: "alt", t: "Alternator fails", acs: ["PA.I.G.R2", "PA.IX.C.R1"], src: "PHAK 7 · AFH 18 · your airplane's POH",
-      set: "Daytime, 40 minutes from your destination inside Class C airspace. The low-voltage light comes on and the ammeter shows a discharge.",
+        { q: "While keeping control and planning to land, what gets priority?", o: [
+          ["Start the POH electrical fire actions.", "best", "Apply the immediate actions for this airplane, then confirm with its checklist. Declare the emergency if able."],
+          ["Find the circuit by testing switches.", "poor", "Troubleshooting an energized fault can feed the fire. Start the appropriate emergency procedure immediately."],
+          ["Get a vector before touching the panel.", "poor", "Help from ATC is useful, but waiting for a reply delays urgent fire control."]] },
+        { q: "The smoke stops after the checklist has you isolate power. You can reach a suitable runway in sight. What now?", o: [
+          ["Keep power isolated and land promptly.", "best", "Use the safe landing option now. Restore only what is necessary and only as the aircraft procedure permits."],
+          ["Restore the panel to check for smoke.", "poor", "Re-energizing the fault for a test risks another fire."],
+          ["Continue while monitoring the smell.", "poor", "The visible smoke stopping doesn’t establish that the fire is out behind the panel."]] }],
+      deb: "An electrical fire can hide behind the panel and flare again. Keep flying the airplane and get it on the ground promptly." },
+    { id: "alt", t: "Alternator fails", reading: "gl9/systems", acs: ["PA.I.G.R2", "PA.IX.C.R1"], src: "PHAK 7 · AFH 18 · Aircraft POH",
+      set: "In daylight, a low-voltage light comes on and the ammeter shows a discharge. You’re talking to Approach, 40 minutes from your destination. There’s no smoke or odor.",
       steps: [
-        { q: "What do you do?", o: [
-          ["Run the POH checklist (often: reset the alternator), and if it doesn't come back, shed electrical load and plan to land soon.", "best", "The battery alone lasts a limited time, maybe 30 minutes or less, and it shrinks with every load you leave on."],
-          ["Ignore it; the battery has plenty of power.", "poor", "Unknown battery health plus full electrical load can mean dead radios and transponder well before your destination."],
-          ["Turn everything off, including the radios, and press on.", "ok", "Shedding load is right, but you still need a plan: a closer airport, and a call to ATC before you lose the radio."]] },
-        { q: "You decide to divert to a closer non-towered field. The radio is getting weak.", o: [
-          ["Tell ATC now that you have an electrical failure and are diverting, then save the battery.", "best", "One short call while you still can lets ATC protect you and know why you vanished from their scope."],
-          ["Squawk 7700 and say nothing.", "ok", "Not wrong, but a short radio call gives ATC far more information while you still have power."],
-          ["Save the battery for landing and don't call anyone.", "poor", "If you simply disappear from radar, ATC may start a search. Use the radio once while you can."]] }],
-      deb: "Checklist, shed load, land early, tell someone while you still have a radio." },
+        { q: "Which response protects your options?", o: [
+          ["Follow the checklist and reduce loads.", "best", "Use the procedure for this aircraft. Preserve essential equipment and plan to land soon if charging isn’t restored."],
+          ["Cycle the alternator until it charges.", "poor", "Repeated resets can aggravate a fault. Only attempt the checks the POH calls for."],
+          ["Wait for the bus voltage to stabilize.", "poor", "With the battery supplying the load, waiting can use up the time available to divert."]] },
+        { q: "Charging has not returned. You decide to land nearby and the radio is getting weak. Which message matters most?", o: [
+          ["Tell Approach about the fault and diversion.", "best", "Share the problem, position, intentions and help needed while you still can. Declare an emergency if warranted."],
+          ["Request a clearance through to your destination.", "poor", "Continuing toward the original destination adds exposure to a total electrical loss."],
+          ["Ask Approach for a battery endurance estimate.", "poor", "The controller can help with airports and traffic, but can’t know how much charge remains."]] }],
+      deb: "Battery time depends on charge, condition and load. Make a landing plan before any more equipment drops off." },
   ],
   gl8: [
-    { id: "taf", t: "A TEMPO at arrival time", acs: ["PA.I.C.R1"], src: "AWH 24 · AIM 7-1 · PHAK 2",
-      set: "Your destination TAF shows VFR, but with TEMPO 3SM BR OVC015 for the hour you plan to arrive. Your personal minimums are a 3,000 ft ceiling and 5 miles.",
+    { id: "taf", t: "A TEMPO at arrival time", reading: "gl8/taf", acs: ["PA.I.C.R1"], src: "AWH 24 · AIM 7-1 · PHAK 2",
+      set: "You plan to arrive at 1800Z. The TAF includes TEMPO 1417/1419 3SM BR OVC015 on the 14th. Your minimums are a 3,000-foot ceiling and 5 miles.",
       steps: [
-        { q: "How do you plan?", o: [
-          ["Treat the TEMPO as likely, plan a good alternate and a turn-back point, or delay.", "best", "TEMPO means those conditions are expected for part of that hour. It's below your minimums, so you need a plan that works if it happens."],
-          ["Go; TEMPO means it probably won't happen.", "poor", "TEMPO is a forecast that it will happen, just not for the whole period. 'Probably not' is PROB30, and even that deserves a plan."],
-          ["Go, and decide en route.", "ok", "Deciding en route is fine only with an alternate and fuel already picked. Without them it becomes hoping."]] },
-        { q: "Halfway there, the clouds ahead are lower than forecast and the visibility is dropping.", o: [
-          ["Turn back or divert now, while you still have good weather behind you.", "best", "The best time to turn around is the first time you think about it. Continued VFR into IMC is a leading cause of fatal accidents."],
-          ["Descend to stay below the clouds.", "poor", "Scud running puts you lower, closer to towers and terrain, with less time to react. It ends badly often enough to have a name."],
-          ["Climb above the clouds and descend at the destination.", "poor", "VFR on top of a layer with low ceilings below can trap you with no legal way down."]] }],
-      deb: "Plan for the forecast that hurts you; turn around early." },
-    { id: "storm", t: "A line of storms", acs: ["PA.I.C.R1", "PA.VI.C.R3"], src: "AIM 7-1-29 · AWH 19 · PHAK 12",
-      set: "On a summer afternoon flight, your datalink weather shows a line of strong storms crossing your route about 40 NM ahead.",
+        { q: "At what point should you change your plan?", o: [
+          ["Before leaving, move the arrival or delay.", "best", "Three miles and a 1,500-foot ceiling both miss your limits. The timing overlaps your arrival even though the lower conditions may be brief."],
+          ["After takeoff, if the prevailing group changes.", "poor", "The prevailing forecast can stay good throughout the temporary conditions."],
+          ["On arrival, if the temporary group verifies.", "poor", "By arrival you may have lost fuel, daylight or an easy escape route."]] },
+        { q: "You delay, get an improved briefing and launch. Halfway there the ceiling starts dropping. Clear weather lies behind. What next?", o: [
+          ["Turn back or divert while still clear.", "best", "Use a known escape route while you have weather, terrain and airspace margins."],
+          ["Descend to keep the ground in view.", "poor", "Chasing the ceiling down shrinks your view of obstacles and your room to turn."],
+          ["Press on to confirm the next report.", "poor", "Reports can lag local changes. The trend outside is reason enough to act."]] }],
+      deb: "The temporary group describes conditions you may have to handle. Have a way out before you need one." },
+    { id: "storm", t: "A line of storms", reading: "gl8/adv", acs: ["PA.I.C.R1", "PA.VI.C.R3"], src: "AIM 7-1 · AWH 19 · PHAK 12",
+      set: "Datalink radar shows a line of severe storms crossing your route about 40 miles ahead. There’s a thin gap on the display. The airport behind you is clear.",
       steps: [
-        { q: "What's your plan?", o: [
-          ["Stay at least 20 NM away: divert around the line, land and wait, or turn back.", "best", "Storms can throw hail and severe turbulence miles from the cell. Storms in a line often leave no safe gap for a small airplane."],
-          ["Fly under the anvil where it looks lighter.", "poor", "Hail falls from the anvil, and the gust front below can bring severe turbulence and wind shear."],
-          ["Pick the widest gap on the datalink image and go through.", "poor", "Datalink radar can be 15–20 minutes old. The 'gap' may have closed long before you get there."]] },
-        { q: "You land at an airport along the way. Two hours later the line has passed.", o: [
-          ["Get a new briefing before going on.", "best", "Storms often re-form behind a line or keep developing in the afternoon. The old briefing is history."],
-          ["Leave right away: the bad weather is behind you now.", "poor", "Gust fronts, more cells and wet runways can follow a line. Check before you go."],
-          ["Wait until tomorrow.", "ok", "Always a safe choice. But a fresh briefing might show a good window today."]] }],
-      deb: "Twenty miles, old datalink, and a fresh briefing after waiting." },
-    { id: "fog", t: "Evening arrival, narrowing spread", acs: ["PA.I.C.R1"], src: "AWH 16 · PHAK 12",
-      set: "You'll arrive at a field near a river after sunset. The METAR shows a calm wind and a temperature-dewpoint spread of 2 °C, and the spread has narrowed every hour.",
+        { q: "What is the best use of that image?", o: [
+          ["Turn back early to land and wait.", "best", "Plan wide avoidance. FAA guidance calls for at least 20 miles from a severe storm or intense radar echo. Give a moving line more room as needed."],
+          ["Aim for the center of the gap.", "poor", "The image combines earlier scans. It cannot show a safe path between cells in real time."],
+          ["Fly along the edge of the returns.", "poor", "Hail, turbulence and outflow can extend well beyond the rain on the screen."]] },
+        { q: "Two hours later the rain stops. What would you use to decide whether to launch again?", o: [
+          ["A fresh briefing for the whole route.", "best", "Check movement, new development, outflow, warnings, escape routes and fuel. Wait if you can’t maintain a wide margin."],
+          ["A new image showing the field in the clear.", "poor", "The local runway can be clear while the route ahead is blocked."],
+          ["The wind and ceiling at the destination.", "poor", "Good conditions at both ends can hide a line between them."]] }],
+      deb: "Use datalink to stay well away from storms. A gap in an old image may already have closed." },
+    { id: "fog", t: "Evening arrival, narrowing spread", reading: "gl7/fog", acs: ["PA.I.C.R1"], src: "AWH 16 · PHAK 12",
+      set: "You plan to reach a riverside airport after sunset. The sky is clear, the wind calm. The temperature and dew point are now 2 °C apart and closing.",
       steps: [
-        { q: "What do you expect?", o: [
-          ["Radiation fog is likely as it cools after sunset. Pick an alternate away from the river, or leave earlier.", "best", "Clear sky, light wind and a small, shrinking spread are the textbook setup. Fog can form within minutes."],
-          ["It's VFR now, so it'll stay VFR.", "poor", "A spread of 2 °C with temperatures still falling is a warning, not a guarantee of VFR."],
-          ["Fog only happens in the morning.", "poor", "Radiation fog forms whenever the ground cools enough, often during the night. It's usually thickest near sunrise, but it can start soon after sunset."]] },
-        { q: "Arriving, you see patches of fog forming near the runway.", o: [
-          ["Go to your alternate while you can still see it.", "best", "Fog patches can merge quickly. Divert with daylight and fuel to spare."],
-          ["Land fast before it gets worse.", "ok", "Sometimes possible, but a rushed approach at night with fog drifting across is a setup for a bad landing. The alternate is the plan."],
-          ["Circle and wait for it to clear.", "poor", "Radiation fog usually thickens through the night. You'd just burn fuel in the dark."]] }],
-      deb: "Small spread + clear night + calm wind = fog. Have the alternate ready." },
+        { q: "Which risk most affects your arrival plan?", o: [
+          ["Fog forming as the surface cools.", "best", "Clear skies favor rapid surface cooling. Moist air in a low river valley can reach saturation quickly."],
+          ["Gusts as the ground heats after sunset.", "poor", "Nighttime loss of surface heat weakens daytime mixing. The closing spread is the stronger clue."],
+          ["A rising cloud base as the air cools.", "poor", "Cooling toward the dew point favors condensation near the ground."]] },
+        { q: "The valley starts filling with fog. Your alternate is clear and reachable. What do you do?", o: [
+          ["Divert before the route closes.", "best", "Even patchy fog can hide the approach or runway suddenly. Take the clear route while you have it."],
+          ["Descend to check the runway lights.", "poor", "Lights seen from above can disappear as you try to look through the fog at a shallow angle."],
+          ["Circle above the field until it clears.", "poor", "With continuing cooling overnight, you may simply use up your diversion fuel."]] }],
+      deb: "A narrowing spread can warn of fog without predicting its exact timing. Keep a clear alternate and enough fuel to get there." },
   ],
   gl14: [
-    { id: "fuel", t: "Late at the checkpoint", acs: ["PA.VI.C.R3", "PA.I.D.R6"], src: "14 CFR 91.151 · PHAK 16",
-      set: "Forty minutes into a planned 1.5-hour cross-country, you reach a checkpoint 8 minutes later than your nav log says. The headwind is stronger than forecast.",
+    { id: "fuel", t: "Late at the checkpoint", reading: "gl14/calc", acs: ["PA.VI.C.R3", "PA.I.D.R6"], src: "14 CFR 91.151 · PHAK 16",
+      set: "You planned a 32-nautical-mile leg in 16 minutes. It took 24 minutes and the headwind is holding. Another 64 nautical miles on the same course remain.",
       steps: [
-        { q: "What do you do?", o: [
-          ["Work out your actual groundspeed, recompute the time and fuel to destination, and check the reserve.", "best", "The nav log is a prediction. Checkpoints tell you what's really happening, so update the plan."],
-          ["Press on; 8 minutes isn't much.", "poor", "8 minutes late at 40 minutes is 20% slow. Over the whole trip that can use much of your reserve."],
-          ["Lean more aggressively to make up for it.", "ok", "Lean correctly by all means, but it doesn't fix a headwind. Recompute first."]] },
-        { q: "The new numbers show you'd land with about 20 minutes of fuel. Daytime VFR requires 30.", o: [
-          ["Divert to an airport on the way for fuel.", "best", "The 30-minute daytime reserve is the legal minimum, not a target. A fuel stop is cheap."],
-          ["Continue and fly faster.", "poor", "More power burns more fuel per mile. You'd arrive with even less."],
-          ["Continue; the gauges show more than that.", "poor", "Fuel gauges in light airplanes are only required to be accurate at empty. Trust time and burn rate."]] }],
-      deb: "Checkpoints update the plan. Divert for fuel early, not late." },
-    { id: "lost", t: "Nothing matches the chart", acs: ["PA.VI.C.R5", "PA.VI.D.R2"], src: "PHAK 16 · AIM 6-2",
-      set: "Thirty minutes from your last sure checkpoint, the town and highway below don't match the chart.",
+        { q: "What new average groundspeed should go in your fuel estimate?", o: [
+          ["80 knots", "best", "24 minutes is 0.4 hour. Divide 32 nautical miles by 0.4 to get 80 knots. Allow about 48 more minutes at that speed."],
+          ["120 knots", "poor", "120 knots was the plan. The actual leg took half as long again."],
+          ["96 knots", "poor", "96 knots would cover this distance in 20 minutes. Use the actual 24 minutes."]] },
+        { q: "At this rate you’d land with 20 minutes of fuel in daylight. There’s a suitable fuel stop nearby. What’s the prudent move?", o: [
+          ["Divert now to refuel.", "best", "Take the early stop. The 30-minute day VFR planning reserve in §91.151 applies at departure. Protect a real margin in flight too."],
+          ["Continue at climb power.", "poor", "Extra power can cost more fuel than the time it saves. You already have a good landing option."],
+          ["Wait for the next tank change.", "poor", "Switching tanks doesn’t increase the usable fuel aboard. Waiting can take the nearby stop out of reach."]] }],
+      deb: "Use actual checkpoint times to protect your fuel margin. Decide where to stop while there’s still a choice." },
+    { id: "lost", t: "Nothing matches the chart", reading: "gl14/lost", acs: ["PA.VI.D.R4", "PA.VI.D.R2"], src: "AIM 6-2-1 · AIM 6-3-2 · PHAK 16",
+      set: "In clear daylight you can’t match the highway or town to your chart. You’ve lost track of your position and aren’t sure where nearby controlled airspace begins.",
       steps: [
-        { q: "What first?", o: [
-          ["Climb if you can (better view and radio range), then communicate, confess and comply.", "best", "These are the classic lost-pilot steps. ATC or Flight Service can find you; asking early is good airmanship."],
-          ["Keep flying the same heading until something matches.", "poor", "Each minute you go on, the search area grows and the fuel goes down."],
-          ["Circle the town until you figure it out.", "ok", "Circling a landmark keeps you from getting more lost, but it burns fuel. Pair it with a call for help."]] },
-        { q: "You've called ATC. They're working on finding you.", o: [
-          ["Hold heading and altitude, and squawk the code they give you.", "best", "Help them help you: steady flight and the right squawk make you easy to find on radar."],
-          ["Try to find it yourself, turning toward something familiar.", "poor", "Changing course while ATC is still working on finding you makes their job harder."],
-          ["Descend to read the water tower's name.", "poor", "Going low over unfamiliar ground, possibly near towers, adds risk and costs radio range."]] }],
-      deb: "Climb, communicate, confess, comply. Conserve fuel too." },
-    { id: "gps", t: "The tablet goes dark", acs: ["PA.VI.B.R4", "PA.VI.B.R3"], src: "PHAK 16 · AIM 1-1",
-      set: "Your tablet running the navigation app overheats and shuts down. You had stopped checking the paper chart an hour ago.",
+        { q: "You have the airplane under control. How do you limit the risk?", o: [
+          ["Stay clear of hazards and call ATC now.", "best", "Say you’re lost and request assistance. Give the last known position, altitude, heading and fuel remaining. If you’re unsure of your safety, declare an emergency."],
+          ["Climb immediately for a wider view.", "poor", "A climb can help radio range only if terrain, weather and airspace permit. An automatic climb may create a new problem."],
+          ["Follow the highway to the next town.", "poor", "A highway can lead toward rising terrain or restricted airspace. Ask for help before uncertainty grows."]] },
+        { q: "The frequency you tried is silent and fuel is getting low. What takes priority?", o: [
+          ["Call on 121.5 and state the emergency.", "best", "Tell them who you are, the problem, position estimate and endurance. Give ATC a chance to help you reach a suitable landing site."],
+          ["Continue to the next charted checkpoint.", "poor", "An uncertain position undermines that estimate. Low fuel leaves little time for another guess."],
+          ["Try to identify a VOR before calling.", "poor", "Navigation aids can help, but don’t spend the remaining fuel trying to solve the problem alone."]] }],
+      deb: "A request for help works best while you still have fuel, daylight and room to maneuver." },
+    { id: "gps", t: "The tablet goes dark", reading: "gl14/gps", acs: ["PA.VI.B.R4", "PA.VI.B.R3"], src: "PHAK 16 · AC 91-78A",
+      set: "A tablet on the sunny side of the cockpit overheats and goes dark. Your current chart and log are within reach. You marked the last checkpoint six minutes ago.",
       steps: [
-        { q: "What do you do?", o: [
-          ["Fly the planned heading, find your position on the paper chart from landmarks and elapsed time, then go on by pilotage and dead reckoning.", "best", "This is why you carry a chart and keep a running nav log: time, heading and checkpoints still work when the screen doesn't."],
-          ["Reboot the tablet and wait.", "ok", "Fine to try, but an overheated tablet may stay off for a long time. Navigate while you wait."],
-          ["Turn toward where you think home is.", "poor", "A guess turn without a known position is how pilots get truly lost."]] },
-        { q: "Next time, how do you prepare?", o: [
-          ["Keep the chart open and follow along, mark checkpoint times, and carry a backup (a second device or a panel GPS).", "best", "Automation is a tool, not a crutch. Staying in the loop means the failure is just an inconvenience."],
-          ["Buy a better tablet.", "ok", "Helps, but any device can fail. You still need the skill and the habit."],
-          ["Just fly familiar routes.", "poor", "Avoiding the problem limits you and doesn't help on the day something fails anyway."]] }],
-      deb: "Stay in the loop: chart, clock and heading never run out of battery." },
+        { q: "The route ahead remains safe and clear. What will help you stay oriented?", o: [
+          ["Use elapsed time, course and landmarks.", "best", "Maintain control, estimate distance from the last fix and confirm with distinctive features. Ask ATC early if unsure."],
+          ["Reset the tablet before using the chart.", "poor", "A hot device may stay off. Heads-down troubleshooting takes time away from flying and looking outside."],
+          ["Turn to follow the nearest major road.", "poor", "The road could take you away from your route. Identify it before using it as a navigation aid."]] },
+        { q: "For the next trip, what best protects against the same failure?", o: [
+          ["Track each fix on an independent backup.", "best", "A current, independent chart plus checkpoint times lets you continue or divert if the first device fails."],
+          ["Save the app’s route on the tablet.", "poor", "An offline route helps with network loss. It’s trapped on the same hot tablet here."],
+          ["Power the tablet from the airplane.", "poor", "External power helps with battery life. It doesn’t fix an overheated display."]] }],
+      deb: "A backup works best when it’s up to date and you already know where to look." },
   ],
   gl16: [
-    { id: "press", t: "Passengers who need to be home", acs: ["PA.I.D.R4", "PA.I.H.R2"], src: "PHAK 2 · AC 60-22",
-      set: "You're flying friends home for a family event tonight. The forecast is right at your personal minimums and getting worse later.",
+    { id: "press", t: "Passengers who need to be home", reading: "gl16/pave", acs: ["PA.I.D.R4", "PA.I.H.R2"], src: "PHAK 2 · 14 CFR 91.213(d) · 14 CFR 91.205",
+      set: "Your friends want to be home for a family event tonight. The forecast is already at your personal minimums and deteriorating. “We have to make it,” one says.",
       steps: [
-        { q: "Your friend says, \"We have to make it. You've got this.\" What do you do?", o: [
-          ["Stick to your minimums, and offer a backup (drive, airline, leave earlier or tomorrow).", "best", "External pressure is a classic hazard. Making the decision before the flight, with a backup ready, takes the pressure off the cockpit."],
-          ["Go; you've flown in worse.", "poor", "That's the invulnerability or macho attitude talking. Past luck isn't a weather forecast."],
-          ["Go, and turn back if it gets bad.", "ok", "A turn-back plan is good, but with passengers pushing, pilots often don't turn back. Decide on the ground."]] },
-        { q: "You decide to leave earlier, before the weather worsens. On the ground you find a minor squawk: a landing light is out.", o: [
-          ["Check whether it's required for this flight (91.205 requires one at night when flying for hire, and you'll arrive near sunset), and if in doubt, don't go.", "best", "Pressure makes squawks look smaller. Check 91.205 and the 91.213 inoperative-equipment rules, just as you would on any other day."],
-          ["Go; it's just a light.", "poor", "Pressure turns 'probably fine' into 'fine.' Check the rule instead."],
-          ["Ask a passenger to decide.", "poor", "You're pilot in command. The decision is yours alone (91.3)."]] }],
-      deb: "Decide before the passengers decide for you. Always have a backup." },
-    { id: "tired", t: "After a long day", acs: ["PA.I.D.R1", "PA.I.H.R1"], src: "PHAK 2, 17 · AIM 8-1-1",
-      set: "You've worked a 12-hour day and slept 5 hours last night. The evening is clear and calm, and the airplane is booked.",
+        { q: "Which response keeps the plan within your limits?", o: [
+          ["“Let’s drive home today instead.”", "best", "Choose an alternative before schedule pressure starts costing you options. Your limits already accounted for experience and skill."],
+          ["“We’ll use the legal minimums today.”", "poor", "Regulatory minimums don’t account for your individual proficiency or this extra pressure."],
+          ["“Let’s launch and beat the weather.”", "poor", "A plan that depends on outrunning deteriorating weather leaves little room for delay."]] },
+        { q: "Next morning the weather is good, but a landing light is out. This small trainer has no approved MEL. What comes before a daytime departure?", o: [
+          ["Verify requirements and handle the defect.", "best", "Check the equipment rules, aircraft documents, airworthiness directives and hazard. Resolve the fault or meet all applicable inoperative equipment requirements."],
+          ["Log it for repair at the next inspection.", "poor", "A written note alone doesn’t make the airplane airworthy with a known defect."],
+          ["Get passenger agreement to return by dusk.", "poor", "A daylight plan addresses only one consideration. Passengers cannot approve a deferral."]] }],
+      deb: "An alternate way home takes the pressure off the next decision." },
+    { id: "tired", t: "After a long day", reading: "gl16/hf", acs: ["PA.I.D.R1", "PA.I.H.R1"], src: "PHAK 2, 17 · AIM 8-1-1",
+      set: "You slept five hours last night, worked twelve hours today and keep losing your place in the checklist. The sky is clear. You’ve already paid for the booking.",
       steps: [
-        { q: "Run IMSAFE. What do you decide?", o: [
-          ["Don't fly; fatigue fails the F in IMSAFE.", "best", "Fatigue impairs judgment like alcohol does, and tired pilots rarely notice how impaired they are."],
-          ["Fly a short local flight only.", "ok", "Better than a cross-country, but takeoffs and landings are where fatigue hurts most."],
-          ["Fly; the weather is perfect.", "poor", "Perfect weather doesn't fix the pilot. Most accidents are pilot factors, not weather."]] },
-        { q: "How do you avoid this next time?", o: [
-          ["Set personal minimums for sleep and duty, and check them when you book the airplane.", "best", "Personal minimums decided in advance make the call easy when the day comes."],
-          ["Drink coffee before the flight.", "poor", "Caffeine masks fatigue; it doesn't remove it."],
-          ["Book later in the evening so you can nap.", "ok", "A nap helps a little, but a short night is still a short night."]] }],
-      deb: "IMSAFE is a go/no-go check, not a formality." },
-    { id: "dist", t: "Distracted on final", acs: ["PA.IV.B.R6", "PA.I.H.R3"], src: "AFH 8, 9 · PHAK 2",
-      set: "On downwind with a talkative passenger, you realize you skipped the before-landing checklist. Now you're on a short final, fast, with no flaps set.",
+        { q: "How does your IMSAFE check change this flight?", o: [
+          ["Reschedule and get some sleep.", "best", "Losing your place is a warning about performance right now. Clear skies don’t restore attention."],
+          ["Shorten it to a few circuits.", "poor", "A circuit still puts you through several high-workload phases close together."],
+          ["Have coffee and check again.", "poor", "Caffeine may mask sleepiness for a while. It can’t restore the judgment you lost to fatigue."]] },
+        { q: "What would help you spot this conflict next time?", o: [
+          ["Check sleep and workload when booking.", "best", "Set a rest threshold and a cancellation plan. Recheck how you actually feel on the day."],
+          ["Schedule a longer airplane checkout.", "poor", "More time on site won’t replace rest, especially after work."],
+          ["Book only in calm afternoon weather.", "poor", "Calm air eases one source of workload. It has little bearing on how rested you are."]] }],
+      deb: "Set your personal limits before you have money, passengers or a deadline riding on the flight." },
+    { id: "dist", t: "Distracted on final", reading: "gl16/work", acs: ["PA.IV.B.R6", "PA.I.H.R3"], src: "AFH 8, 9 · PHAK 2",
+      set: "Your passenger is telling a story. On short final you notice you missed the landing checklist. You’re fast and high and the airplane isn’t configured as planned.",
       steps: [
-        { q: "What do you do?", o: [
-          ["Go around.", "best", "A go-around is a normal maneuver, not a failure. You get a fresh start and time for the checklist."],
-          ["Put flaps down now and land.", "poor", "Configuring on short final while fast is how runway overruns and loss of control start."],
-          ["Land fast without flaps; the runway is long.", "poor", "Maybe, but you're rushed and outside your normal picture. That's the setup for a bad landing."]] },
-        { q: "How do you set up the next approach?", o: [
-          ["Ask the passenger for quiet until you're on the ground (a 'sterile cockpit'), and run the checklist on downwind.", "best", "Brief passengers before the flight that you'll need quiet during takeoff and landing."],
-          ["Turn up the radio to drown out the passenger.", "poor", "More noise is more distraction."],
-          ["Skip the checklist; just fly carefully.", "poor", "Checklists exist because careful pilots forget things."]] }],
-      deb: "Go around, then use a sterile cockpit." },
+        { q: "What is your next move?", o: [
+          ["Fly a go-around.", "best", "Use your airplane’s procedure, maintain control and coordinate with traffic. Set up again with time for the checks."],
+          ["Select full flaps.", "poor", "You may be above the flap limit. A rapid configuration change introduces another task close to the ground."],
+          ["Slip to the runway.", "poor", "A slip can manage excess height in the right situation. It won’t sort out the missed checks and excess speed here."]] },
+        { q: "Once safely established in the pattern, how do you protect the next approach?", o: [
+          ["Ask for quiet and run the checklist.", "best", "A brief quiet period frees attention. Invite the passenger to speak up for traffic or safety concerns."],
+          ["Let the passenger handle radio calls.", "poor", "Introducing an unbriefed person to the radio adds coordination when you need less."],
+          ["Save the checklist until short final.", "poor", "Short final is already busy. Complete the checks at the normal point in your approach."]] }],
+      deb: "A go-around gives you another opportunity to set up an unhurried approach." },
   ],
   gl17: [
-    { id: "med", t: "Cold medicine", acs: ["PA.I.H.R1"], src: "14 CFR 61.53, 91.17 · AIM 8-1-1 · PHAK 17",
-      set: "You took an over-the-counter antihistamine this morning for a stuffy nose. You feel fine and have a flight at noon.",
+    { id: "med", t: "Cold medicine", reading: "gl17/med", acs: ["PA.I.H.R1"], src: "14 CFR 61.53 · 14 CFR 91.17 · AIM 8-1 · FAA OTC guide",
+      set: "Your cold medicine contains diphenhydramine. You took it this morning, your nose is still blocked and you’re due to fly at noon. You feel alert.",
       steps: [
-        { q: "Do you fly?", o: [
-          ["No. Wait until it's fully out of your system: the FAA's guide is five times the maximum dosing interval. Ask an AME if unsure.", "best", "Sedating antihistamines slow reaction time even when you don't feel drowsy. 61.53 makes you responsible for knowing."],
-          ["Yes; it's over the counter.", "poor", "Over the counter doesn't mean approved for flying. Many OTC drugs are disqualifying while you take them."],
-          ["Yes, if you don't feel sleepy.", "poor", "Impairment from these drugs often isn't felt."]] },
-        { q: "The stuffy nose itself: does it matter?", o: [
-          ["Yes. Congestion can block your ears or sinuses on descent, which can be very painful.", "best", "Ear and sinus blocks happen mostly during descent. Flying with a cold is a risk in itself."],
-          ["No; only the medication matters.", "poor", "The illness is part of IMSAFE too."],
-          ["Use nasal spray and go.", "ok", "Sometimes acceptable, but ask an AME. It can wear off mid-flight."]] }],
-      deb: "Illness and medication both count. When unsure, ask an AME." },
-    { id: "alc", t: "The morning after", acs: ["PA.I.H.R1", "PA.I.H.R2"], src: "14 CFR 91.17 · AIM 8-1-1 · PHAK 17",
-      set: "A party ended at 10 p.m. You had several drinks. Your flight is at 8 a.m.",
+        { q: "What do you do about the flight?", o: [
+          ["Postpone and check the FAA guidance.", "best", "Diphenhydramine can impair you despite feeling awake. Check the FAA wait guidance and ask an aviation medical examiner if unsure. You must also be well."],
+          ["Wait until the next dose is due.", "poor", "A dosing interval tells you when you may take more medicine. It isn’t a return-to-flight interval."],
+          ["Go if the drowsiness warning has passed.", "poor", "Feeling alert is a poor way to detect slowed reactions. The illness also needs a separate assessment."]] },
+        { q: "Later you’ve met the medication guidance but you’re still congested. Which risk remains?", o: [
+          ["Ear or sinus pain during descent.", "best", "Swelling can prevent pressure equalization and cause severe pain. Wait for recovery before flying."],
+          ["Less risk of an ear block on descent.", "poor", "Congestion makes it harder to equalize pressure as the airplane descends. That raises the risk of a block."],
+          ["A greater need to breathe rapidly.", "poor", "Rapid breathing won’t clear blocked passages and can lead to hyperventilation."]] }],
+      deb: "Consider the illness and the treatment separately. A nonprescription label says nothing about fitness to fly." },
+    { id: "alc", t: "The morning after", reading: "gl17/alc", acs: ["PA.I.H.R1", "PA.I.H.R2"], src: "14 CFR 91.17 · AIM 8-1-1 · PHAK 17",
+      set: "You finished several drinks at 10 p.m. It’s 8 a.m. and you still have a headache and feel foggy. A friend points out that ten hours have passed.",
       steps: [
-        { q: "Is it legal and safe?", o: [
-          ["The 8 hours have passed, but you may still be over 0.04 or hung over. Wait longer.", "best", "91.17 has three tests: 8 hours, not under the influence, and below 0.04. Hangover effects can last much longer than 8 hours."],
-          ["Yes: 10 hours is more than 8.", "poor", "8 hours is only one of the rules. Several drinks can leave you over 0.04 or impaired the next morning."],
-          ["Yes, after coffee.", "poor", "Coffee doesn't lower blood alcohol or fix impairment."]] },
-        { q: "What rule of thumb helps?", o: [
-          ["Leave far more than 8 hours: the AIM suggests 12 to 24 hours between bottle and throttle, depending on how much you drank.", "best", "The 8 hours in 91.17 is the legal floor, not a safety margin."],
-          ["8 hours from the last drink, always.", "poor", "That's the legal minimum, not a safety margin."],
-          ["Sleep it off; one night is enough.", "ok", "Often, but not after heavy drinking. Be honest about how much."]] }],
-      deb: "8 hours is the law's floor, not a safe margin." },
-    { id: "dive", t: "Diving trip, flight home", acs: ["PA.I.H.R1"], src: "AIM 8-1-2 · PHAK 17",
-      set: "You did two recreational dives today with no decompression stops. You'd like to fly home tonight, cruising at 6,500 ft.",
+        { q: "What do you decide?", o: [
+          ["Postpone until fully recovered.", "best", "Eight hours is a minimum. The rule also bars crewmember duties while under the influence or at an alcohol concentration of 0.04 or greater. You’re unwell now."],
+          ["Proceed after another coffee.", "poor", "Coffee can’t speed the clearance of alcohol or restore lost sleep."],
+          ["Go if a breath test reads zero.", "poor", "Residual effects can interfere with performance even at zero. The symptoms alone are a reason to wait."]] },
+        { q: "What’s a more useful plan before a flight day?", o: [
+          ["Allow ample time and reassess fitness.", "best", "The AIM suggests allowing at least 12 to 24 hours depending on consumption. Allow more when needed and don’t fly impaired."],
+          ["Count eight hours back from takeoff.", "poor", "Eight hours is a legal floor, measured from drinking to acting as a crewmember. It cannot predict recovery."],
+          ["Use number of drinks to set a launch time.", "poor", "Consumption matters, but an estimate cannot guarantee clearance or freedom from a hangover."]] }],
+      deb: "Elapsed time is one test. You also need to be free of impairment and fit for the flight." },
+    { id: "dive", t: "Diving trip, flight home", reading: "gl17/dcs", acs: ["PA.I.H.R1"], src: "AIM 8-1-2 · PHAK 17",
+      set: "After one recreational dive that required no decompression stops, you plan to fly home at 6,500 feet. Everyone feels well. You surfaced at 8 a.m.",
       steps: [
-        { q: "When can you go?", o: [
-          ["Wait at least 12 hours after the last dive (24 if it had decompression stops or you'll go above 8,000 ft).", "best", "Nitrogen absorbed while diving can form bubbles at lower cabin pressure. Waiting lets it leave your body."],
-          ["Tonight; 6,500 ft is low.", "poor", "Decompression sickness can happen at quite low altitudes after diving."],
-          ["Tonight, if you fly at 3,000 ft.", "ok", "Lower is better, but the guidance is still to wait. Plan the flight for tomorrow."]] },
-        { q: "Your passenger dove too, and now has joint pain and tingling.", o: [
-          ["Treat it as possible decompression sickness: get medical help, and don't fly them.", "best", "The treatment is 100% oxygen and a recompression chamber. Flying makes it worse."],
-          ["Fly to the hospital quickly.", "poor", "Climbing makes the bubbles grow. Get medical help on the ground."],
-          ["Wait to see if it passes.", "poor", "DCS can get worse fast. Get medical help."]] }],
-      deb: "Dive today, fly tomorrow." },
+        { q: "Under FAA guidance, what is the earliest time that meets the minimum interval for this dive and flight?", o: [
+          ["8 p.m. the same day", "best", "Allow at least 12 hours after this single no-stop dive at flight altitudes up to 8,000 feet. Above 8,000 or after a required decompression stop, allow at least 24 hours."],
+          ["2 p.m. the same day", "poor", "Six hours is too short. Lower atmospheric pressure during flight can promote bubble formation."],
+          ["8 a.m. the next day", "poor", "Waiting 24 hours gives more margin, but the question asks for the minimum in this particular case."]] },
+        { q: "Before departure a passenger who dived reports tingling and joint pain. What do you do?", o: [
+          ["Stay down and get emergency medical help.", "best", "Possible decompression sickness requires urgent medical evaluation. Tell responders about the dive. The planning interval assumes no symptoms."],
+          ["Wait for the flight interval to expire.", "poor", "Symptoms change the problem. A clock can’t clear a suspected diving injury."],
+          ["Use the lowest route to fly them home.", "poor", "Even a relatively low flight can worsen decompression sickness. Get help on the ground."]] }],
+      deb: "Use the highest planned flight altitude and the dive profile. Get qualified advice for repeated or complex dives." },
   ],
 };
 Object.assign(SCEN, SCEN2, SCEN3);

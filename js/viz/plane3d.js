@@ -1,3 +1,4 @@
+import { ramp } from "./ramp.js?v=840ed1d49f";
 // 3D part explorer and feature tour for the C172S wireframe.
 import { frame, chips } from "./base.js?v=840ed1d49f";
 import { planeStage } from "./planestage.js?v=840ed1d49f";
@@ -6,37 +7,7 @@ import { mount as taxiWind } from "./taxiwind.js?v=840ed1d49f";
 import { mount as walkaround } from "./walkaround.js?v=840ed1d49f";
 import { systems } from "./systems3d.js?v=840ed1d49f";
 import { tags3d } from "./tags3d.js?v=840ed1d49f";
-// Pose sign conventions (model): ail>0 rolls right, elev<0 = trailing edge up (nose up), rud>0 = right rudder, steer>0 = nose wheel left.
-const PARTS = {
-  fuselage: { name: "Fuselage", group: "Major component", hl: ["fuselage", "fairing"], view: "iso", text: "The central body. Carries crew, passengers and cargo, and joins the wings and tail. Semimonocoque aluminum on the 172." },
-  // Major components follow PHAK Ch 3 (FAA-H-8083-25C): each lights every sub-part it contains. Part buttons light only that part.
-  wing: { name: "Wings", group: "Major component", hl: ["wing", "ailerons", "flaps", "fuel", "struts"], view: "wingL", pose: { ail: 18, flap: 20 }, text: "The main lifting surfaces, including the <b>ailerons</b> (outboard) and <b>flaps</b> (inboard) hinged to the trailing edge and the <b>fuel tanks</b> built into each wing. Strut-braced (semi-cantilever) on the 172S." },
-  ailerons: { name: "Ailerons", group: "Wings · primary control", hl: ["ailerons"], view: "wingL", pose: { ail: 25 }, text: "Outboard trailing edge. They move opposite each other to <b>roll</b> the airplane about its longitudinal axis: one goes up while the other goes down. Shown deflected (exaggerated) for clarity." },
-  flaps: { name: "Flaps", group: "Wings · secondary control", hl: ["flaps"], view: "wingL", pose: { flap: 30 }, text: "Inboard trailing edge. Both move down together to add lift and drag for takeoff and landing. 172S: 10°, 20°, 30°." },
-  struts: { name: "Lift struts", group: "Wings · structure", hl: ["struts"], view: "strut", text: "One strut on each side runs from the lower fuselage to about halfway out the wing. It carries flight and landing loads into the fuselage, which makes this a <b>semi-cantilever</b> wing. PHAK 3; C172S POH 7." },
-  fuel: { name: "Fuel tanks", group: "Wings · fuel system", hl: ["fuel"], view: "top", text: "One vented integral tank in each wing, 56 gal total, 53 usable. Outline drawn schematically." },
-  empennage: { name: "Empennage", group: "Major component", hl: ["fin", "hstab", "rudder", "elevator", "trimtab"], view: "tail", pose: { elev: -18, trim: 10, rud: 18 }, text: "The entire tail group. Fixed surfaces: the <b>vertical stabilizer</b> and <b>horizontal stabilizer</b>. Movable surfaces: the <b>rudder</b>, the <b>elevator</b> and the elevator <b>trim tab</b> (the 172S has no rudder trim tab). The tail cone they mount on is part of the fuselage. PHAK 3." },
-  fin: { name: "Vertical stabilizer", group: "Empennage · fixed", hl: ["fin"], view: "tail", text: "Fixed fin. Gives directional (yaw) stability, like the feathers on an arrow." },
-  hstab: { name: "Horizontal stabilizer", group: "Empennage · fixed", hl: ["hstab"], view: "tail", text: "Fixed surface that gives pitch stability. The elevator is hinged to its trailing edge." },
-  rudder: { name: "Rudder", group: "Empennage · primary control", hl: ["rudder"], view: "tail", pose: { rud: 25 }, text: "Hinged to the fin. Yaws the nose left and right about the vertical axis. Controlled by the rudder pedals." },
-  elevator: { name: "Elevator", group: "Empennage · primary control", hl: ["elevator"], view: "tail", pose: { elev: -25 }, text: "Hinged to the horizontal stabilizer. Pitches the nose up and down about the lateral axis. Back pressure raises it." },
-  trimtab: { name: "Trim tab", group: "Empennage · secondary control", hl: ["trimtab"], view: "tailR", pose: { trim: 12 }, text: "Small tab on the elevator's trailing edge. Holds the elevator where you want it so you do not have to. Manual trim wheel on the 172S." },
-  gear: { name: "Landing gear", group: "Major component", hl: ["gear"], view: "gear", pose: { steer: 10 }, text: "Fixed tricycle gear: two spring-steel <b>main gear</b> legs and a steerable <b>nose gear</b> on an air/oil strut, each wheel with a <b>wheel fairing</b>. Disc brakes on the mains." },
-  powerplant: { name: "Powerplant", group: "Major component", hl: ["engine", "cowling", "propeller"], view: "nose", cowlWire: true, text: "The <b>engine</b>, its <b>cowling</b> and the <b>propeller</b>, ahead of the firewall that separates them from the cabin. Lycoming IO-360-L2A, 180 hp, turning a two-blade fixed-pitch prop. Cowling drawn as an outline so you can see the engine inside." },
-  engine: { name: "Engine", group: "Powerplant", hl: ["engine"], view: "nose", hideCowl: true, text: "Four cylinders, horizontally opposed, air-cooled, fuel-injected. Shown schematically inside the cowling." },
-  propeller: { name: "Propeller", group: "Powerplant", hl: ["propeller"], view: "front", text: "Two blades, fixed pitch, 76 in diameter. A rotating airfoil: it makes thrust the same way a wing makes lift." },
-  cowling: { name: "Cowling", group: "Powerplant", hl: ["cowling"], view: "nose", text: "Streamlined cover for the engine. It also routes cooling air across the cylinders." },
-};
-const MAP = { fuselage: "fuselage", fairing: "fuselage", wing: "wing", ailerons: "ailerons", flaps: "flaps", struts: "struts", fuel: "fuel", fin: "fin", hstab: "hstab", rudder: "rudder", elevator: "elevator", trimtab: "trimtab", gear: "gear", engine: "engine", propeller: "propeller", cowling: "cowling" };
-const TOUR = [
-  { key: "fuselage", label: "Four seats · high wing", big: "Cessna 172S", hl: ["fuselage", "fairing", "wing", "flaps", "ailerons", "struts", "cowling", "propeller", "gear", "fin", "rudder", "hstab", "elevator", "trimtab"], view: "iso" },
-  { key: "wing", label: "Strut-braced · 174 sq ft", big: "High wing", hl: ["wing", "flaps", "ailerons", "struts"], view: "wingL" },
-  { key: "engine", label: "4 cylinders · fuel injected", big: "180 HP", hl: ["engine"], view: "nose", hideCowl: true },
-  { key: "propeller", label: "Two blades · fixed pitch", big: "76 in prop", hl: ["propeller", "propDim"], view: "front", spin: true },
-  { key: "flaps", label: "Single-slot · 10° · 20° · 30°", big: "Electric flaps", hl: ["flaps"], view: "wingL", flapCycle: true },
-  { key: "fuel", label: "Two wing tanks · 53 usable", big: "56 gallons", hl: ["fuel"], view: "top" },
-  { key: "gear", label: "Steerable nose wheel", big: "Tricycle gear", hl: ["gear"], view: "gear", steerCycle: true },
-];
+import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=840ed1d49f";
 export function mount(host, opts = {}) {
   const { mode = "explore" } = opts;
   if (mode === "taxi") return taxiWind(host, opts);   // taxiing in wind: control positions on the same 3D airplane (AFH Ch 2)
@@ -44,13 +15,27 @@ export function mount(host, opts = {}) {
   // Dimensions sit top-right on two lines, clear of the part title at bottom-left at every width.
   const SPEC = "Span 36 ft 1 in\nLength 27 ft 2 in".replace(/ /g, "\u00a0");   // each line stays whole on narrow phones
   const F = frame(host, { cls: "capin p3cap", corners: { tl: "Cessna 172S", tr: SPEC } });   // caption under the stage, so it never covers the model on a phone
-  let cur = null, anim = null, ti = 0; const groups = [];
+  let cur = null; const groups = [];
   // Tap a part on the model to select it; tap empty space to clear back to the default view.
   if (mode === "tour" || mode === "systems") F.stage.classList.add("p3-" + mode);
-  const S = planeStage(F.stage, { view: "iso", maxFps: mode === "systems" ? 30 : 64, onPick: mode === "explore" ? (p) => (p && MAP[p] ? select(MAP[p]) : !p && cur && reset()) : null });
+  let pickRamp;
+  function describePick(part) {
+    if (pickRamp && F.root.classList.contains("on-ramp")) return pickRamp.preview(part);
+    const name = MAP[part];
+    if (!name) return null;
+    return {name, targets: PARTS[name].hl, text: PARTS[name].name};
+  }
+  const S = planeStage(F.stage, {
+    view:"iso", ground:Boolean(opts.ramp), maxFps:mode==="systems"?30:64, describePick,
+    onPick:mode==="explore" ? p=>pickRamp?.(p) || (p && MAP[p] ? select(MAP[p]) : !p && cur && reset()) : null
+  });
   // Corner labels (type top-left, dimensions top-right) live in a band above the canvas, never over the model.
   let bandW = 0, bandB = 0;   // the band only grows at a given width (a shorter tour label must not resize the canvas)
-  const band = () => { const sr = F.stage.getBoundingClientRect(); if (!sr.height) return; let b = 0; F.stage.querySelectorAll(".corner.tl, .corner.tr").forEach((c) => { if (c.textContent.trim()) b = Math.max(b, c.getBoundingClientRect().bottom - sr.top); }); if (sr.width !== bandW) { bandW = sr.width; bandB = 0; } bandB = Math.max(bandB, b ? b + 8 : 0); S.setTopBand(bandB); };
+  const band = () => {
+    // Both ramp modes hide the corner labels. A hidden label measures at
+    // viewport y=0, even if a definition just sent us here from far below.
+    if (opts.ramp) { S.setTopBand(0); return; }
+    const sr = F.stage.getBoundingClientRect(); if (!sr.height) return; let b = 0; F.stage.querySelectorAll(".corner.tl, .corner.tr").forEach((c) => { if (c.offsetHeight && c.textContent.trim()) b = Math.max(b, c.getBoundingClientRect().bottom - sr.top); }); if (sr.width !== bandW) { bandW = sr.width; bandB = 0; } bandB = Math.max(bandB, b ? b + 8 : 0); S.setTopBand(bandB); };
   band(); const bandRO = new ResizeObserver(band); bandRO.observe(F.stage); F.stage.querySelectorAll(".corner.tl, .corner.tr").forEach((c) => bandRO.observe(c)); F.on && F.on(() => bandRO.disconnect());
   const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
   function animatePose(to, dur = reduced() ? 1 : 1400) { const from = { ...curPose }; const t0 = performance.now(); S.animate((now) => { const k = Math.min(1, (now - t0) / dur), e = ease(k); const p = {}; for (const key of new Set([...Object.keys(from), ...Object.keys(to)])) p[key] = (from[key] || 0) + ((to[key] || 0) - (from[key] || 0)) * e; curPose = p; S.pose(p); if (k >= 1) S.animate(null); }); }
@@ -58,27 +43,77 @@ export function mount(host, opts = {}) {
   // Cowling: solid (default), wire = outline only so the engine shows through (faces hidden), or hidden entirely.
   // Accent lines (LineSegments2 are meshes too) are left to highlight(), which runs right after.
   function cowl(show, wire = false) { (S.inkLines.cowling || []).forEach((l) => (l.visible = show || wire)); S.P.parts.cowling.subs.forEach((sb) => sb.obj.traverse((o) => o.isMesh && !o.isLineSegments2 && (o.visible = show && !wire))); S.kick(); }
-  // Every part you can tap on the model has its own button (MAP targets = the Parts row + Fuselage / Wings / Landing gear).
-  // Both button rows act as one set: exactly one button (or none, for parts without a button) is lit, matching the view.
-  // Five major components first; a component's own parts appear in the second row only once it (or one of its parts) is picked.
-  const SUBS = { wing: ["ailerons", "flaps", "struts", "fuel"], empennage: ["hstab", "elevator", "trimtab", "fin", "rudder"], powerplant: ["engine", "cowling", "propeller"] };
-  const PARENT = {}; for (const [k, v] of Object.entries(SUBS)) v.forEach((c) => (PARENT[c] = k));
+  // A major component can stay open for navigation while its selected
+  // detail is the only part shown in gold. A second tap on the detail
+  // returns to that component, and a second tap on the component clears it.
   let subHint = null;
   function showSubs(major) { const g = groups[1]; if (!g) return; const list = SUBS[major] || []; g.el.querySelectorAll(".chip").forEach((b) => (b.style.display = list.includes(b.dataset.v) ? "" : "none"));
     if (subHint) subHint.textContent = !major ? "Pick a component to see its parts" : list.length ? "" : "Tap another component to see its parts"; if (subHint) subHint.style.display = subHint.textContent ? "" : "none"; }
   const markChip = (key) => { const major = key ? PARENT[key] || key : null; if (groups[0]) groups[0].set(major); if (groups[1]) groups[1].set(PARENT[key] ? key : null); showSubs(major); };
-  const INTRO = ["Five major components", "Tap a part", "Turn it with the View slider. Tap a component, on the airplane or below, to light it up; its own parts then appear in the second row. Tap the same button again, or empty space, to clear it."];
+  const INTRO = ["Five major components", "Try the wings", "Which parts move in opposite directions when you turn the yoke? Choose <b>Wings</b>, then <b>Ailerons</b> to test your prediction. Compare them with <b>Flaps</b>. Move the View slider to rotate the airplane."];
   function reset() { cur = null; markChip(null); cowl(true); S.highlight([]); S.setView("iso"); animatePose({}); F.caption(INTRO[0], INTRO[1]); F.explain(INTRO[2]); }
   function select(key) { const P = PARTS[key]; if (!P) return; cur = key; markChip(key); cowl(!P.hideCowl && !P.cowlWire, P.cowlWire); S.highlight(P.hl); S.setView(P.view); animatePose(P.pose || {}); F.caption(P.group, P.name); F.explain(P.text); }
   if (mode === "explore") {
-    groups.push(chips(F.ctrl, [["fuselage", "Fuselage"], ["wing", "Wings"], ["empennage", "Empennage"], ["gear", "Landing gear"], ["powerplant", "Powerplant"]], null, (k) => (k ? select(k) : reset()), { label: "Major components", toggle: true }));
-    const r2 = h("div", { class: "p3subs" }); F.ctrl.append(r2); groups.push(chips(r2, [["ailerons", "Ailerons"], ["flaps", "Flaps"], ["struts", "Lift struts"], ["fuel", "Fuel tanks"], ["hstab", "Horizontal stabilizer"], ["elevator", "Elevator"], ["trimtab", "Trim tab"], ["fin", "Vertical stabilizer"], ["rudder", "Rudder"], ["engine", "Engine"], ["cowling", "Cowling"], ["propeller", "Propeller"]], null, (k) => (k ? select(k) : cur && PARENT[cur] ? select(PARENT[cur]) : reset()), { label: "Parts", toggle: true }));
-    subHint = h("span", { class: "label p3hint" }); r2.prepend(subHint);
-    markChip(null);   // the parts row sits under the components row, so the component buttons never move when it changes
-    F.caption(INTRO[0], INTRO[1]); F.explain(INTRO[2]);
+    if (!opts.ramp) {
+      const option = key => [key, PARTS[key].name];
+      groups.push(chips(F.ctrl, majors.map(option), null, key => {
+        if (key === cur) reset();
+        else select(key);
+      }, {label:"Major components"}));
+      const r2 = h("div", {class:"p3subs"});
+      F.ctrl.append(r2);
+      const details = majors.flatMap(key => SUBS[key] || []);
+      groups.push(chips(r2, details.map(option), null, key => {
+        select(key === cur ? PARENT[key] : key);
+      }, {label:"Parts"}));
+      subHint = h("span", { class: "label p3hint" }); r2.prepend(subHint);
+      S.previewButtons(F.ctrl,b=>PARTS[b.dataset.v]?.hl,
+        b=>({name:b.dataset.v,text:PARTS[b.dataset.v].name}));
+      markChip(null);   // the parts row sits under the components row, so the component buttons never move when it changes
+      F.caption(INTRO[0], INTRO[1]); F.explain(INTRO[2]);
+    } else {
+      // A small parking T and three contact shadows anchor the wheels to
+      // the ramp. These geometry and material resources belong to the scene.
+      const T = S.THREE, x = S.P.noseWheel[0];
+      const parking = new T.Group();
+      const mark = new T.MeshBasicMaterial({ color: 0xecad48, transparent: true, opacity: .44 });
+      const shadow = new T.MeshBasicMaterial({ color: 0x030812, transparent: true, opacity: .72 });
+      function pavement(geometry, material, dx, dz) {
+        const obj = new T.Mesh(geometry, material);
+        obj.rotation.x = -Math.PI / 2;
+        obj.position.set(x + dx, .012, dz);
+        parking.add(obj);
+      }
+      pavement(new T.PlaneGeometry(16, .12), mark, -7, 0);
+      pavement(new T.PlaneGeometry(.12, 4), mark, 1, 0);
+      const pad = new T.CircleGeometry(1, 28);
+      for (const [dx,dz] of [[0,0],[-65/12,4.1],[-65/12,-4.1]]) {
+        pavement(pad, shadow, dx, dz);
+        parking.children.at(-1).scale.set(1.1, .54, 1);
+      }
+      S.scene.add(parking);
+      pickRamp = ramp(F, {
+        previewButtons:S.previewButtons,
+        show(parts, pose, {view, tentative} = {}) {
+          cowl(true);
+          S.focus(parts, 240, {tentative});
+          if (view) { band(); S.setView(view, 850); }
+          animatePose(pose, reduced() ? 1 : 620);
+        },
+        explore(key) {
+          const part = PARTS[key];
+          band();
+          cowl(!part.hideCowl && !part.cowlWire, part.cowlWire);
+          S.highlight(part.hl);
+          S.setView(part.view);
+          animatePose(part.pose || {}, reduced() ? 1 : 680);
+        }
+      });
+    }
     const inside=document.createElement("a");
     inside.className="flight-link";inside.href="#/flight/cockpit";
-    inside.textContent="Explore the cockpit →";host.append(inside);
+    inside.textContent="Explore the cockpit →";if (opts.ramp && host.closest(".sec")) host.closest(".sec").append(inside);
+    else host.append(inside);
   } else if (mode === "systems") {
     const stop = systems(S, F, { cowl, animatePose, setPoseNow: (p) => { S.animate(null); curPose = { ...p }; S.pose(curPose); } }); F.on(stop);
   } else {

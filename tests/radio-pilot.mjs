@@ -71,13 +71,13 @@ try{
    assert.ok(await p.evaluate(()=>window.stream.getTracks().every(t=>t.readyState==="ended")));
  }
  for(const digit of ["seven","two"]){
-   await say("#mic-test",["unable","request full length","skyhawk","five",digit,"five","yankee"]);
+   await say("#mic-test",["unable","request full length","skyhawk","five",digit,"six","yankee"]);
    await p.waitForFunction(()=>document.querySelector("#mic-test").textContent==="Test mic");
-   assert.equal(await p.innerText("#mic-status"),"Heard “unable request full length skyhawk five "+digit+" five yankee”");
+   assert.equal(await p.innerText("#mic-status"),"Heard “unable request full length skyhawk five "+digit+" six yankee”");
  }
  await say("#mic-test",["skyhawk one seven two sierra papa"]);
  await p.waitForFunction(()=>document.querySelector("#mic-status").textContent.includes("sierra papa"));
- await say("#mic-test",["squawk field traffic","skyhawk five seven five yankee","right crosswind","runway two","remaining in the pattern","squawk field"]);
+ await say("#mic-test",["squawk field traffic","skyhawk one seven two sierra papa","right crosswind","runway two","remaining in the pattern","squawk field"]);
  await p.waitForFunction(()=>document.querySelector("#mic-test").textContent==="Test mic");
  assert.match(await p.innerText("#mic-status"),/right crosswind runway two remaining in the pattern/);
  await p.click(".rd-prefs:not(.rd-runways) summary");

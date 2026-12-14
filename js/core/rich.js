@@ -20,7 +20,7 @@ const SUB = { SO: "vs0", S0: "vs0", "S1": "vs1", S: "vs", FE: "vfe", NO: "vno", 
 // Every other abbreviation that has its own glossary entry (key = the letters) is tapped the same way.
 // Ambiguous letters (VR, VMC, TC, NAV, IR, DC, ID, switch and TAF codes) stay out; tests/acronyms.mjs keeps this list honest.
 export const ABBR = ["FAA", "CFR", "FAR", "AIM", "PHAK", "AFH", "AC", "VFR", "IFR", "MVFR", "LIFR", "IMC", "ATC", "CFI", "PIC", "NTSB", "ICAO", "NOAA", "UTC", "CONUS", "SM", "NM", "RPM", "GPH", "OAT", "CHT", "EGT", "ISA", "IAS", "CAS", "TAS", "GS", "WCA", "ETA", "ETE", "CG", "AOA", "ASI", "VSI", "IVSI", "PFD", "MFD", "EFB", "ADM", "SRM", "CRM", "CFIT", "TUC", "DCS", "CO", "AME", "PAVE", "CARE", "TEAM", "DECIDE", "ABCDE", "ANDS", "AV1ATE", "ARROW", "NWKRAFT", "CIGARS", "GUMPS", "TVMDC", "FCC", "SAFETY", "ELT", "AD", "SAIB", "MEL", "TCDS", "TSO", "NOTAM", "TFR", "SFRA", "MOA", "MTR", "CFA", "NSA", "GPS", "RNAV", "RAIM", "VOR", "VORTAC", "NDB", "DME", "ILS", "CDI", "OBS", "ADS-B", "UAT", "TIS-B", "FIS-B", "IDENT", "ATIS", "ASOS", "AWOS", "FSS", "MULTICOM", "GFA", "CVA", "CWA", "SPC", "TSTM", "MEF", "TAC", "WAC", "MAYDAY", "PAN-PAN", "TH", "MH", "CH", "MC", "CC", "E6B", "VOT", "SOP", "PSI",
-  "VASI", "PAPI", "REIL", "CTAF", "UNICOM", "METAR", "TAF", "PIREP", "AIRMET", "SIGMET", "G-AIRMET", "TRSA", "AHRS", "IMSAFE", "NEXRAD", "ATCRBS", "LAHSO", "ALD", "NASA", "ASRS", "WINGS", "ATP", "RVR", "SPECI", "KOEL", "SUA", "PARE"];
+  "VASI", "PAPI", "REIL", "CTAF", "UNICOM", "METAR", "TAF", "PIREP", "AIRMET", "SIGMET", "G-AIRMET", "TRSA", "AHRS", "IMSAFE", "NEXRAD", "ATCRBS", "LAHSO", "ALD", "NASA", "ASRS", "WINGS", "ATP", "RVR", "SPECI", "KOEL", "SUA", "SFC", "RP", "PARE"];
 for (const a of ABBR) PLAIN[a] = a.toLowerCase();
 export { PLAIN };
 // A token: not glued to a word or hyphen in front; an optional plural "s"; not followed by a letter/digit or a hyphenated code (IO-360).
@@ -50,36 +50,93 @@ export function autoTerms(root) {
   return root;
 }
 
+// A lesson can offer a direct route from a definition to the matching
+// illustration. Only show it while that illustration is actually mounted.
+const illustrations = new WeakMap();
+export function illustrateTerms(figure, names, select) {
+  const section = figure.closest(".sec");
+  if (section) illustrations.set(section, { figure, names, select });
+}
+let returning = false;
+function restoreTerm(b) {
+  returning = true;
+  try { b.focus({preventScroll:true}); } finally { returning = false; }
+}
 let open = null, pinned = false, tOpen = 0, tClose = 0;
 export function initPopovers() {
   const pop = document.getElementById("pop"); const canHover = matchMedia("(hover: hover) and (pointer: fine)").matches;
   pop.setAttribute("aria-label", "Definition");
+  let anchorY=0;
   const show = (b, pin) => {
-    const k = b.dataset.term, g = G[k]; if (!g) return; clearTimeout(tClose);
+    const k = b.dataset.term, g = G[k]; if (!g) return; clearTimeout(tOpen); clearTimeout(tClose);
     if (open && open !== b) open.setAttribute("aria-expanded", "false");
     pop.innerHTML = `<span class="label">${esc(g.term)}</span><div class="pdef">${g.def}</div>${g.src ? `<span class="src">${esc(g.src)}</span>` : ""}<span class="plinks"><a href="${glossaryHref(k)}">Full glossary entry</a>${g.more ? `<a href="${esc(g.more[0])}">${esc(g.more[1])}</a>` : ""}</span>`;
+    const diagram = illustrations.get(b.closest(".sec"));
+    const part = diagram?.names.get(k);
+    if (part && diagram.figure.isConnected) {
+      const locate = document.createElement("button");
+      locate.type = "button";
+      locate.textContent = "Show on airplane";
+      locate.onclick = () => {
+        close();
+        diagram.select(part, () => {
+          if (!b.isConnected) return;
+          b.scrollIntoView({block:"center",behavior:"instant"});
+          restoreTerm(b);
+        });
+      };
+      pop.querySelector(".plinks").prepend(locate);
+    }
     pop.hidden = false; open = b; pinned = !!pin; b.setAttribute("aria-expanded", "true"); place(b);
   };
   const place = (b) => {
-    const r = b.getBoundingClientRect(), pw = Math.min(380, innerWidth - 24), vh = innerHeight; pop.style.width = pw + "px"; pop.style.maxHeight = ""; 
+    const r = b.getBoundingClientRect();
+    anchorY = r.top;
+    const pw = Math.min(380, innerWidth - 24), vh = innerHeight; pop.style.width = pw + "px"; pop.style.maxHeight = "";
     pop.style.left = Math.min(innerWidth - pw - 12, Math.max(12, r.left + r.width / 2 - pw / 2)) + "px";
     let ph = pop.offsetHeight; const room = Math.max(vh - r.bottom - 22, r.top - 22);
     if (ph > room) { pop.style.maxHeight = Math.max(160, room) + "px"; ph = pop.offsetHeight; }
     const below = vh - r.bottom - 22 >= ph || vh - r.bottom >= r.top; pop.style.top = (below ? Math.min(r.bottom + 10, vh - ph - 12) : Math.max(12, r.top - ph - 10)) + "px";
   };
-  const close = (refocus) => { clearTimeout(tOpen); if (!open) return; const b = open; pop.hidden = true; open = null; pinned = false; b.setAttribute("aria-expanded", "false"); if (refocus && b.isConnected) b.focus({ preventScroll: true }); };
+  const close = (refocus) => { clearTimeout(tOpen); if (!open) return; const b = open; pop.hidden = true; pop.querySelector(".plinks button")?.remove(); open = null; pinned = false; b.setAttribute("aria-expanded", "false"); if (refocus && b.isConnected) restoreTerm(b); };
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".gl");
     if (!b) { if (open && !e.target.closest("#pop")) close(); if (e.target.closest("#pop a")) close(); return; }
     e.preventDefault(); if (open === b && pinned) return close(); show(b, true);
   });
   if (canHover) {
-    document.addEventListener("mouseover", (e) => { const b = e.target.closest(".gl"); if (b) { clearTimeout(tClose); if (open !== b) { clearTimeout(tOpen); tOpen = setTimeout(() => show(b, false), 180); } } else if (e.target.closest("#pop")) clearTimeout(tClose); });
+    document.addEventListener("mouseover", (e) => { const b = e.target.closest(".gl"); if (b && !pinned) { clearTimeout(tClose); if (open !== b) { clearTimeout(tOpen); tOpen = setTimeout(() => show(b, false), 180); } } else if (e.target.closest("#pop")) clearTimeout(tClose); });
     document.addEventListener("mouseout", (e) => { const from = e.target.closest(".gl, #pop"); const to = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(".gl, #pop"); if (!from || (to && (to === open || to.id === "pop"))) return; clearTimeout(tOpen); if (open && !pinned) tClose = setTimeout(() => close(), 220); });
   }
+  // Safari can blur the term before a mouse click focuses a popover action.
+  pop.addEventListener("pointerdown", () => { if (open) { clearTimeout(tClose); pinned = true; } });
   // Keyboard: focusing a term opens it; moving focus out of both the term and the popover closes it.
-  document.addEventListener("focusin", (e) => { const b = e.target.closest && e.target.closest(".gl"); if (b && b.matches(":focus-visible")) show(b, false); });
+  document.addEventListener("focusin", (e) => { const b = e.target.closest && e.target.closest(".gl"); if (!returning && b && b.matches(":focus-visible")) show(b, false); });
   document.addEventListener("focusout", (e) => { setTimeout(() => { const a = document.activeElement; if (open && !pinned && !(a && (a === open || a.closest("#pop")))) close(); }, 0); });
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && open) close(true); });
-  addEventListener("scroll", () => open && !pop.matches(":hover") && close(), { passive: true }); addEventListener("resize", () => open && place(open)); addEventListener("hashchange", () => close());
+  addEventListener("keydown", (e) => {
+    if (!open) return;
+    if (e.key === "Escape") return close(true);
+    if (e.key !== "Tab") return;
+    const action = pop.querySelector(".plinks button");
+    if (!action) return;
+    if (e.target === open && !e.shiftKey) {
+      e.preventDefault();
+      clearTimeout(tClose);
+      pinned = true;
+      action.focus({preventScroll:true});
+    } else if (e.target === action && e.shiftKey) {
+      e.preventDefault();
+      close(true);
+    } else if (e.target === pop.querySelector(".plinks :last-child") && !e.shiftKey) {
+      // Let Tab continue after the word in the paragraph.
+      close(true);
+    }
+  });
+  // A queued scroll from “Back to reading” can arrive after a student
+  // reopens a definition with the keyboard. Only dismiss if the word moved.
+  addEventListener("scroll", () => {
+    if (open && !pop.matches(":hover") && Math.abs(open.getBoundingClientRect().top-anchorY) > 1) close();
+  }, {passive:true});
+  addEventListener("resize", () => open && place(open));
+  addEventListener("hashchange", () => close());
 }

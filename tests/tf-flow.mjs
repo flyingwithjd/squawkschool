@@ -1,10 +1,10 @@
 // Usage: node tests/tf-flow.mjs [width height]  Checks the trim/flaps airflow keeps drifting (load, mode switches, settled changes, orbit, scroll back) and pauses off-screen.
-import { createRequire } from "module"; const require = createRequire("/workspace/pgs-build/");
+import { createRequire } from "module"; const require = createRequire(import.meta.url);
 const { chromium } = require("playwright-core");
 const [,,w,hh] = process.argv;
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const pg = await (await b.newContext({ viewport: { width: +(w||1366), height: +(hh||1024) } })).newPage(); await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} }); /* entry gate */  const errs=[]; pg.on("pageerror",e=>errs.push(e.message));
-await pg.goto("http://localhost:8765/index.html#/lesson/gl2/secondary"); await pg.waitForTimeout(1500);
+await pg.goto((process.env.BASE||"http://127.0.0.1:8765/")+"#/lesson/gl2/secondary"); await pg.waitForTimeout(1500);
 await pg.evaluate(() => { const v = document.querySelector(".viz.tf"); window.scrollTo(0, v.getBoundingClientRect().top + scrollY - 58); }); await pg.waitForTimeout(1500);
 const ph = () => pg.evaluate(() => document.querySelector(".viz.tf .stage canvas")._flowPhase ?? null);
 let fails = 0;
@@ -21,7 +21,15 @@ await btn("Elevator trim"); await pg.waitForTimeout(150); await check("right aft
 await pg.waitForTimeout(4000); await check("4 s after switch to trim");
 const bw = await pg.locator(".trimwheel").boundingBox(); await pg.mouse.move(bw.x + bw.width / 2, bw.y + bw.height / 2); await pg.mouse.down(); await pg.mouse.move(bw.x + bw.width / 2, bw.y + bw.height / 2 - 60, { steps: 8 }); await pg.mouse.up();
 await pg.waitForTimeout(8000); await check("5 s after trim change settled");
-await pg.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await pg.waitForTimeout(1200);
+// The short first read can leave part of the canvas on screen even at
+// the bottom of the page. Expand the reference and prove it left the viewport.
+await pg.evaluate(() => {
+  const detail=document.querySelector(".sec .lesson-depth");
+  if(detail)detail.open=true;
+  window.scrollTo({top:document.body.scrollHeight,behavior:"instant"});
+});
+await pg.waitForFunction(()=>document.querySelector(".viz.tf .stage").getBoundingClientRect().bottom<0);
+await pg.waitForTimeout(450);
 const off1 = await ph(); await pg.waitForTimeout(800); const off2 = await ph(); console.log(`${off1 === off2 ? "PASS" : "FAIL"} paused off-screen: ${off1} -> ${off2}`); if (off1 !== off2) fails++;
 await pg.evaluate(() => { const v = document.querySelector(".viz.tf"); window.scrollTo(0, v.getBoundingClientRect().top + scrollY - 58); }); await pg.waitForTimeout(1200); await check("after scrolling back");
-console.log(errs.join(";") || "no errors"); console.log(fails ? `${fails} FAIL` : "ALL PASS"); await b.close(); process.exit(fails ? 1 : 0);
+console.log(errs.join(";") || "no errors"); console.log(fails ? `${fails} FAIL` : "ALL PASS"); await b.close(); process.exit(fails || errs.length ? 1 : 0);

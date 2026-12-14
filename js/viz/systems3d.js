@@ -181,6 +181,7 @@ export function systems(S, F, { cowl, animatePose, setPoseNow }) {
     const [name, big, hl, view, pose, text, src] = SYS[k]; cowl(k !== "elec", k === "elec"); S.highlight(hl); S.setView(view); ctlI = -1; ctlT0 = 0;
     if (pose) { setPoseNow(ctlPose); ctlPose = {}; animatePose(pose); } show(k === "elec" ? ["elec"] : k === "brk" ? ["brk", "brkLine"] : k === "ctl" ? ["ctl"] : []);
     if (k === "brk") subChips.set("wheel"); F.caption(name, big); F.explain(`${rich(text)} <span class="src">${src}</span>`); };
+  S.previewButtons(F.ctrl,b=>SYS[b.dataset.v]?.[2]);
   chips(F.ctrl, Object.keys(SYS).map((k) => [k, SYS[k][0]]), null, pick, { label: "System", toggle: true }); F.ctrl.append(sub); sub.hidden = true;
   pick(null);
   return () => S.setOverlay(null);

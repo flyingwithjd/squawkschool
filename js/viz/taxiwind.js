@@ -113,7 +113,7 @@ export function mount(host, { start = "hl" } = {}) {
     tName.textContent = K.name; yoke.text(K.yoke, K.short); chain.textContent = K.surf;
     F.explain(terms(K.why) + ` Confirm with your ${rich("[[CFI]]")} and your airplane's ${rich("[[POH]]")}. <span class="src">${SRC}. Surface movement exaggerated for clarity; wind streaks are an illustration.</span>`);
     const lit = [K.ail && "ailerons", K.elev && "elevator"].filter(Boolean);
-    if (first) { S.highlight(lit); first = false; } else S.focus(lit); S.tint(lit);
+    if (first) { S.highlight(lit); first = false; } else S.focus(lit);
     const from = { ...v }, to = { ail: K.ail, elev: K.elev }, a0 = dir, a1 = K.a, t0 = performance.now(), dur = reduced() ? 1 : 1100;
     S.animate((now) => { const k = Math.min(1, (now - t0) / dur), e = ease(k);
       v.ail = from.ail + (to.ail - from.ail) * e; v.elev = from.elev + (to.elev - from.elev) * e;

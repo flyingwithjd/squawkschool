@@ -1,35 +1,117 @@
-// Radio trainer (AIM 4-2-7 to 4-2-9, AIM 4-1-9). Phonetics: type a call sign, hear it spelled the AIM way.
-// Call builder: assemble a nontowered self-announce call in the AIM order. HTML-only (no SVG), fully tap-driven.
-import { frame, chips } from "./base.js?v=840ed1d49f";
-import { h, esc } from "../core/util.js?v=840ed1d49f";
-const PH = { A: "Alfa", B: "Bravo", C: "Charlie", D: "Delta", E: "Echo", F: "Foxtrot", G: "Golf", H: "Hotel", I: "India", J: "Juliett", K: "Kilo", L: "Lima", M: "Mike", N: "November", O: "Oscar", P: "Papa", Q: "Quebec", R: "Romeo", S: "Sierra", T: "Tango", U: "Uniform", V: "Victor", W: "Whiskey", X: "Xray", Y: "Yankee", Z: "Zulu" };
+// Unscored pronunciation and CTAF listening practice. Share the same local
+// clips and spelling table as Radio. Free typing stays in this lesson only.
+import { chips } from "./base.js?v=840ed1d49f";
+import { h } from "../core/util.js?v=840ed1d49f";
+import { PHONETIC, DIGITS_WORD } from "../../radio/js/callsign.js?v=840ed1d49f";
+import { lessonVoice } from "./lesson-voice.js?v=840ed1d49f";
+import { examples, callParts } from "./radio-examples.js?v=840ed1d49f";
+
 const SAY = { A: "AL-FAH", B: "BRAH-VOH", C: "CHAR-LEE", D: "DELL-TAH", E: "ECK-OH", F: "FOKS-TROT", G: "GOLF", H: "HOH-TEL", I: "IN-DEE-AH", J: "JEW-LEE-ETT", K: "KEY-LOH", L: "LEE-MAH", M: "MIKE", N: "NO-VEM-BER", O: "OSS-CAH", P: "PAH-PAH", Q: "KEH-BECK", R: "ROW-ME-OH", S: "SEE-AIR-RAH", T: "TANG-GO", U: "YOU-NEE-FORM", V: "VIK-TAH", W: "WISS-KEY", X: "ECKS-RAY", Y: "YANG-KEY", Z: "ZOO-LOO",
   0: "ZEE-RO", 1: "WUN", 2: "TOO", 3: "TREE", 4: "FOW-ER", 5: "FIFE", 6: "SIX", 7: "SEV-EN", 8: "AIT", 9: "NIN-ER" };
-const DIG = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Niner"];
-const LEGS = [["10", "10 miles out"], ["dw", "Entering downwind"], ["base", "Turning base"], ["fin", "Turning final"], ["clr", "Clear of the runway"], ["dep", "Departing"]];
+
+const spell = ch => PHONETIC[ch] ?? DIGITS_WORD[Number(ch)];
+const segments = ["Airport and traffic", "Aircraft", "Position and plan", "Airport again"];
+const sample = "N172SP";
+
 export function mount(host, opts = {}) {
-  const F = frame(host, { cls: "capin ctrl-top radio", corners: { tl: "Radio trainer", tr: "AIM 4-2-7, 4-1-9" } }); F.root.insertBefore(F.ctrl, F.stage); // mode/set chips sit on top so switching never moves them
-  const wrap = h("div", { class: "rd-wrap" }); F.stage.append(wrap);
-  let mode = opts.mode || "phon", tail = "N172SP", leg = "dw", rwy = "27", apt = "Example Field";
-  function spellTail(t) { return t.toUpperCase().replace(/[^A-Z0-9]/g, "").split("").map((c) => (/\d/.test(c) ? DIG[+c] : PH[c])).join(" "); }
-  function phon() { wrap.innerHTML = "";
-    const inp = h("input", { class: "rd-in", value: tail, maxlength: 8, "aria-label": "Call sign", autocapitalize: "characters", spellcheck: "false" });
-    const out = h("div", { class: "rd-out" });
-    const draw = () => { tail = inp.value; const cs = tail.toUpperCase().replace(/[^A-Z0-9]/g, "");
-      out.innerHTML = `<div class="rd-big">${esc(spellTail(cs))}</div><div class="rd-tiles">${cs.split("").map((c) => `<span class="rd-tile"><b>${esc(c)}</b><i>${esc(/\d/.test(c) ? DIG[+c] : PH[c])}</i><em>${esc(SAY[c])}</em></span>`).join("")}</div>`;
-      F.caption("Say it the AIM way", esc(spellTail(cs)) || "Type a call sign"); };
-    inp.addEventListener("input", draw); wrap.append(h("label", { class: "label" }, "Call sign"), inp, out); draw();
-    F.explain(`Use the phonetic alphabet for your call sign on initial contact. Digits are said one by one ("Three One Six Zero"), with the AIM pronunciations TREE, FOW-ER, FIFE and NIN-ER. Altitudes below 18,000 ft: "four thousand five hundred". Frequencies: "one two two point eight". Civil pilots say the aircraft type, model or manufacturer, then the registration, and drop the "N": "Skyhawk Three One Six Zero Foxtrot". Never abbreviate on initial contact; once ATC abbreviates your call sign, you may too. <span class="src">AIM 4-2-4, 4-2-7 to 4-2-9</span>`); }
-  function call() { wrap.innerHTML = "";
-    const cs = spellTail(tail).replace(/^November /, "");
-    const pos = { "10": "one zero miles south, three thousand five hundred, inbound for left downwind runway " + rwyS(), dw: "entering left downwind runway " + rwyS(), base: "turning left base runway " + rwyS(), fin: "turning final runway " + rwyS(), clr: "clear of runway " + rwyS(), dep: "departing runway " + rwyS() + ", straight out" }[leg];
-    const parts = [[`${apt} traffic`, "Who you're talking to"], [`Skyhawk ${cs}`, "Who you are"], [pos, "Where you are and what you're doing"], [apt, "Airport name again"]];
-    const row = h("div", { class: "rd-call" }); parts.forEach(([t, k], i) => { const b = h("button", { class: "rd-seg", type: "button" }); b.innerHTML = `<span class="label">${i + 1} · ${esc(k)}</span><span class="rd-t">${esc(t)}</span>`; row.append(b); });
-    wrap.append(row); F.caption("Self-announce on the CTAF", "Who, who, where, which airport");
-    F.explain(`Start and end with the airport name, because nearby airports may share the frequency. Use the runway number, never "active runway". Report about 10 miles out, entering downwind, base, final and leaving the runway. Departing: before taxiing and before taxiing onto the runway. Example call for a fictional airport; confirm local practice with your CFI. <span class="src">AIM 4-1-9</span>`); }
-  function rwyS() { return rwy.split("").map((d) => DIG[+d]).join(" "); }
-  chips(F.ctrl, [["phon", "Phonetics"], ["call", "CTAF call"]], mode, (v) => { mode = v; legChips.el.style.display = v === "call" ? "" : "none"; v === "call" ? call() : phon(); }, { label: "Mode" });
-  const legChips = chips(F.ctrl, LEGS, leg, (v) => { leg = v; call(); }, { label: "Position" }); legChips.el.style.display = "none";
-  if (mode === "call") { legChips.el.style.display = ""; call(); } else phon();
-  return { destroy: () => F.destroy() };
+  const panel = h("figure",{class:"radio-words"});
+  const modes = h("div",{class:"radio-modes"});
+  const wrap = h("div",{class:"radio-demo"});
+  panel.append(modes,wrap);
+  host.append(panel);
+  let mode = opts.mode || "phon", tail = sample, leg = "dw", useType = false, cover = false;
+  let line = "";
+  const voice = lessonVoice(()=>line,"Hear all");
+  const note = text => h("p",{class:"radio-help"},text);
+
+  function playable(cls,text,...children) {
+    const card = h(voice.available ? "button" : "div",{class:cls},...children);
+    if(voice.available) {
+      card.type = "button";
+      card.setAttribute("aria-label","Hear "+text);
+      card.addEventListener("click",()=>voice.play(text,card));
+    }
+    return card;
+  }
+
+  function phonetics() {
+    const input = h("input",{class:"rd-in",type:"text",maxlength:8,autocomplete:"off",autocapitalize:"characters",
+      spellcheck:"false","aria-label":"Letters and digits",value:tail,placeholder:sample});
+    const toggle = h("button",{type:"button",class:"chip","aria-pressed":String(useType)},"Use Skyhawk");
+    const controls = h("div",{class:"rd-letters"},input,toggle);
+    const tiles = h("div",{class:"rd-tiles"});
+    const output = h("p",{class:"rd-big","aria-live":"polite"});
+    function draw() {
+      voice.stop();
+      const letters = [...(useType ? tail.replace(/^N/,"") : tail)];
+      const words = letters.map(spell);
+      if(useType && letters.length) words.unshift("Skyhawk");
+      line = words.join(" ");
+      voice.button.disabled = !letters.length;
+      output.textContent = line || "Type letters or digits to begin";
+      const entries = letters.map(ch=>[ch,spell(ch),SAY[ch]]);
+      if(useType && letters.length) entries.unshift(["Type","Skyhawk","SKY-HAWK"]);
+      tiles.replaceChildren(...entries.map(([ch,word,sound])=>playable("rd-tile",word,
+        h("b",{},ch),h("i",{},word),h("em",{},sound))));
+    }
+    input.addEventListener("input",()=>{
+      const cleaned = input.value.toUpperCase().replace(/[^A-Z0-9]/g,"");
+      const caret = input.value.slice(0,input.selectionStart).toUpperCase().replace(/[^A-Z0-9]/g,"").length;
+      if(input.value!==cleaned){input.value = cleaned;input.setSelectionRange(caret,caret);}
+      tail = cleaned;
+      draw();
+    });
+    toggle.addEventListener("click",()=>{
+      useType = !useType;
+      toggle.setAttribute("aria-pressed",String(useType));
+      toggle.classList.toggle("on",useType);
+      draw();
+    });
+    toggle.classList.toggle("on",useType);
+    wrap.append(h("div",{class:"label"},"Letters and digits"), controls,output,voice.el,tiles,
+      note((voice.available ? "Tap a tile to hear one word. " : "")+"With “Use Skyhawk” on, the aircraft model replaces the initial N in a U.S. call sign."));
+    draw();
+  }
+
+  function call() {
+    const id = tail.replace(/^N/,"") || sample.slice(1);
+    const name = "Skyhawk " + [...id].map(spell).join(" ");
+    const select = h("select",{"aria-label":"Position"});
+    for (const [key,label] of examples) select.add(new Option(label,key));
+    select.value=leg;
+    const hide = h("button",{class:"chip",type:"button"});
+    const controls = h("div",{class:"rd-letters"},select,hide);
+    const row = h("div",{class:"rd-call"});
+    const guide = note("");
+    const airfield = h("div",{class:"label"},"Squawk Field · Runway 27");
+    function draw() {
+      voice.stop();
+      const parts = callParts(leg,name);
+      line = parts.join(", ");
+      hide.textContent = cover ? "Show words" : "Hide words";
+      hide.setAttribute("aria-expanded",String(!cover));
+      row.replaceChildren(...parts.map((text,i)=>{
+        const label = h("span",{class:"label"},`${i+1} · ${segments[i]}`);
+        if(cover) return h("div",{class:"rd-seg is-prompt"},label);
+        return playable("rd-seg",text,label,h("span",{class:"rd-t"},text));
+      }));
+      guide.textContent = cover
+        ? "Say the four parts from memory. Reveal the words when you’re ready to compare."
+        : (voice.available ? "Tap any part to hear it separately. " : "")+"Use the airport name at both ends of the call. Other airports may share the frequency.";
+    }
+    hide.addEventListener("click",()=>{cover=!cover;draw();});
+    select.addEventListener("change",()=>{leg=select.value;draw();});
+    wrap.append(airfield,controls,voice.el,row,guide);
+    draw();
+  }
+  function show(value) {
+    voice.stop();
+    mode=value;
+    wrap.replaceChildren();
+    if (mode==="call") call();
+    else phonetics();
+  }
+  chips(modes,[["phon","Phonetics"],["call","CTAF call"]],mode,show,{label:"Radio practice"});
+  show(mode);
+  return {destroy(){voice.destroy();panel.remove();}};
 }

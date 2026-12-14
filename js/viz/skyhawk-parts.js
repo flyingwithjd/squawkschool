@@ -1,0 +1,27 @@
+// Pose sign conventions (model): ail>0 rolls right, elev<0 = trailing edge up (nose up), rud>0 = right rudder, steer>0 = nose wheel left.
+export const PARTS = {
+  fuselage: { name: "Fuselage", group: "Major component", hl: ["fuselage", "fairing"], view: "iso", text: "Find the cabin windows. The <b>fuselage</b> is the body around them and the section that narrows toward the tail. It carries people and baggage and connects the wings and tail." },
+  // The menu groups related topics for navigation. External braces and
+  // the fuel tanks have their own targets, separate from the wing surface.
+  wing: { name: "Wings", group: "Major component", hl: ["wing", "ailerons", "flaps"], view: "wings", pose: { ail: 18, flap: 20 }, text: "The wings provide most of the lift. Look along the back edge. The <b>ailerons</b> near the tips move in opposite directions to roll the airplane. The <b>flaps</b> next to the cabin move together. The diagonal braces underneath are <b>lift struts</b>." },
+  ailerons: { name: "Ailerons", group: "Wings · primary control", hl: ["ailerons"], view: "wingL", pose: { ail: 25 }, text: "Outboard trailing edge. They move opposite each other to <b>roll</b> the airplane about its longitudinal axis: one goes up while the other goes down. Shown deflected (exaggerated) for clarity." },
+  flaps: { name: "Flaps", group: "Wings · secondary control", hl: ["flaps"], view: "wingL", pose: { flap: 30 }, text: "Inboard trailing edge. Both move down together to add lift and drag for takeoff and landing. 172S: 10°, 20°, 30°." },
+  struts: { name: "Lift struts", group: "Wings · structure", hl: ["struts"], view: "strut", text: "Follow each diagonal brace from the lower fuselage to the underside of the wing. These <b>lift struts</b> transfer loads between the wings and the fuselage. A wing braced this way is called <b>semi-cantilever</b>." },
+  fuel: { name: "Fuel tanks", group: "Wings · fuel system", hl: ["fuel"], view: "top", text: "One vented integral tank in each wing, 56 gal total, 53 usable. Outline drawn schematically." },
+  empennage: { name: "Empennage", group: "Major component", hl: ["fin", "hstab", "rudder", "elevator", "trimtab"], view: "tail", pose: { elev: -18, trim: 10, rud: 18 }, text: "The <b>empennage</b> is the tail group. The stabilizers are fixed. The <b>rudder</b> on the vertical fin swings the nose left or right. The <b>elevator</b> on the horizontal tail moves the nose up or down." },
+  fin: { name: "Vertical stabilizer", group: "Empennage · fixed", hl: ["fin"], view: "tail", text: "Fixed fin. Gives directional (yaw) stability, like the feathers on an arrow." },
+  hstab: { name: "Horizontal stabilizer", group: "Empennage · fixed", hl: ["hstab"], view: "tail", text: "Fixed surface that gives pitch stability. The elevator is hinged to its trailing edge." },
+  rudder: { name: "Rudder", group: "Empennage · primary control", hl: ["rudder"], view: "tail", pose: { rud: 25 }, text: "Hinged to the fin. Yaws the nose left and right about the vertical axis. Controlled by the rudder pedals." },
+  elevator: { name: "Elevator", group: "Empennage · primary control", hl: ["elevator"], view: "tail", pose: { elev: -25 }, text: "Hinged to the horizontal stabilizer. Pitches the nose up and down about the lateral axis. Back pressure raises it." },
+  trimtab: { name: "Trim tab", group: "Empennage · secondary control", hl: ["trimtab"], view: "tailR", pose: { trim: 12 }, text: "The <b>elevator trim tab</b> is the small hinged panel on the back edge of the elevator. Use the trim wheel in the cabin to adjust it and relieve pressure on the yoke." },
+  gear: { name: "Landing gear", group: "Major component", hl: ["gear"], view: "gear", pose: { steer: 10 }, text: "The wheels support the airplane on the ground. Look for two <b>main wheels</b> under the cabin and one steerable <b>nosewheel</b>. That arrangement is called tricycle gear. The brakes act on the mains." },
+  powerplant: { name: "Powerplant", group: "Major component", hl: ["engine", "cowling", "propeller"], view: "nose", cowlWire: true, text: "The <b>engine</b> turns the <b>propeller</b>. The blades push air backward, producing forward thrust. The cowling covers the engine. A firewall separates it from the cabin." },
+  engine: { name: "Engine", group: "Powerplant", hl: ["engine"], view: "nose", hideCowl: true, text: "Four cylinders, horizontally opposed, air-cooled, fuel-injected. Shown schematically inside the cowling." },
+  propeller: { name: "Propeller", group: "Powerplant", hl: ["propeller"], view: "front", text: "Two blades, fixed pitch, 76 in diameter. A rotating airfoil: it makes thrust the same way a wing makes lift." },
+  cowling: { name: "Cowling", group: "Powerplant", hl: ["cowling"], view: "nose", text: "Streamlined cover for the engine. It also routes cooling air across the cylinders." },
+};
+export const MAP = { fuselage: "fuselage", fairing: "fuselage", wing: "wing", ailerons: "ailerons", flaps: "flaps", struts: "struts", fuel: "fuel", fin: "fin", hstab: "hstab", rudder: "rudder", elevator: "elevator", trimtab: "trimtab", gear: "gear", engine: "engine", propeller: "propeller", cowling: "cowling" };
+export const SUBS = { wing: ["ailerons", "flaps", "struts", "fuel"], empennage: ["hstab", "elevator", "trimtab", "fin", "rudder"], powerplant: ["engine", "cowling", "propeller"] };
+export const PARENT = {}; for (const [k, v] of Object.entries(SUBS)) v.forEach((c) => (PARENT[c] = k));
+
+export const majors = ["fuselage","wing","empennage","gear","powerplant"];

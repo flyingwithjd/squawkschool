@@ -3,16 +3,18 @@ import { findInGroups } from "./find.js?v=840ed1d49f";
 // The viewer is a native scroll box: at Fit the figure fills the box exactly, so a one-finger swipe scrolls the page; zoomed
 // in, the box scrolls in both directions and hands the swipe back to the page at its edges (no scroll trap). Two-finger pinch,
 // Ctrl+wheel, double-click/double-tap and the − / + / Fit buttons zoom about a point. Nothing animates: 0 frames when idle.
-import { h, esc } from "../core/util.js?v=840ed1d49f";
-import { FIGS, GROUPS, SUPP, credit, figLink } from "../../data/figures.js?v=840ed1d49f";
+import { buildQueue, onlyReached } from "../core/progress.js?v=840ed1d49f";
+import { nextReviewAt } from "../core/srs.js?v=840ed1d49f";
+import { h, esc, reviewTime, shuffle } from "../core/util.js?v=840ed1d49f";
+import { FIGS, GROUPS, SUPP, credit, figLink, figureName } from "../../data/figures.js?v=840ed1d49f";
 import { QUESTIONS, LESSONS } from "../../data/index.js?v=840ed1d49f";
 import { session } from "./quiz.js?v=840ed1d49f";
-import { autoTerms } from "../core/rich.js?v=840ed1d49f";
 const STEPS = [1, 1.5, 2, 3, 4, 6];
-export function figViewer(nums, { compact = false } = {}) {
+export function figViewer(nums, { compact = false, guided = false, finish = null } = {}) {
   nums = [].concat(nums).filter((n) => FIGS[n]); const wrap = h("div", { class: "figv" + (compact ? " compact" : "") });
   if (!nums.length) return wrap;
   let F = FIGS[nums[0]], z = 1, fit = 1, boxW = 0;
+  let focus = null;
   const bar = h("div", { class: "figv-bar", role: "group", "aria-label": "Figure controls" });
   const tabs = h("div", { class: "figv-tabs" }); const tabBtns = nums.length < 2 ? [] : nums.map((n) => { const b = h("button", { type: "button", class: "chip" + (n === F.n ? " on" : "") }, "Figure " + n); b.onclick = () => show(n); tabs.append(b); return b; });
   if (nums.length < 2) tabs.append(h("span", { class: "figv-name" }, "Figure " + F.n));
@@ -20,20 +22,69 @@ export function figViewer(nums, { compact = false } = {}) {
   const zg = h("div", { class: "figv-zoom" }, out, lvl, inn, fitB); bar.append(tabs, zg);
   const img = h("img", { alt: "", decoding: "async", draggable: "false" }); const box = h("div", { class: "figv-box", tabindex: "0" }, img);
   const cap = h("p", { class: "src figv-cap" }); wrap.append(bar, box, cap);
-  const maxZ = () => Math.max(2, (F.w * 1.6) / (F.w * fit));
-  function layout() { boxW = box.clientWidth || wrap.clientWidth || 340; const vh = window.innerHeight || 800;
-    const maxH = Math.min(compact ? vh * 0.56 : vh * 0.66, compact ? 560 : 820); fit = Math.min(boxW / F.w, maxH / F.h); box.classList.toggle("zoomed", z > 1.001);
-    box.style.height = Math.floor(F.h * fit) + (box.offsetHeight - box.clientHeight) + "px"; size(); }
-  function size() { const w = Math.floor(F.w * fit * z), hh = Math.floor(F.h * fit * z); img.style.width = w + "px"; img.style.height = hh + "px";
-    box.classList.toggle("zoomed", z > 1.001); lvl.textContent = z > 1.001 ? (Math.round(z * 10) / 10) + "×" : "1×"; out.disabled = z <= 1.001; fitB.disabled = z <= 1.001; inn.disabled = z >= maxZ() - 0.001; }
+  const mark = h("div", { class:"figv-frame", "aria-hidden":"true", hidden:true });
+  if (guided) box.append(mark);
+  const maxZ = () => Math.max(2, 1.6 / fit);
+  let fitHeight = 0;
+  const guideHeight = () => Math.max(156, Math.min(innerHeight * .42, innerHeight - 430, 460));
+  function layout() {
+    boxW = box.clientWidth || wrap.clientWidth || 340;
+    const vh = window.innerHeight || 800;
+    const maxH = Math.min(compact ? vh * .56 : vh * .60, compact ? 560 : 780);
+    fit = Math.min(boxW / F.w, maxH / F.h);
+    fitHeight = Math.floor(F.h * fit);
+    size();
+  }
+  function size() {
+    const w = Math.floor(F.w * fit * z), hh = Math.floor(F.h * fit * z);
+    const vh = window.innerHeight || 800;
+    // A single-line table can be as short as 60px at Fit on a phone.
+    // Make room to read it when magnified, keeping the controls nearby.
+    const height = focus ? Math.min(hh, guideHeight()) :
+      Math.min(hh, Math.max(fitHeight, Math.min(vh * .31, 245)));
+    box.style.height = Math.floor(height + 2) + "px";
+    img.style.width = w + "px";
+    img.style.height = hh + "px";
+    box.classList.toggle("zoomed", z > 1.001);
+    lvl.textContent = z > 1.001 ? (Math.round(z * 10) / 10) + "×" : "1×";
+    out.disabled = z <= 1.001;
+    fitB.disabled = z <= 1.001 && !focus;
+    inn.disabled = z >= maxZ() - .001;
+    mark.hidden = !focus;
+    if (!focus) return;
+    const [l,t,r,b] = focus;
+    Object.assign(mark.style, {
+      left: (img.offsetLeft + w*l) + "px", top: (img.offsetTop + hh*t) + "px",
+      width: (w*(r-l)) + "px", height: (hh*(b-t)) + "px"
+    });
+  }
+  function locate(rect) {
+    focus = rect;
+    if (!focus) {
+      z = 1;
+      size();
+      box.scrollTo(0,0);
+      return;
+    }
+    const [l,t,r,b] = rect;
+    const w = box.clientWidth, h = guideHeight();
+    const scale = Math.min((w-22)/(F.w*(r-l)), (h-22)/(F.h*(b-t)));
+    z = Math.min(maxZ(), Math.max(1,scale/fit));
+    size();
+    box.scrollLeft = img.offsetLeft + img.offsetWidth*(l+r)/2 - box.clientWidth/2;
+    box.scrollTop = img.offsetTop + img.offsetHeight*(t+b)/2 - box.clientHeight/2;
+  }
   // zoom to z2 keeping the content point under (cx, cy) (box coordinates) fixed
   function zoomTo(z2, cx = box.clientWidth / 2, cy = box.clientHeight / 2) { z2 = Math.max(1, Math.min(maxZ(), z2)); if (Math.abs(z2 - z) < 1e-3) return;
     const w0 = img.offsetWidth || 1, h0 = img.offsetHeight || 1, ox = img.offsetLeft, oy = img.offsetTop;
     const nx = (box.scrollLeft + cx - ox) / w0, ny = (box.scrollTop + cy - oy) / h0; z = z2; size();
     box.scrollLeft = nx * img.offsetWidth + img.offsetLeft - cx; box.scrollTop = ny * img.offsetHeight + img.offsetTop - cy; }
-  const step = (d) => { const i = STEPS.findIndex((s) => s >= z - 1e-3); const k = d > 0 ? (STEPS[i] > z + 1e-3 ? i : i + 1) : (i > 0 ? i - 1 : 0); zoomTo(STEPS[Math.max(0, Math.min(STEPS.length - 1, k))] || maxZ()); };
-  out.onclick = () => step(-1); inn.onclick = () => step(1); fitB.onclick = () => { zoomTo(1); box.scrollTo(0, 0); };
-  function show(n) { F = FIGS[n]; z = 1; tabBtns.forEach((b, i) => b.classList.toggle("on", nums[i] === n));
+  const step = d => zoomTo(d > 0 ? STEPS.find(v => v > z + .001) ?? maxZ()
+    : STEPS.slice().reverse().find(v => v < z - .001) ?? 1);
+  out.onclick = () => step(-1);
+  inn.onclick = () => step(1);
+  fitB.onclick = () => locate(null);
+  function show(n) { F = FIGS[n]; z = 1; tabBtns.forEach((b, i) => { b.classList.toggle("on", nums[i] === n); b.setAttribute("aria-pressed", String(nums[i] === n)); });
     img.src = F.src; img.alt = `${credit(F.n)}: ${F.t}`; box.setAttribute("aria-label", `${credit(F.n)}, ${F.t}. Zoomable: use the plus and minus buttons, pinch, or Ctrl and the scroll wheel.`);
     cap.innerHTML = `<span>${esc(credit(F.n))} · ${esc(F.t)}</span> <a href="${esc(figLink(F.n))}" target="_blank" rel="noopener">FAA PDF ↗</a> <a href="${esc(F.src)}" target="_blank" rel="noopener">Full size ↗</a>`;
     layout(); box.scrollTo(0, 0); }
@@ -51,36 +102,191 @@ export function figViewer(nums, { compact = false } = {}) {
   const endDrag = () => { drag = null; box.classList.remove("drag"); }; box.addEventListener("pointerup", endDrag); box.addEventListener("pointercancel", endDrag);
   box.addEventListener("dblclick", (e) => { const r = box.getBoundingClientRect(); if (z > 1.001) { zoomTo(1); box.scrollTo(0, 0); } else zoomTo(2.5, e.clientX - r.left, e.clientY - r.top); });
   box.addEventListener("keydown", (e) => { if (e.key === "+" || e.key === "=") { e.preventDefault(); step(1); } else if (e.key === "-") { e.preventDefault(); step(-1); } else if (e.key === "0") { e.preventDefault(); fitB.onclick(); } });
-  let rw = 0, was = false; const ro = new ResizeObserver(() => { if (!wrap.isConnected) { if (was) ro.disconnect(); return; } was = true; const w = box.clientWidth; if (w && Math.abs(w - rw) > 1) { rw = w; const zz = z; layout(); if (zz > 1) size(); } }); ro.observe(wrap);
-  show(F.n); return wrap; }
+  // Measure the stable wrapper width rather than any scrollbars inside
+  // the chart. Never resize an observed box from its notification callback.
+  let previousWidth = 0, frame = 0;
+  const resize = () => {
+    frame = 0;
+    if (!wrap.isConnected) { ro.disconnect(); return; }
+    const width = wrap.clientWidth;
+    if (!width || width === previousWidth) return;
+    previousWidth = width;
+    layout();
+    if (focus) locate(focus);
+  };
+  const ro = new ResizeObserver(() => {
+    if (!frame && (!wrap.isConnected || wrap.clientWidth !== previousWidth)) frame = requestAnimationFrame(resize);
+  });
+  ro.observe(wrap);
+  queueMicrotask(resize);
+  show(F.n);
+  if (guided) {
+    const guide = makeGuide(F.n, locate, wrap, finish);
+    // Adjacent to the chart for both touch users and screen readers.
+    cap.before(guide);
+  }
+  return wrap;
+}
+
+function makeGuide(n, locate, wrap, finish) {
+  const host = h("section", { class:"fig-guide", "aria-label":"Guided reading" });
+  const next = h("button", {type:"button", class:"btn pri arrow"}, "Walk me through it");
+  const prev = h("button", {type:"button", class:"btn", hidden:true}, "Back");
+  const reset = h("button", {type:"button", class:"fig-center", hidden:true}, "Recenter");
+  const story = h("div", { class:"fig-story", "aria-live":"polite", "aria-atomic":"true" });
+  const actions = h("div", { class:"fig-steps" }, prev, next, reset);
+  host.append(story, actions);
+  let steps = null, index = -1;
+  function update(i) {
+    index = i;
+    const entry = steps[i];
+    const reading = !!entry;
+    if (!reading && finish) { finish(); return; }
+    story.replaceChildren();
+    prev.hidden = reset.hidden = !reading;
+    host.classList.toggle("is-reading",reading);
+    next.textContent = !reading ? "Walk me through it" : i < steps.length-1 ? "Next" : "Finish";
+    prev.textContent = i > 0 ? "Back" : "Close";
+    if (reading) {
+      story.append(h("span", { class:"label" }, `Step ${i+1} of ${steps.length}`),
+        h("h2", {}, entry.title), h("p", {}, entry.text));
+    }
+    locate(entry?.rect || null);
+    if (!reading) next.focus({preventScroll:true});
+    if (finish) {
+      // Enter/Escape and scrolling stay in the walkthrough. Do not advance
+      // the question or move the lesson underneath the dialog.
+      const dialog = host.closest("dialog");
+      if (dialog) dialog.scrollTop = 0;
+      return;
+    }
+    // Show the evidence and its explanation together. Leave the zoom
+    // buttons accessible if the page began below the top of the screen.
+    const top = wrap.getBoundingClientRect().top;
+    const offset = document.getElementById("top")?.offsetHeight || 0;
+    const nav = document.getElementById("nav");
+    const bottom = nav && getComputedStyle(nav).position === "fixed" ? nav.offsetHeight : 0;
+    if (top < offset || actions.getBoundingClientRect().bottom > innerHeight - bottom - 10) {
+      window.scrollBy({top:top-offset-10, behavior:"instant"});
+    }
+  }
+  prev.onclick = () => update(index-1);
+  reset.onclick = () => locate(steps[index].rect);
+  next.onclick = async () => {
+    if (!steps) {
+      if (next.hasAttribute("aria-busy")) return;
+      next.setAttribute("aria-busy","true");
+      try {
+        const { FIGURE_GUIDES } = await import("../../data/figure-guides.js?v=840ed1d49f");
+        steps = FIGURE_GUIDES[n];
+      } catch {
+        story.textContent = "The walkthrough couldn’t load. You can still use the figure or try again.";
+        return;
+      } finally { next.removeAttribute("aria-busy"); }
+    }
+    if (host.isConnected && steps) update(index+1 < steps.length ? index+1 : -1);
+  };
+  if (finish) queueMicrotask(() => { if (host.isConnected) next.click(); });
+  return host;
+}
+
+// The student can get back to the very same question, chart zoom and
+// position. Only the answer feedback and the lesson offer this action.
+export function walkButton(n, title = "Read Figure " + n + " step by step") {
+  const trigger = h("button", { type:"button", class:"walk-button", "aria-haspopup":"dialog" }, title);
+  trigger.onclick = () => {
+    const F = FIGS[n];
+    const dialog = h("dialog", { class:"study-help walk-dialog", "aria-label":"Reading Figure " + n });
+    const close = () => dialog.close();
+    const leave = h("button", { type:"button", "aria-label":"Close walkthrough", autofocus:true, onclick:close }, "×");
+    const head = h("div", {class:"study-head"}, h("h2",{},figureName(F)), leave);
+    const view = figViewer(n, {guided:true, compact:true, finish:close});
+    dialog.append(head, view, h("p",{class:"fig-disclaimer"}, "2018 study figure. Use current charts for flight."));
+    dialog.onkeydown = e => e.stopPropagation();
+    dialog.onclick = e => { if (e.target === dialog) close(); };
+    dialog.onclose = () => {
+      dialog.remove();
+      if (trigger.isConnected) trigger.focus({preventScroll:true});
+    };
+    document.querySelector("main").append(dialog);
+    dialog.showModal();
+  };
+  return trigger;
+}
 
 // Questions per figure, in source order
 export function figQuestions(n) { return Object.values(QUESTIONS).filter((q) => q.fig && q.fig.includes(+n)).map((q) => q.id); }
 const where = (F) => { const [l, s] = F.at.split("/"); const L = LESSONS[l]; return { href: `#/lesson/${l}/${s}`, name: L ? `${L.code ? L.code + " · " : ""}${L.title}` : l }; };
 const page = (host) => { const p = h("div", { class: "page figpage" }); host.append(p); return p; };
-function practice(host, ids, title, back) { host.innerHTML = ""; const p = page(host);
-  return session(p, { queue: ids, mode: "learn", title, label: title, onExit: () => (location.hash = back), more: null }); }
+// Figure practice uses the same page and review eligibility as topic practice.
+// Give the list and each figure a small session with an explicit way back.
+function figureStart(host, ids, n = null) {
+  const group = h("div", { class:"btns mt figure-start" });
+  const available = onlyReached(ids);
+  const { queue } = buildQueue(shuffle(available), {max:3, newMax:3});
+  if (queue.length) {
+    const title = n ? "Figure " + n : "Figure practice";
+    const start = h("button", { type:"button", class:"btn pri arrow" },
+      `Try ${queue.length} question${queue.length > 1 ? "s" : ""}`);
+    start.onclick = () => {
+      host.replaceChildren();
+      window.scrollTo({top:0,behavior:"instant"});
+      session(page(host), { queue, mode:"learn", title, label:title, onExit:() => {
+        host.replaceChildren();
+        figures(host,n);
+        window.scrollTo({top:0,behavior:"instant"});
+      } });
+    };
+    group.append(start);
+  } else if (available.length) {
+    const when = nextReviewAt(available);
+    if (Number.isFinite(when)) group.append(h("p", {class:"dim"}, "Next figure review " + reviewTime(when) + "."));
+  }
+  if (n) {
+    const at = where(FIGS[n]);
+    group.append(h("a", {class:"btn arrow",href:at.href}, "Read the lesson"));
+    if (!available.length) group.append(h("p", {class:"dim"}, "Practice questions follow the lesson page."));
+  } else {
+    group.append(h("a", {class:"btn arrow",href:"#/figures/36"}, "Explore a wind chart"));
+    if (!available.length) group.append(h("p", {class:"dim"}, "Walkthroughs are open now. Questions follow the pages you read."));
+  }
+  return group;
+}
 export function figures(host, n) {
   if (n != null && FIGS[n]) return figurePage(host, +n);
-  const p = page(host); const all = Object.values(FIGS).flatMap((F) => figQuestions(F.n)); const ids = [...new Set(all)];
-  p.innerHTML = `<section class="hero"><span class="label">Figure practice · ${esc(SUPP.code)}</span><h1>Read the FAA figures</h1><p>Practice with charts, weather reports and diagrams from the FAA testing supplement. Each Squawk School question walks you through the figure after you answer.</p></section>`;
-  const go = h("button", { type: "button", class: "btn pri arrow" }, `Practice all ${ids.length} questions`); go.onclick = () => run(ids, "Figure practice", "#/figures");
-  p.append(h("div", { class: "btns mt" }, go));
+  const p = page(host);
+  const ids = [...new Set(Object.values(FIGS).flatMap(F => figQuestions(F.n)))];
+  p.innerHTML = `<section class="hero"><span class="label">Figure practice · ${esc(SUPP.code)}</span><h1>Read the FAA figures</h1><p>Pick a chart for a three-step walkthrough. Then try a few questions with the original figure and no hints.</p></section>`;
+  p.append(figureStart(host,ids));
   for (const [g, name] of GROUPS) { const fs = Object.values(FIGS).filter((F) => F.g === g); if (!fs.length) continue;
     const sec = h("section", { class: "mt figgroup" }); sec.innerHTML = `<span class="label">${esc(name)}</span>`;
     for (const F of fs) { const k = figQuestions(F.n).length; const w = where(F);
-      const a = h("a", { class: "row grow figrow", href: `#/figures/${F.n}` }); a.innerHTML = `<span class="code">FIG ${F.n}</span><div><div class="t">${esc(F.t)}</div><div class="s">${k ? `${k} question${k > 1 ? "s" : ""}` : "Reference for other figures"} · taught in ${esc(w.name)}</div></div><span class="go">→</span>`; sec.append(a); }
+      const a = h("a", { class: "row grow figrow", href: `#/figures/${F.n}` }); a.innerHTML = `<span class="code">FIG ${F.n}</span><div><div class="t">${esc(figureName(F))}</div><div class="s">${k ? `${k} question${k > 1 ? "s" : ""}` : "Reference for other figures"} · taught in ${esc(w.name)}</div></div><span class="go">→</span>`; sec.append(a); }
     p.append(sec); }
   findInGroups(p, ".figrow", "Search by figure number or topic");
-  p.append(h("p", { class: "src mt", style: "white-space:normal" }, `Figures: ${SUPP.code}, ${SUPP.title} (FAA, ${SUPP.year}), the edition the FAA testing matrix names for the private pilot test. `), );
-  const lk = h("a", { href: SUPP.page, target: "_blank", rel: "noopener", class: "src" }, "faa.gov supplements page ↗"); p.lastChild.append(lk);
-  function run(list, title, back) { practice(host, list, title, back); } }
-function figurePage(host, n) { const F = FIGS[n]; const p = page(host); const ids = figQuestions(n); const w = where(F);
-  p.innerHTML = `<a class="label" href="#/figures">← Figure practice</a><h1 class="mt figh">Figure ${F.n}. ${esc(F.t)}</h1>`;
-  p.append(figViewer([n]));
-  const info = h("div", { class: "prose mt" }); info.innerHTML = `<p>${ids.length ? `${ids.length} question${ids.length > 1 ? "s" : ""} use this figure.` : "Other figures' questions use this one for reference."} It belongs with <a href="${w.href}">${esc(w.name)}</a>. Zoom with the − and + buttons, pinch with two fingers, or hold Ctrl and scroll.</p>`; autoTerms(info); p.append(info);
-  if (ids.length) { const go = h("button", { type: "button", class: "btn pri arrow" }, `Practice ${ids.length} question${ids.length > 1 ? "s" : ""}`); go.onclick = () => practice(host, ids, `Figure ${n}`, `#/figures/${n}`); p.append(h("div", { class: "btns mt" }, go)); }
+  const credit = h("p", { class:"src mt", style:"white-space:normal" },
+    `Source · ${SUPP.code} (FAA, ${SUPP.year}). Historical illustrations for study only. Use current charts for flight. `);
+  credit.append(h("a", {href:SUPP.page,target:"_blank",rel:"noopener"}, "FAA supplements ↗"));
+  p.append(credit);
+}
+function figurePage(host, n) {
+  const F = FIGS[n], p = page(host);
+  p.innerHTML = `<a class="label" href="#/figures">← Figure practice</a><h1 class="mt figh">${esc(figureName(F))}</h1>`;
+  p.append(figViewer([n],{guided:true}));
+  p.append(figureStart(host,figQuestions(n),n));
+  p.append(h("p", {class:"dim fig-note"}, "Study figure from 2018. Use current publications for flight."));
   const others = Object.values(FIGS).filter((x) => x.g === F.g && x.n !== n); if (others.length) { const s = h("p", { class: "src mt", style: "white-space:normal" }); s.innerHTML = "More in this group: " + others.map((x) => `<a href="#/figures/${x.n}">Figure ${x.n}</a>`).join(" · "); p.append(s); } }
-// The "On the test" link at the end of a lesson page that a figure belongs with.
-export function figLinks(lesson, sec) { const fs = Object.values(FIGS).filter((F) => F.at === `${lesson}/${sec}`); if (!fs.length) return null;
-  const d = h("div", { class: "figlinks mt" }); d.innerHTML = `<span class="label">On the knowledge test</span>` + fs.map((F) => { const k = figQuestions(F.n).length; return `<a class="figlink" href="#/figures/${F.n}"><span>Figure ${F.n} · ${esc(F.t)}</span><span class="dim">${k ? `${k} question${k > 1 ? "s" : ""}` : "reference"} →</span></a>`; }).join(""); return d; }
+// Open the teaching overlay here, or use the dedicated figure practice page.
+export function figLinks(lesson, sec) {
+  const fs = Object.values(FIGS).filter(F => F.at === `${lesson}/${sec}`);
+  if (!fs.length) return null;
+  const d = h("div", {class:"figlinks mt"}, h("span", {class:"label"}, "Read a figure together"));
+  for (const F of fs) {
+    const k = figQuestions(F.n).length;
+    const practice = h("a", {class:"figlink", href:"#/figures/"+F.n,
+      "aria-label":(k ? "Practice with " : "Open ") + "Figure " + F.n}, k ? "Practice →" : "Full figure →");
+    d.append(h("div", {class:"fig-resources"},
+      walkButton(F.n, `Figure ${F.n} · ${figureName(F)}`), practice));
+  }
+  return d;
+}

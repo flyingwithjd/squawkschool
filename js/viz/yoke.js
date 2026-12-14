@@ -14,11 +14,11 @@ export function flatWheelPath(x,s){
   const a=s.roll*.011,co=Math.cos(a),si=Math.sin(a);
   return wheelPath((u,v)=>[x+co*u+si*v,wheelY+si*u-co*v]);
 }
-export function drawWheels(ctx,s,selected){
+export function drawWheels(ctx,s,wire){
   for(const x of columns){
     const path=new Path2D(flatWheelPath(x,s));
     ctx.save();
-    ctx.fillStyle="#111c2a";ctx.strokeStyle=selected?"#ffb64c":"#8093a8";ctx.lineWidth=selected?3:1.5;
+    ctx.fillStyle="#111c2a";ctx.strokeStyle=wire||"#8093a8";ctx.lineWidth=wire?3:1.5;
     ctx.fill(path);ctx.stroke(path);
     ctx.translate(x,wheelY);ctx.rotate(s.roll*.011);
     ctx.strokeStyle="#ffb64c";ctx.beginPath();ctx.moveTo(-17,0);ctx.lineTo(17,0);ctx.moveTo(0,0);ctx.lineTo(0,11);ctx.stroke();

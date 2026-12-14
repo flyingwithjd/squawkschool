@@ -1,5 +1,5 @@
-// FAA knowledge-test figures, taken unchanged from the official FAA-CT-8080-2H supplement (the edition named in the FAA
-// Airman Knowledge Testing Matrix of September 25, 2026). Images are cropped page renders of the faa.gov PDF; each one
+// Historical teaching references from the FAA-CT-8080-2H supplement.
+// Images are cropped page renders of the faa.gov PDF. Each one
 // is credited "FAA-CT-8080-2H, Figure N" with a link to its page. Questions that use them are original (data/lessons/figq.js).
 export const SUPP = { code: "FAA-CT-8080-2H", title: "Airman Knowledge Testing Supplement for Sport Pilot, Recreational Pilot, Remote Pilot, and Private Pilot", year: 2018,
   pdf: "https://www.faa.gov/sites/faa.gov/files/training_testing/testing/supplements/sport_rec_private_akts.pdf", page: "https://www.faa.gov/training_testing/testing/supplements" };
@@ -31,3 +31,18 @@ export const FIGS = Object.fromEntries([
 export const GROUPS = [["chart", "Sectional charts"], ["wx", "Weather reports and forecasts"], ["wb", "Weight and balance"], ["perf", "Performance and wind"], ["apt", "Airport diagrams, markings and signs"]];
 export const credit = (n) => `${SUPP.code}, Figure ${n}`;
 export const figLink = (n) => `${SUPP.pdf}#page=${FIGS[n] ? FIGS[n].p : 1}`;
+
+// Keep the FAA's title in the citation. Distinguish similar figures in the
+// lesson links and the index so a student can find a particular example.
+const labels = {
+  20: "Norfolk · Class C airspace",
+  21: "Minot · Class D and obstacles",
+  22: "Terrain and elevation figures",
+  23: "Savannah · Class C shelves",
+  26: "Cooperstown · Class E and restricted areas",
+  32: "Weight and balance · Load the airplane",
+  33: "Weight and balance · Check the limits",
+  48: "Airport diagram · Displaced thresholds",
+  49: "Airport diagram · Runways and traffic patterns",
+};
+export const figureName = f => labels[f.n] || f.t;

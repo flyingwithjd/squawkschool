@@ -2,10 +2,14 @@
 export default {
   sections: [
     { id: "sources", at: "^", label: "Where to get weather · AIM 7-1 · AWH", title: "Your weather sources",
-      body: `<p><strong>Flight Service</strong> is the FAA's weather briefing program. Get briefings online at <strong>1800wxbrief.com</strong> or call <strong>1-800-WX-BRIEF</strong> (Alaska: 1-833-AK-BRIEF). <span class="src">AIM 7-1-2</span></p>
-<p>The National Weather Service's <strong>Aviation Weather Center</strong> (aviationweather.gov) publishes the reports, forecasts, advisories and the <strong>Graphical Forecasts for Aviation (GFA)</strong> tool. Commercial EFB apps repackage the same data, usually for a subscription fee. <span class="src">FAA-H-8083-28B (AWH) 3</span></p>
-<p class="note">Older texts mention the Telephone Information Briefing Service (TIBS) and En Route Flight Advisory Service ("Flight Watch," 122.0). In 2015 the FAA folded Flight Watch into regular Flight Service and ended 122.0; TIBS has largely been discontinued. In flight today, call Flight Service on its published frequency or 122.2, or use FIS-B. <span class="src">FAA Notice JO 7210.887</span></p>`,
-      kdr: { k: "Name the official weather sources and how to reach Flight Service.", d: "Get and document a briefing from an approved source before every flight.", r: "Relying on an unofficial app or an old printout.", codes: ["PA.I.C.K1", "PA.I.C.S1"] } },
+      body: `<p>A radar picture that arrived just now can contain older scans. Move the display clock forward, then compare the cockpit picture with one possible change in the storm.</p>
+<p>Weather radar shows precipitation. A <strong>mosaic</strong> combines scans from several sites. Collecting, combining and delivering those scans takes time. The age you see may refer to the mosaic, while an individual return is much older. <span class="src">AIM 7-1-9 · AWH 3</span></p>`,
+      viz: { type: "radarage" },
+      body2: `<h3>Where to get a weather update</h3>
+<p><strong>Before departure</strong>, use Flight Service online at <a href="https://www.1800wxbrief.com/" target="_blank" rel="noopener">1800wxbrief.com</a> or call 1-800-WX-BRIEF. In Alaska, call 1-833-AK-BRIEF. Have your route, times and altitude ready. <span class="src">AIM 7-1-2</span></p>
+<p>Use the <a href="https://aviationweather.gov/" target="_blank" rel="noopener">Aviation Weather Center</a> to compare observations with forecasts at the times you plan to fly. Its Graphical Forecasts for Aviation (GFA) tool helps you see the whole route. Check the observation time and the valid time, especially if you delay. <span class="src">AWH 3</span></p>
+<p><strong>In flight</strong>, find the published Flight Service frequency for your location. 122.2 is a common frequency, but coverage varies. Ask ATC for help if needed. Flight Information Service-Broadcast (FIS-B) can supplement those updates in a suitably equipped aircraft. Use it for advance planning and keep a wide margin from storms. <span class="src">AIM 7-1-9</span></p>`,
+      kdr: { k: "Name the official weather sources and how to reach Flight Service.", d: "Build a complete briefing, note the times and check for updates.", r: "Relying on an unofficial app or an old printout.", codes: ["PA.I.C.K1", "PA.I.C.S1"] } },
     { id: "catgame", at: "taf", label: "Flight category drill · AIM 7-1 · AWH", title: "VFR, MVFR, IFR or LIFR?",
       body: `<p>Briefings, apps and the Ceiling and Visibility Analysis all color airports by <strong>flight category</strong>. You should be able to name it straight from a report: find the <strong>ceiling</strong> (the lowest broken, overcast or obscured layer) and the <strong>visibility</strong>, rate each one, and take the worse of the two. <span class="src">AIM 7-1 · AWH</span></p>`,
       viz: { type: "wxgame" },
@@ -35,13 +39,13 @@ export default {
       body2: `
 <p>The ACS also lists the <strong>Ceiling and Visibility Analysis (CVA)</strong>: a map of current ceiling, visibility and flight category, estimated between reporting stations. Treat it as an overview; confirm with the METARs. <span class="src">FAA-S-ACS-6C PA.I.C.K2b</span></p>
 <p><strong>Short-range surface prog charts</strong> are forecasts: snapshots of expected fronts, pressure systems and precipitation at set valid times over several days. Light shading means a <em>chance</em> (25 to under 55%) and dark shading means <em>likely</em> (55% or more). <span class="src">AWH 27.9</span></p>
-<p>For a VFR flight, also look at the <strong>GFA</strong> (clouds, weather, ceilings and visibility, AIRMETs) and the <strong>convective outlook</strong> before you commit. <span class="src">AWH 3 · FAA-S-ACS-6C PA.I.C.K2</span></p>`,
+<p>For a VFR flight, also look at the <strong>GFA</strong> (clouds, weather, ceilings and visibility, G-AIRMETs) and the <strong>convective outlook</strong> before you commit. <span class="src">AWH 3 · FAA-S-ACS-6C PA.I.C.K2</span></p>`,
       kdr: { k: "Read the surface analysis, CVA and prog charts.", d: "Use charts to see the pattern before reading point reports and forecasts.", r: "Treating an interpolated map as an observation.", codes: ["PA.I.C.K2b", "PA.I.C.K2d", "PA.I.C.K2f", "PA.I.C.S3"] } },
     { id: "gfa", at: "charts", label: "GFA · AWH 27, 28 · ACS", title: "The GFA: your route on one map",
       body: `<p>The <strong>Graphical Forecasts for Aviation (GFA)</strong> on aviationweather.gov puts observations, forecasts and warnings for the past and next 18 hours on one zoomable map. A time slider sets the hour, and tabs pick the layer: <span class="src">aviationweather.gov GFA · AWH 28</span></p>
-<ul><li><strong>Ceiling and visibility</strong>: the flight category in color, with AIRMET Sierra for IFR.</li>
-<li><strong>Clouds</strong>: coverage, bases and tops in hundreds of feet MSL, with AIRMET Sierra for mountain obscuration.</li>
-<li><strong>Precipitation, thunderstorms, surface wind, icing and turbulence</strong>, with the SIGMETs, AIRMETs and CWAs that apply.</li></ul>`,
+<ul><li><strong>Ceiling and visibility</strong>: the flight category in color, with G-AIRMET Sierra for IFR.</li>
+<li><strong>Clouds</strong>: coverage, bases and tops in hundreds of feet MSL, with G-AIRMET Sierra for mountain obscuration.</li>
+<li><strong>Precipitation, thunderstorms, surface wind, icing and turbulence</strong>, with the SIGMETs, G-AIRMETs and CWAs that apply.</li></ul>`,
       viz: { type: "gfa" },
       body2: `<p>Two snapshot products come from the same data: the <strong>Aviation Surface Forecast</strong> (visibility, weather and winds) and the <strong>Aviation Clouds Forecast</strong> (coverage, bases, layers and tops). Both are updated every 3 hours and show 3, 6, 9, 12, 15 and 18 hours ahead. <span class="src">AWH 27.4</span></p>
 <p>The colored grids come from computer models. Use them to see where and when the weather will be, then read the TAFs and METARs for the airports you'll actually use. <span class="src">aviationweather.gov GFA</span></p>`,
@@ -58,6 +62,8 @@ export default {
 <p>If they can't measure it, they say "intensity unknown." Center's display can be up to 6 minutes old. <span class="src">AIM 7-1</span></p>
 <p><strong>Datalink weather</strong> (FIS-B on 978 MHz UAT, or a satellite subscription) shows where the weather <em>was</em>. NEXRAD mosaic images may be <strong>15 to 20 minutes older</strong> than the time on the display. Use it <strong>strategically</strong>, to choose a route that avoids storms entirely, never <strong>tactically</strong> to pick through a gap. FIS-B NOTAMs only go back 30 days (except TFRs). <span class="src">AIM 7-1</span></p>
 <p>Stay at least 20 miles from any severe thunderstorm or one that gives an intense radar echo. <span class="src">AIM 7-1</span></p>`,
+      body2: `<p>With <strong>airborne weather radar</strong>, what you see depends on antenna tilt and precipitation along the beam. Heavy rain can weaken the return from behind a storm. A dark area could be a radar shadow. No display proves the air is smooth. Plan a wide detour early or stay on the ground. <span class="src">AIM 7-1 · FAA Aviation Weather Handbook</span></p>`,
+      viz: { type: "worked", opts: { example: "gl8/atcwx" } },
       kdr: { k: "Explain ATC precipitation intensity terms and the limits of datalink weather.", d: "Use datalink weather to plan a wide avoidance route and ask ATC for help.", r: "Threading cells on a 15–20 minute old image.", codes: ["PA.I.C.K4", "PA.I.C.R2a", "PA.I.C.R2c"] } },
   ],
 };

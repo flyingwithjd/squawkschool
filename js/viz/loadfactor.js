@@ -8,7 +8,7 @@ const POH = { up: { 0: 48, 30: 52, 45: 57, 60: 68 }, 10: { 0: 42, 30: 45, 45: 50
 const LIMIT = 3.8, LIMF = 3.0;
 export const mount = responsive(build);
 // Phones: the chart alone, with a small rear-view airplane inset inside it (top left, above the curve) showing the bank.
-function build(host, opts, PH) {
+function build(host, opts, PH, saved) {
   const F = frame(host, { cls: PH ? "capin" : "", corners: { tl: PH ? "Load factor" : "Load factor · level turn", tr: PH ? "PHAK 5" : "PHAK 5 · POH 5" } });
   const el = svg(F.stage, vb(F, PH, [0, 0, 1600, 900], [0, 0, 640, 604])); const g = s("g", {}, el);
   // left: rear view
@@ -29,7 +29,7 @@ function build(host, opts, PH) {
   const lim = s("line", { x1: X0, x2: X1, stroke: FAINT2, "stroke-width": 1.5, "stroke-dasharray": "6 8" }, g); const limT = T(g, X0 + 10, 0, "", { size: PH ? TX : 14, op: 0.6, upper: false });
   const dot = s("circle", { r: PH ? 12 : 10, fill: ACC, filter: "url(#gw)" }, g);
   const set = readout(F.ctrl, [["b", "bank"], ["n", "load factor"], ["v", "stall speed"], ["p", "POH table"]]);
-  let bank = 30, flap = "up";
+  let bank = saved.bank ?? 30, flap = saved.flap ?? "up";
   function upd() { const n = 1 / Math.cos(bank * D2R), vs = POH[flap][0] * Math.sqrt(n), lim1 = flap === "up" ? LIMIT : LIMF;
     plane.setAttribute("transform", `translate(${cx} ${cy}) rotate(${bank}) scale(${PH ? 0.2 : 0.62})`);
     const len = UL * n, ex = cx + Math.sin(bank * D2R) * len, ey = cy - Math.cos(bank * D2R) * len; setArrow(L, cx, cy, ex, ey);
@@ -42,9 +42,9 @@ function build(host, opts, PH) {
     F.caption(over ? "Beyond the limit load factor" : `Flaps ${flap === "up" ? "up" : flap + "°"} · ${bank}° bank`, over ? "Structural damage possible" : `Stall ≈ ${Math.round(vs)} KIAS`);
     F.explain(over ? `Holding altitude at ${bank}° needs ${n.toFixed(2)}g, more than the normal-category limit of +${lim1.toFixed(1)}g. <span class="src">POH 2</span>` : bank === 0 ? "Wings level, lift equals weight: 1g. Tap 30°, 45° or 60° to compare the calculation with the POH stall-speed table." : `To hold altitude the wing must make ${n.toFixed(2)}× its weight in lift, so it reaches the critical AOA at √${n.toFixed(2)} = ${Math.sqrt(n).toFixed(2)}× the wings-level stall speed.`); }
   let bankChips = null;
-  const sl = slider(F.ctrl, { label: "Bank angle", min: 0, max: 80, step: 1, value: 30, fmt: (v) => `${v}°`, oninput: (v) => { bank = v; bankChips && bankChips.set(String(v)); upd(); } });   // a chip is lit only when the slider sits on its bank
-  bankChips = chips(F.ctrl, [["0", "0°"], ["30", "30°"], ["45", "45°"], ["60", "60°"]], "30", (v) => sl.set(+v), { label: "Tabulated banks" });
-  chips(F.ctrl, [["up", "Flaps up"], ["10", "Flaps 10°"], ["30", "Flaps 30°"]], "up", (v) => { flap = v; upd(); }, { label: "Flaps" });
+  const sl = slider(F.ctrl, { label: "Bank angle", min: 0, max: 80, step: 1, value: bank, fmt: (v) => `${v}°`, oninput: (v) => { bank = v; bankChips && bankChips.set(String(v)); upd(); } });   // a chip is lit only when the slider sits on its bank
+  bankChips = chips(F.ctrl, [["0", "0°"], ["30", "30°"], ["45", "45°"], ["60", "60°"]], String(bank), (v) => sl.set(+v), { label: "Tabulated banks" });
+  chips(F.ctrl, [["up", "Flaps up"], ["10", "Flaps 10°"], ["30", "Flaps 30°"]], flap, (v) => { flap = v; upd(); }, { label: "Flaps" });
   upd();
-  return { destroy() { F.destroy(); } };
+  return { snapshot: () => ({ bank, flap }), destroy() { F.destroy(); } };
 }

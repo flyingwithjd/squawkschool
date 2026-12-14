@@ -18,13 +18,18 @@ export function drawAI(g, cx, cy, r, pitch, bank) {
   C(g, cx, cy, r * 0.86, { stroke: INK, sw: 2 });
   // bank scale (fixed) and pointer (rotates with the horizon)
   for (const b of [-60, -30, -20, -10, 0, 10, 20, 30, 60]) { const a = (-90 + b) * D, r1 = r * 0.88, r2 = r * (Math.abs(b) % 30 === 0 ? 1.0 : 0.95); L(g, cx + Math.cos(a) * r1, cy + Math.sin(a) * r1, cx + Math.cos(a) * r2, cy + Math.sin(a) * r2, { stroke: INK, w: b === 0 ? 3 : 1.6 }); }
-  const pa = (-90 - bank) * D, pr = r * 0.8; P(g, `M${cx + Math.cos(pa) * pr},${cy + Math.sin(pa) * pr} l${Math.cos(pa + 2.6) * 9},${Math.sin(pa + 2.6) * 9} l${Math.cos(pa - 2.6) * 9 - Math.cos(pa + 2.6) * 9},${Math.sin(pa - 2.6) * 9 - Math.sin(pa + 2.6) * 9} Z`, { fill: "#fff", stroke: "none" });
+  const pa = (-90 - bank) * D, pr = r * 0.8; const pointer = P(g, `M${cx + Math.cos(pa) * pr},${cy + Math.sin(pa) * pr} l${Math.cos(pa + 2.6) * 9},${Math.sin(pa + 2.6) * 9} l${Math.cos(pa - 2.6) * 9 - Math.cos(pa + 2.6) * 9},${Math.sin(pa - 2.6) * 9 - Math.sin(pa + 2.6) * 9} Z`, { fill: "#fff", stroke: "none" });
   // miniature airplane, fixed to the case
   P(g, `M${cx - r * 0.5},${cy} H${cx - r * 0.16} L${cx - r * 0.08},${cy + r * 0.08} M${cx + r * 0.5},${cy} H${cx + r * 0.16} L${cx + r * 0.08},${cy + r * 0.08}`, { stroke: "#FBBF24", w: 3.2 });
   C(g, cx, cy, 3, { fill: "#FBBF24" });
+  // A bank change only needs to move the horizon and its index.
+  return next => {
+    rg.setAttribute("transform", `rotate(${-next} ${cx} ${cy})`);
+    pointer.setAttribute("transform", `rotate(${bank-next} ${cx} ${cy})`);
+  };
 }
 const UN = {
-  high: { n: "Nose high", p: 15, b: 30, steps: ["Add power", "Lower the nose to the horizon", "Level the wings", "Back to your heading and altitude"], why: "The airspeed is falling. Power and a lower nose head off a stall; level the wings once the nose is coming down." },
+  high: { n: "Nose high", p: 15, b: 30, steps: ["Increase power as needed", "Lower the nose to prevent a stall", "Correct bank", "Check attitude and performance"], why: "Airspeed is falling. Power, pitch and bank corrections can be nearly simultaneous. Lowering pitch helps prevent a stall." },
   low: { n: "Nose low", p: -15, b: 40, steps: ["Reduce power", "Level the wings", "Raise the nose to the horizon", "Back to your heading and altitude"], why: "The airspeed is building fast. Level the wings first: pulling while banked only tightens a spiral and loads the airframe." },
 };
 export function mount(host, opts = {}) {

@@ -1,35 +1,91 @@
 # Squawk School
 
-Private pilot ground school (squawkschool.com).
+Squawk School is an independent study aid for private pilot airplane students. Students can start at the airplane, make a decision, see the result and check their reasoning. They can return to the explanation behind a missed answer or follow a focused subject route at any time.
 
+Use the current [FAA standards](https://www.faa.gov/training_testing/testing/acs), [handbooks](https://www.faa.gov/regulations_policies/handbooks_manuals/aviation), [AIM](https://www.faa.gov/air_traffic/publications/) and [regulations](https://www.ecfr.gov/current/title-14) to review the material. The diagrams and scenarios are for study. Use the approved manual for the aircraft being flown and train with an authorized instructor. The site does not issue endorsements, training credit or official test results.
 
-A static, offline study app for student pilots. It teaches every content item of a 19-lesson, four-stage Part 141 Appendix B style private pilot ground course, with stage checks after lessons 6, 12 and 18 and an end-of-course exam (80% to pass; misses go into spaced review). Lessons and map to the Private Pilot ACS (FAA-S-ACS-6C). Content comes from PHAK (FAA-H-8083-25C), AFH (FAA-H-8083-3C), the AIM, AC 90-66C, the Aviation Weather Handbook and 14 CFR, with sources cited inline. Cessna 172S figures come from the manufacturer's POH. Procedures say "Confirm with your CFI and your aircraft's POH."
+## Run locally
 
-## Run
-Any static file server works, for example `python3 -m http.server 8765`, then open http://localhost:8765/. Opening `index.html` from `file://` does not work because ES modules need http. There's no backend, no build step and no network calls. Progress is kept in localStorage, and Settings has export, import and reset.
+From this directory, run `python3 -m http.server 8765 --bind 127.0.0.1` and open [the home page](http://127.0.0.1:8765/). ES modules require HTTP or HTTPS. Serve from a secure origin for microphone access outside localhost. The existing preview gate is client-side. Use server-side access controls before putting paid or private content on a public host.
 
-## Layout
-- `index.html`, `css/app.css`
-- `js/app.js`: the router
-- `js/core/`: SRS (SM-2), the store, rich text and glossary popovers, utilities
-- `js/views/`: pages, lessons, quiz and oral sessions
-- `js/viz/`: one module per visualization, lazy-loaded, mounted only when in view
-- `data/course.js`: stages and modules
-- `data/index.js`: lesson registry
-- `data/lessons/*.js`, `data/modules/*.js`: questions, oral items, topics and ACS codes
-- `data/lessons/x/`, `data/text/x/`: supplements merged into GL1–GL8
-- `data/lessons/c/`: coverage batches, extra questions merged into their ground lessons. Question ids are permanent (they key saved review progress).
-- `data/coverage-src.js`: the syllabus content items, each with a match pattern. `node tools/build-coverage.mjs [--report]` writes `data/coverage.json`, which drives the `#/coverage` checklist. Rebuild it after any content change.
-- `data/text/*.js`: lesson section text and visualization config, lazy-loaded per lesson
-- `data/glossary.js`: terms with their sources
-- `vendor/three` (MIT), `vendor/gsap` (vendored, not loaded), `fonts/` (OFL), `LICENSES/`
+The site is static. The browser fetches lesson modules, illustrations, aircraft, radio clips and the optional speech recognition assets as needed. Following an external reference opens its publisher’s website. Progress and notes live in this browser at this origin. Export progress in Settings before moving devices, changing origins or clearing site data. Import the file on the destination.
 
-## Test
-- `node tests/validate.mjs`: question shape, ACS codes, counts, glossary links, unique question ids, known topics, an up-to-date coverage map with working links, and the pre-solo topic list. Exits 1 on any problem.
-- `node tests/srs-persist.mjs`, `node tests/parts-ui.mjs`, `W=360 node tests/overlap-audit.mjs`: review state survives reload, 3D parts buttons, and label overlap on phones
-- `node tests/now-start.mjs [shotdir]`: first-visit Now page (Begin above the fold, progress cards hidden until the first answer)
-- `node tests/routes.mjs`: lists every route
-- `node tests/smoke.mjs <routes...>`: Playwright console-error check. Env options: `W`, `H`, `SHOT=/path/%.png`, `VIZ=1`, `FULL=1`. Needs playwright-core and a server on :8765.
+## Student experience
 
-## Deploy
-Run `node tools/stamp-version.mjs` (cache-busting hash on every import) and `node tools/build-coverage.mjs`, then upload the folder to any static host as is. It's published with GitHub Pages from `main`; the live build hash is in `<meta name="build">`.
+- Three teaching stages each contain six missions. A final mission brings the decisions together. Across all 19 missions, 52 units contain 334 reading pages.
+- Students mark a page as read with **Finish page**. Opening the lesson or jumping through its contents leaves unread pages available for later. The ramp warm-up is unscored. A correct identification appears in gold, while a preview or missed choice stays ivory.
+- A fresh guided pass selects 120 questions per teaching stage. GL1 introduces four sets of three questions. A return visit can select different eligible questions. Finishing a reading and knowing all its answers are separate milestones.
+- The 1,992-item bank supports additional practice. The home screen offers the next step. The subject guide provides another way in. The practice test is a separate activity with its own history. Its question selection is an editorial mix and does not predict an FAA score.
+- A correct, eligible answer marked **Certain** can count toward readiness. A miss opens a blind spot. Rereading is always available. A missed item waits 12 hours before scheduled practice. Clearing it takes two consecutive correct, Certain answers at scheduled reviews, or three if the miss was marked Certain. Review sets contain at most five items.
+- Aircraft procedures, Flight Lab and Radio remain available separately. Speech recognition can mishear a call. Check the transcript before relying on the feedback.
+
+## Edit the course
+
+| Location | Responsibility |
+| --- | --- |
+| `js/app.js`, `js/views/`, `css/app.css`, `css/learn.css` | Routes, reading and review, common UI and responsive lesson layouts |
+| `data/course.js`, `data/order.js`, `data/path.js` | Mission order, page order, checkpoint boundaries, first-pass questions and review links |
+| `data/index.js`, `data/text/`, `data/lessons/`, `data/modules/` | Unit registry, teaching copy, practice questions, explanations and sources |
+| `data/qsec.js`, `data/skills.js`, `data/acs-focus.js` | Teaching page for each question, subject routes and ACS subtopics |
+| `js/viz/`, `data/worked.js`, `data/figure-guides.js` | Interactive visuals, worked decisions and guided figure reading |
+| `js/core/reading.js`, `data/glossary.js` | Reading links and in-page definitions |
+| `js/core/store.js`, `js/core/srs.js`, `js/core/progress.js` | Student data, review schedule, eligibility and progress |
+| `LICENSES/`, `radio/audio/README.md`, `radio/asr/p1/` | Asset notices and model credits |
+
+Keep question IDs and unit/page keys stable. Saved attempts, due dates, notes and links refer to them. When moving an existing question, check `PREVIOUS_PAGES` in `data/path.js` so prior readers keep their scheduled review. When adding a question, check its source against the current publication, explain the decision and verify that the linked page teaches it. Review every answer option after shuffling.
+
+Rebuild the generated indexes from the repository root with Node 22 or newer.
+
+```sh
+node tools/build-pageindex.mjs
+node tools/build-coverage.mjs
+node tools/build-acs.mjs
+node tools/tag-sections.mjs --check
+node tests/validate.mjs
+node tests/acronyms.mjs --static
+node tests/mission-path.mjs
+node tests/guided-path.mjs
+node tests/knowledge-areas.mjs
+node tests/answer-bias.mjs
+```
+
+The validator uses `tests/fixtures/acs-6c.json`. Optionally supply an independent code map with `ACS_FILE`. Updating the ACS requires checking the fixture, links, codes, question mapping and instructional content together.
+
+## Browser checks
+
+Use a separate browser profile. Install `playwright-core` outside the served directory, add its modules to `NODE_PATH`, install its WebKit browser and set `CHROME_PATH` for a nonstandard Chrome location. Keep the local server running. For example, on macOS or Linux with Chrome installed, run the following from the repository root.
+
+```sh
+QA_DIR="$(mktemp -d)"
+npm install --prefix "$QA_DIR" playwright-core
+export NODE_PATH="$QA_DIR/node_modules"
+"$QA_DIR/node_modules/.bin/playwright-core" install webkit
+for test in primary-nav learning-journey ground-layout part-preview ramp-feedback flight-principles lesson-instruments lesson-previews figure-walks review-sets
+do
+  node "tests/$test.mjs" || exit 1
+  WEBKIT=1 node "tests/$test.mjs" || exit 1
+done
+WIDTH=320 HEIGHT=700 node tests/course-visuals.mjs
+WIDTH=390 HEIGHT=844 WEBKIT=1 node tests/course-visuals.mjs
+WIDTH=768 HEIGHT=1024 WEBKIT=1 node tests/course-visuals.mjs
+WIDTH=1024 HEIGHT=768 WEBKIT=1 node tests/course-visuals.mjs
+WIDTH=1366 HEIGHT=890 node tests/course-visuals.mjs
+STATIC=1 node tests/ramp-feedback.mjs
+SOFT=1 node tests/part-preview.mjs
+MOTION=1 node tests/part-preview.mjs
+BROWSER=1 node tests/flight-concepts.mjs
+BROWSER=1 node tests/emergency-practice.mjs
+BROWSER=1 node tests/lesson-decisions.mjs
+BROWSER=1 node tests/night-approach.mjs
+BROWSER=1 node tests/field-profiles.mjs
+BROWSER=1 node tests/route-geometry.mjs
+FULL=1 node tests/quiz-layout.mjs
+```
+
+Use `node tools/render-skyhawk.mjs` to regenerate the lightweight aircraft views after changing the shared model. Check the images on a small screen. Emulation cannot certify touch, sound, memory consumption or real-device performance.
+
+## Prepare a release
+
+Build the indexes and run the checks first. In a **release copy**, run `node tools/stamp-version.mjs`. Run it again to confirm zero files change. Start a server from that copy, rerun the browser checks and confirm both the main site and Radio load. Preserve the asset credits and licenses. Have an instructor review the teaching material and check distribution rights before publication. Publishing is a separate step.
+
+See [historical build notes](BUILD_NOTES.md) for the earlier iterations.

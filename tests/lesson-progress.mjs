@@ -1,15 +1,15 @@
 // Lesson progress header (thin bar + "12 / 28 | page title" + a list of every page): replaces the old dash/dot strip and the
-// "Pages and readiness" row. Usage: node tests/lesson-progress.mjs   (BASE=http://localhost:8765/index.html; phone, iPad, desktop)
+// "Pages and readiness" row. Usage: node tests/lesson-progress.mjs   (BASE=http://127.0.0.1:8765/index.html; phone, iPad, desktop)
 import { createRequire } from "module";
-const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html";
+const { chromium } = createRequire(import.meta.url)("playwright-core");
+const BASE = process.env.BASE || "http://127.0.0.1:8765/index.html";
 const D = await import("../data/index.js"); const PI = (await import("../data/pageindex.js")).default;
 const gl2 = PI.lessons.gl2.map((x) => x[0]); const N = gl2.length;
 const bq = Object.values(D.QUESTIONS).find((q) => D.secKey(q) === `gl2/${gl2[0]}`);
 const seed = { v: 1, created: Date.now(), notes: {}, sims: [], settings: { newPerSession: 12 }, blindInit: 1, items: { [bq.id]: { n: 1, h: [{ t: Date.now() - 1e8, ok: false, c: "sure" }], due: Date.now() - 1 } }, blind: { [bq.id]: { t: Date.now() - 1e8, last: Date.now() - 1e8, conf: "sure", n: 1, k: 0, kd: 0, done: null } },
-  lessons: { gl2: { visited: Date.now(), sec: 11, read: gl2.slice(0, 11), cp: { check1: { done: 1, ok: 3, n: 3, t: 1 }, check2: { done: 1, ok: 2, n: 3, t: 1 }, check3: { skip: 1, t: 1 } } } } };
+  lessons: { gl2: { visited: Date.now(), sec: 11, read: gl2.slice(0, 11), cp: { check1: { end: "secctl", done: 1, ok: 3, n: 3, t: 1 }, check2: { end: "refuel", done: 1, ok: 2, n: 4, t: 1 }, check3: { end: "icing", skip: 1, t: 1 } } } } };
 const fails = []; const ok = (c, m) => { if (!c) { fails.push(m); console.log("  FAIL", m); } else console.log("  ok", m); };
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--disable-gpu", "--renderer-process-limit=1"] });
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--disable-gpu", "--renderer-process-limit=1"] });
 const sizes = [[390, 844, true], [744, 1133, true], [1440, 900, false]];
 for (const [w, h, touch] of sizes) {
   console.log(`# ${w}x${h}`);
@@ -24,8 +24,8 @@ for (const [w, h, touch] of sizes) {
   ok(await pg.locator(".prog").count() === 1 && await pg.locator(".prog-trig").count() === 1, "exactly one progress header, one menu button");
   ok(c.lab === "12 / 28" && /\S/.test(c.ttl), `row reads "${c.lab} | ${c.ttl}"`);
   ok(c.exp === "false" && c.menuHidden, "menu starts closed (aria-expanded=false)");
-  ok(Math.abs(parseFloat(c.bar) - (12 / 28) * 100) < 0.2, `bar is ${c.bar} (12 of 28)`);
-  ok(await pg.locator(".prog-bar[role=progressbar][aria-valuenow='43']").count() === 1, "bar exposes progressbar semantics");
+  ok(Math.abs(parseFloat(c.bar) - (11 / 28) * 100) < 0.2, `bar is ${c.bar} (11 of 28 finished)`);
+  ok(await pg.locator(".prog-bar[role=progressbar][aria-valuenow='39']").count() === 1, "bar exposes progressbar semantics");
   // ---- open
   await pg.locator(".prog-trig").click(); await pg.waitForTimeout(600); const o = await info();
   ok(o.exp === "true" && !o.menuHidden, "button opens the menu (aria-expanded=true)");
@@ -48,20 +48,20 @@ for (const [w, h, touch] of sizes) {
   await pg.locator(".prog-trig").click(); await pg.waitForTimeout(300);
   ok(JSON.stringify(o.trig) === JSON.stringify(c.trig) && JSON.stringify(o.chev) === JSON.stringify(c.chev) && JSON.stringify(o.labR) === JSON.stringify(c.labR), "controls do not jump when the menu opens");
   const rows = await pg.evaluate(() => [...document.querySelectorAll(".prog-list > li > .prog-row")].map((r) => ({ cls: r.className, ic: r.querySelector(".ic").textContent, t: r.querySelector(".t").textContent, st: r.querySelector(".st").textContent.trim(), cur: r.getAttribute("aria-current") })));
-  const nChecks = 10;   // a Quick Check now follows the last page group too
+  const nChecks = 3;   // the fourth group ends at the wrap-up
   ok(rows.length === N + nChecks + 1, `lists ${N} pages + ${nChecks} quick checks + wrap-up (${rows.length})`);
   ok(await pg.locator("ul.prog-list").count() === 1 && await pg.locator("ul.prog-list > li").count() === rows.length, "list semantics: ul > li > button");
-  ok(rows.filter((r) => r.cur === "step").length === 1 && rows.find((r) => r.cur === "step").t === c.ttl && /\bon\b/.test(rows.find((r) => r.cur).cls), "current page is highlighted and aria-current");
+  ok(rows.filter((r) => r.cur === "step").length === 1 && rows.find((r) => r.cur === "step").t === PI.lessons.gl2[11][2] && /\bon\b/.test(rows.find((r) => r.cur).cls), "current page is highlighted and aria-current");
   ok(rows.filter((r) => !/chk/.test(r.cls) && r.ic === "✓").length === 11, "the 11 pages read before this one carry a check; the current page is highlighted instead");
-  const chk = rows.filter((r) => /chk/.test(r.cls)); ok(chk[0].st === "3 of 3 right" && chk[1].st === "2 of 3 right" && chk[2].st === "Skipped" && /questions/.test(chk[3].st), `quick checks show score/status: ${chk.slice(0, 4).map((r) => r.st).join(" | ")}`);
-  ok(/Knowledge Check/.test(chk[chk.length - 1].t) && /answered/.test(chk[chk.length - 1].st), "wrap-up row present with its status");
-  ok(rows[0].st.includes("%") && rows[0].st.includes("BLIND SPOT") === false && await pg.locator(".prog-row .prog-tag", { hasText: /Blind spot/i }).count() === 1, "page readiness and the Blind spot tag kept");
+  const chk = rows.filter((r) => /chk/.test(r.cls)); ok(chk[0].st === "3 of 3 right" && chk[1].st === "2 of 4 right" && chk[2].st === "Skipped", `quick checks show score/status: ${chk.slice(0, 4).map((r) => r.st).join(" | ")}`);
+  ok(/Knowledge Check/.test(chk[chk.length - 1].t) && chk[chk.length - 1].st === "Optional", "wrap-up row present with its status");
+  ok(rows[0].st.endsWith("Read") && rows[0].st.includes("BLIND SPOT") === false && await pg.locator(".prog-row .prog-tag", { hasText: /Blind spot/i }).count() === 1, "the read status and the Blind spot tag appear together");
   const foot = await pg.locator(".prog-foot").innerText();
   ok(/readiness \d+%/i.test(foot) && await pg.locator("#lready").count() === 1, "readiness stays in the footer");
   const choose = async key => pg.locator(`.prog-head [data-view="${key}"]`).click();
   const visibleRows = () => pg.locator(".prog-row:visible").allTextContents();
   await choose("unread");
-  ok((await visibleRows()).length === N - 12 && !(await pg.locator(".prog-row.chk:visible,.prog-row.done:visible").count()), "Unread includes only unopened pages");
+  ok((await visibleRows()).length === N - 11 && !(await pg.locator(".prog-row.chk:visible,.prog-row.done:visible").count()), "Unread includes the current page until the learner finishes it");
   await choose("checks");
   ok((await visibleRows()).length === nChecks + 1 && !(await pg.locator(".prog-row:not(.chk):visible").count()), "Checks lists quick checks and the Knowledge Check");
   await choose("reading");
@@ -95,9 +95,9 @@ for (const [w, h, touch] of sizes) {
   await pg.keyboard.press("Enter"); await pg.waitForTimeout(200); ok((await info()).menuHidden, "Enter closes it again");
   // ---- selection navigates with the existing route and closes
   await pg.locator(".prog-trig").click(); await pg.waitForTimeout(150); await pg.locator(".prog-row", { hasText: "Unusable fuel" }).click(); await pg.waitForTimeout(700); k = await info();
-  ok(k.url === "#/lesson/gl2/12" && k.menuHidden && k.lab === "13 / 28" && k.ttl === "Unusable fuel", `picking a page opens ${k.url}, closes the menu, row reads ${k.lab} | ${k.ttl}`);
+  ok(k.url === "#/lesson/gl2/12" && k.menuHidden && k.lab === "13 / 28" && k.ttl === "Lesson pages" && await pg.locator(".prog-row.on .t").textContent() === "Unusable fuel", `picking a page opens ${k.url}, closes the menu, row reads ${k.lab} | ${k.ttl}`);
   ok(await pg.evaluate(() => scrollY) === 0, "a new page opens at the top");
-  await pg.locator(".prog-trig").click(); await pg.locator(".prog-row", { hasText: /^•?\s*Quick Check 5/ }).click(); await pg.waitForTimeout(700); k = await info(); ok(/check5$/.test(k.url) && k.ttl === "Quick Check 5", `picking a quick check opens ${k.url} (${k.lab} | ${k.ttl})`);
+  await pg.locator(".prog-trig").click(); await pg.locator(".prog-row", { hasText: /Quick Check 2/ }).click(); await pg.waitForTimeout(700); k = await info(); ok(/check2$/.test(k.url) && k.ttl === "Quick Check 2", `picking a quick check opens ${k.url} (${k.lab} | ${k.ttl})`);
   // ---- steady controls across steps
   const sets = []; for (const r of ["#/lesson/gl2/0", "#/lesson/gl2/11", "#/lesson/gl2/27", "#/lesson/gl2/check1", "#/lesson/gl2/wrap"]) { await go(r); const i = await info(); sets.push([r, i.lab, i.ttl, i.trig.h, i.chev.x, i.chev.w, i.labR.w, i.trig.y - i.prog.y]); }
   ok(new Set(sets.map((s) => `${s[3]}|${s[4]}|${s[5]}|${s[6]}|${s[7]}`)).size === 1, "button, label and chevron keep the same size and place on a page, a quick check and the wrap-up: " + sets.map((s) => `${s[1]} ${s[2]}`).join(" / "));
@@ -110,9 +110,19 @@ for (const [w, h, touch] of sizes) {
   // ---- touch / page scroll still works with the menu closed and open
   await go("#/lesson/gl2/11"); await pg.evaluate(() => scrollBy(0, 300)); await pg.waitForTimeout(150); ok(await pg.evaluate(() => scrollY) > 200, "page scrolls");
   await pg.evaluate(() => scrollTo(0, 0)); await pg.locator(".prog-trig").click(); await pg.waitForTimeout(150); await pg.evaluate(() => scrollBy(0, 200)); await pg.waitForTimeout(150); ok(await pg.evaluate(() => scrollY) > 100, "page still scrolls with the menu open"); await pg.keyboard.press("Escape");
-  // ---- blind spots lesson uses the same header
-  await go("#/blindspots"); { const n = await pg.locator(".prog").count(); ok(n === 1 && !(await pg.locator(".steps").count()), "Review blind spots uses the same header"); if (n) { const i = await info(); ok(/^1 \/ \d+$/.test(i.lab) && i.ttl === "Overview", `blind spots: ${i.lab} | ${i.ttl}`);
-    await pg.locator(".prog-trig").click(); await pg.locator(".prog-row").nth(1).click(); await pg.waitForTimeout(500); ok(/blindspots\/1$/.test(await pg.evaluate(() => location.hash)), "blind spots rows navigate"); } }
+  // The overview already lists all topics. The shared header appears on a reread.
+  await go("#/blindspots");
+  ok(await pg.locator(".prog-trig").isHidden() && await pg.locator(".prow").count() === 1,
+    "overview provides a single list of pages to revisit");
+  await pg.locator(".prow").click();
+  await pg.locator(".bl-where").waitFor();
+  const revisit = await info();
+  ok(revisit.lab === "1 / 1" && revisit.ttl === "Pages to revisit" && revisit.url === "#/blindspots/gl2/"+gl2[0],
+    "reread shows the progress header and links to the original page");
+  await pg.locator(".prog-trig").click();
+  await pg.locator(".prog-row").first().click();
+  await pg.locator("#bl-read").waitFor();
+  ok(await pg.evaluate(() => location.hash) === "#/blindspots", "progress menu returns to the overview");
   // ---- progress state semantics unchanged
   const st = await pg.evaluate(() => JSON.parse(localStorage.getItem("ppg.v1"))); ok(st.v === 1 && Array.isArray(st.lessons.gl2.read) && st.lessons.gl2.read.length >= 11 && st.lessons.gl2.cp.check1.ok === 3, "ppg.v1 untouched: pages read and quick-check results intact");
   ok(errs.length === 0, "no page errors" + (errs.length ? ": " + errs.join(" | ") : "")); await ctx.close();

@@ -32,8 +32,8 @@ export function mount(host) {
     const bank = done < 180 && t > 0 ? BANK : 0, air = ph ? Math.min(34, (H - top) * 0.13) : Math.min(70, W * 0.1);
     drawAI(g, ph ? W - air - 8 : W * 0.84, ph ? H - air - 8 : cy0, air, 0, bank);
     const hdg = (90 + done) % 360, hs = String(Math.round(hdg) || 360).padStart(3, "0");
-    S.F.caption(`${t} s · heading ${hs}° · ${Math.round(done)}° of 180°`, done >= 180 ? "Wings level, heading out" : t === 0 ? "Entering cloud: start the turn" : `${BANK}° bank, holding altitude`);
-    S.F.explain(`At ${TAS} knots, a ${BANK}° bank turns about ${RATE.toFixed(1)}° a second, so 180° takes about ${TT} seconds; a standard-rate turn (3° a second) would need about 15° of bank. Note your heading before you start, fly the attitude indicator with small, smooth inputs, hold altitude, and roll out on the reciprocal heading. Then tell ATC and get help. The best plan is to turn around before the visibility goes. <span class="src">AFH 18 · FAA-H-8083-15B · AIM 6-2</span>`);
+    S.F.caption(`${t} s · heading ${hs}° · ${Math.round(done)}° of 180°`, done >= 180 ? "Wings level, heading out" : t === 0 ? "Known clear route behind you" : `${BANK}° bank, holding altitude`);
+    S.F.explain(`At ${TAS} knots, a ${BANK}° bank turns about ${RATE.toFixed(1)}° a second, so 180° takes about ${TT} seconds; a standard-rate turn (3° a second) would need about 15° of bank. This diagram assumes a safe route behind you and no wind. Stabilize on instruments and seek ATC help promptly. The safest time to change course is while you still have good visibility. <span class="src">AFH 18 · FAA-H-8083-15B · AIM 6-2</span>`);
   }
   return { destroy() { S.F.destroy(); } };
 }

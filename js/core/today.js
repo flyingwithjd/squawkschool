@@ -12,6 +12,17 @@ export const T5 = {
   done(d = new Date()) { return this.count(d) >= GOAL; },
   answered() { const k = dayKey(); st.days[k] = (st.days[k] || 0) + 1;
     const ks = Object.keys(st.days).sort(); if (ks.length > 400) ks.slice(0, ks.length - 400).forEach((x) => delete st.days[x]); save(); },
+  // Keep the selected case stable as more reading becomes available that day.
+  scenario(keys, date = new Date()) {
+    if (!keys.length) return null;
+    const day = dayKey(date);
+    if (st.pick?.day === day && keys.includes(st.pick.key)) return st.pick.key;
+    const options = keys.length > 1 ? keys.filter(key => key !== st.pick?.key) : keys;
+    const key = options[Math.floor(Math.random() * options.length)];
+    st.pick = { day, key };
+    save();
+    return key;
+  },
   sodDone(d = new Date()) { return !!(st.sod && st.sod[dayKey(d)]); },
   sodMark() { st.sod = st.sod || {}; st.sod[dayKey()] = 1; const ks = Object.keys(st.sod).sort(); if (ks.length > 60) ks.slice(0, ks.length - 60).forEach((x) => delete st.sod[x]); save(); },
 };

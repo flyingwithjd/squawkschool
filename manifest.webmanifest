@@ -1,7 +1,7 @@
 {
   "name": "Squawk School",
   "short_name": "Squawk School",
-  "description": "Private pilot ground school: 19 lessons, interactive visuals, stage checks and spaced review, built on FAA sources.",
+  "description": "Study for your private pilot certificate with Squawk School. Explore a Cessna 172S, make flight decisions and revisit what you missed in short, guided lessons.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

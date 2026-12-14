@@ -3,9 +3,11 @@ const CFI = `<p class="note"><strong>In the airplane:</strong> confirm the detai
 export default {
   sections: [
     { id: "asi", label: "Pitot-static and airspeed · PHAK 8", title: "Pitot-static system and airspeed",
-      body: `<p>The <strong>pitot tube</strong> faces the airflow and senses <em>total</em> pressure (static plus dynamic, or ram). The <strong>static ports</strong> on the side of the fuselage sense the still air pressure around you. The <strong>altimeter</strong> and <strong>VSI</strong> use only static pressure. The <strong>airspeed indicator</strong> is the one instrument that uses both: it measures the difference between pitot and static pressure. <span class="src">PHAK 8</span></p>
+      first: { more: "Pitot and static pressure, airspeed types and errors", text: `The <strong>airspeed indicator</strong> compares total pressure from the pitot tube with ambient pressure from the static port. The altimeter and vertical speed indicator use static pressure alone.</p><p>In this 172S at 90 KIAS the needle is in the green. Compare 10° and 30° of flaps. Why can one setting exceed a limit even though the needle hasn’t moved? Another limit, <strong>maneuvering speed</strong>, varies with weight and has no fixed mark on this dial.` },
+      body: `<p><strong>Try this at 90 knots.</strong> The needle is in the green arc. Compare 10° of flaps with 30°. Which setting exceeds the flap speed limit even though the needle hasn’t moved?</p>
+<p>The <strong>pitot tube</strong> faces the airflow and senses <em>total</em> pressure (static plus dynamic, or ram). The <strong>static ports</strong> on the side of the fuselage sense the still air pressure around you. The <strong>altimeter</strong> and <strong>VSI</strong> use only static pressure. The <strong>airspeed indicator</strong> is the one instrument that uses both: it measures the difference between pitot and static pressure. <span class="src">PHAK 8</span></p>
 <p><strong>Types of airspeed</strong>: <span class="src">PHAK 8</span></p>
-<ul><li><strong>Indicated (IAS)</strong>: read directly from the instrument. POH takeoff, landing and stall speeds are IAS and don't change with altitude or temperature.</li>
+<ul><li><strong>Indicated (IAS)</strong>: read directly from the instrument. Check the units on each chart. A target expressed in KIAS is read on this dial. At the same indicated speed, true airspeed increases as density falls.</li>
 <li><strong>Calibrated (CAS)</strong>: IAS corrected for installation and instrument error. The error is largest at low speed. The POH has a calibration table.</li>
 <li><strong>True (TAS)</strong>: CAS corrected for altitude and nonstandard temperature. Rule of thumb: add about 2% of CAS per 1,000 ft. TAS is used for flight planning and flight plans.</li>
 <li><strong>Groundspeed (GS)</strong>: TAS corrected for wind.</li></ul>
@@ -23,7 +25,7 @@ export default {
     { id: "vsi", label: "VSI · PHAK 8", title: "Vertical speed indicator (VSI)",
       body: `<p>The VSI compares current static pressure with pressure in its case, which leaks through a <strong>calibrated leak</strong>. It shows <strong>trend</strong> right away (the needle's direction) and a stable <strong>rate</strong> after a lag of about 6–9 seconds. Rough control or turbulence makes the lag longer. An instantaneous VSI (IVSI) uses accelerometers to cut the lag. <span class="src">PHAK 8</span></p>
 <p><strong>Check</strong>: near zero on the ramp and before takeoff. If it sits slightly off zero, use that reading as zero. <span class="src">PHAK 8</span></p>`,
-      viz: { type: "vsilag" },
+      viz: [{ type: "vsilag" }, { type: "worked", opts: { example: "gl13/vsi" } }],
       kdr: { k: "VSI operation and lag.", d: "Use the VSI for trend; hold attitude while the rate settles.", r: "Chasing the VSI.", codes: ["PA.I.G.K1h"] } },
     { id: "block", label: "Blockages · PHAK 8 · C172S POH", title: "Pitot-static blockages",
       body: `<p>Wrong readings almost always mean a blockage: ice, water, dirt or insects. A blocked pitot affects only the airspeed; a blocked static port affects all three. <span class="src">PHAK 8</span></p>
@@ -54,7 +56,8 @@ export default {
       viz: { type: "attind", opts: { mode: "ai" } },
       kdr: { k: "Attitude and heading indicators; AHRS.", d: "Align the HI with the compass; check gyro instruments while taxiing.", r: "Navigating on an HI that has drifted.", codes: ["PA.I.G.K1h"] } },
     { id: "compass", label: "Magnetic compass · PHAK 8", title: "Magnetic compass: variation, deviation and dip",
-      body: `<p>The compass is the one direction instrument that needs no power, and 91.205 requires it. It reads correctly only in <strong>straight, level, unaccelerated</strong> flight. <span class="src">PHAK 8 · 14 CFR 91.205(b)</span></p>
+      first: { more: "Variation, deviation and compass checks", text: `<strong>Variation</strong> is the difference between true and magnetic north at your location. <strong>Deviation</strong> comes from the airplane’s own magnetic fields. Check the compass correction card.</p><p>In the Northern Hemisphere, start a turn from north and the magnetic compass can <strong>lag</strong> or briefly show the opposite turn. Start from south and it leads. Now fly east or west and accelerate. The compass indicates a turn toward <strong>north</strong>. Slow down and it swings toward south.</p><p>Try those changes one at a time. To check the heading indicator against the compass, use straight, level, unaccelerated flight.` },
+      body: `<p>Section 91.205(b) requires a magnetic direction indicator for this airplane. The direct-reading magnetic compass works without aircraft power. Read it in <strong>straight, level, unaccelerated</strong> flight and account for deviation. <span class="src">PHAK 8 · 14 CFR 91.205(b)</span></p>
 <ul><li><strong>Variation</strong>: the angle between true and magnetic north. It depends on where you are (isogonic lines on the chart), not on heading.</li>
 <li><strong>Deviation</strong>: error from the airplane's own magnetic fields (radios, electrical current, parts). It depends on heading, and is shown on the compass correction card.</li>
 <li><strong>Dip</strong> (magnetic dip): near the poles the field points down, which causes:
@@ -72,10 +75,9 @@ export default {
 <ol><li><strong>Preflight</strong>: pitot cover off, pitot and static openings clear.</li><li><strong>Before taxi</strong>: altimeter set, within 75 ft of field elevation; VSI near zero; airspeed zero; compass full and swinging.</li><li><strong>Taxi</strong>: turn coordinator shows correct direction, ball goes the other way; heading indicator and compass change correctly; attitude indicator stays steady with no abnormal sounds; suction in range.</li><li><strong>Takeoff roll</strong>: airspeed comes alive and increases at an appropriate rate.</li></ol>${CFI}`,
       viz: { type: "oatcheck" },
       kdr: { k: "OAT gauge; preflight instrument checks.", d: "Run the instrument check from preflight to takeoff.", r: "Discovering a dead airspeed indicator after liftoff.", codes: ["PA.I.G.K1h", "PA.II.A.K3"] } },
-    { id: "scn", label: "Scenarios · ACS", title: "Scenarios: what would you do?",
-      body: `<p>Two made-up situations, each with two decisions. Pick what you would do, then read why. There's often more than one safe answer; the card shows the best one and the reasons. <span class="src">FAA-S-ACS-6C · PHAK 2</span></p>`,
+    { id: "scn", label: "Flight decisions", title: "Which indication can you trust?",
+      body: `<p>Trace the problem to a shared pressure source, then decide which cues will help you fly.</p>`,
       viz: { type: "scenario", opts: { set: "gl13" } },
-      body2: `<p>Talk each one through out loud, then ask your CFI to run a version at your own airport, with your airplane's POH numbers.</p>`,
       kdr: { k: "Instrument failure decisions: static and pitot blockages.", d: "Identify the blockage and fly pitch and power.", r: "Trusting a failed instrument.", codes: ["PA.I.G.R1", "PA.I.G.R2"] } },
   ],
 };

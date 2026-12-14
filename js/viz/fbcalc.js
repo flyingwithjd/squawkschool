@@ -17,7 +17,7 @@ export function mount(host) {
     const rows = FB.map(([alt, code]) => { const w = dec(code), rel = rad(w.d - tc), head = w.s * Math.cos(rel), cross = w.s * Math.sin(rel);
       const gs = Math.sqrt(Math.max(0, tas * tas - cross * cross)) - head; return { alt, code, w, head, gs }; });
     const best = rows.reduce((a, b) => (b.gs > a.gs ? b : a));
-    const cAlt = x0, cCode = x0 + (ph ? 38 : 92), cRose = cCode + (ph ? 96 : 244), bar0 = cRose + (ph ? 23 : 40), gsMax = 170;
+    const cAlt = x0, cCode = x0 + (ph ? 38 : 92), cRose = cCode + (ph ? 96 : 244), bar0 = cRose + (ph ? 23 : 40), gsMax = 185;
     rows.forEach((r, i) => {
       const y = top + 6 + i * rh, ym = y + rh / 2, on = r === best;
       if (i) L(g, x0, y, x1, y, { stroke: "rgba(242,241,236,.12)", w: 1 });
@@ -36,10 +36,10 @@ export function mount(host) {
       const lab = `${Math.round(r.gs)} kt`, inside = bw >= 55;
       const right = bar0+bw+60 > x1;
       T(g, inside ? bar0 + bw - 6 : right ? x1 : bar0 + bw + 6, ym + 4, lab, { size: 12, anchor: inside || right ? "end" : "start", fill: on ? (inside ? "#0a0a0a" : ACC) : INK, weight: 600 });
-      if (!ph) T(g, bar0, ym - bh / 2 - 6, r.w.lv ? "no wind effect" : r.head >= 0.5 ? `${Math.round(r.head)} kt headwind` : r.head <= -0.5 ? `${Math.round(-r.head)} kt tailwind` : "pure crosswind", { size: 11, fill: GRAY });
+      if (!ph) T(g, bar0, ym - bh / 2 - 6, r.w.lv ? "light, modeled calm" : r.head >= 0.5 ? `${Math.round(r.head)} kt headwind` : r.head <= -0.5 ? `${Math.round(-r.head)} kt tailwind` : "pure crosswind", { size: 11, fill: GRAY });
     });
-    S.F.caption(`True course ${String(tc).padStart(3, "0")}° · TAS ${tas} kt · groundspeed`, `Best: ${best.alt.toLocaleString()} ft, ${Math.round(best.gs)} kt`);
-    S.F.explain(`Decode each level: the first two digits × 10 are the true direction the wind blows from, the next two the speed, then the temperature. 9900 is light and variable. Lay that wind against your <strong>true</strong> course (FB winds are true) and compare groundspeeds. Higher isn't always better: count the climb, the clouds and the freezing level too. The forecast here is made up, never current weather. <span class="src">PHAK 13 · AWH</span>`);
+    S.F.caption(`True course ${String(tc).padStart(3, "0")}° · TAS ${tas} kt · groundspeed`, `Fastest level · ${best.alt.toLocaleString()} ft, ${Math.round(best.gs)} kt`);
+    S.F.explain(`Decode each level: the first two digits × 10 are the true direction the wind blows from, the next two the speed, then the temperature. The code 9900 means light and variable, treated here as calm. Lay that wind against your <strong>true</strong> course (FB winds are true) and compare groundspeeds. These are forecast levels. Choose a legal and safe cruising altitude separately, accounting for terrain, climb time, weather and oxygen. The forecast here is made up, never current weather. <span class="src">PHAK 13 · AWH</span>`);
   }
   return { destroy() { S.F.destroy(); } };
 }

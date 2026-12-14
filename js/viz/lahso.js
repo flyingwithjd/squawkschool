@@ -2,16 +2,16 @@
 // for today and who's flying; see whether it fits the Available Landing Distance (ALD) to the hold-short point.
 // Schematic, not to scale; the 2,800 ft ALD is an example (real ALDs are in the Chart Supplement). Static scene.
 import { slider, chips } from "./base.js?v=840ed1d49f";
-import { pxScene, T, L, R, P, planeTop, wrapT, ACC, INK, GRAY, DIM, ACCF } from "./kit.js?v=840ed1d49f";
+import { pxScene, T, L, R, P, planeTop, ACC, INK, GRAY, DIM, ACCF } from "./kit.js?v=840ed1d49f";
 const ALD = 2800, RWY = 6000;
 export function mount(host) {
-  let dist = 1900, who = "pvt";
-  const S = pxScene(host, { cls: "tall", corners: { tl: "Land and hold short", tr: "Example ALD 2,800 ft" } }, draw);
+  let dist = 1900, who = "stu";
+  const S = pxScene(host, { cls: "tall lahso", corners: { tl: "Land and hold short", tr: "Example ALD 2,800 ft" } }, draw);
   slider(S.F.ctrl, { label: "Stop distance", min: 1200, max: 4000, step: 100, value: dist, fmt: (v) => v.toLocaleString() + " ft", oninput: (v) => { dist = v; S.redraw(); } });
-  chips(S.F.ctrl, [["pvt", "Rated pilot, knows LAHSO"], ["stu", "Student pilot"]], who, (v) => { who = v; S.redraw(); }, { label: "Who's flying" });
+  chips(S.F.ctrl, [["stu", "Student pilot"], ["pvt", "Rated pilot familiar with LAHSO"]], who, (v) => { who = v; S.redraw(); }, { label: "Who's flying" });
   function draw(g, W, H, top) {
     const ph = W < 520, rw = ph ? 40 : 52, rx = ph ? W * 0.3 : W * 0.32, y1 = H - 20, y0 = top + 6, Y = (ft) => y1 - (ft / RWY) * (y1 - y0);
-    const stu = who === "stu", fits = dist <= ALD, ok = !stu && dist <= ALD - 300, hy = Y(ALD), xy = Y(ALD + 450);
+    const stu = who === "stu", fits = dist < ALD, margin = ALD - dist, hy = Y(ALD), xy = Math.min(hy - rw/2 - 25, Y(ALD + 450));
     // crossing runway, then the landing runway on top
     R(g, 16, xy - rw / 2, W - 32, rw, { fill: "#141416", stroke: INK, sw: 1.3 });
     R(g, rx - rw / 2, y0, rw, y1 - y0, { fill: "#141416", stroke: INK, sw: 1.5 });
@@ -29,15 +29,15 @@ export function mount(host) {
     L(g, rx, Y(td), rx, sy, { stroke: stu ? DIM : fits ? INK : GRAY, w: 2.5, dash: fits ? null : "6 5" });
     planeTop(g, rx, sy - 4, 0, ph ? 26 : 32, { stroke: stu ? DIM : fits ? INK : GRAY, fill: "#0A0A0B" });
     planeTop(g, W - 50, xy, -90, ph ? 24 : 30, { stroke: GRAY, fill: "#0A0A0B" });
-    // verdict card on the right
-    const cx = rx + rw / 2 + (ph ? 18 : 40), cw = W - 16 - cx, cy = top + 4;
-    const head = stu ? "Say \u201Cunable\u201D" : ok ? "You may accept" : "Say \u201Cunable\u201D";
-    const body = stu ? "Student pilots should not take part in LAHSO. Ask for the full length or another runway." : ok ? "Read back \u201Chold short of\u201D the runway. Exit at the first convenient taxiway, or stop at the bar." : fits ? "" : "You'd roll past the hold-short point. Ask for the full length, ideally before the clearance.";
-    const b2 = !stu && !ok && fits ? "Too tight to be sure. Decline unless you know you can stop." : body;
-    T(g, cx, cy + 14, head, { size: ph ? 15 : 17, fill: ok ? ACC : INK, weight: 700, mono: false });
-    wrapT(b2, Math.max(14, Math.floor(cw / 7.2))).slice(0, 7).forEach((t, i) => T(g, cx, cy + 38 + i * 18, t, { size: 13, fill: GRAY, mono: false }));
-    S.F.caption(`${dist.toLocaleString()} ft vs ALD 2,800 ft`, stu ? "Students: decline" : ok ? "Fits: you may accept" : fits ? "Too tight: decline" : "Doesn't fit: decline");
-    S.F.explain(`Accept a LAHSO clearance only if you, as pilot in command, are sure you can land and stop within the ALD, which the Chart Supplement publishes and the controller gives on request. You may always decline; once accepted, comply unless you get an amended clearance or have an emergency. A go-around is still allowed. Leave a margin: POH figures come from a new airplane in ideal conditions. <span class="src">AIM 4-3-11 · PHAK 11</span>`);
+    // Arithmetic alone doesn't establish that it is safe to accept a clearance.
+    const difference = Math.abs(margin).toLocaleString("en-US") + " ft";
+    const label = margin > 0 ? difference + " remaining" : margin < 0 ? difference + " shortfall" : "No margin";
+    const action = stu || !fits ? "Unable, request full length" : "Evaluate the margin";
+    const why = stu ? "Student pilots and pilots unfamiliar with LAHSO should decline. Ask for the full length or another runway." :
+      !fits ? "The planned stop reaches or passes the hold-short point. Tell the controller early and request another option." :
+      "The chart leaves " + difference + " before the hold-short point. Consider the actual wind, surface, touchdown point and your ability to stop. Decline whenever you are unsure.";
+    S.F.caption(label, action);
+    S.F.explain(`${why} <br>Find the available landing distance (ALD) in the Chart Supplement or ask ATC. A pilot accepting LAHSO reads back the hold-short restriction and must comply unless cleared otherwise or an emergency occurs. A go-around remains an option. Tell ATC promptly and avoid the other traffic. <span class="src">AIM 4-3-11 · PHAK 11</span>`);
   }
   return { destroy() { S.F.destroy(); } };
 }

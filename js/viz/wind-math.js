@@ -1,0 +1,18 @@
+// Angles are bearings measured clockwise in a single north reference.
+// Flight path runs up the page. A positive crosswind comes FROM the right.
+const rad = Math.PI / 180;
+export const circle = degrees => (degrees % 360 + 360) % 360;
+export const bearing = value => String(circle(Math.round(value)) || 360).padStart(3,"0") + "°";
+export const runway = degrees => String((Math.round(circle(degrees) / 10) % 36) || 36).padStart(2,"0");
+const clean = value => Math.abs(value) < 1e-8 ? 0 : value;
+
+export function windTriangle(course, from, kt, tas) {
+  const angle = circle(from - course + 180) - 180;
+  const cross = clean(kt * Math.sin(angle * rad));
+  const head = clean(kt * Math.cos(angle * rad));
+  // Sliders keep TAS higher than peak wind speed.
+  const correction = Math.asin(cross / tas);
+  const along = tas * Math.cos(correction);
+  const heading = circle(course + correction / rad);
+  return {angle, cross, head, along, correction: correction / rad, heading, gs: along - head};
+}

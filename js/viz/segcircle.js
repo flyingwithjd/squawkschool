@@ -28,7 +28,7 @@ export function choose(wdir, wkt, cur = "27") {
   return { use, state, head, cross, hd: Math.round(head) || 0, xd: Math.round(Math.abs(cross)), side: cross > 0 ? "right" : "left" };
 }
 export function mount(host, opts = {}) {
-  const F = frame(host, { cls: "segc capin", corners: { tl: "Example airport", tr: "AIM 4-3-4" } });
+  const F = frame(host, { heading:true, cls: "segc capin", corners: { tl: "Example airport", tr: "AIM 4-3-4" } });
   let wdir = ((opts.wind ?? 240) % 360) || 360, wkt = opts.speed ?? 12, showTet = false, use = choose(wdir, wkt, "27").use, st = null;
   const mq = window.matchMedia("(max-width: 700px)"); let L = null, el = null, E = {};
   // ---------- scene ----------

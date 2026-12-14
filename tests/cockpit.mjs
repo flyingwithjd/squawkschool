@@ -53,6 +53,15 @@ try{
       const r=await cv.boundingBox(),u=r.width/Math.max(dw,dh*r.width/r.height);
       return {x:r.width/2+(x-cx)*u,y:r.height/2+(y-cy)*u};
     }
+    async function preview(name,...coords){
+      const saved=await p.inputValue("#ck-part");
+      await cv.hover({position:await point(...coords)});
+      await p.waitForTimeout(130);
+      assert.equal(await cv.getAttribute("data-hover-part"),name);
+      assert.equal(await p.inputValue("#ck-part"),saved);
+      await p.mouse.move(2,2);
+      assert.equal(await cv.getAttribute("data-hover-part"),null);
+    }
     async function tap(pos){
       if(width<1000)await cv.tap({position:pos});else await cv.click({position:pos});
     }
@@ -84,7 +93,12 @@ try{
     assert.equal(await p.inputValue("#ck-part"),"pitot");
     assert.equal(await text(),"On · powered");
     await choose(0);assert.equal(await text(),"Off");
-    await part("flaps");await tap(await point(901,471,545,266,1116,535));
+    await part("flaps");
+    if(width>=1000){
+      await preview("mixture",901,471,545,266,965,518);
+      await preview("throttle",901,471,545,266,831,518);
+    }
+    await tap(await point(901,471,545,266,1116,535));
     if(!isFlat){
       // Observe the actual airframe in the rendered scene. The sliders used
       // to update both the text and the hinges without moving the airplane.
@@ -138,6 +152,12 @@ try{
     for(const k of ["BOTH","L","BOTH"])await choose(k);
     assert.match(await p.innerText(".ck-guide"),/complete[\s\S]*80 RPM.*100 RPM.*20 RPM/i);
     await mode("explore");
+    if(width>=1000){
+      await bay("flight");
+      await preview("ai",351,214,696,440,264,151);
+      await preview("asi",351,214,696,440,110,180);
+      await preview("com",351,214,696,440,647,131);
+    }
     await bay("map");await range("mapRange",8);assert.equal(await text(),"8 NM");
     await bay("switches");await tap(await point(365,486,734,275,682,490));
     assert.equal(await p.inputValue("#ck-part"),"pitot");

@@ -1,3 +1,4 @@
+import { notebook } from "./views/notebook.js?v=840ed1d49f";
 import { initStudyHelp } from "./views/studyhelp.js?v=840ed1d49f";
 import { whenUnlocked } from "./gate.js?v=840ed1d49f";
 import { initPopovers } from "./core/rich.js?v=840ed1d49f";
@@ -5,7 +6,6 @@ import { destroyAll } from "./viz/index.js?v=840ed1d49f";
 import * as pages from "./views/pages.js?v=840ed1d49f";
 import { lessonView } from "./views/lesson.js?v=840ed1d49f";
 import { figures } from "./views/figview.js?v=840ed1d49f";
-import { oral } from "./views/oral.js?v=840ed1d49f";
 import { acs } from "./views/acs.js?v=840ed1d49f";
 import { accidents } from "./views/accidents.js?v=840ed1d49f";
 import { ktest } from "./views/ktest.js?v=840ed1d49f";
@@ -31,24 +31,26 @@ const routes = [
   [/^#\/flight\/cockpit(?:\/(setup|mags))?$/,m=>cockpit(m[1]),"flight"],
   [/^#\/flight(?:\/([0-5]))?$/, m => flightLab(main, m[1]), "flight"],
   [/^#?\/?$/, () => pages.home(main), "home"],
+  [/^#\/notebook$/, () => notebook(main), "course"],
   [/^#\/course$/, () => pages.course(main), "course"],
   [/^#\/module\/([\w-]+)$/, (m) => pages.moduleView(main, m[1]), "course"],
-  [/^#\/lesson\/([\w-]+)(?:\/([\w-]+))?$/, (m) => lessonView(main, m[1], m[2] == null ? null : /^\d+$/.test(m[2]) ? +m[2] : m[2]), "course"],
+  [/^#\/lesson\/([\w-]+)(?:\/([\w-]+)(?:\/example\/(\d+))?)?$/, (m) =>
+    lessonView(main, m[1], m[2] == null ? null : /^\d+$/.test(m[2]) ? +m[2] : m[2], m[3] ? Number(m[3]) - 1 : null), "course"],
   [/^#\/coverage$/, () => pages.coverage(main), "course"],
   [/^#\/presolo$/, () => pages.presolo(main), "tools"],
-  [/^#\/check\/(s[1-4])(?:\/(written|oral))?$/, (m) => pages.check(main, m[1], m[2] && "written"), "tools"],   // an old oral link opens the written
+  [/^#\/check\/(s[1-4])(?:\/(written))?$/, (m) => pages.check(main, m[1], m[2]), "tools"],
   [/^#\/review$/, () => pages.review(main), "review"],
   [/^#\/today$/, () => pages.today(main), "home"],
   [/^#\/scenario$/, () => pages.scenario(main), "home"],
-  [/^#\/blindspots(?:\/(\d+|quiz))?$/, (m) => pages.blindspots(main, m[1]), "map"],
+  [/^#\/blindspots(?:\/(\d+|quiz|[\w-]+\/[\w-]+))?$/, (m) => pages.blindspots(main, m[1]), "map"],
   [/^#\/practice\/([\w-]+)$/, (m) => pages.practice(main, m[1]), "review"],
   [/^#\/drill\/([\w.-]+)$/, (m) => pages.drill(main, m[1]), "map"],
   [/^#\/map$/, () => pages.map(main), "map"],
-  [/^#\/guide$/, () => pages.guide(main), "map"],
+  [/^#\/guide(?:\/([\w-]+)(?:\/(practice))?)?$/, m => pages.guide(main, m[1], m[2]), "tools"],
   [/^#\/tools$/, () => pages.tools(main), "tools"],
   [/^#\/procedures(?:\/([\w-]+))?$/, (m) => procedures(main, m[1]), "tools"],
-  [/^#\/oral(?:\/([\w.-]+))?$/, (m) => oral(main, m[1]), "tools"],   // checkride oral by ACS task (the old say-it items were retired)
-  [/^#\/acs$/, () => acs(main), "tools"],
+  [/^#\/(?:check\/s[1-4]\/)?oral(?:\/[\w.-]+)?$/, () => location.replace("#/acs"), "tools"], // Legacy bookmarks open the topic map.
+  [/^#\/acs(?:\/([a-zA-Z0-9.+]+))?$/, m => acs(main, m[1]), "tools"],
   [/^#\/accidents(?:\/([\w-]+))?$/, (m) => accidents(main, m[1]), "tools"],   // accident-lesson library (real NTSB reports)
   [/^#\/figures(?:\/(\d+))?$/, (m) => figures(main, m[1] == null ? null : +m[1]), "tools"],
   [/^#\/sim$/, () => pages.sim(main), "tools"],

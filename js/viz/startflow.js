@@ -8,7 +8,7 @@ import { frame, chips, row } from "./base.js?v=840ed1d49f";
 import { zoomer } from "./zoom.js?v=840ed1d49f";
 import { h, s, esc, reduced } from "../core/util.js?v=840ed1d49f";
 import { rich } from "../core/rich.js?v=840ed1d49f";
-import { DRILLS } from "./chairfly.js?v=840ed1d49f";
+import { DRILLS } from "./normal-drills.js?v=840ed1d49f";
 const T = (attrs, str) => { const e = s("text", attrs); e.textContent = str; return e; };
 const MASTER = ["malt", "mbat"];
 const AVN = (pn) => (pn === "g" ? ["bus1", "bus2"] : "avn");
@@ -105,7 +105,7 @@ const FLOWS = {
       adjust("trim", "trim", 1, "Elevator trim: SET FOR TAKEOFF", "Mis-set trim can make the nose rise sharply or feel heavy at liftoff."),
       adjust("runup", "thr", 2, "Throttle: 1800 RPM", "The POH's run-up power: enough load to test the [[magnetos]] and engine."),
       adjust("mags", "key", 2, "[[Ignition switch]] ([[magnetos]]): CHECK (175 RPM max drop, 50 RPM difference)", "R, BOTH, L, BOTH: the engine must run smoothly on each magneto alone, within the POH limits."),
-      ST("eng", 2, "VAC, engine indicators, ammeters and voltmeters: CHECK", "Vacuum in range for the standby gyro, engine readings in the green, both batteries charging."),
+      ST("eng", 2, "VAC if installed, engine indicators, ammeters and voltmeters: CHECK", "If fitted, verify vacuum for the standby gyro. Check engine readings, voltage and current against the handbook."),
       ST("ann", 2, "Annunciators: CHECK, none shown", "The G1000 shows [[annunciators|annunciator]] on the PFD. None should be showing before takeoff."),
       adjust("idleCheck", "thr", 2, "Throttle: CHECK IDLE, then 1000 RPM or LESS", "A smooth idle shows the engine won't quit when you pull power to land."),
       ST("thr", 2, "Throttle friction lock: ADJUST", "Snug enough that the throttle stays put on takeoff, loose enough to move."),
@@ -135,8 +135,8 @@ const FLOWS = {
       adjust("takeoffFlaps", "flp", 3, "Wing flaps: SET for takeoff (0° to 10°)", "0° to 10° for a normal takeoff, per the POH."),
       adjust("release", "brk", 3, "Brakes: RELEASE", "Ready to taxi to the runway. Brief the takeoff out loud first (AFH 2)."),
     ]),
-    text: (pn) => LEARN + `Do it in the [[run-up]] area, nose as nearly into the wind as you can, and look outside between items in case the brakes slip ([[AFH]] 2). ` + (pn === "g" ? "Items are from the Cessna 172S NAV III (G1000) POH. Autopilot, flight director, ALT SEL and 12-volt items are left out, and a few are combined." : "Items are from the round-gauge Cessna 172S POH. \"If installed\" items (autopilot, electric trim, NAV/GPS switch) are left out, and the magneto and engine checks at 1800 RPM are grouped."),
-    src: (pn) => `C172S POH 4 Before Takeoff${pn === "g" ? " (NAV III)" : ""} · AFH 1, 2 · PHAK 2 · AC 120-71B` },
+    text: (pn) => LEARN + `Do it in the [[run-up]] area, nose as nearly into the wind as you can, and look outside between items in case the brakes slip ([[AFH]] 2). ` + (pn === "g" ? "This G1000 exercise uses the 172S Nav III GFC 700 example (172SPHBUS-04). Check your specific POH for different limits. Autopilot, flight director, ALT SEL and 12-volt items are left out, and a few are combined." : "Items are from the round-gauge Cessna 172S POH. \"If installed\" items (autopilot, electric trim, NAV/GPS switch) are left out, and the magneto and engine checks at 1800 RPM are grouped."),
+    src: (pn) => `C172S POH 4 Before Takeoff${pn === "g" ? " (172SPHBUS-04)" : ""} · AFH 1, 2 · PHAK 2 · AC 120-71B` },
   secure: { cap: "Securing flow", title: (pn) => "Shutdown and securing · " + (pn === "g" ? "G1000" : "round gauges"), ph: ["Shut down", "Power off", "Secure"], panels: true,
     steps: (pn) => (pn === "g" ? [
       adjust("brk", "brk", 0, "Parking brake: SET", "Holds the airplane while you shut down and get out."),

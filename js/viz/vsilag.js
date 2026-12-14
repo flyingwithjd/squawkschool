@@ -17,8 +17,8 @@ export function mount(host) {
     C(g, dx, dy, r, { stroke: INK, sw: 2, fill: "#0d0d0e" });
     const ang = (v) => (180 + (v / 2000) * 170) * D;
     for (let v = -2000; v <= 2000; v += 500) { const a = ang(v), big = v % 1000 === 0; L(g, dx + Math.cos(a) * r * (big ? 0.78 : 0.86), dy + Math.sin(a) * r * (big ? 0.78 : 0.86), dx + Math.cos(a) * r * 0.95, dy + Math.sin(a) * r * 0.95, { stroke: INK, w: big ? 2 : 1.2 });
-      if (big && r > 50) T(g, dx + Math.cos(a) * r * 0.6, dy + Math.sin(a) * r * 0.6 + 4, String(Math.abs(v / 1000)), { size: 11, anchor: "middle", fill: GRAY }); }
-    T(g, dx, dy + r * 0.45, "UP ↑  ×1000", { size: 11, anchor: "middle", fill: GRAY });
+      if (big && r > 50) T(g, dx + Math.cos(a) * r * .65, dy + Math.sin(a) * r * .65 + 4 + (Math.abs(v)===2000 ? -Math.sign(v)*4 : 0), String(Math.abs(v / 1000)), { size: 11, anchor: "middle", fill: GRAY }); }
+    T(g, dx, dy + r * .32, r < 76 ? "×1000" : "UP ↑  ×1000", { size: 11, anchor: "middle", fill: GRAY });
     const a = ang(iv); L(g, dx, dy, dx + Math.cos(a) * r * 0.85, dy + Math.sin(a) * r * 0.85, { stroke: ACC, w: 3 }); C(g, dx, dy, 4, { fill: ACC });
     // graph
     const gx = dx + r + (ph ? 22 : 40), gw = W - gx - 14, gy = top + 14, gh = H - top - 44, X = (s) => gx + (s / TMAX) * gw, Y = (v) => gy + gh - (v / 600) * gh;
