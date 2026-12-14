@@ -1,15 +1,15 @@
-import { studyInfo } from "./studyhelp.js?v=95fd0e4f1e";
+import { studyInfo } from "./studyhelp.js?v=f9815a33bb";
 // "Review blind spots": one flow that rereads the exact pages behind your open blind spots, then asks only those blind
 // spots. The 12-hour rule holds: a blind spot is asked only once its wait is over; the pages can be reread any time.
-import { h, reviewTime, fmtDue } from "../core/util.js?v=95fd0e4f1e";
-import { canAsk, isBlind, nextReviewAt } from "../core/srs.js?v=95fd0e4f1e";
-import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/index.js?v=95fd0e4f1e";
-import { blindList, reviewSet, REVIEW_SIZE } from "../core/progress.js?v=95fd0e4f1e";
-import { pagesOf } from "../core/flow.js?v=95fd0e4f1e";
-import { destroyAll } from "../viz/index.js?v=95fd0e4f1e";
-import { loadLesson, renderPage } from "./lesson.js?v=95fd0e4f1e";
-import { session } from "./quiz.js?v=95fd0e4f1e";
-import { progressMenu } from "./progmenu.js?v=95fd0e4f1e";
+import { h, reviewTime, fmtDue } from "../core/util.js?v=f9815a33bb";
+import { canAsk, isBlind, nextReviewAt } from "../core/srs.js?v=f9815a33bb";
+import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/index.js?v=f9815a33bb";
+import { blindList, reviewSet, REVIEW_SIZE } from "../core/progress.js?v=f9815a33bb";
+import { pagesOf } from "../core/flow.js?v=f9815a33bb";
+import { destroyAll } from "../viz/index.js?v=f9815a33bb";
+import { loadLesson, renderPage } from "./lesson.js?v=f9815a33bb";
+import { session } from "./quiz.js?v=f9815a33bb";
+import { progressMenu } from "./progmenu.js?v=f9815a33bb";
 const MAXP = 6;
 // Prioritize missed questions as in Review, then work through their
 // teaching pages in course order. Keep the remaining pages one tap away.

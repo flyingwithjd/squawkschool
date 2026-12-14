@@ -1,13 +1,13 @@
 // Procedures hub (#/procedures) and a practice view for each flow (#/procedures/<id>).
 // Ground and flight items use the shared flow trainer; hand propping uses the memory drill;
 // emergencies use the existing chair-fly checklists (memory items, not a cockpit flow).
-import { h, esc } from "../core/util.js?v=95fd0e4f1e";
-import { mountViz } from "../viz/index.js?v=95fd0e4f1e";
+import { h, esc } from "../core/util.js?v=f9815a33bb";
+import { mountViz } from "../viz/index.js?v=f9815a33bb";
 
 const page = (host) => { const p = h("div", { class: "page" }); host.append(p); return p; };
 const foot = () => `<div class="footer">Squawk School is a study aid for ground training. It does not replace instruction from an authorized instructor, the FAA handbooks, the regulations, or your aircraft's Pilot's Operating Handbook. Figures for the Cessna 172S are stated from the manufacturer's published limitations for study; always use the POH for the airplane you fly. <a href="#/about">Sources and licenses</a></div>`;
 
-import { findInGroups } from "./find.js?v=95fd0e4f1e";
+import { findInGroups } from "./find.js?v=f9815a33bb";
 export const GROUPS = [
   { id: "ground", title: "Ground", items: ["walk", "bstart", "start", "handprop", "runup", "afterland", "secure"] },
   { id: "flight", title: "Flight", items: ["takeoff", "climb", "cruise", "descent", "preland", "landing", "goaround"] },

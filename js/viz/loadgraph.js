@@ -1,9 +1,9 @@
 // Transfer one station across a loading graph and into a moment envelope.
 // These are loads at the instant of weighing, with no implicit taxi or trip.
-import { slider, chips } from "./base.js?v=95fd0e4f1e";
-import { pxScene, T, L, C, P, ACC, INK, GRAY } from "./kit.js?v=95fd0e4f1e";
-import { h } from "../core/util.js?v=95fd0e4f1e";
-import { ARM, LB_PER_GAL, loads, limits, fwd, digits, outside } from "./weight.js?v=95fd0e4f1e";
+import { slider, chips } from "./base.js?v=f9815a33bb";
+import { pxScene, T, L, C, P, ACC, INK, GRAY } from "./kit.js?v=f9815a33bb";
+import { h } from "../core/util.js?v=f9815a33bb";
+import { ARM, LB_PER_GAL, loads, limits, fwd, digits, outside } from "./weight.js?v=f9815a33bb";
 
 const initial={front:340,rear:170,fuel:40,bagA:60};
 const stations=[

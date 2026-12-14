@@ -1,8 +1,8 @@
 // Trace one circuit and watch what happens after releasing the key.
-import {frame,chips} from "./base.js?v=95fd0e4f1e";
-import {h,s} from "../core/util.js?v=95fd0e4f1e";
-import {starterModel,starterMessage} from "./starter-logic.js?v=95fd0e4f1e";
-import {circuit,lightCircuit} from "./starter-art.js?v=95fd0e4f1e";
+import {frame,chips} from "./base.js?v=f9815a33bb";
+import {h,s} from "../core/util.js?v=f9815a33bb";
+import {starterModel,starterMessage} from "./starter-logic.js?v=f9815a33bb";
+import {circuit,lightCircuit} from "./starter-art.js?v=f9815a33bb";
 
 const cases=[["normal","Normal"],["nostart","No start"],["stuck","Stuck starter"]];
 const btn=(text,fn,style="")=>h("button",{type:"button",class:"btn "+style,onclick:fn},text);

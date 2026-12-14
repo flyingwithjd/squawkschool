@@ -1,30 +1,30 @@
-import { taskKeys } from "../core/acs-index.js?v=95fd0e4f1e";
-import { ACS_TASKS } from "../../data/acs.js?v=95fd0e4f1e";
-import { debrief, noteField } from "./notebook.js?v=95fd0e4f1e";
-import { PATH } from "../../data/path.js?v=95fd0e4f1e";
-import { studyInfo } from "./studyhelp.js?v=95fd0e4f1e";
-import { lessons as labLessons, phases } from "../core/circuit.js?v=95fd0e4f1e";
-import { h, esc, pct, reviewTime } from "../core/util.js?v=95fd0e4f1e";
-import { S, save, lessonState } from "../core/store.js?v=95fd0e4f1e";
-import { LESSONS } from "../../data/index.js?v=95fd0e4f1e";
-import { practiceHome, stats, onlyReached, followingLesson, lessonDone } from "../core/progress.js?v=95fd0e4f1e";
-import { pagesOf, readingLink, plan, guidedSet, pendingCheck, trackCheck, pickDrill, KC_SET, wrapPool, pageIds, pageBlind, cpState, cpMark, finish } from "../core/flow.js?v=95fd0e4f1e";
-import { get, nextReviewAt } from "../core/srs.js?v=95fd0e4f1e";
-import { rich, autoTerms } from "../core/rich.js?v=95fd0e4f1e";
-import { mountViz, destroyAll } from "../viz/index.js?v=95fd0e4f1e";
-import { practiceSet, allLabel, session } from "./quiz.js?v=95fd0e4f1e";
-import { mergeSections } from "./merge-sections.js?v=95fd0e4f1e";
-import { PAGE_ORDER } from "../../data/order.js?v=95fd0e4f1e";
-import { progressMenu, readingHtml } from "./progmenu.js?v=95fd0e4f1e";
-import { lessonReading, parseSrc } from "../core/reading.js?v=95fd0e4f1e";
-import { figLinks } from "./figview.js?v=95fd0e4f1e";
-import { accLinks } from "./accidents.js?v=95fd0e4f1e";
+import { taskKeys } from "../core/acs-index.js?v=f9815a33bb";
+import { ACS_TASKS } from "../../data/acs.js?v=f9815a33bb";
+import { debrief, noteField } from "./notebook.js?v=f9815a33bb";
+import { PATH } from "../../data/path.js?v=f9815a33bb";
+import { studyInfo } from "./studyhelp.js?v=f9815a33bb";
+import { lessons as labLessons, phases } from "../core/circuit.js?v=f9815a33bb";
+import { h, esc, pct, reviewTime } from "../core/util.js?v=f9815a33bb";
+import { S, save, lessonState } from "../core/store.js?v=f9815a33bb";
+import { LESSONS } from "../../data/index.js?v=f9815a33bb";
+import { practiceHome, stats, onlyReached, followingLesson, lessonDone } from "../core/progress.js?v=f9815a33bb";
+import { pagesOf, readingLink, plan, guidedSet, pendingCheck, trackCheck, pickDrill, KC_SET, wrapPool, pageIds, pageBlind, cpState, cpMark, finish } from "../core/flow.js?v=f9815a33bb";
+import { get, nextReviewAt } from "../core/srs.js?v=f9815a33bb";
+import { rich, autoTerms } from "../core/rich.js?v=f9815a33bb";
+import { mountViz, destroyAll } from "../viz/index.js?v=f9815a33bb";
+import { practiceSet, allLabel, session } from "./quiz.js?v=f9815a33bb";
+import { mergeSections } from "./merge-sections.js?v=f9815a33bb";
+import { PAGE_ORDER } from "../../data/order.js?v=f9815a33bb";
+import { progressMenu, readingHtml } from "./progmenu.js?v=f9815a33bb";
+import { lessonReading, parseSrc } from "../core/reading.js?v=f9815a33bb";
+import { figLinks } from "./figview.js?v=f9815a33bb";
+import { accLinks } from "./accidents.js?v=f9815a33bb";
 export { mergeSections };
 const KIND = { ground: "Ground lesson", flight: "Flight lesson briefing", module: "Short lesson" };
 // Lesson text is code-split: question banks load up front (the review engine needs them); prose loads when the lesson opens.
 // Supplement sections (data/text/x/<id>.js) slot in after the section named by `at` ("^" = first), else at the end.
 export function loadLesson(id) { const L0 = LESSONS[id]; if (!L0) return Promise.reject(new Error("Lesson not found."));
-  return Promise.all([import(`../../data/text/${id}.js?v=95fd0e4f1e`), L0.textx ? import(`../../data/text/x/${id}.js?v=95fd0e4f1e`) : null])
+  return Promise.all([import(`../../data/text/${id}.js?v=f9815a33bb`), L0.textx ? import(`../../data/text/x/${id}.js?v=f9815a33bb`) : null])
     .then(([m, x]) => ({ ...L0, ...m.default, sections: mergeSections(m.default.sections || [], x ? x.default.sections || [] : [], PAGE_ORDER[id]) })); }
 // Keep one instrument or aircraft on screen at a time. A second view
 // only loads if requested, and keeps its state when switching back.

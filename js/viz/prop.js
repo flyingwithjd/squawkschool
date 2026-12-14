@@ -1,5 +1,5 @@
-import { GOLD, IVORY, selectedInk, previewInk } from "./wire-palette.js?v=95fd0e4f1e";
-import { partButtons } from "./part-preview.js?v=95fd0e4f1e";
+import { GOLD, IVORY, selectedInk, previewInk } from "./wire-palette.js?v=f9815a33bb";
+import { partButtons } from "./part-preview.js?v=f9815a33bb";
 // The propeller as a rotating wing, on a 3D two-blade propeller (planeStage) that turns slowly while on screen, with the
 // chosen blade station (hub, mid, tip) lit as a gold band on one blade; under the controls, one big blade section at that
 // station: blade speed + airspeed make the relative wind, and the angle of attack is the arc between it and the chord. Fixed pitch: airspeed and throttle
@@ -12,13 +12,13 @@ import { partButtons } from "./part-preview.js?v=95fd0e4f1e";
 // falls) and lowers it when airspeed falls (or load rises); manifold pressure shows power; at the pitch stops it acts
 // like a fixed-pitch propeller. C172S POH 2: static full-throttle RPM 2,300-2,400, red line 2,700.
 // RPM and manifold pressure values, blade pitch and pitch stops are illustrative, not published numbers.
-import { frame, chips, slider, row } from "./base.js?v=95fd0e4f1e";
-import { planeStage } from "./planestage.js?v=95fd0e4f1e";
-import { airfoil, loftGeo } from "./section-models.js?v=95fd0e4f1e";
-import { buildPlane } from "./c172-model.js?v=95fd0e4f1e";
-import { T, L, P, C, R, INK, GRAY, DIM, ACC } from "./kit.js?v=95fd0e4f1e";
-import { dial, anim, toward, COL } from "./dial.js?v=95fd0e4f1e";
-import { s, h, reduced } from "../core/util.js?v=95fd0e4f1e";
+import { frame, chips, slider, row } from "./base.js?v=f9815a33bb";
+import { planeStage } from "./planestage.js?v=f9815a33bb";
+import { airfoil, loftGeo } from "./section-models.js?v=f9815a33bb";
+import { buildPlane } from "./c172-model.js?v=f9815a33bb";
+import { T, L, P, C, R, INK, GRAY, DIM, ACC } from "./kit.js?v=f9815a33bb";
+import { dial, anim, toward, COL } from "./dial.js?v=f9815a33bb";
+import { s, h, reduced } from "../core/util.js?v=f9815a33bb";
 import * as THREE from "three";
 const RAD = 0.96, ST = [0.3, 0.6, 0.9], KT = 0.5144, D = Math.PI / 180, PITCH = 1.71, LOW = 10, HIGH = 38;
 export const fixedRpm = (thr, v) => 600 + thr * (1750 + 2.2 * v) + v * 0.8; // thr 0-1, v knots

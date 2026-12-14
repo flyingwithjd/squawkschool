@@ -3,9 +3,9 @@
 // real-world slang ("nineteen one", "point niner", "wilco"), mandatory readbacks (AIM 4-4-7),
 // and returns a full item-by-item checklist for crisp retryable feedback.
 
-import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=95fd0e4f1e";
-import {altitudeWords} from "./phraseology.js?v=95fd0e4f1e";
-import { AIRCRAFT_TYPES, DIGITS_TTS, PHONETIC, speakRunway } from "./callsign.js?v=95fd0e4f1e";
+import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=f9815a33bb";
+import {altitudeWords} from "./phraseology.js?v=f9815a33bb";
+import { AIRCRAFT_TYPES, DIGITS_TTS, PHONETIC, speakRunway } from "./callsign.js?v=f9815a33bb";
 
 const aircraftNames=[...AIRCRAFT_TYPES.map(t=>t.id.toLowerCase()),"piper","bonanza"].join("|");
 const aircraftPrefix=new RegExp("\\b(?:"+aircraftNames+")\\b");

@@ -1,6 +1,6 @@
 // Ground study only. C172S 172SIM rev. 5 and 172SPHBUS-04, section 3.
 // Keep these ordering questions aligned with the exact panel students studied.
-import { exercises } from "../emergency-steps.js?v=95fd0e4f1e";
+import { exercises } from "../emergency-steps.js?v=f9815a33bb";
 const order = (key, glass, count) => exercises[key].steps(glass).slice(0,count)
   .map(({title, action}) => title+" · "+action);
 const A = (id, t, q, c, why, src) => ({ id, t, q, c, a: 0, why, src });
