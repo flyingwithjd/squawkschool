@@ -52,19 +52,19 @@
 </svg>
 <main>
   <header>
-    <div class="destinations">
-      <a class="brand" href="../#/" aria-label="Squawk School home">
-        <svg viewBox="0 0 98 34" aria-hidden="true"><use href="#squawk"/></svg>
-        <span>Squawk School</span>
-      </a>
-      <h1><button id="landing-home" title="Choose a course"><svg aria-hidden="true"><use href="#strip"/></svg>Landing Challenge</button></h1>
-    </div>
-    <span id="flight-name" class="eyebrow"></span>
-    <div class="modes" role="group" aria-label="Flight mode">
-      <button data-choice="practice" aria-pressed="true">Practice</button>
-      <button data-choice="challenge" aria-pressed="false">Challenge</button>
-      <button data-choice="daily" aria-pressed="false">Daily</button>
-    </div>
+    <a class="brand" href="../#/" aria-label="Squawk School home">
+      <svg viewBox="0 0 98 34" aria-hidden="true"><use href="#squawk"/></svg>
+      <span>Squawk School</span>
+    </a>
+    <h1>
+      <button id="landing-home" title="Back to courses">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        Landing Challenge
+      </button>
+    </h1>
     <nav aria-label="Simulator controls">
       <button id="markers" aria-label="Runway markers" aria-pressed="true" aria-keyshortcuts="M" title="Hide runway markers (M)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21 8 3h8l3 18M12 6v1m0 4v2m0 4v3"/><path stroke-width="2.5" d="M1 14h6m10 0h6"/></svg>
@@ -75,9 +75,21 @@
       <button id="guide" aria-label="How to fly"><svg><use href="#help"/></svg><span>How to fly</span></button>
     </nav>
   </header>
-  <section class="sim" data-mode="ready" aria-label="Landing simulator">
-    <div id="courses" role="radiogroup" aria-label="Choose a course" hidden></div>
-    <div class="window">
+  <section class="sim" data-mode="ready" data-picking aria-label="Landing simulator">
+    <div id="courses" role="group" aria-labelledby="course-title">
+      <div class="course-heading">
+        <div>
+          <h2 id="course-title">Choose a course</h2>
+          <p>Preview the approach, then start when you’re ready.</p>
+        </div>
+        <div class="modes" role="group" aria-label="Flight mode">
+          <button data-choice="practice" aria-pressed="true">Practice</button>
+          <button data-choice="challenge" aria-pressed="false">Challenge</button>
+          <button data-choice="daily" aria-pressed="false">Daily</button>
+        </div>
+      </div>
+    </div>
+    <div class="window" hidden>
       <canvas id="view" aria-label="Pilot's view on approach to runway 27 at sunset"></canvas>
       <div class="hud">
         <span><svg><use href="#strip"/></svg> <span id="runway">RWY 27</span></span>
@@ -92,15 +104,18 @@
         <span id="status"><svg><use href="#wind"/></svg><span id="windRead">2 kt →</span></span>
       </div>
       <div id="callout" hidden></div>
+      <div id="countdown" role="status" aria-live="polite" aria-atomic="true" hidden>
+        <span>Get ready</span><b id="seconds">3</b>
+      </div>
     </div>
-    <div class="panel">
+    <div class="panel" hidden>
       <div class="readout">
         <div class="label">Airspeed</div>
         <div class="value"><b id="speed">65</b> KIAS</div>
         <div class="scale"><i id="speedMark"></i></div>
         <div class="secondary">Pitch <span id="pitch">−0.4°</span></div>
       </div>
-      <div id="control" role="group" aria-label="Yoke. Grab to start the approach. Drag down to raise the nose, up to lower it, or sideways to bank.">
+      <div id="control" role="group" aria-label="Yoke. Grab to start the countdown. Drag down to raise the nose, up to lower it, or sideways to bank.">
         <div class="track" aria-hidden="true"><i id="deflection"></i></div>
         <div id="yoke">
           <svg viewBox="-118 -86 236 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -132,7 +147,7 @@
         <div class="secondary"><span id="vsread">−345</span> FPM</div>
       </div>
     </div>
-    <div class="rail">
+    <div class="rail" hidden>
       <div class="instructions">
         <div id="phase" class="eyebrow"></div>
         <div class="guidance" aria-live="polite"><strong id="tip">Grab the yoke to start.</strong><span id="detail">Pull down to raise the nose. Move left or right to bank.</span></div>
@@ -141,6 +156,7 @@
         <button id="watch" class="plain"><svg><use href="#play"/></svg>Watch demo</button>
         <button id="shuffle" class="plain" hidden>New field</button>
         <button class="primary" id="fly"><span id="launch">Start approach</span><svg><use href="#arrow"/></svg></button>
+        <button id="cancel">Cancel</button>
         <button id="pause"><svg><use href="#pause-icon"/></svg><span>Pause</span></button>
         <button class="primary" id="take">Take control</button>
       </div>

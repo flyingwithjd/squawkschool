@@ -63,7 +63,12 @@ async function check(device,launch){
     await p.waitForFunction(()=>probe.ctx.state==="suspended" && navigator.audioSession.type==="auto");
   }
   await p.goto(base);
+  await p.tap(".course-card[data-field=easy]");
   await p.tap(launch);
+  if(launch!=="#watch"){
+    assert.ok(await p.isVisible("#countdown"));
+    assert.ok(await p.evaluate(()=>!!probe.ctx),"The first gesture should prime audio");
+  }
   await playing();
   if(apple)assert.equal(await p.evaluate(()=>probe.starts[0]),"playback");
   await p.tap("#sound");

@@ -3,6 +3,98 @@
 const Airfield = (() => {
   'use strict'
   const rad = Math.PI / 180
+  const {wind,KNOT}=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
+
+  // Sample the air at the mast, including local gusts and tree shelter.
+  // The pilot may still be in stronger wind above the clearing.
+  function windsock(env,time,reduced=false){
+    if(!env.difficulty || env.night)return null
+    const x=env.grass?-36:env.width/2+64, s=env.grass?490:680, height=22
+    const {cross,head}=wind('final',s,time,height,env,x)
+    const speed=Math.hypot(cross,head), length=15
+    const extension=Math.min(1,speed/(8*KNOT))
+    const dx=cross/Math.max(.01,speed), ds=-head/Math.max(.01,speed)
+    const rings=[]
+    let u=x,v=s,h=height
+    for(let i=0;i<=10;i++){
+      const t=i/10
+      const ripple=reduced?0:.08*extension*Math.sin(8*time-7*t)
+      const angle=Math.min(Math.PI/2,(1-extension)*(.7+1.38*t)+ripple)
+      const reach=length*.1*Math.cos(angle)
+      if(i){
+        u+=dx*reach
+        v+=ds*reach
+        h-=length*.1*Math.sin(angle)
+      }
+      const r=2.15-1.4*t, offset=r*Math.sin(angle), rise=r*Math.cos(angle)
+      rings.push([[u+dx*offset,v+ds*offset,h+rise],[u-dx*offset,v-ds*offset,h-rise]])
+    }
+    return {x,s,height,rings}
+  }
+
+  // Integrate the local crosswind in half-second steps once per field.
+  // Both cameras can seek to a time without advancing a particle system.
+  const drifts=new WeakMap()
+  function tumbleweeds(env,time){
+    if(!env.mesa)return []
+    if(!drifts.has(env)){
+      const seeds=[
+        // Station, starting offset, radius and fraction of the wind speed.
+        [1625,-254,1.7,.9],[1270,-163,2,.83],[1075,-285,1.45,.75],
+        [923,-129,2.18,.86],[789,-210,1.58,.72],[628,-171,2.08,.8],
+        [492,-48,1.65,.76],[355,-205,1.96,.84],[238,-118,1.7,.85],
+        [127,-234,1.5,.79],[-95,-27,1.72,.65]
+      ]
+      drifts.set(env,seeds.map(([s,x,r,drag])=>{
+        const travel=[0]
+        for(let i=0;i<120;i++)
+          travel.push(travel[i]+.5*drag*wind('final',s,i*.5+.25,r,env).cross)
+        return {s,x,r,travel}
+      }))
+    }
+    const k=Math.min(time*2,120),i=Math.min(119,Math.floor(k))
+    return drifts.get(env).map(({s,x,r,travel})=>{
+      const distance=travel[i]+(travel[i+1]-travel[i])*(k-i)
+      const angle=distance/r
+      // Short ballistic hops over the dirt, smaller skips on the pavement.
+      const phase=angle*.67+s, t=phase-Math.floor(phase)
+      const rough=.24+.65*Math.min(1,Math.max(0,(Math.abs(x+distance)-env.width/2)/6))
+      const hop=4*t*(1-t)*rough*(.68+.31*Math.sin(angle*.58))
+      return {x:x+distance,s:s+1.4*Math.sin(angle*.22),r,angle:angle+s,hop}
+    })
+  }
+
+  // Small transparent sprites keep the tangled twigs cheap on phones.
+  const shrubs=[]
+  function drawTumbleweed(c,weed,x,y,r){
+    const key=Math.floor(weed.r*10)%4
+    if(!shrubs[key]){
+      const tile=shrubs[key]=document.createElement('canvas')
+      tile.width=tile.height=120
+      const g=tile.getContext('2d')
+      g.translate(60,60)
+      let seed=75+key
+      const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+      for(let j=0;j<58;j++){
+        g.rotate(2.4+rand()*.3)
+        g.strokeStyle=['#603521','#a7602d','#d9944d','#ffcf82','#6c4126'][j%5]
+        g.lineWidth=1+rand()*2.8
+        const a=25+rand()*24,b=5+rand()*11
+        g.beginPath()
+        g.moveTo(-15,10-rand()*20)
+        g.quadraticCurveTo(a*.7,-b,a,0)
+        g.lineTo(a+rand()*7,b*.5)
+        g.moveTo(a*.75,-b*.35)
+        g.lineTo(a*.88,-b);g.lineTo(a+3,-b-3)
+        g.moveTo(a*.36,-b*.4);g.lineTo(a*.63,b);g.lineTo(a*.59,b+6)
+        g.stroke()
+      }
+    }
+    c.save()
+    c.translate(x,y);c.rotate(weed.angle)
+    c.drawImage(shrubs[key],-1.2*r,-1.2*r,2.4*r,2.4*r)
+    c.restore()
+  }
 
   // FAA AC 150/5340-1M §2.5.5, Table 2-2. For other widths, continue the
   // pattern in pairs while leaving at least 4 ft to each pavement edge.
@@ -141,6 +233,6 @@ const Airfield = (() => {
     return (elapsed>=0 && elapsed<spark) || (elapsed>=reconnect && elapsed<cutout)?1:0
   }
 
-  return {thresholdCount,markings,papi,signal,shelfLights,power}
+  return {thresholdCount,markings,papi,signal,shelfLights,power,windsock,tumbleweeds,drawTumbleweed}
 })()
 if (typeof module!=='undefined') module.exports = Airfield

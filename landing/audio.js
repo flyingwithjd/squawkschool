@@ -166,7 +166,7 @@ function createLandingAudio(ctx, samples) {
       gustLevel=level
       let roll=0
       if(f.env.storm)for(const flash of f.env.storm){
-        const age=f.time-flash.time-flash.delay
+        const age=f.time-flash.time-(flash===f.directStrike?0:flash.delay)
         if(age<0 || age>5)continue
         roll+=Math.exp(-.84*age)*(2.3+.52*Math.sin(15*age)+.35*Math.cos(8*age))
       }

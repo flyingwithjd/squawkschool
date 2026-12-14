@@ -265,17 +265,24 @@
   }
   // One simulation clock keeps distant cloud flashes and their delayed
   // thunder together through pauses, retries and demo takeovers.
-  const storm=[
-    {time:3.6,bearing:-.22,delay:2.2},
-    {time:13.3,bearing:.29,delay:1.6},
-    {time:23.8,bearing:-.35,delay:2.5},
-    {time:34,bearing:.21,delay:2}
-  ]
+  function storm(random){
+    const flashes=[]
+    for(let time=1.1+random()*1.6;time<75;time+=3+random()*2.8){
+      const bearing=(random()<.5?-1:1)*(.052+random()*.174)
+      flashes.push({time,bearing,delay:.78+random()*1.85,seed:Math.floor(random()*4294967296)})
+    }
+    return flashes
+  }
+  // A rare game event per approach, independent of frame rate, time aloft
+  // and number of flashes. Use an existing bolt after cloud breakout.
+  function directStrike(flashes,roll=Math.random()){
+    return roll<.01 ? flashes.find(flash=>flash.time>=14) : undefined
+  }
   function practice(difficulty='easy') {
     const env={...scenario(),...airports[difficulty],difficulty}
     if(env.grass){
       if(env.cliff)env.wall=rockWall()
-      if(env.cloud)env.storm=storm
+      if(env.cloud)env.storm=storm(Math.random)
       if(env.night)env.potholes=potholes
       env.trees=forest(env)
       env.canopy=canopy(env)
@@ -414,12 +421,22 @@
   const clearance=f=>Math.max(0,(f.contact?f.axle:f.h)-firstHeight(f))
   // Test the low wingtip and tail against the runway using the wireframe's
   // dimensions in feet from the mains. Rolling onto one tire lifts the axle.
-  function strike(f) {
+  // A strike buckles the outer panel beyond the lift strut. Keep its
+  // inboard edge continuous. The cameras and collision tests share it.
+  function wingDrop(hit,time,x,z){
+    if(!hit || time<hit.time)return 0
+    const span=z*Math.sign(hit.bearing)-9.6
+    if(span<=0)return 0
+    const bend=.63+.37*smooth((time-hit.time)/.105)
+    return bend*span*(.46-.045*x+.022*Math.sin(span*3.6))
+  }
+  function strike(f,axle=f.axle) {
     const bank=Math.abs(f.bank)*RAD, pitch=gearPitch(f)
     const cb=Math.cos(bank), sb=Math.sin(bank), cp=Math.cos(pitch), sp=Math.sin(pitch)
-    const tip=f.axle+(6.93*cb-18.04*sb)*cp+Math.min(-.99*sp,2.36*sp)
-    const tail=f.axle+(4.52*cb-5.67*sb)*cp-16.1*sp
-    const rudder=f.axle+4.75*cb*cp-17.49*sp
+    const drop=wingDrop(f.lightningHit,f.time,0,18.04*Math.sign(f.bank))
+    const tip=axle+((6.93-drop)*cb-(18.04-.21*drop)*sb)*cp+Math.min(-.99*sp,2.36*sp)
+    const tail=axle+(4.52*cb-5.67*sb)*cp-16.1*sp
+    const rudder=axle+4.75*cb*cp-17.49*sp
     if(tip<=0)return 'Wing strike'
     if(Math.min(tail,rudder)<=0)return 'Tail strike'
   }
@@ -505,17 +522,18 @@
     }
     // Find the closest point on each projected segment. Include the chord
     // and trunk, so a fast glancing pass cannot slip between sample points.
-    function segment(tree,along,y,z,dx,dz,r,part){
+    function segment(tree,along,y,z,dx,dz,r,part,dy=0){
       const up=y*cb-z*sb, right=y*sb+z*cb
-      const fore=along*cp-up*sp, dFore=dx*cp+dz*sb*sp, dRight=dz*cb
+      const dUp=dy*cb-dz*sb
+      const fore=along*cp-up*sp, dFore=dx*cp-dUp*sp, dRight=dz*cb+dy*sb
       const ds=tree.s-f.s-(fore*cy-right*sy), lateral=tree.x-f.x-(fore*sy+right*cy)
       const a=dFore*cy-dRight*sy, b=dFore*sy+dRight*cy
       const t=dx||dz?clamp((a*ds+b*lateral)/(a*a+b*b),0,1):0
-      const height=axle+(along+dx*t)*sp+(up-dz*t*sb)*cp
+      const height=axle+(along+dx*t)*sp+(up+dUp*t)*cp
       const radius=r+Math.max(.55,tree.r*clamp((1-height/tree.h)/.83,0,1))
       if(height>tree.h+r || (ds-a*t)**2+(lateral-b*t)**2>radius*radius)return false
       const side=(z+dz*t || tree.x-f.x)<0?-1:1
-      f.treeHit={tree,side,part,along:along+dx*t,span:z+dz*t,y}
+      f.treeHit={tree,side,part,along:along+dx*t,span:z+dz*t,y:y+dy*t}
       missed(f,'Tree strike')
       return true
     }
@@ -528,8 +546,13 @@
       const tree=trees[i]
       if(tree.s>f.s+34)break
       if(Math.abs(tree.x-f.x)>35 || axle>tree.h+14)continue
-      if(segment(tree, .7,7,-18,0,36,1.45,'wing') ||
-         segment(tree,-5,3.8,0,13,0,1.9,'body') ||
+      if(f.lightningHit){
+        const side=Math.sign(f.lightningHit.bearing)
+        const drop=wingDrop(f.lightningHit,f.time,.7,18*side)
+        if(segment(tree,.7,7,-18*side,0,27.6*side,1.45,'wing') ||
+           segment(tree,.7,7,9.6*side,0,(8.4-.21*drop)*side,1.45,'wing',-drop))return true
+      }else if(segment(tree,.7,7,-18,0,36,1.45,'wing'))return true
+      if(segment(tree,-5,3.8,0,13,0,1.9,'body') ||
          segment(tree,-15,4.7,-5.7,0,11.4,1,'tail'))return true
       if(Math.abs(tree.x-f.x)<20 && axle<tree.h+4){
         for(const key of ['left','right','nose']){
@@ -730,6 +753,8 @@
     f.pull = damp(f.pull, clamp(input.pull, -1, 1), 13, dt)
     f.turn = damp(f.turn, clamp(input.turn, -1, 1), 13, dt)
     if (f.contact) return rollout(f, dt)
+    if(f.directStrike && f.time>=f.directStrike.time)f.lightningHit=f.directStrike
+    const damaged=f.lightningHit, weakSide=damaged?Math.sign(damaged.bearing):0
 
     const w=wind(f.start,f.s,f.time,f.h,f.env,f.x)
     relativeMotion(f,groundVelocity(f),f.speed*Math.sin(f.gamma)+f.wind.up,w)
@@ -738,9 +763,12 @@
     const q = (f.speed / f.env.trim) ** 2
     // Aileron deflection commands a roll rate. Centering the yoke no
     // longer snaps the wings level. Countersteer to stop the bank.
-    const rollCommand = (32*f.turn - .22*f.bank + f.wind.roll) * Math.sqrt(q)
+    // Unequal lift rolls the aircraft toward the damaged panel. The
+    // remaining aileron can slow the roll, but has much less authority.
+    const rollCommand = ((damaged?14:32)*f.turn - .22*f.bank + f.wind.roll + weakSide*44) * Math.sqrt(q)
     f.rollRate = damp(f.rollRate, rollCommand, 5.4, dt)
-    f.bank = clamp(f.bank + f.rollRate*dt, -35, 35)
+    const limit=damaged?86:35
+    f.bank = clamp(f.bank + f.rollRate*dt, -limit, limit)
     const alpha = f.pitch - f.gamma / RAD
     // Give forward pressure more authority through mid travel. Below
     // trim, let the descent steepen instead of rapidly leveling the nose.
@@ -775,7 +803,8 @@
     if (f.h < runway.roundoutHeight && f.s >= 0 && f.roundout === null) f.roundout = f.time
     if (f.flareTime === null && !f.impacts.length && f.pitch > TRIM_PITCH + 1.5 && f.pull>.04 && f.idle) f.flareTime = f.time
 
-    const {lift,drag,relief}=aero(f.speed,f.alpha,f.h,f.separated,f.env.trim)
+    const {lift:intactLift,drag,relief}=aero(f.speed,f.alpha,f.h,f.separated,f.env.trim)
+    const lift=damaged?intactLift*.72:intactLift
     f.groundEffect=relief
     const bank = f.bank * RAD
     f.power = f.idle ? 0 : Math.min(f.power,approachPower(f.s,height))
@@ -786,7 +815,7 @@
     // slip produces a side force and drag, not an instantaneous change of track.
     const slip=Math.sin((f.yaw-f.track)*RAD)
     const side=.26*G*q*slip
-    const along=thrust - drag - side*slip - G * Math.sin(f.gamma)
+    const along=thrust - drag - (damaged?4*q:0) - side*slip - G * Math.sin(f.gamma)
     f.gamma += dt * normal / f.speed
     f.speed = Math.max(1, f.speed + dt * along)
     f.minSpeed=Math.min(f.minSpeed,f.speed)
@@ -795,7 +824,7 @@
     f.track+=dt*(lift*Math.sin(bank)+side)/(RAD*Math.max(1,forward))
     const v=groundVelocity(f)
     const correction=smooth((42-f.h)/37)*Math.atan2(w.cross,forward)/RAD
-    f.yaw=damp(f.yaw,f.track+correction-.032*f.rollRate,4,dt)
+    f.yaw=damp(f.yaw,f.track+correction-.032*f.rollRate+weakSide*6*q,4,dt)
     f.vz=f.speed*Math.sin(f.gamma)+w.up-(f.s>=0?f.env.slope*v.s:0)
     f.h+=.5*(oldV+f.vz)*dt
     const floor=firstHeight(f)
@@ -805,10 +834,11 @@
     f.s += v.s * dt * portion
     f.x += v.x * dt * portion
     if(obstacleStrike(f))return
+    if(damaged && strike(f,f.h)==='Wing strike')return missed(f,'Wing strike')
     if (f.h <= floor) {
       if(overEdge(f))return
       impact(f, -(oldV + (f.vz - oldV)*portion) * 60)
-    } else if (Math.abs(f.x) > 340 || Math.abs(f.yaw) > 35 ||
+    } else if (Math.abs(f.x) > 340 || Math.abs(f.yaw) > (damaged?88:35) ||
                f.s > f.env.length+(f.env.night?100:0) || f.time > 56) {
       missed(f, 'Approach discontinued')
     }
@@ -834,6 +864,10 @@
     return bands.find(([,floor])=>points>=floor)?.[0] || 'F'
   }
   function grade(f) {
+    if(f.lightningHit){
+      const side=f.lightningHit.bearing<0?'left':'right'
+      return {letter:'—',title:'Lightning strike',text:'The '+side+' wing buckled and lost lift. The airplane rolled toward the damaged side. This rare storm event doesn’t count toward your score.'}
+    }
     const c = hardestImpact(f)
     const failure=f.reason || (f.impacts.some(hit=>hit.stalled) && 'Stall at impact')
     if (failure) {
@@ -980,7 +1014,7 @@
     }
     return {pull:curve(dy,.015,dy<0),turn:curve(dx,.05)}
   }
-  const api = { indicated, kias, REST_PITCH, TRIM, CRITICAL, scenario, airports, practice, daily, score, scoreLetter, surfaceHeight, firstHeight, clearance, airspeed, initial, advance, grade, demo, yoke, aero, groundEffect, path, groundVelocity, projectedStation, hardestImpact, mainSink, clamp, KNOT, runway, wheelbase, relief, wind, cliffEdge, rockLimit, rim, downslope, dt: 1 / 120 }
+  const api = { indicated, kias, REST_PITCH, TRIM, CRITICAL, scenario, airports, practice, directStrike, wingDrop, daily, score, scoreLetter, surfaceHeight, firstHeight, clearance, airspeed, initial, advance, grade, demo, yoke, aero, groundEffect, path, groundVelocity, projectedStation, hardestImpact, mainSink, clamp, KNOT, runway, wheelbase, relief, wind, cliffEdge, rockLimit, rim, downslope, dt: 1 / 120 }
   if (typeof module !== 'undefined') module.exports = api
   else root.Landing = api
 })(globalThis)

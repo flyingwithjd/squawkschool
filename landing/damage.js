@@ -2,9 +2,14 @@
 // independent of these game thresholds and never consume debris positions.
 const LandingDamage=(()=>{
   'use strict'
-  const {REST_PITCH,clamp,surfaceHeight,downslope}=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
+  const {REST_PITCH,clamp,surfaceHeight,downslope,wingDrop}=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
   const solver=typeof module!=='undefined'?require('./impact.js'):LandingImpact
   function assess(f){
+    if(f.lightningHit){
+      if(!f.ended || !(f.treeHit || f.contact || f.reason==='Wing strike'))return null
+      const label=f.treeHit?'Tree impact':'Ground impact'
+      return {kind:'breakup',label,side:f.treeHit?.side || Math.sign(f.bank),time:f.time,duration:5.5}
+    }
     if(f.departure)return {kind:'breakup',label:'Cliff descent',side:1,time:f.time,duration:7.5}
     if(f.snag){
       const {key,shock,speed}=f.snag
@@ -214,6 +219,18 @@ const LandingDamage=(()=>{
   function prepare(f,p,event,wires,shells){
     const {parts,meshes}=split(event,wires,shells)
     const geometry=[...parts,...meshes]
+    // Start contact with the same folded tip as the last airborne frame.
+    // The shell is shared across flights, so deform a private copy.
+    if(f.lightningHit)for(const part of geometry){
+      if(!part.body.startsWith('wing'))continue
+      const pts=part.pts || (part.points=part.points.slice())
+      const unit=part.pts?1:.001
+      for(let i=0;i<pts.length;i+=3){
+        const drop=wingDrop(f.lightningHit,p.time,pts[i]*unit,pts[i+2]*unit)/unit
+        pts[i+1]-=drop
+        pts[i+2]-=Math.sign(pts[i+2])*.21*drop
+      }
+    }
     for(const part of geometry)buckle(part,event,p)
     const {bodies,hz,frames,follow,marks,bursts,breaks}=solver.simulate(f,p,event,parts)
     let camera,forward,lateral,base

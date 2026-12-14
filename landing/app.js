@@ -8,23 +8,24 @@ whenUnlocked(() => {
   const signed = value => value < 0 ? '−' + Math.abs(value) : value > 0 ? '+' + value : '0'
   const courses=$('courses')
   const requested=new URLSearchParams(location.search).get('field')
-  let course=Object.hasOwn(Landing.airports,requested)?requested:'easy'
-  // A fresh approach and the course picker both wait for a start gesture.
-  // Only entering Practice or using the course button brings the cards back.
-  let picking=true
+  let course=Object.hasOwn(Landing.airports,requested)?requested:null
+  let picking=!course
+  const conditions=e=>e.night?'Dense fog':e.grass?'Thunderstorms':e.mesa?'Day · Paved':'Sunset · Paved'
+  const dimensions=e=>e.length.toLocaleString('en-US')+' × '+e.width+' ft'
   for(const [id,field] of Object.entries(Landing.airports)){
-    const card=document.createElement('label')
+    const card=document.createElement('button')
+    card.type='button'
     card.className='course-card'
     card.dataset.field=id
-    card.innerHTML=`<input type="radio" name="course" value="${id}">
-      <span class="course-image"></span>
-      <span class="course-info"><strong>${field.name}</strong><span class="difficulty">${field.label}</span></span>
-      <svg class="selected" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12 4 4 8-9"/></svg>`
-    const radio=card.querySelector('input')
-    radio.checked=id===course
-    radio.onchange=()=>{
+    card.innerHTML=`<span class="course-image"></span>
+      <span class="course-info"><strong>${field.name}</strong><span class="difficulty">${field.label}</span>
+      <span class="course-details">${conditions(field)}<span>${dimensions(field)}</span></span></span>
+      <svg class="enter" aria-hidden="true"><use href="#arrow"/></svg>`
+    card.onclick=()=>{
       course=id
+      picking=false
       reset()
+      $('fly').focus({preventScroll:true})
     }
     courses.append(card)
   }
@@ -62,10 +63,11 @@ whenUnlocked(() => {
     }
     $('shuffle').hidden=game!=='challenge' || mode!=='ready'
     courses.hidden=!picking
-    document.querySelector('.window').hidden=!courses.hidden
-    $('flight-name').textContent=f.env.name
-    $('restart').hidden=mode==='ready'
-    markerButton.hidden=game!=='practice' || !!f.env.night
+    sim.toggleAttribute('data-picking',picking)
+    for(const area of sim.querySelectorAll('.window,.panel,.rail'))area.hidden=picking
+    $('countdown').hidden=mode!=='countdown'
+    $('restart').hidden=mode==='ready' || mode==='countdown'
+    markerButton.hidden=picking || game!=='practice' || !!f.env.night
     const daily=game==='daily'?log.read(f.env.day):null
     control.inert=mode==='ready' && daily?.used===3
     $('launch').textContent=daily?(daily.used===3?'Back to practice':'Start attempt '+(daily.used+1)):'Start approach'
@@ -92,6 +94,7 @@ whenUnlocked(() => {
   markerButton.onclick=toggleMarkers
   showMarkerState()
   const control = $('control')
+  const panel=document.querySelector('.panel')
   const stick = { pull:0, turn:0 }
   const active = () => ['fly','demo'].includes(mode) && !dialog
   for(let i=-48;i<=48;i+=2) {
@@ -113,9 +116,17 @@ whenUnlocked(() => {
     $('runway').textContent=f.idle?'Auto idle':f.power<1?'Power ↓':'RWY 27'
     $('runway').parentElement.classList.toggle('power',f.idle || f.power<1)
     $('windRead').textContent=cross ? Math.abs(cross)+' kt '+(cross>0?'→':'←') : 'Calm'
-    $('deflection').style.top=(50+50*f.pull)+'%'
+    const {pull,turn}=mode==='countdown'?stick:f
+    $('deflection').style.top=(50+50*pull)+'%'
     control.classList.toggle('active',!!drag || (mode==='demo' && Math.abs(f.pull)+Math.abs(f.turn)>.01))
     sim.toggleAttribute('data-warning',f.warning > 0)
+    if(f.directStrike && f.time>=f.directStrike.time){
+      panel.style.setProperty('--strike-side',f.directStrike.bearing>0?'100%':'0%')
+      panel.style.setProperty('--spill',LandingWeather.strikeLight(f.time-f.directStrike.time))
+    }else if(panel.style.getPropertyValue('--spill')){
+      panel.style.removeProperty('--spill')
+      panel.style.removeProperty('--strike-side')
+    }
     $('tape').style.transform='translateX('+(-f.yaw*6.9)+'px)'
     $('heading').textContent=Math.round(270+f.yaw)+'°'
     // With no visible horizon, keep one roll reference beneath the compass.
@@ -124,8 +135,8 @@ whenUnlocked(() => {
     if(cloud)$('bankWings').setAttribute('transform','rotate('+f.bank+')')
     // A pull brings the grips closer. Bank input turns the wheel around the hub.
     // Leave room below the lower grip when the wheel is turned and pulled.
-    const travel = f.pull*20 - Math.max(0,Math.abs(f.turn)-.45)*Math.max(f.pull,0)*33
-    $('yoke').style.transform='translateY('+travel+'%) rotate('+f.turn*30+'deg) scale('+(1+f.pull*.06)+')'
+    const travel = pull*20 - Math.max(0,Math.abs(turn)-.45)*Math.max(pull,0)*33
+    $('yoke').style.transform='translateY('+travel+'%) rotate('+turn*30+'deg) scale('+(1+pull*.06)+')'
   }
   function cue(phase, tip, detail, alert='') {
     const label = mode==='demo'?'Demo · '+phase:phase
@@ -138,6 +149,8 @@ whenUnlocked(() => {
     $('callout').hidden=!alert
   }
   function coach() {
+    if(mode==='countdown')return cue(f.env.name,'Hold the yoke steady.','Pull down to raise the nose. Move sideways to bank.')
+    if(f.lightningHit)return cue('Lightning strike',f.lightningHit.bearing<0?'Left wing damaged':'Right wing damaged','This approach is unscored.','Wing damage')
     if(game!=='practice'){
       const e=f.env, daily=game==='daily', ready=mode==='ready'
       const used=daily && ready?log.read(e.day).used:attempt
@@ -147,14 +160,12 @@ whenUnlocked(() => {
       const load=e.weight.toLocaleString('en-US')+' lb · '+(e.head?e.head+' kt headwind':'No headwind')
       if(ready && daily && used===3) return cue('Daily complete', dailyBest(log.read(e.day).best), 'A new field and three more attempts at 00:00 UTC.')
       const alert=f.stalled?'Stall':f.warning?'Stall warning':''
-      return cue(label,field,load+(ready?(daily?' · Grabbing the yoke starts an attempt.':' · Earn a C to advance.'):''),alert)
+      return cue(label,field,load+(ready?(daily?' · Attempts start after a 3-second countdown.':' · Earn a C to advance.'):''),alert)
     }
     const drift = f.x + 4*Landing.groundVelocity(f).x
     if(mode==='ready') {
       const e=f.env
-      const strip=e.length.toLocaleString('en-US')+' × '+e.width+' ft'
-      const conditions=e.night?'Dense fog':e.grass?'Low cloud · Rain':e.mesa?'Day · Paved':'Sunset · Paved'
-      cue(e.name,strip+' · '+conditions,'Grab the yoke to start.')
+      cue(e.name,dimensions(e)+' · '+conditions(e),'Grab the yoke or press Start for a 3-second countdown.')
     } else if(f.reason) {
       cue('Approach ended',f.reason,'See the landing report for details.')
     } else if(f.contact && f.rollTime<.35) {
@@ -269,12 +280,15 @@ whenUnlocked(() => {
   }
   function syncSound() {
     const on = audible && active()
-    if(on)wakeSound()
+    // Unlock the audio session during the start gesture, even on a long
+    // press. Keep the engine quiet until the simulation clock starts.
+    const prime=audible && mode==='countdown' && !dialog
+    if(on || prime)wakeSound()
     sound?.update(f,on)
-    if(ctx && !on)sleepAfter(dialog==='result'?600:180)
+    if(ctx && !on && !prime)sleepAfter(dialog==='result'?600:180)
   }
   function restoreOutput() {
-    if(!audible || !active() || document.hidden)return
+    if(!audible || (!active() && mode!=='countdown') || document.hidden)return
     if(ctx?.state!=='running')syncSound()
     else setPlayback(true)
   }
@@ -295,6 +309,7 @@ whenUnlocked(() => {
     control.classList.remove('active')
   }
   function render() {
+    if(picking)return
     scene(f,markers && game==='practice');instruments();coach()
   }
   function run(time) {
@@ -311,31 +326,49 @@ whenUnlocked(() => {
     if(f.ended) result()
     else frame=requestAnimationFrame(run)
   }
+  function launch() {
+    if(picking || dialog || mode!=='ready')return
+    if(game==='daily' && log.read(f.env.day).used===3)return choose('practice')
+    $('seconds').textContent='3'
+    start('countdown')
+  }
+  function countdown(time) {
+    if(mode!=='countdown' || dialog)return
+    previousTime??=time
+    const remaining=3-Math.floor((time-previousTime)/1000)
+    if(remaining<=0)return start('fly')
+    if($('seconds').textContent!==String(remaining))$('seconds').textContent=remaining
+    frame=requestAnimationFrame(countdown)
+  }
   function start(kind) {
+    if(picking && kind!=='ready')return
     if(kind==='demo' && game!=='practice')return
-    if(kind==='fly' && mode==='ready' && game==='daily'){
+    if(kind==='fly' && mode==='countdown' && game==='daily'){
       if(f.env.day!==Landing.daily().day)return reset()
       if(log.read(f.env.day).used===3)return choose('practice')
       attempt=log.begin(f.env.day)
       if(!attempt)return reset()
     }
     if(mode==='demo' && kind==='fly') assisted=true
+    // Only roll once on an actual practice start. Demo takeovers, pauses,
+    // and cancelled countdowns never draw a second chance of a hit.
+    if(mode==='countdown' && kind==='fly' && f.env.storm)
+      f.directStrike=Landing.directStrike(f.env.storm)
     mode=kind;sim.dataset.mode=kind
     $('take').hidden=false
     previousTime=undefined;carry=0
     cancelAnimationFrame(frame)
     if(kind==='ready') {
       assisted=false
-      const env=game==='daily'?Landing.daily():game==='challenge'?challenge:Landing.practice(course)
+      const env=game==='daily'?Landing.daily():game==='challenge'?challenge:Landing.practice(course || 'easy')
       f=initial('final',env)
       history=[]
       LandingReplay.record(history,f)
       $('view').setAttribute('aria-label','Pilot’s view of '+env.name+(env.night?' in dense fog on a damaged mountain strip':env.grass?' in low clouds and rain at dusk':env.mesa?' in daylight':' at sunset'))
       clearInput()
     } else {
-      picking=false
       document.activeElement.blur()
-      frame=requestAnimationFrame(run)
+      frame=requestAnimationFrame(kind==='countdown'?countdown:run)
     }
     setControls()
     render()
@@ -361,7 +394,7 @@ whenUnlocked(() => {
     $('overlay').hidden=false
     document.querySelector('.sheet').scrollTop=0
     $('title').focus({preventScroll:true})
-    for (const area of document.querySelectorAll('.modes,header nav,#courses,.window,.panel,.rail'))area.inert=true
+    for (const area of document.querySelectorAll('header nav,#courses,.window,.panel,.rail'))area.inert=true
   }
   function close() {
     if(disposeReplay){
@@ -377,14 +410,13 @@ whenUnlocked(() => {
     }
     dialog=''
     $('overlay').hidden=true
-    for (const area of document.querySelectorAll('.modes,header nav,#courses,.window,.panel,.rail'))area.inert=false
+    for (const area of document.querySelectorAll('header nav,#courses,.window,.panel,.rail'))area.inert=false
     if(previousFocus && previousFocus!==document.body)previousFocus.focus({preventScroll:true})
     previousFocus=null
   }
-  function reset(next='ready') {
+  function reset() {
     if(dialog)close()
     start('ready')
-    if(next!=='ready')start(next)
   }
   function resume() {
     if(dialog==='result')return reset()
@@ -392,16 +424,18 @@ whenUnlocked(() => {
     if(mode!=='ready')start(mode)
   }
   function pause() {
+    if(mode==='countdown')return reset()
     if(!active())return
     sheet('pause',f.env.name,'Paused',game==='daily'?
       '<p>Resume attempt '+attempt+' of 3. Restarting ends this attempt.</p>':'<p>Resume this approach or reset to the starting position.</p>',
       [['Restart',()=>reset()],['Resume',resume,true]])
   }
   function help() {
+    if(mode==='countdown')reset()
     sheet('help','Cessna 172S · Runway 27','How to fly',
-      '<p><strong>1 &nbsp; Fly the yoke.</strong> Grab either grip or the center with a finger or mouse to start the approach. Pull down to raise the nose, push up to lower it, and move sideways to bank. Release to center the yoke. Bank the other way to level out. The arrow shows which way the wind pushes you. With sound on, listen for a rush of air as a gust hits.</p>'+
+      '<p><strong>1 &nbsp; Fly the yoke.</strong> Choose a course to see the cockpit. Grab the yoke or press Start to begin a three-second countdown. Pull down to raise the nose, push up to lower it, and move sideways to bank. Release to center the yoke. Bank the other way to level out. The arrow shows wind drift at the airplane. The windsock at Valley, High Mesa and Pine Hollow shows the wind at the runway. With sound on, listen for a rush of air as a gust hits.</p>'+
       '<p><strong>2 &nbsp; Track the centerline.</strong> Watch the runway markings for sideways drift. Make small corrections and level the wings as you line up.</p>'+
-      '<p><strong>Grass strips.</strong> At Pine Hollow, descend through low clouds in a dusk storm. Gold wings beneath the compass show your bank in cloud. Watch for a gust from the right as the trees come into view. At The Notch, fog hides a damaged mountain strip. The surviving lights mark the left edge. Much of the right shoulder has washed away. Gusts ease below the treetops. At The Notch, wind rises over the right edge and pushes you toward the rock wall. Both strips are bumpy. Only The Notch has potholes that can catch a wheel. Stop on the grass before the far trees. Earn a star at The Notch by completing the approach on your own with a passing grade.</p>'+
+      '<p><strong>Grass strips.</strong> At Pine Hollow, descend through low clouds in a dusk storm. A rare lightning hit can end a flight without a grade. Gold wings beneath the compass show your bank in cloud. Watch for a gust from the right as the trees come into view. At The Notch, fog hides a damaged mountain strip. The surviving lights mark the left edge. Much of the right shoulder has washed away. Gusts ease below the treetops. At The Notch, wind rises over the right edge and pushes you toward the rock wall. Both strips are bumpy. Only The Notch has potholes that can catch a wheel. Stop on the grass before the far trees. Earn a star at The Notch by completing the approach on your own with a passing grade.</p>'+
       '<p><strong>Read the PAPI on paved runways.</strong> Look for four lights to the left of the runway on final. Two white and two red mean you’re on the glide path. More white means high. More red means low. The lights fade out of view as you pass the threshold and approach the flare.</p>'+
       '<p><strong>Runway width.</strong> Count the long white stripes at the threshold. A 100 ft runway has eight and a 150 ft runway has twelve. A narrow runway can make you feel higher than you are.</p>'+
       '<p><strong>Practice markers.</strong> These are off at The Notch. The gold ticks show how far down the runway your current descent would take you before flaring. Use the centerline to judge drift. The ticks fade at idle and stay hidden above the cloud base at Pine Hollow. Tap the runway icon or press M to hide or show them.</p>'+
@@ -413,7 +447,7 @@ whenUnlocked(() => {
       '<p><strong>Modes.</strong> Choose a course in Practice. Each flight starts on final with wind and gusts. Challenge removes the cues. Earn a C or better to advance through five levels. Daily gives you three starts per UTC day on this browser. Restarting forfeits a run.</p>'+
       '<p><strong>A+ in Practice</strong> &nbsp; Touch down '+(f.env.aim+50).toLocaleString('en-US')+'–'+(f.env.aim+400).toLocaleString('en-US')+' ft past the threshold at 44–51 KIAS and 40 ft/min or less. Stay within 4 ft of center with 6–9.5° nose up and heading within 0.65° of the runway. The game allows 1° of bank plus 0.2° per knot of crosswind when banking into the wind, up to 3° total. Stay close to the glide path and centerline before idle. Avoid stalls, ballooning and bounces. Keep drift below 1.2 ft/s at contact and nosewheel sink at or below 25 ft/min. During rollout, stay within 7 ft of center and below 3° of bank.</p>'+
       '<p class="fine">These are game targets. Speed targets vary with weight. Pitch reads about 2.5° with all three wheels on level pavement. This simplified simulator assists with rudder, power and braking. Height shows wheel clearance. Grades are for this experiment only. See the <a target="_blank" rel="noopener" href="https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/10_afh_ch9.pdf">FAA Airplane Flying Handbook, chapter 9</a>.</p>',
-      mode==='ready' && game!=='practice'?[['Back',resume,true]]:mode==='ready'?[['Watch demo',()=>reset('demo')],['Start approach',()=>reset('fly'),true]]:[['Resume',resume,true]])
+      mode==='ready'?[['Back',resume,true]]:[['Resume',resume,true]])
     if($('listen')) $('listen').onclick=()=>{
       wakeSound()
       sound?.preview()
@@ -471,10 +505,11 @@ whenUnlocked(() => {
     }
     if(pass)nextField()
     setControls()
-    sheet('result',label+' · '+points+' / 1,000',g.title,body,
+    sheet('result',label+(f.lightningHit?' · Unscored':' · '+points+' / 1,000'),g.title,body,
       [[again,next,true]])
     const badge=document.querySelector('.grade')
     badge.textContent=g.letter
+    if(f.lightningHit)badge.innerHTML='<svg width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><path d="M20 2 3 25h13l-3 17 18-24H18Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>'
     badge.hidden=false
     $('replayPanel').hidden=false
     disposeReplay=LandingReplay.open(f,history,$('replayPanel'),damage)
@@ -483,7 +518,8 @@ whenUnlocked(() => {
   $('guide').onclick=help
   $('watch').onclick=()=>start('demo')
   $('take').onclick=()=>start('fly')
-  $('fly').onclick=()=>start('fly')
+  $('fly').onclick=launch
+  $('cancel').onclick=()=>reset()
   $('pause').onclick=pause
   function restart(){
     if(game==='daily' && active())pause()
@@ -494,18 +530,21 @@ whenUnlocked(() => {
   function move(e) {
     if(drag?.id!==e.pointerId)return
     Object.assign(stick,Landing.yoke(e.clientX-drag.x,e.clientY-drag.y,drag.travel))
+    if(mode==='countdown')instruments()
   }
   function release(e) {
     if(drag?.id!==e.pointerId)return
     clearInput()
+    if(mode==='countdown')instruments()
   }
   control.addEventListener('pointerdown',e=>{
     if(dialog||drag||e.button!==0)return
     e.preventDefault()
-    if(mode==='ready' || mode==='demo')start('fly')
+    if(mode==='ready')launch()
+    else if(mode==='demo')start('fly')
     else restoreOutput()
     // Daily can return to setup if the date or attempt count changed.
-    if(mode!=='fly')return
+    if(mode!=='fly' && mode!=='countdown')return
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,travel:clamp(control.clientWidth*.55,72,180)}
     control.setPointerCapture(e.pointerId)
     control.classList.add('active')
@@ -524,15 +563,16 @@ whenUnlocked(() => {
       return
     }
     if(e.metaKey||e.ctrlKey||e.altKey)return
-    if(e.code==='Space'&&(e.target.tagName==='BUTTON'||e.target.type==='radio'))return
+    if(e.code==='Space'&&e.target.tagName==='BUTTON')return
+    if(picking)return
     if(!e.repeat) {
-      if(e.code==='Space'){e.preventDefault();mode==='ready'?start('fly'):pause()}
+      if(e.code==='Space'){e.preventDefault();mode==='ready'?launch():pause()}
       if(e.key==='Escape')pause()
       if(e.code==='KeyR')restart()
       if(e.code==='KeyM')toggleMarkers()
     }
   })
-  window.addEventListener('blur',()=>{ if(active())pause(); else if(drag)release({pointerId:drag.id}) })
+  window.addEventListener('blur',()=>{ if(active() || mode==='countdown')pause(); else if(drag)release({pointerId:drag.id}) })
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden)return restoreOutput()
     setPlayback(false)
@@ -540,6 +580,6 @@ whenUnlocked(() => {
     if(disposeReplay)disposeReplay.pause()
     pause()
   })
-  new ResizeObserver(()=>{scene(f,markers && game==='practice');coach()}).observe($('view'))
+  new ResizeObserver(()=>{if(!picking){scene(f,markers && game==='practice');coach()}}).observe($('view'))
   start('ready')
 })

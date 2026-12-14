@@ -248,7 +248,7 @@ const LandingImpact=(()=>{
       const offset=sub(origin.pos,start)
       // A strike above the runway needs a vertical camera track as the
       // cabin falls. Stop tracking vertically when it reaches the ground.
-      if(!f.departure)offset.y=obstacle ? Math.max(height(offset.x,offset.z),offset.y) : 0
+      if(!f.departure)offset.y=obstacle || f.lightningHit ? Math.max(height(offset.x,offset.z),offset.y) : 0
       follow.set([offset.x,offset.y,offset.z],3*frame)
       for(const a of all){
         const {i,j,k,track,bend}=a, pos=sub(sub(a.pos,offset),rotate(a,a.center))
@@ -300,6 +300,8 @@ const LandingImpact=(()=>{
       const n=f.rockHit?unit(vec(-.44,.14,1)):unit(vec(-1,0,-.25*hit.side))
       impulse(a,null,r,null,n,0,0,Infinity)
       a.yield=1
+    }
+    if(obstacle || f.lightningHit){
       for(const tree of f.env.trees){
         const x=tree.s-p.s
         if(x> -65 && x<600)trunks.push({x,z:tree.x-p.x,top:height(x)+tree.h})

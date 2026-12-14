@@ -41,9 +41,72 @@ const LandingWeather = (() => {
     if(reduced || !f.env.storm)return 0
     for(const flash of f.env.storm){
       const age=f.time-flash.time
-      if(age>=0 && age<1.5)return (1-Math.exp(-age*22))*Math.exp(-age*3.3)
+      if(age>=0 && age<1.5)return (1-Math.exp(-age*30))*Math.exp(-age*3.3)
     }
     return 0
+  }
+  // A seeded channel stays still throughout the discharge and on replay.
+  // Draw the diffuse sheath first, then the thinner, hotter core.
+  function strikeLight(age){
+    return ease(age/.036)*(1-ease((age-.105)/.355))
+  }
+  function bolt(c,flash,age,x,y,height,width,lean,contactRadius=0){
+    if(age<0 || age>.8)return
+    let seed=flash.seed
+    const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+    const trunk=new Path2D(),forks=new Path2D()
+    trunk.moveTo(x,y)
+    let drift=0
+    for(let i=1;i<=32;i++){
+      drift=.73*drift+(rand()-.5)*(contactRadius?.091:.046)
+      const u=i/32
+      const a=x+(lean*u+drift)*height, b=y-u*height
+      trunk.lineTo(a,b)
+      if(i<5 || i>28 || rand()>(contactRadius?.34:.2))continue
+      forks.moveTo(a,b)
+      const side=rand()<.5?-1:1
+      for(let k=1;k<=7;k++)
+        forks.lineTo(a+side*(k*.021+rand()*.024)*height,b+(k*.018+rand()*.026)*height)
+    }
+    c.save()
+    c.lineJoin=c.lineCap='round'
+    c.globalAlpha=contactRadius?strikeLight(age):Math.min(1,age*38)*Math.exp(-Math.max(0,age-.13)*5.1)
+    if(contactRadius){
+      // The arc terminates on the airplane. Add spill to the existing
+      // surfaces around the contact, retaining detail away from the hit.
+      c.globalCompositeOperation='lighter'
+      const r=contactRadius
+      const light=c.createRadialGradient(x,y,0,x,y,r)
+      light.addColorStop(0,'#ffffff')
+      light.addColorStop(.065,'#e8f9ffef')
+      light.addColorStop(.24,'#80bcff9e')
+      light.addColorStop(.58,'#597aff48')
+      light.addColorStop(1,'#536eff00')
+      c.fillStyle=light
+      c.fillRect(x-r,y-r,2*r,2*r)
+      c.beginPath()
+      for(let i=0;i<19;i++){
+        const angle=rand()*2*Math.PI,radius=r*(.025+rand()*.29)
+        c.moveTo(x,y)
+        c.lineTo(x+Math.cos(angle)*radius,y+Math.sin(angle)*radius)
+      }
+      c.strokeStyle='#ceeaff91';c.lineWidth=width*.26;c.stroke()
+    }
+    const layers=contactRadius
+      ? [[3.4,'#699dff5c',8],[1.8,'#9cddffae',3],[1,'#fff',.8]]
+      : [[10,'#789aff22'],[4,'#95c6ff55'],[1,'#f2faff']]
+    for(const [size,color,blur] of layers){
+      if(contactRadius){
+        c.shadowColor='#6198ff'
+        c.shadowBlur=Math.min(88,blur*width*c.getTransform().a)
+      }
+      c.strokeStyle=color
+      c.lineWidth=width*size
+      c.stroke(trunk)
+      c.lineWidth*=contactRadius?.29:.44
+      c.stroke(forks)
+    }
+    c.restore()
   }
   // Sample at fixed stations along the flight path. As a wisp approaches,
   // its detail expands about the direction of travel, then fades before
@@ -115,20 +178,25 @@ const LandingWeather = (() => {
         // space. Feather the far edge into the sunset, keeping the ragged
         // underside visible above the trees through touchdown.
         if(ceiling && dh>-.04){
-          const x=dx*410+advect*.064
-          const y=dh*1540+f.s*.043+eye*.32
-          const a=sample(x,y), b=sample(x*.43+150,y*.48+.012*f.s)
-          alpha=ease((dh+.001+.032*a+.024*b)/.061)
-          const dusk=1-ease((dh-.025)/.09)
-          light=alpha*(52+29*b+37*a+18*dusk)
+          const x=dx*435+advect*.08
+          const y=dh*584+f.s*.019+eye*.15
+          const a=sample(x,y), b=sample(x*.45+150,y*.59+.006*f.s)
+          alpha=ease((dh+.003+.04*a+.03*b)/.049)
+          const dusk=1-ease((dh-.016)/.105)
+          light=alpha*(51+36*b+45*a+20*dusk)
           if(below){
-            const d=gap/Math.max(.012,dh)
+            // The shallow rays near the treeline otherwise sample miles of
+            // noise in a few pixels, washing out the cloud base on rollout.
+            // Layer ragged, side-lit banks in front of the distant overcast.
+            const d=gap/Math.max(.035,dh)
             const u=advect+dx*d, v=f.s+d
-            const near=1-ease((d-660)/2100)
-            const billow=sample(u*.14,v*.14)+near*.42*sample(u*.53,v*.53)
-            const edge=dh+.017*b+.014*a+.013*billow-.004
-            const cover=below*ease(edge/.024)
-            const shade=65+32*b+16*a+near*42*billow+23*(1-ease(edge/.065))
+            const near=1-ease((d-470)/1540)
+            const billow=sample(u*.105,v*.105)+near*.4*sample(u*.32,v*.32)
+            const vapor=sample(x*1.9+83,y*1.7+31)
+            const edge=dh-.024+.068*b+.048*a+.022*vapor+.009*billow
+            const cover=below*ease((edge+.023)/.037)
+            const rim=1-ease((edge+.008)/.045)
+            const shade=42+36*rim+69*b+49*a+21*vapor+near*26*billow
             light+=cover*(shade-light)
             alpha+=cover*(1-alpha)
           }
@@ -166,6 +234,6 @@ const LandingWeather = (() => {
       ctx.restore()
     }
   }
-  return {renderer,paint,cloudCover}
+  return {renderer,paint,cloudCover,bolt,strikeLight}
 })()
 if(typeof module!=='undefined')module.exports=LandingWeather

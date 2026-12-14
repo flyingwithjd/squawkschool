@@ -162,6 +162,11 @@ const LandingReplay=(()=>{
       const pitch=D*(p.pitch-REST_PITCH), bank=D*p.bank, yaw=D*p.yaw
       const cp=Math.cos(pitch),sp=Math.sin(pitch),cb=Math.cos(bank),sb=Math.sin(bank),cy=Math.cos(yaw),sy=Math.sin(yaw)
       return function transform(x,y,z,out,i){
+        if(f.lightningHit){
+          const drop=Landing.wingDrop(f.lightningHit,p.time,x,z)
+          y-=drop
+          z-=Math.sign(z)*.21*drop
+        }
         const up=y*cb-z*sb,right=y*sb+z*cb
         const long=cp*x-sp*up,alt=sp*x+cp*up
         output(long*cy-right*sy,alt,long*sy+right*cy,out,i)
@@ -319,6 +324,13 @@ const LandingReplay=(()=>{
       ink(pens[2],'#c5daf1c0',.95)
       ink(outline,'#d2e5fbce',1.12)
       ink(pens[3],'#ffcd62',1.32)
+      if(f.lightningHit && !reduced && !active && time>=f.lightningHit.time && time-f.lightningHit.time<.46){
+        const tip=[]
+        const side=Math.sign(f.lightningHit.bearing)
+        transform(0,7.1,17.5*side,tip,0)
+        LandingWeather.bolt(c,f.lightningHit,time-f.lightningHit.time,tip[0],tip[1],h/scale,
+          clamp(w*.006,2.5,5)/scale,-.46*side,w*.26/scale)
+      }
       if(active){
         wreck.sparks(c,elapsed,scale)
         return surface
@@ -495,6 +507,31 @@ const LandingReplay=(()=>{
       }
       c.globalAlpha=1
     }
+    const sock=field.windsock(env,time,reduced)
+    if(sock && Math.abs(sock.s-p.s)<160){
+      const mast=(x,s,h)=>project(s-p.s,h-p.h,x-p.x)
+      const top=mast(sock.x,sock.s,sock.height)
+      if(top[2]>.45){
+        c.globalAlpha=clamp((160-Math.abs(sock.s-p.s))/65,0,.75)
+        path([mast(sock.x,sock.s,0),top],false)
+        c.strokeStyle='#b8cadf';c.lineWidth=1/scale;c.stroke()
+        const rings=sock.rings.map(pair=>pair.map(pt=>mast(...pt)))
+        for(let i=1;i<rings.length;i++){
+          path([...rings[i-1],rings[i][1],rings[i][0]],true)
+          c.fillStyle=(i-1)%4<2?'#ff7f3a':'#fff5de';c.fill()
+        }
+        c.globalAlpha=1
+      }
+    }
+    if(env.mesa && !reduced)for(const weed of field.tumbleweeds(env,time)){
+      const ds=weed.s-p.s,dx=weed.x-p.x
+      if(Math.hypot(ds,dx)>120)continue
+      const [u,v,d]=project(ds,weed.r+weed.hop-p.h,dx)
+      if(d<.4)continue
+      c.globalAlpha=.64*clamp((120-Math.hypot(ds,dx))/50,0,1)
+      field.drawTumbleweed(c,weed,u/d,v/d,weed.r/d)
+      c.globalAlpha=1
+    }
     // A soft tire shadow gives a height cue through flare and rebound.
     if(!damaged && p.h<10){
       c.fillStyle='rgba(3,8,16,'+(.5*clamp(1-p.h/10,0,1))+')'
@@ -534,7 +571,8 @@ const LandingReplay=(()=>{
     const draw=renderer(canvas,f,points,damage)
     const resetView=el('.resetView')
     const view={...defaultView}
-    let time=Math.max(start,(f.treeHit||f.rockHit||f.departure||f.snag?f.time:f.impacts[0]?.time??end)-3.5)
+    const focus=f.lightningHit?.time ?? (f.treeHit||f.rockHit||f.departure||f.snag?f.time:f.impacts[0]?.time??end)
+    let time=Math.max(start,focus-3.5)
     let playing=false,previous,frame,previousStats
     let drag,orbitFrame
     function rotate(az,el){
@@ -590,11 +628,11 @@ const LandingReplay=(()=>{
     })
     if(damage){
       const button=document.createElement('button')
-      button.textContent=f.departure?'Replay fall':'Replay impact'
+      button.textContent=f.lightningHit?'Replay strike':f.departure?'Replay fall':'Replay impact'
       button.className='impact'
       button.onclick=()=>{
         pause()
-        time=Math.max(start,damage.time-1)
+        time=Math.max(start,(f.lightningHit?.time??damage.time)-1)
         render()
         toggle()
       }
@@ -606,7 +644,8 @@ const LandingReplay=(()=>{
       const current=marks.findLastIndex(e=>time>=e.time-.001)
       jumps.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===current)))
       const m=marks[current], at=m && time-m.time<.6
-      el('.flightTag').textContent=impacted?damage.label:at?m.label:p.stall?'Stall':p.bounces && p.clearance>.05?'Bounce':p.hits?'Rollout':p.idle?'Idle':'Final'
+      const strike=f.lightningHit && time>=f.lightningHit.time
+      el('.flightTag').textContent=impacted?damage.label:strike?(time-f.lightningHit.time<.46?'Lightning strike':'Wing damage'):at?m.label:p.stall?'Stall':p.bounces && p.clearance>.05?'Bounce':p.hits?'Rollout':p.idle?'Idle':'Final'
       const wreck=draw(p,view,time)
       const contact=f.touches.find(k=>Math.abs(time-k.time)<.004)
       const vs=impacted && f.contact?.time===damage.time?-f.contact.sink:contact?-contact.sink:p.vs

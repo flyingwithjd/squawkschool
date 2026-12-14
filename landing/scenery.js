@@ -215,16 +215,22 @@
         shape([[x-w,y],[x-w*.21,y-h*.7],[x,y-h],[x+w*.34,y-h*.9],[x+w*.5,y-h*.45],[x+w,y-h*.34],[x+w*.14,y+h*.2]],color)
         line(x-w*.3,y+h*.6,x+w*.82,y+h*.3,'#ffc79836',.7)
       }
-      if(f.env.storm && !reduced.matches)for(const flash of f.env.storm){
-        const age=f.time-flash.time
-        if(age<0 || age>1.5)continue
-        // Broad sheet lightning behind the ridge, never a full white frame.
-        c.globalAlpha=(1-Math.exp(-age*22))*Math.exp(-age*3.3)
-        glow(focal*(flash.bearing-f.yaw*D),-.09*focal,.55*focal,'#b8d5ffe0','#739ffe00')
-        c.globalAlpha=1
-      }
       mountains(f.yaw * D, f.h)
-      if(f.env.storm)atmosphere(c,f,eye,{focal,ca,sa,cp,sp},reduced.matches,true)
+      if(f.env.storm){
+        atmosphere(c,f,eye,{focal,ca,sa,cp,sp},reduced.matches,true)
+        if(!reduced.matches)for(const flash of f.env.storm){
+          const age=f.time-flash.time
+          if(age<0 || age>1.5)continue
+          // The flash lights the underside of the deck. Branches sit
+          // behind the near bank, treeline and ground at the horizon.
+          const x=focal*Math.tan(flash.bearing-f.yaw*D)
+          c.globalAlpha=(1-Math.exp(-age*32))*Math.exp(-age*3.5)
+          glow(x,-.078*focal,.23*focal,'#dbe9ffed','#719cfe00')
+          c.globalAlpha=1
+          if(flash!==f.directStrike)
+            LandingWeather.bolt(c,flash,age,x,0,.21*focal,clamp(focal*.0013,1.05,2.6),Math.sin(flash.seed)*.28)
+        }
+      }
       if(f.env.grass || mesa){
         const ground=mesa?['#b57554','#b5835d','#94654a']:
           ['#253b48','#233b3c','#162a2d']
@@ -440,6 +446,8 @@
     // Project once per frame. Reuse the visible list for the light pass.
     const visible=[]
     function pines(lit){
+      // Insert the mast in the same back-to-front pass as the trees.
+      let sock=!night && Airfield.windsock(f.env,f.time,reduced.matches)
       if(!lit){
         let count=0
         const maxU=width*.51+height*.55*Math.abs(Math.sin(f.bank*D))
@@ -468,6 +476,10 @@
         visible.length=count
       }
       for(const t of visible){
+        if(sock && t.depth<sock.s-f.s){
+          windsock(sock)
+          sock=null
+        }
         if(t.depth>4500 || !t.edge)continue
         if(lit && (t.depth>3100 || t.x>focal*.34 || t.x+t.w< -focal*.34))continue
         if(lit)c.globalAlpha=t.edge*transmission(t.depth*1.4)
@@ -487,6 +499,7 @@
         }
         c.drawImage(pineSprite(t.tint,lit?'beam':night?'dark':'dusk'),t.x,t.y,t.w,t.h)
       }
+      if(sock)windsock(sock)
       c.globalAlpha=1
     }
     // Bake the entire track once, using the wheel solver's height field.
@@ -770,7 +783,7 @@
     // Two layers of short, wind-blown streaks in the landing lights.
     // Batch each layer into a single stroke, with no per-drop allocation.
     const rain=random(771), drops=Array.from({length:300},()=>[rain(),rain(),rain()])
-    function rainStreaks(dpr){
+    function rainStreaks(dpr,light){
       if(reduced.matches)return
       c.save()
       c.setTransform(dpr,0,0,dpr,0,0)
@@ -789,7 +802,7 @@
           c.moveTo(px,py)
           c.lineTo(px+len*(drift+x*flow),py+len)
         }
-        c.strokeStyle=layer?'#badfff40':'#8fb4df2b'
+        c.strokeStyle=light>0?'rgba(211,238,255,'+(.17+light*(layer?.56:.25))+')':layer?'#badfff40':'#8fb4df2b'
         c.lineWidth=layer?.95:.7
         c.stroke()
       }
@@ -824,6 +837,44 @@
       c.save()
       c.setTransform(1,0,0,1,0,0)
       c.drawImage(light.canvas,0,0)
+      c.restore()
+    }
+    function tumbleweeds(){
+      for(const weed of Airfield.tumbleweeds(f.env,f.time)){
+        const {x,s,r,hop}=weed
+        const [u,v,k,depth]=project(x,s,r+hop)
+        if(depth<6 || depth>1600 || Math.abs(u)>width*.65+r*k || v>height+r*k)continue
+        const [a,b]=project(x,s)
+        c.globalAlpha=clamp((1600-depth)/850,0,1)
+        c.beginPath()
+        c.ellipse(a-r*k*.32,b,r*k*1.28,r*k*.2,0,0,2*PI)
+        c.fillStyle=hop>.45?'#20100840':'#20100870'
+        c.fill()
+        Airfield.drawTumbleweed(c,weed,u,v,r*k)
+      }
+      c.globalAlpha=1
+    }
+    function windsock(sock){
+      if(!sock)return
+      const {x,s,height:h,rings}=sock
+      const [u,v,k,depth]=project(x,s)
+      if(depth<22 || Math.abs(u)>reach+18*k)return
+      const [a,b]=project(x,s,h)
+      c.save()
+      c.globalAlpha=1
+      const shaft=Math.max(.9,k*.29)
+      line(u,v,a,b,'#131c28c9',shaft*2.1)
+      line(u,v,a,b,'#dce2de',shaft)
+      circle(u,v,shaft*1.8,'#242b2e')
+      const edge=clamp(1.45-k,.08,1)
+      const pairs=rings.map(pair=>pair.map(pt=>project(...pt)))
+      for(let i=1;i<pairs.length;i++){
+        const [a,b]=pairs[i-1],[d,e]=pairs[i]
+        const orange=(i-1)%4<2
+        shape([a,d,e,b],orange?'#ff6c29':'#fff4dc',orange?'#ff6c29':'#fff4dc',edge)
+        if(k>1)line(b[0],b[1],e[0],e[1],'#42190f6b',k*.44)
+      }
+      line(...pairs[0][0].slice(0,2),...pairs[0][1].slice(0,2),'#ffce8a',shaft)
       c.restore()
     }
     function approachSlopeLights(eyeElevation) {
@@ -950,16 +1001,26 @@
         }
         if(f.env.storm){
           if(!belowDeck)atmosphere(c,f,eye,{focal,ca,sa,cp,sp},reduced.matches)
-          rainStreaks(dpr)
+          rainStreaks(dpr,f.directStrike?LandingWeather.strikeLight(f.time-f.directStrike.time):0)
         }
       }else{
         surface()
         approachSlopeLights(pilotHeight+Landing.surfaceHeight(f.env,f.s))
+        windsock(Airfield.windsock(f.env,f.time,reduced.matches))
+        if(mesa && !reduced.matches)tumbleweeds()
       }
       if (markers && !night) edgeMarkers()
       c.restore()
       const shade=gradient(0,h,[[0,'#07112091'],[.25,'#07091400'],[.65,'#050d1800'],[1,'#01051082']])
       c.fillStyle=shade;c.fillRect(0,0,w,h)
+      if(f.directStrike && !reduced.matches && f.time>=f.directStrike.time){
+        // The wing is just outside the windshield. Unlike a distant bolt,
+        // the near arc crosses in front of the trees and the rain.
+        const flash=f.directStrike, side=Math.sign(flash.bearing)
+        const size=Math.min(w,h*1.9)
+        LandingWeather.bolt(c,flash,f.time-flash.time,side>0?w+3:-3,h*.66,h*.82,
+          clamp(size*.009,3.6,9),-side*.34*w/h,size*.57)
+      }
     }
   }
   window.airport=airport
