@@ -1,5 +1,5 @@
-import { frame, chips } from "./base.js?v=840ed1d49f";
-import { h, esc, shuffle } from "../core/util.js?v=840ed1d49f";
+import { frame, chips } from "./base.js?v=5a3fd54fcd";
+import { h, esc, shuffle } from "../core/util.js?v=5a3fd54fcd";
 // Each item pairs its letter or index, meaning and explanation with a practice situation.
 export const SETS = {
   handprop: { list: true, name: "Propeller safety", what: "A starter won’t turn. What now?", src: "AFH 2", items: [

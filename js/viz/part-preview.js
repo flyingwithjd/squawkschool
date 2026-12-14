@@ -1,6 +1,6 @@
 // Hover and activation use the same visible geometry. A preview never
 // replaces the selection, moves the camera or changes the lesson.
-import { h } from "../core/util.js?v=840ed1d49f";
+import { h } from "../core/util.js?v=5a3fd54fcd";
 
 // Mobile WebKit may synthesize a mouse move at the tap coordinates
 // after feedback scrolls into view. A real mouse can be a secondary

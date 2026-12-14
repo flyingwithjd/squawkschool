@@ -1,14 +1,14 @@
 // Interactive power traces. Values are illustrative and deliberately static until
 // the learner changes a condition. An ammeter is not an endurance clock.
-import { chips, row, frame } from "./base.js?v=840ed1d49f";
-import { planeStage } from "./planestage.js?v=840ed1d49f";
-import { tags3d } from "./tags3d.js?v=840ed1d49f";
-import { glowSprite, lightPulse, landingBeam } from "./lightglow.js?v=840ed1d49f";
-import { buildPitot } from "./pitot3d.js?v=840ed1d49f";
-import { rich } from "../core/rich.js?v=840ed1d49f";
-import { h, s as svgEl } from "../core/util.js?v=840ed1d49f";
-import { T, R, GRAY, DIM } from "./kit.js?v=840ed1d49f";
-import { dial, eisCell, COL } from "./dial.js?v=840ed1d49f";
+import { chips, row, frame } from "./base.js?v=5a3fd54fcd";
+import { planeStage } from "./planestage.js?v=5a3fd54fcd";
+import { tags3d } from "./tags3d.js?v=5a3fd54fcd";
+import { glowSprite, lightPulse, landingBeam } from "./lightglow.js?v=5a3fd54fcd";
+import { buildPitot } from "./pitot3d.js?v=5a3fd54fcd";
+import { rich } from "../core/rich.js?v=5a3fd54fcd";
+import { h, s as svgEl } from "../core/util.js?v=5a3fd54fcd";
+import { T, R, GRAY, DIM } from "./kit.js?v=5a3fd54fcd";
+import { dial, eisCell, COL } from "./dial.js?v=5a3fd54fcd";
 
 const CASES = { normal: "Normal", altfail: "Alternator failed", lowrpm: "Low-RPM taxi", sensor: "High voltage", reserve: "Low battery" };
 // Fixed, illustrative current draws make before/after comparisons reproducible.

@@ -1,7 +1,7 @@
-import {contextWire} from "./airframe-wire.js";
-import { partButtons } from "./part-preview.js?v=840ed1d49f";
-import { GOLD, IVORY } from "./wire-palette.js?v=840ed1d49f";
-import { lessonRenderer, releaseLessonRenderer } from "./lesson-renderer.js?v=840ed1d49f";
+import {contextWire} from "./airframe-wire.js?v=5a3fd54fcd";
+import { partButtons } from "./part-preview.js?v=5a3fd54fcd";
+import { GOLD, IVORY } from "./wire-palette.js?v=5a3fd54fcd";
+import { lessonRenderer, releaseLessonRenderer } from "./lesson-renderer.js?v=5a3fd54fcd";
 // Fuselage construction in 3D: truss, monocoque, semimonocoque (PHAK FAA-H-8083-25C Ch 3; AMT Airframe FAA-H-8083-31 Ch 1).
 // A light high-wing airplane in 3/4 view (the View slider turns it). The cowling, tail, gear and prop are solid context in thin ink;
 // the wings are ghosted and cut off near the root so the fuselage stays the focus. Only the fuselage structure changes:
@@ -9,11 +9,11 @@ import { lessonRenderer, releaseLessonRenderer } from "./lesson-renderer.js?v=84
 // with leader lines to the part they name.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { buildPlane } from "./c172-model.js?v=840ed1d49f";
-import { buildClassic } from "./classic-models.js?v=840ed1d49f";
-import { frame, chips } from "./base.js?v=840ed1d49f";
-import { viewControl, sideName } from "./viewctl.js?v=840ed1d49f";
-import { h, s, reduced, clamp } from "../core/util.js?v=840ed1d49f";
+import { buildPlane } from "./c172-model.js?v=5a3fd54fcd";
+import { buildClassic } from "./classic-models.js?v=5a3fd54fcd";
+import { frame, chips } from "./base.js?v=5a3fd54fcd";
+import { viewControl, sideName } from "./viewctl.js?v=5a3fd54fcd";
+import { h, s, reduced, clamp } from "../core/util.js?v=5a3fd54fcd";
 
 const INK = IVORY, BG = 0x0f1620, D = Math.PI / 180;
 const TYPES = {

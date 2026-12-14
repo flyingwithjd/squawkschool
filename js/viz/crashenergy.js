@@ -1,6 +1,6 @@
 // Crash energy grows with the square of speed (AFH 18): at a uniform 9 G, about 9.4 ft to stop from 50 mph, 37.6 ft from 100 mph.
-import { slider, readout } from "./base.js?v=840ed1d49f";
-import { pxScene, T, L, R, ACC, INK, GRAY, DIM, ACCF } from "./kit.js?v=840ed1d49f";
+import { slider, readout } from "./base.js?v=5a3fd54fcd";
+import { pxScene, T, L, R, ACC, INK, GRAY, DIM, ACCF } from "./kit.js?v=5a3fd54fcd";
 export function mount(host) {
   let v = 50;
   const S = pxScene(host, { corners: { tl: "Touchdown speed vs energy", tr: "AFH 18" } }, draw);

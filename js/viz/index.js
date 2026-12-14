@@ -2,14 +2,14 @@
 const live = new Set();
 export async function mountViz(host, spec) {
   const ph = document.createElement("div"); ph.dataset.viz = spec.type; host.append(ph);
-  try { const mod = await import(`./${spec.type}.js?v=840ed1d49f`); if (!ph.isConnected) return; const v = await mod.mount(ph, spec.opts || {});
+  try { const mod = await import(`./${spec.type}.js?v=5a3fd54fcd`); if (!ph.isConnected) return; const v = await mod.mount(ph, spec.opts || {});
     if (!ph.isConnected) { v?.destroy?.(); return; }
     if (v) live.add(v);
     return v; }
   catch (e) {
     if (!ph.isConnected) return;
     if (spec.opts?.ramp) {
-      const { staticRamp } = await import("./ramp.js?v=840ed1d49f");
+      const { staticRamp } = await import("./ramp.js?v=5a3fd54fcd");
       if (ph.isConnected) {
         const v=staticRamp(ph);
         live.add(v);

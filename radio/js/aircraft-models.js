@@ -1,12 +1,12 @@
-import {centers} from "../../js/viz/airframe-centers.js";
-import {exteriorBatches} from "../../js/viz/skyhawk-skin.js";
+import {centers} from "../../js/viz/airframe-centers.js?v=5a3fd54fcd";
+import {exteriorBatches} from "../../js/viz/skyhawk-skin.js?v=5a3fd54fcd";
 // Shared ghost wireframe for the aircraft in the Radio trainer.
 // All models share the exact local coordinate convention of c172-model.js:
 //   +X = nose forward, +Y = up (ground y = 0), +Z = right wing.
 // Piston singles, a rear-engine business jet and two underwing-engine transports.
 
-import {buildTrafficPlane} from "../../js/viz/display-fleet.js?v=840ed1d49f";
-import { buildPlane, FT_SPAN } from "../../js/viz/c172-model.js?v=840ed1d49f";
+import {buildTrafficPlane} from "../../js/viz/display-fleet.js?v=5a3fd54fcd";
+import { buildPlane, FT_SPAN } from "../../js/viz/c172-model.js?v=5a3fd54fcd";
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;
