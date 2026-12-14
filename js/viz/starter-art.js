@@ -1,6 +1,6 @@
 // Simplified power path. The dashed links stand for the two switch
 // commands, not the wiring of an individual airframe.
-import {s} from "../core/util.js?v=48b0a45472";
+import {s} from "../core/util.js?v=54fb932fb6";
 const point=(a,r)=>[Math.cos(a)*r,Math.sin(a)*r].map(x=>+x.toFixed(2));
 function gear(parent,r,n,cls){
   const g=s("g",{class:"sg-gear "+cls},parent);

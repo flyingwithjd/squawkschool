@@ -1,14 +1,14 @@
-import { findInGroups } from "./find.js?v=48b0a45472";
+import { findInGroups } from "./find.js?v=54fb932fb6";
 // FAA figure viewer and the Figure practice pages (#/figures, #/figures/<n>).
 // The viewer is a native scroll box: at Fit the figure fills the box exactly, so a one-finger swipe scrolls the page; zoomed
 // in, the box scrolls in both directions and hands the swipe back to the page at its edges (no scroll trap). Two-finger pinch,
 // Ctrl+wheel, double-click/double-tap and the − / + / Fit buttons zoom about a point. Nothing animates: 0 frames when idle.
-import { buildQueue, onlyReached } from "../core/progress.js?v=48b0a45472";
-import { nextReviewAt } from "../core/srs.js?v=48b0a45472";
-import { h, esc, reviewTime, shuffle } from "../core/util.js?v=48b0a45472";
-import { FIGS, GROUPS, SUPP, credit, figLink, figureName } from "../../data/figures.js?v=48b0a45472";
-import { QUESTIONS, LESSONS } from "../../data/index.js?v=48b0a45472";
-import { session } from "./quiz.js?v=48b0a45472";
+import { buildQueue, onlyReached } from "../core/progress.js?v=54fb932fb6";
+import { nextReviewAt } from "../core/srs.js?v=54fb932fb6";
+import { h, esc, reviewTime, shuffle } from "../core/util.js?v=54fb932fb6";
+import { FIGS, GROUPS, SUPP, credit, figLink, figureName } from "../../data/figures.js?v=54fb932fb6";
+import { QUESTIONS, LESSONS } from "../../data/index.js?v=54fb932fb6";
+import { session } from "./quiz.js?v=54fb932fb6";
 const STEPS = [1, 1.5, 2, 3, 4, 6];
 export function figViewer(nums, { compact = false, guided = false, finish = null } = {}) {
   nums = [].concat(nums).filter((n) => FIGS[n]); const wrap = h("div", { class: "figv" + (compact ? " compact" : "") });
@@ -177,7 +177,7 @@ function makeGuide(n, locate, wrap, finish) {
       if (next.hasAttribute("aria-busy")) return;
       next.setAttribute("aria-busy","true");
       try {
-        const { FIGURE_GUIDES } = await import("../../data/figure-guides.js?v=48b0a45472");
+        const { FIGURE_GUIDES } = await import("../../data/figure-guides.js?v=54fb932fb6");
         steps = FIGURE_GUIDES[n];
       } catch {
         story.textContent = "The walkthrough couldn’t load. You can still use the figure or try again.";

@@ -1,8 +1,8 @@
 // Compare the same record under two uses. Every case is a domestic day-VFR
 // cross-country in a normally registered, standard-category light trainer.
 // All unlisted items are assumed current. This is a reading exercise.
-import { htmlScene } from "./kit.js?v=48b0a45472";
-import { h } from "../core/util.js?v=48b0a45472";
+import { htmlScene } from "./kit.js?v=54fb932fb6";
+import { h } from "../core/util.js?v=54fb932fb6";
 
 const airplane = new URL("../../assets/skyhawk-side.png", import.meta.url).href;
 const trainingDate = "Feb 29, 2028"; // Deliberate end-of-month edge, independent of the device clock.
