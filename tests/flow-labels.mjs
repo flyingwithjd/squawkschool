@@ -66,11 +66,11 @@ async function measure(p) {
 }
 
 const jobs = [
-  ["#/procedures/climb", "climb"],
+  ["#/procedures/climb/drill", "climb"],
   ["#/lesson/gl1/ground", "start"],
   ["#/lesson/fw1/start", "bstart"],
   ["#/lesson/gl1/runup", "runup"],
-  ["#/procedures/takeoff", "takeoff"],
+  ["#/procedures/takeoff/drill", "takeoff"],
 ];
 let fail = 0, ok = 0;
 for (const [route, name] of jobs) {

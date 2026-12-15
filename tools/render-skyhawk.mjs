@@ -29,6 +29,16 @@ try{
     const profile=draw(side,1260,420);
     // Retain the wire thickness in small moving illustrations.
     const small=draw(side,300,100);
+    // Ramp survey. A fixed quarter view shows all three tires and keeps
+    // the callouts in checklist-art aligned with the nose and mains.
+    const ramp=new T.PerspectiveCamera(25,1.8,.1,125);
+    ramp.position.set(32,8,-34);
+    ramp.lookAt(-5.38,4.25,0);
+    ramp.zoom=1.19359;
+    ramp.updateProjectionMatrix();
+    ramp.projectionMatrix.elements[8]+=.00609;
+    ramp.projectionMatrix.elements[9]-=.05072;
+    const survey=draw(ramp,720,400,"image/webp");
     const airframe=buildPlane(T,{exteriorOnly:true});
     airframe.pose({prop:Math.PI/2});
     scene.clear();scene.add(airframe.root);
@@ -36,6 +46,7 @@ try{
       "assets/skyhawk-overhead.png":draw(plan,240,168),
       "assets/skyhawk-small.png":small,
       "assets/skyhawk-side.png":profile,
+      "assets/skyhawk-ramp.webp":survey,
       "assets/skyhawk-plan.png":draw(plan,1440,1008)
     };
 

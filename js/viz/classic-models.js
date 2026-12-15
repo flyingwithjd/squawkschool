@@ -1,5 +1,5 @@
-import {cabinCurve,sectionWidth} from "./cabin-curve.js?v=89951ae3a1";
-import {contextWire} from "./airframe-wire.js?v=89951ae3a1";
+import {cabinCurve,sectionWidth} from "./cabin-curve.js?v=47afdaca80";
+import {contextWire} from "./airframe-wire.js?v=47afdaca80";
 // Context airplanes for the fuselage-construction visual (GL1 "Truss, shell, or both"), drawn in the same thin-ink style as the 172.
 // Units: feet. x forward, y up, z right; the model is built level and then set on its tailwheel (3-point attitude).
 //   Piper J-3 Cub   (truss example): high wing braced by V-struts, welded steel-tube fuselage under fabric, tailwheel. Span 35 ft 3 in, length 22 ft 5 in.

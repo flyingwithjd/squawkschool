@@ -1,18 +1,18 @@
-import { exportJSON } from "./core/store.js?v=89951ae3a1";
-import { h, download } from "./core/util.js?v=89951ae3a1";
-import { notebook } from "./views/notebook.js?v=89951ae3a1";
-import { initStudyHelp } from "./views/studyhelp.js?v=89951ae3a1";
-import { whenUnlocked } from "./gate.js?v=89951ae3a1";
-import { initPopovers } from "./core/rich.js?v=89951ae3a1";
-import { destroyAll } from "./viz/index.js?v=89951ae3a1";
-import * as pages from "./views/pages.js?v=89951ae3a1";
-import { lessonView } from "./views/lesson.js?v=89951ae3a1";
-import { figures } from "./views/figview.js?v=89951ae3a1";
-import { acs } from "./views/acs.js?v=89951ae3a1";
-import { accidents } from "./views/accidents.js?v=89951ae3a1";
-import { ktest } from "./views/ktest.js?v=89951ae3a1";
-import { procedures } from "./views/procedures.js?v=89951ae3a1";
-import { beginVisit, initNavigation } from "./core/navigation.js?v=89951ae3a1";
+import { exportJSON } from "./core/store.js?v=47afdaca80";
+import { h, download } from "./core/util.js?v=47afdaca80";
+import { notebook } from "./views/notebook.js?v=47afdaca80";
+import { initStudyHelp } from "./views/studyhelp.js?v=47afdaca80";
+import { whenUnlocked } from "./gate.js?v=47afdaca80";
+import { initPopovers } from "./core/rich.js?v=47afdaca80";
+import { destroyAll } from "./viz/index.js?v=47afdaca80";
+import * as pages from "./views/pages.js?v=47afdaca80";
+import { lessonView } from "./views/lesson.js?v=47afdaca80";
+import { figures } from "./views/figview.js?v=47afdaca80";
+import { acs } from "./views/acs.js?v=47afdaca80";
+import { accidents } from "./views/accidents.js?v=47afdaca80";
+import { ktest } from "./views/ktest.js?v=47afdaca80";
+import { procedures } from "./views/procedures.js?v=47afdaca80";
+import { beginVisit, initNavigation } from "./core/navigation.js?v=47afdaca80";
 const main = document.getElementById("main");
 const VIZ_HOST = ".viz, .figv, .hero172";
 function blockVizSelect(e) { if (e.target && e.target.closest && e.target.closest(VIZ_HOST)) e.preventDefault(); }
@@ -32,8 +32,8 @@ function activity(load, param) {
   return () => { closed = true; dispose?.(); };
 }
 const routes = [
-  [/^#\/flight\/cockpit(?:\/(setup|mags))?$/,m => activity(import("./views/cockpit.js?v=89951ae3a1").then(m => m.mountCockpit), m[1]),"flight"],
-  [/^#\/flight(?:\/([0-5]))?$/, m => activity(import("./views/flight.js?v=89951ae3a1").then(m => m.flightLab), m[1]), "flight"],
+  [/^#\/flight\/cockpit(?:\/(setup|mags))?$/,m => activity(import("./views/cockpit.js?v=47afdaca80").then(m => m.mountCockpit), m[1]),"flight"],
+  [/^#\/flight(?:\/([0-5]))?$/, m => activity(import("./views/flight.js?v=47afdaca80").then(m => m.flightLab), m[1]), "flight"],
   [/^#?\/?$/, () => pages.home(main), "home"],
   [/^#\/notebook$/, () => notebook(main), "course"],
   [/^#\/course$/, () => pages.course(main), "course"],
@@ -52,7 +52,7 @@ const routes = [
   [/^#\/map$/, () => pages.map(main), "map"],
   [/^#\/guide(?:\/([\w-]+)(?:\/(practice))?)?$/, m => pages.guide(main, m[1], m[2]), "tools"],
   [/^#\/tools$/, () => pages.tools(main), "tools"],
-  [/^#\/procedures(?:\/([\w-]+))?$/, (m) => procedures(main, m[1]), "tools"],
+  [/^#\/procedures(?:\/([\w-]+)(?:\/([\w-]+))?)?$/, (m) => procedures(main, m[1], m[2]), "tools"],
   [/^#\/(?:check\/s[1-4]\/)?oral(?:\/[\w.-]+)?$/, () => {
     history.replaceState(history.state, "", "#/acs");
     main.dataset.page = "acs";

@@ -2448,57 +2448,11 @@ input,select,textarea,progress{accent-color:var(--acc)}
 .viz .corner{opacity:1;color:#a4b4c6;letter-spacing:.125em}
 .viz .stage:not(.has3d){background-color:#101924}
 .viz .ctrl-lab,.viz .slider label{color:#aabacd}
-.sf-walkflow .sf-sw{position:relative}
-.viz .sf-sw .zoom-back{width:max-content;white-space:nowrap;letter-spacing:.02em}
-.viz .sf-sw .zoom-back:not(.show){visibility:hidden}
 .viz .sf-panel{background-color:#0d1621;border-color:#304155}
 .sf-panel .sf-body{fill:#192838;stroke:#9baec5}
 .sf-panel .sf-lab{fill:#ccdae8}
 .sf-panel .sf-c.on .sf-body{fill:#523716}
 .sf-panel .sf-c:focus-visible .sf-body{stroke:#fff}
-.sf-walkflow .sf-panel{
-  background-image:linear-gradient(#819ec510 1px,transparent 1px),linear-gradient(90deg,#819ec510 1px,transparent 1px),radial-gradient(ellipse at 50% 34%,#1e3147,transparent 72%);
-  background-size:7.14% 10%,7.14% 10%,cover;
-  background-position:50% 50%;
-}
-.sf-walkflow .sf-ring{fill:none;stroke:none}
-.sf-walkflow .sf-pin{fill:#b7cbe0}
-.sf-walkflow .sf-pointer{stroke:#b7cbe0;stroke-width:.8}
-.sf-walkflow .sf-num{font:700 10px var(--mono)}
-.sf-walkflow .sf-body{fill:#0d1927;stroke:#99afc8;stroke-width:1}
-.sf-walkflow .sf-lab{font:550 10px var(--sans);letter-spacing:0;fill:#d5e2f2}
-.sf-walkflow .sf-c.on .sf-body{fill:#182537;stroke:var(--gold);stroke-width:1.4}
-.sf-walkflow .sf-c.on :is(.sf-num,.sf-pin,.sf-lab){fill:var(--gold)}
-.sf-walkflow .sf-c.on .sf-ring{stroke:var(--gold);stroke-opacity:.6}
-.sf-walkflow .sf-c.on .sf-pointer{stroke:var(--gold)}
-.sf-walkflow .nonum .sf-body{fill:#16273d}
-.sf-walkflow .sf-dot{visibility:hidden}
-.sf-walkflow .nonum .sf-dot{visibility:visible;fill:#b7cbe0}
-.sf-walkflow .nonum .on .sf-dot{fill:var(--gold)}
-@media (hover:hover){
-  .sf-walkflow .sf-c:hover :is(.sf-body,.sf-ring,.sf-pointer){stroke:var(--ink);stroke-opacity:1}
-  .sf-walkflow .sf-c:hover .sf-body{stroke-width:1.4}
-  .sf-walkflow .sf-c:hover :is(.sf-num,.sf-pin,.sf-lab,.sf-dot){fill:var(--ink)}
-}
-.sf-walkflow .sf-c:focus-visible .sf-ring{stroke:var(--ink);stroke-width:1.5}
-.sf-walkflow .sf-ph.cur{background:#382a17}
-.sf-walkflow .sf-ph.cur .sf-pn{color:#ffcc7e}
-.sf-walkflow .sf-pc{color:#9cacc1}
-.viz.sf-walkflow { container-type:inline-size; }
-.sf-walkflow .sf-wrap { max-width:982px; margin-inline:auto; }
-.sf-walkflow .sf-measure { position:absolute; inset:0 auto auto 0; display:grid; visibility:hidden; pointer-events:none }
-.sf-walkflow .sf-measure .sf-card { grid-area:1 / 1; }
-@container(min-width:670px){
-  .sf-walkflow .sf-wrap{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(258px,1fr);grid-template-rows:auto 1fr auto;gap:14px 20px;padding-block:16px}
-  .sf-walkflow .sf-phases{grid-column:1/-1}
-  .sf-walkflow .sf-sw{grid-row:2/4;align-self:center}
-  .sf-walkflow .sf-card{border:0;padding-top:8px;gap:12px}
-  .sf-walkflow .sf-item{font-size:21px}
-  .sf-walkflow .sf-chk,.sf-walkflow .sf-why{font-size:15px;line-height:1.5}
-  .sf-walkflow .sf-phases .sf-ph{padding:7px 10px;flex-direction:row;align-items:center;justify-content:space-between;gap:5px}
-  .sf-walkflow .sf-phases .sf-pn{font-size:14px}
-  .sf-walkflow .sf-phases .sf-pc{font-size:11px}
-}
 /* Decision drills use the same high-contrast controls as the instrument panels. */
 .mn-det h4{font:600 clamp(17px,2vw,22px)/1.4 var(--sans);margin:8px 0 0}
 .mn-det .label{color:var(--ink2);letter-spacing:.09em}
@@ -2516,8 +2470,6 @@ input,select,textarea,progress{accent-color:var(--acc)}
   .viz .ctrl .slider label{white-space:normal;line-height:1.35}
   .viz:where(:not(.wb-lab)) .ctrl .slider input[type=range]{grid-row:2;grid-column:1/-1;width:100%;min-width:0;margin:0;min-height:40px}
   .viz:where(:not(.wb-lab)) .ctrl .slider output{grid-row:1;grid-column:2;min-width:0}
-  .sf-walkflow .sf-num{font-size:12px}
-  .sf-walkflow .sf-lab{font-size:12px}
   .sf-phases .sf-pn,.sf-phases .sf-pc{white-space:normal}
   .sf-phases .sf-pc{letter-spacing:0;margin-top:auto}
   .sf-phases{gap:4px}
@@ -2528,8 +2480,6 @@ input,select,textarea,progress{accent-color:var(--acc)}
   .viz.tw .ctrl .chip{white-space:normal;font-size:13px;line-height:1.2;padding-inline:2px;text-align:center}
   .sf-phases .sf-ph,.sf-phases.n5 .sf-ph{padding-inline:3px}
   .sf-phases .sf-pc,.sf-phases.n5 .sf-pc{font-size:10px}
-  .sf-walkflow .sf-pc{display:none}
-  .sf-walkflow .sf-ph{text-align:center;padding-block:8px}
 }
 
 /* Fixed-size rows need a minimum drawing area even on a short phone. */
@@ -2716,9 +2666,8 @@ html:has(.study-help[open]) { overflow: hidden; }
 .sf-deck .sf-practicing .sf-panel .sf-c{cursor:pointer}
 .sf-deck .sf-practicing .sf-sw button[aria-pressed=true]{color:var(--ink);background:#2a3c50;border-color:#849bb2;box-shadow:none}
 .sf-deck .sf-guided .sf-panel .sf-c.selected:active .sf-body{cursor:grabbing}
-/* A tap or a horizontal drag works the panel. Only a yoke sweep needs
-   both axes immediately. Vertical swipes elsewhere still scroll the lesson. */
-.sf-deck .sf-guided .sf-panel .sf-c.selected[data-id=yoke] .sf-body{touch-action:none}
+/* Only a selected yoke or flap lever captures a vertical gesture. */
+.sf-deck .sf-panel .sf-c.sf-vertical .sf-body{touch-action:none}
 .sf-deck .sf-practicing .sf-btns .btn:last-child{background:#1e2936;border:1px solid #415366;color:#e1ecf7}
 .sf-deck .sf-panel{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .sf-deck .sf-picking .sf-panel,.sf-deck .sf-picking .sf-panel .sf-c .sf-body{cursor:zoom-in}

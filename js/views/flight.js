@@ -1,8 +1,8 @@
-import { S, save } from "../core/store.js?v=89951ae3a1";
-import { newCircuit, resumeCircuit, validCircuit, circuitStops } from "../core/circuit.js?v=89951ae3a1";
-import { planFlight } from "../core/flight-plan.js?v=89951ae3a1";
-import { circuitMap, movePlane } from "./circuit-map.js?v=89951ae3a1";
-import { mountViz, destroyAll } from "../viz/index.js?v=89951ae3a1";
+import { S, save } from "../core/store.js?v=47afdaca80";
+import { newCircuit, resumeCircuit, validCircuit, circuitStops } from "../core/circuit.js?v=47afdaca80";
+import { planFlight } from "../core/flight-plan.js?v=47afdaca80";
+import { circuitMap, movePlane } from "./circuit-map.js?v=47afdaca80";
+import { mountViz, destroyAll } from "../viz/index.js?v=47afdaca80";
 
 const letters = "ABC";
 const sections = [["Brief",0],["Preflight",3],["Taxi",5],["Run-up",6],["Departure",7],["Pattern",8],["Final",9],["Park",10]];

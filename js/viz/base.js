@@ -1,7 +1,7 @@
 // Shared building blocks for every visualization: frame, corner labels, caption, sliders, chips,
 // and the signature "point of light" line draw (a bright head with a glowing tail lays the line down).
-import { inputField } from "./input-state.js?v=89951ae3a1";
-import { h, s, esc, ease, reduced, clamp } from "../core/util.js?v=89951ae3a1";
+import { inputField } from "./input-state.js?v=47afdaca80";
+import { h, s, esc, ease, reduced, clamp } from "../core/util.js?v=47afdaca80";
 export const ACC = "#ffad42", INK = "#F2F1EC";
 export const FAINT = "rgba(184,207,230,.29)", FAINT2 = "rgba(201,220,241,.57)";
 

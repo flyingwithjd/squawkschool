@@ -5,18 +5,38 @@ import {diagramTest} from "./viz-driver.mjs";
 
 await diagramTest(async({p,open,press,width})=>{
   const routes = [["gl1/insts",8],["gl2/gyro",6],["fl11/cp",8]];
-  if(width<=600) routes.push(["gl1/walk",5]);
+  if(width<=600){
+    const walk=await open("gl1/walk",".cl-walk");
+    const toggle=walk.locator(".cl-map-button"), labels=walk.locator(".cl-stop span");
+    for(let i=0;i<8;i++){
+      await press(toggle);
+      assert.equal(await labels.count(),8);
+      const label=labels.nth(i);
+      const size=await label.evaluate(t=>parseFloat(getComputedStyle(t).fontSize));
+      assert.ok(size>=11,"station label is readable");
+      const button=walk.locator(".cl-stop").nth(i);
+      if(i===0){
+        await button.press("Escape");
+        assert.equal(await toggle.getAttribute("aria-pressed"),"false");
+        assert.ok(await toggle.evaluate(node=>document.activeElement===node));
+        await press(toggle);
+      }
+      await press(button);
+      assert.equal(await toggle.getAttribute("aria-pressed"),"false");
+      assert.equal(await walk.locator(".cl-part").isVisible(),true);
+      assert.equal(await button.getAttribute("aria-pressed"),"true");
+    }
+  }
   for (const [page,count] of routes) {
-    const walk = page==="gl1/walk";
-    const root = await open(page,walk?".viz.sf-walkflow":".viz.instp");
-    const buttons = root.locator(walk?".sf-zoom .chip":"button.ip-cell");
+    const root = await open(page,".viz.instp");
+    const buttons = root.locator("button.ip-cell");
     const back = root.locator(".zoom-back");
     assert.equal(await buttons.count(),count,page);
     assert.ok(!await back.evaluate(b=>b.classList.contains("show")));
     const panel = root.locator(".stage");
     const height = async()=>(await panel.boundingBox()).height;
     const fullHeight = await height();
-    if(!walk) {
+    {
       const ordered = await buttons.evaluateAll(a=>a.slice(0,6).map(el=>{
         const b=el.getBoundingClientRect();
         return [el.dataset.v,b.x,b.y];
@@ -31,7 +51,6 @@ await diagramTest(async({p,open,press,width})=>{
       const btn = buttons.nth(i);
       await press(btn);
       await back.waitFor({state:"visible"});
-      if (walk && process.env.MOTION) await p.waitForTimeout(750);
       const metrics=await panel.evaluate(el=>{
         const r = el.getBoundingClientRect(), issues=[];
         let visible=0;
@@ -51,16 +70,15 @@ await diagramTest(async({p,open,press,width})=>{
       assert.ok(metrics.visible>0,page+" "+i+" has no readable text");
       assert.deepEqual(metrics.issues,[],page+" "+i+" "+metrics.issues.join(", "));
       assert.ok(Math.abs((await height())-fullHeight)<2,page+" panel shifted on zoom "+i);
-      if(!walk) {
+      {
         assert.equal(await btn.getAttribute("aria-pressed"),"true");
         assert.equal(await root.locator(".ip-cell:visible").count(),1);
       }
       if(i%2===0)await press(btn);
       else await press(back);
-      if (walk && process.env.MOTION) await p.waitForTimeout(750);
       assert.ok(!await back.evaluate(b=>b.classList.contains("show")));
     }
-    if(!walk) {
+    {
       await press(buttons.first());
       await press(root.getByRole("button",{name:"Previous gauge"}));
       assert.equal(await buttons.last().getAttribute("aria-pressed"),"true");

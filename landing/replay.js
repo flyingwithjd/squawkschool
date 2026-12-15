@@ -10,6 +10,11 @@ const LandingReplay=(()=>{
   // A rear three-quarter angle keeps the runway and side profile in view.
   const defaultView={az:54,el:5.5}
   const legs={left:'Left main',right:'Right main',nose:'Nosewheel'}
+  const initialView=e=>e?.side<0?{az:180-defaultView.az,el:defaultView.el}:defaultView
+  const gearNames={left:'gearLeft',right:'gearRight',nose:'gearNose'}
+  const sideName=edge=>edge.side<0?'Left':'Right'
+  const distanceOut=ft=>ft<1/12?'under 1 in':ft<1?Math.round(ft*12)+' in':ft.toFixed(1)+' ft'
+  const margin=(p,edge)=>(Landing.tire(p,edge.key).x-edge.edge)*edge.side
   function record(history,f) {
     const last=history.at(-1)
     if(last && !f.ended && f.time-last.time<1/40-1e-6 && last.hits===f.touches.length &&
@@ -51,6 +56,22 @@ const LandingReplay=(()=>{
     s+=Landing.runway.aim-env.aim
     const m=Math.tan(3*D)
     return s<600 ? (850-s)*m : m*Math.max(0,1100-s)**2/1000
+  }
+  // When the problem is lateral drift, plot the tire path against the
+  // relevant edge. Going outside in the air alone is not a failed landing.
+  function edgeTrace(points,end,edge){
+    const start=points[0].time
+    const x=t=>1000*(t-start)/(end-start||1)
+    const offsets=points.map(p=>margin(p,edge))
+    const high=Math.max(1,...offsets),low=Math.min(-1,...offsets)
+    const y=v=>9+82*(high-v)/(high-low)
+    const track=points.map((p,i)=>x(p.time).toFixed(2)+','+y(offsets[i]).toFixed(2)).join(' ')
+    return '<svg class="trace" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="'+
+      legs[edge.key]+' position in gold. Above the dashed line is beyond the '+sideName(edge).toLowerCase()+' runway edge.">'+
+      '<rect width="1000" height="'+y(0)+'" fill="#fe917e17"/>'+
+      '<path d="M0 '+y(0)+'H1000" stroke="#bcd8f4" stroke-dasharray="4 5" vector-effect="non-scaling-stroke"/>'+
+      '<polyline points="'+track+'" stroke="#ffbe52" fill="none"/>'+
+      '<path d="M'+x(edge.time)+' 0v100" stroke="#ff917b" stroke-width="3"/></svg>'
   }
   function trace(points,end,env) {
     const a=points[0], b=points.at(-1)
@@ -146,6 +167,8 @@ const LandingReplay=(()=>{
     const mask=depthMask(), c=canvas.getContext('2d')
     const markings=field.markings(f.env.width,f.env.length,f.env)
     const distance=100
+    const edge=damage?null:f.excursion, home=initialView(edge)
+    const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)}
     let az,el,ca,sa,ce,se
     const wires=Object.entries(window.SkyhawkLines).map(([name,[pts,delta]])=>({
       name,pts,delta,coords:new Float32Array(pts.length),
@@ -254,7 +277,7 @@ const LandingReplay=(()=>{
     if(damage&&!defer)prepare()
     draw.prepare=prepare
     return draw
-    function draw(p,view=defaultView,time=p.time){
+    function draw(p,view=home,time=p.time){
       const w=canvas.clientWidth,h=canvas.clientHeight
       if(!w||!h)return
       if(az!==view.az||el!==view.el)aim(view)
@@ -266,10 +289,20 @@ const LandingReplay=(()=>{
       const active=elapsed>0
       const wide=damage?.kind==='breakup', strike=damage?.kind==='wing'
       const q=clamp(elapsed/1.45,0,1),ease=q*q*(3-2*q)
-      if(damage){
-        const lift=reduced?0:(f.departure?16:wide?23:strike?15:9)*ease
-        const elevation=el+lift*clamp((82-el)/60,0,1)
+      // Orbit from the normal overview to the outside of the offending
+      // wheel. Absolute replay time makes scrubbing reversible. Keep the
+      // expensive full-clip bounds cached while the close-up moves.
+      const focus=edge && view.wheel!==false ?
+        smooth((time-edge.time+1.9)/1.45):0
+      if(edge || damage){
+        const lift=!damage || reduced?0:(f.departure?16:wide?23:strike?15:9)*ease
+        const elevation=clamp(el+lift*clamp((82-el)/60,0,1)+focus*(27-defaultView.el),1.5,82)
         ce=Math.cos(elevation*D);se=Math.sin(elevation*D)
+        if(edge){
+          const aimAt=90-edge.side*(edge.key==='nose'?34:22)
+          const yaw=az+focus*(aimAt-home.az)
+          ca=Math.cos(yaw*D);sa=Math.sin(yaw*D)
+        }
       }
       const transform=attitude(p)
       let surface=p
@@ -283,7 +316,7 @@ const LandingReplay=(()=>{
       // Frame the primary wreck, not each fragment. Lock the post-impact
       // zoom even if a wheel rolls far behind the camera.
       let scale=normal*(1-ease*(f.departure ? .52 : wide ? .36 : strike ? .22 : .16))
-      const centerX=(xmin+xmax)/2*(1-ease)+ease*4*ca
+      let centerX=(xmin+xmax)/2*(1-ease)+ease*4*ca
       let centerY=(ymin+ymax)/2*(1-ease)+ease*(2*ce-4*sa*se)
       // Keep the attached tail in the shot when a collapsed nose lifts it.
       if(active && !wide){
@@ -299,6 +332,29 @@ const LandingReplay=(()=>{
         scale=Math.min(scale,w*.46/half,h*.8/(bottom-top))
         centerY=clamp(centerY,bottom-h*.40/scale,top+h*.40/scale)
       }
+      const wheel=edge && time>=edge.time-3.6 ? Landing.tire(p,edge.key) : null
+      let pin,border
+      if(wheel){
+        pin=[];border=[]
+        const dx=wheel.s-p.s
+        const ground=Landing.surfaceHeight(f.env,wheel.s)-Landing.surfaceHeight(f.env,p.s)-p.h
+        project(dx,ground+Landing.relief(f.env,wheel.s,wheel.x),wheel.x-p.x,pin,0)
+        project(dx,ground,edge.edge-p.x,border,0)
+        if(focus){
+          // Frame the hub as it descends. Keep the runway edge in the
+          // same shot when possible, even if the touchdown is well wide.
+          const tireUp=edge.key==='nose'?Landing.wheelbase*Math.sin(D*(p.pitch-REST_PITCH)):
+            (edge.key==='left'?4.1:-4.1)*Math.sin(D*p.bank)
+          const hub=[]
+          project(dx,tireUp+.77+p[edge.key],wheel.x-p.x,hub,0)
+          const span=Math.min(32,Math.abs(wheel.x-edge.edge))
+          const zoom=Math.min(h/4.55,w/7.8,w*.65/(span+1.1),h*.53/(.5*span+1.55))
+          const shift=clamp(12/(Math.abs(wheel.x-edge.edge)||1),0,.42)
+          centerX+=focus*(hub[0]+(border[0]-pin[0])*shift-centerX)
+          centerY+=focus*(hub[1]+(border[1]-pin[1])*shift-centerY)
+          scale*=Math.pow(Math.max(.75,zoom/scale),focus)
+        }
+      }
       const left=w/2-scale*centerX
       const middle=h*.50-scale*centerY
       c.setTransform(dpr,0,0,dpr,0,0)
@@ -306,20 +362,23 @@ const LandingReplay=(()=>{
       c.translate(left,middle);c.scale(scale,scale)
       c.lineCap='round'
       pavement(c,surface,f.env,scale,project,markings,active,f.treeHit?.tree,f.snag?.hit,f.rockHit,time,reduced,surface.h+4+distance*se,brushed)
+      if(wheel)edgeGuide(c,p,f.env,edge,scale,project,smooth((time-edge.time+3.6)/.55))
       if(active)wreck.shadows(c,elapsed,scale)
       const outline=new Path2D()
       mask.build(transform,outline,active?wreck.meshes:undefined)
       const pens=[new Path2D(),new Path2D(),new Path2D(),new Path2D()]
       // Keep the far tire legible through the wireframe during a bank.
       const hiddenTires=new Path2D()
-      let motorPen
+      let motorPen, wheelPen
       for(const {name,pts,gold,coords:v,culled} of active?wreck.parts:wires){
         if(culled)continue
         const gear=name.startsWith('gear')
         for(let i=0;i<v.length;i+=6){
           const behind=mask.hidden((v[i]+v[i+3])/2,(v[i+1]+v[i+4])/2,(v[i+2]+v[i+5])/2)
           const tire=gear && !active && Math.max(pts[i+1],pts[i+4])<1650
-          const pen=name==='motor'&&!behind?(motorPen??=new Path2D()):behind && tire ? hiddenTires : pens[(gold?1:0)+(behind?0:2)]
+          const pen=wheel && name===gearNames[edge.key] ? (wheelPen??=new Path2D()) :
+            name==='motor'&&!behind ? (motorPen??=new Path2D()) :
+            behind && tire ? hiddenTires : pens[(gold?1:0)+(behind?0:2)]
           pen.moveTo(v[i],v[i+1]);pen.lineTo(v[i+3],v[i+4])
         }
       }
@@ -331,7 +390,8 @@ const LandingReplay=(()=>{
       ink(hiddenTires,'#bbd6f595',.95)
       ink(pens[2],'#c5daf1c0',.95)
       ink(outline,'#d2e5fbce',1.12)
-      ink(pens[3],'#ffcd62',1.32)
+      ink(pens[3],wheel?'#c6ddf28c':'#ffcd62',1.32)
+      if(wheelPen)ink(wheelPen,'#ffcf65',w<450?1.25:1.6)
       if(motorPen)ink(motorPen,'#a0d3dc',.72)
       if(f.lightningHit && !reduced && !active && time>=f.lightningHit.time && time-f.lightningHit.time<.46){
         const tip=[]
@@ -344,8 +404,22 @@ const LandingReplay=(()=>{
         wreck.sparks(c,elapsed,scale)
         return surface
       }
+      if(wheel && time>=edge.time-1e-6){
+        // The dot is exactly the coordinate that ended the flight.
+        const ring=new Path2D()
+        ring.moveTo(border[0],border[1]);ring.lineTo(pin[0],pin[1])
+        ink(ring,'#0b1421',4);ink(ring,'#ff997d',2)
+        for(const [pos,r,color] of [[border,3,'#c8e4fc'],[pin,4.2,'#ff9c7d']]){
+          c.beginPath();c.arc(pos[0],pos[1],r/scale,0,Math.PI*2)
+          c.fillStyle=color;c.fill()
+          c.strokeStyle='#101925';c.lineWidth=1.45/scale;c.stroke()
+        }
+        c.beginPath();c.arc(pin[0],pin[1],8/scale,0,Math.PI*2)
+        c.strokeStyle='#ffb694';c.lineWidth=1.4/scale;c.stroke()
+      }
       const pos=[], cy=Math.cos(p.yaw*D), sy=Math.sin(p.yaw*D)
       for(const key of ['left','right','nose']){
+        if(wheel && key===edge.key)continue
         const hit=f.touches.some(e=>e.key===key && Math.abs(p.time-e.time)<.16)
         if(!hit&&!p[key])continue
         const x=key==='nose'?65/12:0,z=key==='left'?-4.1:key==='right'?4.1:0
@@ -356,6 +430,37 @@ const LandingReplay=(()=>{
         c.fillStyle=hit?'#fff4c5':'#ffc257';c.fill()
       }
     }
+  }
+
+  // A continuous survey line makes the actual boundary unambiguous on
+  // both pavement and turf. Hatching stays fixed to the outside shoulder.
+  function edgeGuide(c,p,env,edge,scale,project,opacity){
+    const from=Math.max(0,p.s-42),to=Math.min(env.length,p.s+46)
+    if(from>=to)return
+    const level=Landing.surfaceHeight(env,p.s)+p.h
+    const vertex=(s,out)=>{
+      const [u,v,d]=project(s-p.s,Landing.surfaceHeight(env,s)-level,edge.edge-p.x+edge.side*out)
+      if(d<.1)return false
+      c.lineTo(u/d,v/d)
+      return true
+    }
+    c.save()
+    c.globalAlpha=opacity
+    c.beginPath()
+    if(vertex(from,0)&&vertex(to,0)&&vertex(to,28)&&vertex(from,28)){
+      c.closePath()
+      c.fillStyle='#ed806221';c.fill()
+      c.beginPath()
+      for(let s=Math.ceil(from/1.6)*1.6;s<to-.52;s+=1.6){
+        const [u,v,d]=project(s-p.s,Landing.surfaceHeight(env,s)-level,edge.edge-p.x+edge.side*.10)
+        c.moveTo(u/d,v/d);vertex(s+.52,.62)
+      }
+      c.strokeStyle='#feaa8770';c.lineWidth=1/scale;c.stroke()
+      c.beginPath();vertex(from,0);vertex(to,0)
+      c.strokeStyle='#081322';c.lineWidth=4/scale;c.stroke()
+      c.strokeStyle='#b8dfff';c.lineWidth=1.9/scale;c.stroke()
+    }
+    c.restore()
   }
 
   function pavement(c,p,env,scale,project,markings,damaged,hitTree,hitHole,rockHit,time,reduced,eyeHeight,brushed) {
@@ -630,32 +735,42 @@ const LandingReplay=(()=>{
     const from=Math.min(f.time-15,(f.impacts[0]?.time??f.time)-6)
     const points=history.filter(p=>p.time>=from-1e-6)
     const start=points[0].time,end=f.time+(damage?.duration||0)
-    const marks=events(f,history).filter(e=>e.time>=start)
+    const edge=damage?null:f.excursion
+    const marks=edge?[]:events(f,history).filter(e=>e.time>=start)
+    if(edge){
+      const first=f.impacts[0]?.time
+      if(first!=null && first<edge.time-.01)marks.push({label:'Touchdown',time:first})
+      marks.push({label:'Off runway',time:edge.time})
+    }
     let speed=1
     container.innerHTML='<div class="film"><canvas tabindex="0" aria-label="Landing replay. Drag or use the arrow keys to rotate. Press Home to reset the view."></canvas>'+
       '<div class="flightTag"></div><span class="clock"></span>'+
+      (edge?'<span class="edgeStation" aria-hidden="true" hidden>'+Math.round(Math.abs(edge.s)).toLocaleString('en-US')+(edge.s<0?' ft short':' ft down')+'</span>':'')+
       '<button type="button" class="resetView" hidden><svg aria-hidden="true"><use href="#retry"/></svg>Reset view</button>'+
       '<span class="orbitHint" aria-hidden="true">Drag to rotate</span></div>'+
       '<div class="numbers"></div>'+
       '<div class="transport"><button class="play" aria-keyshortcuts="Space" title="Play or pause (Space)"><svg aria-hidden="true"><use href="#play"/></svg></button>'+
-      '<div class="seek">'+trace(points,end,f.env)+'<i></i><input type="range" aria-label="Replay time" min="'+start+'" max="'+end+'" step="any"></div>'+
+      '<div class="seek">'+(edge?edgeTrace(points,end,edge):trace(points,end,f.env))+'<i></i><input type="range" aria-label="Replay time" min="'+start+'" max="'+end+'" step="any"></div>'+
       '<button class="rate" title="Playback speed">'+speed+'×</button></div>'+
-      '<div class="legend"><span>Your height</span><span>Reference glide</span><b></b></div>'+
+      '<div class="legend"><span>'+(edge?legs[edge.key]:'Your height')+'</span><span>'+(edge?sideName(edge)+' edge':'Reference glide')+'</span><b></b></div>'+
       '<div class="jumps" role="group" aria-label="Jump to an event"></div>'
     const el=s=>container.querySelector(s)
     const canvas=el('canvas'), slider=el('input'), play=el('.play'), rate=el('.rate')
     let preparing=!!damage
     const draw=renderer(canvas,f,points,damage,onCrash,preparing)
     const resetView=el('.resetView')
-    const view={...defaultView}
-    const focus=f.lightningHit?.time ?? (f.treeHit||f.rockHit||f.departure||f.snag?f.time:f.impacts[0]?.time??end)
-    let time=Math.max(start,focus-3.5)
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+    const home=initialView(edge)
+    const view={...home,wheel:!!edge}
+    const focus=edge?.time ?? f.lightningHit?.time ?? (f.treeHit||f.rockHit||f.departure||f.snag?f.time:f.impacts[0]?.time??end)
+    const leadIn=Math.max(start,focus-3.5)
+    let time=edge && reduced?edge.time:leadIn
     let playing=false,previous,frame,previousStats
     let drag,orbitFrame
     function rotate(az,el){
       view.az=(az%360+360)%360
       view.el=clamp(el,1.5,82)
-      resetView.hidden=view.az===defaultView.az && view.el===defaultView.el
+      resetView.hidden=view.az===home.az && view.el===home.el
       // During playback the regular tick will draw the new angle. When
       // paused, coalesce pointer updates without touching the playhead.
       if(!playing && orbitFrame==null)orbitFrame=requestAnimationFrame(()=>{
@@ -680,9 +795,10 @@ const LandingReplay=(()=>{
       drag=null
       canvas.classList.remove('dragging')
     }
+    function resetAngle(){rotate(home.az,home.el)}
     resetView.onclick=()=>{
       canvas.focus({preventScroll:true})
-      rotate(defaultView.az,defaultView.el)
+      resetAngle()
     }
     canvas.onkeydown=e=>{
       if(e.altKey||e.ctrlKey||e.metaKey)return
@@ -691,15 +807,53 @@ const LandingReplay=(()=>{
         case 'ArrowRight': rotate(view.az+10,view.el);break
         case 'ArrowUp': rotate(view.az,view.el+5);break
         case 'ArrowDown': rotate(view.az,view.el-5);break
-        case 'Home': rotate(defaultView.az,defaultView.el);break
+        case 'Home': resetAngle();break
         default:return
       }
       e.preventDefault()
     }
+    let angleButton
+    function setLens(wheel){
+      view.wheel=wheel
+      angleButton.textContent=wheel?'Full aircraft':'Wheel view'
+      if(wheel)resetAngle()
+    }
+    if(edge){
+      angleButton=document.createElement('button')
+      angleButton.className='lens'
+      angleButton.textContent='Full aircraft'
+      angleButton.onclick=()=>{
+        setLens(!view.wheel)
+        if(view.wheel && time<edge.time-1.9){
+          time=edge.time
+          pause()
+        }
+        render()
+      }
+      const replay=document.createElement('button')
+      replay.textContent='Replay edge'
+      replay.className='impact'
+      replay.onclick=()=>{
+        pause()
+        time=leadIn
+        setLens(true)
+        render()
+        toggle()
+      }
+      el('.jumps').append(replay,angleButton)
+      canvas.setAttribute('aria-label',legs[edge.key]+' '+(edge.touchdown?'touched down':'crossed')+' '+distanceOut(edge.outside)+' beyond the '+sideName(edge).toLowerCase()+' edge. Drag or use the arrow keys to rotate. Press Home to reset the view.')
+    }
     const jumps=marks.map(m=>{
       const button=document.createElement('button')
       button.textContent=m.label
-      button.onclick=()=>{time=m.time;pause();render()}
+      button.onclick=()=>{
+        time=m.time
+        pause()
+        if(edge && m.time===edge.time){
+          setLens(true)
+        }
+        render()
+      }
       el('.jumps').append(button)
       return button
     })
@@ -722,7 +876,13 @@ const LandingReplay=(()=>{
       jumps.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===current)))
       const m=marks[current], at=m && time-m.time<.6
       const strike=f.lightningHit && time>=f.lightningHit.time
-      el('.flightTag').textContent=impacted?(preparing?'Preparing impact…':damage.label):strike?(time-f.lightningHit.time<.46?'Lightning strike':'Wing damage'):at?m.label:p.stall?'Stall':p.bounces && p.clearance>.05?'Bounce':p.hits?'Rollout':p.idle?'Idle':'Final'
+      const atEdge=edge && time>=edge.time-1e-6
+      if(edge)el('.edgeStation').hidden=!atEdge
+      el('.flightTag').textContent=atEdge?legs[edge.key]+' · Out':
+        edge && time>edge.time-3.6?legs[edge.key]:
+        impacted?(preparing?'Preparing impact…':damage.label):
+        strike?(time-f.lightningHit.time<.46?'Lightning strike':'Wing damage'):
+        at?m.label:p.stall?'Stall':p.bounces && p.clearance>.05?'Bounce':p.hits?'Rollout':p.idle?'Idle':'Final'
       const wreck=draw(p,view,time)
       const contact=f.touches.find(k=>Math.abs(time-k.time)<.004)
       const vs=impacted && f.contact?.time===damage.time?-f.contact.sink:contact?-contact.sink:p.vs
@@ -736,8 +896,11 @@ const LandingReplay=(()=>{
       if(previousStats!==stats){el('.numbers').innerHTML=stats;previousStats=stats}
       el('.clock').textContent=(time-start).toFixed(1)+' / '+(end-start).toFixed(1)+' s'
       const error=p.clearance-reference(p.s,f.env)
-      el('.legend b').textContent=impacted?(f.departure?'From the edge':'At impact'):Math.abs(error)<.05?'On profile':Math.abs(error).toFixed(1)+' ft '+(error>=0?'above':'below')
-      el('.seek i').style.left=(100*(time-start)/(end-start))+'%'
+      if(edge){
+        const d=margin(p,edge)
+        el('.legend b').textContent=distanceOut(Math.abs(d))+(d>0?' outside':' inside')
+      }else el('.legend b').textContent=impacted?(f.departure?'From the edge':'At impact'):Math.abs(error)<.05?'On profile':Math.abs(error).toFixed(1)+' ft '+(error>=0?'above':'below')
+      el('.seek i').style.left=(100*(time-start)/(end-start||1))+'%'
       slider.value=String(time)
       slider.setAttribute('aria-valuetext',(time-start).toFixed(1)+' seconds')
     }
@@ -763,7 +926,7 @@ const LandingReplay=(()=>{
     }
     function toggle(){
       if(playing)return pause()
-      if(time>=end)time=start
+      if(time>=end)time=edge?leadIn:start
       previous=null;playing=true;playback('Pause','pause-icon');frame=requestAnimationFrame(tick)
     }
     slider.oninput=()=>{
@@ -783,13 +946,13 @@ const LandingReplay=(()=>{
     const resize=new ResizeObserver(render)
     resize.observe(canvas)
     render()
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)toggle()
+    if(!reduced)toggle()
     else pause()
     const dispose=()=>{cancel?.();pause();resize.disconnect();cancelAnimationFrame(orbitFrame)}
     dispose.pause=pause
     dispose.toggle=toggle
     return dispose
   }
-  return {record,open,reference,events,sample,renderer}
+  return {record,open,reference,events,sample,renderer,distanceOut}
 })()
 if(typeof module!=='undefined')module.exports=LandingReplay

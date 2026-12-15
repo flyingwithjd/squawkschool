@@ -1,10 +1,10 @@
 // Reuse Flight Lab's renderer. The target layer lives on the panel plane,
 // with native keyboard and touch controls for checks away from the panel.
-import {createDeck} from "./cockpit-scene.js?v=89951ae3a1";
-import {panelState,panelTargets,practiceState} from "./flow-panel.js?v=89951ae3a1";
-import {practiceControls} from "./practice-controls.js?v=89951ae3a1";
-import {readings} from "../core/skyhawk.js?v=89951ae3a1";
-import {s,h} from "../core/util.js?v=89951ae3a1";
+import {createDeck} from "./cockpit-scene.js?v=47afdaca80";
+import {panelState,panelTargets,practiceState} from "./flow-panel.js?v=47afdaca80";
+import {practiceControls} from "./practice-controls.js?v=47afdaca80";
+import {readings} from "../core/skyhawk.js?v=47afdaca80";
+import {s,h} from "../core/util.js?v=47afdaca80";
 
 const areas={
   all:["Full panel",750,263,1560,765],
@@ -87,8 +87,13 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
     }
   });
   function markSelected(){
-    const ids=mode==="learn"?practice.ids():[];
-    for(const el of sw.querySelectorAll(".sf-c"))el.classList.toggle("selected",ids.includes(el.dataset.id));
+    const ids=practice.ids();
+    for(const el of sw.querySelectorAll(".sf-c")){
+      const id=el.dataset.id, active=ids.includes(id);
+      el.classList.toggle("selected",mode==="learn" && active);
+      // In a recall drill only an explicitly selected lever consumes a swipe.
+      el.classList.toggle("sf-vertical",active && (id==="flp"||id==="yoke"));
+    }
   }
   function bank(id){
     if(mode==="learn"&&!glass){
@@ -262,7 +267,7 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
       if(ignoreClick||Math.hypot(dx,dy)<6)return;
       // A vertical finger swipe should never change a setting on its way
       // past the cockpit. Mouse and pen retain full lever and rotary drags.
-      if(e.pointerType==="touch" && !(gesture.id==="yoke" && nodes.yoke?.classList.contains("selected")) &&
+      if(e.pointerType==="touch" && !nodes[gesture.id]?.classList.contains("sf-vertical") &&
          Math.abs(dy)>Math.abs(dx)) {
         ignoreClick=true;
         return;

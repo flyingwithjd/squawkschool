@@ -15,7 +15,7 @@ const files = [
 const CSS = path.join(ROOT, "css/app.css"), HTML = path.join(ROOT, "index.html");
 const RCSS = path.join(ROOT, "radio/css/radio.css"), RHTML = path.join(ROOT, "radio/index.html");
 const LCSS = path.join(ROOT, "landing/style.css"), LHTML = path.join(ROOT, "landing/index.html");
-const extra = [RCSS, RHTML, LCSS, LHTML, path.join(ROOT, "css/activities.css"), path.join(ROOT, "css/learn.css"), path.join(ROOT, "css/flight-lab.css")].filter((f) => fs.existsSync(f));
+const extra = [RCSS, RHTML, LCSS, LHTML, path.join(ROOT, "css/activities.css"), path.join(ROOT, "css/learn.css"), path.join(ROOT, "css/flight-lab.css"), path.join(ROOT, "css/checklists.css")].filter((f) => fs.existsSync(f));
 const strip = (t) => t.replace(/\?v=[0-9a-f]+/g, "").replace(/<meta name="build" content="[^"]*">\n?/, "");
 const hash = crypto.createHash("sha1"); for (const f of [...files, CSS, HTML, ...extra]) { hash.update(path.relative(ROOT, f)); hash.update(strip(fs.readFileSync(f, "utf8"))); }
 const courses = path.join(ROOT, "landing/courses");

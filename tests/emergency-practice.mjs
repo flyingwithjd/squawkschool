@@ -64,7 +64,7 @@ try {
     await click(".cf-nav button:last-child");
     assert.match(await loc(".cf-body .label").textContent(),/Review/);
     for(const [k,route] of Object.entries(routes)) {
-      await p.goto(home+"#/procedures/"+route);
+      await p.goto(home+"#/procedures/"+route+"/drill");
       await p.waitForFunction(name=>document.querySelector(".chairfly .cf-title b")?.textContent===name,exercises[k].name);
       await loc(".cf-art").waitFor();
       for(const g of [false,true]) {

@@ -1,26 +1,26 @@
-import { visitState, goBack, readingBookmark } from "../core/navigation.js?v=89951ae3a1";
-import { upcoming, entryTarget } from "../core/study.js?v=89951ae3a1";
-import { icon } from "./study-tools.js?v=89951ae3a1";
-import { SKILLS, APPLICATIONS } from "../../data/skills.js?v=89951ae3a1";
-import { PATH } from "../../data/path.js?v=89951ae3a1";
-import { studyInfo, readinessRule, blindRule, openStudyDialog } from "./studyhelp.js?v=89951ae3a1";
-import { validCircuit, decisionCount } from "../core/circuit.js?v=89951ae3a1";
-import { drawing, horizon, rose } from "./illustrations.js?v=89951ae3a1";
-import { h, esc, pct, reviewTime, toast, download, shuffle } from "../core/util.js?v=89951ae3a1";
-import { S, save, exportJSON, importJSON, reset, saveFailed } from "../core/store.js?v=89951ae3a1";
-import { get, nextReviewAt, blindIds } from "../core/srs.js?v=89951ae3a1";
-import { STAGES, MODULES, SUBJECTS, MISSIONS } from "../../data/course.js?v=89951ae3a1";
-import { LESSONS, QUESTIONS, TOPICS, ORDER, lessonItems, secKey } from "../../data/index.js?v=89951ae3a1";
-import { allIds as allCourseIds, readingProgress, stageProgress, stats, classify, topicList, dueIds, nextDue, nextChunk, lessonDone, blindList, onlyReached } from "../core/progress.js?v=89951ae3a1";
-import { session, practiceSet } from "./quiz.js?v=89951ae3a1";
-import { nextStep, readingLink, pagesOf, pageIndex, pageIds, wrapPool } from "../core/flow.js?v=89951ae3a1";
-import { blindLesson } from "./blindlesson.js?v=89951ae3a1";
-import { G, term } from "../core/rich.js?v=89951ae3a1";
-import { T5 } from "../core/today.js?v=89951ae3a1";
-import { ktHistory, ktDay } from "../core/kthist.js?v=89951ae3a1";
-import { reachedSet, reviewSet, REVIEW_SIZE } from "../core/progress.js?v=89951ae3a1";
-import { recommendedReading, stageReading, BOOKS } from "../core/reading.js?v=89951ae3a1";
-import { mountViz } from "../viz/index.js?v=89951ae3a1";
+import { visitState, goBack, readingBookmark } from "../core/navigation.js?v=47afdaca80";
+import { upcoming, entryTarget } from "../core/study.js?v=47afdaca80";
+import { icon } from "./study-tools.js?v=47afdaca80";
+import { SKILLS, APPLICATIONS } from "../../data/skills.js?v=47afdaca80";
+import { PATH } from "../../data/path.js?v=47afdaca80";
+import { studyInfo, readinessRule, blindRule, openStudyDialog } from "./studyhelp.js?v=47afdaca80";
+import { validCircuit, decisionCount } from "../core/circuit.js?v=47afdaca80";
+import { drawing, horizon, rose } from "./illustrations.js?v=47afdaca80";
+import { h, esc, pct, reviewTime, toast, download, shuffle } from "../core/util.js?v=47afdaca80";
+import { S, save, exportJSON, importJSON, reset, saveFailed } from "../core/store.js?v=47afdaca80";
+import { get, nextReviewAt, blindIds } from "../core/srs.js?v=47afdaca80";
+import { STAGES, MODULES, SUBJECTS, MISSIONS } from "../../data/course.js?v=47afdaca80";
+import { LESSONS, QUESTIONS, TOPICS, ORDER, lessonItems, secKey } from "../../data/index.js?v=47afdaca80";
+import { allIds as allCourseIds, readingProgress, stageProgress, stats, classify, topicList, dueIds, nextDue, nextChunk, lessonDone, blindList, onlyReached } from "../core/progress.js?v=47afdaca80";
+import { session, practiceSet } from "./quiz.js?v=47afdaca80";
+import { nextStep, readingLink, pagesOf, pageIndex, pageIds, wrapPool } from "../core/flow.js?v=47afdaca80";
+import { blindLesson } from "./blindlesson.js?v=47afdaca80";
+import { G, term } from "../core/rich.js?v=47afdaca80";
+import { T5 } from "../core/today.js?v=47afdaca80";
+import { ktHistory, ktDay } from "../core/kthist.js?v=47afdaca80";
+import { reachedSet, reviewSet, REVIEW_SIZE } from "../core/progress.js?v=47afdaca80";
+import { recommendedReading, stageReading, BOOKS } from "../core/reading.js?v=47afdaca80";
+import { mountViz } from "../viz/index.js?v=47afdaca80";
 const page = (host) => { const p = h("div", { class: "page" }); host.append(p); return p; };
 const meter = (x, big) => `<div class="meter${big ? " big" : ""}"><i style="width:${x * 100}%"></i></div>`;
 const curStage = (lesson = nextStep().lid) => STAGES.find(s => s.n === (LESSONS[lesson]?.stage || 4)) || STAGES[0];
@@ -130,7 +130,7 @@ function finishHome(p){
     <div class="hero172-opening"><img src="assets/skyhawk-home.webp" alt="" fetchpriority="high"></div>
   </div>`);
   const slot=display.querySelector(".hero172-opening");
-  import("./hero172.js?v=89951ae3a1").then(m=>{if(slot.isConnected)return m.mountHero172(slot)})
+  import("./hero172.js?v=47afdaca80").then(m=>{if(slot.isConnected)return m.mountHero172(slot)})
     .catch(error=>console.warn("Using the opening Skyhawk image",error));
   const pending = upcoming();
   if (pending.length) {
@@ -159,7 +159,7 @@ function todayQueue() { const ready = blindList({ ready: true }), due = dueIds()
 // Offer situations tied to a specific page the student has actually seen.
 // Before the first relevant page, they can preview a GL1 case with a reading link.
 async function scenOfDay() {
-  const { SCEN } = await import("../../data/scenarios.js?v=89951ae3a1");
+  const { SCEN } = await import("../../data/scenarios.js?v=47afdaca80");
   const reached = reachedSet();
   const all = Object.entries(SCEN).flatMap(([l, cases]) => cases.map(s => ({ l, s, key: l + "/" + s.id })));
   const keys = all.filter(({s}) => reached.has(s.reading)).map(d => d.key);
@@ -537,11 +537,12 @@ export function tools(host) {
   </div>
   <div class="tools-group" id="tools-proc">
     <span class="label tools-head">Procedures</span>
-    <a class="tool-feat" id="proc-tile" href="#/procedures">${drawing("radar")}<span class="label">Checklists</span><h3>From walk-around to shutdown</h3><p>Every normal-procedure flow, plus emergencies, in one place.</p><span class="go btn pri arrow">Open</span></a>
+    <a class="tool-feat" id="proc-tile" href="#/procedures">${drawing("radar")}<span class="label">Checklists</span><h3>From walk-around to shutdown</h3><p>Work through a 172S checklist, inspect the airplane and flag anything that needs another look.</p><span class="go btn pri arrow">Open</span></a>
     <div class="tool-list">
-      ${row("#/procedures/walk", "Preflight walk-around", "Eight stations, cabin to left wing")}
-      ${row("#/procedures/start", "Engine start", "The start flow, from setup to after start")}
-      ${row("#/procedures/landing", "Normal landing", "Speed, flaps, mains first, gentle nose")}
+      ${row("#/procedures/walk", "Preflight walk-around", "Inspect the airplane at eight stations")}
+      ${row("#/procedures/start", "Engine start", "Try a cold or warm start")}
+      ${row("#/procedures/preland", "Before landing", "GUMPS and the written checklist")}
+      ${row("#/procedures/landing", "Normal landing", "Final, touchdown and rollout")}
     </div>
   </div>
   <div class="tools-group" id="tools-lookup">
@@ -557,7 +558,7 @@ export function tools(host) {
     </div>
   </div>${foot()}`;
 }
-export { sim, check } from "./checks.js?v=89951ae3a1";
+export { sim, check } from "./checks.js?v=47afdaca80";
 export function glossary(host, focus) { const p = page(host); const keys = Object.keys(G).sort(); const slug = (k) => k.replace(/\s+/g, "-");
   p.innerHTML = `<section class="hero"><span class="label">Glossary</span><h1>Terms, plainly</h1><p>Every underlined term in a lesson opens its definition. Airspeed symbols like V<sub>FE</sub> are explained with the dial in <a href="#/lesson/vs1">V-speeds</a>.</p></section>`;
   const inp = h("input", { type: "search", placeholder: "Search terms and definitions", "aria-label": "Search terms and definitions" }); p.append(h("div", { class: "field", style: "max-width:28rem" }, inp)); const list = h("div", { class: "mt" }); p.append(list);
@@ -640,4 +641,4 @@ export function about(host) {
     ["GSAP","Bundled library notice","./LICENSES/GSAP-NOTICE.txt"]
   ]);
 }
-export { coverage, presolo } from "./checks.js?v=89951ae3a1";
+export { coverage, presolo } from "./checks.js?v=47afdaca80";

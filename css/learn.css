@@ -2416,9 +2416,6 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.startflow .sf-reference p { max-width:74ch; margin:0 0 10px; line-height:1.6; font-size:15px }
 .viz.startflow .sf-reference .src { display:block; margin:4px 0 14px }
 .viz.startflow .ctrl-row .chip { min-height:44px }
-.viz.sf-walkflow .ctrl:has(> .ctrl-row) { padding:10px 14px }
-.sf-walkflow .sf-phases button { min-width:0; min-height:44px; cursor:pointer; font-family:inherit; text-align:left; }
-.sf-walkflow .sf-phases button:is(:hover,:focus-visible) { border-color:var(--ink) }
 .viz.startflow .sf-reminder { color:var(--ink2); }
 @container(max-width:480px) {
   .viz.sf-deck>.ctrl:has(.sf-opt:nth-child(2)) .ctrl-row:first-child { width:100%; justify-content:space-between }
@@ -2427,19 +2424,6 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   .viz.sf-deck .sf-opts:has(.sf-opt:nth-child(2)) .sf-opt { gap:4px }
   .viz.sf-deck .sf-opts:has(.sf-opt:nth-child(2)) .chip { padding-inline:clamp(5px,2.3cqw,9px) }
 }
-@media(max-width:600px) {
-  .sf-walkflow .sf-phases { display:none }
-  .viz.sf-walkflow .sf-zoom { display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px; width:100% }
-  .viz.sf-walkflow .ctrl .sf-zoom .chips { display:grid; grid-template-columns:1fr .85fr 1.05fr .95fr 1.05fr; gap:4px; width:100% }
-  .viz.sf-walkflow .ctrl .sf-zoom .chip { min-width:0; padding:4px 2px; line-height:1.18; font-size:13px }
-  .viz.sf-walkflow .sf-zoom .ctrl-lab { font-size:11px; letter-spacing:.04em; min-width:0 }
-  .viz.sf-walkflow .sf-wrap { padding:10px 10px 12px }
-}
-@container(max-width:360px) {
-  .viz.sf-walkflow .ctrl:has(> .ctrl-row) { padding-inline:9px }
-  .viz.sf-walkflow .sf-zoom .ctrl-lab { overflow:hidden; text-indent:-1000px; white-space:nowrap; width:24px; min-width:24px; height:20px; background:center/18px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' stroke='%23bbc6d6' stroke-width='1.65' fill='none'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M13 13l5 5M8 5v6M5 8h6'/%3E%3C/svg%3E") }
-}
-@container(max-width:740px) { .sf-walkflow .sf-phases .sf-pc { display:none } }
 /* Wide decks have room to place the setting directly beside the step. */
 @container(min-width:840px) {
   .viz.sf-deck .sf-guided.sf-coached { grid-template-columns:minmax(228px,29%) auto minmax(0,1fr) auto }

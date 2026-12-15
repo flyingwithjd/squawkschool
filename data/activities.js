@@ -9,7 +9,7 @@ export const ACTIVITIES = {
   "gl1/engine": ["Move Crank through a full cycle. Watch when the valves open and close.", "Run each burn and compare when the pressure peaks."],
   "gl1/build": ["Switch to A week later. What changed around the rivet?", "Compare the three structures. Which parts carry the load in each one?"],
   "gl1/insts": ["Choose Nose up, then compare the Control and Performance groups."],
-  "gl1/walk": ["Follow the numbered stations. At each stop, name a defect you could find.", "Inspect each finding and decide whether to ground the airplane."],
+  "gl1/walk": ["Open a checklist line, inspect the part and flag anything that needs attention.", "Inspect each finding and decide whether to ground the airplane."],
   "gl1/ground": ["Follow the highlighted controls through a cold start. Then try a warm start."],
   "gl1/handprop": ["Open each step, then test your response in the three practice situations."],
   "gl1/wind": ["Keep the wind on the left. Switch from a headwind to a tailwind and watch the yoke."],
@@ -19,8 +19,8 @@ export const ACTIVITIES = {
   "gl1/cert": ["Open each milestone. Which steps involve your instructor?"],
   "gl1/certs": ["Compare Student and Private. What changes for passengers?"],
   // FW1 · Checklists and Flows
-  "fw1/start": ["Work through Before start, then try the sequence in Practice.", "Compare the two interruptions. Find the item you would verify before continuing."],
-  "fw1/sec": ["Follow the shutdown steps. Repeat in Practice without the highlighted controls."],
+  "fw1/start": ["Trace the before-start checks on the panel. Identify the fuel selector and the separate shutoff.", "Compare the two interruptions. Find the item you would verify before continuing."],
+  "fw1/sec": ["Follow the shutdown steps. Find the ignition, master and control lock."],
   // FL1 · Preflight & Ground Ops
   "fl1/pre": ["Pick a component and explain what you would look for during preflight."],
   "fl1/crm": ["Compare the photo request with the traffic report. What would you say to the passenger?"],

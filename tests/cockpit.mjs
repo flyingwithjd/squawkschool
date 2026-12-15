@@ -180,6 +180,8 @@ try{
     await panel("g");await fit();
     await p.reload();await cv.waitFor();assert.equal(await displays(),"both");
     await click('.ck-footer a[href="#/procedures/runup"]');
+    await p.waitForSelector(".cl-book[data-panel=g]");
+    await click('.cl-related a[href="#/procedures/runup/drill"]');
     await p.waitForSelector(".sf-deck [data-displays=both]");
     await click(".sf-deck [data-v=r]");
     await p.goto(base+"#/flight/cockpit");await cv.waitFor();

@@ -1,36 +1,37 @@
-import { lessonPlan } from "./study-plan.js?v=89951ae3a1";
-import { savedPages } from "../core/study.js?v=89951ae3a1";
-import { studyPage } from "./study-page.js?v=89951ae3a1";
-import { lessonOutline, icon } from "./study-tools.js?v=89951ae3a1";
-import { lessonStep, pinLesson, moveLesson, visitState } from "../core/navigation.js?v=89951ae3a1";
-import { taskKeys } from "../core/acs-index.js?v=89951ae3a1";
-import { ACS_TASKS } from "../../data/acs.js?v=89951ae3a1";
-import { debrief, noteField } from "./notebook.js?v=89951ae3a1";
-import { PATH } from "../../data/path.js?v=89951ae3a1";
-import { studyInfo } from "./studyhelp.js?v=89951ae3a1";
-import { lessons as labLessons, phases } from "../core/circuit.js?v=89951ae3a1";
-import { h, esc, pct, reviewTime } from "../core/util.js?v=89951ae3a1";
-import { S, save, lessonState } from "../core/store.js?v=89951ae3a1";
-import { LESSONS } from "../../data/index.js?v=89951ae3a1";
-import { practiceHome, stats, onlyReached, followingLesson, lessonDone } from "../core/progress.js?v=89951ae3a1";
-import { pagesOf, readingLink, plan, guidedSet, pendingCheck, trackCheck, pickDrill, KC_SET, wrapPool, pageIds, pageBlind, cpState, cpMark, finish } from "../core/flow.js?v=89951ae3a1";
-import { get, nextReviewAt } from "../core/srs.js?v=89951ae3a1";
-import { rich, autoTerms } from "../core/rich.js?v=89951ae3a1";
-import { keepInputs } from "../viz/input-state.js?v=89951ae3a1";
-import { mountViz, destroyAll } from "../viz/index.js?v=89951ae3a1";
-import { practiceSet, allLabel, session } from "./quiz.js?v=89951ae3a1";
-import { mergeSections } from "./merge-sections.js?v=89951ae3a1";
-import { PAGE_ORDER } from "../../data/order.js?v=89951ae3a1";
-import { progressMenu, readingHtml } from "./progmenu.js?v=89951ae3a1";
-import { lessonReading, parseSrc } from "../core/reading.js?v=89951ae3a1";
-import { figLinks } from "./figview.js?v=89951ae3a1";
-import { accLinks } from "./accidents.js?v=89951ae3a1";
+import { lessonPlan } from "./study-plan.js?v=47afdaca80";
+import { savedPages } from "../core/study.js?v=47afdaca80";
+import { studyPage } from "./study-page.js?v=47afdaca80";
+import { lessonOutline, icon } from "./study-tools.js?v=47afdaca80";
+import { lessonStep, pinLesson, moveLesson, visitState } from "../core/navigation.js?v=47afdaca80";
+import { taskKeys } from "../core/acs-index.js?v=47afdaca80";
+import { book as checklists } from "../../data/checklists/catalog.js?v=47afdaca80";
+import { ACS_TASKS } from "../../data/acs.js?v=47afdaca80";
+import { debrief, noteField } from "./notebook.js?v=47afdaca80";
+import { PATH } from "../../data/path.js?v=47afdaca80";
+import { studyInfo } from "./studyhelp.js?v=47afdaca80";
+import { lessons as labLessons, phases } from "../core/circuit.js?v=47afdaca80";
+import { h, esc, pct, reviewTime } from "../core/util.js?v=47afdaca80";
+import { S, save, lessonState } from "../core/store.js?v=47afdaca80";
+import { LESSONS } from "../../data/index.js?v=47afdaca80";
+import { practiceHome, stats, onlyReached, followingLesson, lessonDone } from "../core/progress.js?v=47afdaca80";
+import { pagesOf, readingLink, plan, guidedSet, pendingCheck, trackCheck, pickDrill, KC_SET, wrapPool, pageIds, pageBlind, cpState, cpMark, finish } from "../core/flow.js?v=47afdaca80";
+import { get, nextReviewAt } from "../core/srs.js?v=47afdaca80";
+import { rich, autoTerms } from "../core/rich.js?v=47afdaca80";
+import { keepInputs } from "../viz/input-state.js?v=47afdaca80";
+import { mountViz, destroyAll } from "../viz/index.js?v=47afdaca80";
+import { practiceSet, allLabel, session } from "./quiz.js?v=47afdaca80";
+import { mergeSections } from "./merge-sections.js?v=47afdaca80";
+import { PAGE_ORDER } from "../../data/order.js?v=47afdaca80";
+import { progressMenu, readingHtml } from "./progmenu.js?v=47afdaca80";
+import { lessonReading, parseSrc } from "../core/reading.js?v=47afdaca80";
+import { figLinks } from "./figview.js?v=47afdaca80";
+import { accLinks } from "./accidents.js?v=47afdaca80";
 export { mergeSections };
 const KIND = { ground: "Ground lesson", flight: "Flight lesson briefing", module: "Short lesson" };
 // Lesson text is code-split: question banks load up front (the review engine needs them); prose loads when the lesson opens.
 // Supplement sections (data/text/x/<id>.js) slot in after the section named by `at` ("^" = first), else at the end.
 export function loadLesson(id) { const L0 = LESSONS[id]; if (!L0) return Promise.reject(new Error("Lesson not found."));
-  return Promise.all([import(`../../data/text/${id}.js?v=89951ae3a1`), L0.textx ? import(`../../data/text/x/${id}.js?v=89951ae3a1`) : null])
+  return Promise.all([import(`../../data/text/${id}.js?v=47afdaca80`), L0.textx ? import(`../../data/text/x/${id}.js?v=47afdaca80`) : null])
     .then(([m, x]) => ({ ...L0, ...m.default, sections: mergeSections(m.default.sections || [], x ? x.default.sections || [] : [], PAGE_ORDER[id]) })); }
 // Keep one instrument or aircraft on screen at a time. A second view
 // only loads if requested, and keeps its state when switching back.
@@ -68,6 +69,13 @@ function lessonVisual(el, specs, key, exampleIndex) {
   specs = specs.map(spec => {
     const name = spec.opts?.ramp ? "ramp" :
       spec.type === "plane3d" && spec.opts?.mode === "walk" ? "walk" : spec.type;
+    if (name === "checklist") {
+      // Checks are shared with the standalone tool. This visit remembers its
+      // place without duplicating progress or making a new read credit.
+      const visit = visitState();
+      return {...spec, opts:{...spec.opts, resume:visit.checklist || saved.startflow,
+        onProgress:value=>{visit.checklist=value}}};
+    }
     if (!["ramp","walk","worked","axes","startflow","koel","inopflow"].includes(name)) {
       if (!progress) return spec;
       // A detour to a source should preserve even an unscored attempt,
@@ -122,6 +130,12 @@ function prose(body) {
   el.innerHTML = rich(body);
   return el;
 }
+// A single optional side trip below the page. The walk-around already
+// embeds its written list, and two emergency pages each cover multiple procedures.
+const written = new Map(["bstart","start","taxi","runup","preland","secure","efrestart","efforced","elfire"]
+  .map(id=>[checklists[id].lesson,["/"+id,checklists[id].title+" checklist"]]));
+for(const key of ["em1/to","em2/eng"])written.set(key,["/emergencies","Emergency checklists"]);
+written.set("mn1/chk",["","172S checklists"]);
 export function renderPage(sec, S0, terms = autoTerms, lesson = null, exampleIndex = null) {
   const key = lesson + "/" + S0.id;
   const intro = S0.first;
@@ -192,6 +206,12 @@ export function renderPage(sec, S0, terms = autoTerms, lesson = null, exampleInd
   if (onRamp) sec.append(h("div", {class:"cockpit-trip"},
     h("a", {class:"flight-link", href:"#/flight/cockpit"}, "Explore the cockpit →"),
     h("small", {}, "Optional · Your place is saved")));
+  if(written.has(key)){
+    const [path,title]=written.get(key);
+    sec.append(h("div",{class:"cockpit-trip"},
+      h("a",{class:"flight-link",href:"#/procedures"+path},title+" →"),
+      h("small",{},"Optional · Your place is saved")));
+  }
   const phase = labLessons.indexOf(key);
   if (phase >= 0) sec.append(h("a", { class:"flight-link", href:"#/flight/" + phase }, "Flight Lab · " + phases[phase] + " decision →"));
   const fl = lesson && figLinks(lesson, S0.id);
@@ -203,9 +223,9 @@ export function lessonView(host, id, secIdx, exampleIndex = null) {
   const L0 = LESSONS[id]; const p = h("div", { class: "page reader" }); host.append(p);
   if (!L0) { p.innerHTML = `<h2>Lesson not found.</h2>`; return; }
   let api = { destroy() {} }; let dead = false;
-  const prompts = import("../../data/lesson-prompts.js?v=89951ae3a1").catch(() => ({PROMPTS:{}}));
-  const activities = import("../../data/activities.js?v=89951ae3a1").catch(() => ({}));
-  const answers = import("../../data/lesson-answers.js?v=89951ae3a1").catch(() => ({}));
+  const prompts = import("../../data/lesson-prompts.js?v=47afdaca80").catch(() => ({PROMPTS:{}}));
+  const activities = import("../../data/activities.js?v=47afdaca80").catch(() => ({}));
+  const answers = import("../../data/lesson-answers.js?v=47afdaca80").catch(() => ({}));
   Promise.all([loadLesson(id), prompts, activities, answers]).then(([T, { PROMPTS }, guide, { ANSWERS = {} }]) => {
     if (!dead) api = build(p, T, id, secIdx, exampleIndex, PROMPTS, guide, ANSWERS);
   })

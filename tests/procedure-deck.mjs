@@ -25,7 +25,7 @@ try{
     },flat);
     const deck=p.locator(".sf-deck").first();
     async function open(hash){
-      await p.goto(base+"#/"+hash);
+      await p.goto(base+"#/"+hash+(hash.startsWith("procedures/")?"/drill":""));
       await deck.locator("canvas").waitFor();
       await deck.locator(".sf-viewport").evaluate(el=>el.scrollIntoView({block:"center"}));
       await p.waitForFunction(()=>document.querySelector(".sf-panel").viewBox.baseVal.width!==1500);
@@ -286,15 +286,13 @@ try{
       assert.ok(await deck.locator("[data-displays]").count());
     }
     await p.goto(base+"#/procedures/walk");
-    const walk=p.locator(".sf-walkflow");
-    await tap(walk.locator('[data-v=practice]'));
-    await tap(walk.locator('[data-id=s2] .sf-dot'));
-    await tap(walk.getByText("Show area",{exact:true}));
-    await walk.locator(".zoom-back.show").waitFor();
-    assert.equal(await walk.locator(".sf-c.on,.sf-c.was,.sf-c.bad").count(),0);
-    await tap(walk.locator('[data-id=s1] .sf-dot'));
-    assert.match(await walk.locator(".sf-card").textContent(),/Station 2 of 8/);
-    assert.equal(await walk.locator(".sf-c.on,.sf-c.was,.zoom-back.show").count(),0);
+    const walk=p.locator(".cl-walk");
+    await walk.locator(".cl-brief").waitFor();
+    await tap(walk.locator("[data-act=map]"));
+    await tap(walk.locator('[data-station="1"]'));
+    assert.match(await walk.locator(".cl-kicker").textContent(),/Station 2 of 8/);
+    assert.equal(await walk.locator(".cl-line.is-done").count(),0,"finding a station is not completing a check");
+    assert.equal(await walk.locator(".cl-part:visible").count(),1);
     assert.deepEqual(errors,[]);
     console.log(width,count,"steps in Learn and Practice, run-up interactions and embedded lessons passed");
     await p.close();

@@ -6,12 +6,11 @@ await diagramTest(async ({ p, open, press }) => {
   const trainer = p.locator(".viz.startflow");
   const card = trainer.locator(".sf-card");
   const chip = name => trainer.locator('[data-v="' + name + '"]');
-  const station = n => trainer.locator('[data-id="s' + n + '"]').press("Enter");
-  const backFromTools = async () => {
+  const backFromTools = async (view=trainer) => {
     await press(p.locator('[data-nav="tools"]'));
-    await trainer.waitFor({ state:"detached" });
+    await view.waitFor({state:"detached"});
     await press(p.locator("#page-back"));
-    await trainer.waitFor();
+    await view.waitFor();
   };
   const saved = page => p.evaluate(async key => {
     const tag = document.querySelector('meta[name="build"]').content;
@@ -19,30 +18,24 @@ await diagramTest(async ({ p, open, press }) => {
     return lessonState("gl1").views?.[key]?.startflow;
   }, page);
 
-  await open("gl1/walk", ".sf-walkflow");
-  assert.equal(await saved("walk"), undefined, "mount alone does not record an action");
-  await station(5);
-  await backFromTools();
-  assert.match(await card.innerText(), /station 5 of 8/i);
-  assert.equal(await trainer.locator(".sf-c.on").getAttribute("data-id"), "s5");
-  await press(chip("practice"));
-  await station(2); // miss before leaving
-  await backFromTools();
-  assert.equal(await chip("practice").getAttribute("aria-pressed"), "true");
-  assert.match(await card.innerText(), /try another station/i);
-  await station(1);
+  const walk=await open("gl1/walk", ".cl-walk");
+  const progress=()=>p.evaluate(()=>JSON.parse(localStorage.getItem("ppg.v1"))?.checklists?.phases?.["r-walk"]);
+  assert.equal(await progress(),undefined,"mount alone does not record an action");
+  await press(walk.locator(".cl-map-button"));
+  await walk.locator('[data-id="s5"]').press("Enter");
+  await backFromTools(walk);
+  assert.match(await walk.locator(".cl-kicker").innerText(),/station 5 of 8/i);
+  assert.equal(await walk.locator('[data-id="s5"]').getAttribute("aria-pressed"),"true");
+  await press(walk.locator("[data-act=do]"));
   await p.reload();
-  assert.match(await card.innerText(), /station 2 of 8/i);
-  for (let n = 2; n <= 8; n++) await station(n);
-  const score = await card.innerText();
-  assert.match(score, /7 of 8 first try/i);
-  assert.match(score, /Missed: Cabin\./);
-  await backFromTools();
-  assert.equal(await card.innerText(), score, "no duplicate credit on return");
-  await press(trainer.getByRole("button", {name:"Again", exact:true}));
-  await p.reload();
-  assert.match(await card.innerText(), /station 1 of 8/i);
-  assert.deepEqual((await saved("walk")).missed, []);
+  await walk.locator('[data-answer="0"]').waitFor();
+  assert.equal((await progress()).seen,1);
+  assert.deepEqual((await progress()).done,[]);
+  await press(walk.locator('[data-answer="0"]'));
+  await press(walk.locator("[data-act=next]"));
+  await backFromTools(walk);
+  assert.deepEqual((await progress()).done,["drains"]);
+  assert.equal(await walk.locator("h2").innerText(),"Engine oil");
 
   await open("gl1/ground", ".sf-deck");
   await press(chip("g"));

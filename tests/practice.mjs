@@ -16,7 +16,7 @@ try{
     page.on("pageerror",e=>errors.push(e.message));
     page.setDefaultTimeout(4500);
     await page.addInitScript(()=>{localStorage.setItem("sqs.access","1");localStorage.setItem("sqs.panel","r")});
-    await page.goto(base+"#/procedures/start");
+    await page.goto(base+"#/procedures/start/drill");
     const deck=page.locator(".sf-deck");
     await deck.locator("canvas").waitFor();
     const get=q=>deck.locator(q);

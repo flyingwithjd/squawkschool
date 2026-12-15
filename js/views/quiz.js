@@ -1,14 +1,14 @@
-import { parseSrc } from "../core/reading.js?v=89951ae3a1";
-import { studyInfo } from "./studyhelp.js?v=89951ae3a1";
+import { parseSrc } from "../core/reading.js?v=47afdaca80";
+import { studyInfo } from "./studyhelp.js?v=47afdaca80";
 // The practice engine UI: multiple choice and ordered sequences, each followed by a one-tap confidence rating; learn/review/exam modes.
-import { h, esc, shuffle, reviewTime, toast } from "../core/util.js?v=89951ae3a1";
-import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from "../core/srs.js?v=89951ae3a1";
-import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=89951ae3a1";
-import { S, save } from "../core/store.js?v=89951ae3a1";
-import { item } from "../../data/index.js?v=89951ae3a1";
-import { TOPICS, LESSONS, secKey } from "../../data/index.js?v=89951ae3a1";
-import { rich, autoTerms } from "../core/rich.js?v=89951ae3a1";
-import { figViewer, walkButton } from "./figview.js?v=89951ae3a1";
+import { h, esc, shuffle, reviewTime, toast } from "../core/util.js?v=47afdaca80";
+import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from "../core/srs.js?v=47afdaca80";
+import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=47afdaca80";
+import { S, save } from "../core/store.js?v=47afdaca80";
+import { item } from "../../data/index.js?v=47afdaca80";
+import { TOPICS, LESSONS, secKey } from "../../data/index.js?v=47afdaca80";
+import { rich, autoTerms } from "../core/rich.js?v=47afdaca80";
+import { figViewer, walkButton } from "./figview.js?v=47afdaca80";
 // Leave the quiz open when students check a book or a regulation.
 function sources(tag) {
   if (!tag) return "";

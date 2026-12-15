@@ -502,9 +502,36 @@
     f.ended = true
     f.reason = reason
   }
-  function offStrip(f){
-    const margin=f.env.width/2-gear.right
-    return f.x< -margin || (!f.env.cliff && f.x>margin)
+  // Judge the center of each tread, only while it has ground contact.
+  // A bank can put the high wing's wheel outside while it is still aloft.
+  // Store the actual failing sample so the replay never has to infer it.
+  function offStrip(f,touching){
+    const edge=f.env.width/2
+    if(Math.abs(f.x)+wheelbase<=edge)return false
+    // Rollout has already advanced one step since computing strut loads.
+    const dh=touching?null:heights(f)
+    for(const key of touching||Object.keys(gear)){
+      if(dh && f.axle+dh[key]>0)continue
+      const {s,x}=tire(f,key)
+      if((x>0 && f.env.cliff) || Math.abs(x)<=edge)continue
+      const outside=Math.abs(x)-edge
+      if(f.excursion && f.excursion.outside>=outside)continue
+      const side=Math.sign(x)
+      const touchdown=!!touching || !f.wheels[key].down ||
+        f.touches.some(hit=>hit.key===key && hit.time===f.time)
+      f.excursion={key,side,edge:side*edge,s,x,outside,time:f.time,touchdown}
+    }
+    if(!f.excursion)return false
+    const {key}=f.excursion
+    // If a second tire just settled it has not entered the strut loop
+    // yet. Keep its touchdown and sink in the final replay sample.
+    if(!touching && !f.wheels[key].touched){
+      wheelEvent(f,key,60*(groundRise(f,key)-f.suspensionRate-wheelRate(f,key)))
+      f.wheels[key].touched=true
+      f.wheels[key].down=true
+      f.wheels[key].flex=clamp(-f.axle-dh[key],0,.65)
+    }
+    return true
   }
   // The mains can span a washout. Let the flight solver carry the load on
   // the remaining tires and keep the controls live. Hand off to the full
@@ -738,8 +765,8 @@
     // tree line. Crossing the boundary can never become a successful stop.
     const beyond=f.env.grass && f.s+wheelbase>f.env.length
     if(beyond && (!f.env.night || f.speed<.5 || f.s>f.env.length+100))missed(f,'Overrun')
-    else if(!beyond && (f.s>f.env.length || offStrip(f)))missed(f,'Left the runway')
     else if(damage)missed(f,damage)
+    else if(!beyond && (f.s>f.env.length || offStrip(f)))missed(f,'Left the runway')
     else if(f.settledTime>=1 && (f.env.grass ? f.speed<.5 : f.rollTime>=6)){
       if(f.env.grass)f.speed=f.sideSpeed=0
       f.ended=true
@@ -797,6 +824,7 @@
     const drag = q * (parasite + induced * cl * cl * (1 - relief) + 12 * separation)
     return { lift, drag, relief }
   }
+  const noseImpact=hit=>hit.first.includes('nose') && (hit.sink>500 || hit.pitch<REST_PITCH-7)
   function impact(f, sink) {
     const dh=heights(f), v=groundVelocity(f)
     const low=Math.min(...Object.values(dh))
@@ -817,9 +845,15 @@
     if (f.stalled && excessive) missed(f, 'Stall at impact')
     else if (f.s < 0) missed(f, 'Short of the runway')
     else if (f.s > f.env.length) missed(f, 'Beyond the runway')
-    else if (offStrip(f)) missed(f, 'Off the runway')
+    // A crash takes precedence over a simultaneous edge violation.
     else if (damage) missed(f, damage)
     else if (excessive) missed(f, 'Excessive impact')
+    else if (offStrip(f,keys)){
+      if(noseImpact(c)){
+        f.excursion=null
+        missed(f,'Nose gear collapse')
+      }else missed(f,'Off the runway')
+    }
     if(!f.reason || f.reason==='Excessive impact'){
       keys.some((key,i)=>snag(f,key,rises[i],rates[i]/60,rates[i]/60/120))
     }
@@ -955,6 +989,9 @@
     const c = hardestImpact(f)
     const failure=f.reason || (f.impacts.some(hit=>hit.stalled) && 'Stall at impact')
     if (failure) {
+      if(f.excursion)return {letter:'F',title:f.excursion.touchdown?'Landed off runway':'Drifted off runway',
+        text:f.excursion.touchdown?'Line up with the center of the strip earlier and watch for sideways drift in the flare.':
+          'Keep watching the centerline after touchdown. Small corrections early in the rollout leave more room to stop.'}
       const feedback = {
         'Over the edge':'The airplane tipped over the broken edge of the strip. Follow the stakes and line up with the worn tracks before touchdown.',
         'Rock strike':'You hit the mountainside. Watch the left wingtip as the rock wall bends toward the strip.',
@@ -964,6 +1001,7 @@
         'Wing strike':'Too much bank at contact. Correct drift earlier and level the wings before the flare.',
         'Stall at impact':'The wing stalled and the descent steepened. Try a smaller, more gradual pull and watch how much speed you trade for height.',
         'Short of the runway':'You touched down before the threshold. Pushing the yoke forward steepened the descent. Try staying closer to the starting attitude.',
+        'Nose gear collapse':'The nosewheel took the impact first. Watch the pitch and sink rate at contact.',
         'Excessive impact':'The descent was too steep at contact. Aim for a smooth transition without climbing away from the surface.',
         'Overrun':'You ran out of grass before the airplane stopped. Touch down earlier and watch your speed in the flare.',
         'Off the runway':'Your wheels missed the strip. Correct the drift earlier and level the wings.',
@@ -1098,7 +1136,7 @@
     }
     return {pull:curve(dy,.015,dy<0),turn:curve(dx,.05)}
   }
-  const api = { treeProfile, indicated, kias, REST_PITCH, TRIM, CRITICAL, scenario, airports, practice, directStrike, wingDrop, daily, score, scoreLetter, surfaceHeight, firstHeight, clearance, airspeed, initial, advance, grade, demo, yoke, aero, groundEffect, path, groundVelocity, projectedStation, hardestImpact, mainSink, clamp, KNOT, runway, wheelbase, relief, wind, cliffEdge, rockLimit, rim, downslope, dt: 1 / 120 }
+  const api = { tire, noseImpact, treeProfile, indicated, kias, REST_PITCH, TRIM, CRITICAL, scenario, airports, practice, directStrike, wingDrop, daily, score, scoreLetter, surfaceHeight, firstHeight, clearance, airspeed, initial, advance, grade, demo, yoke, aero, groundEffect, path, groundVelocity, projectedStation, hardestImpact, mainSink, clamp, KNOT, runway, wheelbase, relief, wind, cliffEdge, rockLimit, rim, downslope, dt: 1 / 120 }
   if (typeof module !== 'undefined') module.exports = api
   else root.Landing = api
 })(globalThis)

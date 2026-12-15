@@ -8,13 +8,13 @@
 // PHAK 7: no drop is not normal; if the engine quits on one magneto or the drop exceeds limits, don't fly; a broken
 // magneto ground wire can let the engine fire with the switch OFF, and only idle cutoff stops it.
 // The RPM drops shown for each case are examples, not published values.
-import { frame, chips, row } from "./base.js?v=89951ae3a1";
-import { planeStage } from "./planestage.js?v=89951ae3a1";
-import { modelKit, fitView } from "./section-models.js?v=89951ae3a1";
-import { h, s, reduced } from "../core/util.js?v=89951ae3a1";
+import { frame, chips, row } from "./base.js?v=47afdaca80";
+import { planeStage } from "./planestage.js?v=47afdaca80";
+import { modelKit, fitView } from "./section-models.js?v=47afdaca80";
+import { h, s, reduced } from "../core/util.js?v=47afdaca80";
 import * as THREE from "three";
-import { T, L, C, hit, INK, GRAY, ACC } from "./kit.js?v=89951ae3a1";
-import { dial, anim, toward, COL } from "./dial.js?v=89951ae3a1";
+import { T, L, C, hit, INK, GRAY, ACC } from "./kit.js?v=47afdaca80";
+import { dial, anim, toward, COL } from "./dial.js?v=47afdaca80";
 const POS = ["OFF", "R", "L", "BOTH", "START"], ANG = { OFF: -84, R: -42, L: 0, BOTH: 42, START: 84 };
 const FAULT = {
   normal: { name: "Normal", dR: 75, dL: 100 },

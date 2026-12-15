@@ -9,14 +9,14 @@ const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (pr
 const ROUTES = [
   ["#/lesson/gl1/ground", "start"],
   ["#/lesson/gl1/runup", "runup"],
-  ["#/procedures/takeoff", "takeoff"],
-  ["#/procedures/climb", "climb"],
-  ["#/procedures/cruise", "cruise"],
-  ["#/procedures/descent", "descent"],
-  ["#/procedures/preland", "preland"],
-  ["#/procedures/landing", "landing"],
-  ["#/procedures/goaround", "goaround"],
-  ["#/procedures/afterland", "afterland"],
+  ["#/procedures/takeoff/drill", "takeoff"],
+  ["#/procedures/climb/drill", "climb"],
+  ["#/procedures/cruise/drill", "cruise"],
+  ["#/procedures/descent/drill", "descent"],
+  ["#/procedures/preland/drill", "preland"],
+  ["#/procedures/landing/drill", "landing"],
+  ["#/procedures/goaround/drill", "goaround"],
+  ["#/procedures/afterland/drill", "afterland"],
 ];
 const VIEWS = [[744, 1133, "ipad"], [390, 844, "phone"], [844, 390, "landscape"]];
 

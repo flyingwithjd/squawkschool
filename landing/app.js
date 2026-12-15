@@ -1,4 +1,4 @@
-import { whenUnlocked } from '../js/gate.js?v=c1f042d0e9'
+import { whenUnlocked } from '../js/gate.js?v=47afdaca80'
 
 whenUnlocked(() => {
   document.getElementById('gate-style').remove()
@@ -449,7 +449,7 @@ whenUnlocked(() => {
     const distance=v=>Math.round(v).toLocaleString('en-US')
     const wheel={left:'Left main',right:'Right main',nose:'Nosewheel'}
     let body=''
-    if(c) {
+    if(c && (!f.excursion || damage)) {
       const stat=(label,value,unit)=>'<div>'+label+'<b>'+value+' <small>'+unit+'</small></b></div>'
       const first=f.impacts[0].first.map(k=>wheel[k]).join(' + ')
       const actual=f.impacts[0]
@@ -458,6 +458,14 @@ whenUnlocked(() => {
         (f.bounces?'<p><strong>'+f.impacts.map(hit=>distance(hit.sink)).join(' → ')+' ft/min</strong> · Peak rebound '+f.bounceHeight.toFixed(1)+' ft</p>':'')+
         '<p class="fine">'+first+' first · '+distance(Math.abs(actual.s))+' ft '+(actual.s>=0?'past':'before')+' the threshold · '+signed(Math.round(actual.pitch*10)/10)+'° pitch · '+Math.abs(actual.bank).toFixed(1)+'° bank</p>'
       if(f.rollTime>0)body+='<p class="fine">Rollout · Peak offset '+distance(f.rollOffset)+' ft · '+(f.wheels.nose.touched?'Nosewheel '+distance(f.noseSink)+' ft/min':'Nosewheel still up')+'</p>'
+    }
+    if(f.excursion && !damage){
+      const hit=f.excursion, side=hit.side<0?'left':'right'
+      const location=hit.s<0?distance(-hit.s)+' ft before the threshold':distance(hit.s)+' ft down the runway'
+      const crossing=hit.touchdown?'touched down <b>'+LandingReplay.distanceOut(hit.outside)+'</b> beyond the '+side+' edge':
+        'crossed the '+side+' edge <b>'+distance(Math.max(0,hit.s-f.impacts[0].s))+' ft</b> after touchdown'
+      body='<p class="edgeReport"><strong>'+wheel[hit.key]+'</strong> '+crossing+', '+location+'.</p>'+
+        '<p class="fine">The dot marks the tire’s center. The blue line marks the runway edge.</p>'
     }
     if(f.treeHit || f.rockHit){
       const h=Landing.clearance(f)

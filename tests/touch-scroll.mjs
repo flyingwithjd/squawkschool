@@ -41,9 +41,10 @@ if (!process.argv.includes("--audit-only")) {
   r = await pg.locator('.viz.startflow .sf-c[aria-label="the throttle"]').boundingBox(); ok((await swipeFrom(r.x + r.width / 2, r.y + r.height / 2)) > 100, "GL1 start flow: swipe starting on a control scrolls the page");
   // The other flow trainers (FW1 Before start and Securing, GL1 run-up and walk-around): swipe from the middle of the picture
   for (const [route, name] of [["#/lesson/fw1/start", "FW1 before start flow"], ["#/lesson/fw1/sec", "FW1 securing flow"], ["#/lesson/gl1/runup", "GL1 run-up flow"], ["#/lesson/gl1/walk", "GL1 walk-around flow"]]) {
-    await open(route, ".viz.startflow .sf-panel"); r = await pg.locator(".viz.startflow .sf-panel").boundingBox();
+    const picture=route.endsWith("/walk")?".cl-walk .cl-art":".viz.startflow .sf-panel";
+    await open(route,picture); r = await pg.locator(picture).boundingBox();
     ok((await swipeFrom(r.x + r.width * 0.5, r.y + r.height * 0.45)) > 100, `${name}: swipe on the picture scrolls the page`);
-    await open(route, ".viz.startflow .sf-panel"); const c = await pg.locator(".viz.startflow .sf-c").first().boundingBox();
+    await open(route,picture); const c = await pg.locator(route.endsWith("/walk")?".cl-walk .cl-stop":".viz.startflow .sf-c").first().boundingBox();
     ok((await swipeFrom(c.x + c.width / 2, c.y + c.height / 2)) > 100, `${name}: swipe starting on a control scrolls the page`); }
   // Pitot-static trainer gauges
   await open("#/lesson/gl2/pitot", ".viz.px .stage");

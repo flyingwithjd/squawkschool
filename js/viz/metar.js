@@ -1,8 +1,8 @@
 // Original U.S. report examples. The decoder covers the groups shown here.
-import { revealInPlace } from "./reveal-in-place.js?v=89951ae3a1";
-import { frame, chips } from "./base.js?v=89951ae3a1";
-import { h, esc } from "../core/util.js?v=89951ae3a1";
-import { weatherStrip, windGroup } from "./weather-strip.js?v=89951ae3a1";
+import { revealInPlace } from "./reveal-in-place.js?v=47afdaca80";
+import { frame, chips } from "./base.js?v=47afdaca80";
+import { h, esc } from "../core/util.js?v=47afdaca80";
+import { weatherStrip, windGroup } from "./weather-strip.js?v=47afdaca80";
 const EX = {
   metar: { src: "AIM 7-1 · U.S. METAR", made:true, text:"METAR KDSM 121653Z 14012G20KT 3SM -RA BR BKN012 OVC030 17/16 A2978 RMK AO2" },
   metar2: { src: "AIM 7-1 · U.S. METAR", made:true, text:"METAR KMCI 171953Z 23012KT 190V270 10SM SCT035 BKN080 24/12 A3002 RMK AO2" },

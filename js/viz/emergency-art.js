@@ -1,10 +1,10 @@
 // The panel is a crop of Flight Lab's Canvas texture. Off-panel items use
 // small schematics, so no 3D context or network fetch is needed on a phone.
-import { h, s } from "../core/util.js?v=89951ae3a1";
-import { ACC } from "./base.js?v=89951ae3a1";
-import { T, sidePlane, topPlane } from "./shapes.js?v=89951ae3a1";
-import { paintPanel } from "./flightdeck.js?v=89951ae3a1";
-import { finishPanel, panelTargets, panelState } from "./flow-panel.js?v=89951ae3a1";
+import { h, s } from "../core/util.js?v=47afdaca80";
+import { ACC } from "./base.js?v=47afdaca80";
+import { T, sidePlane, topPlane } from "./shapes.js?v=47afdaca80";
+import { paintPanel } from "./flightdeck.js?v=47afdaca80";
+import { finishPanel, panelTargets, panelState } from "./flow-panel.js?v=47afdaca80";
 
 const stateFor={
   idle:{throttle:0,opening:0},cut:{mixture:0},rich:{mixture:100},

@@ -2,7 +2,7 @@
 // independent of these game thresholds and never consume debris positions.
 const LandingDamage=(()=>{
   'use strict'
-  const {REST_PITCH,clamp,surfaceHeight}=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
+  const {noseImpact,clamp,surfaceHeight}=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
   const solver=typeof module!=='undefined'?require('./impact.js'):LandingImpact
   const sat=x=>clamp(x,0,1)
   function assess(f){
@@ -36,7 +36,7 @@ const LandingDamage=(()=>{
     if(strike==='Wing strike')return event('wing',side<0?'Left wing damage':'Right wing damage',3)
     if(strike==='Tail strike')return event('tail','Tail damage',3)
     if(!impact)return null
-    if(hit.first.includes('nose') && (hit.sink>500 || hit.pitch<REST_PITCH-7))
+    if(noseImpact(hit))
       return event('nose','Nose gear collapse',2.6)
     if(hit.sink>900)return event('gear','Gear collapse',2.6)
     return null

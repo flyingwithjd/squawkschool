@@ -345,8 +345,10 @@ body:not([data-game=practice]) .guidance {padding-left:14px}
 .film canvas {width:100%;height:100%;display:block;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .film canvas.dragging {cursor:grabbing}
 .film canvas:focus-visible {outline:2px solid var(--amber);outline-offset:-3px;border-radius:12px}
-.orbitHint,.resetView {position:absolute;bottom:9px;right:10px;background:#0a111bdf;color:var(--sub);border-radius:7px}
-.orbitHint {pointer-events:none;text-transform:uppercase;letter-spacing:.08em;font:500 11px var(--mono);padding:5px 8px}
+.edgeStation,.orbitHint,.resetView {position:absolute;bottom:9px;right:10px;background:#0a111bdf;color:var(--sub);border-radius:7px}
+.edgeStation {left:10px;right:auto;color:#cbe4fe}
+.jumps .lens {min-width:6.95em}
+.edgeStation,.orbitHint {pointer-events:none;text-transform:uppercase;letter-spacing:.08em;font:500 11px var(--mono);padding:5px 8px}
 .resetView {gap:6px;padding:0 10px;min-height:36px;font-size:12px}
 .resetView svg {width:15px;height:15px}
 .resetView:not([hidden])+.orbitHint {display:none}
@@ -375,6 +377,9 @@ body:not([data-game=practice]) .guidance {padding-left:14px}
 .jumps {flex-wrap:wrap;margin-top:14px}
 .jumps:empty {display:none}
 .damageLabel,.jumps .impact {color:var(--gold)}
+.edgeReport {border-block:1px solid var(--line);padding:12px 0}
+#content .edgeReport strong {color:var(--gold)}
+#content .edgeReport b {color:#ffb495;white-space:nowrap}
 .damageLabel {font-weight:600;font-size:14px}
 #crashReport {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-bottom:12px;border-top:1px solid var(--line);padding-top:12px;font-size:13px;color:var(--sub)}
 #peakLoad {display:inline-block;min-width:5ch;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -389,7 +394,8 @@ body:not([data-game=practice]) .guidance {padding-left:14px}
   .flightTag {left:5px;max-width:calc(100% - 115px);letter-spacing:.04em}
   .clock {right:5px}
   .orbitHint,.resetView {right:5px;bottom:5px}
-  .orbitHint {font-size:10px}
+  .edgeStation {bottom:5px;left:5px}
+  .edgeStation,.orbitHint {font-size:10px}
   .resetView {font-size:11px;padding:0 7px;gap:4px}
   .legend,.legend b {font-size:11px;gap:8px}
   .numbers {font-size:15px}
@@ -429,6 +435,10 @@ body:not([data-game=practice]) .guidance {padding-left:14px}
   .numbers {font-size:13px;gap:2px}
   .legend,.legend b {letter-spacing:-.02em;font-size:10px;gap:5px}
   .film {aspect-ratio:1.7}
+}
+@media(max-width:389px) {
+  .jumps:has(.lens):has(:nth-child(4)) {display:grid;grid-template-columns:1fr 1fr}
+  .edgeStation,.orbitHint {padding-inline:5px;letter-spacing:.04em}
 }
 @media(max-height:570px) and (orientation:landscape) {
   .overlay {padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))}
@@ -486,10 +496,10 @@ body:not([data-game=practice]) .guidance {padding-left:14px}
 .course-card[data-field=impossible] {--level:#ffab96}
 .course-image,.course-card::after {position:absolute;inset:0;border-radius:inherit}
 .course-image {background:center 41%/cover;transition:filter .16s}
-[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=c1f042d0e9);background-position:42% 12%}
-[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=c1f042d0e9);background-position:50% 17%}
-[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=c1f042d0e9)}
-[data-field=impossible] .course-image {background-image:url(courses/notch.webp?v=c1f042d0e9)}
+[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=47afdaca80);background-position:42% 12%}
+[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=47afdaca80);background-position:50% 17%}
+[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=47afdaca80)}
+[data-field=impossible] .course-image {background-image:url(courses/notch.webp?v=47afdaca80)}
 .course-card::after {content:"";box-shadow:inset 0 0 0 1px #99b4d15c;pointer-events:none}
 .course-card:focus-visible {outline-offset:1px}
 @media(hover:hover){

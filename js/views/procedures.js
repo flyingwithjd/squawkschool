@@ -1,87 +1,211 @@
-// Procedures hub (#/procedures) and a practice view for each flow (#/procedures/<id>).
-// Ground and flight items use the shared flow trainer; hand propping uses the memory drill;
-// emergencies use the existing chair-fly checklists (memory items, not a cockpit flow).
-import { visitState } from "../core/navigation.js?v=89951ae3a1";
-import { h, esc } from "../core/util.js?v=89951ae3a1";
-import { mountViz } from "../viz/index.js?v=89951ae3a1";
+// The checklist is the primary activity. Existing panel and recall exercises
+// have their own URLs, so returning from one restores the actual checklist.
+import { visitState } from "../core/navigation.js?v=47afdaca80";
+import { h, esc } from "../core/util.js?v=47afdaca80";
+import { mountViz } from "../viz/index.js?v=47afdaca80";
+import { aircraft, checklistStyle, clearPhase, clearRehearsal, hasFlightProgress, lastPhase, readPhase, selectedScenario } from "../core/checklists.js?v=47afdaca80";
+import { rememberPanel } from "../core/skyhawk.js?v=47afdaca80";
+import { phases, alternatives, abnormal, emergencies, book, drills, normalPath, nextPhase, scenarios } from "../../data/checklists/catalog.js?v=47afdaca80";
 
-const page = (host) => { const p = h("div", { class: "page" }); host.append(p); return p; };
-const foot = () => `<div class="footer">Squawk School is a study aid for ground training. It does not replace instruction from an authorized instructor, the FAA handbooks, the regulations, or your aircraft's Pilot's Operating Handbook. Figures for the Cessna 172S are stated from the manufacturer's published limitations for study; always use the POH for the airplane you fly. <a href="#/about">Sources and licenses</a></div>`;
-
-import { findInGroups } from "./find.js?v=89951ae3a1";
-export const GROUPS = [
-  { id: "ground", title: "Ground", items: ["walk", "bstart", "start", "handprop", "runup", "afterland", "secure"] },
-  { id: "flight", title: "Flight", items: ["takeoff", "climb", "cruise", "descent", "preland", "landing", "goaround"] },
-  { id: "emerg", title: "Emergencies", items: ["efroll", "efafter", "efrestart", "efforced", "efire", "elfire"] },
-];
-
-export const PROCS = {
-  walk:      { title: "Preflight walk-around", sub: "Eight stations, cabin to left wing", type: "startflow", opts: { flow: "walk" }, lesson: "#/lesson/gl1/walk", src: "C172S POH 4 · AFH 2" },
-  bstart:    { title: "Before start and start", sub: "Cockpit, then the start flow", type: "startflow", opts: { flow: "bstart" }, lesson: "#/lesson/fw1/start", src: "C172S POH 4 · AFH 2" },
-  start:     { title: "Engine start", sub: "The start flow on its own", type: "startflow", opts: { flow: "start" }, lesson: "#/lesson/gl1/ground", src: "C172S POH 4 · AFH 2" },
-  handprop:  { title: "Hand propping", sub: "Safeguards, in order", type: "mnemo", opts: { set: "handprop" }, lesson: "#/lesson/gl1/handprop", src: "AFH 2" },
-  runup:     { title: "Before takeoff (run-up)", sub: "Cabin, instruments, magnetos, ready", type: "startflow", opts: { flow: "runup" }, lesson: "#/lesson/gl1/runup", src: "C172S POH 4 · AFH 2" },
-  takeoff:   { title: "Normal takeoff", sub: "Flaps, full power, rotate, climb, flaps up", type: "startflow", opts: { flow: "takeoff" }, src: "C172S POH 4 · AFH 5" },
-  climb:     { title: "Enroute climb", sub: "Speed, full throttle, mixture", type: "startflow", opts: { flow: "climb" }, src: "C172S POH 4 · AFH 3" },
-  cruise:    { title: "Cruise", sub: "Power, trim, lean", type: "startflow", opts: { flow: "cruise" }, src: "C172S POH 4 · AFH 3" },
-  descent:   { title: "Descent", sub: "Power, mixture, altimeter, fuel, flaps", type: "startflow", opts: { flow: "descent" }, src: "C172S POH 4 · AFH 8, 9" },
-  preland:   { title: "Before landing", sub: "Seats, fuel, mixture, lights", type: "startflow", opts: { flow: "preland" }, src: "C172S POH 4 · AFH 8, 9" },
-  landing:   { title: "Normal landing", sub: "Speed, flaps, mains first, gentle nose", type: "startflow", opts: { flow: "landing" }, src: "C172S POH 4 · AFH 8, 9" },
-  goaround:  { title: "Go-around", sub: "Power, flaps to 20°, climb, then clean up", type: "startflow", opts: { flow: "goaround" }, src: "C172S POH 4 · AFH 8" },
-  afterland: { title: "After landing", sub: "Clear the runway, then flaps up", type: "startflow", opts: { flow: "afterland" }, src: "C172S POH 4 · AFH 2" },
-  secure:    { title: "Shutdown and securing", sub: "Mixture, ignition, master, lock, fuel", type: "startflow", opts: { flow: "secure" }, lesson: "#/lesson/fw1/sec", src: "C172S POH 4 · AFH 2" },
-  efroll:    { title: "Engine failure on the takeoff roll", sub: "Abort: throttle, brakes, then secure", type: "chairfly", opts: { drills: ["roll"] }, lesson: "#/lesson/em1/to", src: "C172S POH 3" },
-  efafter:   { title: "Engine failure after takeoff", sub: "Pitch, land ahead, then secure", type: "chairfly", opts: { drills: ["after"] }, lesson: "#/lesson/em1/to", src: "C172S POH 3" },
-  efrestart: { title: "Engine failure in flight (restart)", sub: "Best glide, then the restart flow", type: "chairfly", opts: { drills: ["restart"] }, lesson: "#/lesson/em1/restart", src: "C172S POH 3" },
-  efforced:  { title: "Emergency landing without power", sub: "The forced-landing checklist", type: "chairfly", opts: { drills: ["forced"] }, lesson: "#/lesson/em1/forced", src: "C172S POH 3" },
-  efire:     { title: "Engine fire in flight", sub: "Starve the fire, then land", type: "chairfly", opts: { drills: ["efire"] }, lesson: "#/lesson/em2/eng", src: "C172S POH 3" },
-  elfire:    { title: "Electrical fire in flight", sub: "Power off, extinguish, then ventilate", type: "chairfly", opts: { drills: ["elfire"] }, lesson: "#/lesson/em2/elec", src: "C172S POH 3" },
-};
-
-const row = (id) => {
-  const P = PROCS[id];
-  return `<a class="tool-row" href="#/procedures/${id}"><span><div class="t">${esc(P.title)}</div><div class="s">${esc(P.sub)}</div></span><span class="chev" aria-hidden="true">→</span></a>`;
-};
-
-// Shortcuts into independent checklist exercises. The profile shows sequence, not scale.
-function profile() {
-  const stops = [["runup","Run-up",104],["takeoff","Takeoff",90],["cruise","Cruise",25],["descent","Descent",61],["landing","Land",104]];
-  return `<nav class="proc-profile" aria-label="Practice by phase">
-    <svg viewBox="0 0 800 126" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 104H175C206 104 223 99 240 90C285 66 305 25 365 25H445C490 25 521 42 560 61C614 87 657 104 715 104H800V126H0Z" fill="#ffae4210"/>
-      <path d="M0 104H175C206 104 223 99 240 90C285 66 305 25 365 25H445C490 25 521 42 560 61C614 87 657 104 715 104H800" fill="none" stroke="#ffbb50" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
-      <path d="M18 116H161M645 116H783" stroke="#cbd7e9" stroke-width="3" stroke-dasharray="18 6"/>
-    </svg>
-    ${stops.map(([id,name,y])=>`<a href="#/procedures/${id}" style="--alt:${100*y/126}%" aria-label="${esc(PROCS[id].title)}"><span></span>${name}</a>`).join("")}
-  </nav>`;
+const home = "#/procedures";
+const footer = `<div class="footer">Ground study only. For flight, use the current checklist, approved handbook and supplements for your airplane with your instructor. <a href="#/about">Sources and licenses</a></div>`;
+const arrow = `<span aria-hidden="true">→</span>`;
+const resetIcon = `<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 3v5h5M3 8a7 7 0 1 1 2 7"/></svg>`;
+const isEmergency = id => emergencies.includes(id);
+function hub(p) {
+  const visit=visitState();
+  let panel=aircraft(), selected=visit.emergency===true;
+  p.classList.add("cl-home");
+  p.innerHTML = `<header class="cl-home-head">
+    <div><span class="label acc">Cessna 172S · Ground study</span>
+    <h1>Checklists</h1></div>
+    <label class="cl-select"><span>Aircraft panel</span><select aria-label="Aircraft panel">
+    <option value="r">Round gauges</option><option value="g">G1000</option></select></label>
+  </header>
+  <div class="cl-find find-groups"><div class="cl-tabs" role="group" aria-label="Checklist groups">
+    <button type="button" data-group="normal">Normal flight</button>
+    <button type="button" data-group="emergency">Emergencies</button></div>
+    <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+    <input type="search" aria-label="Search checklists" placeholder="Search all checklists"></label>
+  </div>
+  <div class="cl-banner"></div>
+  <dialog class="study-help cl-clear" aria-labelledby="cl-reset-heading" aria-describedby="cl-reset-scope cl-reset-note">
+    <div class="study-body">
+      <span class="label acc" id="cl-reset-scope"></span>
+      <h2 id="cl-reset-heading"></h2>
+      <p id="cl-reset-note"></p>
+      <div class="cl-confirm-buttons">
+        <button class="btn" type="button" data-no autofocus>Cancel</button>
+        <button class="btn pri" type="button" data-yes>Reset</button>
+      </div>
+    </div>
+  </dialog>
+  <span class="cl-live" role="status"></span>
+  <div class="cl-results"></div>
+  <div class="cl-home-foot">
+    <nav class="cl-related" aria-label="172S study references">
+      <a href="#/flight/cockpit">172S cockpit ${arrow}</a>
+      <a href="#/lesson/vs1">V-speeds ${arrow}</a>
+      <a href="#/lesson/gl5">Weight & balance ${arrow}</a>
+    </nav>
+    <button type="button" data-clear>Reset flight progress</button>
+  </div>
+  ${footer}`;
+  const q=s=>p.querySelector(s);
+  const search=q("input"),picker=q("select"),dialog=q(".cl-clear");
+  picker.value=panel;
+  search.value=visit.filter||"";
+  const clean=s=>s.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  function banner(){
+    const last=lastPhase(panel);
+    const checked=key=>{
+      const r=readPhase(key,panel);
+      return !!r && r.done.length===r.total;
+    };
+    const first=normalPath.find(key=>!checked(key));
+    const open=[...normalPath,"shortto","shortland","goaround"].find(key=>readPhase(key,panel)?.held.length);
+    // Finish out-of-order work by going to the first unchecked phase.
+    let id=last||"walk";
+    if(checked(id))id=nextPhase(id);
+    if(!id||checked(id))id=first;
+    if(open)id=open;
+    const record=id && readPhase(id,panel);
+    const returning=record && record.done.length<record.total;
+    const action=open?"Review flagged items":returning?"Resume checklist":last?"Open checklist":"Start preflight";
+    const status=open?"Flagged for review":returning?"Continue":last?"Next phase":"Start here";
+    q(".cl-banner").innerHTML=`<div class="cl-banner-copy">
+      ${id?`<span class="label">${status}${record?" · "+record.done.length+" of "+record.total+" checked":""}</span>
+      <h2>${esc(book[id].title)}</h2>
+      <p>${open?"Revisit open checks before continuing this rehearsal.":id==="walk"?"Follow the checklist around the airplane. Inspect each part and flag anything that needs attention.":esc(book[id].hint)+"."}</p>
+      <a class="btn pri" href="${home}/${id}${open?"/review":""}">${action} ${arrow}</a>`:
+      `<span class="label">All ${normalPath.length} phases checked</span><h2>Normal flight complete</h2>
+      <p>Revisit any step below or clear this panel’s progress for another rehearsal.</p>
+      <button type="button" class="btn pri" data-new>New rehearsal ${arrow}</button>`}
+    </div>
+    <img src="assets/skyhawk-side.png" alt="" width="1260" height="420">`;
+    if(!id)q("[data-new]").onclick=askReset;
+  }
+  function show(){
+    const query=clean(search.value), words=query.split(" ");
+    visit.filter=search.value;
+    visit.emergency=selected;
+    for(const tab of p.querySelectorAll("[data-group]")){
+      tab.setAttribute("aria-pressed",String(!query && (tab.dataset.group==="emergency")===selected));
+    }
+    q(".cl-banner").hidden=!!query || selected;
+    q("[data-clear]").hidden=selected||!!query||!hasFlightProgress(panel);
+    let count=0;
+    const sections=(groups,emergency)=>groups.map(([title,ids])=>{
+      const rows=ids.map(id=>{
+        const {title:name,hint,tags}=book[id];
+        const text=clean([title,name,hint,tags,emergency?"emergency emergencies":""].join(" "));
+        if(!words.every(word=>text.includes(word)))return "";
+        count++;
+        const variant=selectedScenario(id,panel);
+        const rec=readPhase(id,panel,variant);
+        const finished=rec?.done.length===rec?.total && !!rec;
+        const code=normalPath.indexOf(id)+1;
+        const label=finished?"Checked":rec?.held.length?rec.held.length+" flagged":
+          rec?.done.length||rec?.seen?rec.done.length+" / "+rec.total:"";
+        return `<div class="cl-entry">
+          <a class="cl-link" href="${home}/${id}"${label?` aria-describedby="cl-progress-${id}"`:""}>
+            ${code?`<span class="cl-no" aria-hidden="true">${String(code).padStart(2,"0")}</span>`:""}
+            <span class="cl-link-name">${esc(name)}<span>${esc(hint)}</span></span>
+            ${label?"":arrow}
+          </a>
+          ${label?`<div class="cl-progress">
+            <span id="cl-progress-${id}" class="cl-stat ${finished?"is-done":rec.held.length?"is-held":""}">${label}</span>
+            <button type="button" data-reset="${id}" data-variant="${variant}" aria-label="Reset ${esc(name)}" aria-haspopup="dialog">${resetIcon}Reset</button>
+          </div>`:""}
+        </div>`;
+      }).join("");
+      return rows?`<section class="cl-group"><h2 class="label">${esc(title)}</h2><div>${rows}</div></section>`:"";
+    }).join("");
+    const main=query||!selected ? sections(phases,false) : "";
+    const extra=query||!selected ? sections(alternatives,false) : "";
+    const urgent=query||selected ? sections(abnormal,true) : "";
+    q(".cl-results").innerHTML=`<span class="cl-match" role="status">${!query?"":count?count+" matching checklist"+(count===1?"":"s"):"No matches. Try a phase, an aircraft part or GUMPS."}</span>
+      ${main?`<div class="cl-directory">${main}</div>`:""}
+      ${extra?`<div class="cl-other">${extra}</div>`:""}
+      ${urgent?`<div class="cl-alert"><strong>Emergency study</strong> Rehearse on the ground with an instructor. In flight, use your aircraft’s emergency procedures.</div>
+        <div class="cl-directory cl-emergency">${urgent}</div>`:""}`;
+  }
+  search.oninput=show;
+  picker.onchange=()=>{panel=picker.value;rememberPanel(panel);banner();show()};
+  for(const tab of p.querySelectorAll("[data-group]")){
+    tab.onclick=()=>{selected=tab.dataset.group==="emergency";search.value="";show()};
+  }
+  function askReset(e){
+    const trigger=e.target.closest("button");
+    const {reset:id,variant:choice}=trigger.dataset;
+    const variant=scenarios[id]?.find(([v])=>v===choice);
+    const name=id?book[id].title:"Normal flight";
+    q("#cl-reset-scope").textContent=[picker.selectedOptions[0].textContent,variant?.[1]].filter(Boolean).join(" · ");
+    q("#cl-reset-heading").textContent=`Reset ${name}?`;
+    q("#cl-reset-note").textContent=id
+      ?"Clear the checks and flags for this checklist only. All other progress stays saved."
+      :"Clear all normal flight checks and flags for this panel. Course and emergency progress stay saved.";
+    q("[data-yes]").textContent=id?"Reset":"Reset flight";
+    q("[data-yes]").onclick=()=>{
+      dialog.close();
+      if(id)clearPhase(id,panel,choice);
+      else clearRehearsal(panel);
+      banner();
+      show();
+      const target=q(id?`.cl-link[href="${home}/${id}"]`:".cl-banner a");
+      target.focus({preventScroll:!!id});
+      q(".cl-live").textContent=`${name} progress reset.`;
+    };
+    dialog.showModal();
+  }
+  q(".cl-results").onclick=e=>{if(e.target.closest("[data-reset]"))askReset(e)};
+  q("[data-clear]").onclick=askReset;
+  q("[data-no]").onclick=()=>dialog.close();
+  dialog.onkeydown=e=>e.stopPropagation();
+  dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+  banner();
+  show();
 }
-function hub(host) {
-  const p = page(host);
-  p.innerHTML = `<section class="hero"><span class="label">Procedures</span><h1>Cessna 172S checklists</h1><p>Pick a phase to practice, or browse the full list below. Confirm procedures and speeds with your instructor and your airplane’s POH.</p></section>
-  <a class="flight-link" href="#/flight/cockpit">Open the 172S cockpit →</a>
-  ${profile()}
-  ${GROUPS.map((g) => `<div class="tools-group" id="proc-${g.id}"><span class="label tools-head">${esc(g.title)}</span><div class="tool-list">${g.items.map(row).join("")}</div></div>`).join("")}
-  ${foot()}`;
-  findInGroups(p, ".tool-row", "Search checklists");
+function activity(p,id,sub){
+  const page=book[id], emergency=isEmergency(id), hand=id==="handprop";
+  const drill=sub==="drill" && Object.hasOwn(drills,id);
+  const back=drill?`<a class="proc-back" href="${home}/${id}">Return to checklist</a>`:`<a class="proc-back" href="${home}${emergency?"/emergencies":""}">${emergency?"All emergencies":"All checklists"}</a>`;
+  const lesson=page.lesson?`<a class="proc-back" href="#/lesson/${page.lesson}">In the lesson</a>`:"";
+  const lab={runup:2,takeoff:3,landing:5,goaround:5}[id];
+  const drillText=emergency?"Recall drill":"Cockpit drill";
+  p.innerHTML=`<header class="cl-head">
+    <div class="proc-bar">${back}<span class="label">172S · ${emergency?"Emergency study":"Ground study"}</span></div>
+    <h1>${esc(page.title)}${drill?" · "+drillText:""}</h1>
+  </header>
+  <div class="proc-viz"></div>
+  <nav class="proc-bar cl-related" aria-label="Related activities">
+    ${!drill && drills[id]?`<a href="${home}/${id}/drill">${drillText} ${arrow}</a>`:""}
+    ${lesson}
+    ${lab!=null?`<a href="#/flight/${lab}">Flight Lab</a>`:""}
+    ${id==="runup"?'<a href="#/flight/cockpit/mags">Try the magnetos</a>':""}
+    ${id==="takeoff"?'<a href="#/procedures/shortto">Short-field takeoff</a>':""}
+    ${id==="landing"?'<a href="#/procedures/shortland">Short-field landing</a>':""}
+    ${["preland","landing","shortland"].includes(id)?'<a href="#/procedures/goaround">Go-around</a>':""}
+    ${emergency?'<a href="#/procedures/emergencies">Emergency checklists</a>':""}
+  </nav>${footer}`;
+  const visit=visitState();
+  const spec=hand ? {type:"mnemo",opts:{set:"handprop"}} :
+    !drill ? {type:"checklist",opts:{flow:id,open:sub,standalone:true}} :
+    emergency ? {type:"chairfly",opts:{drills:[drills[id]]}} :
+    {type:"startflow",opts:{flow:id}};
+  mountViz(p.querySelector(".proc-viz"),{type:spec.type,opts:{...spec.opts,resume:visit.flow,onProgress:value=>{visit.flow=value}}});
 }
-
-function practice(host, id) {
-  const P = PROCS[id];
-  if (!P) {
-    const p = page(host);
-    p.innerHTML = `<section class="hero"><span class="label">Procedures</span><h1>Not found</h1><p>That checklist isn't here.</p><div class="btns mt"><a class="btn arrow" href="#/procedures">All procedures</a></div></section>${foot()}`;
+export function procedures(host,id,sub){
+  checklistStyle();
+  const p=h("div",{class:"page cl-page"});
+  host.append(p);
+  if(!id||id==="emergencies"){
+    if(id==="emergencies" && visitState().emergency==null)visitState().emergency=true;
+    return hub(p);
+  }
+  if(!Object.hasOwn(book,id)){
+    p.innerHTML=`<h1>Checklist not found</h1><a class="btn" href="${home}">All checklists</a>`;
     return;
   }
-  const p = page(host);
-  const phase = {runup:2,takeoff:3,landing:5,goaround:5}[id];
-  const lab = phase != null ? `<a class="proc-back" href="#/flight/${phase}">Flight Lab</a>` : "";
-  const lesson = P.lesson ? `<a class="proc-back" href="${P.lesson}">In the lesson</a>` : "";
-  p.innerHTML = `<section class="hero proc-hero"><div class="proc-bar"><a class="proc-back" href="#/procedures">All procedures</a>${lesson}${lab}${id==="runup"?'<a class="proc-back" href="#/flight/cockpit/mags">Try the magnetos</a>':""}<span class="label">${esc(P.src)}</span></div><h1>${esc(P.title)}</h1></section>
-  <div class="proc-viz"></div>${foot()}`;
-  const slot = p.querySelector(".proc-viz");
-  const visit = visitState();
-  // The shared registry disposes the old model when the route changes.
-  mountViz(slot, {type:P.type, opts:{...P.opts, resume:visit.flow, onProgress:value => {visit.flow = value;}}});
+  activity(p,id,sub);
 }
-
-export function procedures(host, id) { return id ? practice(host, id) : hub(host); }

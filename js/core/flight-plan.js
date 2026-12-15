@@ -1,4 +1,4 @@
-import { heading, lessons, planCircuit } from "./circuit.js?v=89951ae3a1";
+import { heading, lessons, planCircuit } from "./circuit.js?v=47afdaca80";
 
 const aim = "https://www.faa.gov/air_traffic/publications/atpubs/aim_html/";
 const ground = "https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/03_afh_ch2.pdf";
@@ -88,7 +88,7 @@ export function planFlight(lab) {
     question:`During the walk-around, you find ${pick(["a cut in the tire with cord showing","a bulge in the tire sidewall"])}. What do you do?`,
     explanation:"Keep the airplane parked and report the damage. For the rest of this flight, maintenance has resolved the issue and you’ve completed a fresh preflight and start checklist.",
     lesson:"Preflight inspection", lessonId:"gl1/walk", source:["FAA · Ground operations", ground+"#page=11"],
-    practice:"Walk around the aircraft", viz:{type:"startflow", opts:{flow:"walk"}},
+    practice:"Open the preflight checklist", viz:{type:"checklist", opts:{flow:"walk"}},
     checklist:["bstart","Before starting"]
   }, ["Stop and have maintenance evaluate the tire", "Taxi slowly and check it after run-up", "Fly if the tire pressure is normal"]);
 
@@ -100,14 +100,14 @@ export function planFlight(lab) {
     explanation:"The entire airplane, including the tail, must pass the runway holding position marking. " +
       (clear ? "You’re clear. Make the call and stop out of the way for the after-landing checklist." : "Keep moving until the tail is clear before making the call or stopping for the after-landing checklist."),
     lesson:"Holding positions", lessonId:"ap3/hold", source:["FAA · Runway holding positions", aim+"chap2_section_3.html"],
-    practice:"Practice the after-landing checklist", viz:{type:"startflow", opts:{flow:"afterland"}}, radio:"clear"
+    practice:"Open the after-landing checklist", viz:{type:"checklist", opts:{flow:"afterland"}}, radio:"clear"
   }, [clear ? "Yes, the whole airplane is beyond the marking" : "No, the tail still needs to cross the marking", "Yes, only the main wheels need to cross", "No, wait for a tower instruction"]);
   const secure = decision({
     title:"Secure the airplane", panel:"secure",
     question:"You’ve parked outside and shut down using the aircraft checklist. Gusts are forecast. What’s left before walking away?",
     explanation:"Follow the securing checklist, including control locks and tie-downs. Inspect the airplane after flight, report discrepancies and record the flight.",
     lesson:"Securing the airplane", lessonId:"fw1/sec", source:["FAA · Postflight and securing", ground+"#page=23"],
-    practice:"Run the shutdown and securing checklist", viz:{type:"startflow", opts:{flow:"secure"}}
+    practice:"Open the shutdown and securing checklist", viz:{type:"checklist", opts:{flow:"secure"}}
   }, ["Secure the controls, tie down and inspect the airplane", "Lock the cabin and leave the controls free", "Use only the parking brake"]);
   return {...circuit, weather, minutes, burn, onboard, clear, steps:[read,limits,runway,fuel,walk,...airfield,exit,secure]};
 }
