@@ -284,6 +284,7 @@ body.in-sim #top {
   box-sizing: border-box;
 }
 .fs-top > * { pointer-events: auto; }
+.fs-home { display:grid; place-items:center; width:44px; min-height:40px; }
 
 .fs-pillrow {
   display: flex;

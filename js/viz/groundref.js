@@ -1,9 +1,9 @@
 // Ground reference maneuvers (AFH 7): fly a fixed ground track in wind. Bank, crab and groundspeed are computed from the wind triangle
 // for a 90 KTAS airplane; bank uses tan(bank) = GS^2 * curvature / g. Illustrative model, not a procedure.
-import { frame, slider, chips, readout, svg, loop, ACC, FAINT, FAINT2 } from "./base.js?v=db967e18d6";
-import { s, reduced } from "../core/util.js?v=db967e18d6";
-import { T, topPlane } from "./shapes.js?v=db967e18d6";
-import { windField } from "./windfield.js?v=db967e18d6";
+import { frame, slider, chips, readout, svg, loop, ACC, FAINT, FAINT2 } from "./base.js?v=89951ae3a1";
+import { s, reduced } from "../core/util.js?v=89951ae3a1";
+import { T, topPlane } from "./shapes.js?v=89951ae3a1";
+import { windField } from "./windfield.js?v=89951ae3a1";
 const TAS = 90, G = 32.174, KT = 1.68781, SC = 0.17; // SVG units per foot
 function course(mode) { const pts = []; const R = 1300; // ft
   if (mode === "point") { for (let i = 0; i < 360; i++) { const a = (i / 360) * Math.PI * 2; pts.push({ x: Math.cos(a) * R, y: -Math.sin(a) * R, tx: -Math.sin(a), ty: -Math.cos(a), k: 1 / R }); } return pts; }
@@ -14,10 +14,10 @@ function course(mode) { const pts = []; const R = 1300; // ft
   leg(A, -(B + R), -1, 0, 2 * A); arc(-A, -B, Math.PI / 2); leg(-A - R, -B, 0, 1, 2 * B); arc(-A, B, Math.PI); leg(-A, B + R, 1, 0, 2 * A); arc(A, B, (3 * Math.PI) / 2); leg(A + R, B, 0, -1, 2 * B); arc(A, -B, 0);
   const tot = seg.reduce((a, q) => a + q.L, 0), N = 480; let si = 0, acc = 0;
   for (let i = 0; i < N; i++) { const d = (i / N) * tot; while (d > acc + seg[si].L) { acc += seg[si].L; si++; } pts.push(seg[si].f(d - acc)); } return pts; }
-import { responsive, vb } from "./phone.js?v=db967e18d6";
+import { responsive, vb } from "./phone.js?v=89951ae3a1";
 export const mount = responsive(build);
 function build(host, opts, PH, saved) {
-  const F = frame(host, { cls: PH ? "capin" : "", corners: { tl: PH ? "Ground reference" : "Ground reference · top view", tr: "AFH 7 · model" } });
+  const F = frame(host, { heading:true, cls: "capin", corners: { tl: PH ? "Ground reference" : "Ground reference · top view", tr: "AFH 7 · model" } });
   const el = svg(F.stage, vb(F, PH, [0, 0, 1600, 900], [270, -16, 1060, 790])), fs = PH ? 36 : 14; const CX = 800, CY = 400;
   const wf = windField(F, el, { n: 70, op: 0.35 });
   const g = s("g", {}, el); const trackG = s("g", {}, g);

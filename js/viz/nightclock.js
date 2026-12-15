@@ -1,10 +1,10 @@
 // Three definitions of night (14 CFR 1.1, 61.57(b), 91.209): drag the clock through an example evening.
-import { slider } from "./base.js?v=db967e18d6";
-import { pxScene, T, L, R, ACC, INK, GRAY, DIM, ACCF, ACCM, fmtTime } from "./kit.js?v=db967e18d6";
+import { slider } from "./base.js?v=89951ae3a1";
+import { pxScene, T, L, R, ACC, INK, GRAY, DIM, ACCF, ACCM, fmtTime } from "./kit.js?v=89951ae3a1";
 export function mount(host) {
   // Example evening only. Real sunset and civil twilight times vary by date and place: look them up.
   let ss = 19 * 60 + 30, tw = 30, t = 20 * 60 + 15;
-  const S = pxScene(host, { cls: "tall", corners: { tl: "Three clocks for one sunset", tr: "Example evening" } }, draw);
+  const S = pxScene(host, { cls: "tall nightclock", corners: { tl: "Three clocks for one sunset", tr: "Example evening" } }, draw);
   slider(S.F.ctrl, { label: "Time", min: 18 * 60 + 30, max: 22 * 60, step: 5, value: t, fmt: (v) => fmtTime(v), oninput: (v) => { t = v; S.redraw(); } });
   slider(S.F.ctrl, { label: "Example: civil twilight lasts", min: 20, max: 50, step: 5, value: tw, fmt: (v) => v + " min", oninput: (v) => { tw = v; S.redraw(); } });
   function draw(g, W, H, top) {

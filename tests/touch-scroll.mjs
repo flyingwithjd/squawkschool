@@ -4,9 +4,9 @@
 // Part 2 (--audit): every route, every element whose computed touch-action blocks vertical panning must be a small cockpit-style drag
 //         control (.pad: yoke, trim wheel; the V-g handle). No 3D view is exempt: none of them may block panning.
 import { createRequire } from "module"; import { execSync } from "child_process";
-const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
+const { chromium } = createRequire(import.meta.url)("playwright-core");
 const BASE = process.env.BASE || "http://localhost:8765/index.html";
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const ctx = await b.newContext({ viewport: { width: 744, height: 1133 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
 let pg = await ctx.newPage(); await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} });
 let cdp = await ctx.newCDPSession(pg); let bad = 0; const ok = (c, m) => { console.log((c ? "   ok   " : "   FAIL ") + m); if (!c) bad++; };
@@ -15,7 +15,14 @@ async function swipeFrom(x, y) { const y0 = await pg.evaluate(() => scrollY);
   for (let i = 1; i <= 12; i++) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y - i * 20 }] }); await pg.waitForTimeout(16); }
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await pg.waitForTimeout(500);
   return (await pg.evaluate(() => scrollY)) - y0; }
-async function open(route, sel) { await pg.goto(BASE + route); await pg.waitForTimeout(1500); await pg.waitForSelector(sel, { timeout: 8000 });
+async function visit(route) {
+  await pg.goto(BASE+route);
+  if(route.endsWith("gl1/build")){
+    const structure=pg.locator(".switch-lesson-view").getByRole("button",{name:"Structure",exact:true});
+    if(await structure.getAttribute("aria-pressed")!=="true") await structure.tap();
+  }
+}
+async function open(route, sel) { await visit(route); await pg.waitForTimeout(1500); await pg.waitForSelector(sel, { timeout: 8000 });
   await pg.evaluate((s) => { const v = document.querySelector(s); window.scrollTo(0, v.getBoundingClientRect().top + scrollY - 120); }, sel); await pg.waitForTimeout(700); }
 const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
 if (!process.argv.includes("--audit-only")) {
@@ -43,8 +50,10 @@ if (!process.argv.includes("--audit-only")) {
   r = await pg.locator(".viz.px .stage").boundingBox(); ok((await swipeFrom(r.x + r.width / 2, r.y + r.height * 0.3)) > 100, "GL2 pitot-static: swipe on the gauges scrolls the page");
   // 3D visuals no longer grab touch: a swipe that starts in the middle of the model scrolls the page (the View slider turns it instead)
   for (const [route, name] of [["#/lesson/gl1/parts", "GL1 3D airplane"], ["#/lesson/gl1/build", "GL1 fuselage construction"], ["#/lesson/gl1/wind", "GL1 taxi wind"], ["#/lesson/gl10/overview", "GL10 3D airspace"]]) {
-    await open(route, ".viz .viewctl"); const g = await pg.evaluate(() => { const v = document.querySelector(".viz .viewctl"), st = v.closest(".viz").querySelector(".stage"), R = st.getBoundingClientRect(); return { x: R.left + R.width / 2, y: R.top + R.height / 2, ta: getComputedStyle(st.querySelector("canvas")).touchAction }; });
-    ok(/pan-y|auto|manipulation/.test(g.ta), `${name}: the 3D canvas lets the page pan (touch-action ${g.ta})`);
+    // The view slider may be below the fold. Start a real swipe over the
+    // canvas, not in the header above it or offscreen.
+    await open(route, ".viz:has(.viewctl) .stage"); const g = await pg.evaluate(() => { const v = document.querySelector(".viz .viewctl"), st = v.closest(".viz").querySelector(".stage"), R = st.getBoundingClientRect(); return { x: R.left + R.width / 2, y: R.top + R.height / 2, ta: getComputedStyle(st.querySelector("canvas")).touchAction }; });
+    ok(g.y>60 && g.y<1133-60 && /pan-y|auto|manipulation/.test(g.ta), `${name}: the 3D canvas lets the page pan (touch-action ${g.ta})`);
     ok((await swipeFrom(g.x, g.y)) > 100, `${name}: swipe on the model scrolls the page`); }
   // Drag controls: the rudder pedals move sideways only, so an up/down swipe that starts on them scrolls the page
   await open("#/lesson/gl2/primary", ".viz .pf-pedals"); r = await pg.locator(".viz .pf-pedals").first().boundingBox();
@@ -53,7 +62,7 @@ if (!process.argv.includes("--audit-only")) {
   { const lctx = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
     const keep = [pg, cdp]; pg = await lctx.newPage(); await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} }); cdp = await lctx.newCDPSession(pg); pg.on("pageerror", (e) => errs.push(e.message));
     for (const route of ["#/lesson/gl1/parts", "#/lesson/gl1/build"]) {
-      await pg.goto(BASE + route); await pg.waitForSelector(".viz .viewctl", { timeout: 8000 }).catch(() => {}); await pg.waitForTimeout(800); if (!(await pg.$(".viz .viewctl"))) { ok(false, "no 3D visual on " + route); continue; }
+      await visit(route); await pg.waitForSelector(".viz .viewctl", { timeout: 8000 }).catch(() => {}); await pg.waitForTimeout(800); if (!(await pg.$(".viz .viewctl"))) { ok(false, "no 3D visual on " + route); continue; }
       await pg.evaluate(() => { const v = document.querySelector(".viz:has(.viewctl)"); window.scrollTo(0, v.getBoundingClientRect().top + scrollY - 10); }); await pg.waitForTimeout(900);
       const g = await pg.evaluate(() => { const S = document.querySelector(".viz:has(.viewctl) .stage").getBoundingClientRect(); return { sh: S.height, vh: innerHeight, x: S.left + S.width / 2, y: S.top + S.height / 2 }; });
       ok(g.sh <= g.vh * 0.64 + 1, `${route} landscape phone: 3D stage is capped (${Math.round(g.sh)}px of ${g.vh}px)`);

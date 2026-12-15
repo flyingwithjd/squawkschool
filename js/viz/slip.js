@@ -1,9 +1,9 @@
 // Crab vs sideslip vs forward slip on final (AFH 9). Top view of the runway with the ground track, plus a rear-view bank inset.
-import { frame, chips, row, slider, readout, svg, ACC, FAINT, FAINT2 } from "./base.js?v=db967e18d6";
-import { s } from "../core/util.js?v=db967e18d6";
-import { T, topPlane, rearPlane, arrow, setArrow } from "./shapes.js?v=db967e18d6";
-import { responsive, vb } from "./phone.js?v=db967e18d6";
-import { windField } from "./windfield.js?v=db967e18d6";
+import { frame, chips, row, slider, readout, svg, ACC, FAINT, FAINT2 } from "./base.js?v=89951ae3a1";
+import { s } from "../core/util.js?v=89951ae3a1";
+import { T, topPlane, rearPlane, arrow, setArrow } from "./shapes.js?v=89951ae3a1";
+import { responsive, vb } from "./phone.js?v=89951ae3a1";
+import { windField } from "./windfield.js?v=89951ae3a1";
 const M = {
   crab: { label: "Crab · wings level", big: "Nose into the wind", text: "Heading is turned into the wind so the track follows the centerline. Wings are level and the controls are coordinated. Fine on final, but the airplane must not touch down sideways." },
   side: { label: "Sideslip · wing low", big: "Low wing, opposite rudder", text: "Lower the upwind wing to stop the drift and hold opposite rudder to keep the nose on the centerline. The longitudinal axis stays aligned with the runway, so you can touch down on the upwind main wheel first. The POH notes this wing-low method gives the best control in a crosswind." },
@@ -11,7 +11,7 @@ const M = {
 };
 export const mount = responsive(build);
 function build(host, opts, P, saved) {
-  const F = frame(host, { cls: P ? "capin" : "", corners: { tl: P ? "Final approach" : "Final approach · top view", tr: "AFH 9 · POH 4" } });
+  const F = frame(host, { heading:true, cls: "capin", corners: { tl: P ? "Final approach" : "Final approach · top view", tr: "AFH 9 · POH 4" } });
   const el = svg(F.stage, vb(F, P, [0, 0, 1600, 900], [380, -48, 1150, 948])), fs = P ? 38 : 15;
   const wf = windField(F, el, { x: 0, y: 0, w: 1130, h: 900, n: 55, op: 0.3 });
   const g = s("g", {}, el);
@@ -28,7 +28,8 @@ function build(host, opts, P, saved) {
   const rear = s("g", {}, g); rearPlane(rear, { stroke: "#F2F1EC", w: 6 }); const lift = arrow(g, ix, iy, ix, iy - 150, { accent: true, w: 4 });
   s("line", { x1: 1180, y1: iy + 120, x2: 1500, y2: iy + 120, stroke: FAINT2, "stroke-width": 1.5 }, g);
   const vs = T(g, 1340, P ? 448 : 460, "", { anchor: "middle", size: fs, op: 0.75 }), vs2 = P ? T(g, 1340, 508, "", { anchor: "middle", size: fs, op: 0.75 }) : null;
-  const st = { m: opts.mode || "side", xw: 10, ...saved }; const set = readout(row(F.ctrl), [["ail", "aileron"], ["rud", "rudder"], ["axis", "nose vs runway"], ["sink", "descent"]]);
+  const st = { m: opts.mode || "side", xw: 10, ...saved }; const readings = row(F.ctrl);
+  const set = readout(readings, [["ail", "aileron"], ["rud", "rudder"], ["axis", "nose vs runway"], ["sink", "descent"]]);
   function upd() { const m = M[st.m], xw = st.xw; const dir = xw >= 0 ? 1 : -1, mag = Math.abs(xw); // + = wind from the right
     const crab = st.m === "crab" ? (Math.asin(Math.min(1, mag / 65)) * 180) / Math.PI * dir : 0; // 65 KIAS approach
 const bank = st.m === "side" ? dir * Math.min(20, 2 + mag * 1.0) : st.m === "fwd" ? (dir || 1) * 18 : 0;
@@ -43,7 +44,8 @@ const bank = st.m === "side" ? dir * Math.min(20, 2 + mag * 1.0) : st.m === "fwd
     set("ail", low ? `${low} wing low` : "neutral"); set("rud", rudS); set("axis", st.m === "fwd" ? `${Math.abs(Math.round(hdg))}° off` : st.m === "crab" ? `${Math.abs(Math.round(crab))}° crab` : "aligned"); set("sink", st.m === "fwd" ? "steep" : "normal");
     const vt = st.m === "fwd" ? ["more drag:", "steeper"] : st.m === "side" ? ["lift cancels", "the drift"] : ["wings level", ""]; if (P) { vs.textContent = vt[0]; vs2.textContent = vt[1]; } else vs.textContent = st.m === "fwd" ? "more drag: steeper descent" : st.m === "side" ? "horizontal lift cancels drift" : "wings level";
     F.caption(m.label, m.big); F.explain(`${m.text} <span class="src">AFH 9; POH 4</span> Steep slips with more than 20° of flap can cause slight elevator oscillation in the 172S. <span class="dim">Confirm with your CFI and your aircraft's POH.</span>`); }
-  const r2 = row(F.ctrl); // readout on its own row so its changing width never pushes the controls sideways
+  const r2 = row(F.ctrl);
+  F.ctrl.append(readings); // Text can wrap as the correction changes. Keep inputs above it.
   chips(r2, [["crab", "Crab"], ["side", "Sideslip"], ["fwd", "Forward slip"]], st.m, (v) => { st.m = v; upd(); }, { label: "Technique" });
   slider(r2, { label: "Crosswind (− left / + right)", min: -15, max: 15, step: 1, value: st.xw, fmt: (v) => (v ? `${Math.abs(v)} kt ${v > 0 ? "R" : "L"}` : "calm"), oninput: (v) => { st.xw = v; upd(); } });
   upd(); return { snapshot: () => ({ ...st }), destroy() { F.destroy(); } };

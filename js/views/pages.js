@@ -1,47 +1,90 @@
-import { SKILLS, APPLICATIONS } from "../../data/skills.js?v=db967e18d6";
-import { PATH } from "../../data/path.js?v=db967e18d6";
-import { studyInfo, readinessRule, blindRule } from "./studyhelp.js?v=db967e18d6";
-import { validCircuit, phases } from "../core/circuit.js?v=db967e18d6";
-import { drawing, horizon, rose } from "./illustrations.js?v=db967e18d6";
-import { h, esc, pct, reviewTime, toast, download, shuffle } from "../core/util.js?v=db967e18d6";
-import { S, save, exportJSON, importJSON, reset } from "../core/store.js?v=db967e18d6";
-import { get, nextReviewAt, blindIds } from "../core/srs.js?v=db967e18d6";
-import { STAGES, MODULES, SUBJECTS, MISSIONS } from "../../data/course.js?v=db967e18d6";
-import { LESSONS, QUESTIONS, TOPICS, ORDER, lessonItems, secKey } from "../../data/index.js?v=db967e18d6";
-import { allIds as allCourseIds, readingProgress, stageProgress, stats, classify, topicList, dueIds, nextDue, nextChunk, lessonDone, blindList, onlyReached } from "../core/progress.js?v=db967e18d6";
-import { session, practiceSet } from "./quiz.js?v=db967e18d6";
-import { nextStep, readingLink, pagesOf, pageIndex, pageIds, wrapPool } from "../core/flow.js?v=db967e18d6";
-import { blindLesson } from "./blindlesson.js?v=db967e18d6";
-import { G } from "../core/rich.js?v=db967e18d6";
-import { T5 } from "../core/today.js?v=db967e18d6";
-import { ktHistory, ktDay } from "../core/kthist.js?v=db967e18d6";
-import { reachedSet, reviewSet, REVIEW_SIZE } from "../core/progress.js?v=db967e18d6";
-import { recommendedReading, stageReading, BOOKS } from "../core/reading.js?v=db967e18d6";
-import { mountViz } from "../viz/index.js?v=db967e18d6";
+import { visitState, goBack, readingBookmark } from "../core/navigation.js?v=89951ae3a1";
+import { upcoming, entryTarget } from "../core/study.js?v=89951ae3a1";
+import { icon } from "./study-tools.js?v=89951ae3a1";
+import { SKILLS, APPLICATIONS } from "../../data/skills.js?v=89951ae3a1";
+import { PATH } from "../../data/path.js?v=89951ae3a1";
+import { studyInfo, readinessRule, blindRule, openStudyDialog } from "./studyhelp.js?v=89951ae3a1";
+import { validCircuit, decisionCount } from "../core/circuit.js?v=89951ae3a1";
+import { drawing, horizon, rose } from "./illustrations.js?v=89951ae3a1";
+import { h, esc, pct, reviewTime, toast, download, shuffle } from "../core/util.js?v=89951ae3a1";
+import { S, save, exportJSON, importJSON, reset, saveFailed } from "../core/store.js?v=89951ae3a1";
+import { get, nextReviewAt, blindIds } from "../core/srs.js?v=89951ae3a1";
+import { STAGES, MODULES, SUBJECTS, MISSIONS } from "../../data/course.js?v=89951ae3a1";
+import { LESSONS, QUESTIONS, TOPICS, ORDER, lessonItems, secKey } from "../../data/index.js?v=89951ae3a1";
+import { allIds as allCourseIds, readingProgress, stageProgress, stats, classify, topicList, dueIds, nextDue, nextChunk, lessonDone, blindList, onlyReached } from "../core/progress.js?v=89951ae3a1";
+import { session, practiceSet } from "./quiz.js?v=89951ae3a1";
+import { nextStep, readingLink, pagesOf, pageIndex, pageIds, wrapPool } from "../core/flow.js?v=89951ae3a1";
+import { blindLesson } from "./blindlesson.js?v=89951ae3a1";
+import { G, term } from "../core/rich.js?v=89951ae3a1";
+import { T5 } from "../core/today.js?v=89951ae3a1";
+import { ktHistory, ktDay } from "../core/kthist.js?v=89951ae3a1";
+import { reachedSet, reviewSet, REVIEW_SIZE } from "../core/progress.js?v=89951ae3a1";
+import { recommendedReading, stageReading, BOOKS } from "../core/reading.js?v=89951ae3a1";
+import { mountViz } from "../viz/index.js?v=89951ae3a1";
 const page = (host) => { const p = h("div", { class: "page" }); host.append(p); return p; };
 const meter = (x, big) => `<div class="meter${big ? " big" : ""}"><i style="width:${x * 100}%"></i></div>`;
 const curStage = (lesson = nextStep().lid) => STAGES.find(s => s.n === (LESSONS[lesson]?.stage || 4)) || STAGES[0];
 const foot = () => `<div class="footer">Squawk School is a study aid for ground training. It does not replace instruction from an authorized instructor, the FAA handbooks, the regulations, or your aircraft's Pilot's Operating Handbook. Figures for the Cessna 172S are stated from the manufacturer's published limitations for study; always use the POH for the airplane you fly. <a href="#/about">Sources and licenses</a></div>`;
 
+// Both entry points describe the same next step. Looking up a reference
+// in another mission does not make it the new suggested course.
+function nextReading(ns) {
+  if (!ns.lid) return {};
+  if (ns.step) return {detail:ns.step.label + " · " + ns.left + (ns.left === 1 ? " question" : " questions") +
+    (ns.kind === "resume" ? " left" : ""), started:true};
+  const {gap, pages} = readingProgress(ns.lid);
+  const {title,id} = pagesOf(ns.lid)[gap] || {};
+  const resume = readingBookmark(ns.lid + "/" + gap,id);
+  const ls = S().lessons[ns.lid];
+  const started = !!(ns.nRead || resume || ls?.views || (id && ls?.page === id));
+  return {resume, started, detail:started && title ? `Page ${gap+1} of ${pages} · ${title}` : LESSONS[ns.lid].short};
+}
+
+// A reference lookup and the suggested course sequence are different jobs.
+// Keep both available without letting a detour replace the primary action.
+function lastOpened(after, ns) {
+  const lessons = S().lessons;
+  const id = ORDER.filter(k => lessons[k]?.visited).sort((a,b) => lessons[b].visited - lessons[a].visited)[0];
+  if (!id) return;
+  const ls = lessons[id], lesson = LESSONS[id];
+  const pages = pagesOf(id);
+  const i = ls.page ? pages.findIndex(p=>p.id===ls.page) : -1;
+  const page = pages[i];
+  const briefing = ls.at === "brief" && lesson.prep;
+  if (!page && !briefing) return;
+  if (page && id === ns.lid && !ns.step && i === readingProgress(id).gap) return;
+  const key = briefing ? "brief" : page.id;
+  const label = briefing ? "Briefing card" : page.title || page.label;
+  const link = h("a",{class:"last-opened",href:"#/lesson/"+id+"/"+key});
+  link.innerHTML = icon("history") + `<span>Last opened</span><b>${esc(lesson.code)} · ${esc(label)}</b>` + icon("next");
+  after.after(link);
+  if (page) readingBookmark(id+"/"+i, page.id)?.(link);
+}
+
 export function home(host) {
   const p = page(host);
   p.classList.add("home-page");
-  // No progress = no question answered yet. Until then the page is just a clear way in: Begin, and the airplane.
+  // Keep the first lesson one click away even before the first scored check.
   const answered = Object.values(S().items).some((it) => it && it.n > 0);
   if (!answered) {
-    const ns0 = nextStep(); const started = Object.values(S().lessons).some((x) => x && (x.read || []).length) && ns0.lid; const SL = started && LESSONS[ns0.lid];
+    const ns0 = nextStep(), next = nextReading(ns0);
+    const started = (next.started || ORDER.some(id=>S().lessons[id]?.read?.length)) && ns0.lid;
+    const SL = started && LESSONS[ns0.lid];
     const go = !ns0.lid ? "#/notebook" : started ? ns0.href : `#/lesson/${ORDER.find((id) => LESSONS[id])}/0`;
     p.innerHTML = `<section class="home-flight"><div class="hero hero-start">
       <span class="label">Private pilot ground school</span><h1>Learn it. <span>Squawk it.</span></h1>
-      <p>${!ns0.lid ? "You’ve visited all the lessons. Revisit a decision or pick a topic to practice." : started ? `<strong>${esc(SL.title)}</strong> · ${esc(SL.short || "")}` : "Start beside a Cessna 172S. Find what moves, spot a problem on the walkaround and decide whether to fly."}</p>
-      ${started || !ns0.lid ? "" : '<p class="start-preview">About 10 min to your first check</p>'}
-      <div class="btns start-btns"><a class="btn pri arrow" id="begin" href="${go}">${started ? (ns0.kind === "cp" ? `Quick Check · ${esc(SL.code)}` : `Continue ${esc(SL.code)}`) : ns0.lid ? "Begin" : "My study notes"}</a><a class="btn" href="#/course">Browse the course</a></div>
+      <p>${!ns0.lid ? "You’ve visited all the lessons. Revisit a decision or pick a topic to practice." : started ? `<strong>${esc(SL.title)}</strong> · ${esc(next.detail || "")}` : "Start beside a Cessna 172S. Find what moves, spot a problem on the walkaround and decide whether to fly."}</p>
+      ${started || !ns0.lid ? "" : '<p class="start-preview">Lesson 1 · First check in 10 min</p>'}
+      <div class="btns start-btns"><a class="btn pri arrow" id="begin" href="${go}">${started ? (ns0.kind === "cp" ? `Quick Check · ${esc(SL.code)}` : `Continue ${esc(SL.code)}`) : ns0.lid ? "Begin" : "My study notes"}</a><a class="btn" href="#/course">View course</a></div>
     </div></section>`;
+    next.resume?.(p.querySelector("#begin"));
+    lastOpened(p.querySelector(".home-flight"), ns0);
     finishHome(p);
     return;
   }
   // With progress, three things and nothing else: where to continue, how ready you are, and what to revisit.
   const ns = nextStep();
+  const reading = nextReading(ns);
   const CS = curStage(ns.lid), recap = CS.n === 4;
   const sp = stageProgress(recap ? undefined : CS.n);
   p.innerHTML = `<section class="hero now-hero"><span class="label">${esc(CS.title)}</span><h1>Welcome back</h1></section>`;
@@ -50,10 +93,12 @@ export function home(host) {
   const nx = h("section", { class: "nextstep", id: "next-step" });
   if (!NL) nx.innerHTML = `<span class="label">All lessons visited</span><h2>Choose what to revisit</h2><p>Look back at your decisions or try a short set of questions.</p><div class="btns mt"><a class="btn pri arrow" href="#/notebook">My study notes</a><a class="btn" href="#/today">Quick practice</a></div>`;
   else { const lab = ns.kind === "resume" ? `${ns.step.label} · ${NL.code}` : ns.kind === "cp" ? `Quick Check · ${NL.code}` : ns.kind === "continue" ? `Continue · ${NL.code}` : `Up next · ${NL.code}`;
-    const sub = ns.kind === "resume" ? `${ns.left} question${ns.left === 1 ? "" : "s"} left. Your earlier answers are saved.` : ns.kind === "cp" ? `${ns.left} question${ns.left === 1 ? "" : "s"} on the pages you just read.` : NL.short || "";
-    const btn = ns.kind === "resume" ? "Resume check" : ns.kind === "cp" ? "Start the Quick Check" : ns.kind === "continue" ? "Continue" : ns.nRead ? "Continue" : "Begin";
+    const sub = ns.kind === "resume" ? `${ns.left} question${ns.left === 1 ? "" : "s"} left. Your earlier answers are saved.` : ns.kind === "cp" ? `${ns.left} question${ns.left === 1 ? "" : "s"} on the pages you just read.` : reading.detail || "";
+    const btn = ns.kind === "resume" ? "Resume check" : ns.kind === "cp" ? "Start the Quick Check" : reading.started ? "Continue" : "Begin";
     nx.innerHTML = `<span class="label">${esc(lab)}</span><h2>${esc(NL.title)}</h2><p>${esc(sub)}</p>${ns.nPages && ns.nRead ? `<div class="ns-prog"><span class="label">${ns.nRead} of ${ns.nPages} pages</span>${meter(ns.nRead / ns.nPages)}</div>` : ""}<div class="btns mt"><a class="btn pri arrow" id="next-go" href="${ns.href}">${btn}</a>${ns.kind === "cp" ? `<a class="btn ghost" href="#/lesson/${NL.id}/${ns.step.to + 1}">Keep reading</a>` : ""}</div>`; }
   p.append(nx);
+  reading.resume?.(nx.querySelector("#next-go"));
+  lastOpened(nx, ns);
   const due = dueIds(), next = nextDue();
   if (Number.isFinite(next)) {
     const status = h("div", { class: "review-status" });
@@ -85,14 +130,23 @@ function finishHome(p){
     <div class="hero172-opening"><img src="assets/skyhawk-home.webp" alt="" fetchpriority="high"></div>
   </div>`);
   const slot=display.querySelector(".hero172-opening");
-  import("./hero172.js?v=db967e18d6").then(m=>{if(slot.isConnected)return m.mountHero172(slot)})
+  import("./hero172.js?v=89951ae3a1").then(m=>{if(slot.isConnected)return m.mountHero172(slot)})
     .catch(error=>console.warn("Using the opening Skyhawk image",error));
+  const pending = upcoming();
+  if (pending.length) {
+    const item = pending[0], target = entryTarget(item.key);
+    const plan = h("section",{class:"home-plan"},
+      h("div",{},h("span",{class:"label"},"My plan · " + pending.length + " to practice"),
+        h("a",{href:target?.href || "#/notebook"},item.next + (target ? " →" : ""))),
+      h("a",{class:"btn",href:"#/notebook"},"View plan"));
+    (p.querySelector(".last-opened") || display).after(plan);
+  }
   const lab=S().lab;
   const count=validCircuit(lab) ? lab.answers.filter(Number.isInteger).length : 0;
   const card=(href,key,title,copy)=>`<a href="${href}" class="home-card">${drawing(key)}<div><h3>${title}</h3><p>${copy}</p></div><span aria-hidden="true">↗</span></a>`;
   p.insertAdjacentHTML("beforeend",`<section class="home-practice"><div class="list-head"><h2>Practice</h2><a href="#/tools">All tools →</a></div>
     <div class="home-options">
-      ${card("#/flight","route","Flight Lab",count ? `${count} of ${phases.length} decisions · ${count===phases.length?"Review your flight":"Pick up where you left off"}`:"Work through six decisions on one circuit.")}
+      ${card("#/flight","route","Flight Lab",count ? `${count} of ${decisionCount} decisions · ${count===decisionCount?"Review your flight":"Pick up where you left off"}`:"Read a METAR, plan fuel and fly a pattern through shutdown.")}
       ${card("./radio/","tower","Radio Trainer","Talk to Ground, Tower or local traffic.")}
       ${card("#/ktest","test","Practice test","60 FAA-style questions in two hours.")}
     </div></section>${foot()}`);
@@ -105,7 +159,7 @@ function todayQueue() { const ready = blindList({ ready: true }), due = dueIds()
 // Offer situations tied to a specific page the student has actually seen.
 // Before the first relevant page, they can preview a GL1 case with a reading link.
 async function scenOfDay() {
-  const { SCEN } = await import("../../data/scenarios.js?v=db967e18d6");
+  const { SCEN } = await import("../../data/scenarios.js?v=89951ae3a1");
   const reached = reachedSet();
   const all = Object.entries(SCEN).flatMap(([l, cases]) => cases.map(s => ({ l, s, key: l + "/" + s.id })));
   const keys = all.filter(({s}) => reached.has(s.reading)).map(d => d.key);
@@ -137,27 +191,38 @@ function row(L) {
       <span class="lp">About ${path.minutes} min${state ? ` · <span class="fin">${state}</span>` : ""}</span></span><span aria-hidden="true" class="chev">→</span></a>${review}</div>`;
 }
 // Search across the course, or browse one stage at a time.
+const stageNames = ["Foundations", "Pre-solo", "Cross-country", "Final review"];
 const CF_KEY = "sqs.cf"; const cfLoad = () => { try { return JSON.parse(sessionStorage.getItem(CF_KEY)) || {}; } catch (e) { return {}; } };
 export function course(host) {
   const p = page(host);
-  const f = { q: "", subj: "", ...cfLoad() };
+  p.classList.add("course-page");
+  const saved = history.state?.courseFilter;
+  // Only Back/Forward or a reload should restore an active search.
+  const f = { ...cfLoad(), q:"", subj:"", ...saved };
   if (!SUBJECTS.some(s => s.id === f.subj)) f.subj = "";
   // Keep the selected tab while browsing. Follow progress when the next
   // suggested lesson moves into a different stage.
   const suggested = curStage().n;
-  if (f.suggested !== suggested || !STAGES.some(s => s.n === f.stage)) f.stage = suggested;
+  if ((!saved && f.suggested !== suggested) || !STAGES.some(s => s.n === f.stage)) f.stage = suggested;
   f.suggested = suggested;
-  const keep = () => { try { sessionStorage.setItem(CF_KEY, JSON.stringify(f)); } catch (e) {} };
+  const keep = () => {
+    // Back and Forward can revisit different searches in the same tab.
+    try { history.replaceState({ ...history.state, courseFilter: f }, ""); } catch (e) {}
+    try { sessionStorage.setItem(CF_KEY, JSON.stringify({stage:f.stage, suggested})); } catch (e) {}
+  };
   const missions = n => MISSIONS.filter(m => m.stage === n);
-  const accomplished = m => m.units.every(lessonDone);
+  const stageLessons = n => missions(n).flatMap(m => m.units);
   const stageBlock = s => {
     const stages = missions(s.n);
-    const current = stages.find(m => !accomplished(m));
+    const group = stageNames[s.n-1];
     return `<section class="course-stage" id="stage-${s.n}" aria-label="${esc(s.title)}">
-      <p class="dim">${esc(s.sub)}</p>
+      <div class="stage-intro"><h2>${group}</h2><select class="course-skip" aria-label="Jump to a group of lessons">
+        <option value="">Topics</option><option value="search">Search and stages</option>
+        ${stages.map((m,i) => `<option value="${i}">${s.n}.${i+1} · ${esc(m.title)}</option>`).join("")}
+      </select></div><p class="stage-summary">${esc(s.sub)}</p>
       ${stages.map((m,i) => {
         const done = m.units.filter(lessonDone).length;
-        return `<details class="course-mission" ${m === current || stages.length === 1 ? "open" : ""}>
+        return `<details class="course-mission" open>
           <summary><span class="code">${s.n}.${i+1}</span><span>${esc(m.title)}</span>
           <span class="pct" aria-label="${done} of ${m.units.length} lessons read">${done} / ${m.units.length}<span class="mission-unit"> read</span></span></summary>
           ${m.units.map(id => row(LESSONS[id])).join("")}</details>`;
@@ -166,50 +231,133 @@ export function course(host) {
   const full = () => stageBlock(STAGES.find(s => s.n === f.stage));
   const ns = nextStep();
   const focus = LESSONS[ns.lid];
-  p.innerHTML = `<section class="hero course-hero"><div><span class="label">Ground school</span><h1>Your course</h1></div><a class="notebook-link" href="#/notebook">My study notes →</a></section>
-    ${focus ? `<section class="study-next"><div><span class="label">${ns.nRead ? "Pick up here" : "Start here"} · ${focus.code}</span><h2>${esc(focus.title)}</h2><p>${esc(focus.short)}</p></div><a class="btn pri arrow" href="${ns.href}">${ns.nRead ? "Continue" : "Begin"}</a></section>` : ""}
-    <div class="finder study-find"><div class="field search"><input type="search" id="cq" placeholder="Search all lessons" aria-label="Search the course" autocomplete="off" enterkeyhint="go"></div>
-    <select id="cf-subj" aria-label="Filter by subject"><option value="">All subjects</option>${SUBJECTS.map(s => `<option value="${esc(s.id)}">${esc(s.title)}</option>`).join("")}</select>
-    <button class="btn ghost" id="clear-filter" type="button" hidden>Clear</button></div>
-    <nav class="course-jump" aria-label="Choose a stage">${STAGES.map(s=>`<button type="button" data-stage="${s.n}"><span>${s.n === 4 ? "Review" : "Stage " + s.n}</span><small>${missions(s.n).filter(accomplished).length} / ${missions(s.n).length} ${s.n === 4 ? "review" : "missions"}</small></button>`).join("")}</nav>
-    <div id="clist"></div>
+  const next = nextReading(ns);
+  const count = ORDER.filter(lessonDone).length;
+  const action = ns.kind === "resume" ? "Resume check" : ns.kind === "cp" ? "Start quick check" : next.started ? "Continue lesson" : count ? "Start lesson" : "Begin lesson 1";
+  p.innerHTML = `<section class="hero course-hero"><div><span class="label">Private pilot · ${count} / ${ORDER.length} lessons read</span><h1>Your course</h1></div>
+    <a class="notebook-link" href="#/notebook">${icon("bookmark")}My study notes</a></section>
+    ${focus ? `<section class="study-next"><div><span class="label">${next.started ? "Pick up here" : count ? "Up next" : "Start here"} · ${esc(focus.code)}</span>
+    <h2>${esc(focus.title)}</h2><p>${esc(next.detail || "")}</p>
+    <a class="btn pri arrow" href="${ns.href}">${action}</a></div><img class="next-plane" src="assets/skyhawk-home.webp" alt=""></section>` : ""}
+    <div class="finder study-find"><div class="field search">${icon("search")}<input type="search" id="cq" placeholder="Lessons, pages and terms" aria-label="Search the course" autocomplete="off" enterkeyhint="go"></div>
+    <label class="subject-filter" title="Filter by subject"><svg class="study-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/><g fill="var(--surface)"><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></g></svg><select id="cf-subj" aria-label="Filter by subject"><option value="">All subjects</option>${SUBJECTS.map(s => `<option value="${esc(s.id)}">${esc(s.title)}</option>`).join("")}</select>
+    </label><button class="btn ghost" id="clear-filter" type="button" hidden>Clear</button></div>
+    <div class="syllabus"><aside class="course-index">
+    <nav class="course-jump" aria-label="Choose a stage">${STAGES.map(s=>{
+      const ids = stageLessons(s.n);
+      const st = s.n === 4 ? "Review" : "Stage " + s.n;
+      return `<button type="button" data-stage="${s.n}" aria-controls="clist"><span>${st}</span><strong>${stageNames[s.n-1]}</strong><small>${ids.filter(lessonDone).length} / ${ids.length} read</small></button>`;
+    }).join("")}</nav>
+    <button class="course-top" type="button">${icon("up")}Back to search</button></aside>
+    <div id="clist"></div></div>
     <details class="study-options check-pages"><summary>More ways to study</summary><a href="#/today">Quick practice</a><a href="#/map">Readiness by topic</a><a href="#/coverage">Skills checklist</a><a href="#/guide">Study guide</a><a href="#/sim">Optional timed practice</a><a href="#/presolo">Pre-solo review</a></details>${foot()}`;
+  next.resume?.(p.querySelector(".study-next a"));
+  lastOpened(p.querySelector(".study-find"),ns);
   const inp = p.querySelector("#cq"), sub = p.querySelector("#cf-subj"), list = p.querySelector("#clist");
   const reset = p.querySelector("#clear-filter"), tabs = p.querySelector(".course-jump");
+  const index = p.querySelector(".course-index");
+  const scrollTo = target => {
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:"start",behavior:"instant"});
+  };
+  index.querySelector(".course-top").onclick = () => scrollTo(inp);
+  list.onchange = e => {
+    const skip = e.target;
+    if (!skip.matches(".course-skip")) return;
+    const target = skip.value;
+    skip.selectedIndex = 0;
+    if (target === "search") return scrollTo(inp);
+    if (!target) return;
+    const mission = list.querySelectorAll(".course-mission")[Number(target)];
+    if (mission) {
+      mission.open = true;
+      scrollTo(mission.querySelector("summary"));
+    }
+  };
   inp.value = f.q;
   sub.value = f.subj;
   keep();
-  tabs.querySelectorAll("button").forEach(b => b.onclick = () => { f.stage = +b.dataset.stage; keep(); draw(); });
+  tabs.querySelectorAll("button").forEach(b => b.onclick = () => {
+    f.stage = +b.dataset.stage;
+    keep();
+    draw();
+    // On large screens the stage controls remain available deep into a
+    // long list. A stage switch should always reveal its first group.
+    const syllabus = tabs.closest(".syllabus");
+    if (syllabus.getBoundingClientRect().top < 70) syllabus.scrollIntoView({block:"start",behavior:"instant"});
+  });
   sub.onchange = () => { f.subj = sub.value; keep(); draw(); };
   reset.onclick = () => { f.q = inp.value = f.subj = sub.value = ""; keep(); draw(); inp.focus(); };
   const allLessons = () => ORDER;
   function filtered() { const sub = f.subj && SUBJECTS.find((s) => s.id === f.subj); return [...new Set(allLessons())].filter((id) => !sub || sub.lessons.includes(id)); }
-  function search(q) { const toks = q.toLowerCase().split(/\s+/).filter(Boolean); const has = (s) => { s = s.toLowerCase(); return toks.every((t) => s.includes(t)); }; const PI = pageIndex(); const out = [];
+  function search(q) {
+    const query = q.toLowerCase().replace(/’/g, "'").replace(/\s+/g, " ");
+    const toks = query.split(" ");
+    const has = s => {
+      const text = s.toLowerCase().replace(/’/g, "'");
+      return toks.every(t => text.includes(t));
+    };
+    const PI = pageIndex(), out = [];
     const ok = new Set(filtered());
     for (const id of allLessons()) { const L = LESSONS[id]; if (ok.has(id) && has(`${L.code} ${L.title} ${L.short || ""}`)) out.push({ k: "Lesson", href: `#/lesson/${id}`, t: L.title, s: `${L.code} · Stage ${L.stage || 1}${L.short ? " · " + L.short : ""}`, w: has(L.title) ? 0 : 1 }); }
     for (const id of allLessons()) { if (!ok.has(id)) continue; const L = LESSONS[id]; (PI.lessons[id] || []).forEach(([sid, label, title], i) => { if (has(`${title} ${label}`)) out.push({ k: "Page", href: `#/lesson/${id}/${sid}`, t: title || label, s: `${L.code} ${L.title} · page ${i + 1}`, w: has(title) ? 2 : 3 }); }); }
-    for (const k of Object.keys(G)) { const g = G[k]; if (!has(g.term || k)) continue; const at = PI.terms[Object.keys(PI.terms).find((x) => x.toLowerCase() === k)] || null; const [lid, sid] = at ? at.split("/") : [];
-      const pg = lid && (PI.lessons[lid] || []).find((x) => x[0] === sid); const def = String(g.def || "").replace(/<[^>]+>/g, "");
-      out.push({ k: "Term", href: pg ? `#/lesson/${lid}/${sid}` : `#/glossary/${encodeURIComponent(k)}`, t: g.term || k, s: `${def.length > 90 ? def.slice(0, 88) + "…" : def}${pg ? ` · ${LESSONS[lid].code} ${pg[2] || pg[1]}` : ""}`, w: (g.term || k).toLowerCase() === q.toLowerCase() ? -1 : 4 }); }
+    // Prefer the named entry even if the glossary also has a synonym.
+    const exact = G[query] || term(query);
+    for (const k of Object.keys(G)) {
+      const g = G[k];
+      if (g !== exact && !has(g.term)) continue;
+      const def = g.def.replace(/<[^>]+>/g, "");
+      out.push({ k: "Term", term: k, t: g.term, s: def.length > 90 ? def.slice(0, 88) + "…" : def, w: g === exact ? -1 : k.startsWith(query) ? 1 : 4 });
+    }
     return out.sort((a, b) => a.w - b.w).slice(0, 30); }
+  function resultRow(x) {
+    const contents = `<span class="code">${x.k}</span><span><span class="t">${esc(x.t)}</span><span class="s">${esc(x.s)}</span></span>`;
+    return x.term
+      ? `<button class="row srow" type="button" data-term="${esc(x.term)}" aria-haspopup="dialog">${contents}<span class="term-icon" aria-hidden="true">i</span></button>`
+      : `<a class="row srow" href="${esc(x.href)}">${contents}<span class="chev" aria-hidden="true">→</span></a>`;
+  }
+  function definition(button, trigger) {
+    const entry = G[button.dataset.term];
+    const src = entry.src ? `<p class="src">${esc(entry.src)}</p>` : "";
+    openStudyDialog(host, trigger, entry.term, `<p>${entry.def}</p>${src}`);
+  }
+  list.onclick = e => {
+    const button = e.target.closest("button[data-term]");
+    if (button) definition(button, button);
+  };
   // Lessons for a subject, grouped under Stage 1 to 4 headers (stage order is the course order)
   const byStage = (ids) => STAGES.map((S0) => { const L = ids.filter((id) => (LESSONS[id].stage || 1) === S0.n); return L.length ? `<div class="list-head section-gap"><span class="label">${esc(S0.title)}</span></div>${L.map((id) => row(LESSONS[id])).join("")}` : ""; }).join("");
   function draw() { const q = f.q.trim();
-    tabs.hidden = !!(q || f.subj);
+    tabs.hidden = index.hidden = !!(q || f.subj);
+    sub.parentElement.classList.toggle("selected",tabs.hidden);
+    const recent = p.querySelector(".last-opened");
+    if (recent) recent.hidden = tabs.hidden;
     reset.hidden = !tabs.hidden;
     for (const b of tabs.querySelectorAll("button")) b.setAttribute("aria-pressed", String(f.stage === +b.dataset.stage));
-    if (q) { const r = search(q); list.innerHTML = `<div class="list-head section-gap"><span class="label">Results for “${esc(q)}”</span><span class="pct">${r.length}</span></div>` + (r.length ? r.map((x) => `<a class="row srow" href="${x.href}"><span class="code">${x.k}</span><span><div class="t">${esc(x.t)}</div><div class="s">${esc(x.s)}</div></span></a>`).join("") : `<p class="dim mt">No match. Try a shorter word, or clear the subject.</p>`); return; }
+    if (q) {
+      const r = search(q);
+      list.innerHTML = `<div class="list-head section-gap"><span class="label">Results for “${esc(q)}”</span><span class="pct">${r.length}</span></div>` +
+        (r.length ? r.map(resultRow).join("") : `<p class="dim mt">No match. Try a shorter word, or clear the subject.</p>`);
+      return;
+    }
     if (f.subj) { const ids = filtered(); list.innerHTML = ids.length ? byStage(ids) : `<p class="dim mt">Nothing matches.</p>`; return; }
     list.innerHTML = full();
   }
   inp.oninput = () => { f.q = inp.value; keep(); draw(); };
-  inp.onkeydown = (e) => { if (e.key === "Enter") { const a = list.querySelector("a.row"); if (a) { e.preventDefault(); location.hash = a.getAttribute("href"); } } };
+  inp.onkeydown = e => {
+    if (e.key !== "Enter" || e.isComposing) return;
+    const first = list.querySelector(".srow");
+    if (!first) return;
+    e.preventDefault();
+    if (first.dataset.term) definition(first, inp);
+    else first.click();
+  };
   draw();
 }
 export function moduleView(host, id) { const m = MODULES.find((x) => x.id === id); const p = page(host); if (!m) { p.innerHTML = "<h2>Module not found.</h2>"; return; }
   p.innerHTML = `<section class="hero"><span class="label">Module${m.partOf ? " · part of " + LESSONS[m.partOf].code : ""}</span><h1>${esc(m.title)}</h1><p>${esc(m.sub)}. Each unit stands alone and has its own questions that come back for review.</p><div class="btns mt"><a class="btn pri arrow" href="#/practice/mod-${m.id}">Practice this module</a></div></section>
   <div class="list-head"><span class="label">Units</span><span class="label info-label">Readiness${studyInfo()}</span></div>${m.units.map((u) => row(LESSONS[u])).join("")}${foot()}`; }
-function runSession(host, opts) { const p = page(host); const s = session(p, { ...opts, onExit: opts.onExit || (() => history.length > 1 ? history.back() : (location.hash = "#/")) }); return s; }
+function runSession(host, opts) { const p = page(host); const s = session(p, { ...opts, onExit: opts.onExit || goBack }); return s; }
 export function review(host) { const due = dueIds(); const pool = onlyReached(allCourseIds());
   const seen = pool.filter((id) => get(id) && get(id).n).sort((a, b) => (get(a).ivl - get(b).ivl));
   if(!seen.length && !due.length){
@@ -371,7 +519,7 @@ export function tools(host) {
   const lastSim = sims.length ? ` Last score ${Math.round(sims[sims.length - 1].score * 100)}%.` : "";
   const row = (href, title, sub) => `<a class="tool-row" href="${href}"><span><div class="t">${title}</div><div class="s">${sub}</div></span><span class="chev" aria-hidden="true">→</span></a>`;
   p.innerHTML = `<section class="hero tools-hero"><div><span class="label">Tools</span><h1>Practice &amp; reference</h1></div><a class="tools-set" href="#/settings">Settings</a></section>
-  <a class="tool-feat lab-feature" href="#/flight">${drawing("route")}<span class="label">Flight Lab</span><h3>Fly a practice circuit</h3><p>Make six decisions at Squawk Field and revisit the skills you missed.</p><span class="go btn arrow">Open Flight Lab</span></a>
+  <a class="tool-feat lab-feature" href="#/flight">${drawing("route")}<span class="label">Flight Lab</span><h3>Fly a practice circuit</h3><p>Read a METAR and make 12 decisions from preflight to shutdown at Squawk Field.</p><span class="go btn arrow">Open Flight Lab</span></a>
   <div class="tools-group" id="tools-practice">
     <span class="label tools-head">Optional practice</span>
     <a class="tool-feat" id="ktest-tile" href="#/ktest">${drawing("test")}<span class="label">FAA-style knowledge test</span><h3>60 questions, 2 hours</h3><p>${lastKt}</p><span class="go btn pri arrow">Start</span></a>
@@ -409,13 +557,16 @@ export function tools(host) {
     </div>
   </div>${foot()}`;
 }
-export { sim, check } from "./checks.js?v=db967e18d6";
+export { sim, check } from "./checks.js?v=89951ae3a1";
 export function glossary(host, focus) { const p = page(host); const keys = Object.keys(G).sort(); const slug = (k) => k.replace(/\s+/g, "-");
   p.innerHTML = `<section class="hero"><span class="label">Glossary</span><h1>Terms, plainly</h1><p>Every underlined term in a lesson opens its definition. Airspeed symbols like V<sub>FE</sub> are explained with the dial in <a href="#/lesson/vs1">V-speeds</a>.</p></section>`;
   const inp = h("input", { type: "search", placeholder: "Search terms and definitions", "aria-label": "Search terms and definitions" }); p.append(h("div", { class: "field", style: "max-width:28rem" }, inp)); const list = h("div", { class: "mt" }); p.append(list);
   const draw = () => { const q = inp.value.trim().toLowerCase(); list.innerHTML = keys.filter((k) => !q || k.includes(q) || G[k].def.toLowerCase().includes(q)).map((k) => `<div class="row grow" id="g-${esc(slug(k))}" style="grid-template-columns:1fr;gap:6px"><div class="t">${esc(G[k].term)}</div><div class="s" style="font-size:16px">${G[k].def}${G[k].src ? ` <span class="src">${esc(G[k].src)}</span>` : ""}${G[k].more ? ` <a class="src" href="${esc(G[k].more[0])}">${esc(G[k].more[1])}</a>` : ""}</div></div>`).join("") || `<p class="dim">No match.</p>`; };
-  inp.oninput = draw; draw();
-  if (focus) { const row = list.querySelector(`#g-${CSS.escape(slug(focus.toLowerCase()))}`); if (row) { row.classList.add("hit"); setTimeout(() => row.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), 60); } } }
+  const visit = visitState();
+  inp.value = visit.filter || "";
+  inp.oninput = () => { visit.filter = inp.value; draw(); };
+  draw();
+  if (focus && !visit.filter) { const row = list.querySelector(`#g-${CSS.escape(slug(focus.toLowerCase()))}`); if (row) { row.classList.add("hit"); setTimeout(() => row.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), 60); } } }
 export function settings(host) { const p = page(host); const st = S();
   p.innerHTML = `<section class="hero"><span class="label">Progress and settings</span><h1>Your study progress</h1><p>Course and Flight Lab progress save in this browser. Export a backup before clearing site data or changing devices. Radio keeps a separate history.</p></section>`;
   const c2 = h("div", { class: "card" }); c2.innerHTML = `<span class="label">New questions per session</span><p class="dim mt" style="font-size:16px">How many new questions each practice session adds, after the ones that are ready to review.</p>`;
@@ -423,8 +574,8 @@ export function settings(host) { const p = page(host); const st = S();
   const c3 = h("div", { class: "card" }); c3.innerHTML = `<span class="label">Backup</span><p class="dim mt" style="font-size:16px">${Object.keys(st.items).length} items with history. Started ${new Date(st.created).toLocaleDateString()}.</p>`;
   const ex = h("button", { class: "btn", type: "button" }, "Export progress"); ex.onclick = () => download(`squawk-school-progress-${new Date().toISOString().slice(0, 10)}.json`, exportJSON());
   const file = h("input", { type: "file", accept: "application/json,.json", hidden: true }); const im = h("button", { class: "btn", type: "button" }, "Import progress"); im.onclick = () => file.click();
-  file.onchange = async () => { const f = file.files[0]; if (!f) return; try { const t = await f.text(); if (!confirm("Replace course and Flight Lab progress with the saved backup?")) return; importJSON(t); toast("Progress imported."); location.hash = "#/"; } catch (e) { toast(e.message || "Import failed."); } };
-  const rs = h("button", { class: "btn ghost", type: "button" }, "Reset course and Flight Lab"); rs.onclick = () => { if (confirm("Clear course and Flight Lab progress in this browser? Export first to keep a backup.")) { reset(); toast("Progress erased."); location.hash = "#/"; } };
+  file.onchange = async () => { const f = file.files[0]; if (!f) return; try { const t = await f.text(); if (!confirm("Replace course and Flight Lab progress with the saved backup?")) return; importJSON(t); location.hash = "#/"; if (!saveFailed()) setTimeout(()=>toast("Progress imported."),100); } catch (e) { toast(e.message || "Import failed."); } };
+  const rs = h("button", { class: "btn ghost", type: "button" }, "Reset course and Flight Lab"); rs.onclick = () => { if (confirm("Clear course and Flight Lab progress in this browser? Export first to keep a backup.")) { reset(); location.hash = "#/"; if (!saveFailed()) setTimeout(()=>toast("Progress erased."),100); } };
   c3.append(h("div", { class: "btns mt" }, ex, im, rs, file));
   p.append(c2, c3); p.insertAdjacentHTML("beforeend", `<div class="card"><span class="label">How reviews work</span><div class="prose mt" style="font-size:16px"><p>${readinessRule}</p>
     <p>If you got it right, <b>Guessed</b> schedules a review in 12 hours and <b>Fairly sure</b> in 24 hours. With <b>Certain</b>, reviews start at 24 hours, then 3 days, then longer as you keep getting it right.</p>
@@ -489,4 +640,4 @@ export function about(host) {
     ["GSAP","Bundled library notice","./LICENSES/GSAP-NOTICE.txt"]
   ]);
 }
-export { coverage, presolo } from "./checks.js?v=db967e18d6";
+export { coverage, presolo } from "./checks.js?v=89951ae3a1";

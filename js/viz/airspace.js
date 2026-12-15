@@ -1,11 +1,11 @@
-import { GOLD, IVORY } from "./wire-palette.js?v=db967e18d6";
+import { GOLD, IVORY } from "./wire-palette.js?v=89951ae3a1";
 // Airspace in 3D (AIM 3-2, 14 CFR 71): an "upside-down wedding cake" Class B, a Class C, a Class D and a non-towered airport with a
 // Class E surface area and a 700 ft AGL transition area, under the Class E blanket and Class A above. Horizontal distances are to
 // scale with each other (standard or typical values, marked as such); heights are exaggerated about 17x. Airports sit at sea level
 // so MSL and AGL match. Tap a shell or a chip to light a class up and see its altitudes. Static scene: draws only on change.
-import { frame, chips } from "./base.js?v=db967e18d6";
-import { placeProjected } from "./label-layout.js?v=db967e18d6";
-import { planeStage } from "./planestage.js?v=db967e18d6";
+import { frame, chips } from "./base.js?v=89951ae3a1";
+import { placeProjected } from "./label-layout.js?v=89951ae3a1";
+import { planeStage } from "./planestage.js?v=89951ae3a1";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
@@ -36,8 +36,8 @@ const TAGS = {
   E: [["Floor 1,200 AGL", [GX[0] + 4, Y(1200), GZ[1]]], ["700 AGL near the airport", [APT.E[0], Y(700), APT.E[1] + 4]], ["Up to 17,999 MSL", [GX[0] + 4, Y(17000), GZ[1]]], ["Surface area", [APT.E[0], 0, APT.E[1] + 3]]],
   G: [["Surface to 1,200 AGL", [GX[0] + 10, Y(600), GZ[1]]], ["Surface to 700 AGL", [APT.E[0] + 4, 0, APT.E[1] + 6]]] };
 const LETTER = { A: [GX[0] + 10, Y(19750), 0], B: [APT.B[0], Y(8000), APT.B[1]], C: [APT.C[0], Y(2600), APT.C[1]], D: [APT.D[0], Y(1300), APT.D[1]], E: [2, Y(13000), 0], G: [-4, Y(600), GZ[1] - 2] };
-export function mount(host) {
-  let sel = "all"; try { const q = sessionStorage.getItem("air.sel"); if (q && "ABCDEG".includes(q)) sel = q; sessionStorage.removeItem("air.sel"); } catch (e) {}   // a class picked on the chart page
+export function mount(host, {draft={}} = {}) {
+  let sel = draft.sel ?? "all"; try { const q = sessionStorage.getItem("air.sel"); if (q && "ABCDEG".includes(q)) sel = q; sessionStorage.removeItem("air.sel"); } catch (e) {}   // a class picked on the chart page
   const AZ = 66;
   const F = frame(host, { cls: "capin as3d", corners: { tl: "Airspace · 3D", tr: "AIM 3-2" } });
   const empty = (THREE) => ({ root: new THREE.Group(), parts: {}, meshes: [], pose() {} });
@@ -156,7 +156,7 @@ export function mount(host) {
     S.setView({ tg, az, el, d: hi }, dur); }
   const resize=new ResizeObserver(()=>fit());
   resize.observe(F.stage);
-  F.on(()=>resize.disconnect());
+  F.on(()=>{draft.sel=sel;resize.disconnect();});
   apply(); fit(1);
   S.animate(() => { const r = S.renderer.getDrawingBufferSize(new T.Vector2()); if (r.x !== res.x || r.y !== res.y) { res.copy(r); mats.forEach((m) => m.resolution.copy(res)); } placeTags(); return false; }, { idle: true });
   return { destroy() { tags.forEach((t) => t.e.remove()); mats.forEach((m) => m.dispose()); S.destroy(); F.destroy(); } };

@@ -73,7 +73,7 @@ try {
     await click("Back to ramp");
     assert.ok(await page.locator(".ramp-question").isVisible());
     await visit("lesson/gl1/axes",".axis-input");
-    await click("In flight",".manual-axis");
+    assert.match(await page.locator(".axis-key").textContent(),/Longitudinal axis · Ailerons/);
     await click("Pitch",".manual-axis");
     const axis = page.locator(".axis-input");
     await axis.press("End");
@@ -141,7 +141,7 @@ try {
     await page.locator(".worked-example").waitFor();
     assert.notEqual(await desc(),first,"Open the exact saved situation");
     assert.equal(await page.locator(".worked-choice button[aria-pressed=true]").innerText(),"A week later");
-    await click("Show reasoning");
+    assert.equal(await page.locator(".worked-toggle").getAttribute("aria-expanded"),"true","Saved reasoning stays open on return");
     await page.locator(".worked-save").click();
     assert.equal(Object.keys((await state()).fieldwork).length,0);
     await visit("notebook",".debrief");

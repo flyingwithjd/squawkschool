@@ -1,15 +1,15 @@
 // Load factor and stall speed in a level turn. n = 1/cos(bank); Vs = Vs1g × √n (PHAK 5).
 // Base stall speeds and the tabulated checks are from the C172S POH Sec 5 (2,550 lb, most rearward CG, power off).
-import { frame, slider, chips, readout, svg, ACC, FAINT, FAINT2, D2R } from "./base.js?v=db967e18d6";
-import { s } from "../core/util.js?v=db967e18d6";
-import { responsive, vb } from "./phone.js?v=db967e18d6";
-import { rearPlane, T, arrow, setArrow } from "./shapes.js?v=db967e18d6";
+import { frame, slider, chips, readout, svg, ACC, FAINT, FAINT2, D2R } from "./base.js?v=89951ae3a1";
+import { s } from "../core/util.js?v=89951ae3a1";
+import { responsive, vb } from "./phone.js?v=89951ae3a1";
+import { rearPlane, T, arrow, setArrow } from "./shapes.js?v=89951ae3a1";
 const POH = { up: { 0: 48, 30: 52, 45: 57, 60: 68 }, 10: { 0: 42, 30: 45, 45: 50, 60: 59 }, 30: { 0: 40, 30: 43, 45: 48, 60: 57 } };
 const LIMIT = 3.8, LIMF = 3.0;
 export const mount = responsive(build);
 // Phones: the chart alone, with a small rear-view airplane inset inside it (top left, above the curve) showing the bank.
 function build(host, opts, PH, saved) {
-  const F = frame(host, { cls: PH ? "capin" : "", corners: { tl: PH ? "Load factor" : "Load factor · level turn", tr: PH ? "PHAK 5" : "PHAK 5 · POH 5" } });
+  const F = frame(host, { heading:true, cls: "capin", corners: { tl: PH ? "Load factor" : "Load factor · level turn", tr: PH ? "PHAK 5" : "PHAK 5 · POH 5" } });
   const el = svg(F.stage, vb(F, PH, [0, 0, 1600, 900], [0, 0, 640, 604])); const g = s("g", {}, el);
   // left: rear view
   const cx = PH ? 240 : 420, cy = PH ? 184 : 520, UL = PH ? 30 : 150, TX = PH ? 21 : 14; const pg = s("g", {}, g); const plane = rearPlane(pg, { w: PH ? 8 : 2 });

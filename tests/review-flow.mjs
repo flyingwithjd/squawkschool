@@ -101,6 +101,7 @@ try {
   // GL1: its first page unlocks 11 items. A normal set can contain all
   // eleven. Once a second page is read there are 18 and the choices differ.
   await go("lesson/gl1/0");
+  await page.locator(".pg.next").click(); // Finish the page before testing what it unlocks.
   await go("lesson/gl1/wrap");
   const buttons = page.locator(".cp-btns button");
   assert.equal(await page.locator(".secnav").count(), 0);
@@ -135,6 +136,7 @@ try {
   assert.deepEqual(await buttons.allTextContents(), ["Continue reading", "Review 3 questions"]);
   await page.getByRole("button", {name:"Continue reading"}).click();
   await page.waitForURL("**/#/lesson/gl1/1");
+  await page.locator(".pg.next").click();
   await go("lesson/gl1/wrap");
   assert.deepEqual(await buttons.allTextContents(), ["Continue reading", "Review 3 questions"]);
   await page.locator(".kc-detail > summary").click();

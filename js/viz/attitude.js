@@ -1,7 +1,8 @@
 // Hazardous-attitude drill: read a pilot's thought, name the attitude, get the antidote (PHAK Ch 2, Fig 2-4).
+import { revealInPlace } from "./reveal-in-place.js?v=89951ae3a1";
 // The thoughts are made-up examples written for practice.
-import { frame } from "./base.js?v=db967e18d6";
-import { h, shuffle } from "../core/util.js?v=db967e18d6";
+import { frame } from "./base.js?v=89951ae3a1";
+import { h, shuffle } from "../core/util.js?v=89951ae3a1";
 const ATT = { anti: ["Anti-authority", "Follow the rules. They are usually right."], imp: ["Impulsivity", "Not so fast. Think first."], inv: ["Invulnerability", "It could happen to me."], macho: ["Macho", "Taking chances is foolish."], res: ["Resignation", "I'm not helpless. I can make a difference."] };
 const THOUGHTS = [
   ["The checklist is for beginners. I know this airplane.", "anti"], ["The weather's going down. Let's just go now, before it closes in.", "imp"],
@@ -10,20 +11,61 @@ const THOUGHTS = [
   ["The engine is running a little rough. I'll skip the runup to save time.", "imp"], ["I've flown in worse crosswinds than this. I can handle 25 knots.", "macho"],
   ["Ice? I'll be through the clouds in a minute. I'll be fine.", "inv"], ["The passenger wants to keep going, so I'll go along with it.", "res"],
 ];
-export function mount(host) {
-  const F = frame(host, { cls: "capin mnemo", corners: { tl: "Attitude drill", tr: "PHAK Fig 2-4" } });
-  const wrap = h("div", { class: "mn-wrap" }); F.stage.append(wrap);
-  let deck = shuffle(THOUGHTS), i = 0, right = 0;
-  function draw() { const [txt, ans] = deck[i % deck.length]; wrap.innerHTML = "";
-    const q = h("div", { class: "mn-det" }); q.innerHTML = `<span class="label">Thought ${(i % deck.length) + 1} of ${deck.length} · made-up example</span><h4>"${txt}"</h4>`; wrap.append(q);
-    const row = h("div", { class: "mn-row" }); const out = h("div", { class: "mn-det" });
-    Object.entries(ATT).forEach(([k, [name]]) => { const b = h("button", { type: "button", class: "mn-l" }); b.innerHTML = `<b>${name[0]}</b><span>${name}</span>`;
-      b.addEventListener("click", () => { if (row.dataset.done) return; row.dataset.done = 1; const ok = k === ans; if (ok) right++;
-        [...row.children].forEach((c, n) => { const kk = Object.keys(ATT)[n]; if (kk === ans) c.classList.add("on"); });
-        out.innerHTML = `<span class="label">${ok ? "Right" : "Not quite"} · ${ATT[ans][0]}</span><h4>Antidote: ${ATT[ans][1]}</h4><p>${right} right so far.</p>`;
-        const nx = h("button", { type: "button", class: "btn" }); nx.textContent = "Next thought"; nx.onclick = () => { i++; draw(); }; out.append(nx); }); row.append(b); });
-    wrap.append(row, out); }
-  F.caption("Name the attitude", "Five hazardous attitudes");
-  F.explain(`Recognize the thought, label it hazardous, then say the antidote. Antidotes work best when memorized. <span class="src">PHAK Ch 2</span>`);
-  draw(); return { destroy: () => F.destroy() };
+const reasons = {
+  anti:"The pilot dismisses a rule or procedure.",
+  imp:"A need to act immediately takes the place of checking the problem.",
+  inv:"The pilot assumes a known risk only affects other people.",
+  macho:"The pilot wants to prove a point by taking a risk.",
+  res:"The pilot acts as if the outcome is out of their hands."
+};
+
+export function mount(host, {draft={}}={}) {
+  const F=frame(host,{cls:"capin mnemo attitude",heading:true,corners:{tl:"Attitude drill",tr:"PHAK Fig 2-4"}});
+  const wrapper=h("div",{class:"mn-wrap"});
+  F.stage.append(wrapper);
+
+  let deck=draft.deck || shuffle(THOUGHTS);
+  let i=draft.i || 0, right=draft.right || 0, choice=draft.choice;
+  function draw(focus=false) {
+    const [text,correct]=deck[i], end=i===deck.length-1;
+    const question=h("div",{class:"mn-det",tabindex:"-1"},
+      h("span",{class:"label"},"Thought "+(i+1)+" / "+deck.length),
+      h("h4",{},"“"+text+"”"));
+    const row=h("div",{class:"mn-row",role:"group","aria-label":"Name the attitude"});
+    const out=h("div",{class:"mn-det",role:"status"});
+    const next=h("button",{type:"button",class:"btn",onclick:()=>{
+      if (end) { i=0; right=0; deck=shuffle(THOUGHTS); }
+      else i++;
+      choice=null;
+      draw(true);
+    }},end?"Try another round":"Next thought →");
+    function explain() {
+      row.dataset.done="1";
+      const ok=choice===correct;
+      for (const b of row.children) {
+        b.setAttribute("aria-disabled","true");
+        b.setAttribute("aria-pressed",String(b.dataset.id===choice));
+        b.classList.toggle("on",b.dataset.id===correct);
+      }
+      const [kind,answer]=ATT[correct];
+      out.replaceChildren(h("span",{class:"label"},(ok?"Right":"Not quite")+" · "+kind),
+        h("p",{},reasons[correct]),h("h4",{},"“"+answer+"”"),
+        h("p",{},right+" of "+(i+1)+" correct"+(end?" this round.":" so far.")),next);
+    }
+    for(const [id,[name]] of Object.entries(ATT)) {
+      row.append(h("button",{class:"mn-l","data-id":id,type:"button",onclick:()=>{
+        if (choice) return;
+        choice=id;
+        if (id===correct) right++;
+        explain();
+        revealInPlace(out,{focus:null,preview:true});
+      }},name));
+    }
+    wrapper.replaceChildren(question,row,out);
+    if (choice) explain();
+    if (focus) revealInPlace(question);
+  }
+  F.explain("Name the hazardous attitude, then say what would interrupt it. These examples are fictional. <span class=\"src\">PHAK Ch 2</span>");
+  draw();
+  return {destroy(){ Object.assign(draft,{deck,i,right,choice}); F.destroy(); }};
 }

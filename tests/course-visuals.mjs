@@ -4,6 +4,10 @@
 import {createRequire} from "node:module";
 import {mkdirSync,appendFileSync,writeFileSync} from "node:fs";
 import {LESSONS} from "../data/index.js";
+import {ACTIVITIES, OPENERS} from "../data/activities.js";
+import {PROMPTS} from "../data/lesson-prompts.js";
+import {ANSWERS} from "../data/lesson-answers.js";
+import assert from "node:assert/strict";
 import {mergeSections} from "../js/views/merge-sections.js";
 import {PAGE_ORDER} from "../data/order.js";
 const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
@@ -14,8 +18,22 @@ for(const [id,l] of Object.entries(LESSONS)){
   const a=await import("../data/text/"+id+".js");
   const b=l.textx?await import("../data/text/x/"+id+".js"):null;
   mergeSections(a.default.sections,b?.default.sections||[],PAGE_ORDER[id]).forEach((s,i)=>{
-    all.push({name:id+"/"+s.id,route:"#/lesson/"+id+"/"+i,title:s.title,viz:[].concat(s.viz||[]).map(v=>v.type)});
+    const name=id+"/"+s.id, viz=[].concat(s.viz||[]).map(v=>v.type);
+    const cue=PROMPTS[name], tips=ACTIVITIES[name], answer=ANSWERS[name];
+    if (viz.includes("scenario")) {
+      assert(!cue&&!answer&&!tips, name+" should use the built-in scenario question");
+    } else {
+      assert(cue?.[0] && cue[1] && answer?.length>32,name+" needs a question, passage and answer");
+      if (cue[2]!=null) assert(viz[cue[2]],name+" references a missing pane");
+      if (!s.viz?.opts?.ramp && viz.length)
+        assert(tips?.length===viz.length && tips.every(t=>t.trim()),name+" needs a cue for each view");
+    }
+    all.push({name,route:"#/lesson/"+id+"/"+i,title:s.title,viz,cue,tips,answer});
   });
+}
+const ids = new Set(all.map(e=>e.name));
+for(const collection of [ACTIVITIES,OPENERS,PROMPTS,ANSWERS]){
+  for(const key of Object.keys(collection))assert(ids.has(key),"orphan page "+key);
 }
 const seen=new Set(),report=process.env.REPORT;
 if(out)mkdirSync(out,{recursive:true});
@@ -26,18 +44,25 @@ const b=process.env.WEBKIT?await webkit.launch():await chromium.launch({
 });
 let count=0,n=0,errors=0,flags=0;
 try{
-  const page=await b.newPage({viewport:{width,height},hasTouch:width<1000,reducedMotion:"reduce"});
-  page.setDefaultTimeout(6000);
-  await page.addInitScript(()=>localStorage.setItem("sqs.access","1"));
   const messages=[];
-  page.on("pageerror",e=>messages.push(e.message));
-  page.on("console",m=>{if(m.type()==="error"&&m.text().includes("viz failed"))messages.push(m.text())});
-  await page.goto(base+"#/course");
-  await page.waitForSelector("main h1");
-  // Keep sticky navigation out of element captures without changing its layout.
-  if(out)await page.addStyleTag({content:"body > header, body > nav {visibility:hidden}"});
+  async function fresh(){
+    const page=await b.newPage({viewport:{width,height},hasTouch:width<1000,reducedMotion:"reduce"});
+    page.setDefaultTimeout(6000);
+    await page.addInitScript(()=>localStorage.setItem("sqs.access","1"));
+    page.on("pageerror",e=>messages.push(e.message));
+    page.on("console",m=>{if(m.type()==="error"&&m.text().includes("viz failed"))messages.push(m.text())});
+    await page.goto(base+"#/course");
+    await page.waitForSelector("main h1");
+    // Keep sticky navigation out of element captures without changing its layout.
+    if(out)await page.addStyleTag({content:"body > header, body > nav {visibility:hidden}"});
+    return page;
+  }
+  let page=await fresh();
   for(const entry of all){
     if(process.env.ONLY && !new RegExp(process.env.ONLY).test([entry.name,...entry.viz].join(" ")))continue;
+    // This test opens hundreds of independent deep links in seconds.
+    // Bound the history rate per tab on WebKit. Trail tests keep one tab.
+    if(process.env.WEBKIT && n && n%40===0){await page.close();page=await fresh();}
     ++n;messages.length=0;
     const problems=[];
     try{
@@ -47,6 +72,54 @@ try{
         return document.querySelector(".sec h2")?.textContent===title&&nodes.length===Math.min(1, viz.length)&&[...nodes].every(n=>n.childElementCount);
       },entry);
       await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
+      // Every reading has a route to the supporting passage and, if
+      // applicable, a diagram. A decision scenario has its own question.
+      problems.push(...await page.evaluate(({viz,cue,answer})=>{
+        const issues=[], sec=document.querySelector(".sec");
+        const ask=sec.querySelector(".study-ask"), pager=sec.querySelector(".secnav");
+        const flow=sec.querySelector(".study-flow");
+        if (!flow || !pager || !flow.querySelector(".prose")) issues.push("missing reading or pager");
+        if (viz.includes("scenario")) {
+          if(ask) issues.push("duplicate prompt on decision");
+        } else {
+          const buttons=ask?.querySelectorAll(".study-links button");
+          if(!buttons || buttons.length!==1+Number(viz.length>0) || buttons[0].textContent!=="Find in text")
+            issues.push("missing passage or activity link");
+          if(ask?.nextElementSibling!==pager) issues.push("detour between question and pager");
+          const check=sec.closest(".reader").querySelector(".study-nav [aria-label='Check yourself']");
+          const toggle=ask?.querySelector(".answer-toggle"), panel=ask?.querySelector(".study-answer");
+          if(!toggle || !panel?.hidden || !check || panel.textContent!==answer || ask.querySelector("p")?.textContent!==cue[0]){
+            issues.push("missing or exposed model answer");
+          } else if (buttons?.length) {
+            check.click();
+            const top=toggle.getBoundingClientRect().top, y=scrollY;
+            toggle.click();
+            if(panel.hidden || !panel.offsetHeight || toggle.getAttribute("aria-expanded")!=="true")
+              issues.push("answer did not expand");
+            if(Math.abs(toggle.getBoundingClientRect().top-top)>1 || Math.abs(scrollY-y)>1)
+              issues.push("answer moved the controls");
+            buttons[0].click();
+            const match=document.activeElement;
+            const clean=s=>s.replace(/[’‘]/g,"'").replace(/\s+/g," ").toLowerCase();
+            if(!match?.matches(".study-focus") || !clean(match.textContent).includes(clean(cue[1])))
+              issues.push("Find in text missed its passage");
+            const bar=document.querySelector(".prog");
+            if(match?.getBoundingClientRect().bottom<bar.getBoundingClientRect().bottom-2 ||
+              match?.getBoundingClientRect().top>innerHeight-10)issues.push("passage outside the viewport");
+            bar.querySelector(".study-jump").click();
+            if(document.activeElement!==buttons[0]||panel.hidden||Math.abs(scrollY-y)>2)
+              issues.push("question lost focus, answer or position on return");
+            toggle.click();
+            if(!panel.hidden || toggle.getAttribute("aria-expanded")!=="false")
+              issues.push("answer did not close");
+          }
+        }
+        for(const b of document.querySelectorAll(".study-nav button,.recall-actions button,.study-part,.reader .prog-trig,.study-jump,.secnav .pg")) {
+          if(b.offsetWidth && (b.offsetHeight<44 || b.scrollWidth>b.clientWidth+1))
+            issues.push("small or clipped navigation "+b.textContent.trim().slice(0,20));
+        }
+        return issues;
+      },entry));
       for(const [i,type] of (entry.viz.length ? entry.viz : [null]).entries()){
         if(i>0) {
           await page.locator(".sec .switch-lesson-view button").nth(i).click();
@@ -54,6 +127,8 @@ try{
         }
         if (type) {
           const viz=page.locator(".sec [data-viz]").nth(i);
+          if(entry.tips && await page.locator(".sec .task-tip").textContent()!==entry.tips[i])
+            problems.push("missing or stale cue in view "+(i+1));
           await viz.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
           const first=!seen.has(type);
           seen.add(type);count++;
@@ -112,6 +187,17 @@ try{
             const labels=[...stage.querySelectorAll(":scope > .corner,:scope > .caption .label,:scope > .caption .big")].filter(el=>el.textContent.trim()).map(el=>el.getBoundingClientRect()).filter(r=>r.width);
             if(labels.some(r=>r.left<sb.left-2||r.right>sb.right+2))issues.push(name+" label bounds");
             if(labels.some((a,i)=>labels.slice(i+1).some(b=>a.left<b.right-2&&b.left<a.right-2&&a.top<b.bottom-2&&b.top<a.bottom-2)))issues.push(name+" labels overlap");
+            if (labels.length) for (const text of stage.querySelectorAll("svg text")) {
+              if (!text.textContent.trim()) continue;
+              const b=text.getBoundingClientRect();
+              if (!b.width || !b.height || !labels.some(a=>{
+                const x=Math.min(a.right,b.right)-Math.max(a.left,b.left);
+                const y=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
+                return x>2 && y>2 && x*y>.1*Math.min(a.width*a.height,b.width*b.height);
+              })) continue;
+              if (text.checkVisibility && !text.checkVisibility({opacityProperty:true,visibilityProperty:true})) continue;
+              issues.push(name+" caption overlaps "+text.textContent.slice(0,40));break;
+            }
             for(const el of host.querySelectorAll(".ctrl,.explain,.chips,button")){
               if(el.clientWidth>0&&el.scrollWidth>el.clientWidth+3&&/hidden|visible|clip/.test(getComputedStyle(el).overflowX)){
                 issues.push(name+" "+(el.className||el.tagName)+" overflow");break;
@@ -120,6 +206,21 @@ try{
           }
           return issues;
         }));
+      }
+      if(entry.cue && entry.viz.length) {
+        problems.push(...await page.evaluate(({viz,cue})=>{
+          const issues=[];
+          document.querySelector(".study-nav [aria-label='Check yourself']").click();
+          document.querySelector(".study-links button:last-child").click();
+          const chosen=document.querySelector(".lesson-pane:not([hidden]) [data-viz],.page-visual > [data-viz]");
+          const activity=document.querySelector(".page-visual");
+          if(document.activeElement!==activity || (chosen || activity.querySelector("[data-viz]"))?.dataset.viz!==viz[cue[2]??0])
+            issues.push("question missed its activity");
+          document.querySelector(".study-dismiss").click();
+          if(document.querySelector(".study-nav").hidden || !document.querySelector(".study-jump").hidden)
+            issues.push("no way to stay in activity");
+          return issues;
+        },entry));
       }
     }catch(e){messages.push(e.message.split("\n")[0])}
     if(messages.length||problems.length)console.log(entry.name,...messages,...problems);

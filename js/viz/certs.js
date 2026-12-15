@@ -1,7 +1,7 @@
 // ARROW is a memory aid. The examples deliberately omit official forms,
 // seals, real registrations and owner data. The pilot inspects each field.
-import { htmlScene } from "./kit.js?v=db967e18d6";
-import { h } from "../core/util.js?v=db967e18d6";
+import { htmlScene } from "./kit.js?v=89951ae3a1";
+import { h } from "../core/util.js?v=89951ae3a1";
 
 const plane = new URL("../../assets/skyhawk-overhead.png",import.meta.url).href;
 const papers = [
@@ -72,9 +72,9 @@ const docs = {
   }
 };
 
-export function mount(host) {
+export function mount(host, {draft = {}} = {}) {
   const { F, body } = htmlScene(host, {cls:"certs"});
-  let paper=0, special=false;
+  let {paper=0, special=false} = draft;
   const fields=h("div",{class:"cp-fields",role:"group","aria-label":"Fields on the example"});
   const note=h("div",{class:"cp-note","aria-live":"polite","aria-atomic":"true"});
   const label=text=>h("span",{class:"cp-tag"},text);
@@ -83,11 +83,13 @@ export function mount(host) {
   const tabs=papers.map(([letter,name],i)=>h("button",{type:"button","aria-label":letter+" · "+name,onclick(){
     if(i===paper)return;
     paper=i;
+    delete draft.field;
     draw();
   }}, h("b",{},letter),h("span",{},name)));
   const styles=["Standard","Special"].map((text,i)=>h("button",{type:"button",onclick(){
     if(special===!!i)return;
     special=!!i;
+    delete draft.field;
     draw();
   }},text));
   const types=h("div",{class:"cp-types",role:"group","aria-label":"Type of certificate"},styles);
@@ -97,6 +99,7 @@ export function mount(host) {
       h("section",{class:"cp-sample"},h("div",{class:"cp-line"},kind,label("Sample")),fields),
       h("div",{class:"cp-aside"},h("div",{class:"cp-outline","aria-hidden":"true"},h("img",{src:plane,alt:""})),note)));
   function draw(){
+    body.dataset.reading = papers[paper][2];
     tabs.forEach((tab,i)=>tab.setAttribute("aria-pressed",String(i===paper)));
     types.hidden=paper!==0;
     styles.forEach((btn,i)=>btn.setAttribute("aria-pressed",String(special===!!i)));
@@ -105,12 +108,13 @@ export function mount(host) {
     title.textContent=doc.name;
     kind.textContent=doc.tag;
     function pick(i){
+      Object.assign(draft,{paper,special,field:i});
       const [name,,head,ex,ref]=doc.rows[i];
       Array.from(fields.children).forEach((btn,j)=>btn.setAttribute("aria-pressed",String(j===i)));
       note.replaceChildren(label(name),h("h4",{},head),h("p",{},ex),h("span",{class:"src"},ref));
     }
     fields.replaceChildren(...doc.rows.map(([key,value],i)=>h("button",{type:"button",onclick:()=>pick(i)},h("span",{},key),h("b",{},value))));
-    pick(doc.focus);
+    pick(draft.field ?? doc.focus);
   }
   draw();
   return {destroy(){F.destroy();}};

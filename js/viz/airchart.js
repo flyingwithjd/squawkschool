@@ -3,8 +3,8 @@
 // with a magenta vignette (Class E from 700 ft AGL), and Class G underneath. Chart colors are kept because the color is
 // the information; the class you pick is drawn bold and the others fade. Its link opens the 3D wedding cake on the
 // overview page with the same class lit. Static scene: draws only on change.
-import { chips, row } from "./base.js?v=db967e18d6";
-import { pxScene, T, L, C, P, hit, INK, GRAY } from "./kit.js?v=db967e18d6";
+import { chips, row } from "./base.js?v=89951ae3a1";
+import { pxScene, T, L, C, P, hit, INK, GRAY } from "./kit.js?v=89951ae3a1";
 const MAG = "#D946EF", BLU = "#60A5FA";
 const IT = {
   B: ["Class B", "Solid blue: shelves 100/SFC, 100/30, 100/60", `<strong>Solid blue lines</strong> outline each Class B shelf. The numbers are ceiling over floor in hundreds of feet MSL: <strong>100/SFC</strong> is surface to 10,000 ft, <strong>100/30</strong> is 3,000 to 10,000 ft. Under a shelf you're outside it. You need an ATC clearance to enter, and student pilots need an endorsement. The thin magenta circle is the <strong>30 NM Mode C veil</strong>: inside it, a transponder with altitude reporting and ADS-B Out are required.`, "AIM 3-2-3 · 14 CFR 91.131, 91.215"],
@@ -20,7 +20,7 @@ export function mount(host) {
   const ch = chips(row(S.F.ctrl), ["B", "C", "D", "E", "G"].map((k) => [k, "Class " + k]), sel, (v) => set(v || sel), { label: "Airspace class" });
   function set(v) { sel = v; ch.set(v); S.redraw(); }
   function draw(g, W, H, top) {
-    const ph = W < 520, UH = ph ? 82 : 58, k = Math.min((W - 8) / 100, (H - top - 6) / UH), ox = W / 2 - 50 * k, oy = top + 2;
+    const ph = W < 520, UH = ph ? 88 : 58, k = Math.min((W - 8) / 100, (H - top - 6) / UH), ox = W / 2 - 50 * k, oy = top + 2;
     // layout in chart units (100 wide): phones get a taller sheet so the Class B shelves have room for their labels
     const Q = ph ? { B: [36, 31, [9, 17, 25], 33], C: [78, 68, [6, 12]], D: [86, 16, 5.5], E: [33, 70, 4, 8] }
                  : { B: [26, 29, [7, 13, 19], 27], C: [72, 19, [6, 12]], D: [89, 42, 5.5], E: [54, 41, 4, 8] };

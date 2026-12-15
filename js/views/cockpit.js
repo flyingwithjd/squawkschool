@@ -1,10 +1,11 @@
-// Lazy-loaded by Flight Lab. Each visit is a fresh, parked airplane. The
-// course, radio flights and the six decisions in Flight Lab have separate state.
-import {preferredPanel,rememberPanel,parked,fields,change,readings,frequency,pressure,heading,drills} from "../core/skyhawk.js?v=db967e18d6";
-import {station,stations,bays} from "../viz/flightdeck.js?v=db967e18d6";
-import {glassBays,glassStation,glassStations} from "../viz/glass-deck.js?v=db967e18d6";
-import {createDeck} from "../viz/cockpit-scene.js?v=db967e18d6";
-import {sanitizeTail} from "../../radio/js/callsign.js?v=db967e18d6";
+import { previousPage, goBack, visitState } from "../core/navigation.js?v=89951ae3a1";
+// A fresh visit starts in a parked airplane, Back resumes the same one. The
+// course, radio flights and the decisions in Flight Lab have separate state.
+import {preferredPanel,rememberPanel,parked,fields,change,readings,frequency,pressure,heading,drills} from "../core/skyhawk.js?v=89951ae3a1";
+import {station,stations,bays} from "../viz/flightdeck.js?v=89951ae3a1";
+import {glassBays,glassStation,glassStations} from "../viz/glass-deck.js?v=89951ae3a1";
+import {createDeck} from "../viz/cockpit-scene.js?v=89951ae3a1";
+import {sanitizeTail} from "../../radio/js/callsign.js?v=89951ae3a1";
 
 const explanations={
   asi:"The airspeed needle stays at zero while parked. The white arc shows the flap operating range.",
@@ -115,10 +116,24 @@ export function mountCockpit(host,mode){
   </section>
   <div class="ck-footer"><a href="#/procedures/runup">Full run-up flow →</a><a href="#/procedures">All procedures →</a></div>
   <p class="ck-about">Cessna 172S · <span class="ck-kind"></span> · Stationary practice with simulated readings. Use the POH and checklist for your aircraft with your instructor. <a target="_blank" rel="noopener">Panel reference ↗</a></p>`;
+  const origin = previousPage();
+  const lessonLink = /^#\/lesson\/([\w-]+)/.exec(origin);
+  if (lessonLink || /^#\/flight(?:\/\d+)?$/.test(origin)) {
+    const link = el.querySelector(".ck-head a");
+    link.className = "ck-return";
+    link.href = origin;
+    link.textContent = lessonLink ? "← Return to " + lessonLink[1].toUpperCase() + " lesson" : "← Return to Flight Lab";
+    link.onclick = e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+      e.preventDefault();
+      goBack();
+    };
+  }
   host.append(el);
   const q=sel=>el.querySelector(sel),part=q("#ck-part"),actions=q(".ck-actions"),guide=q(".ck-guide"),choice=q("#ck-mode");
   let s,key,bay,cursor,lesson,oldKey,right,left;
-  let panel=preferredPanel();
+  const visit = visitState(), last = visit.cockpit;
+  let panel=last?.panel ?? preferredPanel();
   const find=k=>panel==="g"?glassStation(k):station(k);
   function configure(){
     const glass=panel==="g";
@@ -221,6 +236,7 @@ export function mountCockpit(host,mode){
     render();
   }
   function render(){
+    visit.cockpit = {s, key, bay, panel, mode:choice.value, cursor, right, left};
     const r=readings(s),v=find(key);
     const glass=s.glass;
     q(".ck-view").dataset.displays=glass?(r.mfd?"both":r.pfd?"pfd":"off"):"round";
@@ -279,6 +295,15 @@ export function mountCockpit(host,mode){
     if("done" in d){choice.value="explore";lesson=null;teach();render()}
   };
   actions.oninput=e=>{if(e.target.dataset.range)adjust(e.target.dataset.range,Number(e.target.value))};
-  configure();reset();
+  configure();
+  if (last) {
+    ({s,key,bay,cursor,right,left} = last);
+    choice.value=last.mode;
+    lesson=drills[last.mode];
+    teach();
+    key=last.key;
+    bay=last.bay==="outside"&&!deck.webgl ? "all" : last.bay;
+    render();
+  } else reset();
   return ()=>deck.destroy();
 }

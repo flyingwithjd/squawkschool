@@ -1,33 +1,51 @@
 // Density altitude from field elevation, altimeter setting and temperature using the standard atmosphere
 // (pressure altitude ≈ elevation + (29.92 − setting) × 1,000 ft, PHAK 4/11). No rule-of-thumb shortcuts.
-import { frame, slider, readout, svg, ACC, FAINT, FAINT2 } from "./base.js?v=db967e18d6";
-import { s } from "../core/util.js?v=db967e18d6";
-import { T } from "./shapes.js?v=db967e18d6";
+import { frame, slider } from "./base.js?v=89951ae3a1";
+import { h } from "../core/util.js?v=89951ae3a1";
 const K = 6.8755856e-6;
 export function compute(elev, alt, tc) { const pa = elev + (29.92 - alt) * 1000, isa = 15 - 1.98 * (pa / 1000);
   const delta = Math.pow(1 - K * pa, 5.2558797), theta = (tc + 273.15) / 288.15, sigma = delta / theta, da = (1 - Math.pow(sigma, 0.2349690)) / K; return { pa, isa, da, sigma }; }
-// Phones get a portrait chart (560x520) so the axis, bar names and values render at 11px or more; wider screens keep the landscape chart.
-import { responsive } from "./phone.js?v=db967e18d6";
-export const mount = responsive(build);
-function nameTwo(g, x, y, n) { const [a, b] = n.split(" "); T(g, x, y, a, { anchor: "middle", size: 19, op: 0.75 }); return T(g, x, y + 24, b, { anchor: "middle", size: 19, op: 0.75 }); }
-function build(host, opts, P, saved) {
-  const F = frame(host, { heading:true, cls: "capin", corners: { tl: "Density altitude", tr: "PHAK 4, 11" } });
-  const VW = P ? 560 : 1600, VH = P ? 520 : 900; const TOP = 20; F.stage.style.aspectRatio = `${VW} / ${VH + TOP}`; const el = svg(F.stage, `0 ${-TOP} ${VW} ${VH + TOP}`); const g = s("g", {}, el);
-  const Y0 = P ? 410 : 800, Y1 = P ? 62 : 80, X0 = P ? 130 : 200, X1 = P ? 545 : 1500, fa = P ? 19 : 24, A1 = 14000, Y = (a) => Y0 - (Math.max(-2000, Math.min(A1, a)) / A1) * (Y0 - Y1);
-  s("line", { x1: X0, y1: Y(0), x2: X1, y2: Y(0), stroke: FAINT2, "stroke-width": 1.5 }, g); T(g, X0, Y(0) + (P ? 26 : 30), "sea level", { size: fa, op: P ? 0.6 : 0.45 });
-  for (let a = 2000; a <= 14000; a += 2000) { s("line", { x1: X0, y1: Y(a), x2: X1, y2: Y(a), stroke: FAINT, "stroke-width": 1 }, g); T(g, X0 - 12, Y(a) + (P ? 7 : 5), a.toLocaleString(), { anchor: "end", size: fa, op: P ? 0.6 : 0.45 }); }
-  if (P) T(g, 8, 24, "feet", { size: 19, op: 0.6 });
-  const bars = ["field elevation", "pressure altitude", "density altitude"].map((n, i) => { const x = P ? 205 + i * 140 : 420 + i * 380, hw = P ? 40 : 70; return { r: s("rect", { x: x - hw, width: hw * 2, fill: "none", stroke: i === 2 ? ACC : FAINT2, "stroke-width": i === 2 ? 3 : 2, ...(i === 2 ? { filter: "url(#gw)" } : {}) }, g), v: T(g, x, 0, "", { anchor: "middle", size: P ? 28 : 30, op: i === 2 ? 1 : 0.9, fill: i === 2 ? ACC : "#F2F1EC" }), n: P ? nameTwo(g, x, Y0 + 56, n) : T(g, x, Y0 + 76, n, { anchor: "middle", size: 24, op: 0.65 }) }; });
-  const st = { elev: 5000, alt: 30.1, t: 30, ...saved };
-  const set = readout(F.ctrl, [["pa", "pressure altitude"], ["isa", "standard temp there"], ["da", "density altitude"], ["s", "air density vs sea level"]]);
-  function upd() { const r = compute(st.elev, st.alt, st.t); const vals = [st.elev, r.pa, r.da];
-    bars.forEach((b, i) => { const v = vals[i], top = Y(Math.max(0, v)), base = Y(0); b.r.setAttribute("y", Math.min(top, base)); b.r.setAttribute("height", Math.abs(base - top) || 1); b.v.setAttribute("y", Math.min(top, base) - 16); b.v.textContent = `${(Math.round(v / 10) * 10).toLocaleString()}${P ? "" : " ft"}`; });
-    set("pa", `${Math.round(r.pa).toLocaleString()} ft`); set("isa", `${r.isa.toFixed(1)} °C`); set("da", `${(Math.round(r.da / 10) * 10).toLocaleString()} ft`); set("s", `${Math.round(r.sigma * 100)}%`);
-    const hot = st.t - r.isa; F.caption(`${st.t} °C · ${hot >= 0 ? "+" : ""}${hot.toFixed(0)} °C vs standard`, `Performs like ${(Math.round(r.da / 100) * 100).toLocaleString()} ft`);
-    F.explain(`Pressure altitude corrects the field elevation for nonstandard pressure. Density altitude then corrects pressure altitude for nonstandard temperature. Higher density altitude means thinner air: less power, less thrust from the propeller and less lift at a given indicated airspeed, so longer takeoff rolls and weaker climbs. <span class="src">PHAK 4, 11</span> The POH tables already account for this: enter them with <strong>pressure altitude</strong> and <strong>temperature</strong>.`); }
+// One fixed scale covers the full slider envelope, including cold days
+// when pressure altitude or density altitude can fall below sea level.
+const feet = v => Math.round(v).toLocaleString("en-US") + " ft";
+const scale = v => (v+6000)/240;
+export function mount(host,opts={}) {
+  const F = frame(host, { heading:true, cls:"capin density", corners:{tl:"Density altitude",tr:"PHAK 4, 11"} });
+  const st = { elev:5000, alt:30.1, t:30, ...opts.draft?.state };
+  const rows = ["Field elevation", "Pressure altitude", "Density altitude"].map(label=>{
+    const number = h("b"), bar = h("i");
+    F.stage.append(h("div",{class:"da-bar"},
+      h("span",{},label),number,h("div",{class:"da-track","aria-hidden":"true"},bar)));
+    return value=>{
+      number.textContent = feet(value);
+      bar.style.left = Math.min(25,scale(value))+"%";
+      bar.style.width = Math.abs(scale(value)-25)+"%";
+    };
+  });
+  const isa=h("b"), ratio=h("b");
+  F.stage.append(
+    h("div",{class:"da-scale","aria-hidden":"true"},["−6k","0","6k","12k","18k ft"].map(n=>h("span",{},n))),
+    h("div",{class:"da-stats"},h("div",{},"Standard temp",isa),h("div",{},"Density vs. sea level",ratio))
+  );
+  F.root.querySelector(".caption").setAttribute("aria-live","polite");
+  F.explain('Higher density altitude means thinner air. Expect a longer takeoff roll and a slower climb. For the 172S takeoff chart, use <strong>pressure altitude</strong> and <strong>temperature</strong>. The chart already accounts for temperature. <span class="src">PHAK 4, 11</span>');
+  function upd(){
+    const {pa,da,isa:standard,sigma}=compute(st.elev,st.alt,st.t);
+    rows[0](st.elev); rows[1](pa); rows[2](Math.round(da/10)*10);
+    isa.textContent=standard.toFixed(1)+" °C";
+    ratio.textContent=Math.round(sigma*100)+"%";
+    const delta=st.t-standard, shift=Math.round((da-pa)/10)*10;
+    F.caption(Math.abs(delta)<.05?"Standard temperature":Math.abs(delta).toFixed(1)+" °C "+(delta>0?"warmer":"colder")+" than standard",
+      shift?feet(Math.abs(shift))+(shift>0?" above":" below")+" pressure altitude":"Density and pressure altitude match");
+  }
   slider(F.ctrl, { label: "Field elevation", min: 0, max: 9000, step: 50, value: st.elev, fmt: (v) => `${v.toLocaleString()} ft`, oninput: (v) => { st.elev = v; upd(); } });
   slider(F.ctrl, { label: "Altimeter setting", min: 28.8, max: 31, step: 0.01, value: st.alt, fmt: (v) => `${v.toFixed(2)} inHg`, oninput: (v) => { st.alt = v; upd(); } });
   slider(F.ctrl, { label: "Temperature", min: -20, max: 45, step: 1, value: st.t, fmt: (v) => `${v} °C`, oninput: (v) => { st.t = v; upd(); } });
   upd();
-  return { snapshot: () => ({ ...st }), destroy() { F.destroy(); } };
+  // Layout now follows the container without rebuilding the chart. Save the
+  // three inputs explicitly when the lesson is left for a tool or a drill.
+  return { destroy() {
+    if (opts.draft) opts.draft.state = { ...st };
+    F.destroy();
+  } };
 }

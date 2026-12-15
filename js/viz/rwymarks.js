@@ -1,8 +1,8 @@
 // Runway markings by runway type (AIM 2-3-3, TBL 2-3-1; AC 150/5340-1M). Pick a runway type, then tap a marking.
 // Plan view, approach from the left. Lengths along the runway are roughly to scale; width is exaggerated for legibility.
-import { frame, chips, row, svg, isolate, ACC, FAINT, FAINT2, INK } from "./base.js?v=db967e18d6";
-import { s } from "../core/util.js?v=db967e18d6";
-import { T } from "./shapes.js?v=db967e18d6";
+import { frame, chips, row, svg, isolate, ACC, FAINT, FAINT2, INK } from "./base.js?v=89951ae3a1";
+import { s } from "../core/util.js?v=89951ae3a1";
+import { T, topPlane } from "./shapes.js?v=89951ae3a1";
 const K = 0.36, X0 = 360, CY = 360, HW = 120; // px per ft, threshold x, centerline y, half-width px
 const fx = (ft) => X0 + ft * K;
 const W = "#e2ebf5", Y = "#f2cf60";
@@ -10,26 +10,42 @@ const INFO = {
   desig: ["Designation", "Magnetic heading ÷ 10", "The whole number nearest one-tenth of the magnetic azimuth, read from the approach direction. L, C, R tell parallels apart. White, like every runway marking. <span class=\"src\">AIM 2-3-3</span>"],
   center: ["Centerline", "Line up on it", "Uniformly spaced stripes and gaps that identify the center of the runway and give alignment guidance for takeoff and landing. <span class=\"src\">AIM 2-3-3</span>"],
   thresh: ["Threshold", "Start of landing distance", "In the width-coded layout, count the stripes on both sides together. Eight stripes can also be a fixed pattern, so use the published width when planning. <span class=\"src\">AIM 2-3-3, TBL 2-3-2</span>"],
-  aim: ["Aiming point", "About 1,000 ft in", "Two broad white stripes, one each side of the centerline, approximately 1,000 feet from the landing threshold: a visual aiming point. On a visual runway, required only on runways 4,000 ft or longer used by jets. <span class=\"src\">AIM 2-3-3, TBL 2-3-1</span>"],
-  tdz: ["Touchdown zone", "Coded in 500-ft steps", "Groups of one, two and three bars in pairs about the centerline, coded to give distance in 500-foot increments. Precision instrument runways only. <span class=\"src\">AIM 2-3-3; AC 150/5340-1M 2.7</span>"],
+  aim: ["Aiming point", "About 1,000 ft in", "Two broad white stripes, one each side of the centerline, approximately 1,000 feet from the landing threshold. They provide a visual aiming point. On a visual runway, required only on runways 4,000 ft or longer used by jets. <span class=\"src\">AIM 2-3-3, TBL 2-3-1</span>"],
+  tdz: ["Touchdown zone", "Coded in 500-ft steps", "Groups of one, two and three bars in pairs about the centerline, coded to give distance in 500-foot increments. Precision instrument runways only. <span class=\"src\">AIM 2-3-3 · AC 150/5340-1M 2.7</span>"],
   side: ["Side stripes", "The runway edge", "Continuous white stripes on each side delineate the edges and contrast the runway with the shoulders. Precision instrument runways. <span class=\"src\">AIM 2-3-3</span>"],
   disp: ["Displaced threshold", "Not for landing, this direction", "A threshold placed somewhere other than the start of the runway. The area behind it (white arrows on the centerline) is usable for takeoff in either direction and for landing rollout from the opposite direction. It is not for touching down from this direction. <span class=\"src\">AIM 2-3-3</span>"],
   bar: ["Threshold bar", "Landing starts here", "A 10-ft-wide white bar across the runway at a displaced threshold, preceded by white arrowheads. Plan your touchdown beyond it. <span class=\"src\">AIM 2-3-3</span>"],
-  demarc: ["Demarcation bar", "Yellow: not runway", "A 3-ft yellow bar separating a runway with a displaced threshold from a blast pad, stopway or taxiway that precedes it. Yellow because it is not on the runway. <span class=\"src\">AIM 2-3-3</span>"],
+  demarc: ["Demarcation bar", "Yellow boundary", "A 3-ft yellow bar separating a runway with a displaced threshold from a blast pad, stopway or taxiway that precedes it. Yellow because it is not on the runway. <span class=\"src\">AIM 2-3-3</span>"],
   chev: ["Chevrons", "Unusable pavement", "Yellow chevrons mark pavement aligned with the runway that is unusable for landing, takeoff and taxiing, such as a blast pad or stopway. <span class=\"src\">AIM 2-3-3</span>"],
 };
 // The same eight stripes can mean two different things (AIM 2-3-3).
 const layouts = [["4", "60 ft"], ["6", "75 ft"], ["8", "100 ft"], ["12", "150 ft"], ["16", "200 ft"], ["fixed", "Check chart"]];
 const ORDER = ["desig", "center", "thresh", "aim", "tdz", "side", "disp", "bar", "demarc", "chev"];
 const HAS = { visual: ["desig", "center"], nonprec: ["desig", "center", "thresh", "aim"], prec: ["desig", "center", "thresh", "aim", "tdz", "side"], disp: ["chev", "demarc", "disp", "bar", "desig", "center", "thresh", "aim"] };
-import { responsive } from "./phone.js?v=db967e18d6";
-import { zoomer } from "./zoom.js?v=db967e18d6";
+import { responsive } from "./phone.js?v=89951ae3a1";
+import { zoomer } from "./zoom.js?v=89951ae3a1";
 export const mount = responsive(build);
 function build(host, opts, PH, saved) {
-  const F = frame(host, { cls: PH ? "rwy-plan zb capin" : "rwy-plan", corners: { tl: PH ? "Runway markings" : "Runway markings · plan view", tr: PH ? "AIM 2-3-3" : "AIM 2-3-3 · AC 150/5340-1M" } });
-  const el = svg(F.stage, "0 0 1600 900"); const root = s("g", {}, el);
-  const Z = PH ? zoomer(el, "0 0 1600 900", { onchange: (z) => { el.classList.toggle("mark-zoom", z); back.classList.toggle("show", z); } }) : null; let back = null;
-  if (PH) { back = document.createElement("button"); back.type = "button"; back.className = "zoom-back"; back.textContent = "Full view"; back.setAttribute("aria-label", "Zoom out to the full view"); back.addEventListener("click", () => { Z.reset(); elChips.set(null); sel = null; isolate(groups, null); intro(); }); F.stage.append(back); }
+  const F = frame(host, { cls: "rwy-plan capin", heading: true, corners: { tl: "Runway markings", tr: "AIM 2-3-3" } });
+  const box = "0 90 1600 540";
+  const el = svg(F.stage, box), root = s("g", {}, el);
+  el.setAttribute("role", "group");
+  el.setAttribute("aria-label", "Approach from the left. Select a marking on runway 9 or use the matching buttons below.");
+  const back = document.createElement("button");
+  back.type = "button";
+  back.textContent = "Full view";
+  back.className = "plan-reset";
+  back.hidden = true;
+  back.addEventListener("click", () => {
+    const trigger = elChips.el.querySelector('[aria-pressed="true"]');
+    pick(null);
+    trigger?.focus({preventScroll:true});
+  });
+  F.root.querySelector(".viz-heading").append(back);
+  const Z = PH ? zoomer(el, box, { dur: 330, onchange: zoom => {
+    el.classList.toggle("mark-zoom", zoom);
+    back.hidden = !zoom;
+  } }) : null;
   let type = saved.type ?? opts.type ?? "prec", sel = null, groups = {}, elChips;
   const pattern = row(F.ctrl, "Threshold stripes");
   const count = document.createElement("select");
@@ -58,8 +74,15 @@ function build(host, opts, PH, saved) {
     const start = type === "disp" ? fx(-D) : X0;
     const key = s("g", { class: "plan-key", "pointer-events": "none" }, root);
     s("rect", { x: start, y: CY - HW, width: 1590 - start, height: HW * 2, fill: "#344459", stroke: FAINT2, "stroke-width": 2 }, root);
-    T(key, 48, 168, "Approach →", { size: PH ? 49 : 25, op: .95 });
-    T(key, 1552, 168, "Runway continues →", { size: PH ? 43 : 23, anchor: "end", op: .8 });
+    // Keep the trainer, pavement and station marks in a single coordinate
+    // system. No bitmap background or animation loop.
+    if (type !== "disp") {
+      const guide = s("g", { "pointer-events": "none" }, key);
+      s("path", {d:"M22 360H61 M235 360H319m-20 -14 20 14 -20 14",stroke:ACC,fill:"none","stroke-width":PH?7:4,"stroke-dasharray":"30 8"}, guide);
+      topPlane(guide,{stroke:"#d6e6fa",fill:"#101c2c",w:PH?17:9}).setAttribute("transform","translate(145 360) rotate(90) scale(.26)");
+    }
+    T(key, 42, 183, "Approach →", { size: PH ? 50 : 25, op: .95, fill:ACC });
+    T(key, 1552, 183, PH?"Runway 9":"Runway 9 continues →", { size: PH ? 50 : 23, anchor: "end", op: .8 });
     const G = (k) => (groups[k] = s("g", { class: "tap", role: "button", tabindex: 0, "aria-label": INFO[k][0] }, root));
     const thrX = X0; // landing threshold x (displaced or not, landing starts at X0)
     if (has.includes("chev")) { const g = G("chev"); s("rect", { x: 10, y: CY - HW, width: start - 10, height: HW * 2, fill: "#223143", stroke: FAINT, "stroke-width": 1.5 }, g);
@@ -79,12 +102,12 @@ function build(host, opts, PH, saved) {
     if (has.includes("aim")) { const g = G("aim"); for (const sg of [-1, 1]) rect(g, fx(1020), CY + sg * 52 - (sg < 0 ? 26 : 0), 150 * K, 26); }
     if (has.includes("tdz")) { const g = G("tdz"); const grp = [[500, 3], [1500, 3], [2000, 2], [2500, 2], [3000, 1]];
       for (const [ft, n] of grp) for (const sg of [-1, 1]) for (let i = 0; i < n; i++) rect(g, fx(ft), CY + sg * (34 + i * 16) - (sg < 0 ? 9 : 0), 75 * K, 9);
-      const font = { size: PH ? 47 : 24, op: .9, sans: true };
-      T(key, 48, 573, "Distance (ft)", font);
+      const font = { size: PH ? 49 : 24, op: .9, sans: true };
+      T(key, 42, 573, PH ? "Feet" : "Distance from threshold (ft)", font);
       for (const ft of [500, 1000, 1500, 2000, 2500, 3000]) {
         const x = fx(ft);
         s("line", { x1: x, x2: x, y1: 492, y2: 518, stroke: FAINT2, "stroke-width": 3 }, key);
-        T(key, x, 573, ft.toLocaleString("en-US"), { ...font, anchor: "middle" });
+        if (!PH || ft % 1000 === 0) T(key, x, 573, ft.toLocaleString("en-US"), { ...font, anchor: "middle" });
       }
     }
     if (has.includes("side")) { const g = G("side"); for (const sg of [-1, 1]) rect(g, X0, CY + sg * (HW - 6) - 3, 1590 - X0, 6); }
@@ -101,12 +124,22 @@ function build(host, opts, PH, saved) {
   }
   function intro() {
     pattern.hidden = true;
-    const has = HAS[type];
     const names = { visual: "Visual runway", nonprec: "Nonprecision instrument", prec: "Precision instrument", disp: "Displaced threshold" };
-    F.caption(names[type], PH ? "Tap a marking to zoom in" : "Select a marking");
-    F.explain(type === "disp" ? "A displaced threshold with a blast pad in front of it. Tap each marking to see what you may and may not do on it. <span class=\"src\">AIM 2-3-3</span>" : `This example shows the ${new Intl.ListFormat("en-US").format(has.map((k) => INFO[k][0].toLowerCase()))}. Runway markings are white. Taxiway, holding and blast pad markings are yellow. <span class="src">AIM 2-3-2, TBL 2-3-1</span>`);
+    F.caption(names[type], PH ? "Tap a marking to magnify it" : "Select a runway marking");
+    const clue = {
+      visual: "This example shows the two basic markings. Switch to Nonprecision to see what changes near the start of the runway.",
+      nonprec: "Look for the threshold stripes near the runway number and the two broad aiming point stripes farther along.",
+      prec: "Follow the groups of bars on either side of the centerline. Each tick on the scale represents another 500 ft.",
+      disp: "Start at the yellow chevrons and move right. Which marking tells you where landing distance begins?"
+    };
+    F.explain(clue[type]+' <span class="src">AIM 2-3-3</span>');
   }
-  function zoomTo(k) { const bb = groups[k].getBBox(); let cx = bb.x + bb.width / 2, w = Math.max(420, bb.width * 1.25, bb.height * 1.25 * 16 / 9); if (bb.width > 700) { cx = bb.x + 380; w = 760; } Z.to([cx, bb.y + bb.height / 2, w]); }
+  function zoomTo(k) {
+    const bb = groups[k].getBBox();
+    // Show enough of the neighboring runway to orient a close-up.
+    const width = Math.max(665, Math.min(925, bb.width*1.35), bb.height*1600/540*1.18);
+    Z.to([bb.x+Math.min(bb.width/2,width*.39), CY, width]);
+  }
   function pick(k) {
     sel = k === sel ? null : k;
     if (PH) sel ? zoomTo(sel) : Z.reset();
@@ -123,8 +156,14 @@ function build(host, opts, PH, saved) {
     } else F.caption(INFO[sel][0], INFO[sel][1]);
     F.explain(INFO[sel][2]);
   }
-  chips(row(F.ctrl, "Runway"), [["visual", "Visual"], ["nonprec", "Nonprecision"], ["prec", "Precision"], ["disp", "Displaced threshold"]], type, (v) => { type = v; build(); }, { label: "Runway type" });
+  const types = row(F.ctrl);
+  types.classList.add("plan-types");
+  F.stage.before(types);
+  chips(types, [["visual", "Visual"], ["nonprec", "Nonprecision"], ["prec", "Precision"], ["disp", "Displaced threshold"]], type, (v) => { type = v; build(); }, { label: "Runway type" });
   elChips = chips(row(F.ctrl, "Markings"), ORDER.map((k) => [k, INFO[k][0]]), null, (k) => pick(k), { label: "Markings", toggle: true });
+  // Appearance of the threshold comparison must never move a trigger.
+  F.ctrl.append(pattern);
+  F.ctrl.after(F.root.querySelector(".caption"));
   build();
   if (saved.sel && groups[saved.sel]) pick(saved.sel);
   return { snapshot: () => ({ type, sel, count: count.value }), destroy: () => F.destroy() };

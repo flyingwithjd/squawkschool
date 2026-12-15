@@ -13,6 +13,15 @@ await diagramTest(async({p,width,touch,press})=>{
       const mobile=innerWidth<=760;
       const outer=rect(nav);
       const brand=rect(document.querySelector("#top .brand"));
+      const mark=rect(document.querySelector("#top .brand-m"));
+      const back=document.querySelector("#page-back");
+      if(!mark.width||!mark.height||mark.left<0||mark.right>brand.right)issues.push("missing logo");
+      if(back){
+        const home=location.hash==="#/"||!location.hash;
+        const box=rect(back);
+        if(home===!!box.width)issues.push("incorrect Back visibility");
+        if(!home&&(box.left<brand.right||box.right>(mobile?rect(document.querySelector("#activities")).left:outer.left)))issues.push("Back collision");
+      }
       const train=rect(document.querySelector("#top .train-nav"));
       if(brand.right>train.left||train.right>innerWidth+.5)issues.push("training links");
       if(!mobile&&(outer.left<brand.right||outer.right>train.left))issues.push("header collision");
@@ -37,12 +46,23 @@ await diagramTest(async({p,width,touch,press})=>{
   }
   await p.goto(base+"#/course");
   await p.locator('#nav [data-nav=course][aria-current=page]').waitFor();
-  const sizes=width===320?[320,350,365,366,390,420,600,760]:[761,768,880,881,1024,1080,1081,1366,1600];
+  const sizes=width===320?[320,339,340,350,365,366,390,409,420,448,449,600,760]:[761,768,804,805,829,830,880,881,1024,1080,1081,1366,1600];
   for(const w of sizes){
     await p.setViewportSize({width:w,height:844});
     await fits();
+    const label=p.locator("#page-back span");
+    const original=await label.textContent();
+    await label.evaluate(n=>n.textContent="Blind spots");
+    await fits();
+    await label.evaluate((n,s)=>n.textContent=s,original);
   }
   await p.setViewportSize({width,height:844});
+  await press(p.locator("#top .brand"));
+  await p.locator('#nav [data-nav=home][aria-current=page]').waitFor();
+  await fits();
+  await p.reload();
+  await p.locator('#nav [data-nav=home][aria-current=page]').waitFor();
+  await fits();
   for(const key of ["review","map","tools","home","course"]){
     const tab=p.locator('#nav [data-nav='+key+']');
     await press(tab);

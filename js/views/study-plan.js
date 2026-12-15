@@ -1,0 +1,156 @@
+// The learner can record what was covered and keep one clear action per
+// entry. The same stable course keys are used for plans, page notes and links.
+import { h, toast } from "../core/util.js?v=89951ae3a1";
+import { pagesOf } from "../core/flow.js?v=89951ae3a1";
+import { entries, entryTarget, removeEntry, setEntry, today } from "../core/study.js?v=89951ae3a1";
+import { LESSONS, ORDER } from "../../data/index.js?v=89951ae3a1";
+import { STAGES } from "../../data/course.js?v=89951ae3a1";
+import { icon } from "./study-tools.js?v=89951ae3a1";
+
+function editor(host, done, entry = {}) {
+  const date = h("input",{type:"date",value:entry.date || today(), required:true, min:"1900-01-01", max:"9999-12-31"});
+  const next = h("textarea",{rows:2,maxlength:600,placeholder:"A topic to review or homework from your instructor…"});
+  const covered = h("textarea",{rows:2,maxlength:1200,placeholder:"Maneuvers, feedback or questions from this session…"});
+  next.value = entry.next || "";
+  covered.value = entry.covered || "";
+  const [id,sid] = entryTarget(entry.key)?.key.split("/") || [];
+  const unit = h("select",{}, h("option",{value:""},"No linked lesson"));
+  for (const s of STAGES) {
+    const group = h("optgroup",{label:s.title});
+    for (const id of ORDER) {
+      const l = LESSONS[id];
+      if (l.stage === s.n) group.append(h("option",{value:id},l.code + " · " + l.title));
+    }
+    unit.append(group);
+  }
+  const page = h("select",{});
+  const pageField = h("label",{},"Page",page);
+  const sync = () => {
+    pageField.hidden = !unit.value;
+    page.replaceChildren(h("option",{value:""},"Whole lesson"));
+    if (unit.value) pagesOf(unit.value).forEach(({id,title,label},i) =>
+      page.append(h("option",{value:id},(i+1) + " · " + (title || label))));
+  };
+  unit.value = id || "";
+  unit.onchange = sync;
+  sync();
+  page.value = sid || "";
+  const close = h("button",{type:"button",class:"note-close","aria-label":"Cancel"});
+  close.innerHTML = icon("close");
+  const cancel = h("button",{type:"button",class:"btn ghost"},"Cancel");
+  const form = h("form",{},
+    h("div",{class:"pn-heading"},h("span",{class:"label"},"My plan"),close),
+    h("h2",{id:"plan-name"},entry.id ? "Edit entry" : "Add a training note"),
+    h("label",{},"Next to practice",next),
+    h("label",{},"Link a lesson",unit),pageField,
+    h("label",{},"What we covered",covered),
+    h("label",{class:"plan-date"},"Date",date),
+    h("div",{class:"btns"},cancel,h("button",{type:"submit",class:"btn pri"},"Save to plan")));
+  const dialog = h("dialog",{class:"page-notes plan-editor","aria-labelledby":"plan-name"},form);
+  close.onclick = cancel.onclick = () => dialog.close();
+  dialog.onclose = () => dialog.remove();
+  next.oninput = covered.oninput = () => next.setCustomValidity("");
+  form.onsubmit = event => {
+    event.preventDefault();
+    if (!next.value.trim() && !covered.value.trim()) {
+      next.setCustomValidity("Add something to practice or a note about what you covered.");
+      return next.reportValidity();
+    }
+    const key = [unit.value,page.value].filter(Boolean).join("/");
+    const task = next.value.trim();
+    setEntry({id:entry.id,key,date:date.value,covered:covered.value.trim(),next:task,
+      done:task === entry.next ? entry.done : false});
+    dialog.close();
+    done();
+    toast("Training note saved");
+  };
+  host.append(dialog);
+  dialog.showModal();
+  next.focus({preventScroll:true});
+}
+
+// Open the same editor from the debrief that prompted the goal. The
+// student can narrow it to a page or link a different lesson.
+export function lessonPlan(id) {
+  const action = h("button",{type:"button",class:"btn","aria-haspopup":"dialog"},"Add to plan");
+  const notes = h("a",{href:"#/notebook"},"My study notes →");
+  const box = h("div",{class:"lesson-plan"}, action, notes);
+  action.onclick = () => editor(box,()=>notes.focus({preventScroll:true}),{key:id});
+  return box;
+}
+
+export function studyPlan() {
+  const box = h("section",{class:"training-plan","aria-label":"My plan"});
+  const records = h("div",{class:"plan-records"});
+  const add = h("button",{class:"btn",type:"button","aria-haspopup":"dialog"},"+ Add entry");
+  const heading = h("div",{class:"book-heading"},h("h3",{},"My plan"),add);
+  box.append(heading,records);
+  let undo;
+  function draw() {
+    const data = entries();
+    const active = data.filter(e => e.next && !e.done);
+    const past = data.filter(e => !e.next || e.done).sort((a,b) => b.date.localeCompare(a.date));
+    const wasOpen = records.querySelector(".plan-history")?.open;
+    records.replaceChildren();
+    if (!active.length) records.append(h("p",{class:"dim"},
+      data.length ? "You’re caught up. Add your next goal after a flight or lesson." :
+        "Jot down what you covered and what to practice next. Add a page from any lesson using Notes."));
+    const history = h("details",{class:"plan-history check-pages",open:wasOpen},
+      h("summary",{},"Past sessions and completed work · " + past.length));
+    const focus = id => {
+      const row = Array.from(records.querySelectorAll(".plan-entry")).find(el => el.dataset.key === id);
+      if (row && row.parentElement === history) history.open = true;
+      (row?.querySelector(".plan-edit") || add).focus({preventScroll:true});
+    };
+    function item(entry) {
+      const target = entryTarget(entry.key);
+      const edit = h("button",{type:"button",class:"plan-edit","aria-haspopup":"dialog"},"Edit");
+      edit.onclick = () => editor(box,()=>{draw(); focus(entry.id);},entry);
+      const remove = h("button",{type:"button"},"Remove");
+      remove.onclick = () => {
+        undo = entry;
+        removeEntry(entry.id);
+        draw();
+        records.querySelector(".undo-remove").focus({preventScroll:true});
+      };
+      const head = h("div",{class:"plan-bar"},h("time",{dateTime:entry.date},
+        new Date(entry.date + "T12:00:00").toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"})),edit,remove);
+      const row = h("article",{class:"plan-entry","data-key":entry.id},head);
+      if (entry.next) {
+        const done = h("input",{type:"checkbox",checked:entry.done});
+        done.onchange = () => {
+          setEntry({...entry,done:done.checked});
+          draw();
+          focus(entry.id);
+          toast(done.checked ? "Practice complete" : "Back on your plan");
+        };
+        row.append(h("label",{class:"plan-task"},done,h("span",{},entry.next)));
+      }
+      if (target) {
+        const title = target.number && entry.next.includes(target.title) ? "Page " + target.number : target.title;
+        row.append(h("a",{href:target.href},target.code + " · " + title + " →"));
+      }
+      if (entry.covered) row.append(h("p",{},h("strong",{},"Covered "),entry.covered));
+      return row;
+    }
+    if (undo) {
+      const restore = h("button",{type:"button",class:"undo-remove"},"Undo");
+      restore.onclick = () => {
+        const entry = undo;
+        setEntry(entry);
+        undo = null;
+        draw();
+        focus(entry.id);
+      };
+      records.append(h("div",{class:"plan-bar",role:"status"},"Entry removed",restore));
+    }
+    active.forEach(e => records.append(item(e)));
+    if (past.length) {
+      past.forEach(e => history.append(item(e)));
+      records.append(history);
+    }
+  }
+  add.onclick = () => editor(box,draw);
+  draw();
+  return box;
+}

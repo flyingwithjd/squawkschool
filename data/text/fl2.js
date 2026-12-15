@@ -2,7 +2,7 @@ export default {
   sections: [
     { id: "att", label: "Attitude flying · AFH 3", title: "Attitude flying: outside, then inside",
       body: `<p>You fly the airplane by putting the nose and wings in a <strong>picture</strong> against the horizon. Then you glance at the instruments to confirm the result and go back outside. About 90% of your attention is outside. <span class="src">AFH 3</span></p>
-<p>Each control moves the airplane about one axis. Drag the yoke and pedals below and watch which surface moves.</p>`,
+<p>Each primary control acts mainly about one axis. Compare the airplane’s motion with the control surface that moves.</p>`,
       viz: { type: "controls", opts: { mode: "primary" } },
       body2: `<p>Set the attitude, let the airplane settle, then <strong>trim</strong> away the pressure. Attitude first, then trim; trim is not a steering control. <span class="src">AFH 3</span></p>`,
       kdr: { k: "Attitude, power and trim; integrated flight instruction.", d: "Hold altitude and heading by outside references.", r: "Fixating on the instruments.", codes: ["PA.I.F.K3"] } },

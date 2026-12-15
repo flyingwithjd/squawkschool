@@ -1,4 +1,5 @@
-import { h } from "../core/util.js?v=db967e18d6";
+import { visitState } from "../core/navigation.js?v=89951ae3a1";
+import { h } from "../core/util.js?v=89951ae3a1";
 
 // Filter whole groups as well as individual entries, preserving expanded tasks.
 export function findInGroups(page, selector, label) {
@@ -14,7 +15,9 @@ export function findInGroups(page, selector, label) {
   const input = h("input", {type:"search", placeholder:label, "aria-label":label});
   const result = h("span", {role:"status"});
   groups[0].before(h("div", {class:"field find-groups"},input,result));
+  const visit = visitState();
   input.oninput = () => {
+    visit.filter = input.value;
     const words = normal(input.value).split(" ");
     let count = 0;
     for (const {row,text} of search) {
@@ -24,4 +27,5 @@ export function findInGroups(page, selector, label) {
     for (const group of groups) group.hidden = !group.querySelector(selector+":not([hidden])");
     result.textContent = !input.value.trim() ? "" : count ? count+" of "+rows.length : "No matches. Try a shorter search.";
   };
+  if (visit.filter) { input.value = visit.filter; input.oninput(); }
 }

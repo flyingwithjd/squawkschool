@@ -1,8 +1,8 @@
 // The POH's nine sections (PHAK 9; GAMA Specification No. 1 layout): a closed book with tabs. Browse a tab to see what it
 // holds, or switch to Find it and tap the tab where you'd look. Static scene: redraws only on a tap or a resize.
-import { chips, frame } from "./base.js?v=db967e18d6";
-import { T, R, P, L, C, BODY, ACC, INK, GRAY, DIM } from "./kit.js?v=db967e18d6";
-import { h, s } from "../core/util.js?v=db967e18d6";
+import { chips, frame } from "./base.js?v=89951ae3a1";
+import { T, R, P, L, C, BODY, ACC, INK, GRAY, DIM } from "./kit.js?v=89951ae3a1";
+import { h, s } from "../core/util.js?v=89951ae3a1";
 // a small schematic of what each section looks like inside, drawn in the box x,y,w,h
 function glyph(g, i, x, y, w, h) {
   const cx = x + w / 2, cy = y + h / 2, m = Math.min(w, h);
@@ -54,19 +54,19 @@ const QUIZ = [
 ];
 const SHORT = ["General", "Limits", "Emergency", "Normal", "Performance", "Weight & balance", "Systems", "Service", "Supplements"];
 
-export function mount(host) {
+export function mount(host, {draft = {}} = {}) {
   const F = frame(host, { cls:"px handbook" });
-  let sel = 4, quiz = false, qi = 0, attempt = null, revealed = false, firstOk = 0;
+  let {sel = 4, quiz = false, qi = 0, attempt = null, revealed = false, firstOk = 0} = draft;
   const mode = h("div", { class:"book-mode" }, h("span", { class:"label" }, "POH"));
-  chips(mode, [["browse", "Browse"], ["quiz", "Find it"]], "browse", value => {
+  chips(mode, [["browse", "Browse"], ["quiz", "Find it"]], quiz ? "quiz" : "browse", value => {
     quiz = value === "quiz";
     draw();
   }, { label:"Handbook mode" });
 
   const line = h("span", { class:"label book-id" });
   const heading = h("h3");
-  const copy = h("p");
-  const prompt = h("div", { class:"book-prompt", "aria-live":"polite", "aria-atomic":"true" }, line, heading, copy);
+  const copy = h("p", {class:"book-copy", "aria-live":"polite"});
+  const prompt = h("div", { class:"book-prompt", "aria-live":"polite", "aria-atomic":"true" }, line, heading);
   const picture = s("svg", { class:"book-picture", viewBox:"0 0 308 160", "aria-hidden":"true" });
   const kind = h("span", { class:"label" });
   const reason = h("p");
@@ -97,7 +97,7 @@ export function mount(host) {
     }
   }, h("b", {}, String(i+1)), h("span", {}, SHORT[i])));
   const sections = h("div", { class:"book-tabs", role:"group", "aria-label":"Handbook sections" }, tabs);
-  F.stage.replaceChildren(mode, prompt, sections, picture, note, bar);
+  F.stage.replaceChildren(mode, prompt, sections, copy, picture, note, bar);
   F.explain('This example follows the common nine-section format. Use the current handbook, revisions and supplements for the airplane you fly. <span class="src">PHAK 9</span>');
 
   function draw() {
@@ -132,5 +132,5 @@ export function mount(host) {
     next.textContent = last && revealed ? "Start over" : "Next";
   }
   draw();
-  return { destroy() { F.destroy(); } };
+  return { destroy() { Object.assign(draft,{sel,quiz,qi,attempt,revealed,firstOk}); F.destroy(); } };
 }

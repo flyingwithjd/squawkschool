@@ -1,7 +1,9 @@
 // Training flow for an eligible small piston trainer with no approved MEL.
 // A missing fact is a reason to pause and find the source.
-import { htmlScene } from "./kit.js?v=db967e18d6";
-import { h } from "../core/util.js?v=db967e18d6";
+import { revealInPlace } from "./reveal-in-place.js?v=89951ae3a1";
+import { htmlScene } from "./kit.js?v=89951ae3a1";
+import { h } from "../core/util.js?v=89951ae3a1";
+import { equipmentCase } from "./koel.js?v=89951ae3a1";
 
 const checks = [
   ["Type certification", "Was it required for day VFR under the airplane’s original certification rules?",
@@ -14,27 +16,40 @@ const checks = [
     "Review the applicable directives and compliance records for the aircraft and equipment with a qualified person."],
 ];
 
-export function mount(host, {equipment} = {}) {
+export function mount(host, {equipment, resume, onProgress} = {}) {
   const { F, body } = htmlScene(host,{cls:"inop-check"});
-  const list = h("ol", {class:"hv-steps"});
+  const list = h("div", {class:"hv-steps"});
   const result = h("div", {class:"hv-out","aria-live":"polite",tabindex:"-1"});
   const action = (name,fn) => h("button", {type:"button",class:"hv-btn",onclick:fn},name);
   const reset = action("Start over",()=>go(0));
   const back = action("Back",()=>go(Math.max(0,step-1)));
+  const position = h("span",{class:"hv-tag"});
+  const bars = checks.map(()=>h("i"));
+  const meter = h("div",{class:"inop-meter","aria-hidden":"true"},bars);
+  const nav = h("div",{class:"hv-row inop-nav"},position,back,reset);
   let step=0;
   const intro = h("p",{class:"inop-intro"});
   body.append(h("div",{class:"hv-tag"},"Small piston trainer · No MEL"),intro,
-    list,result,h("div",{class:"hv-row"},back,reset));
+    nav,meter,list,result);
   function go(i, answer, initial = false) {
-    const scenario = equipment?.case;
+    const scenario = equipment && (equipment.case || equipmentCase(equipment.selection));
+    const name = scenario?.name || "";
     intro.textContent = scenario
       ? scenario.name + (scenario.prohibited ? " · Known icing" : " · Equipment list minimum " + scenario.minimum)
-      : "Think of a failed item and a specific flight. Work through the four requirements before considering a deferral.";
+      : "Use the same failed item and flight for all four checks.";
+    // Never carry a later step over from a different equipment selection.
+    if (scenario?.prohibited || (initial && resume?.name!==name)) { i=0; answer=null; }
+    if (scenario?.minimum && i>1) { i=1; answer="no"; }
     step=i;
+    if (list.contains(result)) list.after(result);
     list.replaceChildren();
     result.replaceChildren();
-    back.hidden = !i;
-    reset.hidden = !i && !answer;
+    back.disabled = !i;
+    reset.disabled = !i && !answer;
+    position.textContent = i===checks.length ? "Next" : "Check "+(i+1)+" / "+checks.length;
+    bars.forEach((el,j)=>el.className=j<i?"done":j===i?"active":"");
+    nav.hidden = meter.hidden = list.hidden = !!scenario?.prohibited;
+    if (!initial) onProgress?.({name,step,answer});
     let active;
     if (scenario?.prohibited) {
       result.append(h("h4",{},"Stop at the limitations"), h("p",{},"This example prohibits flight into known icing. Change the planned flight in Equipment list before checking individual items."));
@@ -42,20 +57,24 @@ export function mount(host, {equipment} = {}) {
     }
     // A student cannot dismiss a known requirement by guessing No.
     const conflict = i===1 && scenario?.minimum===1;
-    checks.forEach(([title,question],j)=>{
-      const done=j<i, here=j===i;
-      const li=h("li",{class:"hv-step "+(here?"on":done?"done":"hid")},
-        h("b",{},title+(done?" · No":"")));
-      if (here) {
-        active=li;
-        li.tabIndex=-1;
-        li.append(h("span",{},question),h("div",{class:"hv-row",role:"group","aria-label":question},
+    if (i<checks.length) {
+      // All four prompts share one grid cell. The longest sets its height at
+      // the current font size, so choosing an answer never moves the buttons.
+      const question=checks[i][1];
+      const prompts=checks.map(([title,copy],j)=>h("div",{"aria-hidden":j!==i?"true":null},
+        h("b",{},title),h("span",{},copy)));
+      active=h("div",{class:"hv-step on",tabindex:"-1"},
+        h("div",{class:"inop-prompts"},prompts),
+        h("div",{class:"hv-row",role:"group","aria-label":question},
           action("Yes",()=>go(i,"yes")),action("No",()=>conflict ? go(i,"no") : go(i+1)),action("Unsure",()=>go(i,"unsure"))));
-        if (answer) li.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.textContent.toLowerCase()===answer)));
-      }
-      list.append(li);
-    });
+      if (answer) active.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.textContent.toLowerCase()===answer)));
+      list.append(active);
+    } else {
+      list.append(...checks.map(([title])=>h("div",{class:"hv-step done"},h("b",{},title+" · No"))));
+    }
     if (answer || !active) {
+      // Keep the response next to the answer, ahead of the inactive checks.
+      if (active) active.append(result);
       const [title,reason] = !active
         ? ["Two more checks", "Have the item properly removed, the control placarded and the maintenance recorded, or have it deactivated and placarded “Inoperative.” Any maintenance involved must be performed and recorded under Part 43."]
         : answer==="no"
@@ -68,12 +87,11 @@ export function mount(host, {equipment} = {}) {
     }
     if (initial) return;
     const target=answer || !active ? result : active;
-    target.focus({preventScroll:true});
-    const box=target.getBoundingClientRect();
-    if (box.top<84 || box.bottom>innerHeight-76) target.scrollIntoView({block:"center"});
+    revealInPlace(target, {preview:target===result});
   }
-  if (equipment) equipment.reset=()=>go(0,null,true);
-  go(0,null,true);
+  if (equipment) equipment.reset=()=>{go(0,null,true);onProgress?.(null);};
+  go(Number.isInteger(resume?.step)&&resume.step>=0&&resume.step<=checks.length?resume.step:0,
+    ["yes","no","unsure"].includes(resume?.answer)?resume.answer:null,true);
   F.explain('For an actual discrepancy, stop and involve your instructor and maintenance personnel. <span class="src">14 CFR 91.213(d), 91.7, 21.197 · Part 43</span>');
-  return { destroy:()=>F.destroy() };
+  return { destroy() { if(equipment)delete equipment.reset; F.destroy(); } };
 }

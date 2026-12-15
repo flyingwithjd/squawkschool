@@ -1,0 +1,95 @@
+// Course search should open a definition without leaving or marking a lesson read.
+import assert from "node:assert/strict";
+import { diagramTest } from "./viz-driver.mjs";
+import { G } from "../js/core/rich.js";
+
+const course = (process.env.BASE || "http://127.0.0.1:8765/") + "#/course";
+await diagramTest(async ({ p, press, fit, width }) => {
+  await p.goto(course);
+  const input = p.locator("#cq"), results = p.locator("#clist"), dialog = p.locator("dialog.study-help");
+  await input.waitFor();
+  await p.evaluate(() => history.replaceState({ ...history.state, unrelated: "kept" }, ""));
+  await input.fill("wind");
+  await fit(results);
+  assert.ok(await results.locator('a[href^="#/lesson/"]').count(), "lesson and page links remain available");
+  const hit = results.locator("button[data-term]").last();
+  await hit.evaluate(el => el.scrollIntoView({ block:"center", behavior:"instant" }));
+  const key = await hit.getAttribute("data-term");
+  const position = () => p.evaluate(() => [location.hash, scrollY, history.length]);
+  const before = await position();
+  const progress = await p.evaluate(() => JSON.stringify(localStorage));
+  await press(hit);
+  await dialog.waitFor();
+  await fit(dialog);
+  assert.equal(await dialog.locator("h2").textContent(), G[key].term);
+  assert.equal(await dialog.locator(".study-body p").first().innerHTML(), G[key].def);
+  assert.equal(await dialog.locator(".src").textContent(), G[key].src);
+  assert.equal(await dialog.locator("a").count(), 0, "no detour to a lesson");
+  await press(dialog.getByRole("button", { name: "Close" }));
+  await dialog.waitFor({ state: "detached" });
+  assert.equal(await input.inputValue(), "wind");
+  assert.ok(await hit.evaluate(el => el === document.activeElement));
+  assert.deepEqual(await position(), before);
+  assert.ok(await p.evaluate(saved => saved === JSON.stringify(localStorage), progress), "reading a term left progress unchanged");
+
+  const lesson = results.locator('a[href^="#/lesson/"]').last();
+  await lesson.evaluate(el => el.scrollIntoView({ block:"center", behavior:"instant" }));
+  const y = await p.evaluate(() => scrollY);
+  await press(lesson);
+  await p.locator(".prog-trig").waitFor();
+  await press(p.locator("#page-back"));
+  await input.waitFor();
+  await p.waitForFunction(y => Math.abs(y - scrollY) < 2, y);
+  assert.equal(await input.inputValue(), "wind");
+
+  for (const [q, term] of [["V-speeds", "V-speeds"], ["Navigation lights", "Navigation lights"], ["ACS", "Airman Certification Standards"], ["Bernoulli’s principle", "Bernoulli's principle"]]) {
+    await input.fill(q);
+    await input.press("Enter");
+    await dialog.waitFor();
+    assert.equal(await dialog.locator("h2").textContent(), term);
+    if (q === "V-speeds") assert.ok(await dialog.locator("sub").count());
+    await p.keyboard.press("Escape");
+    await dialog.waitFor({ state:"detached" });
+    assert.ok(await input.evaluate(el => el === document.activeElement));
+    assert.equal(await input.inputValue(), q);
+    assert.equal(p.url(), course);
+  }
+  await input.fill("wind shear");
+  await p.locator("#cf-subj").selectOption({ index: 1 });
+  const subject = await p.locator("#cf-subj").inputValue();
+  assert.equal(await p.evaluate(() => history.state.unrelated), "kept");
+  await p.evaluate(() => { location.hash = "#/tools"; });
+  await input.waitFor({ state: "detached" });
+  await p.evaluate(() => { location.hash = "#/course"; });
+  await input.fill("Lift");
+  await p.locator("#cf-subj").selectOption({ index: 0 });
+  await press(p.locator("#page-back"));
+  await input.waitFor({ state:"detached" });
+  await p.goBack();
+  await input.waitFor();
+  assert.equal(await input.inputValue(), "wind shear");
+  assert.equal(await p.locator("#cf-subj").inputValue(), subject);
+  await press(results.locator('button[data-term="wind shear"]'));
+  await dialog.waitFor();
+  assert.equal(await dialog.locator("h2").textContent(), "Wind shear");
+  await p.keyboard.press("Escape");
+  await dialog.waitFor({ state:"detached" });
+  assert.equal(p.url(), course);
+  await press(p.locator("#clear-filter"));
+  assert.equal(await input.inputValue(), "");
+  assert.ok(await results.locator(".course-stage").isVisible());
+
+  // Every named entry, including aliases that also have their own definition.
+  if (width === 320) {
+    const failures = await p.evaluate(entries => {
+      const field = document.getElementById("cq");
+      return entries.filter(([key, term]) => {
+        field.value = term;
+        field.dispatchEvent(new Event("input"));
+        const first = document.querySelector("#clist .srow");
+        return first?.dataset.term !== key || first.scrollWidth > first.clientWidth + 1;
+      });
+    }, Object.entries(G).map(([key, entry]) => [key, entry.term]));
+    assert.deepEqual(failures, []);
+  }
+});

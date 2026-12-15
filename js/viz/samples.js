@@ -1,6 +1,6 @@
 // Observation first. No score, no saved attempts and no authorization to fly.
-import { h, s } from "../core/util.js?v=db967e18d6";
-import { sampleArt } from "./sample-art.js?v=db967e18d6";
+import { h, s } from "../core/util.js?v=89951ae3a1";
+import { sampleArt } from "./sample-art.js?v=89951ae3a1";
 
 export const samples=[
   {
@@ -66,6 +66,7 @@ export function mount(host){
   const title=h("strong"),note=h("div"),description=h("div",{class:"sample-description"});
   const alt=h("details",{},h("summary",{},"Describe the sample"),description);
   const region=h("div",{class:"sample-inspect",role:"status","aria-atomic":"true"},title,note);
+  const finding=h("div",{class:"sample-inspect sample-finding",role:"status","aria-atomic":"true"});
   const reveal=h("button",{type:"button",class:"btn pri"});
   const button=(label,delta)=>{
     const b=h("button",{type:"button",class:"btn sample-arrow","aria-label":label},delta<0?"←":"→");
@@ -74,7 +75,7 @@ export function mount(host){
   };
   const prev=button("Previous sample",-1),next=button("Next sample",1);
   const nav=h("div",{class:"sample-nav"},prev,count,next);
-  const report=h("div",{class:"sample-report"},nav,record,region,alt,reveal);
+  const report=h("div",{class:"sample-report"},nav,record,region,alt,reveal,finding);
   root.append(stage,report);
   host.append(root);
   function paint(){
@@ -82,8 +83,10 @@ export function mount(host){
     ticket.textContent=current.ticket||"100LL";
     record.classList.toggle("mismatch",Boolean(current.ticket&&revealed));
     count.textContent="Sample "+(index+1)+" of "+samples.length;
-    title.textContent=revealed?current.title:current.prompt;
-    note.textContent=revealed?current.answer:current.look;
+    title.textContent=current.prompt;
+    note.textContent=current.look;
+    finding.replaceChildren();
+    if (revealed) finding.append(h("strong",{},current.title), h("div",{},current.answer));
     description.textContent=current.alt;
     graphic.setAttribute("aria-label",current.alt);
     reveal.textContent=revealed?(index+1===samples.length?"Start again":"Next sample →"):"Show the clue";

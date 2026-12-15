@@ -1,7 +1,7 @@
 // The lesson progress header (one thin bar, "12 / 28 | page title", a chevron that opens a list of every page).
 // Used by the lesson view and the Review blind spots lesson. The caller hands update() the whole state each time, so this file
 // knows nothing about lessons: rows = [{ i, ic, t, st, tag, cls, on }], i is the caller's own step index passed back to onGo.
-import { h, esc } from "../core/util.js?v=db967e18d6";
+import { h, esc } from "../core/util.js?v=89951ae3a1";
 let UID = 0;
 export function progressMenu({ label = "Lesson", listLabel = "All pages", onGo }) {
   const id = "prog-menu-" + ++UID;
@@ -28,15 +28,16 @@ export function progressMenu({ label = "Lesson", listLabel = "All pages", onGo }
       t.textContent = s.topic;
       if (!topic) title.after(t);
     } else topic?.remove();
-    trig.setAttribute("aria-label", `Contents. ${s.spoken || s.lab}, ${s.topic || s.title}`);
+    trig.setAttribute("aria-label", `Contents. ${s.spoken || s.lab}, ${s.title}`);
     $(".prog-sum").textContent = s.sum || "";
-    const filters = [["all", "All"], ["unread", "Unread"], ["checks", "Checks"], ["reading", "Reading"]]
-      .filter(([key]) => key === "all" || (key === "reading" ? s.reading : s.rows.some(r => key === "unread" ? r.unread : r.check)));
+    const filters = [["all", s.outline ? "Pages" : "All"], ["unread", "Unread"], ["checks", "Checks"], ["reading", s.outline ? "This page" : "Sources"]]
+      .filter(([key]) => key === "all" || (key === "reading" ? s.reading || s.outline : s.rows.some(r => key === "unread" ? r.unread : r.check)));
     head.innerHTML = filters.length > 1
       ? filters.map(([key, name]) => `<button type="button" data-view="${key}" aria-pressed="${key === "all"}">${name}</button>`).join("")
       : `<span class="label">${esc(listLabel)}</span>`;
     list.innerHTML = s.rows.map(r => `<li data-kind="${r.unread ? "unread" : r.check ? "checks" : "page"}">${r.group ? `<span class="prog-group">${esc(r.group)}</span>` : ""}<button type="button" class="prog-row ${r.cls || ""}${r.on ? " on" : ""}" data-i="${r.i}"${r.on ? ' aria-current="step"' : ""}><span class="ic" aria-hidden="true">${esc(r.ic)}</span><span class="t">${esc(r.t)}</span><span class="st">${r.tag ? `<span class="prog-tag">${esc(r.tag)}</span>` : ""}${r.st ? esc(r.st) : ""}</span></button></li>`).join("");
     reading.innerHTML = s.reading || "";
+    if (s.outline) reading.prepend(s.outline);
     $(".prog-metric").innerHTML = s.foot || "";
     $(".prog-foot").hidden = !s.foot && !s.sum;
     if (isOpen) showView("all");
@@ -106,7 +107,7 @@ export function progressMenu({ label = "Lesson", listLabel = "All pages", onGo }
   function outside(e) {
     // WebKit can focus the page's main element on tap and during dialog dismissal.
     if (e.type === "focusin" && (e.target === el.closest("main") || document.querySelector("dialog.study-help"))) return;
-    if (!el.contains(e.target) && !e.target.closest("dialog")) close(false);
+    if (!menu.contains(e.target) && !trig.contains(e.target) && !e.target.closest("dialog")) close(false);
   }
   function onKey(e) {
     if (e.key === "Escape") { e.preventDefault(); close(true); }
@@ -116,7 +117,7 @@ export function progressMenu({ label = "Lesson", listLabel = "All pages", onGo }
     if (e.key !== "ArrowDown") return;
     e.preventDefault();
     open();
-    (reading.hidden ? currentRow() : reading.querySelector("a"))?.focus({ preventScroll: true });
+    (reading.hidden ? currentRow() : reading.querySelector("button,a"))?.focus({ preventScroll: true });
   };
   list.onclick = e => {
     const b = e.target.closest(".prog-row");
@@ -126,7 +127,7 @@ export function progressMenu({ label = "Lesson", listLabel = "All pages", onGo }
   };
   menu.onkeydown = e => {
     if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
-    const rows = [...menu.querySelectorAll("ul:not([hidden]) li:not([hidden]) button, .prog-reading:not([hidden]) a")];
+    const rows = [...menu.querySelectorAll("ul:not([hidden]) li:not([hidden]) button, .prog-reading:not([hidden]) :is(a,button)")];
     const k = rows.indexOf(document.activeElement);
     let n;
     if (e.key === "ArrowDown") n = Math.min(rows.length - 1, k + 1);

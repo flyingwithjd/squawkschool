@@ -1,7 +1,7 @@
 // Side-on projection of the same trainer used in GL1, rendered once via
 // tools/render-skyhawk.mjs. One SVG and two native sliders, no GL context.
-import { frame, slider } from "./base.js?v=db967e18d6";
-import { s, h } from "../core/util.js?v=db967e18d6";
+import { frame, slider } from "./base.js?v=89951ae3a1";
+import { s, h } from "../core/util.js?v=89951ae3a1";
 
 const image = new URL("../../assets/skyhawk-side.png",import.meta.url).href;
 const start = 40, rest = 1985;
@@ -83,6 +83,7 @@ export function mount(host) {
   const observer=new ResizeObserver(resize);
   observer.observe(F.stage);
   F.on(()=>observer.disconnect());
-  resize();
+  // Measure the final plot once frame has placed the controls beside it.
+  queueMicrotask(resize);
   return F;
 }

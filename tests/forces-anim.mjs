@@ -1,7 +1,7 @@
 // Step-by-step four-forces animation at GL1 aero (also on GL3). Usage: node tests/forces-anim.mjs
 // For every first/then combination: plays from steady through captioned phases with no control moving, ends with the right
 // physics (PHAK 5), and goes idle (no busy flag) at the end. Replay restarts at phase 0.
-import { createRequire } from "module"; const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
+import { createRequire } from "module"; const { chromium } = createRequire(import.meta.url)("playwright-core");
 const BASE = process.env.BASE || "http://localhost:8765/index.html";
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log("   FAIL " + m); } else console.log("   ok   " + m); };
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disk-cache-size=0"] });

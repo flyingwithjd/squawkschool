@@ -1,7 +1,7 @@
 // Cabin heat · 172S Nav III §3, 7 and FAA PHAK 7, 17
-import { ALARM, cleanCabin, airControls, airStep, coNote } from "./cabin-co.js?v=db967e18d6";
-import { pxScene, T, L, P, C, R, INK, GRAY, DIM, ACC } from "./kit.js?v=db967e18d6";
-import { anim, COL } from "./dial.js?v=db967e18d6";
+import { ALARM, cleanCabin, airControls, airStep, coNote } from "./cabin-co.js?v=89951ae3a1";
+import { pxScene, T, L, P, C, R, INK, GRAY, DIM, ACC } from "./kit.js?v=89951ae3a1";
+import { anim, COL } from "./dial.js?v=89951ae3a1";
 export function mount(host) {
   const cabin=cleanCabin();
   const S = pxScene(host, { cls: "tall cabinheat", corners: { tl: "Cabin heat", tr: "POH 3, 7" } }, draw);

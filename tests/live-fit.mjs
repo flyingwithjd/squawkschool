@@ -2,7 +2,7 @@
 // top of the viewport (just under the sticky header), the stage and every live slider must be fully on screen at once
 // (above the fixed bottom nav), and so must every chip button, with no chip text cut off or scrolled sideways. Also checks that sliders come right after the stage, and that a vertical swipe starting
 // on a horizontal chip row still scrolls the page. Usage: node tests/live-fit.mjs [sectionId ...]
-import { createRequire } from "module"; const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
+import { createRequire } from "module"; const { chromium } = createRequire(import.meta.url)("playwright-core");
 const BASE = process.env.BASE || "http://localhost:8765/index.html";
 const ALL = { catlim: "vg", ignition: "magcheck", fuellim: "fuel3d", induct: "carbice", elec: "elecsys", oilcool: "enginegauges", mixture: "mixture", prop: "prop", secctl: "flaptypes", icing: "icing3d", oxygen: "hypoxia", koel: "koel", press: "press3d", heat: "heat3d", ap: "ap3d", airframe: "gear3d", starting: "starter" };
 Object.assign(ALL, { "gl3/stab": "stability", "gl3/lift": "aoa", "fl3/slow": "aoa", "gl10/overview": "airspace", "gl7/front": "front", "gl4/legs": "pattern", "gl4/entry": "pattern", "ap7/entry": "pattern" });
@@ -10,7 +10,7 @@ Object.assign(ALL, { "gl3/stab": "stability", "gl3/lift": "aoa", "fl3/slow": "ao
 Object.assign(ALL, { "gl1/papers": "certs", "gl1/papers:airworthy": "airworthy", "gl1/cert": "pilotpath", "gl1/walk": "plane3d", "gl1/aero:forces3d": "forces3d", "gl1/insts:instpanel": "instpanel", "gl1/subs": "plane3d", "gl1/engine": "engine4", "gl1/engine:combustion": "combustion", "gl1/c172": "plane3d", "gl1/handprop:mnemo": "mnemo", "gl2/fuel:fuel3d": "fuel3d", "gl2/gyro:instpanel": "instpanel" });
 const want = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(ALL);
 let bad = 0; const ok = (c, m) => { if (!c) bad++; console.log((c ? "   ok   " : "   FAIL ") + m); };
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 for (const [w, hh] of [[390, 844], [744, 1133]]) {
   const ctx = await b.newContext({ viewport: { width: w, height: hh }, hasTouch: true, isMobile: w < 500 }); const pg = await ctx.newPage();
   await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} });
@@ -27,7 +27,9 @@ for (const [w, hh] of [[390, 844], [744, 1133]]) {
       const navTop = nav && getComputedStyle(nav).position === "fixed" ? nav.getBoundingClientRect().top : innerHeight;
       const st = v.querySelector(".stage").getBoundingClientRect(), fr = fig.getBoundingClientRect();
       const sl = [...v.querySelectorAll('input[type="range"]')].map((e) => e.getBoundingClientRect()).filter((q) => q.height);
-      const after = v.querySelector(".stage").nextElementSibling;
+      const stage = v.querySelector(".stage");
+      const block = stage.closest(".viz-picture") || stage;
+      const after = block.nextElementSibling;
       // every chip button: fully on screen with the stage, and its text not cut off (no sideways scroll, no overflow)
       const cb = [...fig.querySelectorAll(".ctrl:not(.ctrl-live) .chip")].filter((e) => e.getBoundingClientRect().height);
       const offs = [], clip = [];
@@ -37,7 +39,7 @@ for (const [w, hh] of [[390, 844], [744, 1133]]) {
         if (e.scrollWidth > e.clientWidth + 1 || q.right > par.right + 1 || q.left < par.left - 1) clip.push(t); });
       const rows = [...fig.querySelectorAll(".ctrl:not(.ctrl-live) .chips, .ctrl:not(.ctrl-live) .ctrl-row")].filter((c) => c.scrollWidth > c.clientWidth + 1).length;
       const live = v.querySelector(".ctrl-live"), chipCtrl = v.querySelector(".ctrl:not(.ctrl-live)");
-      const stg = v.querySelector(".stage"), pv = chipCtrl && chipCtrl.previousElementSibling;
+      const stg = block, pv = chipCtrl && chipCtrl.previousElementSibling;
       const chipsNext = !chipCtrl || pv === stg || (pv && (pv.classList.contains("caption") || pv.classList.contains("f3-step")) && pv.previousElementSibling === stg) /* capin: stage, caption, chips */ || getComputedStyle(chipCtrl).display === "none" || chipCtrl.nextElementSibling === v.querySelector(".stage") /* chips on top */ || (chipCtrl.nextElementSibling && chipCtrl.nextElementSibling.classList.contains("caption") && chipCtrl.nextElementSibling.nextElementSibling === v.querySelector(".stage")) /* chips, step caption, stage */ || (live ? live.nextElementSibling === chipCtrl : after === chipCtrl);
       return { hb, navTop, figTop: fr.top, stTop: st.top, stBot: st.bottom, sl: sl.map((q) => [q.top, q.bottom]), firstAfter: after ? after.className : "", n: sl.length, nc: cb.length, offs, clip, rows, chipsNext }; }, type);
     if (!r) { ok(false, `${tag}: visual not found`); continue; }

@@ -1,10 +1,10 @@
 // Unscored pronunciation and CTAF listening practice. Share the same local
 // clips and spelling table as Radio. Free typing stays in this lesson only.
-import { chips } from "./base.js?v=db967e18d6";
-import { h } from "../core/util.js?v=db967e18d6";
-import { PHONETIC, DIGITS_WORD } from "../../radio/js/callsign.js?v=db967e18d6";
-import { lessonVoice } from "./lesson-voice.js?v=db967e18d6";
-import { examples, callParts } from "./radio-examples.js?v=db967e18d6";
+import { chips } from "./base.js?v=89951ae3a1";
+import { h } from "../core/util.js?v=89951ae3a1";
+import { PHONETIC, DIGITS_WORD } from "../../radio/js/callsign.js?v=89951ae3a1";
+import { lessonVoice } from "./lesson-voice.js?v=89951ae3a1";
+import { examples, callParts } from "./radio-examples.js?v=89951ae3a1";
 
 const SAY = { A: "AL-FAH", B: "BRAH-VOH", C: "CHAR-LEE", D: "DELL-TAH", E: "ECK-OH", F: "FOKS-TROT", G: "GOLF", H: "HOH-TEL", I: "IN-DEE-AH", J: "JEW-LEE-ETT", K: "KEY-LOH", L: "LEE-MAH", M: "MIKE", N: "NO-VEM-BER", O: "OSS-CAH", P: "PAH-PAH", Q: "KEH-BECK", R: "ROW-ME-OH", S: "SEE-AIR-RAH", T: "TANG-GO", U: "YOU-NEE-FORM", V: "VIK-TAH", W: "WISS-KEY", X: "ECKS-RAY", Y: "YANG-KEY", Z: "ZOO-LOO",
   0: "ZEE-RO", 1: "WUN", 2: "TOO", 3: "TREE", 4: "FOW-ER", 5: "FIFE", 6: "SIX", 7: "SEV-EN", 8: "AIT", 9: "NIN-ER" };
@@ -19,7 +19,8 @@ export function mount(host, opts = {}) {
   const wrap = h("div",{class:"radio-demo"});
   panel.append(modes,wrap);
   host.append(panel);
-  let mode = opts.mode || "phon", tail = sample, leg = "dw", useType = false, cover = false;
+  const draft = opts.draft || {};
+  let {mode = opts.mode || "phon", tail = sample, leg = "dw", useType = false, cover = false} = draft;
   let line = "";
   const voice = lessonVoice(()=>line,"Hear all");
   const note = text => h("p",{class:"radio-help"},text);
@@ -113,5 +114,9 @@ export function mount(host, opts = {}) {
   }
   chips(modes,[["phon","Phonetics"],["call","CTAF call"]],mode,show,{label:"Radio practice"});
   show(mode);
-  return {destroy(){voice.destroy();panel.remove();}};
+  return {destroy(){
+    Object.assign(draft,{mode,tail,leg,useType,cover});
+    voice.destroy();
+    panel.remove();
+  }};
 }

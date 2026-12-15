@@ -13,10 +13,11 @@ export async function diagramTest(fn,{widths="320,390,768,1366",prepare}={}){
   try{
     for(const width of (process.env.WIDTHS||widths).split(",").map(Number)){
       const touch=width<=1024;
-      const p=await browser.newPage({
+      const context=await browser.newContext({
         viewport:{width,height:width<390?640:850},
         isMobile:touch,hasTouch:touch,reducedMotion:process.env.MOTION?"no-preference":"reduce"
       });
+      const p=await context.newPage();
       p.setDefaultTimeout(6500);
       p.on("pageerror",e=>errors.push(e.stack||e.message));
       await p.addInitScript(()=>localStorage.setItem("sqs.access","1"));
@@ -58,7 +59,7 @@ export async function diagramTest(fn,{widths="320,390,768,1366",prepare}={}){
         assert.deepEqual(issues,[],"width "+width+" "+issues.join(", "));
       };
       await fn({p,width,touch,open,press,fit});
-      await p.close();
+      await context.close();
       assert.deepEqual(errors,[]);
       console.log(width,"passed");
     }

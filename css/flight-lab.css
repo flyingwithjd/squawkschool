@@ -1,0 +1,72 @@
+/* Flight Lab · briefing and ground references */
+.flight-lab .lab-phases{grid-template-columns:repeat(8,minmax(0,1fr))}
+.flight-lab .lab-phases button span{display:inline-block;min-width:2ch}
+.lab-position{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.lab-position .label{margin:0}
+.lab-position button{margin:-10px 0;padding:0 2px;background:transparent;border:0;white-space:nowrap}
+.lab-sheet{background:linear-gradient(135deg,#172436,#101923 77%)}
+.lab-sheet p,.lab-meaning{padding:18px 22px;border-top:1px solid var(--line2);margin:0;font:400 16px/1.5 var(--sans);color:var(--ink2)}
+.lab-sheet img{display:block;width:93%;height:auto;margin:5% auto}
+.lab-sheet dl{margin:0;padding:6px 22px}
+.lab-sheet dl div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;font-size:16px;color:var(--ink2)}
+.lab-sheet dl div+div{border-top:1px solid var(--line)}
+.lab-sheet dd{margin:0;color:var(--ink);font:500 17px var(--mono);white-space:nowrap}
+.lab-codes{display:flex;gap:8px;flex-wrap:wrap;padding:clamp(16px,2vw,28px) 22px}
+.lab-codes button{min-height:44px;padding:7px 10px;font:500 clamp(16px,1.5vw,20px) var(--mono);color:var(--ink);background:#0d1621;border:1px solid var(--line2);border-radius:8px}
+.lab-codes button:hover{border-color:var(--ink)}
+.lab-codes button[aria-pressed=true]{background:#ffb04b16;border-color:var(--acc);color:var(--gold)}
+/* Leave room for the decoded wind and cloud groups so the quiz beneath
+   them stays put. Text can grow normally under zoom or large type. */
+.lab-meaning{display:flex;align-items:center;background:#0d151f99;min-height:calc(3em + 37px)}
+.lab-meaning strong{color:var(--gold);margin-right:.3em}
+.lab-options button,#lab-next{
+  scroll-margin-block:calc(78px + env(safe-area-inset-top)) 14px;
+}
+@media(max-width:760px){
+  .lab-options button,#lab-next{scroll-margin-bottom:calc(68px + env(safe-area-inset-bottom))}
+}
+@media(min-width:681px) and (max-height:1050px){
+  .flight-lab{padding-top:24px}
+  .flight-lab .lab-phases{margin:14px 0 18px}
+  .lab-options button{padding-block:10px}
+  .lab-task>p{margin:10px 0 14px}
+  .lab-answer{margin-top:14px}
+  .lab-answer p{margin:5px 0 12px}
+}
+@media(max-width:940px){
+  .flight-lab .lab-phases button span{display:block;line-height:1.35;margin:0}
+  .lab-sheet img{max-width:480px;margin:20px auto}
+  .lab-codes,.lab-sheet p,.lab-meaning{padding:14px}
+  .lab-codes{gap:6px}
+  .lab-codes button{padding-inline:6px;font-size:15px}
+  .lab-sheet dl{padding-inline:14px}
+  .lab-sheet dl div{padding-block:11px}
+  .lab-meaning{min-height:calc(3em + 29px)}
+}
+@media(min-width:941px) and (max-width:1180px){
+  .lab-meaning{min-height:calc(4.5em + 37px)}
+}
+@media(max-width:680px){
+  .flight-lab{padding-top:16px}
+  .flight-lab .lab-phases{grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0 14px}
+  .lab-stage{gap:16px}
+  .lab-task>p{margin:10px 0 14px}
+  .lab-meaning{min-height:calc(4.5em + 29px)}
+}
+@media(max-width:560px){
+  .lab-codes{gap:5px;padding:10px}
+  .lab-codes button{padding:5px;font-size:clamp(14px,3.6vw,15px)}
+  .lab-sheet dl div,.lab-sheet dd,.lab-sheet p,.lab-meaning{font-size:15px}
+  .lab-position .label{font-size:11px;letter-spacing:.08em}
+  .lab-position button{font-size:14px}
+}
+@media(max-width:389px),(min-width:681px) and (max-width:760px){
+  .flight-lab .lab-header .btn{padding-inline:7px;font-size:13px;gap:4px}
+  .flight-lab .lab-header .btn span,.lab-header label span{display:none}
+  .lab-header label::before{content:"RWY"}
+  .flight-lab .lab-header select{margin-left:2px;padding-inline:5px}
+}
+@media(max-width:360px){
+  .flight-lab .lab-phases button{font-size:12px}
+  .lab-meaning{min-height:calc(6em + 29px)}
+}

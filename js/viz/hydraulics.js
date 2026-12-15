@@ -1,7 +1,7 @@
 // One hydraulic brake on each 172S main. Schematic pressure paths from
 // one set of pedals. The parking brake and other pilot's pedals are omitted.
 // Separate generic double-acting gear actuator. PHAK 7, C172S POH 7.
-import {h,s} from "../core/util.js?v=db967e18d6";
+import {h,s} from "../core/util.js?v=89951ae3a1";
 
 const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join("");
 function side(x,left){
@@ -60,7 +60,7 @@ function brakes(svg){
 }
 
 function actuator(svg){
-  svg.setAttribute("viewBox","0 0 360 362");
+  svg.setAttribute("viewBox","0 -14 360 391");
   svg.innerHTML=`<g class="pressure-art">
     <text x="84" y="27">PUMP</text><text x="272" y="27">RESERVOIR</text>
     <circle cx="84" cy="66" r="25" fill="#102033"/>

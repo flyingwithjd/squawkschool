@@ -1,7 +1,8 @@
 // Original U.S. report examples. The decoder covers the groups shown here.
-import { frame, chips } from "./base.js?v=db967e18d6";
-import { h, esc } from "../core/util.js?v=db967e18d6";
-import { weatherStrip, windGroup } from "./weather-strip.js?v=db967e18d6";
+import { revealInPlace } from "./reveal-in-place.js?v=89951ae3a1";
+import { frame, chips } from "./base.js?v=89951ae3a1";
+import { h, esc } from "../core/util.js?v=89951ae3a1";
+import { weatherStrip, windGroup } from "./weather-strip.js?v=89951ae3a1";
 const EX = {
   metar: { src: "AIM 7-1 · U.S. METAR", made:true, text:"METAR KDSM 121653Z 14012G20KT 3SM -RA BR BKN012 OVC030 17/16 A2978 RMK AO2" },
   metar2: { src: "AIM 7-1 · U.S. METAR", made:true, text:"METAR KMCI 171953Z 23012KT 190V270 10SM SCT035 BKN080 24/12 A3002 RMK AO2" },
@@ -156,7 +157,8 @@ export function mount(host,opts={}){
   F.root.insertBefore(F.ctrl,F.stage);
   const keys=opts.kinds||["metar","metar2","taf","fb"];
   const names={metar:"METAR 1",metar2:"METAR 2",taf:"TAF",fb:"Winds aloft",pirep:"PIREP"};
-  let kind=opts.kind||keys[0],finding=false;
+  const draft=opts.draft || {};
+  let kind=draft.kind||opts.kind||keys[0],finding=draft.finding || false;
   const wrap=h("div",{class:"mt-wrap"});
   const tag=h("div",{class:"mt-tag"},"Training example · Not current weather");
   const line=h("div",{class:"mt-line",role:"group","aria-label":"Weather report groups"});
@@ -167,11 +169,12 @@ export function mount(host,opts={}){
   const notes=h("div",{class:"mt-response"},illustration,detail);
   wrap.append(tag,prompt,line,notes);
   F.stage.prepend(wrap);
-  const state=new Map(keys.map(k=>[k,{seen:new Set(),selected:-1,offset:0,step:0,guess:-1}]));
-  const mode=chips(F.ctrl,[["read","Read it"],["find","Find it"]],"read",v=>{finding=v==="find";render()}, {label:"Practice mode"});
+  const state=draft.state ||= new Map(keys.map(k=>[k,{seen:new Set(),selected:-1,offset:0,step:0,guess:-1}]));
+  const mode=chips(F.ctrl,[["read","Read it"],["find","Find it"]],finding?"find":"read",v=>{finding=v==="find";render()}, {label:"Practice mode"});
   if(keys.length>1)chips(F.ctrl,keys.map(k=>[k,names[k]]),kind,v=>{kind=v;render()},{label:"Weather report"});
   const art=weatherStrip(illustration);
   function render(focusFirst=false){
+    Object.assign(draft,{kind,finding});
     const st=state.get(kind);
     const tokens=groupsFor(kind), deck=searches[kind], steps=3;
     const [key,question,hint]=deck[(st.offset+st.step)%deck.length];
@@ -234,13 +237,12 @@ export function mount(host,opts={}){
         }},"Back to reading"));
         // One tab reaches the feedback action. Touch and pointer retain scroll.
         for(const b of line.children)b.tabIndex=-1;
-        if(line.contains(document.activeElement)&&document.activeElement.matches(":focus-visible"))next.focus();
+        if(line.contains(document.activeElement)&&document.activeElement.matches(":focus-visible"))revealInPlace(next);
       }
     }
     if(!(finding&&complete))for(const b of line.children)b.tabIndex=0;
     if(focusFirst){
-      line.firstElementChild.focus({preventScroll:true});
-      if(prompt.getBoundingClientRect().top<90)prompt.scrollIntoView({block:"center"});
+      revealInPlace(prompt, {focus:line.firstElementChild});
     }
     F.explain(`<span class="src">${esc(EX[kind].src)}</span>`);
   }

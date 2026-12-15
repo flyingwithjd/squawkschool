@@ -1,15 +1,15 @@
-import { ramp } from "./ramp.js?v=db967e18d6";
+import { ramp } from "./ramp.js?v=89951ae3a1";
 // 3D part explorer and feature tour for the C172S wireframe.
-import { frame, chips } from "./base.js?v=db967e18d6";
-import { planeStage } from "./planestage.js?v=db967e18d6";
-import { h, reduced } from "../core/util.js?v=db967e18d6";
-import { mount as taxiWind } from "./taxiwind.js?v=db967e18d6";
-import { mount as walkaround } from "./walkaround.js?v=db967e18d6";
-import { systems } from "./systems3d.js?v=db967e18d6";
-import { tags3d } from "./tags3d.js?v=db967e18d6";
-import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=db967e18d6";
+import { frame, chips } from "./base.js?v=89951ae3a1";
+import { planeStage } from "./planestage.js?v=89951ae3a1";
+import { h, reduced } from "../core/util.js?v=89951ae3a1";
+import { mount as taxiWind } from "./taxiwind.js?v=89951ae3a1";
+import { mount as walkaround } from "./walkaround.js?v=89951ae3a1";
+import { systems } from "./systems3d.js?v=89951ae3a1";
+import { tags3d } from "./tags3d.js?v=89951ae3a1";
+import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=89951ae3a1";
 export function mount(host, opts = {}) {
-  const { mode = "explore" } = opts;
+  const { mode = "explore", draft = {} } = opts;
   if (mode === "taxi") return taxiWind(host, opts);   // taxiing in wind: control positions on the same 3D airplane (AFH Ch 2)
   if (mode === "walk") return walkaround(host, opts);   // walkaround stations with Spot the defect (AFH Ch 2)
   // Dimensions sit top-right on two lines, clear of the part title at bottom-left at every width.
@@ -38,8 +38,26 @@ export function mount(host, opts = {}) {
     const sr = F.stage.getBoundingClientRect(); if (!sr.height) return; let b = 0; F.stage.querySelectorAll(".corner.tl, .corner.tr").forEach((c) => { if (c.offsetHeight && c.textContent.trim()) b = Math.max(b, c.getBoundingClientRect().bottom - sr.top); }); if (sr.width !== bandW) { bandW = sr.width; bandB = 0; } bandB = Math.max(bandB, b ? b + 8 : 0); S.setTopBand(bandB); };
   band(); const bandRO = new ResizeObserver(band); bandRO.observe(F.stage); F.stage.querySelectorAll(".corner.tl, .corner.tr").forEach((c) => bandRO.observe(c)); F.on && F.on(() => bandRO.disconnect());
   const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
-  function animatePose(to, dur = reduced() ? 1 : 1400) { const from = { ...curPose }; const t0 = performance.now(); S.animate((now) => { const k = Math.min(1, (now - t0) / dur), e = ease(k); const p = {}; for (const key of new Set([...Object.keys(from), ...Object.keys(to)])) p[key] = (from[key] || 0) + ((to[key] || 0) - (from[key] || 0)) * e; curPose = p; S.pose(p); if (k >= 1) S.animate(null); }); }
   let curPose = {};
+  function animatePose(to, dur = reduced() ? 1 : 1400) {
+    const from = curPose;
+    const keys = [...new Set([...Object.keys(from), ...Object.keys(to)])];
+    // Most questions change the wire color alone. Cancel a prior tween
+    // without spending another half second rendering the same geometry.
+    if (!keys.some(k => (from[k] || 0) !== (to[k] || 0))) {
+      S.animate(null);
+      return;
+    }
+    const t0 = performance.now();
+    S.animate(now => {
+      const t = dur <= 1 ? 1 : Math.max(0, Math.min(1, (now - t0) / dur));
+      const e = ease(t), pose = {};
+      for (const k of keys) pose[k] = (from[k] || 0) * (1-e) + (to[k] || 0) * e;
+      curPose = pose;
+      S.pose(pose);
+      if (t >= 1) S.animate(null);
+    });
+  }
   // Cowling: solid (default), wire = outline only so the engine shows through (faces hidden), or hidden entirely.
   // Accent lines (LineSegments2 are meshes too) are left to highlight(), which runs right after.
   let cowlMode;
@@ -109,30 +127,35 @@ export function mount(host, opts = {}) {
       S.scene.add(parking);
       pickRamp = ramp(F, {
         previewButtons:S.previewButtons,
-        show(parts, pose, {view, tentative} = {}) {
+        turn:S.viewTurn,
+        restoreTurn:v => S.viewCtl?.set(v, true),
+        show(parts, pose, {view, tentative, restoring} = {}) {
           cur = null;
           showCowl();
           S.focus(parts, 240, {tentative});
-          if (view) { band(); S.setView(view, 850); }
+          if (view) { band(); S.setView(view, restoring ? 1 : 620); }
           animatePose(pose, reduced() ? 1 : 620);
         },
-        explore(key) {
+        explore(key, restoring) {
           const part = PARTS[key];
           band();
           cur = key;
           showCowl();
           S.highlight(part.hl);
-          S.setView(part.view);
-          animatePose(part.pose || {}, reduced() ? 1 : 680);
+          S.setView(part.view, restoring ? 1 : 640);
+          animatePose(part.pose || {}, restoring || reduced() ? 1 : 680);
         }
-      });
+      }, opts);
     }
-    const inside=document.createElement("a");
-    inside.className="flight-link";inside.href="#/flight/cockpit";
-    inside.textContent="Explore the cockpit →";if (opts.ramp && host.closest(".sec")) host.closest(".sec").append(inside);
-    else host.append(inside);
+    if (!opts.ramp) {
+      const inside=document.createElement("a");
+      inside.className="flight-link";
+      inside.href="#/flight/cockpit";
+      inside.textContent="Explore the cockpit →";
+      host.append(inside);
+    }
   } else if (mode === "systems") {
-    const stop = systems(S, F, { cowl, animatePose, setPoseNow: (p) => { S.animate(null); curPose = { ...p }; S.pose(curPose); } }); F.on(stop);
+    const stop = systems(S, F, { draft, cowl, animatePose, setPoseNow: (p) => { S.animate(null); curPose = { ...p }; S.pose(curPose); } }); F.on(stop);
   } else {
     // "tour": the 172's key facts all at once, as labels on one view (gl1-fix13: replaces a 7-stop click-through tour that
     // repeated the spec table on the same page). Static scene: no frames while idle.
@@ -170,7 +193,9 @@ export function mount(host, opts = {}) {
       TG.place(above, top, Math.max(top + room, high - 12));
       TG.place(below, Math.min(bottom - room, low + 12), bottom);
     });
-    F.caption("Four seats · high wing", "Cessna 172S"); F.explain("The 172S's key facts on one view; the table below has the details. Turn it with the View slider.");
+    F.caption("Four seats · high wing", "Cessna 172S"); F.explain("Use the View slider to turn the Skyhawk. Compare its features with the specifications in the lesson.");
   }
-  return { destroy() { S.destroy(); F.destroy(); host.querySelector('a[href="#/flight/cockpit"]')?.remove(); } };
+  if (mode === "explore" && draft.cur) select(draft.cur);
+  if (draft.turn != null) S.viewCtl?.set(draft.turn,true);
+  return { destroy() { Object.assign(draft,{cur, turn:S.viewTurn()}); S.destroy(); F.destroy(); host.querySelector('a[href="#/flight/cockpit"]')?.remove(); } };
 }

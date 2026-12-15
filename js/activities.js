@@ -32,7 +32,7 @@
     sheet.append(link)
     return link
   }
-  row(flight,'Flight Lab','Explore the airplane and cockpit')
+  row(flight,'Flight Lab','Read the weather and fly a practice circuit')
   row('landing/','Landing Challenge','Fly an approach and replay your landing',runway)
   row(radio,'Radio Trainer','Practice calls with ATC and traffic')
   const checklist=row('#/procedures','Checklists','Practice each phase of flight',checks)

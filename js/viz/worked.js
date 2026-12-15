@@ -1,11 +1,11 @@
 // One situation, several sets of evidence. Reveal the reasoning only on request.
 // No score or scheduling side effects. The student chooses what to save.
-import { h } from "../core/util.js?v=db967e18d6";
-import { S, save } from "../core/store.js?v=db967e18d6";
-import { CASES } from "../../data/worked.js?v=db967e18d6";
-import { picture } from "./worked-art.js?v=db967e18d6";
+import { h } from "../core/util.js?v=89951ae3a1";
+import { S, save } from "../core/store.js?v=89951ae3a1";
+import { CASES } from "../../data/worked.js?v=89951ae3a1";
+import { picture } from "./worked-art.js?v=89951ae3a1";
 
-export function mount(host, { example, initial = null }) {
+export function mount(host, { example, initial = null, resume, onProgress }) {
   const item = CASES[example];
   const unit = example.split("/")[0];
   const panel = h("section", { class:"worked-example", "aria-label": item.name });
@@ -27,7 +27,8 @@ export function mount(host, { example, initial = null }) {
     h("span", { class:"label" }, "Try a change"), h("h3", {}, item.name)), illustration, side);
   host.append(panel);
   let current = 0;
-  const shown = new Set();
+  const shown = new Set(Array.isArray(resume?.shown) ? resume.shown.filter(i => Number.isInteger(i) && item.states[i]) : []);
+  const remember = () => onProgress?.({current, shown:[...shown]});
   const key = () => example + "/" + current;
   function saved() {
     const has = !!S().fieldwork?.[key()];
@@ -55,7 +56,7 @@ export function mount(host, { example, initial = null }) {
     prompt.textContent = v.ask;
     explain();
   }
-  toggle.onclick = () => { if (shown.has(current)) shown.delete(current); else shown.add(current); explain(); };
+  toggle.onclick = () => { if (shown.has(current)) shown.delete(current); else shown.add(current); explain(); remember(); };
   record.onclick = () => {
     const notes = S().fieldwork ||= {};
     const v = item.states[current];
@@ -64,8 +65,9 @@ export function mount(host, { example, initial = null }) {
     save(); saved();
   };
   for (const [i, v] of item.states.entries()) {
-    tabs.append(h("button", {type:"button", onclick: () => choose(i)}, v.label));
+    tabs.append(h("button", {type:"button", onclick: () => { choose(i); remember(); }}, v.label));
   }
+  initial ??= resume?.current;
   const start = Number.isInteger(initial) && item.states[initial] ? initial : 0;
   choose(start);
   return {destroy() { panel.remove(); }};

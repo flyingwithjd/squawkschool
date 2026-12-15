@@ -1,0 +1,364 @@
+import { pageTools, icon } from "./study-tools.js?v=89951ae3a1";
+import { h } from "../core/util.js?v=89951ae3a1";
+import { showPart } from "../core/rich.js?v=89951ae3a1";
+
+// Optional connections within a page. A control supplies a topic, never
+// a selector or a scroll offset. Missing topics use the active pane, then
+// the start of the explanation. No listeners on diagram animations.
+const topics = {
+  "gl1/axes": {roll:"Longitudinal axis", pitch:"Lateral axis", yaw:"Vertical axis"},
+  "gl1/aero": {lift:"Lift opposes", weight:"Weight is the combined", thrust:"Thrust is the forward", drag:"Drag is the rearward"},
+  "gl1/subs": {air:"Airframe.", elec:"Electrical system.", ctl:"Flight controls.", brk:"Brakes."},
+  "gl1/engine": {stroke0:"Intake.", stroke1:"Compression.", stroke2:"Power. The burning", stroke3:"Exhaust.", combustion:"Two ways a burn can go wrong"},
+  "gl1/build": {structure:"How the skin carries a load"},
+  "gl1/insts": {perf:"Performance instruments show", ctl:"Control instruments show", nav:"Navigation instruments"},
+  "gl1/walk": {cabin:"Cabin.", tail:"Follow the structure", surface:"Moving surfaces.", fuel:"Check the fuel and oil", gear:"Inspect the gear and nose", nose:"Engine and propeller."},
+  "gl1/ground": {start:"Engine start", after:"After start, set", oil:"Watch oil pressure", taxi:"Before you release the brakes"},
+  "gl1/wind": {headwind:"Quartering headwind", tailwind:"Quartering tailwind"},
+  "gl1/runup": {mnemo:"A mental backup."},
+  "gl1/papers": {certs:"Which documents travel", registration:"Check the registration", airworthy:"What do the maintenance logs show?"},
+  "gl1/cert": {stu:"Student pilot certificate.", solo:"Pre-solo knowledge test", know:"The milestones", ppl:"Private pilot certificate."},
+  "gl2/elec": {altfail:"Tracing a charging failure", reserve:"Which instruments can you still use?", lowrpm:"Read the sign"},
+  "gl2/oilcool": {climb:"Cooling air and exhaust", cooler:"Cooling air and exhaust", lowoil:"Oil limits and servicing", static:"Reading the panel"},
+  "gl2/other": {turbines:"Following power through a turbine"},
+  "gl3/atmo": {lapse:"At sea level in the standard atmosphere",densalt:"Density altitude"},
+  "gl2/koel": {inopflow:"Try “If it fails.”"},
+  "gl9/systems": {worked:"Blank screen or bad data?"},
+  "gl14/lost": {mnemo:"Use the 5 Cs", chartread:"Revising the route in flight"},
+  "gl17/hyp": {worked:"Time and altitude limits"},
+  "gl16/work": {mnemo:"When things go wrong"},
+};
+
+// Remember the paragraph in the middle of the reading area once scrolling
+// settles. Keeping a raw pixel offset through rotation can skip a whole
+// section when a drawing changes height.
+function followReading(flow, passages, onScroll) {
+  let width = innerWidth, place, timer, frame;
+  const landmarks = ".study-focus,.study-reading,.page-visual,h3,h4";
+  function capture() {
+    place = null;
+    if (!scrollY || width !== innerWidth) return;
+    const middle = innerHeight * .55;
+    // A jump from a question or Contents puts the requested passage
+    // immediately below the bar. Prefer it until it has scrolled away.
+    const focused = document.activeElement;
+    if (flow.contains(focused) && focused.matches(landmarks)) {
+      const r = focused.getBoundingClientRect();
+      if (r.top >= 0 && r.top < middle && r.height) {
+        place = {node:focused, start:true};
+        return;
+      }
+    }
+    let gap = 32;
+    for (const node of passages) {
+      const r = node.getBoundingClientRect();
+      if (!r.height) continue;
+      const distance = Math.max(r.top - middle, middle - r.bottom, 0);
+      if (distance < gap) {
+        gap = distance;
+        place = {node, fraction:Math.max(0,Math.min(1,(middle - r.top)/r.height))};
+        if (!gap) break;
+      }
+    }
+  }
+  function settled() {
+    onScroll();
+    clearTimeout(timer);
+    timer = setTimeout(capture, 60);
+  }
+  function resize() {
+    onScroll();
+    // An address bar or software keyboard changing height is not a turn.
+    if (width === innerWidth) return;
+    width = innerWidth;
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+    if (!place) return;
+    const {node, fraction, start} = place;
+    frame = requestAnimationFrame(() => {
+      const r = node.getBoundingClientRect();
+      if (!r.height) return;
+      if (start) {
+        node.scrollIntoView({block:"start",behavior:"instant"});
+      } else window.scrollBy({top:r.top + r.height * fraction - innerHeight * .55, behavior:"instant"});
+      settled();
+    });
+  }
+  // A jump near the end of a page can change focus without scrolling.
+  flow.addEventListener("focusin", settled);
+  window.addEventListener("scroll", settled, {passive:true});
+  window.addEventListener("resize", resize);
+  return () => {
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+    flow.removeEventListener("focusin",settled);
+    window.removeEventListener("scroll",settled);
+    window.removeEventListener("resize",resize);
+  };
+}
+
+// The lesson itself always has one scroll position. Index jumps and
+// definition lookups never leave the page or remount the illustration.
+export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress}) {
+  const heading = sec.querySelector("h2");
+  const illustration = sec.querySelector(".page-visual");
+  const intro = h("div", {class:"study-intro"}, heading);
+  const reading = h("div", {class:"study-reading"});
+  const flow = h("div", {class:"study-flow"},intro);
+  sec.querySelector(":scope > .label")?.remove();
+  const types = [].concat(spec.viz || []).map(v=>v.type);
+  const type = types[0];
+  const isDecision = type === "scenario";
+  const onRamp = spec.viz?.opts?.ramp;
+  // A short lead makes the exercise intelligible at a glance. Retain the
+  // complete original passage in the reading, including worked examples.
+  if (opener) intro.append(h("div",{class:"prose"},h("p",{},opener)));
+  const content = [...sec.children].filter(e=>e.matches(".prose,.lesson-reading"));
+  for (const part of content) {
+    const before = !illustration || (!opener && part.compareDocumentPosition(illustration) & Node.DOCUMENT_POSITION_FOLLOWING);
+    (before ? intro : reading).append(part);
+  }
+  if (!illustration) sec.classList.add("text-page");
+  const hasReading = !!reading.childElementCount;
+  const bar = progress.el;
+  const tools = pageTools(key);
+  const links = h("nav",{class:"study-nav","aria-label":"On this page"});
+  const back = h("button",{class:"study-jump is-return",type:"button",hidden:true});
+  const leave = h("button",{class:"study-dismiss",type:"button",hidden:true,"aria-label":"Stay here and show page navigation"});
+  leave.innerHTML = icon("close");
+  bar.querySelector(".prog-trig").after(links,back,leave,tools.el);
+
+  function label(symbol,name) {
+    const tag = h("span",{class:"study-tag"});
+    tag.innerHTML = icon(symbol);
+    tag.append(name);
+    return tag;
+  }
+  const activity = h("div",{class:"study-activity"});
+  if (illustration) {
+    illustration.tabIndex = -1;
+    illustration.setAttribute("role","region");
+    illustration.setAttribute("aria-label",spec.title + " activity");
+    if (actions && !onRamp && !isDecision) {
+      const tip = h("span",{class:"task-tip"});
+      const banner = h("div",{class:"study-task"},label("pointer","Try it"),tip);
+      const switcher = illustration.querySelector(".switch-lesson-view");
+      if (switcher) {
+        // Put the changing instruction after its selector so it never
+        // moves the button a student just pressed.
+        const showTip = () => {
+          const index = [...switcher.children].findIndex(b=>b.getAttribute("aria-pressed")==="true");
+          tip.textContent = actions[index] || actions[0];
+        };
+        showTip();
+        tip.setAttribute("aria-live","polite");
+        illustration.addEventListener("lesson-pane",showTip);
+        switcher.after(banner);
+      } else {
+        tip.textContent = actions[0];
+        activity.append(banner);
+      }
+    }
+    activity.append(illustration);
+    flow.append(activity);
+  }
+  if (hasReading) {
+    const minutes = Math.ceil(reading.textContent.trim().split(/\s+/).length / 210);
+    reading.prepend(label("book",minutes > 1 ? "Read · " + minutes + " min" : "Read"));
+    activity.addEventListener("lesson-read",()=>jump(reading));
+    flow.append(reading);
+  }
+  sec.prepend(flow);
+
+  // Resolve the course's editorial cues against real passages, so changing
+  // text size or switching to a narrow display keeps the destination valid.
+  const partReadings = new Map();
+  const passages = [...flow.querySelectorAll(":is(.study-intro,.study-reading) .prose :is(p,li,td,th,h3,h4,.note,[role=row]),.study-reading .lesson-reading > h3")];
+  const clean = s => s.replace(/[’‘]/g,"'").replace(/\s+/g," ").toLowerCase();
+  const find = phrase => {
+    const text = clean(phrase);
+    const matches = passages.filter(e=>clean(e.textContent).includes(text));
+    return matches.find(e=>clean(e.textContent).startsWith(text)) || matches[0];
+  };
+  for (const [name,phrase] of Object.entries(topics[key] || {})) {
+    const passage = find(phrase);
+    if (passage) partReadings.set(name,passage);
+  }
+  // Reading from a fresh page always starts with the first passage.
+  // A choice in the exercise can take the learner to its own explanation.
+  let interacted = false;
+  for (const kind of ["click","input","change"]) {
+    illustration?.addEventListener(kind,e=>{ if (e.isTrusted) interacted = true; });
+  }
+  function related() {
+    if (!interacted) return;
+    const pane = illustration?.querySelector(".lesson-pane:not([hidden])") || illustration;
+    const subject = pane?.querySelector("[data-reading]")?.dataset.reading;
+    const kind = pane?.querySelector("[data-viz]")?.dataset.viz;
+    return partReadings.get(subject) || partReadings.get(kind);
+  }
+
+  let bookmark = null, marked = null;
+  function reset() {
+    marked?.classList.remove("study-focus");
+    marked = bookmark = null;
+    back.hidden = leave.hidden = true;
+    links.hidden = false;
+  }
+  function jump(target,from,pane,part) {
+    progress.close(false);
+    reset();
+    if (from) {
+      const origin = from.closest(".study-ask") ? "question" : links.contains(from) ? "activity" : "reading";
+      const anchor = links.contains(from) ? illustration : from;
+      bookmark = {from,anchor,top:anchor.getBoundingClientRect().top,y:scrollY,width:innerWidth};
+      back.innerHTML = icon("return") + "<span>Back to </span>" + origin;
+      back.setAttribute("aria-label","Return to the " + origin);
+      back.hidden = leave.hidden = false;
+      links.hidden = true;
+    }
+    if (pane !== undefined) illustration?.querySelectorAll(".switch-lesson-view button")[pane]?.click();
+    if (part) showPart(sec,part);
+    if (from && target !== illustration && target !== reading) {
+      marked = target;
+      marked.classList.add("study-focus");
+    }
+    target.tabIndex = -1;
+    target.focus({preventScroll:true});
+    if (target === heading) window.scrollTo({top:0,behavior:"instant"});
+    else target.scrollIntoView({block:"start",behavior:"instant"});
+  }
+  leave.onclick = () => {
+    reset();
+    (links.querySelector("[aria-current]") || links.firstElementChild)?.focus({preventScroll:true});
+  };
+  back.onclick = () => {
+    if (!bookmark) return;
+    const {from,anchor,top,y,width} = bookmark;
+    reset();
+    if (width !== innerWidth) anchor.scrollIntoView({block:"center",behavior:"instant"});
+    else window.scrollTo({top:y ? scrollY + anchor.getBoundingClientRect().top - top : 0,behavior:"instant"});
+    from.focus({preventScroll:true});
+  };
+
+  if (onRamp) {
+    const parts = [["Wings","wing","wing"],["Tail","empennage","empennage"],["Landing gear","landing gear","gear"],["Powerplant","powerplant","powerplant"]];
+    reading.querySelectorAll(".prose h3").forEach((title,i) => {
+      if (!parts[i]) return;
+      const [text,part,major] = parts[i];
+      if (i === 0) partReadings.set("fuselage",title);
+      partReadings.set(major,title);
+      const button = h("button",{type:"button", class:"study-part", onclick:()=>jump(illustration,button,undefined,part)},
+        "Show " + text.toLowerCase());
+      title.after(button);
+    });
+  }
+
+  let ask;
+  if (cue) {
+    const [question,phrase,pane] = cue;
+    const passage = find(phrase);
+    ask = h("aside",{class:"study-ask","aria-label":"Check yourself"},
+      h("div",{}, label("check","Check yourself"), h("p",{},question)));
+    const actions = h("div",{class:"study-links"});
+    const add = (text,target,index) => {
+      const short = target === illustration ? "Try it" : "Find in text";
+      const button = h("button",{type:"button",onclick:()=>jump(target,button,index)});
+      if (text === short) button.textContent = text;
+      else {
+        button.setAttribute("aria-label",short + " · " + text);
+        button.append(h("span",{class:"link-full"},text),h("span",{class:"link-short"},short));
+      }
+      actions.append(button);
+    };
+    if (passage) add("Find in text",passage);
+    if (illustration) {
+      const choice = illustration.querySelectorAll(".switch-lesson-view button")[pane];
+      add(choice?.textContent || "Try it",illustration,pane);
+    }
+    if (answer) {
+      // This is optional retrieval practice. It never marks the page read,
+      // changes a score or discards an answer in the exercise above.
+      const panel = h("p",{class:"study-answer",id:"study-answer",hidden:true},answer);
+      const reveal = h("button",{type:"button",class:"answer-toggle","aria-expanded":"false",
+        "aria-controls":panel.id},"Show answer");
+      reveal.onclick = () => {
+        panel.hidden = !panel.hidden;
+        reveal.setAttribute("aria-expanded",String(!panel.hidden));
+        reveal.textContent = panel.hidden ? "Show answer" : "Hide answer";
+      };
+      ask.append(h("div",{class:"recall-actions"},reveal,actions),panel);
+    } else ask.append(actions);
+    flow.after(ask);
+  }
+
+  // These are landmarks on the current page. Keep the actions in the same
+  // order as their content and never lock students out of a section.
+  const stops = [];
+  function section(name,symbol,text,target,select) {
+    const button = h("button",{type:"button","aria-label":text});
+    button.innerHTML = icon(symbol);
+    button.append(name);
+    button.onclick = () => select ? select(button) : jump(target);
+    links.append(button);
+    stops.push({target,button});
+  }
+  if (!hasReading && !isDecision) section("Read","book","Read from the top",intro,()=>jump(heading));
+  if (illustration) section(isDecision ? "Decide" : "Try it","pointer","Go to the activity",activity);
+  if (hasReading) section("Read","book","Read the explanation",reading,button=>{
+    const match = related();
+    const view = illustration.getBoundingClientRect();
+    const inView = view.bottom > bar.getBoundingClientRect().bottom && view.top < innerHeight;
+    if (inView && match) jump(match,button);
+    else jump(reading);
+  });
+  if (ask) section("Check","check","Check yourself",ask);
+  let active, frame;
+  const update = () => {
+    frame = 0;
+    const cut = Math.min(innerHeight*.52, bar.getBoundingClientRect().bottom + innerHeight*.3);
+    const bottom = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    let current = stops[0];
+    for (const stop of stops) {
+      if (stop.target.getBoundingClientRect().top <= cut || bottom) current = stop;
+    }
+    if (active === current) return;
+    active?.button.removeAttribute("aria-current");
+    current?.button.setAttribute("aria-current","location");
+    active = current;
+  };
+  // The active landmark depends on its top edge. An intersection ratio
+  // alone can miss a section that is several screens tall.
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+  const watcher = new IntersectionObserver(schedule);
+  for (const {target} of stops) watcher.observe(target);
+  schedule();
+
+  const outline = h("div", {class:"prog-outline"}, h("span",{class:"label"},spec.title));
+  const point = (title,target,index) => {
+    outline.append(h("button",{type:"button",onclick:()=>jump(target,null,index)},title));
+  };
+  point("Start of page",heading);
+  const landmarks = ".page-visual,.study-reading,:is(.study-intro,.study-reading) :is(h3,h4,[role=table],table)";
+  for (const node of flow.querySelectorAll(landmarks)) {
+    if (node === illustration) {
+      const choices = node.querySelectorAll(".switch-lesson-view button");
+      if (choices.length) choices.forEach((b,i)=>point(b.textContent,illustration,i));
+      else point(isDecision ? "Decision" : "Activity",activity);
+    } else if (node === reading) {
+      if (!reading.querySelector(".lesson-reading") && !reading.querySelector(".prose")?.firstElementChild?.matches("h3,h4,[role=table],.tablewrap")) point("Explanation",node);
+    } else if (node.matches("h3,h4")) point(node.textContent,node);
+    else point(node.getAttribute("aria-label") || "Reference table",node);
+  }
+  if (ask) point("Check yourself",ask);
+  const stopFollowing = followReading(flow,ask ? [...passages,ask] : passages, schedule);
+  return {outline, destroy() {
+    stopFollowing();
+    watcher.disconnect();
+    cancelAnimationFrame(frame);
+    tools.destroy();
+    back.remove();
+    leave.remove();
+    links.remove();
+  }};
+}

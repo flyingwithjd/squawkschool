@@ -1,7 +1,7 @@
 // Projected labels with one or more leaders. The dot always stays on the
 // current 3D anchor. Only the text box moves to make room for its neighbors.
-import { h, s, clamp } from "../core/util.js?v=db967e18d6";
-import { arrangeLabels } from "./label-layout.js?v=db967e18d6";
+import { h, s, clamp } from "../core/util.js?v=89951ae3a1";
+import { arrangeLabels } from "./label-layout.js?v=89951ae3a1";
 
 // Give the camera and projected labels the same safe area. Measure on
 // layout changes, including when a corner wraps after a font loads.
@@ -61,6 +61,7 @@ export function tags3d(stage) {
       if (!t.on || !q || q.z >= 1) {
         t.lastY = null;
         t.el.style.opacity = 0;
+        t.el.style.transform = "";
         drawLeader(t);
         t.extra.forEach(e => drawLeader(e));
         continue;

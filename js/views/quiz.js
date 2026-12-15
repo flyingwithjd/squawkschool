@@ -1,14 +1,14 @@
-import { parseSrc } from "../core/reading.js?v=db967e18d6";
-import { studyInfo } from "./studyhelp.js?v=db967e18d6";
+import { parseSrc } from "../core/reading.js?v=89951ae3a1";
+import { studyInfo } from "./studyhelp.js?v=89951ae3a1";
 // The practice engine UI: multiple choice and ordered sequences, each followed by a one-tap confidence rating; learn/review/exam modes.
-import { h, esc, shuffle, reviewTime, toast } from "../core/util.js?v=db967e18d6";
-import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from "../core/srs.js?v=db967e18d6";
-import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=db967e18d6";
-import { S, save } from "../core/store.js?v=db967e18d6";
-import { item } from "../../data/index.js?v=db967e18d6";
-import { TOPICS, LESSONS, secKey } from "../../data/index.js?v=db967e18d6";
-import { rich, autoTerms } from "../core/rich.js?v=db967e18d6";
-import { figViewer, walkButton } from "./figview.js?v=db967e18d6";
+import { h, esc, shuffle, reviewTime, toast } from "../core/util.js?v=89951ae3a1";
+import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from "../core/srs.js?v=89951ae3a1";
+import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=89951ae3a1";
+import { S, save } from "../core/store.js?v=89951ae3a1";
+import { item } from "../../data/index.js?v=89951ae3a1";
+import { TOPICS, LESSONS, secKey } from "../../data/index.js?v=89951ae3a1";
+import { rich, autoTerms } from "../core/rich.js?v=89951ae3a1";
+import { figViewer, walkButton } from "./figview.js?v=89951ae3a1";
 // Leave the quiz open when students check a book or a regulation.
 function sources(tag) {
   if (!tag) return "";
@@ -24,11 +24,8 @@ export function choiceOrder(it, limit = it.c.length) {
   const others = shuffle(it.c.map((_,k) => k).filter(k => k !== it.a));
   return shuffle([it.a, ...others.slice(0, Math.max(1,limit-1))]);
 }
-// Keep the next action in view. After a choice is picked, the "How sure are you?" chips; after the confidence tap, the
-// feedback and its Next / Finish button. On phones and iPad (up to 760 px) the bottom nav is fixed over the page, so the
-// browser's own scrollIntoView can leave the button behind it. This scrolls the page only when the target is not already
-// fully inside the clear area between the sticky top bar and the bottom nav (with ~20 px to spare).
-const scrollBehavior = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+// Tapping a choice or rating shouldn't move the page. Only follow explicit
+// navigation and keyboard focus that would be covered by a fixed header/nav.
 function clearBand() {
   let top = 0, bottom = innerHeight;
   const hd = document.querySelector("header.top, .top"); if (hd && ["sticky", "fixed"].includes(getComputedStyle(hd).position)) top = Math.max(top, hd.getBoundingClientRect().bottom);
@@ -36,20 +33,19 @@ function clearBand() {
   return { top, bottom };
 }
 const PAD = 20;
-function revealBelow(target) {
+function revealFocus(target) {
   if (!target || !target.isConnected) return;
-  const { top, bottom } = clearBand(); const t = target.getBoundingClientRect();
-  if (t.bottom <= bottom - PAD && t.top >= top) return;   // already fully visible above the bottom nav
-  const delta = t.bottom - (bottom - PAD);   // the action (chips or Next / Finish) always ends up clear of the bottom nav
-  if (delta <= 1) return;
-  window.scrollBy({ top: delta, left: 0, behavior: scrollBehavior() });
+  const {top, bottom} = clearBand();
+  const r = target.getBoundingClientRect();
+  if (r.top < top || r.height > bottom - top) revealTop(target);
+  else if (r.bottom > bottom) window.scrollBy({top:r.bottom - bottom + PAD, behavior:"instant"});
 }
 // A new question: if its top (from the "Answered x / N" line down to the stem) is above the clear area, bring it back.
 function revealTop(el) {
   if (!el || !el.isConnected) return;
   const { top } = clearBand(); const r = el.getBoundingClientRect(); const want = top + 12;
   if (r.top >= want) return;
-  window.scrollBy({ top: r.top - want, left: 0, behavior: scrollBehavior() });
+  window.scrollBy({ top: r.top - want, left: 0, behavior: "instant" });
 }
 // Each question is asked at most once per sitting (`seen` is shared by chained "Keep going" sessions). A miss is never
 // re-asked in the same session: it is scheduled 12 hours out and opens a blind spot that comes back in later sessions.
@@ -96,12 +92,26 @@ export function session(host, opts) {
   }
   const keyH = e => {
     if (!body.isConnected) return document.removeEventListener("keydown",keyH);
-    if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey ||
+    if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey ||
         document.querySelector(".prog.open,dialog[open]")) return;
+    // Safari may require Option+Tab for buttons. Leave native Tab order intact.
+    if (e.key === "Tab") {
+      requestAnimationFrame(() => {
+        if (body.contains(document.activeElement)) revealFocus(document.activeElement);
+      });
+      return;
+    }
     const focus = document.activeElement;
-    if (focus?.closest("input,textarea,select,[contenteditable=true],.figv")) return;
+    if (e.altKey || focus?.closest("input,textarea,select,[contenteditable=true],.figv")) return;
     const idx = /^[1-7]$/.test(e.key) ? +e.key-1 : KEYS.indexOf(e.key.toUpperCase());
-    if (idx >= 0) body.querySelectorAll(".choice:not([disabled])")[idx]?.click();
+    if (idx >= 0) {
+      const choice = body.querySelectorAll(".choice:not([disabled])")[idx];
+      if (choice) {
+        choice.click();
+        choice.focus({preventScroll:true});
+        revealFocus(choice);
+      }
+    }
     // Let Enter follow references, open study help or expand a source.
     else if (e.key === "Enter" && !e.repeat && !focus?.closest("button,a,summary,[role=button]")) {
       const b = body.querySelector("[data-primary]:not([disabled])");
@@ -119,10 +129,24 @@ export function session(host, opts) {
   };
   function progress() { const done = Math.min(total, earlier + i); bar.firstChild.style.width = `${(done / Math.max(1, total)) * 100}%`; right.textContent = exam ? `${i + 1} / ${total}` : `Answered ${done} / ${total}`; }
   function next() { i++; if (i >= q.length) return finish(); show(); }
-  function show() { progress(); const fresh = i > 0 && body.childElementCount > 0; body.innerHTML = ""; const it = item(q[i]); if (!it || (!exam && !canAsk(it.id))) return next(); const topic = TOPICS[it.t];
+  function show() {
+    progress();
+    const fresh = i > 0 && body.childElementCount > 0;
+    const keyboard = fresh && body.contains(document.activeElement) && document.activeElement.matches(":focus-visible");
+    body.innerHTML = "";
+    const it = item(q[i]);
+    if (!it || (!exam && !canAsk(it.id))) return next();
+    const topic = TOPICS[it.t];
     const lb = h("div", { class: "label mb qlab" }, h("span", {}, [topic ? topic.title : "", it.lesson && LESSONS[it.lesson] && !inLesson ? " · " + LESSONS[it.lesson].code : ""].join("")));
-    if (!exam && isBlind(it.id)) lb.append(h("span", { class: "tag acc blind-tag" }, "Blind spot")); if (!exam) body.append(lb); if (fresh) requestAnimationFrame(() => revealTop(top));
-    if (it.type === "order") return order(it); return mc(it); }
+    if (!exam && isBlind(it.id)) lb.append(h("span", { class: "tag acc blind-tag" }, "Blind spot")); if (!exam) body.append(lb);
+    if (it.type === "order") order(it); else mc(it);
+    if (fresh) revealTop(top);
+    if (keyboard) {
+      const prompt = body.querySelector(".qtext");
+      prompt.tabIndex = -1;
+      prompt.focus({preventScroll:true});
+    }
+  }
   // An answer to a question that is not due yet counts as practice ahead: it never stretches the schedule (misses always count).
   function record(it, ok, conf, quality, pick) { const before = get(it.id); const now = Date.now(); const src = !exam && before && before.n && before.due > now ? "ahead" : mode;
     const r = review(it.id, { ok, conf, q: quality, source: src, now }); seen.add(it.id); results.push({ id: it.id, ok, conf, q: quality, t: it.t, pick }); onAnswer && onAnswer(it.id, ok); opts.onRecord?.(results); return { r, before }; }
@@ -141,25 +165,79 @@ export function session(host, opts) {
     const v = h("div", { class: "verdict", "aria-live": "polite" }); v.innerHTML = `<div class="big">${ok ? "Correct." : "Not quite."}</div>${extraHtml}<div class="prose"><p>${rich(it.why || "")}</p>${sources(it.src)}</div>${scheduleNote(it.id, r)}`; autoTerms(v.querySelector(".prose"));
     if (it.fig?.length) v.querySelector(".review-note").before(
       h("div", {class:"answer-figures"}, it.fig.map(n => walkButton(n))));
-    const nb = h("button", { class: "btn pri arrow", "data-primary": "", type: "button" }, i + 1 >= q.length ? "Finish" : "Next"); nb.onclick = next; v.append(h("div", { class: "btns mt" }, nb)); body.append(v); nb.focus({ preventScroll: true }); requestAnimationFrame(() => revealBelow(nb.parentElement)); }
-  function confidenceLabel() {
+    const nb = h("button", { class: "btn pri arrow", "data-primary": "", type: "button" }, i + 1 >= q.length ? "Finish" : "Next");
+    nb.onclick = next;
+    v.append(h("div", { class: "btns mt" }, nb));
+    body.append(v);
+    // Start at the explanation. Tab can reach sources and review help, and
+    // Enter can still take the primary action without a scroll to the end.
+    const heading = v.querySelector(".big");
+    heading.tabIndex = -1;
+    heading.setAttribute("role", "heading");
+    heading.setAttribute("aria-level", "3");
+    heading.focus({preventScroll:true});
+    if (heading.matches(":focus-visible")) revealFocus(heading);
+  }
+  function confidence(submit, sequence = false) {
     const label = h("span", { class: "label" }, "How sure are you?");
     if (!exam) label.insertAdjacentHTML("beforeend", studyInfo());
-    return label;
+    const chips = h("div", { class:"chips", role:"group", "aria-label":"How sure are you?" });
+    for (const [k, v] of Object.entries(CONF)) {
+      chips.append(h("button", { class:"chip", type:"button", disabled:!sequence, onclick:() => submit(k) }, v.label));
+    }
+    return h("div", {class:"conf", hidden:sequence}, label, chips);
   }
   function mc(it) {
     body.append(h("p", { class: "qtext" })); body.lastChild.innerHTML = rich(it.q);
     if (it.img) { const f = h("div", { class: "mb" }); f.innerHTML = it.img; body.append(f); }
     if (it.fig) body.append(figViewer(it.fig, { compact: true }));   // FAA-CT-8080-2H figure(s), zoomable
-    const order = choiceOrder(it, opts.choiceLimit); let sel = null; const list = h("div", { class: "choices", role: "radiogroup" });
-    const btns = order.map((k, n) => { const b = h("button", { class: "choice", type: "button", role: "radio", "aria-checked": "false" }, h("span", { class: "k" }, KEYS[n]), h("span", {})); b.lastChild.innerHTML = rich(it.c[k]); b.onclick = (e) => { if (e.target.closest(".gl")) return; sel = k; btns.forEach((x) => { x.classList.toggle("sel", x === b); x.setAttribute("aria-checked", x === b); }); const wasHidden = confBox.hidden; confBox.hidden = false; check.disabled = false; if (wasHidden) requestAnimationFrame(() => revealBelow(confBox)); }; list.append(b); return b; });
-    body.append(list);
-    const useConf = true;   // confidence is asked on every answer, timed checks included (no feedback there until the end)
-    const confBox = h("div", { class: "conf", hidden: true }); const check = h("button", { class: "btn pri", type: "button", "data-primary": "", disabled: true }, exam ? "Next" : "Check");
-    if (useConf) { confBox.append(confidenceLabel()); const cc = h("div", { class: "chips" }); Object.entries(CONF).forEach(([k, v]) => { const b = h("button", { class: "chip", type: "button" }, v.label); b.onclick = () => submit(k); cc.append(b); }); confBox.append(cc); body.append(confBox); }
-    else { confBox.append(h("div", { class: "btns" }, check)); body.append(confBox); check.onclick = () => submit(null); }
-    function submit(conf) { if (sel == null || finished || expired()) return; const ok = sel === it.a; const { r } = record(it, ok, conf, null, sel); confBox.remove(); btns.forEach((b, n) => { b.disabled = true; const k = order[n]; if (k === it.a) b.classList.add("right"); else if (k === sel) b.classList.add("wrong"); else b.classList.add("mute"); });
-      if (exam) return next(); verdict(it, ok, r, ""); }
+    const order = choiceOrder(it, opts.choiceLimit);
+    let sel = null, graded = false;
+    const list = h("div", { class:"choices", role:"radiogroup", "aria-label":"Answer choices" });
+    // Reserve the rating row before selection so changing an answer only
+    // changes its color and enabled state, even at the bottom of a page.
+    const confBox = confidence(submit);
+    const btns = order.map((k, n) => {
+      const b = h("button", {class:"choice", type:"button", role:"radio", "aria-checked":"false", tabindex:n ? -1 : 0},
+        h("span", { class:"k" }, KEYS[n]), h("span", {}));
+      b.lastChild.innerHTML = rich(it.c[k]);
+      b.onclick = e => {
+        if (e.target.closest(".gl") || graded) return;
+        sel = k;
+        for (const other of btns) {
+          other.classList.toggle("sel", other === b);
+          other.setAttribute("aria-checked", other === b);
+          other.tabIndex = other === b ? 0 : -1;
+        }
+        for (const chip of confBox.querySelectorAll(".chip")) chip.disabled = false;
+      };
+      b.onkeydown = e => {
+        const delta = {ArrowDown:1, ArrowRight:1, ArrowUp:-1, ArrowLeft:-1}[e.key];
+        if (!delta || e.target !== b || e.altKey || e.metaKey || e.ctrlKey) return;
+        e.preventDefault();
+        const choice = btns[(n + delta + btns.length) % btns.length];
+        choice.click();
+        choice.focus({preventScroll:true});
+        revealFocus(choice);
+      };
+      list.append(b);
+      return b;
+    });
+    body.append(list, confBox);
+    function submit(conf) {
+      if (sel == null || graded || finished || expired()) return;
+      graded = true;
+      const ok = sel === it.a;
+      const { r } = record(it, ok, conf, null, sel);
+      if (exam) return next();
+      confBox.remove();
+      btns.forEach((b, n) => {
+        b.disabled = true;
+        const k = order[n];
+        b.classList.add(k === it.a ? "right" : k === sel ? "wrong" : "mute");
+      });
+      verdict(it, ok, r);
+    }
   }
   function order(it) {
     const prompt=h("p",{class:"qtext"});
@@ -173,12 +251,7 @@ export function session(host, opts) {
     const reset=h("button",{class:"order-clear",type:"button",disabled:true},"Start over");
     const guide=h("div",{class:"order-guide"},status,reset);
     const list=h("div",{class:"order-list",role:"group","aria-label":"Choose steps in order"});
-    const ctl=h("div",{class:"conf",hidden:true});
-    const cc=h("div",{class:"chips"});
-    for(const [k,v] of Object.entries(CONF)){
-      cc.append(h("button",{class:"chip",type:"button",onclick:()=>submit(k)},v.label));
-    }
-    ctl.append(confidenceLabel(),cc);
+    const ctl=confidence(submit, true);
     body.append(prompt,guide,list,ctl);
 
     // Keep the choices in place until the student has selected a sequence.
@@ -193,13 +266,13 @@ export function session(host, opts) {
         else picked.splice(pos,1);
         if(picked.length===count-1){
           picked.push(choices.find(i=>!picked.includes(i)));
+          const keyboard=b.matches(":focus-visible");
           reviewOrder();
-          // On a short screen, start at the first step instead of jumping
-          // past a sequence the student has not seen put together yet.
-          if(ctl.getBoundingClientRect().bottom-guide.getBoundingClientRect().top >
-            clearBand().bottom-clearBand().top-2*PAD)revealTop(guide);
-          else revealBelow(ctl);
-          list.querySelector("button:enabled").focus({preventScroll:true});
+          if(keyboard){
+            const first=list.querySelector("button:enabled");
+            first.focus({preventScroll:true});
+            revealFocus(first);
+          }
         }else mark();
       };
       return {b,number,k};
@@ -237,14 +310,15 @@ export function session(host, opts) {
         for(const dir of [-1,1]){
           const to=n+dir;
           const label="Move "+it.items[k]+(dir<0?" up":" down");
-          controls.append(h("button",{type:"button","aria-label":label,disabled:to<0||to>=count,onclick:()=>{
+          controls.append(h("button",{type:"button","aria-label":label,disabled:to<0||to>=count,onclick:e=>{
             if(graded||finished||expired())return;
+            const keyboard=e.currentTarget.matches(":focus-visible");
             [picked[n],picked[to]]=[picked[to],picked[n]];
             reviewOrder();
             const row=list.children[to];
             const keep=row.querySelector(dir<0?"button:first-child":"button:last-child");
             (keep.disabled?row.querySelector("button:enabled"):keep).focus({preventScroll:true});
-            revealTop(row);revealBelow(row);
+            if(keyboard)revealFocus(row);
           }},dir<0?"↑":"↓"));
         }
         return h("div",{class:"order-item"},h("span",{class:"n"},n+1),h("span",{},it.items[k]),controls);

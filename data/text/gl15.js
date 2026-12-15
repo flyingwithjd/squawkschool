@@ -22,7 +22,7 @@ export default {
 <p>That gives three kinds of vision. <strong>Photopic</strong> (day) uses cones. <strong>Mesopic</strong> (dawn, dusk, full moon) uses both, and the PHAK calls it the most dangerous period for viewing. <strong>Scotopic</strong> (night) uses rods only. <span class="src">PHAK 17 · AFH 11</span></p>
 <p>Because the fovea has no rods, there's a <strong>night blind spot</strong> covering the central 5–10° of your view. An object you look straight at can fade away. <span class="src">AFH 11 · PHAK 17</span></p>`,
       viz: { type: "nightvision" },
-      body2: `<p><strong>Technique</strong>: <span class="src">PHAK 17</span></p>
+      body2: `<h3>Scanning in the dark</h3><p><strong>Technique</strong>: <span class="src">PHAK 17</span></p>
 <ul><li><strong>Off-center viewing</strong>: look about 10° above, below or beside an object.</li>
 <li>Don't hold any one stop for more than 2–3 seconds. The image fades as the rods saturate.</li>
 <li>Scan in sectors about 30° wide, and overlap each stop by 10°.</li></ul>
@@ -54,13 +54,13 @@ export default {
 <li>The C172S POH warns that strobes and beacon reflected from clouds, especially at night, can produce vertigo. It also recommends using only the <em>taxi</em> light for visibility in the pattern or en route, to extend the landing light's life.</li></ul>${CFI}`,
       kdr: { k: "Personal equipment; 91.205(c) night equipment; 91.209 lights.", d: "Brief the flashlight, charts and the airplane's night equipment.", r: "Discovering an inoperative position light after dark.", codes: ["PA.XI.A.K3", "PA.XI.A.K4", "PA.I.B.K3", "PA.XI.A.R7"] } },
     { id: "poslights", label: "Reading position lights · AFH 11", title: "Reading position lights",
-      body: `<p>Position lights are arranged like a ship's: <strong>red on the left wingtip, green on the right, white on the tail</strong>. From another airplane's lights you can tell its general direction: <span class="src">AFH 11</span></p>
-<ul><li><strong>Red on your left and green on your right</strong>: it's going the same way as you.</li>
-<li><strong>Red on your right and green on your left</strong>: it's coming toward you, so it could be on a collision course.</li>
-<li><strong>Only red</strong>: it's crossing from right to left in front of you. <strong>Only green</strong>: it's crossing left to right.</li>
-<li><strong>Only white</strong>: you see its tail, so it's moving away.</li></ul>`,
+      body: `<p>Position lights are arranged like a ship's: <strong>red on the left wingtip, green on the right, white on the tail</strong>. The lights are a clue to which way its nose points. <span class="src">AFH 11</span></p>
+<ul><li><strong>Green on your left, red on your right.</strong> You’re looking toward the nose. The airplane could be approaching head-on.</li>
+<li><strong>Only red.</strong> You see its left side. In the diagram, at 270° the airplane crosses from your right to your left.</li>
+<li><strong>Only green.</strong> You see its right side. At 090° in the diagram, it crosses from your left to your right.</li>
+<li><strong>White tail light.</strong> You see the airplane from behind. You could be overtaking it.</li></ul>`,
       viz: { type: "poslights" },
-      body2: `<p>Then apply right-of-way (91.113). If you're converging and you see only its <strong>red</strong> light, it's crossing from your right, so <em>it</em> has the right-of-way and you give way. If you see only its <strong>green</strong> light, it's on your left and you have the right-of-way, but keep watching. Never assume the other pilot sees you. Aircraft lights blend with stars and city lights unless you work at the scan. <span class="src">AFH 11 · 14 CFR 91.113</span></p>`,
+      body2: `<p>The color alone doesn’t decide who gives way. Check relative position and movement. For two ordinary airplanes converging at about the same altitude away from the pattern, the one on the right has the right-of-way. Head-on or nearly so, both turn right. If overtaking, give way and pass well clear to the right. Keep scanning even when you have priority. <span class="src">AFH 11 · 14 CFR 91.113</span></p>`,
       kdr: { k: "Interpreting another aircraft's position lights.", d: "Say which way the other airplane is going and who must give way.", r: "Collision hazard from a misread light picture.", codes: ["PA.XI.A.K7", "PA.XI.A.R1"] } },
     { id: "apt", label: "Airport lighting · AIM 2-1 · AFH 11", title: "Airport lighting at night",
       body: `<p><strong>Rotating beacons</strong> (24–30 flashes per minute for airports): <span class="src">AIM 2-1-9</span></p>

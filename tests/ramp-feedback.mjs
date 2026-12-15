@@ -23,6 +23,24 @@ await diagramTest(async({p,open,press,touch})=>{
     if(flat)assert.equal(await stroke(part(modelKey)),ok?gold:ivory);
     else assert.equal(await root.locator("canvas").first().getAttribute("data-hover-part"),null);
   };
+  // Use viewport coordinates. A document-relative check would miss a
+  // jump caused by scrolling the entire reader to the last action.
+  const geometry=()=>root.evaluate(el=>[scrollY,...Array.from(el.querySelectorAll(
+    ".stage,.ramp-static,.viewctl,.ramp-answers button,.ramp-actions"),node=>{
+      const r=node.getBoundingClientRect();
+      return [r.x,r.y,r.width,r.height];
+    })]);
+  const answer=async index=>{
+    await choices.evaluate(el=>{
+      const nav=document.querySelector("#nav");
+      const bottom=getComputedStyle(nav).position==="fixed"?nav.getBoundingClientRect().top:innerHeight;
+      window.scrollBy({top:el.getBoundingClientRect().bottom-bottom+12,behavior:"instant"});
+    });
+    const before=await geometry();
+    await press(buttons.nth(index));
+    await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    assert.deepEqual(await geometry(),before,"Answer should keep airplane and controls in place");
+  };
   const feedback=()=>root.locator(".ramp-feedback").textContent();
   const empty=async()=>{
     assert.equal(await choices.locator('[aria-pressed="true"]').count(),0);
@@ -40,6 +58,16 @@ await diagramTest(async({p,open,press,touch})=>{
   }else await press(buttons.nth(2));
   await chosen("tail","hstab",false);
   assert.match(await feedback(),/^Look again/);
+  const result=root.locator(".ramp-result");
+  assert.match(await result.textContent(),/Hint/);
+  await press(result);
+  const visibleReply = () => root.locator(".ramp-feedback").evaluate(el=>{
+    const rect=el.getBoundingClientRect(), nav=document.querySelector("#nav");
+    const bottom=getComputedStyle(nav).position==="fixed"?nav.getBoundingClientRect().top:innerHeight;
+    return rect.top>=document.querySelector(".prog").getBoundingClientRect().bottom && rect.bottom<=bottom;
+  });
+  assert.ok(await visibleReply(),"Hint clears the bottom navigation");
+  assert.ok(await buttons.nth(2).evaluate(b=>b===document.activeElement));
   await press(buttons.first());
   await chosen("flaps","flaps",false);
   if(flat&&!touch){
@@ -48,9 +76,13 @@ await diagramTest(async({p,open,press,touch})=>{
     assert.notEqual(await stroke(part("flaps")),ivory);
     await chosen("flaps","flaps",false);
   }
-  await press(buttons.nth(1));
+  await answer(1);
   await chosen("ailerons","ailerons",true);
   assert.match(await feedback(),/^Right/);
+  assert.match(await result.textContent(),/Correct/);
+  await press(result);
+  assert.ok(await visibleReply(),"Explanation is visible on request");
+  assert.ok(await next.evaluate(b=>b===document.activeElement));
   await press(next);
   await empty();
   await press(buttons.nth(2));
@@ -67,14 +99,21 @@ await diagramTest(async({p,open,press,touch})=>{
     assert.equal(await choices.locator('[aria-pressed="true"]').count(),0);
     assert.equal(await next.isVisible(),false);
   }
-  await press(buttons.nth(0));
+  await answer(0);
   await chosen("tailwheel","gear",false);
-  await press(buttons.nth(1));
+  await answer(1);
   await chosen("tandem","gear",false);
-  await press(buttons.nth(2));
+  await answer(2);
   await chosen("gear","gear",true);
   await press(next);
   assert.equal(await root.locator(".tour-text h3").textContent(),"Fuselage");
+  // The five part buttons should not follow each part's varying copy.
+  const menu=root.locator(".tour-nav");
+  const start=await menu.boundingBox();
+  for(const key of ["wing","empennage","powerplant","fuselage"]){
+    await press(menu.locator("[data-v="+key+"]"));
+    assert.deepEqual(await menu.boundingBox(),start,"Moving parts menu: "+key);
+  }
   if(flat){
     assert.equal(await stroke(part("fuselage")),gold);
     const svg=await root.locator(".ramp-static svg").boundingBox();
@@ -119,6 +158,8 @@ await diagramTest(async({p,open,press,touch})=>{
     }
   }
   await press(root.locator(".ramp-switch"));
+  await chosen("gear","gear",true);
+  await press(root.getByRole("button", {name:"Try again"}));
   await empty();
 },{prepare: async p=>{
   if(flat)await p.route("**/viz/plane3d.js*",r=>r.abort());

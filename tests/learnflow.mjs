@@ -106,7 +106,7 @@ const hit = pg.locator("#clist a.row", { hasText: target[2] }).first(); ok(await
 await shot("learnB-course-search");
 await hit.click(); await pg.waitForTimeout(900); ok((await pg.locator(".sec h2").first().innerText()).trim() === target[2], "the search hit opens that page");
 await pg.goto(BASE + "#/course"); await pg.waitForTimeout(600); await pg.fill("#cq", "wind shear"); await pg.waitForTimeout(300);
-ok(await pg.locator("#clist a.row", { hasText: "Wind shear" }).count() >= 1, "search finds a glossary term");
+ok(await pg.locator("#clist button[data-term]", { hasText: "Wind shear" }).count() >= 1, "search finds a glossary term");
 await pg.fill("#cq", ""); await pg.waitForTimeout(200);
 const listIds = async () => pg.evaluate(() => [...document.querySelectorAll("#clist a.row")].map((a) => a.getAttribute("href").split("/")[2]));
 const tabs = pg.locator(".course-jump button");

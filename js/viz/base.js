@@ -1,8 +1,62 @@
 // Shared building blocks for every visualization: frame, corner labels, caption, sliders, chips,
 // and the signature "point of light" line draw (a bright head with a glowing tail lays the line down).
-import { h, s, esc, ease, reduced, clamp } from "../core/util.js?v=db967e18d6";
+import { inputField } from "./input-state.js?v=89951ae3a1";
+import { h, s, esc, ease, reduced, clamp } from "../core/util.js?v=89951ae3a1";
 export const ACC = "#ffad42", INK = "#F2F1EC";
 export const FAINT = "rgba(184,207,230,.29)", FAINT2 = "rgba(201,220,241,.57)";
+
+// These captions range from a single label to several lines of feedback.
+// Keep the controls above them, including when text wraps on a phone.
+const CONTROLS_FIRST = new Set(["slip","wake","rightofway","circulation","fogtypes",
+  "tslife","airspace","airchart","asi","sectional","lights","chartread"]);
+
+// On wider lesson pages, put a diagram and its controls in one working area.
+// The picture keeps its own dimensions as feedback changes. Specialized
+// activities (cockpit, scenarios, maps, etc.) handle their own layout.
+const PAIRED = new Set(`
+  structure vg asi gyro airchart chartread sectional wxchart convoutlook airspace
+  plane3d axes forces3d engine4 combustion flaptypes magcheck carbice mixture prop fuel3d
+  elecsys pitotstatic gear3d heat3d icing3d ap3d press3d aoa flightprinciples
+  dragcurve wake loadfactor leftturn stability groundeffect lapse densalt
+  pattern rightofway compass holdmarks lahso lights segcircle lightgun perf slip
+  groundref gliderange arm climbcompare perfchart circulation localwind parcel
+  cloudbase fogtypes front tslife radarage fbcalc gfa efloor vfrmins cruisealt
+  asrsgate costshare currency crashenergy fieldprof steepturn spin altimeter
+  vsilag turncoord attind compasserr oatcheck turn180 latlong windtri e6b navlog
+  vor nightvision approachillusion poslights nightclock hypervent earblock
+  spatialdis scanblock stresscurve alcohol divewait workload`.trim().split(/\s+/));
+
+// Long debriefs need a full reading line. Keep the choice of layout stable
+// while the result changes, including when a different answer is shorter.
+const FULL_DEBRIEF = new Set(`
+  structure vg airchart sectional convoutlook
+  forces3d engine4 combustion flaptypes magcheck carbice mixture prop fuel3d elecsys
+  pitotstatic heat3d icing3d ap3d press3d aoa loadfactor stability densalt pattern
+  holdmarks lahso segcircle lightgun perf slip groundref perfchart parcel
+  front fbcalc gfa vfrmins asrsgate costshare currency steepturn attind compasserr
+  e6b navlog`.trim().split(/\s+/));
+
+function pairControls(type, root, stage, ctrl, cap, ex) {
+  if (stage.parentElement !== root || !ctrl.children.length && !root.querySelector(".ctrl-live")) return;
+  if (root.matches(".ramp-figure,.ctrl-top") || ctrl.compareDocumentPosition(stage) & Node.DOCUMENT_POSITION_FOLLOWING) return;
+  const key = stage.nextElementSibling?.matches(".viz-key") ? stage.nextElementSibling : null;
+  const view = (key || stage).nextElementSibling;
+  const picture = h("div",{class:"viz-picture"});
+  stage.before(picture);
+  picture.append(stage);
+  if (key) picture.append(key);
+  if (view?.classList.contains("viewctl")) picture.append(view);
+  if (cap.parentElement === root && cap.nextElementSibling === ctrl) {
+    if (type === "structure") ctrl.after(cap);
+    else ex.before(cap);
+  }
+  if (type === "prop" || type === "carbice") {
+    const strip = root.querySelector(":scope > .vstrip");
+    if (strip) picture.append(strip);
+  }
+  root.classList.add("paired");
+  if (FULL_DEBRIEF.has(type) || root.classList.contains("walk")) root.classList.add("full-result");
+}
 
 export function frame(host, { cls = "", corners = {}, heading = false, caption = null, explain = "", clamp = false } = {}) {
   const root = h("figure", { class: "viz " + cls }); const stage = h("div", { class: "stage" }); root.append(stage);
@@ -15,7 +69,10 @@ export function frame(host, { cls = "", corners = {}, heading = false, caption =
   }
   const cap = h("div", { class: "caption" }); stage.append(cap);
   const ctrl = h("div", { class: "ctrl" }); const ex = h("div", { class: "explain" });
-  root.append(ctrl, ex); if (cls.includes("capin")) root.insertBefore(cap, ctrl); host.append(root);
+  const vt = host.closest?.("[data-viz]");
+  root.append(ctrl, ex);
+  if (cls.includes("capin")) root.insertBefore(cap, CONTROLS_FIRST.has(vt?.dataset.viz) ? ex : ctrl);
+  host.append(root);
   const api = { root, stage, ctrl, explainEl: ex, cleanup: [],
     // update the caption text in place so the headline underline draws on once per visual, never again on a value or label change
     caption(label, big) { if (!label && !big) { cap.innerHTML = ""; return; } const l = cap.querySelector(".label"), b = cap.querySelector(".big"); if (!!l === !!label && !!b === !!big && (l || b)) { if (l && l.textContent !== label) l.textContent = label; if (b && b.textContent !== big) b.textContent = big; return; } cap.innerHTML = `${label ? `<span class="label">${esc(label)}</span>` : ""}${big ? `<span class="big">${esc(big)}</span>` : ""}`; },
@@ -28,8 +85,9 @@ export function frame(host, { cls = "", corners = {}, heading = false, caption =
     requestAnimationFrame(() => { if (ex.classList.contains("open")) return; more.style.display = ex.scrollHeight > ex.clientHeight + 2 ? "" : "none"; }); }
   if (caption) api.caption(caption[0], caption[1]); api.explain(explain);
   if (!ctrl.childNodes.length) queueMicrotask(() => { if (!ctrl.childNodes.length) ctrl.style.display = "none"; });
-  const vt = host.closest && host.closest("[data-viz]"); if (vt && PHONE_FIT.has(vt.dataset.viz)) root.classList.add("pfit");   // phones: compact control grid, picture first, text last (see .pfit in app.css)
+  if (vt && PHONE_FIT.has(vt.dataset.viz)) root.classList.add("pfit");   // phones: compact control grid, picture first, text last (see .pfit in app.css)
   if (vt && LIVE_FIRST.has(vt.dataset.viz)) { root.classList.add("slfirst"); queueMicrotask(() => liveFirst(root, stage, ctrl, cap, ex)); }
+  if (vt?.closest(".page-visual") && PAIRED.has(vt.dataset.viz)) queueMicrotask(() => pairControls(vt.dataset.viz,root,stage,ctrl,cap,ex));
   return api;
 }
 // Play-while-you-watch layout (GL2 systems visuals): the live sliders sit directly under the stage so the visual and every
@@ -37,10 +95,10 @@ export function frame(host, { cls = "", corners = {}, heading = false, caption =
 // under the stage, and the headline last. Runs once after mount, when the controls exist; nothing moves afterwards.
 // Visuals laid out for one phone screen (picture, controls, then text). Add a visual here once its phone layout is checked (PHONEFIT_PROGRESS.md).
 export const PHONE_FIT = new Set(["holdmarks", "structure", "elecsys", "pitotstatic", "vspeeds", "perf", "vfrmins", "fus3d", "groundref", "vg", "mixture", "xwind", "elec3d", "densalt"]);
-export const LIVE_FIRST = new Set(["aoa", "stability", "flaptypes", "prop", "mixture", "carbice", "combustion", "engine4", "magcheck", "starter", "vg", "fuellim", "fuel3d", "elecsys", "icing", "icing3d", "hypoxia", "koel", "pressurization", "press3d", "cabinheat", "heat3d", "autopilot", "ap3d", "gear", "gear3d"]);
+export const LIVE_FIRST = new Set(["aoa", "stability", "flaptypes", "prop", "mixture", "carbice", "combustion", "engine4", "magcheck", "starter", "vg", "fuel3d", "elecsys", "icing", "icing3d", "hypoxia", "koel", "pressurization", "press3d", "cabinheat", "heat3d", "autopilot", "ap3d", "gear", "gear3d"]);
 function liveFirst(root, stage, ctrl, cap, ex) {
   const items = [...ctrl.children].filter((c) => c.classList.contains("slider") || (c.classList.contains("ctrl-row") && c.querySelector(".slider")));
-  const top = stage.nextElementSibling && stage.nextElementSibling.classList.contains("viewctl") ? stage.nextElementSibling : stage;   // the View slider stays glued to the picture
+  const top = stage.nextElementSibling?.matches(".viewctl,.viz-key") ? stage.nextElementSibling : stage;   // keep the View slider or key with its picture
   let live = null; if (items.length) { live = h("div", { class: "ctrl ctrl-live" }); items.forEach((c) => live.append(c)); top.after(live); }
   if (!ctrl.children.length) ctrl.style.display = "none"; else (live || top).after(ctrl);   // chips next, before any strip, chart or readout under the stage
   if (root.classList.contains("capin")) { const m = ex.previousElementSibling; root.insertBefore(cap, m && m.classList.contains("ex-more") ? m : ex); }
@@ -53,7 +111,13 @@ export function slider(parent, { label, min, max, step = 1, value, fmt = (v) => 
   const inp = h("input", { type: "range", min, max, step, value, id: uid, "aria-label": label });
   const out = h("output", { for: uid }, fmt(+value));
   const w = h("div", { class: "slider" }, h("label", { for: uid }, label), inp, out); parent.append(w);
-  const set = (v, fire = true) => { inp.value = v; out.textContent = fmt(+inp.value); fire && oninput && oninput(+inp.value); };
+  const set = (v, fire = true) => {
+    if (inp.value !== String(v)) inp.value = v;
+    const text = String(fmt(+inp.value));
+    if (out.textContent !== text) out.textContent = text;
+    if (fire && oninput) oninput(+inp.value);
+  };
+  inputField(w, () => +inp.value, set);
   inp.addEventListener("input", () => set(inp.value));
   return { el: w, input: inp, get value() { return +inp.value; }, set };
 }
@@ -62,12 +126,34 @@ export function chips(parent, options, value, onchange, { label, toggle = false 
   const wrap = h("div", { class: "chips", role: "group", "aria-label": label || "options" });
   const btns = options.map((o) => { const [v, t] = Array.isArray(o) ? o : [o, o]; const b = h("button", { class: "chip" + (v === value ? " on" : ""), type: "button", "aria-pressed": v === value ? "true" : "false" }, t);
     b.addEventListener("click", () => { const nv = toggle && String(value) === String(v) ? null : v; api.set(nv); onchange && onchange(nv); }); b.dataset.v = v; wrap.append(b); return b; });
-  const api = { el: wrap, enable(keys) { const ok = new Set(keys.map(String)); btns.forEach((b) => { b.disabled = !ok.has(b.dataset.v); }); }, set(v) { value = v; btns.forEach((b) => { const on = b.dataset.v === String(v); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); }, get value() { return value; } };
+  const api = {
+    el: wrap,
+    enable(keys) {
+      const ok = new Set(keys.map(String));
+      for (const b of btns) {
+        const disabled = !ok.has(b.dataset.v);
+        if (b.disabled !== disabled) b.disabled = disabled;
+      }
+    },
+    set(v) {
+      value = v;
+      for (const b of btns) {
+        const on = b.dataset.v === String(v);
+        b.classList.toggle("on", on);
+        if (b.getAttribute("aria-pressed") !== String(on)) b.setAttribute("aria-pressed", on);
+      }
+    },
+    get value() { return value; }
+  };
+  inputField(wrap, () => value, v => { api.set(v); onchange?.(v); });
   parent.append(wrap); return api;
 }
 export function readout(parent, items) { const w = h("div", { class: "readout" }); const els = {};
   items.forEach(([k, label]) => { const b = h("b", {}, "–"); w.append(h("div", {}, b, h("span", {}, label))); els[k] = b; }); parent.append(w);
-  return (k, v) => { els[k].textContent = v; }; }
+  return (k, v) => {
+    if (els[k].textContent !== String(v)) els[k].textContent = v;
+  };
+}
 
 // ---------- SVG helpers ----------
 export function svg(stage, vb, { cls = "full" } = {}) {
@@ -132,4 +218,19 @@ export function loop(F, fn, { always = false } = {}) {
   F.on(() => { api.stop(); io.disconnect(); });
   if (!always && reduced()) on = false;
   return api;
+}
+
+// Keep motion local to a visible figure. A redraw can replace its moving
+// marks without resetting elapsed time or starting a second frame loop.
+export function sceneClock(F) {
+  let pending = 0;
+  const clock = { seconds: 0, update: () => {} };
+  loop(F, (_, dt) => {
+    pending += dt;
+    if (pending < 33) return;
+    clock.seconds += pending / 1000;
+    pending = 0;
+    clock.update(clock.seconds);
+  }).start();
+  return clock;
 }

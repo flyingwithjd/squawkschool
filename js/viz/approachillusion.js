@@ -1,8 +1,8 @@
 // GL15 & GL17. Project the same approach from one fixed eye position.
 // Shapes, terrain and lights are drawn once per change, never on a timer.
 // Illusion directions: AIM 8-1-5, AFH 11 and PHAK 17.
-import { frame, chips } from "./base.js?v=db967e18d6";
-import { h } from "../core/util.js?v=db967e18d6";
+import { frame, chips } from "./base.js?v=89951ae3a1";
+import { h } from "../core/util.js?v=89951ae3a1";
 
 export const illusions={
   black:{label:"Black hole", error:"low", cue:"Only the runway and its lights stand out against dark terrain.",
@@ -133,22 +133,22 @@ function paint(ctx,W,H,key) {
   }
 }
 
-export function mount(host,{initial="black"}={}){
+export function mount(host,{initial="black",draft={}}={}){
   const F=frame(host,{cls:"night-final",heading:true,corners:{tl:"Final approach",tr:"Same position"}});
   const canvas=h("canvas",{role:"img"}), ctx=canvas.getContext("2d");
   F.stage.append(canvas);
   const select=h("select",{"aria-label":"Approach condition"},
     ...Object.entries(illusions).map(([key,v])=>h("option",{value:key},v.label)));
-  select.value=initial;
+  select.value=draft.condition??initial;
   const compare=h("button",{type:"button",class:"chip"});
   F.ctrl.append(select,compare);
   const cue=h("p",{class:"scene-cue","aria-live":"polite"}),ask=h("p",{class:"predict"});
   const response=h("p",{class:"response","aria-live":"polite"}), controls=h("div",{class:"guess"});
-  const pick=chips(controls,[["low","Too low"],["high","Too high"]],null,()=>{reference=false;update()},{label:"Predict the error"});
+  const pick=chips(controls,[["low","Too low"],["high","Too high"]],draft.answer??null,()=>{reference=false;update()},{label:"Predict the error"});
   const guard=h("p",{class:"guard"},"Cross-check altitude and visual glide guidance. Go around if you’re unsure of the approach.");
   F.explainEl.append(cue,ask,controls,response,guard);
   F.explainEl.style.display="block";
-  let reference=false;
+  let reference=draft.reference??false;
   function feedback(){
     const v=illusions[select.value],right=v.error===pick.value;
     response.replaceChildren();
@@ -179,6 +179,7 @@ export function mount(host,{initial="black"}={}){
   compare.addEventListener("click",()=>{reference=!reference;update()});
   const ro=new ResizeObserver(draw);
   ro.observe(F.stage);F.on(()=>ro.disconnect());
-  update();
+  F.on(()=>Object.assign(draft,{condition:select.value,reference,answer:pick.value}));
+  queueMicrotask(update);
   return F;
 }

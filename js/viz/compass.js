@@ -1,16 +1,16 @@
 // Runway numbering on a compass rose (AIM 4-3-6, AIM 2-3-3). Turn the runway; read both numbers;
 // add parallels to see L/C/R swap ends; then quiz yourself on which way a runway points.
-import { frame, chips, slider, svg, drawOn, ACC, FAINT, FAINT2, INK } from "./base.js?v=db967e18d6";
-import { s, h, shuffle } from "../core/util.js?v=db967e18d6";
-import { T } from "./shapes.js?v=db967e18d6";
+import { frame, chips, slider, svg, drawOn, ACC, FAINT, FAINT2, INK } from "./base.js?v=89951ae3a1";
+import { s, h, shuffle } from "../core/util.js?v=89951ae3a1";
+import { T } from "./shapes.js?v=89951ae3a1";
 const CX = 1060, CY = 440, R = 330, D2R = Math.PI / 180;
 const pt = (a, r) => [CX + r * Math.sin(a * D2R), CY - r * Math.cos(a * D2R)];
 export const rwyNum = (hdg) => { let n = Math.round(((hdg % 360) + 360) % 360 / 10); if (n === 0) n = 36; return n; };
 const card = (a) => ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"][Math.round((((a % 360) + 360) % 360) / 45) % 8];
-import { responsive, vb } from "./phone.js?v=db967e18d6";
+import { responsive, vb } from "./phone.js?v=89951ae3a1";
 export const mount = responsive(build);
 function build(host, opts, PH, saved) {
-  const F = frame(host, { heading:true, cls: PH ? "capin" : "", corners: { tl: PH ? "Runway numbers" : "Runway numbering · magnetic", tr: PH ? "AIM 4-3-6" : "AIM 4-3-6 · AIM 2-3-3" } });
+  const F = frame(host, { heading:true, cls: "capin", corners: { tl: PH ? "Runway numbers" : "Runway numbering · magnetic", tr: PH ? "AIM 4-3-6" : "AIM 4-3-6 · AIM 2-3-3" } });
   const el = svg(F.stage, vb(F, PH, [0, 0, 1600, 900], [650, -10, 820, 845])); const g = s("g", {}, el);
   // rose
   for (let a = 0; a < 360; a += 5) { const big = a % 30 === 0, mid = a % 10 === 0; const [x1, y1] = pt(a, R), [x2, y2] = pt(a, R - (big ? 26 : mid ? 16 : 8));

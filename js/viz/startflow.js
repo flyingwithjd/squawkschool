@@ -1,14 +1,14 @@
 // The lessons and procedure hub share the same Learn and Practice flows.
 // The walk-around uses a top view. The cockpit uses the Flight Lab deck.
 // Sources: C172S POH 4 (round-gauge and NAV III), AFH 1 and 2, PHAK 2.
-import { preferredPanel,rememberPanel } from "../core/skyhawk.js?v=db967e18d6";
-import { equipmentIds } from "./practice-controls.js?v=db967e18d6";
-import { procedureDeck } from "./procedure-deck.js?v=db967e18d6";
-import { frame, chips, row } from "./base.js?v=db967e18d6";
-import { zoomer } from "./zoom.js?v=db967e18d6";
-import { h, s, esc, reduced } from "../core/util.js?v=db967e18d6";
-import { rich } from "../core/rich.js?v=db967e18d6";
-import { DRILLS } from "./normal-drills.js?v=db967e18d6";
+import { preferredPanel,rememberPanel } from "../core/skyhawk.js?v=89951ae3a1";
+import { equipmentIds } from "./practice-controls.js?v=89951ae3a1";
+import { procedureDeck } from "./procedure-deck.js?v=89951ae3a1";
+import { frame, chips, row } from "./base.js?v=89951ae3a1";
+import { zoomer } from "./zoom.js?v=89951ae3a1";
+import { h, s, esc, reduced } from "../core/util.js?v=89951ae3a1";
+import { rich } from "../core/rich.js?v=89951ae3a1";
+import { DRILLS } from "./normal-drills.js?v=89951ae3a1";
 const T = (attrs, str) => { const e = s("text", attrs); e.textContent = str; return e; };
 const MASTER = ["malt", "mbat"];
 const AVN = (pn) => (pn === "g" ? ["bus1", "bus2"] : "avn");
@@ -81,15 +81,15 @@ const PRELAND_NOTE = `<b>The before-landing flow, before you turn final.</b> Do 
 const LAND_NOTE = `<b>A stable approach, then a main-wheel touchdown.</b> Speeds are from the Cessna 172S POH for study. Your CFI will refine the sight picture. `;
 const GO_NOTE = `<b>Power, flaps, pitch — in that order.</b> A go-around is a normal procedure, not an emergency. Talk it through with your CFI. `;
 const AFTER_NOTE = `<b>Clear the runway first, then flaps up.</b> The 172S POH after-landing list is one item; the AFH adds when to do it. `;
-const LEARN = `<b>Learn it, then practice it.</b> Say each item out loud. Move the highlighted control or use the slider or switches above the panel. Press Check to confirm the setting. For an inspection, tap the highlighted item. Use Back to repeat a step. In Practice, recall each setting and use Show area if you need help finding the controls. Verify every item with the printed checklist ([[AFH]] 1). `;
+const LEARN = `In <b>Learn</b>, say each item out loud. Move the gold control or use the switches or slider, then press Check. Tap a highlighted item to inspect it. In <b>Practice</b>, recall the setting. Use Show area for a hint. Verify each item with the printed checklist ([[AFH]] 1).`;
 const FLOWS = {
   start: { cap: "Engine start flow", title: (pn) => "Starting engine · " + (pn === "g" ? "G1000" : "round gauges"), ph: ["Set up", "Prime", "Start", "After start"], warm: true, panels: true,
     steps: (pn) => startSteps(pn, 0),
-    text: (pn) => LEARN + `Before you crank: brakes held, a hand on the throttle, "Clear!" out the window ([[AFH]] 2). ` + START_NOTE(pn),
+    text: (pn) => `Before you crank: brakes held, a hand on the throttle, "Clear!" out the window ([[AFH]] 2). ` + START_NOTE(pn),
     src: (pn) => `C172S POH 4${pn === "g" ? " (NAV III)" : ""} · AFH 1, 2 · PHAK 2 · AIH 3 · AC 120-71B` },
   bstart: { cap: "Before start and start flow", title: (pn) => "Before start + start · " + (pn === "g" ? "G1000" : "round gauges"), ph: ["Cockpit", "Set up", "Prime", "Start", "After"], phFull: ["Before start", "Set up", "Prime", "Start", "After start"], warm: true, panels: true,
     steps: (pn) => [...bstartSteps(pn), ...startSteps(pn, 1)],
-    text: (pn) => LEARN + `Cockpit is the POH's Before Starting Engine list; the other four phases are Starting Engine, the same flow as in Start and taxi. Before you crank: brakes held, a hand on the throttle, "Clear!" out the window ([[AFH]] 2). ` + START_NOTE(pn),
+    text: (pn) => `Cockpit is the POH's Before Starting Engine list; the other four phases are Starting Engine, the same flow as in Start and taxi. Before you crank: brakes held, a hand on the throttle, "Clear!" out the window ([[AFH]] 2). ` + START_NOTE(pn),
     src: (pn) => `C172S POH 4${pn === "g" ? " (NAV III)" : ""} · AFH 1, 2 · PHAK 2 · AIH 3 · AC 120-71B · 14 CFR 91.107` },
   runup: { cap: "Before takeoff flow", title: (pn) => "Run-up · " + (pn === "g" ? "G1000" : "round gauges"), ph: ["Cabin", "Instruments", "Run-up", "Ready"], panels: true,
     steps: (pn) => (pn === "g" ? [
@@ -135,7 +135,7 @@ const FLOWS = {
       adjust("takeoffFlaps", "flp", 3, "Wing flaps: SET for takeoff (0° to 10°)", "0° to 10° for a normal takeoff, per the POH."),
       adjust("release", "brk", 3, "Brakes: RELEASE", "Ready to taxi to the runway. Brief the takeoff out loud first (AFH 2)."),
     ]),
-    text: (pn) => LEARN + `Do it in the [[run-up]] area, nose as nearly into the wind as you can, and look outside between items in case the brakes slip ([[AFH]] 2). ` + (pn === "g" ? "This G1000 exercise uses the 172S Nav III GFC 700 example (172SPHBUS-04). Check your specific POH for different limits. Autopilot, flight director, ALT SEL and 12-volt items are left out, and a few are combined." : "Items are from the round-gauge Cessna 172S POH. \"If installed\" items (autopilot, electric trim, NAV/GPS switch) are left out, and the magneto and engine checks at 1800 RPM are grouped."),
+    text: (pn) => `Do it in the [[run-up]] area, nose as nearly into the wind as you can, and look outside between items in case the brakes slip ([[AFH]] 2). ` + (pn === "g" ? "This G1000 exercise uses the 172S Nav III GFC 700 example (172SPHBUS-04). Check your specific POH for different limits. Autopilot, flight director, ALT SEL and 12-volt items are left out, and a few are combined." : "Items are from the round-gauge Cessna 172S POH. \"If installed\" items (autopilot, electric trim, NAV/GPS switch) are left out, and the magneto and engine checks at 1800 RPM are grouped."),
     src: (pn) => `C172S POH 4 Before Takeoff${pn === "g" ? " (172SPHBUS-04)" : ""} · AFH 1, 2 · PHAK 2 · AC 120-71B` },
   secure: { cap: "Securing flow", title: (pn) => "Shutdown and securing · " + (pn === "g" ? "G1000" : "round gauges"), ph: ["Shut down", "Power off", "Secure"], panels: true,
     steps: (pn) => (pn === "g" ? [
@@ -159,7 +159,7 @@ const FLOWS = {
       ST("yoke", 2, "Control lock: INSTALL", "Locks the [[ailerons|Ailerons]] and [[elevator|Elevator]] so wind can't slam them against their stops ([[control lock]])."),
       adjust("parkTank", "fsel", 2, "Fuel selector: LEFT or RIGHT", "Prevents fuel crossfeeding between the tanks while parked (POH)."),
     ]),
-    text: (pn) => LEARN + `Then outside: [[tiedowns|tiedown]] (chains snug but not taut, ropes cinched), pitot cover, cowl plugs and gust locks ([[AFH]] 2). ` + (pn === "g" ? "Items are from the Cessna 172S NAV III (G1000) POH, which adds throttle idle and the standby battery." : "Items are from the round-gauge Cessna 172S POH: an ignition switch and one avionics master, no standby battery."),
+    text: (pn) => `Then outside: [[tiedowns|tiedown]] (chains snug but not taut, ropes cinched), pitot cover, cowl plugs and gust locks ([[AFH]] 2). ` + (pn === "g" ? "Items are from the Cessna 172S NAV III (G1000) POH, which adds throttle idle and the standby battery." : "Items are from the round-gauge Cessna 172S POH: an ignition switch and one avionics master, no standby battery."),
     src: (pn) => `C172S POH 4 Securing Airplane${pn === "g" ? " (NAV III)" : ""} · AFH 1, 2 · PHAK 2 · AC 120-71B` },
   walk: { cap: "Walk-around flow", title: () => "Preflight inspection · 8 stations", ph: ["Cabin", "Tail", "R wing", "Nose", "L wing"], phFull: ["Cabin", "Empennage", "Right wing", "Nose", "Left wing"], walk: true,
     steps: () => [
@@ -172,7 +172,7 @@ const FLOWS = {
       { c: "s7", p: 4, t: "Left wing leading edge", k: "[[Fuel vent|fuel vent]] clear · [[stall warning]] opening clear · tie-down off · landing light", w: "A blocked fuel vent can starve the engine; the stall warning opening feeds the stall horn." },
       { c: "s8", p: 4, t: "Left wing trailing edge", k: "Aileron free and secure · flap secure, in good condition", w: "Last station. Before you get in, one more look: tie-downs, chocks and covers all off." },
     ],
-    text: () => `<b>Walk the same path every time.</b> The C172S POH goes counterclockwise from the cabin: tail, right wing, nose, left wing. Each station lights in order with its key checks and why. Practice hides the numbers. Start looking as you walk up: drips, puddles, and whether the airplane sits level ([[AFH]] 2). <b>Flow, then verify:</b> the stations here carry the key checks only, so do the walk-around with the printed POH checklist in hand and read every item ([[AFH]] 1). The 3D walk-around below shows what good and bad findings look like. `,
+    text: () => `<b>Walk the same path every time.</b> The C172S POH goes counterclockwise from the cabin: tail, right wing, nose, left wing. Each station lights in order with its key checks and why. Practice hides the numbers. Start looking as you walk up: drips, puddles, and whether the airplane sits level ([[AFH]] 2). <b>Flow, then verify:</b> the stations here carry the key checks only, so do the walk-around with the printed POH checklist in hand and read every item ([[AFH]] 1).`,
     src: () => "C172S POH 4 Preflight Inspection · AFH 1, 2 · PHAK 2 · AC 120-71B" },
   takeoff: { cap: "Normal takeoff flow", title: () => "Normal takeoff", ph: ["Set", "Roll", "Climb out"], panels: true,
     steps: () => [
@@ -313,8 +313,9 @@ const plain = (s) => String(s || "").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g
 const INST_PARTS = { r: ["asi", "att", "alt", "tc", "hdg", "vsi"], g: ["asi", "att", "alt", "hdg", "vsi"] };
 const ENG_PARTS = ["tach", "oil", "fuelq", "amm"];
 export function mount(host, opts = {}) {
-  const FL = FLOWS[opts.flow] || FLOWS.start, PH = FL.ph, PHF = FL.phFull || FL.ph;
-  let panel = preferredPanel(), mode = "learn", warm = false, i = 0, tries = 0, firstOk = 0, missed = [], done = false;
+  const flow = Object.hasOwn(FLOWS, opts.flow) ? opts.flow : "start";
+  const FL = FLOWS[flow], PH = FL.ph, PHF = FL.phFull || FL.ph;
+  let panel = preferredPanel(), mode = "learn", warm = false, i = 0, tries = 0, missed = [], done = false;
   const F = frame(host, { cls: "capin startflow ctrl-top" + (FL.walk ? " sf-walkflow" : " sf-deck"), corners: {} }); F.root.insertBefore(F.ctrl, F.stage);
   const wrap = h("div", { class: "sf-wrap" }); F.stage.append(wrap);
   const phases = h("div", { class: "sf-phases" + (PH.length > 4 ? " n5" : "") }); phases.style.gridTemplateColumns = `repeat(${PH.length}, 1fr)`;
@@ -326,7 +327,7 @@ export function mount(host, opts = {}) {
   const note=h("p",{class:"sf-why sf-note",hidden:true});
   if(!FL.walk)wrap.append(note);
   const G = {};
-  const deck = FL.walk ? null : procedureDeck(sw,svg,opts.flow||"start",hook,CT,gradeSetting,followStep);
+  const deck = FL.walk ? null : procedureDeck(sw,svg,flow,hook,CT,gradeSetting,followStep);
   if (deck) {
     F.on(deck.destroy);
     phases.addEventListener("click",e=>{if(e.target.closest("button"))followStep()});
@@ -334,11 +335,15 @@ export function mount(host, opts = {}) {
   const Z = FL.walk ? zoomer(svg, "0 0 360 252") : null;
   let zk=null,zoomShow;
   if(FL.walk){
-    const areas=[["nose", "Nose", [180, 50, 190]], ["lw", "Left wing", [95, 90, 190]], ["rw", "Right wing", [265, 90, 190]], ["cab", "Cabin", [180, 115, 190]], ["tail", "Tail", [180, 192, 190]]];
+    const areas=[["cab", "Cabin", [180, 115, 190]], ["tail", "Tail", [180, 192, 190]], ["rw", "R wing", [265, 90, 190]], ["nose", "Nose", [180, 50, 190]], ["lw", "L wing", [95, 90, 190]]];
     const back=h("button",{type:"button",class:"zoom-back","aria-label":"Zoom out to the full view"},"Full view");
     sw.append(back);
     const zr=row(F.ctrl,"Zoom in");zr.classList.add("sf-zoom");
     const zChips=chips(zr,areas.map(([k,name])=>[k,name]),null,k=>zoomShow(k),{label:"Zoom in",toggle:true});
+    for(const button of zChips.el.children){
+      const side=({lw:"Left wing",rw:"Right wing"})[button.dataset.v];
+      button.setAttribute("aria-label","Zoom in on "+(side || button.textContent));
+    }
     zoomShow=k=>{
       zk=k;zChips.set(k);back.classList.toggle("show",!!k);
       if(k)Z.to(areas.find(a=>a[0]===k)[2]);else Z.reset();
@@ -347,7 +352,29 @@ export function mount(host, opts = {}) {
     const mq=matchMedia("(max-width:600px)"),resetZoom=()=>{if(!mq.matches&&zk)zoomShow(null)};
     mq.addEventListener("change",resetZoom);F.on(()=>mq.removeEventListener("change",resetZoom));
   }
-  const list = () => allSteps(pn()).filter((x) => !(warm && x.prime));
+  const list = (p = pn(), skipPrime = warm) => allSteps(p).filter(x => !(skipPrime && x.prime));
+  // Resume at a checklist prompt. The deck reconstructs the earlier settings
+  // from the steps, without replaying a click or submitting a partial edit.
+  function restore(saved) {
+    if (saved?.flow !== flow || !["learn", "practice"].includes(saved.mode) ||
+        !["r", "g"].includes(saved.panel) || typeof saved.warm !== "boolean" ||
+        (saved.warm && !FL.warm) || typeof saved.retry !== "boolean") return;
+    const { step, total, missed: misses } = saved;
+    if (total !== list(saved.panel, saved.warm).length || !Number.isInteger(step) || step < 0 || step > total ||
+        !Array.isArray(misses) || misses.length > step || (saved.mode === "learn" && (misses.length || saved.retry)) ||
+        (step === total && saved.retry)) return;
+    for (const [j, index] of misses.entries()) {
+      if (!Number.isInteger(index) || index < 0 || index >= step || (j && index <= misses[j - 1])) return;
+    }
+    panel = saved.panel; warm = saved.warm; mode = saved.mode;
+    i = step; done = i === total; tries = saved.retry ? 1 : 0; missed = [...misses];
+  }
+  restore(opts.resume);
+  let ready = false;
+  function remember(total) {
+    if (ready) opts.onProgress?.({ flow, panel: pn(), warm, mode, step: i, total,
+      retry: tries > 0, missed: [...missed] });
+  }
   const expand = (c) => {
     const P = pn(), inst = INST_PARTS[P], eng = ENG_PARTS;
     return ids(c).flatMap((id) => (id === "inst" ? inst : id === "eng" ? eng : P==="g"&&id==="rad" ? ["mfd"] : [id]));
@@ -433,7 +460,8 @@ export function mount(host, opts = {}) {
     else {svg.replaceChildren();drawWalk();placeHits()}
   }
   const nb = (label, fn, cls = "btn") => { const b = h("button", { type: "button", class: cls }, label); b.onclick = fn; return b; };
-  function reset() { i = 0; tries = 0; firstOk = 0; missed = []; done = false; drawAll(); if (zk) zoomShow(null); if(FL.walk)fitCard(); render(); }
+  function build() { drawAll(); if (zk) zoomShow(null); if(FL.walk)fitCard(); render(null, FL.walk ? tries : 0); }
+  function reset() { i = 0; tries = 0; missed = []; done = false; build(); }
   function advance(previous){
     i++;
     done=i>=list().length;
@@ -475,9 +503,13 @@ export function mount(host, opts = {}) {
       if(ok)perform(list()[i],document.activeElement);
       return;
     }
-    if(!ok){tries++;return}
+    if (!ok) {
+      tries++;
+      if (tries === 1) remember(list().length);
+      return;
+    }
     const it=list()[i];
-    if(!tries)firstOk++;else missed.push(it.t);
+    if(tries)missed.push(i);
     tries=0;
     advance(it);
     if(deck)followStep();
@@ -521,10 +553,16 @@ export function mount(host, opts = {}) {
   }
   const itemHtml = (it) => `<p class="sf-item">${rich(it.t)}</p>${it.k ? `<p class="sf-chk">${rich(it.k)}</p>` : ""}`;
   function render(justDone = null, tries2 = 0) { const L = list(), it = L[Math.min(i, L.length - 1)], prev = i > 0 ? L[i - 1] : null;
+    if (flow === "walk") {
+      F.root.dataset.reading = ({s1:"cabin",s2:"tail",s3:"surface",s4:"fuel",s5:"nose",s6:"fuel",s7:"fuel",s8:"surface"})[it.c] || "";
+    } else if (flow === "start") {
+      F.root.dataset.reading = done ? "taxi" : it.action === "oil" ? "oil" : it.p === 3 ? "after" : "start";
+    }
+    remember(L.length);
     svg.classList.remove("nolab"); svg.classList.toggle("nonum", mode !== "learn");
     phases.innerHTML = PH.map((p, k) => { const n = L.filter((x) => x.p === k).length, skip = FL.warm && warm && n === 0, cur = !done && it.p === k, past = done || (L.findIndex((x) => x.p === k) < i && !cur);
       return `<div class="sf-ph${cur ? " cur" : ""}${past && !skip ? " past" : ""}${skip ? " sf-skip" : ""}"><span class="sf-pn">${esc(p)}</span><span class="sf-pc">${skip ? "warm: skip" : n + (n === 1 ? " item" : " items")}</span></div>`; }).join("");
-    if(deck&&mode==="learn"){
+    if(mode==="learn" && !done){
       [...phases.children].forEach((node,k)=>{
         const index=L.findIndex(x=>x.p===k);
         if(index<0)return;
@@ -556,14 +594,14 @@ export function mount(host, opts = {}) {
     btns.replaceChildren();
     const unit = FL.walk ? "Station" : "Step";
     if (done) {
-      card.innerHTML = `<span class="label">${mode === "learn" ? "Flow learned" : `Flow complete · ${firstOk} of ${L.length} first try`}</span><p class="sf-item">Now verify with the printed checklist.</p><p class="sf-why">${FL.walk ? "Walk it again with the POH checklist in hand and read every item at each station." : "Read each item and confirm it's set, then say \"checklist complete.\""}${missed.length ? ` Missed: ${missed.map((x) => esc(plain(x).split(":")[0])).join(", ")}.` : ""}</p>`;
+      card.innerHTML = `<span class="label">${mode === "learn" ? "Flow learned" : `Flow complete · ${L.length - missed.length} of ${L.length} first try`}</span><p class="sf-item">Now verify with the printed checklist.</p><p class="sf-why">${FL.walk ? "Walk it again with the POH checklist in hand and read every item at each station." : "Read each item and confirm it's set, then say \"checklist complete.\""}${missed.length ? ` Missed: ${missed.map(index => esc(plain(L[index].t).split(":")[0])).join(", ")}.` : ""}</p>`;
       const nx = mode === "learn" ? "practice" : "learn";
       const again=m=>{
         modeChips.set(m);setMode(m);
         if(deck)followStep();
       };
       btns.append(nb("Again", () => again(mode), "btn pri"), nb(mode === "learn" ? "Practice it" : "Back to learn", () => again(nx), "btn ghost")); return; }
-    const head = `<span class="label">${unit} ${i + 1} of ${L.length} · ${esc(PHF[it.p])}</span>`;
+    const head = `<span class="label">${unit} ${i + 1} of ${L.length}${FL.walk ? "" : " · " + esc(PHF[it.p])}</span>`;
     if (mode === "learn") {
       const back = nb("← Back", () => {
         if(i===0)return;
@@ -612,19 +650,58 @@ export function mount(host, opts = {}) {
       zoomShow(({s1:"cab",s2:"tail",s3:"rw",s4:"rw",s5:"nose",s6:"lw",s7:"lw",s8:"lw"})[it.c]);
     }, "btn ghost")); }
   // Keep the walk-around controls stationary across all eight stations.
-  function fitCard() { const L = ["r", "g"].flatMap((p) => allSteps(p)), keep = card.innerHTML; card.style.minHeight = "0"; let mx = 0;
-    for (const it of L) { card.innerHTML = `<span class="label">Step 10 of 25 · ${esc(PHF[it.p])}</span>${itemHtml(it)}<p class="sf-why">${rich(it.w)}</p>`; mx = Math.max(mx, Math.ceil(card.getBoundingClientRect().height));
-      card.innerHTML = `<span class="label">Step 10 of 25 · ${esc(PHF[it.p])}</span><p class="sf-item">${esc(it.t)}</p><p class="sf-why">Tap where you'd do this.</p><p class="sf-ok">✓ ${esc(it.t)}</p><p class="sf-why">${rich(it.w)}</p>`; mx = Math.max(mx, Math.ceil(card.getBoundingClientRect().height)); }
-    card.innerHTML = `<span class="label">Flow complete · 15 of 25 first try</span><p class="sf-item">Now verify with the printed checklist.</p><p class="sf-why">Walk it again with the POH checklist in hand and read every item at each station. Missed: Mixture, Fuel pump, Magnetos.</p>`; mx = Math.max(mx, Math.ceil(card.getBoundingClientRect().height));
-    card.innerHTML = keep; card.style.minHeight = mx + "px"; }
-  if(FL.walk){let rz = 0; const onRz = () => { clearTimeout(rz); rz = setTimeout(fitCard, 150); }; addEventListener("resize", onRz); F.on(() => { clearTimeout(rz); removeEventListener("resize", onRz); });}
+  // All samples occupy one grid cell. A single layout pass measures the
+  // tallest one without touching the live region (or its keyboard focus).
+  function fitCard() {
+    const width = card.clientWidth;
+    if (!width) return;
+    const probe = h("div", { class: "sf-measure", "aria-hidden": "true", inert: true });
+    probe.style.width = width + "px";
+    const steps = list();
+    steps.forEach((it, index) => {
+      const prev = steps[index-1];
+      const sample = h("div", { class: "sf-card" });
+      const learned = itemHtml(it) + `<p class="sf-why">${rich(it.w)}</p>`;
+      const practice = `<p class="sf-item">${rich(it.t)}</p><p class="sf-why">Tap that station on the airplane.</p>` +
+        (prev ? `<p class="sf-ok">✓ ${rich(prev.t)}</p><p class="sf-why">${rich(prev.w)}</p>` : "<p class='sf-why'>Try another station.</p>");
+      sample.innerHTML = `<span class="label">Station ${index+1} of ${steps.length}</span>` + (mode === "learn" ? learned : practice);
+      probe.append(sample);
+    });
+    wrap.append(probe);
+    card.style.minHeight = Math.ceil(probe.getBoundingClientRect().height) + "px";
+    probe.remove();
+  }
+  if (FL.walk) {
+    let width = 0;
+    const observer = new ResizeObserver(() => {
+      if (width !== card.clientWidth) { width = card.clientWidth; fitCard(); }
+    });
+    observer.observe(card);
+    document.fonts.ready.then(() => { if (card.isConnected) fitCard(); });
+    F.on(() => observer.disconnect());
+  }
   function setMode(m) { mode = m === "practice" ? "practice" : "learn"; reset(); }
   const r1 = row(F.ctrl, "Mode"); const modeChips = chips(r1, [["learn", "Learn"], ["practice", "Practice"]], mode, (v) => setMode(v || "learn"), { label: "Mode" });
   if (FL.panels) { const r2 = row(F.ctrl, null); r2.classList.add("sf-opts"); const o1 = h("div", { class: "sf-opt" }, h("span", { class: "label ctrl-lab" }, "Panel")); r2.append(o1);
     chips(o1, [["r", "Round"], ["g", "G1000"]], panel, (v) => { panel = v || "r"; rememberPanel(panel); reset(); explain(); }, { label: "Panel" });
-    if (FL.warm) { const o2 = h("div", { class: "sf-opt" }, h("span", { class: "label ctrl-lab" }, "Engine")); r2.append(o2); chips(o2, [["cold", "Cold"], ["warm", "Warm"]], "cold", (v) => { warm = v === "warm"; reset(); }, { label: "Engine" }); } }
-  function explain() { const P = pn(); F.caption(FL.cap, FL.title(P));
-    F.explain(rich(FL.text(P) + `${FL.walk ? "" : " This practice panel shows example readings. Control positions vary between airplanes."} <b>Confirm with your [[CFI]] and your airplane's [[POH]].</b> <span class="src">${FL.src(P)}</span>`)); }
-  explain(); reset();
+    if (FL.warm) { const o2 = h("div", { class: "sf-opt" }, h("span", { class: "label ctrl-lab" }, "Engine")); r2.append(o2); chips(o2, [["cold", "Cold"], ["warm", "Warm"]], warm ? "warm" : "cold", (v) => { warm = v === "warm"; reset(); }, { label: "Engine" }); } }
+  if(FL.walk) F.ctrl.prepend(r1);
+  function explain() {
+    const P = pn();
+    const opened = F.explainEl.querySelector("details")?.open;
+    const warning = FL.walk ? "Key checks only." : "Example panel and readings.";
+    F.root.setAttribute("aria-label", FL.title(P));
+    const more = FL.walk ?
+      (F.root.closest(".reader") ? "Choose <b>View aircraft</b> to inspect six stops on the model." : "") : LEARN;
+    F.explain(rich(`
+      <div class="sf-reminder">${warning} Verify every item with the checklist for your airplane and your [[CFI]].</div>
+      <details class="sf-reference"${opened ? " open" : ""}>
+        <summary>${esc(FL.cap)} · notes and sources</summary>
+        <p>${FL.text(P)}${FL.walk ? "" : " Control positions vary between airplanes."}</p>
+        ${more ? "<p>" + more + "</p>" : ""}
+        <span class="src">${FL.src(P)}</span>
+      </details>`));
+  }
+  explain(); build(); ready = true;
   return { destroy: () => F.destroy() };
 }

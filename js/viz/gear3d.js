@@ -7,13 +7,13 @@
 // into a ground loop. The airplane yaws about its main wheels; the yellow CG mark and its drop line ride with it.
 // Sources: PHAK Ch 3 and Ch 7 (landing gear: tricycle, conventional/tailwheel, retractable; floats and skis); AFH Ch 14 (tailwheel airplanes:
 // CG behind the main wheels, ground loops). Geometry lives in gearparts.js and is checked by tests/gear-geom.mjs.
-import { frame, chips } from "./base.js?v=db967e18d6";
-import { planeStage } from "./planestage.js?v=db967e18d6";
-import { buildGearModel } from "./gearparts.js?v=db967e18d6";
-import { rich } from "../core/rich.js?v=db967e18d6";
-import { h, reduced } from "../core/util.js?v=db967e18d6";
-import { tags3d } from "./tags3d.js?v=db967e18d6";
-import { buildRunway } from "./runwayscene.js?v=db967e18d6";
+import { frame, chips } from "./base.js?v=89951ae3a1";
+import { planeStage } from "./planestage.js?v=89951ae3a1";
+import { buildGearModel } from "./gearparts.js?v=89951ae3a1";
+import { rich } from "../core/rich.js?v=89951ae3a1";
+import { h, reduced } from "../core/util.js?v=89951ae3a1";
+import { tags3d } from "./tags3d.js?v=89951ae3a1";
+import { buildRunway } from "./runwayscene.js?v=89951ae3a1";
 const XM = -1.22, XN = 4.2, YEL = 0xffd23f, D = Math.PI / 180;
 const XMC = 2.06;   // tailwheel main-wheel ground contact, stage frame (the tailwheel fuselage is no longer slid back onto XM, JD t102u)
 const CASE = {
@@ -148,7 +148,7 @@ export function mount(host, opts = {}) {
     else { S.setView(SWERVEV, RISE); tr = { dir: "in", t0: performance.now(), rise: RISE, fade: RWF }; }
     S.kick(); };
   function done() { go.dataset.done = "1"; go.textContent = "Reset"; F.root.dataset.swerve = "done"; F.root.dataset.yaw = yaw.toFixed(2); F.caption(cs === "ahead" ? "Straightens out" : "Ground loop", CASE[cs].cap[0]); F.explain(`<b>${CASE[cs].end}</b> ${rich(CASE[cs].text)} <span class="src">PHAK 3, 7 · AFH 14</span>`); tagsFor(); S.kick(); }   // camera already on the swerve view: no refit (a refit would back off for the airplane that rolled ahead)
-  const OTHER = { retr: ["Retractable gear", "Watch it cycle", "Retractable gear folds into the airplane in cruise to cut drag, then extends for takeoff and landing. Here the main wheels slide in under the belly and rise into wells, and the nose leg folds aft. It is more to check on preflight, and gear-up landings happen. Retractable gear also makes an airplane complex, which needs a logbook endorsement (14 CFR 61.31(e))."],
+  const OTHER = { retr: ["Retractable gear", "Watch it cycle", "Retractable gear folds into the airplane in cruise to cut drag, then extends for takeoff and landing. Here the main wheels slide in under the belly and rise into wells, and the nose leg folds aft. For a landplane to count as complex, it also needs flaps and a controllable-pitch propeller. Acting as pilot in command of a complex airplane generally requires specific training and an instructor endorsement."],
     float: ["Floats", "Land on water", "[[Floats]] replace the wheels so the airplane can take off and land on water. Seaplane flying needs its own rating and training."],
     ski: ["Skis", "Land on snow", "Skis let the airplane land on snow; on many installations they mount around the wheels. Fixed gear is simplest; each option trades simplicity for capability."] };
   const CORNER = { tri: CASE.ahead.corner, tail: CASE.behind.corner, retr: "e.g. Cessna 172RG", float: "e.g. 172 on floats", ski: "e.g. 172 on wheel-skis" };
@@ -167,7 +167,7 @@ export function mount(host, opts = {}) {
     S.highlight(HL[gt]);
     tagsFor(); if (!back) S.setView(viewFor()); else if (tr) tr.view = viewFor(); S.setFlow(gt === "retr" && !reduced());
     cornerFor();
-    if (!on) { const [big, lab, txt] = OTHER[gt]; swerveBtn(false); F.caption(big, lab); F.explain(`${rich(txt)} <span class="src">PHAK 7${gt === "retr" ? " · 14 CFR 61.31(e)" : ""}</span>`); S.kick(); return; }
+    if (!on) { const [big, lab, txt] = OTHER[gt]; swerveBtn(false); F.caption(big, lab); F.explain(`${rich(txt)} <span class="src">PHAK 7${gt === "retr" ? " · 14 CFR 61.1, 61.31(e)" : ""}</span>`); S.kick(); return; }
     swerveBtn(true); go.textContent = "Start a swerve";
     F.caption(CASE[cs].cap[0], CASE[cs].cap[1]); F.explain(`${rich(CASE[cs].text)} Tap <b>Start a swerve</b> to see it. <span class="src">PHAK 3, 7 · AFH 14</span>`); }
   reset();

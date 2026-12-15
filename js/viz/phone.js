@@ -4,7 +4,7 @@ const mq = window.matchMedia("(max-width: 600px)");
 export function responsive(build) {
   return (host, opts = {}) => {
     let phone = mq.matches;
-    let inst = build(host, opts, phone, {});
+    let inst = build(host, opts, phone, opts.draft?.state ?? {});
     function resize() {
       // A browser can notify after several resizes, back at the original width.
       if (phone === mq.matches) return;
@@ -17,7 +17,11 @@ export function responsive(build) {
       inst = build(host, opts, phone, state);
     }
     mq.addEventListener("change", resize);
-    return { destroy() { mq.removeEventListener("change", resize); inst.destroy(); } };
+    return { destroy() {
+      mq.removeEventListener("change", resize);
+      if (opts.draft) opts.draft.state = inst.snapshot?.();
+      inst.destroy();
+    } };
   };
 }
 export function vb(F, P, wide, phone) { const v = P ? phone : wide; if (P) F.stage.style.aspectRatio = `${v[2]} / ${v[3]}`; return v.join(" "); }

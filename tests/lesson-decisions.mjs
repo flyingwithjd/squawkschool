@@ -94,7 +94,26 @@ if (process.env.BROWSER) {
       assert.match(await page.locator(".inop-intro").innerText(),/Landing light.*Night VFR.*0/);
       await choose("Unsure");
       assert.match(await out.innerText(),/certification basis/);
-      for(let i=0;i<4;++i) await choose("No");
+      const row=page.locator(".inop-check .on .hv-row");
+      const measure=()=>row.evaluate(e=>e.getBoundingClientRect().top+scrollY);
+      const y=await measure();
+      await choose("No");
+      assert(Math.abs(await measure()-y)<2, "the next step moved the answers");
+      // Returning directly to pane 2 should keep both the selected item
+      // and the decision. The first pane hasn't loaded yet on this visit.
+      await choose("Unsure");
+      await page.reload();
+      await out.waitFor();
+      assert.match(await page.locator(".inop-intro").innerText(),/Landing light.*Night VFR.*0/);
+      assert.match(await out.innerText(),/supplements/);
+      await use(".switch-lesson-view button:first-child");
+      assert.equal(await page.locator(".ko-fault select").inputValue(),"land");
+      await use(".switch-lesson-view button:last-child");
+      assert.match(await out.innerText(),/supplements/);
+      for(let i=1;i<4;++i) {
+        assert(Math.abs(await measure()-y)<2, "the answer row moved on step "+(i+1));
+        await choose("No");
+      }
       assert.match(await out.innerText(),/no hazard/);
       await tap(page.locator(".inop-check").getByRole("button",{name:"Back"}));
       await choose("Yes");

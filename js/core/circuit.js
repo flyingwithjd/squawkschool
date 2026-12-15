@@ -2,19 +2,31 @@
 // stable across reloads, lesson visits and round trips to the radio trainer.
 export const phases = ["Brief", "Taxi", "Run-up", "Departure", "Pattern", "Final"];
 export const lessons = ["ap1/num", "ap3/hold", "gl2/ignition", "wx1/comp", "gl4/legs", "fl4/dec"];
+// Original six circuit positions also identify routes from lessons and checklists.
+export const circuitStops = [2, 5, 6, 7, 8, 9];
+export const decisionCount = 12;
 export const heading = n => String((n + 360) % 360 || 360).padStart(3, "0") + "°";
 const inRange = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 
 export function newCircuit(runway = 1 + Math.floor(Math.random() * 36), seed = Math.floor(Math.random() * 2 ** 32)) {
-  return { v: 1, runway, seed, phase: 0, answers: phases.map(() => null) };
+  return { v: 2, runway, seed, phase: 0, answers: Array(decisionCount).fill(null) };
 }
 export function validCircuit(lab) {
-  return lab?.v === 1 && inRange(lab.runway, 1, 36) && inRange(lab.seed, 0, 0xffffffff)
-    && Array.isArray(lab.answers) && lab.answers.length === phases.length
+  const count = lab?.v === 1 ? phases.length : lab?.v === 2 ? decisionCount : 0;
+  return count > 0 && inRange(lab.runway, 1, 36) && inRange(lab.seed, 0, 0xffffffff)
+    && Array.isArray(lab.answers) && lab.answers.length === count
     && lab.answers.every(v => v === null || inRange(v, 0, 2))
-    && inRange(lab.phase, 0, phases.length) && (lab.phase < phases.length || !lab.answers.includes(null));
+    && inRange(lab.phase, 0, count) && (lab.phase < count || !lab.answers.includes(null));
 }
-const aim = "https://www.faa.gov/air_traffic/publications/aim_html/";
+export function resumeCircuit(saved) {
+  if (!validCircuit(saved)) return newCircuit();
+  if (saved.v === 2) return saved;
+  const lab = newCircuit(saved.runway, saved.seed);
+  circuitStops.forEach((index, i) => lab.answers[index] = saved.answers[i]);
+  lab.phase = circuitStops[saved.phase] ?? 0;
+  return lab;
+}
+const aim = "https://www.faa.gov/air_traffic/publications/atpubs/aim_html/";
 const markings = ["FAA airport markings", aim + "chap2_section_3.html"];
 
 export function planCircuit({runway, seed}) {

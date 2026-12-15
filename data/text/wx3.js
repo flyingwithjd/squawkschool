@@ -15,7 +15,7 @@ export default {
       kdr: { k: "Turbulence; gusty wind technique.", d: "Adjust approach speed for gusts.", r: "Loss of control near the ground.", codes: ["PA.I.C.K3g", "PA.IV.B.S7"] } },
     { id: "wake", label: "Wake turbulence · AIM 7-4", title: "Wake turbulence",
       body: `<p>Every wing makes two counter-rotating vortices, from rotation to touchdown. They are strongest behind an airplane that is <strong>heavy, clean and slow</strong>, and they sink several hundred feet per minute. The usual hazard is a roll that can exceed your aileron authority. <span class="src">AIM 7-4-2 to 7-4-4</span></p>
-<p>Pick a situation below.</p>`,
+<p>Pick a situation in the diagram. Notice where the vortices begin and end, then trace where the wind could carry them.</p>`,
       viz: { type: "wake", opts: { mode: "land" } },
       kdr: { k: "Wake turbulence avoidance.", d: "Plan a path that stays above a larger airplane's wake.", r: "Wake encounters close to the ground.", codes: ["PA.II.F.R3", "PA.III.B.R3"] } },
     { id: "scn", label: "Flight decisions", title: "Air you can’t see",

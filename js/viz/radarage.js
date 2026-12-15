@@ -1,7 +1,7 @@
 // One illustrative mosaic. The later outline is a possible evolution,
 // not a prediction based on the observed echo or a route-clearance tool.
-import { h,s } from "../core/util.js?v=db967e18d6";
-import { frame, chips, slider } from "./base.js?v=db967e18d6";
+import { h,s } from "../core/util.js?v=89951ae3a1";
+import { frame, chips, slider } from "./base.js?v=89951ae3a1";
 
 const plane = new URL("../../assets/skyhawk-overhead.png",import.meta.url).href;
 const time = n => "16:" + String(n).padStart(2,"0") + "Z";
@@ -100,6 +100,7 @@ export function mount(host) {
   const ro=new ResizeObserver(draw);
   ro.observe(F.stage);
   F.on(()=>ro.disconnect());
-  draw();
+  // Measure the final plot once frame has placed the controls beside it.
+  queueMicrotask(draw);
   return F;
 }

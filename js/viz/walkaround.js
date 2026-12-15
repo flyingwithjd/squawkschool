@@ -2,10 +2,10 @@
 // Tap a station: the camera glides there and lights only that area. Each station has a few findings; for each, decide
 // Ground it or All clear, then see why (AFH Ch 2). A ring on the model marks where the finding is. Orbit on the canvas only.
 // Sources: FAA-H-8083-3C AFH Ch 2 (preflight assessment); C172S POH Sec 4 (oil 5 qt minimum, 8 qt capacity).
-import { frame, chips } from "./base.js?v=db967e18d6";
-import { planeStage } from "./planestage.js?v=db967e18d6";
-import { rich } from "../core/rich.js?v=db967e18d6";
-import { h } from "../core/util.js?v=db967e18d6";
+import { frame, chips } from "./base.js?v=89951ae3a1";
+import { planeStage } from "./planestage.js?v=89951ae3a1";
+import { rich } from "../core/rich.js?v=89951ae3a1";
+import { h } from "../core/util.js?v=89951ae3a1";
 const A = "AFH 2";
 export const STATIONS = [
   { k: "cabin", t: "Cabin", view: "cabin", hl: ["fuselage"], check: "Papers aboard, [[control lock]] out, switches off, fuel selector in every position including OFF, belts, seats locked in their rails, windows, instruments.",
@@ -41,12 +41,13 @@ export const STATIONS = [
       { t: "Ripples along the spar line", d: "Faint waves in the skin along the rivet line across the wing.", bad: true, why: "Ripples, creases or bubbles on a spar line can mean internal damage.", p: [-2.0, 8.7, -7.5] },
       { t: "Smooth leading edge", d: "No dents, the stall warning opening is clear, the fuel cap is tight.", bad: false, why: "All good. Finish the wing and the walkaround is done.", p: [-0.4, 8.3, -5.5] } ] },
 ];
-export function mount(host) {
+export function mount(host, {resume, onProgress} = {}) {
   const F = frame(host, { cls: "walk capin p3cap", corners: { tl: "Walkaround · POH order", tr: "" } });
   const S = planeStage(F.stage, { view: "iso", orbit: false, maxFps: 30 });   // the six station buttons are its views
   const band = () => { const c = F.stage.querySelector(".corner.tl"); if (c) S.setTopBand(c.offsetTop + c.offsetHeight + 6); }; band(); requestAnimationFrame(band);   // corner labels never sit over the model
   const mark = h("div", { class: "wk-mark", "aria-hidden": "true" }); F.stage.append(mark);
   let si = 0, fi = 0, answered = false, right = 0, tries = 0;
+  const remember = (choice = null) => onProgress?.({si, fi, choice, right, tries});
   const st = chips(F.ctrl, STATIONS.map((s, i) => [String(i), `${i + 1} ${s.t}`]), "0", (v) => go(+v), { label: "Stations" });
   const card = h("div", { class: "wk-card" });
   const bGround = h("button", { type: "button", class: "btn wk-no" }, "Ground it"), bOk = h("button", { type: "button", class: "btn ghost" }, "All clear"), bNext = h("button", { type: "button", class: "btn ghost arrow" }, "Next finding");
@@ -57,14 +58,30 @@ export function mount(host) {
   function show() { const s = STATIONS[si], f = s.f[fi]; answered = false; mark.classList.remove("bad", "ok");
     ft.innerHTML = `<span class="wk-n">Finding ${fi + 1} of ${s.f.length}</span><b>${rich(f.t)}</b><p>${rich(f.d)}</p><p class="wk-v">Your call: ground it, or all clear?</p>`;
     bGround.disabled = bOk.disabled = false; }
-  function answer(sayBad) { if (answered) return; answered = true; const f = STATIONS[si].f[fi], good = sayBad === f.bad; tries++; if (good) right++;
+  function answer(sayBad, restoring = false) { if (answered) return; answered = true; const f = STATIONS[si].f[fi], good = sayBad === f.bad; if (!restoring) { tries++; if (good) right++; remember(sayBad); }
     mark.classList.add(f.bad ? "bad" : "ok"); bGround.disabled = bOk.disabled = true;
     ft.querySelector(".wk-v").outerHTML = `<p class="wk-v ${good ? "yes" : "no"}"><b>${good ? "Right" : "Not quite"}: ${f.bad ? "ground it" : "all clear"}.</b> ${rich(f.why)} <span class="src">${A}</span></p>`;
     F.corner("tr", `${right} of ${tries} right`); }
   bGround.onclick = () => answer(true); bOk.onclick = () => answer(false);
-  bNext.onclick = () => { const s = STATIONS[si]; fi = (fi + 1) % s.f.length; show(); };
+  bNext.onclick = () => { const s = STATIONS[si]; fi = (fi + 1) % s.f.length; show(); remember(); };
   S.previewButtons(st.el,b=>STATIONS[b.dataset.v]?.hl);
-  function go(i) { si = i; fi = 0; st.set(String(i)); const s = STATIONS[i]; S.highlight(s.hl); S.setView(s.view); F.caption(`Station ${i + 1} of 6`, s.t); F.explain(`<b>Check here:</b> ${rich(s.check)} <span class="src">AFH 2 · your POH</span>`); show(); }
-  go(0);
+  function go(i, finding = 0, restoring = false) {
+    si = i; fi = finding; st.set(String(i));
+    const s = STATIONS[i];
+    F.root.dataset.reading = ["rwing","lwing"].includes(s.k) ? "fuel" : s.k;
+    S.highlight(s.hl); S.setView(s.view, restoring ? 1 : undefined);
+    F.caption(`Station ${i + 1} of 6`, s.t);
+    F.explain(`<b>Check here:</b> ${rich(s.check)} <span class="src">AFH 2 · your POH</span>`);
+    show();
+    if (!restoring) remember();
+  }
+  if (Number.isInteger(resume?.si) && Number.isInteger(resume.fi) && STATIONS[resume.si]?.f[resume.fi]) {
+    if (Number.isSafeInteger(resume.tries) && Number.isSafeInteger(resume.right) && resume.right >= 0 && resume.right <= resume.tries) {
+      ({right, tries} = resume);
+      if (tries) F.corner("tr", right + " of " + tries + " right");
+    }
+    go(resume.si, resume.fi, true);
+    if (typeof resume.choice === "boolean") answer(resume.choice, true);
+  } else go(0, 0, true);
   return { destroy() { S.destroy(); F.destroy(); } };
 }

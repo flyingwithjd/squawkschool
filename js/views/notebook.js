@@ -1,12 +1,15 @@
-import { PAR_TITLE, SOLO_TITLE } from "../core/kthist.js?v=db967e18d6";
+import { PAR_TITLE, SOLO_TITLE } from "../core/kthist.js?v=89951ae3a1";
 // Learner-owned debrief. The notes and observations live in the existing
 // progress export. They never change a score, a review date or an endorsement.
-import { h, pct, download } from "../core/util.js?v=db967e18d6";
-import { S, save } from "../core/store.js?v=db967e18d6";
-import { pagesOf } from "../core/flow.js?v=db967e18d6";
-import { isKnown, blindList } from "../core/progress.js?v=db967e18d6";
-import { STAGE_CHECK } from "../../data/course.js?v=db967e18d6";
-import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/index.js?v=db967e18d6";
+import { entries, entryTarget, savedPages, editPage } from "../core/study.js?v=89951ae3a1";
+import { studyPlan } from "./study-plan.js?v=89951ae3a1";
+import { icon, copyPageLink } from "./study-tools.js?v=89951ae3a1";
+import { h, pct, download } from "../core/util.js?v=89951ae3a1";
+import { S, save } from "../core/store.js?v=89951ae3a1";
+import { pagesOf } from "../core/flow.js?v=89951ae3a1";
+import { isKnown, blindList } from "../core/progress.js?v=89951ae3a1";
+import { STAGE_CHECK } from "../../data/course.js?v=89951ae3a1";
+import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/index.js?v=89951ae3a1";
 
 export function noteField(unit, prompt = "Question for my instructor", showLink = true) {
   const field = h("textarea", { rows: 2, maxlength: 1600, placeholder: "Add a note…" });
@@ -56,9 +59,24 @@ function savedWork(id) {
 }
 function exportBrief() {
   const stages = stageData(), pages = reviewPages(stages);
-  const lines = ["Squawk School · Instructor discussion", "Personal study notes · " + new Date().toLocaleDateString(),
-    "", "Last practice results", ...stages.map(s => s.title + " — " + s.score),
-    "", "Pages to revisit", ...pages.map(p => `${p.name} (${p.count}) · #/lesson/${p.key}`)];
+  const url = hash => new URL(hash, location.href).href;
+  const lines = ["Squawk School · Instructor discussion", "Personal study notes · " + new Date().toLocaleDateString()];
+  if (entries().length) lines.push("", "My plan");
+  for (const entry of entries()) {
+    const target = entryTarget(entry.key);
+    lines.push("",entry.date);
+    if (entry.covered) lines.push("Covered — " + entry.covered);
+    if (entry.next) lines.push((entry.done ? "Completed" : "To practice") + " — " + entry.next);
+    if (target) lines.push(target.code + " · " + target.title, url(target.href));
+  }
+  const saved = savedPages();
+  if (saved.length) lines.push("", "Saved pages");
+  for (const p of saved) {
+    lines.push("",p.code + " · " + p.title, url(p.href));
+    if (p.note) lines.push(p.note);
+  }
+  lines.push("", "Last practice results", ...stages.map(s => s.title + " — " + s.score),
+    "", "Pages to revisit", ...pages.map(p => p.name + " (" + p.count + ") · " + url("#/lesson/" + p.key)));
   for (const unit of ORDER) {
     const notes = [S().questionsForCFI?.[unit], S().notes?.[unit]].filter(Boolean);
     const work = savedWork(unit);
@@ -67,15 +85,88 @@ function exportBrief() {
   download("squawk-school-brief.txt", lines.join("\n"), "text/plain;charset=utf-8");
 }
 
+function pageShelf() {
+  const box = h("section",{class:"page-shelf"});
+  const items = savedPages();
+  const list = h("div",{class:"saved-list"});
+  const title = h("h3",{},"Saved pages");
+  box.append(title);
+  if (!items.length) {
+    const hint = h("p",{class:"dim"},"Use the bookmark ",h("span")," or Notes on a lesson page to save it here.");
+    hint.querySelector("span").innerHTML = icon("bookmark");
+    box.append(hint);
+    return box;
+  }
+  if (items.length > 4) {
+    const filter = h("input",{type:"search",placeholder:"Find a saved page or note","aria-label":"Find a saved page or note"});
+    const empty = h("p",{class:"dim",hidden:true,role:"status"},"No saved pages match.");
+    filter.oninput = () => {
+      const q = filter.value.trim().toLowerCase();
+      let visible = 0;
+      for (const row of list.children) {
+        const text = row.querySelector("a").textContent + " " + row.querySelector("textarea").value;
+        row.hidden = !text.toLowerCase().includes(q);
+        if (!row.hidden) visible++;
+      }
+      empty.hidden = visible > 0;
+    };
+    box.append(filter,empty);
+  }
+  for (const page of items) {
+    const row = h("article",{class:"saved-page"});
+    const link = h("a",{href:page.href},h("span",{class:"label"},page.code),page.title + " →");
+    const pin = h("button",{type:"button","aria-pressed":String(page.saved)});
+    pin.innerHTML = icon("bookmark");
+    const text = h("p",{},page.note);
+    const field = h("textarea",{rows:3,maxlength:1600,"aria-label":"Note on " + page.title,placeholder:"Write a note…"});
+    field.value = page.note;
+    const edit = h("button",{type:"button"});
+    const copy = h("button",{type:"button",onclick:()=>copyPageLink(page.key,row)},"Copy link");
+    const actions = h("div",{class:"plan-bar"},edit,copy);
+    function sync(editing) {
+      field.hidden = !editing;
+      text.hidden = !!editing || !page.note;
+      edit.textContent = editing ? "Done" : page.note ? "Edit note" : "Add note";
+      pin.title = page.saved ? "Remove bookmark" : "Bookmark this page";
+      pin.setAttribute("aria-pressed",String(page.saved));
+      pin.setAttribute("aria-label",pin.title + " · " + page.title);
+      const removed = !page.saved && !page.note && !editing;
+      row.classList.toggle("removed",removed);
+      if (removed) { text.textContent = "Removed. Bookmark again to keep this page."; text.hidden = false; }
+      else text.textContent = page.note;
+    }
+    pin.onclick = () => {
+      page.saved = !page.saved;
+      editPage(page.key,{saved:page.saved});
+      sync(!field.hidden);
+    };
+    edit.onclick = () => {
+      const editing = field.hidden;
+      sync(editing);
+      if (editing) field.focus();
+    };
+    field.oninput = () => {
+      page.note = field.value.trim() ? field.value : "";
+      editPage(page.key,{note:page.note});
+    };
+    row.append(h("div",{class:"book-heading"},link,pin), text,field,actions);
+    sync(false);
+    list.append(row);
+  }
+  box.append(list);
+  return box;
+}
+
 export function debrief(final = false) {
   const wrap = h("section", { class: "debrief" });
   const title = final ? "Course debrief" : "My study notes";
-  wrap.append(h("span", { class: "label" }, final ? "GL19 · Final review" : "Instructor discussion"),
-    h(final ? "h2" : "h1", {}, title),
-    h("p", { class: "dim" }, "Keep a question for your instructor or revisit a decision you made in a lesson."));
-  const actions = h("div", { class: "btns mt" });
-  actions.append(h("button", { class: "btn", type: "button", onclick: exportBrief }, "Download notes"),
-    h("a", { class: "btn ghost arrow", href: "#/course" }, "Course"));
+  const actions = h("div", { class: "btns" });
+  actions.append(h("button", { class: "btn", type: "button", onclick: exportBrief }, "Download notes"));
+  wrap.append(h("span", { class: "label" }, final ? "GL19 · Final review" : "Private pilot"),
+    h("div",{class:"book-heading"},h(final ? "h2" : "h1", {}, title),actions),
+    h("p", { class: "dim" }, "Saved in this browser. Download a copy to discuss with your instructor."));
+  if (final) wrap.append(h("a",{class:"notebook-link",href:"#/notebook"},"Open my plan and saved pages →"));
+  else wrap.append(studyPlan(), pageShelf());
   const stages = stageData(), pages = reviewPages(stages);
   if (pages.length) {
     const details = h("details", { class: "check-pages", open: pages.length <= 5 }, h("summary", {}, `Revisit ${pages.length} lesson page${pages.length === 1 ? "" : "s"}`));
@@ -119,7 +210,7 @@ export function debrief(final = false) {
     if (!work.length || work.some(w=>!w.page)) box.append(h("a", { href: "#/lesson/" + id }, "Return to lesson →"));
     wrap.append(box);
   }
-  if (!units.length) wrap.append(h("p", { class: "dim" }, "Decisions and notes from your lessons will appear here. You can start by writing one question above."));
+
   const recent = stages.filter(s => s.attempt);
   if (recent.length || final) {
     const summary = h("details", { class:"check-pages" }, h("summary", {}, recent.length ? "Timed practice results" : "Optional timed practice"));
@@ -129,7 +220,7 @@ export function debrief(final = false) {
     summary.append(h("a", { href:"#/sim" }, "Stage practice →"), h("a", { href:"#/ktest" }, "FAA-style practice test →"));
     wrap.append(summary);
   }
-  wrap.append(actions);
+  if (!final) wrap.append(h("a", { class: "btn ghost arrow mt", href: "#/course" }, "Browse course"));
   return wrap;
 }
 export function notebook(host) {

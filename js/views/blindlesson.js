@@ -1,15 +1,15 @@
-import { studyInfo } from "./studyhelp.js?v=db967e18d6";
+import { studyInfo } from "./studyhelp.js?v=89951ae3a1";
 // "Review blind spots": one flow that rereads the exact pages behind your open blind spots, then asks only those blind
 // spots. The 12-hour rule holds: a blind spot is asked only once its wait is over; the pages can be reread any time.
-import { h, reviewTime, fmtDue } from "../core/util.js?v=db967e18d6";
-import { canAsk, isBlind, nextReviewAt } from "../core/srs.js?v=db967e18d6";
-import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/index.js?v=db967e18d6";
-import { blindList, reviewSet, REVIEW_SIZE } from "../core/progress.js?v=db967e18d6";
-import { pagesOf } from "../core/flow.js?v=db967e18d6";
-import { destroyAll } from "../viz/index.js?v=db967e18d6";
-import { loadLesson, renderPage } from "./lesson.js?v=db967e18d6";
-import { session } from "./quiz.js?v=db967e18d6";
-import { progressMenu } from "./progmenu.js?v=db967e18d6";
+import { h, reviewTime, fmtDue } from "../core/util.js?v=89951ae3a1";
+import { canAsk, isBlind, nextReviewAt } from "../core/srs.js?v=89951ae3a1";
+import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/index.js?v=89951ae3a1";
+import { blindList, reviewSet, REVIEW_SIZE } from "../core/progress.js?v=89951ae3a1";
+import { pagesOf } from "../core/flow.js?v=89951ae3a1";
+import { destroyAll } from "../viz/index.js?v=89951ae3a1";
+import { loadLesson, renderPage } from "./lesson.js?v=89951ae3a1";
+import { session } from "./quiz.js?v=89951ae3a1";
+import { progressMenu } from "./progmenu.js?v=89951ae3a1";
 const MAXP = 6;
 // Prioritize missed questions as in Review, then work through their
 // teaching pages in course order. Keep the remaining pages one tap away.
@@ -68,7 +68,7 @@ export function blindLesson(host, at) {
     cur = i;
     // A page link still opens the right topic when another review comes due.
     const suffix = cur === 0 ? "" : "/" + (steps[cur].x?.k || "quiz");
-    history.replaceState(null,"","#/blindspots" + suffix);
+    history.replaceState(history.state,"","#/blindspots" + suffix);
     render(begin);
     window.scrollTo({top:0,left:0,behavior:"instant"});
   }

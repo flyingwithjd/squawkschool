@@ -1,7 +1,7 @@
-import {contextWire} from "./airframe-wire.js?v=db967e18d6";
-import { partButtons } from "./part-preview.js?v=db967e18d6";
-import { GOLD, IVORY } from "./wire-palette.js?v=db967e18d6";
-import { lessonRenderer, releaseLessonRenderer } from "./lesson-renderer.js?v=db967e18d6";
+import {contextWire} from "./airframe-wire.js?v=89951ae3a1";
+import { partButtons } from "./part-preview.js?v=89951ae3a1";
+import { GOLD, IVORY } from "./wire-palette.js?v=89951ae3a1";
+import { lessonRenderer, releaseLessonRenderer } from "./lesson-renderer.js?v=89951ae3a1";
 // Fuselage construction in 3D: truss, monocoque, semimonocoque (PHAK FAA-H-8083-25C Ch 3; AMT Airframe FAA-H-8083-31 Ch 1).
 // A light high-wing airplane in 3/4 view (the View slider turns it). The cowling, tail, gear and prop are solid context in thin ink;
 // the wings are ghosted and cut off near the root so the fuselage stays the focus. Only the fuselage structure changes:
@@ -9,11 +9,11 @@ import { lessonRenderer, releaseLessonRenderer } from "./lesson-renderer.js?v=db
 // with leader lines to the part they name.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { buildPlane } from "./c172-model.js?v=db967e18d6";
-import { buildClassic } from "./classic-models.js?v=db967e18d6";
-import { frame, chips } from "./base.js?v=db967e18d6";
-import { viewControl, sideName } from "./viewctl.js?v=db967e18d6";
-import { h, s, reduced, clamp } from "../core/util.js?v=db967e18d6";
+import { buildPlane } from "./c172-model.js?v=89951ae3a1";
+import { buildClassic } from "./classic-models.js?v=89951ae3a1";
+import { frame, chips } from "./base.js?v=89951ae3a1";
+import { viewControl, sideName } from "./viewctl.js?v=89951ae3a1";
+import { h, s, reduced, clamp } from "../core/util.js?v=89951ae3a1";
 
 const INK = IVORY, BG = 0x0f1620, D = Math.PI / 180;
 const TYPES = {
@@ -53,7 +53,7 @@ const ALL_DESC = "Amber carries the load. Tap a label or a part to see it on its
 const DENT_LABEL = ["DENT", "shell can buckle", true, "dent", "t"];
 const VIEW = { az: -72, el: 10, tg: [-5.2, 4.3, 0] };
 
-export function mount(host) {
+export function mount(host, {draft = {}} = {}) {
   const F = frame(host, { cls: "tall capin fus3d" });
   const stage = F.stage;
   const renderer = lessonRenderer({ antialias: true, alpha: false, powerPreference: "low-power" });
@@ -309,7 +309,11 @@ export function mount(host) {
   controls.addEventListener("change", () => kick(controls.enableDamping ? 400 : 60)); controls.addEventListener("start", () => kick(400));
   let lastW = 0;
   function resize() { const r = stage.getBoundingClientRect(); if (!r.width || !r.height) return; const c = canvas.getBoundingClientRect(); SW = c.width; SH = c.height; ox = c.left - r.left; oy = c.top - r.top; renderer.setSize(SW, SH, false); camera.aspect = SW / SH; camera.updateProjectionMatrix();
-    const [az, el] = lastW ? curAngles() : [VIEW.az, VIEW.el]; fit(az, el); if (!dentBtn.hidden) dentW = dentBtn.offsetWidth; const first = !lastW; lastW = SW; if (first) draw(true); else relabel(); fitPartsRow(); kick(); }
+    const [az, el] = lastW ? curAngles() : [VIEW.az, VIEW.el]; fit(az, el); if (!dentBtn.hidden) dentW = dentBtn.offsetWidth; const first = !lastW; lastW = SW; if (first) {
+      draw(!draft.type);
+      if (draft.sel) isolate(draft.sel);
+      if (draft.turn != null) vctl.set(draft.turn, true);
+    } else relabel(); kick(); }
   const vctl = viewControl(stage, { name: (v) => sideName(VIEW.az + v), oninput: (v) => { const el = curAngles()[1] * D, d = camera.position.distanceTo(controls.target), a = (VIEW.az + v) * D, T = controls.target;
     camera.position.set(T.x + d * Math.cos(el) * Math.cos(a), T.y + d * Math.sin(el), T.z + d * Math.cos(el) * Math.sin(a)); camera.lookAt(T); stage.dataset.camd = d.toFixed(2); controls.update(); kick(60); } });
   stage.__turn = (v) => vctl.set(v, true);   // test hook
@@ -317,7 +321,8 @@ export function mount(host) {
   const io = new IntersectionObserver((es) => { visible = es[0].isIntersecting && !document.hidden; if (visible) kick(); else { cancelAnimationFrame(raf); raf = 0; } }); io.observe(stage);
   const onVis = () => { visible = !document.hidden; if (visible) kick(); }; document.addEventListener("visibilitychange", onVis);
 
-  let type = "truss", dent = false, sel = null, dentW = 0; const dentOn = () => type === "mono" && dentW > 0;
+  let {type = "truss", dent = false} = draft;
+  let sel = null, dentW = 0; const dentOn = () => type === "mono" && dentW > 0;
   function relabel() { const L = LABELS[type].slice(); if (type === "mono" && dent) L[1] = DENT_LABEL; /* the dent takes the place of "no stringers" (same top row) */ setLabels(L); }
   function clear() { grp.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); mats.forEach((m) => m.dispose()); mats.length = 0; grp.clear(); Object.keys(anchors).forEach((k) => delete anchors[k]); Object.keys(parts).forEach((k) => delete parts[k]); }
   let preview=null;
@@ -367,26 +372,26 @@ export function mount(host) {
   function draw(animate = true) { clear(); useModel();
     ({ truss: buildTruss, mono: () => buildMono(dent), semi: buildSemi })[type](); finish(); flushLines(); memDirty = true;
     for (const k in anchors) anchors[k].applyMatrix4(grp.matrixWorld);   // label anchors in world space
-    stage.dataset.type = type; dentUI(); relabel(); const T = TYPES[type]; F.explain(`<p>${T.text} <span class="dim">Turn it with the View slider.</span></p>`);
+    stage.dataset.type = type; dentUI(); relabel(); const T = TYPES[type]; F.explain(`<p>${T.text}</p>`);
     isolate(null);
     if(animate&&!reduced()&&type!=="mono")fadeStart=performance.now();
     kick();
   }
   chips(F.ctrl, [["truss", "Truss"], ["mono", "Monocoque"], ["semi", "Semimonocoque"]], type, (v) => { if (!v) return; type = v; dent = false; makePartChips(); draw(); }, { label: "Construction type" });
-  // part chips, directly under the type row; the row is rebuilt per type in a wrapper that keeps the tallest type's height (never jumps)
+  // CSS reserves the three rows of parts. Rebuild only when the type changes so resize preserves focus.
   const partsWrap = h("div", { class: "fus-parts" }); F.ctrl.append(partsWrap); let partChips = null;
   watchParts(stage);watchParts(partsWrap);
   function makePartChips() { partsWrap.textContent = ""; partChips = chips(partsWrap, [["all", "All"], ...PARTS[type].map((p) => [p[0], p[1]])], sel || "all", (v) => isolate(!v || v === "all" ? null : v), { label: "Part", toggle: true }); }
-  function fitPartsRow() { const keep = type; partsWrap.style.minHeight = ""; let mh = 0; for (const t of Object.keys(PARTS)) { type = t; makePartChips(); mh = Math.max(mh, partsWrap.offsetHeight); } type = keep; makePartChips(); partsWrap.style.minHeight = mh + "px"; }
   // "Show a dent" lives inside the stage (bottom centre, between the bottom labels), only in Monocoque. Fixed width, so it never shifts when it flips to "Hide dent".
   const dentBtn = h("button", { class: "fus-dent", type: "button", "aria-pressed": "false", hidden: "" }); stage.append(h("div", { class: "fus-dentbox" }, dentBtn));
   const dentIco = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.6 7.4 Q10 11.6 14.4 7.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   function dentUI() { dentBtn.hidden = type !== "mono"; dentBtn.classList.toggle("on", dent); dentBtn.setAttribute("aria-pressed", dent ? "true" : "false"); const dt = dent ? "Hide dent" : "Show a dent"; if (dentBtn.dataset.t !== dt) { dentBtn.dataset.t = dt; dentBtn.innerHTML = dentIco + `<span>${dt}</span>`; } if (!dentBtn.hidden) dentW = dentBtn.offsetWidth; }
   dentBtn.addEventListener("pointerdown", (e) => e.stopPropagation()); dentBtn.addEventListener("click", () => { dent = !dent; draw(false); });
   F.caption(TYPES.truss.load, TYPES.truss.big);
-  const desc = h("p", { class: "fus-desc", "aria-live": "polite" }); desc.textContent = ALL_DESC; F.root.insertBefore(desc, F.ctrl);
+  const desc = h("p", { class: "fus-desc", "aria-live": "polite" }); desc.textContent = ALL_DESC; F.root.insertBefore(desc, F.explainEl);
   const exEl = h("p", { class: "fus-ex" }); exEl.textContent = "Example: " + TYPES.truss.ex; F.root.insertBefore(exEl, desc);
   makePartChips();
+  F.on(() => { if (lastW) Object.assign(draft,{type,dent,sel,turn:vctl.value}); });
   F.on(() => { alive = false; previews.abort(); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis); controls.dispose(); clear(); CUB.dispose(); VEGA.dispose();
     const materials=new Set();
     P.root.traverse(o=>{

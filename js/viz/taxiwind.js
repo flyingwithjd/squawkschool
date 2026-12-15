@@ -1,10 +1,10 @@
 // Taxiing in wind (nosewheel airplane): pick where the wind comes from; 3D wind streaks drift in from that side and the
 // ailerons and elevator move to the AFH Fig 2-15 positions, with a drawn yoke beside the stage showing the matching input.
 // Only the deflected surfaces are lit; everything else stays ink. Continuous camera-facing wind ribbons at 30 fps while visible; offscreen/hidden tabs pause rendering. AFH Ch 2 (FAA-H-8083-3C), Fig 2-15.
-import { frame, chips, row } from "./base.js?v=db967e18d6";
-import { planeStage } from "./planestage.js?v=db967e18d6";
-import { rich } from "../core/rich.js?v=db967e18d6";
-import { h, s, reduced, clamp } from "../core/util.js?v=db967e18d6";
+import { frame, chips, row } from "./base.js?v=89951ae3a1";
+import { planeStage } from "./planestage.js?v=89951ae3a1";
+import { rich } from "../core/rich.js?v=89951ae3a1";
+import { h, s, reduced, clamp } from "../core/util.js?v=89951ae3a1";
 const D = Math.PI / 180, INKC = "rgba(242,241,236,", ACCC = "#ffad42";
 const AIL = 20, ELEV = 16;   // degrees shown, exaggerated for clarity. Model signs: ail>0 rolls right (left aileron down); elev>0 = trailing edge down.
 // a = where the wind comes FROM, degrees clockwise from the nose. ail/elev = -1, 0, 1 (unit input), side = upwind wing.
@@ -45,7 +45,7 @@ function yokeView(parent) {
       horns.setAttribute("stroke", Math.abs(x) > 0.05 || Math.abs(y) > 0.05 ? ACCC : INKC + ".82)"); },
     item, text(t, short) { txt.textContent = t; sh.textContent = short || t; } };
 }
-export function mount(host, { start = "hl" } = {}) {
+export function mount(host, { start = "hl", draft = {} } = {}) {
   const F = frame(host, { cls: "tall tf pf tw" });
   const S = planeStage(F.stage, { view: "rear", orbit: true, ground: true, maxFps: 30 });
   // layout like the flight-controls visual: title band, then the yoke beside the stage (below it on phones), then the wind picker and the result line
@@ -110,6 +110,7 @@ export function mount(host, { start = "hl" } = {}) {
   const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
   const apply = () => { S.pose({ ail: v.ail * AIL, elev: v.elev * ELEV }); yoke.set(v.ail, -v.elev);  };
   function pick(key) { const K = CASES[key]; if (!K) return; cur = key; rowH.set(key in { hl: 1, head: 1, hr: 1 } ? key : null); rowT.set(key in { tl: 1, tail: 1, tr: 1 } ? key : null);
+    F.root.dataset.reading = ["hl","hr"].includes(key) ? "headwind" : ["tl","tr"].includes(key) ? "tailwind" : "";
     tName.textContent = K.name; yoke.text(K.yoke, K.short); chain.textContent = K.surf;
     F.explain(terms(K.why) + ` Confirm with your ${rich("[[CFI]]")} and your airplane's ${rich("[[POH]]")}. <span class="src">${SRC}. Surface movement exaggerated for clarity; wind streaks are an illustration.</span>`);
     const lit = [K.ail && "ailerons", K.elev && "elevator"].filter(Boolean);
@@ -135,8 +136,9 @@ export function mount(host, { start = "hl" } = {}) {
       bounds: [Math.min(...pts.map(p=>p.x)),Math.min(...pts.map(p=>p.y)),Math.max(...pts.map(p=>p.x)),Math.max(...pts.map(p=>p.y))],
       pts: pts.filter((_, i) => i % 5 === 0), windTick, ribbons: N, camera: S.camera.position.toArray(), frames: S.renderer.info.render.frame, memory: { ...S.renderer.info.memory } };
   };
-  pick(start);
+  pick(draft.cur || start);
+  if (draft.turn != null) S.viewCtl?.set(draft.turn,true);
   // Read-only camera controls for angle/visibility regression, not an extra render loop.
   F.stage.__taxiView = (az,el) => S.setView({...view,az,el,d:68},1);
-  return { destroy() { delete F.stage.__taxi; delete F.stage.__taxiView; S.destroy(); F.destroy(); }, _state: () => ({ cur, ...v, dir }) };
+  return { destroy() { Object.assign(draft,{cur,turn:S.viewTurn()}); delete F.stage.__taxi; delete F.stage.__taxiView; S.destroy(); F.destroy(); }, _state: () => ({ cur, ...v, dir }) };
 }

@@ -16,7 +16,7 @@ if(process.env.BROWSER)await diagramTest(async({p,open,press,fit})=>{
   await press(next);
   for(const [i,s] of samples.entries()){
     assert.equal(await svg.getAttribute("aria-label"),s.alt);
-    assert.equal(await v.locator(".sample-inspect strong").textContent(),s.prompt);
+    assert.equal(await v.locator(".sample-inspect:not(.sample-finding) strong").textContent(),s.prompt);
     assert.equal(await v.locator(".sample-guides").count(),0);
     await fit(v);
     await press(v.locator("summary"));
@@ -26,12 +26,12 @@ if(process.env.BROWSER)await diagramTest(async({p,open,press,fit})=>{
     assert.equal(await card.getAttribute("aria-pressed"),String(!(i%2)));
     await press(reveal);
     await fit(v);
-    assert.equal(await v.locator(".sample-inspect strong").textContent(),s.title);
+    assert.equal(await v.locator(".sample-finding strong").textContent(),s.title);
     assert.equal(await v.locator(".sample-record.mismatch").count(),+!!s.ticket);
     assert(await v.locator(".sample-guides text").count()>=2);
     await press(reveal);
   }
   await reveal.focus();
   await p.keyboard.press("Enter");
-  assert.equal(await v.locator(".sample-inspect strong").textContent(),samples[0].title);
+  assert.equal(await v.locator(".sample-finding strong").textContent(),samples[0].title);
 });

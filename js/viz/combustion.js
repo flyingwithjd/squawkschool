@@ -9,13 +9,13 @@
 // Preignition is ignition before the normally timed spark, from residual hot spots: a carbon deposit on a spark plug, a
 // cracked spark plug insulator or other cylinder damage; it causes power loss and high temperatures. The two can occur
 // together, and one can cause the other. Spark timing, flame speeds and the pressure curves are illustrative.
-import { frame, chips, row } from "./base.js?v=db967e18d6";
-import { planeStage } from "./planestage.js?v=db967e18d6";
-import { modelKit, fitView } from "./section-models.js?v=db967e18d6";
-import { h, s, reduced } from "../core/util.js?v=db967e18d6";
+import { frame, chips, row } from "./base.js?v=89951ae3a1";
+import { planeStage } from "./planestage.js?v=89951ae3a1";
+import { modelKit, fitView } from "./section-models.js?v=89951ae3a1";
+import { h, s, reduced } from "../core/util.js?v=89951ae3a1";
 import * as THREE from "three";
-import { T, L, P, C, R, INK, GRAY, DIM, ACC } from "./kit.js?v=db967e18d6";
-import { anim, COL } from "./dial.js?v=db967e18d6";
+import { T, L, P, C, R, INK, GRAY, DIM, ACC } from "./kit.js?v=89951ae3a1";
+import { anim, COL } from "./dial.js?v=89951ae3a1";
 const A0 = -90, A1 = 90, SPARK = -20, KNOCK = 14, HOT = -55;
 // cylinder pressure (0-1 scale) at crank angle a (deg after top dead center) for each case
 export function press(kind, a) {
@@ -91,8 +91,8 @@ export function cylModel(_T, { swap = false } = {}) { const K = modelKit(THREE),
   const flash = new THREE.Mesh(half([[BR - 0.05, -DOME], [BR - 0.05, 9]], 32), fMat(0xff3b2b, 0)); root.add(flash);
   return K.model({ piston, rod, crank, valves, plugs, flames, flash, clipCrown, cutMat }); }
 let uid = 0;
-export function mount(host) {
-  let kind = "normal", fixed = false, a = A1;
+export function mount(host, {draft = {}} = {}) {
+  let {kind = "normal", fixed = false, a = A1} = draft;
   const F = frame(host, { cls: "capin sec3d cyl3d", corners: { tl: "Combustion", tr: "PHAK 7" } });
   const S = planeStage(F.stage, { model: () => cylModel(), cg: [5, 0, 0], orbit: false, maxFps: 30, fov: 22, view: { tg: [5.5, 0, 0], az: 74, el: 16, d: 60, fov: 22 } });
   const M3 = S.P; S.renderer.localClippingEnabled = true;
@@ -169,5 +169,6 @@ export function mount(host) {
     else { L(g, X(HOT), gy1 - 10, X(HOT), gy1, { stroke: COL.red, w: 2 }); T(g, X(HOT) + 4, gy1 - 6, "hot spot lights it", { size: 11.5, fill: COL.red }); }
     const say = fixed ? SAY.fixed : SAY[kind]; F.caption(say[0], say[1]); return Hh; }
   band(); upd();
-  return { destroy: () => { S.animate(null); S.destroy(); F.destroy(); } };
+  if (a < A1 && !reduced()) S.animate(step);
+  return { destroy: () => { Object.assign(draft,{kind,fixed,a}); S.animate(null); S.destroy(); F.destroy(); } };
 }

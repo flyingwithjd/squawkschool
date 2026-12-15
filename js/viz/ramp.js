@@ -1,10 +1,10 @@
 // First lesson. The same short exercise works with the live Skyhawk
 // or with a vector drawing when WebGL is unavailable.
-import { h } from "../core/util.js?v=db967e18d6";
+import { h } from "../core/util.js?v=89951ae3a1";
 
-import { partButtons, ivoryParts } from "./part-preview.js?v=db967e18d6";
-import { illustrateTerms } from "../core/rich.js?v=db967e18d6";
-import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=db967e18d6";
+import { partButtons, ivoryParts } from "./part-preview.js?v=89951ae3a1";
+import { illustrateTerms } from "../core/rich.js?v=89951ae3a1";
+import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=89951ae3a1";
 
 // Orbit near the wing spar so the nearer wingtip doesn't force a distant
 // camera. A longer lens keeps both wingtips legible on a wide, short stage.
@@ -47,24 +47,52 @@ const tied = { empennage:"tail", fin:"tail", hstab:"tail", elevator:"tail", rudd
   cowling:"engine", propeller:"engine", fairing:"fuselage" };
 const highlight = { tail: stations[1].hits, tailwheel:["gear"], tandem:["gear"], engine:["cowling","propeller"] };
 
-export function ramp(F, model) {
-  let at = 0, active = true, correct = false;
+export function ramp(F, model, {resume, onProgress} = {}) {
+  let at = Number.isInteger(resume?.at) && stations[resume.at] ? resume.at : 0;
+  let active = true, correct = false, part = null;
+  const attempts = stations.map((q, i) => {
+    const a = resume?.attempts?.[i];
+    return a && q.options.some(([key]) => key === a.key) ? a : null;
+  });
+  function remember() {
+    onProgress?.({at, attempts, part, turn:model.turn?.() || 0});
+  }
+  F.root.querySelector(".viewctl input")?.addEventListener("input", remember);
   const bar = h("div", { class: "ramp-bar" });
   const status = h("span", { class: "label" });
   const swap = h("button", { type: "button", class: "ramp-switch" });
-  bar.append(status);
-  bar.append(swap);
+  // The answer can be just below the fold. Signal the result at the top
+  // of the same card without scrolling (or moving the model) on a guess.
+  const result = h("button", {type:"button", class:"ramp-result", hidden:true, onclick:()=>{
+    (correct ? next : answers.querySelector(".chosen"))?.focus({preventScroll:true});
+    reply.scrollIntoView({block:"nearest",behavior:"instant"});
+  }});
+  bar.append(status, result, swap);
   const question = h("h3", { class:"ramp-question", tabindex:"-1" });
   const answers = h("div", { class: "ramp-answers" });
   const reply = h("div", { class: "ramp-feedback", role:"status" });
   const next = h("button", { class: "btn pri arrow", type:"button", hidden:true });
   const reveal = h("button", { type:"button", class:"ramp-reveal", onclick: () => choose(stations[at].answer, true) }, "Show me");
-  const panel = h("div", { class: "ramp-panel" }, answers,
-    h("div",{class:"ramp-assist"},h("span", {}, "Try it. No score."),reveal),reply,next);
+  const previous = h("button", { type:"button", class:"tour-back", "aria-label":"Previous view", onclick: () => { at--; draw(true); } },
+    "← ",h("span",{},"Previous view"));
+  const repeat = h("button", { type:"button", class:"tour-back", onclick: () => {
+    attempts[at] = null;
+    // Keep the view the learner chose and reuse the three answer buttons.
+    correct = false;
+    resetAnswers();
+    model.show([], {});
+    refreshDiagram();
+    remember();
+    answers.firstElementChild.focus({preventScroll:true});
+  } }, "Try again");
+  const hint = h("span",{class:"ramp-assist"},"Unscored practice");
+  const actions = h("div", {class:"ramp-actions"}, previous, hint, repeat, reveal, next);
+  const panel = h("div", { class:"ramp-panel" }, answers, actions, reply);
   F.root.classList.add("ramp-figure");
   F.stage.before(bar, question);
-  // The answer choices stay next to the picture on a small phone.
-  F.stage.after(panel);
+  // Feedback grows below the controls. Keep the same order for the
+  // camera, answers and actions in the tab sequence and on screen.
+  (F.root.querySelector(".viewctl") || F.stage).after(panel);
   const nav = h("div",{class:"tour-nav",role:"group","aria-label":"Five major components"});
   const heading = h("h3",{tabindex:"-1"});
   const copy = h("p");
@@ -87,13 +115,16 @@ export function ramp(F, model) {
   illustrateTerms(F.root,terms,(key, backToText)=>{
     returnToReading = backToText;
     tour(key);
-    focusView(swap);
+    if (backToText) focusView(swap);
   });
 
   function focusView(target) {
     target.focus({preventScroll:true});
-    // Align the whole illustration, not the explanation below the canvas.
-    F.root.scrollIntoView({block:"start",behavior:"instant"});
+    // Only explicit changes of view can realign the lesson. Once the
+    // heading is in place, leave the viewport alone on subsequent steps.
+    const top = F.root.getBoundingClientRect().top;
+    const start = parseFloat(getComputedStyle(F.root).scrollMarginTop) || 84;
+    if (top < start - 12 || top > start + 30) F.root.scrollIntoView({block:"start",behavior:"instant"});
   }
   function preview(part) {
     const name = tied[part] || part;
@@ -116,29 +147,39 @@ export function ramp(F, model) {
       node.toggleAttribute("data-clickable", !!(active ? preview(part) : MAP[part]));
     }
   }
-  function tour(key,focus=false) {
+  function tour(key,focus=false,restoring=false) {
+    part = key;
     clearButtons();
     active = false;
     const p = PARTS[key];
     const major = PARENT[key] || key;
+    F.root.dataset.reading = major;
     const index = majors.indexOf(major);
     const last = index === majors.length - 1;
     F.root.classList.remove("on-ramp");
+    status.hidden = false;
+    result.hidden = true;
     status.textContent = `Part ${index+1} of ${majors.length}`;
     swap.textContent = returnToReading ? "Back to reading" : "Back to ramp";
     heading.textContent = p.name;
     copy.innerHTML = p.text;
     for(const btn of nav.children) btn.setAttribute("aria-pressed",String(btn.dataset.v===major));
-    step.hidden = last;
+    // Take the learner directly into this page's explanation from the
+    // end of the tour. Standalone versions have no accompanying reading.
+    step.hidden = last && !F.root.closest(".study-flow")?.querySelector(".study-reading");
     step.dataset.next = majors[index+1] || "";
-    if (!last) {
+    if (last) {
+      step.textContent = "Read on";
+      step.setAttribute("aria-label","Continue reading about the five parts");
+      step.onclick = () => step.dispatchEvent(new CustomEvent("lesson-read",{bubbles:true}));
+    } else {
       step.textContent = PARTS[majors[index+1]].name;
       step.setAttribute("aria-label","Next part, "+step.textContent);
       step.onclick = ()=>tour(majors[index+1],true);
     }
-    back.hidden = !index;
-    back.textContent = "← Back";
-    back.onclick = ()=>tour(majors[index-1],true);
+    back.hidden = !index && key === major;
+    back.textContent = back.hidden ? "" : "← " + PARTS[key === major ? majors[index-1] : major].name;
+    back.onclick = ()=>tour(key === major ? majors[index-1] : major,true);
     const subs = SUBS[major] || [];
     drill.hidden = !subs.length;
     if (drill.dataset.major !== major) {
@@ -150,16 +191,18 @@ export function ramp(F, model) {
       }
     }
     for(const btn of drill.querySelectorAll("button")) btn.setAttribute("aria-pressed",String(btn.dataset.v===key));
-    model.explore(key);
+    model.explore(key, restoring);
     refreshDiagram();
+    if (restoring) return;
+    remember();
     if (focus) focusView(heading);
     else {
-      // Reunite the explanation and its model after tapping the lower row on a phone.
+      // Only recover an obscured aircraft when using the lower phone menu.
       const rect = F.stage.getBoundingClientRect();
-      if (rect.top < 48 || rect.bottom > innerHeight) F.root.scrollIntoView({block:"start",behavior:"instant"});
+      if (rect.top + rect.height / 2 < 60) F.root.scrollIntoView({block:"start",behavior:"instant"});
     }
   }
-  function choose(key, revealAnswer = false) {
+  function choose(key, revealAnswer = false, restoring = false) {
     if (!active || correct) return;
     const q = stations[at];
     if (!q.feedback[key]) {
@@ -167,6 +210,7 @@ export function ramp(F, model) {
       return;
     }
     correct = key === q.answer;
+    F.root.dataset.reading = ["wing", "empennage", "gear"][at];
     refreshDiagram();
     for (const button of answers.children) {
       button.classList.toggle("chosen", button.dataset.part === key);
@@ -176,35 +220,64 @@ export function ramp(F, model) {
     const pose = key === "ailerons" ? { ail: 20 } : key === "flaps" ? { flap: 25 } : {};
     model.show(highlight[key] || [key], pose, {tentative: !correct});
     reply.textContent = (revealAnswer ? "" : correct ? "Right. " : "Look again. ") + q.feedback[key];
+    status.hidden = true;
+    result.hidden = false;
+    result.textContent = revealAnswer ? "See why ↓" : correct ? "Correct · See why ↓" : "Try again · Hint ↓";
+    result.classList.toggle("right",correct);
     panel.classList.toggle("solved", correct);
     next.hidden = !correct;
-    next.textContent = at === 2 ? "Meet the five parts" : "Next view";
+    reveal.hidden = correct;
+    hint.hidden = correct || at > 0;
+    repeat.hidden = !correct;
+    if (restoring) return;
+    attempts[at] = {key, revealAnswer};
+    remember();
     if (revealAnswer) next.focus({preventScroll:true});
-    requestAnimationFrame(() => {
-      const target = correct ? next : reply;
-      if (target.isConnected && target.getBoundingClientRect().bottom > innerHeight - 80) {
-        target.scrollIntoView({block:"nearest"});
-      }
-    });
+  }
+  function resetAnswers() {
+    delete F.root.dataset.reading;
+    result.hidden = true;
+    status.hidden = false;
+    next.hidden = repeat.hidden = true;
+    reveal.hidden = false;
+    hint.hidden = at > 0;
+    panel.classList.remove("solved");
+    reply.textContent = "";
+    for (const button of answers.children) {
+      button.classList.remove("chosen");
+      button.setAttribute("aria-pressed","false");
+      button.removeAttribute("aria-disabled");
+    }
   }
   function draw(focus = false) {
     active = true;
+    part = null;
     correct = false;
+    previous.hidden = !at;
     F.root.classList.add("on-ramp");
     const q = stations[at];
-    swap.textContent = "Skip to parts";
-    status.textContent = `On the ramp · ${at + 1} / 3`;
+    swap.textContent = "Explore parts";
+    status.textContent = `Try it · ${at + 1} / 3`;
     question.textContent = q.ask;
-    next.hidden = true;
-    panel.classList.remove("solved");
-    answers.replaceChildren();
-    reply.textContent = "";
-    for (const [key, label] of q.options) answers.append(h("button", {
-      type: "button", "aria-pressed": "false", "data-part":key, onclick: () => choose(key)
-    }, label));
-    model.show([], {}, {view: q.view});
+    if (at === stations.length-1) {
+      next.replaceChildren(h("span",{},h("span",{},"Meet the "),"five parts"));
+      next.setAttribute("aria-label","Meet the five parts");
+    } else {
+      next.textContent = "Next view";
+      next.removeAttribute("aria-label");
+    }
+    answers.replaceChildren(...q.options.map(([key, label]) => h("button", {
+      type:"button", "data-part":key, onclick: () => choose(key)
+    }, label)));
+    resetAnswers();
+    model.show([], {}, {view: q.view, restoring: !focus && !!resume});
     refreshDiagram();
-    if (focus) focusView(question);
+    const attempt = attempts[at];
+    if (attempt) choose(attempt.key, attempt.revealAnswer, true);
+    if (focus) {
+      remember();
+      focusView(question);
+    }
   }
   next.onclick = () => {
     if (at === stations.length-1) return tour(majors[0],true);
@@ -220,10 +293,11 @@ export function ramp(F, model) {
       return;
     }
     if (active) return tour(majors[0],true);
-    if (correct && at === stations.length-1) at=0;
     draw(true);
   };
-  draw();
+  if (Object.hasOwn(PARTS, resume?.part)) tour(resume.part, false, true);
+  else draw();
+  if (Number.isFinite(resume?.turn) && Math.abs(resume.turn) <= 180) model.restoreTurn?.(resume.turn);
   const pick = part => {
     if (!active) {
       if (part && MAP[part]) tour(MAP[part]);
@@ -239,7 +313,7 @@ export function ramp(F, model) {
   return pick;
 }
 
-export function staticRamp(host) {
+export function staticRamp(host, opts) {
   const stage = h("div", { class: "ramp-static" });
   const root = h("figure", { class: "viz" }, stage);
   host.replaceChildren(root);
@@ -335,7 +409,7 @@ export function staticRamp(host) {
         part.classList.toggle("tentative", selected && tentative);
       }
     }
-  });
+  }, opts);
   stage.addEventListener("click",e=>{
     const part=e.target.closest("[data-clickable]")?.dataset.part;
     if (part) pick(part);

@@ -1,5 +1,5 @@
-import { GLOSSARY } from "../../data/glossary.js?v=db967e18d6";
-import { esc } from "./util.js?v=db967e18d6";
+import { GLOSSARY } from "../../data/glossary.js?v=89951ae3a1";
+import { esc } from "./util.js?v=89951ae3a1";
 const norm = (k) => k.toLowerCase().replace(/[’']/g, "'").trim();
 export const G = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) => [norm(k), { term: k, ...v }]));
 // Other spellings that point at one entry (VSO is often written VS0; ACS is the short name).
@@ -56,6 +56,11 @@ const illustrations = new WeakMap();
 export function illustrateTerms(figure, names, select) {
   const section = figure.closest(".sec");
   if (section) illustrations.set(section, { figure, names, select });
+}
+export function showPart(section, term) {
+  const drawing = illustrations.get(section);
+  const part = drawing?.names.get(term);
+  if (part && drawing.figure.isConnected) drawing.select(part, null);
 }
 let returning = false;
 function restoreTerm(b) {

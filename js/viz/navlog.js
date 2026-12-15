@@ -1,8 +1,8 @@
 // A one-page navigation log for a fictional three-leg trip (PHAK 16): pick a leg and a wind; the heading chain
 // (TC ± WCA = TH, ± variation = MH, ± deviation = CH) and the leg's groundspeed, time and fuel update, with trip totals.
 // Static scene: redraws only on input or resize.
-import { slider, chips, row } from "./base.js?v=db967e18d6";
-import { pxScene, T, L, C, P, R, ACC, INK, GRAY, DIM, ACCF, BODY } from "./kit.js?v=db967e18d6";
+import { slider, chips, row } from "./base.js?v=89951ae3a1";
+import { pxScene, T, L, C, P, R, ACC, INK, GRAY, DIM, ACCF, BODY } from "./kit.js?v=89951ae3a1";
 const TAS = 110, GPH = 8.5, VAR = 6;                     // variation 6°E: subtract
 const LEGS = [["Riverton", "Bridge", 62, 18], ["Bridge", "Lake", 95, 26], ["Lake", "Cedar Flat", 40, 21]];
 const DEV = (mh) => (mh < 90 ? 2 : mh < 180 ? 0 : mh < 270 ? -2 : 1);   // the airplane's compass card (made up)
@@ -42,7 +42,7 @@ export function mount(host) {
       T(g, bx + 8, by + 15, k, { size: 11, fill: GRAY }); T(g, bx + 8, by + (ph ? 34 : 35), v, { size: ph ? 14 : 16, fill: hi ? ACC : INK, weight: 700 });
       if (!ph && note && bw > note.length * 6.9 + 14) T(g, bx + 8, by + bh - 6, note, { size: 11, fill: DIM }); });
     y += (ph ? 2 : 1) * (bh + 8) + (ph ? 8 : 12);
-    if (!ph && bw < 140) { T(g, x0, y + 2, `WCA: wind from the ${cur.wca >= 0 ? "right, add" : "left, subtract"} · VAR 6°E: subtract · DEV: from the compass card`, { size: 11, fill: DIM }); y += 22; }
+    if (!ph && bw < 140) { T(g, x0, y + 2, `WCA ${cur.wca >= 0 ? "right wind, add" : "left wind, subtract"} · VAR 6°E, subtract · DEV from compass card`, { size: 11, fill: DIM }); y += 22; }
     // numbers for this leg and the trip
     const tot = res.reduce((s, r) => ({ d: s.d + r.dist, t: s.t + r.ete, f: s.f + r.fuel }), { d: 0, t: 0, f: 0 }), resv = GPH / 2;
     if (ph) { const [, , , dist] = LEGS[leg];

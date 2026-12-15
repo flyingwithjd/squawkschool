@@ -1,6 +1,6 @@
-// Quiz auto-scroll: after picking a choice the "How sure are you?" chips, and after the confidence tap the feedback's
-// Next / Finish button, end up fully visible above the fixed bottom nav (phones and iPad, up to 760 px) without the
-// learner scrolling; tapping Next brings the next question's top back into view. Checks wrap-up, quick check, practice,
+// Answer taps and confidence ratings keep the page still. A learner can scroll to the controls,
+// read the explanation and choose Next to bring the new question into view.
+// Checks wrap-up, quick check, practice,
 // review, blind spots and an ordering question, at iPhone 390x844, iPad 744x1133 and desktop 1440x900.
 // Usage: node tests/quiz-scroll.mjs [SHOTDIR]     (BASE=https://squawkschool.com/ for the live site)
 import { createRequire } from "module";
@@ -17,7 +17,29 @@ const geo = (pg) => pg.evaluate(() => { const R = (e) => { if (!e) return null; 
   return { sy: Math.round(scrollY), vh: innerHeight, navTop: navFixed ? Math.round(nav.getBoundingClientRect().top) : innerHeight, headBottom: hd ? Math.round(hd.getBoundingClientRect().bottom) : 0,
     conf: R(document.querySelector(".conf:not([hidden])")), nb: R(nb), nbText: nb ? nb.textContent.trim() : null, verdict: R(document.querySelector(".verdict")),
     qhead: R(document.querySelector(".quiz .qhead")), qtext: R(document.querySelector(".qtext")), maxSy: Math.round(document.documentElement.scrollHeight - innerHeight) }; });
-const settle = (pg, ms = 1400) => pg.waitForTimeout(ms);
+const settle = pg => pg.waitForTimeout(150);
+const reach = el => el.evaluate(node => node.scrollIntoView({block:"center", behavior:"instant"}));
+async function selectChoice(pg, label) {
+  const choice = pg.locator(".choice:not([disabled])").first();
+  await reach(choice);
+  const before = await geo(pg);
+  await choice.click(); await settle(pg);
+  const after = await geo(pg);
+  ok(before.sy === after.sy && before.qtext.top === after.qtext.top && before.conf.top === after.conf.top,
+    label + ": picking an answer keeps the stem and rating row still");
+  ok(await pg.locator(".conf .chip:enabled").count() === 3, label + ": all ratings available after a choice");
+}
+async function rate(pg, label) {
+  await reach(pg.locator(".conf"));
+  const before = await geo(pg);
+  ok(before.conf.bottom <= before.navTop - MARGIN && before.conf.top >= before.headBottom, label + ": ratings clear the header and nav");
+  await pg.locator(".conf .chip").last().click(); await settle(pg);
+  const after = await geo(pg);
+  ok(after.sy === before.sy && Math.abs(after.verdict.top - before.conf.top) <= 5,
+    label + ": rating stays put and reveals the start of the feedback");
+  await reach(pg.locator(".verdict [data-primary]"));
+  return geo(pg);
+}
 // Layout while a session runs inside a lesson: no repeated "Knowledge Check"/"Quick Check" heading or eyebrow, the session bar
 // shows "Answered x / N" on the left and "End session" on the right, and the topic eyebrow has no trailing "· GL2".
 const layout = (pg) => pg.evaluate(() => { const sec = document.querySelector("section.sec") || document.querySelector("main");
@@ -53,11 +75,8 @@ const clickText = (pg, sel, re) => pg.evaluate(([sel, src]) => { const re = new 
 async function startWrap(pg) { await pg.goto(BASE + "#/lesson/gl2/wrap"); await pg.waitForTimeout(900);
   if (!(await clickText(pg, ".cp-btns button", /^All /))) await clickText(pg, ".cp-btns button", /^(Practice|Review) /); await pg.waitForSelector(".qtext", { timeout: 8000 }); await pg.waitForTimeout(500); }
 async function answerOne(pg, label, { shotName } = {}) {
-  await pg.locator(".choice:not([disabled])").first().click(); await settle(pg);
-  let g = await geo(pg);
-  if (g.conf) ok(g.conf.bottom <= g.navTop - MARGIN && g.conf.top >= g.headBottom, `${label}: "How sure are you?" chips fully visible above the bottom nav after picking a choice (chips ${g.conf.top}-${g.conf.bottom}, nav top ${g.navTop})`);
-  await pg.locator(".conf .chip").last().click(); await settle(pg);
-  g = await geo(pg);
+  await selectChoice(pg, label);
+  const g = await rate(pg, label);
   ok(g.nb && g.nb.bottom <= g.navTop - MARGIN && g.nb.top >= g.headBottom, `${label}: "${g.nbText}" fully visible above the bottom nav after answering (button ${g.nb && g.nb.top}-${g.nb && g.nb.bottom}, nav top ${g.navTop}, scrollY ${g.sy})`);
   // A fractional loss of width used to split "Next" between the x and t.
   const oneLine = await pg.locator(".verdict button[data-primary]").evaluate(btn => {
@@ -130,8 +149,9 @@ for (const [w, h] of [[390, 844], [744, 1133]]) {
       await pg.locator(".order-item .mv button").nth(1).click();
       await pg.locator(".conf").evaluate(el => el.scrollIntoView({ block: "center" }));
     } else {
-      await pg.locator(".choice:not([disabled])").first().click();
+      await selectChoice(pg, tag);
     }
+    await reach(pg.locator(".conf"));
     await settle(pg);
     let g = await geo(pg);
     ok(g.conf && g.conf.bottom <= g.navTop - MARGIN && g.conf.top >= g.headBottom, `${tag} Q${k + 1}: "How sure are you?" chips fully visible above the bottom nav (chips ${g.conf && g.conf.top}-${g.conf && g.conf.bottom}, nav top ${g.navTop})`);
@@ -158,8 +178,7 @@ for (const [w, h] of [[390, 844], [744, 1133]]) {
   }
   if (!found) { console.log(`  (${tag}: no ordering question reached)`); await ctx.close(); continue; }
   await pg.locator(".order-pick").evaluateAll(buttons=>buttons.slice(0,-1).forEach(b=>b.click()));
-  await pg.locator(".conf .chip").last().click(); await settle(pg);
-  const g = await geo(pg);
+  const g = await rate(pg, tag);
   ok(g.nb && g.nb.bottom <= g.navTop - MARGIN && g.nb.top >= g.headBottom, `${tag}: "${g.nbText}" fully visible above the bottom nav after answering (button ${g.nb && g.nb.top}-${g.nb && g.nb.bottom}, nav top ${g.navTop})`);
   if (shot) await pg.screenshot({ path: `${shot}/after-ordering-answered-${w}x${h}.png` });
   await ctx.close();

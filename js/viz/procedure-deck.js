@@ -1,10 +1,10 @@
 // Reuse Flight Lab's renderer. The target layer lives on the panel plane,
 // with native keyboard and touch controls for checks away from the panel.
-import {createDeck} from "./cockpit-scene.js?v=db967e18d6";
-import {panelState,panelTargets,practiceState} from "./flow-panel.js?v=db967e18d6";
-import {practiceControls} from "./practice-controls.js?v=db967e18d6";
-import {readings} from "../core/skyhawk.js?v=db967e18d6";
-import {s,h} from "../core/util.js?v=db967e18d6";
+import {createDeck} from "./cockpit-scene.js?v=89951ae3a1";
+import {panelState,panelTargets,practiceState} from "./flow-panel.js?v=89951ae3a1";
+import {practiceControls} from "./practice-controls.js?v=89951ae3a1";
+import {readings} from "../core/skyhawk.js?v=89951ae3a1";
+import {s,h} from "../core/util.js?v=89951ae3a1";
 
 const areas={
   all:["Full panel",750,263,1560,765],
@@ -260,6 +260,13 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
     const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
     if(!gesture.drag){
       if(ignoreClick||Math.hypot(dx,dy)<6)return;
+      // A vertical finger swipe should never change a setting on its way
+      // past the cockpit. Mouse and pen retain full lever and rotary drags.
+      if(e.pointerType==="touch" && !(gesture.id==="yoke" && nodes.yoke?.classList.contains("selected")) &&
+         Math.abs(dy)>Math.abs(dx)) {
+        ignoreClick=true;
+        return;
+      }
       gesture.drag=practice.startDrag(gesture.id,gesture.grip);
       if(!gesture.drag)return;
       svg.setPointerCapture(e.pointerId);
@@ -272,9 +279,7 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
       moving.hidden=false;
     }
   });
-  // Some browsers use the root SVG's pan-y policy even for a handle with
-  // touch-action:none. Keep a vertical lever drag from turning into a page
-  // scroll, while leaving blank space and multi-touch gestures available.
+  // Keep a deliberate drag once engaged. Leave scrolling and pinch zoom alone.
   svg.addEventListener("touchmove",e=>{
     if(gesture?.drag&&e.touches.length===1&&e.cancelable)e.preventDefault();
   },{passive:false});

@@ -2,16 +2,16 @@
 // two vented integral wing tanks to the three-position selector valve, then through a reservoir tank, the electric
 // auxiliary pump, the fuel shutoff valve, the fuel strainer, the engine-driven pump, the fuel/air control unit, the
 // distribution valve (manifold) and the injector nozzles. Locations are approximate; routing is schematic.
-// opts.limits: the POH Sec 2 fuel limitations (fuelState() from fuellim.js): 28 gal per tank, 1.5 unusable each;
+// opts.limits: the POH Sec 2 fuel limitations (fuelState() from fuel-state.js): 28 gal per tank, 1.5 unusable each;
 // BOTH for takeoff and landing; LEFT/RIGHT for level flight only; one tank dry: slips/skids 30 s max; engine-driven pump
 // failure stops the engine until the aux pump is ON (POH 3).
-import { frame, chips, slider, row } from "./base.js?v=db967e18d6";
-import { h } from "../core/util.js?v=db967e18d6";
-import { rich } from "../core/rich.js?v=db967e18d6";
-import { planeStage } from "./planestage.js?v=db967e18d6";
-import { tags3d, reserveTitle } from "./tags3d.js?v=db967e18d6";
-import { fuelState } from "./fuellim.js?v=db967e18d6";
-const ACC = 0x3b82f6, OFF = 0x4b5160, RED = 0xef4444, CAP = 28, UNUSE = 1.5;
+import { frame, chips, slider, row } from "./base.js?v=89951ae3a1";
+import { h } from "../core/util.js?v=89951ae3a1";
+import { rich } from "../core/rich.js?v=89951ae3a1";
+import { planeStage } from "./planestage.js?v=89951ae3a1";
+import { tags3d, reserveTitle } from "./tags3d.js?v=89951ae3a1";
+import { CAP, UNUSE, fuelFeedback, fuelState } from "./fuel-state.js?v=89951ae3a1";
+const ACC = 0x3b82f6, OFF = 0x4b5160, RED = 0xef4444;
 const NODES = [
   ["tank", "Wing tanks", "Vented integral tanks in each wing: 28 gal each, 26.5 usable. Fuel flows to the selector by gravity.", { tg: [0.2, 5.6, 0], az: -32, el: 30, d: 30 }],
   ["sel", "Selector valve", "BOTH, LEFT or RIGHT. Takeoff and landing are normally on BOTH. Confirm with your POH.", { tg: [0.6, 3.4, 0], az: -48, el: 30, d: 11 }],
@@ -89,8 +89,8 @@ export function mount(host, opts = {}) {
     noz.forEach((o) => o.g.scale.setScalar(step >= 0 && NODES[step][0] === "noz" ? 1.6 : 1));
     const flowing = lines.some((o) => o.on); S.setFlow(flowing); F.root.dataset.live = flowing ? "1" : F.root.dataset.live; caption(); }
   function caption() { let c, ex;
-    if (LIM) { c = st.warn ? st.warn.slice(1) : sel === "BOTH" ? ["Within limits", "BOTH feeds from both tanks. Use it for takeoff, landing and maneuvering."] : ["Within limits", "One tank in level flight is fine. Watch the balance between tanks."];
-      ex = `Each tank holds 28 gallons; 1.5 gallons in each can't be used (below the gauge's red 0). Grades: 100LL (blue) or 100 (green). Your airplane's POH has the limits for its tanks. <span class="src">C172S POH 2, 3</span>`; }
+    if (LIM) { c = fuelFeedback(st,{edp,sel});
+      ex = `<b>${(st.remaining.L+st.remaining.R).toFixed(1)} gal usable</b> out of ${(qL+qR).toFixed(1)} gal on board. Allow for 1.5 gal of unusable fuel per tank. Check the handbook for your airplane. <span class="src">C172S POH 2, 3</span>`; }
     else if (step >= 0) { const n = NODES[step]; c = [`Step ${step + 1}: ${n[1]}`, shut && step >= 4 ? "Shutoff closed: no fuel gets here" : n[1]]; ex = `<b>${n[1]}.</b> ${rich(n[2])} <span class="src">C172S POH 7</span>`; }
     else { c = shut ? ["Shutoff closed", "Fuel stops at the shutoff valve"] : [sel === "BOTH" ? "Selector on BOTH" : `Selector on ${sel}`, sel === "BOTH" ? "Both tanks feed the engine" : `Only the ${sel.toLowerCase()} tank feeds`];
       ex = `Tap <b>Follow the fuel</b> to trace it from the wing tanks to the cylinders, one part at a time. <span class="src">C172S POH 7</span>`; }

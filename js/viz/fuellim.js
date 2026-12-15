@@ -1,71 +1,130 @@
-// Fuel limitations, 172S POH Sec 2 (standard tanks): 28.0 gal per tank, 26.5 usable, 1.5 unusable each (3.0 total);
-// take off and land on BOTH; LEFT or RIGHT for level flight only; with one tank dry, slips or skids 30 s max;
-// at 1/4 tank or less, no prolonged uncoordinated flight on LEFT or RIGHT; fuel below the gauge's red 0 can't be used.
-// POH Sec 3/4: an engine-driven pump failure drops fuel flow to zero and the engine quits even with fuel; aux pump ON restores it.
-import { chips, slider, row } from "./base.js?v=db967e18d6";
-import { pxScene, T, L, P, C, R, INK, GRAY, DIM, ACC, ACCF } from "./kit.js?v=db967e18d6";
-import { anim, COL } from "./dial.js?v=db967e18d6";
-const CAP = 28, UNUSE = 1.5, Q = (CAP - UNUSE) / 4;
-// pure: what the pilot sees for a configuration
-export function fuelState({ qL, qR, sel, flight, edp, aux, t = 0 }) {
-  const feed = sel === "BOTH" ? ["L", "R"] : [sel[0]], q = { L: qL, R: qR }, wet = feed.filter((k) => q[k] > UNUSE + 0.01);
-  const pump = edp || aux, run = wet.length > 0 && pump;
-  let warn = null;
-  if (!wet.length) warn = ["starve", "Engine quit: fuel starvation", "The selected tank is at its unusable fuel. Switch to a tank with fuel."];
-  else if (!pump) warn = ["edp", "Engine quit: fuel flow zero", "The engine-driven pump failed. Aux fuel pump ON restores fuel flow; land as soon as practical."];
-  else if (flight === "to" && sel !== "BOTH") warn = ["both", "Limitation: BOTH for takeoff and landing", "Set the selector to BOTH."];
-  else if (sel !== "BOTH" && flight !== "level") warn = ["level", "Limitation: LEFT or RIGHT for level flight only", flight === "slip" && q[sel[0]] - UNUSE <= Q ? "And with 1/4 tank or less, prolonged uncoordinated flight on one tank is prohibited." : "Go back to BOTH for climbs, descents and maneuvering."];
-  else if (flight === "slip" && sel === "BOTH" && (qL <= UNUSE + 0.01 || qR <= UNUSE + 0.01)) warn = t >= 30 ? ["dry", "30 seconds: limit reached", "With one tank dry, slips and skids are limited to 30 seconds. Coordinate now."] : ["dry", "One tank dry, slipping", "Limit: 30 seconds. The timer is running."];
-  return { feed, wet, run, warn };
-}
-export function mount(host) {
-  let qL = 20, qR = 20, sel = "BOTH", flight = "level", edp = true, aux = false, t = 0;
-  const S = pxScene(host, { cls: "xtall fuellim", corners: { tl: "Fuel limitations · 172S", tr: "POH 2, 3" } }, draw);
-  const r0 = row(S.F.ctrl, "Selector"); chips(r0, ["BOTH", "LEFT", "RIGHT"], sel, (v) => { sel = v || "BOTH"; upd(); }, { label: "Selector" });
-  const r1 = row(S.F.ctrl, "Flight"); chips(r1, [["to", "Takeoff, landing"], ["level", "Level cruise"], ["slip", "Slip or skid"]], flight, (v) => { flight = v || "level"; t = 0; upd(); }, { label: "Flight" });
-  const r2 = row(S.F.ctrl, "Fuel"); slider(r2, { label: "Left tank", min: 0, max: CAP, step: 0.5, value: qL, fmt: (v) => v.toFixed(1) + " gal", oninput: (v) => { qL = v; t = 0; upd(); } });
-  slider(r2, { label: "Right tank", min: 0, max: CAP, step: 0.5, value: qR, fmt: (v) => v.toFixed(1) + " gal", oninput: (v) => { qR = v; t = 0; upd(); } });
-  const r3 = row(S.F.ctrl, "Pumps"); chips(r3, [["fail", "Engine pump fails"]], null, (v) => { edp = v !== "fail"; upd(); }, { label: "Engine-driven pump", toggle: true });
-  chips(r3, [["on", "Aux pump ON"]], null, (v) => { aux = v === "on"; upd(); }, { label: "Aux fuel pump", toggle: true });
-  const A = anim(S.F, (dt) => { const st = fuelState({ qL, qR, sel, flight, edp, aux, t }); if (!(st.warn && st.warn[0] === "dry") || t >= 30) return false; t = Math.min(30, t + dt); S.redraw(); return t < 30; });
-  function upd() { S.redraw(); A.kick(); }
-  function draw(g, W, H, top) {
-    const ph = S.phone, st = fuelState({ qL, qR, sel, flight, edp, aux, t }), w = st.warn ? st.warn[0] : null;
-    const tw = Math.min(110, W * 0.2), ty = top + 26, th = Math.min(190, (H - top) * 0.42, H - ty - 66 - 22 - 40 - 88 - 40), cx = W / 2;
-    const tank = (k, x, q) => { const on = st.feed.includes(k), fy = (v) => ty + th - (v / CAP) * th;
-      T(g, x + tw / 2, ty - 10, k === "L" ? "Left tank" : "Right tank", { size: 11, anchor: "middle", fill: on ? INK : GRAY });
-      R(g, x, ty, tw, th, { stroke: on ? INK : GRAY, sw: 1.4, rx: 6 });
-      R(g, x + 2, fy(q), tw - 4, Math.max(0, ty + th - 2 - fy(q)), { fill: q > UNUSE ? (on ? "rgba(59,130,246,.35)" : "rgba(242,241,236,.12)") : "rgba(242,241,236,.08)" });
-      for (let i = 0; i < 6; i++) L(g, x + 4 + i * ((tw - 8) / 6), ty + th - 2, x + 4 + (i + 1) * ((tw - 8) / 6), fy(UNUSE), { stroke: DIM, w: 1 });
-      L(g, x - 6, fy(UNUSE), x + tw + 6, fy(UNUSE), { stroke: COL.red, w: 2 }); L(g, x - 6, fy(UNUSE + Q), x + 4, fy(UNUSE + Q), { stroke: GRAY, w: 1.4 });
-      T(g, k === "L" ? x - 10 : x + tw + 10, fy(UNUSE) + 4, "0", { size: 11, anchor: k === "L" ? "end" : "start", fill: COL.red });
-      T(g, k === "L" ? x - 10 : x + tw + 10, fy(UNUSE + Q) + 4, "¼", { size: 11, anchor: k === "L" ? "end" : "start", fill: GRAY });
-      T(g, x + tw / 2, ty + th + 18, "usable " + Math.max(0, q - UNUSE).toFixed(1), { size: 11, anchor: "middle", fill: q > UNUSE ? INK : COL.red });
-      return [x + tw / 2, ty + th]; };
-    const pad = ph ? 22 : 44, [lx, lb] = tank("L", pad, qL), [rx] = tank("R", W - pad - tw, qR);
-    // selector valve
-    const sy = ty + th + 66, sr = 22; const fl = (k) => st.feed.includes(k) && (k === "L" ? qL : qR) > UNUSE;
-    P(g, `M${lx},${lb} L${lx},${sy} L${cx - sr},${sy}`, { stroke: fl("L") && st.run ? ACC : DIM, w: fl("L") && st.run ? 3 : 1.5 });
-    P(g, `M${rx},${lb} L${rx},${sy} L${cx + sr},${sy}`, { stroke: fl("R") && st.run ? ACC : DIM, w: fl("R") && st.run ? 3 : 1.5 });
-    C(g, cx, sy, sr, { fill: "#0A0A0B", stroke: INK, sw: 1.6 }); const pa = sel === "BOTH" ? 0 : sel === "LEFT" ? -90 : 90;
-    const pr = (pa * Math.PI) / 180; L(g, cx, sy, cx + Math.sin(pr) * (sr - 5), sy - Math.cos(pr) * (sr - 5), { stroke: ACC, w: 4 });
-    T(g, cx, sy - sr - 8, sel, { size: 11, anchor: "middle", fill: ACC, weight: 700 });
-    // pumps and engine chain
-    const yAux = sy + sr + 40, yEdp = yAux + 44, yEng = yEdp + 44, bw = Math.min(170, W * 0.42);
-    const box = (y, label, on, bad) => { R(g, cx - bw / 2, y - 14, bw, 28, { fill: "#0A0A0B", rx: 6 }); R(g, cx - bw / 2, y - 14, bw, 28, { stroke: bad ? COL.red : on ? ACC : GRAY, sw: on || bad ? 2 : 1.2, rx: 6, fill: on ? ACCF : "none" }); T(g, cx, y + 4, label, { size: 11, anchor: "middle", fill: bad ? COL.red : on ? INK : GRAY }); };
-    L(g, cx, sy + sr, cx, yEng - 14, { stroke: st.run ? ACC : DIM, w: st.run ? 3 : 1.5 });
-    box(yAux, aux ? "aux pump ON" : "aux pump off", aux, false);
-    box(yEdp, edp ? "engine-driven pump" : "engine pump failed", edp && st.run, !edp);
-    box(yEng, st.run ? "engine running" : "engine stopped", st.run, !st.run);
-    // slip ball + timer
-    if (flight === "slip") { const bx = ph ? pad + 30 : pad + tw / 2, by = yEdp; P(g, `M${bx - 34},${by - 8} Q${bx},${by + 14} ${bx + 34},${by - 8}`, { stroke: GRAY, w: 1.4 });
-      C(g, bx + 18, by + 0, 7, { fill: INK }); T(g, bx, by + 32, "slip", { size: 11, anchor: "middle", fill: GRAY });
-      if (w === "dry") { const tx = ph ? W - pad - 30 : W - pad - tw / 2, rr = 22, a = (t / 30) * 2 * Math.PI; C(g, tx, by, rr, { stroke: DIM, sw: 3 });
-        if (t > 0) P(g, `M${tx},${by - rr} A${rr},${rr} 0 ${a > Math.PI ? 1 : 0} 1 ${tx + Math.sin(a) * rr},${by - Math.cos(a) * rr}`, { stroke: t >= 30 ? COL.red : COL.yellow, w: 3 });
-        T(g, tx, by + 4, Math.floor(t) + " s", { size: 11, anchor: "middle", fill: INK }); } }
-    const cap = st.warn ? st.warn.slice(1) : sel === "BOTH" ? ["Within limits", "BOTH feeds from both tanks. Use it for takeoff, landing and maneuvering."] : ["Within limits", "One tank in level flight is fine. Watch the balance between tanks."];
-    S.F.caption(cap[0], cap[1]);
+// A plan-view schematic for Flight Lab. The blue fill encodes usable
+// quantity, not the real shape of the fuel surface or a gauge reading.
+import { chips, slider } from "./base.js?v=89951ae3a1";
+import { h, s } from "../core/util.js?v=89951ae3a1";
+import { CAP, UNUSE, fuelFeedback, fuelState } from "./fuel-state.js?v=89951ae3a1";
+
+function fuelDiagram() {
+  const root = h("div",{class:"ft-plane","aria-hidden":"true"});
+  const svg = s("svg",{viewBox:"-304 0 608 418",fill:"none"},root);
+  const tank = {}, tap = {};
+  // Draw a single mirrored half of the Skyhawk, including the stepped
+  // taper, root fairing, window frame and the rear control surfaces.
+  for (const side of ["L","R"]) {
+    const g = s("g",{transform:side==="L"?"scale(-1 1)":""},svg);
+    const wire = (d,cls="") => s("path",{d,class:cls},g);
+    wire("M0 9Q7 9 8 16L48 18Q51 19 48 20L12 21Q25 23 27 49L30 95V184L20 226Q13 265 7 352L5 390H0M7 335L86 348Q90 349 90 353V381L6 389M30 102H120L279 110Q295 111 295 120V147Q295 152 282 153V165L120 183H30", "ft-outline");
+    wire("M0 21H12M0 34H23M0 58H28M0 80H28M0 183H30M0 191Q20 190 23 193L18 211Q17 216 0 216M0 227H20M0 266H14M0 298H11M0 334H8M0 354H6M0 388V404");
+    wire("M24 102L23 89Q23 83 0 83M6 21Q19 27 21 53L24 84M25 184L16 227 5 335 2 358V389M2 335V296Q4 294 4 301V336M0 15H7M8 16L9 21");
+    wire("M0 102H30M0 114H279L294 118M0 121H295M0 161H120L282 153M120 102V183M279 110V165M152 104V179M184 106V176M216 108V172M248 109V169M288 112V152M85 102V182M53 102V161M29 121L28 182");
+    wire("M8 369H89M16 337V387M34 340V369M52 343V385M69 346V369M84 349V382M6 382H89M7 390L16 392");
+    s("rect",{x:34,y:110,width:100,height:46,rx:3,class:"ft-frame"},g);
+    tank[side]=s("rect",{x:35,y:111,width:98,height:44,rx:2,class:"ft-level"},g);
+    wire("M59 111V155M84 111V155M109 111V155M34 144H42M34 133H46M34 122H42","ft-mark");
+    tap[side]=wire("M34 143H21L8 156","ft-line");
+    wire("M84 159V203L119 238H157","ft-lead");
+    s("circle",{cx:84,cy:159,r:2.8,class:"ft-dot"},g);
   }
-  S.F.explain(`<p>Each tank holds 28 gallons; the hatched 1.5 gallons below the red 0 line are unusable. Grades: 100LL (blue) or 100 (green). Your airplane's POH has the limits for its tanks.</p>`);
-  return { destroy: () => { A.stop(); S.F.destroy(); } };
+  const main = s("path",{d:"M0 150V48M-6 56L0 47 6 56",class:"ft-line"},svg);
+  s("circle",{cx:0,cy:159,r:9,class:"ft-valve"},svg);
+  const needle = s("path",{d:"M0 159V153",class:"ft-needle"},svg);
+  const read = {};
+  for (const side of ["L","R"]) {
+    read[side] = h("strong");
+    root.append(h("span",{class:"ft-usable ft-"+side},read[side]," usable"));
+  }
+  return {root, draw({remaining,run,wet},sel){
+    for (const k of ["L","R"]) {
+      const level = remaining[k]/(CAP-UNUSE);
+      tank[k].setAttribute("y",155-44*level);
+      tank[k].setAttribute("height",44*level);
+      tap[k].classList.toggle("feeding",run && wet.includes(k));
+      read[k].textContent=remaining[k].toFixed(1)+" gal";
+    }
+    main.classList.toggle("feeding",run);
+    needle.setAttribute("transform","rotate("+({BOTH:0,LEFT:-90,RIGHT:90})[sel]+" 0 159)");
+  }};
+}
+
+export function mount(host,{usable=37, draft={}}={}) {
+  const initial = {qL:usable/2+UNUSE,qR:usable/2+UNUSE,sel:"BOTH",flight:"level",edp:true,aux:false,t:0};
+  const state = {...initial,...draft};
+  const diagram = fuelDiagram();
+  const values = h("div",{class:"ft-sum","aria-live":"polite","aria-atomic":"true"});
+  function stat(label) {
+    const value = h("strong");
+    values.append(h("div",{},h("span",{class:"label"},label),value," gal"));
+    return value;
+  }
+  const total = stat("On board");
+  values.append(h("i",{},"−"));
+  const unusable = stat("Unusable");
+  values.append(h("i",{},"="));
+  const count = stat("Usable");
+
+  const quantities = h("div",{class:"ft-tanks"});
+  function tank(label,key) {
+    return slider(quantities,{label,min:0,max:CAP,step:.5,value:state[key],fmt:n=>n.toFixed(1)+" gal",
+      oninput:v=>{state[key]=v; state.t=0; draw();}});
+  }
+  const left = tank("Left tank","qL"), right = tank("Right tank","qR");
+  const controls = h("div",{class:"ft-controls"});
+  function group(label) {
+    const wrap = h("div",{class:"ft-options"},h("span",{class:"label"},label));
+    controls.append(wrap);
+    return wrap;
+  }
+  const selector = chips(group("Selector"),[["LEFT","Left"],["BOTH","Both"],["RIGHT","Right"]],state.sel,
+    v=>{state.sel=v; draw();},{label:"Fuel selector"});
+  const flight = chips(group("Flight"),[["to","Takeoff / landing"],["level","Level cruise"],["slip","Slip or skid"]],state.flight,
+    v=>{if(state.flight!==v)state.t=0;state.flight=v;draw();},{label:"Flight condition"});
+  const pumps = group("Pumps");
+  const edp = chips(pumps,[["fail","Engine pump fails"]],state.edp?null:"fail",v=>{state.edp=!v;draw();},
+    {label:"Engine-driven pump",toggle:true});
+  const aux = chips(pumps,[["on","Aux pump on"]],state.aux?"on":null,v=>{state.aux=!!v;draw();},
+    {label:"Auxiliary pump",toggle:true});
+  const label = h("strong"), text = h("span"), elapsed = h("span",{class:"ft-timer"});
+  const status = h("div",{class:"ft-status"},h("div",{role:"status"},label,text),elapsed);
+  const reset = h("button",{type:"button",class:"chip"},"Reset to plan");
+  const note = h("div",{class:"ft-note"},h("span",{},"Each tank holds 28 gal, including 1.5 gal of unusable fuel. ",
+    h("span",{class:"src"},"172S POH 2, 3")),reset);
+  const fig = h("figure",{class:"viz fuellim","aria-label":"Cessna 172S usable fuel and selector"},
+    values,diagram.root,quantities,controls,status,note);
+  host.append(fig);
+  reset.onclick = ()=>{
+    Object.assign(state,initial);
+    left.set(state.qL,false); right.set(state.qR,false);
+    selector.set(state.sel); flight.set(state.flight); edp.set(null); aux.set(null);
+    draw();
+  };
+
+  let timer = 0;
+  function draw() {
+    const st = fuelState(state), sum = state.qL+state.qR;
+    const available = st.remaining.L+st.remaining.R;
+    diagram.draw(st,state.sel);
+    total.textContent=sum.toFixed(1);
+    unusable.textContent=(sum-available).toFixed(1);
+    count.textContent=available.toFixed(1);
+    const [title,detail] = fuelFeedback(st,state);
+    if (label.textContent!==title) label.textContent=title;
+    if (text.textContent!==detail) text.textContent=detail;
+    fig.dataset.supply = st.run ? st.wet.join("") : "off";
+    fig.dataset.warning = st.warn?.[0] || "";
+    const timing = st.warn?.[0]==="dry";
+    elapsed.hidden=!timing;
+    if (timing) elapsed.textContent=state.t+" / 30 s";
+    if (timing && state.t<30) {
+      if (!timer) timer=setTimeout(()=>{timer=0;state.t++;draw();},1000);
+    } else {
+      clearTimeout(timer);
+      timer=0;
+    }
+  }
+  draw();
+  return {destroy(){
+    clearTimeout(timer);
+    Object.assign(draft,state);
+    fig.remove();
+  }};
 }

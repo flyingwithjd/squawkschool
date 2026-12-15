@@ -1,14 +1,15 @@
 // Practice a decision, see its consequence, then work the changed situation.
 // Each case keeps its own state while the student switches tabs. These exercises
 // never write an answer or a due date in the scored question bank.
-import { htmlScene } from "./kit.js?v=db967e18d6";
-import { chips } from "./base.js?v=db967e18d6";
-import { sceneArt } from "./case-art.js?v=db967e18d6";
-import { h, shuffle } from "../core/util.js?v=db967e18d6";
-import { autoTerms } from "../core/rich.js?v=db967e18d6";
-import { parseSrc } from "../core/reading.js?v=db967e18d6";
-import { pagesOf } from "../core/flow.js?v=db967e18d6";
-import { SCEN } from "../../data/scenarios.js?v=db967e18d6";
+import { revealInPlace } from "./reveal-in-place.js?v=89951ae3a1";
+import { htmlScene } from "./kit.js?v=89951ae3a1";
+import { chips } from "./base.js?v=89951ae3a1";
+import { sceneArt } from "./case-art.js?v=89951ae3a1";
+import { h, shuffle } from "../core/util.js?v=89951ae3a1";
+import { autoTerms } from "../core/rich.js?v=89951ae3a1";
+import { parseSrc } from "../core/reading.js?v=89951ae3a1";
+import { pagesOf } from "../core/flow.js?v=89951ae3a1";
+import { SCEN } from "../../data/scenarios.js?v=89951ae3a1";
 
 const button = (cls, text, onclick) => h("button", { type:"button", class:cls, onclick }, text);
 const prose = (cls, str) => autoTerms(h("p", {class: cls}, str));
@@ -16,16 +17,6 @@ const letters = "ABC";
 export const optionsFor = (decision, random = Math.random) => shuffle(decision.o, random);
 function attempt(item) {
   return { step:0, choices:item.steps.map(q => optionsFor(q)), answers:[] };
-}
-
-// Keep the reason and next action in view, even if the last answer was
-// selected near the bottom of a phone. Don't move a page that already fits.
-function bringIntoView(el) {
-  const focus = el.querySelector("[tabindex='-1']") || el;
-  focus.focus({ preventScroll:true });
-  const r = el.getBoundingClientRect();
-  const top = Math.max(14, (document.querySelector(".top")?.getBoundingClientRect().bottom || 0) + 12);
-  if (r.top < top || r.bottom > innerHeight - 68) window.scrollBy(0, r.top - top);
 }
 
 function references(item) {
@@ -42,8 +33,9 @@ export function mount(host, opts={}) {
   const list=(SCEN[opts.set] || []).filter(s => !opts.only || s.id === opts.only);
   const {F,body}=htmlScene(host,{cls:"scen ctrl-top"});
   F.root.insertBefore(F.ctrl,F.stage);
-  const sessions=list.map(attempt);
-  let active=0, tabs, select;
+  const draft=opts.draft || {};
+  const sessions=draft.sessions ||= list.map(attempt);
+  let active=draft.active ?? 0, tabs, select;
   const complete = i => sessions[i].answers.length === list[i].steps.length;
   if (list.length>1) {
     tabs=chips(F.ctrl,list.map((s,i)=>[i,s.t]),0,i=>openCase(+i),{label:"Choose a situation"});
@@ -63,7 +55,7 @@ export function mount(host, opts={}) {
     });
   }
   function openCase(i, focus=false) {
-    active=i;
+    active=draft.active=i;
     draw(focus);
   }
   function ask(state,decision,choices,answerBox) {
@@ -78,7 +70,7 @@ export function mount(host, opts={}) {
           opts.onDone?.();
         }
         feedback(state,decision,choices,answerBox);
-        bringIntoView(answerBox);
+        revealInPlace(answerBox, {focus:answerBox.querySelector(".sc-mark"), preview:true});
       });
       box.append(b);
     });
@@ -146,7 +138,7 @@ export function mount(host, opts={}) {
     body.replaceChildren(left,h("div",{class:"sc-panel"},prefix,box));
     if(state.answers[index]!=null)feedback(state,decision,choices,box);
     else ask(state,decision,choices,box);
-    if(focus)bringIntoView(body);
+    if(focus)revealInPlace(body, {focus:body.querySelector(".sc-q") || body.querySelector(".sc-mark"), preview:true});
   }
   draw();
   return {destroy(){F.destroy();}};

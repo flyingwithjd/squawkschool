@@ -2,7 +2,7 @@ export default {
   sections: [
     { id: "num", label: "Runway numbers · AIM 4-3-6", title: "Runway numbers and headings",
       body: `<p>A runway number is the whole number nearest one-tenth of the centerline's <strong>magnetic</strong> azimuth. A runway pointing 183° is 18; one pointing 87° is 9. The other end is 180° away, so its number differs by 18. <span class="src">AIM 4-3-6; AIM 2-3-3</span></p>
-<p>Turn the heading below and watch both ends. Then tap <em>Quiz me</em>.</p>`,
+<p>Change the heading and watch both ends of the runway. Then tap <em>Quiz me</em>.</p>`,
       viz: { type: "compass", opts: { hdg: 183 } },
       kdr: { k: "Runway designators and how they relate to magnetic headings.", d: "Picture the runway, the wind and the pattern from the number alone.", r: "Lining up on the wrong runway.", codes: ["PA.III.B.S1", "PA.III.B.S4", "PA.II.D.R2"] } },
     { id: "par", label: "Parallel runways · AIM 2-3-3", title: "Parallel runways: L, C and R",

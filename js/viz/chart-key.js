@@ -1,6 +1,6 @@
 // Keep data blocks legible when the field is near the crop or the screen is narrow.
 // These invented airfields are shared by the legend and cross-country exercises.
-import { h } from "../core/util.js?v=db967e18d6";
+import { h } from "../core/util.js?v=89951ae3a1";
 export const FIELDS = {
   twr: ["Riverton (X21)", "CT – 119.2★ⓒ", "1043 L 55 122.95"],
   soft: ["Hilltop (X47)", "1610 – 22 122.9ⓒ"],
@@ -12,7 +12,7 @@ export function fieldStrip(scene, label) {
   scene.el.setAttribute("role","group");
   scene.el.setAttribute("aria-label",label);
   const panel = h("div",{class:"chart-label", "aria-live":"polite"});
-  scene.F.stage.after(panel);
+  scene.F.ctrl.after(panel);
   scene.F.explainEl.setAttribute("aria-live","polite");
   let prev;
   return key => {

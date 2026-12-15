@@ -1,10 +1,10 @@
 // Same course-up reference for the wind, airplane and the two vector diagrams.
 // PHAK Ch 16, AFH Ch 9 and the specific 172S handbook cited in WX1.
-import { frame, chips, slider, svg, loop, ACC, INK } from "./base.js?v=db967e18d6";
-import { h, s } from "../core/util.js?v=db967e18d6";
-import { T, topPlane } from "./shapes.js?v=db967e18d6";
-import { responsive } from "./phone.js?v=db967e18d6";
-import { bearing, circle, runway, windTriangle } from "./wind-math.js?v=db967e18d6";
+import { frame, chips, slider, svg, loop, ACC, INK } from "./base.js?v=89951ae3a1";
+import { h, s } from "../core/util.js?v=89951ae3a1";
+import { T, topPlane } from "./shapes.js?v=89951ae3a1";
+import { responsive } from "./phone.js?v=89951ae3a1";
+import { bearing, circle, runway, windTriangle } from "./wind-math.js?v=89951ae3a1";
 
 const cool = "#95cbe9", pale = "#b0c4d7", grid = "#2b4056";
 const round = v => Math.round(Math.abs(v) * 10 + 1e-8) / 10;
@@ -191,7 +191,8 @@ function build(host,opts,phone,saved) {
   const secondary=makeStat(wca?"Correction":"Along");
   const third=makeStat(wca?"Groundspeed":opts.personal?"Your limit":"Angle off");
   const note=h("p",{class:"wind-note"});
-  F.stage.after(status,note);
+  F.stage.after(status);
+  F.ctrl.after(note);
   const hdg=slider(F.ctrl,{label:wca?"Course":"Runway",min:10,max:360,step:10,value:course,fmt:bearing,oninput:v=>{course=v;update();}});
   const wd=slider(F.ctrl,{label:"Wind from",min:0,max:355,step:5,value:from,fmt:bearing,oninput:v=>{from=v;update();}});
   slider(F.ctrl,{label:"Wind speed",min:0,max:30,value:kt,fmt:knots,oninput:v=>{kt=v;update();}});
@@ -229,7 +230,7 @@ function build(host,opts,phone,saved) {
         (!kt?"There is no wind component along or across this runway.":
         t.head<0?"Tailwind. Compare the other end before deciding.":
         t.head===0?"Direct crosswind. Switching ends only changes which side it comes from.":
-        "Compare the other end. The headwind turns into a tailwind and the crosswind changes sides.");
+        t.cross===0?"Switch ends to see the same wind become a tailwind.":"Switch ends to see the crosswind change sides and the headwind become a tailwind.");
     }
   }
   // Drag only the amber handle. Touching the rest of the drawing scrolls the lesson.
@@ -248,9 +249,9 @@ function build(host,opts,phone,saved) {
   dial.grip.addEventListener("pointermove",e=>{
     if(dial.grip.hasPointerCapture(e.pointerId))drag(e);
   });
-  F.explain("Drag the amber arrow or change <strong>Wind from</strong>. The arrow points where the air is going. Use the same north reference for every direction. "+
-    (wca?"The white airspeed arrow plus the amber wind arrow gives the blue ground track. Try lowering true airspeed with a crosswind. Watch the angle between the nose and the course grow. <span class='src'>PHAK Ch 16</span>":
-    "For a wind 30° off the runway, half the wind speed acts across it. At 60°, about 87% does. For a precise calculation, multiply wind speed by the sine of the angle for crosswind and the cosine for headwind. <span class='src'>PHAK Ch 16 · AFH Ch 9</span>"));
+  F.explain("Drag the amber arrow or use <strong>Wind from</strong>. The arrow points downwind. Use the same north reference throughout. "+
+    (wca?"Lower the airspeed in a crosswind. The white airspeed vector and amber wind vector still add up to the blue ground track, but the nose points farther into the wind. <span class='src'>PHAK Ch 16</span>":
+    "At 30° off the runway, half the wind speed acts across it. At 60°, about 87% does. Multiply wind speed by the sine of the angle for crosswind, or by the cosine for headwind. <span class='src'>PHAK Ch 16 · AFH Ch 9</span>"));
   update();
   return {snapshot:()=>({course,kt,from,tas,view}),destroy:()=>F.destroy()};
 }

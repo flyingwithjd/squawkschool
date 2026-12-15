@@ -5,14 +5,14 @@
 // Valve timing is simplified to one valve per stroke (real engines open and close them a little before and after each
 // stroke). Tapping a stroke, dragging the crank or tapping a term pauses; Play resumes. 30 fps cap; no frames when paused,
 // off screen or in a hidden tab; reduced motion starts paused. Fixed camera (no orbit), so a swipe scrolls the page.
-import { frame, chips, row, slider } from "./base.js?v=db967e18d6";
-import { planeStage } from "./planestage.js?v=db967e18d6";
-import { fitView } from "./section-models.js?v=db967e18d6";
-import { cylModel, crownX, CYL } from "./combustion.js?v=db967e18d6";
-import { h, s, reduced } from "../core/util.js?v=db967e18d6";
-import { rich } from "../core/rich.js?v=db967e18d6";
+import { frame, chips, row, slider } from "./base.js?v=89951ae3a1";
+import { planeStage } from "./planestage.js?v=89951ae3a1";
+import { fitView } from "./section-models.js?v=89951ae3a1";
+import { cylModel, crownX, CYL } from "./combustion.js?v=89951ae3a1";
+import { h, s, reduced } from "../core/util.js?v=89951ae3a1";
+import { rich } from "../core/rich.js?v=89951ae3a1";
 import * as THREE from "three";
-import { T, L, INK, GRAY, DIM } from "./kit.js?v=db967e18d6";
+import { T, L, INK, GRAY, DIM } from "./kit.js?v=89951ae3a1";
 const { BR, CR, ROD, PIN, XC, BAR, domeX, PLUGS } = CYL, D = Math.PI / 180;
 const STROKES = [
   { k: "Intake", t: "The [[piston]] moves down with the [[intake valve]] open, drawing the fuel-air [[mixture]] into the [[cylinder]].", focus: ["intake"] },
@@ -30,7 +30,7 @@ const port = (vy, lift) => { const sg = Math.sign(vy); return [[-1.95, sg * (BR 
 function along(pts, u) { u = Math.max(0, Math.min(1, u)); const seg = []; let tot = 0; for (let i = 0; i + 1 < pts.length; i++) { const l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); seg.push(l); tot += l; }
   let d = u * tot; for (let i = 0; i < seg.length; i++) { if (d <= seg[i] || i === seg.length - 1) { const k = seg[i] ? Math.min(1, d / seg[i]) : 0; return pts[i].map((v, j) => v + (pts[i + 1][j] - v) * k); } d -= seg[i]; } return pts[pts.length - 1]; }
 const s5 = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * k * (k * (k * 6 - 15) + 10); };
-export function mount(host) {
+export function mount(host, {draft = {}} = {}) {
   const F = frame(host, { cls: "capin sec3d eng4", corners: { tl: "Four-stroke cycle", tr: "PHAK 7" } });
   const S = planeStage(F.stage, { model: () => cylModel(THREE, { swap: true }), cg: CG, orbit: false, maxFps: 30, fov: 22, view: { tg: [5, 0, 0], az: 80, el: 12, d: 80, fov: 22 } });
   const M3 = S.P; S.setAttitude({ pitch: -90, bank: 0, yaw: 0 });
@@ -65,7 +65,8 @@ export function mount(host) {
   const BLUE = [0.33, 0.58, 1], AMB = [1, 0.7, 0.32], GRY = [0.42, 0.42, 0.4];
   const spark = [1, -1].flatMap(() => [0, 1, 2].map(() => S.cueLine(2, { width: 3, opacity: 0, color: 0xeef4ff })));
   const flowIn = S.cueLine(3, { width: 1.6, opacity: 0, color: 0x3b82f6, dash: [0.22, 0.26] }), flowEx = S.cueLine(3, { width: 1.6, opacity: 0, color: 0xf2f1ec, dash: [0.22, 0.26] });
-  let ang = reduced() ? 90 : 0, playing = !reduced(), last = 0, kPrev = -1, fPrev = null, tNow = 0, curFocus = [];
+  let {ang = reduced() ? 90 : 0, playing = !reduced()} = draft;
+  let last = 0, kPrev = -1, fPrev = null, tNow = 0, curFocus = [];
   function home(i, cx, t) { const [u, v, ph] = HOME[i], y = v * (BR - 0.32), xr = domeX(y) + 0.14, xc = cx - 0.14, wob = t ? 0.05 * Math.sin(t * 3 + ph) : 0; return [xr + u * (xc - xr) + wob, y + wob, 0.06]; }
   function scene() { const th = ang * D, cx = crownX(ang), k = Math.floor(ang / 180) % 4, t = (ang % 180) / 180;
     // piston, rod, crank (same linkage as the combustion visual: the rod joins the wrist pin to the crank pin)
@@ -86,7 +87,7 @@ export function mount(host) {
       pos.set(vis ? p : [0, 0, 0], i * 3); col.set(vis ? c : [0, 0, 0], i * 3); }
     geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
     const fk = k === 1 && ang >= SPARK - 8 ? "spark" : String(k); if (fk !== fPrev) { const first = fPrev == null; fPrev = fk; const fo = fk === "spark" ? ["plug1", "plug2"] : STROKES[k].focus; curFocus = fo; if (first) S.highlight(fo); else S.focus(fo); }
-    if (k !== kPrev) { kPrev = k; strokes.set(String(k)); F.caption(`Stroke ${k + 1} of 4`, STROKES[k].k); say.innerHTML = rich(STROKES[k].t); }
+    if (k !== kPrev) { kPrev = k; F.root.dataset.reading = "stroke" + k; strokes.set(String(k)); F.caption(`Stroke ${k + 1} of 4`, STROKES[k].k); say.innerHTML = rich(STROKES[k].t); }
     sl.set(Math.round(ang), false); labels(cx, pin); S.kick(); }
   function setPlay(on) { playing = on; play.textContent = on ? "❚❚ Pause" : "▶ Play"; play.setAttribute("aria-pressed", String(on)); play.classList.toggle("on", on); F.root.dataset.live = on ? "1" : ""; F.root.dataset.playing = on ? "1" : "0";
     if (on) { last = 0; S.animate(step); } else S.animate(null); }
@@ -103,5 +104,5 @@ export function mount(host) {
   say.addEventListener("pointerdown", hold); say.addEventListener("mouseover", hold); say.addEventListener("focusin", hold);
   F.explain(rich(`<p>Blue dots are the fuel-air [[mixture]]; amber is the burning gas, gray the burned gas. One [[four-stroke cycle]] takes two turns of the [[crankshaft]] (720°), and only the power stroke pushes. Each cylinder has two [[spark plugs|spark plug]], one fired by each [[magneto|magnetos]]. At 2,400 [[RPM]] each cylinder fires 20 times a second; in the 172S's four cylinders each is on a different stroke. Simplified: real engines open and close the valves a little before and after each stroke. <span class="src">PHAK 7</span></p>`));
   scene(); band(); setPlay(playing);
-  return { destroy() { S.animate(null); S.destroy(); F.destroy(); } };
+  return { destroy() { Object.assign(draft,{ang,playing}); S.animate(null); S.destroy(); F.destroy(); } };
 }

@@ -1,5 +1,6 @@
-import { frame, chips } from "./base.js?v=db967e18d6";
-import { h, esc, shuffle } from "../core/util.js?v=db967e18d6";
+import { revealInPlace } from "./reveal-in-place.js?v=89951ae3a1";
+import { frame, chips } from "./base.js?v=89951ae3a1";
+import { h, esc, shuffle } from "../core/util.js?v=89951ae3a1";
 // Each item pairs its letter or index, meaning and explanation with a practice situation.
 export const SETS = {
   handprop: { list: true, name: "Propeller safety", what: "A starter won’t turn. What now?", src: "AFH 2", items: [
@@ -494,8 +495,8 @@ export function isList(S) {
 // should never advance an independently scheduled knowledge question.
 export function mount(host, opts = {}) {
   const keys = opts.sets || [opts.set || "imsafe"];
-  let key = keys[0], practice = false;
-  let remaining, round, missed, at, retry;
+  const draft = opts.draft || {};
+  let {key = keys[0], practice = false, remaining, round, missed, at, retry} = draft;
   const F = frame(host, { cls: "capin ctrl-top mnemo" });
   F.root.insertBefore(F.ctrl, F.stage);
   const wrap = h("div", { class: "mn-wrap" });
@@ -503,12 +504,6 @@ export function mount(host, opts = {}) {
   const all = () => SETS[key].items.map((_, i) => i);
   const button = (label, onclick, cls = "btn") => h("button", {type:"button", class:cls, onclick}, label);
   const eyebrow = text => h("span", {class:"mn-stat"}, text);
-  function focusHere(el) {
-    el.focus({ preventScroll:true });
-    const r = el.getBoundingClientRect();
-    if (r.top < 74 || r.bottom > window.innerHeight - 80)
-      el.scrollIntoView({block:"center",behavior:"instant"});
-  }
   function reference(s) {
     if (keys.length === 1 && !isList(s) && s.name.length >= 4) {
       wrap.append(h("div", {class:"mn-word", "aria-hidden":"true"}, s.name));
@@ -525,10 +520,12 @@ export function mount(host, opts = {}) {
     wrap.append(button("Try 3 situations", () => {
       mode.set("practice");
       start(true, true);
-      focusHere(wrap.querySelector(".mn-ask"));
+      revealInPlace(wrap.querySelector(".mn-ask"));
     }));
   }
   function batch(again = false) {
+    draft.choices = null;
+    draft.pick = null;
     retry = again;
     round = retry ? missed : remaining.splice(0, 3);
     missed = [];
@@ -543,7 +540,7 @@ export function mount(host, opts = {}) {
     batch();
   }
   function another(fn) {
-    return () => { fn(); focusHere(wrap.querySelector(".mn-ask")); };
+    return () => { fn(); revealInPlace(wrap.querySelector(".mn-ask")); };
   }
   function situation(s) {
     const answer = round[at];
@@ -552,25 +549,32 @@ export function mount(host, opts = {}) {
     const ask = h("p", {class:"mn-ask", tabindex:"-1"}, cue);
     const choices = h("div", {class:"mn-pool", role:"group", "aria-label":cue});
     const feedback = h("div", {class:"mn-feedback", tabindex:"-1", role:"status"});
-    const options = shuffle(all().filter(i => i !== answer)).slice(0, 2);
-    for (const i of shuffle([...options, answer])) {
-      const pick = button(s.items[i][1], () => {
-        if (pick.disabled) return;
-        const ok = i === answer;
-        if (!ok) missed.push(answer);
-        for (const b of choices.children) {
-          b.disabled = true;
-          if (b.textContent === title) b.classList.add("right");
-          else if (b === pick) b.classList.add("wrong");
-        }
-        feedback.append(h("strong", {}, (ok ? "Correct. " : "Look for ") + title), h("p", {}, why));
-        const last = at === round.length-1;
-        wrap.append(button(last ? "Finish" : "Next", another(() => { at++; draw(); }), "btn pri arrow"));
-        focusHere(feedback);
-      }, "mn-pick");
-      choices.append(pick);
+    const options = draft.choices ||= shuffle([...shuffle(all().filter(i => i !== answer)).slice(0, 2), answer]);
+    function show(i) {
+      const ok = i === answer;
+      [...choices.children].forEach((b,j) => {
+        b.disabled = true;
+        if (options[j] === answer) b.classList.add("right");
+        else if (options[j] === i) b.classList.add("wrong");
+      });
+      feedback.append(h("strong", {}, (ok ? "Correct. " : "Look for ") + title), h("p", {}, why));
+      const last = at === round.length-1;
+      wrap.append(button(last ? "Finish" : "Next", another(() => {
+        draft.choices = null;
+        draft.pick = null;
+        at++;
+        draw();
+      }), "btn pri arrow"));
     }
+    for (const i of options) choices.append(button(s.items[i][1], () => {
+      if (draft.pick != null) return;
+      draft.pick = i;
+      if (i !== answer) missed.push(answer);
+      show(i);
+      revealInPlace(feedback, { preview:true });
+    }, "mn-pick"));
     wrap.append(eyebrow(status + " · Unscored"), ask, choices, feedback);
+    if (draft.pick != null) show(draft.pick);
   }
   function recap() {
     const n = missed.length;
@@ -588,10 +592,11 @@ export function mount(host, opts = {}) {
     wrap.append(button("Review the list", () => {
       mode.set("learn");
       start(false);
-      focusHere(wrap.querySelector("summary"));
+      revealInPlace(wrap.querySelector("summary"));
     }, "btn ghost"));
   }
   function draw() {
+    Object.assign(draft,{key,practice,remaining,round,missed,at,retry});
     const s = SETS[key];
     wrap.replaceChildren();
     wrap.classList.toggle("practicing", practice);
@@ -605,13 +610,14 @@ export function mount(host, opts = {}) {
   if (keys.length > 1) {
     const select = h("select", {"aria-label":"Memory aid"},
       keys.map(k => h("option", {value:k}, SETS[k].name)));
+    select.value = key;
     select.onchange = () => {
       key = select.value;
       start(practice, true);
     };
     F.ctrl.append(select);
   }
-  const mode = chips(F.ctrl, [["learn","Learn"], ["practice","Practice"]], "learn",
+  const mode = chips(F.ctrl, [["learn","Learn"], ["practice","Practice"]], practice ? "practice" : "learn",
     v => start(v === "practice"), {label:"Study mode"});
   draw();
   return { destroy: () => F.destroy() };

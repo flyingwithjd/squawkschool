@@ -1,7 +1,8 @@
-import { h, s, shuffle } from "../core/util.js?v=db967e18d6";
-import { topPlane } from "./shapes.js?v=db967e18d6";
-import { traffic, reports, positions } from "./call-map.js?v=db967e18d6";
-import { lessonVoice } from "./lesson-voice.js?v=db967e18d6";
+import { revealInPlace } from "./reveal-in-place.js?v=89951ae3a1";
+import { h, s, shuffle } from "../core/util.js?v=89951ae3a1";
+import { topPlane } from "./shapes.js?v=89951ae3a1";
+import { traffic, reports, positions } from "./call-map.js?v=89951ae3a1";
+import { lessonVoice } from "./lesson-voice.js?v=89951ae3a1";
 
 const gold = "#ffbf5f", ink = "#ebf3fd", muted = "#a7bbd2", blue = "#20354b";
 const NS = "http://www.w3.org/2000/svg";
@@ -73,7 +74,7 @@ function draw(map,t,hidden,options,choose) {
   map.setAttribute("aria-label", `North up. ${t.hand} traffic, Runway ${t.rwy}. ${title(t.leg)}, flying ${t.along} on the ${t.where} side.`);
 }
 
-export function mount(host,{find=false}={}) {
+export function mount(host,{find=false,draft={}}={}) {
   const panel=h("figure",{class:"call-exercise"});
   const heading=h("h3",{},find?"Where is the caller?":"Which side of the runway?");
   const header=h("div",{class:"call-head"},h("span",{class:"label"},find?"CTAF · position report":"Traffic pattern"),heading);
@@ -85,7 +86,8 @@ export function mount(host,{find=false}={}) {
   const spoken=h("p",{class:"call-script"});
   const feedback=h("div",{class:"call-response",role:"status"});
   const right=h("div",{class:"call-info"});
-  let t=reports[0], index=0, options=[], answered=false;
+  let index=draft.index ?? 0, t=find ? reports[index] : draft.t ?? reports[0];
+  let options=[], order=[], choice=null;
   const audio=lessonVoice(()=>t.text);
   const next=h("button",{type:"button",class:"btn call-next"},"Next call →");
   const headingHint=h("p",{class:"label call-source"}, "North up · not to scale");
@@ -96,13 +98,15 @@ export function mount(host,{find=false}={}) {
   panel.append(header,left,right);
   host.append(panel);
 
-  function refresh() {
+  function refresh(saved) {
     audio.stop();
     spoken.textContent=`“${t.text}”`;
     feedback.replaceChildren();
     if(find) {
-      answered=false;
-      options=shuffle(positions(t));
+      choice=null;
+      const places=positions(t);
+      order=saved || shuffle(places.map((_,i)=>i));
+      options=order.map(i=>places[i]);
       next.hidden=true;
       callTitle.textContent=`Call ${index+1} of ${reports.length} · Find the plane`;
       controls.replaceChildren(...options.map((opt,i)=>h("button",{class:"call-location",type:"button",
@@ -110,11 +114,11 @@ export function mount(host,{find=false}={}) {
     } else {
       feedback.textContent=t.explanation;
     }
-    draw(map,t,find,options,choose);
+    draw(map,t,find,options,i=>choose(i,true));
   }
-  function choose(i) {
-    if(answered) return;
-    answered=true;
+  function choose(i,fromMap=false) {
+    if(choice!==null) return;
+    choice=i;
     const correct=options.indexOf(t);
     const buttons=controls.querySelectorAll("button");
     for (const [j,b] of buttons.entries()) {
@@ -128,7 +132,8 @@ export function mount(host,{find=false}={}) {
     const start=correct===i?"You found it.":`Look ${t.where} of the field.`;
     feedback.append(h("strong",{},start+" "),document.createTextNode(t.explanation));
     next.hidden=false;
-    if (left.getBoundingClientRect().bottom < 140) left.scrollIntoView({block:"start"});
+    // A map tap reveals the answer on the map itself. Keep it in view.
+    if(!fromMap) revealInPlace(feedback, {focus:null, preview:true});
     next.textContent=index===reports.length-1?"Repeat calls":"Next call →";
   }
   if(find) {
@@ -139,7 +144,7 @@ export function mount(host,{find=false}={}) {
       t=reports[index];
       refresh();
       (audio.el.hidden ? controls.querySelector("button") : audio.el.querySelector("button")).focus({preventScroll:true});
-      if(left.getBoundingClientRect().top<0) left.scrollIntoView({block:"start"});
+      if(left.getBoundingClientRect().top<0) revealInPlace(left, {focus:null});
     });
   } else {
     for(const [key,caption,items] of [
@@ -162,6 +167,11 @@ export function mount(host,{find=false}={}) {
     }
   }
   panel.classList.toggle("is-find",find);
-  refresh();
-  return {destroy(){audio.destroy();panel.remove();}};
+  refresh(draft.order);
+  if(find && draft.choice!=null) choose(draft.choice,true);
+  return {destroy(){
+    Object.assign(draft,{index,t,order,choice});
+    audio.destroy();
+    panel.remove();
+  }};
 }

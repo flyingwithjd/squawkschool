@@ -6,9 +6,14 @@ import {diagramTest} from "./viz-driver.mjs";
 await diagramTest(async({p,open,press,width})=>{
   const host=await open("gl1/axes",'.sec [data-viz="axes"]');
   const canvas=host.locator(".stage canvas").first();
-  await press(host.locator('button[data-v="flight"]'));
+  const legend = host.locator(".axis-key");
+  const names = {roll:"Longitudinal axis · Ailerons", pitch:"Lateral axis · Elevator", yaw:"Vertical axis · Rudder"};
+  assert.equal(await host.locator('[data-v="ground"],[data-v="flight"]').count(),0);
   for(const axis of ["roll","pitch","yaw"]){
-    await press(host.locator('button[data-v="'+axis+'"]'));
+    // Roll should work on the very first input. Never start the demo or select a mode first.
+    if(axis!=="roll")await press(host.locator('button[data-v="'+axis+'"]'));
+    assert.equal(await legend.textContent(),names[axis]);
+    assert.ok(await legend.evaluate(el=>el.previousElementSibling.matches(".stage")&&el.nextElementSibling.matches(".viewctl")));
     await canvas.evaluate(c=>c.scrollIntoView({block:"center",behavior:"instant"}));
     await p.waitForTimeout(240);
     const pixels=await p.evaluate(async png=>{
@@ -63,6 +68,29 @@ await diagramTest(async({p,open,press,width})=>{
         return tags.length;
       });
       assert.equal(boxes,axis==="roll"?2:1,axis+" "+value+" "+boxes);
+      if(axis==="roll"){
+        // Measure the bank of the actual wings, not the animated UP / DOWN labels.
+        const bank=await p.evaluate(async png=>{
+          const img=new Image();
+          img.src="data:image/png;base64,"+png;
+          await img.decode();
+          const c=document.createElement("canvas"),ctx=c.getContext("2d");
+          const w=c.width=img.width,h=c.height=img.height;
+          ctx.drawImage(img,0,0);
+          const data=ctx.getImageData(0,0,w,h).data;
+          const sums=[0,0], counts=[0,0];
+          for(let i=0;i<data.length;i+=4){
+            const x=i/4%w,side=x<w/2?0:1;
+            if(data[i]>150 && data[i+1]>105 && data[i+2]<data[i]*.65){
+              sums[side]+=Math.floor(i/4/w);
+              counts[side]++;
+            }
+          }
+          return (sums[1]/counts[1]-sums[0]/counts[0])/w;
+        },(await canvas.screenshot()).toString("base64"));
+        assert.ok(bank*Math.sign(value)>.1,"yoke should bank the plane on first use "+value+" "+bank);
+        assert.match(await host.locator(".explain").textContent(),value<0?/left aileron rises/:/right aileron rises/);
+      }
     }
   }
 },{prepare:async p=>{

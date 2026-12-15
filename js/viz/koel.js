@@ -1,8 +1,8 @@
 // Original comparison exercise. These are selected conditions from the
 // 172S Nav III (GFC 700, vacuum standby) example, POH 2, pp. 2-14 and 2-15.
 // A zero in a single column never decides whether an airplane may depart.
-import { htmlScene } from "./kit.js?v=db967e18d6";
-import { h } from "../core/util.js?v=db967e18d6";
+import { htmlScene } from "./kit.js?v=89951ae3a1";
+import { h } from "../core/util.js?v=89951ae3a1";
 
 const flights = { day:"Day VFR", night:"Night VFR", ifr:"Day IFR", ifrNight:"Night IFR" };
 const equipment = {
@@ -47,11 +47,27 @@ export function verdict(flight, item, hire = false, ice = false) {
   return ["More checks needed", reason];
 }
 
-export function mount(host, {equipment: link} = {}) {
+// A return to "If it fails" can load the second pane first. Reconstruct
+// its case from the same choices and rules the equipment grid uses.
+export function equipmentCase(v) {
+  const item=Object.hasOwn(equipment,v?.item)?v.item:"pos";
+  const flight=Object.hasOwn(flights,v?.flight)?v.flight:"day";
+  const hire=item==="land" && !!v?.hire;
+  return {
+    name:equipment[item]+" · "+flights[flight]+(hire?" · For hire":""),
+    prohibited:!!v?.ice,
+    minimum:Number(required(flight,item,hire)),
+  };
+}
+
+export function mount(host, {equipment: link, resume, onProgress} = {}) {
   const {F,body}=htmlScene(host,{cls:"koel"});
-  let flight="day";
+  let flight=Object.hasOwn(flights,resume?.flight)?resume.flight:"day";
   const choice=h("select",{"aria-label":"Inoperative item"},Object.entries(equipment).map(([value,t])=>h("option",{value},t)));
   const hire=h("input",{type:"checkbox"}), ice=h("input",{type:"checkbox"});
+  if (Object.hasOwn(equipment,resume?.item)) choice.value=resume.item;
+  hire.checked=!!resume?.hire;
+  ice.checked=!!resume?.ice;
   const hireLabel=h("label",{},hire,"For hire");
   const row=h("div",{class:"ko-options"},hireLabel,h("label",{},ice,"Known icing"));
   const profile=h("div",{class:"ko-flights",role:"group","aria-label":"Select the planned flight"});
@@ -59,7 +75,7 @@ export function mount(host, {equipment: link} = {}) {
   const cells=Object.entries(flights).map(([key,name])=>{
     const value=h("b");
     const button=h("button",{type:"button","data-v":key},h("span",{},name),value);
-    button.onclick=()=>{ flight=key; draw(); };
+    button.onclick=()=>{ if(flight!==key){ flight=key; draw(); } };
     profile.append(button);
     return {key,name,button,value};
   });
@@ -75,7 +91,7 @@ export function mount(host, {equipment: link} = {}) {
       h("p",{},"Compare the airplane’s approved limitations with its equipment list, the actual operation and all other requirements. This example assumes U.S. operations outside Alaska, with day flights entirely between sunrise and sunset.")));
   const next = link && h("button",{type:"button",class:"btn arrow",onclick:link.open},"Check the other rules");
   if (next) output.after(next);
-  function draw() {
+  function draw(initial=false) {
     const item=choice.value;
     hireLabel.hidden=item!=="land";
     const forHire=item==="land" && hire.checked;
@@ -90,18 +106,16 @@ export function mount(host, {equipment: link} = {}) {
     output.classList.toggle("ko-stop",stop);
     output.replaceChildren(h("strong",{},title),h("p",{},why));
     if (!stop) output.append(h("p",{},"Zero applies to this entry alone. The other requirements still matter."));
+    const selection={item,flight,hire:hire.checked,ice:ice.checked};
+    if (!initial) onProgress?.(selection);
     if (link) {
       next.hidden=stop;
-      link.case={
-        name:equipment[item]+" · "+flights[flight]+(forHire?" · For hire":""),
-        prohibited:ice.checked,
-        minimum:Number(required(flight,item,forHire)),
-      };
-      link.reset?.();
+      link.case=equipmentCase(selection);
+      if (!initial) link.reset?.();
     }
   }
-  for (const input of [choice,hire,ice]) input.onchange=draw;
+  for (const input of [choice,hire,ice]) input.onchange=()=>draw();
   F.explain('Selected requirements for a GFC 700 example with a vacuum standby instrument. Check the approved handbook and supplements for the actual airplane. <span class="src">C172S POH 2 · 14 CFR 91.205, 91.209, 91.213</span>');
-  draw();
+  draw(true);
   return { destroy:()=>F.destroy() };
 }

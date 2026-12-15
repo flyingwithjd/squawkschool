@@ -1,13 +1,14 @@
 // Procedures hub (#/procedures) and a practice view for each flow (#/procedures/<id>).
 // Ground and flight items use the shared flow trainer; hand propping uses the memory drill;
 // emergencies use the existing chair-fly checklists (memory items, not a cockpit flow).
-import { h, esc } from "../core/util.js?v=db967e18d6";
-import { mountViz } from "../viz/index.js?v=db967e18d6";
+import { visitState } from "../core/navigation.js?v=89951ae3a1";
+import { h, esc } from "../core/util.js?v=89951ae3a1";
+import { mountViz } from "../viz/index.js?v=89951ae3a1";
 
 const page = (host) => { const p = h("div", { class: "page" }); host.append(p); return p; };
 const foot = () => `<div class="footer">Squawk School is a study aid for ground training. It does not replace instruction from an authorized instructor, the FAA handbooks, the regulations, or your aircraft's Pilot's Operating Handbook. Figures for the Cessna 172S are stated from the manufacturer's published limitations for study; always use the POH for the airplane you fly. <a href="#/about">Sources and licenses</a></div>`;
 
-import { findInGroups } from "./find.js?v=db967e18d6";
+import { findInGroups } from "./find.js?v=89951ae3a1";
 export const GROUPS = [
   { id: "ground", title: "Ground", items: ["walk", "bstart", "start", "handprop", "runup", "afterland", "secure"] },
   { id: "flight", title: "Flight", items: ["takeoff", "climb", "cruise", "descent", "preland", "landing", "goaround"] },
@@ -78,11 +79,9 @@ function practice(host, id) {
   p.innerHTML = `<section class="hero proc-hero"><div class="proc-bar"><a class="proc-back" href="#/procedures">All procedures</a>${lesson}${lab}${id==="runup"?'<a class="proc-back" href="#/flight/cockpit/mags">Try the magnetos</a>':""}<span class="label">${esc(P.src)}</span></div><h1>${esc(P.title)}</h1></section>
   <div class="proc-viz"></div>${foot()}`;
   const slot = p.querySelector(".proc-viz");
-  let viz = null;
-  const ready = mountViz(slot, { type: P.type, opts: P.opts });
-  if (ready && typeof ready.then === "function") ready.then((v) => { viz = v; });
-  else viz = ready;
-  return { destroy() { try { viz && viz.destroy && viz.destroy(); } catch (e) {} } };
+  const visit = visitState();
+  // The shared registry disposes the old model when the route changes.
+  mountViz(slot, {type:P.type, opts:{...P.opts, resume:visit.flow, onProgress:value => {visit.flow = value;}}});
 }
 
 export function procedures(host, id) { return id ? practice(host, id) : hub(host); }

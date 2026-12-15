@@ -1,6 +1,6 @@
 // Pilot certificates as a staircase (14 CFR 61.5; PHAK 1 and its MOSAIC addendum): tap a step to see its age, minimum
 // flight time, passengers and pay. Static scene: it redraws only on a tap or a resize.
-import { pxScene, T, L, hit, block, wrapT, ACC, INK, GRAY, DIM } from "./kit.js?v=db967e18d6";
+import { pxScene, T, L, hit, block, wrapT, ACC, INK, GRAY, DIM } from "./kit.js?v=89951ae3a1";
 const C = [
   { k: "STUDENT", name: "Student pilot", age: "16", time: "None to start", pax: "None", pay: "No", lim: "Solo only, with your instructor's endorsements.", src: "14 CFR 61.83, 61.89" },
   { k: "SPORT", name: "Sport pilot", age: "17", time: "20 h", pax: "1", pay: "No (share costs, pay at least half)", lim: "Check §§ 61.23 and 61.316 for medical and airplane eligibility. Night flying has additional requirements under § 61.329.", src: "14 CFR 61.313, 61.315, 61.316 · PHAK MOSAIC addendum" },
@@ -9,8 +9,8 @@ const C = [
   { k: "COMM", name: "Commercial pilot", age: "18", time: "250 h", pax: "Yes", pay: "Yes", lim: "You may be paid to fly. Carrying passengers or cargo for hire as a business also needs an operator certificate.", src: "14 CFR 61.123, 61.129, 61.133" },
   { k: "ATP", name: "Airline transport pilot", age: "23 (21 restricted)", time: "1,500 h", pax: "Yes", pay: "Yes", lim: "Standard airplane ATP time shown. See § 61.160 for restricted routes.", src: "14 CFR 61.153, 61.159, 61.160" },
 ];
-export function mount(host) {
-  let sel = 3;
+export function mount(host, {draft = {}} = {}) {
+  let sel = draft.sel ?? 3;
   const S = pxScene(host, { corners: { tl: "Pilot certificates", tr: "Tap a step" } }, draw);
   function draw(g, W, H, top) {
     const ph = W < 520, x0 = 16, d = ph ? 10 : 16, n = C.length, gap = ph ? 4 : 10;
@@ -20,7 +20,7 @@ export function mount(host) {
       const b = block(g, x, y, bw, hh, d, { on });
       T(g, x + bw / 2, y - d * 0.6 - 7, c.k, { anchor: "middle", size: 11, fill: on ? ACC : GRAY, weight: on ? 700 : 500 });
       if (i === 3 && !on) T(g, x + bw / 2, base - 8, "YOU", { anchor: "middle", size: 11, fill: DIM });
-      hit(g, b, c.name, () => { sel = i; S.redraw(); });
+      hit(g, b, c.name, () => { sel = draft.sel = i; S.redraw(); });
     });
     L(g, x0, base + 1, W - 16, base + 1, { stroke: DIM, w: 1 });
     // fact card for the selected step

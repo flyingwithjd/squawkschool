@@ -30,7 +30,7 @@ try {
     ["fl6/point","groundref",["rect"],[30,23,.528]],
     ["fl5/what","slip",["fwd"],[-5]],
     ["gl3/load","loadfactor",["60","10"]],
-    ["wx2/wca","xwind",[],[120,80,18,105]],
+    ["wx2/wca","xwind",["vectors"],[120,80,18,105]],
     ["gl7/moist","cloudbase",[],[42,70]],
     ["gl5/da","densalt",[],[2600,29.72,0]],
     ["ap5/bcn","lights",["beacon","mil"]],
@@ -64,8 +64,20 @@ try {
     for (const viewport of [landscape,portrait]){
       const old=await v.elementHandle();
       await page.setViewportSize(viewport);
-      await old.waitForElementState("hidden");
-      assert.deepEqual(await controls(v), original, route+" at "+viewport.width);
+      if (type==="densalt") {
+        // This layout now reflows in CSS. Its live readouts stay mounted.
+        await page.waitForFunction(w=>innerWidth===w,viewport.width);
+        assert.ok(await old.isVisible());
+      } else await old.waitForElementState("hidden");
+      // The compact wind display uses tabs. The wide layout shows the same
+      // two drawings at once. On returning, the chosen tab must be restored.
+      const both = type==="xwind" && viewport===landscape;
+      if(type==="xwind"){
+        const shown=await v.locator(".stage>svg>g").evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).display!=="none"));
+        assert.deepEqual(shown,[both,true],route+" diagrams");
+        assert.deepEqual(original.pressed,["vectors"]);
+      }
+      assert.deepEqual(await controls(v), both ? {...original,pressed:[]} : original, route+" at "+viewport.width);
     }
     console.log(route, "retained controls");
   }

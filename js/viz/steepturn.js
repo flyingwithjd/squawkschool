@@ -2,8 +2,8 @@
 // turn. Lift tilts with the wings; its vertical part must still equal weight, so total lift (load factor) grows as
 // 1/cos(bank) and the stall speed by √(load factor). Turn rate and radius are shown for 100 knots true airspeed.
 // Static scene: draws only on change.
-import { slider, row } from "./base.js?v=db967e18d6";
-import { pxScene, T, L, C, P, R, ACC, INK, GRAY } from "./kit.js?v=db967e18d6";
+import { slider, row } from "./base.js?v=89951ae3a1";
+import { pxScene, T, L, C, P, R, ACC, INK, GRAY } from "./kit.js?v=89951ae3a1";
 const D = Math.PI / 180;
 export function mount(host) {
   let bank = 45;
@@ -38,7 +38,7 @@ export function mount(host) {
       });
     }
     else rows.forEach(([l, v], i) => { T(g, rx, ry + i * lh * 1.6, l, { size: 11, fill: GRAY }); T(g, rx, ry + i * lh * 1.6 + 18, v, { size: 16, weight: 700 }); });
-    if (!ph) T(g, rx, ry + 4 * lh * 1.6 + 4, "rate and radius at 100 KTAS", { size: 11, fill: GRAY });
+    if (!ph) T(g, rx, ry + 4 * lh * 1.6 + 4, "Rate & radius · 100 KTAS", { size: 11, fill: GRAY });
     const band = bank >= 40 && bank <= 50;
     S.F.caption(band ? "Steep turn range: about 45°, hold ±5°" : bank > 50 ? "Steeper than the steep turn task" : "Shallower than a steep turn", `${bank}° bank · ${n.toFixed(2)} G`);
     S.F.explain(`To hold altitude in a bank, total lift must grow until its vertical part equals the weight again: load factor = 1 ÷ cos(bank). At 45° that's 1.41 G and the stall speed rises about 19%; at 60° it's 2 G and about 41%. The dashed lines split lift into its vertical part, which holds the airplane up, and its horizontal part (labeled turns), which pulls it around the turn. So in a steep turn, add back-pressure and some power, and stay below your airplane's maneuvering speed. Rate and radius are for 100 knots true airspeed. <span class="src">PHAK 5 · AFH 10 · FAA-S-ACS-6C PA.V.A</span>`);

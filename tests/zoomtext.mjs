@@ -1,29 +1,86 @@
-// Phone zoom check (390x844): open each tap-to-zoom visual, tap every "Zoom in" button, and measure the smallest rendered text that is
-// actually inside the picture. Everything must read at 11px or more; "Full view" and the same button must zoom back out.
-// usage: node tests/zoomtext.mjs [route,route...]   (default: the four phone zoom visuals)
-import { createRequire } from "module";
-const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
-const ROUTES = (process.argv[2] || "#/lesson/gl1/7,#/lesson/gl2/16,#/lesson/gl1/8,#/lesson/gl1/9").split(",");
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage(); const errs = []; p.on("pageerror", (e) => errs.push(String(e)));
-await p.addInitScript(() => localStorage.setItem("sqs.access", "1")); let bad = 0;
-const SEL = ".viz :is(.ip-zoomrow,.sf-zoom) .chip";
-const probe = () => p.evaluate(() => { // smallest text (px) whose box is mostly inside the stage
-  const st = document.querySelector(".viz .stage").getBoundingClientRect(); let min = 99, who = "", n = 0;
-  const inside = (r) => { const w = Math.min(r.right, st.right) - Math.max(r.left, st.left), hh = Math.min(r.bottom, st.bottom) - Math.max(r.top, st.top); return r.width > 0 && r.height > 0 && w > r.width * 0.6 && hh > r.height * 0.6; };
-  for (const t of document.querySelectorAll(".viz .stage svg text")) { if (!t.textContent.trim()) continue; const cs = getComputedStyle(t); if (cs.visibility === "hidden" || cs.display === "none" || +cs.opacity === 0) continue; const cell = t.closest(".ip-cell"); if (cell && +getComputedStyle(cell).opacity < 0.5) continue;
-    const r = t.getBoundingClientRect(); if (!inside(r)) continue; const m = t.getScreenCTM(), fs = parseFloat(cs.fontSize) * Math.hypot(m.a, m.b); n++; if (fs < min) { min = fs; who = t.textContent.trim().slice(0, 18); } }
-  for (const t of document.querySelectorAll(".viz .stage .ip-name, .viz .stage .ip-read")) { const cs = getComputedStyle(t); if (+getComputedStyle(t.closest(".ip-cell")).opacity < 0.5) continue; const r = t.getBoundingClientRect(); if (!r.width || !inside(r)) continue;
-    const k = r.height / (parseFloat(cs.lineHeight) || 1) ; const fs = parseFloat(cs.fontSize) * (t.closest(".ip-grid") ? new DOMMatrix(getComputedStyle(t.closest(".ip-grid")).transform).a : 1); n++; if (fs < min) { min = fs; who = t.textContent.trim().slice(0, 18); } }
-  return { min: +min.toFixed(1), who, n, pill: document.querySelector(".viz .zoom-back")?.classList.contains("show") }; });
-for (const r of ROUTES) { await p.goto("http://localhost:8765/index.html" + r); await p.waitForSelector(SEL); await p.waitForTimeout(900);
-  const keys = await p.locator(SEL).evaluateAll((els) => els.map((e) => e.dataset.v)); const full = await p.evaluate(() => document.querySelector(".viz .zoom-back")?.classList.contains("show"));
-  console.log(r, "opens at full view:", !full, "| zoom buttons:", keys.length);
-  for (const k of keys) { await p.locator(SEL + `[data-v="${k}"]`).first().scrollIntoViewIfNeeded(); await p.locator(SEL + `[data-v="${k}"]`).first().tap(); await p.waitForTimeout(1500);
-    const m = await probe(); const ok = m.min >= 10.85 && m.pill; if (!ok) bad++; console.log(ok ? "  ok " : "  BAD", k.padEnd(8), "min", m.min + "px", JSON.stringify(m.who), "texts", m.n, "pill", m.pill); }
-  // same button again zooms out; Full view zooms out
-  await p.locator(SEL + `[data-v="${keys[0]}"]`).first().tap(); await p.waitForTimeout(1000); await p.locator(SEL + `[data-v="${keys[0]}"]`).first().tap(); await p.waitForTimeout(900);
-  const off = await p.evaluate(() => !document.querySelector(".viz .zoom-back").classList.contains("show")); if (!off) bad++; console.log(off ? "  ok " : "  BAD", "same button zooms out");
-  await p.locator(SEL + `[data-v="${keys[1]}"]`).first().tap(); await p.waitForTimeout(900); await p.locator(".viz .zoom-back").tap(); await p.waitForTimeout(900);
-  const off2 = await p.evaluate(() => !document.querySelector(".viz .zoom-back").classList.contains("show")); if (!off2) bad++; console.log(off2 ? "  ok " : "  BAD", "Full view pill zooms out"); }
-console.log(errs.length ? "page errors: " + errs.join("|") : "no page errors"); console.log(bad ? "zoomtext: " + bad + " problem(s)" : "zoomtext: all good"); await b.close(); process.exit(bad ? 1 : 0);
+// Open every instrument or walk-around target, measure rendered type and
+// verify that zooming is reversible with touch, mouse and keyboard.
+import assert from "node:assert/strict";
+import {diagramTest} from "./viz-driver.mjs";
+
+await diagramTest(async({p,open,press,width})=>{
+  const routes = [["gl1/insts",8],["gl2/gyro",6],["fl11/cp",8]];
+  if(width<=600) routes.push(["gl1/walk",5]);
+  for (const [page,count] of routes) {
+    const walk = page==="gl1/walk";
+    const root = await open(page,walk?".viz.sf-walkflow":".viz.instp");
+    const buttons = root.locator(walk?".sf-zoom .chip":"button.ip-cell");
+    const back = root.locator(".zoom-back");
+    assert.equal(await buttons.count(),count,page);
+    assert.ok(!await back.evaluate(b=>b.classList.contains("show")));
+    const panel = root.locator(".stage");
+    const height = async()=>(await panel.boundingBox()).height;
+    const fullHeight = await height();
+    if(!walk) {
+      const ordered = await buttons.evaluateAll(a=>a.slice(0,6).map(el=>{
+        const b=el.getBoundingClientRect();
+        return [el.dataset.v,b.x,b.y];
+      }));
+      assert.deepEqual(ordered.map(a=>a[0]),["asi","ai","alt","tc","hi","vsi"]);
+      assert.equal(ordered[0][2],ordered[2][2]);
+      assert.equal(ordered[3][2],ordered[5][2]);
+      assert.equal(ordered[0][1],ordered[3][1]);
+      assert.ok(ordered[0][2]<ordered[3][2]);
+    }
+    for(let i=0;i<count;i++) {
+      const btn = buttons.nth(i);
+      await press(btn);
+      await back.waitFor({state:"visible"});
+      if (walk && process.env.MOTION) await p.waitForTimeout(750);
+      const metrics=await panel.evaluate(el=>{
+        const r = el.getBoundingClientRect(), issues=[];
+        let visible=0;
+        for(const t of el.querySelectorAll("svg text,.ip-name,.ip-read")){
+          if(!t.textContent.trim()||t.closest("[inert]"))continue;
+          const cs=getComputedStyle(t),b=t.getBoundingClientRect();
+          if(!b.width||!b.height||cs.visibility==="hidden"||+cs.opacity<.1)continue;
+          if(Math.min(b.right,r.right)-Math.max(b.left,r.left)<.6*b.width||
+            Math.min(b.bottom,r.bottom)-Math.max(b.top,r.top)<.6*b.height) continue;
+          const m=t.getScreenCTM?.();
+          const size=parseFloat(cs.fontSize)*(m?Math.hypot(m.a,m.b):1);
+          if(size<10.85)issues.push(t.textContent.slice(0,24)+" "+size.toFixed(1)+"px");
+          visible++;
+        }
+        return {visible,issues};
+      });
+      assert.ok(metrics.visible>0,page+" "+i+" has no readable text");
+      assert.deepEqual(metrics.issues,[],page+" "+i+" "+metrics.issues.join(", "));
+      assert.ok(Math.abs((await height())-fullHeight)<2,page+" panel shifted on zoom "+i);
+      if(!walk) {
+        assert.equal(await btn.getAttribute("aria-pressed"),"true");
+        assert.equal(await root.locator(".ip-cell:visible").count(),1);
+      }
+      if(i%2===0)await press(btn);
+      else await press(back);
+      if (walk && process.env.MOTION) await p.waitForTimeout(750);
+      assert.ok(!await back.evaluate(b=>b.classList.contains("show")));
+    }
+    if(!walk) {
+      await press(buttons.first());
+      await press(root.getByRole("button",{name:"Previous gauge"}));
+      assert.equal(await buttons.last().getAttribute("aria-pressed"),"true");
+      await press(root.getByRole("button",{name:"Next gauge"}));
+      await buttons.first().press("Escape");
+      assert.equal(await root.locator(".ip-cell:visible").count(),count);
+      assert.ok(await buttons.first().evaluate(b=>b===document.activeElement));
+    }
+    if(page==="gl1/insts") {
+      await press(root.locator('[data-v="perf"]'));
+      await press(root.locator('[data-v="nose"]'));
+      assert.equal(await root.locator('[data-v="perf"]').getAttribute("aria-pressed"),"false");
+      assert.equal(await root.locator('[data-v="ai"] .ip-read').innerText(),"5° up");
+      await root.locator('[data-v="asi"] .ip-read').getByText("85 KIAS").waitFor();
+    }
+    if(page==="gl2/gyro") {
+      await press(root.getByRole("button",{name:"Vacuum failure",exact:true}));
+      assert.equal(await root.locator(".ip-cell.dead").count(),2);
+      await press(root.getByRole("button",{name:"Electrical",exact:true}));
+      assert.equal(await root.locator(".ip-cell.dead").count(),0);
+    }
+  }
+});

@@ -1,15 +1,48 @@
-// Wind drawn as drifting points of light. Top view, north up. Pauses off screen; static streaks under reduced motion.
-import { loop } from "./base.js?v=db967e18d6";
-import { s, reduced } from "../core/util.js?v=db967e18d6";
+// Wind streaks, top view, north up. Group similar opacities so a frame
+// writes four paths, regardless of how many streaks the exercise uses.
+import { loop } from "./base.js?v=89951ae3a1";
+import { s } from "../core/util.js?v=89951ae3a1";
+
 export function windField(F, parent, { x = 0, y = 0, w = 1600, h = 900, n = 60, from = 270, kt = 10, op = 0.55 } = {}) {
-  const g = s("g", { opacity: op }, parent); let rnd = 7; const R = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
-  const P = Array.from({ length: n }, () => ({ x: x + R() * w, y: y + R() * h, ph: R(), el: s("line", { stroke: "#ffad42", "stroke-width": 2.2, "stroke-linecap": "round" }, g) }));
-  let vx = 0, vy = 0, k = kt;
-  function set(f, speed) { from = f; k = speed; const to = ((f + 180) * Math.PI) / 180; vx = Math.sin(to); vy = -Math.cos(to); g.style.display = speed > 0 ? "" : "none"; draw(0); }
-  function draw(dt) { const sp = k * 0.06 * dt, tail = 8 + k * 1.6;
-    for (const p of P) { p.x += vx * sp; p.y += vy * sp;
-      if (p.x < x) p.x += w; if (p.x > x + w) p.x -= w; if (p.y < y) p.y += h; if (p.y > y + h) p.y -= h;
-      p.el.setAttribute("x1", p.x); p.el.setAttribute("y1", p.y); p.el.setAttribute("x2", p.x - vx * tail); p.el.setAttribute("y2", p.y - vy * tail); p.el.setAttribute("opacity", 0.25 + 0.75 * p.ph); } }
-  const L = loop(F, (now, dt) => draw(dt)); set(from, kt); L.start();
+  const g = s("g", { opacity: op, fill: "none", stroke: "#ffad42", "stroke-width": 2.2, "stroke-linecap": "round" }, parent);
+  let seed = 7;
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const bands = [0.34, 0.53, 0.72, 0.91].map(opacity => ({ path: s("path", { opacity }, g), points: [] }));
+  for (let i = 0; i < n; ++i) {
+    const point = { x: x + w * random(), y: y + h * random() };
+    bands[Math.floor(bands.length * random())].points.push(point);
+  }
+
+  let vx = 0, vy = 0, pending = 0, trail = "";
+  const run = loop(F, (_, dt) => {
+    pending += dt;
+    if (pending < 33) return;
+    draw(pending);
+    pending = 0;
+  });
+  function set(f, speed) {
+    const to = (f + 180) * Math.PI / 180;
+    const tail = 8 + speed * 1.6;
+    trail = `l${(-Math.sin(to) * tail).toFixed(2)} ${(Math.cos(to) * tail).toFixed(2)}`;
+    vx = Math.sin(to) * speed * 0.06;
+    vy = -Math.cos(to) * speed * 0.06;
+    g.style.display = speed > 0 ? "" : "none";
+    pending = 0;
+    if (speed <= 0) return run.stop();
+    draw(0);
+    run.start();
+  }
+  function draw(dt) {
+    for (const {path, points} of bands) {
+      let d = "";
+      for (const p of points) {
+        p.x = x + (p.x - x + vx * dt + w) % w;
+        p.y = y + (p.y - y + vy * dt + h) % h;
+        d += `M${p.x.toFixed(1)} ${p.y.toFixed(1)}${trail}`;
+      }
+      path.setAttribute("d", d);
+    }
+  }
+  set(from, kt);
   return { set, g };
 }

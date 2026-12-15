@@ -20,7 +20,7 @@ for(const [kind,set] of Object.entries(searches)){
   prompts+=set.length;groups+=tokens.length;
 }
 const info=(kind,t)=>groupInfo(kind,groupsFor(kind).indexOf(t))[1];
-assert.match(info("metar","OVC030"),/already lower at 1,200 ft/);
+assert.match(info("metar","OVC030"),/lower at 1,200 ft AGL/);
 assert.match(info("metar2","SCT035"),/does not set a ceiling/);
 assert.match(info("taf","BKN008"),/800 ft AGL/);
 assert.match(info("taf","BKN090"),/sets the ceiling/);

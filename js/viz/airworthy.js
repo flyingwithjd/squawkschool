@@ -1,8 +1,8 @@
 // Compare the same record under two uses. Every case is a domestic day-VFR
 // cross-country in a normally registered, standard-category light trainer.
 // All unlisted items are assumed current. This is a reading exercise.
-import { htmlScene } from "./kit.js?v=db967e18d6";
-import { h } from "../core/util.js?v=db967e18d6";
+import { htmlScene } from "./kit.js?v=89951ae3a1";
+import { h } from "../core/util.js?v=89951ae3a1";
 
 const airplane = new URL("../../assets/skyhawk-side.png", import.meta.url).href;
 const trainingDate = "Feb 29, 2028"; // Deliberate end-of-month edge, independent of the device clock.
@@ -67,9 +67,9 @@ export function recordCase(index, owner) {
   return { issue, rows, title:file.title, context:file.context };
 }
 
-export function mount(host) {
+export function mount(host, {draft = {}} = {}) {
   const { F, body } = htmlScene(host, { cls:"airworthy" });
-  let index = 0, owner = false, showComparison = false;
+  let {index = 0, owner = false, showComparison = false} = draft;
   const tag = (text) => h("span", {class:"aw-meta"}, text);
   const prompt = h("div",{class:"aw-stem"}), list = h("div",{class:"aw-sheet",role:"group","aria-label":"Check the four entries"});
   const note = h("div",{class:"aw-note","aria-live":"polite","aria-atomic":"true"});
@@ -77,11 +77,12 @@ export function mount(host) {
   const arrow = (glyph,label,delta) => h("button",{type:"button","aria-label":label,onclick(){
     index = (index + delta + records.length) % records.length;
     showComparison = false;
+    delete draft.entry;
     draw();
   }},glyph);
   const flip = h("div",{class:"aw-pager"},arrow("←","Previous record",-1),counter,arrow("→","Next record",1));
   const switches = ["School trainer", "Your airplane"].map((label,i) =>
-    h("button",{type:"button",onclick(){ if (owner !== !!i) { owner=!!i; draw(); } }},label));
+    h("button",{type:"button",onclick(){ if (owner !== !!i) { owner=!!i; delete draft.entry; draw(); } }},label));
   const booking = h("div",{class:"aw-booking",role:"group","aria-label":"Who provides the airplane?"}, switches);
   const trip = h("section",{class:"aw-trip"},h("div",{class:"aw-banner"}, tag("C172S · Sample log"),
     h("img",{src:airplane,alt:"",width:300,height:100})),booking,prompt);
@@ -89,6 +90,7 @@ export function mount(host) {
   body.append(h("div",{class:"aw-top"},h("div",{},tag(trainingDate),h("h3",{},"Check the records")),flip),
     h("div",{class:"aw-columns"},trip,recordsPanel));
   function draw() {
+    Object.assign(draft,{index,owner,showComparison});
     const file = recordCase(index,owner);
     counter.textContent = `${index+1} / ${records.length}`;
     switches.forEach((btn,i)=>btn.setAttribute("aria-pressed",String(owner === !!i)));
@@ -100,6 +102,7 @@ export function mount(host) {
       const cited = chosen.key === "clear" ? file.rows.find(r=>r.key === (file.issue || records[index].key)) : chosen;
       const reveal = correct || chosen.key === "clear";
       if (index === 0 && reveal) showComparison = true;
+      Object.assign(draft,{entry:chosen.key,comparison,showComparison});
       const title = comparison ? (owner ? "Your airplane passes this check." : "The school lesson has to wait.") :
         correct ? (file.issue ? "Good catch. Stop here." : "These entries check out.") :
         reveal ? `Check the ${cited.name.toLowerCase()}.` : "That entry checks out.";
@@ -116,6 +119,10 @@ export function mount(host) {
     }
     list.replaceChildren(...picks.map((row)=>h("button",{type:"button",class:"aw-entry","data-key":row.key,"aria-pressed":"false",onclick:()=>check(row)},
       h("span",{},row.name),row.value ? h("b",{},row.value) : null)));
+    if (draft.entry) {
+      check(picks.find(r=>r.key===draft.entry),draft.comparison);
+      return;
+    }
     if (showComparison) {
       check(picks.find(r=>r.key === (file.issue || "clear")), true);
       return;

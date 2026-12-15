@@ -11,14 +11,14 @@
 //    tops of the pedals.
 // Coordinates are the model's (x forward, y up, z right; firewall x 3.62 = FS 0, mains x -1.22, track 4.1 ft each side).
 // Exact routing of wires and lines is schematic; locations of the parts follow the POH.
-import { chips } from "./base.js?v=db967e18d6";
-import { tags3d } from "./tags3d.js?v=db967e18d6";
-import { glowSprite, lightPulse, landingBeam } from "./lightglow.js?v=db967e18d6";
-import { buildPitot } from "./pitot3d.js?v=db967e18d6";
-import { rich } from "../core/rich.js?v=db967e18d6";
-import { h } from "../core/util.js?v=db967e18d6";
+import { chips } from "./base.js?v=89951ae3a1";
+import { tags3d } from "./tags3d.js?v=89951ae3a1";
+import { glowSprite, lightPulse, landingBeam } from "./lightglow.js?v=89951ae3a1";
+import { buildPitot } from "./pitot3d.js?v=89951ae3a1";
+import { rich } from "../core/rich.js?v=89951ae3a1";
+import { h } from "../core/util.js?v=89951ae3a1";
 const ACC = 0xffad42, XM = -1.22, WZ = -4.1;
-export function systems(S, F, { cowl, animatePose, setPoseNow }) {
+export function systems(S, F, { draft = {}, cowl, animatePose, setPoseNow }) {
   const THREE = S.THREE, G = S.cueGroup, groups = { elec: new THREE.Group(), brk: new THREE.Group(), brkLine: new THREE.Group(), pedals: new THREE.Group() };
   Object.values(groups).forEach((g) => { g.visible = false; G.add(g); });
   const fill = new THREE.MeshBasicMaterial({ color: 0x663000, transparent: true, opacity: 0.85, depthTest: false, depthWrite: false });
@@ -175,14 +175,24 @@ export function systems(S, F, { cowl, animatePose, setPoseNow }) {
     ctl: ["Flight controls", "Ailerons · roll", ["ailerons", "elevator", "rudder"], VIEW.ctl, null, "The surfaces that change the airplane's attitude, seen from behind so you can watch each one move in turn. The [[ailerons]] move opposite each other to [[roll]] the airplane (yoke turned); the [[elevator]] moves up and down for [[pitch]] (yoke pushed or pulled); the [[rudder]] swings left and right for [[yaw]] (pedals). The [[flaps]] move down together for more lift at low speed, and the [[trim tab]] on the elevator holds a pitch attitude for you.", "PHAK 3, 6"],
     brk: ["Brakes", "Disc brakes on the main wheels", [], VIEW.brk, {}, "Each main wheel has a single hydraulic disc brake on its inboard side; the nose wheel has none. Press the top of a rudder pedal (toe brake) and its master cylinder pushes fluid down the brake line to squeeze the disc. On the walkaround: no leaks, line secure, disc and pads not worn.", "C172S POH 7 · AFH 2"],
   };
-  const sub = h("div", { class: "sys-sub" }); const subChips = chips(sub, [["wheel", "Main wheel"], ["pedals", "Rudder pedals"]], "wheel", (v) => { const p = v === "pedals"; S.setInkOpacity(p ? 0.16 : 0.38); S.setView(p ? VIEW.pedals : VIEW.brk); show(p ? ["brkLine", "pedals"] : ["brk", "brkLine"]); F.caption("Brakes", p ? "Toe brakes and master cylinders" : "Disc brakes on the main wheels"); }, { label: "Brake view" });
+  const sub = h("div", { class: "sys-sub" });
+  const brakeView = v => { const p = v === "pedals"; S.setInkOpacity(p ? 0.16 : 0.38); S.setView(p ? VIEW.pedals : VIEW.brk); show(p ? ["brkLine", "pedals"] : ["brk", "brkLine"]); F.caption("Brakes", p ? "Toe brakes and master cylinders" : "Disc brakes on the main wheels"); };
+  const subChips = chips(sub, [["wheel", "Main wheel"], ["pedals", "Rudder pedals"]], "wheel", brakeView, { label: "Brake view" });
   const pick = (k) => { sub.hidden = k !== "brk"; S.setInkOpacity(0.5);
+    F.root.dataset.reading = k || "";
     if (!k) { cowl(true); S.highlight([]); S.setView("iso"); setPoseNow(ctlPose); ctlPose = {}; animatePose({}); show([]); F.caption("Four subcomponents", "Pick a system"); F.explain("Each chip lights only that system's parts. Turn it with the View slider."); return; }
     const [name, big, hl, view, pose, text, src] = SYS[k]; cowl(k !== "elec", k === "elec"); S.highlight(hl); S.setView(view); ctlI = -1; ctlT0 = 0;
     if (pose) { setPoseNow(ctlPose); ctlPose = {}; animatePose(pose); } show(k === "elec" ? ["elec"] : k === "brk" ? ["brk", "brkLine"] : k === "ctl" ? ["ctl"] : []);
     if (k === "brk") subChips.set("wheel"); F.caption(name, big); F.explain(`${rich(text)} <span class="src">${src}</span>`); };
   S.previewButtons(F.ctrl,b=>SYS[b.dataset.v]?.[2]);
-  chips(F.ctrl, Object.keys(SYS).map((k) => [k, SYS[k][0]]), null, pick, { label: "System", toggle: true }); F.ctrl.append(sub); sub.hidden = true;
-  pick(null);
-  return () => S.setOverlay(null);
+  const system = chips(F.ctrl, Object.keys(SYS).map((k) => [k, SYS[k][0]]), draft.system ?? null, pick, { label: "System", toggle: true }); F.ctrl.append(sub); sub.hidden = true;
+  pick(system.value);
+  if (system.value === "brk" && draft.brake === "pedals") {
+    subChips.set("pedals");
+    brakeView("pedals");
+  }
+  return () => {
+    Object.assign(draft,{system:system.value, brake:subChips.value});
+    S.setOverlay(null);
+  };
 }

@@ -1,35 +1,39 @@
-import { notebook } from "./views/notebook.js?v=db967e18d6";
-import { initStudyHelp } from "./views/studyhelp.js?v=db967e18d6";
-import { whenUnlocked } from "./gate.js?v=db967e18d6";
-import { initPopovers } from "./core/rich.js?v=db967e18d6";
-import { destroyAll } from "./viz/index.js?v=db967e18d6";
-import * as pages from "./views/pages.js?v=db967e18d6";
-import { lessonView } from "./views/lesson.js?v=db967e18d6";
-import { figures } from "./views/figview.js?v=db967e18d6";
-import { acs } from "./views/acs.js?v=db967e18d6";
-import { accidents } from "./views/accidents.js?v=db967e18d6";
-import { ktest } from "./views/ktest.js?v=db967e18d6";
-import { procedures } from "./views/procedures.js?v=db967e18d6";
-import { flightLab } from "./views/flight.js?v=db967e18d6";
+import { exportJSON } from "./core/store.js?v=89951ae3a1";
+import { h, download } from "./core/util.js?v=89951ae3a1";
+import { notebook } from "./views/notebook.js?v=89951ae3a1";
+import { initStudyHelp } from "./views/studyhelp.js?v=89951ae3a1";
+import { whenUnlocked } from "./gate.js?v=89951ae3a1";
+import { initPopovers } from "./core/rich.js?v=89951ae3a1";
+import { destroyAll } from "./viz/index.js?v=89951ae3a1";
+import * as pages from "./views/pages.js?v=89951ae3a1";
+import { lessonView } from "./views/lesson.js?v=89951ae3a1";
+import { figures } from "./views/figview.js?v=89951ae3a1";
+import { acs } from "./views/acs.js?v=89951ae3a1";
+import { accidents } from "./views/accidents.js?v=89951ae3a1";
+import { ktest } from "./views/ktest.js?v=89951ae3a1";
+import { procedures } from "./views/procedures.js?v=89951ae3a1";
+import { beginVisit, initNavigation } from "./core/navigation.js?v=89951ae3a1";
 const main = document.getElementById("main");
 const VIZ_HOST = ".viz, .figv, .hero172";
 function blockVizSelect(e) { if (e.target && e.target.closest && e.target.closest(VIZ_HOST)) e.preventDefault(); }
 document.addEventListener("selectstart", blockVizSelect);
 document.addEventListener("contextmenu", blockVizSelect);
 let cleanup = [];
-function cockpit(mode){
-  let closed=false, dispose;
-  import("./views/cockpit.js?v=db967e18d6").then(({mountCockpit})=>{
-    if(!closed)dispose=mountCockpit(main,mode);
-  }).catch(error=>{
+function activity(load, param) {
+  let closed = false, dispose;
+  load.then(mount => {
+    if (closed) return;
+    const view = mount(main, param);
+    dispose = typeof view === "function" ? view : view?.destroy;
+  }).catch(error => {
     console.error(error);
-    if(!closed)main.innerHTML='<section class="page"><h1>Cockpit unavailable</h1><p>Reload the page to retry.</p><a href="#/flight">Back to Flight Lab</a></section>';
+    if (!closed) main.innerHTML = '<section class="page"><h1>Activity unavailable</h1><p>Reload the page to retry.</p></section>';
   });
-  return ()=>{closed=true;dispose?.()};
+  return () => { closed = true; dispose?.(); };
 }
 const routes = [
-  [/^#\/flight\/cockpit(?:\/(setup|mags))?$/,m=>cockpit(m[1]),"flight"],
-  [/^#\/flight(?:\/([0-5]))?$/, m => flightLab(main, m[1]), "flight"],
+  [/^#\/flight\/cockpit(?:\/(setup|mags))?$/,m => activity(import("./views/cockpit.js?v=89951ae3a1").then(m => m.mountCockpit), m[1]),"flight"],
+  [/^#\/flight(?:\/([0-5]))?$/, m => activity(import("./views/flight.js?v=89951ae3a1").then(m => m.flightLab), m[1]), "flight"],
   [/^#?\/?$/, () => pages.home(main), "home"],
   [/^#\/notebook$/, () => notebook(main), "course"],
   [/^#\/course$/, () => pages.course(main), "course"],
@@ -49,7 +53,11 @@ const routes = [
   [/^#\/guide(?:\/([\w-]+)(?:\/(practice))?)?$/, m => pages.guide(main, m[1], m[2]), "tools"],
   [/^#\/tools$/, () => pages.tools(main), "tools"],
   [/^#\/procedures(?:\/([\w-]+))?$/, (m) => procedures(main, m[1]), "tools"],
-  [/^#\/(?:check\/s[1-4]\/)?oral(?:\/[\w.-]+)?$/, () => location.replace("#/acs"), "tools"], // Legacy bookmarks open the topic map.
+  [/^#\/(?:check\/s[1-4]\/)?oral(?:\/[\w.-]+)?$/, () => {
+    history.replaceState(history.state, "", "#/acs");
+    main.dataset.page = "acs";
+    return acs(main);
+  }, "tools"], // A legacy bookmark has the same parent as the topic map.
   [/^#\/acs(?:\/([a-zA-Z0-9.+]+))?$/, m => acs(main, m[1]), "tools"],
   [/^#\/accidents(?:\/([\w-]+))?$/, (m) => accidents(main, m[1]), "tools"],   // accident-lesson library (real NTSB reports)
   [/^#\/figures(?:\/(\d+))?$/, (m) => figures(main, m[1] == null ? null : +m[1]), "tools"],
@@ -62,28 +70,46 @@ const routes = [
 ];
 // Document title per route: "<page heading> · Squawk School" (views may render a tick later, so read the heading after it lands)
 const BRAND = "Squawk School", HOME_TITLE = "Squawk School · Private pilot ground";
-function setTitle(home, nav) { const put = () => { if (home) { document.title = HOME_TITLE; return; } const hd = main.querySelector("h1") || main.querySelector("h2"); const fb = nav ? (document.querySelector(`[data-nav="${nav}"]`) || {}).textContent : ""; const s = (hd ? hd.textContent.replace(/\s+/g, " ").trim().replace(/\.$/, "") : "") || (fb || "").trim(); document.title = s ? `${s} · ${BRAND}` : BRAND; };
+function setTitle(home, nav) { const put = () => { if (main.dataset.page === "home") { document.title = HOME_TITLE; return; } const part = main.querySelector(".reader")?.dataset.title; if (part) { document.title = part + " · " + BRAND; return; } const hd = main.querySelector("h1") || main.querySelector("h2"); const fb = nav ? (document.querySelector(`[data-nav="${nav}"]`) || {}).textContent : ""; const s = (hd ? hd.textContent.replace(/\s+/g, " ").trim().replace(/\.$/, "") : "") || (fb || "").trim(); document.title = s ? `${s} · ${BRAND}` : BRAND; };
   put(); setTimeout(put, 0); setTimeout(put, 400); }
-function route() {
+function route(event) {
+  document.getElementById("toast")?.classList.remove("on");
+  beginVisit(event);
   cleanup.forEach((f) => { try { f(); } catch (e) {} }); cleanup = []; destroyAll();
   const hash = location.hash || "#/"; main.innerHTML = "";
   main.dataset.page = hash.split("/")[1] || "home";
   for (const [re, fn, nav] of routes) { const m = hash.match(re); if (m) { const r = fn(m); if (r && r.destroy) cleanup.push(r.destroy); else if (typeof r === "function") cleanup.push(r);
       document.querySelectorAll("[data-nav]").forEach((a) => { const on = a.dataset.nav === nav; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
-      if (!/^#\/lesson\/[\w-]+\/\d+$/.test(hash) || !route.sameLesson(hash)) { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" })); } route.last = hash; setTitle(nav === "home", nav); return; } }
+      setTitle(nav === "home", nav); return; } }
   main.innerHTML = `<div class="page"><h2>Page not found.</h2><p class="dim mt"><a href="#/">Back to what to work on now</a></p></div>`; setTitle();
 }
-route.sameLesson = (h) => (route.last || "").split("/").slice(0, 3).join("/") === h.split("/").slice(0, 3).join("/");
 // the app handles scroll itself: without this, Back/Forward restores the old (often bottom) position after the new page renders
 try { history.scrollRestoration = "manual"; } catch (e) {}
+initNavigation(main);
 initPopovers();
 initStudyHelp(main);
+// A full or restricted browser should never silently discard work.
+let saveWarning;
+window.addEventListener("sqs:save-error", () => {
+  const copy = h("button",{type:"button",onclick:()=>download("squawk-school-progress.json", exportJSON())},"Export progress");
+  const close = h("button",{type:"button","aria-label":"Dismiss warning",onclick:()=>saveWarning.remove()},"×");
+  saveWarning = h("aside",{class:"save-warning",role:"alert"},
+    h("span",{},"This browser couldn’t save your work. Export a copy before leaving."),copy,close);
+  document.body.append(saveWarning);
+});
+window.addEventListener("sqs:saved",()=>saveWarning?.remove());
+// Keyboard skip links move focus inside the document. "#main" is not a route.
+document.querySelector(".skip")?.addEventListener("click", event => {
+  event.preventDefault();
+  main.focus({preventScroll:true});
+  window.scrollTo({top:0, behavior:"instant"});
+});
 whenUnlocked(() => { addEventListener("hashchange", route); route(); }); // nothing renders until the entry gate is passed
 // Stale-cache guard: GitHub Pages lets a browser keep index.html for up to 10 minutes (longer for a home-screen app), so
 // a phone can keep running an old build. On load and whenever the tab comes back, fetch the page uncached and compare its
 // build stamp; if it is newer, reload once from a fresh URL (the ?b= query bypasses the cached page), then tidy the URL.
 (function freshBuild() {
-  if (/[?&]b=/.test(location.search)) history.replaceState(null, "", location.pathname + location.hash);
+  if (/[?&]b=/.test(location.search)) history.replaceState(history.state, "", location.pathname + location.hash);
   const cur = (document.querySelector('meta[name="build"]') || {}).content; if (!cur || !window.fetch) return;
   const check = () => fetch(location.pathname + "?nc=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.text() : "")).then((t) => {
     const m = t.match(/<meta name=.build. content="([0-9a-f]+)"/);  /* name=.build. on purpose: stamp-version strips the literal tag */ if (!m || m[1] === cur) return;

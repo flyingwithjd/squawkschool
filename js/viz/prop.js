@@ -1,5 +1,5 @@
-import { GOLD, IVORY, selectedInk, previewInk } from "./wire-palette.js?v=db967e18d6";
-import { partButtons } from "./part-preview.js?v=db967e18d6";
+import { GOLD, IVORY, selectedInk, previewInk } from "./wire-palette.js?v=89951ae3a1";
+import { partButtons } from "./part-preview.js?v=89951ae3a1";
 // The propeller as a rotating wing, on a 3D two-blade propeller (planeStage) that turns slowly while on screen, with the
 // chosen blade station (hub, mid, tip) lit as a gold band on one blade; under the controls, one big blade section at that
 // station: blade speed + airspeed make the relative wind, and the angle of attack is the arc between it and the chord. Fixed pitch: airspeed and throttle
@@ -12,13 +12,13 @@ import { partButtons } from "./part-preview.js?v=db967e18d6";
 // falls) and lowers it when airspeed falls (or load rises); manifold pressure shows power; at the pitch stops it acts
 // like a fixed-pitch propeller. C172S POH 2: static full-throttle RPM 2,300-2,400, red line 2,700.
 // RPM and manifold pressure values, blade pitch and pitch stops are illustrative, not published numbers.
-import { frame, chips, slider, row } from "./base.js?v=db967e18d6";
-import { planeStage } from "./planestage.js?v=db967e18d6";
-import { airfoil, loftGeo } from "./section-models.js?v=db967e18d6";
-import { buildPlane } from "./c172-model.js?v=db967e18d6";
-import { T, L, P, C, R, INK, GRAY, DIM, ACC } from "./kit.js?v=db967e18d6";
-import { dial, anim, toward, COL } from "./dial.js?v=db967e18d6";
-import { s, h, reduced } from "../core/util.js?v=db967e18d6";
+import { frame, chips, slider, row } from "./base.js?v=89951ae3a1";
+import { planeStage } from "./planestage.js?v=89951ae3a1";
+import { airfoil, loftGeo } from "./section-models.js?v=89951ae3a1";
+import { buildPlane } from "./c172-model.js?v=89951ae3a1";
+import { T, L, P, C, R, INK, GRAY, DIM, ACC } from "./kit.js?v=89951ae3a1";
+import { dial, anim, toward, COL } from "./dial.js?v=89951ae3a1";
+import { s, h, reduced } from "../core/util.js?v=89951ae3a1";
 import * as THREE from "three";
 const RAD = 0.96, ST = [0.3, 0.6, 0.9], KT = 0.5144, D = Math.PI / 180, PITCH = 1.71, LOW = 10, HIGH = 38;
 export const fixedRpm = (thr, v) => 600 + thr * (1750 + 2.2 * v) + v * 0.8; // thr 0-1, v knots
@@ -83,6 +83,9 @@ export function mount(host) {
   function showBand() {
     M3.bands[0].material.color.setHex(preview===null ? GOLD : IVORY);
     M3.bands.forEach((m,i)=>{ m.visible = i === (preview ?? stn); });
+    // A narrow screen may leave the prop offscreen while the controls are active.
+    // Its render loop sleeps there, but the marker still needs to track the choice.
+    labels();
     S.kick();
   }
   // the blade section + gauges: their own SVG strip under the controls, drawn in screen pixels
@@ -106,6 +109,8 @@ export function mount(host) {
   const r3 = row(F.ctrl, "Try"); const pre = chips(r3, [["static", "Static"], ["climb", "Climb"], ["cruise", "Cruise"], ["dive", "Dive"]], "static", (k) => {
     if (!k) return; [v, thr] = { static: [0, 1], climb: [74, 1], cruise: [110, 0.85], dive: [145, 1] }[k]; sv.set(v, false); st.set(Math.round(thr * 100), false); upd(); }, { label: "Try", toggle: true });
   const r4 = row(F.ctrl, "Prop control"); const rs = slider(r4, { label: "RPM set", min: 2100, max: 2700, step: 50, value: set, fmt: (x) => x.toLocaleString("en-US") + " RPM", oninput: (x) => { set = x; upd(); } }); r4.classList.add("off"); rs.input.disabled = true;
+  // Keep the three comparisons in the same order as the lesson prompt.
+  F.ctrl.prepend(r3,r5,r1);
   // constant speed: the blade angle (at 75% radius) the governor wants so the blade carries a load that matches the power
   function targetB() { return Math.max(LOW, Math.min(HIGH, phi(v, set, 0.75 * RAD) + 3 + 9 * thr)); }
   function targetB() { return Math.max(LOW, Math.min(HIGH, phi(v, set, 0.75 * RAD) + 3 + 9 * thr)); }

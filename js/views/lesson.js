@@ -1,30 +1,36 @@
-import { taskKeys } from "../core/acs-index.js?v=db967e18d6";
-import { ACS_TASKS } from "../../data/acs.js?v=db967e18d6";
-import { debrief, noteField } from "./notebook.js?v=db967e18d6";
-import { PATH } from "../../data/path.js?v=db967e18d6";
-import { studyInfo } from "./studyhelp.js?v=db967e18d6";
-import { lessons as labLessons, phases } from "../core/circuit.js?v=db967e18d6";
-import { h, esc, pct, reviewTime } from "../core/util.js?v=db967e18d6";
-import { S, save, lessonState } from "../core/store.js?v=db967e18d6";
-import { LESSONS } from "../../data/index.js?v=db967e18d6";
-import { practiceHome, stats, onlyReached, followingLesson, lessonDone } from "../core/progress.js?v=db967e18d6";
-import { pagesOf, readingLink, plan, guidedSet, pendingCheck, trackCheck, pickDrill, KC_SET, wrapPool, pageIds, pageBlind, cpState, cpMark, finish } from "../core/flow.js?v=db967e18d6";
-import { get, nextReviewAt } from "../core/srs.js?v=db967e18d6";
-import { rich, autoTerms } from "../core/rich.js?v=db967e18d6";
-import { mountViz, destroyAll } from "../viz/index.js?v=db967e18d6";
-import { practiceSet, allLabel, session } from "./quiz.js?v=db967e18d6";
-import { mergeSections } from "./merge-sections.js?v=db967e18d6";
-import { PAGE_ORDER } from "../../data/order.js?v=db967e18d6";
-import { progressMenu, readingHtml } from "./progmenu.js?v=db967e18d6";
-import { lessonReading, parseSrc } from "../core/reading.js?v=db967e18d6";
-import { figLinks } from "./figview.js?v=db967e18d6";
-import { accLinks } from "./accidents.js?v=db967e18d6";
+import { lessonPlan } from "./study-plan.js?v=89951ae3a1";
+import { savedPages } from "../core/study.js?v=89951ae3a1";
+import { studyPage } from "./study-page.js?v=89951ae3a1";
+import { lessonOutline, icon } from "./study-tools.js?v=89951ae3a1";
+import { lessonStep, pinLesson, moveLesson, visitState } from "../core/navigation.js?v=89951ae3a1";
+import { taskKeys } from "../core/acs-index.js?v=89951ae3a1";
+import { ACS_TASKS } from "../../data/acs.js?v=89951ae3a1";
+import { debrief, noteField } from "./notebook.js?v=89951ae3a1";
+import { PATH } from "../../data/path.js?v=89951ae3a1";
+import { studyInfo } from "./studyhelp.js?v=89951ae3a1";
+import { lessons as labLessons, phases } from "../core/circuit.js?v=89951ae3a1";
+import { h, esc, pct, reviewTime } from "../core/util.js?v=89951ae3a1";
+import { S, save, lessonState } from "../core/store.js?v=89951ae3a1";
+import { LESSONS } from "../../data/index.js?v=89951ae3a1";
+import { practiceHome, stats, onlyReached, followingLesson, lessonDone } from "../core/progress.js?v=89951ae3a1";
+import { pagesOf, readingLink, plan, guidedSet, pendingCheck, trackCheck, pickDrill, KC_SET, wrapPool, pageIds, pageBlind, cpState, cpMark, finish } from "../core/flow.js?v=89951ae3a1";
+import { get, nextReviewAt } from "../core/srs.js?v=89951ae3a1";
+import { rich, autoTerms } from "../core/rich.js?v=89951ae3a1";
+import { keepInputs } from "../viz/input-state.js?v=89951ae3a1";
+import { mountViz, destroyAll } from "../viz/index.js?v=89951ae3a1";
+import { practiceSet, allLabel, session } from "./quiz.js?v=89951ae3a1";
+import { mergeSections } from "./merge-sections.js?v=89951ae3a1";
+import { PAGE_ORDER } from "../../data/order.js?v=89951ae3a1";
+import { progressMenu, readingHtml } from "./progmenu.js?v=89951ae3a1";
+import { lessonReading, parseSrc } from "../core/reading.js?v=89951ae3a1";
+import { figLinks } from "./figview.js?v=89951ae3a1";
+import { accLinks } from "./accidents.js?v=89951ae3a1";
 export { mergeSections };
 const KIND = { ground: "Ground lesson", flight: "Flight lesson briefing", module: "Short lesson" };
 // Lesson text is code-split: question banks load up front (the review engine needs them); prose loads when the lesson opens.
 // Supplement sections (data/text/x/<id>.js) slot in after the section named by `at` ("^" = first), else at the end.
 export function loadLesson(id) { const L0 = LESSONS[id]; if (!L0) return Promise.reject(new Error("Lesson not found."));
-  return Promise.all([import(`../../data/text/${id}.js?v=db967e18d6`), L0.textx ? import(`../../data/text/x/${id}.js?v=db967e18d6`) : null])
+  return Promise.all([import(`../../data/text/${id}.js?v=89951ae3a1`), L0.textx ? import(`../../data/text/x/${id}.js?v=89951ae3a1`) : null])
     .then(([m, x]) => ({ ...L0, ...m.default, sections: mergeSections(m.default.sections || [], x ? x.default.sections || [] : [], PAGE_ORDER[id]) })); }
 // Keep one instrument or aircraft on screen at a time. A second view
 // only loads if requested, and keeps its state when switching back.
@@ -38,6 +44,7 @@ const views = {
   "ap2/disp": ["Runway view", "Reverse direction"],
   "fw1/start": ["Checklist", "Interruption"],
   "gl1/engine": ["Four strokes", "Combustion"],
+  "gl3/atmo": ["Standard day", "Hot day"],
   "gl1/build": ["Rivet check", "Structure"],
   "gl1/walk": ["Walkaround", "View aircraft"],
   "gl1/runup": ["Cockpit", "Memory aids"],
@@ -49,6 +56,28 @@ const views = {
   "gl16/work": ["Workload", "Memory aid"]
 };
 function lessonVisual(el, specs, key, exampleIndex) {
+  // Only persist deliberate interactions. Never count previewing a diagram as reading.
+  const [id, page] = key.split("/");
+  const progress = LESSONS[id] ? lessonState(id) : null;
+  const saved = progress?.views?.[page] || {};
+  function update(change) {
+    if (!progress || !el.isConnected) return;
+    (progress.views ||= {})[page] = Object.assign(saved, change);
+    save();
+  }
+  specs = specs.map(spec => {
+    const name = spec.opts?.ramp ? "ramp" :
+      spec.type === "plane3d" && spec.opts?.mode === "walk" ? "walk" : spec.type;
+    if (!["ramp","walk","worked","axes","startflow","koel","inopflow"].includes(name)) {
+      if (!progress) return spec;
+      // A detour to a source should preserve even an unscored attempt,
+      // including shuffled answers. These drafts exist only in this visit.
+      const drafts = visitState().drafts ||= {};
+      const draft = drafts[key + "/" + spec.type] ||= {};
+      return {...spec, opts:{...spec.opts,draft}, onMount:root=>keepInputs(root,draft)};
+    }
+    return {...spec, opts:{...spec.opts, resume:saved[name], onProgress:value => update({[name]:value})}};
+  });
   const selected = exampleIndex == null ? -1 : specs.findIndex(v => v.type === "worked");
   if (selected >= 0) {
     const spec = specs[selected];
@@ -58,16 +87,25 @@ function lessonVisual(el, specs, key, exampleIndex) {
   const group = h("div", { class:"switch-lesson-view", role:"group", "aria-label":"Choose illustration" });
   const panes = specs.map(() => h("div", { class:"lesson-pane" }));
   const choose = index => {
+    // On the first visit to a tab its module may still be in flight.
+    // Hold the outgoing space until the new illustration paints.
+    const next = panes[index];
+    if (!next.childElementCount && next.hidden) {
+      const height = panes.find(pane => !pane.hidden)?.offsetHeight;
+      if (height) next.style.setProperty("--pending-height", height + "px");
+    }
+    if (index !== (saved.tab ?? 0)) update({tab:index});
     panes.forEach((pane, i) => {
       pane.hidden = index !== i;
       group.children[i].setAttribute("aria-pressed", String(!pane.hidden));
     });
-    if (!panes[index].childElementCount) mountViz(panes[index], specs[index]);
+    if (!next.childElementCount) mountViz(next, specs[index]);
+    el.dispatchEvent(new Event("lesson-pane"));
   };
   // Keep both sides of the equipment exercise on the same example, including
   // when the second pane is opened before the first has finished loading.
   if (key === "gl2/koel") {
-    const equipment = { open() {
+    const equipment = { get selection() { return saved.koel; }, open() {
       const i = specs.findIndex(v => v.type === "inopflow");
       choose(i);
       group.children[i].focus({preventScroll:true});
@@ -77,7 +115,7 @@ function lessonVisual(el, specs, key, exampleIndex) {
   }
   specs.forEach((v,i) => group.append(h("button", {type:"button", class:"btn", onclick: () => choose(i)}, views[key]?.[i] || `View ${i + 1}`)));
   el.append(group, ...panes);
-  choose(Math.max(0, selected));
+  choose(selected >= 0 ? selected : Number.isInteger(saved.tab) && specs[saved.tab] ? saved.tab : 0);
 }
 function prose(body) {
   const el = h("div", { class: "prose" });
@@ -98,10 +136,9 @@ export function renderPage(sec, S0, terms = autoTerms, lesson = null, exampleInd
   if (S0.viz) {
     const opts = [].concat(S0.viz);
     const v = opts[0];
-    const vh = h("div", { class:"page-visual" });
-    // Keep the walkaround and its five component views together at the top.
-    if (onRamp) title.before(vh);
-    else if (v.before) pr.before(vh);
+    const vh = h("div", { class:onRamp ? "page-visual ramp-host" : "page-visual" });
+    // Even the first ramp question gets a short introduction on phones.
+    if (v.before && !onRamp) pr.before(vh);
     else {
       const at = intro || v.after === "end" ? null : v.after ? pr.querySelector(v.after) : pr.firstElementChild;
       if (at && at.parentNode === pr && at.nextElementSibling) {
@@ -152,6 +189,9 @@ export function renderPage(sec, S0, terms = autoTerms, lesson = null, exampleInd
     sec.append(k);
   }
   terms(sec);
+  if (onRamp) sec.append(h("div", {class:"cockpit-trip"},
+    h("a", {class:"flight-link", href:"#/flight/cockpit"}, "Explore the cockpit →"),
+    h("small", {}, "Optional · Your place is saved")));
   const phase = labLessons.indexOf(key);
   if (phase >= 0) sec.append(h("a", { class:"flight-link", href:"#/flight/" + phase }, "Flight Lab · " + phases[phase] + " decision →"));
   const fl = lesson && figLinks(lesson, S0.id);
@@ -163,7 +203,12 @@ export function lessonView(host, id, secIdx, exampleIndex = null) {
   const L0 = LESSONS[id]; const p = h("div", { class: "page reader" }); host.append(p);
   if (!L0) { p.innerHTML = `<h2>Lesson not found.</h2>`; return; }
   let api = { destroy() {} }; let dead = false;
-  loadLesson(id).then((T) => { if (dead) return; api = build(p, T, id, secIdx, exampleIndex); })
+  const prompts = import("../../data/lesson-prompts.js?v=89951ae3a1").catch(() => ({PROMPTS:{}}));
+  const activities = import("../../data/activities.js?v=89951ae3a1").catch(() => ({}));
+  const answers = import("../../data/lesson-answers.js?v=89951ae3a1").catch(() => ({}));
+  Promise.all([loadLesson(id), prompts, activities, answers]).then(([T, { PROMPTS }, guide, { ANSWERS = {} }]) => {
+    if (!dead) api = build(p, T, id, secIdx, exampleIndex, PROMPTS, guide, ANSWERS);
+  })
     .catch((e) => { p.innerHTML = `<h2>Could not load this lesson.</h2><p class="dim mt">${esc(e.message)}</p>`; });
   return { destroy() { dead = true; api.destroy(); } };
 }
@@ -173,10 +218,10 @@ function resolve(steps, sections, hasPrep, v) { const at = (key) => steps.findIn
   if (typeof v === "number") return v < sections.length ? at(String(v)) : hasPrep && v === sections.length ? at("brief") : at("wrap");
   if (typeof v === "string") { const k = sections.findIndex((s) => s.id === v); if (k >= 0) return at(String(k)); if (v === "check" || v === "checkyourself") return at("wrap"); const i = at(v); return i >= 0 ? i : /^check\d+$/.test(v) ? at("wrap") : null; }
   return null; }
-function build(p, L, id, secIdx, exampleIndex) {
+function build(p, L, id, secIdx, exampleIndex, prompts, {ACTIVITIES = {}, OPENERS = {}}, answers) {
   const ls = lessonState(id); ls.visited = Date.now(); ls.total = L.sections.length;
   const sections = L.sections.slice(); const hasPrep = !!L.prep; const steps = plan(id, sections, hasPrep);
-  let cur = resolve(steps, sections, hasPrep, secIdx);
+  let cur = resolve(steps, sections, hasPrep, secIdx ?? lessonStep());
   if (cur == null || cur < 0) { const a = ls.at != null ? resolve(steps, sections, hasPrep, ls.at) : null; cur = a != null && a >= 0 ? a : resolve(steps, sections, hasPrep, ls.sec || 0);
     if (cur == null || cur < 0) cur = 0; }
   const bank = wrapPool(id, sections, !L.includes);
@@ -184,38 +229,27 @@ function build(p, L, id, secIdx, exampleIndex) {
   const shared = bank.filter(q => practiceHome(q) !== id).length;
   const lessonInfo = ({ known, total }) => studyInfo("lesson", { known, total, shared });
   const top = h("section", { class: "hero", style: "margin-bottom:0" });
-  const tagLine = `${L.code} · ${L.stage === 4 ? "Review" : "Stage " + (L.stage || 1)} · ${KIND[L.kind] || ""}`;
+  const tagLine = L.code;
   top.innerHTML = `<span class="label">${esc(tagLine)}</span><h1>${esc(L.title)}</h1>`;
+  top.title = `${L.stage === 4 ? "Review" : "Stage " + (L.stage || 1)} · ${KIND[L.kind] || ""}`;
   const terms = id === "vs1" ? () => {} : autoTerms;
   p.append(top);
   const path = PATH[id];
-  const outline = h("nav", { class: "unit-route", "aria-label": "Lesson stops" });
-  if (path.blocks) p.append(outline);
-  function showRoute(s) {
-    if (!path.blocks) return;
-    const block = s.block ?? path.blocks.length - 1;
-    outline.replaceChildren();
-    const track = h("div", { class: "stop-track" });
-    path.blocks.forEach(([, , title], n) => {
-      const i = steps.findIndex(x => x.kind === "sec" && x.block === n);
-      const read = steps[i].pages.every(page => ls.read.includes(page));
-      const btn = h("button", { type: "button", class: read ? "visited" : "", "aria-label": `Stop ${n + 1}. ${title}`, onclick: () => go(i) });
-      if (n === block) btn.setAttribute("aria-current", "step");
-      btn.append(h("span", {}, String(n + 1).padStart(2, "0")), h("span", {}, title));
-      track.append(btn);
-    });
-    outline.append(track);
-  }
   // Included units: a collapsed list on the first page and the wrap-up only, so it never pushes every page's content down.
-  let inc = null; if (L.includes) { inc = h("details", { class: "mt units-inc" }); inc.innerHTML = `<summary class="list-head mt2"><span class="label"><span class="intro">This lesson includes </span>${L.includes.length} units ▾</span><span class="label">Readiness</span></summary>${L.includes.map((u) => { const U = LESSONS[u]; const s = stats(wrapPool(u, pagesOf(u), !U.includes)); return `<a class="row" href="#/lesson/${u}"><span class="code">${U.code}</span><span><div class="t">${esc(U.title)}</div><div class="s">${esc(U.short || "")}</div></span><span><div class="meter"><i style="width:${s.readiness * 100}%"></i></div></span></a>`; }).join("")}`; p.append(inc); }
+  let inc = null; if (L.includes) { inc = h("details", { class: "mt units-inc" }); inc.innerHTML = `<summary class="list-head mt2"><span class="label"><span class="intro">This lesson includes </span>${L.includes.length} units ▾</span><span class="label">Readiness</span></summary>${L.includes.map((u) => { const U = LESSONS[u]; const s = stats(wrapPool(u, pagesOf(u), !U.includes)); return `<a class="row" href="#/lesson/${u}"><span class="code">${U.code}</span><span><div class="t">${esc(U.title)}</div><div class="s">${esc(U.short || "")}</div></span><span><div class="meter"><i style="width:${s.readiness * 100}%"></i></div></span></a>`; }).join("")}`; }
   // One progress header: thin bar, "12 / 28 | page title", and a list of every page, quick check and the wrap-up (with the readiness and references).
-  const prog = progressMenu({ label: "Lesson", listLabel: "All pages", onGo: (i) => go(i) }); p.append(prog.el);
-  const body = h("div"); p.append(body);
+  const prog = progressMenu({ label: "Lesson", listLabel: "All pages", onGo: (i) => go(i) });
+  const outline = lessonOutline(top, L, i => go(i));
+  const trigger = prog.el.querySelector(".prog-trig");
+  trigger.insertAdjacentHTML("afterbegin",icon("list"));
+  trigger.title = "Lesson contents";
+  p.append(prog.el);
+  const body = h("div",{class:"lesson-body"}); p.append(body);
+  if (inc) p.append(inc);
   function mark() { const nPages = sections.length; const s0 = steps[cur]; const nRead = sections.filter((x) => ls.read.includes(x.id)).length;
-    showRoute(s0);
     const pos = s0.kind === "sec" ? s0.si + 1 : s0.kind === "cp" ? s0.to + 1 : s0.kind === "wrap" ? nRead : nPages;
-    const title = s0.kind === "sec" ? "Lesson pages" : s0.label;
-    const topic = s0.kind === "sec" && path.blocks?.[s0.block]?.[2];
+    const title = s0.kind === "sec" ? sections[s0.si].title : s0.label;
+    const topic = s0.kind === "sec" && (path.blocks?.[s0.block]?.[2] || KIND[L.kind]);
     const rows = steps.map((s, i) => { const on = i === cur;
       if (s.kind === "sec") { const S0 = sections[s.si]; const read = ls.read.includes(S0.id); const bl = pageBlind(id, S0.id);
         const group = steps[i-1]?.block !== s.block && path.blocks?.[s.block]?.[2];
@@ -224,31 +258,64 @@ function build(p, L, id, secIdx, exampleIndex) {
       const st = s.kind === "cp" ? (c ? (c.skip ? "Skipped" : `${c.ok} of ${c.n} right`) : `${s.size} question${s.size === 1 ? "" : "s"}`) : s.kind === "wrap" ? kcLine() : "";
       return { i, on, check: s.kind === "cp" || s.kind === "wrap", cls: "chk" + (done && !on ? " done" : ""), ic: done && !on ? "✓" : "•", t: s.label, st: on ? "Now" : st }; });
     const lessonStats = stats(bank);
-    prog.update({ lab: `${pos} / ${nPages}`, width: String(nPages).length * 2 + 3, pct: nRead / nPages, title, topic, spoken: s0.kind === "wrap" ? `${nRead} of ${nPages} pages read` : `Page ${pos} of ${nPages}`, rows, sum: `${nRead} of ${nPages} read`,
+    prog.el.dataset.kind = s0.kind;
+    outline.update(rows,nRead,nPages);
+    prog.update({ outline:study?.outline, lab: `${pos} / ${nPages}`, width: String(nPages).length * 2 + 3, pct: nRead / nPages, title, topic, spoken: s0.kind === "wrap" ? `${nRead} of ${nPages} pages read` : `Page ${pos} of ${nPages}`, rows, sum: `${nRead} of ${nPages} read`,
       foot: `<span class="pct" id="lready">readiness ${pct(lessonStats.readiness)}${lessonInfo(lessonStats)}</span>`, reading: readingHtml(lessonReading(id)) }); }
   const legacy = (s) => s.kind === "sec" ? s.si : s.kind === "cp" ? s.to : sections.length;
-  function go(i, scroll = true) { exampleIndex = null; cur = i; ls.sec = legacy(steps[i]); ls.at = steps[i].key; save(true); history.replaceState(null, "", `#/lesson/${id}/${steps[i].key}`); render(); if (scroll) { body.querySelector(".sec")?.focus({ preventScroll:true }); toTop(); } }
+  const stepTitle = step => step.kind === "sec" ? sections[step.si].title : step.label;
+  const stepPage = step => step.kind === "sec" ? sections[step.si].id : null;
+  function savePosition(visited = Date.now()) {
+    const step = steps[cur];
+    const page = stepPage(step);
+    ls.visited = visited;
+    pinLesson(step.key, stepTitle(step), page, ls.visited);
+    ls.sec = legacy(step);
+    ls.at = step.key;
+    ls.page = page;
+    save(true);
+  }
+  function go(i, mode = "jump") {
+    if (!steps[i]) return;
+    const step = steps[i], visited = Date.now();
+    if (cur !== i && !moveLesson("#/lesson/" + id + "/" + step.key, mode, stepTitle(step), stepPage(step), visited)) return;
+    exampleIndex = null;
+    cur = i;
+    savePosition(visited);
+    render();
+    body.querySelector(".sec")?.focus({ preventScroll:true });
+    toTop();
+  }
   // Jump once after replacing the previous section. A delayed second jump
   // can move Next out from under a tap or interrupt a new scroll gesture.
   function toTop() { window.scrollTo({top:0, left:0, behavior:"instant"}); }
-  let sess = null;
+  let sess = null, study;
   const backTo = () => (location.hash = L.module ? "#/module/" + L.module : "#/course");
-  function render() { body.innerHTML = ""; sess && sess.destroy && sess.destroy(); sess = null; destroyAll();
+  function render() { study?.destroy(); study = null; body.innerHTML = ""; sess && sess.destroy && sess.destroy(); sess = null; destroyAll();
     const s = steps[cur]; const sec = h("section", { class: "sec", tabindex:"-1" }); body.append(sec);
-    if (s.kind === "sec") { const S0 = sections[s.si]; renderPage(sec, S0, terms, id, exampleIndex); sec.classList.toggle("lead", !!(S0.viz && [].concat(S0.viz)[0].before)); }
+    p.dataset.title = stepTitle(s) + " · " + L.code;
+    document.title = p.dataset.title + " · Squawk School";
+    sec.setAttribute("aria-label",stepTitle(s));
+    p.classList.toggle("is-reading",s.kind==="sec");
+    if (s.kind === "sec") {
+      const spec = sections[s.si];
+      renderPage(sec, spec, terms, id, exampleIndex);
+      sec.classList.toggle("lead", !!(spec.viz && [].concat(spec.viz)[0].before));
+      const key = id + "/" + spec.id;
+      study = studyPage(sec, {key, spec, cue:prompts[key], answer:answers[key], actions:ACTIVITIES[key], opener:OPENERS[key], progress:prog});
+    }
     else if (s.kind === "prep") { briefing(sec); terms(sec); }
     else if (s.kind === "cp") checkpoint(sec, s);
     else if (id === "gl19") sec.append(debrief(true));
     else wrapUp(sec);
-    mark(); top.classList.add("compact"); if (inc) inc.hidden = !(cur === 0 || s.kind === "wrap");
+    top.classList.add("compact"); mark(); if (inc) inc.hidden = !(cur === 0 || s.kind === "wrap");
     // A check has its own continue and skip actions. A second pager used
     // to let learners bypass the skip marker and reopen the same check.
     if (s.kind === "cp" || s.kind === "wrap" && id !== "gl19") return;
     // Allow long titles to wrap between words.
     const nav = h("nav", { class: "secnav", "aria-label": "Lesson sections" });
     const cell = (cls, label, title) => { const b = h("button", { class: "pg " + cls, type: "button" }); b.append(h("span", { class: "pg-l" }, label), h("span", { class: "pg-t" }, title)); if (title) b.title = title; return b; };
-    const stepTitle = step => step.kind === "sec" ? sections[step.si].title : step.title || step.label;
-    const prev = cur > 0 ? cell("prev", "← Previous", stepTitle(steps[cur - 1])) : h("span", { class: "pg-gap", "aria-hidden": "true" }); if (cur > 0) prev.onclick = () => go(cur - 1);
+    const prev = cur > 0 ? cell("prev", "← Previous", stepTitle(steps[cur - 1])) : h("span", { class: "pg-gap", "aria-hidden": "true" }); if (cur > 0) prev.onclick = () => go(cur - 1,"previous");
     const last = cur >= steps.length - 1;
     // Only a deliberate finish at the end of the reading unlocks its questions.
     // Following a reference, peeking at Contents or backing up is not completion.
@@ -263,15 +330,34 @@ function build(p, L, id, secIdx, exampleIndex) {
         if (last) save(true);
       }
       if (last) backTo();
-      else go(cur + 1);
+      else go(cur + 1,"next");
     };
-    if (!body.querySelector(".quiz")) body.append(nav), nav.append(prev, nx);
+    if (!body.querySelector(".quiz")) {
+      nav.append(prev, nx);
+      // Keep the onward step next to the reading. References and optional
+      // side trips are still available after it.
+      const end = sec.querySelector(":scope > .study-ask") || sec.querySelector(":scope > .study-flow");
+      if (end) end.after(nav); else body.append(nav);
+    }
   }
   // Hide the pager while questions are on screen; the session's own buttons lead on.
   // Once a quiz session starts, the step's own eyebrow and big heading ("Knowledge Check · GL2" / "Knowledge Check", "Quick check N · pages" /
   // "Quick check") go too: the progress header above already says it, so the question moves up and nothing is repeated.
   const startSession = (sec) => { sec.querySelectorAll(".cp-intro").forEach((n) => n.remove()); [...sec.children].forEach((n) => { if (n.matches("h2, span.label")) n.remove(); }); body.querySelectorAll(".secnav").forEach((n) => n.remove()); const box = h("div", { class: "quiz-in-lesson" }); sec.append(box); return box; };
   const skipBtn = (onclick) => h("button", { class: "btn ghost skip-now", type: "button", onclick }, "Keep reading");
+  // Give a direct visit to a check a concrete way to start. The page
+  // number in the progress menu is the end of a block, not its first gap.
+  function nextUnread(i) {
+    const step = steps[i];
+    return h("p", {class:"read-next"},
+      h("span", {class:"label"}, "Next unread · Page " + (step.si+1)),
+      h("strong",{},stepTitle(step)));
+  }
+  function readingTip(holder, due) {
+    const text = holder.querySelector(".cp-msg");
+    text.replaceChildren("Use ", h("strong",{},"Finish page"), " at the end of the reading to open its questions.");
+    if (Number.isFinite(due)) text.append(" Your next review is " + reviewTime(due) + ".");
+  }
   // A quick check uses only the pages in this stop.
   function checkpoint(sec, s) { const pool = s.pages.flatMap((sid) => pageIds(id, sid)); const resume = pendingCheck(id, s, pool);
     const ids = resume?.left || guidedSet(id, s, pool); const unread = s.pages.filter((sid) => !ls.read.includes(sid));
@@ -280,20 +366,41 @@ function build(p, L, id, secIdx, exampleIndex) {
     const st = cpState(id, s.key); const range = s.from === s.to ? `page ${s.from + 1}` : `pages ${s.from + 1}–${s.to + 1}`;
     sec.innerHTML = `<span class="label">Quick Check ${s.n} · ${range}</span><h2>${esc(s.title || "Try it")}</h2>`;
     const intro = h("div", { class: "cp-intro" }); sec.append(intro);
-    const msg = resume ? `${ids.length} question${ids.length === 1 ? "" : "s"} left. Your earlier answers are saved.` : ids.length ? `${ids.length} question${ids.length > 1 ? "s" : ""} on what you just learned. You can keep reading at any time.${st && st.done ? ` Last time: ${st.ok} of ${st.n} right.` : ""}`
-      : Number.isFinite(due)
-        ? `You’re caught up. Next review from these pages ${reviewTime(due)}.${unread.length ? " Read the remaining pages to unlock more questions." : ""}`
-        : "Read these pages first to unlock their questions.";
-    intro.innerHTML = `<p class="dim mt cp-msg">${msg}</p><details class="check-pages"><summary>Review these pages</summary>${titles.map((title, i) => `<a href="#/lesson/${id}/${s.pages[i]}">${esc(title)}</a>`).join("")}</details>`;
+    const missing = steps.findIndex(step=>step.kind === "sec" && sections[step.si].id === unread[0]);
+    let msg;
+    if (resume) msg = `${ids.length} question${ids.length === 1 ? "" : "s"} left. Your earlier answers are saved.`;
+    else if (ids.length) {
+      msg = `${ids.length} question${ids.length > 1 ? "s" : ""} from the pages you’ve finished. You can keep reading at any time.`;
+      if (st?.done) msg += ` Last time you got ${st.ok} of ${st.n} right.`;
+    } else if (missing >= 0) msg = "";
+    else msg = Number.isFinite(due) ? "You’re caught up. Your next review of these pages is " + reviewTime(due) + "." : "You’re caught up on these pages.";
+    intro.append(h("p", {class:"dim mt cp-msg"}, msg));
+    if (!ids.length && missing >= 0) {
+      readingTip(intro,due);
+      intro.append(nextUnread(missing));
+    }
+    const pageList = h("details",{class:"check-pages"},h("summary",{}, "Review these pages"));
+    s.pages.forEach((sid,i)=>pageList.append(h("a",{href:`#/lesson/${id}/${sid}`},
+      h("span",{class:"page-index"},String(s.from+i+1).padStart(2,"0")), titles[i],
+      ls.read.includes(sid) ? h("span",{class:"read-tick","aria-label":"Read"},"✓") : null)));
     const startB = h("button", { class: "btn pri arrow", type: "button", "data-primary": "" }, resume ? "Resume" : "Start");
     startB.onclick = () => { const box = startSession(sec);
-      sess = session(box, { ...trackCheck(id, s, ids, resume), queue: ids, mode: "learn", title: `${L.code} · Quick Check ${s.n}`, label: `${L.code} · Quick Check ${s.n}`, inLesson: true, doneLabel: "Quick Check done", onExit: () => go(cur + 1),
+      sess = session(box, { ...trackCheck(id, s, ids, resume), queue: ids, mode: "learn", title: `${L.code} · Quick Check ${s.n}`, label: `${L.code} · Quick Check ${s.n}`, inLesson: true, doneLabel: "Quick Check done", onExit: () => go(cur + 1,"next"),
         endButtons: ({ correct, total }) => { if (total) cpMark(id, s.key, { done: 1, ok: correct, n: total }); mark(); const nx = steps[cur + 1]; const b = h("div", { class: "btns mt2 next-btns" });
-          const c = h("button", { class: "btn pri arrow", type: "button", "data-primary": "" }, `Continue · ${nx.label}`); c.onclick = () => go(cur + 1); b.append(c); return b; } }); };
-    const bt = h("div", { class: "btns mt cp-btns" }); if (ids.length) bt.append(startB); if (ids.length) bt.append(skipBtn(() => { cpMark(id, s.key, { skip: 1 }); go(cur + 1); }));
-    else bt.append(h("button", { class: "btn pri arrow", type: "button", onclick: () => go(cur + 1) }, "Continue"));
-    intro.querySelector(".check-pages").before(bt);
-    bt.append(h("button", {type: "button", class: "btn ghost", onclick: () => go(cur - 1)}, "Previous page")); }
+          const c = h("button", { class: "btn pri arrow", type: "button", "data-primary": "" }, `Continue · ${stepTitle(nx)}`); c.onclick = () => go(cur + 1,"next"); b.append(c); return b; } }); };
+    const bt = h("div", {class:"btns mt cp-btns"});
+    if (ids.length) {
+      bt.append(startB,skipBtn(() => { cpMark(id, s.key, {skip:1}); go(cur + 1,"next"); }));
+    } else if (missing >= 0) {
+      bt.append(h("button",{class:"btn pri arrow",type:"button","data-primary":"",onclick:()=>go(missing)}, "Read page " + (steps[missing].si+1)));
+      bt.append(h("button",{class:"btn ghost",type:"button",onclick:()=>go(cur+1,"next")}, "Skip to page " + (s.to+2)));
+    } else {
+      bt.append(h("button",{class:"btn pri arrow",type:"button","data-primary":"",onclick:()=>go(cur+1,"next")}, "Continue"));
+    }
+    if (ids.length || missing < 0)
+      bt.append(h("button",{type:"button",class:"btn ghost",onclick:()=>go(cur-1,"previous")}, "Previous page"));
+    intro.append(bt,pageList);
+  }
   function kcLine() {
     return id === "gl19" ? "" : ls.fin && lessonDone(id) ? "Visited" : "Optional";
   }
@@ -339,24 +446,32 @@ function build(p, L, id, secIdx, exampleIndex) {
       const flight = id === "rc1" ? "sqf-pattern-first" : /airspace/i.test(L.title) ? "municipal-arrival" : /airport operations|runway incursion/i.test(L.title) ? "sqr-holdshort-hs1" : /traffic pattern/i.test(L.title) ? "sqf-inbound" : null;
       if (flight) extra.append(h("a", { href: "./radio/?flight=" + flight }, "Practice on the radio →"));
       el.append(extra);
-      const notes = h("details", { class: "check-pages", open: !!S().questionsForCFI?.[id] }, h("summary", {}, "My notes"));
-      notes.append(noteField(id, id === "gl1" ? "What would you like to inspect with your instructor?" : "What would you like to ask your instructor?"));
+      const saved = savedPages().filter(p=>p.key.startsWith(id+"/"));
+      const notes = h("details",{class:"check-pages", open:!!S().questionsForCFI?.[id]},
+        h("summary",{}, "Notes and next practice"));
+      for (const page of saved) notes.append(h("a",{href:page.href},page.number + " · " + page.title));
+      notes.append(noteField(id,id === "gl1" ? "What would you like to inspect with your instructor?" : "What would you like to ask your instructor?",false),lessonPlan(id));
       el.append(notes);
       return el;
     };
     sec.innerHTML = `<span class="label">${esc(L.code)} · ${complete ? "Lesson complete" : "Optional practice"}</span><h2>${complete ? "What stuck with you?" : "Knowledge Check"}</h2>`;
     const intro = h("div", { class: "cp-intro" });
     const due = nextReviewAt(reached);
-    const message = resume ? "Your earlier answers are saved. Pick up where you left off." : ids.length ? "Try a short set or move on. You can come back here anytime."
-      : Number.isFinite(due) ? "Next review from these pages " + reviewTime(due) + (complete ? "." : ". Continue reading to open more practice.")
-      : !complete ? "Continue reading to open practice for more topics." : "You’re all set for now.";
+    const message = resume ? "Your earlier answers are saved. Pick up where you left off."
+      : !complete ? ids.length ? "Practice the topics you’ve finished or pick up at the first unread page."
+        : ""
+      : ids.length ? "Try a short set or move on. You can come back here anytime."
+      : Number.isFinite(due) ? "Your next review of these pages is " + reviewTime(due) + "." : "You’re all set for now.";
     const buttons = h("div", { class: "btns mt cp-btns" });
     if (ids.length) buttons.append(h("button", { class: "btn arrow" + (complete && !ls.fin ? " pri" : ""), type: "button", "data-primary": complete && !ls.fin, onclick: () => runKC(startSession(sec), ids) },
       `${resume ? "Resume ·" : ids.every(q => get(q)?.n) ? "Review" : "Practice"} ${ids.length} question${ids.length > 1 ? "s" : ""}`));
     const main = forward(!ids.length || !complete || !!ls.fin);
     if (main.classList.contains("pri")) buttons.prepend(main); else buttons.append(main);
-    intro.append(h("p", { class: "dim mt cp-msg" }, message), buttons, followUp(),
-      h("button", { type: "button", class: "btn ghost", onclick: () => go(cur - 1) }, "← Previous page"));
+    intro.append(h("p", {class:"dim mt cp-msg"}, message));
+    if (!message) readingTip(intro,due);
+    if (!complete) intro.append(nextUnread(unread));
+    intro.append(buttons, followUp(),
+      h("button", { type: "button", class: "btn ghost", onclick: () => go(cur - 1,"previous") }, "← Previous page"));
     sec.append(intro);
     function runKC(box, q) {
       q.forEach(x => seen.add(x));
@@ -380,8 +495,8 @@ function build(p, L, id, secIdx, exampleIndex) {
     sec.innerHTML = `<span class="label">Briefing card</span><h2>Before and after the flight</h2>
     <div class="cards2 mt">${[["What to expect", P.expect], ["Chair-fly this", P.chairfly], ["Common mistakes", P.mistakes], ["Debrief questions", P.debrief]].filter((x) => x[1]).map(([t, list]) => `<div class="card"><span class="label">${t}</span><ul class="prose mt" style="font-size:16.5px">${list.map((x) => `<li>${rich(x)}</li>`).join("")}</ul></div>`).join("")}</div>
     ${P.note ? `<div class="note cfi">${rich(P.note)}</div>` : ""}<h3 class="mt2">Your debrief notes</h3><p class="dim" style="font-size:16px">Saved only on this device. Write what went well, what to fix, and what your instructor said.</p>`;
-    const ta = h("textarea", { "aria-label": "Debrief notes" }); ta.value = S().notes[id] || ""; ta.oninput = () => { S().notes[id] = ta.value; save(); }; sec.append(ta); }
-  save(true); // Preserve a visit separately from completing a page.
+    const ta = h("textarea", { "aria-label": "Debrief notes" }); ta.value = S().notes[id] || ""; ta.oninput = () => { S().notes[id] = ta.value; save(); }; sec.append(ta, lessonPlan(id)); }
+  savePosition(); // Preserve a visit separately from completing a page.
   render();
-  return { destroy() { prog.destroy(); sess && sess.destroy && sess.destroy(); } };
+  return { destroy() { study?.destroy(); outline.destroy(); prog.destroy(); sess && sess.destroy && sess.destroy(); } };
 }

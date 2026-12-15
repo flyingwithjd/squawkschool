@@ -1,10 +1,10 @@
 // Seven illustrative traces share the same instruments, scales and
 // accelerated timeline. Use the panel switch to compare the same moment.
-import {chips} from "./base.js?v=db967e18d6";
-import {h,s,reduced} from "../core/util.js?v=db967e18d6";
-import {pxScene,T,R,C,hit,GRAY,DIM} from "./kit.js?v=db967e18d6";
-import {dial,eisCell,anim,COL} from "./dial.js?v=db967e18d6";
-import {scenes,sample} from "./oil-trend.js?v=db967e18d6";
+import {chips} from "./base.js?v=89951ae3a1";
+import {h,s,reduced} from "../core/util.js?v=89951ae3a1";
+import {pxScene,T,R,C,hit,GRAY,DIM} from "./kit.js?v=89951ae3a1";
+import {dial,eisCell,anim,COL} from "./dial.js?v=89951ae3a1";
+import {scenes,sample} from "./oil-trend.js?v=89951ae3a1";
 
 const ARC={sl:2500,"5k":2600,"10k":2700};
 const INFO={
@@ -108,6 +108,7 @@ export function mount(host){
   }
   function run(){
     const scene=scenes[key];
+    root.dataset.reading=key;
     t=key==="cruise"?1:0;
     focus=null;
     pressure.reset(scene,after);

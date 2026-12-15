@@ -72,7 +72,7 @@ for (const [w, h, touch] of sizes) {
     return { l: m.left, r: m.right, b: m.bottom, pr: p.right, pl: p.left, w: m.width, navTop: innerWidth <= 760 ? nav.top : 1e9, vw: innerWidth, sw: document.documentElement.scrollWidth }; });
   ok(geo.l >= 0 && geo.r <= geo.vw && geo.sw <= geo.vw, "menu inside the window, no horizontal overflow");
   ok(geo.b <= geo.navTop + 1, `menu stays above the phone tab bar (${Math.round(geo.b)} <= ${Math.round(geo.navTop)})`);
-  if (w >= 601) ok(Math.abs(geo.r - geo.pr) < 1 && geo.w <= 520.5, `menu is right-aligned and ${Math.round(geo.w)}px wide`); else ok(Math.abs(geo.w - (geo.pr - geo.pl)) < 1, "on a phone the menu spans the content width");
+  if (w >= 601) ok(Math.abs(geo.l - geo.pl) < 1 && geo.w <= 520.5, `menu is aligned to its left-hand button and ${Math.round(geo.w)}px wide`); else ok(Math.abs(geo.w - (geo.pr - geo.pl)) < 1, "on a phone the menu spans the content width");
   const small = await pg.evaluate(() => { let min = 99, t = ""; document.querySelectorAll(".prog *").forEach((e) => { if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return; const r = e.getBoundingClientRect(); if (!r.width) return; const f = parseFloat(getComputedStyle(e).fontSize); if (f < min) { min = f; t = e.textContent.trim().slice(0, 20); } }); return { min, t }; });
   ok(small.min >= 11, `smallest text in the header and menu is ${small.min}px ("${small.t}")`);
   // overlap: no row's title runs into its status
@@ -95,7 +95,7 @@ for (const [w, h, touch] of sizes) {
   await pg.keyboard.press("Enter"); await pg.waitForTimeout(200); ok((await info()).menuHidden, "Enter closes it again");
   // ---- selection navigates with the existing route and closes
   await pg.locator(".prog-trig").click(); await pg.waitForTimeout(150); await pg.locator(".prog-row", { hasText: "Unusable fuel" }).click(); await pg.waitForTimeout(700); k = await info();
-  ok(k.url === "#/lesson/gl2/12" && k.menuHidden && k.lab === "13 / 28" && k.ttl === "Lesson pages" && await pg.locator(".prog-row.on .t").textContent() === "Unusable fuel", `picking a page opens ${k.url}, closes the menu, row reads ${k.lab} | ${k.ttl}`);
+  ok(k.url === "#/lesson/gl2/12" && k.menuHidden && k.lab === "13 / 28" && k.ttl === "Unusable fuel" && await pg.locator(".prog-row.on .t").textContent() === "Unusable fuel", `picking a page opens ${k.url}, closes the menu, row reads ${k.lab} | ${k.ttl}`);
   ok(await pg.evaluate(() => scrollY) === 0, "a new page opens at the top");
   await pg.locator(".prog-trig").click(); await pg.locator(".prog-row", { hasText: /Quick Check 2/ }).click(); await pg.waitForTimeout(700); k = await info(); ok(/check2$/.test(k.url) && k.ttl === "Quick Check 2", `picking a quick check opens ${k.url} (${k.lab} | ${k.ttl})`);
   // ---- steady controls across steps
