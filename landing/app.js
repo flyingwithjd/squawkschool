@@ -1,4 +1,4 @@
-import { whenUnlocked } from '../js/gate.js?v=db967e18d6'
+import { whenUnlocked } from '../js/gate.js?v=c1f042d0e9'
 
 whenUnlocked(() => {
   document.getElementById('gate-style').remove()
@@ -149,6 +149,12 @@ whenUnlocked(() => {
   }
   function coach() {
     if(f.lightningHit)return cue('Lightning strike',f.lightningHit.bearing<0?'Left wing damaged':'Right wing damaged','This approach is unscored.','Wing damage')
+    const brush=f.brushLog?.at(-1)
+    if(brush&&!f.ended&&!f.stalled&&!f.warning&&f.time-brush.last<.72){
+      const side=brush.side<0?'Left':'Right'
+      const part=brush.part==='wing'?side+' wing':brush.part==='tail'?'Tail':'Airframe'
+      return cue('Brush',part+' caught branches.','You still have control.','Branch contact')
+    }
     if(game!=='practice'){
       const e=f.env, daily=game==='daily', ready=mode==='ready'
       const used=daily && ready?log.read(e.day).used:attempt
@@ -385,6 +391,7 @@ whenUnlocked(() => {
       disposeReplay=null
       $('replayPanel').replaceChildren()
       $('replayPanel').hidden=true
+      $('crashReport')?.remove()
       document.querySelector('.grade').hidden=true
     }
     if(dialog==='help' && sound) {
@@ -464,7 +471,8 @@ whenUnlocked(() => {
       if(cleared)g.title='The Notch conquered'
       body+='<p class="stopDistance">'+(cleared?'★ ':'')+'Full stop · '+remaining+' ft to spare</p>'
     }
-    if(damage)body+='<p class="damageLabel">'+damage.label+'</p>'
+    if(damage)body='<section id="crashReport" aria-label="Crash report">'+
+      '<span class="damageLabel">'+damage.label+'</span><span>Peak cabin load <strong id="peakLoad">—</strong></span></section>'+body
     if(!example && !assisted && !daily && points && (!best || points>best.score))best={letter:g.letter,score:points}
     if(f.unstable && !f.reason && !f.bounces)body+='<p class="fine">Unstable final · Best possible grade B. Check path, speed and alignment before idle.</p>'
     if(f.hadStall)body+='<p class="fine">Stall recorded · Lowest airspeed '+distance(Landing.indicated(f.minSpeed/KNOT))+' KIAS</p>'
@@ -493,7 +501,9 @@ whenUnlocked(() => {
     if(f.lightningHit)badge.innerHTML='<svg width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><path d="M20 2 3 25h13l-3 17 18-24H18Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>'
     badge.hidden=false
     $('replayPanel').hidden=false
-    disposeReplay=LandingReplay.open(f,history,$('replayPanel'),damage)
+    disposeReplay=LandingReplay.open(f,history,$('replayPanel'),damage,({peakG})=>{
+      $('peakLoad').textContent=peakG.toFixed(1)+' g'
+    })
   }
   $('dismiss').onclick=resume
   $('guide').onclick=help

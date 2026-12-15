@@ -1,402 +1,1090 @@
-// A small replay-only rigid body solver. Coordinates are feet in the runway
-// frame, with +x down the runway, +y up, +z to the right. Masses, friction
-// and failure loads are game tuning, not aircraft engineering data.
+// Crush rails. Replay-only damage physics in feet and seconds.
+// All material properties and failure thresholds are game parameters.
 const LandingImpact=(()=>{
-  'use strict'
-  const {clamp,surfaceHeight,downslope,rockLimit,groundVelocity,REST_PITCH}=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
-  const D=Math.PI/180, hz=50, dt=1/(2*hz)
-  const vec=(x=0,y=0,z=0)=>({x,y,z})
-  const sub=(a,b)=>vec(a.x-b.x,a.y-b.y,a.z-b.z)
-  const add=(a,b,k=1)=>vec(a.x+k*b.x,a.y+k*b.y,a.z+k*b.z)
-  const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z
-  const cross=(a,b)=>vec(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x)
-  const length=a=>Math.sqrt(dot(a,a))
-  const scale=(a,k)=>vec(k*a.x,k*a.y,k*a.z)
-  const unit=a=>scale(a,1/(length(a)||1))
-  const xyz=[vec(1),vec(0,1),vec(0,0,1)]
-  function rotate(b,r){
-    return vec(b.i.x*r.x+b.j.x*r.y+b.k.x*r.z,
-      b.i.y*r.x+b.j.y*r.y+b.k.y*r.z,b.i.z*r.x+b.j.z*r.y+b.k.z*r.z)
+'use strict'
+const Landing=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
+const GRAVITY=32.174
+const {clamp}=Landing
+const rad=Math.PI/180
+const sat=x=>clamp(x,0,1)
+const R=0, SKIN=1, SPAR=2, CRUSH=3, LEG=4, BLADE=5, STAY=6
+// Relaxation, yield strain, plastic flow and max permanent deformation.
+const materials=[
+  [.96,.14,.09,.07], [.90,.082,.22,.22], [.93,.036,.34,.32],
+  [.78,.024,.56,.61], [.72,.028,.53,.76], [.76,.032,.61,.71], [.88,.068,.19,.24]
+]
+function build(p,lightning,departure){
+  const vertices=[], beams=[], groups=[], joints=[], parts=new Map()
+  // A station is a braced transverse frame. Two adjacent frames form
+  // a deformable volume for the visual skin, including the occlusion mesh.
+  function group(name,axis,kind=SKIN,spin=0){
+    const g={id:groups.length,name,axis,kind,spin,s:Math.sin(spin),c:Math.cos(spin),rings:[],nodes:[]}
+    groups.push(g);parts.set(name,g)
+    return g
   }
-  function attitude(p){
-    const pitch=(p.pitch-REST_PITCH)*D, roll=p.bank*D, yaw=p.yaw*D
-    const cp=Math.cos(pitch),sp=Math.sin(pitch),cb=Math.cos(roll),sb=Math.sin(roll)
-    const cy=Math.cos(yaw),sy=Math.sin(yaw)
-    return {i:vec(cp*cy,sp,cp*sy),j:vec(-sp*cb*cy-sb*sy,cp*cb,-sp*cb*sy+sb*cy),
-      k:vec(sp*sb*cy-cb*sy,-cp*sb,sp*sb*sy+cb*cy)}
+  function beam(i,j,type=R,joint=null,limit=0){
+    const a=vertices[i],b=vertices[j]
+    const length=Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)
+    const link={i,j,type,length,joint,limit,index:beams.length}
+    if(joint)joint.links.push(link)
+    beams.push(link)
   }
-  // Apply a world-space torque using the body's own principal axes.
-  function inverseInertia(b,r){
-    const x=dot(b.i,r)*b.invI.x,y=dot(b.j,r)*b.invI.y,z=dot(b.k,r)*b.invI.z
-    return vec(b.i.x*x+b.j.x*y+b.k.x*z,b.i.y*x+b.j.y*y+b.k.y*z,b.i.z*x+b.j.z*y+b.k.z*z)
+  function bridge(a,b,kind){
+    for(let i=0;i<4;i++){
+      beam(a[i],b[i],kind)
+      beam(a[i],b[i^1],kind)
+      beam(a[i],b[i^2],kind)
+    }
   }
-  function kick(b,r,n,j){
-    b.v=add(b.v,n,j*b.invMass)
-    b.w=add(b.w,inverseInertia(b,cross(r,n)),j)
+  function station(g,w,u,v,du,dv,mass,radius=.06){
+    const ring={w,u,v,du,dv,ids:[]}
+    for(let k=0;k<4;k++){
+      const a=u+(k&1?du:-du),b=v+(k&2?dv:-dv)
+      let x,y,z
+      if(g.axis===0){x=w;y=a;z=b}
+      if(g.axis===1){x=a;y=w*g.c-b*g.s;z=b*g.c+w*g.s}
+      if(g.axis===2){x=a;y=b;z=w}
+      if(g.spin)y+=4.12
+      // Form the already buckled wing before measuring beam rest lengths.
+      if(lightning&&g.side){
+        const drop=Landing.wingDrop(lightning,p.time,x,z)
+        y-=drop;z-=Math.sign(z)*.21*drop
+      }
+      const i=vertices.length
+      vertices.push({x,y,z,mass:mass/4,radius,owner:g.id})
+      ring.ids.push(i);g.nodes.push(i)
+    }
+    const ids=ring.ids,prev=g.rings.at(-1)
+    for(let k=0;k<4;k++)for(let j=0;j<k;j++)beam(ids[j],ids[k],R)
+    if(prev)bridge(prev.ids,ids,g.kind)
+    g.rings.push(ring)
+    return ring
   }
-  function resistance(b,r,n){
-    const torque=cross(r,n)
-    return b.invMass+dot(torque,inverseInertia(b,torque))
+  function joint(a,b,name){
+    const edge={a,b,name,links:[],id:joints.length}
+    joints.push(edge);return edge
   }
-  function along(b,r,n){
-    return dot(b.v,n)+dot(b.w,cross(r,n))
-  }
-  // Positive impulse separates A from B. The stationary runway has infinite mass.
-  function impulse(a,b,r,s,n,target,min,max){
-    const diff=target-along(a,r,n)+(b?along(b,s,n):0)
-    if(diff<=0 && min===0)return 0
-    const j=clamp(diff/(resistance(a,r,n)+(b?resistance(b,s,n):0)),min,max)
-    kick(a,r,n,j)
-    if(b)kick(b,s,n,-j)
-    return j
-  }
-  function advance(b){
-    // Semi-implicit Euler with a short fixed step. Rebuild an orthonormal
-    // basis after each turn to avoid stretching the wireframe.
-    b.v.y-=32.174*dt
-    b.v=scale(b.v,1/(1+dt*b.drag*length(b.v)))
-    b.pos=add(b.pos,b.v,dt)
-    const rate=length(b.w)
-    b.w=scale(b.w,Math.min(1,21/(rate||1))/(1+dt*(.35+.07*rate)))
-    b.i=unit(add(b.i,cross(b.w,b.i),dt))
-    b.k=unit(cross(b.i,add(b.j,cross(b.w,b.j),dt)))
-    b.j=cross(b.k,b.i)
-    b.bend+=Math.min(b.yield-b.bend,dt*5)
-  }
-  // Use support points from the actual wire geometry. Sample once in a
-  // set of directions instead of hitting the full model on every substep.
-  function support(parts,center){
-    const result=[],seen=new Set()
-    const directions=[]
-    for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++)
-      if(x||y||z)directions.push(vec(x,y,z))
-    for(const {pts,buckle} of parts){
-      for(const n of directions){
-        let best=-Infinity,index=0
-        for(let i=0;i<pts.length;i+=3){
-          const value=n.x*pts[i]+n.y*pts[i+1]+n.z*pts[i+2]
-          if(value>best){best=value;index=i}
-        }
-        const q=vec(pts[index],pts[index+1],pts[index+2])
-        const code=Math.round(q.x*16)*1000000+Math.round(q.y*16)*1000+Math.round(q.z*16)
-        if(seen.has(code))continue
-        seen.add(code)
-        result.push({r:sub(q,center),fold:vec(buckle[index],buckle[index+1],buckle[index+2])})
+  function seam(a,b,name,limit){
+    const j=joint(a,b,name)
+    const left=a.rings.at(-1).ids,right=b.rings[0].ids
+    for(let k=0;k<4;k++)beam(left[k],right[k],R,j,limit*(k&1?.93:1.1))
+    // Carry spanwise loads in spar caps across the rib. Weld failures
+    // unload the corresponding cap and let the remaining web peel back.
+    if(a.side||a===boom){
+      const prev=a.rings.at(-2).ids, next=b.rings[1].ids
+      for(let k=0;k<4;k++){
+        beam(prev[k],next[k],R,null,0)
+        beams.at(-1).tie=j.links[k].index
+        beam(prev[k],next[k^2],SPAR,null,0)
+        beams.at(-1).tie=j.links[k].index
       }
     }
-    return result
   }
-  // Small overlapping spheres approximate the bulky parts for secondary
-  // collisions. Long wings use a chain along the spar, not a giant ball.
-  function proxies(group,center){
-    const shapes=[]
-    const ball=(x,y,z,r)=>shapes.push({offset:sub(vec(x,y,z),center),r})
-    for(const part of group){
-      switch(part.name){
-        case 'fuselage':
-          if(part.body!=='tail')for(const x of [-3,0,3])ball(x,4.06,0,1.98)
-          if(part.body==='tail'||part.pts.some((x,i)=>i%3===0&&x< -10))
-            for(const x of [-8,-11,-14])ball(x,4.4,0,x===-8?1.34:.88)
-          break
-        case 'cowling':ball(6.46,3.62,0,1.48);break
-        case 'wing':
-          for(let z=3;z<18;z+=2.7)ball(.3,6.85,z*(part.body==='wingL'?-1:part.body==='wingR'?1:Math.sign(part.pts[2]||part.pts[5])),.69)
-          break
-        case 'gearLeft':ball(0,.64,-4.1,.57);break
-        case 'gearRight':ball(0,.64,4.1,.57);break
-        case 'gearNose':ball(5.42,.64,0,.57);break
-        case 'propeller':ball(8.85,4.12,0,.48);break
-        case 'struts':
-          if(part.body!=='cabin')ball(center.x,center.y,center.z,.22)
-          break
+  // Axial and diagonal members constrain rotation across attachment points.
+  function anchor(ring,hosts,kind=R,edge=null,limit=0){
+    for(const i of ring.ids){
+      const a=vertices[i]
+      const d=j=>{
+        const b=vertices[j]
+        return (a.x-b.x)**2+(a.y-b.y)**2+(a.z-b.z)**2
+      }
+      for(const j of hosts){
+        const near=j.ids.slice().sort((a,b)=>d(a)-d(b))
+        beam(i,near[0],kind,edge,limit)
+        beam(i,near[1],kind,edge,limit*1.17)
       }
     }
-    return shapes
   }
-  const mass={cabin:1050,engine:342,tail:158,wingL:176,wingR:176,braceL:13,braceR:13,
-    gearLeft:53,gearRight:53,gearNose:39,prop:35}
-  function body(key,parts,f,p,frames,axes){
-    const group=parts.filter(part=>part.body===key)
-    const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity]
-    for(const {pts} of group)for(let i=0;i<pts.length;i++){
-      const j=i%3
-      lo[j]=Math.min(lo[j],pts[i]);hi[j]=Math.max(hi[j],pts[i])
-    }
-    const center=key==='cabin'?vec(.32,4.05,0):vec(...lo.map((u,i)=>(u+hi[i])/2))
-    const size=hi.map((u,i)=>(u-lo[i])**2)
-    // Weight the cabin more heavily than the long, thin parts attached to it.
-    const cabin=key==='cabin', invMass=1/(mass[key]+(cabin?(f.env.weight-2300)*.65:0))
-    const inertia=j=>invMass*12/Math.max(3,(size[(j+1)%3]+size[(j+2)%3])*(cabin ? .45 : 1))
-    const invI=vec(inertia(0),inertia(1),inertia(2))
-    const pos=rotate(axes,center)
-    let w=add(scale(axes.i,(f.rollRate||0)*D),vec(-Math.sin(p.yaw*D),0,Math.cos(p.yaw*D)),(f.pitchRate||0)*D)
-    const vertical=f.contact ? f.suspensionRate??-f.contact.sink/60 : f.vz
-    const velocity=groundVelocity(f)
-    const v=add(vec(velocity.s,vertical+(p.s>0?velocity.s*f.env.slope:0),velocity.x),cross(w,pos))
-    if(key==='prop')w=add(w,axes.i,17)
-    const feet=[]
-    for(const {name} of group){
-      if(name==='gearNose')feet.push([5.42,0,0,1.35,.83])
-      if(name==='gearLeft'||name==='gearRight')feet.push([0,0,name==='gearLeft'?-4.1:4.1,1.4,.83])
-    }
-    if(!feet.length){
-      const wing=key.startsWith('wing')
-      feet.push([center.x,center.y,center.z,wing?1.57:Math.min(4,(hi[0]-lo[0])*.42),
-        wing?7:Math.min(2,(hi[2]-lo[2])*.42)])
-    }
-    return {key,center,...axes,pos,w,v,invMass,invI,group,feet,bend:0,yield:0,
-      drag:cabin ? .0017 : key==='engine' ? .0021 : key.startsWith('wing') ? .0026 : .0029,
-      supports:support(group,center),spheres:proxies(group,center),track:new Float32Array((frames+1)*13)}
+  const boom=group('Tail boom',0),cabin=group('Cabin',0),engine=group('Engine mount',0,CRUSH)
+  station(boom,-16,4.4,0,.48,.48,26)
+  station(boom,-12.8,4.26,0,.65,.67,25)
+  station(boom,-9.4,4.12,0,.84,.84,32)
+  station(boom,-6.498,4,0,1.09,1.05,35)
+  const back=station(cabin,-6.498,4,0,1.09,1.05,45)
+  const rear=station(cabin,-2.6,4.23,0,2.02,1.68,214)
+  const mid=station(cabin,.1,4.22,0,2.18,1.82,390)
+  const front=station(cabin,2.79,4.08,0,2,1.75,277)
+  const fire=station(cabin,4.833,3.73,0,1.47,1.62,108)
+  // The steel mount and motor now carry their own mass. The cowl is
+  // lightweight sheet on separate front and aft attachments. A loose
+  // engine cover cannot take the engine or nosewheel along with it.
+  station(engine,4.833,3.73,0,1.47,1.62,57)
+  const block=station(engine,6.33,3.93,0,.91,1.19,218)
+  const hub=station(engine,8.67,4.09,0,.74,.76,43)
+  seam(boom,cabin,'Tail joint',.354)
+  seam(cabin,engine,'Firewall',.67)
+  const panels=[]
+  // Diagonal members keep the motor on the firewall when a cover tears.
+  anchor(block,[fire],STAY,joints.at(-1),.79)
+  for(const up of [-1,1]){
+    const panel=group(up<0?'lower cowl':'upper cowl',0,CRUSH)
+    panel.panel=true
+    const root=station(panel,4.833,3.82+up*.84,0,.84,1.68,7,.04)
+    const end=station(panel,8.56,3.82+up*.42,0,.5,.92,8.5,.04)
+    const aft=joint(panel,cabin,panel.name+' aft'),nose=joint(panel,engine,panel.name+' nose')
+    anchor(root,[fire],R,aft,.36)
+    anchor(end,[hub],R,nose,.29)
+    panels.push(panel)
   }
+  // Reinforce the cabin across several stations, reducing long-chain flex.
+  bridge(rear.ids,front.ids,R);bridge(mid.ids,fire.ids,SKIN)
+  bridge(boom.rings[1].ids,boom.rings[3].ids,STAY)
+  const fin=group('Fin',1,STAY)
+  const finFoot=station(fin,4.55,-14.5,0,2.44,.35,16)
+  station(fin,6.79,-15.32,0,1.57,.37,11)
+  station(fin,8.88,-16.74,0,.88,.26,7)
+  anchor(finFoot,boom.rings.slice(0,2))
+  const props=group('Propeller',1,BLADE,p.time*17)
+  for(const y of [-3.13,-1.46,0,1.46,3.13]){
+    const prop=station(props,y,8.81,0,.22,.31,y===0?15:5,.09)
+    if(!y)anchor(prop,[hub,block],R,joint(engine,props,'Propeller shaft'),.416)
+  }
+  const gear=[]
+  for(const s of [-1,0,1]){
+    const nose=s===0
+    const g=group(nose?'Nose gear':s<0?'Left main':'Right main',1,LEG)
+    g.tire=true
+    g.mounted=true
+    const x=nose?5.3:-.08
+    const wheel=station(g,.68,x,nose?0:4.02*s,.51,.24,nose?19:22,.68)
+    const axle=station(g,1.23,x+.06,nose?0:3.54*s,.46,.25,12,.18)
+    const cap=station(g,nose?2.76:2.38,nose?5.63:.36,nose?0:1.72*s,.39,.23,13)
+    // Stiff wheel hub, yielding diagonal/oleo and individual mounting bolts.
+    for(const b of beams)if(wheel.ids.includes(b.i)&&axle.ids.includes(b.j))b.type=R
+    // The nose strut bears on the lower bulkhead even if the motor separates.
+    const bolts=joint(g,cabin,g.name+' mount'),hosts=nose?[fire,front]:[mid,front]
+    anchor(cap,hosts,STAY,bolts,nose?.173:.215)
+    // A bent or telescoping strut can shorten. Its material cannot
+    // stretch once the leg has straightened again.
+    for(let k=0;k<4;k++){
+      beam(wheel.ids[k],cap.ids[k],R)
+      beams.at(-1).rebound=true
+    }
+    if(!departure){
+      // Separate compression in the leg from shear at its mounts. Axle
+      // stays bend as a wheel folds back and unload with each torn lug.
+      for(let k=0;k<4;k++){
+        beam(cap.ids[k],hosts[0].ids[k|1],R)
+        beams.at(-1).tie=bolts.links[k*4+1].index
+        beam(axle.ids[k],hosts[1].ids[k^1],STAY)
+        beams.at(-1).tie=bolts.links[k*4+2].index
+        beam(wheel.ids[k],hosts[0].ids[k^2],LEG)
+        beams.at(-1).tie=bolts.links[k*4].index
+      }
+    }else{
+      g.rolling=true
+      // A rolling wheel transmits bending loads into the carry-through.
+      // Triangulate the axle back to the mounts while the bolts hold.
+      for(let k=0;k<4;k++)for(let h=0;h<2;h++){
+        beam(axle.ids[k],hosts[h].ids[k^h],R)
+        beams.at(-1).tie=bolts.links[k*4+h*2].index
+        beam(wheel.ids[k],hosts[h].ids[k^1^h],R)
+        beams.at(-1).tie=bolts.links[k*4+h*2+1].index
+      }
+    }
+    gear.push(g)
+  }
+  const wings=[],struts=[],stabs=[]
+  for(const side of [-1,1]){
+    const L=side<0,tag=L?'Left ':'Right '
+    const stab=group(tag+'stabilizer',2,STAY)
+    const base=station(stab,0,-14.72,4.64,1.71,.34,9)
+    station(stab,side*5.56,-14.78,4.66,1.73,.26,12)
+    anchor(base,boom.rings.slice(0,2))
+    stabs.push(stab)
+    const list=[]
+    const spans=[[1.64,5.5,9.5],[9.5,11.5,13.5],[13.5,15.5],[15.5,18.04]]
+    for(let k=0;k<spans.length;k++){
+      const g=group(tag+['wing root','mid wing','outer wing','wingtip'][k],2,SPAR)
+      g.side=side
+      for(const z of spans[k]){
+        const taper=sat((z-9.5)/8.54)
+        station(g,z*side,.45+.31*taper,6.65+.025*z,2.26-.54*taper,.63-.14*taper,[117,45,26,18][k]/spans[k].length)
+      }
+      if(k===0){
+        const root=g.rings[0]
+        anchor(root,[mid,front,rear],R,joint(cabin,g,tag+'wing root'),.55)
+      }else seam(list.at(-1),g,tag+['','inner spar','outer spar','tip rib'][k],[0,.59,.485,.405][k])
+      list.push(g)
+    }
+    // Long diagonal ties across the wing box prevent the heavy cockpit
+    // from swinging on a short, very thin row of nodes.
+    bridge(list[0].rings[0].ids,list[0].rings.at(-1).ids,SPAR)
+    for(let k=1;k<list.length;k++){
+      const webs=joints.filter(j=>j.b===list[k])
+      for(let h=0;h<4;h++){
+        const j=webs[0]
+        beam(list[k-1].rings[0].ids[h],list[k].rings.at(-1).ids[h^3],SPAR)
+        beams.at(-1).tie=j.links[h].index
+      }
+    }
+    const strut=group(tag+'lift strut',2,STAY)
+    const foot=station(strut,side*1.68,3.13,2.46,.154,.19,5)
+    station(strut,side*5.1,2.38,4.55,.17,.19,5)
+    const end=station(strut,side*8.55,1.61,6.6,.15,.18,5)
+    anchor(foot,[mid,front],R)
+    anchor(end,list[0].rings.slice(-2),STAY,joint(strut,list[0],tag+'strut'),.32)
+    wings.push(list);struts.push(strut)
+  }
+  return {panels,vertices,beams,groups,parts,joints,cabin,boom,engine,props,gear,wings,struts,stabs,fin,mid}
+}
+// A simulated accelerometer on the passenger compartment. Average the
+// velocities by mass so an individual crushed corner (or a detached
+// engine) cannot dictate the reading. Six steps span 50 ms at 120 Hz.
+// Subtract gravity from world acceleration before taking the magnitude.
+function loadMeter(vertices,cabin,velocity,dt){
+  const width=Math.round(.05/dt), windowG=width*dt*GRAVITY
+  const samples=new Float64Array(width*3)
+  let total=0
+  for(const i of cabin.nodes)total+=vertices[i].mass
+  let peak=0
+  function sample(step){
+    let x=0,y=0,z=0
+    for(const i of cabin.nodes){
+      const m=vertices[i].mass/total,k=3*i
+      x+=m*velocity[k];y+=m*velocity[k+1];z+=m*velocity[k+2]
+    }
+    const k=(step%width)*3
+    if(step>=width){
+      const g=Math.hypot(x-samples[k],y-samples[k+1]+windowG,z-samples[k+2])/windowG
+      peak=Math.max(peak,g)
+    }
+    samples[k]=x;samples[k+1]=y;samples[k+2]=z
+  }
+  function report(){
+    return {peakG:Math.round(peak*10)/10}
+  }
+  return {sample,report}
+}
 
-  // Multiple anchors keep the mount rigid until a load pulls a connection
-  // apart. A surviving anchor acts as a hinge. No part has a release time.
-  function mounts(bodies){
-    const joints=[]
-    function link(aKey,bKey,x,y,z,limit){
-      const a=bodies.get(aKey),b=bodies.get(bKey)||bodies.get('cabin')
-      if(!a||a===b)return
-      const point=vec(x,y,z)
-      joints.push({a,b,ra:sub(point,a.center),rb:sub(point,b.center),limit,broken:false})
-    }
-    for(const sign of [-1,1]){
-      const wing=sign===1?'wingR':'wingL',brace=sign===1?'braceR':'braceL'
-      link(wing,'cabin',1.83,6.8,1.8*sign,2350)
-      link(wing,'cabin',-1.5,6.64,1.8*sign,1070)
-      link(brace,wing,1.72,6.6,8.5*sign,466)
-      link(brace,'cabin',3,2.48,1.79*sign,298)
-      link('tail','cabin',-6.5,4.26,sign*1.32,2910)
-      link('engine','cabin',4.83,3.55,sign*1.45,3700)
-      link(sign===1?'gearRight':'gearLeft','cabin',.08,2.27,sign*1.63,320)
-    }
-    link('engine','cabin',4.83,5,0,1440)
-    link('tail','cabin',-6.5,5.78,0,980)
-    link('gearNose','engine',5.17,2.74,0,228)
-    link('prop','engine',8.55,4.12,0,452)
-    return joints
+// A thin wing can flex like a hinged chain even if every spar has kept its
+// length. Restrain curvature by locating one rib between two more distant
+// frames. Express the offset using the rib's own transverse axes, so the
+// constraint is zero under any rigid rotation and doesn't fight a tumble.
+function bending(net,inv){
+  const braces=[]
+  const {vertices,boom,cabin,fin,wings,struts,joints}=net
+  function brace(a,b,c,axis,stiffness,seams=[]){
+    const coord=axis===0?'x':axis===1?'y':'z'
+    const avg=(r,k)=>r.ids.reduce((s,i)=>s+vertices[i][k]*.25,0)
+    const t=(avg(b,coord)-avg(a,coord))/(avg(c,coord)-avg(a,coord))
+    const off=k=>avg(b,k)-(1-t)*avg(a,k)-t*avg(c,k)
+    const u=off(axis===0?'y':'x')/b.du,v=off(axis===2?'y':'z')/b.dv
+    constrain(a,b,c,stiffness,seams,j=>j<4?t-1:j<8?1-(j&1?u:-u)-(j&2?v:-v):-t)
   }
-  function constrain(joint,time){
-    const {a,b,r,s,bias,limit}=joint
-    for(const n of xyz){
-      const j=impulse(a,b,r,s,n,dot(bias,n),-limit,limit)
-      joint.load+=Math.abs(j)
-      if(joint.load>=limit){
-        joint.broken=time
-        a.yield=Math.max(a.yield,.56)
-        b.yield=Math.max(b.yield,.28)
-        return
+  function constrain(a,b,c,stiffness,seams,coefficient){
+    const node=new Uint16Array(12),weight=new Float64Array(12),gain=new Float64Array(12)
+    let den=0
+    for(let j=0;j<12;j++){
+      const i=(j<4?a:j<8?b:c).ids[j%4]
+      node[j]=3*i
+      const w=weight[j]=.25*coefficient(j)
+      den+=w*w*inv[i]
+      gain[j]=w*inv[i]
+    }
+    for(let j=0;j<12;j++)gain[j]*=stiffness*.36/den
+    braces.push({node,weight,gain,seams})
+  }
+  function through(g,s){
+    const r=g.rings
+    for(let k=1;k<r.length-1;k++)brace(r[k-1],r[k],r[k+1],g.axis,s)
+  }
+  through(boom,.25);through(fin,.22);through(cabin,.2)
+  const tail=[joints.find(j=>j.a===boom&&j.b===cabin)]
+  brace(boom.rings[0],boom.rings[3],cabin.rings[2],0,.22,tail)
+  // Transfer torque through the tail cone. The stabilizers share a spar
+  // and the fin moves with the aft bulkhead even if the tail separates.
+  const [L,R]=net.stabs.map(g=>g.rings[1])
+  const elevators=joints.filter(j=>net.stabs.includes(j.b)),post=joints.find(j=>j.b===fin)
+  brace(L,net.stabs[0].rings[0],R,2,.38,elevators)
+  function twist(frame,stiffness,seams=[]){
+    const scale=(R.w-L.w)/(2*frame.dv)
+    constrain(L,R,frame,stiffness,seams,j=>j<4?-.5:j<8?.5:(j&2?-scale:scale))
+  }
+  twist(cabin.rings[1],.12,tail.concat(elevators))
+  twist(boom.rings[1],.24,elevators)
+  const cap=fin.rings[2]
+  for(let s=0;s<2;s++){
+    const [root,mid,outer,tip]=wings[s]
+    const [a,b,c,d]=wings[s].map(g=>joints.find(j=>j.b===g))
+    through(struts[s],.21);through(root,.24);through(mid,.18)
+    const start=root.rings[0],end=root.rings.at(-1),half=mid.rings.at(-1),edge=tip.rings.at(-1)
+    brace(start,end,half,2,.24,[b])
+    brace(end,half,outer.rings.at(-1),2,.19,[b,c])
+    brace(half,outer.rings.at(-1),edge,2,.19,[c,d])
+    brace(start,end,edge,2,.28,[b,c,d])
+    // Carry bending loads into the cabin only while the strut holds.
+    const support=joints.find(j=>j.a===struts[s])
+    brace(wings[1-s][0].rings[0],start,end,2,.12,[a,support,joints.find(j=>j.b===wings[1-s][0])])
+  }
+  // Keep the vertical fin square to the horizontal tail. Apply this
+  // as two diagonal distances between frame centers so the whole tail
+  // remains free to pitch, roll and break away as a unit.
+  const diagonal=Math.hypot(cap.u-L.u,cap.w-L.v,L.w)
+  function square(xyz,tip){
+    const a=cap.ids[0]*3,b=tip.ids[0]*3
+    let x=0,y=0,z=0
+    for(let k=0;k<12;k+=3){
+      x+=xyz[a+k]-xyz[b+k];y+=xyz[a+k+1]-xyz[b+k+1];z+=xyz[a+k+2]-xyz[b+k+2]
+    }
+    const len=Math.sqrt(x*x+y*y+z*z)
+    if(len<1e-7)return
+    const error=.25*(1-4*diagonal/len)*.15
+    const m=inv[cap.ids[0]],n=inv[tip.ids[0]],u=error*m/(m+n),v=error*n/(m+n)
+    for(let k=0;k<12;k+=3){
+      xyz[a+k]-=u*x;xyz[a+k+1]-=u*y;xyz[a+k+2]-=u*z
+      xyz[b+k]+=v*x;xyz[b+k+1]+=v*y;xyz[b+k+2]+=v*z
+    }
+  }
+  return xyz=>{
+    if(!post?.count){
+      if(!elevators[0]?.count)square(xyz,L)
+      if(!elevators[1]?.count)square(xyz,R)
+    }
+    for(const {node,weight,gain,seams} of braces){
+      let open=false
+      for(const seam of seams)if(seam.count){open=true;break}
+      if(open)continue
+      let x=0,y=0,z=0
+      for(let j=0;j<12;j++){
+        const i=node[j],w=weight[j]
+        x+=w*xyz[i];y+=w*xyz[i+1];z+=w*xyz[i+2]
+      }
+      // Bound the correction so a direct impact can still overload a joint.
+      const m=x*x+y*y+z*z
+      if(m>.0225){const scale=.15/Math.sqrt(m);x*=scale;y*=scale;z*=scale}
+      for(let j=0;j<12;j++){
+        const i=node[j],k=gain[j]
+        xyz[i]-=k*x;xyz[i+1]-=k*y;xyz[i+2]-=k*z
       }
     }
   }
-  function collide(hit){
-    const {a,b,r,s,n}=hit
-    const j=impulse(a,b,r,s,n,hit.target,0,Infinity)
-    if(!j)return
-    const va=add(a.v,cross(a.w,r))
-    const v=b?sub(va,add(b.v,cross(b.w,s))):va
-    const tangent=add(v,n,-dot(v,n))
-    const speed=length(tangent)
-    if(speed>.01){
-      const friction=j*(b ? .34 : hit.loose ? .29 : hit.tire ? .53 : .78)
-      impulse(a,b,r,s,scale(tangent,1/speed),0,-friction,friction)
+}
+
+// A mass-weighted best-fit rotation prevents internal shear from building up.
+// Keep last step's orientation. Two incremental torque corrections per step
+// use the inverse inertia about the center, fixed in local coordinates.
+function cluster(vertices,nodes,stiffness,seams=[]){
+  const n=nodes.length,ids=new Uint16Array(n)
+  const local=new Float64Array(3*n),mass=new Float64Array(n)
+  let total=0,x=0,y=0,z=0
+  for(let i=0;i<n;i++){
+    const v=vertices[nodes[i]],m=v.mass
+    total+=m;mass[i]=m;ids[i]=3*nodes[i]
+    x+=m*v.x;y+=m*v.y;z+=m*v.z
+  }
+  x/=total;y/=total;z/=total
+  let a=0,b=0,c=0,d=0,e=0,f=0
+  for(let i=0;i<n;i++){
+    const v=vertices[nodes[i]],m=mass[i]/total,u=v.x-x,w=v.y-y,h=v.z-z
+    mass[i]=m
+    local[3*i]=u;local[3*i+1]=w;local[3*i+2]=h
+    a+=m*(w*w+h*h);d+=m*(u*u+h*h);f+=m*(u*u+w*w)
+    b-=m*u*w;c-=m*u*h;e-=m*w*h
+  }
+  const inv=1/(a*(d*f-e*e)+b*(c*e-b*f)+c*(b*e-c*d))
+  const A=(d*f-e*e)*inv,B=(c*e-b*f)*inv,C=(b*e-c*d)*inv
+  const D=(a*f-c*c)*inv,E=(b*c-a*e)*inv,F=(a*d-b*b)*inv
+  let qw=1,qx=0,qy=0,qz=0
+  return function match(p,init=false){
+    let k=stiffness
+    for(const j of seams){
+      if(j.severed)return
+      if(j.count)k*=(1-j.count/j.links.length)**2
     }
-    hit.load+=j
-    if(hit.peak && hit.load>hit.peak.force){
-      hit.peak.force=hit.load
-      hit.peak.point=add(a.pos,r)
-      hit.peak.speed=speed
-      hit.peak.tire=hit.tire
+    let x=0,y=0,z=0
+    let xx=0,xy=0,xz=0,yx=0,yy=0,yz=0,zx=0,zy=0,zz=0
+    for(let i=0;i<n;i++){
+      const j=ids[i],m=mass[i],X=m*p[j],Y=m*p[j+1],Z=m*p[j+2]
+      const u=local[3*i],w=local[3*i+1],h=local[3*i+2]
+      x+=X;y+=Y;z+=Z
+      xx+=X*u;xy+=X*w;xz+=X*h
+      yx+=Y*u;yy+=Y*w;yz+=Y*h
+      zx+=Z*u;zy+=Z*w;zz+=Z*h
+    }
+    let ax,ay,az,bx,by,bz,cx,cy,cz
+    for(let iter=init?6:2;iter>=0;iter--){
+      ax=1-2*(qy*qy+qz*qz);ay=2*(qx*qy+qw*qz);az=2*(qx*qz-qw*qy)
+      bx=2*(qx*qy-qw*qz);by=1-2*(qz*qz+qx*qx);bz=2*(qy*qz+qw*qx)
+      cx=2*(qx*qz+qw*qy);cy=2*(qy*qz-qw*qx);cz=1-2*(qx*qx+qy*qy)
+      if(!iter)break
+      const tx=cx*xy+cy*yy+cz*zy-bx*xz-by*yz-bz*zz
+      const ty=ax*xz+ay*yz+az*zz-cx*xx-cy*yx-cz*zx
+      const tz=bx*xx+by*yx+bz*zx-ax*xy-ay*yy-az*zy
+      const u=.5*(A*tx+B*ty+C*tz),v=.5*(B*tx+D*ty+E*tz),w=.5*(C*tx+E*ty+F*tz)
+      const m=1/Math.sqrt(1+u*u+v*v+w*w)
+      const h=qw-qx*u-qy*v-qz*w,i=qx+qw*u+qy*w-qz*v,j=qy+qw*v+qz*u-qx*w
+      qz=m*(qz+qw*w+qx*v-qy*u);qw=m*h;qx=m*i;qy=m*j
+    }
+    if(init)return
+    for(let i=0;i<n;i++){
+      const j=ids[i],u=local[3*i],w=local[3*i+1],h=local[3*i+2]
+      p[j]+=k*(x+ax*u+bx*w+cx*h-p[j])
+      p[j+1]+=k*(y+ay*u+by*w+cy*h-p[j+1])
+      p[j+2]+=k*(z+az*u+bz*w+cz*h-p[j+2])
     }
   }
-  function pairs(all,contacts){
-    for(let i=0;i<all.length;i++){
-      const a=all[i]
-      for(let j=0;j<i;j++){
-        const b=all[j]
-        if(Math.abs(a.pos.x-b.pos.x)>36 || Math.abs(a.pos.z-b.pos.z)>36)continue
-        let best=0,point,normal
-        for(const u of a.spheres)for(const v of b.spheres){
-          const x=u.p.x-v.p.x,y=u.p.y-v.p.y,z=u.p.z-v.p.z
-          const d2=x*x+y*y+z*z, radii=u.r+v.r
-          if(d2>=radii*radii || d2<1e-8)continue
-          const depth=radii-Math.sqrt(d2)
-          if(depth<=best)continue
-          best=depth;normal=scale(vec(x,y,z),1/Math.sqrt(d2))
-          point=add(u.p,normal,.5*depth-u.r)
+}
+
+// Hold intact sections close to a rigid shape while their beams deform.
+// Relax that constraint once a rail begins to crush.
+function structure(net,xyz,limit,plastic,flow,yieldAt){
+  const {vertices,joints,boom,cabin,fin,stabs,wings,struts,engine}=net
+  const fits=[],add=(groups,k,j=[])=>{
+    const relax=cluster(vertices,groups.flatMap(g=>g.nodes),k,j)
+    fits.push((p,init)=>{
+      if(!init)for(const g of groups)if(g.fold>.17)return
+      relax(p,init)
+    })
+  }
+  // Keep the wheel and axle together while the upper leg bends.
+  for(const g of net.gear)fits.push(cluster(vertices,g.nodes.slice(0,8),0.25))
+  const edge=g=>joints.find(j=>j.b===g)
+  const adjust=(j,k)=>{for(const link of j.links)limit[link.index]*=k}
+  const rigidity=.18
+  for(const {index:k,i,j,type} of net.beams){
+    const g=net.groups[vertices[i].owner]
+    if(g.side||g===cabin||g===boom||g===fin){
+      plastic[k]*=1-rigidity
+      if(type!==R){
+        yieldAt[k]*=.62
+        flow[k]*=1.65
+      }
+    }
+    if(g.panel&&vertices[j].owner===g.id&&type!==R)plastic[k]*=.94
+  }
+  add([cabin],.12)
+  add([engine],.34)
+  add([cabin,engine],.072,[edge(engine)])
+  add([boom,fin,...stabs],rigidity+.12)
+  add([cabin,boom],.095,[edge(cabin)])
+  for(let s=0;s<2;s++){
+    const span=wings[s],root=edge(span[0]),stay=joints.find(j=>j.a===struts[s])
+    adjust(root,.91)
+    adjust(stay,.94)
+    for(const g of span.slice(1))adjust(edge(g),.86)
+    for(const g of span)add([g],rigidity)
+    add([struts[s]],.52)
+    add([cabin,span[0]],.055,[root,stay])
+    const spanJoints=span.slice(1).map(edge)
+    add([cabin,...span],.044,[root,...spanJoints])
+    add(span,.067,spanJoints)
+  }
+  for(const fit of fits)fit(xyz,true)
+  return ()=>{for(const fit of fits)fit(xyz)}
+}
+
+// Project distances in mass-weighted pairs. The change in node position
+// carries momentum into the next step. Only overstressed members acquire
+// a new rest length. A rivet can lose its grip independently of its neighbors.
+function terrain(f,p){
+  const elevation=Landing.surfaceHeight(f.env,p.s)
+  return (x,z)=>Landing.surfaceHeight(f.env,p.s+x)-elevation-p.h+
+    (f.env.cliff?Landing.downslope(p.s+x,p.x+z):0)
+}
+function nearbyTrees(f,p){
+  const trees=[]
+  if(f.treeHit||f.rockHit||f.lightningHit){
+    for(const tree of f.env.trees||[]){
+      if(tree.s>p.s-35&&tree.s<p.s+600&&Math.abs(tree.x-p.x)<135)trees.push(tree)
+    }
+    if(f.treeHit&&!trees.includes(f.treeHit.tree))trees.push(f.treeHit.tree)
+  }
+  return trees
+}
+function simulate(net,f,p,event){
+  const {vertices,beams,groups,joints,cabin,mid}=net
+  const hz=40,substeps=3,dt=1/(hz*substeps),frames=Math.round(hz*event.duration)
+  const N=vertices.length,B=beams.length,P=N*3
+  const xyz=new Float64Array(P),before=new Float64Array(P),vel=new Float64Array(P)
+  const inv=new Float64Array(N),radius=new Float64Array(N),mu=new Float64Array(N)
+  const from=new Uint16Array(B),to=new Uint16Array(B),left=new Float64Array(B),right=new Float64Array(B)
+  const rest=new Float64Array(B),initial=new Float64Array(B),flow=new Float32Array(B),yieldAt=new Float32Array(B)
+  const limit=new Float32Array(B),plastic=new Float32Array(B),fatigue=new Float32Array(B),gone=new Uint8Array(B)
+  const stops=new Uint8Array(B)
+  const gearMounts=joints.filter(j=>j.a.tire)
+  const ties=beams.filter(b=>b.tie!==undefined)
+  const failure=new Float32Array(B).fill(Infinity)
+  const normal=new Float64Array(N),slip=new Float64Array(N),body=new Uint16Array(N)
+  const height=terrain(f,p)
+  const trees=nearbyTrees(f,p)
+  const marks=[],bursts=[],events=[],chips=[],contactTime=new Float32Array(groups.length).fill(-2)
+  const lastTrack=new Array(N)
+  const follow=new Float32Array((frames+1)*3)
+  const track=new Int16Array((frames+1)*P)
+  const pitch=(p.pitch-Landing.REST_PITCH)*rad,bank=p.bank*rad,yaw=p.yaw*rad
+  const ca=Math.cos(pitch),sa=Math.sin(pitch),cb=Math.cos(bank),sb=Math.sin(bank),cc=Math.cos(yaw),sc=Math.sin(yaw)
+  const {s:vx,x:vz}=Landing.groundVelocity(f),vy=(f.contact?f.suspensionRate:f.vz)+(p.s>0?vx*f.env.slope:0)
+  for(let i=0;i<N;i++){
+    const v=vertices[i],a=i*3,up=v.y*cb-v.z*sb,z=v.z*cb+v.y*sb,x=v.x*ca-up*sa
+    const g=groups[v.owner]
+    xyz[a]=x*cc-z*sc;xyz[a+1]=v.x*sa+up*ca;xyz[a+2]=x*sc+z*cc
+    vel[a]=vx-rad*f.pitchRate*xyz[a+1]
+    vel[a+1]=vy+rad*(f.pitchRate*xyz[a]-f.rollRate*xyz[a+2])
+    vel[a+2]=vz+rad*f.rollRate*xyz[a+1]
+    radius[i]=v.radius;inv[i]=1/v.mass
+    mu[i]=g.rolling?.035:g.tire?.145:g===net.props?.37:g===cabin?.72:.63
+  }
+  for(const {index:k,i,j,type,length,limit:cap} of beams){
+    const [stiff,elastic,rate,max]=materials[type],coef=stiff/(inv[i]+inv[j])
+    from[k]=3*i;to[k]=3*j
+    left[k]=coef*inv[i];right[k]=coef*inv[j]
+    if(beams[k].rebound)stops[k]=1
+    rest[k]=initial[k]=length;limit[k]=cap
+    yieldAt[k]=Math.max(.016,elastic*length)
+    flow[k]=rate;plastic[k]=max*length
+  }
+  const brace=bending(net,inv)
+  const fit=structure(net,xyz,limit,plastic,flow,yieldAt)
+  // Peak local closing velocities (ft/s). Tires, skin, motor, and each
+  // spar keep their own load. A tire tap cannot unload a wing.
+  const shock=new Float32Array(groups.length),maxShock=new Float32Array(groups.length)
+  // Retain the compressed length of a loaded rail. Only shorten a member
+  // that was actually in compression. Box diagonals give way with it.
+  const foldAt=new Uint8Array(B)
+  const foldLimit=new Float32Array(B)
+  for(const link of beams){
+    const {i,j,index:k,length}=link,a=vertices[i],b=vertices[j],g=groups[a.owner]
+    if(a.owner!==b.owner||link.joint||!length)continue
+    if(g!==cabin&&g!==net.boom&&g!==net.engine&&!g.panel&&!g.side)continue
+    // The chord, not the span, is compressed on a nose-down strike.
+    // Retain spanwise bending when contact comes from the side instead.
+    const normalFrac=Math.abs(xyz[3*i+1]-xyz[3*j+1])/length
+    const frac=Math.max(normalFrac,Math.abs(g.axis===2?a.z-b.z:a.x-b.x)/length*.72)
+    if(frac<.05)continue
+    g.fold=0
+    foldAt[k]=g.id+1
+    const shortening=g===net.engine?.32:g.panel?.7:g.side?.64:g===net.boom?.64:.67
+    const ratio=1-shortening
+    foldLimit[k]=length*Math.sqrt(Math.max(.02,1-(1-ratio*ratio)*frac*frac))
+  }
+  const mounts=joints.map(j=>{
+    const g=j.a.tire||j.a.panel?j.a:j.b
+    const rated=g.panel?46:g===net.props?69:
+      g===net.engine?105:g===cabin?101:j.name.includes('tip rib')?31:j.name.includes('outer spar')?47:g.side?65:78
+    const remote=g.side&&j.name.includes('root')?.66:g===cabin?.59:g.panel?.52:.36
+    return {j,remote,rated:rated*1.1,damage:0}
+  })
+  function shockAt(group,closure){
+    if(closure>shock[group])shock[group]=closure
+  }
+  const spall=new Float32Array(groups.length)
+  function absorb(){
+    const core=shock[cabin.id],motor=shock[net.engine.id]
+    for(const m of mounts){
+      const {j,remote,rated}=m
+      if(j.severed)continue
+      // Mounting feet are loaded through the legs and fasteners, not
+      // automatically weakened by the peak closing speed of the cabin.
+      if(j.a.tire){
+        const strain=sat((shock[j.a.id]-23)/45)
+        if(strain>m.damage){
+          const loss=(1-.74*strain)/(1-.74*m.damage)
+          m.damage=strain
+          for(const link of j.links)limit[link.index]*=loss
         }
-        if(best){
-          const r=sub(point,a.pos),s=sub(point,b.pos)
-          const close=along(b,s,normal)-along(a,r,normal)
-          contacts.push({a,b,r,s,n:normal,load:0,target:Math.min(7,best*.16/dt+Math.max(0,close)*.13)})
-        }
+        continue
+      }
+      const local=Math.max(shock[j.a.id],shock[j.b.id])
+      const load=Math.max(local,core*remote,motor*remote)/rated
+      if(load<.55)continue
+      const damage=sat((load-.55)**2*.94)
+      if(damage<=m.damage)continue
+      const loss=(1-damage*.967)/(1-m.damage*.967)
+      m.damage=damage
+      for(const link of j.links)limit[link.index]*=loss
+    }
+    for(let i=0;i<shock.length;i++){
+      const g=groups[i]
+      // Keep only the energy in excess of the previous maximum. Repeated
+      // visits of a contact during the solver passes must not add energy.
+      if(g.side&&shock[i]>Math.max(58,maxShock[i])){
+        spall[i]=Math.sqrt(shock[i]**2-Math.max(58,maxShock[i])**2)
+      }
+      maxShock[i]=Math.max(maxShock[i],shock[i])
+      const pressure=Math.max(maxShock[i],g===cabin?motor*.88:0)
+      g.fold=sat((pressure-(g.side?30:39))/72)
+    }
+  }
+  // Suppress spring-back from positional constraint corrections after
+  // crushing metal. No change to live wheel bounce or free fall.
+  function dissipate(){
+    const load=Math.max(maxShock[cabin.id],maxShock[net.engine.id])
+    if(load<26)return
+    const severe=sat((load-26)/72)
+    for(let i=0;i<N;i++){
+      const k=3*i,g=vertices[i].owner
+      const impact=Math.max(severe*.56,sat((maxShock[g]-30)/83))
+      if(normal[i]>.002&&vel[k+1]>0)vel[k+1]*=1-.86*impact
+      if(vel[k+1]>3){
+        const rebound=vel[k+1]-3
+        vel[k+1]=3+rebound/(1+.077*impact*rebound)
+      }
+      if(impact>.32&&normal[i]>.008){
+        const scale=1-.15*impact
+        vel[k]*=scale;vel[k+2]*=scale
       }
     }
   }
-  function simulate(f,p,event,parts){
-    const frames=Math.round(event.duration*hz),axes=attitude(p)
-    const bodies=new Map()
-    for(const {body:key} of parts)if(!bodies.has(key))bodies.set(key,body(key,parts,f,p,frames,axes))
-    const all=[...bodies.values()],joints=mounts(bodies)
-    const cliff=f.env.cliff
-    const height=cliff ? (x,z=0)=>downslope(p.s+x,p.x+z)-p.h :
-      x=>surfaceHeight(f.env,p.s+x)-surfaceHeight(f.env,p.s)-p.h
-    const up=unit(vec(-f.env.slope,1,0))
-    const origin=bodies.get('cabin'),start=origin.pos
-    const obstacle=f.treeHit || f.rockHit
-    const follow=new Float32Array((frames+1)*3),marks=[],bursts=[]
-    function store(frame){
-      const offset=sub(origin.pos,start)
-      // A strike above the runway needs a vertical camera track as the
-      // cabin falls. Stop tracking vertically when it reaches the ground.
-      if(!f.departure)offset.y=obstacle || f.lightningHit ? Math.max(height(offset.x,offset.z),offset.y) : 0
-      follow.set([offset.x,offset.y,offset.z],3*frame)
-      for(const a of all){
-        const {i,j,k,track,bend}=a, pos=sub(sub(a.pos,offset),rotate(a,a.center))
-        // Correct the drawn envelope against the runway as well as the
-        // cheaper collision samples. A bent blade still rests on its tip.
-        let depth=0
-        if(frame)for(const {pts,buckle} of a.group){
-          for(let n=0;n<pts.length;n+=3){
-            const u=pts[n]+bend*buckle[n],v=pts[n+1]+bend*buckle[n+1],w=pts[n+2]+bend*buckle[n+2]
-            const x=pos.x+i.x*u+j.x*v+k.x*w
-            const z=pos.z+i.z*u+j.z*v+k.z*w
-            const h=height(x+offset.x,z+offset.z)-offset.y-(pos.y+i.y*u+j.y*v+k.y*w)
-            depth=Math.max(depth,h)
+  let time=0,treeContact=false
+  function spark(i,kind,energy){
+    const j=3*i,id=vertices[i].owner
+    if(time-contactTime[id]<.088||bursts.length>=64)return
+    contactTime[id]=time
+    bursts.push({time,x:xyz[j],y:xyz[j+1],z:xyz[j+2],vx:vel[j],vz:vel[j+2],kind,energy})
+  }
+  // Light fragments come from the actual failed fitting. Their departure
+  // speed and scatter depend on the local impulse. The wire scraps are
+  // cosmetic and never enter the broad-phase contact solver.
+  function fragments(joint,i){
+    if(chips.length>=48)return
+    const k=3*i,id=vertices[i].owner
+    const kick=Math.max(shock[id],maxShock[id],maxShock[joint.a.id],maxShock[joint.b.id])
+    if(kick<34)return
+    const count=Math.min(48-chips.length,Math.floor(kick/52)+1)
+    for(let n=0;n<count;n++){
+      const seed=i*.8+joint.id*2.71+n*7.31
+      const rnd=j=>.5+.5*Math.sin(seed*4.8+j*19.79)
+      const spread=Math.min(42,kick)*(.25+.54*rnd(1))
+      const theta=seed+Math.PI*n
+      chips.push({time,x:xyz[k],y:xyz[k+1],z:xyz[k+2],
+        vx:vel[k]*(.31+.42*rnd(2))+Math.cos(theta)*spread,
+        vy:Math.min(kick,125)*(.035+.14*rnd(3)),
+        vz:vel[k+2]*.55+Math.sin(theta)*spread,theta,
+        spin:(rnd(4)-.5)*31,len:.23+.56*rnd(5)})
+    }
+  }
+  // Rebuild connected islands only when a joint fails. This keeps skin on
+  // each side of a tear independent without any timer-based part spawns.
+  let detached=false,dirty=true
+  const islands=new Uint16Array(groups.length)
+  function partition(){
+    for(const g of groups)islands[g.id]=g.id
+    for(const j of connections){
+      if(j.severed)continue
+      const a=islands[j.a.id],b=islands[j.b.id]
+      for(let k=0;k<islands.length;k++)if(islands[k]===b)islands[k]=a
+    }
+    for(let k=0;k<N;k++)body[k]=islands[vertices[k].owner]
+    dirty=false
+  }
+  // Structural links within intact subassemblies also define connectivity.
+  const permanent=[]
+  for(let k=0;k<B;k++)if(!limit[k]&&beams[k].tie===undefined){
+    const a=vertices[beams[k].i].owner,b=vertices[beams[k].j].owner
+    if(a!==b&&!permanent.some(e=>e.a.id===a&&e.b.id===b))permanent.push({a:groups[a],b:groups[b]})
+  }
+  const connections=joints.concat(permanent)
+  // Once a mount starts peeling, slack in its open fasteners gives
+  // the bent leg a lever arm against the last attached corner.
+  function pry(){
+    for(const j of gearMounts){
+      if(!j.count||j.severed)continue
+      let gap=0
+      for(const {index:k} of j.links)if(gone[k]){
+        const a=from[k],b=to[k]
+        gap+=Math.abs(Math.hypot(xyz[b]-xyz[a],xyz[b+1]-xyz[a+1],xyz[b+2]-xyz[a+2])-initial[k])
+      }
+      const lever=gap/(j.links.length-j.count)
+      if(lever<.25)continue
+      for(const {index:k} of j.links)if(!gone[k])fatigue[k]+=Math.min(.051,(lever-.25)*.045)
+    }
+  }
+  function solveLinks(pass){
+    for(const link of ties)if(gone[link.tie]){gone[link.index]=1;failure[link.index]=failure[link.tie]}
+    for(let k=0;k<B;k++){
+      if(gone[k])continue
+      const a=from[k],b=to[k]
+      const x=xyz[b]-xyz[a],y=xyz[b+1]-xyz[a+1],z=xyz[b+2]-xyz[a+2]
+      const length=Math.sqrt(x*x+y*y+z*z)
+      if(length<1e-8||stops[k]&&length<rest[k])continue
+      if(foldAt[k]&&length<rest[k]){
+        const g=groups[foldAt[k]-1]
+        if(g.fold>0){
+          const delta=rest[k]-Math.max(length,foldLimit[k])
+          if(delta>rest[k]*.014){
+            const set=delta*g.fold*.86
+            rest[k]-=set;initial[k]=Math.min(initial[k],rest[k])
           }
         }
-        track.set([i.x,j.x,k.x,i.y,j.y,k.y,i.z,j.z,k.z,pos.x,pos.y+depth,pos.z,bend],13*frame)
       }
-    }
-    store(0)
-    // A wheel caught on the lip decelerates at its contact patch. The
-    // off-center force pitches or rolls the attached airplane through the
-    // mounts. The existing break loads govern how far damage spreads.
-    if(f.snag){
-      const {key,shock}=f.snag
-      const a=bodies.get({nose:'gearNose',left:'gearLeft',right:'gearRight'}[key])
-      const wheel=vec(key==='nose'?5.42:0,0,key==='nose'?0:key==='left'?-4.1:4.1)
-      const r=sub(rotate(axes,wheel),a.pos)
-      const n=unit(vec(-1,.24,0))
-      const j=clamp(shock/22,.42,1)*Math.max(0,-along(a,r,n))/a.invMass
-      kick(a,r,n,j)
-      a.yield=1
-      // The tire and axle drag the frame down at the mount before release.
-      const arm=sub(rotate(axes,vec(wheel.x,2.27,wheel.z*.4)),origin.pos)
-      // The strut shears before the entire wheel impulse can reach the
-      // fuselage. The remaining pull acts at the attachment, not the hub.
-      kick(origin,arm,unit(vec(-1,-.23,0)),Math.min(j*.46,1550))
-    }
-    // Branches load the point of contact. The trunk cylinders can then
-    // catch any parts that continue through the canopy.
-    const trunks=[]
-    if(obstacle){
-      const hit=obstacle
-      const gear={nose:'gearNose',left:'gearLeft',right:'gearRight'}
-      const key=gear[hit.part] || (hit.part==='wing'?(hit.side<0?'wingL':'wingR'):
-        hit.part==='tail'?'tail':hit.along>4.8?'engine':'cabin')
-      const a=bodies.get(key)
-      const point=rotate(axes,vec(hit.along,hit.y,hit.span))
-      const r=sub(point,a.pos)
-      const n=f.rockHit?unit(vec(-.44,.14,1)):unit(vec(-1,0,-.25*hit.side))
-      impulse(a,null,r,null,n,0,0,Infinity)
-      a.yield=1
-    }
-    if(obstacle || f.lightningHit){
-      for(const tree of f.env.trees){
-        const x=tree.s-p.s
-        if(x> -65 && x<600)trunks.push({x,z:tree.x-p.x,top:height(x)+tree.h})
-      }
-    }
-    for(let step=1;step<=frames*2;step++){
-      const contacts=[]
-      for(const a of all){
-        advance(a)
-        for(const sphere of a.spheres)sphere.p=add(a.pos,rotate(a,sphere.offset))
-        const peak=a.peak={force:0}
-        let worst=0
-        for(const vertex of a.supports){
-          const r=rotate(a,add(vertex.r,vertex.fold,a.bend))
-          const x=a.pos.x+r.x, z=a.pos.z+r.z
-          let depth=height(x,z)-a.pos.y-r.y
-          if(depth<-.012)continue
-          let n=p.s+x>0?up:xyz[1]
-          if(cliff && p.x+z>9.8){
-            // Resolve against the normal of the rock at each contact.
-            // Parts beyond the edge can tumble while others still slide.
-            n=unit(vec(height(x-.2,z)-height(x+.2,z),.4,height(x,z-.2)-height(x,z+.2)))
-            depth*=n.y
+      const err=length-rest[k],mag=Math.abs(err)
+      if(pass===0){
+        const cap=limit[k]
+        if(cap){
+          if(mag>cap*.42||fatigue[k]>.56){
+            const overload=mag/cap
+            const joint=beams[k].joint, lug=joint.a.tire
+            const stress=(overload-.42)**2
+            fatigue[k]+=lug?Math.min(.083,stress*.28):stress*.35
+            if(!lug&&overload>1||fatigue[k]>.56){
+              gone[k]=1;failure[k]=time
+              spark(beams[k].i,'metal',mag*68)
+              joint.count=(joint.count||0)+1
+              if(joint.count>1&&joint.count/joint.links.length>.24){
+                // Lost fasteners put additional stress on surviving ones.
+                for(const l of joint.links)limit[l.index]*=lug?.847:joint.links.length>5?.81:.83
+              }
+              if(joint.count===1)events.push({time,part:joint.name,kind:'first'})
+              if(joint.count===joint.links.length){
+                if(joint.a.tire){
+                  joint.a.rolling=false;joint.a.mounted=false
+                  for(const i of joint.a.nodes)mu[i]=.76
+                }
+                joint.severed=time;dirty=true;detached=true
+                fragments(joint,beams[k].i)
+                events.push({time,part:joint.name,kind:'tear'})
+              }
+              continue
+            }
           }
-          const incoming=-along(a,r,n)
-          const tire=(a.key.startsWith('gear') && a.bend<.5 || a.key==='cabin') && vertex.r.y+a.center.y<1
-          const bounce=incoming>3?incoming*(tire ? .27 : .145):0
-          worst=Math.max(worst,depth*n.y)
-          const loose=f.departure && p.x+z>5
-          contacts.push({a,r,n,peak,tire,loose,load:0,target:Math.min(13,bounce+Math.max(0,depth-.04)*.06/dt)})
-        }
-        a.pos.y+=worst*.8
-      }
-      if(f.rockHit)for(const a of all){
-        for(const {p:q,r} of a.spheres){
-          const s=p.s+q.x,h=q.y+p.h
-          const limit=rockLimit(f.env.wall,s,h), depth=limit-(q.z+p.x-r)
-          if(depth<=0)continue
-          const next=rockLimit(f.env.wall,s+1,h)
-          const below=rockLimit(f.env.wall,s,h-1)
-          const n=unit(vec(Number.isFinite(next)?limit-next:0,below-limit,1))
-          contacts.push({a,r:add(sub(q,a.pos),n,-r),n,load:0,target:Math.min(9,depth*.14/dt)})
+        }else if(mag>yieldAt[k]&&!stops[k]){
+          const d=(mag-yieldAt[k])*flow[k]*Math.sign(err),p=plastic[k]
+          rest[k]=initial[k]+clamp(rest[k]-initial[k]+d,-p,Math.min(p*.26,initial[k]*.034))
+          if(foldAt[k])rest[k]=Math.max(rest[k],foldLimit[k])
         }
       }
-      if(trunks.length)for(const a of all){
-        for(const tree of trunks){
-          if(Math.abs(tree.x-a.pos.x)>20 || Math.abs(tree.z-a.pos.z)>20)continue
-          for(const sphere of a.spheres){
-            const {p:q,r}=sphere
-            if(q.y>tree.top)continue
-            const dx=q.x-tree.x, dz=q.z-tree.z
-            const dist=Math.hypot(dx,dz), depth=.6+r-dist
-            if(depth<=0 || !dist)continue
-            const n=vec(dx/dist,0,dz/dist)
-            contacts.push({a,r:add(sub(q,a.pos),n,-r),n,load:0,target:Math.min(7,depth*.14/dt)})
-          }
-        }
-      }
-      pairs(all,contacts)
-      for(const link of joints){
-        if(link.broken)continue
-        const {a,b}=link
-        link.r=rotate(a,link.ra);link.s=rotate(b,link.rb)
-        const error=sub(add(b.pos,link.s),add(a.pos,link.r))
-        link.bias=scale(error,.2/dt)
-        link.load=0
-      }
-      for(let pass=0;pass<4;pass++){
-        for(const contact of contacts)collide(contact)
-        for(const link of joints)if(!link.broken)constrain(link,step*dt)
-      }
-      for(const a of all){
-        const hit=a.peak, load=hit.force*a.invMass
-        if(!load)continue
-        a.yield=Math.max(a.yield,clamp((load-2.5)/11,0,1))
-        a.w=scale(a.w,1/(1+.046*load))
-        const time=step*dt
-        if(hit.speed>4 && load>.045){
-          const last=a.last
-          if(last && time-last.time<.055 && length(sub(last.point,hit.point))<3)
-            marks.push({from:last.point,to:hit.point,time})
-          a.last={point:hit.point,time}
-          if(!hit.tire && load>1.25 && time-(a.lastSpark??-1)>.11 && bursts.length<22){
-            bursts.push({time,point:hit.point,v:a.v,load})
-            a.lastSpark=time
-          }
-        }else a.last=null
-      }
-      if(step%2===0)store(step/2)
+      const give=foldAt[k]&&err<0?groups[foldAt[k]-1].fold:0
+      const s=err/length*(1-.68*give),u=s*left[k],v=s*right[k]
+      xyz[a]+=u*x;xyz[a+1]+=u*y;xyz[a+2]+=u*z
+      xyz[b]-=v*x;xyz[b+1]-=v*y;xyz[b+2]-=v*z
     }
-    const breaks=joints.filter(j=>j.broken).map(({a,b,ra,broken})=>({
-      a:a.key,b:b.key,time:broken,anchor:add(a.center,ra)
-    }))
-    return {frames,hz,bodies,follow,marks,bursts,breaks}
   }
-  return {simulate}
+  // Contact a vertical trunk along a swept spar segment, not just at
+  // the closest node. The reaction is distributed at the contact fraction.
+  const edges=beams.filter(({i,j})=>{
+    const a=vertices[i],b=vertices[j]
+    return a.owner===b.owner && (Math.abs(a.z-b.z)>.58||Math.abs(a.x-b.x)>.96)
+  })
+  function trunk(tree,swept=false){
+    const tx=tree.s-p.s,tz=tree.x-p.x,top=height(tx,tz)+tree.h
+    for(let k=0;k<edges.length;k++){
+      const {i,j}=edges[k],a=3*i,b=3*j
+      const ax=xyz[a]-tx,az=xyz[a+2]-tz
+      if(Math.abs(ax)>7||Math.abs(az)>7||xyz[a+1]>top+1)continue
+      const ex=xyz[b]-xyz[a],ez=xyz[b+2]-xyz[a+2]
+      const t=sat(-(ex*ax+ez*az)/(ex*ex+ez*ez+1e-9)),u=1-t
+      const x=ax+t*ex,z=az+t*ez,d2=x*x+z*z
+      const h=xyz[a+1]+t*(xyz[b+1]-xyz[a+1])-(top-tree.h)
+      const wood=Landing.treeProfile(tree,h).wood
+      if(!wood||h<0)continue
+      const r=wood+Math.max(radius[i],radius[j])
+      let penetration=0,nx=0,nz=0
+      if(swept){
+        // Catch a thin trunk even if a spar would cross its center within
+        // one 120 Hz step. Resolve against the entry side of the circle.
+        const x0=before[a]*u+before[b]*t-tx,z0=before[a+2]*u+before[b+2]*t-tz
+        const dx=x-x0,dz=z-z0,A=dx*dx+dz*dz,B=x0*dx+z0*dz,C=x0*x0+z0*z0-r*r
+        if(B<0&&A>1e-12&&B*B>=A*C){
+          const arrival=C<0?0:C/(-B+Math.sqrt(B*B-A*C))
+          if(arrival<=1){
+            nx=x0+arrival*dx;nz=z0+arrival*dz
+            const base=Math.sqrt(nx*nx+nz*nz)
+            if(base>1e-6){
+              nx/=base;nz/=base
+              penetration=Math.max(0,r-x*nx-z*nz)
+            }
+          }
+        }
+      }
+      if(!penetration&&(d2>r*r||d2<1e-10))continue
+      if(!penetration){
+        const distance=Math.sqrt(d2)
+        nx=x/distance;nz=z/distance;penetration=r-distance
+      }
+      const closure=-((u*vel[a]+t*vel[b])*nx+(u*vel[a+2]+t*vel[b+2])*nz)
+      shockAt(vertices[i].owner,closure)
+      const shift=penetration/(u*u*inv[i]+t*t*inv[j])
+      const A=shift*u*inv[i],C=shift*t*inv[j]
+      xyz[a]+=A*nx;xyz[a+2]+=A*nz;xyz[b]+=C*nx;xyz[b+2]+=C*nz
+      if(!treeContact){
+        treeContact=true;spark(i,'wood',22)
+        events.push({time,part:groups[vertices[i].owner].name,kind:'tree'})
+      }
+    }
+  }
+  // A trunk can pin a spar while the rest of the panel is still travelling
+  // forward. Cap extension inside that panel, leaving the fasteners free
+  // to tear. Only used while a trunk is in contact.
+  const spars=trees.length?beams.filter(b=>b.type===SPAR&&vertices[b.i].owner===vertices[b.j].owner):[]
+  function tension(){
+    for(const {index:k} of spars){
+      const a=from[k],b=to[k],x=xyz[b]-xyz[a],y=xyz[b+1]-xyz[a+1],z=xyz[b+2]-xyz[a+2]
+      const d2=x*x+y*y+z*z,max=initial[k]*1.035
+      if(d2<=max*max)continue
+      const err=.6*(1-max/Math.sqrt(d2)),u=err*left[k],v=err*right[k]
+      xyz[a]+=u*x;xyz[a+1]+=u*y;xyz[a+2]+=u*z
+      xyz[b]-=v*x;xyz[b+1]-=v*y;xyz[b+2]-=v*z
+    }
+  }
+  // Loose sections can collide with the rest of the wreck. A small bin
+  // grid keeps pairs local, and no bins are populated before a separation.
+  const bins=new Int16Array(1024),next=new Int16Array(N)
+  const key=(x,y,z)=>(x*73+y*283+z*517)&1023
+  function pieces(){
+    if(dirty)partition()
+    bins.fill(-1)
+    for(let i=0;i<N;i++){
+      const j=3*i,x=Math.floor(xyz[j]/1.6),y=Math.floor(xyz[j+1]/1.6),z=Math.floor(xyz[j+2]/1.6)
+      const slot=key(x,y,z)
+      next[i]=bins[slot];bins[slot]=i
+    }
+    const main=islands[cabin.id]
+    for(let i=0;i<N;i++){
+      if(body[i]===main)continue
+      const a=i*3,X=Math.floor(xyz[a]/1.6),Y=Math.floor(xyz[a+1]/1.6),Z=Math.floor(xyz[a+2]/1.6)
+      for(let x=X-1;x<=X+1;x++)for(let y=Y-1;y<=Y+1;y++)for(let z=Z-1;z<=Z+1;z++){
+        for(let j=bins[key(x,y,z)];j!==-1;j=next[j]){
+          if(body[j]===body[i]||body[j]!==main&&j<i)continue
+          const b=3*j,u=xyz[b]-xyz[a],v=xyz[b+1]-xyz[a+1],w=xyz[b+2]-xyz[a+2]
+          const r=Math.max(.19,radius[i])+Math.max(.19,radius[j]),d2=u*u+v*v+w*w
+          if(d2>=r*r||d2<1e-8)continue
+          const d=Math.sqrt(d2),ds=.27*(r-d)/(d*(inv[i]+inv[j]))
+          const q=ds*inv[i],s=ds*inv[j]
+          xyz[a]-=q*u;xyz[a+1]-=q*v;xyz[a+2]-=q*w
+          xyz[b]+=s*u;xyz[b+1]+=s*v;xyz[b+2]+=s*w
+        }
+      }
+    }
+  }
+  function wall(){
+    const rock=f.env.wall
+    for(let i=0,j=0;i<N;i++,j+=3){
+      const x=p.x+xyz[j+2]
+      if(x> -15)continue
+      const s=p.s+xyz[j],h=xyz[j+1]+p.h
+      const limit=Landing.rockLimit(rock,s,h),depth=limit+radius[i]-x
+      if(depth<=0)continue
+      const ahead=Landing.rockLimit(rock,s+1,h)
+      const below=Landing.rockLimit(rock,s,h-1)
+      const nx=Number.isFinite(ahead)?limit-ahead:0,ny=Number.isFinite(below)?below-limit:0
+      const d=Math.min(.25,depth)/(1+nx*nx+ny*ny)
+      xyz[j]+=d*nx;xyz[j+1]+=d*ny;xyz[j+2]+=d
+      if(d>.04)spark(i,'spark',d/dt)
+    }
+  }
+  let weightOnWheels=false
+  function surface(){
+    for(let i=0,j=0;i<N;i++,j+=3){
+      const X=xyz[j],Z=xyz[j+2]
+      const depth=height(X,Z)+radius[i]-xyz[j+1]
+      if(depth<=0)continue
+      const edge=f.env.cliff&&p.x+Z>7&&(!f.departure||p.x+Z>Landing.rim(p.s+X))
+      // Resolve along the local surface normal. The broken shoulder is a
+      // steep sliding contact, not a lower horizontal runway.
+      const nx=edge?(height(X-.2,Z)-height(X+.2,Z))/.4:p.s+X>0?-f.env.slope:0
+      const nz=edge?(height(X,Z-.2)-height(X,Z+.2))/.4:0
+      // Resolve tire compression progressively across substeps, including
+      // the suspension travel left over from the last rollout sample.
+      const g=groups[vertices[i].owner]
+      if(g.tire&&!g.rolling&&radius[i]>.5&&g.mounted)weightOnWheels=true
+      const press=g.rolling?depth-.94*Math.min(.38,depth):
+        g.tire&&radius[i]>.5?depth-.84*Math.min(.16,depth):depth
+      const n2=1+nx*nx+nz*nz, d=press/n2
+      xyz[j]+=nx*d;xyz[j+1]+=d;xyz[j+2]+=nz*d
+      normal[i]+=d*Math.sqrt(n2)
+      shockAt(vertices[i].owner,-(vel[j]*nx+vel[j+1]+vel[j+2]*nz)/Math.sqrt(n2))
+      if(!grounded&&vertices[i].owner===cabin.id)grounded=true
+      const x=xyz[j]-before[j],y=xyz[j+1]-before[j+1],z=xyz[j+2]-before[j+2]
+      const vn=(nx*x+y+nz*z)/n2,tx=x-vn*nx,ty=y-vn,tz=z-vn*nz
+      const s=Math.sqrt(tx*tx+ty*ty+tz*tz)
+      if(s<1e-7)continue
+      const friction=Math.min(1,(edge?.42:mu[i])*d*Math.sqrt(n2)/s)
+      xyz[j]-=friction*tx;xyz[j+1]-=friction*ty;xyz[j+2]-=friction*tz
+      slip[i]=s
+    }
+  }
+  function contacts(){
+    for(let i=0,j=0;i<N;i++,j+=3){
+      if(normal[i]<.0004||slip[i]<.025)continue
+      const g=groups[vertices[i].owner],energy=normal[i]/dt
+      const x=xyz[j],z=xyz[j+2]
+      if(energy>1.4||energy>.34&&slip[i]>.15&&!g.tire)spark(i,g.tire?'tire':'spark',energy)
+      if(marks.length>760||energy<.06)continue
+      const prev=lastTrack[i]
+      if(prev&&time-prev.time<.066){
+        const d=(x-prev.x)**2+(z-prev.z)**2
+        if(d<.85)continue
+        if(d<11)marks.push({time,x,z,a:prev.x,b:prev.z,tire:g.tire})
+      }
+      lastTrack[i]={x,z,time}
+    }
+  }
+  function center(axis){
+    let c=0
+    for(const i of mid.ids)c+=xyz[i*3+axis]
+    return c*.25
+  }
+  const origin=[center(0),center(1),center(2)]
+  function store(n){
+    const x=center(0)-origin[0],z=center(2)-origin[2],dy=center(1)-origin[1]
+    const y=f.departure?dy:f.treeHit||f.rockHit||f.lightningHit?Math.max(height(x,z),dy):dy*.59
+    follow[n*3]=x;follow[n*3+1]=y;follow[n*3+2]=z
+    // Signed 1/256 ft samples in the moving replay frame. Parts outside
+    // ±128 ft are already culled by the camera.
+    for(let j=0,k=n*P;j<P;j+=3,k+=3){
+      track[k]=clamp(Math.round(256*(xyz[j]-x)),-32767,32767)
+      track[k+1]=clamp(Math.round(256*(xyz[j+1]-y)),-32767,32767)
+      track[k+2]=clamp(Math.round(256*(xyz[j+2]-z)),-32767,32767)
+    }
+  }
+  // Damp relative vertical motion in the attached wing and tail after
+  // ground contact. Exchange momentum with the heavy cabin rather than
+  // braking a free fragment, or suppressing the initial bounce.
+  let grounded=false
+  // Limit solver energy separately on each connected piece. The
+  // projection pass must not keep pushing a distorted frame along the
+  // pavement after its own kinetic energy has been spent. Compute the
+  // budget *after* a break, so a fast loose panel retains its momentum.
+  const previousVelocity=new Float32Array(P),kinetic=new Float64Array(groups.length)
+  const budget=new Float64Array(groups.length),scaleV=new Float64Array(groups.length)
+  const pressures=new Float64Array(groups.length),massOf=new Float64Array(groups.length)
+  const mass=Float32Array.from(vertices,v=>v.mass)
+  // Eccentric impacts on the leading edge buckle a spar sideways. Convert
+  // a small fraction of the lost normal kinetic energy into rotation and
+  // outward motion at the back of the panel. The cabin receives the recoil.
+  function buckle(){
+    let recoilX=0,recoilZ=0
+    for(const g of groups){
+      const e=spall[g.id]
+      if(!e)continue
+      spall[g.id]=0
+      const front=g.rings[0].ids[0],back=g.rings.at(-1).ids[0]
+      const dx=xyz[3*back]-xyz[3*front],dz=xyz[3*back+2]-xyz[3*front+2],len=Math.hypot(dx,dz)
+      if(len<.1)continue
+      const rate=.145
+      const span=Math.abs(g.rings.at(-1).w)/18
+      // The raked leading edge and dihedral set the direction of the fold.
+      const skew=(.5-span)*2.9+Math.sign(dz)*.24
+      const mag=e*rate/(len*Math.sqrt(1+skew*skew))
+      for(const i of g.nodes){
+        const k=3*i,lift=sat((xyz[k+1]-height(xyz[k],xyz[k+2]))/3.45)
+        const x=(dx*span-dz*skew)*mag*lift,z=(dz*span+dx*skew)*mag*lift
+        vel[k]+=x;vel[k+2]+=z
+        recoilX+=mass[i]*x;recoilZ+=mass[i]*z
+      }
+    }
+    if(recoilX||recoilZ)for(const j of cabin.nodes){
+      vel[3*j]-=recoilX/mCabin;vel[3*j+2]-=recoilZ/mCabin
+    }
+  }
+  function limitEnergy(){
+    if(dirty)partition()
+    kinetic.fill(0);budget.fill(0);pressures.fill(0);massOf.fill(0)
+    for(let i=0,k=0;i<N;i++,k+=3){
+      const m=mass[i],g=body[i]
+      const px=previousVelocity[k],py=previousVelocity[k+1]-GRAVITY*dt,pz=previousVelocity[k+2]
+      const x=vel[k],y=vel[k+1],z=vel[k+2]
+      budget[g]+=m*(px*px+py*py+pz*pz)
+      kinetic[g]+=m*(x*x+y*y+z*z)
+      pressures[g]+=m*normal[i]/dt
+      massOf[g]+=m
+    }
+    for(let j=0;j<kinetic.length;j++){
+      if(!massOf[j])continue
+      const mean=kinetic[j]/massOf[j]
+      let scale=kinetic[j]>budget[j]?Math.sqrt(budget[j]/kinetic[j]):1
+      if(pressures[j]&&mean<160){
+        // Sliding resistance on already crushed sections. Static friction
+        // absorbs the last residual correction on nearly settled islands.
+        const resistance=pressures[j]/massOf[j]
+        scale*=1-Math.min(.92,resistance*(.7-.5*mean/160)/Math.max(.32,Math.sqrt(mean)))
+      }
+      scaleV[j]=scale
+    }
+    for(let i=0,k=0;i<N;i++,k+=3){
+      const scale=scaleV[body[i]]
+      if(scale===1)continue
+      vel[k]*=scale;vel[k+1]*=scale;vel[k+2]*=scale
+    }
+  }
+  const surfaces=groups.filter(g=>g.side||g===net.boom||g===net.fin||net.stabs.includes(g))
+  const mCabin=cabin.nodes.reduce((sum,i)=>sum+vertices[i].mass,0)
+  function damp(){
+    if(dirty)partition()
+    const ref=islands[cabin.id]
+    let mean=0,exchange=0
+    for(const i of cabin.nodes)mean+=vertices[i].mass*vel[i*3+1]/mCabin
+    for(const g of surfaces){
+      if(islands[g.id]!==ref)continue
+      const loss=weightOnWheels&&!grounded?(g.side?.054:.135):g.side?.031:.016
+      for(const i of g.nodes){
+        const j=i*3+1
+        const dv=(vel[j]-mean)*loss
+        vel[j]-=dv;exchange+=vertices[i].mass*dv
+      }
+    }
+    for(const i of cabin.nodes)vel[i*3+1]+=exchange/mCabin
+  }
+  const meter=loadMeter(vertices,cabin,vel,dt)
+  meter.sample(0)
+  store(0)
+  // Initial snag impulse is confined to the caught tire, with load
+  // transmitted through its strut and the individual attachment bolts.
+  if(f.snag){
+    const gear=net.gear[{left:0,nose:1,right:2}[f.snag.key]]
+    const stop=clamp(f.snag.shock/22,.42,1)
+    for(const i of gear.rings[0].ids){
+      const j=i*3,loss=Math.max(0,vel[j])*stop
+      vel[j]-=loss;vel[j+1]+=loss*.22
+    }
+  }
+  // Flight contact includes the crown, which can brush the wing without
+  // the trunk reaching it. Transfer a smaller impulse at the struck rib.
+  if(f.treeHit){
+    const {along,span,y,tree}=f.treeHit
+    const core=Math.hypot(p.s+along-tree.s,p.x+span-tree.x)
+    if(core>2.5){
+      for(let i=0;i<N;i++){
+        const v=vertices[i],d2=(v.x-along)**2+(v.y-y)**2+(v.z-span)**2
+        if(d2<16)vel[3*i]*=1-.52*(1-d2/16)
+      }
+    }
+  }
+  const nearby=[]
+  const end=frames*substeps
+  for(let step=1;step<=end;step++){
+    time=step*dt
+    before.set(xyz);normal.fill(0);slip.fill(0);weightOnWheels=false
+    shock.fill(0);previousVelocity.set(vel)
+    for(let i=0;i<P;i+=3){
+      const x=vel[i],y=vel[i+1]-GRAVITY*dt,z=vel[i+2]
+      const move=dt/(1+.0019*dt*Math.sqrt(x*x+y*y+z*z))
+      xyz[i]+=x*move;xyz[i+1]+=y*move;xyz[i+2]+=z*move
+    }
+    // Most of the forest never reaches the wreck. Narrow to actual
+    // contacts before checking the individual segments of each spar.
+    nearby.length=0
+    if(trees.length){
+      const x=p.s+center(0),z=p.x+center(2)
+      for(const tree of trees){
+        if(Math.abs(tree.s-x)>26||Math.abs(tree.x-z)>24)continue
+        nearby.push(tree)
+        trunk(tree,true)
+      }
+    }
+    pry()
+    for(let pass=0;pass<4;pass++){
+      solveLinks(pass)
+      brace(xyz)
+      if(pass===2)fit()
+      for(const tree of nearby)trunk(tree)
+      if(f.rockHit)wall()
+      if(nearby.length&&treeContact&&pass>=2)tension()
+      if(pass===1&&detached)pieces()
+      surface()
+      if(pass===0)absorb()
+    }
+    for(let i=0;i<P;i++)vel[i]=(xyz[i]-before[i])/dt
+    dissipate()
+    if(grounded||weightOnWheels)damp()
+    if(grounded){buckle();limitEnergy()}
+    meter.sample(step)
+    contacts()
+    if(step%substeps===0)store(step/substeps)
+  }
+  return {hz,frames,P,track,follow,height,failure,marks,events,bursts,chips,report:{...meter.report(),nodes:N,beams:B,bytes:track.byteLength+follow.byteLength,frames,groups:groups.length,contacts:Array.from(maxShock),tears:events.filter(e=>e.kind==='tear').map(e=>e.part)}}
+}
+return {build,simulate,terrain,nearbyTrees}
 })()
 if(typeof module!=='undefined')module.exports=LandingImpact

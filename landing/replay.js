@@ -24,6 +24,8 @@ const LandingReplay=(()=>{
     function add(label,time) { if(time!=null)list.push({label,time}) }
     add('Idle',history.find(p=>p.idle)?.time)
     add('Flare',f.flareTime)
+    const firstBrush=f.brushLog?.[0]
+    if(firstBrush&&(!f.treeHit||firstBrush.time<f.time-.2))add('Branches',firstBrush.time)
     add('Stall',history.find(p=>p.stall)?.time)
     for(let i=0;i<f.touches.length;i++){
       const hit=f.touches[i], next=f.touches[i+1]
@@ -140,7 +142,7 @@ const LandingReplay=(()=>{
 
   // Orbit the aircraft in the runway frame. The camera follows translation
   // but does not bank or pitch with the plane.
-  function renderer(canvas,f,points,damage=damageModel.assess(f)) {
+  function renderer(canvas,f,points,damage=damageModel.assess(f),onCrash,defer=false) {
     const mask=depthMask(), c=canvas.getContext('2d')
     const markings=field.markings(f.env.width,f.env.length,f.env)
     const distance=100
@@ -241,13 +243,18 @@ const LandingReplay=(()=>{
     }
     const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     let wreck
-    if(damage){
+    const brushed=new Map(f.brushLog?.map(hit=>[hit.tree,hit]))
+    function prepare(data){
       // Freeze control deflections, gear flex and propeller phase at the hit.
       const last=points.at(-1)
       pose(last,(x,y,z,out,i)=>{out[i]=x;out[i+1]=y;out[i+2]=z})
-      wreck=damageModel.prepare(f,last,damage,wires,window.SkyhawkShell)
+      wreck=damageModel.prepare(f,last,damage,wires,window.SkyhawkShell,data)
+      onCrash?.(wreck.report)
     }
-    return function draw(p,view=defaultView,time=p.time){
+    if(damage&&!defer)prepare()
+    draw.prepare=prepare
+    return draw
+    function draw(p,view=defaultView,time=p.time){
       const w=canvas.clientWidth,h=canvas.clientHeight
       if(!w||!h)return
       if(az!==view.az||el!==view.el)aim(view)
@@ -255,7 +262,7 @@ const LandingReplay=(()=>{
       if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
         canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr)
       }
-      const elapsed=damage?time-damage.time:0
+      const elapsed=wreck?time-damage.time:0
       const active=elapsed>0
       const wide=damage?.kind==='breakup', strike=damage?.kind==='wing'
       const q=clamp(elapsed/1.45,0,1),ease=q*q*(3-2*q)
@@ -272,7 +279,7 @@ const LandingReplay=(()=>{
           if(!culled)for(let i=0;i<pts.length;i+=3)place(pts[i],pts[i+1],pts[i+2],coords,i)
       }else pose(p,transform)
       // Follow the skid and smoothly widen the shot to include the debris.
-      const normal=Math.min(w/36,h/19,w*.92/(xmax-xmin),h*.82/(ymax-ymin))
+      const normal=Math.min(w/36,h/(damage?(f.treeHit?27:23):19),w*.92/(xmax-xmin),h*.82/(ymax-ymin))
       // Frame the primary wreck, not each fragment. Lock the post-impact
       // zoom even if a wheel rolls far behind the camera.
       let scale=normal*(1-ease*(f.departure ? .52 : wide ? .36 : strike ? .22 : .16))
@@ -282,7 +289,7 @@ const LandingReplay=(()=>{
       if(active && !wide){
         let top=Infinity,bottom=-Infinity,half=0
         for(const {body,coords} of wreck.parts){
-          if(body!=='cabin')continue
+          if(body!=='Cabin')continue
           for(let j=0;j<coords.length;j+=3){
             top=Math.min(top,coords[j+1])
             bottom=Math.max(bottom,coords[j+1])
@@ -298,20 +305,21 @@ const LandingReplay=(()=>{
       c.clearRect(0,0,w,h)
       c.translate(left,middle);c.scale(scale,scale)
       c.lineCap='round'
-      pavement(c,surface,f.env,scale,project,markings,active,f.treeHit?.tree,f.snag?.hit,f.rockHit,time,reduced,surface.h+4+distance*se)
+      pavement(c,surface,f.env,scale,project,markings,active,f.treeHit?.tree,f.snag?.hit,f.rockHit,time,reduced,surface.h+4+distance*se,brushed)
       if(active)wreck.shadows(c,elapsed,scale)
       const outline=new Path2D()
       mask.build(transform,outline,active?wreck.meshes:undefined)
       const pens=[new Path2D(),new Path2D(),new Path2D(),new Path2D()]
       // Keep the far tire legible through the wireframe during a bank.
       const hiddenTires=new Path2D()
+      let motorPen
       for(const {name,pts,gold,coords:v,culled} of active?wreck.parts:wires){
         if(culled)continue
         const gear=name.startsWith('gear')
         for(let i=0;i<v.length;i+=6){
           const behind=mask.hidden((v[i]+v[i+3])/2,(v[i+1]+v[i+4])/2,(v[i+2]+v[i+5])/2)
           const tire=gear && !active && Math.max(pts[i+1],pts[i+4])<1650
-          const pen=behind && tire ? hiddenTires : pens[(gold?1:0)+(behind?0:2)]
+          const pen=name==='motor'&&!behind?(motorPen??=new Path2D()):behind && tire ? hiddenTires : pens[(gold?1:0)+(behind?0:2)]
           pen.moveTo(v[i],v[i+1]);pen.lineTo(v[i+3],v[i+4])
         }
       }
@@ -324,6 +332,7 @@ const LandingReplay=(()=>{
       ink(pens[2],'#c5daf1c0',.95)
       ink(outline,'#d2e5fbce',1.12)
       ink(pens[3],'#ffcd62',1.32)
+      if(motorPen)ink(motorPen,'#a0d3dc',.72)
       if(f.lightningHit && !reduced && !active && time>=f.lightningHit.time && time-f.lightningHit.time<.46){
         const tip=[]
         const side=Math.sign(f.lightningHit.bearing)
@@ -349,7 +358,7 @@ const LandingReplay=(()=>{
     }
   }
 
-  function pavement(c,p,env,scale,project,markings,damaged,hitTree,hitHole,rockHit,time,reduced,eyeHeight) {
+  function pavement(c,p,env,scale,project,markings,damaged,hitTree,hitHole,rockHit,time,reduced,eyeHeight,brushed) {
     const elevation=Landing.surfaceHeight(env,p.s)
     const flat=(x,z)=>project(x,Landing.surfaceHeight(env,p.s+x)-elevation-p.h,z)
     function point(x,z){
@@ -507,18 +516,69 @@ const LandingReplay=(()=>{
       for(const tree of env.trees){
         const x=tree.s-p.s, z=tree.x-p.x, distance=Math.hypot(x,z)
         if(distance>120 || (tree!==hitTree && distance>65 && tree.h<44))continue
-        const pine=(h,d=0)=>project(x,h-p.h,z+d)
-        const trunk=pine(0), hit=tree===hitTree
-        if(trunk[2]<.44)continue
-        c.globalAlpha=clamp((145-distance)/80,0,1)*(hit?.95:trunk[2]<1?.13:.27)
-        c.strokeStyle=hit?'#ffc170':'#77afae'
-        c.lineWidth=(hit?1.3:.85)/scale
-        path([trunk,pine(tree.h)],false);c.stroke()
-        for(let j=0;j<4;j++){
-          const y=tree.h*(.15+.19*j),r=tree.r*(1-j*.22)
-          const a=pine(y,-r),b=pine(y,r)
-          path([a,pine(y+tree.h*.28),b,pine(y+tree.h*.035),a],true)
-          c.fillStyle='#1b424966';c.fill();c.stroke()
+        const brush=brushed.get(tree)
+        // Only draw detailed boughs for a tree the plane actually touched.
+        if(!brush&&tree!==hitTree){
+          const pine=(h,d=0)=>project(x,h-p.h,z+d)
+          const trunk=pine(0)
+          if(trunk[2]<.44)continue
+          c.globalAlpha=clamp((145-distance)/80,0,1)*(trunk[2]<1?.13:.27)
+          c.strokeStyle='#77afae'
+          c.lineWidth=.85/scale
+          path([trunk,pine(tree.h)],false);c.stroke()
+          for(let j=0;j<4;j++){
+            const y=tree.h*(.15+.19*j),r=tree.r*(1-j*.22)
+            const a=pine(y,-r),b=pine(y,r)
+            path([a,pine(y+tree.h*.28),b,pine(y+tree.h*.035),a],true)
+            c.fillStyle='#1b424966';c.fill();c.stroke()
+          }
+          continue
+        }
+        const base=project(x,-p.h,z)
+        if(base[2]<.44)continue
+        const alpha=clamp((130-distance)/65,0,1)
+        const pine=(h,along=0,d=0)=>project(x+along,h-p.h,z+d)
+        const near=Math.abs(x)<6
+        c.globalAlpha=alpha
+        c.strokeStyle=near?'#ffca79':'#c99a68'
+        c.lineWidth=1.15/scale
+        const sides=10
+        for(const side of [-1,1]){
+          const a=Landing.treeProfile(tree,0).wood*side
+          path([pine(0,a*.7,a*.71),pine(tree.h*.94,0)],false);c.stroke()
+        }
+        const age=brush?time-brush.time:-1
+        const movement=age>=0&&age<.48&&!reduced?Math.sin(age*23)*Math.exp(-age*7)*2.4:0
+        // Each bough ring uses the same radius as the live contact sweep.
+        // The struck branches sweep back as the aircraft passes through.
+        for(let j=0;j<5;j++){
+          const h=tree.h*(.17+.164*j),r=Landing.treeProfile(tree,h).crown
+          const top=pine(Math.min(tree.h,h+tree.h*.27))
+          const ring=[]
+          for(let i=0;i<sides;i++){
+            const angle=2*Math.PI*i/sides+j*.87
+            const radius=r*(.965+Math.cos(i*7.3+j)*.035),d=radius*Math.sin(angle)
+            const flex=d*z<0?movement*Math.min(1,r/tree.r)*Math.abs(Math.sin(angle)):0
+            ring.push(pine(h+.38*Math.sin(i*42+j),radius*Math.cos(angle)+flex,d))
+          }
+          c.fillStyle='#19413a2b';c.strokeStyle='#76b6a6a8'
+          c.lineWidth=.83/scale
+          path(ring,true);c.fill();c.stroke()
+          for(let i=0;i<sides;i+=2){
+            path([ring[i],top,ring[i+1]],false);c.fill();c.stroke()
+          }
+        }
+        if(age>=0&&age<.6&&!reduced){
+          const rec=brush
+          c.strokeStyle='#b1d8bc';c.lineWidth=1.4/scale
+          c.globalAlpha=alpha*(1-age/.6)
+          for(let j=0;j<14;j++){
+            const a=j*2.4
+            const h=rec.height+age*(4+Math.cos(a)*8-16*age)
+            const dx=-2+age*(30+18*Math.sin(j*3.31))
+            const dz=-Math.sign(z)*(tree.r*(1-rec.height/tree.h)/.83)+age*Math.sin(a)*8
+            path([pine(h,dx,dz),pine(h+Math.sin(a)*.23,dx+.34,dz+.16)],false);c.stroke()
+          }
         }
       }
       c.globalAlpha=1
@@ -565,7 +625,7 @@ const LandingReplay=(()=>{
       }
     }
   }
-  function open(f,history,container,damage=damageModel.assess(f)) {
+  function open(f,history,container,damage=damageModel.assess(f),onCrash) {
     // Keep the first contact and its lead-in even after a long recovery.
     const from=Math.min(f.time-15,(f.impacts[0]?.time??f.time)-6)
     const points=history.filter(p=>p.time>=from-1e-6)
@@ -584,7 +644,8 @@ const LandingReplay=(()=>{
       '<div class="jumps" role="group" aria-label="Jump to an event"></div>'
     const el=s=>container.querySelector(s)
     const canvas=el('canvas'), slider=el('input'), play=el('.play'), rate=el('.rate')
-    const draw=renderer(canvas,f,points,damage)
+    let preparing=!!damage
+    const draw=renderer(canvas,f,points,damage,onCrash,preparing)
     const resetView=el('.resetView')
     const view={...defaultView}
     const focus=f.lightningHit?.time ?? (f.treeHit||f.rockHit||f.departure||f.snag?f.time:f.impacts[0]?.time??end)
@@ -661,7 +722,7 @@ const LandingReplay=(()=>{
       jumps.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===current)))
       const m=marks[current], at=m && time-m.time<.6
       const strike=f.lightningHit && time>=f.lightningHit.time
-      el('.flightTag').textContent=impacted?damage.label:strike?(time-f.lightningHit.time<.46?'Lightning strike':'Wing damage'):at?m.label:p.stall?'Stall':p.bounces && p.clearance>.05?'Bounce':p.hits?'Rollout':p.idle?'Idle':'Final'
+      el('.flightTag').textContent=impacted?(preparing?'Preparing impact…':damage.label):strike?(time-f.lightningHit.time<.46?'Lightning strike':'Wing damage'):at?m.label:p.stall?'Stall':p.bounces && p.clearance>.05?'Bounce':p.hits?'Rollout':p.idle?'Idle':'Final'
       const wreck=draw(p,view,time)
       const contact=f.touches.find(k=>Math.abs(time-k.time)<.004)
       const vs=impacted && f.contact?.time===damage.time?-f.contact.sink:contact?-contact.sink:p.vs
@@ -690,7 +751,11 @@ const LandingReplay=(()=>{
       cancelAnimationFrame(frame)
     }
     function tick(now){
-      if(previous!=null)time=Math.min(end,time+speed*Math.min(.1,(now-previous)/1000))
+      // Don't skip the impact if a slow device is still solving when
+      // playback reaches it. A manual seek keeps its exact target time.
+      if(previous!=null&&(!preparing||time<damage.time)){
+        time=Math.min(preparing?damage.time:end,time+speed*Math.min(.1,(now-previous)/1000))
+      }
       previous=now
       render()
       if(time>=end)pause()
@@ -709,12 +774,18 @@ const LandingReplay=(()=>{
     }
     play.onclick=toggle
     rate.onclick=()=>{speed=speed===.5?1:speed===1 ? .25 : .5;rate.textContent=speed+'×'}
+    const cancel=damage&&damageModel.bake(f,points.at(-1),damage,data=>{
+      draw.prepare(data)
+      preparing=false
+      previous=null
+      render()
+    })
     const resize=new ResizeObserver(render)
     resize.observe(canvas)
     render()
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)toggle()
     else pause()
-    const dispose=()=>{pause();resize.disconnect();cancelAnimationFrame(orbitFrame)}
+    const dispose=()=>{cancel?.();pause();resize.disconnect();cancelAnimationFrame(orbitFrame)}
     dispose.pause=pause
     dispose.toggle=toggle
     return dispose

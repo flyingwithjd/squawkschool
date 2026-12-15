@@ -1,0 +1,176 @@
+// Run with node tests/landing-impact.mjs. No canvas or browser required.
+import assert from "node:assert/strict";
+import Landing from "../landing/flight.js";
+import damage from "../landing/damage.js";
+import impact from "../landing/impact.js";
+
+function fly(course, stick) {
+  const f = Landing.initial("final", Landing.practice(course));
+  for (let n = 0; n < 20000 && !f.ended; n++) {
+    Landing.advance(f, stick ?? Landing.demo(f), Landing.dt);
+  }
+  assert.ok(f.ended);
+  return f;
+}
+
+function crash(f) {
+  const event = damage.assess(f);
+  assert.ok(event, f.reason);
+  const pose = {...f, h:f.contact ? f.axle : f.h};
+  const sim = impact.simulate(impact.build(pose, f.lightningHit, f.departure), f, pose, event);
+  const {peakG} = sim.report;
+  assert.ok(Number.isFinite(peakG) && peakG > 0);
+  assert.ok(!('survival' in sim.report));
+  assert.ok(sim.follow.every(Number.isFinite));
+  return sim;
+}
+
+// Finishing the flight or failing to stay on course alone does not trigger a report.
+for (const course of ["easy", "medium", "hard", "impossible"]) {
+  const demo = fly(course);
+  assert.equal(damage.assess(demo), null);
+  assert.equal(damage.assess({...demo, reason:"Overrun"}), null);
+  const abort = fly(course, {pull:.02, turn:.8});
+  assert.equal(abort.reason, "Approach discontinued");
+  assert.equal(damage.assess(abort), null);
+}
+
+const neutral = {pull:0, turn:0};
+const tree = fly("hard", neutral);
+assert.ok(tree.treeHit);
+const strike = crash(tree);
+assert.ok(strike.events.some(e => e.kind === "tear" && /wing|spar/.test(e.part)));
+assert.deepEqual(crash(tree).report, strike.report);
+const rock = fly("impossible", neutral);
+assert.ok(rock.rockHit);
+crash(rock);
+
+// Same pose as the hard landing in the comparison lab. Keep both wings
+// attached on a gear collapse and let the actual velocities drive the meter.
+function hardLanding(sink) {
+  const f = Landing.initial("flare", Landing.practice("easy"));
+  Object.assign(f, {time:1.05, s:655, x:-4.2, speed:57*Landing.KNOT, sideSpeed:7,
+    bank:11, pitch:1, yaw:4, rollRate:7, pitchRate:-2, suspensionRate:-sink/60,
+    ended:true, reason:"Excessive impact",
+    contact:{first:["right"], time:1.05, sink, pitch:1, bank:11}});
+  f.axle = Landing.firstHeight(f);
+  return f;
+}
+
+const hard = crash(hardLanding(1530));
+assert.ok(!hard.events.some(e => e.kind === "tear" && /gear|main|cowl|Firewall/.test(e.part)));
+assert.ok(!hard.events.some(e => e.kind === "tear" && /wing|spar/.test(e.part)));
+const severe = crash(hardLanding(2500));
+assert.ok(severe.report.peakG > hard.report.peakG);
+
+// Reproduce the shallow brush, deep snag and trunk hit on each wing.
+// A brush slows the aircraft but steering and the landing run remain live.
+function graze(offset) {
+  const env = Landing.practice("easy");
+  const f = Landing.initial("flare", env);
+  Object.assign(f, {s:655, time:1.05, x:-9, h:4, pitch:1.5, bank:0, yaw:0, turn:0, pull:.088,
+    speed:65.7*Landing.KNOT, vz:-356/60, pitchRate:0, rollRate:0, idle:true, power:0,
+    wind:{cross:0, head:0, up:0, roll:0, burst:0}});
+  f.gamma=Math.asin(f.vz/f.speed);
+  env.trees=[{s:f.s+6.7,x:f.x+offset,h:41,r:6}];
+  for(let i=0; i<40 && !f.ended; i++) Landing.advance(f,{pull:.12,turn:0},Landing.dt);
+  return f;
+}
+for(const side of [-1,1]){
+  const tip=graze(22.5*side),deep=graze(18.85*side),trunk=graze(12.6*side);
+  assert.ok(!tip.ended && tip.brushLoss>0 && !deep.ended && deep.brushLoss>tip.brushLoss);
+  assert.ok(side*deep.bank>side*tip.bank);
+  assert.equal(damage.assess(deep), null);
+  assert.ok(trunk.ended && trunk.treeHit.side===side && trunk.treeHit.part==="wing");
+}
+
+// Check leg compression directly in the recorded poses, then check the
+// fastener sequence and rebound on a much steeper impact.
+function drop(sink,pitch,bank,speed,rollRate=0){
+  const f=hardLanding(sink);
+  Object.assign(f,{pitch,bank,speed:speed*Landing.KNOT,yaw:0,sideSpeed:0,rollRate,pitchRate:0});
+  Object.assign(f.contact,{pitch,bank,first:pitch<0?["nose"]:["left","right"]});
+  const a=(pitch-Landing.REST_PITCH)*Math.PI/180;
+  const tip=4.12-3.13*Math.abs(Math.cos(f.time*17));
+  f.axle=Math.max(Landing.firstHeight(f),-8.92*Math.sin(a)-tip*Math.cos(a)*Math.cos(bank*Math.PI/180));
+  return {f,sim:crash(f)};
+}
+function meanY(sim,ring,n){
+  return sim.follow[n*3+1]+ring.ids.reduce((v,id)=>v+sim.track[n*sim.P+id*3+1],0)/1024;
+}
+const short=drop(60*Math.sqrt(8*32.174),4.5,0,55);
+const net=impact.build(short.f);
+assert.equal(net.panels.length,2);
+assert.equal(short.sim.events.filter(e=>e.kind==="tear").length,0);
+const gap=n=>meanY(short.sim,net.mid,n)-meanY(short.sim,net.gear[0].rings[0],n);
+assert.ok(gap(0)-gap(5)>.25, "the wheel should compress toward the airframe");
+const nose=drop(794,-5.5,-1,56).sim;
+assert.ok(!nose.events.some(e=>e.kind==="tear"));
+const steep=drop(4320,-29,-10,89,-19).sim;
+const gear=steep.events.filter(e=>e.kind==="tear" && /gear|main/.test(e.part));
+assert.ok(gear.length && gear[0].time>.06, "a wheel cannot pop off on the first contact tick");
+for(const loss of gear){
+  const start=steep.events.find(e=>e.part===loss.part && e.kind==="first");
+  assert.ok(start && loss.time>start.time);
+}
+const dive=drop(9120,-87.5,3,0,3).sim;
+assert.ok(dive.events.filter(e=>e.kind==="tear").length>12);
+let low=Infinity;
+for(let n=0;n<=dive.frames;n++){
+  const y=meanY(dive,net.mid,n);
+  low=Math.min(low,y);
+  assert.ok(y-low<2, "the crushed cabin should not spring back into the air");
+}
+
+// A crossing is a change in tire support, not a structural impact. Start
+// on three wheels and let the live rollout decide whether to hand off.
+function rollout(s, x, speed, sideSpeed) {
+  const f = Landing.initial("flare", Landing.practice("impossible"));
+  Object.assign(f, {s, x, speed, sideSpeed, time:3, axle:-.07, h:0, pitch:Landing.REST_PITCH,
+    contact:{time:1, first:["right"], sink:145, pitch:4, bank:1}, idle:true, power:0});
+  f.impacts.push(f.contact);
+  for (const leg of Object.values(f.wheels)) {
+    Object.assign(leg, {down:true, touched:true, flex:.07});
+  }
+  return f;
+}
+
+const washout = rollout(130, 4.15, 50, 0);
+let unsupported = 0, recovered = false;
+for (let i = 0; i < 2000 && !washout.ended; i++) {
+  Landing.advance(washout, neutral, Landing.dt);
+  if (washout.x + 4.1 > Landing.rim(washout.s) + .24 && !washout.wheels.right.down) unsupported++;
+  if (unsupported && washout.wheels.right.down) recovered = true;
+}
+assert.ok(unsupported > 20 && recovered, "right tire should unload and regain contact");
+assert.ok(washout.ended && !washout.reason && washout.speed === 0);
+assert.equal(damage.assess(washout), null);
+
+const rolling = rollout(430, 4, 71, 7);
+let crossing;
+while (!rolling.ended && rolling.time < 5) {
+  Landing.advance(rolling, neutral, Landing.dt);
+  if (rolling.x + 4.1 > Landing.rim(rolling.s)) crossing ??= rolling.time;
+}
+assert.ok(rolling.departure && rolling.time - crossing > .25);
+assert.ok(rolling.bank > 3 && rolling.rollRate > 0 && !rolling.wheels.right.down);
+const tumble = crash(rolling);
+assert.ok(tumble.follow.at(-2) < -100);
+assert.ok(tumble.events.some(e => e.kind === "tear"));
+assert.ok(tumble.events.every(e => e.time > .5), "the lip alone must not tear any fittings");
+
+const airborne = Landing.initial("flare", Landing.practice("impossible"));
+Object.assign(airborne, {s:655, x:6.6, h:.04, pitch:4, bank:3, speed:65, vz:-2, gamma:-.03});
+for (let i = 0; i < 60 && !airborne.contact && !airborne.ended; i++) {
+  Landing.advance(airborne, neutral, Landing.dt);
+}
+assert.ok(airborne.contact && !airborne.contact.first.includes("right"));
+assert.ok(!airborne.ended, "an overhanging tire cannot be the first touchdown");
+
+// At The Notch the worst load can happen well after crossing the rim.
+const cliff = hardLanding(60);
+Object.assign(cliff, {env:Landing.practice("impossible"), x:7.9, sideSpeed:5, departure:{}});
+const fall = crash(cliff);
+assert.ok(fall.follow.at(-2) < -100);
+assert.ok(fall.report.peakG > 5);
+console.log("Landing impact and crash report checks passed");

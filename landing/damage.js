@@ -2,8 +2,9 @@
 // independent of these game thresholds and never consume debris positions.
 const LandingDamage=(()=>{
   'use strict'
-  const {REST_PITCH,clamp,surfaceHeight,downslope,wingDrop}=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
+  const {REST_PITCH,clamp,surfaceHeight}=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
   const solver=typeof module!=='undefined'?require('./impact.js'):LandingImpact
+  const sat=x=>clamp(x,0,1)
   function assess(f){
     if(f.lightningHit){
       if(!f.ended || !(f.treeHit || f.contact || f.reason==='Wing strike'))return null
@@ -30,7 +31,7 @@ const LandingDamage=(()=>{
     if(!f.ended || !f.reason || !hit)return null
     const side=f.bank<0?-1:1, impact=hit.time===f.time
     const event=(kind,label,duration)=>({kind,label,side,time:f.time,duration})
-    if(impact && (hit.sink>1150 || hit.pitch<-10))return event('breakup','Airframe breakup',3.6)
+    if(impact && (hit.sink>1150 || hit.pitch<-10))return event('breakup','Severe impact',3.6)
     const strike=f.strike || f.reason
     if(strike==='Wing strike')return event('wing',side<0?'Left wing damage':'Right wing damage',3)
     if(strike==='Tail strike')return event('tail','Tail damage',3)
@@ -41,285 +42,395 @@ const LandingDamage=(()=>{
     return null
   }
 
-  // The wire model stores both wings in one group. Split by segment, then
-  // cut the aft fuselage at an existing shell ring so its depth mask follows.
-  function split(event,wires,shells){
-    const full=event.kind==='breakup', tail=full || event.kind==='tail'
-    const wing=side=>full || (event.kind==='wing' && event.side===side)
-    const [tube,cowl,...rest]=shells
-    const cutRow=26, stride=3*tube.steps, cut=Math.fround(tube.points[cutRow*stride]*.001)
-    const parts=[], meshes=[]
-    function add(name,gold,body,pts){
-      if(!pts.length)return
-      parts.push({name,gold,body,pts:new Float32Array(pts),coords:new Float32Array(pts.length)})
+// Bind real wire vertices to braced sections once. Each sample interpolates
+// the two adjacent frames. The same weights drive the depth mask.
+function bind(g,x,y,z,ids,weights,i){
+  const w=g.axis===0?x:g.axis===2?z:g.spin?(y-4.12)*g.c+z*g.s:y
+  const u=g.axis===0?y:x,v=g.axis===2?y:g.spin?z*g.c-(y-4.12)*g.s:z
+  const rings=g.rings
+  let j=0
+  while(j<rings.length-2&&(w-rings[j+1].w)*(rings[j+1].w-rings[j].w)>0)j++
+  if(g.tire&&y<1.7)j=0
+  const t=(w-rings[j].w)/(rings[j+1].w-rings[j].w)
+  for(let k=0;k<2;k++){
+    const r=rings[j+k],a=(u-r.u)/r.du,b=(v-r.v)/r.dv
+    for(let n=0;n<4;n++){
+      const m=i+k*4+n
+      ids[m]=r.ids[n]*3
+      weights[m]=(k?t:1-t)*.25*(1+(n&1?a:-a)+(n&2?b:-b))
     }
-    for(const {name,gold,coords:v} of wires){
-      if(['wing','flaps','ailerons','struts','pitot'].includes(name)){
-        const left=[],right=[]
-        for(let i=0;i<v.length;i+=6){
-          const list=v[i+2]+v[i+5]<0?left:right
-          list.push(v[i],v[i+1],v[i+2],v[i+3],v[i+4],v[i+5])
+  }
+}
+function skin(net,wires,shells,exposed){
+  const {cabin,boom,props,engine,fin,gear,stabs,wings,struts}=net
+  const parts=[],meshes=[],all=[],cut=-6.498
+  function add(g,part,mesh){
+    const p=mesh?part.points:part.pts,unit=mesh?.001:1
+    const ids=new Uint16Array(p.length/3*8),weights=new Float32Array(ids.length)
+    for(let i=0,n=0;i<p.length;i+=3,n+=8)bind(g,p[i]*unit,p[i+1]*unit,p[i+2]*unit,ids,weights,n)
+    const xyz=new Float32Array(p.length)
+    Object.assign(part,{ids,weights,g,body:g.name})
+    if(mesh){part.xyz=xyz;meshes.push(part)}
+    else{part.coords=xyz;parts.push(part)}
+    all.push(part)
+  }
+  const panelAt=y=>net.panels[+(y>=3.82)]
+  // Cut crossing wires at the seam before binding. No line should join
+  // separate cowl panels after a fastening breaks.
+  function cowlSegments(v){
+    const chunks=new Map(net.panels.map(g=>[g,[]]))
+    for(let i=0;i<v.length;i+=6){
+      const a=v.subarray(i,i+3),b=v.subarray(i+3,i+6)
+      const lo=panelAt(a[1]),hi=panelAt(b[1])
+      if(lo===hi){chunks.get(lo).push(...a,...b);continue}
+      const t=(3.82-a[1])/(b[1]-a[1])
+      const x=a[0]+t*(b[0]-a[0]),z=a[2]+t*(b[2]-a[2])
+      if(t>0)chunks.get(lo).push(...a,x,3.82,z)
+      if(t<1)chunks.get(hi).push(x,3.82,z,...b)
+    }
+    for(const [g,buf] of chunks)add(g,{pts:new Float32Array(buf),name:'cowling',gold:false},false)
+  }
+  function cowlMesh(cowl){
+    const chunks=new Map(net.panels.map(g=>[g,{points:[],indices:[],map:new Map()}]))
+    const {points:v,rows,steps}=cowl
+    for(let r=0;r<rows-1;r++)for(let k=0;k<steps;k++){
+      const a=r*steps+k,b=r*steps+(k+1)%steps,c=a+steps,d=b+steps
+      const id=panelAt((v[a*3+1]+v[d*3+1])/2000)
+      const {points,indices,map}=chunks.get(id)
+      for(const j of [a,b,d,a,d,c]){
+        if(!map.has(j)){
+          map.set(j,points.length/3)
+          points.push(v[j*3],v[j*3+1],v[j*3+2])
         }
-        const key=name==='struts'?'brace':'wing'
-        add(name,gold,wing(-1)?key+'L':'cabin',left)
-        add(name,gold,wing(1)?key+'R':'cabin',right)
-      }else if(name==='fuselage' && tail){
-        const fore=[],aft=[]
-        for(let i=0;i<v.length;i+=6){
-          const [x,y,z,u,w,r]=v.subarray(i,i+6)
-          const first=x<cut?aft:fore, last=u<cut?aft:fore
-          first.push(x,y,z)
-          if(first!==last){
-            const k=(cut-x)/(u-x), b=y+k*(w-y), c=z+k*(r-z)
-            first.push(cut,b,c)
-            last.push(cut,b,c)
-          }
-          last.push(u,w,r)
-        }
-        for(let i=0;i<stride;i+=3){
-          const j=cutRow*stride+i,k=cutRow*stride+(i+3)%stride
-          for(const dst of [fore,aft])dst.push(cut,tube.points[j+1]*.001,tube.points[j+2]*.001,
-            cut,tube.points[k+1]*.001,tube.points[k+2]*.001)
-        }
-        add(name,gold,'cabin',fore)
-        add(name,gold,'tail',aft)
-      }else{
-        let body='cabin'
-        if(tail && ['fin','hstab','rudder','elevator','trimtab'].includes(name))body='tail'
-        if(full && name==='cowling')body='engine'
-        if((full || event.kind==='nose') && name==='propeller')body='prop'
-        if(name.startsWith('gear') && (full || event.kind==='gear' ||
-          (event.kind==='nose' && name==='gearNose')))body=name
-        add(name,gold,body,v)
+        indices.push(map.get(j))
       }
     }
-    function mesh(src,body,name){
-      meshes.push({...src,body,name,xyz:new Float32Array(src.points.length)})
-    }
-    if(tail){
-      mesh({...tube,rows:cutRow+1,points:tube.points.slice(0,(cutRow+1)*stride)},'cabin')
-      mesh({...tube,rows:tube.rows-cutRow,points:tube.points.slice(cutRow*stride)},'tail')
-    }else mesh(tube,'cabin')
-    mesh(cowl,full?'engine':'cabin','cowling')
-    // Shell order in skyhawk.js is starboard pair, port pair, fin, stabilizer.
-    rest.forEach((m,i)=>mesh(m,i<2?(wing(1)?'wingR':'cabin'):
-      i<4?(wing(-1)?'wingL':'cabin'):(tail?'tail':'cabin')))
-    return {parts,meshes}
+    for(const [g,{points,indices}] of chunks)add(g,{points,indices,name:'cowling'},true)
   }
+  const wingAt=(z)=>wings[z<0?0:1][Math.abs(z)<9.5?0:Math.abs(z)<13.5?1:Math.abs(z)<15.5?2:3]
+  const ground={gearNose:gear[1],gearLeft:gear[0],gearRight:gear[2],propeller:props,
+    rudder:fin,fin,fairing:cabin}
+  for(const {name,coords:v,gold} of wires){
+    if(name==='cowling'){cowlSegments(v);continue}
+    const wing=['wing','flaps','ailerons','pitot'].includes(name)
+    const fuse=name==='fuselage'
+    const buckets=new Map()
+    const cuts=wing?[-15.5,-13.5,-9.5,0,9.5,13.5,15.5]:fuse?[cut]:[0]
+    function append(x,y,z,u,b,c){
+      const w=(z+c)*.5,side=w<0?0:1
+      const g=ground[name]||(fuse?((x+u)*.5<cut?boom:cabin):wing?wingAt(w):
+        name==='struts'?struts[side]:stabs[side])
+      let buf=buckets.get(g)
+      if(!buf){buf=[];buckets.set(g,buf)}
+      buf.push(x,y,z,u,b,c)
+    }
+    for(let j=0;j<v.length;j+=6){
+      const x=v[j],y=v[j+1],z=v[j+2],a=v[j+3],b=v[j+4],c=v[j+5]
+      const lo=fuse?x:z,hi=fuse?a:c
+      let u=x,h=y,w=z
+      for(let l=0;l<cuts.length;l++){
+        const q=cuts[hi>lo?l:cuts.length-1-l]
+        if((q-lo)*(q-hi)>=-1e-6)continue
+        const t=(q-lo)/(hi-lo),X=x+t*(a-x),Y=y+t*(b-y),Z=z+t*(c-z)
+        append(u,h,w,X,Y,Z)
+        u=X;h=Y;w=Z
+      }
+      append(u,h,w,a,b,c)
+    }
+    for(const [g,buf] of buckets)add(g,{pts:new Float32Array(buf),name,gold},false)
+  }
+  const [fuselage,cowl,...rest]=shells
+  const row=26,step=fuselage.steps*3
+  add(cabin,{...fuselage,rows:row+1,points:fuselage.points.slice(0,(row+1)*step)},true)
+  add(boom,{...fuselage,rows:fuselage.rows-row,points:fuselage.points.slice(row*step)},true)
+  cowlMesh(cowl)
+  // Bind the course's wire engine only when damage opens the cowling.
+  if(exposed&&globalThis.SkyhawkMotor){
+    add(engine,{name:'motor',pts:Float32Array.from(globalThis.SkyhawkMotor,n=>n*.001),gold:false},false)
+  }
+  rest.forEach((m,j)=>{
+    if(j===4){add(fin,{...m},true);return}
+    if(j<4&&j%2===1){add(wings[j<2?1:0][0],{...m},true);return}
+    const pieces=new Map()
+    const n=m.indices?m.indices.length:m.points.length/3
+    for(let i=0;i<n;i+=3){
+      const a=m.indices?m.indices[i]:i,b=m.indices?m.indices[i+1]:i+1,c=m.indices?m.indices[i+2]:i+2
+      const z=(m.points[3*a+2]+m.points[3*b+2]+m.points[3*c+2])/3000
+      const g=j<4?wingAt(z):stabs[z<0?0:1]
+      let chunk=pieces.get(g)
+      if(!chunk){chunk={map:new Map(),points:[],indices:[]};pieces.set(g,chunk)}
+      for(const idx of [a,b,c]){
+        if(!chunk.map.has(idx)){
+          chunk.map.set(idx,chunk.points.length/3)
+          chunk.points.push(m.points[3*idx],m.points[3*idx+1],m.points[3*idx+2])
+        }
+        chunk.indices.push(chunk.map.get(idx))
+      }
+    }
+    for(const [g,m] of pieces)add(g,{points:m.points,indices:m.indices},true)
+  })
+  return {all,meshes,parts}
+}
+// Preserve the cross section of a slender lift strut. Averaging the twists
+// of three tiny end fittings used to make the rod appear to stretch. Use
+// the actual separation of the two fittings, and the roll of the lower one.
+function strutFrame(g,pos,vertices){
+  const foot=g.rings[0],end=g.rings[2]
+  const A=new Float64Array(3),B=A.slice(),u=A.slice(),v=A.slice(),w=A.slice()
+  function axes(){
+    for(let d=0;d<3;d++)w[d]=B[d]-A[d]
+    const length=Math.hypot(...w)
+    if(length<1e-5)return 0
+    for(let d=0;d<3;d++)w[d]/=length
+    v[0]=w[1]*u[2]-w[2]*u[1];v[1]=w[2]*u[0]-w[0]*u[2];v[2]=w[0]*u[1]-w[1]*u[0]
+    const len=Math.hypot(...v)
+    if(len<1e-6)return 0
+    for(let d=0;d<3;d++)v[d]/=len
+    u[0]=v[1]*w[2]-v[2]*w[1];u[1]=v[2]*w[0]-v[0]*w[2];u[2]=v[0]*w[1]-v[1]*w[0]
+    return length
+  }
+  A.set([foot.u,foot.v,foot.w]);B.set([end.u,end.v,end.w]);u[0]=1
+  const length=axes()
+  const local=g.nodes.map(i=>{
+    const p=vertices[i]
+    const dot=a=>(p.x-A[0])*a[0]+(p.y-A[1])*a[1]+(p.z-A[2])*a[2]
+    return [dot(u),dot(v),dot(w)]
+  })
+  return ()=>{
+    for(let d=0;d<3;d++){
+      A[d]=B[d]=u[d]=0
+      for(let k=0;k<4;k++){
+        const a=pos[3*foot.ids[k]+d]
+        A[d]+=a*.25;B[d]+=pos[3*end.ids[k]+d]*.25
+        u[d]+=k&1?a:-a
+      }
+    }
+    const span=axes()
+    if(!span)return
+    const s=clamp(span/length,.94,1.025)
+    for(let j=0;j<g.nodes.length;j++){
+      const [a,b,c]=local[j]
+      for(let d=0;d<3;d++)pos[g.nodes[j]*3+d]=A[d]+a*u[d]+b*v[d]+s*c*w[d]
+    }
+  }
+}
 
-  // Plastic deformation at the failure points. A load from the solver
-  // drives both the wire and the corresponding hidden-surface mask.
-  function buckle(part,event,p){
-    const pts=part.pts||part.points,unit=part.pts?1:.001
-    const delta=new Float32Array(pts.length),key=part.body
-    const severity=event.kind==='breakup'?1:.74
-    const phase=p.yaw*.33+p.bank*.14+p.pitch*.2
-    for(let n=0;n<pts.length;n+=3){
-      const x=pts[n]*unit,y=pts[n+1]*unit,z=pts[n+2]*unit
-      const ripple=Math.sin(3.5*y+2.4*z+phase)*.21+Math.cos(3*z-2*y)*.12
-      const side=key==='wingL'||z<0?-1:1
-      let dx=0,dy=0,dz=0
-      if(key==='prop'){
-        const r=Math.hypot(y-4.12,z)
-        const d=Math.max(0,r-.95)**1.55
-        dx=-d*(.44+.12*side)
-        dy=-(y-4.12)*.096*d;dz=-z*.096*d
-      }else if(key==='engine' || (part.name==='cowling' && event.kind==='nose')){
-        const crumple=clamp((x-4.8)/3.6,0,1)
-        dx=(-1.7+ripple*2)*crumple
-        dy=crumple*(.52+ripple);dz=crumple*(event.side*.39+ripple)
-      }else if(key.startsWith('wing')){
-        const tip=clamp((Math.abs(z)-13.7)/4.35,0,1)
-        const edge=clamp((3.8-Math.abs(z))/2.6,0,1)
-        const hit=event.side===(key==='wingL'?-1:1)?1:.25
-        // Buckle at the spar and crease near the tip instead of curving
-        // the entire wing uniformly.
-        const kink=Math.max(0,1-Math.abs(Math.abs(z)-13.7)/1.65)
-        dx=(-1.44*tip+.49*kink)*hit+edge*ripple
-        dy=((2.44+.79*Math.cos(phase+x))*tip-.56*kink)*hit+edge*(ripple-.82)
-        dz=side*(edge*(.93+ripple*1.65)-1.76*tip*hit)
-      }else if(key.startsWith('brace')){
-        dx=-1.12*Math.sin(Math.PI*clamp((y-2.4)/4.3,0,1))
-      }else if(key.startsWith('gear')){
-        const root=clamp((y-.48)/1.86,0,1)
-        dx=.65*root;dy=-.84*root;dz=.32*root*side
-      }else if(key==='cabin'||key==='tail'){
-        const tear=event.kind==='breakup'||event.kind==='tail'
-        if(tear){
-          const edge=Math.max(0,1-Math.abs(x+6.498)/2.8)
-          dx=edge*(key==='tail'?-1:1)*(.34+ripple*2.3)
-          dy=edge*(-.44+ripple);dz=-z*edge*.17
-        }
-        if(event.kind==='breakup'){
-          const crush=clamp((x-1.9)/3,0,1)
-          dx+=crush*(-1.18+ripple);dy+=crush*(3.9-y)*.32
-          dz+=crush*(.47*event.side+ripple)
-        }
-      }
-      delta[n]=dx*severity;delta[n+1]=dy*severity;delta[n+2]=dz*severity
-    }
-    part.buckle=delta
+// Wheel pants and tires rotate with the hub. Blending them between the
+// hub and the collapsing gear leg used to pull the rims into ovals.
+// Use both wheel rings for a local orientation and leave the top of the
+// leg attached to its independent mount.
+function wheelFrames(net,pos){
+  const x=new Float64Array(3),y=x.slice(),z=x.slice(),center=x.slice()
+  function cross(a,b,c){
+    c[0]=a[1]*b[2]-a[2]*b[1];c[1]=a[2]*b[0]-a[0]*b[2];c[2]=a[0]*b[1]-a[1]*b[0]
   }
-  // Use actual wire vertices on both sides of a failed mount. Stretched
-  // edges part as the gap opens, leaving short bent ends on the panels.
-  function tornEdges(bodies,breaks){
-    function nearest(key,anchor){
-      let closest=Infinity,point
-      for(const {pts,buckle} of bodies.get(key).group){
-        for(let i=0;i<pts.length;i+=3){
-          const x=pts[i]-anchor.x,y=pts[i+1]-anchor.y,z=pts[i+2]-anchor.z
-          const d=x*x+y*y+z*z
-          if(d<closest){
-            closest=d
-            point={m:bodies.get(key).m,raw:pts.subarray(i,i+3),d:buckle.subarray(i,i+3)}
-          }
+  function unit(v){
+    const s=Math.hypot(v[0],v[1],v[2])
+    if(s<1e-6)return false
+    for(let i=0;i<3;i++)v[i]/=s
+    return true
+  }
+  return ()=>{
+    for(const gear of net.gear){
+      const hub=gear.rings[0]
+      x.fill(0);z.fill(0);center.fill(0)
+      for(let r=0;r<=1;r++)for(let k=0;k<4;k++){
+        const j=gear.rings[r].ids[k]*3
+        for(let d=0;d<3;d++){
+          const a=pos[j+d]
+          if(!r)center[d]+=a*.25
+          x[d]+=k&1?a:-a
+          z[d]+=k&2?a:-a
         }
       }
-      return point
-    }
-    function vertex({m,raw,d}){
-      const x=raw[0]+d[0]*m[12],y=raw[1]+d[1]*m[12],z=raw[2]+d[2]*m[12]
-      return [m[0]*x+m[1]*y+m[2]*z+m[9],m[3]*x+m[4]*y+m[5]*z+m[10],m[6]*x+m[7]*y+m[8]*z+m[11]]
-    }
-    const torn=breaks.filter(e=>e.a==='tail'||e.a==='engine'||e.a.startsWith('wing'))
-      .map(({a,b,time,anchor})=>({ends:[nearest(a,anchor),nearest(b,anchor)],time}))
-    return function draw(c,t,scale,project,ground){
-      const q=[]
-      function stroke(x,y,z,move){
-        project(x,Math.max(y,ground(x,z)),z,q,0)
-        if(move)c.moveTo(q[0],q[1])
-        else c.lineTo(q[0],q[1])
+      cross(z,x,y)
+      if(!unit(x)||!unit(y))continue
+      cross(x,y,z)
+      for(let r=0;r<=1;r++)for(const i of gear.rings[r].ids){
+        const v=net.vertices[i],X=v.x-hub.u,Y=v.y-hub.w,Z=v.z-hub.v
+        for(let d=0;d<3;d++)pos[3*i+d]=center[d]+X*x[d]+Y*y[d]+Z*z[d]
       }
-      c.beginPath()
-      for(const {ends,time} of torn){
-        if(time>=t)continue
-        const points=ends.map(vertex)
-        const gap=Math.hypot(points[0][0]-points[1][0],points[0][1]-points[1][1],points[0][2]-points[1][2])
-        for(let i=0;i<2;i++){
-          const [x,y,z]=points[i]
-          if(x*x+y*y+z*z>60*60)continue
-          const len=Math.min(gap*.7,(t-time)*12,1)
-          const m=ends[i].m
-          for(let j=0;j<3;j++){
-            const k=(1.7+j*5.1+time*73+i)*1.31
-            const u=.55*Math.sin(k),v=.45*Math.sin(k*4),w=.55*Math.cos(k)
-            const drag=.48/Math.max(1,gap)
-            const dx=len*(m[0]*u+m[1]*v+m[2]*w+drag*(points[1-i][0]-x))
-            const dy=len*(m[3]*u+m[4]*v+m[5]*w+drag*(points[1-i][1]-y))
-            const dz=len*(m[6]*u+m[7]*v+m[8]*w+drag*(points[1-i][2]-z))
-            stroke(x,y,z,true)
-            stroke(x+dx*.44,y+dy*.35+len*.18,z+dz*.39,false)
-            stroke(x+dx,y+dy-len*.18,z+dz,false)
-          }
-        }
-      }
-      c.strokeStyle='#c5daf1a3';c.lineWidth=.95/scale;c.stroke()
     }
   }
-  function prepare(f,p,event,wires,shells){
-    const {parts,meshes}=split(event,wires,shells)
-    const geometry=[...parts,...meshes]
-    // Start contact with the same folded tip as the last airborne frame.
-    // The shell is shared across flights, so deform a private copy.
-    if(f.lightningHit)for(const part of geometry){
-      if(!part.body.startsWith('wing'))continue
-      const pts=part.pts || (part.points=part.points.slice())
-      const unit=part.pts?1:.001
-      for(let i=0;i<pts.length;i+=3){
-        const drop=wingDrop(f.lightningHit,p.time,pts[i]*unit,pts[i+2]*unit)/unit
-        pts[i+1]-=drop
-        pts[i+2]-=Math.sign(pts[i+2])*.21*drop
+}
+
+function prepare(f,p,event,wires,shells,baked){
+  const net=solver.build(p,f.lightningHit,f.departure)
+  const data=baked||solver.simulate(net,f,p,event)
+  const {frames,hz,P,track,follow,failure,marks,bursts,events,report,chips}=data
+  const height=data.height||solver.terrain(f,p)
+  const exposeAt=events.find(e=>e.kind==='tear'&&/cowl|Firewall/.test(e.part))?.time??Infinity
+  const geo=skin(net,wires,shells,Number.isFinite(exposeAt))
+  const pos=new Float32Array(P)
+  let camera,dx,dy,dz
+  const ground=(x,z)=>height(x+dx,z+dz)-dy
+  const {vertices,groups}=net
+  const fittings=[wheelFrames(net,pos),...net.struts.map(g=>strutFrame(g,pos,vertices))]
+  for(const part of geo.all){
+    const {ids,weights}=part
+    part.project=(x,y,z,out,i)=>{
+      const end=i/3*8+8
+      let X=0,Y=0,Z=0
+      for(let t=end-8;t<end;t++){
+        const j=ids[t],s=weights[t]
+        X+=s*pos[j];Y+=s*pos[j+1];Z+=s*pos[j+2]
       }
+      // On the steep shelf the nodes already follow the rock face. Lifting
+      // wire vertices independently stretches the wheels and wing panels.
+      camera(X,f.departure?Y:Math.max(ground(X,Z),Y),Z,out,i)
     }
-    for(const part of geometry)buckle(part,event,p)
-    const {bodies,hz,frames,follow,marks,bursts,breaks}=solver.simulate(f,p,event,parts)
-    let camera,forward,lateral,base
-    for(const body of bodies.values())body.m=new Float64Array(13)
-    const drawEdges=tornEdges(bodies,breaks)
-    for(const part of geometry){
-      const {m}=bodies.get(part.body),d=part.buckle
-      part.project=(x,y,z,out,i)=>{
-        x+=d[i]*m[12];y+=d[i+1]*m[12];z+=d[i+2]*m[12]
-        camera(m[0]*x+m[1]*y+m[2]*z+m[9],
-          m[3]*x+m[4]*y+m[5]*z+m[10],m[6]*x+m[7]*y+m[8]*z+m[11],out,i)
-      }
+  }
+  function frame(t,project){
+    camera=project
+    const a=clamp(t*hz,0,frames),n=Math.min(frames-1,Math.floor(a)),mix=a-n
+    for(let k=0,j=n*P;k<P;k++,j++)pos[k]=(track[j]+(track[j+P]-track[j])*mix)/256
+    for(const align of fittings)align()
+    const shift=i=>follow[n*3+i]+(follow[n*3+i+3]-follow[n*3+i])*mix
+    dx=shift(0);dy=shift(1);dz=shift(2)
+    for(const g of groups){
+      const i=g.nodes[0]*3
+      g.hide=pos[i]**2+pos[i+2]**2>64*64
     }
-    function frame(time,project){
-      camera=project
-      const index=clamp(time*hz,0,frames),n=Math.min(frames-1,Math.floor(index))
-      const k=index-n
-      for(const {m,track} of bodies.values()){
-        for(let j=0;j<13;j++){
-          const a=13*n+j
-          m[j]=track[a]+(track[a+13]-track[a])*k
-        }
-      }
-      // Geometry beyond the tracked scene can cross the camera plane.
-      for(const part of geometry){
-        const {m}=bodies.get(part.body)
-        part.culled=m[9]*m[9]+m[10]*m[10]+m[11]*m[11]>65*65
-      }
-      const shift=i=>follow[3*n+i]*(1-k)+follow[3*n+3+i]*k
-      forward=shift(0);base=shift(1);lateral=shift(2)
-      return {...p,s:p.s+forward,x:p.x+lateral,
-        h:p.h+base+surfaceHeight(f.env,p.s)-surfaceHeight(f.env,p.s+forward)}
-    }
-    const ground=(x,z)=>surfaceHeight(f.env,p.s+forward+x)-surfaceHeight(f.env,p.s)-p.h-base+
-      (f.env.cliff?downslope(p.s+forward+x,p.x+lateral+z):0)
-    function shadows(c,t,scale){
-      const pos=[]
-      // Scuff segments exist only where a sliding contact carried load.
+    for(const a of geo.all)a.culled=a.g.hide||a.name==='motor'&&t<exposeAt
+    return {...p,s:p.s+dx,h:p.h+dy+surfaceHeight(f.env,p.s)-surfaceHeight(f.env,p.s+dx),x:p.x+dz}
+  }
+  const a=[],b=[]
+  function shadows(c,t,scale){
+    c.save()
+    for(let pen=0;pen<2;pen++){
       c.beginPath()
-      for(const {from,to,time} of marks){
-        if(time>t)break
-        if(Math.abs(to.x-forward)>52 || Math.abs(to.z-lateral)>45)continue
-        camera(from.x-forward,ground(from.x-forward,from.z-lateral),from.z-lateral,pos,0)
-        c.moveTo(pos[0],pos[1])
-        camera(to.x-forward,ground(to.x-forward,to.z-lateral),to.z-lateral,pos,0)
-        c.lineTo(pos[0],pos[1])
+      for(const m of marks){
+        if(m.time>t)break
+        if(+m.tire!==pen||Math.abs(m.x-dx)>50||Math.abs(m.z-dz)>50)continue
+        camera(m.a-dx,height(m.a,m.b)-dy,m.b-dz,a,0);camera(m.x-dx,height(m.x,m.z)-dy,m.z-dz,b,0)
+        c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1])
       }
-      c.strokeStyle='#040b1580';c.lineWidth=.21+1/scale;c.stroke()
-      c.fillStyle='#03091660';c.beginPath()
-      for(const {m,feet} of bodies.values()){
-        for(const [cx,cy,cz,rx,rz] of feet){
-          const x=m[0]*cx+m[1]*cy+m[2]*cz+m[9],z=m[6]*cx+m[7]*cy+m[8]*cz+m[11]
-          if(x*x+z*z>60*60)continue
-          for(let j=0;j<16;j++){
-            const a=j*Math.PI/8,u=rx*Math.cos(a),v=rz*Math.sin(a)
-            const X=x+m[0]*u+m[2]*v,Z=z+m[6]*u+m[8]*v
-            camera(X,ground(X,Z),Z,pos,0)
-            if(j)c.lineTo(pos[0],pos[1])
-            else c.moveTo(pos[0],pos[1])
-          }
-          c.closePath()
-        }
-      }
-      c.fill()
+      c.strokeStyle=pen?'#050d1a80':'#060d1b56';c.lineWidth=(pen?.16:.085)+.5/scale;c.stroke()
     }
-    function sparks(c,t,scale){
-      drawEdges(c,t,scale,camera,ground)
-      const a=[],b=[]
-      c.lineWidth=1.3/scale
-      for(const {time,point,v,load} of bursts){
-        const age=t-time
-        if(age<0 || age>.57 || Math.abs(point.x-forward)>50 || Math.abs(point.z-lateral)>40)continue
-        for(let j=0;j<Math.min(18,4+load);j++){
-          const launch=2+(j*7+time*47)%8
-          const dx=v.x*(.3+.53*Math.abs(Math.sin(31*time+j))),dz=v.z+Math.cos(j*3.7+time)*10
-          if(age>launch/16.1)continue
-          function spark(s,out){
-            camera(point.x-forward+dx*s,point.y-base+s*(launch-16.1*s),point.z-lateral+dz*s,out,0)
-          }
-          spark(age,a);spark(Math.max(0,age-.021),b)
-          c.globalAlpha=1-age*16.1/launch
-          c.strokeStyle=j%3?'#ffc254':'#fff4c8'
+    // Low-cost projected contact shadows, one polygon per station pair.
+    c.fillStyle='#030915'
+    for(const g of groups){
+      if(g.hide)continue
+      for(let r=1;r<g.rings.length;r++){
+        const first=g.rings[r-1].ids,second=g.rings[r].ids,edge=g.axis===0?2:1
+        c.beginPath()
+        let alt=0
+        for(let i=0;i<4;i++){
+          const id=(i<2?first:second)[i===1||i===2?edge:0]*3
+          const x=pos[id],y=pos[id+1],z=pos[id+2]
+          const floor=ground(x,z)
+          alt+=Math.max(0,y-floor)
+          camera(x,floor,z,a,0)
+          if(!i)c.moveTo(a[0],a[1]);else c.lineTo(a[0],a[1])
+        }
+        c.closePath();c.globalAlpha=.35/(1+alt*.11);c.fill()
+      }
+    }
+    c.restore()
+  }
+  function sparks(c,t,scale){
+    c.save()
+    // Leave the exposed ends on their own panels after a broken fastening.
+    c.beginPath()
+    for(const joint of net.joints)for(const link of joint.links){
+      if(t<failure[link.index])continue
+      for(const i of [link.i,link.j]){
+        const k=i*3,v=vertices[i],g=groups[v.owner]
+        if(g.hide)continue
+        const other=g.nodes[(g.nodes.indexOf(i)+5)%g.nodes.length]*3
+        const x=pos[k],y=pos[k+1],z=pos[k+2],s=.07+.066*(i%3)
+        camera(x,y,z,a,0);c.moveTo(a[0],a[1])
+        camera(x+(x-pos[other])*s,Math.max(ground(x,z),y+(y-pos[other+1])*s+.13*Math.sin(i)),z+(z-pos[other+2])*s,b,0)
+        c.lineTo(b[0],b[1])
+      }
+    }
+    c.lineWidth=1.1/scale;c.strokeStyle='#c4d9f2cc';c.stroke()
+    if(chips.length){
+      c.beginPath()
+      for(const m of chips){
+        const age=t-m.time
+        if(age<0)break
+        const h=Math.max(0,m.y-height(m.x,m.z)),fall=(m.vy+Math.sqrt(m.vy*m.vy+64.348*h))/32.174
+        const free=Math.min(age,fall),slide=Math.max(0,age-fall)
+        const travel=(1-Math.exp(-.59*free))/.59+Math.exp(-.59*free)*(1-Math.exp(-4*slide))/4
+        const x=m.x-dx+m.vx*travel,z=m.z-dz+m.vz*travel
+        if(Math.abs(x)>65||Math.abs(z)>65)continue
+        const floor=ground(x,z)
+        const y=Math.max(floor+.018,m.y-dy+free*(m.vy-16.087*free))
+        const a0=m.theta+m.spin*travel,X=m.len*Math.cos(a0),Z=m.len*Math.sin(a0)
+        const J=Math.sin(a0*.56)*m.len*Math.min(1,Math.max(0,y-floor))
+        camera(x,y,z,a,0)
+        camera(x+X,Math.max(floor, y+J),z+Z,b,0)
+        c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1])
+        camera(x+.39*X-.42*Z,Math.max(floor,y-.3*J),z+.39*Z+.42*X,b,0)
+        c.lineTo(b[0],b[1]);c.lineTo(a[0],a[1])
+      }
+      c.lineWidth=.83/scale;c.strokeStyle='#b7d0ebbd';c.stroke()
+    }
+    for(const m of bursts){
+      const age=t-m.time
+      if(age<0)break
+      if(age>.64||Math.abs(m.x-dx)>55)continue
+      const dust=m.kind==='tire',wood=m.kind==='wood',metal=m.kind==='metal'
+      const count=dust?4:wood?19:Math.min(13,3+m.energy*.62)
+      for(let i=0;i<count;i++){
+        const seed=18.1*i+170*m.time,rand=.5+.5*Math.cos(seed*7.23)
+        const vx=m.vx*(.18+.64*rand),vz=m.vz*.63+Math.sin(seed)*(wood?19:9)
+        const x=m.x-dx+vx*age,z=m.z-dz+vz*age
+        const vy=1+rand*(wood?13:7),y=m.y-dy+age*(vy-16.1*age)
+        if(dust){
+          camera(x,ground(x,z)+age*vy*.53,z,a,0)
+          c.globalAlpha=.073*sat(1-age/.47);c.fillStyle='#c0cfdf'
+          c.beginPath();c.ellipse(a[0],a[1],.31+age*1.7,.13+age*(1.2+rand),0,0,2*Math.PI);c.fill()
+        }else{
+          if(y<ground(x,z))continue
+          const d=Math.min(age,wood||metal?.008:.017)
+          camera(x,y,z,a,0);camera(x-vx*d,y-(vy-32*age)*d,z-vz*d,b,0)
+          c.globalAlpha=sat(1-age/(wood?.64:.45))
+          c.strokeStyle=wood?'#b2c9b3':metal?'#d4e7f9':i%4?'#ffb943':'#fff1bf'
+          c.lineWidth=(wood||metal?1.54:1.08)/scale
           c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()
         }
       }
-      c.globalAlpha=1
     }
-    return {parts,meshes,frame,shadows,sparks,breaks}
+    c.globalAlpha=1
+    c.restore()
   }
-  return {assess,prepare}
+  return {parts:geo.parts,meshes:geo.meshes,frame,shadows,sparks,report,events}
+}
+// Only failed landings start a solver. Run it while the normal flight
+// lead-in is playing. Reuse the solver on this thread if workers are blocked.
+const script=typeof document==='undefined'?null:document.currentScript?.src
+function bake(f,pose,event,ready){
+  let worker,timeout,done=false
+  function cancel(){
+    done=true
+    clearTimeout(timeout)
+    worker?.terminate()
+  }
+  function finish(data){
+    if(done)return
+    cancel()
+    ready(data)
+  }
+  try{
+    const url=new URL(script)
+    url.pathname=url.pathname.replace(/damage\.js$/,'impact-worker.js')
+    worker=new Worker(url)
+    worker.onmessage=e=>finish(e.data)
+    worker.onmessageerror=()=>finish()
+    worker.onerror=e=>{e.preventDefault();finish()}
+    timeout=setTimeout(()=>finish(),8000)
+    // Keep distant scenery out of the structured clone. Preserve object
+    // identity between the struck tree and its entry in the nearby list.
+    const env={...f.env,trees:solver.nearbyTrees(f,pose)}
+    worker.postMessage({f:{...f,env,brushLog:undefined},pose,event})
+  }catch{
+    clearTimeout(timeout)
+    timeout=setTimeout(()=>finish(),0)
+  }
+  return cancel
+}
+return {assess,prepare,bake}
 })()
 if(typeof module!=='undefined')module.exports=LandingDamage

@@ -395,12 +395,24 @@
     return {s:f.s+ahead*Math.cos(yaw)-gear[key]*Math.sin(yaw),
       x:f.x+ahead*Math.sin(yaw)+gear[key]*Math.cos(yaw)*Math.cos(f.bank*RAD)}
   }
-  function heights(f) {
-    const drop=4.1*Math.sin(f.bank*RAD)
+  // The tread straddles the broken lip before it loses the last bit of
+  // support. Project each wheel separately, including bank and yaw.
+  const tireRadius=.68, tread=.48
+  function support(env,s,x){
+    if(!env.cliff || x<7 || s<0 || s>env.length)return 1
+    return smooth(.5+(rim(s)-x)/tread)
+  }
+  function heights(f,footprint) {
+    const drop=gear.right*Math.sin(f.bank*RAD)
     const dh={left:drop,right:-drop,nose:wheelbase*Math.sin(gearPitch(f))}
     if(f.env.grass && (f.contact || f.h<5))for(const key of Object.keys(gear)){
       const {s,x}=tire(f,key)
-      dh[key]-=relief(f.env,s,x)
+      const contact=support(f.env,s,x)
+      if(footprint)footprint[key]=contact
+      // No phantom touchdown on empty air. Once the aircraft tips, the
+      // replay resolves the actual rock face and every part of the gear.
+      if(!contact)dh[key]=Infinity
+      else dh[key]-=relief(f.env,s,x)
     }
     return dh
   }
@@ -417,7 +429,10 @@
       ? wheelbase*Math.cos(gearPitch(f))*f.pitchRate*RAD
       : -gear[key]*Math.cos(f.bank*RAD)*f.rollRate*RAD
   }
-  const firstHeight=f=>-Math.min(...Object.values(heights(f)))
+  function firstHeight(f){
+    const low=Math.min(...Object.values(heights(f)))
+    return Number.isFinite(low)?-low:0
+  }
   const clearance=f=>Math.max(0,(f.contact?f.axle:f.h)-firstHeight(f))
   // Test the low wingtip and tail against the runway using the wireframe's
   // dimensions in feet from the mains. Rolling onto one tire lifts the axle.
@@ -487,21 +502,66 @@
     f.ended = true
     f.reason = reason
   }
-  // Continue in the replay solver once the right wheel loses support.
-  // No fictitious wheel contact on the empty side of the landing strip.
+  function offStrip(f){
+    const margin=f.env.width/2-gear.right
+    return f.x< -margin || (!f.env.cliff && f.x>margin)
+  }
+  // The mains can span a washout. Let the flight solver carry the load on
+  // the remaining tires and keep the controls live. Hand off to the full
+  // terrain solver when the hub falls below the lip or the center passes it.
   function overEdge(f){
     if(!f.env.cliff || f.s<0 || f.s>f.env.length)return false
     const wheel=tire(f,'right')
-    // Match the rollout's outside-main boundary, even while the
-    // airplane is banked and its projected track is slightly narrower.
-    if(Math.max(f.x+gear.right,wheel.x)<=rim(wheel.s))return false
+    const axle=f.contact?f.axle:f.h
+    const hub=axle-gear.right*Math.sin(f.bank*RAD)+tireRadius
+    if(f.x<=rim(f.s) && (support(f.env,wheel.s,wheel.x)>0 || hub>0))return false
     f.departure={s:f.s,x:f.x,time:f.time}
     missed(f,'Over the edge')
     return true
   }
   // Sweep the span and fuselage through the tapered crowns. Work in
   // runway feet from the main axle, using the same attitude as the replay.
-  function obstacleStrike(f) {
+  // A broad contact with flexible foliage slows the
+  // caught side and induces roll and yaw. Keep the controls live. Limit
+  // the load to the deepest branch per side so dense trees can't apply it
+  // hundreds of times in a single step.
+  function brush(f,hit,dt) {
+    const {side,depth,span,part}=hit
+    const reach=clamp(Math.abs(span)/18,0,1)
+    const q=clamp(f.speed / (63*KNOT),0,1.65)
+    const impulse=(.85+43*depth*depth)*q*q*dt
+    const loss=Math.min(f.speed*.9,impulse)
+    const ratio=loss/Math.max(1,f.speed)
+    f.speed-=loss
+    if(!f.contact){
+      // Branch drag is predominantly horizontal. Preserve the vertical
+      // velocity of the aeroplane through a brief grazing pass.
+      const vertical=f.vz-f.wind.up
+      f.speed=Math.max(f.speed,Math.abs(vertical)+.01)
+      f.gamma=Math.asin(vertical/f.speed)
+      f.rollRate+=side*loss*(.55+4.2*reach)
+      f.track+=side*ratio*6*reach
+    }else f.sideSpeed+=side*loss*.12*reach
+    f.yaw+=side*loss*1.25*reach
+    const log=f.brushLog??=[]
+    let rec=log.at(-1)
+    if(!rec||rec.tree!==hit.tree||rec.part!==part||f.time>rec.last+.05){
+      rec={...hit,time:f.time,last:f.time,loss:0}
+      if(log.length>=48)log.shift()
+      log.push(rec)
+    }
+    rec.last=f.time
+    if(depth>rec.depth)Object.assign(rec,hit)
+    rec.loss+=loss
+    f.brushLoss=(f.brushLoss||0)+loss
+  }
+  function treeProfile(tree,y) {
+    const h=y/tree.h
+    const wood=h>.935?0:clamp(.093*tree.r,.32,.82)*(1-.72*clamp(h,0,1))
+    const crown=tree.r*clamp((1-h)/.83,0,1)*clamp((h-.115)/.055,0,1)
+    return {wood,crown}
+  }
+  function obstacleStrike(f,dt) {
     const trees=f.env.trees, axle=f.contact?f.axle:f.h
     if(!trees || (axle>94 && !(f.env.wall && f.x< -16)))return false
     const roll=f.bank*RAD, pitch=gearPitch(f), yaw=f.yaw*RAD
@@ -522,6 +582,7 @@
     }
     // Find the closest point on each projected segment. Include the chord
     // and trunk, so a fast glancing pass cannot slip between sample points.
+    let leftBrush,rightBrush
     function segment(tree,along,y,z,dx,dz,r,part,dy=0){
       const up=y*cb-z*sb, right=y*sb+z*cb
       const dUp=dy*cb-dz*sb
@@ -530,9 +591,26 @@
       const a=dFore*cy-dRight*sy, b=dFore*sy+dRight*cy
       const t=dx||dz?clamp((a*ds+b*lateral)/(a*a+b*b),0,1):0
       const height=axle+(along+dx*t)*sp+(up+dUp*t)*cp
-      const radius=r+Math.max(.55,tree.r*clamp((1-height/tree.h)/.83,0,1))
-      if(height>tree.h+r || (ds-a*t)**2+(lateral-b*t)**2>radius*radius)return false
       const side=(z+dz*t || tree.x-f.x)<0?-1:1
+      if(height>tree.h+.15)return false
+      const {wood,crown}=treeProfile(tree,height)
+      // Only the chord extends forward of a wingtip. A circle with that
+      // radius at the ends used to add almost 1½ feet of invisible span.
+      const x=ds-a*t,zOff=lateral-b*t
+      const edge=part==='wing'||part==='tail'
+      const foreOffset=x*cy+zOff*sy, cross=zOff*cy-x*sy
+      const chord=part==='wing'?2.22-.5*clamp((Math.abs(z+dz*t)-9.5)/8.54,0,1):1.42
+      const d=edge?Math.hypot(Math.max(0,Math.abs(foreOffset)-chord),cross)-.055:Math.hypot(x,zOff)-r
+      // A glancing scrape along bark is still a tug. Require overlap
+      // into the solid core to hand flight control to the crash solver.
+      if(!wood || d>wood*.82){
+        if(crown<=0||d>=crown)return false
+        const depth=clamp((crown-d)/Math.max(.3,crown),0,1)
+        const hit={tree,side,part,span:z+dz*t,along:along+dx*t,y:y+dy*t,depth,height}
+        if(side<0){if(!leftBrush||leftBrush.depth<depth)leftBrush=hit}
+        else if(!rightBrush||rightBrush.depth<depth)rightBrush=hit
+        return false
+      }
       f.treeHit={tree,side,part,along:along+dx*t,span:z+dz*t,y:y+dy*t}
       missed(f,'Tree strike')
       return true
@@ -561,6 +639,8 @@
         }
       }
     }
+    if(leftBrush)brush(f,leftBrush,dt)
+    if(rightBrush)brush(f,rightBrush,dt)
     return false
   }
   function wheelEvent(f,key,sink) {
@@ -586,10 +666,14 @@
     f.rollTime+=dt
     f.wind=wind(f.start,f.s,f.time,0,f.env,f.x)
 
-    const dh=heights(f), loads={}
+    const patch=f.env.cliff?{}:null,dh=heights(f,patch), loads={}
     let total=0
     for(const key of Object.keys(gear)){
       const leg=f.wheels[key], nose=key==='nose'
+      if(patch?.[key]===0){
+        leg.down=false;leg.flex=0;loads[key]=0
+        continue
+      }
       const compression=clamp(-f.axle-dh[key],0,.65)
       const rise=groundRise(f,key)
       const rate=f.suspensionRate+wheelRate(f,key)-rise
@@ -604,7 +688,7 @@
       // the pavement during extension. The nose strut absorbs more energy.
       const spring=(nose?130:160)*compression*(1+3*compression**2)
       const damper=(nose?9:4.2)*rate
-      loads[key]=leg.down ? Math.max(0,spring-damper)*2300/f.env.weight : 0
+      loads[key]=leg.down ? Math.max(0,spring-damper)*2300/f.env.weight*(patch?.[key]??1) : 0
       total+=loads[key]
     }
 
@@ -642,7 +726,7 @@
     f.speed=Math.max(0,f.speed-dt*(drag+.022*total+brake+G*f.env.slope))
     f.s+=dt*f.speed
     f.x+=dt*f.sideSpeed
-    if(obstacleStrike(f))return
+    if(obstacleStrike(f,dt))return
     if(overEdge(f))return
     f.rollOffset=Math.max(f.rollOffset,Math.abs(f.x))
     f.rollBank=Math.max(f.rollBank,Math.abs(f.bank))
@@ -654,7 +738,7 @@
     // tree line. Crossing the boundary can never become a successful stop.
     const beyond=f.env.grass && f.s+wheelbase>f.env.length
     if(beyond && (!f.env.night || f.speed<.5 || f.s>f.env.length+100))missed(f,'Overrun')
-    else if(!beyond && (f.s>f.env.length || Math.abs(f.x)>f.env.width/2-4.1))missed(f,'Left the runway')
+    else if(!beyond && (f.s>f.env.length || offStrip(f)))missed(f,'Left the runway')
     else if(damage)missed(f,damage)
     else if(f.settledTime>=1 && (f.env.grass ? f.speed<.5 : f.rollTime>=6)){
       if(f.env.grass)f.speed=f.sideSpeed=0
@@ -733,7 +817,7 @@
     if (f.stalled && excessive) missed(f, 'Stall at impact')
     else if (f.s < 0) missed(f, 'Short of the runway')
     else if (f.s > f.env.length) missed(f, 'Beyond the runway')
-    else if (Math.abs(f.x) > f.env.width / 2 - 4.1) missed(f, 'Off the runway')
+    else if (offStrip(f)) missed(f, 'Off the runway')
     else if (damage) missed(f, damage)
     else if (excessive) missed(f, 'Excessive impact')
     if(!f.reason || f.reason==='Excessive impact'){
@@ -833,7 +917,7 @@
     const portion=f.h<=floor && oldH>f.h?clamp((oldH-floor)/(oldH-f.h),0,1):1
     f.s += v.s * dt * portion
     f.x += v.x * dt * portion
-    if(obstacleStrike(f))return
+    if(obstacleStrike(f,dt))return
     if(damaged && strike(f,f.h)==='Wing strike')return missed(f,'Wing strike')
     if (f.h <= floor) {
       if(overEdge(f))return
@@ -872,9 +956,9 @@
     const failure=f.reason || (f.impacts.some(hit=>hit.stalled) && 'Stall at impact')
     if (failure) {
       const feedback = {
-        'Over the edge':'The right main wheel went past the edge of the shelf. Follow the stakes and line up with the worn tracks before touchdown.',
+        'Over the edge':'The airplane tipped over the broken edge of the strip. Follow the stakes and line up with the worn tracks before touchdown.',
         'Rock strike':'You hit the mountainside. Watch the left wingtip as the rock wall bends toward the strip.',
-        'Tree strike':f.treeHit?.tree.s<0?'You clipped the canopy before the clearing. Watch the treetops under the nose as you cross the last stand.':'The trees caught the airplane. Watch for drift through the entire rollout.',
+        'Tree strike':f.treeHit?.tree.s<0?'You hit a trunk before the clearing. Watch the last row of treetops on approach.':'You hit a tree trunk. Watch for drift near the edge of the strip.',
         'Pothole strike':'A wheel caught the far lip of a pothole. Look for the dark hollows and check the wheel tracks in replay.',
         'Tail strike':'The nose rose too far. Try less back pressure during the flare and rollout.',
         'Wing strike':'Too much bank at contact. Correct drift earlier and level the wings before the flare.',
@@ -1014,7 +1098,7 @@
     }
     return {pull:curve(dy,.015,dy<0),turn:curve(dx,.05)}
   }
-  const api = { indicated, kias, REST_PITCH, TRIM, CRITICAL, scenario, airports, practice, directStrike, wingDrop, daily, score, scoreLetter, surfaceHeight, firstHeight, clearance, airspeed, initial, advance, grade, demo, yoke, aero, groundEffect, path, groundVelocity, projectedStation, hardestImpact, mainSink, clamp, KNOT, runway, wheelbase, relief, wind, cliffEdge, rockLimit, rim, downslope, dt: 1 / 120 }
+  const api = { treeProfile, indicated, kias, REST_PITCH, TRIM, CRITICAL, scenario, airports, practice, directStrike, wingDrop, daily, score, scoreLetter, surfaceHeight, firstHeight, clearance, airspeed, initial, advance, grade, demo, yoke, aero, groundEffect, path, groundVelocity, projectedStation, hardestImpact, mainSink, clamp, KNOT, runway, wheelbase, relief, wind, cliffEdge, rockLimit, rim, downslope, dt: 1 / 120 }
   if (typeof module !== 'undefined') module.exports = api
   else root.Landing = api
 })(globalThis)
