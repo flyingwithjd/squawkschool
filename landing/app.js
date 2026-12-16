@@ -1,4 +1,4 @@
-import { whenUnlocked } from '../js/gate.js?v=02fee700c6'
+import { whenUnlocked } from '../js/gate.js?v=6fdb890daa'
 
 whenUnlocked(() => {
   document.getElementById('gate-style').remove()

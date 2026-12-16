@@ -678,6 +678,16 @@
           profile=next
         }
       }
+      // At wheel height the hanging concrete projects back across the
+      // road. Paint it behind the solid shelf in both lighting passes.
+      c.globalAlpha=lit?1:.48
+      for(const panel of Airfield.brokenConcrete()){
+        if(panel.start>f.s+visibility*3.5)continue
+        if(panel.end<f.s-12)break
+        for(const face of panel.faces)poly(face.points,face.color)
+      }
+      // The old right-hand lamps went down with those panels.
+      if(!lit)damagedLights(true)
       c.globalAlpha=1
       const top=projectedPolygon([...edge,...inside.reverse()])
       shape(top || [],lit?'#574e39':'#162231')
@@ -762,9 +772,13 @@
       }
       if(night){
         if(atEnd)c.restore()
-        // Keep the broken shoulder visible in spill light beyond the beam.
+        // Raised concrete and cracks sit on top of the pavement.
         if(dark)c.globalAlpha=.48
-        brokenVerge()
+        for(const face of f.env.fractures){
+          if(face.s>f.s+visibility*4)continue
+          if(face.s<f.s-30)break
+          poly(face.points,face.color)
+        }
         // Both passes use the road's own fog and headlight masks.
         if(f.env.wreck)for(const patch of f.env.wreck.trail){
           if(patch.s>=f.s-12 && (patch.start??patch.s)<f.s+visibility*4)poly(patch.points,patch.color)
@@ -789,21 +803,6 @@
       }
       c.globalAlpha=1
     }
-    // Project the same lifted slabs and gaps used by the contact solver.
-    // The headlight mask fades them in with the rest of the surface.
-    function brokenVerge(){
-      for(const panel of Airfield.brokenConcrete()){
-        if(panel.start>f.s+visibility*3.5)continue
-        if(panel.end<f.s-12)break
-        for(const face of panel.faces)poly(face.points,face.color)
-      }
-      for(const face of f.env.fractures){
-        if(face.s>f.s+visibility*4)continue
-        if(face.s<f.s-30)break
-        poly(face.points,face.color)
-      }
-    }
-
     const blockers=[]
     function wreckage(model){
       const dist=model.station-f.s
@@ -874,9 +873,10 @@
       }
       c.globalAlpha=1
     }
-    function damagedLights(){
+    function damagedLights(belowShelf){
       for(const lamp of Airfield.shelfLights){
         const {s,x,state}=lamp
+        if((lamp.head[2]<0)!==belowShelf)continue
         const [u,v,k,d]=project(...lamp.base)
         if(d<2 || d>visibility*7 || Math.abs(u)>reach+40 || v>reach+64)continue
         const fallen=state==='fallen'
@@ -1145,7 +1145,7 @@
           if(f.env.wreck)for(const site of f.env.wreck.sites)wreckage(site)
           atmosphere(c,f,eye,{focal,ca,sa,cp,sp},reduced.matches)
           glow(0,.085*focal,.26*focal,'#ecdab123','#eedebb00')
-          damagedLights()
+          damagedLights(false)
         }
         if(f.env.storm){
           if(!belowDeck)atmosphere(c,f,eye,{focal,ca,sa,cp,sp},reduced.matches)
