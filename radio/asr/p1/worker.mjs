@@ -1,9 +1,10 @@
 // Squawk School pilot speech. No scenario, transcript hints or expected answers enter this worker.
 import * as ort from './ort.wasm.bundle.min.mjs';
-import {rankWords,transcript} from './ctc.mjs?v=3';
+import {rankWords,recognition} from './ctc.mjs?v=7';
+import {speechWindow} from './signal.mjs?v=1';
 ort.env.wasm.numThreads=1;
 const files={
-  "head-v5.bin": {"size": 1333266, "sha256": "74fc7dd386dd2bdf043c495668d2c97083f9d0f21402517d09d06c3d9a42ef1b"},
+  "head-v7.bin": {"size": 2206506, "sha256": "6541a794d7ae47026c0a8fa943b8a876876f3835e473753fce3c9a371ba1cb95"},
   "pilot.bin": {"size": 51919801, "sha256": "72b99ae941eeff8d1e872a215116eccdc0928227addd3443a9264f4cd7a51401"},
   "runtime.bin": {"size": 3086571, "sha256": "23948dae70173a7697c121249f4ebd05af83025a8775d3c294108136f144553f"}
 };
@@ -11,7 +12,7 @@ const downloadSize=Object.values(files).reduce((sum,file)=>sum+file.size,0);
 let downloaded=0;
 async function unpack(file,cachedOnly,target){
   const {size,sha256}=files[file];
-  const url=new URL(file,import.meta.url).href;
+  const url=new URL(file,import.meta.url).href+(file==='head-v7.bin'?'?rev='+sha256:'');
   let cache,res;
   // Only versioned model assets enter this cache. Recognition never writes audio.
   try{cache=await caches.open("sqs-pilot-p1");res=await cache.match(url)}catch{}
@@ -121,49 +122,55 @@ async function init(cachedOnly){
     return row;
   });
   ort.env.wasm.wasmBinary=await unpack('runtime.bin',cachedOnly);
-  const modelSize=68603791;
+  const modelSize=69516655;
   const bytes=new Uint8Array(modelSize);
   await unpack('pilot.bin',cachedOnly,bytes.subarray(0,68446507));
 
   // The vocabulary and the corresponding classifier share one verified
   // digest and cache key. The wider vocabulary changes the ONNX graph
   // length in its header. Everything between the header and head is P1.
-  const patch=await unpack('head-v5.bin',false);
+  const patch=await unpack('head-v7.bin',false);
   const headerSize=32, headOffset=67207444;
   const headerStart=4+new DataView(patch.buffer).getUint32(0,true);
   if(patch.length-headerStart-headerSize!==modelSize-headOffset)throw Error('Model mismatch');
   ({words,context}=JSON.parse(new TextDecoder().decode(patch.subarray(4,headerStart))));
-  if(words.length!==392 || words[0]!=='' ||
+  if(words.length!==1280 || words[0]!=='' ||
      context.ids.length!==words.length || context.protected.length!==words.length){
     throw Error('Vocabulary mismatch');
+  }
+  // A multiplier or decimal separator can change the value even if all
+  // spoken digits agree. Protect those words in timing disputes too.
+  for(const word of ['hundred','thousand','point','decimal','correction','crossing','holding','wait','takeoff','landing']){
+    const id=words.indexOf(word);
+    if(id>0)context.protected[id]=true;
   }
   bytes.set(patch.subarray(headerStart,headerStart+headerSize));
   bytes.set(patch.subarray(headerStart+headerSize),headOffset);
   engine=await ort.InferenceSession.create(bytes,{executionProviders:['wasm'],graphOptimizationLevel:'all'});
 }
 async function decode(pcm){
-  if(!(pcm instanceof Float32Array)||pcm.length>30*16000)throw Error('Duration');
-  const empty={text:'',confidence:0};
-  // Do not turn silence, mic clicks or a tiny fragment into words.
-  let active=0,first=-1,last=0;
-  for(let i=0;i<pcm.length;i+=320){
-    let e=0;
-    for(let j=i;j<Math.min(i+320,pcm.length);j++)e+=pcm[j]**2;
-    if(e/320>0.002**2){if(first<0)first=i;active++;last=i+320}
-  }
-  if(active<8)return empty;
-  const speech=pcm.subarray(Math.max(first-3200,0),last+3200);
+  const speech=speechWindow(pcm);
+  if(!speech)return {text:'',confidence:0};
   const start=performance.now();
   const firstPass=await listen(speech);
   // The encoder steps by 80 ms. A half-step of leading silence lets short
   // syllables land in different frames. Reuse the same model and cap work
   // on slow devices and long calls. No extra microphone access.
   if(firstPass[0].total>=.90 || performance.now()-start>1200 || speech.length>12*16000){
-    return transcript(words,firstPass);
+    return recognition(words,firstPass);
   }
-  const shifted=new Float32Array(speech.length+640);
-  shifted.set(speech,640);
-  return transcript(words,firstPass,await listen(shifted),context);
+  function shifted(offset){
+    const pcm=new Float32Array(speech.length+offset);
+    pcm.set(speech,offset);
+    return listen(pcm);
+  }
+  const second=await shifted(640);
+  // A final 60 ms offset is useful only on short, disputed calls. Keep
+  // the original two-pass budget on slower phones and long recordings.
+  const disputed=firstPass[0].key!==second[0].key;
+  const third=disputed && speech.length<=8*16000 && performance.now()-start<800
+    ? await shifted(960) : undefined;
+  return recognition(words,firstPass,second,context,third);
 }
 async function listen(pcm){
   const audio_signal=features(pcm);

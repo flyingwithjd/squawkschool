@@ -672,7 +672,7 @@ body.in-sim #top {
   text-align: center;
 }
 
-/* Primary Bottom Control Bar (PTT / Build / Type / Continue / Retry / Taxi) */
+/* Primary Bottom Control Bar (PTT / Type / Continue / Retry / Taxi) */
 .fs-controls {
   display: flex;
   align-items: stretch;
@@ -715,16 +715,6 @@ body.in-sim #top {
   transform: scale(0.99);
 }
 .fs-ptt[disabled] { opacity: 0.45; }
-.rd-ptt-dot {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--acc);
-  flex: none;
-}
-.fs-ptt.live .rd-ptt-dot { background: #fff; animation: rdBlink 0.65s infinite; }
-@keyframes rdBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-
 .fs-sidebtn {
   min-height: 54px;
   padding: 0 14px;
@@ -755,25 +745,6 @@ body.in-sim #top {
   flex: 1 1 auto;
 }
 
-/* Call builder */
-.fs-builder {
-  border-radius: 16px;
-  border: 1px solid rgba(242, 241, 236, 0.18);
-  background: var(--glass-strong);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  display: flex;
-  flex-direction: column;
-  max-height: 44dvh;
-  overflow: hidden;
-}
-.rd-slot-lab {
-  font: 500 11px/1 var(--mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink3);
-}
-.rd-slot-opts { display: flex; flex-wrap: wrap; gap: 5px; }
 .rd-opt {
   min-height: 36px;
   padding: 6px 11px;
@@ -790,25 +761,6 @@ body.in-sim #top {
   background: rgba(var(--accent-rgb), 0.24);
   box-shadow: inset 0 0 0 1px var(--acc);
 }
-.fs-builder-foot {
-  padding: 11px 12px;
-  border-top: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(9,13,19, 0.85);
-}
-.fs-builder-prev {
-  flex: 1;
-  min-width: 0;
-  font-size: 13px;
-  color: var(--ink2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.fs-builder-prev.has { color: var(--ink); }
-
 /* Inline Type Bar */
 .fs-typeform {
   display: flex;
@@ -1011,7 +963,6 @@ body.in-sim #top {
   .fs-sidebtn { min-height: 50px; padding: 0 11px; font-size: 11px; }
   .fs-taxi-grid { grid-template-columns: 1fr; }
   .fs-taxi-btn { min-height: 48px; padding: 11px 12px; }
-  .fs-builder { max-height: 38dvh; }
 }
 
 /* ==================== v7 additions ==================== */
@@ -1119,7 +1070,6 @@ body.in-sim #top {
   .fs-dock .fs-taxi-grid{grid-template-columns:1fr}
   .fs-cue-txt{font-size:17px;line-height:1.55}
   .fs-dock .fs-cue{order:-1;padding:18px}
-  .fs-dock .fs-builder{max-height:44dvh}
   .fs-app .fs-atc{right:calc(var(--rail) + 16px);width:min(330px,30vw)}
   .fs-app .fs-spk-pill{max-width:calc(100vw - var(--rail) - 36px)}
 }
@@ -1429,6 +1379,10 @@ body.in-sim #top {
 .fs-action-bar{flex:none}
 .fs-action-bar:empty{display:none}
 .fs-action-bar .fs-controls{gap:8px}
+.fs-console .fs-inputs{align-items:center}
+.fs-console .fs-inputs .fs-ptt{flex:1 1 0;min-width:0;min-height:56px;font-size:15px}
+.fs-console .fs-inputs [data-inmode=type]{flex:0 0 auto;min-height:44px;padding-inline:12px;font-size:11px}
+@media(max-height:480px){.fs-console .fs-inputs .fs-ptt{min-height:48px}}
 .fs-action-bar.rd-left .fs-controls{flex-direction:row-reverse}
 .fs-console .fs-fb{max-height:none;overflow:visible;gap:10px;padding:14px;backdrop-filter:none}
 .fs-console .fs-retry-hint{display:inline-flex;align-items:center;gap:7px;min-height:40px;color:var(--acc);background:#392915;border-color:#4778b9;font-size:12px}
@@ -1450,36 +1404,14 @@ body.in-sim #top {
 .fs-console .fs-fb .fs-interpret summary{color:#d6e3f1}
 .fs-console .fs-fb details p{margin:0 0 6px}
 .fs-console .fs-fb-tips{font-size:14px}
-.fs-console #fs-dock .fs-builder{max-height:none;overflow:visible;background:transparent;border:0;backdrop-filter:none}
 .fs-console .rd-opt{min-height:40px;max-width:100%;overflow-wrap:anywhere;line-height:1.4}
-.fs-console .rd-slot-lab,.fs-preview-head{color:#acbad1;font:500 11px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase}
-.fs-console .fs-builder-foot{display:block;background:#141d2a;border:1px solid #31435a;border-radius:12px;padding:8px 12px 12px}
-.fs-preview-head{display:flex;align-items:center;justify-content:space-between}
-.fs-console .fs-builder-prev{white-space:normal;overflow:visible;overflow-wrap:anywhere;font-size:15px;line-height:1.5;margin:6px 0 0}
-.fs-console #fs-tx-b:disabled{opacity:.52}
 .fs-console .fs-action-bar .fs-sidebtn{min-width:0}
 .fs-console #fs-dock .fs-taxi-grid{position:static;box-shadow:none}
 @media(max-width:860px) and (orientation:portrait),(max-width:680px) and (min-height:535px){
-  .fs-console:has(.fs-builder){max-height:64dvh}
   .fs-console:has(.fs-review-call){max-height:min(74dvh,calc(100dvh - var(--bar) - 50px))}
   .fs-console:has(.fs-fb details[open]){max-height:60dvh}
 }
 .fs-console #fs-listen-next{white-space:normal;line-height:1.25;padding-inline:10px}
-
-/* Build one decision at a time. Each phrase in the preview can be revised. */
-.fs-build-head,.fs-build-note{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.fs-build-head{min-height:38px}
-.fs-build-note{font-size:13px;line-height:1.4;color:#aebed1;margin-top:8px}
-.fs-console .fs-builder .rd-slot-lab{color:var(--acc);font-size:12px}
-.fs-console .fs-builder .rd-slot-opts{gap:7px}
-.fs-console .fs-builder .rd-opt{flex:1 1 auto;min-height:46px;font-size:15px;line-height:1.35;padding:10px 12px;color:#e3eaf3;background:#121923;border-color:#344153}
-.fs-console .fs-builder .rd-opt:is(.on,:focus-visible){border-color:var(--acc);background:#392915}
-@media(hover:hover){.fs-console .fs-builder .rd-opt:hover{border-color:var(--acc);background:#392915}}
-.fs-console .fs-builder-foot{margin-top:14px}
-.fs-console .fs-builder-prev .fs-word{display:inline;padding:0;line-height:1.9;background:none;text-decoration:underline dotted #69809c;text-underline-offset:4px;text-align:left;font:inherit;color:#edf3fc;border:0;cursor:pointer}
-.fs-console .fs-builder-prev .fs-word:is(.active,:hover){color:var(--acc);text-decoration-style:solid}
-.fs-console .fs-builder-prev.has{line-height:1.95;text-overflow:clip}
-.fs-console .fs-builder .fs-build-note button{flex-shrink:0;letter-spacing:.04em}
 
 /* Same instruments as the course, with distinct radio states. */
 .rd-opening{background:var(--sky)}
@@ -1491,11 +1423,13 @@ body.in-sim #top {
 .rd-brief,.rd-launch{position:relative;z-index:1}
 .rd-mini-btn,.rd-opt{border-radius:10px}
 .rd-tabs .chip.on,.fs-console .rd-opt.on,.fs-freq.on{background:#372814;color:var(--gold);border-color:var(--acc);box-shadow:none}
-.fs-console .fs-ptt:not(.live){color:#ffdb93;background:#342712;border-color:#ad7733}
+.fs-console .fs-ptt:not(.live){color:var(--dark-ink);background:var(--acc);border-color:var(--acc)}
+.fs-console .fs-ptt:not(.live):enabled:hover{background:var(--gold)}
+.fs-console .fs-inputs #fs-ptt-btn{touch-action:none;user-select:none;-webkit-touch-callout:none}
+.fs-console .fs-inputs svg{flex:none}
 .fs-console .fs-sidebtn.pri,.fs-sidebtn.pri{color:var(--dark-ink);background:var(--acc);border-color:var(--acc);box-shadow:none}
 .fs-console .fs-sidebtn.pri:hover{background:var(--gold)}
 .fs-console .fs-hint{background:#302516}
-.fs-console .fs-builder-foot{background:#151e29}
 @media(max-width:760px){.rd-airframe{min-height:0}.rd-airframe .terrain{display:none}.rd-airframe .bearing-rose{width:195px}.rd-airframe .hero172-stage{inset:-14px 0}}
 
 .rd-hub{max-width:1260px}
@@ -1541,7 +1475,14 @@ body.in-sim #top {
   .rd-asr[data-phase=ready] p{display:none}
 }
 .fs-review-call {order:-2;display:grid;gap:10px;padding:14px;background:var(--panel);border:1px solid var(--line2);border-radius:12px}
-.fs-review-call label {font-weight:700}
+.fs-review-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px}
+.fs-review-call label{font-weight:700}
+.fs-review-title .mono{color:var(--gold);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.fs-review-call audio{width:100%;min-width:0;height:38px}
+.fs-review-call #fs-review-prompt{font-size:15px;line-height:1.4}
+.fs-voice-edits button span{color:var(--ink2)}
+.fs-voice-edits button[aria-pressed=true]{background:#382914}
+.fs-console .fs-ptt.live{background:linear-gradient(90deg,#992637 var(--level,0%),#611926 var(--level,0%))}
 .fs-review-call small {color:var(--ink2)}
 .fs-console:has(.fs-review-call) .fs-cue{display:none}
 .fs-voice-edits{display:flex;flex-wrap:wrap;gap:6px}

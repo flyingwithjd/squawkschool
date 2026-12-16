@@ -1,6 +1,6 @@
-import {repairPilotSpeech} from "./radio-lexicon.js?v=47afdaca80";
+import {repairPilotSpeech} from "./radio-lexicon.js?v=ef0fbb973a";
 
-// P5 reuses the verified P1 encoder and runtime. The worker updates the word classifier.
+// P7 reuses the verified P1 encoder and runtime. The worker updates the word classifier.
 // The worker receives the waveform, never the lesson or the expected answer.
 export function pilotSpeech() {
   const supported=!!(globalThis.DecompressionStream && globalThis.Worker && globalThis.WebAssembly && globalThis.MediaRecorder &&
@@ -67,7 +67,7 @@ export function pilotSpeech() {
     progress=0;
     update(cachedOnly?"restoring":"loading");
     try {
-      const instance=new Worker(new URL("worker.mjs?setup=6",dir),{type:"module"});
+      const instance=new Worker(new URL("worker.mjs?setup=9",dir),{type:"module"});
       worker=instance;
       loading=setTimeout(broken,180000);
       instance.onerror=()=>{if(instance===worker)broken()};
@@ -93,7 +93,12 @@ export function pilotSpeech() {
         call=null;
         release(c);
         // The mic test and the editable pre-score transcript use the same wording.
-        c.onEnd(repairPilotSpeech(data.text,c.airborneCTAF),[],{confidence:data.confidence,clip:c.clip});
+        const clean=text=>repairPilotSpeech(text,c.airborneCTAF);
+        const best=clean(data.text);
+        // Keep these strictly separate from the legacy browser speech hints.
+        // A competing decode is only used if the pilot explicitly selects it.
+        const choices=[...new Set((data.alternatives || []).map(clean))].filter(t=>t && t!==best);
+        c.onEnd(best,[],{confidence:data.confidence,choices,clip:c.clip});
       };
       instance.postMessage({init:true,cachedOnly});
     }catch{broken()}

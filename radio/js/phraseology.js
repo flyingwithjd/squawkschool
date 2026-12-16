@@ -1,18 +1,12 @@
-import {DIGITS_TTS,speakRunway,speakFreq,spellString} from "./callsign.js?v=47afdaca80";
+import {speakRunway,speakFreq,spellString} from "./callsign.js?v=ef0fbb973a";
 
-export function altitudeWords(n) {
-  if (!n) return "zero";
-  const words=[];
-  if (n>=1000) words.push(DIGITS_TTS[Math.floor(n/1000)],"thousand");
-  if (n%1000>=100) words.push(DIGITS_TTS[Math.floor(n/100)%10],"hundred");
-  if(n%100===50) words.push("fifty");
-  return words.join(" ");
-}
+import {altitudeWords} from "./altitude-coach.js?v=ef0fbb973a";
+export {altitudeWords};
 
 // Keep altitude groups distinct from runway digits, frequencies and tail numbers.
 export function spokenExample(text) {
   return String(text || "")
-    .replace(/\b([1-9]),(\d{3})\b/g,(_,a,b)=>altitudeWords(Number(a+b)))
+    .replace(/\b([1-9]\d?),(\d{3})\b/g,(_,a,b)=>altitudeWords(Number(a+b)))
     .replace(/\b(runway )?(\d{1,2})([LR]| (?:left|right|center))?\b/gi,
       (match,prefix,n,side)=>prefix || side ? (prefix||"")+speakRunway(n+(side?.trim()[0]||"")) : match);
 }
@@ -27,7 +21,7 @@ export function spokenPilotCall(text,cs) {
   })
     .replace(/\b(1\d{2}\.\d{1,3})\b/g,f=>speakFreq(f))
     .replace(/\b(squawk|heading)\s+(\d{3,4})\b/gi,(_,label,n)=>label+" "+spellString(n))
-    .replace(/\b([1-9]\d[05]0)\b/g,n=>altitudeWords(+n))
+    .replace(/\b([1-9]\d{1,2}[05]0)\b/g,n=>altitudeWords(+n))
     .replace(/\bpassing (\d00)\b/gi,(_,n)=>"passing "+altitudeWords(+n))
     .replace(/\b(rwy|runway)\s*([0-3]?\d[LR]?)\b/gi,"Runway $2")
     .replace(/\b(downwind|base|final|departing|hold short of) (\d{1,2})\b(?! miles?|\s+(?:left|right|center)\b)/gi,

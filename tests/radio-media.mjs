@@ -9,9 +9,9 @@ try {
   p.setDefaultTimeout(12000);
   await p.addInitScript(()=>{
     localStorage.setItem("sqs.access","1");
-    localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N831FW",type:"Archer",inputMode:"ptt"}));
+    localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N831FW",type:"Archer",inputMode:"builder",tap:true}));
   });
-  // Run the real P1 microphone, level meter and replay. Fix only the
+  // Run the real microphone capture, level meter and replay. Fix only the
   // worker result because Chromium's fake audio device supplies a tone.
   await p.route("**/asr/p1/worker.mjs*",route=>route.fulfill({
     contentType:"text/javascript",
@@ -19,7 +19,7 @@ try {
       'let calls=0;',
       'self.onmessage=({data})=>postMessage(data.init?{ready:true}:++calls===1?',
       '{id:data.id,confidence:1,text:"rockfield traffic archer eight three one foxtrot whiskey right downwind three zero scott field"}:',
-      '{id:data.id,confidence:0.5,text:"squawk field traffic archer eight three one foxtrot whiskey crossing midfield at one five hundred four eight teardrop to right downwind runway three zero squawk field"});'
+      '{id:data.id,confidence:0.74,text:"squawk field traffic archer eight three one foxtrot whiskey crossing midfield at two five hundred four eight teardrop to right downwind runway three zero squawk field",alternatives:["squawk field traffic archer eight three one foxtrot whiskey crossing midfield at one five hundred four eight teardrop to right downwind runway three zero squawk field"]});'
     ].join(" ")
   }));
   await p.goto("http://127.0.0.1:8765/radio/");
@@ -36,6 +36,14 @@ try {
   await p.waitForSelector("#fs-canvas canvas");
   await p.waitForTimeout(1300);
   await p.screenshot({path:"/tmp/sqsday.png"});
+  assert.match(await p.innerText("#fs-ptt-btn"),/Hold to Talk/);
+  assert.equal(await p.locator("[data-inmode=builder],#fs-type-in").count(),0);
+  const size=async selector=>p.locator(selector).boundingBox();
+  for (const [width,height] of [[390,844],[320,568],[1280,800]]) {
+    await p.setViewportSize({width,height});
+    const talk=await size("#fs-ptt-btn"),type=await size("[data-inmode=type]");
+    assert.ok(talk.width>type.width*3 && type.height>=44 && talk.x+talk.width<=type.x);
+  }
   await p.locator("#fs-ptt-btn").hover();
   await p.mouse.down();
   await p.waitForSelector('#fs-ptt-btn[style*="--level"]');
@@ -56,12 +64,29 @@ try {
   await crossing.locator("button").filter({hasText:"Announce crossing midfield at 1,500"}).click();
   await p.locator("#fs-ptt-btn").click({delay:800});
   await p.waitForSelector(".fs-review-call");
+  const review=p.locator(".fs-review-call");
+  assert.match(await review.innerText(),/2,500 ft/);
+  assert.match(await review.locator("audio").getAttribute("src"),/^blob:/);
+  assert.match(await p.inputValue("#fs-type-in"),/two five hundred/);
+  for (const [width,height] of [[1280,800],[390,844],[320,568]]){
+    await p.setViewportSize({width,height});
+    assert.ok(await review.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await p.waitForTimeout(350);
+    assert.ok(await p.locator("#fs-ptt-btn").evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
+    if(process.env.RADIO_SHOTS)await p.screenshot({path:process.env.RADIO_SHOTS+"/review-"+width+".png"});
+  }
+  await p.setViewportSize({width:1280,height:800});
+  await p.locator("[data-reading]").first().press("Space");
+  await click("[data-reading]");
+  assert.match(await p.inputValue("#fs-type-in"),/two five hundred/);
+  await click("[data-reading]");
   assert.match(await p.inputValue("#fs-type-in"),/one five hundred for a teardrop to right downwind/);
   assert.equal(await p.evaluate(()=>window.__rd.state.attempts.length),0);
-  await click(".fs-review-call button");
+  await click(".fs-review-call button[type=submit]");
   await p.waitForSelector("#fs-continue-btn");
   assert.equal(await p.evaluate(()=>window.__rd.state.attempts[0].score),100);
   assert.match(await p.innerText(".fs-fb"),/one thousand five hundred/);
+  assert.match(await p.evaluate(()=>window.__rd.state.attempts[0].original),/two five hundred/);
   await click("#fs-continue-btn");
   await click("#rd-back-hub");
   await click(".rd-prefs:has(#lighting) summary");

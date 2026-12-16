@@ -44,7 +44,7 @@ try{
     p.setDefaultTimeout(12000);
     await p.addInitScript(()=>{
       localStorage.setItem("sqs.access","1");
-      localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N172SP",light:true,inputMode:"type",runways:{tower:9,field:31}}));
+      localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N172SP",light:true,runways:{tower:9,field:31}}));
       window.fallback=[];
       speechSynthesis.speak=u=>{if(u.text.trim())window.fallback.push(u.text)};
       window.reports=[];

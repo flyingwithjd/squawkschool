@@ -6,7 +6,6 @@ import {buildEncounter} from "../radio/data/encounters.js";
 import {buildCallsign} from "../radio/js/callsign.js";
 import {AIRPORTS,randomWeather} from "../radio/data/airports.js";
 import {evaluateTransmission} from "../radio/js/evaluator.js";
-import {buildChoices,assemble} from "../radio/js/build-call.js";
 const callsign=buildCallsign("N576Y");
 const airport=AIRPORTS.KSQR,weather=randomWeather("KSQR");
 const ctx={airport,callsign,weather};
@@ -40,11 +39,9 @@ for(let i=0;i<60;i++){
  assert.ok(!run.steps.some(s=>s.autoTuneNext));
 }
 for(const s of [step(mission("sqr-arrival"),"readback-extend"),step(mission("sqr-standby-trap"),"st-rb-entry")]){
- const slots=buildChoices(s,callsign,airport,true);
  for(const report of ["traffic in sight","negative contact"]){
-   const slot=slots.find(slot=>slot.label==="Traffic");
-   assert.ok(slot.valid.includes(report));
-   const line=assemble(slots,slots.map(x=>x===slot?report:x.opts[0]));
+   const line=s.hint.replace(/looking for the [^,]+/i,report);
+   assert.ok(line.includes(report),line);
    assert.ok(grade(s,line).passed,line);
  }
 }

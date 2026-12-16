@@ -22,7 +22,7 @@ node tests/radio-marius.mjs
 node tests/radio-controllers.mjs
 ```
 
-Pilot voices, other traffic and backup recordings were generated locally with [Kokoro-82M v1.0](https://huggingface.co/hexgrad/Kokoro-82M) using kokoro-onnx. Students can choose Heart (af_heart), Eric (am_eric), Bella (af_bella) or Onyx (am_onyx) for their examples and accepted Type and Build transmissions. No audio from students or instructional videos is included. The trainer streams only the pieces it needs. The model weights are not shipped.
+Pilot voices, other traffic and backup recordings were generated locally with [Kokoro-82M v1.0](https://huggingface.co/hexgrad/Kokoro-82M) using kokoro-onnx. Students can choose Heart (af_heart), Eric (am_eric), Bella (af_bella) or Onyx (am_onyx) for their examples and accepted typed transmissions. No audio from students or instructional videos is included. The trainer streams only the pieces it needs. The model weights are not shipped.
 
 Each listening round draws a controller for the ATC calls. The 43 listening questions and the standby cue also have fixed recordings for narration, traffic and fallback. The other files are reusable phrases, keyed by speaker and spoken words. Edit the inventory in tools/radio-phrases.mjs. With Node, Python, kokoro-onnx, numpy, FFmpeg and a local model directory containing model.onnx and voices.bin, run from the repository root
 

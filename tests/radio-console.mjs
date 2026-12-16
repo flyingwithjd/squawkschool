@@ -13,7 +13,7 @@ try {
  await p.route("**/radio/audio/*.mp3",r=>r.abort());
  await p.addInitScript(()=>{
    localStorage.setItem("sqs.access","1");
-   localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N576Y",inputMode:"ptt",light:true,runways:{field:21,tower:35}}));
+   localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N576Y",inputMode:innerWidth===320?"builder":"type",tap:true,light:true,runways:{field:21,tower:35}}));
    speechSynthesis.speak=u=>{u.onstart?.();setTimeout(()=>u.onend?.(),10)};
  });
  for(const [width,height] of [[390,844],[320,568],[844,390],[768,1024],[1366,768]]){
@@ -21,6 +21,10 @@ try {
    await p.goto("http://127.0.0.1:8765/radio/?flight=sqf-dep");
    if(await p.isVisible("#fs-listen-next:text('Play call')"))await p.click("#fs-listen-next");
    await p.click("#fs-listen-next");
+   // Legacy saved input modes must never override the initial microphone.
+   await p.waitForSelector("#fs-ptt-btn:enabled");
+   assert.equal(await p.locator("#fs-type-in,[data-inmode=builder],.fs-builder").count(),0);
+   assert.match(await p.innerText("#fs-ptt-btn"),/hold to talk/i);
    await p.evaluate(()=>window.heard="squawkfield traffic skyhawk 576 Yankee taxiing to Runway 21 squat field");
    await p.locator("#fs-ptt-btn").click({delay:100});
    await p.click(".fs-interpret summary");
@@ -35,34 +39,40 @@ try {
    await visible(".fs-interpret p");
    await p.click("#fs-continue-btn");
    await p.click(".fs-taxi-btn");
-   await p.click("[data-inmode=builder]");
-   const opts=["Squawk Field traffic","Skyhawk Five Seven Six Yankee","departing","Runway 21","westbound departure","Squawk Field"];
-   for(const [i,answer] of opts.entries()){
-     const choices=p.locator('[data-slot="'+i+'"]');
-     const list=await choices.allTextContents();
-     assert.ok(list.length>=2 && list.every(v=>v.trim()),list);
-     assert.ok(await p.isDisabled("#fs-tx-b"));
-     await choices.nth(list.indexOf(answer)).click();
-   }
-   await p.waitForTimeout(250);
-   assert.equal(await p.textContent(".fs-builder-prev"),"Squawk Field traffic, Skyhawk Five Seven Six Yankee, departing Runway 21, westbound departure, Squawk Field");
-   await p.click("#hear-built");
-   await p.click('[data-revise="3"]');
-   await p.click('[data-val="Runway 3"]');
-   await p.click("#fs-tx-b");
-   assert.match(await p.innerText(".fs-fb"),/Check runway/);
-   const selections=await p.innerText(".fs-builder-prev");
+   await p.click("[data-inmode=type]");
+   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem("sqs.radio.v1")).inputMode),undefined);
+   const call="Squawk Field traffic, Skyhawk Five Seven Six Yankee, departing Runway 21, westbound departure, Squawk Field";
+   const wrong=call.replace("Runway 21","Runway 3");
+   await p.fill("#fs-type-in",wrong);
+   await p.click("#fs-type-form button");
+   assert.match(await p.innerText(".fs-fb"),/✗ Runway 21/);
+   await p.click(".fs-retry-hint");
    await p.click(".fs-retry-hint");
    assert.match(await p.innerText("#fs-call-help"),/runway two one/i);
-   await p.click(".fs-retry-hint");
-   assert.equal(await p.innerText(".fs-builder-prev"),selections);
-   await p.click('[data-val="Runway 21"]');
+   assert.equal(await p.inputValue("#fs-type-in"),wrong);
+   await p.fill("#fs-type-in",call);
    await p.waitForTimeout(250);
-   await save("builder");
-   await visible(".fs-builder-prev");
-   await p.click("#fs-tx-b");
+   await save("typed");
+   await p.locator("#fs-type-in").scrollIntoViewIfNeeded();
+   await visible("#fs-type-in");
+   await p.click("#fs-type-form button");
    await p.waitForSelector("#fs-continue-btn");
-   console.log(width,"expanded feedback and builder passed");
+   // Explicitly choosing Type in one flight must not affect the next one.
+   await p.click("#fs-exit");
+   await p.click("[data-mission=sqf-pattern-first]");
+   await p.waitForSelector("#fs-ptt-btn:enabled");
+   assert.equal(await p.getAttribute("[data-inmode=type]","aria-pressed"),"false");
+   assert.equal(await p.locator("#fs-type-in").count(),0);
+   console.log(width,"voice default, expanded feedback and typed retry passed");
  }
+ // Without browser microphone support, keep the typed form always usable.
+ await p.unrouteAll();
+ await p.addInitScript(()=>Object.defineProperty(navigator,"mediaDevices",{value:undefined}));
+ await p.goto("http://127.0.0.1:8765/radio/?flight=sqf-pattern-first");
+ await p.waitForSelector("#fs-type-in");
+ assert.equal(await p.locator("#fs-ptt-btn,[data-inmode]").count(),0);
+ await p.fill("#fs-type-in",await p.evaluate(()=>window.__rd.step.hint));
+ await p.click("#fs-type-form button");
+ await p.waitForSelector("#fs-continue-btn");
  assert.deepEqual(errors,[]);
 }finally{await b.close()}

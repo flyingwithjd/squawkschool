@@ -11,7 +11,7 @@ try {
  await p.route("**/radio/audio/*.mp3",r=>r.abort());
  await p.addInitScript(()=>{
    localStorage.setItem("sqs.access","1");
-   localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N831FW",inputMode:"type",light:true}));
+   localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N831FW",light:true}));
    speechSynthesis.speak=u=>{u.onstart?.();setTimeout(()=>u.onend?.(),10)};
  });
  for (const [flight,branch] of [["sqr-cold-dep"],["sqr-holdshort-hs1"],["sqr-standby-trap"],["municipal-arrival"],["international-arrival"],["sqr-pattern-slang","unable"],["sqf-pattern-first","low approach"],["sqf-pattern-first","stop and go"],["field-to-regional"],["sqr-arrival","clarify"]]) {
@@ -28,6 +28,9 @@ try {
      } else if(st.kind==="listen") {
        if(await p.isVisible("#fs-listen-next"))await p.click("#fs-listen-next");
      } else {
+       // The second airport of a cross-country opens a new flight console.
+       const type=p.locator("[data-inmode=type]");
+       if(await type.getAttribute("aria-pressed")==="false")await type.click();
        let text=st.hint;
        if(branch==="unable" && st.id==="readback-option") text="Unable short approach Skyhawk 831FW";
        if(st.id==="pf-final" && branch) text=text.replace("full stop",branch);

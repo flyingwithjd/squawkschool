@@ -45,7 +45,7 @@ try{
   p.on("pageerror",e=>errors.push(e.message));
   await p.addInitScript(()=>{
     localStorage.setItem("sqs.access","1");
-    if(!localStorage.getItem("sqs.radio.v1"))localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N576Y",inputMode:"type",light:false}));
+    if(!localStorage.getItem("sqs.radio.v1"))localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N576Y",light:false}));
   });
   let i=0;
   for(const {model,names:[type]} of RADIO_AIRCRAFT){
@@ -60,6 +60,7 @@ try{
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
     await p.locator('.rd-airframe [data-aircraft="'+model+'"] canvas').waitFor();
     await p.goto(base+"?flight=radio-taxi");
+    await p.click("[data-inmode=type]");
     await p.waitForSelector("#fs-type-in");
     const state=await p.evaluate(()=>({model:__rd.scene.getState().aircraft,hint:__rd.step.hint,reply:__rd.step.atcReply.text}));
     assert.equal(state.model,model);

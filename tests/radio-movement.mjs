@@ -28,7 +28,7 @@ try {
     };
     localStorage.setItem("sqs.radio.v1",JSON.stringify({
       tail:"N576Y",mode:["ground","mic"].includes(test)?"learn":"practice",
-      inputMode:test==="mic"?"ptt":"type",tap:true,light:test==="map",level:"hard",
+      light:test==="map",level:"hard",
       situationHistory:history,resume
     }));
     const real=performance.now.bind(performance);
@@ -51,6 +51,10 @@ try {
   }),ms);
   const open=async name=>{
     await p.goto(home+"?test="+name+"#"+name);
+    if(name==="mic"){
+      await p.click(".rd-prefs:has(#press) summary");
+      await p.selectOption("#press","tap");
+    }
     await p.click(name==="random"?"#random-situation":"#launch");
     await p.waitForSelector("#fs-canvas canvas");
   };
@@ -64,6 +68,7 @@ try {
   // A long rollout used to freeze the student for another 20 seconds.
   await open("random");
   assert.equal(await p.evaluate(()=>window.__rd.meta.id),"radio-searching");
+  await p.click("[data-inmode=type]");
   for(let i=0;i<2;i++) {
     await p.waitForSelector("#fs-type-in");
     const {id,hint}=await p.evaluate(()=>window.__rd.step);
@@ -102,6 +107,7 @@ try {
   assert.ok(await p.isVisible("#fs-skip-audio"));
   assert.ok(await p.evaluate(()=>window.__rd.scene.getState().moving));
   await p.click("#fs-skip-audio");
+  await p.click("[data-inmode=type]");
   await p.waitForSelector("#fs-type-in");
   assert.equal(await step(),"readback-land");
   assert.equal(await p.evaluate(()=>window.__rd.state.nodeId),"dw_ext");
@@ -134,6 +140,7 @@ try {
       t.x===airport.nodes.twy_b_w.x && t.z===airport.nodes.twy_b_w.z;
   }));
   await p.evaluate(()=>{window.finishAudio=true;window.playing.onend()});
+  await p.click("[data-inmode=type]");
   await p.waitForSelector("#fs-type-in");
   await jump(30000);
   assert.equal(await step(),"readback-cross28r");
@@ -149,6 +156,7 @@ try {
   await p.evaluate(()=>window.heard=window.__rd.step.hint);
   await p.click("#fs-ptt-btn");
   await p.waitForFunction(()=>window.__rd.state.pttLive);
+  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem("sqs.radio.v1")).tap),undefined);
   await jump(11000);
   await p.waitForSelector("#fs-skip-preview",{state:"hidden"});
   assert.ok(await p.evaluate(()=>window.__rd.state.pttLive));
@@ -162,6 +170,7 @@ try {
   await choose();
   await p.waitForFunction(()=>window.playing);
   await p.click("#fs-skip-audio");
+  await p.click("[data-inmode=type]");
   await p.waitForSelector("#fs-type-in");
   assert.ok(await p.isHidden("#fs-skip-preview"));
   assert.equal(await step(),"readback-land");

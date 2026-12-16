@@ -3,9 +3,10 @@
 // real-world slang ("nineteen one", "point niner", "wilco"), mandatory readbacks (AIM 4-4-7),
 // and returns a full item-by-item checklist for crisp retryable feedback.
 
-import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=47afdaca80";
-import {altitudeWords} from "./phraseology.js?v=47afdaca80";
-import { AIRCRAFT_TYPES, DIGITS_TTS, PHONETIC, speakRunway } from "./callsign.js?v=47afdaca80";
+import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=ef0fbb973a";
+import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=ef0fbb973a";
+import {pilotPhrases, pilotMeaning, landingIntent, trafficStatus, conflictingReadback, positions} from "./pilot-meaning.js?v=ef0fbb973a";
+import { AIRCRAFT_TYPES, DIGITS_TTS, PHONETIC, speakRunway } from "./callsign.js?v=ef0fbb973a";
 
 const aircraftNames=[...AIRCRAFT_TYPES.map(t=>t.id.toLowerCase()),"piper","bonanza"].join("|");
 const aircraftPrefix=new RegExp("\\b(?:"+aircraftNames+")\\b");
@@ -94,7 +95,7 @@ const VOCAB = ["downwind", "crosswind", "upwind", "final", "runway", "taxiway", 
   // common radio words: listed so they are never "corrected" into something else
   "around", "going", "unable", "standby", "request", "requesting", "following", "follow", "extend", "looking",
   "sight", "wilco", "roger", "affirmative", "negative", "altitude", "descending", "climbing", "leaving", "report",
-  "straight", "touchdown", "abeam", "numbers", "minutes", "please", "advise", "active", "taxiing", "takeoff",
+  "straight", "touchdown", "abeam", "numbers", "minutes", "please", "advise", "active", "taxiing", "takeoff", "clearing", "airfield",
   "zero", "three", "seven", "eight", "point", "decimal", "thirty", "twenty", "forty", "fifty", "sixty", "ninety", "eighteen"];
 
 function editDistance(a, b) {
@@ -114,7 +115,7 @@ function editDistance(a, b) {
 
 const NEVER_FUZZ = new Set(["left", "right", "base", "final", "land", "stop", "go", "hold", "cross", "north", "south", "east", "west", "short"]);
 function fuzzToken(w) {
-  if (w.length < 5 || /^(?:un|non|cancel)/.test(w) || NEVER_FUZZ.has(w) || /\d/.test(w) || VOCAB.includes(w)) return w;
+  if (w.length < 5 || WORD_TO_DIGIT[w] || COMPOUND_NUMS[w] || PHONETIC_TO_CHAR[w] || /^(?:un|non|cancel)/.test(w) || NEVER_FUZZ.has(w) || /\d/.test(w) || VOCAB.includes(w)) return w;
   let best = null, bestD = 9;
   for (const v of VOCAB) {
     if (NEVER_FUZZ.has(v)) continue;
@@ -132,7 +133,7 @@ function normalizePosition(text) {
   return text.replace(/\b(north|south)[\s‐‑–-]+(east|west)\b/gi, "$1$2")
     .replace(/\b(north|south|northwest|northeast|southeast|southwest|west|east)[\s‐‑–-]+bound\b/gi,"$1bound")
     .replace(/(\d)(?=nm\b|mi(?:les?)?\b)/gi,"$1 ")
-    .replace(/\b(?:nautical[\s-]+miles?|n\s*\.?\s*m\.?|mi\.?|miles?|myles)\b[\s,.-]+(?:(?:out |off )?(?:to the |to |due |directly )?)([ns]\s*\.?\s*[ew]|[nsew]|(?:north|south)?(?:east|west)|north|south)\b/gi,
+    .replace(/\b(?:nautical[\s-]+miles?|n\s*\.?\s*m\.?|mi\.?|miles?|myles)\b[\s,.-]+(?:(?:out |off )?(?:to the |to your |to |due |directly )?)([ns]\s*\.?\s*[ew]|[nsew]|(?:north|south)?(?:east|west)|north|south)\b/gi,
       (_,dir)=>"miles "+(compass[dir.toLowerCase().replace(/[.\s]/g,"")] || dir.toLowerCase()));
 }
 
@@ -145,13 +146,7 @@ export function repairTranscript(text) {
 }
 
 export function detectIntent(text) {
-  const t=repairTranscript(text).split(/\bcorrection\b/).at(-1);
-  const options=[
-    ["tng",/\btouch and go\b/], ["stopgo",/\bstop and go\b/],
-    ["low",/\blow approach\b/], ["option",/\boption\b/],
-    ["full",/\bfull stop\b|\b(inbound|for) landing\b|\bto land\b/],
-  ].filter(([,re])=>re.test(t));
-  return options.length>1?"conflict":options[0]?.[0] || null;
+  return landingIntent(pilotPhrases(repairTranscript(text)));
 }
 
 // Group familiar initials before single letters can be interpreted as a
@@ -161,21 +156,96 @@ const RADIO_INITIALS = new RegExp(
     .map(word => [...word].join(" *")).join("|") + ")\\b", "g"
 );
 
+// Speech has no commas. A phonetic suffix and the *length* of a
+// registration let us separate the pilot's ID from a preceding number.
+// No assigned altitude, frequency, heading or runway enters this parser.
+function suffixLength(tokens,end) {
+  const letter=w=>PHONETIC_TO_CHAR[w] || /^[a-z]$/.test(w) && w!=="a";
+  if (letter(tokens[end])) return letter(tokens[end+1]) ? 2 : 1;
+  return /^(?!at|to|of|on|in|is|up|or|by|us|go|ft|nm)[a-z]{2}$/.test(tokens[end]) ? 2 : 0;
+}
+
+function numberBoundaries(tokens, callsign) {
+  const breaks=new Set();
+  const unit=w=>/^(?:hundred|thousand)$/.test(w);
+  const numeric=w=>/^\d+$/.test(w);
+  for (let i=0;i<tokens.length;) {
+    const start=i, before=tokens[start-1];
+    if (!numeric(tokens[i])) {
+      // A typed registration such as 172SP may follow a spoken number.
+      if (/^\d+[a-z]{1,2}$/.test(tokens[i]) && (numeric(before) || unit(before))) breaks.add(i);
+      i++;
+      continue;
+    }
+    while (numeric(tokens[i])) i++;
+    const letters=suffixLength(tokens,i);
+    const digits=tokens.slice(start,i).join("");
+    if (unit(before)) {
+      // "one hundred twenty four" or "twelve thousand fifty" before an ID.
+      // A trailing callsign must still match independently, digit for digit.
+      const width = callsign?.bodyLower?.match(/^\d+/)?.[0].length || 5-letters;
+      if (letters && /^[1-9]\d$/.test(tokens[start]) && digits.length > width) {
+        const tens = digits.length-width;
+        if (tens===2 || (tens===3 && tokens[start].endsWith("0") && /^[1-9]$/.test(tokens[start+1]))) {
+          breaks.add(start+tens-1);
+          continue;
+        }
+      }
+      // "three thousand one hundred" vs "three thousand one seven two Sierra Papa"
+      if (tokens[i]!=="hundred" && (letters || i===tokens.length && digits.length>3)) breaks.add(start);
+      continue;
+    }
+    if (!letters || i===start+1 || aircraftPrefix.test(before || "")) continue;
+
+    const width=callsign?.bodyLower?.match(/^\d+/)?.[0].length || 5-letters;
+    const prefix=digits.length-width;
+    const abbreviated=digits.length-(3-letters);
+    let split=0;
+    if (tokens[start].length>=3) split=tokens[start].length;
+    else if (before==="level" && tokens[start-2]==="flight") split=3;
+    else if (prefix===5 && /^[1-5]\d\d00/.test(digits) && (!before || /^(?:at|maintain|altitude|through|level)$/.test(before))) split=5;
+    else if (/^(?:heading|fly|turning|turn|left|right|to)$/.test(before)) split=3;
+    else if (/^(?:squawk|squawking|code)$/.test(before)) split=4;
+    else if (before===".") {
+      if (prefix>=1 && prefix<=3) split=prefix;
+      else if (abbreviated===1) split=1;
+    } else if (/^(?:runway|cross|crossing|short|base|final|downwind|crosswind|departing|land|takeoff|option|wait)$/.test(before) || !before && prefix<=2) {
+      if (prefix>=1 && prefix<=2) split=prefix;
+      // Without a runway cue, the whole number can be the registration.
+      // "One eight two Sierra Papa" must never identify Two Sierra Papa.
+      else if (before && abbreviated>=1 && abbreviated<=2) split=abbreviated;
+    } else if (/^(?:tower|departure|ground|approach|correction)$/.test(before) || !before) {
+      if (prefix===3 || prefix===4) split=prefix;
+    } else if (prefix===4 && /^\d\d00/.test(digits)) split=4;
+
+    // Never split inside a typed number or drop a digit to force a match.
+    for (let j=start;j<i-1 && split>0;j++){
+      split-=tokens[j].length;
+      if (split===0) breaks.add(j+1);
+    }
+  }
+  return breaks;
+}
+
 /**
  * Normalize raw spoken or tapped aviation transcript into lowercase clean text + digit/phonetic forms.
  */
-export function normalizeAviationText(raw) {
+export function normalizeAviationText(raw, callsign) {
   let s = String(raw || "").toLowerCase();
   // Remove commas inside numbers ("3,000" -> "3000") before stripping punctuation
   s = s.replace(/(\d),(\d{3})\b/g, "$1$2");
   s = s.replace(/(\d)\.(?=\d)/g, "$1 point ");
   s = s.replace(/[.,!?;:"'()]/g, " ");
   s = s.replace(/-/g, " ");
+  // Keep the original wording for display. Only the numeric parser needs the singular unit.
+  s = s.replace(/\bthousands\b/g, "thousand")
+    .replace(/\bfl\s*(\d{3})\b/g, "flight level $1");
   s = repairTranscript(normalizePosition(s))
     .replace(/\bf *b *(?:oh|zero|0)(?= (?:ramp|parking)\b)/g, "fbo")
     .replace(RADIO_INITIALS, word => word.replaceAll(" ", ""));
 
   s = s
+    .replace(/\bthousand and (?=\w+ hundred\b)/g, "thousand ")
     .replace(/\bnine\s*er\b/g, "niner")
     .replace(/\bfox\s+trot\b/g, "foxtrot")
     .replace(/\bhold\s+shorts?\b/g, "hold short")
@@ -219,6 +289,11 @@ export function normalizeAviationText(raw) {
   };
   const isPreposition = (w,i) => {
     if (w !== "to" && w !== "for") return false;
+    if (w==="to" && /^(?:unable|cannot|not|never)$/.test(words[i-1])) return true;
+    if (/^(?:downwind|base|final|crosswind|departing|hundred|thousand|feet|ft|climbing|descending|maintain|ground|tower|over|switching)$/.test(words[i-1]) &&
+        /^(?:\d+|\.|point|decimal)$/.test(COMPOUND_NUMS[words[i+1]] ?? digit(words[i+1]))) return true;
+    if (w==="to" && /^(?:left|right|turn|turning)$/.test(words[i-1])) return true;
+    if (w==="for" && /^(?:left|right)$/.test(words[i+1]) && COMPOUND_NUMS[words[i-2]]) return true;
     if (linksManeuver(words[i-1],words.slice(i+1,i+4).join(" "))) return true;
     if (w === "to" && /^(?:climb|climbing|descend|descending|up|down)$/.test(words[i-1])) return true;
     // With a one-digit runway, use the whole following phrase to tell
@@ -228,28 +303,36 @@ export function normalizeAviationText(raw) {
   };
 
   // Convert words to digit tokens
-  let digitText = words
+  const digitTokens = words
     .map((w,i) => {
       if (isPreposition(w,i)) return w;
       if (w === "point" || w === "decimal") return ".";
       if (WORD_TO_DIGIT[w] !== undefined) return WORD_TO_DIGIT[w];
       if (COMPOUND_NUMS[w] !== undefined) return COMPOUND_NUMS[w];
       return w;
-    })
-    .join(" ");
+    });
+  const breaks = numberBoundaries(digitTokens,callsign);
+  let digitText = digitTokens.map((word,i)=>breaks.has(i)?"| "+word:word).join(" ");
 
   // Handle spoken tens + ones ("20 7" -> "27", "30 5" -> "35", "8 30 1" -> "831")
   digitText = digitText
+    // Group both digits before scaling. Multiplying "zero" first turns
+    // "one zero thousand five hundred" into 1,500 instead of 10,500.
+    .replace(/\b([1-9]) (\d) (?=thousand\b)/g, "$1$2 ")
     .replace(/\b([2-9])0\s+([1-9])\b/g, "$1$2")
-    .replace(/\b(\d)\s+thousand\s+(\d)\s+hundred\b/g, (_, t, h) => String(+t * 1000 + +h * 100))
-    .replace(/\b(\d)\s+thousand\s+(\d{3})\b/g, (_, t, h) => String(+t * 1000 + +h))
-    .replace(/\b(\d)\s+thousand\b/g, (_, t) => String(+t * 1000))
-    .replace(/\b(\d{2})\s+hundred\b/g, (_, n) => String(+n * 100))
-    .replace(/\b(\d)\s+hundred\b/g, (_, n) => String(+n * 100))
-    .replace(/((?:\d\s*)+\d)\s+(?=\d+ miles\b)/g, "$1 | ")
+    .replace(/\b(\d)\s+\.\s+(\d)\s+thousand\b/g, (_,t,h)=>t+h+"00")
+    // Scale complete number phrases once. An extra digit after "three
+    // hundred" must never silently turn 300 into 3,000.
+    .replace(/\b(\d{1,2}) (?:thousand(?: (\d) hundred| (\d{3}))?|(hundred))(?: (?:and )?([1-9]\d))?\b/g,
+      (phrase,base,h,rest,hundred,tens,offset,full) => {
+        if (/^ (?:and )?\d/.test(full.slice(offset+phrase.length))) return "ambiguous-number";
+        return String(+base*(hundred ? 100 : 1000) + (h || 0)*100 + Number(rest || 0) + Number(tens || 0));
+      })
+    .replace(/((?:\d\s*)+\d)\s+(?=\d+ miles?\b)/g, "$1 | ")
     .replace(/(\d)\s+(?=\d)/g, "$1")
     .replace(/(\d)\s*\.\s*(\d)/g, "$1.$2")
-    .replace(/\.\s+(\d)/g, ".$1");
+    .replace(/\.\s+(\d)/g, ".$1")
+    .replace(/ \| /g," ");
 
   digitText = digitText.replace(/\b\d{1,2}\s*(?:left|right|l|r) correction (?:runway )?(\d{1,2}\s*(?:left|right|l|r))\b/g,"$1");
 
@@ -269,27 +352,52 @@ export function normalizeAviationText(raw) {
     compactFlat = compactFlat.replace(/\b([a-z0-9]{1,3})\s+(?=[a-z0-9]{1,2}\b)/g, "$1");
   }
 
-  return { raw: String(raw || ""), text: s, digitText, compactFlat, words };
+  // Mask IDs for numeric readbacks. “One eight zero Sierra Papa”
+  // identifies an aircraft and must never double as a heading.
+  const tokens=digitText.split(" ");
+  const reports=tokens.map((token,i)=>{
+    if (!/^\d+$/.test(token)) return token;
+    const next=tokens[i+1];
+    const suffix=(next!=="november" || callsign?.bodyLower.startsWith(token+"n")) && (PHONETIC_TO_CHAR[next] || /^[a-z]$/.test(next) ||
+      /^[a-z]{2}$/.test(next) && next===callsign?.bodyLower.slice(-2));
+    const numericID = token === callsign?.bodyLower && i===tokens.length-1 &&
+      !/^(?:level|at|maintain|heading|through|altitude)$/.test(tokens[i-1]);
+    return aircraftPrefix.test(tokens[i-1] || "") || numericID || suffix && token.length<=4 ? "#" : token;
+  }).join(" ");
+  return { raw: String(raw || ""), text: s, digitText, compactFlat, words, breaks, reports };
 }
 
 function matchesCallsign(norm, callsign, allowAbbrev = true) {
   // Match whole registration tokens. A wrong full ID must never count as a valid suffix.
   const parts = norm.words.map(w => PHONETIC_TO_CHAR[w] || WORD_TO_DIGIT[w] || COMPOUND_NUMS[w] || w);
   const ids = [];
+  let lastCorrection = -1;
   for (let i=0; i<parts.length; i++) {
     if (!/^n?\d+[a-z]{0,2}$/.test(parts[i])) continue;
     let id = parts[i].replace(/^n/,"");
-    while (i+1<parts.length) {
+    while (i+1<parts.length && !norm.breaks.has(i+1)) {
       if (/^miles?$/.test(norm.words[i+2])) break;
       // A digit or phonetic letter continues a registration ("one seven
       // to Sierra Papa"). A following request ends it ("172 for taxi").
       if (["for","to"].includes(norm.words[i+1]) && (startsRadioPhrase(norm.words[i+1],norm.words[i+2]) ||
           !/^(?:\d+[a-z]{0,2}|[a-z]{1,2})$/.test(parts[i+2]))) break;
       const next = parts[i+1];
+      if (/^[2-9]0$/.test(COMPOUND_NUMS[norm.words[i]] || "") && /^[1-9]$/.test(next)){
+        id=id.slice(0,-1)+next;
+        i++;
+        continue;
+      }
       if (/^\d+[a-z]{0,2}$/.test(next) && !/[a-z]$/.test(id) ||
           /^[a-z]$/.test(next) && !/[a-z]{2}$/.test(id) && norm.words[i+1]!=="a" ||
           /^[a-z]{2}$/.test(next) && next===callsign.bodyLower.slice(-2)) id+=parts[++i];
       else break;
+    }
+    // A corrected registration supersedes the earlier one. Corrections
+    // confined to a runway, heading or altitude do not erase the callsign.
+    const correction = norm.words.lastIndexOf("correction",i);
+    if (/\d[a-z]{1,2}$/.test(id) && correction>lastCorrection) {
+      ids.length=0;
+      lastCorrection=correction;
     }
     ids.push(id);
   }
@@ -339,39 +447,76 @@ function shortenedHundreds(words,feet) {
   });
 }
 
-function matchesAltitude(norm, altFt) {
-  const target = Number(altFt);
-  if (!Number.isFinite(target)) return true;
-  // Direct numeric match after spoken-number normalization ("3000", "3500", "2500")
-  if (new RegExp(`\\b${target}\\b`).test(norm.digitText)) return true;
-  // Also accept "3.5 thousand" or "3 point 5" for 3500
-  if (target % 500 === 0 && target >= 1000) {
-    const kVal = (target / 1000).toString();
-    if (new RegExp(`\\b${kVal.replace(".", "\\.")}\\s*(thousand|k|feet|ft)?\\b`).test(norm.digitText) && target % 1000 !== 0) {
-      return true;
-    }
+// Distinguish “out of 700 for 3000” from “at 3000”, and keep
+// transponder codes, frequencies, headings and registrations out of the
+// altitude report. An uncorrected second altitude is ambiguous.
+function altitudeReport(norm) {
+  const tokens=norm.reports.split(" ");
+  const reports=[];
+  for (let i=0;i<tokens.length;i++) {
+    const token=tokens[i];
+    if (token==="ambiguous-number") { reports.push({value:null,index:i}); continue; }
+    const shorthand=/^[1-9]\.5$/.test(token);
+    if (!shorthand && !/^\d{3,5}$/.test(token)) continue;
+    const before=tokens[i-1];
+    if (/^(?:squawk|squawking|code|heading|fly|altimeter|runway|frequency)$/.test(before) ||
+        /^(?:miles?|nm|knots|kts|degrees)$/.test(tokens[i+1])) continue;
+    const lead=tokens.slice(Math.max(0,i-7),i).join(" ");
+    if (/^\d{3}$/.test(token) && /\b(?:heading|fly|turning|turn|left|right)(?: to| of)?$/.test(lead)) continue;
+    // Supersede an altitude only when its correction is itself about altitude.
+    if (tokens.slice((reports.at(-1)?.index ?? -1)+1,i).includes("correction")) reports.length=0;
+    if (/\b(?:not|no|negative|never|unable|cannot|can t|cant|don t|dont)(?: (?:to|at|maintain|maintaining|hold|climb|descend|reach|altitude|flight|level))*$/.test(lead)) continue;
+    // "At 4500, inbound to overfly midfield at 1500" describes two locations.
+    if (reports.length && (/^(?:for|to)$/.test(before) ||
+        /\b(?:overfly|cross|crossing) (?:the )?midfield\b/.test(tokens.slice(reports.at(-1).index+1,i).join(" ")))) continue;
+    const flightLevel = before==="level" && tokens[i-2]==="flight";
+    if (flightLevel && !/^\d{3}$/.test(token)) continue;
+    reports.push({value:Number(token)*(flightLevel ? 100 : shorthand ? 1000 : 1),index:i});
   }
-  return false;
+  return reports.some(r=>r.value===null) ? [] : [...new Set(reports.map(r=>r.value))];
 }
 
 function matchesFreq(norm, freq) {
   const [whole, fraction] = String(freq).split(".");
-  const tokens = norm.digitText.split(" ");
+  const tokens = norm.reports.split(" ");
   const forms = [whole+"."+fraction,whole+fraction,whole.slice(1)+"."+fraction,whole.slice(1)+fraction];
   if (whole==="121") forms.push("."+fraction);
-  const found = tokens.find(token => forms.includes(token) || (token.includes(".") && forms.includes(token.replace(/0+$/,""))));
-  return {ok:!!found,usedSlang:!!found && !found.startsWith(whole)};
+  const matches=token=>forms.includes(token) || token.includes(".") && forms.includes(token.replace(/0+$/,""));
+  const reports=tokens.filter(token=>matches(token) || /^(?:1[12]\d|13[0-6]|[1-3]\d)?\.\d+$/.test(token));
+  const ok=reports.length>0 && reports.every(matches);
+  return {ok,usedSlang:ok && !reports[0].startsWith(whole)};
 }
 
-function matchesTaxiway(norm, twy) {
-  const letter = String(twy).toLowerCase();
-  const word = (PHONETIC[letter.toUpperCase()] || letter).toLowerCase();
-  const altWord = letter === "a" ? "alpha" : word;
-  return (
-    norm.text.includes(word) ||
-    norm.text.includes(altWord) ||
-    new RegExp(`\\b(via|taxiway|on|at|to)\\s+${letter}\\b`).test(norm.text)
-  );
+const phoneticLetter = word => PHONETIC_TO_CHAR[word] || (/^[a-z]$/.test(word) ? word : null);
+const crossingLocation = /\b(?:at|on|via) (?:taxiway )?([a-z]+)\b/;
+
+// Read the complete route, with or without "via". A crossing intersection,
+// the end of the aircraft registration and the ATIS letter are separate.
+function taxiRoute(text, crossing) {
+  if (crossing) text = text.replace(crossingLocation, " ");
+  const words = text.replace(/\b(?:information|atis|info) [a-z]+\b/g, " ")
+    .replace(/\b(?:(?:turn|a) )?(?:left|right) (?:on|onto|at) /g, " via ")
+    .replace(/\b(?:have a (?:good|nice|great) (?:one|day|evening|night|flight)|thanks a lot)\b/g, " ")
+    .replace(/\bi (?:will|ll|am)\b/g, " ")
+    .trim().split(/\s+/);
+  const route = [];
+  let suffix = 0;
+  for (let i = 0; i < words.length; i++) {
+    const token = words[i];
+    if (/^(?:november|n)$/.test(token) && /^\d/.test(WORD_TO_DIGIT[words[i+1]] || words[i+1])) continue;
+    if ((suffix || token !== "to" && token !== "for") && /^\d+$/.test(WORD_TO_DIGIT[token] || COMPOUND_NUMS[token] || token)) {
+      suffix = 2;
+      continue;
+    }
+    const code = phoneticLetter(token);
+    if (code && suffix) {
+      suffix--;
+      continue;
+    }
+    suffix = 0;
+    if (code) route.push(code);
+  }
+  return route;
 }
 
 // A clipped "Papa" often comes back as "Pop". Require registration digits
@@ -429,14 +574,15 @@ export function transcriptEdits(text,spec){
 }
 
 /**
- * Evaluate a pilot transmission (from voice, typed text, or Tap-to-Build) against step expectations.
+ * Evaluate a pilot transmission (spoken or typed) against step expectations.
  * Returns { passed, perfect, needsReadback, checklist, missingCritical, missingStandard, polishTips, summary, score }.
  */
 export function evaluateTransmission(rawText, spec, ctx) {
-  const norm = normalizeAviationText(interpretTransmission(rawText,spec,ctx));
+  const norm = normalizeAviationText(interpretTransmission(rawText,spec,ctx),ctx.callsign);
   const { callsign, weather, airport, abbrevAllowed } = ctx;
+  const spoken = pilotPhrases(norm.text);
 
-  if (!spec.requestRepeat && /\b(?:say (?:that )?again|repeat|come again)\b/.test(norm.text)) {
+  if (!spec.requestRepeat && /\b(?:say again|repeat)\b/.test(spoken)) {
     return {
       passed: false,
       perfect: false,
@@ -452,6 +598,7 @@ export function evaluateTransmission(rawText, spec, ctx) {
   }
 
   const checklist = [];
+  let altitudes = [];
   const missingCritical = [];
   const missingStandard = [];
   const polishTips = [];
@@ -480,11 +627,11 @@ export function evaluateTransmission(rawText, spec, ctx) {
   let heardIntent = null;
   const hasPhrase = (p) => {
     const re = new RegExp(`\\b${p.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`);
-    return re.test(norm.text) || re.test(norm.digitText);
+    return re.test(spoken) || (/\d/.test(p) && re.test(norm.digitText));
   };
   const scoreKeyword = (kw) => {
     if (kw.intent) {
-      heardIntent = detectIntent(norm.text);
+      heardIntent = landingIntent(spoken);
       if (kw.optional && !heardIntent) return;
       if (heardIntent==="conflict" || heardIntent==="option" || (airport?.type==="towered" && ["low","stopgo"].includes(heardIntent))) {
         checkItem(false,"Clarify your intentions for this exercise (full stop or touch and go)",true);
@@ -500,11 +647,11 @@ export function evaluateTransmission(rawText, spec, ctx) {
       checkItem(false,kw.label,true,"You’re flying another lap. Tell traffic you’re staying in the pattern.");
       return;
     }
-    const side = (kw.label.match(/^(?:midfield |entering )?(left|right) (base|downwind|crosswind|closed)/i) || []).slice(1).map((x) => x.toLowerCase());
+    const side = (kw.label.match(/^(?:midfield |entering )?(left|right) (base|downwind|crosswind|closed|traffic)/i) || []).slice(1).map((x) => x.toLowerCase());
     const position=kw.any.find(p=>/^\d+ miles (?:north|south|east|west)/i.test(p));
     if (position) {
       const [distance,,bearing]=position.toLowerCase().split(" ");
-      const reports=[...norm.digitText.matchAll(/\b(\d+) (?:miles )?((?:north|south)?(?:east|west)|north|south)\b/g)];
+      const reports=positions(norm.digitText);
       const ok=reports.length>0 && reports.every(m=>m[1]===distance && m[2]===bearing);
       checkItem(ok,kw.label,Boolean(kw.critical),`Give your distance and direction together. Your position is ${position} of the field.`);
       if (!ok) polishTips.push(reports.length
@@ -513,6 +660,12 @@ export function evaluateTransmission(rawText, spec, ctx) {
       return;
     }
     let phrases = kw.any;
+    if (phrases.includes("right closed traffic") || phrases.includes("right traffic")) {
+      if (/\bleft (?:traffic|closed traffic|pattern)\b|\b(?:not|negative|unable to)(?: make)? right (?:traffic|closed|pattern)\b/.test(spoken)) {
+        checkItem(false,kw.label,true,"The pattern in this exercise uses right traffic.");
+        return;
+      }
+    }
     if(phrases.includes("cleared into bravo")){
       phrases=[...phrases,"cleared bravo airspace","cleared the bravo airspace","cleared class bravo","cleared into the class bravo"];
       if(/\b(?:negative|not|no|never|unable|cancelled|outside|without)\b/.test(norm.text))phrases=[];
@@ -524,7 +677,7 @@ export function evaluateTransmission(rawText, spec, ctx) {
       phrases = kw.any.filter((p) => /\b(left|right)\b/i.test(p));
       if (!phrases.length) phrases = [`${side[0]} ${side[1]}`];
       const other = side[0] === "left" ? "right" : "left";
-      if (new RegExp(`\\b(?:not|no|never|unable to (?:join|enter)) (?:the )?${side[0]} ${side[1]}\\b`).test(norm.text))phrases=[];
+      if (new RegExp(`\\b(?:not|no|never|negative|(?:unable to|cannot|not) (?:join|enter|turn|joining|turning|entering)) (?:the )?${side[0]} ${side[1]}\\b`).test(spoken))phrases=[];
       if (hasPhrase(`${other} ${side[1]}`)) {
         phrases = [];
         polishTips.push(`You said "${other} ${side[1]}", but this pattern is ${side[0]} traffic. Saying the wrong side can send other pilots looking in the wrong place (AC 90-66C).`);
@@ -535,7 +688,7 @@ export function evaluateTransmission(rawText, spec, ctx) {
       const leg = side[1]==="closed" ? "closed traffic" : side[1];
       hint = `Include the direction when you say “${side[0]} ${leg}”.`;
     }
-    checkItem(phrases.some(hasPhrase), kw.label, Boolean(kw.critical), hint);
+    checkItem(pilotMeaning(spoken, norm.digitText, kw, spec) ?? phrases.some(hasPhrase), kw.label, Boolean(kw.critical), hint);
   };
 
   // Evaluate in natural AIM 4-2-3 / 4-1-9 spoken order:
@@ -562,11 +715,13 @@ export function evaluateTransmission(rawText, spec, ctx) {
   if (spec.facility) {
     const opts = [].concat(spec.facility).map((x) => x.toLowerCase());
     const towered=airport?.type==="towered";
+    const address=spoken.replace(/^squawk regional (?=tower|ground|departure|approach)/,"squawk ")
+      .replace(/^squawk (?=(?:international|municipal) (?:tower|ground|approach))/,"");
     // Match the addressed station, not a later request like "ready for departure".
     const ok = spec.ctafClosing && airport
-      ? norm.text.startsWith(airport.shortName.toLowerCase()+" traffic ")
-      : towered ? opts.some(o=>norm.text.startsWith(o+" "))
-      : opts.some(o => norm.text.includes(o));
+      ? address.startsWith(airport.shortName.toLowerCase()+" traffic ")
+      : towered ? opts.some(o=>address.startsWith(o+" "))
+      : opts.some(o => address.includes(o));
     if (brief && !ok) coachAirport=true;
     else {
       const station=towered && Object.values(airport.freqs || {}).find(f=>f.label?.toLowerCase()===opts[0]);
@@ -613,22 +768,29 @@ export function evaluateTransmission(rawText, spec, ctx) {
 
   // 3b. Altitude (right after position, matching "10 miles south at 3,000")
   if (spec.altitude) {
-    const ok = matchesAltitude(norm, spec.altitude);
-    if(ok && shortenedHundreds(norm.words,spec.altitude)){
+    altitudes=altitudeReport(norm);
+    const ok = altitudes.length===1 && altitudes[0]===Number(spec.altitude);
+    // A nonstandard grouping can still communicate the right value.
+    // Score only the report. Teach the phrasing without deducting points.
+    const suggestion = ok && !missingCritical.length && altitudeCoach(rawText, altitudes[0]);
+    if (suggestion) positiveNotes.push(suggestion);
+    else if(ok && !missingCritical.length && shortenedHundreds(norm.words,spec.altitude)){
       positiveNotes.push("For "+Number(spec.altitude).toLocaleString("en-US")+" ft, say “"+altitudeWords(spec.altitude)+"” (AIM 4-2-9).");
     }
     checkItem(ok, `Altitude (${Number(spec.altitude).toLocaleString()} ft)`, true,
+      altitudes.length ? "I heard "+altitudes.map(n=>n.toLocaleString("en-US")).join(" and ")+" feet. Check your altitude and try again." :
       `Include the altitude in feet. For this call, use ${Number(spec.altitude).toLocaleString("en-US")} feet.`);
   }
 
   // 3c. ATIS letter
   if (spec.atis) {
     const letter = weather.atisCode.toLowerCase();
-    const word = weather.atisWord.toLowerCase();
     // ATIS must be connected to a weather cue. A tail ending in Mike
     // or a taxi clearance via Bravo is not evidence of receiving ATIS.
-    const reports=[...norm.text.matchAll(/\b(?:information|info|atis|with|have)\s+(?:the )?(?:information |info |atis )?([a-z]+)\b/g)];
-    const hasLetter=reports.some(m=>m[1]===word || m[1]===letter);
+    const reports=[...spoken.matchAll(/\b(?:information|info|atis|(?:with|have|got|copied|received)(?! a )) (?:the )?(?:information |info |atis |weather )?([a-z]+)\b/g)]
+      .map(m=>phoneticLetter(m[1])).filter(Boolean);
+    const denied=/\b(?:(?:without|negative|no|not) (?:the )?(?:information|atis|info)|(?:don t|dont|do not|did not|haven t|have not|not) (?:yet )?(?:have|got|copied|received))\b/.test(spoken);
+    const hasLetter=!denied && reports.length>0 && reports.every(code=>code===letter);
     checkItem(hasLetter, `ATIS Information ${weather.atisWord}`, true,
       `Include “with information ${weather.atisWord}” to confirm which ATIS you heard.`);
     if (!hasLetter && /\bwith the numbers\b|\bgot the numbers\b/.test(norm.text)) {
@@ -646,15 +808,11 @@ export function evaluateTransmission(rawText, spec, ctx) {
   // Drawing a target doesn't mean the pilot has identified it.
   let contact;
   if (spec.trafficReport) {
-    const text=norm.text.replace(/\bin (?:site|cite)\b|\binsight\b/g,"in sight");
-    const negative=/\b(?:negative contact|no contact|looking|searching|not in sight|no traffic in sight|don t have (?:the )?traffic|do not have (?:the )?traffic)\b/g;
-    const rest=text.replace(negative," ");
-    const searching=rest!==text || /\bnegative\b/.test(text);
-    const seen=/\b(?:in sight|have (?:the )?traffic)\b/.test(rest);
-    if (seen!==searching) contact=seen?"sighted":"searching";
+    contact=trafficStatus(spoken);
     const unseen=spec.trafficReport==="unseen";
     const valid=unseen?contact==="searching":!!contact;
     checkItem(valid,"Traffic status",true);
+    if(valid && /\bno joy\b/.test(spoken)) positiveNotes.push("For traffic you can’t see, the standard call is “negative contact.”");
     if(!valid) polishTips.push(unseen
       ? "In this exercise the reported aircraft is out of view. Report negative contact."
       : "Give one report. Say “traffic in sight” only if you visually identify the aircraft. Otherwise say “negative contact”.");
@@ -668,10 +826,15 @@ export function evaluateTransmission(rawText, spec, ctx) {
       .replace(aircraftRegistration,"");
     // On a single strip, “runway three zero, right closed traffic” describes a turn.
     const numbered=/[lrc]$/i.test(spec.runway)?assigned:
-      assigned.replace(/\b(?:left|right) (?:closed traffic|traffic|pattern|turn|crosswind|downwind|base)\b/g,"");
+      assigned.replace(/\b(?:left|right) (?:hand(?:ed)? )?(?:closed(?: traffic)?|traffic|pattern|turn|crosswind|downwind|base)\b/g,"");
     const runwayReports = brief ? numbered.replace(/\bgo around (?:on |over )?(?=\d{1,2}\b)/g,"runway ") : numbered;
     const ambiguous=/\b\d{1,2}\s*(?:left|right|center|l|r|c)\s+(?:left|right|center|l|r|c)\b(?!\s+(?:closed|traffic|turn|pattern|downwind|crosswind|base)\b)/.test(runwayReports);
-    const ok = !ambiguous && matchesRunway({digitText:runwayText,text:runwayText}, spec.runway)
+    // A parallel runway read back without "runway" still names a side.
+    // Exclude crossing instructions, which can legitimately name two strips.
+    const parallelConflict=/[lrc]$/i.test(spec.runway) && !spec.crossRunway &&
+      [...runwayText.matchAll(/\b(\d{1,2})\s*(left|right|center|l|r|c)\b/g)]
+        .some(([,n,side])=>String(+n)+side[0]!==spec.runway.toLowerCase());
+    const ok = !ambiguous && !parallelConflict && matchesRunway({digitText:runwayText,text:runwayText}, spec.runway)
       && ![...runwayReports.matchAll(/\brunway (\d{1,2})\s*(left|right|center|l|r|c)?\b/g)]
         .some(m=>String(+m[1])+(m[2]?.[0]||"")!==spec.runway.toLowerCase());
     const omitted = brief && !/\brunway\b|\b(?:go around|on|over) \d+\b|\b\d{1,2}[lrc]?\b/.test(runwayText);
@@ -704,28 +867,8 @@ export function evaluateTransmission(rawText, spec, ctx) {
   // 4c. Taxiway(s)
   if (spec.taxiways && spec.taxiways.length) {
     const routeHint=`Listen for ${spec.taxiways.map(t=>PHONETIC[t]).join(", ")}. Repeat the taxi route in the order given.`;
-    const via = norm.text.match(/\bvia\s+(.+)/);
-    if (via && spec.taxiCritical) {
-      const route=[];
-      for (const token of via[1].split(" ")) {
-        if (["taxiway","taxiways","and","then"].includes(token)) continue;
-        if (token==="november" && route.length>=spec.taxiways.length) break;
-        const code=PHONETIC_TO_CHAR[token] || (/^[a-z]$/.test(token)?token:null);
-        if (!code) break;
-        route.push(code);
-      }
-      checkItem(route.join("")===spec.taxiways.join("").toLowerCase(),"Taxi via "+spec.taxiways.join(" → "),true,routeHint);
-    } else {
-      if(spec.taxiways.length>1) {
-        const words=spec.taxiways.map(t=>PHONETIC[t].toLowerCase());
-        checkItem(norm.text.includes(words.join(" ")),"Taxi route in order ("+spec.taxiways.join(" → ")+")",true,routeHint);
-      }
-      for (const tw of spec.taxiways) {
-        const beforeId=norm.text.split(aircraftPrefix)[0];
-        const route=spec.taxiCritical && beforeId.trim()?beforeId:norm.text;
-        checkItem(matchesTaxiway({text:route},tw),"Taxiway "+(PHONETIC[tw] || tw),Boolean(spec.taxiCritical),routeHint);
-      }
-    }
+    const route=taxiRoute(spoken, spec.crossAt);
+    checkItem(route.join("")===spec.taxiways.join("").toLowerCase(),"Taxi via "+spec.taxiways.join(" → "),Boolean(spec.taxiCritical),routeHint);
   }
 
   // 4d. Mandatory Hold Short readback (AIM 4-4-7)
@@ -748,16 +891,17 @@ export function evaluateTransmission(rawText, spec, ctx) {
 
   if (spec.crossAt) {
     const spot=PHONETIC[spec.crossAt].toLowerCase();
-    checkItem(hasPhrase("at "+spot) || hasPhrase("at "+spec.crossAt),"Cross at "+PHONETIC[spec.crossAt],true);
+    const at = spoken.match(crossingLocation);
+    checkItem(at?.[1]===spot || at?.[1]===spec.crossAt.toLowerCase(),"Cross at "+PHONETIC[spec.crossAt],true);
   }
   if (spec.destination) {
     const continuation=normalizeAviationText(norm.text.replace(/\bto (?=(?:runway )?(?:\d|one|two|three|four|five|six|seven|eight|nine))/g,"to runway ")).digitText.split(/\b(?:cross|crossing)\b/).at(-1).replace(/^\s*(?:runway )?\d+\s*(?:left|right|l|r)?/,"");
     checkItem(matchesRunway({digitText:continuation,text:continuation},spec.destination),"Continue to "+spec.destination,true);
   }
-  const landingConflict=hasPhrase("cleared to land") &&
-    /\b(?:go around|going around|cleared for takeoff|line up and wait|hold short|cleared for the option)\b/.test(norm.text);
+  const clarification=spec.keywords?.some(kw=>kw.any?.includes("verify"));
+  const conflict=!clarification && conflictingReadback(spoken);
   const instructions=brief ? norm.text.replace(/\bunable to land\b/g,"") : norm.text;
-  if (landingConflict || ((spec.holdShort || spec.crossRunway || spec.taxiCritical || spec.runwayCritical) &&
+  if (conflict || ((spec.holdShort || spec.crossRunway || spec.taxiCritical || spec.runwayCritical) &&
       /\b(?:do not|don t|dont|not cleared|not clear|uncleared|cancel(?:ed|led)?|unable|negative clearance|negative cleared|no clearance|no cleared|never cleared)\b/.test(instructions))) {
     checkItem(false,"Clarify conflicting instructions",true);
   }
@@ -765,15 +909,17 @@ export function evaluateTransmission(rawText, spec, ctx) {
     checkItem(false,"Conflicting instruction",true);
   }
   if(spec.heading) {
-    const headings=[...norm.digitText.matchAll(/(?:^|\bheading |\bfly )(\d{3})\b/g)];
-    checkItem(headings.some(m=>m[1]===spec.heading),"Heading "+spec.heading,true,
+    const text=norm.reports.replace(/\b\d{3} correction (?:heading )?(?=\d{3}\b)/g,"");
+    const headings=[...text.matchAll(/(?:^|\b(?:heading|fly|turning|turn|left|right)(?: to| of)? )(\d{3})(?= |$)/g)];
+    checkItem(headings.length>0 && headings.every(m=>m[1]===spec.heading),"Heading "+spec.heading,true,
       `Give all three digits of the assigned heading, ${spec.heading}.`);
   }
   // 4f. Frequency readback
   if (spec.freq) {
-    const fr = matchesFreq(norm, spec.freq);
+    const corrected=norm.reports.replace(/\b\d{2,3}\.\d+ correction (?=\d{2,3}\.\d+)/g,"");
+    const fr = matchesFreq({reports:corrected}, spec.freq);
     const conflicting=Object.entries(airport?.freqs || {}).some(([role,f])=>
-      f.freq!==spec.freq && (new RegExp("\\b"+role+" (?=\\d|point)").test(norm.digitText) || norm.digitText.split(" ").includes(f.freq)));
+      f.freq!==spec.freq && (new RegExp("\\b"+role+" (?=\\d|point)").test(corrected) || corrected.split(" ").includes(f.freq)));
     checkItem(fr.ok && !conflicting, `Frequency ${spec.freq}`, true,
       `Repeat the assigned frequency, ${spec.freq}, before switching stations.`);
     if (fr.ok && fr.usedSlang) {
@@ -858,7 +1004,9 @@ export function evaluateTransmission(rawText, spec, ctx) {
 
   let summary = "All expected details received.";
   if (needsReadback) {
-    summary = `Missing required item${missingCritical.length > 1 ? "s" : ""}: ${missingCritical.join(", ")}.`;
+    summary = missingCritical.length===1 && missingCritical[0].startsWith("Altitude") && altitudes.length
+      ? "I heard "+altitudes.map(n=>n.toLocaleString("en-US")).join(" and ")+" ft. This call needs "+Number(spec.altitude).toLocaleString("en-US")+" ft."
+      : `Missing required item${missingCritical.length > 1 ? "s" : ""}: ${missingCritical.join(", ")}.`;
   } else if (!passed) {
     summary = `Include ${missingStandard.join(", ")}.`;
   } else if (missingStandard.length > 0) {
@@ -880,6 +1028,7 @@ export function evaluateTransmission(rawText, spec, ctx) {
     polishTips: [...polishTips, ...positiveNotes],
     summary,
     score,
+    altitudes,
     intent: heardIntent,
     contact,
     heard: norm.text,
@@ -888,7 +1037,7 @@ export function evaluateTransmission(rawText, spec, ctx) {
 
 /**
  * Browser speech recognition wrapper (Chrome/Edge/Android: SpeechRecognition; Safari/iOS: webkitSpeechRecognition).
- * Reports `denied` when the mic permission is refused so the app can fall back to Build/Type.
+ * Reports `denied` when the mic permission is refused so the app can fall back to Type.
  * onEnd(text) always receives the best transcript we have (final results, else the last interim text),
  * because iOS often delivers the final result only after stop().
  */

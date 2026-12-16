@@ -1,15 +1,15 @@
-import {controllers} from "./controller-voices.js?v=47afdaca80";
-import {validPilotVoice} from "./voice-pack.js?v=47afdaca80";
-import {buildCallsign} from "./callsign.js?v=47afdaca80";
-import {horizon,rose} from "../../js/views/illustrations.js?v=47afdaca80";
-import {situations} from "../data/situations.js?v=47afdaca80";
-import {runwayPlan} from "../data/runways.js?v=47afdaca80";
-import { lessons } from "../data/decisions.js?v=47afdaca80";
-import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=47afdaca80";
-import { esc } from "../../js/core/util.js?v=47afdaca80";
-import { createAirportDiagram } from "./diagram.js?v=47afdaca80";
-import { createAirport } from "../data/airports.js?v=47afdaca80";
-import { MISSION_CATALOG } from "../data/missions.js?v=47afdaca80";
+import {controllers} from "./controller-voices.js?v=ef0fbb973a";
+import {validPilotVoice} from "./voice-pack.js?v=ef0fbb973a";
+import {buildCallsign} from "./callsign.js?v=ef0fbb973a";
+import {horizon,rose} from "../../js/views/illustrations.js?v=ef0fbb973a";
+import {situations} from "../data/situations.js?v=ef0fbb973a";
+import {runwayPlan} from "../data/runways.js?v=ef0fbb973a";
+import { lessons } from "../data/decisions.js?v=ef0fbb973a";
+import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=ef0fbb973a";
+import { esc } from "../../js/core/util.js?v=ef0fbb973a";
+import { createAirportDiagram } from "./diagram.js?v=ef0fbb973a";
+import { createAirport } from "../data/airports.js?v=ef0fbb973a";
+import { MISSION_CATALOG } from "../data/missions.js?v=ef0fbb973a";
 
 const ordered = [...MISSION_CATALOG].sort((a,b)=>a.order-b.order);
 const find = id=>ordered.find(m=>m.id===id);
@@ -78,7 +78,7 @@ export function welcome(store) {
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
       </svg>
-      <span>Download · 56 MB</span>
+      <span>Download · 57 MB</span>
     </button>
     <button type="button" id="mic-test" hidden>Test mic</button>
   </section>
@@ -114,7 +114,7 @@ export function library(store) {
     <label>ATC volume <input type="range" min="0" max="1" step=".05" id="radioVolume" value="${Number(store.radioVolume)}"></label>
     <label>Traffic volume <input type="range" min="0" max="1" step=".05" id="trafficVolume" value="${Number(store.trafficVolume)}"></label>
     <label><input type="checkbox" id="record" ${store.record?"checked":""}> Record my calls for this session</label>
-    <small>Optional recordings stay in memory for the debrief and are discarded when you leave the flight or debrief. Your current flight and its transcripts stay in this browser until completion or replacement. <a href="./asr/p1/credits.txt" target="_blank" rel="noopener">Speech model credits</a></small>
+    <small>Recordings and call transcripts stay in memory for this flight and its debrief. You can resume your progress without saving your calls. <a href="./asr/p1/credits.txt" target="_blank" rel="noopener">Speech model credits</a></small>
     ${store.resume?'<button class="rd-mini-btn" id="discard">Forget unfinished flight</button>':""}
   </div></details>
   <h2 class="rd-library-title">Practice library</h2><nav class="rd-tabs" aria-label="Practice library">
@@ -253,7 +253,7 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
   bindVoicePreview(el("rd-voice-test"),"pilot",call=>"Squawk Field traffic, "+call+", right downwind runway two one, Squawk Field.");
   bindVoicePreview(el("natural-test"),"tower",call=>call+", traffic on a two mile final. Report in sight.");
   el("rate").onchange=e=>{store.rate=+e.target.value;save(store)};
-  el("press").onchange=e=>{store.tap=e.target.value==="tap";save(store)};
+  el("press").onchange=e=>{store.tap=e.target.value==="tap"};
   el("lighting").onchange=e=>{store.lighting=e.target.value;save(store)};
   for(const k of ["radioVolume","trafficVolume"]) el(k).oninput=e=>{store[k]=Number(e.target.value);save(store)};
   el("record").onchange=e=>store.record=e.target.checked;
@@ -272,10 +272,10 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
       checking:"Checking this device…",
       needed:"Voice practice requires this download. Your calls are transcribed on this device.",
       restoring:"Starting voice practice on this device…",
-      loading:recognizer.progress===100?"Preparing speech recognition…":"Downloading for this browser. You can keep practicing with Build or Type.",
+      loading:recognizer.progress===100?"Preparing speech recognition…":"Downloading for this browser. You can keep practicing with Type.",
       ready:"Your calls are transcribed on this device.",
-      unavailable:"This browser can’t run voice practice. Use Build or Type instead.",
-      error:"Voice setup didn’t finish. Try again or practice with Build or Type."
+      unavailable:"This browser can’t run voice practice. Use Type instead.",
+      error:"Voice setup didn’t finish. Try again or practice with Type."
     }[phase];
     const title=ready?"Voice ready":"Aviation speech recognition";
     if(el("pilot-title").textContent!==title)el("pilot-title").textContent=title;
@@ -285,7 +285,7 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
     progress.value=recognizer.progress;
     download.hidden=ready || !supported || phase==="restoring" || phase==="loading";
     download.disabled=phase!=="needed" && phase!=="error";
-    download.querySelector("span").textContent=phase==="error"?"Retry · 56 MB":"Download · 56 MB";
+    download.querySelector("span").textContent=phase==="error"?"Retry · 57 MB":"Download · 57 MB";
     mic.hidden=!ready;
     el("record").disabled=!ready;
   });
@@ -300,6 +300,6 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
       mic.textContent="Test mic";
       status.textContent=t;
     };
-    recognizer.start({onReady:()=>status.textContent="Speak a practice call, then tap Stop.",onEnd:t=>reset(t?"Heard “"+t+"”":"No speech detected. Check microphone access."),onError:()=>reset("Microphone unavailable. You can still type or build calls.")});
+    recognizer.start({onReady:()=>status.textContent="Speak a practice call, then tap Stop.",onEnd:t=>reset(t?"Heard “"+t+"”":"No speech detected. Check microphone access."),onError:()=>reset("Microphone unavailable. You can still type your calls.")});
   };
 }

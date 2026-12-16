@@ -9,7 +9,8 @@ const b=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({exec
 try{
  const context=await b.newContext({viewport:{width:390,height:844}});
  const p=await context.newPage();
- p.setDefaultTimeout(19000);
+ const timeout=process.env.RADIO_URL?.startsWith("https:") ? 90000 : 19000;
+ p.setDefaultTimeout(timeout);
  const errors=[],assets=[],posts=[];
  p.on("pageerror",e=>errors.push(e.message));
  p.on("request",r=>{
@@ -40,12 +41,12 @@ try{
      return dest.stream;
    };
  });
- const url="http://127.0.0.1:8765/radio/";
+ const url=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/";
  await p.goto(url);
  await p.waitForSelector(".rd-asr[data-phase=needed]");
  assert.equal(assets.length,0);
  assert.match(await p.innerText("#pilot-status"),/requires this download/);
- assert.match(await p.innerText("#pilot-asr"),/56 MB/);
+ assert.match(await p.innerText("#pilot-asr"),/57 MB/);
  assert.ok(await p.isHidden("#mic-test"));
  await p.evaluate(()=>{
    const progress=document.querySelector("#pilot-progress");
@@ -81,6 +82,7 @@ try{
  await p.waitForFunction(()=>document.querySelector("#mic-test").textContent==="Test mic");
  assert.match(await p.innerText("#mic-status"),/right crosswind runway two remaining in the pattern/);
  await p.click(".rd-prefs:not(.rd-runways) summary");
+ await p.selectOption("#press","tap");
  await p.check("#record");
  await p.locator('[data-mission="sqf-pattern-first"]').first().click();
  const practice=runway=>say("#fs-ptt-btn",["squawk field traffic","skyhawk one seven two sierra papa","right downwind",runway,"squawk field"]);
@@ -90,13 +92,13 @@ try{
  assert.match(await p.inputValue("#fs-type-in"),/runway one two/);
  await practice("runway two three");
  await p.waitForSelector(".fs-review-call, .fs-fb");
- if(await p.isVisible(".fs-review-call"))await p.click(".fs-review-call button");
+ if(await p.isVisible(".fs-review-call"))await p.click(".fs-review-call [type=submit]");
  await p.waitForSelector(".fs-fb");
  assert.equal(await p.evaluate(()=>window.__rd.state.attempts[0].score),100);
  assert.equal(await p.evaluate(()=>window.browserCalls),0);
  // A fresh tab shares the browser cache, without any session preference.
  const other=await p.context().newPage();
- other.setDefaultTimeout(19000);
+ other.setDefaultTimeout(timeout);
  const watchDownloads=page=>page.on("request",r=>{
    if(/(pilot|runtime|head-v\d+)\.bin$/.test(r.url()))assets.push(r.url());
  });
@@ -107,24 +109,29 @@ try{
  assert.equal(assets.filter(x=>x.endsWith("/pilot.bin")).length,1);
  assert.equal(assets.filter(x=>x.endsWith("/runtime.bin")).length,1);
  assert.equal(await other.evaluate(()=>window.stream===undefined && !window.browserCalls),true);
- const heads=()=>assets.filter(x=>x.endsWith("/head-v5.bin")).length;
+ const heads=()=>assets.filter(x=>x.endsWith("/head-v7.bin")).length;
  assert.equal(heads(),1);
- // An existing P4 installation needs only the new classifier.
+ // An existing P5 or P6 installation needs only the new classifier.
  await other.evaluate(async()=>{
    const c=await caches.open("sqs-pilot-p1");
-   await c.put("./asr/p1/head-v4.bin",new Response(new Uint8Array(20)));
-   await c.delete("./asr/p1/head-v5.bin");
+   await c.put("./asr/p1/head-v5.bin",new Response(new Uint8Array(20)));
+   await c.put("./asr/p1/head-v6.bin",new Response(new Uint8Array(20)));
+   const head=(await c.keys()).find(k=>new URL(k.url).pathname.endsWith("/head-v7.bin"));
+   if(!head || !new URL(head.url).searchParams.has("rev"))throw Error("Missing versioned P7 classifier");
+   await c.delete(head);
  });
  await other.reload();
  await other.waitForSelector(".rd-asr[data-phase=ready]");
  assert.equal(heads(),2);
- assert.ok(!assets.some(x=>x.endsWith("/radio.json")||/head-v[234]\.bin$/.test(x)));
+ assert.ok(!assets.some(x=>x.endsWith("/radio.json")||/head-v[23456]\.bin$/.test(x)));
  assert.equal(assets.filter(x=>x.endsWith("/pilot.bin")).length,1);
  assert.equal(assets.filter(x=>x.endsWith("/runtime.bin")).length,1);
  // Reject an invalid cached classifier, then recover with a fresh download.
  await other.evaluate(async()=>{
    const c=await caches.open("sqs-pilot-p1");
-   await c.put("./asr/p1/head-v5.bin",new Response(new Uint8Array(20)));
+   const head=(await c.keys()).find(k=>new URL(k.url).pathname.endsWith("/head-v7.bin"));
+   if(!head || !new URL(head.url).searchParams.has("rev"))throw Error("Missing versioned P7 classifier");
+   await c.put(head,new Response(new Uint8Array(20)));
  });
  await other.reload();
  await other.waitForSelector(".rd-asr[data-phase=error]");
@@ -136,7 +143,7 @@ try{
  await other.close();
  // Fresh profile, direct flight link, interrupted download and recovery.
  const fresh=await b.newPage({viewport:{width:320,height:568}});
- fresh.setDefaultTimeout(19000);
+ fresh.setDefaultTimeout(timeout);
  fresh.on("pageerror",e=>errors.push(e.message));
  watchDownloads(fresh);
  await fresh.addInitScript(()=>{
@@ -160,9 +167,8 @@ try{
  await fresh.waitForSelector("#fs-download:enabled");
  assert.match(await fresh.innerText("#fs-download"),/Retry/);
  assert.equal(await fresh.inputValue("#fs-type-in"),"my draft");
- await fresh.click('[data-inmode="builder"]');
- await fresh.waitForSelector('[data-inmode="ptt"]');
- await fresh.click('[data-inmode="ptt"]');
+ await fresh.click('[data-inmode="type"]');
+ assert.equal(await fresh.locator("#fs-type-in").count(),0);
  await fresh.click("#fs-download");
  await fresh.waitForSelector("#fs-ptt-btn:enabled");
  assert.ok(await fresh.isHidden("#fs-download"));

@@ -16,7 +16,7 @@ try{
  await p.route("**/radio/audio/*.mp3",r=>r.abort());
  await p.addInitScript(()=>{
    localStorage.setItem("sqs.access","1");
-   localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N576Y",light:true,inputMode:"type",pilotVoice:"am_onyx"}));
+   localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N576Y",light:true,pilotVoice:"am_onyx"}));
    window.said=[];
    speechSynthesis.speak=u=>{
      u.onstart?.();
@@ -36,6 +36,7 @@ try{
    await p.waitForSelector("#fs-dock");
    const play=p.locator("#fs-listen-next").filter({hasText:"Play call"});
    if(await play.isVisible())await play.click();
+   if(id!=="sqr-cold-dep")await p.click("[data-inmode=type]",{timeout:15000});
  };
  const send=async text=>{
    await p.fill("#fs-type-in",text);
@@ -56,11 +57,8 @@ try{
  await p.waitForSelector(".fs-taxi-btn");
  await open("radio-searching");
  await p.waitForSelector("#fs-type-in");
- await p.click("[data-inmode=builder]");
- await p.click('[data-val="traffic in sight"]');
- await p.click('[data-val="Skyhawk Five Seven Six Yankee"]');
  await p.evaluate(()=>window.hold=true);
- await p.click("#fs-tx-b");
+ await send("Traffic in sight, Skyhawk 576Y");
  await p.click("#fs-continue-btn");
  await p.waitForTimeout(360);
  assert.equal((await log()).length,2);
@@ -99,21 +97,18 @@ try{
  await p.click("#fs-continue-btn");
  await p.waitForSelector(".fs-taxi-btn");
  assert.equal(await p.evaluate(()=>window.naturalStarted),false);
- // Exercise actual Build audio after the incoming controller finishes.
+ // Exercise recorded pilot audio after the incoming controller finishes.
  await open("radio-searching");
  await p.waitForSelector("#fs-type-in",{timeout:15000});
- await p.click("[data-inmode=builder]");
- await p.click('[data-val="traffic in sight"]');
- await p.click('[data-val="Skyhawk Five Seven Six Yankee"]');
  requested.length=0;
- const beforeBuild=await log();
+ const beforeReply=await log();
  await p.evaluate(()=>window.naturalStarted=false);
- await p.click("#fs-tx-b");
+ await send("Traffic in sight, Skyhawk 576Y");
  await p.waitForFunction(()=>window.naturalStarted);
  for(const id of voiceParts("Traffic in sight, Skyhawk Five Seven Six Yankee","pilot","am_onyx")){
    assert.ok(requested.includes(id+".mp3"));
  }
- assert.deepEqual(await log(),beforeBuild);
+ assert.deepEqual(await log(),beforeReply);
  await p.route("**/radio/audio/*.mp3",r=>r.abort());
  await open("sqr-cold-dep");
  await p.click("#fs-listen-next");
@@ -123,6 +118,7 @@ try{
  await p.click('[data-fkey="tower"]');
  assert.equal(await p.locator("#fs-type-in").count(),0);
  await p.click('[data-fkey="ground"]');
+ await p.click("[data-inmode=type]");
  await p.waitForSelector("#fs-type-in");
  assert.ok(await p.locator(".fs-freq").evaluateAll(all=>all.length===5 && all.every(btn=>{
    const r=btn.getBoundingClientRect();

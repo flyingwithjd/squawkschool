@@ -17,7 +17,7 @@ function pilotSpeech(){
     stop(){
       const c=call;
       call=null;
-      c?.onEnd(window.heard||"",window.others||[]);
+      c?.onEnd(window.heard||"",window.others||[],window.localResult);
     }
   };
 }

@@ -10,7 +10,7 @@ try {
     p.on("pageerror",e=>{errors.push(e);console.error(e)});
     await p.addInitScript(()=>{
       localStorage.setItem("sqs.access","1");
-      if (!localStorage.getItem("sqs.radio.v1")) localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N831FW",inputMode:"type",light:innerWidth<1000}));
+      if (!localStorage.getItem("sqs.radio.v1")) localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N831FW",light:innerWidth<1000}));
       speechSynthesis.speak=u=>{u.onstart?.();setTimeout(()=>u.onend?.(),10)};
     });
     await p.goto("http://127.0.0.1:8765/radio/");
@@ -41,6 +41,7 @@ try {
     await p.waitForSelector("#fs-dock");
     assert.match(await p.textContent("#fs-gps-telem"),/1,000 FT/);
     assert.equal(await p.evaluate(()=>window.__rd.step.evalSpec.runway),"9");
+    await p.click("[data-inmode=type]");
     await p.fill("#fs-type-in","Squawk Field traffic Skyhawk 831FW right downwind runway niner Squawk Field");
     await p.click("#fs-type-form button");
     assert.match(await p.innerText(".fs-fb"),/Excellent/);

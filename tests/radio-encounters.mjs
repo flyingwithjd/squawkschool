@@ -109,7 +109,7 @@ for(const level of [undefined,"easy","medium","hard"]){
       assert.equal(evaluateTransmission(s.hint,s.evalSpec,ctx).score,100);
       assert.ok(!evaluateTransmission("going around runway "+(n%36+1)+" Skyhawk 576 Yankee",s.evalSpec,ctx).passed);
     }
-    for(const input of [s.hint,spokenExample(s.hint),s.builder.map(slot=>slot.opts[0]).join(", ")]){
+    for(const input of [s.hint,spokenExample(s.hint),s.hint.replace(/[,.]/g,"")]){
       const r=evaluateTransmission(input,s.evalSpec,{airport,callsign,weather});
       if(!r.perfect)failures.set("grade "+s.id,[input,r.summary]);
     }

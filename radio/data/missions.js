@@ -1,6 +1,6 @@
-import {cherokee,mooney,vision,visitors,localTraffic,trafficAt,pickTraffic} from "./traffic.js?v=47afdaca80";
-import {departureInfo,departureHandoff,approachCode,approachTransfer,approachCheckIn,towerAtis,afterLanding} from "./regional.js?v=47afdaca80";
-import {airspaceMissions,normalPattern,enroute} from "./airspace.js?v=47afdaca80";
+import {cherokee,mooney,vision,visitors,localTraffic,trafficAt,pickTraffic} from "./traffic.js?v=ef0fbb973a";
+import {departureInfo,departureHandoff,approachCode,approachTransfer,approachCheckIn,towerAtis,afterLanding} from "./regional.js?v=ef0fbb973a";
+import {airspaceMissions,normalPattern,enroute} from "./airspace.js?v=ef0fbb973a";
 // 9 Generic Aviation Radio Missions + Dynamic Random Flight Generator.
 // - 5 Towered Class C missions at KSQR (Squawk Regional, Squawk Regional ID)
 // - 4 Non-Towered CTAF missions at KSQF (Squawk Field Airport, Squawk Field ID — Right Traffic Rwy 30!)
@@ -13,13 +13,7 @@ import {
   speakFreq,
   speakAltimeter,
   spellString,
-} from "../js/callsign.js?v=47afdaca80";
-
-function wrongAtisWord(currentWord) {
-  const pool = ["Alfa", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Kilo", "Mike", "Romeo", "Tango"];
-  const others = pool.filter((w) => w !== currentWord);
-  return others[Math.floor(Math.random() * others.length)];
-}
+} from "../js/callsign.js?v=ef0fbb973a";
 
 export function buildAwosBroadcast(airport, w) {
   const windSpoken = `${spellString(String(w.windDir).padStart(3, "0"))} at ${spellString(w.windSpd)}`;
@@ -68,7 +62,6 @@ function buildFieldPatternTail(cs, isTnG, { prefix = "ctaf", fromExt = false, cl
   const sfx = lap ? `-l${lap}` : "";
   const id = (s) => `${prefix}${sfx}-${s}`;
   const intent = intents[lap]==="low"?"low approach":intents[lap]==="stopgo"?"stop and go":intentPhrase(isTnG);
-      const altIntent = intentPhrase(!isTnG);
   const lapTag = lap ? `Circuit ${lap + 1}: ` : "";
   const steps = [];
   const ctafSpec = (keywords) => ({
@@ -110,12 +103,6 @@ function buildFieldPatternTail(cs, isTnG, { prefix = "ctaf", fromExt = false, cl
       hint: `Squawk Field traffic, ${cs.fullSpoken}, turning right base Runway 30, Squawk Field.`,
       ref: "AIM 4-1-9 · AC 90-66C",
       evalSpec: ctafSpec([{ any: ["right base"], label: "Right base", critical: true }]),
-      builder: [
-        { label: "Start", opts: ["Squawk Field traffic"] },
-        { label: "Callsign", opts: [cs.fullSpoken, cs.abbrevSpoken] },
-        { label: "Leg", opts: ["turning right base Runway 30", "turning left base Runway 30", "turning right downwind Runway 30"] },
-        { label: "End", opts: ["Squawk Field"] },
-      ],
     },
     {
       id: id("fly-base"),
@@ -145,13 +132,6 @@ function buildFieldPatternTail(cs, isTnG, { prefix = "ctaf", fromExt = false, cl
         { any: ["final"], label: "Final", critical: true },
         intentSpec(isTnG, false),
       ]),
-      builder: [
-        { label: "Start", opts: ["Squawk Field traffic"] },
-        { label: "Callsign", opts: [cs.fullSpoken, cs.abbrevSpoken] },
-        { label: "Leg", opts: ["final Runway 30", "turning right base Runway 30"] },
-        { label: "Intentions", opts: ["full stop", "touch and go","stop and go","low approach"] },
-        { label: "End", opts: ["Squawk Field"] },
-      ],
     }
   );
 
@@ -182,13 +162,6 @@ function buildFieldPatternTail(cs, isTnG, { prefix = "ctaf", fromExt = false, cl
           { any: ["right crosswind"], label: "Right crosswind", critical: true },
           { any: ["in the pattern", "in the traffic pattern", "closed traffic"], label: "Remaining in the pattern", stayingInPattern: true },
         ]),
-        builder: [
-          { label: "Start", opts: ["Squawk Field traffic"] },
-          { label: "Callsign", opts: [cs.fullSpoken, cs.abbrevSpoken] },
-          { label: "Leg", opts: ["turning right crosswind Runway 30", "turning left crosswind Runway 30"] },
-          { label: "Intentions", opts: ["remaining in the pattern", "departing the pattern"] },
-          { label: "End", opts: ["Squawk Field"] },
-        ],
       },
       {
         id: id("tng-rejoin"),
@@ -217,12 +190,6 @@ function buildFieldPatternTail(cs, isTnG, { prefix = "ctaf", fromExt = false, cl
           { any: ["right downwind"], label: "Right downwind", critical: true },
           intentSpec(nextTnG, false, true),
         ]),
-        builder: [
-          { label: "Start", opts: ["Squawk Field traffic"] },
-          { label: "Callsign", opts: [cs.fullSpoken, cs.abbrevSpoken] },
-          { label: "Leg", opts: ["right downwind Runway 30", "left downwind Runway 30"] },
-          { label: "End", opts: ["Squawk Field"] },
-        ],
       },
       ...buildFieldPatternTail(cs, nextTnG, { prefix, fromExt: false, clearHint, intents, lap: nextLap })
     );
@@ -255,12 +222,6 @@ function buildFieldPatternTail(cs, isTnG, { prefix = "ctaf", fromExt = false, cl
         evalSpec: {
           ...ctafSpec([{ any: ["clear of", "clear"], label: "Clear of the runway", critical: true }]),
         },
-        builder: [
-          { label: "Start", opts: ["Squawk Field traffic"] },
-          { label: "Callsign", opts: [cs.fullSpoken, cs.abbrevSpoken] },
-          { label: "Report", opts: [clearHint ? "clear of Runway 30, taxiing to the FBO ramp" : "clear of Runway 30", "clear of the active"] },
-          { label: "End", opts: ["Squawk Field"] },
-        ],
       }
     );
   }
@@ -320,12 +281,6 @@ function buildRegionalLandingTail(cs, w, realism, isTnG, { prefix = "rgn", fromN
             intentSpec(nextTnG, false),
           ],
         },
-        builder: [
-          { label: "Facility", opts: ["Squawk Tower"] },
-          { label: "Callsign", opts: [cs.abbrevSpoken, cs.fullSpoken] },
-          { label: "Position", opts: ["midfield right downwind Runway 28 Right", "midfield left downwind Runway 28 Right"] },
-          { label: "Intentions", opts: ["touch and go", "full stop"] },
-        ],
         atcReply: nextTnG
           ? {
               role: "tower",
@@ -361,10 +316,6 @@ function buildRegionalLandingTail(cs, w, realism, isTnG, { prefix = "rgn", fromN
             ? [{ any: ["cleared touch and go", "touch and go"], label: "Cleared touch and go", critical: true }]
             : [{ any: ["cleared to land"], label: "Cleared to land", critical: true }],
         },
-        builder: [
-          { label: "Clearance", opts: nextTnG ? ["Runway 28 Right, cleared touch and go", "Runway 28 Left, cleared to land", "Roger"] : ["Runway 28 Right, cleared to land", "Runway 28 Left, cleared to land", "Roger"] },
-          { label: "Callsign", opts: [cs.abbrevSpoken, cs.fullSpoken] },
-        ],
       },
       ...buildRegionalLandingTail(cs, w, realism, nextTnG, { prefix, fromNode: "dw_mid", intents, lap: nextLap }),
     ];
@@ -414,7 +365,6 @@ export const MISSION_CATALOG = [
       depart.hint=`Squawk Field traffic, ${cs.fullSpoken}, taking Runway 30, right closed traffic, Squawk Field.`;
       depart.evalSpec.keywords=[{any:["taking","departing","rolling","entering"],label:"Departure",critical:true},
         {any:["right closed traffic","right traffic","right pattern","remaining in the pattern","staying in the pattern"],label:"Staying in the pattern",critical:true}];
-      depart.builder[2].opts=["taking Runway 30, right closed traffic","taking Runway 30, northbound departure"];
       const path=["rwy_30_lu","rwy_30_mid","upwind_30"];
       takeoff.prompt="Check the runway and approach once more. Depart and climb straight ahead.";
       takeoff.choices=[{label:"Depart Runway 30",correct:true,path}];
@@ -441,7 +391,6 @@ export const MISSION_CATALOG = [
     skills: ["ATIS letter", "Taxi readback", "Ready for departure", "Takeoff clearance"],
     order: 6,
     build(cs, w, realism) {
-      const badAtis = wrongAtisWord(w.atisWord);
       const real = realism === "real";
       const gndCall = real ? cs.slangSpoken : cs.abbrevSpoken;
       const gndTts = real ? cs.slangTts : cs.abbrevTts;
@@ -471,12 +420,6 @@ export const MISSION_CATALOG = [
                 { any: ["taxi", "vfr", "west", "squawk field", "departure"], label: "Request to taxi VFR west" },
               ],
             },
-            builder: [
-              { label: "Facility", opts: ["Squawk Ground", "Squawk Tower", "Squawk Traffic"] },
-              { label: "Callsign", opts: [cs.fullSpoken, cs.abbrevSpoken] },
-              { label: "Location & ATIS", opts: [`at the FBO with information ${w.atisWord}`, `at the FBO with information ${badAtis}`, `at the ramp with the numbers`] },
-              { label: "Request", opts: ["ready to taxi, VFR west", "ready for takeoff Runway 28R"] },
-            ],
             atcReply: {
               role: "ground",
               speaker: "Squawk Ground · 121.7",
@@ -507,10 +450,6 @@ export const MISSION_CATALOG = [
               text: `${gndCall}, verify Runway 28 Right via Bravo.`,
               tts: `${gndTts}, verify runway two eight right via bravo.`,
             },
-            builder: [
-              { label: "Runway & Route", opts: ["Runway 28 Right via Bravo", "Runway 28 Left via Alpha", "Taxi to the active"] },
-              { label: "Callsign", opts: [cs.abbrevSpoken, "Roger"] },
-            ],
             atcConfirm: {
               role: "ground",
               speaker: "Squawk Ground · 121.7",
@@ -591,12 +530,6 @@ export const MISSION_CATALOG = [
                 { any: ["ready", "departure", "takeoff", "west"], label: "Ready for departure" },
               ],
             },
-            builder: [
-              { label: "Facility", opts: ["Squawk Tower", "Squawk Ground"] },
-              { label: "Callsign", opts: [cs.fullSpoken, cs.abbrevSpoken] },
-              { label: "Position", opts: ["holding short Runway 28 Right at Mike", "holding short Runway 28 Left at Alpha"] },
-              { label: "Intentions", opts: ["ready for departure, VFR west", "ready to taxi"] },
-            ],
             atcReply: {
               role: "tower",
               speaker: "Squawk Tower · 118.1",
@@ -626,11 +559,6 @@ export const MISSION_CATALOG = [
               text: `${gndCall}, confirm cleared for takeoff Runway 28 Right.`,
               tts: `${gndTts}, confirm cleared for takeoff runway two eight right.`,
             },
-            builder: [
-              { label: "Clearance", opts: ["Cleared for takeoff Runway 28 Right", "Line up and wait Runway 28 Right", "Roger, taking the active"] },
-              { label: "Departure", opts: ["straight out", "right closed traffic"] },
-              { label: "Callsign", opts: [cs.abbrevSpoken, cs.fullSpoken] },
-            ],
             atcConfirm: null,
           },
           {
@@ -668,7 +596,6 @@ export const MISSION_CATALOG = [
       const real = realism === "real";
       const gndCall = real ? cs.slangSpoken : cs.abbrevSpoken;
       const gndTts = real ? cs.slangTts : cs.abbrevTts;
-      const badAtis = wrongAtisWord(w.atisWord);
 
       return {
         startNode: "ramp",
@@ -693,12 +620,6 @@ export const MISSION_CATALOG = [
               atis: true,
               keywords: [{ any: ["taxi", "fbo", "ramp", "fbo"], label: "Position & request to taxi" }],
             },
-            builder: [
-              { label: "Facility", opts: ["Squawk Ground", "Squawk Tower"] },
-              { label: "Callsign", opts: [cs.fullSpoken, cs.abbrevSpoken] },
-              { label: "Location & ATIS", opts: [`at the FBO with information ${w.atisWord}`, `at the FBO with information ${badAtis}`] },
-              { label: "Request", opts: ["ready to taxi", "request progressive"] },
-            ],
             atcReply: {
               role: "ground",
               speaker: "Squawk Ground · 121.7",
@@ -730,11 +651,6 @@ export const MISSION_CATALOG = [
               text: `${gndCall}, read back hold short Runway 28 Right!`,
               tts: `${gndTts}, read back hold short runway two eight right!`,
             },
-            builder: [
-              { label: "Route", opts: ["Runway 28 Left via Bravo, Foxtrot", "Runway 28 Right via Alpha"] },
-              { label: "Mandatory Hold", opts: ["hold short of Runway 28 Right", "cross Runway 28 Right", "wilco"] },
-              { label: "Callsign", opts: [cs.abbrevSpoken, "Roger"] },
-            ],
             atcConfirm: {
               role: "ground",
               speaker: "Squawk Ground · 121.7",
@@ -804,11 +720,6 @@ export const MISSION_CATALOG = [
               text: `${gndCall}, confirm crossing Runway 28 Right at Foxtrot.`,
               tts: `${gndTts}, confirm crossing runway two eight right at foxtrot.`,
             },
-            builder: [
-              { label: "Crossing", opts: ["Cross Runway 28 Right at Foxtrot", "Hold short Runway 28 Right"] },
-              { label: "Continue & Freq", opts: ["Alpha to 28 Left, Tower 118.1", "Bravo to 28 Right, Ground 121.7"] },
-              { label: "Callsign", opts: [cs.abbrevSpoken, "Thanks, see ya"] },
-            ],
           },
           {
             id: "taxi-across-28r",
@@ -839,11 +750,6 @@ export const MISSION_CATALOG = [
               runwayCritical: true,
               keywords: [{ any: ["ready", "departure", "takeoff", "holding short"], label: "Ready for departure" }],
             },
-            builder: [
-              { label: "Facility", opts: ["Squawk Tower", "Squawk Ground"] },
-              { label: "Callsign", opts: [cs.fullSpoken, cs.abbrevSpoken] },
-              { label: "Position", opts: ["holding short Runway 28 Left at Mike, ready for departure", "crossing Runway 28 Right"] },
-            ],
             atcReply: {
               role: "tower",
               speaker: "Squawk Tower · 118.1",
@@ -866,10 +772,6 @@ export const MISSION_CATALOG = [
               forbid:["takeoff","take off","departing"],
               keywords: [{ any: ["line up and wait","line up wait","lining up and waiting"], label: "Line up and wait", critical: true }],
             },
-            builder: [
-              { label: "Instruction", opts: ["Runway 28 Left, line up and wait", "Cleared for takeoff Runway 28 Left", "Holding short Runway 28 Left"] },
-              { label: "Callsign", opts: [cs.abbrevSpoken, "Wilco"] },
-            ],
           },
           {
             id: "lineup-move",
@@ -917,10 +819,6 @@ export const MISSION_CATALOG = [
               runwayCritical: true,
               keywords: [{ any: ["cleared for takeoff", "cleared takeoff"], label: "Cleared for takeoff", critical: true }],
             },
-            builder: [
-              { label: "Clearance", opts: ["Cleared for takeoff Runway 28 Left, runway heading", "Line up and wait Runway 28 Left"] },
-              { label: "Callsign", opts: [cs.abbrevSpoken, cs.fullSpoken] },
-            ],
           },
           {
             id: "depart-hs1",
@@ -952,10 +850,8 @@ export const MISSION_CATALOG = [
       const real = realism === "real";
       const isTnG = lapIntent(opts.intents, 0);
       const intent = intentPhrase(isTnG);
-      const altIntent = intentPhrase(!isTnG);
       const shortCall = real ? cs.slangSpoken : cs.abbrevSpoken;
       const shortTts = real ? cs.slangTts : cs.abbrevTts;
-      const badAtis = wrongAtisWord(w.atisWord);
 
       return {
         startNode: "outside",
@@ -984,12 +880,6 @@ export const MISSION_CATALOG = [
                 intentSpec(isTnG, false),
               ],
             },
-            builder: [
-              { label: "Facility", opts: ["Squawk Approach", "Squawk Ground", "Squawk Traffic"] },
-              { label: "Callsign", opts: [cs.fullSpoken, cs.abbrevSpoken] },
-              { label: "Position & Altitude", opts: ["12 miles east at 5,500", "12 miles east (no altitude)"] },
-              { label: "ATIS & Intent", opts: [`with information ${w.atisWord}, inbound Squawk Regional ${intent}`, `with information ${w.atisWord}, inbound Squawk Regional ${altIntent}`, `with information ${badAtis}, inbound ${intent}`, "with the numbers, inbound"] },
-            ],
             atcReply: approachCode(cs),
           },
           ...approachTransfer(cs),
@@ -1010,12 +900,6 @@ export const MISSION_CATALOG = [
                 intentSpec(isTnG, false),
               ],
             },
-            builder: [
-              { label: "Facility", opts: ["Squawk Tower", "Squawk Approach"] },
-              { label: "Callsign", opts: [cs.fullSpoken, cs.abbrevSpoken] },
-              { label: "Position & Alt", opts: ["12 miles east at 5,500", "12 miles east"] },
-              { label: "Intent", opts: [`inbound ${intent}`, `inbound ${altIntent}`, `inbound ${isTnG ? "full stop" : "touch and go"}`] },
-            ],
             atcReply: {
               role: "tower",
               speaker: "Squawk Tower · 118.1",
@@ -1060,10 +944,6 @@ export const MISSION_CATALOG = [
                 intentSpec(isTnG, false),
               ],
             },
-            builder: [
-              { label: "Callsign", opts: [cs.abbrevSpoken, cs.fullSpoken] },
-              { label: "Report", opts: [`midfield right downwind Runway 28 Right, ${intent}`, `midfield right downwind Runway 28 Right, ${altIntent}`, "midfield right downwind Runway 28 Right", "turning final Runway 28 Right"] },
-            ],
             atcReply: {
               role: "tower",
               speaker: "Squawk Tower · 118.1",
@@ -1085,10 +965,6 @@ export const MISSION_CATALOG = [
               trafficReport:"either",
               keywords: [{ any: ["extend downwind","extending downwind","extend right downwind"],label:"Extend downwind",critical:true }],
             },
-            builder: [
-              { label: "Response", opts: ["Extend downwind, traffic in sight", "Extend downwind, looking for traffic", "Turning base now"] },
-              { label: "Callsign", opts: [cs.abbrevSpoken, "Roger"] },
-            ],
           },
           {
             id: "fly-extend",
@@ -1150,15 +1026,6 @@ export const MISSION_CATALOG = [
                 ? [{ any: ["touch and go", "touch n go", "cleared touch"], label: "Cleared touch and go", critical: true }]
                 : [{ any: ["cleared to land"], label: "Cleared to land", critical: true }],
             },
-            builder: [
-              {
-                label: "Clearance",
-                opts: isTnG
-                  ? ["Runway 28 Right, cleared touch and go, right closed traffic", "Runway 28 Left, cleared to land", "Roger"]
-                  : ["Runway 28 Right, cleared to land", "Runway 28 Left, cleared to land", "Roger"],
-              },
-              { label: "Callsign", opts: [cs.abbrevSpoken, cs.fullSpoken] },
-            ],
           },
           ...buildRegionalLandingTail(cs, w, realism, isTnG, { intents: opts.intents || [], lap: 0,
             prefix: "arr",
@@ -1204,11 +1071,6 @@ export const MISSION_CATALOG = [
               runway: "28R",
               keywords: [{ any: ["midfield right downwind", "right downwind"], label: "Midfield right downwind", critical: true }, { any: ["option", "touch and go"], label: "Request the option" }],
             },
-            builder: [
-              { label: "Callsign", opts: [cs.abbrevSpoken, cs.fullSpoken] },
-              { label: "Position", opts: ["midfield right downwind Runway 28 Right", "turning final Runway 28 Right"] },
-              { label: "Request", opts: ["request the option", "request taxi to ramp"] },
-            ],
             atcReply: {
               role: "tower",
               speaker: "Squawk Tower · 118.1",
@@ -1230,10 +1092,6 @@ export const MISSION_CATALOG = [
               runwayCritical: true,
               keywords: [{any:["option"],label:"Option clearance",critical:true},{any:["short approach"],label:"Short approach",critical:true}],
             },
-            builder: [
-              { label: "Readback", opts: ["Make short approach, Runway 28 Right cleared for the option", "Unable short approach, request normal pattern", "Roger"] },
-              { label: "Callsign", opts: [cs.abbrevSpoken, cs.fullSpoken] },
-            ],
           },
           ...(opts.unable ? normalPattern(cs,realism) : [
           {
@@ -1271,10 +1129,6 @@ export const MISSION_CATALOG = [
               allowAbbrev: true,
               runway:"28R",runwayCritical:true,keywords: [{ any: ["go around", "going around"], label: "Going around", critical: true },{any:["right traffic","right closed traffic"],label:"Right traffic",critical:true}],
             },
-            builder: [
-              { label: "Acknowledge", opts: ["Going around, right traffic Runway 28 Right", "Continuing to land Runway 28 Right", "Standby"] },
-              { label: "Callsign", opts: [cs.abbrevSpoken, cs.fullSpoken] },
-            ],
           },
           {
             id: "fly-goaround",
@@ -1336,15 +1190,6 @@ export const MISSION_CATALOG = [
                 ? [{ any: ["touch and go", "touch n go", "cleared touch"], label: "Cleared touch and go", critical: true }]
                 : [{ any: ["cleared to land"], label: "Cleared to land", critical: true }],
             },
-            builder: [
-              {
-                label: "Clearance",
-                opts: isTnG
-                  ? ["Runway 28 Right, cleared touch and go, right closed traffic", "Going around again"]
-                  : ["Runway 28 Right, cleared to land", "Going around again"],
-              },
-              { label: "Callsign", opts: [cs.abbrevSpoken, cs.fullSpoken] },
-            ],
           },
           ...buildRegionalLandingTail(cs, w, realism, isTnG, { intents: opts.intents || [], lap: 0,
             prefix: "pat",
@@ -1371,10 +1216,8 @@ export const MISSION_CATALOG = [
       const real = realism === "real";
       const isTnG = lapIntent(opts.intents, 0);
       const intent = intentPhrase(isTnG);
-      const altIntent = intentPhrase(!isTnG);
       const shortCall = real ? cs.slangSpoken : cs.abbrevSpoken;
       const shortTts = real ? cs.slangTts : cs.abbrevTts;
-      const badAtis = wrongAtisWord(w.atisWord);
 
       return {
         startNode: "outside",
@@ -1403,12 +1246,6 @@ export const MISSION_CATALOG = [
                 intentSpec(isTnG, false),
               ],
             },
-            builder: [
-              { label: "Facility", opts: ["Squawk Approach", "Squawk Ground"] },
-              { label: "Callsign", opts: [cs.fullSpoken, cs.abbrevSpoken] },
-              { label: "Position & Altitude", opts: ["12 miles east at 5,500", "12 miles east (no altitude)"] },
-              { label: "ATIS & Intent", opts: [`with information ${w.atisWord}, inbound Squawk Regional ${intent}`, `with information ${w.atisWord}, inbound Squawk Regional ${altIntent}`, `with information ${badAtis}, inbound`] },
-            ],
             atcReply: {
               role: "approach",
               speaker: "Squawk Approach · 124.6",
@@ -1466,11 +1303,6 @@ export const MISSION_CATALOG = [
                 intentSpec(isTnG, false),
               ],
             },
-            builder: [
-              { label: "Facility", opts: ["Squawk Tower", "Squawk Approach"] },
-              { label: "Callsign", opts: [cs.fullSpoken, cs.abbrevSpoken] },
-              { label: "Report", opts: [`12 miles east at 5,500, inbound ${intent}`, `12 miles east at 5,500, inbound ${altIntent}`, "12 miles east"] },
-            ],
             atcReply: {
               role: "tower",
               speaker: "Squawk Tower · 118.1",
@@ -1493,11 +1325,6 @@ export const MISSION_CATALOG = [
               trafficReport:"either",
               keywords: [{ any: ["right downwind", "downwind"], label: "Right downwind", critical: true }],
             },
-            builder: [
-              { label: "Entry", opts: ["Enter right downwind Runway 28 Right", "Straight in Runway 10 Left"] },
-              { label: "Traffic", opts: ["looking for the Mooney", "traffic in sight", "roger"] },
-              { label: "Callsign", opts: [cs.abbrevSpoken, cs.fullSpoken] },
-            ],
           },
           {
             id: "st-fly-dw",
@@ -1545,15 +1372,6 @@ export const MISSION_CATALOG = [
                 ? [{ any: ["touch and go", "touch n go", "cleared touch"], label: "Cleared touch and go", critical: true }]
                 : [{ any: ["cleared to land"], label: "Cleared to land", critical: true }],
             },
-            builder: [
-              {
-                label: "Clearance",
-                opts: isTnG
-                  ? ["Runway 28 Right, cleared touch and go, right closed traffic", "Holding short 28 Right"]
-                  : ["Runway 28 Right, cleared to land", "Holding short 28 Right"],
-              },
-              { label: "Callsign", opts: [cs.abbrevSpoken, cs.fullSpoken] },
-            ],
           },
           ...buildRegionalLandingTail(cs, w, realism, isTnG, { intents: opts.intents || [], lap: 0,
             prefix: "st",
@@ -1604,12 +1422,6 @@ export const MISSION_CATALOG = [
                 intentSpec(isTnG, false, true),
               ],
             },
-            builder: [
-              { label: "Start", opts: ["Squawk Field traffic", "Squawk Tower"] },
-              { label: "Callsign", opts: [cs.fullSpoken, cs.abbrevSpoken] },
-              { label: "Leg", opts: ["right downwind Runway 30", "left downwind Runway 30"] },
-              { label: "End", opts: ["Squawk Field"] },
-            ],
           },
           ...buildFieldPatternTail(cs, isTnG, { intents: opts.intents || [], lap: 0, prefix: "pf", fromExt: false }),
         ],
@@ -1663,12 +1475,6 @@ export const MISSION_CATALOG = [
               ctafClosing: true,
               keywords: [{ any: ["taxi", "taxiing", "ramp", "fbo"], label: "Intentions (taxiing to Runway 30)" }],
             },
-            builder: [
-              { label: "Start", opts: ["Squawk Field traffic", "Squawk Field Ground", "Squawk Field tower"] },
-              { label: "Callsign", opts: [cs.fullSpoken, cs.abbrevSpoken] },
-              { label: "Position & Intent", opts: ["taxiing from the FBO ramp to Runway 30 via Alpha", "taxiing to the active"] },
-              { label: "Closing", opts: ["Squawk Field", "over"] },
-            ],
           },
           {
             id: "taxi-eul",
@@ -1704,12 +1510,6 @@ export const MISSION_CATALOG = [
               ctafClosing: true,
               keywords: [{ any: ["departing", "taking", "takeoff", "north", "northbound"], label: "Departing Runway 30" }],
             },
-            builder: [
-              { label: "Start", opts: ["Squawk Field traffic", "Squawk Field tower"] },
-              { label: "Callsign", opts: [cs.fullSpoken, cs.abbrevSpoken] },
-              { label: "Action", opts: ["departing Runway 30, northbound departure", "taking the active, any traffic please advise"] },
-              { label: "Closing", opts: ["Squawk Field"] },
-            ],
           },
           {
             id: "takeoff-eul",
@@ -1739,7 +1539,6 @@ export const MISSION_CATALOG = [
     build(cs, w, realism, opts = {}) {
       const isTnG = lapIntent(opts.intents, 0);
       const intent = intentPhrase(isTnG);
-      const altIntent = intentPhrase(!isTnG);
       return {
         startNode: "inbound_ne",
         startFreq: "122.8",
@@ -1765,12 +1564,6 @@ export const MISSION_CATALOG = [
                 { any: ["right downwind"], label: "Inbound for right downwind Runway 30", critical: true },
               ],
             },
-            builder: [
-              { label: "Start", opts: ["Squawk Field traffic", "Squawk Field tower"] },
-              { label: "Callsign", opts: [cs.fullSpoken, cs.abbrevSpoken] },
-              { label: "Position & Altitude", opts: ["10 miles northeast at 4,500", "10 miles northeast (no altitude)"] },
-              { label: "Intent & End", opts: [`inbound right downwind Runway 30, Squawk Field`, "inbound for the active, please advise"] },
-            ],
           },
           {
             id: "fly-to-45",
@@ -1800,12 +1593,6 @@ export const MISSION_CATALOG = [
                 intentSpec(isTnG, false, true),
               ],
             },
-            builder: [
-              { label: "Start", opts: ["Squawk Field traffic"] },
-              { label: "Callsign", opts: [cs.abbrevSpoken, cs.fullSpoken] },
-              { label: "Leg & Intent", opts: [`entering right downwind Runway 30`, "entering right downwind Runway 30", "on downwind for the active"] },
-              { label: "End", opts: ["Squawk Field"] },
-            ],
           },
           ...buildFieldPatternTail(cs, isTnG, { intents: opts.intents || [], lap: 0,
             prefix: "ctaf",
@@ -1873,12 +1660,6 @@ export const MISSION_CATALOG = [
                 { any: ["extend", "extending", "follow", "following", "number two", "number 2", "bonanza", "sight"], label: "Extending downwind / following Bonanza", critical: true },
               ],
             },
-            builder: [
-              { label: "Start", opts: ["Squawk Field traffic"] },
-              { label: "Callsign", opts: [cs.abbrevSpoken, cs.fullSpoken] },
-              { label: "Plan", opts: ["right downwind 30, extending to follow the Bonanza number two", "turning base 30 right now, I have right of way"] },
-              { label: "End", opts: ["Squawk Field"] },
-            ],
             atcReply: {
               role: "traffic1",
               trafficId: "bonanza",
@@ -1952,7 +1733,6 @@ export const MISSION_CATALOG = [
     build(cs, w, realism, opts = {}) {
       const isTnG = lapIntent(opts.intents, 0);
       const intent = intentPhrase(isTnG);
-      const altIntent = intentPhrase(!isTnG);
       return {
         startNode: "inbound_sw",
         startFreq: "122.8",
@@ -1980,12 +1760,6 @@ export const MISSION_CATALOG = [
                 { any: ["midfield", "overfly", "overflying", "crossing midfield"], label: "Crossing midfield", critical: true }, { any: ["right downwind", "teardrop"], label: "Joining right downwind (teardrop)" },
               ],
             },
-            builder: [
-              { label: "Start", opts: ["Squawk Field traffic", "Squawk Field tower"] },
-              { label: "Callsign", opts: [cs.fullSpoken, cs.abbrevSpoken] },
-              { label: "Position & Alt", opts: ["8 miles southwest at 4,500", "8 miles southwest (no altitude)"] },
-              { label: "Intent & End", opts: ["overflying midfield for right downwind Runway 30, Squawk Field", "entering left downwind 30, Squawk Field"] },
-            ],
           },
           {
             id: "td-fly-mid",
@@ -2036,12 +1810,6 @@ export const MISSION_CATALOG = [
               ctafClosing: true,
               keywords: [{ any: ["midfield", "overflying", "crossing", "teardrop"], label: "Overflying midfield / teardrop", critical: true }],
             },
-            builder: [
-              { label: "Start", opts: ["Squawk Field traffic"] },
-              { label: "Callsign", opts: [cs.abbrevSpoken, cs.fullSpoken] },
-              { label: "Position", opts: ["overflying midfield at 1,500, teardrop for right downwind Runway 30", "turning final Runway 30"] },
-              { label: "End", opts: ["Squawk Field"] },
-            ],
           },
           {
             id: "td-fly-tear",
@@ -2087,12 +1855,6 @@ export const MISSION_CATALOG = [
                 intentSpec(isTnG, false, true),
               ],
             },
-            builder: [
-              { label: "Start", opts: ["Squawk Field traffic"] },
-              { label: "Callsign", opts: [cs.abbrevSpoken, cs.fullSpoken] },
-              { label: "Leg & Intent", opts: [`entering right downwind Runway 30`, "entering right downwind Runway 30", "downwind for the active"] },
-              { label: "End", opts: ["Squawk Field"] },
-            ],
           },
           ...buildFieldPatternTail(cs, isTnG, { intents: opts.intents || [], lap: 0, prefix: "td", fromExt: false }),
         ],
@@ -2185,7 +1947,6 @@ export function generateRandomMission(scope = "any") {
           const real = realism === "real";
           const gndCall = real ? cs.slangSpoken : cs.abbrevSpoken;
           const gndTts = real ? cs.slangTts : cs.abbrevTts;
-          const badAtis = wrongAtisWord(w.atisWord);
           const assignedRwy = doHoldShort ? "28L" : "28R";
 
           const steps = [
@@ -2207,12 +1968,6 @@ export function generateRandomMission(scope = "any") {
                   { any: ["taxi", "west", "vfr", "departure"], label: "Request to taxi" },
                 ],
               },
-              builder: [
-                { label: "Facility", opts: ["Squawk Ground", "Squawk Tower"] },
-                { label: "Callsign", opts: [cs.fullSpoken, cs.abbrevSpoken] },
-                { label: "Location & ATIS", opts: [`at the FBO with information ${w.atisWord}`, `at the FBO with information ${badAtis}`] },
-                { label: "Request", opts: ["ready to taxi, VFR west", "ready for takeoff"] },
-              ],
               atcReply: {
                 role: "ground",
                 speaker: "Squawk Ground · 121.7",
@@ -2240,11 +1995,6 @@ export function generateRandomMission(scope = "any") {
                 taxiCritical: true,
                 ...(doHoldShort ? { holdShort: "28R" } : {}),
               },
-              builder: [
-                { label: "Route", opts: doHoldShort ? ["Runway 28 Left via Bravo, Foxtrot", "Runway 28 Right via Alpha"] : ["Runway 28 Right via Bravo", "Runway 28 Left via Alpha"] },
-                ...(doHoldShort ? [{ label: "Hold Short", opts: ["hold short of Runway 28 Right", "cross Runway 28 Right"] }] : []),
-                { label: "Callsign", opts: [cs.abbrevSpoken, "Roger"] },
-              ],
             },
             ...departureInfo(cs),
           ];
@@ -2279,10 +2029,6 @@ export function generateRandomMission(scope = "any") {
                 prompt: "Read back crossing Runway 28R at Foxtrot!",
                 hint: `Cross Runway 28 Right at Foxtrot, Alpha to 28 Left, Tower 118.1, ${cs.abbrevSpoken}.`,
                 evalSpec: { callsign: true, allowAbbrev: true, crossRunway: "28R", freq: "118.1" },
-                builder: [
-                  { label: "Crossing", opts: ["Cross Runway 28 Right at Foxtrot, Alpha to 28 Left, Tower 118.1", "Hold short Runway 28 Right"] },
-                  { label: "Callsign", opts: [cs.abbrevSpoken, "Wilco"] },
-                ],
               },
               {
                 id: "rd-taxi-28l",
@@ -2319,11 +2065,6 @@ export function generateRandomMission(scope = "any") {
                 runwayCritical: true,
                 keywords: [{ any: ["ready", "departure", "holding short"], label: "Ready for departure" }],
               },
-              builder: [
-                { label: "Facility", opts: ["Squawk Tower", "Squawk Ground"] },
-                { label: "Callsign", opts: [cs.fullSpoken, cs.abbrevSpoken] },
-                { label: "Position", opts: [`holding short Runway ${rwySpoken} at Mike, ready for departure`, "ready to taxi"] },
-              ],
               atcReply: {
                 role: "tower",
                 speaker: "Squawk Tower · 118.1",
@@ -2339,10 +2080,6 @@ export function generateRandomMission(scope = "any") {
               prompt: `Read back cleared for takeoff Runway ${assignedRwy}!`,
               hint: `Cleared for takeoff Runway ${rwySpoken}, ${cs.abbrevSpoken}.`,
               evalSpec: { callsign: true, allowAbbrev: true, runway: assignedRwy, runwayCritical: true, keywords: [{ any: ["cleared for takeoff", "cleared takeoff"], label: "Cleared for takeoff", critical: true }] },
-              builder: [
-                { label: "Clearance", opts: [`Cleared for takeoff Runway ${rwySpoken}`, `Holding short Runway ${rwySpoken}`] },
-                { label: "Callsign", opts: [cs.abbrevSpoken, cs.fullSpoken] },
-              ],
             },
             {
               id: "rd-depart",
@@ -2389,10 +2126,8 @@ export function generateRandomMission(scope = "any") {
         const real = realism === "real";
         const isTnG = lapIntent(opts.intents, 0);
         const intent = intentPhrase(isTnG);
-      const altIntent = intentPhrase(!isTnG);
         const shortCall = real ? cs.slangSpoken : cs.abbrevSpoken;
         const shortTts = real ? cs.slangTts : cs.abbrevTts;
-        const badAtis = wrongAtisWord(w.atisWord);
         return {
           startNode: "outside",
           startFreq: "127.4",
@@ -2422,12 +2157,6 @@ export function generateRandomMission(scope = "any") {
                   intentSpec(isTnG, false),
                 ],
               },
-              builder: [
-                { label: "Facility", opts: ["Squawk Tower", "Squawk Ground"] },
-                { label: "Callsign", opts: [cs.fullSpoken, cs.abbrevSpoken] },
-                { label: "Position & Altitude", opts: [`12 miles east at ${inboundAlt.toLocaleString()}`, "12 miles east (no altitude)"] },
-                { label: "ATIS & Intent", opts: [`with information ${w.atisWord}, inbound ${intent}`, `with information ${w.atisWord}, inbound ${altIntent}`, `with information ${badAtis}, inbound ${intent}`] },
-              ],
               atcReply: {
                 role: "tower",
                 speaker: "Squawk Tower · 118.1",
@@ -2443,10 +2172,6 @@ export function generateRandomMission(scope = "any") {
               prompt: "Read back right downwind Runway 28R and traffic status.",
               hint: `Right downwind Runway 28 Right, looking for the ${actorA.short}, ${cs.abbrevSpoken}.`,
               evalSpec: { trafficReport:"either", callsign: true, allowAbbrev: true, runway: "28R", runwayCritical: true, keywords: [{ any: ["right downwind", "downwind"], label: "Right downwind", critical: true }] },
-              builder: [
-                { label: "Entry", opts: ["Right downwind Runway 28 Right, traffic in sight", "Right downwind Runway 28 Right, looking for traffic", "Straight in Runway 10 Left"] },
-                { label: "Callsign", opts: [cs.abbrevSpoken, "Roger"] },
-              ],
             },
             {
               id: "ra-fly-dw",
@@ -2488,10 +2213,6 @@ export function generateRandomMission(scope = "any") {
                     prompt: "Acknowledge the go-around cleanly while climbing out!",
                     hint: `Going around, right traffic 28 Right, ${cs.abbrevSpoken}.`,
                     evalSpec: { callsign: true, allowAbbrev: true, keywords: [{ any: ["go around", "going around"], label: "Going around", critical: true }] },
-                    builder: [
-                      { label: "Action", opts: ["Going around, right traffic 28 Right", "Cleared to land 28 Right"] },
-                      { label: "Callsign", opts: [cs.abbrevSpoken, "Roger"] },
-                    ],
                   },
                   {
                     id: "ra-fly-ga",
@@ -2539,15 +2260,6 @@ export function generateRandomMission(scope = "any") {
                   ? [{ any: ["touch and go", "touch n go", "cleared touch"], label: "Cleared touch and go", critical: true }]
                   : [{ any: ["cleared to land"], label: "Cleared to land", critical: true }],
               },
-              builder: [
-                {
-                  label: "Clearance",
-                  opts: isTnG
-                    ? ["Runway 28 Right cleared touch and go, right closed traffic", "Holding short 28 Right"]
-                    : ["Runway 28 Right cleared to land", "Holding short 28 Right"],
-                },
-                { label: "Callsign", opts: [cs.abbrevSpoken, cs.fullSpoken] },
-              ],
             },
             ...buildRegionalLandingTail(cs, w, realism, isTnG, { intents: opts.intents || [], lap: 0,
               prefix: "ra",
@@ -2577,7 +2289,6 @@ export function generateRandomMission(scope = "any") {
     build(cs, w, realism, opts = {}) {
       const isTnG = lapIntent(opts.intents, 0);
       const intent = intentPhrase(isTnG);
-      const altIntent = intentPhrase(!isTnG);
       return {
         startNode: "inbound_ne",
         startFreq: "122.8",
@@ -2622,12 +2333,6 @@ export function generateRandomMission(scope = "any") {
                 { any: ["right downwind"], label: "Inbound for right downwind Runway 30", critical: true },
               ],
             },
-            builder: [
-              { label: "Start", opts: ["Squawk Field traffic", "Squawk Field tower"] },
-              { label: "Callsign", opts: [cs.fullSpoken, cs.abbrevSpoken] },
-              { label: "Position & Altitude", opts: [`10 miles northeast at ${inboundAlt.toLocaleString()}`, "10 miles northeast (no altitude)"] },
-              { label: "Intent & End", opts: [`inbound right downwind Runway 30, Squawk Field`, "inbound for the active, please advise"] },
-            ],
             atcReply: hasStraightIn
               ? {
                   role: actorA.role,
@@ -2681,17 +2386,6 @@ export function generateRandomMission(scope = "any") {
                 intentSpec(isTnG, false, true),
               ],
             },
-            builder: [
-              { label: "Start", opts: ["Squawk Field traffic"] },
-              { label: "Callsign", opts: [cs.abbrevSpoken, cs.fullSpoken] },
-              {
-                label: "Report",
-                opts: hasStraightIn
-                  ? [`right downwind 30, extending to follow the ${actorA.short} number two`, "turning base right now"]
-                  : [`entering right downwind Runway 30`, "entering downwind for the active"],
-              },
-              { label: "End", opts: ["Squawk Field"] },
-            ],
           },
           {
             id: "rk-to-base",

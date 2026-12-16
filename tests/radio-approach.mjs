@@ -11,7 +11,7 @@ try {
   await p.route("**/radio/audio/*.mp3",r=>r.abort());
   await p.addInitScript(()=>{
     localStorage.setItem("sqs.access","1");
-    localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N576Y",inputMode:"type",runways:{field:21,tower:11}}));
+    localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N576Y",runways:{field:21,tower:11}}));
     const busy=location.search.includes("sqf-busy-saturday");
     speechSynthesis.speak=u=>{u.onstart?.();if(!busy || !u.text.trim())setTimeout(()=>u.onend?.(),100)};
   });
@@ -28,6 +28,7 @@ try {
   const telemetry=()=>p.locator("#fs-gps-telem").textContent();
   await flight("radio-continue");
   assert.match(await telemetry(),/2.0 NM · FINAL.*650 FT/);
+  await p.click("[data-inmode=type]");
   await p.waitForSelector("#fs-type-in");
   assert.equal(await p.locator("#fs-listen-next").count(),0);
   async function centered(text) {

@@ -38,38 +38,51 @@ export function rankWords(data,width){
   return beam;
 }
 
+function acousticMass(...passes){
+  const mass=new Map();
+  for(const pass of passes){
+    if(!pass)continue;
+    for(const {key,total} of pass)mass.set(key,(mass.get(key)||0)+total);
+  }
+  return mass;
+}
+
+function decodeWords(words,key){
+  return Array.from(key,c=>words[c.charCodeAt(0)]).join(" ");
+}
+
+// Digits and phonetic letters share context scores, but this comparison
+// checks the actual sounds and their order, including repeated digits.
+function signature(key,context){
+  let out='';
+  for(const c of key)if(context.protected[c.charCodeAt(0)])out+=c;
+  return out;
+}
+
 // Only break a disagreement between timings. A candidate must be an
 // entire acoustic hypothesis, with enough support to compete. A word
 // pair can never supply a missing token or combine parts of two calls.
 function choose(first,second,context){
-  const mass=new Map();
-  for(const {key,total} of [...first,...second]){
-    mass.set(key,(mass.get(key)||0)+total);
-  }
+  const mass=acousticMass(first,second);
   const floor=.15*Math.max(first[0].total,second[0].total);
-  // Each digit has the same context class, as do the phonetic letters.
-  // Keep critical words in exactly the order heard by one leading read.
-  function signature(key){
-    let out='';
-    for(const c of key)if(context.protected[c.charCodeAt(0)])out+=c;
-    return out;
-  }
-  const allowed=context && new Set([signature(first[0].key),signature(second[0].key)]);
+  const allowed=context && new Set([signature(first[0].key,context),signature(second[0].key,context)]);
   let best=first[0].key,high=-Infinity;
   for(const [key,p] of mass){
     if(!key || p<floor)continue;
     let score=Math.log(p);
     if(context){
-      if(!allowed.has(signature(key)))continue;
+      if(!allowed.has(signature(key,context)))continue;
       // Pair scores are quantized at 20 units per natural log point.
       // Center the bonus per word to keep longer readings competitive.
+      // Cached pre-P7 workers used a fixed 512-column word-pair table.
+      const stride=context.stride ?? 512;
       let previous=context.ids[0];
       for(const c of key){
         const next=context.ids[c.charCodeAt(0)];
-        score+=.5*((context.pairs[previous*512+next]||0)/20-3);
+        score+=.5*((context.pairs[previous*stride+next]||0)/20-3);
         previous=next;
       }
-      score+=.5*(context.pairs[previous*512+context.ids[0]]||0)/20;
+      score+=.5*(context.pairs[previous*stride+context.ids[0]]||0)/20;
     }
     if(score>high){best=key;high=score}
   }
@@ -87,5 +100,35 @@ export function transcript(words,first,second,context){
       total=0;
     }
   }
-  return {text:Array.from(key,c=>words[c.charCodeAt(0)]).join(" "),confidence:key?total:0};
+  return {text:decodeWords(words,key),confidence:key?total:0};
+}
+
+// Resolve a timing dispute without consulting the lesson. A third timing
+// only changes the reading when both pairs involving it converge on the
+// same whole call. A disputed call still requires review.
+export function recognition(words,first,second,context,third){
+  const result=transcript(words,first,second,context);
+  // The tie-break cannot introduce a third number or change a protected
+  // instruction. Discard it entirely if neither original read supports it.
+  if(third && second && context){
+    const critical=signature(third[0].key,context);
+    if(![first,second].some(pass=>signature(pass[0].key,context)===critical))third=undefined;
+  }
+  if(third && second && first[0].key!==second[0].key){
+    const a=transcript(words,first,third,context);
+    const b=transcript(words,second,third,context);
+    if(a.text===b.text)result.text=a.text;
+  }
+
+  // Return whole acoustic alternatives for manual review only. Discard
+  // tiny tails of the beam and never splice together possible digits.
+  const mass=acousticMass(first,second,third);
+  const floor=.1*Math.max(...mass.values());
+  result.alternatives=[...mass]
+    .filter(([key,p])=>key && p>=floor)
+    .sort((a,b)=>b[1]-a[1])
+    .map(([key])=>decodeWords(words,key))
+    .filter(text=>text!==result.text)
+    .slice(0,2);
+  return result;
 }

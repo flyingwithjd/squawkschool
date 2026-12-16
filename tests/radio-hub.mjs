@@ -17,8 +17,8 @@ try {
    speechSynthesis.speak=u=>{u.onstart?.();setTimeout(()=>u.onend?.(),10)};
    Object.defineProperty(navigator,"clipboard",{value:{writeText:async text=>{window.copied=text}}});
  });
- const nav=()=>p.locator("#top a").evaluateAll(links=>links.map(a=>[a.innerText,a.href]));
- const current=()=>p.locator('#top .on[aria-current="page"]').evaluateAll(links=>links.map(a=>a.dataset.nav));
+ const nav=()=>p.locator("#top a, #activity-list a").evaluateAll(links=>links.map(a=>[a.innerText,a.href]));
+ const current=()=>p.locator('[data-nav].on[aria-current="page"]').evaluateAll(links=>links.map(a=>a.dataset.nav));
  for(const width of [1366,768,390,320]) {
    await p.setViewportSize({width,height:width<700?844:960});
    await p.goto(home);
@@ -42,15 +42,17 @@ try {
    await level.selectOption("easy");
    const radioNav=await nav();
    assert.deepEqual(await current(),["radio"]);
-   assert.equal(await p.locator("#top button").count(),0);
+   assert.ok(await p.locator("#activities.active").isVisible());
    await p.click("#top .brand");
    await p.waitForSelector('#main[data-page="home"]');
    assert.deepEqual(await current(),["home"]);
-   await p.click('[data-nav="flight"]');
+   await p.click('#activities');
+   await p.click('#activity-list [data-nav="flight"]');
    await p.waitForSelector('#main[data-page="flight"]');
    assert.deepEqual(await current(),["flight"]);
    assert.deepEqual(await nav(),radioNav);
-   await p.click('[data-nav="radio"]');
+   await p.click('#activities');
+   await p.click('#activity-list [data-nav="radio"]');
    await p.waitForSelector("#random-situation");
    assert.match(await p.textContent("#rwy-summary"),/Non-towered 21\/3Towered 35L\/17R · 35R\/17L/);
    const share=p.locator("[data-share=sqf-pattern-first]");
@@ -100,6 +102,7 @@ try {
      else {
        assert.ok(await p.isVisible("#hear-example"));
        await p.click("#hear-example");
+       if(!await p.isVisible("#fs-type-in"))await p.click("[data-inmode=type]");
        await p.fill("#fs-type-in",step.hint);
        await p.click("#fs-type-form button");
        if(await p.locator("#fs-continue-btn").count())await p.click("#fs-continue-btn");

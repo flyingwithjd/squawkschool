@@ -1,4 +1,4 @@
-import {towerAtis,afterLanding} from "./regional.js?v=47afdaca80";
+import {towerAtis,afterLanding} from "./regional.js?v=ef0fbb973a";
 // Additional airspace exercises on the shared parallel-runway training layout.
 const keyword=(label,...any)=>({label,any,critical:true});
 const runway={runway:"28R",runwayCritical:true};
@@ -7,12 +7,7 @@ function response(id,freqKey,prompt,phrase,cs,spec,atcReply,initial=false) {
   const who=cs.fullSpoken;
   const parts=phrase.split("|");
   const hint=parts.length===2?parts.join(", "+who+", "):phrase+", "+who;
-  const slots=[{label:"Message",opts:[parts.at(-1),"Standby"]},{label:"Identification",opts:[who]}];
-  if(parts.length===2) {
-    slots.reverse();
-    slots.unshift({label:"Facility",opts:[parts[0],"Ground"]});
-  }
-  return {id,freqKey,prompt,hint,kind:initial?"transmit":"readback",evalSpec:{callsign:true,allowAbbrev:false,...spec},builder:slots,atcReply,ref:"AIM 3-2 · AIM 4-2"};
+  return {id,freqKey,prompt,hint,kind:initial?"transmit":"readback",evalSpec:{callsign:true,allowAbbrev:false,...spec},atcReply,ref:"AIM 3-2 · AIM 4-2"};
 }
 function maneuver(id,prompt,label,path,arrivalAtc,wrong,lesson) {
   return {id,prompt,kind:"taxi",arrivalAtc,routeHint:path,choices:[{label,correct:true,path},...(wrong?[{label:wrong,correct:false,lesson,incursion:true}]:[])]};

@@ -24,11 +24,8 @@ for(const mission of [...MISSION_CATALOG,...situations]){
   const run=runwayPlan(mission.airportId,selection).scenario(mission.build(callsign,randomWeather(mission.airportId,airport)));
   for(const step of run.steps){
     if(!step.evalSpec)continue;
-    for(const input of [step.hint,step.builder?.map(b=>b.opts[0]).join(", ")]){
-      if(!input)continue;
-      const line=spokenPilotCall(input,callsign);
-      assert.ok(voiceParts(line,"pilot"),mission.id+" "+line);
-    }
+    const line=spokenPilotCall(step.hint,callsign);
+    assert.ok(voiceParts(line,"pilot"),mission.id+" "+line);
   }
 }
 const fails=new Map();
@@ -48,7 +45,7 @@ for(let n=1;n<=36;n++) for(const tail of ["N831FW","N172SP","N72JD"])for(const m
     }
     if(!s.evalSpec) continue;
     const ctx={airport,callsign,weather};
-    for(const input of [s.hint,spokenExample(s.hint),s.builder.map(b=>b.opts[0]).join(", ")]){
+    for(const input of [s.hint,spokenExample(s.hint),s.hint.replace(/[,.]/g,"")]){
       const result=evaluateTransmission(input,s.evalSpec,ctx);
       count++;
       if(!result.perfect)fails.set("grade "+s.id,[input,result.summary,normalizeAviationText(input).digitText]);
@@ -66,8 +63,10 @@ for(let n=1;n<=36;n++) for(const tail of ["N831FW","N172SP","N72JD"])for(const m
       voiceCount++;
       if(!result.perfect)fails.set("voice "+s.id,[input,result.summary,result.polishTips]);
     }
-    const bad=s.builder.map(b=>b.opts.at(-1) && b.label!=="Aircraft"?b.opts.at(-1):b.opts[0]).join(", ");
-    if(evaluateTransmission(bad,s.evalSpec,ctx).passed)fails.set("bad "+s.id,bad);
+    // Even a correctly identified aircraft must provide the requested information.
+    if(evaluateTransmission(callsign.fullSpoken,s.evalSpec,ctx).passed)fails.set("incomplete "+s.id,s.hint);
+    const wrongId=s.hint.replace(callsign.fullSpoken,"Skyhawk Five Seven Six Yankee");
+    if(evaluateTransmission(wrongId,s.evalSpec,ctx).passed)fails.set("wrong ID "+s.id,wrongId);
   }
 }
 for(const [k,v] of fails)console.log(k,v);

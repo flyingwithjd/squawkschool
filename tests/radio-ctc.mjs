@@ -54,6 +54,11 @@ const context={ids:[0,1,2,3,4,5,5,6],protected:[false,false,true,false,true,true
 const phrase=(a,b)=>transcript(phraseWords,a,b,context);
 const complete=h(.49,1,2,3),other=h(.51,1,2,4);
 assert.deepEqual(phrase([other,complete],[h(.51,1,2,3),h(.49,1,2,4)]),{text:"request full length",confidence:0});
+// P7 has more than 512 word classes and stores the row stride with the model.
+const wide={...context,stride:2048,ids:[0,1,2,701,4,5,5,6],
+  pairs:{[1*2048+2]:100,[2*2048+701]:100,[701*2048]:100}};
+assert.deepEqual(transcript(phraseWords,[other,complete],[h(.50,1,2,3),h(.49,1,2,4)],wide),
+  {text:"request full length",confidence:0});
 const missing=h(.51,1,3),different=h(.51,1,4);
 assert.equal(phrase([missing,complete],[different,complete]).text,"request length");
 assert.equal(phrase([h(1,1,3)],[h(1,1,3)]).text,"request length");

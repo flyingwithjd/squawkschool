@@ -17,6 +17,7 @@ try {
     });
     await p.goto("http://127.0.0.1:8765/radio/");
     const click=s=>p.locator(s).first().click();
+    const backToHub=async()=>{await click("#activities");await click("#rd-hub-btn")};
     const shot=async tag=>{await p.waitForTimeout(450);await p.screenshot({path:` /tmp/sqs-${width}-${tag}.png`.trim()})};
     await p.waitForSelector("[data-mission]");
     await shot("home");
@@ -27,19 +28,21 @@ try {
       if (key==="identity") assert.match(await p.innerText(".rd-drill h1"),/831FW/);
       await click(".rd-answer");
       await click("#next");
-      await click("#rd-hub-btn");
+      await backToHub();
       await click("[data-tab='3']");
     }
     await click("[data-drill='0']");
     await click(".rd-answer");
     await click("#next");
-    await click("#rd-hub-btn");
+    await backToHub();
     await click("#launch");
     assert.equal(await p.evaluate(()=>window.__rd.state.nodeId),"ramp");
     assert.equal(await p.evaluate(()=>window.__rd.step.id),"awos");
     await click("#fs-exit");
     await click("[data-mission=sqf-pattern-first]");
     await shot("flight");
+    assert.equal(await p.locator("#fs-type-in").count(),0);
+    await click("[data-inmode=type]");
     await p.fill("#fs-type-in","Skyhawk 831FW left base 30");
     await click("#fs-type-form button");
     await click("#fs-edit-heard");
@@ -55,6 +58,8 @@ try {
     await click("[data-tab='4']");
     await click("#single-list summary");
     await click("#single-list .rd-answer");
+    assert.equal(await p.locator("#fs-type-in").count(),0);
+    await click("[data-inmode=type]");
     await p.fill("#fs-type-in",await p.evaluate(()=>window.__rd.step.hint));
     await click("#fs-type-form button");
     await click("#fs-continue-btn");

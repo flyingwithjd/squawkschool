@@ -26,6 +26,11 @@ try {
    if(practice) speechSynthesis.speak=u=>{u.onstart?.();setTimeout(()=>u.onend?.(),10)};
  });
  await p.goto("http://127.0.0.1:8765/radio/?flight=sqf-pattern-first");
+ // A request to repeat before any broadcast should leave the mic usable.
+ await p.evaluate(()=>window.heard="say again");
+ await p.locator("#fs-ptt-btn").click({delay:100});
+ await p.waitForSelector("#fs-ptt-btn:enabled");
+ assert.match(await p.innerText("#fs-ptt-btn"),/Hold to Talk/);
  async function say(t,others=[]) {
    await p.evaluate(([t,others])=>{window.heard=t;window.others=others},[t,others]);
    await p.locator("#fs-ptt-btn").click({delay:100});
@@ -35,6 +40,11 @@ try {
  assert.match(await p.innerText(".fs-fb"),/Excellent/);
  await p.click("#fs-continue-btn");
  await p.click(".fs-taxi-btn");
+ const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem("sqs.radio.v1")));
+ assert.ok(saved.resume.attempts.length);
+ assert.ok(saved.resume.attempts.every(a=>!("text" in a || "original" in a || "clip" in a)));
+ assert.ok(saved.resume.radioLog.every(entry=>entry.kind!=="pilot"));
+ assert.ok(!("inputMode" in saved || "tap" in saved || "record" in saved));
  await say("scott field traffic skyhawk 1 foxtrot whiskey turning right base 30 rockfield");
  assert.match(await p.innerText(".fs-fb"),/Excellent/);
  await p.click(".fs-interpret summary");

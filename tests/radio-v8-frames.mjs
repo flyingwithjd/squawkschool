@@ -12,7 +12,7 @@ const ctx = await b.newContext({ viewport: { width: dev.w, height: dev.h }, hasT
 const pg = await ctx.newPage();
 await pg.addInitScript(() => {
   localStorage.setItem("sqs.access", "1");
-  localStorage.setItem("sqs.radio.v1", JSON.stringify({ tail: "N172SP", type: "Skyhawk", realism: "guided", inputMode: "type", voice: "auto", missions: {} }));
+  localStorage.setItem("sqs.radio.v1", JSON.stringify({ tail: "N172SP", type: "Skyhawk", realism: "guided", voice: "auto", missions: {} }));
   // Fake speech that lasts ~3.5 s, like a real transmission.
   window.speechSynthesis.speak = (u) => { setTimeout(() => { u.onstart && u.onstart(); setTimeout(() => u.onend && u.onend(), 3500); }, 5); };
 });
@@ -28,6 +28,7 @@ async function start(id) {
 }
 const step = () => pg.evaluate(() => { const s = window.__rd.step; return s && { id: s.id, kind: s.kind, hint: s.hint, freqKey: s.freqKey, correct: (s.choices || []).find((c) => c.correct)?.label }; });
 async function say(text) {
+  if(!await pg.locator("#fs-type-in").count())await pg.click("[data-inmode=type]");
   await pg.locator("#fs-type-in").fill(text);
   await pg.locator("#fs-type-form button[type=submit]").click();
 }
