@@ -1,6 +1,6 @@
-import {speakRunway,speakFreq,spellString} from "./callsign.js?v=ef0fbb973a";
+import {speakRunway,speakFreq,spellString} from "./callsign.js?v=c3c21f9c55";
 
-import {altitudeWords} from "./altitude-coach.js?v=ef0fbb973a";
+import {altitudeWords} from "./altitude-coach.js?v=c3c21f9c55";
 export {altitudeWords};
 
 // Keep altitude groups distinct from runway digits, frequencies and tail numbers.
@@ -14,7 +14,9 @@ export function spokenExample(text) {
 // Preserve the student's wording, expanding compact notation for the pilot voice.
 export function spokenPilotCall(text,cs) {
   const registration=new RegExp("\\b("+cs.type+"\\s+|November\\s+|N)?("+cs.body+"|"+cs.shortChars+")\\b","gi");
-  const words=String(text).replace(/\bsquawkfield\b/gi,"Squawk Field").replace(registration,(match,prefix,id)=>{
+  const words=String(text).replace(/\bsquawkfield\b/gi,"Squawk Field").replace(registration,(match,prefix,id,offset,call)=>{
+    // A short registration can also be a runway. Preserve the explicit label.
+    if(!prefix && /\b(?:runway|rwy)\s+$/i.test(call.slice(0,offset)))return match;
     // An unqualified number can be a runway, altitude or code.
     if(!prefix && !/[a-z]/i.test(id))return match;
     return (prefix?.toUpperCase()==="N"?"November ":prefix||"")+spellString(id);

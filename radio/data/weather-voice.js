@@ -5,6 +5,7 @@ export const weatherVoice = {
   "squawk municipal information":"wx-municipal",
   "squawk international information":"wx-international",
   "squawk field automated weather observation":"wx-field",
+  "zulu":"wx-zulu",
   "wind":"wx-wind",
   "at":"wx-at",
   "visibility one zero sky clear":"wx-viz",

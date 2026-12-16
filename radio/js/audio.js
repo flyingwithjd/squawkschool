@@ -1,4 +1,4 @@
-import {voiceParts,composeVoice,hasVoice} from "./voice-pack.js?v=ef0fbb973a";
+import {voiceParts,composeVoice,hasVoice,spokenRadio} from "./voice-pack.js?v=c3c21f9c55";
 // VHF Radio Audio Engine for Squawk School Radio Trainer (v2 — Natural Multi-Voice).
 // Ranks browser voices to prefer Neural / Natural / Premium / Enhanced / Google / Apple Siri voices
 // and filters out robotic/novelty legacy voices. Spreads distinct voices across ATIS, Ground, Tower,
@@ -434,7 +434,8 @@ export function createRadioAudio() {
         return;
       }
 
-      const chunks = chunkText(text);
+      // Device speech must use the same number groups as the recorded voice.
+      const chunks = chunkText(spokenRadio(text,role));
       let retriedDefault = false;
       const v = pickVoice(role);
       const isNatural = v && (NATURAL_BONUS.test(v.name) || GOOGLE_BONUS.test(v.name));

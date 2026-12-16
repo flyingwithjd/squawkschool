@@ -1,8 +1,8 @@
-import {buildEncounter} from "./encounters.js?v=ef0fbb973a";
+import {buildEncounter} from "./encounters.js?v=c3c21f9c55";
 // Short radio exchanges, in teaching order. All distances, positions and runway
 // references use the same airport frame as the full flights (runwayPlan).
-import {AIRPORTS} from "./airports.js?v=ef0fbb973a";
-import {bonanza,cherokee,arrivals,patternTraffic,pickTraffic,trafficAt} from "./traffic.js?v=ef0fbb973a";
+import {AIRPORTS} from "./airports.js?v=c3c21f9c55";
+import {bonanza,cherokee,arrivals,patternTraffic,pickTraffic,trafficAt} from "./traffic.js?v=c3c21f9c55";
 const pick=list=>list[Math.floor(Math.random()*list.length)];
 const kw=(...items)=>items.map(item=>{
   const any=item.split("|");
@@ -95,7 +95,7 @@ field("overfly","Arriving from the far side","inbound_sw",({hear,say,level})=>{
     `eight miles southwest, ${alt}, crossing midfield above the pattern, right downwind Runway 30`,
     {altitude:ft,keywords:kw("8 miles southwest","midfield|overhead|overfly","right downwind")});
 });
-field("spacing","A faster arrival","dw_30",({hear,say})=>{
+field("spacing","A straight-in arrival","dw_30",({hear,say})=>{
   hear("final_3mi","three mile straight in Runway 30, full stop","You’re abeam the numbers. Locate the arrival before turning.");
   say("You have the straight-in traffic in sight. Announce extending right downwind Runway 30 to follow.",
     "right downwind Runway 30, extending to follow",{keywords:kw("right downwind","extend|extending|follow|following")});
@@ -151,13 +151,13 @@ for(const [turn,node] of [["Foxtrot","twy_b_join"],["Mike","twy_b_d"]]){
   ground("yield-"+turn.toLowerCase(),"Stop before "+turn,node,({listen,say})=>{
     listen("Taxiing on Bravo. Ground changes your clearance.","hold short of "+turn);
     say("Acknowledge the new taxi limit.","hold short of "+turn,
-      {keywords:kw("hold short|holding short",turn),forbid:["cross","crossing"]});
+      {holdTaxiway:turn,forbid:["cross","crossing"]});
   });
 }
 tower("closed","A lap before departure","hs_28r",({say})=>{
-  say("Ready at Mike. You’d like a lap of the pattern before leaving.",
+  say("Ready at Mike. Request right closed traffic.",
     "holding short Runway 28R at Mike, ready for departure, request right closed traffic",
-    {holdShort:"28R",keywords:kw("ready","closed traffic|right traffic|pattern")},
+    {holdShort:"28R",readyAt:"Mike",keywords:kw("ready","closed traffic|right traffic|pattern")},
     "right closed traffic approved, Runway 28R, cleared for takeoff");
   say("Read back the clearance and traffic direction.","right closed traffic, Runway 28R, cleared for takeoff",{...rwy,keywords:kw("right closed traffic|right traffic",takeoff)});
 });
@@ -176,7 +176,7 @@ tower("finish","Last lap of the day","dw_mid",({say})=>{
 });
 tower("base-report","A reporting point on base","dw_mid",({listen,say})=>{
   listen("You’re established on right downwind. Listen for your next report.","report right base");
-  say("Confirm where you will report.","report right base",{keywords:kw("base")});
+  say("Confirm where you will report.","report right base",{keywords:kw("base"),forbid:["left base"]});
 });
 tower("go-pattern","A go-around into closed traffic","final_28r",({listen,say})=>{
   listen("You’re on final. Listen for a change of plan.","go around, make right traffic");
@@ -189,7 +189,7 @@ field("crosswind","Another pilot joins the circuit","upwind_30",({hear,say})=>{
     {keywords:[...kw("right crosswind"),{any:["in the pattern","closed traffic"],label:"Remaining in the pattern",stayingInPattern:true,critical:true}]});
 });
 field("distance","Someone is waiting to depart","final_30",({hear,say})=>{
-  hear("hs_30","holding short Runway 30, how far out are you","One mile from the threshold. A pilot at the hold line calls you.");
+  hear("hs_30","holding short Runway 30, how far out are you?","One mile from the threshold. A pilot at the hold line calls you.");
   say("Give the pilot your distance on final and your landing plan. You intend to stop.",
     "one mile final Runway 30, for a full stop",
     {keywords:kw("one mile|1 mile","final","full stop")});
@@ -206,7 +206,7 @@ field("unstable","Too high on final","final_30",({say})=>{
 });
 tower("short","Departure delayed","hs_28r",({say,arrival})=>{
   say("At Mike, ready to depart. Call Tower holding short of Runway 28R.",
-    "holding short Runway 28R at Mike, ready for departure",{holdShort:"28R",keywords:kw("Ready for departure|ready|departure")},"hold short Runway 28R, "+arrival.short+" on final");
+    "holding short Runway 28R at Mike, ready for departure",{holdShort:"28R",readyAt:"Mike",keywords:kw("Ready for departure|ready|departure")},"hold short Runway 28R, "+arrival.short+" on final");
   say("Read back the hold instruction with the parallel designator.","hold short Runway 28R",{holdShort:"28R"});
 });
 tower("lineup","One clearance at a time","hs_28r",({listen,say})=>{
@@ -216,8 +216,8 @@ tower("lineup","One clearance at a time","hs_28r",({listen,say})=>{
 });
 tower("straight","Your turn is delayed","hs_28r",({listen,say})=>{
   listen("You requested a right turn after departure. Listen for an amendment.","fly runway heading, I’ll call your turn, Runway 28R, cleared for takeoff");
-  say("Read back the clearance and initial heading instruction.","Runway 28R, cleared for takeoff, fly runway heading",
-    {...rwy,keywords:kw(takeoff,"runway heading"),forbid:["turning right","turning left"]});
+  say("Read back the clearance and initial heading instruction.","Fly runway heading, Runway 28R, cleared for takeoff",
+    {...rwy,straightOut:true,keywords:kw(takeoff,"runway heading"),forbid:["turning right","turning left"]});
 });
 tower("blocked","A blocked transmission","hs_28r",({listen,say})=>{
   listen("You’re holding short. A second transmission covers the end of Tower’s call.","Runway 28R");
@@ -302,7 +302,7 @@ situation("vector","A vector for traffic","KSQR","outside","approach",({listen,s
   listen(`You’re at ${alt} ft receiving flight following. Conditions permit the change. Copy both numbers.`,
     `fly heading ${heading}, climb and maintain ${height}`);
   say("Read back the heading and assigned altitude.",`heading ${heading}, climbing to ${height}`,
-    {altitude:newAlt,heading:{"zero niner zero":"090","one eight zero":"180","two seven zero":"270","three six zero":"360"}[heading]});
+    {altitude:newAlt,climb:true,heading:{"zero niner zero":"090","one eight zero":"180","two seven zero":"270","three six zero":"360"}[heading]});
 });
 export const situations=cases;
 

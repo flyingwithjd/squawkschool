@@ -1,4 +1,4 @@
-import {repairPilotSpeech} from "./radio-lexicon.js?v=ef0fbb973a";
+import {repairPilotSpeech} from "./radio-lexicon.js?v=c3c21f9c55";
 
 // P7 reuses the verified P1 encoder and runtime. The worker updates the word classifier.
 // The worker receives the waveform, never the lesson or the expected answer.

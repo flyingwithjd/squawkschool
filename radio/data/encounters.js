@@ -1,7 +1,7 @@
 // Each random draw keeps its original teaching objective, but places it in a
 // longer sequence. The flight seed fixes the choices for Restart lesson.
-import {AIRPORTS} from "./airports.js?v=ef0fbb973a";
-import {arrivals,pickTraffic,visitors} from "./traffic.js?v=ef0fbb973a";
+import {AIRPORTS} from "./airports.js?v=c3c21f9c55";
+import {arrivals,pickTraffic,visitors} from "./traffic.js?v=c3c21f9c55";
 const pick=list=>list[Math.floor(Math.random()*list.length)];
 const check=(...keys)=>keys.map(k=>({label:k.split("|")[0],any:k.split("|"),critical:true}));
 const right={runway:"28R",runwayCritical:true};
@@ -203,7 +203,7 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
         {runway:"28L",runwayCritical:true,taxiways:["A","M"],taxiCritical:true},"Runway 28L, taxi via Alfa Mike");
       move("Follow the route you copied.","Taxi and hold short",["twy_a_f","twy_a_c","twy_a_d","twy_a_m","hs_28l"]);
       call("tower","Switch to Tower and report ready at Mike for Runway 28L.","holding short Runway 28L at Mike, ready for departure",
-        {holdShort:"28L",keywords:check("Ready for departure|ready|departure")});
+        {holdShort:"28L",readyAt:"Mike",keywords:check("Ready for departure|ready|departure")});
       call("tower","Read back your clearance.","Runway 28L, cleared for takeoff",
         {runway:"28L",runwayCritical:true,keywords:check("cleared for takeoff|cleared takeoff")},"Runway 28L, cleared for takeoff");
       move("Final and runway checked.","Depart on the far runway",["rwy_28l_lu","rwy_28l_md","upwind_28l"]);
@@ -233,10 +233,10 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
       part("blocked",true);
     }else if(easy && key!=="short"){
       call("tower","Run-up complete at Mike. Contact Tower for departure.","holding short Runway 28R at Mike, ready for departure",
-        {holdShort:"28R",keywords:check("Ready for departure|ready|departure")});
+        {holdShort:"28R",readyAt:"Mike",keywords:check("Ready for departure|ready|departure")});
     }else if(!atHold && Math.random()<.35){
       call("tower","Switch to Tower. Report ready at Mike for Runway 28R.","holding short Runway 28R at Mike, ready for departure",
-        {holdShort:"28R",keywords:check("Ready for departure|ready|departure")});
+        {holdShort:"28R",readyAt:"Mike",keywords:check("Ready for departure|ready|departure")});
       part("blocked");
     }else {
       part("short",atHold);
@@ -316,7 +316,7 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
     }
     if(key==="around"){
       move("Monitor the runway as you descend.","Continue to short final",["short_fin"]);
-      part("around");
+      part("around").steps[0].prompt="Tower has a new instruction on short final. Listen before continuing.";
       move("Fly the go-around before changing frequency.","Climb on runway heading",["go_around","upwind_28r"],"Continue to land","The go-around supersedes the landing clearance.");
       call("tower","Acknowledge the new pattern instruction.","making right traffic",{keywords:check("right traffic|right closed traffic")},"make right traffic");
       move("When safe, return to the assigned pattern.","Rejoin right downwind",["crosswind","dw_mid"]);

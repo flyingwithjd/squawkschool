@@ -1,4 +1,4 @@
-import {speakAltimeter,spellString} from "../js/callsign.js?v=ef0fbb973a";
+import {speakAltimeter,spellString} from "../js/callsign.js?v=c3c21f9c55";
 // Squawk Regional's fictional Class C procedures. Ground also handles VFR
 // departure information here. A frequency assignment isn't a handoff.
 // AIM 3-2-4, 4-2-3, 4-3-14, 4-3-18 and 4-3-20.
@@ -65,12 +65,24 @@ function parkingReadback(cs){
       keywords:[{label:"Parking",any:["fbo","ramp","parking"],critical:true}]});
 }
 
-export function towerAtis(w,name="Squawk Regional") {
+// ATIS and AWOS report the same simulated observation. Time, wind,
+// temperatures and altimeter setting are read digit by digit (JO 7110.65 2-9-3).
+export function weatherReport(w) {
+  const time=w.observedUTC ? w.observedUTC+" Zulu. " : "";
   const dir=String(w.windDir).padStart(3,"0");
-  const weather="Wind "+dir+" at "+w.windSpd+". Visibility 10, sky clear. Altimeter "+w.altimeter+".";
-  const text=name+" information "+w.atisWord+". "+weather+" Landing and departing runways 28 Right and 28 Left. Advise on initial contact you have information "+w.atisWord+".";
-  const tts=text.replace(weather,"Wind "+spellString(dir)+" at "+spellString(w.windSpd)+". Visibility one zero, sky clear. Altimeter "+speakAltimeter(w.altimeter)+".")
-    .replace("28 Right and 28 Left","two eight right and two eight left");
+  const temperatures=w.temp==null || w.dew==null ? "" :
+    ` Temperature ${String(w.temp).padStart(2,"0")}, dew point ${String(w.dew).padStart(2,"0")}.`;
+  const conditions=`${time}Wind ${dir} at ${w.windSpd}. Visibility 10, sky clear.${temperatures}`;
+  return {
+    text:conditions+" Altimeter "+w.altimeter+".",
+    tts:conditions.replace(/\d+/g,n=>spellString(n))+" Altimeter "+speakAltimeter(w.altimeter)+"."
+  };
+}
+
+export function towerAtis(w,name="Squawk Regional") {
+  const weather=weatherReport(w);
+  const text=name+" information "+w.atisWord+". "+weather.text+" Landing and departing runways 28 Right and 28 Left. Advise on initial contact you have information "+w.atisWord+".";
+  const tts=text.replace(weather.text,weather.tts).replace("28 Right and 28 Left","two eight right and two eight left");
   return {id:"atis",kind:"listen",freqKey:"atis",nextLabel:"ATIS copied",
     prompt:"Copy the information letter, wind, altimeter and runways in use. Then select the next station on COM1.",
     broadcast:{role:"atis",speaker:name+" ATIS · 127.4",text,tts}};

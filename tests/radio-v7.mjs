@@ -1,5 +1,5 @@
 // Radio Trainer v7 browser test: hub, scripted non-towered pattern (touch-and-go, then full stop),
-// towered arrival, idle-frame check (0 frames over 3 s), console errors, min font size at 390 px, screenshots.
+// towered arrival, idle-frame check (30 fps cap, 0 after debrief), console errors, min font size at 390 px, screenshots.
 // Usage: node tests/radio-v7.mjs [ipad|iphone] [--shots]
 import { createRequire } from "module";
 import fs from "fs";
@@ -13,8 +13,18 @@ const ctx = await b.newContext({ viewport: { width: dev.w, height: dev.h }, hasT
 const pg = await ctx.newPage();
 await pg.addInitScript(() => {
   localStorage.setItem("sqs.access", "1");
-  localStorage.setItem("sqs.radio.v1", JSON.stringify({ tail: "N172SP", type: "Skyhawk", realism: "guided", inputMode: "type", voice: "auto", missions: { "keul-dep": { done: true, bestScore: 90 } } }));
-  // Fast fake TTS so the flow doesn't wait on real speech; counts utterances.
+  localStorage.setItem("sqs.radio.v1", JSON.stringify({ tail: "N172SP", type: "Skyhawk", mode: "learn" }));
+  // Run the recorded pilot and controller audio through Web Audio. Speed up
+  // long transmissions without bypassing clip loading or auto-advance.
+  window.__played = 0;
+  const start = AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start = function(...args) {
+    if (this.context instanceof AudioContext && this.buffer?.duration > 2 && args.length < 3 && !this.loop) {
+      window.__played++;
+      this.playbackRate.value = 16;
+    }
+    return start.apply(this,args);
+  };
   window.__spoken = [];
   const ss = window.speechSynthesis;
   ss.speak = (u) => { window.__spoken.push(u.text); setTimeout(() => { u.onstart && u.onstart(); setTimeout(() => u.onend && u.onend(), 120); }, 5); };
@@ -53,10 +63,10 @@ ok(!/boise|caldwell|aviation academy|kboi|keul|jackson jet/i.test(hubText), "hub
 ok(/Squawk Field \(KSQF\)/i.test(hubText) && /Squawk Regional \(KSQR\)/i.test(hubText), "hub groups by airport");
 await pg.locator(".rd-prefs:has(#lighting) summary").first().click();
 await pg.locator("#rd-voice-test").click();
-await pg.waitForTimeout(400);
-ok(await pg.evaluate(() => window.__spoken.some((t) => /cleared for takeoff/.test(t))), "Test voice sends speech after the tap (unlock + speak)");
+await pg.waitForFunction(() => window.__played > 0);
+ok(await pg.evaluate(() => window.__played === 1), "Preview plays the recorded pilot voice after the tap");
 const firstCard = await pg.locator(".rd-missions[data-group=nontowered] .rd-mcard h3").first().textContent();
-ok(firstCard.includes("first traffic pattern"), `first non-towered mission is the first pattern (${firstCard})`);
+ok(firstCard === "From the ramp to the pattern", `first non-towered mission includes the ramp and pattern (${firstCard})`);
 ok((await pg.locator(".rd-term").count()) > 5, "hub has tappable terms");
 await pg.locator(".rd-term").first().click();
 ok(await pg.locator(".rd-pop:not([hidden])").count() === 1, "tapping a term opens a definition");
@@ -70,7 +80,7 @@ async function startMission(id) {
   await pg.waitForSelector("[data-mission]");
   await pg.locator(`[data-mission="${id}"] h3`).click();
   await pg.waitForFunction(() => window.__rd && window.__rd.step);
-  await pg.waitForTimeout(600);
+  await pg.waitForSelector("#fs-canvas canvas");
 }
 
 async function waitIdle() {
@@ -84,21 +94,22 @@ async function fly(say = (st) => st.hint, { onTng = null, maxSteps = 80 } = {}) 
     if (await pg.locator(".rd-debrief").count()) return true;
     const st = await pg.evaluate(() => { const s = window.__rd.step; if (!s) return null; return { id: s.id, kind: s.kind, hint: s.hint, freqKey: s.freqKey, tng: !!s.tng, decide: !!s.decide, correct: (s.choices || []).find((c) => c.correct)?.label, intentKw: (s.evalSpec?.keywords || []).some((k) => k && k.intent && !k.optional) }; });
     if (!st) { await pg.waitForTimeout(300); continue; }
+
     if (st.kind === "listen") {
       if (await pg.isVisible("#fs-listen-next")) await pg.click("#fs-listen-next");
       else await pg.waitForFunction(() => window.__rd.step?.kind !== "listen");
     } else if (st.kind === "taxi") {
       await waitIdle();
       await pg.locator(".fs-taxi-btn", { hasText: st.correct }).first().click();
-      if (st.tng && onTng) { await pg.waitForTimeout(1800); await onTng(st); }
-      const skip = pg.locator("#fs-skip-anim");
+      if (st.tng && onTng) { await pg.waitForTimeout(300); await onTng(st); }
+      const skip = pg.locator("#fs-skip-preview:visible,#fs-skip-anim:visible");
       await pg.waitForTimeout(400);
       if (await skip.count()) await skip.click().catch(() => {});
       await waitIdle();
     } else {
       if (st.freqKey) {
         const fb = pg.locator(`.fs-freq[data-fkey="${st.freqKey}"]`);
-        if (await fb.count()) await fb.click();
+        if (await fb.count() && !(await fb.evaluate(b=>b.classList.contains("on")))) await fb.click();
         await pg.waitForTimeout(150);
       }
       const text = say(st);
@@ -106,19 +117,17 @@ async function fly(say = (st) => st.hint, { onTng = null, maxSteps = 80 } = {}) 
       if (!(await input.count())) { await pg.locator('[data-inmode="type"]').click(); }
       await pg.locator("#fs-type-in").fill(text);
       await pg.locator("#fs-type-form button[type=submit]").click();
-      await pg.waitForTimeout(700);
-      const fbTitle = await pg.locator(".fs-fb b").first().textContent().catch(() => "");
-      const moved = await pg.evaluate((id) => (window.__rd.step || {}).id !== id || !!document.querySelector(".rd-debrief"), st.id);
-      if (!moved && !/^Excellent|Good call|Asked/.test(fbTitle || "")) {
-        const body = await pg.locator("#fs-dock").innerText().catch(() => "");
-        ok(false, `${st.id}: call not passed: ${body.slice(0, 200)}`);
+      await pg.waitForFunction(() => window.__rd.state.feedback || window.__rd.state.waitingForContinue);
+      const passed = await pg.evaluate(()=>window.__rd.state.attempts.at(-1)?.passed);
+      if (!passed) {
+        ok(false, st.id+": call failed "+await pg.locator("#fs-dock").innerText());
         return false;
       }
       const cont = pg.locator("#fs-continue-btn");
-      if (await cont.count()) await cont.click();
-      await pg.waitForTimeout(500);
+      if (await cont.isVisible()) await cont.click();
     }
-    await pg.waitForTimeout(200);
+    await pg.waitForFunction(id=>window.__rd.step?.id!==id || document.querySelector(".rd-debrief"),st.id);
+
   }
   return pg.locator(".rd-debrief").count();
 }
@@ -126,10 +135,11 @@ async function fly(say = (st) => st.hint, { onTng = null, maxSteps = 80 } = {}) 
 // ---------- Non-towered: first pattern, one touch-and-go then full stop ----------
 await startMission("sqf-pattern-first");
 await pg.waitForTimeout(1500);
-const f0 = await pg.evaluate(() => window.__rdFrames || 0);
+const f0 = await pg.evaluate(() => [window.__rdFrames,performance.now()]);
 await pg.waitForTimeout(3000);
-const f1 = await pg.evaluate(() => window.__rdFrames || 0);
-ok(f1 - f0 === 0, `idle 3D frames over 3 s: ${f1 - f0}`);
+const f1 = await pg.evaluate(() => [window.__rdFrames,performance.now()]);
+const fps = (f1[0]-f0[0])*1000/(f1[1]-f0[1]);
+ok(fps>0 && fps<=31, `idle scene animates within 30 fps budget: ${fps.toFixed(1)} fps`);
 mf = await minFont();
 ok(mf.min >= 11, `mission HUD min font ${mf.min}px (${mf.where})`);
 await shot("pattern_downwind");
@@ -145,6 +155,9 @@ ok(/1 touch-and-go, then a full stop/.test(deb), "debrief reports 1 touch-and-go
 const ov = await pg.evaluate(() => { const a = document.querySelector(".rd-debrief-label").getBoundingClientRect(), h = document.querySelector(".rd-debrief-h").getBoundingClientRect(); return a.bottom <= h.top + 1; });
 ok(ov, "debrief label sits above the heading (no overlap)");
 await shot("debrief");
+const endFrames = await pg.evaluate(()=>window.__rdFrames);
+await pg.waitForTimeout(3000);
+ok(await pg.evaluate(()=>window.__rdFrames)===endFrames, "no 3D frames over 3 s on debrief");
 
 // ---------- Non-towered inbound view ----------
 await startMission("sqf-inbound");
@@ -160,7 +173,7 @@ await shot("tower");
 const done2 = await fly();
 ok(done2, "towered arrival flown to debrief");
 
-ok(await pg.evaluate(() => window.__spoken.length) > 1, "tower/ground transmissions were sent to speech synthesis");
+ok(await pg.evaluate(() => window.__played > 1 && !window.__spoken.some(t=>t.trim())), "recorded transmissions played without fallback to speech synthesis");
 const real = errs.filter((e) => !/favicon|404/.test(e));
 ok(real.length === 0, `console errors: ${real.slice(0, 3).join(" | ")}`);
 await b.close();

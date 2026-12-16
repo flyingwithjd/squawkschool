@@ -1,15 +1,15 @@
-import {cabinCurve,section,sectionWidth} from "../../js/viz/cabin-curve.js?v=ef0fbb973a";
-import {RIM,RIB} from "../../js/viz/airframe-wire.js?v=ef0fbb973a";
-import {GOLD} from "../../js/viz/wire-palette.js?v=ef0fbb973a";
-import {centers} from "../../js/viz/airframe-centers.js?v=ef0fbb973a";
-import {exteriorBatches} from "../../js/viz/skyhawk-skin.js?v=ef0fbb973a";
+import {cabinCurve,section,sectionWidth} from "../../js/viz/cabin-curve.js?v=c3c21f9c55";
+import {RIM,RIB} from "../../js/viz/airframe-wire.js?v=c3c21f9c55";
+import {GOLD} from "../../js/viz/wire-palette.js?v=c3c21f9c55";
+import {centers} from "../../js/viz/airframe-centers.js?v=c3c21f9c55";
+import {exteriorBatches} from "../../js/viz/skyhawk-skin.js?v=c3c21f9c55";
 // Shared ghost wireframe for the aircraft in the Radio trainer.
 // All models share the exact local coordinate convention of c172-model.js:
 //   +X = nose forward, +Y = up (ground y = 0), +Z = right wing.
 // Piston singles, a rear-engine business jet and two underwing-engine transports.
 
-import {buildTrafficPlane} from "../../js/viz/display-fleet.js?v=ef0fbb973a";
-import { buildPlane, FT_SPAN } from "../../js/viz/c172-model.js?v=ef0fbb973a";
+import {buildTrafficPlane} from "../../js/viz/display-fleet.js?v=c3c21f9c55";
+import { buildPlane, FT_SPAN } from "../../js/viz/c172-model.js?v=c3c21f9c55";
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;

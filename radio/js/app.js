@@ -1,14 +1,14 @@
-import {assignControllers,controllers} from "./controller-voices.js?v=ef0fbb973a";
-import {liveFlight} from "./live-flight.js?v=ef0fbb973a";
-import {responseClock,missionFacts} from "./checkride.js?v=ef0fbb973a";
-import {pilotSpeech} from "./pilot-speech.js?v=ef0fbb973a";
+import {assignControllers,controllers} from "./controller-voices.js?v=c3c21f9c55";
+import {liveFlight} from "./live-flight.js?v=c3c21f9c55";
+import {responseClock,missionFacts} from "./checkride.js?v=c3c21f9c55";
+import {pilotSpeech} from "./pilot-speech.js?v=c3c21f9c55";
 
-import {situations,drawSituation} from "../data/situations.js?v=ef0fbb973a";
-import {spokenExample,spokenPilotCall,altitudeWords} from "./phraseology.js?v=ef0fbb973a";
-import {runwayPlan,runwayNumber} from "../data/runways.js?v=ef0fbb973a";
-import {localClips,readingDifference} from "./voice.js?v=ef0fbb973a";
-import {welcome,library,bindTraining} from "./training.js?v=ef0fbb973a";
-import {createMapScene} from "./map-scene.js?v=ef0fbb973a";
+import {situations,drawSituation} from "../data/situations.js?v=c3c21f9c55";
+import {spokenExample,spokenPilotCall,altitudeWords} from "./phraseology.js?v=c3c21f9c55";
+import {runwayPlan,runwayNumber} from "../data/runways.js?v=c3c21f9c55";
+import {localClips,readingDifference} from "./voice.js?v=c3c21f9c55";
+import {welcome,library,bindTraining} from "./training.js?v=c3c21f9c55";
+import {createMapScene} from "./map-scene.js?v=c3c21f9c55";
 // Squawk School Radio Trainer — v3 Full-Screen Glass Cockpit Controller.
 // Hub: Callsign setup, natural multi-voice selector, Random Flight Generator, smooth in-place filtering,
 //      and research-backed Real-World Slang Decoder.
@@ -16,18 +16,18 @@ import {createMapScene} from "./map-scene.js?v=ef0fbb973a";
 //      moving map (with magenta Direct-To line + Class D ring), floating ATC subtitle, and an ALWAYS-VISIBLE
 //      bottom thumb dock (Hold-to-Talk PTT, Type bar, Retry Call & Continue).
 
-import { whenUnlocked } from "../../js/gate.js?v=ef0fbb973a";
-import { esc } from "../../js/core/util.js?v=ef0fbb973a";
-import { createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=ef0fbb973a";
-import { journey,secondLeg,MISSION_CATALOG, pickAmbientChatter,buildAwosBroadcast } from "../data/missions.js?v=ef0fbb973a";
-import {towerAtis} from "../data/regional.js?v=ef0fbb973a";
-import { AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail } from "./callsign.js?v=ef0fbb973a";
-import {pilotVoices,validPilotVoice} from "./voice-pack.js?v=ef0fbb973a";
-import { createRadioAudio } from "./audio.js?v=ef0fbb973a";
-import { interpretTransmission,evaluateTransmission,transcriptEdits } from "./evaluator.js?v=ef0fbb973a";
-import { createAirportScene } from "./scene3d.js?v=ef0fbb973a";
-import { createAirportDiagram } from "./diagram.js?v=ef0fbb973a";
-import { termify, initTermPopovers } from "./terms.js?v=ef0fbb973a";
+import { whenUnlocked } from "../../js/gate.js?v=c3c21f9c55";
+import { esc } from "../../js/core/util.js?v=c3c21f9c55";
+import { createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=c3c21f9c55";
+import { journey,secondLeg,MISSION_CATALOG, pickAmbientChatter,buildAwosBroadcast } from "../data/missions.js?v=c3c21f9c55";
+import {towerAtis} from "../data/regional.js?v=c3c21f9c55";
+import { AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail } from "./callsign.js?v=c3c21f9c55";
+import {pilotVoices,validPilotVoice} from "./voice-pack.js?v=c3c21f9c55";
+import { createRadioAudio } from "./audio.js?v=c3c21f9c55";
+import { interpretTransmission,evaluateTransmission,transcriptEdits } from "./evaluator.js?v=c3c21f9c55";
+import { createAirportScene } from "./scene3d.js?v=c3c21f9c55";
+import { createAirportDiagram } from "./diagram.js?v=c3c21f9c55";
+import { termify, initTermPopovers } from "./terms.js?v=c3c21f9c55";
 
 // Same review threshold as in the P6/P7 comparison. Confidence decides whether to
 // verify the transcript, never how many points a transmission earns.
@@ -307,7 +307,7 @@ function renderHub() {
   }
   const preview=main.querySelector(".rd-airframe");
   const aircraftSelect=main.querySelector("#rd-aircraft");
-  const stage=import("../../js/views/hero172.js?v=ef0fbb973a").then(m=>{
+  const stage=import("../../js/views/hero172.js?v=c3c21f9c55").then(m=>{
     if(preview.isConnected)return m.mountHero172(preview,true,store.model);
   });
   main.querySelector("#random-situation").onclick=()=>startRandomSituation();
@@ -1261,8 +1261,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     // A clarification is a separate transmission. Reusing the initial
     // text lets the first call's ID mask a missing or incorrect second ID.
     const partial = state.partial && !/\b(?:inbound|miles?|information|atis|heading|downwind|landing|full stop)\b/i.test(rawText);
-    const decline=step.id==="readback-option" && /\bunable\b/i.test(rawText);
-    const spec=partial ? {callsign:true,allowAbbrev:true,altitude:step.evalSpec.altitude} : decline?{callsign:true,allowAbbrev:true,keywords:[{label:"Unable",any:["unable"],critical:true}]}:step.evalSpec;
+    const spec=partial ? {callsign:true,allowAbbrev:true,altitude:step.evalSpec.altitude} : step.evalSpec;
     const alternatives=voice ? state.alternatives : [];
     const context={voice,airport,alternatives,airborneCTAF:airborneCTAF()};
     const interpreted=interpretTransmission(rawText,spec,context);
@@ -1412,10 +1411,10 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     // Spoken intentions pick what happens next: rebuild the rest of the flight for this circuit.
     let liveStep = currentStep();
     if (!single && step.id==="readback-option") {
-      unable=decline;
+      unable=res.declined;
       run.steps=buildRun(state.intents).steps;
       liveStep=currentStep();
-      if (decline) liveStep.atcReply={role:"tower",speaker:"Squawk Tower",text:callsign.abbrevSpoken+", roger. Cancel option clearance. Extend downwind, I will call your base."};
+      if (unable) liveStep.atcReply={role:"tower",speaker:"Squawk Tower",text:callsign.abbrevSpoken+", roger. Cancel option clearance. Extend downwind, I will call your base."};
       stepPillEl.textContent=(state.stepIdx+1)+"/"+run.steps.length;
     }
     const decides = step.decide || (step.evalSpec?.keywords || []).some((k) => k && k.intent && !k.optional);
@@ -1589,7 +1588,8 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     // Background chatter can accompany a route decision, never an open mic.
     if (!live && !meta.situation && next?.kind==="taxi" && !step.arrivalAtc && (store.realism === "real" || meta.isRandom) && Math.random() < 0.55) {
       const fk = getFreqKeyByFreq(state.activeFreq);
-      const chatter = fk ? plan.scenario(pickAmbientChatter(airport.id, fk, [callsign.displayFull,...scene3d.getTrafficPositions().map(t=>t.label)])) : null;
+      const route=next.routeHint || next.choices?.find(c=>c.correct)?.path || [];
+      const chatter = fk ? plan.scenario(pickAmbientChatter(airport.id, fk, [callsign.displayFull,...scene3d.getTrafficPositions().map(t=>t.label)],route)) : null;
       if (chatter?.spawn?.x != null && plan.delta) {
         const rad=plan.delta*Math.PI/180;
         for(const pos of [chatter.spawn,...chatter.spawn.path]) {
