@@ -1,4 +1,4 @@
-import { whenUnlocked } from '../js/gate.js?v=fb39b32a8d'
+import { whenUnlocked } from '../js/gate.js?v=8ec930e938'
 
 whenUnlocked(() => {
   document.getElementById('gate-style').remove()
@@ -147,13 +147,19 @@ whenUnlocked(() => {
     $('callout').textContent=alert
     $('callout').hidden=!alert
   }
+  function runwayLeft(){
+    if(!f.env.cliff)return f.env.length-f.s-Landing.wheelbase
+    const nose=Landing.tire(f,'nose'), right=Landing.tire(f,'right')
+    return Math.max(0,Math.min(f.env.length-nose.s,Landing.endRim(nose.x)-nose.s,
+      Landing.endRim(right.x)-right.s))
+  }
   function coach() {
     if(f.lightningHit)return cue('Lightning strike',f.lightningHit.bearing<0?'Left wing damaged':'Right wing damaged','This approach is unscored.','Wing damage')
     const brush=f.brushLog?.at(-1)
-    if(brush&&!f.ended&&!f.stalled&&!f.warning&&f.time-brush.last<.72){
+    if(brush&&!f.ended&&!f.stalled&&!f.warning&&f.time-brush.last<1.35){
       const side=brush.side<0?'Left':'Right'
       const part=brush.part==='wing'?side+' wing':brush.part==='tail'?'Tail':'Airframe'
-      return cue('Brush',part+' caught branches.','You still have control.','Branch contact')
+      return cue('Brush',part+' caught branches.','Correct the pull and level the wings.','Branch contact')
     }
     if(game!=='practice'){
       const e=f.env, daily=game==='daily', ready=mode==='ready'
@@ -169,16 +175,18 @@ whenUnlocked(() => {
     const drift = f.x + 4*Landing.groundVelocity(f).x
     if(mode==='ready') {
       const e=f.env
-      cue(e.name,dimensions(e)+' · '+conditions(e),'Grab the yoke or select Start approach to fly.')
+      cue(e.name,dimensions(e)+' · '+conditions(e),e.cliff?'Two wrecks on the left. The strip ends at a cliff.':'Grab the yoke or select Start approach to fly.')
     } else if(f.reason) {
       cue('Approach ended',f.reason,'See the landing report for details.')
+    } else if(f.contact && f.env.cliff && Landing.wetness(f.s)>.5) {
+      cue('Touchdown','Wet runway.','Hold light back pressure. Braking is automatic.',f.rollTime<1?'Touchdown':'')
     } else if(f.contact && f.rollTime<.35) {
       cue('Touchdown','Keep flying the yoke.','Watch the centerline as the wheels take the load.','Touchdown')
     } else if(f.contact) {
-      const left=Math.max(0,Math.round(f.env.length-f.s-Landing.wheelbase))
-      const tip=f.env.grass?left+' ft of grass left.':'Hold the centerline.'
+      const left=Math.max(0,Math.round(runwayLeft()))
+      const tip=f.env.grass?left+(f.env.cliff?' ft of runway left.':' ft of grass left.'):'Hold the centerline.'
       cue('Rollout',f.wheels.nose.touched?tip:'Ease the nose down.',
-        f.env.grass?'Watch the ruts. Braking is automatic.':'Keep flying the yoke against the wind. Braking is automatic.', f.rollTime<1?'Touchdown':'')
+        f.env.cliff?'Rough pavement. Braking is automatic.':f.env.grass?'Watch the ruts. Braking is automatic.':'Keep flying the yoke against the wind. Braking is automatic.', f.rollTime<1?'Touchdown':'')
     } else if(f.stalled) {
       cue('Stall','The wing has lost lift.', 'Ease the yoke forward to reduce the angle of attack.', 'Stall')
     } else if(f.warning) {
@@ -197,10 +205,12 @@ whenUnlocked(() => {
       cue('Final','Low clouds ahead.', 'Watch the compass as the runway disappears.')
     } else if(f.env.cloud && f.s< -540) {
       cue('Final','Find the strip between the trees.', 'Watch for a strong gust from the right before the last pines.')
+    } else if(f.env.cliff && f.s>=-820 && f.s< -150) {
+      cue('Final','Crosswind from the right.', 'It eases after the trees, then builds again at the runway.')
     } else if(f.env.grass && f.s<(f.env.night?-150:-250)) {
       cue('Final','Clear the treetops.', f.env.night?'Watch for the left lights through the fog. The right edge has collapsed.':'Watch for a change in wind as you enter the clearing.')
     } else if(f.env.night) {
-      cue('Final','Line up with the wheel tracks.', 'Keep the lights on your left. The right shoulder has washed out.')
+      cue('Final','Aim for the center of the strip.', 'Wreck on the left. Broken pavement on the right.')
     } else if(Landing.kias(f)>70) {
       cue('Fast','The nose is low.', 'Extra speed can make the airplane float in ground effect.', 'High speed')
     } else if(Landing.kias(f)<58) {
@@ -423,7 +433,9 @@ whenUnlocked(() => {
     sheet('help','Cessna 172S · Runway 27','How to fly',
       '<p><strong>1 &nbsp; Fly the yoke.</strong> Choose a course to see the cockpit. Grab the yoke or press Start to fly immediately. Pull down to raise the nose, push up to lower it, and move sideways to bank. Release to center the yoke. Bank the other way to level out. The arrow shows wind drift at the airplane. The windsock at Valley, High Mesa and Pine Hollow shows the wind at the runway. With sound on, listen for a rush of air as a gust hits.</p>'+
       '<p><strong>2 &nbsp; Track the centerline.</strong> Watch the runway markings for sideways drift. Make small corrections and level the wings as you line up.</p>'+
-      '<p><strong>Grass strips.</strong> At Pine Hollow, descend through low clouds in a dusk storm. A rare lightning hit can end a flight without a grade. Gold wings beneath the compass show your bank in cloud. Watch for a gust from the right as the trees come into view. At The Notch, fog hides a damaged mountain strip. The surviving lights mark the left edge. Much of the right shoulder has washed away. Gusts ease below the treetops. At The Notch, wind rises over the right edge and pushes you toward the rock wall. Both strips are bumpy. Only The Notch has potholes that can catch a wheel. Stop on the grass before the far trees. Earn a star at The Notch by completing the approach on your own with a passing grade.</p>'+
+      '<p><strong>Pine Hollow.</strong> Descend through low clouds in a dusk storm. A rare lightning hit can end a flight without a grade. Gold wings beneath the compass show your bank in cloud. Watch for a gust from the right as the trees come into view. Gusts ease below the treetops.</p>'+
+      '<p><strong>The Notch.</strong> The wind from the right peaks over the trees and again at the runway. A gap in the left lights marks the first wreck. Line up between its wing and the raised slabs. The pavement is wet up to that wreck, then buckled. A second wreck blocks the left shoulder where the runway breaks away. Hold light back pressure and let the nose settle. Earn a star by stopping on the runway with a passing grade on your own.</p>'+
+      '<p><strong>Tree contact.</strong> Branches pull you toward the side that caught them. Keep flying and correct the drift. A trunk strike ends the run.</p>'+
       '<p><strong>Read the PAPI on paved runways.</strong> Look for four lights to the left of the runway on final. Two white and two red mean you’re on the glide path. More white means high. More red means low. The lights fade out of view as you pass the threshold and approach the flare.</p>'+
       '<p><strong>Runway width.</strong> Count the long white stripes at the threshold. A 100 ft runway has eight and a 150 ft runway has twelve. A narrow runway can make you feel higher than you are.</p>'+
       '<p><strong>Practice markers.</strong> These are off at The Notch. The gold ticks show how far down the runway your current descent would take you before flaring. Use the centerline to judge drift. The ticks fade at idle and stay hidden above the cloud base at Pine Hollow. Tap the runway icon or press M to hide or show them.</p>'+
@@ -471,10 +483,16 @@ whenUnlocked(() => {
       const h=Landing.clearance(f)
       body+='<p class="fine">'+(f.rockHit?'Rock':'Tree')+' contact · '+h.toFixed(1)+' ft above ground · '+distance(Landing.kias(f))+' KIAS · '+distance(Math.abs(f.x))+' ft '+(f.x<0?'left':'right')+' of center</p>'
     }
-    if(f.departure)body+='<p class="fine">Right edge · '+distance(f.s)+' ft down the strip · '+distance(Landing.kias(f))+' KIAS</p>'
-    if(f.snag)body+='<p class="fine">'+f.reason+' · '+distance(f.s)+' ft down the strip · '+distance(f.snag.speed)+' kt groundspeed at impact</p>'
+    if(f.fracture || f.wreckHit){
+      const hit=f.fracture || f.wreckHit
+      const part=f.fracture?'Right main':wheel[hit.part] || ({wing:'Wing',body:'Fuselage',tail:'Tail'})[hit.part]
+      const obstacle=f.fracture?'raised slab':'wreckage'
+      body+='<p class="fine">'+part+' hit '+obstacle+' · '+distance(hit.s)+' ft down the runway · '+Math.abs(hit.x).toFixed(1)+' ft '+(hit.x<0?'left':'right')+' of center</p>'
+    }else if(f.departure?.end){
+      body+='<p class="fine">Broken runway end · '+distance(f.s)+' ft down the strip · '+distance(Landing.kias(f))+' KIAS</p>'
+    }else if(f.departure)body+='<p class="fine">Right edge · '+distance(f.s)+' ft down the strip · '+distance(Landing.kias(f))+' KIAS</p>'
     if(f.env.grass && !f.reason && !f.speed){
-      const remaining=distance(f.env.length-f.s-Landing.wheelbase)
+      const remaining=distance(runwayLeft())
       const cleared=log.finishNight(f,points,example||assisted)
       if(cleared)g.title='The Notch conquered'
       body+='<p class="stopDistance">'+(cleared?'★ ':'')+'Full stop · '+remaining+' ft to spare</p>'

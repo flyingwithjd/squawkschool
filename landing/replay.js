@@ -11,7 +11,8 @@ const LandingReplay=(()=>{
   // A rear three-quarter angle keeps the runway and side profile in view.
   const defaultView={az:54,el:5.5}
   const legs={left:'Left main',right:'Right main',nose:'Nosewheel'}
-  const initialView=e=>e?.side<0?{az:180-defaultView.az,el:defaultView.el}:defaultView
+  const initialView=(e,f)=>f.departure?.end?{az:49,el:21}:f.wreckHit?{az:113,el:19}:f.fracture?{az:48,el:23}:
+    e?.side<0?{az:180-defaultView.az,el:defaultView.el}:defaultView
   const gearNames={left:'gearLeft',right:'gearRight',nose:'gearNose'}
   const sideName=edge=>edge.side<0?'Left':'Right'
   const distanceOut=ft=>ft<1/12?'under 1 in':ft<1?Math.round(ft*12)+' in':ft.toFixed(1)+' ft'
@@ -49,6 +50,8 @@ const LandingReplay=(()=>{
       const rising=history.find(p=>p.idle && !p.hits && p.vs>15)
       if(rising)add('Balloon',rising.time)
     }
+    add('Right gear collapse',f.fracture?.time)
+    add('Wreck strike',f.wreckHit?.time)
     return list.sort((a,b)=>a.time-b.time)
   }
   // A reference glide and curved roundout ending 250 ft past the glide intercept.
@@ -168,7 +171,8 @@ const LandingReplay=(()=>{
     const mask=depthMask(), c=canvas.getContext('2d')
     const markings=field.markings(f.env.width,f.env.length,f.env)
     const distance=100
-    const edge=damage?null:f.excursion, home=initialView(edge)
+    const edge=damage?null:f.excursion, home=initialView(edge,f)
+    const hazard=f.fracture||f.wreckHit
     const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)}
     let az,el,ca,sa,ce,se
     const wires=Object.entries(window.SkyhawkLines).map(([name,[pts,delta]])=>({
@@ -267,7 +271,9 @@ const LandingReplay=(()=>{
     }
     const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     let wreck
-    const brushed=new Map(f.brushLog?.map(hit=>[hit.tree,hit]))
+    // A following gear or tail strike must not move the first brush cue.
+    const brushed=new Map()
+    for(const hit of f.brushLog||[])if(!brushed.has(hit.tree))brushed.set(hit.tree,hit)
     function prepare(data){
       // Bind the wires at contact. The recorded propeller nodes continue the spin.
       const last=points.at(-1)
@@ -316,7 +322,9 @@ const LandingReplay=(()=>{
       const normal=Math.min(w/36,h/(damage?(f.treeHit?27:23):19),w*.92/(xmax-xmin),h*.82/(ymax-ymin))
       // Frame the primary wreck, not each fragment. Lock the post-impact
       // zoom even if a wheel rolls far behind the camera.
-      let scale=normal*(1-ease*(f.departure ? .52 : wide ? .23 : strike ? .07 : .02))
+      // Make room for the rising left wing before the first tumble.
+      const widen=f.departure?.end?smooth(elapsed/1.03):ease
+      let scale=normal*(1-widen*(f.departure ? .52 : wide ? .23 : strike ? .07 : .02))
       let centerX=(xmin+xmax)/2*(1-ease)+ease*4*ca
       let centerY=(ymin+ymax)/2*(1-ease)+ease*(2*ce-4*sa*se)
       // Keep the attached tail in the shot when a collapsed nose lifts it.
@@ -332,6 +340,23 @@ const LandingReplay=(()=>{
         }
         scale=Math.min(scale,w*.46/half,h*.8/(bottom-top))
         centerY=clamp(centerY,bottom-h*.40/scale,top+h*.40/scale)
+      }
+      if(hazard){
+        // Follow the tire into the break, then widen to track the falling
+        // aircraft. On the opposite side, frame both aircraft together.
+        const dt=time-hazard.time
+        const mix=smooth((dt+1.85)/1.55)*(1-smooth(dt/.85))
+        if(mix){
+          const target=[]
+          if(f.fracture){
+            const tire=Landing.tire(p,hazard.key)
+            project(tire.s-p.s,.94,tire.x-p.x,target,0)
+          }else project(-2,3,-6,target,0)
+          centerX+=mix*(target[0]-centerX)
+          centerY+=mix*(target[1]-centerY)
+          const zoom=f.fracture?Math.min(h/7,w/14):Math.min(h/29,w/53)
+          scale*=Math.pow(zoom/scale,mix)
+        }
       }
       const wheel=edge && time>=edge.time-3.6 ? Landing.tire(p,edge.key) : null
       let pin,border
@@ -367,7 +392,7 @@ const LandingReplay=(()=>{
       c.clearRect(0,0,w,h)
       c.translate(left,middle);c.scale(scale,scale)
       c.lineCap='round'
-      pavement(c,surface,f.env,scale,project,markings,active,f.treeHit?.tree,f.snag?.hit,f.rockHit,time,reduced,surface.h+4+distance*se,brushed)
+      pavement(c,surface,f.env,scale,project,markings,active,f.treeHit?.tree,f.rockHit,time,reduced,surface.h+4+distance*se,brushed)
       if(wheel)edgeGuide(c,p,f.env,edge,scale,project,smooth((time-edge.time+3.6)/.55))
       if(active)wreck.shadows(c,elapsed,scale)
       const outline=new Path2D()
@@ -405,6 +430,20 @@ const LandingReplay=(()=>{
         transform(0,7.1,17.5*side,tip,0)
         LandingWeather.bolt(c,f.lightningHit,time-f.lightningHit.time,tip[0],tip[1],h/scale,
           clamp(w*.006,2.5,5)/scale,-.46*side,w*.26/scale)
+      }
+      if(hazard && time>=hazard.time-1e-6 && time<hazard.time+.85){
+        const {s,x,h=0}=hazard
+        const up=Landing.surfaceHeight(f.env,s)-Landing.surfaceHeight(f.env,surface.s)+h-surface.h
+        const [u,v,d]=project(s-surface.s,up,x-surface.x)
+        if(d>.1){
+          c.beginPath();c.arc(u/d,v/d,4/scale,0,Math.PI*2)
+          c.fillStyle='#ffad72';c.fill()
+          c.strokeStyle='#09111e';c.lineWidth=1.5/scale;c.stroke()
+          c.beginPath();c.arc(u/d,v/d,8/scale,0,Math.PI*2)
+          c.strokeStyle='#ffad72';c.lineWidth=1.35/scale;c.stroke()
+        }
+        // The impact pin replaces the ordinary tire contact dots.
+        if(!active)return
       }
       if(active){
         wreck.sparks(c,elapsed,scale)
@@ -469,7 +508,7 @@ const LandingReplay=(()=>{
     c.restore()
   }
 
-  function pavement(c,p,env,scale,project,markings,damaged,hitTree,hitHole,rockHit,time,reduced,eyeHeight,brushed) {
+  function pavement(c,p,env,scale,project,markings,damaged,hitTree,rockHit,time,reduced,eyeHeight,brushed) {
     const elevation=Landing.surfaceHeight(env,p.s)
     const flat=(x,z)=>project(x,Landing.surfaceHeight(env,p.s+x)-elevation-p.h,z)
     function point(x,z){
@@ -491,48 +530,75 @@ const LandingReplay=(()=>{
         }
       }
     }
+    // Follow the broken right edge through the runway end. Use every
+    // surveyed corner of the break in both the rock mesh and the clip.
+    // The cut runs back into the mountain beside the left shoulder.
+    let shelf
     if(env.cliff){
-      // Survey lines follow the same rock surface that supports the wreck.
-      // Anchor rows in world space, including during reverse scrubbing.
-      const start=Math.ceil((p.s+176)/8)*8
-      const lo=Math.max(0,Math.floor((p.x-140)/6)*6)
-      const hi=Math.max(84,p.x+96)
-      const section=s=>{
-        const row=[], edge=Landing.rim(s)
-        for(let d=lo;d<=hi;d+=6)row.push(point(s-p.s,edge+d-p.x))
-        return row
+      const start=Landing.endLip.at(-1)[1], finish=Landing.endLip[0][1]
+      const first=Math.floor((p.s-320)/4)*4, last=Math.ceil((p.s+320)/4)*4
+      shelf=[flat(first-p.s,-600),flat(last-p.s,-600)]
+      const lo=Math.max(0,Math.floor((p.x-140)/6)*6), hi=Math.max(84,p.x+96)
+      const {a:scaleX,d:scaleY,e:left,f:top}=c.getTransform()
+      const xmin=(-left-2)/scaleX,xmax=(c.canvas.width-left+2)/scaleX
+      const ymin=(-top-2)/scaleY,ymax=(c.canvas.height-top+2)/scaleY
+      // A shared clip bit means the entire facet is outside the camera.
+      function outside(v){
+        return (v[2]<.1?1:0)|(v[0]<xmin*v[2]?2:0)|(v[0]>xmax*v[2]?4:0)|
+          (v[1]<ymin*v[2]?8:0)|(v[1]>ymax*v[2]?16:0)
       }
-      let far=section(start)
-      for(let s=start-8;s>p.s-144;s-=8){
-        const near=section(s)
-        const fade=clamp((160-Math.abs(s-p.s))/62,0,1)
-        c.globalAlpha=fade
-        c.lineWidth=.7/scale
-        c.strokeStyle='#7296bb55'
-        path(near,false);c.stroke()
-        for(let j=0;j<near.length-1;j++){
-          const depth=lo+j*6, facet=Math.sin(s*.18+depth*.23)
+      let far
+      function section(x,s,corner=false){
+        shelf.push(flat(s-p.s,x-p.x))
+        if(Math.abs(s-p.s)>164 || (!corner && s%8))return
+        // Place the survey lines on the toe, crest and back of each
+        // ledge so the plane strikes the same dirt we see in the replay.
+        const upper=Landing.ledge(s,true), lower=Landing.ledge(s,false)
+        const near=[]
+        for(let d=lo;d<=hi;d+=6){
+          const cut=d===24?upper:d===30?upper+3:d===36?upper+12:
+            d===60?lower:d===66?lower+3:d===72?lower+12:d
+          const v=point(s-p.s,x+cut-p.x)
+          v.push(outside(v))
+          near.push(v)
+        }
+        c.globalAlpha=clamp((160-Math.abs(s-p.s))/62,0,1)
+        if(far)for(let j=0;j<near.length-1;j++){
           const a=near[j], b=far[j], d=near[j+1], e=far[j+1]
+          if(a[3]&b[3]&d[3]&e[3])continue
+          const depth=lo+j*6, facet=Math.sin(s*.18+depth*.23)
+          const toe=depth===24 || depth===60, crest=depth===30 || depth===66
+          // The ledges are exposed rock. Keep the warmer highlight at
+          // the torn pavement edge, above the blue-gray cliff face.
+          if(toe || crest){
+            path([a,b,e,d],true)
+            c.fillStyle=toe?'#394d6638':'#50688540';c.fill()
+          }
           path([a,b,facet>0?d:e],true)
-          c.fillStyle=facet>0?'#57759c2b':'#03091450'
+          c.fillStyle=crest?(facet>0?'#9eb7d728':'#0a142466'):facet>0?'#57759c2b':'#03091450'
           c.fill()
-          path([a,b],false)
-          c.strokeStyle=depth===0?'#ffd197ac':'#739ac34d'
-          c.stroke()
+          // The front of the break has several vertices within a foot
+          // of each other. Avoid drawing a dense fan of downhill lines.
+          path(corner && x<0?[a,b]:[d,a,b],false)
+          c.strokeStyle=crest?'#9bb3ce6e':'#739ac34d';c.stroke()
+          if(depth===0){
+            path([a,b],false)
+            c.strokeStyle='#ffd197ac';c.stroke()
+          }
         }
         far=near
       }
+      c.lineWidth=.7/scale
+      for(let s=last;s>=first && s>finish;s-=4)section(Landing.rim(s),s)
+      if(last>=start && first<=finish)
+        for(const [x,s] of Landing.endLip)section(x,s,true)
+      for(let s=Math.min(last,(Math.ceil(start/4)-1)*4);s>=first;s-=4)section(Landing.rim(s),s)
       c.globalAlpha=1
     }
 
-    // The shelf hides the downhill face everywhere a ray from above
-    // intersects flat ground first. Use the same lip for the runway,
-    // grid and cliff, including the wider approach before the threshold.
+    // The surface masks the hidden rock and clips every pavement mark.
     if(!env.cliff || eyeHeight>0){
       if(env.cliff){
-        const first=Math.floor((p.s-320)/4)*4,last=Math.ceil((p.s+320)/4)*4
-        const shelf=[flat(first-p.s,-600),flat(last-p.s,-600)]
-        for(let s=last;s>=first;s-=4)shelf.push(flat(s-p.s,Landing.rim(s)-p.x))
         c.save()
         path(shelf,true)
         c.clip()
@@ -544,7 +610,6 @@ const LandingReplay=(()=>{
         c.restore()
       }
       drawTop()
-      if(env.cliff)c.restore()
     }
     function drawTop(){
       function seam(x,z,x2,z2){
@@ -574,20 +639,39 @@ const LandingReplay=(()=>{
         c.fill()
       }
     }
-    if(env.potholes)for(const a of env.potholes){
-      if(Math.abs(a.s-p.s)>125)continue
-      const hit=a===hitHole
-      c.strokeStyle=hit?'#ffbd63':'#b47c58b5'
-      c.lineWidth=(hit?1.5:.85)/scale
-      for(const radius of [1,.65,.33]){
-        const ring=[]
-        for(let i=0;i<=20;i++){
-          const angle=i*Math.PI/10
-          const x=a.x+a.r*radius*Math.sin(angle),s=a.s+a.l*radius*Math.cos(angle)
-          ring.push(project(s-p.s,Landing.relief(env,s,x)-p.h,x-p.x))
-        }
-        path(ring,true)
-        c.stroke()
+    // Both hazards are anchored to runway elevation. Broken slabs already
+    // include their own offsets, so applying downslope again would bury them.
+    const local=([x,s,h])=>project(s-p.s,Landing.surfaceHeight(env,s)-elevation-p.h+h,x-p.x)
+    if(env.fractures && eyeHeight>0){
+      c.lineWidth=.7/scale;c.strokeStyle='#dee9f347'
+      for(const face of env.fractures){
+        const dist=face.s-p.s
+        if(dist>135)continue
+        if(dist< -135)break
+        c.globalAlpha=.74*clamp((135-Math.abs(dist))/40,0,1)
+        path(face.points.map(local),true)
+        c.fillStyle=face.color;c.fill();c.stroke()
+      }
+      // Keep the catch line legible when looking over the raised lip.
+      for(const seam of env.seams||[]){
+        const dist=Math.abs(seam[0][1]-p.s)
+        if(dist>125)continue
+        c.globalAlpha=clamp((125-dist)/45,0,1)
+        path(seam.map(local),false)
+        c.lineWidth=3/scale;c.strokeStyle='#080c14';c.stroke()
+        c.lineWidth=1.3/scale;c.strokeStyle='#ffbf77';c.stroke()
+      }
+      c.globalAlpha=1
+    }
+    if(env.cliff && eyeHeight>0){
+      c.restore()
+      if(Math.abs(p.s-env.length)<150){
+        // Keep a thin, torn edge visible where the surface mask cuts off
+        // the face below it, including at shallow orbit angles.
+        path(Landing.endLip.map(([x,s])=>flat(s-p.s,x-p.x)),false)
+        c.globalAlpha=clamp((150-Math.abs(p.s-env.length))/60,0,1)
+        c.strokeStyle='#ffce8aae';c.lineWidth=1.15/scale;c.stroke()
+        c.globalAlpha=1
       }
     }
     if(env.wall && rockHit){
@@ -694,6 +778,38 @@ const LandingReplay=(()=>{
       }
       c.globalAlpha=1
     }
+    if(env.wreck && eyeHeight>0 && p.s>490){
+      // The skids begin well before the wreck comes into view. Fade
+      // individual ground details just like the surrounding runway grid.
+      for(const mark of env.wreck.trail){
+        const dist=Math.abs(p.s-mark.s)
+        if(dist>=180)continue
+        c.globalAlpha=clamp((180-dist)/52,0,1)
+        path(mark.points.map(local),true)
+        c.fillStyle=mark.replay;c.fill()
+      }
+      for(const site of env.wreck.sites){
+        const distance=Math.abs(p.s-site.station)
+        if(distance>=140)continue
+        // The cockpit sees only one side of the wreck. Orbiting can expose
+        // either side, so paint its faces in camera depth order here.
+        const faces=site.faces.map(({points,replay})=>{
+          const vertices=points.map(local)
+          const depth=vertices.reduce((sum,v)=>sum+v[2],0)/vertices.length
+          return {vertices,color:replay,depth}
+        })
+        faces.sort((a,b)=>b.depth-a.depth)
+        c.globalAlpha=clamp((140-distance)/45,0,1)
+        // A narrow bleed seals the joins without outlining every panel.
+        c.lineWidth=.48/scale
+        for(const {vertices,color} of faces){
+          path(vertices,true)
+          c.closePath()
+          c.fillStyle=c.strokeStyle=color;c.fill();c.stroke()
+        }
+      }
+      c.globalAlpha=1
+    }
     const sock=field.windsock(env,time,reduced)
     if(sock && Math.abs(sock.s-p.s)<160){
       const mast=(x,s,h)=>project(s-p.s,h-p.h,x-p.x)
@@ -738,15 +854,16 @@ const LandingReplay=(()=>{
   }
   function open(f,history,container,damage=damageModel.assess(f),onCrash) {
     // Keep the first contact and its lead-in even after a long recovery.
-    const from=Math.min(f.time-15,(f.impacts[0]?.time??f.time)-6)
+    const from=Math.min(f.time-15,(f.impacts[0]?.time??f.time)-6,(f.brushLog?.[0]?.time??f.time)-4)
     const points=history.filter(p=>p.time>=from-1e-6)
     const start=points[0].time,end=f.time+(damage?.duration||0)
     const edge=damage?null:f.excursion
-    const marks=edge?[]:events(f,history).filter(e=>e.time>=start)
+    const marks=events(f,history).filter(e=>e.time>=start && (!edge || e.label==='Branches'))
     if(edge){
       const first=f.impacts[0]?.time
       if(first!=null && first<edge.time-.01)marks.push({label:'Touchdown',time:first})
       marks.push({label:'Off runway',time:edge.time})
+      marks.sort((a,b)=>a.time-b.time)
     }
     let speed=1
     container.innerHTML='<div class="film"><canvas tabindex="0" aria-label="Landing replay. Drag or use the arrow keys to rotate. Press Home to reset the view."></canvas>'+
@@ -766,11 +883,12 @@ const LandingReplay=(()=>{
     const draw=renderer(canvas,f,points,damage,onCrash,preparing)
     const resetView=el('.resetView')
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-    const home=initialView(edge)
+    const home=initialView(edge,f)
     const view={...home,wheel:!!edge}
-    const focus=edge?.time ?? f.lightningHit?.time ?? (f.treeHit||f.rockHit||f.departure||f.snag?f.time:f.impacts[0]?.time??end)
+    const hazard=f.fracture||f.wreckHit
+    const focus=edge?.time ?? hazard?.time ?? f.lightningHit?.time ?? (f.treeHit||f.rockHit||f.departure?f.time:f.impacts[0]?.time??end)
     const leadIn=Math.max(start,focus-3.5)
-    let time=edge && reduced?edge.time:leadIn
+    let time=(edge||hazard) && reduced?focus:leadIn
     let playing=false,previous,frame,previousStats
     let drag,orbitFrame
     function rotate(az,el){
@@ -869,7 +987,7 @@ const LandingReplay=(()=>{
       button.className='impact'
       button.onclick=()=>{
         pause()
-        time=Math.max(start,(f.lightningHit?.time??damage.time)-1)
+        time=Math.max(start,(hazard?.time??f.lightningHit?.time??damage.time)-1)
         render()
         toggle()
       }
@@ -886,6 +1004,7 @@ const LandingReplay=(()=>{
       if(edge)el('.edgeStation').hidden=!atEdge
       el('.flightTag').textContent=atEdge?legs[edge.key]+' · Out':
         edge && time>edge.time-3.6?legs[edge.key]:
+        hazard && at && m.time===hazard.time?m.label:
         impacted?(preparing?'Preparing impact…':damage.label):
         strike?(time-f.lightningHit.time<.46?'Lightning strike':'Wing damage'):
         at?m.label:p.stall?'Stall':p.bounces && p.clearance>.05?'Bounce':p.hits?'Rollout':p.idle?'Idle':'Final'
@@ -905,7 +1024,7 @@ const LandingReplay=(()=>{
       if(edge){
         const d=margin(p,edge)
         el('.legend b').textContent=distanceOut(Math.abs(d))+(d>0?' outside':' inside')
-      }else el('.legend b').textContent=impacted?(f.departure?'From the edge':'At impact'):Math.abs(error)<.05?'On profile':Math.abs(error).toFixed(1)+' ft '+(error>=0?'above':'below')
+      }else el('.legend b').textContent=impacted?(f.departure?.end?'Runway end':f.departure?'From the edge':'At impact'):Math.abs(error)<.05?'On profile':Math.abs(error).toFixed(1)+' ft '+(error>=0?'above':'below')
       el('.seek i').style.left=(100*(time-start)/(end-start||1))+'%'
       slider.value=String(time)
       slider.setAttribute('aria-valuetext',(time-start).toFixed(1)+' seconds')

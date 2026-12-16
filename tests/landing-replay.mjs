@@ -31,8 +31,22 @@ await diagramTest(async ({p}) => {
       }
       return count;
     }
-    return {runway:changedPixels(200, 20, .69, .82), outside:changedPixels(0, 15, .94, 1)};
+    // Follow the aircraft below the rim, once over each rock ledge.
+    // Allow a few antialiased pixels, but no bands of green terrain.
+    function greenPixels(x) {
+      const h = Landing.downslope(pose.s,x)+2;
+      draw({...pose,x,h}, {az:54,el:21});
+      const pixels = ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      let count = 0;
+      for (let i=0;i<pixels.length;i+=4) {
+        if (pixels[i+3]>=20 && pixels[i+1]>Math.max(pixels[i],pixels[i+2])+6) count++;
+      }
+      return count;
+    }
+    return {runway:changedPixels(200, 20, .69, .82), outside:changedPixels(0, 15, .94, 1),
+      ledges:[41,74].map(greenPixels)};
   });
   assert.equal(result.runway, 0, "rock should be hidden beneath the runway");
   assert.ok(result.outside > 100, "cliff should remain visible from the downhill side");
+  for (const green of result.ledges) assert.ok(green<100, "cliff ledges should be bare rock");
 }, {widths:"390,1366"});

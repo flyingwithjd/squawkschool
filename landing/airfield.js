@@ -117,7 +117,14 @@ const Airfield = (() => {
         const x=sign*(half-1)-1
         if(!cliff || sign<0)for(let s=0;s<length-50;s+=100)bar('edge',x,s,2,10)
         bar('threshold',x,0,2,32)
-        bar('threshold',x,length-32,2,32)
+        if(!cliff)bar('threshold',x,length-32,2,32)
+        else if(sign<0){
+          // The right end panel went over the cliff. The left one split.
+          const s=length-32
+          bar('threshold',x,s,2,10)
+          marks.push({kind:'threshold',points:[[x,s+11],[x+2,s+10.5],
+            [x+2,s+26],[x+.8,s+22],[x,s+23]]})
+        }
         const target=width<30?2:4
         bar('aim',sign*(half-1-target/2)-target/2,aim+170,target,45)
       }
@@ -206,12 +213,15 @@ const Airfield = (() => {
   // Remnants of the original two rows. Several posts were torn away
   // with the shoulder. Others have toppled or are still getting power.
   const shelfLights=[]
-  for(let s=0;s<=1350;s+=75){
-    shelfLights.push({s,x:-10.7,state:s===375 || s===900?'dark':'on'})
+  // The last left post (1,350 ft) is buried under the second wreck.
+  for(let s=0;s<1350;s+=75){
+    // Knocked down by the skid and the final slide into the shoulder.
+    const fallen=s===750 || s===825
+    shelfLights.push({s,x:-10.7,state:fallen?'fallen':s===375 || s===900?'dark':'on'})
   }
   for(const [s,state] of [[0,'on'],[88,'fallen'],[225,'dark'],[278,'fault'],
       [378,'fallen'],[513,'fallen'],[625,'fault'],[705,'dark'],[804,'fallen'],
-      [924,'fault'],[1100,'fallen'],[1215,'dark'],[1344,'fault']]){
+      [924,'fault'],[1100,'fallen'],[1215,'dark']]){
     shelfLights.push({s,x:9.35,state})
   }
   shelfLights.sort((a,b)=>b.s-a.s)

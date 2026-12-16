@@ -90,6 +90,17 @@ for(const side of [-1,1]){
   assert.ok(!tip.ended && tip.brushLoss>0 && !deep.ended && deep.brushLoss>tip.brushLoss);
   assert.ok(side*deep.bank>side*tip.bank);
   assert.equal(damage.assess(deep), null);
+  // A caught wing builds a pull over time with very little braking. The
+  // pilot can counter it after the wingtip is clear of the branches.
+  assert.ok(deep.branchPull*side>0 && deep.brushLoss<.35*Landing.KNOT);
+  assert.ok(Math.abs(deep.yaw)<3 && Math.abs(deep.bank)<3);
+  const initialBank=deep.bank, corrected=graze(18.85*side);
+  for(let i=0;i<50;i++){
+    Landing.advance(deep,{pull:.12,turn:0},Landing.dt);
+    Landing.advance(corrected,{pull:.12,turn:-.45*side},Landing.dt);
+  }
+  assert.ok((deep.bank-initialBank)*side>1 && (deep.x+9)*side>.5);
+  assert.ok(Math.abs(corrected.bank)<Math.abs(deep.bank) && !corrected.ended);
   assert.ok(trunk.ended && trunk.treeHit.side===side && trunk.treeHit.part==="wing");
 }
 

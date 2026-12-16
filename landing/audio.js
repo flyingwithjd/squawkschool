@@ -94,19 +94,8 @@ function createLandingAudio(ctx, samples) {
     horn.gain.setTargetAtTime(.105 * strength, t, strength ? .036 : .022)
   }
 
-  // A short tire spin-up followed by a slower suspension impact. The sink
-  // rate changes the energy of the bump, not the volume of the whole mix.
-  function touchdown(contact, nose, t, spinning = false) {
-    const force = clamp(contact.sink / 440, .1, 1.5)
-    const wheel = gain(impacts, nose ? .52 : .7)
-    let source = wheel
-    if (!nose && ctx.createStereoPanner) {
-      source = ctx.createStereoPanner()
-      source.pan.value = contact.key === 'left' ? -.37 : .37
-      source.connect(wheel)
-    }
-    const speed = clamp(contact.speed / 56, 0, 1.35) * (spinning ? .28 : 1)
-    function burst(from, to, q, level, duration, delay) {
+  function noiseBurst(source,t){
+    return function burst(from, to, q, level, duration, delay) {
       const env = gain(source), start = t + delay
       const band = filter('bandpass', from, q, env)
       band.frequency.setValueAtTime(from, start)
@@ -119,13 +108,39 @@ function createLandingAudio(ctx, samples) {
       src.connect(band)
       src.start(start, Math.random(), duration)
     }
+  }
+  // A short tire spin-up followed by a slower suspension impact. The sink
+  // rate changes the energy of the bump, not the volume of the whole mix.
+  function touchdown(contact, nose, t, spinning = false) {
+    const force = clamp(contact.sink / 440, .1, 1.5)
+    const wheel = gain(impacts, nose ? .52 : .7)
+    let source = wheel
+    if (!nose && ctx.createStereoPanner) {
+      source = ctx.createStereoPanner()
+      source.pan.value = contact.key === 'left' ? -.37 : .37
+      source.connect(wheel)
+    }
+    const speed = clamp(contact.speed / 56, 0, 1.35) * (spinning ? .28 : 1)
+    const burst = noiseBurst(source, t)
     burst(1530, 480, 22, speed * (nose ? .31 : 1.18 + .6 * force), .43, 0)
     if (!nose) burst(1290, 375, 34, speed * .91, .36, .032)
     burst(142, 54, 1.1, .58 + 2.26 * force, .58, .022)
     burst(446, 145, 1.6, .09 + .68 * force, .26, .055)
     if (force > .6) burst(254, 88, 1.3, (force - .6) * 1.45, .32, .118)
   }
-  let previousImpact, previousTouches, previousSnag, gustLevel=0, heard = 0, playing = false, strength = 0
+  // A short scrape that trails off as the branches release the wing.
+  function branches(hit,t){
+    let source=impacts
+    if(ctx.createStereoPanner){
+      source=ctx.createStereoPanner()
+      source.pan.value=hit.side*.66
+      source.connect(impacts)
+    }
+    const burst=noiseBurst(source,t), level=.26+.5*hit.depth
+    burst(1800,490,1.15,level,.4,0)
+    burst(530,180,1.35,.8*level,.32,.04)
+  }
+  let previousImpact, previousTouches, previousBrush, gustLevel=0, heard = 0, playing = false, strength = 0
   function update(f, on, t = ctx.currentTime) {
     const ratio = clamp(Landing.airspeed(f) / Landing.TRIM, 0, 1.4)
     const last = f.impacts.at(-1)
@@ -177,9 +192,8 @@ function createLandingAudio(ctx, samples) {
       wheels.gain.setTargetAtTime(f.contact ? clamp(load*9+rattle,0,2.4)*f.speed/Landing.TRIM : 0, t, rattle?.025:.085)
       road.frequency.setTargetAtTime(55 + 90 * ratio + 58*rattle, t, .055)
       if (continuous && previousTouches === f.touches) {
-        if(f.snag && f.snag!==previousSnag){
-          touchdown({...f.snag,sink:f.snag.shock*60},f.snag.key==='nose',t,true)
-        }
+        const brush=f.brushLog?.at(-1)
+        if(brush && brush!==previousBrush && f.time-brush.time<.15)branches(brush,t)
         for(let i=heard;i<f.touches.length;i++){
           const hit=f.touches[i]
           const spinning=f.touches.slice(0,i).some(e=>e.key===hit.key)
@@ -187,7 +201,7 @@ function createLandingAudio(ctx, samples) {
         }
       }
     }
-    previousSnag = f.snag
+    previousBrush = f.brushLog?.at(-1)
     previousImpact = last
     previousTouches = f.touches
     heard = f.touches.length

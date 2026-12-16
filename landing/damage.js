@@ -11,18 +11,12 @@ const LandingDamage=(()=>{
       const label=f.treeHit?'Tree impact':'Ground impact'
       return {kind:'breakup',label,side:f.treeHit?.side || Math.sign(f.bank),time:f.time,duration:5.5}
     }
-    if(f.departure)return {kind:'breakup',label:'Cliff descent',side:1,time:f.time,duration:7.5}
-    if(f.snag){
-      const {key,shock,speed}=f.snag
-      const label={left:'Left main gear failure',right:'Right main gear failure',nose:'Nose gear failure'}[key]
-      // Severe catches load the whole airframe. At lower energy only the
-      // landing gear and, for a nose strike, the prop can come loose.
-      const full=shock*speed>920
-      return {kind:full?'breakup':key==='nose'?'nose':'gear',label,
-        side:key==='left'?-1:1,time:f.time,duration:full?4.2:3}
+    if(f.departure){
+      const label=f.fracture?'Right main gear collapse':f.departure.end?'Over the broken edge':'Cliff descent'
+      return {kind:'breakup',label,side:1,time:f.time,duration:7.5}
     }
-    if(f.treeHit || f.rockHit){
-      const {side,part}=f.treeHit || f.rockHit
+    if(f.treeHit || f.rockHit || f.wreckHit){
+      const {side,part}=f.treeHit || f.rockHit || f.wreckHit
       const gear={nose:'Nosewheel strike',left:'Left main gear strike',right:'Right main gear strike'}
       const label=gear[part] || (part==='wing'?(side<0?'Left':'Right')+' wing strike':part==='tail'?'Tail strike':'Fuselage strike')
       return {kind:'breakup',label,side,time:f.time,duration:f.rockHit?5.8:4.4}
@@ -345,15 +339,18 @@ function prepare(f,p,event,wires,shells,baked){
     return {...p,s:p.s+dx,h:p.h+dy+surfaceHeight(f.env,p.s)-surfaceHeight(f.env,p.s+dx),x:p.x+dz}
   }
   const a=[],b=[]
+  // A fall can scrape pavement and dig into the slope at the same time.
+  const allSoil=report.surface==='soil'
+  const materials=[allSoil]
+  if(!allSoil&&(bursts.some(m=>m.soil)||marks.some(m=>m.soil)))materials.push(true)
   // Bake short launch vectors once. Evaluating from contact time keeps
   // every particle in the same place when orbiting or scrubbing backward.
-  const soil=report.surface==='soil'
   const spray=[]
   {
     let seed=673
     const rand=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296
     for(const m of bursts){
-      const plow=m.kind==='earth'
+      const soil=allSoil||!!m.soil,plow=m.kind==='earth'
       if(m.kind!=='spark'&&m.kind!=='tire'&&!plow)continue
       const tire=m.kind==='tire',speed=Math.hypot(m.vx,m.vz)
       const push=sat(Math.sqrt(m.energy/65)),slip=sat(speed/80)
@@ -377,20 +374,21 @@ function prepare(f,p,event,wires,shells,baked){
         const vy=plow?5+rand()*19:soil?2+(5+16*load)*rand():1+(2+6*load)*rand()
         grains.push({vx,vy,vz,lifetime:soil?vy/16.087:.135+.185*rand()})
       }
-      spray.push({m,origin,grains,load,drift:(rand()-.5)*5,
+      spray.push({m,soil,origin,grains,load,drift:(rand()-.5)*5,
         duration:plow?1.4:plume?soil?.78+load*1.25:.32+.34*load:0})
     }
   }
-  let haze
+  const brushes=[]
   function wisps(c,t){
     // Draw the low dust behind the aircraft so the wireframe stays sharp.
-    // One soft brush is shared across every burst in the replay.
+    // Reuse one soft brush per surface.
     for(const s of spray){
-      const {m,duration,load,origin,drift}=s,age=t-m.time
+      const {m,soil,duration,load,origin,drift}=s,age=t-m.time
       if(age<0)break
       if(age>=duration||Math.abs(m.x-dx)>55||Math.abs(m.z-dz)>55)continue
+      let haze=brushes[+soil]
       if(!haze){
-        haze=c.createRadialGradient(0,0,0,0,0,1)
+        haze=brushes[+soil]=c.createRadialGradient(0,0,0,0,0,1)
         haze.addColorStop(0,soil?'#d5b597':'#b5cde4')
         haze.addColorStop(.47,soil?'#b8ac9d91':'#a4b9cd91')
         haze.addColorStop(1,'#93adca00')
@@ -409,13 +407,13 @@ function prepare(f,p,event,wires,shells,baked){
     }
   }
   function particles(c,t,scale){
-    // Bin by apparent temperature / size. Two draws for all ground
-    // particles combined, irrespective of the number of contacts.
-    for(let pen=0;pen<2;pen++){
+    // Two strokes per material regardless of the number of contacts.
+    for(const soil of materials)for(let pen=0;pen<2;pen++){
       c.beginPath()
-      for(const {m,origin,grains} of spray){
-        const age=t-m.time
+      for(const s of spray){
+        const {m,origin,grains}=s,age=t-m.time
         if(age<0)break
+        if(s.soil!==soil)continue
         if(age>(soil?1.5:.32)||Math.abs(m.x-dx)>55||Math.abs(m.z-dz)>55)continue
         const drag=1/(1+age*(soil?1.05:.58))
         const travel=age*drag
@@ -439,10 +437,11 @@ function prepare(f,p,event,wires,shells,baked){
   }
   function shadows(c,t,scale){
     c.save()
-    for(let pen=0;pen<2;pen++){
+    for(const soil of materials)for(let pen=0;pen<2;pen++){
       c.beginPath()
       for(const m of marks){
         if(m.time>t)break
+        if((allSoil||!!m.soil)!==soil)continue
         if(Number(!!m.tire)!==pen||Math.abs(m.x-dx)>50||Math.abs(m.z-dz)>50)continue
         camera(m.a-dx,height(m.a,m.b)-dy,m.b-dz,a,0);camera(m.x-dx,height(m.x,m.z)-dy,m.z-dz,b,0)
         c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1])
@@ -572,6 +571,9 @@ function bake(f,pose,event,ready){
     // Keep distant scenery out of the structured clone. Preserve object
     // identity between the struck tree and its entry in the nearby list.
     const env={...f.env,trees:solver.nearbyTrees(f,pose)}
+    // The solver uses only the wreck's solid bounds, never its painted panels.
+    if(env.wreck)env.wreck={boxes:env.wreck.boxes}
+    delete env.fractures
     worker.postMessage({f:{...f,env,brushLog:undefined},pose,event})
   }catch{
     clearTimeout(timeout)

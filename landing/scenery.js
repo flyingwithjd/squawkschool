@@ -256,7 +256,7 @@
       return [(dx*ca-ds*sa)*scale,(eye-h)*scale/cp,scale,depth]
     }
     // Clip at the near plane so stripes and lights pass under the viewpoint.
-    function poly(pts,color,edge,weight) {
+    function projectedPolygon(pts) {
       let q = pts.map(v=>project(...v))
       if(q.some(p=>p[3]<1)) {
         const clipped=[]
@@ -271,7 +271,11 @@
         q=clipped
       }
       if(q.length<3 || q.every(p=>p[0]<-reach) || q.every(p=>p[0]>reach) || q.every(p=>p[1]>reach)) return
-      shape(q,color,edge,weight)
+      return q
+    }
+    function poly(pts,color,edge,weight) {
+      const q=projectedPolygon(pts)
+      if(q)shape(q,color,edge,weight)
     }
     function rect(x,s,w,l,color) {
       if(s+l<f.s-120 && Math.abs(x)<200) return
@@ -503,7 +507,7 @@
       c.globalAlpha=1
     }
     // Bake the entire track once, using the wheel solver's height field.
-    // Washouts get their colour from depth and slope, just like the ruts.
+    // Raking light picks up the compacted tracks on both rough strips.
     // Downsample along the runway so far corrugations merge into the turf.
     const tracks=new Map()
     function trackTexture(env){
@@ -515,6 +519,7 @@
       const noise=random(935)
       for(let j=0;j<h;j++){
         const s=j/density, shift=.22*Math.sin(s*.036)+.08*Math.sin(s*.17)
+        const wet=env.cliff?Landing.wetness(s):0
         for(let i=0;i<w;i++){
           const x=i/density-env.width/2, k=j*w+i, y=heights[k]
           const slope=heights[Math.min(k+w,heights.length-1)]-heights[Math.max(k-w,0)]
@@ -524,11 +529,10 @@
           const verge=clamp((env.width/2-Math.abs(x))*.35,0,1)
           const turf=5*Math.sin(.08*s+.42*x)+4*Math.cos(s*.16-.83*x)+5*Math.cos(3*x+.016*s)
           const grain=(noise()-.5)*17
-          // Raking light reveals a continuous, worn trail. The shaded wall
-          // deepens progressively into exposed soil at the base of a hole.
-          const soil=env.night?Math.min(0,y+.05)*173:0
           const shade=clamp(slope*265-across*66,-64,58)
-          tone[k]=122+turf+grain+shade+soil+27*y-24*wear-21*(1-verge)
+          tone[k]=122+turf+grain+shade+27*y-24*wear-21*(1-verge)
+          // Narrow streaks of reflected sky break up the wet surface.
+          if(wet)tone[k]+=wet*(clamp(2.6*shade-41,0,43)-7)
         }
       }
       const levels=[tone]
@@ -540,11 +544,16 @@
         }
         levels.push(next)
       }
-      const colors=new Uint8ClampedArray(256*4)
-      for(let i=0;i<256;i++){
-        const shade=i/122
-        colors.set(env.night?[168*shade+13,148*shade+11,101*shade+10,255]
+      const colors=new Uint8ClampedArray((env.cliff?9:1)*256*4)
+      for(let i=0;i<colors.length/4;i++){
+        const shade=(i%256)/122, wet=Math.floor(i/256)/8
+        colors.set(env.night?[142*shade+13,135*shade+11,122*shade+10,255]
           :[74*shade+8,91*shade+13,76*shade+19,255],i*4)
+        if(wet){
+          colors[i*4]-=28*wet*shade
+          colors[i*4+1]-=6*wet*shade
+          colors[i*4+2]+=24*wet*shade
+        }
       }
       return {w,levels,density,colors:new Uint32Array(colors.buffer)}
     }
@@ -583,6 +592,7 @@
         if(a>=b)continue
         const station=f.s+along*ca-(left*scale+.5+a)*step*sa
         const ds=-step*sa
+        const tint=night?256*Math.round(8*Landing.wetness(station+ds*(b-a)*.5)):0
         if(Math.min(station,station+(b-a)*ds)>L || Math.max(station,station+(b-a)*ds)<0)continue
         const lip=night && !ds?Landing.rim(station):R
         const level=clamp(Math.floor(Math.log2(density*depth/((j+.5)*cp))),0,levels.length-1)
@@ -596,7 +606,7 @@
           const col=Math.floor(x), frac=x-col, k=row*stride+col
           const v=data[k]+frac*(data[k+1]-data[k])
           const u=data[k+stride]+frac*(data[k+stride+1]-data[k+stride])
-          pixels[offset+i]=colors[clamp(Math.round(v+(u-v)*Math.min(1,z-row)),0,255)]
+          pixels[offset+i]=colors[tint+clamp(Math.round(v+(u-v)*Math.min(1,z-row)),0,255)]
         }
         min=Math.min(min,a); max=Math.max(max,b)
         first=Math.min(first,j); last=j+1
@@ -609,21 +619,34 @@
     }
     // The fog hides the valley floor. Keep the near face visible,
     // following the ragged edge where the runway has given way.
-    function shelf(lit){
+    function shelf(lit,atEnd){
       // Light cannot illuminate the void beyond the outer shoulder.
       const edge=[], inside=[]
-      const far=Math.min(3400,Math.ceil((f.s+visibility*6)/20)*20)
-      for(let s=far;s>f.s-200;s-=s>0 && s<=L && s-f.s<520?4:20){
-        edge.push([Landing.rim(s),s])
+      const far=Math.ceil((f.s+visibility*6)/20)*20
+      const lip=Landing.endLip
+      for(let s=far;s>f.s-200;s-=s>0 && s<=L+140 && s-f.s<520?4:20){
+        // Follow the entire fracture, including the return into the
+        // hillside beside the last painted panel.
+        if(s>lip[0][1] || s<lip.at(-1)[1])edge.push([Landing.rim(s),s])
+        else if(!edge.length || edge.at(-1)[1]>lip[0][1])edge.push(...lip)
         inside.push([-Landing.cliffEdge(s)-8,s])
       }
       if(!lit){
         // Continue the right face down into the valley, using the
         // same breaks in the incline as the descent in the replay.
         const foot=([x,s],d)=>[x+d,s,Landing.downslope(s,x+d)]
+        const ledge=p=>foot(p,1.9+1.15*Math.sin(p[1]*.63))
         for(let j=1;j<edge.length;j++){
           const a=edge[j], b=edge[j-1]
           let u=foot(a,0),v=foot(b,0)
+          if(a[1]>=L && a[1]-f.s<visibility*4){
+            // The return face of the cliff is visible in the fog.
+            const p=ledge(a), q=ledge(b)
+            c.globalAlpha=transmission((a[1]-f.s)*.8)
+            poly([u,v,q,p],'#121923')
+            poly([u,v,p],p[2]>q[2]?'#62708a8c':'#35456677')
+            u=p; v=q
+          }
           for(const depth of [28,48,106,220]){
             c.globalAlpha=transmission((a[1]-f.s)*.65+depth*1.55)
             const p=foot(a,depth),q=foot(b,depth)
@@ -634,7 +657,15 @@
         }
       }
       c.globalAlpha=1
-      poly([...edge,...inside.reverse()],lit?'#574e39':'#162231')
+      const top=projectedPolygon([...edge,...inside.reverse()])
+      shape(top || [],lit?'#574e39':'#162231')
+      // Also trim the inverse-projected road and paint to the torn lip.
+      if(atEnd){
+        c.clip()
+        // Bare rock on the far left is in shadow. End the warm headlight
+        // spill with the asphalt, leaving only fog straight ahead.
+        if(lit)rect(-190,L,190,far-L,'#19222e')
+      }
       if(!lit)for(let j=1;j<edge.length;j++){
         const [x,s]=edge[j], [x2,s2]=edge[j-1]
         poly([[x-2,s],[x2-2,s2],[x2,s2],[x,s]],'#293e53')
@@ -680,7 +711,9 @@
     }
     function meadow(lit){
       const dark=night&&!lit
-      if(night)shelf(lit)
+      const atEnd=night && f.s+visibility*6>Landing.endLip.at(-1)[1]
+      if(atEnd)c.save()
+      if(night)shelf(lit,atEnd)
       else rect(-R-70,-125,2*R+140,L+167,'#24373a')
       // The meadow extends out to the tree line with a ragged verge.
       for(const side of [-1,1]){
@@ -701,9 +734,17 @@
       if(!dark){
         roughField()
         for(const {points} of paintLayout)poly(points,'#fffae1')
-        if(night)brokenVerge()
       }
       if(night){
+        if(atEnd)c.restore()
+        // Keep the broken shoulder visible in spill light beyond the beam.
+        if(dark)c.globalAlpha=.48
+        brokenVerge()
+        // Both passes use the road's own fog and headlight masks.
+        if(f.env.wreck && f.s>150)for(const patch of f.env.wreck.trail){
+          if(patch.s>=f.s-12 && patch.s<f.s+visibility*4)poly(patch.points,patch.color)
+        }
+        c.globalAlpha=1
         // In the ground plane, distance is inversely proportional to
         // the projected ordinate. Evaluate this before drawing trees.
         const unit=eye*focal/(visibility*cp)
@@ -723,25 +764,46 @@
       }
       c.globalAlpha=1
     }
-    // The broken verge is anchored to the same lip as the tire solver.
-    // Small slivers of turf, exposed soil and fissures sit inside it.
+    // Project the same lifted slabs and gaps used by the contact solver.
+    // The headlight mask fades them in with the rest of the surface.
     function brokenVerge(){
-      const far=Math.min(L-2,Math.floor((f.s+520)/2)*2)
-      const lip=s=>[Landing.rim(s),s]
-      for(let s=far;s>Math.max(0,f.s-15);s-=2){
-        const [x]=lip(s),[y]=lip(s-2)
-        const cut=R-x
-        if(cut<.02 && R-y<.02)continue
-        const a=x-.18-.32*Math.abs(Math.sin(s*17)), b=y-.27
-        poly([[x,s],[y,s-2],[b,s-2],[a,s]],'#312928')
-        poly([[x,s],[a,s],[b,s-2]],'#7a5038')
-        if(s%6===0){
-          const dx=.55+cut*.4, z=s+Math.sin(s)*2
-          poly([[x,s],[a-dx*.5,z],[a-dx,z-.25],[a-dx*.49,z-.33],[a,s-.18]],'#362e28')
-        }
+      for(const face of f.env.fractures){
+        if(face.s>f.s+visibility*4)continue
+        if(face.s<f.s-30)break
+        poly(face.points,face.color)
       }
     }
 
+    // Draw the far wreck first, reusing its panel colors and centroids
+    // on retry. Only the brief overlap in sight lines needs both models.
+    const panelCache=new WeakMap()
+    function wreckage(model){
+      const dist=model.station-f.s
+      if(dist>570 || dist< -30)return
+      let panels=panelCache.get(model)
+      if(!panels){
+        panels=model.faces.map(({points,color})=>{
+          const center=points.reduce((t,v)=>[t[0]+v[0],t[1]+v[1],t[2]+v[2]],[0,0,0])
+          const [x,s,h]=center.map(n=>n/points.length)
+          const rgb=parseInt(color.slice(1),16)
+          return {points,x,s,h,r:rgb>>16,g:(rgb>>8)&255,b:rgb&255}
+        })
+        panelCache.set(model,panels)
+      }
+      const light=transmission(dist*.61)
+      c.globalAlpha=clamp((570-dist)/210,0,1)
+      for(const panel of panels){
+        const dx=panel.x-f.x, ds=panel.s-f.s
+        panel.depth=dx*dx+ds*ds+(panel.h-eye)**2
+      }
+      panels.sort((a,b)=>b.depth-a.depth)
+      for(const a of panels){
+        const fog=1-light
+        const color='rgb('+Math.round(a.r*light+68*fog)+','+Math.round(a.g*light+81*fog)+','+Math.round(a.b*light+101*fog)+')'
+        poly(a.points,color,color,.42)
+      }
+      c.globalAlpha=1
+    }
     function damagedLights(){
       for(const lamp of Airfield.shelfLights){
         const {s,x,state}=lamp
@@ -776,6 +838,18 @@
           c.translate(u,v); c.scale(1,.22)
           glow(0,0,k*2.45,'#ffc76539','#ffb77300')
           c.restore()
+          // Mirror the lamp below the surface and break its reflection
+          // into small glints. Clip glints to the surviving pavement.
+          const reflection=eye/(eye+1.65)
+          for(let j=-5;j<=5;j++){
+            const t=reflection+j*.028
+            const xw=f.x+t*(x-f.x), sw=f.s+t*(s-f.s)
+            if(sw<0 || sw>915 || xw< -R+.3 || xw>Landing.rim(sw)-.3)continue
+            const [px,py,sz]=project(xw,sw)
+            const w=sz*(.19+.12*Math.sin(3*s+5*j))
+            c.globalAlpha=light*Landing.wetness(sw)*(.46-.073*Math.abs(j))
+            line(px-w,py,px+w,py,'#ffdc94',clamp(sz*.065,.55,2.1))
+          }
         }
       }
       c.globalAlpha=1
@@ -820,16 +894,16 @@
       // The landing beam loses contrast on both the outward and return path.
       c.save()
       c.globalCompositeOperation='destination-in'
-      c.fillStyle=gradient(0,eye*focal/visibility*5,[[0,'#0000'],[.055,'#0000'],[.12,'#0001'],
-        [.21,'#0004'],[.4,'#0008'],[1,'#000c']])
+      c.fillStyle=gradient(0,eye*focal/visibility*3,[[0,'#0000'],[.085,'#0000'],[.17,'#0004'],
+        [.31,'#0009'],[.55,'#000d'],[1,'#000f']])
       c.fillRect(-reach,-reach,2*reach,2*reach)
       c.restore()
       rockWall(true)
       pines(true)
       c.save()
       c.globalCompositeOperation='destination-in'
-      c.setTransform(dpr,0,0,dpr,width*.5*dpr,(height*.456+focal*.04)*dpr)
-      c.scale(focal*.30,focal*.136)
+      c.setTransform(dpr,0,0,dpr,width*.5*dpr,(height*.456+focal*.075)*dpr)
+      c.scale(focal*.43,focal*.255)
       c.fillStyle=beam
       c.fillRect(-6,-6,12,12)
       c.restore()
@@ -995,6 +1069,7 @@
         pines(false)
         if(night){
           landingLights(dpr)
+          if(f.env.wreck)for(const site of f.env.wreck.sites)wreckage(site)
           atmosphere(c,f,eye,{focal,ca,sa,cp,sp},reduced.matches)
           glow(0,.085*focal,.26*focal,'#ecdab123','#eedebb00')
           damagedLights()

@@ -508,7 +508,7 @@ function terrain(f,p){
 }
 function nearbyTrees(f,p){
   const trees=[]
-  if(f.treeHit||f.rockHit||f.lightningHit){
+  if(f.treeHit||f.rockHit||f.lightningHit||f.wreckHit){
     for(const tree of f.env.trees||[]){
       if(tree.s>p.s-35&&tree.s<p.s+600&&Math.abs(tree.x-p.x)<135)trees.push(tree)
     }
@@ -526,11 +526,14 @@ function simulate(net,f,p,event){
   const rest=new Float64Array(B),initial=new Float64Array(B),flow=new Float32Array(B),yieldAt=new Float32Array(B)
   const limit=new Float32Array(B),plastic=new Float32Array(B),fatigue=new Float32Array(B),gone=new Uint8Array(B)
   const stops=new Uint8Array(B)
+  const trapped=f.fracture?net.gear[2]:null
+  if(trapped)trapped.rolling=false
   const gearMounts=joints.filter(j=>j.a.tire)
   const ties=beams.filter(b=>b.tie!==undefined)
   const failure=new Float32Array(B).fill(Infinity)
   const normal=new Float64Array(N),slip=new Float64Array(N),body=new Uint16Array(N)
   const height=terrain(f,p)
+  const scree=new Uint8Array(N)
   const soil=f.impactSurface?f.impactSurface==='soil':!f.env.cliff&&
     (f.env.grass||p.s<0||p.s>f.env.length||Math.abs(p.x)>f.env.width/2)
   const trees=nearbyTrees(f,p)
@@ -824,11 +827,11 @@ function simulate(net,f,p,event){
     }
   }
   let time=0,treeContact=false
-  function spark(i,kind,energy){
+  function spark(i,kind,energy,dirt=false){
     const j=3*i,id=vertices[i].owner
     if(time-contactTime[id]<.088||bursts.length>=64)return
     contactTime[id]=time
-    bursts.push({time,x:xyz[j],y:xyz[j+1],z:xyz[j+2],vx:vel[j],vz:vel[j+2],kind,energy})
+    bursts.push({time,x:xyz[j],y:xyz[j+1],z:xyz[j+2],vx:vel[j],vz:vel[j+2],kind,energy,soil:dirt})
   }
   // Light fragments come from the actual failed fitting. Their departure
   // speed and scatter depend on the local impulse. The wire scraps are
@@ -1044,6 +1047,81 @@ function simulate(net,f,p,event){
       }
     }
   }
+  // A loaded wheel caught below the lip of a broken slab follows the
+  // outboard, descending face. Redirect only its closing speed. The leg
+  // and its bolts carry the reaction into the fuselage until they tear.
+  // Limit the effective bite at speed as the lip breaks away.
+  const biteX=trapped?clamp(18/vx,.18,.53):0,biteY=.45,biteZ=Math.sqrt(1-biteX*biteX-biteY*biteY)
+  function followFracture(){
+    let load=0
+    for(const i of trapped.rings[0].ids){
+      const k=i*3,dx=xyz[k]-before[k],dy=xyz[k+1]-before[k+1],dz=xyz[k+2]-before[k+2]
+      const closing=biteX*dx+biteY*dy-biteZ*dz
+      if(closing<=0)continue
+      load+=.25*closing
+      shockAt(trapped.id,closing/dt)
+      stressPad(trapped,closing/dt)
+      xyz[k]-=biteX*closing
+      xyz[k+1]-=biteY*closing
+      xyz[k+2]+=biteZ*closing
+    }
+    // Continued scraping pries the anchors loose even under a slow load.
+    const pad=pads.get(trapped)
+    for(const {index:k} of pad.seam.links)if(!gone[k])fatigue[k]+=load*.009+dt*.5*sat(1-vx/40)
+  }
+  // The wreck is fixed in world space. Convert its collision boxes to
+  // the solver frame once. X is along the runway, Z is across it.
+  const wreck=f.env.wreck?.boxes?.map(b=>({
+    x:b.s-p.s, y:b.h-p.h, z:b.x-p.x, rx:b.rs, ry:b.rh, rz:b.rx
+  }))
+  let wreckContact=false
+  function obstacle(box){
+    for(let i=0,k=0;i<N;i++,k+=3){
+      const r=radius[i],tire=r>.5
+      let x=xyz[k],y=xyz[k+1],z=xyz[k+2],old=before[k]
+      // Treat the four consecutive hub nodes as one tire. Resolving four
+      // separate spheres would let the rim split around a sharp corner.
+      if(tire){
+        for(let a=k+3;a<=k+9;a+=3){
+          x+=xyz[a];y+=xyz[a+1];z+=xyz[a+2];old+=before[a]
+        }
+        x*=.25;y*=.25;z*=.25;old*=.25
+        k+=9;i+=3
+      }
+      x-=box.x
+      const px=box.rx+r-Math.abs(x)
+      if(px<=0)continue
+      z-=box.z
+      // Match the outer tread of the flight model (4.1 ft main offset).
+      const reach=tire?.24+(vertices[i].owner===noseLeg.id?0:4.1-MAIN_HALF_TRACK):r
+      const pz=box.rz+reach-Math.abs(z)
+      if(pz<=0)continue
+      y-=box.y
+      const py=box.ry+r-Math.abs(y)
+      if(py<=0)continue
+      let axis=0,delta=px*Math.sign(x||-1)
+      // Prefer the entry face to the nearest face. Flight may hand
+      // over the tire a fraction of one step into the obstacle.
+      if(old-box.x< -box.rx-r+.001 || tire&&time===dt&&x<0){
+        delta=-(box.rx+r+x)
+      }else{
+        if(py<px&&py<pz){axis=1;delta=py*Math.sign(y||1)}
+        else if(pz<px){axis=2;delta=pz*Math.sign(z||1)}
+      }
+      const closing=-Math.sign(delta)*vel[k+axis]
+      for(let a=k-(tire?9:0);a<=k;a+=3)xyz[a+axis]+=delta
+      if(closing<=0)continue
+      const g=groups[vertices[i].owner]
+      shockAt(g.id,closing)
+      stressPad(g,closing)
+      if(g===cabin||g===net.engine)loadRails(g,i,closing,Math.hypot(vel[k+(axis+1)%3],vel[k+(axis+2)%3]))
+      if(closing>12)spark(i,'metal',closing)
+      if(!wreckContact){
+        events.push({time,part:g.name,kind:'wreck'})
+        wreckContact=true
+      }
+    }
+  }
   function wall(){
     const rock=f.env.wall
     for(let i=0,j=0;i<N;i++,j+=3){
@@ -1060,33 +1138,48 @@ function simulate(net,f,p,event){
       if(d>.04)spark(i,'spark',d/dt)
     }
   }
+  const brokenCorner=Landing.endLip.at(-1)[1]
   let weightOnWheels=false
   function surface(){
     for(let i=0,j=0;i<N;i++,j+=3){
       const X=xyz[j],Z=xyz[j+2]
       const depth=height(X,Z)+radius[i]-xyz[j+1]
       if(depth<=0)continue
-      const edge=f.env.cliff&&p.x+Z>7&&(!f.departure||p.x+Z>Landing.rim(p.s+X))
-      // Resolve along the local surface normal. The broken shoulder is a
-      // steep sliding contact, not a lower horizontal runway.
-      const nx=edge?(height(X-.2,Z)-height(X+.2,Z))/.4:p.s+X>0?-f.env.slope:0
-      const nz=edge?(height(X,Z-.2)-height(X,Z+.2))/.4:0
+      // The broken edge cuts across the runway end. Keep the exact
+      // terrain height but average the normal across its jagged ledges
+      // so a rolling tire can pivot around the edge without snagging.
+      const corner=f.env.cliff&&p.s+X>=brokenCorner
+      const cliff=corner||f.env.cliff&&p.x+Z>7
+      const across=cliff?p.x+Z-Landing.rim(p.s+X):-Infinity
+      const lip=corner&&across>-1.5&&across<4
+      const edge=lip||across>0||cliff&&!f.departure
+      const arm=lip?2:.2
+      const nx=edge?(height(X-arm,Z)-height(X+arm,Z))/(2*arm):p.s+X>0?-f.env.slope:0
+      const nz=edge?(height(X,Z-arm)-height(X,Z+arm))/(2*arm):0
       // Resolve tire compression progressively across substeps, including
       // the suspension travel left over from the last rollout sample.
       const g=groups[vertices[i].owner]
-      if(soil&&depth<=sink(g))continue
+      const rough=across>=4
+      // Loose material gives under a tire or edge of sheet metal.
+      const pen=depth-(soil?sink(g):rough?(g.tire?.12:.055):0)
+      if(pen<=0)continue
+      const n2=1+nx*nx+nz*nz,len=Math.sqrt(n2)
+      const closing=-(vel[j]*nx+vel[j+1]+vel[j+2]*nz)/len
+      if(rough){
+        scree[i]=1
+        if(g.rolling&&closing>9)g.rolling=false
+      }
       if(g.tire&&!g.rolling&&radius[i]>.5&&g.mounted)weightOnWheels=true
-      const pen=soil?depth-sink(g):depth
+      if(g===trapped&&g.mounted&&radius[i]>.5)continue
       const press=g.rolling?pen-.94*Math.min(.38,pen):
         g.tire&&radius[i]>.5?pen-.84*Math.min(.16,pen):pen
-      const n2=1+nx*nx+nz*nz, d=press/n2
+      const d=press/n2
       xyz[j]+=nx*d;xyz[j+1]+=d;xyz[j+2]+=nz*d
-      if(g.tire||g.side)stressPad(g,-(vel[j]*nx+vel[j+1]+vel[j+2]*nz)/Math.sqrt(n2))
-      normal[i]+=d*Math.sqrt(n2)
-      shockAt(vertices[i].owner,-(vel[j]*nx+vel[j+1]+vel[j+2]*nz)/Math.sqrt(n2))
-      if(g===net.engine||g===cabin){
-        const vn=-(vel[j]*nx+vel[j+1]+vel[j+2]*nz)/Math.sqrt(n2)
-        if(vn>21)loadRails(g,i,vn,Math.sqrt(Math.max(0,vel[j]**2+vel[j+1]**2+vel[j+2]**2-vn*vn)))
+      if(g.tire||g.side)stressPad(g,closing)
+      normal[i]+=d*len
+      shockAt(vertices[i].owner,closing)
+      if(closing>21&&(g===net.engine||g===cabin)){
+        loadRails(g,i,closing,Math.sqrt(Math.max(0,vel[j]**2+vel[j+1]**2+vel[j+2]**2-closing**2)))
       }
       if(!grounded&&vertices[i].owner===cabin.id)grounded=true
       const x=xyz[j]-before[j],y=xyz[j+1]-before[j+1],z=xyz[j+2]-before[j+2]
@@ -1094,7 +1187,18 @@ function simulate(net,f,p,event){
       const s=Math.sqrt(tx*tx+ty*ty+tz*tz)
       if(s<1e-7)continue
       const rolling=!soil&&g.tire&&g.mounted&&!g.rolling&&radius[i]>.5&&Math.abs(sa)<.25
-      const friction=Math.min(1,(rolling?.048:edge?.42:soil&&peel&&(g===noseLeg||g.panel||g===net.engine||g===net.props)?.11:mu[i])*d*Math.sqrt(n2)/s)
+      // Rolling wheels become skids below the lip. Deeper cuts in
+      // the soil resist slip until the local section breaks free.
+      const grip=rough?.42+2.2*sat(pen/(len*.14)):rolling?.048:lip?.28:edge?.42:
+        soil&&peel&&(g===noseLeg||g.panel||g===net.engine||g===net.props)?.11:mu[i]
+      const friction=Math.min(1,grip*d*len/s)
+      if(rough&&closing>0){
+        // Include only the tangential speed lost here. A buried wing
+        // loads its own fittings while the opposite wing swings free.
+        const load=Math.hypot(closing,friction*s/dt)
+        shockAt(g.id,load)
+        if(g.tire||g.side)stressPad(g,load)
+      }
       xyz[j]-=friction*tx;xyz[j+1]-=friction*ty;xyz[j+2]-=friction*tz
       slip[i]=s
     }
@@ -1104,13 +1208,13 @@ function simulate(net,f,p,event){
       if(normal[i]<.0004||slip[i]<.025)continue
       const g=groups[vertices[i].owner],energy=normal[i]/dt
       const x=xyz[j],z=xyz[j+2]
-      if(energy>1.4||energy>.34&&slip[i]>.15&&!g.tire)spark(i,g.tire?'tire':'spark',energy)
+      if(energy>1.4||energy>.34&&slip[i]>.15&&!g.tire)spark(i,g.tire?'tire':'spark',energy,!!scree[i])
       if(marks.length>760||energy<.06)continue
       const prev=lastTrack[i]
       if(prev&&time-prev.time<.066){
         const d=(x-prev.x)**2+(z-prev.z)**2
         if(d<.85)continue
-        if(d<11)marks.push({time,x,z,a:prev.x,b:prev.z,tire:g.tire})
+        if(d<11)marks.push({time,x,z,a:prev.x,b:prev.z,tire:g.tire,soil:!!scree[i]})
       }
       lastTrack[i]={x,z,time}
     }
@@ -1217,7 +1321,7 @@ function simulate(net,f,p,event){
   const origin=[center(0),center(1),center(2)]
   function store(n){
     const x=center(0)-origin[0],z=center(2)-origin[2],dy=center(1)-origin[1]
-    const y=f.departure||soil?dy:f.treeHit||f.rockHit||f.lightningHit?Math.max(height(x,z),dy):dy*.59
+    const y=f.departure||f.wreckHit||soil?dy:f.treeHit||f.rockHit||f.lightningHit?Math.max(height(x,z),dy):dy*.59
     follow[n*3]=x;follow[n*3+1]=y;follow[n*3+2]=z
     // Signed 1/256 ft samples in the moving replay frame. Parts outside
     // ±128 ft are already culled by the camera.
@@ -1495,16 +1599,6 @@ function simulate(net,f,p,event){
   const meter=loadMeter(vertices,cabin,vel,dt)
   meter.sample(0)
   store(0)
-  // Initial snag impulse is confined to the caught tire, with load
-  // transmitted through its strut and the individual attachment bolts.
-  if(f.snag){
-    const gear=net.gear[{left:0,nose:1,right:2}[f.snag.key]]
-    const stop=clamp(f.snag.shock/22,.42,1)
-    for(const i of gear.rings[0].ids){
-      const j=i*3,loss=Math.max(0,vel[j])*stop
-      vel[j]-=loss;vel[j+1]+=loss*.22
-    }
-  }
   // Flight contact includes the crown, which can brush the wing without
   // the trunk reaching it. Transfer a smaller impulse at the struck rib.
   if(f.treeHit){
@@ -1517,11 +1611,11 @@ function simulate(net,f,p,event){
       }
     }
   }
-  const nearby=[]
+  const nearby=[],boxes=[]
   const end=frames*substeps
   for(let step=1;step<=end;step++){
     time=step*dt
-    before.set(xyz);normal.fill(0);slip.fill(0);weightOnWheels=false
+    before.set(xyz);normal.fill(0);slip.fill(0);scree.fill(0);weightOnWheels=false
     shock.fill(0);previousVelocity.set(vel)
     for(let i=0;i<P;i+=3){
       const x=vel[i],y=vel[i+1]-GRAVITY*dt,z=vel[i+2]
@@ -1539,6 +1633,11 @@ function simulate(net,f,p,event){
         trunk(tree,true)
       }
     }
+    if(wreck){
+      boxes.length=0
+      const x=center(0),z=center(2)
+      for(const box of wreck)if(Math.abs(x-box.x)<24+box.rx&&Math.abs(z-box.z)<24+box.rz)boxes.push(box)
+    }
     pry()
     for(let pass=0;pass<4;pass++){
       solveLinks(pass)
@@ -1546,9 +1645,11 @@ function simulate(net,f,p,event){
       if(gapLimit)foldStop()
       if(pass===2)fit()
       for(const tree of nearby)trunk(tree)
-      if(f.rockHit)wall()
+      for(const box of boxes)obstacle(box)
+      if((f.rockHit||f.wreckHit)&&f.env.wall)wall()
       if(nearby.length&&treeContact&&pass>=2)tension()
       if(pass===1&&detached)pieces()
+      if(trapped?.mounted)followFracture()
       surface()
       if(pass===0)absorb()
     }
@@ -1558,7 +1659,8 @@ function simulate(net,f,p,event){
     dissipate()
     if(soil)furrow()
     if((grounded||weightOnWheels)&&!catchLoad)damp()
-    if(grounded||catchLoad){buckle();limitEnergy()}
+    if(grounded||catchLoad)buckle()
+    if(grounded||catchLoad||trapped||wreckContact)limitEnergy()
     meter.sample(step)
     contacts()
     if(step%substeps===0)store(step/substeps)
