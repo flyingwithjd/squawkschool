@@ -100,7 +100,7 @@ function drop(sink,pitch,bank,speed,rollRate=0){
   Object.assign(f,{pitch,bank,speed:speed*Landing.KNOT,yaw:0,sideSpeed:0,rollRate,pitchRate:0});
   Object.assign(f.contact,{pitch,bank,first:pitch<0?["nose"]:["left","right"]});
   const a=(pitch-Landing.REST_PITCH)*Math.PI/180;
-  const tip=4.12-3.13*Math.abs(Math.cos(f.time*17));
+  const tip=4.12-3.13*Math.abs(Math.cos(f.time*impact.PROP_RATE));
   f.axle=Math.max(Landing.firstHeight(f),-8.92*Math.sin(a)-tip*Math.cos(a)*Math.cos(bank*Math.PI/180));
   return {f,sim:crash(f)};
 }
@@ -142,19 +142,73 @@ function cabinShortening(sim) {
   },0);
   return 1-length(sim.frames)/length(0);
 }
-function valleyPush(seconds,pull=-1) {
-  const f=Landing.initial("final",Landing.practice("easy"));
-  const forward={pull,turn:0}, handoff=Math.round(seconds/Landing.dt);
+function yokeImpact(course,seconds,pull,turn) {
+  const env=Landing.practice(course);
+  if(env.storm)env.storm=[]; // Keep the wind, omit random lightning.
+  const f=Landing.initial("final",env);
+  const forward={pull,turn}, handoff=Math.round(seconds/Landing.dt);
   for(let i=0;!f.ended && i<60/Landing.dt;i++){
     Landing.advance(f,i<handoff?Landing.demo(f):forward,Landing.dt);
   }
-  assert.ok(f.ended && f.contact);
+  assert.ok(f.ended);
   return {f,sim:crash(f)};
 }
-const fullPush=cabinShortening(valleyPush(0).sim),latePush=cabinShortening(valleyPush(20).sim);
-assert.ok(fullPush>.40 && fullPush<.60, "full push should crush the cabin and leave a rear section");
+function valleyPush(seconds,pull=-1){
+  const result=yokeImpact("easy",seconds,pull,0);
+  assert.ok(result.f.contact);
+  return result;
+}
+const fullImpact=valleyPush(0).sim;
+const fullPush=cabinShortening(fullImpact), latePush=cabinShortening(valleyPush(20).sim);
+assert.ok(fullPush>.60 && fullPush<.66, "full push should crush the cabin and leave a rear section");
+
+// Track both inner wing chords in side view, unwrapping the angle so a
+// second flip cannot hide behind a similar final orientation.
+for (const [inner] of net.wings) {
+  let previous=0, turn=0;
+  for (let n=0; n<=fullImpact.frames; n++) {
+    let dx=0, dy=0;
+    for (const ring of inner.rings) {
+      for (const [k,id] of ring.ids.entries()) {
+        const i=n*fullImpact.P+3*id, sign=k%2?1:-1;
+        dx+=sign*fullImpact.track[i];
+        dy+=sign*fullImpact.track[i+1];
+      }
+    }
+    const angle=Math.atan2(dy,dx)*180/Math.PI;
+    if (n) turn+=(angle-previous+540)%360-180;
+    previous=angle;
+    assert.ok(Math.abs(turn)<210, "a grounded wing should not flip again");
+  }
+  assert.ok(Math.abs(turn)>120, "the initial overturn should still occur");
+}
 assert.ok(latePush>.10 && latePush<.30, "a later push should leave less permanent damage");
 assert.ok(Math.abs(cabinShortening(short.sim))<.02, "a short drop should load the gear and spare the cabin");
+
+// Check the baked blade positions, since the replay can show a frozen prop
+// even if the impact report says the shaft is still turning.
+const scrape=yokeImpact("medium",25,.15,1).sim;
+assert.equal(scrape.report.prop.hit,null);
+assert.equal(scrape.report.prop.stop,null);
+function bladeVector(n){
+  const rings=net.props.rings, q=scrape.track;
+  return [0,1,2].map(d=>{
+    const start=n*scrape.P+d;
+    const tip=ring=>ring.ids.reduce((sum,id)=>sum+q[start+3*id],0);
+    return tip(rings.at(-1))-tip(rings[0]);
+  });
+}
+for(const n of [0,scrape.frames-3]){
+  const a=bladeVector(n), b=bladeVector(n+3);
+  const cosine=a.reduce((sum,x,i)=>sum+x*b[i],0)/(Math.hypot(...a)*Math.hypot(...b));
+  assert.ok(Math.abs(cosine-Math.cos(3*impact.PROP_RATE/scrape.hz))<.1,
+    "the undamaged prop should keep spinning through a wingtip scrape");
+}
+const rotor=yokeImpact("hard",17.5,0,-.2).sim.report.prop;
+assert.ok(rotor.hit>.4 && rotor.stop>rotor.hit && rotor.stop<rotor.hit+.31,
+  "a tree strike on the wing should allow rotation until the prop takes damage");
+assert.ok(dive.report.prop.stop!=null && dive.report.prop.stop<.2,
+  "a direct nose impact should stop the prop promptly");
 
 // A quarter push just before the threshold can bury the nosewheel. The
 // same input four seconds later should slide along the paved runway.

@@ -1,9 +1,10 @@
-// Breakover. Based on Load Paths. Replay-only damage physics in feet and seconds.
+// Breakover+. Refined cabin bays and freely rotating propeller. Replay-only damage physics in feet and seconds.
 // All material properties and failure thresholds are game parameters.
 const LandingImpact=(()=>{
 'use strict'
 const Landing=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
 const GRAVITY=32.174
+const PROP_RATE=17 // Replay radians per second, continued through contact.
 const MAIN_HALF_TRACK=4.02
 const {clamp}=Landing
 const rad=Math.PI/180
@@ -103,9 +104,31 @@ function build(p,lightning,departure){
   station(boom,-6.498,4,0,1.09,1.05,35)
   const back=station(cabin,-6.498,4,0,1.09,1.05,45)
   const rear=station(cabin,-2.6,4.23,0,2.02,1.68,214)
-  const mid=station(cabin,.1,4.22,0,2.18,1.82,390)
-  const front=station(cabin,2.79,4.08,0,2,1.75,277)
-  const fire=station(cabin,4.833,3.73,0,1.47,1.62,108)
+  // Split a bay into three triangulated cells. Keep its original longerons
+  // and redistribute mass from the posts, preserving the first moments.
+  function bay(left,w,u,du,dv,mass,share){
+    const interp=(v,t,x)=>v+t*(x-v)
+    const first=cabin.rings.length
+    for(let n=1;n<3;n++){
+      const t=n/3
+      station(cabin,interp(left.w,t,w),interp(left.u,t,u),0,
+        interp(left.du,t,du),interp(left.dv,t,dv),share)
+    }
+    const right=station(cabin,w,u,0,du,dv,mass-share)
+    for(const i of left.ids)vertices[i].mass-=share/4
+    bridge(left.ids,right.ids,SKIN)
+    // Tie the intermediate corners into alternating triangles. A fold
+    // can start in any bay without hinging the entire airframe.
+    for(let k=0;k<4;k++){
+      beam(left.ids[k],cabin.rings[first+1].ids[k],STAY)
+      beam(right.ids[k],cabin.rings[first].ids[k],STAY)
+    }
+    return right
+  }
+  const mid=bay(rear,.1,4.22,2.18,1.82,390,22)
+  const front=bay(mid,2.79,4.08,2,1.75,277,23)
+  const fire=bay(front,4.833,3.73,1.47,1.62,108,17)
+  cabin.front=front
   // The steel mount and motor now carry their own mass. The cowl is
   // lightweight sheet on separate front and aft attachments. A loose
   // engine cover cannot take the engine or nosewheel along with it.
@@ -135,7 +158,7 @@ function build(p,lightning,departure){
   station(fin,6.79,-15.32,0,1.57,.37,11)
   station(fin,8.88,-16.74,0,.88,.26,7)
   anchor(finFoot,boom.rings.slice(0,2))
-  const props=group('Propeller',1,BLADE,p.time*17)
+  const props=group('Propeller',1,BLADE,p.time*PROP_RATE)
   for(const y of [-3.13,-1.46,0,1.46,3.13]){
     const prop=station(props,y,8.81,0,.22,.31,y===0?15:5,.09)
     if(!y)anchor(prop,[hub,block],R,joint(engine,props,'Propeller shaft'),.416)
@@ -292,7 +315,7 @@ function bending(net,inv){
   }
   through(boom,.25);through(fin,.22);through(cabin,.072)
   const tail=[joints.find(j=>j.a===boom&&j.b===cabin)]
-  brace(boom.rings[0],boom.rings[3],cabin.rings[2],0,.22,tail)
+  brace(boom.rings[0],boom.rings[3],net.mid,0,.22,tail)
   // Transfer torque through the tail cone. The stabilizers share a spar
   // and the fin moves with the aft bulkhead even if the tail separates.
   const [L,R]=net.stabs.map(g=>g.rings[1])
@@ -594,18 +617,30 @@ function simulate(net,f,p,event){
     // Irreversible shortening. A bounded rate prevents a violent correction impulse.
     for(let i=0;i<2;i++)set[i]=Math.min(target[i],set[i]+dt*(3.6+4.8*target[i]))
     const strength=Math.max(...set)
-    for(const ring of cabin.rings){
+    const deep=sat((strength-.19)/.81)
+    const axialPeak=Math.max(set[0]*axial[0],set[1]*axial[1])
+    // The engine bay takes the first displacement. As the forward
+    // bays compact, the load reaches the roof pillars and rear sills.
+    // Integrate axial strain over each span to keep the ribs in order.
+    for(let j=0;j<cabin.rings.length;j++){
+      const ring=cabin.rings[j]
       const progress=sat((ring.w+4.2)/9.033)
+      const door=sat((ring.w+2.6)/7.433)
+      const ripple=j<=1||j===cabin.rings.length-1?0:(j%2?1:-1)
       for(const i of ring.ids){
         const v=vertices[i],s=v.z>0?1:0,a=3*i
-        const load=.62*set[s]+.38*strength
-        const travel=.62*set[s]*axial[s]+.38*Math.max(set[0]*axial[0],set[1]*axial[1])
+        const load=.68*set[s]+.32*strength
+        const travel=.68*set[s]*axial[s]+.32*axialPeak
         const lower=v.y<ring.u
-        const fold=progress*progress
-        const compression=load-.59*travel
-        local[a]=v.x-4.47*fold*travel*(lower?1:.84)
-        local[a+1]=v.y+ring.du*progress*compression*(lower?1.34:-.64)
-        local[a+2]=v.z*(1+.12*load*progress*(lower?1:-.44))
+        const taper=lower?1:.84+.105*deep
+        const offset=travel*taper*((1-deep)*4.47*progress**2+deep*5.48*door*(.86+.14*door))
+        const compression=load-(.59-.22*deep)*travel
+        const h=Math.min(.76,progress*compression*(1+deep*.20))
+        const wrinkle=ripple*deep*Math.sqrt(travel)*door*(s===1?1:.84)
+        local[a]=v.x-offset
+        local[a+1]=v.y+ring.du*h*(lower?1.34:-.64)+wrinkle*(lower?.21:-.16)
+        local[a+2]=v.z*(1+.12*load*progress*(lower?1:-.44))+
+          (s?1:-1)*wrinkle*(lower?.32:.25)
       }
     }
     // Cross-braces inherit the same new offsets, so they cannot inflate the crushed cell.
@@ -1091,6 +1126,55 @@ function simulate(net,f,p,event){
   const spindle=net.props.rings[2].ids
   const shaft=joints.find(j=>j.b===net.props)
   let curl=0, bladeDemand=0
+  // The structural prop cage carries blade mass, bending and contact loads.
+  // Advance its replay phase about the moving shaft. Keep this motion out of
+  // the link solver so a turning blade cannot wind up the mounting bolts.
+  const prop={hit:null,stop:null,reason:null}
+  let phase=0,omega=PROP_RATE
+  function advanceRotor(){
+    if(!omega)return
+    const blade=shock[net.props.id],motor=shock[net.engine.id]
+    if(prop.hit===null){
+      if(bladeDemand>.1)prop.reason='Blade strike'
+      else if(shaft.count)prop.reason='Shaft damage'
+      else if(blade>10)prop.reason='Blade impact'
+      else if(firewall.severed||motor>44)prop.reason='Engine damage'
+      if(!prop.reason){phase+=omega*dt;return}
+      prop.hit=time
+    }
+    // A light tip bend drags on the shaft. A deeper bite or a hard blow
+    // consumes its remaining momentum much sooner.
+    const load=Math.max(bladeDemand,sat(blade/43),sat(motor/62),shaft.severed?.5:0)
+    const drag=58+load*365
+    const coast=omega/drag,step=Math.min(dt,coast)
+    phase+=step*(omega-.5*step*drag)
+    if(coast<=dt){omega=0;prop.stop=time-dt+step}
+    else omega-=dt*drag
+  }
+  function spinRotor(offset,dx,dy,dz){
+    if(!phase)return
+    const [a,b,c,d]=spindle
+    const axial=k=>xyz[3*b+k]-xyz[3*a+k]+xyz[3*d+k]-xyz[3*c+k]
+    const hub=k=>256*(xyz[3*a+k]+xyz[3*b+k]+xyz[3*c+k]+xyz[3*d+k])*.25
+    const cx=hub(0)-256*dx,cy=hub(1)-256*dy,cz=hub(2)-256*dz
+    let x=axial(0),y=axial(1),z=axial(2)
+    const len=Math.sqrt(x*x+y*y+z*z)
+    if(len<1e-6)return
+    x/=len;y/=len;z/=len
+    const co=Math.cos(phase),sn=Math.sin(phase)
+    for(const i of net.props.nodes){
+      const k=offset+i*3
+      const u=track[k]-cx,v=track[k+1]-cy,w=track[k+2]-cz
+      const projection=(1-co)*(x*u+y*v+z*w)
+      const X=cx+co*u+sn*(y*w-z*v)+projection*x
+      const Y=cy+co*v+sn*(z*u-x*w)+projection*y
+      const Z=cz+co*w+sn*(x*v-y*u)+projection*z
+      const floor=256*(height(dx+X/256,dz+Z/256)-dy)
+      track[k]=clamp(Math.round(X),-32767,32767)
+      track[k+1]=clamp(Math.round(Math.max(floor,Y)),-32767,32767)
+      track[k+2]=clamp(Math.round(Z),-32767,32767)
+    }
+  }
   function strikeBlade(){
     if(shaft.severed)return
     let x=0,y=0,z=0,h=0
@@ -1143,6 +1227,7 @@ function simulate(net,f,p,event){
       track[k+2]=clamp(Math.round(256*(xyz[j+2]-z)),-32767,32767)
     }
     if(curl)tipCurl(n*P)
+    spinRotor(n*P,x,y,z)
   }
   // Damp relative vertical motion in the attached wing and tail after
   // ground contact. Exchange momentum with the heavy cabin rather than
@@ -1242,6 +1327,7 @@ function simulate(net,f,p,event){
   const wear=(f.env.seed&1)?-1:1
   const fork=joints.find(j=>j.a===noseLeg)
   let shear=0
+  let released=false
   let plowed=false,leadLoad=0,bite=0, mainRut=0, trench=0, catchLoad=0, hold=0, pivot=0, peel=0, bendLoad=0
   function sink(g){
     if(g.tire)return g===noseLeg?(g.mounted?bite:Math.min(.63,bite)):mainRut
@@ -1253,7 +1339,7 @@ function simulate(net,f,p,event){
 
     if(mainLoad>9)hold=Math.max(hold,.54*sat((mainLoad-8)/12))
     mainRut=Math.min(hold,mainRut+dt*7)
-    if((!noseLeg.mounted&&!pivot)||firewall.severed){catchLoad=0;return}
+    if(released||(!noseLeg.mounted&&!pivot)||firewall.severed){catchLoad=0;return}
     const strength=Math.max(noseLoad,hit)
     if(!peel)leadLoad=hold
     if(strength>14){
@@ -1266,6 +1352,15 @@ function simulate(net,f,p,event){
     trench=Math.min(peel*.62,trench+dt*5)
     if(dirty)partition()
     const ref=islands[cabin.id]
+    // A torn wing carried only by its strut can support the wreck once
+    // it grounds. End the nose pivot here so it cannot drive the wing
+    // through the ground and into a second rotation.
+    if(pivot && Math.max(set[0],set[1])>.65 && roots.every(root=>root.severed) &&
+        net.wings.some(span=>span.some(g=>islands[g.id]===ref && g.nodes.some(i=>normal[i]>.002)))){
+      released=true
+      pivot=catchLoad=0
+      return
+    }
     let touching=0
     for(const g of [noseLeg,net.engine,net.panels[0],net.props]){
       if(islands[g.id]!==ref)continue
@@ -1459,6 +1554,7 @@ function simulate(net,f,p,event){
     }
     for(let i=0;i<P;i++)vel[i]=(xyz[i]-before[i])/dt
     strikeBlade()
+    advanceRotor()
     dissipate()
     if(soil)furrow()
     if((grounded||weightOnWheels)&&!catchLoad)damp()
@@ -1467,8 +1563,8 @@ function simulate(net,f,p,event){
     contacts()
     if(step%substeps===0)store(step/substeps)
   }
-  return {hz,frames,P,track,follow,height,failure,marks,events,bursts,chips,report:{surface:soil?'soil':'concrete',...meter.report(),nodes:N,beams:B,bytes:track.byteLength+follow.byteLength,frames,groups:groups.length,contacts:Array.from(maxShock),tears:events.filter(e=>e.kind==='tear').map(e=>e.part)}}
+  return {hz,frames,P,track,follow,height,failure,marks,events,bursts,chips,report:{prop,surface:soil?'soil':'concrete',...meter.report(),nodes:N,beams:B,bytes:track.byteLength+follow.byteLength,frames,groups:groups.length,contacts:Array.from(maxShock),tears:events.filter(e=>e.kind==='tear').map(e=>e.part)}}
 }
-return {build,simulate,terrain,nearbyTrees}
+return {build,simulate,terrain,nearbyTrees,PROP_RATE}
 })()
 if(typeof module!=='undefined')module.exports=LandingImpact

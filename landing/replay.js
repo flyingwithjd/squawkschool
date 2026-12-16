@@ -5,6 +5,7 @@ const LandingReplay=(()=>{
   const Landing=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
   const field=typeof module!=='undefined'?require('./airfield.js'):Airfield
   const damageModel=typeof module!=='undefined'?require('./damage.js'):LandingDamage
+  const {PROP_RATE}=typeof module!=='undefined'?require('./impact.js'):LandingImpact
   const {clamp, REST_PITCH}=Landing
   const D=Math.PI/180
   // A rear three-quarter angle keeps the runway and side profile in view.
@@ -247,7 +248,7 @@ const LandingReplay=(()=>{
     }
     function pose(p,transform){
       const flex={gearLeft:p.left,gearRight:p.right,gearNose:p.nose}
-      const pc=Math.cos(p.time*17),ps=Math.sin(p.time*17)
+      const pc=Math.cos(p.time*PROP_RATE),ps=Math.sin(p.time*PROP_RATE)
       for(const {name,pts,delta,coords} of wires){
         const deflect=name==='ailerons'?p.turn:name==='rudder'?clamp((p.yaw-p.track)/10,-1,1):p.pull
         for(let i=0;i<pts.length;i+=3){
@@ -268,7 +269,7 @@ const LandingReplay=(()=>{
     let wreck
     const brushed=new Map(f.brushLog?.map(hit=>[hit.tree,hit]))
     function prepare(data){
-      // Freeze control deflections, gear flex and propeller phase at the hit.
+      // Bind the wires at contact. The recorded propeller nodes continue the spin.
       const last=points.at(-1)
       pose(last,(x,y,z,out,i)=>{out[i]=x;out[i+1]=y;out[i+2]=z})
       wreck=damageModel.prepare(f,last,damage,wires,window.SkyhawkShell,data)
