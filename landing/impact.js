@@ -1,9 +1,10 @@
-// Load Paths. Replay-only damage physics in feet and seconds.
+// Breakover. Based on Load Paths. Replay-only damage physics in feet and seconds.
 // All material properties and failure thresholds are game parameters.
 const LandingImpact=(()=>{
 'use strict'
 const Landing=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
 const GRAVITY=32.174
+const MAIN_HALF_TRACK=4.02
 const {clamp}=Landing
 const rad=Math.PI/180
 const sat=x=>clamp(x,0,1)
@@ -146,7 +147,7 @@ function build(p,lightning,departure){
     g.tire=true
     g.mounted=true
     const x=nose?5.3:-.08
-    const wheel=station(g,.68,x,nose?0:4.02*s,.51,.24,nose?19:22,.68)
+    const wheel=station(g,.68,x,nose?0:MAIN_HALF_TRACK*s,.51,.24,nose?19:22,.68)
     const axle=station(g,1.23,x+.06,nose?0:3.54*s,.46,.25,12,.18)
     const cap=station(g,nose?2.76:2.38,nose?5.63:.36,nose?0:1.72*s,.39,.23,13)
     // Stiff wheel hub, yielding diagonal/oleo and individual mounting bolts.
@@ -389,7 +390,7 @@ function cluster(vertices,nodes,stiffness,seams=[]){
   return function match(p,init=false){
     let k=stiffness
     for(const j of seams){
-      if(j.severed)return
+      if(j.severed||j.count&&j.name==="Tail joint")return
       if(j.count)k*=(1-j.count/j.links.length)**2
     }
     let x=0,y=0,z=0
@@ -507,6 +508,8 @@ function simulate(net,f,p,event){
   const failure=new Float32Array(B).fill(Infinity)
   const normal=new Float64Array(N),slip=new Float64Array(N),body=new Uint16Array(N)
   const height=terrain(f,p)
+  const soil=f.impactSurface?f.impactSurface==='soil':!f.env.cliff&&
+    (f.env.grass||p.s<0||p.s>f.env.length||Math.abs(p.x)>f.env.width/2)
   const trees=nearbyTrees(f,p)
   const marks=[],bursts=[],events=[],chips=[],contactTime=new Float32Array(groups.length).fill(-2)
   const lastTrack=new Array(N)
@@ -554,7 +557,7 @@ function simulate(net,f,p,event){
     if(frac<.05)continue
     g.fold=0
     foldAt[k]=g.id+1
-    const shortening=g===net.engine?.32:g.panel?.7:g.side?.64:g===net.boom?.64:.67
+    const shortening=g===net.engine?.39:g.panel?.7:g.side?.64:g===net.boom?.64:.67
     const ratio=1-shortening
     foldLimit[k]=length*Math.sqrt(Math.max(.02,1-(1-ratio*ratio)*frac*frac))
   }
@@ -616,7 +619,12 @@ function simulate(net,f,p,event){
   // A damaged leg can bend at the top while the axle and rim stay rigid.
   // Use only direct terrain contacts. A detached rolling part cannot keep
   // applying a crushing load to the rest of the airplane.
-  const profile=[0.4, 0.94, 0.57, 0.4, 1.45]
+  const profile=[0.52, 1.05, 0.94, 0.4, 1.45]
+  // If the high wheel starts more than a full stroke off the pavement,
+  // let the low leg take a permanent set. Recoiling under the whole
+  // airplane creates a spurious second hit as the other wheel arrives.
+  const wheelGap=2*MAIN_HALF_TRACK*Math.abs(sb*ca)
+  const elasticMains=!soil&&!f.departure&&wheelGap<=profile[2]
   const pads=new Map()
   for(const g of [...net.gear,...net.wings.map(side=>side.at(-1))]){
     const legs=g.tire
@@ -645,10 +653,27 @@ function simulate(net,f,p,event){
     yielding=false
     for(const pad of pads.values()){
       const {g,load,travel,links,seam}=pad
-      if(travel>=load||seam.severed)continue
-      const q=pad.travel=Math.min(load,travel+dt*(g.tire?8:3))
+      const isFront=g===net.gear[1]
+      const spring=elasticMains&&g.tire&&!g.rolling&&!isFront
+      if(spring&&load>0&&pad.remaining===undefined){
+        pad.remaining=0; pad.initialHit=shock[g.id]
+        pad.soft=0
+      }
+      const unload=spring&&load>0&&travel>=load
+      if(unload){
+        // Let the legs splay, then recoil as the vertical load falls.
+        // Beyond the elastic range a bent leg retains a permanent offset.
+        const v=pad.initialHit
+        pad.remaining=Math.max(pad.remaining,sat((v-30)/18))
+        pad.soft=Math.min(1,pad.soft+dt*7)
+        if(pad.soft===1&&pad.relaxed)continue
+        pad.relaxed=pad.soft===1
+      }
+      if((travel>=load&&!unload)||seam.severed)continue
+      pad.travel=Math.min(load,travel+dt*(spring?12:g.tire?8:3))
+      const q=unload?load*(1-pad.soft*(1-pad.remaining)):pad.travel
       if(!pad.logged&&load>.08&&(pad.logged=true))events.push({time,part:g.name,kind:'bend'})
-      if(q<load)yielding=true
+      if(pad.travel<load||spring&&!pad.relaxed)yielding=true
       const nose=g===net.gear[1]
       // Handle a strut folding aft, spring gear splaying out and the
       // outboard rib kinking upward, about their own local mounting line.
@@ -659,9 +684,17 @@ function simulate(net,f,p,event){
         let {x,y,z}=v
         if(v.owner===g.id){
           if(g.tire&&y<1.7){
+            // The fork retracts up toward the belly, with the lower arm
+            // driven aft as the strut reaches the end of its stroke.
+            if(nose&&!soil){
+              const up=sat((Math.min(maxShock[net.gear[0].id],maxShock[net.gear[2].id])-15)/6)*sat((.19-Math.abs(sa))*8)
+              x+=q*q*(up*1.95-.34)
+              y-=q*up*.51
+              y+=q*.16
+            }
             x-=q*(nose?profile[0]:.2)
             y+=q*(nose?profile[1]:profile[2])
-            if(!nose)z+=q*profile[2]*Math.sign(z)*.45
+            if(!nose)z+=q*profile[2]*Math.sign(z)*.59
           }else if(!g.tire&&Math.abs(z)>16){
             const dy=y-7,dz=Math.abs(z)-15.5
             y=7+sn*dz+cs*dy;z=g.side*(15.5+cs*dz-sn*dy)
@@ -676,7 +709,7 @@ function simulate(net,f,p,event){
         if(gone[k])continue
         offset(link.i,u);offset(link.j,v)
         const d=Math.sqrt((v[0]-u[0])**2+(v[1]-u[1])**2+(v[2]-u[2])**2)
-        if(Math.abs(d-link.length)<.0001)continue
+        if(Math.abs(d-link.length)<.0001&&!unload)continue
         rest[k]=initial[k]=d
         if(foldAt[k])foldLimit[k]=Math.min(foldLimit[k],d)
       }
@@ -687,6 +720,16 @@ function simulate(net,f,p,event){
   function absorb(){
     yieldPads()
     yieldRails()
+    // A bent front leg loads the firewall before the engine hits the
+    // runway. Small amounts of set stay in the forward posts and floor.
+    const leg=shock[noseLeg.id]
+    if(!soil&&leg>10&&noseLeg.mounted&&!f.departure){
+      const warp=.135*sat((leg-10)/16)
+      for(let side=0;side<2;side++){
+        const demand=warp*(1+(side?1:-1)*clamp(sb,-.28,.28))
+        if(target[side]<demand){target[side]=demand;axial[side]=.26}
+      }
+    }
     const core=shock[cabin.id],motor=shock[net.engine.id]
     for(const m of mounts){
       const {j,remote,rated}=m
@@ -694,7 +737,9 @@ function simulate(net,f,p,event){
       // Mounting feet are loaded through the legs and fasteners, not
       // automatically weakened by the peak closing speed of the cabin.
       if(j.a.tire){
-        const strain=sat((shock[j.a.id]-23)/45)
+        const shockLeg=shock[j.a.id]
+        const spring=pads.get(j.a)
+        const strain=sat(((spring.initialHit?Math.min(shockLeg,Math.max(0,spring.initialHit)+3):shockLeg)-23)/45)
         if(strain>m.damage){
           const loss=(1-.74*strain)/(1-.74*m.damage)
           m.damage=strain
@@ -727,7 +772,7 @@ function simulate(net,f,p,event){
   // crushing metal. No change to live wheel bounce or free fall.
   function dissipate(){
     const load=Math.max(maxShock[cabin.id],maxShock[net.engine.id])
-    if(load<26)return
+    if(load<26||catchLoad&&load<45)return
     const severe=sat((load-26)/72)
     for(let i=0;i<N;i++){
       const k=3*i,g=vertices[i].owner
@@ -994,9 +1039,11 @@ function simulate(net,f,p,event){
       // Resolve tire compression progressively across substeps, including
       // the suspension travel left over from the last rollout sample.
       const g=groups[vertices[i].owner]
+      if(soil&&depth<=sink(g))continue
       if(g.tire&&!g.rolling&&radius[i]>.5&&g.mounted)weightOnWheels=true
-      const press=g.rolling?depth-.94*Math.min(.38,depth):
-        g.tire&&radius[i]>.5?depth-.84*Math.min(.16,depth):depth
+      const pen=soil?depth-sink(g):depth
+      const press=g.rolling?pen-.94*Math.min(.38,pen):
+        g.tire&&radius[i]>.5?pen-.84*Math.min(.16,pen):pen
       const n2=1+nx*nx+nz*nz, d=press/n2
       xyz[j]+=nx*d;xyz[j+1]+=d;xyz[j+2]+=nz*d
       if(g.tire||g.side)stressPad(g,-(vel[j]*nx+vel[j+1]+vel[j+2]*nz)/Math.sqrt(n2))
@@ -1011,7 +1058,8 @@ function simulate(net,f,p,event){
       const vn=(nx*x+y+nz*z)/n2,tx=x-vn*nx,ty=y-vn,tz=z-vn*nz
       const s=Math.sqrt(tx*tx+ty*ty+tz*tz)
       if(s<1e-7)continue
-      const friction=Math.min(1,(edge?.42:mu[i])*d*Math.sqrt(n2)/s)
+      const rolling=!soil&&g.tire&&g.mounted&&!g.rolling&&radius[i]>.5&&Math.abs(sa)<.25
+      const friction=Math.min(1,(rolling?.048:edge?.42:soil&&peel&&(g===noseLeg||g.panel||g===net.engine||g===net.props)?.11:mu[i])*d*Math.sqrt(n2)/s)
       xyz[j]-=friction*tx;xyz[j+1]-=friction*ty;xyz[j+2]-=friction*tz
       slip[i]=s
     }
@@ -1037,10 +1085,55 @@ function simulate(net,f,p,event){
     for(const i of mid.ids)c+=xyz[i*3+axis]
     return c*.25
   }
+  // Thin tips buckle against the shaft when the rotating disk cuts the
+  // ground. Solve only the swept envelope. The blade mass is already in
+  // the shaft network, so apply the permanent curl to the replay skin.
+  const spindle=net.props.rings[2].ids
+  const shaft=joints.find(j=>j.b===net.props)
+  let curl=0, bladeDemand=0
+  function strikeBlade(){
+    if(shaft.severed)return
+    let x=0,y=0,z=0,h=0
+    for(const i of spindle){x+=xyz[3*i];y+=xyz[3*i+1];z+=xyz[3*i+2]}
+    x*=.25;y*=.25;z*=.25
+    if(y>height(x,z)+3.3)return
+    for(const i of net.engine.rings[0].ids)h+=xyz[3*i+1]
+    const sin=clamp((y-h*.25)/3.97,-1,1)
+    const contact=height(x,z)+3.13*Math.sqrt(1-sin*sin)-y
+    if(contact<=0&&!bladeDemand)return
+    const size=sat((contact-.025)/1.14)
+    if(size>bladeDemand){
+      if(size>.1&&bladeDemand<=.1){
+        events.push({time,part:'Propeller tip',kind:'bend'})
+        bursts.push({time,x,y:height(x,z),z,vx:vel[3*spindle[0]],vz:vel[3*spindle[0]+2],energy:28,kind:'spark'})
+      }
+      bladeDemand=size
+    }
+    curl=Math.min(bladeDemand,curl+dt*10)
+  }
+  function tipCurl(offset){
+    if(!curl)return
+    // Local shaft direction, derived from the rotating hub itself, also
+    // follows a separated prop. The tips keep their deformed length.
+    const [l,r,a,b]=spindle
+    for(let d=0;d<3;d++){
+      const projection=(xyz[3*r+d]-xyz[3*l+d]+xyz[3*b+d]-xyz[3*a+d])/.88
+      for(const end of [0,4]){
+        const outer=net.props.rings[end].ids,mid=net.props.rings[end?3:1].ids
+        const angle=(end?1.02:.85)*curl
+        for(let i=0;i<4;i++){
+          const k=3*outer[i]+d
+          const reach=xyz[k]-xyz[3*mid[i]+d]
+          const delta=(Math.cos(angle)-1)*reach-1.67*Math.sin(angle)*clamp(projection,-1,1)
+          track[offset+k]=clamp(track[offset+k]+Math.round(delta*256),-32767,32767)
+        }
+      }
+    }
+  }
   const origin=[center(0),center(1),center(2)]
   function store(n){
     const x=center(0)-origin[0],z=center(2)-origin[2],dy=center(1)-origin[1]
-    const y=f.departure?dy:f.treeHit||f.rockHit||f.lightningHit?Math.max(height(x,z),dy):dy*.59
+    const y=f.departure||soil?dy:f.treeHit||f.rockHit||f.lightningHit?Math.max(height(x,z),dy):dy*.59
     follow[n*3]=x;follow[n*3+1]=y;follow[n*3+2]=z
     // Signed 1/256 ft samples in the moving replay frame. Parts outside
     // ±128 ft are already culled by the camera.
@@ -1049,6 +1142,7 @@ function simulate(net,f,p,event){
       track[k+1]=clamp(Math.round(256*(xyz[j+1]-y)),-32767,32767)
       track[k+2]=clamp(Math.round(256*(xyz[j+2]-z)),-32767,32767)
     }
+    if(curl)tipCurl(n*P)
   }
   // Damp relative vertical motion in the attached wing and tail after
   // ground contact. Exchange momentum with the heavy cabin rather than
@@ -1129,7 +1223,7 @@ function simulate(net,f,p,event){
     for(const i of cabin.nodes)mean+=vertices[i].mass*vel[i*3+1]/mCabin
     for(const g of surfaces){
       if(islands[g.id]!==ref)continue
-      const loss=weightOnWheels&&!grounded?(g.side?.054:.135):g.side?.031:.016
+      const loss=weightOnWheels&&!grounded?(g.side?.054:soil?.135:.009):g.side?.031:.016
       for(const i of g.nodes){
         const j=i*3+1
         const dv=(vel[j]-mean)*loss
@@ -1137,6 +1231,171 @@ function simulate(net,f,p,event){
       }
     }
     for(const i of cabin.nodes)vel[i*3+1]+=exchange/mCabin
+  }
+  // Compliant ground. The narrow front tire cuts a deeper furrow than the
+  // two mains. Only a load at a connected ground contact can start a catch.
+  const noseLeg=net.gear[1],tailLap=joints.find(j=>j.a===net.boom&&j.b===cabin)
+  const roots=joints.filter(j=>j.a===cabin&&j.b.side)
+  // Sample joint-to-joint wear once for a given field seed. In an exactly
+  // symmetric drop one fitting can still start peeling before the other.
+  // The asymmetry and the strength coefficients are game tuning.
+  const wear=(f.env.seed&1)?-1:1
+  const fork=joints.find(j=>j.a===noseLeg)
+  let shear=0
+  let plowed=false,leadLoad=0,bite=0, mainRut=0, trench=0, catchLoad=0, hold=0, pivot=0, peel=0, bendLoad=0
+  function sink(g){
+    if(g.tire)return g===noseLeg?(g.mounted?bite:Math.min(.63,bite)):mainRut
+    return g.panel||g===net.props||g===net.engine?trench:0
+  }
+  function furrow(){
+    const noseLoad=shock[noseLeg.id], mainLoad=Math.max(shock[net.gear[0].id],shock[net.gear[2].id])
+    const hit=Math.max(shock[net.engine.id],shock[net.panels[0].id])
+
+    if(mainLoad>9)hold=Math.max(hold,.54*sat((mainLoad-8)/12))
+    mainRut=Math.min(hold,mainRut+dt*7)
+    if((!noseLeg.mounted&&!pivot)||firewall.severed){catchLoad=0;return}
+    const strength=Math.max(noseLoad,hit)
+    if(!peel)leadLoad=hold
+    if(strength>14){
+      // Shallow scratches and skimming tires do not act as anchors.
+      // Keep the peak indentation rather than deepening a rut on each pass.
+      peel=Math.max(peel,sat((strength-14)/9)**1.5)
+    }
+    if(!peel)return
+    bite=Math.min(peel*1.24,bite+dt*15)
+    trench=Math.min(peel*.62,trench+dt*5)
+    if(dirty)partition()
+    const ref=islands[cabin.id]
+    let touching=0
+    for(const g of [noseLeg,net.engine,net.panels[0],net.props]){
+      if(islands[g.id]!==ref)continue
+      for(const i of g.nodes)if(normal[i]>0||xyz[3*i+1]-radius[i]<height(xyz[3*i],xyz[3*i+2])-.05){
+        touching=1;break
+      }
+    }
+    catchLoad=touching?Math.min(peel,catchLoad+dt*13):Math.max(0,catchLoad-dt*18)
+    if(catchLoad<.01){pivot=0;return}
+    let X=0,Y=0,M=0,S=0
+    for(let i=0,k=0;i<N;i++,k+=3)if(body[i]===ref){
+      const m=mass[i]
+      X+=m*xyz[k];Y+=m*xyz[k+1];M+=m;S+=m*vel[k]
+    }
+    X/=M;Y/=M;S/=M
+    let I=0,L=0
+    for(let i=0,k=0;i<N;i++,k+=3)if(body[i]===ref){
+      const m=mass[i],x=xyz[k]-X,y=xyz[k+1]-Y
+      I+=m*(x*x+y*y);L+=m*(x*vel[k+1]-y*vel[k])
+    }
+    const depth=Math.max(0,Y-height(X,center(2))+trench)
+    const slip=S+depth*L/I
+    const loss=Math.min(320*dt*catchLoad,Math.max(0,slip)/(1+depth*depth*M/I))
+    // Residual forward inertia flexes the aft body against the pinned front
+    // end. The crown peels before the two lower skin straps give way.
+    const change=Math.max(0, loss, (previousVelocity[mid.ids[0]*3]-S)*.5)
+    if(peel<.35){catchLoad=0;return}
+    bendLoad+=change*catchLoad
+    // Sudden braking at the engine transmits a pitching moment into the
+    // carry-through. An unloaded wing can pivot on its remaining lift strut.
+    const rack=change*sat((maxShock[noseLeg.id]-20)/7)*sat(-sa*4)*catchLoad
+    if(noseLeg.mounted&&bite>.3){
+      // Soil working against a buried tire twists the lower firewall.
+      // A steep hit has a larger shear component. A vertical slap bends
+      // the floor, but can leave the gear attached at both fittings.
+      shear+=rack
+      const compression=.10*sat(bendLoad/24)+.16*sat(shear/30)
+      for(let n=0;n<2;n++)if(target[n]<compression){
+        target[n]=compression
+        axial[n]=.24+.43*sat(shear/30)
+      }
+      if(shear>20){
+        for(let n=0;n<fork.links.length;n++){
+          const k=fork.links[n].index
+          if(gone[k])continue
+          const travel=xyz[from[k]+1]-height(xyz[from[k]],xyz[from[k]+2])
+          const work=sat((shear-20-(n%4)*2)/10)
+          fatigue[k]+=work*dt*10*sat(2.3-travel)
+        }
+      }
+    }
+    if(rack>.02&&!roots.some(j=>j.count))for(const root of roots){
+      if(root.severed)continue
+      const sense=root.b.side
+      const bias=1+.21*sense*wear+.55*sense*sb
+      for(const link of root.links){
+        const i=link.index
+        if(gone[i])continue
+        const forward=vertices[link.i].x>0
+        const fatigueRate=(forward?.03:.028)*bias
+        fatigue[i]+=rack*fatigueRate
+      }
+    }
+    if(!tailLap.severed&&bendLoad>12){
+      if(!tailLap.lap){
+        tailLap.lap=true
+        gapLimit=.58+2.37*sat(leadLoad/.54)
+        for(let k=0;k<=2;k+=2)limit[tailLap.links[k].index]*=4
+      }
+      for(let k=1;k<=3;k+=2)fatigue[tailLap.links[k].index]+=Math.min(.36,change*.26)
+      if(tailLap.count)for(const link of ties)if(beams[link.tie].joint===tailLap)gone[link.index]=1
+    }
+    // Project the velocity field toward rolling around the active ground
+    // contact. A caught wheel hands the pivot to the engine as it folds.
+    // Gravity opposes the rise until the CG passes over the fulcrum.
+    let ax=0,ay=0,w=0
+    for(const g of [noseLeg,net.engine,net.panels[0]]){
+      if(islands[g.id]!==ref)continue
+      for(const i of g.nodes){
+        const k=3*i,b=height(xyz[k],xyz[k+2])
+        const weight=Math.max(0,b+radius[i]-xyz[k+1])+.05*normal[i]/dt
+        w+=weight;ax+=weight*xyz[k];ay+=weight*b
+      }
+    }
+    if(!w){pivot=0;return}
+    ax/=w;ay=ay/w-trench
+    if(!plowed&&catchLoad>.74&&S>12){
+      plowed=true
+      const speed=Math.min(90,S)
+      // Throw a fan of soil from the furrow, once for each side of the rut.
+      for(const side of [-1,1])bursts.push({kind:'earth',time,x:ax,
+        y:ay,z:center(2)+side*.32,energy:change*speed,vx:speed,vz:side*7})
+    }
+    const arm=ax-X
+    const radius2=I/M+depth**2+arm**2
+    if(!pivot){
+      pivot=-Math.max(0,depth*S-L/M)*(.786+leadLoad*1.12)*peel/radius2
+      // Above the grip available from the soil a faster body keeps sliding.
+      // Bound the rolling rate by both contact strength and the energy budget.
+      pivot=Math.max(-5.45,pivot)
+    }else pivot+=dt*(GRAVITY*arm/radius2-.05*pivot)
+    if(pivot>=0){pivot=0;return}
+    const blend=(.022+sat((bendLoad-11)/13)*.35)*catchLoad
+    for(let i=0,k=0;i<N;i++,k+=3)if(body[i]===ref){
+      const g=groups[vertices[i].owner]
+      const factor=tailLap.count&&(g===net.boom||g===net.fin||net.stabs.includes(g))?.02:1
+      const gain=blend*factor
+      vel[k]+=gain*(-pivot*(xyz[k+1]-ay)-vel[k])
+      vel[k+1]+=gain*(pivot*(xyz[k]-ax)-vel[k+1])
+    }
+  }
+  // A kink can open along the crown while lower sheet is still continuous.
+  // Two short plastic straps stop further rotation at the folded skin.
+  let gapLimit=0,crease=0
+  function foldStop(){
+    if(!gapLimit||!tailLap.count||tailLap.severed)return
+    for(let k=1;k<=3;k+=2){
+      const idx=tailLap.links[k].index
+      if(!gone[idx])continue
+      const a=from[idx],b=to[idx],x=xyz[b]-xyz[a],y=xyz[b+1]-xyz[a+1],z=xyz[b+2]-xyz[a+2]
+      const gap=Math.sqrt(x*x+y*y+z*z)
+      if(gap<.01)continue
+      crease=Math.min(gapLimit*.9,Math.max(crease,gap*.9))
+      const err=gap-clamp(gap,crease,gapLimit)
+      if(!err)continue
+      const c=(err>0?.85:.14)*err/gap
+      const u=c*left[idx],v=c*right[idx]
+      xyz[a]+=u*x;xyz[a+1]+=u*y;xyz[a+2]+=u*z
+      xyz[b]-=v*x;xyz[b+1]-=v*y;xyz[b+2]-=v*z
+    }
   }
   const meter=loadMeter(vertices,cabin,vel,dt)
   meter.sample(0)
@@ -1189,6 +1448,7 @@ function simulate(net,f,p,event){
     for(let pass=0;pass<4;pass++){
       solveLinks(pass)
       brace(xyz)
+      if(gapLimit)foldStop()
       if(pass===2)fit()
       for(const tree of nearby)trunk(tree)
       if(f.rockHit)wall()
@@ -1198,14 +1458,16 @@ function simulate(net,f,p,event){
       if(pass===0)absorb()
     }
     for(let i=0;i<P;i++)vel[i]=(xyz[i]-before[i])/dt
+    strikeBlade()
     dissipate()
-    if(grounded||weightOnWheels)damp()
-    if(grounded){buckle();limitEnergy()}
+    if(soil)furrow()
+    if((grounded||weightOnWheels)&&!catchLoad)damp()
+    if(grounded||catchLoad){buckle();limitEnergy()}
     meter.sample(step)
     contacts()
     if(step%substeps===0)store(step/substeps)
   }
-  return {hz,frames,P,track,follow,height,failure,marks,events,bursts,chips,report:{...meter.report(),nodes:N,beams:B,bytes:track.byteLength+follow.byteLength,frames,groups:groups.length,contacts:Array.from(maxShock),tears:events.filter(e=>e.kind==='tear').map(e=>e.part)}}
+  return {hz,frames,P,track,follow,height,failure,marks,events,bursts,chips,report:{surface:soil?'soil':'concrete',...meter.report(),nodes:N,beams:B,bytes:track.byteLength+follow.byteLength,frames,groups:groups.length,contacts:Array.from(maxShock),tears:events.filter(e=>e.kind==='tear').map(e=>e.part)}}
 }
 return {build,simulate,terrain,nearbyTrees}
 })()

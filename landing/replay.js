@@ -315,7 +315,7 @@ const LandingReplay=(()=>{
       const normal=Math.min(w/36,h/(damage?(f.treeHit?27:23):19),w*.92/(xmax-xmin),h*.82/(ymax-ymin))
       // Frame the primary wreck, not each fragment. Lock the post-impact
       // zoom even if a wheel rolls far behind the camera.
-      let scale=normal*(1-ease*(f.departure ? .52 : wide ? .36 : strike ? .22 : .16))
+      let scale=normal*(1-ease*(f.departure ? .52 : wide ? .23 : strike ? .07 : .02))
       let centerX=(xmin+xmax)/2*(1-ease)+ease*4*ca
       let centerY=(ymin+ymax)/2*(1-ease)+ease*(2*ce-4*sa*se)
       // Keep the attached tail in the shot when a collapsed nose lifts it.
@@ -354,6 +354,11 @@ const LandingReplay=(()=>{
           centerY+=focus*(hub[1]+(border[1]-pin[1])*shift-centerY)
           scale*=Math.pow(Math.max(.75,zoom/scale),focus)
         }
+      }
+      if(wreck?.tailRise){
+        const rise=wreck.tailRise(elapsed)*ce
+        centerY-=rise*.52
+        scale=Math.min(scale,h/(22+rise*.98))
       }
       const left=w/2-scale*centerX
       const middle=h*.50-scale*centerY

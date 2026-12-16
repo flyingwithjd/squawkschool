@@ -61,7 +61,7 @@ function bind(g,x,y,z,ids,weights,i){
     }
   }
 }
-function skin(net,wires,shells,exposed){
+function skin(net,wires,shells,exposed,ripped){
   const {cabin,boom,props,engine,fin,gear,stabs,wings,struts}=net
   const parts=[],meshes=[],all=[],cut=-6.498
   function add(g,part,mesh){
@@ -146,6 +146,28 @@ function skin(net,wires,shells,exposed){
   add(cabin,{...fuselage,rows:row+1,points:fuselage.points.slice(0,(row+1)*step)},true)
   add(boom,{...fuselage,rows:fuselage.rows-row,points:fuselage.points.slice(row*step)},true)
   cowlMesh(cowl)
+  if(ripped){
+    // Show the two broken bulkhead edges only after the seam opens.
+    // All endpoints ride the existing frame. No line can stretch between
+    // the separated parts. Cutouts alternate along the exposed lip.
+    for(const g of [boom,cabin]){
+      const rim=[],axis=g===boom?-1:1
+      const point=(i,stepBack)=>{
+        const k=row*step+(i%fuselage.steps)*3
+        return [cut+stepBack*axis,fuselage.points[k+1]*.001,fuselage.points[k+2]*.001]
+      }
+      for(let i=0;i<fuselage.steps;i++){
+        const a=point(i,.06),b=point(i+1,.06)
+        rim.push(...a,...b)
+        if(i%3===0){
+          const j=point(i,-.1-(i%5)*.045)
+          rim.push(...a,...j,...j,...b)
+        }
+        if(i%5===2)rim.push(...a,...point(i,.54))
+      }
+      add(g,{name:'split',pts:new Float32Array(rim),gold:false},false)
+    }
+  }
   // Bind the course's wire engine only when damage opens the cowling.
   if(exposed&&globalThis.SkyhawkMotor){
     add(engine,{name:'motor',pts:Float32Array.from(globalThis.SkyhawkMotor,n=>n*.001),gold:false},false)
@@ -256,13 +278,39 @@ function wheelFrames(net,pos){
   }
 }
 
+// Frame a nose-over from the recorded motion. Keep the entire connected
+// tail in shot, ignoring panels and chips that leave the airframe.
+function trackTail(net,data){
+  const {track,hz,frames,P,events}=data
+  const tilt=new Float32Array(frames+1)
+  const split=events.find(e=>e.kind==='tear'&&e.part==='Tail joint')?.time??Infinity
+  const ids=[...net.boom.nodes,...net.fin.nodes,...net.stabs.flatMap(g=>g.nodes)]
+  for(let n=0;n<=frames;n++){
+    let top=9
+    for(const i of ids)top=Math.max(top,track[n*P+3*i+1]/256)
+    tilt[n]=clamp(top-9,0,15)*clamp((split-n/hz+.48)/.48,0,1)
+  }
+  if(!tilt.some(x=>x>1))return null
+  const curve=new Float32Array(tilt.length+hz)
+  for(let n=-hz;n<=frames;n++){
+    let peak=0
+    for(let k=-15;k<=15;k++)peak=Math.max(peak,(tilt[clamp(n+k,0,frames)]||0)*(1-k*k/225))
+    curve[n+hz]=peak
+  }
+  return t=>{
+    const i=clamp((t+1)*hz,0,curve.length-1),k=Math.min(curve.length-2,Math.floor(i))
+    return curve[k]+(i-k)*(curve[k+1]-curve[k])
+  }
+}
+
 function prepare(f,p,event,wires,shells,baked){
   const net=solver.build(p,f.lightningHit,f.departure)
   const data=baked||solver.simulate(net,f,p,event)
   const {frames,hz,P,track,follow,failure,marks,bursts,events,report,chips}=data
   const height=data.height||solver.terrain(f,p)
   const exposeAt=events.find(e=>e.kind==='tear'&&/cowl|Firewall/.test(e.part))?.time??Infinity
-  const geo=skin(net,wires,shells,Number.isFinite(exposeAt))
+  const splitAt=events.find(e=>e.part==='Tail joint'&&e.kind==='first')?.time??Infinity
+  const geo=skin(net,wires,shells,Number.isFinite(exposeAt),Number.isFinite(splitAt))
   const pos=new Float32Array(P)
   let camera,dx,dy,dz
   const ground=(x,z)=>height(x+dx,z+dz)-dy
@@ -293,21 +341,121 @@ function prepare(f,p,event,wires,shells,baked){
       const i=g.nodes[0]*3
       g.hide=pos[i]**2+pos[i+2]**2>64*64
     }
-    for(const a of geo.all)a.culled=a.g.hide||a.name==='motor'&&t<exposeAt
+    for(const a of geo.all)a.culled=a.g.hide||a.name==='split'&&t<splitAt||a.name==='motor'&&t<exposeAt
     return {...p,s:p.s+dx,h:p.h+dy+surfaceHeight(f.env,p.s)-surfaceHeight(f.env,p.s+dx),x:p.x+dz}
   }
   const a=[],b=[]
+  // Bake short launch vectors once. Evaluating from contact time keeps
+  // every particle in the same place when orbiting or scrubbing backward.
+  const soil=report.surface==='soil'
+  const spray=[]
+  {
+    let seed=673
+    const rand=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296
+    for(const m of bursts){
+      const plow=m.kind==='earth'
+      if(m.kind!=='spark'&&m.kind!=='tire'&&!plow)continue
+      const tire=m.kind==='tire',speed=Math.hypot(m.vx,m.vz)
+      const push=sat(Math.sqrt(m.energy/65)),slip=sat(speed/80)
+      if(speed<6&&push<.22)continue
+      const load=plow?1:soil?(.34+.66*slip)*(.26+.74*push):slip*(.22+.78*push)
+      const floor=height(m.x,m.z)
+      const plume=(soil||tire)&&load>.16
+      const count=plow?32:soil?Math.round((tire?9:13)*load):
+        tire||speed<12?0:Math.ceil(10*load)
+      if(!plume&&!count)continue
+      const origin=soil||tire?floor+.04:Math.max(floor+.04,m.y)
+      const grains=[]
+      const inv=1/Math.max(1,speed)
+      for(let j=0;j<count;j++){
+        const spill=(rand()-.5)*(soil?22:14)*(.5+load)
+        const carry=plow?.01+rand()*.31:soil?.04+rand()*.42:.18+rand()*.66
+        // A raking impact throws soil out to the sides. Abraded metal
+        // carries more of the slide velocity and cools near the ground.
+        const vx=m.vx*carry-m.vz*inv*spill
+        const vz=m.vz*carry+m.vx*inv*spill
+        const vy=plow?5+rand()*19:soil?2+(5+16*load)*rand():1+(2+6*load)*rand()
+        grains.push({vx,vy,vz,lifetime:soil?vy/16.087:.135+.185*rand()})
+      }
+      spray.push({m,origin,grains,load,drift:(rand()-.5)*5,
+        duration:plow?1.4:plume?soil?.78+load*1.25:.32+.34*load:0})
+    }
+  }
+  let haze
+  function wisps(c,t){
+    // Draw the low dust behind the aircraft so the wireframe stays sharp.
+    // One soft brush is shared across every burst in the replay.
+    for(const s of spray){
+      const {m,duration,load,origin,drift}=s,age=t-m.time
+      if(age<0)break
+      if(age>=duration||Math.abs(m.x-dx)>55||Math.abs(m.z-dz)>55)continue
+      if(!haze){
+        haze=c.createRadialGradient(0,0,0,0,0,1)
+        haze.addColorStop(0,soil?'#d5b597':'#b5cde4')
+        haze.addColorStop(.47,soil?'#b8ac9d91':'#a4b9cd91')
+        haze.addColorStop(1,'#93adca00')
+      }
+      const u=age/duration,travel=age/(1+age*2)
+      const r=(m.kind==="earth"?1.14+4.5*u:soil?.50+4.4*u:.25+1.5*u)*(.65+.85*load)
+      const x=m.x-dx+m.vx*(m.kind==="earth"?.12:.25)*travel,z=m.z-dz+(m.vz*.25+drift)*travel
+      const y=origin-dy+r*(soil?.46+u:.41+u*.3)
+      camera(x,y,z,a,0)
+      if(a[2]<=0)continue
+      c.save()
+      c.globalAlpha=load*(m.kind==="earth"?.51:soil?.39:.26)*sat(14*u)*(1-u)*(1-u)
+      c.translate(a[0],a[1]);c.scale(1.8*r*a[2],r*a[2])
+      c.fillStyle=haze;c.fillRect(-1,-1,2,2)
+      c.restore()
+    }
+  }
+  function particles(c,t,scale){
+    // Bin by apparent temperature / size. Two draws for all ground
+    // particles combined, irrespective of the number of contacts.
+    for(let pen=0;pen<2;pen++){
+      c.beginPath()
+      for(const {m,origin,grains} of spray){
+        const age=t-m.time
+        if(age<0)break
+        if(age>(soil?1.5:.32)||Math.abs(m.x-dx)>55||Math.abs(m.z-dz)>55)continue
+        const drag=1/(1+age*(soil?1.05:.58))
+        const travel=age*drag
+        for(let i=pen;i<grains.length;i+=2){
+          const {vx,vy,vz,lifetime}=grains[i]
+          if(age>=lifetime)continue
+          const x=m.x-dx+vx*travel,z=m.z-dz+vz*travel
+          const y=origin-dy+age*(vy-16.087*age)
+          const min=ground(x,z)
+          if(y<min)continue
+          const d=Math.min(age,soil?.009:.024)*(1-age/lifetime)
+          camera(x,y,z,a,0)
+          camera(x-vx*d*drag*drag,Math.max(min,y-d*(vy-32.174*age)),z-vz*d*drag*drag,b,0)
+          c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1])
+        }
+      }
+      c.strokeStyle=soil?(pen?'#c4a47dc9':'#8e745bd1'):(pen?'#ffdc93ed':'#efa34bcb')
+      c.lineWidth=(soil?(pen?1.36:1.95):1.16)/scale
+      c.stroke()
+    }
+  }
   function shadows(c,t,scale){
     c.save()
     for(let pen=0;pen<2;pen++){
       c.beginPath()
       for(const m of marks){
         if(m.time>t)break
-        if(+m.tire!==pen||Math.abs(m.x-dx)>50||Math.abs(m.z-dz)>50)continue
+        if(Number(!!m.tire)!==pen||Math.abs(m.x-dx)>50||Math.abs(m.z-dz)>50)continue
         camera(m.a-dx,height(m.a,m.b)-dy,m.b-dz,a,0);camera(m.x-dx,height(m.x,m.z)-dy,m.z-dz,b,0)
         c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1])
       }
-      c.strokeStyle=pen?'#050d1a80':'#060d1b56';c.lineWidth=(pen?.16:.085)+.5/scale;c.stroke()
+      // Tire tracks are broad and dark. On soil the mound on either
+      // side of a furrow catches more light than the compressed center.
+      // A scrape on pavement leaves a fine exposed edge.
+      c.strokeStyle=soil?'#94775934':pen?'#070e206b':'#09101b87'
+      c.lineWidth=soil?(pen?.40:.27):pen?.24:.14
+      c.stroke()
+      c.strokeStyle=soil?'#0f0b09ae':pen?'#0409147a':'#9db8cb63'
+      c.lineWidth=soil?(pen?.28:.17):pen?.16:.75/scale
+      c.stroke()
     }
     // Low-cost projected contact shadows, one polygon per station pair.
     c.fillStyle='#030915'
@@ -329,6 +477,7 @@ function prepare(f,p,event,wires,shells,baked){
       }
     }
     c.restore()
+    wisps(c,t)
   }
   function sparks(c,t,scale){
     c.save()
@@ -369,36 +518,33 @@ function prepare(f,p,event,wires,shells,baked){
       }
       c.lineWidth=.83/scale;c.strokeStyle='#b7d0ebbd';c.stroke()
     }
+    particles(c,t,scale)
     for(const m of bursts){
+      if(m.kind==='spark'||m.kind==='tire')continue
       const age=t-m.time
       if(age<0)break
       if(age>.64||Math.abs(m.x-dx)>55)continue
-      const dust=m.kind==='tire',wood=m.kind==='wood',metal=m.kind==='metal'
-      const count=dust?4:wood?19:Math.min(13,3+m.energy*.62)
+      const wood=m.kind==='wood',metal=m.kind==='metal'
+      const count=wood?19:Math.min(13,3+m.energy*.62)
       for(let i=0;i<count;i++){
         const seed=18.1*i+170*m.time,rand=.5+.5*Math.cos(seed*7.23)
         const vx=m.vx*(.18+.64*rand),vz=m.vz*.63+Math.sin(seed)*(wood?19:9)
         const x=m.x-dx+vx*age,z=m.z-dz+vz*age
         const vy=1+rand*(wood?13:7),y=m.y-dy+age*(vy-16.1*age)
-        if(dust){
-          camera(x,ground(x,z)+age*vy*.53,z,a,0)
-          c.globalAlpha=.073*sat(1-age/.47);c.fillStyle='#c0cfdf'
-          c.beginPath();c.ellipse(a[0],a[1],.31+age*1.7,.13+age*(1.2+rand),0,0,2*Math.PI);c.fill()
-        }else{
-          if(y<ground(x,z))continue
-          const d=Math.min(age,wood||metal?.008:.017)
-          camera(x,y,z,a,0);camera(x-vx*d,y-(vy-32*age)*d,z-vz*d,b,0)
-          c.globalAlpha=sat(1-age/(wood?.64:.45))
-          c.strokeStyle=wood?'#b2c9b3':metal?'#d4e7f9':i%4?'#ffb943':'#fff1bf'
-          c.lineWidth=(wood||metal?1.54:1.08)/scale
-          c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()
-        }
+        if(y<ground(x,z))continue
+        const d=Math.min(age,wood||metal?.008:.017)
+        camera(x,y,z,a,0);camera(x-vx*d,y-(vy-32*age)*d,z-vz*d,b,0)
+        c.globalAlpha=sat(1-age/(wood?.64:.45))
+        c.strokeStyle=wood?'#b2c9b3':metal?'#d4e7f9':i%4?'#ffb943':'#fff1bf'
+        c.lineWidth=(wood||metal?1.54:1.08)/scale
+        c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()
       }
     }
     c.globalAlpha=1
     c.restore()
   }
-  return {parts:geo.parts,meshes:geo.meshes,frame,shadows,sparks,report,events}
+  const tailRise=f.departure?null:trackTail(net,data)
+  return {parts:geo.parts,meshes:geo.meshes,frame,shadows,sparks,report,events,tailRise}
 }
 // Only failed landings start a solver. Run it while the normal flight
 // lead-in is playing. Reuse the solver on this thread if workers are blocked.

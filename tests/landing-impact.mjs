@@ -60,6 +60,15 @@ function hardLanding(sink) {
 const hard = crash(hardLanding(1530));
 assert.ok(!hard.events.some(e => e.kind === "tear" && /gear|main|cowl|Firewall/.test(e.part)));
 assert.ok(!hard.events.some(e => e.kind === "tear" && /wing|spar/.test(e.part)));
+// Mirror the bank so either main can take the initial load on its own.
+const leftFirst = hardLanding(1530);
+leftFirst.bank = leftFirst.contact.bank = -11;
+leftFirst.rollRate = -7;
+leftFirst.contact.first = ["left"];
+leftFirst.axle = Landing.firstHeight(leftFirst);
+for (const result of [hard, crash(leftFirst)]) {
+  assert.ok(!result.events.some(e => e.kind === "tear" && /strut|main mount/.test(e.part)));
+}
 const severe = crash(hardLanding(2500));
 assert.ok(severe.report.peakG > hard.report.peakG);
 
@@ -133,19 +142,42 @@ function cabinShortening(sim) {
   },0);
   return 1-length(sim.frames)/length(0);
 }
-function valleyDive(seconds) {
+function valleyPush(seconds,pull=-1) {
   const f=Landing.initial("final",Landing.practice("easy"));
-  const forward={pull:-1,turn:0}, handoff=Math.round(seconds/Landing.dt);
+  const forward={pull,turn:0}, handoff=Math.round(seconds/Landing.dt);
   for(let i=0;!f.ended && i<60/Landing.dt;i++){
     Landing.advance(f,i<handoff?Landing.demo(f):forward,Landing.dt);
   }
   assert.ok(f.ended && f.contact);
-  return cabinShortening(crash(f));
+  return {f,sim:crash(f)};
 }
-const fullPush=valleyDive(0),latePush=valleyDive(20);
+const fullPush=cabinShortening(valleyPush(0).sim),latePush=cabinShortening(valleyPush(20).sim);
 assert.ok(fullPush>.40 && fullPush<.60, "full push should crush the cabin and leave a rear section");
 assert.ok(latePush>.10 && latePush<.30, "a later push should leave less permanent damage");
 assert.ok(Math.abs(cabinShortening(short.sim))<.02, "a short drop should load the gear and spare the cabin");
+
+// A quarter push just before the threshold can bury the nosewheel. The
+// same input four seconds later should slide along the paved runway.
+// Check the actual orientation, independent of camera translation.
+function roofAboveFloor(sim,n) {
+  const y=net.mid.ids.map(id=>sim.track[n*sim.P+3*id+1]/256);
+  return ((y[1]-y[0])+(y[3]-y[2]))/2;
+}
+const field=valleyPush(12,-.25),paved=valleyPush(16,-.25),skim=valleyPush(6,-.09);
+assert.ok(field.f.s<0 && paved.f.s>0 && skim.f.s<0);
+assert.equal(field.sim.report.surface,"soil");
+assert.equal(paved.sim.report.surface,"concrete");
+assert.equal(skim.sim.report.surface,"soil");
+const rut=field.sim.bursts.find(e=>e.kind==="earth");
+const buckle=field.sim.events.find(e=>e.part==="Tail joint" && e.kind==="first");
+assert.ok(rut && rut.time>0 && buckle && buckle.time>rut.time, "dig in before bending the tail");
+assert.ok(roofAboveFloor(field.sim,Math.floor(buckle.time*field.sim.hz))>0);
+assert.ok(roofAboveFloor(field.sim,field.sim.frames)<-2, "the caught airplane should finish inverted");
+for(const {sim} of [paved,skim]){
+  assert.ok(!sim.bursts.some(e=>e.kind==="earth"), "a glancing hit or pavement should not dig a furrow");
+  assert.ok(sim.follow.at(-3)>2*field.sim.follow.at(-3), "no catch should leave more forward travel");
+  for(let n=0;n<=sim.frames;n++)assert.ok(roofAboveFloor(sim,n)>0, "the cabin should stay upright");
+}
 
 // A crossing is a change in tire support, not a structural impact. Start
 // on three wheels and let the live rollout decide whether to hand off.
