@@ -196,6 +196,37 @@ for (const [inner] of net.wings) {
 assert.ok(latePush>.10 && latePush<.30, "a later push should leave less permanent damage");
 assert.ok(Math.abs(cabinShortening(short.sim))<.02, "a short drop should load the gear and spare the cabin");
 
+// Full forward from the start of The Notch clips the trees, then buries
+// the nose. Check actual frame orientation as well as the break log.
+const notch=yokeImpact("impossible",0,-1,0);
+assert.ok(notch.f.treeHit && notch.f.s<0);
+assert.equal(notch.sim.report.surface,"soil");
+assert.ok(cabinShortening(notch.sim)>.5);
+for(const part of ["Left strut foot","Right strut foot","Left wing root","Right wing root","Firewall","Tail joint"]){
+  const tear=notch.sim.events.find(e=>e.kind==="tear" && e.part===part);
+  assert.ok(tear && tear.time>.15 && tear.time<.65, part+" should fail during the ground impact");
+}
+for(let n=0;n<=notch.sim.frames;n++){
+  const [leftLow,leftHigh,rightLow,rightHigh]=net.mid.ids;
+  const y=id=>notch.sim.track[n*notch.sim.P+id*3+1]/256;
+  const rise=(y(rightLow)+y(rightHigh)-y(leftLow)-y(leftHigh))/2;
+  assert.ok(Math.abs(rise)<1.25, "a torn lift strut must not lever the cabin onto its side");
+}
+
+// A trunk through a cabin bay used to keep rotating the wreck indefinitely
+// even after the velocity solver had removed the last of its kinetic energy.
+const pinned=yokeImpact("hard",0,-.975,0);
+assert.ok(pinned.f.treeHit);
+for(const id of net.mid.ids){
+  const {track,P,frames,hz}=pinned.sim;
+  let travel=0;
+  for(let n=frames-hz+1;n<=frames;n++){
+    const i=n*P+3*id;
+    travel+=Math.hypot(track[i]-track[i-P],track[i+1]-track[i+1-P],track[i+2]-track[i+2-P])/256;
+  }
+  assert.ok(travel<.5, "the trapped cabin should settle in the last second");
+}
+
 // Check the baked blade positions, since the replay can show a frozen prop
 // even if the impact report says the shaft is still turning.
 const scrape=yokeImpact("medium",25,.15,1).sim;

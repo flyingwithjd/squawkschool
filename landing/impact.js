@@ -246,7 +246,9 @@ function build(p,lightning,departure){
     const foot=station(strut,side*1.68,3.13,2.46,.154,.19,5)
     station(strut,side*5.1,2.38,4.55,.17,.19,5)
     const end=station(strut,side*8.55,1.61,6.6,.15,.18,5)
-    anchor(foot,[mid,front],R)
+    // A folding sill can tear away from the lift strut. A permanent
+    // fitting here turns a grounded strut into a lever on the cabin.
+    anchor(foot,[mid,front],R,joint(cabin,strut,tag+'strut foot'),.32)
     anchor(end,list[0].rings.slice(-2),STAY,joint(strut,list[0],tag+'strut'),.32)
     wings.push(list);struts.push(strut)
   }
@@ -338,8 +340,8 @@ function bending(net,inv){
     brace(half,outer.rings.at(-1),edge,2,.19,[c,d])
     brace(start,end,edge,2,.28,[b,c,d])
     // Carry bending loads into the cabin only while the strut holds.
-    const support=joints.find(j=>j.a===struts[s])
-    brace(wings[1-s][0].rings[0],start,end,2,.12,[a,support,joints.find(j=>j.b===wings[1-s][0])])
+    const supports=joints.filter(j=>j.a===struts[s]||j.b===struts[s])
+    brace(wings[1-s][0].rings[0],start,end,2,.12,[a,...supports,joints.find(j=>j.b===wings[1-s][0])])
   }
   // Keep the vertical fin square to the horizontal tail. Apply this
   // as two diagonal distances between frame centers so the whole tail
@@ -489,7 +491,7 @@ function structure(net,xyz,limit,plastic,flow,yieldAt){
     for(const g of span.slice(1))adjust(edge(g),.86)
     for(const g of span)add([g],rigidity)
     add([struts[s]],.52)
-    add([cabin,span[0]],.055,[root,stay])
+    add([cabin,span[0]],.055,[root,stay,edge(struts[s])])
     const spanJoints=span.slice(1).map(edge)
     add([cabin,...span],.044,[root,...spanJoints])
     add(span,.067,spanJoints)
@@ -534,8 +536,11 @@ function simulate(net,f,p,event){
   const normal=new Float64Array(N),slip=new Float64Array(N),body=new Uint16Array(N)
   const height=terrain(f,p)
   const scree=new Uint8Array(N)
-  const soil=f.impactSurface?f.impactSurface==='soil':!f.env.cliff&&
-    (f.env.grass||p.s<0||p.s>f.env.length||Math.abs(p.x)>f.env.width/2)
+  // The forest before the threshold is soft ground, even at a cliff
+  // airport. Keep the separate per-contact scree model below the rim.
+  const soil=f.impactSurface?f.impactSurface==='soil':f.env.cliff?
+    p.s<0&&p.x<=Landing.rim(p.s):
+    f.env.grass||p.s<0||p.s>f.env.length||Math.abs(p.x)>f.env.width/2
   const trees=nearbyTrees(f,p)
   const marks=[],bursts=[],events=[],chips=[],contactTime=new Float32Array(groups.length).fill(-2)
   const lastTrack=new Array(N)
@@ -602,6 +607,9 @@ function simulate(net,f,p,event){
   const target=[0,0],set=[0,0],axial=[0,0]
   const local=new Float64Array(P),members=beams.filter(l=>vertices[l.i].owner===cabin.id&&vertices[l.j].owner===cabin.id)
   const firewall=joints.find(j=>j.b===net.engine)
+  const tailLap=joints.find(j=>j.a===net.boom&&j.b===cabin)
+  const shellSeams=[tailLap,firewall,...joints.filter(j=>j.a.panel)]
+  const crushLimit=.6
   function loadRails(g,i,vn,vt){
     if(vn<21 || g!==cabin && (g!==net.engine || firewall.severed))return
     const v=vertices[i],side=v.z>0?1:0
@@ -620,6 +628,18 @@ function simulate(net,f,p,event){
     // Irreversible shortening. A bounded rate prevents a violent correction impulse.
     for(let i=0;i<2;i++)set[i]=Math.min(target[i],set[i]+dt*(3.6+4.8*target[i]))
     const strength=Math.max(...set)
+    // Once the door posts collapse, the skin can no longer distribute
+    // loads between the firewall and tail. Reduce the remaining grip
+    // of each rivet. It still takes local displacement to tear it out.
+    if(strength>crushLimit){
+      const capacity=1-.86*(strength-crushLimit)/(1-crushLimit)
+      for(const seam of shellSeams){
+        if(seam.severed)continue
+        for(const {index:k,limit:original} of seam.links){
+          if(!gone[k])limit[k]=Math.min(limit[k],original*capacity)
+        }
+      }
+    }
     const deep=sat((strength-.19)/.81)
     const axialPeak=Math.max(set[0]*axial[0],set[1]*axial[1])
     // The engine bay takes the first displacement. As the forward
@@ -956,6 +976,7 @@ function simulate(net,f,p,event){
     const a=vertices[i],b=vertices[j]
     return a.owner===b.owner && (Math.abs(a.z-b.z)>.58||Math.abs(a.x-b.x)>.96)
   })
+  const woodLoad=new Float64Array(groups.length)
   function trunk(tree,swept=false){
     const tx=tree.s-p.s,tz=tree.x-p.x,top=height(tx,tz)+tree.h
     for(let k=0;k<edges.length;k++){
@@ -995,6 +1016,8 @@ function simulate(net,f,p,event){
       const closure=-((u*vel[a]+t*vel[b])*nx+(u*vel[a+2]+t*vel[b+2])*nz)
       shockAt(vertices[i].owner,closure)
       const shift=penetration/(u*u*inv[i]+t*t*inv[j])
+      // Total mass-weighted correction for the two ends of this member.
+      woodLoad[vertices[i].owner]+=shift
       const A=shift*u*inv[i],C=shift*t*inv[j]
       xyz[a]+=A*nx;xyz[a+2]+=A*nz;xyz[b]+=C*nx;xyz[b+2]+=C*nz
       if(!treeContact){
@@ -1344,6 +1367,7 @@ function simulate(net,f,p,event){
   const previousVelocity=new Float32Array(P),kinetic=new Float64Array(groups.length)
   const budget=new Float64Array(groups.length),scaleV=new Float64Array(groups.length)
   const pressures=new Float64Array(groups.length),massOf=new Float64Array(groups.length)
+  const pinned=new Float64Array(groups.length)
   const mass=Float32Array.from(vertices,v=>v.mass)
   // Eccentric impacts on the leading edge buckle a spar sideways. Convert
   // a small fraction of the lost normal kinetic energy into rotation and
@@ -1376,6 +1400,8 @@ function simulate(net,f,p,event){
   function limitEnergy(){
     if(dirty)partition()
     kinetic.fill(0);budget.fill(0);pressures.fill(0);massOf.fill(0)
+    pinned.fill(0)
+    if(treeContact&&grounded)for(const g of groups)pinned[islands[g.id]]+=woodLoad[g.id]/dt
     for(let i=0,k=0;i<N;i++,k+=3){
       const m=mass[i],g=body[i]
       const px=previousVelocity[k],py=previousVelocity[k+1]-GRAVITY*dt,pz=previousVelocity[k+2]
@@ -1395,12 +1421,20 @@ function simulate(net,f,p,event){
         const resistance=pressures[j]/massOf[j]
         scale*=1-Math.min(.92,resistance*(.7-.5*mean/160)/Math.max(.32,Math.sqrt(mean)))
       }
+      if(pinned[j]){
+        scale*=1-Math.min(.92,.025*pinned[j]/massOf[j]/Math.max(.32,Math.sqrt(mean)))
+      }
       scaleV[j]=scale
     }
     for(let i=0,k=0;i<N;i++,k+=3){
       const scale=scaleV[body[i]]
       if(scale===1)continue
       vel[k]*=scale;vel[k+1]*=scale;vel[k+2]*=scale
+      // Conflicting constraints around a trunk can rotate a trapped
+      // part even at rest. Limit the displacement as well as the velocity.
+      if(pinned[body[i]]){
+        for(let a=k;a<k+3;a++)xyz[a]=before[a]+(xyz[a]-before[a])*scale
+      }
     }
   }
   const surfaces=groups.filter(g=>g.side||g===net.boom||g===net.fin||net.stabs.includes(g))
@@ -1420,10 +1454,26 @@ function simulate(net,f,p,event){
       }
     }
     for(const i of cabin.nodes)vel[i*3+1]+=exchange/mCabin
+    // Flattened wreckage bears on a broad patch. Dissipate rotation
+    // and flex under pressure, preserving the island's mean velocity.
+    const damage=sat((Math.max(set[0],set[1])-.4)/.45)
+    if(!grounded||!damage)return
+    let m=0,x=0,y=0,z=0,pressure=0
+    for(let i=0,k=0;i<N;i++,k+=3)if(body[i]===ref){
+      const w=mass[i]
+      m+=w;x+=w*vel[k];y+=w*vel[k+1];z+=w*vel[k+2]
+      pressure+=w*normal[i]
+    }
+    if(!pressure)return
+    x/=m;y/=m;z/=m
+    const drag=.08*damage*sat(pressure/(m*.001))
+    for(let i=0,k=0;i<N;i++,k+=3)if(body[i]===ref){
+      vel[k]+=drag*(x-vel[k]);vel[k+1]+=drag*(y-vel[k+1]);vel[k+2]+=drag*(z-vel[k+2])
+    }
   }
   // Compliant ground. The narrow front tire cuts a deeper furrow than the
   // two mains. Only a load at a connected ground contact can start a catch.
-  const noseLeg=net.gear[1],tailLap=joints.find(j=>j.a===net.boom&&j.b===cabin)
+  const noseLeg=net.gear[1]
   const roots=joints.filter(j=>j.a===cabin&&j.b.side)
   // Sample joint-to-joint wear once for a given field seed. In an exactly
   // symmetric drop one fitting can still start peeling before the other.
@@ -1443,6 +1493,9 @@ function simulate(net,f,p,event){
 
     if(mainLoad>9)hold=Math.max(hold,.54*sat((mainLoad-8)/12))
     mainRut=Math.min(hold,mainRut+dt*7)
+    // A collapsed front bay can no longer pivot the whole airplane
+    // over the buried nose. The pieces keep their individual momentum.
+    if(Math.max(set[0],set[1])>crushLimit)released=true
     if(released||(!noseLeg.mounted&&!pivot)||firewall.severed){catchLoad=0;return}
     const strength=Math.max(noseLoad,hit)
     if(!peel)leadLoad=hold
@@ -1616,7 +1669,7 @@ function simulate(net,f,p,event){
   for(let step=1;step<=end;step++){
     time=step*dt
     before.set(xyz);normal.fill(0);slip.fill(0);scree.fill(0);weightOnWheels=false
-    shock.fill(0);previousVelocity.set(vel)
+    shock.fill(0);woodLoad.fill(0);previousVelocity.set(vel)
     for(let i=0;i<P;i+=3){
       const x=vel[i],y=vel[i+1]-GRAVITY*dt,z=vel[i+2]
       const move=dt/(1+.0019*dt*Math.sqrt(x*x+y*y+z*z))
