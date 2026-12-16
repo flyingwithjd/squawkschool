@@ -122,6 +122,31 @@ for(let n=0;n<=dive.frames;n++){
   assert.ok(y-low<2, "the crushed cabin should not spring back into the air");
 }
 
+// A near-vertical test alone misses the much shallower dives reachable with the yoke.
+// Measure the four rails from the rear cabin posts to the firewall. Their lengths
+// are independent of how far the whole aircraft slides, pitches or rolls.
+function cabinShortening(sim) {
+  const rear=net.cabin.rings[1].ids, fire=net.cabin.rings.at(-1).ids;
+  const length=n=>rear.reduce((sum,id,i)=>{
+    const a=n*sim.P+3*id, b=n*sim.P+3*fire[i], q=sim.track;
+    return sum+Math.hypot(q[a]-q[b],q[a+1]-q[b+1],q[a+2]-q[b+2]);
+  },0);
+  return 1-length(sim.frames)/length(0);
+}
+function valleyDive(seconds) {
+  const f=Landing.initial("final",Landing.practice("easy"));
+  const forward={pull:-1,turn:0}, handoff=Math.round(seconds/Landing.dt);
+  for(let i=0;!f.ended && i<60/Landing.dt;i++){
+    Landing.advance(f,i<handoff?Landing.demo(f):forward,Landing.dt);
+  }
+  assert.ok(f.ended && f.contact);
+  return cabinShortening(crash(f));
+}
+const fullPush=valleyDive(0),latePush=valleyDive(20);
+assert.ok(fullPush>.40 && fullPush<.60, "full push should crush the cabin and leave a rear section");
+assert.ok(latePush>.10 && latePush<.30, "a later push should leave less permanent damage");
+assert.ok(Math.abs(cabinShortening(short.sim))<.02, "a short drop should load the gear and spare the cabin");
+
 // A crossing is a change in tire support, not a structural impact. Start
 // on three wheels and let the live rollout decide whether to hand off.
 function rollout(s, x, speed, sideSpeed) {

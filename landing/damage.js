@@ -110,12 +110,14 @@ function skin(net,wires,shells,exposed){
   const wingAt=(z)=>wings[z<0?0:1][Math.abs(z)<9.5?0:Math.abs(z)<13.5?1:Math.abs(z)<15.5?2:3]
   const ground={gearNose:gear[1],gearLeft:gear[0],gearRight:gear[2],propeller:props,
     rudder:fin,fin,fairing:cabin}
+  // Split long fuselage wires at each frame so they follow the crushed rails.
+  const cabinCuts=cabin.rings.map(r=>r.w)
   for(const {name,coords:v,gold} of wires){
     if(name==='cowling'){cowlSegments(v);continue}
     const wing=['wing','flaps','ailerons','pitot'].includes(name)
     const fuse=name==='fuselage'
     const buckets=new Map()
-    const cuts=wing?[-15.5,-13.5,-9.5,0,9.5,13.5,15.5]:fuse?[cut]:[0]
+    const cuts=wing?[-15.5,-13.5,-9.5,0,9.5,13.5,15.5]:fuse?cabinCuts:[0]
     function append(x,y,z,u,b,c){
       const w=(z+c)*.5,side=w<0?0:1
       const g=ground[name]||(fuse?((x+u)*.5<cut?boom:cabin):wing?wingAt(w):

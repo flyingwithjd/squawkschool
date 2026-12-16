@@ -1,4 +1,4 @@
-// Crush rails. Replay-only damage physics in feet and seconds.
+// Load Paths. Replay-only damage physics in feet and seconds.
 // All material properties and failure thresholds are game parameters.
 const LandingImpact=(()=>{
 'use strict'
@@ -289,7 +289,7 @@ function bending(net,inv){
     const r=g.rings
     for(let k=1;k<r.length-1;k++)brace(r[k-1],r[k],r[k+1],g.axis,s)
   }
-  through(boom,.25);through(fin,.22);through(cabin,.2)
+  through(boom,.25);through(fin,.22);through(cabin,.072)
   const tail=[joints.find(j=>j.a===boom&&j.b===cabin)]
   brace(boom.rings[0],boom.rings[3],cabin.rings[2],0,.22,tail)
   // Transfer torque through the tail cone. The stabilizers share a spar
@@ -343,7 +343,7 @@ function bending(net,inv){
     }
     for(const {node,weight,gain,seams} of braces){
       let open=false
-      for(const seam of seams)if(seam.count){open=true;break}
+      for(const seam of seams)if(seam.count||seam.b.hinged){open=true;break}
       if(open)continue
       let x=0,y=0,z=0
       for(let j=0;j<12;j++){
@@ -433,7 +433,7 @@ function structure(net,xyz,limit,plastic,flow,yieldAt){
   const fits=[],add=(groups,k,j=[])=>{
     const relax=cluster(vertices,groups.flatMap(g=>g.nodes),k,j)
     fits.push((p,init)=>{
-      if(!init)for(const g of groups)if(g.fold>.17)return
+      if(!init)for(const g of groups)if(g.fold>.17||g.hinged)return
       relax(p,init)
     })
   }
@@ -569,7 +569,124 @@ function simulate(net,f,p,event){
     if(closure>shock[group])shock[group]=closure
   }
   const spall=new Float32Array(groups.length)
+  // Paired floor beams and door posts share loads across each bulkhead.
+  const target=[0,0],set=[0,0],axial=[0,0]
+  const local=new Float64Array(P),members=beams.filter(l=>vertices[l.i].owner===cabin.id&&vertices[l.j].owner===cabin.id)
+  const firewall=joints.find(j=>j.b===net.engine)
+  function loadRails(g,i,vn,vt){
+    if(vn<21 || g!==cabin && (g!==net.engine || firewall.severed))return
+    const v=vertices[i],side=v.z>0?1:0
+    // Limited plowing work: the peak tangential force is bounded by normal force.
+    // Horizontal speed alone cannot crush a sliding, upright cabin.
+    const nose=sat((v.x+1)/5)
+    const plow=vt*Math.min(vt,.61*vn)*nose
+    const work=(vn*vn+.52*plow)*(g===cabin?1:.86)
+    const demand=sat((work-30*30)/(72*72-30*30))**1.27
+    if(demand<=target[side])return
+    axial[side]=nose*(.46+.54*Math.max(sat(-sa),sat(plow/work)))
+    target[side]=demand
+  }
+  function yieldRails(){
+    if(set[0]>=target[0]&&set[1]>=target[1])return
+    // Irreversible shortening. A bounded rate prevents a violent correction impulse.
+    for(let i=0;i<2;i++)set[i]=Math.min(target[i],set[i]+dt*(3.6+4.8*target[i]))
+    const strength=Math.max(...set)
+    for(const ring of cabin.rings){
+      const progress=sat((ring.w+4.2)/9.033)
+      for(const i of ring.ids){
+        const v=vertices[i],s=v.z>0?1:0,a=3*i
+        const load=.62*set[s]+.38*strength
+        const travel=.62*set[s]*axial[s]+.38*Math.max(set[0]*axial[0],set[1]*axial[1])
+        const lower=v.y<ring.u
+        const fold=progress*progress
+        const compression=load-.59*travel
+        local[a]=v.x-4.47*fold*travel*(lower?1:.84)
+        local[a+1]=v.y+ring.du*progress*compression*(lower?1.34:-.64)
+        local[a+2]=v.z*(1+.12*load*progress*(lower?1:-.44))
+      }
+    }
+    // Cross-braces inherit the same new offsets, so they cannot inflate the crushed cell.
+    for(const l of members){
+      const k=l.index,a=from[k],b=to[k]
+      const x=local[a]-local[b],y=local[a+1]-local[b+1],z=local[a+2]-local[b+2]
+      rest[k]=initial[k]=Math.sqrt(x*x+y*y+z*z)
+      foldAt[k]=0
+    }
+  }
+  // A damaged leg can bend at the top while the axle and rim stay rigid.
+  // Use only direct terrain contacts. A detached rolling part cannot keep
+  // applying a crushing load to the rest of the airplane.
+  const profile=[0.4, 0.94, 0.57, 0.4, 1.45]
+  const pads=new Map()
+  for(const g of [...net.gear,...net.wings.map(side=>side.at(-1))]){
+    const legs=g.tire
+    const links=beams.filter(l=>{
+      const a=vertices[l.i],b=vertices[l.j]
+      return !l.joint&&!l.rebound&&(a.owner===g.id||b.owner===g.id)&&
+        (a.owner===b.owner||l.tie!==undefined)
+    })
+    const seam=joints.find(j=>legs?j.a===g:j.b===g)
+    if(!legs)for(const link of seam.links)limit[link.index]*=profile[4]
+    pads.set(g,{g,links,seam,load:0,travel:0})
+  }
+  let yielding=false
+  function stressPad(g,closing){
+    const pad=pads.get(g)
+    if(!pad||pad.seam.severed||closing<9||g.rolling)return
+    const isNose=g===net.gear[1]
+    const yieldSpeed=g.tire?(isNose?9.5:12.5):13
+    const load=sat((closing**2-yieldSpeed**2)/((isNose?16:22)**2-yieldSpeed**2))
+    if(load<=pad.load)return
+    pad.load=load
+    yielding=true
+  }
+  function yieldPads(){
+    if(!yielding)return
+    yielding=false
+    for(const pad of pads.values()){
+      const {g,load,travel,links,seam}=pad
+      if(travel>=load||seam.severed)continue
+      const q=pad.travel=Math.min(load,travel+dt*(g.tire?8:3))
+      if(!pad.logged&&load>.08&&(pad.logged=true))events.push({time,part:g.name,kind:'bend'})
+      if(q<load)yielding=true
+      const nose=g===net.gear[1]
+      // Handle a strut folding aft, spring gear splaying out and the
+      // outboard rib kinking upward, about their own local mounting line.
+      if(!g.tire)g.hinged=true
+      const a=profile[3]*q,cs=Math.cos(a),sn=Math.sin(a)
+      function offset(i,out){
+        const v=vertices[i]
+        let {x,y,z}=v
+        if(v.owner===g.id){
+          if(g.tire&&y<1.7){
+            x-=q*(nose?profile[0]:.2)
+            y+=q*(nose?profile[1]:profile[2])
+            if(!nose)z+=q*profile[2]*Math.sign(z)*.45
+          }else if(!g.tire&&Math.abs(z)>16){
+            const dy=y-7,dz=Math.abs(z)-15.5
+            y=7+sn*dz+cs*dy;z=g.side*(15.5+cs*dz-sn*dy)
+            x-=a*.42
+          }
+        }
+        out[0]=x;out[1]=y;out[2]=z
+      }
+      const u=[],v=[]
+      for(const link of links){
+        const k=link.index
+        if(gone[k])continue
+        offset(link.i,u);offset(link.j,v)
+        const d=Math.sqrt((v[0]-u[0])**2+(v[1]-u[1])**2+(v[2]-u[2])**2)
+        if(Math.abs(d-link.length)<.0001)continue
+        rest[k]=initial[k]=d
+        if(foldAt[k])foldLimit[k]=Math.min(foldLimit[k],d)
+      }
+    }
+  }
+
+
   function absorb(){
+    yieldPads()
+    yieldRails()
     const core=shock[cabin.id],motor=shock[net.engine.id]
     for(const m of mounts){
       const {j,remote,rated}=m
@@ -603,7 +720,7 @@ function simulate(net,f,p,event){
       }
       maxShock[i]=Math.max(maxShock[i],shock[i])
       const pressure=Math.max(maxShock[i],g===cabin?motor*.88:0)
-      g.fold=sat((pressure-(g.side?30:39))/72)
+      g.fold=g===cabin&&Math.max(...set)>.012?.3:sat((pressure-(g.side?30:39))/72)
     }
   }
   // Suppress spring-back from positional constraint corrections after
@@ -882,8 +999,13 @@ function simulate(net,f,p,event){
         g.tire&&radius[i]>.5?depth-.84*Math.min(.16,depth):depth
       const n2=1+nx*nx+nz*nz, d=press/n2
       xyz[j]+=nx*d;xyz[j+1]+=d;xyz[j+2]+=nz*d
+      if(g.tire||g.side)stressPad(g,-(vel[j]*nx+vel[j+1]+vel[j+2]*nz)/Math.sqrt(n2))
       normal[i]+=d*Math.sqrt(n2)
       shockAt(vertices[i].owner,-(vel[j]*nx+vel[j+1]+vel[j+2]*nz)/Math.sqrt(n2))
+      if(g===net.engine||g===cabin){
+        const vn=-(vel[j]*nx+vel[j+1]+vel[j+2]*nz)/Math.sqrt(n2)
+        if(vn>21)loadRails(g,i,vn,Math.sqrt(Math.max(0,vel[j]**2+vel[j+1]**2+vel[j+2]**2-vn*vn)))
+      }
       if(!grounded&&vertices[i].owner===cabin.id)grounded=true
       const x=xyz[j]-before[j],y=xyz[j+1]-before[j+1],z=xyz[j+2]-before[j+2]
       const vn=(nx*x+y+nz*z)/n2,tx=x-vn*nx,ty=y-vn,tz=z-vn*nz
