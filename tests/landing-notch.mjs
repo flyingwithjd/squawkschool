@@ -23,8 +23,7 @@ function approach(offset, reason) {
   return {f,pose:history.at(-1)};
 }
 
-function crash({f,pose}) {
-  const net=impact.build(pose,f.lightningHit,f.departure);
+function crash({f,pose},net=impact.build(pose,f.lightningHit,f.departure)) {
   const sim=impact.simulate(net,f,pose,damage.assess(f));
   assert.ok(sim.follow.every(Number.isFinite));
   return sim;
@@ -32,6 +31,7 @@ function crash({f,pose}) {
 
 const center=approach(0,"").f;
 assert.equal(center.env.length,1370);
+assert.equal(center.env.width,20);
 assert.equal(center.speed,0);
 assert.equal(L.grade(center).letter,"A+");
 assert.equal(damage.assess(center),null);
@@ -43,6 +43,40 @@ const remaining=Math.min(...["nose","right"].map(key=>{
   return L.endRim(wheel.x)-wheel.s;
 }));
 assert.ok(remaining>15 && remaining<30, "Keep a small margin for a precision stop");
+
+// Reproduce the right-main landing at the washout. The wing drops below
+// runway elevation as the strut compresses, with only air underneath it.
+function bankedLanding(bank,{x=1,s=301.3,speed=50,rollRate=0,sink=150}={}){
+  const f=L.initial("final",center.env);
+  Object.assign(f,{s,x,pitch:5.3,bank:bank-rollRate*L.dt,rollRate,time:15.05,
+    speed:speed*L.KNOT,idle:true,power:0,turn:Math.sign(rollRate),vz:-sink/60});
+  f.h=L.firstHeight(f)+.003;
+  f.wind=L.wind(f.start,f.s,f.time,f.h,f.env,f.x);
+  f.gamma=Math.asin((f.vz-f.wind.up)/f.speed);
+  for(let i=0;i<3&&!f.ended;i++)L.advance(f,{turn:Math.sign(rollRate),pull:.175},L.dt);
+  assert.ok(f.contact);
+  return f;
+}
+const dipping=bankedLanding(24.7,{speed:63.9,rollRate:20,sink:110});
+assert.deepEqual(dipping.contact.first,["right"]);
+assert.equal(Math.round(dipping.contact.s),302);
+assert.equal(Math.round(dipping.contact.sink),158);
+for(let i=3;i<130&&!dipping.ended;i++)L.advance(dipping,{turn:-1,pull:.175},L.dt);
+assert.ok(!dipping.ended && !dipping.strike && dipping.s>400 && Math.abs(dipping.bank)<5);
+
+// Same bank toward solid dirt must still hit. A tip past the edge can
+// also leave part of the underside in contact with the pavement.
+assert.equal(bankedLanding(-27).reason,"Wing strike");
+assert.equal(bankedLanding(34,{s:244,x:-7.5}).reason,"Wing strike");
+assert.equal(bankedLanding(34,{s:244,x:-2}).reason,"");
+const saved=bankedLanding(27), overDirt=bankedLanding(-19,{x:4});
+for(const f of [saved,overDirt]){
+  for(let i=0;i<4000&&!f.ended;i++)L.advance(f,L.demo(f),L.dt);
+  assert.ok(f.ended && !f.reason && !f.speed);
+  assert.equal(damage.assess(f),null);
+}
+assert.equal(L.grade(saved).letter,"D-");
+assert.equal(L.grade(overDirt).letter,"F");
 
 // One phone-sized drag (160 px control, 88 px travel). Each row gives the
 // start time and target displacement in whole pixels. Move over 150 ms
@@ -78,6 +112,20 @@ const end=center.env.length;
 assert.ok(center.env.trees.every(t=>t.s+t.r<end));
 assert.ok(L.endRim(4)<L.endRim(0) && L.endRim(0)<L.endRim(-4));
 assert.equal(L.downslope(end,-12),0);
+// The visible shelves and the contact surface agree along the strip,
+// including between survey rows. The deepest falls vary by station.
+const drops=[];
+for(let s=0;s<end;s+=4){
+  const row=L.cliffSection(s), rim=L.rim(s);
+  for(let j=1;j<row.length;j++){
+    const [out,drop]=row[j];
+    assert.ok(out>row[j-1][0]);
+    if(out>=19)assert.ok(Math.abs(L.downslope(s,rim+out)+drop)<1e-6);
+  }
+  drops.push(row[2][1]-row[1][1]);
+  assert.equal(L.downslope(s,rim+210),-172);
+}
+assert.ok(Math.max(...drops)>35 && Math.min(...drops)<20);
 for(let x=-10;x<=10;x+=.25){
   const station=L.endRim(x);
   assert.ok(Math.abs(L.rim(station)-x)<1e-7);
@@ -87,12 +135,59 @@ for(let x=-10;x<=10;x+=.25){
 for(const {points} of center.env.fractures){
   for(const [x,s] of points)assert.ok(x<=L.rim(s)+1e-6);
 }
-for(const s of [750,825]){
+// Original runway center, halfway between the old edges at -10 and +18.
+const paint=airfield.markings(center.env.width,end,center.env);
+const faded=paint.filter(m=>m.kind==="oldCenter").flatMap(m=>m.points);
+assert.ok(faded.length && faded.every(([x,s])=>Math.abs(x-4)<.61 && x<L.rim(s)));
+assert.ok(!airfield.markings(30,2200,L.practice("hard")).some(m=>m.kind==="oldCenter"));
+for(const {a,b,ridge} of center.env.seams){
+  assert.ok(a[1]<b[1]);
+  for(const [x,s,h] of ridge){
+    assert.ok(h>=0 && x<=L.rim(s));
+    assert.ok(x>=L.fractureEdge(center.env,s)-1e-6);
+  }
+}
+for(const s of [675,750,825]){
   const lamp=airfield.shelfLights.find(l=>l.s===s && l.x<0);
   assert.equal(lamp.state,"fallen");
+  assert.ok(lamp.struck && lamp.shards.length>0);
   assert.equal(airfield.power(lamp,4,false),0);
-  assert.ok(center.env.wreck.trail.some(mark=>mark.points.some(
-    p=>p[1]===s && Math.abs(p[0]-lamp.x)<.5)));
+  assert.ok(center.env.wreck.trail.some(({points})=>{
+    const crossing=points.filter(([,z])=>z===s);
+    return crossing.some(([x])=>x<lamp.x) && crossing.some(([x])=>x>lamp.x)
+      && points.some(([x,z])=>z<s && x>lamp.x) && points.some(([x,z])=>z>s && x<lamp.x);
+  }),`Skid should pass through the light at ${s} ft`);
+}
+
+// The last airplane clipped the torn wing. Follow its two tire marks
+// past the first bounce and out toward the wreck on the left shoulder.
+const skids=center.env.wreck.trail.filter(m=>m.start>=832 && m.s-m.start>15);
+const atStation=s=>skids.filter(m=>m.start<s && m.s>s)
+  .flatMap(m=>m.points.filter(([,z])=>Math.abs(z-s)<3).map(([x])=>x));
+const skipped=atStation(864), paired=atStation(1036), exit=atStation(1347);
+assert.ok(skipped.length && skipped.every(x=>x>0));
+assert.ok(paired.some(x=>x< -4) && paired.some(x=>x>2));
+assert.ok(exit.length && exit.every(x=>x< -10));
+assert.ok(skids.every(m=>m.points.every(([x,s])=>x<=L.rim(s))));
+
+// The old light row sits lower than the remaining road. Keep its sockets
+// on actual concrete even where the breaks taper away near the ends.
+const oldRow=airfield.shelfLights.filter(l=>l.x>0);
+assert.ok(oldRow.some(l=>l.state==="fault"));
+for(const {x,s,base} of oldRow){
+  const slab=L.slabs.find(([start,end])=>s>=start && s<end);
+  assert.ok(slab && x>center.env.width/2 && x<=L.slabEdge(slab,s));
+  assert.equal(base[2],L.downslope(s,x));
+  assert.ok(base[2]<0);
+}
+for(const panel of airfield.brokenConcrete()){
+  for(const face of panel.faces)for(const point of face.points){
+    const [x,s,y]=point;
+    // The center stretch now has up to .95 ft of additional crossfall
+    // per foot of failed pavement. Keep checking for cliff-face spikes.
+    const tilt=s>=500 && s<=1350?.95*Math.max(0,x-L.rim(s)):0;
+    assert.ok(point.every(Number.isFinite) && y<=0 && y+tilt>-6);
+  }
 }
 
 // Play the same inputs on a fresh field. Feedback from the demo controller
@@ -100,8 +195,10 @@ for(const s of [750,825]){
 const firstRun=L.initial("final",L.practice("impossible"));
 const retry=L.initial("final",L.practice("impossible"));
 let traveled=0,heave=0;
+let firstPeak=0,secondPeak=0,secondRise=0,secondRoll=0;
 for(let n=0;n<8000 && !firstRun.ended;n++){
   const input=L.demo(firstRun);
+  const previousCross=firstRun.wind.cross;
   L.advance(firstRun,input,L.dt);
   L.advance(retry,input,L.dt);
   assert.deepEqual(retry.wind,firstRun.wind);
@@ -110,6 +207,15 @@ for(let n=0;n<8000 && !firstRun.ended;n++){
   assert.equal(retry.s,firstRun.s);
   assert.equal(retry.h,firstRun.h);
   assert.equal(retry.suspensionRate,firstRun.suspensionRate);
+  if(firstRun.s>=-560 && firstRun.s<=155){
+    const {cross,roll}=firstRun.wind;
+    if(firstRun.s< -174)firstPeak=Math.max(firstPeak,-cross/L.KNOT);
+    else{
+      secondPeak=Math.max(secondPeak,-cross/L.KNOT);
+      secondRise=Math.max(secondRise,(previousCross-cross)/L.KNOT/L.dt);
+      secondRoll=Math.max(secondRoll,-roll);
+    }
+  }
   if(firstRun.contact && firstRun.s>905 && firstRun.speed>4){
     heave+=firstRun.suspensionRate**2;
     traveled++;
@@ -117,6 +223,10 @@ for(let n=0;n<8000 && !firstRun.ended;n++){
 }
 assert.ok(firstRun.ended && retry.ended);
 assert.equal(L.score(retry),L.score(firstRun));
+// Keep the first gust strong. The second used to reach 11.48 kt
+// at 6.48 kt/s and apply a peak roll input of 12.47.
+assert.ok(firstPeak>13 && firstPeak<14);
+assert.ok(secondPeak>10 && secondPeak<11.2 && secondRise<6 && secondRoll<12);
 // The old surface measured 0.33 ft/s RMS here. The gear should work
 // harder without turning every little skip into a scored bounce.
 assert.ok(Math.sqrt(heave/traveled)>.45);
@@ -186,8 +296,8 @@ assert.equal(left.f.wreckHit.part,"left");
 assert.ok(left.f.wreckHit.x>-10 && left.f.wreckHit.x<0);
 assert.ok(crash(left).events.some(e=>e.kind==="wreck"));
 
-// Isolate a late drift after clearing the first wreck. The low tail of
-// the second airplane should block the left tire in flight and replay.
+// Isolate a late drift after clearing the skid marks. The low tail of
+// the last airplane should block the left tire in flight and replay.
 const late=structuredClone(long);
 while(late.s<1300 && !late.ended && late.time<65)L.advance(late,L.demo(late),L.dt);
 assert.ok(late.contact && !late.ended);
@@ -204,18 +314,47 @@ assert.ok(crash({f:late,pose:lateHistory.at(-1)}).events.some(e=>e.kind==="wreck
 
 const right=approach(3,"Right gear collapse");
 const hit=right.f.fracture;
+const slab=right.f.env.seams.find(({a,b})=>a[1]<=hit.s && hit.s<=b[1]);
+assert.ok(slab.ridge.some(p=>p[2]>.5));
+assert.match(damage.assess(right.f).label,/raised concrete/i);
+assert.match(L.grade(right.f).text,/old runway center/i);
 assert.ok(hit.time>right.f.contact.time);
 assert.equal(hit.edge,L.fractureEdge(right.f.env,hit.s));
 assert.ok(hit.x>=hit.edge && hit.x<=L.rim(hit.s));
-const fall=crash(right);
+const net=impact.build(right.pose,null,right.f.departure);
+const fall=crash(right,net);
+const contact=fall.events.find(e=>e.kind==="slab");
+assert.equal(contact.part,"Right main");
+assert.ok(contact.time<=1/fall.hz);
 const first=fall.events.find(e=>e.kind==="tear");
 assert.equal(first.part,"Right main mount");
-assert.ok(first.time>0 && first.time<.5);
+assert.ok(first.time>contact.time && first.time<.5);
+// Compare the hub to its own mount, before any replay camera motion.
+// The fixed obstacle should load the leg before the bolts give way.
+const [hub,,mount]=net.gear[2].rings;
+const forward=(ring,n)=>ring.ids.reduce((sum,i)=>sum+fall.track[n*fall.P+3*i],0)/(256*ring.ids.length);
+const trailing=n=>forward(mount,n)-forward(hub,n);
+const bent=Math.floor((first.time-.001)*fall.hz);
+assert.ok(bent>=2 && trailing(bent)>trailing(0)+1.4);
+assert.ok(trailing(1)>trailing(0)+.8);
+const later=Math.round(.4*fall.hz);
+assert.ok(forward(hub,later)<forward(net.mid,later)-4);
 assert.ok(fall.follow.at(-2)<-30);
+
+// The event label alone cannot apply a force or break a mount.
+const flat=crash({...right,f:{...right.f,env:{...right.f.env,slabLips:[]}}});
+assert.ok(!flat.events.some(e=>e.time<.5 && (e.kind==="slab" || e.part==="Right main mount")));
 
 // A tire touching down directly on a slab should catch on the first frame.
 const wide=approach(5,"Right gear collapse").f;
 assert.equal(wide.fracture.time,wide.contact.time);
+
+// This wider drift used to stop on a nearly horizontal slab about
+// eight feet down. A secondary rock strike should load the airframe.
+const slide=crash(approach(5.4,"Right gear collapse"));
+assert.ok(slide.settled && slide.follow.at(-2)<-60);
+assert.ok(slide.events.some(e=>e.kind==="tear" && /spar|wing root|Tail joint/.test(e.part)
+  && slide.follow[3*Math.floor(e.time*slide.hz)+1]<-10));
 
 // Crossing above the obstruction is safe.
 const over=L.initial("flare",L.practice("impossible"));
@@ -223,12 +362,53 @@ Object.assign(over,{s:812,x:-3,h:15});
 for(let n=0;n<60;n++)L.advance(over,{turn:0,pull:0},L.dt);
 assert.ok(over.s>851 && !over.ended && !over.wreckHit);
 
+function rolling(s,x,knots){
+  const f=L.initial("flare",center.env);
+  Object.assign(f,{s,x,speed:knots*L.KNOT,sideSpeed:0,time:3,axle:-.07,h:0,
+    pitch:L.REST_PITCH,contact:{time:1,first:["right"],sink:145,pitch:4,bank:1},idle:true,power:0});
+  f.impacts.push(f.contact);
+  for(const leg of Object.values(f.wheels))Object.assign(leg,{down:true,touched:true,flex:.07});
+  return f;
+}
+
+// No route through the threshold wreck on wheels. Flying over it is safe.
+const threshold=center.env.wreck.sites.find(site=>site.smoke);
+const station=threshold.station;
+assert.ok(station>200 && station<300);
+assert.ok(Math.abs(threshold.smoke[0])<1 && Math.abs(threshold.smoke[1]-station)<2);
+const points=threshold.faces.flatMap(face=>face.points);
+assert.ok(points.every(([,s])=>Math.abs(s-station)<20));
+assert.ok(threshold.trail.every(mark=>mark.points.every(([,s])=>Math.abs(s-station)<20)));
+assert.ok(threshold.boxes.every(box=>Math.abs(box.s-station)+box.rs<20));
+assert.ok(points.some(([x])=>x<-10) && points.some(([x,s])=>x>=L.rim(s)));
+// The buckled cabin is higher than either wing. The tail has settled
+// on the road so neither the mesh nor its collision boxes stand upright.
+assert.ok(points.some(([x,,h])=>Math.abs(x)<5 && h>4));
+assert.ok(points.every(([,,h])=>h>=0 && h<7));
+assert.ok(threshold.boxes.every(box=>box.h+box.rh<7));
+for(let x=-5.5;x<=5;x+=.5){
+  const f=rolling(station-32,x,47);
+  const frames=[];
+  for(let n=0;n<100 && !f.ended;n++){
+    L.advance(f,{turn:0,pull:0},L.dt);
+    replay.record(frames,f);
+  }
+  assert.equal(f.reason,"Wreck strike");
+  assert.equal(f.wreckHit.station,station);
+  if(x===0){
+    assert.ok(crash({f,pose:frames.at(-1)}).events.some(e=>e.kind==="wreck"));
+    assert.match(L.grade(f).text,/smoking wreck/i);
+  }
+}
+for(const x of [-5,0,5]){
+  const f=L.initial("flare",center.env);
+  Object.assign(f,{s:station-32,x,h:10,gamma:0,speed:47*L.KNOT,idle:true,power:0});
+  for(let n=0;n<200 && !f.ended && f.s<station+38;n++)L.advance(f,{turn:0,pull:0},L.dt);
+  assert.ok(f.s>=station+38 && !f.ended && !f.wreckHit);
+}
+
 // At a slow roll the same pavement can be ridden over without a collapse.
-const slow=L.initial("flare",L.practice("impossible"));
-Object.assign(slow,{s:812,x:2.6,speed:12*L.KNOT,sideSpeed:0,time:3,axle:-.07,h:0,
-  pitch:L.REST_PITCH,contact:{time:1,first:["right"],sink:145,pitch:4,bank:1},idle:true,power:0});
-slow.impacts.push(slow.contact);
-for(const leg of Object.values(slow.wheels))Object.assign(leg,{down:true,touched:true,flex:.07});
+const slow=rolling(812,2.6,12);
 for(let n=0;n<100;n++)L.advance(slow,{turn:0,pull:0},L.dt);
 const tire=L.tire(slow,"right");
 assert.ok(tire.x>L.fractureEdge(slow.env,tire.s) && !slow.ended && !slow.fracture);

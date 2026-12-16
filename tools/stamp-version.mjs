@@ -1,4 +1,5 @@
 // Cache-busting stamp. Run before every deploy:  node tools/stamp-version.mjs
+// For a local Landing Challenge preview, use node tools/stamp-version.mjs --landing.
 // GitHub Pages serves everything with max-age=600, so a phone can mix a new page with old cached modules.
 // This writes one build version (a hash of the site's code, ignoring existing stamps, so it only changes when code does)
 // onto every relative module import, dynamic import, the CSS link, the app entry and the import map in index.html.
@@ -24,7 +25,13 @@ for (const image of fs.readdirSync(courses).filter(f => f.endsWith(".webp")).sor
   hash.update(fs.readFileSync(path.join(courses, image)));
 }
 const V = hash.digest("hex").slice(0, 10), Q = "?v=" + V;
-let changed = 0; const put = (f, t) => { if (fs.readFileSync(f, "utf8") !== t) { fs.writeFileSync(f, t); changed++; } };
+const landingOnly = process.argv.includes("--landing");
+const landingDir = path.join(ROOT, "landing") + path.sep;
+let changed = 0;
+const put = (f, t) => {
+  if (landingOnly && !f.startsWith(landingDir)) return;
+  if (fs.readFileSync(f, "utf8") !== t) { fs.writeFileSync(f, t); changed++; }
+};
 for (const f of files) { let t = strip(fs.readFileSync(f, "utf8"));
   // static:  from "./x.js"  |  import "./x.js"     dynamic:  import(`./${a}.js`)  |  import("./x.js")
   t = t.replace(/((?:\bfrom|\bimport)\s*\(?\s*)(["'`])(\.{1,2}\/[^"'`]*?\.js)\2/g, (m, pre, q, spec) => `${pre}${q}${spec}${Q}${q}`);

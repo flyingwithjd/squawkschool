@@ -151,25 +151,30 @@ const LandingWreck = (() => {
   // first, giving way to a broad belly scrape and scattered paint.
   // All marks are fixed in runway coordinates and have no collision box.
   function mark(color,replay,points){
-    trail.push({color,replay,points,s:Math.max(...points.map(v=>v[1]))})
+    const stations=points.map(v=>v[1])
+    trail.push({color,replay,points,start:Math.min(...stations),s:Math.max(...stations)})
   }
   function streak(line,color,replay){
     const edge=side=>line.map(([x,s,w])=>[x+side*w/2,s,.01])
     mark(color,replay,[...edge(-1),...edge(1).reverse()])
   }
   const tire='#0a0909b5', rubber='#050a14b0'
-  // The left tire clipped one post and the collapsing wing dragged
-  // through the next. The two fallen fixtures are in Airfield.shelfLights.
-  streak([[-3.7,684,0],[-4.3,700,.32],[-5.5,715,.45],[-8.1,734,.55],
-    [-10.7,750,.69],[-12.9,766,.64],[-14.6,781,.34],[-15.4,790,0]],tire,rubber)
-  streak([[3.9,691,0],[3.15,709,.28],[1.45,724,.44],[-.74,739,.57],
-    [-3,753,.7],[-4.8,766,.4],[-5.15,768,0]],tire,rubber)
-  streak([[-5.4,771,.18],[-6.3,777,.74],[-7,784,.58],[-7.15,788,0]],tire,rubber)
-  streak([[-5.6,794,0],[-7.1,806,.28],[-10.7,825,.68],[-13.1,833,0]],tire,rubber)
-  streak([[-4.7,762,0],[-6.55,773,.96],[-8.2,784,2.5],[-10.8,796,3.3],
-    [-12.5,804,2.8],[-14.85,814,4.6],[-16.3,830,3.1]],'#251c18a8','#050b158a')
-  streak([[-4.46,768,0],[-7.2,784,.18],[-10.38,798,.35],[-13.32,812,0]],'#c1ac8990','#71819758')
-  streak([[-7.9,779,0],[-9.2,787,.35],[-12.1,799,.65],[-13,803,0]],tire,rubber)
+  // Both tires start on pavement. The left tire runs through the 675 ft
+  // light, the right follows at 750 ft and the folded wing scuffs the last.
+  streak([[-2.8,588,0],[-3.3,603,.31],[-4.63,622,.48],[-6.91,645,.54],
+    [-9.34,665,.68],[-10.7,675,.74],[-12.02,686,.83],[-13.92,704,.72],
+    [-15.6,723,.8],[-17.26,750,.86],[-18.53,775,.65],[-19.1,790,.39],[-19.6,803,0]],tire,rubber)
+  streak([[5.19,592,0],[4.59,605,.32],[3.21,624,.41],[1.09,645,.55],
+    [-1.43,665,.61],[-2.78,675,.69],[-4.26,687,.6],[-6.28,706,.55],
+    [-8.3,726,.72],[-10.7,750,.7],[-12.27,767,.85],[-13.55,783,.46],[-14.03,791,0]],tire,rubber)
+  // Disturbed earth flares out behind the light base and runs all the
+  // way up to the belly. Leave the narrow tire cut visible beside it.
+  streak([[-10.25,672,0],[-10.9,676,1.58],[-11.1,683,1.14],[-12.8,702,1.34],
+    [-15.1,730,1.57],[-15.9,755,2.36],[-16.5,781,3.04],[-17.42,803,4.48],
+    [-17.78,832,3.3]],'#251c18bd','#050b159c')
+  streak([[-10.72,675,0],[-10.53,679,.21],[-11.95,696,.33],[-14.7,725,.17],
+    [-16.5,769,.31],[-17.2,802,0]],'#b09b7485','#91837688')
+  streak([[-5.6,769,0],[-6.44,792,.26],[-7.9,808,.43],[-10.7,825,.68],[-13.1,833,0]],tire,rubber)
   // Low, folded pieces of sheet metal. The exposed face picks up the
   // landing light while the underside and its small shadow stay dark.
   for(const [x,s,w,l,angle,paint] of [
@@ -199,13 +204,45 @@ const LandingWreck = (() => {
     [[-19.6,831],[-14.5,825],[-12.2,828],[-17.8,835]]
   ])mark('#05091688','#03081591',outline.map(([x,s])=>[x,s,0]))
   function collisionTrail(){
-    // A gouge starts at the torn wing of the first wreck. The remaining
-    // tire skips, then a widening belly scrape slews into the shoulder.
+    // The left main clips the torn wing at 832 ft. It skips while the
+    // right tire stays loaded, then both scrub sideways toward the dirt.
     const gold='#eeb24f', brass='#9c7849'
-    streak([[-5.56,832,.22],[-5.35,840,.47],[-4.65,852,.53],
-      [-4.32,858,.37],[-3.2,884,.08]],tire,rubber)
-    streak([[-5.21,835,.19],[-4.63,845,.12],[-4.44,858,0]],gold,brass)
-    streak([[2.64,829,0],[2.84,840,.31],[3.38,861,.22],[3.64,872,0]],tire,rubber)
+    // [station, track midpoint, half-track]. The mains begin eight feet
+    // apart. Their paths converge as the airplane swings around to the left.
+    const line=[[832,tipX+4,4],[869,-.52,4],[941,.73,4],[997,.04,4],
+      [1050,-1.26,4],[1114,-1.87,4],[1190,-.43,4],[1224,-.48,4],
+      [1257,-1.36,4],[1281,-2.62,4],[1302,-4.69,3.97],[1319,-7.14,3.85],
+      [1332,-9.93,3.64],[1341,-12.76,3.21],[1348,-15.97,2.63],[1354,-19,1.67]]
+    // Bake a smooth ribbon once per section. A softer border sits under
+    // the dark tread. Independent taper and gaps record the two loads.
+    function skid(side,a,b,width){
+      const track=[], n=Math.ceil((b-a)/4)
+      for(let j=0;j<=n;j++){
+        const s=a+(b-a)*j/n
+        const k=Math.max(1,line.findIndex(([at])=>at>=s))
+        const [start,x,r]=line[k-1], [end,y,q]=line[k]
+        const [before,l]=line[Math.max(0,k-2)], [after,h]=line[Math.min(k+1,line.length-1)]
+        const t=(s-start)/(end-start), span=t*(1-t)*(end-start)
+        const center=x+(y-x)*t*t*(3-2*t)+span*((y-l)*(1-t)/(end-before)-(h-x)*t/(after-start))
+        const load=(.44+.56*Math.min(1,(s-a)/8,(b-s)/10))*(.93+.12*Math.sin(.57*s+side)+.07*Math.cos(.28*s))
+        track.push([center+side*(r+t*(q-r)),s,width*load])
+      }
+      streak(track.map(([x,s,w])=>[x,s,w*1.26]),'#1b15124a','#070b175c')
+      // A faint drag outlasts the heavy scuff as the wheel lifts.
+      const first=side===1?2:1,last=n-(side===1?1:2)
+      const tread=track.slice(first,last+1)
+      tread[0]=[tread[0][0]-.03,tread[0][1],.09]
+      tread[tread.length-1]=[tread.at(-1)[0]+.05,tread.at(-1)[1],.07]
+      streak(tread,'#100e0d80','#030912a0')
+    }
+    for(const part of [[832,855,.48],[873,919,.34],[938,988,.38],[1002,1093,.46],
+      [1097,1124,.31],[1150,1206,.42],[1217,1269,.45],[1273,1339,.56]])skid(-1,...part)
+    for(const part of [[832,894,.41],[902,961,.36],[991,1070,.4],[1091,1159,.28],
+      [1183,1243,.37],[1255,1302,.41],[1306,1354,.54]])skid(1,...part)
+    // Gouges through the wingtip paint and a short spray of metal.
+    streak([[tipX,831,.51],[-5.31,837,.83],[-4.85,843,.52],[-4.64,851,.23],[-4,858,0]],
+      '#211917ab','#030815b0')
+    streak([[tipX,832,.21],[-5.48,836,.18],[-5.03,842,.12],[-4.94,849,0]],gold,brass)
     // A gold-banded section of the missing wing lies off the left edge.
     const a=[-15.6,869,.05],b=[-10.8,863,.05],c=[-12.1,861,.08],
       d=[-17.3,866.8,.18],crease=[-13.2,864.4,.52]
@@ -215,27 +252,25 @@ const LandingWreck = (() => {
     mark(chalk,tones[chalk],[a,crease,d])
     mark(gold,brass,[a,[-14.8,867.9,.24],[-16.5,866,.3],d])
     mark(steel,tones[steel],[c,b,[-11.3,861.4,.26]])
-    const gouge='#241b1999', scuff='#03081599'
-    streak([[-3.39,881,0],[-3,892,.58],[-2.81,913,.86],[-2.58,921,.68],
-      [-2.37,951,0]],gouge,scuff)
-    streak([[-2.51,965,0],[-2.18,974,.97],[-2.41,997,1.33],[-2.7,1014,.63],
-      [-3.19,1038,.33],[-3.65,1069,0]],gouge,scuff)
-    streak([[-1.74,979,0],[-1.91,1008,.16],[-2.49,1043,0]],'#c8a76e9c',brass)
-    // Keep each section short enough to fade and cull it locally.
-    const path=[[-3.26,1049,0],[-3.81,1084,1.4],[-4.15,1115,1.28],[-4.46,1137,.85],
-      [-4.77,1154,.24],[-4.93,1165,1.29],[-5.36,1193,1.76],[-5.58,1200,1.23],
-      [-6.16,1226,2],[-6.76,1255,1.55],[-7.17,1274,1.97],[-7.95,1291,2.13],
-      [-8.91,1311,2.77],[-10.22,1326,2.43],[-12.46,1338,3.56],[-15.1,1347,3.25],
-      [-19,1354,4],[-24.5,1357,.42]]
-    for(let i=0;i<path.length-1;i+=4)streak(path.slice(i,i+5),gouge,scuff)
-    streak([[-5.24,1170,0],[-6,1194,.22],[-6.8,1226,.31],[-7.4,1251,0]],tire,rubber)
-    streak([[-6.54,1258,0],[-7.11,1294,.4],[-8.2,1318,.54],
-      [-9.72,1331,.62],[-12.35,1346,.36],[-18.24,1354,0]],tire,rubber)
-    streak([[-6.59,1282,0],[-8.21,1310,.16],[-9.4,1324,.23],
-      [-11.39,1339,.15],[-17.6,1353,0]],'#dfbe88aa','#8f8274a3')
+    // The left wheel digs in. The nose plows a fan of dirt beneath the
+    // cowl, leaving lighter scores where the torn skin scraped the strip.
+    streak([[-9.76,1311,0],[-10.8,1317,.76],[-11.9,1323,1.06],[-12.95,1328,1.41],
+      [-14.13,1335,1.18],[-16.3,1342,2.29],[-19.5,1349,2.85],[-23.94,1356,1.37]],
+      '#281d19b5','#110d119e')
+    streak([[-9.79,1317,0],[-10.39,1321,.12],[-11.12,1326,.26],[-11.75,1329,.12],
+      [-13.41,1334,.45],[-14.71,1340,0]],'#a2845f81','#a1866c59')
+    streak([[-5.24,1307,0],[-6.56,1316,.42],[-7.91,1323,.78],[-9.61,1330,1.05],
+      [-11.04,1335,1.62],[-13.53,1342,2.08],[-16.66,1349,2.81],[-19.87,1355,2.27]],
+      '#2a211c91','#030815a3')
+    streak([[-6.39,1315,0],[-8.04,1324,.1],[-9.89,1331,.17],
+      [-11.56,1337,.13],[-13.21,1341,0]],'#d8cba177','#9e8b7961')
+    streak([[-6.8,1319,0],[-7.97,1326,.16],[-8.72,1329,.11],
+      [-10.08,1334,.21],[-11.27,1337.5,0]],tire,rubber)
     for(const [x,s,w] of [[-5.6,837,.4],[-7.55,840,.62],[-8.7,849,1.1],[-4.6,862,.6],
       [-9.4,874,.76],[-4.8,891,.35],[-7,957,.46],[-1.5,1011,.42],[-4.5,1113,.6],
-      [-5.8,1198,.51],[-8.3,1268,.6],[-6.2,1302,.49]]){
+      [-5.8,1198,.51],[-8.3,1268,.6],[-6.2,1302,.49],[-3.87,1312,.24],
+      [-6.38,1323,.38],[-9.79,1324,.51],[-5.47,1327,.33],[-11.24,1330,.46],
+      [-8.66,1334,.83],[-7.67,1338,.39],[-10.59,1337,.44]]){
       const tip=[x+.37*w,s+w,.2*w],base=[x-w,s,0]
       mark(gold,brass,[base,tip,[x+.68*w,s+.29*w,0]])
       mark(steel,tones[steel],[base,tip,[x+.31*w,s+1.84*w,0]])
@@ -368,9 +403,167 @@ const LandingWreck = (() => {
     }
     return {faces,boxes,trail}
   }
-  const end=endWreck()
-  return {sites:[{station:1352,faces:end.faces,boxes:end.boxes},{station:832,faces,boxes}],
-    trail:trail.concat(end.trail),boxes:boxes.concat(end.boxes)}
+  // A nose-first impact in the touchdown zone. The engine is buried
+  // on the centerline and the wings span the pavement from dirt to cliff.
+  function thresholdWreck(station){
+    const faces=[],boxes=[],trail=[]
+    const blue='#539fc4', navy='#245477', char='#282327'
+    const paint={...tones,[blue]:'#467192',[navy]:'#213a58',[char]:'#111722'}
+    const skin=(color,...points)=>faces.push({points,color,replay:paint[color]})
+    // Anchor the whole site to the engine, including the detached wing,
+    // collision boxes, scorch marks and debris.
+    const at=(x,offset,h)=>[x,station+offset,h]
+    const q=(aft,span,h)=>at(-.56*aft-.828*span,-.828*aft+.56*span,h)
+    // Bound individual sections, leaving air between the broken panels.
+    // Paint chips and scorch marks are flat.
+    function solid(...points){
+      const bounds=[0,1,2].map(i=>{
+        const axis=points.map(p=>p[i]),a=Math.min(...axis),b=Math.max(...axis)
+        return [(a+b)/2,(b-a)/2]
+      })
+      const [[x,rx],[s,rs],[h,rh]]=bounds
+      boxes.push({x,s,h,rx,rs,rh})
+    }
+    // Split the sloping surfaces nearest the passing wingtip. One broad
+    // box around a drooping stabilizer would catch a wing in empty air.
+    const mid=(a,b)=>a.map((v,i)=>(v+b[i])/2)
+    function tilted(a,b,c,d){
+      const l=mid(a,d),r=mid(b,c)
+      solid(a,b,l,r)
+      solid(l,r,c,d)
+    }
+    // The cabin pitches into the crushed engine. The skin folds over
+    // itself behind the rear window and the tail settles on the road.
+    const body=[
+      // aft, half width, keel, stripe base, sill, roof, roof offset
+      [.12,1.33,0,.07,.16,.31,-.74],[1.24,1.83,.01,.25,.75,1.32,-1.31],
+      [2.74,1.76,.04,.68,1.38,1.81,-1.38],[4.27,1.78,.4,1.62,2.43,3.79,-2.47],
+      [6.16,1.7,1.76,2.64,3.51,5.36,-1.84],[7.42,1.51,2.74,3.56,4.28,5.28,-.86],
+      [8.39,1.16,3.04,3.76,4.32,5.67,-1.53],[8.63,1.28,1.89,2.84,3.33,3.74,.93],
+      [10.52,1.07,.93,1.73,2.16,2.81,.61],[12.95,.82,.22,.85,1.19,1.71,.46],
+      [15.32,.43,.01,.34,.68,1.02,.14]
+    ].map(([u,w,b,l,s,r,lean])=>[-1,1].map(d=>[
+      q(u,.69*d*w,b),q(u+.35*lean,d*w,l),q(u+.51*lean,d*w,l+.59*(s-l)),
+      q(u+.64*lean,d*w,s),q(u+lean,d*w*.76,r)
+    ]))
+    for(let i=1;i<body.length;i++){
+      const a=body[i-1],b=body[i]
+      const burnt=i<3
+      skin(burnt?char:shade,a[0][0],b[0][0],b[1][0],a[1][0])
+      skin(burnt?steel:i===3?glass:chalk,a[0][4],a[1][4],b[1][4],b[0][4])
+      for(let j=0;j<2;j++){
+        const l=a[j],r=b[j]
+        skin(burnt?char:j?belly:ivory,l[0],l[1],r[1],r[0])
+        skin(burnt?steel:j?navy:blue,l[1],l[2],r[2],r[1])
+        skin(burnt?belly:j?shade:ivory,l[2],l[3],r[3],r[2])
+        skin(burnt?char:i<=5?glass:j?ivory:chalk,l[3],l[4],r[4],r[3])
+      }
+      const from=a.flat(),to=b.flat()
+      if(Math.abs(to[0][2]-from[0][2])>1.25){
+        const section=from.map((point,j)=>mid(point,to[j]))
+        solid(...from,...section)
+        solid(...section,...to)
+      }else solid(...from,...to)
+    }
+    for(const [a,b] of [body[0],body.at(-1)])skin(steel,...a,...b.slice().reverse())
+    skin(ivory,q(4.93,-1.75,3.44),q(5.18,-1.75,3.63),q(4.6,-1.31,5.35),q(4.32,-1.31,5.36))
+    skin(steel,q(7.32,-1.42,3.64),q(6.86,-1.05,5.63),q(8.89,-1.22,3.43))
+    skin(shade,q(7.32,-1.42,3.64),q(8.89,-1.22,3.43),q(8.56,-1.4,2.3))
+    skin(char,q(2.6,-1.74,1.35),q(2.29,-2.23,2.31),q(1.25,-1.77,.73))
+    skin(belly,q(2.29,-2.23,2.31),q(1.25,-1.77,.73),q(1,-1.86,1.61))
+
+    // The fin is canted away from the crushed side of the tail.
+    const fin=(u,h)=>q(u,.43*(h-1.18),h)
+    const a=fin(10.84,1.87), b=fin(14.56,.73), c=fin(15.41,4.26), d=fin(12.97,4.92)
+    const e=fin(15.63,5.39), g=fin(13.65,5.86)
+    const hinge=q(15.31,-.17,.45),rudder=q(16.57,.48,4.04),cap=q(16.4,1.22,5.29)
+    skin(ivory,a,b,c,d)
+    skin(blue,d,c,e,g)
+    skin(chalk,g,e,fin(15.92,5.95),fin(14.13,6.44))
+    skin(shade,b,hinge,rudder,c)
+    skin(navy,c,rudder,cap,e)
+    tilted(a,hinge,rudder,d)
+    solid(d,c,cap,fin(14.13,6.44),g)
+    for(const side of [-1,1]){
+      const near=q(12.41,0,1.21),aft=q(15.32,0,.46)
+      const h=side<0?2.23:.32
+      const lead=q(12.99,side*5.1,h),tip=q(15.37,side*5.13,h-.27)
+      skin(side>0?shade:chalk,near,aft,tip,lead)
+      skin(navy,near,lead,q(13.08,side*5.1,h-.26),q(12.49,0,1.03))
+      if(side<0){
+        const chord=mid(near,aft),edge=mid(lead,tip)
+        tilted(near,chord,edge,lead)
+        tilted(chord,aft,tip,edge)
+      }else solid(near,aft,lead,tip)
+    }
+
+    // One wing crumpled along the dirt. The opposite wing broke away
+    // at the root and its tip hangs over the broken edge.
+    // Each station gives the leading and trailing edges of the folded
+    // sheet. Split steep panels so the empty space above them stays clear.
+    function wing(rows){
+      let prior
+      for(const [lead,back,tip] of rows){
+        const ridge=mid(lead,back)
+        ridge[2]+=.18
+        const lower=[lead[0],lead[1]-.16,Math.max(.02,lead[2]-.36)]
+        const row=[lead,ridge,back,lower]
+        if(prior){
+          const [l,m,r,b]=prior
+          skin(tip?blue:ivory,l,m,ridge,lead)
+          skin(tip?navy:chalk,m,r,back,ridge)
+          skin(tip?navy:shade,l,lead,lower,b)
+          skin(belly,r,b,lower,back)
+          tilted(b,r,back,lower)
+        }else skin(steel,...row)
+        prior=row
+      }
+      skin(steel,...prior)
+    }
+    wing([[q(1.73,-1.8,3.81),q(4.51,-1.8,5.36)],
+      [q(1.84,1.61,3.8),q(4.62,1.61,5.44)],
+      [at(-4.44,2.1,1.72),at(-5.18,-.57,4.12)],
+      [at(-7.85,3.28,.43),at(-8.57,-.25,2.34)],
+      [at(-12.21,4.17,.29),at(-12.36,1.14,1.51)],
+      [at(-13.46,3.73,.67),at(-13.27,1.4,2.32),true]])
+    wing([[q(3.36,-1.81,1.32),q(5.17,-2.24,2.54)],
+      [at(3.43,-1.09,.36),at(3.78,-3.53,2.86)],
+      [at(6.25,-1.53,.32),at(6.57,-5.25,1.66)],
+      [at(8.63,-2.23,.25),at(8.44,-5.69,1.28)],
+      [at(9.87,-2.98,.61),at(9.41,-5.91,2.14),true]])
+    skin(steel,q(4.06,-1.66,1.24),q(4.39,-1.71,1.34),at(3.66,-3.55,1.67),at(3.28,-3.44,1.76))
+    skin(chalk,q(1.73,-1.8,3.81),q(3.74,-2.57,3.46),q(4.51,-1.8,5.36))
+    skin(steel,q(4.51,-1.8,5.36),q(3.74,-2.57,3.46),q(4.27,-2.67,3.27))
+    // A buckled main leg lies under the open side of the cabin.
+    skin(shade,q(5.49,-1.37,1.93),q(6.28,-1.51,2.4),q(6.75,-2.52,.42),q(6.48,-2.62,.49))
+    for(const r of [.67,.32]){
+      const rim=Array.from({length:10},(_,i)=>q(6.7+r*Math.cos(i*Math.PI/5),-2.9+r*.21,.71+r*Math.sin(i*Math.PI/5)))
+      skin(r>.5?char:shade,...rim)
+      if(r>.5)solid(...rim,q(6.7,-2.23,.71))
+    }
+
+    const ash=(color,replay,points)=>trail.push({color,replay,points,s:Math.max(...points.map(p=>p[1]))})
+    for(const [u,v,w,l] of [[-8,2,6.1,1.87],[5.08,-3.08,3.65,1.77],[-7.52,-11.6,4.73,1.94],
+      [-.12,-.76,4.77,4.11],[.23,-.84,3.52,3.04],[.36,-.33,2.52,2.28]]){
+      const ring=Array.from({length:15},(_,i)=>{
+        const t=i*Math.PI*2/15,r=.9+.15*Math.sin(i*2.58+v)
+        return at(u+w*r*Math.cos(t),v+l*r*Math.sin(t),.01)
+      })
+      ash('#140d0a8c','#05091299',ring)
+    }
+    for(const [x,s,w,tint] of [[-4.64,-18,.72,blue],[4.52,-15.7,.45,ivory],
+      [-8.27,-11.55,.68,belly],[2.1,-9.4,.77,chalk],[-6.53,-7.7,.34,shade],
+      [-9.41,-6.28,.92,blue],[6.78,-4.45,.72,steel],[5.25,-3.87,.37,ivory],
+      [4.94,-.99,.49,char],[2.19,3.3,1.17,belly],[-8.15,4.71,.42,blue]]){
+      const a=at(x-.47*w,s,.01),b=at(x+.61*w,s+w,.05),fold=at(x-.51*w,s+1.06*w,.24*w)
+      ash(tint,paint[tint],[a,fold,b])
+      ash(char,paint[char],[a,b,at(x+.5*w,s-.18*w,.01)])
+    }
+    return {station,smoke:q(.96,-.55,.9),faces,boxes,trail}
+  }
+  const end=endWreck(), threshold=thresholdWreck(216)
+  return {sites:[{station:1352,faces:end.faces,boxes:end.boxes},{station:832,faces,boxes},threshold],
+    trail:trail.concat(end.trail,threshold.trail),boxes:boxes.concat(end.boxes,threshold.boxes)}
 })()
 
 if(typeof module!=='undefined' && module.exports)module.exports=LandingWreck

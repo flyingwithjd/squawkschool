@@ -1,4 +1,4 @@
-import { whenUnlocked } from '../js/gate.js?v=4a901a1e21'
+import { whenUnlocked } from '../js/gate.js?v=02fee700c6'
 
 whenUnlocked(() => {
   document.getElementById('gate-style').remove()
@@ -175,7 +175,7 @@ whenUnlocked(() => {
     const drift = f.x + 4*Landing.groundVelocity(f).x
     if(mode==='ready') {
       const e=f.env
-      cue(e.name,dimensions(e)+' · '+conditions(e),e.cliff?'Two wrecks on the left. The strip ends at a cliff.':'Grab the yoke or select Start approach to fly.')
+      cue(e.name,dimensions(e)+' · '+conditions(e),e.cliff?'Fly over the first wreck. Two more are on the left.':'Grab the yoke or select Start approach to fly.')
     } else if(f.reason) {
       cue('Approach ended',f.reason,'See the landing report for details.')
     } else if(f.contact && f.env.cliff && Landing.wetness(f.s)>.5) {
@@ -434,7 +434,7 @@ whenUnlocked(() => {
       '<p><strong>1 &nbsp; Fly the yoke.</strong> Choose a course to see the cockpit. Grab the yoke or press Start to fly immediately. Pull down to raise the nose, push up to lower it, and move sideways to bank. Release to center the yoke. Bank the other way to level out. The arrow shows wind drift at the airplane. The windsock at Valley, High Mesa and Pine Hollow shows the wind at the runway. With sound on, listen for a rush of air as a gust hits.</p>'+
       '<p><strong>2 &nbsp; Track the centerline.</strong> Watch the runway markings for sideways drift. Make small corrections and level the wings as you line up.</p>'+
       '<p><strong>Pine Hollow.</strong> Descend through low clouds in a dusk storm. A rare lightning hit can end a flight without a grade. Gold wings beneath the compass show your bank in cloud. Watch for a gust from the right as the trees come into view. Gusts ease below the treetops.</p>'+
-      '<p><strong>The Notch.</strong> The wind from the right peaks over the trees and again at the runway. A gap in the left lights marks the first wreck. Line up between its wing and the raised slabs. The pavement is wet up to that wreck, then buckled. A second wreck blocks the left shoulder where the runway breaks away. Hold light back pressure and let the nose settle. Earn a star by stopping on the runway with a passing grade on your own.</p>'+
+      '<p><strong>The Notch.</strong> Expect gusts from the right over the trees and near the runway. Clear the smoking wreck about 215 ft past the threshold. The faded stripe marks the old runway center. Aim just left of it, between the second wreck’s wing and the raised concrete. The pavement is wet up to that wreck, then buckled. A third wreck blocks the left shoulder where the runway breaks away. Hold light back pressure and let the nose settle. Earn a star by stopping on the runway with a passing grade on your own.</p>'+
       '<p><strong>Tree contact.</strong> Branches pull you toward the side that caught them. Keep flying and correct the drift. A trunk strike ends the run.</p>'+
       '<p><strong>Read the PAPI on paved runways.</strong> Look for four lights to the left of the runway on final. Two white and two red mean you’re on the glide path. More white means high. More red means low. The lights fade out of view as you pass the threshold and approach the flare.</p>'+
       '<p><strong>Runway width.</strong> Count the long white stripes at the threshold. A 100 ft runway has eight and a 150 ft runway has twelve. A narrow runway can make you feel higher than you are.</p>'+
@@ -485,9 +485,9 @@ whenUnlocked(() => {
     }
     if(f.fracture || f.wreckHit){
       const hit=f.fracture || f.wreckHit
-      const part=f.fracture?'Right main':wheel[hit.part] || ({wing:'Wing',body:'Fuselage',tail:'Tail'})[hit.part]
-      const obstacle=f.fracture?'raised slab':'wreckage'
-      body+='<p class="fine">'+part+' hit '+obstacle+' · '+distance(hit.s)+' ft down the runway · '+Math.abs(hit.x).toFixed(1)+' ft '+(hit.x<0?'left':'right')+' of center</p>'
+      const part=wheel[hit.part] || ({wing:'Wing',body:'Fuselage',tail:'Tail'})[hit.part]
+      const contact=f.fracture?'Slab strike':part+' hit wreckage'
+      body+='<p class="fine">'+contact+' · '+distance(hit.s)+' ft down the runway · '+Math.abs(hit.x).toFixed(1)+' ft '+(hit.x<0?'left':'right')+' of center</p>'
     }else if(f.departure?.end){
       body+='<p class="fine">Broken runway end · '+distance(f.s)+' ft down the strip · '+distance(Landing.kias(f))+' KIAS</p>'
     }else if(f.departure)body+='<p class="fine">Right edge · '+distance(f.s)+' ft down the strip · '+distance(Landing.kias(f))+' KIAS</p>'

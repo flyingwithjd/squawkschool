@@ -3,7 +3,7 @@
 const Airfield = (() => {
   'use strict'
   const rad = Math.PI / 180
-  const {wind,KNOT}=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
+  const {wind,KNOT,rim,downslope,slabs,slabEdge}=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
 
   // Sample the air at the mast, including local gusts and tree shelter.
   // The pilot may still be in stronger wind above the clearing.
@@ -113,12 +113,30 @@ const Airfield = (() => {
     // Grass strips have flush boundary panels and a paired landing
     // target. At night these are reflectors with no light of their own.
     if(grass){
+      if(cliff){
+        // The original strip ran from -10 to +18. Its paint is offset
+        // from the middle of the surviving strip and ends at the tear.
+        const center=(18-half)/2
+        for(let s=46;s<length-16;s+=72){
+          const chalk=(x,z)=>[center+x,Math.min(s+z,length-14)]
+          const split=13+6*Math.sin(s), wear=.14+.13*Math.cos(s)
+          // Worn ends and a break in the paint, fixed in runway coordinates.
+          marks.push({kind:'oldCenter',points:[chalk(-.58,1.4),chalk(-.14,0),chalk(.1,1.1),
+            chalk(.58,.3),chalk(.58,split),chalk(-.24,split+2),chalk(-.58,split+1)]})
+          if(s+split+5>=length-14)continue
+          marks.push({kind:'oldCenter',points:[chalk(-.58,split+2.1),chalk(.58,split+.6),
+            chalk(.58,30),chalk(.58-wear,31.7),chalk(.58,35),chalk(.58,42),chalk(.1,41.3),
+            chalk(-.58,43),chalk(-.58,31),chalk(-.46,28),chalk(-.58,27)]})
+        }
+      }
       for(const sign of [-1,1]){
+        // The old right-side paint follows the displaced concrete below.
+        if(cliff && sign>0)continue
         const x=sign*(half-1)-1
-        if(!cliff || sign<0)for(let s=0;s<length-50;s+=100)bar('edge',x,s,2,10)
+        for(let s=0;s<length-50;s+=100)bar('edge',x,s,2,10)
         bar('threshold',x,0,2,32)
         if(!cliff)bar('threshold',x,length-32,2,32)
-        else if(sign<0){
+        else {
           // The right end panel went over the cliff. The left one split.
           const s=length-32
           bar('threshold',x,s,2,10)
@@ -210,21 +228,98 @@ const Airfield = (() => {
     })
   }
 
+  // Build the loose concrete once, outside the tire-support and scoring
+  // boundaries. The cockpit, replay and impact solver share its height.
+  const ground=(x,s,lift=0)=>[x,s,downslope(s,x)+lift]
+  let concrete
+  function brokenConcrete(){
+    if(concrete)return concrete
+    concrete=[]
+    for(const slab of slabs){
+      const [start,end,outer]=slab
+      const faces=[]
+      const add=(color,replay,...points)=>faces.push({color,replay,points})
+      // Clip paint and narrow cracks at the tapered ends. A vertex
+      // sampled beyond the slab would draw a spike down the cliff face.
+      const top=(x,s,lift)=>ground(Math.max(rim(s),Math.min(x,slabEdge(slab,s))),s,lift)
+      const cross=s=>{
+        const x=rim(s)
+        const z=Math.min(end,Math.max(start,s+1.7*Math.cos(.74*s)))
+        const far=Math.max(rim(z),slabEdge(slab,z))
+        const inner=Math.min(Math.max(x,slabEdge(slab,s)),x+1.35+.37*Math.cos(s*.82))
+        const v=ground(far,z)
+        return [[x,s,0],ground(inner,s),v,[far,z,v[2]-.68-.24*Math.sin(s)]]
+      }
+      // Vary the size and angle of the exposed ends. A few long slabs
+      // still carry the old edge paint, split at each missing section.
+      const n=Math.ceil((end-start)/8)
+      let last=cross(start)
+      for(let j=1;j<=n;j++){
+        const s=start+(end-start)*j/n+(j===n?0:1.6*Math.sin(start+j*8.1))
+        const next=cross(s)
+        const [a,b,c,d]=last,[e,g,h,k]=next
+        const wave=Math.sin(s*1.81)
+        add('#302b27','#282b32',a,b,g,e)
+        add('#ad9275','#87735f',a,[a[0]+.24,a[1],-.22],e)
+        add(wave>0?'#5e5147':'#403a36','#3b3940',c,d,k,h)
+        add(wave>.4?'#968779':'#82766b',wave>.4?'#596270':'#4a5360',b,c,h,g)
+        if(outer===18 && j<n && (start===0 || j===2)){
+          const z=b[1]+.4
+          add('#dfd6bd','#91a2b4',top(14.78,z),top(15.38,z+.68),
+            top(16.35,z+.22),top(16.35,s),top(15.52,s-.52),top(14.78,s-.12))
+        }
+        if(j<n){
+          const x=(g[0]+h[0])*.5+wave*.6, z=s+wave*1.25
+          const cut=top(x,z), chip=top(x+.31,z-.78), kink=top(x-.21,z-1.42)
+          add('#181818','#121d2a',g,cut,h,chip,top(g[0],s-.15))
+          add('#c3a483','#998570',cut,h,top(x+.45,z+.21))
+          add('#272422','#1d2632',cut,kink,top(x+.41,z-3.2),chip)
+          add('#ac9275','#6d727d',chip,kink,top(x+.55,z-1,.21))
+        }
+        // Chunks sheared off the outside fascia, exposing dark aggregate.
+        const z=(c[1]+h[1])*.5, x=(c[0]+h[0])*.5, y=(c[2]+h[2])*.5
+        const corner=[x-.32,z,y-.23], breakOut=[x+.31,z+.64,y-.81]
+        add('#363133','#1a2531',c,corner,h,breakOut)
+        add('#a28c70','#626774',breakOut,h,k)
+        last=next
+      }
+      concrete.push({start,end,faces})
+    }
+    return concrete.reverse()
+  }
+
   // Remnants of the original two rows. Several posts were torn away
   // with the shoulder. Others have toppled or are still getting power.
   const shelfLights=[]
-  // The last left post (1,350 ft) is buried under the second wreck.
+  // The last left post (1,350 ft) is buried under the wreck at the drop.
   for(let s=0;s<1350;s+=75){
     // Knocked down by the skid and the final slide into the shoulder.
-    const fallen=s===750 || s===825
-    shelfLights.push({s,x:-10.7,state:fallen?'fallen':s===375 || s===900?'dark':'on'})
+    const struck=s===675 || s===750 || s===825
+    shelfLights.push({s,x:-10.7,struck,state:struck||s===75||s===225?'fallen':s===375 || s===900?'dark':'on'})
   }
   for(const [s,state] of [[0,'on'],[88,'fallen'],[225,'dark'],[278,'fault'],
       [378,'fallen'],[513,'fallen'],[625,'fault'],[705,'dark'],[804,'fallen'],
       [924,'fault'],[1100,'fallen'],[1215,'dark']]){
-    shelfLights.push({s,x:9.35,state})
+    shelfLights.push({s,x:17.25,state})
   }
   shelfLights.sort((a,b)=>b.s-a.s)
+  for(const lamp of shelfLights){
+    const {x,s,state,struck}=lamp
+    const fallen=state==='fallen', fault=state==='fault'
+    lamp.base=ground(x,s)
+    lamp.head=s===675 ? ground(x-1.23,s+1.22,.57)
+      : fallen ? ground(x+(struck?1.27:-1.47),s+(struck?1.14:.74),.16)
+      : [x+(fault?-.45:0),s,lamp.base[2]+(fault?1.05:1.65)]
+    if(!struck)continue
+    // A sheared post at the skid crossing, with the lamp housing carried
+    // forward by the sliding airplane. The lens is never powered.
+    const sign=s===825?-1:1
+    lamp.shards=[]
+    for(const [dx,ds,size] of [[.9,1.9,.48],[1.72,2.65,.34],[.43,3.35,.2],[-.58,1.68,.27],[2.2,3.94,.21]]){
+      const l=x+(s===675?-dx:dx), t=s+ds*sign
+      lamp.shards.push([[l-size,t,0],[l+.52*size,t-size,.03],[l,t+.34*size,size*.56],[l+size,t+size,.01]])
+    }
+  }
   function power(light,time,reduced){
     if(light.state==='on')return 1
     if(light.state!=='fault')return 0
@@ -243,6 +338,28 @@ const Airfield = (() => {
     return (elapsed>=0 && elapsed<spark) || (elapsed>=reconnect && elapsed<cutout)?1:0
   }
 
-  return {thresholdCount,markings,papi,signal,shelfLights,power,windsock,tumbleweeds,drawTumbleweed}
+  // Sample the plume in world space so it drifts left with the crosswind
+  // in either view. Flight time alone determines its shape on replay seek.
+  function wreckSmoke(c,[x,s,h],project,time,reduced){
+    const t=reduced?0:time
+    const alpha=c.globalAlpha
+    for(let i=0;i<16;i++){
+      const age=(t*.31+i/16)%1
+      const curl=age*Math.sin(14*age-2*t)
+      const [u,v,k]=project(x-21*age**1.42+1.55*curl,s+1.85*curl,h+21*age)
+      if(k<=0)continue
+      const r=(1.52+age*(5.9+1.3*Math.sin(16*age-3*t)))*k
+      const haze=c.createRadialGradient(u,v,0,u,v,r)
+      haze.addColorStop(0,'#17191e')
+      haze.addColorStop(.46,'#292c32ae')
+      haze.addColorStop(1,'#43474e00')
+      c.globalAlpha=alpha*.75*(1-age*age)*Math.min(1,age*21)
+      c.fillStyle=haze
+      c.fillRect(u-r,v-r,2*r,2*r)
+    }
+    c.globalAlpha=alpha
+  }
+
+  return {thresholdCount,markings,papi,signal,shelfLights,power,brokenConcrete,wreckSmoke,windsock,tumbleweeds,drawTumbleweed}
 })()
 if (typeof module!=='undefined') module.exports = Airfield

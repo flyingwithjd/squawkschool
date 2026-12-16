@@ -12,7 +12,7 @@ const LandingDamage=(()=>{
       return {kind:'breakup',label,side:f.treeHit?.side || Math.sign(f.bank),time:f.time,duration:5.5}
     }
     if(f.departure){
-      const label=f.fracture?'Right main gear collapse':f.departure.end?'Over the broken edge':'Cliff descent'
+      const label=f.fracture?'Right wheel hit raised concrete':f.departure.end?'Over the broken edge':'Cliff descent'
       return {kind:'breakup',label,side:1,time:f.time,duration:7.5}
     }
     if(f.treeHit || f.rockHit || f.wreckHit){
@@ -321,7 +321,7 @@ function prepare(f,p,event,wires,shells,baked){
       }
       // On the steep shelf the nodes already follow the rock face. Lifting
       // wire vertices independently stretches the wheels and wing panels.
-      camera(X,f.departure?Y:Math.max(ground(X,Z),Y),Z,out,i)
+      camera(X,f.departure||f.env.cliff&&dy< -3?Y:Math.max(ground(X,Z),Y),Z,out,i)
     }
   }
   function frame(t,project){
@@ -333,7 +333,7 @@ function prepare(f,p,event,wires,shells,baked){
     dx=shift(0);dy=shift(1);dz=shift(2)
     for(const g of groups){
       const i=g.nodes[0]*3
-      g.hide=pos[i]**2+pos[i+2]**2>64*64
+      g.hide=pos[i]**2+pos[i+1]**2+pos[i+2]**2>solver.VISIBLE_RADIUS**2
     }
     for(const a of geo.all)a.culled=a.g.hide||a.name==='split'&&t<splitAt||a.name==='motor'&&t<exposeAt
     return {...p,s:p.s+dx,h:p.h+dy+surfaceHeight(f.env,p.s)-surfaceHeight(f.env,p.s+dx),x:p.x+dz}
@@ -442,8 +442,13 @@ function prepare(f,p,event,wires,shells,baked){
       for(const m of marks){
         if(m.time>t)break
         if((allSoil||!!m.soil)!==soil)continue
-        if(Number(!!m.tire)!==pen||Math.abs(m.x-dx)>50||Math.abs(m.z-dz)>50)continue
-        camera(m.a-dx,height(m.a,m.b)-dy,m.b-dz,a,0);camera(m.x-dx,height(m.x,m.z)-dy,m.z-dz,b,0)
+        if(Number(!!m.tire)!==pen||Math.abs(m.x-dx)>120||Math.abs(m.z-dz)>120)continue
+        // Stop each line right at its contact point, even while seeking
+        // backward through a segment that spans multiple replay frames.
+        const u=t>=m.end?1:(t-m.time)/(m.end-m.time)
+        const x=m.a+(m.x-m.a)*u,z=m.b+(m.z-m.b)*u
+        camera(m.a-dx,height(m.a,m.b)-dy,m.b-dz,a,0);camera(x-dx,height(x,z)-dy,z-dz,b,0)
+        if(a[2]<=0||b[2]<=0)continue
         c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1])
       }
       // Tire tracks are broad and dark. On soil the mound on either
@@ -574,6 +579,7 @@ function bake(f,pose,event,ready){
     // The solver uses only the wreck's solid bounds, never its painted panels.
     if(env.wreck)env.wreck={boxes:env.wreck.boxes}
     delete env.fractures
+    delete env.seams
     worker.postMessage({f:{...f,env,brushLog:undefined},pose,event})
   }catch{
     clearTimeout(timeout)

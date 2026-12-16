@@ -32,19 +32,25 @@ await diagramTest(async ({p,width})=>{
       const cleanup=LandingReplay.open(f,history,el,event,report=>{
         requestAnimationFrame(()=>{
           const tag=el.querySelector(".flightTag").textContent;
+          const end=Number(slider.max);
+          const fraction=+el.querySelector(".seek .trace rect").getAttribute("x")/1000;
+          const impact=Number(slider.min)+fraction*(end-Number(slider.min));
           cleanup();
-          resolve({tag,peak:report.peakG});
+          resolve({tag,peak:report.peakG,end,impact});
         });
       });
       const slider=el.querySelector(".seek input");
       slider.value=String(Number(slider.max)-.4);
       slider.dispatchEvent(new Event("input"));
     });
-    return {identical,late,load,label:event.label,g:expected.report.peakG,version:document.querySelector('meta[name="build"]').content};
+    return {identical,late,load,label:event.label,g:expected.report.peakG,
+      end:event.time+expected.duration,impact:pose.time,version:document.querySelector('meta[name="build"]').content};
   });
   assert.ok(workers.some(url=>url.endsWith("/impact-worker.js?v="+result.version)),String(width));
   assert.ok(result.identical);
   assert.equal(result.late,0);
   assert.equal(result.load.tag,result.label);
   assert.equal(result.load.peak,result.g);
+  assert.equal(result.load.end,result.end);
+  assert.ok(Math.abs(result.load.impact-result.impact)<1e-6);
 },{widths:"390,1366"});

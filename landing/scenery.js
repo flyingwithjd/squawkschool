@@ -449,29 +449,46 @@
     }
     // Project once per frame. Reuse the visible list for the light pass.
     const visible=[]
-    function pines(lit){
+    function drawPine(t,lighting){
+      const sprite=pineSprite(t.tint,lighting)
+      c.drawImage(sprite,0,sprite.height*t.start,sprite.width,sprite.height*(t.end-t.start),t.x,t.y,t.w,t.h)
+    }
+    function pines(lit,roll){
       // Insert the mast in the same back-to-front pass as the trees.
       let sock=!night && Airfield.windsock(f.env,f.time,reduced.matches)
       if(!lit){
         let count=0
-        const maxU=width*.51+height*.55*Math.abs(Math.sin(f.bank*D))
+        // Bound the rotated windshield about its optical center, then undo
+        // pitch. In a dive the horizon itself can be well above the screen.
+        const cr=Math.abs(Math.cos(roll)),sr=Math.abs(Math.sin(roll))
+        const maxU=width*.5*cr+height*.55*sr+2
+        const slope=(width*.5*sr+height*.55*cr+2)/focal
+        const top=(-slope*cp-sp)/Math.max(.05,cp-slope*sp)
+        const bottom=(slope*cp-sp)/Math.max(.05,cp+slope*sp)
+        const side=maxU/focal/Math.max(.05,cp-slope*Math.abs(sp))
+        const altitude=eye+Landing.surfaceHeight(f.env,f.s)
         for(const t of f.env.trees){
           const ds=t.s-f.s
           if(ds< -180)break
-          const dx=t.x-f.x,z=ds*ca+dx*sa
-          if(z<1 || Math.abs(dx*ca-ds*sa)>z*(maxU/focal+.09)+t.r+14)continue
-          // Distant saplings merge into the taller canopy.
-          if(z>(night?visibility*5.5:4500))continue
-          const [u,v,k,depth]=project(t.x,t.s)
-          if(depth<1 || Math.abs(u)>maxU+t.r*k+20)continue
-          const [top,y,scale]=project(t.x,t.s,t.h)
-          const r=t.r*(scale+k)*.5
-          if(v< -height || y>height || r>width*4)continue
+          const dx=t.x-f.x,z=ds*ca+dx*sa,lateral=dx*ca-ds*sa
+          if(z<1 || z>(night?visibility*5.5:4500) || Math.abs(lateral)>z*side+t.r)continue
+          // Clip the vertical span before projecting. Even if the crown
+          // passes behind the camera, the lower branches can still be seen.
+          const base=altitude-Landing.surfaceHeight(f.env,t.s),tip=base-t.h
+          const high=Math.max(tip,z*top),low=Math.min(base,z*bottom)
+          if(high>=low)continue
+          const depth=z*cp-low*sp,k=focal/depth,scale=focal/(z*cp-high*sp)
+          const r=t.r*(scale+k)*.5,x=lateral*(scale+k)*.5
+          if(Math.abs(x)>maxU+r)continue
           const entry=visible[count] || (visible[count]={})
-          entry.x=(u+top)*.5-r
-          entry.y=y
+          entry.x=x-r
+          entry.y=high*scale/cp
           entry.w=r*2
-          entry.h=v-y
+          entry.h=low*k/cp-entry.y
+          entry.start=(high-tip)/t.h
+          entry.end=(low-tip)/t.h
+          entry.grounded=low===base
+          entry.station=t.s
           entry.depth=depth
           entry.tint=t.tint
           entry.edge=clamp((1260-Math.abs(t.x))/490,0,1)
@@ -485,13 +502,12 @@
           sock=null
         }
         if(t.depth>4500 || !t.edge)continue
-        if(lit && (t.depth>3100 || t.x>focal*.34 || t.x+t.w< -focal*.34))continue
         if(lit)c.globalAlpha=t.edge*transmission(t.depth*1.4)
         else {
           // Aerial perspective follows each tree's range, never the
           // height of a horizontal strip painted across the windshield.
           c.globalAlpha=t.edge*(night?transmission(t.depth*1.22):clamp((4500-t.depth)/3900,0,1)/(1+(t.depth/1900)**2))
-          if(t.w>5){
+          if(t.grounded && t.w>5){
             // Spread the contact shadow across the uneven understory.
             c.fillStyle=night?'#01060c45':'#06171f46'
             for(const r of [.78,.42]){
@@ -501,7 +517,7 @@
             }
           }
         }
-        c.drawImage(pineSprite(t.tint,lit?'beam':night?'dark':'dusk'),t.x,t.y,t.w,t.h)
+        drawPine(t,lit?'beam':night?'dark':'dusk')
       }
       if(sock)windsock(sock)
       c.globalAlpha=1
@@ -636,8 +652,12 @@
         // same breaks in the incline as the descent in the replay.
         const foot=([x,s],d)=>[x+d,s,Landing.downslope(s,x+d)]
         const ledge=p=>foot(p,1.9+1.15*Math.sin(p[1]*.63))
+        // Only the upper breaks can clear the fog from the cockpit.
+        const cuts=[0,1,2,5,6,10]
+        let profile=Landing.cliffSection(edge[0][1])
         for(let j=1;j<edge.length;j++){
           const a=edge[j], b=edge[j-1]
+          const next=Landing.cliffSection(a[1])
           let u=foot(a,0),v=foot(b,0)
           if(a[1]>=L && a[1]-f.s<visibility*4){
             // The return face of the cliff is visible in the fog.
@@ -647,13 +667,15 @@
             poly([u,v,p],p[2]>q[2]?'#62708a8c':'#35456677')
             u=p; v=q
           }
-          for(const depth of [28,48,106,220]){
-            c.globalAlpha=transmission((a[1]-f.s)*.65+depth*1.55)
-            const p=foot(a,depth),q=foot(b,depth)
-            poly([u,v,q,p],depth===48?'#223043':'#101c2b')
-            poly([u,v,p],Math.cos(depth+a[1])>0?'#7891ad12':'#01051140')
+          for(const i of cuts){
+            const [d,y]=next[i], [offset,drop]=profile[i]
+            c.globalAlpha=transmission((a[1]-f.s)*.65+d*1.55)
+            const p=[a[0]+d,a[1],-y],q=[b[0]+offset,b[1],-drop]
+            poly([u,v,q,p],i===1||i===5?'#293951':'#101c2b')
+            poly([u,v,p],Math.cos(d+a[1])>0?'#7891ad12':'#01051140')
             u=p; v=q
           }
+          profile=next
         }
       }
       c.globalAlpha=1
@@ -733,7 +755,10 @@
       }
       if(!dark){
         roughField()
-        for(const {points} of paintLayout)poly(points,'#fffae1')
+        for(const {kind,points} of paintLayout){
+          if(kind==='oldCenter' && points[0][1]<f.s-60)continue
+          poly(points,kind==='oldCenter'?'#fff6d87a':'#fffae1')
+        }
       }
       if(night){
         if(atEnd)c.restore()
@@ -741,8 +766,8 @@
         if(dark)c.globalAlpha=.48
         brokenVerge()
         // Both passes use the road's own fog and headlight masks.
-        if(f.env.wreck && f.s>150)for(const patch of f.env.wreck.trail){
-          if(patch.s>=f.s-12 && patch.s<f.s+visibility*4)poly(patch.points,patch.color)
+        if(f.env.wreck)for(const patch of f.env.wreck.trail){
+          if(patch.s>=f.s-12 && (patch.start??patch.s)<f.s+visibility*4)poly(patch.points,patch.color)
         }
         c.globalAlpha=1
         // In the ground plane, distance is inversely proportional to
@@ -767,6 +792,11 @@
     // Project the same lifted slabs and gaps used by the contact solver.
     // The headlight mask fades them in with the rest of the surface.
     function brokenVerge(){
+      for(const panel of Airfield.brokenConcrete()){
+        if(panel.start>f.s+visibility*3.5)continue
+        if(panel.end<f.s-12)break
+        for(const face of panel.faces)poly(face.points,face.color)
+      }
       for(const face of f.env.fractures){
         if(face.s>f.s+visibility*4)continue
         if(face.s<f.s-30)break
@@ -774,12 +804,48 @@
       }
     }
 
-    // Draw the far wreck first, reusing its panel colors and centroids
-    // on retry. Only the brief overlap in sight lines needs both models.
-    const panelCache=new WeakMap()
+    const blockers=[]
     function wreckage(model){
       const dist=model.station-f.s
       if(dist>570 || dist< -30)return
+      // All panels and the drifting plume lie within 44 ft of their
+      // station. Bound the projected sphere at its nearest depth, so
+      // trees at the sides of the screen don't trigger a mask pass.
+      if(!visible.length || visible.at(-1).station>=model.station)return drawWreck(model,dist)
+      const [u,v,,depth]=project(0,model.station)
+      const radius=44*(focal+Math.hypot(u,v+focal*sp/cp))/Math.max(1,depth-44)+2
+      blockers.length=0
+      for(let i=visible.length-1;i>=0 && visible[i].station<model.station;i--){
+        const t=visible[i]
+        if(t.x<u+radius && t.x+t.w>u-radius && t.y<v+radius && t.y+t.h>v-radius)blockers.push(t)
+      }
+      if(!blockers.length)return drawWreck(model,dist)
+      // Fog reduces tree contrast, but branches are still opaque. Reuse
+      // the finished headlight buffer to remove the exact foreground
+      // silhouettes from this wreck and its smoke, keeping gaps visible.
+      const m=main.getTransform()
+      const x=m.a*u+m.c*v+m.e, y=m.b*u+m.d*v+m.f, r=radius*Math.hypot(m.a,m.b)
+      const left=Math.max(0,Math.floor(x-r)), top=Math.max(0,Math.floor(y-r))
+      const w=Math.min(canvas.width,Math.ceil(x+r))-left, h=Math.min(canvas.height,Math.ceil(y+r))-top
+      if(w<=0 || h<=0)return
+      c=light
+      c.setTransform(1,0,0,1,0,0)
+      c.clearRect(left,top,w,h)
+      c.setTransform(m)
+      drawWreck(model,dist)
+      c.globalCompositeOperation='destination-out'
+      for(const t of blockers)drawPine(t,'dark')
+      c.globalCompositeOperation='source-over'
+      c=main
+      c.save()
+      c.setTransform(1,0,0,1,0,0)
+      c.drawImage(light.canvas,left,top,w,h,left,top,w,h)
+      c.restore()
+    }
+    // Draw the far wreck first, reusing its panel colors and centroids
+    // on retry. Only the brief overlap in sight lines needs both models.
+    const panelCache=new WeakMap()
+    function drawWreck(model,dist){
       let panels=panelCache.get(model)
       if(!panels){
         panels=model.faces.map(({points,color})=>{
@@ -802,28 +868,34 @@
         const color='rgb('+Math.round(a.r*light+68*fog)+','+Math.round(a.g*light+81*fog)+','+Math.round(a.b*light+101*fog)+')'
         poly(a.points,color,color,.42)
       }
+      if(model.smoke && dist>8){
+        c.globalAlpha*=light*clamp((dist-8)/16,0,1)
+        Airfield.wreckSmoke(c,model.smoke,project,f.time,reduced.matches)
+      }
       c.globalAlpha=1
     }
     function damagedLights(){
       for(const lamp of Airfield.shelfLights){
         const {s,x,state}=lamp
-        const [u,v,k,d]=project(x,s)
+        const [u,v,k,d]=project(...lamp.base)
         if(d<2 || d>visibility*7 || Math.abs(u)>reach+40 || v>reach+64)continue
-        const failed=state==='fault'
         const fallen=state==='fallen'
-        const [a,b]=project(x+(fallen?-1.55:failed?-.45:0),s+(fallen?.74:0),fallen?.14:failed?1.05:1.65)
+        const [a,b]=project(...lamp.head)
         const strength=Airfield.power(lamp,f.time,reduced.matches)
         const post=transmission(d)
         c.globalAlpha=post
         line(u,v,a,b,'#141821',Math.max(.6,k*.22))
-        line(u+.04*k,v,a+.04*k,b,'#8e8271',Math.max(.4,k*.07))
+        line(u+.04*k,v,a+.04*k,b,lamp.struck?'#f3c588':'#8e8271',Math.max(.4,k*.07))
         line(a,b,a,b+.29*k,'#101825',Math.max(1.35,k*.46))
         if(fallen){
           // Broken stub, detached lens and two pieces of the old casing.
           line(u,v,u,v-.35*k,'#151d22',Math.max(1,k*.27))
-          poly([[x-.3,s],[x-.52,s-.6],[x-.85,s-.23]],'#9b8069')
-          poly([[x-1.7,s+.41],[x-2.1,s+.64],[x-1.81,s+.9]],'#28201d')
-          circle(a-.27*k,b+.1*k,.11*k,'#b18463')
+          line(u,v-.34*k,u+.14*k,v-.49*k,'#ddad70',Math.max(.9,k*.1))
+          if(lamp.struck){
+            for(const [j,shard] of lamp.shards.entries())poly(shard,j%2?'#f8ddb3':'#a48c69','#27232b',.7)
+            circle(a,b,.32*k,'#342721')
+            circle(a+.09*k,b-.05*k,.18*k,'#d6ad7a')
+          }else circle(a-.27*k,b+.1*k,.11*k,'#b18463')
         }
         if(strength<=0)continue
         const size=clamp(.21*k,1.15,10)
@@ -833,14 +905,14 @@
         glow(a,b,spread*1.85,'#ffd38230','#ffb96e00')
         glow(a,b,spread,'#ffd493a0','#ffb35300')
         circle(a,b,size,'#fff5db')
-        if(post>.12){
+        if(post>.12 && lamp.head[2]>0){
           c.save()
           c.translate(u,v); c.scale(1,.22)
           glow(0,0,k*2.45,'#ffc76539','#ffb77300')
           c.restore()
           // Mirror the lamp below the surface and break its reflection
           // into small glints. Clip glints to the surviving pavement.
-          const reflection=eye/(eye+1.65)
+          const reflection=eye/(eye+lamp.head[2])
           for(let j=-5;j<=5;j++){
             const t=reflection+j*.028
             const xw=f.x+t*(x-f.x), sw=f.s+t*(s-f.s)
@@ -1056,7 +1128,8 @@
       c.setTransform(dpr,0,0,dpr,0,0)
       c.save()
       c.translate(width*.5,height*.456)
-      c.rotate((-f.bank+motion*f.rollRate*.033)*D)
+      const roll=(-f.bank+motion*f.rollRate*.033)*D
+      c.rotate(roll)
       c.translate(0,focal*Math.tan(pitch))
       landscape()
       if(!night)field()
@@ -1066,7 +1139,7 @@
         // Below the deck the treetops are in front of its underside.
         const belowDeck=f.env.cloud && eye<f.env.cloud.base-22
         if(belowDeck)atmosphere(c,f,eye,{focal,ca,sa,cp,sp},reduced.matches)
-        pines(false)
+        pines(false,roll)
         if(night){
           landingLights(dpr)
           if(f.env.wreck)for(const site of f.env.wreck.sites)wreckage(site)

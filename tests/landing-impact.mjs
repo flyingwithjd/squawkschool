@@ -17,13 +17,36 @@ function crash(f) {
   const event = damage.assess(f);
   assert.ok(event, f.reason);
   const pose = {...f, h:f.contact ? f.axle : f.h};
-  const sim = impact.simulate(impact.build(pose, f.lightningHit, f.departure), f, pose, event);
+  const sim = impact.simulate(impact.build(pose, f.lightningHit, f.departure), f, pose);
   const {peakG} = sim.report;
   assert.ok(Number.isFinite(peakG) && peakG > 0);
   assert.ok(!('survival' in sim.report));
   assert.ok(sim.follow.every(Number.isFinite));
+  assert.equal(sim.duration,sim.frames/sim.hz);
+  assert.equal(sim.report.duration,sim.duration);
+  assert.ok(sim.settled && sim.report.settled && sim.duration<=impact.MAX_DURATION);
+  assert.equal(sim.track.length,(sim.frames+1)*sim.P);
+  assert.equal(sim.follow.length,(sim.frames+1)*3);
+  assert.equal(sim.report.bytes,sim.track.buffer.byteLength+sim.follow.buffer.byteLength);
+  // A frozen camera-relative mesh can conceal a cabin sliding at speed.
+  // Check the world translation throughout the final second.
+  const a=sim.follow, anchor=3*(sim.frames-sim.hz);
+  for(let i=anchor+3;i<a.length;i+=3){
+    assert.ok(Math.hypot(a[i]-a[anchor],a[i+1]-a[anchor+1],a[i+2]-a[anchor+2])<.25,
+      "cabin should be at rest for the final second");
+  }
   return sim;
 }
+
+// Keep the ground out of reach throughout the clip to exercise the
+// safety cap. An aircraft still falling must not be reported as settled.
+const high=Landing.initial("final",Landing.practice("easy"));
+Object.assign(high,{s:200,x:0,h:9000,vz:-20});
+const falling=impact.simulate(impact.build(high),high,high);
+assert.equal(falling.duration,impact.MAX_DURATION);
+assert.equal(falling.settled,false);
+assert.equal(falling.marks.length,0,"no skid marks in free fall");
+assert.ok(falling.follow.at(-2)<falling.follow.at(-5));
 
 // Finishing the flight or failing to stay on course alone does not trigger a report.
 for (const course of ["easy", "medium", "hard", "impossible"]) {
@@ -289,6 +312,9 @@ function rollout(s, x, speed, sideSpeed) {
 }
 
 const washout = rollout(130, 4.15, 50, 0);
+// Isolate recovery from the washout. The threshold wreck now blocks
+// this test's rollout immediately after the wheel regains support.
+delete washout.env.wreck;
 let unsupported = 0, recovered = false;
 for (let i = 0; i < 2000 && !washout.ended; i++) {
   Landing.advance(washout, neutral, Landing.dt);
@@ -307,7 +333,18 @@ while (!rolling.ended && rolling.time < 5) {
 }
 assert.ok(rolling.departure && rolling.time - crossing > .25);
 assert.ok(rolling.bank > 3 && rolling.rollRate > 0 && !rolling.wheels.right.down);
-const tumble = crash(rolling);
+// The cabin now catches raised concrete while rolling over the edge,
+// even though this flight never triggered a right-main collapse.
+assert.ok(!rolling.fracture);
+const cabinScrape=crash(rolling);
+assert.ok(cabinScrape.events.some(e=>e.kind==="slab" && e.part==="Cabin"));
+assert.ok(cabinScrape.follow.at(-2)<-60);
+assert.ok(cabinScrape.report.tears.some(name=>/spar|wing root/.test(name)));
+// Isolate the bare cliff for the original long-tumble regression.
+const tumble = crash({...rolling,env:{...rolling.env,slabLips:[]}});
+// This rollout is still tumbling at the old 7.5-second cutoff.
+assert.ok(tumble.duration>7.5);
+assert.ok(tumble.follow.at(-2)<tumble.follow[3*7.5*tumble.hz+1]-5);
 assert.ok(tumble.follow.at(-2) < -100);
 assert.ok(tumble.events.some(e => e.kind === "tear"));
 assert.ok(tumble.events.every(e => e.time > .5), "the lip alone must not tear any fittings");
@@ -319,6 +356,45 @@ for (let i = 0; i < 60 && !airborne.contact && !airborne.ended; i++) {
 }
 assert.ok(airborne.contact && !airborne.contact.first.includes("right"));
 assert.ok(!airborne.ended, "an overhanging tire cannot be the first touchdown");
+
+// The Notch has a dirt shoulder to the left. Compare the same impact
+// on each surface, then slide from pavement onto dirt during the replay.
+function notchSlide(x, sideSpeed = 0) {
+  const f = hardLanding(1170);
+  Object.assign(f, {env:Landing.practice("impossible"), s:320, x, sideSpeed, bank:0, rollRate:0, yaw:0});
+  Object.assign(f.contact, {first:["left", "right"], bank:0});
+  f.axle = Landing.firstHeight(f);
+  return crash(f);
+}
+const centerSlide = notchSlide(0), shoulderSlide = notchSlide(-19), crossingSlide = notchSlide(0, -10);
+assert.equal(centerSlide.report.surface, "concrete");
+// The first rebound lifts all three tires. Once back on the pavement,
+// this 477 ft slide used to exhaust the mark budget after only 142 ft.
+const skidding=t=>centerSlide.marks.some(m=>m.tire && m.time<=t && m.end>t);
+assert.ok(!skidding(.45),"the tire tracks must break during the bounce");
+assert.ok(centerSlide.follow.at(-3)>450);
+for(let n=centerSlide.hz;n<=centerSlide.frames;n++){
+  const speed=(centerSlide.follow[n*3]-centerSlide.follow[n*3-3])*centerSlide.hz;
+  if(speed>1.5)assert.ok(skidding(n/centerSlide.hz),"missing skid at frame "+n);
+}
+assert.ok(centerSlide.marks.every((m,i)=>m.time<m.end && (!i || m.time>=centerSlide.marks[i-1].time)),
+  "marks must remain ordered for seeking");
+assert.equal(shoulderSlide.report.surface, "soil");
+assert.equal(crossingSlide.report.surface, "mixed");
+assert.ok(shoulderSlide.follow.at(-3) < centerSlide.follow.at(-3) * .5, "dirt should arrest the slide sooner");
+assert.ok(!centerSlide.bursts.some(e => e.soil));
+assert.ok(shoulderSlide.bursts.some(e => e.soil), "the shoulder should throw dust");
+assert.ok(crossingSlide.follow.at(-3) < centerSlide.follow.at(-3) * .85);
+assert.ok(crossingSlide.marks.some(m => !m.soil && m.z > -9));
+assert.ok(crossingSlide.marks.some(m => m.soil && m.z < -11));
+assert.ok(crossingSlide.marks.every(m => m.soil ? m.z < -9.9 : m.z > -10.1), "track material follows the contact");
+
+// Initial impact on the runway, followed by a separate fall. There is
+// no departure flag to tell the camera how far the cabin will descend.
+const secondFall = notchSlide(0, 14);
+assert.ok(secondFall.events.some(e=>e.kind==="slab" && e.part==="Right main" && e.time>.1));
+assert.ok(secondFall.follow.at(-2) < -135);
+assert.ok(secondFall.duration > 7.5);
 
 // At The Notch the worst load can happen well after crossing the rim.
 const cliff = hardLanding(60);
