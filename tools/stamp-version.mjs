@@ -4,6 +4,7 @@
 // This writes one build version (a hash of the site's code, ignoring existing stamps, so it only changes when code does)
 // onto every relative module import, dynamic import, the CSS link, the app entry and the import map in index.html.
 // Idempotent: re-running with no code changes leaves every file untouched.
+import {createRequire} from "node:module";
 import fs from "fs"; import path from "path"; import crypto from "crypto";
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith(".js") ? [path.join(d, e.name)] : []));
@@ -30,7 +31,7 @@ const sectionDir = section && path.join(ROOT, section) + path.sep;
 let changed = 0;
 const put = (f, t) => {
   if (sectionDir && !f.startsWith(sectionDir)) return;
-  if (fs.readFileSync(f, "utf8") !== t) { fs.writeFileSync(f, t); changed++; }
+  if (!fs.existsSync(f) || fs.readFileSync(f, "utf8") !== t) { fs.writeFileSync(f, t); changed++; }
 };
 for (const f of files) { let t = strip(fs.readFileSync(f, "utf8"));
   // static:  from "./x.js"  |  import "./x.js"     dynamic:  import(`./${a}.js`)  |  import("./x.js")
@@ -53,8 +54,22 @@ if (fs.existsSync(RHTML)) {
     .replace(/(<meta name="theme-color"[^>]*>\n)/, `$1<meta name="build" content="${V}">\n`);
   put(RHTML, stampMenu(rhtml));
 }
-put(LHTML, strip(fs.readFileSync(LHTML, "utf8"))
+const landing = strip(fs.readFileSync(LHTML, "utf8"))
   .replace(/((?:src|href)="[^"]+?\.(?:css|js))"/g, `$1${Q}"`)
-  .replace(/(<meta name="theme-color"[^>]*>\n)/, `$1<meta name="build" content="${V}">\n`));
+  .replace(/(<meta name="theme-color"[^>]*>\n)/, `$1<meta name="build" content="${V}">\n`);
+put(LHTML, landing);
+// GitHub Pages needs a real index at each shareable course URL. Keep the
+// document in sync with the picker and leave inline SVG references local.
+if (!section || section === "landing") {
+  const {airports} = createRequire(import.meta.url)("../landing/flight.js");
+  const nested = landing.replace(/((?:src|href)=")(?![#/]|\w+:)/g, "$1../")
+    .replace("<head>", "<!-- Generated from landing/index.html by tools/stamp-version.mjs -->\n<head>");
+  for (const {name,label} of Object.values(airports)) {
+    const dir = path.join(ROOT, "landing", label.toLowerCase());
+    fs.mkdirSync(dir, {recursive:true});
+    put(path.join(dir, "index.html"), nested.replace(/<title>.*<\/title>/,
+      `<title>${name} · ${label} · Landing Challenge</title>`));
+  }
+}
 put(LCSS, strip(fs.readFileSync(LCSS, "utf8")).replace(/url\((courses\/[^)]+?\.webp)\)/g, `url($1${Q})`));
 console.log(`build ${V}: ${changed} file(s) updated`);

@@ -53,11 +53,11 @@ await diagramTest(async({p,press})=>{
       return img.decode();
     }));
   });
-  await press(p.getByRole("button",{name:/Valley/}));
+  await press(p.getByRole("link",{name:/Valley/}));
   await p.locator(".sim[data-mode=ready] #control").waitFor();
   await checkHeader(false);
   await press(p.locator("#landing-home"));
-  await press(p.getByRole("button",{name:/Pine Hollow/}));
+  await press(p.getByRole("link",{name:/Pine Hollow/}));
   assert.equal(await p.locator("#phase").textContent(),"Pine Hollow");
   await press(p.locator("#fly"));
   assert.equal(await p.locator(".sim").getAttribute("data-mode"),"fly");
@@ -93,7 +93,7 @@ await diagramTest(async({p,press})=>{
   await press(p.getByRole("button",{name:"Landing Challenge",exact:true}));
   await p.locator("#courses").waitFor();
   await checkHeader(true);
-  await press(p.getByRole("button",{name:/The Notch/}));
+  await press(p.getByRole("link",{name:/The Notch/}));
   await press(p.locator("#control"));
   assert.equal(await p.locator(".sim").getAttribute("data-mode"),"fly");
   await press(p.locator("#restart"));

@@ -1,0 +1,38 @@
+// Run with the local site at BASE and playwright-core on the module path.
+// Take stills with the simulator's own camera, without the HUD or guidance.
+import {createRequire} from "node:module";
+import {writeFileSync} from "node:fs";
+const {chromium}=createRequire(import.meta.url)("playwright-core");
+const browser=await chromium.launch({
+  executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome")
+});
+try {
+  const page=await browser.newPage({deviceScaleFactor:1,reducedMotion:"no-preference"});
+  await page.addInitScript(()=>localStorage.setItem("sqs.access","1"));
+  await page.goto(new URL("landing/",process.env.BASE||"http://127.0.0.1:8765/").href);
+  const images=await page.evaluate(()=>{
+    function capture(id,s,h,pitch,yaw=0){
+      const canvas=document.createElement("canvas");
+      canvas.style="display:block;width:1120px;height:560px";
+      document.body.append(canvas);
+      const env=Landing.practice(id);
+      const flight=Landing.initial("final",env);
+      Object.assign(flight,{s,h,pitch,yaw,time:17});
+      // Pick a repeatable lightning flash for Pine Hollow.
+      if(env.storm)env.storm=[{time:flight.time-.066,bearing:.085,seed:18,delay:1}];
+      window.airport(canvas)(flight,false);
+      if(canvas.width!==1120 || canvas.height!==560)throw Error("Unable to render "+id);
+      canvas.remove();
+      return canvas.toDataURL("image/webp",.86).split(",")[1];
+    }
+    return {
+      "valley":capture("easy",-369,55,-.55,-.6),
+      "high-mesa":capture("medium",-432,58,-.2,.35),
+      "pine-hollow":capture("hard",196,17,-.65),
+      "notch":capture("impossible",706,3,-1.35,-.9)
+    };
+  });
+  for(const [name,bytes] of Object.entries(images)){
+    writeFileSync(new URL("../landing/courses/"+name+".webp",import.meta.url),Buffer.from(bytes,"base64"));
+  }
+} finally { await browser.close(); }

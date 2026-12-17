@@ -1,4 +1,4 @@
-import { whenUnlocked } from '../js/gate.js?v=7d5d05d4bc'
+import { whenUnlocked } from '../js/gate.js?v=f4b4ce1520'
 
 whenUnlocked(() => {
   document.getElementById('gate-style').remove()
@@ -7,25 +7,41 @@ whenUnlocked(() => {
   const sim = document.querySelector('.sim'), scene = airport($('view'))
   const signed = value => value < 0 ? '−' + Math.abs(value) : value > 0 ? '+' + value : '0'
   const courses=$('courses')
-  const requested=new URLSearchParams(location.search).get('field')
-  let course=Object.hasOwn(Landing.airports,requested)?requested:null
+  // Resolve against the module so links work from the picker and each course.
+  const hub=new URL('./',import.meta.url)
+  const fields=Object.entries(Landing.airports)
+  const route=id=>new URL(Landing.airports[id].label.toLowerCase()+'/',hub)
+  function readCourse(){
+    const url=new URL(location.href)
+    const legacy=url.searchParams.get('field')
+    const path=url.pathname.replace(/index\.html$/,'')
+    const id=fields.find(([key])=>route(key).pathname===path)?.[0]
+      ?? (Object.hasOwn(Landing.airports,legacy)?legacy:null)
+    if(legacy!==null || url.pathname!==path){
+      url.searchParams.delete('field')
+      url.pathname=id?route(id).pathname:hub.pathname
+      window.history.replaceState(window.history.state,'',url)
+    }
+    return id
+  }
+  let course=readCourse()
   let picking=!course
   const conditions=e=>e.night?'Dense fog':e.grass?'Thunderstorms':e.mesa?'Day · Paved':'Sunset · Paved'
   const dimensions=e=>e.length.toLocaleString('en-US')+' × '+e.width+' ft'
-  for(const [id,field] of Object.entries(Landing.airports)){
-    const card=document.createElement('button')
-    card.type='button'
+  for(const [id,field] of fields){
+    const card=document.createElement('a')
+    card.href=route(id)
     card.className='course-card'
     card.dataset.field=id
     card.innerHTML=`<span class="course-image"></span>
       <span class="course-info"><strong>${field.name}</strong><span class="difficulty">${field.label}</span>
       <span class="course-details">${conditions(field)}<span>${dimensions(field)}</span></span></span>
       <svg class="enter" aria-hidden="true"><use href="#arrow"/></svg>`
-    card.onclick=()=>{
-      course=id
-      picking=false
-      reset()
-      $('fly').focus({preventScroll:true})
+    card.onclick=event=>{
+      if(event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return
+      event.preventDefault()
+      window.history.pushState({fromPicker:true},'',card.href)
+      showCourse(id)
     }
     courses.append(card)
   }
@@ -50,7 +66,25 @@ whenUnlocked(() => {
     if(game==='challenge' && !challenge)nextField()
     reset()
   }
-  $('landing-home').onclick=()=>choose('practice')
+  function showCourse(id){
+    const previous=course
+    course=id
+    game='practice'
+    picking=!course
+    reset()
+    const focus=course?$('fly'):courses.querySelector('[data-field="'+previous+'"]')
+    focus?.focus({preventScroll:true})
+  }
+  window.addEventListener('popstate',()=>{
+    const id=readCourse()
+    if(id!==course)showCourse(id)
+  })
+  $('landing-home').onclick=()=>{
+    if(!course)return choose('practice')
+    if(window.history.state?.fromPicker)return window.history.back()
+    window.history.replaceState(null,'',hub)
+    showCourse(null)
+  }
   for(const b of choices)b.onclick=()=>choose(b.dataset.choice)
   $('shuffle').onclick=()=>{ nextField(); reset() }
   const dailyBest=n=>n?'Daily best · '+Landing.scoreLetter(n)+' · '+n+' / 1,000':'Daily best · 0 / 1,000'
@@ -360,6 +394,7 @@ whenUnlocked(() => {
     if(kind==='ready') {
       assisted=false
       const env=game==='daily'?Landing.daily():game==='challenge'?challenge:Landing.practice(course || 'easy')
+      document.title=course?env.name+' · '+env.label+' · Landing Challenge':'Landing Challenge · Cessna 172S'
       f=initial('final',env)
       history=[]
       LandingReplay.record(history,f)
