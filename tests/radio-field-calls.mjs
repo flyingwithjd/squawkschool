@@ -205,7 +205,7 @@ async function checkCockpit(base) {
     page.on("pageerror", e => pageErrors.push(e.message));
     page.setDefaultTimeout(6000);
     await replayTranscripts(page);
-    await page.route("**/radio/audio/*.mp3", route => route.abort());
+    await page.route("**/radio/audio/**/*.mp3", route => route.abort());
     await page.addInitScript(() => {
       // Seed zero draws 3,000 ft on the first Liberty Tower check-in.
       Math.random = () => 0;

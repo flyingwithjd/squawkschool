@@ -1,4 +1,5 @@
-import {voiceParts,composeVoice,hasVoice,spokenRadio} from "./voice-pack.js?v=b9f3e3ccab";
+import {prepareTransmission} from "./recordings.js?v=4479f7a4b6";
+import {hasVoice,spokenRadio} from "./voice-pack.js?v=4479f7a4b6";
 // VHF Radio Audio Engine for Squawk School Radio Trainer (v2 — Natural Multi-Voice).
 // Ranks browser voices to prefer Neural / Natural / Premium / Enhanced / Google / Apple Siri voices
 // and filters out robotic/novelty legacy voices. Spreads distinct voices across ATIS, Ground, Tower,
@@ -418,11 +419,10 @@ export function createRadioAudio() {
     const prof = ROLE_PROFILES[role] || ROLE_PROFILES.ground;
 
     // Each route can fall back once. Never bounce between two failed routes.
-    const clip=!muted && audioUrl!==false && voiceParts(text,role,pilotVoice,controllerVoice);
-    const options={volume,speed,clean,realism,transmitter,onStart,onEnd,onNoVoice};
-    if (clip) {
+    if (!muted && audioUrl!==false) {
+      const options={text,role,pilotVoice,controllerVoice,volume,speed,clean,realism,transmitter,onStart,onEnd,onNoVoice};
       const fallback=()=>speak({volume,speed,clean,text,role,realism,transmitter,audioUrl:false,onStart,onEnd,onNoVoice});
-      return playNatural(clip,prof,options,fallback);
+      return playNatural(prof,options,fallback);
     }
 
     return new Promise((resolve) => {
@@ -509,7 +509,7 @@ export function createRadioAudio() {
     });
   }
 
-  function playNatural(clip,prof,options,fallback) {
+  function playNatural(prof,options,fallback) {
     const c=ensureCtx();
     if (!c) return fallback();
     const {volume,speed,clean,realism,transmitter,onStart,onEnd,onNoVoice}=options;
@@ -544,7 +544,7 @@ export function createRadioAudio() {
       // Multi-part transmissions can take longer than the one-clip preview
       // on a cold connection. Cancel still aborts every in-flight fetch.
       activeTimer=setTimeout(fail,9000);
-      Promise.all([composeVoice(c,clip,abort.signal),waitForOutput(c,abort.signal)])
+      Promise.all([prepareTransmission(c,options,abort.signal),waitForOutput(c,abort.signal)])
         .then(async ([buf])=>{
           if(done)return;
           if(mobileOutput && !clean)buf=await mobileRadioBuffer(buf);

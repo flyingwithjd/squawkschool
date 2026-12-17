@@ -12,7 +12,7 @@ const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (pr
 const ctx = await b.newContext({ viewport: { width: dev.w, height: dev.h }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
 const pg = await ctx.newPage();
 // Exercise fallback TTS. The companion v7 suite plays the recorded clips.
-await pg.route("**/radio/audio/*.mp3",route=>route.fulfill({status:200,body:"",contentType:"audio/mpeg"}));
+await pg.route("**/radio/audio/**/*.mp3",route=>route.fulfill({status:200,body:"",contentType:"audio/mpeg"}));
 await pg.addInitScript(() => {
   localStorage.setItem("sqs.access", "1");
   localStorage.setItem("sqs.radio.v1", JSON.stringify({ tail: "N172SP", type: "Skyhawk", realism: "guided", inputMode: "type", voice: "auto", missions: { "keul-dep": { done: true, bestScore: 90 } } }));

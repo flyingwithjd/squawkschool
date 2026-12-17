@@ -8,13 +8,14 @@ export const controllers = Object.freeze({
   am_puck:"Puck", am_onyx:"Onyx"
 });
 
-const positions = ["tower","ground","approach","departure"];
+export const TOWER_VOICE = "marius";
+const positions = ["ground","approach","departure"];
 
-// Reserve saved assignments first. If the student changed their own voice
-// while away, only the conflicting controller needs a new assignment.
+// Older saves may put Marius on another frequency. Reserve Tower first
+// and restore every compatible assignment before filling any vacancies.
 export function assignControllers(pilotVoice,saved) {
-  const available=Object.keys(controllers).filter(id=>id!==pilotVoice);
-  const roster={};
+  const available=Object.keys(controllers).filter(id=>id!==pilotVoice && id!==TOWER_VOICE);
+  const roster={tower:TOWER_VOICE};
   for(const role of positions) {
     const index=available.indexOf(saved?.[role]);
     if(index!==-1)roster[role]=available.splice(index,1)[0];

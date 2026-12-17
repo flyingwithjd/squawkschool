@@ -10,7 +10,7 @@ try {
  p.on("pageerror",e=>errors.push(e));
  await replayTranscripts(p);
  // Exercise the mocked device voice without waiting for real recordings.
- await p.route("**/radio/audio/*.mp3",r=>r.abort());
+ await p.route("**/radio/audio/**/*.mp3",r=>r.abort());
  await p.addInitScript(()=>{
    localStorage.setItem("sqs.access","1");
    const tower=location.search.includes("radio-continue");

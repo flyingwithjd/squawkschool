@@ -16,7 +16,7 @@ try {
     p.on("pageerror",e=>{errors.push(e);console.error(e)});
     await replayTranscripts(p);
     // Exercise the mocked device voice without waiting for real recordings.
-    await p.route("**/radio/audio/*.mp3",r=>r.abort());
+    await p.route("**/radio/audio/**/*.mp3",r=>r.abort());
     await p.addInitScript(({mode,history})=>{
       localStorage.setItem("sqs.access","1");
       localStorage.setItem("sqs.radio.v1",JSON.stringify({situationHistory:history,level:"easy",mode,realism:mode==="learn"?"guided":"real",tail:"N576Y",inputMode:"ptt",light:true}));

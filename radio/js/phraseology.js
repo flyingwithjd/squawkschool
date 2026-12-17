@@ -1,6 +1,6 @@
-import {speakRunway,speakFreq,spellString} from "./callsign.js?v=b9f3e3ccab";
+import {speakRunway,speakFreq,spellString} from "./callsign.js?v=4479f7a4b6";
 
-import {altitudeWords} from "./altitude-coach.js?v=b9f3e3ccab";
+import {altitudeWords} from "./altitude-coach.js?v=4479f7a4b6";
 export {altitudeWords};
 
 // Keep altitude groups distinct from runway digits, frequencies and tail numbers.

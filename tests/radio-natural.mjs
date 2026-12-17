@@ -2,12 +2,17 @@ import {createRequire} from "module";
 import assert from "node:assert/strict";
 const {chromium}=createRequire(import.meta.url)("playwright-core");
 const b=await chromium.launch({executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),args:["--enable-unsafe-swiftshader"]});
-import {controllers} from "../radio/js/controller-voices.js";
 import {clipsByText} from "../radio/data/natural.js";
 import {pilotVoices,voiceParts} from "../radio/js/voice-pack.js";
 import {phrases} from "../radio/data/phrases.js";
 import {questions} from "../radio/js/drills.js";
-import {existsSync} from "node:fs";
+import {existsSync,readFileSync} from "node:fs";
+import {recordings} from "../radio/data/recordings.js";
+import {recordedLine,prepareBank} from "../radio/js/recordings.js";
+function expected(text,name,role){
+  const bank=JSON.parse(readFileSync(new URL("../radio/audio/"+recordings[name]+".json",import.meta.url)));
+  return recordedLine(prepareBank(name,bank),text,role);
+}
 const base=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/";
 for(const q of questions) assert.ok(clipsByText[q.text],q.text);
 for(const id of Object.values(clipsByText))assert.ok(existsSync(new URL("../radio/audio/"+id+".mp3",import.meta.url)),id);
@@ -31,25 +36,21 @@ try {
   });
   await p.goto(base);
   await p.click("#audio-open");
-  const previewed=new Set();
-  const total=Object.keys(controllers).length;
+  const total=2; // The Tower preview should stay on Marius across replays.
   for(let i=0;i<total;i++){
     clips.length=0;
     await p.click("#natural-test");
     await p.waitForFunction(n=>window.started===n,i+1);
-    const name=(await p.innerText("#controller-name")).split(" · ")[1];
-    const voice=Object.keys(controllers).find(id=>controllers[id]===name);
-    assert.ok(voice,name);
-    const call=voiceParts("Skyhawk eight three one Foxtrot Whiskey","tower",undefined,voice);
-    assert.ok(call?.length && call.every(id=>clips.some(u=>u.endsWith("/"+id+".mp3"))),voice);
-    previewed.add(voice);
+    assert.equal(await p.innerText("#controller-name"),"Tower · Marius");
+    const call=expected("Skyhawk eight three one Foxtrot Whiskey, turn right base now, Runway three two, cleared to land.","tower","tower");
+    assert.ok(call?.some(id=>id.startsWith("takes/mt")));
+    assert.ok(call.every(id=>clips.some(u=>u.endsWith("/"+id+".mp3"))));
     await p.click("#natural-test");
   }
-  assert.equal(previewed.size,14);
   assert.equal(await p.locator("#natural").count(),0);
   const sel=p.locator("#rd-voice-sel");
   assert.equal(await sel.inputValue(),"pilot");
-  const towerExample="Skyhawk five seven six Yankee, traffic on a two mile final. Report in sight.";
+  const towerExample="Skyhawk five seven six Yankee, turn right base now, Runway three two, cleared to land.";
   for(const [i,id] of Object.keys(pilotVoices).entries()){
     assert.deepEqual(Object.keys(phrases[id]),Object.keys(phrases.pilot));
     assert.deepEqual(voiceParts(towerExample,"tower",id),voiceParts(towerExample,"tower"));
@@ -57,7 +58,8 @@ try {
     await sel.selectOption(id);
     await p.click("#rd-voice-test");
     await p.waitForFunction(n=>window.started===n,total+i+1);
-    assert.ok(clips.some(u=>u.endsWith("/"+phrases[id]["right downwind"]+".mp3")),id);
+    const line=expected("Twin Star traffic, Skyhawk eight three one Foxtrot Whiskey, right downwind runway three zero, Twin Star.",id,"pilot");
+    assert.ok(line?.length && line.every(file=>clips.some(u=>u.endsWith("/"+file+".mp3"))),id);
     await p.click("#rd-voice-test");
   }
   await p.reload();
@@ -87,7 +89,7 @@ try {
   await p.click("[data-situation=radio-base]");
   await p.waitForSelector("#fs-exit");
   const {tower}=await p.evaluate(()=>window.__rd.state.controllers);
-  assert.notEqual(tower,"am_onyx");
+  assert.equal(tower,"marius");
   await p.waitForFunction(()=>window.started===1);
   const assertTower=()=>{
     assert.ok(clips.length);

@@ -38,7 +38,7 @@ export function radioAircraft({model,type}){
     || RADIO_AIRCRAFT.find(a=>a.names.includes(type)) || RADIO_AIRCRAFT[0];
 }
 
-const RANDOM_TAILS = [
+export const RANDOM_TAILS = [
   "N172SP", "N738KT", "N5241G", "N914CA", "N6082E", "N247JR",
   "N831FW", "N495SL", "N316MF", "N758AV", "N642BD", "N198TX",
   "N530WP", "N804CR", "N219LH", "N472DK", "N935PA", "N681VR",

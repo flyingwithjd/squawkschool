@@ -1,11 +1,11 @@
-import {controllerClip} from "./controller-voices.js?v=b9f3e3ccab";
-import {marius} from "../data/marius.js?v=b9f3e3ccab";
-import {spellString,speakFreq} from "./callsign.js?v=b9f3e3ccab";
-import {spokenExample,altitudeWords} from "./phraseology.js?v=b9f3e3ccab";
-import {phrases} from "../data/phrases.js?v=b9f3e3ccab";
-import {clipsByText} from "../data/natural.js?v=b9f3e3ccab";
-import {weatherVoice} from "../data/weather-voice.js?v=b9f3e3ccab";
-import {trafficBanks,visitors} from "../data/traffic.js?v=b9f3e3ccab";
+import {controllerClip} from "./controller-voices.js?v=4479f7a4b6";
+import {marius} from "../data/marius.js?v=4479f7a4b6";
+import {spellString,speakFreq} from "./callsign.js?v=4479f7a4b6";
+import {spokenExample,altitudeWords} from "./phraseology.js?v=4479f7a4b6";
+import {phrases} from "../data/phrases.js?v=4479f7a4b6";
+import {clipsByText} from "../data/natural.js?v=4479f7a4b6";
+import {weatherVoice} from "../data/weather-voice.js?v=4479f7a4b6";
+import {trafficBanks,visitors} from "../data/traffic.js?v=4479f7a4b6";
 
 export const pilotVoices = Object.freeze({
   pilot: "Heart", am_eric: "Eric", af_bella: "Bella", am_onyx: "Onyx"
@@ -59,13 +59,13 @@ export function voiceParts(text,role,pilotVoice,controllerVoice) {
   return matchLine(phrases[voice],clean);
 }
 
-function matchLine(bank,clean){
+export function matchLine(bank,clean,maxWords=16){
   if(Object.hasOwn(bank,clean))return [bank[clean]];
   const words=clean.split(" ");
   const paths=Array(words.length+1);
   paths[words.length]=[];
   for(let i=words.length-1;i>=0;i--) {
-    for(let j=Math.min(i+16,words.length);j>i;j--) {
+    for(let j=Math.min(i+maxWords,words.length);j>i;j--) {
       if(!paths[j])continue;
       const part=words.slice(i,j).join(" ");
       if(Object.hasOwn(bank,part) && (!paths[i] || paths[i].length>paths[j].length+1)){

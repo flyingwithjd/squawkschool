@@ -1,6 +1,38 @@
 # Radio voice pack
 
-Each flight draws distinct voices for Tower, Ground, Approach and Departure from the 14 presets in [controller-voices.js](../js/controller-voices.js). The roster excludes the selected student preset. Replays, restarts and resumed flights keep their assignments. See [voice credits](credits.txt) for source and attribution details.
+## Full transmissions
+
+The local trainer uses a stable synthetic cast. Tower uses Marius and Ground uses Javert, both from Pocket TTS. Approach, Departure and traffic use Kyutai TTS with donated voice presets 3973, Greggy, Hannah, oldNerd2 and Allen respectively. See [voice credits](credits.txt). Check the separate permissions for legacy speakers before commercial distribution.
+
+The browser fetches one small index per active role, then requests the matching MP3. An exact transmission wins. With a different student ID the trainer can join an address to a whole instruction in the same voice. Student examples can have the callsign in the middle or at the end. Weather uses four AWOS or five ATIS sections because the observation changes on each flight. Only complete matches play. A missing index, unavailable clip or uncatalogued sentence falls back to the original recordings, then to device speech. The microphone and recognition model are independent of this library.
+
+Generate the script inventory from the current missions, encounters, drills, previews and weather. Render on a workstation with FFmpeg, NumPy and the matching local model. Use Pocket TTS 4.0.1 with the non-cloning checkpoint in one environment and kokoro-onnx with model.onnx and voices.bin in another.
+
+```sh
+mkdir -p "$WORK/takes"
+node tools/radio-recordings.mjs > "$WORK/jobs.json"
+for voice in marius javert; do
+  "$POCKET_PY" tools/render-radio-recordings.py "$WORK/jobs.json" "$WORK/takes" --voice "$voice"
+done
+for voice in pilot af_bella am_eric am_onyx atis awos; do
+  "$KOKORO_PY" tools/render-radio-recordings.py "$WORK/jobs.json" "$WORK/takes" --voice "$voice" --kokoro "$KOKORO_DIR"
+done
+```
+
+Use the separate offline Kyutai MLX rendering kit for the five other voices. Place its MP3s in the same scratch directory by job ID. The packager refuses to publish an incomplete index. It reduces long pauses, adjusts outlier speaking rates and peaks, hashes the final MP3 bytes and writes the per-role indexes plus the module in radio/data. Keep the job file, model revisions and raw renders outside the site. Rerenders reuse existing scratch files. Use a fresh directory if changing a model or recipe.
+
+```sh
+python3 tools/verify-radio-recordings.py "$WORK/jobs.json" "$WORK/takes"
+python3 tools/package-radio-recordings.py "$WORK/jobs.json" "$WORK/takes"
+node tests/radio-recordings.mjs
+node tests/radio-recording-fallback.mjs
+node tests/radio-natural.mjs
+node tests/radio-playback.mjs
+```
+
+## Original phrase pack and weather
+
+The fallback roster reserves Marius for Tower. Other controllers use distinct backup presets from [controller-voices.js](../js/controller-voices.js). Replays, restarts and resumed flights keep their compatible assignments.
 
 All controllers share the phrase inventory in tools/radio-marius.mjs. Marius uses the original recording IDs. Every other clip uses the prefix `c1-<preset>-` and the same phrase ID. Change the prefix in the renderer and the client if the recording recipe changes. The browser fetches only the parts of the current call. Unavailable lines fall back to device speech.
 
@@ -30,7 +62,7 @@ node tests/radio-controllers.mjs
 
 Pilot voices, other traffic and backup recordings were generated locally with [Kokoro-82M v1.0](https://huggingface.co/hexgrad/Kokoro-82M) using kokoro-onnx. Students can choose Heart (af_heart), Eric (am_eric), Bella (af_bella) or Onyx (am_onyx) for their examples and accepted typed transmissions. No audio from students or instructional videos is included. The trainer streams only the pieces it needs. The model weights are not shipped.
 
-Each listening round draws a controller for the ATC calls. The 49 listening questions and the standby cue also have fixed recordings for narration, traffic and fallback. The other files are reusable phrases, keyed by speaker and spoken words. Edit the inventory in tools/radio-phrases.mjs. With Node, Python, kokoro-onnx, numpy, FFmpeg and a local model directory containing model.onnx and voices.bin, run from the repository root
+Listening drills use the same Tower voice. The 49 listening questions and the standby cue also have fixed recordings for narration, traffic and fallback. The other files are reusable phrases, keyed by speaker and spoken words. Edit the inventory in tools/radio-phrases.mjs. With Node, Python, kokoro-onnx, numpy, FFmpeg and a local model directory containing model.onnx and voices.bin, run from the repository root
 
 ```sh
 node tools/radio-phrases.mjs > /tmp/voice-jobs.json

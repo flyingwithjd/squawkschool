@@ -116,7 +116,8 @@ async function check(device){
     assert.ok(await p.isVisible("#hear-example"));
     await p.tap("#hear-example");
     await expectVoice(1);
-    assert.ok(clips.length>1,"Example should assemble multiple MP3s");
+    assert.equal(clips.length,1,"The default pilot example should use one take");
+    assert.match(clips[0],/\/audio\/takes\/rt[0-9a-f]+\.mp3$/);
     await p.tap("#hear-example");
     await p.dispatchEvent("#fs-ptt-btn","pointerdown",{buttons:1,pointerId:1});
     assert.equal(await p.evaluate(()=>navigator.audioSession.type),"auto");

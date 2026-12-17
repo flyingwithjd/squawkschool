@@ -16,7 +16,7 @@ try {
   const errors=[];
   p.on("pageerror",e=>{errors.push(e);console.error(e)});
   p.setDefaultTimeout(9000);
-  await p.route("**/radio/audio/*.mp3",r=>r.abort());
+  await p.route("**/radio/audio/**/*.mp3",r=>r.abort());
   await p.addInitScript(history=>{
     localStorage.setItem("sqs.access","1");
     const test=location.hash.slice(1);

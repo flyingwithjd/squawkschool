@@ -17,7 +17,7 @@ for(const {names:prefixes} of RADIO_AIRCRAFT){
     for(const tail of ["N172SP","N576Y","N831FW","N409GG"]){
       const callsign=buildCallsign(tail,prefix);
       for(const id of Object.keys(controllers)){
-        const ids=voiceParts(callsign.fullTts+", traffic on a two mile final. Report in sight.","tower",null,id);
+        const ids=voiceParts(callsign.fullTts+", turn right base now, Runway three two, cleared to land.","tower",null,id);
         assert.ok(ids?.length,callsign.fullTts);
         ids.forEach(clip=>names.add(clip));
       }

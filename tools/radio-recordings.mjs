@@ -1,0 +1,90 @@
+// Build this offline. Only finished MP3s and an exact text index reach the browser.
+import {createHash} from "node:crypto";
+import {recordingKey as keyOf} from "../radio/js/recordings.js";
+import {transmissions} from "./radio-transmissions.mjs";
+import {weatherCalls} from "./radio-weather-calls.mjs";
+import {buildCallsign,RANDOM_TAILS,DIGITS_TTS,PHONETIC,AIRCRAFT_TYPES} from "../radio/js/callsign.js";
+import {spokenRadio,voiceParts} from "../radio/js/voice-pack.js";
+import {marius} from "../radio/data/marius.js";
+
+const ids=new Map(), keys=new Set();
+// Include the aircraft type so a similar tail ending in "two Sierra
+// Papa" stays a different aircraft in the identification drill.
+const sample=buildCallsign();
+const own=new RegExp("\\b(?:"+sample.fullTts+"|"+sample.abbrevTts+")\\b","i");
+const retakes=new Map([
+  ["runway three two cleared for takeoff",14],
+  ["runway three two cleared to land",14],
+  ["cherokee is clear turn right base now runway two eight right cleared to land",14],
+  ["mooney is clear runway two eight right cleared to land",14],
+  ["fly runway heading runway two eight left cleared for takeoff",21],
+  ["runway one three left cleared to land hold short of runway two two center traffic a jet departing runway two two center",21]
+]);
+function record(voice,role,words){
+  const key=keyOf(words);
+  if(!key || keys.has(voice+"|"+key))return;
+  const text=words.trim().replace(/^[,. ]+/,"").replace(/\b(fbo|ifr|vfr|atc)\b/ig,m=>m.toUpperCase().split("").join(" ")).replace(/\balfa\b/ig,"Alpha");
+  if(!text || /[0-9]/.test(text))throw Error("Unexpanded digits in "+text);
+  const seed=retakes.get(key)??7;
+  const hash=createHash("sha256").update(["radio-1",voice,role,text,seed].join("|")).digest("hex").slice(0,14);
+  const id=(voice==="marius"?"mt":"rt")+hash;
+  if(ids.has(id))throw Error("ID collision");
+  keys.add(voice+"|"+key);
+  ids.set(id,{id,voice,role,key,text,seed});
+}
+const lines=transmissions();
+for(const {role,text} of lines){
+  if(role!=="tower")continue;
+  const words=spokenRadio(text,role);
+  const legacy=voiceParts(text,role);
+  if(legacy?.length!==1)record("marius",role,words);
+  // Keep the instruction intact for every other student ID.
+  if(own.test(words)){
+    const body=words.replace(own,"").replace(/^[,. ]+/,"");
+    if(!Object.hasOwn(marius,keyOf(body)))record("marius",role,body);
+  }
+}
+for(const tail of RANDOM_TAILS){
+  const address=buildCallsign(tail);
+  for(const words of [address.fullTts,address.abbrevTts]){
+    if(!Object.hasOwn(marius,keyOf(words)))record("marius","tower",words+",");
+  }
+}
+const stations={ground:"javert", approach:"3973", departure:"Greggy"};
+for (const [role,voice] of Object.entries(stations)) {
+  for(const line of lines.filter(line=>line.role===role)){
+    const words=spokenRadio(line.text,role);
+    record(voice,role,words);
+    if(own.test(words))record(voice,role,words.replace(own,""));
+  }
+  for(const tail of RANDOM_TAILS){
+    const address=buildCallsign(tail);
+    for(const words of [address.fullTts,address.abbrevTts])record(voice,role,words+",");
+  }
+  for(const word of [...DIGITS_TTS,...Object.values(PHONETIC),...AIRCRAFT_TYPES.map(t=>t.id)])record(voice,role,word+",");
+}
+// The student's own preset is selectable. Preserve all four choices and use
+// the same speaker on either side of a custom ID.
+for(const voice of ["pilot","af_bella","am_onyx","am_eric"]){
+  for(const tail of RANDOM_TAILS){
+    const address=buildCallsign(tail);
+    for(const words of [address.fullTts,address.abbrevTts])record(voice,"pilot",words+",");
+  }
+  for(const {role,text} of lines)if(role==="pilot"){
+    const words=spokenRadio(text,role);
+    record(voice,role,words);
+    for(const part of words.split(own)){
+      if(!keyOf(part) || keyOf(part).split(" ").length<3 || voiceParts(part,role,voice)?.length===1)continue;
+      record(voice,role,part);
+    }
+  }
+}
+for(const {role,text} of weatherCalls()) {
+  const words=spokenRadio(text,role);
+  if(voiceParts(words,role)?.length!==1)record(role,role,words);
+}
+const traffic={traffic1:"Hannah",traffic2:"oldNerd2",traffic3:"Allen"};
+for(const {role,text} of lines){
+  if(traffic[role] && voiceParts(text,role)?.length!==1)record(traffic[role],role,spokenRadio(text,role));
+}
+console.log(JSON.stringify([...ids.values()]));

@@ -115,7 +115,7 @@ try {
       await start(v.locator(".call-next"));
     }
     if(useAudio){
-      await p.route("**/radio/audio/*.mp3",route=>route.abort());
+      await p.route("**/radio/audio/**/*.mp3",route=>route.abort());
       await start(btn("Hear call"));
       await v.locator(".listen-status").getByText(/unavailable/i).waitFor();
       await start(v.locator(".call-location").first());

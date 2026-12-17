@@ -1,4 +1,4 @@
-import {repairPilotSpeech} from "./radio-lexicon.js?v=b9f3e3ccab";
+import {repairPilotSpeech} from "./radio-lexicon.js?v=4479f7a4b6";
 
 // P8 keeps the verified P7 acoustic model and adds a small phrase model.
 // The worker receives the waveform, never the lesson or the expected answer.

@@ -1,0 +1,99 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {createHash} from "node:crypto";
+import {transmissions} from "../tools/radio-transmissions.mjs";
+import {weatherCalls} from "../tools/radio-weather-calls.mjs";
+import {recordings} from "../radio/data/recordings.js";
+import {prepareBank,recordedLine,recordingKey,indexFor} from "../radio/js/recordings.js";
+import {voiceParts,spokenRadio,pilotVoices} from "../radio/js/voice-pack.js";
+import {buildCallsign,RANDOM_TAILS} from "../radio/js/callsign.js";
+import {course} from "../radio/data/school.js";
+import {createAirport,randomWeather} from "../radio/data/airports.js";
+import {runwayPlan} from "../radio/data/runways.js";
+import {towerAtis} from "../radio/data/regional.js";
+import {buildAwosBroadcast} from "../radio/data/missions.js";
+
+const file=name=>new URL("../radio/audio/"+name,import.meta.url);
+const banks={}, byId=new Map();
+for(const [name,src] of Object.entries(recordings)){
+  const data=readFileSync(file(src+".json"));
+  assert.ok(src.endsWith(createHash("sha256").update(data).digest("hex").slice(0,14)));
+  const lines=JSON.parse(data);
+  for(const [words,id] of Object.entries(lines)){
+    assert.match(id,/^takes\/(?:mt|rt)[a-f0-9]{16}$/);
+    const mp3=readFileSync(file(id+".mp3"));
+    assert.ok(mp3.length>500,id);
+    assert.ok(id.endsWith(createHash("sha256").update(mp3).digest("hex").slice(0,16)),id);
+    assert.equal(recordingKey(words),words);
+  }
+  const bank=prepareBank(name,lines);
+  banks[name]=bank;
+  for(const [words,id] of Object.entries(bank.clips)){
+    if(byId.has(id))assert.equal(byId.get(id),words,id);
+    byId.set(id,words);
+  }
+}
+const all=transmissions();
+const names=[...new Set([...all.map(x=>x.role),"atis","awos",...Object.keys(pilotVoices)])];
+const subset=process.argv.slice(2);
+for(const role of subset.length?subset:names)assert.ok(banks[role],role+" recordings missing");
+let fixed=0,custom=0,weather=0;
+const addr=buildCallsign(), student=buildCallsign("N281QZ","Vision Jet");
+function confirm(line,text,role) {
+  assert.ok(line?.length,role+" missing "+text);
+  assert.equal(line.map(id=>byId.get(id)).join(" "),recordingKey(spokenRadio(text,role)),role+" / "+text);
+}
+for(const {role,text} of all){
+  for(const voice of role==="pilot"?Object.keys(pilotVoices):["pilot"]){
+    const name=indexFor(role,voice);
+    if(subset.length && !subset.includes(name))continue;
+    const bank=banks[name];
+    const legacy=voiceParts(text,role,voice);
+    assert.ok(legacy?.length,role+" fallback / "+text);
+    const take=recordedLine(bank,text,role);
+    // Fixed narration and listening drills already have their own recording.
+    if(take){assert.equal(take.length,1,role+" / "+text); confirm(take,text,role);}
+    else assert.equal(legacy.length,1,role+" / "+text);
+    fixed++;
+    const changed=text.replace(new RegExp(addr.fullTts,"i"),student.fullTts)
+      .replace(new RegExp(addr.abbrevTts,"i"),student.abbrevTts);
+    if(changed!==text){
+      const pieces=recordedLine(bank,changed,role);
+      confirm(pieces,changed,role);
+      assert.ok(!take?.includes(pieces[0]) || role==="pilot",changed);
+      custom++;
+    }
+  }
+}
+for(const {role,text} of weatherCalls()){
+  if(subset.length && !subset.includes(role))continue;
+  const result=recordedLine(banks[role],text,role);
+  confirm(result,text,role);
+  assert.equal(result.length,1,text);
+}
+for(const meta of course) {
+  const {airportId,crosswindBank,departureRunway,lahso}=meta;
+  const ap=createAirport(airportId,{crosswindBank});
+  const towered=ap.type==="towered",role=towered?"atis":"awos";
+  if(subset.length && !subset.includes(role))continue;
+  const w={...randomWeather(airportId,ap),departureRunway,lahso};
+  const msg=towered?runwayPlan(airportId,{crosswindBank}).scenario(towerAtis(w,ap.name,crosswindBank)).broadcast:buildAwosBroadcast(ap,w);
+  const text=msg.tts || msg.text;
+  const parts=recordedLine(banks[role],text,role);
+  confirm(parts,text,role);
+  assert.equal(parts.length,towered?5:4,text);
+  weather++;
+}
+for(const tail of RANDOM_TAILS){
+  const address=buildCallsign(tail);
+  for(const name of ["tower","ground","departure","approach",...Object.keys(pilotVoices)]){
+    if(subset.length && !subset.includes(name))continue;
+    const role=Object.hasOwn(pilotVoices,name)?"pilot":name;
+    for(const text of [address.fullTts,address.abbrevTts]){
+      const pieces=recordedLine(banks[name],text,role);
+      confirm(pieces,text,role);
+      assert.equal(pieces.length,1,name+" "+text);
+    }
+  }
+}
+console.log({fixed,custom,weather});

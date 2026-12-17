@@ -11,9 +11,9 @@ https://huggingface.co/kyutai/pocket-tts-without-voice-cloning
 https://huggingface.co/kyutai/tts-voices
 https://creativecommons.org/licenses/by/4.0/
 
-Marius uses Selfie from the Unmute Voice Donation Project.
+Marius and Javert use Selfie and Butter from the Unmute Voice Donation Project.
 Bill Boerst uses the Voice-Zero collection from LibriVox.
-Both voice sources are CC0.
+These voice sources are CC0.
 https://creativecommons.org/publicdomain/zero/1.0/
 
 George (p315), Jane (p339), Mary (p333) and Michael (p360) use
@@ -22,12 +22,22 @@ CSTR VCTK Corpus 0.92 by Junichi Yamagishi, Christophe Veaux and
 Kirsten MacDonald, University of Edinburgh, 2019. CC BY 4.0.
 https://doi.org/10.7488/ds/2645
 
+KYUTAI TTS
+Kyutai TTS 1.6B by Kyutai, CC BY 4.0
+https://huggingface.co/kyutai/tts-1.6b-en_fr
+https://creativecommons.org/licenses/by/4.0/
+We used an 8-bit conversion for local synthesis. Approach and Departure
+use 3973 and Greggy. Traffic uses Hannah, oldNerd2 and Allen.
+These Unmute Voice Donation Project presets are CC0.
+https://huggingface.co/kyutai/tts-voices/tree/main/voice-donations
+https://creativecommons.org/publicdomain/zero/1.0/
+
 KOKORO
 AWOS uses Michael. ATIS uses Liam. Both are generated synthetic voices.
 Kokoro-82M v1.0 by hexgrad, Apache 2.0
 https://huggingface.co/hexgrad/Kokoro-82M
 https://www.apache.org/licenses/LICENSE-2.0
 
-Controller presets include Kore, River, Echo, Eric, Fenrir, Liam, Puck
+Backup controller presets include Kore, River, Echo, Eric, Fenrir, Liam, Puck
 and Onyx. Student presets include Heart, Bella, Eric and Onyx.
 Other training recordings also use Kokoro.

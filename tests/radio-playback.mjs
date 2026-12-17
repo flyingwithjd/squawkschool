@@ -1,5 +1,8 @@
 import {createRequire} from "module";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {recordings} from "../radio/data/recordings.js";
+import {recordedLine,prepareBank} from "../radio/js/recordings.js";
 import {buildCallsign} from "../radio/js/callsign.js";
 import {spokenPilotCall} from "../radio/js/phraseology.js";
 const cs=buildCallsign("N576Y");
@@ -13,7 +16,7 @@ try{
  const errors=[];
  p.on("pageerror",e=>errors.push(e));
  // Exercise the mocked device voice without waiting for real recordings.
- await p.route("**/radio/audio/*.mp3",r=>r.abort());
+ await p.route("**/radio/audio/**/*.mp3",r=>r.abort());
  await p.addInitScript(()=>{
    localStorage.setItem("sqs.access","1");
    localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N576Y",light:true,pilotVoice:"am_onyx"}));
@@ -81,15 +84,20 @@ try{
  await send("Negative contact, Skyhawk 576Y");
  await p.waitForFunction(()=>window.__rd.state.stepIdx===2);
  assert.match((await log()).at(-1),/extend downwind/i);
- await p.unroute("**/radio/audio/*.mp3");
+ await p.unroute("**/radio/audio/**/*.mp3");
  const requested=[];
  p.on("request",r=>{if(r.url().endsWith(".mp3"))requested.push(r.url().split("/").at(-1))});
  await open("sqf-pattern-first");
  await send(line);
  await p.waitForFunction(()=>window.naturalStarted);
  assert.deepEqual(await log(),[]);
- const {voiceParts}=await import("../radio/js/voice-pack.js");
- for(const id of voiceParts(spokenPilotCall(line,cs),"pilot","am_onyx"))assert.ok(requested.includes(id+".mp3"));
+ const bank=prepareBank("am_onyx",JSON.parse(readFileSync(new URL("../radio/audio/"+recordings.am_onyx+".json",import.meta.url))));
+ const verifyRequest=text=>{
+   const pieces=recordedLine(bank,text,"pilot");
+   assert.ok(pieces?.length);
+   for(const id of pieces)assert.ok(requested.includes(id.split("/").at(-1)+".mp3"),id);
+ };
+ verifyRequest(spokenPilotCall(line,cs));
  await p.click("#fs-retry-btn");
  await p.locator("#fs-mute-btn").evaluate(btn=>btn.click());
  await p.evaluate(()=>window.naturalStarted=false);
@@ -105,11 +113,9 @@ try{
  await p.evaluate(()=>window.naturalStarted=false);
  await send("Traffic in sight, Skyhawk 576Y");
  await p.waitForFunction(()=>window.naturalStarted);
- for(const id of voiceParts("Traffic in sight, Skyhawk Five Seven Six Yankee","pilot","am_onyx")){
-   assert.ok(requested.includes(id+".mp3"));
- }
+ verifyRequest("Traffic in sight, Skyhawk Five Seven Six Yankee");
  assert.deepEqual(await log(),beforeReply);
- await p.route("**/radio/audio/*.mp3",r=>r.abort());
+ await p.route("**/radio/audio/**/*.mp3",r=>r.abort());
  await open("sqr-cold-dep");
  await p.click("#fs-listen-next");
  await p.waitForFunction(()=>window.__rd.step.id==="call-ground");

@@ -1,0 +1,107 @@
+// Build-time inventory of the lines handed to voiceParts in Radio School.
+// Keep the original punctuation, spelling and speaker, even for near duplicates.
+import {course,practiceCases,randomPractice} from "../radio/data/school.js";
+import {ATIS_LETTERS,createAirport,randomWeather} from "../radio/data/airports.js";
+import {pickAmbientChatter,secondLeg} from "../radio/data/missions.js";
+import {runwayPlan} from "../radio/data/runways.js";
+import {visitors} from "../radio/data/traffic.js";
+import {buildCallsign} from "../radio/js/callsign.js";
+import {identificationRound,questions} from "../radio/js/drills.js";
+import {altitudeWords,spokenExample,spokenPilotCall} from "../radio/js/phraseology.js";
+
+// Draw from the actual school decks so levels, airport assignments and
+// encounter branches stay in sync with the random-situation button.
+function encounters() {
+  const flights=[];
+  for(const level of ["easy","medium","hard"]){
+    const store={level},seen=new Set();
+    for(;;){
+      const meta=randomPractice(store,"any");
+      if(seen.has(meta.id))break;
+      seen.add(meta.id);
+      flights.push(meta);
+    }
+  }
+  return flights;
+}
+
+export function transmissions() {
+  const cs=buildCallsign("N172SP","Skyhawk");
+  const lines=new Map();
+  function add(role,text){
+    lines.set(role+"\n"+text,{text,role});
+  }
+  function broadcast(msg){
+    if(!msg)return;
+    const role=msg.voiceRole || msg.role || "ground";
+    if(role!=="atis" && role!=="awos")add(role,msg.tts || spokenExample(msg.text));
+  }
+  function pilot(hint){
+    add("pilot",spokenPilotCall(hint,cs));
+  }
+  function collect(meta){
+    const id=meta.airportId,selection={crosswindBank:meta.crosswindBank};
+    const plan=runwayPlan(id,selection),airport=createAirport(id,selection);
+    const weather=randomWeather(id,airport);
+    if(meta.departureRunway)weather.departureRunway=meta.departureRunway;
+    if(meta.lahso)weather.lahso=true;
+    // Sample each decision independently of the full sequence of earlier laps.
+    // Entry calls pair each of four randomized altitudes with an ATIS letter.
+    const draws=meta.id.startsWith("radio-entry-") ? 384 : meta.situation ? 96 : 32;
+    const intents=[[],["tng","tng","full"],["low","full"],["stopgo","full"]];
+    for(let i=0;i<draws;i++){
+      const letter=ATIS_LETTERS[i%ATIS_LETTERS.length];
+      weather.atisCode=letter.code;
+      weather.atisWord=letter.word;
+      // All 15 wind readings can also occur inside a Tower clearance.
+      weather.windDir=airport.defaultWind.dir+(i%3-1)*10;
+      weather.windSpd=airport.defaultWind.speed+i%5;
+      const opts={intents:intents[Math.floor(i/ATIS_LETTERS.length)%intents.length],
+        unable:i%2===1,contact:[undefined,"searching","sighted"][i%3]};
+      // Practice and Checkride both use the real-time script.
+      const run=meta.build(cs,weather,i%2?"real":"guided",opts);
+      for(const step of run.steps){
+        for(const msg of [step.broadcast,step.atcReply,step.atcConfirm,step.readbackChallenge,step.arrivalAtc]){
+          if(msg)broadcast(plan.scenario(msg));
+        }
+        for(const choice of step.choices || [])if(choice.atcScold)broadcast(plan.scenario(choice.atcScold));
+        if(step.hint && step.evalSpec)pilot(plan.text(step.hint));
+        // These replies are supplied by app.js after a student response.
+        if(step.kind==="transmit" && airport.type==="towered" && step.evalSpec?.altitude){
+          add(step.freqKey,cs.fullSpoken+", say altitude.");
+          pilot(altitudeWords(step.evalSpec.altitude)+", "+cs.fullSpoken+".");
+        }
+        if(step.id==="readback-option")add("tower",cs.abbrevSpoken+", roger. Cancel option clearance. Extend downwind, I will call your base.");
+      }
+    }
+  }
+  const original=Math.random;
+  let seed=159;
+  try {
+    Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+    for(const meta of [...course,secondLeg,...practiceCases,...encounters()])collect(meta);
+    // Exclude each previous actor to walk every eligible background call.
+    for(const id of new Set(course.map(m=>m.airportId))){
+      const plan=runwayPlan(id);
+      for(const channel of ["tower","ground","ctaf"]){
+        const excluded=[cs.displayFull];
+        for(let i=0;i<visitors.length;i++){
+          const msg=pickAmbientChatter(id,channel,excluded);
+          if(!msg)break;
+          excluded.push(msg.spawn.label);
+          broadcast(plan.scenario(msg));
+        }
+      }
+    }
+    // Match drills.js. Random three-character codes use the phonetic bank.
+    for(const q of [...questions,...identificationRound(cs)]){
+      const traffic=q.group===1 || q.group===6 || /^[^,]+ traffic,/i.test(q.text);
+      add(traffic?"traffic1":"tower",q.text);
+    }
+    add("pilot","Twin Star traffic, "+cs.fullTts+", right downwind runway three zero, Twin Star.");
+    add("tower",cs.fullTts+", turn right base now, Runway three two, cleared to land.");
+    return [...lines.values()];
+  } finally {
+    Math.random=original;
+  }
+}
