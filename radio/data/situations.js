@@ -1,8 +1,8 @@
-import {buildEncounter,towerTraffic} from "./encounters.js?v=b36ee9f789";
+import {buildEncounter,towerTraffic} from "./encounters.js?v=b9f3e3ccab";
 // Short radio exchanges, in teaching order. All distances, positions and runway
 // references use the same airport frame as the full flights (runwayPlan).
-import {AIRPORTS} from "./airports.js?v=b36ee9f789";
-import {bonanza,cherokee,arrivals,patternTraffic,pickTraffic,trafficAt} from "./traffic.js?v=b36ee9f789";
+import {AIRPORTS} from "./airports.js?v=b9f3e3ccab";
+import {bonanza,cherokee,arrivals,patternTraffic,pickTraffic,trafficAt} from "./traffic.js?v=b9f3e3ccab";
 const pick=list=>list[Math.floor(Math.random()*list.length)];
 const kw=(...items)=>items.map(item=>{
   const any=item.split("|");

@@ -1,9 +1,11 @@
 // Squawk School pilot speech. No scenario, transcript hints or expected answers enter this worker.
 import * as ort from './ort.wasm.bundle.min.mjs';
-import {rankWords,recognition} from './ctc.mjs?v=9';
+import {rankWords} from './ctc.mjs?v=10';
+import {recognizeP8} from './phrases.mjs?v=1';
 import {speechWindow} from './signal.mjs?v=1';
 ort.env.wasm.numThreads=1;
 const files={
+  "phrases-v8.bin": {"size": 351542, "sha256": "376d6f8b9fa8de15cd3635a2eb70f6047acb4fc131fbd36ab4af1a25c8a65733"},
   "head-v7.bin": {"size": 2206506, "sha256": "6541a794d7ae47026c0a8fa943b8a876876f3835e473753fce3c9a371ba1cb95"},
   "pilot.bin": {"size": 51919801, "sha256": "72b99ae941eeff8d1e872a215116eccdc0928227addd3443a9264f4cd7a51401"},
   "runtime.bin": {"size": 3086571, "sha256": "23948dae70173a7697c121249f4ebd05af83025a8775d3c294108136f144553f"}
@@ -12,7 +14,7 @@ const downloadSize=Object.values(files).reduce((sum,file)=>sum+file.size,0);
 let downloaded=0;
 async function unpack(file,cachedOnly,target){
   const {size,sha256}=files[file];
-  const url=new URL(file,import.meta.url).href+(file==='head-v7.bin'?'?rev='+sha256:'');
+  const url=new URL(file,import.meta.url).href+(file==='head-v7.bin'||file==='phrases-v8.bin'?'?rev='+sha256:'');
   let cache,res;
   // Only versioned model assets enter this cache. Recognition never writes audio.
   try{cache=await caches.open("sqs-pilot-p1");res=await cache.match(url)}catch{}
@@ -57,7 +59,7 @@ async function unpack(file,cachedOnly,target){
   if(pos!==target.length)throw Error('Encoder length mismatch');
   return target;
 }
-let engine, words, context, window400, filters;
+let engine, words, context, language, window400, filters;
 
 // Match the 16 kHz, 25 ms Hann window and 10 ms hop used in training.
 const cos=[],sin=[],rev=[];
@@ -138,6 +140,11 @@ async function init(cachedOnly){
      context.ids.length!==words.length || context.protected.length!==words.length){
     throw Error('Vocabulary mismatch');
   }
+  // Existing installations fetch only the new phrase model. Its digest
+  // and the vocabulary are pinned to this version of the worker.
+  const packed=await unpack('phrases-v8.bin',false);
+  language=JSON.parse(new TextDecoder().decode(packed));
+  if(language.ids.length!==words.length || language.ids[0]!==0)throw Error('Phrase model mismatch');
   // A multiplier or decimal separator can change the value even if all
   // spoken digits agree. Protect those words in timing disputes too.
   for(const word of ['hundred','thousand','point','decimal','correction','crossing','holding','wait','takeoff','landing']){
@@ -157,7 +164,7 @@ async function decode(pcm){
   // syllables land in different frames. Reuse the same model and cap work
   // on slow devices and long calls. No extra microphone access.
   if(firstPass[0].total>=.90 || performance.now()-start>1200 || speech.length>12*16000){
-    return recognition(words,firstPass);
+    return recognizeP8(words,context,language,[firstPass]);
   }
   function shifted(offset){
     const pcm=new Float32Array(speech.length+offset);
@@ -170,7 +177,7 @@ async function decode(pcm){
   const disputed=firstPass[0].key!==second[0].key;
   const third=disputed && speech.length<=8*16000 && performance.now()-start<800
     ? await shifted(960) : undefined;
-  return recognition(words,firstPass,second,context,third);
+  return recognizeP8(words,context,language,third?[firstPass,second,third]:[firstPass,second]);
 }
 async function listen(pcm){
   const audio_signal=features(pcm);
@@ -178,7 +185,7 @@ async function listen(pcm){
   const out=await engine.run({audio_signal,length});
   const p=out[engine.outputNames[0]];
   if(p.dims[2]!==words.length)throw Error('Vocabulary mismatch');
-  return rankWords(p.data,words.length);
+  return rankWords(p.data,words.length,24,.0003);
 }
 self.onmessage=async({data})=>{
   try{

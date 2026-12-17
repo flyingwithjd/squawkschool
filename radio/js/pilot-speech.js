@@ -1,6 +1,6 @@
-import {repairPilotSpeech} from "./radio-lexicon.js?v=b36ee9f789";
+import {repairPilotSpeech} from "./radio-lexicon.js?v=b9f3e3ccab";
 
-// P7 reuses the verified P1 encoder and runtime. The worker updates the word classifier.
+// P8 keeps the verified P7 acoustic model and adds a small phrase model.
 // The worker receives the waveform, never the lesson or the expected answer.
 export function pilotSpeech() {
   const supported=!!(globalThis.DecompressionStream && globalThis.Worker && globalThis.WebAssembly && globalThis.MediaRecorder &&
@@ -67,7 +67,7 @@ export function pilotSpeech() {
     progress=0;
     update(cachedOnly?"restoring":"loading");
     try {
-      const instance=new Worker(new URL("worker.mjs?setup=11",dir),{type:"module"});
+      const instance=new Worker(new URL("worker.mjs?setup=12",dir),{type:"module"});
       worker=instance;
       loading=setTimeout(broken,180000);
       instance.onerror=()=>{if(instance===worker)broken()};

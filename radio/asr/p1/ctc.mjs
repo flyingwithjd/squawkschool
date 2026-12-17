@@ -1,10 +1,10 @@
 // Each character in a prefix is a word index. A CTC blank (index 0)
 // separates repeated words, so "seven seven" differs from a sustained "seven".
-export function rankWords(data,width){
+export function rankWords(data,width,limit=8,floor=.001){
   let beam=[{key:"",blank:1,word:0,total:1}];
   for(let i=0;i<data.length;i+=width){
     const active=[];
-    for(let id=1;id<width;id++)if(data[i+id]>=.001)active.push(id);
+    for(let id=1;id<width;id++)if(data[i+id]>=floor)active.push(id);
     if(!active.length){
       for(const h of beam){h.blank=h.total;h.word=0}
       continue;
@@ -30,7 +30,7 @@ export function rankWords(data,width){
     beam=Array.from(next.values());
     for(const h of beam)h.total=h.blank+h.word;
     beam.sort((a,b)=>b.total-a.total);
-    beam.length=Math.min(8,beam.length);
+    beam.length=Math.min(limit,beam.length);
     // Normalize every frame to avoid underflow on a long transmission.
     const sum=beam.reduce((acc,h)=>acc+h.total,0);
     for(const h of beam){h.blank/=sum;h.word/=sum;h.total/=sum}

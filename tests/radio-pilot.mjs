@@ -103,7 +103,7 @@ try{
  const other=await p.context().newPage();
  other.setDefaultTimeout(timeout);
  const watchDownloads=page=>page.on("request",r=>{
-   if(/(pilot|runtime|head-v\d+)\.bin$/.test(r.url()))assets.push(r.url());
+   if(/(pilot|runtime|phrases-v8|head-v\d+)\.bin$/.test(r.url()))assets.push(r.url());
  });
  watchDownloads(other);
  await other.goto(url);
@@ -117,7 +117,23 @@ try{
  assert.equal(await other.evaluate(()=>window.stream===undefined && !window.browserCalls),true);
  const heads=()=>assets.filter(x=>x.endsWith("/head-v7.bin")).length;
  assert.equal(heads(),1);
- // An existing P5 or P6 installation needs only the new classifier.
+ // A P7 installation already has the complete acoustic model. Updating
+ // the language model must not trigger another large download.
+ const packs=()=>assets.filter(x=>x.endsWith("/phrases-v8.bin")).length;
+ assert.equal(packs(),1);
+ await other.evaluate(async()=>{
+   const cache=await caches.open("sqs-pilot-p1");
+   const key=(await cache.keys()).find(k=>new URL(k.url).pathname.endsWith("/phrases-v8.bin"));
+   if(!key || !new URL(key.url).searchParams.has("rev"))throw Error("Missing versioned phrase model");
+   await cache.delete(key);
+ });
+ await other.reload();
+ await other.waitForSelector(".rd-asr[data-phase=ready]");
+ assert.equal(packs(),2);
+ assert.equal(heads(),1);
+ assert.equal(assets.filter(x=>x.endsWith("/pilot.bin")).length,1);
+ assert.equal(assets.filter(x=>x.endsWith("/runtime.bin")).length,1);
+ // An existing P5 or P6 installation needs the P7 classifier as well.
  await other.evaluate(async()=>{
    const c=await caches.open("sqs-pilot-p1");
    await c.put("./asr/p1/head-v5.bin",new Response(new Uint8Array(20)));

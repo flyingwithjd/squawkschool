@@ -1,4 +1,4 @@
-Squawk School aviation recognition beta · P7
+Squawk School aviation recognition beta · P8
 For simulation and student practice only. Speech recognition is imperfect.
 The model can omit words or substitute similar sounds, especially in free-form
 speech. Review the transcript when unsure. Use Type for unsupported vocabulary.
@@ -26,6 +26,10 @@ We averaged the trained classifiers and softened output scores.
 P7 retrains and expands the word classifier on a larger selection of the
 same radio archive and generated pilot calls. It includes more word pairs,
 groups numbers and phonetics and omits auxiliary classes during export.
+P8 uses the same P7 acoustic model. It ranks complete readings with a
+new grouped four-word language model trained on the training portion of
+the radio and practice data. It compares timings and checks for competing
+readings before raising confidence. No student recordings were used.
 No lesson answers are used. No endorsement by the authors is implied.
 
 Radio data · Creative Commons Attribution 4.0 International
