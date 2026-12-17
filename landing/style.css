@@ -496,10 +496,10 @@ body:not([data-game=practice]) .guidance {padding-left:14px}
 .course-card[data-field=impossible] {--level:#ffab96}
 .course-image,.course-card::after {position:absolute;inset:0;border-radius:inherit}
 .course-image {background:center 41%/cover;transition:filter .16s}
-[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=6fdb890daa);background-position:42% 12%}
-[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=6fdb890daa);background-position:50% 17%}
-[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=6fdb890daa)}
-[data-field=impossible] .course-image {background-image:url(courses/notch.webp?v=6fdb890daa)}
+[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=60ab98307e);background-position:42% 12%}
+[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=60ab98307e);background-position:50% 17%}
+[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=60ab98307e)}
+[data-field=impossible] .course-image {background-image:url(courses/notch.webp?v=60ab98307e)}
 .course-card::after {content:"";box-shadow:inset 0 0 0 1px #99b4d15c;pointer-events:none}
 .course-card:focus-visible {outline-offset:1px}
 @media(hover:hover){

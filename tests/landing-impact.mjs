@@ -325,7 +325,7 @@ assert.ok(unsupported > 20 && recovered, "right tire should unload and regain co
 assert.ok(washout.ended && !washout.reason && washout.speed === 0);
 assert.equal(damage.assess(washout), null);
 
-const rolling = rollout(430, 4, 71, 7);
+const rolling = rollout(617, 4, 71, 8);
 let crossing;
 while (!rolling.ended && rolling.time < 5) {
   Landing.advance(rolling, neutral, Landing.dt);
@@ -333,8 +333,8 @@ while (!rolling.ended && rolling.time < 5) {
 }
 assert.ok(rolling.departure && rolling.time - crossing > .25);
 assert.ok(rolling.bank > 3 && rolling.rollRate > 0 && !rolling.wheels.right.down);
-// The cabin now catches raised concrete while rolling over the edge,
-// even though this flight never triggered a right-main collapse.
+// The falling cabin catches the narrow slab near 683 ft even though
+// this flight never triggered a right-main collapse.
 assert.ok(!rolling.fracture);
 const cabinScrape=crash(rolling);
 assert.ok(cabinScrape.events.some(e=>e.kind==="slab" && e.part==="Cabin"));
@@ -359,9 +359,9 @@ assert.ok(!airborne.ended, "an overhanging tire cannot be the first touchdown");
 
 // The Notch has a dirt shoulder to the left. Compare the same impact
 // on each surface, then slide from pavement onto dirt during the replay.
-function notchSlide(x, sideSpeed = 0) {
+function notchSlide(x, sideSpeed = 0, s = 320) {
   const f = hardLanding(1170);
-  Object.assign(f, {env:Landing.practice("impossible"), s:320, x, sideSpeed, bank:0, rollRate:0, yaw:0});
+  Object.assign(f, {env:Landing.practice("impossible"), s, x, sideSpeed, bank:0, rollRate:0, yaw:0});
   Object.assign(f.contact, {first:["left", "right"], bank:0});
   f.axle = Landing.firstHeight(f);
   return crash(f);
@@ -391,7 +391,7 @@ assert.ok(crossingSlide.marks.every(m => m.soil ? m.z < -9.9 : m.z > -10.1), "tr
 
 // Initial impact on the runway, followed by a separate fall. There is
 // no departure flag to tell the camera how far the cabin will descend.
-const secondFall = notchSlide(0, 14);
+const secondFall = notchSlide(0, 14, 660);
 assert.ok(secondFall.events.some(e=>e.kind==="slab" && e.part==="Right main" && e.time>.1));
 assert.ok(secondFall.follow.at(-2) < -135);
 assert.ok(secondFall.duration > 7.5);

@@ -407,14 +407,14 @@ const LandingReplay=(()=>{
       if(wheel)edgeGuide(c,p,f.env,edge,scale,project,smooth((time-edge.time+3.6)/.55))
       if(showSlab){
         // Keep the marker on the struck face, behind the moving gear.
-        const {x,s,h:rise,width,skew}=slab
+        const {x,s,width,skew}=slab
         const up=Landing.surfaceHeight(f.env,s)-Landing.surfaceHeight(f.env,surface.s)-surface.h
         const [u,v,d]=project(s-surface.s,up,x-surface.x)
         if(d>.1){
           const lip=new Path2D()
           lip.moveTo(u/d,v/d)
           for(const dx of [0,width]){
-            const [a,b,depth]=project(s+skew*dx-surface.s,up+rise*(dx?.72:1),x+dx-surface.x)
+            const [a,b,depth]=project(s+skew*dx-surface.s,up+Landing.slabHeight(slab,dx/width,0),x+dx-surface.x)
             if(depth>.1)lip.lineTo(a/depth,b/depth)
           }
           ink(lip,'#261606',3.5)
@@ -610,7 +610,10 @@ const LandingReplay=(()=>{
       let far
       function section(x,s,corner=false){
         shelf.push(flat(s-p.s,x-p.x))
-        if(Math.abs(s-p.s)>164 || (!corner && s%8))return
+        if(Math.abs(s-p.s)>164)return
+        // Keep the extra four-foot stations at the washouts. Otherwise
+        // a strip of sky can show between the rock and the road mask.
+        if(!corner && s%8 && s<0)return
         // Join corresponding corners on adjacent sections. Even a narrow
         // drop has a top and a foot exactly where the solver hits them.
         const near=[]
@@ -727,21 +730,23 @@ const LandingReplay=(()=>{
         path(face.points.map(local),true)
         c.fillStyle=face.color;c.fill();c.stroke()
       }
-      // Follow the chipped crown of each raised block, with the dark
-      // separation underneath at the actual tire contact boundary.
-      for(const {a,b,ridge} of env.seams||[]){
-        const dist=Math.abs(a[1]-p.s)
-        if(dist>125)continue
-        c.globalAlpha=clamp((125-dist)/45,0,1)
-        path([local(a),local(b)],false)
-        c.lineWidth=1.6/scale;c.strokeStyle='#080c14';c.stroke()
-        path(ridge.map(local),false)
-        c.lineWidth=1.15/scale;c.strokeStyle='#f8cc91';c.stroke()
-      }
       c.globalAlpha=1
     }
     if(env.cliff && eyeHeight>0){
       c.restore()
+      // The top of a tilted piece can project beyond the flat road mask.
+      for(const {a,b,ridge,panels} of env.seams){
+        const dist=Math.max(a[1]-p.s,p.s-b[1])
+        if(dist>125)continue
+        c.globalAlpha=clamp((125-dist)/45,0,1)
+        for(const face of panels){
+          path(face.points.map(local),true)
+          c.fillStyle=face.replay;c.fill()
+        }
+        path(ridge.map(local),false)
+        c.lineWidth=1/scale;c.strokeStyle='#ebca96';c.stroke()
+      }
+      c.globalAlpha=1
       if(Math.abs(p.s-env.length)<150){
         // Keep a thin, torn edge visible where the surface mask cuts off
         // the face below it, including at shallow orbit angles.

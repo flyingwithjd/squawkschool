@@ -254,10 +254,13 @@ const Airfield = (() => {
       // still carry the old edge paint, split at each missing section.
       const n=Math.ceil((end-start)/8)
       let last=cross(start)
+      const inside=[last[0]],outside=last.slice(1)
       for(let j=1;j<=n;j++){
         const s=start+(end-start)*j/n+(j===n?0:1.6*Math.sin(start+j*8.1))
         const next=cross(s)
         const [a,b,c,d]=last,[e,g,h,k]=next
+        inside.push(e)
+        outside.push(k)
         const wave=Math.sin(s*1.81)
         add('#302b27','#282b32',a,b,g,e)
         add('#ad9275','#87735f',a,[a[0]+.24,a[1],-.22],e)
@@ -283,6 +286,10 @@ const Airfield = (() => {
         add('#a28c70','#626774',breakOut,h,k)
         last=next
       }
+      // One solid backing keeps the sky out of anti-aliased seams
+      // between the individual top and side facets at grazing angles.
+      faces.unshift({color:'#3b3431',replay:'#282b32',
+        points:[...outside,last[2],last[1],...inside.reverse()]})
       concrete.push({start,end,faces})
     }
     return concrete.reverse()

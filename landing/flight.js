@@ -159,6 +159,21 @@
   // A washout can take a wheel even inside the former line of lamps.
   const washouts=[[58,22,1.2],[181,43,2.3],[308,29,1.6],[462,40,2.55],
     [571,31,1.8],[751,44,2.25],[862,23,1.4],[1031,52,2.5],[1170,28,1.8],[1294,34,2.2]]
+  // Whole sections of pavement fell away between the surviving slabs.
+  // Four-foot stations match the cockpit and replay surface masks.
+  const gaps=[
+    [568,[10,6.4,6.22,5.88,6.75,6.62,7.04,7.56,8.12,10]],
+    [756,[10,7.4,6.55,6.8,7.15,9.7,10]],
+    [860,[10,7.65,7.96,6.2,6.05,7.8,10]],
+    [960,[10,8.9,8.5,6.66,6.85,6.48,6.6,5.75,6.05,5.9,5.8,6.2,10]],
+    [1120,[10,6.8,6.4,6.58,6.2,6.06,5.73,6.32,5.85,5.91,
+      5.63,5.86,6.33,6.03,7.05,7.34,8.46,8.3,10]],
+    [1308,[10,8.52,7.55,6.68,6.82,10]]
+  ]
+  // rim() is also sampled per pixel when looking across the runway.
+  const cutEdge=new Float64Array(Math.ceil(airports.impossible.length/4)+1).fill(10)
+  for(const [start,profile] of gaps)cutEdge.set(profile,start/4)
+  const innerLimit=Math.min(...cutEdge)
   // The right half starts falling away first. The tear runs across the
   // last of the pavement to the left shoulder. Vertices are [x, station].
   const endLip=[[-10,1370],[-8.4,1369.96],[-7.9,1369.74],[-5.8,1369.68],
@@ -182,13 +197,15 @@
         return a+(b-a)*(z-s)/(z-t)
       }
     }
+    const t=s/4,i=Math.floor(t)
+    const limit=lerp(cutEdge[i],cutEdge[i+1],t-i)
     for(const [center,span,cut] of washouts){
       if(s<center-span)break
       if(s>center+span)continue
       const r=Math.abs(s-center)/span
-      return 10-cut*(1-r*r)*(.9+.09*Math.sin(s*.64)+.08*Math.cos(s*.29))
+      return Math.min(limit,10-cut*(1-r*r)*(.9+.09*Math.sin(s*.64)+.08*Math.cos(s*.29)))
     }
-    return 10
+    return limit
   }
   function endRim(x){
     if(x<endLip[0][0])return Infinity
@@ -276,9 +293,9 @@
     [166,187,12,.36],[204,242,18,.24],[252,292,18,.17],[297,327,14,.47],
     [352,395,18,.32],[401,431,14,.38],[473,491,13,.48],[493,533,18,.3],
     [539,565,15,.25],[603,649,18,.19],[656,679,13,.4],[681,726,18,.29],
-    [732,756,13,.45],[778,818,18,.34],[827,858,14,.3],[872,893,12,.51],
-    [901,944,18,.15],[948,978,15,.32],[1008,1026,12,.49],[1054,1070,14,.32],
-    [1074,1118,18,.26],[1135,1156,13,.49],[1190,1237,18,.21],
+    [732,756,13,.45],[780,818,18,.34],[827,858,14,.3],[884,893,12,.51],
+    [901,944,18,.15],[948,960,15,.32],[1008,1026,12,.49],[1054,1070,14,.32],
+    [1074,1118,18,.26],[1192,1237,18,.21],
     [1241,1269,15,.32],[1280,1308,12,.52]
   ]
   const slabAt=new Array(cornerStart)
@@ -288,7 +305,7 @@
     return Math.min(outer-.32*Math.abs(Math.sin(.43*s)),start?7+1.9*(s-start):outer,7+1.55*(end-s))
   }
   function downslope(s,x){
-    if(x<7 && s<cornerStart)return 0
+    if(x<innerLimit && s<cornerStart)return 0
     const d=x-rim(s)
     if(d<=0)return 0
     const slope=-cliffDrop(s,d)
@@ -397,90 +414,114 @@
     }
     return 0
   }
+  const slabHeight=({h,fall},u,t)=>h*(1-fall*u-(.94-fall)*t)
   let pavement
   function brokenPavement(){
     const faces=[], seams=[], slabLips=[]
     function face(color,...points){
+      // Existing cracks end at the new edge, including where a section
+      // has disappeared since the pavement split.
+      for(const p of points)p[0]=Math.min(p[0],rim(p[1]))
       faces.push({color,points,s:Math.min(...points.map(p=>p[1]))})
     }
-    // Each slab tilts independently. Its shadow, torn leading face and
-    // chipped crown all start on the same seam that catches the tire.
-    function plate(a,b,rise,wave){
-      const start=a[1], span=b[1]-start
-      const width=t=>Math.max(0,rim(start+span*t)-.04-lerp(a[0],b[0],t))
-      const point=(t,u,h)=>{
-        const s=start+t*span, x=lerp(a[0],b[0],t)
-        return [Math.min(rim(s)-.04,x+width(t)*u),s,h]
+    // Two surviving pieces rise above the pavement. The narrow one
+    // has peeled away along the edge. The broad one broke across the lane.
+    // All other cuts are below grade and cannot trigger a slab strike.
+    function block(s,x,length,h,skew,fall,narrow){
+      const width=rim(s)-x-.04
+      const lip={s,x,length,h,skew,width,fall}
+      slabLips.push(lip)
+      const panels=[]
+      const add=(color,replay,...points)=>panels.push({color,replay,points})
+      // u goes outboard along the impact face, t goes down the runway.
+      // The same tilted plane is used for tire contact and crash replay.
+      const top=(u,t,k=1)=>[x+u*width,s+t*length+u*width*skew,k*slabHeight(lip,u,t)]
+      const base=([u,z])=>[u,z,0]
+      const nose=top(0,0), outer=top(1,0)
+      const ridge=narrow
+        ? [nose,top(.24,.23),top(.16,.31),top(.61,.65),top(.82,1)]
+        : [nose,top(.13,.08),top(.08,.12),top(.18,.2),top(.04,.42),
+            top(.065,.66),top(.32,.88),top(.29,.93),top(.47,1)]
+      const back=narrow?[top(1,.7),top(.88,.58),top(1,.48)]
+        : [top(.75,.94),top(.81,.8),top(1,.73),top(.91,.54),top(1,.4)]
+      const outline=[...ridge,...back,outer]
+      const a=[x,s-1.5,0], b=[x,ridge.at(-1)[1],0]
+      seams.push({a,b,ridge,panels})
+
+      // Recessed joint, split aggregate and a cut that runs back into the
+      // road. Let the lifted corner blend back into the pavement at the heel.
+      const crack=[x-.51,s-1.12,0]
+      if(narrow){
+        face('#191a1b',base(nose),crack,[x-.7,s-5,0],[x-1.3,s-7,0],
+          [x-.53,s-5,0],[x-.28,s-1.1,0],top(.12,0,0))
+        face('#827361',crack,[x-.37,s-2.2,0],top(.06,0,0))
+      }else{
+        // The broad break continues through the worn center stripe.
+        const fork=[x-1.66,s-1.54,0]
+        face('#212123',base(nose),crack,fork,[x-2.3,s-2.6,0],[x-4.1,s-2.55,0],
+          [x-5.7,s-4.7,0],[x-4.1,s-2.7,0],[x-2.2,s-2.85,0],[x-1.48,s-1.75,0],
+          [x-.33,s-1.32,0],top(.13,0,0))
+        face('#a69782',fork,[x-2.3,s-2.6,0],[x-2.1,s-2.63,0])
+        face('#303030',fork,[x-1,s-3.6,0],[x-1.7,s-6.6,0],[x-.86,s-3.6,0],[x-1.45,s-1.54,0])
       }
-      const twist=Math.sin(start*.37), lift=rise*Math.min(1,width(.42)*.62)
-      const near=.09+.065*wave, at=.48-.15*wave
-      const high=lift*(.94+.22*wave+.2*twist), back=lift*(.5-.32*wave-.12*twist)
-      const nose=point(near,.07,high), corner=point(.15-.1*wave,.46+.19*twist,high*.71)
-      const mid=point(at,.027,lift*(.77-.19*twist)), heel=point(.97,.11,back)
-      const outer=point(.13+.12*twist,.99,-.15), far=point(1,1,-.31)
-      const foot=point(near,.04,0), base=point(at,0,0), end=point(.97,.06,0)
-      seams.push({a,b,ridge:[nose,mid,heel]})
-      // Keep all the facets of a single slab together in the painter's
-      // pass. The sloping top drops away over the missing shoulder.
-      function panel(color,...points){faces.push({s:start,color,points})}
-      panel('#0a0d13',a,b,point(1,1,0),point(0,1,0))
-      panel(wave>0?'#756f69':'#655f59',nose,corner,outer,mid)
-      panel(wave>0?'#9a9081':'#857d73',mid,outer,far,heel)
-      panel('#211e1d',foot,base,end,heel,mid,nose)
-      panel('#8f7964',foot,nose,mid,point(at,.02,lift*.36))
-      panel('#a68c70',mid,heel,point(.75,.065,back*.38))
-      // Broken front corner over a dark undercut. Pale aggregate
-      // catches the landing light even at a shallow approach angle.
-      const chip=point(near+.04,.28,high*.42)
-      panel('#352f2c',foot,nose,corner,outer,point(.04,.59,0))
-      panel('#b99f80',nose,corner,chip,point(near+.04,.1,high*.63))
-      panel('#76624e',corner,outer,chip)
-      panel('#ebcf9d',nose,mid,point(near+.1,.13,high*.84))
-      panel('#d6ba98',mid,heel,point(.8,.15,back))
-      const fracture=.58+twist*.14, split=point(fracture,.47,lift*.27)
-      const tip=point(.75+wave*.17,.87,0)
-      panel('#262324',mid,split,tip,point(fracture+.03,.46,lift*.28))
-      panel('#b19f85',split,tip,point(.72+wave*.17,.83,.02))
-      panel('#252426',split,point(fracture-.03,.47,lift*.26),point(.36,.67,.09))
-      // Short transverse steps on the torn inner face. Keep the solid
-      // fronts in world coordinates for the flight and impact solvers.
-      const count=Math.round(span/3)
-      for(let i=0;i<count;i++){
-        const t=(i+.5)/count
-        const [x,s]=point(t,0,0)
-        const h=t<at?lerp(high,mid[2],smooth(t/at)):lerp(mid[2],back,smooth((t-at)/(1-at)))
-        const reach=Math.min(width(t),1.65)
-        if(h<.2 || reach<.25)continue
-        const skew=.6
-        const spanX=Math.min(reach,rim(s+reach*skew)-.04-x)
-        if(spanX<=0)continue
-        const tip=[x,s,h], side=[x+spanX,s+spanX*skew,h*.72]
-        slabLips.push({x,s,h,skew,width:spanX})
-        panel('#51453c',[x,s,0],tip,side,[side[0],side[1],0])
-        panel('#b79d7b',tip,side,point(t+.07,.06,h*.94))
+      const joint=ridge.map(([u,z],i)=>[u-(i%2?.63:.25),z-.31,0])
+      add('#1b1b1d','#0b111d',...joint,base(outer),top(.68,-.026,0),top(.46,-.02,0),top(.14,-.09,0),crack)
+      for(let i=1;i<outline.length;i++){
+        const p=outline[i-1],q=outline[i]
+        add('#433e39','#292731',base(p),base(q),q,p)
+        if(i<ridge.length){
+          const j=joint[i-1],k=joint[i]
+          add(i%2?'#61574d':'#534c42',i%2?'#584b40':'#39383a',j,k,q)
+          add('#847765','#776855',p,q,[j[0]+.13,j[1],p[2]*.68])
+        }
       }
-      // A bite out of the rim with loose, angular pieces in the joint.
-      if(lift>.36){
-        const chip=point(at+.05,.2,.16), toe=point(at+.12,.17,.03)
-        panel('#302926',mid,chip,point(at+.19,.05,lift*.49))
-        panel('#d5bb92',base,chip,toe)
-        panel('#625144',toe,chip,point(at+.18,.33,.05))
+      // The top course is dark and thin. The exposed face is much rougher
+      // than the surface, with a shadow at its foot and a few loose stones.
+      add('#242325','#171b23',base(nose),nose,outer,base(outer))
+      const cut=(u,k)=>top(u,0,k)
+      if(narrow){
+        add('#716356','#534a44',cut(0,.22),cut(0,.83),cut(.15,.7),cut(.62,.56),cut(1,.15))
+        add('#534b42','#353238',cut(.42,.63),cut(.31,.33),top(.67,-.053,0),top(1,-.038,0),outer)
+        add('#797672','#575c65',cut(.42,.63),top(.67,-.053,0),top(1,-.038,0),outer)
+        add('#a59075','#887057',nose,cut(.1,.49),cut(.23,.64))
+        add('#302e2c','#2c2b30',cut(.57,.65),top(.7,-.03,.24),top(.96,-.036,.06),top(.71,-.03,.27))
+      }else{
+        add('#7f6c57','#554d45',cut(0,.32),cut(.1,.73),cut(.28,.61),cut(.32,.69),
+          cut(.66,.54),cut(.7,.37),cut(.86,.52),cut(1,.43),cut(1,.17),cut(.57,.14),cut(.45,.26),cut(.32,.08))
+        add('#887766','#645a4e',cut(.06,.47),cut(.1,.73),cut(.28,.61),cut(.38,.32),cut(.19,.5))
+        add('#796655','#544c44',cut(.6,.14),cut(.83,.52),cut(.91,.48),cut(.96,.25))
+        add('#36322f','#211f25',cut(.6,.71),cut(.47,.46),cut(.46,.12),cut(.45,.5))
       }
+      add('#66676a','#394757',...outline)
+      if(narrow){
+        add('#89837c','#546070',nose,ridge[1],top(.74,.23),outer)
+        add('#242427','#101a27',ridge[1],top(.73,.22),top(.92,.13),top(.75,.24),ridge[2])
+      }else{
+        add('#53565a','#303d4e',outer,top(.7,.06),top(.64,.25),back.at(-1))
+        add('#232528','#131a26',ridge[3],top(.35,.17),top(.49,.21),top(.78,.12),outer,
+          top(.78,.132),top(.48,.22),top(.36,.185),top(.17,.24))
+        add('#918977','#667181',ridge[3],top(.35,.17),top(.2,.18))
+        add('#363537','#1a2533',top(.49,.21),top(.56,.34),top(.45,.51),top(.54,.34))
+      }
+      add('#b4a792','#aa9778',nose,top(.38,0),top(.15,.012))
+      add('#b4a792','#aa9778',outer,top(.79,0),top(.88,.017))
     }
-    // Start, length, innermost lateral position and lift in feet.
-    const breaks=[[58,45,7.2,.67],[328,51,6.8,.85],[487,46,6.4,.99],
-      [553,62,6.9,.91],[669,77,6.35,.86],[781,96,5.32,1.03],
-      [914,45,6.55,.78],[1000,85,6.12,.98],[1136,65,6.6,.89],[1242,52,7.25,.74]]
-    for(const [start,length,inside,rise] of breaks){
-      let prior
-      for(let i=0;i<=8;i++){
-        const t=i/8, s=start+length*t, outer=rim(s)-.04
-        const wave=Math.sin(4.93*s)
-        const width=Math.sin(t*Math.PI)
-        const x=clamp(outer-(outer-inside)*width*(.97+.29*wave),inside,outer)
-        const next=[x,s,0]
-        if(prior)plate(prior,next,rise,wave)
-        prior=next
+    block(683.44,7.96,14,.92,.60,.28,true)
+    block(812,5.35,25,1.10,.60,.40,false)
+
+    // A washout exposes rock, with a few spalled corners and cracks on
+    // the pavement side. Nothing bridges the void, even at tire height.
+    for(const [start,profile] of gaps){
+      const edge=(i,inset=0)=>[rim(start+4*i)-inset,start+4*i,0]
+      for(let i=1;i<profile.length;i++){
+        const a=edge(i-1),b=edge(i),k=i-.5+.21*Math.sin(start+i*5)
+        const stone=edge(k,.18+.16*Math.sin(start+3*i))
+        face('#3e3934',a,stone,b)
+        if(Math.abs(a[0]-b[0])>.8){
+          const notch=edge(k,.52),tip=[notch[0]-1.6,notch[1]-1.8,0]
+          face('#292728',a,notch,tip,[notch[0]+.12,notch[1],0],b)
+          face('#9e866a',stone,b,notch)
+        }
       }
     }
     for(const {line,station} of buckles){
@@ -692,7 +733,7 @@
   // support. Project each wheel separately, including bank and yaw.
   const tireRadius=.68, tread=.48
   function support(env,s,x){
-    if(!env.cliff || s<0 || (x<7 && s<cornerStart))return 1
+    if(!env.cliff || s<0 || (x+tread/2<innerLimit && s<cornerStart))return 1
     return smooth(.5+(rim(s)-x)/tread)
   }
   function heights(f,footprint) {
@@ -1537,7 +1578,7 @@
     }
     return {pull:curve(dy,.015,dy<0),turn:curve(dx,.05)}
   }
-  const api = { wetness, fractureEdge, tire, noseImpact, treeProfile, indicated, kias, REST_PITCH, TRIM, CRITICAL, scenario, airports, practice, directStrike, wingDrop, daily, score, scoreLetter, surfaceHeight, firstHeight, clearance, airspeed, initial, advance, grade, demo, yoke, aero, groundEffect, path, groundVelocity, projectedStation, hardestImpact, mainSink, clamp, KNOT, runway, wheelbase, relief, wind, cliffEdge, rockLimit, rim, endLip, endRim, cliffSection, slabs, slabEdge, downslope, dt: 1 / 120 }
+  const api = { wetness, innerLimit, fractureEdge, slabHeight, tire, noseImpact, treeProfile, indicated, kias, REST_PITCH, TRIM, CRITICAL, scenario, airports, practice, directStrike, wingDrop, daily, score, scoreLetter, surfaceHeight, firstHeight, clearance, airspeed, initial, advance, grade, demo, yoke, aero, groundEffect, path, groundVelocity, projectedStation, hardestImpact, mainSink, clamp, KNOT, runway, wheelbase, relief, wind, cliffEdge, rockLimit, rim, endLip, endRim, cliffSection, slabs, slabEdge, downslope, dt: 1 / 120 }
   if (typeof module !== 'undefined') module.exports = api
   else root.Landing = api
 })(globalThis)

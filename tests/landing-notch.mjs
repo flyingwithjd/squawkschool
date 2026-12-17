@@ -140,7 +140,20 @@ const paint=airfield.markings(center.env.width,end,center.env);
 const faded=paint.filter(m=>m.kind==="oldCenter").flatMap(m=>m.points);
 assert.ok(faded.length && faded.every(([x,s])=>Math.abs(x-4)<.61 && x<L.rim(s)));
 assert.ok(!airfield.markings(30,2200,L.practice("hard")).some(m=>m.kind==="oldCenter"));
-for(const {a,b,ridge} of center.env.seams){
+// Only two pieces of the old pavement protrude above the road. The
+// painted leading edge and the collider must agree at both corners.
+const {seams,slabLips}=center.env;
+assert.equal(slabLips.length,2);
+assert.equal(seams.length,slabLips.length);
+assert.ok(slabLips[1].s-slabLips[0].s>100);
+assert.ok(slabLips[1].width>slabLips[0].width*2);
+for(const [i,{a,b,ridge,panels}] of seams.entries()){
+  const slab=slabLips[i];
+  assert.deepEqual(ridge[0],[slab.x,slab.s,slab.h]);
+  const vertices=panels.flatMap(face=>face.points);
+  assert.ok(vertices.some(([x,s,h])=>x===slab.x+slab.width && s===slab.s+slab.width*slab.skew
+    && h===L.slabHeight(slab,1,0)));
+  for(const [x,s,h] of vertices)assert.ok(x<=L.rim(s) && h>=0 && h<=slab.h);
   assert.ok(a[1]<b[1]);
   for(const [x,s,h] of ridge){
     assert.ok(h>=0 && x<=L.rim(s));
@@ -369,6 +382,25 @@ function rolling(s,x,knots){
   f.impacts.push(f.contact);
   for(const leg of Object.values(f.wheels))Object.assign(leg,{down:true,touched:true,flex:.07});
   return f;
+}
+
+// The big missing section has no hidden concrete. First the tire hangs
+// in air, then the airplane rolls right. A centered pass stays supported.
+for(const x of [0,2.9]){
+  const f=rolling(1116,x,38);
+  let unsupported=0;
+  for(let n=0;n<240 && !f.ended && f.s<1194;n++){
+    L.advance(f,{turn:0,pull:0},L.dt);
+    const right=L.tire(f,"right");
+    if(right.x>L.rim(right.s)+.25 && !f.wheels.right.down)unsupported++;
+  }
+  assert.ok(!f.fracture);
+  if(x){
+    assert.ok(unsupported>40 && f.bank>4 && f.departure);
+    assert.equal(f.reason,"Over the edge");
+  }else{
+    assert.ok(!unsupported && !f.ended && f.s>=1194);
+  }
 }
 
 // No route through the threshold wreck on wheels. Flying over it is safe.

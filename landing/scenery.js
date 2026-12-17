@@ -617,7 +617,7 @@
         let x=(x0+a*step*ca+R)*density, z=station*rate
         for(let i=a;i<b;i++,x+=step*ca*density,z+=ds*rate){
           if(z<0 || z>=L*rate)continue
-          if(night && x>=(R+7)*density && x>=(R+(ds?Landing.rim(z/rate):lip))*density)continue
+          if(night && x>=(R+Landing.innerLimit)*density && x>=(R+(ds?Landing.rim(z/rate):lip))*density)continue
           const row=Math.min(Math.floor(z),data.length/stride-2)
           const col=Math.floor(x), frac=x-col, k=row*stride+col
           const v=data[k]+frac*(data[k+1]-data[k])
@@ -669,22 +669,45 @@
           }
           for(const i of cuts){
             const [d,y]=next[i], [offset,drop]=profile[i]
-            c.globalAlpha=transmission((a[1]-f.s)*.65+d*1.55)
+            // The first rock face backs the openings in the shoulder.
+            // Fog is painted over it in meadow. Blending this face with
+            // the sky as well lets clouds show through the washouts.
+            const upper=i===0 && a[1]>=0 && a[1]<lip.at(-1)[1]
+            c.globalAlpha=upper?1:transmission((a[1]-f.s)*.65+d*1.55)
             const p=[a[0]+d,a[1],-y],q=[b[0]+offset,b[1],-drop]
-            poly([u,v,q,p],i===1||i===5?'#293951':'#101c2b')
+            poly([u,v,q,p],upper?'#211e20':i===1||i===5?'#293951':'#101c2b')
             poly([u,v,p],Math.cos(d+a[1])>0?'#7891ad12':'#01051140')
             u=p; v=q
           }
           profile=next
         }
       }
-      // At wheel height the hanging concrete projects back across the
-      // road. Paint it behind the solid shelf in both lighting passes.
-      c.globalAlpha=lit?1:.48
+      // The headlight pass also needs a surface between the remaining
+      // sheets of concrete. Follow the same four-foot cuts as the road
+      // mask, with a thin asphalt edge over the exposed rock.
+      if(lit){
+        const rim=[],cap=[],rock=[]
+        for(const [x,s] of edge){
+          if(s>lip.at(-1)[1] || s>f.s+visibility*3)continue
+          if(s<0 || s<f.s-8)break
+          const out=x+2.6+.4*Math.cos(s*.43)
+          rim.push([x,s,0])
+          cap.push([x+.18,s,Landing.downslope(s,x+.18)])
+          rock.push([out,s,Landing.downslope(s,out)])
+        }
+        if(rim.length>1){
+          poly([...rim,...rock.reverse()],'#675745')
+          poly([...rim,...cap.reverse()],'#302c29')
+        }
+      }
+      // Hanging concrete can project beyond the rock or back across the
+      // road. Shade it with the cool palette in shadow and keep it solid
+      // behind the road mask in both passes.
+      c.globalAlpha=1
       for(const panel of Airfield.brokenConcrete()){
         if(panel.start>f.s+visibility*3.5)continue
         if(panel.end<f.s-12)break
-        for(const face of panel.faces)poly(face.points,face.color)
+        for(const face of panel.faces)poly(face.points,lit?face.color:face.replay)
       }
       // The old right-hand lamps went down with those panels.
       if(!lit)damagedLights(true)
@@ -760,7 +783,7 @@
       if(!night)rect(-R,0,2*R,L,'#526f65')
       else if(dark){
         const row=[[-R,0],[-R,L]]
-        for(let s=L;s>=0;s-=4)row.push([Landing.rim(s),s])
+        for(let s=Math.floor(L/4)*4;s>=0;s-=4)row.push([Landing.rim(s),s])
         poly(row,'#111d23')
       }
       if(!dark){
@@ -778,6 +801,13 @@
           if(face.s>f.s+visibility*4)continue
           if(face.s<f.s-30)break
           poly(face.points,face.color)
+        }
+        // Draw the displaced blocks over the cracks and the torn shoulder.
+        for(let i=f.env.seams.length-1;i>=0;i--){
+          const block=f.env.seams[i]
+          if(block.a[1]>f.s+visibility*4)continue
+          if(block.b[1]<f.s-12)break
+          for(const face of block.panels)poly(face.points,face.color)
         }
         // Both passes use the road's own fog and headlight masks.
         if(f.env.wreck)for(const patch of f.env.wreck.trail){

@@ -1106,8 +1106,9 @@ function simulate(net,f,p){
   const obstacles=f.env.wreck?.boxes?.map(b=>({
     x:b.s-p.s, y:b.h-p.h, z:b.x-p.x, rx:b.rs, ry:b.rh, rz:b.rx
   }))||[]
-  for(const {s,x,h,width,skew} of f.env.slabLips||[]){
-    obstacles.push({x:s-p.s+.75,y:h/2-p.h,z:x+width/2-p.x,rx:.75,ry:h/2,rz:width/2,skew})
+  for(const slab of f.env.slabLips||[]){
+    const {s,x,h,width,skew,length}=slab
+    obstacles.push({x:s-p.s+length/2,y:h/2-p.h,z:x+width/2-p.x,rx:length/2,ry:h/2,rz:width/2,skew,slab})
   }
   let obstacleContact=false
   function obstacle(box){
@@ -1134,17 +1135,18 @@ function simulate(net,f,p){
       const reach=tire?.24+(vertices[i].owner===noseLeg.id?0:4.1-MAIN_HALF_TRACK):r
       const pz=box.rz+reach-Math.abs(z)
       if(pz<=0)continue
-      // The outer corner of a concrete step is lower, and none of it
-      // supports a part outside the torn edge of the pavement.
-      if(skew && p.x+z+box.z>Landing.rim(station))continue
-      const half=skew?box.ry*(1-.28*sat((z+box.rz)/(2*box.rz))):box.ry
-      y-=skew?box.y+half-box.ry:box.y
+      // The full slab tips down both outboard and aft. It ends at the
+      // actual break, so a wheel in a washout still loses its support.
+      const slab=box.slab
+      if(slab && p.x+z+box.z>Landing.rim(station))continue
+      const half=slab?Landing.slabHeight(slab,sat((z+box.rz)/slab.width),sat((x+box.rx)/slab.length))/2:box.ry
+      y-=slab?box.y+half-box.ry:box.y
       const py=half+r-Math.abs(y)
       if(py<=0)continue
       let axis=0,delta=px*Math.sign(x||-1)
       // Prefer the entry face to the nearest face. Flight may hand
       // over the tire a fraction of one step into the obstacle.
-      if(old-box.x-skew*(z+box.rz)< -box.rx-r+.001 || tire&&(time===dt||skew)&&x<0){
+      if(old-box.x-skew*(z+box.rz)< -box.rx-r+.001 || tire&&(slab?x+box.rx<.75:time===dt&&x<0)){
         delta=-(box.rx+r+x)
       }else{
         if(py<px&&py<pz){axis=1;delta=py*Math.sign(y||1)}
@@ -1153,18 +1155,31 @@ function simulate(net,f,p){
       const slope=axis===0?skew:0
       const closing=-Math.sign(delta)*(vel[k+axis]-slope*vel[k+2])/Math.sqrt(1+slope*slope)
       delta/=1+slope*slope
+      const g=groups[vertices[i].owner]
+      // A folded wheel scrubs sideways on rough concrete. Only friction
+      // on top of the slab acts along the runway, scaled by contact load.
+      let dragLimit=0
+      if(slab&&axis===1&&delta>0){
+        const folded=tire&&(!g.mounted||pads.get(g).aft)
+        dragLimit=(folded?.8:mu[i])*delta
+      }
       for(let a=k-(tire?9:0);a<=k;a+=3){
         xyz[a+axis]+=delta
         xyz[a+2]-=slope*delta
+        if(dragLimit){
+          const dx=xyz[a]-before[a],dz=xyz[a+2]-before[a+2]
+          const drag=Math.min(1,dragLimit/Math.max(1e-9,Math.sqrt(dx*dx+dz*dz)))
+          xyz[a]-=drag*dx
+          xyz[a+2]-=drag*dz
+        }
       }
       if(closing<=0)continue
-      const g=groups[vertices[i].owner]
       shockAt(g.id,closing)
       stressPad(g,closing,tire&&axis===0&&delta<0)
       if(g===cabin||g===net.engine)loadRails(g,i,closing,Math.hypot(vel[k+(axis+1)%3],vel[k+(axis+2)%3]))
       if(closing>12)spark(i,'metal',closing)
       if(!obstacleContact){
-        events.push({time,part:g.name,kind:skew?'slab':'wreck'})
+        events.push({time,part:g.name,kind:slab?'slab':'wreck'})
         obstacleContact=true
       }
     }
@@ -1196,7 +1211,7 @@ function simulate(net,f,p){
       // terrain height but average the normal across its jagged ledges
       // so a rolling tire can pivot around the edge without snagging.
       const corner=f.env.cliff&&p.s+X>=brokenCorner
-      const cliff=corner||f.env.cliff&&p.x+Z>7
+      const cliff=corner||f.env.cliff&&p.x+Z>Landing.innerLimit
       const across=cliff?p.x+Z-Landing.rim(p.s+X):-Infinity
       const lip=corner&&across>-1.5&&across<4
       const edge=lip||across>0||cliff&&!f.departure
