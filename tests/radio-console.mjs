@@ -13,7 +13,7 @@ try {
  await p.route("**/radio/audio/*.mp3",r=>r.abort());
  await p.addInitScript(()=>{
    localStorage.setItem("sqs.access","1");
-   localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N576Y",inputMode:innerWidth===320?"builder":"type",tap:true,light:true,runways:{field:21,tower:35}}));
+   localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N172SP",inputMode:innerWidth===320?"builder":"type",tap:true,light:true,runways:{field:21,tower:35}}));
    speechSynthesis.speak=u=>{u.onstart?.();setTimeout(()=>u.onend?.(),10)};
  });
  for(const [width,height] of [[390,844],[320,568],[844,390],[768,1024],[1366,768]]){
@@ -25,7 +25,7 @@ try {
    await p.waitForSelector("#fs-ptt-btn:enabled");
    assert.equal(await p.locator("#fs-type-in,[data-inmode=builder],.fs-builder").count(),0);
    assert.match(await p.innerText("#fs-ptt-btn"),/hold to talk/i);
-   await p.evaluate(()=>window.heard="squawkfield traffic skyhawk 576 Yankee taxiing to Runway 21 squat field");
+   await p.evaluate(()=>window.heard="butler county traffic skyhawk one seven two sierra pop taxiing from the FBO ramp to Runway 24 via Alpha butler county");
    await p.locator("#fs-ptt-btn").click({delay:100});
    await p.click(".fs-interpret summary");
    await p.waitForTimeout(250);
@@ -39,16 +39,17 @@ try {
    await visible(".fs-interpret p");
    await p.click("#fs-continue-btn");
    await p.click(".fs-taxi-btn");
+   await p.click("#fs-skip-anim");
    await p.click("[data-inmode=type]");
    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem("sqs.radio.v1")).inputMode),undefined);
-   const call="Squawk Field traffic, Skyhawk Five Seven Six Yankee, departing Runway 21, westbound departure, Squawk Field";
-   const wrong=call.replace("Runway 21","Runway 3");
+   const call="Butler County traffic, Skyhawk One Seven Two Sierra Papa, departing Runway 24, southbound departure, Butler County";
+   const wrong=call.replace("Runway 24","Runway 6");
    await p.fill("#fs-type-in",wrong);
    await p.click("#fs-type-form button");
-   assert.match(await p.innerText(".fs-fb"),/✗ Runway 21/);
+   assert.match(await p.innerText(".fs-fb"),/✗ Runway 24/);
    await p.click(".fs-retry-hint");
    await p.click(".fs-retry-hint");
-   assert.match(await p.innerText("#fs-call-help"),/runway two one/i);
+   assert.match(await p.innerText("#fs-call-help"),/runway two four/i);
    assert.equal(await p.inputValue("#fs-type-in"),wrong);
    await p.fill("#fs-type-in",call);
    await p.waitForTimeout(250);

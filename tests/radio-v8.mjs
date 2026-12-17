@@ -11,6 +11,8 @@ fs.mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const ctx = await b.newContext({ viewport: { width: dev.w, height: dev.h }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
 const pg = await ctx.newPage();
+// Exercise fallback TTS. The companion v7 suite plays the recorded clips.
+await pg.route("**/radio/audio/*.mp3",route=>route.fulfill({status:200,body:"",contentType:"audio/mpeg"}));
 await pg.addInitScript(() => {
   localStorage.setItem("sqs.access", "1");
   localStorage.setItem("sqs.radio.v1", JSON.stringify({ tail: "N172SP", type: "Skyhawk", realism: "guided", inputMode: "type", voice: "auto", missions: { "keul-dep": { done: true, bestScore: 90 } } }));
@@ -50,17 +52,21 @@ await pg.waitForSelector("[data-mission]");
 ok((await pg.locator("[data-landing]").count()) === 0, "no Full Stop / Touch-and-Go selector on the hub");
 const hubText = await pg.evaluate(() => document.body.innerText);
 ok(!/boise|caldwell|aviation academy|kboi|keul|jackson jet/i.test(hubText), "hub has no real airport names");
-ok(/Squawk Field \(KSQF\)/i.test(hubText) && /Squawk Regional \(KSQR\)/i.test(hubText), "hub groups by airport");
-await pg.locator(".rd-prefs:has(#lighting) summary").first().click();
+const airports = await pg.locator("#choose-stage option").allTextContents();
+ok(["Butler County","Twin Star","Liberty Municipal","Squawk Regional","Squawk International"].every((name,i)=>airports[i]?.includes(name)), "hub orders all five airports by difficulty");
+await pg.locator("#audio-open").first().click();
 await pg.locator("#rd-voice-test").click();
-await pg.waitForTimeout(400);
-ok(await pg.evaluate(() => window.__spoken.some((t) => /cleared for takeoff/.test(t))), "Test voice sends speech after the tap (unlock + speak)");
-const firstCard = await pg.locator(".rd-missions[data-group=nontowered] .rd-mcard h3").first().textContent();
-ok(firstCard.includes("first traffic pattern"), `first non-towered mission is the first pattern (${firstCard})`);
-ok((await pg.locator(".rd-term").count()) > 5, "hub has tappable terms");
-await pg.locator(".rd-term").first().click();
+await pg.waitForFunction(() => window.__spoken.some(t=>t.trim()));
+ok(await pg.evaluate(() => window.__spoken.some((t) => /right downwind/i.test(t))), "Test voice sends speech after the tap (unlock + speak)");
+const firstCard = await pg.locator(".rd-missions[data-group=KSQA] .rd-mcard strong").first().textContent();
+ok(firstCard === "From the ramp to the pattern", `first non-towered mission includes the ramp and pattern (${firstCard})`);
+await pg.click("[data-tab='6']");
+ok((await pg.locator(".rd-slang-sec .rd-term").count()) > 5, "hub has tappable terms");
+await pg.locator(".rd-slang-sec .rd-term").first().click();
 ok(await pg.locator(".rd-pop:not([hidden])").count() === 1, "tapping a term opens a definition");
 await pg.mouse.click(5, 5);
+await pg.click("[data-tab='0']");
+await pg.click("#audio-open");
 let mf = await minFont();
 ok(mf.min >= 11, `hub min font ${mf.min}px (${mf.where})`);
 await shot("hub");
@@ -69,13 +75,17 @@ await shot("hub");
 async function startMission(id) {
   await pg.goto("http://127.0.0.1:8765/radio/");
   await pg.waitForSelector("[data-mission]");
-  await pg.locator(`[data-mission="${id}"] h3`).click();
+  const card = pg.locator("[data-mission="+id+"]");
+  const airport = await card.evaluate(el=>el.closest("[data-group]").dataset.group);
+  if (await pg.isVisible("#choose-stage")) await pg.selectOption("#choose-stage",airport);
+  else await pg.click("[data-stage="+airport+"]");
+  await card.click();
   await pg.waitForFunction(() => window.__rd && window.__rd.step);
   await pg.waitForTimeout(600);
 }
 
 async function waitIdle() {
-  await pg.waitForFunction(() => !window.__rd.state.moving, null, { timeout: 30000 });
+  await pg.waitForFunction(() => !window.__rd.state.moving && !window.__rd.state.arrivalAudio, null, { timeout: 30000 });
   await pg.waitForTimeout(250);
 }
 
@@ -114,14 +124,14 @@ async function fly(say = (st) => st.hint, { onTng = null, maxSteps = 80, skip = 
       await waitIdle();
       await pg.locator(".fs-taxi-btn", { hasText: st.correct }).first().click();
       if (st.tng && onTng) { await pg.waitForTimeout(1800); await onTng(st); }
-      const skip = pg.locator("#fs-skip-anim");
+      const button = pg.locator("#fs-skip-preview:visible,#fs-skip-anim:visible");
       await pg.waitForTimeout(400);
-      if (skip && await skip.count()) await skip.click().catch(() => {});
+      if (skip && await button.count()) await button.click().catch(() => {});
       await waitIdle();
     } else {
       if (st.freqKey) {
         const fb = pg.locator(`.fs-freq[data-fkey="${st.freqKey}"]`);
-        if (await fb.count()) await fb.click();
+        if (await fb.count() && !(await fb.evaluate(b=>b.classList.contains("on")))) await fb.click();
         await pg.waitForTimeout(150);
       }
       const text = say(st);

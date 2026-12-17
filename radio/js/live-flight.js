@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import {pathTools} from "./motion.js?v=c3c21f9c55";
-import {FEET_PER_UNIT} from "../data/airports.js?v=c3c21f9c55";
+import {pathTools} from "./motion.js?v=da43fca7b9";
+import {FEET_PER_UNIT} from "../data/airports.js?v=da43fca7b9";
 
 const {buildFlightCurve,buildShapedWaypoints}=pathTools(THREE);
 const bearing=(x,z)=>(Math.atan2(x,-z)*180/Math.PI+360)%360;
@@ -153,20 +153,29 @@ export function liveFlight(scene,airport,onMiss){
   }
   function prepare(steps,nodeId){
     const start=nodes[nodeId];
-    if(!start.ground && !tracks.has(null)){
-      const next=steps.find(s=>s.replyPath || s.kind==="taxi");
-      const path=next?.replyPath || next?.choices.find(c=>c.correct)?.path;
+    const current=tracks.get(null);
+    const next=steps.find(s=>s.approachPath || s.replyPath || s.kind==="taxi");
+    if(current?.approach && !next?.approachPath && next?.kind==="taxi"){
+      // A go-around supersedes the approach at the current position.
+      const pos=scene.getState();
+      track(null,{...pos,ground:pos.onGround},next.choices.find(c=>c.correct).path,false);
+    }else if(!start.ground && !current){
+      const path=next?.approachPath || next?.replyPath || next?.choices.find(c=>c.correct)?.path;
       // Do not anticipate a turn or entry while waiting for authorization.
       if(!path || path.at(-1)===nodeId || nodeId==="outside" && next!==steps[0]){
         coast(null,start);
-      }else track(null,start,path,false);
+      }else {
+        const job=track(null,start,path,false);
+        if(job && next?.approachPath)job.approach=true;
+      }
     }
     for(const [id,actor] of actors){
       if(actor.node.ground || tracks.has(id))continue;
       const moves=[];
       for(const s of steps){
         if(s!==steps[0] && s.stageTraffic)break;
-        const move=s.choices?.find(c=>c.correct)?.trafficMoves?.find(m=>m.id===id);
+        const legMoves=s.trafficMoves || s.choices?.find(c=>c.correct)?.trafficMoves;
+        const move=legMoves?.find(m=>m.id===id);
         if(move)moves.push(move);
       }
       actor.sequence=moves;

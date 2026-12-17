@@ -21,8 +21,8 @@ const heights=new Set([0,400,600,750,2000,2500,3000,3500,4000,4200,4500,4800,500
 for(const ap of Object.values(AIRPORTS))for(const n of Object.values(ap.nodes))heights.add(n.altFt);
 const directions="north northeast east southeast south southwest west northwest".split(" ");
 const runways=Array.from({length:36},(_,i)=>"runway "+speakRunway(i+1));
-const common=[...runways,...[...heights].map(altitudeWords),"right","left"];
-const positions=[...directions,"six miles","eight miles","ten miles","twelve miles","inbound right downwind","Squawk Field traffic","Squawk Field","full stop","right downwind","right base","final","clear of","on alfa"];
+const common=[...runways,...[...heights].map(altitudeWords),"right","left","center"];
+const positions=[...directions,"six miles","eight miles","ten miles","twelve miles","inbound right downwind","Squawk Field traffic","Squawk Field","Butler County traffic","Butler County","Twin Star traffic","Twin Star","full stop","right downwind","right base","final","clear of","on alfa"];
 const tails=[
   ...RADIO_AIRCRAFT.flatMap(a=>["N172SP","N831FW"].flatMap(t=>{
     const cs=buildCallsign(t,a.names[0]);
@@ -41,6 +41,9 @@ function add(speaker,voice,phrases) {
     if(!existsSync("radio/audio/"+file+".mp3")) jobs.push([file,voice,spoken]);
   }
 }
+// Mirror complete pattern groups at Butler County for the same cadence.
+const leftTraffic=["inbound left downwind","left downwind","left base","left crosswind","turning left base","turning left crosswind","turning left downwind"];
+positions.push(...leftTraffic);
 add("pilot","af_heart",[...common,...positions,...tails,...ATIS_LETTERS.map(a=>"with information "+a.word)]);
 add("control","am_fenrir",[...common,...tails]);
 for(const [role,voice,ids] of [
@@ -52,7 +55,9 @@ for(const [role,voice,ids] of [
   ...visitors.filter(a=>trafficBanks[a.role]===role).map(a=>a.spoken),"holding short","how far out are you","turning right base","on the go","touch and go","turning final","three mile straight in","short final","still on","turning right crosswind","departing","three mile straight in final","thanks","at"]);
 
 add("pilot","af_heart",[
- "Squawk Ground","Squawk Tower","Municipal Tower","Squawk Approach","International Approach",
+ "will follow on left downwind","entering left downwind","for left downwind","left downwind for",
+ "midfield left downwind","report left base","Ground point seven","Extend downwind Tower will call base","left traffic","request left closed traffic","left closed traffic",
+ "Squawk Ground","Squawk Tower","Municipal Tower","Liberty Tower","Liberty Municipal Tower","Squawk Approach","International Approach",
  "FBO ramp","taxiing to","holding short","taking","right closed traffic","departure to the",
  "crossing midfield above the pattern","extending to follow","staying outside the pattern","will follow on right downwind",
  "going around","request taxi","taxi via Bravo Mike","at Bravo and Foxtrot","request progressive taxi","holding position",
@@ -104,7 +109,7 @@ add("pilot","af_heart",[
 // Ordered lessons and common variations in manual transmissions.
 add("pilot","af_heart",[
   "taxiing from the FBO ramp to","via Alpha","on Alpha","taxiing to the FBO","taxiing to the FBO ramp",
-  "Municipal Ground","International Ground","verify cleared to land","taxi to the FBO","taxi to the FBO via Bravo",
+  "Municipal Ground","Liberty Ground","Liberty Municipal Ground","International Ground","verify cleared to land","taxi to the FBO","taxi to the FBO via Bravo",
   "at the FBO","ready to taxi","VFR","Squawk Regional","departure one two five point two","squawk","passing",
   "climbing VFR","straight out","cleared into the Bravo","maintain","Alpha to","tower one one eight point one",
   "looking for the Mooney","looking for the Cherokee","extend downwind","right traffic","make short approach",
@@ -112,6 +117,21 @@ add("pilot","af_heart",[
   "to follow the Bonanza on final","extending to follow the Bonanza","departing",...directions.map(d=>d+"bound departure"),
   "for departure to the","for departure","for","to","the","on","continue","taxi","requesting taxi","right downwind for",
   "left downwind","left base","left crosswind","turning","turning right","remaining in the pattern","full length"
+]);
+// Group the runway number with its side. In "22 Right at Foxtrot", the
+// word "right" belongs to the runway and isn't a turn at the intersection.
+add("pilot","af_heart",[
+  ...["22R","22C","22L","13L","13R"].map(rwy=>"runway "+speakRunway(rwy)),
+  "at Delta","at Hotel","at Kilo","Sierra Kilo","ramp","taxi to the Zulu ramp","via Zulu",
+  "unable to hold short","left at Charlie","on Charlie","verify crossing",
+  ...["Alfa Delta","Sierra Mike","Bravo Hotel","November Tango"].flatMap(route=>["via "+route,"taxi via "+route])
+]);
+add("pilot","af_heart",[
+  "departing the pattern northbound","unable short approach","request normal pattern",
+  // Keep the runway number with the position so "four, on Alfa" is
+  // distinguishable from another digit when monitoring the field.
+  "left downwind runway two four","final runway two four full stop",
+  "clear of runway two four on Alfa","taking runway three zero"
 ]);
 add("pilot","af_heart",arrivals.flatMap(a=>["looking for the "+a.short,"extending to follow the "+a.short]));
 add("pilot","af_heart",teaching.keys());

@@ -6,15 +6,20 @@ for(let n=1;n<=36;n++)for(const id of Object.keys(AIRPORTS)){
   const airport=createAirport(id,{tower:n,field:n});
   const {paint,runways,corners}=pavement(airport);
   const leads=paint.filter(p=>p.kind==="lead");
-  assert.equal(leads.length,id==="KSQF"?6:23,id+" "+n);
+  assert.equal(leads.length,({KSQA:5,KSQF:6,KSQT:6,KSQM:8,KSQR:23,KSQI:111})[id],id+" "+n);
   for(const [x,z] of [...corners,...paint.map(p=>p.path)].flat()){
     assert.ok(Number.isFinite(x)&&Number.isFinite(z));
   }
-  const axis=runways[0];
-  const alignment=([x,z],[a,b])=>Math.abs((x-a)*axis.dx+(z-b)*axis.dz)/Math.hypot(x-a,z-b);
+  const alignment=(axis,[x,z],[a,b])=>Math.abs((x-a)*axis.dx+(z-b)*axis.dz)/Math.hypot(x-a,z-b);
   for(const {path} of leads){
-    assert.ok(alignment(path[0],path[1])<.1);
-    assert.ok(alignment(path.at(-2),path.at(-1))>.99);
+    const [x,z]=path.at(-1);
+    const axis=runways.find(r=>{
+      const t=(x-r.x)*r.dx+(z-r.z)*r.dz;
+      return t>=0 && t<=r.length && Math.abs((x-r.x)*r.dz-(z-r.z)*r.dx)<r.width/2;
+    });
+    assert.ok(axis);
+    assert.ok(alignment(axis,path[0],path[1])<.1);
+    assert.ok(alignment(axis,path.at(-2),path.at(-1))>.99);
   }
   for(const {path} of paint.filter(p=>p.kind==="edge")){
     for(const [x,z] of path)for(const r of runways){

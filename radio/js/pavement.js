@@ -23,6 +23,14 @@ function strip([x,z,endX,endZ],width,runway=false) {
   return {x,z,dx,dz,length,width,runway,gaps:[[],[]],centers:[],
     at:(t,offset=0)=>[x+dx*t+dz*offset,z+dz*t-dx*offset]};
 }
+// A centerline extension isn't pavement. Use the finite strip for
+// traffic approaching another runway bank or moving around an end.
+export function onStrip(s,x,z,margin=0){
+  const along=(x-s.x)*s.dx+(z-s.z)*s.dz;
+  return along>=-margin && along<=s.length+margin &&
+    Math.abs((x-s.x)*s.dz-(z-s.z)*s.dx)<=s.width/2+margin;
+}
+
 function ranges(s,cuts) {
   const result=[];
   let start=0;
@@ -36,10 +44,69 @@ function ranges(s,cuts) {
 const arms=(s,t)=>[-1,1].filter(sign=>(sign<0?t:s.length-t)>s.width/2);
 const side=(s,other,direction)=>(s.dz*other.dx-s.dx*other.dz)*direction>0?1:0;
 
+// Intersect finite pavement strips, not their infinite centerlines. The
+// runways here are perpendicular, rounded slightly after airport rotation.
+// AC 150/5340-1M §2.2 gives precedence to the better approach, then the
+// more frequently used runway (the main bank is listed first).
+function intersections(runways,definitions){
+  const rank={visual:1,nonprecision:2,precision:3};
+  for(const r of runways)r.crossings=[];
+  for(const [i,a] of runways.entries())for(let j=i+1;j<runways.length;j++){
+    const b=runways[j];
+    const cross=a.dx*b.dz-a.dz*b.dx;
+    if(Math.abs(cross)<.999)continue;
+    const x=b.x-a.x,z=b.z-a.z;
+    const ta=(x*b.dz-z*b.dx)/cross,tb=(x*a.dz-z*a.dx)/cross;
+    if(ta<0||ta>a.length||tb<0||tb>b.length)continue;
+    const first=rank[definitions[i].approach]>=rank[definitions[j].approach];
+    a.crossings.push({start:ta-b.width/2,end:ta+b.width/2,priority:first});
+    b.crossings.push({start:tb-a.width/2,end:tb+a.width/2,priority:!first});
+  }
+}
+
+// The main strip owns the asphalt texture in each intersection. Secondary
+// pavement ends at its boundary and the paint stops a little farther back.
+export function runwaySections(strip,clearance=0){
+  return ranges(strip,strip.crossings.filter(c=>!c.priority)
+    .map(c=>[c.start-clearance,c.end+clearance]));
+}
+
+// Permanent LAHSO point on the first crosswind strip (normally 13L),
+// before the first intersection with the Center runway. At 4,275 ft this
+// clears the Hotel fillets and falls between runway centerline fixtures.
+function landAndHoldShort(airport,runways){
+  if(airport.id!=="KSQI")return;
+  const i=airport.runways.findIndex(r=>r.axis===90&&r.ends[0].endsWith("L"));
+  const center=airport.runways.find(r=>r.ends[0].endsWith("C"));
+  if(i<0||!center)return;
+  const strip=runways[i],station=4275;
+  // Both signs face the landing threshold. As seen by an arrival the
+  // Center runway's high-coordinate end is on the left (AC 150/5340-18H §1.5.5).
+  const angle=Math.atan2(-strip.dx,-strip.dz);
+  const text=center.ends[1]+"-"+center.ends[0];
+  const signs=[-1,1].map(side=>{
+    const [x,z]=strip.at(station*strip.length/airport.runways[i].footLength,side*(strip.width/2+8));
+    return {x,z,angle,type:"hold",text};
+  });
+  strip.lahso={station,active:airport.lahso===true,signs};
+}
+
 export function pavement(airport) {
   const taxi=airport.taxiways.flatMap(t=>t.segments.map(seg=>strip(seg,t.width)));
   const runways=airport.runways.map(r=>strip([r.x1,r.z1,r.x2,r.z2],r.width,true));
+  intersections(runways,airport.runways);
+  landAndHoldShort(airport,runways);
   const paint=[],corners=[],bayLights=[],lines=[...taxi,...runways];
+  // A route can change names at an intersection and still continue
+  // straight. Preserve its through centerline between the turn fillets.
+  const continues=(s,t)=>{
+    const [x,z]=s.at(t);
+    return taxi.some(other=>{
+      if(other===s||Math.abs(s.dx*other.dx+s.dz*other.dz)<.999)return false;
+      if(Math.abs((x-other.x)*other.dz-(z-other.z)*other.dx)>EPS)return false;
+      return onStrip(other,...s.at(t+(t<s.length/2?-1:1)));
+    });
+  };
   for(const [i,a] of taxi.entries())for(const b of lines.slice(i+1)){
     if(Math.abs(a.dx*b.dx+a.dz*b.dz)>.001)continue;
     const ta=(b.x-a.x)*a.dx+(b.z-a.z)*a.dz;
@@ -51,8 +118,8 @@ export function pavement(airport) {
     const radius=b.runway?LEAD_RADIUS:TAXI_RADIUS;
     // A through route keeps its straight centerline. A terminating route
     // branches only toward the available pavement, never off the threshold.
-    if(across.length===1)a.centers.push([ta-radius-offset,ta+radius+offset]);
-    if(!b.runway&&along.length===1)b.centers.push([tb-radius,tb+radius]);
+    if(across.length===1&&!continues(a,ta))a.centers.push([ta-radius-offset,ta+radius+offset]);
+    if(!b.runway&&along.length===1&&!continues(b,tb))b.centers.push([tb-radius,tb+radius]);
     for(const u of along) a.gaps[side(a,b,u)].push([ta-b.width/2-5,ta+b.width/2+5]);
     for(const v of across) b.gaps[side(b,a,v)].push([tb-a.width/2-5,tb+a.width/2+5]);
     for(const v of across)for(const u of along) {
@@ -99,15 +166,16 @@ export function pavement(airport) {
       for(const u of [-.72,0,.72])bayLights.push(at(half*u,outer+1.7));
     }
   }
-  for(const s of lines) {
-    if(!s.runway)for(const [a,b] of ranges(s,s.centers))paint.push({kind:"center",path:[s.at(a),s.at(b)]});
+  for(const s of taxi) {
+    for(const [a,b] of ranges(s,s.centers))paint.push({kind:"center",path:[s.at(a),s.at(b)]});
     for(const [index,sign] of [-1,1].entries()) {
       for(const [a,b] of ranges(s,s.gaps[index])){
-        const d=sign*(s.width/2-(s.runway?1.1:.45));
-        paint.push({kind:s.runway?"white":"edge",path:[s.at(a,d),s.at(b,d)]});
+        const d=sign*(s.width/2-.45);
+        paint.push({kind:"edge",path:[s.at(a,d),s.at(b,d)]});
       }
     }
   }
-  const blocked=(s,t,sign)=>s.gaps[sign===1?1:0].some(([a,b])=>t>=a-1&&t<=b+1);
+  const blocked=(s,t,sign)=>s.crossings?.some(c=>t>=c.start-1&&t<=c.end+1)||
+    s.gaps[sign===1?1:0].some(([a,b])=>t>=a-1&&t<=b+1);
   return {paint,corners,runways,taxi,blocked,bayLights};
 }

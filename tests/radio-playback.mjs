@@ -48,10 +48,10 @@ try{
  await send("Wrong");
  assert.equal((await log()).length,0);
  await p.evaluate(()=>window.hold=true);
- const line="Squawk Field traffic Skyhawk 576Y right downwind runway 30 Squawk Field";
+ const line="Butler County traffic Skyhawk 576Y left downwind runway 24 Butler County";
  await send(line);
  await p.click("#fs-continue-btn");
- assert.deepEqual(await log(),["Squawk Field traffic Skyhawk Five Seven Six Yankee right downwind Runway three zero Squawk Field"]);
+ assert.deepEqual(await log(),["Butler County traffic Skyhawk Five Seven Six Yankee left downwind Runway two four Butler County"]);
  assert.equal(await p.evaluate(()=>window.__rd.state.stepIdx),0);
  await end();
  await p.waitForSelector(".fs-taxi-btn");

@@ -1,7 +1,7 @@
 import {replayTranscripts} from "./fixtures/radio-transcripts.mjs";
 import {createRequire} from "node:module";
 import assert from "node:assert/strict";
-import {speakRunway} from "../radio/js/callsign.js";
+import {speakRunway,buildCallsign} from "../radio/js/callsign.js";
 import {situations} from "../radio/data/situations.js";
 const {chromium}=createRequire(import.meta.url)("playwright-core");
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),args:["--enable-unsafe-swiftshader"]});
@@ -19,12 +19,12 @@ try {
     await p.route("**/radio/audio/*.mp3",r=>r.abort());
     await p.addInitScript(({mode,history})=>{
       localStorage.setItem("sqs.access","1");
-      localStorage.setItem("sqs.radio.v1",JSON.stringify({situationHistory:history,mode,realism:mode==="learn"?"guided":"real",tail:"N576Y",inputMode:"ptt",light:true}));
+      localStorage.setItem("sqs.radio.v1",JSON.stringify({situationHistory:history,level:"easy",mode,realism:mode==="learn"?"guided":"real",tail:"N576Y",inputMode:"ptt",light:true}));
       speechSynthesis.speak=u=>{window.spoken=u.text;u.onstart?.();setTimeout(()=>u.onend?.(),10)};
     },{mode,history});
     await p.goto(home);
     await p.waitForSelector("#random-situation");
-    // Fix ATIS at Mike and vary runway between devices.
+    // Fix ATIS at Mike and vary the random registration between devices.
     await p.evaluate(()=>{
       const button=document.getElementById("random-situation");
       const orig=Math.random;
@@ -34,11 +34,16 @@ try {
       },{capture:true,once:true});
     });
     await p.click("#random-situation");
+    await p.waitForSelector("#fs-app");
+    const {practiceTail,airportId}=await p.evaluate(()=>window.__rd.meta);
+    assert.equal(airportId,"KSQM");
+    assert.ok(practiceTail && practiceTail!=="N576Y");
+    const who=buildCallsign(practiceTail).fullSpoken;
     if(mode==="checkride"){
       await p.click("#start-live");
       await p.waitForSelector("#fs-ptt-btn");
       assert.equal(await p.locator("#fs-hint-btn,#fs-call-help,#fs-continue-btn").count(),0);
-      await p.evaluate(()=>window.heard="Squawk Ground Skyhawk 576 Yankee with information Mike request taxi");
+      await p.evaluate(who=>window.heard="Liberty Ground "+who+" with information Mike request taxi",who);
       await p.locator("#fs-ptt-btn").click({delay:100});
       await p.waitForSelector(".rd-result");
       assert.match(await p.innerText(".rd-debrief-h"),/failed/i);
@@ -64,7 +69,7 @@ try {
       return r.top>=f.top-1 && r.bottom<=f.bottom+1 && r.left>=0 && r.right<=innerWidth+1 &&
         document.documentElement.scrollWidth<=innerWidth && document.querySelector(".fs-action-bar").getBoundingClientRect().bottom<=innerHeight+1;
     }),mode+" "+width+" "+locator);
-    await say("squat ground Skyhawk 576 Yankee with information Mike requesting taxi via Bravo");
+    await say("Liberty Ground "+who+" with information Mike requesting taxi via Bravo");
     assert.match(await p.innerText(".fs-checklist"),/4 of 5 items heard[\s\S]*✗ Starting position \(FBO ramp\)/);
     await visible(btn);
     assert.equal(await help.isVisible(),guided);
@@ -73,12 +78,12 @@ try {
     assert.match(await help.innerText(),/FBO ramp.*callsign/);
     await visible(help.locator("p").first());
     if(process.env.RADIO_SHOTS)await p.screenshot({path:process.env.RADIO_SHOTS+"/hint"+width+".png"});
-    assert.match(await help.innerText(),/Squawk Ground, Skyhawk Five Seven Six Yankee, FBO ramp, with information Mike, request taxi/);
+    assert.ok((await help.innerText()).includes("Liberty Ground, "+who+", FBO ramp, with information Mike, request taxi"));
     await p.click("#hear-example");
     await p.waitForFunction(()=>/information Mike/i.test(window.spoken));
     assert.equal(await p.evaluate(()=>window.__rd.state.attempts.length),1);
     await p.click("#fs-edit-heard");
-    const draft="Squawk Ground Skyhawk 576 Yankee at the FBO ramp with information Mike request taxi";
+    const draft="Liberty Ground "+who+" at the FBO ramp with information Mike request taxi";
     await p.fill("#fs-type-in",draft);
     await btn.click();
     await btn.click();
@@ -88,7 +93,7 @@ try {
     assert.equal(await p.locator(".fs-retry-hint").count(),0);
     assert.equal(await p.evaluate(()=>window.__rd.state.attempts.at(-1).score),100);
     const {hint:answer,evalSpec}=await p.evaluate(()=>window.__rd.step);
-    await say(answer.replace(/Runway \d+R/i,""));
+    await say(answer.replace(/Runway \d+/i,""));
     if(!guided)await btn.click();
     assert.ok((await help.innerText()).includes("runway "+speakRunway(evalSpec.runway)));
     await say(answer.replace(/Bravo Mike/i,"Mike Bravo"));

@@ -1,9 +1,16 @@
 // Local recognition smoke test using synthetic snippets from Squawk School.
-// Feed the shipped worker PCM only. This tests decoding independently of the
-// lesson grader and is not a measure of accuracy on real student voices.
+// The worker receives PCM only. Pass --flights to also grade its transcripts
+// against complete flight examples. This does not measure student accuracy.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { phrases } from "../radio/data/phrases.js";
+import { course } from "../radio/data/school.js";
+import { createAirport, randomWeather } from "../radio/data/airports.js";
+import { runwayPlan } from "../radio/data/runways.js";
+import { buildCallsign } from "../radio/js/callsign.js";
+import { spokenPilotCall } from "../radio/js/phraseology.js";
+import { pilotVoices, voiceParts } from "../radio/js/voice-pack.js";
+import { evaluateTransmission } from "../radio/js/evaluator.js";
 
 const calls = [
   ["municipal tower", "skyhawk one seven two sierra papa", "twelve miles", "east", "with information bravo", "inbound full stop"],
@@ -17,6 +24,48 @@ const files = calls.map(call => call.map(phrase => {
   assert.ok(phrases.pilot[phrase], phrase);
   return phrases.pilot[phrase];
 }));
+const expected = calls.map(call => call.join(" "));
+// Use the exact readbacks the two International taxi exercises present.
+// This covers all five runways and the transition from Right to Center.
+const cs = buildCallsign("N172SP");
+for (const id of ["international-hotel", "international-taxi"]) {
+  const mission = course.find(m => m.id === id);
+  const ap = createAirport(mission.airportId, {crosswindBank: mission.crosswindBank});
+  const run = runwayPlan(ap.id).scenario(mission.build(cs, randomWeather(ap.id, ap)));
+  const steps = run.steps.filter(s => ["taxi-limit", "crossing-clearance", "center-clearance"].includes(s.id));
+  assert.equal(steps.length, mission.crosswindBank ? 2 : 3);
+  for (const step of steps) {
+    const text = spokenPilotCall(step.hint, cs);
+    for (const voice of Object.keys(pilotVoices)) {
+      const clips = voiceParts(text, "pilot", voice);
+      assert.ok(clips?.length, text);
+      files.push(clips);
+      expected.push(text.toLowerCase().replace(/[.,]/g, "").replace(/\balfa\b/g, "alpha"));
+    }
+  }
+}
+const readbacks = [];
+if (process.argv.includes("--flights")) {
+  for (const id of ["county-go-around", "twin-departure-gap", "liberty-full-stop", "regional-revision",
+    "international-correction", "international-lahso", "international-cargo",
+    "international-verify", "international-alignment"]) {
+    const mission = course.find(m => m.id === id);
+    const airport = createAirport(mission.airportId, {crosswindBank: mission.crosswindBank});
+    const weather = {...randomWeather(airport.id, airport), atisWord:"Delta", atisCode:"D"};
+    const run = runwayPlan(airport.id).scenario(mission.build(cs, weather));
+    const steps = run.steps.filter(s => s.hint && s.evalSpec);
+    assert.ok(steps.length, id + " has no example transmissions");
+    for (const step of steps) {
+      const text = spokenPilotCall(step.hint, cs);
+      for (const voice of Object.keys(pilotVoices)) {
+        const clips = voiceParts(text, "pilot", voice);
+        assert.ok(clips?.length, text);
+        readbacks.push({index:files.length, name:[id,step.id,voice].join(" / "), spec:step.evalSpec, airport, weather});
+        files.push(clips);
+      }
+    }
+  }
+}
 const { chromium } = createRequire(import.meta.url)("playwright-core");
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || (process.platform === "darwin"
@@ -60,8 +109,13 @@ try {
     worker.terminate();
     return results;
   }, files);
-  assert.deepEqual(transcripts, calls.map(call => call.join(" ")));
-  console.log("Recognized all five synthetic calls, including changed altitude and registration");
+  assert.deepEqual(transcripts.slice(0,expected.length), expected);
+  console.log("Recognized", expected.length, "synthetic calls including altitude, registration and both International taxi routes");
+  for (const {index,name,spec,airport,weather} of readbacks) {
+    const result = evaluateTransmission(transcripts[index], spec, {airport,weather,callsign:cs,voice:true});
+    assert.ok(result.passed, name+" / "+transcripts[index]+" / "+result.missingCritical.join(", "));
+  }
+  if (readbacks.length) console.log(readbacks.length, "synthetic flight examples passed grading");
 } finally {
   await browser.close();
 }

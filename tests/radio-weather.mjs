@@ -7,28 +7,84 @@ import {towerAtis} from "../radio/data/regional.js";
 import {buildAwosBroadcast} from "../radio/data/missions.js";
 import {runwayPlan} from "../radio/data/runways.js";
 import {voiceParts} from "../radio/js/voice-pack.js";
-import {existsSync} from "node:fs";
+import {existsSync,statSync} from "node:fs";
 import {weatherVoice} from "../radio/data/weather-voice.js";
 
-for(const file of Object.values(weatherVoice))assert.ok(existsSync(new URL("../radio/audio/"+file+".mp3",import.meta.url)),file);
-for(const id of ["KSQR","KSQI","KSQM","KSQF"]){
-  for(let n=1;n<=36;n++){
-    const settings={tower:n,field:n},ap=createAirport(id,settings),plan=runwayPlan(id,settings);
-    for(const {word} of ATIS_LETTERS){
-      const w={...randomWeather(id,ap),atisWord:word};
-      const msg=id==="KSQF"?buildAwosBroadcast(ap,w):plan.scenario(towerAtis(w,ap.name)).broadcast;
-      const voice=voiceParts(msg.tts,msg.role);
-      assert.ok(voice?.length,msg.tts);
-      if(id!=="KSQF"){
-        const digits=String(n).split("").map(d=>"wx-"+d);
-        assert.equal(voice[1],"wx-"+word.toLowerCase());
-        assert.equal(voice.at(-1),voice[1]);
-        assert.deepEqual(voice.slice(voice.indexOf("wx-runways")+1,-2),[...digits,"wx-right",...digits,"wx-left"]);
-      }
-      const at=voice.indexOf("wx-altimeter")+1;
-      assert.equal(voice.slice(at,at+4).map(x=>x.slice(3)).join(""),w.altimeter.replace(".",""));
+// Verify both spoken inputs and the actual recording inventory, including
+// pressure rollovers, single runways, parallel designators and both CTAFs.
+const canonical=s=>s.toLowerCase().replace(/[,.!?:]/g," ").replace(/\s+/g," ").trim();
+const wordsByFile=new Map();
+for(const bank of Object.values(weatherVoice)){
+  for(const [words,file] of Object.entries(bank)){
+    const src=new URL("../radio/audio/"+file+".mp3",import.meta.url);
+    assert.ok(existsSync(src) && statSync(src).size>1000,file);
+    assert.ok(!wordsByFile.has(file),file);
+    wordsByFile.set(file,words);
+  }
+}
+const expected={
+  KSQA:"Butler County",KSQT:"Twin Star",KSQF:"Squawk Field",KSQM:"Liberty Municipal",
+  KSQR:"Squawk Regional",KSQI:"Squawk International"
+};
+const active={
+  KSQM:"Landing and departing runway 32.",
+  KSQR:"Landing and departing runways 28 Right and 28 Left.",
+  KSQI:"Landing runway 22 Right, departing runway 22 Left."
+};
+const hotelAtis="Landing runway 13 Left, departing runway 13 Right.";
+const centerAtis="Landing runway 22 Right, departing runway 22 Center.";
+const lahsoAtis="Landing runway 13 Left, departing runway 22 Center. LAHSO in effect.";
+for(const [id,station,crosswindBank=false,overrides={},operations=active[id]] of [
+  ...Object.entries(expected),
+  ["KSQI",expected.KSQI,true,{},hotelAtis],
+  ["KSQI",expected.KSQI,false,{departureRunway:"22C"},centerAtis],
+  ["KSQI",expected.KSQI,true,{departureRunway:"22C",lahso:true},lahsoAtis]
+]){
+  const ap=createAirport(id,{crosswindBank}),plan=runwayPlan(id,{crosswindBank});
+  assert.equal(ap.name,station);
+  if(crosswindBank)assert.equal(ap.defaultWind.dir,130);
+  for(let i=0;i<120;i++){
+    const {word,code}=ATIS_LETTERS[i%ATIS_LETTERS.length];
+    const w={...randomWeather(id,ap),...overrides,atisWord:word,atisCode:code,
+      altimeter:((2992+i%28)/100).toFixed(2),windDir:ap.defaultWind.dir+(i%3-1)*10,
+      windSpd:ap.defaultWind.speed+i%5,temp:16+i%8,dew:4+i%6};
+    const msg=ap.type==="nontowered"?buildAwosBroadcast(ap,w):plan.scenario(towerAtis(w,ap.name,crosswindBank)).broadcast;
+    const voice=voiceParts(msg.tts,msg.role);
+    assert.ok(voice?.length,msg.tts);
+    assert.ok(voice.length<=12,msg.tts);
+    assert.deepEqual(voiceParts(msg.text,msg.role),voice,msg.text);
+    assert.equal(voice.map(key=>wordsByFile.get(key)).join(" "),canonical(msg.tts),msg.tts);
+    assert.ok(voice.some(k=>k.endsWith("pressure"+w.altimeter.replace(".",""))));
+    assert.ok(voice.some(k=>k.endsWith("wind"+w.windDir+"-"+w.windSpd)));
+    assert.ok(msg.speaker.includes(ap.freqs[msg.role].freq));
+    if(msg.role==="atis"){
+      assert.ok(msg.text.startsWith(station+" information "+word+"."));
+      assert.ok(msg.text.includes(operations),msg.text);
+      assert.equal(msg.text.includes("LAHSO"),!!overrides.lahso);
+      assert.equal(voice.includes("wx3-tower-lahso"),!!overrides.lahso);
+      assert.ok(msg.text.endsWith("information "+word+"."));
+    }else{
+      assert.ok(msg.text.startsWith(station+" automated weather observation."));
+      assert.ok(msg.text.includes("Clear below 12,000."));
+      assert.doesNotMatch(msg.text,/runway|information|sky clear/i);
     }
   }
+}
+for(const [runway,arrive,depart] of [[13,"Left","Right"],[22,"Right","Left"]]){
+  const assignment="Landing runway "+runway+" "+arrive+", departing runway "+runway+" "+depart+".";
+  assert.deepEqual(voiceParts(assignment,"atis"),["wx3-tower-split"+runway]);
+  for(const dir of [runway*10-10,runway*10,runway*10+10]){
+    for(let speed=9;speed<=13;speed++){
+      const group="Wind "+dir+" at "+speed+".";
+      assert.deepEqual(voiceParts(group,"atis"),["wx3-tower-wind"+dir+"-"+speed],group);
+    }
+  }
+}
+// Legacy exercises may rotate Regional away from the three main recordings.
+for(let n=1;n<=36;n++){
+  const msg=runwayPlan("KSQR",{tower:n}).scenario(towerAtis(randomWeather("KSQR"))).broadcast;
+  assert.ok(msg.text.includes(n+" Right and "+n+" Left"));
+  assert.equal(voiceParts(msg.tts,msg.role).map(key=>wordsByFile.get(key)).join(" "),canonical(msg.tts));
 }
 const {chromium,webkit,devices}=createRequire(import.meta.url)("playwright-core");
 const base=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/";
@@ -37,14 +93,19 @@ const browser=process.env.WEBKIT ? await webkit.launch() : await chromium.launch
   args:["--enable-unsafe-swiftshader"]
 });
 try{
-  for(const [profile,id,station] of [["iPhone 14","radio-taxi","atis"],["iPad (gen 7)","radio-ramp","awos"],[null,"sqr-cold-dep","atis"],[null,"sqf-dep","awos"]]){
+  for(const [profile,id,station,airport,operations=active[airport]] of [
+      ["iPhone 14","radio-taxi","atis","KSQM"],["iPad (gen 7)","radio-ramp","awos","KSQA"],
+      [null,"sqr-cold-dep","atis","KSQR"],[null,"international-arrival","atis","KSQI"],
+      [null,"international-taxi","atis","KSQI"],[null,"international-hotel","atis","KSQI",hotelAtis],
+      [null,"international-correction","atis","KSQI",centerAtis],[null,"international-lahso","atis","KSQI",lahsoAtis],
+      [null,"sqf-inbound","awos","KSQT"],["iPhone 14","sqf-first-flight","awos","KSQA"]]){
     const p=await browser.newPage(profile?devices[profile]:{});
     const errors=[];
     p.on("pageerror",e=>errors.push(e.message));
     p.setDefaultTimeout(12000);
     await p.addInitScript(()=>{
       localStorage.setItem("sqs.access","1");
-      localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N172SP",light:true,runways:{tower:9,field:31}}));
+      localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N172SP",light:true}));
       window.fallback=[];
       speechSynthesis.speak=u=>{if(u.text.trim())window.fallback.push(u.text)};
       window.reports=[];
@@ -54,6 +115,7 @@ try{
           const src=this.buffer.getChannelData(0);
           let power=0;
           for(const x of src)power+=x*x;
+          window.weatherSource=this;
           window.reports.push({seconds:this.buffer.duration,power:power/src.length});
         }
         return start.apply(this,args);
@@ -64,15 +126,37 @@ try{
     await p.waitForSelector(selector);
     const initial=await p.evaluate(()=>[__rd.state.stepIdx,__rd.state.activeFreq,__rd.state.lastAtc?.text ?? __rd.step.broadcast?.text]);
     if(profile)await p.tap(selector);
-    else if(await p.isVisible("#fs-listen-next:text('Play call')"))await p.click("#fs-listen-next");
+    else if(initial[1]===await p.getAttribute(selector,"data-freq") &&
+      await p.isVisible("#fs-listen-next:text('Play call')"))await p.click("#fs-listen-next");
+    else await p.click(selector);
     await p.waitForFunction(()=>window.reports.length>0);
     const [report,voice,fail,index]=await p.evaluate(()=>[__rd.state.lastAtc,window.reports[0],window.fallback,__rd.state.stepIdx]);
     assert.equal(report.role,station);
     assert.equal(index,initial[0]);
     assert.ok(voice.power>.00001);
     assert.deepEqual(fail,[]);
-    if(station==="atis")assert.match(report.text,/9 Right and 9 Left/);
-    if(profile){
+    assert.ok(report.text.startsWith(expected[airport]+" "),report.text);
+    if(station==="atis"){
+      assert.ok(report.text.includes(operations),report.text);
+      assert.equal(report.text.includes("LAHSO"),id==="international-lahso");
+    }
+    if(await p.evaluate(()=>__rd.step.kind==="listen" && __rd.step.freqKey===__rd.state.lastAtc.role)){
+      // Copy the weather while the decoded clip is still playing. The source
+      // must actually stop as well as moving the lesson on to the next call.
+      if(station==="atis")assert.equal(await p.innerText("#fs-listen-next"),"ATIS copied");
+      if(id==="international-taxi"){
+        await p.click("#fs-listen-replay");
+        await p.waitForFunction(()=>window.reports.length===2);
+      }
+      await p.evaluate(()=>window.weatherSource.addEventListener("ended",()=>window.weatherStopped=true));
+      assert.equal(await p.locator("#fs-led.rx").count(),1);
+      if(profile)await p.tap("#fs-listen-next");
+      else await p.click("#fs-listen-next");
+      await p.waitForFunction(i=>window.weatherStopped && __rd.state.stepIdx===i+1,index,{timeout:1500});
+      assert.equal(await p.locator("#fs-led.rx").count(),0);
+      const nextFreq=station==="awos"?await p.getAttribute("[data-fkey=ctaf]","data-freq"):initial[1];
+      assert.equal(await p.evaluate(()=>__rd.state.activeFreq),nextFreq);
+    }else if(profile){
       const back='[data-freq="'+initial[1]+'"]';
       await p.tap(back);
       assert.equal(await p.evaluate(()=>__rd.state.activeFreq),initial[1]);

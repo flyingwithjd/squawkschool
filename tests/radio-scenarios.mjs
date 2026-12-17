@@ -14,10 +14,12 @@ try {
    localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N831FW",light:true}));
    speechSynthesis.speak=u=>{u.onstart?.();setTimeout(()=>u.onend?.(),10)};
  });
- for (const [flight,branch] of [["sqr-cold-dep"],["sqr-holdshort-hs1"],["sqr-standby-trap"],["municipal-arrival"],["international-arrival"],["sqr-pattern-slang","unable"],["sqf-pattern-first","low approach"],["sqf-pattern-first","stop and go"],["field-to-regional"],["sqr-arrival","clarify"]]) {
+ for (const [flight,branch] of [["sqr-cold-dep"],["sqr-holdshort-hs1"],["sqr-standby-trap"],["municipal-departure"],["municipal-arrival"],["international-arrival"],["international-hotel"],["international-taxi"],["international-lahso"],["international-correction"],["international-cargo"],["international-alignment"],["international-verify"],["county-go-around"],["twin-departure-gap"],["liberty-full-stop"],["regional-revision"],["sqr-pattern-slang","unable"],["sqf-pattern-first","low approach"],["sqf-pattern-first","stop and go"],["field-to-regional"],["sqr-arrival","clarify"]]) {
    await p.goto("http://127.0.0.1:8765/radio/?flight="+flight);
    await p.waitForSelector("#fs-dock");
    const seen=[];
+   const expected={ "county-go-around":"KSQA","twin-departure-gap":"KSQT","liberty-full-stop":"KSQM","international-correction":"KSQI","international-cargo":"KSQI","international-verify":"KSQI","international-alignment":"KSQI","international-lahso":"KSQI","municipal-departure":"KSQM","municipal-arrival":"KSQM","international-arrival":"KSQI","international-hotel":"KSQI","international-taxi":"KSQI","sqr-arrival":"KSQR","sqf-pattern-first":"KSQA","field-to-regional":"KSQT" };
+   assert.equal(await p.evaluate(()=>window.__rd.airport.id),expected[flight]||"KSQR");
    for(let n=0;n<60;n++) {
      if(await p.locator(".rd-debrief").count()) break;
      const st=await p.evaluate(()=>window.__rd.step);
@@ -43,16 +45,21 @@ try {
        await say(text);
        if(await p.locator("#fs-continue-btn").count()) await p.locator("#fs-continue-btn").click();
      }
-     try {await p.waitForFunction(id=>document.querySelector(".rd-debrief") || window.__rd.step?.id!==id,st.id)}
+     try {await p.waitForFunction(id=>document.querySelector(".rd-debrief,#fs-skip-anim") || window.__rd.step?.id!==id,st.id);
+     if(await p.isVisible("#fs-skip-anim"))await p.click("#fs-skip-anim");
+     await p.waitForFunction(id=>document.querySelector(".rd-debrief") || window.__rd.step?.id!==id,st.id)}
      catch(e){console.error(flight,st.id,await p.innerText("#fs-dock"));throw e}
      if (flight==="municipal-arrival" && st.id==="initial") {
-       assert.equal(await p.evaluate(()=>window.__rd.state.radioLog.filter(x=>x.text==="Aircraft calling Municipal Tower, standby.").length),1);
+       assert.equal(await p.evaluate(()=>window.__rd.state.radioLog.filter(x=>x.text==="Aircraft calling Liberty Tower, standby.").length),1);
      }
    }
    assert.ok(await p.locator(".rd-debrief").count());
    if(branch==="unable") assert.ok(seen.includes("normal-base")&&!seen.includes("fly-short-app"));
    if(branch==="stop and go") assert.ok(seen.includes("pf-stopped"));
    if(branch==="low approach") assert.ok(seen.includes("pf-l1-final"));
+   if(["international-hotel","international-taxi"].includes(flight))assert.ok(seen.includes("scan-final"));
+   if(flight==="international-hotel")assert.ok(seen.includes("taxi-hotel") && seen.includes("november-turn"));
+   if(flight==="international-taxi")assert.deepEqual(seen.slice(-10),["crossing-clearance","clear-parallel","center-clearance","kilo-decision","handoff","tower-luaw-call","readback-hold","wait-intersection","lineup-readback","lineup"]);
    if(flight==="field-to-regional") assert.ok(seen.includes("following")&&seen.includes("taxi-to-fbo"));
    assert.equal(errors.length,0);
    console.log(flight,branch || "",seen.length,"steps passed");

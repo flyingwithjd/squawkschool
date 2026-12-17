@@ -197,12 +197,13 @@ test("all 36 runway orientations keep reciprocal signs, pattern heights, heading
     const selection={field:n,tower:n};
     for(const id of Object.keys(AIRPORTS)) {
       const ap=createAirport(id,selection);
-      const field=id==="KSQF";
+      const field=ap.type==="nontowered";
+      const parallel=ap.runways.length>1;
       assert.equal(ap.elevation,0);
       assert.equal(ap.tpa,1000);
       assert.equal(ap.nodes[field?"dw_30":"dw_mid"].altFt,1000);
       assert.equal(ap.nodes[field?"rwy_30_lu":"rwy_28r_lu"].hdg,n*10);
-      assert.deepEqual(ap.runways[0].ends,[reciprocal(n)+(field?"":"L"),n+(field?"":"R")]);
+      assert.deepEqual(ap.runways[0].ends,[reciprocal(n)+(parallel?"L":""),n+(parallel?"R":"")]);
       assert.equal(ap.activeRunway,ap.runways[0].ends[1]);
       if(field) assert.equal(ap.nodes.midfield_over.altFt,1500);
       for(const node of Object.values(ap.nodes)) {

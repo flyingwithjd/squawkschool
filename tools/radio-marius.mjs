@@ -19,6 +19,16 @@ const lines=[
   "Cleared touch and go, make right closed traffic.",
   "Cleared touch and go, right closed traffic.",
   "Taxi via Bravo, Foxtrot, hold short of",
+  "Runway two two center", "at Delta", "at Hotel",
+  "Taxi via Alfa, Delta, hold short of", "Taxi via Sierra, Mike.",
+  "Taxi via Bravo, Hotel, hold short of", "Taxi via November, Tango.",
+  "International Tower, hold short of", "Traffic landing",
+  "Can you make short approach?", "Traffic exiting the runway.",
+  "Cleared to land, hold short of", "Traffic, a jet departing",
+  "Roger", "Correction", "Turn left at Charlie",
+  "Taxi to the Zulu ramp via Alfa, Delta, hold short of",
+  "Taxi via Sierra, Kilo, hold short of", "At Kilo, taxi to the ramp via Zulu.",
+  "At Mike, taxi to the ramp via Zulu.", "Verify you are aligned with",
   "Taxi via Bravo, Mike.",
   "On Foxtrot", "at Foxtrot, continue via Alfa to", "at Foxtrot, no delay, continue via Alfa to",
   "Traffic Express jet on final", "Express is clear, cross", "contact tower eighteen one at the end",
@@ -37,6 +47,8 @@ const lines=[
   "Radar contact, contact Squawk Tower one one eight point one.",
   "contact Squawk Tower one one eight point one",
   "contact Squawk Ground one two one point seven", "contact ground point seven",
+  "International Ground", "Liberty Ground", "Liberty Tower",
+  "contact Liberty Ground one two one point seven", "Liberty Ground, taxi to the FBO via Bravo.",
   "contact International Ground one two one point seven", "contact Municipal Ground one two one point seven",
   "Squawk Ground, taxi to the FBO via Bravo.", "Municipal Ground, taxi to the FBO via Bravo.",
   "International Ground, taxi to the FBO via Bravo.", "Municipal Tower", "International Approach",
@@ -92,7 +104,7 @@ const bank={},jobs=[];
 for (const line of lines) {
   const key=line.toLowerCase().replace(/[,.!?:]/g," ").replace(/\s+/g," ").trim();
   if(Object.hasOwn(bank,key))continue;
-  const text=line.replace(/hold position/gi,"Hold, position").replace(/^resume taxi$/i,"Resume, taxi.").replace(/\bfbo\b/gi,"F B O").replace(/\bvfr\b/gi,"V F R").replace(/\balfa\b/gi,"Alpha");
+  const text=line.replace(/hold position/gi,"Hold, position").replace(/^resume taxi$/i,"Resume, taxi.").replace(/\bfbo\b/gi,"F B O").replace(/\bvfr\b/gi,"V F R").replace(/\bifr\b/gi,"I F R").replace(/\balfa\b/gi,"Alpha");
   const id="m"+createHash("sha256").update("marius-1|"+text).digest("hex").slice(0,12);
   bank[key]=id;
   jobs.push([id,text]);

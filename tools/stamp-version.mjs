@@ -1,5 +1,5 @@
 // Cache-busting stamp. Run before every deploy:  node tools/stamp-version.mjs
-// For a local Landing Challenge preview, use node tools/stamp-version.mjs --landing.
+// Use --landing or --radio for a release limited to that section.
 // GitHub Pages serves everything with max-age=600, so a phone can mix a new page with old cached modules.
 // This writes one build version (a hash of the site's code, ignoring existing stamps, so it only changes when code does)
 // onto every relative module import, dynamic import, the CSS link, the app entry and the import map in index.html.
@@ -16,7 +16,7 @@ const files = [
 const CSS = path.join(ROOT, "css/app.css"), HTML = path.join(ROOT, "index.html");
 const RCSS = path.join(ROOT, "radio/css/radio.css"), RHTML = path.join(ROOT, "radio/index.html");
 const LCSS = path.join(ROOT, "landing/style.css"), LHTML = path.join(ROOT, "landing/index.html");
-const extra = [RCSS, RHTML, LCSS, LHTML, path.join(ROOT, "css/activities.css"), path.join(ROOT, "css/learn.css"), path.join(ROOT, "css/flight-lab.css"), path.join(ROOT, "css/checklists.css")].filter((f) => fs.existsSync(f));
+const extra = [RCSS, path.join(ROOT, "radio/css/school.css"), RHTML, LCSS, LHTML, path.join(ROOT, "css/activities.css"), path.join(ROOT, "css/learn.css"), path.join(ROOT, "css/flight-lab.css"), path.join(ROOT, "css/checklists.css")].filter((f) => fs.existsSync(f));
 const strip = (t) => t.replace(/\?v=[0-9a-f]+/g, "").replace(/<meta name="build" content="[^"]*">\n?/, "");
 const hash = crypto.createHash("sha1"); for (const f of [...files, CSS, HTML, ...extra]) { hash.update(path.relative(ROOT, f)); hash.update(strip(fs.readFileSync(f, "utf8"))); }
 const courses = path.join(ROOT, "landing/courses");
@@ -25,11 +25,11 @@ for (const image of fs.readdirSync(courses).filter(f => f.endsWith(".webp")).sor
   hash.update(fs.readFileSync(path.join(courses, image)));
 }
 const V = hash.digest("hex").slice(0, 10), Q = "?v=" + V;
-const landingOnly = process.argv.includes("--landing");
-const landingDir = path.join(ROOT, "landing") + path.sep;
+const section = ["landing", "radio"].find(name => process.argv.includes("--" + name));
+const sectionDir = section && path.join(ROOT, section) + path.sep;
 let changed = 0;
 const put = (f, t) => {
-  if (landingOnly && !f.startsWith(landingDir)) return;
+  if (sectionDir && !f.startsWith(sectionDir)) return;
   if (fs.readFileSync(f, "utf8") !== t) { fs.writeFileSync(f, t); changed++; }
 };
 for (const f of files) { let t = strip(fs.readFileSync(f, "utf8"));
@@ -46,7 +46,7 @@ if (fs.existsSync(RHTML)) {
   let rhtml = strip(fs.readFileSync(RHTML, "utf8"));
   rhtml = rhtml
     .replace(/href="\.\.\/css\/app\.css"/, `href="../css/app.css${Q}"`)
-    .replace(/href="\.\/css\/radio\.css"/, `href="./css/radio.css${Q}"`)
+    .replace(/href="\.\/css\/(radio|school)\.css"/g, `href="./css/$1.css${Q}"`)
     .replace(/src="\.\/js\/app\.js"/, `src="./js/app.js${Q}"`)
     .replace(/("three":\s*"[^"]+?\.js)"/, `$1${Q}"`)
     .replace(/<meta name="build" content="[^"]*">\n?/, "")

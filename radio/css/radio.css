@@ -1284,7 +1284,8 @@ body.in-sim #top {
 .fs-console .fs-atc-head{flex-wrap:wrap}
 .fs-console .fs-atc-acts{margin-left:auto}
 .fs-console :is(.rd-mini-btn,.rd-opt){min-height:36px}
-.fs-console.has-feedback #fs-atc:not(.alert) .fs-atc-txt,.fs-console.has-feedback .fs-cue-txt,.fs-console.has-feedback .fs-cue:not(:has(button)),.fs-console.moving .fs-cue,
+.fs-console.has-feedback #fs-atc:not(.alert) .fs-atc-txt,.fs-console.has-feedback .fs-cue-txt,.fs-console.has-feedback .fs-cue:not(:has(button)),.fs-console.moving .fs-cue:not(.fs-traffic-cue),
+.fs-console.moving:has(#fs-spk-pill.traffic:not([hidden])) .fs-cue,
 .fs-console[data-phase=listen]:has(#fs-spk-pill.traffic:not([hidden])) .fs-cue{display:none}
 .fs-console[data-phase=listen] #fs-atc .fs-atc-acts #fs-sayagain{display:none}
 .fs-console[data-phase=listen] #fs-dock .fs-controls{position:static}
@@ -1538,8 +1539,16 @@ body.in-sim #top {
   .fs-console:has(.fs-typeform){max-height:60dvh}
 }
 .fs-status:has(#fs-skip-preview){color:var(--acc)}
-#fs-skip-preview{font:inherit;letter-spacing:.04em;color:var(--ink2);padding:0 6px;min-height:34px;margin:-11px -6px -8px 0;border:0;background:none;cursor:pointer}
-#fs-skip-preview:is(:hover,:focus-visible){color:var(--gold)}
+#fs-fast{gap:10px;white-space:nowrap}
+#fs-fast::after{content:"";margin-left:auto;width:13px;height:13px;border-radius:4px;border:1px solid var(--ink2)}
+#fs-fast[aria-pressed=true]::after{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 3px #11161e}
+#fs-skip-anim,#fs-skip-preview:not([hidden]){display:inline-flex;gap:7px;align-items:center;justify-content:center;font:600 14px var(--sans);letter-spacing:0;text-transform:none;white-space:nowrap;cursor:pointer}
+#fs-skip-preview{min-height:36px;margin:-9px 0 -9px 8px;padding:0 10px;color:var(--gold);background:#2e2416;border:1px solid #846037;border-radius:9px}
+#fs-skip-preview:is(:hover,:focus-visible){border-color:var(--gold)}
+@media(max-width:380px){
+  #fs-skip-anim,#fs-skip-preview:not([hidden]){font-size:13px;gap:5px;padding-inline:8px}
+  .fs-controls:has(#fs-skip-anim) #fs-movement{padding-inline:4px;letter-spacing:.04em}
+}
 @media(max-width:840px){
   .rd-random{grid-template-columns:1fr 1fr;align-items:end;gap:12px;padding:16px}
   .rd-random-copy{grid-column:1/-1}

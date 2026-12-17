@@ -1,6 +1,6 @@
 // Squawk School pilot speech. No scenario, transcript hints or expected answers enter this worker.
 import * as ort from './ort.wasm.bundle.min.mjs';
-import {rankWords,recognition} from './ctc.mjs?v=7';
+import {rankWords,recognition} from './ctc.mjs?v=8';
 import {speechWindow} from './signal.mjs?v=1';
 ort.env.wasm.numThreads=1;
 const files={

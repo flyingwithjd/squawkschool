@@ -43,5 +43,19 @@ export const clipsByText={
   "Lakeside traffic, Skyhawk four Tango, departing runway three zero, Lakeside.": "q6-2",
   "Squawk Field traffic, yellow Cub, going around runway three zero, Squawk Field.": "q6-3",
   "Squawk Field traffic, Bonanza four four Bravo, three miles straight in runway three zero, Squawk Field.": "q6-4",
-  "Aircraft calling, standby.": "t43"
+  "Twin Star traffic, yellow Cub on final three zero, Twin Star.": "q1-1-twin",
+  "Twin Star traffic, Bonanza five miles straight in three zero, Twin Star.": "q1-5-twin",
+  "Aircraft calling Liberty Tower, standby.": "q3-0-liberty",
+  "Skyhawk eight three one Foxtrot Whiskey, Liberty Tower, standby.": "q3-1-liberty",
+  "Twin Star traffic, Skyhawk five two Delta, ten miles northeast at four thousand five hundred, inbound for right downwind runway three zero, Twin Star.": "q6-0-twin",
+  "Twin Star traffic, Cherokee three Alfa, right base runway three zero, full stop, Twin Star.": "q6-1-twin",
+  "Twin Star traffic, yellow Cub, going around runway three zero, Twin Star.": "q6-3-twin",
+  "Twin Star traffic, Bonanza four four Bravo, three miles straight in runway three zero, Twin Star.": "q6-4-twin",
+  "Aircraft calling, standby.": "t43",
+  "Skyhawk five six two November Delta, traffic, helicopter off your left wing, correction, off your right wing, westbound.": "m5e9f8aaa1a67",
+  "Skyhawk six zero two Sierra Bravo, turn left when able, contact Ground point seven.": "mfb5ef181e03e",
+  "Skyhawk seven three five Echo Charlie, hold short of runway two eight left, waiting for your IFR release, traffic on a two mile final.": "m96166d56b261",
+  "Skyhawk five niner four Romeo Mike, can you make a short approach?": "m82584d0b036d",
+  "Twin Star traffic, Cherokee six zero eight Lima, going around runway three zero, departing to the northwest, Twin Star.": "q7-4-twin",
+  "Skyhawk two seven five Tango Delta, hold position, give way to the helicopter crossing Bravo from left to right.": "mb30cbb0cb36c"
 };

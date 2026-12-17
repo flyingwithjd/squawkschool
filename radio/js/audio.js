@@ -1,4 +1,4 @@
-import {voiceParts,composeVoice,hasVoice,spokenRadio} from "./voice-pack.js?v=c3c21f9c55";
+import {voiceParts,composeVoice,hasVoice,spokenRadio} from "./voice-pack.js?v=da43fca7b9";
 // VHF Radio Audio Engine for Squawk School Radio Trainer (v2 — Natural Multi-Voice).
 // Ranks browser voices to prefer Neural / Natural / Premium / Enhanced / Google / Apple Siri voices
 // and filters out robotic/novelty legacy voices. Spreads distinct voices across ATIS, Ground, Tower,
@@ -41,8 +41,8 @@ export function createRadioAudio() {
 
   const ROLE_PROFILES = {
     pilot:    { rateClean: 1, rateReal: 1, pitch: 1, staticVol: 0.03, slot: 5 },
-    atis:     { rateClean: 0.96, rateReal: 1.09, pitch: 0.95, staticVol: 0.042, slot: 0 },
-    awos:     { rateClean: 0.94, rateReal: 1.04, pitch: 0.91, staticVol: 0.046, slot: 0 },
+    atis:     { rateClean: 0.96, rateReal: 1.09, pitch: 1, staticVol: 0.024, slot: 0 },
+    awos:     { rateClean: 0.94, rateReal: 1.04, pitch: 1, staticVol: 0.023, slot: 0 },
     ground:   { rateClean: 0.99, rateReal: 1.15, pitch: 0.98, staticVol: 0.032, slot: 1 },
     tower:    { rateClean: 1.01, rateReal: 1.19, pitch: 1.03, staticVol: 0.034, slot: 2 },
     departure:{ rateClean: 1.00, rateReal: 1.14, pitch: 0.98, staticVol: 0.035, slot: 6 },
@@ -280,23 +280,50 @@ export function createRadioAudio() {
     src.start(now, Math.random() * 0.8, 0.11);
   }
 
-  function startStaticBed(vol = 0.034) {
+  // A call sign keeps its receiver noise level and tone across transmissions.
+  // Only the strength fluctuates. Keep the speech on its own unmodulated bus.
+  function startStaticBed(prof,volume,transmitter,seconds) {
     stopStaticBed();
     if (muted) return;
     const c = ensureCtx();
     if (!c || !noiseBuf) return;
-    const now = c.currentTime;
-    const src = c.createBufferSource();
-    src.buffer = noiseBuf;
-    src.loop = true;
-    const bp = makeBandpass(c, 1250, 0.78);
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(vol, now + 0.04);
+    let hz=1250,level=prof.staticVol,depth=.20;
+    if(transmitter){
+      const {model,call}=transmitter;
+      let hash=2166136261;
+      for(const ch of model+"/"+call)hash=Math.imul(hash^ch.charCodeAt(0),16777619);
+      const texture=(hash>>>16)/65535;
+      hz=1080+520*(hash&65535)/65535;
+      const base={airliner:.022,widebody:.022,jet:.024,sf50:.024,sr22:.027,
+        da42:.029,c172:.036,pa28:.042,mooney:.038,bonanza:.034,cub:.049,s2c:.045};
+      level=(base[model] || .036)*(.76+.48*texture);
+      depth=.44+.15*texture;
+    }else if(prof===ROLE_PROFILES.atis || prof===ROLE_PROFILES.awos){
+      depth=.12;
+    }
+    const now=c.currentTime;
+    const src=c.createBufferSource();
+    src.buffer=noiseBuf;
+    src.loop=true;
+    const bp=makeBandpass(c,hz,.78);
+    const g=c.createGain();
+    g.gain.setValueAtTime(.0001,now);
+    // Schedule irregular swells and short bursts with native gain ramps.
+    // No timers, animation callbacks or per-sample JS on the audio thread.
+    const ramp=(t,strength)=>g.gain.linearRampToValueAtTime(volume*Math.min(.065,level*strength),now+t);
+    ramp(.04,1);
+    for(let t=.04;t<Math.min(120,seconds);){
+      t+=.19+Math.random()*.47;
+      ramp(t,1+(Math.random()*2-1)*depth);
+      if(Math.random()<.31){
+        ramp(t+=.043,1+1.36*depth);
+        ramp(t+=.095,.93-depth*.46);
+      }
+    }
     src.connect(bp); bp.connect(g); g.connect(c.destination);
-    src.start(now);
-    staticNode = src;
-    staticGain = g;
+    src.start(now,Math.random()*noiseBuf.duration);
+    staticNode=src;
+    staticGain=g;
   }
 
   function stopStaticBed() {
@@ -304,7 +331,7 @@ export function createRadioAudio() {
       try {
         const now = ctx.currentTime;
         staticGain.gain.cancelScheduledValues(now);
-        staticGain.gain.setValueAtTime(staticGain.gain.value || 0.02, now);
+        staticGain.gain.setValueAtTime(staticGain.gain.value || 0.0001, now);
         staticGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
         staticNode.stop(now + 0.06);
       } catch (e) {}
@@ -337,7 +364,12 @@ export function createRadioAudio() {
     if (!rankedVoices.length) loadVoices();
     if (!rankedVoices.length) return null;
 
-    // Spread top-tier natural voices cleanly across ATIS, Ground, Tower, and 3 distinct traffic pilots
+    // Prefer a matching station voice when a recorded report is unavailable.
+    if(role==="awos" || role==="atis"){
+      const station=rankedVoices.find(v=>/\b(male|alex|aaron|evan|daniel|tom|arthur|guy|christopher|steffan|eric|andrew|brian|ryan|david|mark|james|michael)\b/i.test(v.name));
+      if(station)return station;
+    }
+    // Spread top-tier voices across Ground, Tower and traffic pilots.
     const topPool = rankedVoices.slice(0, Math.min(8, rankedVoices.length));
     const prof = ROLE_PROFILES[role] || ROLE_PROFILES.ground;
     return topPool[prof.slot % topPool.length];
@@ -378,7 +410,7 @@ export function createRadioAudio() {
   }
 
   let lastSpeechOk = null; // null = unknown, true = a voice started, false = no voice played
-  function speak({ volume=1,speed=1, clean=false, text, role = "ground", realism = "guided", pilotVoice, controllerVoice, audioUrl = null, onStart = null, onEnd = null, onNoVoice = null } = {}) {
+  function speak({ volume=1,speed=1, clean=false, text, role = "ground", realism = "guided", pilotVoice, controllerVoice, transmitter=null, audioUrl = null, onStart = null, onEnd = null, onNoVoice = null } = {}) {
     const wasSpeaking = !unlockPending && "speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
     stop();
     const mySeq = speechSeq;
@@ -387,9 +419,9 @@ export function createRadioAudio() {
 
     // Each route can fall back once. Never bounce between two failed routes.
     const clip=!muted && audioUrl!==false && voiceParts(text,role,pilotVoice,controllerVoice);
-    const options={volume,speed,clean,realism,onStart,onEnd,onNoVoice};
+    const options={volume,speed,clean,realism,transmitter,onStart,onEnd,onNoVoice};
     if (clip) {
-      const fallback=()=>speak({volume,speed,clean,text,role,realism,audioUrl:false,onStart,onEnd,onNoVoice});
+      const fallback=()=>speak({volume,speed,clean,text,role,realism,transmitter,audioUrl:false,onStart,onEnd,onNoVoice});
       return playNatural(clip,prof,options,fallback);
     }
 
@@ -404,7 +436,7 @@ export function createRadioAudio() {
         clearTimeout(startWatch);
         lastSpeechOk=true;
         onStart?.();
-        try { if(!clean && volume) { playKeyDown(volume); startStaticBed(prof.staticVol*volume); } } catch {}
+        try { if(!clean && volume) { playKeyDown(volume); startStaticBed(prof,volume,transmitter,safetyMs/1000); } } catch {}
       };
       const finish = (spoken = true) => {
         if (done) return;
@@ -480,7 +512,7 @@ export function createRadioAudio() {
   function playNatural(clip,prof,options,fallback) {
     const c=ensureCtx();
     if (!c) return fallback();
-    const {volume,speed,clean,realism,onStart,onEnd,onNoVoice}=options;
+    const {volume,speed,clean,realism,transmitter,onStart,onEnd,onNoVoice}=options;
     const abort=new AbortController();
     transmitting=true;
     return new Promise(resolve=>{
@@ -527,7 +559,10 @@ export function createRadioAudio() {
           gain.connect(c.destination);
           source=c.createBufferSource();
           source.buffer=buf;
-          source.playbackRate.value=Math.min(1.28,Math.max(.78,speed*(realism==="real"?1.07:1)));
+          // Weather is already recorded at its station cadence. Keep the student's
+          // rate control, without the extra pitch shift on instructor calls.
+          const station=prof===ROLE_PROFILES.atis || prof===ROLE_PROFILES.awos;
+          source.playbackRate.value=Math.min(1.28,Math.max(.78,speed*(realism==="real"&&!station?1.07:1)));
           if(clean || mobileOutput) source.connect(gain);
           else radioChannel(c,source,gain);
           source.onended=()=>{
@@ -562,7 +597,7 @@ export function createRadioAudio() {
           onStart?.();
           if(!clean && volume){
             playKeyDown(volume);
-            startStaticBed(prof.staticVol*volume);
+            startStaticBed(prof,volume,transmitter,buf.duration/source.playbackRate.value);
           }
         }).catch(fail);
     });

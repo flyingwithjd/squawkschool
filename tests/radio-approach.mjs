@@ -41,7 +41,7 @@ try {
     });
     assert.ok(offset<=2,text+" vertical offset "+offset);
   }
-  await send("cleared to land Runway 11 right Skyhawk 576 Yankee");
+  await send("cleared to land Runway 22 right Skyhawk 576 Yankee");
   await p.waitForFunction(()=>window.__rd.state.attempts.at(-1)?.passed===false);
   assert.equal(await p.evaluate(()=>window.__rd.state.nodeId),"final_2mi");
   // The clearance can play while the visual is still on final.
@@ -50,7 +50,7 @@ try {
     if(/cleared to land/i.test(u.text))window.tower=u;
     else setTimeout(()=>u.onend?.(),30);
   }});
-  await send("continuing Runway 11 right Skyhawk 576 Yankee");
+  await send("continuing Runway 22 right Skyhawk 576 Yankee");
   await p.waitForFunction(()=>window.__rd.scene.getState().animProgress>.18);
   const during=await p.evaluate(()=>{
     const {scene,state}=window.__rd;
@@ -78,8 +78,8 @@ try {
     assert.ok((await p.locator("#fs-canvas canvas").boundingBox()).width>300);
   }
   // Test the rendered heading, bank and camera as well as the planned track.
-  async function rightBase(start,path){
-    const result=await p.evaluate(async ({start,path})=>{
+  async function flyBase(start,path,side=1){
+    const result=await p.evaluate(async ({start,path,side})=>{
       const {scene}=window.__rd;
       const {PerspectiveCamera,Vector3}=await import("three");
       const original=PerspectiveCamera.prototype.lookAt;
@@ -100,21 +100,23 @@ try {
           const {hdg,bank}=scene.getState();
           const turn=(hdg-(prevHdg??hdg)+540)%360-180;
           const pan=(yaw-(prevYaw??yaw)+540)%360-180;
-          minBank=Math.min(minBank,bank);
-          left+=Math.max(0,-turn);
-          right+=Math.max(0,turn);
-          panLeft+=Math.max(0,-pan);
+          minBank=Math.min(minBank,bank*side);
+          left+=Math.max(0,-turn*side);
+          right+=Math.max(0,turn*side);
+          panLeft+=Math.max(0,-pan*side);
           prevYaw=yaw;
           prevHdg=hdg;
         }while(scene.getState().moving);
         return {left,right,minBank,panLeft};
       }finally{PerspectiveCamera.prototype.lookAt=original}
-    },{start,path});
+    },{start,path,side});
     assert.ok(result.left<.2 && Math.abs(result.right-180)<1 && result.minBank>-.2 && result.panLeft<.2,JSON.stringify(result));
   }
-  await rightBase("extend_28r",["wide_base","final_2mi"]);
+  await flyBase("extend_28r",["wide_base","final_2mi"]);
   await flight("sqf-pattern-first");
-  await rightBase("dw_30_ext",["base_30","final_30"]);
+  await flyBase("dw_30_ext",["base_30","final_30"],-1);
+  await flight("sqf-inbound");
+  await flyBase("dw_30_ext",["base_30","final_30"]);
   await flight("sqf-busy-saturday");
   await p.click("#fs-listen-replay");
   await p.waitForFunction(()=>window.__rd.scene.getSpeakerFocus()?.type==="traffic");

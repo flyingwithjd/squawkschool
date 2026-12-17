@@ -18,14 +18,29 @@ try {
    const spacing=location.search.includes("radio-spacing");
    const occupied=location.search.includes("radio-occupied");
    const departure=location.search.includes("radio-depart");
-   const final=location.search.includes("rw02");
-   const downwind=location.search.includes("rw23");
-   const practice=tower||occupied||spacing||final||downwind||departure;
-   localStorage.setItem("sqs.radio.v1",JSON.stringify({mode:busy?"practice":"learn",tail:location.search.includes("clipped")?"N172SP":practice?"N576Y":"N831FW",runways:{field:downwind?23:final?2:spacing?34:(occupied||departure)?11:30,tower:location.search.includes("rw12")?12:30},inputMode:"ptt",light:true}));
+   const params=new URLSearchParams(location.search);
+   const runway=Number(params.get("legacy"));
+   const final=params.has("final");
+   const practice=tower||occupied||spacing||runway===2||runway===23||departure;
+   // The school now has fixed runways. Old checkpoints still open at Squawk
+   // Field with their original heading and provide the clipped-name fixtures.
+   const resume=runway?{
+     id:"sqf-pattern-first",runways:{field:runway},
+     stepId:final?"pf-final":"pf-downwind",stepIdx:final?4:0,
+     nodeId:final?"final_30":"dw_30",activeFreq:"122.8",
+     intents:[],attempts:[],radioLog:[],tips:[],incursions:0,kb:{},tngCount:0,abbrevAllowed:false
+   }:null;
+   localStorage.setItem("sqs.radio.v1",JSON.stringify({mode:busy?"practice":"learn",tail:params.has("clipped")?"N172SP":practice?"N576Y":"N831FW",resume,inputMode:"ptt",light:true}));
    if(busy) speechSynthesis.speak=u=>{u.onstart?.();if(u.text.trim()) window.lastVoice=u};
    if(practice) speechSynthesis.speak=u=>{u.onstart?.();setTimeout(()=>u.onend?.(),10)};
  });
- await p.goto("http://127.0.0.1:8765/radio/?flight=sqf-pattern-first");
+ async function resumePattern(runway,final=false){
+   await p.goto("http://127.0.0.1:8765/radio/?legacy="+runway+(final?"&final":""));
+   await p.click("#launch");
+   await p.waitForSelector("#fs-ptt-btn");
+   assert.deepEqual(await p.evaluate(()=>[window.__rd.airport.id,window.__rd.airport.activeRunway,window.__rd.step.id]),["KSQF",String(runway),final?"pf-final":"pf-downwind"]);
+ }
+ await resumePattern(30);
  // A request to repeat before any broadcast should leave the mic usable.
  await p.evaluate(()=>window.heard="say again");
  await p.locator("#fs-ptt-btn").click({delay:100});
@@ -57,16 +72,22 @@ try {
  const departure=p.locator("#single-list details").filter({hasText:"Run-up done"}).first();
  await departure.locator("summary").click();
  await departure.locator(".rd-answer").filter({hasText:"Run-up done"}).click();
+ assert.ok(await p.evaluate(()=>{
+   const {airport,scene,step}=window.__rd;
+   const ahead=scene.getTrafficPositions().find(t=>t.id==="eul-c172");
+   return ahead.x===airport.nodes.cross_30.x && ahead.z===airport.nodes.cross_30.z &&
+     step.trafficMoves.some(m=>m.id==="eul-c172");
+ }),"Single calls restore the other pilot beyond the departure runway");
  assert.ok(await p.isVisible("#hear-example"));
- assert.match(await p.innerText(".fs-hint"),/Runway three zero/i);
- await say("squawkfield traffic Skyhawk 1 foxtrot whiskey taking Runway 30 for departure to the north squawk field");
+ assert.match(await p.innerText(".fs-hint"),/Runway two four/i);
+ await say("Butler County traffic Skyhawk 1 foxtrot whiskey taking Runway 24 for departure to the south Butler County");
  assert.match(await p.innerText(".fs-fb"),/Excellent/);
  await p.goto("http://127.0.0.1:8765/radio/?flight=sqf-inbound");
- await say("squawkfield traffic Skyhawk 831 Fox Trot whiskey 10 miles north east at 4500 inbound for right downwind Runway 30 squat traffic");
+ await say("Twin Star traffic Skyhawk 831 Fox Trot whiskey 10 miles north east at 4500 inbound for right downwind Runway 30 squat traffic");
  assert.match(await p.innerText(".fs-fb"),/✓ Position/);
  await p.click("#fs-edit-heard");
  const transcript=await p.inputValue("#fs-type-in");
- await p.fill("#fs-type-in",transcript.replace("squat traffic","Squawk Field"));
+ await p.fill("#fs-type-in",transcript.replace("squat traffic","Twin Star"));
  await p.click("#fs-type-form button");
  assert.match(await p.innerText(".fs-fb"),/Excellent/);
  assert.equal(await p.evaluate(()=>window.__rd.state.attempts.length),1);
@@ -78,13 +99,13 @@ try {
  await p.click("#confirm-reset");
  assert.deepEqual(await p.evaluate(()=>[window.__rd.state.stepIdx,window.__rd.state.attempts.length]),[0,0]);
  await p.goto("http://127.0.0.1:8765/radio/?flight=sqf-pattern-first&clipped");
- const clipped="Squawk Field traffic Skyhawk 172 Sierra Pop right downwind runway 30 Squawk Field";
+ const clipped="Butler County traffic Skyhawk 172 Sierra Pop left downwind runway 24 Butler County";
  await say(clipped);
  assert.match(await p.innerText(".fs-fb"),/Excellent · 100%/);
  assert.equal(await p.innerText(".fs-heard p"),clipped);
  await p.click(".fs-interpret summary");
  assert.equal(await p.innerText(".fs-interpret p"),clipped.replace("Sierra Pop","Sierra Papa"));
- await p.goto("http://127.0.0.1:8765/radio/?flight=sqf-pattern-first&rw23");
+ await resumePattern(23);
  const rawLeg="Squawk Field traffic Skyhawk 576 Yankee right down one for runway 23 Squawk Field";
  const interpretedLeg=rawLeg.replace("down one","downwind");
  await say(rawLeg);
@@ -100,7 +121,7 @@ try {
  assert.equal(await p.locator("#fs-continue-btn").count(),0);
  await p.click("#fs-edit-heard");
  assert.equal(await p.inputValue("#fs-type-in"),interpretedLeg.replace("23","32"));
- await p.goto("http://127.0.0.1:8765/radio/?flight=sqf-pattern-first&rw02");
+ await resumePattern(2);
  const fieldName="squac field traffic Skyhawk 576 Yankee right down when Runway 2 at 1,000 ft squawkfield";
  await say(fieldName);
  assert.match(await p.innerText(".fs-fb"),/Excellent · 100%/);
@@ -119,11 +140,7 @@ try {
  assert.deepEqual(await p.evaluate(()=>window.__rd.state.attempts.at(-1).checks.map(c=>c.ok)),Array(6).fill(true));
  await p.click(".fs-interpret summary");
  assert.match(await p.innerText(".fs-interpret p"),/right crosswind runway two remaining in the pattern/i);
- await p.click("#fs-exit");
- await p.click("[data-tab='4']");
- const pattern=p.locator("#single-list details").filter({hasText:"You're on final for Runway 2."}).first();
- await pattern.locator("summary").click();
- await pattern.locator(".rd-answer").filter({hasText:"You're on final for Runway 2."}).first().click();
+ await resumePattern(2,true);
  for(const opening of ["squawkfield","Scofield"]){
    const raw=opening+" traffic Skyhawk 576 Yankee final Runway to full stop squawkfield";
    await say(raw);
@@ -140,7 +157,7 @@ try {
    const play=p.locator("#fs-listen-next").filter({hasText:"Play call"});
    if(await play.isVisible())await play.click();
  }
- await openCall("radio-depart");
+ await openCall("radio-depart&lab=11");
  await p.waitForSelector("#fs-ptt-btn");
  const departing="squawkfield traffic Skyhawk 76 Yankee taking Runway 114 departure to the southeast Scofield";
  await say(departing);
@@ -152,17 +169,18 @@ try {
  await p.click("#fs-retry-btn");
  await say(departing.replace("114","124"),[departing.replace("114","11 for")]);
  assert.equal(await p.locator("#fs-continue-btn").count(),0);
- await openCall("radio-spacing");
+ await openCall("radio-spacing&lab=34");
  await p.waitForSelector("#fs-ptt-btn");
  await say("squawkfield traffic Skyhawk 76 Yankee extending right down when Runway 34 to follow squawk field");
  assert.match(await p.innerText(".fs-fb"),/Good call · 92%/);
  assert.deepEqual(await p.evaluate(()=>window.__rd.state.attempts.at(-1).checks.map(c=>c.ok)),Array(6).fill(true));
- await openCall("radio-occupied");
+ await openCall("radio-occupied&lab=11");
  await p.waitForSelector("#fs-ptt-btn");
  await say("going around Skyhawk 576 Yankee");
  assert.match(await p.innerText(".fs-fb"),/Good call · 92%/);
  assert.match(await p.innerText(".fs-fb"),/Nearby airports/);
  await p.click("#fs-continue-btn");
+ await p.click("#fs-skip-anim");
  assert.equal(await p.locator(".rd-stat b").first().innerText(),"92%");
  await p.click("#restart-top");
  await p.waitForSelector("#fs-ptt-btn");
@@ -171,18 +189,19 @@ try {
  assert.doesNotMatch(await p.innerText(".fs-fb"),/each digit/);
  assert.equal(await p.evaluate(()=>window.__rd.state.attempts.at(-1).score),100);
  await p.click("#fs-continue-btn");
+ await p.click("#fs-skip-anim");
  assert.equal(await p.locator(".rd-stat b").first().innerText(),"100%");
  await openCall("radio-continue");
  await p.waitForSelector("#fs-ptt-btn");
- await say("continuing Runway 30 right Skyhawk 576 Yankee");
+ await say("continuing Runway 22 right Skyhawk 576 Yankee");
  await p.waitForFunction(()=>window.__rd.step.id==="continue-2");
- await say("clear DeLand Runway 30 right Skyhawk 576 Yankee");
+ await say("clear DeLand Runway 22 right Skyhawk 576 Yankee");
  assert.match(await p.innerText(".fs-fb"),/Excellent/);
  await p.click(".fs-interpret summary");
  assert.match(await p.innerText(".fs-fb"),/cleared to land/i);
- await openCall("radio-continue&rw12");
+ await openCall("radio-continue");
  await p.waitForSelector("#fs-ptt-btn");
- await say("continue Runway one to write Skyhawk 576 Yankee");
+ await say("continue Runway two to write Skyhawk 576 Yankee");
  await p.waitForFunction(()=>window.__rd.step.id==="continue-2");
  assert.equal(await p.evaluate(()=>window.__rd.state.attempts[0].score),100);
  await openCall("sqf-busy-saturday");

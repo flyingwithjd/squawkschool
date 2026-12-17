@@ -6,6 +6,12 @@ import {visitors,localTraffic,arrivals} from "../radio/data/traffic.js";
 import {assignControllers,controllerClip,controllers} from "../radio/js/controller-voices.js";
 import {voiceParts,pilotVoices} from "../radio/js/voice-pack.js";
 
+import {course} from "../radio/data/school.js";
+import {createAirport,randomWeather} from "../radio/data/airports.js";
+import {runwayPlan} from "../radio/data/runways.js";
+import {buildCallsign} from "../radio/js/callsign.js";
+import {spokenExample,spokenPilotCall} from "../radio/js/phraseology.js";
+
 const voices=Object.keys(controllers);
 assert.deepEqual(voices,["marius","bill_boerst","george","jane","mary","michael",
   "af_kore","af_river","am_echo","am_eric","am_fenrir","am_liam","am_puck","am_onyx"]);
@@ -64,6 +70,37 @@ for(const {short} of arrivals){
     assert.ok(ids?.length && ids.every(id=>id.startsWith("c1-jane-")),call);
   }
 }
+// Resolve both sides of each course exchange, including messages on alternate
+// paths. A browser can fall back to device speech when even one word is missing.
+for(const flight of course){
+  const {airportId,crosswindBank}=flight;
+  const ap=createAirport(airportId,{crosswindBank});
+  const plan=runwayPlan(airportId);
+  for(const guided of [false,true]){
+    const cs=buildCallsign(guided?"N739VK":"N22C",guided?"Twin Star":"Skyhawk");
+    const run=flight.build(cs,randomWeather(airportId,ap),guided?"guided":"real",
+      {contact:guided?"sighted":"unseen",unable:!guided});
+    function check(step){
+      if(!step || typeof step!=="object")return;
+      if(typeof step.hint==="string" && step.evalSpec){
+        const line=spokenPilotCall(step.hint,cs);
+        for(const voice of Object.keys(pilotVoices)){
+          assert.ok(voiceParts(line,"pilot",voice)?.length,flight.id+" / "+voice+": "+line);
+        }
+      }
+      const role=step.voiceRole || step.role;
+      if(role && step.text){
+        const line=step.tts || spokenExample(step.text);
+        const ids=voiceParts(line,role,undefined,"jane");
+        assert.ok(ids?.length,flight.id+" / "+role+": "+line);
+        if(roles.includes(role))assert.ok(ids.every(id=>id.startsWith("c1-jane-")),line);
+      }
+      Object.values(step).forEach(check);
+    }
+    check(plan.scenario(run.steps));
+  }
+}
+
 const files=new Set();
 for(const voice of voices)for(const phraseId of Object.values(marius)){
   const id=controllerClip(voice,phraseId);

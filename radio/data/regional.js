@@ -1,4 +1,4 @@
-import {speakAltimeter,spellString} from "../js/callsign.js?v=c3c21f9c55";
+import {speakAltimeter,speakRunway,spellString} from "../js/callsign.js?v=da43fca7b9";
 // Squawk Regional's fictional Class C procedures. Ground also handles VFR
 // departure information here. A frequency assignment isn't a handoff.
 // AIM 3-2-4, 4-2-3, 4-3-14, 4-3-18 and 4-3-20.
@@ -67,22 +67,36 @@ function parkingReadback(cs){
 
 // ATIS and AWOS report the same simulated observation. Time, wind,
 // temperatures and altimeter setting are read digit by digit (JO 7110.65 2-9-3).
-export function weatherReport(w) {
+export function weatherReport(w,station="atis") {
   const time=w.observedUTC ? w.observedUTC+" Zulu. " : "";
   const dir=String(w.windDir).padStart(3,"0");
   const temperatures=w.temp==null || w.dew==null ? "" :
     ` Temperature ${String(w.temp).padStart(2,"0")}, dew point ${String(w.dew).padStart(2,"0")}.`;
-  const conditions=`${time}Wind ${dir} at ${w.windSpd}. Visibility 10, sky clear.${temperatures}`;
+  // AIM 7-1-10. An automated ceilometer only reports to its sensor limit.
+  const sky=station==="awos"?"Clear below 12,000":"Sky clear";
+  const conditions=`${time}Wind ${dir} at ${w.windSpd}. Visibility 10. ${sky}.${temperatures}`;
   return {
     text:conditions+" Altimeter "+w.altimeter+".",
-    tts:conditions.replace(/\d+/g,n=>spellString(n))+" Altimeter "+speakAltimeter(w.altimeter)+"."
+    tts:conditions.replace("12,000","one two thousand").replace(/\d+/g,n=>spellString(n))+" Altimeter "+speakAltimeter(w.altimeter)+"."
   };
 }
 
-export function towerAtis(w,name="Squawk Regional") {
+export function towerAtis(w,name="Squawk Regional",crosswindBank=false) {
   const weather=weatherReport(w);
-  const text=name+" information "+w.atisWord+". "+weather.text+" Landing and departing runways 28 Right and 28 Left. Advise on initial contact you have information "+w.atisWord+".";
-  const tts=text.replace(weather.text,weather.tts).replace("28 Right and 28 Left","two eight right and two eight left");
+  // Use the same full facility name whether launched from a mission or COM1.
+  const municipal=name.endsWith("Municipal"),international=name.endsWith("International");
+  name=municipal?"Liberty Municipal":international?"Squawk International":"Squawk Regional";
+  let operations=municipal?"Landing and departing runway 32":"Landing and departing runways 28 Right and 28 Left";
+  if(international){
+    const arrival=crosswindBank || w.lahso?"13 Left":"22 Right";
+    const departure=w.departureRunway==="22C" || w.lahso?"22 Center":crosswindBank?"13 Right":"22 Left";
+    operations=`Landing runway ${arrival}, departing runway ${departure}`;
+    // JO 7110.118B calls for advance notice on ATIS when LAHSO is expected.
+    if(w.lahso)operations+=". LAHSO in effect";
+  }
+  const text=`${name} information ${w.atisWord}. ${weather.text} Visual approaches in use. ${operations}. Read back all runway hold short instructions. Advise on initial contact you have information ${w.atisWord}.`;
+  const spoken=operations.toLowerCase().replace(/\d+/g,n=>speakRunway(n)).replace("lahso","land and hold short operations");
+  const tts=text.replace(weather.text,weather.tts).replace(operations,spoken);
   return {id:"atis",kind:"listen",freqKey:"atis",nextLabel:"ATIS copied",
     prompt:"Copy the information letter, wind, altimeter and runways in use. Then select the next station on COM1.",
     broadcast:{role:"atis",speaker:name+" ATIS · 127.4",text,tts}};

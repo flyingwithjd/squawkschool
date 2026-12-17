@@ -16,7 +16,7 @@ const callsign = buildCallsign("N172SP", "Skyhawk");
 const weather = { atisCode: "B", atisWord: "Bravo", altimeter: "30.02", windDir: 280, windSpd: 9 };
 const tail = "one seven two sierra papa";
 const reply = "three thousand one seven two sierra papa";
-const first = "Municipal tower, Skyhawk " + tail + ", twelve miles east with Bravo, inbound full stop";
+const first = "Liberty tower, Skyhawk " + tail + ", twelve miles east with Bravo, inbound full stop";
 const field = body => "Squawk Field traffic, Skyhawk " + tail + ", " + body + ", Squawk Field";
 
 const errors = [];
@@ -207,7 +207,7 @@ async function checkCockpit(base) {
     await replayTranscripts(page);
     await page.route("**/radio/audio/*.mp3", route => route.abort());
     await page.addInitScript(() => {
-      // Seed zero draws 3,000 ft on the first Municipal Tower check-in.
+      // Seed zero draws 3,000 ft on the first Liberty Tower check-in.
       Math.random = () => 0;
       localStorage.setItem("sqs.access", "1");
       localStorage.setItem("sqs.radio.v1", JSON.stringify({
@@ -229,7 +229,8 @@ async function checkCockpit(base) {
     await page.goto(tower);
     await page.waitForSelector("#fs-ptt-btn");
     assert.equal(await page.evaluate(() => window.__rd.step.evalSpec.altitude), 3000);
-    await transmit(first);
+    const libertyCall=first.replace("twelve miles east","twelve miles southeast");
+    await transmit(libertyCall);
     await page.waitForFunction(() => window.__rd.state.partial);
     assert.equal(await page.evaluate(() => window.__rd.state.attempts.length), 0);
     await transmit(reply);
@@ -241,7 +242,7 @@ async function checkCockpit(base) {
     // Verify that an uncertain first call gets a review and a confirmed
     // partial still cannot lend its callsign to a bad follow-up.
     await page.goto(tower);
-    await transmit(first, 0.40);
+    await transmit(libertyCall, 0.40);
     await page.waitForSelector(".fs-review-call");
     assert.equal(await page.evaluate(() => !!window.__rd.state.partial), false);
     await page.locator("#fs-type-form button[type=submit]").click();
@@ -258,7 +259,7 @@ async function checkCockpit(base) {
     assert.equal(await page.evaluate(() => window.__rd.state.attempts.length), 1);
 
     await page.goto(new URL("?flight=sqf-inbound", base).href);
-    await transmit(field("ten miles to the northeast at forty five hundred inbound for right downwind runway three zero"));
+    await transmit("Twin Star traffic, Skyhawk "+tail+", ten miles to the northeast at forty five hundred inbound for right downwind runway three zero, Twin Star");
     await page.waitForSelector("#fs-continue-btn");
     assert.deepEqual(pageErrors, []);
     console.log("Mobile cockpit altitude clarification and CTAF arrival passed");

@@ -52,7 +52,7 @@ try{
     const width=[1280,390,820,320,1366,360][i++];
     await p.setViewportSize({width,height:860});
     await p.goto(base);
-    await p.click(".rd-prefs:has(#rd-aircraft) summary");
+    assert.ok(await p.isVisible("#rd-aircraft"));
     if(i===1)assert.equal(await p.inputValue("#rd-aircraft"),"c172");
     await p.selectOption("#rd-aircraft",model);
     assert.equal(await p.inputValue("#rd-cs-tail"),"N576Y");
@@ -64,6 +64,8 @@ try{
     await p.waitForSelector("#fs-type-in");
     const state=await p.evaluate(()=>({model:__rd.scene.getState().aircraft,hint:__rd.step.hint,reply:__rd.step.atcReply.text}));
     assert.equal(state.model,model);
+    assert.equal(await p.innerText(".fs-radio-tail"),"N576Y");
+    assert.ok(await p.isVisible(".fs-radio-tail"));
     const call=buildCallsign("N576Y",type).fullSpoken;
     assert.ok(state.hint.includes(call) && state.reply.startsWith(call),state.hint);
     if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+"/"+model+".png"});

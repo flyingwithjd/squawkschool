@@ -1,9 +1,8 @@
-import {LEAD_RADIUS} from "../js/pavement.js?v=c3c21f9c55";
-import {runwayPlan} from "./runways.js?v=c3c21f9c55";
-// Fictional generic training airports for Squawk School Radio Trainer:
-//  - KSQR: Squawk Regional  — Class C Towered, Parallel Runways 10L/28R & 10R/28L
-//  - KSQF: Squawk Field Airport (Fictional training airport) — Non-Towered CTAF 122.8, Runway 12/30 (Right Traffic 30 / Left Traffic 12)
-//
+import {LEAD_RADIUS} from "../js/pavement.js?v=da43fca7b9";
+import {runwayPlan,courseRunways} from "./runways.js?v=da43fca7b9";
+// Fictional training airports. Distances in the scene are compressed, so the
+// pavement artist uses the published dimensions of the simulated strips below.
+// Local X follows the reciprocal runway heading. Local Z points to its right.
 // World coordinate convention:
 //   +X = East (090°), -X = West (270°), +Z = South (180°), -Z = North (000°).
 //   Scale: ~90 units ≈ 1 NM airborne; runways/taxiways scaled clearly for crisp 3D sign & marking legibility.
@@ -40,7 +39,7 @@ function makeRotator(rotDeg) {
 }
 
 function buildKSQR(delta=0) {
-  // Real KSQR orientation: Runway 10L/28R & 10R/28L = 100° / 280° (+10° CW from E-W)
+  // The parallel runway exercises share a common north-side FBO.
   const R = makeRotator(10+delta);
   const N = (u, v, y, hdg, extra = {}) => {
     const p = R.pt(u, v);
@@ -49,6 +48,7 @@ function buildKSQR(delta=0) {
 
   return {
     id: "KSQR",
+    patternSide: "right",
     name: "Squawk Regional",
     shortName: "Squawk Regional",
     city: "Fictional airport",
@@ -74,14 +74,14 @@ function buildKSQR(delta=0) {
         id: "10L-28R",
         ends: ["10L", "28R"],
         ...(() => { const a = R.pt(-240, -42), b = R.pt(240, -42); return { x1: a.x, z1: a.z, x2: b.x, z2: b.z }; })(),
-        width: 26,
+        width: 26, footWidth: 150, footLength: 6800, approach: "precision",
       },
       {
         id: "10R-28L",
         ends: ["10R", "28L"],
-        // Slightly staggered east just like real KSQR 10R/28L
+        // Stagger the thresholds for parallel identification.
         ...(() => { const a = R.pt(-205, 78), b = R.pt(265, 78); return { x1: a.x, z1: a.z, x2: b.x, z2: b.z }; })(),
-        width: 26,
+        width: 26, footWidth: 150, footLength: 5800, approach: "nonprecision",
       },
     ],
     taxiways: [
@@ -126,28 +126,12 @@ function buildKSQR(delta=0) {
         note: "Taxiway F crosses active Runway 10L/28R — never cross without explicit ATC clearance.",
       },
     ],
-    holdLines: [
-      // Holding short of Runway 10L/28R from North (Taxiway F heading south toward 10L/28R)
-      { ...R.pt(-115, -62), angle: R.ang(Math.PI), rwy: "10L-28R", twy: "F", width: 12, nodeId: "hs_28r_f" },
-      // Holding short of Runway 10L/28R from South (Taxiway F heading north toward 10L/28R)
-      { ...R.pt(-115, -22), angle: R.ang(0), rwy: "10L-28R", twy: "F", width: 12, nodeId: "hs_28r_f_s" },
-      // Holding short of Runway 28R at East end (Taxiway M heading south)
-      { ...R.pt(225, -62), angle: R.ang(Math.PI), rwy: "28R", twy: "M", width: 12, nodeId: "hs_28r" },
-      // Holding short of Runway 28L at East end (Taxiway M heading south from Alpha)
-      { ...R.pt(250, 58), angle: R.ang(Math.PI), rwy: "28L", twy: "M", width: 12, nodeId: "hs_28l" },
-      // Holding short of Runway 10L/28R on Charlie from North
-      { ...R.pt(5, -62), angle: R.ang(Math.PI), rwy: "10L-28R", twy: "C", width: 12, nodeId: "hs_c_n" },
-    ],
     nonMovementLines: [
       { ...(() => { const a = R.pt(-156, -132), b = R.pt(-134, -132); return { x1: a.x, z1: a.z, x2: b.x, z2: b.z }; })(), angle: R.ang(0) },
     ],
     signs: [
-      { ...R.pt(-130, -106), type: "dir", text: "B →", angle: R.ang(0) },
-      { ...R.pt(-102, -68), type: "hold", text: "10L-28R", loc: "F", angle: R.ang(Math.PI) },
-      { ...R.pt(-102, 28), type: "dir", text: "A →", angle: R.ang(Math.PI / 2) },
-      { ...R.pt(212, -68), type: "hold", text: "28R", loc: "M", angle: R.ang(Math.PI) },
-      { ...R.pt(236, 52), type: "hold", text: "28L", loc: "M", angle: R.ang(Math.PI) },
-      { ...R.pt(18, -68), type: "hold", text: "10L-28R", loc: "C", angle: R.ang(Math.PI) },
+      { ...R.pt(-136, -106), type: "dir", text: "← B", angle: R.ang(Math.PI) },
+      { ...R.pt(-103, 7), type: "dir", text: "← A", angle: R.ang(Math.PI) },
     ],
     buildings: [
       { type: "tower", ...R.pt(-38, -134), label: "TOWER" },
@@ -227,17 +211,20 @@ function buildKSQR(delta=0) {
   };
 }
 
-function buildKSQF(delta=0) {
-  // Real KSQF orientation: Runway 12/30 = 120° / 300° (+30° CW from E-W)
-  // Real KSQF pattern: Runway 12 = Left Traffic, Runway 30 = Right Traffic (both Northeast of runway!)
+function buildKSQF(delta=0, county=false) {
+  // Right traffic 30 and left traffic 12 stay on the same side of the field.
   const R = makeRotator(30+delta);
   const N = (u, v, y, hdg, extra = {}) => {
-    const p = R.pt(u, v);
-    return { x: p.x, y, z: p.z, hdg: R.hdg(hdg), ...extra };
+    // Reflect the circuit, inbound aircraft and their headings together.
+    // Ramp, run-up and exit lanes stay on the same side of the pavement.
+    const mirror = county && !extra.ground;
+    const p = R.pt(u, mirror ? -v : v);
+    return { x: p.x, y, z: p.z, hdg: R.hdg(mirror ? 180-hdg : hdg), ...extra };
   };
 
   return {
     id: "KSQF",
+    patternSide: county ? "left" : "right",
     name: "Squawk Field",
     shortName: "Squawk Field",
     city: "Fictional airport",
@@ -259,11 +246,11 @@ function buildKSQF(delta=0) {
         id: "12-30",
         ends: ["12", "30"],
         ...(() => { const a = R.pt(-210, 0), b = R.pt(210, 0); return { x1: a.x, z1: a.z, x2: b.x, z2: b.z }; })(),
-        width: 22,
+        width: 22, footWidth: 100, footLength: 4200, approach: "nonprecision",
       },
     ],
     taxiways: [
-      // Full parallel Taxiway A on the North-Northeast side (real KSQF layout!)
+      // Parallel Taxiway A, reached via the FBO taxilane.
       { id: "A", segments: [R.seg(-195, -56, 195, -56)], width: 11 },
       { id: "A1", label: "A", segments: [R.seg(-195, -56, -195, 0)], width: 11 },
       { id: "A2", label: "A", segments: [R.seg(-35, -56, -35, 0)], width: 11 },
@@ -281,15 +268,8 @@ function buildKSQF(delta=0) {
       { id: "runup", label: "RUN-UP", ...R.pt(158, -66), w: 62, h: 24, angleDeg: R.rotDeg, nonMovement: false },
     ],
     hotSpots: [],
-    holdLines: [
-      { ...R.pt(195, -20), angle: R.ang(Math.PI), rwy: "30", twy: "A", width: 11, nodeId: "hs_30" },
-      { ...R.pt(-35, -20), angle: R.ang(Math.PI), rwy: "12-30", twy: "A", width: 11, nodeId: "hs_mid" },
-      { ...R.pt(85, -20),  angle: R.ang(Math.PI), rwy: "12-30", twy: "A", width: 11, nodeId: "hs_a3" },
-    ],
     nonMovementLines: [],
     signs: [
-      { ...R.pt(183, -26), type: "hold", text: "30", loc: "A", angle: R.ang(Math.PI) },
-      { ...R.pt(-47, -26), type: "hold", text: "12-30", loc: "A", angle: R.ang(Math.PI) },
       { ...R.pt(-60, -64), type: "loc", text: "A", angle: R.ang(Math.PI / 2) },
     ],
     buildings: [
@@ -298,7 +278,7 @@ function buildKSQF(delta=0) {
       { type: "segcircle", ...R.pt(25, 62) },
       { type: "windsock", ...R.pt(25, 62) },
     ],
-    // 3D glowing blue RIGHT Traffic Pattern corridor for Runway 30 (Northeast side of Runway 12/30 — FAA Chart Supplement: RWY 30 RGT TFC, helicopters SW)
+    // Right pattern for the published training procedure on Runway 30.
     patternLoop: [
       { ...R.pt(195, 0),    y: 8 },
       { ...R.pt(-230, 0),   y: 44 },
@@ -353,23 +333,243 @@ function buildKSQF(delta=0) {
   };
 }
 
-// Keep the parallel-runway geometry consistent across the three airspace labs.
-function airspaceLab(bravo,delta) {
-  const airport=buildKSQR(delta);
-  const name=bravo?"International":"Municipal";
-  Object.assign(airport,{id:bravo?"KSQI":"KSQM",name:"Squawk "+name,shortName:name,
-    airspace:bravo?"Class B":"Class D",airspaceRadiusNm:bravo?7:4,
-    description:"Fictional "+name+" exercise on the shared training diagram."});
-  for(const freq of Object.values(airport.freqs)) freq.label=freq.label.replace("Squawk",name);
-  delete airport.freqs.departure;
-  if (!bravo) delete airport.freqs.approach;
-  return airport;
+// Airport-specific infrastructure. Retain shared route IDs so the exact same
+// exchange can be practised at different fields, including mid-flight retries.
+function countyField(delta) {
+  const ap=buildKSQF(delta,true);
+  const R=makeRotator(ap.rotDeg);
+  ap.id="KSQA";
+  ap.description="Butler County has a short visual Runway 12/30, standard left traffic on both ends and one run-up area. CTAF 122.7.";
+  ap.defaultWind.speed=4;
+  Object.assign(ap.runways[0],{footLength:3200,footWidth:75,approach:"visual"});
+  // Partial parallel and a compact flying-club ramp. There is no taxiway to
+  // the opposite threshold. Both exits used by AI arrivals are still present.
+  ap.taxiways=ap.taxiways.filter(t=>t.id!=="A1");
+  ap.taxiways[0].segments=[R.seg(-90,-56,195,-56)];
+  ap.twyLabels.shift();
+  Object.assign(ap.aprons[0],R.pt(-77,-115),{w:65,h:38});
+  ap.buildings=[
+    {type:"hangar",...R.pt(-90,-143),w:37,d:18,h:8,angle:R.ang(),label:"FBO"},
+    {type:"hangar",...R.pt(-31,-116),w:26,d:18,h:7,angle:R.ang(Math.PI/2)},
+    {type:"windsock",...R.pt(96,48)}
+  ];
+  return ap;
+}
+
+function municipalField(delta) {
+  const ap=buildKSQR(delta);
+  const R=makeRotator(ap.rotDeg);
+  Object.assign(ap,{id:"KSQM",name:"Liberty Municipal",shortName:"Liberty",
+    airspace:"Class D",airspaceRadiusNm:4,center:R.pt(0,-42),
+    description:"Liberty Municipal has one Runway 10L/28R. Bravo connects the FBO and the run-up pad. Ground and Tower work separate frequencies."});
+  ap.defaultWind.speed=5;
+  delete ap.freqs.departure;
+  delete ap.freqs.approach;
+  ap.runways.length=1;
+  Object.assign(ap.runways[0],{footLength:4800,footWidth:100,approach:"nonprecision"});
+  ap.aprons=ap.aprons.filter(a=>a.id!=="terminal");
+  ap.buildings=ap.buildings.filter(b=>b.type!=="terminal");
+  ap.buildings.push({type:"hangar",...R.pt(67,-155),w:48,d:22,h:10,angle:R.ang()});
+  Object.assign(ap.buildings.find(b=>b.type==="windsock"),R.pt(52,8));
+  ap.hotSpots=[];
+  ap.signs=ap.signs.slice(0,1);
+  // All connectors terminate on the single runway. No orphaned Alpha or
+  // second-runway nodes appear as routes back to parking.
+  ap.taxiways=ap.taxiways.filter(t=>t.id!=="A");
+  for(const [id,x] of [["W",-225],["F",-115],["C",5],["D",120],["M",225]]){
+    ap.taxiways.find(t=>t.id===id).segments=[R.seg(x,-96,x,-42)];
+  }
+  ap.twyLabels=ap.twyLabels.filter(t=>t.t!=="A");
+  for(const key of Object.keys(ap.nodes)){
+    if(/(^twy_a_|_28l|^cross_28r|^clear_[cf]_s)/.test(key))delete ap.nodes[key];
+  }
+  return ap;
+}
+
+function internationalField(delta) {
+  const ap=buildKSQR(delta);
+  const R=makeRotator(ap.rotDeg);
+  Object.assign(ap,{id:"KSQI",name:"Squawk International",shortName:"International",
+    airspace:"Class B",airspaceRadiusNm:7,center:R.pt(-150,48),
+    description:"Runways 19L and 19R both intersect 28C and 28L. The staggered 28R stays clear. Check the crossing clearance and runway suffix at each stop."});
+  // Source designators rotate with the airport in runwayPlan. A +90° bank
+  // points down the local v axis. Its left threshold is on the +u side.
+  function runway(ends,u,v,x,z,footLength,axis=0){
+    const [x1,z1,x2,z2]=R.seg(u,v,x,z);
+    return {id:ends.join("-"),ends,x1,z1,x2,z2,width:26,footWidth:150,footLength,approach:"precision",axis};
+  }
+  ap.signs[0].text="← B →";
+  ap.runways[0].footLength=7600;
+  // Two pairs cross at four intersections. The third parallel is
+  // staggered to keep the main arrival strip clear of the 13s.
+  ap.runways.splice(1,1,
+    runway(["10C","28C"],-794,78,265,78,12900),
+    runway(["10R","28L"],-835,198,300,198,13400),
+    runway(["19L","1R"],-430,-230,-430,435,10000,90),
+    runway(["19R","1L"],-550,-230,-550,410,9700,90)
+  );
+  const set=(id,...segments)=>{
+    let t=ap.taxiways.find(t=>t.id===id);
+    if(!t){t={id,width:12};ap.taxiways.push(t)}
+    t.segments=segments.map(s=>R.seg(...s));
+  };
+  // Preserve the Regional FBO, approach fixes and arrival exit at Foxtrot.
+  set("B",[-352,-96,225,-96],[-352,-96,-352,18]);
+  set("A",[-352,18,250,18]);
+  set("D",[120,-96,120,136]);
+  set("M",[225,-96,225,18],[250,18,250,136],[285,136,285,254]);
+  set("S",[-352,136,285,136]);
+  set("E",[-280,18,-280,136]);
+  set("G",[-182,18,-182,254]);
+  set("K",[175,18,175,254]);
+  set("Z",[-820,254,285,254]);
+  set("P",[-235,136,-235,254]);
+  set("J",[5,136,5,254]);
+  // Hotel crosses the first of the perpendicular runways. November
+  // runs between them, with Tango at the threshold and Lima midfield.
+  set("H",[-352,18,-490,18]);
+  set("N",[-490,-215,-490,420]);
+  set("T",[-550,-215,-352,-215]);
+  set("L",[-550,136,-352,136]);
+  set("V",[-820,136,-820,254]);
+  set("R",[-820,136,-550,136]);
+  set("U",[-779,18,-779,136]);
+  set("Q",[-779,18,-550,18]);
+  set("X",[-646,18,-646,254]);
+  set("Z1",[-550,395,-490,395]);
+  set("Z2",[-490,420,-430,420]);
+  set("Y",[-352,-215,-352,-96],[-352,18,-352,254]);
+  set("CARGO_IN",[-101,254,-101,300]);
+  set("TERMINAL_IN",[56,-154,56,-96]);
+  ap.taxiways.filter(t=>t.id.endsWith("_IN")).forEach(t=>t.label="");
+  ap.twyLabels=[
+    [-257,-107,"B"],[68,-108,"B"],[-129,-68,"F"],[-9,-68,"C"],[211,-68,"M"],[-239,-68,"W"],
+    [-235,5,"A"],[-58,30,"A"],[65,30,"A"],[106,49,"D"],[-266,66,"E"],[-195,50,"G"],
+    [188,166,"K"],[-25,148,"S"],[146,148,"S"],[271,166,"M"],[-135,266,"Z"],[100,266,"Z"],
+    [-248,166,"P"],[18,166,"J"],[-365,-156,"Y"],[-366,225,"Y"],[-383,6,"H"],
+    [-476,-112,"N"],[-477,47,"N"],[-516,-201,"T"],[-384,123,"L"],[-804,167,"V"],[-697,122,"R"],[-588,266,"Z"],[-764,53,"U"],[-705,6,"Q"],[-630,170,"X"],[-524,381,"Z1"],[-459,406,"Z2"]
+  ].map(([x,z,t])=>({...R.pt(x,z),t}));
+  // A remote terminal between the two west entrances gives the
+  // cross-field route real destinations beyond the intersections.
+  set("WEST_IN",[-710,-37,-710,18]);
+  ap.taxiways.at(-1).label="";
+  ap.aprons.push({id:"remote",label:"WEST RAMP",...R.pt(-710,-41),w:122,h:54,angleDeg:R.rotDeg,nonMovement:true});
+  ap.buildings.push({type:"terminal",...R.pt(-710,-81),w:108,d:30,h:12,angle:R.ang(),label:"WEST"});
+  ap.aprons.push({id:"cargo",label:"CARGO · ZULU",...R.pt(-104,296),w:126,h:44,angleDeg:R.rotDeg,nonMovement:true});
+  for(const x of [-146,-104,-62])ap.buildings.push(
+    {type:"hangar",...R.pt(x,328),w:39,d:22,h:14,angle:R.ang(Math.PI)});
+  Object.assign(ap.buildings.find(b=>b.type==="windsock"),R.pt(74,108));
+  for(const [x,z] of [[-101,274],[56,-132],[-710,-14]]){
+    const p=R.pt(x-9,z),q=R.pt(x+9,z);
+    ap.nonMovementLines.push({x1:p.x,z1:p.z,x2:q.x,z2:q.z,angle:R.ang()});
+  }
+  ap.hotSpots.push(
+    {id:"HS 2",...R.pt(120,78),rx:29,ry:22,note:"Delta crosses Runway 28C. A clearance to cross Runway 28R does not cover Center."},
+    {id:"HS 3",...R.pt(-430,18),rx:23,ry:27,note:"Hotel ends at November. Check your turn before crossing Runway 19L."}
+  );
+  function node(id,u,v,hdg,area,extra={}){
+    ap.nodes[id]={...R.pt(u,v),hdg:R.hdg(hdg),ground:true,area,...extra};
+  }
+  node("hs_28c_m",250,48,180,"Hold short Runway 28C at Mike",{holdShort:"28C"});
+  node("rwy_28c_lu",250-LEAD_RADIUS,78,270,"Runway 28C · Lined up",{onRunway:"28C",lineUp:true});
+  node("rwy_28c_md",112,78,270,"Runway 28C · Takeoff roll",{onRunway:"28C"});
+  const airborne=(u,v,altFt,hdg,area)=>({...R.pt(u,v),hdg:R.hdg(hdg),altFt,ground:false,area});
+  ap.nodes.upwind_28c=airborne(-150,78,650,270,"Runway 28C · Climbing out");
+  ap.nodes.bravo_final=airborne(359,-96,375,270,"Final · Cleared for Runway 28R");
+  ap.nodes.bravo_short=airborne(279,-96,110,270,"Short final");
+  ap.nodes.bravo_climb=airborne(220,-96,545,270,"Go-around above Bravo");
+  ap.nodes.bravo_upwind=airborne(-165,-96,1250,270,"Climb on runway heading");
+  ap.nodes.final_19l_long=airborne(-430,-410,650,180,"Two-mile final Runway 19L");
+  ap.nodes.climb_19l=airborne(-430,0,900,180,"Go-around · Runway 19L");
+  ap.nodes.upwind_19l=airborne(-430,480,1500,180,"Runway heading · Runway 19L");
+  node("taxi_c_a",5,18,90,"Charlie at Alpha");
+  node("hs_28l_k",175,168,180,"Hold short Runway 28L at Kilo",{holdShort:"28L"});
+  node("cross_28l",175,198,180,"Crossing Runway 28L on Kilo",{onRunway:"28L"});
+  node("twy_z_k",175,254,270,"Zulu at Kilo");
+  node("twy_z_j",5,254,270,"Zulu at Juliet");
+  node("cargo_in",-101,254,180,"Cargo ramp entrance");
+  node("cargo",-101,296,180,"Cargo ramp");
+  node("hs_28c_d",120,48,180,"Hold short Runway 28C at Delta",{holdShort:"28C"});
+  node("cross_28c",120,78,180,"Crossing Runway 28C on Delta",{onRunway:"28C"});
+  node("twy_s_d",120,136,90,"Sierra at Delta");
+  node("twy_s_k",175,136,90,"Sierra at Kilo");
+  node("twy_s_east",220,136,90,"Taxiway Sierra");
+  node("twy_s_m",285,136,180,"Sierra at Mike");
+  node("hs_28l",285,168,180,"Hold short Runway 28L at Mike",{holdShort:"28L"});
+  node("rwy_28l_lu",285-LEAD_RADIUS,198,270,"Runway 28L · Lined up",{onRunway:"28L",lineUp:true});
+  node("rwy_28l_md",20,198,270,"Runway 28L · Takeoff roll",{onRunway:"28L"});
+  Object.assign(ap.nodes.upwind_28l,R.pt(-883,198));
+  node("bravo_west",-300,-96,270,"Bravo past Whiskey");
+  node("bravo_bend",-352,-96,180,"Bravo at Yankee");
+  node("twy_b_h",-352,18,270,"Bravo at Hotel");
+  node("hs_19l_h",-400,18,270,"Hold short Runway 19L at Hotel",{holdShort:"19L"});
+  node("cross_19l",-430,18,270,"Crossing Runway 19L on Hotel",{onRunway:"19L"});
+  node("twy_n_h",-490,18,0,"November at Hotel");
+  node("twy_n_t",-490,-215,270,"November at Tango");
+  node("hs_19r_t",-520,-215,270,"Hold short Runway 19R at Tango",{holdShort:"19R"});
+  node("rwy_19r_lu",-550,-215+LEAD_RADIUS,180,"Runway 19R · Lined up",{onRunway:"19R",lineUp:true});
+  node("rwy_19l_td",-430,-132,180,"Runway 19L · Touchdown",{onRunway:"19L"});
+  node("rwy_19l_ex",-430,136,90,"Runway 19L · Exit Lima",{onRunway:"19L"});
+  node("rwy_19l_through",-430,204,180,"Runway 19L · Crossing Runway 28L",{onRunway:"19L"});
+  node("rwy_19l_z",-430,254,90,"Runway 19L · Exit Zulu",{onRunway:"19L"});
+  node("clear_z",-390,254,90,"Clear of Runway 19L on Zulu");
+  node("clear_l",-390,136,90,"Clear of Runway 19L on Lima");
+  ap.nodes.short_19l={...R.pt(-430,-266),hdg:R.hdg(180),altFt:170,ground:false,area:"Short final Runway 19L"};
+  ap.nodes.final_19l={...R.pt(-430,-320),hdg:R.hdg(180),altFt:360,ground:false,area:"Final Runway 19L"};
+  ap.signs.push(...[
+    [-124,-105,"F →",-1],[106,7,"D →",-1],[161,125,"K →",-1],[271,125,"M →",-1],
+    [-337,-86,"← B",1],[-341,6,"H →",2],[-477,6,"N →",1],[-502,-201,"← T",0]
+  ].map(([x,z,text,q])=>({...R.pt(x,z),type:"dir",text,angle:R.ang(q*Math.PI/2)})));
+  return ap;
+}
+
+// Derive every holding position from the taxiway segment that reaches the
+// strip. Facing south in the local frame, the positive-X threshold is on the
+// pilot's left. Reverse the legend when crossing from the opposite side.
+// FAA AIM 2-3-5 and 2-3-8.
+function addHoldingPositions(ap) {
+  ap.holdLines=[];
+  for(const runway of ap.runways){
+    // Work in this strip’s frame so the bars and the pilot-left sign
+    // turn with the crosswind pair as well as the whole airport.
+    const R=makeRotator(ap.rotDeg+(runway.axis||0)),unrotate=makeRotator(-R.rotDeg);
+    const local=(x,z)=>{const p=unrotate.pt(x,z);return [Math.round(p.x),Math.round(p.z)]};
+    const [lo,z]=local(runway.x1,runway.z1),[hi]=local(runway.x2,runway.z2);
+    const [low,high]=runway.ends;
+    for(const twy of ap.taxiways)for(const seg of twy.segments){
+      const [x,z1]=local(seg[0],seg[1]),[x2,z2]=local(seg[2],seg[3]);
+      if(x!==x2 || x<lo || x>hi || z<Math.min(z1,z2) || z>Math.max(z1,z2))continue;
+      for(const side of [-1,1]){
+        // A taxiway ending at the runway centerline only approaches from one side.
+        if((z1-z)*side<=0 && (z2-z)*side<=0)continue;
+        const v=z+side*(runway.width/2+9);
+        const angle=R.ang(side<0?Math.PI:0);
+        const rwy=x-lo<30?low:hi-x<30?high:side<0?high+"-"+low:low+"-"+high;
+        const loc=twy.label||twy.id;
+        const nodeId=Object.keys(ap.nodes).find(k=>{
+          const n=ap.nodes[k];
+          if(!n.holdShort)return false;
+          const [u,w]=local(n.x,n.z);
+          return u===x && (w-v)*side>0 && Math.abs(w-v)<18;
+        });
+        ap.holdLines.push({...R.pt(x,v),angle,rwy,twy:loc,width:twy.width,...(nodeId&&{nodeId})});
+        // Leave the runway guard lights visible next to longer legends.
+        const offset=twy.width/2+5+Math.max(0,(rwy.length-3)*.5);
+        ap.signs.push({...R.pt(x-side*offset,v+side),angle,type:"hold",text:rwy,loc});
+      }
+    }
+  }
 }
 export const FEET_PER_UNIT=22;
 export function createAirport(id,selection={}) {
   const plan=runwayPlan(id,selection);
-  const ap=id==="KSQF"?buildKSQF(plan.delta):id==="KSQR"?buildKSQR(plan.delta):airspaceLab(id==="KSQI",plan.delta);
+  const builders={KSQA:countyField,KSQF:buildKSQF,KSQT:buildKSQF,KSQM:municipalField,KSQR:buildKSQR,KSQI:internationalField};
+  const ap=builders[id](plan.delta);
   ap.defaultWind.dir=plan.number*10;
+  if(id==="KSQI" || id==="KSQM"){
+    for(const freq of Object.values(ap.freqs))freq.label=freq.label.replace(/^Squawk/,ap.shortName);
+  }
+
   // Only signage and descriptions are renamed. Routing keys never change.
   function label(obj) {
     for (const [k,v] of Object.entries(obj)) {
@@ -378,11 +578,16 @@ export function createAirport(id,selection={}) {
     }
   }
   label(ap);
+  if(id==="KSQI" && selection.crosswindBank){
+    ap.activeRunway=ap.runways[3].ends[0];
+    ap.defaultWind.dir=parseInt(ap.activeRunway,10)*10;
+  }
+  addHoldingPositions(ap);
   for(const n of Object.values(ap.nodes)) {
     if(n.ground) n.altFt=0;
     n.y=n.altFt/FEET_PER_UNIT;
   }
-  const circuit=id==="KSQF"?["upwind_30","cross_30","dw_30","dw_30_ext","base_30","final_30"]:
+  const circuit=ap.type==="nontowered"?["upwind_30","cross_30","dw_30","dw_30_ext","base_30","final_30"]:
     ["upwind_28r","crosswind","dw_mid","dw_ext","base_28r","final_28r"];
   circuit.forEach((key,i)=>{
     const {x,y,z,hdg}=ap.nodes[key];
@@ -390,7 +595,7 @@ export function createAirport(id,selection={}) {
   });
   return ap;
 }
-export const AIRPORTS=Object.fromEntries(["KSQM","KSQI","KSQR","KSQF"].map(id=>[id,createAirport(id)]));
+export const AIRPORTS=Object.fromEntries(Object.keys(courseRunways).map(id=>[id,createAirport(id)]));
 
 export const ATIS_LETTERS = [
   { code: "B", word: "Bravo" },

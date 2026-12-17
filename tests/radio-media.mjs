@@ -18,16 +18,16 @@ try {
     body:[
       'let calls=0;',
       'self.onmessage=({data})=>postMessage(data.init?{ready:true}:++calls===1?',
-      '{id:data.id,confidence:1,text:"rockfield traffic archer eight three one foxtrot whiskey right downwind three zero scott field"}:',
-      '{id:data.id,confidence:0.74,text:"squawk field traffic archer eight three one foxtrot whiskey crossing midfield at two five hundred four eight teardrop to right downwind runway three zero squawk field",alternatives:["squawk field traffic archer eight three one foxtrot whiskey crossing midfield at one five hundred four eight teardrop to right downwind runway three zero squawk field"]});'
+      '{id:data.id,confidence:1,text:"butler county traffic archer eight three one foxtrot whiskey left downwind two four butler county"}:',
+      '{id:data.id,confidence:0.74,text:"twin star traffic archer eight three one foxtrot whiskey crossing midfield at two five hundred four eight teardrop to right downwind runway three zero twin star",alternatives:["twin star traffic archer eight three one foxtrot whiskey crossing midfield at one five hundred four eight teardrop to right downwind runway three zero twin star"]});'
     ].join(" ")
   }));
   await p.goto("http://127.0.0.1:8765/radio/");
   const click=s=>p.locator(s).first().click();
   await click("#pilot-asr");
   await p.waitForSelector(".rd-asr[data-phase=ready]");
-  await click(".rd-prefs:has(#lighting) summary");
-  await p.selectOption("#lighting","day");
+  await click("#audio-open");
+  assert.equal(await p.locator("#lighting,#haze").count(),0);
   await p.check("#record");
   await click("[data-tab='4']");
   const pattern=p.locator("#single-list details").filter({hasText:"Downwind to landing"});
@@ -35,7 +35,7 @@ try {
   await pattern.locator(".rd-answer").first().click();
   await p.waitForSelector("#fs-canvas canvas");
   await p.waitForTimeout(1300);
-  await p.screenshot({path:"/tmp/sqsday.png"});
+  await p.screenshot({path:"/tmp/radio-downwind.png"});
   assert.match(await p.innerText("#fs-ptt-btn"),/Hold to Talk/);
   assert.equal(await p.locator("[data-inmode=builder],#fs-type-in").count(),0);
   const size=async selector=>p.locator(selector).boundingBox();
@@ -89,15 +89,16 @@ try {
   assert.match(await p.evaluate(()=>window.__rd.state.attempts[0].original),/two five hundred/);
   await click("#fs-continue-btn");
   await click("#rd-back-hub");
-  await click(".rd-prefs:has(#lighting) summary");
-  await p.selectOption("#lighting","night");
-  await click("[data-mission='international-arrival'] h3");
+  await p.waitForSelector(".rd-asr[data-phase=ready]");
+  assert.ok(await p.isVisible("#mic-test"));
+  await click("[data-stage=KSQI]");
+  await click("[data-mission='international-arrival']");
   await p.waitForSelector("#fs-canvas canvas");
   assert.equal(await p.locator("#fs-cam-btn").count(),0);
   await p.keyboard.press("c");
   assert.equal(await p.evaluate(()=>window.__rd.scene.getState().camMode),undefined);
   await p.waitForTimeout(1600);
-  await p.screenshot({path:"/tmp/sqsnight.png"});
+  await p.screenshot({path:"/tmp/radio-international.png"});
   assert.deepEqual(errors,[]);
-  console.log("Day, night, local recorded playback, automatic camera passed");
+  console.log("Voice pack setup, local recorded playback and automatic camera passed");
 } finally {await b.close()}

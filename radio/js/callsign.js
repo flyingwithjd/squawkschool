@@ -57,10 +57,15 @@ export function sanitizeTail(raw) {
   return s;
 }
 
-export function randomTail(exclude = "") {
+// FAA N-number formats. The one- and two-digit registrations are reserved.
+export function validTail(raw){
+  const id=String(raw||"").toUpperCase().trim().replace(/^N/,"");
+  return /^[1-9]\d{0,4}[A-HJ-NP-Z]{0,2}$/.test(id) && id.length<=5 && !/^\d{1,2}$/.test(id);
+}
+export function randomTail(...exclude) {
   // 50% curated realistic flight-school tails, 50% freshly generated legal N-numbers
   if (Math.random() < 0.5) {
-    const pool = RANDOM_TAILS.filter((t) => t !== exclude);
+    const pool = RANDOM_TAILS.filter(t=>!exclude.includes(t));
     return pool[Math.floor(Math.random() * pool.length)];
   }
   const d1 = 1 + Math.floor(Math.random() * 9);
@@ -72,7 +77,7 @@ export function randomTail(exclude = "") {
   const candidate = twoLetters
     ? `N${d1}${d2}${d3}${l1}${l2}`
     : `N${d1}${d2}${d3}${Math.floor(Math.random() * 10)}${l1}`;
-  return candidate === exclude ? randomTail(exclude) : candidate;
+  return exclude.includes(candidate) ? RANDOM_TAILS.find(t=>!exclude.includes(t)) : candidate;
 }
 
 export function spellChar(ch, { tts = false } = {}) {
@@ -144,7 +149,8 @@ export function buildCallsign(tailRaw = "N172SP", typeId = "Skyhawk") {
  * Format runway number for speech ("27" -> "two seven", "09" -> "niner" or "zero niner").
  */
 export function speakRunway(rwy, { slang = false } = {}) {
-  const s = String(rwy).trim().toUpperCase();
+  const s = String(rwy).trim().toUpperCase()
+    .replace(/(\d)\s*(LEFT|RIGHT|CENTER|CENTRE|[LRC])$/,(_,digit,side)=>digit+side[0]);
   if (s === "9" || s === "09") return slang ? "niner" : "niner";
   return s.split("").map((c) => {
     if (c === "L") return "left";

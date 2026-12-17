@@ -38,17 +38,28 @@ export function responseClock(display,expire,now=()=>performance.now(),limit=()=
 // Only facts the pilot would know without the instructor. In particular,
 // never expose the contents of an incoming clearance or an expected readback.
 export function missionFacts(step,meta,node,run,weather,plan){
+  if(step.id==="decline" && meta.id==="liberty-full-stop")return "Too high for a stable short approach.";
+  if(step.id==="decline-lahso")return "Student pilot on final. You need the full runway.";
+  if(step.id==="check-alignment")return "The lights directly ahead are blue. The approach is unstable.";
+  if(step.id==="alignment-report")return "You’ve started a go-around.";
+  if(step.id==="verify-position")return "Your holding point differs from what you heard.";
+  if(step.id==="ground-cargo")return "Clear of the runway. Destination is the cargo ramp on Zulu.";
   if(step.kind==="readback"){
     if(step.id.startsWith("intersection-"))return "Your takeoff calculation requires the entire runway.";
     if(step.evalSpec?.trafficReport==="unseen")return "You can’t see the reported traffic.";
     return "";
   }
+  if(step.spotTraffic)return "Hold position. Which side is the arrival approaching from?";
   if(step.kind==="taxi")return "";
   const id=step.id;
-  const field=meta.airportId==="KSQF";
+  const field=["KSQA","KSQT","KSQF"].includes(meta.airportId);
   const goals={
     "sqf-first-flight":"One right-hand circuit, then a full stop.",
     "sqf-dep":"Departure to the north.",
+    "county-go-around":"Your plan is a full stop.",
+    "twin-departure-gap":"Northbound departure.",
+    "liberty-full-stop":"One right-hand circuit, then a full stop.",
+    "regional-revision":"Ready to taxi for departure.",
     "sqf-inbound":"Inbound to land and park.",
     "sqf-pattern-first":"Pattern work. Choose a full stop or another circuit on final.",
     "field-to-regional":meta.arrival?"Flight following to Regional.":"Northbound departure for Regional.",
@@ -70,6 +81,7 @@ export function missionFacts(step,meta,node,run,weather,plan){
   if(/^overfly/.test(id))task="You plan to cross above the field and join from the far side.";
   if(/^wait-/.test(id))task="Ready for departure. Landing traffic has priority.";
   if(/^occupied-/.test(id))task="The runway is occupied. You’re discontinuing the approach.";
+  if(id==="tower-luaw-call")task="Ready for departure at the assigned entry.";
   if(/^short-/.test(id))task="Run-up complete. Ready for departure.";
   if(/^spacing|^merge/.test(id))task="Traffic in sight. You’ll follow it.";
   if(/^distance|^finish/.test(id))task="This landing ends your flight.";

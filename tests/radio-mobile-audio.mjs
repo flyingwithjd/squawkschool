@@ -89,7 +89,7 @@ async function check(device){
   }
   await p.goto(base);
   if(device.includes("iPhone")){
-    await p.tap(".rd-prefs:has(#rd-voice-sel) summary");
+    await p.tap("#audio-open");
     await p.tap("#natural-test");
     await expectVoice(1);
     await p.tap("#natural-test");

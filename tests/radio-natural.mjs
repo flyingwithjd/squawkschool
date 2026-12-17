@@ -30,7 +30,7 @@ try {
     };
   });
   await p.goto(base);
-  await p.click(".rd-prefs:has(#rd-voice-sel) summary");
+  await p.click("#audio-open");
   const previewed=new Set();
   const total=Object.keys(controllers).length;
   for(let i=0;i<total;i++){
@@ -61,9 +61,10 @@ try {
     await p.click("#rd-voice-test");
   }
   await p.reload();
-  await p.click(".rd-prefs:has(#rd-voice-sel) summary");
+  await p.click("#audio-open");
   assert.equal(await sel.inputValue(),"am_onyx");
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.selectOption("#choose-stage","KSQT");
   await p.click("[data-mission='sqf-busy-saturday']");
   await p.waitForFunction(()=>window.started>0);
   assert.equal(await p.locator("#fs-listen-next").count(),0);

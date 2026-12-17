@@ -1,4 +1,4 @@
-import {LEAD_RADIUS,TAXI_RADIUS,bayLane} from "./pavement.js?v=c3c21f9c55";
+import {LEAD_RADIUS,TAXI_RADIUS,bayLane} from "./pavement.js?v=da43fca7b9";
 // Plan speed against distance once per leg. A time-compressed straight can
 // run quickly, but the same groundspeed through a taxi corner looks like a skid.
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
@@ -194,7 +194,29 @@ export function pathTools(THREE){
     return curve;
   }
 
-  return {buildFlightCurve,buildShapedWaypoints};
+  // Both displays use the same route, acceleration and turn limits.
+  function planLeg(start,nodes,{traffic=false,durationMs}={}) {
+    if (!nodes.length) return null;
+    const curve=buildFlightCurve(buildShapedWaypoints(start,nodes));
+    if(!curve) return null;
+    const lastNode=nodes.at(-1);
+    const len=curve.getLength();
+    const isPureGround=!!(start.ground && lastNode.ground);
+    const isTakeoff=!!(start.ground && !lastNode.ground);
+    const isLanding=!!(!start.ground && lastNode.ground);
+    const isTouchAndGo=!start.ground && !lastNode.ground && nodes.some(n=>n.ground && n.onRunway);
+    let minimum;
+    if (traffic) minimum=durationMs || clamp(len*(isPureGround ? 20 : 10.5),3800,7400);
+    else if (isPureGround) minimum=clamp(len*22,3400,7000);
+    else if (isTouchAndGo) minimum=clamp(len*10.5,6800,9600);
+    else if (isTakeoff) minimum=clamp(len*11,5200,8000);
+    else if (isLanding) minimum=clamp(len*12,5400,8200);
+    else minimum=clamp(len*9.5,4200,7400);
+    return {curve,len,lastNode,isTakeoff,isLanding,isTouchAndGo,isPureGround,
+      t0:performance.now(),...paceFlight(curve,Math.max(minimum,durationMs||0),isPureGround,{traffic})};
+  }
+
+  return {buildFlightCurve,buildShapedWaypoints,planLeg};
 }
 
 // Intersections of successive arc tangents. The first and last handles

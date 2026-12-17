@@ -20,9 +20,7 @@ const errs = [];
 pg.on("pageerror", (e) => {console.error(e);errs.push(e.message)});
 const snap = async (name) => { await pg.screenshot({ path: `${OUT}/${which}_${dev.tag}_${name}.png` }); console.log("shot", name); };
 async function start(id) {
-  await pg.goto("http://127.0.0.1:8765/radio/");
-  await pg.waitForSelector("[data-mission]");
-  await pg.locator(`[data-mission="${id}"] h3`).click();
+  await pg.goto("http://127.0.0.1:8765/radio/?flight="+encodeURIComponent(id));
   await pg.waitForFunction(() => window.__rd && window.__rd.step);
   await pg.waitForTimeout(1500);
 }

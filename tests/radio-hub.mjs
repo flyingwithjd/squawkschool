@@ -24,6 +24,13 @@ try {
    await p.goto(home);
    await p.waitForSelector("#random-situation");
    await p.evaluate(()=>document.fonts.ready);
+   await p.waitForSelector(".rd-asr[data-phase=needed]");
+   assert.ok(await p.isHidden("#rd-settings"));
+   assert.equal(await p.locator("#pilot-asr").count(),1);
+   assert.equal(await p.locator("#lighting,#haze").count(),0);
+   const download=await p.locator("#pilot-asr").boundingBox();
+   assert.ok(download.height>=44 && download.x>=0 && download.x+download.width<=width);
+   assert.ok(download.y+download.height<=(width<700?568:760),"Voice setup is visible before scrolling");
    const level=p.getByRole("combobox",{name:"Scenario difficulty"});
    assert.equal(await level.count(),1);
    assert.deepEqual(await level.locator("option").allTextContents(),["Easy","Medium","Hard"]);
@@ -54,7 +61,12 @@ try {
    await p.click('#activities');
    await p.click('#activity-list [data-nav="radio"]');
    await p.waitForSelector("#random-situation");
-   assert.match(await p.textContent("#rwy-summary"),/Non-towered 21\/3Towered 35L\/17R · 35R\/17L/);
+   assert.deepEqual(await p.locator("[data-stage] strong").allTextContents(),
+     ["Butler County","Twin Star","Liberty Municipal","Squawk Regional","Squawk International","Twin Star to Regional"]);
+   assert.equal(await p.inputValue("#rd-cs-tail"),"N831FW");
+   assert.ok(await p.isVisible("#rd-cs-rand"));
+   assert.deepEqual(await p.locator("[data-mission]:visible").evaluateAll(list=>list.map(el=>el.dataset.mission)),
+     ["sqf-first-flight","sqf-pattern-first","sqf-dep","county-go-around"]);
    const share=p.locator("[data-share=sqf-pattern-first]");
    await p.waitForTimeout(400);
    await p.screenshot({path:"/tmp/hub"+width+".png"});
@@ -89,8 +101,12 @@ try {
  await p.waitForSelector("#fs-exit");
  assert.ok(await p.locator("#top").isHidden());
  await p.click("#fs-exit");
+ await p.selectOption("#random-scope","nontowered");
  await p.click("#random-situation");
  await p.waitForSelector("#fs-dock");
+ assert.equal(await p.evaluate(()=>window.__rd.airport.id),"KSQA");
+ const firstTail=await p.innerText(".fs-radio-tail");
+ assert.notEqual(firstTail,"N831FW");
  const first=await p.evaluate(()=>window.__rd.meta.id);
  const finish=async()=>{
    for(let k=0;k<32;k++) {
@@ -107,6 +123,8 @@ try {
        await p.click("#fs-type-form button");
        if(await p.locator("#fs-continue-btn").count())await p.click("#fs-continue-btn");
      }
+     await p.waitForFunction(id=>document.querySelector(".rd-debrief,#fs-skip-anim") || window.__rd.step?.id!==id,step.id);
+     if(await p.isVisible("#fs-skip-anim"))await p.click("#fs-skip-anim");
      await p.waitForFunction(id=>document.querySelector(".rd-debrief")||window.__rd.step?.id!==id,step.id);
    }
    await p.waitForSelector(".rd-debrief");
@@ -119,17 +137,23 @@ try {
  const draw=()=>p.evaluate(()=>{
    const {meta,run}=window.__rd;
    const prefs=JSON.parse(localStorage.getItem("sqs.radio.v1"));
-   return {id:meta.id,runway:meta.runway,history:prefs.recentFlights,steps:run.steps.map(s=>s.id)};
+   return {id:meta.id,airport:meta.airportId,tail:document.querySelector(".fs-radio-tail").innerText,history:prefs.recentFlights,steps:run.steps.map(s=>s.id)};
  });
  const second=await draw();
  assert.notEqual(second.id,first);
+ assert.notEqual(second.tail,firstTail);
+ assert.equal(second.airport,"KSQA");
  assert.deepEqual(second.history.slice(-2),[first,second.id]);
  await p.click("#fs-exit");
  await p.reload();
+ assert.equal(await p.inputValue("#rd-cs-tail"),"N831FW");
+ assert.equal(await p.inputValue("#random-scope"),"nontowered");
+ await p.selectOption("#random-scope","towered");
  await p.click("#random-situation");
  const third=await draw();
  assert.deepEqual(third.history.slice(-3),[first,second.id,third.id]);
- assert.notEqual(third.runway,second.runway);
+ assert.equal(third.airport,"KSQM");
+ assert.notEqual(third.tail,second.tail);
  assert.notDeepEqual(third.steps,second.steps);
  await p.click("#fs-reset");
  await p.click("#confirm-reset");
@@ -139,7 +163,7 @@ try {
  await p.click("[data-situation='radio-blocked']");
  await finish();
  await p.click("#rd-next-m");
- assert.equal(await p.evaluate(()=>window.__rd.meta.id),"radio-option");
+ assert.equal(await p.evaluate(()=>window.__rd.meta.id),"radio-searching");
  assert.deepEqual(errors,[]);
- console.log("Share by keyboard and tap, runway labels, random and ordered practice, resume passed");
+ console.log("Share by keyboard and tap, airport progression, randomized callsigns, random and ordered practice, resume passed");
 } finally {await b.close()}

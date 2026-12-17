@@ -1,6 +1,6 @@
-import {cherokee,mooney,vision,visitors,localTraffic,trafficAt,pickTraffic} from "./traffic.js?v=c3c21f9c55";
-import {departureInfo,departureHandoff,approachCode,approachTransfer,approachCheckIn,towerAtis,afterLanding,weatherReport} from "./regional.js?v=c3c21f9c55";
-import {airspaceMissions,normalPattern,enroute} from "./airspace.js?v=c3c21f9c55";
+import {cherokee,mooney,vision,visitors,localTraffic,trafficAt,pickTraffic} from "./traffic.js?v=da43fca7b9";
+import {departureInfo,departureHandoff,approachCode,approachTransfer,approachCheckIn,towerAtis,afterLanding,weatherReport} from "./regional.js?v=da43fca7b9";
+import {airspaceMissions,normalPattern,enroute} from "./airspace.js?v=da43fca7b9";
 // 9 Generic Aviation Radio Missions + Dynamic Random Flight Generator.
 // - 5 Towered Class C missions at KSQR (Squawk Regional, Squawk Regional ID)
 // - 4 Non-Towered CTAF missions at KSQF (Squawk Field Airport, Squawk Field ID — Right Traffic Rwy 30!)
@@ -9,7 +9,7 @@ import {airspaceMissions,normalPattern,enroute} from "./airspace.js?v=c3c21f9c55
 // BEFORE they ever announce "clear of the runway"!
 
 export function buildAwosBroadcast(airport, w) {
-  const weather=weatherReport(w);
+  const weather=weatherReport(w,"awos");
   const station=airport.name+" automated weather observation. ";
   return {
     role: "awos",
@@ -64,6 +64,22 @@ function crossClearance(cs){
     text:`${cs.abbrevSpoken}, traffic is clear. Cross Runway 28 Right at Foxtrot, continue via Alfa to Runway 28 Left. Contact Tower one one eight point one.`
   };
 }
+// Keep the arrival on short final until the student is in a position to
+// watch it land. Only issue the crossing after it has turned clear at Whiskey.
+function holdAtFoxtrot(cs,id,label){
+  return {
+    id:"wait-28r-traffic",kind:"taxi",routeHint:[],waitForTraffic:true,
+    prompt:"You’re holding short at Foxtrot. What can you do while the runway is occupied?",
+    trafficCue:`Watch ${label} land, pass Foxtrot and turn off at Whiskey. Wait for Ground.`,
+    choices:[
+      {label:"Hold short and watch the arrival",correct:true,path:["hs_28r_f"],
+       trafficMoves:[{id,path:["rwy_28r_td","rwy_28r_md","rwy_28r_w","twy_b_whiskey","twy_b_w"],durationMs:7200}]},
+      {label:"Cross behind the jet",correct:false,incursion:true,
+       lesson:"A passing aircraft does not release a hold. Wait for Ground to clear you across."}
+    ],
+    arrivalAtc:crossClearance(cs)
+  };
+}
 function crossReadback(cs){
   return {
     prompt:"Read back the crossing runway and intersection, onward route, destination runway and Tower frequency.",
@@ -116,7 +132,7 @@ function lapIntent(intents, lap) {
  * or a touch-and-go (roll, power up, climb out) followed by crosswind + downwind calls and another circuit.
  * Circuits repeat until the student says "full stop" on final (capped at MAX_LAPS).
  */
-function buildFieldPatternTail(cs, isTnG, { prefix = "ctaf", fromExt = false, clearHint = null, intents = [], lap = 0 } = {}) {
+function buildFieldPatternTail(cs, isTnG, { prefix = "ctaf", fromExt = false, clearHint = null, intents = [], lap = 0, taxiIn, taxiOut } = {}) {
   const sfx = lap ? `-l${lap}` : "";
   const id = (s) => `${prefix}${sfx}-${s}`;
   const intent = intents[lap]==="low"?"low approach":intents[lap]==="stopgo"?"stop and go":intentPhrase(isTnG);
@@ -146,6 +162,9 @@ function buildFieldPatternTail(cs, isTnG, { prefix = "ctaf", fromExt = false, cl
           detail: "Start descending from 1,000 ft and look along final for traffic",
           correct: true,
           path: ["dw_30_ext"],
+          // Free the midfield exit before our own landing. The preceding
+          // arrival was still at the hold line when it reported clear.
+          ...(taxiIn && {trafficMoves:[{id:taxiIn,path:["twy_a_mid","twy_a_w","ramp"],durationMs:4300}]}),
         },
       ],
     });
@@ -174,6 +193,8 @@ function buildFieldPatternTail(cs, isTnG, { prefix = "ctaf", fromExt = false, cl
           detail: "Check final is clear of traffic before rolling onto centerline",
           correct: true,
           path: ["base_30", "final_30"],
+          // As we turn final, the departing pilot rolls up and waits outside the runway.
+          ...(taxiOut && {trafficMoves:[{id:taxiOut,path:["twy_a_e","hs_30"],durationMs:4700}]}),
         },
       ],
     },
@@ -400,6 +421,8 @@ export const MISSION_CATALOG = [
       roll.prompt="Follow Alpha to the Runway 30 hold line. Stop on the solid-line side for your checks.";
       roll.choices[0].detail="Stay clear of the runway.";
       delete roll.choices[0].trafficMoves;
+      delete roll.waitForTraffic;
+      delete roll.trafficCue;
       depart.prompt="Checks complete. Base, final and the runway are clear. Announce your departure from Runway 30 and your plan to stay in right traffic.";
       depart.hint=`Squawk Field traffic, ${cs.fullSpoken}, taking Runway 30, right closed traffic, Squawk Field.`;
       delete depart.evalSpec.departureDirection;
@@ -444,7 +467,7 @@ export const MISSION_CATALOG = [
             id: "call-ground",
             kind: "transmit",
             freqKey: "ground",
-            prompt: "You're at the FBO on the north ramp ready to taxi VFR westbound toward Squawk Field. Call Squawk Ground (121.7) with full callsign, location, ATIS letter, and request.",
+            prompt: "You're at the FBO on the north ramp ready to taxi VFR westbound toward Twin Star. Call Squawk Ground (121.7) with full callsign, location, ATIS letter, and request.",
             hint: `Squawk Ground, ${cs.fullSpoken}, at the FBO with information ${w.atisWord}, ready to taxi, VFR west.`,
             evalSpec: {
               facility: ["squawk ground", "ground"],
@@ -494,6 +517,7 @@ export const MISSION_CATALOG = [
                 detail: "Stay north of Runway 10L/28R on Bravo",
                 correct: true,
                 path: ["ramp_edge", "twy_b_w", "twy_b_f", "twy_b_c", "twy_b_d", "runup"],
+                trafficMoves: [{id:"boi-jet1",path:["twy_a_d","twy_a_m","hs_28l"],durationMs:5700}],
               },
               {
                 label: "Turn south onto Foxtrot across Runway 28R",
@@ -520,6 +544,7 @@ export const MISSION_CATALOG = [
                 detail: "Stop cleanly behind the double solid yellow lines",
                 correct: true,
                 path: ["twy_b_m", "hs_28r"],
+                trafficMoves: [{id:"boi-jet1",path:["rwy_28l_lu","rwy_28l_md","upwind_28l"],durationMs:6300,removeOnDone:true}],
               },
               {
                 label: "Pull onto Runway 28R to wait for Tower",
@@ -577,7 +602,7 @@ export const MISSION_CATALOG = [
             id: "takeoff-roll",
             kind: "taxi",
             routeHint: ["hs_28r", "rwy_28r_lu", "rwy_28r_md", "upwind_28r"],
-            prompt: "Cleared for takeoff Runway 28R, straight out westbound toward Squawk Field! Check final and depart.",
+            prompt: "Cleared for takeoff Runway 28R, straight out westbound toward Twin Star! Check final and depart.",
             choices: [
               {
                 label: "Take Runway 28R & Depart Westbound",
@@ -609,10 +634,7 @@ export const MISSION_CATALOG = [
       return {
         startNode: "ramp",
         startFreq: "127.4",
-        initialTraffic: [
-          // High-poly Express regional jet on 2-mile final for Runway 28R!
-          { id: "sw412", nodeId: "final_2mi", model: "airliner", role: "traffic1", label: "Express 412" },
-        ],
+        initialTraffic: [],
         steps: [
           towerAtis(w),
           {
@@ -660,6 +682,7 @@ export const MISSION_CATALOG = [
           ...departureInfo(cs),
           {
             id: "taxi-to-hs28r",
+            stageTraffic: [{id:"sw412",nodeId:"final_2mi",model:"airliner",role:"traffic1",label:"Express 412"}],
             kind: "taxi",
             routeHint: ["ramp", "ramp_edge", "twy_b_w", "twy_b_f", "hs_28r_f"],
             prompt: "Taxi out via Bravo to Foxtrot approaching Hot Spot HS 1 (Runway 10L/28R). Watch the Express jet landing on 28R!",
@@ -669,10 +692,7 @@ export const MISSION_CATALOG = [
                 detail: "Stop behind the solid yellow bars and watch Express 412 land and clear 28R",
                 correct: true,
                 path: ["ramp_edge", "twy_b_w", "twy_b_f", "hs_28r_f"],
-                // Choreographed: Express 412 ACTUALLY lands on 28R, rolls past Foxtrot, and exits West onto Bravo!
-                trafficMoves: [
-                  { id: "sw412", path: ["short_fin", "rwy_28r_td", "rwy_28r_md", "rwy_28r_w", "twy_b_whiskey", "twy_b_w"], durationMs: 5600 },
-                ],
+                trafficMoves: [{id:"sw412",path:["final_28r","short_fin"],durationMs:4200}],
               },
               {
                 label: "Continue south across Runway 28R onto Alpha",
@@ -687,8 +707,8 @@ export const MISSION_CATALOG = [
                 lesson: "Hot Spot HS 1: Stop completely behind the double solid yellow lines until ATC explicitly clears you across Runway 28R.",
               },
             ],
-            arrivalAtc: crossClearance(cs),
           },
+          holdAtFoxtrot(cs,"sw412","Express 412"),
           {
             id: "readback-cross28r",
             kind: "readback",
@@ -829,10 +849,7 @@ export const MISSION_CATALOG = [
       return {
         startNode: "outside",
         startFreq: "127.4",
-        initialTraffic: [
-          // High-poly low-wing Cherokee on 2-mile final for Runway 28R!
-          trafficAt(cherokee,"ch412","final_2mi"),
-        ],
+        initialTraffic: [],
         steps: [
           towerAtis(w),
           {
@@ -902,6 +919,7 @@ export const MISSION_CATALOG = [
           },
           {
             id: "report-midfield",
+            stageTraffic:[trafficAt(cherokee,"ch412","final_2mi")],
             kind: "transmit",
             freqKey: "tower",
             prompt: `You're abeam midfield on right downwind Runway 28R. Make your required midfield report to Squawk Tower (${intent}).`,
@@ -937,6 +955,8 @@ export const MISSION_CATALOG = [
           },
           {
             id: "fly-extend",
+            waitForTraffic:true,
+            trafficCue:"Follow the Cherokee through touchdown and its turn off at Charlie.",
             kind: "taxi",
             routeHint: ["dw_mid", "dw_ext"],
             prompt: "Extend eastbound on right downwind while Cherokee 412M lands on 28R and clears onto Charlie!",
@@ -948,7 +968,7 @@ export const MISSION_CATALOG = [
                 path: ["dw_ext"],
                 // Choreographed: Cherokee 412M actually lands on 28R, rolls out, and turns off onto Charlie!
                 trafficMoves: [
-                  { id: "ch412", path: ["short_fin", "rwy_28r_td", "rwy_28r_c", "clear_c_s"], durationMs: 5200 },
+                  { id: "ch412", path: ["final_28r", "short_fin", "rwy_28r_td", "rwy_28r_c", "clear_c_s"], durationMs: 6100 },
                 ],
               },
               {
@@ -1011,7 +1031,7 @@ export const MISSION_CATALOG = [
         startNode: "dw_mid",
         startFreq: "118.1",
         initialTraffic: [
-          { id: "c172-94k", nodeId: "rwy_28r_lu", model: "c172", role: "traffic1", label: "Skyhawk 94K" },
+          { id: "c172-94k", nodeId: "rwy_28r_td", model: "c172", role: "traffic1", label: "Skyhawk 94K" },
         ],
         steps: [
           {
@@ -1093,7 +1113,7 @@ export const MISSION_CATALOG = [
                 path: ["go_around", "upwind_28r", "crosswind", "dw_mid"],
                 // Skyhawk 94K finishes rolling out and physically exits onto Foxtrot clear of Runway 28R!
                 trafficMoves: [
-                  { id: "c172-94k", path: ["rwy_28r_ex", "clear_f", "twy_b_f"], durationMs: 4600 },
+                  { id: "c172-94k", path: ["rwy_28r_ex", "clear_f", "twy_b_f", "twy_b_w", "ramp_edge", "ramp"], durationMs: 6100, removeOnDone:true },
                 ],
               },
               {
@@ -1158,7 +1178,6 @@ export const MISSION_CATALOG = [
         startNode: "outside",
         startFreq: "127.4",
         initialTraffic: [
-          trafficAt(mooney,"m77x","dw_mid"),
           { id: "sw901", nodeId: "final_2mi", model: "airliner", label: "Express 901" },
         ],
         steps: [
@@ -1189,6 +1208,8 @@ export const MISSION_CATALOG = [
           },
           {
             id: "st-decision",
+            waitForTraffic:true,
+            trafficCue:"Watch Express 901 land and clear while you remain outside Class C.",
             kind: "taxi",
             routeHint: [],
             prompt: `TRAP (14 CFR 91.130): Squawk Approach said "Aircraft calling, standby" — WITHOUT your callsign! Can you enter Squawk Regional's Class C airspace right now?`,
@@ -1200,7 +1221,7 @@ export const MISSION_CATALOG = [
                 path: ["outside"],
                 // Express 901 lands and clears while we wait outside Class C
                 trafficMoves: [
-                  { id: "sw901", path: ["short_fin", "rwy_28r_td", "rwy_28r_c", "clear_c_s"], durationMs: 4200 },
+                  { id: "sw901", path: ["final_28r", "short_fin", "rwy_28r_td", "rwy_28r_md", "rwy_28r_w", "twy_b_whiskey"], durationMs: 7500 },
                 ],
               },
               {
@@ -1221,6 +1242,7 @@ export const MISSION_CATALOG = [
           ...approachTransfer(cs),
           {
             id: "st-call-twr",
+            stageTraffic:[trafficAt(mooney,"m77x","dw_mid")],
             kind: "transmit",
             freqKey: "tower",
             prompt: `Now you have two-way comms! Switch to Squawk Tower (118.1) and check in inbound from the east for ${intent}.`,
@@ -1259,6 +1281,8 @@ export const MISSION_CATALOG = [
           },
           {
             id: "st-fly-dw",
+            waitForTraffic:true,
+            trafficCue:"Watch the Mooney turn base, land ahead of you and clear at Charlie.",
             kind: "taxi",
             routeHint: ["outside", "dw_entry", "dw_mid"],
             prompt: "Descend to 1,000 ft and enter right downwind Runway 28R while Mooney 77X turns base and lands ahead of you.",
@@ -1269,7 +1293,7 @@ export const MISSION_CATALOG = [
                 correct: true,
                 path: ["dw_entry", "dw_mid"],
                 trafficMoves: [
-                  { id: "m77x", path: ["base_28r", "final_28r", "short_fin", "rwy_28r_td", "rwy_28r_c", "clear_c_s"], durationMs: 6000 },
+                  { id: "m77x", path: ["dw_ext", "base_28r", "final_28r", "short_fin", "rwy_28r_td", "rwy_28r_c", "clear_c_s"], durationMs: 7800 },
                 ],
               },
             ],
@@ -1400,6 +1424,8 @@ export const MISSION_CATALOG = [
           {
             id: "taxi-eul",
             kind: "taxi",
+            waitForTraffic: true,
+            trafficCue: "Watch Skyhawk 214E depart. Stay behind the line until the runway is clear.",
             routeHint: ["ramp", "twy_a_w", "twy_a_mid", "twy_a_a3", "twy_a_e", "hs_30"],
             prompt: "Taxi southeast down parallel Taxiway Alpha to the Runway 30 hold-short line while Skyhawk 214E departs ahead.",
             choices: [
@@ -1441,7 +1467,8 @@ export const MISSION_CATALOG = [
             routeHint: ["hs_30", "rwy_30_lu", "rwy_30_mid", "upwind_30", "cross_30", "dep_ne"],
             prompt: "Take Runway 30, climb runway heading 300°, then turn right crosswind (KSQF Rwy 30 right traffic) to depart north!",
             choices: [
-              { label: "Takeoff Runway 30 & Depart Right Crosswind North", detail: "Rotate 55 kt, climb 74 kt, right turn at TPA - 300 ft", correct: true, path: ["rwy_30_lu", "rwy_30_mid", "upwind_30", "cross_30", "dep_ne"] },
+              { label: "Takeoff Runway 30 & Depart Right Crosswind North", detail: "Rotate 55 kt, climb 74 kt, right turn at TPA - 300 ft", correct: true, path: ["rwy_30_lu", "rwy_30_mid", "upwind_30", "cross_30", "dep_ne"],
+                trafficMoves:[{id:"eul-c172",path:["dep_ne"],durationMs:4700,removeOnDone:true}] },
             ],
           },
         ],
@@ -1462,10 +1489,11 @@ export const MISSION_CATALOG = [
     order: 3,
     build(cs, w, realism, opts = {}) {
       const isTnG = lapIntent(opts.intents, 0);
+      const waiting = cs.body === "412M" ? mooney : cherokee;
       return {
         startNode: "inbound_ne",
         startFreq: "122.8",
-        initialTraffic: [],
+        initialTraffic: [trafficAt(waiting, waiting.id, "runup")],
         steps: [
           {
             id: "ctaf-10mi",
@@ -1519,6 +1547,7 @@ export const MISSION_CATALOG = [
           },
           ...buildFieldPatternTail(cs, isTnG, { intents: opts.intents || [], lap: 0,
             prefix: "ctaf",
+            taxiOut: waiting.id,
             fromExt: false,
             clearHint: `Squawk Field traffic, ${cs.fullSpoken}, clear of Runway 30 on Alpha, taxiing to the FBO, Squawk Field.`,
           }),
@@ -1587,6 +1616,8 @@ export const MISSION_CATALOG = [
           {
             id: "extend-eul-move",
             kind: "taxi",
+            waitForTraffic: true,
+            trafficCue: "Watch the Cub turn off and the Bonanza land. Keep extending until the Bonanza is clear.",
             routeHint: ["dw_30", "dw_30_ext"],
             prompt: "Extend your right downwind to the base turn point while BOTH the Yellow Cub exits Runway 30 AND Bonanza 44B lands, flares, and clears onto Alpha!",
             choices: [
@@ -1597,8 +1628,8 @@ export const MISSION_CATALOG = [
                 path: ["dw_30_ext"],
                 // CHOREOGRAPHED TRUTH: Both aircraft PHYSICALLY exit Runway 30 onto Alpha BEFORE anyone calls clear!
                 trafficMoves: [
-                  { id: "cub", path: ["rwy_30_ex", "clear_mid", "twy_a_mid", "twy_a_w"], durationMs: 4200 },
-                  { id: "bonanza", path: ["short_fin", "rwy_30_td", "rwy_30_a3", "clear_a3"], durationMs: 6200 },
+                  { id: "bonanza", path: ["final_30", "short_fin", "rwy_30_td", "rwy_30_a3", "clear_a3"], durationMs: 6200 },
+                  { id: "cub", path: ["rwy_30_ex", "clear_mid", "twy_a_mid", "twy_a_w", "ramp"], durationMs: 4200 },
                 ],
               },
               {
@@ -1726,6 +1757,8 @@ export const MISSION_CATALOG = [
           {
             id: "td-fly-tear",
             kind: "taxi",
+            waitForTraffic: true,
+            trafficCue: "Watch Skyhawk 512K land and turn off as you rejoin the pattern.",
             routeHint: ["midfield_over", "teardrop_out", "entry_45", "dw_30"],
             prompt: "Fly ~2 miles northeast clear of the pattern, descend to 1,000 ft, and bank smoothly onto the 45° for Right Downwind 30 while Skyhawk 512K lands and clears!",
             choices: [
@@ -1768,7 +1801,7 @@ export const MISSION_CATALOG = [
               ],
             },
           },
-          ...buildFieldPatternTail(cs, isTnG, { intents: opts.intents || [], lap: 0, prefix: "td", fromExt: false }),
+          ...buildFieldPatternTail(cs, isTnG, { intents: opts.intents || [], lap: 0, prefix: "td", fromExt: false, taxiIn:"td-c172" }),
         ],
       };
     },
@@ -1819,7 +1852,7 @@ export function pickAmbientChatter(airportId, freqKey, excludeLabels = [], route
       spawn: { id: trafficId, label: actor.call, model: actor.model, role: "ambient", nodeId: "final_2mi", path: ["final_28r", "short_fin", "rwy_28r_td", "rwy_28r_md", "upwind_28r"], durationMs: 22000 },
     };
   }
-  if (airportId === "KSQF" && freqKey === "ctaf") {
+  if ((airportId === "KSQF" || airportId === "KSQT") && freqKey === "ctaf") {
     // 6 NM east (90 scene units per NM east of the field centre), 4,500 ft above the sea-level field.
     return {
       ...base, voiceRole: actor.role,
@@ -1904,6 +1937,7 @@ export function generateRandomMission(scope = "any") {
             steps.push(
               {
                 id: "rd-taxi-hs",
+                stageTraffic:[trafficAt(jetA,jetA.id,"final_2mi")],
                 kind: "taxi",
                 routeHint: ["ramp", "ramp_edge", "twy_b_w", "twy_b_f", "hs_28r_f"],
                 prompt: `Taxi via Bravo & Foxtrot and hold short of Runway 28R while ${jetA.call} lands and clears!`,
@@ -1913,11 +1947,11 @@ export function generateRandomMission(scope = "any") {
                     detail: `Wait for ${jetA.call} to land and exit 28R`,
                     correct: true,
                     path: ["ramp_edge", "twy_b_w", "twy_b_f", "hs_28r_f"],
-                    trafficMoves: [{ id: jetA.id, path: ["short_fin", "rwy_28r_td", "rwy_28r_md", "rwy_28r_w", "twy_b_whiskey", "twy_b_w"], durationMs: 5600 }],
+                    trafficMoves: [{id:jetA.id,path:["final_28r","short_fin"],durationMs:4200}],
                   },
                 ],
-                arrivalAtc: crossClearance(cs),
               },
+              holdAtFoxtrot(cs,jetA.id,jetA.call),
               {
                 id: "rd-rb-cross",
                 kind: "readback",
@@ -1989,7 +2023,7 @@ export function generateRandomMission(scope = "any") {
           return {
             startNode: "ramp",
             startFreq: "127.4",
-            initialTraffic: doHoldShort ? [trafficAt(jetA,jetA.id,"final_2mi")] : [],
+            initialTraffic: [],
             steps,
           };
         },
@@ -2015,9 +2049,7 @@ export function generateRandomMission(scope = "any") {
           startNode: "outside",
           startFreq: "127.4",
           altitudeOverride: { outside: inboundAlt },
-          initialTraffic: [
-            trafficAt(actorA,actorA.id,"final_2mi"),
-          ],
+          initialTraffic: [],
           steps: [
             towerAtis(w),
             approachCheckIn(cs,w,inboundAlt,intent),
@@ -2048,6 +2080,7 @@ export function generateRandomMission(scope = "any") {
             },
             {
               id: "ra-rb-ent",
+              stageTraffic:[trafficAt(actorA,actorA.id,"final_2mi")],
               kind: "readback",
               freqKey: "tower",
               prompt: "Read back right downwind Runway 28R and traffic status.",
@@ -2056,6 +2089,8 @@ export function generateRandomMission(scope = "any") {
             },
             {
               id: "ra-fly-dw",
+              waitForTraffic:true,
+              trafficCue:doGoAround ? `Watch ${actorA.call} on the runway ahead.` : `Watch ${actorA.call} land and turn clear at Charlie.`,
               kind: "taxi",
               routeHint: ["outside", "dw_entry", "dw_mid", ...(doGoAround ? ["dw_ext", "base_28r", "final_28r", "short_fin"] : [])],
               prompt: doGoAround
@@ -2068,8 +2103,8 @@ export function generateRandomMission(scope = "any") {
                   correct: true,
                   path: doGoAround ? ["dw_entry", "dw_mid", "dw_ext", "base_28r", "final_28r", "short_fin"] : ["dw_entry", "dw_mid"],
                   trafficMoves: doGoAround
-                    ? [{ id: actorA.id, path: ["short_fin", "rwy_28r_td", "rwy_28r_md"], durationMs: 5200 }]
-                    : [{ id: actorA.id, path: ["short_fin", "rwy_28r_td", "rwy_28r_c", "clear_c_s"], durationMs: 5600 }],
+                    ? [{ id: actorA.id, path: ["final_28r", "short_fin", "rwy_28r_td", "rwy_28r_md"], durationMs: 5600 }]
+                    : [{ id: actorA.id, path: ["final_28r", "short_fin", "rwy_28r_td", "rwy_28r_c", "clear_c_s"], durationMs: 6100 }],
                 },
               ],
               arrivalAtc: doGoAround ? goAround(cs) : landingClearance(cs, isTnG, "Traffic is clear. "),
@@ -2098,7 +2133,7 @@ export function generateRandomMission(scope = "any") {
                         detail: "Full power, climb, watch traffic clear 28R",
                         correct: true,
                         path: ["go_around", "upwind_28r", "crosswind", "dw_mid"],
-                        trafficMoves: [{ id: actorA.id, path: ["rwy_28r_ex", "clear_f"], durationMs: 4400 }],
+                        trafficMoves: [{ id: actorA.id, path: ["rwy_28r_ex", "clear_f", "twy_b_f", "twy_b_w", "ramp_edge", "ramp"], durationMs: 6100,removeOnDone:true }],
                       },
                     ],
                     arrivalAtc: landingClearance(cs, isTnG, "Traffic is clear. "),
@@ -2251,6 +2286,7 @@ export function generateRandomMission(scope = "any") {
           {
             id: "rk-to-base",
             kind: "taxi",
+            ...(hasStraightIn && {waitForTraffic:true, trafficCue:"Watch the arrival land and turn off before turning base."}),
             routeHint: ["dw_30", "dw_30_ext"],
             prompt: hasStraightIn
               ? `Extend downwind to the base turn point while ${actorA.call} lands on 30 and clears onto Alpha!`
@@ -2262,7 +2298,7 @@ export function generateRandomMission(scope = "any") {
                 correct: true,
                 path: ["dw_30_ext"],
                 trafficMoves: hasStraightIn ? [
-                  { id: actorA.id, path: ["short_fin", "rwy_30_td", "rwy_30_a3", "clear_a3"], durationMs: 5600 },
+                  { id: actorA.id, path: ["final_30", "short_fin", "rwy_30_td", "rwy_30_a3", "clear_a3"], durationMs: 5600 },
                 ] : [],
               },
             ],
@@ -2292,7 +2328,7 @@ export const journey={
   skills:["Flight following","Squawk code","Traffic","Arrival"],
   build(cs,w,realism,options){return MISSION_CATALOG.find(m=>m.id==="sqf-dep").build(cs,w,realism,options)}
 };
-export const secondLeg={...journey,airportId:"KSQR",kind:"towered",arrival:true,
+export const secondLeg={...journey,title:"Twin Star to Regional",airportId:"KSQR",kind:"towered",arrival:true,
   build(cs,w,realism,options) {
     const arrival=MISSION_CATALOG.find(m=>m.id==="sqr-arrival").build(cs,w,realism,options);
     const [atis,...inbound]=arrival.steps;

@@ -43,10 +43,10 @@ try {
     await shot("flight");
     assert.equal(await p.locator("#fs-type-in").count(),0);
     await click("[data-inmode=type]");
-    await p.fill("#fs-type-in","Skyhawk 831FW left base 30");
+    await p.fill("#fs-type-in","Skyhawk 831FW right base 24");
     await click("#fs-type-form button");
     await click("#fs-edit-heard");
-    await p.fill("#fs-type-in","Squawkfield traffic Skyhawk 831FW right downwind 30 squat field");
+    await p.fill("#fs-type-in","Butler County traffic Skyhawk 831FW left downwind 24 Butler County");
     await click("#fs-type-form button");
     assert.equal(await p.evaluate(()=>window.__rd.state.attempts.length),1);
     await click("#fs-continue-btn");
@@ -63,6 +63,7 @@ try {
     await p.fill("#fs-type-in",await p.evaluate(()=>window.__rd.step.hint));
     await click("#fs-type-form button");
     await click("#fs-continue-btn");
+    if(await p.evaluate(()=>window.__rd.step?.trafficMoves?.length>0)) await click("#fs-skip-anim");
     await p.waitForSelector(".rd-review");
     assert.equal(errors.length,0);
     console.log(width,"passed");

@@ -1,4 +1,4 @@
-import {decodeRadioIntents} from "./radio-intent.js?v=c3c21f9c55";
+import {decodeRadioIntents} from "./radio-intent.js?v=da43fca7b9";
 
 // Shared speech vocabulary. Choose by airport environment, never by the answer
 // key. Each row is a spoken phrase followed by its common dictation variants.
@@ -38,7 +38,8 @@ const common=[
   ["student pilot"],["traffic pattern"],["nautical miles"]
 ];
 const field=[
-  ["Squawk Field traffic"],
+  ["Squawk Field traffic"],["Butler County traffic"],["Twin Star traffic"],
+  ["Butler County"],["Twin Star"],
   ["Squawk Field"],["remaining in the pattern"],["departing the pattern"]
 ];
 const tower=[
@@ -206,7 +207,7 @@ export function repairPilotSpeech(text,airborneCTAF){
     .replace(/\bcleared (?:to into|in to) (?=(?:the )?(?:class )?(?:bravo|charlie)\b)/gi,"cleared into ");
   text=repairManeuverLinks(text);
   if(airborneCTAF===false || /\b(?:ground|tower|taxi\w*|hold|holding|short|ramp|parking|via|cleared|crossing runway)\b/i.test(text))return text;
-  if(airborneCTAF==null && !/\bfield traffic\b/i.test(text))return text;
+  if(airborneCTAF==null && !/\b(?:field|butler county|twin star) traffic\b/i.test(text))return text;
   const report=text.replace(/\b(remain(?:ing)?|stay(?:ing)?)(?: in)?(?: the)? (traffic )?pattern\b/gi,
     (_,verb,traffic)=>verb+" in the "+(traffic||"")+"pattern");
   if(/\b(?:not|no|never|negative|unable|cancel|without)\b/i.test(report))return report;

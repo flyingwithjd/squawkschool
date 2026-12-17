@@ -163,7 +163,7 @@ function manual() {
   drill("around",0,ack,["going around flying runway heading"],["going around turning crosswind"]);
   drill("transfer",0,ack,["over to ground point seven","ground twenty one point seven"],["over to ground point eight"]);
   // Position, altitude, airspace and vector instructions.
-  for (const [id,station] of [["ksqm","Municipal Tower"],["ksqi","International Approach"],["ksqr","Squawk Approach"]]){
+  for (const [id,station] of [["ksqm","Liberty Tower"],["ksqi","International Approach"],["ksqr","Squawk Approach"]]){
     const key="entry-"+id;
     const request=id==="ksqi"?" request clearance into the class Bravo to land":" inbound for a full stop";
     drill(key,0,body=>station+", "+who+", "+body,
@@ -197,7 +197,7 @@ function fullFlights() {
   exchange("sqf-first-flight","first-tng-crosswind",field,
     ["established on right crosswind for runway three zero staying in the pattern"],
     ["right crosswind three zero leaving the pattern"]);
-  exchange("municipal-arrival","check",body=>"Municipal Tower, "+who+", "+body,
+  exchange("municipal-arrival","check",body=>"Liberty Tower, "+who+", "+body,
     ["can you confirm landing clearance for two eight right"],
     ["cleared to land two eight right"]);
   exchange("sqr-pattern-slang","readback-goaround",body=>who+", "+body,
@@ -230,6 +230,18 @@ function fullFlights() {
   exchange("sqr-arrival","inbound-approach",body=>"Squawk Approach, "+who+", "+body,
     ["five thousand five hundred twelve miles east inbound full stop with Alfa"],
     ["five thousand five hundred twelve miles west inbound full stop with Alfa"]);
+  exchange("international-hotel","crossing-clearance",ack,
+    ["cross one niner left at hotel runway one niner right via november tango"],
+    ["cross one niner right at hotel runway one niner right via november tango",
+     "cross one niner left at hotel runway one niner right via tango november"]);
+  exchange("international-taxi","center-clearance",ack,
+    ["cross two eight center at delta runway two eight left via sierra mike"],
+    ["cross two eight right at delta runway two eight left via sierra mike",
+     "cross two eight center at delta runway two eight right via sierra mike"]);
+  exchange("international-taxi","crossing-clearance",ack,
+    ["cross two eight right at foxtrot via alpha delta hold short of two eight center"],
+    ["cross two eight left at foxtrot via alpha delta hold short of two eight center",
+     "cross two eight right at foxtrot via delta alpha hold short of two eight center"]);
   exchange("international-arrival","bravo",ack,
     ["cleared into the Class Bravo maintaining five thousand five hundred"],
     ["not cleared into the Bravo maintain five thousand five hundred"]);

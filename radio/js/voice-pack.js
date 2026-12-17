@@ -1,11 +1,11 @@
-import {controllerClip} from "./controller-voices.js?v=c3c21f9c55";
-import {marius} from "../data/marius.js?v=c3c21f9c55";
-import {spellString,speakFreq} from "./callsign.js?v=c3c21f9c55";
-import {spokenExample,altitudeWords} from "./phraseology.js?v=c3c21f9c55";
-import {phrases} from "../data/phrases.js?v=c3c21f9c55";
-import {clipsByText} from "../data/natural.js?v=c3c21f9c55";
-import {weatherVoice} from "../data/weather-voice.js?v=c3c21f9c55";
-import {trafficBanks,visitors} from "../data/traffic.js?v=c3c21f9c55";
+import {controllerClip} from "./controller-voices.js?v=da43fca7b9";
+import {marius} from "../data/marius.js?v=da43fca7b9";
+import {spellString,speakFreq} from "./callsign.js?v=da43fca7b9";
+import {spokenExample,altitudeWords} from "./phraseology.js?v=da43fca7b9";
+import {phrases} from "../data/phrases.js?v=da43fca7b9";
+import {clipsByText} from "../data/natural.js?v=da43fca7b9";
+import {weatherVoice} from "../data/weather-voice.js?v=da43fca7b9";
+import {trafficBanks,visitors} from "../data/traffic.js?v=da43fca7b9";
 
 export const pilotVoices = Object.freeze({
   pilot: "Heart", am_eric: "Eric", af_bella: "Bella", am_onyx: "Onyx"
@@ -21,7 +21,9 @@ const digits=n=>spellString(n,{tts:true});
 // frequency keeps its point and a transponder code stays four digits.
 // Student readbacks already pass through spokenPilotCall with their own ID.
 export function spokenRadio(text,role) {
+  if(role==="atis")text=text.replace(/\bLAHSO\b/gi,"Land and hold short operations");
   if(role==="pilot" || !/\d/.test(text))return text;
+  if(role==="awos")text=text.replace(/\bclear below 12,?000\b/i,"clear below one two thousand");
   const words=text
     .replace(/\b(1[1-3]\d\.\d{1,2})\d?\b/g,(_,freq)=>speakFreq(freq))
     .replace(/\b(altimeter) (\d{2})\.(\d{2})\b/gi,(_,label,a,b)=>label+" "+digits(a+b))
@@ -36,9 +38,13 @@ export function spokenRadio(text,role) {
 export function voiceParts(text,role,pilotVoice,controllerVoice) {
   const words=spokenRadio(text,role).toLowerCase()
     .replace(/[,.!?:]/g," ").replace(/\s+/g," ").trim();
-  if(role==="atis" || role==="awos")return matchLine(weatherVoice,words);
+  if(role==="atis" || role==="awos")return matchLine(weatherVoice[role],words);
   // A fixed recording for a listening drill must never override the student's voice.
-  if(role==="pilot")return matchLine(phrases[validPilotVoice(pilotVoice)],words);
+  if(role==="pilot"){
+    const bank=phrases[validPilotVoice(pilotVoice)];
+    const canonical=words.replace(/\balpha\b/g,"alfa");
+    return matchLine(bank,canonical) || (canonical===words ? null : matchLine(bank,words));
+  }
   const clean=words.replace(/\balpha\b/g,"alfa");
   if(["tower","approach","departure","ground"].includes(role)){
     const line=matchLine(marius,clean);
@@ -46,7 +52,7 @@ export function voiceParts(text,role,pilotVoice,controllerVoice) {
   }
   if(Object.hasOwn(clipsByText,text)) return [clipsByText[text]];
   let voice=trafficBanks[role] || "control";
-  if(/^(?:squawk field traffic|appreciate that)/.test(clean)) {
+  if(/^(?:(?:squawk field|butler county|twin star) traffic|appreciate that)/.test(clean)) {
     const actor=visitors.find(a=>clean.includes(a.spoken.toLowerCase()));
     voice=actor?trafficBanks[actor.role]:/\bbonanza\b/.test(clean)?"bonanza":/\b(?:cherokee|mooney)\b/.test(clean)?"cherokee":"skyhawk";
   }

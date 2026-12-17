@@ -1,8 +1,8 @@
-import {buildEncounter} from "./encounters.js?v=c3c21f9c55";
+import {buildEncounter,towerTraffic} from "./encounters.js?v=da43fca7b9";
 // Short radio exchanges, in teaching order. All distances, positions and runway
 // references use the same airport frame as the full flights (runwayPlan).
-import {AIRPORTS} from "./airports.js?v=c3c21f9c55";
-import {bonanza,cherokee,arrivals,patternTraffic,pickTraffic,trafficAt} from "./traffic.js?v=c3c21f9c55";
+import {AIRPORTS} from "./airports.js?v=da43fca7b9";
+import {bonanza,cherokee,arrivals,patternTraffic,pickTraffic,trafficAt} from "./traffic.js?v=da43fca7b9";
 const pick=list=>list[Math.floor(Math.random()*list.length)];
 const kw=(...items)=>items.map(item=>{
   const any=item.split("|");
@@ -18,9 +18,77 @@ const go="going around|go around";
 const wait="hold position|holding position|holding here";
 const remain="remain outside|remaining outside|stay outside|staying outside|will remain outside";
 const cases=[];
+
+// Single-call drills finish with the consequence of the student's call.
+// Longer encounters supply these movements on their next decision instead.
+function fieldFinish(id) {
+  const rollout=["rwy_30_td","rwy_30_mid","rwy_30_ex","clear_mid"];
+  const land=["short_fin",...rollout];
+  const ramp=["twy_a_mid","twy_a_w","ramp"];
+  const takeoff=["rwy_30_lu","rwy_30_mid","upwind_30"];
+  const watch=(trafficCue,path,durationMs,replyPath)=>({
+    trafficCue,trafficMoves:[{id:"visitor",path,durationMs}],...(replyPath && {replyPath})
+  });
+  switch(id){
+    case "ramp":return watch("Follow the aircraft on downwind as you taxi to the hold line.",
+      ["dw_30_ext","base_30","final_30"],5300,["twy_a_w","twy_a_mid","twy_a_a3","twy_a_e","hs_30"]);
+    case "wait":return watch("Stay behind the hold line. Watch the arrival land and clear the runway.",rollout,5700);
+    case "local":
+    case "depart":return watch("The other pilot taxis toward the ramp as you depart.",ramp,4100,takeoff);
+    case "inbound":return watch("Watch the aircraft on base turn final and land as you approach the entry.",
+      ["final_30",...land],6500,["entry_45"]);
+    case "overfly":return watch("Keep the pattern traffic in sight below as you cross midfield.",
+      ["dw_30_ext","base_30","final_30"],5300,["midfield_over"]);
+    case "spacing":return watch("Extend downwind while the straight-in arrival lands and clears.",
+      ["final_30",...land],6600,["dw_30_ext"]);
+    case "merge":return watch("Stay outside until the aircraft on downwind has passed.",
+      ["dw_30_ext","base_30"],3900);
+    case "occupied":return watch("Climb away while the other pilot turns off the runway.",
+      ["rwy_30_ex","clear_mid"],4200,["low_30","upwind_30"]);
+    case "clear":return watch("Taxi toward the ramp as the next arrival lands.",
+      ["final_30",...land],6500,ramp);
+    case "crosswind":return watch("Watch the pilot ahead turn base as you join downwind.",
+      ["dw_30_ext","base_30","final_30"],4900,["cross_30","dw_30"]);
+    case "circuit":return watch("Track the departing airplane as you extend toward the base turn.",
+      ["cross_30","dep_ne"],4400,["dw_30_ext"]);
+    // The pilot at the hold line stays there while the student lands.
+    case "distance":return {replyPath:land};
+    case "unstable":return {replyPath:["low_30","upwind_30"]};
+  }
+}
+
+// Let single-call students see the action authorized by the readback.
+// Never start a roll on a lineup clearance or cross on a hold instruction.
+function towerFinish(id,contact){
+  const circuit=["dw_ext","base_28r","final_28r"];
+  const land=["short_fin","rwy_28r_td","rwy_28r_md","rwy_28r_ex","clear_f"];
+  const takeoff=["rwy_28r_lu","rwy_28r_md","upwind_28r"];
+  const lap=["crosswind","dw_mid"];
+  switch(id){
+    case "taxi":return {replyPath:["ramp_edge","twy_b_w","twy_b_f","twy_b_c","twy_b_d","twy_b_m","hs_28r"]};
+    case "crossing":return {replyPath:["cross_28r","clear_f_s"]};
+    case "lineup":return {replyPath:["rwy_28r_lu"]};
+    case "straight":return {replyPath:takeoff};
+    case "closed":return {replyPath:[...takeoff,...lap]};
+    case "touch":return {replyPath:[...circuit,"short_fin","rwy_28r_td","rwy_28r_rot","upwind_28r",...lap]};
+    case "finish":return {replyPath:[...circuit,...land]};
+    case "continue":return {replyPath:land};
+    case "entry-ksqm":return {replyPath:["dw_entry","dw_mid"]};
+    case "option":return {replyPath:circuit};
+    case "base-report":return {replyPath:["dw_ext","base_28r"]};
+    case "sighted":
+    case "searching":return {waitForTraffic:true,replyPath:(contact||id)==="sighted"?circuit:["extend_28r"]};
+    case "base":return {waitForTraffic:true,replyPath:["extend_28r"]};
+    case "around":return {replyPath:["go_around","upwind_28r"]};
+    case "go-pattern":return {replyPath:["go_around","upwind_28r",...lap]};
+    case "parking":
+    case "combined":return {replyPath:["twy_b_f","twy_b_w","ramp_edge","ramp"]};
+  }
+}
+
 function situation(id,title,airportId,startNode,freqKey,script) {
   cases.push({id:"radio-"+id,title,airportId,situation:true,order:cases.length+1,
-    badge:AIRPORTS[airportId].freqs[freqKey].short,build(cs,w,realism,{contact,visitor,excludeTraffic=[]}={}) {
+    badge:AIRPORTS[airportId].freqs[freqKey].short,build(cs,w,realism,{contact,visitor,excludeTraffic=[],sequence=false}={}) {
       const ap=AIRPORTS[airportId], freq=ap.freqs[freqKey], field=freqKey==="ctaf";
       const call=cs.fullSpoken;
       const steps=[],initialTraffic=[],altitudeOverride={};
@@ -52,9 +120,21 @@ function situation(id,title,airportId,startNode,freqKey,script) {
         return {ft,alt:ft.toLocaleString("en-US")};
       }
       const arrival=visitor||(id==="sighted"?bonanza:cherokee);
-      if(id==="sighted" || id==="searching")initialTraffic.push(trafficAt(arrival,"on-final","final_2mi"));
-      if(id==="short")initialTraffic.push(trafficAt(arrival,"arrival","final_28r"));
-      script({hear,listen,say,level,info:w.atisWord,contact,arrival});
+      script({hear,listen,say,level,info:w.atisWord,contact,arrival,sequence});
+      // In a longer go-around the same aircraft has already landed ahead.
+      if(!field && !(sequence && (id==="around" || id==="go-pattern"))){
+        const track=towerTraffic(id);
+        if(track){
+          const {nodeId,trafficCue,trafficMoves}=track;
+          initialTraffic.push(trafficAt(arrival,trafficMoves[0].id,nodeId));
+          // The hold readback precedes Ground’s release, even within a sequence.
+          if(!sequence || id==="crossing"){
+            Object.assign(id==="crossing"?steps[1]:steps.at(-1),{trafficCue,trafficMoves});
+          }
+        }
+        if(!sequence)Object.assign(steps.at(-1),towerFinish(id,contact));
+      }
+      if(field && !sequence)Object.assign(steps.at(-1),fieldFinish(id));
       steps.forEach((step,i)=>step.id=id+"-"+i);
       return {startNode,startFreq:freq.freq,initialTraffic,altitudeOverride,steps};
     }});

@@ -3,10 +3,10 @@
 // real-world slang ("nineteen one", "point niner", "wilco"), mandatory readbacks (AIM 4-4-7),
 // and returns a full item-by-item checklist for crisp retryable feedback.
 
-import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=c3c21f9c55";
-import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=c3c21f9c55";
-import {pilotPhrases, pilotMeaning, landingIntent, trafficStatus, conflictingReadback, positions, callOrderTip} from "./pilot-meaning.js?v=c3c21f9c55";
-import { AIRCRAFT_TYPES, DIGITS_TTS, PHONETIC, speakRunway } from "./callsign.js?v=c3c21f9c55";
+import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=da43fca7b9";
+import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=da43fca7b9";
+import {pilotPhrases, pilotMeaning, landingIntent, trafficStatus, conflictingReadback, positions, callOrderTip} from "./pilot-meaning.js?v=da43fca7b9";
+import { AIRCRAFT_TYPES, DIGITS_TTS, PHONETIC, speakRunway } from "./callsign.js?v=da43fca7b9";
 
 const aircraftNames=[...AIRCRAFT_TYPES.map(t=>t.id.toLowerCase()),"piper","bonanza"].join("|");
 const aircraftPrefix=new RegExp("\\b(?:"+aircraftNames+")\\b");
@@ -71,7 +71,9 @@ const MISHEARD = [
   [/\b(hold|holding|whole|holy)\s+(short|shirt|shore|sure|shorts|shot)\b/g, (m, a) => (/^hold$|^whole$|^holy$/.test(a) ? "hold short" : "holding short")],
   [/\b(write|rite|wright|ride)\s+(base|downwind|crosswind|traffic|closed|turn)\b/g, "right $2"],
   [/\b(lift|laughed|lef)\s+(base|downwind|crosswind|traffic|closed|turn)\b/g, "left $2"],
-  [/\brun\s*way(s)?\b|\brunaway\b/g, "runway"],
+  [/\brun\s*way(s)?\b|\brunaway\b|\brwy\b/g, "runway"],
+  [/\bcentre\b/g, "center"],
+  [/\b(\d{1,2})(left|right|center|centre)\b/g, (_,n,side)=>n+" "+(side==="centre"?"center":side)],
   [/\btaxi\s+way\b/g, "taxiway"],
   [/\bmid\s*(field|feel|feeld|filled)\b/g, "midfield"],
   [/\b(squak|squalk|squock|squawks|skwak|squawked|squad|squaw)\s+(field|tower|ground|approach|departure|traffic|regional|atis)\b/g, "squawk $2"],
@@ -94,7 +96,7 @@ const VOCAB = ["downwind", "crosswind", "upwind", "final", "runway", "taxiway", 
   "north", "south", "east", "west", "northeast", "northwest", "southeast", "southwest", "niner",
   // common radio words: listed so they are never "corrected" into something else
   "around", "going", "unable", "standby", "request", "requesting", "following", "follow", "extend", "looking",
-  "sight", "wilco", "roger", "affirmative", "negative", "altitude", "descending", "climbing", "leaving", "report",
+  "sight", "wilco", "roger", "affirmative", "negative", "altitude", "descending", "climbing", "leaving", "report", "reporting",
   "straight", "touchdown", "abeam", "numbers", "minutes", "please", "advise", "active", "taxiing", "takeoff", "clearing", "airfield",
   "zero", "three", "seven", "eight", "point", "decimal", "thirty", "twenty", "forty", "fifty", "sixty", "ninety", "eighteen"];
 
@@ -113,8 +115,10 @@ function editDistance(a, b) {
   return prev[b.length];
 }
 
-const NEVER_FUZZ = new Set(["left", "right", "base", "final", "land", "stop", "go", "hold", "cross", "north", "south", "east", "west", "short"]);
+const NEVER_FUZZ = new Set(["left", "right", "center", "base", "final", "land", "stop", "go", "hold", "cross", "north", "south", "east", "west", "short"]);
 function fuzzToken(w) {
+  // A direction like “southbound” must never be approximated as “outbound”.
+  if (/^(?:north|south|(?:north|south)?(?:east|west))bound$/.test(w)) return w;
   if (w.length < 5 || WORD_TO_DIGIT[w] || COMPOUND_NUMS[w] || PHONETIC_TO_CHAR[w] || /^(?:un|non|cancel)/.test(w) || NEVER_FUZZ.has(w) || /\d/.test(w) || VOCAB.includes(w)) return w;
   let best = null, bestD = 9;
   for (const v of VOCAB) {
@@ -296,7 +300,8 @@ function parseNumbers(words,callsign,raw) {
     if (w==="for" && /^(?:clearance|departure|landing|around|departing|mike|foxtrot)$/.test(words[i-1])) return true;
     if (w==="for" && /^(?:right|left) (?:closed|traffic|pattern)\b/.test(words.slice(i+1,i+3).join(" "))) return true;
     if (w==="to" && /^(?:taxi|taxiing|taxiway|continue|continuing|proceed|via|onward)$/.test(words[i-1])) return true;
-    if (w==="to" && PHONETIC_TO_CHAR[words[i-1]] && /^(?:\d{1,2}[lrc]?|left|right)$/.test(digit(words[i+1]))) return true;
+    if (w==="to" && phoneticLetter(words[i-1]) && (phoneticLetter(words[i+1]) ||
+        /^(?:\d{1,2}[lrc]?|left|right|center|hold)$/.test(COMPOUND_NUMS[words[i+1]] ?? digit(words[i+1])))) return true;
     if (w==="to" && /^(?:unable|cannot|not|never)$/.test(words[i-1])) return true;
     if (/^(?:downwind|base|final|crosswind|departing|hundred|thousand|feet|ft|climbing|descending|maintain|ground|tower|over|switching)$/.test(words[i-1]) &&
         /^(?:\d+|\.|point|decimal)$/.test(COMPOUND_NUMS[words[i+1]] ?? digit(words[i+1]))) return true;
@@ -345,7 +350,7 @@ function parseNumbers(words,callsign,raw) {
     .replace(/\.\s+(\d)/g, ".$1")
     .replace(/ \| /g," ");
 
-  digitText = digitText.replace(/\b\d{1,2}\s*(?:left|right|l|r) correction (?:runway )?(\d{1,2}\s*(?:left|right|l|r))\b/g,"$1");
+  digitText = digitText.replace(/\b\d{1,2}\s*(?:left|right|center|l|r|c) correction (?:runway )?(\d{1,2}\s*(?:left|right|center|l|r|c))\b/g,"$1");
 
   // Compact phonetic + digit stream for tail matching ("8 3 1 f w" or "831 fw" -> "831fw")
   const compactTokens = words.map((w,i) => {
@@ -549,16 +554,45 @@ function crossingReadback(text) {
   const match=text.match(clause);
   if (!match) return;
   const [,before,within,number,side]=match;
-  const prefix=text.slice(0,match.index).trim();
+  let prefix=text.slice(0,match.index).trim();
   let suffix=text.slice(match.index+match[0].length).trim();
   const following=suffix.match(new RegExp("^"+location+"\\b"));
-  const at=before || within || following?.[1];
+  let at=before || within || following?.[1];
   if (following && !before && !within) suffix=suffix.slice(following[0].length).trim();
+  if (!at) {
+    // "Delta, crossing two two center" and "cross two two center Delta"
+    // are unambiguous when the intersection directly touches the crossing.
+    const first=suffix.split(" ")[0],last=prefix.split(" ").at(-1);
+    if(phoneticLetter(last) && !/\b(?:taxi|via)\b/.test(prefix)){
+      at=last;
+      prefix=prefix.slice(0,-last.length).trim();
+    } else if(phoneticLetter(first)){
+      at=first;
+      suffix=suffix.slice(first.length).trim();
+    }
+  }
   const route=prefix+" cross "+suffix;
-  const reversed=(/\b(?:via|then|before|first|followed by|turn onto)\b/.test(prefix) && !/\bafter$/.test(prefix)) ||
-    /\bafter (?:taxi|turn|taking|contact)/.test(suffix);
+  // The destination can lead a readback. Moving or stopping before
+  // crossing is a different instruction unless explicitly ordered by "after".
+  const beforeCross=/\b(?:via|taxi|then|before|first|followed by|turn onto|hold(?:ing)? short)\b/.test(prefix) ||
+    taxiRoute(prefix).length>0;
+  const reversed=(beforeCross && !/\bafter$/.test(prefix)) ||
+    /\bafter (?:taxi|turn|taking|contact|hold)\w*\b/.test(suffix) ||
+    /\bhold(?:ing)? short\b.*\b(?:then|before) (?:taxi|turn|continue|take|via)\b/.test(suffix);
   return {at:phoneticLetter(at),runway:String(+number)+(side?.[0]||""),route,reversed,
     repeated:!!(before && within) || /\bcross(?:ing)?\b/.test(prefix+" "+suffix)};
+}
+
+// The crossing itself was removed by crossingReadback. Any remaining
+// runway references on the onward route must agree with the clearance.
+function matchesContinuation(text, runway) {
+  if (!matchesRunway({digitText:text,text},runway)) return false;
+  if (/\b\d{1,2}\s*(?:left|right|center|l|r|c) (?:left|right|center|l|r|c)\b/.test(text)) return false;
+  const references=text.matchAll(/\b(runway |and |or )?(\d{1,2})\s*(left|right|center|l|r|c)?\b/g);
+  for(const [,explicit,number,side] of references) {
+    if((explicit || side) && String(+number)+(side?.[0]||"")!==runway.toLowerCase())return false;
+  }
+  return true;
 }
 
 // Read the complete route, with or without "via". A crossing intersection,
@@ -568,6 +602,7 @@ function taxiRoute(text) {
   // runway or callsign must not also discard the route already read back.
   text=text.split(/\bcorrection (?=via |taxi via )/).at(-1);
   const words = text.replace(/\b(?:information|atis|info) [a-z]+\b/g, " ")
+    .replace(/\b(?:zulu|z) ramp\b/g," ramp ")
     .replace(/\b(?:(?:turn|a) )?(?:left|right) (?:on|onto|at) /g, " via ")
     .replace(/\b(?:have a (?:good|nice|great) (?:one|day|evening|night|flight)|thanks a lot)\b/g, " ")
     .replace(/\bi (?:will|ll|am)\b/g, " ")
@@ -663,9 +698,10 @@ export function evaluateTransmission(rawText, spec, ctx) {
   const spoken = pilotPhrases(body.text);
   // A refusal changes the rest of the circuit. Never choose that branch
   // for “unable to hear” or an unrelated use of the same word.
-  const declined=!!spec.shortApproach &&
-    /\b(?:unable(?=$| (?:aircraftid|request|due|would|sir|thanks|we|i)\b)|(?:unable|cannot|negative) (?:to |on )?(?:make |accept |do |fly )?(?:that |the |a )?short(?: approach)?)\b/.test(spoken) &&
-    !/\b(?:cleared|turning base|not unable|cannot hear)\b/.test(spoken);
+  const refusal=(spec.shortApproach || spec.declineShortApproach) &&
+    /\b(?:(?:unable|negative)(?=$| (?:aircraftid|request|due|would|sir|thanks|we|i)\b)|(?:unable|cannot|negative) (?:to |on )?(?:make |accept |do |fly )?(?:that |the |a )?short(?: approach)?)\b/.test(spoken) &&
+    !/\b(?:cleared|turning (?:right |left )?base|not unable|cannot hear|affirm(?:ative)?|we can|i can|will (?:make|fly) (?:a )?short)\b/.test(spoken);
+  const declined=!!spec.shortApproach && refusal;
   if (declined) spec={callsign:true,allowAbbrev:true,keywords:[
     {label:"Decline the short approach",any:["unable","negative","cannot"],critical:true}
   ]};
@@ -718,6 +754,17 @@ export function evaluateTransmission(rawText, spec, ctx) {
     }
   };
 
+  if(spec.declineLAHSO){
+    // A short “unable” is unambiguous in reply to this offer. “Unable
+    // to hear” or accepting a restriction as well would change the call.
+    const refuse=/\b(?:unable|negative|cannot|can t|decline)(?: (?:to )?(?:accept )?(?:the )?(?:hold short|land and hold short|lahso|laso|restriction))?(?= (?:aircraftid|request|need|we|student|due|runway|would|of|please)|$)/.test(spoken);
+    const accept=/\b(?:not unable|cleared|will (?:hold|land)|can hold|accepting|able to hold|holding short|roger|wilco)\b/.test(spoken);
+    checkItem(refuse && !accept,"Decline land and hold short",true,
+      "Tell Tower you’re unable to accept the restriction. Ask for the full runway.");
+    if(refuse && !/\b(?:full (?:length|runway)|entire runway)\b/.test(spoken))
+      polishTips.push("Add “request full length” so Tower knows what you need.");
+  }
+
   // Keyword check with word boundaries, strict left/right on pattern legs, and spoken intentions.
   let heardIntent = null;
   const hasPhrase = (p) => {
@@ -755,9 +802,14 @@ export function evaluateTransmission(rawText, spec, ctx) {
       return;
     }
     let phrases = kw.any;
-    if (phrases.includes("right closed traffic") || phrases.includes("right traffic")) {
-      if (/\bleft (?:traffic|closed traffic|pattern)\b|\b(?:not|negative|unable to)(?: make)? right (?:traffic|closed|pattern)\b/.test(spoken)) {
-        checkItem(false,kw.label,true,"The pattern in this exercise uses right traffic.");
+    const pattern=phrases.find(p=>/^(left|right) (?:closed )?traffic$/.test(p));
+    if (pattern) {
+      const expected=pattern.split(" ")[0];
+      const contrary=expected==="right"?"left":"right";
+      const wrongSide=new RegExp("\\b"+contrary+" (?:traffic|closed traffic|pattern)\\b");
+      const declined=new RegExp("\\b(?:not|negative|unable to)(?: make)? "+expected+" (?:traffic|closed|pattern)\\b");
+      if (wrongSide.test(spoken) || declined.test(spoken)) {
+        checkItem(false,kw.label,true,"The pattern in this exercise uses "+expected+" traffic.");
         return;
       }
     }
@@ -803,7 +855,7 @@ export function evaluateTransmission(rawText, spec, ctx) {
   if (brief) {
     const otherStation=norm.text.replaceAll(airport.shortName.toLowerCase(),"")
       .replace(/\b(?:left|right)(?: closed)? traffic\b/g,"");
-    if (/\b(?:tower|regional|municipal|field|airport)\b|^[a-z]+ traffic\b/.test(otherStation)) {
+    if (/\b(?:tower|regional|municipal|field|airport|county)\b|^twin star traffic\b|^[a-z]+ traffic\b/.test(otherStation)) {
       checkItem(false,"Check the airport name",true);
     }
     if (/\b(?:(?:not|never|no|negative|unable|cancel|dont|don t|won t|wont) (?:to )?go around|landing|continuing to land|full stop|touch and go)\b/.test(norm.text)) {
@@ -815,7 +867,8 @@ export function evaluateTransmission(rawText, spec, ctx) {
   if (spec.facility) {
     const opts = [].concat(spec.facility).map((x) => x.toLowerCase());
     const towered=airport?.type==="towered";
-    const address=spoken.replace(/^squawk regional (?=tower|ground|departure|approach)/,"squawk ")
+    const address=spoken.replace(/^liberty municipal (?=(?:tower|ground)\b)/,"liberty ")
+      .replace(/^squawk regional (?=tower|ground|departure|approach)/,"squawk ")
       .replace(/^squawk (?=(?:international|municipal) (?:tower|ground|approach))/,"");
     // Match the addressed station, not a later request like "ready for departure".
     const ok = spec.ctafClosing && airport
@@ -825,7 +878,8 @@ export function evaluateTransmission(rawText, spec, ctx) {
     if (brief && !ok) coachAirport=true;
     else {
       const station=towered && Object.values(airport.freqs || {}).find(f=>f.label?.toLowerCase()===opts[0]);
-      checkItem(ok, spec.facilityLabel || station?.label || `Facility (${opts[0]})`, towered || Boolean(spec.facilityCritical),
+      const otherField=spec.ctafClosing && !ok && /^(?:[\w-]+ ){1,3}traffic\b/.test(address);
+      checkItem(ok, spec.facilityLabel || station?.label || `Facility (${opts[0]})`, towered || Boolean(otherField || spec.facilityCritical),
         spec.ctafClosing && airport ? `Start with “${airport.shortName} traffic” so pilots know which airport you mean.` :
           `Address ${station?.label || opts[0]} before giving your callsign.`);
       if (!ok && station && airport.id==="KSQR" && /^squawk field (?:tower|ground|approach|departure|traffic)\b/.test(norm.text)) {
@@ -903,6 +957,11 @@ export function evaluateTransmission(rawText, spec, ctx) {
     scoreKeyword(kw);
   }
 
+  if (spec.declineShortApproach) {
+    checkItem(!!refusal,"Decline the short approach",true,
+      "Say “unable” with your callsign. You can request a normal pattern.");
+  }
+
   // Drawing a target doesn't mean the pilot has identified it.
   let contact;
   if (spec.trafficReport) {
@@ -971,6 +1030,7 @@ export function evaluateTransmission(rawText, spec, ctx) {
 
   // 4c. Taxiway(s)
   const crossing=spec.crossRunway && crossingReadback(body.digitText);
+  const crossThenHold=spec.holdShort && spec.crossRunway && spec.holdShort!==spec.crossRunway;
   if (spec.taxiways && spec.taxiways.length) {
     const routeHint=`Listen for ${spec.taxiways.map(t=>PHONETIC[t]).join(", ")}. Repeat the taxi route in the order given.`;
     const route=taxiRoute(crossing?.route ?? spoken);
@@ -997,7 +1057,9 @@ export function evaluateTransmission(rawText, spec, ctx) {
     const at=spoken.match(/\bat (?:taxiway )?([a-z]+)\b/)?.[1];
     const ready=spec.readyAt && !hasHold && at===spec.readyAt.toLowerCase() &&
       /\bready\b/.test(spoken) && matchesRunway(body,spec.holdShort) && !/\b(?:entering|rolling|taking|not)\b/.test(spoken);
-    const clear=!/\b(?:cross(?:ing)?|enter(?:ing)? (?:the )?runway)\b/.test(spoken) && (!spec.readyAt || !at || !phoneticLetter(at) || at===spec.readyAt.toLowerCase());
+    const clear=!/\benter(?:ing)? (?:the )?runway\b/.test(spoken) &&
+      (crossThenHold ? crossing && matchesContinuation(crossing.route,spec.holdShort) : !/\bcross(?:ing)?\b/.test(spoken)) &&
+      (!spec.readyAt || !at || !phoneticLetter(at) || at===spec.readyAt.toLowerCase());
     checkItem(clear && (ready || hasHold && hasRwy), `Hold short Runway ${spec.holdShort}`, true,
       `Pair “hold short” with the runway where you’ll stop, runway ${speakRunway(spec.holdShort)}.`);
   }
@@ -1005,19 +1067,32 @@ export function evaluateTransmission(rawText, spec, ctx) {
   // 4e. Runway crossing readback
   if (spec.crossRunway) {
     const hasRwy=crossing?.runway===spec.crossRunway.toLowerCase() && !crossing.repeated &&
-      !/\b(?:hold(?:ing)? short|(?:not|cannot|negative|won t|never) (?:be )?cross(?:ing)?)\b/.test(spoken);
+      (crossThenHold || !/\bhold(?:ing)? short\b/.test(spoken)) &&
+      !/\b(?:not|cannot|negative|won t|never) (?:be )?cross(?:ing)?\b/.test(spoken);
     checkItem(hasRwy, `Cross Runway ${spec.crossRunway}`, true,
       `Read back “cross” with the runway you were authorized to cross, runway ${speakRunway(spec.crossRunway)}.`);
   }
 
+  if (spec.verifyAt) {
+    // The runway can be right while the taxiway is wrong. A call sign
+    // ending in Kilo does not establish the aircraft's location.
+    const at=spec.verifyAt.toLowerCase();
+    const here=[...spoken.matchAll(/\b(?:at|on|holding at|holding on|at taxiway|on taxiway) ([a-z]+)\b/g)]
+      .some(m=>phoneticLetter(m[1])===at);
+    const moving=/\b(?:will cross|crossing now|proceeding|rolling|taxiing|entering|we re crossing)\b/.test(spoken);
+    checkItem(here && !moving,"Stopped at "+PHONETIC[spec.verifyAt],true,
+      "Report your actual position from the taxiway sign and ask Ground to verify before moving.");
+  }
   if (spec.crossAt) {
     checkItem(crossing?.at===spec.crossAt.toLowerCase(),"Cross at "+PHONETIC[spec.crossAt],true,
       "Give the intersection with the runway crossing, before the onward taxi route.");
   }
   if (spec.destination) {
     const continuation=crossing?.route || "";
-    checkItem(matchesRunway({digitText:continuation,text:continuation},spec.destination),"Continue to "+spec.destination,true);
-    if (crossing?.reversed) checkItem(false,"Order of taxi instructions",true,
+    checkItem(matchesContinuation(continuation,spec.destination),"Continue to "+spec.destination,true);
+  }
+  if (crossing?.reversed && (spec.destination || crossThenHold || spec.taxiways?.length)) {
+    checkItem(false,"Order of taxi instructions",true,
       "Cross at the assigned intersection first, then continue on the assigned taxiway.");
   }
   const clarification=spec.keywords?.some(kw=>kw.any?.includes("verify"));
@@ -1025,13 +1100,25 @@ export function evaluateTransmission(rawText, spec, ctx) {
       /\b(?:(?:turn|turning|make|making) (?:a )?(?:left|right)|(?:left|right) (?:turn|traffic|closed|crosswind)|not (?:flying |maintaining )?runway heading)\b/.test(spoken)) {
     checkItem(false,"Departure direction",true,"Check the assigned departure path before reading back a turn.");
   }
-  const conflict=!clarification && conflictingReadback(spoken);
+  // Crossing one runway and holding short of the next are compatible.
+  // Still check for refusals, requests and unrelated conflicting clearances.
+  const conflictText=crossThenHold ? spoken.replace(/\b(cross(?:ing)?) (?:the )?runway\b/g,"$1") :
+    spec.crossRunway ? spoken.replace(/\bcross(?:ing)?\b(?: (?:the )?runway\b)?/g,"cross runway") : spoken;
+  const conflict=!clarification && conflictingReadback(spec.declineLAHSO
+    ? conflictText.replace(/\b(?:unable|negative|cannot) (?:to )?hold short\b/g,"unable")
+    : conflictText);
   const instructions=brief ? norm.text.replace(/\bunable to land\b/g,"") : norm.text;
   if (conflict || ((spec.holdShort || spec.crossRunway || spec.taxiCritical || spec.runwayCritical) &&
       /\b(?:do not|don t|dont|not cleared|not clear|uncleared|cancel(?:ed|led)?|unable|negative clearance|negative cleared|no clearance|no cleared|never cleared)\b/.test(instructions))) {
     checkItem(false,"Clarify conflicting instructions",true);
   }
-  if(spec.forbid?.some(hasPhrase) || (spec.holdShort && /\b(?:cleared for takeoff|line up and wait|taking runway|cross(?:ing)? runway)\b/.test(norm.text) && !spec.crossRunway)) {
+  // A readiness report using “takeoff” gets phraseology coaching below.
+  // An actual takeoff or runway entry conflicts with the hold or crossing.
+  const movement=spec.readyAt ? spoken.replace(/\bready for takeoff\b/,"ready") : spoken;
+  const extraMovement=(spec.holdShort || spec.crossRunway) &&
+    (/\b(?:takeoff|line up|taking (?:the )?runway|across|enter(?:ing)? (?:the )?runway)\b/.test(movement) ||
+     /\benter(?:ing)? \d/.test(body.digitText) || spec.crossRunway && /\bhold(?:ing)? position\b/.test(spoken));
+  if(spec.forbid?.some(hasPhrase) || extraMovement) {
     checkItem(false,"Conflicting instruction",true);
   }
   if(vector) {
@@ -1070,8 +1157,8 @@ export function evaluateTransmission(rawText, spec, ctx) {
       norm.text.endsWith(`${short} executive`);
     const hasClosing = endsWithApt;
     const ctafFreq = airport.freqs?.ctaf?.freq || "122.8";
-    const wrongAirport=!hasClosing && /\b(?:squawk (?:regional|international|municipal)|\w+ (?:airport|field))(?: traffic)?$/.test(norm.text);
-    if (brief && !hasClosing) coachAirport=true;
+    const wrongAirport=!hasClosing && /\b(?:squawk (?:regional|international|municipal)|liberty municipal|twin star|\w+ (?:airport|field|county))(?: traffic)?$/.test(norm.text);
+    if (brief && !hasClosing && !wrongAirport) coachAirport=true;
     else checkItem(hasClosing, `Closing (${airport.shortName})`, wrongAirport,
       `Finish with “${airport.shortName}” so listeners know which airport you mean.`);
     if (coachAirport || coachRunway) {

@@ -103,9 +103,24 @@ export function transcript(words,first,second,context){
   return {text:decodeWords(words,key),confidence:key?total:0};
 }
 
-// Resolve a timing dispute without consulting the lesson. A third timing
-// only changes the reading when both pairs involving it converge on the
-// same whole call. A disputed call still requires review.
+// P7's word-pair prior can drop Liberty from the strongest pooled reading.
+// Require a clear acoustic winner with an identical suffix. It must rank
+// first on one timing and receive at least a quarter of the top reading's
+// mass on another. Never synthesize or splice a transcript.
+function preferLiberty(words,text,ranked,passes){
+  if(!/^(?:municipal )?(?:ground|tower)(?: |$)/.test(text))return false;
+  const [winner,runnerUp]=ranked;
+  if(!winner || (runnerUp && winner[1]<=runnerUp[1]))return false;
+  const key=winner[0];
+  if(words[key.charCodeAt(0)]!=="liberty" || decodeWords(words,key.slice(1))!==text)return false;
+  if(!passes.some(p=>p[0].key===key))return false;
+  return passes.filter(p=>p.some(h=>h.key===key && h.total>=.25*p[0].total)).length>=2;
+}
+
+// Resolve a timing dispute without consulting the lesson. The general
+// tie-break requires both pairs involving the third timing to converge.
+// The narrow station check below never changes the rest of the call.
+// A disputed call still requires review.
 export function recognition(words,first,second,context,third){
   const result=transcript(words,first,second,context);
   // The tie-break cannot introduce a third number or change a protected
@@ -124,11 +139,18 @@ export function recognition(words,first,second,context,third){
   // tiny tails of the beam and never splice together possible digits.
   const mass=acousticMass(first,second,third);
   const floor=.1*Math.max(...mass.values());
-  result.alternatives=[...mass]
-    .filter(([key,p])=>key && p>=floor)
-    .sort((a,b)=>b[1]-a[1])
-    .map(([key])=>decodeWords(words,key))
+  const ranked=[...mass].filter(([key,p])=>key && p>=floor).sort((a,b)=>b[1]-a[1]);
+  result.alternatives=ranked.map(([key])=>decodeWords(words,key))
     .filter(text=>text!==result.text)
     .slice(0,2);
+  if(second && first[0].key!==second[0].key &&
+      preferLiberty(words,result.text,ranked,third?[first,second,third]:[first,second])){
+    // The top alternative is the complete winning hypothesis. Keep the
+    // bare version immediately available for the pilot in editable review.
+    const bare=result.text;
+    result.text=result.alternatives[0];
+    result.alternatives[0]=bare;
+    result.confidence=0;
+  }
   return result;
 }

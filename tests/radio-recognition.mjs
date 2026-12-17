@@ -45,6 +45,62 @@ const invented=[hypothesis(1,4,5,2,3,6,7)];
 const ignored=recognition(words,first,second,context,invented);
 assert.deepEqual(ignored,recognition(words,first,second,context));
 
+// A rare leading station may lose to the shorter call under the pair
+// prior. Only promote an entire, stronger acoustic alternative, and keep
+// the original transcription available for the pilot to review.
+const stationWords=["","liberty","municipal","tower","ground","skyhawk","one","seven","two","sierra","papa",
+  "approach","squawk","unable","hold","short","left","right","three","zero","thousand"];
+const stationContext={ids:stationWords.map((_,i)=>i),protected:stationWords.map((_,i)=>i>5),pairs:{}};
+function reading(total,text){
+  const ids=text.split(" ").map(word=>stationWords.indexOf(word));
+  assert.ok(ids.every(id=>id>0));
+  return hypothesis(total,...ids);
+}
+const station=(a,b,c)=>recognition(stationWords,a,b,stationContext,c);
+const tail="skyhawk one seven two sierra papa";
+for(const facility of ["tower","ground","municipal tower","municipal ground"]){
+  const bare=facility+" "+tail, named="liberty "+bare;
+  const a=[reading(.56,bare),reading(.44,named)],b=[reading(.78,named),reading(.22,bare)];
+  assert.equal(transcript(stationWords,a,b,stationContext).text,bare);
+  assert.deepEqual(station(a,b),{text:named,confidence:0,alternatives:[bare]});
+  assert.deepEqual(station(b,a),station(a,b));
+  assert.equal(station(a).text,bare);
+  assert.equal(station(a,a).text,bare);
+  // A tiny beam tail in one timing, or more total evidence for the
+  // bare call, cannot trigger a promotion.
+  assert.equal(station([reading(.89,bare),reading(.11,named)],
+    [reading(.97,named),reading(.03,bare)]).text,bare);
+  assert.equal(station([reading(.77,bare),reading(.23,named)],
+    [reading(.58,named),reading(.42,bare)]).text,bare);
+  // The named version can have the most pooled mass while never winning
+  // a single timing. A weaker alternate alone must not supply a station.
+  const other=named+" hold short";
+  assert.equal(station([reading(.43,bare),reading(.36,named),reading(.21,other)],
+    [reading(.47,other),reading(.45,named),reading(.08,bare)]).text,bare);
+  // A third reading can outrank both the bare and named readings in
+  // aggregate. Only the strongest complete call is eligible.
+  assert.equal(station([reading(.40,named),reading(.33,bare),reading(.27,other)],
+    [reading(.52,other),reading(.25,named),reading(.23,bare)]).text,bare);
+  // The third timing is eligible only if it passes the protected-word checks.
+  assert.equal(station(a,[reading(.53,named),reading(.47,bare)],b).text,named);
+}
+for(const [initial,alternative] of [
+  ["tower "+tail,"squawk tower "+tail],
+  ["approach "+tail,"liberty approach "+tail],
+  [tail+" tower",tail+" liberty tower"],
+  ["tower "+tail,"liberty tower skyhawk one two seven sierra papa"],
+  ["tower "+tail,"liberty tower skyhawk one seven two papa sierra"],
+  ["tower skyhawk one seven two papa","liberty tower "+tail],
+  ["ground "+tail+" hold short","liberty ground "+tail+" unable hold short"],
+  ["tower "+tail+" two thousand","liberty tower "+tail+" three thousand"],
+  ["tower "+tail+" three zero left","liberty tower "+tail+" three zero right"],
+]){
+  const a=[reading(.6,initial),reading(.4,alternative)],b=[reading(.72,alternative),reading(.28,initial)];
+  const old=transcript(stationWords,a,b,stationContext);
+  assert.equal(old.text,initial);
+  assert.equal(station(a,b).text,old.text);
+}
+
 const windows=(n,level)=>new Float32Array(n*320).fill(level);
 assert.throws(()=>speechWindow(windows(1501,0)),/Duration/);
 assert.equal(speechWindow(windows(300,0)),undefined);
@@ -71,4 +127,4 @@ for(const gain of [1,.01]){
 const paused=windows(500,0);
 paused.set(windows(12,.00075),320*425);
 assert.equal(speechWindow(paused).length,32*320);
-console.log("Acoustic alternatives, disputed digits, silence and quiet microphone checks passed");
+console.log("Acoustic alternatives, station names, disputed digits, silence and quiet microphone checks passed");

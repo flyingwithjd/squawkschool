@@ -1,13 +1,13 @@
-import {speakRunway,speakFreq,spellString} from "./callsign.js?v=c3c21f9c55";
+import {speakRunway,speakFreq,spellString} from "./callsign.js?v=da43fca7b9";
 
-import {altitudeWords} from "./altitude-coach.js?v=c3c21f9c55";
+import {altitudeWords} from "./altitude-coach.js?v=da43fca7b9";
 export {altitudeWords};
 
 // Keep altitude groups distinct from runway digits, frequencies and tail numbers.
 export function spokenExample(text) {
   return String(text || "")
     .replace(/\b([1-9]\d?),(\d{3})\b/g,(_,a,b)=>altitudeWords(Number(a+b)))
-    .replace(/\b(runway )?(\d{1,2})([LR]| (?:left|right|center))?\b/gi,
+    .replace(/\b(runway )?(\d{1,2})([LRC]| (?:left|right|center))?\b/gi,
       (match,prefix,n,side)=>prefix || side ? (prefix||"")+speakRunway(n+(side?.trim()[0]||"")) : match);
 }
 
@@ -25,7 +25,7 @@ export function spokenPilotCall(text,cs) {
     .replace(/\b(squawk|heading)\s+(\d{3,4})\b/gi,(_,label,n)=>label+" "+spellString(n))
     .replace(/\b([1-9]\d{1,2}[05]0)\b/g,n=>altitudeWords(+n))
     .replace(/\bpassing (\d00)\b/gi,(_,n)=>"passing "+altitudeWords(+n))
-    .replace(/\b(rwy|runway)\s*([0-3]?\d[LR]?)\b/gi,"Runway $2")
+    .replace(/\b(rwy|runway)\s*([0-3]?\d[LRC]?)\b/gi,"Runway $2")
     .replace(/\b(downwind|base|final|departing|hold short of) (\d{1,2})\b(?! miles?|\s+(?:left|right|center)\b)/gi,
       (_,leg,n)=>leg+" "+speakRunway(n));
   return spokenExample(words).replace(/\b(6|8|10|12)(?= miles?\b)/gi,

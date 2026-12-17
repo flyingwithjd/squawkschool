@@ -1,6 +1,6 @@
-import {coursePlan,buildShapedWaypoints} from "./motion.js?v=c3c21f9c55";
-import {pavement} from "./pavement.js?v=c3c21f9c55";
-// Live G1000 / ForeFlight-style GPS Moving Map & Airport Diagram (v5 — KSQR Class C & KSQF CTAF).
+import {coursePlan,buildShapedWaypoints} from "./motion.js?v=da43fca7b9";
+import {pavement} from "./pavement.js?v=da43fca7b9";
+// Moving map and airport diagram for the radio trainer.
 // Supports true-heading rotated runways (10L/28R, 10R/28L, 12/30), Class C 5 NM magenta ring,
 // dynamic 10 NM auto-framing, live-moving choreographed ADS-B traffic, and pulsing active-speaker rings.
 
@@ -51,11 +51,29 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
 
   // Ground viewBox auto-fitted cleanly to the airport's rotated runways + aprons
   const vertical=Math.abs(Math.sin(airport.rotDeg*Math.PI/180))>.53;
-  const VB_GROUND = preview
+  // Fit the chart to the actual thresholds. International's perpendicular
+  // runways and cargo ramp extend well past the old two-strip viewport.
+  const large=airport.runways.length>2;
+  const frame=(strips,aprons=[])=>{
+    const xs=strips.flatMap(r=>[r.x1,r.x2]),zs=strips.flatMap(r=>[r.z1,r.z2]);
+    for(const a of aprons){xs.push(a.x);zs.push(a.z)}
+    const x=Math.min(...xs)-78,y=Math.min(...zs)-78;
+    return {x,y,w:Math.max(...xs)-x+78,h:Math.max(...zs)-y+78};
+  };
+  // Frame the working ends of the parallels, from the terminal to
+  // the thresholds. The reciprocal ends are in the overview.
+  const banks=large?{
+    main:frame(airport.runways.filter(r=>!r.axis).map(r=>({
+      ...r,x1:r.x2+(r.x1-r.x2)*.51,z1:r.z2+(r.z1-r.z2)*.51
+    })),airport.aprons.filter(a=>a.id!=="remote")),
+    pair:frame(airport.runways.filter(r=>r.axis))
+  }:{};
+  let view="auto";
+  const VB_GROUND = large?frame(airport.runways,airport.aprons):preview
     ? (isTowered?{x:-380,y:-360,w:760,h:720}:{x:-350,y:-320,w:700,h:640})
     : vertical
-      ? (isTowered ? {x:-320,y:-310,w:640,h:620} : {x:-250,y:-250,w:500,h:500})
-      : (isTowered ? {x:-305,y:-230,w:620,h:390} : {x:-265,y:-205,w:540,h:335});
+      ? (isTowered ? {x:-325,y:-310,w:650,h:650} : {x:-250,y:-250,w:500,h:500})
+      : (isTowered ? {x:-320,y:-230,w:640,h:390} : {x:-265,y:-205,w:540,h:335});
 
   const svg = el("svg", {
     viewBox: `${VB_GROUND.x} ${VB_GROUND.y} ${VB_GROUND.w} ${VB_GROUND.h}`,
@@ -158,20 +176,25 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
   }
 
   // Taxiway letter badges (read dynamically from airport.twyLabels)
+  const taxiLabels = [];
+  const labels=el("g",{"pointer-events":"none"});
   for (const lb of airport.twyLabels || []) {
+    const badge=el("g",{transform:`translate(${lb.x} ${lb.z})`},labels);
+    taxiLabels.push({badge,lb});
     el("rect", {
-      x: lb.x - 9, y: lb.z - 9, width: 18, height: 18, rx: 3,
-      fill: "#0a0a0b", stroke: "#eab308", "stroke-width": 1.4,
-    }, svg);
-    const tx = el("text", {
-      x: lb.x, y: lb.z + 4, "text-anchor": "middle",
-      fill: "#eab308", "font-size": 11, "font-weight": 800,
-    }, svg);
-    tx.textContent = lb.t;
+      x:-9, y:-9, width:18, height:18, rx:3,
+      fill:"#0a0a0b", stroke:"#eab308", "stroke-width":1.4,
+    },badge);
+    const tx=el("text", {
+      x:0,y:4,"text-anchor":"middle",fill:"#eab308","font-size":12,"font-weight":800,
+    },badge);
+    tx.dataset.dyn="1";
+    tx.textContent=lb.t;
   }
 
   // Runways (works at ANY true magnetic angle!)
-  for (const rwy of airport.runways || []) {
+  // Paint the continuous (priority) runway last at each intersection.
+  for (const rwy of [...airport.runways].sort((a,b)=>(b.axis||0)-(a.axis||0))) {
     const dx = rwy.x2 - rwy.x1;
     const dz = rwy.z2 - rwy.z1;
     const len = Math.hypot(dx, dz) || 1;
@@ -191,31 +214,30 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
       "stroke-dasharray": "9 8",
     }, svg);
 
-    const end1 = el("text", {
-      x: (rwy.x1 + ux * 38).toFixed(1),
-      y: (rwy.z1 + uz * 38 + 4).toFixed(1),
-      "text-anchor": "middle",
-      fill: "#f2f1ec",
-      "font-size": rwy.ends[0].length > 2 ? 10.5 : 12.5,
-      "font-weight": 800,
-    }, svg);
-    end1.textContent = rwy.ends[0];
-
-    const end2 = el("text", {
-      x: (rwy.x2 - ux * 38).toFixed(1),
-      y: (rwy.z2 - uz * 38 + 4).toFixed(1),
-      "text-anchor": "middle",
-      fill: "#f2f1ec",
-      "font-size": rwy.ends[1].length > 2 ? 10.5 : 12.5,
-      "font-weight": 800,
-    }, svg);
-    end2.textContent = rwy.ends[1];
+    const [end1,end2]=rwy.ends.map(name=>{
+      const end=el("text",{"text-anchor":"middle",fill:"#f2f1ec",
+        "font-size":name.length>2?10.5:12.5,"font-weight":800},labels);
+      end.textContent=name;
+      return end;
+    });
+    // Offset the numbers past the thresholds so they don't cover the
+    // parallel taxiway labels when displayed in the small cockpit map.
+    for(const [i,end] of [end1,end2].entries()){
+      const d=i?36:-36;
+      end.setAttribute("x",(i?rwy.x2:rwy.x1)+d*ux);
+      end.setAttribute("y",(i?rwy.z2:rwy.z1)+d*uz);
+      end.setAttribute("dominant-baseline","central");
+      end.dataset.runway="1";
+      end.setAttribute("paint-order","stroke");
+      end.setAttribute("stroke","#101620");
+      end.setAttribute("stroke-width",3);
+    }
     if (preview) {
       // Labels stay at their approach thresholds. The arrow points along
       // the selected magnetic heading, with north fixed at the top.
-      if(rwy.ends[1]===airport.activeRunway) {
+      if(rwy.ends.includes(airport.activeRunway)) {
         const x=(rwy.x1+rwy.x2)/2,z=(rwy.z1+rwy.z2)/2;
-        const direction=Math.atan2(-ux,uz)*180/Math.PI;
+        const direction=Math.atan2(-ux,uz)*180/Math.PI+(rwy.ends[0]===airport.activeRunway?180:0);
         el("path",{class:"rd-heading-arrow",transform:`translate(${x} ${z}) rotate(${direction})`,
           d:"M0 99 V-99 M-22 -71 L0 -99 22 -71",stroke:"#ffad42","stroke-width":9,
           "stroke-linecap":"round","stroke-linejoin":"round",fill:"none"},svg);
@@ -224,6 +246,7 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
       for(const [i,t] of [end1,end2].entries()) {
         const sign=i?1:-1;
         t.dataset.dyn="1";
+        t.removeAttribute("dominant-baseline");
         t.setAttribute("x",(i?rwy.x2:rwy.x1)+sign*ux*49);
         t.setAttribute("y",(i?rwy.z2:rwy.z1)+sign*uz*49+13);
         t.setAttribute("font-size",isTowered?39:48);
@@ -290,6 +313,8 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
     opacity: 0.95,
   }, svg);
 
+  svg.appendChild(labels);
+
   // Magenta GPS line (ownship -> airport center when airborne)
   const gpsLine = el("line", {
     x1: 0, y1: 0, x2: airportCenter.x, y2: airportCenter.z,
@@ -333,6 +358,10 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
       if (pz < minZ) minZ = pz;
       if (pz > maxZ) maxZ = pz;
     };
+    if(large){
+      include(VB_GROUND.x,VB_GROUND.y);
+      include(VB_GROUND.x+VB_GROUND.w,VB_GROUND.y+VB_GROUND.h);
+    }
     include(ownX, ownZ);
     for (const t of currentTraffic) include(t.x, t.z);
 
@@ -357,18 +386,29 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
     return { x: cx - w / 2, y: cz - h / 2, w, h };
   }
 
-  // Map labels that would render under 11 px at the current zoom are hidden instead of shown unreadably small.
+  // Fit the labels and their backgrounds together. Hide the surface details at enroute scale.
   let pxPerUnit = 0;
   function fitTexts(vb) {
     const r = svg.getBoundingClientRect();
-    if (!r.width) return;
+    if (!r.width || !r.height) return;
     const ppu = Math.min(r.width / vb.w, r.height / vb.h);
     if (Math.abs(ppu - pxPerUnit) < 1e-4) return;
     pxPerUnit = ppu;
+    // Thin out the taxiway badges at overview scale. Runway numbers and
+    // the aircraft remain legible in the cockpit preview and on phones.
+    const surface=ppu>=(large ? .375 : .4);
+    for(const {badge,lb} of taxiLabels){
+      const visible=surface && (!large || ppu>=.62 || "BFADSKMHNT".includes(lb.t));
+      badge.style.display=visible?"":"none";
+      if(visible)badge.setAttribute("transform",`translate(${lb.x} ${lb.z}) scale(${Math.max(1,(large ? .88 : .94)/ppu)})`);
+    }
     svg.querySelectorAll("text").forEach((t) => {
       if (t.dataset.dyn) return;
       if (!t.dataset.fs) t.dataset.fs = String(parseFloat(t.getAttribute("font-size") || getComputedStyle(t).fontSize) || 11);
-      t.style.display = +t.dataset.fs * ppu < 11 ? "none" : "";
+      if(t.dataset.runway){
+        t.style.display=ppu>=(large ? .23 : .38)?"":"none";
+        t.setAttribute("font-size",Math.max(+t.dataset.fs,(large && ppu<.38?10.5:12)/ppu));
+      }else t.style.display = +t.dataset.fs * ppu < 11 ? "none" : "";
     });
   }
 
@@ -441,11 +481,14 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
     // out so you can see where it is.
     const spkT = activeSpeakerInfo ? currentTraffic.find((t) => matchesSpeaker(t, activeSpeakerInfo)) : null;
     const spkOutside = spkT && (spkT.x < VB_GROUND.x || spkT.x > VB_GROUND.x + VB_GROUND.w || spkT.z < VB_GROUND.y || spkT.z > VB_GROUND.y + VB_GROUND.h);
-    const vb = onGround && !spkOutside ? VB_GROUND : computeAirViewBox(x, z);
+    let vb = onGround && !spkOutside ? VB_GROUND : computeAirViewBox(x, z);
+    if(banks[view])vb=banks[view];
+    if(view==="follow")vb={x:x-161,y:z-161,w:322,h:322};
     svg.setAttribute("viewBox", `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`);
     fitTexts(vb);
 
-    curIconScale = onGround ? 1 : Math.max(1.05, Math.min(2.6, vb.w / 620));
+    curIconScale = onGround || view!=="auto" ? (large?Math.max(1,Math.min(3,.81/pxPerUnit)):1)
+      : Math.max(1.05, Math.min(2.6, vb.w / 620));
     ownG.setAttribute(
       "transform",
       `translate(${x.toFixed(1)},${z.toFixed(1)}) scale(${curIconScale.toFixed(2)}) rotate(${hdg.toFixed(1)})`
@@ -534,5 +577,10 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
     return { distNm, brg };
   }
 
-  return { updateOwnship, setRouteHint, setTraffic, setActiveSpeaker, getGpsInfo, unitsToNm };
+  function setView(value){
+    view=value;
+    const {x,z,hdg,onGround}=lastOwn;
+    updateOwnship(x,z,hdg,onGround);
+  }
+  return { setView, updateOwnship, setRouteHint, setTraffic, setActiveSpeaker, getGpsInfo, unitsToNm };
 }

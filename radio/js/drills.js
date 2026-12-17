@@ -1,7 +1,8 @@
-import {assignControllers} from "./controller-voices.js?v=c3c21f9c55";
-import { buildCallsign, spellString } from "./callsign.js?v=c3c21f9c55";
-import { lessons } from "../data/decisions.js?v=c3c21f9c55";
-import { esc } from "../../js/core/util.js?v=c3c21f9c55";
+import {assignControllers} from "./controller-voices.js?v=da43fca7b9";
+import { buildCallsign, spellString } from "./callsign.js?v=da43fca7b9";
+import {trafficModel} from "../data/traffic.js?v=da43fca7b9";
+import { lessons } from "../data/decisions.js?v=da43fca7b9";
+import { esc } from "../../js/core/util.js?v=da43fca7b9";
 
 export const questions = lessons.flatMap(([topic,section,items],group)=>items.map(([text,prompt,answer,other,why],i)=>({
   topic,section,text,prompt,answer,other,why,group,id:group+"-"+i
@@ -62,7 +63,11 @@ export function startDrill({queue,main,store,save,audio,home}) {
       '<div role="status" id="coach"></div></section>';
     main.querySelector("h1").focus();
     const block=main.querySelector("blockquote");
-    const play=()=>audio.speak({text:q.text,controllerVoice:tower,role:q.group===1 || q.group===6?"traffic1":"tower",realism:store.realism,clean:store.clean,speed:store.rate,volume:[1,6].includes(q.group)?store.trafficVolume:store.radioVolume,onNoVoice:()=>block.hidden=false});
+    const traffic=q.group===1 || q.group===6 || /^[^,]+ traffic,/i.test(q.text);
+    const model=traffic && trafficModel({label:q.text});
+    const play=()=>audio.speak({text:q.text,controllerVoice:tower,transmitter:traffic?{model,call:model}:null,role:traffic?"traffic1":"tower",
+      realism:store.realism,clean:store.clean,speed:store.rate,
+      volume:traffic?store.trafficVolume:store.radioVolume,onNoVoice:()=>block.hidden=false});
     main.querySelector("#listen").onclick=()=>{audio.unlock();play()};
     main.querySelector("#transcript").onclick=()=>block.hidden=!block.hidden;
     main.querySelectorAll("[data-choice]").forEach(btn=>btn.onclick=()=>{

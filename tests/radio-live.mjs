@@ -29,7 +29,7 @@ p.setDefaultTimeout(7000);
 await p.route("**/radio/audio/*.mp3",r=>r.abort());
 await p.addInitScript(history=>{
   localStorage.setItem("sqs.access","1");
-  localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N576Y",light:!location.search.includes("webgl"),situationHistory:history}));
+  localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N576Y",mode:location.search.includes("accelerated")?"checkride":"learn",light:!location.search.includes("webgl"),situationHistory:history}));
   window.said=[];
   window.offset=0;
   const real=performance.now.bind(performance);
@@ -142,7 +142,7 @@ await p.waitForSelector("#fs-type-in");
 const last=await p.evaluate(()=>window.said.at(-1));
 assert.match(last,/continue/i);
 await advance(29000);
-await tx("Squawk Tower Skyhawk Five Seven Six Yankee say again please");
+await tx("International Tower Skyhawk Five Seven Six Yankee say again please");
 await p.waitForFunction(()=>window.said.length>=2 && document.querySelector("#fs-type-in")).catch(async err=>{
   console.error(await p.evaluate(()=>[window.said,window.__rd.state.radioLog, document.body.innerText.slice(0,280)]));
   throw err;
@@ -159,9 +159,50 @@ await p.waitForFunction(()=>window.__rd.state.moving);
 await advance(55000);
 await p.waitForFunction(()=>window.__rd.step.id==="continue-2");
 await tx(await p.evaluate(()=>window.__rd.step.hint));
+// The last readback now flies the landing through the exit.
+await p.waitForFunction(()=>window.__rd.state.moving);
+assert.ok(!(await pose()).onGround);
+await advance(180000);
 await p.waitForSelector(".rd-debrief");
 assert.match(await p.innerText(".rd-debrief-h"),/passed/i);
 assert.equal(await p.evaluate(()=>window.__rd.state.attempts.length),2);
+// Advance the simulated clock only during travel, never past a new radio call.
+if(process.argv.includes("--course")) {
+  for(const id of ["international-lahso","international-alignment","international-verify","international-cargo",
+      "international-correction","international-taxi","international-hotel","county-go-around",
+      "twin-departure-gap","liberty-full-stop","regional-revision","sqr-holdshort-hs1",
+      "sqr-arrival","radio-short","radio-blocked","radio-crossing"]){
+    await p.goto(home+"?accelerated&flight="+id);
+    await ready();
+    for(let i=0;i<220;i++) {
+      await p.waitForTimeout(50);
+      const frame=await p.evaluate(()=>{
+        if(document.querySelector(".rd-debrief"))return {finished:true};
+        const {state,step,airport,scene}=window.__rd;
+        if(state.finished)return {finished:true};
+        return {step,moving:state.moving,alt:scene.getState().y,
+          tune:step.freqKey && airport.freqs[step.freqKey]?.freq!==state.activeFreq,
+          typing:!!document.querySelector("#fs-type-in"),choosing:!!document.querySelector(".fs-taxi-btn")};
+      });
+      if(frame.finished)break;
+      const {step}=frame;
+      if(frame.moving)await advance(8000);
+      else if(frame.tune)await p.click('[data-fkey="'+step.freqKey+'"]');
+      else if(frame.choosing){
+        const correct=step.choices.find(c=>c.correct);
+        await p.locator(".fs-taxi-btn").filter({hasText:correct.label}).first().click();
+      }else if(frame.typing && step.hint){
+        if(step.id==="decline-lahso"){
+          await advance(5000);
+          assert.ok((await pose()).y<frame.alt,"Do not start a go-around before the response");
+        }
+        await tx(step.hint);
+      }
+    }
+    assert.match(await p.innerText(".rd-debrief-h"),/passed/i,id);
+    console.log(id,"Checkride passed");
+  }
+}
 assert.deepEqual(errors,[]);
 console.log("Live flight, traffic, no pre-start timer, frequency, real taxi, hold, timeout, say again and landing readback passed");
 }finally{await b.close()}

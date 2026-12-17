@@ -4,7 +4,13 @@ Each flight draws distinct voices for Tower, Ground, Approach and Departure from
 
 All controllers share the phrase inventory in tools/radio-marius.mjs. Marius uses the original recording IDs. Every other clip uses the prefix `c1-<preset>-` and the same phrase ID. Change the prefix in the renderer and the client if the recording recipe changes. The browser fetches only the parts of the current call. Unavailable lines fall back to device speech.
 
-ATIS and AWOS share a separate automated voice. The `wx-*` fragments in [weather-voice.js](../data/weather-voice.js) cover station names, weather terms and digits. Each time you tune in, the trainer assembles the report using the flight's weather and runway plan. Keep the text and spoken report in sync when adding a new station and run `node tests/radio-weather.mjs` with the development server on port 8765.
+AWOS uses Michael (`am_michael`) at a slower cadence. ATIS uses Liam (`am_liam`) with shorter pauses between observations. The [weather inventory](../data/weather-voice.js) maps exact spoken groups to local, versioned MP3 files. The five training stations reuse complete observations at natural phrase boundaries. Number fragments remain available for alternate exercise settings. The browser fetches only the groups it needs and assembles them before opening the receiver.
+
+AWOS reports a 12,000 ft ceilometer limit per the [FAA AIM, Weather Observing Programs](https://www.faa.gov/air_traffic/publications/aim_html/chap7_section_1.html). ATIS includes the approach, runway use, hold short reminder and information letter per [FAA JO 7110.65, section 2-9](https://www.faa.gov/air_traffic/publications/atpubs/atc_html/chap2_section_9.html). The broadcasts are fictional practice examples. No real station audio or personal voice recordings were sampled.
+
+The International LAHSO exercise announces land and hold short operations in its ATIS as described in [FAA JO 7110.118B](https://www.faa.gov/documentLibrary/media/Order/2020-07-30_JO_7110.118B_-_Land_and_Hold_Short_Operations_%28LAHSO%29_FINAL.pdf). The display uses the abbreviation and the recording speaks the full term.
+
+After adding a station, update the weather inventory and run `node tests/radio-weather.mjs` with the development server on port 8765. Set `WEBKIT=1` for WebKit. The test checks that the displayed observation matches its spoken groups and that the broadcasts play without device speech.
 
 To regenerate, use FFmpeg and Python with pocket-tts==4.0.1 or kokoro-onnx in the corresponding environment. Set KOKORO_DIR to the folder holding model.onnx and voices.bin.
 
@@ -24,7 +30,7 @@ node tests/radio-controllers.mjs
 
 Pilot voices, other traffic and backup recordings were generated locally with [Kokoro-82M v1.0](https://huggingface.co/hexgrad/Kokoro-82M) using kokoro-onnx. Students can choose Heart (af_heart), Eric (am_eric), Bella (af_bella) or Onyx (am_onyx) for their examples and accepted typed transmissions. No audio from students or instructional videos is included. The trainer streams only the pieces it needs. The model weights are not shipped.
 
-Each listening round draws a controller for the ATC calls. The 43 listening questions and the standby cue also have fixed recordings for narration, traffic and fallback. The other files are reusable phrases, keyed by speaker and spoken words. Edit the inventory in tools/radio-phrases.mjs. With Node, Python, kokoro-onnx, numpy, FFmpeg and a local model directory containing model.onnx and voices.bin, run from the repository root
+Each listening round draws a controller for the ATC calls. The 49 listening questions and the standby cue also have fixed recordings for narration, traffic and fallback. The other files are reusable phrases, keyed by speaker and spoken words. Edit the inventory in tools/radio-phrases.mjs. With Node, Python, kokoro-onnx, numpy, FFmpeg and a local model directory containing model.onnx and voices.bin, run from the repository root
 
 ```sh
 node tools/radio-phrases.mjs > /tmp/voice-jobs.json
@@ -33,3 +39,5 @@ node tests/radio-situations.mjs
 ```
 
 Review rendered changes by ear. If changing a pronunciation, change the file key too so the previous audio is not served from cache.
+
+With the local trainer running on port 8765, use `node tests/radio-clarification-audio.mjs --flights` to play generated pilot examples through the shipped speech recognizer and check the resulting transcripts against the flight grader. This catches issues such as a runway number blending into a taxiway name. Real microphone performance still needs separate testing.

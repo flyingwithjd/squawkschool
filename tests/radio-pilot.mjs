@@ -44,9 +44,11 @@ try{
  const url=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/";
  await p.goto(url);
  await p.waitForSelector(".rd-asr[data-phase=needed]");
+ assert.ok(await p.isHidden("#rd-settings"));
  assert.equal(assets.length,0);
- assert.match(await p.innerText("#pilot-status"),/requires this download/);
- assert.match(await p.innerText("#pilot-asr"),/57 MB/);
+ assert.match(await p.innerText("#pilot-title"),/Hold to Talk/);
+ assert.match(await p.innerText("#pilot-status"),/on this device/);
+ assert.match(await p.innerText("#pilot-asr"),/Download voice pack.*57 MB/);
  assert.ok(await p.isHidden("#mic-test"));
  await p.evaluate(()=>{
    const progress=document.querySelector("#pilot-progress");
@@ -78,23 +80,24 @@ try{
  }
  await say("#mic-test",["skyhawk one seven two sierra papa"]);
  await p.waitForFunction(()=>document.querySelector("#mic-status").textContent.includes("sierra papa"));
- await say("#mic-test",["squawk field traffic","skyhawk one seven two sierra papa","right crosswind","runway two","remaining in the pattern","squawk field"]);
+ await say("#mic-test",["twin star traffic","skyhawk one seven two sierra papa","right crosswind","runway two","remaining in the pattern","twin star"]);
  await p.waitForFunction(()=>document.querySelector("#mic-test").textContent==="Test mic");
  assert.match(await p.innerText("#mic-status"),/right crosswind runway two remaining in the pattern/);
- await p.click(".rd-prefs:not(.rd-runways) summary");
+ await p.click("#audio-open");
  await p.selectOption("#press","tap");
  await p.check("#record");
  await p.locator('[data-mission="sqf-pattern-first"]').first().click();
- const practice=runway=>say("#fs-ptt-btn",["squawk field traffic","skyhawk one seven two sierra papa","right downwind",runway,"squawk field"]);
+ const practice=runway=>say("#fs-ptt-btn",["butler county traffic","skyhawk one seven two sierra papa","left downwind",runway,"butler county"]);
  await practice("runway one two");
  await p.waitForSelector(".fs-review-call");
  assert.equal(await p.evaluate(()=>window.__rd.state.attempts.length),0);
  assert.match(await p.inputValue("#fs-type-in"),/runway one two/);
- await practice("runway two three");
+ await practice("runway two four");
  await p.waitForSelector(".fs-review-call, .fs-fb");
  if(await p.isVisible(".fs-review-call"))await p.click(".fs-review-call [type=submit]");
  await p.waitForSelector(".fs-fb");
- assert.equal(await p.evaluate(()=>window.__rd.state.attempts[0].score),100);
+ const attempt=await p.evaluate(()=>window.__rd.state.attempts[0]);
+ assert.equal(attempt.score,100,JSON.stringify(attempt));
  assert.equal(await p.evaluate(()=>window.browserCalls),0);
  // A fresh tab shares the browser cache, without any session preference.
  const other=await p.context().newPage();
@@ -105,7 +108,10 @@ try{
  watchDownloads(other);
  await other.goto(url);
  await other.waitForSelector(".rd-asr[data-phase=ready]");
+ assert.ok(await other.isHidden("#rd-settings"));
  assert.ok(await other.isHidden("#pilot-asr"));
+ assert.match(await other.innerText("#pilot-title"),/Voice pack ready/);
+ assert.ok(await other.isVisible("#mic-test"));
  assert.equal(assets.filter(x=>x.endsWith("/pilot.bin")).length,1);
  assert.equal(assets.filter(x=>x.endsWith("/runtime.bin")).length,1);
  assert.equal(await other.evaluate(()=>window.stream===undefined && !window.browserCalls),true);
@@ -135,6 +141,8 @@ try{
  });
  await other.reload();
  await other.waitForSelector(".rd-asr[data-phase=error]");
+ assert.match(await other.innerText("#pilot-asr"),/Retry/);
+ assert.ok(await other.isHidden("#rd-settings"));
  await other.click("#pilot-asr");
  await other.waitForSelector(".rd-asr[data-phase=ready]");
  assert.equal(heads(),3);
