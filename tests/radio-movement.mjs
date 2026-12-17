@@ -64,10 +64,12 @@ try {
     await p.click(name==="random"?"#random-situation":"#launch");
     await p.waitForSelector("#fs-canvas canvas");
   };
-  const choose=async (wait=true)=>{
-    const label=await p.evaluate(()=>window.__rd.step.choices.find(c=>c.correct).label);
-    await p.locator(".fs-taxi-btn").filter({hasText:label}).first().click();
-    assert.equal(await p.locator("#fs-movement,#fs-skip-anim").count(),wait?2:0);
+  // Skip replaces the mic until the aircraft reach their reporting positions.
+  const moving=async ()=>{
+    await p.waitForSelector(".fs-action-bar #fs-skip-anim");
+    assert.equal(await p.locator(".fs-taxi-btn,#fs-skip-preview,#fs-ptt-btn,#fs-type-in").count(),0);
+    assert.ok(await p.evaluate(()=>window.__rd.state.moving));
+    assert.ok(await p.isVisible("#fs-movement") || await p.isVisible("#fs-spk-pill.traffic"));
   };
   const step=()=>p.evaluate(()=>window.__rd.step.id);
 
@@ -83,7 +85,7 @@ try {
     await p.click("#fs-continue-btn");
     await p.waitForFunction(prev=>window.__rd.step.id!==prev,id);
   }
-  await choose();
+  await moving();
   await jump(3700);
   assert.ok(await p.evaluate(()=>window.__rd.state.moving && window.__rd.scene.getState().moving));
   assert.ok(await p.isHidden("#fs-type-in"));
@@ -91,21 +93,24 @@ try {
   await p.waitForSelector("#fs-type-in");
   assert.equal(await p.evaluate(()=>window.__rd.state.nodeId),"extend_28r");
 
-  // Routine legs can still play behind a draft without replacing it.
+  // A paused flight can't prompt a report early. Once established at
+  // midfield, the student can type at their own pace.
   await open("draft");
-  await choose(false);
-  await p.click("[data-inmode=type]");
-  await p.fill("#fs-type-in","midfield right downwind");
+  await moving();
   await jump(2100);
   const progress=await p.evaluate(()=>window.__rd.scene.getState().animProgress);
   assert.ok(progress>0 && progress<1,progress);
   await p.evaluate(()=>window.__rd.scene.setPaused(true));
   await jump(60000);
   await p.waitForTimeout(260);
-  assert.ok(await p.isVisible("#fs-skip-preview"));
+  await moving();
   await p.evaluate(()=>window.__rd.scene.setPaused(false));
   await jump(35000);
-  await p.waitForSelector("#fs-skip-preview",{state:"hidden"});
+  await p.click(".fs-action-bar [data-inmode=type]");
+  assert.equal(await step(),"report-midfield");
+  assert.equal(await p.evaluate(()=>window.__rd.state.nodeId),"dw_mid");
+  await p.fill("#fs-type-in","midfield right downwind");
+  await jump(20000);
   assert.equal(await p.inputValue("#fs-type-in"),"midfield right downwind");
 
   // Tower waits for the inbound to clear. Offscreen completion must still
@@ -113,7 +118,7 @@ try {
   await p.setViewportSize({width:1366,height:800});
   await open("air");
   assert.equal(await step(),"fly-extend");
-  await choose();
+  await moving();
   await p.evaluate(()=>{document.getElementById("fs-canvas").style.display="none"});
   await p.waitForFunction(()=>!window.__rd.scene.isAnimating(),null,{polling:100});
   assert.ok(await p.evaluate(()=>!window.playing && window.__rd.scene.getState().moving));
@@ -133,7 +138,6 @@ try {
   }));
   await p.fill("#fs-type-in","cleared");
   await jump(10400);
-  await p.waitForSelector("#fs-skip-preview",{state:"hidden"});
   assert.ok(await p.evaluate(()=>{
     const {airport,scene}=window.__rd;
     const t=scene.getTrafficPositions().find(t=>t.id==="ch412");
@@ -142,19 +146,30 @@ try {
   assert.equal(await p.inputValue("#fs-type-in"),"cleared");
   assert.equal(await step(),"readback-land");
 
+  // Skipping traffic can release the next leg immediately, but the same
+  // press must leave that newly started flight animation playing.
+  assert.ok(await p.evaluate(()=>{
+    const {scene}=window.__rd;
+    scene.animateTraffic([{id:"ch412",path:["hs_28r_f"]}],{
+      onDone:()=>scene.animateToNodes(["dw_mid"])
+    });
+    scene.skipAnimation();
+    return scene.getState().moving;
+  }));
+
   // A taxi and a hold are distinct. Check actual positions before, during
   // and after rollout, plus pause and the timing of the crossing call.
   await open("ground");
-  await choose();
+  await moving();
   await jump(30000);
   assert.equal(await step(),"wait-28r-traffic");
   const traffic=()=>p.evaluate(()=>window.__rd.scene.getTrafficPositions().find(t=>t.id==="sw412"));
-  await p.click("[data-look=left]");
-  assert.equal(await p.evaluate(()=>window.__rd.scene.getRunwayLook()),"left");
+  await moving();
+  assert.equal(await p.getAttribute("[data-camera=traffic]","aria-pressed"),"true");
+  // The HUD reconciles camera controls on its next tick after the jump.
+  await p.waitForSelector("[data-look=left]",{state:"hidden",timeout:1000});
   const approach=await traffic();
   assert.ok(approach.y>0);
-  await choose();
-  assert.ok(await p.isHidden("#fs-skip-preview"));
   await jump(6000);
   const touchdown=await traffic();
   assert.ok(touchdown.y<.1 && Math.abs(approach.x-touchdown.x)>50);
@@ -165,8 +180,10 @@ try {
       !window.playing && scene.getSpeakerFocus()?.traffic.id==="sw412";
   }));
   await p.evaluate(()=>window.__rd.scene.setPaused(true));
+  assert.equal(await p.locator(".fs-look:visible").count(),1,"Only the active camera controls should be visible");
   await p.click("[data-camera=own]");
   assert.ok(await p.evaluate(()=>!window.__rd.scene.getSpeakerFocus() && window.__rd.state.holding));
+  assert.equal(await p.locator(".fs-look:visible").count(),1);
   await p.click("[data-camera=traffic]");
   assert.ok(await p.evaluate(()=>window.__rd.scene.getSpeakerFocus().watchTraffic));
   const stopped=await traffic();
@@ -198,22 +215,23 @@ try {
   for(const automatic of [false,true]){
     await open("ground");
     assert.equal(await p.getAttribute("#fs-fast","aria-pressed"),"false");
-    await choose();
+    await moving();
     if(automatic){
       await p.click(".fs-tools summary");
       await p.click("#fs-fast");
       assert.equal(await p.getAttribute("#fs-fast","aria-pressed"),"true");
-    }else await p.click("#fs-skip-anim");
-    assert.equal(await step(),"wait-28r-traffic");
-    assert.ok((await traffic()).y>0);
-    await choose(!automatic);
-    if(!automatic){
-      const button=p.getByRole("button",{name:"Skip animation"});
+    }else{
+      await p.click("#fs-skip-anim");
+      await moving();
+      assert.equal(await step(),"wait-28r-traffic");
+      assert.ok((await traffic()).y>0);
+      const button=p.getByRole("button",{name:"Skip animation",exact:true});
       const box=await button.boundingBox();
       assert.ok(box.x>=0 && box.x+box.width<=320 && box.y+box.height<=568);
       await button.click();
     }
     await p.waitForSelector("#fs-skip-audio");
+    assert.equal(await step(),"wait-28r-traffic");
     assert.ok(await p.evaluate(()=>{
       const {state,airport,scene}=window.__rd;
       const jet=scene.getTrafficPositions().find(t=>t.id==="sw412");
@@ -233,26 +251,41 @@ try {
     return Math.hypot(t.x-stop.x,t.z-stop.z);
   });
   const before=await distanceToHold();
-  await choose(false);
+  await moving();
   await jump(2200);
   const during=await distanceToHold();
   assert.ok(during>0 && during<before,"departure taxiing toward the hold line");
   await jump(20000);
   assert.equal(await step(),"ctaf-final");
   assert.ok(await distanceToHold()<.01,"other aircraft stopped at the hold line");
-  // Record the next call while still airborne. Animation completion
-  // cannot reset the microphone, advance the step, or lose the recording.
+  // Clean, unopposed CTAF calls show feedback briefly, then the flight
+  // continues without asking the pilot to confirm a landing a second time.
+  await p.click("[data-inmode=type]");
+  const finalCall=await p.evaluate(()=>{window.finishAudio=true;return window.__rd.step.hint.replace("30","three zero")});
+  await p.fill("#fs-type-in",finalCall);
+  await p.click("#fs-type-form button");
+  await p.waitForFunction(()=>window.__rd.state.attempts.at(-1)?.score===100);
+  assert.equal(await step(),"ctaf-final");
+  await moving();
+  assert.equal(await step(),"ctaf-land");
+  await p.click("#fs-skip-anim");
+  await p.waitForSelector(".fs-action-bar #fs-type-in");
+  assert.equal(await step(),"ctaf-clear");
+  assert.equal(await p.evaluate(()=>window.__rd.state.nodeId),"clear_mid");
+  // Skip to the report. Remaining animation callbacks cannot reset the
+  // microphone, advance the step, or lose the recording.
   await p.setViewportSize({width:390,height:844});
   await open("mic");
-  await choose(false);
+  await moving();
+  await p.click(".fs-action-bar #fs-skip-anim");
   await p.waitForSelector("#fs-ptt-btn:enabled");
-  assert.ok(await p.evaluate(()=>window.__rd.scene.getState().moving));
+  assert.equal(await step(),"report-midfield");
+  assert.ok(await p.evaluate(()=>!window.__rd.scene.getState().moving && window.__rd.state.nodeId==="dw_mid"));
   await p.evaluate(()=>window.heard=window.__rd.step.hint);
   await p.click("#fs-ptt-btn");
   await p.waitForFunction(()=>window.__rd.state.pttLive);
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem("sqs.radio.v1")).tap),undefined);
   await jump(35000);
-  await p.waitForSelector("#fs-skip-preview",{state:"hidden"});
   assert.ok(await p.evaluate(()=>window.__rd.state.pttLive));
   await p.click("#fs-ptt-btn");
   await p.waitForFunction(()=>window.__rd.state.attempts.at(-1)?.passed);
@@ -262,7 +295,7 @@ try {
   await p.click("#launch");
   await p.waitForSelector(".rd-map-only");
   const initial=await p.evaluate(()=>window.__rd.scene.getTrafficPositions()[0].x);
-  await choose();
+  await moving();
   await jump(2800);
   await p.waitForTimeout(240);
   assert.ok(await p.evaluate(x=>!window.playing && Math.abs(window.__rd.scene.getTrafficPositions()[0].x-x)>1,initial));
@@ -271,8 +304,8 @@ try {
   await p.click("#fs-skip-audio");
   await p.click("[data-inmode=type]");
   await p.waitForSelector("#fs-type-in");
-  assert.ok(await p.isHidden("#fs-skip-preview"));
+  assert.ok(await p.isHidden("#fs-skip-anim"));
   assert.equal(await step(),"readback-land");
   assert.deepEqual(errors,[]);
-  console.log("Nonblocking Practice and Learn calls, draft preservation, offscreen completion, resume and cleared ground holds passed.");
+  console.log("Automatic Practice and Learn movements, typing, voice, skip, offscreen completion, resume and ground holds passed.");
 } finally { await browser.close() }

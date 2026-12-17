@@ -91,29 +91,19 @@ async function startMission(id) {
   await pg.waitForSelector("#fs-canvas canvas");
 }
 
-async function waitIdle() {
-  await pg.waitForFunction(() => !window.__rd.state.moving, null, { timeout: 30000 });
-  await pg.waitForTimeout(250);
-}
-
 // Drive a mission using each step's own example call; `say(step)` can rewrite the call (e.g. intentions).
 async function fly(say = (st) => st.hint, { onTng = null, maxSteps = 80 } = {}) {
   for (let n = 0; n < maxSteps; n++) {
     if (await pg.locator(".rd-debrief").count()) return true;
-    const st = await pg.evaluate(() => { const s = window.__rd.step; if (!s) return null; return { id: s.id, kind: s.kind, hint: s.hint, freqKey: s.freqKey, tng: !!s.tng, decide: !!s.decide, correct: (s.choices || []).find((c) => c.correct)?.label, intentKw: (s.evalSpec?.keywords || []).some((k) => k && k.intent && !k.optional) }; });
+    const st = await pg.evaluate(() => { const s = window.__rd.step; if (!s) return null; return { id: s.id, kind: s.kind, hint: s.hint, freqKey: s.freqKey, tng: !!s.tng, intentKw: (s.evalSpec?.keywords || []).some((k) => k && k.intent && !k.optional) }; });
     if (!st) { await pg.waitForTimeout(300); continue; }
 
     if (st.kind === "listen") {
       if (await pg.isVisible("#fs-listen-next")) await pg.click("#fs-listen-next");
       else await pg.waitForFunction(() => window.__rd.step?.kind !== "listen");
     } else if (st.kind === "taxi") {
-      await waitIdle();
-      await pg.locator(".fs-taxi-btn", { hasText: st.correct }).first().click();
+      await pg.waitForSelector(".fs-action-bar #fs-skip-anim");
       if (st.tng && onTng) { await pg.waitForTimeout(300); await onTng(st); }
-      const skip = pg.locator("#fs-skip-preview:visible,#fs-skip-anim:visible");
-      await pg.waitForTimeout(400);
-      if (await skip.count()) await skip.click().catch(() => {});
-      await waitIdle();
     } else {
       if (st.freqKey) {
         const fb = pg.locator(`.fs-freq[data-fkey="${st.freqKey}"]`);
@@ -134,8 +124,11 @@ async function fly(say = (st) => st.hint, { onTng = null, maxSteps = 80 } = {}) 
       const cont = pg.locator("#fs-continue-btn");
       if (await cont.isVisible()) await cont.click();
     }
-    await pg.waitForFunction(id=>window.__rd.step?.id!==id || document.querySelector(".rd-debrief"),st.id);
-
+    // A transmission can also fly a leg before the controller calls back.
+    const advanced = id => window.__rd.step?.id !== id || document.querySelector(".rd-debrief");
+    await pg.waitForFunction(id => window.__rd.step?.id !== id || document.querySelector(".rd-debrief,.fs-action-bar #fs-skip-anim"), st.id);
+    if (await pg.evaluate(id => window.__rd.step?.id === id && window.__rd.state.moving, st.id)) await pg.click(".fs-action-bar #fs-skip-anim");
+    await pg.waitForFunction(advanced, st.id);
   }
   return pg.locator(".rd-debrief").count();
 }

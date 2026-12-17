@@ -1,5 +1,5 @@
-import {LEAD_RADIUS} from "../js/pavement.js?v=4479f7a4b6";
-import {runwayPlan,courseRunways} from "./runways.js?v=4479f7a4b6";
+import {LEAD_RADIUS} from "../js/pavement.js?v=c7d91a56b8";
+import {runwayPlan,courseRunways} from "./runways.js?v=c7d91a56b8";
 // Fictional training airports. Distances in the scene are compressed, so the
 // pavement artist uses the published dimensions of the simulated strips below.
 // Local X follows the reciprocal runway heading. Local Z points to its right.
@@ -202,7 +202,8 @@ function buildKSQR(delta=0) {
       extend_28r: N(397,-285,45,90,{altFt:1000,area:"Extended right downwind",ground:false}),
       wide_base: N(475,-120,36,180,{altFt:800,area:"Right base",ground:false}),
       short_base: N(318,-132,26,180,{altFt:540,area:"Short right base",ground:false}),
-      base_28r:   N(386,  -105,  36,  180, { altFt: 650, distNm: 1.6, area: "Right Base — Runway 28R", ground: false }),
+      // "Report base" pauses five units past rollout (z = -215), well before turning final.
+      base_28r:   N(386,  -210,  44,  180, { altFt: 800, distNm: 1.8, area: "Right Base — Runway 28R", ground: false }),
       final_28r:  N(330,  -42,  22,  270, { altFt: 350, distNm: 1, area: "One-mile final — Runway 28R", ground: false }),
       final_2mi:  N(420,  -42,  36,  270, { altFt: 650, distNm: 2, area: "2-Mile Final — Runway 28R", ground: false }),
       short_fin:  N(276,  -42,  10,  270, { altFt: 170, distNm: 0.4, area: "Short Final — Runway 28R", ground: false }),
@@ -299,7 +300,7 @@ function buildKSQF(delta=0, county=false) {
       twy_a_e:       N(195, -56,  0, 180, { area: "Taxiway A (Approach End 30)", ground: true }),
       hs_30:         N(195, -28,  0, 180, { area: "Hold Short Runway 30 on Alpha", ground: true, holdShort: "30" }),
       rwy_30_lu:     N(195-LEAD_RADIUS, 0,    0, 270, { lineUp:true, area: "Runway 30 — Taking the Runway", ground: true, onRunway: "30" }),
-      low_30: N(0,0,10,270,{altFt:200,area:"Low approach · Runway 30",ground:false}),
+      low_30: N(0,0,10,270,{altFt:200,area:"Over Runway 30",ground:false}),
       rwy_30_td:     N(135, 0,    0, 270, { area: "Runway 30 Touchdown Zone", ground: true, onRunway: "30" }),
       rwy_30_mid:    N(15,  0,    0, 270, { area: "Runway 30 Rollout", ground: true, onRunway: "30" }),
       rwy_30_rot:    N(-45, 0,    0, 270, { area: "Runway 30 Touch-and-Go Liftoff", ground: true, onRunway: "30" }),
@@ -324,8 +325,8 @@ function buildKSQF(delta=0, county=false) {
       dw_30:         N(15,   -165, 62,  90,  { altFt: 1000, distNm: 0.9, area: "Midfield Right Downwind — Runway 30", ground: false }),
       // Finish the extension parallel to the runway until ready to turn.
       dw_30_ext:     N(297,  -165, 58,  90, { altFt: 950, distNm: 1.5, area: "Right Base Turn Point — Runway 30", ground: false }),
-      // Wings level on base with room to roll onto the centerline.
-      base_30:       N(357,  -64,  34,  180, { altFt: 600, distNm: 1.4, area: "Right Base — Runway 30", ground: false }),
+      // CTAF "on base" follows rollout (z = -105). "Turning base" uses dw_30_ext.
+      base_30:       N(357,  -100, 40,  180, { altFt: 700, distNm: 1.5, area: "Right Base — Runway 30", ground: false }),
       final_30:      N(300,  0,    22,  270, { altFt: 350, distNm: 1, area: "Final — Runway 30", ground: false }),
       final_3mi:     N(480,  0,    42,  270, { altFt: 950, distNm: 3.0, area: "3-Mile Straight-In — Runway 30", ground: false }),
       short_fin:     N(246,  0,    10,  270, { altFt: 170, distNm: 0.4, area: "Short Final — Runway 30", ground: false }),

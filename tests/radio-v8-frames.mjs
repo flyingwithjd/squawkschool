@@ -24,7 +24,7 @@ async function start(id) {
   await pg.waitForFunction(() => window.__rd && window.__rd.step);
   await pg.waitForTimeout(1500);
 }
-const step = () => pg.evaluate(() => { const s = window.__rd.step; return s && { id: s.id, kind: s.kind, hint: s.hint, freqKey: s.freqKey, correct: (s.choices || []).find((c) => c.correct)?.label }; });
+const step = () => pg.evaluate(() => { const s = window.__rd.step; return s && { id: s.id, kind: s.kind, hint: s.hint, freqKey: s.freqKey }; });
 async function say(text) {
   if(!await pg.locator("#fs-type-in").count())await pg.click("[data-inmode=type]");
   await pg.locator("#fs-type-in").fill(text);
@@ -43,21 +43,19 @@ if (which === "traffic") {
     const st = await step();
     if (!st) break;
     if (st.kind === "taxi") {
-      await pg.locator(".fs-taxi-btn", { hasText: st.correct }).first().click();
+      await pg.waitForSelector(".fs-action-bar #fs-skip-anim");
       for (const ms of [900, 2200]) { await pg.waitForTimeout(ms === 900 ? 900 : 1300); await snap(`${String(n++).padStart(2, "0")}_${st.id}`); }
-      await pg.waitForFunction(() => !window.__rd.state.moving, null, { timeout: 30000 });
-      await pg.waitForTimeout(400);
     } else if (st.kind === "transmit" || st.kind === "readback") {
       let text = st.hint;
       if (/final/.test(st.id) && !/-l1-/.test(st.id)) text = text.replace("full stop", "touch and go");
       await say(text);
       await pg.waitForTimeout(800);
       const c = pg.locator("#fs-continue-btn"); if (await c.count()) await c.click();
-      await pg.waitForTimeout(400);
     } else if (st.kind === "listen") {
       if (await pg.isVisible("#fs-listen-next")) await pg.click("#fs-listen-next");
       else await pg.waitForFunction(() => window.__rd.step?.kind !== "listen");
     }
+    await pg.waitForFunction(id => window.__rd.step?.id !== id || document.querySelector(".rd-debrief"), st.id);
     if (/crosswind/.test(st.id) && n > 8) break;
   }
 }

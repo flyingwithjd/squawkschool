@@ -5,29 +5,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#090e14">
-<meta name="build" content="f4b4ce1520">
+<meta name="build" content="c7d91a56b8">
   <title>The Notch · Extreme · Landing Challenge</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <style>html.locked body>:not(#gate),html:not(.locked) #gate{display:none!important}</style>
-  <link rel="stylesheet" href="../style.css?v=f4b4ce1520">
-  <link id="gate-style" rel="stylesheet" href="../../css/app.css?v=f4b4ce1520">
-  <script defer src="../wreck.js?v=f4b4ce1520"></script>
-  <script defer src="../flight.js?v=f4b4ce1520"></script>
-  <script defer src="../airfield.js?v=f4b4ce1520"></script>
-  <script defer src="../weather.js?v=f4b4ce1520"></script>
-  <script defer src="../scenery.js?v=f4b4ce1520"></script>
-  <script defer src="../engine-samples.js?v=f4b4ce1520"></script>
-  <script defer src="../audio.js?v=f4b4ce1520"></script>
-  <script defer src="../skyhawk.js?v=f4b4ce1520"></script>
-  <script defer src="../engine.js?v=f4b4ce1520"></script>
-  <script defer src="../impact.js?v=f4b4ce1520"></script>
-  <script defer src="../damage.js?v=f4b4ce1520"></script>
-  <script defer src="../replay.js?v=f4b4ce1520"></script>
-  <script defer src="../sessions.js?v=f4b4ce1520"></script>
-  <script type="module" src="../app.js?v=f4b4ce1520"></script>
+  <link rel="stylesheet" href="../../css/app.css?v=c7d91a56b8">
+  <link rel="stylesheet" href="../../css/activities.css?v=c7d91a56b8">
+  <link rel="stylesheet" href="../style.css?v=c7d91a56b8">
+  <script defer src="../wreck.js?v=c7d91a56b8"></script>
+  <script defer src="../flight.js?v=c7d91a56b8"></script>
+  <script defer src="../airfield.js?v=c7d91a56b8"></script>
+  <script defer src="../weather.js?v=c7d91a56b8"></script>
+  <script defer src="../scenery.js?v=c7d91a56b8"></script>
+  <script defer src="../engine-samples.js?v=c7d91a56b8"></script>
+  <script defer src="../audio.js?v=c7d91a56b8"></script>
+  <script defer src="../skyhawk.js?v=c7d91a56b8"></script>
+  <script defer src="../engine.js?v=c7d91a56b8"></script>
+  <script defer src="../impact.js?v=c7d91a56b8"></script>
+  <script defer src="../damage.js?v=c7d91a56b8"></script>
+  <script defer src="../replay.js?v=c7d91a56b8"></script>
+  <script defer src="../sessions.js?v=c7d91a56b8"></script>
+  <script type="module" src="../app.js?v=c7d91a56b8"></script>
 </head>
-<body>
+<body data-picking>
 <div id="gate" class="gate" hidden>
   <form class="gate-box" autocomplete="off">
     <svg class="gate-mark" viewBox="2 35 98 34" aria-hidden="true" focusable="false"><mask id="sqgap1" maskUnits="userSpaceOnUse" x="0" y="30" width="110" height="45"><rect x="0" y="30" width="110" height="45" fill="#fff"/><path d="M4 64 C22 52 42 38 58 38 C68 38 73 46 70 54 C67 61 58 64 46 65 C32 66 16 66 4 64 Z" fill="none" stroke="#000" stroke-width="0.8"/></mask><g mask="url(#sqgap1)"><path d="M68 42 L86 42 L71 48 Z" fill="#F2F1EC"/><path d="M67.75 51 L84 61 L63.6 58.6 Z" fill="#F2F1EC"/></g><path d="M4 64 C22 52 42 38 58 38 C68 38 73 46 70 54 C67 61 58 64 46 65 C32 66 16 66 4 64 Z" fill="#F2F1EC"/><circle cx="59" cy="46" r="3.4" fill="#090d13"/><path d="M88.09 46.12 A10 10 0 0 1 88.09 57.88" fill="none" stroke="#ffda65" stroke-width="5" stroke-linecap="round"/><path d="M93.75 42.01 A17 17 0 0 1 93.75 61.99" fill="none" stroke="#ffad42" stroke-width="5" stroke-linecap="round"/></svg>
@@ -53,43 +54,50 @@
     <symbol id="strip" viewBox="0 0 24 24"><path d="M3 21 7 3h10l4 18M12 6v1m0 4v2m0 4v3"/></symbol>
   </defs>
 </svg>
-<main>
-  <header>
-    <a class="brand" href="/#/" aria-label="Squawk School home">
-      <svg viewBox="0 0 98 34" aria-hidden="true"><use href="#squawk"/></svg>
-      <span>Squawk School</span>
-    </a>
-    <h1>
-      <button id="landing-home" title="Back to courses">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
-          <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
-        </svg>
-        Landing Challenge
-      </button>
-    </h1>
-    <nav aria-label="Simulator controls">
+<a class="skip" href="#landing-main">Skip to content</a>
+<header class="top" id="top">
+  <a class="brand" href="/#/" aria-label="Squawk School home">
+    <svg class="brand-m" viewBox="0 0 98 34" aria-hidden="true"><use href="#squawk"/></svg>
+    <span class="brand-n">Squawk School</span>
+  </a>
+  <nav class="nav" id="nav" aria-label="Primary">
+    <a href="/#/" data-nav="home">Now</a>
+    <a href="/#/course" data-nav="course">Course</a>
+    <a href="/#/review" data-nav="review">Review</a>
+    <a href="/#/map" data-nav="map">Blind spots</a>
+    <a href="/#/tools" data-nav="tools">Tools</a>
+  </nav>
+  <div class="train-nav" data-current="landing">
+    <a href="/#/flight" data-nav="flight"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10.4 9V5c0-4 3.2-4 3.2 0v4l8 5v2l-8-2v5l2 1.6V22L12 21l-3.6 1v-1.4l2-1.6v-5l-8 2v-2Z"/></svg>Flight Lab</a>
+    <a href="/radio/" data-nav="radio"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5.3 5a10 10 0 0 0 0 14M8.5 8a5.5 5.5 0 0 0 0 8M18.7 5a10 10 0 0 1 0 14M15.5 8a5.5 5.5 0 0 1 0 8"/><circle cx="12" cy="12" r="1.5"/></svg>Radio</a>
+  </div>
+  <nav class="flight-nav" aria-label="Landing Challenge">
+    <button id="landing-home" title="Back to courses" aria-label="Back to courses">
+      <svg aria-hidden="true"><use href="#arrow"/></svg>Courses
+    </button>
+  </nav>
+  <div id="flight-context"></div>
+  <div id="flight-tools">
+    <div id="sim-tools" role="group" aria-label="Simulator controls">
       <button id="markers" aria-label="Runway markers" aria-pressed="true" aria-keyshortcuts="M" title="Hide runway markers (M)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21 8 3h8l3 18M12 6v1m0 4v2m0 4v3"/><path stroke-width="2.5" d="M1 14h6m10 0h6"/></svg>
         <span>Markers</span>
       </button>
       <button class="icon" id="sound" title="Mute sound" aria-label="Sound" aria-pressed="true"><svg><use href="#audio"/></svg></button>
-      <button class="icon" id="restart" title="Restart (R)" aria-label="Restart"><svg><use href="#retry"/></svg></button>
       <button id="guide" aria-label="How to fly"><svg><use href="#help"/></svg><span>How to fly</span></button>
-    </nav>
-  </header>
+    </div>
+  </div>
+</header>
+<script src="../../js/activities.js?v=c7d91a56b8"></script>
+<main id="landing-main" tabindex="-1">
   <section class="sim" data-mode="ready" data-picking aria-label="Landing simulator">
     <div id="courses" role="group" aria-labelledby="course-title">
       <div class="course-heading">
         <div>
-          <h2 id="course-title">Choose a course</h2>
-          <p>Preview the approach, then start when you’re ready.</p>
+          <div class="eyebrow">Cessna 172S · Runway 27</div>
+          <h1 id="course-title">Landing Challenge</h1>
         </div>
-        <div class="modes" role="group" aria-label="Flight mode">
-          <button data-choice="practice" aria-pressed="true">Practice</button>
-          <button data-choice="challenge" aria-pressed="false">Challenge</button>
-          <button data-choice="daily" aria-pressed="false">Daily</button>
-        </div>
+        <div id="course-tools"></div>
       </div>
     </div>
     <div class="window" hidden>
@@ -154,9 +162,11 @@
       </div>
       <div class="actions">
         <button id="watch" class="plain"><svg><use href="#play"/></svg>Watch demo</button>
-        <button id="shuffle" class="plain" hidden>New field</button>
         <button class="primary" id="fly"><span id="launch">Start approach</span><svg><use href="#arrow"/></svg></button>
-        <button id="pause"><svg><use href="#pause-icon"/></svg><span>Pause</span></button>
+        <button id="restart" title="Restart (R)" aria-keyshortcuts="R" hidden>
+          <svg aria-hidden="true"><use href="#retry"/></svg>Restart
+        </button>
+        <button id="pause" aria-label="Pause"><svg aria-hidden="true"><use href="#pause-icon"/></svg><span>Pause</span></button>
         <button class="primary" id="take">Take control</button>
       </div>
     </div>

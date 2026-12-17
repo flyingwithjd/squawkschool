@@ -1,5 +1,5 @@
-import {prepareTransmission} from "./recordings.js?v=4479f7a4b6";
-import {hasVoice,spokenRadio} from "./voice-pack.js?v=4479f7a4b6";
+import {prepareTransmission} from "./recordings.js?v=c7d91a56b8";
+import {hasVoice,spokenRadio} from "./voice-pack.js?v=c7d91a56b8";
 // VHF Radio Audio Engine for Squawk School Radio Trainer (v2 — Natural Multi-Voice).
 // Ranks browser voices to prefer Neural / Natural / Premium / Enhanced / Google / Apple Siri voices
 // and filters out robotic/novelty legacy voices. Spreads distinct voices across ATIS, Ground, Tower,
@@ -411,7 +411,7 @@ export function createRadioAudio() {
   }
 
   let lastSpeechOk = null; // null = unknown, true = a voice started, false = no voice played
-  function speak({ volume=1,speed=1, clean=false, text, role = "ground", realism = "guided", pilotVoice, controllerVoice, transmitter=null, audioUrl = null, onStart = null, onEnd = null, onNoVoice = null } = {}) {
+  function speak({ volume=1,speed=1, clean=false, text, role = "ground", realism = "guided", pilotVoice, controllerVoice, transmitter=null, audioUrl = null, recordingOnly=false, onStart = null, onEnd = null, onNoVoice = null } = {}) {
     const wasSpeaking = !unlockPending && "speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
     stop();
     const mySeq = speechSeq;
@@ -420,8 +420,14 @@ export function createRadioAudio() {
 
     // Each route can fall back once. Never bounce between two failed routes.
     if (!muted && audioUrl!==false) {
-      const options={text,role,pilotVoice,controllerVoice,volume,speed,clean,realism,transmitter,onStart,onEnd,onNoVoice};
-      const fallback=()=>speak({volume,speed,clean,text,role,realism,transmitter,audioUrl:false,onStart,onEnd,onNoVoice});
+      const options={text,role,pilotVoice,controllerVoice,volume,speed,clean,realism,transmitter,onStart,onEnd,onNoVoice,recordingOnly};
+      const fallback=()=>{
+        if(!recordingOnly)return speak({volume,speed,clean,text,role,realism,transmitter,audioUrl:false,onStart,onEnd,onNoVoice});
+        lastSpeechOk=false;
+        onNoVoice?.("recording");
+        onEnd?.();
+        return {spoken:false};
+      };
       return playNatural(prof,options,fallback);
     }
 

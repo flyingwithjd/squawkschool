@@ -87,7 +87,7 @@ try {
  await p.waitForSelector("#fs-exit");
  const roster=()=>p.evaluate(()=>window.__rd.state.controllers);
  const assigned=await roster();
- assert.equal(assigned.tower,"marius");
+ assert.equal(assigned.tower,"Jeffrey");
  assert.equal(new Set(Object.values(assigned)).size,4);
  await p.click("#fs-exit");
  await p.goto(home);
@@ -114,9 +114,8 @@ try {
      if(await p.locator(".rd-debrief").count())break;
      const step=await p.evaluate(()=>window.__rd.step);
      if(step.freqKey && !await p.locator('[data-fkey="'+step.freqKey+'"].on').count())await p.click('[data-fkey="'+step.freqKey+'"]');
-     if(step.kind==="taxi")await p.locator(".fs-taxi-btn").filter({hasText:step.choices.find(c=>c.correct).label}).first().click();
-     else if(step.kind==="listen"){if(await p.isVisible("#fs-listen-next"))await p.click("#fs-listen-next")}
-     else {
+     if(step.kind==="listen"){if(await p.isVisible("#fs-listen-next"))await p.click("#fs-listen-next")}
+     else if(step.kind!=="taxi"){
        assert.ok(await p.isVisible("#hear-example"));
        await p.click("#hear-example");
        if(!await p.isVisible("#fs-type-in"))await p.click("[data-inmode=type]");
@@ -124,8 +123,8 @@ try {
        await p.click("#fs-type-form button");
        if(await p.locator("#fs-continue-btn").count())await p.click("#fs-continue-btn");
      }
-     await p.waitForFunction(id=>document.querySelector(".rd-debrief,#fs-skip-anim") || window.__rd.step?.id!==id,step.id);
-     if(await p.isVisible("#fs-skip-anim"))await p.click("#fs-skip-anim");
+     await p.waitForFunction(id=>document.querySelector(".rd-debrief,.fs-action-bar #fs-skip-anim") || window.__rd.step?.id!==id,step.id);
+     if(await p.evaluate(id=>window.__rd.step?.id===id && window.__rd.state.moving,step.id))await p.click(".fs-action-bar #fs-skip-anim");
      await p.waitForFunction(id=>document.querySelector(".rd-debrief")||window.__rd.step?.id!==id,step.id);
    }
    await p.waitForSelector(".rd-debrief");

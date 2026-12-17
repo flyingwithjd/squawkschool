@@ -24,12 +24,10 @@ try {
      if(await p.locator(".rd-debrief").count()) break;
      const st=await p.evaluate(()=>window.__rd.step);
      seen.push(st.id);
-     if(st.freqKey) await p.locator('[data-fkey="'+st.freqKey+'"]').click();
-     if(st.kind==="taxi") {
-       await p.locator(".fs-taxi-btn").filter({hasText:st.choices.find(c=>c.correct).label}).first().click();
-     } else if(st.kind==="listen") {
+     if(st.freqKey && st.kind!=="taxi") await p.locator('[data-fkey="'+st.freqKey+'"]').click();
+     if(st.kind==="listen") {
        if(await p.isVisible("#fs-listen-next"))await p.click("#fs-listen-next");
-     } else {
+     } else if(st.kind!=="taxi") {
        // The second airport of a cross-country opens a new flight console.
        const type=p.locator("[data-inmode=type]");
        if(await type.getAttribute("aria-pressed")==="false")await type.click();
@@ -45,9 +43,16 @@ try {
        await say(text);
        if(await p.locator("#fs-continue-btn").count()) await p.locator("#fs-continue-btn").click();
      }
-     try {await p.waitForFunction(id=>document.querySelector(".rd-debrief,#fs-skip-anim") || window.__rd.step?.id!==id,st.id);
-     if(await p.isVisible("#fs-skip-anim"))await p.click("#fs-skip-anim");
-     await p.waitForFunction(id=>document.querySelector(".rd-debrief") || window.__rd.step?.id!==id,st.id)}
+     try {
+       // A readback can start its own movement or advance into a chain of taxi legs.
+       // Skip only this step so the next leg is still observed and checked.
+       await p.waitForFunction(id=>document.querySelector(".rd-debrief,.fs-action-bar #fs-skip-anim") || window.__rd.step?.id!==id,st.id);
+       if(await p.evaluate(id=>window.__rd.step?.id===id && window.__rd.state.moving,st.id)){
+         assert.equal(await p.locator(".fs-taxi-btn,#fs-ptt-btn,#fs-type-in").count(),0,st.id);
+         await p.click(".fs-action-bar #fs-skip-anim");
+       }
+       await p.waitForFunction(id=>document.querySelector(".rd-debrief") || window.__rd.step?.id!==id,st.id);
+     }
      catch(e){console.error(flight,st.id,await p.innerText("#fs-dock"));throw e}
      if (flight==="municipal-arrival" && st.id==="initial") {
        assert.equal(await p.evaluate(()=>window.__rd.state.radioLog.filter(x=>x.text==="Aircraft calling Liberty Tower, standby.").length),1);

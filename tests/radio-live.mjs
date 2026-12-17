@@ -95,7 +95,7 @@ const ramp=await pose();
 await advance(4000);
 const taxi=await pose();
 assert.ok(Math.hypot(taxi.x-ramp.x,taxi.z-ramp.z)>2 && Math.hypot(taxi.x-ramp.x,taxi.z-ramp.z)<22);
-assert.equal(await p.locator("#fs-skip-anim,#fs-continue-btn").count(),0);
+assert.equal(await p.locator("#fs-skip-anim,#fs-continue-btn,.fs-taxi-btn,#fs-type-in,#fs-ptt-btn").count(),0);
 await advance(200000);
 await p.waitForFunction(()=>window.__rd.step.id==="ctaf-depart");
 const hold=await pose();
@@ -182,16 +182,14 @@ if(process.argv.includes("--course")) {
         if(state.finished)return {finished:true};
         return {step,moving:state.moving,alt:scene.getState().y,
           tune:step.freqKey && airport.freqs[step.freqKey]?.freq!==state.activeFreq,
-          typing:!!document.querySelector("#fs-type-in"),choosing:!!document.querySelector(".fs-taxi-btn")};
+          typing:!!document.querySelector("#fs-type-in"),shortcut:!!document.querySelector(".fs-taxi-btn,#fs-skip-anim")};
       });
       if(frame.finished)break;
       const {step}=frame;
+      assert.equal(frame.shortcut,false,id+" "+step.id);
       if(frame.moving)await advance(8000);
       else if(frame.tune)await p.click('[data-fkey="'+step.freqKey+'"]');
-      else if(frame.choosing){
-        const correct=step.choices.find(c=>c.correct);
-        await p.locator(".fs-taxi-btn").filter({hasText:correct.label}).first().click();
-      }else if(frame.typing && step.hint){
+      else if(frame.typing && step.hint){
         if(step.id==="decline-lahso"){
           await advance(5000);
           assert.ok((await pose()).y<frame.alt,"Do not start a go-around before the response");

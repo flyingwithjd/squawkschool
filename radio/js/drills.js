@@ -1,11 +1,17 @@
-import {assignControllers} from "./controller-voices.js?v=4479f7a4b6";
-import { buildCallsign, spellString } from "./callsign.js?v=4479f7a4b6";
-import {trafficModel} from "../data/traffic.js?v=4479f7a4b6";
-import { lessons } from "../data/decisions.js?v=4479f7a4b6";
-import { esc } from "../../js/core/util.js?v=4479f7a4b6";
+import {towerStations} from "./controller-voices.js?v=c7d91a56b8";
+import { buildCallsign, spellString } from "./callsign.js?v=c7d91a56b8";
+import {trafficModel} from "../data/traffic.js?v=c7d91a56b8";
+import { lessons } from "../data/decisions.js?v=c7d91a56b8";
+import { esc } from "../../js/core/util.js?v=c7d91a56b8";
 
+// Use the station voices for actual Tower calls within the listening
+// drills. General narration, traffic and other frequencies stay separate.
+const drillTowers = {
+  "0-2":"KSQR", "2-1":"KSQR", "2-2":"KSQR", "2-3":"KSQR", "2-6":"KSQR",
+  "3-0":"KSQM", "3-1":"KSQM", "7-0":"KSQR", "7-1":"KSQR", "7-2":"KSQR", "7-3":"KSQR"
+};
 export const questions = lessons.flatMap(([topic,section,items],group)=>items.map(([text,prompt,answer,other,why],i)=>({
-  topic,section,text,prompt,answer,other,why,group,id:group+"-"+i
+  topic,section,text,prompt,answer,other,why,group,id:group+"-"+i,towerId:drillTowers[group+"-"+i]
 })));
 
 export function identificationRound(store) {
@@ -34,58 +40,86 @@ export function phoneticRound() {
   });
 }
 
-export function startDrill({queue,main,store,save,audio,home}) {
+export function startDrill({queue,main,store,save,audio,home,nextLabel,nextRound}) {
   let index=0;
-  const {tower}=assignControllers(store.pilotVoice);
   const errors=[];
   function render() {
     audio.stop();
     window.scrollTo(0,0);
     const q=queue[index];
-    if (!q) {
-      main.innerHTML = '<section class="rd-debrief"><span class="label">Listening debrief</span><h1 class="ul">'+(queue.length-errors.length)+' of '+queue.length+' correct</h1>'+
-        errors.map(e=>'<article class="rd-card"><h3>'+esc(e.prompt)+'</h3><p>'+esc(e.answer)+'</p><p class="dim">'+esc(e.why)+'</p></article>').join("")+
-        '<div class="btns mt">'+(errors.length?'<button class="btn pri" id="again">Practice missed calls</button>':'')+'<button class="btn" id="home">Back to Radio</button></div></section>';
-      main.querySelector("#home").onclick=home;
-      const again=main.querySelector("#again");
-      if (again) again.onclick=()=>startDrill({queue:errors,main,store,save,audio,home});
-      return;
-    }
     const options=Math.random()<.5?[q.answer,q.other]:[q.other,q.answer];
-    const reveal=!audio.speechSupported() || audio.isMuted() || store.mode==="learn";
-    const url="https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap"+q.section.replace("_","_section_")+".html";
-    main.innerHTML='<section class="rd-debrief rd-drill"><span class="label">'+esc(q.topic)+' · '+(index+1)+' / '+queue.length+'</span>'+
-      '<progress max="'+queue.length+'" value="'+index+'"></progress><h1 tabindex="-1">'+esc(q.prompt)+'</h1>'+
-      '<div class="btns"><button class="btn" id="listen">↻ Replay</button><button class="btn" id="transcript">Transcript</button></div>'+
-      '<blockquote '+(reveal?"":"hidden")+'>'+esc(q.text)+'</blockquote>'+
-      '<label class="label" for="scratch">Scratchpad</label><input id="scratch" placeholder="Jot down what you hear" autocomplete="off">'+
-      options.map((t,i)=>'<button class="rd-answer" data-choice="'+i+'">'+esc(t)+'</button>').join("")+
-      '<div role="status" id="coach"></div></section>';
-    main.querySelector("h1").focus();
-    const block=main.querySelector("blockquote");
     const traffic=q.group===1 || q.group===6 || /^[^,]+ traffic,/i.test(q.text);
     const model=traffic && trafficModel({label:q.text});
-    const play=()=>audio.speak({text:q.text,controllerVoice:tower,transmitter:traffic?{model,call:model}:null,role:traffic?"traffic1":"tower",
-      realism:store.realism,clean:store.clean,speed:store.rate,
-      volume:traffic?store.trafficVolume:store.radioVolume,onNoVoice:()=>block.hidden=false});
-    main.querySelector("#listen").onclick=()=>{audio.unlock();play()};
-    main.querySelector("#transcript").onclick=()=>block.hidden=!block.hidden;
-    main.querySelectorAll("[data-choice]").forEach(btn=>btn.onclick=()=>{
+    const volume=traffic?store.trafficVolume:store.radioVolume;
+    const url="https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap"+q.section.replace("_","_section_")+".html";
+    main.innerHTML=`<section class="rd-debrief rd-drill">
+      <div class="rd-drill-top">
+        <button class="btn ghost" id="home">← Listening drills</button>
+        <span class="mono">${index+1} / ${queue.length}</span>
+      </div>
+      <progress aria-label="Answered" max="${queue.length}" value="${index}"></progress>
+      <span class="label acc">${esc(q.topic)}</span>
+      <h1 tabindex="-1">${esc(q.prompt)}</h1>
+      <div class="btns">
+        <button class="btn" id="listen">↻ Replay</button>
+        <button class="btn ghost" id="transcript" aria-controls="drill-text">Transcript</button>
+      </div>
+      <blockquote id="drill-text">${esc(q.text)}</blockquote>
+      <details class="rd-notes">
+        <summary>Scratchpad</summary>
+        <input id="scratch" aria-label="Scratchpad" placeholder="Jot down what you hear" autocomplete="off">
+      </details>
+      ${options.map((t,i)=>`<button class="rd-answer" data-choice="${i}">${esc(t)}</button>`).join("")}
+      <div role="status" id="coach"></div>
+    </section>`;
+    const el=id=>main.querySelector("#"+id);
+    main.querySelector("h1").focus({preventScroll:true});
+    el("home").onclick=home;
+    const block=el("drill-text"),transcript=el("transcript");
+    function reveal(show){
+      block.hidden=!show;
+      transcript.setAttribute("aria-expanded",String(show));
+      transcript.textContent=show?"Hide transcript":"Show transcript";
+    }
+    reveal(!volume || !audio.speechSupported() || audio.isMuted() || store.mode==="learn");
+    const play=()=>audio.speak({text:q.text,controllerVoice:towerStations[q.towerId]?.name,transmitter:traffic?{model,call:model}:null,role:traffic?"traffic1":"tower",
+      realism:store.realism,clean:store.clean,speed:store.rate,volume,onNoVoice:()=>reveal(true)});
+    el("listen").onclick=()=>{audio.unlock();play()};
+    transcript.onclick=()=>reveal(block.hidden);
+    const answers=main.querySelectorAll("[data-choice]");
+    answers.forEach(btn=>btn.onclick=()=>{
       audio.stop();
       const good=options[+btn.dataset.choice]===q.answer;
       if (!good) errors.push(q);
       if (q.id) { store.drills[q.id]=good; save(store); }
-      block.hidden=false;
-      main.querySelectorAll("[data-choice]").forEach(b=>{
+      reveal(true);
+      main.querySelector("progress").value=index+1;
+      answers.forEach(b=>{
         b.disabled=true;
         if (options[+b.dataset.choice]===q.answer) b.classList.add("correct");
         else if (b===btn) b.classList.add("incorrect");
       });
-      main.querySelector("#coach").innerHTML='<p><b>'+(good?"Correct. ":"Review this one. ")+'</b>'+esc(q.why)+'</p><a href="'+url+'" target="_blank" rel="noopener">FAA AIM '+q.section.replace("_","–")+' ↗</a><button class="btn pri" id="next">'+(index+1===queue.length?"Debrief":"Next")+' →</button>';
-      main.querySelector("#next").onclick=()=>{index++;render()};
-      main.querySelector("#next").focus();
+      // Show the score alongside the last explanation, with no separate debrief step.
+      const last=index+1===queue.length;
+      el("coach").innerHTML=`<p><b>${good?"Correct.":"Review this one."}</b> ${esc(q.why)}
+          <a href="${url}" target="_blank" rel="noopener">AIM ${q.section.replace("_","–")} ↗</a></p>
+        ${last?`<h2>${queue.length-errors.length} of ${queue.length} correct</h2>`:""}
+        <div class="btns">
+          ${last && errors.length?`<button class="btn pri" id="again">Practice ${errors.length} missed</button>`:""}
+          <button class="btn ${last && errors.length?"":"pri"}" id="next">${last?esc(nextLabel):"Next call"} →</button>
+        </div>
+        ${last && errors.length?`<details class="rd-prefs"><summary>Review answers</summary>
+          ${errors.map(e=>`<article class="rd-card"><h3>${esc(e.prompt)}</h3><p>${esc(e.text)}</p>
+            <b>${esc(e.answer)}</b><p class="dim">${esc(e.why)}</p></article>`).join("")}
+        </details>`:""}`;
+      const next=el("next"),again=el("again");
+      next.onclick=last?nextRound:()=>{index++;render()};
+      if(again)again.onclick=()=>startDrill({queue:errors,main,store,save,audio,home,nextLabel,nextRound});
+      (again || next).focus({preventScroll:true});
+      el("coach").scrollIntoView({block:"nearest"});
     });
     play();
   }
-  render();
+  if(queue.length)render();
+  else home();
 }

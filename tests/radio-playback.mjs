@@ -54,10 +54,11 @@ try{
  const line="Butler County traffic Skyhawk 576Y left downwind runway 24 Butler County";
  await send(line);
  await p.click("#fs-continue-btn");
+ await p.waitForFunction(()=>window.current);
  assert.deepEqual(await log(),["Butler County traffic Skyhawk Five Seven Six Yankee left downwind Runway two four Butler County"]);
  assert.equal(await p.evaluate(()=>window.__rd.state.stepIdx),0);
  await end();
- await p.waitForSelector(".fs-taxi-btn");
+ await p.waitForSelector(".fs-action-bar #fs-skip-anim");
  await open("radio-searching");
  await p.waitForSelector("#fs-type-in");
  await p.evaluate(()=>window.hold=true);
@@ -103,7 +104,7 @@ try{
  await p.evaluate(()=>window.naturalStarted=false);
  await send(line);
  await p.click("#fs-continue-btn");
- await p.waitForSelector(".fs-taxi-btn");
+ await p.waitForSelector(".fs-action-bar #fs-skip-anim");
  assert.equal(await p.evaluate(()=>window.naturalStarted),false);
  // Exercise recorded pilot audio after the incoming controller finishes.
  await open("radio-searching");

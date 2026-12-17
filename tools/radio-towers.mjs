@@ -1,0 +1,36 @@
+// Offline inventory. Keep each airport's Tower in the same voice even
+// when a custom callsign needs several recordings.
+import {createHash} from "node:crypto";
+import {recordingKey} from "../radio/js/recordings.js";
+import {transmissions} from "./radio-transmissions.mjs";
+import {buildCallsign,RANDOM_TAILS,DIGITS_TTS,PHONETIC,AIRCRAFT_TYPES} from "../radio/js/callsign.js";
+import {towerStations,towerBank} from "../radio/js/controller-voices.js";
+import {spokenRadio} from "../radio/js/voice-pack.js";
+
+const lines=transmissions({byAirport:true});
+const sample=buildCallsign();
+const own=new RegExp("\\b(?:"+sample.fullTts+"|"+sample.abbrevTts+")\\b","i");
+const jobs=new Map();
+for(const [airportId,{name:voice}] of Object.entries(towerStations)){
+  const role=towerBank(voice);
+  function record(words){
+    const key=recordingKey(words);
+    if(!key || jobs.has(role+"|"+key))return;
+    const text=words.trim().replace(/^[,. ]+/,"").replace(/\b(fbo|ifr|vfr|atc)\b/ig,m=>m.toUpperCase().split("").join(" ")).replace(/\balfa\b/ig,"Alpha");
+    if(!text || /[0-9]/.test(text))throw Error("Unexpanded digits in "+text);
+    const seed=17;
+    const id="tc"+createHash("sha256").update([voice,text,seed].join("|")).digest("hex").slice(0,14);
+    jobs.set(role+"|"+key,{id,voice,role,key,text,seed});
+  }
+  for(const line of lines)if(line.role==="tower" && line.airportId===airportId){
+    const text=spokenRadio(line.text,"tower");
+    record(text);
+    if(own.test(text))record(text.replace(own,""));
+  }
+  for(const tail of RANDOM_TAILS){
+    const cs=buildCallsign(tail);
+    for(const words of [cs.fullTts,cs.abbrevTts])record(words+",");
+  }
+  for(const word of [...DIGITS_TTS,...Object.values(PHONETIC),...AIRCRAFT_TYPES.map(t=>t.id)])record(word+",");
+}
+console.log(JSON.stringify([...jobs.values()]));

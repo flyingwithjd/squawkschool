@@ -34,17 +34,49 @@ try {
       return start.apply(this,args);
     };
   });
+  const stations=[
+    ["KSQM","Liberty · Jamie","turn right base now, Runway three two, cleared to land."],
+    ["KSQR","Regional · Jeffrey","Runway two eight right, cleared to land."],
+    ["KSQI","International · Nick","Runway two two right, cleared to land."]
+  ];
+  // An old recording catalog can coexist with a new selector in a cached tab.
+  // Neither Marius nor device speech should impersonate a tower preview.
+  const catalog=/\/radio\/data\/recordings\.js(?:\?.*)?$/;
+  const old=Object.fromEntries(Object.entries(recordings).filter(([name])=>!name.startsWith("tower-")));
+  await p.route(catalog,r=>r.fulfill({contentType:"text/javascript",body:"export const recordings="+JSON.stringify(old)}));
   await p.goto(base);
   await p.click("#audio-open");
-  const total=2; // The Tower preview should stay on Marius across replays.
-  for(let i=0;i<total;i++){
+  for(const [id,name] of stations){
+    await p.selectOption("#controller-name",id);
+    await p.click("#natural-test");
+    await p.waitForSelector("#natural-test:not([data-playing])");
+    assert.ok((await p.innerText("#tower-preview-status")).includes(name.split(" · ")[1]));
+  }
+  assert.deepEqual(clips,[]);
+  assert.deepEqual(await p.evaluate(()=>[window.started,window.spoken]),[0,[]]);
+  await p.unroute(catalog);
+  await p.reload();
+  await p.click("#audio-open");
+  const unavailable="**/radio/audio/takes/*.mp3";
+  await p.route(unavailable,r=>r.abort());
+  await p.selectOption("#controller-name","KSQM");
+  await p.click("#natural-test");
+  await p.waitForSelector("#natural-test:not([data-playing])");
+  assert.match(await p.innerText("#tower-preview-status"),/Jamie/);
+  assert.ok(clips.length && clips.every(url=>url.includes("/takes/")));
+  assert.deepEqual(await p.evaluate(()=>[window.started,window.spoken]),[0,[]]);
+  await p.unroute(unavailable);
+  let total=0;
+  for(const [id,name,line] of [...stations,stations[0]]){
+    await p.selectOption("#controller-name",id);
+    assert.equal(await p.innerText("#controller-name option:checked"),name);
     clips.length=0;
     await p.click("#natural-test");
-    await p.waitForFunction(n=>window.started===n,i+1);
-    assert.equal(await p.innerText("#controller-name"),"Tower · Marius");
-    const call=expected("Skyhawk eight three one Foxtrot Whiskey, turn right base now, Runway three two, cleared to land.","tower","tower");
-    assert.ok(call?.some(id=>id.startsWith("takes/mt")));
-    assert.ok(call.every(id=>clips.some(u=>u.endsWith("/"+id+".mp3"))));
+    await p.waitForFunction(n=>window.started===n,++total);
+    assert.doesNotMatch(await p.innerText("#tower-preview-status"),/refresh/);
+    const call=expected("Skyhawk eight three one Foxtrot Whiskey, "+line,"tower-"+id.toLowerCase(),"tower");
+    assert.ok(call?.length);
+    assert.deepEqual(clips.map(s=>s.split("/audio/").at(-1)).sort(),call.map(id=>id+".mp3").sort());
     await p.click("#natural-test");
   }
   assert.equal(await p.locator("#natural").count(),0);
@@ -89,12 +121,12 @@ try {
   await p.click("[data-situation=radio-base]");
   await p.waitForSelector("#fs-exit");
   const {tower}=await p.evaluate(()=>window.__rd.state.controllers);
-  assert.equal(tower,"marius");
+  assert.equal(tower,"Jeffrey");
   await p.waitForFunction(()=>window.started===1);
   const assertTower=()=>{
     assert.ok(clips.length);
-    const prefix=tower==="marius"?"m":"c1-"+tower+"-m";
-    assert.ok(clips.every(url=>url.split("/").at(-1).startsWith(prefix)),clips.join(", "));
+    const regional=new Set(Object.values(JSON.parse(readFileSync(new URL("../radio/audio/"+recordings["tower-ksqr"]+".json",import.meta.url)))));
+    assert.ok(clips.every(url=>regional.has(url.split("/audio/").at(-1).slice(0,-4))),clips.join(", "));
   };
   assertTower();
   const first=[...clips].sort();

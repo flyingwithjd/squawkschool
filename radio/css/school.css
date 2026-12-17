@@ -204,7 +204,7 @@
 }
 .fs-field-name{color:var(--ink2);letter-spacing:.05em}
 .fs-status>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fs-status #fs-skip-preview,.fs-status #fs-clock{flex:none}
+.fs-status #fs-clock{flex:none}
 @media(max-width:380px){.fs-status{font-size:11px}}
 
 /* Keep the full five-runway diagram usable at phone size. */

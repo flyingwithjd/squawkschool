@@ -32,7 +32,7 @@ try {
   await p.waitForSelector("#fs-type-in");
   assert.equal(await p.locator("#fs-listen-next").count(),0);
   async function centered(text) {
-    const label=p.locator(".fs-controls > span").filter({hasText:text});
+    const label=p.locator(".fs-action-bar button").filter({hasText:text});
     const offset=await label.evaluate(el=>{
       const range=document.createRange();
       range.selectNodeContents(el);
@@ -44,7 +44,8 @@ try {
   await send("cleared to land Runway 22 right Skyhawk 576 Yankee");
   await p.waitForFunction(()=>window.__rd.state.attempts.at(-1)?.passed===false);
   assert.equal(await p.evaluate(()=>window.__rd.state.nodeId),"final_2mi");
-  // The clearance can play while the visual is still on final.
+  // Tower issues the clearance at one mile. The next readback must wait for both
+  // the descent and the end of the transmission, even when the pilot skips.
   await p.evaluate(()=>{speechSynthesis.speak=u=>{
     u.onstart?.();
     if(/cleared to land/i.test(u.text))window.tower=u;
@@ -56,18 +57,19 @@ try {
     const {scene,state}=window.__rd;
     return [state.lastAtc.text,scene.getState().y,!!scene.getSpeakerFocus()];
   });
-  assert.match(during[0],/cleared to land/i);
+  assert.match(during[0],/continue/i);
   assert.ok(during[1]>350/22 && during[1]<650/22);
   assert.equal(during[2],false);
+  assert.equal(await p.locator("#fs-ptt-btn,#fs-type-in").count(),0);
+  await p.click(".fs-action-bar #fs-skip-anim");
   await p.waitForFunction(()=>window.tower);
-  await centered("Listen to Tower");
+  assert.equal(await p.evaluate(()=>window.__rd.state.nodeId),"final_28r");
+  assert.equal(await p.evaluate(()=>window.__rd.scene.getState().moving),false);
+  assert.equal(await p.locator("#fs-ptt-btn,#fs-type-in,#fs-skip-anim").count(),0);
+  await centered("Skip audio");
   await p.evaluate(()=>window.tower.onend());
   await p.waitForFunction(()=>window.__rd.step.id==="continue-2");
-  assert.equal(await p.evaluate(()=>window.__rd.state.nodeId),"final_28r");
-  assert.ok(await p.evaluate(()=>window.__rd.scene.getState().moving));
-  await p.fill("#fs-type-in","cleared to land");
-  await p.click("#fs-skip-preview");
-  assert.equal(await p.inputValue("#fs-type-in"),"cleared to land");
+  assert.equal(await p.inputValue("#fs-type-in"),"");
   assert.match(await telemetry(),/1.0 NM · FINAL.*350 FT/);
   assert.match(await p.evaluate(()=>window.__rd.state.lastAtc.text),/cleared to land/i);
   assert.equal(await p.evaluate(()=>!!window.__rd.scene.getSpeakerFocus()),false);

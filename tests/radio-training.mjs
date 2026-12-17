@@ -50,10 +50,15 @@ try {
     await click("#fs-type-form button");
     assert.equal(await p.evaluate(()=>window.__rd.state.attempts.length),1);
     await click("#fs-continue-btn");
+    await p.waitForSelector(".fs-action-bar #fs-skip-anim");
     await click("#fs-exit");
     assert.match(await p.innerText("#launch"),/Resume/);
     await click("#launch");
+    await p.waitForSelector(".fs-action-bar #fs-skip-anim");
     assert.equal(await p.evaluate(()=>window.__rd.state.stepIdx),1);
+    await click(".fs-action-bar #fs-skip-anim");
+    await p.waitForSelector(".fs-action-bar [data-inmode=type]");
+    assert.equal(await p.evaluate(()=>window.__rd.step.id),"pf-base");
     await click("#fs-exit");
     await click("[data-tab='4']");
     await click("#single-list summary");

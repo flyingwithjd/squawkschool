@@ -1,7 +1,7 @@
 // Runway 30 and right traffic are the reference frame for CTAF calls.
 // runwayPlan mirrors the pattern at Butler County and rotates the spoken
 // runway, radio messages and grading criteria together for all four fields.
-import {bonanza,cherokee,trafficAt} from "./traffic.js?v=4479f7a4b6";
+import {bonanza,cherokee,trafficAt} from "./traffic.js?v=c7d91a56b8";
 
 const keyword=(label,...any)=>({label,any,critical:true});
 const runway={runway:"28R",runwayCritical:true};
@@ -74,8 +74,8 @@ function county(cs) {
     move("final-turn","Check the approach path and the runway again.","Turn final",["final_30"]),
     announce(cs,"second-final","Announce final and your plan to stop.",
       "final Runway 30, full stop",{keywords:[keyword("Final","final"),fullStop]}),
-    move("leave-runway","After landing, when can you report clear of the runway?",
-      "After the tail passes the hold line",["short_fin","rwy_30_td","rwy_30_mid","rwy_30_ex","clear_mid"],
+    move("leave-runway","Wait until the whole airplane is past the hold line before reporting clear.",
+      "Land and clear the hold line on Alfa",["short_fin","rwy_30_td","rwy_30_mid","rwy_30_ex","clear_mid"],
       "As the nose turns onto the taxiway","Wait until the entire aircraft is beyond the runway holding position marking."),
     announce(cs,"clear","You’re fully off on Alfa. Tell the next pilot the runway is clear.",
       "clear of Runway 30 on Alfa",{keywords:[keyword("Clear of the runway","clear","vacated")]})
@@ -144,10 +144,11 @@ function liberty(cs) {
       {...runway,keywords:[keyword("Takeoff clearance","cleared for takeoff"),rightTraffic,keyword("Report midfield","midfield")],forbid:["not reporting","report base","report final"]}),
     move("fly-lap","The runway and approach are clear. Fly the approved pattern to the first reporting point.",
       "Take off and join right downwind",["rwy_28r_lu","rwy_28r_md","upwind_28r","crosswind","dw_mid"]),
-    call("midfield","Report midfield on right downwind. You want to land and stop this time.",
+    // The pilot initiates this position report on the established frequency.
+    {...call("midfield","You’re midfield on right downwind. Make the requested report for a full stop.",
       "midfield right downwind Runway 28 Right, full stop",{...runway,
         keywords:[keyword("Midfield","midfield"),keyword("Right downwind","right downwind"),fullStop],forbid:["cleared to land"]},
-      "can you make short approach?"),
+      "can you make short approach?"),kind:"transmit",pilotGoal:"Tower requested a position report. You plan a full stop."},
     call("decline","You’re too high for a stable short approach. Tell Tower you can’t accept it.",
       "unable short approach, request normal pattern",
       {declineShortApproach:true},"extend downwind, I will call your base."),
@@ -207,7 +208,7 @@ function regional(cs,w) {
 export const localFlights=[
   {id:"county-go-around",airportId:"KSQA",kind:"nontowered",badge:"Left traffic",level:"Runway conflict",
     title:"The runway is still occupied",duration:"3–5 min",
-    short:"Make the go-around decision, tell nearby pilots and fly another circuit to a full stop.",
+    short:"Announce a go-around, rejoin the pattern and make your calls through a full stop.",
     skills:["Go-around","Pattern calls","Runway exit"],build:county},
   {id:"twin-departure-gap",airportId:"KSQT",kind:"nontowered",badge:"Right traffic",level:"Departure timing",
     title:"A gap after the arrival",duration:"2–3 min",

@@ -21,7 +21,7 @@ try {
    const params=new URLSearchParams(location.search);
    const runway=Number(params.get("legacy"));
    const final=params.has("final");
-   const practice=tower||occupied||spacing||runway===2||runway===23||departure;
+   const practice=location.search.includes("radio-touch")||tower||occupied||spacing||runway===2||runway===23||departure;
    // The school now has fixed runways. Old checkpoints still open at Squawk
    // Field with their original heading and provide the clipped-name fixtures.
    const resume=runway?{
@@ -54,7 +54,7 @@ try {
  await say("quack field traffic skyhawk eight three one foxtrot whiskey right downwind three zero quackfield");
  assert.match(await p.innerText(".fs-fb"),/Excellent/);
  await p.click("#fs-continue-btn");
- await p.click(".fs-taxi-btn");
+ await p.click(".fs-action-bar #fs-skip-anim");
  const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem("sqs.radio.v1")));
  assert.ok(saved.resume.attempts.length);
  assert.ok(saved.resume.attempts.every(a=>!("text" in a || "original" in a || "clip" in a)));
@@ -132,8 +132,7 @@ try {
  // Fly the touch-and-go branch, where the reported crosswind call occurs.
  for(const text of ["right base runway two","final runway two touch and go","right cross runway two remaining the pattern"]){
    await p.click("#fs-continue-btn");
-   await p.click(".fs-taxi-btn");
-   if(await p.isVisible("#fs-skip-anim"))await p.click("#fs-skip-anim");
+   await p.click(".fs-action-bar #fs-skip-anim");
    await say("squawk field traffic skyhawk five seven six yankee "+text+" squawk field");
    assert.match(await p.innerText(".fs-fb"),/Excellent · 100%/,text);
  }
@@ -194,6 +193,7 @@ try {
  await openCall("radio-continue");
  await p.waitForSelector("#fs-ptt-btn");
  await say("continuing Runway 22 right Skyhawk 576 Yankee");
+ await p.click(".fs-action-bar #fs-skip-anim");
  await p.waitForFunction(()=>window.__rd.step.id==="continue-2");
  await say("clear DeLand Runway 22 right Skyhawk 576 Yankee");
  assert.match(await p.innerText(".fs-fb"),/Excellent/);
@@ -202,8 +202,26 @@ try {
  await openCall("radio-continue");
  await p.waitForSelector("#fs-ptt-btn");
  await say("continue Runway two to write Skyhawk 576 Yankee");
+ await p.click(".fs-action-bar #fs-skip-anim");
  await p.waitForFunction(()=>window.__rd.step.id==="continue-2");
  assert.equal(await p.evaluate(()=>window.__rd.state.attempts[0].score),100);
+ // Looking at a breakdown pauses automatic progression. On the next
+ // clean readback the full circuit plays, even though it ends where it began.
+ await openCall("radio-touch");
+ await p.waitForSelector("#fs-ptt-btn:enabled");
+ await say(await p.evaluate(()=>window.__rd.step.hint));
+ await p.click(".fs-checklist summary");
+ await p.waitForTimeout(2300);
+ assert.ok(await p.isVisible("#fs-continue-btn"));
+ await p.click("#fs-continue-btn");
+ await p.waitForFunction(()=>window.__rd.step.id==="touch-1");
+ await p.waitForSelector("#fs-ptt-btn:enabled");
+ const {hint,replyPath}=await p.evaluate(()=>window.__rd.step);
+ await say(hint);
+ await p.waitForSelector(".fs-action-bar #fs-skip-anim");
+ assert.deepEqual(await p.evaluate(()=>window.__rd.state.movePath),replyPath);
+ await p.click("#fs-skip-anim");
+ await p.waitForSelector(".rd-debrief");
  await openCall("sqf-busy-saturday");
  await p.waitForFunction(()=>window.lastVoice);
  assert.equal(await p.locator("#fs-listen-next,#fs-ptt-btn").count(),0);

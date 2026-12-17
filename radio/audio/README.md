@@ -2,7 +2,7 @@
 
 ## Full transmissions
 
-The local trainer uses a stable synthetic cast. Tower uses Marius and Ground uses Javert, both from Pocket TTS. Approach, Departure and traffic use Kyutai TTS with donated voice presets 3973, Greggy, Hannah, oldNerd2 and Allen respectively. See [voice credits](credits.txt). Check the separate permissions for legacy speakers before commercial distribution.
+The local trainer uses a stable synthetic cast. Tower uses Jamie (James preset) at Liberty Municipal, Jeffrey at Squawk Regional and Nick at Squawk International. Ground uses Javert from Pocket TTS. Approach, Departure and traffic use Kyutai TTS with donated voice presets 3973, Greggy, Hannah, oldNerd2 and Allen respectively. See [voice credits](credits.txt). Check the separate permissions for legacy speakers before commercial distribution.
 
 The browser fetches one small index per active role, then requests the matching MP3. An exact transmission wins. With a different student ID the trainer can join an address to a whole instruction in the same voice. Student examples can have the callsign in the middle or at the end. Weather uses four AWOS or five ATIS sections because the observation changes on each flight. Only complete matches play. A missing index, unavailable clip or uncatalogued sentence falls back to the original recordings, then to device speech. The microphone and recognition model are independent of this library.
 
@@ -19,7 +19,7 @@ for voice in pilot af_bella am_eric am_onyx atis awos; do
 done
 ```
 
-Use the separate offline Kyutai MLX rendering kit for the five other voices. Place its MP3s in the same scratch directory by job ID. The packager refuses to publish an incomplete index. It reduces long pauses, adjusts outlier speaking rates and peaks, hashes the final MP3 bytes and writes the per-role indexes plus the module in radio/data. Keep the job file, model revisions and raw renders outside the site. Rerenders reuse existing scratch files. Use a fresh directory if changing a model or recipe.
+Use the separate offline Kyutai MLX rendering kit for the five non-Tower voices. Place its MP3s in the same scratch directory by job ID. The packager refuses to publish an incomplete index. It reduces long pauses, adjusts outlier speaking rates and peaks, hashes the final MP3 bytes and writes the per-role indexes plus the module in radio/data. Keep the job file, model revisions and raw renders outside the site. Rerenders reuse existing scratch files. Use a fresh directory if changing a model or recipe.
 
 ```sh
 python3 tools/verify-radio-recordings.py "$WORK/jobs.json" "$WORK/takes"
@@ -29,6 +29,21 @@ node tests/radio-recording-fallback.mjs
 node tests/radio-natural.mjs
 node tests/radio-playback.mjs
 ```
+
+## Airport Tower voices
+
+Generate airport-specific scripts with `node tools/radio-towers.mjs > "$WORK/towers.json"`. Use the same offline Kyutai TTS 1.6B 8-bit MLX kit with the matching Unmute presets. Render each full call, its instruction without the address and the callsign inventory specified by the script. Use isolated words with guard phrases for single digits and phonetics, removing the guards before encoding. Review numbers, callsigns and instructions after trimming. Keep the final MP3s named by job ID in `$WORK/tower-takes`.
+
+After packaging the general library above, merge the three airport banks and run the tests again.
+
+```sh
+python3 tools/package-radio-recordings.py "$WORK/towers.json" "$WORK/tower-takes" --merge
+node tests/radio-recordings.mjs
+node tests/radio-recording-fallback.mjs
+node tests/radio-natural.mjs
+```
+
+Each flight, airport preview and Tower drill uses the assigned station. A custom ID uses the same station for its address and instruction. If a file is unavailable, the trainer can fall back to a complete legacy transmission.
 
 ## Original phrase pack and weather
 
@@ -62,7 +77,7 @@ node tests/radio-controllers.mjs
 
 Pilot voices, other traffic and backup recordings were generated locally with [Kokoro-82M v1.0](https://huggingface.co/hexgrad/Kokoro-82M) using kokoro-onnx. Students can choose Heart (af_heart), Eric (am_eric), Bella (af_bella) or Onyx (am_onyx) for their examples and accepted typed transmissions. No audio from students or instructional videos is included. The trainer streams only the pieces it needs. The model weights are not shipped.
 
-Listening drills use the same Tower voice. The 49 listening questions and the standby cue also have fixed recordings for narration, traffic and fallback. The other files are reusable phrases, keyed by speaker and spoken words. Edit the inventory in tools/radio-phrases.mjs. With Node, Python, kokoro-onnx, numpy, FFmpeg and a local model directory containing model.onnx and voices.bin, run from the repository root
+Tower calls in listening drills use the matching airport. Standalone phrases can still use Marius. The 49 listening questions and the standby cue also have fixed recordings for narration, traffic and fallback. The other files are reusable phrases, keyed by speaker and spoken words. Edit the inventory in tools/radio-phrases.mjs. With Node, Python, kokoro-onnx, numpy, FFmpeg and a local model directory containing model.onnx and voices.bin, run from the repository root
 
 ```sh
 node tools/radio-phrases.mjs > /tmp/voice-jobs.json

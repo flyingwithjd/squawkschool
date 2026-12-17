@@ -1,5 +1,5 @@
 import * as THREE from "../vendor/three/build/three.module.js";
-import {pathTools,paceFlight} from "../radio/js/motion.js";
+import {coursePlan,pathTools,paceFlight} from "../radio/js/motion.js";
 import {pavement} from "../radio/js/pavement.js";
 import {createAirport} from "../radio/data/airports.js";
 import assert from "node:assert/strict";
@@ -65,6 +65,20 @@ for(let n=1;n<=36;n++){
     ["base_28r final_28r",90],["upwind_28r crosswind dw_mid",180],
     ["outside dw_entry dw_mid",-195]
   ])sample("KSQR",n,path,turn);
+}
+// Stop for "report base" just after rolling wings level. Check the flown
+// tangent points on either side of the radio pause, including left traffic.
+for(const id of ["KSQA","KSQT","KSQF","KSQM","KSQR","KSQI"]){
+  const {nodes,type}=createAirport(id);
+  const [downwind,base,final]=type==="nontowered"
+    ? [nodes.dw_30_ext,nodes.base_30,nodes.final_30]
+    : [nodes.dw_ext,nodes.base_28r,nodes.final_28r];
+  const rollout=coursePlan([downwind,base]).findLast(p=>p.arc);
+  const bankIn=coursePlan([base,final]).find(p=>p.arc);
+  const distance=p=>Math.hypot(base.x-p.x,base.z-p.z);
+  const flown=distance(rollout),remaining=distance(bankIn);
+  assert.ok(flown>1 && flown/(flown+remaining)<.15,id+" should report at the start of straight base");
+  assert.ok(downwind.y>base.y && base.y>final.y,id+" should descend through base");
 }
 // Approach distance is measured to the active threshold, including after
 // runway rotation. At every sample the aircraft must be aligned and descending.

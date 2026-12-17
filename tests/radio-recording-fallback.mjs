@@ -32,6 +32,9 @@ try{
   assert.match(requested.shift(),/^takes\/tower-.*\.json$/);
   assert.deepEqual(requested.splice(0),backup);
 
+  await prepareTransmission(context,{...call,controllerVoice:"James"},abort.signal);
+  assert.match(requested.shift(),/^takes\/tower-ksqm-.*\.json$/);
+  assert.deepEqual(requested.splice(0),backup);
   failIndex=false;
   failAudio=true;
   await prepareTransmission(context,call,abort.signal);

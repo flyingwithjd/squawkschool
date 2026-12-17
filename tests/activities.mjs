@@ -30,18 +30,31 @@ await diagramTest(async({p,press})=>{
   await follow("Landing Challenge","landing/");
   await p.locator("#courses").waitFor();
   async function checkHeader(picking){
-    assert.ok(await p.locator("#landing-home").evaluate(el=>{
-      const rect=el.getBoundingClientRect();
-      return Math.abs(rect.left+rect.width/2-document.documentElement.clientWidth/2)<1;
-    }),"Landing Challenge should stay centered");
-    assert.equal(await p.locator(".modes").isVisible(),picking);
-    for(const id of ["control","speed","height","fly","view"]){
+    const brand=p.getByRole("link",{name:"Squawk School home"});
+    assert.ok(await brand.isVisible());
+    assert.equal(await brand.getAttribute("href"),"/#/");
+    for(const id of ["activities","nav","course-title"]){
+      assert.equal(await p.locator("#"+id).isVisible(),picking,id);
+    }
+    assert.equal(await p.locator(".modes,[data-choice],#shuffle").count(),0);
+    for(const id of ["sound","guide"]){
+      assert.ok(await p.locator((picking?".course-heading":"#top")+" #"+id).isVisible(),id);
+    }
+    for(const id of ["landing-home","control","speed","height","fly","view"]){
       assert.equal(await p.locator("#"+id).isVisible(),!picking,id);
     }
   }
   await checkHeader(true);
   await p.keyboard.press("Space");
   assert.ok(await p.locator("#courses").isVisible());
+  await activities();
+  assert.equal(await menu.locator('a[aria-current=page] strong').innerText(),"Landing Challenge");
+  await p.keyboard.press("Escape");
+  await menu.waitFor({state:"hidden"});
+  await press(p.locator("#guide"));
+  await p.locator("#overlay[data-page=help]").waitFor();
+  assert.doesNotMatch(await p.locator("#content").innerText(),/\b(modes|daily)\b/i);
+  await press(p.locator("#dismiss"));
   assert.deepEqual(await p.locator(".course-info strong").allTextContents(),
     ["Valley","High Mesa","Pine Hollow","The Notch"]);
   assert.deepEqual(await p.locator(".difficulty").allTextContents(),
@@ -61,10 +74,22 @@ await diagramTest(async({p,press})=>{
   assert.equal(await p.locator("#phase").textContent(),"Pine Hollow");
   await press(p.locator("#fly"));
   assert.equal(await p.locator(".sim").getAttribute("data-mode"),"fly");
+  async function checkFlightActions(){
+    assert.ok(await p.getByRole("button",{name:"Restart",exact:true}).isVisible());
+    assert.ok(await p.evaluate(()=>{
+      const [logo,back,pause,restart]=[".brand","#landing-home",".rail #pause",".rail #restart"]
+        .map(s=>document.querySelector(s).getBoundingClientRect());
+      return logo.right<=back.left && back.height>=44 && Math.abs(logo.y-back.y)<1 &&
+        back.bottom<pause.top && restart.right<=pause.left && pause.right<=innerWidth &&
+        Math.abs(restart.y-pause.y)<1 && restart.height>=44 && restart.bottom<=innerHeight;
+    }),"Courses stays beside the logo, Restart stays beside Pause");
+  }
+  await checkFlightActions();
   await press(p.locator("#restart"));
   await p.locator(".sim[data-mode=ready] #control").waitFor();
   await press(p.locator("#watch"));
   await p.locator(".sim[data-mode=demo] #view").waitFor();
+  await checkFlightActions();
   await press(p.locator("#restart"));
   await p.locator(".sim[data-mode=ready] #view").waitFor();
   assert.ok(await p.locator("#courses").isHidden());
@@ -90,7 +115,7 @@ await diagramTest(async({p,press})=>{
   await p.locator(".sim[data-mode=ready] #view").waitFor();
   assert.ok(await p.locator("#courses").isHidden());
   assert.equal(await p.locator("#phase").textContent(),"Pine Hollow");
-  await press(p.getByRole("button",{name:"Landing Challenge",exact:true}));
+  await press(p.getByRole("button",{name:"Back to courses"}));
   await p.locator("#courses").waitFor();
   await checkHeader(true);
   await press(p.getByRole("link",{name:/The Notch/}));

@@ -1,4 +1,4 @@
-import {decodeRadioIntents} from "./radio-intent.js?v=4479f7a4b6";
+import {decodeRadioIntents} from "./radio-intent.js?v=c7d91a56b8";
 
 // Shared speech vocabulary. Choose by airport environment, never by the answer
 // key. Each row is a spoken phrase followed by its common dictation variants.
@@ -205,6 +205,11 @@ export function repairPilotSpeech(text,airborneCTAF){
   text=text.replace(/^\s*enter\s+(?=international (?:ground|tower|approach|departure)\b)/i,"")
     .replace(/\b(remain(?:ing)?|stay(?:ing)?) out outside\b/gi,"$1 outside")
     .replace(/\bcleared (?:to into|in to) (?=(?:the )?(?:class )?(?:bravo|charlie)\b)/gi,"cleared into ");
+  // P8 can emit both "ten" and its trailing digit in a position report.
+  // Require the unit and bearing. Leave digit strings like "one zero zero"
+  // and other numeric fields alone, regardless of the expected distance.
+  text=text.replace(/\b(ten)\s+zero(?=\s+(?:nautical\s+)?miles?\s+(?:(?:out|off)\s+)?(?:(?:to the|to your|to|due|directly)\s+)?(?:north|south|(?:north|south)?(?:east|west))\b)/gi,
+    (match,ten,offset,input)=>/\b(?:hundred|point|decimal|runway|heading|frequency|squawk)\s+$/i.test(input.slice(0,offset)) ? match : ten);
   text=repairManeuverLinks(text);
   if(airborneCTAF===false || /\b(?:ground|tower|taxi\w*|hold|holding|short|ramp|parking|via|cleared|crossing runway)\b/i.test(text))return text;
   if(airborneCTAF==null && !/\b(?:field|butler county|twin star) traffic\b/i.test(text))return text;

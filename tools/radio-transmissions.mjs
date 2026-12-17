@@ -6,6 +6,7 @@ import {pickAmbientChatter,secondLeg} from "../radio/data/missions.js";
 import {runwayPlan} from "../radio/data/runways.js";
 import {visitors} from "../radio/data/traffic.js";
 import {buildCallsign} from "../radio/js/callsign.js";
+import {towerStations} from "../radio/js/controller-voices.js";
 import {identificationRound,questions} from "../radio/js/drills.js";
 import {altitudeWords,spokenExample,spokenPilotCall} from "../radio/js/phraseology.js";
 
@@ -25,11 +26,13 @@ function encounters() {
   return flights;
 }
 
-export function transmissions() {
+export function transmissions({byAirport=false}={}) {
+  let airportId;
   const cs=buildCallsign("N172SP","Skyhawk");
   const lines=new Map();
   function add(role,text){
-    lines.set(role+"\n"+text,{text,role});
+    if(byAirport) lines.set(airportId+"\n"+role+"\n"+text,{text,role,airportId});
+    else lines.set(role+"\n"+text,{text,role});
   }
   function broadcast(msg){
     if(!msg)return;
@@ -40,6 +43,7 @@ export function transmissions() {
     add("pilot",spokenPilotCall(hint,cs));
   }
   function collect(meta){
+    airportId=meta.airportId;
     const id=meta.airportId,selection={crosswindBank:meta.crosswindBank};
     const plan=runwayPlan(id,selection),airport=createAirport(id,selection);
     const weather=randomWeather(id,airport);
@@ -82,6 +86,7 @@ export function transmissions() {
     for(const meta of [...course,secondLeg,...practiceCases,...encounters()])collect(meta);
     // Exclude each previous actor to walk every eligible background call.
     for(const id of new Set(course.map(m=>m.airportId))){
+      airportId=id;
       const plan=runwayPlan(id);
       for(const channel of ["tower","ground","ctaf"]){
         const excluded=[cs.displayFull];
@@ -95,11 +100,16 @@ export function transmissions() {
     }
     // Match drills.js. Random three-character codes use the phonetic bank.
     for(const q of [...questions,...identificationRound(cs)]){
+      airportId=q.towerId;
       const traffic=q.group===1 || q.group===6 || /^[^,]+ traffic,/i.test(q.text);
       add(traffic?"traffic1":"tower",q.text);
     }
+    airportId=undefined;
     add("pilot","Twin Star traffic, "+cs.fullTts+", right downwind runway three zero, Twin Star.");
-    add("tower",cs.fullTts+", turn right base now, Runway three two, cleared to land.");
+    for(const [id,station] of Object.entries(towerStations)){
+      airportId=id;
+      add("tower",cs.fullTts+", "+station.preview);
+    }
     return [...lines.values()];
   } finally {
     Math.random=original;

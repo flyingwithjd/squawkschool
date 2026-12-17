@@ -1,7 +1,6 @@
-import { whenUnlocked } from '../js/gate.js?v=f4b4ce1520'
+import { whenUnlocked } from '../js/gate.js?v=c7d91a56b8'
 
 whenUnlocked(() => {
-  document.getElementById('gate-style').remove()
   const {initial, advance, grade, demo, clamp, KNOT, dt, path} = Landing
   const $ = id => document.getElementById(id)
   const sim = document.querySelector('.sim'), scene = airport($('view'))
@@ -48,28 +47,13 @@ whenUnlocked(() => {
   let f = initial(), mode = 'ready', dialog = '', previousFocus, lastCue
   let history = [], best = null, previousTime, carry = 0, frame, drag
   let sound, assisted = false
-  let game='practice', level=1, challenge, attempt=0, disposeReplay
+  let disposeReplay
   let storage
   try { storage=localStorage } catch { /* Keep scores in memory. */ }
   const log=flightLog(storage)
-  const choices=[...document.querySelectorAll('[data-choice]')]
-  function nextField(){
-    let env, seed=Math.floor(Math.random()*4294967296)
-    do {
-      env=Landing.scenario('challenge',seed++,level)
-    } while(challenge?.name===env.name)
-    challenge=env
-  }
-  function choose(next) {
-    game=next
-    picking=game==='practice'
-    if(game==='challenge' && !challenge)nextField()
-    reset()
-  }
   function showCourse(id){
     const previous=course
     course=id
-    game='practice'
     picking=!course
     reset()
     const focus=course?$('fly'):courses.querySelector('[data-field="'+previous+'"]')
@@ -80,33 +64,26 @@ whenUnlocked(() => {
     if(id!==course)showCourse(id)
   })
   $('landing-home').onclick=()=>{
-    if(!course)return choose('practice')
+    if(!course)return
     if(window.history.state?.fromPicker)return window.history.back()
     window.history.replaceState(null,'',hub)
     showCourse(null)
   }
-  for(const b of choices)b.onclick=()=>choose(b.dataset.choice)
-  $('shuffle').onclick=()=>{ nextField(); reset() }
-  const dailyBest=n=>n?'Daily best · '+Landing.scoreLetter(n)+' · '+n+' / 1,000':'Daily best · 0 / 1,000'
   function setControls(){
-    document.body.dataset.game=game
-    document.body.toggleAttribute('data-active',mode!=='ready')
-    for(const b of choices) {
-      b.setAttribute('aria-pressed',String(b.dataset.choice===game))
-      b.disabled=mode!=='ready'
+    document.body.toggleAttribute('data-picking',picking)
+    const tools=$(picking?'course-tools':'flight-tools')
+    if($('sim-tools').parentElement!==tools){
+      tools.append($('sim-tools'))
+      window.scrollTo(0,0)
     }
-    $('shuffle').hidden=game!=='challenge' || mode!=='ready'
+    $('flight-context').textContent=picking?'':f.env.name+' · '+f.env.label
     courses.hidden=!picking
     sim.toggleAttribute('data-picking',picking)
     for(const area of sim.querySelectorAll('.window,.panel,.rail'))area.hidden=picking
     $('restart').hidden=mode==='ready'
-    markerButton.hidden=picking || game!=='practice' || !!f.env.night
-    const daily=game==='daily'?log.read(f.env.day):null
-    control.inert=mode==='ready' && daily?.used===3
-    $('launch').textContent=daily?(daily.used===3?'Back to practice':'Start attempt '+(daily.used+1)):'Start approach'
+    markerButton.hidden=picking || !!f.env.night
     const nightBest=f.env.night && log.nightBest()
-    $('best').textContent=daily?dailyBest(daily.best):
-      nightBest?'★ The Notch · '+Landing.scoreLetter(nightBest)+' · '+nightBest+' / 1,000':
+    $('best').textContent=nightBest?'★ The Notch · '+Landing.scoreLetter(nightBest)+' · '+nightBest+' / 1,000':
       best?'Session best · '+best.letter+' · '+best.score+' / 1,000':''
   }
   const markerButton = $('markers')
@@ -118,11 +95,11 @@ whenUnlocked(() => {
     markerButton.title=(markers?'Hide':'Show')+' runway markers (M)'
   }
   function toggleMarkers() {
-    if(game!=='practice' || f.env.night)return
+    if(picking || f.env.night)return
     markers=!markers
     showMarkerState()
     try { localStorage.setItem(markerKey,markers?'on':'off') } catch { /* Keep this session's choice. */ }
-    scene(f,markers && game==='practice')
+    scene(f,markers)
   }
   markerButton.onclick=toggleMarkers
   showMarkerState()
@@ -194,17 +171,6 @@ whenUnlocked(() => {
       const side=brush.side<0?'Left':'Right'
       const part=brush.part==='wing'?side+' wing':brush.part==='tail'?'Tail':'Airframe'
       return cue('Brush',part+' caught branches.','Correct the pull and level the wings.','Branch contact')
-    }
-    if(game!=='practice'){
-      const e=f.env, daily=game==='daily', ready=mode==='ready'
-      const used=daily && ready?log.read(e.day).used:attempt
-      const label=daily?'Daily · '+(ready?3-used+' left':used+' / 3'):'Challenge · Level '+e.level
-      const slope=e.slope?(e.slope<0?'Downhill ':'Uphill ')+Math.abs(e.slope*100).toFixed(1)+'%':'Level'
-      const field=e.name+' · '+e.width+' ft wide · '+slope
-      const load=e.weight.toLocaleString('en-US')+' lb · '+(e.head?e.head+' kt headwind':'No headwind')
-      if(ready && daily && used===3) return cue('Daily complete', dailyBest(log.read(e.day).best), 'A new field and three more attempts at 00:00 UTC.')
-      const alert=f.stalled?'Stall':f.warning?'Stall warning':''
-      return cue(label,field,load+(ready?(daily?' · Starting uses one attempt.':' · Earn a C to advance.'):''),alert)
     }
     const drift = f.x + 4*Landing.groundVelocity(f).x
     if(mode==='ready') {
@@ -349,13 +315,14 @@ whenUnlocked(() => {
     syncSound()
   }
   function clearInput() {
+    if(drag && control.hasPointerCapture(drag.id))control.releasePointerCapture(drag.id)
     stick.turn=stick.pull=0
     drag=null
     control.classList.remove('active')
   }
   function render() {
     if(picking)return
-    scene(f,markers && game==='practice');instruments();coach()
+    scene(f,markers);instruments();coach()
   }
   function run(time) {
     if(!active()) return
@@ -373,19 +340,12 @@ whenUnlocked(() => {
   }
   function launch() {
     if(picking || dialog || mode!=='ready')return
-    if(game==='daily'){
-      if(f.env.day!==Landing.daily().day)return reset()
-      if(log.read(f.env.day).used===3)return choose('practice')
-      attempt=log.begin(f.env.day)
-      if(!attempt)return reset()
-    }
     // Only a fresh approach can trigger a strike. Resumes and demo takeovers skip this.
     if(f.env.storm)f.directStrike=Landing.directStrike(f.env.storm)
     start('fly')
   }
   function start(kind) {
     if(picking && kind!=='ready')return
-    if(kind==='demo' && game!=='practice')return
     if(mode==='demo' && kind==='fly') assisted=true
     mode=kind;sim.dataset.mode=kind
     $('take').hidden=false
@@ -393,7 +353,7 @@ whenUnlocked(() => {
     cancelAnimationFrame(frame)
     if(kind==='ready') {
       assisted=false
-      const env=game==='daily'?Landing.daily():game==='challenge'?challenge:Landing.practice(course || 'easy')
+      const env=Landing.practice(course || 'easy')
       document.title=course?env.name+' · '+env.label+' · Landing Challenge':'Landing Challenge · Cessna 172S'
       f=initial('final',env)
       history=[]
@@ -428,7 +388,7 @@ whenUnlocked(() => {
     $('overlay').hidden=false
     document.querySelector('.sheet').scrollTop=0
     $('title').focus({preventScroll:true})
-    for (const area of document.querySelectorAll('header nav,#courses,.window,.panel,.rail'))area.inert=true
+    for (const area of document.querySelectorAll('#sim-tools,#courses,.window,.panel,.rail'))area.inert=true
   }
   function close() {
     if(disposeReplay){
@@ -445,7 +405,7 @@ whenUnlocked(() => {
     }
     dialog=''
     $('overlay').hidden=true
-    for (const area of document.querySelectorAll('header nav,#courses,.window,.panel,.rail'))area.inert=false
+    for (const area of document.querySelectorAll('#sim-tools,#courses,.window,.panel,.rail'))area.inert=false
     if(previousFocus && previousFocus!==document.body)previousFocus.focus({preventScroll:true})
     previousFocus=null
   }
@@ -460,9 +420,8 @@ whenUnlocked(() => {
   }
   function pause() {
     if(!active())return
-    sheet('pause',f.env.name,'Paused',game==='daily'?
-      '<p>Resume attempt '+attempt+' of 3. Restarting ends this attempt.</p>':'<p>Resume this approach or reset to the starting position.</p>',
-      [['Restart',()=>reset()],['Resume',resume,true]])
+    sheet('pause',f.env.name,'Paused','<p>Resume this approach or reset to the starting position.</p>',
+      [['Restart',restart],['Resume',resume,true]])
   }
   function help() {
     sheet('help','Cessna 172S · Runway 27','How to fly',
@@ -473,14 +432,14 @@ whenUnlocked(() => {
       '<p><strong>Tree contact.</strong> Branches pull you toward the side that caught them. Keep flying and correct the drift. A trunk strike ends the run.</p>'+
       '<p><strong>Read the PAPI on paved runways.</strong> Look for four lights to the left of the runway on final. Two white and two red mean you’re on the glide path. More white means high. More red means low. The lights fade out of view as you pass the threshold and approach the flare.</p>'+
       '<p><strong>Runway width.</strong> Count the long white stripes at the threshold. A 100 ft runway has eight and a 150 ft runway has twelve. A narrow runway can make you feel higher than you are.</p>'+
-      '<p><strong>Practice markers.</strong> These are off at The Notch. The gold ticks show how far down the runway your current descent would take you before flaring. Use the centerline to judge drift. The ticks fade at idle and stay hidden above the cloud base at Pine Hollow. Tap the runway icon or press M to hide or show them.</p>'+
+      '<p><strong>Runway markers.</strong> These are off at The Notch. The gold ticks show how far down the runway your current descent would take you before flaring. Use the centerline to judge drift. The ticks fade at idle and stay hidden above the cloud base at Pine Hollow. Tap the runway icon or press M to hide or show them.</p>'+
       '<p><strong>Manage speed.</strong> The display shows indicated airspeed in knots (KIAS). Lowering the nose trades height for speed. Pulling too far can cause a climb, loss of speed and a stall. A stall depends on the angle of attack.</p>'+
       '<p><strong>Stall warning.</strong> Listen for the horn as the angle of attack increases. In a gradual slowdown it starts about 5–10 knots before the stall.</p>'+
       (audible?'<button id="listen"><svg aria-hidden="true"><use href="#audio"/></svg>Hear stall horn</button>':'')+
-      '<p><strong>3 &nbsp; Power and flare.</strong> Power eases back automatically below 56 ft and reaches idle at 20 ft over the runway. Look farther down the runway and use the edges to judge height. In Practice, look for the flare cue. Extra speed can make you float.</p>'+
+      '<p><strong>3 &nbsp; Power and flare.</strong> Power eases back automatically below 56 ft and reaches idle at 20 ft over the runway. Look farther down the runway and use the edges to judge height. Look for the flare cue. Extra speed can make you float.</p>'+
       '<p><strong>4 &nbsp; Touchdown.</strong> A hard arrival can put you back in the air. Use the yoke through rollout. Lower the nose gently and keep the wings under control. The hardest impact counts. Bounces lower your grade. Keep flying until all three wheels settle. Choose <strong>Try again</strong> to reset, then grab the yoke when you’re ready.</p>'+
-      '<p><strong>Modes.</strong> Choose a course in Practice. Each flight starts on final with wind and gusts. Challenge removes the cues. Earn a C or better to advance through five levels. Daily gives you three starts per UTC day on this browser. Restarting forfeits a run.</p>'+
-      '<p><strong>A+ in Practice</strong> &nbsp; Touch down '+(f.env.aim+50).toLocaleString('en-US')+'–'+(f.env.aim+400).toLocaleString('en-US')+' ft past the threshold at 44–51 KIAS and 40 ft/min or less. Stay within 4 ft of center with 6–9.5° nose up and heading within 0.65° of the runway. The game allows 1° of bank plus 0.2° per knot of crosswind when banking into the wind, up to 3° total. Stay close to the glide path and centerline before idle. Avoid stalls, ballooning and bounces. Keep drift below 1.2 ft/s at contact and nosewheel sink at or below 25 ft/min. During rollout, stay within 7 ft of center and below 3° of bank.</p>'+
+      '<p><strong>Start over.</strong> Select Restart or press R to reset the approach, even during rollout. Choose Courses to switch runways.</p>'+
+      '<p><strong>A+ landing</strong> &nbsp; Touch down '+(f.env.aim+50).toLocaleString('en-US')+'–'+(f.env.aim+400).toLocaleString('en-US')+' ft past the threshold at 44–51 KIAS and 40 ft/min or less. Stay within 4 ft of center with 6–9.5° nose up and heading within 0.65° of the runway. The game allows 1° of bank plus 0.2° per knot of crosswind when banking into the wind, up to 3° total. Stay close to the glide path and centerline before idle. Avoid stalls, ballooning and bounces. Keep drift below 1.2 ft/s at contact and nosewheel sink at or below 25 ft/min. During rollout, stay within 7 ft of center and below 3° of bank.</p>'+
       '<p class="fine">These are game targets. Speed targets vary with weight. Pitch reads about 2.5° with all three wheels on level pavement. This simplified simulator assists with rudder, power and braking. Height shows wheel clearance. Grades are for this experiment only. See the <a target="_blank" rel="noopener" href="https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/10_afh_ch9.pdf">FAA Airplane Flying Handbook, chapter 9</a>.</p>',
       mode==='ready'?[['Back',resume,true]]:[['Resume',resume,true]])
     if($('listen')) $('listen').onclick=()=>{
@@ -492,7 +451,7 @@ whenUnlocked(() => {
   function result() {
     const damage=LandingDamage.assess(f)
     const g=grade(f), c=Landing.hardestImpact(f), example=mode==='demo'
-    const points=Landing.score(f), daily=game==='daily', ranked=game==='challenge'
+    const points=Landing.score(f)
     const distance=v=>Math.round(v).toLocaleString('en-US')
     const wheel={left:'Left main',right:'Right main',nose:'Nosewheel'}
     let body=''
@@ -534,29 +493,15 @@ whenUnlocked(() => {
     }
     if(damage)body='<section id="crashReport" aria-label="Crash report">'+
       '<span class="damageLabel">'+damage.label+'</span><span>Peak cabin load <strong id="peakLoad">—</strong></span></section>'+body
-    if(!example && !assisted && !daily && points && (!best || points>best.score))best={letter:g.letter,score:points}
+    if(!example && !assisted && points && (!best || points>best.score))best={letter:g.letter,score:points}
     if(f.unstable && !f.reason && !f.bounces)body+='<p class="fine">Unstable final · Best possible grade B. Check path, speed and alignment before idle.</p>'
     if(f.hadStall)body+='<p class="fine">Stall recorded · Lowest airspeed '+distance(Landing.indicated(f.minSpeed/KNOT))+' KIAS</p>'
     body+='<p>'+(example?'Your turn. Stay centered and ease back gradually as the airplane settles.':g.text)+'</p>'
-    const pass=ranked && points>=500
-    if(pass)level=Math.min(5,level+1)
-    if(daily){
-      const high=log.finish(f.env.day,points)
-      body+='<p class="fine">'+dailyBest(high)+' · '+(3-log.read(f.env.day).used)+' attempts left</p>'
-    }else if(ranked){
-      body+='<p class="fine">'+(pass?(f.env.level===5?'Top level complete.':'Level '+level+' unlocked.'):'Earn a C or better to advance.')+'</p>'
-    }
-    const label=example?'Demo':assisted?'Assisted':daily?'Daily '+attempt+'/3':ranked?'Level '+f.env.level:f.env.name
-    const done=daily && log.read(f.env.day).used>=3
-    const again=done?'Practice':pass?'Next field':example?'Fly it yourself':daily?'Next attempt':'Try again'
-    function next(){
-      if(done)return choose('practice')
-      reset()
-    }
-    if(pass)nextField()
+    const label=example?'Demo':assisted?'Assisted':f.env.name
+    const again=example?'Fly it yourself':'Try again'
     setControls()
     sheet('result',label+(f.lightningHit?' · Unscored':' · '+points+' / 1,000'),g.title,body,
-      [[again,next,true]])
+      [[again,restart,true]])
     const badge=document.querySelector('.grade')
     badge.textContent=g.letter
     if(f.lightningHit)badge.innerHTML='<svg width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><path d="M20 2 3 25h13l-3 17 18-24H18Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>'
@@ -573,8 +518,9 @@ whenUnlocked(() => {
   $('fly').onclick=launch
   $('pause').onclick=pause
   function restart(){
-    if(game==='daily' && active())pause()
-    else reset()
+    if(picking)return
+    reset()
+    $('fly').focus({preventScroll:true})
   }
   $('restart').onclick=restart
 
@@ -592,7 +538,6 @@ whenUnlocked(() => {
     if(mode==='ready')launch()
     else if(mode==='demo')start('fly')
     else restoreOutput()
-    // Daily can return to setup if the date or attempt count changed.
     if(mode!=='fly')return
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,travel:clamp(control.clientWidth*.55,72,180)}
     control.setPointerCapture(e.pointerId)
@@ -604,11 +549,11 @@ whenUnlocked(() => {
     if(dialog) {
       if(e.target.closest?.('header') && e.key!=='Escape')return
       if(e.key==='Escape'|| (dialog==='pause' && e.code==='Space' && e.target===$('title'))) {e.preventDefault();resume()}
-      else if(dialog==='result' && e.code==='Space' && !e.metaKey && !e.ctrlKey && !e.altKey){
+      else if(dialog==='result' && e.code==='Space' && e.target.tagName!=='BUTTON' && !e.metaKey && !e.ctrlKey && !e.altKey){
         e.preventDefault()
         if(!e.repeat)disposeReplay.toggle()
       }
-      else if(e.code==='KeyR'&&!e.metaKey&&!e.ctrlKey)reset()
+      else if(e.code==='KeyR'&&!picking&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)restart()
       return
     }
     if(e.metaKey||e.ctrlKey||e.altKey)return
@@ -629,6 +574,6 @@ whenUnlocked(() => {
     if(disposeReplay)disposeReplay.pause()
     pause()
   })
-  new ResizeObserver(()=>{if(!picking){scene(f,markers && game==='practice');coach()}}).observe($('view'))
+  new ResizeObserver(()=>{if(!picking){scene(f,markers);coach()}}).observe($('view'))
   start('ready')
 })

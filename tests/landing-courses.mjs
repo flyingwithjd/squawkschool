@@ -27,7 +27,11 @@ await diagramTest(async({p,press})=>{
       assert.ok((await p.title()).includes(name));
       assert.equal(await p.locator('meta[name="build"]').getAttribute("content"),build);
       assert.equal(await p.locator(".brand").evaluate(a=>a.href),new URL("../#/",hub).href);
-      assert.ok(await p.locator("#fly svg use").evaluate(el=>el.getBBox().width>0));
+      // Both use the same arrow symbol. Narrow phones omit the one on Start.
+      assert.ok(await p.locator("#landing-home svg use").evaluate(el=>el.getBBox().width>0));
+      if(await p.locator("#fly svg").isVisible()){
+        assert.ok(await p.locator("#fly svg use").evaluate(el=>el.getBBox().width>0));
+      }
     };
     await press(card);
     await checkCourse();

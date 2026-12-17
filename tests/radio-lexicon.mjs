@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {buildCallsign,speakRunway} from "../radio/js/callsign.js";
 import {normalizeAviationText,createSpeechRecognizer,evaluateTransmission,interpretTransmission} from "../radio/js/evaluator.js";
-import {speechHints,matchRadioPhrases} from "../radio/js/radio-lexicon.js";
+import {speechHints,matchRadioPhrases,repairPilotSpeech} from "../radio/js/radio-lexicon.js";
 import {createAirport,randomWeather} from "../radio/data/airports.js";
 import {MISSION_CATALOG} from "../radio/data/missions.js";
 import {situations} from "../radio/data/situations.js";
@@ -10,6 +10,36 @@ import {runwayPlan} from "../radio/data/runways.js";
 const callsign=buildCallsign("N576Y"),airport=createAirport("KSQR",{tower:30});
 const weather=randomWeather("KSQR",airport);
 const ctx={voice:true,callsign,airport,weather};
+
+// Twin Star inbound. Replay the mic output both through the editable transcript
+// and directly through the voice grader. The scenario randomizes the altitude.
+{
+  const callsign=buildCallsign("N914CA","Skyhawk");
+  const ctx={voice:true,airborneCTAF:true,callsign,airport:createAirport("KSQT")};
+  const inbound=situations.find(m=>m.id==="radio-inbound").build(callsign,weather);
+  const spec={...runwayPlan("KSQT").scenario(inbound).steps.at(-1).evalSpec,altitude:4200};
+  const heard="twin star traffic skyhawk nine one four charlie alpha ten zero miles northeast at four thousand two hundred joining right downwind runway three zero twin star";
+  const clean=heard.replace("ten zero","ten");
+  assert.equal(repairPilotSpeech(heard,true),clean);
+  assert.equal(repairPilotSpeech(heard),clean); // Standalone mic test has no aircraft state.
+  assert.equal(repairPilotSpeech("ten zero nautical miles to the south west",false),"ten nautical miles to the south west");
+  for(const text of [heard,clean,clean.replace("ten miles","one zero miles")]){
+    const result=evaluateTransmission(text,spec,ctx);
+    assert.ok(result.passed,result.summary);
+    assert.deepEqual(result.checklist.map(item=>item.ok),Array(7).fill(true));
+  }
+  assert.ok(!evaluateTransmission(heard,spec,{...ctx,voice:false}).passed);
+  for(const [from,to] of [["ten zero","zero"],["ten zero","one zero zero"],["ten zero","one hundred"],
+    ["ten zero","twelve"],["northeast","northwest"],["four thousand","five thousand"],
+    ["three zero","three one"],["charlie alpha","charlie bravo"]]){
+    const other=heard.replace(from,to);
+    assert.ok(!evaluateTransmission(other,spec,ctx).passed,other);
+  }
+  for(const text of ["ten zero","ten zero miles","runway ten zero","heading ten zero","heading ten zero miles west",
+    "one zero zero miles northeast","ten zero thousand feet","one hundred ten zero miles south"]){
+    assert.equal(repairPilotSpeech(text,true),text);
+  }
+}
 const run=runwayPlan("KSQR",{tower:30}).scenario(situations.find(m=>m.id==="radio-continue").build(callsign,weather));
 const spec=run.steps.at(-1).evalSpec;
 const raw="clear DeLand Runway 30 right Skyhawk 576 Yankee";

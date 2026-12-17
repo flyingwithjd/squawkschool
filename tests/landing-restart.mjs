@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import {diagramTest} from "./viz-driver.mjs";
+
+await diagramTest(async({p,press})=>{
+  const intro=new URL("landing/intro/",process.env.BASE||"http://127.0.0.1:8765/");
+  await p.goto(intro.href);
+  await p.locator(".sim[data-mode=ready] #fly").waitFor();
+  const instruments=()=>p.locator("#speed,#height,#pitch,#vsread,#heading,#runway").allTextContents();
+  const initial=await instruments();
+
+  // Advance the real demo in 100 ms frames until the wheels are rolling.
+  await p.evaluate(()=>{
+    const raf=window.requestAnimationFrame, queue=[];
+    const phase=document.querySelector("#phase");
+    try{
+      window.requestAnimationFrame=fn=>queue.push(fn);
+      document.querySelector("#watch").click();
+      for(let i=0;i<600 && queue.length && !phase.textContent.endsWith("Rollout");i++){
+        for(const fn of queue.splice(0))fn(i*100);
+      }
+    }finally{
+      window.requestAnimationFrame=raf;
+      queue.forEach(fn=>requestAnimationFrame(fn));
+    }
+  });
+  await press(p.locator("#take"));
+  assert.equal(await p.locator("#phase").textContent(),"Rollout");
+  assert.notDeepEqual(await instruments(),initial);
+  await press(p.locator("#restart"));
+  assert.ok(await p.locator(".sim[data-mode=ready] #fly").isVisible());
+  assert.equal(p.url(),intro.href);
+  assert.equal(await p.locator("#phase").textContent(),"Valley");
+  assert.deepEqual(await instruments(),initial);
+  assert.ok(await p.locator("#overlay").isHidden());
+  assert.ok(await p.locator("#courses").isHidden());
+  assert.equal(await p.locator("#best").textContent(),"");
+
+  // Resetting with a held yoke must also release its pointer capture.
+  const yoke=await p.locator("#control").boundingBox();
+  await p.mouse.move(yoke.x+yoke.width/2,yoke.y+yoke.height/2);
+  await p.mouse.down();
+  await p.locator("#control.active").waitFor();
+  await p.keyboard.press("r");
+  await p.mouse.up();
+  assert.ok(await p.locator(".sim[data-mode=ready] #fly").isVisible());
+  assert.equal(await p.locator("#control.active").count(),0);
+  assert.deepEqual(await instruments(),initial);
+
+  const height=Number(await p.locator("#height").textContent());
+  await press(p.locator("#fly"));
+  await p.waitForFunction(h=>Number(document.querySelector("#height").textContent)<h,height);
+  assert.ok(await p.locator("#overlay").isHidden());
+  await press(p.locator("#pause"));
+  await p.locator("#overlay[data-page=pause]").waitFor();
+  await press(p.locator("#overlay").getByRole("button",{name:"Restart"}));
+  assert.ok(await p.locator("#overlay").isHidden());
+  assert.deepEqual(await instruments(),initial);
+  await press(p.locator("#landing-home"));
+  await p.locator("#courses").waitFor();
+},{widths:"390,1366"});

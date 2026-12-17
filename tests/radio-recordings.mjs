@@ -6,7 +6,8 @@ import {weatherCalls} from "../tools/radio-weather-calls.mjs";
 import {recordings} from "../radio/data/recordings.js";
 import {prepareBank,recordedLine,recordingKey,indexFor} from "../radio/js/recordings.js";
 import {voiceParts,spokenRadio,pilotVoices} from "../radio/js/voice-pack.js";
-import {buildCallsign,RANDOM_TAILS} from "../radio/js/callsign.js";
+import {assignControllers,towerStations} from "../radio/js/controller-voices.js";
+import {buildCallsign,RANDOM_TAILS,AIRCRAFT_TYPES} from "../radio/js/callsign.js";
 import {course} from "../radio/data/school.js";
 import {createAirport,randomWeather} from "../radio/data/airports.js";
 import {runwayPlan} from "../radio/data/runways.js";
@@ -42,6 +43,39 @@ const addr=buildCallsign(), student=buildCallsign("N281QZ","Vision Jet");
 function confirm(line,text,role) {
   assert.ok(line?.length,role+" missing "+text);
   assert.equal(line.map(id=>byId.get(id)).join(" "),recordingKey(spokenRadio(text,role)),role+" / "+text);
+}
+// Check the actual per-airport indexes too. The old voice bank cannot
+// mask a missing recording, even for newly generated tail numbers.
+const airportLines=transmissions({byAirport:true});
+for(const [airportId,voice] of Object.entries({KSQM:"James",KSQR:"Jeffrey",KSQI:"Nick"})){
+  const {tower}=assignControllers("pilot",{tower:"marius"},airportId);
+  assert.equal(tower,voice);
+  const name=indexFor("tower",null,tower);
+  assert.equal(name,"tower-"+airportId.toLowerCase());
+  if(subset.length && !subset.includes("tower") && !subset.includes(name))continue;
+  const bank=banks[name];
+  assert.ok(bank,name);
+  const calls=airportLines.filter(t=>t.airportId===airportId && t.role==="tower");
+  assert.ok(calls.length>10);
+  for(const {text} of calls){
+    const line=recordedLine(bank,text,"tower");
+    confirm(line,text,"tower");
+    assert.equal(line.length,1,name+" / "+text);
+    for(const {id} of AIRCRAFT_TYPES){
+      const cs=buildCallsign("N281QZ",id);
+      const changed=text.replace(new RegExp(addr.fullTts,"i"),cs.fullTts)
+        .replace(new RegExp(addr.abbrevTts,"i"),cs.abbrevTts);
+      confirm(recordedLine(bank,changed,"tower"),changed,"tower");
+    }
+  }
+  for(const tail of RANDOM_TAILS){
+    const cs=buildCallsign(tail);
+    for(const text of [cs.fullTts,cs.abbrevTts,cs.fullTts+", "+towerStations[airportId].preview]){
+      const line=recordedLine(bank,text,"tower");
+      confirm(line,text,"tower");
+      assert.ok(line.length<=(text.includes(",")?2:1),name+" / "+text);
+    }
+  }
 }
 for(const {role,text} of all){
   for(const voice of role==="pilot"?Object.keys(pilotVoices):["pilot"]){

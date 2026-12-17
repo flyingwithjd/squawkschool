@@ -33,7 +33,9 @@
     return link
   }
   row(flight,'Flight Lab','Read the weather and fly a practice circuit')
-  row('landing/','Landing Challenge','Fly an approach and replay your landing',runway)
+  const landing=row('landing/','Landing Challenge','Fly an approach and replay your landing',runway)
+  const onLanding=host.dataset.current==='landing'
+  if(onLanding)landing.setAttribute('aria-current','page')
   row(radio,'Radio Trainer','Practice calls with ATC and traffic')
   const checklist=row('#/procedures','Checklists','Practice each phase of flight',checks)
   flight.autofocus=true
@@ -42,7 +44,7 @@
     const procedures=!radio.id && /^#\/procedures(?:\/|$)/.test(location.hash)
     if(procedures)checklist.setAttribute('aria-current','page')
     else checklist.removeAttribute('aria-current')
-    trigger.classList.toggle('active',!!radio.id || procedures || /^#\/flight(?:\/|$)/.test(location.hash))
+    trigger.classList.toggle('active',onLanding || !!radio.id || procedures || /^#\/flight(?:\/|$)/.test(location.hash))
   }
   function place(){
     const r=trigger.getBoundingClientRect()

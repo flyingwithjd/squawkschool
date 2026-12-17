@@ -10,6 +10,9 @@ export const recordings = {
   "ground": "takes/ground-988f5e3b9cd9eb",
   "pilot": "takes/pilot-10d3110a437f8d",
   "tower": "takes/tower-a133fb3c32309e",
+  "tower-ksqi": "takes/tower-ksqi-c162cfd0348f23",
+  "tower-ksqm": "takes/tower-ksqm-b8605923a3ef5d",
+  "tower-ksqr": "takes/tower-ksqr-892411e947f036",
   "traffic1": "takes/traffic1-5ebdc24d776f34",
   "traffic2": "takes/traffic2-8a59760834541d",
   "traffic3": "takes/traffic3-22b47f26f55420"

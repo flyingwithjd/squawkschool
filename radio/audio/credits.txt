@@ -26,7 +26,9 @@ KYUTAI TTS
 Kyutai TTS 1.6B by Kyutai, CC BY 4.0
 https://huggingface.co/kyutai/tts-1.6b-en_fr
 https://creativecommons.org/licenses/by/4.0/
-We used an 8-bit conversion for local synthesis. Approach and Departure
+We used an 8-bit conversion for local synthesis. The Tower voices are
+Jamie (James preset) at Liberty Municipal, Jeffrey at Squawk Regional and Nick at
+Squawk International. Approach and Departure
 use 3973 and Greggy. Traffic uses Hannah, oldNerd2 and Allen.
 These Unmute Voice Donation Project presets are CC0.
 https://huggingface.co/kyutai/tts-voices/tree/main/voice-donations

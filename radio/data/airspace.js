@@ -1,4 +1,4 @@
-import {towerAtis,afterLanding} from "./regional.js?v=4479f7a4b6";
+import {towerAtis,afterLanding} from "./regional.js?v=c7d91a56b8";
 // Airspace entry and surface movement exercises for the towered fields.
 const keyword=(label,...any)=>({label,any,critical:true});
 const runway={runway:"28R",runwayCritical:true};
@@ -64,7 +64,7 @@ export const airspaceMissions=[false,true].map(bravo=>({
   id:bravo?"international-arrival":"municipal-arrival",airportId:bravo?"KSQI":"KSQM",kind:"towered",
   badge:bravo?"Class B":"Class D",level:bravo?"Class B":"Class D",order:bravo?11:5.5,
   title:bravo?"International · Beyond radar contact":"Liberty · Your first Tower arrival",
-  short:bravo?"Secure a Bravo clearance, read back the altitude and change to Tower before joining the pattern.":"Call Tower directly, decide whether to enter Class D and verify the landing clearance.",
+  short:bravo?"Secure a Bravo clearance, read back the altitude and change to Tower before joining the pattern.":"Call Tower directly, report midfield and verify your landing clearance on base.",
   duration:"5 min",skills:["Airspace entry","Tower","Landing clearance"],build:(cs,w,realism)=>arrival(cs,bravo,w,realism)
 }));
 

@@ -1,10 +1,11 @@
 // Each role has a small, independently cached index. Fetch only the MP3s for
 // the current line. Older recordings remain the fallback for unusual scripts.
-import {recordings} from "../data/recordings.js?v=4479f7a4b6";
-import {marius} from "../data/marius.js?v=4479f7a4b6";
-import {phrases} from "../data/phrases.js?v=4479f7a4b6";
-import {weatherVoice} from "../data/weather-voice.js?v=4479f7a4b6";
-import {composeVoice,matchLine,spokenRadio,validPilotVoice,voiceParts} from "./voice-pack.js?v=4479f7a4b6";
+import {towerBank} from "./controller-voices.js?v=c7d91a56b8";
+import {recordings} from "../data/recordings.js?v=c7d91a56b8";
+import {marius} from "../data/marius.js?v=c7d91a56b8";
+import {phrases} from "../data/phrases.js?v=c7d91a56b8";
+import {weatherVoice} from "../data/weather-voice.js?v=c7d91a56b8";
+import {composeVoice,matchLine,spokenRadio,validPilotVoice,voiceParts} from "./voice-pack.js?v=c7d91a56b8";
 
 const indexes=new Map();
 
@@ -12,7 +13,8 @@ export function recordingKey(words) {
   return words.toLowerCase().replace(/[,.!?:]/g," ").replace(/\balpha\b/g,"alfa").replace(/\s+/g," ").trim();
 }
 
-export function indexFor(role,pilotVoice) {
+export function indexFor(role,pilotVoice,controllerVoice) {
+  if(role==="tower")return towerBank(controllerVoice);
   return role==="pilot"?validPilotVoice(pilotVoice):role;
 }
 
@@ -38,8 +40,8 @@ async function loadBank(name,signal) {
   return bank;
 }
 
-export async function prepareTransmission(context,{text,role,pilotVoice,controllerVoice},signal) {
-  const name=indexFor(role,pilotVoice);
+export async function prepareTransmission(context,{text,role,pilotVoice,controllerVoice,recordingOnly},signal) {
+  const name=indexFor(role,pilotVoice,controllerVoice);
   let line;
   if(Object.hasOwn(recordings,name)){
     try {
@@ -47,10 +49,12 @@ export async function prepareTransmission(context,{text,role,pilotVoice,controll
       line=recordedLine(bank,text,role);
       if(line)return await composeVoice(context,line,signal);
     } catch(error) {
-      if(signal.aborted)throw error;
+      if(signal.aborted || recordingOnly)throw error;
       // A stale index or unavailable take can use the original phrase pack.
     }
   }
+  // A voice preview must never present the legacy speaker as the selected one.
+  if(recordingOnly)throw Error("Selected recording unavailable");
   const legacy=voiceParts(text,role,pilotVoice,controllerVoice);
   if(!legacy || (line?.length===legacy.length && line.every((id,i)=>id===legacy[i]))) {
     throw Error("No available recording for this transmission");

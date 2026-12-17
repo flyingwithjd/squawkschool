@@ -1,12 +1,12 @@
-import {addRunwaySystems} from './runway-systems.js?v=4479f7a4b6';
-import {pathTools} from "./motion.js?v=4479f7a4b6";
-import {pavement} from "./pavement.js?v=4479f7a4b6";
-import {addHorizon,horizonFor} from "./horizon.js?v=4479f7a4b6";
-import {populateValley} from "./valley.js?v=4479f7a4b6";
+import {addRunwaySystems} from './runway-systems.js?v=c7d91a56b8';
+import {pathTools} from "./motion.js?v=c7d91a56b8";
+import {pavement} from "./pavement.js?v=c7d91a56b8";
+import {addHorizon,horizonFor} from "./horizon.js?v=c7d91a56b8";
+import {populateValley} from "./valley.js?v=c7d91a56b8";
 // One follow camera tracks the student and nearby radio traffic.
 import * as THREE from "three";
-import {trafficModel} from "../data/traffic.js?v=4479f7a4b6";
-import { buildAircraftModel } from "./aircraft-models.js?v=4479f7a4b6";
+import {trafficModel} from "../data/traffic.js?v=c7d91a56b8";
+import { buildAircraftModel } from "./aircraft-models.js?v=c7d91a56b8";
 
 const BG = 0x0a0b0e;
 // Dusk palette (Squawk School Dark Ink). Fog colour = the horizon haze so the ground, the
@@ -1187,10 +1187,14 @@ export function createAirportScene(container, airport, weather = null) {
   }
 
   function skipAnimation({previewOnly=false} = {}) {
-    for (const tr of aiTraffic) {
-      if (tr.anim && (!previewOnly || tr.anim.preview)) finishTrafficAnim(tr,true);
+    // An arrival callback can start the next leg synchronously. Only skip
+    // the animations that were playing when the student pressed Skip.
+    const own = activeAnim;
+    const traffic = aiTraffic.map(tr => [tr, tr.anim]);
+    for (const [tr, anim] of traffic) {
+      if (anim && tr.anim === anim && (!previewOnly || anim.preview)) finishTrafficAnim(tr,true);
     }
-    if (activeAnim) {
+    if (own && activeAnim === own) {
       if (previewOnly) camSnapped = false;
       finishActiveAnim(true);
     }
