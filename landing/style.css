@@ -493,10 +493,10 @@ body[data-picking] main {
 .course-card[data-field=impossible] {--level:#ffab96}
 .course-image,.course-card::after {position:absolute;inset:0;border-radius:inherit}
 .course-image {background:center 41%/cover;transition:filter .16s}
-[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=c476579782);background-position:47% 18%}
-[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=c476579782);background-position:51% 20%}
-[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=c476579782)}
-[data-field=impossible] .course-image {background-image:url(courses/notch.webp?v=c476579782)}
+[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=ce542b4edc);background-position:47% 18%}
+[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=ce542b4edc);background-position:51% 20%}
+[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=ce542b4edc)}
+[data-field=impossible] .course-image {background-image:url(courses/notch.webp?v=ce542b4edc)}
 /* Keep the runway and its surroundings above the caption on tall cards. */
 @container (aspect-ratio < 6/5) {
   .course-image {

@@ -1,4 +1,4 @@
-import { whenUnlocked } from '../js/gate.js?v=c476579782'
+import { whenUnlocked } from '../js/gate.js?v=ce542b4edc'
 
 whenUnlocked(() => {
   const {initial, advance, demo, clamp, KNOT, dt, path} = Landing

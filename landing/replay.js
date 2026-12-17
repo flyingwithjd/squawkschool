@@ -29,7 +29,7 @@ const LandingReplay=(()=>{
     if(hit.part==='wing')return hit.side<0?'Left wing':'Right wing'
     return legs[hit.part] || (hit.part==='tail'?'Tail':'Fuselage')
   }
-  const wheelLead=1.9, foldHold=.15
+  const wheelLead=1.9, foldHold=.15, followEnd=.55
   const sideName=edge=>edge.side<0?'Left':'Right'
   const distanceOut=ft=>ft<1/12?'under 1 in':ft<1?Math.round(ft*12)+' in':ft.toFixed(1)+' ft'
   const margin=(p,edge)=>(Landing.tire(p,edge.key).x-edge.edge)*edge.side
@@ -193,8 +193,7 @@ const LandingReplay=(()=>{
     const edge=damage?null:f.excursion, home=initialView(edge,f)
     const hazard=f.fracture||f.wreckHit
     const slab=f.fracture?.lip
-    const lens=edge||hazard
-    const key=lens?.key??lens?.part
+    const key=edge?.key??hazard?.key??hazard?.part
     const gearName=gearNames[key]
     let az,el,ca,sa,ce,se
     const wires=Object.entries(window.SkyhawkLines).map(([name,[pts,delta]])=>({
@@ -225,17 +224,16 @@ const LandingReplay=(()=>{
       }
     }
 
-    // Express the recorded strike in the plane's axes once. On approach
-    // the camera follows the actual patch of wing, fuselage or tail through
-    // bank and yaw, rather than pointing at an empty spot on the runway.
-    let contact
-    if(f.wreckHit){
+    // Express the point on the struck wheel in aircraft coordinates
+    // so the marker follows the wheel through bank and yaw.
+    function tireContact(){
       const last=points.at(-1)
       const ds=hazard.s-last.s,dx=hazard.x-last.x
       const dh=hazard.h-last.h+Landing.surfaceHeight(f.env,hazard.s)-Landing.surfaceHeight(f.env,last.s)
-      contact=[]
+      const contact=[]
       const axis=attitude(last,(x,y,z)=>contact.push(x*ds+y*dh+z*dx))
       axis(1,0,0);axis(0,1,0);axis(0,0,1)
+      return contact
     }
 
     // Fit one camera to the whole clip. Per-frame silhouette bounds track
@@ -305,7 +303,7 @@ const LandingReplay=(()=>{
       }
     }
     const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    let wreck,tracked
+    let wreck,contact,tracked
     // A following gear or tail strike must not move the first brush cue.
     const brushed=new Map()
     for(const hit of f.brushLog||[])if(!brushed.has(hit.tree))brushed.set(hit.tree,hit)
@@ -314,14 +312,16 @@ const LandingReplay=(()=>{
       const last=points.at(-1)
       pose(last,(x,y,z,out,i)=>{out[i]=x;out[i+1]=y;out[i+2]=z})
       wreck=damageModel.prepare(f,last,damage,wires,window.SkyhawkShell,data)
-      // Find one vertex on the struck part while the wreck still has its
-      // original shape. Its animated position is already in the wire mesh.
-      if(contact){
-        let nearest=Infinity
-        const name=gearName || ({body:'fuselage',tail:'hstab',wing:'wing'})[key]
-        for(const part of wreck.parts){
-          if(part.name!==name && !(key==='body' && part.name==='cowling'))continue
+      // A tire can glance off a wreck, or a different wheel can tear
+      // free later in the tumble. Only follow the struck mount if it
+      // actually separates during the initial impact.
+      const part=gearName && wreck.parts.find(p=>p.name===gearName)
+      if(part && wreck.events.some(e=>e.kind==='tear' && e.part===part.body+' mount' && e.time<=followEnd)){
+        draw.lens=hazard
+        if(f.wreckHit){
+          contact=tireContact()
           const {pts}=part
+          let nearest=Infinity
           for(let i=0;i<pts.length;i+=3){
             const d=(pts[i]-contact[0])**2+(pts[i+1]-contact[1])**2+(pts[i+2]-contact[2])**2
             if(d<nearest){nearest=d;tracked={part,i}}
@@ -331,6 +331,7 @@ const LandingReplay=(()=>{
       onCrash?.(wreck.report)
       return wreck.report
     }
+    draw.lens=edge
     if(damage&&!defer)prepare()
     draw.prepare=prepare
     return draw
@@ -349,7 +350,9 @@ const LandingReplay=(()=>{
       // Orbit from the normal overview to the side of the contact.
       // Absolute replay time makes scrubbing reversible. Keep the
       // expensive full-clip bounds cached while the close-up moves.
-      const focus=lens && view.wheel!==false ?
+      const lens=draw.lens
+      const closeUp=lens && (view.wheel??!edge)
+      const focus=closeUp ?
         smooth((time-lens.time+wheelLead)/1.45)*(hazard?1-smooth((time-lens.time-foldHold)/.7):1):0
       if(edge || damage){
         const lift=!damage || reduced?0:(f.departure?16:wide?23:strike?15:9)*ease
@@ -357,7 +360,7 @@ const LandingReplay=(()=>{
         ce=Math.cos(elevation*D);se=Math.sin(elevation*D)
         if(lens){
           const side=key==='left'?-1:key==='right'?1:lens.side??1
-          const aimAt=90-side*(!gearName?45:key==='nose'?34:22)
+          const aimAt=90-side*(key==='nose'?34:22)
           const yaw=az+focus*(aimAt-home.az)
           ca=Math.cos(yaw*D);sa=Math.sin(yaw*D)
         }
@@ -392,8 +395,8 @@ const LandingReplay=(()=>{
         scale=Math.min(scale,w*.46/half,h*.8/(bottom-top))
         centerY=clamp(centerY,bottom-h*.40/scale,top+h*.40/scale)
       }
-      if(f.wreckHit && view.wheel===false){
-        // Keep both aircraft together in the optional wide view.
+      if(f.wreckHit && !closeUp){
+        // Keep both aircraft in view throughout a wide strike replay.
         const dt=time-hazard.time
         const mix=smooth((dt+1.85)/1.55)*(1-smooth(dt/.85))
         if(mix){
@@ -401,7 +404,7 @@ const LandingReplay=(()=>{
           project(-2,3,clamp((hazard.x-f.x)*.55,-6,6),target,0)
           centerX+=mix*(target[0]-centerX)
           centerY+=mix*(target[1]-centerY)
-          const zoom=Math.min(h/29,w/53)
+          const zoom=Math.min(scale,h/29,w/53)
           scale*=Math.pow(zoom/scale,mix)
         }
       }
@@ -413,7 +416,7 @@ const LandingReplay=(()=>{
       }
       const showHit=hazard && time>=hazard.time-.85 && time<hazard.time+.22
       const showSlab=slab && showHit
-      const tire=gearName && time>=lens.time-3.6 ? Landing.tire(p,key) : null
+      const tire=lens && time>=lens.time-3.6 ? Landing.tire(p,key) : null
       const wheel=edge && tire
       let pin,border
       if(wheel){
@@ -425,23 +428,19 @@ const LandingReplay=(()=>{
       }
       if(focus){
         const target=[]
-        if(!gearName)transform(...contact,target,0)
-        else{
-          const tireUp=key==='nose'?Landing.wheelbase*Math.sin(D*(p.pitch-REST_PITCH)):
-            (key==='left'?4.1:-4.1)*Math.sin(D*p.bank)
-          project(tire.s-p.s,tireUp+.77+p[key],tire.x-p.x,target,0)
-        }
-        // Follow the initial deflection, then let go before a torn-off
-        // wheel or wing can pull the camera away from the crash.
-        if(active && tracked && !tracked.part.culled && elapsed<.55){
+        const tireUp=key==='nose'?Landing.wheelbase*Math.sin(D*(p.pitch-REST_PITCH)):
+          (key==='left'?4.1:-4.1)*Math.sin(D*p.bank)
+        project(tire.s-p.s,tireUp+.77+p[key],tire.x-p.x,target,0)
+        // Let go before the wheel can pull the camera away from the crash.
+        if(active && tracked && !tracked.part.culled && elapsed<followEnd){
           const {part:{pts,coords},i}=tracked,rest=[]
           transform(pts[i],pts[i+1],pts[i+2],rest,0)
-          const follow=1-smooth((elapsed-foldHold)/.4)
+          const follow=1-smooth((elapsed-foldHold)/(followEnd-foldHold))
           for(let j=0;j<2;j++)target[j]+=follow*clamp(coords[i+j]-rest[j],-3,3)
         }
         const gap=edge?Math.abs(tire.x-edge.edge):0
         const span=Math.min(32,gap)
-        const zoom=gearName?Math.min(h/4.55,w/7.8,w*.65/(span+1.1),h*.53/(.5*span+1.55)):Math.min(h/6.5,w/11)
+        const zoom=Math.min(h/4.55,w/7.8,w*.65/(span+1.1),h*.53/(.5*span+1.55))
         if(edge){
           // Keep the edge in the same shot even on a wide touchdown.
           const shift=clamp(12/(gap||1),0,.42)
@@ -1204,8 +1203,7 @@ const LandingReplay=(()=>{
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
     const home=initialView(edge,f)
     const hazard=f.fracture||f.wreckHit
-    const lens=edge||hazard
-    const view={...home,wheel:!!lens}
+    const view={...home,wheel:false}
     const strikeName=f.wreckHit?'Wreck strike':'Slab strike'
     const focus=edge?.time ?? hazard?.time ?? f.lightningHit?.time ?? (f.treeHit||f.rockHit||f.departure?f.time:f.impacts[0]?.time??end)
     const leadIn=Math.max(start,focus-3.5)
@@ -1260,13 +1258,13 @@ const LandingReplay=(()=>{
     let angleButton
     function setLens(wheel){
       view.wheel=wheel
-      angleButton.textContent=wheel?'Full aircraft':gearNames[lens.key??lens.part]?'Wheel view':'Impact view'
+      angleButton.textContent=wheel?'Full aircraft':'Wheel view'
       if(wheel)resetAngle()
     }
-    if(lens){
+    function addLensButton(lens){
       angleButton=document.createElement('button')
       angleButton.className='lens'
-      angleButton.textContent='Full aircraft'
+      angleButton.textContent=view.wheel?'Full aircraft':'Wheel view'
       angleButton.onclick=()=>{
         setLens(!view.wheel)
         if(view.wheel && (time<lens.time-wheelLead || time>lens.time+foldHold)){
@@ -1275,6 +1273,7 @@ const LandingReplay=(()=>{
         }
         render()
       }
+      el('.jumps').append(angleButton)
     }
     if(edge){
       const replay=document.createElement('button')
@@ -1283,11 +1282,11 @@ const LandingReplay=(()=>{
       replay.onclick=()=>{
         pause()
         time=leadIn
-        setLens(true)
         render()
         toggle()
       }
-      el('.jumps').append(replay,angleButton)
+      el('.jumps').append(replay)
+      addLensButton(edge)
       canvas.setAttribute('aria-label',legs[edge.key]+' '+(edge.touchdown?'touched down':'crossed')+' '+distanceOut(edge.outside)+' beyond the '+sideName(edge).toLowerCase()+' edge. Drag or use the arrow keys to rotate. Press Home to reset the view.')
     }
     const jumps=marks.map(m=>{
@@ -1296,7 +1295,7 @@ const LandingReplay=(()=>{
       button.onclick=()=>{
         time=m.time
         pause()
-        if(lens && m.time===lens.time){
+        if(hazard && draw.lens && m.time===hazard.time){
           setLens(true)
         }
         render()
@@ -1310,12 +1309,11 @@ const LandingReplay=(()=>{
       button.className='impact'
       button.onclick=()=>{
         pause()
-        time=hazard && view.wheel ? leadIn : Math.max(start,(hazard?.time??f.lightningHit?.time??damage.time)-1)
+        time=hazard ? leadIn : Math.max(start,(f.lightningHit?.time??damage.time)-1)
         render()
         toggle()
       }
       el('.jumps').append(button)
-      if(hazard)el('.jumps').append(angleButton)
     }
     // Show the instant of contact even on a slow display.
     const slowStrike=()=>hazard && speed===1 && !reduced && Math.abs(time-hazard.time)<foldHold
@@ -1395,6 +1393,10 @@ const LandingReplay=(()=>{
     rate.onclick=()=>{speed=speed===.5?1:speed===1 ? .25 : .5;rate.textContent=speed+'×'}
     const cancel=damage&&damageModel.bake(f,points.at(-1),damage,data=>{
       const report=draw.prepare(data)
+      if(draw.lens){
+        view.wheel=true
+        addLensButton(draw.lens)
+      }
       const atEnd=time>=end
       end=damage.time+report.duration
       time=atEnd?end:Math.min(time,end)

@@ -45,7 +45,10 @@ await diagramTest(async ({p,width,press})=>{
   const view=()=>p.evaluate(()=>window.snapshot())
   for(const [params,label] of [[[-47.9],'Left main'],[[43.9,.02,.16,24],'Right main'],[[50.9,.02,.16,24],'Nosewheel']]){
     const hit=await p.evaluate(args=>window.flySample(...args),params)
+    assert.equal(await button('Wheel view').count(),1,'An excursion starts in full-aircraft view')
     await press(button('Off runway'))
+    const initial=await view()
+    await press(button('Wheel view'))
     const zoom=await view()
     assert.ok(zoom.gold>50 && zoom.dot>5 && zoom.edge>5,JSON.stringify({zoom,width}))
     assert.equal(await p.locator('.legend span').first().innerText(),label)
@@ -54,6 +57,7 @@ await diagramTest(async ({p,width,press})=>{
     assert.ok(Math.abs(Number(await p.locator('.seek input').inputValue())-hit.time)<1e-4)
     await press(button('Full aircraft'))
     const overview=await view()
+    assert.deepEqual(overview,initial)
     assert.notEqual(overview.hash,zoom.hash)
     assert.ok(overview.gold<zoom.gold && overview.dot>5)
     await press(button('Wheel view'))
