@@ -1,5 +1,5 @@
-// Change only the sky behind the last large washout. The exposed rock
-// and concrete should stay solid, even between the headlight passes.
+// Change only the sky behind the last large washout. It should be
+// visible below the overhang, never through the concrete itself.
 import assert from "node:assert/strict";
 import { diagramTest } from "./viz-driver.mjs";
 
@@ -24,7 +24,7 @@ await diagramTest(async ({p})=>{
       draw(f,false);
       return ctx.getImageData(0,0,canvas.width,canvas.height).data;
     }
-    const a=frame("#00ff00"),b=frame("#ff00ff");
+    let a=frame("#00ff00"),b=frame("#ff00ff");
     function contrast(left,top,w,h){
       let diff=0;
       for(let y=top;y<top+h;y++)for(let x=left;x<left+w;x++){
@@ -33,8 +33,23 @@ await diagramTest(async ({p})=>{
       }
       return diff/(w*h);
     }
-    return {sky:contrast(706,220,24,24),rock:contrast(637,224,20,22),shoulder:contrast(659,247,17,10)};
+    const samples=[{s:f.s,road:contrast(622,230,5,5),face:contrast(646,220,3,3),drop:contrast(666,237,6,6)}];
+    // Track the middle of the return at 1180–1184 ft as it passes.
+    // A level camera gives a simple world-to-pixel scale at that depth.
+    f.pitch=Landing.REST_PITCH;
+    for(const s of [1085,1095,1105,1115,1125]){
+      f.s=s;
+      a=frame("#00ff00");b=frame("#ff00ff");
+      const k=2.87*canvas.height/(1182-s);
+      const x=canvas.width/2+(Landing.rim(1180)+Landing.rim(1184))*.5*k;
+      const y=canvas.height*.456+5.25*k;
+      const sample=(dx,dy)=>contrast(Math.round(x+dx*k)-1,Math.round(y+dy*k)-1,3,3);
+      samples.push({s,road:sample(-2,0),face:sample(0,.45),drop:sample(1.5,1.5)});
+    }
+    return samples;
   });
-  assert.ok(delta.sky>60,"The background must change");
-  assert.ok(delta.rock<1 && delta.shoulder<1,"Sky visible through cliff: "+JSON.stringify(delta));
+  for(const sample of delta){
+    assert.ok(sample.drop>60,"Slope across the gap: "+JSON.stringify(sample));
+    assert.ok(sample.face<1 && sample.road<1,"Sky through concrete: "+JSON.stringify(sample));
+  }
 },{widths:"1366"});

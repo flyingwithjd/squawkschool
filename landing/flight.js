@@ -170,7 +170,7 @@
       5.63,5.86,6.33,6.03,7.05,7.34,8.46,8.3,10]],
     [1308,[10,8.52,7.55,6.68,6.82,10]]
   ]
-  // rim() is also sampled per pixel when looking across the runway.
+  // Tire support and both runway views use this four-foot survey.
   const cutEdge=new Float64Array(Math.ceil(airports.impossible.length/4)+1).fill(10)
   for(const [start,profile] of gaps)cutEdge.set(profile,start/4)
   const innerLimit=Math.min(...cutEdge)

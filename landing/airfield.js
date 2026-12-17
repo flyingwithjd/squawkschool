@@ -3,7 +3,7 @@
 const Airfield = (() => {
   'use strict'
   const rad = Math.PI / 180
-  const {wind,KNOT,rim,downslope,slabs,slabEdge}=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
+  const {wind,KNOT,rim,endLip,downslope,slabs,slabEdge}=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
 
   // Sample the air at the mast, including local gusts and tree shelter.
   // The pilot may still be in stronger wind above the clearing.
@@ -228,6 +228,45 @@ const Airfield = (() => {
     })
   }
 
+  // The exposed end of each surviving pour is vertical. Only the rock
+  // below it retreats inland. Tie both views to the tire-support boundary.
+  let deck
+  function deckEdge(){
+    if(deck)return deck
+    deck=[]
+    function section(s){
+      const x=rim(s)
+      const depth=1.13+.13*Math.sin(s*.68)+.08*Math.cos(s*.29)
+      const inset=2.9+1.2*Math.sin(s*.072)+.48*Math.cos(s*.34)
+      const drop=4.6+.9*Math.sin(s*.16)+.65*Math.cos(s*.55)
+      return {top:[x,s,0],cap:[x,s,-.22],bottom:[x,s,-depth],
+        root:[x-inset,s,-depth-.08],rock:[x-inset-.4,s,-drop]}
+    }
+    let far=section(endLip.at(-1)[1])
+    for(let s=Math.floor((far.top[1]-1)/4)*4;s>=0;s-=4){
+      const near=section(s)
+      const [x,z]=near.top,[u,v]=far.top
+      const dx=u-x,ds=v-z
+      const faces=[]
+      // Local fractures are fixed in world space. The broad torn faces
+      // reveal aggregate below the dark wearing course.
+      const point=(t,y)=>[x+t*dx,z+t*ds,y]
+      const chip=.5+.3*Math.sin(s*.93)
+      const split=point(chip,-.38-.16*Math.cos(s*.39))
+      faces.push({points:[near.top,far.top,far.bottom,near.bottom],color:'#776a5c',shadow:'#35343a'})
+      faces.push({points:[near.cap,split,far.cap,far.top,near.top],color:'#343237',shadow:'#171c24'})
+      if(dx>.28){
+        faces.push({points:[near.cap,split,point(chip-.11,-.62),near.bottom],color:'#9b886f',shadow:'#514a43'})
+      }
+      if(dx<-.28 || Math.sin(s*1.71)>.42){
+        faces.push({points:[far.bottom,point(chip,-.64),far.cap],color:'#53483e',shadow:'#27282d'})
+      }
+      deck.push({near,far,dx,ds,faces})
+      far=near
+    }
+    return deck
+  }
+
   // Build the loose concrete once, outside the tire-support and scoring
   // boundaries. The cockpit, replay and impact solver share its height.
   const ground=(x,s,lift=0)=>[x,s,downslope(s,x)+lift]
@@ -367,6 +406,6 @@ const Airfield = (() => {
     c.globalAlpha=alpha
   }
 
-  return {thresholdCount,markings,papi,signal,shelfLights,power,brokenConcrete,wreckSmoke,windsock,tumbleweeds,drawTumbleweed}
+  return {thresholdCount,markings,papi,signal,shelfLights,power,deckEdge,brokenConcrete,wreckSmoke,windsock,tumbleweeds,drawTumbleweed}
 })()
 if (typeof module!=='undefined') module.exports = Airfield

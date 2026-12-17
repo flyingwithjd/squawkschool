@@ -610,14 +610,12 @@
         const ds=-step*sa
         const tint=night?256*Math.round(8*Landing.wetness(station+ds*(b-a)*.5)):0
         if(Math.min(station,station+(b-a)*ds)>L || Math.max(station,station+(b-a)*ds)<0)continue
-        const lip=night && !ds?Landing.rim(station):R
         const level=clamp(Math.floor(Math.log2(density*depth/((j+.5)*cp))),0,levels.length-1)
         const data=levels[level], rate=density/(1<<level)
         const offset=j*framePixels.width
         let x=(x0+a*step*ca+R)*density, z=station*rate
         for(let i=a;i<b;i++,x+=step*ca*density,z+=ds*rate){
           if(z<0 || z>=L*rate)continue
-          if(night && x>=(R+Landing.innerLimit)*density && x>=(R+(ds?Landing.rim(z/rate):lip))*density)continue
           const row=Math.min(Math.floor(z),data.length/stride-2)
           const col=Math.floor(x), frac=x-col, k=row*stride+col
           const v=data[k]+frac*(data[k+1]-data[k])
@@ -648,75 +646,54 @@
         inside.push([-Landing.cliffEdge(s)-8,s])
       }
       if(!lit){
-        // Continue the right face down into the valley, using the
-        // same breaks in the incline as the descent in the replay.
-        const foot=([x,s],d)=>[x+d,s,Landing.downslope(s,x+d)]
-        const ledge=p=>foot(p,1.9+1.15*Math.sin(p[1]*.63))
-        // Only the upper breaks can clear the fog from the cockpit.
         const cuts=[0,1,2,5,6,10]
-        let profile=Landing.cliffSection(edge[0][1])
         for(let j=1;j<edge.length;j++){
-          const a=edge[j], b=edge[j-1]
-          const next=Landing.cliffSection(a[1])
-          let u=foot(a,0),v=foot(b,0)
-          if(a[1]>=L && a[1]-f.s<visibility*4){
-            // The return face of the cliff is visible in the fog.
-            const p=ledge(a), q=ledge(b)
-            c.globalAlpha=transmission((a[1]-f.s)*.8)
-            poly([u,v,q,p],'#121923')
-            poly([u,v,p],p[2]>q[2]?'#62708a8c':'#35456677')
-            u=p; v=q
-          }
+          const a=edge[j],b=edge[j-1]
+          if(b[1]<f.s-100)break
+          // Along the runway the rock retreats under the concrete.
+          // Only the approach and runway end expose a slope to the pilot.
+          if(a[1]>=0 && a[1]<lip.at(-1)[1])continue
+          const near=Landing.cliffSection(a[1]),far=Landing.cliffSection(b[1])
+          let u=[...a,0],v=[...b,0]
           for(const i of cuts){
-            const [d,y]=next[i], [offset,drop]=profile[i]
-            // The first rock face backs the openings in the shoulder.
-            // Fog is painted over it in meadow. Blending this face with
-            // the sky as well lets clouds show through the washouts.
-            const upper=i===0 && a[1]>=0 && a[1]<lip.at(-1)[1]
-            c.globalAlpha=upper?1:transmission((a[1]-f.s)*.65+d*1.55)
+            const [d,y]=near[i], [offset,drop]=far[i]
+            c.globalAlpha=transmission((a[1]-f.s)*.65+d*1.55)
             const p=[a[0]+d,a[1],-y],q=[b[0]+offset,b[1],-drop]
-            poly([u,v,q,p],upper?'#211e20':i===1||i===5?'#293951':'#101c2b')
+            poly([u,v,q,p],i===1||i===5?'#293951':'#101c2b')
             poly([u,v,p],Math.cos(d+a[1])>0?'#7891ad12':'#01051140')
             u=p; v=q
           }
-          profile=next
+        }
+        // Let the fallen panels and their lamps fade together into the
+        // valley fog as the pilot's eye descends to runway level.
+        const lower=clamp((eye-9)/28,0,1)
+        if(lower){
+          c.globalAlpha=lower
+          for(const panel of Airfield.brokenConcrete()){
+            if(panel.start>f.s+visibility*3.5)continue
+            if(panel.end<f.s-12)break
+            for(const face of panel.faces)poly(face.points,face.replay)
+          }
+          damagedLights(true,lower)
         }
       }
-      // The headlight pass also needs a surface between the remaining
-      // sheets of concrete. Follow the same four-foot cuts as the road
-      // mask, with a thin asphalt edge over the exposed rock.
-      if(lit){
-        const rim=[],cap=[],rock=[]
-        for(const [x,s] of edge){
-          if(s>lip.at(-1)[1] || s>f.s+visibility*3)continue
-          if(s<0 || s<f.s-8)break
-          const out=x+2.6+.4*Math.cos(s*.43)
-          rim.push([x,s,0])
-          cap.push([x+.18,s,Landing.downslope(s,x+.18)])
-          rock.push([out,s,Landing.downslope(s,out)])
-        }
-        if(rim.length>1){
-          poly([...rim,...rock.reverse()],'#675745')
-          poly([...rim,...cap.reverse()],'#302c29')
-        }
-      }
-      // Hanging concrete can project beyond the rock or back across the
-      // road. Shade it with the cool palette in shadow and keep it solid
-      // behind the road mask in both passes.
       c.globalAlpha=1
-      for(const panel of Airfield.brokenConcrete()){
-        if(panel.start>f.s+visibility*3.5)continue
-        if(panel.end<f.s-12)break
-        for(const face of panel.faces)poly(face.points,lit?face.color:face.replay)
+      // From the seat only the torn ends facing the pilot are visible.
+      // Draw them far to near, behind the flat roadway. No strip of
+      // concrete runs diagonally down across a missing section.
+      for(const {near,far,dx,ds,faces} of Airfield.deckEdge()){
+        const [x,s]=near.top
+        if(s>f.s+visibility*4)continue
+        if(far.top[1]<f.s-12)break
+        if((f.x-x)*ds+(s-f.s)*dx<=0)continue
+        for(const face of faces)poly(face.points,lit?face.color:face.shadow)
       }
-      // The old right-hand lamps went down with those panels.
-      if(!lit)damagedLights(true)
-      c.globalAlpha=1
       const top=projectedPolygon([...edge,...inside.reverse()])
       shape(top || [],lit?'#574e39':'#162231')
-      // Also trim the inverse-projected road and paint to the torn lip.
+      // Mask the road texture and markings once, with the same cut
+      // vertices as the outside wall, even before the end is in sight.
+      c.clip()
       if(atEnd){
-        c.clip()
         // Bare rock on the far left is in shadow. End the warm headlight
         // spill with the asphalt, leaving only fog straight ahead.
         if(lit)rect(-190,L,190,far-L,'#19222e')
@@ -767,7 +744,7 @@
     function meadow(lit){
       const dark=night&&!lit
       const atEnd=night && f.s+visibility*6>Landing.endLip.at(-1)[1]
-      if(atEnd)c.save()
+      if(night)c.save()
       if(night)shelf(lit,atEnd)
       else rect(-R-70,-125,2*R+140,L+167,'#24373a')
       // The meadow extends out to the tree line with a ragged verge.
@@ -781,11 +758,7 @@
         poly(fringe,dark?'#101920':lit?'#71643c':'#314a49')
       }
       if(!night)rect(-R,0,2*R,L,'#526f65')
-      else if(dark){
-        const row=[[-R,0],[-R,L]]
-        for(let s=Math.floor(L/4)*4;s>=0;s-=4)row.push([Landing.rim(s),s])
-        poly(row,'#111d23')
-      }
+      else if(dark)rect(-R,0,2*R,L,'#111d23')
       if(!dark){
         roughField()
         for(const {kind,points} of paintLayout){
@@ -794,7 +767,7 @@
         }
       }
       if(night){
-        if(atEnd)c.restore()
+        c.restore()
         // Raised concrete and cracks sit on top of the pavement.
         if(dark)c.globalAlpha=.48
         for(const face of f.env.fractures){
@@ -903,7 +876,7 @@
       }
       c.globalAlpha=1
     }
-    function damagedLights(belowShelf){
+    function damagedLights(belowShelf,opacity=1){
       for(const lamp of Airfield.shelfLights){
         const {s,x,state}=lamp
         if((lamp.head[2]<0)!==belowShelf)continue
@@ -912,7 +885,7 @@
         const fallen=state==='fallen'
         const [a,b]=project(...lamp.head)
         const strength=Airfield.power(lamp,f.time,reduced.matches)
-        const post=transmission(d)
+        const post=transmission(d)*opacity
         c.globalAlpha=post
         line(u,v,a,b,'#141821',Math.max(.6,k*.22))
         line(u+.04*k,v,a+.04*k,b,lamp.struck?'#f3c588':'#8e8271',Math.max(.4,k*.07))
@@ -929,7 +902,7 @@
         }
         if(strength<=0)continue
         const size=clamp(.21*k,1.15,10)
-        const light=clamp(1.95*transmission(.65*d)-.022,0,1)*strength
+        const light=clamp(1.95*transmission(.65*d)-.022,0,1)*strength*opacity
         c.globalAlpha=light
         const spread=clamp(k*3.2,8,46)
         glow(a,b,spread*1.85,'#ffd38230','#ffb96e00')

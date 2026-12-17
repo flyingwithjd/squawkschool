@@ -193,6 +193,22 @@ for(const {x,s,base} of oldRow){
   assert.equal(base[2],L.downslope(s,x));
   assert.ok(base[2]<0);
 }
+// The exposed slab stays above a recessed hillside. Its top must meet
+// the modeled tire boundary, including the short section at the end.
+let lastStation=L.endLip.at(-1)[1];
+for(const {near,far,faces} of airfield.deckEdge()){
+  assert.equal(far.top[1],lastStation);
+  assert.ok(near.top[1]<lastStation);
+  lastStation=near.top[1];
+  for(const {top,bottom,root,rock} of [near,far]){
+    assert.deepEqual(top,[L.rim(top[1]),top[1],0]);
+    assert.equal(bottom[0],top[0]);
+    assert.ok(bottom[2]<-.9 && bottom[2]>-1.4);
+    assert.ok(root[0]<top[0]-1 && rock[2]<root[2]);
+  }
+  for(const face of faces)for(const point of face.points)assert.ok(point.every(Number.isFinite));
+}
+assert.equal(lastStation,0);
 for(const panel of airfield.brokenConcrete()){
   for(const face of panel.faces)for(const point of face.points){
     const [x,s,y]=point;

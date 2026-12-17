@@ -596,6 +596,7 @@ const LandingReplay=(()=>{
     let shelf
     if(env.cliff){
       const start=Landing.endLip.at(-1)[1], finish=Landing.endLip[0][1]
+      const deck=field.deckEdge()
       const first=Math.floor((p.s-320)/4)*4, last=Math.ceil((p.s+320)/4)*4
       shelf=[flat(first-p.s,-600),flat(last-p.s,-600)]
       const hi=Math.max(184,p.x+150)
@@ -608,7 +609,7 @@ const LandingReplay=(()=>{
           (v[1]<ymin*v[2]?8:0)|(v[1]>ymax*v[2]?16:0)
       }
       let far
-      function section(x,s,corner=false){
+      function section(x,s,corner=false,lip=null){
         shelf.push(flat(s-p.s,x-p.x))
         if(Math.abs(s-p.s)>164)return
         // Keep the extra four-foot stations at the washouts. Otherwise
@@ -622,7 +623,10 @@ const LandingReplay=(()=>{
           v.push(outside(v))
           near.push(v)
         }
-        vertex(0,0)
+        // The top of the hillside has washed back under the pavement.
+        // Keep the lower shelves and the fallen panels at contact height.
+        if(lip)vertex(lip.rock[0]-x,-lip.rock[2])
+        else vertex(0,0)
         vertex(6)
         for(const [cut,drop] of Landing.cliffSection(s))vertex(cut,drop)
         for(let d=176;d<=hi;d+=12)vertex(d,172)
@@ -645,7 +649,7 @@ const LandingReplay=(()=>{
           // of each other. Avoid drawing a dense fan of downhill lines.
           path(corner && x<0?[a,b]:[d,a,b],false)
           c.strokeStyle=face?'#afc5e494':shelfTop?'#9bb3ce6e':'#739ac34d';c.stroke()
-          if(j===0){
+          if(j===0 && !lip){
             path([a,b],false)
             c.strokeStyle='#ffd197ac';c.stroke()
           }
@@ -655,8 +659,29 @@ const LandingReplay=(()=>{
       c.lineWidth=.7/scale
       for(let s=last;s>=first && s>finish;s-=4)section(Landing.rim(s),s)
       if(last>=start && first<=finish)
-        for(const [x,s] of Landing.endLip)section(x,s,true)
-      for(let s=Math.min(last,(Math.ceil(start/4)-1)*4);s>=first;s-=4)section(Landing.rim(s),s)
+        for(const [x,s] of Landing.endLip)section(x,s,true,s===start?deck[0].far:null)
+      const visibleDeck=[]
+      for(const segment of deck){
+        const {near,far}=segment
+        const [x,s]=near.top
+        if(s<first)break
+        if(s>last)continue
+        section(x,s,false,near)
+        const dist=Math.abs(s-p.s)
+        if(dist>=160)continue
+        // Shade the recessed rock before adding the debris resting on it.
+        const a=local(near.root),b=local(far.root),d=local(near.rock),e=local(far.rock)
+        const u=local(near.bottom),v=local(far.bottom)
+        if(!(outside(u)&outside(v)&outside(local(near.top))&outside(local(far.top))))visibleDeck.push(segment)
+        if(outside(a)&outside(b)&outside(d)&outside(e)&outside(u)&outside(v))continue
+        path([a,b,e,d],true)
+        c.fillStyle='#101723';c.fill()
+        path([d,e,near.rock[0]<far.rock[0]?a:b],true)
+        c.fillStyle='#151f2e';c.fill()
+        path([u,v,b,a],true)
+        c.fillStyle='#080f19';c.fill()
+      }
+      for(let s=Math.min(last,-4);s>=first;s-=4)section(Landing.rim(s),s)
       // These fragments and fixtures sit below the live edge. Paint them
       // before masking out the rock hidden by the remaining runway.
       for(const panel of field.brokenConcrete()){
@@ -669,6 +694,17 @@ const LandingReplay=(()=>{
         }
       }
       shelfLights(true)
+      // The exposed concrete face is shared with the cockpit view.
+      for(const {near,far,faces} of visibleDeck){
+        const dist=Math.abs(near.top[1]-p.s)
+        c.globalAlpha=clamp((160-dist)/62,0,1)
+        for(const face of faces){
+          path(face.points.map(local),true)
+          c.fillStyle=face.shadow;c.fill()
+        }
+        path([near.top,far.top].map(local),false)
+        c.strokeStyle='#ffd197ac';c.stroke()
+      }
       c.globalAlpha=1
     }
 
