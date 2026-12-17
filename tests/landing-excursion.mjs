@@ -26,6 +26,10 @@ for(const [args,key,side,touchdown] of [
   const {f,history}=fly(...args), hit=f.excursion
   assert.equal(damage.assess(f),null)
   assert.equal(L.grade(f).letter,'F')
+  const report=L.report(f)
+  assert.deepEqual(Object.keys(report),['failure'])
+  assert.equal(report.failure.letter,'F')
+  assert.equal(report.failure.title,touchdown?'Landed off runway':'Drifted off runway')
   assert.equal(L.score(f),0)
   assert.equal(hit.key,key)
   assert.equal(hit.time,history.at(-1).time)

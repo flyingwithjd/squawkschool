@@ -6,6 +6,7 @@ import airfield from "../landing/airfield.js";
 import damage from "../landing/damage.js";
 import impact from "../landing/impact.js";
 import replay from "../landing/replay.js";
+import flightLog from "../landing/sessions.js";
 
 function approach(offset, reason) {
   const f=L.initial("final",L.practice("impossible"));
@@ -30,19 +31,18 @@ function crash({f,pose},net=impact.build(pose,f.lightningHit,f.departure)) {
 }
 
 const center=approach(0,"").f;
-assert.equal(center.env.length,1370);
+assert.equal(center.env.length,1355);
 assert.equal(center.env.width,20);
 assert.equal(center.speed,0);
 assert.equal(L.grade(center).letter,"A+");
 assert.equal(damage.assess(center),null);
 assert.equal(center.bounces,0);
-// Measure to the actual broken edge. A nominal runway length ignores
-// the right main approaching the diagonal cut before the nose reaches it.
-const remaining=Math.min(...["nose","right"].map(key=>{
+// Measure to the first tire to run out of pavement on the irregular slab.
+const remaining=Math.min(...["nose","left","right"].map(key=>{
   const wheel=L.tire(center,key);
-  return L.endRim(wheel.x)-wheel.s;
+  return L.endPanel.reach(wheel.x)-wheel.s;
 }));
-assert.ok(remaining>15 && remaining<30, "Keep a small margin for a precision stop");
+assert.ok(remaining>10 && remaining<20, "Keep a small margin for a precision stop");
 
 // Reproduce the right-main landing at the washout. The wing drops below
 // runway elevation as the strut compresses, with only air underneath it.
@@ -80,13 +80,13 @@ assert.equal(L.grade(overDirt).letter,"F");
 
 // One phone-sized drag (160 px control, 88 px travel). Each row gives the
 // start time and target displacement in whole pixels. Move over 150 ms
-// and hold until the next change. Compare releasing at touchdown with
-// maintaining light back pressure for the first few seconds of rollout.
+// and hold until the next change. Vary how long the pilot maintains
+// light back pressure through rollout.
 const drag=[
   [0,44,11],[1.5,-17,11],[5,8,11],[10,8,0],[17,49,0],[19.5,-14,6],
   [21,42,6],[23.5,-16,31],[25.5,16,42],[27,16,48],[27.5,0,31]
 ];
-for(const hz of [30,60])for(const release of [27.5,31]){
+for(const hz of [30,60])for(const release of [33,35]){
   const f=L.initial("final",L.practice("impossible"));
   const ticks=Math.round(1/(hz*L.dt));
   let index=0;
@@ -101,14 +101,46 @@ for(const hz of [30,60])for(const release of [27.5,31]){
     const input=t>=release ? {turn:0,pull:0} : L.yoke(dx,dy,88);
     for(let tick=0;tick<ticks;tick++)L.advance(f,input,L.dt);
   }
-  assert.ok(f.ended);
-  if(release===27.5)assert.equal(f.reason,"Overrun");
-  else assert.ok(!f.reason && f.speed===0 && L.score(f)>=500);
+  assert.ok(f.ended && !f.reason && f.speed===0 && L.score(f)>=500);
+  for(const key of ["left","right","nose"]){
+    const wheel=L.tire(f,key);
+    // At 30 Hz the left main stops just shy of the diagonal fracture.
+    assert.equal(L.endPanel.contains(wheel.s,wheel.x),key==="nose" || (release===33 && (key!=="left" || hz===60)));
+    assert.ok(f.wheels[key].down);
+  }
 }
 
-// No flat continuation past the end. A wheel on the right loses ground
-// first, and the hillside beside the left shoulder is still there.
-const end=center.env.length;
+// The same detachable piece supports all three tires on a close stop.
+const end=center.env.length, panel=L.endPanel;
+assert.ok(panel.end>end+6 && panel.end<end+6.5);
+// The fracture runs forward to the left. Rock supports the heel of the
+// panel, while its forward lip hangs well above the mountainside.
+assert.ok(L.endRim(-2.5)-L.endRim(1.8)>1.3);
+assert.equal(L.downslope(L.endRim(0)+.25,0),-panel.thickness);
+assert.ok(L.downslope(panel.end-.5,0)<-8);
+const slabMesh=airfield.endSlab();
+assert.deepEqual(slabMesh.rim.slice(0,slabMesh.tear.length),slabMesh.tear);
+assert.ok(slabMesh.tear.some(([,s],i,line)=>i && s>line[i-1][1]+.2));
+for(const faces of [slabMesh.rock,slabMesh.lid,slabMesh.fixed,slabMesh.rift])
+  assert.ok(faces.length && faces.every(face=>face.points.flat().every(Number.isFinite)));
+for(const x of [-1.5,0,1.5]){
+  const joint=L.endRim(x),tip=panel.reach(x);
+  assert.ok(tip>end+6 && tip<=panel.end);
+  // All three tires only fit together in the final foot or so.
+  const lastMain=Math.max(L.endRim(x-4.1),L.endRim(x+4.1));
+  const room=tip-lastMain-L.wheelbase;
+  assert.ok(room>.5 && room<1.5);
+  for(const side of [-4.1,4.1]){
+    assert.ok(panel.contains(tip-L.wheelbase,x+side));
+    assert.ok(L.downslope(tip-L.wheelbase,x+side)<-5);
+  }
+  assert.ok(!panel.contains(joint-.1,x) && !panel.contains(tip+.1,x));
+  for(const s of [joint+1,tip-.1]){
+    assert.ok(panel.contains(s,x));
+    assert.equal(L.relief(center.env,s,x),panel.height(s,x));
+  }
+  assert.ok(panel.height(joint+panel.crest,x)>.1 && panel.height(tip-.1,x)<.1);
+}
 assert.ok(center.env.trees.every(t=>t.s+t.r<end));
 assert.ok(L.endRim(4)<L.endRim(0) && L.endRim(0)<L.endRim(-4));
 assert.equal(L.downslope(end,-12),0);
@@ -130,7 +162,7 @@ for(let x=-10;x<=10;x+=.25){
   const station=L.endRim(x);
   assert.ok(Math.abs(L.rim(station)-x)<1e-7);
   assert.equal(L.downslope(station-.1,x),0);
-  assert.ok(L.downslope(end+2,x)<0);
+  assert.ok(L.downslope(panel.end,x)<0);
 }
 for(const {points} of center.env.fractures){
   for(const [x,s] of points)assert.ok(x<=L.rim(s)+1e-6);
@@ -294,11 +326,13 @@ for(const turn of [-1,1]){
   assert.ok(f.contact && !f.ended && turn*f.bank>1);
   assert.ok(Math.abs(f.yaw)<.1);
 }
-// A well placed landing can stop even after releasing the yoke. Float
-// past the wreck or pull back into a bounce and the cliff is still in play.
-const long=touchdown(1.04);
+// A nose overrun starts the fall. Only contact with the airframe
+// releases the slab. A high, fast bounce can clear it altogether.
+const long=touchdown(1.04),fast=touchdown(1.15);
 assert.ok(long.s>mains.s+150);
-for(const [start,pull,stops] of [[mains,0,true],[mains,.2,true],[mains,.45,false],[long,0,false]]){
+for(const [start,pull,stops,strike] of [[mains,0,true],[mains,.2,true],[mains,-.01,true],[mains,-.018,true],
+  [mains,-.025,false,"Belly"],[mains,-.1,false,"Belly"],[mains,.45,false,"Tail"],
+  [long,0,false,"Tail"],[fast,0,false,null],[fast,1,false,"Tail"]]){
   const f=structuredClone(start);
   const history=[];
   for(let i=0;i<2500 && !f.ended;i++){
@@ -306,15 +340,75 @@ for(const [start,pull,stops] of [[mains,0,true],[mains,.2,true],[mains,.45,false
     replay.record(history,f);
   }
   assert.ok(f.ended);
+  const right=L.tire(f,"right"),left=L.tire(f,"left"),nose=L.tire(f,"nose");
+  assert.equal(flightLog().finishNight(f,L.score(f),false),stops);
+  for(const main of [left,right]){
+    assert.ok(main.x<=L.rim(main.s) || panel.contains(main.s,main.x));
+    if(!stops || pull===-.018)assert.ok(panel.contains(main.s,main.x));
+  }
   if(stops){
     assert.ok(f.speed===0 && L.score(f)>=500 && !f.departure);
+    assert.ok(f.wheels.left.down && f.wheels.nose.down && f.wheels.right.down && f.settledTime>=1);
+    if(pull===-.018){
+      assert.ok(panel.contains(nose.s,nose.x));
+      assert.ok(Math.abs(f.bank)<1 && Math.abs(f.rollRate)<1);
+      assert.equal(L.grade(f).title,'Stopped on the last slab');
+      assert.ok(panel.reach(nose.x)-nose.s<.5);
+      assert.equal(damage.assess(f),null);
+      const tipped=structuredClone(f);
+      tipped.wheels.right.down=false;
+      assert.equal(flightLog().finishNight(tipped,L.score(f),false),false);
+      // Even a stale all-wheels-down sample must fail on the step a
+      // main passes the broken shoulder while the nose is still supported.
+      const drifting=structuredClone(f);
+      Object.assign(drifting,{s:f.s-1,x:1.85,ended:false,sideSpeed:0});
+      const front=L.tire(drifting,"nose"),outboard=L.tire(drifting,"right");
+      assert.ok(panel.contains(front.s,front.x) && outboard.x>L.rim(outboard.s));
+      assert.ok(!panel.contains(outboard.s,outboard.x));
+      L.advance(drifting,{turn:0,pull:0},L.dt);
+      assert.equal(drifting.reason,"Overrun");
+      assert.ok(!drifting.departure.panel);
+      assert.equal(L.report(drifting).failure.letter,"F");
+      assert.equal(flightLog().finishNight(drifting,L.score(f),false),false);
+    }
     continue;
   }
   assert.equal(f.reason,"Overrun");
-  assert.ok(f.departure.end && !f.treeHit && !f.excursion);
-  const right=L.tire(f,"right"),left=L.tire(f,"left");
-  assert.ok(right.x>L.rim(right.s) && left.x<L.rim(left.s));
-  const fall=crash({f,pose:history.at(-1)});
+  assert.equal(damage.assess(f).label,"Overrun");
+  // The faster of these two runs has the nose high enough to clip
+  // the lip with the tail. Speed alone cannot predict the break.
+  if(start===fast)assert.ok(pull===1 ? f.speed>30*L.KNOT : f.speed<30*L.KNOT);
+  assert.ok(f.departure.end && f.departure.panel && !f.treeHit && !f.excursion);
+  assert.ok(nose.s>=panel.reach(nose.x));
+  assert.equal(L.report(f).failure.letter,"F");
+  const pose=history.at(-1),net=impact.build(pose,f.lightningHit,f.departure);
+  const fall=crash({f,pose},net);
+  const releases=fall.events.filter(e=>e.kind==="release");
+  assert.equal(fall.report.panelStrike,strike);
+  if(strike){
+    assert.equal(releases.length,1);
+    const {time,s,x}=releases[0];
+    assert.ok(time>0 && time===fall.report.panelRelease && panel.contains(s,x));
+    assert.equal(releases[0].strike,strike==="Tail"?"Tail boom":"Cabin");
+    if(strike==="Tail"){
+      // Check the physics frame before the tail catches. The entire
+      // contact patch of both mains must already be past the tip.
+      const frame=Math.ceil(time*fall.hz)-1;
+      for(const leg of [net.gear[0],net.gear[2]])for(const node of leg.rings[0].ids){
+        const station=pose.s+fall.follow[3*frame]+fall.track[fall.P*frame+3*node]/256;
+        assert.ok(station>panel.end);
+      }
+    }
+    assert.equal(fall.panelTrack.length,(fall.frames+1)*12);
+    assert.ok(fall.panelTrack.every(Number.isFinite));
+    const lastPose=fall.panelTrack.subarray(-12);
+    assert.ok(lastPose[2]<-2,"Concrete should fall below the runway");
+  }else{
+    assert.ok(f.speed>15*L.KNOT);
+    assert.equal(releases.length,0);
+    assert.equal(fall.report.panelRelease,null);
+    assert.ok(!fall.panelTrack);
+  }
   assert.ok(fall.follow.at(-2)<-30 && fall.follow.at(-1)>10);
   assert.ok(fall.bursts.some(b=>b.soil));
   assert.ok(fall.report.tears.length>0);

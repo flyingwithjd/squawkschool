@@ -688,6 +688,13 @@
         if((f.x-x)*ds+(s-f.s)*dx<=0)continue
         for(const face of faces)poly(face.points,lit?face.color:face.shadow)
       }
+      if(atEnd)for(const face of Airfield.endSlab().rock)poly(face.points,face.color)
+      if(atEnd)for(const wall of Airfield.endSlab().walls){
+        const [x,s]=wall.points[0],[u,v]=wall.points[3]
+        if((f.x-x)*(v-s)+(s-f.s)*(u-x)<=0)continue
+        poly(wall.points,lit?wall.color:wall.shadow)
+        poly(wall.cap,lit?'#393434':'#151d26')
+      }
       const top=projectedPolygon([...edge,...inside.reverse()])
       shape(top || [],lit?'#574e39':'#162231')
       // Mask the road texture and markings once, with the same cut
@@ -697,6 +704,7 @@
         // Bare rock on the far left is in shadow. End the warm headlight
         // spill with the asphalt, leaving only fog straight ahead.
         if(lit)rect(-190,L,190,far-L,'#19222e')
+        rect(-R,L,2*R,lip[0][1]-L,lit?'#898780':'#111d23')
       }
       if(!lit)for(let j=1;j<edge.length;j++){
         const [x,s]=edge[j], [x2,s2]=edge[j-1]
@@ -768,6 +776,14 @@
       }
       if(night){
         c.restore()
+        // The projecting slab is beyond the rock mask. Light it in both
+        // passes before the runway disappears into the valley fog.
+        if(atEnd){
+          const {lid,fixed,rift}=Airfield.endSlab()
+          for(const face of lid)poly(face.points,lit?face.color:face.shadow)
+          for(const face of fixed)poly(face.points,lit?face.color:face.shadow)
+          for(const face of rift)poly(face.points,lit?face.color:face.shadow)
+        }
         // Raised concrete and cracks sit on top of the pavement.
         if(dark)c.globalAlpha=.48
         for(const face of f.env.fractures){

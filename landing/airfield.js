@@ -3,7 +3,7 @@
 const Airfield = (() => {
   'use strict'
   const rad = Math.PI / 180
-  const {wind,KNOT,rim,endLip,downslope,slabs,slabEdge}=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
+  const {wind,KNOT,rim,endLip,endPanel,downslope,slabs,slabEdge}=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
 
   // Sample the air at the mast, including local gusts and tree shelter.
   // The pilot may still be in stronger wind above the clearing.
@@ -267,6 +267,127 @@ const Airfield = (() => {
     return deck
   }
 
+  // One last pour sticks out over the valley. Keep the raised joint,
+  // torn sides and underside together so they fall as a single piece.
+  let panel
+  function endSlab(){
+    if(panel)return panel
+    const {outline,height,thickness,joint,tip,rockRows}=endPanel
+    const top=(x,s)=>[x,s,height(s,x)]
+    const lower=([x,s])=>[x,s,-thickness]
+    // Trace the heave along the actual diagonal tear. The two exposed
+    // ends of each row follow the chipped sides all the way to the lip.
+    function ridge(i,d){
+      const [x,s]=joint[i]
+      if(!i || i===joint.length-1){
+        const [u,v]=i?tip[0]:tip.at(-1)
+        return top(x+(u-x)*d/(v-s),s+d)
+      }
+      return top(x,s+d)
+    }
+    const n=joint.length
+    const heel=outline.slice(0,n)
+    const crest=joint.map((_,i)=>ridge(i,endPanel.crest))
+    const toe=joint.map((_,i)=>ridge(i,endPanel.toe))
+    const outer=[heel.at(-1),crest.at(-1),toe.at(-1),...outline.slice(n),toe[0],crest[0],heel[0]]
+    // The main split crosses both sides of the joint. It opens into a
+    // gap on release, while the branches on the lid fall with the slab.
+    // Offsets stay relative to the same runway end as the collision surface.
+    const split=[[-5.81,-.03,.18],[-5.19,.18,.12],[-4.78,-.25,.32],
+      [-4.13,-.19,.14],[-3.64,-.62,.15],[-3.31,-.31,.08],
+      [-2.54,-.39,.17],[-2.17,-.06,.09],[-2.06,-.82,.35],
+      [-1.56,-1.24,.16],[-.97,-.88,.08],[-.41,-.96,.11],
+      [.12,-1.57,.26],[.69,-1.35,.11],[1.27,-1.47,.13],
+      [1.38,-2.05,.18],[2.08,-1.87,.07],[2.67,-1.49,.21],
+      [3.41,-2.06,.13],[4.08,-2.02,.28],[4.32,-2.5,.12],
+      [4.91,-2.24,.08],[5.26,-2.64,.17],[5.77,-2.67,.3]]
+    const tear=split.map(([x,d])=>[x,endPanel.stripEnd+d,0])
+    const border=[...tear,...outer.slice(1,-1)]
+    const lid=[],walls=[],rift=[]
+    const add=(color,shadow,replay,...points)=>lid.push({color,shadow,replay,points})
+    add('#938d84','#111d23','#1b293b',...border)
+    add('#716c66','#151e25','#263142',...tear,...crest.slice().reverse())
+    // The bump is a buckle in the pavement. Only isolated chips expose
+    // aggregate. A continuous bright bevel would read as a saw cut.
+    for(let i=1;i<n;i++){
+      const j=i-1
+      add('#857f77','#101a21','#202e40',crest[j],crest[i],toe[i],toe[j])
+      if(i===3 || i===6 || i===11 || i===16)
+        add('#b19e84','#2e3034','#81725d',ridge(j,.28),ridge(i,.42),ridge(j,.78))
+    }
+    // A fissure has an open core and one chipped, lighter bank. Widths
+    // taper to zero where the branches run out in intact pavement.
+    function crack(faces,path){
+      const edge=k=>path.map(([x,s,width],i)=>{
+        const a=path[Math.max(0,i-1)],b=path[Math.min(path.length-1,i+1)]
+        const dx=b[0]-a[0],ds=b[1]-a[1],d=k*width/Math.hypot(dx,ds)
+        return top(x-d*ds,endPanel.stripEnd+s+d*dx)
+      })
+      const near=edge(-.48),far=edge(.52)
+      faces.push({color:'#a69178',shadow:'#343338',replay:'#b69d7f',points:[...far,...edge(1.23).reverse()]},
+        {color:'#241f1b',shadow:'#040810',replay:'#070c14',points:[...near,...far.reverse()]})
+    }
+    crack(rift,split)
+    // The chipped top layer bridges the few inches between the rock
+    // survey and the crack. It stays behind when the piece detaches.
+    const fixed=[{points:[...heel,...tear.slice().reverse()],color:'#817d76',shadow:'#111d23',replay:'#1a2637'}]
+    crack(fixed,[[-3.64,-.62,.12],[-4.04,-1.16,.08],[-3.98,-1.64,.07],
+      [-4.78,-2.19,.1],[-5.06,-2.96,.04],[-6.46,-3.59,0]])
+    crack(fixed,[[.12,-1.57,.17],[-.09,-2.04,.08],[-.81,-2.51,.12],
+      [-.73,-2.88,.03],[-1.42,-3.29,.06],[-1.83,-4.77,0]])
+    crack(fixed,[[4.32,-2.5,.08],[4.04,-3.09,.05],[4.11,-3.73,.06],[3.53,-4.42,0]])
+    crack(lid,[[-2.17,-.06,.15],[-2.72,.67,.09],[-2.64,1.22,.06],
+      [-3.62,1.85,.1],[-3.9,2.52,0]])
+    crack(lid,[[2.67,-1.49,.16],[2.49,-.57,.08],[1.26,.25,.13],
+      [1.41,.74,.07],[.35,1.3,.04],[-.23,2.41,0]])
+    crack(lid,[[5.07,1.89,.27],[4.41,1.74,.11],[3.9,.98,.06],
+      [3.41,.89,.09],[2.49,-.57,.03]])
+    crack(lid,[[-1.33,6.19,.26],[-1.27,5.69,.13],[-1.65,5.27,.1],
+      [-.62,4.34,.05],[-.27,3.15,0]])
+    crack(lid,[[-1.65,5.27,.09],[-2.28,5.15,.05],[-3.17,4.38,0]])
+    const chip=(x,d)=>top(x,endPanel.stripEnd+d)
+    add('#82776a','#162128','#84715e',chip(5.74,2.02),chip(4.99,1.52),chip(5.07,1.89))
+    add('#80705f','#1d252b','#6c6359',chip(-1.33,6.19),chip(-1.27,5.69),chip(-1.65,6.46))
+    // The broken ledge stays attached to the mountain after the fall.
+    // Continue its buttresses down into the first band of exposed rock.
+    const rock=[],ledges=[]
+    for(const [s,w] of rockRows){
+      const x=rim(s)
+      const row=[0,Math.min(.11,w),w,w+.84,9+1.5*Math.cos(s)].map(d=>[x+d,s,downslope(s,x+d)])
+      ledges.push(row)
+    }
+    // Several small teeth of the fracture sit on a single, much broader
+    // face of rock. Merge those facets below the bearing surface.
+    const faces=[0,2,5,8,12,16,ledges.length-1]
+    const stone=['#19283c','#27364a','#1d2c40','#142237','#223146']
+    for(let k=3;k>=0;k--){
+      const palette=k===0?['#63616a','#414457']:k===1?['#534d45','#72624f']:
+        k===2?['#394b62','#4d5d72','#233448','#3a5066','#293c53']:stone
+      const rows=k<2?ledges.map((_,i)=>i):faces
+      for(let i=1;i<rows.length;i++){
+        const a=rows[i-1],b=rows[i]
+        const points=k===3?[ledges[a][k],ledges[b][k]]:ledges.slice(a,b+1).map(r=>r[k])
+        rock.push({points:[...points,ledges[b][k+1]],color:palette[i%palette.length]})
+        rock.push({points:[ledges[a][k],ledges[b][k+1],ledges[a][k+1]],color:palette[(i+1)%palette.length]})
+      }
+    }
+    // The exposed wall shares its broken outline with the falling face.
+    for(let i=1;i<tear.length;i++){
+      const a=tear[i-1],b=tear[i]
+      rock.push({points:[a,b,lower(b),lower(a)],color:stone[i%stone.length]})
+    }
+    const floor=border.map(lower)
+    for(let i=0;i<border.length;i++){
+      const j=(i+1)%border.length,a=border[i],b=border[j]
+      const cap=([x,s,h])=>[x,s,h-.17]
+      const notch=[a[0]*.38+b[0]*.62,a[1]*.38+b[1]*.62,a[2]*.38+b[2]*.62-.4]
+      walls.push({points:[a,floor[i],floor[j],b],cap:[a,cap(a),notch,cap(b),b],
+        color:i%3?'#857462':'#665c52',shadow:i%3?'#38404b':'#232c39'})
+    }
+    panel={lid,walls,floor,rim:border,outer,tear,rift,fixed,rock}
+    return panel
+  }
+
   // Build the loose concrete once, outside the tire-support and scoring
   // boundaries. The cockpit, replay and impact solver share its height.
   const ground=(x,s,lift=0)=>[x,s,downslope(s,x)+lift]
@@ -406,6 +527,6 @@ const Airfield = (() => {
     c.globalAlpha=alpha
   }
 
-  return {thresholdCount,markings,papi,signal,shelfLights,power,deckEdge,brokenConcrete,wreckSmoke,windsock,tumbleweeds,drawTumbleweed}
+  return {thresholdCount,markings,papi,signal,shelfLights,power,deckEdge,endSlab,brokenConcrete,wreckSmoke,windsock,tumbleweeds,drawTumbleweed}
 })()
 if (typeof module!=='undefined') module.exports = Airfield

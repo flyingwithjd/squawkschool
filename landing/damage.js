@@ -2,7 +2,7 @@
 // independent of these game thresholds and never consume debris positions.
 const LandingDamage=(()=>{
   'use strict'
-  const {noseImpact,clamp,surfaceHeight}=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
+  const {noseImpact,clamp,surfaceHeight,endPanel,panelPoint}=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
   const solver=typeof module!=='undefined'?require('./impact.js'):LandingImpact
   const sat=x=>clamp(x,0,1)
   function assess(f){
@@ -12,7 +12,7 @@ const LandingDamage=(()=>{
       return {kind:'breakup',label,side:f.treeHit?.side || Math.sign(f.bank),time:f.time,duration:5.5}
     }
     if(f.departure){
-      const label=f.fracture?'Right wheel hit raised concrete':f.departure.end?'Over the broken edge':'Cliff descent'
+      const label=f.fracture?'Right wheel hit raised concrete':f.departure.end?'Overrun':'Cliff descent'
       return {kind:'breakup',label,side:1,time:f.time,duration:7.5}
     }
     if(f.treeHit || f.rockHit || f.wreckHit){
@@ -300,8 +300,12 @@ function trackTail(net,data){
 function prepare(f,p,event,wires,shells,baked){
   const net=solver.build(p,f.lightningHit,f.departure)
   const data=baked||solver.simulate(net,f,p,event)
-  const {frames,hz,P,track,follow,failure,marks,bursts,events,report,chips}=data
-  const height=data.height||solver.terrain(f,p)
+  const {frames,hz,P,track,follow,failure,marks,bursts,events,report,chips,panelTrack}=data
+  const terrain=data.height||solver.terrain(f,p)
+  const moving=panelTrack && new Float64Array(12)
+  let panelPose
+  const height=f.env.cliff?(x,z)=>!panelPose && endPanel.contains(p.s+x,p.x+z)?
+    endPanel.height(p.s+x,p.x+z)-p.h:terrain(x,z):terrain
   const exposeAt=events.find(e=>e.kind==='tear'&&/cowl|Firewall/.test(e.part))?.time??Infinity
   const splitAt=events.find(e=>e.part==='Tail joint'&&e.kind==='first')?.time??Infinity
   const geo=skin(net,wires,shells,Number.isFinite(exposeAt),Number.isFinite(splitAt))
@@ -327,6 +331,9 @@ function prepare(f,p,event,wires,shells,baked){
   function frame(t,project){
     camera=project
     const a=clamp(t*hz,0,frames),n=Math.min(frames-1,Math.floor(a)),mix=a-n
+    panelPose=panelTrack && t>=report.panelRelease?moving:undefined
+    if(panelPose)for(let i=0,j=12*n;i<12;i++,j++)
+      panelPose[i]=panelTrack[j]+mix*(panelTrack[j+12]-panelTrack[j])
     for(let k=0,j=n*P;k<P;k++,j++)pos[k]=(track[j]+(track[j+P]-track[j])*mix)/256
     for(const align of fittings)align()
     const shift=i=>follow[n*3+i]+(follow[n*3+i+3]-follow[n*3+i])*mix
@@ -336,7 +343,7 @@ function prepare(f,p,event,wires,shells,baked){
       g.hide=pos[i]**2+pos[i+1]**2+pos[i+2]**2>solver.VISIBLE_RADIUS**2
     }
     for(const a of geo.all)a.culled=a.g.hide||a.name==='split'&&t<splitAt||a.name==='motor'&&t<exposeAt
-    return {...p,s:p.s+dx,h:p.h+dy+surfaceHeight(f.env,p.s)-surfaceHeight(f.env,p.s+dx),x:p.x+dz}
+    return {...p,s:p.s+dx,h:p.h+dy+surfaceHeight(f.env,p.s)-surfaceHeight(f.env,p.s+dx),x:p.x+dz,panelPose}
   }
   const a=[],b=[]
   // A fall can scrape pavement and dig into the slope at the same time.
@@ -435,6 +442,12 @@ function prepare(f,p,event,wires,shells,baked){
       c.stroke()
     }
   }
+  function markPoint(x,z,at,out){
+    if(panelPose && at<report.panelRelease && endPanel.contains(p.s+x,p.x+z)){
+      const [X,S,H]=panelPoint([p.x+z,p.s+x,endPanel.height(p.s+x,p.x+z)],panelPose)
+      camera(S-p.s-dx,H-p.h-dy,X-p.x-dz,out,0)
+    }else camera(x-dx,height(x,z)-dy,z-dz,out,0)
+  }
   function shadows(c,t,scale){
     c.save()
     for(const soil of materials)for(let pen=0;pen<2;pen++){
@@ -447,7 +460,7 @@ function prepare(f,p,event,wires,shells,baked){
         // backward through a segment that spans multiple replay frames.
         const u=t>=m.end?1:(t-m.time)/(m.end-m.time)
         const x=m.a+(m.x-m.a)*u,z=m.b+(m.z-m.b)*u
-        camera(m.a-dx,height(m.a,m.b)-dy,m.b-dz,a,0);camera(x-dx,height(x,z)-dy,z-dz,b,0)
+        markPoint(m.a,m.b,m.time,a);markPoint(x,z,m.end,b)
         if(a[2]<=0||b[2]<=0)continue
         c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1])
       }

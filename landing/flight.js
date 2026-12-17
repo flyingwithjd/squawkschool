@@ -56,11 +56,14 @@
     medium:     {label:'Intermediate', name:'High Mesa',  width:100, length:3600, aim:750, ridges:.67, mesa:true, cross:4, gust:1.25},
     hard:       {label:'Advanced',     name:'Pine Hollow',width:28,  length:1520, aim:550, ridges:1.48, grass:true, cross:-6, gust:1.56,
       cloud:{base:96,top:139}},
-    impossible: {label:'Extreme',      name:'The Notch',  width:20,  length:1370, aim:480, ridges:1.85, grass:true, night:true, cliff:true, fog:136, cross:-6, gust:1.6}
+    impossible: {label:'Extreme',      name:'The Notch',  width:20,  length:1355, aim:480, ridges:1.85, grass:true, night:true, cliff:true, fog:136, cross:-6, gust:1.6}
   }
   // Scatter a whole wood, then leave a clearing with independent,
   // scalloped edges. One seeded map drives both cameras and collisions.
-  function forest({length,night}) {
+  function forest({length:runwayLength,night}) {
+    // The clearing predates the broken runway. Keep the same seeded
+    // trees and wind shelter when the last stretch of concrete changes.
+    const length=night?1370:runwayLength
     let seed=night?731:1049
     const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
     const trees=[], cells=new Map()
@@ -174,18 +177,26 @@
   const cutEdge=new Float64Array(Math.ceil(airports.impossible.length/4)+1).fill(10)
   for(const [start,profile] of gaps)cutEdge.set(profile,start/4)
   const innerLimit=Math.min(...cutEdge)
-  // The right half starts falling away first. The tear runs across the
-  // last of the pavement to the left shoulder. Vertices are [x, station].
-  const endLip=[[-10,1370],[-8.4,1369.96],[-7.9,1369.74],[-5.8,1369.68],
-    [-4.6,1369.50],[-2.3,1369.48],[-1.65,1369.37],[0,1369.32],
-    [1.25,1368.3],[1.6,1366.4],[2.9,1365.8],[3.45,1362.75],[4.5,1361.45],
-    [4.75,1357.2],[5.85,1356.4],[6.3,1351],[6.45,1345.6],
-    [7.6,1344.1],[7.9,1340],[8.9,1337.7],[9.35,1331],[10,1330]]
+  // The fracture lies behind both main tires by the time the nose
+  // reaches the tip. Each vertex gives lateral position, offset from the
+  // runway end and width of the supporting rock ledge, all in feet.
+  const stripEnd=airports.impossible.length
+  const atEnd=points=>points.map(([x,d,...rest])=>[x,stripEnd+d,...rest])
+  const joint=atEnd([[-5.81,-.03,1.26],[-5.16,-.06,1.14],[-4.89,-.2,1.46],
+    [-4.23,-.23,1.64],[-3.94,-.41,1.42],[-2.77,-.45,1.78],
+    [-2.19,-.54,1.63],[-2.05,-.96,2.28],[-1.44,-1.01,2.04],
+    [-.38,-1.06,1.61],[.08,-1.38,1.77],[.95,-1.41,1.52],
+    [1.39,-1.79,1.83],[1.88,-1.9,1.59],[3.6,-1.99,1.28],
+    [3.83,-2.22,.92],[4.95,-2.26,.7],[5.77,-2.67,.35]])
+  const leftBank=atEnd([[-10,.84],[-9.47,.38],[-8.26,.32],[-7.08,.02]])
+  const rightBank=atEnd([[5.99,-4.93],[6.03,-8.49],[6.24,-9.11],[6.3,-13.45],
+    [6.54,-13.89],[6.87,-16.5],[7.6,-17.9],[8.9,-21],[10,-25]])
+  const endLip=[...leftBank,...joint.map(([x,s])=>[x,s]),...rightBank]
   const cornerStart=endLip.at(-1)[1]
   function rim(s){
     if(s<0)return shelf(s)
-    if(s>=airports.impossible.length){
-      const d=s-airports.impossible.length
+    if(s>=endLip[0][1]){
+      const d=s-endLip[0][1]
       // The mountain continues to the left, well clear of the strip.
       return endLip[0][0]-smooth(d/32)*(20+4*Math.sin(.09*d)+1.35*Math.sin(.38*d))
     }
@@ -216,6 +227,72 @@
       return s+(t-s)*(x-a)/(b-a)
     }
     return endLip.at(-1)[1]
+  }
+  // The last piece bridges open air. Keep the bedrock survey (and the
+  // markings on the strip) intact when the concrete pulls away.
+  const endPanel=(()=>{
+    const crest=.46,toe=1.28
+    function height(s,x){
+      const d=s-endRim(clamp(x,joint[0][0],joint.at(-1)[0]))
+      return .15*smooth(d/crest)-.12*smooth((d-crest)/(toe-crest))-.085*clamp((s-stripEnd-5)/1.5,0,1)
+    }
+    // Just over one wheelbase of concrete survives down the middle.
+    // Two battered shoulders carry the mains, then taper in at the nose.
+    const tip=atEnd([[5.96,-1.08],[5.69,-.79],[5.86,.32],[5.67,1.46],
+      [5.74,2.02],[5.07,1.89],[4.85,2.67],[3.71,2.78],
+      [3.47,3.96],[2.56,4.28],[2.36,5.25],[1.81,5.46],
+      [1.69,6.03],[.82,6.38],[.62,6.23],[-.48,6.41],
+      [-1.33,6.19],[-1.65,6.46],[-2.3,6.35],[-2.67,5.52],
+      [-3.11,5.71],[-4.17,4.92],[-4.02,4.47],[-5.23,4.16],
+      [-5.57,3.68],[-5.43,2.91],[-5.95,2.68],[-5.76,1.56]])
+    const outline=[...joint,...tip].map(([x,s])=>[x,s,height(s,x)])
+    const start=joint.at(-1)[1], end=Math.max(...tip.map(([,s])=>s))
+    const minX=Math.min(...outline.map(p=>p[0])),maxX=Math.max(...outline.map(p=>p[0]))
+    function contains(s,x){
+      if(s<start || s>end || x<minX || x>maxX)return false
+      let inside=false
+      for(let i=0,j=outline.length-1;i<outline.length;j=i++){
+        const a=outline[i],b=outline[j]
+        if((a[1]>s)!==(b[1]>s) && x<a[0]+(s-a[1])*(b[0]-a[0])/(b[1]-a[1]))inside=!inside
+      }
+      return inside
+    }
+    // Follow a wheel straight ahead to the first break, including the
+    // torn corner. A wheel outside the joint can't jump a gap to the slab.
+    function reach(x){
+      if(x<joint[0][0] || x>joint.at(-1)[0])return endRim(x)
+      let far=end
+      for(let i=joint.length;i<=outline.length;i++){
+        const a=outline[i-1],b=outline[i%outline.length]
+        if((a[0]>x)!==(b[0]>x))far=Math.min(far,a[1]+(x-a[0])*(b[1]-a[1])/(b[0]-a[0]))
+      }
+      return far
+    }
+    // The mountain juts out under the rear of the slab. Leave a shelf
+    // of bare rock when the slab drops, then a steep, chipped face.
+    const thickness=.86
+    const rockRows=[[leftBank.at(-2)[1],0],[leftBank.at(-1)[1],1.32],
+      ...joint.map(([,s,w])=>[s,w]),[rightBank[0][1],0]]
+    function bearing(s){
+      if(s>=rockRows[0][0] || s<=rockRows.at(-1)[0])return 0
+      for(let i=1;i<rockRows.length;i++){
+        const [b,w]=rockRows[i]
+        if(s<b)continue
+        const [a,v]=rockRows[i-1]
+        return w+(v-w)*(s-b)/(a-b)
+      }
+      return 0
+    }
+    return {outline,joint,tip,start,end,stripEnd,height,crest,toe,contains,reach,thickness,rockRows,bearing,
+      banks:[[...leftBank,joint[0]],[joint.at(-1),...rightBank]],
+      center:[-.23,stripEnd+1.87,-thickness/2],halfWidth:4.56,halfLength:2.42}
+  })()
+  // The camera and skid marks share the slab's recorded center and axes.
+  function panelPoint(point,pose){
+    if(!pose)return point
+    const [x,s,h]=endPanel.center,dx=point[0]-x,ds=point[1]-s,dh=point[2]-h
+    const coord=i=>pose[i]+dx*pose[3+i]+ds*pose[6+i]+dh*pose[9+i]
+    return [coord(0),coord(1),coord(2)]
   }
   // Survey the exposed rock every eight feet along the strip. Pairs are
   // distance out from the lip and drop below pavement, both in feet. The
@@ -273,6 +350,17 @@
     const a=cliffSection(start), b=cliffSection(start+8)
     let left=12
     if(d<left){
+      if(s>=cornerStart && d<9){
+        const w=endPanel.bearing(s)
+        if(w>0){
+          const top=endPanel.thickness
+          if(d<=w)return Math.min(top,d*8)
+          const toe=w+.84
+          const base=5.8+1.3*Math.sin(2*s)
+          if(d<toe)return lerp(top,base,(d-w)/(toe-w))
+          return lerp(base,cliffDrop(s,9),(d-toe)/(9-toe))
+        }
+      }
       // Blend the first surveyed fold into the shoulder at the lip.
       const fold=lerp(a[0][1],b[0][1],t)-1.65*left
       return 1.65*d+fold*smooth(d/15)/smooth(left/15)+24*undercut(s)*(d/left)*(1-d/left)
@@ -391,7 +479,7 @@
     [938,-6,6,-.42,.10,5],[974,-10,2,-.94,.08,6],[1016,-4,6,.77,.125,6],
     [1085,-10,8,-.51,.105,5],[1109,-2,9,-.68,.065,4],[1153,-9,6,.46,.12,5],
     [1211,-10,2,1.1,.08,4],[1232,-5,8,-.62,.14,6],[1282,-10,7,.46,.11,4],
-    [1314,-4,8,.93,.105,5],[1338,-10,6,-.54,.12,4],[1356,-5,4.5,.32,.09,4]
+    [1314,-4,8,.93,.105,5],[1338,-10,6,-.54,.12,4],[stripEnd-8,-5,4.5,.32,.09,4]
   ].map(([station,left,right,skew,rise,width])=>{
     const count=Math.ceil((right-left)/1.6), step=(right-left)/count
     const line=Array.from({length:count+1},(_,i)=>{
@@ -547,6 +635,7 @@
     // irregular tear across the last few feet of the bench.
     for(let i=1;i<endLip.length;i++){
       const [x,s]=endLip[i], [px,ps]=endLip[i-1]
+      if(s>=endPanel.start && ps<=joint[0][1])continue
       const a=[px,ps,0],b=[x,s,0],c=[x-1-.46*Math.cos(i*4),s-.35,.08]
       face(i%2?'#66594b':'#827667',a,b,c)
       face('#c2a686',a,b,[x-.25,s-.36,.12])
@@ -571,6 +660,7 @@
   // The road texture and the braking model share this transition.
   const wetness=s=>1-smooth((s-835)/80)
   function relief(env,s,x){
+    if(env.cliff && endPanel.contains(s,x))return endPanel.height(s,x)
     if(!env.grass || s<0 || s>env.length)return 0
     // Broad swells carry shorter corrugations. The packed center lane is
     // smoother than the shoulders and the turf beyond the landing patch.
@@ -734,6 +824,7 @@
   const tireRadius=.68, tread=.48
   function support(env,s,x){
     if(!env.cliff || s<0 || (x+tread/2<innerLimit && s<cornerStart))return 1
+    if(endPanel.contains(s,x))return 1
     return smooth(.5+(rim(s)-x)/tread)
   }
   function heights(f,footprint) {
@@ -806,7 +897,7 @@
     for(let d=0;d<span && tip+d*sb*cp<=.5;d+=.25){
       for(const along of [-.99,.685,2.36]){
         const [x,s,h]=point(along,y,side*(span-d))
-        const ground=x>rim(s)?downslope(s,x):relief(f.env,s,x)
+        const ground=x>rim(s) && !endPanel.contains(s,x)?downslope(s,x):relief(f.env,s,x)
         if(h<=ground)return true
       }
     }
@@ -856,7 +947,9 @@
       speed: env.trim, gamma: FINAL, vz: env.trim * Math.sin(FINAL)+air.up,
       stalled: false, warning: 0, separated: 0, hadStall: false, groundEffect: 0,
       time: 0, pull: 0, turn: 0, power: 1, idle: false, contact: null,
-      impacts: [], bounces: 0, bounceHeight: 0, outsideTime: 0, unstable: false,
+      impacts: [], bounces: 0, bounceHeight: 0, landingStall: null,
+      approach: {seconds:0, outside:0, high:0, low:0, offset:0, bank:0, speed:0, stall:null, idle:null,
+        lineLimit:Math.min(24,env.width/2)},
       rollTime: 0, settledTime: 0, ended: false, reason: '', flareTime: null, roundout: null, balloon: 0, minSpeed: env.trim
     }
     f.power=approachPower(s,clearance(f))
@@ -898,20 +991,31 @@
     }
     return true
   }
-  // The mains can span a washout. Let the flight solver carry the load on
-  // the remaining tires and keep the controls live. Hand off to the full
-  // terrain solver once the hub drops below the lip, the center passes
-  // it, or the nose runs out of pavement at the far end.
+  // A tire can skim a washout during rollout. At the end of the strip the
+  // break is permanent. Check the new wheel positions after each step,
+  // before the previous step's suspension loads can count toward a stop.
+  function onDeck({s,x}){
+    return x<=rim(s) || endPanel.contains(s,x)
+  }
   function overEdge(f){
     if(!f.env.cliff || f.s<0)return false
     const wheel=tire(f,'right')
-    const axle=f.contact?f.axle:f.h
-    const hub=axle-gear.right*Math.sin(f.bank*RAD)+tireRadius
     const end=f.s>=cornerStart
-    const nose=end && f.contact && tire(f,'nose')
-    const lostNose=nose && !support(f.env,nose.s,nose.x)
-    if(!lostNose && f.x<=rim(f.s) && (support(f.env,wheel.s,wheel.x)>0 || hub>0))return false
-    f.departure={s:f.s,x:f.x,time:f.time,end}
+    let panel=false
+    if(end && f.contact){
+      const nose=tire(f,'nose'),left=tire(f,'left')
+      const onPanel=endPanel.contains(nose.s,nose.x)
+      const lostNose=!onPanel && nose.x>rim(nose.s)
+      panel=lostNose && !!f.onPanel
+      f.onPanel=onPanel
+      if(!lostNose && onDeck(wheel) && onDeck(left))return false
+    }else{
+      const axle=f.contact?f.axle:f.h
+      const hub=axle-gear.right*Math.sin(f.bank*RAD)+tireRadius
+      const rolling=f.speed>=.5 && (hub>0 || support(f.env,wheel.s,wheel.x)>0)
+      if(onDeck(f) && (rolling || onDeck(wheel)))return false
+    }
+    f.departure={s:f.s,x:f.x,time:f.time,end,panel}
     missed(f,end?'Overrun':'Over the edge')
     return true
   }
@@ -1188,7 +1292,7 @@
     if(damage)f.strike=damage
     if(f.env.grass && !f.env.cliff && f.s+wheelbase>f.env.length)missed(f,'Overrun')
     else if(damage)missed(f,damage)
-    else if(f.s>f.env.length || offStrip(f))missed(f,'Left the runway')
+    else if(f.s>(f.env.cliff?endPanel.end:f.env.length) || offStrip(f))missed(f,'Left the runway')
     else if(f.settledTime>=1 && (f.env.grass ? f.speed<.5 : f.rollTime>=6)){
       if(f.env.grass)f.speed=f.sideSpeed=0
       f.ended=true
@@ -1293,6 +1397,25 @@
     for(const key of keys)f.wheels[key].touched=true
     if(!f.reason && keys.some((key,i)=>key==='right' && rates[i]>0))catchSlab(f,dt)
   }
+  // Start measuring after the initial alignment. Count overlapping errors
+  // once for the score, but track each cause for the debrief. No per-frame log.
+  function trackApproach(f,height,dt) {
+    if(f.s < f.env.aim-2200)return
+    const a=f.approach, pathError=f.h-path(f.s,f.env), speedError=(f.speed-f.env.trim)/KNOT
+    const offLine=Math.abs(f.x)>a.lineLimit
+    const banked=Math.abs(f.bank)>9, offSpeed=Math.abs(speedError)>6
+    a.seconds+=dt
+    if(pathError>9)a.high+=dt
+    if(pathError< -9)a.low+=dt
+    if(offLine)a.offset+=dt
+    if(banked)a.bank+=dt
+    if(offSpeed)a.speed+=dt
+    if(Math.abs(pathError)>9 || offLine || banked || offSpeed)a.outside+=dt
+    if(f.s>=0 && height<runway.idleHeight){
+      f.idle=true
+      a.idle={pathError,speedError,x:f.x,bank:f.bank,yaw:f.yaw,vz:f.vz,kias:kias(f)}
+    }
+  }
   function advance(f, input, dt) {
     if (f.ended) return
     f.time += dt
@@ -1335,23 +1458,16 @@
     f.pitch = clamp(f.pitch + f.pitchRate * dt, -26, 25)
     f.alpha = f.pitch - f.gamma / RAD
     // Hysteresis keeps flow separated until the angle has actually decreased.
-    if (f.alpha >= CRITICAL) f.stalled = f.hadStall = true
+    if (f.alpha >= CRITICAL) {
+      f.stalled = f.hadStall = true
+      if(f.idle)f.landingStall??=kias(f)
+      else f.approach.stall??=kias(f)
+    }
     if (f.alpha < CRITICAL - 3.2) f.stalled = false
     f.warning = stallWarning(f)
     f.separated = damp(f.separated, f.stalled ? 1 : 0, f.stalled ? 6 : 3, dt)
-    // Allow time to correct the initial offset. Grade the last part of
-    // final as well as the instant power comes off. Brief gusts are OK.
     const height=clearance(f)
-    if (!f.idle && f.s >= f.env.aim-2200) {
-      const error = Math.abs(path(f.s,f.env)-f.h)
-      const speedError = Math.abs((f.speed-f.env.trim)/KNOT)
-      if (error>9 || Math.abs(f.x)>24 || Math.abs(f.bank)>9 || speedError>6) f.outsideTime += dt
-      if (f.s >= 0 && height < runway.idleHeight) {
-        f.idle = true
-        f.unstable = f.outsideTime>2 || Math.abs(f.x)>18 || Math.abs(f.bank)>5 ||
-          Math.abs(f.yaw)>3 || speedError>5 || f.vz < -9 || f.vz > -2 || error>10
-      }
-    }
+    if(!f.idle)trackApproach(f,height,dt)
     if (f.h < runway.roundoutHeight && f.s >= 0 && f.roundout === null) f.roundout = f.time
     if (f.flareTime === null && !f.impacts.length && f.pitch > TRIM_PITCH + 1.5 && f.pull>.04 && f.idle) f.flareTime = f.time
 
@@ -1415,6 +1531,60 @@
   function scoreLetter(points){
     return bands.find(([,floor])=>points>=floor)?.[0] || 'F'
   }
+  // Only data recorded up to idle can affect this grade. The time outside
+  // the approach envelope matters more than a brief correction in a gust.
+  function gradeApproach(a) {
+    const end=a.idle
+    const path=Math.abs(end.pathError), offset=Math.abs(end.x), bank=Math.abs(end.bank)
+    const excess=(value,limit)=>Math.max(0,value-limit)
+    const costs={
+      path:3*path+14*excess(path,6),
+      offset:3*offset+6*excess(offset,4),
+      bank:2*bank+20*excess(bank,4),
+      heading:24*excess(Math.abs(end.yaw),3),
+      speed:32*excess(Math.abs(end.speedError),5),
+      descent:40*(excess(-end.vz,9)+excess(end.vz,-2))
+    }
+    // 700 points for the sustained track. The remaining deductions cover
+    // the transition to idle, allowing the normal slowdown as power eases off.
+    const timeCost=700*a.outside/a.seconds
+    const loss=timeCost+Object.values(costs).reduce((sum,n)=>sum+n,0)
+    const points=clamp(Math.round(1000-loss),200,a.stall!=null?300:1000)
+    const result=(title,text)=>({letter:scoreLetter(points),points,title,text})
+    if(a.stall!=null)return result('Stall on final',
+      'The wing stalled at '+Math.round(a.stall)+' KIAS before idle. Use smaller pitch changes and watch your speed.')
+
+    // Coach the largest contributor with its own measurement.
+    const largest=values=>Object.keys(values).reduce((x,y)=>values[x]>=values[y]?x:y)
+    const atIdle=largest(costs)
+    if(points<950 && timeCost>costs[atIdle]){
+      const cause=largest({high:a.high,low:a.low,offset:a.offset,bank:a.bank,speed:a.speed})
+      const duration=a[cause].toFixed(1)+' seconds'
+      switch(cause){
+        case 'high':return result('High on final','You spent '+duration+' more than 9 ft above the glide path. Lower the nose a little earlier.')
+        case 'low':return result('Low on final','You spent '+duration+' more than 9 ft below the glide path. Check the descent sooner.')
+        case 'offset':return result('Drift on final','You were over '+a.lineLimit+' ft off center for '+duration+'. Correct drift sooner, then level the wings.')
+        case 'bank':return result('Steep corrections','Bank exceeded 9° for '+duration+'. Use smaller corrections to stay lined up.')
+        case 'speed':return result('Speed control','Airspeed was outside the target range for '+duration+'. Use smaller pitch changes on final.')
+      }
+    }
+    if(points<950)switch(atIdle){
+      case 'path':return result(end.pathError>0?'High at idle':'Low at idle',
+        'You were '+Math.round(path)+' ft '+(end.pathError>0?'above':'below')+' the glide path at idle. Start the correction farther out.')
+      case 'offset':return result('Check alignment',
+        'You were '+Math.round(offset)+' ft '+(end.x>0?'right':'left')+' of center at idle. Correct drift sooner.')
+      case 'bank':return result('Bank at idle','You still had '+bank.toFixed(1)+'° of bank at idle. Start leveling the wings sooner.')
+      case 'heading':return result('Check heading','The nose was '+Math.abs(end.yaw).toFixed(1)+'° off runway heading at idle. Finish lining up sooner.')
+      case 'speed':return result(end.speedError>0?'Fast on final':'Slow on final',
+        'Airspeed was '+Math.round(end.kias)+' KIAS at idle. Watch your speed as power comes off.')
+      case 'descent':return result(end.vz< -9?'Steep descent':'Leveled early',
+        end.vz< -9?'You were descending at '+Math.round(-end.vz*60)+' ft/min at idle. Ease back a little sooner.':
+          'The descent flattened before idle. Wait a little longer to begin the flare.')
+    }
+    const line=offset<1?'within 1 ft of center':Math.round(offset)+' ft '+(end.x>0?'right':'left')+' of center'
+    return result('Stable final','You followed the glide path and reached idle at '+Math.round(end.kias)+' KIAS, '+line+'.')
+  }
+  // The landing score also drives session bests and The Notch star.
   function grade(f) {
     if(f.lightningHit){
       const side=f.lightningHit.bearing<0?'left':'right'
@@ -1446,7 +1616,7 @@
         'Beyond the runway':'The airplane floated past the runway. Try a smaller pull.',
         'Approach discontinued':'The runway is out of reach. Try smaller corrections to keep the centerline in view.'
       }
-      return { letter: c||f.treeHit||f.rockHit||f.wreckHit||f.departure?'F':'—', title:failure, text:feedback[failure] }
+      return {letter:'F',title:failure,text:feedback[failure]}
     }
     const recovered=f.rollBank>11 && f.env.cliff && !f.bankedOverLand
     if (f.bounces) {
@@ -1481,23 +1651,23 @@
     // Grade in the same touchdown window relative to each glide path.
     const station=c.s+runway.aim-f.env.aim
     const excellent=aligned && cleanRoll && sink<=40 && station>=900 && station<=1250 &&
-      c.pitch>=6 && c.pitch<=9.5 && equivalent>=52.4 && equivalent<=56.7 && f.balloon<.5 && !f.hadStall && !f.unstable
+      c.pitch>=6 && c.pitch<=9.5 && equivalent>=52.4 && equivalent<=56.7 && f.balloon<.5 && f.landingStall==null
     const tooFast=equivalent>59, flat=c.pitch<4.5
     const penalty=Math.max(0,bank-bankLimit)*12 + Math.max(0,heading-.65)*26 +
       Math.max(0,offset-4)*2 + Math.max(0,Math.abs(station-1100)-300)*.17 +
       Math.max(0,equivalent-56.7)*13 + Math.max(0,52.4-equivalent)*16 +
       Math.max(0,sideways-1.2)*30 + Math.max(0,f.rollOffset-7)*2 + Math.max(0,f.noseSink-25)*1.3 +
       Math.max(0,5-c.pitch)*30 + Math.max(0,c.pitch-9.5)*22 + f.balloon*7
-    const unsafe=f.hadStall || c.first.includes('nose') || sideways>6 || c.pitch<REST_PITCH || bank>7 || heading>5 || offset>48 || station>2500
-    const cost=Math.max(sink+penalty,unsafe?331:badRoll||f.unstable?116:0)
+    const unsafe=f.landingStall!=null || c.first.includes('nose') || sideways>6 || c.pitch<REST_PITCH || bank>7 || heading>5 || offset>48 || station>2500
+    const cost=Math.max(sink+penalty,unsafe?331:badRoll?116:0)
     const letter=excellent?'A+':bands.find(([,,limit])=>cost<=limit)[0]
     let title='Smooth landing', text='Good timing. Check the replay to see where you started the flare.'
     if(excellent) {
       title='Precision landing'
       text='You settled gently, on speed and close to the centerline, with the wings level and the nose up.'
-    } else if(f.hadStall) {
-      title='Stall on final'
-      text='You regained lift before touchdown, but the approach included a stall. Try smaller pitch changes.'
+    } else if(f.landingStall!=null) {
+      title='Stall in the flare'
+      text='The wing stalled at '+Math.round(f.landingStall)+' KIAS after power came off. Ease back more gradually.'
     } else if(badRoll || f.noseSink>25) {
       title='Check the rollout'
       text=f.rollOffset>15 || f.rollBank>5?'Watch lateral drift through touchdown and keep the wings under control as the wheels take the load.'
@@ -1525,19 +1695,20 @@
       text='The main wheels settled softly. Refine the nosewheel contact and track the centerline through rollout.'
     } else if(!aligned) {
       text='Soft contact. For an A+, refine the lineup and finish with wings level.'
-    } else if(f.unstable) {
-      title='Unstable approach'
-      text='A smooth touchdown is only part of the grade. Settle the speed, descent and alignment before power comes off.'
     } else if(sink>40) {
       text='You were close. An A+ takes a touchdown at 40 ft/min or less, plus precise speed, position and attitude.'
     } else {
       text='Soft contact. Check your touchdown speed, pitch and position against the A+ targets.'
     }
+    if(f.onPanel && f.speed===0){
+      title='Stopped on the last slab'
+      text='All three wheels held on the remaining concrete. Touch down earlier for more braking room.'
+    }
     return {letter,title,text}
   }
   // Letter bands keep a lower grade from outranking a higher one.
-  function score(f) {
-    const result=grade(f), c=hardestImpact(f)
+  function score(f, result=grade(f)) {
+    const c=hardestImpact(f)
     const index=bands.findIndex(([letter])=>letter===result.letter)
     if(index<0 || !c)return 0
     const floor=bands[index][1],ceiling=index?bands[index-1][1]-1:1000
@@ -1545,6 +1716,22 @@
       Math.abs(c.speed*TRIM/f.env.trim-54)*3 + Math.abs(c.bank)*4 +
       Math.abs(c.lateral)*6 + Math.abs(c.pitch-7.5)*3 + f.rollOffset + f.noseSink*.14 + 60*f.bounces
     return Math.round(floor+(ceiling-floor)*Math.exp(-deductions/150))
+  }
+  function report(f) {
+    const outcome=grade(f)
+    // A completed rollout can earn an F for a severe bounce. Only an
+    // interrupted flight replaces both phase grades with one result.
+    if(f.reason || f.lightningHit)return {failure:outcome}
+    const first=f.impacts[0]
+    // Credit a soft first contact even if a later bounce costs points.
+    if(first && first.sink<=40 && !first.first.includes('nose') && f.time-first.time>.35 && /^[DF]/.test(outcome.letter)){
+      outcome.text='First contact was soft at '+Math.round(first.sink)+' ft/min. '+outcome.text
+    }
+    return {
+      approach:f.start==='final' && f.approach.idle ? gradeApproach(f.approach) :
+        {letter:'—',points:null,title:'Not flown',text:'This run started near the flare.'},
+      landing:{...outcome,points:score(f,outcome)}
+    }
   }
   // The demonstration flies the same model as a player, with a gradual pull.
   function demo(f) {
@@ -1578,7 +1765,7 @@
     }
     return {pull:curve(dy,.015,dy<0),turn:curve(dx,.05)}
   }
-  const api = { wetness, innerLimit, fractureEdge, slabHeight, tire, noseImpact, treeProfile, indicated, kias, REST_PITCH, TRIM, CRITICAL, scenario, airports, practice, directStrike, wingDrop, daily, score, scoreLetter, surfaceHeight, firstHeight, clearance, airspeed, initial, advance, grade, demo, yoke, aero, groundEffect, path, groundVelocity, projectedStation, hardestImpact, mainSink, clamp, KNOT, runway, wheelbase, relief, wind, cliffEdge, rockLimit, rim, endLip, endRim, cliffSection, slabs, slabEdge, downslope, dt: 1 / 120 }
+  const api = { wetness, innerLimit, fractureEdge, slabHeight, tire, noseImpact, treeProfile, indicated, kias, REST_PITCH, TRIM, CRITICAL, scenario, airports, practice, directStrike, wingDrop, daily, score, scoreLetter, surfaceHeight, firstHeight, clearance, airspeed, initial, advance, grade, demo, yoke, aero, groundEffect, path, groundVelocity, projectedStation, hardestImpact, mainSink, clamp, KNOT, runway, wheelbase, relief, wind, cliffEdge, rockLimit, rim, endLip, endRim, endPanel, panelPoint, cliffSection, slabs, slabEdge, downslope, dt: 1 / 120, report }
   if (typeof module !== 'undefined') module.exports = api
   else root.Landing = api
 })(globalThis)

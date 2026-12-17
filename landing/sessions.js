@@ -42,6 +42,7 @@ function flightLog(storage) {
   }
   function finishNight(f,score,assisted){
     if(!f.env.night || f.start!=='final' || assisted || !f.ended || f.reason || f.speed!==0 || !score)return false
+    if(f.departure || f.settledTime<1 || !f.wheels.left.down || !f.wheels.right.down || !f.wheels.nose.down)return false
     if(score>nightBest()){
       nightRecord=score
       try { storage?.setItem(nightKey,String(score)) } catch { /* Memory only. */ }

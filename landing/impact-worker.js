@@ -7,5 +7,7 @@ self.onmessage=({data:{f,pose,event}})=>{
   // The terrain closure is reconstructed in the renderer. Transfer the
   // compressed poses and break times without copying the clip.
   delete data.height
-  self.postMessage(data,[data.track.buffer,data.follow.buffer,data.failure.buffer])
+  const buffers=[data.track.buffer,data.follow.buffer,data.failure.buffer]
+  if(data.panelTrack)buffers.push(data.panelTrack.buffer)
+  self.postMessage(data,buffers)
 }

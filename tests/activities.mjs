@@ -97,8 +97,10 @@ await diagramTest(async({p,press})=>{
   // Fly hands-off until grading, using the game's normal simulation steps.
   await p.evaluate(()=>{
     const raf=window.requestAnimationFrame, queue=[];
+    const strike=Landing.directStrike;
     const height=document.querySelector("#height").textContent;
     try{
+      Landing.directStrike=()=>undefined; // Keep the random storm event out of this tree-strike test.
       window.requestAnimationFrame=fn=>queue.push(fn);
       document.querySelector("#fly").click();
       for(let i=0;i<600 && document.querySelector("#overlay").hidden;i++){
@@ -107,11 +109,17 @@ await diagramTest(async({p,press})=>{
           throw Error("Aircraft should descend immediately after Start approach");
       }
     } finally {
+      Landing.directStrike=strike;
       window.requestAnimationFrame=raf;
       queue.forEach(fn=>window.requestAnimationFrame(fn));
     }
   });
+  // A tree strike ends the flight with a single grade and the reason.
+  assert.deepEqual(await p.locator("#grades h3").allTextContents(),["F Tree strike"]);
+  assert.deepEqual(await p.locator("#grades .grade").allTextContents(),["F"]);
+  assert.equal(await p.locator("#grades .phase-score, #grades .phase-grade").count(),0);
   await press(p.getByRole("button",{name:"Try again"}));
+  assert.equal(await p.locator("#grades > *").count(),0);
   await p.locator(".sim[data-mode=ready] #view").waitFor();
   assert.ok(await p.locator("#courses").isHidden());
   assert.equal(await p.locator("#phase").textContent(),"Pine Hollow");

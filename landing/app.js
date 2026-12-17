@@ -1,7 +1,7 @@
-import { whenUnlocked } from '../js/gate.js?v=c7d91a56b8'
+import { whenUnlocked } from '../js/gate.js?v=c476579782'
 
 whenUnlocked(() => {
-  const {initial, advance, grade, demo, clamp, KNOT, dt, path} = Landing
+  const {initial, advance, demo, clamp, KNOT, dt, path} = Landing
   const $ = id => document.getElementById(id)
   const sim = document.querySelector('.sim'), scene = airport($('view'))
   const signed = value => value < 0 ? '−' + Math.abs(value) : value > 0 ? '+' + value : '0'
@@ -83,8 +83,8 @@ whenUnlocked(() => {
     $('restart').hidden=mode==='ready'
     markerButton.hidden=picking || !!f.env.night
     const nightBest=f.env.night && log.nightBest()
-    $('best').textContent=nightBest?'★ The Notch · '+Landing.scoreLetter(nightBest)+' · '+nightBest+' / 1,000':
-      best?'Session best · '+best.letter+' · '+best.score+' / 1,000':''
+    $('best').textContent=nightBest?'★ Best landing · '+Landing.scoreLetter(nightBest)+' · '+nightBest+' / 1,000':
+      best?'Best landing · '+best.letter+' · '+best.score+' / 1,000':''
   }
   const markerButton = $('markers')
   const markerKey = 'landing-lab.runway-markers'
@@ -160,9 +160,9 @@ whenUnlocked(() => {
   }
   function runwayLeft(){
     if(!f.env.cliff)return f.env.length-f.s-Landing.wheelbase
-    const nose=Landing.tire(f,'nose'), right=Landing.tire(f,'right')
-    return Math.max(0,Math.min(f.env.length-nose.s,Landing.endRim(nose.x)-nose.s,
-      Landing.endRim(right.x)-right.s))
+    const nose=Landing.tire(f,'nose'),left=Landing.tire(f,'left'),right=Landing.tire(f,'right')
+    return Math.max(0,Math.min(Landing.endPanel.reach(nose.x)-nose.s,
+      Landing.endPanel.reach(left.x)-left.s,Landing.endPanel.reach(right.x)-right.s))
   }
   function coach() {
     if(f.lightningHit)return cue('Lightning strike',f.lightningHit.bearing<0?'Left wing damaged':'Right wing damaged','This approach is unscored.','Wing damage')
@@ -397,7 +397,8 @@ whenUnlocked(() => {
       $('replayPanel').replaceChildren()
       $('replayPanel').hidden=true
       $('crashReport')?.remove()
-      document.querySelector('.grade').hidden=true
+      $('grades').hidden=true
+      $('grades').replaceChildren()
     }
     if(dialog==='help' && sound) {
       sound.stopPreview()
@@ -437,9 +438,11 @@ whenUnlocked(() => {
       '<p><strong>Stall warning.</strong> Listen for the horn as the angle of attack increases. In a gradual slowdown it starts about 5–10 knots before the stall.</p>'+
       (audible?'<button id="listen"><svg aria-hidden="true"><use href="#audio"/></svg>Hear stall horn</button>':'')+
       '<p><strong>3 &nbsp; Power and flare.</strong> Power eases back automatically below 56 ft and reaches idle at 20 ft over the runway. Look farther down the runway and use the edges to judge height. Look for the flare cue. Extra speed can make you float.</p>'+
-      '<p><strong>4 &nbsp; Touchdown.</strong> A hard arrival can put you back in the air. Use the yoke through rollout. Lower the nose gently and keep the wings under control. The hardest impact counts. Bounces lower your grade. Keep flying until all three wheels settle. Choose <strong>Try again</strong> to reset, then grab the yoke when you’re ready.</p>'+
+      '<p><strong>4 &nbsp; Touchdown.</strong> A hard arrival can put you back in the air. Use the yoke through rollout. Lower the nose gently and keep the wings under control. The hardest impact counts. Bounces lower your landing grade. Keep flying until all three wheels settle. Choose <strong>Try again</strong> to reset, then grab the yoke when you’re ready.</p>'+
       '<p><strong>Start over.</strong> Select Restart or press R to reset the approach, even during rollout. Choose Courses to switch runways.</p>'+
-      '<p><strong>A+ landing</strong> &nbsp; Touch down '+(f.env.aim+50).toLocaleString('en-US')+'–'+(f.env.aim+400).toLocaleString('en-US')+' ft past the threshold at 44–51 KIAS and 40 ft/min or less. Stay within 4 ft of center with 6–9.5° nose up and heading within 0.65° of the runway. The game allows 1° of bank plus 0.2° per knot of crosswind when banking into the wind, up to 3° total. Stay close to the glide path and centerline before idle. Avoid stalls, ballooning and bounces. Keep drift below 1.2 ft/s at contact and nosewheel sink at or below 25 ft/min. During rollout, stay within 7 ft of center and below 3° of bank.</p>'+
+      '<p><strong>Approach grade.</strong> After you have time to line up, the simulator tracks your glide path, speed, bank and distance from center. It also checks your heading and descent as power reaches idle at about 20 ft. That locks in your Approach grade.</p>'+
+      '<p><strong>Landing grade.</strong> The flare, touchdown and rollout earn a separate score out of 1,000. Personal bests use your Landing score. A crash or runway departure gives the whole flight an F and shows what happened.</p>'+
+      '<p><strong>A+ landing</strong> &nbsp; Touch down '+(f.env.aim+50).toLocaleString('en-US')+'–'+(f.env.aim+400).toLocaleString('en-US')+' ft past the threshold at 44–51 KIAS and 40 ft/min or less. Stay within 4 ft of center with 6–9.5° nose up and heading within 0.65° of the runway. The game allows 1° of bank plus 0.2° per knot of crosswind when banking into the wind, up to 3° total. Avoid stalls, ballooning and bounces. Keep drift below 1.2 ft/s at contact and nosewheel sink at or below 25 ft/min. During rollout, stay within 7 ft of center and below 3° of bank.</p>'+
       '<p class="fine">These are game targets. Speed targets vary with weight. Pitch reads about 2.5° with all three wheels on level pavement. This simplified simulator assists with rudder, power and braking. Height shows wheel clearance. Grades are for this experiment only. See the <a target="_blank" rel="noopener" href="https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/10_afh_ch9.pdf">FAA Airplane Flying Handbook, chapter 9</a>.</p>',
       mode==='ready'?[['Back',resume,true]]:[['Resume',resume,true]])
     if($('listen')) $('listen').onclick=()=>{
@@ -448,10 +451,20 @@ whenUnlocked(() => {
       sleepAfter(2050)
     }
   }
+  function phaseGrade(id,label,phase) {
+    const rated=phase.points!==null
+    const points=rated?phase.points.toLocaleString('en-US')+' / 1,000':'Unscored'
+    return '<section class="phase-grade" aria-labelledby="'+id+'-label">'+
+      '<h3 id="'+id+'-label">'+label+'</h3>'+
+      '<b class="grade'+(rated?'':' unrated')+'">'+phase.letter+'</b>'+
+      '<span class="phase-score">'+points+'</span>'+
+      '<strong>'+phase.title+'</strong><p>'+phase.text+'</p></section>'
+  }
   function result() {
     const damage=LandingDamage.assess(f)
-    const g=grade(f), c=Landing.hardestImpact(f), example=mode==='demo'
-    const points=Landing.score(f)
+    const {failure,approach,landing}=Landing.report(f)
+    const c=Landing.hardestImpact(f), example=mode==='demo'
+    const points=landing?.points
     const distance=v=>Math.round(v).toLocaleString('en-US')
     const wheel={left:'Left main',right:'Right main',nose:'Nosewheel'}
     let body=''
@@ -485,27 +498,29 @@ whenUnlocked(() => {
     }else if(f.departure?.end){
       body+='<p class="fine">Broken runway end · '+distance(f.s)+' ft down the strip · '+distance(Landing.kias(f))+' KIAS</p>'
     }else if(f.departure)body+='<p class="fine">Right edge · '+distance(f.s)+' ft down the strip · '+distance(Landing.kias(f))+' KIAS</p>'
-    if(f.env.grass && !f.reason && !f.speed){
-      const remaining=distance(runwayLeft())
+    if(landing && f.env.grass && !f.speed){
+      const left=runwayLeft()
+      const remaining=f.onPanel && left<10?left.toFixed(1):distance(left)
       const cleared=log.finishNight(f,points,example||assisted)
-      if(cleared)g.title='The Notch conquered'
+      if(cleared)landing.title='The Notch conquered'
       body+='<p class="stopDistance">'+(cleared?'★ ':'')+'Full stop · '+remaining+' ft to spare</p>'
     }
     if(damage)body='<section id="crashReport" aria-label="Crash report">'+
-      '<span class="damageLabel">'+damage.label+'</span><span>Peak cabin load <strong id="peakLoad">—</strong></span></section>'+body
-    if(!example && !assisted && points && (!best || points>best.score))best={letter:g.letter,score:points}
-    if(f.unstable && !f.reason && !f.bounces)body+='<p class="fine">Unstable final · Best possible grade B. Check path, speed and alignment before idle.</p>'
-    if(f.hadStall)body+='<p class="fine">Stall recorded · Lowest airspeed '+distance(Landing.indicated(f.minSpeed/KNOT))+' KIAS</p>'
-    body+='<p>'+(example?'Your turn. Stay centered and ease back gradually as the airplane settles.':g.text)+'</p>'
-    const label=example?'Demo':assisted?'Assisted':f.env.name
+      (damage.label===failure?.title?'':'<span class="damageLabel">'+damage.label+'</span>')+
+      '<span>Peak cabin load <strong id="peakLoad">—</strong></span></section>'+body
+    if(!example && !assisted && points && (!best || points>best.score))best={letter:landing.letter,score:points}
+    const label=example?'Demo':assisted?'Assisted flight':'Flight review'
     const again=example?'Fly it yourself':'Try again'
     setControls()
-    sheet('result',label+(f.lightningHit?' · Unscored':' · '+points+' / 1,000'),g.title,body,
-      [[again,restart,true]])
-    const badge=document.querySelector('.grade')
-    badge.textContent=g.letter
-    if(f.lightningHit)badge.innerHTML='<svg width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><path d="M20 2 3 25h13l-3 17 18-24H18Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>'
-    badge.hidden=false
+    sheet('result',f.env.name,label,body,[[again,restart,true]])
+    if(failure){
+      const grade=failure.letter==='—'?'<span class="phase-score">Unscored</span>':
+        '<b class="grade">'+failure.letter+'</b>'
+      $('grades').innerHTML='<h3 class="flight-failure">'+grade+' '+failure.title+'</h3>'
+    }else{
+      $('grades').innerHTML=phaseGrade('approach','Approach',approach)+phaseGrade('landing','Landing',landing)
+    }
+    $('grades').hidden=false
     $('replayPanel').hidden=false
     disposeReplay=LandingReplay.open(f,history,$('replayPanel'),damage,({peakG})=>{
       $('peakLoad').textContent=peakG.toFixed(1)+' g'

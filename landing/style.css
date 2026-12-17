@@ -270,22 +270,37 @@ button:disabled {cursor:default}
   .sim .actions button {min-height:44px}
 }
 
-/* The grade and the last seconds of flight share a single report. */
+/* Flight results sit above the replay on phones. */
 .reportHead {display:contents}
 /* The sheet announces its heading on open. Only its controls take keyboard input. */
 #title:focus {outline:none}
 [data-page=result] .sheet {
   width:min(100%,1100px);padding:clamp(16px,2vw,26px);
-  display:grid;grid-template-columns:minmax(0,1.95fr) minmax(300px,1fr);
+  display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);
   grid-template-rows:auto 1fr auto;column-gap:clamp(20px,2.2vw,32px);
 }
 [data-page=result] .reportHead {
-  display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:5px;
-  align-items:center;margin:5px 0 16px;grid-column:2;
+  display:block;margin:3px 0 14px;grid-column:2
 }
-.grade {grid-row:1 / 3;letter-spacing:-.065em;font:800 48px/1 Inter,sans-serif;color:var(--gold)}
-[data-page=result] #title {margin:0;font-size:clamp(21px,2.1vw,28px);line-height:1.1}
-[data-page=result] #kicker {font-size:11px;letter-spacing:.085em;line-height:1.4}
+[data-page=result] :is(#title,#kicker) {
+  display:inline;margin:0;padding:0;font:500 12px/1.4 var(--mono);letter-spacing:.075em;text-transform:uppercase
+}
+[data-page=result] #title {color:var(--sub)}
+[data-page=result] #title::before {content:" · "}
+.flight-failure {
+  display:flex;align-items:center;gap:14px;margin:10px 0 0;
+  font:800 clamp(21px,3vw,29px)/1.1 var(--sans);letter-spacing:-.035em
+}
+.phase-grade {
+  display:grid;grid-template-columns:55px 1fr auto;gap:3px 10px;align-items:center;margin-top:14px
+}
+.phase-grade+.phase-grade {border-top:1px solid var(--line);padding-top:14px}
+.phase-grade h3,.phase-score {margin:0;font:500 12px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--amber)}
+.phase-score {color:var(--sub);letter-spacing:.02em}
+.grade {grid-area:1/1/3/2;letter-spacing:-.065em;font:800 42px/1 var(--sans);color:var(--gold)}
+.grade.unrated {color:var(--sub)}
+.phase-grade strong {grid-column:2/-1;letter-spacing:-.03em;font-size:21px;font-weight:750;line-height:1.15}
+.phase-grade p {grid-column:1/-1;color:#c1ccda;font-size:14px;line-height:1.42;margin:5px 0 0}
 [data-page=result] #content {grid-column:2;min-width:0}
 [data-page=result] #content p {font-size:14px;margin-top:12px}
 [data-page=result] #content .fine {font-size:12px}
@@ -357,7 +372,11 @@ button:disabled {cursor:default}
   [data-page=result] .sheet {display:block;width:min(100%,640px);padding:14px}
   [data-page=result] .reportHead {margin:0 0 13px}
   #replayPanel {margin-bottom:15px}
-  .grade {font-size:40px}
+  .phase-grade {margin-top:10px;grid-template-columns:46px 1fr auto}
+  .phase-grade+.phase-grade {padding-top:10px}
+  .grade {font-size:36px}
+  .phase-grade strong {font-size:18px}
+  .phase-grade p {font-size:13px;margin-top:2px}
   .film {aspect-ratio:1.85;max-height:29vh}
   [data-page=result] #content p {margin-top:8px}
   [data-page=result] .metrics {padding:10px 0 8px}
@@ -374,17 +393,13 @@ button:disabled {cursor:default}
   .transport .rate {width:52px;font-size:13px}
   .seek {height:44px}
   .transport {gap:10px}
-  [data-page=result] #title {font-size:20px}
-  [data-page=result] #kicker {font-size:10px}
+  [data-page=result] :is(#title,#kicker),.phase-grade h3,.phase-score {font-size:11px}
   [data-page=result] #content .fine {font-size:11px}
   [data-page=result] .metrics b {font-size:17px}
 }
 @media(max-width:410px){
   [data-page=result] .sheet {padding:12px}
-  [data-page=result] .reportHead {column-gap:10px}
-  [data-page=result] #title {padding-right:18px;font-size:18px}
-  [data-page=result] #kicker {font-size:10px;letter-spacing:.04em}
-  .grade {font-size:35px}
+  [data-page=result] #dismiss {right:3px;top:2px}
   .numbers {font-size:13px;gap:2px}
   .legend,.legend b {letter-spacing:-.02em;font-size:10px;gap:5px}
   .film {aspect-ratio:1.7}
@@ -397,14 +412,17 @@ button:disabled {cursor:default}
   .overlay {padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))}
   .sheet {padding:14px}
   [data-page=result] .sheet {width:min(100%,900px);grid-template-columns:minmax(0,1.25fr) minmax(236px,1fr);gap:0 15px;padding:12px}
-  [data-page=result] .reportHead {column-gap:9px;margin:0 0 8px}
+  [data-page=result] .reportHead {margin:0 0 8px}
   [data-page=result] #dismiss {right:3px;top:3px}
-  [data-page=result] #title {font-size:18px;padding-right:18px}
-  [data-page=result] .grade {font-size:34px}
+  .phase-grade {margin-top:8px;grid-template-columns:42px 1fr auto;column-gap:6px}
+  .phase-grade+.phase-grade {padding-top:8px}
+  .grade {font-size:32px}
+  .phase-grade strong {font-size:16px}
+  .phase-grade p {font-size:12px;line-height:1.34;margin-top:2px}
   [data-page=result] .metrics {padding:7px 0 4px}
   [data-page=result] #content p {margin-top:7px;font-size:12px;line-height:1.34}
   [data-page=result] #content .fine {font-size:11px}
-  [data-page=result] #options {margin-top:10px}
+  [data-page=result] #options {position:sticky;bottom:-12px;background:var(--panel);padding-block:8px 12px;margin:2px 0 -12px}
   [data-page=result] #options button,.transport button {min-height:36px;font-size:13px}
   .film {max-height:39vh;aspect-ratio:2.06}
   .seek {height:35px}
@@ -426,6 +444,7 @@ button:disabled {cursor:default}
 #content .stopDistance {font:500 12px var(--mono);letter-spacing:.065em;color:var(--gold);text-transform:uppercase}
 @media (max-width:374px) and (orientation:portrait) {
   main {min-height:473px}
+  footer:has(#best:not(:empty)) span:first-child {display:none}
   .sim .rail,.sim[data-mode] .rail {min-height:158px}
   .sim[data-mode] .guidance span {font-size:12px}
 }
@@ -474,10 +493,10 @@ body[data-picking] main {
 .course-card[data-field=impossible] {--level:#ffab96}
 .course-image,.course-card::after {position:absolute;inset:0;border-radius:inherit}
 .course-image {background:center 41%/cover;transition:filter .16s}
-[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=c7d91a56b8);background-position:47% 18%}
-[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=c7d91a56b8);background-position:51% 20%}
-[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=c7d91a56b8)}
-[data-field=impossible] .course-image {background-image:url(courses/notch.webp?v=c7d91a56b8)}
+[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=c476579782);background-position:47% 18%}
+[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=c476579782);background-position:51% 20%}
+[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=c476579782)}
+[data-field=impossible] .course-image {background-image:url(courses/notch.webp?v=c476579782)}
 /* Keep the runway and its surroundings above the caption on tall cards. */
 @container (aspect-ratio < 6/5) {
   .course-image {

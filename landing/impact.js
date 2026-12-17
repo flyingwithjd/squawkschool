@@ -510,6 +510,74 @@ function terrain(f,p){
   return (x,z)=>Landing.surfaceHeight(f.env,p.s+x)-elevation-p.h+
     (f.env.cliff?Landing.downslope(p.s+x,p.x+z):0)
 }
+// Four weighted corners are enough for the detached concrete. Fit a
+// rigid frame after each rock contact, so a corner can catch and turn
+// the whole slab without adding it to the airframe's beam solver.
+function freePanel(speed,drop){
+  const {center,thickness,halfWidth,halfLength}=Landing.endPanel
+  const pose=new Float64Array([...center,1,0,0,0,1,0,0,0,1])
+  const corners=[]
+  for(const x of [-halfWidth,halfWidth])for(const s of [-halfLength,halfLength]){
+    const p=[center[0]+x,center[1]+s,center[2]]
+    const v=[3.4,2+.18*speed,-drop*(.77+.082*x+.065*s)]
+    corners.push({x,s,p,v,last:p.slice()})
+  }
+  function unit(i){
+    const len=Math.hypot(pose[i],pose[i+1],pose[i+2])
+    for(let j=i;j<i+3;j++)pose[j]/=len
+  }
+  function cross(j,k,i){
+    for(let t=0;t<3;t++){
+      const a=(t+1)%3,b=(t+2)%3
+      pose[i+t]=pose[j+a]*pose[k+b]-pose[j+b]*pose[k+a]
+    }
+  }
+  let quiet=0
+  function step(dt){
+    if(quiet>.25)return
+    pose.fill(0)
+    let budget=0,contacts=0
+    for(const {x,s,p,v,last} of corners){
+      v[2]-=GRAVITY*dt
+      budget+=v[0]**2+v[1]**2+v[2]**2
+      for(let i=0;i<3;i++){
+        last[i]=p[i]
+        p[i]+=dt*v[i]
+      }
+      const floor=Landing.downslope(p[1],p[0])+thickness/2
+      if(p[2]<floor){
+        contacts++
+        // Slide down the local facet. The far left corner initially
+        // bears against the torn joint while the outer edge dips.
+        const a=Landing.downslope(p[1],p[0]-.5)-Landing.downslope(p[1],p[0]+.5)
+        const b=Landing.downslope(p[1]-.5,p[0])-Landing.downslope(p[1]+.5,p[0])
+        const push=Math.min(.4,floor-p[2])/(1+a*a+b*b)
+        p[0]+=push*a;p[1]+=push*b;p[2]+=push
+        const grip=Math.min(1,(p[2]>-8?.22:1.15)*push*Math.sqrt(1+a*a+b*b)/
+          Math.max(.001,Math.hypot(p[0]-last[0],p[1]-last[1],p[2]-last[2])))
+        for(let i=0;i<3;i++)p[i]+=grip*(last[i]-p[i])
+      }
+      for(let i=0;i<3;i++){
+        pose[i]+=.25*p[i]
+        pose[3+i]+=x*p[i]
+        pose[6+i]+=s*p[i]
+      }
+    }
+    unit(3);cross(3,6,9);unit(9);cross(9,3,6)
+    let energy=0
+    for(const {x,s,p,v,last} of corners)for(let i=0;i<3;i++){
+      p[i]=pose[i]+x*pose[i+3]+s*pose[i+6]
+      v[i]=(p[i]-last[i])/dt
+      energy+=v[i]**2
+    }
+    // The broken corners dig into scree, especially when the broad
+    // face hits a shelf. Let a resting slab sleep instead of creeping.
+    quiet=contacts>=2 && energy<5?quiet+dt:0
+    const damping=(.998-.021*contacts)*Math.min(1,Math.sqrt(budget/Math.max(.001,energy)))
+    for(const {v} of corners)for(let i=0;i<3;i++)v[i]*=damping
+  }
+  return {pose,step}
+}
 function nearbyTrees(f,p){
   const trees=[]
   if(f.treeHit||f.rockHit||f.lightningHit||f.wreckHit){
@@ -535,6 +603,7 @@ function simulate(net,f,p){
   const failure=new Float32Array(B).fill(Infinity)
   const normal=new Float64Array(N),slip=new Float64Array(N),body=new Uint16Array(N)
   const height=terrain(f,p)
+  let panel=f.env.cliff && Landing.endPanel, panelRelease=null, panelStrike=null, falling, panelTrack
   const loose=new Uint8Array(N)
   // The forest before the threshold is soft ground, even at a cliff
   // airport. Beside the strip, resolve loose ground per contact instead.
@@ -1202,22 +1271,78 @@ function simulate(net,f,p){
   }
   const brokenCorner=Landing.endLip.at(-1)[1]
   let weightOnWheels=false,hitShoulder=false,hitElsewhere=false
+  function breakPanel(group,s,x,closing){
+    panelRelease=time
+    panelStrike=group===cabin?'Belly':'Tail'
+    events.push({time,kind:'release',part:'Runway slab',strike:group.name,s,x})
+    const drop=clamp(closing,0,18)
+    falling=freePanel(vx,drop)
+    shockAt(group.id,drop)
+    // The joint briefly catches the airframe before tearing. Absorb
+    // part of the downward motion without bouncing the plane up.
+    for(let j=1;j<P;j+=3)before[j]+=clamp(xyz[j]-before[j],-dt*drop*.38,0)
+    for(const [X,S] of [panel.joint[4],panel.joint.at(-3)]){
+      bursts.push({time,x:S-p.s,y:-p.h,z:X-p.x,vx:16,vz:3,kind:'spark',energy:drop*2,soil:true})
+    }
+    panelTrack=new Float32Array((maxFrames+1)*12)
+    panelTrack.set(falling.pose,frames*12)
+    panel=null
+  }
+  // The lip can catch the skin between two frames, especially under
+  // the long tail bays after both mains have cleared. Use the deformed
+  // underside before resolving ground contact. Tires alone cannot trip it.
+  const underside=f.departure?.end?[cabin,net.boom,...net.stabs]:null
+  function panelContact(){
+    for(const g of underside){
+      const side=g.axis===2?1:2 // lower corners of a rib or fuselage frame
+      for(let i=1;i<g.rings.length;i++){
+        const r=g.rings[i-1],q=g.rings[i]
+        const a=3*r.ids[0],b=3*r.ids[side],c=3*q.ids[0],d=3*q.ids[side]
+        if(p.s+Math.min(xyz[a],xyz[b],xyz[c],xyz[d])>panel.end ||
+           p.h+Math.min(xyz[a+1],xyz[b+1],xyz[c+1],xyz[d+1])>.25 ||
+           p.h+Math.max(xyz[a+1],xyz[b+1],xyz[c+1],xyz[d+1])< -panel.thickness)continue
+        const steps=Math.ceil(Math.abs(q.w-r.w)/.4)
+        for(let j=0;j<=steps;j++){
+          const t=j/steps,u=1-t
+          const ha=p.h+u*xyz[a+1]+t*xyz[c+1],hb=p.h+u*xyz[b+1]+t*xyz[d+1]
+          if(Math.min(ha,hb)>.25)continue
+          for(let k=0;k<=4;k++){
+            const v=k*.25,w=1-v,h=w*ha+v*hb
+            if(h>.25 || h< -panel.thickness)continue
+            const s=p.s+w*(u*xyz[a]+t*xyz[c])+v*(u*xyz[b]+t*xyz[d])
+            const x=p.x+w*(u*xyz[a+2]+t*xyz[c+2])+v*(u*xyz[b+2]+t*xyz[d+2])
+            if(!panel.contains(s,x) || h>panel.height(s,x)+.06)continue
+            const vy=w*(u*vel[a+1]+t*vel[c+1])+v*(u*vel[b+1]+t*vel[d+1])
+            return breakPanel(g,s,x,-vy)
+          }
+        }
+      }
+    }
+  }
   function surface(){
+    if(panel && underside)panelContact()
     for(let i=0,j=0;i<N;i++,j+=3){
       const X=xyz[j],Z=xyz[j+2]
-      const depth=height(X,Z)+radius[i]-xyz[j+1]
+      // The rollout hands off when the nose axle passes the lip. Its
+      // trailing tire and fork nodes must not prop the plane back up
+      // on a surface the wheel has already rolled off.
+      const onPanel=panel && panel.contains(p.s+X,p.x+Z) &&
+        !(f.departure?.panel && vertices[i].owner===noseLeg.id && vertices[i].y<2)
+      const depth=(onPanel?panel.height(p.s+X,p.x+Z)-p.h:height(X,Z))+radius[i]-xyz[j+1]
       if(depth<=0)continue
       // The broken edge cuts across the runway end. Keep the exact
       // terrain height but average the normal across its jagged ledges
       // so a rolling tire can pivot around the edge without snagging.
       const corner=f.env.cliff&&p.s+X>=brokenCorner
       const cliff=corner||f.env.cliff&&p.x+Z>Landing.innerLimit
-      const across=cliff?p.x+Z-Landing.rim(p.s+X):-Infinity
+      const across=cliff&&!onPanel?p.x+Z-Landing.rim(p.s+X):-Infinity
       const lip=corner&&across>-1.5&&across<4
       const edge=lip||across>0||cliff&&!f.departure
       const arm=lip?2:.2
-      const nx=edge?(height(X-arm,Z)-height(X+arm,Z))/(2*arm):p.s+X>0?-f.env.slope:0
-      const nz=edge?(height(X,Z-arm)-height(X,Z+arm))/(2*arm):0
+      const nx=onPanel?(panel.height(p.s+X-.2,p.x+Z)-panel.height(p.s+X+.2,p.x+Z))/.4:
+        edge?(height(X-arm,Z)-height(X+arm,Z))/(2*arm):p.s+X>0?-f.env.slope:0
+      const nz=onPanel?(panel.height(p.s+X,p.x+Z-.2)-panel.height(p.s+X,p.x+Z+.2))/.4:
+        edge?(height(X,Z-arm)-height(X,Z+arm))/(2*arm):0
       // Resolve tire compression progressively across substeps, including
       // the suspension travel left over from the last rollout sample.
       const g=groups[vertices[i].owner]
@@ -1750,6 +1875,7 @@ function simulate(net,f,p){
   for(let step=1;step<=end;step++){
     time=step*dt
     before.set(xyz);normal.fill(0);slip.fill(0);loose.fill(0);weightOnWheels=false
+    if(falling)falling.step(dt)
     shock.fill(0);rockLoad.fill(0);woodLoad.fill(0);previousVelocity.set(vel)
     for(let i=0;i<P;i+=3){
       const x=vel[i],y=vel[i+1]-GRAVITY*dt,z=vel[i+2]
@@ -1798,6 +1924,7 @@ function simulate(net,f,p){
     contacts()
     if(step%substeps===0){
       store(++frames)
+      if(falling)panelTrack.set(falling.pose,frames*12)
       if(!resting()||events.at(-1)?.time>lastMove/hz){
         anchor.set(xyz)
         lastMove=frames
@@ -1814,8 +1941,9 @@ function simulate(net,f,p){
   }
   const duration=frames/hz
   const material=soil?'soil':hitShoulder?(hitElsewhere?'mixed':'soil'):'concrete'
-  return {hz,frames,duration,settled,P,track,follow,height,failure,marks,events,bursts,chips,
-    report:{duration,settled,prop,surface:material,...meter.report(),nodes:N,beams:B,bytes:track.byteLength+follow.byteLength,frames,groups:groups.length,contacts:Array.from(maxShock),tears:events.filter(e=>e.kind==='tear').map(e=>e.part)}}
+  if(panelTrack)panelTrack=panelTrack.slice(0,(frames+1)*12)
+  return {hz,frames,duration,settled,P,track,follow,height,failure,marks,events,bursts,chips,panelTrack,
+    report:{duration,settled,prop,panelRelease,panelStrike,surface:material,...meter.report(),nodes:N,beams:B,bytes:track.byteLength+follow.byteLength+(panelTrack?.byteLength||0),frames,groups:groups.length,contacts:Array.from(maxShock),tears:events.filter(e=>e.kind==='tear').map(e=>e.part)}}
 }
 return {build,simulate,terrain,nearbyTrees,PROP_RATE,MAX_DURATION,VISIBLE_RADIUS}
 })()

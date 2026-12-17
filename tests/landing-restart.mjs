@@ -8,21 +8,23 @@ await diagramTest(async({p,press})=>{
   const instruments=()=>p.locator("#speed,#height,#pitch,#vsread,#heading,#runway").allTextContents();
   const initial=await instruments();
 
-  // Advance the real demo in 100 ms frames until the wheels are rolling.
-  await p.evaluate(()=>{
+  // Run the real demo in 100 ms frames, stopping at rollout or the review.
+  const demo=stopAtRollout=>p.evaluate(stop=>{
     const raf=window.requestAnimationFrame, queue=[];
     const phase=document.querySelector("#phase");
     try{
       window.requestAnimationFrame=fn=>queue.push(fn);
       document.querySelector("#watch").click();
-      for(let i=0;i<600 && queue.length && !phase.textContent.endsWith("Rollout");i++){
+      for(let i=0;i<600 && queue.length && document.querySelector("#overlay").hidden;i++){
+        if(stop && phase.textContent.endsWith("Rollout"))break;
         for(const fn of queue.splice(0))fn(i*100);
       }
     }finally{
       window.requestAnimationFrame=raf;
       queue.forEach(fn=>requestAnimationFrame(fn));
     }
-  });
+  },stopAtRollout);
+  await demo(true);
   await press(p.locator("#take"));
   assert.equal(await p.locator("#phase").textContent(),"Rollout");
   assert.notDeepEqual(await instruments(),initial);
@@ -55,6 +57,16 @@ await diagramTest(async({p,press})=>{
   await press(p.locator("#overlay").getByRole("button",{name:"Restart"}));
   assert.ok(await p.locator("#overlay").isHidden());
   assert.deepEqual(await instruments(),initial);
+  await demo(false);
+  await p.locator("#overlay[data-page=result]").waitFor();
+  assert.deepEqual(await p.locator("#grades .grade").allTextContents(),["A+","A+"]);
+  assert.equal(await p.locator("#grades .phase-score").count(),2);
+  assert.ok(await p.locator("#grades").evaluate(el=>{
+    const sheet=el.closest(".sheet");
+    return sheet.scrollWidth<=sheet.clientWidth && el.getBoundingClientRect().bottom<=sheet.getBoundingClientRect().bottom;
+  }),"Both phases should be visible when the review opens");
+  await press(p.getByRole("button",{name:"Fly it yourself"}));
+  assert.equal(await p.locator("#best").textContent(),"");
   await press(p.locator("#landing-home"));
   await p.locator("#courses").waitFor();
 },{widths:"390,1366"});
