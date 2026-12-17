@@ -128,6 +128,10 @@ add("pilot","af_heart",[
 ]);
 add("pilot","af_heart",[
   "departing the pattern northbound","unable short approach","request normal pattern",
+  "low approach","stop and go","twenty five miles east of Squawk Regional",
+  "request flight following to Squawk Regional",
+  // Keep "to" joined to the number. An isolated clip sounds like "two".
+  "Alfa to two eight left","climbing to three thousand",
   // Keep the runway number with the position so "four, on Alfa" is
   // distinguishable from another digit when monitoring the field.
   "left downwind runway two four","final runway two four full stop",

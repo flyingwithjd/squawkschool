@@ -1,14 +1,14 @@
-import {assignControllers,controllers} from "./controller-voices.js?v=da43fca7b9";
-import {liveFlight} from "./live-flight.js?v=da43fca7b9";
-import {responseClock,missionFacts} from "./checkride.js?v=da43fca7b9";
-import {pilotSpeech} from "./pilot-speech.js?v=da43fca7b9";
+import {assignControllers,controllers} from "./controller-voices.js?v=b36ee9f789";
+import {liveFlight} from "./live-flight.js?v=b36ee9f789";
+import {responseClock,missionFacts} from "./checkride.js?v=b36ee9f789";
+import {pilotSpeech} from "./pilot-speech.js?v=b36ee9f789";
 
-import {course,stageOf,nextFlight,practiceCases as situations,randomPractice,flightLink} from "../data/school.js?v=da43fca7b9";
-import {spokenExample,spokenPilotCall,altitudeWords} from "./phraseology.js?v=da43fca7b9";
-import {runwayPlan} from "../data/runways.js?v=da43fca7b9";
-import {localClips,readingDifference} from "./voice.js?v=da43fca7b9";
-import {welcome,library,bindTraining,stageBrowser} from "./training.js?v=da43fca7b9";
-import {createMapScene} from "./map-scene.js?v=da43fca7b9";
+import {course,stageOf,nextFlight,practiceCases as situations,randomPractice,flightLink} from "../data/school.js?v=b36ee9f789";
+import {spokenExample,spokenPilotCall,altitudeWords} from "./phraseology.js?v=b36ee9f789";
+import {runwayPlan} from "../data/runways.js?v=b36ee9f789";
+import {localClips,readingDifference} from "./voice.js?v=b36ee9f789";
+import {welcome,library,bindTraining,stageBrowser} from "./training.js?v=b36ee9f789";
+import {createMapScene} from "./map-scene.js?v=b36ee9f789";
 // Squawk School Radio Trainer — v3 Full-Screen Glass Cockpit Controller.
 // Hub: Callsign setup, natural multi-voice selector, Random Flight Generator, smooth in-place filtering,
 //      and research-backed Real-World Slang Decoder.
@@ -16,18 +16,18 @@ import {createMapScene} from "./map-scene.js?v=da43fca7b9";
 //      moving map (with magenta Direct-To line + Class D ring), floating ATC subtitle, and an ALWAYS-VISIBLE
 //      bottom thumb dock (Hold-to-Talk PTT, Type bar, Retry Call & Continue).
 
-import { whenUnlocked } from "../../js/gate.js?v=da43fca7b9";
-import { esc } from "../../js/core/util.js?v=da43fca7b9";
-import { AIRPORTS, createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=da43fca7b9";
-import { journey,secondLeg, pickAmbientChatter,buildAwosBroadcast } from "../data/missions.js?v=da43fca7b9";
-import {towerAtis} from "../data/regional.js?v=da43fca7b9";
-import { AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail, validTail } from "./callsign.js?v=da43fca7b9";
-import {pilotVoices,validPilotVoice} from "./voice-pack.js?v=da43fca7b9";
-import { createRadioAudio } from "./audio.js?v=da43fca7b9";
-import { interpretTransmission,evaluateTransmission,transcriptEdits } from "./evaluator.js?v=da43fca7b9";
-import { createAirportScene } from "./scene3d.js?v=da43fca7b9";
-import { createAirportDiagram } from "./diagram.js?v=da43fca7b9";
-import { termify, initTermPopovers } from "./terms.js?v=da43fca7b9";
+import { whenUnlocked } from "../../js/gate.js?v=b36ee9f789";
+import { esc } from "../../js/core/util.js?v=b36ee9f789";
+import { AIRPORTS, createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=b36ee9f789";
+import { journey,secondLeg, pickAmbientChatter,buildAwosBroadcast } from "../data/missions.js?v=b36ee9f789";
+import {towerAtis} from "../data/regional.js?v=b36ee9f789";
+import { AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail, validTail } from "./callsign.js?v=b36ee9f789";
+import {pilotVoices,validPilotVoice} from "./voice-pack.js?v=b36ee9f789";
+import { createRadioAudio } from "./audio.js?v=b36ee9f789";
+import { interpretTransmission,evaluateTransmission,transcriptEdits } from "./evaluator.js?v=b36ee9f789";
+import { createAirportScene } from "./scene3d.js?v=b36ee9f789";
+import { createAirportDiagram } from "./diagram.js?v=b36ee9f789";
+import { termify, initTermPopovers } from "./terms.js?v=b36ee9f789";
 
 // Same review threshold as in the P6/P7 comparison. Confidence decides whether to
 // verify the transcript, never how many points a transmission earns.
@@ -280,7 +280,7 @@ function renderHub() {
   }
   const preview=main.querySelector(".rd-airframe");
   const aircraftSelect=main.querySelector("#rd-aircraft");
-  const stage=import("../../js/views/hero172.js?v=da43fca7b9").then(m=>{
+  const stage=import("../../js/views/hero172.js?v=b36ee9f789").then(m=>{
     if(preview.isConnected)return m.mountHero172(preview,true,store.model);
   });
   const scope=main.querySelector("#random-scope");

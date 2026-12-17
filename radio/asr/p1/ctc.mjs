@@ -104,15 +104,20 @@ export function transcript(words,first,second,context){
 }
 
 // P7's word-pair prior can drop Liberty from the strongest pooled reading.
-// Require a clear acoustic winner with an identical suffix. It must rank
+// Require a clear acoustic winner identical in every other word. It must rank
 // first on one timing and receive at least a quarter of the top reading's
 // mass on another. Never synthesize or splice a transcript.
 function preferLiberty(words,text,ranked,passes){
-  if(!/^(?:municipal )?(?:ground|tower)(?: |$)/.test(text))return false;
+  // The full name also occurs as a destination ("inbound Liberty Municipal").
+  // A bare "tower" or "ground" is eligible only at the start of the call.
+  const address=/^(?:ground|tower)(?: |$)/.test(text);
+  if(!address && !/\bmunicipal\b/.test(text))return false;
   const [winner,runnerUp]=ranked;
   if(!winner || (runnerUp && winner[1]<=runnerUp[1]))return false;
   const key=winner[0];
-  if(words[key.charCodeAt(0)]!=="liberty" || decodeWords(words,key.slice(1))!==text)return false;
+  const named=decodeWords(words,key);
+  const bare=address ? named.replace(/^liberty /,"") : named.replace(/\bliberty (?=municipal\b)/,"");
+  if(bare===named || bare!==text)return false;
   if(!passes.some(p=>p[0].key===key))return false;
   return passes.filter(p=>p.some(h=>h.key===key && h.total>=.25*p[0].total)).length>=2;
 }

@@ -3,10 +3,10 @@
 // real-world slang ("nineteen one", "point niner", "wilco"), mandatory readbacks (AIM 4-4-7),
 // and returns a full item-by-item checklist for crisp retryable feedback.
 
-import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=da43fca7b9";
-import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=da43fca7b9";
-import {pilotPhrases, pilotMeaning, landingIntent, trafficStatus, conflictingReadback, positions, callOrderTip} from "./pilot-meaning.js?v=da43fca7b9";
-import { AIRCRAFT_TYPES, DIGITS_TTS, PHONETIC, speakRunway } from "./callsign.js?v=da43fca7b9";
+import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=b36ee9f789";
+import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=b36ee9f789";
+import {pilotPhrases, pilotMeaning, landingIntent, trafficStatus, conflictingReadback, positions, callOrderTip} from "./pilot-meaning.js?v=b36ee9f789";
+import { AIRCRAFT_TYPES, DIGITS_TTS, PHONETIC, speakRunway } from "./callsign.js?v=b36ee9f789";
 
 const aircraftNames=[...AIRCRAFT_TYPES.map(t=>t.id.toLowerCase()),"piper","bonanza"].join("|");
 const aircraftPrefix=new RegExp("\\b(?:"+aircraftNames+")\\b");
@@ -394,6 +394,10 @@ function matchesCallsign(norm, callsign, allowAbbrev = true) {
     let id = parts[i].replace(/^n/,"");
     while (i+1<parts.length && !norm.breaks.has(i+1)) {
       if (/^\d+$/.test(parts[i+1]) && /^miles?$/.test(norm.words[i+2])) break;
+      // "Cessna one two three, twenty five miles east" has no phonetic
+      // suffix to separate the ID from both words of the distance.
+      if (/^[2-9]0$/.test(COMPOUND_NUMS[norm.words[i+1]] || "") &&
+          /^[1-9]$/.test(parts[i+2]) && /^miles?$/.test(norm.words[i+3])) break;
       // A digit or phonetic letter continues a registration ("one seven
       // to Sierra Papa"). A following request ends it ("172 for taxi").
       if (["for","to"].includes(norm.words[i+1]) && (startsRadioPhrase(norm.words[i+1],norm.words[i+2]) ||
@@ -864,12 +868,14 @@ export function evaluateTransmission(rawText, spec, ctx) {
   }
 
   // 1. Facility / Airport name
+  const address=spoken
+      .replace(/^[a-z]+(?: [a-z]+)? (?:tower|ground|departure|approach) correction (?=[a-z]+(?: [a-z]+)? (?:tower|ground|departure|approach)\b)/,"")
+      .replace(/^liberty municipal (?=(?:tower|ground)\b)/,"liberty ")
+      .replace(/^squawk regional (?=tower|ground|departure|approach)/,"squawk ")
+      .replace(/^squawk (?=(?:international|municipal) (?:tower|ground|approach))/,"");
   if (spec.facility) {
     const opts = [].concat(spec.facility).map((x) => x.toLowerCase());
     const towered=airport?.type==="towered";
-    const address=spoken.replace(/^liberty municipal (?=(?:tower|ground)\b)/,"liberty ")
-      .replace(/^squawk regional (?=tower|ground|departure|approach)/,"squawk ")
-      .replace(/^squawk (?=(?:international|municipal) (?:tower|ground|approach))/,"");
     // Match the addressed station, not a later request like "ready for departure".
     const ok = spec.ctafClosing && airport
       ? address.startsWith(airport.shortName.toLowerCase()+" traffic ")
@@ -886,6 +892,12 @@ export function evaluateTransmission(rawText, spec, ctx) {
         polishTips.push(`Squawk Field is non-towered. You’re at Squawk Regional. Start with “${station.label}”.`);
       }
     }
+  } else if (airport?.type==="towered" && airport.freqs && spec.runway && !spec.freq) {
+    // Already on frequency, a pilot can leave the station off. An explicit
+    // address to another field is different. Ignore destinations and handoffs.
+    const station=address.match(/^(?:squawk(?: field)?|liberty|international|butler county|twin star) (?:tower|ground|approach|departure|traffic)\b/)?.[0];
+    if (station && !Object.values(airport.freqs).some(f=>f.label?.toLowerCase()===station))
+      checkItem(false,"Check the airport name",true,"Check the station name on the radio before transmitting.");
   }
 
   // 2. Callsign — always required
@@ -991,12 +1003,15 @@ export function evaluateTransmission(rawText, spec, ctx) {
     const parallelConflict=/[lrc]$/i.test(spec.runway) && !spec.crossRunway &&
       [...runwayText.matchAll(/\b(\d{1,2})\s*(left|right|center|l|r|c)\b/g)]
         .some(([,n,side])=>String(+n)+side[0]!==spec.runway.toLowerCase());
+    const explicit=[...runwayReports.matchAll(/\brunway (\d{1,2})\s*(left|right|center|l|r|c)?\b/g)];
     const ok = !ambiguous && !parallelConflict && matchesRunway({digitText:runwayText,text:runwayText}, spec.runway)
-      && ![...runwayReports.matchAll(/\brunway (\d{1,2})\s*(left|right|center|l|r|c)?\b/g)]
-        .some(m=>String(+m[1])+(m[2]?.[0]||"")!==spec.runway.toLowerCase());
+      && !explicit.some(m=>String(+m[1])+(m[2]?.[0]||"")!==spec.runway.toLowerCase());
+    // An optional midfield report can omit the runway. A conflicting
+    // number or parallel side still needs a new transmission.
+    const wrongRunway=parallelConflict || explicit.some(m=>+m[1]!==parseInt(spec.runway,10));
     const omitted = brief && !/\brunway\b|\b(?:go around|on|over) \d+\b|\b\d{1,2}[lrc]?\b/.test(runwayText);
     if (omitted) coachRunway=true;
-    else checkItem(ok, `Runway ${spec.runway}`, Boolean(spec.runwayCritical),
+    else checkItem(ok, `Runway ${spec.runway}`, Boolean(spec.runwayCritical || wrongRunway),
       `Say “runway ${speakRunway(spec.runway)}”${/[LRC]$/i.test(spec.runway) ? " including the side" : ""}.`);
   }
 
@@ -1029,6 +1044,21 @@ export function evaluateTransmission(rawText, spec, ctx) {
   }
 
   // 4c. Taxiway(s)
+  // A spoken location can contradict a position report even when a
+  // taxiway name is optional. Check a single known exit or holding point.
+  if (spec.runway && !spec.holdShort && !spec.crossRunway && !spec.taxiways) {
+    // Leave numbered exits and "November" followed by a registration alone.
+    const point=body.digitText.match(/\b(?:on|at) (?:taxiway )?([a-z]+)\b(?: correction (?:(?:on|at) )?(?:taxiway )?([a-z]+)\b)?(?! \d)/);
+    const letter=point && PHONETIC_TO_CHAR[point[2] || point[1]];
+    if (letter && !(letter==="n" && body.digitText.includes("november aircraftid"))) {
+      const holding=spec.keywords?.find(k=>k.any?.includes("holding short"));
+      const exits=spec.ctafClosing && /\b(?:clear of|vacated)\b/.test(spoken);
+      const known=exits ? airport?.holdLines?.map(line=>line.twy?.toLowerCase()) :
+        holding?.any.filter(k=>k.startsWith("at ")).map(k=>PHONETIC_TO_CHAR[k.slice(3)]).filter(Boolean);
+      if (known?.length && /^[a-z]$/.test(known[0]) && known.every(code=>code===known[0]) && letter!==known[0])
+        checkItem(false,"Check the taxiway",true,"Verify the taxiway sign before reporting your position.");
+    }
+  }
   const crossing=spec.crossRunway && crossingReadback(body.digitText);
   const crossThenHold=spec.holdShort && spec.crossRunway && spec.holdShort!==spec.crossRunway;
   if (spec.taxiways && spec.taxiways.length) {

@@ -1,4 +1,4 @@
-import {towerAtis,afterLanding} from "./regional.js?v=da43fca7b9";
+import {towerAtis,afterLanding} from "./regional.js?v=b36ee9f789";
 // Airspace entry and surface movement exercises for the towered fields.
 const keyword=(label,...any)=>({label,any,critical:true});
 const runway={runway:"28R",runwayCritical:true};

@@ -1,16 +1,19 @@
 // Local recognition smoke test using synthetic snippets from Squawk School.
 // The worker receives PCM only. Pass --flights to also grade its transcripts
-// against complete flight examples. This does not measure student accuracy.
+// against complete flight examples. --corpus audits every distinct example
+// (P7_VOICE selects the pilot). This does not measure student accuracy.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { phrases } from "../radio/data/phrases.js";
 import { course } from "../radio/data/school.js";
 import { createAirport, randomWeather } from "../radio/data/airports.js";
 import { runwayPlan } from "../radio/data/runways.js";
-import { buildCallsign } from "../radio/js/callsign.js";
+import { buildCallsign, DIGITS_TTS, PHONETIC } from "../radio/js/callsign.js";
 import { spokenPilotCall } from "../radio/js/phraseology.js";
 import { pilotVoices, voiceParts } from "../radio/js/voice-pack.js";
 import { evaluateTransmission } from "../radio/js/evaluator.js";
+import { collectP7Corpus, normalizeP7Text } from "./radio-p7-corpus.mjs";
+import { repairPilotSpeech } from "../radio/js/radio-lexicon.js";
 
 const calls = [
   ["municipal tower", "skyhawk one seven two sierra papa", "twelve miles", "east", "with information bravo", "inbound full stop"],
@@ -66,6 +69,21 @@ if (process.argv.includes("--flights")) {
     }
   }
 }
+const samples = new Map();
+if (process.argv.includes("--corpus")) {
+  const voice = process.env.P7_VOICE || "pilot";
+  assert.ok(Object.hasOwn(pilotVoices, voice), voice);
+  for (const turn of collectP7Corpus()) {
+    const clips = voiceParts(turn.spoken, "pilot", voice);
+    assert.ok(clips?.length, turn.id);
+    const key = clips.join(" ");
+    if (!samples.has(key)) {
+      samples.set(key, {index:files.length, turns:[]});
+      files.push(clips);
+    }
+    samples.get(key).turns.push(turn);
+  }
+}
 const { chromium } = createRequire(import.meta.url)("playwright-core");
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || (process.platform === "darwin"
@@ -116,6 +134,33 @@ try {
     assert.ok(result.passed, name+" / "+transcripts[index]+" / "+result.missingCritical.join(", "));
   }
   if (readbacks.length) console.log(readbacks.length, "synthetic flight examples passed grading");
+  if (samples.size) {
+    // Report exact first readings separately. Repeated prompts across
+    // sessions reuse the same audio, but each turn has its own grading spec.
+    // Check these independently of grading, including repeated runway
+    // digits, parallel sides and the order of phonetic taxiway letters.
+    const digit = "(?:" + DIGITS_TTS.join("|") + ")";
+    const identifiers = new RegExp("\\b(?:" + [
+      "butler county","twin star","liberty","squawk","regional","international",
+      "runway " + digit + "(?: " + digit + ")?(?: left| center| right)?",
+      ...Object.values(PHONETIC).map(normalizeP7Text),
+    ].join("|") + ")\\b", "g");
+    let exact=0, accepted=0, total=0;
+    for (const {index,turns} of samples.values()) {
+      const heard = transcripts[index], target = normalizeP7Text(turns[0].spoken);
+      if (heard===target) exact++;
+      else console.log("Mismatch",turns[0].id,JSON.stringify({target,heard}));
+      assert.deepEqual(heard.match(identifiers),target.match(identifiers),turns[0].id+" / "+heard);
+      for (const {id,spec,context} of turns) {
+        const text=repairPilotSpeech(heard,context.airborneCTAF);
+        const res=evaluateTransmission(text,spec,context);
+        total++;
+        if (res.passed) accepted++;
+        else console.log("Review",id,heard,res.missingCritical);
+      }
+    }
+    console.log(exact,"of",samples.size,"exact first readings.",accepted,"of",total,"turns accepted by grader.");
+  }
 } finally {
   await browser.close();
 }

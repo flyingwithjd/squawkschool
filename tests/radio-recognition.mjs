@@ -49,7 +49,7 @@ assert.deepEqual(ignored,recognition(words,first,second,context));
 // prior. Only promote an entire, stronger acoustic alternative, and keep
 // the original transcription available for the pilot to review.
 const stationWords=["","liberty","municipal","tower","ground","skyhawk","one","seven","two","sierra","papa",
-  "approach","squawk","unable","hold","short","left","right","three","zero","thousand"];
+  "approach","squawk","unable","hold","short","left","right","three","zero","thousand","inbound"];
 const stationContext={ids:stationWords.map((_,i)=>i),protected:stationWords.map((_,i)=>i>5),pairs:{}};
 function reading(total,text){
   const ids=text.split(" ").map(word=>stationWords.indexOf(word));
@@ -84,7 +84,20 @@ for(const facility of ["tower","ground","municipal tower","municipal ground"]){
   // The third timing is eligible only if it passes the protected-word checks.
   assert.equal(station(a,[reading(.53,named),reading(.47,bare)],b).text,named);
 }
+// A full airport name can be inside a call. The word-pair prior favored
+// "inbound municipal" even though two timings clearly heard the full name.
+{
+  const bare="inbound municipal "+tail,named="inbound liberty municipal "+tail;
+  const a=[reading(.84,named),reading(.14,bare)];
+  const b=[reading(.67,bare),reading(.32,named)];
+  const c=[reading(.96,named),reading(.04,bare)];
+  assert.equal(transcript(stationWords,a,b,stationContext).text,bare);
+  assert.deepEqual(station(a,b,c),{text:named,confidence:0,alternatives:[bare]});
+  assert.equal(station(b,b).text,bare);
+}
 for(const [initial,alternative] of [
+  ["inbound municipal "+tail+" left","inbound liberty municipal "+tail+" right"],
+  ["inbound municipal "+tail,"inbound squawk municipal "+tail],
   ["tower "+tail,"squawk tower "+tail],
   ["approach "+tail,"liberty approach "+tail],
   [tail+" tower",tail+" liberty tower"],

@@ -1,6 +1,6 @@
-import {speakRunway,speakFreq,spellString} from "./callsign.js?v=da43fca7b9";
+import {speakRunway,speakFreq,spellString} from "./callsign.js?v=b36ee9f789";
 
-import {altitudeWords} from "./altitude-coach.js?v=da43fca7b9";
+import {altitudeWords} from "./altitude-coach.js?v=b36ee9f789";
 export {altitudeWords};
 
 // Keep altitude groups distinct from runway digits, frequencies and tail numbers.
@@ -28,6 +28,6 @@ export function spokenPilotCall(text,cs) {
     .replace(/\b(rwy|runway)\s*([0-3]?\d[LRC]?)\b/gi,"Runway $2")
     .replace(/\b(downwind|base|final|departing|hold short of) (\d{1,2})\b(?! miles?|\s+(?:left|right|center)\b)/gi,
       (_,leg,n)=>leg+" "+speakRunway(n));
-  return spokenExample(words).replace(/\b(6|8|10|12)(?= miles?\b)/gi,
-    n=>({6:"six",8:"eight",10:"ten",12:"twelve"})[n]);
+  return spokenExample(words).replace(/\b(6|8|10|12|25)(?= miles?\b)/gi,
+    n=>({6:"six",8:"eight",10:"ten",12:"twelve",25:"twenty five"})[n]);
 }
