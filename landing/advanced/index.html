@@ -5,28 +5,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#090e14">
-<meta name="build" content="ce542b4edc">
+<meta name="build" content="936b6c0f06">
   <title>Pine Hollow · Advanced · Landing Challenge</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <style>html.locked body>:not(#gate),html:not(.locked) #gate{display:none!important}</style>
-  <link rel="stylesheet" href="../../css/app.css?v=ce542b4edc">
-  <link rel="stylesheet" href="../../css/activities.css?v=ce542b4edc">
-  <link rel="stylesheet" href="../style.css?v=ce542b4edc">
-  <script defer src="../wreck.js?v=ce542b4edc"></script>
-  <script defer src="../flight.js?v=ce542b4edc"></script>
-  <script defer src="../airfield.js?v=ce542b4edc"></script>
-  <script defer src="../weather.js?v=ce542b4edc"></script>
-  <script defer src="../scenery.js?v=ce542b4edc"></script>
-  <script defer src="../engine-samples.js?v=ce542b4edc"></script>
-  <script defer src="../audio.js?v=ce542b4edc"></script>
-  <script defer src="../skyhawk.js?v=ce542b4edc"></script>
-  <script defer src="../engine.js?v=ce542b4edc"></script>
-  <script defer src="../impact.js?v=ce542b4edc"></script>
-  <script defer src="../damage.js?v=ce542b4edc"></script>
-  <script defer src="../replay.js?v=ce542b4edc"></script>
-  <script defer src="../sessions.js?v=ce542b4edc"></script>
-  <script type="module" src="../app.js?v=ce542b4edc"></script>
+  <link rel="stylesheet" href="../../css/app.css?v=936b6c0f06">
+  <link rel="stylesheet" href="../../css/activities.css?v=936b6c0f06">
+  <link rel="stylesheet" href="../style.css?v=936b6c0f06">
+  <script defer src="../wreck.js?v=936b6c0f06"></script>
+  <script defer src="../flight.js?v=936b6c0f06"></script>
+  <script defer src="../airfield.js?v=936b6c0f06"></script>
+  <script defer src="../weather.js?v=936b6c0f06"></script>
+  <script defer src="../scenery.js?v=936b6c0f06"></script>
+  <script defer src="../engine-samples.js?v=936b6c0f06"></script>
+  <script defer src="../audio.js?v=936b6c0f06"></script>
+  <script defer src="../skyhawk.js?v=936b6c0f06"></script>
+  <script defer src="../engine.js?v=936b6c0f06"></script>
+  <script defer src="../impact.js?v=936b6c0f06"></script>
+  <script defer src="../damage.js?v=936b6c0f06"></script>
+  <script defer src="../replay.js?v=936b6c0f06"></script>
+  <script defer src="../sessions.js?v=936b6c0f06"></script>
+  <script type="module" src="../app.js?v=936b6c0f06"></script>
 </head>
 <body data-picking>
 <div id="gate" class="gate" hidden>
@@ -51,7 +51,6 @@
     <symbol id="wind" viewBox="0 0 24 24"><path d="M3 8h9a2.6 2.6 0 1 0-2.6-2.6M2 12h17a2.7 2.7 0 1 0-2.7-2.7M5 16h8a2.5 2.5 0 1 1-2.5 2.5"/></symbol>
     <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
-    <symbol id="strip" viewBox="0 0 24 24"><path d="M3 21 7 3h10l4 18M12 6v1m0 4v2m0 4v3"/></symbol>
   </defs>
 </svg>
 <a class="skip" href="#landing-main">Skip to content</a>
@@ -88,22 +87,35 @@
     </div>
   </div>
 </header>
-<script src="../../js/activities.js?v=ce542b4edc"></script>
+<script src="../../js/activities.js?v=936b6c0f06"></script>
 <main id="landing-main" tabindex="-1">
   <section class="sim" data-mode="ready" data-picking aria-label="Landing simulator">
     <div id="courses" role="group" aria-labelledby="course-title">
       <div class="course-heading">
         <div>
-          <div class="eyebrow">Cessna 172S · Runway 27</div>
+          <div class="eyebrow">Cessna 172S</div>
           <h1 id="course-title">Landing Challenge</h1>
         </div>
         <div id="course-tools"></div>
       </div>
     </div>
     <div class="window" hidden>
-      <canvas id="view" aria-label="Pilot's view on approach to runway 27 at sunset"></canvas>
+      <canvas id="view" aria-label="Pilot’s view on approach"></canvas>
       <div class="hud">
-        <span><svg><use href="#strip"/></svg> <span id="runway">RWY 27</span></span>
+        <div id="ils" aria-hidden="true" hidden>
+          <svg viewBox="-50 -50 100 100">
+            <circle r="49" fill="#091220df" stroke="#c2deff49" stroke-width="1.5"/>
+            <path d="M0 -44v4 M0 44v-4 M-44 0h4 M44 0h-4" stroke="#c5d3e5"/>
+            <g fill="#bdccdf" stroke="none">
+              <circle cx="-26" r="2"/><circle cx="-13" r="2"/><circle cx="13" r="2"/><circle cx="26" r="2"/>
+              <circle cy="-26" r="2"/><circle cy="-13" r="2"/><circle cy="13" r="2"/><circle cy="26" r="2"/>
+            </g>
+            <path id="loc" d="M0 -35V35" stroke-width="2.6"/>
+            <path id="gs" d="M-35 0H35" stroke-width="2.6"/>
+            <circle r="6" stroke="#f2f1ec" stroke-width="2"/>
+          </svg>
+        </div>
+        <span id="power" hidden></span>
         <div class="heading"><div id="tape"></div><b id="heading">270°</b></div>
         <svg id="bank" viewBox="-55 -20 110 40" aria-hidden="true">
           <path d="M-51 0h12 M39 0h12" stroke="#f2f1ec"/>

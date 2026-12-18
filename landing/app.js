@@ -1,4 +1,4 @@
-import { whenUnlocked } from '../js/gate.js?v=ce542b4edc'
+import { whenUnlocked } from '../js/gate.js?v=936b6c0f06'
 
 whenUnlocked(() => {
   const {initial, advance, demo, clamp, KNOT, dt, path} = Landing
@@ -113,6 +113,7 @@ whenUnlocked(() => {
     if(i%10===0) {span.className='major';span.textContent=270+i}
     $('tape').append(span)
   }
+  const needle=error=>13*clamp(error,-2,2)
   function instruments() {
     const kt = Landing.kias(f)
     $('speed').textContent=Math.round(kt)
@@ -123,8 +124,8 @@ whenUnlocked(() => {
     $('speedMark').style.left=clamp((kt-30)*100/60,0,100)+'%'
     $('heightMark').style.left=clamp(height/1.6,0,100)+'%'
     const cross = Math.round(f.wind.cross/KNOT)
-    $('runway').textContent=f.idle?'Auto idle':f.power<1?'Power ↓':'RWY 27'
-    $('runway').parentElement.classList.toggle('power',f.idle || f.power<1)
+    $('power').hidden=!f.idle && f.power>=1
+    $('power').textContent=f.idle?'Auto idle':'Power ↓'
     $('windRead').textContent=cross ? Math.abs(cross)+' kt '+(cross>0?'→':'←') : 'Calm'
     const {pull,turn}=f
     $('deflection').style.top=(50+50*pull)+'%'
@@ -139,10 +140,19 @@ whenUnlocked(() => {
     }
     $('tape').style.transform='translateX('+(-f.yaw*6.9)+'px)'
     $('heading').textContent=Math.round(270+f.yaw)+'°'
+    const ils=LandingWeather.approachOpacity(f)
+    $('ils').hidden=!ils
+    if(ils){
+      // Fly toward each needle. The first dot is the graded tolerance
+      // for that axis, measured from the usable strip and reference glide.
+      $('ils').style.opacity=ils
+      $('loc').setAttribute('transform','translate('+needle(-f.x/f.approach.lineLimit)+' 0)')
+      $('gs').setAttribute('transform','translate(0 '+needle((f.h-path(f.s,f.env))/f.approach.pathLimit)+')')
+    }
     // With no visible horizon, keep one roll reference beneath the compass.
-    const cloud=LandingWeather.cloudCover(f)
-    $('bank').style.opacity=f.stalled || f.warning?0:cloud
-    if(cloud)$('bankWings').setAttribute('transform','rotate('+f.bank+')')
+    const obscured=f.env.cliff?ils:LandingWeather.cloudCover(f)
+    $('bank').style.opacity=f.stalled || f.warning?0:obscured
+    if(obscured)$('bankWings').setAttribute('transform','rotate('+f.bank+')')
     // A pull brings the grips closer. Bank input turns the wheel around the hub.
     // Leave room below the lower grip when the wheel is turned and pulled.
     const travel = pull*20 - Math.max(0,Math.abs(turn)-.45)*Math.max(pull,0)*33
@@ -175,7 +185,7 @@ whenUnlocked(() => {
     const drift = f.x + 4*Landing.groundVelocity(f).x
     if(mode==='ready') {
       const e=f.env
-      cue(e.name,dimensions(e)+' · '+conditions(e),e.cliff?'Fly over the first wreck. Two more are on the left.':'Grab the yoke or select Start approach to fly.')
+      cue(e.name,dimensions(e)+' · '+conditions(e),e.cliff?'Center the needles in the ring until the runway appears.':'Grab the yoke to start. Keep the gold cross centered.')
     } else if(f.reason) {
       cue('Approach ended',f.reason,'See the landing report for details.')
     } else if(f.contact && f.env.cliff && Landing.wetness(f.s)>.5) {
@@ -205,12 +215,14 @@ whenUnlocked(() => {
       cue('Final','Low clouds ahead.', 'Watch the compass as the runway disappears.')
     } else if(f.env.cloud && f.s< -540) {
       cue('Final','Find the strip between the trees.', 'Watch for a strong gust from the right before the last pines.')
-    } else if(f.env.cliff && f.s>=-820 && f.s< -150) {
+    } else if(f.env.cliff && f.s< -820) {
+      cue('ILS','Fly toward the needles.', 'Keep the gold cross inside the white ring.')
+    } else if(f.env.cliff && f.s< -150) {
       cue('Final','Crosswind from the right.', 'It eases after the trees, then builds again at the runway.')
-    } else if(f.env.grass && f.s<(f.env.night?-150:-250)) {
-      cue('Final','Clear the treetops.', f.env.night?'Watch for the left lights through the fog. The right edge has collapsed.':'Watch for a change in wind as you enter the clearing.')
     } else if(f.env.night) {
-      cue('Final','Aim for the center of the strip.', 'Wreck on the left. Broken pavement on the right.')
+      cue('Final','Aim for the center of the strip.', 'Clear the first wreck. Watch for broken pavement on the right.')
+    } else if(f.env.grass && f.s< -250) {
+      cue('Final','Clear the treetops.', 'Watch for a change in wind as you enter the clearing.')
     } else if(Landing.kias(f)>70) {
       cue('Fast','The nose is low.', 'Extra speed can make the airplane float in ground effect.', 'High speed')
     } else if(Landing.kias(f)<58) {
@@ -425,9 +437,10 @@ whenUnlocked(() => {
       [['Restart',restart],['Resume',resume,true]])
   }
   function help() {
-    sheet('help','Cessna 172S · Runway 27','How to fly',
+    sheet('help','Cessna 172S','How to fly',
       '<p><strong>1 &nbsp; Fly the yoke.</strong> Choose a course to see the cockpit. Grab the yoke or press Start to fly immediately. Pull down to raise the nose, push up to lower it, and move sideways to bank. Release to center the yoke. Bank the other way to level out. The arrow shows wind drift at the airplane. The windsock at Valley, High Mesa and Pine Hollow shows the wind at the runway. With sound on, listen for a rush of air as a gust hits.</p>'+
       '<p><strong>2 &nbsp; Track the centerline.</strong> Watch the runway markings for sideways drift. Make small corrections and level the wings as you line up.</p>'+
+      '<p><strong>ILS-style guidance.</strong> Fly toward the gold cross in the upper left. The vertical needle shows the runway centerline. The horizontal needle shows the glide path. If the cross is low and left, you’re high and right. Aim for the white ring. The first dots mark the approach grading limits. The gauge fades as you clear the fog or clouds, or just before the threshold on clear days.</p>'+
       '<p><strong>Pine Hollow.</strong> Descend through low clouds in a dusk storm. A rare lightning hit can end a flight without a grade. Gold wings beneath the compass show your bank in cloud. Watch for a gust from the right as the trees come into view. Gusts ease below the treetops.</p>'+
       '<p><strong>The Notch.</strong> Expect gusts from the right over the trees and near the runway. Clear the smoking wreck about 215 ft past the threshold. The faded stripe marks the old runway center. Aim just left of it, between the second wreck’s wing and the raised concrete. The pavement is wet up to that wreck, then buckled. A third wreck blocks the left shoulder where the runway breaks away. Hold light back pressure and let the nose settle. Earn a star by stopping on the runway with a passing grade on your own.</p>'+
       '<p><strong>Tree contact.</strong> Branches pull you toward the side that caught them. Keep flying and correct the drift. A trunk strike ends the run.</p>'+

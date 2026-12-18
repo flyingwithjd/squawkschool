@@ -24,6 +24,9 @@ await diagramTest(async({p,press})=>{
       await p.locator("#fly").waitFor();
       assert.equal(p.url(),url);
       assert.equal(await p.locator("#phase").textContent(),name);
+      assert.doesNotMatch(await p.locator(".hud").innerText(),/RWY|runway/i);
+      assert.ok(await p.locator("#ils").isVisible());
+      assert.ok(await p.locator("#power").isHidden());
       assert.ok((await p.title()).includes(name));
       assert.equal(await p.locator('meta[name="build"]').getAttribute("content"),build);
       assert.equal(await p.locator(".brand").evaluate(a=>a.href),new URL("../#/",hub).href);

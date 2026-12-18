@@ -1074,7 +1074,7 @@
       if (s===null) return
       // Project each tick on the ground outside the edge stripe. Keep it
       // legible at a distance and fade before idle or at either runway end.
-      const clear=f.env.cloud?clamp((f.env.cloud.base-eye)/14,0,1):1
+      const clear=LandingWeather.belowCloud(f.env,eye)
       const fade=clamp(Math.min(clear,(f.h-runway.idleHeight)/6,s/60,(L-s)/120),0,1)
       if (!fade) return
       c.save()
@@ -1128,7 +1128,7 @@
         }else sky=gradient(-.165*focal,0,[[0,'#0a172d'],[.30,'#273e60'],[.48,'#916a7c'],[.63,'#f79469'],[.84,'#ffb073'],[1,'#fed59a']])
         haze=mesa?gradient(0,.063*focal,[[0,'#fad1a788'],[1,'#f8b77a00']]):gradient(0,.057*focal,[[0,'#b1948da1'],[.39,'#c07b6440'],[1,'#a5857600']])
       }
-      if(night)visibility=f.env.fog+17*Math.sin(.009*f.s)+12*Math.cos(.014*f.s+.8)
+      if(night)visibility=LandingWeather.fogRange(f)
       const last=f.touches.at(-1)
       const age=last ? f.time-last.time : 0
       const bump=last ? -.8*Math.exp(-age*6)*Math.sin(age*20)*Math.min(1.8,last.sink/340) : 0

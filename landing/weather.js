@@ -29,6 +29,17 @@ const LandingWeather = (() => {
     const a=i&255,b=(i+1)&255,c=(j&255)<<8,d=((j+1)&255)<<8
     return (noise[c+a]*(1-u)+noise[c+b]*u)*(1-v)+(noise[d+a]*(1-u)+noise[d+b]*u)*v
   }
+  const fogRange=({env,s})=>env.fog+17*Math.sin(.009*s)+12*Math.cos(.014*s+.8)
+  const belowCloud=(env,eye)=>env.cloud?unit((env.cloud.base-eye)/14):1
+  function approachOpacity(f){
+    if(f.s>=0 || f.contact || f.ended)return 0
+    // At The Notch, wait for pavement contrast beyond the first faint lights.
+    if(f.env.cliff)return ease((-f.s/fogRange(f)-1)/1.5)
+    // On clear finals hand off to visual cues 300–100 ft before the threshold.
+    // At Pine Hollow the runway markers emerge earlier, below the cloud base.
+    const final=ease((-f.s-100)/200)
+    return f.env.cloud?Math.min(final,1-ease(belowCloud(f.env,f.h+5.25))):final
+  }
   // The deck extends across the field, including the rollout. Climbing
   // back into it obscures the runway again, even past the threshold.
   function cloudCover(f){
@@ -234,6 +245,6 @@ const LandingWeather = (() => {
       ctx.restore()
     }
   }
-  return {renderer,paint,cloudCover,bolt,strikeLight}
+  return {renderer,paint,fogRange,belowCloud,approachOpacity,cloudCover,bolt,strikeLight}
 })()
 if(typeof module!=='undefined')module.exports=LandingWeather

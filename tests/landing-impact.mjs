@@ -29,11 +29,12 @@ function crash(f) {
   assert.equal(sim.follow.length,(sim.frames+1)*3);
   assert.equal(sim.report.bytes,sim.track.buffer.byteLength+sim.follow.buffer.byteLength);
   // A frozen camera-relative mesh can conceal a cabin sliding at speed.
-  // Check the world translation throughout the final second.
-  const a=sim.follow, anchor=3*(sim.frames-sim.hz);
+  // Check the world translation throughout the entire cabin rest interval.
+  const a=sim.follow, anchor=3*(sim.frames-1.25*sim.hz);
+  assert.ok(anchor>=0);
   for(let i=anchor+3;i<a.length;i+=3){
     assert.ok(Math.hypot(a[i]-a[anchor],a[i+1]-a[anchor+1],a[i+2]-a[anchor+2])<.25,
-      "cabin should be at rest for the final second");
+      "cabin should be at rest for the final 1.25 seconds");
   }
   return sim;
 }
@@ -193,6 +194,8 @@ function valleyPush(seconds,pull=-1){
   return result;
 }
 const fullImpact=valleyPush(0).sim;
+// Detached pieces keep tumbling for several seconds after the cabin stops.
+assert.ok(fullImpact.duration<4, "debris should not extend the crash replay");
 const fullPush=cabinShortening(fullImpact), latePush=cabinShortening(valleyPush(20).sim);
 assert.ok(fullPush>.60 && fullPush<.66, "full push should crush the cabin and leave a rear section");
 

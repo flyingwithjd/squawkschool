@@ -275,12 +275,13 @@ const Airfield = (() => {
     const {outline,height,thickness,joint,tip,rockRows}=endPanel
     const top=(x,s)=>[x,s,height(s,x)]
     const lower=([x,s])=>[x,s,-thickness]
-    // Trace the heave along the actual diagonal tear. The two exposed
-    // ends of each row follow the chipped sides all the way to the lip.
+    // The heave meets the front lip at a point on the left and follows
+    // the exposed, chipped side on the right.
     function ridge(i,d){
       const [x,s]=joint[i]
-      if(!i || i===joint.length-1){
-        const [u,v]=i?tip[0]:tip.at(-1)
+      if(!i)return top(x,s)
+      if(i===joint.length-1){
+        const [u,v]=tip[0]
         return top(x+(u-x)*d/(v-s),s+d)
       }
       return top(x,s+d)
@@ -289,11 +290,16 @@ const Airfield = (() => {
     const heel=outline.slice(0,n)
     const crest=joint.map((_,i)=>ridge(i,endPanel.crest))
     const toe=joint.map((_,i)=>ridge(i,endPanel.toe))
-    const outer=[heel.at(-1),crest.at(-1),toe.at(-1),...outline.slice(n),toe[0],crest[0],heel[0]]
+    const outer=[heel.at(-1),crest.at(-1),toe.at(-1),...outline.slice(n),heel[0]]
     // The main split crosses both sides of the joint. It opens into a
     // gap on release, while the branches on the lid fall with the slab.
     // Offsets stay relative to the same runway end as the collision surface.
-    const split=[[-5.81,-.03,.18],[-5.19,.18,.12],[-4.78,-.25,.32],
+    const split=[[-9.61,6.17,.13],[-9.54,5.46,.08],[-9.02,4.99,.17],
+      [-9.12,4.64,.11],[-8.59,4.42,.26],[-8.77,3.39,.08],
+      [-8.09,3.24,.16],[-8.29,2.76,.08],[-7.89,2.37,.14],
+      [-7.96,1.89,.1],[-7.53,1.46,.21],[-7.72,.73,.09],
+      [-6.83,.65,.12],[-6.61,.08,.19],[-6.14,.3,.06],
+      [-5.81,-.03,.18],[-5.19,.18,.12],[-4.78,-.25,.32],
       [-4.13,-.19,.14],[-3.64,-.62,.15],[-3.31,-.31,.08],
       [-2.54,-.39,.17],[-2.17,-.06,.09],[-2.06,-.82,.35],
       [-1.56,-1.24,.16],[-.97,-.88,.08],[-.41,-.96,.11],
@@ -312,7 +318,7 @@ const Airfield = (() => {
     for(let i=1;i<n;i++){
       const j=i-1
       add('#857f77','#101a21','#202e40',crest[j],crest[i],toe[i],toe[j])
-      if(i===3 || i===6 || i===11 || i===16)
+      if(i===2 || i===7 || i===13 || i===16 || i===21 || i===26)
         add('#b19e84','#2e3034','#81725d',ridge(j,.28),ridge(i,.42),ridge(j,.78))
     }
     // A fissure has an open core and one chipped, lighter bank. Widths
@@ -336,6 +342,9 @@ const Airfield = (() => {
     crack(fixed,[[.12,-1.57,.17],[-.09,-2.04,.08],[-.81,-2.51,.12],
       [-.73,-2.88,.03],[-1.42,-3.29,.06],[-1.83,-4.77,0]])
     crack(fixed,[[4.32,-2.5,.08],[4.04,-3.09,.05],[4.11,-3.73,.06],[3.53,-4.42,0]])
+    crack(lid,[[-8.09,3.24,.15],[-7.36,3.53,.09],[-6.95,3.41,.07],
+      [-6.16,4.29,.12],[-5.82,4.23,.05],[-5.32,5.68,.18]])
+    crack(lid,[[-6.16,4.29,.08],[-5.44,3.48,.04],[-4.31,3.07,0]])
     crack(lid,[[-2.17,-.06,.15],[-2.72,.67,.09],[-2.64,1.22,.06],
       [-3.62,1.85,.1],[-3.9,2.52,0]])
     crack(lid,[[2.67,-1.49,.16],[2.49,-.57,.08],[1.26,.25,.13],
@@ -348,6 +357,7 @@ const Airfield = (() => {
     const chip=(x,d)=>top(x,endPanel.stripEnd+d)
     add('#82776a','#162128','#84715e',chip(5.74,2.02),chip(4.99,1.52),chip(5.07,1.89))
     add('#80705f','#1d252b','#6c6359',chip(-1.33,6.19),chip(-1.27,5.69),chip(-1.65,6.46))
+    add('#82776a','#162128','#84715e',chip(-5.55,5.91),chip(-5.32,5.68),chip(-5.82,4.23))
     // The broken ledge stays attached to the mountain after the fall.
     // Continue its buttresses down into the first band of exposed rock.
     const rock=[],ledges=[]
@@ -358,7 +368,7 @@ const Airfield = (() => {
     }
     // Several small teeth of the fracture sit on a single, much broader
     // face of rock. Merge those facets below the bearing surface.
-    const faces=[0,2,5,8,12,16,ledges.length-1]
+    const faces=[0,2,5,7,9,12,15,18,22,26,ledges.length-1]
     const stone=['#19283c','#27364a','#1d2c40','#142237','#223146']
     for(let k=3;k>=0;k--){
       const palette=k===0?['#63616a','#414457']:k===1?['#534d45','#72624f']:

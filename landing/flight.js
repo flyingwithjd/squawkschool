@@ -56,7 +56,7 @@
     medium:     {label:'Intermediate', name:'High Mesa',  width:100, length:3600, aim:750, ridges:.67, mesa:true, cross:4, gust:1.25},
     hard:       {label:'Advanced',     name:'Pine Hollow',width:28,  length:1520, aim:550, ridges:1.48, grass:true, cross:-6, gust:1.56,
       cloud:{base:96,top:139}},
-    impossible: {label:'Extreme',      name:'The Notch',  width:20,  length:1355, aim:480, ridges:1.85, grass:true, night:true, cliff:true, fog:136, cross:-6, gust:1.6}
+    impossible: {label:'Extreme',      name:'The Notch',  width:20,  length:1360, aim:480, ridges:1.85, grass:true, night:true, cliff:true, fog:136, cross:-6, gust:1.6}
   }
   // Scatter a whole wood, then leave a clearing with independent,
   // scalloped edges. One seeded map drives both cameras and collisions.
@@ -182,13 +182,18 @@
   // runway end and width of the supporting rock ledge, all in feet.
   const stripEnd=airports.impossible.length
   const atEnd=points=>points.map(([x,d,...rest])=>[x,stripEnd+d,...rest])
-  const joint=atEnd([[-5.81,-.03,1.26],[-5.16,-.06,1.14],[-4.89,-.2,1.46],
-    [-4.23,-.23,1.64],[-3.94,-.41,1.42],[-2.77,-.45,1.78],
-    [-2.19,-.54,1.63],[-2.05,-.96,2.28],[-1.44,-1.01,2.04],
-    [-.38,-1.06,1.61],[.08,-1.38,1.77],[.95,-1.41,1.52],
+  // The crack hooks forward along the left shoulder. A spur of rock
+  // under that side carries the concrete all the way to the front lip.
+  const joint=atEnd([[-9.61,6.17,.69],[-9.16,4.74,1.93],[-8.74,4.59,2.26],
+    [-8.65,3.48,2.93],[-8.19,3.22,2.68],[-8.06,2.02,2.43],
+    [-7.76,1.61,1.96],[-7.67,.84,1.05],[-6.72,.53,1.25],[-6.44,.14,1.71],
+    [-5.81,-.03,1.97],[-5.16,-.06,1.83],[-4.89,-.2,2.18],
+    [-4.23,-.23,2.45],[-3.94,-.41,2.14],[-2.77,-.45,2.78],
+    [-2.19,-.54,2.63],[-2.05,-.96,3.18],[-1.44,-1.01,2.94],
+    [-.38,-1.06,2.51],[.08,-1.38,2.37],[.95,-1.41,1.82],
     [1.39,-1.79,1.83],[1.88,-1.9,1.59],[3.6,-1.99,1.28],
     [3.83,-2.22,.92],[4.95,-2.26,.7],[5.77,-2.67,.35]])
-  const leftBank=atEnd([[-10,.84],[-9.47,.38],[-8.26,.32],[-7.08,.02]])
+  const leftBank=atEnd([[-10,6.35],[-9.78,6.23]])
   const rightBank=atEnd([[5.99,-4.93],[6.03,-8.49],[6.24,-9.11],[6.3,-13.45],
     [6.54,-13.89],[6.87,-16.5],[7.6,-17.9],[8.9,-21],[10,-25]])
   const endLip=[...leftBank,...joint.map(([x,s])=>[x,s]),...rightBank]
@@ -234,17 +239,21 @@
     const crest=.46,toe=1.28
     function height(s,x){
       const d=s-endRim(clamp(x,joint[0][0],joint.at(-1)[0]))
-      return .15*smooth(d/crest)-.12*smooth((d-crest)/(toe-crest))-.085*clamp((s-stripEnd-5)/1.5,0,1)
+      // The buckle runs out where the crack meets the left shoulder.
+      const taper=clamp((x-joint[0][0])/(joint[1][0]-joint[0][0]),0,1)
+      return taper*(.15*smooth(d/crest)-.12*smooth((d-crest)/(toe-crest))-.085*clamp((s-stripEnd-5)/1.5,0,1))
     }
     // Just over one wheelbase of concrete survives down the middle.
-    // Two battered shoulders carry the mains, then taper in at the nose.
+    // Only the right edge tapers in at the nose. The lip continues left
+    // from the nosewheel to meet the cliff at the head of the crack.
     const tip=atEnd([[5.96,-1.08],[5.69,-.79],[5.86,.32],[5.67,1.46],
       [5.74,2.02],[5.07,1.89],[4.85,2.67],[3.71,2.78],
       [3.47,3.96],[2.56,4.28],[2.36,5.25],[1.81,5.46],
       [1.69,6.03],[.82,6.38],[.62,6.23],[-.48,6.41],
-      [-1.33,6.19],[-1.65,6.46],[-2.3,6.35],[-2.67,5.52],
-      [-3.11,5.71],[-4.17,4.92],[-4.02,4.47],[-5.23,4.16],
-      [-5.57,3.68],[-5.43,2.91],[-5.95,2.68],[-5.76,1.56]])
+      [-1.33,6.19],[-1.65,6.46],[-2.3,6.35],[-2.61,6.06],
+      [-3.78,6.13],[-4.18,5.88],[-4.97,5.96],[-5.32,5.68],
+      [-5.55,5.91],[-6.82,6.18],[-7.26,6.05],[-7.48,6.26],
+      [-8.19,6.35],[-8.93,6.13],[-9.19,6.28]])
     const outline=[...joint,...tip].map(([x,s])=>[x,s,height(s,x)])
     const start=joint.at(-1)[1], end=Math.max(...tip.map(([,s])=>s))
     const minX=Math.min(...outline.map(p=>p[0])),maxX=Math.max(...outline.map(p=>p[0]))
@@ -271,7 +280,7 @@
     // The mountain juts out under the rear of the slab. Leave a shelf
     // of bare rock when the slab drops, then a steep, chipped face.
     const thickness=.86
-    const rockRows=[[leftBank.at(-2)[1],0],[leftBank.at(-1)[1],1.32],
+    const rockRows=[[leftBank.at(-2)[1],0],[leftBank.at(-1)[1],.32],
       ...joint.map(([,s,w])=>[s,w]),[rightBank[0][1],0]]
     function bearing(s){
       if(s>=rockRows[0][0] || s<=rockRows.at(-1)[0])return 0
@@ -285,7 +294,9 @@
     }
     return {outline,joint,tip,start,end,stripEnd,height,crest,toe,contains,reach,thickness,rockRows,bearing,
       banks:[[...leftBank,joint[0]],[joint.at(-1),...rightBank]],
-      center:[-.23,stripEnd+1.87,-thickness/2],halfWidth:4.56,halfLength:2.42}
+      // Keep all four detached-body contacts on concrete around the
+      // wider panel's centroid. Only the rear left rests on the spur.
+      center:[-1.4,stripEnd+2.36,-thickness/2],halfWidth:3.8,halfLength:2.28}
   })()
   // The camera and skid marks share the slab's recorded center and axes.
   function panelPoint(point,pose){
@@ -949,7 +960,7 @@
       time: 0, pull: 0, turn: 0, power: 1, idle: false, contact: null,
       impacts: [], bounces: 0, bounceHeight: 0, landingStall: null,
       approach: {seconds:0, outside:0, high:0, low:0, offset:0, bank:0, speed:0, stall:null, idle:null,
-        lineLimit:Math.min(24,env.width/2)},
+        lineLimit:Math.min(24,env.width/2),pathLimit:9},
       rollTime: 0, settledTime: 0, ended: false, reason: '', flareTime: null, roundout: null, balloon: 0, minSpeed: env.trim
     }
     f.power=approachPower(s,clearance(f))
@@ -1057,9 +1068,111 @@
     const crown=tree.r*clamp((1-h)/.83,0,1)*clamp((h-.115)/.055,0,1)
     return {wood,crown}
   }
-  // Clip a segment of the airplane against the solid parts of the wreck.
-  // The collapsed wing is low enough to miss the flying wing but can
-  // catch a tire. Test the actual attitude rather than an offset cutoff.
+  // The wreck boxes include empty air above a bent panel. For wheels,
+  // keep only the triangles of the actual metal, excluding ground decals.
+  const wreckMeshes=new WeakMap()
+  function wreckMesh(site){
+    if(!wreckMeshes.has(site)){
+      const mesh=[]
+      for(const {points} of site.faces)for(let i=2;i<points.length;i++){
+        const tri=[points[0],points[i-1],points[i]]
+        const lo=[],hi=[]
+        for(let j=0;j<3;j++){
+          lo.push(Math.min(tri[0][j],tri[1][j],tri[2][j]))
+          hi.push(Math.max(tri[0][j],tri[1][j],tri[2][j]))
+        }
+        mesh.push({tri,lo,hi})
+      }
+      wreckMeshes.set(site,mesh)
+    }
+    return wreckMeshes.get(site)
+  }
+  // Skyhawk's 20-sided tire rings, in wheel coordinates. Along and up
+  // are in radii, lateral distance in feet. Taper into the sidewalls so
+  // the square corners of a wheel's bounding box can't snag a wingtip.
+  const treadPlanes=(()=>{
+    const planes=[[0,0,1,.21],[0,0,-1,.21]]
+    const edge=Math.cos(Math.PI/20)
+    for(let i=0;i<20;i++){
+      const a=(i+.5)*Math.PI/10,c=Math.cos(a),s=Math.sin(a)
+      planes.push([c,s,0,edge])
+      for(const sign of [-1,1])for(const [width,radius,slope] of [[.08,1,.75],[.16,.94,3.4]]){
+        planes.push([c,s,sign*slope*edge,(radius+width*slope)*edge])
+      }
+    }
+    return planes
+  })()
+  function clipTread(poly){
+    for(const [a,b,c,d] of treadPlanes){
+      const distance=p=>p[0]*a+p[1]*b+p[2]*c-d
+      let prev=poly.at(-1),u=distance(prev)
+      const inside=[]
+      for(const p of poly){
+        const v=distance(p)
+        if((u>0)!==(v>0))inside.push(p.map((x,i)=>lerp(prev[i],x,u/(u-v))))
+        if(v<=0)inside.push(p)
+        prev=p;u=v
+      }
+      if(!inside.length)return
+      poly=inside
+    }
+    return poly[0]
+  }
+  function gearPose(f){
+    return {x:f.x,s:f.s,h:f.contact?f.axle:f.h,pitch:f.pitch,bank:f.bank,yaw:f.yaw,
+      left:f.wheels.left.flex,right:f.wheels.right.flex,nose:f.wheels.nose.flex}
+  }
+  function wheelStrike(f,site,previous){
+    const end=gearPose(f), start=previous||end
+    const candidates=[],mesh=wreckMesh(site)
+    const first=airframe({...start,env:f.env},start.h),last=airframe(f,end.h)
+    for(const key of ['left','nose','right']){
+      const nose=key==='nose',along=nose?wheelbase:0,r=nose?7/12:8.75/12
+      const a=first(along,r+start[key],gear[key]),b=last(along,r+end[key],gear[key])
+      // Enclose both poses, including the shoulders at any bank angle.
+      const min=a.map((v,i)=>Math.min(v,b[i])-r-.05),max=a.map((v,i)=>Math.max(v,b[i])+r+.05)
+      const nearby=mesh.filter(({lo,hi})=>lo[1]<=max[1] && hi[1]>=min[1] &&
+        lo[0]<=max[0] && hi[0]>=min[0] && lo[2]<=max[2] && hi[2]>=min[2])
+      if(nearby.length)candidates.push({key,along,r,nearby})
+    }
+    if(!candidates.length)return false
+    function at(t){
+      const pose={env:f.env}
+      for(const k in end)pose[k]=lerp(start[k],end[k],t)
+      const point=airframe(pose,pose.h)
+      const axes=[point(1,0,0),point(0,1,0),point(0,0,1)].map(([x,s,h])=>[x-pose.x,s-pose.s,h-pose.h])
+      for(const {key,along,r,nearby} of candidates){
+        const up=r+pose[key],span=gear[key],hub=point(along,up,span)
+        for(const {tri} of nearby){
+          const hit=clipTread(tri.map(p=>axes.map(([x,s,h],i)=>
+            ((p[0]-hub[0])*x+(p[1]-hub[1])*s+(p[2]-hub[2])*h)/(i===2?1:r))))
+          if(hit)return {pose,key,contact:point(along+r*hit[0],up+r*hit[1],span+hit[2])}
+        }
+      }
+    }
+    // A fast tire moves most of a foot per tick. Check the path between
+    // samples, then stop the replay pose and pin at the first intersection.
+    const steps=Math.max(1,Math.ceil(Math.hypot(end.s-start.s,end.x-start.x,end.h-start.h)*12))
+    for(let i=0;i<=steps;i++){
+      let hi=i/steps,lo=Math.max(0,(i-1)/steps),hit=at(hi)
+      if(!hit)continue
+      for(let j=0;j<8 && lo<hi;j++){
+        const mid=(lo+hi)/2,earlier=at(mid)
+        if(earlier){hi=mid;hit=earlier}
+        else lo=mid
+      }
+      const {pose,key,contact:[x,s,h]}=hit
+      for(const k of ['x','s','bank','pitch','yaw'])f[k]=pose[k]
+      if(f.contact)f.axle=pose.h
+      else f.h=pose.h
+      for(const leg in gear)f.wheels[leg].flex=pose[leg]
+      f.wreckHit={part:key,side:x<f.x?-1:1,time:f.time,station:site.station,smoking:!!site.smoke,x,s,h}
+      missed(f,'Wreck strike')
+      return true
+    }
+    return false
+  }
+  // Clip the remaining airframe segments against the solid wreck volumes.
   function wreckContact(f,site,a,b,part,rx,rs,rh){
     const delta=[b[0]-a[0],b[1]-a[1],b[2]-a[2]]
     for(const box of site.boxes){
@@ -1086,7 +1199,7 @@
     }
     return false
   }
-  function obstacleStrike(f,dt) {
+  function obstacleStrike(f,dt,previous) {
     const trees=f.env.trees, axle=f.contact?f.axle:f.h
     if(!trees || (axle>94 && !(f.env.wall && f.x< -16)))return false
     const roll=f.bank*RAD, pitch=gearPitch(f), yaw=f.yaw*RAD
@@ -1094,11 +1207,8 @@
     const cy=Math.cos(yaw), sy=Math.sin(yaw)
     if(f.env.wreck && axle<20)for(const site of f.env.wreck.sites){
       if(Math.abs(f.s-site.station)>46)continue
+      if(wheelStrike(f,site,previous))return true
       const point=airframe(f,axle)
-      for(const key of ['left','nose','right']){
-        const wheel=point(key==='nose'?wheelbase:0,tireRadius,gear[key])
-        if(wreckContact(f,site,wheel,wheel,key,tread/2,tireRadius,tireRadius))return true
-      }
       if(wreckContact(f,site,point(.7,7,-18),point(.7,7,18),'wing',.1,2,.22) ||
          wreckContact(f,site,point(-6,3.8,0),point(8,3.8,0),'body',1.9,.75,1.9) ||
          wreckContact(f,site,point(-15,4.7,-5.7),point(-15,4.7,5.7),'tail',.1,1.45,.2))return true
@@ -1209,7 +1319,7 @@
     return true
   }
   // Resolve three independent struts. Lift can unload them again.
-  function rollout(f,dt) {
+  function rollout(f,dt,previous) {
     f.rollTime+=dt
     f.wind=wind(f.start,f.s,f.time,0,f.env,f.x)
 
@@ -1279,7 +1389,7 @@
     f.speed=Math.max(0,f.speed-dt*(drag+.022*total+brake+G*f.env.slope))
     f.s+=dt*f.speed
     f.x+=dt*f.sideSpeed
-    if(obstacleStrike(f,dt))return
+    if(obstacleStrike(f,dt,previous))return
     if(overEdge(f))return
     f.rollOffset=Math.max(f.rollOffset,Math.abs(f.x))
     f.rollBank=Math.max(f.rollBank,Math.abs(f.bank))
@@ -1405,12 +1515,12 @@
     const offLine=Math.abs(f.x)>a.lineLimit
     const banked=Math.abs(f.bank)>9, offSpeed=Math.abs(speedError)>6
     a.seconds+=dt
-    if(pathError>9)a.high+=dt
-    if(pathError< -9)a.low+=dt
+    if(pathError>a.pathLimit)a.high+=dt
+    if(pathError< -a.pathLimit)a.low+=dt
     if(offLine)a.offset+=dt
     if(banked)a.bank+=dt
     if(offSpeed)a.speed+=dt
-    if(Math.abs(pathError)>9 || offLine || banked || offSpeed)a.outside+=dt
+    if(Math.abs(pathError)>a.pathLimit || offLine || banked || offSpeed)a.outside+=dt
     if(f.s>=0 && height<runway.idleHeight){
       f.idle=true
       a.idle={pathError,speedError,x:f.x,bank:f.bank,yaw:f.yaw,vz:f.vz,kias:kias(f)}
@@ -1426,7 +1536,8 @@
       f.branchGrip=damp(f.branchGrip,0,3.7,dt)
       if(Math.abs(f.branchGrip)+Math.abs(f.branchPull)<.0001)f.branchGrip=f.branchPull=0
     }
-    if (f.contact) return rollout(f, dt)
+    const previous=f.env.wreck && f.env.wreck.sites.some(site=>Math.abs(f.s-site.station)<46)?gearPose(f):null
+    if (f.contact) return rollout(f, dt, previous)
     if(f.directStrike && f.time>=f.directStrike.time)f.lightningHit=f.directStrike
     const damaged=f.lightningHit, weakSide=damaged?Math.sign(damaged.bearing):0
 
@@ -1501,7 +1612,7 @@
     const portion=f.h<=floor && oldH>f.h?clamp((oldH-floor)/(oldH-f.h),0,1):1
     f.s += v.s * dt * portion
     f.x += v.x * dt * portion
-    if(obstacleStrike(f,dt))return
+    if(obstacleStrike(f,dt,previous))return
     if(damaged && strike(f,f.h)==='Wing strike')return missed(f,'Wing strike')
     if (f.h <= floor) {
       if(overEdge(f))return
@@ -1561,8 +1672,8 @@
       const cause=largest({high:a.high,low:a.low,offset:a.offset,bank:a.bank,speed:a.speed})
       const duration=a[cause].toFixed(1)+' seconds'
       switch(cause){
-        case 'high':return result('High on final','You spent '+duration+' more than 9 ft above the glide path. Lower the nose a little earlier.')
-        case 'low':return result('Low on final','You spent '+duration+' more than 9 ft below the glide path. Check the descent sooner.')
+        case 'high':return result('High on final','You spent '+duration+' more than '+a.pathLimit+' ft above the glide path. Lower the nose a little earlier.')
+        case 'low':return result('Low on final','You spent '+duration+' more than '+a.pathLimit+' ft below the glide path. Check the descent sooner.')
         case 'offset':return result('Drift on final','You were over '+a.lineLimit+' ft off center for '+duration+'. Correct drift sooner, then level the wings.')
         case 'bank':return result('Steep corrections','Bank exceeded 9° for '+duration+'. Use smaller corrections to stay lined up.')
         case 'speed':return result('Speed control','Airspeed was outside the target range for '+duration+'. Use smaller pitch changes on final.')

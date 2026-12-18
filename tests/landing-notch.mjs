@@ -31,7 +31,7 @@ function crash({f,pose},net=impact.build(pose,f.lightningHit,f.departure)) {
 }
 
 const center=approach(0,"").f;
-assert.equal(center.env.length,1355);
+assert.equal(center.env.length,1360);
 assert.equal(center.env.width,20);
 assert.equal(center.speed,0);
 assert.equal(L.grade(center).letter,"A+");
@@ -42,7 +42,7 @@ const remaining=Math.min(...["nose","left","right"].map(key=>{
   const wheel=L.tire(center,key);
   return L.endPanel.reach(wheel.x)-wheel.s;
 }));
-assert.ok(remaining>10 && remaining<20, "Keep a small margin for a precision stop");
+assert.ok(remaining>20 && remaining<21, "Keep a small margin for a precision stop");
 
 // Reproduce the right-main landing at the washout. The wing drops below
 // runway elevation as the strut compresses, with only air underneath it.
@@ -84,9 +84,9 @@ assert.equal(L.grade(overDirt).letter,"F");
 // light back pressure through rollout.
 const drag=[
   [0,44,11],[1.5,-17,11],[5,8,11],[10,8,0],[17,49,0],[19.5,-14,6],
-  [21,42,6],[23.5,-16,31],[25.5,16,42],[27,16,48],[27.5,0,31]
+  [21,42,6],[23.5,-16,31],[25.5,16,42],[27,16,48],[27.5,0,36]
 ];
-for(const hz of [30,60])for(const release of [33,35]){
+for(const hz of [30,60])for(const release of [28.5,28.7,33,35]){
   const f=L.initial("final",L.practice("impossible"));
   const ticks=Math.round(1/(hz*L.dt));
   let index=0;
@@ -101,11 +101,20 @@ for(const hz of [30,60])for(const release of [33,35]){
     const input=t>=release ? {turn:0,pull:0} : L.yoke(dx,dy,88);
     for(let tick=0;tick<ticks;tick++)L.advance(f,input,L.dt);
   }
+  const nose=L.tire(f,"nose"),spare=L.endPanel.reach(nose.x)-nose.s;
+  // Two tenths of a second on the same drag separate a nose overrun
+  // from stopping on the slab with less than a foot left.
+  if(release===28.5){
+    assert.ok(f.ended && f.reason==="Overrun" && spare<=0 && spare>-.1);
+    assert.equal(flightLog().finishNight(f,L.score(f),false),false);
+    continue;
+  }
   assert.ok(f.ended && !f.reason && f.speed===0 && L.score(f)>=500);
+  if(release===28.7)assert.ok(spare>0 && spare<1);
+  else assert.ok(spare>10);
   for(const key of ["left","right","nose"]){
     const wheel=L.tire(f,key);
-    // At 30 Hz the left main stops just shy of the diagonal fracture.
-    assert.equal(L.endPanel.contains(wheel.s,wheel.x),key==="nose" || (release===33 && (key!=="left" || hz===60)));
+    assert.equal(L.endPanel.contains(wheel.s,wheel.x),release===28.7);
     assert.ok(f.wheels[key].down);
   }
 }
@@ -118,6 +127,19 @@ assert.ok(panel.end>end+6 && panel.end<end+6.5);
 assert.ok(L.endRim(-2.5)-L.endRim(1.8)>1.3);
 assert.equal(L.downslope(L.endRim(0)+.25,0),-panel.thickness);
 assert.ok(L.downslope(panel.end-.5,0)<-8);
+// The lip continues left from the nosewheel to the shoulder. There is
+// rock under the left corner, with open air under the right overhang.
+for(let x=-10;x<=0;x+=.25){
+  assert.ok(panel.reach(x)>end+5.5);
+  assert.ok(L.endRim(x)>=end+5.5 || panel.contains(end+5.5,x));
+}
+assert.ok(L.endRim(-9)>end+4);
+assert.equal(L.downslope(end+4,-8),-panel.thickness);
+assert.ok(panel.reach(4)<end+3);
+// Even after release the slab's four ground contacts must lie on it.
+for(const x of [-panel.halfWidth,panel.halfWidth])
+  for(const s of [-panel.halfLength,panel.halfLength])
+    assert.ok(panel.contains(panel.center[1]+s,panel.center[0]+x));
 const slabMesh=airfield.endSlab();
 assert.deepEqual(slabMesh.rim.slice(0,slabMesh.tear.length),slabMesh.tear);
 assert.ok(slabMesh.tear.some(([,s],i,line)=>i && s>line[i-1][1]+.2));
@@ -331,7 +353,8 @@ for(const turn of [-1,1]){
 const long=touchdown(1.04),fast=touchdown(1.15);
 assert.ok(long.s>mains.s+150);
 for(const [start,pull,stops,strike] of [[mains,0,true],[mains,.2,true],[mains,-.01,true],[mains,-.018,true],
-  [mains,-.025,false,"Belly"],[mains,-.1,false,"Belly"],[mains,.45,false,"Tail"],
+  [mains,-.025,true],[mains,-.05,true],[mains,-.095,true],
+  [mains,-.096,false,"Belly"],[mains,-.1,false,"Belly"],[mains,.45,false,"Tail"],
   [long,0,false,"Tail"],[fast,0,false,null],[fast,1,false,"Tail"]]){
   const f=structuredClone(start);
   const history=[];
@@ -344,12 +367,12 @@ for(const [start,pull,stops,strike] of [[mains,0,true],[mains,.2,true],[mains,-.
   assert.equal(flightLog().finishNight(f,L.score(f),false),stops);
   for(const main of [left,right]){
     assert.ok(main.x<=L.rim(main.s) || panel.contains(main.s,main.x));
-    if(!stops || pull===-.018)assert.ok(panel.contains(main.s,main.x));
+    if(!stops || pull===-.095)assert.ok(panel.contains(main.s,main.x));
   }
   if(stops){
     assert.ok(f.speed===0 && L.score(f)>=500 && !f.departure);
     assert.ok(f.wheels.left.down && f.wheels.nose.down && f.wheels.right.down && f.settledTime>=1);
-    if(pull===-.018){
+    if(pull===-.095){
       assert.ok(panel.contains(nose.s,nose.x));
       assert.ok(Math.abs(f.bank)<1 && Math.abs(f.rollRate)<1);
       assert.equal(L.grade(f).title,'Stopped on the last slab');
@@ -418,6 +441,37 @@ const left=approach(-3,"Wreck strike");
 assert.equal(left.f.wreckHit.part,"left");
 assert.ok(left.f.wreckHit.x>-10 && left.f.wreckHit.x<0);
 assert.ok(crash(left).events.some(e=>e.kind==="wreck"));
+
+// Same rollout past the folded wing. The right main is loaded in both
+// cases. Lifting the left tire a couple more inches clears the metal.
+for(const turn of [1,.8]){
+  const f=L.initial("final",L.practice("impossible"));
+  while(!f.ended && f.s<850){
+    const input=L.demo({...f,x:f.x+5.8});
+    if(f.s>=620)input.turn=turn;
+    L.advance(f,input,L.dt);
+  }
+  if(turn===1){
+    assert.ok(f.s>=850 && !f.ended && !f.wreckHit);
+  }else{
+    assert.equal(f.reason,"Wreck strike");
+    const hit=f.wreckHit;
+    assert.equal(hit.part,"left");
+    assert.equal(hit.station,832);
+    // Pin the visible sloping edge, not the 1.54 ft high corner of its box.
+    assert.ok(hit.x< -8.8 && hit.x> -9.2 && hit.h>1 && hit.h<1.15);
+    assert.ok(hit.s>830.1 && hit.s<830.4);
+  }
+}
+
+// A low nosewheel clears the sloping roof of the threshold wreck.
+const glancing=L.initial("final",L.practice("impossible"));
+while(!glancing.ended && glancing.s<230){
+  const input=L.demo(glancing);
+  if(glancing.s>=-50)input.pull=-.1;
+  L.advance(glancing,input,L.dt);
+}
+assert.ok(glancing.s>=230 && !glancing.wreckHit);
 
 // Isolate a late drift after clearing the skid marks. The low tail of
 // the last airplane should block the left tire in flight and replay.

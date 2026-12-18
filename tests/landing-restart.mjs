@@ -5,7 +5,7 @@ await diagramTest(async({p,press})=>{
   const intro=new URL("landing/intro/",process.env.BASE||"http://127.0.0.1:8765/");
   await p.goto(intro.href);
   await p.locator(".sim[data-mode=ready] #fly").waitFor();
-  const instruments=()=>p.locator("#speed,#height,#pitch,#vsread,#heading,#runway").allTextContents();
+  const instruments=()=>p.locator("#speed,#height,#pitch,#vsread,#heading,#power:visible").allTextContents();
   const initial=await instruments();
 
   // Run the real demo in 100 ms frames, stopping at rollout or the review.

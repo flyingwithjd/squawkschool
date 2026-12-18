@@ -1848,26 +1848,16 @@ function simulate(net,f,p){
     }
   }
   const nearby=[],boxes=[]
-  // Require a full second within the same small envelope. Use physical
-  // positions before camera translation and cosmetic prop rotation so a
-  // sliding hull, a rolling wing or a second fall restarts the clock.
-  const anchor=new Float64Array(xyz)
+  // Track the four corners of the same cabin frame as center(), in world
+  // space. A roll in place counts as motion, loose debris and its impacts don't.
+  const restFrames=1.25*hz
+  const cabinFrame=xyz.subarray(3*mid.ids[0],3*(mid.ids.at(-1)+1))
+  const anchor=cabinFrame.slice()
   let frames=0,lastMove=0,settled=false
-  function resting(){
-    const cx=center(0),cy=center(1),cz=center(2)
-    for(const g of groups){
-      const index=g.nodes[0]*3
-      if((xyz[index]-cx)**2+(xyz[index+1]-cy)**2+(xyz[index+2]-cz)**2>VISIBLE_RADIUS**2)continue
-      // Allow small flex in the panels and use the center of each wheel
-      // assembly so a loose wheel spinning in place cannot hold the clip.
-      const span=g===cabin?.25:.8
-      let x=0,y=0,z=0
-      for(const i of g.nodes){
-        const n=3*i,dx=xyz[n]-anchor[n],dy=xyz[n+1]-anchor[n+1],dz=xyz[n+2]-anchor[n+2]
-        if(g.tire){x+=dx;y+=dy;z+=dz}
-        else if(dx*dx+dy*dy+dz*dz>span*span)return false
-      }
-      if(g.tire&&x*x+y*y+z*z>(span*g.nodes.length)**2)return false
+  function cabinResting(){
+    for(let n=0;n<cabinFrame.length;n+=3){
+      const dx=cabinFrame[n]-anchor[n],dy=cabinFrame[n+1]-anchor[n+1],dz=cabinFrame[n+2]-anchor[n+2]
+      if(dx*dx+dy*dy+dz*dz>.25**2)return false
     }
     return true
   }
@@ -1925,10 +1915,10 @@ function simulate(net,f,p){
     if(step%substeps===0){
       store(++frames)
       if(falling)panelTrack.set(falling.pose,frames*12)
-      if(!resting()||events.at(-1)?.time>lastMove/hz){
-        anchor.set(xyz)
+      if(!cabinResting()){
+        anchor.set(cabinFrame)
         lastMove=frames
-      }else if(frames-lastMove>=hz){
+      }else if(frames-lastMove>=restFrames){
         settled=true
         break
       }

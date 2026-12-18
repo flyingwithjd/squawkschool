@@ -331,6 +331,8 @@ const LandingReplay=(()=>{
       onCrash?.(wreck.report)
       return wreck.report
     }
+    // A runway excursion always shows the offending wheel. A crash only
+    // gets a lens if the solver confirms a breakaway at the strike.
     draw.lens=edge
     if(damage&&!defer)prepare()
     draw.prepare=prepare
@@ -351,7 +353,7 @@ const LandingReplay=(()=>{
       // Absolute replay time makes scrubbing reversible. Keep the
       // expensive full-clip bounds cached while the close-up moves.
       const lens=draw.lens
-      const closeUp=lens && (view.wheel??!edge)
+      const closeUp=lens && view.wheel!==false
       const focus=closeUp ?
         smooth((time-lens.time+wheelLead)/1.45)*(hazard?1-smooth((time-lens.time-foldHold)/.7):1):0
       if(edge || damage){
@@ -1203,7 +1205,7 @@ const LandingReplay=(()=>{
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
     const home=initialView(edge,f)
     const hazard=f.fracture||f.wreckHit
-    const view={...home,wheel:false}
+    const view={...home,wheel:true}
     const strikeName=f.wreckHit?'Wreck strike':'Slab strike'
     const focus=edge?.time ?? hazard?.time ?? f.lightningHit?.time ?? (f.treeHit||f.rockHit||f.departure?f.time:f.impacts[0]?.time??end)
     const leadIn=Math.max(start,focus-3.5)
@@ -1282,6 +1284,7 @@ const LandingReplay=(()=>{
       replay.onclick=()=>{
         pause()
         time=leadIn
+        setLens(true)
         render()
         toggle()
       }
@@ -1295,7 +1298,7 @@ const LandingReplay=(()=>{
       button.onclick=()=>{
         time=m.time
         pause()
-        if(hazard && draw.lens && m.time===hazard.time){
+        if(draw.lens && m.time===draw.lens.time){
           setLens(true)
         }
         render()
@@ -1393,10 +1396,7 @@ const LandingReplay=(()=>{
     rate.onclick=()=>{speed=speed===.5?1:speed===1 ? .25 : .5;rate.textContent=speed+'×'}
     const cancel=damage&&damageModel.bake(f,points.at(-1),damage,data=>{
       const report=draw.prepare(data)
-      if(draw.lens){
-        view.wheel=true
-        addLensButton(draw.lens)
-      }
+      if(draw.lens)addLensButton(draw.lens)
       const atEnd=time>=end
       end=damage.time+report.duration
       time=atEnd?end:Math.min(time,end)

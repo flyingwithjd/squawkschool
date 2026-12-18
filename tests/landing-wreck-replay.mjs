@@ -24,9 +24,12 @@ await diagramTest(async ({p,press})=>{
       let touchedDown=false
       while(!f.ended && f.time<65){
         touchedDown ||= !!f.contact
-        const input=Landing.demo({...f,x:f.x+(station===832?3:station===1352?4:0)})
+        // The old centered nose-wheel pass clears the real tilted roof.
+        // Shift six inches right for a glancing hit without a broken mount.
+        const offset=station===832?3:station===1352?4:part==='nose'?-.5:0
+        const input=Landing.demo({...f,x:f.x+offset})
         if(part==='body' && f.s>=0)input.pull=-.25
-        if(part==='nose' && f.s>=-50)input.pull=-.1
+        if(part==='nose' && f.s>=-50)input.pull=-.11
         if(part==='tail' && touchedDown)Object.assign(input,{pull:1,turn:-1})
         if(station===1352){
           if(f.contact)Object.assign(input,{pull:0,turn:-1})
