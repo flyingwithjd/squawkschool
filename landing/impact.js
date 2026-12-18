@@ -681,6 +681,39 @@ function simulate(net,f,p){
   const tailLap=joints.find(j=>j.a===net.boom&&j.b===cabin)
   const shellSeams=[tailLap,firewall,...joints.filter(j=>j.a.panel)]
   const crushLimit=.6
+  // Permanent inward travel as a fraction of each bulkhead's span.
+  // Keep separate peaks for the floor, roof and two walls. Multiple
+  // solver passes on one rock must never count as separate impacts.
+  const dentGoal=new Float64Array(4*cabin.rings.length),dent=new Float64Array(dentGoal.length)
+  const shellYieldSpeed=35, shellCrushSpeed=56 // Normal closing speed in ft/s.
+  let shellYielding=false,crumpled=false
+  function loadShell(i,vn,nx,ny,nz){
+    if(vn<=shellYieldSpeed)return
+    const hit=cabin.rings.find(r=>r.ids.includes(i)),corner=hit.ids.indexOf(i)
+    // Project the contact normal onto the actual post and crossbeam
+    // just before impact. The cabin may have rolled over since touchdown.
+    function inward(other){
+      const a=3*i,b=3*other
+      const x=before[b]-before[a],y=before[b+1]-before[a+1],z=before[b+2]-before[a+2]
+      return sat((nx*x+ny*y+nz*z)/Math.max(.001,Math.hypot(x,y,z)))
+    }
+    const vertical=inward(hit.ids[corner^1]),lateral=inward(hit.ids[corner^2])
+    const energy=sat((vn*vn-shellYieldSpeed**2)/(shellCrushSpeed**2-shellYieldSpeed**2))
+    for(const [face,load] of [[corner&1,vertical],[2+(corner>>1),lateral]]){
+      if(!load)continue
+      for(let j=0;j<cabin.rings.length;j++){
+        const k=4*j+face
+        // Spread the load into adjacent bays. Reserve space for the
+        // opposite wall without undoing an earlier dent in a tumble.
+        const span=(cabin.rings[j].w-hit.w)/6.5
+        const remaining=(face<2 ? .68 : .64)-dentGoal[k^1]
+        const demand=Math.min(remaining,.58*energy*load/(1+span*span))
+        if(demand<=dentGoal[k])continue
+        dentGoal[k]=demand
+        shellYielding=true
+      }
+    }
+  }
   function loadRails(g,i,vn,vt){
     if(vn<21 || g!==cabin && (g!==net.engine || firewall.severed))return
     const v=vertices[i],side=v.z>0?1:0
@@ -695,8 +728,16 @@ function simulate(net,f,p){
     target[side]=demand
   }
   function yieldRails(){
-    if(set[0]>=target[0]&&set[1]>=target[1])return
+    if(!shellYielding&&set[0]>=target[0]&&set[1]>=target[1])return
     // Irreversible shortening. A bounded rate prevents a violent correction impulse.
+    if(shellYielding){
+      shellYielding=false
+      for(let k=0;k<dent.length;k++){
+        dent[k]=Math.min(dentGoal[k],dent[k]+dt*3.6)
+        if(dent[k]<dentGoal[k])shellYielding=true
+        if(dent[k]>.012)crumpled=true
+      }
+    }
     for(let i=0;i<2;i++)set[i]=Math.min(target[i],set[i]+dt*(3.6+4.8*target[i]))
     const strength=Math.max(...set)
     // Once the door posts collapse, the skin can no longer distribute
@@ -721,6 +762,8 @@ function simulate(net,f,p){
       const progress=sat((ring.w+4.2)/9.033)
       const door=sat((ring.w+2.6)/7.433)
       const ripple=j<=1||j===cabin.rings.length-1?0:(j%2?1:-1)
+      const d=4*j
+      const height=2*ring.du*(1+.09*ripple),width=2*ring.dv*(1-.1*ripple)
       for(const i of ring.ids){
         const v=vertices[i],s=v.z>0?1:0,a=3*i
         const load=.68*set[s]+.32*strength
@@ -732,9 +775,10 @@ function simulate(net,f,p){
         const h=Math.min(.76,progress*compression*(1+deep*.20))
         const wrinkle=ripple*deep*Math.sqrt(travel)*door*(s===1?1:.84)
         local[a]=v.x-offset
-        local[a+1]=v.y+ring.du*h*(lower?1.34:-.64)+wrinkle*(lower?.21:-.16)
+        local[a+1]=v.y+ring.du*h*(lower?1.34:-.64)+wrinkle*(lower?.21:-.16)+
+          (lower?1:-1)*height*(1-h)*dent[d+(lower?0:1)]
         local[a+2]=v.z*(1+.12*load*progress*(lower?1:-.44))+
-          (s?1:-1)*wrinkle*(lower?.32:.25)
+          (s?1:-1)*(wrinkle*(lower?.32:.25)-width*dent[d+2+s])
       }
     }
     // Cross-braces inherit the same new offsets, so they cannot inflate the crushed cell.
@@ -923,7 +967,8 @@ function simulate(net,f,p){
       }
       maxShock[i]=Math.max(maxShock[i],shock[i])
       const pressure=Math.max(maxShock[i],g===cabin?motor*.88:0)
-      g.fold=g===cabin&&Math.max(...set)>.012?.3:sat((pressure-(g.side?30:39))/72)
+      const buckled=g===cabin&&(crumpled||Math.max(...set)>.012)
+      g.fold=buckled ? .3 : sat((pressure-(g.side?30:39))/72)
     }
   }
   // Suppress spring-back from positional constraint corrections after
@@ -1246,6 +1291,10 @@ function simulate(net,f,p){
       shockAt(g.id,closing)
       stressPad(g,closing,tire&&axis===0&&delta<0)
       if(g===cabin||g===net.engine)loadRails(g,i,closing,Math.hypot(vel[k+(axis+1)%3],vel[k+(axis+2)%3]))
+      if(g===cabin&&closing>shellYieldSpeed){
+        const sign=Math.sign(delta)/Math.sqrt(1+slope*slope)
+        loadShell(i,closing,axis===0?sign:0,axis===1?sign:0,axis===2?sign:-slope*sign)
+      }
       if(closing>12)spark(i,'metal',closing)
       if(!obstacleContact){
         events.push({time,part:g.name,kind:slab?'slab':'wreck'})
@@ -1371,6 +1420,8 @@ function simulate(net,f,p){
       shockAt(vertices[i].owner,closing)
       if(closing>21&&(g===net.engine||g===cabin)){
         loadRails(g,i,closing,Math.sqrt(Math.max(0,vel[j]**2+vel[j+1]**2+vel[j+2]**2-closing**2)))
+        // Soft ground already absorbs impact through sink and plowing.
+        if(g===cabin&&!soil&&!shoulder)loadShell(i,closing,nx/len,1/len,nz/len)
       }
       if(!grounded&&vertices[i].owner===cabin.id)grounded=true
       const x=xyz[j]-before[j],y=xyz[j+1]-before[j+1],z=xyz[j+2]-before[j+2]

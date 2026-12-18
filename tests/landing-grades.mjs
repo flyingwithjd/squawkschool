@@ -70,9 +70,12 @@ for(const [pull,reason] of [[-1,"Excessive impact"],[0,""],[1,"Stall at impact"]
   assert.equal(landing.letter,"F");
 }
 
-// A smooth first contact can still end in a rollout crash. Once over the
-// edge, the wheels no longer have contact, but the landing took place.
-const cliff=fly("impossible",f=>f.contact?{pull:.25,turn:1}:L.demo(f));
+// An immediate turn catches the inner corner of the slab with the tread.
+// Delaying it by an eighth of a second clears the slab but loses the cliff.
+const slab=fly("impossible",f=>f.contact?{pull:.25,turn:1}:L.demo(f));
+assert.equal(slab.f.impacts[0].sink,notch.f.impacts[0].sink);
+assert.equal(slab.failure.title,"Right gear collapse");
+const cliff=fly("impossible",f=>f.contact && f.rollTime>=.125?{pull:.25,turn:1}:L.demo(f));
 assert.equal(cliff.f.reason,"Over the edge");
 assert.equal(cliff.f.impacts[0].sink,notch.f.impacts[0].sink);
 assert.equal(cliff.failure.title,"Over the edge");

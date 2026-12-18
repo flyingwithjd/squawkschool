@@ -462,7 +462,7 @@ const LandingReplay=(()=>{
       pavement(c,surface,f.env,scale,project,markings,active,f.treeHit?.tree,f.rockHit,time,reduced,surface.h+4+distance*se,brushed,wreckLayer)
       if(wheel)edgeGuide(c,p,f.env,edge,scale,project,smooth((time-edge.time+3.6)/.55))
       if(showSlab){
-        // Keep the marker on the struck face, behind the moving gear.
+        // Outline the leading edge behind the moving gear.
         const {x,s,width,skew}=slab
         const up=Landing.surfaceHeight(f.env,s)-Landing.surfaceHeight(f.env,surface.s)-surface.h
         const [u,v,d]=project(s-surface.s,up,x-surface.x)
@@ -475,7 +475,6 @@ const LandingReplay=(()=>{
           }
           ink(lip,'#261606',3.5)
           ink(lip,'#ff974f',1.8)
-          strikeLabel(c,left+scale*u/d,middle+scale*v/d,w,h,dpr,'RAISED SLAB')
         }
       }
       if(active)wreck.shadows(c,elapsed,scale)
@@ -516,7 +515,14 @@ const LandingReplay=(()=>{
         LandingWeather.bolt(c,f.lightningHit,time-f.lightningHit.time,tip[0],tip[1],h/scale,
           clamp(w*.006,2.5,5)/scale,-.46*side,w*.26/scale)
       }
-      if(showSlab&&!active)return
+      if(showSlab){
+        // Pin the tire contact on the concrete, even for a high graze
+        // or a strike behind the leading edge.
+        const up=Landing.surfaceHeight(f.env,hazard.s)-Landing.surfaceHeight(f.env,surface.s)+hazard.h-surface.h
+        const [u,v,d]=project(hazard.s-surface.s,up,hazard.x-surface.x)
+        if(d>.1)strikeLabel(c,left+scale*u/d,middle+scale*v/d,w,h,dpr,'RAISED SLAB')
+        if(!active)return
+      }
       // Identify the approaching part, then leave the pin at the strike
       // point on the wreck as the aircraft continues past it.
       if(contact && focus && showHit && time<hazard.time){

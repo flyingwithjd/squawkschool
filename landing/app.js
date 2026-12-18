@@ -1,4 +1,4 @@
-import { whenUnlocked } from '../js/gate.js?v=936b6c0f06'
+import { whenUnlocked } from '../js/gate.js?v=c0b2ad73cd'
 
 whenUnlocked(() => {
   const {initial, advance, demo, clamp, KNOT, dt, path} = Landing
@@ -113,7 +113,7 @@ whenUnlocked(() => {
     if(i%10===0) {span.className='major';span.textContent=270+i}
     $('tape').append(span)
   }
-  const needle=error=>13*clamp(error,-2,2)
+  const needle=(error,fullScale)=>26*clamp(error/fullScale,-1,1)
   function instruments() {
     const kt = Landing.kias(f)
     $('speed').textContent=Math.round(kt)
@@ -143,11 +143,14 @@ whenUnlocked(() => {
     const ils=LandingWeather.approachOpacity(f)
     $('ils').hidden=!ils
     if(ils){
-      // Fly toward each needle. The first dot is the graded tolerance
-      // for that axis, measured from the usable strip and reference glide.
+      // Fixed centerline and 3° glide. Scale by distance to the far end
+      // and aim point, with a minimum glide range to avoid a jump in
+      // sensitivity near the threshold. Neither axis uses grading limits.
+      const lateralRange=(f.env.length-f.s)/50
+      const verticalRange=Math.max(24,(f.env.aim-f.s)/70)
       $('ils').style.opacity=ils
-      $('loc').setAttribute('transform','translate('+needle(-f.x/f.approach.lineLimit)+' 0)')
-      $('gs').setAttribute('transform','translate(0 '+needle((f.h-path(f.s,f.env))/f.approach.pathLimit)+')')
+      $('loc').setAttribute('transform','translate('+needle(f.env.centerlineX-f.x,lateralRange)+' 0)')
+      $('gs').setAttribute('transform','translate(0 '+needle(f.h-path(f.s,f.env),verticalRange)+')')
     }
     // With no visible horizon, keep one roll reference beneath the compass.
     const obscured=f.env.cliff?ils:LandingWeather.cloudCover(f)
@@ -185,7 +188,7 @@ whenUnlocked(() => {
     const drift = f.x + 4*Landing.groundVelocity(f).x
     if(mode==='ready') {
       const e=f.env
-      cue(e.name,dimensions(e)+' · '+conditions(e),e.cliff?'Center the needles in the ring until the runway appears.':'Grab the yoke to start. Keep the gold cross centered.')
+      cue(e.name,dimensions(e)+' · '+conditions(e),e.cliff?'The needles lead to the faded stripe. Land just left of it.':'Grab the yoke to start. Keep the gold cross centered.')
     } else if(f.reason) {
       cue('Approach ended',f.reason,'See the landing report for details.')
     } else if(f.contact && f.env.cliff && Landing.wetness(f.s)>.5) {
@@ -218,9 +221,9 @@ whenUnlocked(() => {
     } else if(f.env.cliff && f.s< -820) {
       cue('ILS','Fly toward the needles.', 'Keep the gold cross inside the white ring.')
     } else if(f.env.cliff && f.s< -150) {
-      cue('Final','Crosswind from the right.', 'It eases after the trees, then builds again at the runway.')
+      cue('Final','Crosswind from the right.', 'When the runway appears, aim just left of the faded stripe.')
     } else if(f.env.night) {
-      cue('Final','Aim for the center of the strip.', 'Clear the first wreck. Watch for broken pavement on the right.')
+      cue('Final','Aim just left of the faded stripe.', 'Clear the first wreck. Watch for broken pavement on the right.')
     } else if(f.env.grass && f.s< -250) {
       cue('Final','Clear the treetops.', 'Watch for a change in wind as you enter the clearing.')
     } else if(Landing.kias(f)>70) {
@@ -440,7 +443,7 @@ whenUnlocked(() => {
     sheet('help','Cessna 172S','How to fly',
       '<p><strong>1 &nbsp; Fly the yoke.</strong> Choose a course to see the cockpit. Grab the yoke or press Start to fly immediately. Pull down to raise the nose, push up to lower it, and move sideways to bank. Release to center the yoke. Bank the other way to level out. The arrow shows wind drift at the airplane. The windsock at Valley, High Mesa and Pine Hollow shows the wind at the runway. With sound on, listen for a rush of air as a gust hits.</p>'+
       '<p><strong>2 &nbsp; Track the centerline.</strong> Watch the runway markings for sideways drift. Make small corrections and level the wings as you line up.</p>'+
-      '<p><strong>ILS-style guidance.</strong> Fly toward the gold cross in the upper left. The vertical needle shows the runway centerline. The horizontal needle shows the glide path. If the cross is low and left, you’re high and right. Aim for the white ring. The first dots mark the approach grading limits. The gauge fades as you clear the fog or clouds, or just before the threshold on clear days.</p>'+
+      '<p><strong>ILS-style guidance.</strong> Fly toward the gold cross in the upper left. The vertical needle tracks the runway centerline, including the original faded stripe at The Notch. The horizontal needle tracks the glide path. If the cross is low and left, you’re high and right. Aim for the center of the white ring. The needles respond more gently farther out. The gauge fades as you clear the fog or clouds, or just before the threshold on clear days.</p>'+
       '<p><strong>Pine Hollow.</strong> Descend through low clouds in a dusk storm. A rare lightning hit can end a flight without a grade. Gold wings beneath the compass show your bank in cloud. Watch for a gust from the right as the trees come into view. Gusts ease below the treetops.</p>'+
       '<p><strong>The Notch.</strong> Expect gusts from the right over the trees and near the runway. Clear the smoking wreck about 215 ft past the threshold. The faded stripe marks the old runway center. Aim just left of it, between the second wreck’s wing and the raised concrete. The pavement is wet up to that wreck, then buckled. A third wreck blocks the left shoulder where the runway breaks away. Hold light back pressure and let the nose settle. Earn a star by stopping on the runway with a passing grade on your own.</p>'+
       '<p><strong>Tree contact.</strong> Branches pull you toward the side that caught them. Keep flying and correct the drift. A trunk strike ends the run.</p>'+

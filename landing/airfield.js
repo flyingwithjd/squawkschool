@@ -103,7 +103,7 @@ const Airfield = (() => {
     return 2 * Math.max(0, Math.min(8, Math.floor((width / 2 - 4) / 11.5)))
   }
 
-  function markings(width, length, {grass,cliff,aim=850}={}) {
+  function markings(width, length, {grass,cliff,aim=850,centerlineX=0}={}) {
     const marks = []
     const half = width / 2, edge = width >= 100 ? 3 : 1.5
     const scale = Math.min(width / 150, 1)
@@ -114,11 +114,8 @@ const Airfield = (() => {
     // target. At night these are reflectors with no light of their own.
     if(grass){
       if(cliff){
-        // The original strip ran from -10 to +18. Its paint is offset
-        // from the middle of the surviving strip and ends at the tear.
-        const center=(18-half)/2
         for(let s=46;s<length-16;s+=72){
-          const chalk=(x,z)=>[center+x,Math.min(s+z,length-14)]
+          const chalk=(x,z)=>[centerlineX+x,Math.min(s+z,length-14)]
           const split=13+6*Math.sin(s), wear=.14+.13*Math.cos(s)
           // Worn ends and a break in the paint, fixed in runway coordinates.
           marks.push({kind:'oldCenter',points:[chalk(-.58,1.4),chalk(-.14,0),chalk(.1,1.1),

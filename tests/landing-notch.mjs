@@ -514,7 +514,9 @@ const trailing=n=>forward(mount,n)-forward(hub,n);
 const bent=Math.floor((first.time-.001)*fall.hz);
 assert.ok(bent>=2 && trailing(bent)>trailing(0)+1.4);
 assert.ok(trailing(1)>trailing(0)+.8);
-const later=Math.round(.4*fall.hz);
+// Measure separation after the mount tears. The first contact is now
+// tied to the actual tire surface and can occur between physics ticks.
+const later=Math.round((first.time+.4)*fall.hz);
 assert.ok(forward(hub,later)<forward(net.mid,later)-4);
 assert.ok(fall.follow.at(-2)<-30);
 
@@ -522,9 +524,54 @@ assert.ok(fall.follow.at(-2)<-30);
 const flat=crash({...right,f:{...right.f,env:{...right.f.env,slabLips:[]}}});
 assert.ok(!flat.events.some(e=>e.time<.5 && (e.kind==="slab" || e.part==="Right main mount")));
 
-// A tire touching down directly on a slab should catch on the first frame.
+// Here the tire touches pavement just before reaching the raised face.
 const wide=approach(5,"Right gear collapse").f;
-assert.equal(wide.fracture.time,wide.contact.time);
+assert.ok(wide.fracture.time>wide.contact.time && wide.fracture.time-wide.contact.time<=L.dt+1e-6);
+
+// The right tire can strike either slab with no weight on the strut.
+// Sweep actual approaches through the front face and over its top.
+function passSlab(offset,turn,onset,flare=1){
+  const f=L.initial("final",L.practice("impossible")),history=[];
+  const lip=f.env.slabLips[turn==null?0:1];
+  const beyond=lip.s+lip.length+lip.skew*lip.width+2;
+  while(!f.ended && f.s<beyond){
+    const input=L.demo({...f,x:f.x-offset});
+    if(f.roundout!=null && !f.contact)input.pull*=flare;
+    if(turn!=null && f.s>=onset)input.turn=turn;
+    L.advance(f,input,L.dt);
+    replay.record(history,f);
+  }
+  if(f.fracture){
+    assert.equal(f.reason,"Right gear collapse");
+    assert.equal(f.fracture.lip,lip);
+    assert.equal(f.wheels.right.down,false);
+    const {x,s,h}=f.fracture,dx=x-lip.x;
+    assert.ok(dx>=-1e-6 && dx<=lip.width+1e-6);
+    // The contact search bisects a one-inch interval eight times.
+    assert.ok(Math.abs(s-lip.s-dx*lip.skew)<.0004);
+    assert.ok(h>0 && h<=L.slabHeight(lip,dx/lip.width,0)+1e-5);
+  }else assert.ok(!f.ended && f.s>=beyond);
+  return {f,pose:history.at(-1)};
+}
+// The right main skips down the runway a fraction of an inch above it.
+const skip=passSlab(3,0,620);
+assert.ok(skip.f.contact && skip.f.fracture);
+const skippedImpact=crash(skip);
+assert.ok(skippedImpact.events.some(e=>e.kind==="slab" && e.part==="Right main"));
+assert.ok(skippedImpact.events.some(e=>e.kind==="tear" && e.part==="Right main mount" && e.time<.55));
+// Just under an inch of overlap vs just over half an inch of clearance.
+assert.ok(passSlab(3.5,-.60,660).f.fracture);
+assert.ok(!passSlab(3.5,-.65,660).f.fracture);
+// Clear the narrow lip or hit it before the first runway touchdown.
+const airborne=passSlab(4.5,null,null,1.02);
+assert.ok(airborne.f.fracture && !airborne.f.contact && !airborne.f.impacts.length);
+assert.equal(L.report(airborne.f).failure.letter,"F");
+assert.ok(crash(airborne).events.some(e=>e.kind==="slab" && e.part==="Right main"));
+assert.ok(!passSlab(4.5,null,null,1.04).f.fracture);
+// The tire's shoulder can catch the corner even with its center inboard.
+const graze=passSlab(3.8,null,null,1.015).f;
+assert.ok(graze.fracture && L.tire(graze,"right").x<graze.fracture.lip.x);
+assert.ok(!passSlab(3.5,null,null,1.015).f.fracture);
 
 // This wider drift used to stop on a nearly horizontal slab about
 // eight feet down. A secondary rock strike should load the airframe.

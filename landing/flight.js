@@ -44,7 +44,7 @@
     const [name,width,slope,ridges]=fields[practice?0:Math.floor(random()*(level===1?2:fields.length))]
     const weight=practice?2300:[2150,2250,2350,2450][Math.floor(random()*4)]
     const cross=practice?4:(random()<.5?-1:1)*Math.round(2+level+2*random())
-    return {mode,seed,level,name,width,slope,ridges,weight,cross,length:runway.length,aim:runway.aim,
+    return {mode,seed,level,name,width,slope,ridges,weight,cross,length:runway.length,aim:runway.aim,centerlineX:0,
       trim:TRIM*Math.sqrt(weight/2300),head:practice?0:Math.round(random()*5),
       phase:practice?0:random()*Math.PI*2, gust:practice?1:.62+.24*level,
       offset:practice?0:Math.round((random()-.5)*(30+level*9))}
@@ -56,7 +56,10 @@
     medium:     {label:'Intermediate', name:'High Mesa',  width:100, length:3600, aim:750, ridges:.67, mesa:true, cross:4, gust:1.25},
     hard:       {label:'Advanced',     name:'Pine Hollow',width:28,  length:1520, aim:550, ridges:1.48, grass:true, cross:-6, gust:1.56,
       cloud:{base:96,top:139}},
-    impossible: {label:'Extreme',      name:'The Notch',  width:20,  length:1360, aim:480, ridges:1.85, grass:true, night:true, cliff:true, fog:136, cross:-6, gust:1.6}
+    // The original concrete ran from -10 to +18 ft. The stripe and the
+    // localizer stay at +4 even where the outer pavement has fallen away.
+    impossible: {label:'Extreme',      name:'The Notch',  width:20,  length:1360, aim:480, ridges:1.85, grass:true, night:true, cliff:true, fog:136, cross:-6, gust:1.6,
+      centerlineX:4}
   }
   // Scatter a whole wood, then leave a clearing with independent,
   // scalloped edges. One seeded map drives both cameras and collisions.
@@ -528,7 +531,7 @@
     // All other cuts are below grade and cannot trigger a slab strike.
     function block(s,x,length,h,skew,fall,narrow){
       const width=rim(s)-x-.04
-      const lip={s,x,length,h,skew,width,fall}
+      const lip={s,x,length,h,skew,width,fall,faces:[]}
       slabLips.push(lip)
       const panels=[]
       const add=(color,replay,...points)=>panels.push({color,replay,points})
@@ -544,6 +547,14 @@
       const back=narrow?[top(1,.7),top(.88,.58),top(1,.48)]
         : [top(.75,.94),top(.81,.8),top(1,.73),top(.91,.54),top(1,.4)]
       const outline=[...ridge,...back,outer]
+      // Each of these points sees every edge of its chipped outline.
+      // Fan the tilted top from there so the cutouts stay empty. Only
+      // the solid faces count, never the surrounding paint and shadows.
+      const inner=narrow?top(.6,.44):top(.73,.35)
+      for(let i=0;i<outline.length;i++){
+        const p=outline.at(i-1),q=outline[i]
+        lip.faces.push({points:[inner,p,q]},{points:[base(p),base(q),q,p]})
+      }
       const a=[x,s-1.5,0], b=[x,ridge.at(-1)[1],0]
       seams.push({a,b,ridge,panels})
 
@@ -1068,11 +1079,11 @@
     const crown=tree.r*clamp((1-h)/.83,0,1)*clamp((h-.115)/.055,0,1)
     return {wood,crown}
   }
-  // The wreck boxes include empty air above a bent panel. For wheels,
-  // keep only the triangles of the actual metal, excluding ground decals.
-  const wreckMeshes=new WeakMap()
-  function wreckMesh(site){
-    if(!wreckMeshes.has(site)){
+  // Reuse the solid triangles of wreckage and raised concrete. Their
+  // bounding boxes include empty air above tilted or broken surfaces.
+  const wheelMeshes=new WeakMap()
+  function wheelMesh(site){
+    if(!wheelMeshes.has(site)){
       const mesh=[]
       for(const {points} of site.faces)for(let i=2;i<points.length;i++){
         const tri=[points[0],points[i-1],points[i]]
@@ -1083,9 +1094,9 @@
         }
         mesh.push({tri,lo,hi})
       }
-      wreckMeshes.set(site,mesh)
+      wheelMeshes.set(site,mesh)
     }
-    return wreckMeshes.get(site)
+    return wheelMeshes.get(site)
   }
   // Skyhawk's 20-sided tire rings, in wheel coordinates. Along and up
   // are in radii, lateral distance in feet. Taper into the sidewalls so
@@ -1122,11 +1133,11 @@
     return {x:f.x,s:f.s,h:f.contact?f.axle:f.h,pitch:f.pitch,bank:f.bank,yaw:f.yaw,
       left:f.wheels.left.flex,right:f.wheels.right.flex,nose:f.wheels.nose.flex}
   }
-  function wheelStrike(f,site,previous){
+  function wheelContact(f,site,previous,keys){
     const end=gearPose(f), start=previous||end
-    const candidates=[],mesh=wreckMesh(site)
+    const candidates=[],mesh=wheelMesh(site)
     const first=airframe({...start,env:f.env},start.h),last=airframe(f,end.h)
-    for(const key of ['left','nose','right']){
+    for(const key of keys){
       const nose=key==='nose',along=nose?wheelbase:0,r=nose?7/12:8.75/12
       const a=first(along,r+start[key],gear[key]),b=last(along,r+end[key],gear[key])
       // Enclose both poses, including the shoulders at any bank angle.
@@ -1166,9 +1177,7 @@
       if(f.contact)f.axle=pose.h
       else f.h=pose.h
       for(const leg in gear)f.wheels[leg].flex=pose[leg]
-      f.wreckHit={part:key,side:x<f.x?-1:1,time:f.time,station:site.station,smoking:!!site.smoke,x,s,h}
-      missed(f,'Wreck strike')
-      return true
+      return {key,x,s,h}
     }
     return false
   }
@@ -1199,15 +1208,35 @@
     }
     return false
   }
+  // Allow for yaw, the tire radius and a full step of forward travel.
+  const nearSlab=(s,lip)=>s>=lip.s-7 && s<=lip.s+lip.width*lip.skew+lip.length+7
   function obstacleStrike(f,dt,previous) {
     const trees=f.env.trees, axle=f.contact?f.axle:f.h
+    // An unloaded wheel can still strike concrete above the runway.
+    // Test the whole step in flight and on rollout, retaining the slow
+    // roll allowance for wheels that can ride up without folding.
+    if(f.env.slabLips && axle<10 && f.speed>=16*KNOT)for(const lip of f.env.slabLips){
+      if(!nearSlab(f.s,lip))continue
+      const hit=wheelContact(f,lip,previous,['right'])
+      if(!hit)continue
+      f.fracture={...hit,edge:fractureEdge(f.env,hit.s),lip,time:f.time}
+      f.departure={x:f.x,s:f.s,time:f.time}
+      missed(f,'Right gear collapse')
+      return true
+    }
     if(!trees || (axle>94 && !(f.env.wall && f.x< -16)))return false
     const roll=f.bank*RAD, pitch=gearPitch(f), yaw=f.yaw*RAD
     const cb=Math.cos(roll), sb=Math.sin(roll), cp=Math.cos(pitch), sp=Math.sin(pitch)
     const cy=Math.cos(yaw), sy=Math.sin(yaw)
     if(f.env.wreck && axle<20)for(const site of f.env.wreck.sites){
       if(Math.abs(f.s-site.station)>46)continue
-      if(wheelStrike(f,site,previous))return true
+      const hit=wheelContact(f,site,previous,['left','nose','right'])
+      if(hit){
+        const {key:part,x,s,h}=hit
+        f.wreckHit={part,side:x<f.x?-1:1,time:f.time,station:site.station,smoking:!!site.smoke,x,s,h}
+        missed(f,'Wreck strike')
+        return true
+      }
       const point=airframe(f,axle)
       if(wreckContact(f,site,point(.7,7,-18),point(.7,7,18),'wing',.1,2,.22) ||
          wreckContact(f,site,point(-6,3.8,0),point(8,3.8,0),'body',1.9,.75,1.9) ||
@@ -1296,28 +1325,6 @@
     f.touches.push(event)
     if(key==='nose')f.noseSink=Math.max(f.noseSink,event.sink)
   }
-  // Only a supported, loaded tire can catch raised pavement. Keep the
-  // cliff solver in charge of wheels hanging out over an existing washout.
-  function catchSlab(f,dt){
-    // At a slow roll the wheel can ride up over a slab without folding.
-    if(!f.env.slabLips || f.speed<16*KNOT)return false
-    const wheel=tire(f,'right')
-    if(wheel.x>rim(wheel.s))return false
-    const edge=fractureEdge(f.env,wheel.s)
-    if(wheel.x<edge)return false
-    // Include half a tick of travel so the closest sample hands off
-    // to the impact solver. There are gaps between the raised faces.
-    const lip=f.env.slabLips.find(l=>{
-      const dx=wheel.x-l.x
-      const ahead=l.s+dx*l.skew-wheel.s
-      return dx>=-tread/2 && dx<=l.width+tread/2 && ahead>=0 && ahead<=tireRadius+f.speed*dt*.5
-    })
-    if(!lip)return false
-    f.fracture={...wheel,edge,lip,key:'right',time:f.time}
-    f.departure={x:f.x,s:f.s,time:f.time}
-    missed(f,'Right gear collapse')
-    return true
-  }
   // Resolve three independent struts. Lift can unload them again.
   function rollout(f,dt,previous) {
     f.rollTime+=dt
@@ -1345,7 +1352,6 @@
       const spring=(nose?130:160)*compression*(1+3*compression**2)
       const damper=(nose?9:4.2)*rate
       loads[key]=leg.down ? Math.max(0,spring-damper)*2300/f.env.weight*(patch?.[key]??1) : 0
-      if(key==='right' && loads.right>0 && catchSlab(f,dt))return
       total+=loads[key]
     }
 
@@ -1469,7 +1475,7 @@
     return { lift, drag, relief }
   }
   const noseImpact=hit=>hit.first.includes('nose') && (hit.sink>500 || hit.pitch<REST_PITCH-7)
-  function impact(f, sink, dt) {
+  function impact(f, sink) {
     const dh=heights(f), v=groundVelocity(f)
     const low=Math.min(...Object.values(dh))
     const keys=Object.keys(dh).filter(k=>dh[k]-low<.004)
@@ -1505,7 +1511,6 @@
     f.sideSpeed=v.x
     f.suspensionRate=-sink/60
     for(const key of keys)f.wheels[key].touched=true
-    if(!f.reason && keys.some((key,i)=>key==='right' && rates[i]>0))catchSlab(f,dt)
   }
   // Start measuring after the initial alignment. Count overlapping errors
   // once for the score, but track each cause for the debrief. No per-frame log.
@@ -1536,7 +1541,9 @@
       f.branchGrip=damp(f.branchGrip,0,3.7,dt)
       if(Math.abs(f.branchGrip)+Math.abs(f.branchPull)<.0001)f.branchGrip=f.branchPull=0
     }
-    const previous=f.env.wreck && f.env.wreck.sites.some(site=>Math.abs(f.s-site.station)<46)?gearPose(f):null
+    const nearObstacle=f.env.slabLips?.some(lip=>nearSlab(f.s,lip)) ||
+      f.env.wreck?.sites.some(site=>Math.abs(f.s-site.station)<46)
+    const previous=nearObstacle?gearPose(f):null
     if (f.contact) return rollout(f, dt, previous)
     if(f.directStrike && f.time>=f.directStrike.time)f.lightningHit=f.directStrike
     const damaged=f.lightningHit, weakSide=damaged?Math.sign(damaged.bearing):0
@@ -1616,7 +1623,7 @@
     if(damaged && strike(f,f.h)==='Wing strike')return missed(f,'Wing strike')
     if (f.h <= floor) {
       if(overEdge(f))return
-      impact(f, -(oldV + (f.vz - oldV)*portion) * 60, dt)
+      impact(f, -(oldV + (f.vz - oldV)*portion) * 60)
     } else if (Math.abs(f.x) > 340 || Math.abs(f.yaw) > (damaged?88:35) ||
                f.s > f.env.length+(f.env.night?100:0) || f.time > 56) {
       missed(f, 'Approach discontinued')

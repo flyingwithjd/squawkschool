@@ -177,6 +177,17 @@ function cabinShortening(sim) {
   },0);
   return 1-length(sim.frames)/length(0);
 }
+// Average both posts or both crossbeams in the recorded frame. Measuring
+// world height here would mistake an intact cabin on its side for a dent.
+function cabinCrush(sim,ring,n=sim.frames) {
+  function span(a,b,frame) {
+    const i=frame*sim.P+3*ring.ids[a],j=frame*sim.P+3*ring.ids[b],q=sim.track;
+    return Math.hypot(q[i]-q[j],q[i+1]-q[j+1],q[i+2]-q[j+2]);
+  }
+  const height=k=>span(0,1,k)+span(2,3,k);
+  const width=k=>span(0,2,k)+span(1,3,k);
+  return {height:1-height(n)/height(0),width:1-width(n)/width(0)};
+}
 function yokeImpact(course,seconds,pull,turn) {
   const env=Landing.practice(course);
   if(env.storm)env.storm=[]; // Keep the wind, omit random lightning.
@@ -221,6 +232,8 @@ for (const [inner] of net.wings) {
 }
 assert.ok(latePush>.10 && latePush<.30, "a later push should leave less permanent damage");
 assert.ok(Math.abs(cabinShortening(short.sim))<.02, "a short drop should load the gear and spare the cabin");
+const lightCrush=cabinCrush(short.sim,net.mid);
+assert.ok(Math.abs(lightCrush.height)<.03 && Math.abs(lightCrush.width)<.01, "a short drop should spare the door frames");
 
 // Full forward from the start of The Notch clips the trees, then buries
 // the nose. Check actual frame orientation as well as the break log.
@@ -398,6 +411,27 @@ const secondFall = notchSlide(0, 14, 660);
 assert.ok(secondFall.events.some(e=>e.kind==="slab" && e.part==="Right main" && e.time>.1));
 assert.ok(secondFall.follow.at(-2) < -135);
 assert.ok(secondFall.duration > 7.5);
+const halfway=secondFall.follow.findIndex((v,i)=>i%3===1 && v < -100);
+assert.ok(halfway>0);
+const early=cabinCrush(secondFall,net.mid,(halfway-1)/3);
+const late=cabinCrush(secondFall,net.mid);
+assert.ok(early.height<.1 && Math.abs(early.width)<.02, "going over the edge alone should not crush the cabin");
+assert.ok(late.height>.25 && late.width>.08, "the later rock strike should leave the cabin lower and narrower");
+
+// A full rollout over the end brings the rear roof down on the rocks.
+// The old nose-biased crush left the rear posts almost their original size.
+const overrun=Landing.initial("final",Landing.practice("impossible"));
+for(let n=0;!overrun.ended && n<60/Landing.dt;n++){
+  const input=Landing.demo(overrun);
+  if(overrun.s>=660)input.turn=0;
+  if(overrun.contact)input.pull=.6;
+  Landing.advance(overrun,input,Landing.dt);
+}
+assert.ok(overrun.departure?.end);
+const roof=crash(overrun);
+const rearCrush=cabinCrush(roof,net.cabin.rings[1]);
+assert.ok(rearCrush.height>.2 && rearCrush.width>.2, "rear corner hit must fold the roof and wall together");
+assert.ok(rearCrush.width>cabinCrush(roof,net.cabin.front).width+.08, "the struck end should buckle most");
 
 // At The Notch the worst load can happen well after crossing the rim.
 const cliff = hardLanding(60);

@@ -1,4 +1,4 @@
-// Check the cockpit against the same errors used in the approach grade.
+// Check a fixed localizer and glide path with distance-sensitive needles.
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 
@@ -33,17 +33,33 @@ await diagramTest(async({p,width,press})=>{
         power.bottom<=document.querySelector(".window").getBoundingClientRect().bottom;
       const fade=[];
       for(let s=-360;s<=0;s+=10)fade.push(read(s).opacity);
-      return {fade,powerClear,center:read(-1700),highLeft:read(-1700,-10,9),
-        lowRight:read(-1700,10,-9),limit:read(-1700,-50,-45),visual:read(40)};
+      const highLeft=read(-1700,-6,9),lowRight=read(-1700,14,-9);
+      // Changing score tolerances or crabbing into a gust must not steer the dial.
+      Object.assign(flight.approach,{lineLimit:2,pathLimit:3});
+      Object.assign(flight,{yaw:8,bank:-4});
+      return {fade,powerClear,highLeft,lowRight,crab:read(-1700,-6,9),
+        centers:[-2470,-1700,-900,-350,-200].map(s=>read(s,4)),
+        usableCenter:read(-1700,0),near:read(-450,-6,9),
+        oldLimit:read(-1700,-16,18),limit:read(-1700,-100,-60),visual:read(40)};
     }finally{
       window.requestAnimationFrame=raf;
       LandingReplay.record=record;
       $("restart").click();
     }
   });
-  assert.deepEqual(samples.center,{loc:0,gs:0,opacity:1});
-  assert.deepEqual(samples.highLeft,{loc:13,gs:13,opacity:1});
-  assert.deepEqual(samples.lowRight,{loc:-13,gs:-13,opacity:1});
+  for(const center of samples.centers){
+    assert.ok(center.opacity>0);
+    assert.equal(center.loc,0);
+    assert.equal(center.gs,0);
+  }
+  assert.ok(samples.usableCenter.loc>0,"the faded stripe is four feet right of the usable center");
+  assert.deepEqual(samples.highLeft,samples.crab);
+  for(const axis of ["loc","gs"]){
+    const far=samples.highLeft[axis];
+    assert.equal(far,-samples.lowRight[axis]);
+    assert.ok(far>0 && far<samples.near[axis] && samples.near[axis]<13);
+    assert.ok(samples.oldLimit[axis]>far && samples.oldLimit[axis]<26);
+  }
   assert.deepEqual(samples.limit,{loc:26,gs:-26,opacity:1});
   assert.ok(samples.powerClear,"power cue must fit below the dial");
   assert.equal(samples.fade[0],1);
