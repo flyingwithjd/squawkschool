@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import {course,practiceCases} from "../radio/data/school.js";
-import {situations} from "../radio/data/situations.js";
+import {situations,randomSituations} from "../radio/data/situations.js";
+import {landingPlan} from "../radio/js/checkride.js";
+import {callNavigation,exchangeStart} from "../radio/js/call-navigation.js";
+import {evaluateTransmission} from "../radio/js/evaluator.js";
 import {buildEncounter} from "../radio/data/encounters.js";
 import {createAirport,randomWeather} from "../radio/data/airports.js";
 import {runwayPlan} from "../radio/data/runways.js";
@@ -83,8 +86,9 @@ function check(meta,flight,airport) {
       assert.ok(moves.length && step.trafficCue,label);
     }
     if(position==="hs_30" && (!path.length || path.at(-1)===position) && moves.length){
-      const turn=moves.find(m=>m.path.includes("rwy_30_ex"));
-      assert.ok(turn?.path.at(-1)==="clear_mid",label+" should show the full exit");
+      const turn=moves.find(m=>m.path.includes("rwy_30_td")||m.path.includes("rwy_30_ex"));
+      if(turn?.path.includes("rwy_30_rot"))assert.equal(turn.path.at(-1),"upwind_30",label);
+      else assert.ok(turn?.path.at(-1)==="clear_mid",label+" should show the full exit");
       assert.ok(step.trafficMoves || step.waitForTraffic,label+" must wait at hold line");
       holds++;
     }
@@ -114,8 +118,11 @@ function check(meta,flight,airport) {
     }
     position=path.at(-1)||position;
     if(choice)previousLeg=step;
-    if(airport.nodes[position].ground)assert.ok(![...positions.values()].includes(position),label+" shared parking or exit");
-    if(step.arrivalAtc?.trafficId) {
+    assert.ok(![...positions.values()].includes(position),label+" overlaps student at "+position);
+    assert.equal(new Set(positions.values()).size,positions.size,label+" shared traffic position");
+    if(step.arrivalAtc?.trafficId && /downwind/i.test(step.arrivalAtc.text)){
+      assert.equal(positions.get(step.arrivalAtc.trafficId),"dw_30",label+" downwind call before reaching midfield");
+    }else if(step.arrivalAtc?.trafficId) {
       assert.ok(step.waitForTraffic,label+" premature clear call");
       exit(positions.get(step.arrivalAtc.trafficId),step.arrivalAtc.text,label);
     }
@@ -135,6 +142,7 @@ let seed=824;
 const random=Math.random;
 Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 try {
+  const variations=new Map();
   for(const field of [1,12,24,30,36]){
     for(const id of ["KSQA","KSQT"]){
       const airport=createAirport(id,{field});
@@ -163,7 +171,7 @@ try {
     for(const level of ["easy","medium","hard"]){
       const id=level==="easy"?"KSQA":"KSQT";
       const airport=createAirport(id,{field}),plan=runwayPlan(id,{field});
-      for(const meta of situations.filter(m=>m.airportId==="KSQF")){
+      for(const meta of randomSituations.filter(m=>m.airportId==="KSQF" && (!m.challenge || level==="hard"))){
         const run=buildEncounter(meta,situations,pilot,randomWeather(id,airport),{level,variedTraffic:true});
         const flight=plan.scenario(run);
         if(["radio-depart","radio-local","radio-wait","radio-ramp"].includes(meta.id)){
@@ -182,7 +190,52 @@ try {
         check(meta,flight,airport);
       }
     }
+    const twin=createAirport("KSQT",{field}),plan=runwayPlan("KSQT",{field});
+    for(let i=0;i<12;i++)for(const meta of randomSituations.filter(m=>m.airportId==="KSQF" && m.challenge)){
+      const missedExit=i%2===1 && ["radio-late-straight","radio-late-merge"].includes(meta.id);
+      const weather=randomWeather("KSQT",twin);
+      const flight=plan.scenario(buildEncounter(meta,situations,pilot,weather,{level:"hard",variedTraffic:true,missedExit}));
+      check(meta,flight,twin);
+      const {steps}=flight;
+      for(const [idx,step] of steps.entries()){
+        if(step.evalSpec){
+          const grade=text=>evaluateTransmission(text,step.evalSpec,{airport:twin,callsign:pilot,weather,voice:true}).passed;
+          assert.ok(grade(step.hint),step.hint);
+          if(step.hint.includes("one mile final")){
+            assert.ok(grade(step.hint.replace("one mile","a mile")));
+            assert.ok(!grade(step.hint.replace("one mile","three mile")));
+            assert.ok(!grade(step.hint.replace("full stop","touch and go")));
+          }
+          if(step.evalSpec.holdShort)assert.ok(!grade(step.hint.replace("holding short","taking")));
+          if(step.evalSpec.exitTaxiway)assert.ok(!grade(step.hint.replace(/Alfa (Two|Three)/,
+            step.evalSpec.exitTaxiway==="A2"?"Alfa Three":"Alfa Two")));
+        }
+        if(!step.trafficSequence)continue;
+        const {target,position}=callNavigation(steps,idx);
+        assert.ok(steps[target].evalSpec,step.id+" has no reply");
+        assert.equal(callNavigation(steps,target).position,position);
+        assert.ok(exchangeStart(steps,target)<=idx);
+      }
+      const outcomes=variations.get(meta.id) || new Set();
+      variations.set(meta.id,outcomes);
+      if(meta.id==="radio-change-plans"){
+        const change=steps.findIndex(s=>s.planChange);
+        assert.ok(change>0);
+        assert.equal(landingPlan(steps,change-1).now,"Touch-and-go");
+        assert.equal(landingPlan(steps,change).now,"Full stop");
+        outcomes.add(change);
+      }else if(["radio-second-arrival","radio-departure-slot"].includes(meta.id)){
+        const clear=steps.findIndex(s=>s.arrivalAtc?.trafficId==="first");
+        assert.ok(clear>=0);
+        assert.equal(steps[clear+1].broadcast.trafficId,"visitor");
+        assert.ok(steps[clear+2].evalSpec.holdShort,"first exit did not clear the second arrival");
+        outcomes.add(steps[clear+3].choices[0].trafficMoves[0].path.at(-1));
+      }else if(meta.id==="radio-late-straight"){
+        outcomes.add(steps.some(s=>s.evalSpec?.ctafGoAround));
+      }
+    }
   }
+  for(const [id,outcomes] of variations)if(outcomes.size)assert.ok(outcomes.size>1,id+" never changes");
 } finally {Math.random=random}
 assert.ok(holds>0);
 console.log(scripts,"CTAF scripts,",movements,"traffic movements,",holds,"runway holds verified");

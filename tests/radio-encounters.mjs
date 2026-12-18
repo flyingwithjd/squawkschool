@@ -3,7 +3,7 @@ import {drawSituation,situations} from "../radio/data/situations.js";
 import {buildCallsign} from "../radio/js/callsign.js";
 import {runwayPlan} from "../radio/data/runways.js";
 import {createAirport,randomWeather} from "../radio/data/airports.js";
-import {spokenExample} from "../radio/js/phraseology.js";
+import {spokenExample,spokenPilotCall} from "../radio/js/phraseology.js";
 import {evaluateTransmission} from "../radio/js/evaluator.js";
 import {voiceParts} from "../radio/js/voice-pack.js";
 import {visitors,arrivals} from "../radio/data/traffic.js";
@@ -33,6 +33,10 @@ for(const level of [undefined,"easy","medium","hard"]){
   variants.add(ids.join(","));
   paths.add(ids.join(","));
   const count=run.steps.filter(s=>s.evalSpec).length;
+  if(level==="hard" && m.airportId==="KSQF"){
+    const traffic=run.steps.flatMap(s=>[s.broadcast,s.arrivalAtc]).filter(msg=>msg?.trafficId);
+    assert.ok(new Set(traffic.map(msg=>msg.speaker)).size>=3,m.id+" needs three distinct callers");
+  }
   lengths.push(count);
   assert.ok(count>=3,m.id);
   assert.ok(airport.nodes[run.startNode]);
@@ -73,7 +77,7 @@ for(const level of [undefined,"easy","medium","hard"]){
       const pilot=visitors.find(a=>a.call===actor.label);
       assert.ok(s.broadcast.text.includes(pilot.spoken),s.broadcast.text);
       assert.equal(actor.model,pilot.model);
-      heard[m.airportId].add(actor.model);
+      heard.KSQF.add(actor.model);
     }
     if(["sighted-0","searching-0","short-0"].includes(s.id)){
       const actor=actors.find(a=>a.id===(s.id==="short-0"?"arrival":"on-final"));
@@ -81,7 +85,7 @@ for(const level of [undefined,"easy","medium","hard"]){
       const msg=s.broadcast||s.atcReply;
       assert.ok(msg.text.includes(pilot.short+" on"),msg.text);
       assert.equal(actor.model,pilot.model);
-      heard[m.airportId].add(actor.model);
+      heard.KSQR.add(actor.model);
     }
     if(s.atcReply?.text.includes("follow the ")){
       const target=actors.find(a=>a.id==="on-final");
@@ -90,7 +94,7 @@ for(const level of [undefined,"easy","medium","hard"]){
     }
     if(s.freqKey)assert.ok(airport.freqs[s.freqKey],m.id);
     for(const msg of [s.atcReply,s.broadcast,s.hint && {text:s.hint,role:"pilot"}].filter(Boolean)){
-      const text=spokenExample(msg.text);
+      const text=msg.role==="pilot"?spokenPilotCall(msg.text,callsign):spokenExample(msg.text);
       if(!voiceParts(text,msg.role))failures.set(s.id+" "+msg.role,text);
     }
     if(!s.evalSpec)continue;

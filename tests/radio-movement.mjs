@@ -3,7 +3,7 @@
 import {createRequire} from "node:module";
 import assert from "node:assert/strict";
 import {replayTranscripts} from "./fixtures/radio-transcripts.mjs";
-import {situations} from "../radio/data/situations.js";
+import {randomSituations as situations} from "../radio/data/situations.js";
 const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
 const home=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/";
 const browser=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({

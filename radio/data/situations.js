@@ -1,9 +1,11 @@
-import {controllerCalls} from "./controller-calls.js?v=2b41476d7f";
-import {buildEncounter,towerTraffic} from "./encounters.js?v=2b41476d7f";
+import {controllerCalls} from "./controller-calls.js?v=85519fe9a0";
+import {buildEncounter,towerTraffic} from "./encounters.js?v=85519fe9a0";
+import {towerChallenges} from "./tower-challenges.js?v=85519fe9a0";
+import {fieldChallenges} from "./field-challenges.js?v=85519fe9a0";
 // Short radio exchanges, in teaching order. All distances, positions and runway
 // references use the same airport frame as the full flights (runwayPlan).
-import {AIRPORTS} from "./airports.js?v=2b41476d7f";
-import {bonanza,cherokee,arrivals,patternTraffic,pickTraffic,spacingArrival,trafficAt} from "./traffic.js?v=2b41476d7f";
+import {AIRPORTS} from "./airports.js?v=85519fe9a0";
+import {bonanza,cherokee,arrivals,patternTraffic,pickTraffic,spacingArrival,trafficAt} from "./traffic.js?v=85519fe9a0";
 const pick=list=>list[Math.floor(Math.random()*list.length)];
 const kw=(...items)=>items.map(item=>{
   const any=item.split("|");
@@ -397,6 +399,14 @@ situation("vector","A vector for traffic","KSQR","outside","approach",({listen,s
 });
 export const situations=cases;
 
+// A challenge has no standalone one-call version. Keep it out of the
+// short-drill library and include it in the Hard shuffle bag only.
+const challenges=Object.entries({...fieldChallenges,...towerChallenges}).map(([key,m])=>({
+  id:"radio-"+key,title:m.title,airportId:m.airportId||"KSQF",situation:true,
+  badge:m.airportId?"ATC":"CTAF",challenge:true,family:m.family
+}));
+export const randomSituations=[...cases,...challenges];
+
 // Higher levels can use familiar starting points. In encounters.js they
 // lead into a second problem (e.g. sequencing behind a straight-in arrival).
 // Guidance mode never changes the deck or the seeded build.
@@ -418,7 +428,10 @@ const families={
   enroute:"vector"
 };
 const family=new Map(Object.entries(families).flatMap(([name,list])=>list.split(" ").map(k=>["radio-"+k,name])));
-const goAround=new Set(["radio-unstable","radio-occupied","radio-around","radio-go-pattern"]);
+for(const m of challenges)family.set(m.id,m.family);
+const goAround=new Set(["radio-unstable","radio-occupied","radio-around","radio-go-pattern",
+  "radio-missed-exit","radio-pattern-change","radio-parallel-check"]);
+const slowArrival=new Set(["radio-inbound","radio-overfly","radio-spacing","radio-late-merge","radio-late-straight","radio-wait"]);
 const trafficReport=m=>m?.id==="radio-sighted" || m?.id==="radio-searching";
 // A change of difficulty can give a familiar series of calls a new title.
 function exercise(m){
@@ -429,7 +442,7 @@ function exercise(m){
   return m.id;
 }
 const isField=m=>m.airportId==="KSQF";
-const byId=new Map(cases.map(m=>[m.id,m]));
+const byId=new Map(randomSituations.map(m=>[m.id,m]));
 
 function chooseFlight(pool,recent) {
   // Keep the bag intact when there is a choice. Avoid leaving all the
@@ -440,13 +453,16 @@ function chooseFlight(pool,recent) {
   }
   const last=recent.at(-1);
   const conflicts=pool.filter(m=>goAround.has(m.id)).length;
+  // Avoid three flights at the same airport type even near the end of
+  // a mixed bag, before applying softer preferences about recent events.
+  const repeat=last && recent.length>1 && isField(last)===isField(recent.at(-2));
+  if(repeat)prefer(m=>isField(m)!==isField(last));
   if(recent.slice(-2).some(m=>goAround.has(m.id)))prefer(m=>!goAround.has(m.id));
   else if(conflicts*3>=pool.length)prefer(m=>goAround.has(m.id));
   else if(recent.some(m=>goAround.has(m.id)))prefer(m=>!goAround.has(m.id));
   const fields=pool.filter(isField).length;
   const towers=pool.length-fields;
-  if(last && recent.length>1 && isField(last)===isField(recent.at(-2)))prefer(m=>isField(m)!==isField(last));
-  else if(last && Math.abs(fields-towers)>1)prefer(m=>isField(m)===(fields>towers));
+  if(last && Math.abs(fields-towers)>1)prefer(m=>isField(m)===(fields>towers));
   else if(last)prefer(m=>isField(m)!==isField(last));
   for(const prev of recent.slice().reverse()){
     prefer(m=>m.id!==prev.id);
@@ -458,7 +474,7 @@ function chooseFlight(pool,recent) {
 export function drawSituation(store,scope="any") {
   const level=store.level;
   const keys=topics[level]?.split(" ");
-  const deck=cases.filter(m=>(!keys||keys.includes(m.id.slice(6))) &&
+  const deck=randomSituations.filter(m=>(m.challenge?level==="hard":!keys||keys.includes(m.id.slice(6))) &&
     (scope==="any" || (scope==="nontowered")===isField(m)));
   const id=level||"all";
   const bags=store.situationDecks ??= {};
@@ -475,7 +491,12 @@ export function drawSituation(store,scope="any") {
   // Switching filters or levels can strand one incompatible card. Fill
   // the gap from the same requested deck, leaving the skipped card due.
   const last=recent.at(-1);
-  const different=m=>!last || exercise(m)!==exercise(last);
+  const lastMiss=last && (goAround.has(last.id) || last.id===store.unexpectedGoAround);
+  // A parallel departure changes the picture, but the opening traffic
+  // report can still be the same as the previous flight.
+  const sequenceTraffic=m=>trafficReport(m) || m.id==="radio-parallel-check";
+  const different=m=>!last || (exercise(m)!==exercise(last) && !(lastMiss && goAround.has(m.id)) &&
+    !(sequenceTraffic(last) && sequenceTraffic(m)));
   // If one exercise occupies over half the remaining slots, use one
   // now while there's still another exercise available to separate them.
   const counts=new Map();
@@ -484,6 +505,11 @@ export function drawSituation(store,scope="any") {
   if(urgent.length)pool=urgent;
   pool=(pool.some(different)?pool:deck).filter(different);
   const meta=chooseFlight(pool,recent);
+  // Select surprise missed exits with the draw. Remember the outcome
+  // across page loads so the next flight cannot force another go-around.
+  const missedExit=level==="hard" && !lastMiss && slowArrival.has(meta.id) &&
+    (pool.length>4 || !pool.some(m=>goAround.has(m.id))) && Math.random()<.25;
+  store.unexpectedGoAround=missedExit?meta.id:null;
   seen.delete(meta.id);
   bags[id]=store.situationHistory=[...seen,meta.id];
   store.recentFlights=[...recent.slice(-3).map(m=>m.id),meta.id];
@@ -491,5 +517,5 @@ export function drawSituation(store,scope="any") {
   store.lastRandomRunway=runway;
   const title=trafficReport(meta)?"Traffic on final":meta.title;
   return {...meta,title,isRandom:true,randomScope:scope,level,runway,
-    build:(cs,w,realism,opts)=>buildEncounter(meta,cases,cs,w,{...opts,level,variedTraffic:true})};
+    build:(cs,w,realism,opts)=>buildEncounter(meta,cases,cs,w,{...opts,level,variedTraffic:true,missedExit})};
 }

@@ -128,7 +128,7 @@ add("pilot","af_heart",[
   ...["Alfa Delta","Sierra Mike","Bravo Hotel","November Tango"].flatMap(route=>["via "+route,"taxi via "+route])
 ]);
 add("pilot","af_heart",[
-  "departing the pattern northbound","unable short approach","request normal pattern",
+  ...directions.map(d=>"departing the pattern "+d+"bound"),"unable short approach","request normal pattern",
   "low approach","stop and go","twenty five miles east of Squawk Regional",
   "request flight following to Squawk Regional",
   // Keep "to" joined to the number. An isolated clip sounds like "two".

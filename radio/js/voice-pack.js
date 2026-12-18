@@ -1,11 +1,11 @@
-import {controllerClip} from "./controller-voices.js?v=2b41476d7f";
-import {marius} from "../data/marius.js?v=2b41476d7f";
-import {spellString,speakFreq} from "./callsign.js?v=2b41476d7f";
-import {spokenExample,altitudeWords} from "./phraseology.js?v=2b41476d7f";
-import {phrases} from "../data/phrases.js?v=2b41476d7f";
-import {clipsByText} from "../data/natural.js?v=2b41476d7f";
-import {weatherVoice} from "../data/weather-voice.js?v=2b41476d7f";
-import {trafficBanks,visitors} from "../data/traffic.js?v=2b41476d7f";
+import {controllerClip} from "./controller-voices.js?v=85519fe9a0";
+import {marius} from "../data/marius.js?v=85519fe9a0";
+import {spellString,speakFreq} from "./callsign.js?v=85519fe9a0";
+import {spokenExample,altitudeWords} from "./phraseology.js?v=85519fe9a0";
+import {phrases} from "../data/phrases.js?v=85519fe9a0";
+import {clipsByText} from "../data/natural.js?v=85519fe9a0";
+import {weatherVoice} from "../data/weather-voice.js?v=85519fe9a0";
+import {trafficBanks,visitors} from "../data/traffic.js?v=85519fe9a0";
 
 export const pilotVoices = Object.freeze({
   pilot: "Heart", am_eric: "Eric", af_bella: "Bella", am_onyx: "Onyx"

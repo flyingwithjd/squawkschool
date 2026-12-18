@@ -1,13 +1,13 @@
-import {addRunwaySystems} from './runway-systems.js?v=2b41476d7f';
-import {pairTrafficLeg,pathTools} from "./motion.js?v=2b41476d7f";
-import {pavement} from "./pavement.js?v=2b41476d7f";
-import {addHorizon,horizonFor} from "./horizon.js?v=2b41476d7f";
-import {populateValley} from "./valley.js?v=2b41476d7f";
+import {addRunwaySystems} from './runway-systems.js?v=85519fe9a0';
+import {pairTrafficLeg,pathTools} from "./motion.js?v=85519fe9a0";
+import {pavement} from "./pavement.js?v=85519fe9a0";
+import {addHorizon,horizonFor} from "./horizon.js?v=85519fe9a0";
+import {populateValley} from "./valley.js?v=85519fe9a0";
 // One follow camera tracks the student and nearby radio traffic.
 import * as THREE from "three";
-import {trafficModel} from "../data/traffic.js?v=2b41476d7f";
-import {trafficLocation} from "./diagram.js?v=2b41476d7f";
-import { buildAircraftModel } from "./aircraft-models.js?v=2b41476d7f";
+import {trafficModel} from "../data/traffic.js?v=85519fe9a0";
+import {trafficLocation} from "./diagram.js?v=85519fe9a0";
+import { buildAircraftModel } from "./aircraft-models.js?v=85519fe9a0";
 
 const BG = 0x0a0b0e;
 // Dusk palette (Squawk School Dark Ink). Fog colour = the horizon haze so the ground, the
@@ -841,7 +841,7 @@ export function createAirportScene(container, airport, weather = null) {
       else if(!speakerFocus)focusSpeaker({trafficId:id,watchTraffic:true,inspect:true});
     };
     container.append(button);
-    return {button,detail};
+    return {button,detail,name,label,width:144};
   }
 
   const projected=new THREE.Vector3();
@@ -854,8 +854,10 @@ export function createAirportScene(container, airport, weather = null) {
     return trafficPoints.find(n=>n.x===x && n.z===z && (n.y||0)===y);
   }
   let viewportWidth=0,viewportHeight=0;
+  const visibleTags=[];
   function positionTrafficTags() {
-    let previous=null;
+    visibleTags.length=0;
+    const w=viewportWidth,h=viewportHeight,bottom=Math.max(8,h-108);
     for(const tr of aiTraffic){
       if(!tr.tag)continue;
       const {button,detail}=tr.tag;
@@ -876,34 +878,63 @@ export function createAirportScene(container, airport, weather = null) {
 
       // Project in camera space so a target behind us never flips to the
       // opposite side. Reserve room below for the runway scan controls.
-      const w=viewportWidth,h=viewportHeight;
       const p=projected.copy(tr.wrap.position);
       p.y+=tr.transport?10.5:tr.kind==="fuelTruck"?2.7:3;
       p.applyMatrix4(camera.matrixWorldInverse);
       const scale=.5*h*camera.projectionMatrix.elements[5]/Math.max(.1,-p.z);
-      const dx=p.x*scale,dy=-p.y*scale;
-      // Keep the chevron just above the object if it's in frame.
-      const bottom=Math.max(8,h-108);
-      let left=clamp(w/2+dx-16,8,w-152);
-      let top=clamp(h/2+dy-64,8,bottom);
-      if(inspecting){
-        left=(w-144)/2;
-        top=8;
-      }else if(previous && Math.abs(left-previous.left)<150 && Math.abs(top-previous.top)<50){
-        if(previous.top+50<=bottom)top=previous.top+50;
-        else if(previous.top>=58)top=previous.top-50;
-        else left=previous.left<w/2-72?w-152:8;
-      }
       const tag=tr.tag;
-      const angle=inspecting?180:Math.round(Math.atan2(h/2+dy-top-22,w/2+dx-left-16)/D2R);
-      left=Math.round(left);
-      top=Math.round(top);
+      tag.px=w/2+p.x*scale;
+      tag.py=h/2-p.y*scale;
+      tag.xPos=inspecting?(w-144)/2:clamp(tag.px-16,8,w-152);
+      tag.yPos=inspecting?8:clamp(tag.py-64,8,bottom);
+      visibleTags.push(tag);
+    }
+
+    // A line of aircraft on final can project onto the same edge. Keep
+    // 6px between 144x44 tags, splitting into columns on short screens.
+    if(!visibleTags.length)return;
+    const rows=1+Math.floor((bottom-8)/50);
+    let width=144;
+    if(visibleTags.length>rows){
+      visibleTags.sort((a,b)=>a.xPos-b.xPos);
+      const columns=Math.ceil(visibleTags.length/rows);
+      // Expanding Example can leave one row on a phone. Keep the bearing
+      // and tail number there, with the full position in the button label.
+      width=Math.min(width,Math.floor(w/columns)-6);
+      const inset=clamp(Math.floor((w-width*columns-6*(columns-1))/2),0,8);
+      const stride=(w-width-2*inset)/(columns-1);
+      visibleTags.forEach((tag,i)=>tag.xPos=inset+stride*Math.floor(i/rows));
+    }
+    visibleTags.sort((a,b)=>a.yPos-b.yPos);
+    for(let i=0;i<visibleTags.length;i++){
+      const tag=visibleTags[i];
+      for(let j=0;j<i;j++){
+        const above=visibleTags[j];
+        if(Math.abs(tag.xPos-above.xPos)<width+6)tag.yPos=Math.max(tag.yPos,above.yPos+50);
+      }
+    }
+    // Pack overflow back up from the scan controls. Point every chevron
+    // at the aircraft's projection, even when its label had to move.
+    for(let i=visibleTags.length-1;i>=0;i--){
+      const tag=visibleTags[i],button=tag.button;
+      tag.yPos=Math.min(tag.yPos,bottom);
+      for(let j=i+1;j<visibleTags.length;j++){
+        const below=visibleTags[j];
+        if(Math.abs(tag.xPos-below.xPos)<width+6)tag.yPos=Math.min(tag.yPos,below.yPos-50);
+      }
+      const left=Math.round(tag.xPos),top=Math.round(tag.yPos);
+      const angle=tag.inspecting?180:Math.round(Math.atan2(tag.py-top-22,tag.px-left-16)/D2R);
+      if(tag.width!==width){
+        tag.width=width;
+        button.style.width=width<144?width+"px":"";
+        tag.name.textContent=width<144?tag.label.split(" ").at(-1):tag.label;
+        tag.detail.hidden=width<144;
+      }
       if(tag.angle!==angle)button.style.setProperty("--bearing",angle+"deg");
       if(tag.left!==left || tag.top!==top)button.style.transform=`translate(${left}px,${top}px)`;
       tag.left=left;
       tag.top=top;
       tag.angle=angle;
-      previous=tag;
     }
   }
 

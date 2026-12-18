@@ -3,7 +3,15 @@
 export function leadsToReply(steps,index) {
   const step=steps[index],next=steps[index+1];
   return step?.kind==="listen" && step.broadcast && next?.freqKey===step.freqKey &&
-    (next?.kind==="readback" || next?.kind==="transmit");
+    (next?.kind==="readback" || next?.kind==="transmit" ||
+      (step.trafficSequence && next?.kind==="listen" && leadsToReply(steps,index+1)));
+}
+
+// Several pilots can use the frequency before there is a gap for our
+// report. Seeking back must replay the whole exchange in its original order.
+export function exchangeStart(steps,index){
+  while(index>0 && leadsToReply(steps,index-1))index--;
+  return index;
 }
 
 export function callNavigation(steps,index){
@@ -11,9 +19,11 @@ export function callNavigation(steps,index){
   for(const [i,step] of steps.entries()){
     if(step.kind!=="taxi" && !leadsToReply(steps,i))stops.push(i);
   }
-  const target=leadsToReply(steps,index)?index+1:index;
+  let target=index;
+  while(leadsToReply(steps,target))target++;
   const position=stops.filter(i=>i<=target).length;
   return {
+    target,
     previous:stops.findLast(i=>i<target),
     next:stops.find(i=>i>target),
     position:Math.max(1,position),total:stops.length

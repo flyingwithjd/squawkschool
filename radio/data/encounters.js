@@ -1,8 +1,10 @@
-import {controllerCalls} from "./controller-calls.js?v=2b41476d7f";
+import {controllerCalls} from "./controller-calls.js?v=85519fe9a0";
+import {towerChallenges} from "./tower-challenges.js?v=85519fe9a0";
+import {busyPattern,fieldChallenges} from "./field-challenges.js?v=85519fe9a0";
 // Each random draw keeps its original teaching objective, but places it in a
 // longer sequence. The flight seed fixes the choices for Restart lesson.
-import {AIRPORTS} from "./airports.js?v=2b41476d7f";
-import {arrivals,pickTraffic,spacingArrival,trafficAt,visitors} from "./traffic.js?v=2b41476d7f";
+import {AIRPORTS} from "./airports.js?v=85519fe9a0";
+import {arrivals,pickTraffic,spacingArrival,trafficAt,visitors} from "./traffic.js?v=85519fe9a0";
 const pick=list=>list[Math.floor(Math.random()*list.length)];
 const check=(...keys)=>keys.map(k=>({label:k.split("|")[0],any:k.split("|"),critical:true}));
 const right={runway:"28R",runwayCritical:true};
@@ -102,6 +104,13 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
   function watchField(trafficCue) {
     Object.assign(run.steps.at(-1),{waitForTraffic:true,trafficCue});
   }
+  const busy=hard && airport.id==="KSQF" && busyPattern({
+    key,run,seenTraffic,move,call,report,watchField,part,push,check,missedExit:options.missedExit,
+    start(node){
+      run.startNode=position=node;
+      run.startFreq=airport.freqs.ctaf.freq;
+    }
+  });
   function departField() {
     const local=key!=="depart" && !(easy && key==="ramp" && Math.random()<.5);
     const ramp=key==="ramp";
@@ -164,6 +173,7 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
       move("You’ve discontinued the approach.","Climb and rejoin",["low_30","upwind_30","cross_30","dw_30"],
         "Continue to land","The approach was unstable.");
       report("right downwind");
+      if(busy)return busy.circuit();
       return fieldFinish("distance");
     }
     const lap=key==="circuit"||airborne;
@@ -187,6 +197,7 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
       return followTraffic();
     }
     report("right downwind");
+    if(busy)return busy.circuit({ahead});
     fieldFinish(key==="distance" || (!easy && lap && Math.random()<.5)?"distance":"land",
       [{id:"visitor",path:["rwy_30_td","rwy_30_mid","rwy_30_ex","clear_mid"],durationMs:5700}]);
   }
@@ -259,6 +270,7 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
     followTraffic(merge?"base":"straight");
   }
   function followTraffic(from="short"){
+    if(busy)return busy.follow(from);
     // Only the occupied-runway exercise needs a stop on the pavement.
     // Keep the arrival on one track through the turn and past the hold line.
     const occupied=key==="occupied";
@@ -283,8 +295,6 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
         [{id:"visitor",path:["rwy_30_ex","clear_mid","twy_a_mid","twy_a_w","ramp"],durationMs:5600}]);
       watchField("The other airplane turns off while you climb back into the pattern.");
       report("right downwind");
-      // Hard flights continue after the go-around to a second landing attempt.
-      if(hard)fieldFinish("land");
     } else {
       move("The aircraft ahead is clear. Check the runway once more.","Land and exit at A2",["final_30","short_fin","rwy_30_td","rwy_30_mid","rwy_30_ex","clear_mid"],null,null,
         [{id:"visitor",path:["twy_a_mid","twy_a_w","ramp"],durationMs:3700}]);
@@ -492,7 +502,9 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
     call("tower","Read back the landing clearance.","Runway 28R, cleared to land",landing,"Runway 28R, cleared to land");
     move("Follow the clearance and verify the runway is clear.","Land and exit",["dw_ext","base_28r","final_28r","short_fin","rwy_28r_td","rwy_28r_md","rwy_28r_ex","clear_f"]);
   }
-  if(["distance","crosswind","circuit","unstable"].includes(key))fieldCircuit();
+  if(towerChallenges[key])towerChallenges[key].build({part,move,call,watchTower,run,cs,weather,options,airport,parking,push});
+  else if(fieldChallenges[key])busy.challenge();
+  else if(["distance","crosswind","circuit","unstable"].includes(key))fieldCircuit();
   else if(key==="combined" || key==="parking"){
     run.startFreq=airport.freqs.tower.freq;
     run.startNode=position="base_28r";

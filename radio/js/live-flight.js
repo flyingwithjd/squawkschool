@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import {pathTools} from "./motion.js?v=2b41476d7f";
-import {FEET_PER_UNIT} from "../data/airports.js?v=2b41476d7f";
+import {pathTools} from "./motion.js?v=85519fe9a0";
+import {FEET_PER_UNIT} from "../data/airports.js?v=85519fe9a0";
 
 const {buildFlightCurve,buildShapedWaypoints}=pathTools(THREE);
 const bearing=(x,z)=>(Math.atan2(x,-z)*180/Math.PI+360)%360;
@@ -116,6 +116,9 @@ export function liveFlight(scene,airport,onMiss){
         // the student is still transmitting on a longer leg.
         const actor=actors.get(id);
         const next=actor.sequence.find(move=>!actor.done.has(move));
+        // A trailing pilot scheduled to report at the next checkpoint
+        // starts that leg with us when prepare() has its duration.
+        if(next?.paceWithStudent)continue;
         if(next)traffic(next);
         else coast(id,job.end);
       }
@@ -135,7 +138,9 @@ export function liveFlight(scene,airport,onMiss){
     if(!own || own.end.ground)return;
     const elapsed=Math.max(0,(performance.now()-job.start)/1000);
     const end=own.duration+(own.start-job.start)/1000;
-    if(end>=job.duration || end<=elapsed)return;
+    // Independently moving arrivals can land ahead of us. A pilot giving
+    // a synchronized position report must not pass it before the radio cue.
+    if((end>=job.duration && !job.move?.paceWithStudent) || end<=elapsed)return;
     const {duration,sample}=job;
     job.sample=t=>sample(t<=elapsed?t:elapsed+(t-elapsed)*(duration-elapsed)/(end-elapsed));
     job.duration=end;

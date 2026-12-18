@@ -40,16 +40,31 @@ try {
 
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:320,height:568});
-  await page.evaluate(()=>window.__rd.scene.addTraffic({id:"cub",nodeId:"rwy_30_mid",label:"Yellow Cub"}));
+  // Several arrivals project onto the same edge from downwind. On a phone
+  // they need more than one column, with space for the scan controls.
+  await page.evaluate(()=>{
+    const {scene}=window.__rd;
+    scene.addTraffic({id:"cub",nodeId:"rwy_30_mid",label:"Yellow Cub"});
+    scene.addTraffic({id:"bonanza",nodeId:"final_30",label:"Bonanza 88B"});
+    scene.addTraffic({id:"cirrus",nodeId:"final_3mi",label:"Cirrus 62S"});
+  });
   await page.getByRole("button",{name:/Yellow Cub .*Runway 30/}).waitFor();
-  assert.ok(await page.evaluate(()=>{
-    const [a,b]=Array.from(document.querySelectorAll(".fs-traffic"),el=>el.getBoundingClientRect());
-    const frame=document.querySelector("#fs-canvas").getBoundingClientRect();
-    return [a,b].every(r=>r.left>=frame.left && r.top>=frame.top && r.right<=frame.right && r.bottom<=frame.bottom)
-      && (a.bottom<=b.top || b.bottom<=a.top || a.right<=b.left || b.right<=a.left);
-  }),"phone traffic tags fit without overlap");
+  for(const [width,height,example] of [[390,844],[568,320],[320,568],[320,568,true]]){
+    await page.setViewportSize({width,height});
+    if(example)await page.click("#fs-hint-btn");
+    // Let ResizeObserver update the camera and projected tag positions.
+    await page.waitForFunction(()=>{
+      const tags=Array.from(document.querySelectorAll(".fs-traffic"),el=>el.getBoundingClientRect());
+      const frame=document.querySelector("#fs-canvas").getBoundingClientRect();
+      return tags.length===4 && tags.every(a=>a.width>0 && a.left>=frame.left && a.top>=frame.top &&
+        a.right<=frame.right && a.bottom<=frame.bottom-60 &&
+        tags.every(b=>a===b || a.bottom<=b.top || b.bottom<=a.top || a.right<=b.left || b.right<=a.left));
+    });
+  }
+  assert.deepEqual(await page.locator(".fs-traffic:visible span").allInnerTexts(),["509K","Cub","88B","62S"]);
   await tag.click();
   await back.waitFor();
+  assert.equal(await page.locator(".fs-traffic:visible").count(),1);
   await page.evaluate(()=>{
     const {scene}=window.__rd;
     scene.animateTraffic([{id:"arrival",path:["rwy_30_td","rwy_30_mid"],removeOnDone:true}]);
@@ -57,7 +72,7 @@ try {
   });
   assert.ok(await page.evaluate(()=>!window.__rd.scene.getSpeakerFocus()));
   await page.getByRole("button",{name:/Yellow Cub/}).waitFor();
-  assert.equal(await page.locator(".fs-traffic:visible").count(),1);
+  assert.equal(await page.locator(".fs-traffic:visible").count(),3);
   await page.evaluate(()=>window.__rd.scene.setTraffic([]));
   assert.equal(await page.locator(".fs-traffic").count(),0);
 

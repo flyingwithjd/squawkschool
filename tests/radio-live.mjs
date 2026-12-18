@@ -3,7 +3,7 @@
 import {createRequire} from "node:module";
 import assert from "node:assert/strict";
 import {responseClock} from "../radio/js/checkride.js";
-import {situations} from "../radio/data/situations.js";
+import {randomSituations as situations} from "../radio/data/situations.js";
 const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
 const home=process.env.RADIO_URL||"http://127.0.0.1:8765/radio/";
 let elapsed=0,expired=0;
@@ -37,9 +37,14 @@ await p.addInitScript(history=>{
   performance.now=()=>real()+window.offset;
   const frame=requestAnimationFrame;
   window.requestAnimationFrame=cb=>frame(t=>cb(t+window.offset));
-  // Retain a stable speech mock across WebKit's native wrapper lifetimes.
+  // With recordings blocked, each simulated pilot needs a different
+  // device voice. Use plain utterances so WebKit also accepts the mocks.
+  const voices=Array.from({length:6},(_,i)=>({lang:"en-US",name:"Test pilot "+i}));
+  Object.defineProperty(window,"SpeechSynthesisUtterance",{value:class {
+    constructor(text){this.text=text}
+  }});
   Object.defineProperty(window,"speechSynthesis",{value:{
-    getVoices:()=>[],addEventListener(){},cancel(){},
+    getVoices:()=>voices,addEventListener(){},cancel(){},
     speak(u){
       if(u.text.trim())window.said.push(u.text);
       u.onstart?.();
@@ -217,6 +222,24 @@ const arrival=await visitor();
 assert.equal(arrival.label,ahead.label);
 assert.ok(Math.hypot(arrival.x-shortFinal.x,arrival.y-shortFinal.y,arrival.z-shortFinal.z)<4);
 assert.equal(await p.innerText(".fs-plan strong"),"Full stop");
+// The pilot behind us has a much shorter track. That aircraft should
+// report midfield when we reach extended base, not be on final already.
+await tx(await p.evaluate(()=>window.__rd.step.hint));
+await p.waitForFunction(()=>window.__rd.state.moving);
+for(let i=0;i<30;i++){
+  const {moving,nodeId}=await p.evaluate(()=>window.__rd.state);
+  if(nodeId==="wide_base_30")break;
+  if(moving)await advance(9500);
+  else await p.waitForTimeout(60); // Optional clear call between the two legs.
+}
+await p.waitForSelector("#fs-type-in");
+assert.ok(await p.evaluate(()=>{
+  const {airport,scene,state}=window.__rd;
+  const behind=scene.getTrafficPositions().find(t=>t.id==="trailing");
+  const n=airport.nodes.dw_30;
+  return state.nodeId==="wide_base_30" && state.lastAtc.trafficId==="trailing" &&
+    behind && Math.hypot(behind.x-n.x,behind.y-n.y,behind.z-n.z)<6;
+}),"The pilot on downwind passed their reported position");
 // Advance the simulated clock only during travel, never past a new radio call.
 if(process.argv.includes("--course")) {
   for(const id of ["international-lahso","international-alignment","international-verify","international-cargo",

@@ -1,5 +1,5 @@
-import {LEAD_RADIUS} from "../js/pavement.js?v=2b41476d7f";
-import {runwayPlan,courseRunways} from "./runways.js?v=2b41476d7f";
+import {LEAD_RADIUS} from "../js/pavement.js?v=85519fe9a0";
+import {runwayPlan,courseRunways} from "./runways.js?v=85519fe9a0";
 // Fictional training airports. Distances in the scene are compressed, so the
 // pavement artist uses the published dimensions of the simulated strips below.
 // Local X follows the reciprocal runway heading. Local Z points to its right.
@@ -328,6 +328,8 @@ function buildKSQF(delta=0, county=false) {
       midfield_over: N(0,    0,    84,  0,   { altFt: 1500, distNm: 0.1, area: "Overflying Midfield (TPA + 500 ft)", ground: false }),
       teardrop_out:  N(-185,-339,70,155,  { altFt: 1200, distNm: 2.2, area: "Descending Clear of Pattern (Teardrop)", ground: false,
         via:[N(-80,-425,0,270)] }),
+      outer_45:      N(-455, -532, 84,  130, { altFt: 1500, distNm: 5.5, area: "Inbound for the 45° entry", ground: false }),
+      approaching_45:N(-295, -398, 74,  130, { altFt: 1200, distNm: 3.4, area: "Approaching the 45° entry", ground: false }),
       entry_45:      N(-118, -255, 62,  135, { altFt: 1000, distNm: 1.6, area: "45° Entry to Right Downwind — Rwy 30", ground: false }),
       dw_30:         N(15,   -165, 62,  90,  { altFt: 1000, distNm: 0.9, area: "Midfield Right Downwind — Runway 30", ground: false }),
       // Finish the extension parallel to the runway until ready to turn.

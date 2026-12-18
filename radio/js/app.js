@@ -1,16 +1,16 @@
-import {assignControllers,towerStations} from "./controller-voices.js?v=2b41476d7f";
-import {liveFlight} from "./live-flight.js?v=2b41476d7f";
-import {responseClock,missionFacts,landingPlan} from "./checkride.js?v=2b41476d7f";
-import {pilotSpeech} from "./pilot-speech.js?v=2b41476d7f";
-import {beforeCall,callNavigation,leadsToReply as pairedListen} from "./call-navigation.js?v=2b41476d7f";
-import {controllerCalls} from "../data/controller-calls.js?v=2b41476d7f";
+import {assignControllers,towerStations} from "./controller-voices.js?v=85519fe9a0";
+import {liveFlight} from "./live-flight.js?v=85519fe9a0";
+import {responseClock,missionFacts,landingPlan} from "./checkride.js?v=85519fe9a0";
+import {pilotSpeech} from "./pilot-speech.js?v=85519fe9a0";
+import {beforeCall,callNavigation,exchangeStart,leadsToReply as pairedListen} from "./call-navigation.js?v=85519fe9a0";
+import {controllerCalls} from "../data/controller-calls.js?v=85519fe9a0";
 
-import {course,stageOf,nextFlight,practiceCases as situations,randomPractice,flightLink,resumedTraffic} from "../data/school.js?v=2b41476d7f";
-import {spokenExample,spokenPilotCall,altitudeWords,reviewExample} from "./phraseology.js?v=2b41476d7f";
-import {runwayPlan} from "../data/runways.js?v=2b41476d7f";
-import {localClips,readingDifference} from "./voice.js?v=2b41476d7f";
-import {welcome,library,bindTraining,stageBrowser} from "./training.js?v=2b41476d7f";
-import {createMapScene} from "./map-scene.js?v=2b41476d7f";
+import {course,stageOf,nextFlight,practiceCases as situations,randomPractice,flightLink,resumedTraffic} from "../data/school.js?v=85519fe9a0";
+import {spokenExample,spokenPilotCall,altitudeWords,reviewExample} from "./phraseology.js?v=85519fe9a0";
+import {runwayPlan} from "../data/runways.js?v=85519fe9a0";
+import {localClips,readingDifference} from "./voice.js?v=85519fe9a0";
+import {welcome,library,bindTraining,stageBrowser} from "./training.js?v=85519fe9a0";
+import {createMapScene} from "./map-scene.js?v=85519fe9a0";
 // Squawk School Radio Trainer — v3 Full-Screen Glass Cockpit Controller.
 // Hub: Callsign setup, natural multi-voice selector, Random Flight Generator, smooth in-place filtering,
 //      and research-backed Real-World Slang Decoder.
@@ -18,18 +18,18 @@ import {createMapScene} from "./map-scene.js?v=2b41476d7f";
 //      moving map (with magenta Direct-To line + Class D ring), floating ATC subtitle, and an ALWAYS-VISIBLE
 //      bottom thumb dock (Hold-to-Talk PTT, Type bar, Retry Call & Continue).
 
-import { whenUnlocked } from "../../js/gate.js?v=2b41476d7f";
-import { esc } from "../../js/core/util.js?v=2b41476d7f";
-import { AIRPORTS, createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=2b41476d7f";
-import { journey,secondLeg, pickAmbientChatter,buildAwosBroadcast } from "../data/missions.js?v=2b41476d7f";
-import {towerAtis} from "../data/regional.js?v=2b41476d7f";
-import { AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail, validTail } from "./callsign.js?v=2b41476d7f";
-import {pilotVoices,validPilotVoice} from "./voice-pack.js?v=2b41476d7f";
-import { createRadioAudio } from "./audio.js?v=2b41476d7f";
-import { interpretTransmission,evaluateTransmission,transcriptEdits } from "./evaluator.js?v=2b41476d7f";
-import { createAirportScene } from "./scene3d.js?v=2b41476d7f";
-import { createAirportDiagram } from "./diagram.js?v=2b41476d7f";
-import { termify, initTermPopovers } from "./terms.js?v=2b41476d7f";
+import { whenUnlocked } from "../../js/gate.js?v=85519fe9a0";
+import { esc } from "../../js/core/util.js?v=85519fe9a0";
+import { AIRPORTS, createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=85519fe9a0";
+import { journey,secondLeg, pickAmbientChatter,buildAwosBroadcast } from "../data/missions.js?v=85519fe9a0";
+import {towerAtis} from "../data/regional.js?v=85519fe9a0";
+import { AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail, validTail } from "./callsign.js?v=85519fe9a0";
+import {pilotVoices,validPilotVoice} from "./voice-pack.js?v=85519fe9a0";
+import { createRadioAudio } from "./audio.js?v=85519fe9a0";
+import { interpretTransmission,evaluateTransmission,transcriptEdits } from "./evaluator.js?v=85519fe9a0";
+import { createAirportScene } from "./scene3d.js?v=85519fe9a0";
+import { createAirportDiagram } from "./diagram.js?v=85519fe9a0";
+import { termify, initTermPopovers } from "./terms.js?v=85519fe9a0";
 
 // Same review threshold as in the P6/P7 comparison. Confidence decides whether to
 // verify the transcript, never how many points a transmission earns.
@@ -88,6 +88,7 @@ function loadStore() {
         situationHistory:Array.isArray(parsed.situationHistory)?parsed.situationHistory:[],
         situationDecks:parsed.situationDecks && typeof parsed.situationDecks==="object"?parsed.situationDecks:{},
         recentFlights:Array.isArray(parsed.recentFlights)?parsed.recentFlights.slice(-4):[],
+        unexpectedGoAround:parsed.unexpectedGoAround,
         lastRandomRunway:parsed.lastRandomRunway,
         drills:parsed.drills || {}, resume:checkpoint(parsed.resume), rate:parsed.rate || 1,
         radioVolume:parsed.radioVolume??1,trafficVolume:parsed.trafficVolume??1,
@@ -273,7 +274,7 @@ function renderHub() {
   }
   const preview=main.querySelector(".rd-airframe");
   const aircraftSelect=main.querySelector("#rd-aircraft");
-  const stage=import("../../js/views/hero172.js?v=2b41476d7f").then(m=>{
+  const stage=import("../../js/views/hero172.js?v=85519fe9a0").then(m=>{
     if(preview.isConnected)return m.mountHero172(preview,true,store.model);
   });
   const scope=main.querySelector("#random-scope");
@@ -428,7 +429,7 @@ function renderHub() {
     desc.textContent={
       easy:"Routine departures, circuits and arrivals.",
       medium:"Shared patterns, traffic sequencing and frequency changes.",
-      hard:"Conflicting traffic, revised clearances and last-minute decisions."
+      hard:"Busy frequencies, overlapping traffic, revised clearances and last-minute changes."
     }[store.level]+" New tail number each time.";
     main.querySelector("#scenario-level").value=store.level;
   }
@@ -1108,7 +1109,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     const nav=callNavigation(run.steps,state.stepIdx);
     const target=nav[direction];
     if(target==null)return;
-    const index=leadsToReply(target-1)?target-1:target;
+    const index=exchangeStart(run.steps,target);
     const start=beforeCall(run,index);
     audio.unlock();
     audio.stop();
@@ -1119,7 +1120,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     returnToAircraft();
     watch.hidden=true;
     watchedTraffic=null;
-    if(direction==="next")markSkipped(run.steps[state.stepIdx+Number(!!leadsToReply(state.stepIdx))]);
+    if(direction==="next")markSkipped(run.steps[nav.target]);
     // Pending audio and motion callbacks compare step identity. Even a rapid
     // back/forward round trip must invalidate the original callback.
     run.steps=run.steps.map(s=>({...s}));
@@ -1148,6 +1149,8 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
 
   async function receiveStep(step){
     clock?.clear();
+    // Muted speech still lasts for the reading time of each transmission.
+    if(step.trafficSequence && audio.isMuted())state.showTranscript=true;
     await playBroadcast(step.broadcast);
     if (!live && !leadsToReply(state.stepIdx)) return;
     // Replay may have replaced the first playback, or the pilot tuned away.
@@ -1229,7 +1232,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
       },
       onEnd: () => {
         ledEl.className = "rd-com-led";
-        // If muted (speech resolves instantly), still show the speaker camera for 2.2s so you see who talked!
+        // Hold the camera briefly unless the next speaker takes over.
         endSpeakerVisualFocus(muted ? 2200 : sender ? 250 : 750);
       },
     });
@@ -1994,7 +1997,9 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
           (step.evalSpec?.trafficReport?"Report whether you have the traffic in sight.":"Respond to the last transmission.");
         if(step.evalSpec?.trafficReport==="either")cue="Read back the instruction and tell Tower whether you see the traffic.";
         if(step.evalSpec?.shortApproach)cue="Read back the clearance if you can make the short approach. Otherwise, tell Tower you’re unable.";
-      }else if(!meta.situation){
+      }else if(step.practicePrompt){
+        cue=step.practicePrompt;
+      }else if(!meta.situation || (meta.isRandom && meta.level==="hard" && !towered)){
         // Some introductory lessons spell out the order of the call.
         // Practice keeps the situation, with the script behind Example.
         const facts=missionFacts(step,meta,airport.nodes[state.nodeId],run,weather,plan);

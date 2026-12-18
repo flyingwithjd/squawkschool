@@ -1,13 +1,13 @@
 // Stable mission IDs are shared with saved progress, Flight Lab and instructor links.
 // Geometry and phraseology are transformed together by runwayPlan at launch.
-import {MISSION_CATALOG, journey} from "./missions.js?v=2b41476d7f";
-import {situations as authored, drawSituation} from "./situations.js?v=2b41476d7f";
-import {buildEncounter} from "./encounters.js?v=2b41476d7f";
-import {localFlights} from "./local-flights.js?v=2b41476d7f";
-import {internationalFlights} from "./airspace.js?v=2b41476d7f";
-import {towerAtis} from "./regional.js?v=2b41476d7f";
-import {AIRPORTS} from "./airports.js?v=2b41476d7f";
-import {runwayPlan} from "./runways.js?v=2b41476d7f";
+import {MISSION_CATALOG, journey} from "./missions.js?v=85519fe9a0";
+import {situations as authored, drawSituation} from "./situations.js?v=85519fe9a0";
+import {buildEncounter} from "./encounters.js?v=85519fe9a0";
+import {localFlights} from "./local-flights.js?v=85519fe9a0";
+import {internationalFlights} from "./airspace.js?v=85519fe9a0";
+import {towerAtis} from "./regional.js?v=85519fe9a0";
+import {AIRPORTS} from "./airports.js?v=85519fe9a0";
+import {runwayPlan} from "./runways.js?v=85519fe9a0";
 
 export const stages = [
   {id:"KSQA",type:"Non-towered",title:"Left traffic",desc:"Start with the weather. Then make your own calls as you taxi, fly a left pattern and depart.",
@@ -87,7 +87,7 @@ const bravo=new Set(["intersection","yield-foxtrot","blocked","searching","conti
 function fieldFor(m,level){
   const key=m.id.slice(6);
   if(m.airportId==="KSQF")return (level?level==="easy":local.has(key))?"KSQA":"KSQT";
-  if(m.airportId!=="KSQR" || key.startsWith("entry-") || key==="vector")return m.airportId;
+  if(m.challenge || m.airportId!=="KSQR" || key.startsWith("entry-") || key==="vector")return m.airportId;
   if(level?level==="easy":delta.has(key))return "KSQM";
   return bravo.has(key)?"KSQI":"KSQR";
 }

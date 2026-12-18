@@ -48,6 +48,12 @@ export function landingPlan(steps,index,intents=[]){
   const names={tng:"Touch-and-go",full:"Full stop",low:"Low approach",stopgo:"Stop-and-go"};
   let current=null,passed=false;
   for(const [i,step] of steps.entries()){
+    // An in-flight change is revealed at that checkpoint, never in the
+    // initial brief as a planned second circuit.
+    if(step.planChange){
+      if(i>index)break;
+      current={now:step.planChange};
+    }
     if(step.kind==="transmit"){
       const keys=step.evalSpec?.keywords || [];
       const has=word=>keys.some(k=>!k.intent && !k.optional && k.any?.includes(word));
