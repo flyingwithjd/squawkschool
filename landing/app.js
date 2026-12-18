@@ -1,4 +1,4 @@
-import { whenUnlocked } from '../js/gate.js?v=be1a93d644'
+import { whenUnlocked } from '../js/gate.js?v=0498924f9b'
 
 whenUnlocked(() => {
   const {initial, advance, demo, clamp, KNOT, dt, path} = Landing
@@ -25,7 +25,7 @@ whenUnlocked(() => {
   }
   let course=readCourse()
   let picking=!course
-  const conditions=e=>e.night?'Dense fog':e.grass?'Thunderstorms':e.mesa?'Day · Paved':'Sunset · Paved'
+  const conditions=e=>e.night?'Dense fog':e.grass?'Thunderstorms':e.mesa?'Desert crosswind':'Lakeside sunset'
   const dimensions=e=>e.length.toLocaleString('en-US')+' × '+e.width+' ft'
   for(const [id,field] of fields){
     const card=document.createElement('a')
@@ -192,7 +192,8 @@ whenUnlocked(() => {
       const e=f.env
       const brief=e.cliff?'The needles lead to the faded stripe. Land just left of it.':
         e.cloud?'Follow the gold cross through cloud. Look for green lights beyond the creek.':
-        'Grab the yoke to start. Keep the gold cross centered.'
+        e.mesa?'Watch the dust at the canyon rim. Expect a push to the right.':
+        'Grab the yoke to start. Follow the lights across the lake.'
       cue(e.name,dimensions(e)+' · '+conditions(e),brief)
     } else if(f.reason) {
       cue('Approach ended',f.reason,'See the landing report for details.')
@@ -247,6 +248,10 @@ whenUnlocked(() => {
       cue('Low','Check your descent rate.', 'Avoid pushing the nose down. Keep an eye on your airspeed.')
     } else if(Math.abs(drift)>13) {
       cue('Line up',drift<0?'Bank slightly right.':'Bank slightly left.', 'Correct the drift, then roll back to level.')
+    } else if(f.env.mesa && f.s< -430) {
+      cue('Final','Watch for drift to the right.', 'Wind from the left picks up at the rim. Watch the dust and the centerline.')
+    } else if(f.env.lake && f.s< -550) {
+      cue('Final','Follow the lights across the lake.', 'Keep the gold cross centered. The green lights mark the runway threshold.')
     } else {
       cue('Final',f.env.grass?'Aim between the wheel tracks.':'Track the centerline.', 'Watch for drift and make small corrections with the yoke.')
     }
@@ -380,7 +385,7 @@ whenUnlocked(() => {
       f=initial('final',env)
       history=[]
       LandingReplay.record(history,f)
-      $('view').setAttribute('aria-label','Pilot’s view of '+env.name+(env.night?' in dense fog on a damaged mountain strip':env.grass?' in low clouds and rain at dusk':env.mesa?' in daylight':' at sunset'))
+      $('view').setAttribute('aria-label','Pilot’s view of '+env.name+(env.night?' in dense fog on a damaged mountain strip':env.grass?' in low clouds and rain at dusk':env.mesa?' across a red rock canyon in a crosswind':' across the lake at sunset'))
       clearInput()
     } else {
       document.activeElement.blur()
@@ -451,6 +456,8 @@ whenUnlocked(() => {
       '<p><strong>1 &nbsp; Fly the yoke.</strong> Choose a course to see the cockpit. Grab the yoke or press Start to fly immediately. Pull down to raise the nose, push up to lower it, and move sideways to bank. Release to center the yoke. Bank the other way to level out. The arrow shows wind drift at the airplane. The windsock at Valley, High Mesa and Pine Hollow shows the wind at the runway. With sound on, listen for a rush of air as a gust hits.</p>'+
       '<p><strong>2 &nbsp; Track the centerline.</strong> Watch the runway edges for sideways drift. At Pine Hollow, line up between the wheel tracks in the grass. Make small corrections and level the wings before touchdown.</p>'+
       '<p><strong>ILS-style guidance.</strong> Fly toward the gold cross in the upper left. The vertical needle tracks the runway centerline, including the original faded stripe at The Notch. The horizontal needle tracks the glide path. If the cross is low and left, you’re high and right. Aim for the center of the white ring. The needles respond more gently farther out. The gauge fades as you clear the fog or clouds, or just before the threshold on clear days.</p>'+
+      '<p><strong>Valley.</strong> Follow the white approach lights across the lake to the green threshold lights. The runway is long and wide, so take your time with the flare.</p>'+
+      '<p><strong>High Mesa.</strong> Dust blowing across the rim shows which way the wind is pushing you. Watch for a second push near the green lights. Height is measured from runway elevation all the way across the canyon.</p>'+
       '<p><strong>Pine Hollow.</strong> Follow the needles down through the clouds. Gold wings beneath the compass show your bank. Look for green lights just beyond the creek. A gust from the right over the trees is followed by a smaller one over the water. The wind eases at the grass strip. A rare lightning hit can end a flight without a grade.</p>'+
       '<p><strong>The Notch.</strong> Expect gusts from the right over the trees and near the runway. Clear the smoking wreck about 215 ft past the threshold. The faded stripe marks the old runway center. Aim just left of it, between the second wreck’s wing and the raised concrete. The pavement is wet up to that wreck, then buckled. A third wreck blocks the left shoulder where the runway breaks away. Hold light back pressure and let the nose settle. Earn a star by stopping on the runway with a passing grade on your own.</p>'+
       '<p><strong>Tree contact.</strong> Branches pull you toward the side that caught them. Keep flying and correct the drift. A trunk strike ends the run.</p>'+

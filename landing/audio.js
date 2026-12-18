@@ -64,6 +64,15 @@ function createLandingAudio(ctx, samples) {
   air.connect(rush)
   air.connect(filter('bandpass',148,.86,gust))
   air.connect(filter('bandpass',1670,1.1,gain(gust,.13)))
+  // Air across the left window grows brighter at the mesa rim. Keep
+  // this in the cabin path so pause, restart and mute affect it too.
+  const slip=gain(cabin)
+  const vent=filter('bandpass',840,3.1,slip)
+  if(ctx.createStereoPanner){
+    const pan=ctx.createStereoPanner()
+    pan.pan.value=-.55
+    air.connect(pan);pan.connect(vent)
+  }else air.connect(vent)
   // Rain on the windshield and the low, rolling return from each flash.
   // Both follow simulation time and pass through the cabin mute envelope.
   const rain=gain(cabin), thunder=gain(cabin)
@@ -172,7 +181,10 @@ function createLandingAudio(ctx, samples) {
       }
       prop.playbackRate.setTargetAtTime(.64 + .12 * f.power + .14 * (ratio-1), t, .23)
       tickover.playbackRate.setTargetAtTime(.70 + .27 * ratio, t, .36)
-      wind.gain.setTargetAtTime(.217 * ratio ** 2, t, .13)
+      wind.gain.setTargetAtTime((f.env.lake?.173:.217) * ratio ** 2, t, .13)
+      const rim=f.env.mesa?clamp((f.wind.cross/Landing.KNOT-3)/5,0,1):0
+      slip.gain.setTargetAtTime(.23*rim*ratio,t,.09)
+      vent.frequency.setTargetAtTime(620+rim*480,t,.12)
       const burst=clamp((f.wind.burst||0)/4.5,0,1)
       const level=burst**1.4*1.55*ratio
       if(!continuous || previousTouches!==f.touches)gust.gain.setValueAtTime(level,t)
@@ -190,11 +202,18 @@ function createLandingAudio(ctx, samples) {
       const load = f.wheels.left.flex + f.wheels.right.flex + f.wheels.nose.flex
       const rattle=f.env.grass && f.contact ? Math.min(1.5,Math.abs(f.suspensionRate)*.52):0
       wheels.gain.setTargetAtTime(f.contact ? clamp(load*9+rattle,0,2.4)*f.speed/Landing.TRIM : 0, t, rattle?.025:.085)
-      road.frequency.setTargetAtTime(55 + 90 * ratio + 58*rattle, t, .055)
+      const surface=f.env.mesa?122:f.env.lake?72:90
+      road.frequency.setTargetAtTime(55 + surface * ratio + 58*rattle, t, .055)
       if (continuous && previousTouches === f.touches) {
         const brush=f.brushLog?.at(-1)
         if(brush && brush!==previousBrush && f.time-brush.time<.15)branches(brush,t)
-        for(let i=heard;i<f.touches.length;i++){
+        if(f.reason==='Lake impact' && last!==previousImpact){
+          const splash=noiseBurst(impacts,t)
+          const level=.65+clamp(last.sink/2200,0,.75)
+          splash(320,68,.7,level*1.45,.55,0)
+          splash(2900,640,.63,level*.84,.51,.015)
+          splash(1120,240,.8,level*.67,.44,.102)
+        }else for(let i=heard;i<f.touches.length;i++){
           const hit=f.touches[i]
           const spinning=f.touches.slice(0,i).some(e=>e.key===hit.key)
           touchdown(hit, hit.key==='nose', t+hit.time-f.touches[heard].time, spinning)

@@ -11,13 +11,14 @@ try {
   await page.addInitScript(()=>localStorage.setItem("sqs.access","1"));
   await page.goto(new URL("landing/",process.env.BASE||"http://127.0.0.1:8765/").href);
   const images=await page.evaluate(()=>{
-    function capture(id,s,h,pitch,yaw=0){
+    function capture(id,s,h,pitch,yaw=0,time=17){
       const canvas=document.createElement("canvas");
       canvas.style="display:block;width:1120px;height:560px";
       document.body.append(canvas);
       const env=Landing.practice(id);
+      env.scenerySeed=3245;
       const flight=Landing.initial("final",env);
-      Object.assign(flight,{s,h,pitch,yaw,time:17});
+      Object.assign(flight,{s,h,pitch,yaw,time});
       // Pick a repeatable lightning flash for Pine Hollow.
       if(env.storm)env.storm=[{time:flight.time-.066,bearing:.085,seed:18,delay:1}];
       window.airport(canvas)(flight,false);
@@ -26,8 +27,8 @@ try {
       return canvas.toDataURL("image/webp",.86).split(",")[1];
     }
     return {
-      "valley":capture("easy",-369,55,-.55,-.6),
-      "high-mesa":capture("medium",-432,58,-.2,.35),
+      "valley":capture("easy",-2070,137,-1.65,-.55,.25),
+      "high-mesa":capture("medium",-2140,143,-1.95,.35,.5),
       "pine-hollow":capture("hard",196,17,-.65),
       "notch":capture("impossible",706,3,-1.35,-.9)
     };

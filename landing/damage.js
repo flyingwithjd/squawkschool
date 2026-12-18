@@ -2,10 +2,12 @@
 // independent of these game thresholds and never consume debris positions.
 const LandingDamage=(()=>{
   'use strict'
-  const {noseImpact,clamp,surfaceHeight,endPanel,panelPoint}=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
+  const {noseImpact,clamp,surfaceHeight,endPanel,panelPoint,lakeLevel,valleyShore}=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
   const solver=typeof module!=='undefined'?require('./impact.js'):LandingImpact
   const sat=x=>clamp(x,0,1)
   function assess(f){
+    if(f.reason==='Canyon impact' || f.reason==='Lake impact')
+      return {kind:'breakup',label:f.reason,side:Math.sign(f.x),time:f.time,duration:5.5}
     if(f.lightningHit){
       if(!f.ended || !(f.treeHit || f.contact || f.reason==='Wing strike'))return null
       const label=f.treeHit?'Tree impact':'Ground impact'
@@ -312,10 +314,13 @@ function prepare(f,p,event,wires,shells,baked){
   const pos=new Float32Array(P)
   let camera,dx,dy,dz
   const ground=(x,z)=>height(x+dx,z+dz)-dy
+  const splash=report.surface==='water'
+  const overLake=(x,z)=>p.s+x<=valleyShore(p.x+z)
   const {vertices,groups}=net
   const fittings=[wheelFrames(net,pos),...net.struts.map(g=>strutFrame(g,pos,vertices))]
   for(const part of geo.all){
     const {ids,weights}=part
+    const water=splash && (part.water=new Float32Array((part.coords||part.xyz).length/3))
     part.project=(x,y,z,out,i)=>{
       const end=i/3*8+8
       let X=0,Y=0,Z=0
@@ -325,7 +330,13 @@ function prepare(f,p,event,wires,shells,baked){
       }
       // On the steep shelf the nodes already follow the rock face. Lifting
       // wire vertices independently stretches the wheels and wing panels.
-      camera(X,f.departure||f.env.cliff&&dy< -3?Y:Math.max(ground(X,Z),Y),Z,out,i)
+      if(water){
+        const afloat=overLake(X+dx,Z+dz)
+        camera(X,afloat?Y:Math.max(ground(X,Z),Y),Z,out,i)
+        // Signed clearance times inverse camera depth interpolates linearly
+        // on the screen, even for a long diagonal wire crossing the water.
+        water[i/3]=afloat?(p.h+dy+Y-lakeLevel)*out[i+2]:0
+      }else camera(X,f.departure||f.env.cliff&&dy< -3||f.reason==='Canyon impact'?Y:Math.max(ground(X,Z),Y),Z,out,i)
     }
   }
   function frame(t,project){
@@ -347,16 +358,36 @@ function prepare(f,p,event,wires,shells,baked){
   }
   const a=[],b=[]
   // A fall can scrape pavement and dig into the slope at the same time.
-  const allSoil=report.surface==='soil'
+  const allSoil=report.surface==='soil'||splash
   const materials=[allSoil]
   if(!allSoil&&(bursts.some(m=>m.soil)||marks.some(m=>m.soil)))materials.push(true)
   // Bake short launch vectors once. Evaluating from contact time keeps
   // every particle in the same place when orbiting or scrubbing backward.
-  const spray=[]
+  const spray=[],ripples=[],foam=[]
   {
     let seed=673
     const rand=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296
     for(const m of bursts){
+      if(m.kind==='splash'){
+        const range=()=>10*rand()-5
+        const load=sat(.15+m.energy/74)*(m.tire?.68:1)
+        const grains=[],speed=Math.hypot(m.vx,m.vz)
+        const ux=speed>.1?m.vx/speed:1,uz=speed>.1?m.vz/speed:0
+        // A pair of lateral sheets fans out from each entering part. The
+        // first droplets keep some of the wreck's forward momentum.
+        for(let i=0;i<Math.round(48*load);i++){
+          const side=(i%2?1:-1)*(4+rand()*22)*(.46+load)
+          const drift=speed*(.07+rand()*.52)+range()
+          const vy=3+rand()*(8+20*load)
+          grains.push({vx:ux*drift-uz*side,vz:uz*drift+ux*side,vy,lifetime:vy/16.087})
+        }
+        spray.push({m,material:'water',origin:m.y,grains,load,drift:range(),duration:.48+.57*load})
+        // Contacts on adjacent nodes feed the same expanding wave front.
+        const nearby=ripples.find(r=>m.time-r.time<.24 && (r.x-m.x)**2+(r.z-m.z)**2<64)
+        if(nearby)nearby.load=Math.max(nearby.load,load)
+        else ripples.push({x:m.x,z:m.z,time:m.time,load,angle:rand()*6.28})
+        continue
+      }
       const soil=allSoil||!!m.soil,plow=m.kind==='earth'
       if(m.kind!=='spark'&&m.kind!=='tire'&&!plow)continue
       const tire=m.kind==='tire',speed=Math.hypot(m.vx,m.vz)
@@ -381,33 +412,103 @@ function prepare(f,p,event,wires,shells,baked){
         const vy=plow?5+rand()*19:soil?2+(5+16*load)*rand():1+(2+6*load)*rand()
         grains.push({vx,vy,vz,lifetime:soil?vy/16.087:.135+.185*rand()})
       }
-      spray.push({m,soil,origin,grains,load,drift:(rand()-.5)*5,
+      spray.push({m,material:soil?'soil':'hard',origin,grains,load,drift:(rand()-.5)*5,
         duration:plow?1.4:plume?soil?.78+load*1.25:.32+.34*load:0})
     }
+    // Draw a continuous wake along the actual track, widening as it ages.
+    // Sample by distance so the foam thins out as the cabin slows.
+    if(splash)for(let i=1;i<=frames;i++){
+      const time=i/hz,k=i*3,x=follow[k],z=follow[k+2]
+      const vx=x-follow[k-3],vz=z-follow[k-1],distance=Math.hypot(vx,vz)
+      if(distance*hz<9 || !overLake(x,z))continue
+      const grains=[]
+      for(let j=0;j<distance*13;j++){
+        const f=rand(),side=(rand()-.5)*2
+        grains.push({x:x-vx*f,z:z-vz*f,side,length:.1+rand()*.85})
+      }
+      foam.push({time,grains})
+    }
   }
-  const brushes=[]
+  const sprayMaterials=new Set(spray.map(s=>s.material))
+  // Short broken crests spread from the individual splashes and follow
+  // the moving waterline. World-space origins also work in reverse replay.
+  function wake(c,t,scale){
+    const level=lakeLevel-p.h-dy
+    function ring(x,z,r,angle,alpha,pen){
+      c.beginPath()
+      for(let i=0;i<=48;i++){
+        const u=i*Math.PI/24,h=r*(1+.013*Math.sin(u*5+angle)+.009*Math.sin(9*u-angle))
+        const X=x+h*Math.cos(u),Z=z+h*Math.sin(u)
+        camera(X-dx,level,Z-dz,a,0)
+        if(!i || a[2]<.2 || !overLake(X,Z) || Math.sin(u*3+angle)>.32)c.moveTo(a[0],a[1])
+        else c.lineTo(a[0],a[1])
+      }
+      c.globalAlpha=alpha*.22
+      c.strokeStyle='#78c6e4';c.lineWidth=pen*4/scale;c.stroke()
+      c.globalAlpha=alpha
+      c.strokeStyle='#c2e8f9';c.lineWidth=pen/scale;c.stroke()
+    }
+    for(const m of ripples){
+      const age=t-m.time
+      if(age<0)break
+      if(age>2.8 || Math.abs(m.x-dx)>75)continue
+      const fade=m.load*(1-age/2.8)**2
+      ring(m.x,m.z,.6+(5+4*m.load)*age,m.angle,.4*fade,1.15)
+    }
+    for(const m of foam){
+      const age=t-m.time
+      if(age<0)break
+      if(age>2.1)continue
+      const fade=(1-age/2.1)**2
+      c.beginPath()
+      for(const {x,z:start,side,length} of m.grains){
+        const z=start+side*(2.8+age*8)
+        if(!overLake(x,z))continue
+        camera(x-dx,level,z-dz,a,0)
+        if(a[2]<.2)continue
+        c.moveTo(a[0],a[1]);c.lineTo(a[0]+length,a[1]+.06*side)
+      }
+      c.globalAlpha=.23*fade;c.strokeStyle='#7bdefd';c.lineWidth=4/scale;c.stroke()
+      c.globalAlpha=.65*fade;c.strokeStyle='#c9ebfa';c.lineWidth=1.17/scale;c.stroke()
+    }
+    // Trace smaller disturbances where parts are still breaking the surface.
+    for(const g of groups){
+      if(g.hide)continue
+      let best=1.25,near
+      for(const id of g.nodes){
+        const k=3*id,d=Math.abs(pos[k+1]-level)
+        if(d<best){best=d;near=k}
+      }
+      if(near==null)continue
+      const phase=(t*.67+.38*g.id)%1
+      ring(pos[near]+dx,pos[near+2]+dz,.65+3.5*phase,g.id,.24*Math.sin(Math.PI*phase)*(1-best/1.25),1.12)
+    }
+    c.globalAlpha=1
+  }
+  const brushes={}
   function wisps(c,t){
     // Draw the low dust behind the aircraft so the wireframe stays sharp.
     // Reuse one soft brush per surface.
     for(const s of spray){
-      const {m,soil,duration,load,origin,drift}=s,age=t-m.time
+      const {m,material,duration,load,origin,drift}=s,age=t-m.time
       if(age<0)break
       if(age>=duration||Math.abs(m.x-dx)>55||Math.abs(m.z-dz)>55)continue
-      let haze=brushes[+soil]
+      const water=material==='water',soft=material!=='hard'
+      let haze=brushes[material]
       if(!haze){
-        haze=brushes[+soil]=c.createRadialGradient(0,0,0,0,0,1)
-        haze.addColorStop(0,soil?'#d5b597':'#b5cde4')
-        haze.addColorStop(.47,soil?'#b8ac9d91':'#a4b9cd91')
+        haze=brushes[material]=c.createRadialGradient(0,0,0,0,0,1)
+        haze.addColorStop(0,water?'#cbe9ff':soft?'#d5b597':'#b5cde4')
+        haze.addColorStop(.47,water?'#8bc8f9a1':soft?'#b8ac9d91':'#a4b9cd91')
         haze.addColorStop(1,'#93adca00')
       }
       const u=age/duration,travel=age/(1+age*2)
-      const r=(m.kind==="earth"?1.14+4.5*u:soil?.50+4.4*u:.25+1.5*u)*(.65+.85*load)
+      const r=(m.kind==="earth"?1.14+4.5*u:soft?.50+4.4*u:.25+1.5*u)*(.65+.85*load)
       const x=m.x-dx+m.vx*(m.kind==="earth"?.12:.25)*travel,z=m.z-dz+(m.vz*.25+drift)*travel
-      const y=origin-dy+r*(soil?.46+u:.41+u*.3)
+      const y=origin-dy+r*(soft?.46+u:.41+u*.3)
       camera(x,y,z,a,0)
       if(a[2]<=0)continue
       c.save()
-      c.globalAlpha=load*(m.kind==="earth"?.51:soil?.39:.26)*sat(14*u)*(1-u)*(1-u)
+      c.globalAlpha=load*(m.kind==="earth"?.51:soft?.39:.26)*sat(14*u)*(1-u)*(1-u)
       c.translate(a[0],a[1]);c.scale(1.8*r*a[2],r*a[2])
       c.fillStyle=haze;c.fillRect(-1,-1,2,2)
       c.restore()
@@ -415,14 +516,15 @@ function prepare(f,p,event,wires,shells,baked){
   }
   function particles(c,t,scale){
     // Two strokes per material regardless of the number of contacts.
-    for(const soil of materials)for(let pen=0;pen<2;pen++){
+    for(const material of sprayMaterials)for(let pen=0;pen<2;pen++){
+      const soft=material!=='hard'
       c.beginPath()
       for(const s of spray){
         const {m,origin,grains}=s,age=t-m.time
         if(age<0)break
-        if(s.soil!==soil)continue
-        if(age>(soil?1.5:.32)||Math.abs(m.x-dx)>55||Math.abs(m.z-dz)>55)continue
-        const drag=1/(1+age*(soil?1.05:.58))
+        if(s.material!==material)continue
+        if(age>(soft?1.5:.32)||Math.abs(m.x-dx)>55||Math.abs(m.z-dz)>55)continue
+        const drag=1/(1+age*(soft?1.05:.58))
         const travel=age*drag
         for(let i=pen;i<grains.length;i+=2){
           const {vx,vy,vz,lifetime}=grains[i]
@@ -431,14 +533,14 @@ function prepare(f,p,event,wires,shells,baked){
           const y=origin-dy+age*(vy-16.087*age)
           const min=ground(x,z)
           if(y<min)continue
-          const d=Math.min(age,soil?.009:.024)*(1-age/lifetime)
+          const d=Math.min(age,soft?.009:.024)*(1-age/lifetime)
           camera(x,y,z,a,0)
           camera(x-vx*d*drag*drag,Math.max(min,y-d*(vy-32.174*age)),z-vz*d*drag*drag,b,0)
           c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1])
         }
       }
-      c.strokeStyle=soil?(pen?'#c4a47dc9':'#8e745bd1'):(pen?'#ffdc93ed':'#efa34bcb')
-      c.lineWidth=(soil?(pen?1.36:1.95):1.16)/scale
+      c.strokeStyle=material==='water'?(pen?'#e5f4ffcf':'#93cfebaf'):soft?(pen?'#c4a47dc9':'#8e745bd1'):(pen?'#ffdc93ed':'#efa34bcb')
+      c.lineWidth=(soft?(pen?1.36:1.95):1.16)/scale
       c.stroke()
     }
   }
@@ -475,9 +577,11 @@ function prepare(f,p,event,wires,shells,baked){
       c.stroke()
     }
     // Low-cost projected contact shadows, one polygon per station pair.
+    if(splash)wake(c,t,scale)
     c.fillStyle='#030915'
     for(const g of groups){
       if(g.hide)continue
+      if(splash && overLake(pos[3*g.nodes[0]]+dx,pos[3*g.nodes[0]+2]+dz))continue
       for(let r=1;r<g.rings.length;r++){
         const first=g.rings[r-1].ids,second=g.rings[r].ids,edge=g.axis===0?2:1
         c.beginPath()
@@ -507,6 +611,7 @@ function prepare(f,p,event,wires,shells,baked){
         if(g.hide)continue
         const other=g.nodes[(g.nodes.indexOf(i)+5)%g.nodes.length]*3
         const x=pos[k],y=pos[k+1],z=pos[k+2],s=.07+.066*(i%3)
+        if(splash && y<lakeLevel-p.h-dy)continue
         camera(x,y,z,a,0);c.moveTo(a[0],a[1])
         camera(x+(x-pos[other])*s,Math.max(ground(x,z),y+(y-pos[other+1])*s+.13*Math.sin(i)),z+(z-pos[other+2])*s,b,0)
         c.lineTo(b[0],b[1])
@@ -524,6 +629,7 @@ function prepare(f,p,event,wires,shells,baked){
         const x=m.x-dx+m.vx*travel,z=m.z-dz+m.vz*travel
         if(Math.abs(x)>65||Math.abs(z)>65)continue
         const floor=ground(x,z)
+        if(splash && age>=fall && overLake(x+dx,z+dz))continue
         const y=Math.max(floor+.018,m.y-dy+free*(m.vy-16.087*free))
         const a0=m.theta+m.spin*travel,X=m.len*Math.cos(a0),Z=m.len*Math.sin(a0)
         const J=Math.sin(a0*.56)*m.len*Math.min(1,Math.max(0,y-floor))
@@ -537,7 +643,7 @@ function prepare(f,p,event,wires,shells,baked){
     }
     particles(c,t,scale)
     for(const m of bursts){
-      if(m.kind==='spark'||m.kind==='tire')continue
+      if(m.kind==='spark'||m.kind==='tire'||m.kind==='splash')continue
       const age=t-m.time
       if(age<0)break
       if(age>.64||Math.abs(m.x-dx)>55)continue

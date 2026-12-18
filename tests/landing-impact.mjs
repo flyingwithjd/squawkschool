@@ -188,8 +188,8 @@ function cabinCrush(sim,ring,n=sim.frames) {
   const width=k=>span(0,2,k)+span(1,3,k);
   return {height:1-height(n)/height(0),width:1-width(n)/width(0)};
 }
-function yokeImpact(course,seconds,pull,turn) {
-  const env=Landing.practice(course);
+function yokeImpact(course,seconds,pull,turn,overrides) {
+  const env=Object.assign(Landing.practice(course),overrides);
   if(env.storm)env.storm=[]; // Keep the wind, omit random lightning.
   const f=Landing.initial("final",env);
   const forward={pull,turn}, handoff=Math.round(seconds/Landing.dt);
@@ -200,11 +200,34 @@ function yokeImpact(course,seconds,pull,turn) {
   return {f,sim:crash(f)};
 }
 function valleyPush(seconds,pull=-1){
-  const result=yokeImpact("easy",seconds,pull,0);
+  // Keep the dry undershoot fixture for the soil, rollover and cabin tests.
+  // The actual lakeshore and ditching response have their own coverage.
+  const result=yokeImpact("easy",seconds,pull,0,{lake:false});
   assert.ok(result.f.contact);
   return result;
 }
+
+// Push the nose down late on a real approach. Attached, bent gear used
+// to freewheel for as long as 25 seconds after the handoff to replay.
+for(const [course,station,pull] of [["medium",450,-.14],["medium",450,-.46],["easy",150,-.1]]){
+  const f=Landing.initial("final",Landing.practice(course));
+  while(!f.ended && f.time<60){
+    const stick=Landing.demo(f);
+    if(f.s>station)stick.pull=pull;
+    Landing.advance(f,stick,Landing.dt);
+  }
+  assert.equal(f.reason,"Excessive impact");
+  const sim=crash(f);
+  assert.equal(sim.report.surface,"concrete");
+  assert.ok(sim.events.some(e=>e.kind==="bend" && /main|gear/.test(e.part)));
+  const travel=sim.follow.at(-3)-sim.follow[0];
+  assert.ok(travel>180 && travel<420,"allow a skid, then stop under load");
+  assert.ok(sim.duration<10,"braked wheels should settle well before the safety cap");
+  assert.ok(sim.marks.some(m=>m.tire && m.time>3),"preserve skid marks during braking");
+}
+
 const fullImpact=valleyPush(0).sim;
+assert.equal(fullImpact.report.surface,"soil");
 // Detached pieces keep tumbling for several seconds after the cabin stops.
 assert.ok(fullImpact.duration<4, "debris should not extend the crash replay");
 const fullPush=cabinShortening(fullImpact), latePush=cabinShortening(valleyPush(20).sim);

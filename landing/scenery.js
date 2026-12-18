@@ -5,24 +5,12 @@
   const { runway, clamp } = Landing
   const PI = Math.PI, D = PI / 180
   const random = (seed) => () => ((seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296)
-  const rand = random(172)
-  const mix = (lo, hi) => lo + (hi - lo) * rand()
-  const city = Array.from({length: 1050}, () => [mix(-1, 1), rand(), mix(.2, 1), rand()])
-  const stars = Array.from({length: 320}, () => [mix(-1, 1), rand(), mix(.25, 1)])
-  const clouds = Array.from({length: 74}, () => [mix(-1, 1), mix(.035,.21), mix(.012,.17), mix(.001,.008)])
-  const trees = Array.from({length: 770}, () => [
-    (rand() < .5 ? 1 : -1) * mix(650, 2600), mix(-500,5500), mix(11,55)
-  ]).sort((a,b) => b[1] - a[1])
-  const grass = Array.from({length: 830}, () => [
-    mix(-1800,1800), mix(-850,2450), mix(5,65), mix(1,7)
-  ])
-  const asphalt = Array.from({length: 410}, () => [mix(-73,73), mix(0,2000), mix(7,44), mix(.2,1.6)])
   function airport(canvas) {
     const main = canvas.getContext('2d', {alpha:false})
     let c=main, L, night, mesa, light, beam
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
     let paintLayout, lightBar, fieldEnv, pineLamps
-    let R, terrain, width, height, focal, reach, eye, ca, sa, cp, sp, f, sky, haze, sunX
+    let R, terrain, width, height, focal, reach, eye, ca, sa, cp, sp, f, sky, sunX
     function shape(pts, color, edge, weight = 1, pen = c) {
       pen.beginPath()
       for (let i=0; i<pts.length; i++) pen.lineTo(pts[i][0],pts[i][1])
@@ -59,42 +47,6 @@
       strip.height = Math.ceil((topEdge+12)*scale)
       const pen = strip.getContext('2d')
       pen.setTransform(scale,0,0,scale,half*scale,topEdge*scale)
-      if(mesa){
-        // Stepped sandstone buttes against the morning sky. Cache the
-        // skyline once, like the mountain panorama on the other courses.
-        const rng=random(74)
-        for(let k=0;k<3;k++){
-          const shade=['#c2a7a0','#b77e68','#8f5648'][k]
-          const shadow=['#9e94a0','#965f5b','#673f42'][k]
-          const rim=['#ffdfb5','#ffbf83','#e89459'][k]
-          let u=-half
-          const floor=-focal*(.023-.008*k)
-          pen.fillStyle=shade
-          pen.fillRect(-half,floor,2*half,12-floor)
-          while(u<half){
-            const span=focal*(.064+.24*rng()), x=u+span*.5
-            const high=focal*(.03+.098*rng())*(1-.15*k)*clamp(Math.abs(x/focal)*5,.13,1)
-            const crown=span*(.09+.23*rng())
-            const top=floor-high, end=u+span
-            const a=x-crown,b=x+crown
-            const profile=[[u,floor],[a-span*.095,top+high*.42],[a-span*.028,top+high*.39],[a,top],
-              [x,top+1.4],[b,top],[b+1,top+high*.23],[b+span*.075,top+high*.28],[b+span*.092,top+high*.55],[end,floor]]
-            shape(profile,shade,null,1,pen)
-            shape([...profile.slice(5),[x+span*.09,floor],[b-span*.026,top+high*.57]],shadow,null,1,pen)
-            shape([profile[2],profile[3],profile[4],profile[5]],null,rim,1.35,pen)
-            for(let j=1;j<=5;j++){
-              const y=top+high*(.08*j+.02*rng())
-              shape([[a-1,y],[b-1,y+.6]],null,j%2?'#fdd09845':'#53313247',1,pen)
-            }
-            for(let j=0;j<6;j++){
-              const v=u+span*(.11+.12*j)
-              shape([[v,floor],[.7*v+.3*x,top+high*(.42+.33*rng())],[v+span*.08,floor]],j%2?'#ffd7a214':'#552a3d24',null,1,pen)
-            }
-            u=end+focal*rng()*.09
-          }
-        }
-        return heading=>c.drawImage(strip,-half-heading*focal,-topEdge,strip.width/scale,strip.height/scale)
-      }
       // Fractal ridges in the distance. The closest ridge has survey mesh lines.
       const ridges = night ? [
         ['#1d2c4b','#253958',.051,.036],
@@ -185,37 +137,11 @@
         c.fillRect(-reach,-reach,reach*2,reach*2)
         return
       }
-      const sx = sunX, sy = -focal * .071
-      c.fillStyle = sky; c.fillRect(-reach,-reach,2*reach,reach+1)
-      if(mesa){
-        const sun=focal*(.18-f.yaw*D)
-        glow(sun,-.096*focal,.36*focal,'#fff2ca99','#ffdeac00')
-        circle(sun,-.096*focal,.017*focal,'#fffadc')
-        for(const [cx,cy,cw,ch] of clouds){
-          const x=(cx-f.yaw*D)*focal,y=-cy*focal,w=cw*focal
-          if(Math.abs(x)>reach+w)continue
-          const h=ch*focal*.52
-          shape([[x-w,y+h],[x-w*.2,y-h],[x+w*.25,y-1.7*h],[x+w,y-2*h],[x+w*.1,y]],'#fff7d858')
-        }
-      }else if(!night){
-        if(f.env.storm)c.globalAlpha=.45
-        glow(sx, sy, .31*focal,'#ffac5d98','#ff9b4600')
-        glow(sx, sy, .081*focal,'#ffca76e8','#ff934600')
-        if(!f.env.storm)circle(sx, sy,.015*focal,'#fff4c9')
-        c.globalAlpha=1
-      }
-      if(!mesa && !f.env.storm)for (const [xx,yy,r] of stars) {
-        const x = (xx-f.yaw*D)*focal, y = -yy*focal*.65
-        if ((!night && y > -.108*focal) || Math.abs(x) > reach) continue
-        circle(x,y,r*(night?.66:.85),night?'#b2d6fb86':'#fff5cc72')
-      }
-      if(!mesa && !f.env.storm)for (const [cx,cy,cw,ch] of clouds) {
-        const x = (cx-f.yaw*D)*focal, y = -cy*focal, w=cw*focal, h=ch*focal
-        if (x+w< -reach || x-w>reach) continue
-        const color = cy>.12?'#a49ab122':'#ffd8aa45'
-        shape([[x-w,y],[x-w*.21,y-h*.7],[x,y-h],[x+w*.34,y-h*.9],[x+w*.5,y-h*.45],[x+w,y-h*.34],[x+w*.14,y+h*.2]],color)
-        line(x-w*.3,y+h*.6,x+w*.82,y+h*.3,'#ffc79836',.7)
-      }
+      c.fillStyle=sky;c.fillRect(-reach,-reach,2*reach,reach+1)
+      c.globalAlpha=.45
+      glow(sunX,-.071*focal,.31*focal,'#ffac5d98','#ff9b4600')
+      glow(sunX,-.071*focal,.081*focal,'#ffca76e8','#ff934600')
+      c.globalAlpha=1
       mountains(f.yaw * D, f.h)
       if(f.env.grass){
         c.fillStyle=gradient(0,.32*focal,[[0,'#405163'],[.3,'#273e40'],[1,'#162a2d']])
@@ -236,20 +162,6 @@
           if(flash!==f.directStrike)
             LandingWeather.bolt(c,flash,age,x,0,.21*focal,clamp(focal*.0013,1.05,2.6),Math.sin(flash.seed)*.28)
         }
-      }
-      if(f.env.grass)return
-      if(mesa){
-        c.fillStyle=gradient(0,.32*focal,[[0,'#b57554'],[.3,'#b5835d'],[1,'#94654a']])
-        c.fillRect(-reach,0,reach*2,reach)
-        return
-      }
-      c.fillStyle = gradient(0,reach,[[0,'#4e4c5a'],[.04,'#2e3644'],[.18,'#172738'],[1,'#101928']])
-      c.fillRect(-reach,0,reach*2,reach)
-      for(const [cx,cy,l,hue] of city) {
-        const x=(cx-f.yaw*D)*focal, y=focal*(.014*cy*cy - .002)
-        if(Math.abs(x)>reach) continue
-        c.fillStyle = hue<.23?'#c1e7ff9e':hue>.6?'#ffb459bd':'#fff0bb9c'
-        c.fillRect(x,y,1.35*l,.55+l*.6)
       }
     }
     function project(x,s,h=0) {
@@ -298,112 +210,7 @@
       circle(u,v,r,type[1])
     }
     const white=['#ffce7a','#fff5d4'], blue=['#488dff','#83cffc'], green=['#3cf9ca','#9affcd'], red=['#ff5a32','#ff6548']
-    function tower(x,s) {
-      function level(w,b,h,front,side,roof,offset=0) {
-        const a=x-w/2+offset,z=s+w*.75
-        poly([[a,s,b],[a,z,b],[a,z,b+h],[a,s,b+h]],side)
-        poly([[a,s,b],[a+w,s,b],[a+w,s,b+h],[a,s,b+h]],front)
-        if(eye>b+h)poly([[a,s,b+h],[a,z,b+h],[a+w,z,b+h],[a+w,s,b+h]],roof)
-      }
-      level(22,0,78,'#202b3c','#545061','#606575')
-      level(4,0,78,'#324058','#5f5761','#494959',5)
-      level(33,75,7,'#182233','#2f3646','#6a717d')
-      level(42,82,3,'#192231','#202835','#6a717d')
-      level(37,85,11,'#606578','#e19e63','#666a73')
-      for(let j=-16;j<=17;j+=7)level(5,86,8,'#ffc576','#ff9b51','#ee9651',j)
-      level(43,96,3,'#121923','#2d374d','#8b7983')
-      level(16,99,5,'#232e44','#39465a','#39465a')
-      level(1,104,18,'#272e3a','#343643','#50525f')
-      lamp(x,s,red,1.25,122)
-    }
-    function hangar(x,s,w,h) {
-      const b=x+w, d=s+100, k=x<0?b:x
-      poly([[k,s,0],[k,d,0],[k,d,h],[k,s,h]],x<0?'#212b3a':'#5a5362')
-      poly([[x,s,0],[b,s,0],[b,s,h],[x+w*.5,s,h+11],[x,s,h]],'#283346')
-      poly([[k,s,h],[k,d,h],[x+w*.5,d,h+11],[x+w*.5,s,h+11]],'#53576a','#b6a4a983',.7)
-      rect(x-8,s-20,w+16,20,'#394252')
-      for(let i=6;i<w-12;i+=w/5) {
-        poly([[x+i,s,0],[x+i+w*.16,s,0],[x+i+w*.16,s,h*.75],[x+i,s,h*.75]],'#151f31')
-        lamp(x+i,s,white,.79,h*.86)
-      }
-    }
-    function field() {
-      if(f.env.grass)return
-      if(!mesa)for(let i=0;i<17;i++){
-        const x = 105+i*31
-        rect(x,-1600,15,6100,'#080c1810')
-        rect(-x,-1600,15,6100,'#070c1914')
-      }
-      for(const [x,s,len,w] of grass) {
-        const z = s+Math.ceil((f.s-s)/3300)*3300
-        if(z<f.s || z>f.s+2400 || Math.abs(x-f.x)>1.25*(z-f.s)+len) continue
-        rect(x,z,len,w,mesa?(x>0?'#f4c79142':'#5531374a'):x>0?'#879bb923':'#aaa6a81a')
-      }
-      for (const [x,s,h] of trees) {
-        const [u,v,k,z]=project(x,s)
-        if(z<=0 || Math.abs(u)>reach || v>reach) continue
-        const r=h*k
-        if(mesa){
-          const b=r*(.25+.35*Math.sin(s)**2)
-          shape([[u-b,v],[u-b*.94,v-b*.18],[u-b*.2,v-b*.31],[u+b*.4,v-b*.19],[u+b,v]],x%3<1?'#774b3c88':'#b96435aa')
-          continue
-        }
-        shape([[u-r*.36,v],[u-r*.2,v-r*.7],[u,v-r],[u+r*.35,v]],'#192c3a')
-      }
-      if(mesa){
-        rect(171,40,275,L-350,'#343e4e')
-        for(const s of [260,L-500]){
-          rect(R,s,158,52,'#414651')
-          rect(R,s+26,153,1.5,'#d19750')
-          for(let x=R+16;x<200;x+=32)lamp(x,s,blue)
-        }
-        for(let i=0;i<5;i++)hangar(258,1860-i*335,128,32)
-        tower(228,305)
-        return
-      }
-      rect(275,-600,340,5600,'#354053')
-      rect(205,-600,74,270,'#3d4651')
-      rect(205,-340,38,L,'#444855')
-      rect(223,-340,1.1,L,'#d19750')
-      for(const s of [350,1460,2860,4600]) {
-        rect(R-1,s,234-R,61,'#424857')
-        rect(R-1,s+30,225-R,1,'#d7a65b')
-        for(let x=110;x<=220;x+=30) { lamp(x,s,blue); lamp(x,s+61,blue) }
-      }
-      for(let s=-300;s<L;s+=88) {lamp(205,s,blue);lamp(243,s,blue)}
-      for(let i=0;i<6;i++)hangar(-670,4250-i*620,180,45-i*2)
-      for(let i=0;i<6;i++)hangar(394,4100-i*500,165,42)
-      tower(358,886)
-      hangar(396,495,128,36)
-      hangar(335,234,146,30)
-    }
-    const paint='#e5ded1', lightPaint='#fcf1de'
-    function surface() {
-      rect(-R-10,0,2*R+20,L,'#303442')
-      rect(-R,0,2*R,L,'#474956')
-      rect(-R+4,0,R*2-8,L,mesa?'#646367':'#55525a')
-      for(let x=-R+15;x<R;x+=20) rect(x,0,.32,L,'#1a1e2857')
-      for(let s=0;s<L;s+=65)rect(-R,s,R*2,.45,'#1519294d')
-      for(const [x,s,len,w] of asphalt) {
-        const z=s+Math.floor(f.s/2000)*2000
-        for (let a=z; a<Math.min(L,f.s+1800);a+=2000) if(a>=0 && a+len>=f.s)rect(x*R/75,a,w,len,'#262a372a')
-      }
-      for(const {kind,points} of paintLayout) {
-        poly(points,kind==='threshold'||kind==='number'?lightPaint:paint)
-      }
-      for(const side of [-1,1]) {
-        const k=Math.min(R/75,1)
-        for(let i=0;i<15;i++) rect(side*(7+i*.7)*k-1,500+i*29,1.6,600+i*12,'#161a2328')
-      }
-      c.fillStyle=haze; c.fillRect(-reach,0,reach*2,reach)
-      for(let s=0;s<L;s+=115) { lamp(-R-3,s,white,1.13); lamp(R+3,s,white,1.13) }
-      for(let x=3-R;x<=R;x+=12) lamp(x,0,green,1.1)
-      for(let s=L<5800?-600:-1500;s<0;s+=100) {
-        if(s<f.s) continue
-        for(let x=-8;x<=8;x+=4)lamp(x,s,white,.82,1.7)
-        if(s===-500 || s===-1000)for(let x=14;x<=56;x+=7) {lamp(x,s,white,.8,1.7);lamp(-x,s,white,.8,1.7)}
-      }
-    }
+    const paved=LandingApproaches.create({c:main,shape,circle,gradient,glow,project,projectedPolygon,poly,rect,lamp,random,white,green,blue})
     // Evergreen silhouettes with layered boughs, cut once per palette
     // and reused at perspective scale. The trunk positions, crown radii
     // and heights are the same ones tested against the airplane.
@@ -1322,7 +1129,7 @@
         canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr)
         focal=clamp(width*1.29,height*1.78,height*2.87)
         reach=Math.hypot(w*.5,h*.55)+.52*focal+4
-        mountains=night?null:buildMountains(dpr)
+        mountains=f.env.cloud?buildMountains(dpr):null
         if(night){
           if(!light)light=document.createElement('canvas').getContext('2d')
           light.canvas.width=canvas.width;light.canvas.height=canvas.height
@@ -1331,12 +1138,9 @@
           for(const [r,alpha] of [[0,1],[.16,.94],[.34,.59],[.56,.28],[.8,.067],[1,0]]){
             beam.addColorStop(r,'rgba(0,0,0,'+alpha+')')
           }
-        }else if(mesa){
-          sky=gradient(-.25*focal,0,[[0,'#224773'],[.44,'#619abd'],[.77,'#bad7d7'],[1,'#ffdfac']])
-        }else if(f.env.storm){
+            }else if(f.env.storm){
           sky=gradient(-.19*focal,0,[[0,'#0d182c'],[.43,'#384765'],[.74,'#886074'],[1,'#f19a60']])
-        }else sky=gradient(-.165*focal,0,[[0,'#0a172d'],[.30,'#273e60'],[.48,'#916a7c'],[.63,'#f79469'],[.84,'#ffb073'],[1,'#fed59a']])
-        haze=mesa?gradient(0,.063*focal,[[0,'#fad1a788'],[1,'#f8b77a00']]):gradient(0,.057*focal,[[0,'#b1948da1'],[.39,'#c07b6440'],[1,'#a5857600']])
+        }
       }
       if(night)visibility=LandingWeather.fogRange(f)
       const last=f.touches.at(-1)
@@ -1360,9 +1164,8 @@
       const roll=(-f.bank+motion*f.rollRate*.033)*D
       c.rotate(roll)
       c.translate(0,focal*Math.tan(pitch))
-      landscape()
-      if(!night)field()
       if(f.env.grass){
+        landscape()
         // Prepare the cached terrain on the ready screen. Skip hidden
         // ground while all sightlines through the deck are opaque.
         const steep=pitch< -2*D || Math.abs(roll)>5*D || Math.abs(f.yaw)>9 || height/focal>.4
@@ -1383,12 +1186,15 @@
           rainStreaks(dpr,roll,f.directStrike?LandingWeather.strikeLight(f.time-f.directStrike.time):0)
         }
       }else{
-        surface()
-        approachSlopeLights(pilotHeight+Landing.surfaceHeight(f.env,f.s))
-        windsock(Airfield.windsock(f.env,f.time,reduced.matches))
-        if(mesa && !reduced.matches)tumbleweeds()
+        paved(f,paintLayout,{eye,focal,ca,sa,cp,sp,width,height,reach,dpr,reduced:reduced.matches})
+        // The mesa hides the runway and its lights from below the rim.
+        if(!mesa || eye>0){
+          approachSlopeLights(pilotHeight+Landing.surfaceHeight(f.env,f.s))
+          windsock(Airfield.windsock(f.env,f.time,reduced.matches))
+          if(mesa && !reduced.matches)tumbleweeds()
+        }
       }
-      if (markers && !night) edgeMarkers()
+      if (markers && !night && (!mesa || eye>0)) edgeMarkers()
       c.restore()
       const shade=gradient(0,h,[[0,'#07112091'],[.25,'#07091400'],[.65,'#050d1800'],[1,'#01051082']])
       c.fillStyle=shade;c.fillRect(0,0,w,h)

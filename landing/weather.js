@@ -55,8 +55,10 @@ const LandingWeather = (() => {
   // Burst also includes lift and roll. Only draw wind-swept mist when
   // there is enough lateral flow to carry it across the flight path.
   function gust(f){
-    if(!f.env.grass || f.start==='flare')return 0
+    if(f.start==='flare')return 0
     const speed=Math.abs(f.wind.cross)/KNOT
+    if(f.env.mesa)return ease((speed-4.6)/3.2)*(.45+.55*unit(f.wind.burst/3))
+    if(!f.env.grass)return 0
     return ease((speed-5.8)/4.6)*(.34+.66*unit(f.wind.burst/7))
   }
   function approachOpacity(f){

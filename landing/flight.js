@@ -52,7 +52,7 @@
   // Practice changes the available space while keeping the entry energy
   // and a repeatable wind sequence per field. Aim is where the unflared glide intersects.
   const airports = {
-    easy:       {label:'Intro',        name:'Valley',     width:150, length:5800, aim:850, ridges:1, cross:1.71, gust:.32},
+    easy:       {label:'Intro',        name:'Valley',     width:150, length:5800, aim:850, ridges:1, lake:true, cross:1.71, gust:.32},
     medium:     {label:'Intermediate', name:'High Mesa',  width:100, length:3600, aim:750, ridges:.67, mesa:true, cross:4, gust:1.25},
     hard:       {label:'Advanced',     name:'Pine Hollow',width:28,  length:1520, aim:550, ridges:1.48, grass:true, cross:-6, gust:1.56,
       cloud:{base:96,top:139}},
@@ -694,10 +694,94 @@
     }
     return Infinity
   }
+  // All stations and elevations are runway feet. Keep the approach lights,
+  // apron and shoulders on solid ground, with room for a short touchdown.
+  const valleyShore=x=>-650+46*Math.sin(x*.009)+17*Math.sin(x*.022)-8*Math.cos(x*.043)
+  const lakeLevel=-6
+  const mesaRim=x=>-680+30*Math.sin(x*.011)+12*Math.sin(x*.033)-5*Math.cos(x*.065)
+  function mesaSide(s,side){
+    const lip=(side<0?430:630)+41*Math.sin(s*.006+side)+19*Math.sin(s*.021)-7*Math.cos(s*.053)
+    // Broad rock spurs break up the long flanks. Blend back into each
+    // corner so the front and back scarps still meet the sides cleanly.
+    const t=s+side*263
+    const spur=Math.max(0,Math.sin(t*.008)+.54*Math.cos(t*.022)+.19*Math.sin(t*.045))
+    return side*(lip+86*spur*smooth((s+615)/180)*smooth((3850-s)/230))
+  }
+  const mesaEnd=x=>3910+28*Math.cos(x*.013)+16*Math.sin(x*.026)-6*Math.cos(x*.059)
+  // Distance beyond the rim, then drop. Alternate scarps and talus shelves.
+  const mesaProfile=[[0,0],[8,4],[23,51],[45,56],[81,100],[118,107],[139,159],[197,181],[270,192]]
+  // Warp each rock layer as a pair so shelves rise and dip together.
+  // The runway, canyon floor and total depth of the cut stay fixed.
+  function mesaDrop(i,x,s){
+    const drop=mesaProfile[i][1]
+    if(i<2 || i>6)return drop
+    const layer=i>>1
+    const t=x+.31*s
+    const fold=6*Math.sin(t*.012+layer*4)+3*Math.cos(t*.036+layer)+2*Math.sin(.093*x-.044*s)
+    return drop+fold*(layer===3?.7:1)
+  }
+  let ledges
+  function mesaLedges(){
+    // Intersect the wavy ends and sides at each height. A shared corner
+    // keeps the two faces joined even when seen from below in the replay.
+    if(ledges)return ledges
+    ledges=mesaProfile.map(([cut],level)=>{
+      function corner(side,near){
+        let lo=(near?-680-cut:3910+cut)-55,hi=lo+110
+        for(let i=0;i<16;i++){
+          const s=(lo+hi)/2,x=mesaSide(s,side)+side*cut
+          if(s<(near?mesaRim(x)-cut:mesaEnd(x)+cut))lo=s
+          else hi=s
+        }
+        return [mesaSide(lo,side)+side*cut,lo]
+      }
+      const a=corner(-1,true),b=corner(1,true),c=corner(1,false),d=corner(-1,false)
+      const row=[]
+      function across(from,to,height){
+        for(let i=0;i<100;i++){
+          const x=from[0]+(to[0]-from[0])*i/100
+          const s=height(x)
+          row.push([x,s,-mesaDrop(level,x,s)])
+        }
+      }
+      function along(from,to,side){
+        for(let i=0;i<200;i++){
+          const s=from[1]+(to[1]-from[1])*i/200
+          const x=mesaSide(s,side)+side*cut
+          row.push([x,s,-mesaDrop(level,x,s)])
+        }
+      }
+      across(a,b,x=>mesaRim(x)-cut)
+      along(b,c,1)
+      across(c,d,x=>mesaEnd(x)+cut)
+      along(d,a,-1)
+      row.push(row[0])
+      return row
+    })
+    return ledges
+  }
+  function mesaHeight(s,x){
+    // The majority of solver probes are on the flat top or canyon floor.
+    if(s>=-630 && s<=3850 && x>=-360 && x<=560)return 0
+    if(s<=-1000 || s>=4230 || x<=-920 || x>=1120)return -192
+    const side=x<0?-1:1
+    const d=Math.max(mesaRim(x)-s,s-mesaEnd(x),side*(x-mesaSide(s,side)))
+    if(d<=0)return 0
+    for(let i=1;i<mesaProfile.length;i++){
+      const [b]=mesaProfile[i]
+      if(d>b)continue
+      const [a]=mesaProfile[i-1]
+      const high=mesaDrop(i-1,x,s),low=mesaDrop(i,x,s)
+      return -high-(low-high)*(d-a)/(b-a)
+    }
+    return -192
+  }
   // Standing water covers the approach end, drying out past the wreck.
   // The road texture and the braking model share this transition.
   const wetness=s=>1-smooth((s-835)/80)
   function relief(env,s,x){
+    if(env.mesa)return mesaHeight(s,x)
+    if(env.lake && s<0)return lakeLevel*smooth((valleyShore(x)+48-s)/48)
     if(env.cliff && endPanel.contains(s,x))return endPanel.height(s,x)
     if(!env.grass || s<0 || s>env.length)return 0
     // Broad swells carry shorter corrugations. The packed center lane is
@@ -868,10 +952,10 @@
     if(endPanel.contains(s,x))return 1
     return smooth(.5+(rim(s)-x)/tread)
   }
-  function heights(f,footprint) {
+  function heights(f,footprint,datum=false) {
     const drop=gear.right*Math.sin(f.bank*RAD)
     const dh={left:drop,right:-drop,nose:wheelbase*Math.sin(gearPitch(f))}
-    if(f.env.grass && (f.contact || f.h<5))for(const key of Object.keys(gear)){
+    if((f.env.grass || !datum && (f.env.mesa || f.env.lake)) && (f.contact || f.h<5))for(const key of Object.keys(gear)){
       const {s,x}=tire(f,key)
       const contact=support(f.env,s,x)
       if(footprint)footprint[key]=contact
@@ -885,7 +969,7 @@
   // Rise of the ground across a tire-sized footprint, including sideways
   // travel. The same lip is much harder on a wheel at high speed.
   function groundRise(f,key){
-    if(!f.env.grass)return 0
+    if(!f.env.grass && !f.env.lake && !f.env.mesa)return 0
     const {s,x}=tire(f,key),v=groundVelocity(f)
     const dt=.65/Math.max(10,v.s)
     return (relief(f.env,s+v.s*dt,x+v.x*dt)-relief(f.env,s-v.s*dt,x-v.x*dt))/(2*dt)
@@ -895,11 +979,13 @@
       ? wheelbase*Math.cos(gearPitch(f))*f.pitchRate*RAD
       : -gear[key]*Math.cos(f.bank*RAD)*f.rollRate*RAD
   }
-  function firstHeight(f){
-    const low=Math.min(...Object.values(heights(f)))
+  function firstHeight(f,datum=false){
+    const low=Math.min(...Object.values(heights(f,null,datum)))
     return Number.isFinite(low)?-low:0
   }
-  const clearance=f=>Math.max(0,(f.contact?f.axle:f.h)-firstHeight(f))
+  // Keep the approach instruments and glide trace referenced to runway
+  // elevation as the shoreline or canyon rim passes under the aircraft.
+  const clearance=f=>Math.max(0,(f.contact?f.axle:f.h)-firstHeight(f,true))
   // A strike buckles the outer panel beyond the lift strut. Keep its
   // inboard edge continuous. The cameras and collision tests share it.
   function wingDrop(hit,time,x,z){
@@ -920,6 +1006,35 @@
     }
   }
   const wingTip=18.04, underside=6.93
+  // Simplified Skyhawk planform in the same along/up/span axes as the
+  // contact model. Both cameras project it along the local sun direction.
+  const silhouette=[
+    [[2.5,7,-9],[2.4,7.5,-17.6],[1.5,7.5,-18],[-.85,7.5,-18],[-2.7,7,-9],
+      [-2.7,7,9],[-.85,7.5,18],[1.5,7.5,18],[2.4,7.5,17.6],[2.5,7,9]],
+    [[8.9,4,0],[7,4,-1.3],[2,4,-2],[-3,4,-1.9],[-16,4.6,-.38],
+      [-16,4.6,.38],[-3,4,1.9],[2,4,2],[7,4,1.3]],
+    [[-13,4.7,0],[-14,4.7,-5.6],[-16,4.7,-5.6],[-16,4.7,5.6],[-14,4.7,5.6]],
+    [[-13,4.7,0],[-15.5,8.9,0],[-17.1,8.9,0],[-16.2,4.7,0]]
+  ]
+  function shadow(p,env){
+    const axle=p.contact?p.axle:p.h
+    const project=airframe(p.env?p:{...p,env},axle)
+    const sx=env.mesa?.6:.8, ds=env.mesa?1.8:-5
+    const floor=relief(env,p.s+ds*axle,p.x+sx*axle)
+    if(env.mesa && floor<0)return []
+    const shade=[]
+    for(const face of silhouette){
+      const corners=[]
+      for(const vertex of face){
+        const [x,s,h]=project(...vertex)
+        const u=x+sx*(h-floor), v=s+ds*(h-floor)
+        if(Math.abs(relief(env,v,u)-floor)>.1)return []
+        corners.push([u,v,floor])
+      }
+      shade.push(corners)
+    }
+    return shade
+  }
   function bankOverCliff(f){
     if(!f.env.cliff || f.bank<=0)return false
     const [x,s]=airframe(f,f.axle)(.685,underside,wingTip)
@@ -1234,6 +1349,16 @@
   const nearSlab=(s,lip)=>s>=lip.s-7 && s<=lip.s+lip.width*lip.skew+lip.length+7
   function obstacleStrike(f,dt,previous) {
     const trees=f.env.trees, axle=f.contact?f.axle:f.h
+    // When low in the canyon, a wing or the cowling can hit the face
+    // before any tire has settled. Leave normal touchdown to the gear.
+    if(f.env.mesa && !f.contact && axle<5 && (f.s< -580 || f.s>3810 || f.x< -320 || f.x>530)){
+      const point=airframe(f,axle)
+      const rock=([x,s,h])=>h<0 && h<=mesaHeight(s,x)
+      if(rock(point(8.7,2.5,0)) || rock(point(1.8,6.9,-18)) || rock(point(1.8,6.9,18))){
+        missed(f,'Canyon impact')
+        return true
+      }
+    }
     // An unloaded wheel can still strike concrete above the runway.
     // Test the whole step in flight and on rollout, retaining the slow
     // roll allowance for wheels that can ride up without folding.
@@ -1347,6 +1472,8 @@
     f.touches.push(event)
     if(key==='nose')f.noseSink=Math.max(f.noseSink,event.sink)
   }
+  // Use a unit load for the tire friction coefficient in crash replay.
+  const autoBrake=(rollTime,load=1,grip=.34)=>grip*load*smooth((rollTime-1.5)/1.5)
   // Resolve three independent struts. Lift can unload them again.
   function rollout(f,dt,previous) {
     f.rollTime+=dt
@@ -1407,8 +1534,7 @@
     // On the Notch the mains recover braking grip from .08 in standing
     // water to .36 on dry pavement. Lateral grip stays the same.
     const water=f.env.cliff ? wetness(f.s)*smooth((f.speed/KNOT-25)/18) : 0
-    const brakeGrip=f.env.cliff ? .36-.28*water : .34
-    const braking=brakeGrip*mains*smooth((f.rollTime-1.5)/1.5)
+    const braking=autoBrake(f.rollTime,mains,f.env.cliff ? .36-.28*water : undefined)
     const brake=Math.min(braking,Math.sqrt(Math.max(0,grip*grip-scrub*scrub)))
     const slip=f.yaw*RAD-Math.atan2(lateral,Math.max(1,forward))
     const side=lift*Math.sin(bank)+.26*G*q*Math.sin(slip)
@@ -1511,10 +1637,20 @@
     }
     f.impacts.push(c)
     f.h = f.warning = f.power = 0
-    const damage=strike(f)
+    const onRock=f.env.mesa && keys.some(k=>{
+      const {x,s}=tire(f,k)
+      return mesaHeight(s,x)<0
+    })
+    const onWater=f.env.lake && keys.some(k=>{
+      const {x,s}=tire(f,k)
+      return s<=valleyShore(x)
+    })
+    const damage=onRock || onWater ? null : strike(f)
     if(damage)f.strike=damage
     const excessive=c.sink>900 || c.pitch < REST_PITCH-7
-    if (f.stalled && excessive) missed(f, 'Stall at impact')
+    if(onRock)missed(f,'Canyon impact')
+    else if(onWater)missed(f,'Lake impact')
+    else if (f.stalled && excessive) missed(f, 'Stall at impact')
     else if (f.s < 0) missed(f, 'Short of the runway')
     else if (f.s > f.env.length) missed(f, 'Beyond the runway')
     // A crash takes precedence over a simultaneous edge violation.
@@ -1614,9 +1750,11 @@
     if (f.h < runway.roundoutHeight && f.s >= 0 && f.roundout === null) f.roundout = f.time
     if (f.flareTime === null && !f.impacts.length && f.pitch > TRIM_PITCH + 1.5 && f.pull>.04 && f.idle) f.flareTime = f.time
 
-    const {lift:intactLift,drag,relief}=aero(f.speed,f.alpha,f.h,f.separated,f.env.trim)
+    const terrain=f.env.mesa || f.env.lake
+    const ground=terrain?relief(f.env,f.s,f.x):0
+    const {lift:intactLift,drag,relief:effect}=aero(f.speed,f.alpha,f.h-ground,f.separated,f.env.trim)
     const lift=damaged?intactLift*.72:intactLift
-    f.groundEffect=relief
+    f.groundEffect=effect
     const bank = f.bank * RAD
     f.power = f.idle ? 0 : Math.min(f.power,approachPower(f.s,height))
     const thrust = f.power * approachThrust
@@ -1641,16 +1779,23 @@
     const floor=firstHeight(f)
     if (f.bounces) f.bounceHeight = Math.max(f.bounceHeight, f.h-floor)
     else if (f.idle && f.vz > 0) f.balloon += f.vz * dt
-    const portion=f.h<=floor && oldH>f.h?clamp((oldH-floor)/(oldH-f.h),0,1):1
+    // A steep rock face can rise several feet in one physics step. Sweep
+    // the wheels against the new elevation before handing off to impact.
+    const ahead=terrain && f.h<5?firstHeight({...f,s:f.s+v.s*dt,x:f.x+v.x*dt}):floor
+    const closing=oldH-f.h+ahead-floor
+    const portion=f.h<=ahead && closing>0?clamp((oldH-floor)/closing,0,1):1
     f.s += v.s * dt * portion
     f.x += v.x * dt * portion
     if(obstacleStrike(f,dt,previous))return
     if(damaged && strike(f,f.h)==='Wing strike')return missed(f,'Wing strike')
-    if (f.h <= floor) {
+    if (f.h <= ahead) {
       if(overEdge(f))return
       impact(f, -(oldV + (f.vz - oldV)*portion) * 60)
-    } else if (Math.abs(f.x) > 340 || Math.abs(f.yaw) > (damaged?88:35) ||
-               f.s > f.env.length+(f.env.night?100:0) || f.time > 56) {
+    // A plane already falling below the rim should reach real rock,
+    // even after drifting beyond the usual off-course boundary.
+    } else if (f.time>56 || !(f.env.mesa && f.h<0) &&
+      (Math.abs(f.x)>(f.env.mesa?920:340) || Math.abs(f.yaw)>(damaged?88:35) ||
+      f.s>f.env.length+(f.env.night?100:f.env.mesa?650:0))) {
       missed(f, 'Approach discontinued')
     }
   }
@@ -1740,6 +1885,8 @@
         text:f.excursion.touchdown?'Line up with the center of the strip earlier and watch for sideways drift in the flare.':
           'Keep watching the centerline after touchdown. Small corrections early in the rollout leave more room to stop.'}
       const feedback = {
+        'Canyon impact':'The airplane hit the sandstone below the plateau. Keep the runway in line with the glide path and correct drift before the rim.',
+        'Lake impact':'You came down in the lake. Use the approach lights for alignment and check your glide path before reaching the shore.',
         'Over the edge':'The airplane tipped over the broken edge of the strip. Use the lights on the left to judge your distance from the cliff.',
         'Rock strike':'You hit the mountainside. Watch the left wingtip as the rock wall bends toward the strip.',
         'Tree strike':f.treeHit?.tree.s<0?'You hit a trunk before the clearing. Watch the last row of treetops on approach.':'You hit a tree trunk. Watch for drift near the edge of the strip.',
@@ -1913,7 +2060,7 @@
     }
     return {pull:curve(dy,.015,dy<0),turn:curve(dx,.05)}
   }
-  const api = { creekBed, wetness, innerLimit, fractureEdge, slabHeight, tire, noseImpact, treeProfile, indicated, kias, REST_PITCH, TRIM, CRITICAL, scenario, airports, practice, directStrike, wingDrop, daily, score, scoreLetter, surfaceHeight, firstHeight, clearance, airspeed, initial, advance, grade, demo, yoke, aero, groundEffect, path, groundVelocity, projectedStation, hardestImpact, mainSink, clamp, KNOT, runway, wheelbase, relief, wind, cliffEdge, rockLimit, rim, endLip, endRim, endPanel, panelPoint, cliffSection, slabs, slabEdge, downslope, dt: 1 / 120, report }
+  const api = { lakeLevel, autoBrake, mesaLedges, shadow, valleyShore, mesaRim, mesaSide, mesaEnd, mesaProfile, creekBed, wetness, innerLimit, fractureEdge, slabHeight, tire, noseImpact, treeProfile, indicated, kias, REST_PITCH, TRIM, CRITICAL, scenario, airports, practice, directStrike, wingDrop, daily, score, scoreLetter, surfaceHeight, firstHeight, clearance, airspeed, initial, advance, grade, demo, yoke, aero, groundEffect, path, groundVelocity, projectedStation, hardestImpact, mainSink, clamp, KNOT, runway, wheelbase, relief, wind, cliffEdge, rockLimit, rim, endLip, endRim, endPanel, panelPoint, cliffSection, slabs, slabEdge, downslope, dt: 1 / 120, report }
   if (typeof module !== 'undefined') module.exports = api
   else root.Landing = api
 })(globalThis)

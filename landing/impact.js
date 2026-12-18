@@ -508,7 +508,59 @@ function structure(net,xyz,limit,plastic,flow,yieldAt){
 function terrain(f,p){
   const elevation=Landing.surfaceHeight(f.env,p.s)
   return (x,z)=>Landing.surfaceHeight(f.env,p.s+x)-elevation-p.h+
-    (f.env.cliff?Landing.downslope(p.s+x,p.x+z):0)
+    (f.env.cliff?Landing.downslope(p.s+x,p.x+z):
+      f.env.mesa || f.env.lake?Landing.relief(f.env,p.s+x,p.x+z):0)
+}
+// The height field gives the lake's free surface. A point below it can
+// still move in all three dimensions. Apply fluid forces once per time
+// step, separately from the solid constraints on the bank.
+function lakeForces(net,p,xyz,vel,dt,bursts,load){
+  const waterline=Landing.lakeLevel-p.h
+  const wet=new Float32Array(net.vertices.length)
+  const last=new Float32Array(net.groups.length).fill(-1)
+  const floats=net.vertices.map(({owner,radius})=>{
+    const g=net.groups[owner]
+    // Displaced volume per unit mass, draft and drag. The engine is
+    // dense, while the wing boxes and tail retain more air.
+    const lift=g.tire?.22:g===net.engine?1.25:g===net.cabin?2.55:
+      g.side?4.4:g===net.boom||net.stabs.includes(g)?2.8:g.panel?2.1:.65
+    const draft=g.tire?radius*2:g===net.cabin?2.6:g.side?1:1.35
+    const drag=g.tire?.035:g.side?.095:g===net.engine?.052:.078
+    const broad=g.side||net.stabs.includes(g)
+    const bow=g===net.engine||g.panel
+    return {g,lift,draft,drag,broad,bow}
+  })
+  const inLake=(x,z)=>p.s+x<=Landing.valleyShore(p.x+z)
+  function step(time){
+    for(let i=0,k=0;i<floats.length;i++,k+=3){
+      const x=xyz[k],z=xyz[k+2],v=net.vertices[i]
+      const depth=waterline-xyz[k+1]+v.radius
+      if(depth<=0 || !inLake(x,z)){wet[i]=0;continue}
+      const {g,lift,draft,drag,broad,bow}=floats[i]
+      const fraction=sat(depth/draft)
+      const vx=vel[k],vy=vel[k+1],vz=vel[k+2]
+      const speed=Math.sqrt(vx*vx+vz*vz)
+      // The pressure on a submerged wheel can pitch the whole airplane
+      // forward through its strut. Never reverse a fast node in one step.
+      const d=dt*fraction
+      const slow=1/(1+d*(4+drag*speed))
+      vel[k]*=slow;vel[k+2]*=slow
+      const heave=broad?13+.55*Math.abs(vy):bow?10+.56*Math.abs(vy):6+.26*Math.abs(vy)
+      const planing=(bow?.044:g===net.cabin?.024:0)*speed*speed
+      vel[k+1]=(vy+d*(lift*GRAVITY+planing))/(1+d*heave)
+      const closing=Math.max(0,-vy)
+      if(speed>12 || closing>8)load(i,g,closing,speed,fraction)
+      if(wet[i]<.06 && fraction>=.06){
+        const energy=closing+.24*speed
+        if(energy>6 && time-last[g.id]>.12){
+          bursts.push({time,x,y:waterline,z,vx,vz,energy,kind:'splash',tire:!!g.tire})
+          last[g.id]=time
+        }
+      }
+      wet[i]=fraction
+    }
+  }
+  return {step,inLake}
 }
 // Four weighted corners are enough for the detached concrete. Fit a
 // rigid frame after each rock contact, so a corner can catch and turn
@@ -607,12 +659,21 @@ function simulate(net,f,p){
   const loose=new Uint8Array(N)
   // The forest before the threshold is soft ground, even at a cliff
   // airport. Beside the strip, resolve loose ground per contact instead.
-  const soil=f.impactSurface?f.impactSurface==='soil':f.env.cliff?
-    p.s<0&&p.x<=Landing.rim(p.s):
-    f.env.grass||p.s<0||p.s>f.env.length||Math.abs(p.x)>f.env.width/2
+  const paved=!f.env.grass && p.s>=0 && p.s<=f.env.length && Math.abs(p.x)<=f.env.width/2
+  const soil=f.impactSurface?f.impactSurface==='soil':f.reason==='Canyon impact'?false:f.env.cliff?
+    p.s<0&&p.x<=Landing.rim(p.s):!paved
+  const pavedTouchdown=paved && !soil && !!f.contact
   const leftEdge=f.env.cliff&&!f.impactSurface&&!soil?-f.env.width/2:-Infinity
   const trees=nearbyTrees(f,p)
   const marks=[],bursts=[],events=[],chips=[],contactTime=new Float32Array(groups.length).fill(-2)
+  const lake=f.env.lake && p.s< -480?lakeForces(net,p,xyz,vel,dt,bursts,waterLoad):null
+  const waterPressure=lake && new Float32Array(groups.length)
+  // Let the bottom rise continuously into the bank. A vertical shoreline
+  // would push a partly submerged airframe up several feet in one step.
+  const bed=lake?(x,z)=>{
+    const offshore=Landing.valleyShore(p.x+z)-(p.s+x)
+    return offshore>0?Landing.lakeLevel-p.h-.32*offshore:height(x,z)
+  }:height
   const lastTrack=new Array(N)
   let follow=new Float32Array((maxFrames+1)*3)
   let track=new Int16Array((maxFrames+1)*P)
@@ -808,7 +869,7 @@ function simulate(net,f,p){
     })
     const seam=joints.find(j=>legs?j.a===g:j.b===g)
     if(!legs)for(const link of seam.links)limit[link.index]*=profile[4]
-    pads.set(g,{g,links,seam,load:0,travel:0})
+    pads.set(g,{g,links,seam,load:0,travel:0,bend:0})
   }
   let yielding=false
   function stressPad(g,closing,aft=false){
@@ -855,6 +916,7 @@ function simulate(net,f,p){
         pad.travel=Math.max(pad.travel,Math.min(load,setback*.32))
       }
       const q=unload?load*(1-pad.soft*(1-pad.remaining)):pad.travel
+      pad.bend=q
       if(!pad.logged&&load>.08&&(pad.logged=true))events.push({time,part:g.name,kind:'bend'})
       if(pad.travel<load||spring&&!pad.relaxed)yielding=true
       const nose=g===net.gear[1]
@@ -906,6 +968,18 @@ function simulate(net,f,p){
   }
 
 
+  // Water entry loads the exposed part before its neighbors slow down.
+  // Pass the pressure into the same bending and joint solver as a strike,
+  // without forcing the displaced nodes back up to the water surface.
+  function waterLoad(i,g,down,speed,fraction){
+    const entry=Math.sqrt(fraction)
+    const drag=g.tire?.34:g.panel?.38:g.side?.23:.16
+    const load=entry*Math.hypot(.86*down,drag*speed)
+    shockAt(g.id,load)
+    waterPressure[g.id]=Math.max(waterPressure[g.id],load)
+    if(g.tire||g.side)stressPad(g,load*.72,!!g.tire)
+    if(g===net.engine||g===cabin)loadRails(g,i,.78*down*entry,speed*.65)
+  }
   function absorb(){
     yieldPads()
     yieldRails()
@@ -923,6 +997,16 @@ function simulate(net,f,p){
     for(const m of mounts){
       const {j,remote,rated}=m
       if(j.severed)continue
+      if(lake){
+        // A broadside panel catches much more water than the recessed
+        // motor. Accumulate only excess load on its actual fasteners.
+        const part=j.a.tire||j.a.panel?j.a:j.b
+        const strength=part.tire?(part===noseLeg?21:28):part.panel?23:rated*.8
+        const overload=waterPressure[part.id]/strength-1
+        if(overload>0)for(const {index:k,limit:base} of j.links){
+          if(!gone[k])fatigue[k]+=dt*10*overload**2*j.links[0].limit/base
+        }
+      }
       // Mounting feet are loaded through the legs and fasteners, not
       // automatically weakened by the peak closing speed of the cabin.
       if(j.a.tire){
@@ -1377,7 +1461,8 @@ function simulate(net,f,p){
       // on a surface the wheel has already rolled off.
       const onPanel=panel && panel.contains(p.s+X,p.x+Z) &&
         !(f.departure?.panel && vertices[i].owner===noseLeg.id && vertices[i].y<2)
-      const depth=(onPanel?panel.height(p.s+X,p.x+Z)-p.h:height(X,Z))+radius[i]-xyz[j+1]
+      const ground=onPanel?panel.height(p.s+X,p.x+Z)-p.h:bed(X,Z)
+      const depth=ground+radius[i]-xyz[j+1]
       if(depth<=0)continue
       // The broken edge cuts across the runway end. Keep the exact
       // terrain height but average the normal across its jagged ledges
@@ -1386,19 +1471,20 @@ function simulate(net,f,p){
       const cliff=corner||f.env.cliff&&p.x+Z>Landing.innerLimit
       const across=cliff&&!onPanel?p.x+Z-Landing.rim(p.s+X):-Infinity
       const lip=corner&&across>-1.5&&across<4
-      const edge=lip||across>0||cliff&&!f.departure
+      const slope=(f.env.mesa || f.env.lake) && ground< -p.h
+      const edge=lip||across>0||cliff&&!f.departure||slope
       const arm=lip?2:.2
       const nx=onPanel?(panel.height(p.s+X-.2,p.x+Z)-panel.height(p.s+X+.2,p.x+Z))/.4:
-        edge?(height(X-arm,Z)-height(X+arm,Z))/(2*arm):p.s+X>0?-f.env.slope:0
+        edge?(bed(X-arm,Z)-bed(X+arm,Z))/(2*arm):p.s+X>0?-f.env.slope:0
       const nz=onPanel?(panel.height(p.s+X,p.x+Z-.2)-panel.height(p.s+X,p.x+Z+.2))/.4:
-        edge?(height(X,Z-arm)-height(X,Z+arm))/(2*arm):0
+        edge?(bed(X,Z-arm)-bed(X,Z+arm))/(2*arm):0
       // Resolve tire compression progressively across substeps, including
       // the suspension travel left over from the last rollout sample.
       const g=groups[vertices[i].owner]
       // A sliding wreck can straddle the pavement. Only contacts on the
       // dirt shoulder or down the slope dig in and throw up dust.
       const shoulder=p.x+Z<leftEdge&&across<=0
-      const rough=across>=4||shoulder
+      const rough=across>=4||shoulder||slope && f.env.mesa
       // Loose material gives under a tire or edge of sheet metal.
       const pen=depth-(soil?sink(g):rough?(g.tire?.12:.055):0)
       if(pen<=0)continue
@@ -1407,10 +1493,14 @@ function simulate(net,f,p){
       const n2=1+nx*nx+nz*nz,len=Math.sqrt(n2)
       const closing=-(vel[j]*nx+vel[j+1]+vel[j+2]*nz)/len
       if(rough){
-        loose[i]=1
+        // Keep the impact dust on rock faces, but only cut tracks in
+        // the shallower soil on the shelves and the canyon floor.
+        if(f.env.mesa && slope && n2>1+.6*.6)loose[i]=2
+        else if(!loose[i])loose[i]=1
         if(g.rolling&&closing>9)g.rolling=false
       }
-      if(g.tire&&!g.rolling&&radius[i]>.5&&g.mounted)weightOnWheels=true
+      const wheel=g.tire&&!g.rolling&&radius[i]>.5&&g.mounted
+      if(wheel)weightOnWheels=true
       const press=g.rolling?pen-.94*Math.min(.38,pen):
         g.tire&&radius[i]>.5?pen-.84*Math.min(.16,pen):pen
       const d=press/n2
@@ -1428,12 +1518,19 @@ function simulate(net,f,p){
       const vn=(nx*x+y+nz*z)/n2,tx=x-vn*nx,ty=y-vn,tz=z-vn*nz
       const s=Math.sqrt(tx*tx+ty*ty+tz*tz)
       if(s<1e-7)continue
-      const rolling=!soil&&g.tire&&g.mounted&&!g.rolling&&radius[i]>.5&&Math.abs(sa)<.25
+      const rolling=!soil&&wheel&&Math.abs(sa)<.25
       // Packed dirt drags even on a shallow skid. Limit how hard it
       // catches a buried tire compared with the broken rock below the lip.
-      const grip=shoulder?.85+.5*sat(pen/.14):rough?.42+2.2*sat(pen/(len*.14)):
+      let grip=shoulder?.85+.5*sat(pen/.14):rough?.42+2.2*sat(pen/(len*.14)):
         rolling?.048:lip?.28:edge?.42:
         soil&&peel&&(g===noseLeg||g.panel||g===net.engine||g===net.props)?.11:mu[i]
+      if(pavedTouchdown && wheel && !rough){
+        // Keep the rollout braking ramp on loaded mains. A leg still bent
+        // after the initial rebound scrubs even without brakes (e.g. the fork).
+        const brake=g===noseLeg?0:Landing.autoBrake(f.rollTime+time)
+        const scrub=.42*pads.get(g).bend*sat((time-.45)/.55)
+        grip+=Math.max(brake,scrub)
+      }
       const friction=Math.min(1,grip*d*len/s)
       if(rough&&closing>0){
         // Include only the tangential speed lost here. A buried wing
@@ -1452,7 +1549,9 @@ function simulate(net,f,p){
       if(normal[i]<.0004)continue
       const g=groups[vertices[i].owner],energy=normal[i]/dt
       const x=xyz[j],z=xyz[j+2]
+      if(lake && lake.inLake(x,z))continue
       if(energy>1.4&&slip[i]>.025||energy>.34&&slip[i]>.15&&!g.tire)spark(i,g.tire?'tire':'spark',energy,!!loose[i])
+      if(loose[i]===2)continue
       // A loaded tire can have residual solver slip even when stationary.
       // Use actual motion down to one foot per second for the skid.
       if((x-before[j])**2+(z-before[j+2])**2<dt*dt)continue
@@ -1492,7 +1591,7 @@ function simulate(net,f,p){
     if(!omega)return
     const blade=shock[net.props.id],motor=shock[net.engine.id]
     if(prop.hit===null){
-      if(bladeDemand>.1)prop.reason='Blade strike'
+      if(bladeDemand>.1)prop.reason=lake && lake.inLake(xyz[3*spindle[0]],xyz[3*spindle[0]+2])?'Water drag':'Blade strike'
       else if(shaft.count)prop.reason='Shaft damage'
       else if(blade>10)prop.reason='Blade impact'
       else if(firewall.severed||motor>44)prop.reason='Engine damage'
@@ -1526,7 +1625,7 @@ function simulate(net,f,p){
       const X=cx+co*u+sn*(y*w-z*v)+projection*x
       const Y=cy+co*v+sn*(z*u-x*w)+projection*y
       const Z=cz+co*w+sn*(x*v-y*u)+projection*z
-      const floor=256*(height(dx+X/256,dz+Z/256)-dy)
+      const floor=lake && lake.inLake(dx+X/256,dz+Z/256)?-Infinity:256*(height(dx+X/256,dz+Z/256)-dy)
       track[k]=clamp(Math.round(X),-32767,32767)
       track[k+1]=clamp(Math.round(Math.max(floor,Y)),-32767,32767)
       track[k+2]=clamp(Math.round(Z),-32767,32767)
@@ -1543,6 +1642,10 @@ function simulate(net,f,p){
     const contact=height(x,z)+3.13*Math.sqrt(1-sin*sin)-y
     if(contact<=0&&!bladeDemand)return
     const size=sat((contact-.025)/1.14)
+    if(lake && lake.inLake(x,z)){
+      bladeDemand=Math.max(bladeDemand,size)
+      return
+    }
     if(size>bladeDemand){
       if(size>.1&&bladeDemand<=.1){
         events.push({time,part:'Propeller tip',kind:'bend'})
@@ -1576,7 +1679,7 @@ function simulate(net,f,p){
     const x=center(0)-origin[0],z=center(2)-origin[2],dy=center(1)-origin[1]
     // A crash that began on the pavement can still roll over the cliff.
     // Follow the full descent to keep the cabin in the camera frame.
-    const y=f.env.cliff||f.wreckHit||soil?dy:f.treeHit||f.rockHit||f.lightningHit?Math.max(height(x,z),dy):dy*.59
+    const y=f.env.cliff||f.env.mesa||f.wreckHit||soil?dy:f.treeHit||f.rockHit||f.lightningHit?Math.max(height(x,z),dy):dy*.59
     follow[n*3]=x;follow[n*3+1]=y;follow[n*3+2]=z
     // Signed 1/256 ft samples in the moving replay frame. Parts outside
     // ±128 ft are already culled by the camera.
@@ -1917,7 +2020,9 @@ function simulate(net,f,p){
     time=step*dt
     before.set(xyz);normal.fill(0);slip.fill(0);loose.fill(0);weightOnWheels=false
     if(falling)falling.step(dt)
-    shock.fill(0);rockLoad.fill(0);woodLoad.fill(0);previousVelocity.set(vel)
+    shock.fill(0);rockLoad.fill(0);woodLoad.fill(0)
+    if(lake){waterPressure.fill(0);lake.step(time)}
+    previousVelocity.set(vel)
     for(let i=0;i<P;i+=3){
       const x=vel[i],y=vel[i+1]-GRAVITY*dt,z=vel[i+2]
       const move=dt/(1+.0019*dt*Math.sqrt(x*x+y*y+z*z))
@@ -1957,10 +2062,11 @@ function simulate(net,f,p){
     strikeBlade()
     advanceRotor()
     dissipate()
-    if(soil)furrow()
+    if(soil && f.reason!=='Lake impact')furrow()
     if((grounded||weightOnWheels)&&!catchLoad)damp()
     if(grounded||catchLoad)buckle()
-    if(grounded||catchLoad||obstacleContact)limitEnergy()
+    // A wreck supported entirely by its wheels still needs static friction.
+    if(grounded||catchLoad||obstacleContact||lake||(pavedTouchdown&&weightOnWheels))limitEnergy()
     meter.sample(step)
     contacts()
     if(step%substeps===0){
@@ -1981,7 +2087,8 @@ function simulate(net,f,p){
     follow=follow.slice(0,(frames+1)*3)
   }
   const duration=frames/hz
-  const material=soil?'soil':hitShoulder?(hitElsewhere?'mixed':'soil'):'concrete'
+  const material=f.reason==='Lake impact'?'water':f.reason==='Canyon impact'?'rock':
+    soil?'soil':hitShoulder?(hitElsewhere?'mixed':'soil'):'concrete'
   if(panelTrack)panelTrack=panelTrack.slice(0,(frames+1)*12)
   return {hz,frames,duration,settled,P,track,follow,height,failure,marks,events,bursts,chips,panelTrack,
     report:{duration,settled,prop,panelRelease,panelStrike,surface:material,...meter.report(),nodes:N,beams:B,bytes:track.byteLength+follow.byteLength+(panelTrack?.byteLength||0),frames,groups:groups.length,contacts:Array.from(maxShock),tears:events.filter(e=>e.kind==='tear').map(e=>e.part)}}

@@ -13,6 +13,10 @@ const LandingReplay=(()=>{
   const defaultView={az:54,el:5.5}
   const legs={left:'Left main',right:'Right main',nose:'Nosewheel'}
   function initialView(e,f){
+    // A large drift can take the whole aircraft off the plateau. Watch
+    // from the valley side instead of tracking it through the rock face.
+    if(f.env.mesa && f.ended && f.reason && !e && (f.x< -320 || f.x>530))
+      return {az:f.x<0?146:34,el:14}
     // Look back from the valley at all three tires and the broken lip.
     if(f.onPanel && !f.reason)return {az:322,el:23}
     // Look back at the exposed end so the fuselage strike and falling
@@ -148,7 +152,7 @@ const LandingReplay=(()=>{
     }
     function build(transform,outline,surfaces=meshes){
       depth.fill(0)
-      for(const {points,xyz:v,indices,steps,rows,project=transform,culled} of surfaces){
+      for(const {points,xyz:v,indices,steps,rows,project=transform,culled,water} of surfaces){
         if(culled)continue
         for(let i=0;i<points.length;i+=3){
           project(points[i]/1000,points[i+1]/1000,points[i+2]/1000,v,i)
@@ -165,8 +169,7 @@ const LandingReplay=(()=>{
         const stride=steps*3
         const winding=(a,b,c)=>(v[b]-v[a])*(v[c+1]-v[a+1])-(v[c]-v[a])*(v[b+1]-v[a+1])
         function edge(a,b){
-          outline.moveTo((v[a]-W/2)/unit,(v[a+1]-H/2)/unit)
-          outline.lineTo((v[b]-W/2)/unit,(v[b+1]-H/2)/unit)
+          strokeEdge(outline,water,a,b,(v[a]-W/2)/unit,(v[a+1]-H/2)/unit,(v[b]-W/2)/unit,(v[b+1]-H/2)/unit)
         }
         for(let row=0;row<rows-1;row++)for(let j=0;j<steps;j++){
           const a=row*stride+j*3,b=row*stride+(j+1)%steps*3,c=a+stride,d=b+stride
@@ -181,6 +184,40 @@ const LandingReplay=(()=>{
     return {build,hidden}
   }
 
+  // Split the outline and ordinary wires at the same free surface.
+  // A submerged segment shows faintly through the first few feet.
+  function strokeEdge(pen,water,a,b,x,y,u,v,submerged){
+    if(water){
+      const h=water[a/3],k=water[b/3]
+      if(h<0 && k<0){
+        if(!submerged || h+k< -6)return
+        pen=submerged
+      }else if(h<0 || k<0){
+        const t=h/(h-k),X=x+t*(u-x),Y=y+t*(v-y)
+        if(submerged){
+          submerged.moveTo(h<0?x:u,h<0?y:v)
+          submerged.lineTo(X,Y)
+        }
+        if(h<0){x=X;y=Y}else{u=X;v=Y}
+      }
+    }
+    pen.moveTo(x,y);pen.lineTo(u,v)
+  }
+
+  // Build the rim in strips. The upper ring clips the runway survey grid
+  // and each lower ring is one of the physical sandstone ledges.
+  function pavedGround(env){
+    if(env.lake){
+      const shore=[]
+      for(let x=-1700;x<=1700;x+=12)shore.push([x,Landing.valleyShore(x),-6])
+      const inland=shore.map(([x,s])=>[x,s+48,0])
+      return {shore,top:inland.concat([[1700,7000,0],[-1700,7000,0]])}
+    }
+    if(!env.mesa)return null
+    const rows=Landing.mesaLedges()
+    return {top:rows[0],rows}
+  }
+
   // Orbit the aircraft in the runway frame. The camera follows translation
   // but does not bank or pitch with the plane.
   function renderer(canvas,f,points,damage=damageModel.assess(f),onCrash,defer=false) {
@@ -190,6 +227,7 @@ const LandingReplay=(()=>{
     const wreckLayer=()=>layer??=document.createElement('canvas').getContext('2d')
     const layout={
       markings:field.markings(f.env.width,f.env.length,f.env),
+      ground:pavedGround(f.env),
       lamps:f.env.cloud?field.pineLights(f.env):null
     }
     const distance=100
@@ -359,14 +397,19 @@ const LandingReplay=(()=>{
       const closeUp=lens && view.wheel!==false
       const focus=closeUp ?
         smooth((time-lens.time+wheelLead)/1.45)*(hazard?1-smooth((time-lens.time-foldHold)/.7):1):0
-      if(edge || damage){
+      // See the approach lights and rim at altitude. Ease back into the
+      // normal wheel-level perspective before the flare or a wheel zoom.
+      const high=layout.ground && !reduced?smooth((p.h-18)/90)*(1-focus):0
+      if(edge || damage || layout.ground){
         const lift=!damage || reduced?0:(f.departure?16:wide?23:strike?15:9)*ease
-        const elevation=clamp(el+(1-focus)*lift*clamp((82-el)/60,0,1)+focus*(27-home.el),1.5,82)
+        const elevation=clamp(el+((1-focus)*lift+high*23)*clamp((82-el)/60,0,1)+focus*(27-home.el),1.5,82)
         ce=Math.cos(elevation*D);se=Math.sin(elevation*D)
-        if(lens){
-          const side=key==='left'?-1:key==='right'?1:lens.side??1
+        if(lens || f.env.lake){
+          const side=key==='left'?-1:key==='right'?1:lens?.side??1
           const aimAt=90-side*(key==='nose'?34:22)
-          const yaw=az+focus*(aimAt-home.az)
+          // Look along the light piers over the water, then bring back
+          // the side view before touchdown. Manual orbit remains additive.
+          const yaw=az+focus*(aimAt-home.az)+(f.env.lake?high*(90-home.az)*.7:0)
           ca=Math.cos(yaw*D);sa=Math.sin(yaw*D)
         }
       }
@@ -383,7 +426,8 @@ const LandingReplay=(()=>{
       // zoom even if a wheel rolls far behind the camera.
       // Make room for the rising left wing before the first tumble.
       const widen=f.departure?.end?smooth(elapsed/1.03):ease
-      let scale=normal*(1-widen*(f.departure ? .52 : wide ? .23 : strike ? .07 : .02))
+      const ravine=f.env.mesa && (f.reason==='Canyon impact'||f.x< -320||f.x>530)
+      let scale=normal*(1-.38*high)*(1-widen*(f.departure ? .52 : ravine ? .43 : wide ? .23 : strike ? .07 : .02))
       let centerX=(xmin+xmax)/2*(1-ease)+ease*4*ca
       let centerY=(ymin+ymax)/2*(1-ease)+ease*(2*ce-4*sa*se)
       // Keep the attached tail in the shot when a collapsed nose lifts it.
@@ -486,8 +530,9 @@ const LandingReplay=(()=>{
       const pens=[new Path2D(),new Path2D(),new Path2D(),new Path2D()]
       // Keep the far tire legible through the wireframe during a bank.
       const hiddenTires=new Path2D()
+      const submerged=active && wreck.report.surface==='water'?new Path2D():null
       let motorPen, wheelPen
-      for(const {name,pts,gold,coords:v,culled} of active?wreck.parts:wires){
+      for(const {name,pts,gold,coords:v,culled,water} of active?wreck.parts:wires){
         if(culled)continue
         const gear=name.startsWith('gear')
         const highlight=(wheel || showHit) && name===gearName
@@ -497,12 +542,13 @@ const LandingReplay=(()=>{
           const pen=highlight ? (wheelPen??=new Path2D()) :
             name==='motor'&&!behind ? (motorPen??=new Path2D()) :
             behind && tire ? hiddenTires : pens[(gold?1:0)+(behind?0:2)]
-          pen.moveTo(v[i],v[i+1]);pen.lineTo(v[i+3],v[i+4])
+          strokeEdge(pen,water,i,i+3,v[i],v[i+1],v[i+3],v[i+4],submerged)
         }
       }
       function ink(path,color,width){
         c.strokeStyle=color;c.lineWidth=width/scale;c.stroke(path)
       }
+      if(submerged)ink(submerged,'#70bbdb38',.85)
       ink(pens[0],'#a5c4ed38',.8)
       ink(pens[1],'#ffcd626b',1)
       ink(hiddenTires,'#bbd6f595',.95)
@@ -644,12 +690,12 @@ const LandingReplay=(()=>{
     c.restore()
   }
 
-  function pavement(c,p,env,scale,project,{markings,lamps},damaged,hitTree,rockHit,time,reduced,eyeHeight,brushed,wreckLayer) {
+  function pavement(c,p,env,scale,project,{markings,lamps,ground},damaged,hitTree,rockHit,time,reduced,eyeHeight,brushed,wreckLayer) {
     const elevation=Landing.surfaceHeight(env,p.s)
     const local=([x,s,h])=>project(s-p.s,Landing.surfaceHeight(env,s)-elevation-p.h+h,x-p.x)
     const flat=(x,z)=>project(x,Landing.surfaceHeight(env,p.s+x)-elevation-p.h,z)
     function point(x,z){
-      const drop=env.cliff?Landing.downslope(p.s+x,p.x+z):0
+      const drop=env.cliff?Landing.downslope(p.s+x,p.x+z):ground?Landing.relief(env,p.s+x,p.x+z):0
       return project(x,Landing.surfaceHeight(env,p.s+x)-elevation-p.h+drop,z)
     }
     // Clip before dividing by depth. Runway corners often pass behind
@@ -829,9 +875,110 @@ const LandingReplay=(()=>{
       c.lineWidth=1/scale;c.stroke()
     }
 
+    // Show just the floodlit edges, open water and sandstone faces against
+    // the dark replay background. Use the same elevation reference as impact.
+    if(ground){
+      shelf=ground.top.map(local)
+      if(ground.shore && p.s<160){
+        const edge=ground.shore.map(local)
+        path(edge.concat([local([1700,-4800,-6]),local([-1700,-4800,-6])]),true)
+        c.fillStyle='#304f7070';c.fill()
+        path(edge.concat(shelf.slice(0,edge.length).reverse()),true)
+        c.fillStyle='#6964635a';c.fill()
+        path(edge,false)
+        c.strokeStyle='#90c0e186';c.lineWidth=1/scale;c.stroke()
+        // Short, broken glints stay anchored to the lake as the view turns.
+        c.beginPath()
+        for(let s=Math.round((p.s-400)/7)*7;s<p.s+650 && s< -578;s+=7){
+          for(let x=-530;x<530;x+=51){
+            const a=x+24*Math.sin(.25*s+x),b=s+2*Math.sin(.45*x+s)
+            if(b>Landing.valleyShore(a)-12)continue
+            const [u,v,d]=local([a,b,-6])
+            if(d<.25 || Math.abs(u)>d*80 || Math.abs(v)>d*60)continue
+            const [U,V,D]=local([a+5+4*Math.sin(a),b,-6])
+            if(D>.2){c.moveTo(u/d,v/d);c.lineTo(U/D,V/D)}
+          }
+        }
+        c.strokeStyle='#7da1c553';c.lineWidth=.78/scale;c.stroke()
+        // Nearby wavelets give the moving wreck a fixed water reference.
+        if(p.s< -480 && p.h<50){
+          c.beginPath()
+          const station=Math.floor(p.s/2)*2,offset=Math.floor(p.x/6)*6
+          for(let s=station-52;s<station+52;s+=2)for(let x=offset-54;x<offset+54;x+=6){
+            const n=Math.sin(x*16.82+s*29.3)
+            const a=x+2.8*n,b=s+Math.sin(.25*s+34*x)
+            if(b>=Landing.valleyShore(a))continue
+            const [u,v,d]=local([a,b,Landing.lakeLevel])
+            if(d<=.2 || Math.abs(u)>d*48 || Math.abs(v)>d*35)continue
+            c.moveTo(u/d,v/d);c.lineTo((u+.7+.48*n)/d,(v+.04*n)/d)
+          }
+          c.globalAlpha=smooth((50-p.h)/35)
+          c.strokeStyle='#8ec1db3c';c.lineWidth=.82/scale;c.stroke()
+          c.globalAlpha=1
+        }
+      }
+      if(ground.rows){
+        const rows=ground.rows
+        const shade=['#504552','#302733','#584e51','#37313e','#5e4f4f','#3a303e','#53494e','#32323c']
+        const floor=rows.at(-1)[0][2]
+        // Carry the survey grid down to the basin floor. Draw the slopes
+        // over it, including where the camera follows a detached wreck.
+        if(eyeHeight>floor && (p.h< -60 || p.s< -670 || p.x< -270 || p.x>470)){
+          const patch=(x,s)=>local([p.x+x,p.s+s,floor])
+          path([patch(-1600,-1600),patch(1600,-1600),patch(1600,1600),patch(-1600,1600)],true)
+          c.fillStyle='#674d464b';c.fill()
+          c.strokeStyle='#c9a28e38';c.lineWidth=.8/scale
+          for(let i=-20;i<=20;i++){
+            const x=i*16-p.x%16,s=i*16-p.s%16
+            path([patch(x,-400),patch(x,400)],false);c.stroke()
+            path([patch(-400,s),patch(400,s)],false);c.stroke()
+          }
+        }
+        // Test both halves of each folded face, including the lower
+        // shelves when the top edge has already passed out of view.
+        const faces=[]
+        const {a,d,e,f}=c.getTransform()
+        const left=(-e-2)/a,right=(c.canvas.width-e+2)/a,top=(-f-2)/d,bottom=(c.canvas.height-f+2)/d
+        const outside=([x,y,z])=>(z<.1?1:0)|(z>13?2:0)|(x<left*z?4:0)|(x>right*z?8:0)|
+          (y<top*z?16:0)|(y>bottom*z?32:0)
+        const facing=(a,b,c)=>a[0]*(b[1]*c[2]-c[1]*b[2])+a[1]*(b[2]*c[0]-c[2]*b[0])+a[2]*(b[0]*c[1]-c[0]*b[1])>0
+        let upper=shelf,clip=upper.map(outside)
+        for(let k=1;k<rows.length;k++){
+          const lower=rows[k].map(local),next=lower.map(outside)
+          for(let i=1;i<upper.length;i++){
+            if(clip[i-1]&clip[i]&next[i-1]&next[i])continue
+            const v=upper[i-1],w=upper[i],b=lower[i],u=lower[i-1]
+            if(!facing(v,w,u)&&!facing(b,u,w))continue
+            const depth=(v[2]+w[2]+b[2]+u[2])*.25
+            const dx=rows[k][i][0]-rows[k][i-1][0],ds=rows[k][i][1]-rows[k][i-1][1]
+            const light=(.33*dx-.68*ds)/Math.hypot(dx,ds)+.13*Math.sin(i*13)
+            faces.push({points:[v,w,b,u],k,depth,light,i})
+          }
+          upper=lower;clip=next
+        }
+        c.lineWidth=.75/scale
+        for(const {points,k,depth,light,i} of faces.sort((a,b)=>b.depth-a.depth)){
+          c.globalAlpha=smooth((13-depth)/6)
+          path(points,true)
+          c.fillStyle=c.strokeStyle=shade[k-1];c.fill();c.stroke()
+          c.fillStyle=light<0?'#0c0f1f67':light<.44?'#13132730':'#e8aa7d21';c.fill()
+          c.strokeStyle='#d6b0a044';c.stroke()
+          if(k%2===0 && k<8){
+            const [a,b,d,e]=points
+            const at=(v,w,t)=>v.map((n,j)=>n+(w[j]-n)*t)
+            const t=.12+.06*k+.09*Math.sin(i*.3+k)
+            path([at(a,e,t),at(b,d,t),at(b,d,t+.09),at(a,e,t+.15)],true)
+            c.fillStyle='#130d183f';c.fill()
+            path([a,b,at(b,d,.055),at(a,e,.08)],true)
+            c.fillStyle='#db99692c';c.fill()
+          }
+        }
+        c.globalAlpha=1
+      }
+    }
     // The surface masks the hidden rock and clips every pavement mark.
-    if(!env.cliff || eyeHeight>0){
-      if(env.cliff){
+    if(!shelf || eyeHeight>0){
+      if(shelf){
         c.save()
         path(shelf,true)
         c.clip()
@@ -843,6 +990,7 @@ const LandingReplay=(()=>{
         c.restore()
       }
       drawTop()
+      if(ground)c.restore()
     }
     function drawTop(){
       function seam(x,z,x2,z2){
@@ -857,6 +1005,20 @@ const LandingReplay=(()=>{
       const half=env.width/2, center=-p.x
       // A warm tint marks the transition to dirt under the skid tracks.
       if(env.cliff)strip(near,center-half-120,far-near,120,'#b0875c24')
+      if(ground){
+        const ramp='#6b7f962b'
+        strip(near+(env.mesa?40:-365),center+(env.mesa?171:275),env.length-360,env.mesa?275:340,ramp)
+        if(env.lake){
+          strip(near+40,center-720,4560,260,ramp)
+          strip(near-340,center+205,env.length,38,ramp)
+        }
+        for(const {s,w,side} of LandingPavement.exits(env.mesa)){
+          const end=side<0?-460:env.mesa?194:286,x=side*half
+          strip(near+s,center+x,w,end-x,ramp)
+          c.strokeStyle='#edb66e73';c.lineWidth=1/scale
+          seam(near+s+w/2,center+x,near+s+w/2,center+end)
+        }
+      }
       if(env.cloud){
         // The creek marks the gap gust on short final. Match the banks
         // in the pilot view, fading with distance like the replay grid.
@@ -886,6 +1048,58 @@ const LandingReplay=(()=>{
         c.fillStyle=colors[kind]
         c.fill()
       }
+    }
+    if(ground){
+      // Match the cockpit shadow and keep it underneath the aircraft wires.
+      if(!damaged){
+        const shade=Landing.shadow(p,env)
+        c.fillStyle=env.lake && p.s<0?'#050c1825':'#0208127d'
+        for(const loop of shade){path(loop.map(local),true);c.fill()}
+      }
+      const trace=(vertices,color,width=1)=>{
+        path(vertices.map(local),false);c.lineWidth=width/scale;c.strokeStyle=color;c.stroke()
+      }
+      function bulb(x,s,h,color,r=1.18){
+        const [u,v,d]=local([x,s,h])
+        if(d<=.32)return
+        c.beginPath();c.arc(u/d,v/d,Math.max(.65,r/Math.sqrt(d))/scale,0,2*Math.PI)
+        c.fillStyle=color;c.fill()
+      }
+      if(eyeHeight>0){
+        const exits=LandingPavement.exits(env.mesa)
+        for(const side of [-1,1])for(let s=0;s<env.length;s+=115){
+          if(Math.abs(s-p.s)>650 || exits.some(t=>side===t.side && s>=t.s && s<=t.s+t.w))continue
+          bulb(side*(env.width/2+3),s,.55,'#e6e9d6b8')
+        }
+        for(let x=3-env.width/2;x<=env.width/2;x+=12)bulb(x,0,.55,'#80e9bc')
+      }
+      for(let s=env.lake?-1500:-600;s<0;s+=100){
+        if(Math.abs(s-p.s)>800 || eyeHeight<0)continue
+        const water=env.lake && s<Landing.valleyShore(0), bar=s===-500||s===-1000
+        if(water){
+          const w=bar?58:10
+          trace([[-w,s,0],[w,s,0]],'#a2b6cdac',1.75)
+          for(const x of bar?[-50,-32,-14,0,14,32,50]:[-6,6])
+            trace([[x,s,-6],[x,s,0]],'#acc7e295',1.4)
+        }
+        for(let x=-8;x<=8;x+=4){
+          bulb(x,s,1.7,'#ffdd96',2)
+          if(water)trace([[x,s-6,-6],[x,s+1,-6]],'#ffda8f80',1.45)
+        }
+        if(bar)for(const side of [-1,1])for(let x=14;x<=56;x+=7)bulb(x*side,s,1.7,'#ffdd96',1.9)
+      }
+      if(eyeHeight>0)for(const {x,s,r,faces,lights} of field.pavedAirport(env)){
+        const [u,,d]=local([x,s,0])
+        if(d<.5 || Math.abs(u)>d*60+r || d>12)continue
+        c.globalAlpha=.68*smooth((12-d)/6)
+        c.lineWidth=.7/scale;c.strokeStyle='#92accb8c';c.fillStyle='#162437ac'
+        for(const face of faces){
+          if(face.detail)continue
+          path(face.points.map(local),true);c.closePath();c.fill();c.stroke()
+        }
+        for(const light of lights)bulb(light.x,light.s,light.h,light.color,2)
+      }
+      c.globalAlpha=1
     }
     // Both hazards are anchored to runway elevation. Broken slabs already
     // include their own offsets, so applying downslope again would bury them.
@@ -1189,6 +1403,7 @@ const LandingReplay=(()=>{
         // Don't stretch the shadow of a dangling wheel down the cliff.
         const s=p.s+ahead*cy-z*sy, x=p.x+ahead*sy+z*cy
         if(nearEnd && x>Landing.rim(s) && !Landing.endPanel.contains(s,x))continue
+        if(env.mesa && Landing.relief(env,s,x)<0)continue
         const ring=[]
         for(let k=0;k<24;k++){
           const a=k*Math.PI/12
@@ -1242,7 +1457,10 @@ const LandingReplay=(()=>{
     const hazard=f.fracture||f.wreckHit
     const view={...home,wheel:true}
     const strikeName=f.wreckHit?'Wreck strike':'Slab strike'
-    const focus=edge?.time ?? hazard?.time ?? f.lightningHit?.time ?? (f.treeHit||f.rockHit||f.departure?f.time:f.impacts[0]?.time??end)
+    // A canyon wall can catch the airframe before any wheel touches.
+    // Anchor to recorded contact, never the estimated end of the wreck.
+    const focus=edge?.time ?? hazard?.time ?? f.lightningHit?.time ??
+      (f.treeHit||f.rockHit||f.departure ? f.time : f.impacts[0]?.time ?? damage?.time ?? f.time)
     const leadIn=Math.max(start,focus-3.5)
     let time=(edge||hazard) && reduced?focus:leadIn
     let playing=false,previous,frame,previousStats

@@ -107,8 +107,17 @@ const Airfield = (() => {
 
     // Parked across the apron, nose toward the strip. Longitudinal
     // distance is measured aft from the main gear, span toward the pilot.
-    const at=([a,b,h])=>[72+.94*a+.34*b,742+.34*a-.94*b,h]
+    taildragger(add,([a,b,h])=>[72+.94*a+.34*b,742+.34*a-.94*b,h])
+    camp={faces,lights}
+    return camp
+  }
+
+  // Use a common airframe for the parked bush planes, with a separate
+  // livery and orientation for each stand.
+  function taildragger(add,at,accent){
     const plane=(color,...points)=>add(color,...points.map(at))
+    const paint=accent?'#efdfc5':'#edaa39'
+    const stripe=accent||'#312b2b'
     const wheel=(a,b,r)=>{
       const rim=radius=>Array.from({length:10},(_,i)=>[a+radius*Math.cos(i*.2*Math.PI),b,r+radius*Math.sin(i*.2*Math.PI)])
       plane('#0a111a',...rim(r))
@@ -117,13 +126,13 @@ const Airfield = (() => {
     plane('#07121f77',[-5,-2,0],[-4,-16,0],[1,-16,0],[2,-2,0],[17,0,0],[2,2,0],[1,16,0],[-4,16,0])
     wheel(0,-3,1.4)
     wheel(16,0,.55)
-    plane('#c27c27',[14,-5,2],[18,-5,2],[18,5,2],[14,5,2])
-    plane('#e7a031',[12,0,2],[15,0,6.5],[17,0,6.8],[18,0,5.6],[18,0,2])
+    plane(accent||'#c27c27',[14,-5,2],[18,-5,2],[18,5,2],[14,5,2])
+    plane(accent||'#e7a031',[12,0,2],[15,0,6.5],[17,0,6.8],[18,0,5.6],[18,0,2])
     plane('#302623',[14,0,4.9],[14.5,0,5.6],[18,0,5.6],[18,0,4.9])
-    plane('#805126',[-5,1.4,4],[3,1.4,2.8],[17,0,1.25],[17,0,2.8],[0,1.4,5.6],[-5,1.4,5.6])
-    plane('#edaa39',[-5,1.4,4.9],[-5,1.4,6.7],[-2,1.4,6.3],[0,1.4,8.3],[4,1.4,7.8],
+    plane(accent?'#876759':'#805126',[-5,1.4,4],[3,1.4,2.8],[17,0,1.25],[17,0,2.8],[0,1.4,5.6],[-5,1.4,5.6])
+    plane(paint,[-5,1.4,4.9],[-5,1.4,6.7],[-2,1.4,6.3],[0,1.4,8.3],[4,1.4,7.8],
       [6,1.4,5.2],[17,0,2.8],[17,0,1.9],[1,1.4,3.6])
-    plane('#312b2b',[-5,1.4,5.6],[4,1.4,4.7],[2,1.4,4.35],[14,0,2.5],[0,1.4,4.2],[1,1.4,4.65])
+    plane(stripe,[-5,1.4,5.6],[4,1.4,4.7],[2,1.4,4.35],[14,0,2.5],[0,1.4,4.2],[1,1.4,4.65])
     plane('#112737',[-2,1.4,6.2],[0,1.4,8],[3.6,1.4,7.6],[5.3,1.4,5.7])
     plane('#a57331',[1,1.4,6],[1,1.4,8],[1.4,1.4,8],[1.4,1.4,6])
     plane('#20252b',[-5,1.4,4],[-5,-1.4,4],[-5,-1.4,6.7],[-5,1.4,6.7])
@@ -136,13 +145,312 @@ const Airfield = (() => {
     }
     wheel(0,3,1.4)
     for(const b of [-18,18]){
-      plane('#ffc157',[-1,0,8.4],[4,0,8],[4,b,8.6],[-1,b,9])
-      plane('#a56521',[-1,0,8.4],[-1,b,9],[-1,b,8.4],[-1,0,7.8])
-      plane('#e49426',[-1,b,9],[4,b,8.6],[4,b,8],[-1,b,8.4])
+      plane(accent||'#ffc157',[-1,0,8.4],[4,0,8],[4,b,8.6],[-1,b,9])
+      plane(accent?'#a89585':'#a56521',[-1,0,8.4],[-1,b,9],[-1,b,8.4],[-1,0,7.8])
+      plane(accent?'#bdafa3':'#e49426',[-1,b,9],[4,b,8.6],[4,b,8],[-1,b,8.4])
     }
-    camp={faces,lights}
-    return camp
   }
+
+  // Paved field scenery, grouped by footprint so a whole building and
+  // its fixtures can be culled together. Bake the two layouts only once.
+  const aprons=[]
+  function pavedAirport(env){
+    if(env.grass)return []
+    const mesa=!!env.mesa, index=Number(mesa)
+    if(aprons[index])return aprons[index]
+    const groups=[]
+    let group
+    const place=(x,s,r)=>{
+      group={x,s,r,faces:[],lights:[]}
+      groups.push(group)
+    }
+    const add=(color,...points)=>group.faces.push({color,points})
+    const trim=(color,...points)=>group.faces.push({color,points,detail:true})
+    const lamp=(x,s,h,r,color,beacon=false)=>group.lights.push({x,s,h,r,color,beacon})
+    const wall=(color,x,s,w,h,b=0,draw=add)=>draw(color,[x,s,b],[x+w,s,b],[x+w,s,h+b],[x,s,h+b])
+    const side=(color,x,s,d,h,b=0,draw=add)=>draw(color,[x,s,b],[x,s+d,b],[x,s+d,h+b],[x,s,h+b])
+    const roof=(color,x,s,w,d,h)=>add(color,[x,s,h],[x+w,s,h],[x+w,s+d,h],[x,s+d,h])
+    const shadow=(x,s,w,d,h)=>{
+      const j=mesa?-h*.52:h*.77, k=mesa?h*.75:h*1.8
+      add(mesa?'#452d3866':'#0c142872',[x,s+d,0],[x+w,s+d,0],
+        j<0?[x+w,s,0]:[x+w+j,s+d-k,0],[x+w+j,s-k,0],[x+j,s-k,0],
+        j<0?[x+j,s+d-k,0]:[x,s,0])
+    }
+    // Octagonal tower sections, back panels first. The strip-facing
+    // quarter of the cab reflects the amber horizon across the water.
+    function tier(x,s,b,r,h,R,colors,frame){
+      const ring=(radius,height)=>Array.from({length:8},(_,i)=>{
+        const a=(i-.5)*Math.PI/4
+        return [x+Math.sin(a)*radius,s-Math.cos(a)*radius,height]
+      })
+      const base=ring(r,b), lid=ring(R,b+h)
+      for(const i of [3,4,5,2,6,1,7,0]){
+        if(i===6)add(colors[4]||colors[2],...lid)
+        const j=(i+1)%8
+        add(colors[i===0?0:i===7?1:i===6?2:3],base[i],base[j],lid[j],lid[i])
+        if(frame && (i<2 || i>=6)){
+          const inset=(ring,t)=>ring[i].map((v,k)=>v+t*(ring[j][k]-v))
+          for(const t of [0,.5])add(frame,inset(base,t),inset(lid,t),inset(lid,t+.06),inset(base,t+.06))
+        }
+      }
+    }
+    function controlTower(x,s){
+      place(x,s,48)
+      shadow(x-13,s-14,26,28,102)
+      const steel=['#1a2336','#30334a','#665263','#2b2d40','#7e6570']
+      tier(x,s,0,19,14,16,steel)
+      tier(x,s,14,14,70,11,['#25334a','#3f425a','#a47465','#232d45'])
+      wall('#111c30',x-3.8,s-13,7.6,70,14)
+      for(let h=21;h<82;h+=9)wall('#edab69',x-2,s-13,4,2,h)
+      // Flared equipment level and projecting catwalk.
+      tier(x,s,84,11,6,22,steel)
+      tier(x,s,90,22,8,22,['#465268','#76606a','#e7a66d','#464760'])
+      tier(x,s,98,25,3,25,steel)
+      tier(x,s,101,19,13,24,['#f6b769','#ffde95','#ffb062','#a57361'],'#262b3b')
+      tier(x,s,114,26,3,26,steel)
+      tier(x,s,117,23,4,10,['#55586b','#826574','#c0856c','#454d61'])
+      for(const dx of [-15,15]){
+        wall('#252837',x+dx,s,.95,13,118)
+        lamp(x+dx+.45,s,131,.5,'#ff4438')
+      }
+      wall('#252c42',x-3,s,6,6,121)
+      wall('#ffe3b2',x-2.3,s,4.6,3,127)
+      wall('#1d2534',x-3,s,6,1,130)
+      lamp(x,s,128.5,1.85,'#fffcec',true)
+    }
+    // Lakeside passenger hall with a folded canopy and lit timber soffit.
+    function terminal(x,s){
+      const w=154, d=318
+      place(x+w*.5,s+d*.5,200)
+      shadow(x,s,w,d,41)
+      wall('#435064',x,s+d,w,36)
+      side('#394459',x+w,s,d,36)
+      add('#ff972d21',[x-56,s-8,0],[x-5,s,0],[x-5,s+d,0],[x-50,s+d+7,0])
+      roof('#37475e',x,s,w,d,36)
+      side('#202d42',x,s,d,36)
+      wall('#1c2a3e',x,s,w,36)
+      for(const facing of [true,false]){
+        const pane=(color,a,y,l,h,draw=add)=>facing?
+          wall(color,x+a,s,l,h,y,draw):side(color,x,s+a,l,h,y,draw)
+        const span=facing?w:d
+        pane('#131e2f',0,0,span,4)
+        pane('#42435b',0,16,span,4)
+        for(let i=0;i<span-10;i+=11){
+          const high=['#f7ab67','#bb7355','#ffc26b','#ffdb95','#f9ae67','#6d5660'][i/11%6]
+          pane(high,i+1.4,21,9.6,12)
+          pane('#4232468c',i+1.4,21,9.6,4,trim)
+          pane(i%3?'#c47a50':'#485168',i+1.4,3,9.6,11,trim)
+        }
+        pane('#101b30',0,26,span,1.2,trim)
+        for(let i=0;i<span-12;i+=44)pane('#2f384c',i,0,2,36,trim)
+      }
+      for(let a=d-106;a>=0;a-=106){
+        const v=s+a
+        add('#57607b',[x-13,v,40],[x+w,v,40],[x+w,v+53,35],[x-13,v+53,35])
+        add('#be8270',[x-13,v+53,35],[x+w,v+53,35],[x+w,v+106,40],[x-13,v+106,40])
+        add('#121b30',[x-13,v,40],[x-13,v+53,35],[x-13,v+106,40],[x-13,v+106,37],[x-13,v+53,32],[x-13,v,37])
+        side('#ffbe74',x-12,v+3,12,1.1,36)
+        lamp(x-12,v+8,36,.65,'#ffc57d')
+      }
+      wall('#17223a',x-13,s,w+16,4,36)
+      roof('#373449',x-12,s-15,w+15,15,16)
+      wall('#161c2f',x-12,s-15,w+15,2.8,14)
+      wall('#f38742',x-12,s-15,w+15,.8,16)
+      for(let a=0;a<w;a+=36){
+        trim('#ffa4522c',[x+a-9,s-15,0],[x+a+9,s-15,0],[x+a+16,s-40,0],[x+a-16,s-40,0])
+        wall('#253044',x+a,s-14,2,14)
+        lamp(x+a,s-14,14,.74,'#ffbc62')
+      }
+    }
+    // The desert field stores water in a ribbed steel tank. Its open
+    // trestle shows sky between the legs on the last part of the approach.
+    function tank(x,s){
+      place(x,s,32)
+      const iron=['#734b40','#563e3e','#44363c','#9c6148']
+      shadow(x-10,s-9,20,18,87)
+      for(const v of [s+8,s-8]){
+        for(const k of [-1,1]){
+          const a=x+k*11
+          add(iron[1],[a-1,v,0],[a+1,v,0],[a-k*3+1,v,51],[a-k*3-1,v,51])
+          for(const h of [2,26]){
+            const z=a-k*h*.058
+            add(iron[0],[z,v,h],[z,v,h+1],[2*x-z+k,v,h+23],[2*x-z+k,v,h+22])
+          }
+        }
+        wall(iron[0],x-10,v,20,1.2,25)
+      }
+      for(const k of [-1,1])
+        add(iron[2],[x-11,s+k*8,1],[x-11,s+k*8,3],[x-8,s-k*8,49],[x-8,s-k*8,47])
+      tier(x,s,42,4,8,14,iron)
+      tier(x,s,50,17,2,17,iron)
+      const paint=['#eed5a3','#c69571','#a37c67','#e9bc89']
+      tier(x,s,52,15,23,15,paint)
+      tier(x,s,58,15.1,7,15.1,['#468581','#355b5e','#343f48','#528784'])
+      tier(x,s,75,16,5,2,['#ae4c2d','#853728','#692f28','#c16b43'])
+      wall('#643c30',x-1.5,s,3,3,80)
+      wall('#372c2c',x+7,s-14,1,74,2)
+      wall('#372c2c',x+10,s-14,1,74,2)
+      for(let h=3;h<=75;h+=3)wall('#52342e',x+7,s-14,4,.44,h,trim)
+    }
+
+    function hangar(x,s,w,d,h,open,paint){
+      const a=x-w/2, b=x+w/2, k=x>0?a:b, e=x>0?-1:1
+      const peak=h+.115*w
+      place(x,s+d*.5,Math.hypot(w,d)*.5+12)
+      shadow(a,s,w,d,peak)
+      const wallColor=mesa?'#dda77b':'#3d4a61', shade=mesa?'#926450':'#273349'
+      const dark=mesa?'#463130':'#132038', edge=mesa?'#f5c996':'#a08581'
+      side(shade,2*x-k,s,d,h)
+      add(shade,[a,s+d,0],[b,s+d,0],[b,s+d,h],[x,s+d,peak],[a,s+d,h])
+      side(shade,k,s,d,h)
+      side(dark,k,s,d,2)
+      side(paint,k,s,d,3,h-7)
+      for(let t=9;t<d-9;t+=18)side(mesa?'#573638':'#f6aa64',k,s+t,11,4,h*.45)
+      add(wallColor,[a,s,0],[b,s,0],[b,s,h],[x,s,peak],[a,s,h])
+      const gate=w*.84, top=h-3
+      wall(dark,x-gate/2,s,gate,top)
+      if(open){
+        wall(mesa?'#221d25':'#090f1b',x-gate*.43,s,gate*.86,top-2)
+        wall(mesa?'#71473d':'#454456',x-gate*.39,s,gate*.78,2)
+        add(shade,[x-gate*.39,s,0],[x-gate*.32,s,h*.1],[x-gate*.32,s,h*.73],[x-gate*.39,s,top])
+        for(let t=-.3;t<.33;t+=.15)wall(mesa?'#99745c':'#ffce89',x+t*gate,s,.09*gate,2,h*.51)
+        // Oblique evening light catches the tail of a plane in the bay.
+        const wing=mesa?'#b46237':'#6b7686'
+        trim(wing,[x-21,s,5],[x+4,s,4],[x+9,s,8],[x+12,s,8],[x+12,s,3],[x-17,s,3])
+        trim(wing,[x-17,s,7],[x-15,s,8],[x-5,s,8],[x-2,s,5],[x-18,s,5])
+        wall('#1e2331',x-15,s,7,1.9,5.5,trim)
+        wall(wing,x-18,s,29,1.1,4,trim)
+      }
+      // The western maintenance bay has a three-panel sliding door
+      // drawn partway across and a broad safety stripe along the sill.
+      const service=x<0 && open
+      for(const sign of [-1,1]){
+        const width=gate*(service&&sign<0?.46:open?.15:.49), off=x+(sign>0?gate/2-width:-gate/2)
+        wall(shade,off,s,width,top-1)
+        if(service){
+          wall('#86543b',off,s,width,6,5)
+          wall('#f6bf7d',off,s,width,1.5,11)
+        }else wall(paint,off,s,width,3,h-7)
+        for(let u=2;u<width;u+=6)wall(dark,off+u,s,.65,top-1,0,trim)
+        if(!mesa)lamp(x+sign*gate*.49,s-1,top,.66,'#ffad56')
+      }
+      wall(paint,a,s,(w-gate)/2,h)
+      wall(paint,x+gate/2,s,(w-gate)/2,h)
+      wall(dark,x-4,s,8,4,h)
+      add(paint,[k+e*3,s-3,h],[x,s-3,peak],[x,s+d+3,peak],[k+e*3,s+d+3,h])
+      add(shade,[x,s-3,peak],[2*x-k-e*3,s-3,h],[2*x-k-e*3,s+d+3,h],[x,s+d+3,peak])
+      side(dark,k+e*3,s-3,d+6,1.2,h-1.2)
+      for(let t=3;t<d;t+=11)trim(dark+'99',[k+e*3,s+t,h],[x,s+t,peak],[x,s+t+1,peak],[k+e*3,s+t+1,h])
+      add(edge,[a-3,s-3,h],[x,s-3,peak],[b+3,s-3,h],[b+3,s-3,h-1.2],[x,s-3,peak-1.2],[a-3,s-3,h-1.2])
+    }
+
+    // Riveted barrel roofs break up the gabled hangars. Each strip
+    // catches a little more sky as the arc turns toward the crown.
+    function barrelHangar(x,s,w,d){
+      place(x,s+d*.5,Math.hypot(w,d)*.5+6)
+      shadow(x-w/2,s,w,d,w*.36)
+      const colors=mesa?['#865443','#985f4c','#c98b66','#efbb7e','#ffdda7']:
+        ['#2d3752','#43496a','#5e627d','#806c82','#cf8977']
+      const arch=t=>Array.from({length:11},(_,i)=>{
+        const angle=i*Math.PI/10
+        return [x+w*.5*Math.cos(angle),t,w*.35*Math.sin(angle)]
+      })
+      const near=arch(s), far=arch(s+d)
+      add(colors[0],...far)
+      for(let i=0;i<10;i++){
+        add(colors[Math.min(i,9-i)],near[i],far[i],far[i+1],near[i+1])
+      }
+      for(let j=5;j<d;j+=16)trim('#352b405e',...arch(s+j),...arch(s+j+.85).reverse())
+      add(colors[1],...near)
+      const width=.71*w, height=w*.224
+      const steel=mesa?'#76524a':'#15253e'
+      wall(steel,x-width/2,s,width,height)
+      for(const k of [-1,1]){
+        const a=x+width*.25*k
+        wall(colors[2],a-width*.23,s,width*.46,height-.9)
+        wall(steel,a-width*.23,s,width*.46,2.8,height*.58)
+        for(let i=-2;i<=2;i++)wall(steel,a+width*.085*i,s,.75,height-.9,0,trim)
+        if(!mesa)lamp(a,s-2,height+.6,.66,'#ffc483')
+      }
+      wall(steel,x-5,s,10,4,height+3)
+    }
+    // Sun-faded dispatch office, with an open veranda on the apron.
+    function office(x,s){
+      place(x+33,s+28,56)
+      shadow(x,s,66,56,18)
+      side('#a34b34',x,s,56,15)
+      wall('#ebb779',x,s,66,15)
+      wall('#9a4132',x,s,66,3)
+      for(const a of [4,20,48]){
+        wall('#442e2b',x+a,s,13,7,4)
+        wall('#314050',x+a+1,s,11,5,5)
+        wall('#976046',x+a+6,s,1,6,4,trim)
+      }
+      wall('#4d2c27',x+36,s,8,11)
+      wall('#3a4850',x+37,s,6,5,5)
+      roof('#b25232',x-6,s-9,76,67,16)
+      wall('#743122',x-6,s-9,76,2,14)
+      for(const a of [-3,15,33,46,67])wall('#793924',x+a,s-9,1.3,14)
+      wall('#f8d498',x+9,s-10,48,6,14)
+      wall('#a5482a',x+11,s-10,44,2.2,16)
+      wall('#6f4440',x+60,s+2,.8,28,15)
+      for(let j=0;j<3;j++)wall('#673a35',x+57+j,s+2,7-j,1,34+j*3,trim)
+    }
+    function truck(x,s){
+      place(x,s,14)
+      shadow(x-10,s-4,20,8,8)
+      wall('#28262e',x-10,s-4,20,3,1.5)
+      wall('#59454a',x-8,s-3,16,3,2)
+      wall(mesa?'#bd3e26':'#d18a48',x-10,s-4,20,2.5,3)
+      wall('#d1b694',x-6,s-4,8,3.4,5.5)
+      wall('#26324a',x-5,s-4,6,2.5,5.6)
+      roof('#dac5ad',x-6,s-4,8,8,8.9)
+      side('#272b36',x-10,s-4,8,3,2)
+      for(const a of [-7,6]){
+        add('#151d28',...Array.from({length:8},(_,i)=>[x+a+1.8*Math.cos(i*Math.PI/4),s-4,1.8+1.8*Math.sin(i*Math.PI/4)]))
+        wall('#756d65',x+a-.65,s-4,1.3,1.3,1.15,trim)
+      }
+    }
+    function parked(x,s,angle,accent){
+      place(x,s,25)
+      const tilt=angle*rad, sin=Math.sin(tilt), cos=Math.cos(tilt)
+      taildragger(add,([a,b,h])=>[x+Math.sign(x)*(cos*a+sin*b),s+sin*a-cos*b,h],accent)
+    }
+    if(mesa){
+      hangar(353,484,112,103,25,true,'#ac5135')
+      truck(273,439)
+      parked(244,598,-18)
+      office(297,878)
+      parked(258,815,28,'#b92d26')
+      tank(260,1204)
+      hangar(351,1529,142,112,32,false,'#327275')
+      parked(243,1604,37,'#355980')
+      barrelHangar(310,2190,104,92)
+      truck(263,2155)
+      hangar(367,2654,132,104,30,false,'#916656')
+    }else{
+      hangar(495,72,122,84,24,false,'#4d526d')
+      terminal(424,559)
+      parked(370,480,36,'#d4482d')
+      truck(394,782)
+      controlTower(363,1198)
+      hangar(497,1760,205,182,47,true,'#93424c')
+      parked(354,1678,20,'#457ca5')
+      truck(396,1701)
+      barrelHangar(494,2303,125,137)
+      hangar(490,3267,180,152,37,true,'#795062')
+      hangar(508,4084,148,110,30,false,'#506e83')
+      hangar(-596,405,190,154,31,false,'#7e5660')
+      barrelHangar(-585,1116,118,126)
+      parked(-505,989,38,'#d54736')
+      hangar(-581,2096,218,186,40,true,'#414e68')
+      truck(-543,2060)
+      hangar(-618,3001,156,124,31,false,'#78536a')
+      barrelHangar(-579,3902,101,97)
+    }
+    return aprons[index]=groups.sort((a,b)=>b.s-a.s)
+  }
+
   // Low fixtures outside the mown strip. Threshold and end lights
   // face the approaching pilot. The two cameras use the same stations.
   function pineLights(env){
@@ -673,6 +981,6 @@ const Airfield = (() => {
     c.globalAlpha=alpha
   }
 
-  return {thresholdCount,markings,papi,signal,shelfLights,power,deckEdge,endSlab,brokenConcrete,wreckSmoke,windsock,pineCamp,pineLights,pineCreek,tumbleweeds,drawTumbleweed}
+  return {thresholdCount,markings,papi,signal,shelfLights,power,deckEdge,endSlab,brokenConcrete,wreckSmoke,windsock,pavedAirport,pineCamp,pineLights,pineCreek,tumbleweeds,drawTumbleweed}
 })()
 if (typeof module!=='undefined') module.exports = Airfield
