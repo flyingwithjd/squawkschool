@@ -1,5 +1,5 @@
-import {prepareTransmission} from "./recordings.js?v=be8af2f9b2";
-import {hasVoice,spokenRadio} from "./voice-pack.js?v=be8af2f9b2";
+import {prepareTransmission} from "./recordings.js?v=e6f73fa591";
+import {hasVoice,spokenRadio} from "./voice-pack.js?v=e6f73fa591";
 // VHF Radio Audio Engine for Squawk School Radio Trainer (v2 — Natural Multi-Voice).
 // Ranks browser voices to prefer Neural / Natural / Premium / Enhanced / Google / Apple Siri voices
 // and filters out robotic/novelty legacy voices. Spreads distinct voices across ATIS, Ground, Tower,

@@ -1,7 +1,25 @@
-import {speakRunway,speakFreq,spellString} from "./callsign.js?v=be8af2f9b2";
+import {speakRunway,speakFreq,spellString} from "./callsign.js?v=e6f73fa591";
 
-import {altitudeWords} from "./altitude-coach.js?v=be8af2f9b2";
+import {altitudeWords} from "./altitude-coach.js?v=e6f73fa591";
 export {altitudeWords};
+
+// A review should demonstrate the choice the pilot actually made. Some
+// exercises allow more than one response to the same instruction.
+export function reviewExample(step,result,cs) {
+  const {hint,evalSpec}=step;
+  const address=evalSpec.allowAbbrev ? cs.abbrevSpoken : cs.fullSpoken;
+  if(result.declined)return `Unable short approach, request normal pattern, ${address}.`;
+  if(result.contact==="sighted" && step.sightedReadback)return `${step.sightedReadback}, ${address}.`;
+  if(evalSpec.trafficReport==="sequence" && result.contact){
+    return `${result.contact==="sighted"?"Traffic in sight":"Negative contact"}, ${address}.`;
+  }
+  // This also covers an isolated call where the next circuit isn't built.
+  if(result.passed && result.intent && evalSpec.keywords?.some(k=>k.intent)){
+    const plan={full:"full stop",tng:"touch and go",low:"low approach",stopgo:"stop and go"}[result.intent];
+    if(plan)return hint.replace(/\b(?:full stop|touch and go|low approach|stop and go)\b/i,plan);
+  }
+  return hint;
+}
 
 // Keep altitude groups distinct from runway digits, frequencies and tail numbers.
 export function spokenExample(text) {

@@ -7,6 +7,8 @@ import {course,practiceCases,randomPractice} from "../radio/data/school.js";
 import {situations} from "../radio/data/situations.js";
 import {buildCallsign} from "../radio/js/callsign.js";
 import {missionFacts,landingPlan} from "../radio/js/checkride.js";
+import {reviewExample} from "../radio/js/phraseology.js";
+import {evaluateTransmission} from "../radio/js/evaluator.js";
 
 const cs=buildCallsign("N172SP"),weather={atisCode:"M",atisWord:"Mike",altimeter:"30.01"};
 // Follow automatic legs to the next call just as Practice and Checkride do.
@@ -35,7 +37,30 @@ assert.equal(liberty.departure.facts,""); // No clues during the takeoff readbac
 const busy=lesson("sqf-busy-saturday");
 assert.match(busy["ctaf-sequence"].facts,/follow/);
 assert.doesNotMatch(busy["busy-base"].facts,/follow/);
-assert.doesNotMatch(lesson("sqf-teardrop")["td-call-dw"].facts,/overhead/i);
+// The preliminary report, actual crossing and entry are distinct calls.
+const teardrop=lesson("sqf-teardrop");
+const approach=teardrop["td-8mi"];
+assert.match(approach.facts,/4,500 ft.*plan to overfly midfield at 1,500 ft/i);
+assert.match(approach.step.hint,/inbound to overfly midfield/i);
+assert.match(teardrop["td-call-mid"].facts,/crossing midfield at 1,500 ft/i);
+assert.doesNotMatch(teardrop["td-call-dw"].facts,/overhead|overfly|teardrop/i);
+const overfly=situations.find(s=>s.id==="radio-overfly");
+const arrival=Object.values(cues({...overfly,airportId:"KSQT"},buildEncounter(overfly,situations,cs,weather,{level:"medium"})))
+  .filter(({step})=>step.evalSpec?.altitude);
+assert.equal(arrival.length,2);
+assert.ok(arrival[0].facts.includes(arrival[0].step.evalSpec.altitude.toLocaleString("en-US")+" ft"));
+assert.match(arrival[0].step.hint,/inbound to overfly midfield for right downwind/i);
+assert.match(arrival[1].facts,/crossing midfield at 1,500 ft/i);
+assert.match(arrival[1].step.hint,/overflying midfield/);
+for(const m of [course.find(m=>m.id==="sqf-inbound"),practiceCases.find(m=>m.id==="radio-inbound")]){
+  const entry=Object.values(cues(m)).find(({step})=>step.evalSpec?.altitude);
+  const side=m.airportId==="KSQA"?"left":"right";
+  assert.ok(entry.facts.includes("Plan to join "+side+" downwind"));
+  assert.ok(entry.step.hint.includes("inbound for "+side+" downwind"));
+}
+const first=lesson("sqr-pattern-slang")["opt-request"].step;
+assert.match(first.prompt,/full callsign/);
+assert.ok(first.hint.includes(cs.fullSpoken));
 assert.doesNotMatch(cues(secondLeg)["report-midfield"].facts,/flight following/i);
 
 // Random departures have the same internal route but opposite traffic patterns.
@@ -46,6 +71,28 @@ for(const [airportId,heading] of [["KSQA","south"],["KSQT","north"]]){
   assert.ok(leg.facts.includes(heading) && leg.step.hint.includes(heading),airportId);
 }
 console.log("Pilot goals match the current radio call after automatic movement.");
+
+// Grade each alternative again. A successful refusal, visual report or
+// change of plan should never teach the opposite response in the review.
+function review(id,key,answer) {
+  const meta=[...course,...practiceCases].find(m=>m.id===id);
+  const {step}=cues(meta)[key];
+  const ctx={callsign:cs,weather,airport:AIRPORTS[meta.airportId]};
+  const result=evaluateTransmission(answer,step.evalSpec,ctx);
+  assert.ok(result.passed,answer);
+  const example=reviewExample(step,result,cs);
+  const graded=evaluateTransmission(example,step.evalSpec,ctx);
+  assert.equal(graded.score,100,example);
+  for(const name of ["contact","declined","intent"])assert.equal(graded[name],result[name],example);
+}
+review("sqr-pattern-slang","readback-option","Unable short approach, "+cs.fullSpoken);
+review("sqr-arrival","readback-extend","Extend downwind, traffic in sight, "+cs.fullSpoken);
+review("sqr-standby-trap","st-rb-entry","Right downwind Runway 28 Right, Mooney in sight, "+cs.fullSpoken);
+review("radio-sighted","sighted-1","Negative contact, "+cs.fullSpoken);
+review("radio-searching","searching-1","Traffic in sight, "+cs.fullSpoken);
+for(const plan of ["touch and go","stop and go","low approach","full stop"]){
+  review("sqf-inbound","ctaf-final",`Twin Star traffic, ${cs.fullSpoken}, final Runway 30, ${plan}, Twin Star.`);
+}
 
 // Check the student's brief against their own example, independently of
 // the grading keywords. Other pilots can have opposite intentions.

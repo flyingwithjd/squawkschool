@@ -14,6 +14,13 @@ const ids=new Map(), keys=new Set();
 const sample=buildCallsign();
 const own=new RegExp("\\b(?:"+sample.fullTts+"|"+sample.abbrevTts+")\\b","i");
 const retakes=new Map([
+  ["twin star traffic bonanza four four bravo three miles straight in runway three zero twin star",21],
+  ["twin star traffic bonanza four four bravo clear of runway three zero on alfa three thanks for the spacing twin star",21],
+  ["twin star traffic bonanza eight eight bravo clear of runway three zero on alfa two twin star",14],
+  ["twin star traffic cherokee four one two mike clear of runway three zero on alfa two twin star",14],
+  ["butler county traffic pitts five three papa left downwind runway two four full stop butler county",14],
+  ["twin star traffic pitts five three papa holding short runway three zero how far out are you twin star",14],
+  ["twin star traffic pitts five three papa six miles east at four thousand five hundred inbound right downwind runway three zero twin star",14],
   ["runway three two cleared for takeoff",14],
   ["runway three two cleared to land",14],
   ["cherokee is clear turn right base now runway two eight right cleared to land",14],
@@ -87,8 +94,39 @@ for(const {role,text} of weatherCalls()) {
   const words=spokenRadio(text,role);
   if(voiceParts(words,role)?.length!==1)record(role,role,words);
 }
-const traffic={traffic1:"Hannah",traffic2:"oldNerd2",traffic3:"Allen"};
+// Match the caller after the airport name. The same aircraft can use
+// different playback roles in drills, background chatter and full flights.
+const trafficVoices=[
+  ["cherokee four one two mike","Hannah"],
+  ["skyhawk five zero niner kilo","Allen"],
+  ["bonanza eight eight bravo","Roscoe"],
+  ["cirrus six two sierra","af_jessica"],
+  ["twin star three six delta","af_aoede"],
+  ["pitts five three papa","Jeremy_Q"],
+  ["vision jet eight two victor","Glenn"],
+  ["yellow cub","Hillbilly_Jim"],
+  ["mooney seven seven x-ray","MrHat"],
+  ["bonanza four four bravo","Sir_TJ"],
+  ["skyhawk five one two kilo","Lara"],
+  // Additional aircraft in the listening drills, including two calls
+  // that identify the airplane only by type.
+  ["cherokee six zero eight lima","LC"],
+  ["cherokee three alfa","Lara"],
+  ["skyhawk five two delta","MrHat"],
+  ["skyhawk four tango","LC"],
+  ["cherokee turning","Hannah"],
+  ["bonanza five miles","Roscoe"]
+];
 for(const {role,text} of lines){
-  if(traffic[role] && voiceParts(text,role)?.length!==1)record(traffic[role],role,spokenRadio(text,role));
+  if(!role.startsWith("traffic"))continue;
+  const words=spokenRadio(text,role);
+  const call=words.match(/^[^,]+ traffic,\s*(.+)/i)?.[1];
+  // Narrated questions also use the traffic volume control.
+  if(!call && voiceParts(text,role)?.length===1)continue;
+  const caller=call && keyOf(call);
+  const voice=trafficVoices.find(([id])=>caller?.startsWith(id+" "))?.[1];
+  if(!voice)throw Error("Unassigned traffic pilot: "+text);
+  // Keep the two adjacent S sounds distinct without changing the lookup key.
+  record(voice,role,words.replace(/\bCirrus six\b/i,"Cirrus, six"));
 }
 console.log(JSON.stringify([...ids.values()]));

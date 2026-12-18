@@ -29,13 +29,15 @@ https://creativecommons.org/licenses/by/4.0/
 We used an 8-bit conversion for local synthesis. The Tower voices are
 Jamie (James preset) at Liberty Municipal, Jeffrey at Squawk Regional and Nick at
 Squawk International. Approach and Departure
-use 3973 and Greggy. Traffic uses Hannah, oldNerd2 and Allen.
+use 3973 and Greggy. Traffic uses Glenn, Allen, Lara, Jeremy Q (Jeremy_Q),
+Roscoe, Hannah, LC, Sir TJ (Sir_TJ), Jim (Hillbilly_Jim) and MrHat.
 These Unmute Voice Donation Project presets are CC0.
 https://huggingface.co/kyutai/tts-voices/tree/main/voice-donations
 https://creativecommons.org/publicdomain/zero/1.0/
 
 KOKORO
 International Ground uses Kore. AWOS uses Michael. ATIS uses Liam.
+Traffic uses Jessica (af_jessica) and Aoede (af_aoede).
 Kokoro-82M v1.0 by hexgrad, Apache 2.0
 https://huggingface.co/hexgrad/Kokoro-82M
 https://www.apache.org/licenses/LICENSE-2.0

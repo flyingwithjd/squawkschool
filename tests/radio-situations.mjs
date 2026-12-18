@@ -65,7 +65,9 @@ for(let n=1;n<=36;n++) for(const tail of ["N831FW","N172SP","N72JD"])for(const m
     }
     // Even a correctly identified aircraft must provide the requested information.
     if(evaluateTransmission(callsign.fullSpoken,s.evalSpec,ctx).passed)fails.set("incomplete "+s.id,s.hint);
-    const wrongId=s.hint.replace(callsign.fullSpoken,"Skyhawk Five Seven Six Yankee");
+    const address=s.hint.includes(callsign.fullSpoken)?callsign.fullSpoken:callsign.abbrevSpoken;
+    const wrongId=s.hint.replace(address,"Skyhawk Five Seven Six Yankee");
+    assert.notEqual(wrongId,s.hint,s.id+" must exercise the wrong-ID check");
     if(evaluateTransmission(wrongId,s.evalSpec,ctx).passed)fails.set("wrong ID "+s.id,wrongId);
   }
 }

@@ -1,7 +1,7 @@
-import {controllerScript} from "./controller-calls.js?v=be8af2f9b2";
-import {cherokee,mooney,vision,visitors,localTraffic,spacingArrival,trafficAt,pickTraffic} from "./traffic.js?v=be8af2f9b2";
-import {departureInfo,departureHandoff,approachCode,approachTransfer,approachCheckIn,towerAtis,afterLanding,weatherReport} from "./regional.js?v=be8af2f9b2";
-import {airspaceMissions,normalPattern,enroute} from "./airspace.js?v=be8af2f9b2";
+import {controllerScript} from "./controller-calls.js?v=e6f73fa591";
+import {cherokee,mooney,vision,visitors,localTraffic,spacingArrival,trafficAt,pickTraffic} from "./traffic.js?v=e6f73fa591";
+import {departureInfo,departureHandoff,approachCode,approachTransfer,approachCheckIn,towerAtis,afterLanding,weatherReport} from "./regional.js?v=e6f73fa591";
+import {airspaceMissions,normalPattern,enroute} from "./airspace.js?v=e6f73fa591";
 // 9 Generic Aviation Radio Missions + Dynamic Random Flight Generator.
 // - 5 Towered Class C missions at KSQR (Squawk Regional, Squawk Regional ID)
 // - 4 Non-Towered CTAF missions at KSQF (Squawk Field Airport, Squawk Field ID — Right Traffic Rwy 30!)
@@ -53,6 +53,7 @@ function rampRequest(){
     {any:["taxi","taxiing"],label:"Request to taxi",critical:true}
   ];
 }
+const holdShortPrompt = "Runway 28L is your departure runway. Read back the runway, taxi route and instruction to hold short of Runway 28R.";
 function taxiClearance(cs, crossing){
   const route=crossing
     ? "Runway 28 Left, taxi via Bravo, Foxtrot, hold short of Runway 28 Right. Landing traffic."
@@ -87,6 +88,15 @@ function crossReadback(cs){
     hint:`Cross Runway 28 Right at Foxtrot, Alpha to 28 Left, Tower 118.1, ${cs.abbrevSpoken}.`,
     evalSpec:{callsign:true,allowAbbrev:true,crossRunway:"28R",crossAt:"F",taxiways:["A"],taxiCritical:true,destination:"28L",freq:"118.1",freqCritical:true}
   };
+}
+function regionalArrivalPrompt(w) {
+  return `You’re 12 miles east of Squawk Regional at 5,500 ft, outside Class C. Call Squawk Approach (124.6) with your position, altitude, information ${w.atisWord} and plan for a full stop or touch-and-go.`;
+}
+function towerCheckInPrompt(intent) {
+  return `Approach handed you off. Check in with Squawk Tower (118.1) using your full callsign and state your plan for a ${intent}.`;
+}
+function entryTrafficPrompt(aircraft) {
+  return `You’re still inbound. Read back the downwind entry and runway, then tell Tower whether you see the ${aircraft} or are still looking.`;
 }
 function departureRequest(){
   return [
@@ -179,7 +189,7 @@ function buildFieldPatternTail(cs, isTnG, { prefix = "ctaf", fromExt = false, ex
       lap,
       kind: "transmit",
       freqKey: "ctaf",
-      prompt: `${lapTag}You're at the right base turn for Runway 30. Make your base call. Runway 30 uses right traffic, so say "right base".`,
+      prompt: `${lapTag}You’re starting the turn from downwind to right base for Runway 30. Announce the turn.`,
       hint: `Squawk Field traffic, ${cs.fullSpoken}, turning right base Runway 30, Squawk Field.`,
       ref: "AIM 4-1-9 · AC 90-66C",
       evalSpec: ctafSpec([{ any: ["right base"], label: "Right base", critical: true }]),
@@ -207,7 +217,7 @@ function buildFieldPatternTail(cs, isTnG, { prefix = "ctaf", fromExt = false, ex
       decide: true,
       kind: "transmit",
       freqKey: "ctaf",
-      prompt: `${lapTag}You're on final for Runway 30. Make your final call and SAY your intentions: "full stop" to land, or "touch and go" to go around the pattern again.`,
+      prompt: `${lapTag}You’re on final for Runway 30. Announce final and ${intents[lap] ? "your plan for a " + intent : "whether you’ll make a full stop or a touch and go"}.`,
       hint: `Squawk Field traffic, ${cs.fullSpoken}, final Runway 30, ${intent}, Squawk Field.`,
       ref: "AIM 4-1-9",
       evalSpec: ctafSpec([
@@ -239,7 +249,7 @@ function buildFieldPatternTail(cs, isTnG, { prefix = "ctaf", fromExt = false, ex
         lap,
         kind: "transmit",
         freqKey: "ctaf",
-        prompt: "Past the end of the runway and within 300 ft of pattern altitude (about 700 ft), you're turning right crosswind. Make your crosswind call.",
+        prompt: "You’re past the departure end and starting the turn to right crosswind. Announce the turn and that you’re staying in the pattern.",
         hint: `Squawk Field traffic, ${cs.fullSpoken}, turning right crosswind Runway 30, remaining in the pattern, Squawk Field.`,
         ref: "AC 90-66C",
         evalSpec: ctafSpec([
@@ -590,7 +600,7 @@ export const MISSION_CATALOG = [
             id: "readback-takeoff",
             kind: "readback",
             freqKey: "tower",
-            prompt: "Read back your takeoff clearance for Runway 28R before crossing the hold-short line.",
+            prompt: "Read back the takeoff clearance, runway and approved departure direction before entering the runway.",
             hint: `Cleared for takeoff Runway 28 Right, straight out, ${cs.fullSpoken}.`,
             evalSpec: {
               callsign: true,
@@ -666,7 +676,7 @@ export const MISSION_CATALOG = [
             id: "readback-hs28r",
             kind: "readback",
             freqKey: "ground",
-            prompt: "CRITICAL READBACK: Ground issued a hold-short instruction for Runway 28R! Read back Runway 28L, Bravo, Foxtrot, and hold short 28R.",
+            prompt: holdShortPrompt,
             hint: `Runway 28 Left via Bravo, Foxtrot, hold short of Runway 28 Right, ${cs.fullSpoken}.`,
             evalSpec: {
               callsign: true,
@@ -767,7 +777,7 @@ export const MISSION_CATALOG = [
             id: "readback-luaw",
             kind: "readback",
             freqKey: "tower",
-            prompt: "Tower said 'Line up and wait' — NOT cleared for takeoff! Read back accurately.",
+            prompt: "Read back the runway and line-up instruction. Wait for a separate takeoff clearance.",
             hint: `Runway 28 Left, line up and wait, ${cs.fullSpoken}.`,
             evalSpec: {
               callsign: true,
@@ -864,7 +874,7 @@ export const MISSION_CATALOG = [
             id: "inbound-approach",
             kind: "transmit",
             freqKey: "approach",
-            prompt: `You're 12 miles east of Squawk Regional at 5,500 ft with ATIS Information ${w.atisWord}, inbound to land. Say your intentions (full stop or touch and go) and call Squawk Approach (124.6) before entering Class C!`,
+            prompt: regionalArrivalPrompt(w),
             hint: `Squawk Approach, ${cs.fullSpoken}, 12 miles east at 5,500 with information ${w.atisWord}, inbound Squawk Regional ${intent}.`,
             evalSpec: {
               facility: ["squawk approach", "squawk approach", "approach"],
@@ -885,7 +895,7 @@ export const MISSION_CATALOG = [
             id: "inbound-tower",
             kind: "transmit",
             freqKey: "tower",
-            prompt: `Approach handed you off. Check in with Squawk Tower (118.1) for ${intent}.`,
+            prompt: towerCheckInPrompt(intent),
             hint: `Squawk Tower, ${cs.fullSpoken}, inbound ${intent}.`,
             evalSpec: {
               facility: ["squawk tower", "tower"],
@@ -902,7 +912,7 @@ export const MISSION_CATALOG = [
           },
           {
             id:"readback-entry",kind:"readback",freqKey:"tower",
-            prompt:"Confirm the assigned pattern entry and where Tower wants your next report.",
+            prompt:"Read back the assigned downwind and where you’ll report. You’re still five miles out.",
             hint:`Right downwind Runway 28 Right, report midfield, ${cs.fullSpoken}.`,
             evalSpec:{callsign:true,allowAbbrev:true,runway:"28R",runwayCritical:true,
               keywords:[{any:["right downwind"],label:"Right downwind",critical:true},{any:["midfield"],label:"Report midfield",critical:true}]},
@@ -926,7 +936,7 @@ export const MISSION_CATALOG = [
             stageTraffic:[trafficAt(cherokee,"ch412","final_2mi")],
             kind: "transmit",
             freqKey: "tower",
-            prompt: `You're abeam midfield on right downwind Runway 28R. Make your required midfield report to Squawk Tower (${intent}).`,
+            prompt: `You’re now midfield on right downwind for Runway 28R. Report your position and plan for a ${intent} to Squawk Tower.`,
             hint: `Squawk Tower, ${cs.fullSpoken}, midfield right downwind Runway 28 Right, ${intent}.`,
             evalSpec: {
               callsign: true,
@@ -948,8 +958,9 @@ export const MISSION_CATALOG = [
             id: "readback-extend",
             kind: "readback",
             freqKey: "tower",
-            prompt: "Read back 'extend downwind' and tell Tower you're looking for (or have) the Cherokee in sight.",
+            prompt: "Read back the extension and tell Tower whether you see the Cherokee or are still looking. Tower will call your base turn.",
             hint: `Extend downwind, looking for the Cherokee, ${cs.abbrevSpoken}.`,
+            sightedReadback: "Extend downwind, Cherokee in sight",
             evalSpec: {
               callsign: true,
               allowAbbrev: true,
@@ -960,7 +971,7 @@ export const MISSION_CATALOG = [
           {
             id: "fly-extend",
             waitForTraffic:true,
-            trafficCue:"Follow the Cherokee through touchdown and its turn off at Charlie.",
+            trafficCue:"Stay on downwind until Tower calls your base. Watch the Cherokee land and turn off at Charlie.",
             kind: "taxi",
             routeHint: ["dw_mid", "dw_ext", "extend_28r"],
             prompt: "Extend eastbound on right downwind while Cherokee 412M lands on 28R and clears onto Charlie!",
@@ -995,8 +1006,8 @@ export const MISSION_CATALOG = [
             kind: "readback",
             freqKey: "tower",
             prompt: isTnG
-              ? "Cherokee 412M is physically clear on Charlie — read back cleared touch and go Runway 28R, right closed traffic!"
-              : "Cherokee 412M is physically clear on Charlie — read back your landing clearance for Runway 28R!",
+              ? "Tower has called your base. Acknowledge the turn and read back the runway, touch-and-go clearance and pattern direction."
+              : "Tower has called your base. Acknowledge the turn and read back your runway and landing clearance.",
             hint: isTnG
               ? `Turn base, Runway 28 Right cleared touch and go, right closed traffic, ${cs.abbrevSpoken}.`
               : `Turn base, Runway 28 Right cleared to land, ${cs.abbrevSpoken}.`,
@@ -1042,7 +1053,7 @@ export const MISSION_CATALOG = [
             id: "opt-request",
             kind: "transmit",
             freqKey: "tower",
-            prompt: "You're midfield right downwind for Runway 28R at Squawk Regional. Tower has already shortened your callsign. Request 'the option'.",
+            prompt: "You’re midfield on right downwind for Runway 28R. Use your full callsign to report your position and request the option from Squawk Tower.",
             hint: `Squawk Tower, ${cs.abbrevSpoken}, midfield right downwind Runway 28 Right, request the option.`,
             evalSpec: {
               callsign: true,
@@ -1061,7 +1072,7 @@ export const MISSION_CATALOG = [
             id: "readback-option",
             kind: "readback",
             freqKey: "tower",
-            prompt: "Tower asked for a short approach and cleared you for the option! Read it back (or say 'unable' if uncomfortable).",
+            prompt: "If you can make the short approach, read back the instruction and option clearance. Otherwise, tell Tower you’re unable to make the short approach.",
             hint: `Make short approach, Runway 28 Right cleared for the option, ${cs.abbrevSpoken}.`,
             evalSpec: {
               callsign: true,
@@ -1172,7 +1183,7 @@ export const MISSION_CATALOG = [
     badge: "Towered · Class C entry",
     level: "Towered 5",
     title: "Class C entry: when \"standby\" is not permission",
-    short: "Learn the 14 CFR 91.130 two-way communication rule: \"Aircraft calling, standby\" means stay outside Class C; your callsign plus \"standby\" means you may enter.",
+    short: "Listen for your callsign. “Aircraft calling, standby” leaves you outside Class C. Hearing your callsign establishes two-way communication. Follow any instruction to remain outside.",
     duration: "4 min",
     skills: ["Two-way communication", "Hold outside Class C", "Traffic advisory"],
     order: 10,
@@ -1192,7 +1203,7 @@ export const MISSION_CATALOG = [
             id: "st-call1",
             kind: "transmit",
             freqKey: "approach",
-            prompt: `You're 12 miles east of Squawk Regional at 5,500 ft outside the charted Class C shelf with ATIS Information ${w.atisWord}, inbound to land. Say your intentions (full stop or touch and go) and call Squawk Approach (124.6).`,
+            prompt: regionalArrivalPrompt(w),
             hint: `Squawk Approach, ${cs.fullSpoken}, 12 miles east at 5,500 with information ${w.atisWord}, inbound Squawk Regional ${intent}.`,
             evalSpec: {
               facility: ["squawk approach", "squawk approach", "approach"],
@@ -1251,7 +1262,7 @@ export const MISSION_CATALOG = [
             stageTraffic:[trafficAt(mooney,"m77x","dw_mid")],
             kind: "transmit",
             freqKey: "tower",
-            prompt: `Approach handed you off. Check in with Squawk Tower (118.1) for ${intent}.`,
+            prompt: towerCheckInPrompt(intent),
             hint: `Squawk Tower, ${cs.fullSpoken}, inbound ${intent}.`,
             evalSpec: {
               facility: ["squawk tower", "tower"],
@@ -1270,8 +1281,9 @@ export const MISSION_CATALOG = [
             id: "st-rb-entry",
             kind: "readback",
             freqKey: "tower",
-            prompt: "Acknowledge right downwind Runway 28R and respond to the Mooney traffic advisory (never just say 'Roger'!).",
+            prompt: entryTrafficPrompt("Mooney"),
             hint: `Enter right downwind Runway 28 Right, looking for the Mooney, ${cs.fullSpoken}.`,
+            sightedReadback: "Enter right downwind Runway 28 Right, Mooney in sight",
             evalSpec: {
               callsign: true,
               allowAbbrev: true,
@@ -1501,8 +1513,8 @@ export const MISSION_CATALOG = [
             id: "ctaf-10mi",
             kind: "transmit",
             freqKey: "ctaf",
-            prompt: `You checked Squawk Field AWOS (wind ${w.windDir} at ${w.windSpd}) and are 10 miles northeast at 4,500 ft. Make your 10-mile inbound call on 122.8 for Right Downwind Runway 30.`,
-            hint: `Squawk Field traffic, ${cs.fullSpoken}, 10 miles northeast at 4,500, inbound right downwind Runway 30, Squawk Field.`,
+            prompt: `Squawk Field AWOS reports wind ${w.windDir} at ${w.windSpd}. You’re 10 miles northeast at 4,500 ft. Report your position and plan to join right downwind for Runway 30.`,
+            hint: `Squawk Field traffic, ${cs.fullSpoken}, 10 miles northeast at 4,500, inbound for right downwind Runway 30, Squawk Field.`,
             evalSpec: {
               facility: ["squawk field"],
               facilityLabel: "Squawk Field traffic",
@@ -1531,7 +1543,7 @@ export const MISSION_CATALOG = [
             id: "ctaf-downwind",
             kind: "transmit",
             freqKey: "ctaf",
-            prompt: `You're entering right downwind Runway 30 at 1,000 ft. Announce entering right downwind — include "Squawk Field" at the end!`,
+            prompt: "You’re now joining right downwind for Runway 30 at 1,000 ft. Announce the entry and close with the airport name.",
             hint: `Squawk Field traffic, ${cs.fullSpoken}, entering right downwind Runway 30, Squawk Field.`,
             evalSpec: {
               facility: ["squawk field"],
@@ -1690,7 +1702,8 @@ export const MISSION_CATALOG = [
             id: "td-8mi",
             kind: "transmit",
             freqKey: "ctaf",
-            prompt: "You're 8 miles southwest of Squawk Field at 4,500 ft — on the OPPOSITE side from Right Traffic Runway 30! Announce inbound to overfly midfield at 1,500 ft (TPA + 500) for the teardrop.",
+            pilotGoal: "At 4,500 ft. Plan to overfly midfield at 1,500 ft for right downwind.",
+            prompt: "You’re 8 miles southwest of Squawk Field at 4,500 ft. Report your position and altitude, then your plan to overfly midfield at 1,500 ft for right downwind Runway 30.",
             hint: `Squawk Field traffic, ${cs.fullSpoken}, 8 miles southwest at 4,500, inbound to overfly midfield at 1,500 for right downwind Runway 30, Squawk Field.`,
             evalSpec: {
               facility: ["squawk field"],
@@ -1703,7 +1716,7 @@ export const MISSION_CATALOG = [
               ctafClosing: true,
               keywords: [
                 { any: ["8 miles southwest","8 southwest"], label: "Position (8 miles southwest)", critical: true },
-                { any: ["midfield", "overfly", "overflying", "crossing midfield"], label: "Crossing midfield", critical: true }, { any: ["right downwind", "teardrop"], label: "Joining right downwind (teardrop)" },
+                { any: ["midfield", "overfly", "overflying", "crossing midfield"], label: "Plan to overfly midfield", critical: true }, { any: ["right downwind", "teardrop"], label: "Joining right downwind (teardrop)" },
               ],
             },
           },
@@ -1744,7 +1757,8 @@ export const MISSION_CATALOG = [
             id: "td-call-mid",
             kind: "transmit",
             freqKey: "ctaf",
-            prompt: "Announce crossing midfield at 1,500 ft to teardrop onto the 45° for Right Downwind Runway 30.",
+            pilotGoal: "Crossing midfield at 1,500 ft. Plan a teardrop to right downwind.",
+            prompt: "Announce crossing midfield at 1,500 ft now. You’ll make a teardrop entry to the 45° for right downwind Runway 30.",
             hint: `Squawk Field traffic, ${cs.fullSpoken}, overflying midfield at 1,500, teardrop for right downwind Runway 30, Squawk Field.`,
             evalSpec: {
               facility: ["squawk field"],
@@ -1927,7 +1941,7 @@ function randomMission(scope) {
               id: "rd-rb-gnd",
               kind: "readback",
               freqKey: "ground",
-              prompt: doHoldShort ? "MANDATORY READBACK: Read back Runway 28L, Bravo, Foxtrot, and hold short Runway 28R!" : "Read back Runway 28R via Bravo and Mike.",
+              prompt: doHoldShort ? holdShortPrompt : "Read back Runway 28R via Bravo and Mike.",
               hint: doHoldShort ? `Runway 28 Left via Bravo, Foxtrot, hold short of Runway 28 Right, ${cs.fullSpoken}.` : `Runway 28 Right via Bravo Mike, ${cs.fullSpoken}.`,
               evalSpec: {
                 callsign: true,
@@ -1990,7 +2004,7 @@ function randomMission(scope) {
               id: "rd-twr",
               kind: "transmit",
               freqKey: "tower",
-              prompt: `Switch to Squawk Tower (118.1) and report holding short Runway ${assignedRwy}, ready for departure.`,
+              prompt: `You’re holding short of Runway ${assignedRwy} at Mike. Call Squawk Tower (118.1) with your position and readiness for departure.`,
               hint: `Squawk Tower, ${cs.fullSpoken}, holding short Runway ${rwySpoken} at Mike, ready for departure.`,
               evalSpec: {
                 facility: ["squawk tower", "tower"],
@@ -2067,7 +2081,7 @@ function randomMission(scope) {
               stageTraffic:[trafficAt(actorA,actorA.id,"final_2mi")],
               kind: "transmit",
               freqKey: "tower",
-              prompt: `Approach handed you off. Check in with Squawk Tower (118.1) for ${intent}.`,
+              prompt: towerCheckInPrompt(intent),
               hint: `Squawk Tower, ${cs.fullSpoken}, inbound ${intent}.`,
               evalSpec: {
                 facility: ["squawk tower", "tower"],
@@ -2086,8 +2100,9 @@ function randomMission(scope) {
               id: "ra-rb-ent",
               kind: "readback",
               freqKey: "tower",
-              prompt: "Read back right downwind Runway 28R and traffic status.",
+              prompt: entryTrafficPrompt(actorA.short),
               hint: `Right downwind Runway 28 Right, looking for the ${actorA.short}, ${cs.fullSpoken}.`,
+              sightedReadback: `Right downwind Runway 28 Right, ${actorA.short} in sight`,
               evalSpec: { trafficReport:"either", callsign: true, allowAbbrev: true, runway: "28R", runwayCritical: true, keywords: [{ any: ["right downwind", "downwind"], label: "Right downwind", critical: true }] },
             },
             {
@@ -2216,8 +2231,8 @@ function randomMission(scope) {
             id: "rk-10mi",
             kind: "transmit",
             freqKey: "ctaf",
-            prompt: `Make your 10-mile inbound CTAF call on 122.8: airport name, full callsign, 10 miles northeast at ${inboundAlt.toLocaleString()} ft, inbound right downwind Runway 30, airport name.`,
-            hint: `Squawk Field traffic, ${cs.fullSpoken}, 10 miles northeast at ${inboundAlt.toLocaleString()}, inbound right downwind Runway 30, Squawk Field.`,
+            prompt: `You’re 10 miles northeast at ${inboundAlt.toLocaleString()} ft. Report your position and plan to join right downwind for Runway 30.`,
+            hint: `Squawk Field traffic, ${cs.fullSpoken}, 10 miles northeast at ${inboundAlt.toLocaleString()}, inbound for right downwind Runway 30, Squawk Field.`,
             evalSpec: {
               facility: ["squawk field"],
               facilityLabel: "Squawk Field traffic",

@@ -99,9 +99,7 @@ export function missionFacts(step,meta,node,run,weather,plan){
     "twin-departure-gap":"Northbound departure.",
     "liberty-full-stop":"One right-hand circuit, then a full stop.",
     "regional-revision":"Ready to taxi for departure.",
-    "sqf-inbound":id==="ctaf-10mi"?"Join right downwind.":"",
-    "field-to-regional":meta.arrival ? (id==="following"?"Flight following to Regional.":"Inbound to Regional.") : "Northbound departure for Regional.",
-    "sqf-teardrop":id==="td-8mi" || id==="td-call-mid" ? "Overhead entry via midfield at 1,500 ft." : "",
+    "field-to-regional":meta.arrival ? (id==="following"?"Flight following to Regional.":"") : "Northbound departure for Regional.",
     "sqr-cold-dep":"VFR departure to the west.",
     "sqf-busy-saturday":id==="ctaf-sequence" ? "You see the straight-in traffic. You’ll follow it." : "",
     "radio-intersection":"You need the full runway for performance."
@@ -112,13 +110,13 @@ export function missionFacts(step,meta,node,run,weather,plan){
   if(/^unfamiliar/.test(id))task="Stopped. You’re unsure how to reach the runway.";
   if(/^intersection/.test(id))task="Your takeoff calculation requires the entire runway.";
   if(/^unstable/.test(id))task="High and fast. You’ve discontinued the approach.";
-  if(/^overfly/.test(id))task="You plan to cross above the field and join from the far side.";
   if(/^wait-/.test(id))task="Ready for departure. Landing traffic has priority.";
   if(/^occupied-/.test(id))task="The runway is occupied. You’re discontinuing the approach.";
   if(id==="go-around" && meta.id==="county-go-around")task="You’ve started a go-around. You’ll stay in the pattern.";
   if(id==="tower-luaw-call")task="Ready for departure at the assigned entry.";
   if(/^short-/.test(id))task="Run-up complete. Ready for departure.";
-  if(/^spacing|^merge/.test(id))task="Traffic in sight. You’ll follow it.";
+  if(/^spacing/.test(id))task="Traffic in sight. Extend downwind to follow.";
+  if(/^merge/.test(id))task="Traffic in sight. Stay outside the pattern until you can follow.";
   if(/^distance|^finish/.test(id))task="This landing ends your flight.";
   if(/^touch|^circuit/.test(id))task="You plan a touch-and-go.";
   if(/^option|^opt-request/.test(id))task="You want the option.";
@@ -127,13 +125,22 @@ export function missionFacts(step,meta,node,run,weather,plan){
   if(/^entry-|^initial|^inbound|^st-call/.test(id))task="Inbound for landing.";
   if(step.kind==="transmit" && node.ground && /clear|parking|ramp$/.test(id))task="Destination is the FBO ramp.";
   if(/^exchange/.test(id)){
-    if(step.evalSpec?.altitude===1500 && field)task="Overhead entry to the pattern from the far side.";
-    else if(step.evalSpec?.altitude)task="Inbound to land and park.";
+    if(step.evalSpec?.altitude)task="Inbound to land and park.";
     else if(node.ground)task=field?"Destination is the FBO ramp.":"Ready for departure.";
     else task="";
   }
   const conditions=[];
   if(field){
+    if(step.evalSpec?.altitude && /^(?:ctaf-10mi|rk-10mi|inbound-|overfly-)/.test(id)){
+      const altitude=step.evalSpec.altitude.toLocaleString("en-US");
+      const entry=id.startsWith("overfly-")?"overfly midfield above the pattern for":"join";
+      task=`At ${altitude} ft. Plan to ${entry} right downwind.`;
+    }
+    if(id.endsWith("-tng-crosswind"))task="Turning right crosswind. You’re staying in the pattern.";
+    if(meta.id==="twin-departure-gap"){
+      if(id==="away")return "Six miles north. You’ve left the pattern and are continuing northbound.";
+      if(id==="holding")task="Remain behind the hold line for the arrival.";
+    }
     const runway=plan.text("Runway 30");
     if(!node.area?.includes(runway))conditions.push(runway);
     conditions.push(plan.text("Right traffic"));

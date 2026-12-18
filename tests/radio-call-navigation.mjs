@@ -75,6 +75,7 @@ try{
   assert.ok(attempt.passed && !attempt.critical && attempt.score<100,JSON.stringify(attempt));
   await next();
   await at("entry","inbound_5mi",false);
+  assert.match(await p.innerText(".fs-cue"),/Report midfield when you reach it/);
   await next();
   await at("report","dw_mid",false);
   assert.equal(await p.evaluate(()=>window.__rd.scene.getTrafficPositions()[0].id),"departure");
@@ -119,6 +120,28 @@ try{
   await next();
   await at("ctaf-downwind","dw_30",false);
   assert.ok(await p.evaluate(()=>!window.__rd.state.moving && window.__rd.state.attempts.every(a=>a.passed)));
+  // The debrief must use the landing the student chose on this call.
+  await next();
+  await next();
+  await at("ctaf-final","final_30",false);
+  await p.evaluate(()=>window.heard=window.__rd.step.hint.replace("full stop","touch and go"));
+  await p.click("#fs-ptt-btn");
+  const final=await p.evaluate(()=>window.__rd.state.attempts.at(-1));
+  assert.ok(final.passed);
+  assert.match(final.example,/touch and go/);
+  await p.goto(home+"?flight=sqf-teardrop");
+  await p.waitForSelector("#fs-ptt-btn");
+  await at("td-8mi","inbound_sw",false);
+  assert.match(await p.innerText(".fs-cue"),/4,500 ft.*overfly midfield at 1,500 ft/);
+  await p.evaluate(()=>window.heard=window.__rd.step.hint);
+  await p.click("#fs-ptt-btn");
+  await p.click("#fs-continue-btn");
+  await p.waitForFunction(()=>document.querySelector("#fs-position")?.textContent==="Inbound to midfield");
+  await p.click("#fs-skip-anim");
+  await p.waitForFunction(()=>window.__rd.step.id==="td-call-mid");
+  await at("td-call-mid","midfield_over",false);
+  assert.match(await p.textContent("#fs-position"),/Overflying Midfield/);
+  assert.match(await p.innerText(".fs-cue"),/Crossing midfield at 1,500 ft/);
   assert.deepEqual(errors,[]);
   console.log(stops,"call positions, seven map sizes, handoff, replay, traffic restoration and skip recovery passed");
 }finally{await b.close()}

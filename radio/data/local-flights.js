@@ -1,8 +1,8 @@
-import {controllerScript} from "./controller-calls.js?v=be8af2f9b2";
+import {controllerScript} from "./controller-calls.js?v=e6f73fa591";
 // Runway 30 and right traffic are the reference frame for CTAF calls.
 // runwayPlan mirrors the pattern at Butler County and rotates the spoken
 // runway, radio messages and grading criteria together for all four fields.
-import {bonanza,cherokee,trafficAt} from "./traffic.js?v=be8af2f9b2";
+import {bonanza,cherokee,trafficAt} from "./traffic.js?v=e6f73fa591";
 
 const keyword=(label,...any)=>({label,any,critical:true});
 const runway={runway:"28R",runwayCritical:true};
@@ -139,7 +139,7 @@ function liberty(cs) {
       "holding short Runway 28 Right at Mike, ready for departure, request right closed traffic",
       {holdShort:"28R",readyAt:"Mike",keywords:[keyword("Ready for departure","ready","departure"),rightTraffic]},
       "Runway 28 Right, cleared for takeoff, make right closed traffic, report midfield.",true),
-    call("departure","Read back the takeoff clearance, traffic direction and reporting point.",
+    call("departure","Read back the takeoff clearance, traffic direction and where you’ll report after departure.",
       "Runway 28 Right, cleared for takeoff, right closed traffic, report midfield",
       {...runway,keywords:[keyword("Takeoff clearance","cleared for takeoff"),rightTraffic,keyword("Report midfield","midfield")],forbid:["not reporting","report base","report final"]}),
     move("fly-lap","The runway and approach are clear. Fly the approved pattern to the first reporting point.",
@@ -196,7 +196,7 @@ function regional(cs,w) {
       "Squawk Ground, Runway 28 Right, taxi via Bravo, Mike.",true),
     call("original","Read back the runway and route in order.","Runway 28 Right, taxi via Bravo, Mike",assignedRoute),
     join,
-    call("amendment","Acknowledge the new limit by name.","holding short of Foxtrot",
+    call("amendment","You’re on Bravo, stopped before the intersection. Read back the new hold-short limit by name.","holding short of Foxtrot",
       {holdTaxiway:"Foxtrot",forbid:["cross","crossing","continuing","resume","entering","cleared"]}),
     wait,release,
     call("revised","Read back the runway and route Ground just issued.","Runway 28 Right, taxi via Bravo, Mike",assignedRoute),

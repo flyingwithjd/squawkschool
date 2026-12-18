@@ -3,10 +3,10 @@
 // real-world slang ("nineteen one", "point niner", "wilco"), mandatory readbacks (AIM 4-4-7),
 // and returns a full item-by-item checklist for crisp retryable feedback.
 
-import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=be8af2f9b2";
-import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=be8af2f9b2";
-import {pilotPhrases, pilotMeaning, landingIntent, trafficStatus, conflictingReadback, positions, callOrderTip} from "./pilot-meaning.js?v=be8af2f9b2";
-import { AIRCRAFT_TYPES, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway } from "./callsign.js?v=be8af2f9b2";
+import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=e6f73fa591";
+import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=e6f73fa591";
+import {pilotPhrases, pilotMeaning, landingIntent, trafficStatus, conflictingReadback, positions, callOrderTip} from "./pilot-meaning.js?v=e6f73fa591";
+import { AIRCRAFT_TYPES, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway } from "./callsign.js?v=e6f73fa591";
 
 const aircraftNames=[...AIRCRAFT_TYPES.map(t=>t.id.toLowerCase()),"piper","bonanza"].join("|");
 const aircraftPrefix=new RegExp("\\b(?:"+aircraftNames+")\\b");

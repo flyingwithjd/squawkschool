@@ -47,6 +47,15 @@ export function transmissions({byAirport=false}={}) {
     const id=meta.airportId,selection={crosswindBank:meta.crosswindBank};
     const plan=runwayPlan(id,selection),airport=createAirport(id,selection);
     const weather=randomWeather(id,airport);
+    // A student with the usual visitor's registration gets a different
+    // traffic aircraft. Include its calls without changing the student ID
+    // used to build all of the other recordings.
+    if(meta.id==="county-go-around" || meta.id==="twin-departure-gap"){
+      const alternate=meta.build(buildCallsign("N412M","Cherokee"),weather,"guided",{});
+      for(const step of alternate.steps){
+        if(step.broadcast?.role?.startsWith("traffic"))broadcast(plan.scenario(step.broadcast));
+      }
+    }
     if(meta.departureRunway)weather.departureRunway=meta.departureRunway;
     if(meta.lahso)weather.lahso=true;
     // Sample each decision independently of the full sequence of earlier laps.

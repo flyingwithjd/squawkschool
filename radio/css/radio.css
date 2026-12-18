@@ -1393,7 +1393,7 @@ body.in-sim #top {
 .fs-miss #fs-skip-call{flex:none;min-height:40px;padding:6px 9px;color:inherit;letter-spacing:.02em;border-color:#ffffff40}
 .fs-miss #fs-skip-call:is(:hover,:focus-visible){background:#ffffff12;border-color:currentColor}
 @media(max-height:750px),(max-width:860px) and (orientation:portrait){
-  .fs-console #fs-dock:has(#fs-skip-call),.fs-console .fs-fb:has(#fs-skip-call){order:-2}
+  .fs-console #fs-dock:has(#fs-skip-call){order:-2}
   .fs-console .fs-fb:has(#fs-skip-call){padding:10px;gap:6px}
 }
 .fs-console .fs-retry-hint{display:inline-flex;align-items:center;gap:7px;min-height:40px;color:var(--acc);background:#392915;border-color:#4778b9;font-size:12px}

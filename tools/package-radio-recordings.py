@@ -37,7 +37,16 @@ def package(job):
     frame = 240
     frames = audio[:len(audio)//frame*frame].reshape(-1,frame)
     active = np.flatnonzero(np.max(np.abs(frames),axis=1) > .007)
+    audible = np.flatnonzero(np.mean(frames**2,axis=1) > 10**(-47/10))
+    if not len(audible):
+        raise ValueError(source)
     cuts = []
+    # A low click ahead of a traffic call can look like the first syllable.
+    # Keep a consonant margin and exclude this gap from the pause cuts below.
+    if job['role'].startswith('traffic') and audible[0] > 34:
+        start = audible[0] - 12
+        cuts.append((0,start*frame))
+        active = active[active >= start]
     weather = job['role'] in ('atis','awos')
     for a,b in zip(active[:-1],active[1:]):
         if b-a > (70 if weather else 52):
@@ -45,9 +54,6 @@ def package(job):
             cuts.append(((a+keep)*frame,(b-keep)*frame))
     # A few voiced tails have residual noise after the last word. Preserve
     # a consonant margin while avoiding a long gap before the next clip.
-    audible = np.flatnonzero(np.mean(frames**2,axis=1) > 10**(-47/10))
-    if not len(audible):
-        raise ValueError(source)
     if len(frames)-audible[-1] > 34:
         cuts.append(((audible[-1]+16)*frame,len(audio)))
     for start,end in reversed(cuts):

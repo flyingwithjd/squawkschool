@@ -35,6 +35,10 @@ for(const [name,src] of Object.entries(recordings)){
   }
 }
 const all=transmissions();
+// With the usual visitor's tail on the student's plane, a Bonanza
+// makes the occupied-runway call at Butler County instead.
+assert.ok(all.some(({role,text})=>role==="traffic2" &&
+  /Butler County traffic, Bonanza eight eight bravo, still on Runway two four/i.test(text)));
 const names=[...new Set([...all.map(x=>x.role),"atis","awos",...Object.keys(pilotVoices)])];
 const subset=process.argv.slice(2);
 for(const role of subset.length?subset:names)assert.ok(banks[role],role+" recordings missing");
@@ -110,7 +114,11 @@ for(const {role,text} of all){
     const legacy=voiceParts(text,role,voice);
     assert.ok(legacy?.length,role+" fallback / "+text);
     const take=recordedLine(bank,text,role);
-    // Fixed narration and listening drills already have their own recording.
+    // Pilot calls in listening drills also need a current recording,
+    // even when a legacy clip exists.
+    if(role.startsWith("traffic") && /^[^,]+ traffic,/i.test(text)){
+      assert.equal(take?.length,1,"Missing traffic recording: "+text);
+    }
     if(take){assert.equal(take.length,1,role+" / "+text); confirm(take,text,role);}
     else assert.equal(legacy.length,1,role+" / "+text);
     fixed++;
