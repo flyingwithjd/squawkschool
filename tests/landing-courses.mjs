@@ -20,10 +20,14 @@ await diagramTest(async({p,press})=>{
     const url=new URL(slug+"/",hub).href;
     const card=picker.getByRole("link",{name:new RegExp(name)});
     assert.equal(await card.evaluate(a=>a.href),url);
+    const dimensions=await card.locator(".course-details span").textContent();
+    if(id==="impossible")assert.equal(dimensions,"1,360 × ?");
+    else assert.match(dimensions,/ × \d+ ft$/);
     const checkCourse=async()=>{
       await p.locator("#fly").waitFor();
       assert.equal(p.url(),url);
       assert.equal(await p.locator("#phase").textContent(),name);
+      assert.ok((await p.locator("#tip").textContent()).startsWith(dimensions));
       assert.doesNotMatch(await p.locator(".hud").innerText(),/RWY|runway/i);
       assert.ok(await p.locator("#ils").isVisible());
       assert.ok(await p.locator("#power").isHidden());

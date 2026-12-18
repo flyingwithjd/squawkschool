@@ -1,4 +1,4 @@
-import { whenUnlocked } from '../js/gate.js?v=0498924f9b'
+import { whenUnlocked } from '../js/gate.js?v=6e628eeb68'
 
 whenUnlocked(() => {
   const {initial, advance, demo, clamp, KNOT, dt, path} = Landing
@@ -26,7 +26,7 @@ whenUnlocked(() => {
   let course=readCourse()
   let picking=!course
   const conditions=e=>e.night?'Dense fog':e.grass?'Thunderstorms':e.mesa?'Desert crosswind':'Lakeside sunset'
-  const dimensions=e=>e.length.toLocaleString('en-US')+' × '+e.width+' ft'
+  const dimensions=e=>e.length.toLocaleString('en-US')+' × '+(e.cliff?'?':e.width+' ft')
   for(const [id,field] of fields){
     const card=document.createElement('a')
     card.href=route(id)
