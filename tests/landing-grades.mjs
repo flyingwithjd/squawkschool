@@ -12,6 +12,7 @@ function fly(field,pilot=L.demo,directStrike){
     assert.deepEqual(Object.keys(report),["failure"]);
     assert.equal(report.failure.letter,f.lightningHit?"—":"F");
     assert.ok(report.failure.title);
+    assert.ok(report.failure.text);
     return {f,...report};
   }
   const {approach,landing}=report;
@@ -31,6 +32,12 @@ for(const result of [valley,fly("medium"),fly("hard"),notch]){
   assert.match(result.approach.letter,/^A[+-]?$/,result.f.env.name);
   assert.equal(result.landing.letter,"A+");
   assert.equal(result.landing.points,L.score(result.f));
+  // Reuse a clean touchdown to check the reference for a long landing.
+  const f=result.f, env=f.env, hit={...f.contact,s:env.aim+600};
+  const tip=L.grade({...f,contact:hit,impacts:[hit]}).text;
+  if(env.cliff)assert.match(tip,/bar on the left, 650 ft/);
+  else if(env.cloud)assert.match(tip,/wheel tracks.*hangar/);
+  else assert.ok(tip.includes((env.aim+170).toLocaleString('en-US')+' ft'));
 }
 
 // Both corrections once capped the landing at B despite a precise touchdown.
@@ -68,6 +75,7 @@ for(const [pull,reason] of [[-1,"Excessive impact"],[0,""],[1,"Stall at impact"]
   assert.ok(f.bounces>0);
   assert.deepEqual(approach,valley.approach);
   assert.equal(landing.letter,"F");
+  assert.match(landing.text,/severe bounce calls for a go-around/);
 }
 
 // An immediate turn catches the inner corner of the slab with the tread.

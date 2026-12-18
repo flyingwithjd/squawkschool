@@ -1,4 +1,4 @@
-import { whenUnlocked } from '../js/gate.js?v=6e628eeb68'
+import { whenUnlocked } from '../js/gate.js?v=2dba1bc585'
 
 whenUnlocked(() => {
   const {initial, advance, demo, clamp, KNOT, dt, path} = Landing
@@ -546,7 +546,8 @@ whenUnlocked(() => {
     if(failure){
       const grade=failure.letter==='—'?'<span class="phase-score">Unscored</span>':
         '<b class="grade">'+failure.letter+'</b>'
-      $('grades').innerHTML='<h3 class="flight-failure">'+grade+' '+failure.title+'</h3>'
+      $('grades').innerHTML='<h3 class="flight-failure">'+grade+' '+failure.title+'</h3>'+
+        (failure.text?'<p>'+failure.text+'</p>':'')
     }else{
       $('grades').innerHTML=phaseGrade('approach','Approach',approach)+phaseGrade('landing','Landing',landing)
     }

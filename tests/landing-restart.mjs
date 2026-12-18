@@ -8,13 +8,13 @@ await diagramTest(async({p,press})=>{
   const instruments=()=>p.locator("#speed,#height,#pitch,#vsread,#heading,#power:visible").allTextContents();
   const initial=await instruments();
 
-  // Run the real demo in 100 ms frames, stopping at rollout or the review.
-  const demo=stopAtRollout=>p.evaluate(stop=>{
+  // Run in 100 ms frames, stopping at rollout or the review.
+  const runFlight=(button,stopAtRollout=false)=>p.evaluate(([button,stop])=>{
     const raf=window.requestAnimationFrame, queue=[];
     const phase=document.querySelector("#phase");
     try{
       window.requestAnimationFrame=fn=>queue.push(fn);
-      document.querySelector("#watch").click();
+      document.getElementById(button).click();
       for(let i=0;i<600 && queue.length && document.querySelector("#overlay").hidden;i++){
         if(stop && phase.textContent.endsWith("Rollout"))break;
         for(const fn of queue.splice(0))fn(i*100);
@@ -23,8 +23,8 @@ await diagramTest(async({p,press})=>{
       window.requestAnimationFrame=raf;
       queue.forEach(fn=>requestAnimationFrame(fn));
     }
-  },stopAtRollout);
-  await demo(true);
+  },[button,stopAtRollout]);
+  await runFlight("watch",true);
   await press(p.locator("#take"));
   assert.equal(await p.locator("#phase").textContent(),"Rollout");
   assert.notDeepEqual(await instruments(),initial);
@@ -57,7 +57,7 @@ await diagramTest(async({p,press})=>{
   await press(p.locator("#overlay").getByRole("button",{name:"Restart"}));
   assert.ok(await p.locator("#overlay").isHidden());
   assert.deepEqual(await instruments(),initial);
-  await demo(false);
+  await runFlight("watch");
   await p.locator("#overlay[data-page=result]").waitFor();
   assert.deepEqual(await p.locator("#grades .grade").allTextContents(),["A+","A+"]);
   assert.equal(await p.locator("#grades .phase-score").count(),2);
@@ -67,6 +67,15 @@ await diagramTest(async({p,press})=>{
   }),"Both phases should be visible when the review opens");
   await press(p.getByRole("button",{name:"Fly it yourself"}));
   assert.equal(await p.locator("#best").textContent(),"");
+  // A hands-off arrival shows just one F, its reason and a useful retry tip.
+  await runFlight("fly");
+  await p.locator("#overlay[data-page=result]").waitFor();
+  assert.deepEqual(await p.locator("#grades .grade").allTextContents(),["F"]);
+  assert.match(await p.locator(".flight-failure").innerText(),/Nose gear collapse/);
+  const tip=p.locator("#grades p");
+  assert.ok(await tip.isVisible());
+  assert.match(await tip.innerText(),/pitch and sink rate/);
+  await press(p.getByRole("button",{name:"Try again"}));
   await press(p.locator("#landing-home"));
   await p.locator("#courses").waitFor();
 },{widths:"390,1366"});

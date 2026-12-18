@@ -1839,72 +1839,74 @@
     const loss=timeCost+Object.values(costs).reduce((sum,n)=>sum+n,0)
     const points=clamp(Math.round(1000-loss),200,a.stall!=null?300:1000)
     const result=(title,text)=>({letter:scoreLetter(points),points,title,text})
-    if(a.stall!=null)return result('Stall on final',
-      'The wing stalled at '+Math.round(a.stall)+' KIAS before idle. Use smaller pitch changes and watch your speed.')
+    if(a.stall!=null)return result('We still needed that lift',
+      'The wing stalled at '+Math.round(a.stall)+' KIAS before idle. Make smaller pitch changes and keep an eye on airspeed.')
 
     // Coach the largest contributor with its own measurement.
     const largest=values=>Object.keys(values).reduce((x,y)=>values[x]>=values[y]?x:y)
     const atIdle=largest(costs)
     if(points<950 && timeCost>costs[atIdle]){
       const cause=largest({high:a.high,low:a.low,offset:a.offset,bank:a.bank,speed:a.speed})
-      const duration=a[cause].toFixed(1)+' seconds'
+      const seconds=a[cause].toFixed(1)
+      const duration=seconds+(seconds==='1.0'?' second':' seconds')
       switch(cause){
-        case 'high':return result('High on final','You spent '+duration+' more than '+a.pathLimit+' ft above the glide path. Lower the nose a little earlier.')
-        case 'low':return result('Low on final','You spent '+duration+' more than '+a.pathLimit+' ft below the glide path. Check the descent sooner.')
-        case 'offset':return result('Drift on final','You were over '+a.lineLimit+' ft off center for '+duration+'. Correct drift sooner, then level the wings.')
-        case 'bank':return result('Steep corrections','Bank exceeded 9° for '+duration+'. Use smaller corrections to stay lined up.')
-        case 'speed':return result('Speed control','Airspeed was outside the target range for '+duration+'. Use smaller pitch changes on final.')
+        case 'high':return result('Enjoying the view?','You flew more than '+a.pathLimit+' ft above the glide path for '+duration+'. Lower the nose a little earlier.')
+        case 'low':return result('Getting a close-up','You flew more than '+a.pathLimit+' ft below the glide path for '+duration+'. Check your descent sooner.')
+        case 'offset':return result('Taking the scenic route','You drifted over '+a.lineLimit+' ft off center for '+duration+'. Catch the drift sooner, then level the wings.')
+        case 'bank':return result('Easy on the slalom','You banked past 9° for '+duration+'. Smaller corrections will help you stay lined up.')
+        case 'speed':return result('Busy airspeed needle','Your speed strayed outside the target range for '+duration+'. Try smaller pitch changes on final.')
       }
     }
     if(points<950)switch(atIdle){
-      case 'path':return result(end.pathError>0?'High at idle':'Low at idle',
-        'You were '+Math.round(path)+' ft '+(end.pathError>0?'above':'below')+' the glide path at idle. Start the correction farther out.')
-      case 'offset':return result('Check alignment',
-        'You were '+Math.round(offset)+' ft '+(end.x>0?'right':'left')+' of center at idle. Correct drift sooner.')
-      case 'bank':return result('Bank at idle','You still had '+bank.toFixed(1)+'° of bank at idle. Start leveling the wings sooner.')
-      case 'heading':return result('Check heading','The nose was '+Math.abs(end.yaw).toFixed(1)+'° off runway heading at idle. Finish lining up sooner.')
-      case 'speed':return result(end.speedError>0?'Fast on final':'Slow on final',
-        'Airspeed was '+Math.round(end.kias)+' KIAS at idle. Watch your speed as power comes off.')
-      case 'descent':return result(end.vz< -9?'Steep descent':'Leveled early',
+      case 'path':return result(end.pathError>0?'Runway’s down here':'In a hurry to land?',
+        'At idle you were '+Math.round(path)+' ft '+(end.pathError>0?'above':'below')+' the glide path. Start correcting sooner, while you’ve got room.')
+      case 'offset':return result('A detour on final',
+        'At idle you were '+Math.round(offset)+' ft '+(end.x>0?'right':'left')+' of center. Catch that sideways drift a little sooner.')
+      case 'bank':return result('One wing’s in a hurry','You still had '+bank.toFixed(1)+'° of bank at idle. Give the wings a little more time to level out.')
+      case 'heading':return result('Eyes front, nose too','The nose pointed '+Math.abs(end.yaw).toFixed(1)+'° off runway heading at idle. Finish lining up a little sooner.')
+      case 'speed':return result(end.speedError>0?'Ahead of schedule':'Taking it slow',
+        'You reached idle at '+Math.round(end.kias)+' KIAS, '+(end.speedError>0?'above':'below')+' target. Watch your speed as the power comes off.')
+      case 'descent':return result(end.vz< -9?'Going down!':'The flare jumped the gun',
         end.vz< -9?'You were descending at '+Math.round(-end.vz*60)+' ft/min at idle. Ease back a little sooner.':
-          'The descent flattened before idle. Wait a little longer to begin the flare.')
+          'You leveled off before idle. Give it another moment before starting the flare.')
     }
     const line=offset<1?'within 1 ft of center':Math.round(offset)+' ft '+(end.x>0?'right':'left')+' of center'
-    return result('Stable final','You followed the glide path and reached idle at '+Math.round(end.kias)+' KIAS, '+line+'.')
+    return result('Right on the money','You tracked the glide path nicely and reached idle at '+Math.round(end.kias)+' KIAS, '+line+'.')
   }
   // The landing score also drives session bests and The Notch star.
   function grade(f) {
     if(f.lightningHit){
       const side=f.lightningHit.bearing<0?'left':'right'
-      return {letter:'—',title:'Lightning strike',text:'The '+side+' wing buckled and lost lift. The airplane rolled toward the damaged side. This rare storm event doesn’t count toward your score.'}
+      return {letter:'—',title:'Lightning strike',text:'That one’s on the weather. The '+side+' wing buckled and lost lift, rolling you to the '+side+'. This flight won’t count toward your score.'}
     }
     const c = hardestImpact(f)
     const failure=f.reason || (f.impacts.some(hit=>hit.stalled) && 'Stall at impact')
     if (failure) {
       if(f.excursion)return {letter:'F',title:f.excursion.touchdown?'Landed off runway':'Drifted off runway',
-        text:f.excursion.touchdown?'Line up with the center of the strip earlier and watch for sideways drift in the flare.':
-          'Keep watching the centerline after touchdown. Small corrections early in the rollout leave more room to stop.'}
+        text:f.excursion.touchdown?'One wheel went exploring. Line up with the middle of the strip earlier and watch for drift in the flare.':
+          'The runway got away from us. Keep tracking the middle after touchdown and make small corrections early in the rollout.'}
       const feedback = {
-        'Canyon impact':'The airplane hit the sandstone below the plateau. Keep the runway in line with the glide path and correct drift before the rim.',
-        'Lake impact':'You came down in the lake. Use the approach lights for alignment and check your glide path before reaching the shore.',
-        'Over the edge':'The airplane tipped over the broken edge of the strip. Use the lights on the left to judge your distance from the cliff.',
-        'Rock strike':'You hit the mountainside. Watch the left wingtip as the rock wall bends toward the strip.',
-        'Tree strike':f.treeHit?.tree.s<0?'You hit a trunk before the clearing. Watch the last row of treetops on approach.':'You hit a tree trunk. Watch for drift near the edge of the strip.',
-        'Right gear collapse':'The faded stripe marks the old runway center. Line up just left of it to keep the right wheel clear of the raised slabs.',
-        'Wreck strike':f.wreckHit?.station>cornerStart?'The last wreck blocks the left shoulder at the cliff. Touch down earlier and stay centered through rollout.':
-          f.wreckHit?.smoking?'The smoking wreck spans the runway '+f.wreckHit.station+' ft past the threshold. Clear its tail before you flare.':
-          'You clipped the wreck on the left. The skid marks curve into it. Aim through the gap between the torn wing and the broken edge.',
-        'Tail strike':'The nose rose too far. Try less back pressure during the flare and rollout.',
-        'Wing strike':'Too much bank at contact. Correct drift earlier and level the wings before the flare.',
-        'Stall at impact':'The wing stalled and the descent steepened. Try a smaller, more gradual pull and watch how much speed you trade for height.',
-        'Short of the runway':'You touched down before the threshold. Pushing the yoke forward steepened the descent. Try staying closer to the starting attitude.',
-        'Nose gear collapse':'The nosewheel took the impact first. Watch the pitch and sink rate at contact.',
-        'Excessive impact':'The descent was too steep at contact. Aim for a smooth transition without climbing away from the surface.',
-        'Overrun':f.departure?.end?'You ran past the broken edge of the runway. Touch down earlier and watch your speed in the flare.':'You ran out of runway before the airplane stopped. Touch down earlier and watch your speed in the flare.',
-        'Off the runway':'Your wheels missed the strip. Correct the drift earlier and level the wings.',
-        'Left the runway':'You ran out of room during rollout. Check both touchdown location and alignment.',
-        'Beyond the runway':'The airplane floated past the runway. Try a smaller pull.',
-        'Approach discontinued':'The runway is out of reach. Try smaller corrections to keep the centerline in view.'
+        'Canyon impact':'The runway’s upstairs. You hit sandstone below the plateau. Stay on the glide path and correct drift before the rim.',
+        'Lake impact':'We didn’t spring for the floats. Line up with the approach lights and check your glide path before the shore.',
+        'Over the edge':'That’s a long way down. Use the lights on the left to judge how much room you have before the broken right edge.',
+        'Rock strike':'The mountain held its line. Watch your left wingtip where the wall bends toward the strip.',
+        'Tree strike':f.treeHit?.tree.s<0?'That pine has the right of way. Watch the last row of treetops before the clearing.':
+          'The trees are getting a little too friendly. Watch for drift near the edge of the strip.',
+        'Right gear collapse':'The right wheel found a step. The faded stripe marks the old runway center. Aim just left of it to clear the raised slabs.',
+        'Wreck strike':f.wreckHit?.station>cornerStart?'Parking’s tight at the cliff. Touch down earlier and stay centered on rollout to miss the wreck on the left.':
+          f.wreckHit?.smoking?'Quite a speed bump. The smoking wreck spans the runway '+f.wreckHit.station+' ft past the threshold. Clear its tail before you flare.':
+          'Let’s skip the parking spot at the end of those skid marks. Aim between the torn wing on the left and the broken edge.',
+        'Tail strike':'You signed the runway with the tail. The nose came up too far. Try less back pressure in the flare and on rollout.',
+        'Wing strike':'That wingtip got a close look at the ground. You had too much bank at contact. Catch drift earlier and level the wings before the flare.',
+        'Stall at impact':'The wings called it a day a little early. The stall steepened your descent. Pull back more gradually and watch your speed.',
+        'Short of the runway':'The wheels jumped the gun. They touched down before the threshold. Stay closer to the starting pitch to avoid steepening the descent.',
+        'Nose gear collapse':'The nosewheel volunteered for the whole job. It hit first. Check your pitch and sink rate at contact.',
+        'Excessive impact':'That’ll wake the passengers. Your descent was too steep at contact. Ease into the flare without climbing away from the runway.',
+        'Overrun':(f.departure?.end?'We used every inch. And then some air.':'The runway stopped before we did.')+' Touch down earlier and watch your speed in the flare.',
+        'Off the runway':'The wheels picked their own landing spot. Catch the drift sooner and level the wings.',
+        'Left the runway':'We’ve gone off-roading. Check the replay for your touchdown spot and alignment before you ran out of room.',
+        'Beyond the runway':'Lovely low pass. You floated right past the runway. Try a little less pull in the flare.',
+        'Approach discontinued':'We’ve gone sightseeing. The runway’s out of reach. Try smaller corrections to keep the strip in view.'
       }
       return {letter:'F',title:failure,text:feedback[failure]}
     }
@@ -1913,17 +1915,18 @@
       const high = f.bounceHeight>4
       const severe = high || c.sink>480 || c.pitch<REST_PITCH || f.bounces>1 || (f.rollBank>11 && !recovered)
       const first=f.impacts[0]
+      const hops=f.bounces>1?f.bounces+' bounces. ':''
       const text=first.liftAtRelease>=1
-        ? 'The wings were still making enough lift to unload the wheels. Check your speed and back pressure around the first touchdown.'
-        : 'Watch how the gear compressed at contact and the airplane rose again. Check your sink rate and pitch in the replay.'
-      return {letter:severe?'F':recovered?'D-':'D', title:f.bounces>1?'Repeated bounces':high?'Severe bounce':'Bounced landing',
-        text:text+' A severe bounce calls for a go-around.'}
+        ? 'The wings still had enough lift to unload the wheels. Check speed and back pressure at first contact.'
+        : 'The gear compressed and bounced you back up. Check sink rate and pitch at first contact in the replay.'
+      return {letter:severe?'F':recovered?'D-':'D', title:f.bounces>1?'How many can we log?':high?'Quite a bounce!':'One extra hop',
+        text:hops+text+' A severe bounce calls for a go-around.'}
     }
     if (f.rollBank>11) {
-      if(recovered)return {letter:'D-',title:'Low wing over the edge',
-        text:'You recovered with the right wing over the drop. Level the wings earlier to avoid rolling onto one wheel.'}
-      return {letter:'F', title:'Excessive bank on rollout',
-        text:'The airplane rolled too far onto one main wheel. Check the replay for the moment the opposite wing began to rise.'}
+      if(recovered)return {letter:'D-',title:'Made me look down',
+        text:'You saved it with the right wing over the drop. Level the wings sooner to avoid rolling onto one wheel.'}
+      return {letter:'F', title:'Unicycle mode',
+        text:'You rolled too far onto one main wheel. Watch the replay for the moment the opposite wing starts to rise.'}
     }
     const bank=Math.abs(c.bank), heading=Math.abs(c.drift), offset=Math.abs(c.x)
     const sideways=Math.abs(c.lateral)
@@ -1951,49 +1954,58 @@
     const unsafe=f.landingStall!=null || c.first.includes('nose') || sideways>6 || c.pitch<REST_PITCH || bank>7 || heading>5 || offset>48 || station>2500
     const cost=Math.max(sink+penalty,unsafe?331:badRoll?116:0)
     const letter=excellent?'A+':bands.find(([,,limit])=>cost<=limit)[0]
-    let title='Smooth landing', text='Good timing. Check the replay to see where you started the flare.'
+    let title, text
     if(excellent) {
-      title='Precision landing'
-      text='You settled gently, on speed and close to the centerline, with the wings level and the nose up.'
+      title='Did we land yet?'
+      text='My coffee barely rippled. Soft touchdown, right on speed and close to center, with the wings level and the nose up.'
     } else if(f.landingStall!=null) {
-      title='Stall in the flare'
-      text='The wing stalled at '+Math.round(f.landingStall)+' KIAS after power came off. Ease back more gradually.'
+      title='Almost had it'
+      text='The wing stalled at '+Math.round(f.landingStall)+' KIAS in the flare. Ease back more gradually as the power comes off.'
     } else if(badRoll || f.noseSink>25) {
-      title='Check the rollout'
-      text=f.rollOffset>15 || f.rollBank>5?'Watch lateral drift through touchdown and keep the wings under control as the wheels take the load.'
-        :'Lower the nose gradually as speed falls. Keep using the yoke after the mains touch.'
+      const drift=f.rollOffset>15 || f.rollBank>5
+      title=drift?'A wobbly finish':f.wheels.nose.touched?'Easy on the nose':'Still doing a wheelie'
+      text=drift?'Watch for drift through touchdown. Keep the wings under control as the wheels take the weight.'
+        :'The mains are down. You’re still flying. Use the yoke to ease the nose down as you slow.'
     } else if(f.balloon>2 || equivalent<48) {
-      title='Too much pull'
-      text='The plane traded speed for height and then sank. Try easing back more gradually as the runway comes up.'
+      title='A little extra airtime'
+      text='You traded speed for height, then sank back down. Ease back more gradually as the runway comes up.'
     } else if(c.pitch<REST_PITCH || c.first.includes('nose')) {
-      title='Nose low'
+      title='A little nosy'
       text=f.flareTime===null?'The nose stayed low. Start a small, gradual pull a little earlier in the flare.'
-        :'The airplane was still descending quickly. Try increasing back pressure smoothly through the last few feet.'
+        :'The nose was low at contact. Build back pressure smoothly through the last few feet to slow the descent.'
     } else if(sideways>2 || heading>1.5 || bank>3 || offset>12) {
-      title='Check alignment'
-      text='Finish the correction sooner. Level the wings and look for any remaining sideways drift.'
+      title='A bit of a shuffle'
+      text='Finish lining up sooner. Level the wings and check for any last bit of sideways drift before the wheels touch.'
     } else if(station>1400 || station<800) {
-      title=station>1400?'Long landing':'Early touchdown'
-      text=f.env.cloud?'Use the hangar on the right to judge midfield. Touch down between the wheel tracks as you come alongside it.':
-        'Look for the paired white markers about '+(f.env.aim+170).toLocaleString('en-US')+' ft past the threshold.'
+      const long=station>1400
+      title=long?'Saving runway for later?':'Early bird'
+      const marker=(f.env.aim+170).toLocaleString('en-US')
+      text=(long?'You touched down long. ':'You touched down early. ')+(f.env.cloud?
+        'Aim between the wheel tracks as you come alongside the hangar on the right.':
+        f.env.cliff?'Look for the long white bar on the left, '+marker+' ft past the threshold. Stay just left of the faded stripe.':
+        'Look for the pair of white markers about '+marker+' ft past the threshold.')
     } else if(tooFast || flat) {
-      title=flat?'Nearly flat':'Fast touchdown'
-      text='Ease the nose up a little more through the flare. Watch the airspeed as you hold the plane just above the runway.'
+      title=flat?'Chin up':'In the fast lane'
+      text=(flat?'You touched down nearly flat. ':'You touched down fast. ')+'Ease the nose up a bit more in the flare and watch your airspeed just above the runway.'
     } else if(sink>92) {
-      title=sink>165?'Firm touchdown':'Good landing'
-      text='Try a touch more back pressure in the last few feet to soften contact.'
+      title=sink>165?'That stirred my coffee':'Just a little bump'
+      text='A touch more back pressure in the last few feet will help soften the touchdown.'
     } else if(!cleanRoll) {
-      text='The main wheels settled softly. Refine the nosewheel contact and track the centerline through rollout.'
+      title='Stick the finish'
+      text='The mains tiptoed in. Ease the nosewheel down and keep tracking the middle through rollout.'
     } else if(!aligned) {
-      text='Soft contact. For an A+, refine the lineup and finish with wings level.'
+      title='Quiet arrival'
+      text='You snuck that one in. For an A+, tighten up the lineup and finish with the wings level.'
     } else if(sink>40) {
-      text='You were close. An A+ takes a touchdown at 40 ft/min or less, plus precise speed, position and attitude.'
+      title='Nearly butter'
+      text='For an A+, aim for 40 ft/min or less at touchdown and nail the speed, position and attitude.'
     } else {
-      text='Soft contact. Check your touchdown speed, pitch and position against the A+ targets.'
+      title='On tiptoe'
+      text='That was soft. Check your touchdown speed, pitch and position against the A+ targets.'
     }
     if(f.onPanel && f.speed===0){
       title='Stopped on the last slab'
-      text='All three wheels held on the remaining concrete. Touch down earlier for more braking room.'
+      text='All three wheels fit. I checked twice. Touch down earlier for a little more braking room.'
     }
     return {letter,title,text}
   }
@@ -2016,11 +2028,11 @@
     const first=f.impacts[0]
     // Credit a soft first contact even if a later bounce costs points.
     if(first && first.sink<=40 && !first.first.includes('nose') && f.time-first.time>.35 && /^[DF]/.test(outcome.letter)){
-      outcome.text='First contact was soft at '+Math.round(first.sink)+' ft/min. '+outcome.text
+      outcome.text='Nice soft first touch at '+Math.round(first.sink)+' ft/min. '+outcome.text
     }
     return {
       approach:f.start==='final' && f.approach.idle ? gradeApproach(f.approach) :
-        {letter:'—',points:null,title:'Not flown',text:'This run started near the flare.'},
+        {letter:'—',points:null,title:'Straight to the good bit',text:'You started near the flare, so there’s no approach to grade.'},
       landing:{...outcome,points:score(f,outcome)}
     }
   }
