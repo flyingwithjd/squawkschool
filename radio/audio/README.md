@@ -2,7 +2,7 @@
 
 ## Full transmissions
 
-The local trainer uses a stable synthetic cast. Tower uses Jamie (James preset) at Liberty Municipal, Jeffrey at Squawk Regional and Nick at Squawk International. Ground uses Javert from Pocket TTS. Approach, Departure and traffic use Kyutai TTS with donated voice presets 3973, Greggy, Hannah, oldNerd2 and Allen respectively. See [voice credits](credits.txt). Check the separate permissions for legacy speakers before commercial distribution.
+The local trainer uses a stable synthetic cast. Tower uses Jamie (James preset) at Liberty Municipal, Jeffrey at Squawk Regional and Nick at Squawk International. International Ground uses Kore from Kokoro. Ground at the other airports uses Javert from Pocket TTS. Approach, Departure and traffic use Kyutai TTS with donated voice presets 3973, Greggy, Hannah, oldNerd2 and Allen respectively. See [voice credits](credits.txt). Check the separate permissions for legacy speakers before commercial distribution.
 
 The browser fetches one small index per active role, then requests the matching MP3. An exact transmission wins. With a different student ID the trainer can join an address to a whole instruction in the same voice. Student examples can have the callsign in the middle or at the end. Weather uses four AWOS or five ATIS sections because the observation changes on each flight. Only complete matches play. A missing index, unavailable clip or uncatalogued sentence falls back to the original recordings, then to device speech. The microphone and recognition model are independent of this library.
 
@@ -14,7 +14,7 @@ node tools/radio-recordings.mjs > "$WORK/jobs.json"
 for voice in marius javert; do
   "$POCKET_PY" tools/render-radio-recordings.py "$WORK/jobs.json" "$WORK/takes" --voice "$voice"
 done
-for voice in pilot af_bella am_eric am_onyx atis awos; do
+for voice in pilot af_bella af_kore am_eric am_onyx atis awos; do
   "$KOKORO_PY" tools/render-radio-recordings.py "$WORK/jobs.json" "$WORK/takes" --voice "$voice" --kokoro "$KOKORO_DIR"
 done
 ```

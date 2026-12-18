@@ -1,11 +1,27 @@
-import {LEAD_RADIUS,TAXI_RADIUS,bayLane} from "./pavement.js?v=c7d91a56b8";
+import {LEAD_RADIUS,TAXI_RADIUS,bayLane} from "./pavement.js?v=be8af2f9b2";
 // Plan speed against distance once per leg. A time-compressed straight can
 // run quickly, but the same groundspeed through a taxi corner looks like a skid.
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 const delta=(a,b)=>((b-a+540)%360)-180;
 const angle=(p,q)=>Math.atan2(q.x-p.x,p.z-q.z)*180/Math.PI;
 
-export function paceFlight(curve,minimumMs,groundOnly=false,{traffic=false}={}) {
+// A time-compressed shot has one end point for both displays. A student
+// extending downwind must keep flying while the other pilot lands.
+// Leave short traffic movements and stationary ground holds independent.
+export function pairTrafficLeg(own,traffic){
+  traffic.t0=own.t0;
+  if(traffic.spacing){
+    // They are already moving at the first call. Reach the usual base
+    // turn while the arrival is still coming down final.
+    own.distance=t=>clamp(t+.75*t*(1-t),0,1);
+    own.dur=traffic.dur;
+    return;
+  }
+  traffic.dur=Math.min(traffic.dur,Math.max(own.dur,10000));
+  own.dur=Math.max(own.dur,traffic.dur);
+}
+
+export function paceFlight(curve,minimumMs,groundOnly=false,{traffic=false,spacing=false}={}) {
   const length=curve.getLength();
   const count=clamp(Math.ceil(length/.65),80,3000);
   const ds=length/count, points=curve.getSpacedPoints(count);
@@ -33,6 +49,10 @@ export function paceFlight(curve,minimumMs,groundOnly=false,{traffic=false}={}) 
     if(groundOnly)return 32;
     if(touchdown>=0){
       const distance=(i-touchdown)*ds;
+      // The pavement is drawn much larger than the surrounding pattern.
+      // On a long straight-in, cruise down final and transition smoothly
+      // to runway scale near the threshold instead of racing to touchdown.
+      if(spacing && distance<0)return 8+(passSpeed-8)*clamp(1+distance/110,0,1);
       if(distance<0)return passSpeed+Math.max(0,-distance-95)*.32;
       if(!touchAndGo)return Math.max(17,passSpeed-distance*.022);
       return passSpeed+distance*.35; // touch and go
@@ -47,7 +67,7 @@ export function paceFlight(curve,minimumMs,groundOnly=false,{traffic=false}={}) 
     const bend=i>0&&i<count?Math.max(wide,local*.87):wide;
     const straight=groundOnly?54:ground?rollLimit:clamp(length*.32,125,260);
     const limit=traffic?Math.min(trafficLimit(i),straight):straight;
-    return clamp((ground?42:turnRate)/Math.max(bend,.01),ground?2:12,limit);
+    return clamp((ground?42:turnRate)/Math.max(bend,.01),ground?2:spacing?8:12,limit);
   });
   // Bound acceleration in both directions so braking starts before a turn.
   // A visitor on final is already moving at the start of the shot.
@@ -61,7 +81,8 @@ export function paceFlight(curve,minimumMs,groundOnly=false,{traffic=false}={}) 
   const seconds=time[count];
   // Preserve scripted holds and long ambient flybys. A whole circuit can
   // take longer than a straight leg, even for the same requested duration.
-  const dur=Math.max(minimumMs,seconds*1000);
+  // Only the paired, compressed straight-in has a fixed shot length.
+  const dur=spacing?minimumMs:Math.max(minimumMs,seconds*1000);
   function rawDistance(t){
     if(t<=0)return 0;
     if(t>=1)return 1;
@@ -195,7 +216,7 @@ export function pathTools(THREE){
   }
 
   // Both displays use the same route, acceleration and turn limits.
-  function planLeg(start,nodes,{traffic=false,durationMs}={}) {
+  function planLeg(start,nodes,{traffic=false,durationMs,spacing=false}={}) {
     if (!nodes.length) return null;
     const curve=buildFlightCurve(buildShapedWaypoints(start,nodes));
     if(!curve) return null;
@@ -212,8 +233,8 @@ export function pathTools(THREE){
     else if (isTakeoff) minimum=clamp(len*11,5200,8000);
     else if (isLanding) minimum=clamp(len*12,5400,8200);
     else minimum=clamp(len*9.5,4200,7400);
-    return {curve,len,lastNode,isTakeoff,isLanding,isTouchAndGo,isPureGround,
-      t0:performance.now(),...paceFlight(curve,Math.max(minimum,durationMs||0),isPureGround,{traffic})};
+    return {curve,len,lastNode,isTakeoff,isLanding,isTouchAndGo,isPureGround,spacing,
+      t0:performance.now(),...paceFlight(curve,Math.max(minimum,durationMs||0),isPureGround,{traffic,spacing})};
   }
 
   return {buildFlightCurve,buildShapedWaypoints,planLeg};

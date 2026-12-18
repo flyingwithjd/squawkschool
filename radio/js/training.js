@@ -1,13 +1,13 @@
-import {towerStations} from "./controller-voices.js?v=c7d91a56b8";
-import {validPilotVoice} from "./voice-pack.js?v=c7d91a56b8";
-import {buildCallsign} from "./callsign.js?v=c7d91a56b8";
-import {horizon,rose} from "../../js/views/illustrations.js?v=c7d91a56b8";
-import {runwayPlan} from "../data/runways.js?v=c7d91a56b8";
-import { lessons } from "../data/decisions.js?v=c7d91a56b8";
-import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=c7d91a56b8";
-import { esc } from "../../js/core/util.js?v=c7d91a56b8";
-import {AIRPORTS} from "../data/airports.js?v=c7d91a56b8";
-import {course,stages,stageOf,nextFlight,practiceCases as situations} from "../data/school.js?v=c7d91a56b8";
+import {towerStations} from "./controller-voices.js?v=be8af2f9b2";
+import {validPilotVoice} from "./voice-pack.js?v=be8af2f9b2";
+import {buildCallsign} from "./callsign.js?v=be8af2f9b2";
+import {horizon,rose} from "../../js/views/illustrations.js?v=be8af2f9b2";
+import {runwayPlan} from "../data/runways.js?v=be8af2f9b2";
+import { lessons } from "../data/decisions.js?v=be8af2f9b2";
+import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=be8af2f9b2";
+import { esc } from "../../js/core/util.js?v=be8af2f9b2";
+import {AIRPORTS} from "../data/airports.js?v=be8af2f9b2";
+import {course,stages,stageOf,nextFlight,practiceCases as situations} from "../data/school.js?v=be8af2f9b2";
 
 export function welcome(store) {
   const mission=nextFlight(store);
@@ -356,7 +356,7 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
       needed:[store.tap?"Practice with Tap to Talk":"Practice with Hold to Talk","Your voice stays on this device."],
       restoring:["Voice pack downloaded","Preparing speech recognition…"],
       loading:["Downloading voice pack",recognizer.progress===100?"Preparing speech recognition…":"You can type your calls while you wait."],
-      ready:["Voice pack ready","Your calls are transcribed on this device."],
+      ready:["Voice pack ready","Your calls are transcribed on this device. In lessons, the mic can wait on standby. Recording starts when you press Talk."],
       unavailable:["Voice unavailable","This browser can’t run voice practice. You can still type your calls."],
       error:["Voice pack unavailable","Try again or type your calls for now."]
     }[phase];

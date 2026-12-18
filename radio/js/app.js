@@ -1,14 +1,16 @@
-import {assignControllers,towerStations} from "./controller-voices.js?v=c7d91a56b8";
-import {liveFlight} from "./live-flight.js?v=c7d91a56b8";
-import {responseClock,missionFacts} from "./checkride.js?v=c7d91a56b8";
-import {pilotSpeech} from "./pilot-speech.js?v=c7d91a56b8";
+import {assignControllers,towerStations} from "./controller-voices.js?v=be8af2f9b2";
+import {liveFlight} from "./live-flight.js?v=be8af2f9b2";
+import {responseClock,missionFacts,landingPlan} from "./checkride.js?v=be8af2f9b2";
+import {pilotSpeech} from "./pilot-speech.js?v=be8af2f9b2";
+import {beforeCall,callNavigation,leadsToReply as pairedListen} from "./call-navigation.js?v=be8af2f9b2";
+import {controllerCalls} from "../data/controller-calls.js?v=be8af2f9b2";
 
-import {course,stageOf,nextFlight,practiceCases as situations,randomPractice,flightLink} from "../data/school.js?v=c7d91a56b8";
-import {spokenExample,spokenPilotCall,altitudeWords} from "./phraseology.js?v=c7d91a56b8";
-import {runwayPlan} from "../data/runways.js?v=c7d91a56b8";
-import {localClips,readingDifference} from "./voice.js?v=c7d91a56b8";
-import {welcome,library,bindTraining,stageBrowser} from "./training.js?v=c7d91a56b8";
-import {createMapScene} from "./map-scene.js?v=c7d91a56b8";
+import {course,stageOf,nextFlight,practiceCases as situations,randomPractice,flightLink,resumedTraffic} from "../data/school.js?v=be8af2f9b2";
+import {spokenExample,spokenPilotCall,altitudeWords} from "./phraseology.js?v=be8af2f9b2";
+import {runwayPlan} from "../data/runways.js?v=be8af2f9b2";
+import {localClips,readingDifference} from "./voice.js?v=be8af2f9b2";
+import {welcome,library,bindTraining,stageBrowser} from "./training.js?v=be8af2f9b2";
+import {createMapScene} from "./map-scene.js?v=be8af2f9b2";
 // Squawk School Radio Trainer — v3 Full-Screen Glass Cockpit Controller.
 // Hub: Callsign setup, natural multi-voice selector, Random Flight Generator, smooth in-place filtering,
 //      and research-backed Real-World Slang Decoder.
@@ -16,18 +18,18 @@ import {createMapScene} from "./map-scene.js?v=c7d91a56b8";
 //      moving map (with magenta Direct-To line + Class D ring), floating ATC subtitle, and an ALWAYS-VISIBLE
 //      bottom thumb dock (Hold-to-Talk PTT, Type bar, Retry Call & Continue).
 
-import { whenUnlocked } from "../../js/gate.js?v=c7d91a56b8";
-import { esc } from "../../js/core/util.js?v=c7d91a56b8";
-import { AIRPORTS, createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=c7d91a56b8";
-import { journey,secondLeg, pickAmbientChatter,buildAwosBroadcast } from "../data/missions.js?v=c7d91a56b8";
-import {towerAtis} from "../data/regional.js?v=c7d91a56b8";
-import { AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail, validTail } from "./callsign.js?v=c7d91a56b8";
-import {pilotVoices,validPilotVoice} from "./voice-pack.js?v=c7d91a56b8";
-import { createRadioAudio } from "./audio.js?v=c7d91a56b8";
-import { interpretTransmission,evaluateTransmission,transcriptEdits } from "./evaluator.js?v=c7d91a56b8";
-import { createAirportScene } from "./scene3d.js?v=c7d91a56b8";
-import { createAirportDiagram } from "./diagram.js?v=c7d91a56b8";
-import { termify, initTermPopovers } from "./terms.js?v=c7d91a56b8";
+import { whenUnlocked } from "../../js/gate.js?v=be8af2f9b2";
+import { esc } from "../../js/core/util.js?v=be8af2f9b2";
+import { AIRPORTS, createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=be8af2f9b2";
+import { journey,secondLeg, pickAmbientChatter,buildAwosBroadcast } from "../data/missions.js?v=be8af2f9b2";
+import {towerAtis} from "../data/regional.js?v=be8af2f9b2";
+import { AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail, validTail } from "./callsign.js?v=be8af2f9b2";
+import {pilotVoices,validPilotVoice} from "./voice-pack.js?v=be8af2f9b2";
+import { createRadioAudio } from "./audio.js?v=be8af2f9b2";
+import { interpretTransmission,evaluateTransmission,transcriptEdits } from "./evaluator.js?v=be8af2f9b2";
+import { createAirportScene } from "./scene3d.js?v=be8af2f9b2";
+import { createAirportDiagram } from "./diagram.js?v=be8af2f9b2";
+import { termify, initTermPopovers } from "./terms.js?v=be8af2f9b2";
 
 // Same review threshold as in the P6/P7 comparison. Confidence decides whether to
 // verify the transcript, never how many points a transmission earns.
@@ -271,7 +273,7 @@ function renderHub() {
   }
   const preview=main.querySelector(".rd-airframe");
   const aircraftSelect=main.querySelector("#rd-aircraft");
-  const stage=import("../../js/views/hero172.js?v=c7d91a56b8").then(m=>{
+  const stage=import("../../js/views/hero172.js?v=be8af2f9b2").then(m=>{
     if(preview.isConnected)return m.mountHero172(preview,true,store.model);
   });
   const scope=main.querySelector("#random-scope");
@@ -507,27 +509,17 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     airport.nodes[key].altFt=ft;
     airport.nodes[key].y=ft/FEET_PER_UNIT;
   }
-  let previousMessage=null;
+  let previousMessage=null,shortCallAllowed=false;
   if (single) {
     const index=run.steps.findIndex(s=>s.id===single);
     if (index<0) return renderHub();
     // Rehearsing one call starts everyone at that point of the flight.
     // Otherwise an aircraft that already landed can reappear on final.
-    for (const item of run.steps.slice(0,index)) {
-      const choice=item.choices?.find(c=>c.correct);
-      const end=item.replyPath?.at(-1) || choice?.path?.at(-1);
-      if (end) run.startNode=end;
-      if(item.stageTraffic)run.initialTraffic=item.stageTraffic;
-      const moves=item.trafficMoves || choice?.trafficMoves;
-      if(moves?.length)run.initialTraffic=run.initialTraffic.flatMap(actor=>{
-        const move=moves.find(m=>m.id===actor.id);
-        if(!move)return [actor];
-        if(move.removeOnDone)return [];
-        const to=move.path.at(-1);
-        return [{...actor,path:null,...(typeof to==="string"?{nodeId:to}:{nodeId:null,...to})}];
-      });
-      previousMessage=item.atcReply || item.atcConfirm || item.arrivalAtc || item.broadcast || previousMessage;
-    }
+    const entry=beforeCall(run,index);
+    run.startNode=entry.nodeId;
+    previousMessage=entry.lastAtc;
+    shortCallAllowed=entry.abbrevAllowed;
+    run.initialTraffic=resumedTraffic(run,index);
     const selected={...run.steps[index],atcReply:null,atcConfirm:null,decide:false};
     const next=run.steps[index+1];
     const action=next?.choices?.find(c=>c.correct);
@@ -591,8 +583,9 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     for(const key of ["nodeId","activeFreq","abbrevAllowed","attempts","incursions","radioLog","kb","intents","tngCount","lastAtc"]) state[key]=resume[key];
     state.tipsCollected=new Set(resume.tips);
   }
-  if (single) state.abbrevAllowed=!!previousMessage?.setsAbbrev;
+  if (single) state.abbrevAllowed=shortCallAllowed;
   const freqEntries = Object.entries(airport.freqs);
+  const browse=!live && !single && callNavigation(run.steps,0).total>1;
 
   main.innerHTML = `
     <div class="fs-app" id="fs-app" data-mode="${esc(store.mode)}">
@@ -609,7 +602,11 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
 
         <div class="fs-status">
           <span>${esc(store.mode)} <span class="fs-field-name">· ${esc(airport.name)}</span></span>
-          <span id="fs-step-pill">1/${run.steps.length}</span>
+          <div class="fs-step-nav" role="group" aria-label="Flight progress">
+            ${browse?'<button type="button" id="fs-prev-call" aria-label="Previous call" title="Previous call"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M12.5 4 6.5 10l6 6"/></svg></button>':""}
+            <span id="fs-step-pill" aria-live="polite"></span>
+            ${browse?'<button type="button" id="fs-next-call" aria-label="Next call" title="Next call"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m7.5 4 6 6-6 6"/></svg></button>':""}
+          </div>
           ${live?'<span id="fs-clock" role="timer"></span>':""}
         </div>
 
@@ -633,15 +630,17 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
         <button type="button" data-camera="traffic" aria-pressed="true">Follow traffic</button>
       </div>
       <!-- Keep the identity and map shortcut visible at every viewport size. -->
-      <div class="fs-gps" id="fs-gps" role="button" tabindex="0" title="Tap to expand Airport Diagram / GPS">
-        <div class="fs-gps-head">
+      <button type="button" class="fs-gps" id="fs-gps" aria-label="Open airport map with traffic and taxiways" title="Airport map (M)" aria-controls="fs-modal">
+        <span class="fs-gps-head">
           <span class="fs-gps-cs">${esc(airport.id)} · <span class="fs-radio-model">${esc(radioAircraft(aircraft).name)} · </span><b class="fs-radio-tail">${esc(callsign.tail)}</b></span>
-          <span id="fs-gps-mode">Map</span>
-        </div>
-        <div class="fs-gps-telem" id="fs-gps-telem">HDG ---° · --- FT</div>
-      </div>
+          <span id="fs-gps-mode"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg>Map</span>
+        </span>
+        <span class="fs-gps-telem" id="fs-gps-telem">HDG ---° · --- FT</span>
+      </button>
 
-      <div class="fs-console"><div class="fs-flow">
+      <div class="fs-console">
+      <div class="fs-plan" hidden aria-live="polite" aria-atomic="true"></div>
+      <div class="fs-flow">
       <!-- Floating Speaker Focus Camera Badge (visible when camera pans to Tower or speaking aircraft) -->
       <button type="button" class="fs-spk-pill" id="fs-spk-pill" hidden></button>
 
@@ -686,6 +685,8 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
   const positionEl = main.querySelector("#fs-position");
   const spkPillEl = main.querySelector("#fs-spk-pill");
   const stepPillEl = main.querySelector("#fs-step-pill");
+  const previousCall=main.querySelector("#fs-prev-call");
+  const nextCall=main.querySelector("#fs-next-call");
   const ledEl = main.querySelector("#fs-led");
   const atcEl = main.querySelector("#fs-atc");
   const dockEl = main.querySelector("#fs-dock");
@@ -711,6 +712,14 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     };
   }
   const panel=main.querySelector(".fs-console");
+  const brief=panel.querySelector(".fs-plan");
+  function showPlan(){
+    const goal=landingPlan(run.steps,state.stepIdx,state.intents);
+    const html=goal ? `<span>${goal.choice?"Your choice":"Plan"}</span><strong>${esc(goal.now)}</strong>`+
+      (goal.next?`<span class="fs-plan-next">then ${esc(goal.next.toLowerCase())}</span>`:"") : "";
+    if(brief.innerHTML!==html)brief.innerHTML=html;
+    brief.hidden=!goal;
+  }
   const flow=panel.querySelector(".fs-flow");
   const actions=panel.querySelector(".fs-action-bar");
   actions.classList.toggle("rd-left",!!store.left);
@@ -742,8 +751,22 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
       position:airport.nodes[state.nodeId]?.area,heard:state.lastHeard};
     finishMission();
   }
+  // Match by ID across curriculum changes. Pre-ID saves used only the index.
+  const savedSteps=resume && !resume.stepId && airport.type==="towered"
+    ? run.steps.filter(s=>!(["departure-info","copy-departure","approach-code","approach-inbound","readback-entry","ack-parking"].includes(s.id)
+      || (meta.id==="international-arrival" && ["direct","descent","inbound"].includes(s.id))
+      || (s.id==="atis" && !meta.arrival && meta.id!=="sqr-cold-dep")
+      || (s.id==="readback-tower-ho" && meta.id==="sqr-standby-trap"))) : null;
+  const savedId=resume?.stepId || savedSteps?.[resume.stepIdx]?.id;
+  const startIndex=savedId?Math.max(0,run.steps.findIndex(s=>s.id===savedId)):resume?.stepIdx || 0;
+  // Older flights switched to Tower while still outside the airspace.
+  // Restore the location reached by the new inbound leg on those saves.
+  if(resume && airport.type==="towered" && ["outside","outside_hold"].includes(state.nodeId)){
+    const lastLeg=run.steps.slice(0,startIndex).findLast(s=>s.kind==="taxi");
+    if(lastLeg?.choices?.find(c=>c.correct)?.path?.at(-1)==="inbound_5mi")state.nodeId="inbound_5mi";
+  }
   scene3d.placeAtNode(state.nodeId);
-  motion.setTraffic(resume?.traffic || run.initialTraffic || []);
+  motion.setTraffic(resume ? resumedTraffic(run,startIndex,resume.traffic) : run.initialTraffic || []);
   miniGps.setTraffic(scene3d.getTrafficPositions());
 
   scene3d.setSpeakerFocusListener((focus) => {
@@ -786,9 +809,6 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
   main.querySelector("#fs-app").addEventListener("click",e=>{
     if (!e.target.closest(".fs-tools summary")) toolsMenu.open=false;
   });
-  main.querySelector("#fs-gps").onkeydown=e=>{
-    if(e.key==="Enter" || e.key===" ") {e.preventDefault();e.stopPropagation();openModal("diagram")}
-  };
 
   spkPillEl.addEventListener("click", ()=>{
     if(watchedTraffic)scene3d.clearSpeakerFocus();
@@ -906,6 +926,8 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
   // Modals: Full GPS Diagram, Kneeboard, Radio Log
   function openModal(kind) {
     state.modal = kind;
+    recognizer.cool?.();
+    if(state.pttLive)cancelMic();
     modalBg.hidden = false;
     fullDiagInstance = null;
 
@@ -917,22 +939,21 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
       modalBody.querySelector("#cancel-reset").focus();
     } else if (kind === "diagram") {
       const complex=airport.runways.length>2;
-      modalTitle.textContent = complex ? airport.name+" · Map" : `${airport.id} · ${airport.name} — GPS & Airport Diagram`;
-      const views=[["auto","Overview"],["main",parseInt(airport.runways[0].ends[1])+" L/C/R"],
-        ["pair",parseInt(airport.runways.find(r=>r.axis)?.ends[0])+" L/R"],["follow","Follow"]];
-      modalBody.innerHTML = (complex?`<div class="fs-map-views" role="group" aria-label="Map view">
+      modalTitle.textContent = airport.name+" · Map";
+      const views=complex?[["auto","Overview"],["main",parseInt(airport.runways[0].ends[1])+" L/C/R"],
+        ["pair",parseInt(airport.runways.find(r=>r.axis)?.ends[0])+" L/R"],["follow","Follow"]]:
+        [["auto","Overview"],["airport","Airport"],["follow","Follow"]];
+      modalBody.innerHTML = `<div class="fs-map-views" role="group" aria-label="Map view">
         ${views.map(([key,label])=>`<button type="button" data-view="${key}" aria-pressed="${key===diagramView}">${label}</button>`).join("")}
-      </div>`:"")+`<div class="fs-modal-diag" id="fs-modal-diag"></div>`;
+      </div><div class="fs-modal-diag" id="fs-modal-diag"></div>`;
       fullDiagInstance = createAirportDiagram(modalBody.querySelector("#fs-modal-diag"), airport, { compact: false });
-      if(complex){
+      fullDiagInstance.setView(diagramView);
+      const controls=modalBody.querySelectorAll("[data-view]");
+      for(const button of controls)button.onclick=()=>{
+        diagramView=button.dataset.view;
+        for(const option of controls)option.setAttribute("aria-pressed",String(option===button));
         fullDiagInstance.setView(diagramView);
-        const controls=modalBody.querySelectorAll("[data-view]");
-        for(const button of controls)button.onclick=()=>{
-          diagramView=button.dataset.view;
-          for(const option of controls)option.setAttribute("aria-pressed",String(option===button));
-          fullDiagInstance.setView(diagramView);
-        };
-      }
+      };
       fullDiagInstance.setTraffic(scene3d.getTrafficPositions());
       const step = currentStep();
       const showGuide = store.realism === "guided" && step && step.routeHint;
@@ -1042,9 +1063,75 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
   // A reply on the same channel follows the audio directly. Weather and
   // station changes still have a separate step to copy or tune.
   function leadsToReply(index) {
-    const step = run.steps[index], next = run.steps[index + 1];
-    return step?.kind === "listen" && step.broadcast && next && next.freqKey === step.freqKey &&
-      (next.kind === "readback" || next.kind === "transmit");
+    return pairedListen(run.steps,index);
+  }
+
+  function updateCallNav(){
+    const nav=callNavigation(run.steps,state.stepIdx);
+    stepPillEl.textContent=nav.position+"/"+nav.total;
+    if(!browse)return;
+    previousCall.disabled=nav.previous==null;
+    nextCall.disabled=nav.next==null;
+    nextCall.title=hasCredit(currentStep()) || !currentStep()?.evalSpec ?
+      "Next call" : "Next call · Unanswered calls won’t earn credit";
+  }
+
+  function sameCall(attempt,step){
+    return !!attempt.arrival===!!meta.arrival && attempt.step===step.id;
+  }
+  function hasCredit(step){
+    return step && state.attempts.some(a=>a.passed && sameCall(a,step));
+  }
+  function markSkipped(step){
+    if(!step?.evalSpec || state.attempts.some(a=>(a.skipped || a.passed) && sameCall(a,step)))return;
+    state.attempts.push({step:step.id,arrival:!!meta.arrival,skipped:true,score:null,
+      passed:false,example:step.hint,checks:[],notes:[]});
+    showToast(live?"Call skipped. Checkride will be unscored.":"Call skipped. Return to it for flight credit.");
+  }
+
+  // Seek to the start of the exchange without running the animations or
+  // submitting the example on the pilot's behalf. Keep the same flight seed.
+  function goToCall(direction){
+    if(!browse || state.finished || state.modal)return;
+    const nav=callNavigation(run.steps,state.stepIdx);
+    const target=nav[direction];
+    if(target==null)return;
+    const index=leadsToReply(target-1)?target-1:target;
+    const start=beforeCall(run,index);
+    audio.unlock();
+    audio.stop();
+    receiving=null;
+    recognizer.cancel();
+    audio.setMicActive(false);
+    ledEl.className="rd-com-led";
+    returnToAircraft();
+    watch.hidden=true;
+    watchedTraffic=null;
+    if(direction==="next")markSkipped(run.steps[state.stepIdx+Number(!!leadsToReply(state.stepIdx))]);
+    // Pending audio and motion callbacks compare step identity. Even a rapid
+    // back/forward round trip must invalidate the original callback.
+    run.steps=run.steps.map(s=>({...s}));
+    const step=run.steps[index];
+    if(state.clip && !state.attempts.some(a=>a.clip===state.clip))clips.discard(state.clip);
+    Object.assign(state,start,{activeFreq:airport.freqs[step.freqKey].freq,
+      moving:false,holding:false,movePath:[],pttLive:false,ambientId:null,
+      lastChannel:null,atcAlert:false,voiceSource:"",clip:null,voiceFail:false});
+    scene3d.placeAtNode(state.nodeId);
+    motion.setTraffic(resumedTraffic(run,index));
+    for(const button of main.querySelectorAll(".fs-freq")){
+      const on=button.dataset.freq===state.activeFreq;
+      button.classList.toggle("on",on);
+      button.classList.remove("need");
+      button.setAttribute("aria-pressed",String(on));
+    }
+    atcEl.hidden=true;
+    enterStep(index);
+    if(start.lastAtc && (step.kind==="readback" ||
+        (step.kind==="transmit" && start.lastAtc===run.steps[index-1]?.arrivalAtc)))playBroadcast(start.lastAtc);
+  }
+  if(browse){
+    previousCall.onclick=()=>goToCall("previous");
+    nextCall.onclick=()=>goToCall("next");
   }
 
   async function receiveStep(step){
@@ -1210,7 +1297,8 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     state.editHeard = false;
     state.partial=null;
 
-    stepPillEl.textContent = `${Math.min(idx + 1, run.steps.length)}/${run.steps.length}`;
+    state.micFailure="";
+    updateCallNav();
 
     if (idx >= run.steps.length) {
       finishMission();
@@ -1218,6 +1306,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     }
 
     const step = currentStep();
+    showPlan();
     if(step.stageTraffic) {
       motion.setTraffic(step.stageTraffic);
       miniGps.setTraffic(scene3d.getTrafficPositions());
@@ -1334,7 +1423,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     const partial = state.partial && !/\b(?:inbound|miles?|information|atis|heading|downwind|landing|full stop)\b/i.test(rawText);
     const spec=partial ? {callsign:true,allowAbbrev:true,altitude:step.evalSpec.altitude} : step.evalSpec;
     const alternatives=voice ? state.alternatives : [];
-    const context={voice,airport,alternatives,airborneCTAF:airborneCTAF()};
+    const context={voice,airport,alternatives,airborneCTAF:airborneCTAF(),positionReport:step.kind==="transmit"};
     const interpreted=interpretTransmission(rawText,spec,context);
     state.interpreted=interpreted.toLowerCase()!==rawText.toLowerCase()?interpreted:"";
     const res = evaluateTransmission(rawText, spec, {
@@ -1342,6 +1431,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
       callsign,
       weather,
       abbrevAllowed: state.abbrevAllowed,
+      traffic:scene3d.getTrafficPositions(),
     });
 
     // Let the pilot verify uncertain words before an attempt is logged.
@@ -1361,11 +1451,13 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
       // One clean retry, with no answer hints. The flight keeps moving.
       state.voiceRepeat=true;
       clock.start(step,false);
-      showToast("Unclear transmission. Say again.");
+      state.micFailure="Unclear transmission. Say again.";
       renderDock();
       return;
     }
-    if(localResult && !live && (uncertain || !res.passed) && !res.sayAgain){
+    // A strong, passing call doesn't need a second click just because
+    // the recognizer disagreed on a filler. Never waive a critical miss.
+    if(localResult && !live && (!res.passed || (uncertain && res.score<=90)) && !res.sayAgain){
       state.reviewVoice=true;
       state.feedback=null;
       state.voiceSource=rawText;
@@ -1425,10 +1517,10 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     if (res.passed && spec.trafficReport==="sequence" && !single) {
       // Reuse the flight seed so weather, runway and subsequent events stay put.
       run.steps=buildRun(state.intents,res.contact).steps;
-      stepPillEl.textContent=(state.stepIdx+1)+"/"+run.steps.length;
+      updateCallNav();
     }
     const previous = state.attempts.at(-1);
-    const editing = state.editHeard && previous?.step === step.id;
+    const editing = state.editHeard && previous && !previous.skipped && sameCall(previous,step);
     if(!partial) state.partial=null;
     if (editing) {
       state.attempts.pop();
@@ -1436,9 +1528,12 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
       if (index>=0) state.radioLog.splice(index,1);
     }
     state.editHeard = false;
+    state.micFailure="";
+    // A student can return to a bypassed call and earn credit for it.
+    if(res.passed)state.attempts=state.attempts.filter(a=>!a.skipped || !sameCall(a,step));
     addLog(callsign.displayFull+" (YOU)", rawText, "pilot");
     state.attempts.push({ voice,clip:editing?previous.clip:voice?state.clip:null,arrival:!!meta.arrival,step:step.id, text:rawText, example:partial ? altitudeWords(spec.altitude)+", "+callsign.fullSpoken+"." : currentStep().hint, original:editing ? previous.original : voice && state.voiceSource || rawText,
-      score:res.score, passed:res.passed, checks:res.checklist, notes:res.polishTips, critical:res.needsReadback });
+      station:airport.freqs[step.freqKey]?.short,score:res.score, passed:res.passed, checks:res.checklist, notes:res.polishTips, critical:res.needsReadback });
 
     if(live){
       clock.clear();
@@ -1485,49 +1580,75 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
       unable=res.declined;
       run.steps=buildRun(state.intents).steps;
       liveStep=currentStep();
-      if (unable) liveStep.atcReply={role:"tower",speaker:airport.freqs.tower.label,text:callsign.abbrevSpoken+", roger. Cancel option clearance. Extend downwind, I will call your base."};
-      stepPillEl.textContent=(state.stepIdx+1)+"/"+run.steps.length;
+      if (unable) {
+        liveStep.atcReply={role:"tower",speaker:airport.freqs.tower.label,text:callsign.fullSpoken+", roger. Cancel option clearance. Extend downwind, I will call your base."};
+        controllerCalls(run,callsign);
+      }
+      updateCallNav();
     }
-    const decides = step.decide || (step.evalSpec?.keywords || []).some((k) => k && k.intent && !k.optional);
+    // A voluntary intention on downwind should carry through to final.
+    const decides = step.decide || step.evalSpec?.keywords?.some(k=>k.intent && (!k.optional || res.intent));
     if (decides && !single) {
       const lap = step.lap || 0;
-      const want = res.intent || "full";
-      if ((state.intents[lap] || "full") !== want) {
-        state.intents = state.intents.slice(0, lap);
-        state.intents[lap] = want;
+      const want = res.intent || state.intents[lap] || "full";
+      const changed=(state.intents[lap] || "full") !== want;
+      if(changed)state.intents=state.intents.slice(0,lap);
+      state.intents[lap]=want;
+      if (changed) {
         const fresh = buildRun(state.intents);
         const ni = fresh.steps.findIndex((x) => x.id === step.id);
         if (ni >= 0) {
           run.steps = fresh.steps;
           state.stepIdx = ni;
           liveStep = run.steps[ni];
-          stepPillEl.textContent = `${ni + 1}/${run.steps.length}`;
+          updateCallNav();
         }
       }
+      showPlan();
       if (!res.intent) {
-        state.tipsCollected.add(`Say your intentions on ${airport.type === "nontowered" ? "final (AIM 4-1-9)" : "initial contact and when Tower asks"}: "full stop" or "touch and go". Without it the call can't score 100%, and the trainer assumed a full stop.`);
+        state.tipsCollected.add(`Say your intentions on ${airport.type === "nontowered" ? "final (AIM 4-1-9)" : "initial contact and when Tower asks"}. Without them the call can't score 100%.`);
       }
     }
 
+    completeExchange(liveStep,res,rawText,voice);
+  }
+
+  function skipCall(step) {
+    if(step!==currentStep() || state.finished || state.waitingForContinue ||
+        state.moving || state.pttLive || !dockEl.isConnected) return;
+    clock?.clear();
+    recognizer.cancel();
+    audio.setMicActive(false);
+    audio.stop();
+    state.reviewVoice=false;
+    state.voiceDraft="";
+    state.lastHeard="";
+    markSkipped(step);
+    completeExchange(step);
+  }
+
+  // Follow the scripted route, traffic and ATC response on a skip too.
+  // Never invent a student transmission or claim a visual contact.
+  function completeExchange(liveStep,res,rawText,voice) {
     const reply = single ? null : liveStep.atcReply || liveStep.atcConfirm;
     const moves = liveStep.trafficMoves;
     // A touch-and-go can finish back at its starting point.
     const path = liveStep.replyPath;
     const flyPath = path?.length && (path.length > 1 || state.nodeId !== path[0]);
     const showMovement = moves?.length || flyPath;
-    state.feedback = {
+    state.feedback = res ? {
       kind: "ok",
       title: res.perfect ? "Excellent" : "Good call",
       score: res.score,
       body: res.summary,
       checklist: res.checklist,
       tips: res.polishTips,
-    };
+    } : null;
     state.waitingForContinue = true;
 
     // Speak accepted typed calls immediately. Continue and automatic
     // advance share one exchange, including calls that have no ATC response.
-    const readAloud=!voice && inputMode!=="ptt" && !audio.isMuted() && store.radioVolume>0;
+    const readAloud=res && !voice && inputMode!=="ptt" && !audio.isMuted() && store.radioVolume>0;
     let playback;
     const verdict=state.feedback;
     const current=()=>!state.finished && dockEl.isConnected && state.feedback===verdict && state.pendingExchange===pending;
@@ -1570,7 +1691,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     state.pendingExchange = pending;
     renderDock();
     const pilotDone=speakPilot().then(()=>{if(!reply && !showMovement && pending)pending.busy=false});
-    if(live){
+    if(live || !res){
       if(pending)pending.play().then(()=>{if(current())enterStep(state.stepIdx+1)});
       else enterStep(state.stepIdx+1);
       return;
@@ -1647,8 +1768,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     const next = run.steps[state.stepIdx+1];
 
     if (step.tng) {
-      state.tngCount += 1;
-      showToast(`Touch-and-go ${state.tngCount}: power up and climb out.`);
+      showToast(`Touch-and-go ${state.tngCount+1} · Another circuit`);
     }
     // Keep background calls on transit legs, away from readbacks and scripted traffic.
     if (!live && !state.skipAnimations && !choice.trafficMoves?.length && !step.waitForTraffic && !meta.situation && next?.kind==="taxi" && !step.arrivalAtc && (store.realism === "real" || meta.isRandom) && Math.random() < 0.55) {
@@ -1683,6 +1803,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     const advance = () => {
       if (!dockEl.isConnected || state.finished || currentStep() !== step) return;
       state.moving = false;
+      if(step.tng)state.tngCount += 1;
       state.nodeId = choice.path[choice.path.length - 1];
       syncHud();
       if (step.arrivalAtc) {
@@ -1704,6 +1825,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
   }
 
   function renderDock() {
+    recognizer.cool?.();
     if(state.pttLive || recognizer.isListening()) {
       state.pttLive=false;
       recognizer.cancel();
@@ -1765,6 +1887,10 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     };
 
     let html = "";
+    const skipButton='<button type="button" class="rd-mini-btn" id="fs-skip-call" title="Continue without credit for this call">Skip call →</button>';
+    if(state.micFailure && !state.moving && !state.waitingForContinue){
+      html+=`<div class="fs-fb warn" role="status"><div class="fs-miss"><span>${esc(state.micFailure)}</span>${skipButton}</div></div>`;
+    }
 
     // Keep the verdict and the actual call visible. Detail is optional on a clean call.
     if (!live && !state.moving && !state.arrivalAudio && state.feedback) {
@@ -1781,7 +1907,9 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
         : "";
       html += `
         <div role="status" class="fs-fb ${esc(state.feedback.kind)}">
-          <div><b>${esc(state.feedback.title)}${state.feedback.score != null ? " · "+state.feedback.score+"%" : ""}</b> ${state.feedback.title==="Excellent"?"":termify(state.feedback.body, seenT)}</div>
+          <div class="fs-miss"><b>${esc(state.feedback.title)}${state.feedback.score != null ? " · "+state.feedback.score+"%" : ""}</b>
+            ${state.retryHint && state.feedback.kind!=="ok" && !state.feedback.clarification ? skipButton : ""}</div>
+          ${state.feedback.title==="Excellent"?"":`<div>${termify(state.feedback.body, seenT)}</div>`}
           ${heardHtml}
           ${checksHtml}
           ${state.interpreted?`<details class="fs-interpret"><summary>How the trainer read it</summary><p>${esc(state.interpreted)}</p></details>`:""}
@@ -1846,6 +1974,13 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
         }
       }
     }
+    if(!live && towered && isComms && step.freqKey==="ground"){
+      if(step.kind==="transmit" && step.evalSpec?.atis && !step.evalSpec.taxiways){
+        cue+=" Ground will assign the route.";
+      }else if(!guided && step.kind==="readback" && step.evalSpec?.taxiways?.length){
+        cue="Read back Ground’s route in order, including any runway restrictions. Use Replay to hear it again.";
+      }
+    }
     if(!live && isComms && step.kind==="readback" && /\breport (?:right |left )?base\b/i.test(state.lastAtc?.text)){
       cue="Acknowledge Tower now. Make the position report once you’re established on base.";
     }
@@ -1895,6 +2030,8 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
           ${tapToPlay ? "" : '<button type="button" class="fs-sidebtn" id="fs-listen-replay">↻ Replay</button>'}
         </div>
       `;
+    } else if (state.waitingForContinue && !state.feedback) {
+      html += '<div class="fs-controls"><span class="fs-progress">Call skipped</span></div>';
     } else if (state.waitingForContinue) {
       html += `
         <div class="fs-controls">
@@ -1911,7 +2048,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
             <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
               <rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/>
             </svg>
-            <span>${state.reviewVoice?"Record again":store.tap?"Tap to talk":"Hold to Talk"}</span>
+            <span>${state.reviewVoice?"Record again":store.tap?"Tap to talk":"Hold to Talk"}<small hidden>Standby · Not recording</small></span>
           </button>
           <button type="button" class="fs-sidebtn ${inputMode === "type" ? "on" : ""}" data-inmode="type" aria-pressed="${inputMode==="type"}">Type</button>
         </div>
@@ -1924,10 +2061,14 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     const typed=dockEl.querySelector(".fs-typeform");
     if(typed)actions.append(typed);
     const controls=dockEl.querySelector(".fs-controls");
-    if(controls?.classList.contains("fs-inputs") && (!recognizer.supported || recognizer.denied || (live && !recognizer.ready))) controls.remove();
+    if(controls?.classList.contains("fs-inputs")){
+      const typeOnly=!recognizer.supported || recognizer.denied || (live && !recognizer.ready);
+      if(typeOnly)controls.remove();
+    }
+    dockEl.querySelector("#fs-skip-call")?.addEventListener("click",()=>skipCall(step));
     if(controls?.isConnected)actions.append(controls);
     panel.dataset.phase=state.moving?"moving":state.arrivalAudio?"receiving":step.kind;
-    panel.classList.toggle("has-feedback",!state.moving && !state.arrivalAudio && (!!state.feedback || state.reviewVoice));
+    panel.classList.toggle("has-feedback",!state.moving && !state.arrivalAudio && (!!state.feedback || state.reviewVoice || !!state.micFailure));
     panel.classList.toggle("moving",!!state.moving);
     flow.scrollTop=0;
     dockEl.querySelectorAll("details").forEach(d=>d.addEventListener("toggle",()=>{
@@ -2109,6 +2250,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     const pttBtn = actions.querySelector("#fs-ptt-btn");
     if (pttBtn && recognizer.supported && !recognizer.denied) {
       const download=actions.querySelector("#fs-download");
+      const standbyNote=pttBtn.querySelector("small");
       download.onclick=()=>recognizer.download();
       recognizer.watch(()=>{
         if(!pttBtn.isConnected)return;
@@ -2117,14 +2259,19 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
         pttBtn.disabled=!ready;
         download.hidden=ready;
         download.disabled=phase!=="needed" && phase!=="error";
-        if(ready)return;
+        if(ready){
+          if(inputMode==="ptt" && !state.modal && !state.reviewVoice && !wrongFreq){
+            recognizer.warm?.(active=>{standbyNote.hidden=!active});
+          }
+          return;
+        }
         download.textContent=phase==="needed"?"Download Voice · 57 MB":
           phase==="error"?"Retry Voice · 57 MB":
           phase==="loading" && progress<100?"Downloading · "+progress+"%":"Starting Voice…";
       });
       const beginPtt = (e) => {
         e.preventDefault();
-        if (!recognizer.ready || state.pttLive) return;
+        if (!recognizer.ready || pttBtn.disabled || state.pttLive) return;
         if(exampleButton?.dataset.playing) audio.stop();
         if (receiving && !audio.isMuted()) {showToast("Frequency busy. Listen for the end of the call.");return}
         audio.unlock();
@@ -2141,6 +2288,8 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
         state.clip=null;
 
         dockEl.querySelector(".fs-review-call")?.remove();
+        dockEl.querySelector(".fs-fb")?.remove();
+        state.micFailure="";
         panel.classList.remove("has-feedback");
         state.reviewVoice=false;
         state.pttLive = true;
@@ -2162,6 +2311,10 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
             pttBtn.classList.add("live");
             label.textContent=store.tap?"Tap to finish":"Listening… Release";
           },
+          onRelease:()=>{
+            audio.setMicActive(false);
+            audio.playSquelchTail(0.11);
+          },
           onEnd: (best, alternatives, localResult) => {
             if (!dockEl.isConnected || currentStep() !== step) return;
             state.alternatives = alternatives || [];
@@ -2171,7 +2324,7 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
             const text=best.trim();
             if(localResult?.clip && text)state.clip=clips.keep(localResult.clip);
             if(text)handlePilotTransmission(text,true,localResult);
-            else {showToast("Didn’t catch that. Try your call again.");renderDock()}
+            else {state.micFailure="No speech detected. Check your mic and try again.";renderDock()}
           },
           onError: (err) => {
             audio.setMicActive(false);
@@ -2179,11 +2332,23 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
             ledEl.className = "rd-com-led";
             if (recognizer.denied) {
               inputMode="type";
-              showToast("Microphone access blocked. You can still type the call.");
+              state.micFailure="Microphone access blocked. You can still type the call.";
             } else {
-              showToast(({model:"Retry the Voice download or use Type.",long:"Keep calls under 30 seconds and try again.",early:"Wait for the mic to start, then speak."})[err] || "Couldn’t read this recording. Try again or use Type.");
+              state.micFailure=({
+                model:"Retry the Voice download or use Type.",
+                long:"Keep calls under 30 seconds and try again.",
+                early:"The mic wasn’t ready. Allow access, then try again.",
+                startup:"The mic didn’t start. Check microphone access or use Type.",
+                short:"That recording was too short. Hold through the last word.",
+                silent:"No sound from the mic. Check your input device and mute switch.",
+                interrupted:"Microphone interrupted. Reconnect it or try again.",
+                missing:"No microphone found. Connect one or use Type.",
+                busy:"Microphone unavailable. Close other calls or use Type.",
+                timeout:"The call took too long to process. Try again or use Type."
+              })[err] || "Couldn’t read this recording. Try again or use Type.";
             }
             renderDock();
+            recognizer.cool?.();
           },
         });
       };
@@ -2197,7 +2362,6 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
         ledEl.className = "rd-com-led";
         clock?.released();
         recognizer.stop();
-        audio.playSquelchTail(0.11);
       };
       pttBtn.addEventListener("pointerdown", e=>{
         if (store.tap && state.pttLive) return endPtt(e);
@@ -2206,13 +2370,14 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
       });
       pttBtn.addEventListener("pointerup", e=>{if(!store.tap) endPtt(e)});
       pttBtn.addEventListener("pointercancel", endPtt);
+      pttBtn.addEventListener("lostpointercapture",e=>{if(!store.tap)endPtt(e)});
       pttBtn.addEventListener("pointerleave", (e) => { if (!store.tap && state.pttLive && e.buttons === 0) endPtt(e); });
     }
   }
 
   // Desktop keyboard shortcuts
   const onKeyDown = (e) => {
-    if (e.target.closest?.(".fs-review-call, input, textarea, select, [data-inmode]")) return;
+    if (e.target.closest?.(".fs-review-call, input, textarea, select, [data-inmode], #fs-skip-call, .fs-step-nav, #fs-gps")) return;
     if(e.code==="Escape" && toolsMenu.open){toolsMenu.open=false;return}
     if (e.code === "Escape" && state.modal) { closeModal(); return; }
     if (state.modal || toolsMenu.open) return;
@@ -2279,19 +2444,21 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     audio.playAlert(failure?"warn":"ok");
 
     const criticalErrors=state.attempts.filter(a=>a.critical).length;
-    const scores = state.attempts.map(a=>a.score);
+    const graded=state.attempts.filter(a=>!a.skipped);
+    const skipped=state.attempts.length-graded.length;
+    const scores = graded.map(a=>a.score);
     const avgScore = scores.length
       ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
-      : 100;
+      : 0;
 
-    const first = state.attempts.filter((a,i,list)=>list.findIndex(b=>a.step===b.step)===i);
+    const first = graded.filter((a,i,list)=>list.findIndex(b=>a.step===b.step && a.arrival===b.arrival)===i);
     for (const attempt of first) {
       const key=meta.id+"/"+attempt.step;
       store.weak=store.weak.filter(k=>k!==key);
       if (attempt.score<100 && !meta.isRandom) store.weak.push(key);
     }
-    if (!failure && (!meta.isRandom || meta.situation) && !single) {
-      if(!live && !meta.situation) store.resume=null;
+    if(!failure && !single && !live && !meta.situation && !meta.isRandom)store.resume=null;
+    if (!failure && !skipped && (!meta.isRandom || meta.situation) && !single) {
       const prev = store.missions[meta.id] || {};
       store.missions[meta.id] = {
         done: true,
@@ -2309,13 +2476,14 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
     const nextField=nextMeta && nextMeta.airportId!==airport.id ? AIRPORTS[nextMeta.airportId].name+" · " : "";
     window.scrollTo(0,0);
     const tips = [...new Set([...state.tipsCollected,...state.attempts.flatMap(a=>a.notes)])];
+    const fullStop=!failure && airport.nodes[state.nodeId]?.ground;
     const seenT = new Set();
 
     main.innerHTML = `
       <div class="rd-debrief">
         <span class="label rd-debrief-label">${esc(airport.id)} · ${esc(meta.badge)} · Debrief</span>
-        <h1 class="ul rd-debrief-h">${failure?"Checkride failed.":live?"Checkride passed.":single?"Call complete.":state.incursions === 0 && !criticalErrors ? "Clean flight." : "Mission complete."}</h1>
-        <p class="dim mt" style="font-size:18px">${esc(plan.text(meta.title))} flown as <b>${esc(callsign.displayFull)}</b> (${esc({learn:"Learn",practice:"Practice",checkride:"Checkride"}[store.mode])}${state.tngCount ? ` · ${state.tngCount} touch-and-go${state.tngCount > 1 ? "s" : ""}, then a full stop` : ""}).</p>
+        <h1 class="ul rd-debrief-h">${failure?"Checkride failed.":skipped?(live?"Checkride unscored.":single?"Call skipped.":"Flight review."):live?"Checkride passed.":single?"Call complete.":state.incursions === 0 && !criticalErrors ? "Clean flight." : "Mission complete."}</h1>
+        <p class="dim mt" style="font-size:18px">${esc(plan.text(meta.title))} flown as <b>${esc(callsign.displayFull)}</b> (${esc({learn:"Learn",practice:"Practice",checkride:"Checkride"}[store.mode])}${state.tngCount ? ` · ${state.tngCount} touch-and-go${state.tngCount > 1 ? "s" : ""}${fullStop?", then a full stop":""}` : ""}).</p>
 
         ${failure?`<div class="rd-result" role="alert"><strong>${esc(failure.reason)}</strong>
           <p>${esc(failure.position||"")}</p>
@@ -2324,17 +2492,28 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
         <div class="rd-stats">
           <div class="rd-stat ${avgScore >= 85 ? "ok" : ""}">
             <span class="label">Average call score</span>
-            <b>${failure&&!scores.length?"—":avgScore+"%"}</b>
+            <b>${!scores.length?"—":avgScore+"%"}</b>
           </div>
           <div class="rd-stat ${criticalErrors ? "warn" : "ok"}">
             <span class="label">Critical radio errors</span>
             <b>${criticalErrors}</b>
           </div>
           <div class="rd-stat">
-            <span class="label">Calls logged</span>
-            <b>${state.radioLog.filter((x) => x.kind === "pilot").length}</b>
+            <span class="label">Graded calls</span>
+            <b>${graded.length}</b>
           </div>
         </div>
+        ${criticalErrors?`<section class="rd-errors" aria-label="Critical radio errors">
+          ${state.attempts.map((a,i)=>{
+            if(!a.critical)return "";
+            const missed=a.checks.filter(c=>c.critical && !c.ok).map(c=>c.label);
+            const fixed=state.attempts.slice(i+1).some(next=>next.passed && next.step===a.step && !!next.arrival===!!a.arrival);
+            return `<button type="button" data-review-call="${i}" aria-controls="rd-attempt-${i}">
+              <span><strong>Call ${i+1}${a.station?" · "+esc(a.station):""}</strong>${fixed?" · Corrected on retry":""}
+              <span>Missing or incorrect · ${esc(missed.join(", ") || "Required readback")}</span></span>
+              <span>Review ↓</span></button>`;
+          }).join("")}
+        </section>`:""}
 
         <div class="btns rd-restart-row">
           ${single || failure ? "" : meta.isRandom
@@ -2344,11 +2523,12 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
           <button class="btn ghost" id="rd-back-hub">${meta.fromLab?"Back to Flight Lab":"Flight library"}</button>
         </div>
         <div class="rd-card">
-          <span class="label">Radio notes</span>
+          <span class="label">Coaching notes</span>
           <p class="rd-score-note">Your score averages all attempts. ${live?"":"Correcting a transcript replaces that attempt. "}For voice calls, we check the runway number and side. The way your device writes the digits costs no points.</p>
+          ${skipped?`<p class="rd-score-note">${skipped} ${skipped===1?"call":"calls"} skipped. Only graded attempts count toward the average. Complete every call to earn flight credit.</p>`:""}
           ${failure?"":tips.length
             ? `<ul class="rd-tips-list">${tips.map((t) => `<li>${termify(t, seenT)}</li>`).join("")}</ul>`
-            : `<p style="margin:0;color:var(--ink2)">No safety flags and clean readbacks. Try a random flight at real-world pace next.</p>`
+            : skipped?"":`<p style="margin:0;color:var(--ink2)">No safety flags and clean readbacks. Try a random flight at real-world pace next.</p>`
           }
         </div>
 
@@ -2356,17 +2536,24 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
           ${skillReport(first)}
           <a class="btn" href="../#/lesson/rc1">Review radio fundamentals ↗</a>
         </section>
-        <section class="rd-review"><h2>Call review</h2><p class="dim">${first.filter(a=>a.passed).length} of ${first.length} calls accepted on your first try.</p>
-          ${state.attempts.map((a,i)=>`<details class="rd-prefs"><summary>Call ${i+1} · ${a.score}% · ${esc(a.checks.find(c=>!c.ok)?.label || (a.passed?"Accepted":"Review"))}</summary>
-          ${a.text?"<p>"+esc(a.text)+"</p>":'<p class="dim">Resumed flight · Earlier call text wasn’t saved.</p>'}
+        <section class="rd-review"><h2>Call review</h2>${first.length?`<p class="dim">${first.filter(a=>a.passed).length} of ${first.length} calls accepted on your first try.</p>`:""}
+          ${state.attempts.map((a,i)=>`<details class="rd-prefs" id="rd-attempt-${i}"><summary>Call ${i+1} · ${a.critical?"Critical error · ":""}${a.skipped?"Skipped":a.score+"% · "+esc(a.checks.find(c=>!c.ok && c.critical)?.label || a.checks.find(c=>!c.ok)?.label || (a.passed?"Accepted":"Review"))}</summary>
+          ${a.skipped?"":a.text?"<p>"+esc(a.text)+"</p>":'<p class="dim">Resumed flight · Earlier call text wasn’t saved.</p>'}
           ${a.clip?`<audio controls hidden preload="none" data-clip="${a.clip}"></audio>`:""}${a.original!==a.text?`<p class="dim">Original transcript · ${esc(a.original)}</p>`:""}
           <p class="label">Example</p><p>${esc(spokenExample(a.example))}</p>
           <div class="rd-checks">${a.checks.map(c=>`<span class="rd-chk ${c.ok?"ok":"miss"}">${c.ok?"✓":"×"} ${esc(c.label)}</span>`).join("")}</div>
+          ${a.notes?.length?`<ul class="rd-tips-list">${a.notes.map(note=>`<li>${esc(note)}</li>`).join("")}</ul>`:""}
           ${!meta.isRandom?`<button class="btn" data-repeat="${i}">Practice this call</button>`:""}</details>`).join("")}
         </section>
       </div>
     `;
     main.querySelector("#restart-top").onclick=restartLesson;
+    for(const button of main.querySelectorAll("[data-review-call]"))button.onclick=()=>{
+      const detail=document.getElementById(button.getAttribute("aria-controls"));
+      detail.open=true;
+      detail.querySelector("summary").focus({preventScroll:true});
+      detail.scrollIntoView({block:"start"});
+    };
     main.querySelector("#rd-back-hub").onclick=meta.fromLab?returnToLab:renderHub;
     main.querySelectorAll("[data-clip]").forEach(player=>clips.attach(player,+player.dataset.clip));
     main.querySelectorAll("[data-repeat]").forEach(btn=>btn.onclick=()=>{
@@ -2387,18 +2574,12 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
 
   // Read-only hook for automated tests (tests/radio-v7.mjs).
   window.__rd = { get step() { return currentStep(); }, state, run, meta, airport, scene: scene3d };
-  // Match by ID across curriculum changes. Pre-ID saves used only the index.
-  const savedSteps=resume && !resume.stepId && airport.type==="towered"
-    ? run.steps.filter(s=>!(["departure-info","copy-departure","approach-code","readback-entry","ack-parking"].includes(s.id)
-      || (s.id==="atis" && !meta.arrival && meta.id!=="sqr-cold-dep")
-      || (s.id==="readback-tower-ho" && meta.id==="sqr-standby-trap"))) : null;
-  const savedId=resume?.stepId || savedSteps?.[resume.stepIdx]?.id;
   function beginFlight(){
     if(live){
       motion.start();
       ticker=setInterval(clock.tick,125);
     }
-    enterStep(savedId?Math.max(0,run.steps.findIndex(s=>s.id===savedId)):resume?.stepIdx || 0);
+    enterStep(startIndex);
     if (resume?.lastAtc && currentStep()?.kind!=="listen") renderAtcPill();
     if (single && previousMessage && currentStep().kind==="readback") {
       playBroadcast(previousMessage).then(()=>{
@@ -2413,12 +2594,13 @@ function startMission(meta, resume=null, single=null, carry=null, restart=null) 
   const com=main.querySelector(".fs-com");
   com.inert=true;
   panel.dataset.phase="ready";
+  showPlan();
   const method=inputMode==="type"?"Typing":store.tap?"Tap to talk":"Hold to talk";
   const muted=!store.radioVolume || !store.trafficVolume;
   dockEl.innerHTML=`<section class="fs-ready" aria-labelledby="ready-airport">
     <h2 id="ready-airport">${esc(airport.name)}</h2>
     <div class="fs-ready-info">${esc(callsign.displayFull)} · ${method}</div>
-    <p id="live-brief">Tune COM1 and respond in real time. The aircraft follows your clearances automatically. A missed call or incorrect response ends the flight. Transmit “say again” for a repeat.</p>
+    <p id="live-brief">Tune COM1 and respond in real time. Ask “say again” for a repeat. A timeout or incorrect response ends the flight. If the mic misses a call, skipping it leaves the checkride unscored.</p>
     ${muted?`<p class="fs-ready-warning">${!store.radioVolume?"ATC":"Traffic"} volume is off. Adjust it in Aircraft &amp; audio before starting.</p>`:""}
   </section>`;
   actions.innerHTML='<button type="button" class="btn pri" id="start-live" aria-describedby="live-brief">I’m ready – Start</button>';

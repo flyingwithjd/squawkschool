@@ -29,6 +29,7 @@ p.setDefaultTimeout(7000);
 await p.route("**/radio/audio/**/*.mp3",r=>r.abort());
 await p.addInitScript(history=>{
   localStorage.setItem("sqs.access","1");
+  if(location.search.includes("twin"))history=history.filter(id=>id!=="radio-crosswind").concat("radio-distance");
   localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N576Y",mode:location.search.includes("accelerated")?"checkride":"learn",light:!location.search.includes("webgl"),situationHistory:history}));
   window.said=[];
   window.offset=0;
@@ -139,20 +140,21 @@ await p.click("[data-tab='7']");
 await p.click("[data-situation=radio-continue]");
 await ready();
 await p.waitForSelector("#fs-type-in");
-const last=await p.evaluate(()=>window.said.at(-1));
-assert.match(last,/continue/i);
+// The fallback voice may speak the traffic advisory as a second sentence.
+const last=await p.evaluate(()=>window.said);
+assert.match(last.join(" "),/continue/i);
 await advance(29000);
 await tx("International Tower Skyhawk Five Seven Six Yankee say again please");
-await p.waitForFunction(()=>window.said.length>=2 && document.querySelector("#fs-type-in")).catch(async err=>{
+await p.waitForFunction(count=>window.said.length>=count*2 && document.querySelector("#fs-type-in"),last.length).catch(async err=>{
   console.error(await p.evaluate(()=>[window.said,window.__rd.state.radioLog, document.body.innerText.slice(0,280)]));
   throw err;
 });
-assert.equal(await p.evaluate(()=>window.said.at(-1)),last);
+assert.deepEqual(await p.evaluate(()=>window.said),[...last,...last]);
 assert.equal(await p.evaluate(()=>window.__rd.state.attempts.length),0);
 await p.keyboard.press("Escape");
 await p.evaluate(()=>document.activeElement.blur());
 await p.keyboard.press("r");
-assert.equal(await p.evaluate(()=>window.said.length),2);
+assert.equal(await p.evaluate(()=>window.said.length),last.length*2);
 await advance(7200);
 await tx(await p.evaluate(()=>window.__rd.step.hint));
 await p.waitForFunction(()=>window.__rd.state.moving);
@@ -166,6 +168,55 @@ await advance(180000);
 await p.waitForSelector(".rd-debrief");
 assert.match(await p.innerText(".rd-debrief-h"),/passed/i);
 assert.equal(await p.evaluate(()=>window.__rd.state.attempts.length),2);
+// When we reach the normal turn, the straight-in arrival is still on final.
+// It lands during the extension and clears before the drill ends.
+await p.goto(home+"?accelerated&flight=radio-spacing");
+await ready();
+await p.waitForSelector("#fs-type-in");
+await tx(await p.evaluate(()=>window.__rd.step.hint));
+await p.waitForFunction(()=>window.__rd.state.moving);
+await advance(70000);
+const spacing=await p.evaluate(()=>{
+  const {airport,scene}=window.__rd;
+  const [arrival]=scene.getTrafficPositions();
+  const distance=p=>Math.hypot(p.x-airport.nodes.dw_30.x,p.z-airport.nodes.dw_30.z);
+  return {passedTurn:distance(scene.getState())>distance(airport.nodes.dw_30_ext),
+    stillOnFinal:arrival.y>airport.nodes.short_fin.y};
+});
+assert.deepEqual(spacing,{passedTurn:true,stillOnFinal:true});
+await advance(45000);
+await p.waitForSelector(".rd-debrief");
+assert.match(await p.innerText(".rd-debrief-h"),/passed/i);
+assert.ok(await p.evaluate(()=>{
+  const {airport,scene}=window.__rd;
+  const [arrival]=scene.getTrafficPositions();
+  const exit=airport.nodes.clear_mid;
+  return !!arrival && Math.hypot(arrival.x-exit.x,arrival.z-exit.z)<.1;
+}));
+// The visitor has a longer track to short final than we have to midfield.
+// Both must reach those reporting points together, before the next call.
+await p.goto(home+"?accelerated&twin");
+await p.selectOption("#scenario-level","hard");
+await p.click("#random-situation");
+await ready();
+await p.waitForSelector("#fs-type-in");
+assert.equal(await p.evaluate(()=>window.__rd.meta.id),"radio-crosswind");
+const ahead=await visitor();
+const shortFinal=await p.evaluate(()=>window.__rd.airport.nodes.short_fin);
+await tx(await p.evaluate(()=>window.__rd.step.hint));
+await p.waitForFunction(()=>window.__rd.state.moving);
+await advance(60000);
+const middle=await pose();
+assert.ok(middle.moving && (await visitor()).y>shortFinal.y);
+await advance(60000);
+await p.waitForSelector("#fs-type-in");
+assert.equal(await p.evaluate(()=>window.__rd.state.nodeId),"dw_30");
+assert.match(await p.evaluate(()=>window.__rd.state.lastAtc.text),/short final Runway 30/i);
+assert.match(await p.evaluate(()=>window.__rd.step.hint),/right downwind.*extending to follow/i);
+const arrival=await visitor();
+assert.equal(arrival.label,ahead.label);
+assert.ok(Math.hypot(arrival.x-shortFinal.x,arrival.y-shortFinal.y,arrival.z-shortFinal.z)<4);
+assert.equal(await p.innerText(".fs-plan strong"),"Full stop");
 // Advance the simulated clock only during travel, never past a new radio call.
 if(process.argv.includes("--course")) {
   for(const id of ["international-lahso","international-alignment","international-verify","international-cargo",

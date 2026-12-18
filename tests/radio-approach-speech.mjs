@@ -33,6 +33,9 @@ for(const bad of ["not "+hold,hold.replace("out outside","inside"),hold.replace(
 assert.deepEqual(grade(clearance,entry).missingCritical,["direct"]);
 assert.ok(grade(revise(clearance,entry),entry).passed);
 assert.ok(grade("cleared to into class bravo airspace proceed direct "+cs,entry).passed);
+assert.ok(grade("cleared into bravo direct squawk international "+cs,entry).passed);
+assert.ok(!grade("cleared into bravo direct squawk regional "+cs,entry).passed);
+assert.ok(!grade("cleared into bravo direct to the runway "+cs,entry).passed);
 assert.ok(!grade("not cleared to into class bravo airspace proceed direct "+cs,entry).passed);
 assert.ok(!evaluateTransmission(clearance,entry,{...ctx,voice:false}).passed);
 for(const bad of ["not "+revise(clearance,entry),"cleared charlie airspace proceed direct "+cs,"remain outside bravo proceed direct "+cs,"cleared bravo airspace turn right "+cs]){

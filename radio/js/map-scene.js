@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import {trafficModel} from "../data/traffic.js?v=c7d91a56b8";
-import {createAirportDiagram} from "./diagram.js?v=c7d91a56b8";
-import {pathTools} from "./motion.js?v=c7d91a56b8";
+import {trafficModel} from "../data/traffic.js?v=be8af2f9b2";
+import {createAirportDiagram} from "./diagram.js?v=be8af2f9b2";
+import {pairTrafficLeg,pathTools} from "./motion.js?v=be8af2f9b2";
 
 const {planLeg}=pathTools(THREE);
 
@@ -30,44 +30,45 @@ export function createMapScene(host,airport) {
   }
   const redraw=()=>{
     diagram.setTraffic(getTrafficPositions());
-    diagram.updateOwnship(own.x,own.z,own.hdg,own.onGround);
+    if(own.x!=null)diagram.updateOwnship(own.x,own.z,own.hdg,own.onGround);
   };
   function addTraffic(t) {
     const {nodeId,path,...info}=t;
     const node=airport.nodes[nodeId] || info;
     aircraft.set(t.id,{...info,kind:trafficModel(t),...node,onGround:node.ground ?? !node.y});
     if(path?.length)animateTraffic([t]);
-    diagram.setTraffic(getTrafficPositions());
+    redraw();
   }
   function removeTraffic(id) {
     tracks.delete(id);
     aircraft.delete(id);
-    diagram.setTraffic(getTrafficPositions());
+    redraw();
   }
   function setTraffic(list) {
     for(const id of aircraft.keys())tracks.delete(id);
     aircraft.clear();
     for(const t of list)addTraffic(t);
-    diagram.setTraffic(getTrafficPositions());
+    if(!list.length)redraw();
   }
   function start(id,path,options,done) {
     const t=id ? aircraft.get(id) : own;
     const pad=airport.nodes.runup;
     const bay=t && pad && Math.hypot(t.x-pad.x,t.z-pad.z)<.1 ? pad.bay : null;
     const leg=t && planLeg({...t,ground:t.onGround,bay},path.map(resolve).filter(Boolean),
-      {traffic:!!id,durationMs:options.durationMs});
+      {traffic:!!id,durationMs:options.durationMs,spacing:options.spacing});
     if(!leg){
       if(options.removeOnDone)removeTraffic(id);
       if(done)queueMicrotask(done);
       return;
     }
+    if(options.paired && tracks.has(null) && !own.onGround)pairTrafficLeg(tracks.get(null),leg);
     t.moving=true;
     tracks.set(id,{...leg,done,removeOnDone:options.removeOnDone,preview:options.preview});
   }
   function animateTraffic(moves,{onDone,preview}={}) {
     let left=moves.length;
     if(!left)onDone?.();
-    for(const move of moves)start(move.id,move.path,{...move,preview},()=>{if(!--left)onDone?.()});
+    for(const move of moves)start(move.id,move.path,{...move,preview,paired:preview||onDone},()=>{if(!--left)onDone?.()});
   }
   function syncMovement(skip=false,previewOnly=false) {
     const now=performance.now();

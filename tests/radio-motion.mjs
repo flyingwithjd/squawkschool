@@ -1,10 +1,11 @@
 import * as THREE from "../vendor/three/build/three.module.js";
-import {coursePlan,pathTools,paceFlight} from "../radio/js/motion.js";
+import {coursePlan,pathTools,paceFlight,pairTrafficLeg} from "../radio/js/motion.js";
 import {pavement} from "../radio/js/pavement.js";
+import {spacingArrival} from "../radio/data/traffic.js";
 import {createAirport} from "../radio/data/airports.js";
 import assert from "node:assert/strict";
 
-const {buildFlightCurve,buildShapedWaypoints}=pathTools(THREE);
+const {buildFlightCurve,buildShapedWaypoints,planLeg}=pathTools(THREE);
 const sample=(id,n,path,expectedTurn=null)=>{
   const airport=createAirport(id,{field:n,tower:n});
   const [start,...nodes]=path.split(" ").map(key=>airport.nodes[key]);
@@ -54,16 +55,18 @@ for(const [id,paths] of Object.entries({
 // separately, including rollouts and headings that wrap through north.
 for(let n=1;n<=36;n++){
   for(const [path,turn] of [
+    ["dw_30 extend_30",0],["extend_30 wide_base_30 final_30_2mi",180],
     ["dw_30 dw_30_ext",0],["dw_30_ext base_30",90],["base_30 final_30",90],
     ["dw_30_ext base_30 final_30",180],["upwind_30 cross_30 dw_30",180],
     ["inbound_ne entry_45 dw_30",-110]
   ])sample("KSQF",n,path,turn);
+  sample("KSQA",n,"extend_30 wide_base_30 final_30_2mi",-180);
   for(const [path,turn] of [
     ["dw_mid extend_28r",0],["extend_28r wide_base final_2mi",180],
     ["dw_mid dw_ext base_28r final_28r short_fin",180],
     ["dw_mid short_base short_fin",180],["dw_ext base_28r",90],
     ["base_28r final_28r",90],["upwind_28r crosswind dw_mid",180],
-    ["outside dw_entry dw_mid",-195]
+    ["outside dw_entry dw_mid",-195],["outside outside_turn outside_hold",345]
   ])sample("KSQR",n,path,turn);
 }
 // Stop for "report base" just after rolling wings level. Check the flown
@@ -84,7 +87,7 @@ for(const id of ["KSQA","KSQT","KSQF","KSQM","KSQR","KSQI"]){
 // runway rotation. At every sample the aircraft must be aligned and descending.
 for(let n=1;n<=36;n++)for(const id of ["KSQF","KSQR"]){
   const {nodes,runways:[r]}=createAirport(id,{tower:n,field:n});
-  const pts=id==="KSQF"?[nodes.final_3mi,nodes.final_30]:[nodes.final_2mi,nodes.final_28r];
+  const pts=id==="KSQF"?[nodes.final_3mi,nodes.final_30_2mi,nodes.final_30]:[nodes.final_2mi,nodes.final_28r];
   pts.push(nodes.short_fin);
   const dx=r.x2-r.x1,dz=r.z2-r.z1,len=Math.hypot(dx,dz);
   const dist=p=>Math.hypot(p.x-r.x2,p.z-r.z2);
@@ -98,6 +101,43 @@ for(let n=1;n<=36;n++)for(const id of ["KSQF","KSQR"]){
     prev=p;
   }
   if(id==="KSQR")assert.equal(nodes.dw_mid.hdg,nodes.extend_28r.hdg);
+}
+
+// A three-mile straight-in must still be on final when the student
+// reaches the usual base turn. Check both circuits and all three endings.
+for(const id of ["KSQA","KSQT"])for(const exit of [
+  ["rwy_30_mid"],["rwy_30_mid","rwy_30_ex","clear_mid"],["rwy_30_a3","clear_a3"]
+]){
+  const {nodes}=createAirport(id);
+  const own=planLeg(nodes.dw_30,[nodes.extend_30]);
+  const move=spacingArrival("visitor",...exit);
+  const traffic=planLeg(nodes.final_3mi,move.path.map(k=>nodes[k]),{...move,traffic:true});
+  pairTrafficLeg(own,traffic);
+  assert.equal(own.t0,traffic.t0);
+  assert.equal(own.dur,traffic.dur);
+  const normalLength=Math.hypot(nodes.dw_30_ext.x-nodes.dw_30.x,nodes.dw_30_ext.z-nodes.dw_30.z);
+  assert.ok(Math.abs(own.len-normalLength-90)<.01);
+  let previous=0,landed=0;
+  for(let i=1;i<=100;i++){
+    const d=own.distance(i/100)*own.len;
+    assert.ok(d>previous);
+    const arrival=traffic.curve.getPointAt(traffic.distance(i/100));
+    if(previous<normalLength && d>=normalLength){
+      assert.ok(arrival.y>=nodes.short_fin.y,id+" visitor already past short final at normal base");
+    }
+    if(!landed && arrival.y<.1)landed=own.dur*i/100;
+    if(i===100)assert.ok(arrival.distanceTo(nodes[exit.at(-1)])<.01);
+    previous=d;
+  }
+  assert.ok(landed>9000 && own.dur-landed>1400,id+" rushed final or rollout");
+}
+for(const id of ["KSQR","KSQI"]){
+  const {center,nodes}=createAirport(id);
+  const {curve}=planLeg(nodes.outside,[nodes.outside_turn,nodes.outside_hold]);
+  for(const p of curve.getSpacedPoints(100)){
+    assert.ok(Math.hypot(p.x-center.x,p.z-center.z)>=12*90,id+" cut inside the holding area");
+    assert.ok(Math.abs(p.y-nodes.outside.y)<.01);
+  }
 }
 
 // Compare the *flown* spline against the airport paint instead of checking

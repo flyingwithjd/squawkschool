@@ -35,6 +35,46 @@ export function responseClock(display,expire,now=()=>performance.now(),limit=()=
   return {start,clear,tick,released};
 }
 
+// Derive the brief from the student's own requests. A visitor's intentions
+// and a controller's future clearances never belong in the student's plan.
+export function landingPlan(steps,index,intents=[]){
+  // Suspend the landing brief during a go-around. The student owns a
+  // CTAF decision, but must still listen for any tower instructions.
+  const here=steps[index];
+  const goAround=s=>s?.evalSpec?.keywords?.some(k=>k.any?.includes("go around"));
+  if(here?.evalSpec?.ctafGoAround)return {now:"Go around"};
+  if(goAround(here) || (here?.kind==="listen" && goAround(steps[index+1])) ||
+     (here?.kind==="taxi" && goAround(steps[index-1])))return null;
+  const names={tng:"Touch-and-go",full:"Full stop",low:"Low approach",stopgo:"Stop-and-go"};
+  let current=null,passed=false;
+  for(const [i,step] of steps.entries()){
+    if(step.kind==="transmit"){
+      const keys=step.evalSpec?.keywords || [];
+      const has=word=>keys.some(k=>!k.intent && !k.optional && k.any?.includes(word));
+      const choice=keys.some(k=>k.intent);
+      const requested=choice ? names[intents[step.lap || 0]] :
+        has("option") ? "Request the option" : has("touch and go") ? names.tng : has("full stop") ? names.full : null;
+      if(choice || requested){
+        if(passed){
+          if(current.now===names.tng && requested===names.full)current.next=names.full;
+          break;
+        }
+        if(!current || i<=index)current={now:requested || "Full stop or touch-and-go",choice:!requested};
+      }
+    }
+    // A lap may include multiple reports of the same intention. Only
+    // completing the actual landing / low pass changes to the next lap.
+    const path=step.replyPath || step.choices?.find(c=>c.correct)?.path;
+    if(path?.some(id=>/^rwy_.*_td$|^low_30$|^go_around$/.test(id))){
+      if(i<index)current=null;
+      else if(!current || passed)break;
+      else passed=true;
+    }
+  }
+  if(current?.now==="Request the option" && here?.kind!=="transmit")return null;
+  return current;
+}
+
 // Only facts the pilot would know without the instructor. In particular,
 // never expose the contents of an incoming clearance or an expected readback.
 export function missionFacts(step,meta,node,run,weather,plan){
@@ -53,23 +93,18 @@ export function missionFacts(step,meta,node,run,weather,plan){
   const id=step.id;
   const field=["KSQA","KSQT","KSQF"].includes(meta.airportId);
   const goals={
-    "sqf-first-flight":"One right-hand circuit, then a full stop.",
+    "sqf-first-flight":node.ground?"Fly a right-hand circuit.":"",
     "sqf-dep":"Departure to the north.",
     "county-go-around":"Your plan is a full stop.",
     "twin-departure-gap":"Northbound departure.",
     "liberty-full-stop":"One right-hand circuit, then a full stop.",
     "regional-revision":"Ready to taxi for departure.",
-    "sqf-inbound":"Inbound to land and park.",
-    "sqf-pattern-first":"Pattern work. Choose a full stop or another circuit on final.",
-    "field-to-regional":meta.arrival ? (id==="following"?"Flight following to Regional.":"Inbound to land and park.") : "Northbound departure for Regional.",
-    "sqf-teardrop":id==="td-8mi" || id==="td-call-mid" ? "Overhead entry via midfield at 1,500 ft." : "Inbound to land and park.",
+    "sqf-inbound":id==="ctaf-10mi"?"Join right downwind.":"",
+    "field-to-regional":meta.arrival ? (id==="following"?"Flight following to Regional.":"Inbound to Regional.") : "Northbound departure for Regional.",
+    "sqf-teardrop":id==="td-8mi" || id==="td-call-mid" ? "Overhead entry via midfield at 1,500 ft." : "",
     "sqr-cold-dep":"VFR departure to the west.",
-    "sqr-pattern-slang":"Pattern work. You’d like the option.",
-    "sqf-busy-saturday":id==="ctaf-sequence" ? "You see the straight-in traffic. You’ll follow it." : "Inbound to land and park.",
-    "radio-closed":"One lap in the pattern.",
-    "radio-intersection":"You need the full runway for performance.",
-    "radio-touch":"One more circuit.",
-    "radio-circuit":"One touch-and-go, then a full stop."
+    "sqf-busy-saturday":id==="ctaf-sequence" ? "You see the straight-in traffic. You’ll follow it." : "",
+    "radio-intersection":"You need the full runway for performance."
   };
   let task=goals[meta.id]||"";
   if(/^(taxi-0|call-ground-hs|ramp-1)$/.test(id))task="Ready to taxi for departure.";
@@ -89,14 +124,13 @@ export function missionFacts(step,meta,node,run,weather,plan){
   if(/^option|^opt-request/.test(id))task="You want the option.";
   if(/^closed|^local|^crosswind/.test(id))task="You’re staying in the pattern.";
   if(/^depart-/.test(id))task="Departure to the north.";
-  if(/^entry-|^initial|^inbound|^st-call/.test(id))task="Inbound to land and park.";
+  if(/^entry-|^initial|^inbound|^st-call/.test(id))task="Inbound for landing.";
   if(step.kind==="transmit" && node.ground && /clear|parking|ramp$/.test(id))task="Destination is the FBO ramp.";
   if(/^exchange/.test(id)){
     if(step.evalSpec?.altitude===1500 && field)task="Overhead entry to the pattern from the far side.";
     else if(step.evalSpec?.altitude)task="Inbound to land and park.";
     else if(node.ground)task=field?"Destination is the FBO ramp.":"Ready for departure.";
-    else if(step.evalSpec?.keywords?.some(k=>k.any.includes("touch and go")))task="One touch-and-go.";
-    else task="You intend to land and park.";
+    else task="";
   }
   const conditions=[];
   if(field){

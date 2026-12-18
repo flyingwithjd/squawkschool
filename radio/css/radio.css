@@ -877,6 +877,14 @@ body.in-sim #top {
 .rd-stat b { font: 800 34px/1 var(--sans); letter-spacing: -0.02em; }
 .rd-stat.ok b { color: var(--ok); }
 .rd-stat.warn b { color: var(--warn); }
+.rd-errors{background:#251a17;border:1px solid #654032;border-radius:12px;margin:12px 0;overflow:hidden}
+.rd-errors button{width:100%;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#f2d6c7;padding:12px 16px;border:none;background:none;text-align:left;font:500 14px/1.45 var(--sans);cursor:pointer}
+.rd-errors button+button{border-top:1px solid #654032}
+.rd-errors button:is(:hover,:focus-visible){background:#37231b;outline-offset:-3px}
+.rd-errors strong{color:#ffae91}
+.rd-errors button span span{display:block;color:var(--ink);font-size:16px}
+.rd-errors button>span:last-child{flex:none;color:var(--gold)}
+.rd-review details[id]{scroll-margin-top:90px}
 .rd-card { border: 1px solid var(--line2); border-radius: 16px; background: var(--panel); padding: 18px; display: flex; flex-direction: column; gap: 11px; }
 .rd-tips-list { margin: 8px 0 0; padding-left: 1.2em; color: var(--ink2); }
 .rd-tips-list li { margin: 6px 0; }
@@ -1061,7 +1069,6 @@ body.in-sim #top {
   .fs-app .fs-dock{width:48%;left:auto;right:8px;transform:none;max-height:calc(100dvh - 108px)}
   .fs-app .fs-gps{width:40%;max-height:54dvh}
   .fs-app .fs-atc{left:8px;width:46%;max-height:60dvh;overflow:auto}
-  .fs-app:has(.fs-atc:not([hidden])) .fs-gps{visibility:hidden}
 }
 @media(prefers-reduced-motion:reduce){
   .radio-app *{animation:none!important;transition:none!important}
@@ -1194,23 +1201,51 @@ body.in-sim #top {
 .fs-top .fs-iconbtn{cursor:pointer;letter-spacing:.04em;font-size:12px;min-height:40px}
 .fs-top .fs-nav-btn{min-height:44px;padding-inline:13px;gap:7px;font-size:20px}
 .fs-nav-btn span{font-size:15px;letter-spacing:.04em}
-.fs-top #fs-step-pill{color:#9daaba;letter-spacing:.02em}
+.fs-step-nav{display:flex;align-items:center;flex:none;gap:2px;font-variant-numeric:tabular-nums}
+.fs-top #fs-step-pill{color:#ccd6e4;letter-spacing:.02em;min-width:5ch;text-align:center}
+.fs-step-nav button{
+  width:42px;height:42px;border:1px solid transparent;background:transparent;color:var(--ink);
+  display:grid;place-items:center;cursor:pointer;padding:0;border-radius:9px
+}
+.fs-step-nav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fs-step-nav button:disabled{opacity:.28;cursor:default}
+.fs-step-nav button:enabled:is(:hover,:focus-visible){color:var(--gold);background:#342718;border-color:#866132}
 .fs-tools{position:relative}
 .fs-tools summary{list-style:none;min-width:40px}
 .fs-tools summary::-webkit-details-marker{display:none}
 .fs-tool-list{position:absolute;right:0;top:100%;padding:6px;min-width:150px;border:1px solid #323944;border-radius:12px;background:#11161e;box-shadow:0 14px 36px #0009;display:grid;gap:4px}
 .fs-tool-list .fs-iconbtn{justify-content:flex-start}
 .fs-app .fs-canvas{grid-area:scene;position:relative;width:100%;height:100%;inset:auto;min-width:0;min-height:0;overflow:hidden}
+.fs-traffic:not([hidden]){
+  position:absolute;top:0;left:0;display:grid;grid-template-columns:14px auto;
+  align-content:center;align-items:center;column-gap:6px;width:144px;height:44px;padding:0 8px;
+  background:#0b131fed;color:var(--gold);border:1px solid #af8543;border-radius:9px;
+  text-align:left;cursor:pointer;font:600 12px/1.35 var(--mono)
+}
+.fs-traffic::before{
+  content:"";grid-row:1 / 3;justify-self:center;width:8px;height:8px;
+  border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(calc(var(--bearing) + 45deg))
+}
+.fs-traffic span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fs-traffic small{color:#e0e6ee;font:500 12px/1.35 var(--sans)}
+.fs-traffic:is(:hover,:focus-visible){background:#322615;border-color:var(--gold)}
 .fs-app #fs-gps{
   grid-area:metrics;position:static;visibility:visible;width:auto;max-height:none;
   border:0;border-radius:0;border-top:1px solid #252b34;
   display:flex;justify-content:space-between;align-items:center;gap:6px;
-  padding:0 14px;min-height:46px;background:#0c0f14;backdrop-filter:none
+  padding:0 10px 0 14px;min-width:0;min-height:46px;background:#0c0f14;backdrop-filter:none;
+  color:var(--ink);font:inherit;text-align:left
 }
 #fs-gps .fs-gps-head,#fs-gps .fs-gps-telem{display:flex;align-items:center;gap:12px;border:0;font-size:12px;padding:0}
 #fs-gps .fs-gps-head{display:contents}
-#fs-gps-mode{order:3;color:var(--acc)}
-#fs-gps-mode:after{content:" ↗"}
+#fs-gps #fs-gps-mode{
+  order:3;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  font:600 13px var(--sans);color:var(--gold);background:#231e16;
+  border:1px solid #665031;border-radius:8px;padding:6px 10px
+}
+#fs-gps:is(:focus-visible,:hover) #fs-gps-mode{border-color:var(--acc);background:#392a15}
+#fs-gps:focus-visible{outline-offset:-3px}
+#fs-gps .fs-gps-telem{min-width:0;white-space:nowrap;overflow:hidden}
 #fs-gps .fs-gps-telem em{color:#b4c0d4}
 .fs-app #fs-gps-map,.fs-app #fs-gps-loc{display:none}
 .fs-console{
@@ -1326,6 +1361,17 @@ body.in-sim #top {
 
 /* One scroll region for the entire conversation. The action bar has its own space. */
 .fs-app .fs-console{overflow:hidden}
+.fs-plan:not([hidden]){
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 9px;flex:none;
+  padding-bottom:11px;border-bottom:1px solid #2c3542;font-size:15px;line-height:1.35
+}
+.fs-plan span:first-child{font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.fs-plan strong{color:var(--gold);font-weight:650}
+.fs-plan-next{color:var(--ink2)}
+@media(max-width:680px),(max-height:535px){
+  .fs-plan:not([hidden]){padding-bottom:6px;font-size:14px;column-gap:7px}
+  .fs-plan span:first-child{font-size:11px}
+}
 .fs-flow{display:flex;flex-direction:column;flex:1 1 auto;gap:inherit;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#485567 transparent;padding:5px;margin:-5px;scroll-padding:6px}
 .fs-flow:has(#fs-dock:empty):not(:has(#fs-atc:not([hidden]))){display:none}
 .fs-action-bar{flex:none;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
@@ -1343,6 +1389,13 @@ body.in-sim #top {
 @media(max-height:480px){.fs-console .fs-inputs .fs-ptt,.fs-console .fs-action-bar .fs-sidebtn.pri{min-height:48px}}
 .fs-action-bar.rd-left .fs-controls{flex-direction:row-reverse}
 .fs-console .fs-fb{max-height:none;overflow:visible;gap:10px;padding:14px;backdrop-filter:none}
+.fs-miss{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fs-miss #fs-skip-call{flex:none;min-height:40px;padding:6px 9px;color:inherit;letter-spacing:.02em;border-color:#ffffff40}
+.fs-miss #fs-skip-call:is(:hover,:focus-visible){background:#ffffff12;border-color:currentColor}
+@media(max-height:750px),(max-width:860px) and (orientation:portrait){
+  .fs-console #fs-dock:has(#fs-skip-call),.fs-console .fs-fb:has(#fs-skip-call){order:-2}
+  .fs-console .fs-fb:has(#fs-skip-call){padding:10px;gap:6px}
+}
 .fs-console .fs-retry-hint{display:inline-flex;align-items:center;gap:7px;min-height:40px;color:var(--acc);background:#392915;border-color:#4778b9;font-size:12px}
 .fs-console .fs-retry-hint:is(:hover,[aria-expanded=true]){color:#fff;background:#55381c;border-color:var(--acc)}
 .fs-console .fs-hint{padding:10px 13px;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
@@ -1383,6 +1436,7 @@ body.in-sim #top {
 .fs-console .fs-ptt:not(.live){color:var(--dark-ink);background:var(--acc);border-color:var(--acc)}
 .fs-console .fs-ptt:not(.live):enabled:hover{background:var(--gold)}
 .fs-console .fs-inputs #fs-ptt-btn{touch-action:none;user-select:none;-webkit-touch-callout:none}
+.fs-console #fs-ptt-btn small:not([hidden]){display:block;margin-top:2px;font:500 11px/1.2 var(--sans)}
 .fs-console .fs-inputs svg{flex:none}
 .fs-console .fs-sidebtn.pri,.fs-sidebtn.pri{color:var(--dark-ink);background:var(--acc);border-color:var(--acc);box-shadow:none}
 .fs-console .fs-sidebtn.pri:hover{background:var(--gold)}
@@ -1491,6 +1545,11 @@ body.in-sim #top {
 .fs-console #fs-dock .fs-live-facts{order:-1}
 @media(max-height:700px) and (orientation:portrait){
   .fs-console:has(.fs-typeform){max-height:60dvh}
+  .fs-console:has(.fs-plan:not([hidden])){max-height:63dvh}
+}
+@media(max-height:700px){
+  .fs-console #fs-atc:has(#fs-toggletxt) .fs-atc-hid:has(b){display:none}
+  .fs-console #fs-atc{padding-bottom:6px}
 }
 .fs-app:not([data-mode=checkride]) .fs-status{color:var(--acc)}
 #fs-fast{gap:10px;white-space:nowrap}
@@ -1517,6 +1576,11 @@ body.in-sim #top {
   .fs-top .fs-status{display:grid;justify-items:center;gap:1px 5px}
   .fs-top .fs-status>span:first-child{grid-column:1/-1}
   .fs-top .fs-status:has(#fs-clock){grid-template-columns:auto auto}
+  .fs-top .fs-status:has(.fs-step-nav button){display:flex;gap:0}
+  .fs-top .fs-status:has(.fs-step-nav button)>span:first-child{display:none}
+  .fs-app #fs-gps{padding-inline:8px;min-height:44px}
+  #fs-gps #fs-gps-mode{gap:5px;padding:6px 8px}
+  #fs-gps .fs-radio-model{display:none}
 }
 @media(max-width:630px){
   .fs-top .fs-field-name{display:none}
@@ -1525,6 +1589,10 @@ body.in-sim #top {
 @media(max-width:480px){
   .fs-top .fs-nav-btn{padding-inline:9px;gap:5px;font-size:18px}
   .fs-nav-btn span{font-size:13px;letter-spacing:.02em}
+  .fs-top:has(.fs-step-nav button) .fs-nav-btn{padding-inline:5px}
+  .fs-step-nav{gap:0}
+  .fs-step-nav button{width:37px}
+  .fs-top .fs-pillrow{gap:1px}
 }
 @media(max-width:374px){
   .fs-app .fs-top{padding-inline:4px;gap:3px}
@@ -1532,6 +1600,11 @@ body.in-sim #top {
   .fs-home img{width:32px}
   .fs-top .fs-nav-btn{padding-inline:5px;gap:3px}
   .fs-top .fs-status{letter-spacing:.02em;column-gap:3px}
+  .fs-top:has(.fs-step-nav button) .fs-nav-btn{padding-inline:2px;font-size:16px}
+  .fs-top:has(.fs-step-nav button) .fs-nav-btn span{font-size:12px}
+  .fs-step-nav button{width:34px}
+  .fs-tools summary.fs-iconbtn{min-width:36px;padding-inline:4px}
+  #fs-gps #fs-gps-mode{font-size:12px}
 }
 @media(max-width:365px),(max-height:480px){
   .fs-console{gap:8px}

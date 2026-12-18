@@ -1,4 +1,4 @@
-import {repairPilotSpeech} from "./radio-lexicon.js?v=c7d91a56b8";
+import {repairPilotSpeech} from "./radio-lexicon.js?v=be8af2f9b2";
 
 // P8 keeps the verified P7 acoustic model and adds a small phrase model.
 // The worker receives the waveform, never the lesson or the expected answer.
@@ -7,6 +7,7 @@ export function pilotSpeech() {
     globalThis.OfflineAudioContext && navigator.mediaDevices?.getUserMedia && globalThis.crypto?.subtle);
   const dir=new URL("../asr/p1/",import.meta.url);
   let worker, loading, blocked=false, call, serial=0, progress=0;
+  let standby;
   let phase=supported?"checking":"unavailable", notify=()=>{};
   function update(next){phase=next;notify()}
   async function restore(){
@@ -21,6 +22,59 @@ export function pilotSpeech() {
     }catch{} // Private sessions can still use an in-memory model.
     update("needed");
   }
+  // A lesson can open a previously authorized input while the talk button
+  // is available. No recorder, analyser or audio buffer exists until key-down.
+  function closeDevice(device){
+    if(device.closed)return;
+    device.closed=true;
+    clearTimeout(device.idle);
+    device.permission?.removeEventListener?.("change",device.revoked);
+    device.stream?.getTracks().forEach(t=>t.stop());
+  }
+  function cool(){
+    if(!standby)return;
+    const device=standby;
+    standby=null;
+    closeDevice(device);
+    device.status(false);
+  }
+  function interrupted(device){
+    if(device.closed)return;
+    if(standby===device)cool();
+    else if(call?.device===device)fail("interrupted");
+  }
+  function openDevice(device){
+    return device.opening??=navigator.mediaDevices.getUserMedia({audio:{channelCount:1}}).then(stream=>{
+      // Permission dialogs and device startup can outlive the entire flight.
+      if(device.closed){stream.getTracks().forEach(t=>t.stop());return}
+      device.stream=stream;
+      const track=stream.getAudioTracks()[0];
+      if(!track || track.readyState==="ended"){interrupted(device);return}
+      track.addEventListener("ended",()=>interrupted(device),{once:true});
+      return stream;
+    });
+  }
+  async function warm(status){
+    cool();
+    if(call || blocked || phase!=="ready" || document.hidden || !document.hasFocus() || !navigator.permissions?.query)return;
+    const device=standby={status};
+    try{
+      const permission=await navigator.permissions.query({name:"microphone"});
+      if(standby!==device)return;
+      if(permission.state!=="granted"){cool();return}
+      device.permission=permission;
+      device.revoked=()=>{if(permission.state!=="granted")interrupted(device)};
+      permission.addEventListener?.("change",device.revoked);
+      device.idle=setTimeout(cool,30000);
+      await openDevice(device);
+      if(standby===device)status(true);
+    }catch{
+      // Unsupported permission checks or a busy device fall back to a
+      // normal, user-initiated request. Never prompt from standby.
+      if(standby===device)cool();
+    }
+  }
+
   // Use the recorder's existing stream for the optional level meter.
   function monitor(c){
     if(!c.meter)return;
@@ -43,10 +97,12 @@ export function pilotSpeech() {
     c.context?.close().catch(()=>{});
     c.context=null;
     clearTimeout(c.timer);
+    clearTimeout(c.tail);
     if(c.recorder?.state==="recording") c.recorder.stop();
-    c.stream?.getTracks().forEach(t=>t.stop());
+    closeDevice(c.device);
   }
   function cancel(){
+    cool();
     const c=call;
     call=null;
     if(c) release(c);
@@ -57,6 +113,7 @@ export function pilotSpeech() {
     c?.onError?.(err);
   }
   function broken(){
+    cool();
     clearTimeout(loading);
     worker?.terminate();
     worker=null;
@@ -67,7 +124,7 @@ export function pilotSpeech() {
     progress=0;
     update(cachedOnly?"restoring":"loading");
     try {
-      const instance=new Worker(new URL("worker.mjs?setup=12",dir),{type:"module"});
+      const instance=new Worker(new URL("worker.mjs?setup=13",dir),{type:"module"});
       worker=instance;
       loading=setTimeout(broken,180000);
       instance.onerror=()=>{if(instance===worker)broken()};
@@ -105,11 +162,19 @@ export function pilotSpeech() {
   }
   async function start(opts){
     if(phase!=="ready"){opts.onError("model");return}
+    // Take ownership even if getUserMedia is still pending. A warm press
+    // reaches MediaRecorder.start() synchronously, with no permission wait.
+    const device=standby || {};
+    standby=null;
+    clearTimeout(device.idle);
+    device.status?.(false);
     cancel();
-    const c=call={...opts,id:++serial};
+    const c=call={...opts,id:++serial,device};
+    c.timer=setTimeout(()=>{if(c===call)fail("startup")},30000);
     try{
-      const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1}});
-      if(c!==call){stream.getTracks().forEach(t=>t.stop());return}
+      const stream=device.stream || await openDevice(device);
+      if(c!==call)return;
+      clearTimeout(c.timer);
       blocked=false;
       c.stream=stream;
       const rec=c.recorder=new MediaRecorder(stream);
@@ -118,42 +183,59 @@ export function pilotSpeech() {
       rec.onerror=()=>{if(call===c)fail("audio")};
       rec.onstop=async()=>{
         if(call!==c)return;
+        if(!c.ending){fail("interrupted");return}
         release(c);
+        c.onRelease?.();
         c.timer=setTimeout(()=>{if(call===c)fail("timeout")},15000);
         try {
+          if(!parts.length){fail("short");return}
           const blob=new Blob(parts,{type:rec.mimeType});
           if(opts.keepClip)c.clip=blob;
           const ctx=new OfflineAudioContext(1,1,16000);
           const audio=await ctx.decodeAudioData(await blob.arrayBuffer());
           if(call!==c)return;
           const pcm=audio.getChannelData(0).slice();
+          if(pcm.length<2240){fail("short");return}
+          if(!pcm.some(v=>Math.abs(v)>.0001)){fail("silent");return}
           if(pcm.length>480000){fail("long");return}
           worker.postMessage({id:c.id,pcm},[pcm.buffer]);
         }catch{if(call===c)fail("audio")}
       };
       rec.start();
-      monitor(c);
+      c.started=performance.now();
       c.timer=setTimeout(()=>{if(c===call)fail("long")},30000);
       c.onReady?.();
+      monitor(c);
     }catch(err){
       if(call!==c)return;
       blocked=err.name==="NotAllowedError";
-      fail("audio");
+      fail(({NotFoundError:"missing",NotReadableError:"busy",AbortError:"interrupted"})[err.name] || "audio");
     }
   }
   function stop(){
-    if(!call)return;
-    if(!call.recorder){fail("early");return}
-    if(call.recorder.state==="recording"){
-      const c=call;
-      release(c);
-      // A device interruption may prevent the final MediaRecorder event.
-      c.timer=setTimeout(()=>{if(call===c)fail("timeout")},15000);
-    }
+    const c=call;
+    if(!c || c.ending)return;
+    if(!c.recorder){fail("early");return}
+    c.ending=true;
+    clearTimeout(c.timer);
+    // Let the last input packets reach the codec before adding the radio
+    // squelch. Keep the track alive until the final data event has arrived.
+    const tail=Math.max(0,Math.min(100,30000-(performance.now()-c.started)));
+    c.tail=setTimeout(()=>{
+      if(c!==call)return;
+      if(c.recorder.state==="recording")c.recorder.stop();
+    },tail);
+    c.timer=setTimeout(()=>{if(call===c)fail("timeout")},15000);
   }
-  window.addEventListener("pagehide",()=>{if(call)fail("audio")});
+  function suspend(){
+    cool();
+    if(call && !call.device.closed)fail("interrupted");
+  }
+  window.addEventListener("blur",suspend);
+  window.addEventListener("pagehide",suspend);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)suspend()});
   if(supported)restore();
-  return {start,stop,cancel,supported,
+  return {start,stop,cancel,warm,cool,supported,
     // The hub and current flight share one recognizer and one active view.
     watch(fn){notify=fn;notify()},
     download(){if(phase==="needed" || phase==="error")load(false)},

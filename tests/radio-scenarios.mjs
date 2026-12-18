@@ -14,7 +14,7 @@ try {
    localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N831FW",light:true}));
    speechSynthesis.speak=u=>{u.onstart?.();setTimeout(()=>u.onend?.(),10)};
  });
- for (const [flight,branch] of [["sqr-cold-dep"],["sqr-holdshort-hs1"],["sqr-standby-trap"],["municipal-departure"],["municipal-arrival"],["international-arrival"],["international-hotel"],["international-taxi"],["international-lahso"],["international-correction"],["international-cargo"],["international-alignment"],["international-verify"],["county-go-around"],["twin-departure-gap"],["liberty-full-stop"],["regional-revision"],["sqr-pattern-slang","unable"],["sqf-pattern-first","low approach"],["sqf-pattern-first","stop and go"],["field-to-regional"],["sqr-arrival","clarify"]]) {
+ for (const [flight,branch] of [["sqr-cold-dep"],["sqr-holdshort-hs1"],["sqr-standby-trap"],["municipal-departure"],["municipal-arrival"],["international-arrival"],["international-hotel"],["international-taxi"],["international-lahso"],["international-correction"],["international-cargo"],["international-alignment"],["international-verify"],["county-go-around"],["twin-departure-gap"],["liberty-full-stop"],["regional-revision"],["sqr-pattern-slang","unable"],["sqf-pattern-first","early intent"],["sqf-pattern-first","low approach"],["sqf-pattern-first","stop and go"],["field-to-regional"],["sqr-arrival","clarify"]]) {
    await p.goto("http://127.0.0.1:8765/radio/?flight="+flight);
    await p.waitForSelector("#fs-dock");
    const seen=[];
@@ -33,7 +33,18 @@ try {
        if(await type.getAttribute("aria-pressed")==="false")await type.click();
        let text=st.hint;
        if(branch==="unable" && st.id==="readback-option") text="Unable short approach Skyhawk 831FW";
-       if(st.id==="pf-final" && branch) text=text.replace("full stop",branch);
+       if(branch==="early intent"){
+         const plan=await p.locator(".fs-plan strong").allInnerTexts().then(lines=>lines[0]);
+         if(st.id==="pf-downwind"){
+           assert.equal(plan,"Full stop or touch-and-go");
+           text=text.replace(", Butler County.",", touch and go, Butler County.");
+         }
+         if(st.id==="pf-final"){
+           assert.equal(plan,"Touch-and-go");
+           assert.match(text,/touch and go/i);
+         }
+         if(st.id==="pf-l1-final")assert.equal(plan,"Full stop or touch-and-go");
+       }else if(st.id==="pf-final" && branch)text=text.replace("full stop",branch);
        const say=async t=>{await p.fill("#fs-type-in",t);await p.locator("#fs-type-form button").click()};
        if(branch==="clarify" && st.id==="inbound-approach") {
          await say(text.replace(" at 5,500",""));
@@ -61,6 +72,7 @@ try {
    assert.ok(await p.locator(".rd-debrief").count());
    if(branch==="unable") assert.ok(seen.includes("normal-base")&&!seen.includes("fly-short-app"));
    if(branch==="stop and go") assert.ok(seen.includes("pf-stopped"));
+   if(branch==="early intent")assert.ok(seen.includes("pf-l1-final"));
    if(branch==="low approach") assert.ok(seen.includes("pf-l1-final"));
    if(["international-hotel","international-taxi"].includes(flight))assert.ok(seen.includes("scan-final"));
    if(flight==="international-hotel")assert.ok(seen.includes("taxi-hotel") && seen.includes("november-turn"));

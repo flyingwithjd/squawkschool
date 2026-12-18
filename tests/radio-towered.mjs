@@ -59,6 +59,27 @@ for(const id of ["radio-searching","radio-sighted"]){
    assert.equal(grade(s,"traffic not in sight Skyhawk 576Y").contact,"searching");
  }
 }
+// Reserve the later landing clearance for the exercise with a visible departure.
+for(const id of ["base","searching","sighted","option","parking","combined","entry-ksqm","entry-ksqr","entry-ksqi","continue"]){
+ const m=situations.find(s=>s.id==="radio-"+id);
+ const run=buildEncounter(m,situations,callsign,weather,{});
+ let position=run.startNode,clearance;
+ for(const s of run.steps){
+   if(/cleared to (?:land|the option)|cleared for the option/i.test(s.broadcast?.text||""))clearance=position;
+   if(s.id==="continue-1")assert.ok(s.trafficMoves?.some(t=>t.id==="departure"));
+   position=s.replyPath?.at(-1)||s.choices?.find(c=>c.correct)?.path.at(-1)||position;
+   if(/cleared to land|cleared for the option/i.test((s.atcReply||s.arrivalAtc)?.text||""))clearance=position;
+ }
+ if(id==="continue")assert.equal(clearance,"final_28r");
+ else assert.ok(["dw_mid","extend_28r","base_28r"].includes(clearance),id+" clearance at "+clearance);
+ assert.ok(run.steps.some(s=>s.choices?.some(c=>c.correct && c.path.includes("rwy_28r_td"))),id);
+}
+for(const [id,call] of [["sqr-arrival","inbound-tower"],["sqr-standby-trap","st-call-twr"],["international-arrival","tower"]]){
+ const s=step(mission(id),call);
+ const name=id==="international-arrival"?"International":"Squawk";
+ assert.ok(grade(s,name+" Tower, Skyhawk 576Y, inbound full stop").passed,id);
+ assert.ok(!grade(s,name+" Approach, Skyhawk 576Y, inbound full stop").passed,id);
+}
 // The tower belongs to Squawk Regional. A position report and a
 // departure request are separate parts of this first call.
 const crossing=situations.find(m=>m.id==="radio-crossing");

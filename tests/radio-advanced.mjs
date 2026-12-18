@@ -24,10 +24,16 @@ for (const [i,a] of airport.runways.entries())for(const b of airport.runways.sli
 assert.deepEqual(crossings,["22C/13L","22C/13R","22L/13L","22L/13R"]);
 assert.equal(questions.filter(q=>q.topic==="Changes on frequency").length,6);
 for (const [flight,side] of [["hotel","right"],["taxi","left"]]){
-  const s=get(flight).find(s=>s.spotTraffic);
+  const steps=get(flight);
+  const s=steps.find(s=>s.spotTraffic);
   assert.ok(s.waitForTraffic);
   assert.ok(s.choices.find(c=>c.correct).label.endsWith(side));
-  assert.equal(s.choices.find(c=>c.correct).trafficMoves[0].id,s.stageTraffic[0].id);
+  const arrival=steps.find(s=>s.id==="call-ground-hs").stageTraffic[0];
+  const approach=steps[steps.indexOf(s)-1].choices.find(c=>c.correct).trafficMoves[0];
+  assert.equal(approach.id,arrival.id);
+  assert.equal(approach.path.at(-1),flight==="hotel"?"short_19l":"short_fin");
+  assert.equal(s.choices.find(c=>c.correct).trafficMoves[0].id,arrival.id);
+  assert.ok(!s.stageTraffic,"Continue tracking the arrival through the hold without resetting it");
   assert.ok(s.choices.some(c=>c.incursion && !c.correct));
 }
 assert.equal(get("lahso").find(s=>s.id==="decline-lahso").approachPath.at(-1),"final_19l");

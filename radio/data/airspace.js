@@ -1,4 +1,5 @@
-import {towerAtis,afterLanding} from "./regional.js?v=c7d91a56b8";
+import {controllerScript} from "./controller-calls.js?v=be8af2f9b2";
+import {towerAtis,afterLanding} from "./regional.js?v=be8af2f9b2";
 // Airspace entry and surface movement exercises for the towered fields.
 const keyword=(label,...any)=>({label,any,critical:true});
 const runway={runway:"28R",runwayCritical:true};
@@ -22,7 +23,7 @@ function arrival(cs,bravo,w,realism) {
   const verify=maneuver("verify","You’re on downwind. Has Tower cleared you to land?","Continue the approach and verify",["dw_ext","base_28r"],null,"Treat continue as cleared to land","Continue is not a landing clearance. Ask Tower and be prepared to go around.");
   verify.waitForTraffic=true;
   verify.trafficCue="Watch the departure lift off. Listen for a separate landing clearance.";
-  verify.stageTraffic=[{id:"departure",nodeId:bravo?"rwy_28l_lu":"rwy_28r_lu",model:bravo?"airliner":"c172",
+  const departure=[{id:"departure",nodeId:bravo?"rwy_28l_lu":"rwy_28r_lu",model:bravo?"airliner":"c172",
     role:"traffic1",label:bravo?"Express 412":"Skyhawk 94K"}];
   verify.choices[0].trafficMoves=[{id:"departure",path:bravo?["rwy_28l_md","upwind_28l"]:["rwy_28r_md","upwind_28r","dep_west"],
     durationMs:6500,removeOnDone:true}];
@@ -30,27 +31,32 @@ function arrival(cs,bravo,w,realism) {
     towerAtis(w,bravo?"Squawk International":"Liberty Municipal"),
     response("initial",role,"You are 12 miles east at 5,500 feet. Call "+first+" for a full-stop arrival with the ATIS letter.",first+"|12 miles east at 5,500 with information "+w.atisWord+", inbound full stop",cs,
       {facility:[first.toLowerCase()],atis:true,facilityCritical:true,altitude:5500,keywords:[keyword("Position","12 miles east","12 east"),keyword("Arrival","inbound","full stop","to land")]},
-      heard(role,bravo?full+", International Approach, radar contact, standby.":"Aircraft calling Liberty Tower, standby."),true),
-    maneuver("boundary","You are still outside the airspace. What does the last message allow?","Remain outside",["outside"],
-      heard(role,bravo?full+", cleared into the Bravo, maintain five thousand five hundred.":full+", Liberty Tower, enter right downwind runway two eight right, report midfield."),
+      heard(role,bravo?full+", International Approach, radar contact, standby. Expect clearance in two minutes.":"Aircraft calling Liberty Tower, standby."),true),
+    maneuver("boundary","Turn away and remain outside the airspace while you wait.","Remain outside",["outside_turn","outside_hold"],
+      heard(role,bravo?full+", cleared to enter Bravo airspace, proceed direct Squawk International, maintain five thousand five hundred.":full+", Liberty Tower, enter right downwind runway two eight right, report midfield."),
       "Enter now",bravo?"Radar contact alone does not clear you into Class B. Wait for an explicit clearance.":"Tower did not identify your aircraft. Stay outside Class D until two-way communication is established."),
   ];
   if(bravo) steps.push(
-    response("bravo","approach","Read back the airspace clearance and altitude.","Cleared into the Bravo, maintain 5,500",cs,
-      {altitude:5500,keywords:[keyword("Bravo clearance","cleared into the bravo","cleared into bravo","cleared through the bravo","cleared into class bravo")]},
-      heard("approach",short+", descend at pilot’s discretion, contact International Tower one one eight point one.")),
+    response("bravo","approach","Read back the Bravo clearance, destination and altitude.","Cleared into the Bravo, direct Squawk International, maintain 5,500",cs,
+      {altitude:5500,directTo:"Squawk International",keywords:[keyword("Bravo clearance","cleared into the bravo","cleared into bravo","cleared through the bravo","cleared into class bravo","cleared to enter bravo","cleared to enter class bravo")]}),
+    maneuver("direct","Proceed direct Squawk International. Maintain 5,500 feet until Approach authorizes descent.","Fly direct",["inbound_10mi"],
+      heard("approach",short+", descend at pilot’s discretion.")),
+    response("descent","approach","You’re ready to descend. Advise Approach that you’re leaving 5,500 feet.","Leaving 5,500",cs,
+      {altitude:5500,keywords:[keyword("Descent","leaving","descending","starting down","departing")]}),
+    maneuver("inbound","Descend toward Squawk International. Stay on Approach until the handoff.","Continue inbound",["inbound_5mi"],
+      heard("approach",short+", contact International Tower one one eight point one.")),
     response("handoff","approach","Read back the Tower frequency.","Tower 118.1",cs,{freq:"118.1",freqCritical:true}),
-    response("tower","tower","Change to Tower. Report your position, altitude and intentions.",tower+"|12 miles east at 5,500 inbound full stop",cs,
-      {facility:["international tower"],facilityCritical:true,altitude:5500,keywords:[keyword("Inbound","inbound","full stop")]},
+    response("tower","tower","Check in with Tower for a full stop.",tower+"|inbound full stop",cs,
+      {facility:["international tower"],facilityCritical:true,keywords:[keyword("Landing intentions","full stop","to land","landing")]},
       heard("tower",full+", enter right downwind runway two eight right, report midfield."),true)
   );
   steps.push(
     response("entry","tower","Acknowledge the pattern entry and reporting point.","Right downwind runway 28 right, report midfield",cs,
       {...runway,keywords:[keyword("Right downwind","right downwind"),keyword("Reporting point","midfield")]}),
     maneuver("pattern","Join the assigned pattern at 1,000 feet.","Join right downwind",["dw_entry","dw_mid"]),
-    response("report","tower","Make your midfield report.",tower+"|midfield right downwind runway 28 right",cs,
+    {...response("report","tower","Make your midfield report.",tower+"|midfield right downwind runway 28 right",cs,
       {...runway,keywords:[keyword("Midfield","midfield"),keyword("Right downwind","right downwind")]},
-      heard("tower",short+", runway two eight right, continue. Traffic departing."),true),
+      heard("tower",short+", runway two eight right, continue. Traffic departing."),true),stageTraffic:departure},
     verify,
     response("check","tower","On base, ask Tower to verify your landing clearance.",tower+"|verify cleared to land runway 28 right",cs,
       {...runway,keywords:[keyword("Clarification","verify","confirm","check landing clearance","request landing clearance")]},
@@ -105,16 +111,19 @@ function internationalTaxi(cs,w,pair=false) {
     lesson:"Even after the airliner passes, stay behind the hold line until Ground clears you to cross."});
   scan.spotTraffic=true;
   scan.waitForTraffic=true;
-  scan.stageTraffic=[{id:"arriving",nodeId:pair?"short_19l":"short_fin",model:"airliner",role:"traffic1",label:"Express 412"}];
+  // Ground mentions landing traffic in the taxi clearance. Follow that same
+  // jet from final to short final while the student approaches the hold line.
+  const arrival=[{id:"arriving",nodeId:pair?"final_19l_long":"final_2mi",model:"airliner",role:"traffic1",label:"Express 412"}];
+  hold.choices[0].trafficMoves=[{id:"arriving",path:pair?["final_19l","short_19l"]:["final_28r","short_fin"],durationMs:4800}];
   scan.choices[0].trafficMoves=[{id:"arriving",path:pair?["rwy_19l_td","rwy_19l_ex","clear_l"]:
     ["rwy_28r_td","rwy_28r_md","rwy_28r_w","twy_b_whiskey"],durationMs:6900}];
   const steps=[
     towerAtis(w,"Squawk International",pair),
-    call("call-ground-hs","ground","You have your departure clearance. Call International Ground from the FBO ramp with the ATIS letter and request taxi.",
+    {...call("call-ground-hs","ground","You have your departure clearance. Call International Ground from the FBO ramp with the ATIS letter and request taxi.",
       "International Ground|FBO ramp with information "+w.atisWord+", request taxi",
       {facility:["international ground"],facilityCritical:true,atis:true,
         keywords:[keyword("FBO ramp","fbo","f b o","ramp"),keyword("Request taxi","taxi","taxiing")]},
-      "International Ground, Runway "+assigned+", taxi via "+route+", hold short of Runway "+first+". Landing traffic",true),
+      "International Ground, Runway "+assigned+", taxi via "+route+", hold short of Runway "+first+". Landing traffic",true),stageTraffic:arrival},
     call("taxi-limit","ground","Read back the assigned runway, route and holding instruction.",
       "Runway "+assigned+" via "+route+", hold short of Runway "+first,
       {runway:departure,runwayCritical:true,taxiways:["B",pair?"H":"F"],taxiCritical:true,holdShort:pair?"19L":"28R"}),
@@ -144,15 +153,16 @@ function internationalTaxi(cs,w,pair=false) {
       "Cross at Delta, take Sierra past Kilo to Mike",["cross_28c","twy_s_d","twy_s_k","twy_s_east","twy_s_m","hs_28l"],handoff,
       "Cross at Delta, take Sierra to Kilo","Kilo is an intersection entry. Stay on Sierra to Mike for the full length.",false)
   );
-  steps.push(
-    call("handoff","ground","Acknowledge the frequency before switching.",
-      "Tower 118.1",{freq:"118.1",freqCritical:true}),
-    call("tower-luaw-call","tower","Switch to International Tower. Report your runway and intersection, ready for departure.",
+  const ready=call("tower-luaw-call","tower","Switch to International Tower. Report your runway and intersection, ready for departure.",
       "International Tower|holding short Runway "+assigned+" at "+at+", ready for departure",
       {facility:["international tower"],facilityCritical:true,holdShort:departure,readyAt:at,
         keywords:[keyword("Ready for departure","ready","departure")]},
       pair?"International Tower, Runway 19 Right, line up and wait":
-        "International Tower, hold short of Runway 28 Left, traffic landing Runway 19 Left",true)
+        "International Tower, hold short of Runway 28 Left, traffic landing Runway 19 Left",true);
+  steps.push(
+    call("handoff","ground","Acknowledge the frequency before switching.",
+      "Tower 118.1",{freq:"118.1",freqCritical:true}),
+    ready
   );
   if(!pair){
     const wait=maneuver("wait-intersection","The other aircraft rolls through the intersection. When can you enter?",
@@ -164,7 +174,7 @@ function internationalTaxi(cs,w,pair=false) {
     wait.choices[0].trafficMoves=[{id:"crossing",path:["short_19l","rwy_19l_td","rwy_19l_through","rwy_19l_z","clear_z"],durationMs:7400}];
     const readback=call("readback-hold","tower","Read back the hold-short instruction. Which runway is yours?",
       "Hold short Runway 28 Left",{holdShort:"28L"});
-    readback.stageTraffic=[{id:"crossing",nodeId:"final_19l",model:"sr22",role:"traffic2",label:"Cirrus 62S"}];
+    ready.stageTraffic=[{id:"crossing",nodeId:"final_19l",model:"sr22",role:"traffic2",label:"Cirrus 62S"}];
     steps.push(readback,wait);
   }
   steps.push(
@@ -194,7 +204,7 @@ airspaceMissions.push({
 
 
 export function normalPattern(cs,realism) {
-  const extended=maneuver("normal-base","Stay on downwind until Tower calls your base.","Extend downwind",["dw_ext"],
+  const extended=maneuver("normal-base","Stay on downwind until Tower calls your base.","Extend downwind",["dw_ext","extend_28r"],
     heard("tower",cs.abbrevSpoken+", turn right base, runway two eight right cleared to land."),"Turn short base","Tower instructed you to extend. If you cannot, advise Tower.",false);
   extended.waitForTraffic=true;
   extended.trafficCue="Watch the Skyhawk turn off at Foxtrot before Tower calls your base.";
@@ -203,7 +213,7 @@ export function normalPattern(cs,realism) {
     response("normal-readback","tower","Acknowledge the revised sequencing.","Extend downwind, Tower will call base",cs,{keywords:[keyword("Extend downwind","extend downwind","extending downwind")]}),
     extended,
     response("normal-landing","tower","Acknowledge the base turn and clearance.","Right base runway 28 right cleared to land",cs,{...runway,keywords:[keyword("Base","right base"),keyword("Landing clearance","cleared to land")]}),
-    maneuver("normal-exit","Fly a normal base and final. Clear the runway on Foxtrot.","Land and clear",["base_28r","final_28r","short_fin","rwy_28r_td","rwy_28r_md","rwy_28r_ex","clear_f"])
+    maneuver("normal-exit","Fly a normal base and final. Clear the runway on Foxtrot.","Land and clear",["wide_base","final_2mi","final_28r","short_fin","rwy_28r_td","rwy_28r_md","rwy_28r_ex","clear_f"])
   ],cs,"Squawk",realism);
 }
 
@@ -378,4 +388,4 @@ export const internationalFlights=[
     short:"Respond to a land and hold short instruction as a student pilot on final.",skills:["LAHSO","Unable","Go-around"],crosswindBank:true,build:declineRestriction},
   {id:"international-cargo",title:"From touchdown to cargo",duration:"5 min",
     short:"Exit on the assigned side, change frequency and work across two runways to the cargo ramp.",skills:["Taxi after landing","Crossings","Hold short"],build:cargo}
-].map((flight,i)=>({...flight,airportId:"KSQI",kind:"towered",badge:"Class B",level:"Class B",order:11.6+i/10}));
+].map((flight,i)=>({...flight,airportId:"KSQI",kind:"towered",badge:"Class B",level:"Class B",order:11.6+i/10})).map(controllerScript);

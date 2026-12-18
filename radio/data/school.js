@@ -1,13 +1,13 @@
 // Stable mission IDs are shared with saved progress, Flight Lab and instructor links.
 // Geometry and phraseology are transformed together by runwayPlan at launch.
-import {MISSION_CATALOG, journey} from "./missions.js?v=c7d91a56b8";
-import {situations as authored, drawSituation} from "./situations.js?v=c7d91a56b8";
-import {buildEncounter} from "./encounters.js?v=c7d91a56b8";
-import {localFlights} from "./local-flights.js?v=c7d91a56b8";
-import {internationalFlights} from "./airspace.js?v=c7d91a56b8";
-import {towerAtis} from "./regional.js?v=c7d91a56b8";
-import {AIRPORTS} from "./airports.js?v=c7d91a56b8";
-import {runwayPlan} from "./runways.js?v=c7d91a56b8";
+import {MISSION_CATALOG, journey} from "./missions.js?v=be8af2f9b2";
+import {situations as authored, drawSituation} from "./situations.js?v=be8af2f9b2";
+import {buildEncounter} from "./encounters.js?v=be8af2f9b2";
+import {localFlights} from "./local-flights.js?v=be8af2f9b2";
+import {internationalFlights} from "./airspace.js?v=be8af2f9b2";
+import {towerAtis} from "./regional.js?v=be8af2f9b2";
+import {AIRPORTS} from "./airports.js?v=be8af2f9b2";
+import {runwayPlan} from "./runways.js?v=be8af2f9b2";
 
 export const stages = [
   {id:"KSQA",type:"Non-towered",title:"Left traffic",desc:"Start with the weather. Then make your own calls as you taxi, fly a left pattern and depart.",
@@ -45,6 +45,32 @@ export const course=stages.flatMap(s=>s.lessons.map(id=>{
   return {...m,airportId:s.id};
 }));
 export const stageOf=m=>stages.find(s=>s.lessons.includes(m?.id)) || stages.find(s=>s.id===m?.airportId);
+// Reconstruct the traffic just before a checkpoint. Older saves can predate
+// the step that now introduces an aircraft. Rehearsing one call uses the
+// same route history, without a saved pose or an ambient aircraft.
+export function resumedTraffic(run,index,savedTraffic){
+  let actors=run.initialTraffic || [];
+  for(const step of run.steps.slice(0,index)){
+    if(step.stageTraffic)actors=step.stageTraffic;
+    const moves=step.trafficMoves || step.choices?.find(c=>c.correct)?.trafficMoves;
+    if(!moves?.length)continue;
+    actors=actors.flatMap(actor=>{
+      const move=moves.find(m=>m.id===actor.id);
+      if(!move)return [actor];
+      if(move.removeOnDone)return [];
+      const end=move.path.at(-1);
+      return [{...actor,path:null,...(typeof end==="string"?{nodeId:end}:{nodeId:null,...end})}];
+    });
+  }
+  if(!savedTraffic?.length)return actors;
+  return actors.map(actor=>{
+    const saved=savedTraffic.find(t=>t.id===actor.id && t.label===actor.label);
+    if(!saved)return actor;
+    if(saved.nodeId)return saved.nodeId===actor.nodeId?saved:actor;
+    return Number.isFinite(saved.x) && Number.isFinite(saved.z) ? saved : actor;
+  });
+}
+
 export function nextFlight(store) {
   const saved=store.mode!=="checkride" && course.find(m=>m.id===store.resume?.id);
   if(saved) {

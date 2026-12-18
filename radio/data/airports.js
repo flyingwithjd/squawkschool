@@ -1,5 +1,5 @@
-import {LEAD_RADIUS} from "../js/pavement.js?v=c7d91a56b8";
-import {runwayPlan,courseRunways} from "./runways.js?v=c7d91a56b8";
+import {LEAD_RADIUS} from "../js/pavement.js?v=be8af2f9b2";
+import {runwayPlan,courseRunways} from "./runways.js?v=be8af2f9b2";
 // Fictional training airports. Distances in the scene are compressed, so the
 // pavement artist uses the published dimensions of the simulated strips below.
 // Local X follows the reciprocal runway heading. Local Z points to its right.
@@ -192,11 +192,19 @@ function buildKSQR(delta=0) {
       crosswind:  N(-344, -165, 64,  0,  { altFt: 1000, distNm: 1.8, area: "Right Crosswind — Runway 28R", ground: false }),
       cruise: N(2250,-390,128,260,{altFt: 5500,distNm:25,area:"25 miles east · En route",ground:false}),
       outside: N(1080, -180, 128, 285, {altFt: 5500,distNm:12,area:"12 miles east · Outside airspace",ground:false}),
+      // Turn away from the boundary, then parallel it before turning inbound.
+      // The intermediate points inherit the holding altitude of each flight.
+      outside_turn: N(1170,-315,128,90,{altFt:5500,distNm:13.5,area:"Turning away · Outside airspace",ground:false,
+        via:[N(1070,-250,0,0)]}),
+      outside_hold: N(1100,-155,128,270,{altFt:5500,distNm:12.3,area:"Outside airspace",ground:false,
+        via:[N(1250,-235,0,180)]}),
+      inbound_10mi: N(888,-146,128,261,{altFt:5500,distNm:10,area:"10 miles east · Inbound",ground:false}),
+      inbound_5mi: N(444,-75,91,285,{altFt:2000,distNm:5,area:"5 miles east · Inbound",ground:false}),
       inbound_e:  N(900,  -220, 128, 285, { altFt: 5500, distNm: 10.0, area: "10 Miles East — Inbound Squawk Regional", ground: false }),
       dw_entry:   N(-100, -285, 68, 90, { altFt: 1000, distNm: 2.2, area: "Entering Right Downwind — Rwy 28R", ground: false,
         via:[N(-85,-463,0,270),N(-175,-373,0,180)] }),
       dw_mid:     N(0,    -285, 64,  90,  { altFt: 1000, distNm: 1.1, area: "Midfield Right Downwind — Rwy 28R", ground: false }),
-      dw_ext:     N(290,  -285, 60,  90, { altFt: 1000, distNm: 1.9, area: "Extended Right Downwind — Runway 28R", ground: false }),
+      dw_ext:     N(290,  -285, 60,  90, { altFt: 1000, distNm: 1.9, area: "Right Base Turn Point — Runway 28R", ground: false }),
       // Stay parallel until Tower calls the base. A wider circuit rolls
       // out two miles from the threshold when landing clearance is delayed.
       extend_28r: N(397,-285,45,90,{altFt:1000,area:"Extended right downwind",ground:false}),
@@ -253,16 +261,15 @@ function buildKSQF(delta=0, county=false) {
     taxiways: [
       // Parallel Taxiway A, reached via the FBO taxilane.
       { id: "A", segments: [R.seg(-195, -56, 195, -56)], width: 11 },
-      { id: "A1", label: "A", segments: [R.seg(-195, -56, -195, 0)], width: 11 },
-      { id: "A2", label: "A", segments: [R.seg(-35, -56, -35, 0)], width: 11 },
-      { id: "A3", label: "A", segments: [R.seg(85, -56, 85, 0)], width: 11 },
-      { id: "A4", label: "A", segments: [R.seg(195, -56, 195, 0)], width: 11 },
+      { id: "A1", segments: [R.seg(-195, -56, -195, 0)], width: 11 },
+      { id: "A2", segments: [R.seg(-35, -56, -35, 0)], width: 11 },
+      { id: "A3", segments: [R.seg(85, -56, 85, 0)], width: 11 },
+      { id: "A4", segments: [R.seg(195, -56, 195, 0)], width: 11 },
       { id: "RAMP_IN", label: "", segments: [R.seg(-75, -104, -75, -56)], width: 11 },
     ],
     twyLabels: [
       { ...R.pt(-125, -68), t: "A" },
       { ...R.pt(25, -68), t: "A" },
-      { ...R.pt(110, -70), t: "A" },
     ],
     aprons: [
       { id: "ramp", label: "FBO RAMP", ...R.pt(-85, -118), w: 94, h: 42, angleDeg: R.rotDeg, nonMovement: true },
@@ -298,17 +305,17 @@ function buildKSQF(delta=0, county=false) {
       twy_a_a3:      N(85,  -56,  0, 90,  { area: "Taxiway A (East-Mid)", ground: true }),
       runup:         N(158, -72,  0, 90, { bay: {depth:16,reach:28}, area: "Run-Up Pad (Runway 30)", ground: true }),
       twy_a_e:       N(195, -56,  0, 180, { area: "Taxiway A (Approach End 30)", ground: true }),
-      hs_30:         N(195, -28,  0, 180, { area: "Hold Short Runway 30 on Alpha", ground: true, holdShort: "30" }),
+      hs_30:         N(195, -28,  0, 180, { area: "Hold Short Runway 30 on Alpha 4", ground: true, holdShort: "30" }),
       rwy_30_lu:     N(195-LEAD_RADIUS, 0,    0, 270, { lineUp:true, area: "Runway 30 — Taking the Runway", ground: true, onRunway: "30" }),
       low_30: N(0,0,10,270,{altFt:200,area:"Over Runway 30",ground:false}),
       rwy_30_td:     N(135, 0,    0, 270, { area: "Runway 30 Touchdown Zone", ground: true, onRunway: "30" }),
       rwy_30_mid:    N(15,  0,    0, 270, { area: "Runway 30 Rollout", ground: true, onRunway: "30" }),
       rwy_30_rot:    N(-45, 0,    0, 270, { area: "Runway 30 Touch-and-Go Liftoff", ground: true, onRunway: "30" }),
-      rwy_30_ex:     N(-35, 0,    0, 0,   { area: "Exiting Runway 30 at Midfield", ground: true, onRunway: "30" }),
-      clear_mid:     N(-35, -34,  0, 0,   { area: "Clear of Runway 30 on Alpha", ground: true }),
+      rwy_30_ex:     N(-35, 0,    0, 0,   { area: "Exiting Runway 30 at Alpha 2", ground: true, onRunway: "30" }),
+      clear_mid:     N(-35, -34,  0, 0,   { area: "Clear of Runway 30 on Alpha 2", ground: true }),
       // Extra traffic rollout/clear nodes
-      rwy_30_a3:     N(85,  0,    0, 0,   { area: "Exiting Runway 30 at Alpha-3", ground: true, onRunway: "30" }),
-      clear_a3:      N(85,  -38,  0, 0,   { area: "Clear of Runway 30 on Alpha", ground: true }),
+      rwy_30_a3:     N(85,  0,    0, 0,   { area: "Exiting Runway 30 at Alpha 3", ground: true, onRunway: "30" }),
+      clear_a3:      N(85,  -38,  0, 0,   { area: "Clear of Runway 30 on Alpha 3", ground: true }),
       clear_ramp:    N(-75, -80,  0, 0,   { area: "Taxiing to the FBO ramp", ground: true }),
       // Airborne nodes (Right traffic 30 is Northeast = -v in local frame!)
       upwind_30:     N(-230, 0,    44,  270, { altFt: 700, distNm: 1.1, area: "Upwind — Runway 30", ground: false }),
@@ -328,6 +335,11 @@ function buildKSQF(delta=0, county=false) {
       // CTAF "on base" follows rollout (z = -105). "Turning base" uses dw_30_ext.
       base_30:       N(357,  -100, 40,  180, { altFt: 700, distNm: 1.5, area: "Right Base — Runway 30", ground: false }),
       final_30:      N(300,  0,    22,  270, { altFt: 350, distNm: 1, area: "Final — Runway 30", ground: false }),
+      // An extended pattern crosses the normal turn point at pattern altitude.
+      // Its base turn and rollout onto final are a full mile farther out.
+      extend_30:     N(387, -165, 62,  90, { extendedDownwind:true, altFt: 1000, distNm: 2.5, area: "Extended Right Downwind — Runway 30", ground: false }),
+      wide_base_30:  N(447, -100, 49, 180, { altFt: 850, distNm: 2.5, area: "Right Base — Extended Pattern", ground: false }),
+      final_30_2mi:  N(390, 0, 36, 270, { altFt: 650, distNm: 2, area: "2-Mile Final — Runway 30", ground: false }),
       final_3mi:     N(480,  0,    42,  270, { altFt: 950, distNm: 3.0, area: "3-Mile Straight-In — Runway 30", ground: false }),
       short_fin:     N(246,  0,    10,  270, { altFt: 170, distNm: 0.4, area: "Short Final — Runway 30", ground: false }),
     },
@@ -557,6 +569,12 @@ function addHoldingPositions(ap) {
         // Leave the runway guard lights visible next to longer legends.
         const offset=twy.width/2+5+Math.max(0,(rwy.length-3)*.5);
         ap.signs.push({...R.pt(x-side*offset,v+side),angle,type:"hold",text:rwy,loc});
+        if(ap.type==="nontowered"){
+          // Numbered exits use the same connector ID on the chart, holding
+          // sign, and yellow exit sign facing landings from the high end.
+          ap.twyLabels.push({...R.pt(x+30,z-36),t:loc});
+          if(x+25<hi)ap.signs.push({...R.pt(x+25,z-runway.width/2-5),angle:R.ang(Math.PI/2),type:"dir",text:loc+" →"});
+        }
       }
     }
   }

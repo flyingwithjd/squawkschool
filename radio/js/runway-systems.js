@@ -1,7 +1,7 @@
 import * as T from "three";
-import {runwaySections} from "./pavement.js?v=c7d91a56b8";
-import {designator,runwayPlan,runwayPaint,lahsoPaint,taxiPaint} from "./runway-markings.js?v=c7d91a56b8";
-import {airportLights,taxiEdgeLights} from "./runway-lights.js?v=c7d91a56b8";
+import {runwaySections} from "./pavement.js?v=be8af2f9b2";
+import {designator,runwayPlan,runwayPaint,lahsoPaint,taxiPaint} from "./runway-markings.js?v=be8af2f9b2";
+import {airportLights,taxiEdgeLights} from "./runway-lights.js?v=be8af2f9b2";
 
 // Batch all opaque markings, sign frames, blue light posts and guard heads.
 // The trainer expands pavement widths for readability. Stations along the
@@ -178,7 +178,8 @@ function ribbon(art,path,offset,width){
 function guideSigns(airport,art,atlas){
   for(const sign of airport.signs){
     const at=frame(sign),hold=sign.type==="hold";
-    const width=hold?1.05+sign.text.length*.99+(sign.loc?1.78:0):sign.type==="loc"?2.3:4.3;
+    const locationWidth=sign.loc ? .79+sign.loc.length*.99 : 0;
+    const width=hold?1.05+sign.text.length*.99+locationWidth:sign.type==="loc"?2.3:4.3;
     const height=hold?1.93:1.66,base=.49,top=base+height;
     art.box(at,0,0,width+.14,.3,base-.07,height+.14,0x283342);
     for(const x of [-.34*width,.34*width])art.box(at,x,0,.19,.24,-.2,.68,STEEL);

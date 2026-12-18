@@ -9,6 +9,9 @@ import {arrivals} from "../radio/data/traffic.js";
 
 const lines=[
   "Traffic on a two mile final, report in sight.",
+  "Expect clearance in two minutes.", "Expect further instructions in two minutes.",
+  "Cleared to enter Bravo airspace.", "Proceed direct Squawk International.",
+  "Proceed direct Squawk Regional.", "Descend at pilot’s discretion.", "Maintain five thousand five hundred.",
   "Follow that traffic, number two",
   "Extend downwind, I will call your base.",
   "Extend downwind, I'll call your base.",

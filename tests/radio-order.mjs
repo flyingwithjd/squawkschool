@@ -14,16 +14,16 @@ for(const m of [...situations,...MISSION_CATALOG]){
   const weather={...randomWeather(m.airportId,airport),atisCode:"A",atisWord:"Alfa"};
   const options=m.id==="sqr-arrival"?{intents:["tng","full"]}:{};
   for(const s of m.build(callsign,weather,"guided",options).steps){
-    if(s.evalSpec)cases.set(m.id+"/"+s.id,{spec:s.evalSpec,airport,weather});
+    if(s.evalSpec)cases.set(m.id+"/"+s.id,{spec:s.evalSpec,airport,weather,positionReport:s.kind==="transmit"});
   }
 }
 const failures=[];
 let count=0;
 function check(key,text,expected=true,tip){
-  const {spec,airport,weather}=cases.get(key);
+  const {spec,airport,weather,positionReport}=cases.get(key);
   for(const voice of [false,true]){
     const raw=text.replace("#",callsign.fullSpoken);
-    const res=evaluateTransmission(voice?raw.replaceAll(",",""):raw,spec,{airport,weather,callsign,voice});
+    const res=evaluateTransmission(voice?raw.replaceAll(",",""):raw,spec,{airport,weather,callsign,voice,positionReport});
     count++;
     const feedback=res.polishTips.join(" ")+" "+res.retryHint;
     if(res.passed!==expected || (tip && !tip.test(feedback)) || (tip===null && !res.perfect))
@@ -40,6 +40,17 @@ const dep="sqr-cold-dep/call-ground";
 check(dep,"Squawk Ground, # at the north ramp with Alfa, taxi for a westbound departure");
 check(dep,"Squawk Ground, # at the north ramp with Alfa, taxi for an eastbound departure",false);
 const ctaf="sqf-dep/ctaf-taxi";
+const pattern="sqf-inbound/ctaf-downwind";
+check(pattern,"Squawk Field traffic, #, downwind runway 30, Squawk Field",true,/right downwind/i);
+check(pattern,"Squawk Field traffic, #, downwind runway 30 right traffic, Squawk Field",true,null);
+check(pattern,"Squawk Field traffic, #, downwind runway 30 left traffic, Squawk Field",false);
+check(pattern,"Squawk Field traffic, #, not on downwind runway 30, Squawk Field",false);
+check(pattern,"#, Squawk Field traffic, right downwind runway 30, Squawk Field",false);
+check(pattern,"Squawk Field traffic, Piper 123CD, right downwind runway 30, following #, Squawk Field",false);
+check(pattern,"Squawk Field traffic, #, right downwind runway 30, following Piper 123CD, Squawk Field",true,null);
+check("radio-touch/touch-0","Squawk Tower, #, midfield downwind runway 28 right, request touch and go",true,/right downwind/i);
+check("radio-touch/touch-0","Squawk Tower, #, midfield left downwind runway 28 right, request touch and go",false);
+check("radio-touch/touch-0","Squawk Tower, #, midfield downwind runway 2 right, request touch and go",false);
 check(ctaf,"Squawk Field traffic, #, taxiing to runway three zero, Squawk Field",true,/taxiway/i);
 check(ctaf,"Squawk Field traffic, #, taxiing via Mike to runway three zero, Squawk Field",false);
 check(ctaf,"Squawk Field traffic, #, taxiing from the ramp to runway three zero via Alpha",true,/end CTAF/i);

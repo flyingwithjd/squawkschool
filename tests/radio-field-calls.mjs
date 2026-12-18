@@ -165,10 +165,14 @@ inbound("ctaf-final", [
   field("two mile final for runway one two full stop"),
 ]);
 inbound("ctaf-clear", [
-  field("is off runway three zero at Alpha"),
-  field("clear of three zero taxiing back to the ramp"),
+  field("is off runway three zero at Alpha two"),
+  field("clear of three zero on Alfa two taxiing back to the ramp"),
+  field("vacated runway 30 at A2"),
 ], [
-  field("is not yet clear of runway three zero"),
+  field("is not yet clear of runway three zero on Alpha two"),
+  field("is off runway three zero at Alpha"),
+  field("is off runway three zero at Alpha three"),
+  field("clear of three zero taxiing back to the ramp"),
 ]);
 exercise("sqf-first-flight")("ctaf-depart", [
   field("taking off three zero staying right closed"),

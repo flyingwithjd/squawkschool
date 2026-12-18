@@ -1,7 +1,8 @@
+import {controllerScript} from "./controller-calls.js?v=be8af2f9b2";
 // Runway 30 and right traffic are the reference frame for CTAF calls.
 // runwayPlan mirrors the pattern at Butler County and rotates the spoken
 // runway, radio messages and grading criteria together for all four fields.
-import {bonanza,cherokee,trafficAt} from "./traffic.js?v=c7d91a56b8";
+import {bonanza,cherokee,trafficAt} from "./traffic.js?v=be8af2f9b2";
 
 const keyword=(label,...any)=>({label,any,critical:true});
 const runway={runway:"28R",runwayCritical:true};
@@ -75,10 +76,10 @@ function county(cs) {
     announce(cs,"second-final","Announce final and your plan to stop.",
       "final Runway 30, full stop",{keywords:[keyword("Final","final"),fullStop]}),
     move("leave-runway","Wait until the whole airplane is past the hold line before reporting clear.",
-      "Land and clear the hold line on Alfa",["short_fin","rwy_30_td","rwy_30_mid","rwy_30_ex","clear_mid"],
+      "Land and clear the hold line on A2",["short_fin","rwy_30_td","rwy_30_mid","rwy_30_ex","clear_mid"],
       "As the nose turns onto the taxiway","Wait until the entire aircraft is beyond the runway holding position marking."),
-    announce(cs,"clear","You’re fully off on Alfa. Tell the next pilot the runway is clear.",
-      "clear of Runway 30 on Alfa",{keywords:[keyword("Clear of the runway","clear","vacated")]})
+    announce(cs,"clear","Your tail is clear. Report the runway and your exit, Alpha 2.",
+      "clear of Runway 30 on Alfa Two",{exitTaxiway:"A2",keywords:[keyword("Clear of the runway","clear","vacated")]})
   ]};
 }
 
@@ -103,7 +104,7 @@ function twin(cs) {
       announce(cs,"holding","Let the arriving pilot know where you’re waiting.",
         "holding short Runway 30",{runway:null,holdShort:"30",forbid:["departing","rolling","taking"]}),
       wait,
-    hear(actor,"clear-call","The airplane has turned off. Listen for its position.","clear of Runway 30 on Alfa"),
+    hear(actor,"clear-call","The airplane has turned off. Listen for its position.","clear of Runway 30 on Alfa Two"),
       move("check-final","Does the last call mean it’s safe to enter?",
         "Check the runway, base and final",["hs_30"],"Enter on the strength of that call",
         "That call only accounts for one airplane. Look for other traffic, including aircraft without radios."),
@@ -131,8 +132,7 @@ function liberty(cs) {
     "Tower is sequencing an arrival ahead. Keep extending and ask if you need clarification.");
   extend.waitForTraffic=true;
   extend.trafficCue="Watch the other airplane land and clear. Keep extending until Tower calls your base.";
-  extend.stageTraffic=[trafficAt(visitor(cs),"visitor","final_28r")];
-  extend.choices[0].trafficMoves=[{id:"visitor",path:["short_fin","rwy_28r_td","rwy_28r_md","rwy_28r_ex","clear_f","twy_b_f","twy_b_w","ramp_edge","ramp"],durationMs:7500}];
+  extend.choices[0].trafficMoves=[{id:"visitor",path:["final_28r","short_fin","rwy_28r_td","rwy_28r_md","rwy_28r_ex","clear_f","twy_b_f","twy_b_w","ramp_edge","ramp"],durationMs:7500}];
   extend.arrivalAtc=reply("turn right base now, Runway 28 Right, cleared to land.");
   return {startNode:"hs_28r",startFreq:"118.1",initialTraffic:[],steps:[
     call("request","You’re ready at Mike. Call Liberty Tower for one lap in right closed traffic.",
@@ -148,7 +148,8 @@ function liberty(cs) {
     {...call("midfield","You’re midfield on right downwind. Make the requested report for a full stop.",
       "midfield right downwind Runway 28 Right, full stop",{...runway,
         keywords:[keyword("Midfield","midfield"),keyword("Right downwind","right downwind"),fullStop],forbid:["cleared to land"]},
-      "can you make short approach?"),kind:"transmit",pilotGoal:"Tower requested a position report. You plan a full stop."},
+      "can you make short approach?"),kind:"transmit",pilotGoal:"Tower requested a position report. You plan a full stop.",
+      stageTraffic:[trafficAt(visitor(cs),"visitor","final_2mi")]},
     call("decline","You’re too high for a stable short approach. Tell Tower you can’t accept it.",
       "unable short approach, request normal pattern",
       {declineShortApproach:true},"extend downwind, I will call your base."),
@@ -222,4 +223,4 @@ export const localFlights=[
     title:"A change on Bravo",duration:"3–4 min",
     short:"Copy a revised taxi limit, give way to an arriving airplane and resume when released.",
     skills:["Amended clearance","Taxi limit","Handoff"],build:regional}
-];
+].map(controllerScript);

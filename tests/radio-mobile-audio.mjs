@@ -165,7 +165,9 @@ async function randomFlight(scenario){
   }
   await p.tap("#random-situation");
   assert.equal(await p.evaluate(()=>window.__rd.meta.id),"radio-"+scenario);
-  if(scenario==="taxi"){
+  // Ground responds only after the pilot requests taxi, including after landing.
+  if(scenario==="taxi" || scenario==="parking"){
+    assert.equal(await p.evaluate(()=>window.__rd.step.kind),"transmit");
     await p.evaluate(()=>window.heard=window.__rd.step.hint);
     await p.tap("#fs-ptt-btn");
   }

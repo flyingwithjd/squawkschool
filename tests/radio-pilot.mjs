@@ -71,7 +71,8 @@ try{
    await p.waitForFunction(()=>!!window.played);
    await p.evaluate(()=>window.played);
    await p.click(btn);
-   assert.ok(await p.evaluate(()=>window.stream.getTracks().every(t=>t.readyState==="ended")));
+   // The recorder flushes the final audio packets before closing its track.
+   await p.waitForFunction(()=>window.stream.getTracks().every(t=>t.readyState==="ended"),null,{timeout:2000});
  }
  for(const digit of ["seven","two"]){
    await say("#mic-test",["unable","request full length","skyhawk","five",digit,"six","yankee"]);

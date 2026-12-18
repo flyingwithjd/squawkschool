@@ -145,6 +145,7 @@ function verifyMissionMeta(meta, cs, realism, opts = {}, selection) {
   }
 
   let abbrevAllowed = false;
+  let frequency = run.startFreq;
   for (const step of run.steps) {
     if (step.stageTraffic) {
       trafficIds.clear();
@@ -155,7 +156,11 @@ function verifyMissionMeta(meta, cs, realism, opts = {}, selection) {
     }
     if (step.freqKey) {
       assert.ok(ap.freqs[step.freqKey], `${meta.id}/${step.id}: freqKey ${step.freqKey} exists`);
+      const next = ap.freqs[step.freqKey].freq;
+      if (next !== frequency) abbrevAllowed = false;
+      frequency = next;
     }
+    if (step.broadcast?.setsAbbrev) abbrevAllowed = true;
     if (step.routeHint) {
       for (const nid of step.routeHint) {
         assert.ok(ap.nodes[nid], `${meta.id}/${step.id}: routeHint node ${nid} exists`);
@@ -186,8 +191,8 @@ function verifyMissionMeta(meta, cs, realism, opts = {}, selection) {
         `${meta.id}/${step.id} (${cs.tail}, ${realism}) hint failed: "${step.hint}" -> ${res.summary}`
       );
       if (!res.perfect) HINT_IMPERFECT.push(`${meta.id}/${step.id} [${opts.landingType || "default"}/${realism}]: "${step.hint}" -> ${res.summary}`);
-      if (step.atcReply?.setsAbbrev) abbrevAllowed = true;
     }
+    if ((step.atcReply || step.atcConfirm)?.setsAbbrev || step.arrivalAtc?.setsAbbrev) abbrevAllowed = true;
   }
 }
 
@@ -257,7 +262,8 @@ test("speech repair: mis-heard aviation words pass, wrong leg or side never does
   const say = (t, sp) => evaluateTransmission(t, sp, ctx);
   assert.equal(say("Squawk Field traffic, Skyhawk two sierra papa, right down when runway three zero, Squawk Field", dw).perfect, true, "down when -> downwind");
   assert.equal(say("squawk field traffic skyhawk 2 sierra papa right down wind runway tree zero squawk field", dw).perfect, true, "down wind + tree");
-  assert.equal(say("Squawk Field traffic, Skyhawk 2SP, downwind runway 30, Squawk Field", dw).passed, false, "side is required");
+  const brief=say("Squawk Field traffic, Skyhawk 2SP, downwind runway 30, Squawk Field", dw);
+  assert.ok(brief.passed && !brief.perfect && brief.polishTips.some(t=>t.includes("right downwind")));
   const lb = say("Squawk Field traffic, Skyhawk 2SP, left downwind runway 30, Squawk Field", dw);
   assert.equal(lb.passed, false, "wrong side fails");
   assert.ok(lb.polishTips.some((t) => /left downwind/.test(t)), "wrong-side coaching");

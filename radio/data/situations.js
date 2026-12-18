@@ -1,8 +1,9 @@
-import {buildEncounter,towerTraffic} from "./encounters.js?v=c7d91a56b8";
+import {controllerCalls} from "./controller-calls.js?v=be8af2f9b2";
+import {buildEncounter,towerTraffic} from "./encounters.js?v=be8af2f9b2";
 // Short radio exchanges, in teaching order. All distances, positions and runway
 // references use the same airport frame as the full flights (runwayPlan).
-import {AIRPORTS} from "./airports.js?v=c7d91a56b8";
-import {bonanza,cherokee,arrivals,patternTraffic,pickTraffic,trafficAt} from "./traffic.js?v=c7d91a56b8";
+import {AIRPORTS} from "./airports.js?v=be8af2f9b2";
+import {bonanza,cherokee,arrivals,patternTraffic,pickTraffic,spacingArrival,trafficAt} from "./traffic.js?v=be8af2f9b2";
 const pick=list=>list[Math.floor(Math.random()*list.length)];
 const kw=(...items)=>items.map(item=>{
   const any=item.split("|");
@@ -17,6 +18,7 @@ const takeoff="cleared for takeoff|cleared takeoff";
 const go="going around|go around";
 const wait="hold position|holding position|holding here";
 const remain="remain outside|remaining outside|stay outside|staying outside|will remain outside";
+const fuelTruck={call:"Fuel truck",model:"fuelTruck",role:"vehicle"};
 const cases=[];
 
 // Single-call drills finish with the consequence of the student's call.
@@ -39,8 +41,11 @@ function fieldFinish(id) {
       ["final_30",...land],6500,["entry_45"]);
     case "overfly":return watch("Keep the pattern traffic in sight below as you cross midfield.",
       ["dw_30_ext","base_30","final_30"],5300,["midfield_over"]);
-    case "spacing":return watch("Extend downwind while the straight-in arrival lands and clears.",
-      ["final_30",...land],6600,["dw_30_ext"]);
+    case "spacing":return {
+      trafficCue:"Fly past your usual base turn. Keep the arrival in sight through landing and turnoff.",
+      trafficMoves:[spacingArrival("visitor","rwy_30_mid","rwy_30_ex","clear_mid")],
+      replyPath:["extend_30"],waitForTraffic:true
+    };
     case "merge":return watch("Stay outside until the aircraft on downwind has passed.",
       ["dw_30_ext","base_30"],3900);
     case "occupied":return watch("Climb away while the other pilot turns off the runway.",
@@ -73,6 +78,8 @@ function towerFinish(id,contact){
     case "touch":return {replyPath:[...circuit,"short_fin","rwy_28r_td","rwy_28r_rot","upwind_28r",...lap]};
     case "finish":return {replyPath:[...circuit,...land]};
     case "continue":return {replyPath:land};
+    case "entry-ksqr":
+    case "entry-ksqi":return {replyPath:["outside_turn","outside_hold"]};
     case "entry-ksqm":return {replyPath:["dw_entry","dw_mid"]};
     case "option":return {replyPath:circuit};
     case "base-report":return {replyPath:["dw_ext","base_28r"]};
@@ -126,17 +133,21 @@ function situation(id,title,airportId,startNode,freqKey,script) {
         const track=towerTraffic(id);
         if(track){
           const {nodeId,trafficCue,trafficMoves}=track;
-          initialTraffic.push(trafficAt(arrival,trafficMoves[0].id,nodeId));
+          initialTraffic.push(trafficAt(id==="give-way"?fuelTruck:arrival,trafficMoves[0].id,nodeId));
           // The hold readback precedes Ground’s release, even within a sequence.
-          if(!sequence || id==="crossing"){
-            Object.assign(id==="crossing"?steps[1]:steps.at(-1),{trafficCue,trafficMoves});
+          if(!sequence || id==="crossing" || id==="continue"){
+            Object.assign(id==="crossing" || id==="continue"?steps[1]:steps.at(-1),{trafficCue,trafficMoves});
           }
         }
         if(!sequence)Object.assign(steps.at(-1),towerFinish(id,contact));
       }
+      if(id==="entry-ksqr" || id==="entry-ksqi"){
+        altitudeOverride.outside_turn=altitudeOverride.outside_hold=altitudeOverride.outside;
+      }
       if(field && !sequence)Object.assign(steps.at(-1),fieldFinish(id));
       steps.forEach((step,i)=>step.id=id+"-"+i);
-      return {startNode,startFreq:freq.freq,initialTraffic,altitudeOverride,steps};
+      const run={startNode,startFreq:freq.freq,initialTraffic,altitudeOverride,steps};
+      return field || sequence ? run : controllerCalls(run,cs);
     }});
 }
 const field=(id,title,node,fn)=>situation(id,title,"KSQF",node,"ctaf",fn);
@@ -155,7 +166,7 @@ field("wait","Traffic on short final","hs_30",({hear,say})=>{
     "holding short Runway 30",{runway:null,holdShort:"30"});
 });
 for(const closed of [false,true]) field(closed?"local":"depart",closed?"Staying in the pattern":"Leaving the area","hs_30",({hear,say})=>{
-  hear("clear_mid","clear of Runway 30 on Alfa","You’re holding short. Listen for the arrival to clear.");
+  hear("clear_mid","clear of Runway 30 on Alfa Two","You’re holding short. Listen for the arrival to clear.");
   const intent=closed?"right closed traffic":"departure to the north";
   say("You’ve checked both ways. Final, base and Runway 30 are clear. Announce taking it for "+intent+".",
     "taking Runway 30, "+intent,
@@ -176,7 +187,7 @@ field("overfly","Arriving from the far side","inbound_sw",({hear,say,level})=>{
     {altitude:ft,keywords:kw("8 miles southwest","midfield|overhead|overfly","right downwind")});
 });
 field("spacing","A straight-in arrival","dw_30",({hear,say})=>{
-  hear("final_3mi","three mile straight in Runway 30, full stop","You’re abeam the numbers. Locate the arrival before turning.");
+  hear("final_3mi","three mile straight in Runway 30, full stop","You’re midfield on right downwind. Locate the arrival before turning.");
   say("You have the straight-in traffic in sight. Announce extending right downwind Runway 30 to follow.",
     "right downwind Runway 30, extending to follow",{keywords:kw("right downwind","extend|extending|follow|following")});
 });
@@ -191,9 +202,9 @@ field("occupied","Runway still occupied","final_30",({hear,say})=>{
     "going around Runway 30",{ctafGoAround:true,keywords:kw(go)});
 });
 field("clear","Tail past the line","clear_mid",({hear,say})=>{
-  hear("final_3mi","three mile straight in Runway 30, full stop","You’ve turned onto Alfa. Check where the entire aircraft is.");
-  say("Your tail has passed the hold line. Report clear of Runway 30 on Alfa.",
-    "clear of Runway 30 on Alfa",{keywords:kw("clear|cleared|vacated","alfa|alpha")});
+  hear("final_3mi","three mile straight in Runway 30, full stop","You’ve turned onto Alpha 2. Check where the entire aircraft is.");
+  say("Your tail has passed the hold line. Report clear of Runway 30 on Alpha 2.",
+    "clear of Runway 30 on Alfa Two",{exitTaxiway:"A2",keywords:kw("clear|cleared|vacated")});
 });
 
 // AIM 4-3-18. Give the actual instruction after a request, including amendments.
@@ -242,13 +253,13 @@ tower("closed","A lap before departure","hs_28r",({say})=>{
   say("Read back the clearance and traffic direction.","right closed traffic, Runway 28R, cleared for takeoff",{...rwy,keywords:kw("right closed traffic|right traffic",takeoff)});
 });
 tower("touch","One more landing","dw_mid",({say})=>{
-  say("Midfield on right downwind. Tower requested a report. You want another circuit.",
+  say("Report midfield right downwind and request a touch-and-go for another circuit.",
     "midfield right downwind Runway 28R, touch and go",
     {...rwy,keywords:kw("right downwind","touch and go")},"Runway 28R, cleared touch and go, make right closed traffic");
   say("Acknowledge the clearance and pattern direction.","Runway 28R, cleared touch and go, right closed traffic",{...rwy,keywords:kw("cleared touch and go|cleared for touch and go|cleared for the touch and go","right traffic|right closed traffic")});
 });
 tower("finish","Last lap of the day","dw_mid",({say})=>{
-  say("Tower asked you to report midfield. This will be your last landing.",
+  say("Tower asked you to report midfield. You’re landing to a full stop.",
     "midfield right downwind Runway 28R, full stop this time",
     {...rwy,keywords:kw("right downwind","full stop|to land")},"Runway 28R, cleared to land");
   say("Read back your landing clearance.","Runway 28R, cleared to land",
@@ -276,7 +287,7 @@ field("distance","Someone is waiting to depart","final_30",({hear,say})=>{
 });
 field("circuit","Another trip around","dw_30",({hear,say})=>{
   hear("upwind_30","on the go Runway 30","You’re abeam midfield. You’re planning a touch-and-go.");
-  say("Announce your downwind position and intentions.",
+  say("Announce right downwind Runway 30 and your planned touch-and-go.",
     "right downwind Runway 30, for a touch and go",
     {keywords:kw("right downwind","touch and go")});
 });
@@ -331,7 +342,7 @@ for(const exampleSeen of [false,true]) tower(exampleSeen?"sighted":"searching",e
   }
 });
 tower("continue","Still waiting to land","final_2mi",({listen,say})=>{
-  listen("Two-mile final. Listen for what Tower authorizes.","Runway 28R, continue");
+  listen("Two-mile final. Listen for what Tower authorizes.","Runway 28R, continue. Traffic departing");
   const continuing=say("Acknowledge the runway and continue the approach. You still need landing clearance.",
     "continuing Runway 28R",{...rwy,keywords:kw("continue|continuing"),forbid:["cleared","landing"]},
     "Runway 28R, cleared to land");
@@ -367,7 +378,7 @@ for(const [id,name,station] of [["KSQM","Delta","tower"],["KSQR","Charlie","appr
     say(`Outside Class ${name}, 12 miles east at ${alt} ft with ${info}. Contact ${AIRPORTS[id].freqs[station].label} for a full stop at ${airport}.${bravo?" Request Bravo entry.":""}`,
       `twelve miles east, ${alt}, with information ${info}, ${request}`,
       {atis:true,altitude:ft,keywords:kw("12 miles east","full stop|to land|landing",...(bravo?["bravo|class b"]:[]))},
-      bravo?"remain outside Bravo airspace":id==="KSQM"?"enter right downwind Runway 28R, report midfield":"remain outside Charlie airspace");
+      bravo?"remain outside Bravo airspace. Expect clearance in two minutes":id==="KSQM"?"enter right downwind Runway 28R, report midfield":"remain outside Charlie airspace. Expect further instructions in two minutes");
     if(id==="KSQM") say("Read back the assigned pattern entry and report point.",
       "right downwind Runway 28R, report midfield",{...rwy,keywords:kw("right downwind","midfield")});
     else say("They used your callsign, but also gave a restriction. Acknowledge it.",

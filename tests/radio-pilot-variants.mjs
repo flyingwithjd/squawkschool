@@ -79,7 +79,9 @@ function manual() {
   for (const key of ["unstable","occupied"]) drill(key,0,field,
     ["runway three zero we are going around","going around on three zero"],
     ["not going around runway three zero","going around runway one two"]);
-  drill("clear",0,field,["we're off three zero at taxiway Alfa"],["still on runway three zero near Alfa"]);
+  drill("clear",0,field,
+    ["we're off three zero at taxiway Alfa two","clear of runway three zero on A2"],
+    ["we're off three zero at taxiway Alfa","clear of runway three zero at Alpha Three","still on runway three zero near Alfa two"]);
   drill("crosswind",0,field,
     ["three zero right crosswind for another lap","turning right crosswind three zero staying in the pattern"],
     ["right crosswind three zero leaving the pattern"]);

@@ -39,11 +39,15 @@ for(const {id,spoken,spec,context} of turns) {
     test(text.replace("at mike","at golf correction at mike"));
   }
   if(id==="course/KSQT/sqf-inbound/ctaf-clear"){
-    test(text.replace(" on alpha",""));
-    test(text.replace("on alpha","on november three"));
-    test(text.replace("on alpha","on november one two three following traffic"));
+    assert.equal(spec.exitTaxiway,"A2");
+    test(text.replace(" on alpha two",""),false);
+    test(text.replace("on alpha two","on alpha"),false);
+    test(text.replace("on alpha two","on alpha three"),false);
+    test(text.replace("on alpha two","on november three"),false);
+    test(text.replace("on alpha two","on november one two three following traffic"),false);
+    for(const code of ["A2","A 2","taxiway Alfa 2","alpha two"])test(text.replace("alpha two",code));
     for(const holdLines of [[{twy:"A"},{twy:"G"}],[{}],[{twy:"G3"}]]){
-      test(text.replace("on alpha","on golf"),true,{...context,airport:{...context.airport,holdLines}});
+      test(text.replace("on alpha","on golf"),false,{...context,airport:{...context.airport,holdLines}});
     }
   }
   if(id==="course/KSQR/field-to-regional/following"){

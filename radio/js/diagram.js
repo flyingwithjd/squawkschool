@@ -1,5 +1,5 @@
-import {coursePlan,buildShapedWaypoints} from "./motion.js?v=c7d91a56b8";
-import {pavement} from "./pavement.js?v=c7d91a56b8";
+import {coursePlan,buildShapedWaypoints} from "./motion.js?v=be8af2f9b2";
+import {pavement} from "./pavement.js?v=be8af2f9b2";
 // Moving map and airport diagram for the radio trainer.
 // Supports true-heading rotated runways (10L/28R, 10R/28L, 12/30), Class C 5 NM magenta ring,
 // dynamic 10 NM auto-framing, live-moving choreographed ADS-B traffic, and pulsing active-speaker rings.
@@ -13,6 +13,19 @@ function el(tag, attrs = {}, parent = null) {
   }
   if (parent) parent.appendChild(n);
   return n;
+}
+
+// Use the rotated airport's published runway, never the template node ID.
+export function trafficLocation(node) {
+  const area=node?.area || "";
+  const runway=area.match(/(?:Runway|Rwy) (\d+[LCR]?)/i)?.[1] || "";
+  if(/final|straight-in/i.test(area))return (/short/i.test(area)?"Short final ":"Final ")+runway;
+  if(node?.holdShort)return "Hold short "+node.holdShort;
+  if(node?.onRunway)return "Runway "+node.onRunway;
+  if(/clear of/i.test(area))return "Clear of "+runway;
+  if(/run-up/i.test(area))return "Run-up";
+  const leg=area.match(/(?:Left |Right )?(?:Base|Downwind|Upwind|Crosswind)|Taxiway \w+/i);
+  return leg?.[0] || "";
 }
 
 function shortTrafficTag(label = "") {
@@ -181,8 +194,9 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
   for (const lb of airport.twyLabels || []) {
     const badge=el("g",{transform:`translate(${lb.x} ${lb.z})`},labels);
     taxiLabels.push({badge,lb});
+    const width=18+8*(lb.t.length-1);
     el("rect", {
-      x:-9, y:-9, width:18, height:18, rx:3,
+      x:-width/2, y:-9, width, height:18, rx:3,
       fill:"#0a0a0b", stroke:"#eab308", "stroke-width":1.4,
     },badge);
     const tx=el("text", {
@@ -192,6 +206,7 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
     tx.textContent=lb.t;
   }
 
+  const runwayLabels=[];
   // Runways (works at ANY true magnetic angle!)
   // Paint the continuous (priority) runway last at each intersection.
   for (const rwy of [...airport.runways].sort((a,b)=>(b.axis||0)-(a.axis||0))) {
@@ -226,6 +241,7 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
       const d=i?36:-36;
       end.setAttribute("x",(i?rwy.x2:rwy.x1)+d*ux);
       end.setAttribute("y",(i?rwy.z2:rwy.z1)+d*uz);
+      runwayLabels.push({end,x:+end.getAttribute("x"),z:+end.getAttribute("y"),ux,uz});
       end.setAttribute("dominant-baseline","central");
       end.dataset.runway="1";
       end.setAttribute("paint-order","stroke");
@@ -330,6 +346,7 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
   const speakerInner = el("circle", { cx: 0, cy: 0, r: 14, fill: "rgba(255,152,41,0.22)", stroke: "#ffad42", "stroke-width": 1.6 }, speakerRingG);
 
   const trafficG = el("g", {}, svg);
+  const reportingPoints=Object.values(airport.nodes || {});
 
   // Ownship icon
   const ownG = el("g", { class: "rd-ownship" }, svg);
@@ -342,6 +359,7 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
   }, ownG);
 
   let currentTraffic = [];
+  let guideNodes = [];
   let activeSpeakerInfo = null;
   let lastOwn = { x: 0, z: 0, hdg: 0, onGround: true };
   let curIconScale = 1;
@@ -363,6 +381,7 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
       include(VB_GROUND.x+VB_GROUND.w,VB_GROUND.y+VB_GROUND.h);
     }
     include(ownX, ownZ);
+    for(const p of guideNodes)include(p.x,p.z);
     for (const t of currentTraffic) include(t.x, t.z);
 
     let w = maxX - minX;
@@ -374,7 +393,10 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
     w = maxX - minX;
     h = maxZ - minZ;
 
-    const targetAspect = compact ? 1.72 : 1.55;
+    // SVG fits the bounds to the actual viewport. Forcing a wide frame in
+    // the expanded phone map used to leave the airport tiny in the middle.
+    if(!compact)return {x:minX,y:minZ,w,h};
+    const targetAspect = 1.72;
     const cx = (minX + maxX) / 2;
     const cz = (minZ + maxZ) / 2;
     if (w / h < targetAspect) w = h * targetAspect;
@@ -414,7 +436,15 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
 
   function renderTrafficAndSpeaker() {
     trafficG.innerHTML = "";
-    const sc = curIconScale;
+    const ppu=pxPerUnit || 1;
+    // A traffic arrow used to shrink to a few pixels and disappear into
+    // the threshold number on short final. Keep both readable.
+    const sc = Math.max(curIconScale,.82/ppu);
+    if(!preview)for(const {end,x,z,ux,uz} of runwayLabels){
+      const overlap=currentTraffic.some(t=>Math.hypot(t.x-x,t.z-z)*ppu<20);
+      if(overlap)end.setAttribute("transform",`translate(${-uz*21/ppu},${ux*21/ppu})`);
+      else end.removeAttribute("transform");
+    }
     let matchedTraffic = null;
 
     for (const t of currentTraffic) {
@@ -422,25 +452,37 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
       if (isSpk) matchedTraffic = t;
 
       const g = el("g", {
+        class:"rd-traffic",
         transform: `translate(${(t.x || 0).toFixed(1)},${(t.z || 0).toFixed(1)}) scale(${sc.toFixed(2)}) rotate(${(t.hdg || 0).toFixed(1)})`,
       }, trafficG);
 
       const isJet = t.kind === "jet";
+      const truck=t.kind==="fuelTruck";
+      const color=isJet?"#7dd3fc":"#ffda65";
+      el("circle",{r:11.5,fill:"#0b131f",stroke:color,"stroke-width":1.1},g);
       el("path", {
-        d: isJet ? "M 0,-11 L 8,5 L 0,2 L -8,5 Z" : "M 0,-10 L 7,6 L 0,2.5 L -7,6 Z",
-        fill: isSpk ? "#fde047" : isJet ? "#38bdf8" : "#f59e0b",
+        d: truck ? "M-5 -8H5V-3H-5Z M-5 -1H5V8H-5Z" :
+          isJet ? "M 0,-11 L 8,5 L 0,2 L -8,5 Z" : "M 0,-10 L 7,6 L 0,2.5 L -7,6 Z",
+        fill: isSpk ? "#fde047" : color,
         stroke: "#0a0a0b",
         "stroke-width": 1.1,
       }, g);
 
       // The aircraft that is talking gets its full callsign; others a short tag in the mini map.
-      const tag = compact && !isSpk ? shortTrafficTag(t.label) : (t.label || "");
+      const where=!compact && trafficLocation(reportingPoints.find(n=>n.x===t.x && n.z===t.z));
+      const tag = compact && !isSpk && !truck ? shortTrafficTag(t.label) :
+        [t.label,where].filter(Boolean).join(" · ");
       if (tag) {
         // Never smaller than 11.5 screen px, whatever the map zoom.
-        const fontSize = Math.max((compact ? 11 : 10.5) * sc, 11.5 / (pxPerUnit || 1));
+        const fontSize = Math.max((compact ? 11 : 10.5) * sc, 11.5 / ppu);
+        const vb=svg.viewBox.baseVal;
+        if(view!=="auto" && (t.x<vb.x || t.x>vb.x+vb.width))continue;
+        const half=fontSize*tag.length*.34;
+        const x=Math.max(vb.x+half,Math.min(t.x,vb.x+vb.width-half));
+        const above=t.z-16*sc;
         const lb = el("text", {
-          x: (t.x || 0).toFixed(1),
-          y: ((t.z || 0) - 13 * sc).toFixed(1),
+          x: x.toFixed(1),
+          y: (above-fontSize<vb.y?t.z+16*sc+fontSize:above).toFixed(1),
           "text-anchor": "middle",
           fill: isSpk ? "#fef08a" : isJet ? "#bae6fd" : "#fbbf24",
           "font-size": fontSize.toFixed(1),
@@ -477,11 +519,12 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
 
   function updateOwnship(x, z, hdg, onGround = true) {
     lastOwn = { x, z, hdg, onGround };
-    // On the ground the map shows the airport, unless an airborne aircraft is talking: then zoom
-    // out so you can see where it is.
-    const spkT = activeSpeakerInfo ? currentTraffic.find((t) => matchesSpeaker(t, activeSpeakerInfo)) : null;
-    const spkOutside = spkT && (spkT.x < VB_GROUND.x || spkT.x > VB_GROUND.x + VB_GROUND.w || spkT.z < VB_GROUND.y || spkT.z > VB_GROUND.y + VB_GROUND.h);
-    let vb = onGround && !spkOutside ? VB_GROUND : computeAirViewBox(x, z);
+    // An arrival still matters after the transmission ends, particularly
+    // when waiting behind a hold line. Respect manually selected map views.
+    const outside = currentTraffic.some(t=>(t.role!=="ambient" || matchesSpeaker(t,activeSpeakerInfo)) &&
+      (t.x<VB_GROUND.x || t.x>VB_GROUND.x+VB_GROUND.w || t.z<VB_GROUND.y || t.z>VB_GROUND.y+VB_GROUND.h));
+    let vb = onGround && !outside ? VB_GROUND : computeAirViewBox(x, z);
+    if(view==="airport")vb=VB_GROUND;
     if(banks[view])vb=banks[view];
     if(view==="follow")vb={x:x-161,y:z-161,w:322,h:322};
     svg.setAttribute("viewBox", `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`);
@@ -517,6 +560,7 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
 
   function setRouteHint(nodeIds = []) {
     const nodes=(nodeIds||[]).map(id=>airport.nodes[id]).filter(Boolean);
+    guideNodes=nodes;
     const pts=(nodes.length ? buildShapedWaypoints(nodes[0],nodes.slice(1)) : [])
       .map((n) => `${n.x},${n.z}`)
       .join(" ");

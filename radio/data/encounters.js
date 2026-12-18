@@ -1,7 +1,8 @@
+import {controllerCalls} from "./controller-calls.js?v=be8af2f9b2";
 // Each random draw keeps its original teaching objective, but places it in a
 // longer sequence. The flight seed fixes the choices for Restart lesson.
-import {AIRPORTS} from "./airports.js?v=c7d91a56b8";
-import {arrivals,pickTraffic,trafficAt,visitors} from "./traffic.js?v=c7d91a56b8";
+import {AIRPORTS} from "./airports.js?v=be8af2f9b2";
+import {arrivals,pickTraffic,spacingArrival,trafficAt,visitors} from "./traffic.js?v=be8af2f9b2";
 const pick=list=>list[Math.floor(Math.random()*list.length)];
 const check=(...keys)=>keys.map(k=>({label:k.split("|")[0],any:k.split("|"),critical:true}));
 const right={runway:"28R",runwayCritical:true};
@@ -23,12 +24,17 @@ export function towerTraffic(key,slowExit=false) {
     case "short":
       return track("arrival","final_28r",["short_fin",...rollout,...exit],6200,
         "Hold short. Watch the arrival land and clear the runway at Foxtrot.");
+    case "continue":
+      return track("departure","rwy_28r_lu",["rwy_28r_md","upwind_28r","dep_west"],5100,
+        "Watch the departure lift off. Wait for a separate landing clearance.",true);
     case "blocked":
       return track("departure","rwy_28r_lu",["rwy_28r_md","upwind_28r","dep_west"],6400,
         "Remain behind the hold line as the airplane ahead takes off.",true);
+    case "give-way":
     case "yield-foxtrot":
-      return track("exiting","clear_f",["twy_b_f","twy_b_c","twy_b_d","runup"],5400,
-        "Watch the airplane turn from Foxtrot onto Bravo. Wait for Ground.");
+      return track(key==="give-way"?"fuel-truck":"exiting","clear_f",["twy_b_f","twy_b_c","twy_b_d","runup"],5400,
+        key==="give-way"?"Hold position as the fuel truck turns onto Bravo. Wait for Ground.":
+          "Watch the airplane turn from Foxtrot onto Bravo. Wait for Ground.");
     case "yield-mike":
       return track("departure","runup",["twy_b_m","hs_28r","rwy_28r_lu","rwy_28r_md","upwind_28r"],8200,
         "Stay on Bravo. Watch the other aircraft turn onto Mike and depart.",true);
@@ -63,7 +69,11 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
       run.startNode=position=scene.startNode;
       run.startFreq=scene.startFreq;
       run.initialTraffic=scene.initialTraffic;
-    } else if(scene.initialTraffic.length) scene.steps[0].stageTraffic=scene.initialTraffic;
+    } else if(scene.initialTraffic.length && !(airport.id==="KSQF" && visitor)) {
+      // An explicitly continued CTAF pilot is already at the reported
+      // position. Replacing that aircraft would reset its live track.
+      scene.steps[0].stageTraffic=scene.initialTraffic;
+    }
     Object.assign(run.altitudeOverride,scene.altitudeOverride);
     push(...scene.steps);
     return scene;
@@ -124,8 +134,8 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
     if(local) {
       move("Check for other aircraft in the pattern.","Join right downwind",["cross_30","dw_30"]);
       if(hard && key==="local")return fieldCircuit(true);
-      report("right downwind");
       if(hard || (!easy && key==="wait"))return sequenceField(false);
+      report("right downwind");
       fieldFinish(easy?"land":"distance");
     }else{
       call("ctaf","Announce your turn to right crosswind for Runway 30 and departure to the north.",
@@ -144,9 +154,9 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
     move("Check for traffic on the runway.","Turn final",["final_30"]);
     if(outcome==="distance")part("distance");
     else report("final",", full stop");
-    move("The runway is clear.","Land and exit",["short_fin","rwy_30_td","rwy_30_a3","clear_a3"]);
-    call("ctaf","You are fully clear on Alfa. Report your position.","clear of Runway 30 on Alfa",
-      {...field,keywords:check("clear|cleared|vacated","alfa|alpha")});
+    move("The runway is clear.","Land and exit at A3",["short_fin","rwy_30_td","rwy_30_a3","clear_a3"]);
+    call("ctaf","Your tail is clear. Report the runway and your exit, Alpha 3.","clear of Runway 30 on Alfa Three",
+      {...field,exitTaxiway:"A3",keywords:check("clear|cleared|vacated")});
   }
   function fieldCircuit(airborne=false){
     if(key==="unstable"){
@@ -166,20 +176,32 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
       call("ctaf","Announce your position and planned touch-and-go.","final Runway 30, touch and go",
         {...field,keywords:check("final","touch and go")});
       move("Runway clear. Continue the planned circuit.","Touch and go",["short_fin","rwy_30_td","rwy_30_rot","upwind_30"]);
+      run.steps.at(-1).tng=true;
     }
-    part("crosswind",!lap);
-    move("The other aircraft is well ahead.","Join right downwind",["cross_30","dw_30"],null,null,
-      [{id:"visitor",path:["dw_30_ext","base_30","final_30"]}]);
-    report("right downwind");
+    const ahead=part("crosswind",!lap).initialTraffic[0];
+    joinBehind(ahead);
     if(hard && key!=="distance"){
-      // The aircraft already in view is the one we're following. Keep its
-      // identity and position instead of staging a fresh arrival on final.
-      call("ctaf","The aircraft ahead is still on final. Announce your plan to extend and follow.",
+      call("ctaf",ahead.label+" is on short final. Report right downwind Runway 30, extending to follow.",
         "right downwind Runway 30, extending to follow",{...field,keywords:check("right downwind","extend|extending|follow|following")});
+      run.steps.at(-1).pilotGoal="You see "+ahead.label+" on short final. You’ll extend to follow.";
       return followTraffic();
     }
+    report("right downwind");
     fieldFinish(key==="distance" || (!easy && lap && Math.random()<.5)?"distance":"land",
-      [{id:"visitor",path:["short_fin","rwy_30_td","rwy_30_mid","rwy_30_ex","clear_mid"],durationMs:6100}]);
+      [{id:"visitor",path:["rwy_30_td","rwy_30_mid","rwy_30_ex","clear_mid"],durationMs:5700}]);
+  }
+  // The pilot we heard on downwind calls again only after turning final.
+  // Keep the same aircraft through the call, touchdown and runway exit.
+  function joinBehind(ahead) {
+    const pilot=visitors.find(a=>a.call===ahead.label);
+    move("You have visually confirmed adequate spacing.","Join right downwind",["cross_30","dw_30"],null,null,
+      [{id:ahead.id,path:["dw_30_ext","base_30","final_30","short_fin"],durationMs:5500}]);
+    watchField("Watch "+ahead.label+" turn base and final as you join downwind.");
+    push({id:"traffic-final",kind:"listen",freqKey:"ctaf",
+      prompt:"You’re on right downwind. Listen for "+ahead.label+" ahead.",
+      broadcast:{trafficId:ahead.id,role:ahead.role,speaker:ahead.label,
+        text:`Squawk Field traffic, ${pilot.spoken}, short final Runway 30, Squawk Field.`,
+        cue:ahead.label+" is on short final. Keep it in sight as you follow."}});
   }
   function arriveField() {
     if(easy && key==="clear"){
@@ -191,7 +213,7 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
       report("right base");
       move("Check the runway.","Turn final",["final_30"]);
       report("final",", full stop");
-      move("Your tail must pass the hold line.","Land and exit on Alfa",["short_fin","rwy_30_td","rwy_30_mid","rwy_30_ex","clear_mid"]);
+      move("Your tail must pass the hold line.","Land and exit at A2",["short_fin","rwy_30_td","rwy_30_mid","rwy_30_ex","clear_mid"]);
       part("clear");
       return;
     }
@@ -199,14 +221,19 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
     if(key==="merge")return sequenceField(true,true);
     const far=key==="overfly" || (key==="occupied" && Math.random()<.5);
     part(far?"overfly":"inbound",true);
-    const clear=[{id:"visitor",path:[...(far?["dw_30_ext","base_30"]:[]),"final_30","short_fin","rwy_30_td","rwy_30_mid","rwy_30_ex","clear_mid"],durationMs:5100}];
+    const rollout=["short_fin","rwy_30_td","rwy_30_mid","rwy_30_ex","clear_mid"];
     if(far){
       move("The pattern is at 1,000 ft. You have checked for higher traffic.","Cross midfield at 1,500 ft",["midfield_over"],
-        "Descend into downwind","Keep above the traffic pattern until well clear of it.",clear);
+        "Descend into downwind","Keep above the traffic pattern until well clear of it.",
+        [{id:"visitor",path:["dw_30_ext","base_30","final_30"],durationMs:5300}]);
+      watchField("Watch the traffic below turn base and final as you cross midfield.");
       call("ctaf","Report crossing midfield at 1,500 ft for a teardrop to right downwind Runway 30.",
         "overflying midfield, 1,500, teardrop for right downwind Runway 30",{...field,altitude:1500,keywords:check("midfield","right downwind")});
-      move("Clear the pattern before descending.","Teardrop to the 45",["teardrop_out","entry_45"]);
-    }else move("Approach the 45 at pattern altitude.","Descend to the entry",["entry_45"],null,null,clear);
+      move("Clear the pattern before descending.","Teardrop to the 45",["teardrop_out","entry_45"],null,null,
+        [{id:"visitor",path:rollout,durationMs:5700}]);
+    }else move("Approach the 45 at pattern altitude.","Descend to the entry",["entry_45"],null,null,
+      [{id:"visitor",path:["final_30",...rollout],durationMs:6500}]);
+    watchField("Watch the arrival land and clear the runway as you approach the entry.");
     if(easy || (key==="overfly" && !hard)){
       move("Check for traffic and join the pattern.","Join right downwind",["dw_30"]);
       report("right downwind");
@@ -216,27 +243,36 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
     sequenceField(key==="inbound" || key==="overfly");
   }
   function sequenceField(merge,start=false) {
-    if(merge)part("merge",start);
-    if(merge || (!start && position!=="dw_30")){
+    if(merge){
+      const ahead=part("merge",start).initialTraffic[0];
+      // The 45 entry is much shorter than the climb through crosswind.
+      // The airplane we follow is turning base when we reach midfield.
       move("You have visually confirmed adequate spacing.","Join right downwind",["dw_30"],null,null,
-        merge?[{id:"visitor",path:["dw_30_ext","base_30","final_30"],durationMs:3800}]:null);
+        [{id:ahead.id,path:["dw_30_ext","base_30"],durationMs:3800}]);
+      watchField("Watch "+ahead.label+" turn base as you join downwind.");
+      report("right downwind");
+    }else{
+      if(!start && position!=="dw_30")move("Check for traffic and join the pattern.","Join right downwind",["dw_30"]);
+      part("spacing",start);
     }
-    if(merge)report("right downwind");
-    else part("spacing",start);
-    followTraffic(!merge);
+    followTraffic(merge?"base":"straight");
   }
-  function followTraffic(straightIn=false){
-    move("Allow space for the traffic on final before turning.","Extend downwind",["dw_30_ext"],
+  function followTraffic(from="short"){
+    const arrival=from==="straight" ? spacingArrival("visitor","rwy_30_mid") :
+      {id:"visitor",path:[...(from==="base"?["final_30","short_fin"]:[]),"rwy_30_td","rwy_30_mid"],durationMs:from==="base"?5400:3800};
+    move("Allow space for the traffic ahead before turning.","Extend downwind",["extend_30"],
       "Cut in ahead","Keep the arriving aircraft in sight and sequence behind it.",
-      [{id:"visitor",path:[...(straightIn?["final_30"]:[]),"short_fin","rwy_30_td","rwy_30_mid"],durationMs:4100}]);
+      [arrival]);
+    watchField("Fly past the usual base turn as the arrival lands ahead.");
     const occupied=key==="occupied";
-    move("Check final and start your descent.","Fly right base",["base_30"],null,null,
+    move("Check final and start your descent.","Fly right base",["wide_base_30"],null,null,
       occupied?null:[{id:"visitor",path:["rwy_30_ex","clear_mid"],durationMs:3600}]);
     if(!occupied)watchField("Watch the pilot ahead clear the runway as you turn base.");
     report("right base");
-    move("Scan final and check the runway.","Turn final",["final_30"]);
+    move("Scan final and check the runway.","Turn onto a two-mile final",["final_30_2mi"]);
     report("final",", full stop");
     if(occupied){
+      move("Check whether the aircraft ahead has cleared.","Continue to short final",["final_30","short_fin"]);
       const prior=run.steps.findLast(s=>s.stageTraffic).stageTraffic[0];
       part("occupied",false,visitors.find(a=>a.call===prior.label));
       move("Continue the go-around and rejoin when safe.","Climb and rejoin right traffic",["low_30","upwind_30","cross_30","dw_30"],
@@ -244,9 +280,10 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
         [{id:"visitor",path:["rwy_30_ex","clear_mid","twy_a_mid","twy_a_w","ramp"],durationMs:5600}]);
       watchField("The other airplane turns off while you climb back into the pattern.");
       report("right downwind");
-      if(hard && Math.random()<.55)fieldFinish("land");
+      // Hard flights continue after the go-around to a second landing attempt.
+      if(hard)fieldFinish("land");
     } else {
-      move("The aircraft ahead is clear. Check the runway once more.","Land and exit on Alfa",["short_fin","rwy_30_td","rwy_30_a3","clear_a3"],null,null,
+      move("The aircraft ahead is clear. Check the runway once more.","Land and exit at A2",["final_30","short_fin","rwy_30_td","rwy_30_mid","rwy_30_ex","clear_mid"],null,null,
         [{id:"visitor",path:["twy_a_mid","twy_a_w","ramp"],durationMs:3700}]);
       part("clear");
     }
@@ -287,12 +324,12 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
       move("Check the diagram before moving.","Join Bravo",["ramp_edge","twy_b_w","twy_b_join"]);
     }else if(!atHold){
       part(key,true);
-      if(key.startsWith("yield-")){
+      if(key.startsWith("yield-")||key==="give-way"){
         move("Ground has amended your taxi clearance.","Stop on Bravo",[position],"Continue through the intersection",
           "Stay short of the intersection until Ground clears you to proceed.");
         watchTower(key);
       }
-      call("ground","The conflict is resolved. Read back the revised taxi instruction.","Runway 28R, taxi via Bravo Mike",
+      call("ground","Read back Ground’s revised taxi instruction.","Runway 28R, taxi via Bravo Mike",
         {...right,taxiways:["B","M"],taxiCritical:true},"Runway 28R, taxi via Bravo Mike");
     }
     if(!atHold)move("Continue on Bravo and turn onto Mike.","Hold short at Mike",[...(position==="twy_b_join"?["twy_b_f"]:[]),...(position==="twy_b_d"?[]:["twy_b_c","twy_b_d"]),"twy_b_m","hs_28r"],
@@ -301,6 +338,8 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
       // On the first towered taxi, an arrival passes Mike and turns off
       // behind us at Whiskey before we contact Tower for departure.
       const taxi=run.steps.at(-1);
+      taxi.waitForTraffic=true;
+      taxi.trafficCue="Watch the arrival land and turn off at Whiskey as you taxi to Mike.";
       taxi.stageTraffic=[trafficAt(pickTraffic(arrivals,seenTraffic),"arrival","final_28r")];
       taxi.choices[0].trafficMoves=[{id:"arrival",path:["short_fin","rwy_28r_td","rwy_28r_md","rwy_28r_w","twy_b_whiskey"],durationMs:6800}];
     }
@@ -352,6 +391,7 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
       const pattern=part("touch",!airborne);
       if(airborne)pattern.steps[0].prompt="Midfield right downwind. Request a touch-and-go for another circuit.";
       move("Verify the runway is clear.","Touch and go",[...final,"short_fin","rwy_28r_td","rwy_28r_rot","upwind_28r","crosswind","dw_mid"]);
+      run.steps.at(-1).tng=true;
     }
     if(reportBase){
       part("base-report",!airborne&&!touch);
@@ -367,8 +407,10 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
     }
     if(key==="go-pattern"){
       const turn=run.steps.at(-1);
-      turn.stageTraffic=[{id:"on-final",nodeId:"rwy_28r_td",model:"c172",role:"traffic1",label:"Skyhawk 94K"}];
-      turn.choices[0].trafficMoves=[{id:"on-final",path:["rwy_28r_md"],durationMs:4300}];
+      turn.waitForTraffic=true;
+      turn.trafficCue="Watch the Skyhawk land ahead. Check whether it clears the runway.";
+      turn.stageTraffic=[{id:"on-final",nodeId:"short_fin",model:"c172",role:"traffic1",label:"Skyhawk 94K"}];
+      turn.choices[0].trafficMoves=[{id:"on-final",path:["rwy_28r_td","rwy_28r_md"],durationMs:5200}];
       part("go-pattern");
       move("Continue the climb.","Rejoin right traffic",["go_around","upwind_28r","crosswind","dw_mid"],
         "Land as originally cleared","Tower canceled the landing with the go-around.",towerTraffic("go-pattern").trafficMoves);
@@ -378,24 +420,26 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
     parking();
   }
   function arriveTower() {
-    const start=key==="continue"?"base":key==="around"?pick(["base","searching","sighted"]):key;
+    const start=key==="around"?pick(["base","searching","sighted"]):key;
     const first=part(start,true);
     const following=["sighted","searching"].includes(start) && (options?.contact || start)==="sighted";
-    if(start==="option"){
-      call("tower","You have decided on a full stop. Advise Tower before turning base.","right downwind Runway 28R, full stop",
-        {...right,keywords:check("full stop")});
-    } else if(!following){
-      move("At your normal turn point, who is responsible for calling base?","Keep extending",["extend_28r"],"Turn base now","Tower said it would call the turn.");
-      if(first.initialTraffic.length)watchTower(start,key==="around");
-      call("tower","Acknowledge the turn.","turning right base now",{keywords:check("right base")},"turn right base now");
-    }
-    const delayed=!following && start!=="option";
-    move("Check final before turning.","Fly right base to final",delayed
-      ? ["wide_base","final_2mi"] : ["dw_ext","base_28r","final_28r"]);
-    if(following)watchTower(start,key==="around");
-    if(delayed){
-      part("continue");
+    if(start==="continue"){
+      // Only the delayed-clearance exercise waits until one-mile final.
       position="final_28r";
+    }else if(!following && start!=="option"){
+      move("Keep extending until Tower calls your base.","Keep extending",["dw_ext","extend_28r"],"Turn base now","Tower said it would call the turn.");
+      if(first.initialTraffic.length)watchTower(start,key==="around");
+      call("tower","Read back the turn, runway and landing clearance.","turning right base, Runway 28R, cleared to land",
+        {...right,keywords:check("right base","cleared to land|cleared land")},"turn right base, Runway 28R, cleared to land");
+      move("Check final before turning.","Fly right base to final",["wide_base","final_2mi","final_28r"]);
+    }else{
+      if(start==="option"){
+        move("Fly past the numbers on downwind.","Continue downwind",["dw_ext"]);
+        call("tower","You’ve decided on a full stop. Advise Tower before turning base.","right downwind Runway 28R, full stop",
+          {...right,keywords:check("full stop")});
+      }
+      move("Check final before turning.","Fly right base to final",[...(position==="dw_ext"?[]:["dw_ext"]),"base_28r","final_28r"]);
+      if(following)watchTower(start,key==="around");
     }
     if(key==="around"){
       move("Monitor the runway as you descend.","Continue to short final",["short_fin"]);
@@ -405,18 +449,13 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
       move("When safe, return to the assigned pattern.","Rejoin right downwind",["crosswind","dw_mid"]);
     }else{
       move("You have landing clearance and verify the runway is clear.","Land and clear on Foxtrot",["short_fin","rwy_28r_td","rwy_28r_md","rwy_28r_ex","clear_f"],null,null,
-        first.initialTraffic.length?[{id:"on-final",path:["twy_b_f","twy_b_w","ramp_edge","ramp"],durationMs:4400,removeOnDone:true}]:null);
+        first.initialTraffic.some(t=>t.id==="on-final")?[{id:"on-final",path:["twy_b_f","twy_b_w","ramp_edge","ramp"],durationMs:4400,removeOnDone:true}]:null);
       parking();
     }
   }
   function arrivalBoundary() {
     part(key,true);
-    if(key==="entry-ksqm"){
-      move("Enter the assigned pattern.","Join right downwind",["dw_entry","dw_mid"]);
-      call("tower","Make the requested midfield report.","midfield right downwind Runway 28R",{...right,keywords:check("midfield","right downwind")});
-      call("tower","Read back the landing clearance.","Runway 28R, cleared to land",landing,"Runway 28R, cleared to land");
-      move("Follow the clearance and verify the runway is clear.","Land and exit",["dw_ext","base_28r","final_28r","short_fin","rwy_28r_td","rwy_28r_md","rwy_28r_ex","clear_f"]);
-    } else if(key==="vector"){
+    if(key==="vector"){
       const vector=run.steps.splice(0);
       call("approach","You’re receiving flight following and can’t find the reported traffic. Respond accurately.",
         "negative contact",{trafficReport:"unseen"},"traffic twelve o’clock two miles same altitude");
@@ -426,28 +465,38 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
       call("approach","Acknowledge both the transponder and frequency instructions.",
         "squawk VFR, frequency change approved",{keywords:check("vfr|1200","frequency change|change approved")},
         "radar service terminated, squawk VFR, frequency change approved");
-    } else {
+      return;
+    }
+    if(key!=="entry-ksqm"){
       const bravo=airport.id==="KSQI";
-      move("What can you do with the last instruction?","Remain clear of the airspace",[position],"Enter the airspace","The restriction applies even when ATC uses your callsign.");
-      const clearance=bravo?"cleared into Bravo airspace, proceed direct":"proceed direct";
-      call("approach","Traffic has moved on. Read back the new authorization.",clearance,
-        {keywords:check("direct",...(bravo?["cleared into bravo|cleared into the bravo|cleared into class bravo"]:[]))},clearance);
+      move("Turn away and remain outside the airspace while Approach sequences you.","Remain outside",["outside_turn","outside_hold"],
+        "Enter the airspace","The restriction applies even when ATC uses your callsign.");
+      const direct="proceed direct "+airport.name;
+      call("approach","Read back the new route"+(bravo?" and Bravo clearance":"")+".",
+        (bravo?"cleared into Bravo airspace, ":"")+direct,
+        {directTo:airport.name,keywords:check("direct",...(bravo?["cleared into bravo|cleared into the bravo|cleared into class bravo|cleared to enter bravo|cleared to enter class bravo"]:[]))},
+        (bravo?"cleared to enter Bravo airspace, ":"")+direct);
+      move("Proceed direct "+airport.name+". Stay on Approach until the handoff.","Continue inbound",["inbound_5mi"]);
       call("approach","Copy the handoff and read back the frequency.","tower one one eight point one",
         {freq:"118.1"},"contact "+(bravo?"International ":"")+"tower one one eight point one");
-      const ft=run.altitudeOverride.outside,alt=ft.toLocaleString("en-US");
-      call("tower","Switch to Tower. Report 12 miles east at "+alt+" ft for a full stop.",
-        "twelve miles east, "+alt+", inbound full stop",{altitude:ft,keywords:check("12 miles east","full stop|to land|landing")});
+      call("tower","Switch to Tower and check in for a full stop.","inbound full stop",
+        {keywords:check("full stop|to land|landing")});
       call("tower","Read back your pattern entry and reporting point.","right downwind Runway 28R, report midfield",
         {...right,keywords:check("right downwind","midfield")},"enter right downwind Runway 28R, report midfield");
-      move("Join the assigned pattern at 1,000 feet.","Join right downwind",["dw_entry","dw_mid"]);
-      call("tower","Make the requested midfield report.","midfield right downwind Runway 28R",{...right,keywords:check("midfield","right downwind")});
     }
+    move("Join the assigned pattern at 1,000 feet.","Join right downwind",["dw_entry","dw_mid"]);
+    call("tower","Make the requested midfield report.","midfield right downwind Runway 28R",{...right,keywords:check("midfield","right downwind")});
+    call("tower","Read back the landing clearance.","Runway 28R, cleared to land",landing,"Runway 28R, cleared to land");
+    move("Follow the clearance and verify the runway is clear.","Land and exit",["dw_ext","base_28r","final_28r","short_fin","rwy_28r_td","rwy_28r_md","rwy_28r_ex","clear_f"]);
   }
   if(["distance","crosswind","circuit","unstable"].includes(key))fieldCircuit();
   else if(key==="combined" || key==="parking"){
-    part("continue",true);
-    position="final_28r";
-    move("You’ve verified the runway is clear.","Land and exit on Foxtrot",["short_fin","rwy_28r_td","rwy_28r_md","rwy_28r_ex","clear_f"]);
+    run.startFreq=airport.freqs.tower.freq;
+    run.startNode=position="base_28r";
+    call("tower","Tower asked you to report right base for a full stop.","right base Runway 28R, full stop",
+      {...right,keywords:check("right base","full stop|to land")});
+    call("tower","Read back your landing clearance.","Runway 28R, cleared to land",landing,"Runway 28R, cleared to land");
+    move("You’ve verified the runway is clear.","Land and exit on Foxtrot",["final_28r","short_fin","rwy_28r_td","rwy_28r_md","rwy_28r_ex","clear_f"]);
     parking();
   }
   else if(["touch","go-pattern","base-report","finish","transfer"].includes(key))towerCircuit();
@@ -456,5 +505,5 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
   else if(key.startsWith("entry-")||key==="vector")arrivalBoundary();
   else if(["taxi","unfamiliar","give-way","intersection","crossing","short","blocked","lineup","straight"].includes(key))departTower();
   else arriveTower();
-  return run;
+  return airport.type==="towered"?controllerCalls(run,cs):run;
 }

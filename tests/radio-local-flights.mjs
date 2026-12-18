@@ -14,7 +14,7 @@ function launch(id,heading,tail="N172SP",type="Skyhawk"){
   const mission=localFlights.find(m=>m.airportId===id);
   const config={field:heading,tower:heading};
   const airport=createAirport(id,config),callsign=buildCallsign(tail,type);
-  const context={airport,callsign,weather,abbrevAllowed:false};
+  const context={airport,callsign,weather};
   const flight=runwayPlan(id,config).scenario(mission.build(callsign,weather,"real",{}));
   const grade=(step,text,voice)=>evaluateTransmission(text,step.evalSpec,{...context,voice});
   return {flight,airport,callsign,grade};
@@ -75,7 +75,7 @@ for(const id of fields)for(let n=1;n<=36;n++)for(const type of AIRCRAFT_TYPES) {
 // Each radio exchange accepts a realistic alternate phrasing and rejects a
 // dangerous or contradictory one. Exercise typed and spoken grading.
 function check(id,cases){
-  const {flight,grade}=launch(id);
+  const {flight,grade,callsign}=launch(id);
   assert.deepEqual(flight.steps.filter(s=>s.hint).map(s=>s.id),Object.keys(cases));
   for(const [key,[yes,no]] of Object.entries(cases)){
     const step=flight.steps.find(s=>s.id===key);
@@ -86,7 +86,9 @@ function check(id,cases){
         variants++;
       }
     }
-    assert.equal(grade(step,step.hint.replace("Skyhawk One Seven Two Sierra Papa",""),false).passed,false,key+" missing callsign");
+    const address=step.evalSpec.allowAbbrev?callsign.abbrevSpoken:callsign.fullSpoken;
+    assert.ok(step.hint.includes(address),key+" expected "+address);
+    assert.equal(grade(step,step.hint.replace(address,""),false).passed,false,key+" missing callsign");
   }
 }
 const county=text=>"Butler County traffic, Skyhawk 172SP, "+text+", Butler County";
@@ -100,7 +102,7 @@ check("KSQA",{
   "second-base":[[county("turning left onto base runway 24")],[county("right base runway 24")]],
   "second-final":[[county("one mile final runway 24 for a full stop")],
     [county("final runway 24 touch and go"),county("final runway 24 full stop touch and go")]],
-  clear:[[county("vacated runway 24")],[county("not clear of runway 24"),county("still on runway 24")]]
+  clear:[[county("vacated runway 24 on Alfa two")],[county("vacated runway 24"),county("not clear of runway 24 on Alfa two"),county("still on runway 24 on Alfa two")]]
 });
 check("KSQT",{
   holding:[[twin("hold short of three zero")],

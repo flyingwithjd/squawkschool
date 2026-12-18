@@ -1,6 +1,6 @@
 // One identity follows an aircraft through the script, voice pack, traffic
 // tracks and both displays. Keep the registration separate from runway text.
-import {spellString} from "../js/callsign.js?v=c7d91a56b8";
+import {spellString} from "../js/callsign.js?v=be8af2f9b2";
 
 function pilot(id,short,tail,model,role){
   return {id:"tr-"+id,short,model,role,call:short+" "+tail,
@@ -25,6 +25,11 @@ export const trafficBanks={traffic1:"cherokee",traffic2:"bonanza",traffic3:"skyh
 
 export function trafficAt(actor,id,nodeId){
   return {id,nodeId,model:actor.model,role:actor.role,label:actor.call};
+}
+// The straight-in pilot starts three miles out while the student is
+// midfield downwind. Keep this distinct from a pilot already on short final.
+export function spacingArrival(id,...rollout){
+  return {id,spacing:true,path:["final_30_2mi","final_30","short_fin","rwy_30_td",...rollout],durationMs:15000};
 }
 export function pickTraffic(pool,exclude=[]){
   const available=pool.filter(a=>!exclude.includes(a.call));

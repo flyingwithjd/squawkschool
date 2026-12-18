@@ -17,7 +17,7 @@ const teaching = new Map([
   ...examples.flatMap(([id])=>[callParts(id)[2],callParts(id).join(", ")])
 ].map(line=>[line.toLowerCase().replace(/[,.!?:]/g," ").replace(/\s+/g," ").trim(),line.toLowerCase().replace(/\.$/,"")]));
 const parts={}, jobs=[];
-const heights=new Set([0,400,600,750,2000,2500,3000,3500,4000,4200,4500,4800,5000,5200,5500,6000]);
+const heights=new Set([0,400,600,650,750,2000,2500,3000,3500,4000,4200,4500,4800,5000,5200,5500,6000]);
 for(const ap of Object.values(AIRPORTS))for(const n of Object.values(ap.nodes))heights.add(n.altFt);
 const directions="north northeast east southeast south southwest west northwest".split(" ");
 const runways=Array.from({length:36},(_,i)=>"runway "+speakRunway(i+1));
@@ -43,11 +43,11 @@ function add(speaker,voice,phrases) {
 }
 // Mirror complete pattern groups at Butler County for the same cadence.
 const leftTraffic=["inbound left downwind","left downwind","left base","left crosswind","turning left base","turning left crosswind","turning left downwind"];
-positions.push(...leftTraffic);
+positions.push(...leftTraffic,"on alfa two","on alfa three");
 add("pilot","af_heart",[...common,...positions,...tails,...ATIS_LETTERS.map(a=>"with information "+a.word)]);
 add("control","am_fenrir",[...common,...tails]);
 for(const [role,voice,ids] of [
-  ["bonanza","am_michael",["Bonanza four four bravo","Bonanza eight eight bravo","three mile straight in","on alfa thanks for the spacing",
+  ["bonanza","am_michael",["Bonanza four four bravo","Bonanza eight eight bravo","three mile straight in","on alfa thanks for the spacing","thanks for the spacing",
     ...AIRCRAFT_TYPES.map(t=>"Appreciate that "+t.short+" Bonanza four four bravo over")]],
   ["skyhawk","af_kore",["Skyhawk five one two kilo","Skyhawk five zero niner kilo","yellow cub"]],
   ["cherokee","am_echo",["Cherokee four one two mike","Mooney seven seven x-ray"]]
@@ -55,6 +55,7 @@ for(const [role,voice,ids] of [
   ...visitors.filter(a=>trafficBanks[a.role]===role).map(a=>a.spoken),"holding short","how far out are you","turning right base","on the go","touch and go","turning final","three mile straight in","short final","still on","turning right crosswind","departing","three mile straight in final","thanks","at"]);
 
 add("pilot","af_heart",[
+ "direct Squawk International","proceed direct Squawk International",
  "will follow on left downwind","entering left downwind","for left downwind","left downwind for",
  "midfield left downwind","report left base","Ground point seven","Extend downwind Tower will call base","left traffic","request left closed traffic","left closed traffic",
  "Squawk Ground","Squawk Tower","Municipal Tower","Liberty Tower","Liberty Municipal Tower","Squawk Approach","International Approach",

@@ -145,6 +145,22 @@ export function buildCallsign(tailRaw = "N172SP", typeId = "Skyhawk") {
   };
 }
 
+// AIM 4-2-4. Keep the full ID when the three-character suffix would
+// save nothing or could be mistaken for another aircraft on frequency.
+export function canAbbreviate(callsign, traffic = []) {
+  const short = callsign.shortChars;
+  if (callsign.body.length <= short.length) return false;
+  return !traffic.some(actor => {
+    // Traffic labels include the type, e.g. "Skyhawk 509K" or "Express 412".
+    const id = (actor.label || actor.call || "").toUpperCase().match(/\bN?(\d+[A-Z]{0,2})$/)?.[1];
+    if (!id) return false;
+    const other = id.slice(-3);
+    // Avoid matching suffixes, a single changed character or a transposition.
+    return [...short].filter((ch, i) => ch !== other[i]).length <= 1 ||
+      [...short].sort().join("") === [...other].sort().join("");
+  });
+}
+
 /**
  * Format runway number for speech ("27" -> "two seven", "09" -> "niner" or "zero niner").
  */

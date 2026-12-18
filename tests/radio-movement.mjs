@@ -130,7 +130,7 @@ try {
   await p.click("[data-inmode=type]");
   await p.waitForSelector("#fs-type-in");
   assert.equal(await step(),"readback-land");
-  assert.equal(await p.evaluate(()=>window.__rd.state.nodeId),"dw_ext");
+  assert.equal(await p.evaluate(()=>window.__rd.state.nodeId),"extend_28r");
   assert.ok(await p.evaluate(()=>{
     const {airport}=window.__rd;
     const t=JSON.parse(localStorage.getItem("sqs.radio.v1")).resume.traffic.find(t=>t.id==="ch412");

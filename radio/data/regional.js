@@ -1,4 +1,4 @@
-import {speakAltimeter,speakRunway,spellString} from "../js/callsign.js?v=c7d91a56b8";
+import {speakAltimeter,speakRunway,spellString} from "../js/callsign.js?v=be8af2f9b2";
 // Squawk Regional's fictional Class C procedures. Ground also handles VFR
 // departure information here. A frequency assignment isn't a handoff.
 // AIM 3-2-4, 4-2-3, 4-3-14, 4-3-18 and 4-3-20.
@@ -45,7 +45,10 @@ export function approachCode(cs) {
 export function approachTransfer(cs){
   return [
     readback("approach-code","approach","Read back your assigned transponder code.",
-      "Squawk 4263",cs,code,message("approach",cs,"radar contact, contact Squawk Tower one one eight point one")),
+      "Squawk 4263",cs,code,message("approach",cs,"radar contact")),
+    {id:"approach-inbound",kind:"taxi",prompt:"Continue toward Squawk Regional. Stay with Approach until the handoff.",
+      routeHint:["inbound_5mi"],choices:[{label:"Continue inbound",correct:true,path:["inbound_5mi"]}],
+      arrivalAtc:message("approach",cs,"contact Squawk Tower one one eight point one")},
     readback("readback-tower-ho","approach","Acknowledge the handoff on Approach before switching to Tower.",
       "Tower 118.1",cs,{freq:"118.1"})
   ];

@@ -83,7 +83,7 @@ console.log("Pattern phrase interpretation, landing intentions, distances, headi
   const spec=runwayPlan("KSQF",{field:29}).scenario(run).steps.at(-1).evalSpec;
   const ctx={airport,callsign,weather,voice:true,airborneCTAF:false};
   const grade=(text,voice=true)=>evaluateTransmission(text,spec,{...ctx,voice});
-  const clean="squawk field traffic skyhawk one seven two sierra papa clear of runway two niner on alpha squawk field";
+  const clean="squawk field traffic skyhawk one seven two sierra papa clear of runway two niner on alpha two squawk field";
   const heard=clean.replace("field","midfield");
   const both=heard.replace(/field$/,"midfield");
   for(const raw of [heard,both,both+" field",clean.replaceAll("field","mid field"),
@@ -113,7 +113,7 @@ console.log("Pattern phrase interpretation, landing intentions, distances, headi
   assert.ok(grade(noOpening).checklist.at(-1).ok);
   assert.ok(!grade(noClosing).checklist.at(-1).ok);
   assert.equal(grade(noClosing).score,grade(clean.replace(/ squawk field$/,"")).score);
-  for(const raw of [heard.replace("alpha squawk","alpha not squawk"),"negative squawk midfield",
+  for(const raw of [heard.replace("alpha two squawk","alpha two not squawk"),"negative squawk midfield",
       "squawk midfield tower","squawk one two zero zero report midfield","crossing midfield",
       "midfield traffic","skyhawk midfield right downwind","clark field traffic crossing midfield clark field"]){
     assert.equal(repairPilotSpeech(raw,false),raw);

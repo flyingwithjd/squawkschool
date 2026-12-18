@@ -35,7 +35,7 @@ https://huggingface.co/kyutai/tts-voices/tree/main/voice-donations
 https://creativecommons.org/publicdomain/zero/1.0/
 
 KOKORO
-AWOS uses Michael. ATIS uses Liam. Both are generated synthetic voices.
+International Ground uses Kore. AWOS uses Michael. ATIS uses Liam.
 Kokoro-82M v1.0 by hexgrad, Apache 2.0
 https://huggingface.co/hexgrad/Kokoro-82M
 https://www.apache.org/licenses/LICENSE-2.0

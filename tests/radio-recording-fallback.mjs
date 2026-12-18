@@ -47,6 +47,27 @@ try{
   failAudio=false;
   await prepareTransmission(context,call,abort.signal);
   assert.deepEqual(requested.splice(0),[first],"The role index stays cached");
+  // A stale assignment or missing whole take must not bring back the old
+  // International Ground voice, including during the final taxi to parking.
+  const ground={role:"ground",controllerVoice:"ground-ksqi",
+    text:"Skyhawk One Seven Two Sierra Papa, International Ground, taxi to the FBO via Bravo."};
+  const kore=[...new Set(voiceParts(ground.text,ground.role,null,ground.controllerVoice))].map(id=>id+".mp3");
+  assert.ok(kore.length>1 && kore.every(id=>id.startsWith("c1-af_kore-")));
+  failIndex=true;
+  await prepareTransmission(context,ground,abort.signal);
+  assert.match(requested.shift(),/^takes\/ground-ksqi-.*\.json$/);
+  assert.deepEqual(requested.splice(0),kore);
+  failIndex=false;
+  failAudio=true;
+  await prepareTransmission(context,ground,abort.signal);
+  const [groundIndex,whole,second,...parts]=requested.splice(0);
+  assert.match(groundIndex,/^takes\/ground-ksqi-.*\.json$/);
+  assert.match(whole,/^takes\/rt.*\.mp3$/);
+  assert.equal(whole,second);
+  assert.deepEqual(parts,kore);
+  failAudio=false;
+  await prepareTransmission(context,ground,abort.signal);
+  assert.deepEqual(requested.splice(0),[whole]);
   const alfa={role:"pilot",text:"Butler County traffic, Skyhawk one seven two Sierra Papa, taxiing from the FBO ramp to runway two four via Alfa, Butler County."};
   await prepareTransmission(context,alfa,abort.signal);
   assert.equal(requested.length,2);

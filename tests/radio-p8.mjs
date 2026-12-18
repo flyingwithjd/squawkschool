@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {gunzipSync} from "node:zlib";
 import {createHash} from "node:crypto";
-import {recognizeP8} from "../radio/asr/p1/phrases.mjs";
+import {recognizeP8,runwayRetry} from "../radio/asr/p1/phrases.mjs";
 import {rankWords} from "../radio/asr/p1/ctc.mjs";
 
 const asset=name=>readFileSync(new URL("../radio/asr/p1/"+name,import.meta.url));
@@ -63,4 +63,22 @@ for(const instruction of ["cross runway two eight","hold short runway two eight"
 }
 const blank=rankWords(Float32Array.of(1,0,0,1,0,0),3,24,.0003);
 assert.deepEqual(listen(blank,blank),{text:"",confidence:0,alternatives:[]});
+
+// The 80 ms stride can drop either syllable in a fast parallel runway.
+// Two additional offsets must agree, including all other words.
+for(const [a,b,side] of [["two","eight","right"],["one","three","left"],["two","two","center"]]){
+  const short="runway "+a+" "+side;
+  const other="runway "+b+" "+side;
+  const full="runway "+a+" "+b+" "+side;
+  const first=[hyp(short,.6),hyp(full,.4)],second=[hyp(other,.8),hyp(full,.2)];
+  const extra=[hyp(full,.8),hyp(short,.2)];
+  assert.ok(runwayRetry(words,[first,second,extra]));
+  assert.notEqual(listen(first,second,extra).text,full);
+  assert.equal(listen(first,second,extra,extra).text,full);
+  assert.notEqual(listen(first,second,extra,second).text,full);
+  assert.notEqual(listen(first,[hyp(other,1)],extra,extra).text,full);
+  assert.equal(listen([hyp(short,1)],[hyp(short,1)]).text,short);
+  const different=[hyp(full.replace(side,side==="right"?"left":"right"),1)];
+  assert.notEqual(listen(first,second,extra,different).text,full);
+}
 console.log("P8 phrase model, ID symmetry, complete readings, review and silence passed");

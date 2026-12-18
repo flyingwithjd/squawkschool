@@ -47,6 +47,31 @@ function confirm(line,text,role) {
 // Check the actual per-airport indexes too. The old voice bank cannot
 // mask a missing recording, even for newly generated tail numbers.
 const airportLines=transmissions({byAirport:true});
+if(!subset.length || subset.includes("ground") || subset.includes("ground-ksqi")){
+  const old={ground:"jane",approach:"af_kore",tower:"marius"};
+  const roster=assignControllers("pilot",old,"KSQI");
+  assert.equal(roster.tower,"Nick");
+  assert.equal(roster.ground,"ground-ksqi");
+  assert.notEqual(roster.approach,"af_kore");
+  assert.deepEqual(assignControllers("pilot",roster,"KSQI"),roster);
+  const name=indexFor("ground",null,roster.ground);
+  assert.equal(name,"ground-ksqi");
+  assert.equal(indexFor("ground",null,"af_kore"),"ground");
+  const calls=airportLines.filter(t=>t.airportId==="KSQI" && t.role==="ground");
+  assert.ok(calls.length>5);
+  for(const {text} of calls){
+    const line=recordedLine(banks[name],text,"ground");
+    confirm(line,text,"ground");
+    assert.equal(line.length,1,name+" / "+text);
+    assert.notDeepEqual(line,recordedLine(banks.ground,text,"ground"));
+    const changed=text.replace(new RegExp(addr.fullTts,"i"),student.fullTts)
+      .replace(new RegExp(addr.abbrevTts,"i"),student.abbrevTts);
+    confirm(recordedLine(banks[name],changed,"ground"),changed,"ground");
+    const fallback=voiceParts(text,"ground",null,roster.ground);
+    assert.ok(fallback?.length && fallback.every(id=>id.startsWith("c1-af_kore-")),text);
+    for(const id of fallback)assert.ok(readFileSync(file(id+".mp3")).length>500,id);
+  }
+}
 for(const [airportId,voice] of Object.entries({KSQM:"James",KSQR:"Jeffrey",KSQI:"Nick"})){
   const {tower}=assignControllers("pilot",{tower:"marius"},airportId);
   assert.equal(tower,voice);
@@ -120,9 +145,9 @@ for(const meta of course) {
 }
 for(const tail of RANDOM_TAILS){
   const address=buildCallsign(tail);
-  for(const name of ["tower","ground","departure","approach",...Object.keys(pilotVoices)]){
+  for(const name of ["tower","ground","ground-ksqi","departure","approach",...Object.keys(pilotVoices)]){
     if(subset.length && !subset.includes(name))continue;
-    const role=Object.hasOwn(pilotVoices,name)?"pilot":name;
+    const role=Object.hasOwn(pilotVoices,name)?"pilot":name==="ground-ksqi"?"ground":name;
     for(const text of [address.fullTts,address.abbrevTts]){
       const pieces=recordedLine(banks[name],text,role);
       confirm(pieces,text,role);

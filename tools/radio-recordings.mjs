@@ -1,6 +1,7 @@
 // Build this offline. Only finished MP3s and an exact text index reach the browser.
 import {createHash} from "node:crypto";
 import {recordingKey as keyOf} from "../radio/js/recordings.js";
+import {internationalGround} from "../radio/js/controller-voices.js";
 import {transmissions} from "./radio-transmissions.mjs";
 import {weatherCalls} from "./radio-weather-calls.mjs";
 import {buildCallsign,RANDOM_TAILS,DIGITS_TTS,PHONETIC,AIRCRAFT_TYPES} from "../radio/js/callsign.js";
@@ -32,7 +33,7 @@ function record(voice,role,words){
   keys.add(voice+"|"+key);
   ids.set(id,{id,voice,role,key,text,seed});
 }
-const lines=transmissions();
+const lines=transmissions({byAirport:true});
 for(const {role,text} of lines){
   if(role!=="tower")continue;
   const words=spokenRadio(text,role);
@@ -50,10 +51,13 @@ for(const tail of RANDOM_TAILS){
     if(!Object.hasOwn(marius,keyOf(words)))record("marius","tower",words+",");
   }
 }
-const stations={ground:"javert", approach:"3973", departure:"Greggy"};
-for (const [role,voice] of Object.entries(stations)) {
-  for(const line of lines.filter(line=>line.role===role)){
-    const words=spokenRadio(line.text,role);
+const stations=[
+  ["ground","javert"],["approach","3973"],["departure","Greggy"],
+  ["ground",internationalGround.voice,"KSQI",internationalGround.bank]
+];
+for (const [channel,voice,airportId,role=channel] of stations) {
+  for(const line of lines.filter(line=>line.role===channel && (!airportId || airportId===line.airportId))){
+    const words=spokenRadio(line.text,channel);
     record(voice,role,words);
     if(own.test(words))record(voice,role,words.replace(own,""));
   }

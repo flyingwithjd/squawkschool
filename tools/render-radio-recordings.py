@@ -17,7 +17,7 @@ parser.add_argument('--threads', type=int, default=2)
 parser.add_argument('--kokoro', type=Path)
 args = parser.parse_args()
 jobs = [job for job in json.loads(args.jobs.read_text()) if job["voice"] == args.voice]
-allowed = {"pilot","af_bella","am_eric","am_onyx","atis","awos"} if args.kokoro else {"marius","javert"}
+allowed = {"pilot","af_bella","af_kore","am_eric","am_onyx","atis","awos"} if args.kokoro else {"marius","javert"}
 if args.voice not in allowed or not jobs:
     parser.error("Select a voice in the job list for this renderer. Donor jobs use the separate MLX renderer.")
 if args.threads < 1 or not 0 <= args.shard < args.shards:

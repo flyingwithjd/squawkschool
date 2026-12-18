@@ -1,12 +1,13 @@
-import {addRunwaySystems} from './runway-systems.js?v=c7d91a56b8';
-import {pathTools} from "./motion.js?v=c7d91a56b8";
-import {pavement} from "./pavement.js?v=c7d91a56b8";
-import {addHorizon,horizonFor} from "./horizon.js?v=c7d91a56b8";
-import {populateValley} from "./valley.js?v=c7d91a56b8";
+import {addRunwaySystems} from './runway-systems.js?v=be8af2f9b2';
+import {pairTrafficLeg,pathTools} from "./motion.js?v=be8af2f9b2";
+import {pavement} from "./pavement.js?v=be8af2f9b2";
+import {addHorizon,horizonFor} from "./horizon.js?v=be8af2f9b2";
+import {populateValley} from "./valley.js?v=be8af2f9b2";
 // One follow camera tracks the student and nearby radio traffic.
 import * as THREE from "three";
-import {trafficModel} from "../data/traffic.js?v=c7d91a56b8";
-import { buildAircraftModel } from "./aircraft-models.js?v=c7d91a56b8";
+import {trafficModel} from "../data/traffic.js?v=be8af2f9b2";
+import {trafficLocation} from "./diagram.js?v=be8af2f9b2";
+import { buildAircraftModel } from "./aircraft-models.js?v=be8af2f9b2";
 
 const BG = 0x0a0b0e;
 // Dusk palette (Squawk School Dark Ink). Fog colour = the horizon haze so the ground, the
@@ -118,7 +119,7 @@ function makeRunwayAsphaltTexture() {
 }
 
 function makeLabelSprite(text, { color = "#fbbf24", border = "#f59e0b", scaleW = 11.5, scaleH = 2.2 } = {}) {
-  const clean = String(text || "").trim().slice(0, 26);
+  const clean = String(text || "").trim().toUpperCase();
   const tex = makeCanvasTexture(512, 96, (ctx, w, h) => {
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = "rgba(10,12,17,0.88)";
@@ -133,7 +134,9 @@ function makeLabelSprite(text, { color = "#fbbf24", border = "#f59e0b", scaleW =
     ctx.font = "700 36px 'IBM Plex Mono', monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(clean.toUpperCase(), w / 2, h / 2 + 2);
+    const size=Math.min(36,Math.floor(36*(w-54)/ctx.measureText(clean).width));
+    ctx.font = `700 ${size}px 'IBM Plex Mono', monospace`;
+    ctx.fillText(clean, w / 2, h / 2 + 2);
   });
   const sp = new THREE.Sprite(
     new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false })
@@ -620,6 +623,49 @@ function buildAirportGeometry(airport, glows) {
   return { root, skyGroup, beaconObj, updateAirportLights, windsocks, towerRadioWaves, towerLabel };
 }
 
+// The ramp vehicle uses the same paths and heading convention as traffic
+// aircraft. Build it only in the ground drill that calls for it.
+function makeFuelTruck(glows) {
+  const root=new THREE.Group();
+  const body=new THREE.MeshBasicMaterial({color:0x152235});
+  const ink=new THREE.LineBasicMaterial({color:0xabc1d9});
+  const stripe=new THREE.LineBasicMaterial({color:0xffcc68});
+  function part(geometry,x,y,z,line=ink) {
+    const shell=new THREE.Mesh(geometry,body);
+    shell.position.set(x,y,z);
+    shell.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry,25),line));
+    root.add(shell);
+    return shell;
+  }
+  const box=(x,y,z,w,h,d,line)=>part(new THREE.BoxGeometry(w,h,d),x,y,z,line);
+  box(0,.74,0,6.8,.42,1.78);        // chassis
+  box(2.36,1.26,0,1.88,.64,1.85);  // cab
+  box(2.18,1.96,0,1.5,.77,1.82);
+  box(2.18,2.39,0,1.65,.08,1.89,stripe);
+  part(new THREE.CylinderGeometry(.83,.83,4.4,16),-1.05,1.78,0).rotation.z=Math.PI/2;
+  for(const x of [-2.6,.5])part(new THREE.CylinderGeometry(.85,.85,.1,16),x,1.78,0,stripe).rotation.z=Math.PI/2;
+  const wheels=[];
+  for(const side of [-1,1]){
+    box(-1.05,1.78,side*.83,4.35,.12,.055,stripe);
+    box(3.32,1.24,side*.65,.04,.16,.33,stripe);
+    for(const x of [-2.55,-1.51,2.3]){
+      const tire=part(new THREE.CylinderGeometry(.43,.43,.27,12).rotateX(Math.PI/2),x,.52,side*.86);
+      tire.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-.31,0,side*.14),new THREE.Vector3(.31,0,side*.14)
+      ]),ink));
+      wheels.push(tire);
+    }
+  }
+  const beacon=new THREE.Sprite(new THREE.SpriteMaterial({map:glows.amber,depthWrite:false}));
+  beacon.position.set(2.2,2.57,0);
+  beacon.scale.setScalar(1.5);
+  root.add(beacon);
+  return {root,span:6.8,pose({wheel}){
+    for(const tire of wheels)tire.rotation.z=-wheel;
+    beacon.material.opacity=.64+.34*Math.sin(performance.now()*.008);
+  }};
+}
+
 export function createAirportScene(container, airport, weather = null) {
   const canvas = document.createElement("canvas");
   container.prepend(canvas);
@@ -704,13 +750,14 @@ export function createAirportScene(container, airport, weather = null) {
   // All aircraft share one decal and one quad. The offset shrinks
   // on short final until the shadow meets the gear at touchdown.
   const shadowQuad=new THREE.PlaneGeometry(1,1);
-  function footprint(span) {
+  function footprint(span,truck=false) {
     const mesh=new THREE.Mesh(shadowQuad,new THREE.MeshBasicMaterial({
-      map:shadowTex,transparent:true,depthWrite:false
+      map:truck?null:shadowTex,color:truck?0x000000:0xffffff,transparent:true,depthWrite:false
     }));
     mesh.rotation.x=-Math.PI/2;
     mesh.visible=false;
     mesh.scale.setScalar(1.26*span);
+    if(truck)mesh.scale.set(span,2,1);
     scene.add(mesh);
     return mesh;
   }
@@ -778,6 +825,84 @@ export function createAirportScene(container, airport, weather = null) {
   // AND can smoothly fly approaches, flare, touch down, roll out, and exit runways on cue!
   const aiTraffic = [];
 
+  // The camera faces the airfield on downwind, putting an arrival on
+  // final well outside the frame. Keep its identity and bearing visible.
+  function makeTrafficTag(label,id) {
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="fs-traffic";
+    button.hidden=true;
+    const name=document.createElement("span");
+    name.textContent=label;
+    const detail=document.createElement("small");
+    button.append(name,detail);
+    button.onclick=()=>{
+      if(speakerFocus?.inspect)clearSpeakerFocus();
+      else if(!speakerFocus)focusSpeaker({trafficId:id,watchTraffic:true,inspect:true});
+    };
+    container.append(button);
+    return {button,detail};
+  }
+
+  const projected=new THREE.Vector3();
+  const trafficPoints=Object.values(airport.nodes);
+  let viewportWidth=0,viewportHeight=0;
+  function positionTrafficTags() {
+    let previous=null;
+    for(const tr of aiTraffic){
+      if(!tr.tag)continue;
+      const {button,detail}=tr.tag;
+      const inspecting=!!speakerFocus?.inspect && speakerFocus.traffic===tr;
+      const hidden=!tr.visible || !!(speakerFocus && !inspecting);
+      if(button.hidden!==hidden)button.hidden=hidden;
+      if(hidden)continue;
+
+      // Only label a reporting point while the aircraft is actually there.
+      // This also handles a saved flight restored from world coordinates.
+      const stop=tr.anim || tr.state.moving ? null : tr.state;
+      const x=stop?.x,y=stop?.y,z=stop?.z;
+      if(tr.tag.x!==x || tr.tag.y!==y || tr.tag.z!==z || tr.tag.inspecting!==inspecting){
+        Object.assign(tr.tag,{x,y,z,inspecting});
+        const point=x!=null && trafficPoints.find(n=>n.x===x && n.z===z && (n.y||0)===y);
+        const where=trafficLocation(point);
+        detail.textContent=inspecting?"Back to my plane":where || "View traffic";
+        button.title=inspecting?"Return to my aircraft":`View ${tr.label}${where?" · "+where:""}`;
+        button.setAttribute("aria-label",button.title);
+      }
+
+      // Project in camera space so a target behind us never flips to the
+      // opposite side. Reserve room below for the runway scan controls.
+      const w=viewportWidth,h=viewportHeight;
+      const p=projected.copy(tr.wrap.position);
+      p.y+=tr.transport?10.5:tr.kind==="fuelTruck"?2.7:3;
+      p.applyMatrix4(camera.matrixWorldInverse);
+      const scale=.5*h*camera.projectionMatrix.elements[5]/Math.max(.1,-p.z);
+      const dx=p.x*scale,dy=-p.y*scale;
+      // Keep the chevron just above the object if it's in frame.
+      const bottom=Math.max(8,h-108);
+      let left=clamp(w/2+dx-16,8,w-152);
+      let top=clamp(h/2+dy-64,8,bottom);
+      if(inspecting){
+        left=(w-144)/2;
+        top=8;
+      }else if(previous && Math.abs(left-previous.left)<150 && Math.abs(top-previous.top)<50){
+        if(previous.top+50<=bottom)top=previous.top+50;
+        else if(previous.top>=58)top=previous.top-50;
+        else left=previous.left<w/2-72?w-152:8;
+      }
+      const tag=tr.tag;
+      const angle=inspecting?180:Math.round(Math.atan2(h/2+dy-top-22,w/2+dx-left-16)/D2R);
+      left=Math.round(left);
+      top=Math.round(top);
+      if(tag.angle!==angle)button.style.setProperty("--bearing",angle+"deg");
+      if(tag.left!==left || tag.top!==top)button.style.transform=`translate(${left}px,${top}px)`;
+      tag.left=left;
+      tag.top=top;
+      tag.angle=angle;
+      previous=tag;
+    }
+  }
+
   function resolveNodeOrPose(item) {
     if (item.nodeId && airport.nodes[item.nodeId]) {
       const n = airport.nodes[item.nodeId];
@@ -811,10 +936,10 @@ export function createAirportScene(container, airport, weather = null) {
     if (i < 0) return;
     const [old] = aiTraffic.splice(i, 1);
     if (speakerFocus && speakerFocus.traffic === old) clearSpeakerFocus();
+    old.tag?.button.remove();
     scene.remove(old.wrap,old.shadow);
     old.shadow.material.dispose();
     // Sprites share geometry and the glow atlas lives for the whole scene.
-    old.labelSprite?.material.map?.dispose();
     const resources=new Set();
     old.wrap.traverse(obj=>{
       if (!obj.isSprite && obj.geometry) resources.add(obj.geometry);
@@ -830,22 +955,13 @@ export function createAirportScene(container, airport, weather = null) {
       const pose = resolveNodeOrPose(t);
       const kind = trafficModel(t);
       const transport=kind==="airliner" || kind==="widebody" || kind==="jet";
-      const model = buildAircraftModel(THREE, kind, glows, { isPlayer: false, accentHex: t.accentHex });
+      const model = kind==="fuelTruck"?makeFuelTruck(glows):
+        buildAircraftModel(THREE, kind, glows, { isPlayer: false, accentHex: t.accentHex });
       const wrap = new THREE.Group();
       wrap.add(model.root);
 
-      const labelSprite = t.label
-        ? makeLabelSprite(t.label, {
-            color: transport ? "#e0f2fe" : "#fde047",
-            border: transport ? "#38bdf8" : "#f59e0b",
-            scaleW: 11.5,
-            scaleH: 2.2,
-          })
-        : null;
-      if (labelSprite) {
-        labelSprite.position.set(0, transport ? 10.5 : 5.4, 0);
-        wrap.add(labelSprite);
-      }
+      const id=t.id || t.label || `t-${aiTraffic.length}`;
+      const tag=t.label ? makeTrafficTag(t.label,id) : null;
 
       const radioWaves = makeRadioWaveRings(transport ? 0x38bdf8 : AMBER);
       radioWaves.group.position.set(0, 1.8, 0);
@@ -872,15 +988,14 @@ export function createAirportScene(container, airport, weather = null) {
       scene.add(wrap);
 
       aiTraffic.push({
-        id: t.id || t.label || `t-${aiTraffic.length}`,
+        id,tag,
         role: t.role || null,
         label: t.label || "",
         kind,
         transport,
         model,
-        shadow:footprint(model.span),
+        shadow:footprint(model.span,kind==="fuelTruck"),
         wrap,
-        labelSprite,
         radioWaves,
         state: st,
         anim: null,
@@ -919,7 +1034,7 @@ export function createAirportScene(container, airport, weather = null) {
       const targetNodes = mv.path.map((id) => (typeof id === "string" ? airport.nodes[id] : id)).filter(Boolean);
       if (!targetNodes.length) continue;
 
-      const leg=planLeg(startWaypoint(tr.state),targetNodes,{traffic:true,durationMs:mv.durationMs});
+      const leg=planLeg(startWaypoint(tr.state),targetNodes,{traffic:true,durationMs:mv.durationMs,spacing:mv.spacing});
       if (!leg) {
         const last = targetNodes[targetNodes.length - 1];
         tr.state.x = last.x;
@@ -931,15 +1046,7 @@ export function createAirportScene(container, airport, weather = null) {
         continue;
       }
 
-      // Paired airborne shots share a clock. Don't add a full, close-up
-      // landing and taxi sequence to a short downwind leg. Keep longer
-      // student maneuvers intact and leave ground holds at their own pace.
-      const paired = (preview || onDone) && activeAnim && !state.onGround;
-      if (paired) {
-        leg.t0=activeAnim.t0;
-        leg.dur = Math.min(leg.dur, Math.max(activeAnim.dur, 10000));
-        activeAnim.dur = Math.max(activeAnim.dur, leg.dur);
-      }
+      if ((preview || onDone) && activeAnim && !state.onGround) pairTrafficLeg(activeAnim,leg);
 
       remaining++;
       tr.anim = {
@@ -966,6 +1073,8 @@ export function createAirportScene(container, airport, weather = null) {
     tr.state.onGround = Boolean(last.ground);
     tr.anim = null;
     if (anim.removeOnDone) {
+      if(speakerFocus?.traffic===tr)clearSpeakerFocus();
+      if(tr.tag)tr.tag.button.hidden=true;
       tr.visible = false;
       tr.wrap.visible = false;
       tr.shadow.visible = false;
@@ -1035,7 +1144,7 @@ export function createAirportScene(container, airport, weather = null) {
 
   function focusSpeaker(info) {
     if(runwayLook)clearSpeakerFocus();
-    if (!info || reduceMotion.matches) {
+    if (!info || (reduceMotion.matches && !info.inspect)) {
       clearSpeakerFocus();
       return null;
     }
@@ -1053,6 +1162,7 @@ export function createAirportScene(container, airport, weather = null) {
       speakerFocus = {
         type: "traffic",
         traffic: matchedTraffic,
+        inspect: !!info.inspect,
         watchTraffic: !!info.watchTraffic,
         label: matchedTraffic.label || info.speaker,
       };
@@ -1060,7 +1170,8 @@ export function createAirportScene(container, airport, weather = null) {
         lastTracked.copy(matchedTraffic.wrap.position);
         startCameraDolly(info.watchTraffic ? 780 : 1200, 10);
       }
-      if (onSpeakerFocusChange) onSpeakerFocusChange(speakerFocus);
+      // Looking at an aircraft doesn't mean it transmitted on the radio.
+      if (!info.inspect && onSpeakerFocusChange) onSpeakerFocusChange(speakerFocus);
       return speakerFocus;
     }
 
@@ -1091,9 +1202,10 @@ export function createAirportScene(container, airport, weather = null) {
     if (env.towerLabel) env.towerLabel.visible = false;
     for (const t of aiTraffic) t.radioWaves.group.visible = false;
     if (speakerFocus) {
+      const inspecting=speakerFocus.inspect;
       speakerFocus = null;
       startCameraDolly(1100, 6);
-      if (onSpeakerFocusChange) onSpeakerFocusChange(null);
+      if (!inspecting && onSpeakerFocusChange) onSpeakerFocusChange(null);
     }
   }
 
@@ -1116,6 +1228,7 @@ export function createAirportScene(container, airport, weather = null) {
   function placeAtNode(nodeId) {
     const n = airport.nodes[nodeId];
     if (!n) return;
+    if(speakerFocus?.inspect)clearSpeakerFocus();
     activeAnim = null;
     runwayLook=null;
     state.x = n.x;
@@ -1225,6 +1338,8 @@ export function createAirportScene(container, airport, weather = null) {
   function resize() {
     const rect = container.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
+    viewportWidth=rect.width;
+    viewportHeight=rect.height;
     renderer.setSize(rect.width, rect.height, false);
     camera.aspect = rect.width / rect.height;
     camera.updateProjectionMatrix();
@@ -1398,15 +1513,6 @@ export function createAirportScene(container, airport, weather = null) {
     for (let i = 0; i < aiTraffic.length; i++) {
       const tr = aiTraffic[i];
       if (!tr.visible) continue;
-      // Callsign tags grow with distance so traffic 2-3 miles out is still readable.
-      if (tr.labelSprite) {
-        const d = camPos.distanceTo(tr.wrap.position);
-        const k = clamp(d / 95, 0.7, 9);
-        tr.labelSprite.scale.set(11.5 * k, 2.2 * k, 1);
-        tr.labelSprite.position.y = (tr.transport ? 10.5 : 5.4) + (k - 1) * 1.4;
-        // While it's talking, the on-screen card names it, so the 3D tag steps aside.
-        tr.labelSprite.visible = d<600 && !(speakerFocus && speakerFocus.traffic === tr);
-      }
       tr.state.propAngle += dt * (tr.state.onGround ? 18 : 36);
       if (tr.anim) {
         const u = advanceSplineEntity(tr.state, tr.anim, now, dt);
@@ -1655,6 +1761,7 @@ export function createAirportScene(container, airport, weather = null) {
     }
 
     renderer.render(scene, camera);
+    positionTrafficTags();
     rafId = requestAnimationFrame(step);
   }
 
@@ -1745,6 +1852,7 @@ export function createAirportScene(container, airport, weather = null) {
       for(const t of textures)t.dispose();
       for(const g of geometries)g.dispose();
       renderer.dispose();
+      for(const tr of aiTraffic)tr.tag?.button.remove();
       canvas.remove();
     },
   };

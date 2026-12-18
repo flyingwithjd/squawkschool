@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import {pathTools} from "./motion.js?v=c7d91a56b8";
-import {FEET_PER_UNIT} from "../data/airports.js?v=c7d91a56b8";
+import {pathTools} from "./motion.js?v=be8af2f9b2";
+import {FEET_PER_UNIT} from "../data/airports.js?v=be8af2f9b2";
 
 const {buildFlightCurve,buildShapedWaypoints}=pathTools(THREE);
 const bearing=(x,z)=>(Math.atan2(x,-z)*180/Math.PI+360)%360;
@@ -14,7 +14,7 @@ export function flightTrack(start,targets){
   if(!curve)return null;
   const len=curve.getLength(), n=clamp(Math.ceil(len),50,2200);
   const pts=curve.getSpacedPoints(n),ds=len/n;
-  const level=targets.at(-1).ground;
+  const {ground:level,extendedDownwind}=targets.at(-1);
   const airborne=pts.some(p=>p.y>.1);
   const touch=airborne&&!start.ground?pts.findIndex(p=>p.y<.08):-1;
   const lift=airborne&&!level?pts.findLastIndex(p=>p.y<.08):-1;
@@ -34,7 +34,11 @@ export function flightTrack(start,targets){
     const far=Math.hypot(p.x,p.z)>510;
     const approach=touch>0&&i<touch || !start.ground && slope<-.01 && p.y<32;
     const knots=far?100:approach?65:85;
-    let speed=knots*(far||approach?90:180)/3600;
+    // The extra mile beyond the usual base turn is drawn at the same
+    // 90 units/NM as the straight-in arrival. Transition from the enlarged
+    // circuit scale before that mile so both aircraft share the same clock.
+    const extension=extendedDownwind?clamp((120-(n-i)*ds)/60,0,1):0;
+    let speed=knots*(far||approach?90:180-90*extension)/3600;
     // Transition between display scales over the threshold / rotation.
     if(approach && p.y<7)speed+=Math.pow(1-p.y/7,2)*14;
     if(lift>=0 && i>lift && p.y<10)speed+=Math.pow(1-p.y/10,2)*12;
@@ -122,14 +126,28 @@ export function liveFlight(scene,airport,onMiss){
     frame=requestAnimationFrame(tick);
     for(const {initial} of actors.values())if(initial)traffic(initial);
   }
-  function traffic(move,done){
+  // A paired airborne leg has one reporting point. The map scales the
+  // pattern and final differently. Fit a longer visitor track to the
+  // student's arrival so the student never parks in midair waiting for it.
+  // Preserve elapsed motion, the response clock and all ground holds.
+  function pairWithFlight(job){
+    const own=tracks.get(null);
+    if(!own || own.end.ground)return;
+    const elapsed=Math.max(0,(performance.now()-job.start)/1000);
+    const end=own.duration+(own.start-job.start)/1000;
+    if(end>=job.duration || end<=elapsed)return;
+    const {duration,sample}=job;
+    job.sample=t=>sample(t<=elapsed?t:elapsed+(t-elapsed)*(duration-elapsed)/(end-elapsed));
+    job.duration=end;
+  }
+  function traffic(move,done,paired=false){
     const actor=actors.get(move.id);
     if(!actor || actor.done.has(move)){done?.();return}
     let job=tracks.get(move.id);
     if(job?.move && job.move!==move && actor.sequence.includes(move)){
       // Our aircraft reached its next checkpoint before this traffic did.
       // Queue its next segment rather than cutting diagonally to the exit.
-      job.callbacks.push(()=>traffic(move,done));
+      job.callbacks.push(()=>traffic(move,done,paired));
       return;
     }
     if(!job || job.move!==move){
@@ -138,6 +156,7 @@ export function liveFlight(scene,airport,onMiss){
       if(!job){done?.();return}
       job.move=move;
     }
+    if(paired)pairWithFlight(job);
     if(done)job.callbacks.push(done);
   }
   function setTraffic(list){
@@ -161,8 +180,11 @@ export function liveFlight(scene,airport,onMiss){
       track(null,{...pos,ground:pos.onGround},next.choices.find(c=>c.correct).path,false);
     }else if(!start.ground && !current){
       const path=next?.approachPath || next?.replyPath || next?.choices.find(c=>c.correct)?.path;
-      // Do not anticipate a turn or entry while waiting for authorization.
-      if(!path || path.at(-1)===nodeId || nodeId==="outside" && next!==steps[0]){
+      // Start a stay-outside turn while listening. Coasting toward the
+      // airport here can cross the boundary before Approach answers.
+      // An inbound route still needs authorization.
+      const awaitingEntry=nodeId==="outside" && path?.[0]!=="outside_turn" && next!==steps[0];
+      if(!path || path.at(-1)===nodeId || awaitingEntry){
         coast(null,start);
       }else {
         const job=track(null,start,path,false);
@@ -179,7 +201,10 @@ export function liveFlight(scene,airport,onMiss){
         if(move)moves.push(move);
       }
       actor.sequence=moves;
-      if(moves.length)traffic(moves[0]);
+      if(moves.length){
+        const paired=next?.trafficMoves || next?.choices?.find(c=>c.correct)?.trafficMoves;
+        traffic(moves[0],null,paired?.includes(moves[0]));
+      }
       else coast(id,actor.node);
     }
   }
@@ -197,7 +222,7 @@ export function liveFlight(scene,airport,onMiss){
   }
   function animateTraffic(moves,{onDone}){
     let remaining=moves.length;
-    for(const move of moves)traffic(move,()=>{if(!--remaining)onDone?.()});
+    for(const move of moves)traffic(move,()=>{if(!--remaining)onDone?.()},true);
   }
   function nextLimit(){
     const job=tracks.get(null);

@@ -1,7 +1,7 @@
 // Squawk School pilot speech. No scenario, transcript hints or expected answers enter this worker.
 import * as ort from './ort.wasm.bundle.min.mjs';
 import {rankWords} from './ctc.mjs?v=10';
-import {recognizeP8} from './phrases.mjs?v=1';
+import {recognizeP8,runwayRetry} from './phrases.mjs?v=2';
 import {speechWindow} from './signal.mjs?v=1';
 ort.env.wasm.numThreads=1;
 const files={
@@ -177,7 +177,11 @@ async function decode(pcm){
   const disputed=firstPass[0].key!==second[0].key;
   const third=disputed && speech.length<=8*16000 && performance.now()-start<800
     ? await shifted(960) : undefined;
-  return recognizeP8(words,context,language,third?[firstPass,second,third]:[firstPass,second]);
+  const passes=third?[firstPass,second,third]:[firstPass,second];
+  if(third && performance.now()-start<800 && runwayRetry(words,passes)){
+    passes.push(await shifted(320));
+  }
+  return recognizeP8(words,context,language,passes);
 }
 async function listen(pcm){
   const audio_signal=features(pcm);

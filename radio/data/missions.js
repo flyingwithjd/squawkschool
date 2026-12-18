@@ -1,6 +1,7 @@
-import {cherokee,mooney,vision,visitors,localTraffic,trafficAt,pickTraffic} from "./traffic.js?v=c7d91a56b8";
-import {departureInfo,departureHandoff,approachCode,approachTransfer,approachCheckIn,towerAtis,afterLanding,weatherReport} from "./regional.js?v=c7d91a56b8";
-import {airspaceMissions,normalPattern,enroute} from "./airspace.js?v=c7d91a56b8";
+import {controllerScript} from "./controller-calls.js?v=be8af2f9b2";
+import {cherokee,mooney,vision,visitors,localTraffic,spacingArrival,trafficAt,pickTraffic} from "./traffic.js?v=be8af2f9b2";
+import {departureInfo,departureHandoff,approachCode,approachTransfer,approachCheckIn,towerAtis,afterLanding,weatherReport} from "./regional.js?v=be8af2f9b2";
+import {airspaceMissions,normalPattern,enroute} from "./airspace.js?v=be8af2f9b2";
 // 9 Generic Aviation Radio Missions + Dynamic Random Flight Generator.
 // - 5 Towered Class C missions at KSQR (Squawk Regional, Squawk Regional ID)
 // - 4 Non-Towered CTAF missions at KSQF (Squawk Field Airport, Squawk Field ID — Right Traffic Rwy 30!)
@@ -132,11 +133,13 @@ function lapIntent(intents, lap) {
  * or a touch-and-go (roll, power up, climb out) followed by crosswind + downwind calls and another circuit.
  * Circuits repeat until the student says "full stop" on final (capped at MAX_LAPS).
  */
-function buildFieldPatternTail(cs, isTnG, { prefix = "ctaf", fromExt = false, clearHint = null, intents = [], lap = 0, taxiIn, taxiOut } = {}) {
+function buildFieldPatternTail(cs, isTnG, { prefix = "ctaf", fromExt = false, extended = fromExt, clearHint = null, intents = [], lap = 0, taxiIn, taxiOut } = {}) {
   const sfx = lap ? `-l${lap}` : "";
   const id = (s) => `${prefix}${sfx}-${s}`;
   const intent = intents[lap]==="low"?"low approach":intents[lap]==="stopgo"?"stop and go":intentPhrase(isTnG);
   const lapTag = lap ? `Circuit ${lap + 1}: ` : "";
+  const basePath = extended ? ["wide_base_30", "final_30_2mi"] : ["base_30", "final_30"];
+  const finalPath = extended ? ["final_30_2mi", "final_30", "short_fin"] : ["final_30", "short_fin"];
   const steps = [];
   const ctafSpec = (keywords) => ({
     facility: ["squawk field"],
@@ -185,14 +188,14 @@ function buildFieldPatternTail(cs, isTnG, { prefix = "ctaf", fromExt = false, cl
       id: id("fly-base"),
       lap,
       kind: "taxi",
-      routeHint: ["dw_30_ext", "base_30", "final_30"],
+      routeHint: [extended ? "extend_30" : "dw_30_ext", ...basePath],
       prompt: "Fly right base: flaps 20°, keep descending toward about 600 ft, and look up final before you turn.",
       choices: [
         {
           label: "Fly right base and turn final",
           detail: "Check final is clear of traffic before rolling onto centerline",
           correct: true,
-          path: ["base_30", "final_30"],
+          path: basePath,
           // As we turn final, the departing pilot rolls up and waits outside the runway.
           ...(taxiOut && {trafficMoves:[{id:taxiOut,path:["twy_a_e","hs_30"],durationMs:4700}]}),
         },
@@ -217,18 +220,20 @@ function buildFieldPatternTail(cs, isTnG, { prefix = "ctaf", fromExt = false, cl
   if (isTnG) {
     const nextLap = lap + 1;
     const nextTnG = lapIntent(intents, nextLap);
+    const low=intent==="low approach", stop=intent==="stop and go";
+    const path=[...finalPath,...(low?["low_30","upwind_30"]:
+      stop?["rwy_30_td"]:["rwy_30_td","rwy_30_rot","upwind_30"])];
     steps.push(
       {
         id: id("tng-runway"),
         lap,
         kind: "taxi",
-        routeHint: intent==="low"?["final_30","short_fin","low_30","upwind_30"]:["final_30", "short_fin", "rwy_30_td", "rwy_30_rot", "upwind_30"],
-        prompt: intent==="low"?"Fly the low approach without touching down and climb back into the pattern.":intent==="stop and go"?"In this exercise the runway is suitable for a stop-and-go. Come to a complete stop before the next departure.":"Touch down, then climb back into the pattern using your aircraft’s procedures.",
-        choices:[{label:intent==="low"?"Fly low approach":intent==="stop and go"?"Land and come to a stop":"Touch and go on Runway 30",
-          correct:true,path:intent==="low"?["final_30","short_fin","low_30","upwind_30"]:intent==="stop and go"?["final_30","short_fin","rwy_30_td"]:["final_30","short_fin","rwy_30_td","rwy_30_rot","upwind_30"]}],
+        routeHint:path,
+        prompt:low?"Fly the low approach without touching down and climb back into the pattern.":stop?"In this exercise the runway is suitable for a stop-and-go. Come to a complete stop before the next departure.":"Touch down, then climb back into the pattern using your aircraft’s procedures.",
+        choices:[{label:low?"Fly low approach":stop?"Land and come to a stop":"Touch and go on Runway 30",correct:true,path}],
         tng:intent==="touch and go",
       },
-      ...(intent==="stop and go"?[{id:id("stopped"),kind:"taxi",prompt:"Stopped on the runway. Continue the simulated departure when ready.",choices:[{label:"Depart from a stop",correct:true,path:["rwy_30_rot","upwind_30"]}]}]:[]),
+      ...(stop?[{id:id("stopped"),kind:"taxi",prompt:"Stopped on the runway. Continue the simulated departure when ready.",choices:[{label:"Depart from a stop",correct:true,path:["rwy_30_rot","upwind_30"]}]}]:[]),
       {
         id: id("tng-crosswind"),
         lap,
@@ -273,20 +278,21 @@ function buildFieldPatternTail(cs, isTnG, { prefix = "ctaf", fromExt = false, cl
       ...buildFieldPatternTail(cs, nextTnG, { prefix, fromExt: false, clearHint, intents, lap: nextLap })
     );
   } else {
-    const clearTxt = clearHint || `Squawk Field traffic, ${cs.fullSpoken}, clear of Runway 30, Squawk Field.`;
+    const clearTxt = clearHint || `Squawk Field traffic, ${cs.fullSpoken}, clear of Runway 30 on Alfa Two, Squawk Field.`;
+    const path=[...finalPath,"rwy_30_td","rwy_30_mid","rwy_30_ex","clear_mid"];
     steps.push(
       {
         id: id("land"),
         lap,
         kind: "taxi",
-        routeHint: ["final_30", "short_fin", "rwy_30_td", "rwy_30_mid", "rwy_30_ex", "clear_mid"],
-        prompt: "Full stop: flare, touch down, slow to a fast walk, and turn off onto Taxiway Alpha until the whole airplane is past the hold-short line.",
+        routeHint: path,
+        prompt: "Land and turn off on Alpha 2. Continue until the entire airplane is past the hold line.",
         choices: [
           {
-            label: "Land Runway 30 and exit onto Alpha",
+            label: "Land Runway 30 and exit at A2",
             detail: "Roll out, then clear past the hold-short line",
             correct: true,
-            path: ["final_30", "short_fin", "rwy_30_td", "rwy_30_mid", "rwy_30_ex", "clear_mid"],
+            path,
           },
         ],
       },
@@ -295,11 +301,12 @@ function buildFieldPatternTail(cs, isTnG, { prefix = "ctaf", fromExt = false, cl
         lap,
         kind: "transmit",
         freqKey: "ctaf",
-        prompt: "You're past the hold-short line on Alpha. Tell the pattern you're clear of Runway 30.",
+        prompt: "You’re past the hold line. Report clear of Runway 30 and identify your exit, Alpha 2.",
         hint: clearTxt,
         ref: "AIM 4-1-9",
         evalSpec: {
           ...ctafSpec([{ any: ["clear of", "clear"], label: "Clear of the runway", critical: true }]),
+          exitTaxiway: "A2",
         },
       }
     );
@@ -316,7 +323,8 @@ function buildFieldPatternTail(cs, isTnG, { prefix = "ctaf", fromExt = false, cl
 function buildRegionalLandingTail(cs, w, realism, isTnG, { prefix = "rgn", fromNode = "dw_mid", intents = [], lap = 0 } = {}) {
   const sfx = lap ? `-l${lap}` : "";
   const id = (s) => `${prefix}${sfx}-${s}`;
-  const lead = fromNode === "dw_mid" ? ["dw_ext"] : [];
+  const turn = fromNode === "extend_28r" ? ["wide_base", "final_2mi"] :
+    [...(fromNode === "dw_mid" ? ["dw_ext"] : []), "base_28r"];
 
   if (isTnG) {
     const nextLap = lap + 1;
@@ -328,14 +336,14 @@ function buildRegionalLandingTail(cs, w, realism, isTnG, { prefix = "rgn", fromN
         lap,
         kind: "taxi",
         tng: true,
-        routeHint: [fromNode, ...lead, "base_28r", "final_28r", "short_fin", "rwy_28r_td", "rwy_28r_rot", "upwind_28r", "crosswind", "dw_mid"],
+        routeHint: [fromNode, ...turn, "final_28r", "short_fin", "rwy_28r_td", "rwy_28r_rot", "upwind_28r", "crosswind", "dw_mid"],
         prompt: "Touch-and-go on Runway 28R: touch down, flaps up, full power, lift off, and fly right closed traffic back to midfield downwind at 1,000 ft.",
         choices: [
           {
             label: "Touch and go, right closed traffic",
             detail: "Touch down, power up, climb out, turn right crosswind and downwind",
             correct: true,
-            path: [...lead, "base_28r", "final_28r", "short_fin", "rwy_28r_td", "rwy_28r_rot", "upwind_28r", "crosswind", "dw_mid"],
+            path: [...turn, "final_28r", "short_fin", "rwy_28r_td", "rwy_28r_rot", "upwind_28r", "crosswind", "dw_mid"],
           },
         ],
       },
@@ -386,14 +394,14 @@ function buildRegionalLandingTail(cs, w, realism, isTnG, { prefix = "rgn", fromN
       id: id("land-exit"),
       lap,
       kind: "taxi",
-      routeHint: [fromNode, ...lead, "base_28r", "final_28r", "short_fin", "rwy_28r_td", "rwy_28r_md", "rwy_28r_ex", "clear_f"],
+      routeHint: [fromNode, ...turn, "final_28r", "short_fin", "rwy_28r_td", "rwy_28r_md", "rwy_28r_ex", "clear_f"],
       prompt: "Full stop: fly right base and final, land on Runway 28R, and exit right onto Foxtrot until you're completely past the hold-short line.",
       choices: [
         {
           label: "Land Runway 28R and exit on Foxtrot",
           detail: "Touch down, roll out, clear past the hold-short line",
           correct: true,
-          path: [...lead, "base_28r", "final_28r", "short_fin", "rwy_28r_td", "rwy_28r_md", "rwy_28r_ex", "clear_f"],
+          path: [...turn, "final_28r", "short_fin", "rwy_28r_td", "rwy_28r_md", "rwy_28r_ex", "clear_f"],
         },
       ],
     },
@@ -639,6 +647,7 @@ export const MISSION_CATALOG = [
           towerAtis(w),
           {
             id: "call-ground-hs",
+            stageTraffic: [{id:"sw412",nodeId:"final_2mi",model:"airliner",role:"traffic1",label:"Express 412"}],
             kind: "transmit",
             freqKey: "ground",
             prompt: `You copied Squawk ATIS Information ${w.atisWord} (Altimeter ${w.altimeter}, Runways 28R/28L in use). Call Squawk Ground (121.7) from the FBO ready to taxi.`,
@@ -682,7 +691,6 @@ export const MISSION_CATALOG = [
           ...departureInfo(cs),
           {
             id: "taxi-to-hs28r",
-            stageTraffic: [{id:"sw412",nodeId:"final_2mi",model:"airliner",role:"traffic1",label:"Express 412"}],
             kind: "taxi",
             routeHint: ["ramp", "ramp_edge", "twy_b_w", "twy_b_f", "hs_28r_f"],
             prompt: "Taxi out via Bravo to Foxtrot approaching Hot Spot HS 1 (Runway 10L/28R). Watch the Express jet landing on 28R!",
@@ -877,18 +885,14 @@ export const MISSION_CATALOG = [
             id: "inbound-tower",
             kind: "transmit",
             freqKey: "tower",
-            prompt: `Switch COM1 to Squawk Tower (118.1) and check in inbound from the east at 5,500 ft for ${intent}.`,
-            hint: `Squawk Tower, ${cs.fullSpoken}, 12 miles east at 5,500, inbound ${intent}.`,
+            prompt: `Approach handed you off. Check in with Squawk Tower (118.1) for ${intent}.`,
+            hint: `Squawk Tower, ${cs.fullSpoken}, inbound ${intent}.`,
             evalSpec: {
               facility: ["squawk tower", "tower"],
               facilityLabel: "Squawk Tower",
               callsign: true,
               allowAbbrev: false,
-              altitude: 5500,
-              keywords: [
-                { any: ["12 miles east", "12 east"], label: "Position (12 miles east)", critical: true },
-                intentSpec(isTnG, false),
-              ],
+              keywords: [intentSpec(isTnG, false)],
             },
             atcReply: {
               role: "tower",
@@ -906,7 +910,7 @@ export const MISSION_CATALOG = [
           {
             id: "fly-midfield",
             kind: "taxi",
-            routeHint: ["outside", "dw_entry", "dw_mid"],
+            routeHint: ["inbound_5mi", "dw_entry", "dw_mid"],
             prompt: "Descend to pattern altitude (1,000 ft MSL) and join midfield right downwind Runway 28R.",
             choices: [
               {
@@ -958,14 +962,14 @@ export const MISSION_CATALOG = [
             waitForTraffic:true,
             trafficCue:"Follow the Cherokee through touchdown and its turn off at Charlie.",
             kind: "taxi",
-            routeHint: ["dw_mid", "dw_ext"],
+            routeHint: ["dw_mid", "dw_ext", "extend_28r"],
             prompt: "Extend eastbound on right downwind while Cherokee 412M lands on 28R and clears onto Charlie!",
             choices: [
               {
                 label: "Extend Right Downwind & Watch Cherokee 412M Land",
                 detail: "Maintain 1,000 ft while Cherokee touches down and exits onto Charlie",
                 correct: true,
-                path: ["dw_ext"],
+                path: ["dw_ext", "extend_28r"],
                 // Choreographed: Cherokee 412M actually lands on 28R, rolls out, and turns off onto Charlie!
                 trafficMoves: [
                   { id: "ch412", path: ["final_28r", "short_fin", "rwy_28r_td", "rwy_28r_c", "clear_c_s"], durationMs: 6100 },
@@ -1006,7 +1010,7 @@ export const MISSION_CATALOG = [
           },
           ...buildRegionalLandingTail(cs, w, realism, isTnG, { intents: opts.intents || [], lap: 0,
             prefix: "arr",
-            fromNode: "dw_ext",
+            fromNode: "extend_28r",
           }),
         ],
       };
@@ -1072,6 +1076,8 @@ export const MISSION_CATALOG = [
           {
             id: "fly-short-app",
             kind: "taxi",
+            waitForTraffic: true,
+            trafficCue: "Watch Skyhawk 94K rolling down the runway as you turn short final.",
             routeHint: ["dw_mid", "short_base", "short_fin"],
             prompt: "Turn an early right base onto short final for Runway 28R — keep your eyes on Skyhawk 94K ahead on the runway!",
             choices: [
@@ -1211,14 +1217,14 @@ export const MISSION_CATALOG = [
             waitForTraffic:true,
             trafficCue:"Watch Express 901 land and clear while you remain outside Class C.",
             kind: "taxi",
-            routeHint: [],
-            prompt: `TRAP (14 CFR 91.130): Squawk Approach said "Aircraft calling, standby" — WITHOUT your callsign! Can you enter Squawk Regional's Class C airspace right now?`,
+            routeHint: ["outside", "outside_turn", "outside_hold"],
+            prompt: "Approach hasn’t used your callsign yet. Turn away and remain outside Class C while the jet lands.",
             choices: [
               {
-                label: "Remain OUTSIDE Class C (Orbit / Slow Down)",
+                label: "Remain outside Class C",
                 detail: "Maintain safe separation from the boundary.",
                 correct: true,
-                path: ["outside"],
+                path: ["outside_turn", "outside_hold"],
                 // Express 901 lands and clears while we wait outside Class C
                 trafficMoves: [
                   { id: "sw901", path: ["final_28r", "short_fin", "rwy_28r_td", "rwy_28r_md", "rwy_28r_w", "twy_b_whiskey"], durationMs: 7500 },
@@ -1245,18 +1251,14 @@ export const MISSION_CATALOG = [
             stageTraffic:[trafficAt(mooney,"m77x","dw_mid")],
             kind: "transmit",
             freqKey: "tower",
-            prompt: `Now you have two-way comms! Switch to Squawk Tower (118.1) and check in inbound from the east for ${intent}.`,
-            hint: `Squawk Tower, ${cs.fullSpoken}, 12 miles east at 5,500, inbound ${intent}.`,
+            prompt: `Approach handed you off. Check in with Squawk Tower (118.1) for ${intent}.`,
+            hint: `Squawk Tower, ${cs.fullSpoken}, inbound ${intent}.`,
             evalSpec: {
               facility: ["squawk tower", "tower"],
               facilityLabel: "Squawk Tower",
               callsign: true,
               allowAbbrev: false,
-              altitude: 5500,
-              keywords: [
-                { any: ["12 miles east", "12 east"], label: "Position (12 miles east)", critical: true },
-                intentSpec(isTnG, false),
-              ],
+              keywords: [intentSpec(isTnG, false)],
             },
             atcReply: {
               role: "tower",
@@ -1284,7 +1286,7 @@ export const MISSION_CATALOG = [
             waitForTraffic:true,
             trafficCue:"Watch the Mooney turn base, land ahead of you and clear at Charlie.",
             kind: "taxi",
-            routeHint: ["outside", "dw_entry", "dw_mid"],
+            routeHint: ["inbound_5mi", "dw_entry", "dw_mid"],
             prompt: "Descend to 1,000 ft and enter right downwind Runway 28R while Mooney 77X turns base and lands ahead of you.",
             choices: [
               {
@@ -1549,7 +1551,7 @@ export const MISSION_CATALOG = [
             prefix: "ctaf",
             taxiOut: waiting.id,
             fromExt: false,
-            clearHint: `Squawk Field traffic, ${cs.fullSpoken}, clear of Runway 30 on Alpha, taxiing to the FBO, Squawk Field.`,
+            clearHint: `Squawk Field traffic, ${cs.fullSpoken}, clear of Runway 30 on Alfa Two, taxiing to the FBO, Squawk Field.`,
           }),
         ],
       };
@@ -1563,9 +1565,9 @@ export const MISSION_CATALOG = [
     badge: "Non-towered · Traffic",
     level: "Non-towered 4",
     title: "Busy pattern: follow traffic",
-    short: "A Bonanza is on a straight-in and a Cub is in the pattern. Extend downwind, follow them as number two, and wait until the runway is clear.",
+    short: "A Cub is rolling out and a Bonanza is on a straight-in. Extend downwind to follow the Bonanza.",
     duration: "5 min",
-    skills: ["Listen and picture traffic", "Extend downwind", "Number two"],
+    skills: ["Listen and picture traffic", "Extend downwind", "Follow traffic"],
     order: 4,
     build(cs, w, realism, opts = {}) {
       const isTnG = lapIntent(opts.intents, 0);
@@ -1589,7 +1591,7 @@ export const MISSION_CATALOG = [
               speaker: "CTAF Traffic (Bonanza 44B) · 122.8",
               text: "Squawk Field traffic, Bonanza Four Four Bravo, three-mile straight-in Runway 30, full stop, Squawk Field.",
               tts: "Squawk Field traffic, Bonanza four four bravo, three mile straight in runway three zero, full stop, Squawk Field.",
-              cue: "Look for the Bonanza on final. You’ll follow it as number two.",
+              cue: "Look for the Bonanza on final. Extend downwind to follow it.",
             },
             nextLabel: "Respond to Bonanza",
             coaching: "A straight-in call does not give the other pilot priority. In this exercise you see the Bonanza ahead and extend downwind for spacing.",
@@ -1598,8 +1600,8 @@ export const MISSION_CATALOG = [
             id: "ctaf-sequence",
             kind: "transmit",
             freqKey: "ctaf",
-            prompt: "You're on right downwind Runway 30 and spot Bonanza 44B on a 3-mile straight-in. Announce extending right downwind to follow the Bonanza number two.",
-            hint: `Squawk Field traffic, ${cs.fullSpoken}, right downwind Runway 30, extending downwind to follow the Bonanza on final, number two, Squawk Field.`,
+            prompt: "You're on right downwind Runway 30 and spot Bonanza 44B on a 3-mile straight-in. Announce extending right downwind to follow the Bonanza.",
+            hint: `Squawk Field traffic, ${cs.fullSpoken}, right downwind Runway 30, extending downwind to follow the Bonanza on final, Squawk Field.`,
             evalSpec: {
               facility: ["squawk field"],
               facilityLabel: "Squawk Field traffic",
@@ -1617,18 +1619,18 @@ export const MISSION_CATALOG = [
             id: "extend-eul-move",
             kind: "taxi",
             waitForTraffic: true,
-            trafficCue: "Watch the Cub turn off and the Bonanza land. Keep extending until the Bonanza is clear.",
-            routeHint: ["dw_30", "dw_30_ext"],
-            prompt: "Extend your right downwind to the base turn point while BOTH the Yellow Cub exits Runway 30 AND Bonanza 44B lands, flares, and clears onto Alpha!",
+            trafficCue: "Fly past the usual base turn as the Cub exits and the Bonanza lands.",
+            routeHint: ["dw_30", "extend_30"],
+            prompt: "Extend right downwind while the Cub exits Runway 30. Keep Bonanza 44B in sight through landing and turnoff.",
             choices: [
               {
                 label: "Extend Right Downwind (Watch Cub & Bonanza Clear Runway 30)",
-                detail: "Give Bonanza 44B spacing to land and pull off onto Alpha",
+                detail: "Give Bonanza 44B spacing to land and pull off onto Alpha 3",
                 correct: true,
-                path: ["dw_30_ext"],
+                path: ["extend_30"],
                 // CHOREOGRAPHED TRUTH: Both aircraft PHYSICALLY exit Runway 30 onto Alpha BEFORE anyone calls clear!
                 trafficMoves: [
-                  { id: "bonanza", path: ["final_30", "short_fin", "rwy_30_td", "rwy_30_a3", "clear_a3"], durationMs: 6200 },
+                  spacingArrival("bonanza","rwy_30_a3","clear_a3"),
                   { id: "cub", path: ["rwy_30_ex", "clear_mid", "twy_a_mid", "twy_a_w", "ramp"], durationMs: 4200 },
                 ],
               },
@@ -1652,12 +1654,12 @@ export const MISSION_CATALOG = [
               role: "traffic2",
               trafficId: "bonanza",
               speaker: "CTAF Traffic (Bonanza 44B) · 122.8",
-              text: "Squawk Field traffic, Bonanza Four Four Bravo clear of Runway 30 on Alpha, thanks for the spacing, Squawk Field.",
-              tts: "Squawk Field traffic, Bonanza four four bravo clear of runway three zero on alfa, thanks for the spacing, Squawk Field.",
+              text: "Squawk Field traffic, Bonanza Four Four Bravo clear of Runway 30 on Alfa Three, thanks for the spacing, Squawk Field.",
+              tts: "Squawk Field traffic, Bonanza four four bravo clear of runway three zero on alfa three, thanks for the spacing, Squawk Field.",
               cue: "Bonanza 44B is off Runway 30. Check the runway and final for other traffic.",
             },
           },
-          // We are now AT dw_30_ext (start of the Right Base turn) — call turning right base BEFORE rolling across base!
+          // Only the lap following the Bonanza uses the longer approach.
           ...buildFieldPatternTail(cs, isTnG, { intents: opts.intents || [], lap: 0, prefix: "busy", fromExt: true }),
         ],
       };
@@ -1708,8 +1710,10 @@ export const MISSION_CATALOG = [
           {
             id: "td-fly-mid",
             kind: "taxi",
+            waitForTraffic: true,
+            trafficCue: "Watch Skyhawk 512K turn base and final below you as you cross midfield.",
             routeHint: ["inbound_sw", "midfield_over"],
-            prompt: "AC 90-66C: Cross midfield at least 500 ft ABOVE traffic pattern altitude (1,500 ft) while Skyhawk 512K flies right downwind below!",
+            prompt: "Cross midfield at 1,500 ft. Keep Skyhawk 512K in sight as it turns from right downwind to base and final.",
             choices: [
               {
                 label: "Overfly Midfield at 1,500 ft (TPA + 500)",
@@ -1764,7 +1768,7 @@ export const MISSION_CATALOG = [
             choices: [
               {
                 label: "Fly Teardrop → Descend to 1,000 ft → 45° Right Downwind 30",
-                detail: "Watch Skyhawk 512K land and exit Runway 30 onto Alpha",
+                detail: "Watch Skyhawk 512K land and exit Runway 30 onto Alpha 2",
                 correct: true,
                 path: ["teardrop_out", "entry_45", "dw_30"],
                 trafficMoves: [
@@ -1776,8 +1780,8 @@ export const MISSION_CATALOG = [
               role: "traffic3",
               trafficId: "td-c172",
               speaker: "CTAF (Skyhawk 512K) · 122.8",
-              text: "Squawk Field traffic, Skyhawk Five One Two Kilo clear of Runway 30 on Alpha, Squawk Field.",
-              tts: "Squawk Field traffic, Skyhawk five one two kilo clear of runway three zero on alfa, Squawk Field.",
+              text: "Squawk Field traffic, Skyhawk Five One Two Kilo clear of Runway 30 on Alfa Two, Squawk Field.",
+              tts: "Squawk Field traffic, Skyhawk five one two kilo clear of runway three zero on alfa two, Squawk Field.",
               cue: "Skyhawk 512K has cleared Runway 30.",
             },
           },
@@ -1785,7 +1789,7 @@ export const MISSION_CATALOG = [
             id: "td-call-dw",
             kind: "transmit",
             freqKey: "ctaf",
-            prompt: `Skyhawk 512K is clear on Alpha! Announce entering Right Downwind Runway 30.`,
+            prompt: `Skyhawk 512K is clear on Alpha 2. Announce entering Right Downwind Runway 30.`,
             hint: `Squawk Field traffic, ${cs.fullSpoken}, entering right downwind Runway 30, Squawk Field.`,
             evalSpec: {
               facility: ["squawk field"],
@@ -1806,7 +1810,7 @@ export const MISSION_CATALOG = [
       };
     },
   },
-];
+].map(controllerScript);
 
 // ==================== MULTI-VOICE TRAFFIC & RANDOM FLIGHT GENERATOR ====================
 
@@ -1868,6 +1872,10 @@ export function pickAmbientChatter(airportId, freqKey, excludeLabels = [], route
 }
 
 export function generateRandomMission(scope = "any") {
+  return controllerScript(randomMission(scope));
+}
+
+function randomMission(scope) {
   const pickKind = scope === "towered" ? "towered" : scope === "nontowered" ? "nontowered" : Math.random() < 0.5 ? "towered" : "nontowered";
   const actorA=pickTraffic(visitors);
   const actorB=pickTraffic(localTraffic.filter(a=>a.role!==actorA.role));
@@ -1899,6 +1907,7 @@ export function generateRandomMission(scope = "any") {
             towerAtis(w),
             {
               id: "rd-gnd",
+              ...(doHoldShort && {stageTraffic:[trafficAt(jetA,jetA.id,"final_2mi")]}),
               kind: "transmit",
               freqKey: "ground",
               prompt: "Call Squawk Ground (121.7) from the FBO with current ATIS ready to taxi VFR westbound.",
@@ -1937,7 +1946,6 @@ export function generateRandomMission(scope = "any") {
             steps.push(
               {
                 id: "rd-taxi-hs",
-                stageTraffic:[trafficAt(jetA,jetA.id,"final_2mi")],
                 kind: "taxi",
                 routeHint: ["ramp", "ramp_edge", "twy_b_w", "twy_b_f", "hs_28r_f"],
                 prompt: `Taxi via Bravo & Foxtrot and hold short of Runway 28R while ${jetA.call} lands and clears!`,
@@ -2056,21 +2064,17 @@ export function generateRandomMission(scope = "any") {
             ...approachTransfer(cs),
             {
               id: "ra-in",
+              stageTraffic:[trafficAt(actorA,actorA.id,"final_2mi")],
               kind: "transmit",
               freqKey: "tower",
-              prompt: `Approach has handed you off to Tower. You are 12 miles east of Squawk Regional at ${inboundAlt.toLocaleString()} ft with ATIS Information ${w.atisWord}, inbound to land. Say your intentions (full stop or touch and go) and call Squawk Tower (118.1) — include your altitude!`,
-              hint: `Squawk Tower, ${cs.fullSpoken}, 12 miles east at ${inboundAlt.toLocaleString()} with information ${w.atisWord}, inbound ${intent}.`,
+              prompt: `Approach handed you off. Check in with Squawk Tower (118.1) for ${intent}.`,
+              hint: `Squawk Tower, ${cs.fullSpoken}, inbound ${intent}.`,
               evalSpec: {
                 facility: ["squawk tower", "tower"],
                 facilityLabel: "Squawk Tower",
                 callsign: true,
                 allowAbbrev: false,
-                atis: true,
-                altitude: inboundAlt,
-                keywords: [
-                  { any: ["12 miles east", "12 east"], label: "Position (12 miles east)", critical: true },
-                  intentSpec(isTnG, false),
-                ],
+                keywords: [intentSpec(isTnG, false)],
               },
               atcReply: {
                 role: "tower",
@@ -2080,7 +2084,6 @@ export function generateRandomMission(scope = "any") {
             },
             {
               id: "ra-rb-ent",
-              stageTraffic:[trafficAt(actorA,actorA.id,"final_2mi")],
               kind: "readback",
               freqKey: "tower",
               prompt: "Read back right downwind Runway 28R and traffic status.",
@@ -2092,7 +2095,7 @@ export function generateRandomMission(scope = "any") {
               waitForTraffic:true,
               trafficCue:doGoAround ? `Watch ${actorA.call} on the runway ahead.` : `Watch ${actorA.call} land and turn clear at Charlie.`,
               kind: "taxi",
-              routeHint: ["outside", "dw_entry", "dw_mid", ...(doGoAround ? ["dw_ext", "base_28r", "final_28r", "short_fin"] : [])],
+              routeHint: ["inbound_5mi", "dw_entry", "dw_mid", ...(doGoAround ? ["dw_ext", "base_28r", "final_28r", "short_fin"] : [])],
               prompt: doGoAround
                 ? `Fly right downwind, base, and short final Runway 28R while ${actorA.call} lands ahead!`
                 : `Join midfield right downwind Runway 28R while ${actorA.call} lands and clears onto Charlie!`,
@@ -2262,10 +2265,10 @@ export function generateRandomMission(scope = "any") {
             kind: "transmit",
             freqKey: "ctaf",
             prompt: hasStraightIn
-              ? `You're right downwind 30 and spot ${actorA.call} on straight-in final. Announce right downwind 30 and extending to follow them number two!`
+              ? `You're right downwind 30 and spot ${actorA.call} on straight-in final. Announce right downwind 30 and extending to follow it.`
               : `Announce entering right downwind Runway 30 on 122.8.`,
             hint: hasStraightIn
-              ? `Squawk Field traffic, ${cs.fullSpoken}, right downwind Runway 30, extending downwind to follow the ${actorA.short} number two, Squawk Field.`
+              ? `Squawk Field traffic, ${cs.fullSpoken}, right downwind Runway 30, extending downwind to follow the ${actorA.short}, Squawk Field.`
               : `Squawk Field traffic, ${cs.fullSpoken}, entering right downwind Runway 30, Squawk Field.`,
             evalSpec: {
               facility: ["squawk field"],
@@ -2287,18 +2290,18 @@ export function generateRandomMission(scope = "any") {
             id: "rk-to-base",
             kind: "taxi",
             ...(hasStraightIn && {waitForTraffic:true, trafficCue:"Watch the arrival land and turn off before turning base."}),
-            routeHint: ["dw_30", "dw_30_ext"],
+            routeHint: ["dw_30", hasStraightIn ? "extend_30" : "dw_30_ext"],
             prompt: hasStraightIn
-              ? `Extend downwind to the base turn point while ${actorA.call} lands on 30 and clears onto Alpha!`
+              ? `Fly past the usual base turn while ${actorA.call} lands and clears on Alpha 3.`
               : "Fly past the Runway 30 numbers to the base turn point. Check final for traffic.",
             choices: [
               {
                 label: hasStraightIn ? `Extend to Base Turn Point (Watch ${actorA.short} Clear 30)` : "Fly to Base Turn Point (45° Past Numbers)",
                 detail: "Scan final approach corridor before beginning your base turn",
                 correct: true,
-                path: ["dw_30_ext"],
+                path: [hasStraightIn ? "extend_30" : "dw_30_ext"],
                 trafficMoves: hasStraightIn ? [
-                  { id: actorA.id, path: ["final_30", "short_fin", "rwy_30_td", "rwy_30_a3", "clear_a3"], durationMs: 5600 },
+                  spacingArrival(actorA.id,"rwy_30_a3","clear_a3"),
                 ] : [],
               },
             ],
@@ -2307,13 +2310,12 @@ export function generateRandomMission(scope = "any") {
               role: actorA.role,
               trafficId: actorA.id,
               speaker: `CTAF (${actorA.call}) · 122.8`,
-              text: `Squawk Field traffic, ${actorA.call} clear of Runway 30 on Alpha, Squawk Field.`,
-              tts: `Squawk Field traffic, ${actorA.spoken} clear of runway three zero on alfa, Squawk Field.`,
+              text: `Squawk Field traffic, ${actorA.call} clear of Runway 30 on Alfa Three, Squawk Field.`,
+              tts: `Squawk Field traffic, ${actorA.spoken} clear of runway three zero on alfa three, Squawk Field.`,
               cue: `${actorA.call} has cleared Runway 30.`,
             } : null,
           },
-          // We are now AT dw_30_ext (start of Right Base turn) — call turning right base BEFORE rolling across base!
-          ...buildFieldPatternTail(cs, isTnG, { intents: opts.intents || [], lap: 0, prefix: "rk", fromExt: true }),
+          ...buildFieldPatternTail(cs, isTnG, { intents: opts.intents || [], lap: 0, prefix: "rk", fromExt: true, extended:hasStraightIn }),
         ],
       };
     },
@@ -2328,7 +2330,7 @@ export const journey={
   skills:["Flight following","Squawk code","Traffic","Arrival"],
   build(cs,w,realism,options){return MISSION_CATALOG.find(m=>m.id==="sqf-dep").build(cs,w,realism,options)}
 };
-export const secondLeg={...journey,title:"Twin Star to Regional",airportId:"KSQR",kind:"towered",arrival:true,
+export const secondLeg=controllerScript({...journey,title:"Twin Star to Regional",airportId:"KSQR",kind:"towered",arrival:true,
   build(cs,w,realism,options) {
     const arrival=MISSION_CATALOG.find(m=>m.id==="sqr-arrival").build(cs,w,realism,options);
     const [atis,...inbound]=arrival.steps;
@@ -2340,5 +2342,5 @@ export const secondLeg={...journey,title:"Twin Star to Regional",airportId:"KSQR
       ...inbound
     ]};
   }
-};
+});
 MISSION_CATALOG.push(journey);

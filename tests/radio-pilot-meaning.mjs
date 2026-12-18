@@ -47,8 +47,9 @@ exercise("local",0,field,
   ["taking runway 30 staying right closed","departing runway 30 right hand traffic"],
   ["holding short runway 30 right closed traffic","taking runway 30 left hand traffic","taking runway 30 left traffic right traffic"]);
 exercise("clear",0,field,
-  ["vacated runway 30 at Alpha","off runway 30 on Alfa"],
-  ["taking off runway 30 at Alpha","not yet clear of runway 30 at Alpha","will clear runway 30 at Alpha"]);
+  ["vacated runway 30 at Alpha two","off runway 30 on Alfa 2","clear of runway 30 at A2"],
+  ["vacated runway 30 at Alpha","off runway 30 on Alpha three",
+    "taking off runway 30 at Alpha two","not yet clear of runway 30 at Alpha two","will clear runway 30 at Alpha two"]);
 for(const voice of [false,true]) {
   const ctx = {callsign,voice,weather,airport:AIRPORTS.KSQR};
   const status = (body,trafficReport="sequence") => evaluateTransmission(readback(body),{trafficReport},ctx);

@@ -51,6 +51,27 @@ function structure(seq){
   return score;
 }
 
+// Fast parallel-runway calls can lose one syllable on a frame boundary.
+// A short designation can itself be valid (e.g. 2R). Only reconsider it
+// if the *same complete reading* also occurs in both original beams.
+export function runwayRetry(words,passes){
+  if(passes.length<3)return false;
+  const full=passes[2][0].key;
+  if(passes.length===4 && passes[3][0].key!==full)return false;
+  const seq=Array.from(full,c=>words[c.charCodeAt(0)]);
+  const shortened=new Set();
+  for(let i=0;i<seq.length-2;i++){
+    const a=seq[i], b=seq[i+1], side=seq[i+2];
+    if(!["one","two","three"].includes(a) || !digits.has(b) || !["right","left","center"].includes(side))continue;
+    if(a==="three" && ["seven","eight","nine","niner"].includes(b))continue;
+    if(i && !["runway","cross","short","land","takeoff","downwind","base","final"].includes(seq[i-1]))continue;
+    if(["turn","traffic","closed","base","downwind","crosswind"].includes(seq[i+3]))continue;
+    for(const j of [i,i+1])shortened.add(full.slice(0,j)+full.slice(j+1));
+  }
+  return shortened.size>0 && passes.slice(0,2).every(beam=>shortened.has(beam[0].key) &&
+    beam.some(h=>h.total>=.12*beam[0].total && h.key===full));
+}
+
 export function recognizeP8(words,context,lm,passes){
   const readings=new Map();
   for(const beam of passes){
@@ -78,7 +99,10 @@ export function recognizeP8(words,context,lm,passes){
     if(h.sum<.03*bestMass || !allowed.has(h.critical))h.score=-Infinity;
   }
   ranked.sort((a,b)=>b.score-a.score);
-  const winner=passes.length===1?top[0]:ranked[0];
+  // A third timing alone cannot introduce a digit. Two extra timings
+  // must independently choose the same utterance, without splicing.
+  const verified=passes.length===4 && runwayRetry(words,passes);
+  const winner=verified?top[2]:passes.length===1?top[0]:ranked[0];
   const consistent=top.every(h=>h.core===winner.core);
   let confidence=0;
   if(winner.key && consistent){

@@ -3,10 +3,10 @@ import {AIRPORTS} from "../radio/data/airports.js";
 import {buildEncounter} from "../radio/data/encounters.js";
 import {secondLeg} from "../radio/data/missions.js";
 import {runwayPlan} from "../radio/data/runways.js";
-import {course} from "../radio/data/school.js";
+import {course,practiceCases,randomPractice} from "../radio/data/school.js";
 import {situations} from "../radio/data/situations.js";
 import {buildCallsign} from "../radio/js/callsign.js";
-import {missionFacts} from "../radio/js/checkride.js";
+import {missionFacts,landingPlan} from "../radio/js/checkride.js";
 
 const cs=buildCallsign("N172SP"),weather={atisCode:"M",atisWord:"Mike",altimeter:"30.01"};
 // Follow automatic legs to the next call just as Practice and Checkride do.
@@ -46,3 +46,67 @@ for(const [airportId,heading] of [["KSQA","south"],["KSQT","north"]]){
   assert.ok(leg.facts.includes(heading) && leg.step.hint.includes(heading),airportId);
 }
 console.log("Pilot goals match the current radio call after automatic movement.");
+
+// Check the student's brief against their own example, independently of
+// the grading keywords. Other pilots can have opposite intentions.
+let checked=0;
+function checkPlans(meta,intents=[]){
+  const run=runwayPlan(meta.airportId).scenario(meta.build(cs,weather,"real",{intents}));
+  const {steps}=run;
+  for(const [i,s] of steps.entries()){
+    const goal=landingPlan(steps,i,intents);
+    const label=meta.id+" "+s.id;
+    if(s.kind!=="transmit")continue;
+    if(s.evalSpec.keywords?.some(k=>k.intent)){
+      assert.equal(goal?.choice,!intents[s.lap||0],label);
+    }else if(/touch and go/i.test(s.hint))assert.equal(goal?.now,"Touch-and-go",label);
+    else if(/full stop/i.test(s.hint))assert.equal(goal?.now,"Full stop",label);
+    else if(/request the option/i.test(s.hint))assert.equal(goal?.now,"Request the option",label);
+    else continue;
+    checked++;
+  }
+  return steps;
+}
+const original=Math.random;
+try {
+  let seed=971;
+  Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  for(const meta of [...course,secondLeg,...practiceCases]){
+    checkPlans(meta);
+    checkPlans(meta,["tng","full"]);
+  }
+  for(const level of ["easy","medium","hard"]){
+    const store={level};
+    for(let n=0;n<100;n++)checkPlans(randomPractice(store));
+  }
+}finally{Math.random=original}
+
+const pattern=course.find(m=>m.id==="sqf-pattern-first");
+const low=checkPlans(pattern,["low"]);
+const pass=low.find(s=>s.id==="pf-tng-runway");
+assert.ok(pass.choices[0].path.every(k=>!AIRPORTS.KSQA.nodes[k].ground));
+assert.equal(landingPlan(low,low.indexOf(pass),["low"]).now,"Low approach");
+const local=situations.find(s=>s.id==="radio-local");
+const circuit=buildEncounter(local,situations,cs,weather,{level:"hard"});
+const {steps}=circuit;
+const lap=steps.findIndex(s=>s.tng);
+assert.ok(lap>0);
+for(let i=0;i<=lap;i++){
+  const plan=landingPlan(steps,i);
+  assert.equal(plan.now,"Touch-and-go");
+  assert.equal(plan.next,"Full stop");
+}
+const final=steps.findIndex(s=>s.id==="traffic-final");
+assert.ok(final>lap);
+for(let i=lap+1;i<=final+1;i++)assert.equal(landingPlan(steps,i).now,"Full stop");
+assert.equal(landingPlan(steps,steps.length-1),null);
+const firstBase=Object.values(cues({...local,airportId:"KSQT"},circuit)).find(x=>/right base/i.test(x.step.hint));
+assert.doesNotMatch(firstBase.facts,/land and park|full stop/i);
+assert.equal(landingPlan([{kind:"readback",hint:"cleared to land"}],0),null);
+const occupied=buildEncounter(situations.find(s=>s.id==="radio-occupied"),situations,cs,weather,{level:"hard"});
+const go=occupied.steps.findIndex(s=>s.evalSpec?.ctafGoAround);
+assert.equal(landingPlan(occupied.steps,go-1),null);
+assert.equal(landingPlan(occupied.steps,go).now,"Go around");
+assert.equal(landingPlan(occupied.steps,go+1),null);
+assert.equal(landingPlan(occupied.steps,go+2).now,"Full stop");
+console.log(checked,"landing plans checked across lessons, drills, random flights and pilot choices.");
