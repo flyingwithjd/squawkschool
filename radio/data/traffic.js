@@ -1,9 +1,10 @@
 // One identity follows an aircraft through the script, voice pack, traffic
 // tracks and both displays. Keep the registration separate from runway text.
-import {spellString} from "../js/callsign.js?v=e6f73fa591";
+import {spellString} from "../js/callsign.js?v=2b41476d7f";
 
 function pilot(id,short,tail,model,role){
-  return {id:"tr-"+id,short,model,role,call:short+" "+tail,
+  return {id:"tr-"+id,short,tail,model,role,call:short+" "+tail,
+    displaySpoken:short+" "+spellString(tail),
     spoken:short+" "+spellString(tail,{tts:true}).toLowerCase()};
 }
 export const cherokee=pilot("cherokee","Cherokee","412M","pa28","traffic1");
@@ -15,6 +16,10 @@ export const cirrus=pilot("cirrus","Cirrus","62S","sr22","traffic2");
 export const twin=pilot("diamond","Twin Star","36D","da42","traffic1");
 export const pitts=pilot("pitts","Pitts","53P","s2c","traffic3");
 export const vision=pilot("vision","Vision Jet","82V","sf50","traffic2");
+// These two visitors have dedicated Twin Star calls, not the full set of
+// recordings needed for a random encounter or background traffic.
+export const bonanza44=pilot("bonanza44","Bonanza","44B","bonanza","traffic2");
+export const skyhawk512=pilot("skyhawk512","Skyhawk","512K","c172","traffic3");
 
 // Keep faster straight-in arrivals separate from local pattern traffic.
 export const patternTraffic=[bonanza,skyhawk,cherokee,cirrus,twin,pitts];
@@ -29,10 +34,14 @@ export function trafficAt(actor,id,nodeId){
 // The straight-in pilot starts three miles out while the student is
 // midfield downwind. Keep this distinct from a pilot already on short final.
 export function spacingArrival(id,...rollout){
-  return {id,spacing:true,path:["final_30_2mi","final_30","short_fin","rwy_30_td",...rollout],durationMs:15000};
+  return {id,spacing:true,path:["final_30_2mi","final_30","short_fin","rwy_30_td",...rollout],durationMs:10000};
 }
 export function pickTraffic(pool,exclude=[]){
-  const available=pool.filter(a=>!exclude.includes(a.call));
+  // "Archer 412M", "Cherokee 412M" and "N412M" are the same registration.
+  // Compare the entire number so a similar tail stays eligible.
+  const registration=label=>label?.match(/\bN?(\d+[A-Z]{0,2})$/)?.[1] || label;
+  const reserved=new Set(exclude.map(registration));
+  const available=pool.filter(a=>!reserved.has(a.tail || registration(a.call)));
   return available[Math.floor(Math.random()*available.length)];
 }
 

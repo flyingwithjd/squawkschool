@@ -1,8 +1,8 @@
-import {towerStations} from "./controller-voices.js?v=e6f73fa591";
-import { buildCallsign, spellString } from "./callsign.js?v=e6f73fa591";
-import {trafficModel} from "../data/traffic.js?v=e6f73fa591";
-import { lessons } from "../data/decisions.js?v=e6f73fa591";
-import { esc } from "../../js/core/util.js?v=e6f73fa591";
+import {towerStations} from "./controller-voices.js?v=2b41476d7f";
+import { buildCallsign, spellString } from "./callsign.js?v=2b41476d7f";
+import {trafficPilot} from "./traffic-voices.js?v=2b41476d7f";
+import { lessons } from "../data/decisions.js?v=2b41476d7f";
+import { esc } from "../../js/core/util.js?v=2b41476d7f";
 
 // Use the station voices for actual Tower calls within the listening
 // drills. General narration, traffic and other frequencies stay separate.
@@ -40,7 +40,8 @@ export function phoneticRound() {
   });
 }
 
-export function startDrill({queue,main,store,save,audio,home,nextLabel,nextRound}) {
+export function startDrill({queue,main,store,save,audio,home,nextLabel,nextRound,trafficSeed=Math.floor(Math.random()*2**31)}) {
+  audio.resetTrafficVoices(trafficSeed);
   let index=0;
   const errors=[];
   function render() {
@@ -49,7 +50,7 @@ export function startDrill({queue,main,store,save,audio,home,nextLabel,nextRound
     const q=queue[index];
     const options=Math.random()<.5?[q.answer,q.other]:[q.other,q.answer];
     const traffic=q.group===1 || q.group===6 || /^[^,]+ traffic,/i.test(q.text);
-    const model=traffic && trafficModel({label:q.text});
+    const model=traffic && trafficPilot(q.text,true,trafficSeed)?.model;
     const volume=traffic?store.trafficVolume:store.radioVolume;
     const url="https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap"+q.section.replace("_","_section_")+".html";
     main.innerHTML=`<section class="rd-debrief rd-drill">
@@ -82,7 +83,7 @@ export function startDrill({queue,main,store,save,audio,home,nextLabel,nextRound
       transcript.textContent=show?"Hide transcript":"Show transcript";
     }
     reveal(!volume || !audio.speechSupported() || audio.isMuted() || store.mode==="learn");
-    const play=()=>audio.speak({text:q.text,controllerVoice:towerStations[q.towerId]?.name,transmitter:traffic?{model,call:model}:null,role:traffic?"traffic1":"tower",
+    const play=()=>audio.speak({text:q.text,controllerVoice:towerStations[q.towerId]?.name,transmitter:model?{model,call:model}:null,role:traffic?"traffic1":"tower",
       realism:store.realism,clean:store.clean,speed:store.rate,volume,onNoVoice:()=>reveal(true)});
     el("listen").onclick=()=>{audio.unlock();play()};
     transcript.onclick=()=>reveal(block.hidden);
@@ -114,7 +115,7 @@ export function startDrill({queue,main,store,save,audio,home,nextLabel,nextRound
         </details>`:""}`;
       const next=el("next"),again=el("again");
       next.onclick=last?nextRound:()=>{index++;render()};
-      if(again)again.onclick=()=>startDrill({queue:errors,main,store,save,audio,home,nextLabel,nextRound});
+      if(again)again.onclick=()=>startDrill({queue:errors,main,store,save,audio,home,nextLabel,nextRound,trafficSeed});
       (again || next).focus({preventScroll:true});
       el("coach").scrollIntoView({block:"nearest"});
     });

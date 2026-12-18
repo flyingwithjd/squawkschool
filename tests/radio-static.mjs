@@ -76,5 +76,32 @@ try{
     assert.ok(points.length>5 && new Set(points.map(([gain])=>gain)).size>3);
     assert.ok(points.every(([g,t],i)=>g>0 && g<.066 && (!i || t>points[i-1][1])));
   }
-  console.log("Aircraft-specific static, gain variation, clean audio, device speech and cancellation passed");
+  // Start offline with two voices. Both aircraft share the same traffic
+  // role. Neither can change speaker when its next MP3 becomes available.
+  await p.route("**/*.mp3",r=>r.abort());
+  const first=await p.evaluate(async()=>{
+    const {createRadioAudio}=await import("./js/audio.js");
+    const player=createRadioAudio();
+    player.unlock();
+    window.callPilot=async text=>{
+      window.voice=null;
+      const result=await player.speak({text:"Twin Star traffic, "+text+", Twin Star.",role:"traffic2",clean:true});
+      return [result.spoken,window.voice];
+    };
+    return [
+      await callPilot("Bonanza eight eight bravo, right base Runway three zero"),
+      await callPilot("Cirrus six two sierra, right base Runway three zero"),
+      await callPilot("Bonanza four four bravo, final Runway three zero")
+    ];
+  });
+  assert.ok(first[0][0] && first[1][0]);
+  assert.notEqual(first[0][1],first[1][1]);
+  assert.deepEqual(first[2],[false,null],"never reuse a voice for a third aircraft");
+  await p.unroute("**/*.mp3");
+  const next=await p.evaluate(async()=>[
+    await callPilot("Cirrus six two sierra, on the go Runway three zero"),
+    await callPilot("Bonanza eight eight bravo, on the go Runway three zero")
+  ]);
+  assert.deepEqual(next,[first[1],first[0]]);
+  console.log("Aircraft-specific static, gain variation, clean audio, distinct fallback pilots and cancellation passed");
 }finally{await browser.close()}

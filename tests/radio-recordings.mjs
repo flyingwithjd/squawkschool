@@ -3,8 +3,9 @@ import {readFileSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {transmissions} from "../tools/radio-transmissions.mjs";
 import {weatherCalls} from "../tools/radio-weather-calls.mjs";
+import {checkCast,trafficPilot,pilotVoicesByModel} from "../radio/js/traffic-voices.js";
 import {recordings} from "../radio/data/recordings.js";
-import {prepareBank,recordedLine,recordingKey,indexFor} from "../radio/js/recordings.js";
+import {prepareBank,recordedLine,recordingKey,indexFor,isTrafficCall} from "../radio/js/recordings.js";
 import {voiceParts,spokenRadio,pilotVoices} from "../radio/js/voice-pack.js";
 import {assignControllers,towerStations} from "../radio/js/controller-voices.js";
 import {buildCallsign,RANDOM_TAILS,AIRCRAFT_TYPES} from "../radio/js/callsign.js";
@@ -51,6 +52,43 @@ function confirm(line,text,role) {
 // Check the actual per-airport indexes too. The old voice bank cannot
 // mask a missing recording, even for newly generated tail numbers.
 const airportLines=transmissions({byAirport:true});
+// Exercise every combination of the three two-voice aircraft. Check the
+// exact file, not a legacy phrase that happens to have the same words.
+const combinations=new Set(),used=new Set(),scripts=airportLines.filter(x=>x.role.startsWith("traffic"));
+assert.deepEqual(pilotVoicesByModel,{
+  sf50:["Roscoe","Allen"], c172:["Hannah","Jeremy_Q"], pa28:["LC"],
+  bonanza:["Sir_TJ"], sr22:["MrHat"], da42:["Hillbilly_Jim"], s2c:["af_aoede"],
+  cub:["Glenn"], mooney:["af_jessica","Lara"]
+});
+for(const seed of [0,1,256,257,65536,65537,65792,65793]){
+  const drills=[],flights=[],pilots=new Map();
+  for(const {role,text,drill} of scripts){
+    const caller=trafficPilot(spokenRadio(text,role),drill,seed);
+    if(!caller){
+      assert.ok(drill && !isTrafficCall(role,text),text);
+      continue;
+    }
+    (drill?drills:flights).push(caller);
+    if(pilots.has(caller.id))assert.equal(caller.voice,pilots.get(caller.id),text);
+    pilots.set(caller.id,caller.voice);
+    used.add(caller.voice);
+    const name=indexFor(role,null,null,caller.slot);
+    const line=recordedLine(banks[name],text,role);
+    assert.match(line?.[0]||"",/^takes\/rt/,text);
+    confirm(line,text,role);
+    if(caller.slot)assert.notDeepEqual(line,recordedLine(banks[role],text,role),text);
+  }
+  // 88B and 44B replace one another. Both are excluded from background
+  // chatter when a Bonanza is scripted (radio-traffic-identities).
+  for(const alternate of ["bonanza eight eight bravo","bonanza four four bravo"]){
+    checkCast(flights.filter(p=>p.id!==alternate));
+  }
+  checkCast(drills);
+  combinations.add([...pilots.values()].join(","));
+}
+assert.equal(used.size,12);
+assert.equal(combinations.size,8);
+assert.throws(()=>checkCast([{id:"one",voice:"LC"},{id:"two",voice:"LC"}]),/assigned to both/);
 if(!subset.length || subset.includes("ground") || subset.includes("ground-ksqi")){
   const old={ground:"jane",approach:"af_kore",tower:"marius"};
   const roster=assignControllers("pilot",old,"KSQI");
@@ -112,7 +150,7 @@ for(const {role,text} of all){
     if(subset.length && !subset.includes(name))continue;
     const bank=banks[name];
     const legacy=voiceParts(text,role,voice);
-    assert.ok(legacy?.length,role+" fallback / "+text);
+    if(!isTrafficCall(role,text))assert.ok(legacy?.length,role+" fallback / "+text);
     const take=recordedLine(bank,text,role);
     // Pilot calls in listening drills also need a current recording,
     // even when a legacy clip exists.
@@ -136,6 +174,7 @@ for(const {role,text} of weatherCalls()){
   if(subset.length && !subset.includes(role))continue;
   const result=recordedLine(banks[role],text,role);
   confirm(result,text,role);
+  assert.match(result[0],/^takes\/rt/,text);
   assert.equal(result.length,1,text);
 }
 for(const meta of course) {

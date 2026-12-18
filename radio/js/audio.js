@@ -1,5 +1,7 @@
-import {prepareTransmission} from "./recordings.js?v=e6f73fa591";
-import {hasVoice,spokenRadio} from "./voice-pack.js?v=e6f73fa591";
+import {isTrafficCall,prepareTransmission} from "./recordings.js?v=2b41476d7f";
+import {trafficPilot} from "./traffic-voices.js?v=2b41476d7f";
+import {DIGITS_TTS} from "./callsign.js?v=2b41476d7f";
+import {hasVoice,spokenRadio} from "./voice-pack.js?v=2b41476d7f";
 // VHF Radio Audio Engine for Squawk School Radio Trainer (v2 — Natural Multi-Voice).
 // Ranks browser voices to prefer Neural / Natural / Premium / Enhanced / Google / Apple Siri voices
 // and filters out robotic/novelty legacy voices. Spreads distinct voices across ATIS, Ground, Tower,
@@ -29,6 +31,10 @@ function scoreVoice(v) {
   return s;
 }
 
+// Punctuation is only a suggestion to a system voice. Make a real pause
+// between weather digits even on devices that ignore commas.
+const digitBoundary=new RegExp("(?<=\\b(?:"+DIGITS_TTS.join("|")+"))\\s+(?=(?:"+DIGITS_TTS.join("|")+")\\b)","i");
+
 export function createRadioAudio() {
   let ctx = null;
   let noiseBuf = null;
@@ -39,6 +45,19 @@ export function createRadioAudio() {
   let activeTimer = null;
   let cancelSpeech = null;
   let rankedVoices = [];
+  // A first call can land on device speech while the network is down.
+  // Keep that choice for the flight, even if the recordings come back.
+  const pilotSources=new Map();
+  let trafficSeed=0;
+  function reserveDevicePilot(id){
+    if(!rankedVoices.length)loadVoices();
+    const used=new Set([...pilotSources.values()].filter(s=>!s.recorded).map(s=>s.voice?.name));
+    const voice=rankedVoices.find(v=>!used.has(v.name));
+    // Some browsers only expose an anonymous default. It can be used once.
+    if(used.has(undefined) || (!voice && (used.size || rankedVoices.length)))return false;
+    pilotSources.set(id,{voice});
+    return true;
+  }
 
   const ROLE_PROFILES = {
     pilot:    { rateClean: 1, rateReal: 1, pitch: 1, staticVol: 0.03, slot: 5 },
@@ -417,12 +436,22 @@ export function createRadioAudio() {
     const mySeq = speechSeq;
     selectSession();
     const prof = ROLE_PROFILES[role] || ROLE_PROFILES.ground;
+    const pilot=isTrafficCall(role,text) ? trafficPilot(spokenRadio(text,role),true,trafficSeed) : null;
+    const caller=pilot?.id;
+    const assigned=caller && pilotSources.get(caller);
+    const devicePilot=assigned && !assigned.recorded;
 
     // Each route can fall back once. Never bounce between two failed routes.
-    if (!muted && audioUrl!==false) {
-      const options={text,role,pilotVoice,controllerVoice,volume,speed,clean,realism,transmitter,onStart,onEnd,onNoVoice,recordingOnly};
+    if (!muted && audioUrl!==false && !devicePilot) {
+      const started=()=>{
+        if(caller)pilotSources.set(caller,{recorded:true});
+        onStart?.();
+      };
+      const options={text,role,pilotVoice,controllerVoice,trafficSlot:pilot?.slot,volume,speed,clean,realism,transmitter,onStart:started,onEnd,onNoVoice,recordingOnly};
       const fallback=()=>{
-        if(!recordingOnly)return speak({volume,speed,clean,text,role,realism,transmitter,audioUrl:false,onStart,onEnd,onNoVoice});
+        if(!recordingOnly && (!caller || (!assigned && reserveDevicePilot(caller)))){
+          return speak({volume,speed,clean,text,role,realism,transmitter,audioUrl:false,onStart,onEnd,onNoVoice});
+        }
         lastSpeechOk=false;
         onNoVoice?.("recording");
         onEnd?.();
@@ -433,7 +462,7 @@ export function createRadioAudio() {
 
     return new Promise((resolve) => {
       transmitting = true;
-      let started=false, done=false, startWatch;
+      let started=false, done=false, startWatch, digitTimer;
       // Device speech and Web Audio are independent. A queued utterance
       // may never start, so don't transmit static for it.
       const begin=()=>{
@@ -451,6 +480,7 @@ export function createRadioAudio() {
         if (mySeq === speechSeq) transmitting = false;
         if (activeTimer) { clearTimeout(activeTimer); activeTimer = null; }
         clearTimeout(startWatch);
+        clearTimeout(digitTimer);
         try { stopStaticBed(); if(started && !clean && volume)playSquelchTail(.15*volume); } catch (e) {}
         if (onEnd) onEnd();
         resolve({ spoken });
@@ -464,7 +494,7 @@ export function createRadioAudio() {
         finish(false);
       };
       // Resolve waiters even when the browser never fires onend after cancel().
-      cancelSpeech=()=>{done=true;clearTimeout(startWatch);resolve({spoken:false,cancelled:true})};
+      cancelSpeech=()=>{done=true;clearTimeout(startWatch);clearTimeout(digitTimer);resolve({spoken:false,cancelled:true})};
       if (!muted && !("speechSynthesis" in window))return unavailable("unsupported");
       if (muted) {
         const ms = Math.max(900, Math.min(4200, (text || "").length * 26));
@@ -473,11 +503,13 @@ export function createRadioAudio() {
       }
 
       // Device speech must use the same number groups as the recorded voice.
-      const chunks = chunkText(spokenRadio(text,role));
+      const station=role==="awos" || role==="atis";
+      const chunks=chunkText(spokenRadio(text,role)).flatMap(sentence=>
+        (station?sentence.split(digitBoundary):[sentence]).map((words,i)=>({words,pause:i>0})));
       let retriedDefault = false;
-      const v = pickVoice(role);
+      const v = devicePilot ? assigned.voice : pickVoice(role);
       const isNatural = v && (NATURAL_BONUS.test(v.name) || GOOGLE_BONUS.test(v.name));
-      const safetyMs = Math.max(4500, (text || "").length * 115 / speed);
+      const safetyMs = Math.max(4500, ((text || "").length * 115 + (station?chunks.length*450:0)) / speed);
       activeTimer = setTimeout(() => finish(started), safetyMs);
 
       // If no voice has started after 2.5 s, assume the browser blocked it (common on iOS).
@@ -487,19 +519,23 @@ export function createRadioAudio() {
         if (done || mySeq !== speechSeq) return;
         if (i >= chunks.length) return started ? finish(true) : unavailable("blocked");
         try {
-          const u = new SpeechSynthesisUtterance(chunks[i]);
+          const u = new SpeechSynthesisUtterance(chunks[i].words);
           if (useVoice && v) { u.voice = v; u.lang = v.lang || "en-US"; } else { u.lang = "en-US"; }
-          u.rate = speed * (realism === "real" ? prof.rateReal : prof.rateClean);
+          u.rate = speed * (realism === "real" && !station ? prof.rateReal : prof.rateClean);
           u.pitch = isNatural ? 1.0 + (prof.pitch - 1.0) * 0.35 : prof.pitch;
           u.volume = volume;
           u.onstart = begin;
-          u.onend = () => sayChunk(i + 1, useVoice);
+          u.onend = () => {
+            if(done || mySeq!==speechSeq)return;
+            if(chunks[i+1]?.pause)digitTimer=setTimeout(()=>sayChunk(i+1,useVoice),145/speed);
+            else sayChunk(i+1,useVoice);
+          };
           u.onerror = (ev) => {
             const err = ev && ev.error;
             if (done || mySeq!==speechSeq) return;
             if (err === "interrupted" || err === "canceled") return unavailable(err);
             // A chosen voice that isn't installed fails instantly on some Android phones: retry with the default voice.
-            if (!started && useVoice && v && !retriedDefault) { retriedDefault = true; sayChunk(i, false); return; }
+            if (!started && useVoice && v && !retriedDefault && !devicePilot) { retriedDefault = true; sayChunk(i, false); return; }
             unavailable(err || "error");
           };
           window.speechSynthesis.speak(u);
@@ -611,6 +647,10 @@ export function createRadioAudio() {
 
   return {
     unlock,
+    resetTrafficVoices(seed=0){
+      trafficSeed=seed;
+      pilotSources.clear();
+    },
     setMicActive,
     // A direct flight link can start on a weather frequency before a
     // gesture has unlocked audio, including in desktop Chrome.

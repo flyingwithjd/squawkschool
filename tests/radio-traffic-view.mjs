@@ -86,8 +86,64 @@ try {
     box.remove();
     return visible;
   }));
+  // Twin Star: the first pilot calls short final while we are holding at
+  // A4. Control how long the radio stays keyed, including during Replay.
+  await page.setViewportSize({width:1396,height:860});
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.route("**/radio/audio/**/*.mp3",r=>r.abort());
+  await page.addInitScript(()=>{
+    speechSynthesis.speak=u=>{
+      u.onstart?.();
+      if(!u.text.trim() || window.finishSpeech)u.onend?.();
+      else window.utterance=u;
+    };
+  });
+  await page.goto(new URL("?flight=radio-wait",page.url()).href);
+  await page.waitForSelector("#fs-canvas canvas");
+  const play=page.locator("#fs-listen-next").filter({hasText:"Play call"});
+  if(await play.isVisible())await play.click();
+  // Verify the rendered view as well as the speaker badge.
+  await page.evaluate(async()=>{
+    const {PerspectiveCamera}=await import("three");
+    const original=PerspectiveCamera.prototype.lookAt;
+    PerspectiveCamera.prototype.lookAt=function(...args){
+      original.apply(this,args);
+      window.cameraPosition=this.position;
+    };
+  });
+  const checkCaller=async()=>{
+    await page.waitForSelector("#fs-led.rx");
+    await page.waitForFunction(()=>{
+      const {scene,state,airport}=window.__rd;
+      const focus=scene.getSpeakerFocus(),t=focus?.traffic;
+      const {x,y,z}=airport.nodes.short_fin;
+      return state.nodeId==="hs_30" && t && t.id===state.lastAtc.trafficId &&
+        t.label===state.lastAtc.speaker && t.state.x===x && t.state.y===y && t.state.z===z &&
+        window.cameraPosition?.distanceTo(t.wrap.position)<25;
+    });
+    await page.waitForSelector("[data-look=left]",{state:"hidden"});
+    assert.match(await page.innerText("#fs-spk-pill"),/short final 30/i);
+  };
+  await checkCaller();
+  await page.evaluate(()=>{window.finishSpeech=true;window.utterance.onend()});
+  await page.waitForFunction(()=>{
+    const {scene,step,airport}=window.__rd;
+    const {x,z}=airport.nodes.hs_30;
+    const p=window.cameraPosition;
+    return step.kind==="transmit" && !scene.getSpeakerFocus() && Math.hypot(p.x-x,p.z-z)<20;
+  });
+  await page.waitForSelector("[data-look=left]");
+  await page.evaluate(()=>{window.finishSpeech=false});
+  await page.click("#fs-sayagain");
+  await checkCaller();
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.click("#fs-spk-pill");
+  await page.keyboard.press("r");
+  await checkCaller();
+  await page.click("[data-fkey=awos]");
+  await page.waitForFunction(()=>!window.__rd.scene.getSpeakerFocus());
   assert.deepEqual(errors,[]);
-  console.log("Radio traffic tags, camera inspection, skip, phone and map framing passed.");
+  console.log("Radio traffic tags, inspection, skip, phone, map, short final and replay camera passed.");
 }finally{
   await browser.close();
 }

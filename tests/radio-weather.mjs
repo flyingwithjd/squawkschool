@@ -61,7 +61,7 @@ for(const [id,station,crosswindBank=false,overrides={},operations=active[id]] of
       assert.ok(msg.text.startsWith(station+" information "+word+"."));
       assert.ok(msg.text.includes(operations),msg.text);
       assert.equal(msg.text.includes("LAHSO"),!!overrides.lahso);
-      assert.equal(voice.includes("wx3-tower-lahso"),!!overrides.lahso);
+      assert.equal(voice.includes("wx4-tower-lahso"),!!overrides.lahso);
       assert.ok(msg.text.endsWith("information "+word+"."));
     }else{
       assert.ok(msg.text.startsWith(station+" automated weather observation."));
@@ -72,11 +72,11 @@ for(const [id,station,crosswindBank=false,overrides={},operations=active[id]] of
 }
 for(const [runway,arrive,depart] of [[13,"Left","Right"],[22,"Right","Left"]]){
   const assignment="Landing runway "+runway+" "+arrive+", departing runway "+runway+" "+depart+".";
-  assert.deepEqual(voiceParts(assignment,"atis"),["wx3-tower-split"+runway]);
+  assert.deepEqual(voiceParts(assignment,"atis"),["wx4-tower-split"+runway]);
   for(const dir of [runway*10-10,runway*10,runway*10+10]){
     for(let speed=9;speed<=13;speed++){
       const group="Wind "+dir+" at "+speed+".";
-      assert.deepEqual(voiceParts(group,"atis"),["wx3-tower-wind"+dir+"-"+speed],group);
+      assert.deepEqual(voiceParts(group,"atis"),["wx4-tower-wind"+dir+"-"+speed],group);
     }
   }
 }
@@ -93,6 +93,38 @@ const browser=process.env.WEBKIT ? await webkit.launch() : await chromium.launch
   args:["--enable-unsafe-swiftshader"]
 });
 try{
+  const fallback=await browser.newPage();
+  await fallback.addInitScript(()=>{
+    localStorage.setItem("sqs.access","1");
+    window.utterances=[];
+    window.speechSynthesis.speak=u=>{
+      if(u.text.trim())window.utterances.push([u.text.toLowerCase(),performance.now()]);
+      u.onstart?.();
+      u.onend?.();
+    };
+  });
+  await fallback.goto(base);
+  const reports=await fallback.evaluate(async()=>{
+    const {createRadioAudio}=await import("./js/audio.js");
+    const player=createRadioAudio(), samples=[];
+    for(const role of ["awos","atis"]){
+      window.utterances=[];
+      await player.speak({role,text:"Wind 110 at 11. Altimeter 30.11.",audioUrl:false,clean:true});
+      samples.push(window.utterances);
+    }
+    window.utterances=[];
+    const call=player.speak({role:"awos",text:"Wind 110 at 11.",audioUrl:false,clean:true});
+    player.stop();
+    await call;
+    await new Promise(r=>setTimeout(r,220));
+    return {samples,interrupted:window.utterances};
+  });
+  for(const report of reports.samples){
+    assert.deepEqual(report.map(([text])=>text),["wind one","one","zero at one","one.","altimeter three","zero","one","one."]);
+    for(const i of [1,2,3,5,6,7])assert.ok(report[i][1]-report[i-1][1]>=120,JSON.stringify(report));
+  }
+  assert.equal(reports.interrupted.length,1,"no queued digits after cancellation");
+  await fallback.close();
   for(const [profile,id,station,airport,operations=active[airport]] of [
       ["iPhone 14","radio-taxi","atis","KSQM"],["iPad (gen 7)","radio-ramp","awos","KSQA"],
       [null,"sqr-cold-dep","atis","KSQR"],[null,"international-arrival","atis","KSQI"],

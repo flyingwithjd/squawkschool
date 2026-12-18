@@ -30,8 +30,8 @@ export function transmissions({byAirport=false}={}) {
   let airportId;
   const cs=buildCallsign("N172SP","Skyhawk");
   const lines=new Map();
-  function add(role,text){
-    if(byAirport) lines.set(airportId+"\n"+role+"\n"+text,{text,role,airportId});
+  function add(role,text,drill=false){
+    if(byAirport) lines.set(airportId+"\n"+role+"\n"+text,{text,role,airportId,drill});
     else lines.set(role+"\n"+text,{text,role});
   }
   function broadcast(msg){
@@ -111,7 +111,7 @@ export function transmissions({byAirport=false}={}) {
     for(const q of [...questions,...identificationRound(cs)]){
       airportId=q.towerId;
       const traffic=q.group===1 || q.group===6 || /^[^,]+ traffic,/i.test(q.text);
-      add(traffic?"traffic1":"tower",q.text);
+      add(traffic?"traffic1":"tower",q.text,true);
     }
     airportId=undefined;
     add("pilot","Twin Star traffic, "+cs.fullTts+", right downwind runway three zero, Twin Star.");

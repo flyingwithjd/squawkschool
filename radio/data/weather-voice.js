@@ -1,13 +1,13 @@
-import {DIGITS_TTS,spellString} from "../js/callsign.js?v=e6f73fa591";
+import {DIGITS_TTS,spellString} from "../js/callsign.js?v=2b41476d7f";
 
 // Each receiver plays one consistent station voice. Record whole observations
-// with their labels so digits share natural timing. Small pieces are retained
+// with their labels and a quiet interval between digits. Small pieces are retained
 // for unusual winds, alternate times and exercise runway overrides.
 const digits=n=>spellString(String(n),{tts:true});
 function inventory(atis){
   const bank={};
   function add(key,words) {
-    bank[words]=(atis?"wx3-tower-":"wx2-field-")+key;
+    bank[words]=(atis?"wx4-tower-":"wx4-field-")+key;
   }
   DIGITS_TTS.forEach((word,i)=>add(String(i),word));
   for(const word of ["zulu","wind","at","temperature","altimeter"])add(word,word);

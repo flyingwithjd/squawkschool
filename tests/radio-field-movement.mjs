@@ -100,6 +100,12 @@ function check(meta,flight,airport) {
       const spacing=path.includes("extend_30") && positions.get(move.id)==="final_3mi";
       assert.equal(!!move.spacing,spacing,label+" mistimed straight-in");
       if(spacing)assert.deepEqual(move.path.slice(0,4),["final_30_2mi","final_30","short_fin","rwy_30_td"]);
+      if(path.includes("extend_30") && move.path.includes("rwy_30_td")){
+        // Only the runway-occupied exercise should brake to a stop at midfield.
+        const occupied=flight.steps.some(s=>s.id==="occupied-1");
+        if(occupied)assert.equal(move.path.at(-1),"rwy_30_mid",label);
+        else assert.ok(/^clear_/.test(move.path.at(-1)),label+" split touchdown from the exit");
+      }
       move.path.forEach(node);
       assert.notEqual(positions.get(move.id),move.path.at(-1),label+" static traffic");
       if(move.removeOnDone)positions.delete(move.id);

@@ -8,13 +8,20 @@ import {phrases} from "../radio/data/phrases.js";
 import {questions} from "../radio/js/drills.js";
 import {existsSync,readFileSync} from "node:fs";
 import {recordings} from "../radio/data/recordings.js";
-import {recordedLine,prepareBank} from "../radio/js/recordings.js";
+import {isTrafficCall,recordedLine,prepareBank} from "../radio/js/recordings.js";
 function expected(text,name,role){
   const bank=JSON.parse(readFileSync(new URL("../radio/audio/"+recordings[name]+".json",import.meta.url)));
   return recordedLine(prepareBank(name,bank),text,role);
 }
 const base=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/";
-for(const q of questions) assert.ok(clipsByText[q.text],q.text);
+for(const {text} of questions) {
+  // CTAF drills use the same full pilot transmissions as flight traffic.
+  if(isTrafficCall("traffic1",text)){
+    const line=expected(text,"traffic1","traffic1");
+    assert.equal(line?.length,1,text);
+    assert.ok(existsSync(new URL("../radio/audio/"+line[0]+".mp3",import.meta.url)),text);
+  }else assert.ok(clipsByText[text],text);
+}
 for(const id of Object.values(clipsByText))assert.ok(existsSync(new URL("../radio/audio/"+id+".mp3",import.meta.url)),id);
 try {
   const p=await b.newPage({viewport:{width:390,height:844}});
@@ -108,8 +115,19 @@ try {
   await p.waitForSelector("#launch");
   assert.equal(await p.evaluate(()=>window.spoken.length),0);
   await p.route("**/*.mp3",r=>r.abort());
+  // Resuming this same call uses the original recording even offline.
+  const beforeResume=await p.evaluate(()=>window.started);
   await p.click("#launch");
-  await p.waitForFunction(()=>window.spoken.length>0);
+  await p.waitForFunction(n=>window.started>n,beforeResume);
+  assert.deepEqual(await p.evaluate(()=>window.spoken),[]);
+  // A new session starting offline can still use a device voice on first contact.
+  const missing=await p.evaluate(async()=>{
+    const {createRadioAudio}=await import("./js/audio.js");
+    const audio=createRadioAudio();
+    audio.unlock();
+    return audio.speak({role:"traffic2",text:"Twin Star traffic, Bonanza four four Bravo, final Runway three zero, Twin Star."});
+  });
+  assert.equal(missing.spoken,true);
   assert.match(await p.evaluate(()=>window.spoken.at(-1)),/bonanza/i);
   // Real Tower traffic and Replay must use the exact same assigned voice,
   // even when the pilot's selected voice is also in the controller pool.
@@ -135,6 +153,31 @@ try {
   await p.waitForFunction(()=>window.started===2);
   assert.deepEqual(clips.sort(),first);
   assert.deepEqual(await p.evaluate(()=>window.spoken),[]);
+  // One caller, two different lines, then the other approved voice on
+  // another flight. A fresh audio session can restore the original cast.
+  await p.goto(base);
+  clips.length=0;
+  const calls=["right downwind","short final"].map(leg=>
+    "Twin Star traffic, Skyhawk five zero niner kilo, "+leg+" Runway three zero, Twin Star.");
+  await p.evaluate(async calls=>{
+    const {createRadioAudio}=await import("./js/audio.js");
+    for(const seed of [256,0,256]){
+      const audio=createRadioAudio();
+      audio.unlock();
+      audio.resetTrafficVoices(seed);
+      for(const text of calls){
+        let started;
+        const first=new Promise(resolve=>started=resolve);
+        const playing=audio.speak({role:"traffic3",text,recordingOnly:true,onStart:()=>started(true)});
+        if(!await Promise.race([first,playing.then(()=>false)]))throw Error("No traffic audio for "+text);
+        audio.stop();
+        await playing;
+      }
+    }
+  },calls);
+  assert.deepEqual(clips.map(url=>url.split("/audio/").at(-1)),
+    ["traffic3-v2","traffic3","traffic3-v2"].flatMap(bank=>
+      calls.map(text=>expected(text,bank,"traffic3")[0]+".mp3")));
   assert.deepEqual(errors,[]);
   console.log("Natural preview, playback, cancellation and fallback passed");
 } finally {await b.close()}

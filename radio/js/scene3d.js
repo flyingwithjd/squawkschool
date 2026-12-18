@@ -1,13 +1,13 @@
-import {addRunwaySystems} from './runway-systems.js?v=e6f73fa591';
-import {pairTrafficLeg,pathTools} from "./motion.js?v=e6f73fa591";
-import {pavement} from "./pavement.js?v=e6f73fa591";
-import {addHorizon,horizonFor} from "./horizon.js?v=e6f73fa591";
-import {populateValley} from "./valley.js?v=e6f73fa591";
+import {addRunwaySystems} from './runway-systems.js?v=2b41476d7f';
+import {pairTrafficLeg,pathTools} from "./motion.js?v=2b41476d7f";
+import {pavement} from "./pavement.js?v=2b41476d7f";
+import {addHorizon,horizonFor} from "./horizon.js?v=2b41476d7f";
+import {populateValley} from "./valley.js?v=2b41476d7f";
 // One follow camera tracks the student and nearby radio traffic.
 import * as THREE from "three";
-import {trafficModel} from "../data/traffic.js?v=e6f73fa591";
-import {trafficLocation} from "./diagram.js?v=e6f73fa591";
-import { buildAircraftModel } from "./aircraft-models.js?v=e6f73fa591";
+import {trafficModel} from "../data/traffic.js?v=2b41476d7f";
+import {trafficLocation} from "./diagram.js?v=2b41476d7f";
+import { buildAircraftModel } from "./aircraft-models.js?v=2b41476d7f";
 
 const BG = 0x0a0b0e;
 // Dusk palette (Squawk School Dark Ink). Fog colour = the horizon haze so the ground, the
@@ -846,6 +846,13 @@ export function createAirportScene(container, airport, weather = null) {
 
   const projected=new THREE.Vector3();
   const trafficPoints=Object.values(airport.nodes);
+  // Restored flights can have coordinates rather than a node ID. Never
+  // give moving traffic a reporting point it has already left.
+  function trafficPoint(tr) {
+    if(tr.anim || tr.state.moving)return null;
+    const {x,y,z}=tr.state;
+    return trafficPoints.find(n=>n.x===x && n.z===z && (n.y||0)===y);
+  }
   let viewportWidth=0,viewportHeight=0;
   function positionTrafficTags() {
     let previous=null;
@@ -857,14 +864,11 @@ export function createAirportScene(container, airport, weather = null) {
       if(button.hidden!==hidden)button.hidden=hidden;
       if(hidden)continue;
 
-      // Only label a reporting point while the aircraft is actually there.
-      // This also handles a saved flight restored from world coordinates.
       const stop=tr.anim || tr.state.moving ? null : tr.state;
       const x=stop?.x,y=stop?.y,z=stop?.z;
       if(tr.tag.x!==x || tr.tag.y!==y || tr.tag.z!==z || tr.tag.inspecting!==inspecting){
         Object.assign(tr.tag,{x,y,z,inspecting});
-        const point=x!=null && trafficPoints.find(n=>n.x===x && n.z===z && (n.y||0)===y);
-        const where=trafficLocation(point);
+        const where=trafficLocation(trafficPoint(tr));
         detail.textContent=inspecting?"Back to my plane":where || "View traffic";
         button.title=inspecting?"Return to my aircraft":`View ${tr.label}${where?" · "+where:""}`;
         button.setAttribute("aria-label",button.title);
@@ -1046,7 +1050,7 @@ export function createAirportScene(container, airport, weather = null) {
         continue;
       }
 
-      if ((preview || onDone) && activeAnim && !state.onGround) pairTrafficLeg(activeAnim,leg);
+      if ((preview || onDone) && activeAnim) pairTrafficLeg(activeAnim,leg);
 
       remaining++;
       tr.anim = {
@@ -1144,7 +1148,7 @@ export function createAirportScene(container, airport, weather = null) {
 
   function focusSpeaker(info) {
     if(runwayLook)clearSpeakerFocus();
-    if (!info || (reduceMotion.matches && !info.inspect)) {
+    if (!info) {
       clearSpeakerFocus();
       return null;
     }
@@ -1156,14 +1160,26 @@ export function createAirportScene(container, airport, weather = null) {
 
     const matchedTraffic = aiTraffic.find((t) => t.visible && matchesTrafficSpeaker(t, info))
       || (!info.trafficId && role && aiTraffic.find(t=>t.visible && t.role?.toLowerCase()===role));
+    // Reduced motion still shows the calling pilot. startCameraDolly cuts
+    // directly between views in that mode, without flying across the field.
+    if (reduceMotion.matches && !info.inspect && (!matchedTraffic || info.watchTraffic)) {
+      clearSpeakerFocus();
+      return null;
+    }
     if (matchedTraffic) {
       matchedTraffic.radioWaves.group.visible = !info.watchTraffic;
       const sameTarget = speakerFocus && speakerFocus.type === "traffic" && speakerFocus.traffic === matchedTraffic;
+      const point=trafficPoint(matchedTraffic);
       speakerFocus = {
         type: "traffic",
         traffic: matchedTraffic,
+        location: trafficLocation(point),
+        onFinal: /final|straight-in/i.test(point?.area),
         inspect: !!info.inspect,
         watchTraffic: !!info.watchTraffic,
+        // Keep the exit in frame if the pilot calls clear as the wheels
+        // stop. Switching to the radio close-up here can reverse the view.
+        wide: !!info.watchTraffic || !!(sameTarget && speakerFocus.wide && matchedTraffic.state.onGround),
         label: matchedTraffic.label || info.speaker,
       };
       if (!sameTarget) {
@@ -1400,7 +1416,7 @@ export function createAirportScene(container, airport, weather = null) {
     anim.curve.getTangentAt(anim.distance(uRaw+305/anim.dur),tmpTanAhead);
 
     const moved = Math.hypot(tmpPos.x - st.x, tmpPos.z - st.z);
-    if (st.wheelDist != null) st.wheelDist += moved * 2.4;
+    if (st.wheelDist != null && tmpPos.y<.08) st.wheelDist += moved * 2.4;
 
     const tanHdg = vecToHdg(tmpTan.x, tmpTan.z, st.hdg);
     const aheadHdg = vecToHdg(tmpTanAhead.x, tmpTanAhead.z, tanHdg);
@@ -1413,8 +1429,11 @@ export function createAirportScene(container, airport, weather = null) {
     const blend=ground?0:smootherstep((uRaw-.80)/.2)*(1-smootherstep((Math.abs(angleDiffDeg(tanHdg,end))-12)/18));
     const desired=lerpAngleDeg(tanHdg,end,blend);
     const hdgDiff=angleDiffDeg(st.hdg,desired);
-    const rate=(ground?54:68)*dt;
-    st.hdg=(st.hdg+clamp(hdgDiff*(1-Math.exp(-13*dt)),-rate,rate)+360)%360;
+    // Turn the nose on the same clock as the path, including when two
+    // flights share a shorter animation or the device misses a frame.
+    const turnDt=dt*Math.max(1,anim.plannedDur/anim.dur);
+    const rate=(ground?54:68)*turnDt;
+    st.hdg=(st.hdg+clamp(hdgDiff*(1-Math.exp(-13*turnDt)),-rate,rate)+360)%360;
     if(st.steer!=null)st.steer+=(clamp(-turnDelta*.012,-.28,.28)-st.steer)*(1-Math.exp(-6*dt));
     st.onGround=ground;
 
@@ -1477,7 +1496,7 @@ export function createAirportScene(container, airport, weather = null) {
     lastFrameT = now - clamp(now-lastFrameT-interval,0,interval*.45);
     if (typeof window !== "undefined") window.__rdFrames = (window.__rdFrames || 0) + 1;
 
-    const dt = clamp((now-lastT)/1000,0,.065);
+    const dt = clamp((now-lastT)/1000,0,.25);
     lastT = now;
     const tSec = now / 1000;
 
@@ -1612,12 +1631,14 @@ export function createAirportScene(container, airport, weather = null) {
         // Show the twin's engines and the Cirrus canopy from ahead, the
         // Vision Jet's engine and the other aircraft from the rear quarter.
         const framing=model.span/8.7;
-        const wide=speakerFocus.watchTraffic;
-        const angle=wide?46:kind==="da42"?149:kind==="sr22"?127:53;
+        const wide=speakerFocus.wide;
+        // For a final call, frame both the aircraft and its landing runway.
+        const finalCall=!wide && speakerFocus.onFinal;
+        const angle=wide?46:finalCall?Math.min(22,14*camera.aspect):kind==="da42"?149:kind==="sr22"?127:53;
         const axis=hdgToVec(ts.hdg-angle);
-        const radius=framing*(wide?1.85:1)*(transport?Math.max(17,16/camera.aspect):Math.max(13.3,13/camera.aspect));
+        const radius=framing*(wide?1.85:finalCall?1.35:1)*(transport?Math.max(17,16/camera.aspect):Math.max(13.3,13/camera.aspect));
         targetCamPos.set(ts.x-axis.x*radius,ts.y+1.1*framing+radius*(wide ? .39 : .29),ts.z-axis.z*radius);
-        targetCamLook.set(ts.x,ts.y+1.1*framing,ts.z).addScaledVector(hdgToVec(ts.hdg),radius*(wide ? .12 : .018));
+        targetCamLook.set(ts.x,ts.y+1.1*framing,ts.z).addScaledVector(hdgToVec(ts.hdg),radius*(wide ? .12 : finalCall ? .28 : .018));
       }
     } else {
       const dir=hdgToVec(state.hdg);
@@ -1803,7 +1824,7 @@ export function createAirportScene(container, airport, weather = null) {
       const st=id?tr?.state:state;
       if(!st)return;
       if(!id&&runwayLook)clearSpeakerFocus();
-      if(st.wheelDist!=null)st.wheelDist+=Math.hypot(st.x-pose.x,st.z-pose.z)*2.4;
+      if(st.wheelDist!=null && pose.onGround)st.wheelDist+=Math.hypot(st.x-pose.x,st.z-pose.z)*2.4;
       if(pose.onGround || pose.pitch>0)st.departing=true;
       else if(pose.pitch<0)st.departing=false;
       Object.assign(st,pose);

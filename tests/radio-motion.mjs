@@ -117,11 +117,15 @@ for(const id of ["KSQA","KSQT"])for(const exit of [
   assert.equal(own.dur,traffic.dur);
   const normalLength=Math.hypot(nodes.dw_30_ext.x-nodes.dw_30.x,nodes.dw_30_ext.z-nodes.dw_30.z);
   assert.ok(Math.abs(own.len-normalLength-90)<.01);
-  let previous=0,landed=0;
+  let previous=0,shortFinal=0,landed=0,previousArrival=0;
   for(let i=1;i<=100;i++){
     const d=own.distance(i/100)*own.len;
     assert.ok(d>previous);
-    const arrival=traffic.curve.getPointAt(traffic.distance(i/100));
+    const along=traffic.distance(i/100);
+    const arrival=traffic.curve.getPointAt(along);
+    assert.ok(along>previousArrival,id+" stopped during the arrival");
+    previousArrival=along;
+    if(!shortFinal && arrival.y<=nodes.short_fin.y)shortFinal=own.dur*i/100;
     if(previous<normalLength && d>=normalLength){
       assert.ok(arrival.y>=nodes.short_fin.y,id+" visitor already past short final at normal base");
     }
@@ -129,7 +133,16 @@ for(const id of ["KSQA","KSQT"])for(const exit of [
     if(i===100)assert.ok(arrival.distanceTo(nodes[exit.at(-1)])<.01);
     previous=d;
   }
-  assert.ok(landed>9000 && own.dur-landed>1400,id+" rushed final or rollout");
+  assert.ok(shortFinal<5000 && own.dur<12500,id+" slow straight-in");
+  assert.ok(landed-shortFinal>1600 && own.dur-landed>=3000,id+" rushed flare or rollout");
+  if(exit.at(-1)!=="rwy_30_mid"){
+    // A 90-degree turn must leave time for the nose to follow the curve.
+    const heading=t=>traffic.curve.getTangentAt(traffic.distance(t));
+    for(let i=0;i<=95;i++){
+      const turn=heading(i/100).angleTo(heading((i+5)/100))*180/Math.PI;
+      assert.ok(turn/(own.dur*.05/1000)<55,id+" skidded around the exit");
+    }
+  }
 }
 for(const id of ["KSQR","KSQI"]){
   const {center,nodes}=createAirport(id);
@@ -204,8 +217,9 @@ for(let n=1;n<=36;n++){
       // Count time in the central 40 units of the student's field of view.
       if(Math.abs((p.x-h.x)*Math.cos(rad)+(p.z-h.z)*Math.sin(rad))<20)visible+=20;
     }
-    assert.ok(firstGround>4000 && dur-firstGround>6000,route+" rushed landing");
-    assert.ok(visible>=1200,route+" crossed in "+visible+" ms");
+    assert.ok(firstGround>2300 && dur-firstGround>6000,route+" rushed landing");
+    assert.ok(dur<(airport===field?10500:17000),route+" slow approach and taxi");
+    assert.ok(visible>=600,route+" crossed in "+visible+" ms");
     assert.ok(curve.getPointAt(distance(1)).distanceTo(targets.at(-1))<.01);
   }
 }

@@ -31,10 +31,15 @@ if args.kokoro:
     session = ort.InferenceSession(str(args.kokoro / "model.onnx"), sess_options=settings,
                                    providers=["CPUExecutionProvider"])
     model = Kokoro.from_session(session, str(args.kokoro / "voices.bin"))
-    presets = {"pilot":"af_heart", "atis":"am_liam", "awos":"am_michael"}
+    if args.voice in ("atis", "awos"):
+        from radio_weather import WeatherReader
+        station = WeatherReader(model, args.voice)
+    presets = {"pilot":"af_heart"}
     def render(job):
+        if job["role"] in ("atis", "awos"):
+            return station.render(job["text"])
         voice = presets.get(job["voice"],job["voice"])
-        speed = {"atis":1.04, "awos":.89}.get(job["role"],1.07)
+        speed = 1.07
         return model.create(job["text"],voice=voice,speed=speed,lang="en-us")
 else:
     import torch
@@ -56,7 +61,8 @@ for i, job in enumerate(jobs):
     span = np.flatnonzero(np.abs(y) > .005)
     if not span.size or not np.isfinite(y).all():
         raise ValueError(job)
-    y = y[max(0,span[0]-650):span[-1]+1450]
+    if job["role"] not in ("atis","awos"):
+        y = y[max(0,span[0]-650):span[-1]+1450]
     y *= .86 / np.max(np.abs(y))
     tmp = dest.with_suffix(f'.{os.getpid()}.tmp.mp3')
     tempo = 1.0 if args.kokoro else 1.14 if args.voice == "marius" else 1.09

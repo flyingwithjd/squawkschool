@@ -120,7 +120,7 @@ assert.equal(spokenRadio("Fly heading 30, maintain 12000. Squawk 1200. Contact A
 assert.equal(spokenRadio("0100Z. Wind 0 1 0 at 12. Altimeter 29.92.","atis"),
   "zero one zero zero Zulu. Wind zero one zero at one two. Altimeter two niner niner two.");
 assert.deepEqual(voiceParts("0100Z. Wind 010 at 12. Altimeter 29.92.","awos"),
-  ["0","1","0","0","zulu","wind","0","1","0","at","1","2","pressure2992"].map(part=>"wx2-field-"+part));
+  ["0","1","0","0","zulu","wind","0","1","0","at","1","2","pressure2992"].map(part=>"wx4-field-"+part));
 assert.equal(spokenPilotCall("Runway 28R, cleared to land, Skyhawk 28R",buildCallsign("N28R")),
   "Runway two eight right, cleared to land, Skyhawk Two Eight Romeo");
 assert.equal(spokenPilotCall("Hold short of RWY 22C, Skyhawk 22C",buildCallsign("N22C")),

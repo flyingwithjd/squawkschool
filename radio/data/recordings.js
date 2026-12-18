@@ -4,8 +4,8 @@ export const recordings = {
   "am_eric": "takes/am_eric-3fe48ac614b204",
   "am_onyx": "takes/am_onyx-896c83ee534a58",
   "approach": "takes/approach-1d3840c65a48d8",
-  "atis": "takes/atis-4dcabba7d1eeb7",
-  "awos": "takes/awos-e2e0eada952c2e",
+  "atis": "takes/atis-beb52ec16618f5",
+  "awos": "takes/awos-76e69eeed84bf5",
   "departure": "takes/departure-9f72474ef1bc93",
   "ground": "takes/ground-141deb023dad2a",
   "ground-ksqi": "takes/ground-ksqi-14f0f8de071419",
@@ -14,7 +14,10 @@ export const recordings = {
   "tower-ksqi": "takes/tower-ksqi-cf7e8b5cc0f945",
   "tower-ksqm": "takes/tower-ksqm-2439b9b7fbe2c4",
   "tower-ksqr": "takes/tower-ksqr-228dfc6fcf6e03",
-  "traffic1": "takes/traffic1-de67e2eba0f5e0",
-  "traffic2": "takes/traffic2-8f06982562f1bc",
-  "traffic3": "takes/traffic3-6c5348fd363160"
+  "traffic1": "takes/traffic1-bf4bc81b4da7d3",
+  "traffic1-v2": "takes/traffic1-v2-c7108e4b135ffa",
+  "traffic2": "takes/traffic2-1a3a87e948aa98",
+  "traffic2-v2": "takes/traffic2-v2-f668793fdb384d",
+  "traffic3": "takes/traffic3-6b5f04f3e105c4",
+  "traffic3-v2": "takes/traffic3-v2-1dd42a62a1ce7e"
 };

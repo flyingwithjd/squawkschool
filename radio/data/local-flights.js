@@ -1,8 +1,8 @@
-import {controllerScript} from "./controller-calls.js?v=e6f73fa591";
+import {controllerScript} from "./controller-calls.js?v=2b41476d7f";
 // Runway 30 and right traffic are the reference frame for CTAF calls.
 // runwayPlan mirrors the pattern at Butler County and rotates the spoken
 // runway, radio messages and grading criteria together for all four fields.
-import {bonanza,cherokee,trafficAt} from "./traffic.js?v=e6f73fa591";
+import {bonanza,cherokee,trafficAt} from "./traffic.js?v=2b41476d7f";
 
 const keyword=(label,...any)=>({label,any,critical:true});
 const runway={runway:"28R",runwayCritical:true};
@@ -132,8 +132,13 @@ function liberty(cs) {
     "Tower is sequencing an arrival ahead. Keep extending and ask if you need clarification.");
   extend.waitForTraffic=true;
   extend.trafficCue="Watch the other airplane land and clear. Keep extending until Tower calls your base.";
-  extend.choices[0].trafficMoves=[{id:"visitor",path:["final_28r","short_fin","rwy_28r_td","rwy_28r_md","rwy_28r_ex","clear_f","twy_b_f","twy_b_w","ramp_edge","ramp"],durationMs:7500}];
+  extend.choices[0].trafficMoves=[{id:"visitor",path:["final_28r","short_fin","rwy_28r_td","rwy_28r_md","rwy_28r_ex","clear_f"],durationMs:7500}];
   extend.arrivalAtc=reply("turn right base now, Runway 28 Right, cleared to land.");
+  // Once Foxtrot is clear the next pilot can turn base. The previous
+  // arrival continues to parking during our approach.
+  const exit=move("exit","The arrival has cleared. Finish the full stop and exit on Foxtrot.",
+    "Land and clear on Foxtrot",["wide_base","final_2mi","final_28r","short_fin","rwy_28r_td","rwy_28r_md","rwy_28r_ex","clear_f"]);
+  exit.choices[0].trafficMoves=[{id:"visitor",path:["twy_b_f","twy_b_w","ramp_edge","ramp"],durationMs:4500}];
   return {startNode:"hs_28r",startFreq:"118.1",initialTraffic:[],steps:[
     call("request","You’re ready at Mike. Call Liberty Tower for one lap in right closed traffic.",
       "holding short Runway 28 Right at Mike, ready for departure, request right closed traffic",
@@ -160,8 +165,7 @@ function liberty(cs) {
     call("land","Acknowledge the turn and read back the landing clearance.",
       "turning right base, Runway 28 Right, cleared to land",
       {...runway,keywords:[keyword("Right base","right base"),keyword("Landing clearance","cleared to land")]}),
-    move("exit","The arrival has cleared. Finish the full stop and exit on Foxtrot.",
-      "Land and clear on Foxtrot",["wide_base","final_2mi","final_28r","short_fin","rwy_28r_td","rwy_28r_md","rwy_28r_ex","clear_f"])
+    exit
   ]};
 }
 

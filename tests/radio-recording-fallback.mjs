@@ -75,6 +75,26 @@ try{
   requested.length=0;
   await assert.rejects(prepareTransmission(context,{...alfa,text:"A completely unscripted student reply."},abort.signal),/No available recording/);
   assert.deepEqual(requested,[]);
+  // The original traffic bank used the same voice for multiple airplanes.
+  // A transient error should retry the assigned pilot, never play a stand-in.
+  const visitor={role:"traffic1",text:"Twin Star traffic, Bonanza four four Bravo, three miles straight in runway three zero, Twin Star."};
+  failIndex=true;
+  await assert.rejects(prepareTransmission(context,visitor,abort.signal),/index unavailable/);
+  assert.equal(requested.length,2);
+  assert.match(requested[0],/^takes\/traffic1-.*\.json$/);
+  assert.equal(requested[0],requested[1]);
+  requested.length=0;
+  failIndex=false;
+  failAudio=true;
+  await assert.rejects(prepareTransmission(context,visitor,abort.signal),/clip unavailable/);
+  assert.equal(requested.length,3);
+  const [,take,retryTake]=requested.splice(0);
+  assert.equal(take,retryTake);
+  failAudio=false;
+  await prepareTransmission(context,visitor,abort.signal);
+  assert.deepEqual(requested.splice(0),[take]);
+  await prepareTransmission(context,{role:"traffic1",text:"You have announced inbound twice. The frequency is quiet."},abort.signal);
+  assert.equal(requested.length,1);
   console.log("Whole calls, index caching, recording and index failures, and device handoff passed");
 }finally{
   globalThis.fetch=nativeFetch;

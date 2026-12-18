@@ -1,8 +1,9 @@
 // Build this offline. Only finished MP3s and an exact text index reach the browser.
 import {createHash} from "node:crypto";
-import {recordingKey as keyOf} from "../radio/js/recordings.js";
+import {recordingKey as keyOf,trafficBank} from "../radio/js/recordings.js";
 import {internationalGround} from "../radio/js/controller-voices.js";
 import {transmissions} from "./radio-transmissions.mjs";
+import {checkCast,trafficPilot,pilotVoicesByModel} from "../radio/js/traffic-voices.js";
 import {weatherCalls} from "./radio-weather-calls.mjs";
 import {buildCallsign,RANDOM_TAILS,DIGITS_TTS,PHONETIC,AIRCRAFT_TYPES} from "../radio/js/callsign.js";
 import {spokenRadio,voiceParts} from "../radio/js/voice-pack.js";
@@ -14,6 +15,8 @@ const ids=new Map(), keys=new Set();
 const sample=buildCallsign();
 const own=new RegExp("\\b(?:"+sample.fullTts+"|"+sample.abbrevTts+")\\b","i");
 const retakes=new Map([
+  ["twin star traffic yellow cub six miles east at four thousand five hundred inbound right downwind runway three zero twin star",28],
+  ["twin star traffic yellow cub going around runway three zero twin star",21],
   ["twin star traffic bonanza four four bravo three miles straight in runway three zero twin star",21],
   ["twin star traffic bonanza four four bravo clear of runway three zero on alfa three thanks for the spacing twin star",21],
   ["twin star traffic bonanza eight eight bravo clear of runway three zero on alfa two twin star",14],
@@ -34,7 +37,8 @@ function record(voice,role,words){
   const text=words.trim().replace(/^[,. ]+/,"").replace(/\b(fbo|ifr|vfr|atc)\b/ig,m=>m.toUpperCase().split("").join(" ")).replace(/\balfa\b/ig,"Alpha");
   if(!text || /[0-9]/.test(text))throw Error("Unexpanded digits in "+text);
   const seed=retakes.get(key)??7;
-  const hash=createHash("sha256").update(["radio-1",voice,role,text,seed].join("|")).digest("hex").slice(0,14);
+  const recipe=(role==="awos" || role==="atis")?"weather-2":"radio-1";
+  const hash=createHash("sha256").update([recipe,voice,role,text,seed].join("|")).digest("hex").slice(0,14);
   const id=(voice==="marius"?"mt":"rt")+hash;
   if(ids.has(id))throw Error("ID collision");
   keys.add(voice+"|"+key);
@@ -92,41 +96,24 @@ for(const voice of ["pilot","af_bella","am_onyx","am_eric"]){
 }
 for(const {role,text} of weatherCalls()) {
   const words=spokenRadio(text,role);
-  if(voiceParts(words,role)?.length!==1)record(role,role,words);
+  record(role,role,words);
 }
-// Match the caller after the airport name. The same aircraft can use
-// different playback roles in drills, background chatter and full flights.
-const trafficVoices=[
-  ["cherokee four one two mike","Hannah"],
-  ["skyhawk five zero niner kilo","Allen"],
-  ["bonanza eight eight bravo","Roscoe"],
-  ["cirrus six two sierra","af_jessica"],
-  ["twin star three six delta","af_aoede"],
-  ["pitts five three papa","Jeremy_Q"],
-  ["vision jet eight two victor","Glenn"],
-  ["yellow cub","Hillbilly_Jim"],
-  ["mooney seven seven x-ray","MrHat"],
-  ["bonanza four four bravo","Sir_TJ"],
-  ["skyhawk five one two kilo","Lara"],
-  // Additional aircraft in the listening drills, including two calls
-  // that identify the airplane only by type.
-  ["cherokee six zero eight lima","LC"],
-  ["cherokee three alfa","Lara"],
-  ["skyhawk five two delta","MrHat"],
-  ["skyhawk four tango","LC"],
-  ["cherokee turning","Hannah"],
-  ["bonanza five miles","Roscoe"]
-];
-for(const {role,text} of lines){
+// A voice may be reused only by its own aircraft type. The two Bonanza
+// registrations are substitutes and cannot occur together in one flight.
+checkCast(Object.entries(pilotVoicesByModel).flatMap(([id,pool])=>pool.map(voice=>({id,voice}))));
+const drillPilots=[];
+for(const {role,text,drill} of lines){
   if(!role.startsWith("traffic"))continue;
   const words=spokenRadio(text,role);
-  const call=words.match(/^[^,]+ traffic,\s*(.+)/i)?.[1];
-  // Narrated questions also use the traffic volume control.
-  if(!call && voiceParts(text,role)?.length===1)continue;
-  const caller=call && keyOf(call);
-  const voice=trafficVoices.find(([id])=>caller?.startsWith(id+" "))?.[1];
-  if(!voice)throw Error("Unassigned traffic pilot: "+text);
+  const pilot=trafficPilot(words,drill);
+  if(!pilot && drill && !/^[^,]+ traffic,/i.test(words) && voiceParts(text,role)?.length===1)continue;
+  if(!pilot)throw Error("Unassigned traffic pilot: "+text);
+  if(drill)drillPilots.push(pilot);
   // Keep the two adjacent S sounds distinct without changing the lookup key.
-  record(voice,role,words.replace(/\bCirrus six\b/i,"Cirrus, six"));
+  for(const [slot,voice] of pilot.voices.entries()){
+    record(voice,trafficBank(role,slot),words.replace(/\bCirrus six\b/i,"Cirrus, six"));
+  }
 }
+checkCast(drillPilots);
+
 console.log(JSON.stringify([...ids.values()]));

@@ -31,6 +31,9 @@ try {
       id:"sqf-inbound",airportId:"KSQT",stepId:"ctaf-fly-base",nodeId:"dw_30_ext",activeFreq:"122.8",
       traffic:[{id:"tr-cherokee",nodeId:"runup",label:"Cherokee 412M",model:"pa28",role:"traffic1"}]
     });
+    if(test==="turnoff")Object.assign(resume,{
+      id:"twin-departure-gap",airportId:"KSQT",stepId:"wait",nodeId:"hs_30",activeFreq:"122.8",traffic:[]
+    });
     localStorage.setItem("sqs.radio.v1",JSON.stringify({
       tail:"N576Y",mode:["ground","mic"].includes(test)?"learn":"practice",
       light:test==="map",level:"hard",
@@ -242,6 +245,33 @@ try {
     await p.click("#fs-skip-audio");
     await p.waitForFunction(()=>__rd.step.id==="readback-cross28r");
   }
+  // Follow the same aircraft through rollout, the turn off the runway
+  // and its immediate call clear. No cut back to the hold line in between.
+  await open("turnoff");
+  await moving();
+  assert.equal(await step(),"wait");
+  await p.evaluate(()=>{
+    const {scene}=window.__rd;
+    window.landingPilot=scene.getSpeakerFocus().traffic;
+  });
+  await jump(4200);
+  assert.ok(await p.evaluate(()=>{
+    const {scene}=window.__rd;
+    const t=scene.getSpeakerFocus().traffic;
+    return t===window.landingPilot && t.state.onGround && t.anim && scene.getState().onGround;
+  }));
+  await jump(6500);
+  await p.waitForFunction(()=>window.playing);
+  assert.ok(await p.evaluate(()=>{
+    const {scene,state,airport}=window.__rd;
+    const focus=scene.getSpeakerFocus(),exit=airport.nodes.clear_mid;
+    return focus?.traffic===window.landingPilot && focus.wide && !focus.watchTraffic &&
+      state.lastAtc.trafficId===focus.traffic.id && state.nodeId==="hs_30" &&
+      Math.hypot(focus.traffic.state.x-exit.x,focus.traffic.state.z-exit.z)<.01;
+  }));
+  await p.evaluate(()=>window.playing.onend());
+  await p.waitForFunction(()=>!window.__rd.scene.getSpeakerFocus());
+
   // The other pilot taxis while we turn base and holds as we call final.
   await open("inbound");
   const distanceToHold=()=>p.evaluate(()=>{

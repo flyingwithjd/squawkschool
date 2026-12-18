@@ -68,6 +68,15 @@ def inspect(job, folder):
     pause = max((b - a - 1 for a, b in zip(active, active[1:])), default=0) * FRAME
     duration = (last - first + 1) * FRAME
     count = len(job["text"].split())
+    if job.get("role") in ("atis", "awos"):
+        # A fused "one one" can pass both peak and duration checks. Even
+        # after MP3 encoding each adjacent pair needs a measurable break.
+        from radio_weather import DIGITS
+        words = re.findall(r"[a-z]+", job["text"].lower())
+        pairs = sum(a in DIGITS and b in DIGITS for a, b in zip(words, words[1:]))
+        gaps = sum((b - a - 1) * FRAME >= .10 for a, b in zip(active, active[1:]))
+        if gaps < pairs:
+            errors.append(f"only {gaps} audible breaks for {pairs} digit pairs")
     # Callsigns and spelled letters can be much faster than "International".
     # Allow more variation in short fragments, which include isolated digits.
     if duration < 0.075 * count or duration > 1.3 * count + 1.8:

@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import {trafficModel} from "../data/traffic.js?v=e6f73fa591";
-import {createAirportDiagram} from "./diagram.js?v=e6f73fa591";
-import {pairTrafficLeg,pathTools} from "./motion.js?v=e6f73fa591";
+import {trafficModel} from "../data/traffic.js?v=2b41476d7f";
+import {createAirportDiagram} from "./diagram.js?v=2b41476d7f";
+import {pairTrafficLeg,pathTools} from "./motion.js?v=2b41476d7f";
 
 const {planLeg}=pathTools(THREE);
 
@@ -61,7 +61,7 @@ export function createMapScene(host,airport) {
       if(done)queueMicrotask(done);
       return;
     }
-    if(options.paired && tracks.has(null) && !own.onGround)pairTrafficLeg(tracks.get(null),leg);
+    if(options.paired && tracks.has(null))pairTrafficLeg(tracks.get(null),leg);
     t.moving=true;
     tracks.set(id,{...leg,done,removeOnDone:options.removeOnDone,preview:options.preview});
   }

@@ -1,8 +1,8 @@
-import {controllerCalls} from "./controller-calls.js?v=e6f73fa591";
+import {controllerCalls} from "./controller-calls.js?v=2b41476d7f";
 // Each random draw keeps its original teaching objective, but places it in a
 // longer sequence. The flight seed fixes the choices for Restart lesson.
-import {AIRPORTS} from "./airports.js?v=e6f73fa591";
-import {arrivals,pickTraffic,spacingArrival,trafficAt,visitors} from "./traffic.js?v=e6f73fa591";
+import {AIRPORTS} from "./airports.js?v=2b41476d7f";
+import {arrivals,pickTraffic,spacingArrival,trafficAt,visitors} from "./traffic.js?v=2b41476d7f";
 const pick=list=>list[Math.floor(Math.random()*list.length)];
 const check=(...keys)=>keys.map(k=>({label:k.split("|")[0],any:k.split("|"),critical:true}));
 const right={runway:"28R",runwayCritical:true};
@@ -259,16 +259,18 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
     followTraffic(merge?"base":"straight");
   }
   function followTraffic(from="short"){
-    const arrival=from==="straight" ? spacingArrival("visitor","rwy_30_mid") :
-      {id:"visitor",path:[...(from==="base"?["final_30","short_fin"]:[]),"rwy_30_td","rwy_30_mid"],durationMs:from==="base"?5400:3800};
+    // Only the occupied-runway exercise needs a stop on the pavement.
+    // Keep the arrival on one track through the turn and past the hold line.
+    const occupied=key==="occupied";
+    const rollout=occupied?["rwy_30_mid"]:["rwy_30_mid","rwy_30_ex","clear_mid"];
+    const arrival=from==="straight" ? spacingArrival("visitor",...rollout) :
+      {id:"visitor",path:[...(from==="base"?["final_30","short_fin"]:[]),"rwy_30_td",...rollout],durationMs:from==="base"?5400:3800};
     move("Allow space for the traffic ahead before turning.","Extend downwind",["extend_30"],
       "Cut in ahead","Keep the arriving aircraft in sight and sequence behind it.",
       [arrival]);
-    watchField("Fly past the usual base turn as the arrival lands ahead.");
-    const occupied=key==="occupied";
-    move("Check final and start your descent.","Fly right base",["wide_base_30"],null,null,
-      occupied?null:[{id:"visitor",path:["rwy_30_ex","clear_mid"],durationMs:3600}]);
-    if(!occupied)watchField("Watch the pilot ahead clear the runway as you turn base.");
+    watchField(occupied?"Fly past the usual base turn as the arrival lands ahead.":
+      "Extend downwind and watch the aircraft ahead land and clear the runway.");
+    move("Check final and start your descent.","Fly right base",["wide_base_30"]);
     report("right base");
     move("Scan final and check the runway.","Turn onto a two-mile final",["final_30_2mi"]);
     report("final",", full stop");
