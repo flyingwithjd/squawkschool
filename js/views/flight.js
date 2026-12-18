@@ -1,8 +1,8 @@
-import { S, save } from "../core/store.js?v=47afdaca80";
-import { newCircuit, resumeCircuit, validCircuit, circuitStops } from "../core/circuit.js?v=47afdaca80";
-import { planFlight } from "../core/flight-plan.js?v=47afdaca80";
-import { circuitMap, movePlane } from "./circuit-map.js?v=47afdaca80";
-import { mountViz, destroyAll } from "../viz/index.js?v=47afdaca80";
+import { S, save } from "../core/store.js?v=b94f0f3eeb";
+import { flightModes, newLabFlight, resumeCircuit, validCircuit, circuitStops } from "../core/circuit.js?v=b94f0f3eeb";
+import { planFlight } from "../core/flight-plan.js?v=b94f0f3eeb";
+import { circuitMap, movePlane } from "./circuit-map.js?v=b94f0f3eeb";
+import { mountViz, destroyAll } from "../viz/index.js?v=b94f0f3eeb";
 
 const letters = "ABC";
 const sections = [["Brief",0],["Preflight",3],["Taxi",5],["Run-up",6],["Departure",7],["Pattern",8],["Final",9],["Park",10]];
@@ -28,6 +28,11 @@ function weatherNote(group) {
 function reference(plan, step, token) {
   const card = (name, tag, content) => `<div class="lab-chart lab-sheet">
     <div class="lab-tele"><b>${name}</b><span>${tag}</span></div>${content}</div>`;
+  if (step.evidence) {
+    const {title, tag, rows} = step.evidence;
+    return card(title, tag, `<dl class="lab-readings">${rows.map(([name,value])=>
+      `<div><dt>${name}</dt><dd>${value}</dd></div>`).join("")}</dl>`);
+  }
   switch (step.panel) {
     case "weather": {
       const {groups} = plan.weather;
@@ -63,12 +68,13 @@ function reference(plan, step, token) {
           <image href="assets/skyhawk-overhead.png" x="120" y="${plan.clear?7:80}" width="240" height="168"/>
         </svg><p>${step.context}</p>`);
     default:
-      return circuitMap(plan,step.stop);
+      return circuitMap(plan,step.stop,step.traffic);
   }
 }
 
 export function flightLab(main, jump) {
-  let lab = resumeCircuit(S().lab);
+  const saved = S().lab;
+  let lab = jump !== undefined && !validCircuit(saved) ? newLabFlight(null,"classic") : resumeCircuit(saved);
   // A lesson can link back into a different phase of this very flight. Keep
   // those history entries distinct without copying answers or flight data.
   const visit = history.state?.labVisit;
@@ -82,13 +88,14 @@ export function flightLab(main, jump) {
   root.className = "page flight-lab";
   main.append(root);
   const find = sel => root.querySelector(sel);
-  function reset(runway) {
+  function reset(mode, runway) {
     if (lab.answers.some(Number.isInteger) && lab.answers.includes(null) &&
         !confirm("Start a new flight? This clears your current Flight Lab decisions. Your course and Radio progress stay saved.")) {
       find("#lab-runway").value = lab.runway;
+      find("#lab-mode").value = lab.v===3 ? lab.mode : "classic";
       return;
     }
-    lab = newCircuit(runway);
+    lab = newLabFlight(lab, mode, runway);
     plan = planFlight(lab);
     render();
     root.scrollIntoView({block:"start"});
@@ -101,10 +108,15 @@ export function flightLab(main, jump) {
     history.replaceState({...history.state, labVisit:{seed,runway,phase:i}}, "", "#/flight");
     const correct = n => answers[n] === steps[n].correct;
     const step = steps[i];
+    const mode = lab.v===3 ? lab.mode : "classic";
+    const selected = flightModes.find(([id])=>id===mode)[1];
     const title = `<header class="lab-header">
       <div><span class="label">Squawk Field · Non-towered</span><h1>Flight Lab</h1></div>
-      <div><a class="btn ck-entry" href="#/flight/cockpit">Cockpit ↗</a><label><span>Runway</span> <select id="lab-runway" aria-label="Runway">${Array.from({length:36},(_,n)=>`<option ${runway===n+1?"selected":""}>${n+1}</option>`).join("")}</select></label>
-        <button class="btn" id="lab-new">New flight <span aria-hidden="true">↻</span></button>
+      <div><a class="btn ck-entry" href="#/flight/cockpit">Cockpit ↗</a>
+        <label class="lab-mode">Situation <select id="lab-mode">${flightModes.map(([id,label])=>
+          `<option value="${id}" ${mode===id?"selected":""}>${label}</option>`).join("")}</select></label>
+        <label class="lab-runway"><span>Runway</span> <select id="lab-runway" aria-label="Runway">${Array.from({length:36},(_,n)=>`<option ${runway===n+1?"selected":""}>${n+1}</option>`).join("")}</select></label>
+        <button class="btn" id="lab-new">Shuffle <span aria-hidden="true">↻</span></button>
       </div></header>
       <nav aria-label="Flight phases" class="lab-phases">${sections.map(([name])=>`<button><span aria-hidden="true"></span>${name}</button>`).join("")}</nav>`;
     function go(n, move=false) {
@@ -117,10 +129,10 @@ export function flightLab(main, jump) {
     if (!step) {
       const missed = steps.filter((_,n)=>!correct(n));
       root.innerHTML = title + `<section class="lab-summary">
-        <div><span class="label">Debrief · Runway ${runway}</span>
+        <div><span class="label">${selected} · Debrief · Runway ${runway}</span>
           <h2 tabindex="-1">${steps.length-missed.length} of ${steps.length} correct</h2>
-          <p>${missed.length?"Revisit the decisions marked for review. Each one links to a lesson and a hands-on exercise.":"You got every decision on your first try. Change the runway and try a fresh set of conditions."}</p>
-          <button class="btn pri arrow" id="lab-again">Fly another circuit</button>
+          <p>${missed.length?"Revisit the decisions marked for review. Each one links to a lesson and a hands-on exercise.":"You got every decision on your first try. Choose another situation or shuffle for a new mix."}</p>
+          <button class="btn pri arrow" id="lab-again">Fly a mixed challenge</button>
         </div>
         <div>${steps.map((s,n)=>`<button class="lab-row" data-phase="${n}"><span>${s.title}</span><b>${correct(n)?"Correct":"Review"} →</b></button>`).join("")}</div>
         </section>`;
@@ -129,13 +141,17 @@ export function flightLab(main, jump) {
       const practice = step.radio ? `<a class="flight-link" href="./radio/?flight=radio-${step.radio}&amp;lab=${runway}&amp;dir=${plan.wind||360}&amp;kt=${plan.kt}">Practice the radio call →</a>` :
         step.stop===2 ? `<a class="flight-link" href="#/procedures/runup">Practice the full run-up →</a>` :
         step.checklist ? `<a class="flight-link" href="#/procedures/${step.checklist[0]}">${step.checklist[1]} checklist →</a>` : "";
-      const instruments = step.stop===2 ? `<div class="lab-rpm">${plan.rpm.map((rpm,n)=>`<div><span>${["Both","Right","Left"][n]} · RPM</span><strong>${rpm}</strong></div>`).join("")}</div>` : "";
+      const instruments = mode==="classic" && step.stop===2 ? `<div class="lab-rpm">${plan.rpm.map((rpm,n)=>`<div><span>${["Both","Right","Left"][n]} · RPM</span><strong>${rpm}</strong></div>`).join("")}</div>` : "";
+      const sign = step.sign ? `<div class="lab-signs">${step.sign.map(([kind,text])=>
+        `<span role="img" class="${kind}" aria-label="${({location:"Yellow on black",hold:"White on red",distance:"White on black","no-entry":"Red sign with a white circled horizontal bar"})[kind]} ${text}">${text}</span>`).join("")}</div>` : "";
       root.innerHTML = title+`<section class="lab-stage">
         ${reference(plan,step,lab.token)}
         <div class="lab-task">
           <div class="lab-position"><span class="label">Decision ${i+1} / ${steps.length} · C172S</span>
             ${i ? `<button class="flight-link" data-phase="${i-1}" aria-label="Previous decision, ${steps[i-1].title}">← Previous</button>` : ""}</div>
           <h2 tabindex="-1">${step.title}</h2>
+          ${step.note ? `<div class="lab-update">${step.note}</div>` : ""}
+          ${sign}
           ${instruments}<p>${step.stop===0 ? step.context + " " : ""}${step.question}</p>
           <div class="lab-options">${step.options.map((option,n)=>
             `<button data-option="${n}"><span aria-hidden="true">${letters[n]}</span>${option}</button>`).join("")}</div>
@@ -179,8 +195,9 @@ export function flightLab(main, jump) {
         const complete = !answers.includes(null);
         const target = complete ? steps.length : i+1 < steps.length ? i+1 : answers.indexOf(null);
         const next = find("#lab-next");
-        next.textContent = complete ? "View debrief" : step.stop===2 && steps[target].stop===3 && plan.fault ?
-          "Switch to a checked aircraft" : i===1 && target===2 && plan.weather.hold ? "Wait for better weather" : `Next · ${steps[target].title}`;
+        next.textContent = complete ? "View debrief" : step.nextLabel ||
+          (mode==="classic" && i===6 && plan.fault ? "Switch to a checked aircraft" :
+          i===1 && plan.weather.hold ? "Wait for better weather" : `Next · ${steps[target].title}`);
         next.onclick = () => go(target, target===i+1);
         find("#lab-result").textContent = correct(i) ? "Correct" : "Review this decision";
         find(".lab-answer").hidden = false;
@@ -209,7 +226,8 @@ export function flightLab(main, jump) {
         } else { destroyAll(); host.replaceChildren(); }
       };
     }
-    find("#lab-runway").onchange = e => reset(Number(e.target.value));
+    find("#lab-mode").onchange = e => reset(e.target.value,lab.runway);
+    find("#lab-runway").onchange = e => reset(mode, Number(e.target.value));
     find("#lab-new").onclick = () => reset();
     root.querySelectorAll(".lab-phases button").forEach((btn,n)=>setPhase(btn,n,lab,correct));
     root.querySelectorAll("[data-phase]").forEach(btn => btn.onclick = () => go(Number(btn.dataset.phase)));

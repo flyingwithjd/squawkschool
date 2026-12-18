@@ -1,10 +1,10 @@
 // First lesson. The same short exercise works with the live Skyhawk
 // or with a vector drawing when WebGL is unavailable.
-import { h } from "../core/util.js?v=47afdaca80";
+import { h } from "../core/util.js?v=b94f0f3eeb";
 
-import { partButtons, ivoryParts } from "./part-preview.js?v=47afdaca80";
-import { illustrateTerms } from "../core/rich.js?v=47afdaca80";
-import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=47afdaca80";
+import { partButtons, ivoryParts } from "./part-preview.js?v=b94f0f3eeb";
+import { illustrateTerms } from "../core/rich.js?v=b94f0f3eeb";
+import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=b94f0f3eeb";
 
 // Orbit near the wing spar so the nearer wingtip doesn't force a distant
 // camera. A longer lens keeps both wingtips legible on a wide, short stage.

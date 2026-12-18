@@ -1,4 +1,4 @@
-import { S, save } from "./store.js?v=47afdaca80";
+import { S, save } from "./store.js?v=b94f0f3eeb";
 // One small bookmark per history entry. Never keep a lesson, canvas or renderer
 // mounted while the learner follows a link. The browser owns Back and Forward.
 let current, leaving, stopRestore, replaced = false, stepTarget, resume;

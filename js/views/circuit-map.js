@@ -1,5 +1,5 @@
-import { reduced } from "../core/util.js?v=47afdaca80";
-import { heading } from "../core/circuit.js?v=47afdaca80";
+import { reduced } from "../core/util.js?v=b94f0f3eeb";
+import { heading } from "../core/circuit.js?v=b94f0f3eeb";
 
 // Runway-up schematic. Each segment ends at the next decision point.
 // The airplane stays on the ramp side of the holding position through run-up.
@@ -14,18 +14,41 @@ const repeat = (n, f) => Array.from({length:n}, (_,i)=>f(i)).join("");
 const station = ["FBO ramp","Alfa","Run-up pad","Holding short","Right downwind","Final"];
 const plane = `<path d="M0-18Q3-17 3-12L3-6 18-4 19-3 19 1 3 1 1.6 12 7 14 7 17 0 16-7 17-7 14-1.6 12-3 1-19 1-19-3-18-4-3-6-3-12Q-3-17 0-18Z" stroke="#141821" stroke-width="2" fill="#ffb641" stroke-linejoin="round"/>
   <path d="M-2-9H2L2-6H-2ZM-2 1H2L1 4H-1Z" fill="#253446"/>`;
-export function circuitMap(plan, index) {
+// Coordinates on the runway-up diagram. Labels sit alongside each target
+// so the relative order on final and the holding line remain visible.
+const positions = {
+  base:[275,353,270], final:[150,354,0], short:[150,304,0], runway:[150,177,0],
+  exit:[199,112,90], opposite:[150,55,180], hold:[233,257,270]
+};
+function target({at,label,reverse,clear,lastKnown}) {
+  const [x,y,rotation] = positions[at];
+  const above = at==="exit";
+  const icon = lastKnown
+    ? '<circle r="16" fill="#0c1825" stroke="#90daff" stroke-dasharray="4 3" stroke-width="2"/><text text-anchor="middle" y="7" fill="#90daff" font-size="21">?</text>'
+    : `<g transform="rotate(${rotation+(reverse?180:0)}) scale(.82)">${plane.replace("#ffb641","#90daff")}</g>`;
+  return `<g transform="translate(${x+(clear?27:0)} ${y})">
+    ${icon}
+    <g transform="translate(${above?0:83} ${above?-38:0})">
+      <path d="${above?"M0 14V21":"M-57 0H-66"}" stroke="#90daff" stroke-width="2"/>
+      <rect x="-56" y="-15" width="112" height="30" rx="7" fill="#0c1825" stroke="#659dc0"/>
+      <text text-anchor="middle" y="6" fill="#afe3ff" font-size="19" font-weight="bold">${label}</text>
+    </g>
+  </g>`;
+}
+export function circuitMap(plan, index, traffic) {
   const { runway, other, angle, wind, kt } = plan;
+  const shift = plan.displacedFt ? Math.round(177*plan.displacedFt/plan.lengthFt) : 0;
+  const reports = traffic?.map(t=>`${t.label} ${t.lastKnown?"last reported ":""}on ${t.at==="short"?"short final":t.at}`).join(". ") || "";
   const end = (id,y,rot) => `<g transform="translate(150 ${y}) rotate(${rot})">
     <path d="${repeat(8,i=>`M${-14+i*4} -4v-9`)}" stroke="#d9e6f7" stroke-width="2.5"/>
     <text y="-19" text-anchor="middle" font-size="19" font-weight="bold" fill="#fff">${id}</text></g>`;
   return `<div class="lab-chart">
     <div class="lab-tele"><b>KSQF</b><span>Wind ${heading(wind)} · ${kt} kt</span><span>CTAF 122.8</span></div>
-    <svg viewBox="0 0 510 386" role="img" aria-label="Squawk Field schematic, Runway ${runway} up. Right traffic. Aircraft at ${station[index]}.">
+    <svg viewBox="0 0 510 386" role="img" aria-label="Squawk Field schematic, Runway ${runway} up. Right traffic. Aircraft at ${station[index]}. ${reports}">
       <defs>
         <mask id="lab-route-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="510" height="386">
           <rect width="510" height="386" fill="white"/>
-          <path fill="black" d="M136 111h28v23h-28ZM136 236h28v20h-28Z"/>
+          <path fill="black" d="M136 111h28v23h-28ZM136 ${236-shift}h28v20h-28Z"/>
         </mask>
         <pattern id="sheet" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32V0H32" fill="none" stroke="#6f91b5" opacity=".17"/></pattern>
         <path id="alfa" d="M150 129Q150 112 167 112H237Q251 112 251 126V239Q251 257 233 257H167Q150 257 150 240M251 151H318M251 188H150M251 226H269Q285 226 285 242Q285 257 269 257H233"/>
@@ -56,11 +79,12 @@ export function circuitMap(plan, index) {
         <use href="#alfa" stroke="#e7bb4c" stroke-width="1.5"/>
         <path d="M159 151H189M159 226H189" stroke="#385068"/>
         <rect x="131" y="96" width="38" height="177" fill="#242f42" stroke="#bdcbe0" stroke-width="1.5"/>
-        <path d="M150 136V235" stroke="#eff5ff" stroke-dasharray="7 6" stroke-width="2"/>
+        <path d="M150 136V${235-shift}" stroke="#eff5ff" stroke-dasharray="7 6" stroke-width="2"/>
+        ${shift ? `<path d="M132 ${273-shift}h36 M150 271V${277-shift}m-4 5 4-5 4 5" stroke="white" stroke-width="2"/>` : ""}
         ${repeat(12,i=>`<path d="M126 ${101+15*i}h1m46 0h1" stroke="#e2f0ff" stroke-linecap="round" stroke-width="2.2"/>`)}
         ${[112,188,257].map(y=>`<g transform="translate(196 ${y-8})" stroke="#ffe06e" stroke-width="2"><path d="M0 0v16m4 0V0" stroke-dasharray="3 2"/><path d="M8 0v16m4 0V0"/></g>`).join("")}
       </g>
-      ${end(runway,273,0)}${end(other,96,180)}
+      ${end(runway,273-shift,0)}${end(other,96,180)}
       <g fill="#b7c9df" font-size="15"><text x="294" y="88">FBO</text>
         <rect x="212" y="133" width="21" height="23" rx="2" fill="#141819" stroke="#ffd564"/>
         <text x="218" y="150" fill="#ffd564">A</text>
@@ -69,7 +93,7 @@ export function circuitMap(plan, index) {
       <g fill="none" stroke-linecap="round" mask="url(#lab-route-mask)">
         ${legs.map((d,i)=>`<path data-leg="${i}" d="${d}" stroke="${i<index?"#ffb040":"#99b2cc"}" stroke-width="${i<index?2.7:1.6}" ${i<index?"":'stroke-dasharray="5 6" opacity=".7"'}/>`).join("")}
       </g>
-      ${(index===5 && plan.conflict==="occupied") || index===1 ? `<g transform="translate(150 ${index===5?177:311}) scale(.72)" style="filter:grayscale(1)">${plane}</g>` : ""}
+      ${traffic ? traffic.map(target).join("") : (index===5 && plan.conflict==="occupied") || index===1 ? `<g transform="translate(150 ${index===5?177:311}) scale(.72)" style="filter:grayscale(1)">${plane}</g>` : ""}
       <g id="lab-plane"><circle r="24" fill="#ffae2e" opacity=".13"/><circle r="24" stroke="#ffbd4f" opacity=".5" fill="none"/>${plane}</g>
     </svg>
     <div class="lab-tele"><b>${station[index]}</b><span>RWY ${runway} up · schematic</span></div>

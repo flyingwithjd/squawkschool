@@ -5,12 +5,12 @@
 // opts.limits: the POH Sec 2 fuel limitations (fuelState() from fuel-state.js): 28 gal per tank, 1.5 unusable each;
 // BOTH for takeoff and landing; LEFT/RIGHT for level flight only; one tank dry: slips/skids 30 s max; engine-driven pump
 // failure stops the engine until the aux pump is ON (POH 3).
-import { frame, chips, slider, row } from "./base.js?v=47afdaca80";
-import { h } from "../core/util.js?v=47afdaca80";
-import { rich } from "../core/rich.js?v=47afdaca80";
-import { planeStage } from "./planestage.js?v=47afdaca80";
-import { tags3d, reserveTitle } from "./tags3d.js?v=47afdaca80";
-import { CAP, UNUSE, fuelFeedback, fuelState } from "./fuel-state.js?v=47afdaca80";
+import { frame, chips, slider, row } from "./base.js?v=b94f0f3eeb";
+import { h } from "../core/util.js?v=b94f0f3eeb";
+import { rich } from "../core/rich.js?v=b94f0f3eeb";
+import { planeStage } from "./planestage.js?v=b94f0f3eeb";
+import { tags3d, reserveTitle } from "./tags3d.js?v=b94f0f3eeb";
+import { CAP, UNUSE, fuelFeedback, fuelState } from "./fuel-state.js?v=b94f0f3eeb";
 const ACC = 0x3b82f6, OFF = 0x4b5160, RED = 0xef4444;
 const NODES = [
   ["tank", "Wing tanks", "Vented integral tanks in each wing: 28 gal each, 26.5 usable. Fuel flows to the selector by gravity.", { tg: [0.2, 5.6, 0], az: -32, el: 30, d: 30 }],

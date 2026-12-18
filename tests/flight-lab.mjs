@@ -72,6 +72,7 @@ try {
     const fits=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),p.url()+" overflow at "+width);
     await p.goto(home+"#/");
     await p.locator('main a[href="#/flight"]').first().click();
+    await p.selectOption("#lab-mode","classic");
     await p.selectOption("#lab-runway","36");
     const lab=await read(), plan=planFlight(lab);
     assert.equal(lab.runway,36);

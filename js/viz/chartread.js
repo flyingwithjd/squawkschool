@@ -1,12 +1,12 @@
-import { fieldStrip, ringTarget, FIELDS } from "./chart-key.js?v=47afdaca80";
+import { fieldStrip, ringTarget, FIELDS } from "./chart-key.js?v=b94f0f3eeb";
 // Sectional chart reader (FAA Aeronautical Chart User's Guide; PHAK 16): one made-up chart, three drills.
 // Find it: a prompt names a chart item; tap it. Divert: a reason to leave the planned route; tap an airport and read
 // the course, distance, time, fuel and hazards on the line. Lost: a description of what's below you; tap where you
 // think you are, then check it with a VOR radial. Chart colors are kept on purpose (blue = towered, magenta =
 // nontowered). Static scene: draws only on a tap. 1 chart unit = 0.5 NM. Not for navigation.
-import { chips, row } from "./base.js?v=47afdaca80";
-import { h } from "../core/util.js?v=47afdaca80";
-import { pxScene, T, L, C, P, R, hit, ACC, INK, GRAY } from "./kit.js?v=47afdaca80";
+import { chips, row } from "./base.js?v=b94f0f3eeb";
+import { h } from "../core/util.js?v=b94f0f3eeb";
+import { pxScene, T, L, C, P, R, hit, ACC, INK, GRAY } from "./kit.js?v=b94f0f3eeb";
 const MAG = "#D946EF", BLU = "#60A5FA", VAR = 6, TAS = 110, GPH = 8.5;
 const SRC = `<span class="src">FAA Aeronautical Chart User's Guide · PHAK 16</span>`;
 // chart geometry (units; x east, y south; 100 x 80 units = 50 x 40 NM)

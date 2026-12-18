@@ -1,8 +1,8 @@
 // Flat night diagrams. All dimensions below are CSS pixels, including labels.
 // No assets, canvas or render loop. The approach is compressed in depth and
 // the lamps are enlarged for identification, not for judging flight distance.
-import { s } from "../core/util.js?v=47afdaca80";
-import { T, L, R, C, P, INK, DIM, GRAY } from "./kit.js?v=47afdaca80";
+import { s } from "../core/util.js?v=b94f0f3eeb";
+import { T, L, R, C, P, INK, DIM, GRAY } from "./kit.js?v=b94f0f3eeb";
 
 export const colors = {
   white:"#fff8df", green:"#67f2aa", red:"#ff5d5b", yellow:"#ffd357", blue:"#6daaff"

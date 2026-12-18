@@ -1,4 +1,8 @@
-import { heading, lessons, planCircuit } from "./circuit.js?v=47afdaca80";
+import { circuitStops, flightVariants, heading, lessons, planCircuit } from "./circuit.js?v=b94f0f3eeb";
+import { briefSteps } from "./lab-brief.js?v=b94f0f3eeb";
+import { airfieldSteps } from "./lab-airfield.js?v=b94f0f3eeb";
+import { groundSteps } from "./lab-ground.js?v=b94f0f3eeb";
+import { patternSteps } from "./lab-pattern.js?v=b94f0f3eeb";
 
 const aim = "https://www.faa.gov/air_traffic/publications/atpubs/aim_html/";
 const ground = "https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/03_afh_ch2.pdf";
@@ -109,5 +113,22 @@ export function planFlight(lab) {
     lesson:"Securing the airplane", lessonId:"fw1/sec", source:["FAA · Postflight and securing", ground+"#page=23"],
     practice:"Open the shutdown and securing checklist", viz:{type:"checklist", opts:{flow:"secure"}}
   }, ["Secure the controls, tie down and inspect the airplane", "Lock the cabin and leave the controls free", "Use only the parking brake"]);
-  return {...circuit, weather, minutes, burn, onboard, clear, steps:[read,limits,runway,fuel,walk,...airfield,exit,secure]};
+  const plan = {...circuit, weather, minutes, burn, onboard, clear, steps:[read,limits,runway,fuel,walk,...airfield,exit,secure]};
+  if (lab.v !== 3) return plan;
+
+  const variant = flightVariants(lab);
+  plan.lengthFt = pick([3200,3400,3800]);
+  plan.displacedFt = variant(2)===3 ? pick([300,500]) : 0;
+  const cases = {};
+  for (const build of [briefSteps, groundSteps, airfieldSteps, patternSteps]) {
+    Object.assign(cases, build(plan, variant, pick, decision));
+  }
+  plan.steps = plan.steps.map((_,i)=>({traffic:[], ...cases[i]}));
+  circuitStops.forEach((phase,stop)=>plan.steps[phase].stop = stop);
+  plan.steps[2].context = runway.context;
+  plan.steps[4].note = "You’ve confirmed the fuel quantity for this flight and rechecked loading and performance.";
+  plan.conflict = plan.steps[9].conflict;
+  plan.steps[10].context = plan.conflict === "clear" ? "You land and turn onto Alfa." :
+    "After going around, you return on a stable approach, land on a clear runway and exit onto Alfa.";
+  return plan;
 }

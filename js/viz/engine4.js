@@ -5,14 +5,14 @@
 // Valve timing is simplified to one valve per stroke (real engines open and close them a little before and after each
 // stroke). Tapping a stroke, dragging the crank or tapping a term pauses; Play resumes. 30 fps cap; no frames when paused,
 // off screen or in a hidden tab; reduced motion starts paused. Fixed camera (no orbit), so a swipe scrolls the page.
-import { frame, chips, row, slider } from "./base.js?v=47afdaca80";
-import { planeStage } from "./planestage.js?v=47afdaca80";
-import { fitView } from "./section-models.js?v=47afdaca80";
-import { cylModel, crownX, CYL } from "./combustion.js?v=47afdaca80";
-import { h, s, reduced } from "../core/util.js?v=47afdaca80";
-import { rich } from "../core/rich.js?v=47afdaca80";
+import { frame, chips, row, slider } from "./base.js?v=b94f0f3eeb";
+import { planeStage } from "./planestage.js?v=b94f0f3eeb";
+import { fitView } from "./section-models.js?v=b94f0f3eeb";
+import { cylModel, crownX, CYL } from "./combustion.js?v=b94f0f3eeb";
+import { h, s, reduced } from "../core/util.js?v=b94f0f3eeb";
+import { rich } from "../core/rich.js?v=b94f0f3eeb";
 import * as THREE from "three";
-import { T, L, INK, GRAY, DIM } from "./kit.js?v=47afdaca80";
+import { T, L, INK, GRAY, DIM } from "./kit.js?v=b94f0f3eeb";
 const { BR, CR, ROD, PIN, XC, BAR, domeX, PLUGS } = CYL, D = Math.PI / 180;
 const STROKES = [
   { k: "Intake", t: "The [[piston]] moves down with the [[intake valve]] open, drawing the fuel-air [[mixture]] into the [[cylinder]].", focus: ["intake"] },

@@ -1,10 +1,10 @@
 // Stability (PHAK 12): give a parcel of air a push up to 3,000 ft, then let go. It cools at its adiabatic rate (3 °C per
 // 1,000 ft dry, about 1.5 °C saturated); the air around it cools at the environmental lapse rate you set. Warmer than its
 // surroundings, it keeps rising (unstable); colder, it sinks back (stable). Continuous loop, on screen only, 30 fps cap.
-import { slider, chips, row, sceneClock } from "./base.js?v=47afdaca80";
-import { pxScene, T, L, C, INK, GRAY, r1 } from "./kit.js?v=47afdaca80";
-import { selectedInk as GOLD } from "./wire-palette.js?v=47afdaca80";
-import { reduced } from "../core/util.js?v=47afdaca80";
+import { slider, chips, row, sceneClock } from "./base.js?v=b94f0f3eeb";
+import { pxScene, T, L, C, INK, GRAY, r1 } from "./kit.js?v=b94f0f3eeb";
+import { selectedInk as GOLD } from "./wire-palette.js?v=b94f0f3eeb";
+import { reduced } from "../core/util.js?v=b94f0f3eeb";
 
 const T0 = 20, HMAX = 10000, HPUSH = 3000, CYC = 7;
 export function mount(host) {

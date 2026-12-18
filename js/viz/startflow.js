@@ -1,12 +1,12 @@
 // Optional cockpit drills for the lessons and checklist library.
 // Sources: C172S POH 4 (round-gauge and NAV III), AFH 1 and 2, PHAK 2.
-import { preferredPanel,rememberPanel } from "../core/skyhawk.js?v=47afdaca80";
-import { equipmentIds } from "./practice-controls.js?v=47afdaca80";
-import { procedureDeck } from "./procedure-deck.js?v=47afdaca80";
-import { frame, chips, row } from "./base.js?v=47afdaca80";
-import { h, s, esc, reduced } from "../core/util.js?v=47afdaca80";
-import { rich } from "../core/rich.js?v=47afdaca80";
-import { DRILLS } from "./normal-drills.js?v=47afdaca80";
+import { preferredPanel,rememberPanel } from "../core/skyhawk.js?v=b94f0f3eeb";
+import { equipmentIds } from "./practice-controls.js?v=b94f0f3eeb";
+import { procedureDeck } from "./procedure-deck.js?v=b94f0f3eeb";
+import { frame, chips, row } from "./base.js?v=b94f0f3eeb";
+import { h, s, esc, reduced } from "../core/util.js?v=b94f0f3eeb";
+import { rich } from "../core/rich.js?v=b94f0f3eeb";
+import { DRILLS } from "./normal-drills.js?v=b94f0f3eeb";
 const MASTER = ["malt", "mbat"];
 const AVN = (pn) => (pn === "g" ? ["bus1", "bus2"] : "avn");
 // ---------- engine start (shared by GL1 Start and taxi and FW1 Before start) ----------

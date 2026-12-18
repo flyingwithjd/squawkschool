@@ -5,22 +5,51 @@ export const lessons = ["ap1/num", "ap3/hold", "gl2/ignition", "wx1/comp", "gl4/
 // Original six circuit positions also identify routes from lessons and checklists.
 export const circuitStops = [2, 5, 6, 7, 8, 9];
 export const decisionCount = 12;
+// Saved v3 flights use this order for their shuffle. Keep these IDs stable.
+export const situations = [
+  ["weather", "Weather watch"], ["load", "Fuel and loading"], ["traffic", "Busy pattern"],
+  ["performance", "Tight margins"], ["systems", "Systems check"],
+  ["pressure", "Time pressure"], ["changes", "Change of plan"]
+];
+export const flightModes = [["shuffle", "Mixed challenges"], ...situations, ["classic", "Local circuit"]];
 export const heading = n => String((n + 360) % 360 || 360).padStart(3, "0") + "°";
 const inRange = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 
 export function newCircuit(runway = 1 + Math.floor(Math.random() * 36), seed = Math.floor(Math.random() * 2 ** 32)) {
   return { v: 2, runway, seed, phase: 0, answers: Array(decisionCount).fill(null) };
 }
+export function newLabFlight(previous, mode = "shuffle", runway) {
+  const lab = newCircuit(runway);
+  if (mode === "classic") return lab;
+  const next = mode === "shuffle" && previous?.mode === mode && previous.round < situations.length-1;
+  return {...lab, v:3, mode, deck:next ? previous.deck : lab.seed, round:next ? previous.round+1 : 0};
+}
+
+// A mixed flight visits every theme. Rotate the shuffled starting points
+// so seven successive flights cover every case at every decision.
+export function flightVariants({mode, deck, round}) {
+  const theme = situations.findIndex(([id])=>id === mode);
+  if (theme >= 0) return () => theme;
+  const order = situations.map((_,i)=>i);
+  for (let i = order.length-1; i > 0; i--) {
+    deck = (Math.imul(1664525, deck) + 1013904223) >>> 0;
+    const j = Math.floor(deck / 2**32 * (i+1));
+    [order[i],order[j]] = [order[j],order[i]];
+  }
+  return slot => order[(slot + round) % order.length];
+}
 export function validCircuit(lab) {
-  const count = lab?.v === 1 ? phases.length : lab?.v === 2 ? decisionCount : 0;
+  const count = lab?.v === 1 ? phases.length : [2,3].includes(lab?.v) ? decisionCount : 0;
+  if (lab?.v === 3 && (!inRange(lab.deck,0,0xffffffff) || !inRange(lab.round,0,situations.length-1)
+      || !(lab.mode === "shuffle" || situations.some(([id])=>id === lab.mode)))) return false;
   return count > 0 && inRange(lab.runway, 1, 36) && inRange(lab.seed, 0, 0xffffffff)
     && Array.isArray(lab.answers) && lab.answers.length === count
     && lab.answers.every(v => v === null || inRange(v, 0, 2))
     && inRange(lab.phase, 0, count) && (lab.phase < count || !lab.answers.includes(null));
 }
 export function resumeCircuit(saved) {
-  if (!validCircuit(saved)) return newCircuit();
-  if (saved.v === 2) return saved;
+  if (!validCircuit(saved)) return newLabFlight();
+  if (saved.v !== 1) return saved;
   const lab = newCircuit(saved.runway, saved.seed);
   circuitStops.forEach((index, i) => lab.answers[index] = saved.answers[i]);
   lab.phase = circuitStops[saved.phase] ?? 0;
