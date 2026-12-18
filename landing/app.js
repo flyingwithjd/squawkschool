@@ -1,4 +1,4 @@
-import { whenUnlocked } from '../js/gate.js?v=c0b2ad73cd'
+import { whenUnlocked } from '../js/gate.js?v=be1a93d644'
 
 whenUnlocked(() => {
   const {initial, advance, demo, clamp, KNOT, dt, path} = Landing
@@ -127,6 +127,8 @@ whenUnlocked(() => {
     $('power').hidden=!f.idle && f.power>=1
     $('power').textContent=f.idle?'Auto idle':'Power ↓'
     $('windRead').textContent=cross ? Math.abs(cross)+' kt '+(cross>0?'→':'←') : 'Calm'
+    $('status').toggleAttribute('data-left',cross<0)
+    $('status').style.setProperty('--gust',LandingWeather.gust(f).toFixed(2))
     const {pull,turn}=f
     $('deflection').style.top=(50+50*pull)+'%'
     control.classList.toggle('active',!!drag || (mode==='demo' && Math.abs(f.pull)+Math.abs(f.turn)>.01))
@@ -188,7 +190,10 @@ whenUnlocked(() => {
     const drift = f.x + 4*Landing.groundVelocity(f).x
     if(mode==='ready') {
       const e=f.env
-      cue(e.name,dimensions(e)+' · '+conditions(e),e.cliff?'The needles lead to the faded stripe. Land just left of it.':'Grab the yoke to start. Keep the gold cross centered.')
+      const brief=e.cliff?'The needles lead to the faded stripe. Land just left of it.':
+        e.cloud?'Follow the gold cross through cloud. Look for green lights beyond the creek.':
+        'Grab the yoke to start. Keep the gold cross centered.'
+      cue(e.name,dimensions(e)+' · '+conditions(e),brief)
     } else if(f.reason) {
       cue('Approach ended',f.reason,'See the landing report for details.')
     } else if(f.contact && f.env.cliff && Landing.wetness(f.s)>.5) {
@@ -213,11 +218,13 @@ whenUnlocked(() => {
       else if(f.vz < -3.4 && f.h<6) cue('Flare','The descent is still fast.', 'Ease back a little more to soften contact.', 'Sink rate')
       else cue('Ground effect','Look down the runway.', 'Use the edges to judge height as the airplane settles.')
     } else if(LandingWeather.cloudCover(f)>.3) {
-      cue('In cloud','Watch your heading and bank.', 'The gold wings show your bank. Watch for the clearing below the clouds.')
+      cue('In cloud','Keep the gold cross centered.', 'The gold wings show your bank. Watch for the green threshold lights.')
     } else if(f.env.cloud && f.s< -1250 && f.h>f.env.cloud.top-5) {
-      cue('Final','Low clouds ahead.', 'Watch the compass as the runway disappears.')
+      cue('Above cloud','The strip is under the clouds.', 'Follow the needles. Expect a crosswind from the right.')
     } else if(f.env.cloud && f.s< -540) {
-      cue('Final','Find the strip between the trees.', 'Watch for a strong gust from the right before the last pines.')
+      cue('Final','Find the green lights beyond the creek.', 'Watch for a strong gust from the right over the pines.')
+    } else if(f.env.cloud && f.s<0) {
+      cue('Short final','Watch for drift over the creek.', 'The wind picks up from the right, then eases at the strip.')
     } else if(f.env.cliff && f.s< -820) {
       cue('ILS','Fly toward the needles.', 'Keep the gold cross inside the white ring.')
     } else if(f.env.cliff && f.s< -150) {
@@ -241,7 +248,7 @@ whenUnlocked(() => {
     } else if(Math.abs(drift)>13) {
       cue('Line up',drift<0?'Bank slightly right.':'Bank slightly left.', 'Correct the drift, then roll back to level.')
     } else {
-      cue('Final',f.env.grass?'Stay between the rows of stakes.':'Track the centerline.', 'Watch for drift and make small corrections with the yoke.')
+      cue('Final',f.env.grass?'Aim between the wheel tracks.':'Track the centerline.', 'Watch for drift and make small corrections with the yoke.')
     }
   }
 
@@ -442,13 +449,13 @@ whenUnlocked(() => {
   function help() {
     sheet('help','Cessna 172S','How to fly',
       '<p><strong>1 &nbsp; Fly the yoke.</strong> Choose a course to see the cockpit. Grab the yoke or press Start to fly immediately. Pull down to raise the nose, push up to lower it, and move sideways to bank. Release to center the yoke. Bank the other way to level out. The arrow shows wind drift at the airplane. The windsock at Valley, High Mesa and Pine Hollow shows the wind at the runway. With sound on, listen for a rush of air as a gust hits.</p>'+
-      '<p><strong>2 &nbsp; Track the centerline.</strong> Watch the runway markings for sideways drift. Make small corrections and level the wings as you line up.</p>'+
+      '<p><strong>2 &nbsp; Track the centerline.</strong> Watch the runway edges for sideways drift. At Pine Hollow, line up between the wheel tracks in the grass. Make small corrections and level the wings before touchdown.</p>'+
       '<p><strong>ILS-style guidance.</strong> Fly toward the gold cross in the upper left. The vertical needle tracks the runway centerline, including the original faded stripe at The Notch. The horizontal needle tracks the glide path. If the cross is low and left, you’re high and right. Aim for the center of the white ring. The needles respond more gently farther out. The gauge fades as you clear the fog or clouds, or just before the threshold on clear days.</p>'+
-      '<p><strong>Pine Hollow.</strong> Descend through low clouds in a dusk storm. A rare lightning hit can end a flight without a grade. Gold wings beneath the compass show your bank in cloud. Watch for a gust from the right as the trees come into view. Gusts ease below the treetops.</p>'+
+      '<p><strong>Pine Hollow.</strong> Follow the needles down through the clouds. Gold wings beneath the compass show your bank. Look for green lights just beyond the creek. A gust from the right over the trees is followed by a smaller one over the water. The wind eases at the grass strip. A rare lightning hit can end a flight without a grade.</p>'+
       '<p><strong>The Notch.</strong> Expect gusts from the right over the trees and near the runway. Clear the smoking wreck about 215 ft past the threshold. The faded stripe marks the old runway center. Aim just left of it, between the second wreck’s wing and the raised concrete. The pavement is wet up to that wreck, then buckled. A third wreck blocks the left shoulder where the runway breaks away. Hold light back pressure and let the nose settle. Earn a star by stopping on the runway with a passing grade on your own.</p>'+
       '<p><strong>Tree contact.</strong> Branches pull you toward the side that caught them. Keep flying and correct the drift. A trunk strike ends the run.</p>'+
       '<p><strong>Read the PAPI on paved runways.</strong> Look for four lights to the left of the runway on final. Two white and two red mean you’re on the glide path. More white means high. More red means low. The lights fade out of view as you pass the threshold and approach the flare.</p>'+
-      '<p><strong>Runway width.</strong> Count the long white stripes at the threshold. A 100 ft runway has eight and a 150 ft runway has twelve. A narrow runway can make you feel higher than you are.</p>'+
+      '<p><strong>Runway width.</strong> On paved runways, count the long white stripes at the threshold. A 100 ft runway has eight and a 150 ft runway has twelve. A narrow runway can make you feel higher than you are.</p>'+
       '<p><strong>Runway markers.</strong> These are off at The Notch. The gold ticks show how far down the runway your current descent would take you before flaring. Use the centerline to judge drift. The ticks fade at idle and stay hidden above the cloud base at Pine Hollow. Tap the runway icon or press M to hide or show them.</p>'+
       '<p><strong>Manage speed.</strong> The display shows indicated airspeed in knots (KIAS). Lowering the nose trades height for speed. Pulling too far can cause a climb, loss of speed and a stall. A stall depends on the angle of attack.</p>'+
       '<p><strong>Stall warning.</strong> Listen for the horn as the angle of attack increases. In a gradual slowdown it starts about 5–10 knots before the stall.</p>'+

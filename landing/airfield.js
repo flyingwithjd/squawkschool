@@ -3,7 +3,7 @@
 const Airfield = (() => {
   'use strict'
   const rad = Math.PI / 180
-  const {wind,KNOT,rim,endLip,endPanel,downslope,slabs,slabEdge}=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
+  const {wind,KNOT,rim,endLip,endPanel,downslope,slabs,slabEdge,creekBed}=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
 
   // Sample the air at the mast, including local gusts and tree shelter.
   // The pilot may still be in stronger wind above the clearing.
@@ -30,6 +30,147 @@ const Airfield = (() => {
       rings.push([[u+dx*offset,v+ds*offset,h+rise],[u-dx*offset,v-ds*offset,h-rise]])
     }
     return {x,s,height,rings}
+  }
+
+  // A backcountry hangar, its attached dispatch office and a fabric
+  // taildragger. Faces are in pilot-view painter order, in runway feet.
+  let camp
+  function pineCamp(){
+    if(camp)return camp
+    const faces=[],lights=[]
+    const add=(color,...points)=>faces.push({color,points})
+    const wall=(color,x,s,w,h,y=0)=>add(color,[x,s,y],[x+w,s,y],[x+w,s,y+h],[x,s,y+h])
+    const side=(color,x,s,d,h,y=0)=>add(color,[x,s,y],[x,s+d,y],[x,s+d,y+h],[x,s,y+h])
+    const lamp=(x,s,h,size)=>{
+      wall('#fff6cc',x-.65,s,1.3,.55,h-.27)
+      lights.push({x,s,h,size,color:'#ffb459'})
+    }
+    // Wet gravel under the eaves, spill from the two work lamps.
+    add('#0c18258c',[59,847,0],[156,847,0],[156,780,0],[94,782,0],[59,793,0])
+    for(const x of [104,149]){
+      add('#ffc66d24',[x-4,790,0],[x+4,790,0],[x+8,778,0],[x-11,771,0])
+      add('#ffce7d36',[x-1,790,0],[x+1,790,0],[x-3,778,0],[x-4,781,0])
+    }
+    side('#493935',99,790,52,16)
+    for(let s=792;s<842;s+=4)side('#302d31',99,s,.45,16)
+    wall('#754f3d',99,790,55,16)
+    add('#81563b',[99,790,16],[126.5,790,25],[154,790,16])
+    for(let x=100;x<154;x+=2)wall('#583d35',x,790,.35,16)
+    // Recessed doorway, sliding doors and timber roof truss.
+    wall('#0c1720',104,790,45,14)
+    add('#483833',[104,790,0],[149,790,0],[147,790,.85],[108,790,1.3])
+    // A bench under a shaded shop light gives the opening depth.
+    add('#2c2625',[132,790,1],[143,790,.85],[143,790,11],[139,790,11],[132,790,5])
+    wall('#514034',136,790,7,1.8,4)
+    wall('#191f24',132,790,11,2.6,1)
+    wall('#8a5b37',131.5,790,11.5,.35,3.6)
+    wall('#eeb470',138,790,3,.35,11)
+    for(let x=114;x<131;x+=5)wall('#1d2b32',x,790,4,2,8)
+    for(const x of [99,143]){
+      wall('#463734',x,790,11,14)
+      wall('#60443a',x+.65,790,9.7,13,.55)
+      for(const k of [0,1])add('#956646',[x+1,790,1+12*k],[x+2,790,1+12*k],
+        [x+10,790,13-12*k],[x+9,790,13-12*k])
+      lamp(x+5.5,789,14.4,10)
+    }
+    wall('#312a2b',98,790,57,1.25,15)
+    for(const x of [108,126,144])add('#462f29',[x,790,16],[x+1.5,790,16],[127,790,24],[126,790,24])
+    wall('#1a2129',124.2,790,4.6,3.1,17.6)
+    for(let y=18;y<21;y+=.9)wall('#a57052',124.2,790,4.6,.23,y)
+    // Rust-red standing seam roof. The left slope catches the last light.
+    const eave=[96,787,15.6],peak=[126.5,787,25.6],end=[157,787,15.6]
+    add('#914938',eave,peak,[126.5,845,25.6],[96,845,15.6])
+    for(let s=789;s<845;s+=5)
+      add('#582f30',[96,s,15.6],[126.5,s,25.6],[126.5,s+.58,25.6],[96,s+.58,15.6])
+    add('#36262b',eave,[96,845,15.6],[96,845,14.6],[96,787,14.6])
+    add('#bf7852',eave,peak,end,[157,787,14.7],[126.5,787,24.7],[96,787,14.7])
+    // Lean-to, stovepipe and amber panes facing the runway.
+    side('#463a34',63,806,33,9)
+    add('#624336',[63,806,0],[99,806,0],[99,806,14],[63,806,9])
+    wall('#342b2b',63,806,36,1)
+    for(const s of [810,821,832]){
+      side('#211f22',63,s-1,6,5,3)
+      for(let i=0;i<2;i++)side('#f9b359',63,s+2.5*i,2,3.5,3.75)
+    }
+    wall('#2e2627',65,806,10,5,3)
+    wall('#ffb052',66,806,8,3.8,3.65)
+    wall('#ffda87',66,806,8,1.2,6.25)
+    wall('#593528',69.7,806,.6,3.8,3.65)
+    wall('#2f2929',78,806,5,8)
+    wall('#ce7a37',79,806,3,3,4)
+    for(const x of [63,76,87])wall('#3d302b',x,803,.65,9+(x-63)*.15)
+    lamp(76,802,8.9,7)
+    add('#6a3931',[60,802,8.9],[99,802,14.5],[99,842,14.5],[60,842,8.9])
+    add('#ae7652',[60,802,8.9],[99,802,14.5],[99,802,13.7],[60,802,8.1])
+    wall('#222531',74,825,1.6,7,10.8)
+    wall('#101a22',73.5,825,2.6,.8,17.6)
+
+    // Parked across the apron, nose toward the strip. Longitudinal
+    // distance is measured aft from the main gear, span toward the pilot.
+    const at=([a,b,h])=>[72+.94*a+.34*b,742+.34*a-.94*b,h]
+    const plane=(color,...points)=>add(color,...points.map(at))
+    const wheel=(a,b,r)=>{
+      const rim=radius=>Array.from({length:10},(_,i)=>[a+radius*Math.cos(i*.2*Math.PI),b,r+radius*Math.sin(i*.2*Math.PI)])
+      plane('#0a111a',...rim(r))
+      plane('#7b7770',...rim(r*.4))
+    }
+    plane('#07121f77',[-5,-2,0],[-4,-16,0],[1,-16,0],[2,-2,0],[17,0,0],[2,2,0],[1,16,0],[-4,16,0])
+    wheel(0,-3,1.4)
+    wheel(16,0,.55)
+    plane('#c27c27',[14,-5,2],[18,-5,2],[18,5,2],[14,5,2])
+    plane('#e7a031',[12,0,2],[15,0,6.5],[17,0,6.8],[18,0,5.6],[18,0,2])
+    plane('#302623',[14,0,4.9],[14.5,0,5.6],[18,0,5.6],[18,0,4.9])
+    plane('#805126',[-5,1.4,4],[3,1.4,2.8],[17,0,1.25],[17,0,2.8],[0,1.4,5.6],[-5,1.4,5.6])
+    plane('#edaa39',[-5,1.4,4.9],[-5,1.4,6.7],[-2,1.4,6.3],[0,1.4,8.3],[4,1.4,7.8],
+      [6,1.4,5.2],[17,0,2.8],[17,0,1.9],[1,1.4,3.6])
+    plane('#312b2b',[-5,1.4,5.6],[4,1.4,4.7],[2,1.4,4.35],[14,0,2.5],[0,1.4,4.2],[1,1.4,4.65])
+    plane('#112737',[-2,1.4,6.2],[0,1.4,8],[3.6,1.4,7.6],[5.3,1.4,5.7])
+    plane('#a57331',[1,1.4,6],[1,1.4,8],[1.4,1.4,8],[1.4,1.4,6])
+    plane('#20252b',[-5,1.4,4],[-5,-1.4,4],[-5,-1.4,6.7],[-5,1.4,6.7])
+    plane('#efd08c',[-5,1.4,5.9],[-5,-1.4,5.9],[-5,-1.4,6.6],[-5,1.4,6.6])
+    plane('#20252b',[-5.6,-2.5,7.8],[-5.6,-2.2,8.2],[-5.6,2.5,3.3],[-5.6,2.2,3])
+    plane('#26292e',[-5.95,0,5.2],[-5,0,5.1],[-5,0,6],[-5.95,0,5.8])
+    for(const a of [-.7,3]){
+      plane('#242629',[a,1,3.9],[a+.32,1,3.9],[.25,3,1.4],[-.25,3,1.4])
+      plane('#75532e',[a,1,3.8],[a+.24,1,3.8],[a+.26,10,8.2],[a,10,8.2])
+    }
+    wheel(0,3,1.4)
+    for(const b of [-18,18]){
+      plane('#ffc157',[-1,0,8.4],[4,0,8],[4,b,8.6],[-1,b,9])
+      plane('#a56521',[-1,0,8.4],[-1,b,9],[-1,b,8.4],[-1,0,7.8])
+      plane('#e49426',[-1,b,9],[4,b,8.6],[4,b,8],[-1,b,8.4])
+    }
+    camp={faces,lights}
+    return camp
+  }
+  // Low fixtures outside the mown strip. Threshold and end lights
+  // face the approaching pilot. The two cameras use the same stations.
+  function pineLights(env){
+    const lamps=[],edge=env.width/2+2.5
+    const pair=(s,x,color)=>{
+      for(const side of [-1,1])lamps.push({s,x:side*x,color})
+    }
+    for(const s of [env.length,0]){
+      const color=s?'#ff5843':'#56f3b9'
+      for(let x=edge;x<edge+13;x+=6)pair(s,x,color)
+    }
+    for(let s=100;s<env.length-50;s+=100)pair(s,edge,'#ffda92')
+    return lamps
+  }
+  // Parallel contours along the stream, from gravel to the deep channel.
+  let banks
+  function pineCreek(){
+    if(banks)return banks
+    const cross=[]
+    for(let x=-610;x<=610;x+=5){
+      const s=creekBed(x),w=16+4*Math.sin(x*.032)+2.5*Math.sin(x*.093)
+      cross.push([x,s,w+1.5*Math.cos(4*x),w+2*Math.sin(3*x)])
+    }
+    banks=[1.65,1.27,1,.83,.58].map(width=>{
+      const row=side=>cross.map(([x,s,a,b])=>[x,s+side*width*(side<0?a:b),0])
+      return row(1).concat(row(-1).reverse())
+    })
+    return banks
   }
 
   // Integrate the local crosswind in half-second steps once per field.
@@ -110,39 +251,29 @@ const Airfield = (() => {
     function bar(kind, x, s, w, l) {
       marks.push({kind, points:[[x,s],[x+w,s],[x+w,s+l],[x,s+l]]})
     }
-    // Grass strips have flush boundary panels and a paired landing
-    // target. At night these are reflectors with no light of their own.
-    if(grass){
-      if(cliff){
-        for(let s=46;s<length-16;s+=72){
-          const chalk=(x,z)=>[centerlineX+x,Math.min(s+z,length-14)]
-          const split=13+6*Math.sin(s), wear=.14+.13*Math.cos(s)
-          // Worn ends and a break in the paint, fixed in runway coordinates.
-          marks.push({kind:'oldCenter',points:[chalk(-.58,1.4),chalk(-.14,0),chalk(.1,1.1),
-            chalk(.58,.3),chalk(.58,split),chalk(-.24,split+2),chalk(-.58,split+1)]})
-          if(s+split+5>=length-14)continue
-          marks.push({kind:'oldCenter',points:[chalk(-.58,split+2.1),chalk(.58,split+.6),
-            chalk(.58,30),chalk(.58-wear,31.7),chalk(.58,35),chalk(.58,42),chalk(.1,41.3),
-            chalk(-.58,43),chalk(-.58,31),chalk(-.46,28),chalk(-.58,27)]})
-        }
+    // The mown grass and lamps define Pine Hollow's unpainted strip.
+    // The Notch shares the rough-surface model but has surviving paint.
+    if(grass && !cliff)return marks
+    if(cliff){
+      for(let s=46;s<length-16;s+=72){
+        const chalk=(x,z)=>[centerlineX+x,Math.min(s+z,length-14)]
+        const split=13+6*Math.sin(s), wear=.14+.13*Math.cos(s)
+        // Worn ends and a break in the paint, fixed in runway coordinates.
+        marks.push({kind:'oldCenter',points:[chalk(-.58,1.4),chalk(-.14,0),chalk(.1,1.1),
+          chalk(.58,.3),chalk(.58,split),chalk(-.24,split+2),chalk(-.58,split+1)]})
+        if(s+split+5>=length-14)continue
+        marks.push({kind:'oldCenter',points:[chalk(-.58,split+2.1),chalk(.58,split+.6),
+          chalk(.58,30),chalk(.58-wear,31.7),chalk(.58,35),chalk(.58,42),chalk(.1,41.3),
+          chalk(-.58,43),chalk(-.58,31),chalk(-.46,28),chalk(-.58,27)]})
       }
-      for(const sign of [-1,1]){
-        // The old right-side paint follows the displaced concrete below.
-        if(cliff && sign>0)continue
-        const x=sign*(half-1)-1
-        for(let s=0;s<length-50;s+=100)bar('edge',x,s,2,10)
-        bar('threshold',x,0,2,32)
-        if(!cliff)bar('threshold',x,length-32,2,32)
-        else {
-          // The right end panel went over the cliff. The left one split.
-          const s=length-32
-          bar('threshold',x,s,2,10)
-          marks.push({kind:'threshold',points:[[x,s+11],[x+2,s+10.5],
-            [x+2,s+26],[x+.8,s+22],[x,s+23]]})
-        }
-        const target=width<30?2:4
-        bar('aim',sign*(half-1-target/2)-target/2,aim+170,target,45)
-      }
+      // The right side went over the cliff. The left end panel split.
+      const x=-half, s=length-32
+      for(let station=0;station<length-50;station+=100)bar('edge',x,station,2,10)
+      bar('threshold',x,0,2,32)
+      bar('threshold',x,s,2,10)
+      marks.push({kind:'threshold',points:[[x,s+11],[x+2,s+10.5],
+        [x+2,s+26],[x+.8,s+22],[x,s+23]]})
+      bar('aim',x+1,aim+170,width<30?2:4,45)
       return marks
     }
     // Both ends of the 5,800 ft strip use Figure A-1. Table 2-4 leaves the
@@ -514,13 +645,21 @@ const Airfield = (() => {
 
   // Sample the plume in world space so it drifts left with the crosswind
   // in either view. Flight time alone determines its shape on replay seek.
-  function wreckSmoke(c,[x,s,h],project,time,reduced){
+  function wreckSmoke(c,[x,s,h],project,time,reduced,env){
     const t=reduced?0:time
     const alpha=c.globalAlpha
     for(let i=0;i<16;i++){
-      const age=(t*.31+i/16)%1
+      const age=(t*.31+i/16)%1, rise=21*age
+      // Follow each puff through the local wind as it rises above the
+      // sheltered pavement. Sampling its history also works on replay seek.
+      const dt=age/(.31*3)
+      let drift=0
+      for(let j=0;j<3;j++){
+        const at=t-(2.5-j)*dt
+        drift+=wind('final',s,at,h+rise*(j+.5)/3,env,x+drift).cross*dt
+      }
       const curl=age*Math.sin(14*age-2*t)
-      const [u,v,k]=project(x-21*age**1.42+1.55*curl,s+1.85*curl,h+21*age)
+      const [u,v,k]=project(x+drift+1.55*curl,s+1.85*curl,h+rise)
       if(k<=0)continue
       const r=(1.52+age*(5.9+1.3*Math.sin(16*age-3*t)))*k
       const haze=c.createRadialGradient(u,v,0,u,v,r)
@@ -534,6 +673,6 @@ const Airfield = (() => {
     c.globalAlpha=alpha
   }
 
-  return {thresholdCount,markings,papi,signal,shelfLights,power,deckEdge,endSlab,brokenConcrete,wreckSmoke,windsock,tumbleweeds,drawTumbleweed}
+  return {thresholdCount,markings,papi,signal,shelfLights,power,deckEdge,endSlab,brokenConcrete,wreckSmoke,windsock,pineCamp,pineLights,pineCreek,tumbleweeds,drawTumbleweed}
 })()
 if (typeof module!=='undefined') module.exports = Airfield

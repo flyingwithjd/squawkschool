@@ -61,6 +61,8 @@
     impossible: {label:'Extreme',      name:'The Notch',  width:20,  length:1360, aim:480, ridges:1.85, grass:true, night:true, cliff:true, fog:136, cross:-6, gust:1.6,
       centerlineX:4}
   }
+  // A break in the pines where the creek crosses short final.
+  const creekBed=x=>-154+33*Math.sin(.022*x)+18*Math.cos(.043*x)+13*Math.sin(.009*x)
   // Scatter a whole wood, then leave a clearing with independent,
   // scalloped edges. One seeded map drives both cameras and collisions.
   function forest({length:runwayLength,night}) {
@@ -148,9 +150,23 @@
       const h=Math.min(21+rand()*44, !clearing && s<0 && distance<40 ? ((night?480:550)-s)*.044 : 72)
       grow(x,s,h,Math.min(11,h*.19+1))
     }
-    // Only trees with a footing on the shelf can stop the airplane.
-    return trees.filter(t=>!night || (t.x<=rim(t.s)-1 &&
-      t.s+t.r<length-92-34*Math.sin(t.x*.12))).sort((a,b)=>b.s-a.s)
+    // Scatter young stands between mature trees on the valley sides.
+    // Keep the narrow flight corridor and its established crowns intact.
+    if(!night)for(let i=0;i<275;i++){
+      const edge=rand()<.5?-1:1
+      const x=edge*(88+rand()*420),s=rand()*(length+2520)-1460
+      for(let j=0;j<8;j++){
+        const h=14+rand()*26
+        grow(x+rand()*58-29,s+rand()*120-60,h,h*.27)
+      }
+    }
+    // Clear the banks and the hangar apron after generating the trees.
+    // This preserves the positions of the snags along the approach.
+    return trees.filter(({x,s,r})=>{
+      if(night)return x<=rim(s)-1 && s+r<length-92-34*Math.sin(x*.12)
+      if(Math.abs(x)<620 && Math.abs(s-creekBed(x))<33+r)return false
+      return !(x>0 && x<180+r && s>388+x*1.53-r && s<865+r)
+    }).sort((a,b)=>b.s-a.s)
   }
   // Width of the bench measured from the strip center. The same edges
   // constrain the standing timber, the drawn rock and wing clearance.
@@ -761,9 +777,12 @@
       // sink comes after breakout, followed by lift over the tall pines.
       const outflow=pulse(-835,138), rebound=pulse(-565,100)
       const exposed=smooth(h/45)
-      cross+=side*KNOT*(3.25*outflow-1.55*rebound)
+      // A gap in the upwind pines exposes the last stretch before the
+      // threshold. The taller stand alongside the strip shelters the flare.
+      const gap=exposed*pulse(-170,110)
+      cross+=side*KNOT*(3.25*outflow-1.55*rebound+4*gap)
       up+=exposed*(1.3*pulse(-1100,110)-5.1*outflow+1.85*rebound)
-      roll+=side*exposed*(3.8*outflow-2.9*rebound)
+      roll+=side*(exposed*(3.8*outflow-2.9*rebound)+6*gap)
     }
     if(env.cliff){
       // Air climbing from the valley spills over the lip. The strongest
@@ -965,7 +984,7 @@
       track:0, sideSpeed:0, axle:0, suspensionRate:0, noseSink:0, rollBank:0, rollOffset:0,
       wheels:Object.fromEntries(Object.keys(gear).map(key=>[key,{down:false,flex:0,touched:false}])),
       touches:[], buffet:0,
-      wind: air, yaw: 0, bank: 0, rollRate: 0, pitch: TRIM_PITCH, pitchRate: 0, alpha: TRIM_ALPHA,
+      wind: air, windTravel: 0, yaw: 0, bank: 0, rollRate: 0, pitch: TRIM_PITCH, pitchRate: 0, alpha: TRIM_ALPHA,
       speed: env.trim, gamma: FINAL, vz: env.trim * Math.sin(FINAL)+air.up,
       stalled: false, warning: 0, separated: 0, hadStall: false, groundEffect: 0,
       time: 0, pull: 0, turn: 0, power: 1, idle: false, contact: null,
@@ -974,6 +993,9 @@
         lineLimit:Math.min(24,env.width/2),pathLimit:9},
       rollTime: 0, settledTime: 0, ended: false, reason: '', flareTime: null, roundout: null, balloon: 0, minSpeed: env.trim
     }
+    // Enter Pine Hollow with a little crab already established so the
+    // player can read the needles before making the first correction.
+    if(env.storm && start==='final')f.yaw=f.track=Math.asin(-.2*air.cross/(env.trim*Math.cos(FINAL)))/RAD
     f.power=approachPower(s,clearance(f))
     return f
   }
@@ -1533,6 +1555,9 @@
   }
   function advance(f, input, dt) {
     if (f.ended) return
+    // Signed feet carried by the crosswind. Integrate on the flight clock
+    // so easing out of a gust never unwinds the motion of the clouds.
+    f.windTravel+=f.wind.cross*dt
     f.time += dt
     f.pull = damp(f.pull, clamp(input.pull, -1, 1), 13, dt)
     f.turn = damp(f.turn, clamp(input.turn, -1, 1), 13, dt)
@@ -1802,7 +1827,8 @@
       text='Finish the correction sooner. Level the wings and look for any remaining sideways drift.'
     } else if(station>1400 || station<800) {
       title=station>1400?'Long landing':'Early touchdown'
-      text='Look for the paired white markers about '+(f.env.aim+170).toLocaleString('en-US')+' ft past the threshold.'
+      text=f.env.cloud?'Use the hangar on the right to judge midfield. Touch down between the wheel tracks as you come alongside it.':
+        'Look for the paired white markers about '+(f.env.aim+170).toLocaleString('en-US')+' ft past the threshold.'
     } else if(tooFast || flat) {
       title=flat?'Nearly flat':'Fast touchdown'
       text='Ease the nose up a little more through the flare. Watch the airspeed as you hold the plane just above the runway.'
@@ -1854,7 +1880,11 @@
   // The demonstration flies the same model as a player, with a gradual pull.
   function demo(f) {
     const track = groundVelocity(f)
-    if(f.contact)return {pull:clamp(.25*(1-f.rollTime/8),0,.25),turn:-f.wind.cross*.018}
+    if(f.contact){
+      // Hold the nose clear a little longer over Pine Hollow's ruts.
+      const hold=f.env.cloud?.27:.25
+      return {pull:hold*clamp(1-f.rollTime/8,0,1),turn:-f.wind.cross*.018}
+    }
     const windBank=-.1*f.wind.cross*smooth((42-f.h)/37)
     // Lead the final crosswind so both mains track through the gap.
     const lead=f.env.cliff?1.1*smooth((f.s+575)/510):0
@@ -1883,7 +1913,7 @@
     }
     return {pull:curve(dy,.015,dy<0),turn:curve(dx,.05)}
   }
-  const api = { wetness, innerLimit, fractureEdge, slabHeight, tire, noseImpact, treeProfile, indicated, kias, REST_PITCH, TRIM, CRITICAL, scenario, airports, practice, directStrike, wingDrop, daily, score, scoreLetter, surfaceHeight, firstHeight, clearance, airspeed, initial, advance, grade, demo, yoke, aero, groundEffect, path, groundVelocity, projectedStation, hardestImpact, mainSink, clamp, KNOT, runway, wheelbase, relief, wind, cliffEdge, rockLimit, rim, endLip, endRim, endPanel, panelPoint, cliffSection, slabs, slabEdge, downslope, dt: 1 / 120, report }
+  const api = { creekBed, wetness, innerLimit, fractureEdge, slabHeight, tire, noseImpact, treeProfile, indicated, kias, REST_PITCH, TRIM, CRITICAL, scenario, airports, practice, directStrike, wingDrop, daily, score, scoreLetter, surfaceHeight, firstHeight, clearance, airspeed, initial, advance, grade, demo, yoke, aero, groundEffect, path, groundVelocity, projectedStation, hardestImpact, mainSink, clamp, KNOT, runway, wheelbase, relief, wind, cliffEdge, rockLimit, rim, endLip, endRim, endPanel, panelPoint, cliffSection, slabs, slabEdge, downslope, dt: 1 / 120, report }
   if (typeof module !== 'undefined') module.exports = api
   else root.Landing = api
 })(globalThis)

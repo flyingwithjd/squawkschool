@@ -188,7 +188,10 @@ const LandingReplay=(()=>{
     // Allocate only for a Notch replay that comes within sight of a wreck.
     let layer
     const wreckLayer=()=>layer??=document.createElement('canvas').getContext('2d')
-    const markings=field.markings(f.env.width,f.env.length,f.env)
+    const layout={
+      markings:field.markings(f.env.width,f.env.length,f.env),
+      lamps:f.env.cloud?field.pineLights(f.env):null
+    }
     const distance=100
     const edge=damage?null:f.excursion, home=initialView(edge,f)
     const hazard=f.fracture||f.wreckHit
@@ -459,7 +462,7 @@ const LandingReplay=(()=>{
       c.clearRect(0,0,w,h)
       c.translate(left,middle);c.scale(scale,scale)
       c.lineCap='round'
-      pavement(c,surface,f.env,scale,project,markings,active,f.treeHit?.tree,f.rockHit,time,reduced,surface.h+4+distance*se,brushed,wreckLayer)
+      pavement(c,surface,f.env,scale,project,layout,active,f.treeHit?.tree,f.rockHit,time,reduced,surface.h+4+distance*se,brushed,wreckLayer)
       if(wheel)edgeGuide(c,p,f.env,edge,scale,project,smooth((time-edge.time+3.6)/.55))
       if(showSlab){
         // Outline the leading edge behind the moving gear.
@@ -641,7 +644,7 @@ const LandingReplay=(()=>{
     c.restore()
   }
 
-  function pavement(c,p,env,scale,project,markings,damaged,hitTree,rockHit,time,reduced,eyeHeight,brushed,wreckLayer) {
+  function pavement(c,p,env,scale,project,{markings,lamps},damaged,hitTree,rockHit,time,reduced,eyeHeight,brushed,wreckLayer) {
     const elevation=Landing.surfaceHeight(env,p.s)
     const local=([x,s,h])=>project(s-p.s,Landing.surfaceHeight(env,s)-elevation-p.h+h,x-p.x)
     const flat=(x,z)=>project(x,Landing.surfaceHeight(env,p.s+x)-elevation-p.h,z)
@@ -854,7 +857,19 @@ const LandingReplay=(()=>{
       const half=env.width/2, center=-p.x
       // A warm tint marks the transition to dirt under the skid tracks.
       if(env.cliff)strip(near,center-half-120,far-near,120,'#b0875c24')
-      strip(near,center-half,env.cliff?Landing.endLip[0][1]:far-near,env.width,'#40557435')
+      if(env.cloud){
+        // The creek marks the gap gust on short final. Match the banks
+        // in the pilot view, fading with distance like the replay grid.
+        const distance=Math.abs(p.s-Landing.creekBed(p.x))
+        if(distance<235){
+          c.globalAlpha=smooth((235-distance)/100)
+          path(field.pineCreek()[2].map(local),true)
+          c.fillStyle='#5bacc632';c.fill()
+          c.strokeStyle='#89c5d764';c.lineWidth=1/scale;c.stroke()
+          c.globalAlpha=1
+        }
+      }
+      strip(near,center-half,env.cliff?Landing.endLip[0][1]:far-near,env.width,env.cloud?'#51847742':'#40557435')
       c.strokeStyle='#7391b82b';c.lineWidth=.8/scale
       for(let j=-20;j<=20;j++){
         const x=12*j-p.s%12,z=-12*j-p.x%12
@@ -1011,7 +1026,7 @@ const LandingReplay=(()=>{
             const [u,v,d]=local([x,s,h])
             return d>.2?[u/d,v/d,1/d]:[0,0,0]
           }
-          field.wreckSmoke(layer,site.smoke,smokePoint,time,reduced)
+          field.wreckSmoke(layer,site.smoke,smokePoint,time,reduced,env)
         }
         layer.globalCompositeOperation='destination-out'
         layer.fillStyle=layer.strokeStyle='#000'
@@ -1124,6 +1139,20 @@ const LandingReplay=(()=>{
       c.resetTransform()
       c.drawImage(layer.canvas,0,0)
       c.restore()
+    }
+    if(lamps){
+      for(const {x,s,color} of lamps){
+        const range=Math.hypot(s-p.s,x-p.x)
+        if(range>=165)continue
+        const head=local([x,s,1.05]),[u,v,d]=head
+        if(d<=.35)continue
+        c.globalAlpha=smooth((165-range)/65)*smooth((d-.35)/.36)
+        path([local([x,s,0]),head],false)
+        c.strokeStyle='#93a6bb';c.lineWidth=1/scale;c.stroke()
+        c.beginPath();c.arc(u/d,v/d,Math.max(1.5/scale,.15/d),0,2*Math.PI)
+        c.fillStyle=color;c.fill()
+      }
+      c.globalAlpha=1
     }
     const sock=field.windsock(env,time,reduced)
     if(sock && Math.abs(sock.s-p.s)<160){

@@ -21,7 +21,7 @@
     const main = canvas.getContext('2d', {alpha:false})
     let c=main, L, night, mesa, light, beam
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
-    let paintLayout, lightBar, fieldEnv
+    let paintLayout, lightBar, fieldEnv, pineLamps
     let R, terrain, width, height, focal, reach, eye, ca, sa, cp, sp, f, sky, haze, sunX
     function shape(pts, color, edge, weight = 1, pen = c) {
       pen.beginPath()
@@ -162,12 +162,13 @@
         const line=[]
         for(let i=-300;i<=300;i++){
           const x=i*44, u=x/z-f.yaw*D
+          const crown=rng()*24
           if(Math.abs(u)>reach/focal+.08)continue
-          const rise=17*Math.sin(.0016*x+k*5)+9*Math.sin(.004*x+k)+rng()*24
+          const rise=17*Math.sin(.0016*x+k*5)+9*Math.sin(.004*x+k)+crown
           line.push([u*focal,(eye-24-rise)*scale])
         }
         const y=(eye+165)*scale
-        const tint=['#324555','#293f49','#233b40'][k]
+        const tint=['#485568','#354756','#233b40'][k]
         line.push([reach+50,y],[-reach-50,y])
         shape(line,gradient((eye-40)*scale,y,[[0,tint],[1,tint+'00']]))
       }
@@ -216,6 +217,11 @@
         line(x-w*.3,y+h*.6,x+w*.82,y+h*.3,'#ffc79836',.7)
       }
       mountains(f.yaw * D, f.h)
+      if(f.env.grass){
+        c.fillStyle=gradient(0,.32*focal,[[0,'#405163'],[.3,'#273e40'],[1,'#162a2d']])
+        c.fillRect(-reach,0,reach*2,reach)
+        distantWoodland()
+      }
       if(f.env.storm){
         atmosphere(c,f,eye,{focal,ca,sa,cp,sp},reduced.matches,true)
         if(!reduced.matches)for(const flash of f.env.storm){
@@ -231,12 +237,10 @@
             LandingWeather.bolt(c,flash,age,x,0,.21*focal,clamp(focal*.0013,1.05,2.6),Math.sin(flash.seed)*.28)
         }
       }
-      if(f.env.grass || mesa){
-        const ground=mesa?['#b57554','#b5835d','#94654a']:
-          ['#253b48','#233b3c','#162a2d']
-        c.fillStyle=gradient(0,.32*focal,[[0,ground[0]],[.3,ground[1]],[1,ground[2]]])
+      if(f.env.grass)return
+      if(mesa){
+        c.fillStyle=gradient(0,.32*focal,[[0,'#b57554'],[.3,'#b5835d'],[1,'#94654a']])
         c.fillRect(-reach,0,reach*2,reach)
-        if(f.env.grass && !night)distantWoodland()
         return
       }
       c.fillStyle = gradient(0,reach,[[0,'#4e4c5a'],[.04,'#2e3644'],[.18,'#172738'],[1,'#101928']])
@@ -418,12 +422,12 @@
       const rim=lit?'#b1ac6b':dusk?'#bc8a6c':'#132334'
       const lean=rng()*26-13, center=y=>72+lean*(1-y/384)
       shape([[center(4),4],[68,384],[76,384]],lit?'#775137':dusk?'#352d2a':'#070d15',null,1,pen)
-      const tiers=8+variant%7, base=246+rng()*98
+      const tiers=8+variant%7, base=dusk?270+rng()*83:246+rng()*98
       // Alternate clusters of boughs, leaving gaps near the lower trunk.
       // Keep the silhouette identical in the ambient and illuminated layers.
       for(let j=tiers;j>=0;j--){
         const t=j/tiers,y=base*t, x=center(y)
-        const spread=10+variant%5+56*t**(.64+variant%4*.15)
+        const spread=dusk?5+variant%5+62*t**(.46+variant%5*.22):10+variant%5+56*t**(.64+variant%4*.15)
         for(const side of [-1,1]){
           const w=side*spread*(.72+.28*rng()), drop=18+30*rng()
           const outline=[[x-side*3,y-35]]
@@ -453,8 +457,33 @@
       const sprite=pineSprite(t.tint,lighting)
       c.drawImage(sprite,0,sprite.height*t.start,sprite.width,sprite.height*(t.end-t.start),t.x,t.y,t.w,t.h)
     }
+    // Wisps caught among the pines lining the valley. Project at a
+    // fixed altitude on either side, leaving a gap over the strip.
+    let mist
+    function valleyMist(s){
+      const d=s-f.s
+      if(d<95 || d>3400)return
+      mist ||= LandingWeather.mistTile()
+      const phase=s*.061
+      // Broad, sheltered banks drift more slowly than the wisps aloft.
+      const drift=.38*LandingWeather.travel(f,reduced.matches)
+      const fade=clamp((d-95)/285,0,1)*clamp((3400-d)/870,0,1)*clamp((f.env.cloud.base+26-eye)/25,0,1)
+      for(const side of [-1,1]){
+        const z=phase*side
+        const x=side*(365+123*Math.cos(z+.6))+drift
+        const [u,v,k,depth]=project(x,s,51+24*Math.sin(z))
+        if(depth<40)continue
+        const w=(885+136*Math.sin(3*z))*k,h=(157+43*Math.sin(z*2))*k
+        if(Math.abs(u)>width*.75+w*.5)continue
+        c.globalAlpha=fade*(.37+.12*Math.cos(z*7))
+        c.drawImage(mist,u-w*.5,v-h*.5,w,h)
+      }
+      c.globalAlpha=1
+    }
     function pines(lit,roll){
       // Insert the mast in the same back-to-front pass as the trees.
+      let hangar=f.env.cloud && f.s<840
+      let bank=2700
       let sock=!night && Airfield.windsock(f.env,f.time,reduced.matches)
       if(!lit){
         let count=0
@@ -497,16 +526,18 @@
         visible.length=count
       }
       for(const t of visible){
+        if(!night)while(bank>t.station){valleyMist(bank);bank-=425}
+        if(hangar && t.station<790){camp();hangar=false}
         if(sock && t.depth<sock.s-f.s){
           windsock(sock)
           sock=null
         }
-        if(t.depth>4500 || !t.edge)continue
+        if(t.depth>(night?4500:3650) || !t.edge)continue
         if(lit)c.globalAlpha=t.edge*transmission(t.depth*1.4)
         else {
           // Aerial perspective follows each tree's range, never the
           // height of a horizontal strip painted across the windshield.
-          c.globalAlpha=t.edge*(night?transmission(t.depth*1.22):clamp((4500-t.depth)/3900,0,1)/(1+(t.depth/1900)**2))
+          c.globalAlpha=t.edge*(night?transmission(t.depth*1.22):clamp((3650-t.depth)/2950,0,1)/(1+(t.depth/1140)**2))
           if(t.grounded && t.w>5){
             // Spread the contact shadow across the uneven understory.
             c.fillStyle=night?'#01060c45':'#06171f46'
@@ -517,8 +548,14 @@
             }
           }
         }
+        if(!night && t.grounded && t.w>6){
+          const size=t.w*(1.22+.05*t.tint)
+          c.drawImage(clumps[t.tint%5],t.x+.5*t.w-.5*size,t.y+t.h-.18*size,size,.228*size)
+        }
         drawPine(t,lit?'beam':night?'dark':'dusk')
       }
+      if(!night)while(bank>f.s){valleyMist(bank);bank-=425}
+      if(hangar)camp()
       if(sock)windsock(sock)
       c.globalAlpha=1
     }
@@ -527,25 +564,47 @@
     // Downsample along the runway so far corrugations merge into the turf.
     const tracks=new Map()
     function trackTexture(env){
-      const density=2, w=env.width*density+1, h=env.length*density
+      // Carry the wet grass beyond the markers. Fade the mown edge
+      // into taller meadow grass instead of ending at a rectangular cut.
+      const skirt=env.cloud?26:0, half=env.width/2+skirt, length=env.length+2*skirt
+      const density=2, w=half*2*density+1, h=length*density
       const heights=new Float32Array(w*h), tone=new Float32Array(w*h)
       for(let j=0;j<h;j++)for(let i=0;i<w;i++){
-        heights[j*w+i]=Landing.relief(env,j/density,i/density-env.width/2)
+        heights[j*w+i]=Landing.relief(env,j/density-skirt,i/density-half)
       }
       const noise=random(935)
       for(let j=0;j<h;j++){
-        const s=j/density, shift=.22*Math.sin(s*.036)+.08*Math.sin(s*.17)
+        const s=j/density-skirt, shift=.22*Math.sin(s*.036)+.08*Math.sin(s*.17)
         const wet=env.cliff?Landing.wetness(s):0
+        // The cut wanders slightly, and the tracks build up around the
+        // landing area. Bake the wear into the turf so it recedes with it.
+        const swath=Math.sin(s*.046)*.42+Math.cos(s*.17)*.19
+        const end=Math.min(s,env.length-s)
+        const worn=skirt?clamp(end/160,0,1)*(.64+.36*clamp((s-310)/260,0,1)):0
         for(let i=0;i<w;i++){
-          const x=i/density-env.width/2, k=j*w+i, y=heights[k]
+          const x=i/density-half, k=j*w+i, y=heights[k]
           const slope=heights[Math.min(k+w,heights.length-1)]-heights[Math.max(k-w,0)]
           const across=heights[k+(i<w-1?1:0)]-heights[k-(i>0?1:0)]
           const rut=Math.abs(Math.abs(x-shift)-4.1)
           const wear=clamp(1.35-rut,0,1)
-          const verge=clamp((env.width/2-Math.abs(x))*.35,0,1)
           const turf=5*Math.sin(.08*s+.42*x)+4*Math.cos(s*.16-.83*x)+5*Math.cos(3*x+.016*s)
           const grain=(noise()-.5)*17
           const shade=clamp(slope*265-across*66,-64,58)
+          if(skirt){
+            const patch=Math.sin(.42*x+.084*s)+.7*Math.cos(.81*x-.16*s)+.5*Math.sin(.69*s+.24*x)
+            const rough=env.width/2-Math.abs(x-swath)+grain*.065+patch*.37
+            const mown=clamp(rough*.31+.5,0,1)*clamp((end+patch)/12+.5,0,1)
+            const furrow=clamp(1.45-rut*1.16+.22*patch,0,1)*worn
+            const stripe=3.5*Math.sin(1.36*x+swath)
+            const mottling=9*Math.sin(.142*x+.055*s)+7*patch
+            const standing=clamp((-y-.025)*15+furrow*.4+grain*.014,0,1)
+            const sheen=standing*(28+2.1*grain+clamp(shade*1.45,-32,48))
+            const roughness=1-.44*mown
+            tone[k]=57+66*mown+stripe+(turf*1.8+grain*2.9+mottling)*roughness+
+              shade*(.44+.43*mown)+mown*sheen-furrow*(36+grain+6*Math.sin(.071*s+.35*x))
+            continue
+          }
+          const verge=clamp((env.width/2-Math.abs(x))*.35,0,1)
           tone[k]=122+turf+grain+shade+27*y-24*wear-21*(1-verge)
           // Narrow streaks of reflected sky break up the wet surface.
           if(wet)tone[k]+=wet*(clamp(2.6*shade-41,0,43)-7)
@@ -560,18 +619,24 @@
         }
         levels.push(next)
       }
-      const colors=new Uint8ClampedArray((env.cliff?9:1)*256*4)
+      const colors=new Uint8ClampedArray((skirt?17:9)*256*4)
       for(let i=0;i<colors.length/4;i++){
-        const shade=(i%256)/122, wet=Math.floor(i/256)/8
-        colors.set(env.night?[142*shade+13,135*shade+11,122*shade+10,255]
-          :[74*shade+8,91*shade+13,76*shade+19,255],i*4)
+        const shade=(i%256)/122, band=Math.floor(i/256)
+        if(skirt){
+          const sheen=Math.max(0,shade-1.16)
+          const earth=Math.max(0,1-Math.abs(shade-.73)*4)
+          colors.set([77*shade+9+11*earth,89*shade+15,46*shade+30+75*sheen,255*band/16],i*4)
+          continue
+        }
+        const wet=band/8
+        colors.set([142*shade+13,135*shade+11,122*shade+10,255],i*4)
         if(wet){
           colors[i*4]-=28*wet*shade
           colors[i*4+1]-=6*wet*shade
           colors[i*4+2]+=24*wet*shade
         }
       }
-      return {w,levels,density,colors:new Uint32Array(colors.buffer)}
+      return {w,levels,density,half,length,skirt,colors:new Uint32Array(colors.buffer)}
     }
     const surfaceTile=document.createElement('canvas').getContext('2d')
     let framePixels, pixels
@@ -597,30 +662,38 @@
       }
       const key=f.env.difficulty
       if(!tracks.has(key))tracks.set(key,trackTexture(f.env))
-      const {w:stride,levels,density,colors}=tracks.get(key)
+      const {w:stride,levels,density,half,length,skirt,colors}=tracks.get(key)
+      const fade=skirt?16/(skirt*density):0
       let min=cols,max=0,first=rows,last=0
       for(let j=0;j<rows;j++){
         const depth=eye*focal*scale/((j+.5)*cp)
         const along=(depth+eye*sp)/cp, step=depth/(focal*scale)
         const x0=f.x+along*sa+(left*scale+.5)*step*ca
-        const a=Math.max(0,Math.ceil((-R-x0)/(step*ca)))
-        const b=Math.min(cols,Math.ceil((R-x0)/(step*ca)))
+        const a=Math.max(0,Math.ceil((-half-x0)/(step*ca)))
+        const b=Math.min(cols,Math.ceil((half-x0)/(step*ca)))
         if(a>=b)continue
         const station=f.s+along*ca-(left*scale+.5+a)*step*sa
         const ds=-step*sa
         const tint=night?256*Math.round(8*Landing.wetness(station+ds*(b-a)*.5)):0
-        if(Math.min(station,station+(b-a)*ds)>L || Math.max(station,station+(b-a)*ds)<0)continue
+        if(Math.min(station,station+(b-a)*ds)>L+skirt || Math.max(station,station+(b-a)*ds)<-skirt)continue
         const level=clamp(Math.floor(Math.log2(density*depth/((j+.5)*cp))),0,levels.length-1)
         const data=levels[level], rate=density/(1<<level)
         const offset=j*framePixels.width
-        let x=(x0+a*step*ca+R)*density, z=station*rate
+        let x=(x0+a*step*ca+half)*density, z=(station+skirt)*rate
         for(let i=a;i<b;i++,x+=step*ca*density,z+=ds*rate){
-          if(z<0 || z>=L*rate)continue
+          if(z<0 || z>=length*rate)continue
           const row=Math.min(Math.floor(z),data.length/stride-2)
           const col=Math.floor(x), frac=x-col, k=row*stride+col
           const v=data[k]+frac*(data[k+1]-data[k])
           const u=data[k+stride]+frac*(data[k+stride+1]-data[k+stride])
-          pixels[offset+i]=colors[tint+clamp(Math.round(v+(u-v)*Math.min(1,z-row)),0,255)]
+          // Pine Hollow uses the second palette axis to blend the verge
+          // into the meadow. The Notch uses it for wet pavement.
+          let edge=tint
+          if(skirt){
+            const margin=Math.min(x,stride-1-x,z*density/rate,(length-z/rate)*density)
+            edge=256*clamp(Math.round(fade*margin),0,16)
+          }
+          pixels[offset+i]=colors[edge+clamp(Math.round(v+(u-v)*Math.min(1,z-row)),0,255)]
         }
         min=Math.min(min,a); max=Math.max(max,b)
         first=Math.min(first,j); last=j+1
@@ -749,12 +822,149 @@
       }
       c.globalAlpha=1
     }
+    // Seed low bracken and grass in clumps. Reuse a few small transparent
+    // sprites, including the shadow underneath, rather than drawing every
+    // blade every frame. All of it stays below the tree collision geometry.
+    const brush=[],clumps=[]
+    function growBrush(){
+      const rng=random(278)
+      for(let n=0;n<9;n++){
+        const tile=document.createElement('canvas')
+        tile.width=192;tile.height=72
+        const pen=tile.getContext('2d')
+        const fern=n<5
+        const colors=fern?['#0f202a','#1b302e','#2c4335','#5a5540']:['#1b2a2b','#344237','#4e5b3f','#938758']
+        pen.fillStyle='#0c182c66'
+        pen.beginPath();pen.ellipse(95,58,89,10,0,0,2*PI);pen.fill()
+        for(let i=0;i<20;i++){
+          const x=16+156*rng(),y=48+14*rng()
+          const h=(10+40*rng())*(1-Math.abs(x-96)*.006)
+          for(let j=0;j<15;j++){
+            const lean=(rng()-.57)*h*1.5, tip=x+lean, rise=h*(.26+.74*rng())
+            const blade=fern?4+rng()*8:1+rng()*2
+            shape([[x-blade,y],[tip,y-rise],[x+blade*.22,y-rise*.47],[x+blade,y+1]],
+              colors[Math.floor(rng()*3)],null,1,pen)
+            if(rng()<.32)shape([[tip,y-rise],[tip*.6+x*.4,y-rise*.53]],null,colors[3],1.7,pen)
+          }
+        }
+        clumps.push(tile)
+      }
+      for(let j=0;j<970;j++){
+        const s=-810+rng()*(L+990), side=rng()<.5?-1:1
+        const offset=Math.abs(4*Math.sin(.07*s)+2*Math.cos(.21*s))
+        const x=side*(18+offset+135*rng()**2)
+        if((x>0 && x<158 && s>640 && s<849)||Math.abs(s-Landing.creekBed(x))<26)continue
+        brush.push({x,s,w:3+rng()*Math.min(19,Math.abs(x)*.22),tile:Math.floor(rng()*9)})
+      }
+      // Reeds hug both banks, leaving an open band of reflected sky.
+      for(let j=0;j<290;j++){
+        const x=rng()*680-340,s=Landing.creekBed(x)+(rng()<.5?-1:1)*(23+rng()*14)
+        brush.push({x,s,w:5+13*rng(),tile:Math.floor(rng()*8)})
+      }
+      // Small tufts left by the mower. Leave the turnoff to the shed clear.
+      for(const side of [-1,1]){
+        for(let s=0;s<L;s+=2+12*rng()){
+          if(side>0 && s>660 && s<719)continue
+          const x=side*(R+.9+3*rng())
+          brush.push({x,s,w:1.4+2.6*rng(),tile:5+Math.floor(rng()*4)})
+        }
+      }
+      brush.sort((a,b)=>b.s-a.s)
+    }
+    function verge(){
+      if(!clumps.length)growBrush()
+      for(const t of brush){
+        if(t.s<f.s)break
+        const ds=t.s-f.s
+        if(ds>900||Math.abs(t.x-f.x-ds*sa)>ds*.64+t.w)continue
+        const [x,y,k,z]=project(t.x,t.s)
+        const w=k*t.w
+        if(z<2||Math.abs(x)>width*.67+w||y>height+w*.4||w<1)continue
+        c.globalAlpha=clamp((900-ds)/800,0,.74)
+        c.drawImage(clumps[t.tile],x-.5*w,y-.23*w,w,.28*w)
+      }
+      c.globalAlpha=1
+    }
+    function camp(){
+      const dist=790-f.s
+      if(dist<0 || dist>3000 || project(59,847)[0]>reach)return
+      const {faces,lights}=Airfield.pineCamp()
+      c.globalAlpha=clamp((3000-dist)/2080,0,1)
+      for(const face of faces)poly(face.points,face.color)
+      for(const {x,s,h,size,color} of lights){
+        const [u,v,k,z]=project(x,s,h)
+        if(z<=1||Math.abs(u)>reach+size*k)continue
+        const r=Math.max(4,k*size)
+        glow(u,v,r,color+'ad',color+'00')
+        circle(u,v,Math.max(.85,k*.36),'#fff0c6')
+      }
+      c.globalAlpha=1
+    }
+    // A shallow gravel apron and a pair of curved wheel tracks leading
+    // from the hangar door to the runway. No painted taxiway on the turf.
+    function apron(){
+      if(f.s>850)return
+      poly([[16,675],[51,692],[56,663],[146,682],[171,742],[163,845],[62,851],[55,747],[15,705]],'#3c4740')
+      for(const offset of [-4,4]){
+        const rut=[]
+        for(let j=0;j<=14;j++){
+          const a=j*PI/28
+          rut.push([19+(106+offset)*Math.sin(a),787-(96+offset)*Math.cos(a)])
+        }
+        poly(rut.concat(rut.map(([x,s])=>[x+1.3,s-1.3]).reverse()),'#202d2ea3')
+      }
+    }
+    // Narrow ripples reflect the warm gap in the storm. Anchor their
+    // positions to the gravel bars so they stay put through a bank.
+    const ripples=[]
+    function creek(){
+      if(f.s> -40)return
+      if(!ripples.length){
+        const rng=random(882)
+        for(let j=0;j<400;j++){
+          const x=730*(rng()-.5)
+          ripples.push([x,Landing.creekBed(x)+(rng()-.5)*19,1+rng()*12,rng()])
+        }
+      }
+      const colors=['#192d32','#595645','#283e4c','#4c6576','#61788a']
+      Airfield.pineCreek().forEach((pts,j)=>poly(pts,colors[j]))
+      for(const [x,s,len,t] of ripples){
+        if(s<f.s+15)continue
+        const [u,v,k,z]=project(x,s)
+        if(z<5||Math.abs(u)>width*.7||v>height)continue
+        const gleam=clamp(1-Math.abs((x-f.x)/(s-f.s)+.16)*7,0,1)
+        line(u,v,u+k*len,v,k*.35+t>.8?(gleam>t*.55?'#ffcb9887':'#c2e1ff73'):'#0e283850',clamp(k*.37,.54,1.9))
+      }
+    }
+    function stripLights(){
+      for(const {x,s,color} of pineLamps){
+        const [u,v,k,z]=project(x,s,1.05)
+        if(z<4||Math.abs(u)>width*.8||v>height)continue
+        const r=clamp(.45+k*.22,.72,4)
+        c.globalAlpha=clamp(1.36-z/3000,.14,1)
+        if(k>.85){
+          line(u,v,u,v+k,'#1a2326',Math.max(1,k*.37))
+          line(u,v+k*.32,u,v+k*.63,'#e3974b',Math.max(1,k*.41))
+          const [a,b]=project(x,s)
+          // Broken streak on the wet grass in front of the lamp.
+          for(let j=0;j<4;j++){
+            const [l,t]=project(x+.04*Math.sin(s+j),s-(j+1)*.67)
+            line(a,b,l,t,color+'25',k*(.38-.05*j))
+          }
+        }
+        const halo=clamp(4.8+3.2*k,5,30)
+        glow(u,v,halo,color+'54',color+'00')
+        glow(u,v,halo*.4,color+'ae',color+'00')
+        circle(u,v,r,s>0&&s<L?'#fff5d4':color)
+      }
+      c.globalAlpha=1
+    }
     function meadow(lit){
       const dark=night&&!lit
       const atEnd=night && f.s+visibility*6>Landing.endLip.at(-1)[1]
       if(night)c.save()
       if(night)shelf(lit,atEnd)
-      else rect(-R-70,-125,2*R+140,L+167,'#24373a')
+      else {creek();apron()}
       // The meadow extends out to the tree line with a ragged verge.
       for(const side of [-1,1]){
         if(night && side>0)continue
@@ -765,8 +975,7 @@
         }
         poly(fringe,dark?'#101920':lit?'#71643c':'#314a49')
       }
-      if(!night)rect(-R,0,2*R,L,'#526f65')
-      else if(dark)rect(-R,0,2*R,L,'#111d23')
+      if(dark)rect(-R,0,2*R,L,'#111d23')
       if(!dark){
         roughField()
         for(const {kind,points} of paintLayout){
@@ -813,14 +1022,8 @@
         }
         return
       }
-      // Reflective stakes on the grass strip at Pine Hollow.
-      for(const side of [-1,1])for(let s=L;s>=0;s-=s%100||100){
-        const x=side*(R+1),[u,v,k,z]=project(x,s,1.45)
-        if(z<1||Math.abs(u)>reach||v>reach)continue
-        line(u,v,u,v+1.45*k,'#28291d',Math.max(.55,.32*k))
-        line(u,v,u,v+Math.max(.75,.48*k),s===L?'#ff753a':'#fff6cf',Math.max(1.35,.49*k))
-      }
-      c.globalAlpha=1
+      verge()
+      stripLights()
     }
     const blockers=[]
     function wreckage(model){
@@ -888,7 +1091,7 @@
       }
       if(model.smoke && dist>8){
         c.globalAlpha*=light*clamp((dist-8)/16,0,1)
-        Airfield.wreckSmoke(c,model.smoke,project,f.time,reduced.matches)
+        Airfield.wreckSmoke(c,model.smoke,project,f.time,reduced.matches,f.env)
       }
       c.globalAlpha=1
     }
@@ -948,26 +1151,32 @@
     // Two layers of short, wind-blown streaks in the landing lights.
     // Batch each layer into a single stroke, with no per-drop allocation.
     const rain=random(771), drops=Array.from({length:300},()=>[rain(),rain(),rain()])
-    function rainStreaks(dpr,light){
+    function rainStreaks(dpr,roll,light){
       if(reduced.matches)return
       c.save()
       c.setTransform(dpr,0,0,dpr,0,0)
-      const drift=.18+f.wind.cross*.014+Math.sin(f.bank*D)
-      const flow=clamp(f.speed/110,.05,1.2)
-      const count=Math.min(150,Math.round(width*height/2900))
+      c.translate(width*.5,height*.5)
+      c.rotate(roll)
+      const cross=f.wind.cross, travel=LandingWeather.travel(f,false)
+      const span=width+height*.38, fall=height+width*.32
+      const count=Math.min(150,Math.round(width*height/2250))
+      const squall=LandingWeather.gust(f)
       for(let layer=0;layer<2;layer++){
         c.beginPath()
         for(let i=0;i<count;i++){
           const [u,v,z]=drops[layer*150+i]
-          const t=(v+f.time*(1.25+z+layer*.76))%1
-          const x=((u+.5)%1-.5)*(1+t*.45*flow)
-          const px=width*(.5+x)+drift*(t-.5)*height
-          const py=height*(t*1.1-.05)
-          const len=(4+5*z+layer*4)*clamp(height/340,.74,1.3)
+          // Position follows accumulated travel. Tilt follows instantaneous
+          // velocity, so changing wind doesn't pivot the whole rain field.
+          const speed=23+7*z, scale=height*(.052+.028*z+layer*.029)
+          const x=u+travel*scale/span
+          const px=span*(x-Math.floor(x)-.5)
+          const py=fall*((v+f.time*speed*scale/fall)%1-.5)
+          const len=(4+5*z+layer*4)*clamp(height/340,.74,1.3)*(1+.26*squall)
           c.moveTo(px,py)
-          c.lineTo(px+len*(drift+x*flow),py+len)
+          c.lineTo(px+len*cross/speed,py+len)
         }
-        c.strokeStyle=light>0?'rgba(211,238,255,'+(.17+light*(layer?.56:.25))+')':layer?'#badfff40':'#8fb4df2b'
+        c.strokeStyle=light>0?'rgba(211,238,255,'+(.17+light*(layer?.56:.25))+')':
+          'rgba(180,214,250,'+((layer?.23:.14)+squall*.14)+')'
         c.lineWidth=layer?.95:.7
         c.stroke()
       }
@@ -1103,6 +1312,7 @@
         mesa=fieldEnv.mesa
         paintLayout=Airfield.markings(fieldEnv.width,L,fieldEnv)
         lightBar=Airfield.papi(fieldEnv)
+        if(fieldEnv.cloud)pineLamps=Airfield.pineLights(fieldEnv)
       }
       const w=canvas.clientWidth,h=canvas.clientHeight
       if (!w||!h) return
@@ -1153,12 +1363,14 @@
       landscape()
       if(!night)field()
       if(f.env.grass){
-        meadow(false)
-        if(night)rockWall(false)
-        // Below the deck the treetops are in front of its underside.
-        const belowDeck=f.env.cloud && eye<f.env.cloud.base-22
-        if(belowDeck)atmosphere(c,f,eye,{focal,ca,sa,cp,sp},reduced.matches)
-        pines(false,roll)
+        // Prepare the cached terrain on the ready screen. Skip hidden
+        // ground while all sightlines through the deck are opaque.
+        const steep=pitch< -2*D || Math.abs(roll)>5*D || Math.abs(f.yaw)>9 || height/focal>.4
+        if(!f.env.cloud || !f.time || steep || eye<f.env.cloud.base+35){
+          meadow(false)
+          if(night)rockWall(false)
+          pines(false,roll)
+        }
         if(night){
           landingLights(dpr)
           if(f.env.wreck)for(const site of f.env.wreck.sites)wreckage(site)
@@ -1167,8 +1379,8 @@
           damagedLights(false)
         }
         if(f.env.storm){
-          if(!belowDeck)atmosphere(c,f,eye,{focal,ca,sa,cp,sp},reduced.matches)
-          rainStreaks(dpr,f.directStrike?LandingWeather.strikeLight(f.time-f.directStrike.time):0)
+          atmosphere(c,f,eye,{focal,ca,sa,cp,sp},reduced.matches)
+          rainStreaks(dpr,roll,f.directStrike?LandingWeather.strikeLight(f.time-f.directStrike.time):0)
         }
       }else{
         surface()

@@ -77,7 +77,8 @@ body:not([data-picking]) .brand-m {width:39px;height:auto;margin:0}
   border:1px solid #354459;box-shadow:0 20px 68px #0003;
 }
 .window {min-height:0;position:relative}
-#status {margin-left:auto}
+#status {margin-left:auto;outline:1px solid rgba(255,190,82,var(--gust,0));outline-offset:-1px}
+#status[data-left] svg {transform:scaleX(-1)}
 #power {color:var(--gold)}
 #view {display:block;width:100%;height:calc(100% + min(6.3vh,54px))}
 .hud {position:absolute;left:0;top:0;width:100%;padding:clamp(15px,2.1vw,28px);justify-content:space-between;pointer-events:none}
@@ -503,10 +504,10 @@ body[data-picking] main {
 .course-card[data-field=impossible] {--level:#ffab96}
 .course-image,.course-card::after {position:absolute;inset:0;border-radius:inherit}
 .course-image {background:center 41%/cover;transition:filter .16s}
-[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=c0b2ad73cd);background-position:47% 18%}
-[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=c0b2ad73cd);background-position:51% 20%}
-[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=c0b2ad73cd)}
-[data-field=impossible] .course-image {background-image:url(courses/notch.webp?v=c0b2ad73cd)}
+[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=be1a93d644);background-position:47% 18%}
+[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=be1a93d644);background-position:51% 20%}
+[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=be1a93d644)}
+[data-field=impossible] .course-image {background-image:url(courses/notch.webp?v=be1a93d644)}
 /* Keep the runway and its surroundings above the caption on tall cards. */
 @container (aspect-ratio < 6/5) {
   .course-image {

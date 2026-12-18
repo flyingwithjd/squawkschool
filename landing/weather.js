@@ -29,8 +29,36 @@ const LandingWeather = (() => {
     const a=i&255,b=(i+1)&255,c=(j&255)<<8,d=((j+1)&255)<<8
     return (noise[c+a]*(1-u)+noise[c+b]*u)*(1-v)+(noise[d+a]*(1-u)+noise[d+b]*u)*v
   }
+  // Soft layers of scud can be interleaved with actual stands of trees.
+  // Generate their density once. The camera only moves the billboards.
+  function mistTile(){
+    noise ||= turbulence()
+    const pen=document.createElement('canvas').getContext('2d')
+    const w=pen.canvas.width=256,h=pen.canvas.height=64
+    const frame=pen.createImageData(w,h)
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+      const k=(j*w+i)*4,u=i/w,v=j/h
+      const a=sample(i,1.6*j)+.4*sample(2.5*i,3*j)
+      const body=ease(1-((u-.5)*2)**2-((v-.51)*2.25)**2+.84*a)
+      const l=99+37*v+53*a
+      frame.data[k]=l
+      frame.data[k+1]=l+17
+      frame.data[k+2]=l+38
+      frame.data[k+3]=255*body*ease(Math.min(u,1-u,v,1-v)*7)
+    }
+    pen.putImageData(frame,0,0)
+    return pen.canvas
+  }
   const fogRange=({env,s})=>env.fog+17*Math.sin(.009*s)+12*Math.cos(.014*s+.8)
   const belowCloud=(env,eye)=>env.cloud?unit((env.cloud.base-eye)/14):1
+  const travel=(f,reduced)=>reduced||f.start==='flare'?0:f.windTravel
+  // Burst also includes lift and roll. Only draw wind-swept mist when
+  // there is enough lateral flow to carry it across the flight path.
+  function gust(f){
+    if(!f.env.grass || f.start==='flare')return 0
+    const speed=Math.abs(f.wind.cross)/KNOT
+    return ease((speed-5.8)/4.6)*(.34+.66*unit(f.wind.burst/7))
+  }
   function approachOpacity(f){
     if(f.s>=0 || f.contact || f.ended)return 0
     // At The Notch, wait for pavement contrast beyond the first faint lights.
@@ -139,33 +167,92 @@ const LandingWeather = (() => {
     }
     return list
   }
+  // The high storm front sits behind the ridges. From below, a second
+  // layer at the actual cloud base sweeps overhead in runway coordinates.
+  // Limit detail near the horizon, where one pixel spans hundreds of feet.
+  function stormSky(data,i,dx,dh,advect,s,gap,flash){
+    if(dh<-.08){data[i+3]=0;return}
+    const x=dx*172+advect*.032, y=dh*346+s*.009
+    const swell=sample(x,y), billow=sample(x*2.46+83,y*2.1+142)
+    const curl=sample(x*6,y*4)
+    const edge=dh-.056+.083*swell+.048*billow+.018*curl
+    const low=ease((edge+.035)/.068)
+    const glow=1/(1+29*(dx+.16)**2)
+    const rim=(1-ease((edge+.017)/.075))*(.26+.74*glow)
+    const breakLight=unit(1-low+.38*rim)*glow
+    const depth=gap/Math.max(.035,dh)
+    const near=ease(gap/28)*(1-ease((depth-480)/1820))
+    let plume=0
+    if(near){
+      const u=(advect+dx*depth)*.166, v=(s+depth)*.166
+      plume=near*(sample(u,v)+.33*sample(u*2.7,v*2.7))
+    }
+    const dark=45+42*swell+53*billow+26*curl+63*plume
+    const light=dark+flash*54+19*rim
+    const red=light+119*rim+breakLight*47
+    const green=light+14+61*rim+breakLight*22+flash*6
+    const blue=light+33+23*rim+flash*18
+    if(low===1){
+      data[i]=red;data[i+1]=green;data[i+2]=blue;data[i+3]=255
+      return
+    }
+    // Wind-torn mist against the shoulders of the valley. Vertical
+    // streaks shear to the left as the rain falls out of the squall.
+    const rain=sample(2.8*x-140*dh,dh*43)+.32*sample(9*x-430*dh,y*.5)
+    const ragged=sample(x*1.4,y*2.4)+.36*curl
+    const band=dh+.036*ragged+.011*billow
+    const mist=ease((band+.066)/.058)*(1-ease((band-.008)/.043))
+    const sheet=ease((.075-dh)/.05)*ease((dh+.05)/.06)
+    const veil=unit(.59*mist+sheet*(.38+.89*rain))
+    const a=low+veil*(1-low)
+    const tint=low/Math.max(.001,a)
+    const bank=81+36*ragged+23*rain+flash*55
+    data[i]=red*tint+(bank+56*glow)*(1-tint)
+    data[i+1]=green*tint+(bank+21+19*glow)*(1-tint)
+    data[i+2]=blue*tint+(bank+42)*(1-tint)
+    data[i+3]=255*a
+  }
+  // A shallow veil of spray and torn fog in the near field. Sample
+  // across the wind much more finely than along it to form streamers.
+  function spindrift(x,h,s){
+    const curl=sample(x*.67+82,h*1.5+s*.03)
+    const u=x*2.15,v=(h+2.7*curl)*15+s*.025
+    const strand=sample(u,v)+.58*sample(u*1.66+31,v*2.1)
+    return ease((strand+.17)*1.54)*ease((curl+.44)*1.71)
+  }
   function paint(frame,f,eye,camera,reduced,ceiling=false){
     noise ||= turbulence()
     const {width,height,data}=frame, {ca,sa,cp,sp,inv}=camera
     const night=f.env.night
     const flash=lightning(f,reduced)
-    const advect=f.x-(reduced || f.start==='flare'?0:f.time*f.env.cross*KNOT)
-    const slices=ceiling?[]:layers(f,eye,advect)
-    const gap=night?0:f.env.cloud.base-eye
-    const below=ease(gap/21)
-    // inv includes roll and the off-centre horizon. It maps one weather
-    // pixel to the scenery's projected plane in units of focal length.
+    // Sampling a moving texture requires the inverse displacement.
+    const advect=f.x-travel(f,reduced)
+    const strength=ceiling || reduced?0:gust(f)
+    const {base,top}=f.env.cloud||{}
+    const gap=night?0:base-eye
+    const below=ease(gap/25),above=night?0:ease((eye-top+12)/28)
+    const slices=ceiling || below===1?[]:layers(f,eye,advect)
     let i=0
     for(let j=0;j<height;j++){
       let u=inv.e+(j+.5)*inv.c+.5*inv.a
       let v=inv.f+(j+.5)*inv.d+.5*inv.b
-      for(let p=0;p<width;p++,u+=inv.a,v+=inv.b){
+      for(let p=0;p<width;p++,u+=inv.a,v+=inv.b,i+=4){
+        // One weather pixel in the scenery camera, including roll and pitch.
         const forward=1/cp+v*sp
         const depth=1/Math.max(.2,forward*ca-u*sa)
         const dx=(u*ca+forward*sa)*depth, dh=-v*cp*depth
-        // Downward rays can see deeper fog past the crumbling right edge.
+        if(ceiling){
+          stormSky(data,i,dx,dh,advect,f.s,gap,flash)
+          continue
+        }
+        if(below===1 && !strength){data[i+3]=0;continue}
         const ground=dh<0?-eye/dh:Infinity
         const drop=night && ground<264?unit((f.x+dx*ground-rim(f.s+ground))/4):0
         let light=0, alpha=0
         for(let n=0;n<slices.length;n++){
           const layer=slices[n]
           const h=eye+dh*layer.d
-          if(!night && dh<=0 && h<f.env.cloud.base-31)break
+          if(!night && dh<=0 && h<base-31)break
           if(h<0 && !drop)break
           if(!night && (h<layer.base-22 || h>layer.top+22))continue
           const a=reduced?0:sample(layer.x+dx*layer.scale,layer.y+dh*layer.scale*1.53)
@@ -176,51 +263,59 @@ const LandingWeather = (() => {
             brightness=reduced?135:78+mist*98
           }else{
             const edge=Math.min(h-layer.base,layer.top-h)
-            const curl=reduced?0:24*a
-            const body=ease((edge+12+curl)/24)
-            opacity=layer.weight*body*(reduced?.9:unit(.81+a))
-            brightness=70+ease((h-layer.base)/48)*65+82*a-below*12
+            const body=ease((edge+10+23*a)/24)
+            opacity=layer.weight*body*unit(.86+a)
+            brightness=69+ease((h-layer.base)/47)*72+104*a-below*18
           }
           const lit=opacity*(1-alpha)
           alpha+=lit
           light+=brightness*lit
+          if(!night && alpha>.994)break
         }
-        // Beyond the near slices, intersect the same low deck in world
-        // space. Feather the far edge into the sunset, keeping the ragged
-        // underside visible above the trees through touchdown.
-        if(ceiling && dh>-.04){
-          const x=dx*435+advect*.08
-          const y=dh*584+f.s*.019+eye*.15
-          const a=sample(x,y), b=sample(x*.45+150,y*.59+.006*f.s)
-          alpha=ease((dh+.003+.04*a+.03*b)/.049)
-          const dusk=1-ease((dh-.016)/.105)
-          light=alpha*(51+36*b+45*a+20*dusk)
-          if(below){
-            // The shallow rays near the treeline otherwise sample miles of
-            // noise in a few pixels, washing out the cloud base on rollout.
-            // Layer ragged, side-lit banks in front of the distant overcast.
-            const d=gap/Math.max(.035,dh)
-            const u=advect+dx*d, v=f.s+d
-            const near=1-ease((d-470)/1540)
-            const billow=sample(u*.105,v*.105)+near*.4*sample(u*.32,v*.32)
-            const vapor=sample(x*1.9+83,y*1.7+31)
-            const edge=dh-.024+.068*b+.048*a+.022*vapor+.009*billow
-            const cover=below*ease((edge+.023)/.037)
-            const rim=1-ease((edge+.008)/.045)
-            const shade=42+36*rim+69*b+49*a+21*vapor+near*26*billow
-            light+=cover*(shade-light)
-            alpha+=cover*(1-alpha)
+        let warm=0
+        if(!night && below<1){
+          // The finite wisp samples alone cannot block shallow rays all
+          // the way to the strip. Intersect the continuous deck too. A
+          // full traversal is opaque, even if entry is miles away.
+          const down=dh<0
+          const thickness=unit((down?eye-base:top-eye)/(top-base))*(top-base)
+          const path=thickness/Math.max(.002,Math.abs(dh))
+          const air=ease((eye-base+10)/21)
+          const body=ease(path/91)
+          // A grazing ray meets the billows at the far side of the
+          // valley. Soften that horizon rather than drawing a waterline.
+          const bearing=dx+advect/1600
+          const crest=dh>0 && above>0?
+            .008+.039*sample(bearing*226+17,dh*491+f.s*.016)+.021*sample(bearing*635,dh*691):0
+          const horizon=ease((.031+Math.max(0,crest)-dh)/.031)
+          const veil=air*(body+(1-body)*above*horizon)
+          const weight=(1-alpha)*veil
+          if(weight>0){
+            const u=dx*393+advect*.24, v=dh*719+f.s*.061
+            const detail=sample(u,v)+.42*sample(2.6*u,2.6*v)
+            light+=weight*(86+above*(37+95*detail))
+            alpha+=weight
           }
+          // Amber light grazes the cloud tops. Let the distant ceiling
+          // take over behind nearby trees as the eye exits the base.
+          warm=above*(1-ease((-dh-.012)/.17))/(1+31*(dx+.16)**2)
+          if(below){light*=1-below;alpha*=1-below}
         }
-        // The landing light scatters more in dense wisps. Distant sheet
-        // lightning also lights the inside of the low clouds.
-        const luminance=light/Math.max(alpha,.0001)
+        if(strength && ground>72){
+          const h=eye+dh*72
+          const wisp=spindrift(advect+dx*72,h,f.s)*strength*ease(h/6)
+          // Keep the runway sightline clear even in the strongest gust.
+          const edge=ease(Math.abs(dx)*4.6+Math.max(0,dh)*8)
+          const a=wisp*(.045+(night?.36:.29)*edge)
+          light=light*(1-a)+a*(night?184:186)
+          alpha+=(1-alpha)*a
+        }
         const beam=night?unit(1-7*u*u-20*(v-.072)**2):0
-        const value=luminance+flash*51+beam*13
-        data[i++]=value+beam*9
-        data[i++]=value+(night?19:12)-beam*3+flash*6
-        data[i++]=value+(night?40:32)-beam*16+flash*19
-        data[i++]=255*alpha
+        const value=light/Math.max(alpha,.0001)+flash*51+beam*13
+        data[i]=value+beam*9+71*warm
+        data[i+1]=value+(night?19:12)-beam*3+flash*6+18*warm
+        data[i+2]=value+(night?40:32)-beam*16+flash*19-24*warm
+        data[i+3]=255*alpha
       }
     }
   }
@@ -228,6 +323,7 @@ const LandingWeather = (() => {
     const pen=document.createElement('canvas').getContext('2d')
     let frame
     return (ctx,f,eye,camera,reduced,ceiling=false)=>{
+      if(!ceiling && f.env.cloud && eye<=f.env.cloud.base-25 && (reduced || !gust(f)))return
       const {width:w,height:h}=ctx.canvas
       const scale=Math.min(1,206/w,Math.sqrt(18100/(w*h)))
       const width=Math.ceil(w*scale),height=Math.ceil(h*scale)
@@ -245,6 +341,6 @@ const LandingWeather = (() => {
       ctx.restore()
     }
   }
-  return {renderer,paint,fogRange,belowCloud,approachOpacity,cloudCover,bolt,strikeLight}
+  return {renderer,paint,travel,gust,mistTile,fogRange,belowCloud,approachOpacity,cloudCover,bolt,strikeLight}
 })()
 if(typeof module!=='undefined')module.exports=LandingWeather
