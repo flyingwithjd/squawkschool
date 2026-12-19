@@ -5,7 +5,7 @@ import { diagramTest } from "./viz-driver.mjs";
 await diagramTest(async ({p}) => {
   await p.goto(new URL("landing/extreme/", process.env.BASE || "http://127.0.0.1:8765/").href);
   await p.locator("#fly").waitFor();
-  const {samples, coverage} = await p.evaluate(() => {
+  const {samples, coverage, rear} = await p.evaluate(() => {
     const canvas = document.createElement("canvas");
     canvas.style = "width:min(100%,680px);height:320px;display:block";
     document.body.replaceChildren(canvas);
@@ -40,9 +40,27 @@ await diagramTest(async ({p}) => {
       const reverse = angles.slice().reverse().map(az => sample(-68, az)).reverse();
       return {kind, pairs, start, end:sample(65), range, orbit, reverse};
     });
+    f.treeHit = null;
+    // A pine straight down the runway stays on the camera axis even
+    // when the nose points off to one side in the crosswind. The first
+    // pine stroke ends at the treetop, before the wider boughs are drawn.
+    const lineTo=ctx.lineTo.bind(ctx), paint=ctx.stroke;
+    let u,tip;
+    ctx.lineTo=(x,y)=>{u=x;lineTo(x,y)};
+    ctx.stroke=(...args)=>{
+      if(ctx.strokeStyle==='#77afae' && ctx.globalAlpha>0)tip??=u;
+      paint(...args);
+    };
+    const rear=[[155,185,8],[42,70,-9],[0,32,0]].map(([h,distance,yaw])=>{
+      tip=null;
+      draw({...frames[0],s:tree.s-distance,x:0,h,yaw});
+      return tip;
+    });
+    ctx.lineTo=lineTo;
+    ctx.stroke=paint;
+
     // A bright panel behind a pine. Move the pine through the wreck,
     // keeping the two silhouettes aligned in the camera.
-    f.treeHit = null;
     const panel = {points:[[12,320,5],[18,320,5],[18,320,8],[12,320,8]], replay:"#ff0000"};
     f.env.wreck = {trail:[], sites:[{station:320, faces:[panel]}]};
     function redPixels(s) {
@@ -53,8 +71,9 @@ await diagramTest(async ({p}) => {
       for(let i=0;i<rgba.length;i+=4)if(rgba[i]>225 && rgba[i+1]<40 && rgba[i+3]>200)red++;
       return red;
     }
-    return {samples, coverage:[redPixels(0),redPixels(300),redPixels(345),redPixels(300)]};
+    return {samples, rear, coverage:[redPixels(0),redPixels(300),redPixels(345),redPixels(300)]};
   });
+  assert.ok(rear.every(x=>Number.isFinite(x) && Math.abs(x)<.001),'Rear view changed with yaw or altitude '+rear);
   const [clear, front, behind, again]=coverage;
   assert.ok(clear>50 && front<clear*.15 && behind>=clear*.95, "Wreck occlusion "+coverage);
   assert.equal(front,again);

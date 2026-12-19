@@ -1,4 +1,4 @@
-import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=c7741bf882'
+import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=b2fdb9d120'
 
 whenUnlocked(() => {
   const $ = id => document.getElementById(id)
@@ -8,6 +8,12 @@ whenUnlocked(() => {
   // Resolve against the module so links work from the picker and each course.
   const hub=new URL('./',import.meta.url)
   const fields=Object.entries(LandingFields)
+  // Static builds can omit data-records and keep the self-contained game.
+  const endpoint=$('landing-app').dataset.records
+  // Local copies use their own test board, never the public leaderboard.
+  const recordsUrl=endpoint && (location.origin==='https://squawkschool.com' ||
+    location.origin==='https://www.squawkschool.com' || new URL(endpoint,hub).hostname===location.hostname)
+    ? endpoint : ''
   const route=id=>new URL(LandingFields[id].label.toLowerCase()+'/',hub)
   function readCourse(){
     const url=new URL(location.href)
@@ -45,10 +51,24 @@ whenUnlocked(() => {
       else window.history.pushState({fromPicker:true},'',card.href)
       navigate()
     }
-    courses.append(card)
+    if(recordsUrl){
+      const slot=document.createElement('div'),scores=document.createElement('div')
+      slot.className='course-slot'
+      scores.className='course-records'
+      scores.id='records-'+id
+      slot.append(card,scores)
+      courses.append(slot)
+    }else courses.append(card)
   }
   let f, mode = 'ready', dialog = '', previousFocus, lastCue
   let history = [], best = null, previousTime, carry = 0, frame, drag
+  let tape, shared
+  const recording=()=>import('./recording.js?v=b2fdb9d120')
+  let book
+  async function records(){
+    const {createRecords}=await import('./records.js?v=b2fdb9d120')
+    return book??=createRecords(recordsUrl,fields,storage,watchReplay,()=>disposeReplay?.pause())
+  }
   let sound, assisted = false
   let disposeReplay
   let storage
@@ -78,16 +98,20 @@ whenUnlocked(() => {
   }
   function showCourse(id,focus=true){
     const previous=course
+    shared=null
     course=id
     picking=!course
     reset()
+    if(picking && recordsUrl)records().then(board=>{if(picking)return board.refresh()})
+      .catch(()=>{for(const panel of courses.querySelectorAll('.course-records'))panel.textContent='Records offline'})
     if(focus){
       const target=course?$('fly'):courses.querySelector('[data-field="'+previous+'"]')
       target?.focus({preventScroll:true})
     }
   }
   let pending
-  async function navigate(initial=false){
+  async function navigate(initial=false,replayLabel){
+    book?.close()
     // Back or a new choice can arrive before the first download finishes.
     if(pending){
       pending.card.removeAttribute('aria-busy')
@@ -95,8 +119,9 @@ whenUnlocked(() => {
       pending=null
     }
     const id=readCourse()
-    if(!id || scene){
-      if(initial || id!==course)showCourse(id,!initial)
+    const replay=location.hash.startsWith('#replay=')
+    if(!id || (scene && !replay)){
+      if(initial || id!==course || shared)showCourse(id,!initial)
       return
     }
     const card=courses.querySelector('[data-field="'+id+'"]')
@@ -106,7 +131,27 @@ whenUnlocked(() => {
       preparing??=prepareFlight()
       await preparing
       if(pending!==request)return
-      showCourse(id,!initial)
+      if(replay){
+        const data=await recording()
+        if(pending!==request)return
+        try{
+          const bytes=data.fromToken(location.hash.slice(8))
+          const flight=await data.decode(bytes)
+          if(pending!==request)return
+          if(flight.course!==id)throw new Error('This replay is for a different course.')
+          if(replayLabel && flight.kind!=='manual')throw new Error('This flight isn’t eligible for a record.')
+          const restored=data.reconstruct(flight,Landing,LandingReplay)
+          showCourse(id,false)
+          // Keep the spectator's cockpit and local log on their own start state.
+          shared={bytes,kind:restored.kind,label:replayLabel}
+          result(restored.f,restored.history)
+        }catch(error){
+          if(pending!==request)return
+          window.history.replaceState(window.history.state,'',route(id))
+          showCourse(id,false)
+          replayError(error)
+        }
+      }else showCourse(id,!initial)
       request.done?.()
     }catch(error){
       if(pending!==request)return
@@ -120,6 +165,32 @@ whenUnlocked(() => {
     }
   }
   window.addEventListener('popstate',()=>navigate())
+  function replayError(error){
+    sheet('notice','Landing Challenge','Can’t open replay','<p></p>',[['Close',close,true]])
+    $('content').firstChild.textContent=error.message
+  }
+  $('open-replay').onclick=()=>$('replay-file').click()
+  function watchReplay(id,token,label){
+    const reviewing=dialog==='result' && course===id && label
+    if(pending || (!reviewing && (!picking || dialog)))return
+    const url=route(id)
+    url.hash='replay='+token
+    if(reviewing)window.history.replaceState(window.history.state,'',url)
+    else window.history.pushState({fromPicker:true},'',url)
+    navigate(false,label)
+  }
+  $('replay-file').onchange=async event=>{
+    const file=event.target.files[0]
+    event.target.value=''
+    if(!file)return
+    try{
+      const data=await recording()
+      if(file.size>data.maxBytes)throw new Error('Choose a .squawk replay smaller than 128 KB.')
+      const bytes=new Uint8Array(await file.arrayBuffer())
+      const {course:id}=await data.decode(bytes)
+      watchReplay(id,data.token(bytes))
+    }catch(error){if(picking && !pending && !dialog)replayError(error)}
+  }
   $('landing-home').onclick=()=>{
     if(!course)return
     if(window.history.state?.fromPicker)return window.history.back()
@@ -140,7 +211,8 @@ whenUnlocked(() => {
     $('restart').hidden=mode==='ready'
     markerButton.hidden=picking || !!f.env.night
     const nightBest=!picking && f.env.night && log.nightBest()
-    $('best').textContent=nightBest?'★ Best landing · '+Landing.scoreLetter(nightBest)+' · '+nightBest+' / 1,000':
+    $('best').textContent=picking && recordsUrl?'Records · Approach + Landing / 2,000':
+      nightBest?'★ Best landing · '+Landing.scoreLetter(nightBest)+' · '+nightBest+' / 1,000':
       best?'Best landing · '+best.letter+' · '+best.score+' / 1,000':''
   }
   const markerButton = $('markers')
@@ -237,7 +309,7 @@ whenUnlocked(() => {
     $('callout').textContent=alert
     $('callout').hidden=!alert
   }
-  function runwayLeft(){
+  function runwayLeft(f){
     if(!f.env.cliff)return f.env.length-f.s-Landing.wheelbase
     const nose=Landing.tire(f,'nose'),left=Landing.tire(f,'left'),right=Landing.tire(f,'right')
     return Math.max(0,Math.min(Landing.endPanel.reach(nose.x)-nose.s,
@@ -267,7 +339,7 @@ whenUnlocked(() => {
     } else if(f.contact && f.rollTime<.35) {
       cue('Touchdown','Keep flying the yoke.','Watch the centerline as the wheels take the load.','Touchdown')
     } else if(f.contact) {
-      const left=Math.max(0,Math.round(runwayLeft()))
+      const left=Math.max(0,Math.round(runwayLeft(f)))
       const tip=f.env.grass?left+(f.env.cliff?' ft of runway left.':' ft of grass left.'):'Hold the centerline.'
       cue('Rollout',f.wheels.nose.touched?tip:'Ease the nose down.',
         f.env.cliff?'Rough pavement. Braking is automatic.':f.env.grass?'Watch the ruts. Braking is automatic.':'Keep flying the yoke against the wind. Braking is automatic.', f.rollTime<1?'Touchdown':'')
@@ -431,15 +503,15 @@ whenUnlocked(() => {
     if(!active()) return
     if(previousTime!==undefined)carry+=Math.min(.1,(time-previousTime)/1000)
     previousTime=time
-    const {advance,demo,dt}=Landing
+    const {dt}=Landing
     while(carry>=dt && !f.ended) {
-      advance(f, mode==='demo'?demo(f):stick,dt)
+      tape.step(f,mode==='demo'?null:stick)
       LandingReplay.record(history,f)
       carry-=dt
     }
     render()
     if(audible && ctx?.state==='running')sound?.update(f,true)
-    if(f.ended) result()
+    if(f.ended) result(f,history)
     else frame=requestAnimationFrame(run)
   }
   function launch() {
@@ -458,6 +530,7 @@ whenUnlocked(() => {
     if(kind==='ready') {
       assisted=false
       history=[]
+      tape=picking?null:Landing.inputTape()
       if(picking){
         document.title='Landing Challenge · Cessna 172S'
       }else{
@@ -481,6 +554,7 @@ whenUnlocked(() => {
     if(!dialog)previousFocus=document.activeElement
     dialog=type
     $('overlay').dataset.page=type
+    $('overlay').toggleAttribute('data-shared',!!shared)
     cancelAnimationFrame(frame)
     clearInput()
     syncSound()
@@ -501,6 +575,7 @@ whenUnlocked(() => {
   }
   function close() {
     if(disposeReplay){
+      book?.close()
       disposeReplay()
       disposeReplay=null
       $('replayPanel').replaceChildren()
@@ -520,6 +595,10 @@ whenUnlocked(() => {
     previousFocus=null
   }
   function reset() {
+    if(shared){
+      shared=null
+      window.history.replaceState(window.history.state,'',route(course))
+    }
     if(dialog)close()
     start('ready')
   }
@@ -573,10 +652,10 @@ whenUnlocked(() => {
       '<span class="phase-score">'+points+'</span>'+
       '<strong>'+phase.title+'</strong><p>'+phase.text+'</p></section>'
   }
-  function result() {
+  function result(f,history) {
     const damage=LandingDamage.assess(f)
     const {failure,approach,landing}=Landing.report(f)
-    const c=Landing.hardestImpact(f), example=mode==='demo'
+    const c=Landing.hardestImpact(f), example=mode==='demo'||shared?.kind==='demo'
     const points=landing?.points
     const distance=v=>Math.round(v).toLocaleString('en-US')
     const wheel={left:'Left main',right:'Right main',nose:'Nosewheel'}
@@ -612,20 +691,23 @@ whenUnlocked(() => {
       body+='<p class="fine">Broken runway end · '+distance(f.s)+' ft down the strip · '+distance(Landing.kias(f))+' KIAS</p>'
     }else if(f.departure)body+='<p class="fine">Right edge · '+distance(f.s)+' ft down the strip · '+distance(Landing.kias(f))+' KIAS</p>'
     if(landing && f.env.grass && !f.speed){
-      const left=runwayLeft()
+      const left=runwayLeft(f)
       const remaining=f.onPanel && left<10?left.toFixed(1):distance(left)
-      const cleared=log.finishNight(f,points,example||assisted)
+      const cleared=!shared && log.finishNight(f,points,example||assisted)
       if(cleared)landing.title='The Notch conquered'
       body+='<p class="stopDistance">'+(cleared?'★ ':'')+'Full stop · '+remaining+' ft to spare</p>'
     }
     if(damage)body='<section id="crashReport" aria-label="Crash report">'+
       (damage.label===failure?.title?'':'<span class="damageLabel">'+damage.label+'</span>')+
       '<span>Peak cabin load <strong id="peakLoad">—</strong></span></section>'+body
-    if(!example && !assisted && points && (!best || points>best.score))best={letter:landing.letter,score:points}
-    const label=example?'Demo':assisted?'Assisted flight':'Flight review'
-    const again=example?'Fly it yourself':'Try again'
+    if(!shared && !example && !assisted && points && (!best || points>best.score))best={letter:landing.letter,score:points}
+    const eligible=recordsUrl && !shared && !example && !assisted && approach?.points && points
+    const label=shared?.label || (shared?(example?'Shared demo':shared.kind==='assisted'?'Shared assisted flight':'Shared replay'):
+      example?'Demo':assisted?'Assisted flight':eligible?'Combined · '+distance(approach.points+points)+' / 2,000':'Flight review')
+    const again=example||shared?'Fly it yourself':'Try again'
     setControls()
-    sheet('result',f.env.name,label,body,[[again,restart,true]])
+    sheet('result',f.env.name,label,body,[['Share replay',shareReplay],[again,restart,true]])
+    $('options').firstChild.id='share-replay'
     if(failure){
       const grade=failure.letter==='—'?'<span class="phase-score">Unscored</span>':
         '<b class="grade">'+failure.letter+'</b>'
@@ -633,12 +715,31 @@ whenUnlocked(() => {
         (failure.text?'<p>'+failure.text+'</p>':'')
     }else{
       $('grades').innerHTML=phaseGrade('approach','Approach',approach)+phaseGrade('landing','Landing',landing)
+      if(eligible){
+        const panel=document.createElement('div'),controls=tape
+        $('grades').append(panel)
+        records().then(board=>board.personal(panel,f,controls,approach.points,points))
+          .catch(()=>{panel.textContent='Couldn’t save this replay. Use Share replay to save a copy.'})
+      }
     }
     $('grades').hidden=false
     $('replayPanel').hidden=false
     disposeReplay=LandingReplay.open(f,history,$('replayPanel'),damage,({peakG})=>{
       $('peakLoad').textContent=peakG.toFixed(1)+' g'
-    })
+    },!!shared)
+  }
+  async function shareReplay(){
+    const button=$('share-replay')
+    button.disabled=true
+    try{
+      const data=await recording()
+      if(!button.isConnected || dialog!=='result')return
+      const bytes=shared?.bytes??await data.encode(f,tape,mode==='demo'?'demo':assisted?'assisted':'manual')
+      if(!button.isConnected || dialog!=='result')return
+      data.shareActions(button,bytes,route(course),f.env.name)
+    }catch{
+      button.textContent='Retry sharing'
+    }finally{button.disabled=false}
   }
   $('dismiss').onclick=resume
   $('guide').onclick=help
@@ -675,7 +776,14 @@ whenUnlocked(() => {
   control.addEventListener('pointermove',move)
   for(const event of ['pointerup','pointercancel','lostpointercapture'])control.addEventListener(event,release)
   window.addEventListener('keydown',e=>{
+    if(book?.active)return
     if(dialog) {
+      if(e.key==='Escape' && $('cancel-share')){
+        e.preventDefault()
+        $('cancel-share').click()
+        return
+      }
+      if(e.target.tagName==='INPUT' && e.target.readOnly)return
       if(e.target.closest?.('header') && e.key!=='Escape')return
       if(e.key==='Escape'|| (dialog==='pause' && e.code==='Space' && e.target===$('title'))) {e.preventDefault();resume()}
       else if(dialog==='result' && e.code==='Space' && e.target.tagName!=='BUTTON' && !e.metaKey && !e.ctrlKey && !e.altKey){

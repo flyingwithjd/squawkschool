@@ -1,0 +1,38 @@
+{
+  "name": "squawk-landing-records-local",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-01-01",
+  "vars": {
+    "SITE_ORIGIN": "http://127.0.0.1:8894,http://localhost:8894"
+  },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "landing-records",
+    "database_id": "00000000-0000-0000-0000-000000000000"
+  }],
+  "durable_objects": {
+    "bindings": [{"name":"COURSES","class_name":"CourseVerifier"}]
+  },
+  "migrations": [{"tag":"v1","new_sqlite_classes":["CourseVerifier"]}],
+  "env": {
+    "production": {
+      "name": "squawk-landing-records",
+      "workers_dev": true,
+      "preview_urls": false,
+      "vars": {
+        "SITE_ORIGIN": "https://squawkschool.com,https://www.squawkschool.com"
+      },
+      "d1_databases": [{
+        "binding": "DB", "database_name": "squawk-landing-records",
+        "database_id": "015df3df-51ab-4f5e-848b-32caf3ca8591"
+      }],
+      "durable_objects": {
+        "bindings": [{"name":"COURSES","class_name":"CourseVerifier"}]
+      },
+      "ratelimits": [{
+        "name":"SUBMISSIONS", "namespace_id":"28716",
+        "simple":{"limit":12,"period":60}
+      }]
+    }
+  }
+}

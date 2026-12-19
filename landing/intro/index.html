@@ -5,16 +5,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#090e14">
-<meta name="build" content="c7741bf882">
+<meta name="build" content="b2fdb9d120">
   <title>Valley · Intro · Landing Challenge</title>
   <script>window.sqsGateTimer=setTimeout(()=>document.documentElement.classList.add("boot-slow"),6000)</script>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <style>html.locked body>:not(#gate):not(#startup),html:not(.locked) #gate:not(.approved){display:none!important}</style>
-  <script type="module" src="../../js/gate.js?v=c7741bf882" onerror="document.documentElement.classList.add('boot-error')"></script>
-  <script defer src="../fields.js?v=c7741bf882"></script>
-  <script defer src="../audio.js?v=c7741bf882"></script>
-  <script type="module" id="landing-app" src="../app.js?v=c7741bf882"></script>
+  <script type="module" src="../../js/gate.js?v=b2fdb9d120" onerror="document.documentElement.classList.add('boot-error')"></script>
+  <script defer src="../fields.js?v=b2fdb9d120"></script>
+  <script defer src="../audio.js?v=b2fdb9d120"></script>
+  <script type="module" id="landing-app" data-records="https://squawk-landing-records.squawkschool.workers.dev/records" src="../app.js?v=b2fdb9d120"></script>
   <script>
     // Saved course links can fetch the flight scripts alongside the page.
     // At the picker, wait for an actual selection before downloading them.
@@ -45,9 +45,9 @@
       return {files,src,preload}
     })()
   </script>
-  <link rel="stylesheet" href="../../css/app.css?v=c7741bf882">
-  <link rel="stylesheet" href="../../css/activities.css?v=c7741bf882">
-  <link rel="stylesheet" href="../style.css?v=c7741bf882">
+  <link rel="stylesheet" href="../../css/app.css?v=b2fdb9d120">
+  <link rel="stylesheet" href="../../css/activities.css?v=b2fdb9d120">
+  <link rel="stylesheet" href="../style.css?v=b2fdb9d120">
 </head>
 <body data-picking>
 <div id="gate" class="gate" hidden>
@@ -109,7 +109,7 @@
   </div>
 </header>
 <aside id="startup" role="status" hidden><span class="startup-error">This page couldn’t open.</span><span class="startup-slow">Still waiting for a connection.</span><button type="button" class="btn" onclick="location.reload()">Reload page</button></aside>
-<script async src="../../js/activities.js?v=c7741bf882"></script>
+<script async src="../../js/activities.js?v=b2fdb9d120"></script>
 <main id="landing-main" tabindex="-1">
   <section class="sim" data-mode="ready" data-picking aria-label="Landing simulator">
     <div id="courses" hidden role="group" aria-labelledby="course-title">
@@ -118,7 +118,13 @@
           <div class="eyebrow">Cessna 172S</div>
           <h1 id="course-title">Landing Challenge</h1>
         </div>
-        <div id="course-tools"></div>
+        <div id="course-tools">
+          <button id="open-replay" aria-label="Open replay" title="Open a saved replay">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h6l3 3h9v13H3z"/><path d="m10 11 5 2.5-5 2.5z"/></svg>
+            <span>Open replay</span>
+          </button>
+          <input type="file" id="replay-file" accept=".squawk" hidden>
+        </div>
       </div>
     </div>
     <div class="window" hidden>

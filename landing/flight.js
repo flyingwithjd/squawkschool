@@ -798,7 +798,7 @@
   function directStrike(flashes,roll=Math.random()){
     return roll<.01 ? flashes.find(flash=>flash.time>=14) : undefined
   }
-  function practice(difficulty='easy') {
+  function practice(difficulty='easy',stormSeed) {
     const env={...scenario(),...airports[difficulty],difficulty}
     if(env.grass){
       if(env.cliff){
@@ -807,7 +807,11 @@
         pavement??=brokenPavement()
         Object.assign(env,pavement)
       }
-      if(env.cloud)env.storm=storm(Math.random)
+      // Share the lightning schedule with a replay using just one seed.
+      if(env.cloud){
+        let seed=env.stormSeed=stormSeed??Math.floor(Math.random()*4294967296)
+        env.storm=storm(()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296))
+      }
       env.trees=forest(env)
       env.canopy=canopy(env)
     }
@@ -2053,6 +2057,33 @@
     }
     return {turn,pull}
   }
+  // Store changes at the tick that consumed them. Both pilots see the
+  // exact same controls, even for a tire just grazing a runway edge.
+  const dt=1/120
+  function inputTape(){
+    const changes=[],stick={pull:0,turn:0}
+    let steps=0,demoSteps=0,pull=0,turn=0
+    return {
+      changes,
+      get steps(){return steps},
+      get demoSteps(){return demoSteps},
+      step(f,input){
+        if(!input){
+          demoSteps++
+          advance(f,demo(f),dt)
+        }else{
+          const y=Math.round(input.pull*32767),x=Math.round(input.turn*32767)
+          if(pull!==y || turn!==x){
+            changes.push({tick:steps,pull:y,turn:x})
+            pull=y;turn=x
+            stick.pull=y/32767;stick.turn=x/32767
+          }
+          advance(f,stick,dt)
+        }
+        steps++
+      }
+    }
+  }
   // Direct forward travel, finer control when pulling back in the flare.
   function yoke(dx,dy,travel) {
     function curve(delta,dead,linear=false) {
@@ -2061,7 +2092,7 @@
     }
     return {pull:curve(dy,.015,dy<0),turn:curve(dx,.05)}
   }
-  const api = { lakeLevel, autoBrake, mesaLedges, shadow, valleyShore, mesaRim, mesaSide, mesaEnd, mesaProfile, creekBed, wetness, innerLimit, fractureEdge, slabHeight, tire, noseImpact, treeProfile, indicated, kias, REST_PITCH, TRIM, CRITICAL, scenario, airports, practice, directStrike, wingDrop, daily, score, scoreLetter, surfaceHeight, firstHeight, clearance, airspeed, initial, advance, grade, demo, yoke, aero, groundEffect, path, groundVelocity, projectedStation, hardestImpact, mainSink, clamp, KNOT, runway, wheelbase, relief, wind, cliffEdge, rockLimit, rim, endLip, endRim, endPanel, panelPoint, cliffSection, slabs, slabEdge, downslope, dt: 1 / 120, report }
+  const api = { lakeLevel, autoBrake, mesaLedges, shadow, valleyShore, mesaRim, mesaSide, mesaEnd, mesaProfile, creekBed, wetness, innerLimit, fractureEdge, slabHeight, tire, noseImpact, treeProfile, indicated, kias, REST_PITCH, TRIM, CRITICAL, scenario, airports, practice, directStrike, wingDrop, daily, score, scoreLetter, surfaceHeight, firstHeight, clearance, airspeed, initial, advance, grade, demo, yoke, aero, groundEffect, path, groundVelocity, projectedStation, hardestImpact, mainSink, clamp, KNOT, runway, wheelbase, relief, wind, cliffEdge, rockLimit, rim, endLip, endRim, endPanel, panelPoint, cliffSection, slabs, slabEdge, downslope, dt, inputTape, report }
   if (typeof module !== 'undefined') module.exports = api
   else root.Landing = api
 })(globalThis)

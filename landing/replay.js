@@ -6,27 +6,15 @@ const LandingReplay=(()=>{
   const field=typeof module!=='undefined'?require('./airfield.js'):Airfield
   const damageModel=typeof module!=='undefined'?require('./damage.js'):LandingDamage
   const {PROP_RATE}=typeof module!=='undefined'?require('./impact.js'):LandingImpact
+  // The browser loads weather and replay in parallel. Read the cockpit's
+  // gust indicator only once the flight is recording.
+  const gust=typeof module!=='undefined'?require('./weather.js').gust:f=>LandingWeather.gust(f)
   const {clamp, REST_PITCH}=Landing
   const D=Math.PI/180
   const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)}
-  // A rear three-quarter angle keeps the runway and side profile in view.
-  const defaultView={az:54,el:5.5}
+  // Look straight up the runway. The aircraft yaws inside this frame.
+  const home={az:90,el:18}
   const legs={left:'Left main',right:'Right main',nose:'Nosewheel'}
-  function initialView(e,f){
-    // A large drift can take the whole aircraft off the plateau. Watch
-    // from the valley side instead of tracking it through the rock face.
-    if(f.env.mesa && f.ended && f.reason && !e && (f.x< -320 || f.x>530))
-      return {az:f.x<0?146:34,el:14}
-    // Look back from the valley at all three tires and the broken lip.
-    if(f.onPanel && !f.reason)return {az:322,el:23}
-    // Look back at the exposed end so the fuselage strike and falling
-    // concrete stay visible as the camera follows the airplane down.
-    if(f.departure?.panel)return {az:325,el:10}
-    if(f.departure?.end)return {az:49,el:21}
-    if(f.wreckHit)return {az:113,el:19}
-    if(f.fracture)return {az:24,el:14}
-    return e?.side<0?{az:180-defaultView.az,el:defaultView.el}:defaultView
-  }
   const gearNames={left:'gearLeft',right:'gearRight',nose:'gearNose'}
   function strikePart(hit){
     if(hit.key)return legs[hit.key]
@@ -42,7 +30,8 @@ const LandingReplay=(()=>{
     if(last && !f.ended && f.time-last.time<1/40-1e-6 && last.hits===f.touches.length &&
       last.bounces===f.bounces && last.idle===f.idle && last.stall===f.stalled)return
     history.push({time:f.time,s:f.s,x:f.x,h:f.contact?f.axle:f.h,clearance:Landing.clearance(f),bank:f.bank,pitch:f.pitch,yaw:f.yaw,
-      pull:f.pull,turn:f.turn,kt:Landing.kias(f),vs:f.vz*60,track:f.track,
+      pull:f.pull,turn:f.turn,cross:f.wind.cross/Landing.KNOT,gust:gust(f),
+      kt:Landing.kias(f),vs:f.vz*60,track:f.track,
       left:f.wheels.left.flex,right:f.wheels.right.flex,nose:f.wheels.nose.flex,
       hits:f.touches.length,bounces:f.bounces,stall:f.stalled,idle:f.idle})
   }
@@ -102,7 +91,7 @@ const LandingReplay=(()=>{
     const x=p=>1000*(p.time-a.time)/(end-a.time||1)
     const scale=76/Math.max(10,reference(a.s,env),...points.map(p=>p.clearance))
     const path=height=>points.map(p=>x(p).toFixed(2)+','+(88-scale*Math.max(0,height(p))).toFixed(2)).join(' ')
-    return '<svg class="trace" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Your height in gold against a dashed reference glide at the same runway distance">'+
+    return '<svg class="trace" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Aircraft height in gold against a dashed reference glide at the same runway distance">'+
       '<path d="M0 88H1000" stroke="#435367"/><path d="M0 38H1000" stroke="#26384c"/>'+
       (end>b.time?'<rect x="'+x(b)+'" width="'+(1000-x(b))+'" height="100" fill="#ffaf431b"/>'+
         '<path d="M'+x(b)+' 0v100" stroke="#ffbf56" stroke-dasharray="3 3"/>':'')+
@@ -231,7 +220,7 @@ const LandingReplay=(()=>{
       lamps:f.env.cloud?field.pineLights(f.env):null
     }
     const distance=100
-    const edge=damage?null:f.excursion, home=initialView(edge,f)
+    const edge=damage?null:f.excursion
     const hazard=f.fracture||f.wreckHit
     const slab=f.fracture?.lip
     const key=edge?.key??hazard?.key??hazard?.part
@@ -390,29 +379,19 @@ const LandingReplay=(()=>{
       const active=elapsed>0
       const wide=damage?.kind==='breakup', strike=damage?.kind==='wing'
       const q=clamp(elapsed/1.45,0,1),ease=q*q*(3-2*q)
-      // Orbit from the normal overview to the side of the contact.
-      // Absolute replay time makes scrubbing reversible. Keep the
-      // expensive full-clip bounds cached while the close-up moves.
+      // Keep the runway heading through wheel close-ups. Use the same
+      // framing at a given flight time in either replay chapter.
       const lens=draw.lens
       const closeUp=lens && view.wheel!==false
       const focus=closeUp ?
         smooth((time-lens.time+wheelLead)/1.45)*(hazard?1-smooth((time-lens.time-foldHold)/.7):1):0
-      // See the approach lights and rim at altitude. Ease back into the
-      // normal wheel-level perspective before the flare or a wheel zoom.
-      const high=layout.ground && !reduced?smooth((p.h-18)/90)*(1-focus):0
-      if(edge || damage || layout.ground){
-        const lift=!damage || reduced?0:(f.departure?16:wide?23:strike?15:9)*ease
-        const elevation=clamp(el+((1-focus)*lift+high*23)*clamp((82-el)/60,0,1)+focus*(27-home.el),1.5,82)
-        ce=Math.cos(elevation*D);se=Math.sin(elevation*D)
-        if(lens || f.env.lake){
-          const side=key==='left'?-1:key==='right'?1:lens?.side??1
-          const aimAt=90-side*(key==='nose'?34:22)
-          // Look along the light piers over the water, then bring back
-          // the side view before touchdown. Manual orbit remains additive.
-          const yaw=az+focus*(aimAt-home.az)+(f.env.lake?high*(90-home.az)*.7:0)
-          ca=Math.cos(yaw*D);sa=Math.sin(yaw*D)
-        }
-      }
+      // Look down over the treetops, then lower gently for the flare.
+      // After an overrun, rise above the lip as the cabin drops below it.
+      const high=smooth((p.h-2)/82)*(1-focus)
+      const lift=f.departure?.end?(71-home.el)*smooth(elapsed/2.3):
+        reduced?0:(f.departure?16:wide?23:strike?15:9)*ease
+      const elevation=clamp(el+((1-focus)*lift+high*23)*clamp((82-el)/60,0,1)+focus*(27-home.el),1.5,82)
+      ce=Math.cos(elevation*D);se=Math.sin(elevation*D)
       const transform=attitude(p)
       let surface=p
       if(active){
@@ -421,7 +400,7 @@ const LandingReplay=(()=>{
           if(!culled)for(let i=0;i<pts.length;i+=3)place(pts[i],pts[i+1],pts[i+2],coords,i)
       }else pose(p,transform)
       // Follow the skid and smoothly widen the shot to include the debris.
-      const normal=Math.min(w/36,h/(damage?(f.treeHit?27:23):19),w*.92/(xmax-xmin),h*.82/(ymax-ymin))
+      const normal=Math.min(w/44,h/(damage?(f.treeHit?27:23):19),w*.92/(xmax-xmin),h*.82/(ymax-ymin))
       // Frame the primary wreck, not each fragment. Lock the post-impact
       // zoom even if a wheel rolls far behind the camera.
       // Make room for the rising left wing before the first tumble.
@@ -1251,16 +1230,18 @@ const LandingReplay=(()=>{
     // those passing the camera. Derive visibility from the current pose
     // so reverse scrubbing and camera orbits follow the same transitions.
     if(env.trees){
+      // From high on final the sight line reaches farther into the forest.
+      const reach=145+clamp(p.h-20,0,135)*1.25
       for(const tree of env.trees){
         const x=tree.s-p.s
-        if(Math.abs(x)>=145)continue
+        if(Math.abs(x)>=reach)continue
         const z=tree.x-p.x, r2=x*x+z*z
-        if(r2>=145*145)continue
+        if(r2>=reach*reach)continue
         const base=project(x,-p.h,z),depth=base[2]
         if(depth<=.44)continue
         // At 60 kt fade across about 0.8 s in the distance and 0.4 s
         // in the foreground. Orbiting uses the same camera-depth fade.
-        const alpha=smooth((145-Math.sqrt(r2))/80)*smooth((depth-.44)/.38)
+        const alpha=smooth((reach-Math.sqrt(r2))/80)*smooth((depth-.44)/.38)
         const opacity=layer?alpha*smooth((wreckDepth-depth)/.05):0
         function obscure(vertices,trunk=false){
           if(!opacity)return
@@ -1419,16 +1400,73 @@ const LandingReplay=(()=>{
       }
     }
   }
-  function open(f,history,container,damage=damageModel.assess(f),onCrash) {
-    // Keep the first contact and its lead-in even after a long recovery.
-    const from=Math.min(f.time-15,(f.impacts[0]?.time??f.time)-6,(f.brushLog?.[0]?.time??f.time)-4)
-    const points=history.filter(p=>p.time>=from-1e-6)
-    const start=points[0].time
+  // Both readouts stay in the pilot's frame of reference as the camera
+  // orbits. Use a simplified grip so the yoke stays legible on phones.
+  const readings=`<div class="replayStrip">
+    <div class="numbers"></div>
+    <div class="replayInputs">
+      <svg class="replayYoke" viewBox="-36 -26 72 52" role="img" aria-label="Yoke position">
+        <title>Yoke position · Pull down to raise the nose</title>
+        <path d="M30-16h5m-3 8h3m-7 8h7m-3 8h3m-5 8h5" stroke="#7590aa"/>
+        <path class="pullMark" d="M25 0h10" stroke="currentColor" stroke-width="2"/>
+        <g transform="translate(-6 5)">
+          <g class="grips" stroke="currentColor" stroke-linejoin="round" stroke-width="1.3">
+            <path d="M-6-2 -15 1 -19-1 -20-15 -22-17 -26-16 -27-6 -24 5 -20 8 -15 8 -6 5
+              H6L15 8 20 8 24 5 27-6 26-16 22-17 20-15 19-1 15 1 6-2Z" fill="#46341d"/>
+            <path d="M-8-4H8L7 5 0 8 -7 5Z" fill="#111c2a"/>
+            <circle cy="1" r="1.5" fill="currentColor" stroke="none"/>
+          </g>
+        </g>
+      </svg>
+      <div class="replayWind" role="img" title="Crosswind and gust intensity">
+        <div><svg aria-hidden="true"><use href="#wind"/></svg><span></span></div>
+        <small>Gust<i><b></b></i></small>
+        <small hidden>At impact</small>
+      </div>
+    </div>
+  </div>`
+  function replayInputs(el){
+    const grips=el('.grips'),pullMark=el('.pullMark'),yoke=el('.replayYoke')
+    const wind=el('.replayWind'),value=wind.querySelector('span'),bar=wind.querySelector('b')
+    const meter=wind.querySelector('small'),held=meter.nextElementSibling
+    return (p,after)=>{
+      // The damage solver takes over after the last recorded pilot input.
+      // Keep its final position visible, but stop the live gust display.
+      meter.hidden=after
+      held.hidden=!after
+      grips.setAttribute('transform','translate(0 '+(p.pull*6)+') rotate('+(p.turn*30)+')')
+      pullMark.setAttribute('transform','translate(0 '+(p.pull*16)+')')
+      const axis=(n,neg,pos)=>Math.abs(Math.round(n*100))+'% '+(n<0?neg:pos)
+      yoke.setAttribute('aria-label',(after?'Yoke at impact, ':'Yoke, ')+axis(p.pull,'push','pull')+', '+axis(p.turn,'left','right'))
+      const cross=Math.round(p.cross)
+      const text=cross?Math.abs(cross)+' kt '+(cross>0?'→':'←'):'Calm'
+      if(value.textContent!==text)value.textContent=text
+      wind.toggleAttribute('data-left',cross<0)
+      bar.style.transform='scaleX('+p.gust+')'
+      wind.setAttribute('aria-label','Crosswind '+(cross?Math.abs(cross)+' knots toward the '+(cross>0?'right':'left'):'calm')+
+        (after?' at impact':', gust intensity '+Math.round(p.gust*100)+'%'))
+    }
+  }
+  function open(f,points,container,damage=damageModel.assess(f),onCrash,shared=false) {
+    const edge=damage?null:f.excursion
+    const hazard=f.fracture||f.wreckHit
+    // A canyon wall can catch the airframe before any wheel touches.
+    // Anchor to recorded contact, never the estimated end of the wreck.
+    const focus=edge?.time ?? hazard?.time ?? f.lightningHit?.time ??
+      (f.treeHit||f.rockHit||f.departure ? f.time : f.impacts[0]?.time ?? damage?.time ?? f.time)
+    const leadIn=Math.max(points[0].time,focus-3.5)
+    // Include the last treetops and the turn into alignment before the
+    // flare. An impact short of the strip keeps its shorter lead-in.
+    const touchdown=f.impacts[0]
+    const landingStart=touchdown?.s>=0?Math.max(points[0].time,Math.min(leadIn,touchdown.time-10)):leadIn
+    const landing=landingStart>points[0].time
+      ? [sample(points,landingStart),...points.filter(p=>p.time>landingStart)] : points
+    let clip=landing,start=clip[0].time
     // The initial track length is an estimate while the worker solves
     // the impact. The last recorded physics frame sets the actual end.
     let end=f.time+(damage?.duration||0)
-    const edge=damage?null:f.excursion
-    const marks=events(f,history).filter(e=>e.time>=start && (!edge || e.label==='Branches'))
+    const chart=()=>edge?edgeTrace(clip,end,edge):trace(clip,end,f.env)
+    const marks=events(f,points).filter(e=>e.time>=points[0].time && (!edge || e.label==='Branches'))
     if(edge){
       const first=f.impacts[0]?.time
       if(first!=null && first<edge.time-.01)marks.push({label:'Touchdown',time:first})
@@ -1436,33 +1474,30 @@ const LandingReplay=(()=>{
       marks.sort((a,b)=>a.time-b.time)
     }
     let speed=1
-    container.innerHTML='<div class="film"><canvas tabindex="0" aria-label="Landing replay. Drag or use the arrow keys to rotate. Press Home to reset the view."></canvas>'+
+    container.innerHTML='<div class="replayChapter" role="group" aria-label="Replay from"'+(landing===points?' hidden':'')+'>'+
+      '<span>Replay from</span><button type="button" data-clip="approach" aria-pressed="false">Approach</button>'+
+      '<button type="button" data-clip="landing" aria-pressed="true">Landing</button></div>'+
+      '<div class="film"><canvas tabindex="0" aria-label="Landing replay. Drag or use the arrow keys to rotate. Press Home to reset the view."></canvas>'+
       '<div class="flightTag"></div><span class="clock"></span>'+
       (edge?'<span class="edgeStation" aria-hidden="true" hidden>'+Math.round(Math.abs(edge.s)).toLocaleString('en-US')+(edge.s<0?' ft short':' ft down')+'</span>':'')+
       '<button type="button" class="resetView" hidden><svg aria-hidden="true"><use href="#retry"/></svg>Reset view</button>'+
       '<span class="orbitHint" aria-hidden="true">Drag to rotate</span></div>'+
-      '<div class="numbers"></div>'+
+      readings+
       '<div class="transport"><button class="play" aria-keyshortcuts="Space" title="Play or pause (Space)"><svg aria-hidden="true"><use href="#play"/></svg></button>'+
-      '<div class="seek">'+(edge?edgeTrace(points,end,edge):trace(points,end,f.env))+'<i></i><input type="range" aria-label="Replay time" min="'+start+'" max="'+end+'" step="any"></div>'+
+      '<div class="seek">'+chart()+'<i></i><input type="range" aria-label="Replay time" min="'+start+'" max="'+end+'" step="any"></div>'+
       '<button class="rate" title="Playback speed">'+speed+'×</button></div>'+
-      '<div class="legend"><span>'+(edge?legs[edge.key]:'Your height')+'</span><span>'+(edge?sideName(edge)+' edge':'Reference glide')+'</span><b></b></div>'+
+      '<div class="legend"><span>'+(edge?legs[edge.key]:shared?'Height':'Your height')+'</span><span>'+(edge?sideName(edge)+' edge':'Reference glide')+'</span><b></b></div>'+
       '<div class="jumps" role="group" aria-label="Jump to an event"></div>'
     const el=s=>container.querySelector(s)
+    const showInputs=replayInputs(el)
     const canvas=el('canvas'), slider=el('input'), play=el('.play'), rate=el('.rate')
     let preparing=!!damage
     const draw=renderer(canvas,f,points,damage,onCrash,preparing)
     const resetView=el('.resetView')
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-    const home=initialView(edge,f)
-    const hazard=f.fracture||f.wreckHit
     const view={...home,wheel:true}
     const strikeName=f.wreckHit?'Wreck strike':'Slab strike'
-    // A canyon wall can catch the airframe before any wheel touches.
-    // Anchor to recorded contact, never the estimated end of the wreck.
-    const focus=edge?.time ?? hazard?.time ?? f.lightningHit?.time ??
-      (f.treeHit||f.rockHit||f.departure ? f.time : f.impacts[0]?.time ?? damage?.time ?? f.time)
-    const leadIn=Math.max(start,focus-3.5)
-    let time=(edge||hazard) && reduced?focus:leadIn
+    let time=!shared && (edge||hazard) && reduced?focus:start
     let playing=false,previous,frame,previousStats
     let drag,orbitFrame
     function rotate(az,el){
@@ -1547,6 +1582,7 @@ const LandingReplay=(()=>{
     }
     const jumps=marks.map(m=>{
       const button=document.createElement('button')
+      button.hidden=m.time<start
       button.textContent=m.label==='Right gear collapse'?'Slab strike':m.label
       button.onclick=()=>{
         time=m.time
@@ -1576,7 +1612,7 @@ const LandingReplay=(()=>{
     function render() {
       const p=sample(points,time)
       const impacted=damage && time>=damage.time
-      const current=marks.findLastIndex(e=>time>=e.time-.001)
+      const current=marks.findLastIndex(e=>e.time>=start && time>=e.time-.001)
       jumps.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===current)))
       const m=marks[current], at=m && time-m.time<.6
       const strike=f.lightningHit && time>=f.lightningHit.time
@@ -1602,6 +1638,7 @@ const LandingReplay=(()=>{
         metric(Math.round(p.kt),'kias')+metric(Math.round(vs),'fpm')+
         metric(p.clearance.toFixed(1),'ft')+metric(p.pitch.toFixed(1)+'°','pitch')
       if(previousStats!==stats){el('.numbers').innerHTML=stats;previousStats=stats}
+      showInputs(p,time>points.at(-1).time)
       el('.clock').textContent=(time-start).toFixed(1)+' / '+(end-start).toFixed(1)+' s'
       const error=p.clearance-reference(p.s,f.env)
       if(edge){
@@ -1636,9 +1673,23 @@ const LandingReplay=(()=>{
     }
     function toggle(){
       if(playing)return pause()
-      if(time>=end)time=edge?leadIn:start
+      if(time>=end)time=start
       previous=null;playing=true;playback('Pause','pause-icon');frame=requestAnimationFrame(tick)
     }
+    const chapters=container.querySelectorAll('[data-clip]')
+    chapters.forEach(button=>button.onclick=()=>{
+      const playNow=playing || !reduced
+      clip=button.dataset.clip==='landing'?landing:points
+      start=time=clip[0].time
+      pause()
+      if(!resetView.hidden)resetAngle()
+      slider.min=String(start)
+      el('.seek .trace').outerHTML=chart()
+      chapters.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+      jumps.forEach((b,i)=>b.hidden=marks[i].time<start)
+      render()
+      if(playNow)toggle()
+    })
     slider.oninput=()=>{
       // Range inputs can round the last timestamp just below the clip end.
       time=end-slider.valueAsNumber<1e-6 ? end : slider.valueAsNumber
@@ -1654,7 +1705,7 @@ const LandingReplay=(()=>{
       end=damage.time+report.duration
       time=atEnd?end:Math.min(time,end)
       slider.max=String(end)
-      el('.seek .trace').outerHTML=trace(points,end,f.env)
+      el('.seek .trace').outerHTML=chart()
       preparing=false
       previous=null
       if(!playing)pause()
