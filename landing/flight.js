@@ -2161,14 +2161,11 @@
       }
     }
   }
-  // Produce analog pedal commands before recording. Keyboard rhythm uses
-  // distinct presses. Touch and keyboard share the same return to neutral.
-  function keyboardRudder() {
-    const nudge=.04, fullRate=6
-    let side=0,down=false,last=0,period=0,age=0,value=0
-    let level=0,grace=0,holding=false
-    // Shift gives continuous travel. Start slowly for small corrections,
-    // then smoothly accelerate to cross the pedal range on a long press.
+  // Keyboard travel stays where the pilot leaves it. Shift and touch
+  // release use the same return to neutral, before recording the input.
+  function keyboardRudder(position=0) {
+    let value=position,side=0,last=0,age=0,returnFrom=null
+    // Start slowly for fine corrections, then accelerate on a long press.
     function adjust(time,limit){
       const elapsed=(time-last)/1000
       const seconds=Number.isFinite(elapsed)?clamp(elapsed-age,0,limit):dt
@@ -2177,71 +2174,37 @@
       age+=seconds
     }
     return {
-      get holding(){return holding},
-      hold(position){
-        holding=true
-        down=false
-        value=position
-      },
+      get holding(){return returnFrom===null},
       press(direction,time){
-        if(down && direction===side)return
-        if(holding){
-          side=direction
-          down=true
-          age=0
-          last=time
-          return
-        }
-        const gap=(time-last)/1000
-        if(side!==direction || gap<=0 || gap>.65){
-          period=0
-          level=nudge
-        }else{
-          // Leave fine control around center (3 taps/s = quarter pedal).
-          // A quick pair alone isn't enough evidence of a fast rhythm.
-          const ceiling=period?Math.min(1,level+.28):.16
-          const interval=Math.max(1/fullRate,gap)
-          period=period && interval<1.5*period ? .55*period+.45*interval : interval
-          level=clamp((1/(fullRate*period))**2,nudge,ceiling)
-        }
+        if(direction===side)return
+        returnFrom=null
         side=direction
-        last=time
-        down=true
         age=0
-        // Bridge normal variation in the spacing between presses.
-        grace=period ? Math.min(.65,1.15*period+.015) : .14
+        last=time
       },
       release(time){
         // Include the part of a press between frames, even a whole quick tap.
-        if(holding && down && Number.isFinite(time))adjust(time,1/30)
-        down=false
+        if(side && Number.isFinite(time))adjust(time,1/30)
+        side=0
       },
       center(position=value){
-        // Start at the actual pedal travel, even if a thumb or held
-        // command moved faster than the simulated linkage could follow.
-        value=position
-        holding=false
-        down=false
-        side=Math.sign(value)
-        level=Math.abs(value)
-        age=grace=period=0
-        last=-Infinity
+        // A thumb can move faster than the linkage. Start from measured travel.
+        if(returnFrom!==null)return
+        returnFrom=value=position
+        side=age=0
       },
       step(time){
-        if(holding){
-          if(down)adjust(time,dt)
+        if(returnFrom===null){
+          if(side)adjust(time,dt)
           return value
         }
-        if(!down && !value && age>=grace)return 0
+        if(!value)return 0
         age+=dt
-        // Ease out of a missed beat. Holding sustains only the small
-        // nudge, even if the key was held at the end of a rapid burst.
-        const ease=smooth((age-grace)/(.24+.42*level))
-        const target=side*(level*(1-ease)+(down?nudge:0)*ease)
+        const ease=smooth(age/(.24+.42*Math.abs(returnFrom)))
+        const target=returnFrom*(1-ease)
         value+=clamp(damp(value,target,18,dt)-value,-2*dt,2*dt)
         if(!target && Math.abs(value)<.005)value=0
-        // Keep sub-percent precision internally and record only visible changes.
-        return Math.round(value*100)/100
+        return value
       }
     }
   }
