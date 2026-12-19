@@ -11,11 +11,38 @@ function step(f,rudder,ticks){
   for(let i=0;i<ticks;i++)L.advance(f,{turn:0,pull:0,rudder},L.dt)
 }
 
+// Only distinct presses add pressure. A tap between frames, a long
+// hold and repeated OS keydown events all start with the same nudge.
+for(const side of [-1,1]){
+  for(const duration of [0,12,360]){
+    const keys=L.keyboardRudder()
+    let peak=0
+    keys.press(side,0)
+    for(let i=0;i<duration+120;i++){
+      if(i===duration)keys.release()
+      if(i>0 && i<duration && i%4===0)keys.press(side,i*1000*L.dt)
+      const pressure=side*keys.step()
+      assert.ok(pressure>=0)
+      peak=Math.max(peak,pressure)
+    }
+    assert.equal(peak,.04)
+    assert.equal(keys.step(),0)
+  }
+  const pair=L.keyboardRudder()
+  pair.press(side,0)
+  pair.release()
+  for(let i=0;i<12;i++)pair.step()
+  pair.press(side,100)
+  const burst=Array.from({length:180},()=>side*pair.step())
+  assert.ok(Math.max(...burst)<=.16)
+  assert.equal(burst.at(-1),.04,'Holding the last tap eases back to light pressure')
+}
+
 // A steady tapping rate should hold a steady pedal even when individual
 // presses vary in length or arrive entirely between animation frames.
 for(const side of [-1,1]){
-  for(const [hz,amount] of [[2,.2],[3,.35],[4,.5],[5,.65],[6,.8]]){
-    const keys=L.keyboardRudder(),f=start(),tape=L.inputTape()
+  for(const [hz,amount] of [[2,.11],[3,.25],[4,.44],[5,.69],[6,1],[8,1]]){
+    const keys=L.keyboardRudder(),f=L.initial('final',L.practice('medium'),true),tape=L.inputTape()
     const gap=120/hz
     for(let tap=0;tap<9;tap++){
       keys.press(side,1000*tap/hz)
@@ -23,16 +50,22 @@ for(const side of [-1,1]){
       for(let i=0;i<gap;i++){
         if(i===duration)keys.release()
         tape.step(f,{pull:0,turn:0,rudder:keys.step()})
-        if(tap>=5)assert.ok(Math.abs(f.rudder-side*amount)<.01,hz+' taps/s at '+tape.steps)
+        if(tap>=7)assert.ok(Math.abs(f.rudder-side*amount)<.01,hz+' taps/s at '+tape.steps)
       }
     }
-    for(let i=0;i<65;i++)tape.step(f,{pull:0,turn:0,rudder:keys.step()})
+    for(let i=0;i<120;i++){
+      const before=side*f.rudder
+      tape.step(f,{pull:0,turn:0,rudder:keys.step()})
+      const after=side*f.rudder
+      assert.ok(after>=0 && after<=before && before-after<.021,'Gentle, monotonic return')
+      if(i===36 && amount===1)assert.ok(after>.5 && after<.9)
+    }
     assert.equal(f.rudder,0)
   }
 }
 
-// Irregular timing around four taps/second stays near half pedal. Switching
-// sides starts a new rhythm and holding the opposite key reaches full travel.
+// Small variations in timing are filtered. Changing direction starts
+// a fresh rhythm, with no leftover pressure on the opposite pedal.
 {
   const keys=L.keyboardRudder()
   let tick=0
@@ -41,18 +74,37 @@ for(const side of [-1,1]){
     keys.release()
     for(let i=0;i<gap;i++,tick++){
       const value=keys.step()
-      if(tick>=100)assert.ok(value>=.45 && value<=.55)
+      if(tick>=100)assert.ok(value>=.36 && value<=.52)
     }
   }
   keys.press(-1,tick*1000*L.dt)
   for(let i=0;i<120;i++){
     const value=keys.step()
-    if(i===24)assert.ok(value<0 && value>-.25)
-    if(i===119)assert.equal(value,-1)
+    if(i===24)assert.ok(Math.abs(value)<.1)
+    if(i===119)assert.equal(value,-.04)
   }
   keys.release()
   for(let i=0;i<70;i++)keys.step()
   assert.equal(keys.step(),0)
+}
+
+// Pressing both keys cancels a burst smoothly, including at full travel.
+{
+  const keys=L.keyboardRudder()
+  for(let i=0;i<180;i++){
+    if(i%20===0){
+      keys.press(1,i*1000*L.dt)
+      keys.release()
+    }
+    keys.step()
+  }
+  keys.center()
+  assert.equal(keys.step(),1)
+  for(let i=0;i<120;i++)keys.step()
+  assert.equal(keys.step(),0)
+  keys.press(-1,2600)
+  for(let i=0;i<40;i++)keys.step()
+  assert.equal(keys.step(),-.04)
 }
 
 // Ignore pedal commands outside the trial and in assisted High Mesa runs.

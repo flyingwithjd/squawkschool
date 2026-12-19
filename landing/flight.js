@@ -2164,40 +2164,49 @@
   // Convert keyboard rhythm to an analog pedal before recording. Measure
   // real presses, not the OS repeat rate or the number of rendered frames.
   function keyboardRudder() {
+    const nudge=.04, fullRate=6
     let side=0,down=false,last=0,period=0,age=0,value=0
-    let level=0,grace=0,hold=0
+    let level=0,grace=0
     return {
       press(direction,time){
         if(down && direction===side)return
         const gap=(time-last)/1000
-        if(side!==direction || gap<=0 || gap>.6)period=0
-        else period=period && gap<1.5*period ? .55*period+.45*gap : gap
+        if(side!==direction || gap<=0 || gap>.65){
+          period=0
+          level=nudge
+        }else{
+          // Leave fine control around center (3 taps/s = quarter pedal).
+          // A quick pair alone isn't enough evidence of a fast rhythm.
+          const ceiling=period?Math.min(1,level+.28):.16
+          const interval=Math.max(1/fullRate,gap)
+          period=period && interval<1.5*period ? .55*period+.45*interval : interval
+          level=clamp((1/(fullRate*period))**2,nudge,ceiling)
+        }
         side=direction
         last=time
         down=true
         age=0
-        // A single nudge, then a level set by cadence (3 Hz = 35%,
-        // 4 Hz = 50%). Bridge the gaps, allowing a little timing jitter.
-        level=period ? clamp(.15/period-.10,.12,.95) : .12
-        grace=period ? Math.min(.61,1.2*period+.015) : .15
-        hold=clamp(.8*period,.17,.28)
+        // Bridge normal variation in the spacing between presses.
+        grace=period ? Math.min(.65,1.15*period+.015) : .14
       },
-      release(){
+      release(){down=false},
+      center(){
+        // Overlapping directions cancel the beat without snapping the pedals.
         down=false
-        if(age>.3)side=period=0
+        side=Math.sign(value)
+        level=Math.abs(value)
+        age=grace=period=0
+        last=-Infinity
       },
       step(){
+        if(!down && !value && age>=grace)return 0
         age+=dt
-        let target=0
-        if(down && age>=hold)target=side
-        else if(down || age<grace)target=side*level
-        if(!target && Math.abs(value)<.005){
-          value=0
-          return 0
-        }
-        const travel=(value*(target-value)<0?3.5:2)*dt
-        const next=damp(value,target,target?22:15,dt)
-        value+=clamp(next-value,-travel,travel)
+        // Ease out of a missed beat. Holding sustains only the small
+        // nudge, even if the key was held at the end of a rapid burst.
+        const ease=smooth((age-grace)/(.24+.42*level))
+        const target=side*(level*(1-ease)+(down?nudge:0)*ease)
+        value+=clamp(damp(value,target,18,dt)-value,-2*dt,2*dt)
+        if(!target && Math.abs(value)<.005)value=0
         // Keep sub-percent precision internally and record only visible changes.
         return Math.round(value*100)/100
       }

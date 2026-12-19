@@ -6,10 +6,10 @@ const base=new URL('landing/',process.env.BASE||'http://127.0.0.1:8765/')
 await diagramTest(async({p,width,touch,press})=>{
   const ready=p.locator('#fly'),pedals=p.locator('#rudder')
   const mode=state=>p.locator('.sim[data-mode='+state+']').waitFor()
-  const deflection=async sign=>p.waitForFunction(sign=>{
+  const deflection=async (sign,min=3)=>p.waitForFunction(([sign,min])=>{
     const angle=Number(document.querySelector('#rudder').getAttribute('aria-valuenow'))
-    return sign?angle*sign>8:angle===0
-  },sign)
+    return sign?angle*sign>=min:angle===0
+  },[sign,min])
   const center=async selector=>{
     const r=await p.locator(selector).boundingBox()
     return {x:r.x+r.width/2,y:r.y+r.height/2}
@@ -55,6 +55,9 @@ await diagramTest(async({p,width,touch,press})=>{
   await checkPedals(-1)
   await p.mouse.up()
   assert.ok(await p.locator('#rudder.active').isVisible())
+  await p.keyboard.down('a') // Auto-repeat is not another tap.
+  await p.waitForTimeout(750)
+  assert.equal(await pedals.getAttribute('aria-valuenow'),'-4')
   await p.keyboard.up('a')
   await deflection(0)
   await checkPedals(0)
@@ -82,7 +85,7 @@ await diagramTest(async({p,width,touch,press})=>{
     await send('touchStart',right,left)
     await deflection(0)
     await send('touchMove',pulled,pushed)
-    await deflection(1)
+    await deflection(1,20)
     await checkPedals(1)
     await p.waitForFunction(()=>parseFloat(document.querySelector('#deflection').style.top)>51)
     await send('touchEnd',pushed)
@@ -94,7 +97,7 @@ await diagramTest(async({p,width,touch,press})=>{
     await send('touchStart',left)
     await send('touchStart',left,right)
     await send('touchMove',pushed,pulled)
-    await deflection(1)
+    await deflection(1,20)
     await send('touchEnd',pulled)
     await p.locator('#control.active').waitFor({state:'hidden'})
     assert.ok(await p.locator('#rudder.active').isVisible())
