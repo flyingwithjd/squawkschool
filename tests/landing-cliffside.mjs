@@ -56,6 +56,7 @@ await diagramTest(async ({p})=>{
 
   // The airframe can hit a wall without recording a wheel touchdown.
   // Keep the approach in view both before and after the worker finishes.
+  await p.emulateMedia({reducedMotion:'no-preference'})
   for(const pull of [-.16,-1]){
     const result=await p.evaluate(async pull=>{
       const f=Landing.initial('final',Landing.practice('medium')),history=[]
@@ -75,11 +76,21 @@ await diagramTest(async ({p})=>{
       const initial=lead()
       await ready
       const loaded=lead()
+      // After the initial pullback the cinematic shot stays wide through breakup.
+      const seek=panel.querySelector('.seek input')
+      const ctx=panel.querySelector('.film canvas').getContext('2d')
+      const scales=[f.time+1.5,Number(seek.max)].map(time=>{
+        seek.valueAsNumber=time
+        seek.dispatchEvent(new Event('input'))
+        return ctx.getTransform().a
+      })
       stop()
-      return {wheels:f.impacts.length,initial,loaded}
+      return {wheels:f.impacts.length,initial,loaded,scales}
     },pull)
     assert.equal(result.wheels,pull===-1?1:0)
     assert.ok(Math.abs(result.initial-3.5)<.001,'Canyon replay lead-in '+result.initial)
     assert.equal(result.loaded,result.initial)
+    const [wide,end]=result.scales
+    assert.ok(wide>0 && end<=wide*1.01,'Unexpected cabin zoom '+result.scales)
   }
 },{widths:'1366'})

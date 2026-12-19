@@ -12,8 +12,19 @@ const LandingReplay=(()=>{
   const {clamp, REST_PITCH}=Landing
   const D=Math.PI/180
   const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)}
-  // Look straight up the runway. The aircraft yaws inside this frame.
-  const home={az:90,el:18}
+  // The record camera stays on the runway axis so crab and drift are visible.
+  const rearView={az:90,el:18,rear:true}
+  function cinematicView(f,edge){
+    // Keep the camera on the open side of the rock face.
+    if(f.env.mesa && f.reason && !edge && (f.x< -320 || f.x>530))
+      return {az:f.x<0?146:34,el:14}
+    if(f.fracture)return {az:36,el:13}
+    if(f.departure && !f.departure.end)return {az:32,el:14}
+    if(f.wreckHit)return {az:f.wreckHit.side<0?113:67,el:17}
+    // Start on the side of the tire or wing that will make contact.
+    const side=edge?.side??f.treeHit?.side
+    return {az:side<0?126:54,el:5.5}
+  }
   const legs={left:'Left main',right:'Right main',nose:'Nosewheel'}
   const gearNames={left:'gearLeft',right:'gearRight',nose:'gearNose'}
   function strikePart(hit){
@@ -367,7 +378,7 @@ const LandingReplay=(()=>{
     if(damage&&!defer)prepare()
     draw.prepare=prepare
     return draw
-    function draw(p,view=home,time=p.time){
+    function draw(p,view=rearView,time=p.time){
       const w=canvas.clientWidth,h=canvas.clientHeight
       if(!w||!h)return
       if(az!==view.az||el!==view.el)aim(view)
@@ -379,19 +390,41 @@ const LandingReplay=(()=>{
       const active=elapsed>0
       const wide=damage?.kind==='breakup', strike=damage?.kind==='wing'
       const q=clamp(elapsed/1.45,0,1),ease=q*q*(3-2*q)
-      // Keep the runway heading through wheel close-ups. Use the same
-      // framing at a given flight time in either replay chapter.
+      // Drive every move from replay time, including when scrubbing backwards.
       const lens=draw.lens
       const closeUp=lens && view.wheel!==false
       const focus=closeUp ?
         smooth((time-lens.time+wheelLead)/1.45)*(hazard?1-smooth((time-lens.time-foldHold)/.7):1):0
-      // Look down over the treetops, then lower gently for the flare.
-      // After an overrun, rise above the lip as the cabin drops below it.
+      // Fit the whole clip once per chosen angle. Only adjust the projection
+      // for the automatic moves, so the propeller never drives the framing.
       const high=smooth((p.h-2)/82)*(1-focus)
-      const lift=f.departure?.end?(71-home.el)*smooth(elapsed/2.3):
-        reduced?0:(f.departure?16:wide?23:strike?15:9)*ease
-      const elevation=clamp(el+((1-focus)*lift+high*23)*clamp((82-el)/60,0,1)+focus*(27-home.el),1.5,82)
-      ce=Math.cos(elevation*D);se=Math.sin(elevation*D)
+      let heading=az,elevation=el
+      if(!view.manual){
+        elevation+=high*23
+        if(!view.rear){
+          // Reveal the unsupported lip from the valley during rollout.
+          // Stay clear of the flare and avoid whipping around on a fast exit.
+          const panel=f.departure?.panel || (f.onPanel && !f.reason)
+          if(panel || f.departure?.end){
+            const roll=Math.min(5,f.time-(f.impacts[0]?.time??f.time))
+            const around=reduced || roll<2.5?1:smooth((time-f.time+roll)/(roll-.3))
+            heading+=((panel?-35:24)-az)*around
+            elevation+=((panel && f.departure?10:21)-el)*around
+          }
+          if(focus){
+            const side=key==='left'?-1:key==='right'?1:lens.side??1
+            heading+=(90-side*(key==='nose'?34:22)-heading)*focus
+          }
+        }
+        const lift=view.rear && f.departure?.end?(71-el)*smooth(elapsed/2.3):
+          reduced?0:(f.departure?16:wide?23:strike?15:9)*ease
+        elevation+=lift
+        elevation+=(27-elevation)*focus
+      }
+      draw.az=heading
+      draw.el=clamp(elevation,1.5,82)
+      ca=Math.cos(heading*D);sa=Math.sin(heading*D)
+      ce=Math.cos(draw.el*D);se=Math.sin(draw.el*D)
       const transform=attitude(p)
       let surface=p
       if(active){
@@ -401,12 +434,11 @@ const LandingReplay=(()=>{
       }else pose(p,transform)
       // Follow the skid and smoothly widen the shot to include the debris.
       const normal=Math.min(w/44,h/(damage?(f.treeHit?27:23):19),w*.92/(xmax-xmin),h*.82/(ymax-ymin))
-      // Frame the primary wreck, not each fragment. Lock the post-impact
-      // zoom even if a wheel rolls far behind the camera.
-      // Make room for the rising left wing before the first tumble.
+      // Keep the shot wide through the last frame, even after the wings separate.
       const widen=f.departure?.end?smooth(elapsed/1.03):ease
       const ravine=f.env.mesa && (f.reason==='Canyon impact'||f.x< -320||f.x>530)
-      let scale=normal*(1-.38*high)*(1-widen*(f.departure ? .52 : ravine ? .43 : wide ? .23 : strike ? .07 : .02))
+      const spread=f.departure ? .55 : ravine ? .43 : wide ? .23 : strike ? .07 : .02
+      let scale=normal*(1-.38*high)*(1-widen*spread)
       let centerX=(xmin+xmax)/2*(1-ease)+ease*4*ca
       let centerY=(ymin+ymax)/2*(1-ease)+ease*(2*ce-4*sa*se)
       // Keep the attached tail in the shot when a collapsed nose lifts it.
@@ -1447,7 +1479,7 @@ const LandingReplay=(()=>{
         (after?' at impact':', gust intensity '+Math.round(p.gust*100)+'%'))
     }
   }
-  function open(f,points,container,damage=damageModel.assess(f),onCrash,shared=false) {
+  function open(f,points,container,damage=damageModel.assess(f),onCrash,{shared=false,rear=false}={}) {
     const edge=damage?null:f.excursion
     const hazard=f.fracture||f.wreckHit
     // A canyon wall can catch the airframe before any wheel touches.
@@ -1474,9 +1506,11 @@ const LandingReplay=(()=>{
       marks.sort((a,b)=>a.time-b.time)
     }
     let speed=1
-    container.innerHTML='<div class="replayChapter" role="group" aria-label="Replay from"'+(landing===points?' hidden':'')+'>'+
-      '<span>Replay from</span><button type="button" data-clip="approach" aria-pressed="false">Approach</button>'+
-      '<button type="button" data-clip="landing" aria-pressed="true">Landing</button></div>'+
+    container.innerHTML='<div class="replayChapter" role="group" aria-label="Replay controls">'+
+      '<button type="button" class="cameraMode">'+
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-4v12l-6-4"/></svg><span></span></button>'+
+      (landing===points?'':'<button type="button" data-clip="approach" aria-pressed="false">Approach</button>'+
+        '<button type="button" data-clip="landing" aria-pressed="true">Landing</button>')+'</div>'+
       '<div class="film"><canvas tabindex="0" aria-label="Landing replay. Drag or use the arrow keys to rotate. Press Home to reset the view."></canvas>'+
       '<div class="flightTag"></div><span class="clock"></span>'+
       (edge?'<span class="edgeStation" aria-hidden="true" hidden>'+Math.round(Math.abs(edge.s)).toLocaleString('en-US')+(edge.s<0?' ft short':' ft down')+'</span>':'')+
@@ -1493,23 +1527,50 @@ const LandingReplay=(()=>{
     const canvas=el('canvas'), slider=el('input'), play=el('.play'), rate=el('.rate')
     let preparing=!!damage
     const draw=renderer(canvas,f,points,damage,onCrash,preparing)
-    const resetView=el('.resetView')
+    const resetView=el('.resetView'),cameraMode=el('.cameraMode')
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-    const view={...home,wheel:true}
+    const cinematic=cinematicView(f,edge)
+    let view,angleButton
     const strikeName=f.wreckHit?'Wreck strike':'Slab strike'
     let time=!shared && (edge||hazard) && reduced?focus:start
     let playing=false,previous,frame,previousStats
     let drag,orbitFrame
-    function rotate(az,el){
-      view.az=(az%360+360)%360
-      view.el=clamp(el,1.5,82)
-      resetView.hidden=view.az===home.az && view.el===home.el
+    function redraw(){
       // During playback the regular tick will draw the new angle. When
       // paused, coalesce pointer updates without touching the playhead.
       if(!playing && orbitFrame==null)orbitFrame=requestAnimationFrame(()=>{
         orbitFrame=null
         draw(sample(points,time),view,time)
       })
+    }
+    function rotate(dx,dy){
+      if(!dx && !dy)return
+      // Pick up the angle currently on screen, even partway through a
+      // camera move. Keep it across event jumps and chapter changes.
+      const az=view.manual?view.az:draw.az,el=view.manual?view.el:draw.el
+      view.manual=true
+      view.az=((az+dx)%360+360)%360
+      view.el=clamp(el+dy,1.5,82)
+      resetView.hidden=false
+      redraw()
+    }
+    function resetAngle(){
+      view={...(rear?rearView:cinematic),wheel:view?.wheel??!rear}
+      resetView.hidden=true
+    }
+    function selectCamera(){
+      resetAngle()
+      setLens(!rear)
+      cameraMode.setAttribute('aria-pressed',String(rear))
+      cameraMode.querySelector('span').textContent=rear?'Rear':'Cinematic'
+      cameraMode.title=rear?'Switch to cinematic view':'Switch to rear view'
+      cameraMode.setAttribute('aria-label',(rear?'Rear':'Cinematic')+' view. '+cameraMode.title)
+    }
+    selectCamera()
+    cameraMode.onclick=()=>{
+      rear=!rear
+      selectCamera()
+      render()
     }
     canvas.onpointerdown=e=>{
       if(!e.isPrimary || e.button!==0 || drag)return
@@ -1521,35 +1582,33 @@ const LandingReplay=(()=>{
       if(drag?.id!==e.pointerId)return
       const dx=e.clientX-drag.x,dy=e.clientY-drag.y
       drag.x=e.clientX;drag.y=e.clientY
-      rotate(view.az+dx*240/canvas.clientWidth,view.el+dy*110/canvas.clientHeight)
+      rotate(dx*240/canvas.clientWidth,dy*110/canvas.clientHeight)
     }
     canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
       if(drag?.id!==e.pointerId)return
       drag=null
       canvas.classList.remove('dragging')
     }
-    function resetAngle(){rotate(home.az,home.el)}
     resetView.onclick=()=>{
       canvas.focus({preventScroll:true})
       resetAngle()
+      redraw()
     }
     canvas.onkeydown=e=>{
       if(e.altKey||e.ctrlKey||e.metaKey)return
       switch(e.key){
-        case 'ArrowLeft': rotate(view.az-10,view.el);break
-        case 'ArrowRight': rotate(view.az+10,view.el);break
-        case 'ArrowUp': rotate(view.az,view.el+5);break
-        case 'ArrowDown': rotate(view.az,view.el-5);break
-        case 'Home': resetAngle();break
+        case 'ArrowLeft': rotate(-10,0);break
+        case 'ArrowRight': rotate(10,0);break
+        case 'ArrowUp': rotate(0,5);break
+        case 'ArrowDown': rotate(0,-5);break
+        case 'Home': resetAngle();redraw();break
         default:return
       }
       e.preventDefault()
     }
-    let angleButton
     function setLens(wheel){
       view.wheel=wheel
-      angleButton.textContent=wheel?'Full aircraft':'Wheel view'
-      if(wheel)resetAngle()
+      if(angleButton)angleButton.textContent=wheel?'Full aircraft':'Wheel view'
     }
     function addLensButton(lens){
       angleButton=document.createElement('button')
@@ -1682,7 +1741,6 @@ const LandingReplay=(()=>{
       clip=button.dataset.clip==='landing'?landing:points
       start=time=clip[0].time
       pause()
-      if(!resetView.hidden)resetAngle()
       slider.min=String(start)
       el('.seek .trace').outerHTML=chart()
       chapters.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))

@@ -1,4 +1,4 @@
-import {encode,fromToken,maxBytes,token,version} from './recording.js?v=f618fdb1d7'
+import {encode,fromToken,maxBytes,token,version} from './recording.js?v=01e77b873c'
 
 const total=score=>score ? score.approach+score.landing : 0
 const points=score=>total(score).toLocaleString('en-US')
@@ -84,13 +84,13 @@ export function createRecords(base,fields,storage,watch,pause){
     button.disabled=true
     pause()
     try{
-      if(mine)return watch(id,mine.token,'Your best · '+points(mine))
+      if(mine)return watch(id,mine.token,{label:'Your best · '+points(mine),source:'personal'})
       const response=await fetchRecord('/'+id+(row?'/'+row.id:''),{signal})
       const bytes=new Uint8Array(await response.arrayBuffer())
       if(!bytes.length || bytes.length>maxBytes)throw new Error()
       const pilot=decodeURIComponent(response.headers.get('X-Pilot')||'ANON')
       const label=row && row.rank>1?medals[row.rank-1]+' medal':'Global record'
-      if(!signal.aborted)watch(id,token(bytes),label+' · '+pilot)
+      if(!signal.aborted)watch(id,token(bytes),{label:label+' · '+pilot,source:'leaderboard'})
     }catch{
       if(signal.aborted)return
       if(row){

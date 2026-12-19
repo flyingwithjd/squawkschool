@@ -80,6 +80,7 @@ await diagramTest(async({p,press,width})=>{
   await press(p.locator('.course-card[data-field=easy]'))
   await p.locator('#fly').waitFor()
   await land(p,[2,6,19,18,17][round])
+  assert.equal(await p.locator('.cameraMode').getAttribute('aria-pressed'),'false')
   if(!round){
     const retry=p.locator('.personal-record button').filter({hasText:'Retry'})
     await retry.waitFor()
@@ -89,6 +90,10 @@ await diagramTest(async({p,press,width})=>{
   }
   const claim=p.locator('.personal-record .offer-record')
   await claim.waitFor()
+  if(width<=600)assert.ok(await p.locator('.film canvas').evaluate(el=>{
+    const rect=el.getBoundingClientRect()
+    return rect.top>=0 && rect.bottom<=document.querySelector('#options').getBoundingClientRect().top+1
+  }),'The replay must be visible above the retry button when a result opens')
   assert.equal(await claim.textContent(),round?'Publish for '+medal.toLowerCase():'Claim record')
   await snap(p,'record-win')
   await press(claim)
@@ -133,6 +138,7 @@ await diagramTest(async({p,press,width})=>{
   await press(p.locator('#records-easy .record-pair button').first())
   await p.locator('#overlay[data-shared]').waitFor()
   assert.match(await p.locator('#title').textContent(),/Your best/)
+  assert.equal(await p.locator('.cameraMode').getAttribute('aria-pressed'),'false')
   const viewer=await p.context().browser().newContext({viewport:{width,height:width<390?640:844},isMobile:width<700})
   try{
     const page=await viewer.newPage()
@@ -146,6 +152,8 @@ await diagramTest(async({p,press,width})=>{
     await other.click()
     await page.locator('#overlay[data-shared]').waitFor()
     assert.match(await page.locator('#title').textContent(),/Global record · Léa Ríos/)
+    const camera=page.locator('.cameraMode')
+    assert.equal(await camera.getAttribute('aria-pressed'),'true')
     assert.equal(await page.locator('[data-clip=landing]').getAttribute('aria-pressed'),'true')
     assert.equal(await page.locator('.personal-record').count(),0)
     assert.ok(await page.locator('.replayYoke').isVisible())
@@ -153,6 +161,7 @@ await diagramTest(async({p,press,width})=>{
     await snap(page,'watch-win')
     await page.locator('[data-clip=approach]').click()
     assert.equal(await page.locator('.seek input').inputValue(),'0')
+    assert.equal(await camera.getAttribute('aria-pressed'),'true')
     assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('landing-lab.best.'))),false)
     await page.goBack()
     await page.locator('#records-easy .top-places:enabled').click()
@@ -173,6 +182,7 @@ await diagramTest(async({p,press,width})=>{
     await chosen.scrollIntoViewIfNeeded()
     await chosen.click()
     await page.locator('#overlay[data-shared]').waitFor()
+    assert.equal(await camera.getAttribute('aria-pressed'),'true')
     const title=await page.locator('#title').textContent()
     assert.equal(title,(round?medal+' medal':'Global record')+' · '+pilot)
     const grades=await page.locator('#grades .phase-score').allTextContents()
@@ -180,6 +190,22 @@ await diagramTest(async({p,press,width})=>{
     await page.goBack()
     await page.locator('#records-easy .record-pair').waitFor()
     assert.ok(await page.locator('#records-easy .record-pair button').first().isDisabled())
+    if(!round){
+      // The same flight can be viewed from history or opened as an ordinary link.
+      await page.goForward()
+      await page.locator('#overlay[data-shared]').waitFor()
+      assert.equal(await camera.getAttribute('aria-pressed'),'true')
+      await page.reload()
+      await page.locator('#overlay[data-shared]').waitFor()
+      assert.equal(await camera.getAttribute('aria-pressed'),'true')
+      assert.equal(await page.locator('#title').textContent(),title)
+      const copied=await viewer.newPage()
+      await copied.goto(page.url())
+      await copied.locator('#overlay[data-shared]').waitFor()
+      assert.equal(await copied.locator('#title').textContent(),'Shared replay')
+      assert.equal(await copied.locator('.cameraMode').getAttribute('aria-pressed'),'false')
+      await copied.close()
+    }
     if(rank===3){
       // A fourth place still saves locally, but cannot be published.
       await page.locator('.course-card[data-field=easy]').click()
@@ -189,6 +215,9 @@ await diagramTest(async({p,press,width})=>{
       await personal.locator('.top-places:enabled').waitFor()
       assert.ok(await personal.locator('.record-pair button').first().isEnabled())
       assert.equal(await personal.locator('.offer-record').count(),0)
+      await personal.locator('.record-pair button').nth(1).click()
+      await page.locator('#overlay[data-shared]').waitFor()
+      assert.equal(await camera.getAttribute('aria-pressed'),'true')
     }
   }finally{await viewer.close()}
   round++

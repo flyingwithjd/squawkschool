@@ -1,4 +1,4 @@
-import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=f618fdb1d7'
+import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=01e77b873c'
 
 whenUnlocked(() => {
   const $ = id => document.getElementById(id)
@@ -63,10 +63,10 @@ whenUnlocked(() => {
   let f, mode = 'ready', dialog = '', previousFocus, lastCue
   let history = [], best = null, previousTime, carry = 0, frame, drag
   let tape, shared
-  const recording=()=>import('./recording.js?v=f618fdb1d7')
+  const recording=()=>import('./recording.js?v=01e77b873c')
   let book
   async function records(){
-    const {createRecords}=await import('./records.js?v=f618fdb1d7')
+    const {createRecords}=await import('./records.js?v=01e77b873c')
     return book??=createRecords(recordsUrl,fields,storage,watchReplay,()=>disposeReplay?.pause())
   }
   let sound, assisted = false
@@ -110,7 +110,7 @@ whenUnlocked(() => {
     }
   }
   let pending
-  async function navigate(initial=false,replayLabel){
+  async function navigate(initial=false){
     book?.close()
     // Back or a new choice can arrive before the first download finishes.
     if(pending){
@@ -132,6 +132,7 @@ whenUnlocked(() => {
       await preparing
       if(pending!==request)return
       if(replay){
+        const record=window.history.state?.replayRecord
         const data=await recording()
         if(pending!==request)return
         try{
@@ -139,15 +140,15 @@ whenUnlocked(() => {
           const flight=await data.decode(bytes)
           if(pending!==request)return
           if(flight.course!==id)throw new Error('This replay is for a different course.')
-          if(replayLabel && flight.kind!=='manual')throw new Error('This flight isn’t eligible for a record.')
+          if(record && flight.kind!=='manual')throw new Error('This flight isn’t eligible for a record.')
           const restored=data.reconstruct(flight,Landing,LandingReplay)
           showCourse(id,false)
           // Keep the spectator's cockpit and local log on their own start state.
-          shared={bytes,kind:restored.kind,label:replayLabel}
+          shared={bytes,kind:restored.kind,record}
           result(restored.f,restored.history)
         }catch(error){
           if(pending!==request)return
-          window.history.replaceState(window.history.state,'',route(id))
+          leaveReplay(id)
           showCourse(id,false)
           replayError(error)
         }
@@ -170,14 +171,21 @@ whenUnlocked(() => {
     $('content').firstChild.textContent=error.message
   }
   $('open-replay').onclick=()=>$('replay-file').click()
-  function watchReplay(id,token,label){
-    const reviewing=dialog==='result' && course===id && label
+  function leaveReplay(id){
+    const state={...window.history.state}
+    delete state.replayRecord
+    window.history.replaceState(state,'',route(id))
+  }
+  function watchReplay(id,token,record){
+    const reviewing=dialog==='result' && course===id && record
     if(pending || (!reviewing && (!picking || dialog)))return
     const url=route(id)
     url.hash='replay='+token
-    if(reviewing)window.history.replaceState(window.history.state,'',url)
-    else window.history.pushState({fromPicker:true},'',url)
-    navigate(false,label)
+    // Keep the source on this history entry across reloads and back/forward.
+    // A copied link or file contains only the flight, never its leaderboard rank.
+    if(reviewing)window.history.replaceState({...window.history.state,replayRecord:record},'',url)
+    else window.history.pushState({fromPicker:true,replayRecord:record},'',url)
+    navigate()
   }
   $('replay-file').onchange=async event=>{
     const file=event.target.files[0]
@@ -597,7 +605,7 @@ whenUnlocked(() => {
   function reset() {
     if(shared){
       shared=null
-      window.history.replaceState(window.history.state,'',route(course))
+      leaveReplay(course)
     }
     if(dialog)close()
     start('ready')
@@ -702,7 +710,7 @@ whenUnlocked(() => {
       '<span>Peak cabin load <strong id="peakLoad">—</strong></span></section>'+body
     if(!shared && !example && !assisted && points && (!best || points>best.score))best={letter:landing.letter,score:points}
     const eligible=recordsUrl && !shared && !example && !assisted && approach?.points && points
-    const label=shared?.label || (shared?(example?'Shared demo':shared.kind==='assisted'?'Shared assisted flight':'Shared replay'):
+    const label=shared?.record?.label || (shared?(example?'Shared demo':shared.kind==='assisted'?'Shared assisted flight':'Shared replay'):
       example?'Demo':assisted?'Assisted flight':eligible?'Combined · '+distance(approach.points+points)+' / 2,000':'Flight review')
     const again=example||shared?'Fly it yourself':'Try again'
     setControls()
@@ -726,7 +734,7 @@ whenUnlocked(() => {
     $('replayPanel').hidden=false
     disposeReplay=LandingReplay.open(f,history,$('replayPanel'),damage,({peakG})=>{
       $('peakLoad').textContent=peakG.toFixed(1)+' g'
-    },!!shared)
+    },{shared:!!shared,rear:shared?.record?.source==='leaderboard'})
   }
   async function shareReplay(){
     const button=$('share-replay')
