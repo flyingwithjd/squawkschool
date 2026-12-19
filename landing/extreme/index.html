@@ -5,16 +5,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#090e14">
-<meta name="build" content="1e14215740">
+<meta name="build" content="fe356ce9a9">
   <title>The Notch · Extreme · Landing Challenge</title>
   <script>window.sqsGateTimer=setTimeout(()=>document.documentElement.classList.add("boot-slow"),6000)</script>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <style>html.locked body>:not(#gate):not(#startup),html:not(.locked) #gate:not(.approved){display:none!important}</style>
-  <script type="module" src="../../js/gate.js?v=1e14215740" onerror="document.documentElement.classList.add('boot-error')"></script>
-  <script defer src="../fields.js?v=1e14215740"></script>
-  <script defer src="../audio.js?v=1e14215740"></script>
-  <script type="module" id="landing-app" data-records="https://squawk-landing-records.squawkschool.workers.dev/records" src="../app.js?v=1e14215740"></script>
+  <script type="module" src="../../js/gate.js?v=fe356ce9a9" onerror="document.documentElement.classList.add('boot-error')"></script>
+  <script defer src="../fields.js?v=fe356ce9a9"></script>
+  <script defer src="../audio.js?v=fe356ce9a9"></script>
+  <script type="module" id="landing-app" data-records="https://squawk-landing-records.squawkschool.workers.dev/records" src="../app.js?v=fe356ce9a9"></script>
   <script>
     // Saved course links can fetch the flight scripts alongside the page.
     // At the picker, wait for an actual selection before downloading them.
@@ -45,9 +45,9 @@
       return {files,src,preload}
     })()
   </script>
-  <link rel="stylesheet" href="../../css/app.css?v=1e14215740">
-  <link rel="stylesheet" href="../../css/activities.css?v=1e14215740">
-  <link rel="stylesheet" href="../style.css?v=1e14215740">
+  <link rel="stylesheet" href="../../css/app.css?v=fe356ce9a9">
+  <link rel="stylesheet" href="../../css/activities.css?v=fe356ce9a9">
+  <link rel="stylesheet" href="../style.css?v=fe356ce9a9">
 </head>
 <body data-picking>
 <div id="gate" class="gate" hidden>
@@ -109,7 +109,7 @@
   </div>
 </header>
 <aside id="startup" role="status" hidden><span class="startup-error">This page couldn’t open.</span><span class="startup-slow">Still waiting for a connection.</span><button type="button" class="btn" onclick="location.reload()">Reload page</button></aside>
-<script async src="../../js/activities.js?v=1e14215740"></script>
+<script async src="../../js/activities.js?v=fe356ce9a9"></script>
 <main id="landing-main" tabindex="-1">
   <section class="sim" data-mode="ready" data-picking aria-label="Landing simulator">
     <div id="courses" hidden role="group" aria-labelledby="course-title">
@@ -157,6 +157,13 @@
       <div id="callout" hidden></div>
     </div>
     <div class="panel" hidden>
+      <div id="rudder" hidden role="slider" tabindex="0" aria-label="Rudder. Slide left or right to steer. Release to center." aria-keyshortcuts="A D ArrowLeft ArrowRight" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+        <div class="pedals" aria-hidden="true">
+          <span class="pedal-label">Rudder</span>
+          <div class="pedal-line"><i id="pedal-mark"></i></div>
+          <span class="pedal-keys"><kbd>A</kbd><kbd>D</kbd></span>
+        </div>
+      </div>
       <div class="readout">
         <div class="label">Airspeed</div>
         <div class="value"><b id="speed">65</b> KIAS</div>
@@ -201,8 +208,8 @@
         <div class="guidance" aria-live="polite"><strong id="tip">Grab the yoke to start.</strong><span id="detail">Pull down to raise the nose. Move left or right to bank.</span></div>
       </div>
       <div class="actions">
-        <button id="watch" class="plain"><svg><use href="#play"/></svg>Watch demo</button>
-        <button class="primary" id="fly"><span id="launch">Start approach</span><svg><use href="#arrow"/></svg></button>
+        <button id="watch" class="plain" aria-label="Watch demo"><svg><use href="#play"/></svg><span>Watch demo</span></button>
+        <button class="primary" id="fly" aria-label="Start approach"><span id="launch">Start approach</span><svg><use href="#arrow"/></svg></button>
         <button id="restart" title="Restart (R)" aria-keyshortcuts="R" hidden>
           <svg aria-hidden="true"><use href="#retry"/></svg>Restart
         </button>

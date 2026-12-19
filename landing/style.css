@@ -641,10 +641,10 @@ body[data-picking] main {
 .course-card[data-field=impossible] {--level:#ffab96}
 .course-image,.course-card::after {position:absolute;inset:0;border-radius:inherit}
 .course-image {background:center 41%/cover;transition:filter .16s}
-[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=1e14215740);background-position:47% 18%}
-[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=1e14215740);background-position:51% 20%}
-[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=1e14215740)}
-[data-field=impossible] .course-image {background-image:url(courses/notch.webp?v=1e14215740)}
+[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=fe356ce9a9);background-position:47% 18%}
+[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=fe356ce9a9);background-position:51% 20%}
+[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=fe356ce9a9)}
+[data-field=impossible] .course-image {background-image:url(courses/notch.webp?v=fe356ce9a9)}
 /* Keep the runway and its surroundings above the caption on tall cards. */
 @container (aspect-ratio < 6/5) {
   .course-image {
@@ -711,9 +711,113 @@ body[data-picking] main {
 @media(max-width:539px) and (orientation:landscape){
   body[data-picking] main {min-height:465px}
 }
-@media(max-height:570px) and (orientation:landscape){
-  .sim[data-mode] .rail {min-height:66px}
-  [data-mode=ready] .instructions {display:grid;gap:3px}
+/* Two independent thumb areas flank the flight data at High Mesa. */
+.sim[data-pedals] .panel {
+  grid-template-columns:30% 20% 20% 30%;
+  grid-template-areas:"rudder speed height yoke"
+}
+.sim[data-pedals] .readout {grid-area:speed}
+.sim[data-pedals] .readout:last-child {grid-area:height}
+.sim[data-pedals] #control {grid-area:yoke;width:100%}
+.sim[data-pedals] #yoke {width:min(calc(var(--panel-height)*1.25),81%);justify-self:center}
+.sim[data-pedals] .track {right:4%}
+#rudder {
+  grid-area:rudder;display:grid;place-items:center;width:100%;height:100%;cursor:ew-resize;
+  touch-action:none;-webkit-touch-callout:none;outline-offset:-4px
+}
+#rudder:focus-visible {outline:2px solid var(--gold)}
+.pedals {
+  position:relative;width:min(82%,260px);height:clamp(64px,67%,118px);
+  background:#0b121c;border:1px solid #354459;border-radius:14px;pointer-events:none;
+  font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--sub)
+}
+.pedal-label {position:absolute;left:0;right:0;text-align:center;top:18%}
+.pedal-line {
+  position:absolute;left:13%;right:13%;top:62%;height:2px;background:#596e88;
+  display:flex;align-items:center
+}
+.pedal-line::before {
+  content:"";width:100%;height:10px;border-right:1px solid #8295ae;
+  background:repeating-linear-gradient(90deg,#8295ae 0 1px,transparent 1px 12.5%)
+}
+.pedal-line::after {content:"";position:absolute;left:50%;height:20px;width:1px;background:#bacadd}
+#pedal-mark {
+  position:absolute;z-index:1;left:50%;width:15px;height:15px;border-radius:50%;
+  transform:translateX(-50%);background:var(--gold);box-shadow:0 0 0 3px #0b121c
+}
+.pedal-keys {position:absolute;inset:12% 9% auto;display:flex;justify-content:space-between}
+.pedal-keys kbd {border:1px solid #455870;border-radius:4px;padding:3px 5px;font:inherit;letter-spacing:0}
+#rudder.active .pedals {border-color:var(--amber);color:var(--gold)}
+@media(pointer:coarse),(max-width:760px),(max-height:570px) {
+  .pedal-keys kbd {border:0;border-radius:0;padding:0;font-size:0;width:7px;height:7px;
+    border-left:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg)}
+  .pedal-keys kbd:last-child {transform:rotate(225deg)}
+  .pedal-keys {inset:calc(18% + 2px) 12% auto}
+  .pedals {font-size:11px}
+}
+@media(max-width:700px) and (orientation:portrait) {
+  .sim[data-pedals] {--panel-height:clamp(135px,21vh,174px)}
+  .sim[data-pedals] .panel {
+    grid-template-columns:1fr 1fr;grid-template-rows:43px 1fr;
+    grid-template-areas:"speed height" "rudder yoke"
+  }
+  .sim[data-pedals] .readout {
+    width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:10px;
+    border-bottom:1px solid #283749;font-size:11px
+  }
+  .sim[data-pedals] .readout:last-child {border-left:1px solid #283749}
+  .sim[data-pedals] :is(.label,.scale,.track) {display:none}
+  .sim[data-pedals] .value {margin:0;gap:4px}
+  .sim[data-pedals] .value b {font-size:22px}
+  .sim[data-pedals] .secondary {font-size:10px;letter-spacing:0}
+  .sim[data-pedals] #yoke {width:min(78%,calc(var(--panel-height)*.85))}
+  .pedals {height:69%}
+}
+@media(max-width:370px) and (orientation:portrait) {
+  .sim[data-pedals] .readout {gap:6px;font-size:10px}
+  .sim[data-pedals] .value b {font-size:19px}
+}
+/* Give the windshield all the space between navigation and instruments. */
+@media(orientation:landscape) and (max-height:570px), (orientation:landscape) and (pointer:coarse) and (max-height:850px) {
+  body:not([data-picking]) main {min-height:0;padding:0 0 env(safe-area-inset-bottom)}
+  body:not([data-picking]) footer {display:none}
+  .sim:not([data-picking]) {--panel-height:clamp(68px,20dvh,150px);border:0;border-radius:0;grid-template-rows:minmax(0,1fr) var(--panel-height)}
+  body:not([data-picking]) #top {padding-inline:6px;gap:2px;justify-content:space-between}
+  #flight-context,#top .instructions {display:none}
+  #flight-tools {margin-left:0}
+  #top .rail {flex-direction:row;min-height:0;gap:0;margin-inline:auto;background:none;border:0;padding:0}
+  #top .rail[inert] {visibility:hidden}
+  #top .actions {gap:6px}
+  #top .actions button {min-height:38px;white-space:nowrap}
+  #top .actions #watch {border-color:transparent}
+  #top #pause {background:none;border:0}
+  #top #restart {padding:0 9px}
+  .sim[data-pedals] .readout {width:auto}
+  .sim .panel {grid-template-rows:minmax(0,1fr)}
+  .sim[data-pedals] #control,.sim[data-pedals] #rudder {min-height:0}
+  /* Raise the right grip above the dash without raising the horizon.
+     Leave travel below the grip for the flare and on both sides for bank. */
+  .sim[data-pedals] #control {
+    --grip:min(24vw,calc(var(--panel-height)*2.45));
+    align-self:end;height:calc(var(--grip)*.81)
+  }
+  .sim[data-pedals] #yoke {width:min(81%,var(--grip));filter:drop-shadow(0 2px 4px #070e18aa)}
+  .sim[data-pedals] .track {right:2%;top:auto;bottom:10%;height:38%}
+  .sim:not([data-pedals]) #control {
+    align-self:end;width:min(26vw,calc(var(--panel-height)*1.62));height:calc(var(--panel-height)*1.18)
+  }
+  .pedals {height:80%;min-height:56px;border-radius:10px}
+  #pedal-mark {width:12px;height:12px}
+  .sim .hud {--dial:clamp(44px,14dvh,64px)}
+  .sim #view {height:calc(100% + 3dvh)}
+}
+@media(max-height:570px) and (orientation:landscape) and (max-width:720px) {
+  #top #watch span {display:none}
+  #top .actions #watch {width:40px;padding:0}
+  #top .actions #watch svg {display:block;width:16px}
+  #top #landing-home {font-size:0;gap:0;min-width:41px}
+  #top #sim-tools {gap:0}
+  #top .actions button {font-size:12px}
 }
 
 @media(max-height:710px) and (orientation:portrait) {
@@ -747,7 +851,12 @@ body[data-picking] main {
   position:absolute;inset:0;margin:auto;display:flex;align-items:center;gap:12px;
   width:max-content;color:var(--gold);user-select:none
 }
-.replayYoke {width:70px;overflow:visible}
+.replayYoke,.replayRudder {width:70px;overflow:visible}
+.replayInputs:has(.replayRudder) {display:grid;align-content:center;row-gap:0}
+.replayYoke:has(+.replayRudder) {max-height:40px}
+.replayRudder {grid-area:2/1}
+.replayRudder text {fill:var(--sub);font:500 12px var(--mono);text-anchor:middle}
+.replayRudder+.replayWind {grid-area:1/2/3/3}
 .replayWind {font:500 12px var(--mono);color:var(--ink);text-transform:uppercase;width:76px;white-space:nowrap}
 .replayWind div,.replayWind small {display:flex;align-items:center;justify-content:space-between;gap:5px}
 .replayWind svg {width:17px;height:17px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round}
@@ -764,7 +873,7 @@ body[data-picking] main {
   .replayStrip .numbers {font-size:12px;min-height:51px}
   .replayStrip .numbers small {font-size:9px;letter-spacing:0}
   .replayInputs {gap:6px}
-  .replayYoke {width:54px}
+  .replayYoke,.replayRudder {width:54px}
   .replayWind {font-size:11px;width:66px}
   .replayWind small {font-size:9px}
   .replayWind svg {width:14px;height:14px}
@@ -772,7 +881,7 @@ body[data-picking] main {
 @container (max-width:290px) {
   .replayStrip .numbers {font-size:11px}
   .replayInputs {gap:3px}
-  .replayYoke,.replayWind {width:48px}
+  .replayYoke,.replayRudder,.replayWind {width:48px}
   .replayWind small {font-size:8px;letter-spacing:0}
   .replayWind svg {display:none}
 }

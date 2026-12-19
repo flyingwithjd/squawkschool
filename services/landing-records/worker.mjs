@@ -50,6 +50,10 @@ async function readTape(request){
 async function verify(course,bytes){
   const data=await decode(bytes)
   if(data.course!==course || data.kind!=='manual' || data.strike)return null
+  // Existing replay IDs still play. Only new submissions require the
+  // manual physics, even if the pilot left both pedals centered.
+  if(course==='medium' && !data.manualRudder)
+    return {error:'High Mesa now uses manual rudder. Refresh Landing Challenge and fly High Mesa again to submit a new score.'}
   const {f}=reconstruct(data,Landing)
   const report=Landing.report(f)
   const approach=report.approach?.points,landing=report.landing?.points
@@ -58,10 +62,11 @@ async function verify(course,bytes){
   // Publish just the validated controls. Discard any client gzip metadata
   // and normalize the command encoding with the same codec as the viewer.
   const changes=[]
-  let last={pull:0,turn:0}
+  let last={pull:0,turn:0,rudder:0}
   for(const move of data.changes){
-    if(move.pull===last.pull && move.turn===last.turn)continue
-    changes.push({tick:move.tick,pull:Math.round(move.pull*32767),turn:Math.round(move.turn*32767)})
+    if(move.pull===last.pull && move.turn===last.turn && move.rudder===last.rudder)continue
+    changes.push({tick:move.tick,pull:Math.round(move.pull*32767),turn:Math.round(move.turn*32767),
+      rudder:Math.round(move.rudder*32767)})
     last=move
   }
   const replay=await encode(f,{steps:data.steps,demoSteps:0,changes},'manual')
@@ -74,6 +79,8 @@ export class CourseVerifier extends DurableObject {
   async submit(course,pilot,device,bytes){
     const flight=await verify(course,bytes).catch(()=>null)
     if(!flight)return {status:422,body:{error:'Submit a completed, unassisted landing on this course.'}}
+    // Older clients display a 409 message directly in the publish dialog.
+    if(flight.error)return {status:409,body:flight}
     const {approach,landing,replay}=flight
     const pilotKey=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(course+':'+device))
     const fingerprint=await crypto.subtle.digest('SHA-256',replay)

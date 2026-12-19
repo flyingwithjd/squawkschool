@@ -81,6 +81,11 @@ await diagramTest(async({p,press,width})=>{
   await p.locator('#fly').waitFor()
   await land(p,[2,6,19,18,17][round])
   assert.equal(await p.locator('.cameraMode').getAttribute('aria-pressed'),'false')
+  // Check the opening layout before a tap on Retry scrolls the sheet.
+  if(width<=600)assert.ok(await p.locator('.film canvas').evaluate(el=>{
+    const rect=el.getBoundingClientRect()
+    return rect.top>=0 && rect.bottom<=document.querySelector('#options').getBoundingClientRect().top+1
+  }),'The replay must be visible above the retry button when a result opens')
   if(!round){
     const retry=p.locator('.personal-record button').filter({hasText:'Retry'})
     await retry.waitFor()
@@ -90,10 +95,6 @@ await diagramTest(async({p,press,width})=>{
   }
   const claim=p.locator('.personal-record .offer-record')
   await claim.waitFor()
-  if(width<=600)assert.ok(await p.locator('.film canvas').evaluate(el=>{
-    const rect=el.getBoundingClientRect()
-    return rect.top>=0 && rect.bottom<=document.querySelector('#options').getBoundingClientRect().top+1
-  }),'The replay must be visible above the retry button when a result opens')
   assert.equal(await claim.textContent(),round?'Publish for '+medal.toLowerCase():'Claim record')
   await snap(p,'record-win')
   await press(claim)
@@ -205,6 +206,34 @@ await diagramTest(async({p,press,width})=>{
       assert.equal(await copied.locator('#title').textContent(),'Shared replay')
       assert.equal(await copied.locator('.cameraMode').getAttribute('aria-pressed'),'false')
       await copied.close()
+
+      // The pre-trial personal best can still be watched, but it cannot
+      // claim a medal or crowd out a lower-scoring flight with rudder.
+      const oldKey='landing-lab.best.v1.medium'
+      await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({
+        course:'medium',approach:1000,landing:1000,token:'U1EBAQAAAKULAM1rmg6N97aaBAD1UQC_gr0D'
+      })),oldKey)
+      await page.goto(hub.href)
+      const mesa=page.locator('#records-medium')
+      await mesa.locator('.top-places:enabled').waitFor()
+      assert.equal(await mesa.locator('.offer-record').count(),0)
+      await mesa.locator('.record-pair button').first().click()
+      await page.locator('#overlay[data-shared]').waitFor()
+      assert.equal(await page.locator('.replayRudder').count(),0)
+      await page.goBack()
+      await page.locator('.course-card[data-field=medium]').click()
+      await page.locator('#rudder').waitFor()
+      await land(page,2)
+      await page.locator('.replayRudder').waitFor()
+      await page.locator('.personal-record .offer-record').click()
+      await page.locator('#records-dialog input').fill('Mesa pilot')
+      await page.locator('#records-dialog form button').click()
+      await page.locator('#records-title').filter({hasText:'Global record set'}).waitFor()
+      await page.locator('#records-dialog .icon').click()
+      await page.locator('.personal-record .record-pair button').nth(1).click()
+      await page.locator('#overlay[data-shared] .replayRudder').waitFor()
+      assert.equal(await camera.getAttribute('aria-pressed'),'true')
+      assert.ok(await page.evaluate(key=>!!localStorage.getItem(key),oldKey))
     }
     if(rank===3){
       // A fourth place still saves locally, but cannot be published.

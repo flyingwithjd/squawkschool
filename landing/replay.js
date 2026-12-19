@@ -40,11 +40,13 @@ const LandingReplay=(()=>{
     const last=history.at(-1)
     if(last && !f.ended && f.time-last.time<1/40-1e-6 && last.hits===f.touches.length &&
       last.bounces===f.bounces && last.idle===f.idle && last.stall===f.stalled)return
-    history.push({time:f.time,s:f.s,x:f.x,h:f.contact?f.axle:f.h,clearance:Landing.clearance(f),bank:f.bank,pitch:f.pitch,yaw:f.yaw,
+    const point={time:f.time,s:f.s,x:f.x,h:f.contact?f.axle:f.h,clearance:Landing.clearance(f),bank:f.bank,pitch:f.pitch,yaw:f.yaw,
       pull:f.pull,turn:f.turn,cross:f.wind.cross/Landing.KNOT,gust:gust(f),
       kt:Landing.kias(f),vs:f.vz*60,track:f.track,
       left:f.wheels.left.flex,right:f.wheels.right.flex,nose:f.wheels.nose.flex,
-      hits:f.touches.length,bounces:f.bounces,stall:f.stalled,idle:f.idle})
+      hits:f.touches.length,bounces:f.bounces,stall:f.stalled,idle:f.idle}
+    if(f.manualRudder===true)point.rudder=f.rudder??0
+    history.push(point)
   }
   function events(f,history) {
     const list=[]
@@ -327,8 +329,10 @@ const LandingReplay=(()=>{
     function pose(p,transform){
       const flex={gearLeft:p.left,gearRight:p.right,gearNose:p.nose}
       const pc=Math.cos(p.time*PROP_RATE),ps=Math.sin(p.time*PROP_RATE)
+      // Assisted flights estimate rudder from slip. Manual flights record pedal travel.
+      const rudder=p.rudder??clamp((p.yaw-p.track)/10,-1,1)
       for(const {name,pts,delta,coords} of wires){
-        const deflect=name==='ailerons'?p.turn:name==='rudder'?clamp((p.yaw-p.track)/10,-1,1):p.pull
+        const deflect=name==='ailerons'?p.turn:name==='rudder'?rudder:p.pull
         for(let i=0;i<pts.length;i+=3){
           const x=(pts[i]+(delta?delta[i]*deflect:0))*.001
           let y=(pts[i+1]+(delta?delta[i+1]*deflect:0))*.001
@@ -1432,9 +1436,9 @@ const LandingReplay=(()=>{
       }
     }
   }
-  // Both readouts stay in the pilot's frame of reference as the camera
+  // The controls stay in the pilot's frame of reference as the camera
   // orbits. Use a simplified grip so the yoke stays legible on phones.
-  const readings=`<div class="replayStrip">
+  const readings=manualRudder=>`<div class="replayStrip">
     <div class="numbers"></div>
     <div class="replayInputs">
       <svg class="replayYoke" viewBox="-36 -26 72 52" role="img" aria-label="Yoke position">
@@ -1450,6 +1454,12 @@ const LandingReplay=(()=>{
           </g>
         </g>
       </svg>
+      ${manualRudder?`<svg class="replayRudder" viewBox="-36 -6 72 12" role="img" aria-label="Rudder position">
+        <title>Rudder position</title>
+        <text x="-32" y="4">L</text><text x="32" y="4">R</text>
+        <path d="M-23 0H23M0-4V4M-12-2V2M12-2V2" stroke="#7590aa"/>
+        <circle r="3.5" fill="currentColor"/>
+      </svg>`:''}
       <div class="replayWind" role="img" title="Crosswind and gust intensity">
         <div><svg aria-hidden="true"><use href="#wind"/></svg><span></span></div>
         <small>Gust<i><b></b></i></small>
@@ -1459,6 +1469,7 @@ const LandingReplay=(()=>{
   </div>`
   function replayInputs(el){
     const grips=el('.grips'),pullMark=el('.pullMark'),yoke=el('.replayYoke')
+    const rudder=el('.replayRudder'),pedal=rudder?.querySelector('circle')
     const wind=el('.replayWind'),value=wind.querySelector('span'),bar=wind.querySelector('b')
     const meter=wind.querySelector('small'),held=meter.nextElementSibling
     return (p,after)=>{
@@ -1470,6 +1481,11 @@ const LandingReplay=(()=>{
       pullMark.setAttribute('transform','translate(0 '+(p.pull*16)+')')
       const axis=(n,neg,pos)=>Math.abs(Math.round(n*100))+'% '+(n<0?neg:pos)
       yoke.setAttribute('aria-label',(after?'Yoke at impact, ':'Yoke, ')+axis(p.pull,'push','pull')+', '+axis(p.turn,'left','right'))
+      if(rudder){
+        const r=p.rudder??0
+        pedal.setAttribute('cx',r*23)
+        rudder.setAttribute('aria-label',(after?'Rudder at impact, ':'Rudder, ')+(Math.abs(r)<.005?'centered':axis(r,'left','right')))
+      }
       const cross=Math.round(p.cross)
       const text=cross?Math.abs(cross)+' kt '+(cross>0?'→':'←'):'Calm'
       if(value.textContent!==text)value.textContent=text
@@ -1516,7 +1532,7 @@ const LandingReplay=(()=>{
       (edge?'<span class="edgeStation" aria-hidden="true" hidden>'+Math.round(Math.abs(edge.s)).toLocaleString('en-US')+(edge.s<0?' ft short':' ft down')+'</span>':'')+
       '<button type="button" class="resetView" hidden><svg aria-hidden="true"><use href="#retry"/></svg>Reset view</button>'+
       '<span class="orbitHint" aria-hidden="true">Drag to rotate</span></div>'+
-      readings+
+      readings(f.manualRudder===true)+
       '<div class="transport"><button class="play" aria-keyshortcuts="Space" title="Play or pause (Space)"><svg aria-hidden="true"><use href="#play"/></svg></button>'+
       '<div class="seek">'+chart()+'<i></i><input type="range" aria-label="Replay time" min="'+start+'" max="'+end+'" step="any"></div>'+
       '<button class="rate" title="Playback speed">'+speed+'×</button></div>'+

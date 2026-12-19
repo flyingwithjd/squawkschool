@@ -23,7 +23,11 @@ const unzigzag=n=>n&1?-(n+1)/2:n/2
 export async function encode(f,tape,kind){
   const course=courses.indexOf(f.env.difficulty)
   check(f.ended && course>=0 && tape.steps>0 && tape.steps<=maxTicks)
-  const data=[83,81,version,course,kind==='demo'?1:kind==='assisted'?2:0,f.directStrike?1:0]
+  // The original header used bit 0 for a storm strike. Bit 1 opts into
+  // High Mesa's third control axis. All other recordings stay byte-identical.
+  check(!f.manualRudder || f.env.difficulty==='medium')
+  const flags=(f.directStrike?1:0)|(f.manualRudder?2:0)
+  const data=[83,81,version,course,kind==='demo'?1:kind==='assisted'?2:0,flags]
   function integer(n){
     while(n>=128){data.push(128|(n&127));n>>>=7}
     data.push(n)
@@ -37,9 +41,19 @@ export async function encode(f,tape,kind){
   integer(checksum(new TextEncoder().encode(f.reason)))
   // Hold the last input between changes. Small corrections and short runs
   // take one byte per axis and one for the elapsed number of physics ticks.
-  let tick=0,pull=0,turn=0
+  let tick=0,pull=0,turn=0,rudder=0
   for(const move of tape.changes){
-    integer(move.tick-tick)
+    const delta=move.tick-tick
+    if(f.manualRudder){
+      // A held pedal costs no extra bytes. Store changes as signed 16-bit
+      // samples to stay under 128 KiB even at 120 updates/s for two minutes.
+      const changed=move.rudder!==rudder
+      integer(2*delta+Number(changed))
+      if(changed){
+        rudder=move.rudder
+        data.push(rudder&255,(rudder>>8)&255)
+      }
+    }else integer(delta)
     integer(signed(move.pull-pull))
     integer(signed(move.turn-turn))
     tick=move.tick;pull=move.pull;turn=move.turn
@@ -98,7 +112,8 @@ export async function decode(bytes){
   check(bytes.length>=16 && bytes[0]===83 && bytes[1]===81)
   check(bytes[2]===version,incompatible)
   const end=bytes.length-4
-  check(checksum(bytes.subarray(0,end))===new DataView(bytes.buffer,bytes.byteOffset).getUint32(end,true))
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+  check(checksum(bytes.subarray(0,end))===view.getUint32(end,true))
   let pos=6
   function integer(){
     let n=0
@@ -110,32 +125,42 @@ export async function decode(bytes){
       if(b<128)return n
     }
   }
-  const course=courses[bytes[3]],kind=['manual','demo','assisted'][bytes[4]],strike=bytes[5]
+  const course=courses[bytes[3]],kind=['manual','demo','assisted'][bytes[4]],flags=bytes[5]
+  const strike=flags&1,manualRudder=!!(flags&2)
   const seed=integer(),steps=integer(),demoSteps=integer()
-  check(course && kind && strike<=1 && (course==='hard'||(!seed&&!strike)))
+  check(course && kind && flags<=2 && (course==='hard'||(!seed&&!strike)))
+  check(!manualRudder || course==='medium')
   check(steps>0 && steps<=maxTicks && demoSteps<=steps)
   check(kind==='demo'?demoSteps===steps:kind==='assisted'||demoSteps===0)
   const s=unzigzag(integer())/10,x=unzigzag(integer())/10,reason=integer()
   const changes=[]
-  let tick=0,pull=0,turn=0
+  let tick=0,pull=0,turn=0,rudder=0
   while(pos<end){
-    const delta=integer()
+    const code=integer()
+    const delta=manualRudder ? code>>>1 : code
+    if(manualRudder && (code&1)){
+      check(pos+2<=end)
+      rudder=view.getInt16(pos,true)
+      pos+=2
+      check(Math.abs(rudder)<=32767)
+    }
     tick+=delta
     pull+=unzigzag(integer());turn+=unzigzag(integer())
     check((delta>0||!changes.length) && tick>=demoSteps && tick<steps)
     check(Math.abs(pull)<=32767 && Math.abs(turn)<=32767)
-    changes.push({tick,pull:pull/32767,turn:turn/32767})
+    changes.push({tick,pull:pull/32767,turn:turn/32767,rudder:rudder/32767})
   }
-  return {course,kind,seed,strike,steps,demoSteps,s,x,reason,changes}
+  return {course,kind,seed,strike,manualRudder,steps,demoSteps,s,x,reason,changes}
 }
 
 export function reconstruct(recording,sim,replay){
   const {course,kind,seed,strike,steps,demoSteps,s,x,reason,changes}=recording
   const f=sim.initial('final',sim.practice(course,seed))
+  if(recording.manualRudder)f.manualRudder=true
   if(strike)f.directStrike=sim.directStrike(f.env.storm,0)
   const history=[]
   replay?.record(history,f)
-  let at=0,input={pull:0,turn:0}
+  let at=0,input={pull:0,turn:0,rudder:0}
   for(let tick=0;tick<steps;tick++){
     check(!f.ended,incompatible)
     if(changes[at]?.tick===tick)input=changes[at++]

@@ -904,8 +904,8 @@
     const burst=Math.hypot((cross-steady)/KNOT,up*.56,roll*.42)
     return {cross,up,roll,head,burst}
   }
-  // Heading and air-relative track separate as the assisted rudder aligns
-  // the fuselage in the flare. Lateral motion still depends on bank and wind.
+  // Heading and air-relative track separate when using the rudder.
+  // Lateral motion still depends on bank and wind.
   function groundVelocity(f) {
     if(f.contact)return {x:f.sideSpeed,s:f.speed}
     const speed=f.speed*Math.cos(f.gamma)
@@ -1095,7 +1095,7 @@
       wind: air, windTravel: 0, yaw: 0, bank: 0, rollRate: 0, pitch: TRIM_PITCH, pitchRate: 0, alpha: TRIM_ALPHA,
       speed: env.trim, gamma: FINAL, vz: env.trim * Math.sin(FINAL)+air.up,
       stalled: false, warning: 0, separated: 0, hadStall: false, groundEffect: 0,
-      time: 0, pull: 0, turn: 0, power: 1, idle: false, contact: null,
+      time: 0, pull: 0, turn: 0, rudder: 0, power: 1, idle: false, contact: null,
       impacts: [], bounces: 0, bounceHeight: 0, landingStall: null,
       approach: {seconds:0, outside:0, high:0, low:0, offset:0, bank:0, speed:0, stall:null, idle:null,
         lineLimit:Math.min(24,env.width/2),pathLimit:9},
@@ -1465,6 +1465,12 @@
     f.touches.push(event)
     if(key==='nose')f.noseSink=Math.max(f.noseSink,event.sink)
   }
+  // Manual pedals are a High Mesa trial. Preserve the assisted trajectory
+  // for existing recordings, including older High Mesa flights.
+  const manualPedals=f=>f.manualRudder && f.env.mesa
+  const pedalSlip=8 // target heading offset from air-relative track at full travel, in degrees
+  const decrab=(f,forward)=>smooth((42-f.h)/37)*Math.atan2(f.wind.cross,forward)/RAD
+  const noseGrip=load=>smooth(load/(.1*G))
   // Use a unit load for the tire friction coefficient in crash replay.
   const autoBrake=(rollTime,load=1,grip=.34)=>grip*load*smooth((rollTime-1.5)/1.5)
   // Resolve three independent struts. Lift can unload them again.
@@ -1532,7 +1538,17 @@
     const slip=f.yaw*RAD-Math.atan2(lateral,Math.max(1,forward))
     const side=lift*Math.sin(bank)+.26*G*q*Math.sin(slip)
     f.sideSpeed+=dt*(side-scrub+pullSide*4)
-    f.yaw=damp(f.yaw,5*pullSide,1.6+2*clamp(total/G,0,1),dt)
+    let targetYaw=5*pullSide
+    if(manualPedals(f)){
+      // While the nose is up the crosswind still acts on the tail. Transfer
+      // directional control to the steering linkage as the nose strut loads.
+      // The tires can only change the path through the shared grip above.
+      const steer=noseGrip(loads.nose)
+      const authority=clamp(q,0,1)*(1-.75*clamp(mains/(.25*G),0,1))
+      const tail=Math.atan2(lateral,Math.max(1,forward))/RAD+pedalSlip*f.rudder
+      targetYaw+=(1-steer)*authority*tail+steer*6*f.rudder*smooth(f.speed/25)
+    }
+    f.yaw=damp(f.yaw,targetYaw,1.6+2*clamp(total/G,0,1),dt)
     f.speed=Math.max(0,f.speed-dt*(drag+.022*total+brake+G*f.env.slope))
     f.s+=dt*f.speed
     f.x+=dt*f.sideSpeed
@@ -1690,6 +1706,13 @@
     f.time += dt
     f.pull = damp(f.pull, clamp(input.pull, -1, 1), 13, dt)
     f.turn = damp(f.turn, clamp(input.turn, -1, 1), 13, dt)
+    if(manualPedals(f)){
+      // A key is a full pedal command. Limit travel per physics tick so
+      // short taps nudge the nose and release returns to neutral twice as fast.
+      const delta=clamp(input.rudder??0,-1,1)-f.rudder
+      const travel=(delta*f.rudder<0?4:2)*dt
+      f.rudder+=clamp(delta,-travel,travel)
+    }
     if(f.branchGrip || f.branchPull){
       f.branchPull=damp(f.branchPull||0,f.branchGrip,8,dt)
       f.branchGrip=damp(f.branchGrip,0,3.7,dt)
@@ -1753,8 +1776,8 @@
     const thrust = f.power * approachThrust
     const oldH=f.h, oldV=f.vz
     const normal=lift * Math.cos(bank) - G * Math.cos(f.gamma)
-    // The assisted rudder brings the nose around in the flare. The resulting
-    // slip produces a side force and drag, not an instantaneous change of track.
+    // Rudder slip produces a side force and drag, not an instantaneous
+    // change of track.
     const slip=Math.sin((f.yaw-f.track)*RAD)
     const side=.26*G*q*slip
     const along=thrust - drag - (damaged?4*q:0) - side*slip - G * Math.sin(f.gamma)
@@ -1765,7 +1788,7 @@
     const forward=f.speed*Math.cos(f.gamma)
     f.track+=dt*((lift*Math.sin(bank)+side)/(RAD*Math.max(1,forward))+pullSide*6)
     const v=groundVelocity(f)
-    const correction=smooth((42-f.h)/37)*Math.atan2(w.cross,forward)/RAD
+    const correction=manualPedals(f)?pedalSlip*f.rudder:decrab(f,forward)
     f.yaw=damp(f.yaw,f.track+correction-.032*f.rollRate+weakSide*6*q+pullSide*5,4,dt)
     f.vz=f.speed*Math.sin(f.gamma)+w.up-(f.s>=0?f.env.slope*v.s:0)
     f.h+=.5*(oldV+f.vz)*dt
@@ -2035,7 +2058,9 @@
     if(f.contact){
       // Hold the nose clear a little longer over Pine Hollow's ruts.
       const hold=f.env.cloud?.27:.25
-      return {pull:hold*clamp(1-f.rollTime/8,0,1),turn:-f.wind.cross*.018}
+      const stick={pull:hold*clamp(1-f.rollTime/8,0,1),turn:-f.wind.cross*.018}
+      if(manualPedals(f))stick.rudder=f.wheels.nose.touched?0:clamp(decrab(f,f.speed+f.wind.head)/pedalSlip,-1,1)
+      return stick
     }
     const windBank=-.1*f.wind.cross*smooth((42-f.h)/37)
     // Lead the final crosswind so both mains track through the gap.
@@ -2055,14 +2080,16 @@
         : ({easy:.156,medium:.141,hard:.185,impossible:.153}[f.env.difficulty]??.165)
       pull=clamp(flare+.052*elapsed,0,.75)
     }
-    return {turn,pull}
+    const stick={turn,pull}
+    if(manualPedals(f))stick.rudder=clamp(decrab(f,track.s+f.wind.head)/pedalSlip,-1,1)
+    return stick
   }
   // Store changes at the tick that consumed them. Both pilots see the
   // exact same controls, even for a tire just grazing a runway edge.
   const dt=1/120
   function inputTape(){
-    const changes=[],stick={pull:0,turn:0}
-    let steps=0,demoSteps=0,pull=0,turn=0
+    const changes=[],stick={pull:0,turn:0,rudder:0}
+    let steps=0,demoSteps=0,pull=0,turn=0,rudder=0
     return {
       changes,
       get steps(){return steps},
@@ -2073,10 +2100,11 @@
           advance(f,demo(f),dt)
         }else{
           const y=Math.round(input.pull*32767),x=Math.round(input.turn*32767)
-          if(pull!==y || turn!==x){
-            changes.push({tick:steps,pull:y,turn:x})
-            pull=y;turn=x
-            stick.pull=y/32767;stick.turn=x/32767
+          const r=f.manualRudder ? Math.round(clamp(input.rudder??0,-1,1)*32767) : 0
+          if(pull!==y || turn!==x || rudder!==r){
+            changes.push({tick:steps,pull:y,turn:x,rudder:r})
+            pull=y;turn=x;rudder=r
+            stick.pull=y/32767;stick.turn=x/32767;stick.rudder=r/32767
           }
           advance(f,stick,dt)
         }

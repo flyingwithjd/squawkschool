@@ -35,11 +35,17 @@ assert.match(cors.headers.get('access-control-allow-headers'),/x-pilot-id/i)
 
 // Feed scripted yoke commands through the same quantization as a manual
 // flight. Never send grades in the request.
-async function flight(course,pilot,{bias=0,interval=4,kind='manual',crash=false,badEnd=false,device=randomUUID()}={}){
+async function flight(course,pilot,{bias=0,interval=4,kind='manual',manualRudder=course==='medium',pedals,
+  crash=false,badEnd=false,device=randomUUID()}={}){
   const f=L.initial('final',L.practice(course,479)),tape=L.inputTape()
+  f.manualRudder=manualRudder
   let controls={pull:0,turn:0}
   while(!f.ended && tape.steps<120*60){
     if(!crash && tape.steps%interval===0)controls=L.demo({...f,x:f.x+bias})
+    // Include a pedal-only tap between yoke updates. The verifier must
+    // preserve it when normalizing commands for a spectator's download.
+    if(pedals==='tap' && tape.steps===145)controls.rudder=1
+    if(pedals==='tap' && tape.steps===146 || pedals==='centered')controls.rudder=0
     const auto=kind==='demo'||kind==='assisted' && tape.steps<240
     tape.step(f,auto?null:controls)
   }
@@ -90,6 +96,14 @@ const demo=await flight('easy','DEMO',{kind:'demo'})
 const aided=await flight('easy','AID',{kind:'assisted'})
 const failed=await flight('easy','FAIL',{crash:true})
 const forged=await flight('easy','END',{badEnd:true})
+const legacyMesa=await flight('medium','Legacy',{manualRudder:false})
+const stale=await request('medium',legacyMesa)
+assert.equal(stale.status,409)
+assert.match((await stale.json()).error,/manual rudder.*refresh/i)
+for(const kind of ['demo','assisted']){
+  const run=await flight('medium','Test',{kind})
+  assert.equal((await request('medium',run)).status,422)
+}
 assert.equal((await request('easy',{...first,headers:{Origin:'http://example.org'}})).status,403)
 for(const device of [null,'','123','not-a-uuid','12345678-1234-1234-1234-123456789012']){
   assert.equal((await request('easy',{...first,device})).status,400,JSON.stringify(device))
@@ -148,7 +162,7 @@ assert.equal((await request('easy/'+slow.id)).status,404)
 
 // High Mesa improves the approach by more than it loses on landing.
 // Pine Hollow does the opposite. Neither phase alone can decide the winner.
-const mesa=await flight('medium','M1',{bias:2}),betterMesa=await flight('medium',"D'Arcy")
+const mesa=await flight('medium','M1',{bias:2,pedals:'tap'}),betterMesa=await flight('medium',"D'Arcy")
 const pine=await flight('hard','P1'),betterPine=await flight('hard','𐐀'.repeat(24),{bias:1})
 assert.ok(mesa.record.landing>betterMesa.record.landing && pine.record.approach>betterPine.record.approach)
 for(const run of [mesa,betterMesa,pine,betterPine])await submit(run,1)
@@ -172,7 +186,11 @@ for(const course of courses){
   if(course==='easy' || course==='impossible')continue
   const board=course==='medium'?[betterMesa,mesa]:course==='hard'?[betterPine,pine]:[]
   for(let i=1;board.length<3;i++){
-    const run=await flight(course,'Pilot '+i,{bias:i/50})
+    const run=await flight(course,'Pilot '+i,{bias:i/50,pedals:course==='medium'?'centered':undefined})
+    if(course==='medium'){
+      const data=await decode(run.bytes)
+      assert.ok(data.manualRudder && data.changes.every(move=>!move.rudder))
+    }
     const rank=1+board.filter(r=>sum(r)>=sum(run)).length
     await submit(run,rank)
     board.splice(rank-1,0,run)

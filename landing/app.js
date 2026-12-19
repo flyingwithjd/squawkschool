@@ -1,4 +1,4 @@
-import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=1e14215740'
+import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=fe356ce9a9'
 
 whenUnlocked(() => {
   const $ = id => document.getElementById(id)
@@ -63,10 +63,10 @@ whenUnlocked(() => {
   let f, mode = 'ready', dialog = '', previousFocus, lastCue
   let history = [], best = null, previousTime, carry = 0, frame, drag
   let tape, shared
-  const recording=()=>import('./recording.js?v=1e14215740')
+  const recording=()=>import('./recording.js?v=fe356ce9a9')
   let book
   async function records(){
-    const {createRecords}=await import('./records.js?v=1e14215740')
+    const {createRecords}=await import('./records.js?v=fe356ce9a9')
     return book??=createRecords(recordsUrl,fields,storage,watchReplay,()=>disposeReplay?.pause())
   }
   let sound, assisted = false
@@ -205,6 +205,16 @@ whenUnlocked(() => {
     window.history.replaceState(null,'',hub)
     showCourse(null)
   }
+  // Short landscape screens use the navigation row for flight actions.
+  // Keep the same buttons, focus and event handlers through rotation.
+  const rail=sim.querySelector('.rail')
+  const landscape=matchMedia('(orientation:landscape) and (max-height:570px), (orientation:landscape) and (pointer:coarse) and (max-height:850px)')
+  function placeActions(){
+    if(landscape.matches)$('flight-tools').before(rail)
+    else $('overlay').before(rail)
+  }
+  landscape.addEventListener('change',placeActions)
+  placeActions()
   function setControls(){
     document.body.toggleAttribute('data-picking',picking)
     const tools=$(picking?'course-tools':'flight-tools')
@@ -215,7 +225,12 @@ whenUnlocked(() => {
     $('flight-context').textContent=picking?'':f.env.name+' · '+f.env.label
     courses.hidden=!picking
     sim.toggleAttribute('data-picking',picking)
-    for(const area of sim.querySelectorAll('.window,.panel,.rail'))area.hidden=picking
+    for(const area of sim.querySelectorAll('.window,.panel'))area.hidden=picking
+    rail.hidden=picking
+    rail.dataset.mode=mode
+    const pedals=!picking && !!f.manualRudder
+    sim.toggleAttribute('data-pedals',pedals)
+    rudder.hidden=!pedals
     $('restart').hidden=mode==='ready'
     markerButton.hidden=picking || !!f.env.night
     const nightBest=!picking && f.env.night && log.nightBest()
@@ -242,7 +257,10 @@ whenUnlocked(() => {
   showMarkerState()
   const control = $('control')
   const panel=document.querySelector('.panel')
-  const stick = { pull:0, turn:0 }
+  const stick = { pull:0, turn:0, rudder:0 }
+  const rudder=$('rudder')
+  let pedalDrag,tapTicks=0
+  const pedalKeys=new Set()
   const active = () => ['fly','demo'].includes(mode) && !dialog
   for(let i=-48;i<=48;i+=2) {
     const span=document.createElement('span')
@@ -274,6 +292,14 @@ whenUnlocked(() => {
     $('status').toggleAttribute('data-left',cross<0)
     $('status').style.setProperty('--gust',LandingWeather.gust(f).toFixed(2))
     const {pull,turn}=f
+    if(f.manualRudder){
+      const value=Math.round(f.rudder*100)
+      if(rudder.getAttribute('aria-valuenow')!==String(value)){
+        rudder.setAttribute('aria-valuenow',value)
+        rudder.setAttribute('aria-valuetext',value?Math.abs(value)+'% '+(value<0?'left':'right'):'Centered')
+        $('pedal-mark').style.left=(50+value*.5)+'%'
+      }
+    }
     $('deflection').style.top=(50+50*pull)+'%'
     control.classList.toggle('active',!!drag || (mode==='demo' && Math.abs(f.pull)+Math.abs(f.turn)>.01))
     sim.toggleAttribute('data-warning',f.warning > 0)
@@ -337,7 +363,7 @@ whenUnlocked(() => {
       const e=f.env
       const brief=e.cliff?'The needles lead to the faded stripe. Land just left of it.':
         e.cloud?'Follow the gold cross through cloud. Look for green lights beyond the creek.':
-        e.mesa?'Watch the dust at the canyon rim. Expect a push to the right.':
+        e.mesa?'Slide the rudder or press A / D to turn the nose. Release to center.':
         'Grab the yoke to start. Follow the lights across the lake.'
       cue(e.name,dimensions(e)+' · '+conditions(e),brief)
     } else if(f.reason) {
@@ -350,7 +376,7 @@ whenUnlocked(() => {
       const left=Math.max(0,Math.round(runwayLeft(f)))
       const tip=f.env.grass?left+(f.env.cliff?' ft of runway left.':' ft of grass left.'):'Hold the centerline.'
       cue('Rollout',f.wheels.nose.touched?tip:'Ease the nose down.',
-        f.env.cliff?'Rough pavement. Braking is automatic.':f.env.grass?'Watch the ruts. Braking is automatic.':'Keep flying the yoke against the wind. Braking is automatic.', f.rollTime<1?'Touchdown':'')
+        f.env.cliff?'Rough pavement. Braking is automatic.':f.env.grass?'Watch the ruts. Braking is automatic.':f.manualRudder?'Steer with small rudder inputs. Braking is automatic.':'Keep flying the yoke against the wind. Braking is automatic.', f.rollTime<1?'Touchdown':'')
     } else if(f.stalled) {
       cue('Stall','The wing has lost lift.', 'Ease the yoke forward to reduce the angle of attack.', 'Stall')
     } else if(f.warning) {
@@ -497,11 +523,33 @@ whenUnlocked(() => {
     showSoundState()
     syncSound()
   }
-  function clearInput() {
+  function clearYoke() {
     if(drag && control.hasPointerCapture(drag.id))control.releasePointerCapture(drag.id)
     stick.turn=stick.pull=0
     drag=null
     control.classList.remove('active')
+  }
+  function updatePedals(){
+    if(pedalDrag)tapTicks=0
+    // A quick key press and release can both arrive between render frames.
+    // Let the physics consume the nudge, even on the launch frame.
+    if(tapTicks && !pedalKeys.size)return
+    const left=pedalKeys.has('KeyA') || pedalKeys.has('ArrowLeft')
+    const right=pedalKeys.has('KeyD') || pedalKeys.has('ArrowRight')
+    stick.rudder=pedalDrag?.value??(Number(right)-Number(left))
+    rudder.classList.toggle('active',!!pedalDrag || !!stick.rudder)
+  }
+  function releasePedals(){
+    const pointer=pedalDrag?.id
+    pedalDrag=null
+    if(pointer!=null && rudder.hasPointerCapture(pointer))rudder.releasePointerCapture(pointer)
+    updatePedals()
+  }
+  function clearInput(){
+    clearYoke()
+    tapTicks=0
+    pedalKeys.clear()
+    releasePedals()
   }
   function render() {
     if(picking)return
@@ -514,6 +562,7 @@ whenUnlocked(() => {
     const {dt}=Landing
     while(carry>=dt && !f.ended) {
       tape.step(f,mode==='demo'?null:stick)
+      if(tapTicks && --tapTicks===0)updatePedals()
       LandingReplay.record(history,f)
       carry-=dt
     }
@@ -545,6 +594,8 @@ whenUnlocked(() => {
         const env=Landing.practice(course)
         document.title=env.name+' · '+env.label+' · Landing Challenge'
         f=Landing.initial('final',env)
+        // Only new High Mesa runs use pedals. Old recordings specify their own controls.
+        f.manualRudder=course==='medium'
         LandingReplay.record(history,f)
         $('view').setAttribute('aria-label','Pilot’s view of '+env.name+(env.night?' in dense fog on a damaged mountain strip':env.grass?' in low clouds and rain at dusk':env.mesa?' across a red rock canyon in a crosswind':' across the lake at sunset'))
       }
@@ -624,6 +675,7 @@ whenUnlocked(() => {
     const {aim}=picking?LandingFields.easy:f.env
     sheet('help','Cessna 172S','How to fly',
       '<p><strong>1 &nbsp; Fly the yoke.</strong> Choose a course to see the cockpit. Grab the yoke or press Start to fly immediately. Pull down to raise the nose, push up to lower it, and move sideways to bank. Release to center the yoke. Bank the other way to level out. The arrow shows wind drift at the airplane. The windsock at Valley, High Mesa and Pine Hollow shows the wind at the runway. With sound on, listen for a rush of air as a gust hits.</p>'+
+      (picking || course==='medium'?'<p><strong>Manual rudder · High Mesa.</strong> Use A and D, or slide your left thumb from anywhere on the rudder pad while flying the yoke with your right. Release to center. Use small inputs to point the nose down the runway in the flare and steer during rollout. Watch the demo to see the timing.</p>':'')+
       '<p><strong>2 &nbsp; Track the centerline.</strong> Watch the runway edges for sideways drift. At Pine Hollow, line up between the wheel tracks in the grass. Make small corrections and level the wings before touchdown.</p>'+
       '<p><strong>ILS-style guidance.</strong> Fly toward the gold cross in the upper left. The vertical needle tracks the runway centerline, including the original faded stripe at The Notch. The horizontal needle tracks the glide path. If the cross is low and left, you’re high and right. Aim for the center of the white ring. The needles respond more gently farther out. The gauge fades as you clear the fog or clouds, or just before the threshold on clear days.</p>'+
       '<p><strong>Valley.</strong> Follow the white approach lights across the lake to the green threshold lights. The runway is long and wide, so take your time with the flare.</p>'+
@@ -643,7 +695,7 @@ whenUnlocked(() => {
       '<p><strong>Approach grade.</strong> After you have time to line up, the simulator tracks your glide path, speed, bank and distance from center. It also checks your heading and descent as power reaches idle at about 20 ft. That locks in your Approach grade.</p>'+
       '<p><strong>Landing grade.</strong> The flare, touchdown and rollout earn a separate score out of 1,000. Personal bests use your Landing score. A crash or runway departure gives the whole flight an F and shows what happened.</p>'+
       '<p><strong>A+ landing</strong> &nbsp; Touch down '+(aim+50).toLocaleString('en-US')+'–'+(aim+400).toLocaleString('en-US')+' ft past the threshold at 44–51 KIAS and 40 ft/min or less. Stay within 4 ft of center with 6–9.5° nose up and heading within 0.65° of the runway. The game allows 1° of bank plus 0.2° per knot of crosswind when banking into the wind, up to 3° total. Avoid stalls, ballooning and bounces. Keep drift below 1.2 ft/s at contact and nosewheel sink at or below 25 ft/min. During rollout, stay within 7 ft of center and below 3° of bank.</p>'+
-      '<p class="fine">These are game targets. Speed targets vary with weight. Pitch reads about 2.5° with all three wheels on level pavement. This simplified simulator assists with rudder, power and braking. Height shows wheel clearance. Grades are for this experiment only. See the <a target="_blank" rel="noopener" href="https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/10_afh_ch9.pdf">FAA Airplane Flying Handbook, chapter 9</a>.</p>',
+      '<p class="fine">These are game targets. Speed targets vary with weight. Pitch reads about 2.5° with all three wheels on level pavement. Power and braking are automatic. High Mesa uses manual rudder. The other courses assist with rudder. Height shows wheel clearance. Grades are for this experiment only. See the <a target="_blank" rel="noopener" href="https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/10_afh_ch9.pdf">FAA Airplane Flying Handbook, chapter 9</a>.</p>',
       mode==='ready'?[['Back',resume,true]]:[['Resume',resume,true]])
     if($('listen')) $('listen').onclick=()=>{
       wakeSound()
@@ -768,7 +820,7 @@ whenUnlocked(() => {
   }
   function release(e) {
     if(drag?.id!==e.pointerId)return
-    clearInput()
+    clearYoke()
   }
   control.addEventListener('pointerdown',e=>{
     if(dialog||drag||e.button!==0)return
@@ -777,12 +829,39 @@ whenUnlocked(() => {
     else if(mode==='demo')start('fly')
     else restoreOutput()
     if(mode!=='fly')return
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,travel:Landing.clamp(control.clientWidth*.55,72,180)}
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,travel:Landing.clamp($('yoke').clientWidth*.55,72,180)}
     control.setPointerCapture(e.pointerId)
     control.classList.add('active')
   })
   control.addEventListener('pointermove',move)
   for(const event of ['pointerup','pointercancel','lostpointercapture'])control.addEventListener(event,release)
+  function flyWithPedals(){
+    if(dialog || picking || !f?.manualRudder)return false
+    if(mode==='ready')launch()
+    else if(mode==='demo')start('fly')
+    return mode==='fly'
+  }
+  // Each thumb owns its pointer. Touching off center sets the local neutral
+  // point, so resting a thumb on the pad never commands a sudden turn.
+  rudder.addEventListener('pointerdown',e=>{
+    if(pedalDrag || e.button!==0 || !flyWithPedals())return
+    e.preventDefault()
+    restoreOutput()
+    pedalDrag={id:e.pointerId,x:e.clientX,travel:Landing.clamp(rudder.clientWidth*.34,42,92),value:0}
+    rudder.setPointerCapture(e.pointerId)
+    updatePedals()
+  })
+  rudder.addEventListener('pointermove',e=>{
+    if(pedalDrag?.id!==e.pointerId)return
+    pedalDrag.value=Landing.yoke(e.clientX-pedalDrag.x,0,pedalDrag.travel).turn
+    updatePedals()
+  })
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])rudder.addEventListener(event,e=>{
+    if(pedalDrag?.id===e.pointerId)releasePedals()
+  })
+  window.addEventListener('keyup',e=>{
+    if(pedalKeys.delete(e.code))updatePedals()
+  })
   window.addEventListener('keydown',e=>{
     if(book?.active)return
     if(dialog) {
@@ -805,13 +884,20 @@ whenUnlocked(() => {
     if(e.code==='Space'&&e.target.tagName==='BUTTON')return
     if(picking)return
     if(!e.repeat) {
+      if((e.code==='KeyA'||e.code==='KeyD'||e.code==='ArrowLeft'||e.code==='ArrowRight') && flyWithPedals()){
+        e.preventDefault()
+        pedalKeys.add(e.code)
+        tapTicks=Math.ceil(.07/Landing.dt)
+        updatePedals()
+        return
+      }
       if(e.code==='Space'){e.preventDefault();mode==='ready'?launch():pause()}
       if(e.key==='Escape')pause()
       if(e.code==='KeyR')restart()
       if(e.code==='KeyM')toggleMarkers()
     }
   })
-  window.addEventListener('blur',()=>{ if(active())pause(); else if(drag)release({pointerId:drag.id}) })
+  window.addEventListener('blur',()=>{ if(active())pause(); else clearInput() })
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden)return restoreOutput()
     setPlayback(false)

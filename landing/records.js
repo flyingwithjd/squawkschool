@@ -1,4 +1,4 @@
-import {encode,fromToken,maxBytes,token,version} from './recording.js?v=1e14215740'
+import {encode,fromToken,maxBytes,token,version} from './recording.js?v=fe356ce9a9'
 
 const total=score=>score ? score.approach+score.landing : 0
 const points=score=>total(score).toLocaleString('en-US')
@@ -10,12 +10,13 @@ const pilotKeys=new Map()
 export function createRecords(base,fields,storage,watch,pause){
   // Only the claim form uploads a flight. Keep the best complete flight
   // per field on this browser, with an in-session fallback if storage fails.
-  const key=id=>'landing-lab.best.v'+version+'.'+id
+  const originalKey=id=>'landing-lab.best.v'+version+'.'+id
+  const key=id=>originalKey(id)+(id==='medium'?'.rudder':'')
   const memory=new Map()
-  function best(id){
-    const local=memory.get(id)
+  function best(id,legacy=false){
+    const local=legacy?null:memory.get(id)
     try{
-      const saved=JSON.parse(storage?.getItem(key(id)))
+      const saved=JSON.parse(storage?.getItem(legacy?originalKey(id):key(id)))
       if(saved?.course===id && typeof saved.token==='string' &&
         [saved.approach,saved.landing].every(n=>Number.isInteger(n) && n>0 && n<=1000) &&
         (total(saved)>total(local) || (saved.publishedId && saved.token===local?.token)))return saved
@@ -205,7 +206,10 @@ export function createRecords(base,fields,storage,watch,pause){
         pair.append(button)
         return button
       }
-      cell('Your best',mine,mine?'On this device':'',mine && (b=>play(b,id,mine)))
+      // Keep the previous High Mesa best watchable without letting an
+      // auto-rudder score block a new manual record or enter the Top 3.
+      const watchable=mine || (id==='medium' && best(id,true))
+      cell('Your best',watchable,mine?'On this device':watchable?'Auto rudder':'',watchable && (b=>play(b,id,watchable)))
       const global=cell('Global record',record,record?.pilot||'',record && (b=>play(b,id)))
       if(leaders===null){
         global.querySelector('b').textContent='Retry'
