@@ -1,9 +1,9 @@
 // Mastery, readiness and blind-spot analytics, all derived from per-item SRS state.
-import { get, isBlind, nextReviewAt, level, isDue, recentAcc, readyW, blindIds, DAY } from "./srs.js?v=b94f0f3eeb";
-import { LESSONS, QUESTIONS, TOPICS, ORDER, item, lessonItems, secKey } from "../../data/index.js?v=b94f0f3eeb";
-import { REVISIT, PREVIOUS_PAGES } from "../../data/path.js?v=b94f0f3eeb";
-import PI from "../../data/pageindex.js?v=b94f0f3eeb";
-import { S, migrate } from "./store.js?v=b94f0f3eeb";
+import { get, isBlind, nextReviewAt, level, isDue, recentAcc, readyW, blindIds, DAY } from "./srs.js?v=e1feb68ba6";
+import { LESSONS, QUESTIONS, TOPICS, ORDER, item, lessonItems, secKey } from "../../data/index.js?v=e1feb68ba6";
+import { REVISIT, PREVIOUS_PAGES } from "../../data/path.js?v=e1feb68ba6";
+import PI from "../../data/pageindex.js?v=e1feb68ba6";
+import { S, migrate } from "./store.js?v=e1feb68ba6";
 export const allIds = () => Object.keys(QUESTIONS);
 // ---------- Pages reached: a learner is only ever asked about a page they have opened ----------
 // A page is reached once the student finishes it in the lesson (lessons[id].read, kept since the first version) or, for progress saved

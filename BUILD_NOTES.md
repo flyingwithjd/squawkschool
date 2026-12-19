@@ -241,7 +241,7 @@ This log records earlier versions. See [the README](README.md) for current featu
 - No flash: an inline script in <head> adds `html.locked` before first paint, and an inline style hides everything except #gate. app.js does not render any route or listen for hash changes until unlocked, so deep links are blocked too and open where they pointed after unlocking.
 - Phone/iPad: autofocus, Enter submits (form submit, enterkeyhint="go"), 16px input so iOS does not zoom.
 - `<meta name="robots" content="noindex, nofollow">` and robots.txt `Disallow: /` while gated. og:url/og:image use https://squawkschool.com (CNAME added by GitHub Pages settings).
-- Tests set the flag with an init script before loading. tests/gate.mjs checks the gate at any size: first paint locked, main/nav hidden, deep link not rendered, focus, 16px input, wrong code stays locked, " TestPilot " unlocks and renders the deep link, flag stored, reload not asked again, and no plain code in shipped files.
+- Tests set the flag with an init script before loading. Set `SQS_TEST_CODE` in the test environment for `tests/gate.mjs`. The test checks first paint, keyboard focus, input size, invalid and early submissions, case and whitespace handling, deep links and access after reload. Keep the code out of the repository.
 - Home hero headline is now "Learn it. Squawk it." (was "Learn it. Keep it."); the subline was unchanged.
 
 ### 2026-11-02, ~2:45 PM MST: Now page first visit

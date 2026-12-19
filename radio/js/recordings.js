@@ -1,11 +1,11 @@
 // Each role has a small, independently cached index. Fetch only the MP3s for
 // the current line. Older recordings remain the fallback for unusual scripts.
-import {towerBank,internationalGround} from "./controller-voices.js?v=85519fe9a0";
-import {recordings} from "../data/recordings.js?v=85519fe9a0";
-import {marius} from "../data/marius.js?v=85519fe9a0";
-import {phrases} from "../data/phrases.js?v=85519fe9a0";
-import {weatherVoice} from "../data/weather-voice.js?v=85519fe9a0";
-import {composeVoice,matchLine,spokenRadio,validPilotVoice,voiceParts} from "./voice-pack.js?v=85519fe9a0";
+import {towerBank,internationalGround} from "./controller-voices.js?v=e1feb68ba6";
+import {recordings} from "../data/recordings.js?v=e1feb68ba6";
+import {marius} from "../data/marius.js?v=e1feb68ba6";
+import {phrases} from "../data/phrases.js?v=e1feb68ba6";
+import {weatherVoice} from "../data/weather-voice.js?v=e1feb68ba6";
+import {composeVoice,matchLine,spokenRadio,validPilotVoice,voiceParts} from "./voice-pack.js?v=e1feb68ba6";
 
 const indexes=new Map();
 // Keep just the last traffic call for instant replay if the connection drops.

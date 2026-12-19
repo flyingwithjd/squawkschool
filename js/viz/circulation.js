@@ -1,9 +1,9 @@
 // Wind around a high and a low, Northern Hemisphere, top view (PHAK 12). Aloft, Coriolis balances the pressure force and
 // the wind blows along the isobars: clockwise around a high, counterclockwise around a low. Near the surface, friction slows
 // it, so it crosses the isobars: spiraling out of the high and into the low. Continuous animation, on screen only, 30 fps cap.
-import { chips, row, sceneClock } from "./base.js?v=b94f0f3eeb";
-import { pxScene, T, C, P, GRAY, r1 } from "./kit.js?v=b94f0f3eeb";
-import { selectedInk as GOLD } from "./wire-palette.js?v=b94f0f3eeb";
+import { chips, row, sceneClock } from "./base.js?v=e1feb68ba6";
+import { pxScene, T, C, P, GRAY, r1 } from "./kit.js?v=e1feb68ba6";
+import { selectedInk as GOLD } from "./wire-palette.js?v=e1feb68ba6";
 
 export function mount(host) {
   let mode = "sfc";

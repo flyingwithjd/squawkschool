@@ -1,6 +1,6 @@
 // Lightweight line drawings. All motion follows input, with no render loop.
 // Text equivalents of instrument readings and discrepancies are in the card.
-import { esc } from "../core/util.js?v=b94f0f3eeb";
+import { esc } from "../core/util.js?v=e1feb68ba6";
 const planePath=new URL("../../assets/skyhawk-plan.png",import.meta.url).href;
 const rampPath=new URL("../../assets/skyhawk-ramp.webp",import.meta.url).href;
 const sidePath=new URL("../../assets/skyhawk-side.png",import.meta.url).href;

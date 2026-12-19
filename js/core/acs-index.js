@@ -1,10 +1,10 @@
 // Local lookup for FAA-S-ACS-6C. Only complete codes select a specific topic.
 // No fuzzy matches between lookalikes such as I.D, II.D and III.D.
-import { ACS_AREAS, ACS_TASKS, ACS_EL } from "../../data/acs.js?v=b94f0f3eeb";
-import { FOCUS } from "../../data/acs-focus.js?v=b94f0f3eeb";
-import { EP, TP } from "../../data/acspages.js?v=b94f0f3eeb";
-import { pagesOf } from "./flow.js?v=b94f0f3eeb";
-import { LESSONS } from "../../data/index.js?v=b94f0f3eeb";
+import { ACS_AREAS, ACS_TASKS, ACS_EL } from "../../data/acs.js?v=e1feb68ba6";
+import { FOCUS } from "../../data/acs-focus.js?v=e1feb68ba6";
+import { EP, TP } from "../../data/acspages.js?v=e1feb68ba6";
+import { pagesOf } from "./flow.js?v=e1feb68ba6";
+import { LESSONS } from "../../data/index.js?v=e1feb68ba6";
 
 const clean = text => text.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 const memo = new Map();

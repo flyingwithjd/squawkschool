@@ -20,18 +20,82 @@ function sha256(str) {
 }
 export const checkCode = (s) => sha256(String(s || "").trim().toLowerCase()) === HASH;
 const unlocked = () => { try { return localStorage.getItem(GATE_KEY) === "1"; } catch (e) { return false; } };
-// Run start() now if this device is unlocked; otherwise show the gate and run it after the right code.
-export function whenUnlocked(start) {
-  const root = document.documentElement, gate = document.getElementById("gate");
-  if (unlocked() || !gate) { root.classList.remove("locked"); start(); return; }
-  root.classList.add("locked"); gate.hidden = false;
+
+// The HTML loads this small module first. The app imports the same URL, so
+// the form and the app can become ready in either order without polling.
+const root = document.documentElement, gate = document.getElementById("gate");
+const status = document.getElementById("startup");
+const retryKey = "sqs.retry." + location.pathname;
+export const unlockedAtLoad = unlocked();
+let approved = !gate || unlockedAtLoad, start, failed = false;
+const slow = setTimeout(() => status?.classList.add("slow"), 6000);
+
+function showFailure(retry) {
+  if (status) status.hidden = false;
+  // A failed ES module stays failed in this document. A single fresh load
+  // retries the complete graph. Never reload a form someone is filling out.
+  try {
+    if (retry && unlocked() && navigator.onLine && !sessionStorage.getItem(retryKey)) {
+      sessionStorage.setItem(retryKey, "1");
+      // Let the remaining requests settle before asking for the page again.
+      if (status) status.firstElementChild.textContent = "Connection interrupted. Trying again…";
+      setTimeout(() => location.reload(), 600);
+      return;
+    }
+  } catch { /* The manual reload also works without storage. */ }
+  root.classList.add("boot-error");
+}
+
+function openPage() {
+  if (!approved) return;
+  root.classList.remove("locked");
+  if (gate) gate.hidden = true;
+  if (failed) return showFailure(true);
+  if (!start) return;
+  clearTimeout(slow);
+  if (status) status.hidden = true;
+  try {
+    start();
+    try { sessionStorage.removeItem(retryKey); } catch {}
+  } catch (error) {
+    showFailure(false);
+    console.error("Page startup failed", error);
+  }
+}
+
+// A missing dependency fires error on the entry script, before the app
+// itself can register any handlers. Also catch module evaluation failures.
+function scriptError(event) {
+  if (event.target instanceof HTMLScriptElement && (event.target.type === "module" || event.target.defer)) failed = true;
+}
+window.addEventListener("error", scriptError, true);
+document.addEventListener("DOMContentLoaded", () => {
+  window.removeEventListener("error", scriptError, true);
+  if (!start) {
+    failed = true;
+    openPage();
+  }
+}, {once:true});
+
+export function whenUnlocked(run) {
+  start = run;
+  openPage();
+}
+
+if (approved) openPage();
+else {
+  root.classList.add("locked");
+  gate.hidden = false;
   const form = gate.querySelector("form"), inp = gate.querySelector("input"), err = gate.querySelector(".gate-err");
   inp.addEventListener("input", () => { err.textContent = ""; inp.removeAttribute("aria-invalid"); });
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
+  function submit() {
     if (!checkCode(inp.value)) { err.textContent = "That code didn't work. Try again."; inp.setAttribute("aria-invalid", "true"); inp.select(); return; }
-    try { localStorage.setItem(GATE_KEY, "1"); } catch (x) {}
-    gate.hidden = true; root.classList.remove("locked"); start();
-  });
-  setTimeout(() => inp.focus(), 0);
+    try { localStorage.setItem(GATE_KEY, "1"); } catch {}
+    inp.value = "";
+    approved = true;
+    openPage();
+  }
+  form.onsubmit = event => { event.preventDefault(); submit(); };
+  if (form.dataset.pending) submit();
+  if (!approved) inp.focus();
 }

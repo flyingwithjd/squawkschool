@@ -1,4 +1,4 @@
-import { S, save } from "./store.js?v=b94f0f3eeb";
+import { S, save } from "./store.js?v=e1feb68ba6";
 // One small bookmark per history entry. Never keep a lesson, canvas or renderer
 // mounted while the learner follows a link. The browser owns Back and Forward.
 let current, leaving, stopRestore, replaced = false, stepTarget, resume;
@@ -150,7 +150,8 @@ function activate(hash, from, source) {
     // A lesson resolves its saved position after loading its text. Write
     // the visit once with the resolved page, avoiding back-to-back writes.
     if (!hash.startsWith("#/lesson/")) {
-      history.replaceState(replaced ? {sqsNav: current} : {...history.state, sqsNav: current}, "");
+      // A browser can deny history writes. The in-memory visit still works.
+      try { history.replaceState(replaced ? {sqsNav: current} : {...history.state, sqsNav: current}, ""); } catch {}
     }
   } else if (source && current.fromId === source.id &&
              (current.from !== from || current.fromStep !== source.step || current.fromTitle !== source.title)) {
@@ -230,7 +231,7 @@ export function beginVisit(event) {
   activate(location.hash || "#/", from, from ? leaving : null);
   leaving = null;
   replaced = false;
-  window.scrollTo({top:0, left:0, behavior:"instant"});
+  window.scrollTo(0, 0);
   const place = positions.get(current.id) || (resume?.hash === location.hash && resume.place);
   resume = null;
   // Continue opens a new visit. Its answer order and paused controls should

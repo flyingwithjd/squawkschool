@@ -1,6 +1,6 @@
-import { pageTools, icon } from "./study-tools.js?v=b94f0f3eeb";
-import { h } from "../core/util.js?v=b94f0f3eeb";
-import { showPart } from "../core/rich.js?v=b94f0f3eeb";
+import { pageTools, icon } from "./study-tools.js?v=e1feb68ba6";
+import { h } from "../core/util.js?v=e1feb68ba6";
+import { showPart } from "../core/rich.js?v=e1feb68ba6";
 
 // Optional connections within a page. A control supplies a topic, never
 // a selector or a scroll offset. Missing topics use the active pane, then

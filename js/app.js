@@ -1,18 +1,18 @@
-import { exportJSON } from "./core/store.js?v=b94f0f3eeb";
-import { h, download } from "./core/util.js?v=b94f0f3eeb";
-import { notebook } from "./views/notebook.js?v=b94f0f3eeb";
-import { initStudyHelp } from "./views/studyhelp.js?v=b94f0f3eeb";
-import { whenUnlocked } from "./gate.js?v=b94f0f3eeb";
-import { initPopovers } from "./core/rich.js?v=b94f0f3eeb";
-import { destroyAll } from "./viz/index.js?v=b94f0f3eeb";
-import * as pages from "./views/pages.js?v=b94f0f3eeb";
-import { lessonView } from "./views/lesson.js?v=b94f0f3eeb";
-import { figures } from "./views/figview.js?v=b94f0f3eeb";
-import { acs } from "./views/acs.js?v=b94f0f3eeb";
-import { accidents } from "./views/accidents.js?v=b94f0f3eeb";
-import { ktest } from "./views/ktest.js?v=b94f0f3eeb";
-import { procedures } from "./views/procedures.js?v=b94f0f3eeb";
-import { beginVisit, initNavigation } from "./core/navigation.js?v=b94f0f3eeb";
+import { exportJSON } from "./core/store.js?v=e1feb68ba6";
+import { h, download } from "./core/util.js?v=e1feb68ba6";
+import { notebook } from "./views/notebook.js?v=e1feb68ba6";
+import { initStudyHelp } from "./views/studyhelp.js?v=e1feb68ba6";
+import { unlockedAtLoad, whenUnlocked } from "./gate.js?v=e1feb68ba6";
+import { initPopovers } from "./core/rich.js?v=e1feb68ba6";
+import { destroyAll } from "./viz/index.js?v=e1feb68ba6";
+import * as pages from "./views/pages.js?v=e1feb68ba6";
+import { lessonView } from "./views/lesson.js?v=e1feb68ba6";
+import { figures } from "./views/figview.js?v=e1feb68ba6";
+import { acs } from "./views/acs.js?v=e1feb68ba6";
+import { accidents } from "./views/accidents.js?v=e1feb68ba6";
+import { ktest } from "./views/ktest.js?v=e1feb68ba6";
+import { procedures } from "./views/procedures.js?v=e1feb68ba6";
+import { beginVisit, initNavigation } from "./core/navigation.js?v=e1feb68ba6";
 const main = document.getElementById("main");
 const VIZ_HOST = ".viz, .figv, .hero172";
 function blockVizSelect(e) { if (e.target && e.target.closest && e.target.closest(VIZ_HOST)) e.preventDefault(); }
@@ -32,8 +32,8 @@ function activity(load, param) {
   return () => { closed = true; dispose?.(); };
 }
 const routes = [
-  [/^#\/flight\/cockpit(?:\/(setup|mags))?$/,m => activity(import("./views/cockpit.js?v=b94f0f3eeb").then(m => m.mountCockpit), m[1]),"flight"],
-  [/^#\/flight(?:\/([0-5]))?$/, m => activity(import("./views/flight.js?v=b94f0f3eeb").then(m => m.flightLab), m[1]), "flight"],
+  [/^#\/flight\/cockpit(?:\/(setup|mags))?$/,m => activity(import("./views/cockpit.js?v=e1feb68ba6").then(m => m.mountCockpit), m[1]),"flight"],
+  [/^#\/flight(?:\/([0-5]))?$/, m => activity(import("./views/flight.js?v=e1feb68ba6").then(m => m.flightLab), m[1]), "flight"],
   [/^#?\/?$/, () => pages.home(main), "home"],
   [/^#\/notebook$/, () => notebook(main), "course"],
   [/^#\/course$/, () => pages.course(main), "course"],
@@ -102,7 +102,7 @@ window.addEventListener("sqs:saved",()=>saveWarning?.remove());
 document.querySelector(".skip")?.addEventListener("click", event => {
   event.preventDefault();
   main.focus({preventScroll:true});
-  window.scrollTo({top:0, behavior:"instant"});
+  window.scrollTo(0, 0);
 });
 whenUnlocked(() => { addEventListener("hashchange", route); route(); }); // nothing renders until the entry gate is passed
 // Stale-cache guard: GitHub Pages lets a browser keep index.html for up to 10 minutes (longer for a home-screen app), so
@@ -115,5 +115,10 @@ whenUnlocked(() => { addEventListener("hashchange", route); route(); }); // noth
     const m = t.match(/<meta name=.build. content="([0-9a-f]+)"/);  /* name=.build. on purpose: stamp-version strips the literal tag */ if (!m || m[1] === cur) return;
     const k = "sqs.build." + m[1]; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) {}
     location.replace(location.pathname + "?b=" + m[1] + location.hash); }).catch(() => {});
-  setTimeout(check, 1500); document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+  // Don't replace a page while someone is typing the code or just after
+  // their first sign-in. Check on their next visit or return to this tab.
+  if (unlockedAtLoad) setTimeout(check, 1500);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && !document.documentElement.classList.contains("locked")) check();
+  });
 })();

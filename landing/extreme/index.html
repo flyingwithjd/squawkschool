@@ -5,41 +5,42 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#090e14">
-<meta name="build" content="2dba1bc585">
+<meta name="build" content="e1feb68ba6">
   <title>The Notch · Extreme · Landing Challenge</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <style>html.locked body>:not(#gate),html:not(.locked) #gate{display:none!important}</style>
-  <link rel="stylesheet" href="../../css/app.css?v=2dba1bc585">
-  <link rel="stylesheet" href="../../css/activities.css?v=2dba1bc585">
-  <link rel="stylesheet" href="../style.css?v=2dba1bc585">
-  <script defer src="../wreck.js?v=2dba1bc585"></script>
-  <script defer src="../flight.js?v=2dba1bc585"></script>
-  <script defer src="../airfield.js?v=2dba1bc585"></script>
-  <script defer src="../weather.js?v=2dba1bc585"></script>
-  <script defer src="../horizon.js?v=2dba1bc585"></script>
-  <script defer src="../pavement.js?v=2dba1bc585"></script>
-  <script defer src="../mesa-soil.js?v=2dba1bc585"></script>
-  <script defer src="../approaches.js?v=2dba1bc585"></script>
-  <script defer src="../scenery.js?v=2dba1bc585"></script>
-  <script defer src="../engine-samples.js?v=2dba1bc585"></script>
-  <script defer src="../audio.js?v=2dba1bc585"></script>
-  <script defer src="../skyhawk.js?v=2dba1bc585"></script>
-  <script defer src="../engine.js?v=2dba1bc585"></script>
-  <script defer src="../impact.js?v=2dba1bc585"></script>
-  <script defer src="../damage.js?v=2dba1bc585"></script>
-  <script defer src="../replay.js?v=2dba1bc585"></script>
-  <script defer src="../sessions.js?v=2dba1bc585"></script>
-  <script type="module" src="../app.js?v=2dba1bc585"></script>
+  <style>html.locked body>:not(#gate):not(#startup),html:not(.locked) #gate{display:none!important}</style>
+  <link rel="stylesheet" href="../../css/app.css?v=e1feb68ba6">
+  <link rel="stylesheet" href="../../css/activities.css?v=e1feb68ba6">
+  <link rel="stylesheet" href="../style.css?v=e1feb68ba6">
+  <script type="module" src="../../js/gate.js?v=e1feb68ba6" onerror="document.documentElement.classList.add('boot-error')"></script>
+  <script defer src="../wreck.js?v=e1feb68ba6"></script>
+  <script defer src="../flight.js?v=e1feb68ba6"></script>
+  <script defer src="../airfield.js?v=e1feb68ba6"></script>
+  <script defer src="../weather.js?v=e1feb68ba6"></script>
+  <script defer src="../horizon.js?v=e1feb68ba6"></script>
+  <script defer src="../pavement.js?v=e1feb68ba6"></script>
+  <script defer src="../mesa-soil.js?v=e1feb68ba6"></script>
+  <script defer src="../approaches.js?v=e1feb68ba6"></script>
+  <script defer src="../scenery.js?v=e1feb68ba6"></script>
+  <script defer src="../engine-samples.js?v=e1feb68ba6"></script>
+  <script defer src="../audio.js?v=e1feb68ba6"></script>
+  <script defer src="../skyhawk.js?v=e1feb68ba6"></script>
+  <script defer src="../engine.js?v=e1feb68ba6"></script>
+  <script defer src="../impact.js?v=e1feb68ba6"></script>
+  <script defer src="../damage.js?v=e1feb68ba6"></script>
+  <script defer src="../replay.js?v=e1feb68ba6"></script>
+  <script defer src="../sessions.js?v=e1feb68ba6"></script>
+  <script type="module" src="../app.js?v=e1feb68ba6"></script>
 </head>
 <body data-picking>
 <div id="gate" class="gate" hidden>
-  <form class="gate-box" autocomplete="off">
+  <form class="gate-box" autocomplete="off" onsubmit="this.dataset.pending='1';this.querySelector('.gate-err').textContent='Loading…';return false">
     <svg class="gate-mark" viewBox="2 35 98 34" aria-hidden="true" focusable="false"><mask id="sqgap1" maskUnits="userSpaceOnUse" x="0" y="30" width="110" height="45"><rect x="0" y="30" width="110" height="45" fill="#fff"/><path d="M4 64 C22 52 42 38 58 38 C68 38 73 46 70 54 C67 61 58 64 46 65 C32 66 16 66 4 64 Z" fill="none" stroke="#000" stroke-width="0.8"/></mask><g mask="url(#sqgap1)"><path d="M68 42 L86 42 L71 48 Z" fill="#F2F1EC"/><path d="M67.75 51 L84 61 L63.6 58.6 Z" fill="#F2F1EC"/></g><path d="M4 64 C22 52 42 38 58 38 C68 38 73 46 70 54 C67 61 58 64 46 65 C32 66 16 66 4 64 Z" fill="#F2F1EC"/><circle cx="59" cy="46" r="3.4" fill="#090d13"/><path d="M88.09 46.12 A10 10 0 0 1 88.09 57.88" fill="none" stroke="#ffda65" stroke-width="5" stroke-linecap="round"/><path d="M93.75 42.01 A17 17 0 0 1 93.75 61.99" fill="none" stroke="#ffad42" stroke-width="5" stroke-linecap="round"/></svg>
     <div class="gate-word mono">Squawk School</div>
     <h1 class="gate-h">Learn it. Squawk it.</h1>
     <label class="label" for="gate-code">Access code</label>
-    <div class="gate-row"><input id="gate-code" name="code" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" autofocus required><button class="btn pri" type="submit">Enter</button></div>
+    <div class="gate-row"><input id="gate-code" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" autofocus required><button class="btn pri" type="submit">Enter</button></div>
     <p class="gate-err" role="status" aria-live="polite"></p>
   </form>
 </div>
@@ -91,7 +92,8 @@
     </div>
   </div>
 </header>
-<script src="../../js/activities.js?v=2dba1bc585"></script>
+<aside id="startup" role="status"><span>Loading Landing Challenge…</span><span class="startup-error">This page couldn’t load. Please try again.</span><button type="button" class="btn" onclick="location.reload()">Reload page</button></aside>
+<script src="../../js/activities.js?v=e1feb68ba6"></script>
 <main id="landing-main" tabindex="-1">
   <section class="sim" data-mode="ready" data-picking aria-label="Landing simulator">
     <div id="courses" role="group" aria-labelledby="course-title">

@@ -1,10 +1,10 @@
 // Thunderstorm life cycle, side view (PHAK 12, Fig 12-28): cumulus (updrafts), mature (updrafts and downdrafts, rain or
 // hail, the most violent stage), dissipating (downdrafts). Hold a stage with
 // the controls, or loop through the three stages when motion is enabled.
-import { chips, row, sceneClock } from "./base.js?v=b94f0f3eeb";
-import { pxScene, T, L, P, INK, GRAY } from "./kit.js?v=b94f0f3eeb";
-import { selectedInk as GOLD } from "./wire-palette.js?v=b94f0f3eeb";
-import { s, reduced } from "../core/util.js?v=b94f0f3eeb";
+import { chips, row, sceneClock } from "./base.js?v=e1feb68ba6";
+import { pxScene, T, L, P, INK, GRAY } from "./kit.js?v=e1feb68ba6";
+import { selectedInk as GOLD } from "./wire-palette.js?v=e1feb68ba6";
+import { s, reduced } from "../core/util.js?v=e1feb68ba6";
 const ST = {
   cu: ["Cumulus stage", "Updrafts build the cloud", "Warm, moist, unstable air rises in continuous updrafts and the cloud towers upward. There's little or no rain yet, because the updrafts hold the drops aloft."],
   ma: ["Mature stage", "Rain or hail and downdrafts: the most violent", "Drops grow too heavy to hold up and rain or hail falls, dragging air down with it. Updrafts and downdrafts now sit side by side: severe turbulence, lightning, and a gust front where the downdraft spreads out along the ground. This is the most violent stage."],

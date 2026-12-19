@@ -1,37 +1,37 @@
-import { lessonPlan } from "./study-plan.js?v=b94f0f3eeb";
-import { savedPages } from "../core/study.js?v=b94f0f3eeb";
-import { studyPage } from "./study-page.js?v=b94f0f3eeb";
-import { lessonOutline, icon } from "./study-tools.js?v=b94f0f3eeb";
-import { lessonStep, pinLesson, moveLesson, visitState } from "../core/navigation.js?v=b94f0f3eeb";
-import { taskKeys } from "../core/acs-index.js?v=b94f0f3eeb";
-import { book as checklists } from "../../data/checklists/catalog.js?v=b94f0f3eeb";
-import { ACS_TASKS } from "../../data/acs.js?v=b94f0f3eeb";
-import { debrief, noteField } from "./notebook.js?v=b94f0f3eeb";
-import { PATH } from "../../data/path.js?v=b94f0f3eeb";
-import { studyInfo } from "./studyhelp.js?v=b94f0f3eeb";
-import { lessons as labLessons, phases } from "../core/circuit.js?v=b94f0f3eeb";
-import { h, esc, pct, reviewTime } from "../core/util.js?v=b94f0f3eeb";
-import { S, save, lessonState } from "../core/store.js?v=b94f0f3eeb";
-import { LESSONS } from "../../data/index.js?v=b94f0f3eeb";
-import { practiceHome, stats, onlyReached, followingLesson, lessonDone } from "../core/progress.js?v=b94f0f3eeb";
-import { pagesOf, readingLink, plan, guidedSet, pendingCheck, trackCheck, pickDrill, KC_SET, wrapPool, pageIds, pageBlind, cpState, cpMark, finish } from "../core/flow.js?v=b94f0f3eeb";
-import { get, nextReviewAt } from "../core/srs.js?v=b94f0f3eeb";
-import { rich, autoTerms } from "../core/rich.js?v=b94f0f3eeb";
-import { keepInputs } from "../viz/input-state.js?v=b94f0f3eeb";
-import { mountViz, destroyAll } from "../viz/index.js?v=b94f0f3eeb";
-import { practiceSet, allLabel, session } from "./quiz.js?v=b94f0f3eeb";
-import { mergeSections } from "./merge-sections.js?v=b94f0f3eeb";
-import { PAGE_ORDER } from "../../data/order.js?v=b94f0f3eeb";
-import { progressMenu, readingHtml } from "./progmenu.js?v=b94f0f3eeb";
-import { lessonReading, parseSrc } from "../core/reading.js?v=b94f0f3eeb";
-import { figLinks } from "./figview.js?v=b94f0f3eeb";
-import { accLinks } from "./accidents.js?v=b94f0f3eeb";
+import { lessonPlan } from "./study-plan.js?v=e1feb68ba6";
+import { savedPages } from "../core/study.js?v=e1feb68ba6";
+import { studyPage } from "./study-page.js?v=e1feb68ba6";
+import { lessonOutline, icon } from "./study-tools.js?v=e1feb68ba6";
+import { lessonStep, pinLesson, moveLesson, visitState } from "../core/navigation.js?v=e1feb68ba6";
+import { taskKeys } from "../core/acs-index.js?v=e1feb68ba6";
+import { book as checklists } from "../../data/checklists/catalog.js?v=e1feb68ba6";
+import { ACS_TASKS } from "../../data/acs.js?v=e1feb68ba6";
+import { debrief, noteField } from "./notebook.js?v=e1feb68ba6";
+import { PATH } from "../../data/path.js?v=e1feb68ba6";
+import { studyInfo } from "./studyhelp.js?v=e1feb68ba6";
+import { lessons as labLessons, phases } from "../core/circuit.js?v=e1feb68ba6";
+import { h, esc, pct, reviewTime } from "../core/util.js?v=e1feb68ba6";
+import { S, save, lessonState } from "../core/store.js?v=e1feb68ba6";
+import { LESSONS } from "../../data/index.js?v=e1feb68ba6";
+import { practiceHome, stats, onlyReached, followingLesson, lessonDone } from "../core/progress.js?v=e1feb68ba6";
+import { pagesOf, readingLink, plan, guidedSet, pendingCheck, trackCheck, pickDrill, KC_SET, wrapPool, pageIds, pageBlind, cpState, cpMark, finish } from "../core/flow.js?v=e1feb68ba6";
+import { get, nextReviewAt } from "../core/srs.js?v=e1feb68ba6";
+import { rich, autoTerms } from "../core/rich.js?v=e1feb68ba6";
+import { keepInputs } from "../viz/input-state.js?v=e1feb68ba6";
+import { mountViz, destroyAll } from "../viz/index.js?v=e1feb68ba6";
+import { practiceSet, allLabel, session } from "./quiz.js?v=e1feb68ba6";
+import { mergeSections } from "./merge-sections.js?v=e1feb68ba6";
+import { PAGE_ORDER } from "../../data/order.js?v=e1feb68ba6";
+import { progressMenu, readingHtml } from "./progmenu.js?v=e1feb68ba6";
+import { lessonReading, parseSrc } from "../core/reading.js?v=e1feb68ba6";
+import { figLinks } from "./figview.js?v=e1feb68ba6";
+import { accLinks } from "./accidents.js?v=e1feb68ba6";
 export { mergeSections };
 const KIND = { ground: "Ground lesson", flight: "Flight lesson briefing", module: "Short lesson" };
 // Lesson text is code-split: question banks load up front (the review engine needs them); prose loads when the lesson opens.
 // Supplement sections (data/text/x/<id>.js) slot in after the section named by `at` ("^" = first), else at the end.
 export function loadLesson(id) { const L0 = LESSONS[id]; if (!L0) return Promise.reject(new Error("Lesson not found."));
-  return Promise.all([import(`../../data/text/${id}.js?v=b94f0f3eeb`), L0.textx ? import(`../../data/text/x/${id}.js?v=b94f0f3eeb`) : null])
+  return Promise.all([import(`../../data/text/${id}.js?v=e1feb68ba6`), L0.textx ? import(`../../data/text/x/${id}.js?v=e1feb68ba6`) : null])
     .then(([m, x]) => ({ ...L0, ...m.default, sections: mergeSections(m.default.sections || [], x ? x.default.sections || [] : [], PAGE_ORDER[id]) })); }
 // Keep one instrument or aircraft on screen at a time. A second view
 // only loads if requested, and keeps its state when switching back.
@@ -223,9 +223,9 @@ export function lessonView(host, id, secIdx, exampleIndex = null) {
   const L0 = LESSONS[id]; const p = h("div", { class: "page reader" }); host.append(p);
   if (!L0) { p.innerHTML = `<h2>Lesson not found.</h2>`; return; }
   let api = { destroy() {} }; let dead = false;
-  const prompts = import("../../data/lesson-prompts.js?v=b94f0f3eeb").catch(() => ({PROMPTS:{}}));
-  const activities = import("../../data/activities.js?v=b94f0f3eeb").catch(() => ({}));
-  const answers = import("../../data/lesson-answers.js?v=b94f0f3eeb").catch(() => ({}));
+  const prompts = import("../../data/lesson-prompts.js?v=e1feb68ba6").catch(() => ({PROMPTS:{}}));
+  const activities = import("../../data/activities.js?v=e1feb68ba6").catch(() => ({}));
+  const answers = import("../../data/lesson-answers.js?v=e1feb68ba6").catch(() => ({}));
   Promise.all([loadLesson(id), prompts, activities, answers]).then(([T, { PROMPTS }, guide, { ANSWERS = {} }]) => {
     if (!dead) api = build(p, T, id, secIdx, exampleIndex, PROMPTS, guide, ANSWERS);
   })

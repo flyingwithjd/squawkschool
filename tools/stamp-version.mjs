@@ -41,7 +41,7 @@ let html = strip(fs.readFileSync(HTML, "utf8"));
 html = html.replace(/href="css\/(app|learn|flight-lab)\.css"/g, `href="css/$1.css${Q}"`).replace(/src="js\/app\.js"/, `src="js/app.js${Q}"`)
   .replace(/("three":\s*"[^"]+?\.js)"/, `$1${Q}"`).replace(/<meta name="build" content="[^"]*">\n?/, "")
   .replace(/(<meta name="theme-color"[^>]*>\n)/, `$1<meta name="build" content="${V}">\n`);
-const stampMenu = t => t.replace(/((?:src|href)="(?:\.\.\/)?(?:js\/activities\.js|css\/activities\.css))"/g, `$1${Q}"`);
+const stampMenu = t => t.replace(/((?:src|href)="(?:\.\.\/)?(?:js\/(?:activities|gate)\.js|css\/activities\.css))"/g, `$1${Q}"`);
 put(HTML, stampMenu(html));
 if (fs.existsSync(RHTML)) {
   let rhtml = strip(fs.readFileSync(RHTML, "utf8"));

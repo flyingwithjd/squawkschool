@@ -1,16 +1,16 @@
-import {assignControllers,towerStations} from "./controller-voices.js?v=85519fe9a0";
-import {liveFlight} from "./live-flight.js?v=85519fe9a0";
-import {responseClock,missionFacts,landingPlan} from "./checkride.js?v=85519fe9a0";
-import {pilotSpeech} from "./pilot-speech.js?v=85519fe9a0";
-import {beforeCall,callNavigation,exchangeStart,leadsToReply as pairedListen} from "./call-navigation.js?v=85519fe9a0";
-import {controllerCalls} from "../data/controller-calls.js?v=85519fe9a0";
+import {assignControllers,towerStations} from "./controller-voices.js?v=e1feb68ba6";
+import {liveFlight} from "./live-flight.js?v=e1feb68ba6";
+import {responseClock,missionFacts,landingPlan} from "./checkride.js?v=e1feb68ba6";
+import {pilotSpeech} from "./pilot-speech.js?v=e1feb68ba6";
+import {beforeCall,callNavigation,exchangeStart,leadsToReply as pairedListen} from "./call-navigation.js?v=e1feb68ba6";
+import {controllerCalls} from "../data/controller-calls.js?v=e1feb68ba6";
 
-import {course,stageOf,nextFlight,practiceCases as situations,randomPractice,flightLink,resumedTraffic} from "../data/school.js?v=85519fe9a0";
-import {spokenExample,spokenPilotCall,altitudeWords,reviewExample} from "./phraseology.js?v=85519fe9a0";
-import {runwayPlan} from "../data/runways.js?v=85519fe9a0";
-import {localClips,readingDifference} from "./voice.js?v=85519fe9a0";
-import {welcome,library,bindTraining,stageBrowser} from "./training.js?v=85519fe9a0";
-import {createMapScene} from "./map-scene.js?v=85519fe9a0";
+import {course,stageOf,nextFlight,practiceCases as situations,randomPractice,flightLink,resumedTraffic} from "../data/school.js?v=e1feb68ba6";
+import {spokenExample,spokenPilotCall,altitudeWords,reviewExample} from "./phraseology.js?v=e1feb68ba6";
+import {runwayPlan} from "../data/runways.js?v=e1feb68ba6";
+import {localClips,readingDifference} from "./voice.js?v=e1feb68ba6";
+import {welcome,library,bindTraining,stageBrowser} from "./training.js?v=e1feb68ba6";
+import {createMapScene} from "./map-scene.js?v=e1feb68ba6";
 // Squawk School Radio Trainer — v3 Full-Screen Glass Cockpit Controller.
 // Hub: Callsign setup, natural multi-voice selector, Random Flight Generator, smooth in-place filtering,
 //      and research-backed Real-World Slang Decoder.
@@ -18,18 +18,18 @@ import {createMapScene} from "./map-scene.js?v=85519fe9a0";
 //      moving map (with magenta Direct-To line + Class D ring), floating ATC subtitle, and an ALWAYS-VISIBLE
 //      bottom thumb dock (Hold-to-Talk PTT, Type bar, Retry Call & Continue).
 
-import { whenUnlocked } from "../../js/gate.js?v=85519fe9a0";
-import { esc } from "../../js/core/util.js?v=85519fe9a0";
-import { AIRPORTS, createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=85519fe9a0";
-import { journey,secondLeg, pickAmbientChatter,buildAwosBroadcast } from "../data/missions.js?v=85519fe9a0";
-import {towerAtis} from "../data/regional.js?v=85519fe9a0";
-import { AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail, validTail } from "./callsign.js?v=85519fe9a0";
-import {pilotVoices,validPilotVoice} from "./voice-pack.js?v=85519fe9a0";
-import { createRadioAudio } from "./audio.js?v=85519fe9a0";
-import { interpretTransmission,evaluateTransmission,transcriptEdits } from "./evaluator.js?v=85519fe9a0";
-import { createAirportScene } from "./scene3d.js?v=85519fe9a0";
-import { createAirportDiagram } from "./diagram.js?v=85519fe9a0";
-import { termify, initTermPopovers } from "./terms.js?v=85519fe9a0";
+import { whenUnlocked } from "../../js/gate.js?v=e1feb68ba6";
+import { esc } from "../../js/core/util.js?v=e1feb68ba6";
+import { AIRPORTS, createAirport, FEET_PER_UNIT, randomWeather } from "../data/airports.js?v=e1feb68ba6";
+import { journey,secondLeg, pickAmbientChatter,buildAwosBroadcast } from "../data/missions.js?v=e1feb68ba6";
+import {towerAtis} from "../data/regional.js?v=e1feb68ba6";
+import { AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail, validTail } from "./callsign.js?v=e1feb68ba6";
+import {pilotVoices,validPilotVoice} from "./voice-pack.js?v=e1feb68ba6";
+import { createRadioAudio } from "./audio.js?v=e1feb68ba6";
+import { interpretTransmission,evaluateTransmission,transcriptEdits } from "./evaluator.js?v=e1feb68ba6";
+import { createAirportScene } from "./scene3d.js?v=e1feb68ba6";
+import { createAirportDiagram } from "./diagram.js?v=e1feb68ba6";
+import { termify, initTermPopovers } from "./terms.js?v=e1feb68ba6";
 
 // Same review threshold as in the P6/P7 comparison. Confidence decides whether to
 // verify the transcript, never how many points a transmission earns.
@@ -274,7 +274,7 @@ function renderHub() {
   }
   const preview=main.querySelector(".rd-airframe");
   const aircraftSelect=main.querySelector("#rd-aircraft");
-  const stage=import("../../js/views/hero172.js?v=85519fe9a0").then(m=>{
+  const stage=import("../../js/views/hero172.js?v=e1feb68ba6").then(m=>{
     if(preview.isConnected)return m.mountHero172(preview,true,store.model);
   });
   const scope=main.querySelector("#random-scope");
