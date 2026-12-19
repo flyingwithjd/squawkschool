@@ -107,6 +107,55 @@ for(const side of [-1,1]){
   assert.equal(keys.step(),-.04)
 }
 
+// Shift captures the current position, even between beats. Fine taps
+// cross neutral without drift, preserve sign and stop at either limit.
+for(const side of [-1,1]){
+  const keys=L.keyboardRudder()
+  keys.press(side,0)
+  keys.hold(side*.27)
+  keys.release()
+  for(let i=0;i<240;i++)assert.equal(keys.step(),side*.27)
+  for(let i=1;i<=14;i++){
+    keys.press(-side,i*100)
+    keys.release()
+    assert.equal(keys.step(),side*(27-2*i)/100)
+  }
+  for(const direction of [-side,side]){
+    for(let i=0;i<110;i++){
+      keys.press(direction,i*100)
+      keys.release()
+    }
+    assert.equal(keys.step(),direction)
+  }
+  assert.equal(keys.holding,true)
+  keys.center()
+  assert.equal(keys.holding,false)
+  for(let i=0;i<125;i++)keys.step()
+  keys.press(side,12000)
+  for(let i=0;i<30;i++)keys.step()
+  assert.equal(keys.step(),side*.04,'Next press starts fresh')
+}
+
+// A thumb may lift while a pedal is still moving. Release from the
+// measured travel, with the same easing as releasing a keyboard hold.
+for(const start of [-1,-.64,.27,1]){
+  const touch=L.keyboardRudder(),keys=L.keyboardRudder()
+  keys.hold(Math.sign(start))
+  keys.center(start)
+  touch.center(start)
+  let prior=Math.abs(start)
+  for(let i=0;i<120;i++){
+    const value=touch.step()
+    assert.equal(value,keys.step())
+    const next=Math.abs(value)
+    assert.ok(value*start>=0 && next<=prior && prior-next<.021,'No overshoot or snap')
+    if(i===5)assert.ok(next>=.95*Math.abs(start),'Begins gently')
+    if(i===30)assert.ok(next>0 && next<Math.abs(start))
+    prior=next
+  }
+  assert.equal(prior,0)
+}
+
 // Ignore pedal commands outside the trial and in assisted High Mesa runs.
 for(const course of Object.keys(L.airports)){
   const reference=start(course,false),test=start(course,course!=='medium')

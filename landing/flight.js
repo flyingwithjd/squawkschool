@@ -2161,14 +2161,24 @@
       }
     }
   }
-  // Convert keyboard rhythm to an analog pedal before recording. Measure
-  // real presses, not the OS repeat rate or the number of rendered frames.
+  // Produce analog pedal commands before recording. Keyboard rhythm uses
+  // distinct presses. Touch and keyboard share the same return to neutral.
   function keyboardRudder() {
     const nudge=.04, fullRate=6
     let side=0,down=false,last=0,period=0,age=0,value=0
-    let level=0,grace=0
+    let level=0,grace=0,holding=false
     return {
+      get holding(){return holding},
+      hold(position){
+        holding=true
+        value=Math.round(position*100)/100
+      },
       press(direction,time){
+        if(holding){
+          // Whole percentage points keep repeated adjustments reversible.
+          value=clamp(Math.round(value*100)+2*direction,-100,100)/100
+          return
+        }
         if(down && direction===side)return
         const gap=(time-last)/1000
         if(side!==direction || gap<=0 || gap>.65){
@@ -2190,8 +2200,11 @@
         grace=period ? Math.min(.65,1.15*period+.015) : .14
       },
       release(){down=false},
-      center(){
-        // Overlapping directions cancel the beat without snapping the pedals.
+      center(position=value){
+        // Start at the actual pedal travel, even if a thumb or held
+        // command moved faster than the simulated linkage could follow.
+        value=position
+        holding=false
         down=false
         side=Math.sign(value)
         level=Math.abs(value)
@@ -2199,6 +2212,7 @@
         last=-Infinity
       },
       step(){
+        if(holding)return value
         if(!down && !value && age>=grace)return 0
         age+=dt
         // Ease out of a missed beat. Holding sustains only the small

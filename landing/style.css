@@ -650,10 +650,10 @@ body[data-picking] main {
 .course-card[data-field=impossible] {--level:#ffab96}
 .course-image,.course-card::after {position:absolute;inset:0;border-radius:inherit}
 .course-image {background:center 41%/cover;transition:filter .16s}
-[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=fc68c7ee54);background-position:47% 18%}
-[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=fc68c7ee54);background-position:51% 20%}
-[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=fc68c7ee54)}
-[data-field=impossible] .course-image {background-image:url(courses/notch.webp?v=fc68c7ee54)}
+[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=6e41025d04);background-position:47% 18%}
+[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=6e41025d04);background-position:51% 20%}
+[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=6e41025d04)}
+[data-field=impossible] .course-image {background-image:url(courses/notch.webp?v=6e41025d04)}
 /* Keep the runway and its surroundings above the caption on tall cards. */
 @container (aspect-ratio < 6/5) {
   .course-image {
@@ -744,11 +744,18 @@ body[data-picking] main {
 .pedal-tread {stroke:var(--wire);stroke-width:1.7}
 .pedal-keys {position:absolute;inset:0 -25px;display:flex;align-items:center;justify-content:space-between}
 .pedal-keys kbd {border:1px solid #455870;border-radius:4px;padding:3px 5px;font:500 12px/1 var(--mono)}
+.pedals text {font:600 11px var(--mono);text-anchor:middle;fill:currentColor}
+.pedal-hint rect {fill:#101823;stroke:#455870}
+.pedal-lock {display:none;color:var(--gold)}
+.pedal-lock rect {fill:#302413;stroke:var(--amber)}
+#rudder[data-hold] .pedal-lock {display:inline}
+#rudder[data-hold] .pedal-hint {display:none}
 @media(hover:hover){#rudder:hover .pedals {--wire:var(--ink);--fine:#7089a1}}
 #rudder[data-side=left] #pedal-left,#rudder[data-side=right] #pedal-right {--wire:var(--gold);--fine:#987337;--pedal-face:#322718}
 .pedals .face {fill:var(--pedal-face,#111c2a)}
 #rudder[data-side=left] kbd:first-child,#rudder[data-side=right] kbd:last-child {color:var(--gold);border-color:var(--amber)}
 @media(pointer:coarse),(max-width:760px),(max-height:570px) {
+  .pedal-hint {display:none}
   .pedal-keys kbd {border:0;border-radius:0;padding:0;font-size:0;width:7px;height:7px;
     border-left:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg)}
   .pedal-keys kbd:last-child {transform:rotate(225deg)}

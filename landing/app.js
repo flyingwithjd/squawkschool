@@ -1,4 +1,4 @@
-import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=fc68c7ee54'
+import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=6e41025d04'
 
 whenUnlocked(() => {
   const $ = id => document.getElementById(id)
@@ -63,10 +63,10 @@ whenUnlocked(() => {
   let f, mode = 'ready', dialog = '', previousFocus, lastCue
   let history = [], best = null, previousTime, carry = 0, frame, drag
   let tape, shared
-  const recording=()=>import('./recording.js?v=fc68c7ee54')
+  const recording=()=>import('./recording.js?v=6e41025d04')
   let book
   async function records(){
-    const {createRecords}=await import('./records.js?v=fc68c7ee54')
+    const {createRecords}=await import('./records.js?v=6e41025d04')
     return book??=createRecords(recordsUrl,fields,storage,watchReplay,()=>disposeReplay?.pause())
   }
   let sound, assisted = false
@@ -260,7 +260,7 @@ whenUnlocked(() => {
   const stick = { pull:0, turn:0, rudder:0 }
   const rudder=$('rudder')
   const leftPedal=$('pedal-left'),rightPedal=$('pedal-right'),pedalArms=$('pedal-arms')
-  let pedalDrag,keyRudder
+  let pedalDrag,pedalInput
   const pedalKeys=new Set()
   function showPedals(value){
     // Project the two footplates from the pilot's seat. The far pedal
@@ -273,7 +273,10 @@ whenUnlocked(() => {
     const side=value<0?'left':value>0?'right':''
     if(rudder.dataset.side!==side)rudder.dataset.side=side
     rudder.setAttribute('aria-valuenow',value)
-    rudder.setAttribute('aria-valuetext',value?Math.abs(value)+'% '+side:'Centered')
+    const held=!!pedalInput?.holding
+    rudder.toggleAttribute('data-hold',held)
+    if(held)$('hold-pressure').textContent=Math.abs(value)+'%'+(value?' '+side[0].toUpperCase():'')
+    rudder.setAttribute('aria-valuetext',(held?'Held · ':'')+(value?Math.abs(value)+'% '+side:'Centered'))
   }
   const active = () => ['fly','demo'].includes(mode) && !dialog
   const tapeScale=6.9, bearings=[]
@@ -313,7 +316,7 @@ whenUnlocked(() => {
     const {pull,turn}=f
     if(f.manualRudder){
       const value=Math.round(f.rudder*100)
-      rudder.classList.toggle('active',!!pedalDrag || !!(keyRudder && value))
+      rudder.classList.toggle('active',!!pedalDrag || !!(pedalInput && value))
       if(rudder.getAttribute('aria-valuenow')!==String(value))showPedals(value)
     }
     $('deflection').style.top=(50+50*pull)+'%'
@@ -388,7 +391,7 @@ whenUnlocked(() => {
       const e=f.env
       const brief=e.cliff?'The needles lead to the faded stripe. Land just left of it.':
         e.cloud?'Follow the gold cross through cloud. Look for green lights beyond the creek.':
-        e.mesa?'Slide the pedals or tap A / D. Faster taps give more rudder.':
+        e.mesa?(matchMedia('(pointer:coarse)').matches?'Slide the pedals to steer. Lift your thumb to ease back to center.':'Tap A / D for rudder. Hold left Shift to keep and fine-tune it.'):
         'Grab the yoke to start. Follow the lights across the lake.'
       cue(e.name,dimensions(e)+' · '+conditions(e),brief)
     } else if(f.reason) {
@@ -564,15 +567,21 @@ whenUnlocked(() => {
   function updatePedalKeys(time){
     const left=pedalKeys.has('KeyA') || pedalKeys.has('ArrowLeft')
     const right=pedalKeys.has('KeyD') || pedalKeys.has('ArrowRight')
-    if(left && right)keyRudder?.center()
+    if(left && right)pedalInput?.center(f.rudder)
     else if(left || right){
-      keyRudder??=Landing.keyboardRudder()
-      keyRudder.press(left?-1:1,time)
-    }else keyRudder?.release()
+      pedalInput??=Landing.keyboardRudder()
+      pedalInput.press(left?-1:1,time)
+    }else pedalInput?.release()
+  }
+  function holdPedals(){
+    pedalInput??=Landing.keyboardRudder()
+    pedalInput.hold(f.rudder)
+    showPedals(Math.round(f.rudder*100))
   }
   function clearPedalKeys(){
     pedalKeys.clear()
-    keyRudder=null
+    pedalInput=null
+    if(rudder.hasAttribute('data-hold'))showPedals(Number(rudder.getAttribute('aria-valuenow')))
   }
   function releasePedals(){
     const pointer=pedalDrag?.id
@@ -596,7 +605,7 @@ whenUnlocked(() => {
     previousTime=time
     const {dt}=Landing
     while(carry>=dt && !f.ended) {
-      if(f.manualRudder)stick.rudder=pedalDrag?.value??keyRudder?.step()??0
+      if(f.manualRudder)stick.rudder=pedalDrag?.value??pedalInput?.step()??0
       tape.step(f,mode==='demo'?null:stick)
       LandingReplay.record(history,f)
       carry-=dt
@@ -634,6 +643,7 @@ whenUnlocked(() => {
       }
       clearInput()
     } else {
+      if(kind==='fly' && pedalKeys.has('ShiftLeft'))holdPedals()
       document.activeElement.blur()
       frame=requestAnimationFrame(run)
     }
@@ -708,7 +718,8 @@ whenUnlocked(() => {
     const {aim}=picking?LandingFields.easy:f.env
     sheet('help','Cessna 172S','How to fly',
       '<p><strong>1 &nbsp; Fly the yoke.</strong> Choose a course to see the cockpit. Grab the yoke or press Start to fly immediately. Pull down to raise the nose, push up to lower it, and move sideways to bank. Release to center the yoke. Bank the other way to level out. The arrow shows wind drift at the airplane. The windsock at Valley, High Mesa and Pine Hollow shows the wind at the runway. With sound on, listen for a rush of air as a gust hits.</p>'+
-      (picking || course==='medium'?'<p><strong>Manual rudder · High Mesa.</strong> Tap A or D for a small nudge. Holding a key keeps that light pressure. Tap steadily to maintain pressure, faster to increase it and slower to ease off. Three taps per second give about a quarter of the travel. Six give full rudder. Stop tapping and the pedals ease back to center. On touchscreens, slide your left thumb across the pedals while flying the yoke with your right. Use small inputs to line up the nose in the flare and steer during rollout.</p>':'')+
+      (picking || course==='medium'?'<p><strong>Manual rudder · High Mesa.</strong> Tap A or D for a nudge. Holding a key keeps that light pressure. Tap faster for more rudder. Three taps per second give about a quarter of the travel. Six give full rudder.</p>'+
+        '<p><strong>Fine control.</strong> Hold left Shift to keep the current pedal position. A gold lock shows the pressure and direction. Each tap of A or D moves the pedals two percentage points left or right. On touchscreens, slide your left thumb across the pedals while flying the yoke with your right. Release Shift or lift your thumb to ease back to center.</p>':'')+
       '<p><strong>2 &nbsp; Track the centerline.</strong> Watch the runway edges for sideways drift. At Pine Hollow, line up between the wheel tracks in the grass. Make small corrections and keep just enough bank into the wind to cancel drift.</p>'+
       '<p><strong>ILS-style guidance.</strong> Fly toward the gold cross in the upper left. The vertical needle tracks the runway centerline, including the original faded stripe at The Notch. The horizontal needle tracks the glide path. If the cross is low and left, you’re high and right. Aim for the center of the white ring. The needles respond more gently farther out. The gauge fades as you clear the fog or clouds, or just before the threshold on clear days.</p>'+
       '<p><strong>Valley.</strong> Follow the white approach lights across the lake to the green threshold lights. The runway is long and wide, so take your time with the flare.</p>'+
@@ -893,10 +904,19 @@ whenUnlocked(() => {
     pedalDrag.value=Landing.yoke(e.clientX-pedalDrag.x,0,pedalDrag.travel).turn
   })
   for(const event of ['pointerup','pointercancel','lostpointercapture'])rudder.addEventListener(event,e=>{
-    if(pedalDrag?.id===e.pointerId)releasePedals()
+    if(pedalDrag?.id!==e.pointerId)return
+    releasePedals()
+    pedalInput=Landing.keyboardRudder()
+    pedalInput.center(f.rudder)
   })
   window.addEventListener('keyup',e=>{
-    if(pedalKeys.delete(e.code))updatePedalKeys(e.timeStamp)
+    if(!pedalKeys.delete(e.code))return
+    if(e.code==='ShiftLeft'){
+      if(pedalInput?.holding){
+        pedalInput.center(f.rudder)
+        showPedals(Math.round(f.rudder*100))
+      }
+    }else updatePedalKeys(e.timeStamp)
   })
   window.addEventListener('keydown',e=>{
     if(book?.active)return
@@ -920,9 +940,18 @@ whenUnlocked(() => {
     if(e.code==='Space'&&e.target.tagName==='BUTTON')return
     if(picking)return
     if(!e.repeat) {
+      if(e.code==='ShiftLeft' && f?.manualRudder && !pedalDrag){
+        // Shift alone must not start a flight or take over a demo.
+        pedalKeys.clear()
+        pedalKeys.add(e.code)
+        if(mode==='fly')holdPedals()
+        return
+      }
       if((e.code==='KeyA'||e.code==='KeyD'||e.code==='ArrowLeft'||e.code==='ArrowRight') && flyWithPedals()){
         e.preventDefault()
-        if(!pedalDrag){
+        if(pedalInput?.holding){
+          pedalInput.press(e.code==='KeyA'||e.code==='ArrowLeft'?-1:1,e.timeStamp)
+        }else if(!pedalDrag){
           pedalKeys.add(e.code)
           updatePedalKeys(e.timeStamp)
         }
