@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#090e14">
-<meta name="build" content="2a396fffd9">
+<meta name="build" content="2af1b618a1">
   <title>Landing Challenge · Cessna 172S</title>
   <script>window.sqsGateTimer=setTimeout(()=>document.documentElement.classList.add("boot-slow"),6000)</script>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <style>html.locked body>:not(#gate):not(#startup),html:not(.locked) #gate:not(.approved){display:none!important}</style>
-  <script type="module" src="../js/gate.js?v=2a396fffd9" onerror="document.documentElement.classList.add('boot-error')"></script>
-  <script defer src="fields.js?v=2a396fffd9"></script>
-  <script defer src="audio.js?v=2a396fffd9"></script>
-  <script type="module" id="landing-app" data-records="https://squawk-landing-records.squawkschool.workers.dev/records" src="app.js?v=2a396fffd9"></script>
+  <script type="module" src="../js/gate.js?v=2af1b618a1" onerror="document.documentElement.classList.add('boot-error')"></script>
+  <script defer src="fields.js?v=2af1b618a1"></script>
+  <script defer src="audio.js?v=2af1b618a1"></script>
+  <script type="module" id="landing-app" data-records="https://squawk-landing-records.squawkschool.workers.dev/records" src="app.js?v=2af1b618a1"></script>
   <script>
     // Saved course links can fetch the flight scripts alongside the page.
     // At the picker, wait for an actual selection before downloading them.
@@ -44,9 +44,9 @@
       return {files,src,preload}
     })()
   </script>
-  <link rel="stylesheet" href="../css/app.css?v=2a396fffd9">
-  <link rel="stylesheet" href="../css/activities.css?v=2a396fffd9">
-  <link rel="stylesheet" href="style.css?v=2a396fffd9">
+  <link rel="stylesheet" href="../css/app.css?v=2af1b618a1">
+  <link rel="stylesheet" href="../css/activities.css?v=2af1b618a1">
+  <link rel="stylesheet" href="style.css?v=2af1b618a1">
 </head>
 <body data-picking>
 <div id="gate" class="gate" hidden>
@@ -108,7 +108,7 @@
   </div>
 </header>
 <aside id="startup" role="status" hidden><span class="startup-error">This page couldn’t open.</span><span class="startup-slow">Still waiting for a connection.</span><button type="button" class="btn" onclick="location.reload()">Reload page</button></aside>
-<script async src="../js/activities.js?v=2a396fffd9"></script>
+<script async src="../js/activities.js?v=2af1b618a1"></script>
 <main id="landing-main" tabindex="-1">
   <section class="sim" data-mode="ready" data-picking aria-label="Landing simulator">
     <div id="courses" hidden role="group" aria-labelledby="course-title">
@@ -143,7 +143,10 @@
           </svg>
         </div>
         <span id="power" hidden></span>
-        <div class="heading"><div id="tape"></div><b id="heading">270°</b></div>
+        <div class="heading">
+          <div id="tape"><i id="ground-track" aria-hidden="true" hidden></i></div>
+          <b id="heading">270°</b>
+        </div>
         <svg id="bank" viewBox="-55 -20 110 40" aria-hidden="true">
           <path d="M-51 0h12 M39 0h12" stroke="#f2f1ec"/>
           <g id="bankWings" stroke="currentColor" stroke-width="2.4">
@@ -156,10 +159,41 @@
       <div id="callout" hidden></div>
     </div>
     <div class="panel" hidden>
-      <div id="rudder" hidden role="slider" tabindex="0" aria-label="Rudder. Slide left or right to steer. Release to center." aria-keyshortcuts="A D ArrowLeft ArrowRight" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+      <div id="rudder" hidden role="slider" tabindex="0" aria-label="Rudder pedals. Slide left or right to steer. Release to center." aria-keyshortcuts="A D ArrowLeft ArrowRight" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Centered">
         <div class="pedals" aria-hidden="true">
-          <span class="pedal-label">Rudder</span>
-          <div class="pedal-line"><i id="pedal-mark"></i></div>
+          <svg viewBox="-108 -82 216 164" fill="none" stroke-linejoin="round" stroke-linecap="round">
+            <defs>
+              <!-- Pilot's view of the right pedal. Mirror the casting for the left foot. -->
+              <g id="pedal-casting">
+                <path class="rear" d="M-39-48-34-55H24L30-51 39 29 34 34H-32L-38 27Z"/>
+                <path class="face" d="M-33-44-28-51H28L34-45 39 29 34 35H-29L-34 30Z"/>
+                <path class="seams" d="M-39-48-33-44M-34-55-28-51M-38 27-34 30M-29-47H29L32-19H-29ZM-28-19-29 8H33L32-19"/>
+                <!-- Recessed webs and raised treads, with a lip along the lower bar. -->
+                <path class="pedal-inset" d="M-23-14H-5L-4 4H-23ZM6-14H25L27 4H7Z"/>
+                <path class="seams" d="M-23 1H-8L-9-14M-8 1-4 4M7 1H23L21-14M23 1 27 4"/>
+                <path class="pedal-tread" d="M-24-41H25M-24-36H26M-24-31H26M-24-26H27"/>
+                <path class="rear" d="M-34 8H35L40 13 42 31 37 36H-30L-36 31-38 13Z"/>
+                <path class="face" d="M-29 13H38L42 17V32L38 36H-29L-33 32V17Z"/>
+                <path class="seams" d="M-38 13-33 17M-34 8-29 13M35 8 38 13M-36 31-33 32M-28 16H37L39 19V30L36 33H-27L-30 30V19Z"/>
+                <path class="pedal-tread" d="M-24 21H33M-24 25H33M-24 29H33"/>
+                <circle class="pedal-pin" cx="1" cy="-5" r="2.5"/>
+              </g>
+              <g id="pedal-bearing">
+                <path d="M-15 9V4L-9-8H9L15 4V9ZM-15 4H15" fill="#142131"/>
+                <circle r="8" fill="#0b131f"/><path d="M-4 0 -2-3.5H2L4 0 2 3.5H-2Z" fill="#34485e" stroke="#849ab4"/>
+              </g>
+              <path id="pedal-arms" d="M-55 67V24M55 67V24" stroke-linecap="butt"/>
+            </defs>
+            <g stroke="#536a84">
+              <path d="M-81 62H81V72H-81ZM-73 65H73M-78 62V72M78 62V72M-22 62V72M22 62V72" fill="#111c2a"/>
+              <use href="#pedal-arms" stroke-width="14"/>
+              <use href="#pedal-arms" stroke="#152334" stroke-width="10"/>
+              <use href="#pedal-bearing" x="-55" y="67"/>
+              <use href="#pedal-bearing" x="55" y="67"/>
+            </g>
+            <g id="pedal-left" transform="translate(-55 0) scale(-1 1)"><use href="#pedal-casting"/></g>
+            <g id="pedal-right" transform="translate(55 0)"><use href="#pedal-casting"/></g>
+          </svg>
           <span class="pedal-keys"><kbd>A</kbd><kbd>D</kbd></span>
         </div>
       </div>

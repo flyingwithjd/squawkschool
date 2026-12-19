@@ -23,10 +23,12 @@ const unzigzag=n=>n&1?-(n+1)/2:n/2
 export async function encode(f,tape,kind){
   const course=courses.indexOf(f.env.difficulty)
   check(f.ended && course>=0 && tape.steps>0 && tape.steps<=maxTicks)
-  // The original header used bit 0 for a storm strike. Bit 1 opts into
-  // High Mesa's third control axis. All other recordings stay byte-identical.
+  // Bit 0 is a storm strike. High Mesa uses bit 1 for the pedal axis and
+  // bit 2 for slip physics, even on flights that never move the pedals.
+  check(!f.directStrike || f.env.difficulty==='hard')
   check(!f.manualRudder || f.env.difficulty==='medium')
-  const flags=(f.directStrike?1:0)|(f.manualRudder?2:0)
+  check(!f.slipModel || f.manualRudder)
+  const flags=(f.directStrike?1:0)|(f.manualRudder?2:0)|(f.slipModel?4:0)
   const data=[83,81,version,course,kind==='demo'?1:kind==='assisted'?2:0,flags]
   function integer(n){
     while(n>=128){data.push(128|(n&127));n>>>=7}
@@ -126,10 +128,11 @@ export async function decode(bytes){
     }
   }
   const course=courses[bytes[3]],kind=['manual','demo','assisted'][bytes[4]],flags=bytes[5]
-  const strike=flags&1,manualRudder=!!(flags&2)
+  const strike=flags&1,manualRudder=!!(flags&2),slipModel=!!(flags&4)
   const seed=integer(),steps=integer(),demoSteps=integer()
-  check(course && kind && flags<=2 && (course==='hard'||(!seed&&!strike)))
+  check(course && kind && flags<=7 && (course==='hard'||(!seed&&!strike)))
   check(!manualRudder || course==='medium')
+  check(!slipModel || manualRudder)
   check(steps>0 && steps<=maxTicks && demoSteps<=steps)
   check(kind==='demo'?demoSteps===steps:kind==='assisted'||demoSteps===0)
   const s=unzigzag(integer())/10,x=unzigzag(integer())/10,reason=integer()
@@ -150,13 +153,13 @@ export async function decode(bytes){
     check(Math.abs(pull)<=32767 && Math.abs(turn)<=32767)
     changes.push({tick,pull:pull/32767,turn:turn/32767,rudder:rudder/32767})
   }
-  return {course,kind,seed,strike,manualRudder,steps,demoSteps,s,x,reason,changes}
+  return {course,kind,seed,strike,manualRudder,slipModel,steps,demoSteps,s,x,reason,changes}
 }
 
 export function reconstruct(recording,sim,replay){
   const {course,kind,seed,strike,steps,demoSteps,s,x,reason,changes}=recording
-  const f=sim.initial('final',sim.practice(course,seed))
-  if(recording.manualRudder)f.manualRudder=true
+  const f=sim.initial('final',sim.practice(course,seed),recording.slipModel)
+  if(recording.manualRudder && !recording.slipModel)f.manualRudder=true
   if(strike)f.directStrike=sim.directStrike(f.env.storm,0)
   const history=[]
   replay?.record(history,f)

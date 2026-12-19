@@ -100,7 +100,14 @@ body:not([data-picking]) .brand-m {width:39px;height:auto;margin:0}
 #tape span {position:absolute;top:5px;transform:translateX(-50%)}
 #tape span::after {content:'';border-left:1px solid #fff9;position:absolute;left:50%;top:20px;height:6px}
 #tape span.major::after {height:11px}
+/* High Mesa. The runway stays on 270° while the diamond follows the
+   aircraft's path over the ground. Both pass under the fixed nose index. */
+[data-pedals] #tape::after,#ground-track {position:absolute;left:50%;bottom:1px;z-index:1}
+[data-pedals] #tape::after {content:"";box-sizing:border-box;width:16px;height:10px;margin-left:-8px;border-inline:2px solid var(--gold);filter:drop-shadow(0 1px 1px #07101a)}
+[data-pedals] #tape .covered {color:transparent;text-shadow:none}
+#ground-track {width:8px;height:8px;bottom:2px;margin-left:-4px;background:#7de7ff;border:1px solid #062030;box-shadow:0 0 2px #07101a}
 .heading b {position:absolute;top:0;left:50%;transform:translateX(-50%);font:500 15px var(--mono);background:#0b1421eb;color:var(--gold);clip-path:polygon(0 0,100% 0,100% 78%,60% 78%,50% 95%,40% 78%,0 78%);padding:5px 10px 13px;border-radius:5px}
+[data-pedals] .heading b {padding-bottom:9px}
 #callout {position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:15px;color:var(--gold);background:#090f18e3;white-space:nowrap}
 /* The entire yoke stays within thumb reach. Keep the data on either side
    flat and quiet, with the same gauge order at every width. */
@@ -200,6 +207,7 @@ h2 {font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.036em;margin
   .hud>span {font-size:11px;padding:6px 8px;gap:6px}
   .hud svg {width:15px;height:16px}
   .heading {width:31vw;height:36px}
+  [data-pedals] .heading {height:42px;width:min(232px,100vw - 206px)}
   #tape span {color:transparent;text-shadow:none}
   .heading b {font-size:13px}
   #tape span {font-size:11px}
@@ -250,6 +258,7 @@ h2 {font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.036em;margin
   .hud>span {padding:4px 8px;font-size:11px}
   .heading {transform:translate(-50%,-50%) scale(.77)}
   #callout {font-size:11px;padding:4px 8px;top:36px}
+  [data-pedals] #callout {top:41px}
 }
 @media(max-width:410px) and (orientation:portrait) {
   .guidance span {font-size:13px}
@@ -641,10 +650,10 @@ body[data-picking] main {
 .course-card[data-field=impossible] {--level:#ffab96}
 .course-image,.course-card::after {position:absolute;inset:0;border-radius:inherit}
 .course-image {background:center 41%/cover;transition:filter .16s}
-[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=2a396fffd9);background-position:47% 18%}
-[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=2a396fffd9);background-position:51% 20%}
-[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=2a396fffd9)}
-[data-field=impossible] .course-image {background-image:url(courses/notch.webp?v=2a396fffd9)}
+[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=2af1b618a1);background-position:47% 18%}
+[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=2af1b618a1);background-position:51% 20%}
+[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=2af1b618a1)}
+[data-field=impossible] .course-image {background-image:url(courses/notch.webp?v=2af1b618a1)}
 /* Keep the runway and its surroundings above the caption on tall cards. */
 @container (aspect-ratio < 6/5) {
   .course-image {
@@ -727,33 +736,23 @@ body[data-picking] main {
 }
 #rudder:focus-visible {outline:2px solid var(--gold)}
 .pedals {
-  position:relative;width:min(82%,260px);height:clamp(64px,67%,118px);
-  background:#0b121c;border:1px solid #354459;border-radius:14px;pointer-events:none;
-  font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--sub)
+  --wire:#93a7c0;--fine:#50657f;position:relative;width:min(76%,calc(var(--panel-height)*1.22));height:100%;
+  pointer-events:none;color:var(--sub)
 }
-.pedal-label {position:absolute;left:0;right:0;text-align:center;top:18%}
-.pedal-line {
-  position:absolute;left:13%;right:13%;top:62%;height:2px;background:#596e88;
-  display:flex;align-items:center
-}
-.pedal-line::before {
-  content:"";width:100%;height:10px;border-right:1px solid #8295ae;
-  background:repeating-linear-gradient(90deg,#8295ae 0 1px,transparent 1px 12.5%)
-}
-.pedal-line::after {content:"";position:absolute;left:50%;height:20px;width:1px;background:#bacadd}
-#pedal-mark {
-  position:absolute;z-index:1;left:50%;width:15px;height:15px;border-radius:50%;
-  transform:translateX(-50%);background:var(--gold);box-shadow:0 0 0 3px #0b121c
-}
-.pedal-keys {position:absolute;inset:12% 9% auto;display:flex;justify-content:space-between}
-.pedal-keys kbd {border:1px solid #455870;border-radius:4px;padding:3px 5px;font:inherit;letter-spacing:0}
-#rudder.active .pedals {border-color:var(--amber);color:var(--gold)}
+.pedals svg {position:absolute;inset:0;width:100%;height:100%}
+.pedal-inset,.pedal-pin {fill:#090f18;stroke:var(--wire);stroke-width:1}
+.pedal-tread {stroke:var(--wire);stroke-width:1.7}
+.pedal-keys {position:absolute;inset:0 -25px;display:flex;align-items:center;justify-content:space-between}
+.pedal-keys kbd {border:1px solid #455870;border-radius:4px;padding:3px 5px;font:500 12px/1 var(--mono)}
+@media(hover:hover){#rudder:hover .pedals {--wire:var(--ink);--fine:#7089a1}}
+#rudder[data-side=left] #pedal-left,#rudder[data-side=right] #pedal-right {--wire:var(--gold);--fine:#987337;--pedal-face:#322718}
+.pedals .face {fill:var(--pedal-face,#111c2a)}
+#rudder[data-side=left] kbd:first-child,#rudder[data-side=right] kbd:last-child {color:var(--gold);border-color:var(--amber)}
 @media(pointer:coarse),(max-width:760px),(max-height:570px) {
   .pedal-keys kbd {border:0;border-radius:0;padding:0;font-size:0;width:7px;height:7px;
     border-left:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg)}
   .pedal-keys kbd:last-child {transform:rotate(225deg)}
-  .pedal-keys {inset:calc(18% + 2px) 12% auto}
-  .pedals {font-size:11px}
+  .pedal-keys {inset:0 -7px}
 }
 @media(max-width:700px) and (orientation:portrait) {
   .sim[data-pedals] {--panel-height:clamp(135px,21vh,174px)}
@@ -771,7 +770,7 @@ body[data-picking] main {
   .sim[data-pedals] .value b {font-size:22px}
   .sim[data-pedals] .secondary {font-size:10px;letter-spacing:0}
   .sim[data-pedals] #yoke {width:min(78%,calc(var(--panel-height)*.85))}
-  .pedals {height:69%}
+  .pedals {width:78%}
 }
 @media(max-width:370px) and (orientation:portrait) {
   .sim[data-pedals] .readout {gap:6px;font-size:10px}
@@ -806,8 +805,8 @@ body[data-picking] main {
   .sim:not([data-pedals]) #control {
     align-self:end;width:min(26vw,calc(var(--panel-height)*1.62));height:calc(var(--panel-height)*1.18)
   }
-  .pedals {height:80%;min-height:56px;border-radius:10px}
-  #pedal-mark {width:12px;height:12px}
+  .sim[data-pedals] #rudder {align-self:end;height:max(100%,min(16vw,calc(var(--panel-height)*1.65)))}
+  .pedals {width:76%;filter:drop-shadow(0 2px 4px #070e18aa)}
   .sim .hud {--dial:clamp(44px,14dvh,64px)}
   .sim #view {height:calc(100% + 3dvh)}
 }

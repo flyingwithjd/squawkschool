@@ -1,4 +1,4 @@
-import {encode,fromToken,maxBytes,token,version} from './recording.js?v=2a396fffd9'
+import {encode,fromToken,maxBytes,token,version} from './recording.js?v=2af1b618a1'
 
 const total=score=>score ? score.approach+score.landing : 0
 const points=score=>total(score).toLocaleString('en-US')
@@ -10,13 +10,12 @@ const pilotKeys=new Map()
 export function createRecords(base,fields,storage,watch,pause){
   // Only the claim form uploads a flight. Keep the best complete flight
   // per field on this browser, with an in-session fallback if storage fails.
-  const originalKey=id=>'landing-lab.best.v'+version+'.'+id
-  const key=id=>originalKey(id)+(id==='medium'?'.rudder':'')
+  const key=(id,suffix=id==='medium'?'.slip':'')=>'landing-lab.best.v'+version+'.'+id+suffix
   const memory=new Map()
-  function best(id,legacy=false){
-    const local=legacy?null:memory.get(id)
+  function best(id,suffix){
+    const local=suffix===undefined?memory.get(id):null
     try{
-      const saved=JSON.parse(storage?.getItem(legacy?originalKey(id):key(id)))
+      const saved=JSON.parse(storage?.getItem(key(id,suffix)))
       if(saved?.course===id && typeof saved.token==='string' &&
         [saved.approach,saved.landing].every(n=>Number.isInteger(n) && n>0 && n<=1000) &&
         (total(saved)>total(local) || (saved.publishedId && saved.token===local?.token)))return saved
@@ -130,12 +129,13 @@ export function createRecords(base,fields,storage,watch,pause){
 
   function claim(mine,rank,trigger){
     const id=mine.course,leader=leaders.get(id)[0]
+    const inputs=id==='medium'?'yoke and rudder':'yoke'
     const {signal}=request
     show(id,rank===1?'Claim the global record':'Join the '+boardTitle,
       '<div class="record-mine"><strong></strong><small></small></div><p></p>'+
       '<form><label>Display name<input name="pilot" placeholder="Your pilot name" maxlength="24" required '+
       'autocomplete="off" autocapitalize="words" autofocus></label>'+
-      '<p>Your name and replay, including yoke inputs, will be public. A nickname works too.</p>'+
+      '<p>Your name and replay, including '+inputs+' inputs, will be public. A nickname works too.</p>'+
       '<button type="submit" class="primary">Publish replay</button></form>',trigger)
     const note=dialog.querySelector('p'),form=dialog.querySelector('form')
     const status=dialog.querySelector('[role=status]'),input=form.elements.pilot
@@ -206,10 +206,12 @@ export function createRecords(base,fields,storage,watch,pause){
         pair.append(button)
         return button
       }
-      // Keep the previous High Mesa best watchable without letting an
-      // auto-rudder score block a new manual record or enter the Top 3.
-      const watchable=mine || (id==='medium' && best(id,true))
-      cell('Your best',watchable,mine?'On this device':watchable?'Auto rudder':'',watchable && (b=>play(b,id,watchable)))
+      // Show the latest available High Mesa best. Earlier physics can
+      // still be watched but can't be submitted or block a new best.
+      const previous=!mine && id==='medium' && best(id,'.rudder')
+      const watchable=mine || previous || (id==='medium' && best(id,''))
+      const detail=mine?'On this device':previous?'Earlier model':watchable?'Auto rudder':''
+      cell('Your best',watchable,detail,watchable && (b=>play(b,id,watchable)))
       const global=cell('Global record',record,record?.pilot||'',record && (b=>play(b,id)))
       if(leaders===null){
         global.querySelector('b').textContent='Retry'
@@ -254,6 +256,12 @@ export function createRecords(base,fields,storage,watch,pause){
   }
   async function personal(panel,f,controls,approach,landing){
     const course=f.env.difficulty,flight={course,approach,landing}
+    // An older open tab can lazy-load this module after the update. Don't
+    // put its old flight into the new model's personal best slot.
+    if(course==='medium' && !f.slipModel){
+      panel.textContent='High Mesa has changed. Use Share replay to save this flight, then refresh to compete.'
+      return
+    }
     if(total(flight)>total(best(course))){
       const bytes=await encode(f,controls,'manual')
       if(bytes.length>maxBytes)throw new Error()

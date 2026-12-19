@@ -4,9 +4,9 @@ import L from '../landing/flight.js'
 import R from '../landing/replay.js'
 import {encode,decode,fromToken,token,reconstruct,maxBytes} from '../landing/recording.js'
 
-async function flight(course,kind,hz=0,{strike=false,manualRudder=false}={}){
-  const f=L.initial('final',L.practice(course,479))
-  if(manualRudder)f.manualRudder=true
+async function flight(course,kind,hz=0,{strike=false,manualRudder=false,slipModel=false}={}){
+  const f=L.initial('final',L.practice(course,479),slipModel)
+  if(manualRudder && !slipModel)f.manualRudder=true
   if(strike)f.directStrike=L.directStrike(f.env.storm,0)
   const tape=L.inputTape(),history=[]
   R.record(history,f)
@@ -22,11 +22,13 @@ async function flight(course,kind,hz=0,{strike=false,manualRudder=false}={}){
   assert.ok(bytes.length<maxBytes)
   const data=await decode(fromToken(token(bytes)))
   assert.equal(data.manualRudder,manualRudder)
+  assert.equal(data.slipModel,slipModel)
   assert.equal(data.steps,tape.steps)
   assert.equal(data.demoSteps,tape.demoSteps)
   const restored=reconstruct(data,L,R)
   assert.equal(restored.kind,kind)
   assert.equal(!!restored.f.manualRudder,manualRudder)
+  assert.equal(!!restored.f.slipModel,slipModel)
   assert.deepEqual(restored.history,history)
   assert.deepEqual(restored.f.lightningHit,f.lightningHit)
   assert.deepEqual(restored.f.env.storm,f.env.storm)
@@ -48,19 +50,37 @@ for(const id of Object.keys(L.airports)){
   console.log(id,'scripted 10/30/60/120 Hz commands, bytes',sizes)
 }
 await flight('hard','manual',30,{strike:true})
-for(const kind of ['demo','assisted','manual'])await flight('medium',kind,30,{manualRudder:true})
-await flight('medium','manual',0,{manualRudder:true})
+for(const slipModel of [false,true]){
+  for(const kind of ['demo','assisted','manual'])await flight('medium',kind,30,{manualRudder:true,slipModel})
+  await flight('medium','manual',0,{manualRudder:true,slipModel})
+}
+
+// Checksum-valid invalid headers: missing pedal axis, slip on Valley,
+// unsupported physics bit and a High Mesa strike.
+for(const link of ['U1EBAQAEAIQYAOpsoCWwotmiAovnfwc','U1EBAAAGAIQYAOpsoCWwotmiArAZhIo',
+  'U1EBAQAIAIQYAOpsoCWwotmiAmfhbfw','U1EBAQAHAIQYAOpsoCWwotmiAhiwzmE']){
+  await assert.rejects(decode(fromToken(link)),/incomplete/)
+}
 
 // Pre-rudder High Mesa links must still play, including stored bests and
 // the zero-command demo. Re-encoding the same actions keeps the same bytes.
 for(const link of ['U1EBAQEAANUg1SC-4wEexbvyiAhweYqQ','U1EBAQAAAKULAM1rmg6N97aaBAD1UQC_gr0D']){
   const data=await decode(fromToken(link))
   assert.equal(data.manualRudder,false)
+  assert.equal(data.slipModel,false)
   const {f}=reconstruct(data,L)
   const live=L.initial('final',L.practice('medium')),tape=L.inputTape()
   while(!live.ended && tape.steps<data.steps)tape.step(live,data.kind==='demo'?null:{pull:-.16,turn:0})
   assert.deepEqual(L.report(live),L.report(f))
   assert.equal(token(await encode(live,tape,data.kind)),link)
+}
+
+// The earlier manual demo flies the old trajectory and earns the same grades.
+{
+  const data=await decode(fromToken('U1EBAQECANUg1SC64wEkxbvyiAjkem3s'))
+  assert.ok(data.manualRudder && !data.slipModel)
+  const report=L.report(reconstruct(data,L).f)
+  assert.deepEqual([report.approach.points,report.landing.points],[990,990])
 }
 
 // Keep the yoke fixed. The pedal alone has to create a command on press,
@@ -72,10 +92,14 @@ for(const link of ['U1EBAQEAANUg1SC-4wEexbvyiAhweYqQ','U1EBAQAAAKULAM1rmg6N97aaB
     const t=tape.steps
     tape.step(f,{pull:0,turn:0,rudder:t<20?0:t<150?-1:t<180?1:0})
   }
-  const data=await decode(await encode(f,tape,'manual'))
+  const bytes=await encode(f,tape,'manual')
+  assert.equal(token(bytes),'U1EBAQACAP0XAOBr_iCwotmiAikBgAAAhQL_fwAAPQAAAAAp77N5')
+  const data=await decode(bytes)
   assert.deepEqual(data.changes.map(({tick,rudder})=>[tick,rudder]),[[20,-1],[150,1],[180,0]])
   assert.deepEqual(reconstruct(data,L).f,f)
   await assert.rejects(encode({...f,env:L.practice('easy')},tape,'manual'),/incomplete/)
+  await assert.rejects(encode({...f,manualRudder:false,slipModel:true},tape,'manual'),/incomplete/)
+  await assert.rejects(encode({...f,directStrike:true,slipModel:true},tape,'manual'),/incomplete/)
 }
 await assert.rejects(decode(gzipSync(new Uint8Array(maxBytes+1))),/incomplete/)
 assert.throws(()=>fromToken('%%%'))

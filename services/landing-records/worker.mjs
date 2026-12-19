@@ -50,10 +50,10 @@ async function readTape(request){
 async function verify(course,bytes){
   const data=await decode(bytes)
   if(data.course!==course || data.kind!=='manual' || data.strike)return null
-  // Existing replay IDs still play. Only new submissions require the
-  // manual physics, even if the pilot left both pedals centered.
-  if(course==='medium' && !data.manualRudder)
-    return {error:'High Mesa now uses manual rudder. Refresh Landing Challenge and fly High Mesa again to submit a new score.'}
+  // Keep old replay IDs readable. New High Mesa entries must use the
+  // current pedal physics, even if the pilot left both pedals centered.
+  if(course==='medium' && !data.slipModel)
+    return {error:'High Mesa’s manual rudder physics have changed. Refresh Landing Challenge and fly High Mesa again to submit a new score.'}
   const {f}=reconstruct(data,Landing)
   const report=Landing.report(f)
   const approach=report.approach?.points,landing=report.landing?.points

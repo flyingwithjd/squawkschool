@@ -207,8 +207,8 @@ await diagramTest(async({p,press,width})=>{
       assert.equal(await copied.locator('.cameraMode').getAttribute('aria-pressed'),'false')
       await copied.close()
 
-      // The pre-trial personal best can still be watched, but it cannot
-      // claim a medal or crowd out a lower-scoring flight with rudder.
+      // Both earlier High Mesa models are watchable. Neither can claim a
+      // medal or crowd out a lower-scoring flight using the new model.
       const oldKey='landing-lab.best.v1.medium'
       await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({
         course:'medium',approach:1000,landing:1000,token:'U1EBAQAAAKULAM1rmg6N97aaBAD1UQC_gr0D'
@@ -220,6 +220,15 @@ await diagramTest(async({p,press,width})=>{
       await mesa.locator('.record-pair button').first().click()
       await page.locator('#overlay[data-shared]').waitFor()
       assert.equal(await page.locator('.replayRudder').count(),0)
+      await page.goBack()
+      await page.evaluate(key=>localStorage.setItem(key+'.rudder',JSON.stringify({
+        course:'medium',approach:1000,landing:1000,token:'U1EBAQACAP0XAOBr_iCwotmiAikBgAAAhQL_fwAAPQAAAAAp77N5'
+      })),oldKey)
+      await page.reload()
+      await mesa.locator('.top-places:enabled').waitFor()
+      assert.equal(await mesa.locator('.offer-record').count(),0)
+      await mesa.locator('.record-pair button').first().click()
+      await page.locator('#overlay[data-shared] .replayRudder').waitFor()
       await page.goBack()
       await page.locator('.course-card[data-field=medium]').click()
       await page.locator('#rudder').waitFor()
@@ -233,7 +242,7 @@ await diagramTest(async({p,press,width})=>{
       await page.locator('.personal-record .record-pair button').nth(1).click()
       await page.locator('#overlay[data-shared] .replayRudder').waitFor()
       assert.equal(await camera.getAttribute('aria-pressed'),'true')
-      assert.ok(await page.evaluate(key=>!!localStorage.getItem(key),oldKey))
+      assert.ok(await page.evaluate(key=>['','.rudder','.slip'].every(suffix=>localStorage.getItem(key+suffix)),oldKey))
     }
     if(rank===3){
       // A fourth place still saves locally, but cannot be published.

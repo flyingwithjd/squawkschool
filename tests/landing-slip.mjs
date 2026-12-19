@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict'
+import L from '../landing/flight.js'
+
+const start=()=>L.initial('final',L.practice('medium'),true)
+const entry=start()
+assert.ok(entry.manualRudder && entry.slipModel)
+assert.ok(entry.yaw<-2 && entry.yaw===entry.track)
+assert.ok(Math.abs(L.groundVelocity(entry).x)<.001,'Approach starts tracking the centerline')
+for(const field of ['easy','hard','impossible']){
+  const env=L.practice(field,479)
+  assert.deepEqual(L.initial('final',env,true),L.initial('final',env))
+}
+
+// Far enough ahead of the rim for still air and constant approach power.
+// Use a simple bank controller to compare a turn with a cross-controlled slip.
+function measure(rudder,bank,pull=0){
+  const f=start()
+  f.env={...f.env,cross:0,gust:0}
+  f.yaw=f.track=0
+  f.s-=1500
+  f.h=L.path(f.s,f.env)
+  f.wind=L.wind(f.start,f.s,0,f.h,f.env)
+  for(let i=0;i<4/L.dt;i++){
+    const turn=L.clamp((2.6*(bank-f.bank)+.22*f.bank-.22*(f.yaw-f.track))/32,-1,1)
+    L.advance(f,{pull,rudder,turn},L.dt)
+  }
+  return f
+}
+const trim=measure(0,0)
+for(const sign of [-1,1]){
+  const bank=-9*sign
+  const turn=measure(0,bank),deep=measure(sign,bank),mild=measure(.3*sign,-2.5*sign)
+  assert.ok(Math.abs(turn.track)>6 && Math.abs(deep.track)<1)
+  assert.ok((deep.yaw-deep.track)*sign>13)
+  assert.ok(L.kias(deep)<L.kias(turn)-4 && deep.h<turn.h-10 && -deep.vz*60>800)
+  assert.ok(L.kias(mild)>L.kias(trim)-1 && mild.h>trim.h-3)
+  const lower=measure(sign,bank,-.05)
+  assert.ok(lower.h<deep.h-5 && L.kias(lower)>L.kias(deep)+1,'Pitch trades height for speed')
+  // A pedal deflection alone must not instantly change velocity.
+  const first=start(),neutral=start()
+  L.advance(first,{pull:0,turn:0,rudder:sign},L.dt)
+  L.advance(neutral,{pull:0,turn:0,rudder:0},L.dt)
+  assert.equal(first.speed,neutral.speed)
+  assert.equal(first.track,neutral.track)
+  assert.ok((first.yaw-neutral.yaw)*sign>0)
+}
+
+function fly(kind,hz=120){
+  const f=start(),tape=L.inputTape()
+  let controls
+  while(!f.ended && tape.steps<60/L.dt){
+    if(tape.steps%(120/hz)===0){
+      controls=L.demo(f)
+      if(kind==='neutral')controls.rudder=0
+      if(kind==='hold' && f.contact)controls.rudder=.36
+    }
+    tape.step(f,controls)
+  }
+  assert.ok(f.ended && !f.reason)
+  return f
+}
+for(const hz of [30,60,120]){
+  const f=fly('aligned',hz),hit=f.impacts[0],report=L.report(f)
+  assert.equal(report.approach.letter,'A+')
+  assert.equal(report.landing.letter,'A+')
+  assert.ok(hit.bank<-1 && Math.abs(hit.drift)<.5 && Math.abs(hit.scrub)<.5)
+  assert.ok(f.rollOffset<4)
+}
+const crab=fly('neutral'),held=fly('hold')
+assert.ok(crab.impacts[0].drift<-3 && Math.abs(crab.impacts[0].scrub)>5)
+assert.ok(crab.rollOffset>15 && crab.x<0 && held.x>15,'No automatic runway alignment on rollout')
+assert.ok(L.report(crab).approach.points>950,'A crab with good ground track is valid on approach')
+assert.match(L.report(crab).landing.text,/right rudder/)
+assert.match(L.report(held).landing.text,/steer/)
+console.log('High Mesa slip energy, bank, pitch tradeoff, touchdown alignment and nosewheel steering passed')

@@ -1084,7 +1084,7 @@
   // Fade the assisted throttle over the last 36 ft before idle. Keep a
   // little power short of the threshold and never add it back in a float.
   const approachPower=(s,h)=>Math.max(s<0 ? .12 : 0,smooth((h-runway.idleHeight)/36))
-  function initial(start = 'final', env=scenario()) {
+  function initial(start = 'final', env=scenario(), slipModel=false) {
     const s = env.aim - (start === 'flare' ? 730 : 2950)
     const air=wind(start,s,0,path(s,env),env)
     const f = {
@@ -1104,6 +1104,12 @@
     // Enter Pine Hollow with a little crab already established so the
     // player can read the needles before making the first correction.
     if(env.storm && start==='final')f.yaw=f.track=Math.asin(-.2*air.cross/(env.trim*Math.cos(FINAL)))/RAD
+    if(slipModel && env.mesa){
+      f.manualRudder=f.slipModel=true
+      // Enter on runway track, crabbed into the initial wind. From here
+      // the pilot owns the heading, including through the flare and rollout.
+      if(start==='final')f.yaw=f.track=Math.asin(-air.cross/(env.trim*Math.cos(FINAL)))/RAD
+    }
     f.power=approachPower(s,clearance(f))
     return f
   }
@@ -1468,7 +1474,12 @@
   // Manual pedals are a High Mesa trial. Preserve the assisted trajectory
   // for existing recordings, including older High Mesa flights.
   const manualPedals=f=>f.manualRudder && f.env.mesa
-  const pedalSlip=8 // target heading offset from air-relative track at full travel, in degrees
+  const pedalSlip=f=>f.slipModel?15:8 // degrees from air-relative track at full travel
+  // Crossflow over the fuselage grows with airspeed and sin(beta).
+  // Broadside drag builds progressively, leaving room for small corrections.
+  const slipDrag=(q,sinBeta)=>q*sinBeta*sinBeta*(18+86*Math.abs(sinBeta))
+  const slipRoll=f=>f.slipModel?.22*(f.yaw-f.track):0
+  const acrossTires=(x,s,yaw)=>x*Math.cos(yaw*RAD)-s*Math.sin(yaw*RAD)
   const decrab=(f,forward)=>smooth((42-f.h)/37)*Math.atan2(f.wind.cross,forward)/RAD
   const noseGrip=load=>smooth(load/(.1*G))
   // Use a unit load for the tire friction coefficient in crash replay.
@@ -1511,7 +1522,10 @@
     const up=f.suspensionRate+f.speed*f.env.slope-f.wind.up
     f.alpha=f.pitch-Math.atan2(up,Math.max(25,flow))/RAD
     f.separated=damp(f.separated,0,3,dt)
-    const {lift,drag}=aero(flow,f.alpha,0,f.separated,f.env.trim)
+    const slip=f.yaw*RAD-Math.atan2(lateral,Math.max(1,forward))
+    const beta=Math.sin(slip)
+    const {lift:wingLift,drag}=aero(flow,f.alpha,0,f.separated,f.env.trim)
+    const lift=f.slipModel?wingLift*(1-beta*beta):wingLift
     const bank=f.bank*RAD
     const normal=total+lift*Math.cos(bank)-G
     f.buffet=damp(f.buffet,normal,6,dt)
@@ -1527,7 +1541,7 @@
     f.bank+=dt*f.rollRate
 
     // Share available grip between lateral tire scrub and auto braking.
-    const tireSlip=f.sideSpeed-f.speed*Math.sin(f.yaw*RAD)
+    const tireSlip=f.slipModel?acrossTires(f.sideSpeed,f.speed,f.yaw):f.sideSpeed-f.speed*Math.sin(f.yaw*RAD)
     const grip=.58*total
     const scrub=clamp(7*tireSlip,-grip,grip)
     // On the Notch the mains recover braking grip from .08 in standing
@@ -1535,20 +1549,28 @@
     const water=f.env.cliff ? wetness(f.s)*smooth((f.speed/KNOT-25)/18) : 0
     const braking=autoBrake(f.rollTime,mains,f.env.cliff ? .36-.28*water : undefined)
     const brake=Math.min(braking,Math.sqrt(Math.max(0,grip*grip-scrub*scrub)))
-    const slip=f.yaw*RAD-Math.atan2(lateral,Math.max(1,forward))
-    const side=lift*Math.sin(bank)+.26*G*q*Math.sin(slip)
+    const side=lift*Math.sin(bank)+(f.slipModel?.62:.26)*G*q*beta
     f.sideSpeed+=dt*(side-scrub+pullSide*4)
-    let targetYaw=5*pullSide
-    if(manualPedals(f)){
+    if(f.slipModel){
+      // The mains straighten the airframe relative to its motion, not
+      // the runway. Blend from aerodynamic yaw to nosewheel steering.
+      const load=clamp(total/(.45*G),0,1)
+      const tireAngle=Math.atan2(tireSlip,Math.max(f.speed,20))/RAD
+      const tail=(pedalSlip(f)*f.rudder-slip/RAD)*clamp(q,0,1)*(1-.85*load)
+      const steering=14*noseGrip(loads.nose)*f.rudder*smooth(f.speed/25)
+      f.yaw+=dt*(clamp(8*load*tireAngle,-32,32)+2*tail+steering)
+      const tireDrag=scrub*tireSlip/Math.max(20,f.speed)
+      f.speed=Math.max(0,f.speed-dt*(slipDrag(q,beta)+tireDrag))
+    }else if(manualPedals(f)){
       // While the nose is up the crosswind still acts on the tail. Transfer
       // directional control to the steering linkage as the nose strut loads.
       // The tires can only change the path through the shared grip above.
       const steer=noseGrip(loads.nose)
       const authority=clamp(q,0,1)*(1-.75*clamp(mains/(.25*G),0,1))
-      const tail=Math.atan2(lateral,Math.max(1,forward))/RAD+pedalSlip*f.rudder
-      targetYaw+=(1-steer)*authority*tail+steer*6*f.rudder*smooth(f.speed/25)
-    }
-    f.yaw=damp(f.yaw,targetYaw,1.6+2*clamp(total/G,0,1),dt)
+      const tail=Math.atan2(lateral,Math.max(1,forward))/RAD+pedalSlip(f)*f.rudder
+      const targetYaw=5*pullSide+((1-steer)*authority*tail+steer*6*f.rudder*smooth(f.speed/25))
+      f.yaw=damp(f.yaw,targetYaw,1.6+2*clamp(total/G,0,1),dt)
+    }else f.yaw=damp(f.yaw,5*pullSide,1.6+2*clamp(total/G,0,1),dt)
     f.speed=Math.max(0,f.speed-dt*(drag+.022*total+brake+G*f.env.slope))
     f.s+=dt*f.speed
     f.x+=dt*f.sideSpeed
@@ -1644,6 +1666,7 @@
       sink: Math.max(...rates), first:keys, lateral:v.x, pitch:f.pitch-slopeAngle(f), bank:f.bank, drift:f.yaw, cross:f.wind.cross/KNOT,
       speed:f.speed/KNOT, x:f.x, s:f.s, time:f.time, stalled:f.stalled
     }
+    if(f.slipModel)c.scrub=acrossTires(v.x,v.s,f.yaw)
     f.impacts.push(c)
     f.h = f.warning = f.power = 0
     const onRock=f.env.mesa && keys.some(k=>{
@@ -1696,6 +1719,10 @@
     if(f.s>=0 && height<runway.idleHeight){
       f.idle=true
       a.idle={pathError,speedError,x:f.x,bank:f.bank,yaw:f.yaw,vz:f.vz,kias:kias(f)}
+      if(f.slipModel){
+        const v=groundVelocity(f)
+        a.idle.track=Math.atan2(v.x,v.s)/RAD
+      }
     }
   }
   function advance(f, input, dt) {
@@ -1734,7 +1761,7 @@
     // Unequal lift rolls the aircraft toward the damaged panel. The
     // remaining aileron can slow the roll, but has much less authority.
     const pullSide=f.branchPull||0
-    const rollCommand = ((damaged?14:32)*f.turn - .22*f.bank + f.wind.roll + weakSide*44 + pullSide*25) * Math.sqrt(q)
+    const rollCommand = ((damaged?14:32)*f.turn - .22*f.bank + f.wind.roll + weakSide*44 + pullSide*25 + slipRoll(f)) * Math.sqrt(q)
     f.rollRate = damp(f.rollRate, rollCommand, 5.4, dt)
     const limit=damaged?86:35
     f.bank = clamp(f.bank + f.rollRate*dt, -limit, limit)
@@ -1768,7 +1795,10 @@
     const terrain=f.env.mesa || f.env.lake
     const ground=terrain?relief(f.env,f.s,f.x):0
     const {lift:intactLift,drag,relief:effect}=aero(f.speed,f.alpha,f.h-ground,f.separated,f.env.trim)
-    const lift=damaged?intactLift*.72:intactLift
+    // Bank redirects lift. Only the component of airflow across the
+    // wing chord contributes to its dynamic pressure in a slip.
+    const slip=Math.sin((f.yaw-f.track)*RAD)
+    const lift=f.slipModel?intactLift*(1-slip*slip):damaged?intactLift*.72:intactLift
     f.groundEffect=effect
     const bank = f.bank * RAD
     f.power = f.idle ? 0 : Math.min(f.power,approachPower(f.s,height))
@@ -1777,9 +1807,8 @@
     const normal=lift * Math.cos(bank) - G * Math.cos(f.gamma)
     // Rudder slip produces a side force and drag, not an instantaneous
     // change of track.
-    const slip=Math.sin((f.yaw-f.track)*RAD)
-    const side=.26*G*q*slip
-    const along=thrust - drag - (damaged?4*q:0) - side*slip - G * Math.sin(f.gamma)
+    const side=(f.slipModel?.62:.26)*G*q*slip
+    const along=thrust - drag - (damaged?4*q:0) - side*slip - (f.slipModel?slipDrag(q,slip):0) - G * Math.sin(f.gamma)
     f.gamma += dt * normal / f.speed
     f.speed = Math.max(1, f.speed + dt * along)
     f.minSpeed=Math.min(f.minSpeed,f.speed)
@@ -1787,8 +1816,8 @@
     const forward=f.speed*Math.cos(f.gamma)
     f.track+=dt*((lift*Math.sin(bank)+side)/(RAD*Math.max(1,forward))+pullSide*6)
     const v=groundVelocity(f)
-    const correction=manualPedals(f)?pedalSlip*f.rudder:decrab(f,forward)
-    f.yaw=damp(f.yaw,f.track+correction-.032*f.rollRate+weakSide*6*q+pullSide*5,4,dt)
+    const correction=manualPedals(f)?pedalSlip(f)*f.rudder:decrab(f,forward)
+    f.yaw=damp(f.yaw,f.track+correction-(f.slipModel?.08:.032)*f.rollRate+weakSide*6*q+pullSide*5,4,dt)
     f.vz=f.speed*Math.sin(f.gamma)+w.up-(f.s>=0?f.env.slope*v.s:0)
     f.h+=.5*(oldV+f.vz)*dt
     const floor=firstHeight(f)
@@ -1844,7 +1873,7 @@
       path:3*path+14*excess(path,6),
       offset:3*offset+6*excess(offset,4),
       bank:2*bank+20*excess(bank,4),
-      heading:24*excess(Math.abs(end.yaw),3),
+      heading:24*excess(Math.abs(end.track??end.yaw),3),
       speed:32*excess(Math.abs(end.speedError),5),
       descent:40*(excess(-end.vz,9)+excess(end.vz,-2))
     }
@@ -1878,7 +1907,9 @@
       case 'offset':return result('A detour on final',
         'At idle you were '+Math.round(offset)+' ft '+(end.x>0?'right':'left')+' of center. Catch that sideways drift a little sooner.')
       case 'bank':return result('One wing’s in a hurry','You still had '+bank.toFixed(1)+'° of bank at idle. Give the wings a little more time to level out.')
-      case 'heading':return result('Eyes front, nose too','The nose pointed '+Math.abs(end.yaw).toFixed(1)+'° off runway heading at idle. Finish lining up a little sooner.')
+      case 'heading':return end.track!=null?
+        result('Going sideways','Your path was '+Math.abs(end.track).toFixed(1)+'° off the runway at idle. Bank a little against the drift and use rudder to line up the nose in the flare.'):
+        result('Eyes front, nose too','The nose pointed '+Math.abs(end.yaw).toFixed(1)+'° off runway heading at idle. Finish lining up a little sooner.')
       case 'speed':return result(end.speedError>0?'Ahead of schedule':'Taking it slow',
         'You reached idle at '+Math.round(end.kias)+' KIAS, '+(end.speedError>0?'above':'below')+' target. Watch your speed as the power comes off.')
       case 'descent':return result(end.vz< -9?'Going down!':'The flare jumped the gun',
@@ -1919,7 +1950,7 @@
         'Excessive impact':'That’ll wake the passengers. Your descent was too steep at contact. Ease into the flare without climbing away from the runway.',
         'Overrun':(f.departure?.end?'We used every inch. And then some air.':'The runway stopped before we did.')+' Touch down earlier and watch your speed in the flare.',
         'Off the runway':'The wheels picked their own landing spot. Catch the drift sooner and level the wings.',
-        'Left the runway':'We’ve gone off-roading. Check the replay for your touchdown spot and alignment before you ran out of room.',
+        'Left the runway':f.slipModel?'We’ve gone off-roading. Align the nose before touchdown and steer with small pedal corrections as the nosewheel settles.':'We’ve gone off-roading. Check the replay for your touchdown spot and alignment before you ran out of room.',
         'Beyond the runway':'Lovely low pass. You floated right past the runway. Try a little less pull in the flare.',
         'Approach discontinued':'We’ve gone sightseeing. The runway’s out of reach. Try smaller corrections to keep the strip in view.'
       }
@@ -1949,9 +1980,10 @@
     const badRoll=f.rollOffset>15 || f.rollBank>5 || f.noseSink>55 || !f.wheels.nose.touched
     // A small bank into a crosswind allows upwind-main-first contact.
     // A downwind bank earns no allowance. Drift limits still apply.
-    const bankLimit=c.bank*c.cross<0 ? Math.min(3,1+.2*Math.abs(c.cross)) : 1
+    const upwindLimit=f.slipModel?Math.min(4,1+.4*Math.abs(c.cross)):Math.min(3,1+.2*Math.abs(c.cross))
+    const bankLimit=c.bank*c.cross<0 ? upwindLimit : 1
     const aligned=bank<=bankLimit && heading<=.65 && offset<=4 && sideways<=1.2
-    const cleanRoll=f.rollOffset<=7 && f.rollBank<3 && f.noseSink<=25 && f.wheels.nose.touched
+    const cleanRoll=f.rollOffset<=7 && f.rollBank<Math.max(3,bankLimit) && f.noseSink<=25 && f.wheels.nose.touched
     const weightFactor=f.env.trim/TRIM
     // Grade on equivalent calibrated speed after correcting for weight.
     // The practice band corresponds to 44–51 indicated knots.
@@ -1961,7 +1993,10 @@
     const excellent=aligned && cleanRoll && sink<=40 && station>=900 && station<=1250 &&
       c.pitch>=6 && c.pitch<=9.5 && equivalent>=52.4 && equivalent<=56.7 && f.balloon<.5 && f.landingStall==null
     const tooFast=equivalent>59, flat=c.pitch<4.5
-    const penalty=Math.max(0,bank-bankLimit)*12 + Math.max(0,heading-.65)*26 +
+    // A crooked touchdown can produce scrub even with zero ground drift.
+    // Count the larger alignment error so we don't bill for it twice.
+    const alignment=Math.max(Math.max(0,heading-.65)*26,Math.max(0,Math.abs(c.scrub??0)-1.5)*23)
+    const penalty=Math.max(0,bank-bankLimit)*12 + alignment +
       Math.max(0,offset-4)*2 + Math.max(0,Math.abs(station-1100)-300)*.17 +
       Math.max(0,equivalent-56.7)*13 + Math.max(0,52.4-equivalent)*16 +
       Math.max(0,sideways-1.2)*30 + Math.max(0,f.rollOffset-7)*2 + Math.max(0,f.noseSink-25)*1.3 +
@@ -1972,10 +2007,19 @@
     let title, text
     if(excellent) {
       title='Did we land yet?'
-      text='My coffee barely rippled. Soft touchdown, right on speed and close to center, with the wings level and the nose up.'
+      text=f.slipModel?'My coffee barely rippled. You held the line, straightened the nose and let the mains settle softly.':'My coffee barely rippled. Soft touchdown, right on speed and close to center, with the wings level and the nose up.'
     } else if(f.landingStall!=null) {
       title='Almost had it'
       text='The wing stalled at '+Math.round(f.landingStall)+' KIAS in the flare. Ease back more gradually as the power comes off.'
+    } else if(f.slipModel && heading>1.5) {
+      title='Still crabbing'
+      text='The nose pointed '+heading.toFixed(1)+'° '+(c.drift<0?'left':'right')+' at touchdown. Ease in '+(c.drift<0?'right':'left')+' rudder in the flare and use bank to control drift.'
+    } else if(f.slipModel && sideways>1.5) {
+      title='A bit of a shuffle'
+      text='You were moving '+sideways.toFixed(1)+' ft/s '+(c.lateral>0?'right':'left')+' at touchdown. Bank slightly '+(c.lateral>0?'left':'right')+' to stop the drift. Keep the nose straight with rudder.'
+    } else if(f.slipModel && f.rollOffset>15) {
+      title='A scenic detour'
+      text='You drifted '+Math.round(f.rollOffset)+' ft off center in the rollout. Ease off the rudder as the nosewheel settles and steer with small corrections.'
     } else if(badRoll || f.noseSink>25) {
       const drift=f.rollOffset>15 || f.rollBank>5
       title=drift?'A wobbly finish':f.wheels.nose.touched?'Easy on the nose':'Still doing a wheelie'
@@ -1988,7 +2032,10 @@
       title='A little nosy'
       text=f.flareTime===null?'The nose stayed low. Start a small, gradual pull a little earlier in the flare.'
         :'The nose was low at contact. Build back pressure smoothly through the last few feet to slow the descent.'
-    } else if(sideways>2 || heading>1.5 || bank>3 || offset>12) {
+    } else if(f.slipModel && (bank>bankLimit || offset>12)) {
+      title='A bit of a shuffle'
+      text='Use small banks to bring the centerline under you. Leave just enough bank into the wind to stop drifting, with the nose pointing down the runway.'
+    } else if(!f.slipModel && (sideways>2 || heading>1.5 || bank>3 || offset>12)) {
       title='A bit of a shuffle'
       text='Finish lining up sooner. Level the wings and check for any last bit of sideways drift before the wheels touch.'
     } else if(station>1400 || station<800) {
@@ -2058,17 +2105,20 @@
       // Hold the nose clear a little longer over Pine Hollow's ruts.
       const hold=f.env.cloud?.27:.25
       const stick={pull:hold*clamp(1-f.rollTime/8,0,1),turn:-f.wind.cross*.018}
-      if(manualPedals(f))stick.rudder=f.wheels.nose.touched?0:clamp(decrab(f,f.speed+f.wind.head)/pedalSlip,-1,1)
+      if(f.slipModel){
+        stick.turn=-f.wind.cross*.01
+        stick.rudder=f.wheels.nose.touched?clamp(-.25*f.yaw-.06*f.x+.07,-1,1):clamp(decrab(f,f.speed+f.wind.head)/pedalSlip(f),-1,1)
+      }else if(manualPedals(f))stick.rudder=f.wheels.nose.touched?0:clamp(decrab(f,f.speed+f.wind.head)/pedalSlip(f),-1,1)
       return stick
     }
-    const windBank=-.1*f.wind.cross*smooth((42-f.h)/37)
+    const windBank=(f.slipModel?-.26:-.1)*f.wind.cross*smooth((42-f.h)/37)
     // Lead the final crosswind so both mains track through the gap.
     const lead=f.env.cliff?1.1*smooth((f.s+575)/510):0
     const bank = clamp(windBank-.25*(f.x-lead) - 1.7*track.x,-12,12)
     // Hold a little right aileron into the valley wind as the demo
     // crosses the last stand of pines.
     const correction=f.env.cliff && f.start==='final'?.006*clamp((f.s+1150)/350,0,1):0
-    const turn = clamp((2.6*(bank-f.bank) + .22*f.bank-f.wind.roll)/32+correction,-1,1)
+    const turn = clamp((2.6*(bank-f.bank) + .22*f.bank-f.wind.roll-slipRoll(f))/32+correction,-1,1)
     const glide = .004*(path(f.s,f.env)-f.h) - .034*(f.vz-track.s*Math.tan(FINAL))
     // Feed in back pressure as thrust falls, then make a progressive flare.
     const trimPull=f.env.storm && f.start==='final'?.068:.073
@@ -2077,10 +2127,10 @@
       const elapsed=f.time-f.roundout
       const flare=f.start==='flare' ? (f.env.night?.131:.14)
         : ({easy:.156,medium:.141,hard:.185,impossible:.153}[f.env.difficulty]??.165)
-      pull=clamp(flare+.052*elapsed,0,.75)
+      pull=clamp(f.slipModel?.144+.055*elapsed:flare+.052*elapsed,0,.75)
     }
     const stick={turn,pull}
-    if(manualPedals(f))stick.rudder=clamp(decrab(f,track.s+f.wind.head)/pedalSlip,-1,1)
+    if(manualPedals(f))stick.rudder=clamp(decrab(f,track.s+f.wind.head)/pedalSlip(f),-1,1)
     return stick
   }
   // Store changes at the tick that consumed them. Both pilots see the

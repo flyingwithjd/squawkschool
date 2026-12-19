@@ -1,4 +1,4 @@
-import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=2a396fffd9'
+import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=2af1b618a1'
 
 whenUnlocked(() => {
   const $ = id => document.getElementById(id)
@@ -63,10 +63,10 @@ whenUnlocked(() => {
   let f, mode = 'ready', dialog = '', previousFocus, lastCue
   let history = [], best = null, previousTime, carry = 0, frame, drag
   let tape, shared
-  const recording=()=>import('./recording.js?v=2a396fffd9')
+  const recording=()=>import('./recording.js?v=2af1b618a1')
   let book
   async function records(){
-    const {createRecords}=await import('./records.js?v=2a396fffd9')
+    const {createRecords}=await import('./records.js?v=2af1b618a1')
     return book??=createRecords(recordsUrl,fields,storage,watchReplay,()=>disposeReplay?.pause())
   }
   let sound, assisted = false
@@ -259,13 +259,32 @@ whenUnlocked(() => {
   const panel=document.querySelector('.panel')
   const stick = { pull:0, turn:0, rudder:0 }
   const rudder=$('rudder')
+  const leftPedal=$('pedal-left'),rightPedal=$('pedal-right'),pedalArms=$('pedal-arms')
   let pedalDrag,keyRudder
   const pedalKeys=new Set()
+  function showPedals(value){
+    // Project the two footplates from the pilot's seat. The far pedal
+    // recedes toward the center and the lower arms stay pinned to the floor.
+    const travel=value/100, rise=24*travel, arc=2*travel*travel
+    const left=1/(1-.10*travel),right=1/(1+.10*travel)
+    leftPedal.setAttribute('transform',`translate(${-55*left} ${arc+rise}) scale(${-left} ${left})`)
+    rightPedal.setAttribute('transform',`translate(${55*right} ${arc-rise}) scale(${right})`)
+    pedalArms.setAttribute('d',`M-55 67L${-55*left} ${arc+rise+24*left} M55 67L${55*right} ${arc-rise+24*right}`)
+    const side=value<0?'left':value>0?'right':''
+    if(rudder.dataset.side!==side)rudder.dataset.side=side
+    rudder.setAttribute('aria-valuenow',value)
+    rudder.setAttribute('aria-valuetext',value?Math.abs(value)+'% '+side:'Centered')
+  }
   const active = () => ['fly','demo'].includes(mode) && !dialog
+  const tapeScale=6.9, bearings=[]
   for(let i=-48;i<=48;i+=2) {
     const span=document.createElement('span')
-    span.style.left='calc(50% + '+(i*6.9)+'px)'
-    if(i%10===0) {span.className='major';span.textContent=270+i}
+    span.style.left='calc(50% + '+(i*tapeScale)+'px)'
+    if(i%10===0) {
+      span.className='major'
+      span.textContent=270+i
+      bearings.push({span,angle:i})
+    }
     $('tape').append(span)
   }
   const needle=(error,fullScale)=>26*Landing.clamp(error/fullScale,-1,1)
@@ -295,11 +314,7 @@ whenUnlocked(() => {
     if(f.manualRudder){
       const value=Math.round(f.rudder*100)
       rudder.classList.toggle('active',!!pedalDrag || !!(keyRudder && value))
-      if(rudder.getAttribute('aria-valuenow')!==String(value)){
-        rudder.setAttribute('aria-valuenow',value)
-        rudder.setAttribute('aria-valuetext',value?Math.abs(value)+'% '+(value<0?'left':'right'):'Centered')
-        $('pedal-mark').style.left=(50+value*.5)+'%'
-      }
+      if(rudder.getAttribute('aria-valuenow')!==String(value))showPedals(value)
     }
     $('deflection').style.top=(50+50*pull)+'%'
     control.classList.toggle('active',!!drag || (mode==='demo' && Math.abs(f.pull)+Math.abs(f.turn)>.01))
@@ -311,7 +326,16 @@ whenUnlocked(() => {
       panel.style.removeProperty('--spill')
       panel.style.removeProperty('--strike-side')
     }
-    $('tape').style.transform='translateX('+(-f.yaw*6.9)+'px)'
+    $('tape').style.transform='translateX('+(-f.yaw*tapeScale)+'px)'
+    const marker=$('ground-track')
+    marker.hidden=!f.slipModel || f.speed<5
+    if(!marker.hidden){
+      const v=Landing.groundVelocity(f)
+      const track=Math.atan2(v.x,v.s)*180/Math.PI
+      marker.style.transform='translateX('+(track*tapeScale)+'px) rotate(45deg)'
+      // Keep half-hidden numerals from peeking out beside the nose index.
+      for(const {span,angle} of bearings)span.classList.toggle('covered',Math.abs(angle-f.yaw)<6)
+    }
     readout('heading',Math.round(270+f.yaw)+'°')
     const ils=LandingWeather.approachOpacity(f)
     $('ils').hidden=!ils
@@ -364,7 +388,7 @@ whenUnlocked(() => {
       const e=f.env
       const brief=e.cliff?'The needles lead to the faded stripe. Land just left of it.':
         e.cloud?'Follow the gold cross through cloud. Look for green lights beyond the creek.':
-        e.mesa?'Slide the rudder or tap A / D. Faster taps turn the nose farther.':
+        e.mesa?'Bank to stop drift. Slide the pedals or tap A / D to straighten the nose in the flare.':
         'Grab the yoke to start. Follow the lights across the lake.'
       cue(e.name,dimensions(e)+' · '+conditions(e),brief)
     } else if(f.reason) {
@@ -384,11 +408,16 @@ whenUnlocked(() => {
       cue('Stall warning','The angle of attack is high.', 'Ease off the back pressure and watch your speed.', 'Stall warning')
     } else if(f.bounces) {
       cue('Bounce','You’re airborne again.', 'Keep the wings level. A severe bounce calls for a go-around.', 'Bounce')
+    } else if(f.slipModel && Math.abs(f.yaw-f.track)>9) {
+      cue('Deep slip','Watch the sink rate.', 'Ease the pedals and unwind the bank together to reduce drag.', 'Deep slip')
     } else if(f.idle) {
+      const pedalCue=f.slipModel && Math.abs(f.yaw)>1.5?
+        (f.rudder*f.yaw>0?'Ease rudder':f.yaw<0?'Right rudder':'Left rudder'):''
       if(f.vz>1.1 || f.h>22) cue('Balloon','The airplane is rising.', 'Ease the pull a little and watch the speed.', 'Rising')
       else if(f.roundout===null) cue('Roundout','Look farther down the runway.', 'Use peripheral vision to judge height from the runway edges.', 'Power to idle')
-      else if(f.pull<.09 || (f.time-f.roundout<.7 && f.pull<.2)) cue('Flare','Ease the yoke back.', 'Pull down gently. Keep your gaze down the runway.', 'Flare')
+      else if(f.pull<.09 || (f.time-f.roundout<.7 && f.pull<.2)) cue('Flare','Ease the yoke back.', 'Pull down gently. Keep your gaze down the runway.',pedalCue?'Flare · '+pedalCue:'Flare')
       else if(f.vz < -3.4 && f.h<6) cue('Flare','The descent is still fast.', 'Ease back a little more to soften contact.', 'Sink rate')
+      else if(pedalCue) cue('Flare',pedalCue+' to straighten the nose.', 'Hold just enough bank into the wind to stop drift.',pedalCue)
       else cue('Ground effect','Look down the runway.', 'Use the edges to judge height as the airplane settles.')
     } else if(LandingWeather.cloudCover(f)>.3) {
       cue('In cloud','Keep the gold cross centered.', 'The gold wings show your bank. Watch for the green threshold lights.')
@@ -410,6 +439,8 @@ whenUnlocked(() => {
       cue('Fast','The nose is low.', 'Extra speed can make the airplane float in ground effect.', 'High speed')
     } else if(Landing.kias(f)<58) {
       cue('Low speed','Watch your airspeed.', 'Ease back pressure. Trying to stretch the glide can lead to a stall.', 'Low speed')
+    } else if(f.slipModel && f.h<45) {
+      cue('Short final','Line up the nose with the pedals.', 'Bank into the wind to stop drift. Use opposite rudder to face down the runway.')
     } else if(f.power<1) {
       cue('Final','Power is easing back.', 'Watch the airspeed and look down the runway. Idle at 20 ft.')
     } else if(Math.abs(f.bank)>7) {
@@ -421,7 +452,7 @@ whenUnlocked(() => {
     } else if(Math.abs(drift)>13) {
       cue('Line up',drift<0?'Bank slightly right.':'Bank slightly left.', 'Correct the drift, then roll back to level.')
     } else if(f.env.mesa && f.s< -430) {
-      cue('Final','Watch for drift to the right.', 'Wind from the left picks up at the rim. Watch the dust and the centerline.')
+      cue('Final','Watch for drift to the right.', 'The blue diamond shows your path. Bank to keep it between the gold runway marks.')
     } else if(f.env.lake && f.s< -550) {
       cue('Final','Follow the lights across the lake.', 'Keep the gold cross centered. The green lights mark the runway threshold.')
     } else {
@@ -597,9 +628,7 @@ whenUnlocked(() => {
       }else{
         const env=Landing.practice(course)
         document.title=env.name+' · '+env.label+' · Landing Challenge'
-        f=Landing.initial('final',env)
-        // Only new High Mesa runs use pedals. Old recordings specify their own controls.
-        f.manualRudder=course==='medium'
+        f=Landing.initial('final',env,course==='medium')
         LandingReplay.record(history,f)
         $('view').setAttribute('aria-label','Pilot’s view of '+env.name+(env.night?' in dense fog on a damaged mountain strip':env.grass?' in low clouds and rain at dusk':env.mesa?' across a red rock canyon in a crosswind':' across the lake at sunset'))
       }
@@ -679,11 +708,11 @@ whenUnlocked(() => {
     const {aim}=picking?LandingFields.easy:f.env
     sheet('help','Cessna 172S','How to fly',
       '<p><strong>1 &nbsp; Fly the yoke.</strong> Choose a course to see the cockpit. Grab the yoke or press Start to fly immediately. Pull down to raise the nose, push up to lower it, and move sideways to bank. Release to center the yoke. Bank the other way to level out. The arrow shows wind drift at the airplane. The windsock at Valley, High Mesa and Pine Hollow shows the wind at the runway. With sound on, listen for a rush of air as a gust hits.</p>'+
-      (picking || course==='medium'?'<p><strong>Manual rudder · High Mesa.</strong> Tap A or D once for a nudge. Keep a steady rhythm to hold the rudder in place. Tap faster for more rudder, slower for less, or hold the key for full travel. Stop tapping to ease back to center. On touchscreens, slide your left thumb on the rudder pad while flying the yoke with your right. Use small inputs to line up the nose in the flare and steer during rollout.</p>':'')+
-      '<p><strong>2 &nbsp; Track the centerline.</strong> Watch the runway edges for sideways drift. At Pine Hollow, line up between the wheel tracks in the grass. Make small corrections and level the wings before touchdown.</p>'+
+      (picking || course==='medium'?'<p><strong>Manual rudder · High Mesa.</strong> Tap A or D once for a nudge. Keep a steady rhythm to hold the rudder in place. Tap faster for more rudder, slower for less, or hold the key for full travel. Stop tapping to ease back to center. On touchscreens, slide your left thumb left or right across the pedals while flying the yoke with your right. Use small inputs to line up the nose in the flare and steer during rollout.</p>':'')+
+      '<p><strong>2 &nbsp; Track the centerline.</strong> Watch the runway edges for sideways drift. At Pine Hollow, line up between the wheel tracks in the grass. Make small corrections and keep just enough bank into the wind to cancel drift.</p>'+
       '<p><strong>ILS-style guidance.</strong> Fly toward the gold cross in the upper left. The vertical needle tracks the runway centerline, including the original faded stripe at The Notch. The horizontal needle tracks the glide path. If the cross is low and left, you’re high and right. Aim for the center of the white ring. The needles respond more gently farther out. The gauge fades as you clear the fog or clouds, or just before the threshold on clear days.</p>'+
       '<p><strong>Valley.</strong> Follow the white approach lights across the lake to the green threshold lights. The runway is long and wide, so take your time with the flare.</p>'+
-      '<p><strong>High Mesa.</strong> Dust blowing across the rim shows which way the wind is pushing you. Watch for a second push near the green lights. Height is measured from runway elevation all the way across the canyon.</p>'+
+      '<p><strong>High Mesa.</strong> The blue diamond under the compass shows your direction over the ground. The gold marks show runway heading. You start pointing into the wind. Bank to keep the diamond between the marks. In the flare, use opposite rudder to bring both under the nose pointer. A deep slip adds drag and steepens the descent. Ease out smoothly and watch your speed. Height is measured from runway elevation across the canyon.</p>'+
       '<p><strong>Pine Hollow.</strong> Follow the needles down through the clouds. Gold wings beneath the compass show your bank. Look for green lights just beyond the creek. A gust from the right over the trees is followed by a smaller one over the water. The wind eases at the grass strip. A rare lightning hit can end a flight without a grade.</p>'+
       '<p><strong>The Notch.</strong> Expect gusts from the right over the trees and near the runway. Clear the smoking wreck about 215 ft past the threshold. The faded stripe marks the old runway center. Aim just left of it, between the second wreck’s wing and the raised concrete. The pavement is wet up to that wreck, then buckled. A third wreck blocks the left shoulder where the runway breaks away. Hold light back pressure and let the nose settle. Earn a star by stopping on the runway with a passing grade on your own.</p>'+
       '<p><strong>Tree contact.</strong> Branches pull you toward the side that caught them. Keep flying and correct the drift. A trunk strike ends the run.</p>'+
@@ -696,9 +725,9 @@ whenUnlocked(() => {
       '<p><strong>3 &nbsp; Power and flare.</strong> Power eases back automatically below 56 ft and reaches idle at 20 ft over the runway. Look farther down the runway and use the edges to judge height. Look for the flare cue. Extra speed can make you float.</p>'+
       '<p><strong>4 &nbsp; Touchdown.</strong> A hard arrival can put you back in the air. Use the yoke through rollout. Lower the nose gently and keep the wings under control. The hardest impact counts. Bounces lower your landing grade. Keep flying until all three wheels settle. Choose <strong>Try again</strong> to reset, then grab the yoke when you’re ready.</p>'+
       '<p><strong>Start over.</strong> Select Restart or press R to reset the approach, even during rollout. Choose Courses to switch runways.</p>'+
-      '<p><strong>Approach grade.</strong> After you have time to line up, the simulator tracks your glide path, speed, bank and distance from center. It also checks your heading and descent as power reaches idle at about 20 ft. That locks in your Approach grade.</p>'+
-      '<p><strong>Landing grade.</strong> The flare, touchdown and rollout earn a separate score out of 1,000. Personal bests use your Landing score. A crash or runway departure gives the whole flight an F and shows what happened.</p>'+
-      '<p><strong>A+ landing</strong> &nbsp; Touch down '+(aim+50).toLocaleString('en-US')+'–'+(aim+400).toLocaleString('en-US')+' ft past the threshold at 44–51 KIAS and 40 ft/min or less. Stay within 4 ft of center with 6–9.5° nose up and heading within 0.65° of the runway. The game allows 1° of bank plus 0.2° per knot of crosswind when banking into the wind, up to 3° total. Avoid stalls, ballooning and bounces. Keep drift below 1.2 ft/s at contact and nosewheel sink at or below 25 ft/min. During rollout, stay within 7 ft of center and below 3° of bank.</p>'+
+      '<p><strong>Approach grade.</strong> After you have time to line up, the simulator tracks your glide path, speed, bank and distance from center. It also checks your '+(course==='medium'?'ground track':'heading')+' and descent as power reaches idle at about 20 ft. That locks in your Approach grade.</p>'+
+      '<p><strong>Landing grade.</strong> The flare, touchdown and rollout earn a separate score out of 1,000. The leaderboard combines both scores. A crash or runway departure gives the whole flight an F and shows what happened.</p>'+
+      '<p><strong>A+ landing</strong> &nbsp; Touch down '+(aim+50).toLocaleString('en-US')+'–'+(aim+400).toLocaleString('en-US')+' ft past the threshold at 44–51 KIAS and 40 ft/min or less. Stay within 4 ft of center with 6–9.5° nose up and heading within 0.65° of the runway. The game allows 1° of bank plus '+(course==='medium'?'0.4° per knot of crosswind into the wind, up to 4° total.':'0.2° per knot of crosswind into the wind, up to 3° total.')+' Avoid stalls, ballooning and bounces. Keep drift below 1.2 ft/s at contact and nosewheel sink at or below 25 ft/min. During rollout, stay within 7 ft of center and below '+(course==='medium'?'3° of bank or the upwind allowance if greater.':'3° of bank.')+'</p>'+
       '<p class="fine">These are game targets. Speed targets vary with weight. Pitch reads about 2.5° with all three wheels on level pavement. Power and braking are automatic. High Mesa uses manual rudder. The other courses assist with rudder. Height shows wheel clearance. Grades are for this experiment only. See the <a target="_blank" rel="noopener" href="https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/10_afh_ch9.pdf">FAA Airplane Flying Handbook, chapter 9</a>.</p>',
       mode==='ready'?[['Back',resume,true]]:[['Resume',resume,true]])
     if($('listen')) $('listen').onclick=()=>{
@@ -732,6 +761,10 @@ whenUnlocked(() => {
         stat('Offset',distance(Math.abs(c.x)),'FT')+stat('Speed',distance(Landing.indicated(c.speed)),'KIAS')+'</div>'+
         (f.bounces?'<p><strong>'+f.impacts.map(hit=>distance(hit.sink)).join(' → ')+' ft/min</strong> · Peak rebound '+f.bounceHeight.toFixed(1)+' ft</p>':'')+
         '<p class="fine">'+first+' first · '+distance(Math.abs(actual.s))+' ft '+(actual.s>=0?'past':'before')+' the threshold · '+signed(Math.round(actual.pitch*10)/10)+'° pitch · '+Math.abs(actual.bank).toFixed(1)+'° bank</p>'
+      if(f.slipModel){
+        const direction=value=>Math.abs(value)<.05?'':value<0?' left':' right'
+        body+='<p class="fine">Nose '+Math.abs(actual.drift).toFixed(1)+'°'+direction(actual.drift)+' · Drift '+Math.abs(actual.lateral).toFixed(1)+' ft/s'+direction(actual.lateral)+'</p>'
+      }
       if(f.rollTime>0)body+='<p class="fine">Rollout · Peak offset '+distance(f.rollOffset)+' ft · '+(f.wheels.nose.touched?'Nosewheel '+distance(f.noseSink)+' ft/min':'Nosewheel still up')+'</p>'
     }
     if(f.excursion && !damage){
