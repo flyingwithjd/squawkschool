@@ -14,7 +14,7 @@ const LandingReplay=(()=>{
   const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)}
   // The record camera stays on the runway axis so crab and drift are visible.
   const rearView={az:90,el:18,rear:true}
-  function cinematicView(f,edge){
+  function chaseView(f,edge){
     // Keep the camera on the open side of the rock face.
     if(f.env.mesa && f.reason && !edge && (f.x< -320 || f.x>530))
       return {az:f.x<0?146:34,el:14}
@@ -1529,7 +1529,7 @@ const LandingReplay=(()=>{
     const draw=renderer(canvas,f,points,damage,onCrash,preparing)
     const resetView=el('.resetView'),cameraMode=el('.cameraMode')
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-    const cinematic=cinematicView(f,edge)
+    const chase=chaseView(f,edge)
     let view,angleButton
     const strikeName=f.wreckHit?'Wreck strike':'Slab strike'
     let time=!shared && (edge||hazard) && reduced?focus:start
@@ -1555,16 +1555,17 @@ const LandingReplay=(()=>{
       redraw()
     }
     function resetAngle(){
-      view={...(rear?rearView:cinematic),wheel:view?.wheel??!rear}
+      view={...(rear?rearView:chase),wheel:view?.wheel??!rear}
       resetView.hidden=true
     }
     function selectCamera(){
       resetAngle()
       setLens(!rear)
       cameraMode.setAttribute('aria-pressed',String(rear))
-      cameraMode.querySelector('span').textContent=rear?'Rear':'Cinematic'
-      cameraMode.title=rear?'Switch to cinematic view':'Switch to rear view'
-      cameraMode.setAttribute('aria-label',(rear?'Rear':'Cinematic')+' view. '+cameraMode.title)
+      const label=rear?'Rear':'Chase'
+      cameraMode.querySelector('span').textContent=label
+      cameraMode.title=rear?'Switch to chase view':'Switch to rear view'
+      cameraMode.setAttribute('aria-label',label+' view. '+cameraMode.title)
     }
     selectCamera()
     cameraMode.onclick=()=>{

@@ -76,7 +76,7 @@ await diagramTest(async ({p})=>{
       const initial=lead()
       await ready
       const loaded=lead()
-      // After the initial pullback the cinematic shot stays wide through breakup.
+      // After the initial pullback the chase shot stays wide through breakup.
       const seek=panel.querySelector('.seek input')
       const ctx=panel.querySelector('.film canvas').getContext('2d')
       const scales=[f.time+1.5,Number(seek.max)].map(time=>{
