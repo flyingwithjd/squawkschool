@@ -1707,8 +1707,7 @@
     f.pull = damp(f.pull, clamp(input.pull, -1, 1), 13, dt)
     f.turn = damp(f.turn, clamp(input.turn, -1, 1), 13, dt)
     if(manualPedals(f)){
-      // A key is a full pedal command. Limit travel per physics tick so
-      // short taps nudge the nose and release returns to neutral twice as fast.
+      // Limit physical pedal travel for all input sources, including replays.
       const delta=clamp(input.rudder??0,-1,1)-f.rudder
       const travel=(delta*f.rudder<0?4:2)*dt
       f.rudder+=clamp(delta,-travel,travel)
@@ -2112,6 +2111,48 @@
       }
     }
   }
+  // Convert keyboard rhythm to an analog pedal before recording. Measure
+  // real presses, not the OS repeat rate or the number of rendered frames.
+  function keyboardRudder() {
+    let side=0,down=false,last=0,period=0,age=0,value=0
+    let level=0,grace=0,hold=0
+    return {
+      press(direction,time){
+        if(down && direction===side)return
+        const gap=(time-last)/1000
+        if(side!==direction || gap<=0 || gap>.6)period=0
+        else period=period && gap<1.5*period ? .55*period+.45*gap : gap
+        side=direction
+        last=time
+        down=true
+        age=0
+        // A single nudge, then a level set by cadence (3 Hz = 35%,
+        // 4 Hz = 50%). Bridge the gaps, allowing a little timing jitter.
+        level=period ? clamp(.15/period-.10,.12,.95) : .12
+        grace=period ? Math.min(.61,1.2*period+.015) : .15
+        hold=clamp(.8*period,.17,.28)
+      },
+      release(){
+        down=false
+        if(age>.3)side=period=0
+      },
+      step(){
+        age+=dt
+        let target=0
+        if(down && age>=hold)target=side
+        else if(down || age<grace)target=side*level
+        if(!target && Math.abs(value)<.005){
+          value=0
+          return 0
+        }
+        const travel=(value*(target-value)<0?3.5:2)*dt
+        const next=damp(value,target,target?22:15,dt)
+        value+=clamp(next-value,-travel,travel)
+        // Keep sub-percent precision internally and record only visible changes.
+        return Math.round(value*100)/100
+      }
+    }
+  }
   // Direct forward travel, finer control when pulling back in the flare.
   function yoke(dx,dy,travel) {
     function curve(delta,dead,linear=false) {
@@ -2120,7 +2161,7 @@
     }
     return {pull:curve(dy,.015,dy<0),turn:curve(dx,.05)}
   }
-  const api = { lakeLevel, autoBrake, mesaLedges, shadow, valleyShore, mesaRim, mesaSide, mesaEnd, mesaProfile, creekBed, wetness, innerLimit, fractureEdge, slabHeight, tire, noseImpact, treeProfile, indicated, kias, REST_PITCH, TRIM, CRITICAL, scenario, airports, practice, directStrike, wingDrop, daily, score, scoreLetter, surfaceHeight, firstHeight, clearance, airspeed, initial, advance, grade, demo, yoke, aero, groundEffect, path, groundVelocity, projectedStation, hardestImpact, mainSink, clamp, KNOT, runway, wheelbase, relief, wind, cliffEdge, rockLimit, rim, endLip, endRim, endPanel, panelPoint, cliffSection, slabs, slabEdge, downslope, dt, inputTape, report }
+  const api = { lakeLevel, autoBrake, mesaLedges, shadow, valleyShore, mesaRim, mesaSide, mesaEnd, mesaProfile, creekBed, wetness, innerLimit, fractureEdge, slabHeight, tire, noseImpact, treeProfile, indicated, kias, REST_PITCH, TRIM, CRITICAL, scenario, airports, practice, directStrike, wingDrop, daily, score, scoreLetter, surfaceHeight, firstHeight, clearance, airspeed, initial, advance, grade, demo, yoke, keyboardRudder, aero, groundEffect, path, groundVelocity, projectedStation, hardestImpact, mainSink, clamp, KNOT, runway, wheelbase, relief, wind, cliffEdge, rockLimit, rim, endLip, endRim, endPanel, panelPoint, cliffSection, slabs, slabEdge, downslope, dt, inputTape, report }
   if (typeof module !== 'undefined') module.exports = api
   else root.Landing = api
 })(globalThis)
