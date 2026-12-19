@@ -1,6 +1,8 @@
 // Use a fresh local records DB. Never send scripted flights to a live board.
 import assert from 'node:assert/strict'
 import {diagramTest} from './viz-driver.mjs'
+import L from '../landing/flight.js'
+const medals=['Gold','Silver','Bronze']
 
 const hub=new URL('landing/',process.env.BASE||'http://127.0.0.1:8894/')
 const api=new URL(process.env.RECORDS_URL||'about:blank')
@@ -21,26 +23,13 @@ async function setup(page){
   },api.href)
   await page.goto(hub.href)
   await page.locator('#records-easy .record-pair button').first().waitFor()
-}
-let round=0
-await diagramTest(async({p,press,width})=>{
-  // First win, then enter at successively lower ranks from other browsers.
-  const pilot=['Léa Ríos','J. O’Neill','Alex','Casey','Riley'][round]
-  assert.ok(pilot,'Use at most five viewport sizes with a fresh database')
-  const posted=[]
-  p.on('request',r=>{if(r.method()==='POST')posted.push(r.url())})
-  const snap=async(page,label)=>{
-    if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/'+width+'-'+label+'.png'})
+  assert.equal(await page.locator('.course-records .top-places').count(),Object.keys(L.airports).length)
+  for(const [id,field] of Object.entries(L.airports)){
+    assert.equal(await page.locator('#records-'+id+' .top-places').getAttribute('aria-label'),field.name+' Top 3')
   }
-  // Losing the service must not prevent flying or saving the local result.
-  if(!round)await p.route(api.href,route=>route.abort(),{times:2})
-  await setup(p)
-  const winner=p.locator('#records-easy .record-pair button').nth(1)
-  assert.equal(await p.locator('#records-easy .record-pair button').first().isDisabled(),true)
-  if(round)await winner.locator('small').filter({hasText:'Léa Ríos'}).waitFor()
-  else await winner.filter({hasText:'Retry'}).waitFor()
-  await press(p.locator('.course-card[data-field=easy]'))
-  await p.locator('#fly').waitFor()
+}
+
+async function land(p,bias){
   // Deliver repeatable test yoke movements through the manual input path.
   await p.evaluate(bias=>{
     const raf=window.requestAnimationFrame,queue=[]
@@ -67,7 +56,30 @@ await diagramTest(async({p,press,width})=>{
       window.requestAnimationFrame=raf
       queue.forEach(action=>raf(action))
     }
-  },2+round*2)
+  },bias)
+}
+let round=0
+await diagramTest(async({p,press,width})=>{
+  // Fill all three medal positions, then displace bronze from other browsers.
+  const rank=Math.min(round+1,3)
+  const medal=medals[rank-1]
+  const pilot=['Léa Ríos','J. O’Neill','Alex','Casey','Riley'][round]
+  assert.ok(pilot,'Use at most five viewport sizes with a fresh database')
+  const posted=[]
+  p.on('request',r=>{if(r.method()==='POST')posted.push(r.url())})
+  const snap=async(page,label)=>{
+    if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/'+width+'-'+label+'.png'})
+  }
+  // Losing the service must not prevent flying or saving the local result.
+  if(!round)await p.route(api.href,route=>route.abort(),{times:2})
+  await setup(p)
+  const winner=p.locator('#records-easy .record-pair button').nth(1)
+  assert.equal(await p.locator('#records-easy .record-pair button').first().isDisabled(),true)
+  if(round)await winner.locator('small').filter({hasText:'Léa Ríos'}).waitFor()
+  else await winner.filter({hasText:'Retry'}).waitFor()
+  await press(p.locator('.course-card[data-field=easy]'))
+  await p.locator('#fly').waitFor()
+  await land(p,[2,6,19,18,17][round])
   if(!round){
     const retry=p.locator('.personal-record button').filter({hasText:'Retry'})
     await retry.waitFor()
@@ -77,6 +89,7 @@ await diagramTest(async({p,press,width})=>{
   }
   const claim=p.locator('.personal-record .offer-record')
   await claim.waitFor()
+  assert.equal(await claim.textContent(),round?'Publish for '+medal.toLowerCase():'Claim record')
   await snap(p,'record-win')
   await press(claim)
   const input=p.locator('#records-dialog input')
@@ -98,21 +111,21 @@ await diagramTest(async({p,press,width})=>{
   await input.fill(pilot)
   assert.deepEqual(posted,[])
   await press(p.locator('#records-dialog form button'))
-  await p.locator('#records-title').filter({hasText:round?'You made the Top 5':'Global record set'}).waitFor()
+  await p.locator('#records-title').filter({hasText:round?'You earned '+medal.toLowerCase():'Global record set'}).waitFor()
   assert.deepEqual(posted,[api.href+'/easy'])
   await press(p.locator('#records-dialog .icon'))
   assert.equal(await p.locator('#records-easy .offer-record').count(),0)
   const score=await p.locator('#records-easy b').first().innerText()
   const board=(await (await fetch(api,{redirect:'error'})).json()).filter(row=>row.course==='easy')
-  assert.equal(board.length,round+1)
-  const current=board[round]
+  assert.equal(board.length,rank)
+  const current=board.at(-1)
   assert.equal(current.pilot,pilot)
-  assert.equal(current.rank,round+1)
+  assert.equal(current.rank,rank)
   const total=row=>(row.approach+row.landing).toLocaleString('en-US')
   assert.equal(score,total(current))
   await winner.locator('small').filter({hasText:'Léa Ríos'}).waitFor()
   assert.equal(await winner.locator('b').innerText(),total(board[0]))
-  await press(p.locator('#records-easy .top-five'))
+  await press(p.locator('#records-easy .top-places'))
   await p.locator('#records-dialog .record-rank[data-rank="1"] button').waitFor()
   await p.keyboard.press('Escape')
   assert.ok(await p.locator('#records-dialog').isHidden())
@@ -142,28 +155,41 @@ await diagramTest(async({p,press,width})=>{
     assert.equal(await page.locator('.seek input').inputValue(),'0')
     assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('landing-lab.best.'))),false)
     await page.goBack()
-    await page.locator('#records-easy .top-five:enabled').click()
+    await page.locator('#records-easy .top-places:enabled').click()
     const dialog=page.locator('#records-dialog')
     await dialog.locator('.record-rank[data-rank="1"] button').waitFor()
-    assert.equal(await dialog.locator('.record-rank').count(),5)
+    assert.deepEqual(await dialog.locator('.record-medal').allTextContents(),['1Gold','2Silver','3Bronze'])
+    assert.equal(await dialog.locator('.record-open').count(),3-board.length)
     assert.equal(await dialog.locator('.record-rank button').count(),board.length)
     for(const row of board){
       const item=dialog.locator('.record-rank[data-rank="'+row.rank+'"]')
+      assert.equal(await item.locator('button').getAttribute('aria-label'),'Watch '+medals[row.rank-1].toLowerCase()+' medal replay · '+row.pilot)
       assert.ok((await item.textContent()).includes(row.pilot))
       assert.ok((await item.textContent()).includes(total(row)))
     }
     assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
-    await snap(page,'top-five')
+    await snap(page,'top-three')
     const chosen=dialog.locator('.record-rank[data-rank="'+current.rank+'"] button')
+    await chosen.scrollIntoViewIfNeeded()
     await chosen.click()
     await page.locator('#overlay[data-shared]').waitFor()
     const title=await page.locator('#title').textContent()
-    assert.equal(title,round?'Top 5 · #'+current.rank+' · '+pilot:'Global record · '+pilot)
+    assert.equal(title,(round?medal+' medal':'Global record')+' · '+pilot)
     const grades=await page.locator('#grades .phase-score').allTextContents()
     assert.deepEqual(grades.map(s=>Number(s.split('/')[0].trim().replace(',',''))),[current.approach,current.landing])
     await page.goBack()
     await page.locator('#records-easy .record-pair').waitFor()
     assert.ok(await page.locator('#records-easy .record-pair button').first().isDisabled())
+    if(rank===3){
+      // A fourth place still saves locally, but cannot be published.
+      await page.locator('.course-card[data-field=easy]').click()
+      await page.locator('#fly').waitFor()
+      await land(page,24)
+      const personal=page.locator('.personal-record')
+      await personal.locator('.top-places:enabled').waitFor()
+      assert.ok(await personal.locator('.record-pair button').first().isEnabled())
+      assert.equal(await personal.locator('.offer-record').count(),0)
+    }
   }finally{await viewer.close()}
   round++
-},{widths:'390,1366'})
+},{widths:'1366,390,320'})

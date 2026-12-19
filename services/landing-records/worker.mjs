@@ -2,6 +2,10 @@ import {DurableObject} from 'cloudflare:workers'
 import Landing from '../../landing/flight.js'
 import {decode,encode,maxBytes,reconstruct} from '../../landing/recording.js'
 
+const places=3
+// Keep the previous five replay slots so narrowing the public standings
+// doesn't break existing links to fourth and fifth place.
+const retained=5
 const order='approach + landing DESC, id ASC'
 const list=`SELECT course, id, approach, landing, pilot,
   row_number() OVER (PARTITION BY course ORDER BY ${order}) AS rank
@@ -11,14 +15,14 @@ const list=`SELECT course, id, approach, landing, pilot,
 // and a link to a displaced flight can never play its replacement.
 const update=`INSERT INTO course_records (course, approach, landing, pilot, pilot_key, fingerprint, replay)
   SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7
-  WHERE (SELECT count(*) FROM course_records WHERE course=?1 AND approach+landing >= ?2+?3) < 5
+  WHERE (SELECT count(*) FROM course_records WHERE course=?1 AND approach+landing >= ?2+?3) < ${places}
     AND NOT EXISTS (SELECT 1 FROM course_records WHERE course=?1 AND fingerprint=?6)
   ON CONFLICT(course,pilot_key) DO UPDATE SET id=excluded.id,
     approach=excluded.approach, landing=excluded.landing, pilot=excluded.pilot,
     fingerprint=excluded.fingerprint, replay=excluded.replay
   WHERE excluded.approach + excluded.landing > course_records.approach + course_records.landing`
 const prune=`DELETE FROM course_records WHERE course=?1 AND id NOT IN
-  (SELECT id FROM course_records WHERE course=?1 ORDER BY ${order} LIMIT 5)`
+  (SELECT id FROM course_records WHERE course=?1 ORDER BY ${order} LIMIT ${retained})`
 
 function pilotName(header){
   if(header===null)return 'ANON'
@@ -104,7 +108,7 @@ export default {
       return new Response(null,{status:204,headers})
     }
     if(request.method==='GET'){
-      if(!course)return json((await DB.prepare(list+' ORDER BY course, rank').all()).results)
+      if(!course)return json((await DB.prepare(`SELECT * FROM (${list}) WHERE rank<=${places} ORDER BY course, rank`).all()).results)
       const query='SELECT pilot, replay FROM course_records WHERE course=?'
       const row=await (id ? DB.prepare(query+' AND id=?').bind(course,Number(id))
         : DB.prepare(query+' ORDER BY '+order+' LIMIT 1').bind(course)).first()

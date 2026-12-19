@@ -119,31 +119,32 @@ await submit(better,1)
 await submit(first,0)
 await checkBoard('easy',[better])
 
-// Fill all five places, then replace the cutoff with a sixth pilot. Two
-// distinct pilots can share a display name without overwriting each other.
+// Two distinct pilots can share a display name without overwriting each
+// other. Fill the remaining slots and replace bronze with a fourth pilot.
 const slow=await flight('easy','Alex',{bias:12})
-const fifth=await flight('easy','Alex',{bias:8})
-const fourth=await flight('easy','Casey',{bias:7})
-const third=await flight('easy','Jordan',{bias:6})
-for(const contender of [slow,fifth,fourth,third])await submit(contender,2)
-await checkBoard('easy',[better,third,fourth,fifth,slow])
+const cutoff=await flight('easy','Alex',{bias:8})
+for(const contender of [slow,cutoff])await submit(contender,2)
+await checkBoard('easy',[better,cutoff,slow])
 const leader=await flight('easy','Riley',{bias:4})
 await submit(leader,1)
-assert.equal((await request('easy/'+slow.id)).status,404)
+await checkReplay('easy/'+slow.id,slow)
 assert.equal((await request('medium/'+leader.id)).status,404)
 await submit(slow,0)
+await submit(await flight('easy','Fourth',{bias:9}),0)
 const cutoffTie=await flight('easy','Sam',{bias:8,interval:2})
-assert.equal(sum(fifth),sum(cutoffTie))
-assert.notDeepEqual(fifth.bytes,cutoffTie.bytes)
+assert.equal(sum(cutoff),sum(cutoffTie))
+assert.notDeepEqual(cutoff.bytes,cutoffTie.bytes)
 await submit(cutoffTie,0)
-await checkBoard('easy',[leader,better,third,fourth,fifth])
+await checkBoard('easy',[leader,better,cutoff])
 
 // Two simultaneous submissions should both displace the two lowest
 // remaining flights, independent of which write reaches storage first.
 const [a,b]=await Promise.all([flight('easy','Jack',{bias:3}),flight('easy','Jill',{bias:1})])
 const raced=await Promise.all([a,b].map(run=>request('easy',run)))
 for(const res of raced)assert.equal(res.status,201)
-await checkBoard('easy',[b,a,leader,better,third])
+await checkBoard('easy',[b,a,leader])
+await checkReplay('easy/'+cutoff.id,cutoff)
+assert.equal((await request('easy/'+slow.id)).status,404)
 
 // High Mesa improves the approach by more than it loses on landing.
 // Pine Hollow does the opposite. Neither phase alone can decide the winner.
@@ -164,5 +165,19 @@ await submit(notch,1)
 await submit({...tie,device:notch.device},0)
 await submit(tie,2)
 await checkBoard('impossible',[notch,tie,lower])
-assert.equal((await list()).length,12)
-console.log('Verified four Top 5 boards, combined scores, tie order, evictions, concurrent writes, invalid submissions and replay downloads.')
+
+// Fill all remaining podiums and check every medal's replay.
+const courses=Object.keys(L.airports)
+for(const course of courses){
+  if(course==='easy' || course==='impossible')continue
+  const board=course==='medium'?[betterMesa,mesa]:course==='hard'?[betterPine,pine]:[]
+  for(let i=1;board.length<3;i++){
+    const run=await flight(course,'Pilot '+i,{bias:i/50})
+    const rank=1+board.filter(r=>sum(r)>=sum(run)).length
+    await submit(run,rank)
+    board.splice(rank-1,0,run)
+  }
+  await checkBoard(course,board)
+}
+assert.equal((await list()).length,courses.length*3)
+console.log('Verified',courses.length,'Top 3 boards, combined scores, tie order, evictions, concurrent writes, invalid submissions and replay downloads.')

@@ -1,7 +1,7 @@
 # Landing Challenge records
 
-The course picker requests up to five public scores per course in a single
-GET. Each row has a stable replay ID. Watching a flight fetches the compressed
+The course picker requests up to three scores per course in a single GET.
+Gold, silver and bronze each have a stable replay ID. Watching a flight fetches the compressed
 inputs for that ID, then rebuilds the approach and landing in the browser.
 The global record shortcut always fetches the current winner. No video or
 audio is sent.
@@ -22,10 +22,15 @@ verification within the Durable Object CPU budget on Workers Free. D1 holds
 the leaderboard and replay bytes. The verifier has no additional stored copy.
 
 Both grades must come from the same flight. Approach and Landing each
-contribute up to 1,000 points. One D1 batch updates the browser's best,
-prunes the board to five places, and returns the new rank. Earlier submissions
-win exact ties. Duplicate replays cannot take a second place. Improved
-flights receive a new ID, so displaced replay IDs return 404.
+contribute up to 1,000 points. Only a flight that earns a medal can be
+published. Earlier submissions win exact ties. Duplicate replays cannot
+take a second place. One D1 batch updates the browser's best, prunes old
+replays, and returns the new rank.
+
+The public list shows the top three immediately, including on an existing
+database. D1 keeps up to five replays per course (640 KiB of replay data)
+so existing links for fourth and fifth place continue to work. Improving
+a flight replaces its ID. Replaced and pruned replay IDs return 404.
 
 ## Local preview
 

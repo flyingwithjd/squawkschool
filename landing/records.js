@@ -1,9 +1,10 @@
-import {encode,fromToken,maxBytes,token,version} from './recording.js?v=b2fdb9d120'
+import {encode,fromToken,maxBytes,token,version} from './recording.js?v=f618fdb1d7'
 
 const total=score=>score ? score.approach+score.landing : 0
 const points=score=>total(score).toLocaleString('en-US')
 const split=score=>'Approach '+score.approach+' · Landing '+score.landing
-const places=5
+const medals=['Gold','Silver','Bronze']
+const boardTitle='Top '+medals.length
 const pilotKeys=new Map()
 
 export function createRecords(base,fields,storage,watch,pause){
@@ -54,7 +55,7 @@ export function createRecords(base,fields,storage,watch,pause){
     playing?.abort()
     dialog.close()
     dialog.remove()
-    if(origin && !origin.trigger.isConnected)origin.panel.querySelector('.top-five')?.focus({preventScroll:true})
+    if(origin && !origin.trigger.isConnected)origin.panel.querySelector('.top-places')?.focus({preventScroll:true})
     origin=null
   }
   function show(id,title,content,trigger){
@@ -88,12 +89,14 @@ export function createRecords(base,fields,storage,watch,pause){
       const bytes=new Uint8Array(await response.arrayBuffer())
       if(!bytes.length || bytes.length>maxBytes)throw new Error()
       const pilot=decodeURIComponent(response.headers.get('X-Pilot')||'ANON')
-      const label=row && row.rank>1?'Top 5 · #'+row.rank:'Global record'
+      const label=row && row.rank>1?medals[row.rank-1]+' medal':'Global record'
       if(!signal.aborted)watch(id,token(bytes),label+' · '+pilot)
     }catch{
       if(signal.aborted)return
       if(row){
-        dialog.querySelector('[role=status]').textContent='This replay is unavailable. Close and reopen the Top 5 to try again.'
+        const status=dialog.querySelector('[role=status]')
+        status.textContent='This replay is unavailable. Close and reopen the '+boardTitle+' to try again.'
+        status.scrollIntoView({block:'nearest'})
         await refresh(true)
       }else button.querySelector('b').textContent='Retry'
     }finally{button.disabled=false}
@@ -101,14 +104,15 @@ export function createRecords(base,fields,storage,watch,pause){
 
   function standings(id,trigger){
     const board=leaders.get(id)
-    show(id,'Top 5','<p>Approach + Landing · 2,000 points</p><ol></ol>',trigger)
+    show(id,boardTitle,'<p>Approach + Landing · 2,000 points</p><ol></ol>',trigger)
     const list=dialog.querySelector('ol')
-    for(let rank=1;rank<=places;rank++){
+    for(const [index,medal] of medals.entries()){
+      const rank=index+1
       const entry=document.createElement('li')
-      const row=board[rank-1]
+      const row=board[index]
       entry.className='record-rank'
       entry.dataset.rank=rank
-      entry.innerHTML='<span>#'+rank+'</span>'
+      entry.innerHTML='<span class="record-medal"><i aria-hidden="true">'+rank+'</i>'+medal+'</span>'
       if(row){
         entry.innerHTML+='<strong dir="auto"></strong><small></small><b></b>'+
           '<button aria-label="Watch replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>'
@@ -116,9 +120,9 @@ export function createRecords(base,fields,storage,watch,pause){
         entry.querySelector('small').textContent=split(row)
         entry.querySelector('b').textContent=points(row)
         const button=entry.querySelector('button')
-        button.setAttribute('aria-label','Watch #'+rank+' · '+row.pilot)
+        button.setAttribute('aria-label','Watch '+medal.toLowerCase()+' medal replay · '+row.pilot)
         button.onclick=()=>play(button,id,null,row)
-      }else entry.append('Open spot')
+      }else entry.insertAdjacentHTML('beforeend','<span class="record-open">Open spot</span>')
       list.append(entry)
     }
   }
@@ -126,7 +130,7 @@ export function createRecords(base,fields,storage,watch,pause){
   function claim(mine,rank,trigger){
     const id=mine.course,leader=leaders.get(id)[0]
     const {signal}=request
-    show(id,rank===1?'Claim the global record':'Join the Top 5',
+    show(id,rank===1?'Claim the global record':'Join the '+boardTitle,
       '<div class="record-mine"><strong></strong><small></small></div><p></p>'+
       '<form><label>Display name<input name="pilot" placeholder="Your pilot name" maxlength="24" required '+
       'autocomplete="off" autocapitalize="words" autofocus></label>'+
@@ -137,7 +141,7 @@ export function createRecords(base,fields,storage,watch,pause){
     dialog.querySelector('strong').textContent=points(mine)+' / 2,000'
     dialog.querySelector('small').textContent=split(mine)
     const margin=total(mine)-total(leader)
-    note.textContent=rank>1?'Your best would place #'+rank+' on this course.':
+    note.textContent=rank>1?'Your best qualifies for '+medals[rank-1].toLowerCase()+' on this course.':
       leader?'You beat '+leader.pilot+' by '+margin+(margin===1?' point.':' points.'):'You could set the first record here.'
     input.oninput=()=>input.setCustomValidity('')
     form.onsubmit=async event=>{
@@ -167,7 +171,7 @@ export function createRecords(base,fields,storage,watch,pause){
         if(!form.isConnected)return
         status.textContent=''
         dialog.querySelector('h2').textContent=response.status===409?'Leaderboard update':
-          current.rank===1?'Global record set!':'You made the Top 5!'
+          current.rank===1?'Global record set!':'You earned '+medals[current.rank-1].toLowerCase()+'!'
         note.textContent=response.status===409?current.error:current.pilot+' is #'+current.rank+' with '+points(current)+' points.'
         form.remove()
         dialog.querySelector('button').focus()
@@ -209,18 +213,19 @@ export function createRecords(base,fields,storage,watch,pause){
         global.onclick=refresh
       }
       const top=document.createElement('button')
-      top.className='top-five'
-      top.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2v2a5 5 0 0 0 5 5m11-7h4v2a5 5 0 0 1-5 5m-5 3v5m-4 1h8"/></svg>Top 5'
-      top.setAttribute('aria-label',field.name+' Top 5')
+      // An open tab can still have the original stylesheet when this lazy module loads.
+      top.className='top-places top-five'
+      top.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2v2a5 5 0 0 0 5 5m11-7h4v2a5 5 0 0 1-5 5m-5 3v5m-4 1h8"/></svg>'+boardTitle
+      top.setAttribute('aria-label',field.name+' '+boardTitle)
       top.disabled=!board
       top.onclick=()=>standings(id,top)
       panel.append(top)
       if(board && mine && !board.some(r=>r.id===mine.publishedId && total(r)===total(mine))){
         const rank=1+board.filter(r=>total(r)>=total(mine)).length
-        if(rank>places)continue
+        if(rank>medals.length)continue
         const publish=document.createElement('button')
         publish.className='offer-record'
-        publish.textContent=rank===1?'Claim record':'Publish #'+rank
+        publish.textContent=rank===1?'Claim record':'Publish for '+medals[rank-1].toLowerCase()
         publish.onclick=()=>claim(mine,rank,publish)
         panel.append(publish)
       }
@@ -233,7 +238,7 @@ export function createRecords(base,fields,storage,watch,pause){
     try{
       const list=await (await fetchRecord('')).json()
       if(current.signal.aborted)return
-      leaders=new Map(fields.map(([id])=>[id,list.filter(row=>row.course===id)]))
+      leaders=new Map(fields.map(([id])=>[id,list.filter(row=>row.course===id && row.rank<=medals.length)]))
     }catch{
       if(current.signal.aborted)return
       leaders=null
@@ -241,7 +246,7 @@ export function createRecords(base,fields,storage,watch,pause){
     const focused=document.activeElement
     const parent=focused.closest('.course-records,.personal-record')
     render()
-    if(parent)parent.querySelector('.top-five')?.focus({preventScroll:true})
+    if(parent)parent.querySelector('.top-places')?.focus({preventScroll:true})
   }
   async function personal(panel,f,controls,approach,landing){
     const course=f.env.difficulty,flight={course,approach,landing}
