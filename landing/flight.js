@@ -2161,7 +2161,7 @@
       }
     }
   }
-  // Keyboard travel stays where the pilot leaves it. Shift and touch
+  // Keyboard travel stays where the pilot leaves it. S and touch
   // release use the same return to neutral, before recording the input.
   function keyboardRudder(position=0) {
     let value=position,side=0,last=0,age=0,returnFrom=null

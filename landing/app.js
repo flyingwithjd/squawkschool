@@ -1,4 +1,4 @@
-import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=278c52ed63'
+import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=ea135ff21b'
 
 whenUnlocked(() => {
   const $ = id => document.getElementById(id)
@@ -63,10 +63,10 @@ whenUnlocked(() => {
   let f, mode = 'ready', dialog = '', previousFocus, lastCue
   let history = [], best = null, previousTime, carry = 0, frame, drag
   let tape, shared
-  const recording=()=>import('./recording.js?v=278c52ed63')
+  const recording=()=>import('./recording.js?v=ea135ff21b')
   let book
   async function records(){
-    const {createRecords}=await import('./records.js?v=278c52ed63')
+    const {createRecords}=await import('./records.js?v=ea135ff21b')
     return book??=createRecords(recordsUrl,fields,storage,watchReplay,()=>disposeReplay?.pause())
   }
   let sound, assisted = false
@@ -391,7 +391,7 @@ whenUnlocked(() => {
       const e=f.env
       const brief=e.cliff?'The needles lead to the faded stripe. Land just left of it.':
         e.cloud?'Follow the gold cross through cloud. Look for green lights beyond the creek.':
-        e.mesa?(matchMedia('(pointer:coarse)').matches?'Slide the pedals to steer. Lift your thumb to ease back to center.':'A / D adjust the rudder. Release to hold. Shift to center.'):
+        e.mesa?(matchMedia('(pointer:coarse)').matches?'Slide the pedals to steer. Lift your thumb to ease back to center.':'A / D adjust the rudder. Release to hold. S to center.'):
         'Grab the yoke to start. Follow the lights across the lake.'
       cue(e.name,dimensions(e)+' · '+conditions(e),brief)
     } else if(f.reason) {
@@ -712,7 +712,7 @@ whenUnlocked(() => {
     const {aim}=picking?LandingFields.easy:f.env
     sheet('help','Cessna 172S','How to fly',
       '<p><strong>1 &nbsp; Fly the yoke.</strong> Choose a course to see the cockpit. Grab the yoke or press Start to fly immediately. Pull down to raise the nose, push up to lower it, and move sideways to bank. Release to center the yoke. Bank the other way to level out. The arrow shows wind drift at the airplane. The windsock at Valley, High Mesa and Pine Hollow shows the wind at the runway. With sound on, listen for a rush of air as a gust hits.</p>'+
-      (picking || course==='medium'?'<p><strong>Manual rudder · High Mesa.</strong> Press A for left rudder or D for right. Tap for a small correction or hold to move faster. Release the key to keep that position. Press either Shift key to ease back to center.</p>'+
+      (picking || course==='medium'?'<p><strong>Manual rudder · High Mesa.</strong> Press A for left rudder or D for right. Tap for a small correction or hold to move faster. Release the key to keep that position. Press S to ease back to center.</p>'+
         '<p><strong>Touch controls.</strong> Slide your left thumb across the pedals while flying the yoke with your right. Lift your left thumb to ease the pedals back to center.</p>':'')+
       '<p><strong>2 &nbsp; Track the centerline.</strong> Watch the runway edges for sideways drift. At Pine Hollow, line up between the wheel tracks in the grass. Make small corrections and keep just enough bank into the wind to cancel drift.</p>'+
       '<p><strong>ILS-style guidance.</strong> Fly toward the gold cross in the upper left. The vertical needle tracks the runway centerline, including the original faded stripe at The Notch. The horizontal needle tracks the glide path. If the cross is low and left, you’re high and right. Aim for the center of the white ring. The needles respond more gently farther out. The gauge fades as you clear the fog or clouds, or just before the threshold on clear days.</p>'+
@@ -928,7 +928,7 @@ whenUnlocked(() => {
     if(e.code==='Space'&&e.target.tagName==='BUTTON')return
     if(picking)return
     if(!e.repeat) {
-      if((e.code==='ShiftLeft'||e.code==='ShiftRight') && mode==='fly' && f?.manualRudder && !pedalDrag){
+      if(e.code==='KeyS' && mode==='fly' && f?.manualRudder && !pedalDrag){
         // Ignore keys still down at reset until a fresh press.
         pedalKeys.clear()
         pedalInput?.center(f.rudder)

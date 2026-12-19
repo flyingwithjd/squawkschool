@@ -61,7 +61,7 @@ for(const side of [-1,1]){
   assert.ok(Math.abs(keys.step()-side*.086)<.002,'Next press starts fresh')
 }
 
-// The first Shift press cancels a key still down. Extra resets during
+// The first S press cancels a key still down. Extra resets during
 // the return do not slow it down. Touch release has the same response.
 for(const start of [-1,-.64,.27,1]){
   const touch=L.keyboardRudder(),keys=L.keyboardRudder()
@@ -100,7 +100,7 @@ for(const side of [-1,1]){
   assert.ok(keys.holding)
 }
 
-// Record the held pedal through the actual linkage, then center on Shift.
+// Record the held pedal through the actual linkage, then center on S.
 for(const side of [-1,1]){
   const keys=L.keyboardRudder(),f=L.initial('final',L.practice('medium'),true),tape=L.inputTape()
   const advance=()=>tape.step(f,{pull:0,turn:0,rudder:keys.step()})
