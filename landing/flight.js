@@ -2167,19 +2167,31 @@
     const nudge=.04, fullRate=6
     let side=0,down=false,last=0,period=0,age=0,value=0
     let level=0,grace=0,holding=false
+    // Shift gives continuous travel. Start slowly for small corrections,
+    // then smoothly accelerate to cross the pedal range on a long press.
+    function adjust(time,limit){
+      const elapsed=(time-last)/1000
+      const seconds=Number.isFinite(elapsed)?clamp(elapsed-age,0,limit):dt
+      const rate=.30+.80*smooth((age+seconds/2-.12)/.50)
+      value=clamp(value+side*rate*seconds,-1,1)
+      age+=seconds
+    }
     return {
       get holding(){return holding},
       hold(position){
         holding=true
-        value=Math.round(position*100)/100
+        down=false
+        value=position
       },
       press(direction,time){
+        if(down && direction===side)return
         if(holding){
-          // Whole percentage points keep repeated adjustments reversible.
-          value=clamp(Math.round(value*100)+2*direction,-100,100)/100
+          side=direction
+          down=true
+          age=0
+          last=time
           return
         }
-        if(down && direction===side)return
         const gap=(time-last)/1000
         if(side!==direction || gap<=0 || gap>.65){
           period=0
@@ -2199,7 +2211,11 @@
         // Bridge normal variation in the spacing between presses.
         grace=period ? Math.min(.65,1.15*period+.015) : .14
       },
-      release(){down=false},
+      release(time){
+        // Include the part of a press between frames, even a whole quick tap.
+        if(holding && down && Number.isFinite(time))adjust(time,1/30)
+        down=false
+      },
       center(position=value){
         // Start at the actual pedal travel, even if a thumb or held
         // command moved faster than the simulated linkage could follow.
@@ -2211,8 +2227,11 @@
         age=grace=period=0
         last=-Infinity
       },
-      step(){
-        if(holding)return value
+      step(time){
+        if(holding){
+          if(down)adjust(time,dt)
+          return value
+        }
         if(!down && !value && age>=grace)return 0
         age+=dt
         // Ease out of a missed beat. Holding sustains only the small

@@ -107,24 +107,50 @@ for(const side of [-1,1]){
   assert.equal(keys.step(),-.04)
 }
 
-// Shift captures the current position, even between beats. Fine taps
-// cross neutral without drift, preserve sign and stop at either limit.
+// With Shift, travel depends on how long the key is down, including
+// presses that start and end between frames. Key repeat has no effect.
+for(const side of [-1,1]){
+  for(const [ticks,expected] of [[6,.015],[12,.03],[30,.081],[60,.259],[120,.804],[150,1]]){
+    const keys=L.keyboardRudder()
+    keys.hold(0)
+    keys.press(side,0)
+    let previous=0
+    for(let i=1;i<=ticks;i++){
+      if(i%4===0)keys.press(side,i*1000*L.dt)
+      const value=side*keys.step()
+      assert.ok(value>=previous && value-previous<1.11*L.dt)
+      previous=value
+    }
+    assert.ok(Math.abs(previous-expected)<.001)
+    keys.release()
+    for(let i=0;i<240;i++)assert.equal(side*keys.step(),previous)
+  }
+  const keys=L.keyboardRudder()
+  keys.hold(0)
+  keys.press(side,101)
+  assert.equal(keys.step(100),0,'No travel before keydown')
+  keys.release(111)
+  assert.ok(Math.abs(side*keys.step(116)-.003)<1e-6)
+}
+
+// Capture the current position even between beats. Change direction
+// with fine control, cross neutral smoothly and stop at either limit.
 for(const side of [-1,1]){
   const keys=L.keyboardRudder()
   keys.press(side,0)
-  keys.hold(side*.27)
+  keys.hold(side*.273)
   keys.release()
-  for(let i=0;i<240;i++)assert.equal(keys.step(),side*.27)
-  for(let i=1;i<=14;i++){
-    keys.press(-side,i*100)
-    keys.release()
-    assert.equal(keys.step(),side*(27-2*i)/100)
-  }
+  for(let i=0;i<240;i++)assert.equal(keys.step(),side*.273)
   for(const direction of [-side,side]){
-    for(let i=0;i<110;i++){
-      keys.press(direction,i*100)
-      keys.release()
+    let previous=keys.step()
+    keys.press(direction,0)
+    for(let i=0;i<260;i++){
+      const value=keys.step(),delta=direction*(value-previous)
+      assert.ok(delta>=0 && delta<1.11*L.dt)
+      if(i===0)assert.ok(delta>0 && delta<.003)
+      previous=value
     }
+    keys.release()
     assert.equal(keys.step(),direction)
   }
   assert.equal(keys.holding,true)
