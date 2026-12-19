@@ -1,11 +1,11 @@
-import {controllerCalls} from "./controller-calls.js?v=e1feb68ba6";
-import {buildEncounter,towerTraffic} from "./encounters.js?v=e1feb68ba6";
-import {towerChallenges} from "./tower-challenges.js?v=e1feb68ba6";
-import {fieldChallenges} from "./field-challenges.js?v=e1feb68ba6";
+import {controllerCalls} from "./controller-calls.js?v=c7741bf882";
+import {buildEncounter,towerTraffic} from "./encounters.js?v=c7741bf882";
+import {towerChallenges} from "./tower-challenges.js?v=c7741bf882";
+import {fieldChallenges} from "./field-challenges.js?v=c7741bf882";
 // Short radio exchanges, in teaching order. All distances, positions and runway
 // references use the same airport frame as the full flights (runwayPlan).
-import {AIRPORTS} from "./airports.js?v=e1feb68ba6";
-import {bonanza,cherokee,arrivals,patternTraffic,pickTraffic,spacingArrival,trafficAt} from "./traffic.js?v=e1feb68ba6";
+import {AIRPORTS} from "./airports.js?v=c7741bf882";
+import {bonanza,cherokee,arrivals,patternTraffic,pickTraffic,spacingArrival,trafficAt} from "./traffic.js?v=c7741bf882";
 const pick=list=>list[Math.floor(Math.random()*list.length)];
 const kw=(...items)=>items.map(item=>{
   const any=item.split("|");

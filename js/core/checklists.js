@@ -1,9 +1,9 @@
 // Training progress lives in the normal local backup, independently of
 // course completion and grading. A new edition or start condition is a
 // different rehearsal. Never carry a checked item across aircraft.
-import { S, save } from "./store.js?v=e1feb68ba6";
-import { preferredPanel } from "./skyhawk.js?v=e1feb68ba6";
-import { book, emergencies, scenarios } from "../../data/checklists/catalog.js?v=e1feb68ba6";
+import { S, save } from "./store.js?v=c7741bf882";
+import { preferredPanel } from "./skyhawk.js?v=c7741bf882";
+import { book, emergencies, scenarios } from "../../data/checklists/catalog.js?v=c7741bf882";
 
 export function checklistStyle(){
   if(document.getElementById("checklist-style")) return;

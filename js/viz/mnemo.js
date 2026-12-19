@@ -1,6 +1,6 @@
-import { revealInPlace } from "./reveal-in-place.js?v=e1feb68ba6";
-import { frame, chips } from "./base.js?v=e1feb68ba6";
-import { h, esc, shuffle } from "../core/util.js?v=e1feb68ba6";
+import { revealInPlace } from "./reveal-in-place.js?v=c7741bf882";
+import { frame, chips } from "./base.js?v=c7741bf882";
+import { h, esc, shuffle } from "../core/util.js?v=c7741bf882";
 // Each item pairs its letter or index, meaning and explanation with a practice situation.
 export const SETS = {
   handprop: { list: true, name: "Propeller safety", what: "A starter won’t turn. What now?", src: "AFH 2", items: [

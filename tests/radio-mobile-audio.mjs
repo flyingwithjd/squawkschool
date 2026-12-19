@@ -113,6 +113,7 @@ async function check(device){
     assert.ok(await p.isVisible("#fs-sayagain"));
   } else {
     await p.tap("[data-mission=sqf-pattern-first]");
+    await p.waitForSelector("#fs-dock");
     assert.ok(await p.isVisible("#hear-example"));
     await p.tap("#hear-example");
     await expectVoice(1);
@@ -164,6 +165,7 @@ async function randomFlight(scenario){
     });
   }
   await p.tap("#random-situation");
+  await p.waitForSelector("#fs-dock");
   assert.equal(await p.evaluate(()=>window.__rd.meta.id),"radio-"+scenario);
   // Ground responds only after the pilot requests taxi, including after landing.
   if(scenario==="taxi" || scenario==="parking"){

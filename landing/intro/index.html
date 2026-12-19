@@ -5,37 +5,53 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#090e14">
-<meta name="build" content="e1feb68ba6">
+<meta name="build" content="c7741bf882">
   <title>Valley · Intro · Landing Challenge</title>
+  <script>window.sqsGateTimer=setTimeout(()=>document.documentElement.classList.add("boot-slow"),6000)</script>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <style>html.locked body>:not(#gate):not(#startup),html:not(.locked) #gate{display:none!important}</style>
-  <link rel="stylesheet" href="../../css/app.css?v=e1feb68ba6">
-  <link rel="stylesheet" href="../../css/activities.css?v=e1feb68ba6">
-  <link rel="stylesheet" href="../style.css?v=e1feb68ba6">
-  <script type="module" src="../../js/gate.js?v=e1feb68ba6" onerror="document.documentElement.classList.add('boot-error')"></script>
-  <script defer src="../wreck.js?v=e1feb68ba6"></script>
-  <script defer src="../flight.js?v=e1feb68ba6"></script>
-  <script defer src="../airfield.js?v=e1feb68ba6"></script>
-  <script defer src="../weather.js?v=e1feb68ba6"></script>
-  <script defer src="../horizon.js?v=e1feb68ba6"></script>
-  <script defer src="../pavement.js?v=e1feb68ba6"></script>
-  <script defer src="../mesa-soil.js?v=e1feb68ba6"></script>
-  <script defer src="../approaches.js?v=e1feb68ba6"></script>
-  <script defer src="../scenery.js?v=e1feb68ba6"></script>
-  <script defer src="../engine-samples.js?v=e1feb68ba6"></script>
-  <script defer src="../audio.js?v=e1feb68ba6"></script>
-  <script defer src="../skyhawk.js?v=e1feb68ba6"></script>
-  <script defer src="../engine.js?v=e1feb68ba6"></script>
-  <script defer src="../impact.js?v=e1feb68ba6"></script>
-  <script defer src="../damage.js?v=e1feb68ba6"></script>
-  <script defer src="../replay.js?v=e1feb68ba6"></script>
-  <script defer src="../sessions.js?v=e1feb68ba6"></script>
-  <script type="module" src="../app.js?v=e1feb68ba6"></script>
+  <style>html.locked body>:not(#gate):not(#startup),html:not(.locked) #gate:not(.approved){display:none!important}</style>
+  <script type="module" src="../../js/gate.js?v=c7741bf882" onerror="document.documentElement.classList.add('boot-error')"></script>
+  <script defer src="../fields.js?v=c7741bf882"></script>
+  <script defer src="../audio.js?v=c7741bf882"></script>
+  <script type="module" id="landing-app" src="../app.js?v=c7741bf882"></script>
+  <script>
+    // Saved course links can fetch the flight scripts alongside the page.
+    // At the picker, wait for an actual selection before downloading them.
+    const landingAssets=(()=>{
+      const entry=new URL(document.getElementById('landing-app').src)
+      const src=name=>new URL(name+'.js'+entry.search,entry)
+      const files={
+        flight:[], wreck:[], horizon:[], 'mesa-soil':[], skyhawk:[], engine:[], sessions:[],
+        airfield:['flight'], weather:['flight'], pavement:['flight'], approaches:['flight'],
+        scenery:['flight'], impact:['flight'], damage:['impact'], replay:['airfield','damage']
+      }
+      let requested=false
+      function preload(){
+        if(requested)return
+        requested=true
+        for(const name in files){
+          const link=document.createElement('link')
+          link.rel='preload'
+          link.as='script'
+          link.href=src(name)
+          document.head.append(link)
+        }
+      }
+      try{
+        const direct=location.pathname.replace(/index\.html$/,'')!==new URL('./',entry).pathname
+        if(direct && localStorage.getItem('sqs.access')==='1')preload()
+      }catch{}
+      return {files,src,preload}
+    })()
+  </script>
+  <link rel="stylesheet" href="../../css/app.css?v=c7741bf882">
+  <link rel="stylesheet" href="../../css/activities.css?v=c7741bf882">
+  <link rel="stylesheet" href="../style.css?v=c7741bf882">
 </head>
 <body data-picking>
 <div id="gate" class="gate" hidden>
-  <form class="gate-box" autocomplete="off" onsubmit="this.dataset.pending='1';this.querySelector('.gate-err').textContent='Loading…';return false">
+  <form class="gate-box" autocomplete="off" onsubmit="this.dataset.pending='1';return false">
     <svg class="gate-mark" viewBox="2 35 98 34" aria-hidden="true" focusable="false"><mask id="sqgap1" maskUnits="userSpaceOnUse" x="0" y="30" width="110" height="45"><rect x="0" y="30" width="110" height="45" fill="#fff"/><path d="M4 64 C22 52 42 38 58 38 C68 38 73 46 70 54 C67 61 58 64 46 65 C32 66 16 66 4 64 Z" fill="none" stroke="#000" stroke-width="0.8"/></mask><g mask="url(#sqgap1)"><path d="M68 42 L86 42 L71 48 Z" fill="#F2F1EC"/><path d="M67.75 51 L84 61 L63.6 58.6 Z" fill="#F2F1EC"/></g><path d="M4 64 C22 52 42 38 58 38 C68 38 73 46 70 54 C67 61 58 64 46 65 C32 66 16 66 4 64 Z" fill="#F2F1EC"/><circle cx="59" cy="46" r="3.4" fill="#090d13"/><path d="M88.09 46.12 A10 10 0 0 1 88.09 57.88" fill="none" stroke="#ffda65" stroke-width="5" stroke-linecap="round"/><path d="M93.75 42.01 A17 17 0 0 1 93.75 61.99" fill="none" stroke="#ffad42" stroke-width="5" stroke-linecap="round"/></svg>
     <div class="gate-word mono">Squawk School</div>
     <h1 class="gate-h">Learn it. Squawk it.</h1>
@@ -92,11 +108,11 @@
     </div>
   </div>
 </header>
-<aside id="startup" role="status"><span>Loading Landing Challenge…</span><span class="startup-error">This page couldn’t load. Please try again.</span><button type="button" class="btn" onclick="location.reload()">Reload page</button></aside>
-<script src="../../js/activities.js?v=e1feb68ba6"></script>
+<aside id="startup" role="status" hidden><span class="startup-error">This page couldn’t open.</span><span class="startup-slow">Still waiting for a connection.</span><button type="button" class="btn" onclick="location.reload()">Reload page</button></aside>
+<script async src="../../js/activities.js?v=c7741bf882"></script>
 <main id="landing-main" tabindex="-1">
   <section class="sim" data-mode="ready" data-picking aria-label="Landing simulator">
-    <div id="courses" role="group" aria-labelledby="course-title">
+    <div id="courses" hidden role="group" aria-labelledby="course-title">
       <div class="course-heading">
         <div>
           <div class="eyebrow">Cessna 172S</div>

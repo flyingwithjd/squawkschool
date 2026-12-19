@@ -4,10 +4,32 @@ const blank = () => ({ v: 1, created: Date.now(), items: {}, lessons: {}, notes:
 function read() {
   try { return localStorage.getItem(KEY); } catch { return null; }
 }
-function load(record) {
+const record = v => v && typeof v === "object" && !Array.isArray(v);
+// Keep intact lessons and answers even if a list in an older save is
+// missing or damaged. Use the same shapes for disk, cross-tab and import.
+function normalize(saved) {
+  const defaults = blank();
+  const state = {...defaults, ...saved, settings:{...defaults.settings,...saved.settings}};
+  for (const key of ["items","lessons","notes","blind"])
+    if (!record(state[key])) state[key] = {};
+  state.sims = Array.isArray(state.sims) ? state.sims.filter(record) : [];
+  for (const key of ["items","lessons","blind"]) {
+    for (const [id, value] of Object.entries(state[key])) {
+      if (key === "blind" && value === true) continue;
+      if (!record(value)) delete state[key][id];
+      else if (key === "lessons" && !Array.isArray(value.read)) value.read = [];
+      else if (key === "items" && "h" in value) {
+        if (!Array.isArray(value.h)) value.h = [];
+        else if (!value.h.every(record)) value.h = value.h.filter(record);
+      }
+    }
+  }
+  return state;
+}
+function load(text) {
   try {
-    const s = JSON.parse(record);
-    if (s?.v === 1) return {...blank(), ...s, settings:{...blank().settings,...s.settings}};
+    const s = JSON.parse(text);
+    if (s?.v === 1) return normalize(s);
   } catch {}
   return blank();
 }
@@ -45,13 +67,14 @@ export function lessonState(id) { return (state.lessons[id] ||= { visited: 0, se
 export function exportJSON() { return JSON.stringify({ app: "private-pilot-ground", exported: new Date().toISOString(), state }, null, 1); }
 export function importJSON(text) {
   const o = JSON.parse(text); const s = o && o.state ? o.state : o;
-  const record = v => v && typeof v === "object" && !Array.isArray(v);
   if (s?.v !== 1 || !record(s.items) || ["lessons","notes","blind","savedPages","settings"].some(k=>k in s && !record(s[k]))
       || Object.values(s.lessons || {}).some(v=>!record(v) || ("read" in v && !Array.isArray(v.read)))) {
     throw new Error("Choose a Squawk School progress backup.");
   }
   disk = read();
-  state = { ...blank(), ...s, testsMerged: true, settings: { ...blank().settings, ...(s.settings || {}) } }; migs.forEach((fn) => { try { fn(state); } catch (e) { console.warn("migration failed", e); } }); save(true);
+  state = normalize({...s, testsMerged:true});
+  migs.forEach((fn) => { try { fn(state); } catch (e) { console.warn("migration failed", e); } });
+  save(true);
 }
 export function reset() {
   disk = read();
@@ -70,7 +93,6 @@ window.addEventListener("pagehide", () => { if (t != null) save(true); });
 // Reapply only the edits since this tab's last write. This path runs on
 // conflicting saves, never on a normal keystroke or a single-tab save.
 function mergeChanges(base, local, next) {
-  const record = v => v && typeof v === "object" && !Array.isArray(v);
   for (const k of new Set([...Object.keys(base), ...Object.keys(local)])) {
     if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
     const was = base[k], edit = local[k], other = next[k];

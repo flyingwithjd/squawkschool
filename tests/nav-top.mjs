@@ -1,36 +1,83 @@
-// Every new page starts at the top: at phone 390x844, scroll to the bottom of a lesson section, tap Next (or Previous, or a
-// step dash), and check the page is at scrollY 0 once it settles; also for hash routes (course -> lesson, lesson -> lesson).
-// A deliberate in-page glossary jump (#/glossary/<term>) still scrolls to its row. Usage: node tests/nav-top.mjs [lessonId ...]
-import { createRequire } from "module"; const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html";
-const want = process.argv.slice(2).length ? process.argv.slice(2) : ["gl1", "gl2", "fw1"];
-let bad = 0, n = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log("   FAIL " + m); } };
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const pg = await ctx.newPage();
-await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} });
-const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
-const y = () => pg.evaluate(() => Math.round(scrollY));
-const bottom = () => pg.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-for (const id of want) {
-  await pg.goto("about:blank"); await pg.goto(BASE + "#/lesson/" + id + "/0"); await pg.waitForTimeout(1200);
-  const steps = await pg.evaluate(() => document.querySelectorAll(".prog-row").length);
-  for (let i = 0; i < Math.min(steps - 1, 8); i++) {
-    await bottom(); await pg.waitForTimeout(250);
-    const nx = pg.locator(".pg-next, [class*=next]").filter({ hasText: /Next/ }).first(); if (!(await nx.count())) { ok(false, `${id} ${i}: no Next button`); break; }
-    await nx.click(); for (const t of [60, 400, 1200]) { await pg.waitForTimeout(t === 60 ? 60 : t - 60); }
-    const sy = await y(); ok(sy === 0, `${id}: after Next from section ${i}, scrollY ${sy}`);
+// Check phone navigation with the real pager, contents menu and browser history.
+// Usage: node tests/nav-top.mjs [lessonId ...]
+import assert from "node:assert/strict";
+import { diagramTest } from "./viz-driver.mjs";
+
+const base = process.env.BASE || "http://127.0.0.1:8765/";
+const lessons = process.argv.length > 2 ? process.argv.slice(2) : ["gl1", "gl2", "fw1"];
+
+await diagramTest(async ({p, press}) => {
+  const bottom = () => p.evaluate(async () => {
+    await document.fonts.ready;
+    window.scrollTo({top:document.documentElement.scrollHeight, behavior:"instant"});
+    return scrollY;
+  });
+  const atTop = async label => {
+    const y = await p.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return scrollY;
+    });
+    assert.equal(y, 0, label);
+  };
+  const step = index => p.locator(`.prog-row[data-i="${index}"][aria-current]`).waitFor({state:"attached"});
+  const course = p.locator("#cq");
+
+  for (const id of lessons) {
+    await p.goto(base + "#/lesson/" + id + "/0");
+    await step(0);
+    const rows = p.locator(".prog-row");
+    const turns = Math.min(await rows.count() - 1, 8);
+    assert.ok(turns > 0, id + " has lesson pages");
+    for (let i = 0; i < turns; i++) {
+      await bottom();
+      // Unread pages say Finish page, read pages say Next. Quick Checks
+      // have a separate Keep reading action instead of the usual pager.
+      await press(p.locator(".secnav .pg.next, .cp-btns .skip-now"));
+      await step(i + 1);
+      await atTop(`${id} after advancing from step ${i}`);
+    }
+
+    // Select a different reading page that has a Previous control.
+    await bottom();
+    await press(p.locator(".prog-trig"));
+    const row = p.locator('.prog-row:not(.chk):not([aria-current]):not([data-i="0"])').first();
+    const target = Number(await row.getAttribute("data-i"));
+    await press(row);
+    await step(target);
+    await atTop(id + " after selecting a page in Contents");
+    await bottom();
+    await press(p.locator(".secnav .pg.prev"));
+    await step(target - 1);
+    await atTop(id + " after Previous");
+
+    await bottom();
+    await p.goto(base + "#/course");
+    await course.waitFor();
+    await atTop(id + " lesson to course");
+    // The recently opened title can wrap to a different number of lines
+    // on return. Pick a real offset that stays reachable after this change.
+    const courseY = await p.evaluate(() => {
+      window.scrollTo({top:(document.documentElement.scrollHeight - innerHeight) / 2, behavior:"instant"});
+      return scrollY;
+    });
+    assert.ok(courseY > 0, "Course must be scrolled before leaving");
+    await p.goto(base + "#/lesson/" + id + "/2");
+    await p.locator(".prog-trig").waitFor();
+    await atTop(id + " course to lesson");
+
+    // History restores the visit we left, including its scroll position.
+    await bottom();
+    await p.goBack();
+    await course.waitFor();
+    await p.waitForFunction(y => Math.abs(scrollY - y) < 3, courseY);
   }
-  // Previous and a step dash
-  await bottom(); await pg.waitForTimeout(250); const pv = pg.locator("[class*=prev]").filter({ hasText: /Previous/ }).first();
-  if (await pv.count()) { await pv.click(); await pg.waitForTimeout(1200); const sy = await y(); ok(sy === 0, `${id}: after Previous, scrollY ${sy}`); }
-  await bottom(); await pg.waitForTimeout(250); await pg.evaluate(() => document.querySelectorAll(".prog-row")[1].click()); await pg.waitForTimeout(1200); ok((await y()) === 0, `${id}: after a progress-list row, scrollY ${await y()}`);
-  // hash route change from the bottom of a page
-  await bottom(); await pg.waitForTimeout(250); await pg.evaluate(() => { location.hash = "#/course"; }); await pg.waitForTimeout(1000); ok((await y()) === 0, `${id}: lesson -> course, scrollY ${await y()}`);
-  await bottom(); await pg.waitForTimeout(250); await pg.evaluate((id) => { location.hash = "#/lesson/" + id + "/2"; }, id); await pg.waitForTimeout(1200); ok((await y()) === 0, `${id}: course -> lesson section 2, scrollY ${await y()}`);
-  // back button
-  await bottom(); await pg.waitForTimeout(250); await pg.goBack(); await pg.waitForTimeout(1000); ok((await y()) === 0, `${id}: browser Back, scrollY ${await y()}`);
-}
-// deliberate in-page jump still works
-await pg.goto(BASE + "#/glossary/Blade-angle"); await pg.waitForTimeout(1800); ok((await y()) > 100, `glossary deep link still scrolls to its entry (scrollY ${await y()})`);
-ok(!errs.length, "no page errors " + errs.slice(0, 2).join("; "));
-await b.close(); console.log(bad ? `${bad} of ${n} problem(s)` : `nav top: all ${n} good`); process.exit(bad ? 1 : 0);
+
+  await p.goto(base + "#/glossary/Blade-angle");
+  await p.waitForFunction(() => {
+    const row = document.querySelector("#g-blade-angle.hit");
+    if (!row) return false;
+    const top = row.getBoundingClientRect().top;
+    return scrollY > 100 && top >= 0 && top < innerHeight / 2;
+  });
+}, {widths:"390"});

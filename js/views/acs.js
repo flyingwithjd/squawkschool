@@ -1,7 +1,7 @@
 // A reading index, never an estimate of practical test proficiency.
-import { h } from "../core/util.js?v=e1feb68ba6";
-import { ACS_AREAS, ACS_TASKS } from "../../data/acs.js?v=e1feb68ba6";
-import { lookup, pageName } from "../core/acs-index.js?v=e1feb68ba6";
+import { h } from "../core/util.js?v=c7741bf882";
+import { ACS_AREAS, ACS_TASKS } from "../../data/acs.js?v=c7741bf882";
+import { lookup, pageName } from "../core/acs-index.js?v=c7741bf882";
 const documentURL = "https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf";
 const codeText = code => h("span", { class:"code" }, code);
 const toPage = key => h("a", {href:"#/lesson/"+key}, pageName(key));

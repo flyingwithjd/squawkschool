@@ -7,6 +7,17 @@
 import {createRequire} from "node:module";
 import fs from "fs"; import path from "path"; import crypto from "crypto";
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const section = ["landing", "radio"].find(name => process.argv.includes("--" + name));
+if (!section) {
+  const {writeCatalog} = await import("./build-catalog.mjs");
+  writeCatalog();
+  const {writeFleet} = await import("./build-fleet.mjs");
+  writeFleet();
+}
+if ((!section || section === "radio") && fs.existsSync(path.join(ROOT,"radio"))) {
+  const {writeDirectory} = await import("./build-radio-directory.mjs");
+  writeDirectory();
+}
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith(".js") ? [path.join(d, e.name)] : []));
 const files = [
   ...walk(path.join(ROOT, "js")),
@@ -17,16 +28,20 @@ const files = [
 const CSS = path.join(ROOT, "css/app.css"), HTML = path.join(ROOT, "index.html");
 const RCSS = path.join(ROOT, "radio/css/radio.css"), RHTML = path.join(ROOT, "radio/index.html");
 const LCSS = path.join(ROOT, "landing/style.css"), LHTML = path.join(ROOT, "landing/index.html");
-const extra = [RCSS, path.join(ROOT, "radio/css/school.css"), RHTML, LCSS, LHTML, path.join(ROOT, "css/activities.css"), path.join(ROOT, "css/learn.css"), path.join(ROOT, "css/flight-lab.css"), path.join(ROOT, "css/checklists.css")].filter((f) => fs.existsSync(f));
+const extra = [RCSS, path.join(ROOT, "radio/css/school.css"), RHTML, LCSS, LHTML, path.join(ROOT, "css/activities.css"), path.join(ROOT, "css/ground.css"), path.join(ROOT, "css/learn.css"), path.join(ROOT, "css/flight-lab.css"), path.join(ROOT, "css/checklists.css")].filter((f) => fs.existsSync(f));
 const strip = (t) => t.replace(/\?v=[0-9a-f]+/g, "").replace(/<meta name="build" content="[^"]*">\n?/, "");
 const hash = crypto.createHash("sha1"); for (const f of [...files, CSS, HTML, ...extra]) { hash.update(path.relative(ROOT, f)); hash.update(strip(fs.readFileSync(f, "utf8"))); }
+const fleet = path.join(ROOT, "assets/fleet");
+if (fs.existsSync(fleet)) for (const file of fs.readdirSync(fleet).filter(f=>f.endsWith(".bin")).sort()) {
+  hash.update(file);
+  hash.update(fs.readFileSync(path.join(fleet,file)));
+}
 const courses = path.join(ROOT, "landing/courses");
 for (const image of fs.readdirSync(courses).filter(f => f.endsWith(".webp")).sort()) {
   hash.update(image);
   hash.update(fs.readFileSync(path.join(courses, image)));
 }
 const V = hash.digest("hex").slice(0, 10), Q = "?v=" + V;
-const section = ["landing", "radio"].find(name => process.argv.includes("--" + name));
 const sectionDir = section && path.join(ROOT, section) + path.sep;
 let changed = 0;
 const put = (f, t) => {
@@ -38,7 +53,7 @@ for (const f of files) { let t = strip(fs.readFileSync(f, "utf8"));
   t = t.replace(/((?:\bfrom|\bimport)\s*\(?\s*)(["'`])(\.{1,2}\/[^"'`]*?\.js)\2/g, (m, pre, q, spec) => `${pre}${q}${spec}${Q}${q}`);
   put(f, t); }
 let html = strip(fs.readFileSync(HTML, "utf8"));
-html = html.replace(/href="css\/(app|learn|flight-lab)\.css"/g, `href="css/$1.css${Q}"`).replace(/src="js\/app\.js"/, `src="js/app.js${Q}"`)
+html = html.replace(/href="css\/(app|ground|learn|flight-lab)\.css"/g, `href="css/$1.css${Q}"`).replace(/src="js\/app\.js"/, `src="js/app.js${Q}"`)
   .replace(/("three":\s*"[^"]+?\.js)"/, `$1${Q}"`).replace(/<meta name="build" content="[^"]*">\n?/, "")
   .replace(/(<meta name="theme-color"[^>]*>\n)/, `$1<meta name="build" content="${V}">\n`);
 const stampMenu = t => t.replace(/((?:src|href)="(?:\.\.\/)?(?:js\/(?:activities|gate)\.js|css\/activities\.css))"/g, `$1${Q}"`);

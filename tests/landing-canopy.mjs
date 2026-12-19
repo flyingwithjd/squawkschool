@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import { diagramTest } from "./viz-driver.mjs";
 
 await diagramTest(async ({p, width}) => {
-  await p.goto(new URL("landing/", process.env.BASE || "http://127.0.0.1:8765/").href);
-  await p.locator("#courses").waitFor();
+  await p.goto(new URL("landing/extreme/", process.env.BASE || "http://127.0.0.1:8765/").href);
+  await p.locator("#fly").waitFor();
   const {dives, occlusion} = await p.evaluate(w => {
     const canvas = document.createElement("canvas");
     canvas.style = `width:${w}px;height:${Math.max(220, Math.round(w/3))}px;display:block`;

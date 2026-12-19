@@ -1,14 +1,16 @@
-import { parseSrc } from "../core/reading.js?v=e1feb68ba6";
-import { studyInfo } from "./studyhelp.js?v=e1feb68ba6";
+import { parseSrc } from "../core/reading.js?v=c7741bf882";
+import { allLabel } from "./practice.js?v=c7741bf882";
+export { allLabel };
+import { studyInfo } from "./studyhelp.js?v=c7741bf882";
 // The practice engine UI: multiple choice and ordered sequences, each followed by a one-tap confidence rating; learn/review/exam modes.
-import { h, esc, shuffle, reviewTime, toast } from "../core/util.js?v=e1feb68ba6";
-import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from "../core/srs.js?v=e1feb68ba6";
-import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=e1feb68ba6";
-import { S, save } from "../core/store.js?v=e1feb68ba6";
-import { item } from "../../data/index.js?v=e1feb68ba6";
-import { TOPICS, LESSONS, secKey } from "../../data/index.js?v=e1feb68ba6";
-import { rich, autoTerms } from "../core/rich.js?v=e1feb68ba6";
-import { figViewer, walkButton } from "./figview.js?v=e1feb68ba6";
+import { h, esc, shuffle, reviewTime, toast } from "../core/util.js?v=c7741bf882";
+import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from "../core/srs.js?v=c7741bf882";
+import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=c7741bf882";
+import { S, save } from "../core/store.js?v=c7741bf882";
+import { item } from "../../data/index.js?v=c7741bf882";
+import { TOPICS, LESSONS, secKey } from "../../data/index.js?v=c7741bf882";
+import { rich, autoTerms } from "../core/rich.js?v=c7741bf882";
+import { figViewer, walkButton } from "./figview.js?v=c7741bf882";
 // Leave the quiz open when students check a book or a regulation.
 function sources(tag) {
   if (!tag) return "";
@@ -464,11 +466,6 @@ export function session(host, opts) {
 
 // Walk the available bank in order. The cursor is a position in the original
 // bank, so newly due items behind it still get a turn after wraparound.
-export function allLabel(ids, setSize) {
-  const n = ids.filter((id) => canAsk(id)).length;
-  // Two ways into the same questions look like two different assignments.
-  return n > setSize ? `All ${n} in order` : "";
-}
 export function practiceSet(host, { ids, key, title, label, onExit, all = false, blindMax = 3, inLesson = false }) {
   ids = onlyReached([...new Set(ids)].filter((id) => item(id)));
   const allPath = { label: size => allLabel(ids, size), start: () => runAll() };

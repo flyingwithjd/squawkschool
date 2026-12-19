@@ -1,21 +1,20 @@
-import { whenUnlocked } from '../js/gate.js?v=e1feb68ba6'
+import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=c7741bf882'
 
 whenUnlocked(() => {
-  const {initial, advance, demo, clamp, KNOT, dt, path} = Landing
   const $ = id => document.getElementById(id)
-  const sim = document.querySelector('.sim'), scene = airport($('view'))
+  const sim = document.querySelector('.sim')
   const signed = value => value < 0 ? '−' + Math.abs(value) : value > 0 ? '+' + value : '0'
   const courses=$('courses')
   // Resolve against the module so links work from the picker and each course.
   const hub=new URL('./',import.meta.url)
-  const fields=Object.entries(Landing.airports)
-  const route=id=>new URL(Landing.airports[id].label.toLowerCase()+'/',hub)
+  const fields=Object.entries(LandingFields)
+  const route=id=>new URL(LandingFields[id].label.toLowerCase()+'/',hub)
   function readCourse(){
     const url=new URL(location.href)
     const legacy=url.searchParams.get('field')
     const path=url.pathname.replace(/index\.html$/,'')
     const id=fields.find(([key])=>route(key).pathname===path)?.[0]
-      ?? (Object.hasOwn(Landing.airports,legacy)?legacy:null)
+      ?? (Object.hasOwn(LandingFields,legacy)?legacy:null)
     if(legacy!==null || url.pathname!==path){
       url.searchParams.delete('field')
       url.pathname=id?route(id).pathname:hub.pathname
@@ -23,8 +22,7 @@ whenUnlocked(() => {
     }
     return id
   }
-  let course=readCourse()
-  let picking=!course
+  let course=null, picking=true
   const conditions=e=>e.night?'Dense fog':e.grass?'Thunderstorms':e.mesa?'Desert crosswind':'Lakeside sunset'
   const dimensions=e=>e.length.toLocaleString('en-US')+' × '+(e.cliff?'?':e.width+' ft')
   for(const [id,field] of fields){
@@ -39,30 +37,89 @@ whenUnlocked(() => {
     card.onclick=event=>{
       if(event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return
       event.preventDefault()
-      window.history.pushState({fromPicker:true},'',card.href)
-      showCourse(id)
+      const selected=readCourse()
+      if(selected===id)return
+      // A second tap can change the pending choice without adding a
+      // second history entry or fetching the simulation twice.
+      if(selected)window.history.replaceState({fromPicker:true},'',card.href)
+      else window.history.pushState({fromPicker:true},'',card.href)
+      navigate()
     }
     courses.append(card)
   }
-  let f = initial(), mode = 'ready', dialog = '', previousFocus, lastCue
+  let f, mode = 'ready', dialog = '', previousFocus, lastCue
   let history = [], best = null, previousTime, carry = 0, frame, drag
   let sound, assisted = false
   let disposeReplay
   let storage
   try { storage=localStorage } catch { /* Keep scores in memory. */ }
-  const log=flightLog(storage)
-  function showCourse(id){
+  // Downloads run in parallel. Only execute each classic script if
+  // all its prerequisites succeeded, including after a connection drops.
+  function script(name) {
+    return new Promise((resolve,reject)=>{
+      const tag=document.createElement('script')
+      tag.src=landingAssets.src(name)
+      tag.onload=resolve
+      tag.onerror=()=>reject(new Error('Could not load '+name+'.js'))
+      document.head.append(tag)
+    })
+  }
+  let scene, log, preparing
+  async function prepareFlight() {
+    landingAssets.preload()
+    const tasks={}
+    for(const [name,dependencies] of Object.entries(landingAssets.files)){
+      tasks[name]=Promise.all(dependencies.map(dep=>tasks[dep])).then(()=>script(name))
+    }
+    await Promise.all(Object.values(tasks))
+    loadEngine()
+    log=flightLog(storage)
+    scene=airport($('view'))
+  }
+  function showCourse(id,focus=true){
     const previous=course
     course=id
     picking=!course
     reset()
-    const focus=course?$('fly'):courses.querySelector('[data-field="'+previous+'"]')
-    focus?.focus({preventScroll:true})
+    if(focus){
+      const target=course?$('fly'):courses.querySelector('[data-field="'+previous+'"]')
+      target?.focus({preventScroll:true})
+    }
   }
-  window.addEventListener('popstate',()=>{
+  let pending
+  async function navigate(initial=false){
+    // Back or a new choice can arrive before the first download finishes.
+    if(pending){
+      pending.card.removeAttribute('aria-busy')
+      pending.done?.()
+      pending=null
+    }
     const id=readCourse()
-    if(id!==course)showCourse(id)
-  })
+    if(!id || scene){
+      if(initial || id!==course)showCourse(id,!initial)
+      return
+    }
+    const card=courses.querySelector('[data-field="'+id+'"]')
+    const request=pending={card,done:initial?null:watchStartup()}
+    card.setAttribute('aria-busy','true')
+    try{
+      preparing??=prepareFlight()
+      await preparing
+      if(pending!==request)return
+      showCourse(id,!initial)
+      request.done?.()
+    }catch(error){
+      if(pending!==request)return
+      if(initial)throw error
+      retryStartup(error)
+    }finally{
+      if(pending===request){
+        card.removeAttribute('aria-busy')
+        pending=null
+      }
+    }
+  }
+  window.addEventListener('popstate',()=>navigate())
   $('landing-home').onclick=()=>{
     if(!course)return
     if(window.history.state?.fromPicker)return window.history.back()
@@ -82,7 +139,7 @@ whenUnlocked(() => {
     for(const area of sim.querySelectorAll('.window,.panel,.rail'))area.hidden=picking
     $('restart').hidden=mode==='ready'
     markerButton.hidden=picking || !!f.env.night
-    const nightBest=f.env.night && log.nightBest()
+    const nightBest=!picking && f.env.night && log.nightBest()
     $('best').textContent=nightBest?'★ Best landing · '+Landing.scoreLetter(nightBest)+' · '+nightBest+' / 1,000':
       best?'Best landing · '+best.letter+' · '+best.score+' / 1,000':''
   }
@@ -113,20 +170,27 @@ whenUnlocked(() => {
     if(i%10===0) {span.className='major';span.textContent=270+i}
     $('tape').append(span)
   }
-  const needle=(error,fullScale)=>26*clamp(error/fullScale,-1,1)
+  const needle=(error,fullScale)=>26*Landing.clamp(error/fullScale,-1,1)
+  // Most readouts keep the same rounded value across many rendered frames.
+  // Avoid replacing text nodes and invalidating panel layout every tick.
+  function readout(id,value) {
+    const node=$(id), text=String(value)
+    if(node.textContent!==text)node.textContent=text
+  }
   function instruments() {
+    const {clamp,KNOT,path}=Landing
     const kt = Landing.kias(f)
-    $('speed').textContent=Math.round(kt)
+    readout('speed',Math.round(kt))
     const height=Landing.clearance(f)
-    $('height').textContent=height>0 && height<9.95 ? Math.max(.1,height).toFixed(1) : Math.round(height)
-    $('vsread').textContent=signed(Math.round(f.vz*12)*5)
-    $('pitch').textContent=signed(Math.round(f.pitch*10)/10)+'°'
+    readout('height',height>0 && height<9.95 ? Math.max(.1,height).toFixed(1) : Math.round(height))
+    readout('vsread',signed(Math.round(f.vz*12)*5))
+    readout('pitch',signed(Math.round(f.pitch*10)/10)+'°')
     $('speedMark').style.left=clamp((kt-30)*100/60,0,100)+'%'
     $('heightMark').style.left=clamp(height/1.6,0,100)+'%'
     const cross = Math.round(f.wind.cross/KNOT)
     $('power').hidden=!f.idle && f.power>=1
-    $('power').textContent=f.idle?'Auto idle':'Power ↓'
-    $('windRead').textContent=cross ? Math.abs(cross)+' kt '+(cross>0?'→':'←') : 'Calm'
+    readout('power',f.idle?'Auto idle':'Power ↓')
+    readout('windRead',cross ? Math.abs(cross)+' kt '+(cross>0?'→':'←') : 'Calm')
     $('status').toggleAttribute('data-left',cross<0)
     $('status').style.setProperty('--gust',LandingWeather.gust(f).toFixed(2))
     const {pull,turn}=f
@@ -141,7 +205,7 @@ whenUnlocked(() => {
       panel.style.removeProperty('--strike-side')
     }
     $('tape').style.transform='translateX('+(-f.yaw*6.9)+'px)'
-    $('heading').textContent=Math.round(270+f.yaw)+'°'
+    readout('heading',Math.round(270+f.yaw)+'°')
     const ils=LandingWeather.approachOpacity(f)
     $('ils').hidden=!ils
     if(ils){
@@ -180,6 +244,7 @@ whenUnlocked(() => {
       Landing.endPanel.reach(left.x)-left.s,Landing.endPanel.reach(right.x)-right.s))
   }
   function coach() {
+    const {path}=Landing
     if(f.lightningHit)return cue('Lightning strike',f.lightningHit.bearing<0?'Left wing damaged':'Right wing damaged','This approach is unscored.','Wing damage')
     const brush=f.brushLog?.at(-1)
     if(brush&&!f.ended&&!f.stalled&&!f.warning&&f.time-brush.last<1.35){
@@ -288,6 +353,16 @@ whenUnlocked(() => {
     if($('listen')) $('listen').hidden = true
   }
   if(!AudioEngine) unavailable()
+  // The synthesized stall horn works on the picker without the engine
+  // recordings. Slow or unavailable audio should never block a flight.
+  let recordings
+  function loadEngine(){
+    if(!audible || recordings)return
+    recordings=script('engine-samples').catch(error=>{
+      recordings=null
+      console.warn(error)
+    })
+  }
   function wakeSound() {
     if(!audible || document.hidden)return
     clearTimeout(sleepTimer)
@@ -307,7 +382,8 @@ whenUnlocked(() => {
           source.start()
         }
       }
-      sound ||= createLandingAudio(ctx, LandingSamples)
+      if(!picking)loadEngine()
+      sound ||= createLandingAudio(ctx)
     } catch {
       unavailable()
     }
@@ -322,7 +398,7 @@ whenUnlocked(() => {
   function syncSound() {
     const on = audible && active()
     if(on)wakeSound()
-    sound?.update(f,on)
+    if(f)sound?.update(f,on)
     if(ctx && !on)sleepAfter(dialog==='result'?600:180)
   }
   function restoreOutput() {
@@ -355,6 +431,7 @@ whenUnlocked(() => {
     if(!active()) return
     if(previousTime!==undefined)carry+=Math.min(.1,(time-previousTime)/1000)
     previousTime=time
+    const {advance,demo,dt}=Landing
     while(carry>=dt && !f.ended) {
       advance(f, mode==='demo'?demo(f):stick,dt)
       LandingReplay.record(history,f)
@@ -380,12 +457,16 @@ whenUnlocked(() => {
     cancelAnimationFrame(frame)
     if(kind==='ready') {
       assisted=false
-      const env=Landing.practice(course || 'easy')
-      document.title=course?env.name+' · '+env.label+' · Landing Challenge':'Landing Challenge · Cessna 172S'
-      f=initial('final',env)
       history=[]
-      LandingReplay.record(history,f)
-      $('view').setAttribute('aria-label','Pilot’s view of '+env.name+(env.night?' in dense fog on a damaged mountain strip':env.grass?' in low clouds and rain at dusk':env.mesa?' across a red rock canyon in a crosswind':' across the lake at sunset'))
+      if(picking){
+        document.title='Landing Challenge · Cessna 172S'
+      }else{
+        const env=Landing.practice(course)
+        document.title=env.name+' · '+env.label+' · Landing Challenge'
+        f=Landing.initial('final',env)
+        LandingReplay.record(history,f)
+        $('view').setAttribute('aria-label','Pilot’s view of '+env.name+(env.night?' in dense fog on a damaged mountain strip':env.grass?' in low clouds and rain at dusk':env.mesa?' across a red rock canyon in a crosswind':' across the lake at sunset'))
+      }
       clearInput()
     } else {
       document.activeElement.blur()
@@ -394,6 +475,7 @@ whenUnlocked(() => {
     setControls()
     render()
     syncSound()
+    if(picking)f=null
   }
   function sheet(type, kicker, title, body, actions) {
     if(!dialog)previousFocus=document.activeElement
@@ -452,6 +534,7 @@ whenUnlocked(() => {
       [['Restart',restart],['Resume',resume,true]])
   }
   function help() {
+    const {aim}=picking?LandingFields.easy:f.env
     sheet('help','Cessna 172S','How to fly',
       '<p><strong>1 &nbsp; Fly the yoke.</strong> Choose a course to see the cockpit. Grab the yoke or press Start to fly immediately. Pull down to raise the nose, push up to lower it, and move sideways to bank. Release to center the yoke. Bank the other way to level out. The arrow shows wind drift at the airplane. The windsock at Valley, High Mesa and Pine Hollow shows the wind at the runway. With sound on, listen for a rush of air as a gust hits.</p>'+
       '<p><strong>2 &nbsp; Track the centerline.</strong> Watch the runway edges for sideways drift. At Pine Hollow, line up between the wheel tracks in the grass. Make small corrections and level the wings before touchdown.</p>'+
@@ -472,7 +555,7 @@ whenUnlocked(() => {
       '<p><strong>Start over.</strong> Select Restart or press R to reset the approach, even during rollout. Choose Courses to switch runways.</p>'+
       '<p><strong>Approach grade.</strong> After you have time to line up, the simulator tracks your glide path, speed, bank and distance from center. It also checks your heading and descent as power reaches idle at about 20 ft. That locks in your Approach grade.</p>'+
       '<p><strong>Landing grade.</strong> The flare, touchdown and rollout earn a separate score out of 1,000. Personal bests use your Landing score. A crash or runway departure gives the whole flight an F and shows what happened.</p>'+
-      '<p><strong>A+ landing</strong> &nbsp; Touch down '+(f.env.aim+50).toLocaleString('en-US')+'–'+(f.env.aim+400).toLocaleString('en-US')+' ft past the threshold at 44–51 KIAS and 40 ft/min or less. Stay within 4 ft of center with 6–9.5° nose up and heading within 0.65° of the runway. The game allows 1° of bank plus 0.2° per knot of crosswind when banking into the wind, up to 3° total. Avoid stalls, ballooning and bounces. Keep drift below 1.2 ft/s at contact and nosewheel sink at or below 25 ft/min. During rollout, stay within 7 ft of center and below 3° of bank.</p>'+
+      '<p><strong>A+ landing</strong> &nbsp; Touch down '+(aim+50).toLocaleString('en-US')+'–'+(aim+400).toLocaleString('en-US')+' ft past the threshold at 44–51 KIAS and 40 ft/min or less. Stay within 4 ft of center with 6–9.5° nose up and heading within 0.65° of the runway. The game allows 1° of bank plus 0.2° per knot of crosswind when banking into the wind, up to 3° total. Avoid stalls, ballooning and bounces. Keep drift below 1.2 ft/s at contact and nosewheel sink at or below 25 ft/min. During rollout, stay within 7 ft of center and below 3° of bank.</p>'+
       '<p class="fine">These are game targets. Speed targets vary with weight. Pitch reads about 2.5° with all three wheels on level pavement. This simplified simulator assists with rudder, power and braking. Height shows wheel clearance. Grades are for this experiment only. See the <a target="_blank" rel="noopener" href="https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/10_afh_ch9.pdf">FAA Airplane Flying Handbook, chapter 9</a>.</p>',
       mode==='ready'?[['Back',resume,true]]:[['Resume',resume,true]])
     if($('listen')) $('listen').onclick=()=>{
@@ -585,7 +668,7 @@ whenUnlocked(() => {
     else if(mode==='demo')start('fly')
     else restoreOutput()
     if(mode!=='fly')return
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,travel:clamp(control.clientWidth*.55,72,180)}
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,travel:Landing.clamp(control.clientWidth*.55,72,180)}
     control.setPointerCapture(e.pointerId)
     control.classList.add('active')
   })
@@ -621,5 +704,5 @@ whenUnlocked(() => {
     pause()
   })
   new ResizeObserver(()=>{if(!picking){scene(f,markers);coach()}}).observe($('view'))
-  start('ready')
+  return navigate(true)
 })

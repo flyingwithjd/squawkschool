@@ -1,15 +1,15 @@
-import { studyInfo } from "./studyhelp.js?v=e1feb68ba6";
+import { studyInfo } from "./studyhelp.js?v=c7741bf882";
 // "Review blind spots": one flow that rereads the exact pages behind your open blind spots, then asks only those blind
 // spots. The 12-hour rule holds: a blind spot is asked only once its wait is over; the pages can be reread any time.
-import { h, reviewTime, fmtDue } from "../core/util.js?v=e1feb68ba6";
-import { canAsk, isBlind, nextReviewAt } from "../core/srs.js?v=e1feb68ba6";
-import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/index.js?v=e1feb68ba6";
-import { blindList, reviewSet, REVIEW_SIZE } from "../core/progress.js?v=e1feb68ba6";
-import { pagesOf } from "../core/flow.js?v=e1feb68ba6";
-import { destroyAll } from "../viz/index.js?v=e1feb68ba6";
-import { loadLesson, renderPage } from "./lesson.js?v=e1feb68ba6";
-import { session } from "./quiz.js?v=e1feb68ba6";
-import { progressMenu } from "./progmenu.js?v=e1feb68ba6";
+import { h, reviewTime, fmtDue } from "../core/util.js?v=c7741bf882";
+import { canAsk, isBlind, nextReviewAt } from "../core/srs.js?v=c7741bf882";
+import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/index.js?v=c7741bf882";
+import { blindList, reviewSet, REVIEW_SIZE } from "../core/progress.js?v=c7741bf882";
+import { pagesOf } from "../core/flow.js?v=c7741bf882";
+import { destroyAll } from "../viz/index.js?v=c7741bf882";
+import { loadLesson, renderPage } from "./lesson.js?v=c7741bf882";
+import { session } from "./quiz.js?v=c7741bf882";
+import { progressMenu } from "./progmenu.js?v=c7741bf882";
 const MAXP = 6;
 // Prioritize missed questions as in Review, then work through their
 // teaching pages in course order. Keep the remaining pages one tap away.
@@ -114,7 +114,7 @@ export function blindLesson(host, at) {
 
   function lesson(sec,step) {
     const x = step.x;
-    sec.append(h("p",{class:"dim"},"Loading…"));
+    sec.append(h("p",{class:"label bl-where"}, x.page.title || x.page.label));
     loadLesson(x.lid).then(T => {
       if (dead || !sec.isConnected) return;
       const page = T.sections.find(row => row.id === x.sid);
@@ -123,7 +123,10 @@ export function blindLesson(host, at) {
         h("a",{href:`#/lesson/${x.k}`},LESSONS[x.lid].code + " · Open in lesson →")));
       renderPage(sec,page,undefined,x.lid);
       read.add(x.k);
-    }).catch(e => { sec.textContent = "Could not load this page. " + e.message; });
+    }).catch(() => {
+      if (dead || !sec.isConnected) return;
+      sec.append(h("button", {class:"btn", onclick:() => location.reload()}, "Retry lesson"));
+    });
   }
 
   function quiz(sec, due, begin) {

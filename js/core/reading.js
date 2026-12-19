@@ -1,9 +1,10 @@
 // Study guide: maps the FAA source tags on every question and lesson ("PHAK Ch 7", "AFH 9", "AIM 4-3-6", "14 CFR 91.205",
 // "C172S POH Sec 5") to a readable chapter title and an official FAA / eCFR link. Nothing here touches progress (ppg.v1).
-import { STAGES, MODULES } from "../../data/course.js?v=e1feb68ba6";
-import { LESSONS, QUESTIONS, TOPICS, lessonItems, secKey } from "../../data/index.js?v=e1feb68ba6";
-import { blindList } from "./progress.js?v=e1feb68ba6";
-import { get } from "./srs.js?v=e1feb68ba6";
+import { STAGES, MODULES } from "../../data/course.js?v=c7741bf882";
+import { LESSONS, QUESTIONS, TOPICS, lessonItems, secKey } from "../../data/catalog.js?v=c7741bf882";
+import { LESSON_INFO, SOURCES } from "../../data/references.js?v=c7741bf882";
+import { blindList } from "./progress.js?v=c7741bf882";
+import { get } from "./srs.js?v=c7741bf882";
 
 const FAA = "https://www.faa.gov";
 const PHAK_T = ["", "Introduction to Flying", "Aeronautical Decision-Making", "Aircraft Construction", "Principles of Flight", "Aerodynamics of Flight", "Flight Controls", "Aircraft Systems", "Flight Instruments", "Flight Manuals and Other Documents", "Weight and Balance", "Aircraft Performance", "Weather Theory", "Aviation Weather Services", "Airport Operations", "Airspace", "Navigation", "Aeromedical Factors"];
@@ -122,7 +123,7 @@ const pohTitle = (r) => (r.secs.length ? "Sections " + r.secs.map((n) => (POH_T[
 export function recommendedReading() {
   const map = new Map(); const ids = new Set(blindList());
   for (const id of Object.keys(QUESTIONS)) { if (ids.has(id)) continue; const it = get(id); const l = it && it.h && it.h[it.h.length - 1]; if (l && l.ok && (l.c === "guess" || l.c === "unsure")) ids.add(id); }
-  for (const id of ids) { const q = QUESTIONS[id]; if (!q) continue; for (const e of parseSrc(q.src)) {
+  for (const id of ids) { const q = QUESTIONS[id]; if (!q) continue; for (const e of parseSrc(SOURCES[id])) {
     const page = secKey(q);
     add(map, e, page?.split("/")[0] || q.lesson, true, TOPICS[q.t]?.title);
     const r = map.get(e.id);
@@ -131,8 +132,8 @@ export function recommendedReading() {
   return [...map.values()].map((r) => { const o = fin(r); if (o.book === "POH") o.title = pohTitle(r); return o; }).sort((a, b) => b.weakCount - a.weakCount || cmp(a, b));
 }
 function tally(lids, { weak = false } = {}) { const map = new Map();
-  for (const lid of lids) { const L = LESSONS[lid]; if (!L) continue;
-    for (const id of lessonItems(lid, { deep: false })) { const q = QUESTIONS[id]; if (q) for (const e of parseSrc(q.src)) add(map, e, lid, false); }
+  for (const lid of lids) { const L = LESSON_INFO[lid]; if (!L) continue;
+    for (const id of lessonItems(lid, { deep: false })) for (const e of parseSrc(SOURCES[id])) add(map, e, lid, false);
     for (const r of L.refs || []) for (const e of parseSrc(r)) add(map, e, lid, false); }
   return map; }
 const named = (r) => { const o = fin(r); if (o.book === "POH") o.title = pohTitle(r); return o; };

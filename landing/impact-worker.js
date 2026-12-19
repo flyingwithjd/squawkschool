@@ -1,6 +1,6 @@
 // Keep worker dependencies on the same build as the Landing Challenge page.
 'use strict'
-importScripts('flight.js'+location.search,'impact.js'+location.search)
+importScripts('fields.js'+location.search,'flight.js'+location.search,'impact.js'+location.search)
 self.onmessage=({data:{f,pose,event}})=>{
   const net=LandingImpact.build(pose,f.lightningHit,f.departure)
   const data=LandingImpact.simulate(net,f,pose,event)

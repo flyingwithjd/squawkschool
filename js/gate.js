@@ -21,56 +21,70 @@ function sha256(str) {
 export const checkCode = (s) => sha256(String(s || "").trim().toLowerCase()) === HASH;
 const unlocked = () => { try { return localStorage.getItem(GATE_KEY) === "1"; } catch (e) { return false; } };
 
-// The HTML loads this small module first. The app imports the same URL, so
-// the form and the app can become ready in either order without polling.
+// A successful visit goes straight from the form to the requested page.
+// The recovery banner stays out of the layout unless a request stalls or fails.
 const root = document.documentElement, gate = document.getElementById("gate");
-const status = document.getElementById("startup");
-const retryKey = "sqs.retry." + location.pathname;
+clearTimeout(window.sqsGateTimer);
+root.classList.remove("boot-slow");
+const retryKey = () => "sqs.retry." + location.pathname;
 export const unlockedAtLoad = unlocked();
-let approved = !gate || unlockedAtLoad, start, failed = false;
-const slow = setTimeout(() => status?.classList.add("slow"), 6000);
+let approved = !gate || unlockedAtLoad, start, failed = false, slow, retrying;
 
-function showFailure(retry) {
-  if (status) status.hidden = false;
-  // A failed ES module stays failed in this document. A single fresh load
-  // retries the complete graph. Never reload a form someone is filling out.
+export function watchStartup() {
+  clearTimeout(slow);
+  clearTimeout(retrying);
+  root.classList.remove("boot-slow", "boot-error");
+  const timer = slow = setTimeout(() => root.classList.add("boot-slow"), 6000);
+  return () => {
+    if (timer !== slow) return;
+    clearTimeout(timer);
+    root.classList.remove("boot-slow");
+    try { sessionStorage.removeItem(retryKey()); } catch {}
+  };
+}
+
+// Failed modules stay failed in this document. Retry once, only when
+// access has been saved and a reload won't lose a pending code.
+export function retryStartup(error, retry = true) {
+  clearTimeout(slow);
+  root.classList.remove("boot-slow");
   try {
-    if (retry && unlocked() && navigator.onLine && !sessionStorage.getItem(retryKey)) {
-      sessionStorage.setItem(retryKey, "1");
-      // Let the remaining requests settle before asking for the page again.
-      if (status) status.firstElementChild.textContent = "Connection interrupted. Trying again…";
-      setTimeout(() => location.reload(), 600);
+    if (retry && unlocked() && navigator.onLine && !sessionStorage.getItem(retryKey())) {
+      sessionStorage.setItem(retryKey(), "1");
+      // A functioning router cancels this timer in watchStartup. If the
+      // entry script itself failed, a new hash needs the reload too.
+      retrying = setTimeout(() => location.reload(), 600);
       return;
     }
-  } catch { /* The manual reload also works without storage. */ }
+  } catch { /* Manual retry works without storage. */ }
+  if (error) console.error("Page unavailable", error);
   root.classList.add("boot-error");
 }
 
-function openPage() {
+let ready = approved ? watchStartup() : null;
+async function openPage() {
   if (!approved) return;
-  root.classList.remove("locked");
-  if (gate) gate.hidden = true;
-  if (failed) return showFailure(true);
+  if (failed) return retryStartup();
   if (!start) return;
-  clearTimeout(slow);
-  if (status) status.hidden = true;
+  // Allow layout and canvas sizing behind the accepted form until the
+  // requested view has mounted. No empty header between Enter and content.
+  root.classList.remove("locked");
   try {
-    start();
-    try { sessionStorage.removeItem(retryKey); } catch {}
+    await start();
+    ready();
+    if (gate) gate.hidden = true;
   } catch (error) {
-    showFailure(false);
-    console.error("Page startup failed", error);
+    retryStartup(error);
   }
 }
 
-// A missing dependency fires error on the entry script, before the app
-// itself can register any handlers. Also catch module evaluation failures.
 function scriptError(event) {
   if (event.target instanceof HTMLScriptElement && (event.target.type === "module" || event.target.defer)) failed = true;
 }
 window.addEventListener("error", scriptError, true);
 document.addEventListener("DOMContentLoaded", () => {
   window.removeEventListener("error", scriptError, true);
+  // An aborted import can prevent the entry script running at all.
   if (!start) {
     failed = true;
     openPage();
@@ -89,10 +103,15 @@ else {
   const form = gate.querySelector("form"), inp = gate.querySelector("input"), err = gate.querySelector(".gate-err");
   inp.addEventListener("input", () => { err.textContent = ""; inp.removeAttribute("aria-invalid"); });
   function submit() {
+    if (approved) return;
     if (!checkCode(inp.value)) { err.textContent = "That code didn't work. Try again."; inp.setAttribute("aria-invalid", "true"); inp.select(); return; }
     try { localStorage.setItem(GATE_KEY, "1"); } catch {}
     inp.value = "";
+    inp.disabled = form.querySelector("button").disabled = true;
+    err.textContent = "Access granted.";
+    gate.classList.add("approved");
     approved = true;
+    ready = watchStartup();
     openPage();
   }
   form.onsubmit = event => { event.preventDefault(); submit(); };

@@ -1,8 +1,8 @@
 // A vertical section through two adjoining Class E transition areas.
 // The boundary exception in §91.155(e) is for weather minima only.
-import { h, s } from "../core/util.js?v=e1feb68ba6";
-import { frame, chips, slider } from "./base.js?v=e1feb68ba6";
-import { sidePlane } from "./shapes.js?v=e1feb68ba6";
+import { h, s } from "../core/util.js?v=c7741bf882";
+import { frame, chips, slider } from "./base.js?v=c7741bf882";
+import { sidePlane } from "./shapes.js?v=c7741bf882";
 
 const ground = 4000;
 const feet = ft => ft.toLocaleString("en-US") + "\u00a0ft";

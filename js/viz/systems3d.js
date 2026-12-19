@@ -11,12 +11,12 @@
 //    tops of the pedals.
 // Coordinates are the model's (x forward, y up, z right; firewall x 3.62 = FS 0, mains x -1.22, track 4.1 ft each side).
 // Exact routing of wires and lines is schematic; locations of the parts follow the POH.
-import { chips } from "./base.js?v=e1feb68ba6";
-import { tags3d } from "./tags3d.js?v=e1feb68ba6";
-import { glowSprite, lightPulse, landingBeam } from "./lightglow.js?v=e1feb68ba6";
-import { buildPitot } from "./pitot3d.js?v=e1feb68ba6";
-import { rich } from "../core/rich.js?v=e1feb68ba6";
-import { h } from "../core/util.js?v=e1feb68ba6";
+import { chips } from "./base.js?v=c7741bf882";
+import { tags3d } from "./tags3d.js?v=c7741bf882";
+import { glowSprite, lightPulse, landingBeam } from "./lightglow.js?v=c7741bf882";
+import { buildPitot } from "./pitot3d.js?v=c7741bf882";
+import { rich } from "../core/rich.js?v=c7741bf882";
+import { h } from "../core/util.js?v=c7741bf882";
 const ACC = 0xffad42, XM = -1.22, WZ = -4.1;
 export function systems(S, F, { draft = {}, cowl, animatePose, setPoseNow }) {
   const THREE = S.THREE, G = S.cueGroup, groups = { elec: new THREE.Group(), brk: new THREE.Group(), brkLine: new THREE.Group(), pedals: new THREE.Group() };

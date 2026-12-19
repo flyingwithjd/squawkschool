@@ -45,12 +45,13 @@ await fresh.goto(base+"#/course",{waitUntil:"commit"});
 await fresh.fill("#gate-code",testCode);
 await fresh.press("#gate-code","Enter");
 allowGate();
-await fresh.locator("#startup").waitFor();
-ok(await fresh.locator("#gate").isHidden(),"early submission didn't unlock");
+await fresh.locator("#gate.approved").waitFor();
+ok(await fresh.locator("#startup").isHidden(),"showed a loading screen after approval");
+ok(await fresh.locator("#gate-code").isDisabled(),"code was not accepted");
 ok(docs.length===1 && !docs[0].searchParams.has("code"),"early submit caused a navigation");
 allowApp();
 await fresh.locator("#cq").waitFor();
-ok(fresh.url().endsWith("#/course") && await fresh.locator("#startup").isHidden(),"lost course after early unlock");
+ok(fresh.url().endsWith("#/course") && await fresh.locator("#gate").isHidden() && await fresh.locator("#startup").isHidden(),"lost course after early unlock");
 await fresh.close();
 // the plain code never ships as a readable string
 const files = ["index.html", ...readdirSync("js", { recursive: true }).filter((f) => f.endsWith(".js")).map((f) => "js/" + f)];

@@ -1,7 +1,6 @@
 // Web Audio runs entirely offline. One graph is reused across flights.
-function createLandingAudio(ctx, samples) {
+function createLandingAudio(ctx) {
   'use strict'
-  const {clamp} = Landing
   function gain(to, level = 0) {
     const node = ctx.createGain()
     node.gain.value = level
@@ -24,7 +23,7 @@ function createLandingAudio(ctx, samples) {
     node.start(0, offset)
     return node
   }
-  function pcm(encoded, sampleRate = samples.sampleRate) {
+  function pcm(encoded, sampleRate = LandingSamples.sampleRate) {
     // Raw signed PCM avoids codec and file:// restrictions on mobile.
     const bytes = atob(encoded)
     const buffer = ctx.createBuffer(1, bytes.length / 2, sampleRate)
@@ -45,8 +44,7 @@ function createLandingAudio(ctx, samples) {
 
   const cabin = gain(output), impacts = gain(output, 1)
   const approach = gain(cabin), idle = gain(cabin)
-  const prop = loop(pcm(samples.final), approach)
-  const tickover = loop(pcm(samples.idle), idle)
+  let prop, tickover
 
   // Separate stereo airflow from the low-frequency vibration of the tires.
   const noise = ctx.createBuffer(2, ctx.sampleRate * 3, ctx.sampleRate)
@@ -121,6 +119,7 @@ function createLandingAudio(ctx, samples) {
   // A short tire spin-up followed by a slower suspension impact. The sink
   // rate changes the energy of the bump, not the volume of the whole mix.
   function touchdown(contact, nose, t, spinning = false) {
+    const {clamp} = Landing
     const force = clamp(contact.sink / 440, .1, 1.5)
     const wheel = gain(impacts, nose ? .52 : .7)
     let source = wheel
@@ -151,6 +150,7 @@ function createLandingAudio(ctx, samples) {
   }
   let previousImpact, previousTouches, previousBrush, gustLevel=0, heard = 0, playing = false, strength = 0
   function update(f, on, t = ctx.currentTime) {
+    const {clamp} = Landing
     const ratio = clamp(Landing.airspeed(f) / Landing.TRIM, 0, 1.4)
     const last = f.impacts.at(-1)
     const continuous = playing && on
@@ -179,8 +179,13 @@ function createLandingAudio(ctx, samples) {
         approach.gain.setTargetAtTime(finalLevel,t,f.idle ? .105 : .18)
         idle.gain.setTargetAtTime(idleLevel,t,.065)
       }
-      prop.playbackRate.setTargetAtTime(.64 + .12 * f.power + .14 * (ratio-1), t, .23)
-      tickover.playbackRate.setTargetAtTime(.70 + .27 * ratio, t, .36)
+      // The picker can preview the horn before the flight recordings arrive.
+      if(!prop && typeof LandingSamples!=='undefined'){
+        prop=loop(pcm(LandingSamples.final),approach)
+        tickover=loop(pcm(LandingSamples.idle),idle)
+      }
+      prop?.playbackRate.setTargetAtTime(.64 + .12 * f.power + .14 * (ratio-1), t, .23)
+      tickover?.playbackRate.setTargetAtTime(.70 + .27 * ratio, t, .36)
       wind.gain.setTargetAtTime((f.env.lake?.173:.217) * ratio ** 2, t, .13)
       const rim=f.env.mesa?clamp((f.wind.cross/Landing.KNOT-3)/5,0,1):0
       slip.gain.setTargetAtTime(.23*rim*ratio,t,.09)

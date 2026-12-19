@@ -1,16 +1,4 @@
-// Trace the actual edges of a two-batch exterior. The Skyhawk has a
-// hand-timed sequence, the other airframes use their own proportions.
-function arrival(x,y,z){
-  const span=Math.abs(z);
-  if(x>7.25)return .035+.13*Math.hypot(y-4.12,z)/3.2; // spinner out to the tips
-  const hull=.55*(7.5-x)/27+.035*(7-y);
-  if(x < -13)return .48+(-13-x)*.027+.034*span+.018*Math.abs(y-5);
-  if(y<3.1&&x>-5)return .38+.08*(3.1-y)+.022*span; // gear
-  // Wing spars run outboard first. Each rib follows from its leading edge.
-  const wing=.15+.028*span+.025*(3-x);
-  return y>5.7&&span>1.7?wing:Math.max(.01,hull+.02*span);
-}
-
+// Start at the nose of each airframe, then sweep aft and out to the tips.
 function fleetArrival(geometry){
   geometry.computeBoundingBox();
   const {min,max}=geometry.boundingBox;
@@ -21,18 +9,10 @@ function fleetArrival(geometry){
   };
 }
 
-export function airframeTrace(root,skyhawk=true){
-  let line,skin;
-  root.traverse(o=>{
-    if(o.isLineSegments)line=o;
-    if(o.isMesh)skin=o;
-  });
-  if(!line||!skin)return null;
-  const start=skyhawk?arrival:fleetArrival(line.geometry);
-  const {position,color}=line.geometry.attributes;
-  const points=position.array.slice(),ink=color.array.slice();
+export function traceTimes(geometry){
+  const start=fleetArrival(geometry);
+  const {position}=geometry.attributes, points=position.array;
   const times=new Float32Array(position.count);
-  line.geometry.computeBoundingSphere();
   for(let i=0;i<position.count;i+=2){
     const a=i*3,b=a+3;
     let from=start(points[a],points[a+1],points[a+2]);
@@ -42,6 +22,20 @@ export function airframeTrace(root,skyhawk=true){
     times[i]=Math.min(.91,from);
     times[i+1]=Math.min(.93,to);
   }
+  return times;
+}
+
+export function airframeTrace(root){
+  let line,skin;
+  root.traverse(o=>{
+    if(o.isLineSegments)line=o;
+    if(o.isMesh)skin=o;
+  });
+  if(!line||!skin)return null;
+  const times=traceTimes(line.geometry);
+  const {position,color}=line.geometry.attributes;
+  const points=position.array.slice(),ink=color.array.slice();
+  line.geometry.computeBoundingSphere();
   // Keep the depth mask fixed throughout both passes. The same wires
   // retrace their own path in reverse with no material or sorting change.
   let previous;

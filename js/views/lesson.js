@@ -1,38 +1,39 @@
-import { lessonPlan } from "./study-plan.js?v=e1feb68ba6";
-import { savedPages } from "../core/study.js?v=e1feb68ba6";
-import { studyPage } from "./study-page.js?v=e1feb68ba6";
-import { lessonOutline, icon } from "./study-tools.js?v=e1feb68ba6";
-import { lessonStep, pinLesson, moveLesson, visitState } from "../core/navigation.js?v=e1feb68ba6";
-import { taskKeys } from "../core/acs-index.js?v=e1feb68ba6";
-import { book as checklists } from "../../data/checklists/catalog.js?v=e1feb68ba6";
-import { ACS_TASKS } from "../../data/acs.js?v=e1feb68ba6";
-import { debrief, noteField } from "./notebook.js?v=e1feb68ba6";
-import { PATH } from "../../data/path.js?v=e1feb68ba6";
-import { studyInfo } from "./studyhelp.js?v=e1feb68ba6";
-import { lessons as labLessons, phases } from "../core/circuit.js?v=e1feb68ba6";
-import { h, esc, pct, reviewTime } from "../core/util.js?v=e1feb68ba6";
-import { S, save, lessonState } from "../core/store.js?v=e1feb68ba6";
-import { LESSONS } from "../../data/index.js?v=e1feb68ba6";
-import { practiceHome, stats, onlyReached, followingLesson, lessonDone } from "../core/progress.js?v=e1feb68ba6";
-import { pagesOf, readingLink, plan, guidedSet, pendingCheck, trackCheck, pickDrill, KC_SET, wrapPool, pageIds, pageBlind, cpState, cpMark, finish } from "../core/flow.js?v=e1feb68ba6";
-import { get, nextReviewAt } from "../core/srs.js?v=e1feb68ba6";
-import { rich, autoTerms } from "../core/rich.js?v=e1feb68ba6";
-import { keepInputs } from "../viz/input-state.js?v=e1feb68ba6";
-import { mountViz, destroyAll } from "../viz/index.js?v=e1feb68ba6";
-import { practiceSet, allLabel, session } from "./quiz.js?v=e1feb68ba6";
-import { mergeSections } from "./merge-sections.js?v=e1feb68ba6";
-import { PAGE_ORDER } from "../../data/order.js?v=e1feb68ba6";
-import { progressMenu, readingHtml } from "./progmenu.js?v=e1feb68ba6";
-import { lessonReading, parseSrc } from "../core/reading.js?v=e1feb68ba6";
-import { figLinks } from "./figview.js?v=e1feb68ba6";
-import { accLinks } from "./accidents.js?v=e1feb68ba6";
+import { lessonPlan } from "./study-plan.js?v=c7741bf882";
+import { savedPages } from "../core/study.js?v=c7741bf882";
+import { studyPage } from "./study-page.js?v=c7741bf882";
+import { lessonOutline, icon } from "./study-tools.js?v=c7741bf882";
+import { lessonStep, pinLesson, moveLesson, visitState } from "../core/navigation.js?v=c7741bf882";
+import { taskKeys } from "../core/acs-index.js?v=c7741bf882";
+import { book as checklists } from "../../data/checklists/catalog.js?v=c7741bf882";
+import { ACS_TASKS } from "../../data/acs.js?v=c7741bf882";
+import { debrief, noteField } from "./notebook.js?v=c7741bf882";
+import { PATH } from "../../data/path.js?v=c7741bf882";
+import { studyInfo } from "./studyhelp.js?v=c7741bf882";
+import { lessons as labLessons, phases } from "../core/circuit.js?v=c7741bf882";
+import { h, esc, pct, reviewTime } from "../core/util.js?v=c7741bf882";
+import { S, save, lessonState } from "../core/store.js?v=c7741bf882";
+import { LESSONS } from "../../data/catalog.js?v=c7741bf882";
+import { LESSON_INFO } from "../../data/references.js?v=c7741bf882";
+import { practiceHome, stats, onlyReached, followingLesson, lessonDone } from "../core/progress.js?v=c7741bf882";
+import { pagesOf, readingLink, plan, guidedSet, pendingCheck, trackCheck, pickDrill, KC_SET, wrapPool, pageIds, pageBlind, cpState, cpMark, finish } from "../core/flow.js?v=c7741bf882";
+import { get, nextReviewAt } from "../core/srs.js?v=c7741bf882";
+import { rich, autoTerms } from "../core/rich.js?v=c7741bf882";
+import { keepInputs } from "../viz/input-state.js?v=c7741bf882";
+import { mountViz, destroyAll } from "../viz/index.js?v=c7741bf882";
+import { allLabel, withQuiz } from "./practice.js?v=c7741bf882";
+import { mergeSections } from "./merge-sections.js?v=c7741bf882";
+import { PAGE_ORDER } from "../../data/order.js?v=c7741bf882";
+import { progressMenu, readingHtml } from "./progmenu.js?v=c7741bf882";
+import { lessonReading, parseSrc } from "../core/reading.js?v=c7741bf882";
+import { figLinks } from "./figview.js?v=c7741bf882";
+import { accLinks } from "./accidents.js?v=c7741bf882";
 export { mergeSections };
 const KIND = { ground: "Ground lesson", flight: "Flight lesson briefing", module: "Short lesson" };
-// Lesson text is code-split: question banks load up front (the review engine needs them); prose loads when the lesson opens.
+// The reading and its references load separately from the practice questions.
 // Supplement sections (data/text/x/<id>.js) slot in after the section named by `at` ("^" = first), else at the end.
 export function loadLesson(id) { const L0 = LESSONS[id]; if (!L0) return Promise.reject(new Error("Lesson not found."));
-  return Promise.all([import(`../../data/text/${id}.js?v=e1feb68ba6`), L0.textx ? import(`../../data/text/x/${id}.js?v=e1feb68ba6`) : null])
-    .then(([m, x]) => ({ ...L0, ...m.default, sections: mergeSections(m.default.sections || [], x ? x.default.sections || [] : [], PAGE_ORDER[id]) })); }
+  return Promise.all([import(`../../data/text/${id}.js?v=c7741bf882`), LESSON_INFO[id].textx ? import(`../../data/text/x/${id}.js?v=c7741bf882`) : null])
+    .then(([m, x]) => ({ ...L0, ...LESSON_INFO[id], ...m.default, sections: mergeSections(m.default.sections || [], x ? x.default.sections || [] : [], PAGE_ORDER[id]) })); }
 // Keep one instrument or aircraft on screen at a time. A second view
 // only loads if requested, and keeps its state when switching back.
 const views = {
@@ -219,18 +220,22 @@ export function renderPage(sec, S0, terms = autoTerms, lesson = null, exampleInd
   const al = lesson && accLinks(lesson, S0.id);
   if (al) sec.append(al);
 }
-export function lessonView(host, id, secIdx, exampleIndex = null) {
-  const L0 = LESSONS[id]; const p = h("div", { class: "page reader" }); host.append(p);
-  if (!L0) { p.innerHTML = `<h2>Lesson not found.</h2>`; return; }
-  let api = { destroy() {} }; let dead = false;
-  const prompts = import("../../data/lesson-prompts.js?v=e1feb68ba6").catch(() => ({PROMPTS:{}}));
-  const activities = import("../../data/activities.js?v=e1feb68ba6").catch(() => ({}));
-  const answers = import("../../data/lesson-answers.js?v=e1feb68ba6").catch(() => ({}));
-  Promise.all([loadLesson(id), prompts, activities, answers]).then(([T, { PROMPTS }, guide, { ANSWERS = {} }]) => {
-    if (!dead) api = build(p, T, id, secIdx, exampleIndex, PROMPTS, guide, ANSWERS);
-  })
-    .catch((e) => { p.innerHTML = `<h2>Could not load this lesson.</h2><p class="dim mt">${esc(e.message)}</p>`; });
-  return { destroy() { dead = true; api.destroy(); } };
+// Fetch the reading before unmounting the previous view. A failed import
+// goes through the same recovery path as a failed route module.
+export async function prepareLesson(id, step, example) {
+  if (!LESSONS[id]) return host => host.append(h("h2", {}, "Lesson not found."));
+  const [text, {PROMPTS}, guide, {ANSWERS}] = await Promise.all([
+    loadLesson(id),
+    import("../../data/lesson-prompts.js?v=c7741bf882"),
+    import("../../data/activities.js?v=c7741bf882"),
+    import("../../data/lesson-answers.js?v=c7741bf882")
+  ]);
+  return host => {
+    const p = h("div", {class:"page reader"});
+    host.append(p);
+    const index = step != null && /^\d+$/.test(step) ? +step : step;
+    return build(p, text, id, index, example ? Number(example)-1 : null, PROMPTS, guide, ANSWERS);
+  };
 }
 // Old links and saved places: a number is a page index (one past the pages = briefing card if any, else the end of the
 // lesson); a string is a page id or a step key (check1, check2, brief, wrap).
@@ -404,10 +409,10 @@ function build(p, L, id, secIdx, exampleIndex, prompts, {ACTIVITIES = {}, OPENER
       h("span",{class:"page-index"},String(s.from+i+1).padStart(2,"0")), titles[i],
       ls.read.includes(sid) ? h("span",{class:"read-tick","aria-label":"Read"},"✓") : null)));
     const startB = h("button", { class: "btn pri arrow", type: "button", "data-primary": "" }, resume ? "Resume" : "Start");
-    startB.onclick = () => { const box = startSession(sec);
+    startB.onclick = withQuiz(({session}) => { const box = startSession(sec);
       sess = session(box, { ...trackCheck(id, s, ids, resume), queue: ids, mode: "learn", title: `${L.code} · Quick Check ${s.n}`, label: `${L.code} · Quick Check ${s.n}`, inLesson: true, doneLabel: "Quick Check done", onExit: () => go(cur + 1,"next"),
         endButtons: ({ correct, total }) => { if (total) cpMark(id, s.key, { done: 1, ok: correct, n: total }); mark(); const nx = steps[cur + 1]; const b = h("div", { class: "btns mt2 next-btns" });
-          const c = h("button", { class: "btn pri arrow", type: "button", "data-primary": "" }, `Continue · ${stepTitle(nx)}`); c.onclick = () => go(cur + 1,"next"); b.append(c); return b; } }); };
+          const c = h("button", { class: "btn pri arrow", type: "button", "data-primary": "" }, `Continue · ${stepTitle(nx)}`); c.onclick = () => go(cur + 1,"next"); b.append(c); return b; } }); });
     const bt = h("div", {class:"btns mt cp-btns"});
     if (ids.length) {
       bt.append(startB,skipBtn(() => { cpMark(id, s.key, {skip:1}); go(cur + 1,"next"); }));
@@ -456,12 +461,12 @@ function build(p, L, id, secIdx, exampleIndex, prompts, {ACTIVITIES = {}, OPENER
       const st = stats(bank);
       extra.insertAdjacentHTML("beforeend", `<p class="kc-stat"><span>Full practice bank · <b>${st.seen} of ${st.total}</b> tried</span> <span><b>${st.known}</b> known for sure</span> <span>Readiness <b>${pct(st.readiness)}</b>${lessonInfo(st)}</span></p>`);
       const ordered = allLabel(reached, seen.size ? 0 : ids.length);
-      if (ordered) extra.append(h("button", { class: "btn", type: "button", onclick: () => {
+      if (ordered) extra.append(h("button", { class: "btn", type: "button", onclick: withQuiz(({practiceSet}) => {
         sess?.destroy?.();
         sec.querySelector(".quiz-in-lesson")?.remove();
         const box = startSession(sec);
         sess = practiceSet(box, { ids: bank, key: id, all: true, title: L.code, label: L.code, onExit: backTo, inLesson: true });
-      }}, ordered));
+      })}, ordered));
       if (["gl6", "fl7", "gl12", "gl18"].includes(id)) extra.append(h("a", { href: "#/sim" }, "Timed practice →"));
       const flight = id === "rc1" ? "sqf-pattern-first" : /airspace/i.test(L.title) ? "municipal-arrival" : /airport operations|runway incursion/i.test(L.title) ? "sqr-holdshort-hs1" : /traffic pattern/i.test(L.title) ? "sqf-inbound" : null;
       if (flight) extra.append(h("a", { href: "./radio/?flight=" + flight }, "Practice on the radio →"));
@@ -483,7 +488,7 @@ function build(p, L, id, secIdx, exampleIndex, prompts, {ACTIVITIES = {}, OPENER
       : ids.length ? "Try a short set or move on. You can come back here anytime."
       : Number.isFinite(due) ? "Your next review of these pages is " + reviewTime(due) + "." : "You’re all set for now.";
     const buttons = h("div", { class: "btns mt cp-btns" });
-    if (ids.length) buttons.append(h("button", { class: "btn arrow" + (complete && !ls.fin ? " pri" : ""), type: "button", "data-primary": complete && !ls.fin, onclick: () => runKC(startSession(sec), ids) },
+    if (ids.length) buttons.append(h("button", { class: "btn arrow" + (complete && !ls.fin ? " pri" : ""), type: "button", "data-primary": complete && !ls.fin, onclick: withQuiz(({session}) => runKC(session, startSession(sec), ids)) },
       `${resume ? "Resume ·" : ids.every(q => get(q)?.n) ? "Review" : "Practice"} ${ids.length} question${ids.length > 1 ? "s" : ""}`));
     const main = forward(!ids.length || !complete || !!ls.fin);
     if (main.classList.contains("pri")) buttons.prepend(main); else buttons.append(main);
@@ -493,7 +498,7 @@ function build(p, L, id, secIdx, exampleIndex, prompts, {ACTIVITIES = {}, OPENER
     intro.append(buttons, followUp(),
       h("button", { type: "button", class: "btn ghost", onclick: () => go(cur - 1,"previous") }, "← Previous page"));
     sec.append(intro);
-    function runKC(box, q) {
+    function runKC(session, box, q) {
       q.forEach(x => seen.add(x));
       box.innerHTML = "";
       const tracking = guided && q === ids ? trackCheck(id, stop, q, resume) : {};
@@ -503,7 +508,7 @@ function build(p, L, id, secIdx, exampleIndex, prompts, {ACTIVITIES = {}, OPENER
           const nx = pickDrill(bank, KC_SET, seen);
           const buttons = h("div", { class: "btns mt2 next-btns" }, forward(true));
           if (nx.length) buttons.append(h("button", { class: "btn", type: "button", id: "kc-more", onclick: () => {
-            sess?.destroy?.(); runKC(box, nx); box.scrollIntoView({block:"start"});
+            sess?.destroy?.(); runKC(session, box, nx); box.scrollIntoView({block:"start"});
           }}, `Practice ${nx.length} more`));
           buttons.append(h("button", { class: "btn ghost", type: "button", onclick: backTo }, "Course"));
           return h("div", { class: "kc-end" }, buttons, followUp());

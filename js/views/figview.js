@@ -1,14 +1,15 @@
-import { findInGroups } from "./find.js?v=e1feb68ba6";
+import { findInGroups } from "./find.js?v=c7741bf882";
 // FAA figure viewer and the Figure practice pages (#/figures, #/figures/<n>).
 // The viewer is a native scroll box: at Fit the figure fills the box exactly, so a one-finger swipe scrolls the page; zoomed
 // in, the box scrolls in both directions and hands the swipe back to the page at its edges (no scroll trap). Two-finger pinch,
 // Ctrl+wheel, double-click/double-tap and the − / + / Fit buttons zoom about a point. Nothing animates: 0 frames when idle.
-import { buildQueue, onlyReached } from "../core/progress.js?v=e1feb68ba6";
-import { nextReviewAt } from "../core/srs.js?v=e1feb68ba6";
-import { h, esc, reviewTime, shuffle } from "../core/util.js?v=e1feb68ba6";
-import { FIGS, GROUPS, SUPP, credit, figLink, figureName } from "../../data/figures.js?v=e1feb68ba6";
-import { QUESTIONS, LESSONS } from "../../data/index.js?v=e1feb68ba6";
-import { session } from "./quiz.js?v=e1feb68ba6";
+import { buildQueue, onlyReached } from "../core/progress.js?v=c7741bf882";
+import { nextReviewAt } from "../core/srs.js?v=c7741bf882";
+import { h, esc, reviewTime, shuffle } from "../core/util.js?v=c7741bf882";
+import { FIGS, GROUPS, SUPP, credit, figLink, figureName } from "../../data/figures.js?v=c7741bf882";
+import { LESSONS } from "../../data/catalog.js?v=c7741bf882";
+import { FIGURE_ITEMS } from "../../data/references.js?v=c7741bf882";
+import { withQuiz } from "./practice.js?v=c7741bf882";
 const STEPS = [1, 1.5, 2, 3, 4, 6];
 export function figViewer(nums, { compact = false, guided = false, finish = null } = {}) {
   nums = [].concat(nums).filter((n) => FIGS[n]); const wrap = h("div", { class: "figv" + (compact ? " compact" : "") });
@@ -177,7 +178,7 @@ function makeGuide(n, locate, wrap, finish) {
       if (next.hasAttribute("aria-busy")) return;
       next.setAttribute("aria-busy","true");
       try {
-        const { FIGURE_GUIDES } = await import("../../data/figure-guides.js?v=e1feb68ba6");
+        const { FIGURE_GUIDES } = await import("../../data/figure-guides.js?v=c7741bf882");
         steps = FIGURE_GUIDES[n];
       } catch {
         story.textContent = "The walkthrough couldn’t load. You can still use the figure or try again.";
@@ -215,7 +216,7 @@ export function walkButton(n, title = "Read Figure " + n + " step by step") {
 }
 
 // Questions per figure, in source order
-export function figQuestions(n) { return Object.values(QUESTIONS).filter((q) => q.fig && q.fig.includes(+n)).map((q) => q.id); }
+export function figQuestions(n) { return (FIGURE_ITEMS[+n] || []).slice(); }
 const where = (F) => { const [l, s] = F.at.split("/"); const L = LESSONS[l]; return { href: `#/lesson/${l}/${s}`, name: L ? `${L.code ? L.code + " · " : ""}${L.title}` : l }; };
 const page = (host) => { const p = h("div", { class: "page figpage" }); host.append(p); return p; };
 // Figure practice uses the same page and review eligibility as topic practice.
@@ -228,7 +229,7 @@ function figureStart(host, ids, n = null) {
     const title = n ? "Figure " + n : "Figure practice";
     const start = h("button", { type:"button", class:"btn pri arrow" },
       `Try ${queue.length} question${queue.length > 1 ? "s" : ""}`);
-    start.onclick = () => {
+    start.onclick = withQuiz(({session}) => {
       host.replaceChildren();
       window.scrollTo({top:0,behavior:"instant"});
       session(page(host), { queue, mode:"learn", title, label:title, onExit:() => {
@@ -236,7 +237,7 @@ function figureStart(host, ids, n = null) {
         figures(host,n);
         window.scrollTo({top:0,behavior:"instant"});
       } });
-    };
+    });
     group.append(start);
   } else if (available.length) {
     const when = nextReviewAt(available);

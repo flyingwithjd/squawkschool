@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import {diagramTest} from './viz-driver.mjs'
 
 await diagramTest(async ({p,press})=>{
-  await p.goto(new URL('landing/',process.env.BASE||'http://127.0.0.1:8765/').href)
-  await p.locator('#courses').waitFor()
+  await p.goto(new URL('landing/extreme/',process.env.BASE||'http://127.0.0.1:8765/').href)
+  await p.locator('#fly').waitFor()
   await p.evaluate(()=>{
     const container=document.createElement('div')
     container.style.width='min(680px,88vw)'

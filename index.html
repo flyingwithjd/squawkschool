@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090d13">
-<meta name="build" content="e1feb68ba6">
+<meta name="build" content="c7741bf882">
+<script>window.sqsGateTimer=setTimeout(()=>document.documentElement.classList.add("boot-slow"),6000)</script>
 <meta name="robots" content="noindex, nofollow">
 <script>try{if(localStorage.getItem("sqs.access")!=="1")document.documentElement.classList.add("locked")}catch(e){document.documentElement.classList.add("locked")}</script>
-<style>html.locked body>:not(#gate):not(#startup){display:none!important}html:not(.locked) #gate{display:none!important}</style>
+<style>html.locked body>:not(#gate):not(#startup){display:none!important}html:not(.locked) #gate:not(.approved){display:none!important}</style>
 <meta name="description" content="Study for your private pilot certificate with Squawk School. Explore a Cessna 172S, make flight decisions and revisit what you missed in short, guided lessons.">
 <meta name="application-name" content="Squawk School">
 <meta name="apple-mobile-web-app-title" content="Squawk School">
@@ -26,33 +27,51 @@
 <link rel="preload" href="fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Inter-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/IBMPlexMono-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/app.css?v=e1feb68ba6">
-<link rel="stylesheet" href="css/learn.css?v=e1feb68ba6">
-<link rel="stylesheet" href="css/flight-lab.css?v=e1feb68ba6">
+<link rel="stylesheet" href="css/app.css?v=c7741bf882">
+<template id="study-styles">
+<link rel="stylesheet" href="css/ground.css?v=c7741bf882">
+<link rel="stylesheet" href="css/learn.css?v=c7741bf882">
+<link rel="stylesheet" href="css/flight-lab.css?v=c7741bf882">
+</template>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/brand/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script type="importmap">
-{ "imports": { "three": "./vendor/three/build/three.module.js?v=e1feb68ba6", "three/addons/": "./vendor/three/addons/" } }
+{ "imports": { "three": "./vendor/three/build/three.module.js?v=c7741bf882", "three/addons/": "./vendor/three/addons/" } }
 </script>
 <script>
-// Fetch the opening Skyhawk while the course modules are loading.
-if (!location.hash || location.hash === "#/") {
+// Start the few modules needed by this address on the first network trip.
+// All other activities, question sets and models load where they are used.
+{
   const version = document.querySelector('meta[name="build"]').content;
-  const preload = attrs => document.head.append(Object.assign(document.createElement("link"), attrs));
-  preload({rel:"preload", as:"image", href:"assets/skyhawk-home.webp", fetchPriority:"high"});
-  for (const path of ["js/views/hero172.js", "js/viz/planestage.js"]) {
-    preload({rel:"modulepreload", href:path+"?v="+version});
+  const route = location.hash.split("/")[1];
+  const modules = ["js/core/store", "js/core/util", "js/core/navigation", "js/viz/index"];
+  if (!route || route === "course") modules.push("js/views/welcome", "js/views/illustrations", "js/views/layout");
+  if (route === "tools") modules.push("js/views/resources", "js/views/illustrations", "js/views/layout");
+  if (route === "tools" || route === "lesson" || route === "course")
+    modules.push("js/views/studyhelp", "js/core/rich", "data/glossary", "js/core/srs", "js/core/kthist");
+  if (!route || route === "course" || route === "lesson") modules.push("js/core/circuit");
+  if (route === "course" || route === "lesson") {
+    modules.push("js/views/"+(route === "course" ? "overview" : "lesson"), "js/core/progress", "js/core/flow",
+      "js/core/study", "js/views/study-tools", "data/catalog", "data/course", "data/path", "data/pageindex");
   }
+  if (route === "lesson") modules.push("data/references", "data/activities", "data/lesson-prompts", "data/lesson-answers",
+    "js/core/acs-index", "js/views/figview", "js/views/accidents");
+  if (route === "flight" && !location.hash.startsWith("#/flight/cockpit"))
+    modules.push("js/views/flight", "js/core/flight-plan", "js/views/circuit-map", "js/core/circuit",
+      "js/core/lab-brief", "js/core/lab-ground", "js/core/lab-airfield", "js/core/lab-pattern");
+  for (const path of modules)
+    document.head.append(Object.assign(document.createElement("link"), {rel:"modulepreload", href:path+".js?v="+version}));
 }
 </script>
-<link rel="stylesheet" href="css/activities.css?v=e1feb68ba6">
-<script type="module" src="js/gate.js?v=e1feb68ba6" onerror="document.documentElement.classList.add('boot-error')"></script>
+<link rel="stylesheet" href="css/activities.css?v=c7741bf882">
+<script type="module" src="js/gate.js?v=c7741bf882" onerror="document.documentElement.classList.add('boot-error')"></script>
+<script type="module" src="js/app.js?v=c7741bf882"></script>
 </head>
 <body>
 <div id="gate" class="gate">
-  <form class="gate-box" autocomplete="off" onsubmit="this.dataset.pending='1';this.querySelector('.gate-err').textContent='Loading…';return false">
+  <form class="gate-box" autocomplete="off" onsubmit="this.dataset.pending='1';return false">
     <svg class="gate-mark" viewBox="2 35 98 34" aria-hidden="true" focusable="false"><mask id="sqgap1" maskUnits="userSpaceOnUse" x="0" y="30" width="110" height="45"><rect x="0" y="30" width="110" height="45" fill="#fff"/><path d="M4 64 C22 52 42 38 58 38 C68 38 73 46 70 54 C67 61 58 64 46 65 C32 66 16 66 4 64 Z" fill="none" stroke="#000" stroke-width="0.8"/></mask><g mask="url(#sqgap1)"><path d="M68 42 L86 42 L71 48 Z" fill="#F2F1EC"/><path d="M67.75 51 L84 61 L63.6 58.6 Z" fill="#F2F1EC"/></g><path d="M4 64 C22 52 42 38 58 38 C68 38 73 46 70 54 C67 61 58 64 46 65 C32 66 16 66 4 64 Z" fill="#F2F1EC"/><circle cx="59" cy="46" r="3.4" fill="#090d13"/><path d="M88.09 46.12 A10 10 0 0 1 88.09 57.88" fill="none" stroke="#ffda65" stroke-width="5" stroke-linecap="round"/><path d="M93.75 42.01 A17 17 0 0 1 93.75 61.99" fill="none" stroke="#ffad42" stroke-width="5" stroke-linecap="round"/></svg>
     <div class="gate-word mono">Squawk School</div>
     <h1 class="gate-h">Learn it. Squawk it.</h1>
@@ -79,12 +98,11 @@ if (!location.hash || location.hash === "#/") {
     <a href="./radio/" data-nav="radio"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5.3 5a10 10 0 0 0 0 14M8.5 8a5.5 5.5 0 0 0 0 8M18.7 5a10 10 0 0 1 0 14M15.5 8a5.5 5.5 0 0 1 0 8"/><circle cx="12" cy="12" r="1.5"/></svg>Radio</a>
   </div>
 </header>
-<aside id="startup" role="status"><span>Loading Squawk School…</span><span class="startup-error">This page couldn’t load. Please try again.</span><button type="button" class="btn" onclick="location.reload()">Reload page</button></aside>
-<script src="js/activities.js?v=e1feb68ba6"></script>
+<aside id="startup" role="status" hidden><span class="startup-error">This page couldn’t open.</span><span class="startup-slow">Still waiting for a connection.</span><button type="button" class="btn" onclick="location.reload()">Reload page</button></aside>
+<script async src="js/activities.js?v=c7741bf882"></script>
 <main id="main" tabindex="-1"></main>
 <div id="pop" class="pop" role="dialog" aria-modal="false" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:2rem;color:#F2F1EC">This course runs in your browser and needs JavaScript.</p></noscript>
-<script type="module" src="js/app.js?v=e1feb68ba6"></script>
 </body>
 </html>

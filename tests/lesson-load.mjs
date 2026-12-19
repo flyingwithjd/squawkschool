@@ -26,4 +26,13 @@ await diagramTest(async ({p}) => {
   assert.ok(Math.abs(after[1] - before[1]) < 2, "Start of the ramp moved");
   assert.ok(Math.abs(after[2] - before[2]) < 48, "Reading jumped as the plane loaded");
   assert.ok(Math.abs(after[3] - before[3]) < 2, "Page title moved");
+
+  // Neither a failed 3D view nor its offline fallback may block reading.
+  await p.route("**/viz/plane3d.js*", r => r.abort());
+  await p.route("**/viz/ramp.js*", r => r.abort());
+  await p.goto(base + "?outage=1#/lesson/gl1/0");
+  await p.locator(".ramp-host [data-viz=plane3d] button").filter({hasText:"Reload page"}).waitFor();
+  assert.ok(await p.locator(".study-reading").isVisible());
+  await p.locator(".secnav .pg.next").click();
+  await p.waitForURL("**#/lesson/gl1/1");
 });

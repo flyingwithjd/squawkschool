@@ -4,8 +4,8 @@ import {diagramTest} from "./viz-driver.mjs";
 
 await diagramTest(async({p,width,press})=>{
   if(width===568)await p.setViewportSize({width,height:320});
-  await p.goto(new URL("landing/",process.env.BASE||"http://127.0.0.1:8765/").href);
-  await p.locator("#courses").waitFor();
+  await p.goto(new URL("landing/extreme/",process.env.BASE||"http://127.0.0.1:8765/").href);
+  await p.locator("#fly").waitFor();
   const samples=await p.evaluate(()=>{
     const $=id=>document.getElementById(id);
     // Capture the initial flight at the recorder and hold the clock still
@@ -14,7 +14,7 @@ await diagramTest(async({p,width,press})=>{
     let flight,frame;
     try{
       LandingReplay.record=(history,f)=>{flight=f;record(history,f)};
-      document.querySelector('[data-field="impossible"]').click();
+      $("restart").click();
       window.requestAnimationFrame=fn=>{frame=fn};
       $("fly").click();
       function read(s,x=0,error=0){

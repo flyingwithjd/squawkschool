@@ -36,6 +36,7 @@ try {
     await click("#next");
     await backToHub();
     await click("#launch");
+    await p.waitForSelector("#fs-dock");
     assert.equal(await p.evaluate(()=>window.__rd.state.nodeId),"ramp");
     assert.equal(await p.evaluate(()=>window.__rd.step.id),"awos");
     await click("#fs-exit");

@@ -6,8 +6,8 @@ import {diagramTest} from "./viz-driver.mjs";
 await diagramTest(async ({p,width})=>{
   const workers=[];
   p.on("worker",w=>workers.push(w.url()));
-  await p.goto(new URL("landing/",process.env.BASE||"http://127.0.0.1:8765/").href);
-  await p.locator("#courses").waitFor();
+  await p.goto(new URL("landing/advanced/",process.env.BASE||"http://127.0.0.1:8765/").href);
+  await p.locator("#fly").waitFor();
   const result=await p.evaluate(async ()=>{
     const f=Landing.initial("final",Landing.practice("hard"));
     const history=[];

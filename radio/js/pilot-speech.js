@@ -1,5 +1,3 @@
-import {repairPilotSpeech} from "./radio-lexicon.js?v=e1feb68ba6";
-
 // P8 keeps the verified P7 acoustic model and adds a small phrase model.
 // The worker receives the waveform, never the lesson or the expected answer.
 export function pilotSpeech() {
@@ -126,6 +124,18 @@ export function pilotSpeech() {
     try {
       const instance=new Worker(new URL("worker.mjs?setup=13",dir),{type:"module"});
       worker=instance;
+      // Fetch the vocabulary in parallel with the voice model, only on
+      // devices that actually use local speech recognition.
+      let repairPilotSpeech, modelReady=false;
+      const ready=()=>{
+        if (worker!==instance || !modelReady || !repairPilotSpeech) return;
+        clearTimeout(loading);
+        update("ready");
+      };
+      import("./radio-lexicon.js?v=c7741bf882").then(vocabulary=>{
+        repairPilotSpeech=vocabulary.repairPilotSpeech;
+        ready();
+      },()=>{if(worker===instance)broken()});
       loading=setTimeout(broken,180000);
       instance.onerror=()=>{if(instance===worker)broken()};
       instance.onmessage=({data})=>{
@@ -139,8 +149,8 @@ export function pilotSpeech() {
           return;
         }
         if(data.ready){
-          clearTimeout(loading);
-          update("ready");
+          modelReady=true;
+          ready();
           return;
         }
         if(phase!=="ready"){broken();return}

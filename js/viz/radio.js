@@ -1,10 +1,10 @@
 // Unscored pronunciation and CTAF listening practice. Share the same local
 // clips and spelling table as Radio. Free typing stays in this lesson only.
-import { chips } from "./base.js?v=e1feb68ba6";
-import { h } from "../core/util.js?v=e1feb68ba6";
-import { PHONETIC, DIGITS_WORD } from "../../radio/js/callsign.js?v=e1feb68ba6";
-import { lessonVoice } from "./lesson-voice.js?v=e1feb68ba6";
-import { examples, callParts } from "./radio-examples.js?v=e1feb68ba6";
+import { chips } from "./base.js?v=c7741bf882";
+import { h } from "../core/util.js?v=c7741bf882";
+import { PHONETIC, DIGITS_WORD } from "../../radio/js/callsign.js?v=c7741bf882";
+import { lessonVoice } from "./lesson-voice.js?v=c7741bf882";
+import { examples, callParts } from "./radio-examples.js?v=c7741bf882";
 
 const SAY = { A: "AL-FAH", B: "BRAH-VOH", C: "CHAR-LEE", D: "DELL-TAH", E: "ECK-OH", F: "FOKS-TROT", G: "GOLF", H: "HOH-TEL", I: "IN-DEE-AH", J: "JEW-LEE-ETT", K: "KEY-LOH", L: "LEE-MAH", M: "MIKE", N: "NO-VEM-BER", O: "OSS-CAH", P: "PAH-PAH", Q: "KEH-BECK", R: "ROW-ME-OH", S: "SEE-AIR-RAH", T: "TANG-GO", U: "YOU-NEE-FORM", V: "VIK-TAH", W: "WISS-KEY", X: "ECKS-RAY", Y: "YANG-KEY", Z: "ZOO-LOO",
   0: "ZEE-RO", 1: "WUN", 2: "TOO", 3: "TREE", 4: "FOW-ER", 5: "FIFE", 6: "SIX", 7: "SEV-EN", 8: "AIT", 9: "NIN-ER" };

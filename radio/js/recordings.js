@@ -1,25 +1,18 @@
 // Each role has a small, independently cached index. Fetch only the MP3s for
 // the current line. Older recordings remain the fallback for unusual scripts.
-import {towerBank,internationalGround} from "./controller-voices.js?v=e1feb68ba6";
-import {recordings} from "../data/recordings.js?v=e1feb68ba6";
-import {marius} from "../data/marius.js?v=e1feb68ba6";
-import {phrases} from "../data/phrases.js?v=e1feb68ba6";
-import {weatherVoice} from "../data/weather-voice.js?v=e1feb68ba6";
-import {composeVoice,matchLine,spokenRadio,validPilotVoice,voiceParts} from "./voice-pack.js?v=e1feb68ba6";
+import {towerBank,internationalGround} from "./controller-voices.js?v=c7741bf882";
+import {recordings} from "../data/recordings.js?v=c7741bf882";
+import {marius} from "../data/marius.js?v=c7741bf882";
+import {phrases} from "../data/phrases.js?v=c7741bf882";
+import {weatherVoice} from "../data/weather-voice.js?v=c7741bf882";
+import {composeVoice,matchLine,spokenRadio,validPilotVoice,voiceParts} from "./voice-pack.js?v=c7741bf882";
+
+import {isTrafficCall,recordingKey} from "./voice-info.js?v=c7741bf882";
+export {isTrafficCall,recordingKey};
 
 const indexes=new Map();
 // Keep just the last traffic call for instant replay if the connection drops.
 const lastTraffic=new WeakMap();
-
-// Narrated drill questions share the traffic volume control. Only a pilot
-// transmission needs its exact actor, even when a recording is unavailable.
-export function isTrafficCall(role,text) {
-  return role.startsWith("traffic") && /^[^,]+ traffic,/i.test(text);
-}
-
-export function recordingKey(words) {
-  return words.toLowerCase().replace(/[,.!?:]/g," ").replace(/\balpha\b/g,"alfa").replace(/\s+/g," ").trim();
-}
 
 export function trafficBank(role,slot){
   return slot ? role+"-v"+(slot+1) : role;

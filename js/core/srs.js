@@ -1,6 +1,6 @@
 // Spaced review. Only a first or scheduled Certain success can earn readiness.
 // Keep session accuracy and long-term mastery separate from readiness.
-import { item, setItem, S, migrate } from "./store.js?v=e1feb68ba6";
+import { item, setItem, S, migrate } from "./store.js?v=c7741bf882";
 export const DAY = 864e5, MIN = 6e4, HOUR = 36e5;
 export const CONF = { guess: { q: 3, label: "Guessed" }, unsure: { q: 4, label: "Fairly sure" }, sure: { q: 5, label: "Certain" } };
 // Readiness credit for a question, from its latest graded answer. A miss is always 0. Tune here only.
@@ -73,7 +73,7 @@ export function recall(it, now = Date.now()) {
   const el = Math.max(0, (now - it.last) / DAY); return Math.pow(0.9, el / Math.max(it.ivl, 0.5));
 }
 export const isDue = (it, now = Date.now()) => it && it.n > 0 && it.due <= now;
-export function recentAcc(it) { if (!it || !it.h.length) return null; const h = it.h.slice(-6); return h.filter((x) => x.ok).length / h.length; }
+export function recentAcc(it) { if (!it?.h?.length) return null; const h = it.h.slice(-6); return h.filter((x) => x.ok).length / h.length; }
 export const allItems = () => S().items;
 
 // ---------- Blind spots ----------
@@ -81,6 +81,7 @@ export const allItems = () => S().items;
 export const blindTarget = (b) => b.conf === "sure" ? BLIND_CLEAR.sure : BLIND_CLEAR.other;
 function applyBlind(B, id, e) {
   let b = B[id];
+  if (b === true) b = B[id] = {t:e.t, n:1, k:0, conf:null};
   if (!e.ok) {
     b = B[id] = b && !b.done ? b : { t: e.t, n: 0, conf: null };
     b.last = e.t; b.counted = null; b.n++; b.k = 0; b.done = null;

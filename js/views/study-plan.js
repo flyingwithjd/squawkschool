@@ -1,11 +1,11 @@
 // The learner can record what was covered and keep one clear action per
 // entry. The same stable course keys are used for plans, page notes and links.
-import { h, toast } from "../core/util.js?v=e1feb68ba6";
-import { pagesOf } from "../core/flow.js?v=e1feb68ba6";
-import { entries, entryTarget, removeEntry, setEntry, today } from "../core/study.js?v=e1feb68ba6";
-import { LESSONS, ORDER } from "../../data/index.js?v=e1feb68ba6";
-import { STAGES } from "../../data/course.js?v=e1feb68ba6";
-import { icon } from "./study-tools.js?v=e1feb68ba6";
+import { h, toast } from "../core/util.js?v=c7741bf882";
+import { pagesOf } from "../core/flow.js?v=c7741bf882";
+import { entries, entryTarget, removeEntry, setEntry, today } from "../core/study.js?v=c7741bf882";
+import { LESSONS, ORDER } from "../../data/catalog.js?v=c7741bf882";
+import { STAGES } from "../../data/course.js?v=c7741bf882";
+import { icon } from "./study-tools.js?v=c7741bf882";
 
 function editor(host, done, entry = {}) {
   const date = h("input",{type:"date",value:entry.date || today(), required:true, min:"1900-01-01", max:"9999-12-31"});

@@ -1,8 +1,8 @@
 // One stable lesson/page id ties together personal notes, saved pages,
 // practice plans and shareable links, independently of syllabus order.
-import { S, save } from "./store.js?v=e1feb68ba6";
-import { LESSONS } from "../../data/index.js?v=e1feb68ba6";
-import { pagesOf } from "./flow.js?v=e1feb68ba6";
+import { S, save } from "./store.js?v=c7741bf882";
+import { LESSONS } from "../../data/catalog.js?v=c7741bf882";
+import { pagesOf } from "./flow.js?v=c7741bf882";
 
 export function pageInfo(key) {
   const [id, sid, extra] = key.split("/");

@@ -10,26 +10,47 @@ for (const [w, hgt, rm] of [[390, 844, false], [360, 640, false], [1100, 800, fa
   const ctx = await b.newContext({ viewport: { width: w, height: hgt }, hasTouch: w < 700, isMobile: w < 700, reducedMotion: rm ? "reduce" : "no-preference" });
   const pg = await ctx.newPage(); await pg.addInitScript(init); const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
   const L = `${w}x${hgt}${rm ? " reduced" : ""}`;
-  // Simulate a slow 3D module. The opening frame must be available on its own.
+  // Hold the real mesh. The page should work without flashing a different model.
   let release, fleetRequested = false;
   if (w === 390 && !rm) {
     const held = new Promise(resolve => { release = resolve; });
-    await pg.route(/planestage\.js/, async route => { await held; await route.continue(); });
-    pg.on("request", req => { if (req.url().includes("display-fleet.js")) fleetRequested = true; });
+    // Read the transparent canvas before compositing, independent of the
+    // horizon and compass. At the initial angle the nose points left.
+    await pg.addInitScript(() => {
+      const proto = WebGLRenderingContext.prototype, draw = proto.drawArrays;
+      window.__extent = {};
+      proto.drawArrays = function (...args) {
+        draw.apply(this, args);
+        const frame = window.__draws;
+        if ((frame !== 5 && frame !== 42) || !this.canvas.closest(".hero172")) return;
+        const {width, height} = this.canvas, pixels = new Uint8Array(width*height*4);
+        this.readPixels(0, 0, width, height, this.RGBA, this.UNSIGNED_BYTE, pixels);
+        let right = -1;
+        for (let i=0; i<width*height; i++) if (pixels[i*4+3] > 12) right = Math.max(right,i%width);
+        window.__extent[frame] = right/width;
+      };
+    });
+    await pg.route(/c172\.bin/, async route => { await held; await route.continue(); });
+    pg.on("request", req => { if (/fleet\/(?!c172)\w+\.bin/.test(req.url())) fleetRequested = true; });
   }
   await pg.goto(BASE + "#/", { waitUntil: "domcontentloaded" });
   if (release) {
-    const first = pg.locator(".hero172-opening img");
-    await first.evaluate(img => img.decode());
-    ok(await first.isVisible() && !fleetRequested, L + ": Skyhawk visible before renderer or fleet loads");
+    await pg.locator("#begin").waitFor();
+    ok(!await pg.locator(".hero172-opening img, .hero172 canvas").count() && !fleetRequested, L + ": no undersized opening image");
+    ok(await pg.locator("#startup").isHidden(), L + ": no interstitial while the plane is fetched");
     release();
   }
   await pg.waitForSelector(".hero172 canvas", { timeout: 20000 });
   if (release) {
-    await pg.locator(".hero172-opening img").waitFor({ state: "detached" });
+    ok(!await pg.evaluate(()=>performance.getEntriesByType("resource").some(e=>/skyhawk-home|vendor\/three/.test(e.name))),L+": no substitute frame or lesson renderer");
     ok(!fleetRequested, L + ": Skyhawk draws before fleet request");
   }
   await pg.waitForTimeout(2500);
+  if (release) {
+    await pg.waitForFunction(() => 42 in window.__extent, null, {timeout:5000});
+    const extent = await pg.evaluate(() => window.__extent);
+    ok(extent[5] > 0 && extent[5] < .57 && extent[42] > .7, L + ": nose fades in before tail " + JSON.stringify(extent));
+  }
   const r = await pg.evaluate(() => { const b = document.getElementById("begin").getBoundingClientRect(), f = document.querySelector(".hero172").getBoundingClientRect(); return { bb: b.bottom, ih: innerHeight, ft: f.top, bt: b.top, fl: f.left, br: b.right }; });
   ok(r.bt >= 0 && r.bb <= r.ih, `${L}: Begin visible without scrolling (bottom ${Math.round(r.bb)} of ${r.ih})`);
   ok(w < 700 ? r.ft > r.bb : r.fl > r.br, `${L}: model clears Begin on the correct axis`);
@@ -50,7 +71,7 @@ for (const [w, hgt, rm] of [[390, 844, false], [360, 640, false], [1100, 800, fa
     ok(await stage.getAttribute("data-aircraft")==="c172",L+": reduced motion freezes the Skyhawk");
     await pg.emulateMedia({reducedMotion:"no-preference"});
   }
-  if(rm)ok(await pg.evaluate(()=>!performance.getEntriesByType("resource").some(e=>e.name.includes("display-fleet.js"))), L+": no extra model bundle");
+  if(rm)ok(await pg.evaluate(()=>!performance.getEntriesByType("resource").some(e=>/fleet\/(?!c172)\w+\.bin/.test(e.name))), L+": no extra model bundle");
   // The new home screen fits on tall displays. Allow enough scroll distance to exercise the observer.
   await pg.evaluate(() => { document.body.style.minHeight = "300vh"; window.scrollTo(0, document.querySelector(".hero172").getBoundingClientRect().bottom + scrollY + 40); }); await pg.waitForTimeout(700);
   const o0 = await pg.evaluate(() => window.__draws); await pg.waitForTimeout(1500); const o1 = await pg.evaluate(() => window.__draws);

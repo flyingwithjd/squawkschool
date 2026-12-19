@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import {trafficModel} from "../data/traffic.js?v=e1feb68ba6";
-import {createAirportDiagram} from "./diagram.js?v=e1feb68ba6";
-import {pairTrafficLeg,pathTools} from "./motion.js?v=e1feb68ba6";
+import {trafficModel} from "../data/traffic.js?v=c7741bf882";
+import {createAirportDiagram} from "./diagram.js?v=c7741bf882";
+import {pairTrafficLeg,pathTools} from "./motion.js?v=c7741bf882";
 
 const {planLeg}=pathTools(THREE);
 
@@ -29,8 +29,9 @@ export function createMapScene(host,airport) {
     return positions;
   }
   const redraw=()=>{
-    diagram.setTraffic(getTrafficPositions());
-    if(own.x!=null)diagram.updateOwnship(own.x,own.z,own.hdg,own.onGround);
+    const traffic=getTrafficPositions();
+    if(own.x!=null)diagram.updateOwnship(own.x,own.z,own.hdg,own.onGround,traffic);
+    else diagram.setTraffic(traffic);
   };
   function addTraffic(t) {
     const {nodeId,path,...info}=t;

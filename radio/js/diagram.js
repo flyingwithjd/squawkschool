@@ -1,5 +1,5 @@
-import {coursePlan,buildShapedWaypoints} from "./motion.js?v=e1feb68ba6";
-import {pavement} from "./pavement.js?v=e1feb68ba6";
+import {coursePlan,buildShapedWaypoints} from "./motion.js?v=c7741bf882";
+import {pavement} from "./pavement.js?v=c7741bf882";
 // Moving map and airport diagram for the radio trainer.
 // Supports true-heading rotated runways (10L/28R, 10R/28L, 12/30), Class C 5 NM magenta ring,
 // dynamic 10 NM auto-framing, live-moving choreographed ADS-B traffic, and pulsing active-speaker rings.
@@ -363,6 +363,7 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
   let activeSpeakerInfo = null;
   let lastOwn = { x: 0, z: 0, hdg: 0, onGround: true };
   let curIconScale = 1;
+  let dirty=true, lastWidth, lastHeight;
 
   function computeAirViewBox(ownX, ownZ) {
     let minX = isTowered ? -310 : -260;
@@ -410,8 +411,7 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
 
   // Fit the labels and their backgrounds together. Hide the surface details at enroute scale.
   let pxPerUnit = 0;
-  function fitTexts(vb) {
-    const r = svg.getBoundingClientRect();
+  function fitTexts(vb,r) {
     if (!r.width || !r.height) return;
     const ppu = Math.min(r.width / vb.w, r.height / vb.h);
     if (Math.abs(ppu - pxPerUnit) < 1e-4) return;
@@ -517,7 +517,16 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
     }
   }
 
-  function updateOwnship(x, z, hdg, onGround = true) {
+  // A GPS tick used to rebuild every traffic label twice, even at rest.
+  // Batch ownship and traffic, and keep the SVG intact until something moves.
+  function updateOwnship(x, z, hdg, onGround = true, traffic) {
+    if (traffic) setTraffic(traffic, true);
+    const rect=svg.getBoundingClientRect();
+    if (!dirty && x===lastOwn.x && z===lastOwn.z && hdg===lastOwn.hdg &&
+        onGround===lastOwn.onGround && lastWidth===rect.width && lastHeight===rect.height) return;
+    dirty=false;
+    lastWidth=rect.width;
+    lastHeight=rect.height;
     lastOwn = { x, z, hdg, onGround };
     // An arrival still matters after the transmission ends, particularly
     // when waiting behind a hold line. Respect manually selected map views.
@@ -528,7 +537,7 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
     if(banks[view])vb=banks[view];
     if(view==="follow")vb={x:x-161,y:z-161,w:322,h:322};
     svg.setAttribute("viewBox", `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`);
-    fitTexts(vb);
+    fitTexts(vb,rect);
 
     curIconScale = onGround || view!=="auto" ? (large?Math.max(1,Math.min(3,.81/pxPerUnit)):1)
       : Math.max(1.05, Math.min(2.6, vb.w / 620));
@@ -560,6 +569,7 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
 
   function setRouteHint(nodeIds = []) {
     const nodes=(nodeIds||[]).map(id=>airport.nodes[id]).filter(Boolean);
+    dirty=true;
     guideNodes=nodes;
     const pts=(nodes.length ? buildShapedWaypoints(nodes[0],nodes.slice(1)) : [])
       .map((n) => `${n.x},${n.z}`)
@@ -567,18 +577,27 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
     routePath.setAttribute("points", pts);
   }
 
-  function setTraffic(list = []) {
-    currentTraffic = (Array.isArray(list) ? list : []).map((t) => {
+  function setTraffic(list = [], defer = false) {
+    // Map-only movement mutates poses in place, so retain values, not references.
+    const traffic = (Array.isArray(list) ? list : []).map((t) => {
       if (t.nodeId && airport.nodes[t.nodeId]) {
         const n = airport.nodes[t.nodeId];
         return { ...t, x: n.x, z: n.z, hdg: n.hdg };
       }
-      return t;
+      return {id:t.id, role:t.role, label:t.label, kind:t.kind, x:t.x, z:t.z, hdg:t.hdg};
     });
-    renderTrafficAndSpeaker();
+    if (traffic.length===currentTraffic.length && traffic.every((t,i)=>{
+      const u=currentTraffic[i];
+      return t.id===u.id && t.role===u.role && t.label===u.label && t.kind===u.kind &&
+        t.x===u.x && t.z===u.z && t.hdg===u.hdg;
+    })) return;
+    currentTraffic=traffic;
+    dirty=true;
+    if (!defer) renderTrafficAndSpeaker();
   }
 
   function setActiveSpeaker(info = null) {
+    dirty=true;
     activeSpeakerInfo = info || null;
     renderTrafficAndSpeaker();
   }
@@ -622,6 +641,7 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
   }
 
   function setView(value){
+    dirty=true;
     view=value;
     const {x,z,hdg,onGround}=lastOwn;
     updateOwnship(x,z,hdg,onGround);

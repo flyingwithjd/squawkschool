@@ -1,6 +1,6 @@
 // Special use airspace (AIM 3-4): tap a type to see whether you can go in and who to ask.
-import { htmlScene } from "./kit.js?v=e1feb68ba6";
-import { h } from "../core/util.js?v=e1feb68ba6";
+import { htmlScene } from "./kit.js?v=c7741bf882";
+import { h } from "../core/util.js?v=c7741bf882";
 const TY = [
   ["P", "Prohibited", "Stay out unless specifically authorized", "Do not enter on the strength of a radio acknowledgment. This is a regulatory area.", "14 CFR 91.133 · AIM 3-4-2"],
   ["R", "Restricted", "Check whether restrictions apply", "Check times, altitudes and status. If your route would violate a restriction, obtain authorization from the using or controlling agency or stay clear. Regulatory.", "14 CFR 91.133 · AIM 3-4-3"],

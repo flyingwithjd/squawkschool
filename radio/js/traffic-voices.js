@@ -1,8 +1,8 @@
 // Cast the calling aircraft, never another pilot mentioned in the message.
 // Voices belong to exactly one aircraft type. The flight seed selects a
 // recorded take once per type, including after a reload or a replay.
-import {visitors,bonanza44,skyhawk512} from "../data/traffic.js?v=e1feb68ba6";
-import {recordingKey} from "./recordings.js?v=e1feb68ba6";
+import {visitors,bonanza44,skyhawk512} from "../data/traffic.js?v=c7741bf882";
+import {recordingKey} from "./voice-info.js?v=c7741bf882";
 
 export const pilotVoicesByModel={
   sf50:["Roscoe","Allen"], c172:["Hannah","Jeremy_Q"], pa28:["LC"],

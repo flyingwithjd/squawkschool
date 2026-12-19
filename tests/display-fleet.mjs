@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {serialize} from "../tools/build-fleet.mjs";
 import * as T from "../vendor/three/build/three.module.js";
 import {buildPlane} from "../js/viz/c172-model.js";
 import {buildDisplayPlane} from "../js/viz/display-fleet.js";
@@ -21,6 +23,35 @@ camera.position.setFromSphericalCoords(homeView.d,(90-homeView.el)*Math.PI/180,(
 camera.lookAt(0,0,0);
 camera.updateMatrixWorld();
 const view=new T.Matrix4(),clip=new T.Matrix4();
+function checkPreview(id,geometry){
+  const file=readFileSync(new URL("../assets/fleet/"+id+".bin",import.meta.url));
+  assert.ok(file.equals(serialize(id)),id+" preview needs rebuilding");
+  const [n,,f,l,h]=new Uint16Array(file.buffer,file.byteOffset,5);
+  const {position,flankA,flankB}=geometry.attributes;
+  assert.equal(l,position.count);
+  assert.equal(h,geometry.userData.rimStart,id+" outlines are conditional");
+  const start=file.byteOffset+22+n*6+f*2+l*2;
+  const times=new Uint8Array(file.buffer,start,l);
+  geometry.computeBoundingBox();
+  const {min,max}=geometry.boundingBox;
+  // No cabin or tail strokes should flash during the first 15% of the reveal.
+  let front=0;
+  for(let i=0;i<l;i++)if(times[i]<=.15*255){
+    assert.ok(position.getX(i)>max.x-.21*(max.x-min.x),id+" draws from the nose");
+    front++;
+  }
+  assert.ok(front>0,id+" starts drawing promptly");
+  const normals=new Int16Array(file.buffer,start+l,(l-h)*2);
+  const expected=new T.Vector3(),actual=new T.Vector3();
+  let j=0;
+  for(let i=h;i<l;i+=2)for(const face of [flankA,flankB]){
+    const x=normals[j++]/32767,y=normals[j++]/32767,z=1-Math.abs(x)-Math.abs(y);
+    actual.set(x-Math.sign(x)*Math.max(-z,0),y-Math.sign(y)*Math.max(-z,0),z).normalize();
+    expected.fromBufferAttribute(face,i).normalize();
+    assert.ok(actual.distanceTo(expected)<.0001,id+" adjacent face orientation");
+  }
+}
+
 function fit(root){
   let extent=0;
   pivot.add(root);
@@ -73,7 +104,9 @@ for(const [id,length,span] of [["c172",27.17,36.08],["sf50",30.7,38.7],["sr22",2
   // Home and Radio accent the primary controls, propellers and fan.
   // Unselected lesson models above keep neutral ink.
   const home=skyhawk?buildPlane(T,{exteriorOnly:true,freeze:true,accent:GOLD}).root:buildDisplayPlane(T,id,GOLD);
-  const pen=home.getObjectByProperty("isLineSegments",true).geometry.attributes;
+  const preview=home.getObjectByProperty("isLineSegments",true).geometry;
+  checkPreview(id,preview);
+  const pen=preview.attributes;
   const gold=new T.Color(GOLD),rgb=new T.Color();
   // Position checks include every vertex along the hinge and trailing
   // edge. The inboard flaps must stay neutral.
@@ -103,13 +136,13 @@ for(const [id,length,span] of [["c172",27.17,36.08],["sf50",30.7,38.7],["sr22",2
   assert.equal(blades.size,id==="sf50"?0:id==="da42"?2:1,id+" propeller accents");
   assert.ok(tail,id+" tail controls accented");
   const homeInk=pen.color.array.slice();
-  const trace=airframeTrace(home,skyhawk);
+  const trace=airframeTrace(home);
   for(const t of [0,.62,1,.62,0,1])trace(t);
   assert.deepEqual(pen.color.array,homeInk,"draw and erase preserve accents");
   const triangles=skin.geometry.index.count/3;
   assert.ok(triangles<=12000&&position.count<16000);
   for(const batch of batches)for(const a of Object.values(batch.geometry.attributes))assert.ok(a.array.every(Number.isFinite));
-  const draw=airframeTrace(root,skyhawk);
+  const draw=airframeTrace(root);
   const snapshot=()=>[position.array.slice(),color.array.slice(),skin.material.opacity,skin.material.transparent,skin.renderOrder];
   const full=snapshot(),samples=new Map();
   for(const t of [0,.2,.52,.77,.94]){

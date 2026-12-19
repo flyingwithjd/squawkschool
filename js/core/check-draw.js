@@ -1,15 +1,15 @@
 // Timed checks always sample all missions. Page access belongs to the
 // self-paced practice queues. Keep new and due items first within a mission.
-import { MISSIONS } from "../../data/course.js?v=e1feb68ba6";
-import { LESSONS } from "../../data/index.js?v=e1feb68ba6";
-import { shuffle } from "./util.js?v=e1feb68ba6";
-import { examOrder } from "./srs.js?v=e1feb68ba6";
+import { MISSIONS } from "../../data/course.js?v=c7741bf882";
+import { lessonItems } from "../../data/catalog.js?v=c7741bf882";
+import { shuffle } from "./util.js?v=c7741bf882";
+import { examOrder } from "./srs.js?v=c7741bf882";
 
 export function drawCheck(check) {
   const allowed = new Set(check.pool);
   const buckets = MISSIONS.map(m => ({
     stage: m.stage,
-    ids: m.units.filter(id => allowed.has(id)).flatMap(id => LESSONS[id].questions.map(q => q.id))
+    ids: m.units.filter(id => allowed.has(id)).flatMap(id => lessonItems(id, {deep:false}))
   })).filter(m => m.ids.length);
   const capstone = buckets.find(m => m.stage === 4);
   // The final assigns six synthesis items and three per teaching mission.

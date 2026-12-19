@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict'
 import {diagramTest} from './viz-driver.mjs'
 await diagramTest(async ({p,width,press})=>{
-  await p.goto(new URL('landing/',process.env.BASE||'http://localhost:8765/').href)
-  await p.locator('#courses').waitFor()
+  await p.goto(new URL('landing/intermediate/',process.env.BASE||'http://localhost:8765/').href)
+  await p.locator('#fly').waitFor()
   await p.evaluate(()=>{
     // Pin the test canvas to the CPU. Chromium otherwise changes its
     // anti-aliasing backend after several consecutive pixel reads.

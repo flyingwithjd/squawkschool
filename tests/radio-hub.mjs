@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 const {chromium}=createRequire(import.meta.url)("playwright-core");
 const b=await chromium.launch({executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),args:["--enable-unsafe-swiftshader"]});
 import {situations} from "../radio/data/situations.js";
-const home="http://127.0.0.1:8765/radio/";
+const home=new URL("radio/", process.env.BASE || "http://127.0.0.1:8765/").href;
 try {
  const p=await b.newPage();
  const errors=[];
@@ -150,6 +150,7 @@ try {
  assert.equal(await p.inputValue("#random-scope"),"nontowered");
  await p.selectOption("#random-scope","towered");
  await p.click("#random-situation");
+ await p.waitForSelector("#fs-dock");
  const third=await draw();
  assert.deepEqual(third.history.slice(-3),[first,second.id,third.id]);
  assert.equal(third.airport,"KSQM");

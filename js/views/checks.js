@@ -1,14 +1,14 @@
-import { studyRecs, recsHtml } from "./ktest.js?v=e1feb68ba6";
-import { recordAttempt, SOLO_TITLE } from "../core/kthist.js?v=e1feb68ba6";
+import { studyRecs, recsHtml } from "./ktest.js?v=c7741bf882";
+import { recordAttempt, SOLO_TITLE } from "../core/kthist.js?v=c7741bf882";
 // Stage checks (timed written), the pre-solo written practice exam, and the syllabus coverage checklist.
-import { h, esc, shuffle, goHash } from "../core/util.js?v=e1feb68ba6";
-import { examOrder } from "../core/srs.js?v=e1feb68ba6";
-import { S, save } from "../core/store.js?v=e1feb68ba6";
-import { STAGES, STAGE_CHECK, MISSIONS } from "../../data/course.js?v=e1feb68ba6";
-import { LESSONS, QUESTIONS, lessonItems } from "../../data/index.js?v=e1feb68ba6";
-import { drawCheck } from "../core/check-draw.js?v=e1feb68ba6";
-import { stats, reachedSet, isReached, buildQueue, REVIEW_SIZE } from "../core/progress.js?v=e1feb68ba6";
-import { session } from "./quiz.js?v=e1feb68ba6";
+import { h, esc, shuffle, goHash } from "../core/util.js?v=c7741bf882";
+import { examOrder } from "../core/srs.js?v=c7741bf882";
+import { S, save } from "../core/store.js?v=c7741bf882";
+import { STAGES, STAGE_CHECK, MISSIONS } from "../../data/course.js?v=c7741bf882";
+import { LESSONS, QUESTIONS, lessonItems } from "../../data/index.js?v=c7741bf882";
+import { drawCheck } from "../core/check-draw.js?v=c7741bf882";
+import { stats, reachedSet, isReached, buildQueue, REVIEW_SIZE } from "../core/progress.js?v=c7741bf882";
+import { session } from "./quiz.js?v=c7741bf882";
 const page = (host) => { const p = h("div", { class: "page" }); host.append(p); return p; };
 const foot = `<div class="footer">These sets are for self-study. Your instructor sets the requirements for any formal check.</div>`;
 
@@ -109,8 +109,15 @@ export function presolo(host) { const p = page(host); const st = S(); st.presolo
   p.insertAdjacentHTML("beforeend", foot); }
 // ---------- Syllabus coverage checklist ----------
 let COV = null;
-export function coverage(host) { const p = page(host); p.innerHTML = `<p class="dim">Loading the checklist…</p>`;
-  (COV ? Promise.resolve(COV) : fetch("data/coverage.json", { cache: "no-cache" }).then((r) => r.json()).then((j) => (COV = j))).then((cv) => { if (!p.isConnected) return; const st = S(); st.cov ||= {};
+export async function prepareCoverage() {
+  if (!COV) {
+    const response = await fetch("data/coverage.json", {cache:"no-cache"});
+    if (!response.ok) throw new Error("Checklist unavailable");
+    COV = await response.json();
+  }
+  return host => {
+    const cv = COV, p = page(host);
+    const st = S(); st.cov ||= {};
     const all = cv.lessons.flatMap((l) => l.items); const done = all.filter((it) => st.cov[it.key]).length;
     const previous = Object.keys(st.cov).filter(key => st.cov[key] && !key.includes("/")).length;
     p.innerHTML = `<section class="hero"><span class="label">Skills checklist</span><h1>What can you do?</h1>
@@ -130,5 +137,6 @@ export function coverage(host) { const p = page(host); p.innerHTML = `<p class="
           const links = (it.where || []).map((w) => `<a href="#/lesson/${w.lesson}/${w.sec}">${esc(w.label)}</a>`).join(" · ");
           const body = h("div"); body.innerHTML = `<div class="ci">${esc(it.item)}</div><div class="cw">${links}${it.nq ? ` <span class="pct">${it.nq} q</span>` : ""}${it.viz && it.viz.length ? ` <span class="pct">· visual</span>` : ""}${it.note ? `<div class="dim" style="font-size:14px">${esc(it.note)}</div>` : ""}</div>`;
           li.append(cb, body); ul.append(li); });
-        d.append(ul); box.append(d); } } })
-    .catch((e) => { p.innerHTML = `<h2>Could not load the checklist.</h2><p class="dim">${esc(e.message)}</p>`; }); }
+        d.append(ul); box.append(d); } }
+  };
+}

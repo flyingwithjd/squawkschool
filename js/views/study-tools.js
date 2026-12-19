@@ -1,6 +1,6 @@
-import { S } from "../core/store.js?v=e1feb68ba6";
-import { h, toast } from "../core/util.js?v=e1feb68ba6";
-import { pageInfo, editPage, upcoming, setEntry, today } from "../core/study.js?v=e1feb68ba6";
+import { S } from "../core/store.js?v=c7741bf882";
+import { h, toast } from "../core/util.js?v=c7741bf882";
+import { pageInfo, editPage, upcoming, setEntry, today } from "../core/study.js?v=c7741bf882";
 
 const paths = {
   book: "M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14",

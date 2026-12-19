@@ -1,13 +1,14 @@
 // Stable mission IDs are shared with saved progress, Flight Lab and instructor links.
 // Geometry and phraseology are transformed together by runwayPlan at launch.
-import {MISSION_CATALOG, journey} from "./missions.js?v=e1feb68ba6";
-import {situations as authored, drawSituation} from "./situations.js?v=e1feb68ba6";
-import {buildEncounter} from "./encounters.js?v=e1feb68ba6";
-import {localFlights} from "./local-flights.js?v=e1feb68ba6";
-import {internationalFlights} from "./airspace.js?v=e1feb68ba6";
-import {towerAtis} from "./regional.js?v=e1feb68ba6";
-import {AIRPORTS} from "./airports.js?v=e1feb68ba6";
-import {runwayPlan} from "./runways.js?v=e1feb68ba6";
+import {flightSelection} from "./selection.js?v=c7741bf882";
+import {MISSION_CATALOG, journey} from "./missions.js?v=c7741bf882";
+import {situations as authored, drawSituation} from "./situations.js?v=c7741bf882";
+import {buildEncounter} from "./encounters.js?v=c7741bf882";
+import {localFlights} from "./local-flights.js?v=c7741bf882";
+import {internationalFlights} from "./airspace.js?v=c7741bf882";
+import {towerAtis} from "./regional.js?v=c7741bf882";
+import {AIRPORTS} from "./airports.js?v=c7741bf882";
+import {runwayPlan} from "./runways.js?v=c7741bf882";
 
 export const stages = [
   {id:"KSQA",type:"Non-towered",title:"Left traffic",desc:"Start with the weather. Then make your own calls as you taxi, fly a left pattern and depart.",
@@ -44,7 +45,7 @@ export const course=stages.flatMap(s=>s.lessons.map(id=>{
   if(m===journey)return {...m,airportId:"KSQT",title:"Twin Star to Regional",badge:"KSQT → KSQR"};
   return {...m,airportId:s.id};
 }));
-export const stageOf=m=>stages.find(s=>s.lessons.includes(m?.id)) || stages.find(s=>s.id===m?.airportId);
+export const {stageOf,nextFlight} = flightSelection(stages,course,journey);
 // Reconstruct the traffic just before a checkpoint. Older saves can predate
 // the step that now introduces an aircraft. Rehearsing one call uses the
 // same route history, without a saved pose or an ambient aircraft.
@@ -71,16 +72,6 @@ export function resumedTraffic(run,index,savedTraffic){
   });
 }
 
-export function nextFlight(store) {
-  const saved=store.mode!=="checkride" && course.find(m=>m.id===store.resume?.id);
-  if(saved) {
-    // A pre-airport-school save may still be part way through a right-hand circuit.
-    if(["KSQA","KSQT"].includes(saved.airportId) && (!store.resume.airportId || store.resume.airportId==="KSQF"))
-      return saved.id===journey.id ? journey : {...saved,airportId:"KSQF"};
-    return saved;
-  }
-  return course.find(m=>!store.missions[m.id]?.done) || course[0];
-}
 const local=new Set(["ramp","depart","local","inbound","clear","crosswind","circuit","distance"]);
 const delta=new Set(["taxi","short","straight","closed","touch","finish","base-report","parking","transfer","combined"]);
 const bravo=new Set(["intersection","yield-foxtrot","blocked","searching","continue","go-pattern"]);
