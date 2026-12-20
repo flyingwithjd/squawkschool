@@ -1,4 +1,4 @@
-import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=81faa0be91'
+import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=ec6ddadd34'
 
 whenUnlocked(() => {
   const $ = id => document.getElementById(id)
@@ -63,10 +63,10 @@ whenUnlocked(() => {
   let f, mode = 'ready', dialog = '', previousFocus, lastCue
   let history = [], best = null, previousTime, carry = 0, frame, drag
   let tape, shared
-  const recording=()=>import('./recording.js?v=81faa0be91')
+  const recording=()=>import('./recording.js?v=ec6ddadd34')
   let book
   async function records(){
-    const {createRecords}=await import('./records.js?v=81faa0be91')
+    const {createRecords}=await import('./records.js?v=ec6ddadd34')
     return book??=createRecords(recordsUrl,fields,storage,watchReplay,()=>disposeReplay?.pause())
   }
   let sound, assisted = false
@@ -307,11 +307,12 @@ whenUnlocked(() => {
     readout('pitch',signed(Math.round(f.pitch*10)/10)+'°')
     $('speedMark').style.left=clamp((kt-30)*100/60,0,100)+'%'
     $('heightMark').style.left=clamp(height/1.6,0,100)+'%'
-    const cross = Math.round(f.wind.cross/KNOT)
+    const wind=LandingWeather.windReading(f.wind.cross/KNOT)
     $('power').hidden=!f.idle && f.power>=1
     readout('power',f.idle?'Auto idle':'Power ↓')
-    readout('windRead',cross ? Math.abs(cross)+' kt '+(cross>0?'→':'←') : 'Calm')
-    $('status').toggleAttribute('data-left',cross<0)
+    readout('windRead',wind.speed)
+    readout('windFrom',wind.from)
+    if($('status').getAttribute('aria-label')!==wind.label)$('status').setAttribute('aria-label',wind.label)
     $('status').style.setProperty('--gust',LandingWeather.gust(f).toFixed(2))
     const {pull,turn}=f
     if(f.manualRudder){
@@ -711,7 +712,7 @@ whenUnlocked(() => {
   function help() {
     const {aim}=picking?LandingFields.easy:f.env
     sheet('help','Cessna 172S','How to fly',
-      '<p><strong>1 &nbsp; Fly the yoke.</strong> Choose a course to see the cockpit. Grab the yoke or press Start to fly immediately. Pull down to raise the nose, push up to lower it, and move sideways to bank. Release to center the yoke. Bank the other way to level out. The arrow shows wind drift at the airplane. The windsock at Valley, High Mesa and Pine Hollow shows the wind at the runway. With sound on, listen for a rush of air as a gust hits.</p>'+
+      '<p><strong>1 &nbsp; Fly the yoke.</strong> Choose a course to see the cockpit. Grab the yoke or press Start to fly immediately. Pull down to raise the nose, push up to lower it, and move sideways to bank. Release to center the yoke. Bank the other way to level out. The wind display shows where the crosswind comes from as you face down the runway. The windsock at Valley, High Mesa and Pine Hollow shows the wind at the runway. With sound on, listen for a rush of air as a gust hits.</p>'+
       '<p><strong>Manual rudder.</strong> Press A for left rudder or D for right. Tap for a small correction or hold to move faster. Release the key to keep that position. Press S to ease back to center.</p>'+
       '<p><strong>Touch controls.</strong> Slide your left thumb across the pedals while flying the yoke with your right. Lift your left thumb to ease the pedals back to center.</p>'+
       '<p><strong>2 &nbsp; Track the centerline.</strong> Watch the runway edges for sideways drift. At Pine Hollow, line up between the wheel tracks in the grass. Make small corrections and keep just enough bank into the wind to cancel drift.</p>'+

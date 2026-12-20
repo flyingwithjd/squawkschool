@@ -77,8 +77,9 @@ body:not([data-picking]) .brand-m {width:39px;height:auto;margin:0}
   border:1px solid #354459;box-shadow:0 20px 68px #0003;
 }
 .window {min-height:0;position:relative}
-#status {margin-left:auto;outline:1px solid rgba(255,190,82,var(--gust,0));outline-offset:-1px}
-#status[data-left] svg {transform:scaleX(-1)}
+#status {margin-left:auto;white-space:nowrap;letter-spacing:.04em;outline:1px solid rgba(255,190,82,var(--gust,0));outline-offset:-1px}
+.windFrom {font-weight:500;color:var(--gold)}
+.windFrom:empty {display:none}
 #power {color:var(--gold)}
 #view {display:block;width:100%;height:calc(100% + min(6.3vh,54px))}
 .hud {position:absolute;left:0;top:0;width:100%;padding:clamp(15px,2.1vw,28px);justify-content:space-between;pointer-events:none}
@@ -259,6 +260,10 @@ h2 {font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.036em;margin
   .heading {transform:translate(-50%,-50%) scale(.77)}
   #callout {font-size:11px;padding:4px 8px;top:36px}
   [data-pedals] #callout {top:41px}
+}
+@media(max-width:560px) {
+  #status {display:grid;grid-template-columns:auto auto;justify-items:center;gap:2px 6px;padding-inline:5px}
+  #windFrom {grid-column:1/-1;font-size:10px}
 }
 @media(max-width:410px) and (orientation:portrait) {
   .guidance span {font-size:13px}
@@ -650,10 +655,10 @@ body[data-picking] main {
 .course-card[data-field=impossible] {--level:#ffab96}
 .course-image,.course-card::after {position:absolute;inset:0;border-radius:inherit}
 .course-image {background:center 41%/cover;transition:filter .16s}
-[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=81faa0be91);background-position:47% 18%}
-[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=81faa0be91);background-position:51% 20%}
-[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=81faa0be91)}
-[data-field=impossible] .course-image {background-image:url(courses/notch.webp?v=81faa0be91)}
+[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=ec6ddadd34);background-position:47% 18%}
+[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=ec6ddadd34);background-position:51% 20%}
+[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=ec6ddadd34)}
+[data-field=impossible] .course-image {background-image:url(courses/notch.webp?v=ec6ddadd34)}
 /* Keep the runway and its surroundings above the caption on tall cards. */
 @container (aspect-ratio < 6/5) {
   .course-image {
@@ -868,7 +873,8 @@ body[data-picking] main {
 .replayWind {font:500 12px var(--mono);color:var(--ink);text-transform:uppercase;width:76px;white-space:nowrap}
 .replayWind div,.replayWind small {display:flex;align-items:center;justify-content:space-between;gap:5px}
 .replayWind svg {width:17px;height:17px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round}
-.replayWind[data-left] svg {transform:scaleX(-1)}
+.replayWind .windFrom:not(:empty) {display:block;line-height:1.3;margin-top:2px}
+.replayWind .windFrom {font-size:11px}
 .replayWind small {color:var(--sub);font-size:10px;letter-spacing:.05em;margin-top:3px}
 .replayWind i {height:4px;flex:1;background:#39485b;border-radius:1px;overflow:hidden}
 .replayWind b {display:block;height:100%;background:var(--amber);transform-origin:left}
@@ -883,6 +889,7 @@ body[data-picking] main {
   .replayInputs {gap:6px}
   .replayYoke,.replayRudder {width:54px}
   .replayWind {font-size:11px;width:66px}
+  .replayWind .windFrom {font-size:10px}
   .replayWind small {font-size:9px}
   .replayWind svg {width:14px;height:14px}
 }
@@ -892,6 +899,7 @@ body[data-picking] main {
   .replayYoke,.replayRudder,.replayWind {width:48px}
   .replayWind small {font-size:8px;letter-spacing:0}
   .replayWind svg {display:none}
+  .replayWind .windFrom {font-size:9px;white-space:normal}
 }
 
 /* Pedals and yoke stay side by side. Reserve their space between the
@@ -911,6 +919,7 @@ body[data-picking] main {
   .replayInputs:has(.replayRudder) {gap:6px}
   .replayInputs:has(.replayRudder) :is(.replayRudder,.replayYoke) {width:58px}
   .replayRudder+.replayWind {width:65px;font-size:11px}
+  .replayRudder+.replayWind .windFrom {font-size:10px}
 }
 @container (max-width:365px) {
   .replayInputs:has(.replayRudder) {position:static;gap:16px;padding-bottom:4px}

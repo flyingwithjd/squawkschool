@@ -5,6 +5,12 @@ import {diagramTest} from './viz-driver.mjs'
 const base=new URL('landing/',process.env.BASE||'http://127.0.0.1:8765/')
 await diagramTest(async({p,width,touch,press})=>{
   const ready=p.locator('#fly'),pedals=p.locator('#rudder')
+  const checkWind=async (speed,source)=>{
+    assert.equal(await p.locator('#status #windRead').textContent(),speed)
+    const from=p.locator('#status .windFrom')
+    assert.equal(await from.textContent(),source)
+    if(source)assert.ok(await from.isVisible())
+  }
   const mode=state=>p.locator('.sim[data-mode='+state+']').waitFor()
   const deflection=async (sign,min=3)=>p.waitForFunction(([sign,min])=>{
     const angle=Number(document.querySelector('#rudder').getAttribute('aria-valuenow'))
@@ -39,6 +45,7 @@ await diagramTest(async({p,width,touch,press})=>{
   }else assert.ok(await centerKey.isHidden())
   const track=p.locator('#ground-track')
   assert.ok(await track.isVisible())
+  await checkWind('4 kt','From left')
   assert.ok((await center('#ground-track')).x>(await center('#heading')).x+10,'Crabbed into wind on runway track')
   assert.ok(Math.abs((await center('#ground-track')).x-(await center('#tape')).x)<1)
   const [neutralLeft,neutralRight]=await pedalCenters()
@@ -169,7 +176,10 @@ await diagramTest(async({p,width,touch,press})=>{
     assert.ok(await pedals.isVisible() && await track.isVisible())
     assert.equal(await pedals.getAttribute('aria-valuenow'),'0')
     await checkPedals(0)
+    // Wind is named for its source, opposite the direction of drift.
     const direction=id==='easy'?1:-1
+    if(id==='easy')await checkWind('2 kt','From left')
+    else await checkWind('6 kt','From right')
     assert.ok(((await center('#ground-track')).x-(await center('#heading')).x)*direction>2)
     assert.ok(Math.abs((await center('#ground-track')).x-(await center('#tape')).x)<1)
     await press(p.locator('#guide'))
@@ -200,4 +210,9 @@ await diagramTest(async({p,width,touch,press})=>{
     await press(p.locator('#restart'))
     await press(p.locator('#landing-home'))
   }
+  // A calm approach should clear the previous course’s direction.
+  await p.evaluate(()=>{Landing.airports.easy.cross=0})
+  await press(p.locator('.course-card[data-field=easy]'))
+  await ready.waitFor()
+  await checkWind('Calm','')
 },{widths:'568,844,1366'})

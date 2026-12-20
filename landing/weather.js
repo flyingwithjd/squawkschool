@@ -52,6 +52,15 @@ const LandingWeather = (() => {
   const fogRange=({env,s})=>env.fog+17*Math.sin(.009*s)+12*Math.cos(.014*s+.8)
   const belowCloud=(env,eye)=>env.cloud?unit((env.cloud.base-eye)/14):1
   const travel=(f,reduced)=>reduced||f.start==='flare'?0:f.windTravel
+  // The simulation stores airflow toward the right as positive. Report
+  // the side it comes from, in runway coordinates, in both views.
+  function windReading(knots){
+    const speed=Math.round(Math.abs(knots))
+    if(!speed)return {speed:'Calm',from:'',label:'Crosswind calm'}
+    const side=knots>0?'left':'right'
+    return {speed:speed+' kt',from:'From '+side,
+      label:'Crosswind '+speed+(speed===1?' knot':' knots')+' from the '+side}
+  }
   // Burst also includes lift and roll. Only draw wind-swept mist when
   // there is enough lateral flow to carry it across the flight path.
   function gust(f){
@@ -343,6 +352,6 @@ const LandingWeather = (() => {
       ctx.restore()
     }
   }
-  return {renderer,paint,travel,gust,mistTile,fogRange,belowCloud,approachOpacity,cloudCover,bolt,strikeLight}
+  return {renderer,paint,travel,gust,windReading,mistTile,fogRange,belowCloud,approachOpacity,cloudCover,bolt,strikeLight}
 })()
 if(typeof module!=='undefined')module.exports=LandingWeather

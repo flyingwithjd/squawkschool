@@ -1535,6 +1535,7 @@ const LandingReplay=(()=>{
       </svg>`:''}
       <div class="replayWind" role="img" title="Crosswind and gust intensity">
         <div><svg aria-hidden="true"><use href="#wind"/></svg><span></span></div>
+        <strong class="windFrom"></strong>
         <small>Gust<i><b></b></i></small>
         <small hidden>At impact</small>
       </div>
@@ -1547,6 +1548,7 @@ const LandingReplay=(()=>{
     const travel=el('.replayTravel line')
     let previousRudder
     const wind=el('.replayWind'),value=wind.querySelector('span'),bar=wind.querySelector('b')
+    const source=wind.querySelector('.windFrom')
     const meter=wind.querySelector('small'),held=meter.nextElementSibling
     return (p,after)=>{
       // The damage solver takes over after the last recorded pilot input.
@@ -1573,12 +1575,11 @@ const LandingReplay=(()=>{
         }
         rudder.setAttribute('aria-label',(after?'Rudder at impact, ':'Rudder, ')+(Math.abs(r)<.005?'centered':axis(r,'left','right')))
       }
-      const cross=Math.round(p.cross)
-      const text=cross?Math.abs(cross)+' kt '+(cross>0?'→':'←'):'Calm'
-      if(value.textContent!==text)value.textContent=text
-      wind.toggleAttribute('data-left',cross<0)
+      const reading=LandingWeather.windReading(p.cross)
+      if(value.textContent!==reading.speed)value.textContent=reading.speed
+      if(source.textContent!==reading.from)source.textContent=reading.from
       bar.style.transform='scaleX('+p.gust+')'
-      wind.setAttribute('aria-label','Crosswind '+(cross?Math.abs(cross)+' knots toward the '+(cross>0?'right':'left'):'calm')+
+      wind.setAttribute('aria-label',reading.label+
         (after?' at impact':', gust intensity '+Math.round(p.gust*100)+'%'))
     }
   }
