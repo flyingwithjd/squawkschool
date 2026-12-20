@@ -650,10 +650,10 @@ body[data-picking] main {
 .course-card[data-field=impossible] {--level:#ffab96}
 .course-image,.course-card::after {position:absolute;inset:0;border-radius:inherit}
 .course-image {background:center 41%/cover;transition:filter .16s}
-[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=682f5f9f43);background-position:47% 18%}
-[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=682f5f9f43);background-position:51% 20%}
-[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=682f5f9f43)}
-[data-field=impossible] .course-image {background-image:url(courses/notch.webp?v=682f5f9f43)}
+[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=1228ca7779);background-position:47% 18%}
+[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=1228ca7779);background-position:51% 20%}
+[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=1228ca7779)}
+[data-field=impossible] .course-image {background-image:url(courses/notch.webp?v=1228ca7779)}
 /* Keep the runway and its surroundings above the caption on tall cards. */
 @container (aspect-ratio < 6/5) {
   .course-image {
@@ -862,11 +862,9 @@ body[data-picking] main {
   width:max-content;color:var(--gold);user-select:none
 }
 .replayYoke,.replayRudder {width:70px;overflow:visible}
-.replayInputs:has(.replayRudder) {display:grid;align-content:center;row-gap:0}
-.replayYoke:has(+.replayRudder) {max-height:40px}
-.replayRudder {grid-area:2/1}
-.replayRudder text {fill:var(--sub);font:500 12px var(--mono);text-anchor:middle}
-.replayRudder+.replayWind {grid-area:1/2/3/3}
+.replayRudder {order:-1}
+.replayRudder text {fill:var(--sub);font:500 11px var(--mono);text-anchor:middle}
+.replayStrip:has(.replayRudder) .numbers {min-height:64px}
 .replayWind {font:500 12px var(--mono);color:var(--ink);text-transform:uppercase;width:76px;white-space:nowrap}
 .replayWind div,.replayWind small {display:flex;align-items:center;justify-content:space-between;gap:5px}
 .replayWind svg {width:17px;height:17px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round}
@@ -874,7 +872,7 @@ body[data-picking] main {
 .replayWind small {color:var(--sub);font-size:10px;letter-spacing:.05em;margin-top:3px}
 .replayWind i {height:4px;flex:1;background:#39485b;border-radius:1px;overflow:hidden}
 .replayWind b {display:block;height:100%;background:var(--amber);transform-origin:left}
-@container (min-width:560px) {
+@container (min-width:610px) {
   .replayStrip .numbers {grid-template-columns:1fr 1fr 165px 1fr 1fr;grid-template-rows:auto;font-size:16px}
   .replayStrip .numbers span:nth-child(3) {grid-column:4}
   .replayStrip .numbers span:nth-child(4) {grid-column:5}
@@ -894,6 +892,35 @@ body[data-picking] main {
   .replayYoke,.replayRudder,.replayWind {width:48px}
   .replayWind small {font-size:8px;letter-spacing:0}
   .replayWind svg {display:none}
+}
+
+/* Pedals and yoke stay side by side. Reserve their space between the
+   readouts, then give them their own row on narrow replay panels. */
+@container (min-width:610px) {
+  .replayStrip:has(.replayRudder) .numbers {
+    grid-template-columns:1fr 1fr 270px 1fr 1fr;font-size:clamp(13px,2.35cqw,16px)
+  }
+  .replayStrip:has(.replayRudder) .numbers span:nth-child(3) {text-align:left}
+}
+@container (min-width:610px) and (max-width:675px) {
+  .replayStrip:has(.replayRudder) .numbers small {font-size:9px;letter-spacing:0}
+}
+@container (max-width:454px) {
+  .replayStrip:has(.replayRudder) .numbers {font-size:12px}
+  .replayStrip:has(.replayRudder) .numbers small {font-size:9px;letter-spacing:0}
+  .replayInputs:has(.replayRudder) {gap:6px}
+  .replayInputs:has(.replayRudder) :is(.replayRudder,.replayYoke) {width:58px}
+  .replayRudder+.replayWind {width:65px;font-size:11px}
+}
+@container (max-width:365px) {
+  .replayInputs:has(.replayRudder) {position:static;gap:16px;padding-bottom:4px}
+  .replayStrip:has(.replayRudder) .numbers {
+    display:flex;min-height:0;padding:7px 0 3px
+  }
+}
+@container (max-width:290px) {
+  .replayStrip:has(.replayRudder) .numbers {font-size:11px}
+  .replayStrip:has(.replayRudder) .numbers small {font-size:8px}
 }
 
 /* Leave enough room for the course photo above the two replay targets. */

@@ -1438,6 +1438,14 @@ const LandingReplay=(()=>{
   }
   // The controls stay in the pilot's frame of reference as the camera
   // orbits. Use a simplified grip so the yoke stays legible on phones.
+  // Small version of the cockpit casting. Keep the treads and open web
+  // readable even when the full pedal pair is only 50 pixels wide.
+  const pedalPlate=`
+    <path d="M-10-10 -8-12H7L9-10 11 9 9 11H-8L-10 9Z" fill="#46341d"/>
+    <path d="M-7-8H6M-7-5H6" stroke-width="1.4"/>
+    <path d="M-6-2H-1V3H-6ZM2-2H6L7 3H2Z" fill="#0b131f" stroke-width=".95"/>
+    <path d="M-10 5H10L11 6V10L9 12H-8L-10 10Z" fill="#46341d"/>
+    <path d="M-6 8.5H7" stroke-width="1.4"/>`
   const readings=manualRudder=>`<div class="replayStrip">
     <div class="numbers"></div>
     <div class="replayInputs">
@@ -1454,11 +1462,20 @@ const LandingReplay=(()=>{
           </g>
         </g>
       </svg>
-      ${manualRudder?`<svg class="replayRudder" viewBox="-36 -6 72 12" role="img" aria-label="Rudder position">
-        <title>Rudder position</title>
-        <text x="-32" y="4">L</text><text x="32" y="4">R</text>
-        <path d="M-23 0H23M0-4V4M-12-2V2M12-2V2" stroke="#7590aa"/>
-        <circle r="3.5" fill="currentColor"/>
+      ${manualRudder?`<svg class="replayRudder" viewBox="-36 -29 72 58" role="img" aria-label="Rudder position">
+        <title>Rudder pedals · Recorded travel</title>
+        <path d="M-23 11H23" stroke="#758fa9" stroke-width="2"/>
+        <path class="replayArms" stroke="#758fa9" stroke-width="3"/>
+        <g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.3">
+          <g class="replayLeftPedal">${pedalPlate}</g>
+          <g class="replayRightPedal">${pedalPlate}</g>
+        </g>
+        <g class="replayTravel" transform="translate(0 22)">
+          <text x="-32" y="4">L</text><text x="32" y="4">R</text>
+          <path d="M-23 0H23M-23-3V3M23-3V3M0-4V4M-11.5-2V2M11.5-2V2" stroke="#829bb5" stroke-width="1.25"/>
+          <line stroke="currentColor" stroke-width="2.5"/>
+          <circle r="3.3" fill="currentColor"/>
+        </g>
       </svg>`:''}
       <div class="replayWind" role="img" title="Crosswind and gust intensity">
         <div><svg aria-hidden="true"><use href="#wind"/></svg><span></span></div>
@@ -1470,6 +1487,9 @@ const LandingReplay=(()=>{
   function replayInputs(el){
     const grips=el('.grips'),pullMark=el('.pullMark'),yoke=el('.replayYoke')
     const rudder=el('.replayRudder'),pedal=rudder?.querySelector('circle')
+    const left=el('.replayLeftPedal'),right=el('.replayRightPedal'),arms=el('.replayArms')
+    const travel=el('.replayTravel line')
+    let previousRudder
     const wind=el('.replayWind'),value=wind.querySelector('span'),bar=wind.querySelector('b')
     const meter=wind.querySelector('small'),held=meter.nextElementSibling
     return (p,after)=>{
@@ -1483,7 +1503,18 @@ const LandingReplay=(()=>{
       yoke.setAttribute('aria-label',(after?'Yoke at impact, ':'Yoke, ')+axis(p.pull,'push','pull')+', '+axis(p.turn,'left','right'))
       if(rudder){
         const r=p.rudder??0
-        pedal.setAttribute('cx',r*23)
+        if(r!==previousRudder){
+          // Positive is right pedal forward. Project each footplate toward
+          // its hinge and let the other one come back, just like live flight.
+          const nearLeft=1/(1-.1*r),nearRight=1/(1+.1*r)
+          const lx=-14*nearLeft,rx=14*nearRight,ly=-8+7*r,ry=-8-7*r
+          left.setAttribute('transform',`translate(${lx} ${ly}) scale(${-nearLeft} ${nearLeft})`)
+          right.setAttribute('transform',`translate(${rx} ${ry}) scale(${nearRight})`)
+          arms.setAttribute('d',`M-14 11L${lx} ${ly}M14 11L${rx} ${ry}`)
+          travel.setAttribute('x2',r*23)
+          pedal.setAttribute('cx',r*23)
+          previousRudder=r
+        }
         rudder.setAttribute('aria-label',(after?'Rudder at impact, ':'Rudder, ')+(Math.abs(r)<.005?'centered':axis(r,'left','right')))
       }
       const cross=Math.round(p.cross)

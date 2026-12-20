@@ -39,23 +39,53 @@ await diagramTest(async({p})=>{
   await p.goto(hub.href+'#replay='+flight)
   await p.waitForFunction(()=>document.querySelector('#peakLoad')?.textContent.includes(' g'))
   const control=p.locator('.replayRudder'),slider=p.locator('.seek input')
-  const cx=async()=>Number(await control.locator('circle').getAttribute('cx'))
-  assert.ok(await control.isVisible())
-  assert.ok(await control.evaluate(el=>{
-    const r=el.getBoundingClientRect()
-    return r.top>=document.querySelector('.replayYoke').getBoundingClientRect().bottom-1 &&
-      r.bottom<=document.querySelector('.transport').getBoundingClientRect().top+1
-  }))
-  await p.locator('[data-clip=approach]').click()
-  for(const t of [0,.1125,1,2.65,3.5]){
-    await slider.evaluate((el,time)=>{el.value=time;el.dispatchEvent(new Event('input'))},t)
-    assert.ok(Math.abs(await cx()-23*R.sample(history,t).rudder)<1e-4)
+  const seek=time=>slider.evaluate((el,t)=>{el.value=t;el.dispatchEvent(new Event('input'))},time)
+  // Measure the rendered footplates, including their transforms, in one frame.
+  const pedals=()=>control.evaluate(svg=>{
+    const box=el=>el.getBoundingClientRect()
+    const r=box(svg),yoke=box(document.querySelector('.replayYoke'))
+    const left=box(svg.querySelector('.replayLeftPedal')),right=box(svg.querySelector('.replayRightPedal'))
+    const bar=box(svg.querySelector('.replayTravel')),dot=svg.querySelector('.replayTravel circle')
+    const x=b=>b.left+b.width/2-r.left,y=b=>b.top+b.height/2-r.top
+    return {
+      beside:(r.right<=yoke.left+1 || yoke.right<=r.left+1) && r.top<yoke.bottom && yoke.top<r.bottom,
+      below:bar.top>=Math.max(left.bottom,right.bottom)-1 && bar.bottom<=box(document.querySelector('.transport')).top+1,
+      middle:(x(left)+x(right))/2,bar:x(bar),dot:x(box(dot)),cx:Number(dot.getAttribute('cx')),
+      left:y(left),right:y(right)
+    }
+  })
+  async function centered(){
+    assert.ok(await control.isVisible())
+    const frame=await pedals()
+    assert.ok(frame.beside,'Pedals and yoke should sit side by side')
+    assert.ok(frame.below && Math.abs(frame.bar-frame.middle)<1,'Travel scale centered under the pair')
+    assert.ok(frame.cx===0 && Math.abs(frame.dot-frame.bar)<1,'Marker starts centered')
+    assert.ok(Math.abs(frame.left-frame.right)<1,'Feet level at neutral')
+    return frame
   }
+  async function checkMotion(neutral,value){
+    const frame=await pedals(),sign=Math.sign(value)
+    assert.ok(Math.abs(frame.cx-23*value)<.001 && (frame.dot-neutral.dot)*sign>0,'Marker follows recorded rudder')
+    assert.ok((frame.left-neutral.left)*sign>0 && (neutral.right-frame.right)*sign>0,
+      'The pressed pedal moves away as the other comes back')
+    assert.ok(frame.below,'Pedal travel must stay clear of the scale')
+    return frame
+  }
+  await p.locator('[data-clip=approach]').click()
+  const neutral=await centered()
+  for(const t of [.1125,1,2.65]){
+    await seek(t)
+    await checkMotion(neutral,R.sample(history,t).rudder)
+  }
+  await seek(3.5)
+  assert.deepEqual(await centered(),neutral)
+  await seek(f.time+.05)
+  const atImpact=await checkMotion(neutral,history.at(-1).rudder)
   await slider.press('End')
   assert.equal(await control.getAttribute('aria-label'),'Rudder at impact, 25% right')
-  const atImpact=await cx()
+  assert.deepEqual(await pedals(),atImpact)
   await p.locator('.cameraMode').click()
-  assert.equal(await cx(),atImpact)
+  assert.deepEqual(await pedals(),atImpact)
   await p.goto(hub.href+'?legacy#replay='+legacy)
   await p.locator('.replayYoke').waitFor()
   assert.equal(await control.count(),0)
@@ -63,9 +93,10 @@ await diagramTest(async({p})=>{
     await p.goto(url)
     await control.waitFor()
     await p.locator('[data-clip=approach]').click()
+    const start=await centered()
     for(const [time,value] of [[.5,-.25],[1.5,.25]]){
-      await slider.evaluate((el,t)=>{el.value=t;el.dispatchEvent(new Event('input'))},time)
-      assert.ok(Math.abs(await cx()-23*value)<.001)
+      await seek(time)
+      await checkMotion(start,value)
     }
   }
 },{widths:'320,390,1366'})
