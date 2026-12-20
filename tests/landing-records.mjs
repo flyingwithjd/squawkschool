@@ -68,7 +68,7 @@ function legacyFlight(course,table){
 async function flight(course,pilot,{bias=0,approachBias=bias,interval=4,kind='manual',
   manualRudder=true,slipModel=manualRudder,mesaV2=slipModel,pedalModel=true,rolloutV2=pedalModel,
   generation=L.recordGeneration,pedals,crash=false,badEnd=false,device=randomUUID()}={}){
-  const f=L.initial('final',L.practice(course,479),slipModel,mesaV2,pedalModel),tape=L.inputTape()
+  const f=L.initial('final',L.practice(course,479,rolloutV2?generation:0),slipModel,mesaV2,pedalModel),tape=L.inputTape()
   if(rolloutV2)f.recordGeneration=generation
   else{
     delete f.rolloutV2
@@ -215,7 +215,7 @@ const centered=await decode(betterMesa.bytes)
 assert.ok(centered.manualRudder && centered.slipModel && centered.mesaV2 && centered.pedalModel && centered.rolloutV2)
 assert.equal(centered.recordGeneration,L.recordGeneration)
 assert.ok(centered.changes.every(move=>!move.rudder))
-const pine=await flight('hard','P1'),betterPine=await flight('hard','𐐀'.repeat(24),{bias:1,interval:2})
+const pine=await flight('hard','P1',{approachBias:0,bias:-3}),betterPine=await flight('hard','𐐀'.repeat(24))
 assert.ok(mesa.record.landing>betterMesa.record.landing && pine.record.approach>betterPine.record.approach)
 assert.ok(sum(betterMesa)>sum(mesa) && sum(betterPine)>sum(pine))
 for(const run of [mesa,betterMesa,pine,betterPine])await submit(run,1)

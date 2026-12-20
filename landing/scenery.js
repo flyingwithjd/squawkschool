@@ -468,7 +468,7 @@
         framePixels=surfaceTile.createImageData(tile.width,tile.height)
         pixels=new Uint32Array(framePixels.data.buffer)
       }
-      const key=f.env.difficulty
+      const key=f.env.difficulty+'-'+f.env.length
       if(!tracks.has(key))tracks.set(key,trackTexture(f.env))
       const {w:stride,levels,density,half,length,skirt,colors}=tracks.get(key)
       const fade=skirt?16/(skirt*density):0

@@ -6,7 +6,7 @@ const LandingFields = {
   medium:     {slug:'high-mesa', legacySlug:'intermediate', label:'Intermediate', name:'High Mesa',  width:100, length:3600, aim:750, ridges:.67, mesa:true, cross:4, gust:1.25},
   river:      {slug:'river-bend', label:'Intermediate', name:'River Bend',riverBend:true,width:84,length:3150,aim:700,ridges:1.37,cross:-5,gust:.71,offset:-315},
   engine:     {slug:'harvest-field', legacySlug:'engine-out', label:'Advanced', name:'Harvest Field',engineOut:true,width:94,length:2200,aim:620,ridges:1.12,cross:0,gust:0,offset:0},
-  hard:       {slug:'pine-hollow', legacySlug:'advanced', label:'Advanced',     name:'Pine Hollow',width:28,  length:1520, aim:550, ridges:1.48, grass:true, cross:-6, gust:1.56,
+  hard:       {slug:'pine-hollow', legacySlug:'advanced', label:'Advanced',     name:'Pine Hollow',width:28,  length:1150, aim:550, shortPine:true, ridges:1.48, grass:true, cross:-6, gust:1.56,
     cloud:{base:96,top:139}},
   // The original concrete ran from -10 to +18 ft. The stripe and the
   // localizer stay at +4 even where the outer pavement has fallen away.

@@ -6,7 +6,7 @@ import damage from '../landing/damage.js'
 
 function fly(field,offset,turn=0,pull=0,from=100){
   const env=L.practice(field)
-  const f=L.initial('final',env,env.engineOut || env.riverBend), history=[]
+  const f=L.initial('final',env,env.engineOut || env.riverBend || env.shortPine), history=[]
   R.record(history,f)
   while(!f.ended && f.time<80){
     L.advance(f,f.time>=from?{turn,pull}:L.demo({...f,x:f.x-offset}),L.dt)

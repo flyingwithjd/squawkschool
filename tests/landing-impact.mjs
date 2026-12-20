@@ -188,8 +188,8 @@ function cabinCrush(sim,ring,n=sim.frames) {
   const width=k=>span(0,2,k)+span(1,3,k);
   return {height:1-height(n)/height(0),width:1-width(n)/width(0)};
 }
-function yokeImpact(course,seconds,pull,turn,overrides) {
-  const env=Object.assign(Landing.practice(course),overrides);
+function yokeImpact(course,seconds,pull,turn,overrides,generation) {
+  const env=Object.assign(Landing.practice(course,undefined,generation),overrides);
   if(env.storm)env.storm=[]; // Keep the wind, omit random lightning.
   const f=Landing.initial("final",env);
   const forward={pull,turn}, handoff=Math.round(seconds/Landing.dt);
@@ -277,7 +277,8 @@ for(let n=0;n<=notch.sim.frames;n++){
 
 // A trunk through a cabin bay used to keep rotating the wreck indefinitely
 // even after the velocity solver had removed the last of its kinetic energy.
-const pinned=yokeImpact("hard",0,-.975,0);
+// This regression needs the specific trunk in the original clearing.
+const pinned=yokeImpact("hard",0,-.975,0,{},4);
 assert.ok(pinned.f.treeHit);
 for(const id of net.mid.ids){
   const {track,P,frames,hz}=pinned.sim;
@@ -308,7 +309,7 @@ for(const n of [0,scrape.frames-3]){
   assert.ok(Math.abs(cosine-Math.cos(3*impact.PROP_RATE/scrape.hz))<.1,
     "the undamaged prop should keep spinning through a wingtip scrape");
 }
-const rotor=yokeImpact("hard",17.5,0,-.2).sim.report.prop;
+const rotor=yokeImpact("hard",17.5,0,-.2,{},4).sim.report.prop;
 assert.ok(rotor.hit>.4 && rotor.stop>rotor.hit && rotor.stop<rotor.hit+.31,
   "a tree strike on the wing should allow rotation until the prop takes damage");
 assert.ok(dive.report.prop.stop!=null && dive.report.prop.stop<.2,

@@ -1,4 +1,4 @@
-import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=92892d7f6c'
+import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=401ce46e9d'
 
 whenUnlocked(() => {
   const $ = id => document.getElementById(id)
@@ -68,10 +68,10 @@ whenUnlocked(() => {
   const sessionBests=new Map()
   let history = [], previousTime, carry = 0, frame, drag
   let tape, shared
-  const recording=()=>import('./recording.js?v=92892d7f6c')
+  const recording=()=>import('./recording.js?v=401ce46e9d')
   let book
   async function records(){
-    const {createRecords}=await import('./records.js?v=92892d7f6c')
+    const {createRecords}=await import('./records.js?v=401ce46e9d')
     return book??=createRecords(recordsUrl,fields,storage,watchReplay,()=>disposeReplay?.pause())
   }
   let sound, assisted = false
@@ -403,10 +403,11 @@ whenUnlocked(() => {
       if(e.riverBend)return cue(e.name,'Follow the river to the runway.',
         'Turn left, sweep right, then roll left onto final. Expect 8 kt from the right at landing.',landscape.matches?'Follow the river left':'')
       const brief=e.cliff?'The needles lead to the faded stripe. Land just left of it.':
-        e.cloud?'Follow the gold cross through cloud. Look for green lights beyond the creek.':
+        e.shortPine?'Slip after cloud breakout. Lower the right wing and press the left pedal.':
         matchMedia('(pointer:coarse)').matches?'Slide the pedals to steer. Lift your thumb to ease back to center.':
         'A / D adjust the rudder. Release to hold. S to center.'
-      cue(e.name,dimensions(e)+' · '+conditions(e),brief)
+      cue(e.name,dimensions(e)+' · '+conditions(e),brief,
+        e.shortPine && landscape.matches?'Slip after breakout':'')
     } else if(f.reason) {
       cue('Approach ended',f.reason,'Let’s roll the replay.')
     } else if(f.contact && f.env.cliff && Landing.wetness(f.s)>.5) {
@@ -439,6 +440,22 @@ whenUnlocked(() => {
         'Bank one way and press the opposite pedal. Keep tracking the stripe.',landscape.matches?'Opposite pedal':'')
       else cue('Forward slip','Hold a deep slip to about 75 ft.',
         'Adjust bank to stop drift. Use pitch to manage airspeed.')
+    } else if(f.env.shortPine && !f.idle && f.s>=-1160) {
+      const slipping=Math.abs(f.rudder)>.2 || Math.abs(f.yaw-f.track)>4
+      const low=f.h<path(f.s,f.env)-7 || Landing.kias(f)<54
+      if(f.s>=-90 || (f.s>=-350 && !slipping))cue('Short final','Aim between the wheel tracks.',
+        'Line up the nose with the pedals. Keep a little right bank to stop drift.')
+      else if(low && !slipping)cue('Glide','Keep clear of the treetops.',
+        'Stay on the glide path. You don’t need the extra drag right now.')
+      else if(low || f.s>=-350)cue('Glide','Ease out of the slip.',
+        'Reduce the bank and pedal together. Keep a little correction for the wind.', 'Ease the slip')
+      else if(f.s< -980)cue('Breakout','Get ready to slip.',
+        'The strip is short. Watch the last row of treetops beyond the mist.')
+      else if(f.bank>2 && f.rudder<-.35)cue('Forward slip','Hold the runway in sight.',
+        'Adjust bank to stop drift. Start easing out around 45 ft, just before the creek.')
+      else cue('Forward slip','Right wing low, left pedal.',
+        'Use about three quarters left pedal. Keep the blue diamond between the gold marks.',
+        landscape.matches?'Bank right · Left pedal':'')
     } else if(f.slipModel && Math.abs(f.yaw-f.track)>9) {
       cue('Deep slip','Watch the sink rate.', 'Ease the pedals and unwind the bank together to reduce drag.', 'Deep slip')
     } else if(f.idle) {
@@ -454,10 +471,8 @@ whenUnlocked(() => {
       cue('In cloud','Keep the gold cross centered.', 'The gold wings show your bank. Watch for the green threshold lights.')
     } else if(f.env.cloud && f.s< -1250 && f.h>f.env.cloud.top-5) {
       cue('Above cloud','The strip is under the clouds.', 'Follow the needles. Expect a crosswind from the right.')
-    } else if(f.env.cloud && f.s< -540) {
-      cue('Final','Find the green lights beyond the creek.', 'Watch for a strong gust from the right over the pines.')
     } else if(f.env.cloud && f.s<0) {
-      cue('Short final','Watch for drift over the creek.', 'The wind picks up from the right, then eases at the strip.')
+      cue('Final','Find the green lights beyond the creek.', 'Watch for a strong gust from the right over the pines.')
     } else if(f.env.cliff && f.s< -820) {
       cue('ILS','Fly toward the needles.', 'Keep the gold cross inside the white ring.')
     } else if(f.env.cliff && f.s< -150) {
@@ -744,7 +759,7 @@ whenUnlocked(() => {
       [['Restart',restart],['Resume',resume,true]])
   }
   function help() {
-    const {aim}=picking?LandingFields.easy:f.env
+    const aim=Landing.landingAim(picking?LandingFields.easy:f.env)
     sheet('help','Cessna 172S','How to fly',
       '<p><strong>1 &nbsp; Fly the yoke.</strong> Choose a course to see the cockpit. Grab the yoke or press Start to fly immediately. Pull down to raise the nose, push up to lower it, and move sideways to bank. Release to center the yoke. Turn the yoke the other way to reduce bank. The wind display shows where the crosswind comes from as you face down the runway. The windsock at every course except The Notch shows the wind at the runway. With sound on, listen for a rush of air as a gust hits.</p>'+
       '<p><strong>Manual rudder.</strong> Press A for left rudder or D for right. Tap for a small correction or hold to move faster. Release the key to keep that position. Press S to ease back to center.</p>'+
@@ -756,7 +771,7 @@ whenUnlocked(() => {
       '<p><strong>High Mesa.</strong> Expect gusts from the left over the canyon. As you flare, bank slightly left to stop drift and ease in right rudder to straighten the nose. Height is measured from runway elevation across the canyon.</p>'+
       '<p><strong>River Bend.</strong> Follow the river left, then sweep right through the valley. Start rolling left before you reach the straight. The right crosswind builds from 5 to 8 kt on final and stays with you through rollout. Watch for drift to the left.</p>'+
       '<p><strong>Harvest Field.</strong> The engine cuts at 620 ft over the extended centerline in calm air. Lower either wing and add opposite rudder right away. Hold a deep slip, keeping the blue diamond between the gold marks. If the horizontal needle rises above center, ease the slip to save height. Around 75 ft, center the pedals as you level the wings for the flare. There’s no power for a go-around.</p>'+
-      '<p><strong>Pine Hollow.</strong> Follow the needles down through the clouds. Gold wings beneath the compass show your bank. Look for green lights just beyond the creek. A gust from the right over the trees is followed by a smaller one over the water. The wind eases at the grass strip. A rare lightning hit can end a flight without a grade.</p>'+
+      '<p><strong>Pine Hollow.</strong> Follow the needles through the clouds. After breakout, around 80 ft, lower the right wing and use about three quarters left pedal to slip. Keep the blue diamond between the gold marks. Clear the pines, then ease out around 45 ft as you approach the creek. Aim between the wheel tracks before the hangar. The wind eases over the grass. A rare lightning hit can end a flight without a grade.</p>'+
       '<p><strong>The Notch.</strong> Expect gusts from the right over the trees and near the runway. Clear the smoking wreck about 215 ft past the threshold. The faded stripe marks the old runway center. Aim just left of it, between the second wreck’s wing and the raised concrete. The pavement is wet up to that wreck, then buckled. A third wreck blocks the left shoulder where the runway breaks away. Hold light back pressure and let the nose settle. Earn a star by stopping on the runway with a passing grade on your own.</p>'+
       '<p><strong>Tree contact.</strong> Branches pull you toward the side that caught them. Keep flying and correct the drift. A trunk strike ends the run.</p>'+
       '<p><strong>Read the PAPI at Valley, High Mesa and River Bend.</strong> Look for four lights to the left of the runway on final. Two white and two red mean you’re on the glide path. More white means high. More red means low. The lights fade out of view as you pass the threshold and approach the flare.</p>'+

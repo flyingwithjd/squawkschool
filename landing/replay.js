@@ -54,7 +54,8 @@ const LandingReplay=(()=>{
     const list=[]
     function add(label,time) { if(time!=null)list.push({label,time}) }
     if(f.env.engineOut)add('Slip',history.find(p=>Math.abs(p.yaw-p.track)>5)?.time)
-    else add('Idle',history.find(p=>p.idle)?.time)
+    if(f.env.shortPine)add('Slip',history.find(p=>p.s<0 && Math.abs(p.yaw-p.track)>8)?.time)
+    if(!f.env.engineOut)add('Idle',history.find(p=>p.idle)?.time)
     add('Flare',f.flareTime)
     const firstBrush=f.brushLog?.[0]
     if(firstBrush&&(!f.treeHit||firstBrush.time<f.time-.2))add('Branches',firstBrush.time)
@@ -85,6 +86,11 @@ const LandingReplay=(()=>{
   // Reference heights are measured above local pavement at the same distance.
   function reference(s,env=Landing.runway) {
     if(env.engineOut)return Landing.guide({s,env}).h
+    if(env.shortPine){
+      // Carry the steeper glide to the threshold, then round out before the hangar.
+      const target=Landing.landingAim(env)+250
+      return s<0?Landing.path(s,env):Landing.path(0,env)*Math.max(0,1-s/target)**1.8
+    }
     s+=Landing.runway.aim-env.aim
     const m=Math.tan(3*D)
     return s<600 ? (850-s)*m : m*Math.max(0,1100-s)**2/1000

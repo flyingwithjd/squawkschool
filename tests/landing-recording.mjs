@@ -6,7 +6,7 @@ import {encode,decode,fromToken,token,reconstruct,maxBytes} from '../landing/rec
 
 async function flight(course,kind,hz=0,{strike=false,pedalModel=true,manualRudder=pedalModel,
   slipModel=pedalModel,mesaV2=pedalModel,rolloutV2=pedalModel}={}){
-  const f=L.initial('final',L.practice(course,479),slipModel,mesaV2,pedalModel)
+  const f=L.initial('final',L.practice(course,479,rolloutV2?L.recordGeneration:0),slipModel,mesaV2,pedalModel)
   if(!rolloutV2){
     delete f.rolloutV2
     delete f.recordGeneration
@@ -50,8 +50,8 @@ async function flight(course,kind,hz=0,{strike=false,pedalModel=true,manualRudde
   if(rolloutV2 && kind==='demo'){
     await assert.rejects(encode({...f,recordGeneration:0},tape,kind),/incomplete/)
     assert.throws(()=>reconstruct({...data,recordGeneration:L.recordGeneration+1},L),/version/)
-    // The four original approaches are identical across generations 3 and 4.
-    if(!f.env.engineOut && !f.env.riverBend){
+    // Only Pine Hollow changed between generations 4 and 5.
+    if(!f.env.shortPine){
       const prior={...data,recordGeneration:L.recordGeneration-1}
       const archived=reconstruct(prior,L).f
       assert.equal(archived.recordGeneration,prior.recordGeneration)
@@ -100,6 +100,15 @@ for(const link of ['U1EBAQAEAIQYAOpsoCWwotmiAovnfwc','U1EBAAAGAIQYAOpsoCWwotmiAr
   'U1EBAQBeAIQYAOpsoCWwotmiAvWpIRc',
   'U1EBAQAIAIQYAOpsoCWwotmiAmfhbfw','U1EBAQAHAIQYAOpsoCWwotmiAhiwzmE']){
   await assert.rejects(decode(fromToken(link)),/incomplete/)
+}
+
+// The 1,520 ft strip has a different forest, shelter, glide and demo.
+{
+  const data=await decode(fromToken('U1EBAgE-BN8DrCWsJfzEAQXFu_KICIdbAE8'))
+  const {f}=reconstruct(data,L)
+  const report=L.report(f)
+  assert.equal(f.env.length,1520)
+  assert.deepEqual([report.approach.points,report.landing.points],[986,989])
 }
 
 // Captured at Harvest Field's original 510 ft start and in River Bend's

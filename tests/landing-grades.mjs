@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import L from "../landing/flight.js";
 
 function fly(field,pilot=L.demo,directStrike){
-  const f=L.initial("final",L.practice(field));
+  const f=L.initial("final",L.practice(field),field==="hard");
   f.directStrike=directStrike;
   while(!f.ended && f.time<80)L.advance(f,pilot(f),L.dt);
   assert.ok(f.ended,field);
