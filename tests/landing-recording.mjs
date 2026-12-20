@@ -50,13 +50,6 @@ async function flight(course,kind,hz=0,{strike=false,pedalModel=true,manualRudde
   if(rolloutV2 && kind==='demo'){
     await assert.rejects(encode({...f,recordGeneration:0},tape,kind),/incomplete/)
     assert.throws(()=>reconstruct({...data,recordGeneration:L.recordGeneration+1},L),/version/)
-    // Only Pine Hollow changed between generations 4 and 5.
-    if(!f.env.shortPine){
-      const prior={...data,recordGeneration:L.recordGeneration-1}
-      const archived=reconstruct(prior,L).f
-      assert.equal(archived.recordGeneration,prior.recordGeneration)
-      assert.deepEqual(await decode(await encode(archived,tape,kind)),prior)
-    }
     const older={...L,initial(...args){
       const old=L.initial(...args)
       delete old.rolloutV2
@@ -100,6 +93,28 @@ for(const link of ['U1EBAQAEAIQYAOpsoCWwotmiAovnfwc','U1EBAAAGAIQYAOpsoCWwotmiAr
   'U1EBAQBeAIQYAOpsoCWwotmiAvWpIRc',
   'U1EBAQAIAIQYAOpsoCWwotmiAmfhbfw','U1EBAQAHAIQYAOpsoCWwotmiAhiwzmE']){
   await assert.rejects(decode(fromToken(link)),/incomplete/)
+}
+
+// Generation 5 demos use the original rollout cutoff and tire forces.
+// The final link captures a takeover at River Bend with a one-inch bounce.
+// Its score must remain the original one even after bounce grading changes.
+for(const [course,link,approach,landing] of [
+  ['easy','U1EBAAE-BQCPII8glOoBHsW78ogIL_3lRg',999,991],
+  ['medium','U1EBAQE-BQDKIMogzuEBKMW78ogIZVCVgQ',991,990],
+  ['river','U1EBBQE-BQCJMIkwzNMBBsW78ogIA9kRnA',988,991],
+  ['engine','U1EBBAE-BQDRKtEq7NsBAMW78ogIgDCm6g',999,993],
+  ['hard','U1EBAgE-Bd8D5CPkI-ykAQ3Fu_KICDoooyU',995,992],
+  ['impossible','U1EBAwE-BQDIJsgmoNEBAsW78ogIb-LiGw',994,992],
+  ['river','U1EBBQI-BQCFMbkq7t4BEMW78ogI81Q004CAAb4Uzy-agA',988,299]
+]){
+  const data=await decode(fromToken(link))
+  const {f}=reconstruct(data,L)
+  assert.equal(f.env.difficulty,course)
+  assert.equal(f.recordGeneration,5)
+  assert.equal(f.bounces,data.kind==='assisted'?1:0)
+  const report=L.report(f)
+  assert.deepEqual([report.approach.points,report.landing.points],[approach,landing])
+  if(data.kind==='demo')assert.equal(token(await encode(f,data,data.kind)),link)
 }
 
 // The 1,520 ft strip has a different forest, shelter, glide and demo.

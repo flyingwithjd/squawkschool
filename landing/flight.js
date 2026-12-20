@@ -5,7 +5,7 @@
   const G = 32.174, KNOT = 1.68781, RAD = Math.PI / 180
   // Increment for every new flight model. This isolates personal and
   // public scores while older replay links keep their original rules.
-  const recordGeneration=5
+  const recordGeneration=6
   // See CALIBRATION.md for the measured approach and rollout references.
   // The simulated air mass is standard sea level. Integrate the velocity
   // vector in ft/s. Convert to indicated knots for the instruments.
@@ -1563,6 +1563,10 @@
   // Crossflow over the fuselage grows with airspeed and sin(beta).
   // Broadside drag builds progressively, leaving room for small corrections.
   const slipDrag=(q,sinBeta)=>q*sinBeta*sinBeta*(18+86*Math.abs(sinBeta))
+  // Differential drag on the rising wing yaws the nose away from the
+  // turn before roll rate builds. Keep the small-input roll-rate term
+  // and progressively add this second moment for larger deflections.
+  const adverseYaw=turn=>4.5*turn*smooth((Math.abs(turn)-.3)/.6)
   const slipRoll=f=>f.slipModel?.22*(f.yaw-f.track):0
   const acrossTires=(x,s,yaw)=>x*Math.cos(yaw*RAD)-s*Math.sin(yaw*RAD)
   const decrab=(f,forward)=>smooth((42-f.h)/37)*Math.atan2(f.wind.cross,forward)/RAD
@@ -1579,30 +1583,77 @@
     f.yawRate+=dt*(tail+tireMoment/(16*RAD)-damping*f.yawRate)
     f.yaw+=dt*f.yawRate
   }
+  // Surface terms are dimensionless ratios to normal load. The grass
+  // wheel tracks use the same wandering center as the rendered ruts.
+  const trackShift=s=>.22*Math.sin(s*.036)+.08*Math.sin(s*.17)
+  const asphalt={corner:.58,braking:.34,rolling:.022}
+  function tireSurface(env,s,x,speed){
+    if(env.cliff){
+      const water=wetness(s)
+      const film=water*smooth((speed/KNOT-25)/18)
+      return {corner:.58-.12*water-.20*film,braking:.385-.10*water-.205*film,rolling:.022+.005*film}
+    }
+    if(env.grass){
+      const rut=Math.abs(Math.abs(x-trackShift(s))-4.1)
+      const soft=smooth((rut-.35)/1.4)
+      const shoulder=smooth((Math.abs(x)-5.6)/9)
+      return {corner:.47-.09*soft-.06*shoulder,braking:.318-.04*soft,
+        rolling:.043+.023*soft+.033*shoulder}
+    }
+    return asphalt
+  }
+  const taxiSpeed=8*KNOT
   function pedalTires(f,dt,loads,q,slip,side,drag,bank,pullSide) {
     // Each contact patch takes time to develop cornering force. Unloading
     // removes grip immediately, including an upwind wheel skipping free.
-    function traction(key){
+    function traction(key,surface){
       // On rutted strips, a momentary skip removes the force but doesn't
       // restart the full spin-up delay. A real bounce resets all three.
       if(loads[key]>0)f.grip[key]=Math.min(1,f.grip[key]+dt/.14)
       else f.grip[key]=f.env.grass?Math.max(0,f.grip[key]-dt/.09):0
-      return .58*loads[key]*smooth(f.grip[key])
+      return surface.corner*loads[key]*smooth(f.grip[key])
     }
-    const mains=traction('left')+traction('right'), nose=traction('nose')
+    const modern=f.recordGeneration>=6
+    const pavement=key=>{
+      if(!modern || !f.env.grass)return asphalt
+      const p=tire(f,key)
+      return tireSurface(f.env,p.s,p.x,f.speed)
+    }
+    const left=pavement('left'), right=pavement('right'), front=pavement('nose')
+    const l=traction('left',left), r=traction('right',right)
+    const mains=l+r, nose=traction('nose',front)
     const aft=wheelbase*.18, ahead=wheelbase-aft
     const rate=f.yawRate*RAD, speed=Math.max(f.speed,20)
-    // Small effective steering angles at flying speeds. The nose strut
-    // gains authority under load, with more steering travel at taxi speed.
+    // More steering travel at taxi speed. The fork takes up a pedal
+    // change progressively, and can steer only under load.
     const steer=(4+6*smooth((52-f.speed/KNOT)/40))*f.rudder
+    if(modern)f.fork=damp(f.fork??steer,steer,10,dt)
     const mainSlip=acrossTires(f.sideSpeed,f.speed,f.yaw)-aft*rate
-    const noseSlip=acrossTires(f.sideSpeed,f.speed,f.yaw+steer)+ahead*rate
-    const mainForce=mains*Math.tanh(34*mainSlip/speed)
+    const noseSlip=acrossTires(f.sideSpeed,f.speed,f.yaw+(modern?f.fork:steer))+ahead*rate
+    const fraction=Math.tanh(34*mainSlip/speed)
+    const mainForce=mains*fraction
     const noseForce=nose*Math.tanh(34*noseSlip/speed)
-    // Keep the wet patches and dry braking distances on The Notch.
-    const water=f.env.cliff ? wetness(f.s)*smooth((f.speed/KNOT-25)/18) : 0
-    const braking=autoBrake(f.rollTime,loads.left+loads.right,f.env.cliff ? .36-.28*water : undefined)
-    const brake=Math.min(braking,Math.sqrt(Math.max(0,mains*mains-mainForce*mainForce)))
+    let brake,brakeYaw=0
+    if(modern){
+      // Each main shares its available grip between braking and cornering.
+      // The nose rolls freely. A heavily loaded wheel in soft ground has
+      // extra rolling resistance even before the automatic brakes ramp up.
+      const reserve=Math.sqrt(Math.max(0,1-fraction*fraction))
+      const ramp=autoBrake(f.brakeTime,1,1)
+      const lb=Math.min(ramp*loads.left*left.braking,l*reserve)
+      const rb=Math.min(ramp*loads.right*right.braking,r*reserve)
+      const lr=loads.left*left.rolling, rr=loads.right*right.rolling
+      brake=lb+rb
+      drag+=lr+rr+loads.nose*front.rolling
+      // Unequal resistance at the mains pulls toward the loaded side.
+      // Fade this torque near rest and smooth pitch over broken pavement.
+      brakeYaw=gear.right*((rb+rr)-(lb+lr))*smooth(f.speed/12)
+      f.brakeLoad=damp(f.brakeLoad??0,brake,7,dt)
+    }else{
+      const water=f.env.cliff ? wetness(f.s)*smooth((f.speed/KNOT-25)/18) : 0
+      const braking=autoBrake(f.rollTime,loads.left+loads.right,f.env.cliff ? .36-.28*water : undefined)
+      brake=Math.min(braking,Math.sqrt(Math.max(0,mains*mains-mainForce*mainForce)))
+    }
     const acceleration=side-mainForce-noseForce+pullSide*4
     f.sideSpeed+=dt*acceleration
     // Blend directional control by airflow and the grip moment available
@@ -1612,7 +1663,7 @@
     const resistance=(mains+nose*ahead/aft)/(.58*G)
     const tailShare=f.rolloutV2 ? q/Math.max(1e-6,q+5*resistance)
       : 1-.96*clamp((mains+nose)/(.58*.22*G),0,1)
-    pedalYaw(f,dt,pedalSlip(f)*f.rudder-slip/RAD,q,aft*mainForce-ahead*noseForce,tailShare)
+    pedalYaw(f,dt,pedalSlip(f)*f.rudder-slip/RAD,q,aft*mainForce-ahead*noseForce+brakeYaw,tailShare)
     const tireDrag=(mainForce*mainSlip+noseForce*noseSlip)/speed
     f.speed=Math.max(0,f.speed-dt*(drag+brake+slipDrag(q,Math.sin(slip))+tireDrag))
     f.tireScrub=smooth((Math.abs(mainSlip)-.8)/6.2)*smooth(mains/(.58*.35*G))
@@ -1622,7 +1673,9 @@
   const autoBrake=(rollTime,load=1,grip=.34)=>grip*load*smooth((rollTime-1.5)/1.5)
   // Resolve three independent struts. Lift can unload them again.
   function rollout(f,dt,previous) {
+    const modern=f.recordGeneration>=6
     f.rollTime+=dt
+    if(modern)f.brakeTime=(f.brakeTime??0)+dt
     f.wind=wind(f.start,f.s,f.time,0,f.env,f.x)
 
     const patch=f.env.cliff?{}:null,dh=heights(f,patch), loads={}
@@ -1668,17 +1721,22 @@
     f.suspensionRate+=dt*normal
     f.axle+=dt*f.suspensionRate
     const mains=loads.left+loads.right
-    const moment=(f.pull*72-5-3*(f.alpha-REST_PITCH))*q+7.5*loads.nose-1.45*mains
+    // Forward weight transfer under braking loads the nose strut.
+    const moment=(f.pull*72-5-3*(f.alpha-REST_PITCH))*q+7.5*loads.nose-1.45*mains-(modern?.65*(f.brakeLoad??0):0)
     f.pitchRate+=dt*(moment-4.4*f.pitchRate)
     f.pitch=clamp(f.pitch+dt*f.pitchRate,-6,19)
     const pullSide=f.branchPull||0
-    const torque=(f.turn*100+f.wind.roll*2+1.1*f.wind.cross+pullSide*54)*q+7.5*(loads.left-loads.right)
+    // As the airplane slows, crossflow can still lift the upwind wing.
+    // Aileron authority falls with dynamic pressure; the crosswind moment
+    // instead follows forward speed times crossflow.
+    let torque=(f.turn*100+f.wind.roll*2+1.1*f.wind.cross+pullSide*54)*q+7.5*(loads.left-loads.right)
+    if(modern)torque+=1.1*f.wind.cross*(Math.sqrt(q)-q)
     f.rollRate+=dt*(torque-4.5*f.rollRate)
     f.bank+=dt*f.rollRate
 
     if(f.mesaV2){
       const side=lift*Math.sin(bank)+.62*G*q*beta
-      pedalTires(f,dt,loads,q,slip,side,drag+.022*total+G*f.env.slope,bank,pullSide)
+      pedalTires(f,dt,loads,q,slip,side,drag+(modern?0:.022*total)+G*f.env.slope,bank,pullSide)
     }else{
       // Share available grip between lateral tire scrub and auto braking.
       const tireSlip=f.slipModel?acrossTires(f.sideSpeed,f.speed,f.yaw):f.sideSpeed-f.speed*Math.sin(f.yaw*RAD)
@@ -1726,11 +1784,13 @@
     f.settledTime=grounded ? f.settledTime+dt : 0
     const damage=strike(f)
     if(damage)f.strike=damage
-    if((f.env.grass || f.env.engineOut) && !f.env.cliff && f.s+wheelbase>f.env.length)missed(f,'Overrun')
+    const fullStop=f.env.grass || f.env.engineOut
+    const finished=fullStop ? f.speed<.5 : modern ? Math.hypot(f.speed,f.sideSpeed)<=taxiSpeed : f.rollTime>=6
+    if(fullStop && !f.env.cliff && f.s+wheelbase>f.env.length)missed(f,'Overrun')
     else if(damage)missed(f,damage)
     else if(f.s>(f.env.cliff?endPanel.end:f.env.length) || offStrip(f))missed(f,'Left the runway')
-    else if(f.settledTime>=1 && (f.env.grass||f.env.engineOut ? f.speed<.5 : f.rollTime>=6)){
-      if(f.env.grass||f.env.engineOut)f.speed=f.sideSpeed=0
+    else if(f.settledTime>=1 && finished){
+      if(fullStop)f.speed=f.sideSpeed=0
       f.ended=true
     }
     else if(!total && airborneAgain(f)){
@@ -1740,6 +1800,10 @@
       f.h=f.axle
       f.vz=f.suspensionRate
       f.contact.liftAtRelease=lift*Math.cos(bank)/G
+      if(modern){
+        f.contact.releaseTime=f.time
+        f.brakeLoad=0
+      }
       f.contact=null
       f.bounceHeight=Math.max(f.bounceHeight,clearance(f))
       f.bounces++
@@ -1812,6 +1876,12 @@
       speed:f.speed/KNOT, x:f.x, s:f.s, time:f.time, stalled:f.stalled
     }
     if(f.slipModel)c.scrub=acrossTires(v.x,v.s,f.yaw)
+    if(f.recordGeneration>=6 && f.bounces){
+      // Tire grip still starts from zero. Keep the automatic brake timer
+      // paused through a brief skip and fade its credit on longer rebounds.
+      const airborne=f.time-f.impacts.at(-1).releaseTime
+      f.brakeTime*=1-smooth((airborne-.35)/.65)
+    }
     f.impacts.push(c)
     f.h = f.warning = f.power = 0
     const onRock=f.env.mesa && keys.some(k=>{
@@ -1858,6 +1928,13 @@
       const errors={high:pathError>10+56*far,low:pathError< -10-56*far,
         offset:Math.abs(f.x-goal.x)>24+116*far,bank:Math.abs(f.bank)>9+23*far,
         speed:Math.abs(speedError)>6+7*far}
+      if(f.recordGeneration>=6 && f.env.riverBend){
+        // Judge sustained lateral acceleration in the bends. The later
+        // wing-low crosswind correction is a deliberate sideslip.
+        a.coordination??=0
+        const turning=Math.abs(f.bank)>8 || Math.abs(f.rollRate)>5
+        errors.coordination=f.s< -680 && turning && Math.abs(f.sideG)>.02
+      }
       a.engineOut=f.env.engineOut
       a.highEntry=f.env.engineOut && !f.env.legacyApproach
       a.route=true
@@ -1976,7 +2053,9 @@
     f.power = f.idle ? 0 : Math.min(f.power,approachPower(f.s,height))
     // Allow for the longer, banked approach before resuming the normal
     // automatic power schedule on short final.
-    const bendPower=f.env.riverBend?.26*smooth(-f.s/720)+1.75*Math.sin(f.bank*RAD)**2:0
+    // Coordinating the bends sheds less energy than skidding around them.
+    const bankPower=f.recordGeneration>=6?1.3:1.75
+    const bendPower=f.env.riverBend?.26*smooth(-f.s/720)+bankPower*Math.sin(f.bank*RAD)**2:0
     const thrust = f.power * (approachThrust+bendPower)
     const oldH=f.h, oldV=f.vz
     const normal=lift * Math.cos(bank) - G * Math.cos(f.gamma)
@@ -1993,7 +2072,8 @@
     const v=groundVelocity(f)
     const correction=manualPedals(f)?pedalSlip(f)*f.rudder:decrab(f,forward)
     if(f.mesaV2){
-      pedalYaw(f,dt,f.track+correction-.08*f.rollRate+weakSide*6*q+pullSide*5-f.yaw,q)
+      const adverse=f.recordGeneration>=6?adverseYaw(f.turn):0
+      pedalYaw(f,dt,f.track+correction-.08*f.rollRate+weakSide*6*q+pullSide*5-f.yaw-adverse,q)
       f.sideG=damp(f.sideG,side/G,9,dt)
     }else f.yaw=damp(f.yaw,f.track+correction-(f.slipModel?.08:.032)*f.rollRate+weakSide*6*q+pullSide*5,4,dt)
     f.vz=f.speed*Math.sin(f.gamma)+w.up-(f.s>=0?f.env.slope*v.s:0)
@@ -2103,7 +2183,7 @@
     const largest=values=>Object.keys(values).reduce((x,y)=>values[x]>=values[y]?x:y)
     const atIdle=largest(costs)
     if(points<950 && timeCost>costs[atIdle]){
-      const cause=largest({high:a.high,low:a.low,offset:a.offset,bank:a.bank,speed:a.speed})
+      const cause=largest({high:a.high,low:a.low,offset:a.offset,bank:a.bank,speed:a.speed,coordination:a.coordination||0})
       const seconds=a[cause].toFixed(1)
       const duration=seconds+(seconds==='1.0'?' second':' seconds')
       if(a.route){
@@ -2114,7 +2194,8 @@
           low:['A little too scenic','You were low for '+duration+'. Watch the height needle and save enough energy for the flare.'],
           offset:['A detour on the way in','You spent '+duration+' outside the approach corridor. Start your turn back toward the strip a little sooner.'],
           bank:['Easy on the slalom','That’s '+duration+' with more bank than you needed. Start rolling out a little sooner.'],
-          speed:['Busy airspeed needle','You were outside the speed window for '+duration+'. Use smaller pitch corrections.']
+          speed:['Busy airspeed needle','You were outside the speed window for '+duration+'. Use smaller pitch corrections.'],
+          coordination:['The trout felt that one','You were out of coordination for '+duration+' in the bends. Add a little rudder with each roll, then ease the pedal as the bank settles.']
         }
         return result(...routes[cause])
       }
@@ -2149,13 +2230,36 @@
     const line=offset<1?'within 1 ft of center':Math.round(offset)+' ft '+(end.x>0?'right':'left')+' of center'
     return result('Right on the money','You tracked the glide path nicely and reached idle at '+Math.round(end.kias)+' KIAS, '+line+'.')
   }
+  // A crooked touchdown can produce scrub even with zero ground drift.
+  // Count the larger alignment error so we don't bill for it twice.
+  const alignmentCost=c=>Math.max(Math.max(0,Math.abs(c.drift)-.65)*26,Math.max(0,Math.abs(c.scrub??0)-1.5)*23)
+  // Judge where the pilot arrived by first contact. On a rebound charge
+  // the peak vertical and lateral errors, even if they happened separately.
+  const gradedTouchdown=f=>f.recordGeneration>=6 && f.bounces ? f.impacts[0] : hardestImpact(f)
+  function reboundCost(f){
+    if(!f.bounces || !(f.recordGeneration>=6))return null
+    const control=c=>alignmentCost(c)+Math.max(0,Math.abs(c.lateral)-1.2)*30
+    const first=f.impacts[0]
+    let worst=first, noseFirst=false, unsafe=false
+    for(const hit of f.impacts){
+      if(control(hit)>control(worst))worst=hit
+      if(hit.first.includes('nose') || hit.pitch<REST_PITCH)noseFirst=true
+      if(Math.abs(hit.drift)>5 || Math.abs(hit.lateral)>6 || Math.abs(hit.bank)>7)unsafe=true
+    }
+    const sink=Math.max(mainSink(f),hardestImpact(f).sink,f.noseSink)
+    const severe=f.bounceHeight>4 || sink>480 || (noseFirst && sink>250) ||
+      (f.bounces>1 && (f.bounceHeight>1 || sink>250 || noseFirst))
+    // The first contact's control error is already included in the base grade.
+    const penalty=90*f.bounceHeight+36*(f.bounces-1)+control(worst)-control(first)
+    return {penalty,severe,noseFirst,unsafe:unsafe || noseFirst,worst,sink}
+  }
   // The landing score also drives session bests and The Notch star.
   function grade(f) {
     if(f.lightningHit){
       const side=f.lightningHit.bearing<0?'left':'right'
       return {letter:'—',title:'Lightning strike',text:'That one’s on the weather. The '+side+' wing buckled and lost lift, rolling you to the '+side+'. This flight won’t count toward your score.'}
     }
-    const c = hardestImpact(f)
+    const c = gradedTouchdown(f)
     const failure=f.reason || (f.impacts.some(hit=>hit.stalled) && 'Stall at impact')
     if (failure) {
       if(f.excursion)return {letter:'F',title:f.excursion.touchdown?'Landed off runway':'Drifted off runway',
@@ -2191,16 +2295,20 @@
       return {letter:'F',title:f.env.riverBend && failure==='Lake impact'?'River impact':failure,text:feedback[failure]}
     }
     const recovered=f.rollBank>11 && f.env.cliff && !f.bankedOverLand
-    if (f.bounces) {
+    const rebound=reboundCost(f)
+    if (f.bounces && (!rebound || rebound.severe)) {
       const high = f.bounceHeight>4
-      const severe = high || c.sink>480 || c.pitch<REST_PITCH || f.bounces>1 || (f.rollBank>11 && !recovered)
+      const severe = !!rebound || high || c.sink>480 || c.pitch<REST_PITCH || f.bounces>1 || (f.rollBank>11 && !recovered)
       const first=f.impacts[0]
-      const tip=first.liftAtRelease>=1
+      const tip=rebound && rebound.sink>Math.max(250,first.sink)
+        ? 'The second act was rougher. Check the peak sink rate when the wheels came back down.'
+        : first.liftAtRelease>=1
         ? 'The wings weren’t done flying. Check your speed and how far you pulled back at first contact.'
         : 'The gear doubled as a trampoline. Check your sink rate and pitch at first contact.'
       return {letter:severe?'F':recovered?'D-':'D',
         title:f.bounces>1?f.bounces+' bounces. One landing.':high?'Bonus airtime':'One extra hop',
-        text:tip+(severe?' In real life, I hope you’d go around. Here, the next landing’s on me.':'')}
+        text:tip+(severe ? (rebound && f.env.engineOut?' No engine for a second lap. Let’s try that flare again.':
+          ' In real life, I hope you’d go around. Here, the next landing’s on me.') : '')}
     }
     if (f.rollBank>11) {
       if(recovered)return {letter:'D-',title:'Made me look down',
@@ -2210,7 +2318,7 @@
     }
     const bank=Math.abs(c.bank), heading=Math.abs(c.drift), offset=Math.abs(c.x)
     const sideways=Math.abs(c.lateral)
-    const sink=Math.max(c.sink,mainSink(f))
+    const sink=rebound?.sink??Math.max(c.sink,mainSink(f))
     const badRoll=f.rollOffset>15 || f.rollBank>5 || f.noseSink>55 || !f.wheels.nose.touched
     // A small bank into a crosswind allows upwind-main-first contact.
     // A downwind bank earns no allowance. Drift limits still apply.
@@ -2228,22 +2336,29 @@
     const equivalent=c.speed/weightFactor
     // Grade in the same touchdown window relative to each glide path.
     const station=c.s+runway.aim-landingAim(f.env)
-    const excellent=aligned && cleanRoll && sink<=40 && station>=900 && station<=1250 &&
+    const excellent=!rebound && aligned && cleanRoll && sink<=40 && station>=900 && station<=1250 &&
       c.pitch>=6 && c.pitch<=9.5 && equivalent>=52.4 && equivalent<=56.7 && f.balloon<.5 && f.landingStall==null
     const tooFast=equivalent>59, flat=c.pitch<4.5
-    // A crooked touchdown can produce scrub even with zero ground drift.
-    // Count the larger alignment error so we don't bill for it twice.
-    const alignment=Math.max(Math.max(0,heading-.65)*26,Math.max(0,Math.abs(c.scrub??0)-1.5)*23)
-    const penalty=Math.max(0,bank-bankLimit)*12 + alignment + wheelCost +
+    const penalty=Math.max(0,bank-bankLimit)*12 + alignmentCost(c) + wheelCost +
       Math.max(0,offset-4)*2 + Math.max(0,Math.abs(station-1100)-300)*.17 +
       Math.max(0,equivalent-56.7)*13 + Math.max(0,52.4-equivalent)*16 +
       Math.max(0,sideways-1.2)*30 + Math.max(0,f.rollOffset-7)*2 + Math.max(0,f.noseSink-25)*1.3 +
       Math.max(0,5-c.pitch)*30 + Math.max(0,c.pitch-9.5)*22 + f.balloon*7
     const unsafe=f.landingStall!=null || c.first.includes('nose') || sideways>6 || c.pitch<REST_PITCH || bank>7 || heading>5 || offset>48 || station>2500
-    const cost=Math.max(sink+penalty,unsafe?331:badRoll?116:0)
+    const cost=Math.max(sink+penalty+(rebound?.penalty??0),unsafe || rebound?.unsafe?331:badRoll?116:0)
     const letter=excellent?'A+':bands.find(([,,limit])=>cost<=limit)[0]
     let title, text
-    if(excellent) {
+    if(rebound){
+      const {worst,noseFirst}=rebound
+      title=f.bounces>1?'Skipping stones':f.bounceHeight<.25?'A little hiccup':'One extra hop'
+      if(noseFirst)text='The nosewheel cut in line. Watch the replay for the moment the nose dropped.'
+      else if(alignmentCost(worst)>0 || Math.abs(worst.lateral)>1.2)text=
+        'The tires went sideways '+(worst===f.impacts[0]?'at first contact.':'on the way back down.')+
+        ' Keep the nose straight and use a little bank to stop the drift.'
+      else if(rebound.sink>140)text='That rattled the snack cart. Check the hardest impact in the replay and smooth out the flare.'
+      else if(f.bounces===1 && f.bounceHeight<.25)text='Just a little skip. You kept it straight and got the wheels back down gently.'
+      else text='The wings wanted an encore. Watch your speed and keep the pull smooth through touchdown.'
+    } else if(excellent) {
       title='Did we land yet?'
       if(wind?.order==='upwind'){
         title='Crosswind? What crosswind?'
@@ -2323,15 +2438,16 @@
   }
   // Letter bands keep a lower grade from outranking a higher one.
   function score(f, result=grade(f)) {
-    const c=hardestImpact(f)
+    const c=gradedTouchdown(f)
     const index=bands.findIndex(([letter])=>letter===result.letter)
     if(index<0 || !c)return 0
     const floor=bands[index][1],ceiling=index?bands[index-1][1]-1:1000
     const bank=f.rolloutV2?bankError(c):Math.abs(c.bank)
     const wheelCost=crosswindTouchdown(f)?.penalty??0
-    const deductions=Math.max(mainSink(f),c.sink)*.48 + Math.abs(c.x)*2 + Math.abs(c.s-(landingAim(f.env)+250))*.065 +
+    const rebound=reboundCost(f)
+    const deductions=(rebound?.sink??Math.max(mainSink(f),c.sink))*.48 + Math.abs(c.x)*2 + Math.abs(c.s-(landingAim(f.env)+250))*.065 +
       Math.abs(c.speed*TRIM/f.env.trim-54)*3 + bank*4 + wheelCost*.48 +
-      Math.abs(c.lateral)*6 + Math.abs(c.pitch-7.5)*3 + f.rollOffset + f.noseSink*.14 + 60*f.bounces
+      Math.abs(c.lateral)*6 + Math.abs(c.pitch-7.5)*3 + f.rollOffset + f.noseSink*.14 + (rebound?.penalty??60*f.bounces)
     return Math.round(floor+(ceiling-floor)*Math.exp(-deductions/150))
   }
   function report(f) {
@@ -2389,6 +2505,21 @@
 
   const pinePedal = s => -.72*smooth((s+980)/260)*(1-smooth((s+350)/260))
   function demo(f) {
+    if(f.contact && f.recordGeneration>=6){
+      // Gradually add aileron as the crosswind becomes stronger relative
+      // to the airflow. Feed out the landing correction as steering takes over.
+      const cross=f.wind.cross, speed=f.speed/KNOT
+      const turn=clamp(-cross*.01*(1+3*smooth((46-speed)/36)),-1,1)
+      const pedal=clamp(decrab(f,f.speed+f.wind.head)/pedalSlip(f),-1,1)
+      // Check the nose as the brakes load up in the strong crosswind.
+      const hold=f.env.cloud ? .28 : f.env.riverBend ? .24+.09*clamp(f.rollTime-1.5,0,1.5) : .25
+      const pull=hold*clamp(1-f.rollTime/8,0,1)
+      const flying=(f.env.riverBend ? .55 : f.env.grass ? .75 : 1)*pedal
+      const rudder=f.wheels.nose.touched
+        ? -.25*f.yaw-.06*f.x+.01*cross*smooth((speed-10)/25)
+        : flying-(f.env.grass||f.env.riverBend ? .02*f.x+.04*f.sideSpeed : 0)
+      return {turn,pull,rudder:clamp(rudder,-1,1)}
+    }
     if(f.env.engineOut && f.start==='final')return engineDemo(f)
     const pine=f.env.shortPine && f.start==='final'
     const exposedRunway=f.env.riverBend && !f.env.legacyApproach && f.start==='final'
@@ -2427,6 +2558,13 @@
     const correction=f.env.cliff && f.start==='final'?.006*clamp((f.s+1150)/350,0,1):0
     let turn = clamp((2.6*(bank-f.bank) + .22*f.bank-f.wind.roll-slipRoll(f))/32+correction,-1,1)
     let extraPedal=0
+    if(f.recordGeneration>=6 && f.env.riverBend && f.s< -550){
+      // Match rudder to aileron entering and leaving the bend. A smaller
+      // pressure in the turn counters yaw damping as the nose comes round.
+      const turnRate=G*Math.tan(f.bank*RAD)/(f.speed*RAD)
+      const yawDamping=9/32*turnRate*(f.env.trim/f.speed)
+      extraPedal=(adverseYaw(f.turn)+.08*f.rollRate+yawDamping)/pedalSlip(f)
+    }
     if(pine && f.s>=-1040 && f.s< -90){
       // Lower the right wing into the gust after breakout. Lead the
       // slower roll response by half a second, then unwind over the creek.
@@ -2543,7 +2681,7 @@
     }
     return {pull:curve(dy,.015,dy<0),turn:curve(dx,.05)}
   }
-  const api = { landingAim, guide, riverPath, riverWater, riverTerrain, recordGeneration, lakeLevel, autoBrake, mesaLedges, shadow, valleyShore, mesaRim, mesaSide, mesaEnd, mesaProfile, creekBed, wetness, innerLimit, fractureEdge, slabHeight, tire, noseImpact, treeProfile, indicated, kias, REST_PITCH, TRIM, CRITICAL, scenario, airports, practice, directStrike, wingDrop, daily, score, scoreLetter, surfaceHeight, firstHeight, clearance, airspeed, initial, advance, grade, crosswindTouchdown, demo, yoke, keyboardRudder, aero, groundEffect, path, groundVelocity, projectedStation, hardestImpact, mainSink, clamp, KNOT, runway, wheelbase, relief, wind, cliffEdge, rockLimit, rim, endLip, endRim, endPanel, panelPoint, cliffSection, slabs, slabEdge, downslope, dt, inputTape, report }
+  const api = { trackShift, tireSurface, taxiSpeed, landingAim, guide, riverPath, riverWater, riverTerrain, recordGeneration, lakeLevel, autoBrake, mesaLedges, shadow, valleyShore, mesaRim, mesaSide, mesaEnd, mesaProfile, creekBed, wetness, innerLimit, fractureEdge, slabHeight, tire, noseImpact, treeProfile, indicated, kias, REST_PITCH, TRIM, CRITICAL, scenario, airports, practice, directStrike, wingDrop, daily, score, scoreLetter, surfaceHeight, firstHeight, clearance, airspeed, initial, advance, grade, crosswindTouchdown, demo, yoke, keyboardRudder, aero, groundEffect, path, groundVelocity, projectedStation, hardestImpact, mainSink, clamp, KNOT, runway, wheelbase, relief, wind, cliffEdge, rockLimit, rim, endLip, endRim, endPanel, panelPoint, cliffSection, slabs, slabEdge, downslope, dt, inputTape, report }
   if (typeof module !== 'undefined') module.exports = api
   else root.Landing = api
 })(globalThis)

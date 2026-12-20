@@ -382,7 +382,7 @@
       }
       const noise=random(935)
       for(let j=0;j<h;j++){
-        const s=j/density-skirt, shift=.22*Math.sin(s*.036)+.08*Math.sin(s*.17)
+        const s=j/density-skirt, shift=Landing.trackShift(s)
         const wet=env.cliff?Landing.wetness(s):0
         // The cut wanders slightly, and the tracks build up around the
         // landing area. Bake the wear into the turf so it recedes with it.

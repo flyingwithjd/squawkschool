@@ -223,7 +223,7 @@ await checkBoard('medium',[betterMesa,mesa])
 await checkBoard('hard',[betterPine,pine])
 
 // Earlier submissions win ties even with different splits between phases.
-const notch=await flight('impossible','N1',{bias:.02,interval:2}),lower=await flight('impossible','N2',{bias:1})
+const notch=await flight('impossible','N1',{approachBias:.8,bias:.02,interval:2}),lower=await flight('impossible','N2',{bias:1})
 const tie=await flight('impossible','N3',{bias:.4,interval:2})
 assert.equal(sum(notch),sum(tie))
 assert.notEqual(notch.record.approach,tie.record.approach)

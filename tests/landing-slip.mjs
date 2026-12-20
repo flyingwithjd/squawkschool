@@ -76,7 +76,8 @@ function fly(kind,hz=120){
     if(tape.steps%(120/hz)===0){
       controls=L.demo(f)
       if(kind==='neutral')controls.rudder=0
-      if(kind==='hold' && f.contact)controls.rudder=.4
+      // With the longer rollout, a held 15% pedal takes us well off center.
+      if(kind==='hold' && f.contact)controls.rudder=.15
     }
     tape.step(f,controls)
   }
