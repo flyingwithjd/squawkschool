@@ -38,7 +38,7 @@ the pilot to refresh and fly again.
 ## Score resets
 
 For every physics release, increment `recordGeneration` in
-`landing/flight.js`. The Worker and browser both use this value. Each
+`landing/fields.js`. The picker, simulator and Worker share this value. Each
 generation starts with empty standings and personal bests on every course.
 The browser reads only local scores with the current generation suffix.
 No score deletion or database migration is needed for later resets.

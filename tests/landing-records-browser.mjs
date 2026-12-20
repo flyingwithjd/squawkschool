@@ -110,11 +110,16 @@ await diagramTest(async({p,press,width})=>{
   assert.deepEqual(posted,[])
   await input.press('Escape')
   assert.ok(await claim.isVisible())
-  // The best is still available after leaving the flight without claiming it.
-  await p.reload()
-  await p.locator('#fly').waitFor()
-  await press(p.locator('#landing-home'))
+  // A cold visit to Courses must find the unclaimed best without loading
+  // the flight engine. A previous generation's best must stay archived.
+  await p.evaluate(([key,oldKey])=>{
+    const old={...JSON.parse(localStorage.getItem(key)),course:'river'}
+    localStorage.setItem(oldKey,JSON.stringify(old))
+  },[bestKey('easy'),'landing-lab.best.v1.river.g'+(L.recordGeneration-1)])
+  await p.goto(hub.href)
   await p.locator('#records-easy .offer-record').waitFor()
+  assert.equal(await p.evaluate(()=>typeof Landing),'undefined')
+  assert.equal(await p.locator('#records-river .record-pair button:first-child b').innerText(),'—')
   await snap(p,'unclaimed')
   await press(p.locator('#records-easy .offer-record'))
   await input.fill(pilot)

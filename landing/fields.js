@@ -13,4 +13,8 @@ const LandingFields = {
   impossible: {slug:'the-notch', legacySlug:'extreme', label:'Extreme',      name:'The Notch',  width:20,  length:1360, aim:480, ridges:1.85, grass:true, night:true, cliff:true, fog:136, cross:-6, gust:1.6,
     centerlineX:4}
 }
-if(typeof module!=='undefined')module.exports=LandingFields
+// The picker needs the current score key before the simulator downloads.
+// Increment the generation for each physics release. Archived flights keep
+// the generation encoded in their replays.
+const LandingCatalog={airports:LandingFields,recordGeneration:6}
+if(typeof module!=='undefined')module.exports=LandingCatalog

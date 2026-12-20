@@ -3,9 +3,6 @@
 (function (root) {
   'use strict'
   const G = 32.174, KNOT = 1.68781, RAD = Math.PI / 180
-  // Increment for every new flight model. This isolates personal and
-  // public scores while older replay links keep their original rules.
-  const recordGeneration=6
   // See CALIBRATION.md for the measured approach and rollout references.
   // The simulated air mass is standard sea level. Integrate the velocity
   // vector in ft/s. Convert to indicated knots for the instruments.
@@ -58,7 +55,7 @@
       phase:practice?0:random()*Math.PI*2, gust:practice?1:.62+.24*level,
       offset:practice?0:Math.round((random()-.5)*(30+level*9))}
   }
-  const airports=typeof module!=='undefined'?require('./fields.js'):LandingFields
+  const {airports,recordGeneration}=typeof module!=='undefined'?require('./fields.js'):LandingCatalog
   // A break in the pines where the creek crosses short final.
   const creekBed=x=>-154+33*Math.sin(.022*x)+18*Math.cos(.043*x)+13*Math.sin(.009*x)
   // Scatter a whole wood, then leave a clearing with independent,

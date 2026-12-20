@@ -1,4 +1,4 @@
-import {encode,fromToken,maxBytes,token,version} from './recording.js?v=55883d23a8'
+import {encode,fromToken,maxBytes,token,version} from './recording.js?v=14399b2add'
 
 const total=score=>score ? score.approach+score.landing : 0
 const points=score=>total(score).toLocaleString('en-US')
@@ -11,7 +11,7 @@ export function createRecords(base,fields,storage,watch,pause){
   // Only the claim form uploads a flight. Keep the best complete flight
   // per field on this browser, with an in-session fallback if storage fails.
   // Every new competition starts empty on this device, just like D1.
-  const key=id=>'landing-lab.best.v'+version+'.'+id+'.g'+Landing.recordGeneration
+  const key=id=>'landing-lab.best.v'+version+'.'+id+'.g'+LandingCatalog.recordGeneration
   const memory=new Map()
   function best(id){
     const local=memory.get(id)
