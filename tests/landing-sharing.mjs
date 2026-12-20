@@ -47,7 +47,7 @@ await diagramTest(async({p,width,press})=>{
   await press(p.locator('#share-replay'))
   await press(p.locator('#copy-replay'))
   const url=await p.evaluate(()=>window.sharedLink)
-  assert.ok(url.startsWith(new URL('intro/#replay=',hub).href))
+  assert.ok(url.startsWith(new URL('valley/#replay=',hub).href))
   const [download]=await Promise.all([p.waitForEvent('download'),press(p.locator('#save-replay'))])
   assert.ok(download.suggestedFilename().endsWith('.squawk'))
   const saved=await readFile(await download.path())

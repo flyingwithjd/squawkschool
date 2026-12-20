@@ -2,10 +2,13 @@
 // independent of these game thresholds and never consume debris positions.
 const LandingDamage=(()=>{
   'use strict'
-  const {noseImpact,clamp,surfaceHeight,endPanel,panelPoint,lakeLevel,valleyShore}=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
+  const {noseImpact,clamp,surfaceHeight,endPanel,panelPoint}=typeof module!=='undefined'?require('./flight.js'):globalThis.Landing
   const solver=typeof module!=='undefined'?require('./impact.js'):LandingImpact
   const sat=x=>clamp(x,0,1)
   function assess(f){
+    if(f.env.riverBend && (f.reason==='Ridge strike'||f.reason==='Lake impact'))
+      return {kind:'breakup',label:f.reason==='Lake impact'?'River impact':f.reason,
+        side:Math.sign(f.x),time:f.time,duration:5.5}
     if(f.reason==='Canyon impact' || f.reason==='Lake impact')
       return {kind:'breakup',label:f.reason,side:Math.sign(f.x),time:f.time,duration:5.5}
     if(f.lightningHit){
@@ -314,8 +317,9 @@ function prepare(f,p,event,wires,shells,baked){
   const pos=new Float32Array(P)
   let camera,dx,dy,dz
   const ground=(x,z)=>height(x+dx,z+dz)-dy
-  const splash=report.surface==='water'
-  const overLake=(x,z)=>p.s+x<=valleyShore(p.x+z)
+  const splash=report.surface==='water' || f.env.riverBend && bursts.some(m=>m.kind==='splash')
+  const {level:lakeLevel,inLake:overLake}=solver.waterSurface(f,p)
+  const rockFace=f.reason==='Canyon impact'||f.reason==='Ridge strike'
   const {vertices,groups}=net
   const fittings=[wheelFrames(net,pos),...net.struts.map(g=>strutFrame(g,pos,vertices))]
   for(const part of geo.all){
@@ -332,11 +336,11 @@ function prepare(f,p,event,wires,shells,baked){
       // wire vertices independently stretches the wheels and wing panels.
       if(water){
         const afloat=overLake(X+dx,Z+dz)
-        camera(X,afloat?Y:Math.max(ground(X,Z),Y),Z,out,i)
+        camera(X,afloat||rockFace?Y:Math.max(ground(X,Z),Y),Z,out,i)
         // Signed clearance times inverse camera depth interpolates linearly
         // on the screen, even for a long diagonal wire crossing the water.
         water[i/3]=afloat?(p.h+dy+Y-lakeLevel)*out[i+2]:0
-      }else camera(X,f.departure||f.env.cliff&&dy< -3||f.reason==='Canyon impact'?Y:Math.max(ground(X,Z),Y),Z,out,i)
+      }else camera(X,f.departure||f.env.cliff&&dy< -3||rockFace?Y:Math.max(ground(X,Z),Y),Z,out,i)
     }
   }
   function frame(t,project){

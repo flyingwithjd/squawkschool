@@ -79,11 +79,16 @@ if (!section || section === "landing") {
   const {airports} = createRequire(import.meta.url)("../landing/flight.js");
   const nested = landing.replace(/((?:src|href)=")(?![#/]|\w+:)/g, "$1../")
     .replace("<head>", "<!-- Generated from landing/index.html by tools/stamp-version.mjs -->\n<head>");
-  for (const {name,label} of Object.values(airports)) {
-    const dir = path.join(ROOT, "landing", label.toLowerCase());
-    fs.mkdirSync(dir, {recursive:true});
-    put(path.join(dir, "index.html"), nested.replace(/<title>.*<\/title>/,
-      `<title>${name} · ${label} · Landing Challenge</title>`));
+  const routes = new Set();
+  for (const {name,label,slug,legacySlug} of Object.values(airports)) {
+    for (const route of legacySlug ? [slug,legacySlug] : [slug]) {
+      if (!route || routes.has(route)) throw Error("Missing or duplicate landing route for " + name);
+      routes.add(route);
+      const dir = path.join(ROOT, "landing", route);
+      fs.mkdirSync(dir, {recursive:true});
+      put(path.join(dir, "index.html"), nested.replace(/<title>.*<\/title>/,
+        `<title>${name} · ${label} · Landing Challenge</title>`));
+    }
   }
 }
 put(LCSS, strip(fs.readFileSync(LCSS, "utf8")).replace(/url\((courses\/[^)]+?\.webp)\)/g, `url($1${Q})`));

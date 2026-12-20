@@ -7,7 +7,9 @@ import L from '../landing/flight.js'
 import {encode,decode,maxBytes} from '../landing/recording.js'
 
 const courses=Object.keys(L.airports)
-const recordOffset=2_000_000_000
+const originals=['easy','medium','hard','impossible']
+const recordOffset=2_000_000_000,expansionOffset=3_000_000_000
+const offsetFor=course=>originals.includes(course)?recordOffset:expansionOffset
 const archives=[
   ['course_records',0],
   ['pedal_records',1_000_000_000],
@@ -16,7 +18,7 @@ const archives=[
 // Generate optional fixtures for each archived table and a prior generation.
 // No network calls or writes in fixture mode. See the service README.
 if(process.argv.includes('--legacy-fixtures')){
-  for(const [i,course] of courses.entries()){
+  for(const [i,course] of originals.entries()){
     for(const [table] of archives){
       const {record,bytes}=await legacyFlight(course,table)
       const scoped=table==='landing_records'
@@ -99,7 +101,7 @@ async function submit(run,rank){
     assert.ok(typeof row.error==='string' && row.error.length)
     return
   }
-  assert.ok(Number.isSafeInteger(row.id) && row.id>recordOffset)
+  assert.ok(Number.isSafeInteger(row.id) && row.id>offsetFor(row.course))
   assert.deepEqual(row,{...run.record,id:row.id,rank})
   run.id=row.id
 }
@@ -117,7 +119,7 @@ async function checkBoard(course,expected){
   assert.equal(rows.length,expected.length)
   assert.equal(new Set(rows.map(r=>r.id)).size,expected.length)
   for(const [i,row] of rows.entries()){
-    assert.ok(Number.isSafeInteger(row.id) && row.id>recordOffset)
+    assert.ok(Number.isSafeInteger(row.id) && row.id>offsetFor(row.course))
     const run=expected[i]
     assert.deepEqual(row,{...run.record,id:run.id??row.id,rank:i+1})
     await checkReplay(course+'/'+row.id,run)
@@ -130,7 +132,7 @@ const demo=await flight('easy','DEMO',{kind:'demo'})
 const aided=await flight('easy','AID',{kind:'assisted'})
 const failed=await flight('easy','FAIL',{crash:true})
 const forged=await flight('easy','END',{badEnd:true})
-for(const [i,course] of courses.entries()){
+for(const [i,course] of originals.entries()){
   for(const [table,offset] of archives){
     const legacy=await legacyFlight(course,table)
     const stale=await request(course,legacy)
@@ -243,9 +245,21 @@ for(const course of courses){
   }
   await checkBoard(course,board)
 }
-assert.equal((await list()).length,courses.length*3)
+const medals=await list()
+assert.equal(medals.length,courses.length*3)
+assert.equal(new Set(medals.map(row=>row.id)).size,medals.length)
+for(const course of ['river','engine']){
+  const winner=medals.find(row=>row.course===course && row.rank===1)
+  assert.ok(winner.id>expansionOffset)
+  assert.equal((await request(course+'/'+leader.id)).status,404)
+  assert.equal((await request('easy/'+winner.id)).status,404)
+  const duplicate=await flight(course,'Pilot 1',{bias:1/50})
+  await submit(duplicate,0)
+  assert.equal((await request(course==='river'?'engine':'river',duplicate)).status,422)
+}
+assert.deepEqual(await list(),medals)
 if(process.env.RECORDS_LEGACY){
-  for(const [i,course] of courses.entries()){
+  for(const [i,course] of originals.entries()){
     for(const [table,offset] of archives)await checkReplay(course+'/'+(offset+i+1),await legacyFlight(course,table))
   }
 }

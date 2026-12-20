@@ -48,5 +48,5 @@ await diagramTest(async({p,press})=>{
   await press(p.locator("[data-field=medium]"));
   await p.locator("#fly").waitFor();
   assert.equal(await p.locator("#phase").textContent(),"High Mesa");
-  assert.deepEqual(docs,[hub.pathname,new URL("intermediate/",hub).pathname]);
+  assert.deepEqual(docs,[hub.pathname,new URL("high-mesa/",hub).pathname]);
 },{widths:"390"});

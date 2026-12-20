@@ -24,12 +24,13 @@ for(const field of Object.keys(L.airports)){
   const tape=L.inputTape()
   while(!f.ended && f.time<80){
     tape.step(f,null)
-    if(f.contact)assert.ok(f.wind.cross*env.cross>0,field+' rollout crosswind')
+    if(env.engineOut)assert.equal(f.wind.cross,0,'Calm air through rollout')
+    else if(f.contact)assert.ok(f.wind.cross*env.cross>0,field+' rollout crosswind')
   }
   assert.ok(f.ended && !f.reason,field+' demo')
   assert.equal(L.report(f).landing.letter,'A+',field)
   assert.ok(Math.abs(f.impacts[0].drift)<.65 && f.rollOffset<4)
-  if(env.grass)assert.ok(f.speed===0 && f.s+L.wheelbase<env.length)
+  if(env.grass || env.engineOut)assert.ok(f.speed===0 && f.s+L.wheelbase<env.length)
   const old=L.initial('final',env,false,false,false)
   assert.ok(!old.manualRudder && !old.pedalModel)
 }

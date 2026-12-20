@@ -801,6 +801,46 @@
   function directStrike(flashes,roll=Math.random()){
     return roll<.01 ? flashes.find(flash=>flash.time>=14) : undefined
   }
+  // A pair of opposing turns. Continuous slope and curvature let the
+  // pilot start rolling out of the bend before reaching the straight.
+  function riverPath(s){
+    const first=s< -2740, start=first?-3970:-2740, span=first?1230:1980
+    const a=first?-315:-662,d=first?-347:662,t=clamp((s-start)/span,0,1)
+    const x=a+d*t*t*t*(10+t*(6*t-15))
+    const slope=d*30*t*t*(1-t)*(1-t)/span
+    const curvature=d*60*t*(1-t)*(1-2*t)/(span*span)
+    return {x,slope,curvature}
+  }
+  // An unpowered approach is steeper than the standard path. This
+  // profile is independent of slip direction. The lateral aim stays at x=0.
+  const engineProfile=[
+    [-2730,510],[-2600,494.6],[-2400,473.1],[-2200,450.5],[-2000,420.6],
+    [-1800,383.1],[-1600,340],[-1400,294.8],[-1200,249.6],[-1000,205.6],
+    [-800,163.3],[-600,122.4],[-400,86.5],[-200,57.4],[0,34.3],[200,14.9],
+    [400,4.8],[600,1.8],[800,.4],[896,0]]
+  function guide({env,s}){
+    if(env.engineOut){
+      let i=1
+      while(i<engineProfile.length-1 && engineProfile[i][0]<s)i++
+      const [s0,h]=engineProfile[i-1], [s1,h1]=engineProfile[i]
+      return {x:0,h:h+(h1-h)*clamp((s-s0)/(s1-s0),0,1),heading:0}
+    }
+    if(env.riverBend){
+      const {x,slope}=riverPath(s)
+      return {x,h:path(s,env),heading:Math.atan(slope)/RAD}
+    }
+    return {x:env.centerlineX||0,h:path(s,env),heading:0}
+  }
+  function riverWater(s){
+    return riverPath(s).x-415*smooth((s+1200)/1120)+18*Math.sin(s*.007)-Math.max(0,s)*.22
+  }
+  function riverTerrain(s,x){
+    const d=x-riverPath(s).x,side=Math.sign(d)
+    const shoulder=205+38*Math.sin(s*.006+side*2)+28*Math.sin(s*.014)
+    const u=Math.max(0,Math.abs(d)-shoulder)
+    return smooth((Math.abs(x-riverWater(s))-70)/130)*smooth((-s+300)/1320)*(1-Math.exp(-u/380))*
+      (465+65*Math.sin(s*.006+side)+33*Math.cos(s*.014+side))
+  }
   function practice(difficulty='easy',stormSeed) {
     const env={...scenario(),...airports[difficulty],difficulty}
     if(env.grass){
@@ -1090,7 +1130,7 @@
   // The last three arguments follow the replay feature flags. New flights
   // opt into the full pedal model; playback can select any older generation.
   function initial(start = 'final', env=scenario(), slipModel=false, mesaV2=true, pedalModel=mesaV2) {
-    const s = env.aim - (start === 'flare' ? 730 : 2950)
+    const s = start==='flare'?env.aim-730:env.engineOut?-2730:env.riverBend?-3970:env.aim-2950
     const air=wind(start,s,0,path(s,env),env)
     const f = {
       env, start, s, h:path(s,env), x:env.offset,
@@ -1119,7 +1159,16 @@
       // the pilot owns the heading, including through the flare and rollout.
       if(start==='final')f.yaw=f.track=Math.asin(-air.cross/(env.trim*Math.cos(FINAL)))/RAD
     }
-    f.power=approachPower(s,clearance(f))
+    if(env.engineOut && start==='final'){
+      f.h=510
+      f.wind=wind(start,s,0,f.h,env,f.x)
+      f.gamma=-6.96*RAD
+      f.alpha=2.53
+      f.pitch=f.alpha+f.gamma/RAD
+      f.yaw=f.track=Math.asin(-f.wind.cross/(f.speed*Math.cos(f.gamma)))/RAD
+      f.vz=f.speed*Math.sin(f.gamma)+f.wind.up
+    }
+    f.power=env.engineOut?0:approachPower(s,clearance(f))
     return f
   }
   function missed(f, reason) {
@@ -1357,6 +1406,10 @@
   const nearSlab=(s,lip)=>s>=lip.s-7 && s<=lip.s+lip.width*lip.skew+lip.length+7
   function obstacleStrike(f,dt,previous) {
     const trees=f.env.trees, axle=f.contact?f.axle:f.h
+    if(f.env.riverBend && !f.contact && f.s<0 && riverTerrain(f.s,f.x)>0 && axle<=riverTerrain(f.s,f.x)){
+      missed(f,'Ridge strike')
+      return true
+    }
     // When low in the canyon, a wing or the cowling can hit the face
     // before any tire has settled. Leave normal touchdown to the gear.
     if(f.env.mesa && !f.contact && axle<5 && (f.s< -580 || f.s>3810 || f.x< -320 || f.x>530)){
@@ -1650,11 +1703,11 @@
     f.settledTime=grounded ? f.settledTime+dt : 0
     const damage=strike(f)
     if(damage)f.strike=damage
-    if(f.env.grass && !f.env.cliff && f.s+wheelbase>f.env.length)missed(f,'Overrun')
+    if((f.env.grass || f.env.engineOut) && !f.env.cliff && f.s+wheelbase>f.env.length)missed(f,'Overrun')
     else if(damage)missed(f,damage)
     else if(f.s>(f.env.cliff?endPanel.end:f.env.length) || offStrip(f))missed(f,'Left the runway')
-    else if(f.settledTime>=1 && (f.env.grass ? f.speed<.5 : f.rollTime>=6)){
-      if(f.env.grass)f.speed=f.sideSpeed=0
+    else if(f.settledTime>=1 && (f.env.grass||f.env.engineOut ? f.speed<.5 : f.rollTime>=6)){
+      if(f.env.grass||f.env.engineOut)f.speed=f.sideSpeed=0
       f.ended=true
     }
     else if(!total && airborneAgain(f)){
@@ -1742,7 +1795,7 @@
       const {x,s}=tire(f,k)
       return mesaHeight(s,x)<0
     })
-    const onWater=f.env.lake && keys.some(k=>{
+    const onWater=f.env.riverBend && f.s<0 && Math.abs(f.x-riverWater(f.s))<62.5 || f.env.lake && keys.some(k=>{
       const {x,s}=tire(f,k)
       return s<=valleyShore(x)
     })
@@ -1774,6 +1827,27 @@
   // Start measuring after the initial alignment. Count overlapping errors
   // once for the score, but track each cause for the debrief. No per-frame log.
   function trackApproach(f,height,dt) {
+    if(f.env.engineOut || f.env.riverBend){
+      if(f.time<2)return
+      const a=f.approach, goal=guide(f), pathError=f.h-goal.h, speedError=(f.speed-f.env.trim)/KNOT
+      // Allow different turn/slip schedules. Tighten near the runway.
+      const far=smooth(-f.s/1400)
+      const errors={high:pathError>10+56*far,low:pathError< -10-56*far,
+        offset:Math.abs(f.x-goal.x)>24+116*far,bank:Math.abs(f.bank)>9+23*far,
+        speed:Math.abs(speedError)>6+7*far}
+      a.engineOut=f.env.engineOut
+      a.route=true
+      a.seconds+=dt
+      if(Object.values(errors).some(Boolean))a.outside+=dt
+      for(const key in errors)if(errors[key])a[key]+=dt
+      if(f.s>=0 && height<runway.idleHeight){
+        const v=groundVelocity(f)
+        f.idle=true
+        a.idle={pathError,speedError,x:f.x,bank:f.bank,yaw:f.yaw,vz:f.vz,kias:kias(f),
+          track:Math.atan2(v.x,v.s)/RAD,cross:f.wind.cross/KNOT}
+      }
+      return
+    }
     if(f.s < f.env.aim-2200)return
     const a=f.approach, pathError=f.h-path(f.s,f.env), speedError=(f.speed-f.env.trim)/KNOT
     const offLine=Math.abs(f.x)>a.lineLimit
@@ -1872,7 +1946,10 @@
     f.groundEffect=effect
     const bank = f.bank * RAD
     f.power = f.idle ? 0 : Math.min(f.power,approachPower(f.s,height))
-    const thrust = f.power * approachThrust
+    // Allow for the longer, banked approach before resuming the normal
+    // automatic power schedule on short final.
+    const bendPower=f.env.riverBend?.26*smooth(-f.s/720)+1.75*Math.sin(f.bank*RAD)**2:0
+    const thrust = f.power * (approachThrust+bendPower)
     const oldH=f.h, oldV=f.vz
     const normal=lift * Math.cos(bank) - G * Math.cos(f.gamma)
     // Rudder slip produces a side force and drag, not an instantaneous
@@ -1911,7 +1988,7 @@
     // A plane already falling below the rim should reach real rock,
     // even after drifting beyond the usual off-course boundary.
     } else if (f.time>56 || !(f.env.mesa && f.h<0) &&
-      (Math.abs(f.x)>(f.env.mesa?920:340) || Math.abs(f.yaw)>(damaged?88:35) ||
+      (Math.abs(f.x)>(f.env.riverBend?1300:f.env.engineOut||f.env.mesa?920:340) || Math.abs(f.yaw)>(damaged?88:f.env.riverBend?62:35) ||
       f.s>f.env.length+(f.env.night?100:f.env.mesa?650:0))) {
       missed(f, 'Approach discontinued')
     }
@@ -1975,14 +2052,21 @@
       bank:2*bankError(end)+20*excess(bank,4),
       heading:24*excess(Math.abs(end.track??end.yaw),3),
       speed:32*excess(Math.abs(end.speedError),5),
-      descent:40*(excess(-end.vz,9)+excess(end.vz,-2))
+      descent:40*(excess(-end.vz,a.engineOut?12:9)+excess(end.vz,-2))
     }
     // 700 points for the sustained track. The remaining deductions cover
     // the transition to idle, allowing the normal slowdown as power eases off.
     const timeCost=700*a.outside/a.seconds
     const loss=timeCost+Object.values(costs).reduce((sum,n)=>sum+n,0)
     const points=clamp(Math.round(1000-loss),200,a.stall!=null?300:1000)
-    const result=(title,text)=>({letter:scoreLetter(points),points,title,text})
+    const result=(title,text)=>{
+      if(a.engineOut){
+        text=text.replace('before idle','on the glide').replace('At idle','At the flare').replace('at idle','at the flare').replace('reached idle','reached the flare').replace('before idle','before the flare').replace('as the power comes off','over the last few feet')
+        if(points>=950)return {letter:scoreLetter(points),points,title:'Who needs an engine?',text:'You traded the extra height for a straight shot at the runway. '+Math.round(end.kias)+' KIAS at the flare.'}
+      }
+      if(a.route && points>=950)return {letter:scoreLetter(points),points,title:'Round the bend',text:'You followed the river and rolled out '+(offset<1?'within a foot of center':Math.round(offset)+' ft off center')+'. The trout barely noticed.'}
+      return {letter:scoreLetter(points),points,title,text}
+    }
     if(a.stall!=null)return result('We still needed that lift',
       'The wing stalled at '+Math.round(a.stall)+' KIAS before idle. Make smaller pitch changes and keep an eye on airspeed.')
 
@@ -1993,6 +2077,16 @@
       const cause=largest({high:a.high,low:a.low,offset:a.offset,bank:a.bank,speed:a.speed})
       const seconds=a[cause].toFixed(1)
       const duration=seconds+(seconds==='1.0'?' second':' seconds')
+      if(a.route){
+        const routes={
+          high:['Room with a view','You spent '+duration+' high on the approach. Start losing height earlier and keep an eye on speed.'],
+          low:['A little too scenic','You were low for '+duration+'. Watch the height needle and save enough energy for the flare.'],
+          offset:['A detour on the way in','You spent '+duration+' outside the approach corridor. Start your turn back toward the strip a little sooner.'],
+          bank:['Easy on the slalom','That’s '+duration+' with more bank than you needed. Start rolling out a little sooner.'],
+          speed:['Busy airspeed needle','You were outside the speed window for '+duration+'. Use smaller pitch corrections.']
+        }
+        return result(...routes[cause])
+      }
       switch(cause){
         case 'high':return result('Enjoying the view?','You flew more than '+a.pathLimit+' ft above the glide path for '+duration+'. Lower the nose a little earlier.')
         case 'low':return result('Getting a close-up','You flew more than '+a.pathLimit+' ft below the glide path for '+duration+'. Check your descent sooner.')
@@ -2032,8 +2126,9 @@
         text:f.excursion.touchdown?'One wheel went exploring. Line up with the middle of the strip earlier and watch for drift in the flare.':
           'The runway got away from us. Keep tracking the middle after touchdown and make small corrections early in the rollout.'}
       const feedback = {
+        'Ridge strike':'The ridge stayed put. Follow the river through both bends before you turn onto final.',
         'Canyon impact':'The runway’s upstairs. You hit sandstone below the plateau. Stay on the glide path and correct drift before the rim.',
-        'Lake impact':'We didn’t spring for the floats. Line up with the approach lights and check your glide path before the shore.',
+        'Lake impact':f.env.riverBend?'We brought wheels to a floatplane party. Stay above the river until the runway is underneath you.':'We didn’t spring for the floats. Line up with the approach lights and check your glide path before the shore.',
         'Over the edge':'That’s a long way down. Use the lights on the left to judge how much room you have before the broken right edge.',
         'Rock strike':'The mountain held its line. Watch your left wingtip where the wall bends toward the strip.',
         'Tree strike':f.treeHit?.tree.s<0?'That pine has the right of way. Watch the last row of treetops before the clearing.':
@@ -2048,13 +2143,13 @@
         'Short of the runway':'The wheels jumped the gun. They touched down before the threshold. Stay closer to the starting pitch to avoid steepening the descent.',
         'Nose gear collapse':'The nosewheel volunteered for the whole job. It hit first. Check your pitch and sink rate at contact.',
         'Excessive impact':'That’ll wake the passengers. Your descent was too steep at contact. Ease into the flare without climbing away from the runway.',
-        'Overrun':(f.departure?.end?'We used every inch. And then some air.':'The runway stopped before we did.')+' Touch down earlier and watch your speed in the flare.',
+        'Overrun':f.env.engineOut?'Glider of the year. Try a longer slip early on so you reach the runway with room to stop.':(f.departure?.end?'We used every inch. And then some air.':'The runway stopped before we did.')+' Touch down earlier and watch your speed in the flare.',
         'Off the runway':'The wheels picked their own landing spot. Catch the drift sooner and hold your wind correction through touchdown.',
         'Left the runway':f.slipModel?'We’ve gone off-roading. Align the nose before touchdown and steer with small pedal corrections as the nosewheel settles.':'We’ve gone off-roading. Check the replay for your touchdown spot and alignment before you ran out of room.',
         'Beyond the runway':'Lovely low pass. You floated right past the runway. Try a little less pull in the flare.',
         'Approach discontinued':'We’ve gone sightseeing. The runway’s out of reach. Try smaller corrections to keep the strip in view.'
       }
-      return {letter:'F',title:failure,text:feedback[failure]}
+      return {letter:'F',title:f.env.riverBend && failure==='Lake impact'?'River impact':failure,text:feedback[failure]}
     }
     const recovered=f.rollBank>11 && f.env.cliff && !f.bankedOverLand
     if (f.bounces) {
@@ -2216,7 +2311,37 @@
     }
   }
   // The demonstration flies the same model as a player, with a gradual pull.
+  function engineDemo(f) {
+    if(f.contact){
+      const rudder=f.wheels.nose.touched ? -.25*f.yaw-.06*f.x
+        : decrab(f,f.speed+f.wind.head)/pedalSlip(f)
+      return {pull:.25*clamp(1-f.rollTime/8,0,1),turn:-f.wind.cross*.01,rudder:clamp(rudder,-1,1)}
+    }
+    // Show a left-wing-low forward slip. With no crosswind, mirroring
+    // both control axes gives the same glide and straight ground track.
+    const q=(f.speed/f.env.trim)**2,slip=Math.sin((f.yaw-f.track)*RAD)
+    const rudder=.87*smooth((f.time-1.5)/2)*(1-smooth((f.time-18)/3))+
+      clamp(f.wind.cross/(15*RAD*Math.max(f.speed,80)),-.25,.25)*smooth((65-f.h)/53)
+    const side=clamp(-.27*f.x,-29,29)-groundVelocity(f).x
+    const accel=clamp(.85*side,-6,6)
+    const bank=clamp(Math.atan(accel/G-.62*q*slip)/RAD,-19,19)
+    const turn=clamp((2.6*(bank-f.bank)+.22*f.bank-f.wind.roll-slipRoll(f))/32,-1,1)
+    let pull=0
+    if(f.h<=20){
+      // Round out toward a sink rate that tapers with height. Estimate
+      // the lift needed at this speed and lead the elevator response.
+      const rate=-.3-.5*f.h
+      const up=clamp(-.5*f.vz+1.5*(rate-f.vz),-3,8)
+      const lift=G*Math.cos(FINAL)*q*Math.cos(f.bank*RAD)*(1-slip*slip)*(1+.19*groundEffect(f.h))
+      const alpha=TRIM_ALPHA+((G*Math.cos(f.gamma)+up)/lift-1)/.09
+      const pitchError=alpha+f.gamma/RAD-TRIM_PITCH
+      pull=clamp((alpha-TRIM_ALPHA+pitchError*(pitchError<0?.19:.32))/19.5+.033,-.3,.75)
+    }
+    return {pull,turn,rudder}
+  }
+
   function demo(f) {
+    if(f.env.engineOut && f.start==='final')return engineDemo(f)
     const track = groundVelocity(f)
     if(f.contact){
       // Hold the nose clear a little longer over Pine Hollow's ruts.
@@ -2239,7 +2364,12 @@
     const windBank=(f.slipModel?-.26:-.1)*f.wind.cross*smooth((42-f.h)/37)
     // Lead the final crosswind so both mains track through the gap.
     const lead=f.env.cliff?1.1*smooth((f.s+575)/510):0
-    const bank = clamp(windBank-.25*(f.x-lead) - 1.7*track.x,-12,12)
+    let bank = clamp(windBank-.25*(f.x-lead) - 1.7*track.x,-12,12)
+    if(f.env.riverBend && f.s< -680){
+      const route=riverPath(f.s),ahead=riverPath(f.s+52)
+      const feed=Math.atan(ahead.curvature*track.s*track.s/G)/RAD
+      bank=clamp(feed-.23*(f.x-route.x)-1.35*(track.x-route.slope*track.s),-29,29)
+    }
     // Hold a little right aileron into the valley wind as the demo
     // crosses the last stand of pines.
     const correction=f.env.cliff && f.start==='final'?.006*clamp((f.s+1150)/350,0,1):0
@@ -2251,12 +2381,12 @@
     if (f.roundout!==null) {
       const elapsed=f.time-f.roundout
       const flare=f.start==='flare' ? (f.env.night?.131:.14)
-        : ({easy:.156,medium:.141,hard:.185,impossible:.153}[f.env.difficulty]??.165)
+        : ({easy:.156,medium:.141,river:.148,hard:.185,impossible:.153}[f.env.difficulty]??.165)
       // The two short strips need a different roundout with slip drag.
       // Preserve the original schedules when replaying prior demos.
       const manualFlare=f.pedalModel && f.env.grass && f.start==='final'
       if(manualFlare)pull=clamp(f.env.cliff?.163+.052*elapsed:.19+.056*elapsed,0,.75)
-      else pull=clamp(f.slipModel && f.env.mesa?.144+.055*elapsed:flare+.052*elapsed,0,.75)
+      else pull=clamp(f.slipModel && f.env.mesa?.144+.055*elapsed:flare+(f.env.riverBend?.058:.052)*elapsed,0,.75)
     }
     const stick={turn,pull}
     if(manualPedals(f))stick.rudder=clamp(decrab(f,track.s+f.wind.head)/pedalSlip(f),-1,1)
@@ -2345,7 +2475,7 @@
     }
     return {pull:curve(dy,.015,dy<0),turn:curve(dx,.05)}
   }
-  const api = { recordGeneration, lakeLevel, autoBrake, mesaLedges, shadow, valleyShore, mesaRim, mesaSide, mesaEnd, mesaProfile, creekBed, wetness, innerLimit, fractureEdge, slabHeight, tire, noseImpact, treeProfile, indicated, kias, REST_PITCH, TRIM, CRITICAL, scenario, airports, practice, directStrike, wingDrop, daily, score, scoreLetter, surfaceHeight, firstHeight, clearance, airspeed, initial, advance, grade, crosswindTouchdown, demo, yoke, keyboardRudder, aero, groundEffect, path, groundVelocity, projectedStation, hardestImpact, mainSink, clamp, KNOT, runway, wheelbase, relief, wind, cliffEdge, rockLimit, rim, endLip, endRim, endPanel, panelPoint, cliffSection, slabs, slabEdge, downslope, dt, inputTape, report }
+  const api = { guide, riverPath, riverWater, riverTerrain, recordGeneration, lakeLevel, autoBrake, mesaLedges, shadow, valleyShore, mesaRim, mesaSide, mesaEnd, mesaProfile, creekBed, wetness, innerLimit, fractureEdge, slabHeight, tire, noseImpact, treeProfile, indicated, kias, REST_PITCH, TRIM, CRITICAL, scenario, airports, practice, directStrike, wingDrop, daily, score, scoreLetter, surfaceHeight, firstHeight, clearance, airspeed, initial, advance, grade, crosswindTouchdown, demo, yoke, keyboardRudder, aero, groundEffect, path, groundVelocity, projectedStation, hardestImpact, mainSink, clamp, KNOT, runway, wheelbase, relief, wind, cliffEdge, rockLimit, rim, endLip, endRim, endPanel, panelPoint, cliffSection, slabs, slabEdge, downslope, dt, inputTape, report }
   if (typeof module !== 'undefined') module.exports = api
   else root.Landing = api
 })(globalThis)

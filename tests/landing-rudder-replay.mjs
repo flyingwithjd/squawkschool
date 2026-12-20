@@ -5,7 +5,7 @@ import L from '../landing/flight.js'
 import R from '../landing/replay.js'
 import {encode,token} from '../landing/recording.js'
 
-const hub=new URL('landing/intermediate/',process.env.BASE||'http://127.0.0.1:8765/')
+const hub=new URL('landing/high-mesa/',process.env.BASE||'http://127.0.0.1:8765/')
 const f=L.initial('final',L.practice('medium')),tape=L.inputTape(),history=[]
 f.manualRudder=true
 R.record(history,f)
@@ -30,7 +30,7 @@ for(const course of Object.keys(L.airports)){
     }
     inputs.step(run,controls)
   }
-  const route=new URL('../'+run.env.label.toLowerCase()+'/',hub)
+  const route=new URL('../'+run.env.slug+'/',hub)
   route.hash='replay='+token(await encode(run,inputs,'manual'))
   current.push(route.href)
 }
@@ -86,8 +86,10 @@ await diagramTest(async({p})=>{
   assert.deepEqual(await pedals(),atImpact)
   await p.locator('.cameraMode').click()
   assert.deepEqual(await pedals(),atImpact)
-  await p.goto(hub.href+'?legacy#replay='+legacy)
+  // A replay saved under the old difficulty URL should route to the same field.
+  await p.goto(new URL('../intermediate/?legacy=1#replay='+legacy,hub).href)
   await p.locator('.replayYoke').waitFor()
+  assert.equal(p.url(),hub.href+'?legacy=1#replay='+legacy)
   assert.equal(await control.count(),0)
   for(const url of current){
     await p.goto(url)

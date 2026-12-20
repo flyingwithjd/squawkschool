@@ -5,7 +5,8 @@ import R from '../landing/replay.js'
 import damage from '../landing/damage.js'
 
 function fly(field,offset,turn=0,pull=0,from=100){
-  const f=L.initial('final',L.practice(field)), history=[]
+  const env=L.practice(field)
+  const f=L.initial('final',env,env.engineOut || env.riverBend), history=[]
   R.record(history,f)
   while(!f.ended && f.time<80){
     L.advance(f,f.time>=from?{turn,pull}:L.demo({...f,x:f.x-offset}),L.dt)
@@ -56,7 +57,7 @@ for(const [args,key,side,touchdown] of [
 }
 assert.equal(R.distanceOut(.4),'5 in')
 assert.equal(R.distanceOut(12.41),'12.4 ft')
-for(const field of ['easy','medium','hard','impossible']){
+for(const field of Object.keys(L.airports)){
   const {f}=fly(field,0)
   assert.equal(f.reason,'')
   assert.ok(!f.excursion)

@@ -506,16 +506,26 @@ function structure(net,xyz,limit,plastic,flow,yieldAt){
 // carries momentum into the next step. Only overstressed members acquire
 // a new rest length. A rivet can lose its grip independently of its neighbors.
 function terrain(f,p){
+  if(f.env.riverBend)return (x,z)=>Landing.riverTerrain(p.s+x,p.x+z)-p.h
   const elevation=Landing.surfaceHeight(f.env,p.s)
   return (x,z)=>Landing.surfaceHeight(f.env,p.s+x)-elevation-p.h+
     (f.env.cliff?Landing.downslope(p.s+x,p.x+z):
       f.env.mesa || f.env.lake?Landing.relief(f.env,p.s+x,p.x+z):0)
 }
+// Share the water plane and signed bank distance between the solver
+// and the spray, wake and submerged-wire effects. Coordinates here are
+// relative to the aircraft at impact.
+function waterSurface(f,p){
+  const offshore=f.env.riverBend
+    ? (x,z)=>62.5-Math.abs(p.x+z-Landing.riverWater(p.s+x))
+    : (x,z)=>Landing.valleyShore(p.x+z)-(p.s+x)
+  return {level:f.env.riverBend?0:Landing.lakeLevel,offshore,inLake:(x,z)=>offshore(x,z)>=0}
+}
 // The height field gives the lake's free surface. A point below it can
 // still move in all three dimensions. Apply fluid forces once per time
 // step, separately from the solid constraints on the bank.
-function lakeForces(net,p,xyz,vel,dt,bursts,load){
-  const waterline=Landing.lakeLevel-p.h
+function lakeForces(net,p,xyz,vel,dt,bursts,load,{level,inLake}){
+  const waterline=level-p.h
   const wet=new Float32Array(net.vertices.length)
   const last=new Float32Array(net.groups.length).fill(-1)
   const floats=net.vertices.map(({owner,radius})=>{
@@ -530,7 +540,6 @@ function lakeForces(net,p,xyz,vel,dt,bursts,load){
     const bow=g===net.engine||g.panel
     return {g,lift,draft,drag,broad,bow}
   })
-  const inLake=(x,z)=>p.s+x<=Landing.valleyShore(p.x+z)
   function step(time){
     for(let i=0,k=0;i<floats.length;i++,k+=3){
       const x=xyz[k],z=xyz[k+2],v=net.vertices[i]
@@ -660,19 +669,21 @@ function simulate(net,f,p){
   // The forest before the threshold is soft ground, even at a cliff
   // airport. Beside the strip, resolve loose ground per contact instead.
   const paved=!f.env.grass && p.s>=0 && p.s<=f.env.length && Math.abs(p.x)<=f.env.width/2
-  const soil=f.impactSurface?f.impactSurface==='soil':f.reason==='Canyon impact'?false:f.env.cliff?
+  const rock=f.reason==='Canyon impact' || f.reason==='Ridge strike'
+  const soil=f.impactSurface?f.impactSurface==='soil':rock?false:f.env.cliff?
     p.s<0&&p.x<=Landing.rim(p.s):!paved
   const pavedTouchdown=paved && !soil && !!f.contact
   const leftEdge=f.env.cliff&&!f.impactSurface&&!soil?-f.env.width/2:-Infinity
   const trees=nearbyTrees(f,p)
   const marks=[],bursts=[],events=[],chips=[],contactTime=new Float32Array(groups.length).fill(-2)
-  const lake=f.env.lake && p.s< -480?lakeForces(net,p,xyz,vel,dt,bursts,waterLoad):null
+  const water=(f.env.lake && p.s< -480 || f.env.riverBend && p.s<0)?waterSurface(f,p):null
+  const lake=water?lakeForces(net,p,xyz,vel,dt,bursts,waterLoad,water):null
   const waterPressure=lake && new Float32Array(groups.length)
   // Let the bottom rise continuously into the bank. A vertical shoreline
   // would push a partly submerged airframe up several feet in one step.
   const bed=lake?(x,z)=>{
-    const offshore=Landing.valleyShore(p.x+z)-(p.s+x)
-    return offshore>0?Landing.lakeLevel-p.h-.32*offshore:height(x,z)
+    const offshore=water.offshore(x,z)
+    return offshore>0?water.level-p.h-.32*offshore:height(x,z)
   }:height
   const lastTrack=new Array(N)
   let follow=new Float32Array((maxFrames+1)*3)
@@ -1471,7 +1482,7 @@ function simulate(net,f,p){
       const cliff=corner||f.env.cliff&&p.x+Z>Landing.innerLimit
       const across=cliff&&!onPanel?p.x+Z-Landing.rim(p.s+X):-Infinity
       const lip=corner&&across>-1.5&&across<4
-      const slope=(f.env.mesa || f.env.lake) && ground< -p.h
+      const slope=f.env.riverBend ? ground!==-p.h : (f.env.mesa || f.env.lake) && ground< -p.h
       const edge=lip||across>0||cliff&&!f.departure||slope
       const arm=lip?2:.2
       const nx=onPanel?(panel.height(p.s+X-.2,p.x+Z)-panel.height(p.s+X+.2,p.x+Z))/.4:
@@ -1484,7 +1495,7 @@ function simulate(net,f,p){
       // A sliding wreck can straddle the pavement. Only contacts on the
       // dirt shoulder or down the slope dig in and throw up dust.
       const shoulder=p.x+Z<leftEdge&&across<=0
-      const rough=across>=4||shoulder||slope && f.env.mesa
+      const rough=across>=4||shoulder||slope && (f.env.mesa || f.env.riverBend)
       // Loose material gives under a tire or edge of sheet metal.
       const pen=depth-(soil?sink(g):rough?(g.tire?.12:.055):0)
       if(pen<=0)continue
@@ -1495,7 +1506,7 @@ function simulate(net,f,p){
       if(rough){
         // Keep the impact dust on rock faces, but only cut tracks in
         // the shallower soil on the shelves and the canyon floor.
-        if(f.env.mesa && slope && n2>1+.6*.6)loose[i]=2
+        if((f.env.mesa || f.env.riverBend) && slope && n2>1+.6*.6)loose[i]=2
         else if(!loose[i])loose[i]=1
         if(g.rolling&&closing>9)g.rolling=false
       }
@@ -1679,7 +1690,7 @@ function simulate(net,f,p){
     const x=center(0)-origin[0],z=center(2)-origin[2],dy=center(1)-origin[1]
     // A crash that began on the pavement can still roll over the cliff.
     // Follow the full descent to keep the cabin in the camera frame.
-    const y=f.env.cliff||f.env.mesa||f.wreckHit||soil?dy:f.treeHit||f.rockHit||f.lightningHit?Math.max(height(x,z),dy):dy*.59
+    const y=f.env.cliff||f.env.mesa||f.env.riverBend||f.wreckHit||soil?dy:f.treeHit||f.rockHit||f.lightningHit?Math.max(height(x,z),dy):dy*.59
     follow[n*3]=x;follow[n*3+1]=y;follow[n*3+2]=z
     // Signed 1/256 ft samples in the moving replay frame. Parts outside
     // ±128 ft are already culled by the camera.
@@ -2087,12 +2098,12 @@ function simulate(net,f,p){
     follow=follow.slice(0,(frames+1)*3)
   }
   const duration=frames/hz
-  const material=f.reason==='Lake impact'?'water':f.reason==='Canyon impact'?'rock':
+  const material=f.reason==='Lake impact'?'water':rock?'rock':
     soil?'soil':hitShoulder?(hitElsewhere?'mixed':'soil'):'concrete'
   if(panelTrack)panelTrack=panelTrack.slice(0,(frames+1)*12)
   return {hz,frames,duration,settled,P,track,follow,height,failure,marks,events,bursts,chips,panelTrack,
     report:{duration,settled,prop,panelRelease,panelStrike,surface:material,...meter.report(),nodes:N,beams:B,bytes:track.byteLength+follow.byteLength+(panelTrack?.byteLength||0),frames,groups:groups.length,contacts:Array.from(maxShock),tears:events.filter(e=>e.kind==='tear').map(e=>e.part)}}
 }
-return {build,simulate,terrain,nearbyTrees,PROP_RATE,MAX_DURATION,VISIBLE_RADIUS}
+return {build,simulate,terrain,waterSurface,nearbyTrees,PROP_RATE,MAX_DURATION,VISIBLE_RADIUS}
 })()
 if(typeof module!=='undefined')module.exports=LandingImpact

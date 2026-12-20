@@ -15,6 +15,16 @@ const Airfield = (() => {
     const extension=Math.min(1,speed/(8*KNOT))
     const dx=cross/Math.max(.01,speed), ds=-head/Math.max(.01,speed)
     const rings=[]
+    // In still air the sock hangs from its hoop. Keep its fabric width
+    // even though the horizontal wind vector itself has no direction.
+    if(speed<.01){
+      for(let i=0;i<=10;i++){
+        const t=i/10, fold=2.5+1.4*t, radius=1.88-1.18*t
+        const h=height-length*t
+        rings.push([[x+fold+radius,s,h],[x+fold-radius,s,h]])
+      }
+      return {x,s,height,rings}
+    }
     let u=x,v=s,h=height
     for(let i=0;i<=10;i++){
       const t=i/10

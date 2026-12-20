@@ -4,10 +4,12 @@ import {diagramTest} from "./viz-driver.mjs";
 
 const hub=new URL("landing/",process.env.BASE||"http://127.0.0.1:8765/");
 const fields=[
-  ["easy","intro","Valley"],
-  ["medium","intermediate","High Mesa"],
-  ["hard","advanced","Pine Hollow"],
-  ["impossible","extreme","The Notch"]
+  ["easy","valley","Valley","Intro","intro"],
+  ["medium","high-mesa","High Mesa","Intermediate","intermediate"],
+  ["river","river-bend","River Bend","Intermediate"],
+  ["engine","harvest-field","Harvest Field","Advanced · Engine Out","engine-out"],
+  ["hard","pine-hollow","Pine Hollow","Advanced","advanced"],
+  ["impossible","the-notch","The Notch","Extreme","extreme"]
 ];
 await diagramTest(async({p,press})=>{
   const failures=[];
@@ -16,10 +18,13 @@ await diagramTest(async({p,press})=>{
   const picker=p.locator("#courses");
   await picker.waitFor();
   const build=await p.locator('meta[name="build"]').getAttribute("content");
-  for(const [id,slug,name] of fields){
+  const order=await picker.locator(".course-card").evaluateAll(cards=>cards.map(card=>card.dataset.field));
+  assert.deepEqual(order,fields.map(([id])=>id));
+  for(const [id,slug,name,difficulty,legacy] of fields){
     const url=new URL(slug+"/",hub).href;
     const card=picker.getByRole("link",{name:new RegExp(name)});
     assert.equal(await card.evaluate(a=>a.href),url);
+    assert.equal(await card.locator(".difficulty").textContent(),difficulty);
     const dimensions=await card.locator(".course-details span").textContent();
     if(id==="impossible")assert.equal(dimensions,"1,360 × ?");
     else assert.match(dimensions,/ × \d+ ft$/);
@@ -27,10 +32,16 @@ await diagramTest(async({p,press})=>{
       await p.locator("#fly").waitFor();
       assert.equal(p.url(),url);
       assert.equal(await p.locator("#phase").textContent(),name);
-      assert.ok((await p.locator("#tip").textContent()).startsWith(dimensions));
+      const tip=await p.locator("#tip").textContent();
+      if(id==="engine")assert.match(tip,/high on centerline.*no power/i);
+      else if(id==="river")assert.match(tip,/follow the river/i);
+      else assert.ok(tip.startsWith(dimensions));
       assert.doesNotMatch(await p.locator(".hud").innerText(),/RWY|runway/i);
       assert.ok(await p.locator("#ils").isVisible());
-      assert.ok(await p.locator("#power").isHidden());
+      if(id==="engine"){
+        assert.ok(await p.locator("#power").isVisible());
+        assert.match(await p.locator("#power").textContent(),/engine out/i);
+      }else assert.ok(await p.locator("#power").isHidden());
       assert.ok((await p.title()).includes(name));
       assert.equal(await p.locator('meta[name="build"]').getAttribute("content"),build);
       assert.equal(await p.locator(".brand").evaluate(a=>a.href),new URL("../#/",hub).href);
@@ -52,6 +63,10 @@ await diagramTest(async({p,press})=>{
     // Test both the directory redirect and legacy bookmarks on fresh loads.
     await p.goto(url.slice(0,-1));
     await checkCourse();
+    if(legacy){
+      await p.goto(new URL(legacy+"/",hub).href);
+      await checkCourse();
+    }
     await p.goto(hub.href+"?field="+id);
     await checkCourse();
     await press(p.locator("#landing-home"));

@@ -1,7 +1,8 @@
 // The fragment and the .squawk file carry the same bytes. A recording
 // contains only pilot commands and simulation metadata. The viewer builds
 // the trajectory and crash with its own trusted simulation code.
-const courses=['easy','medium','hard','impossible']
+// Stable replay IDs are append-only and independent of the picker order.
+const courses=['easy','medium','hard','impossible','engine','river']
 export const version=1 // Bump for incompatible physics, field geometry or encoding.
 const maxTicks=120*120
 export const maxBytes=128*1024

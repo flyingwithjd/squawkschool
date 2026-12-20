@@ -7,26 +7,37 @@ const places=3
 const retained=5
 // Only direct links resolve older flights. Standings, cutoffs and writes
 // are scoped to the generation compiled into the simulator.
-const pedalOffset=1_000_000_000,recordOffset=2_000_000_000
+const pedalOffset=1_000_000_000
 const generation=Landing.recordGeneration
 const active=`generation=${generation}`
 const order='approach + landing DESC, id ASC'
-const list=`SELECT course, id+${recordOffset} AS id, approach, landing, pilot,
-  row_number() OVER (PARTITION BY course ORDER BY ${order}) AS rank
-  FROM landing_records WHERE ${active}`
-// The comparison, upsert, pruning and rank lookup all run in one D1 batch.
-// Improving a personal best earns a new ID, so an earlier tie still wins
-// and a link to a displaced flight can never play its replacement.
-const update=`INSERT INTO landing_records (generation, course, approach, landing, pilot, pilot_key, fingerprint, replay)
-  SELECT ${generation}, ?1, ?2, ?3, ?4, ?5, ?6, ?7
-  WHERE (SELECT count(*) FROM landing_records WHERE ${active} AND course=?1 AND approach+landing >= ?2+?3) < ${places}
-    AND NOT EXISTS (SELECT 1 FROM landing_records WHERE ${active} AND course=?1 AND fingerprint=?6)
-  ON CONFLICT(generation,course,pilot_key) DO UPDATE SET id=excluded.id,
-    approach=excluded.approach, landing=excluded.landing, pilot=excluded.pilot,
-    fingerprint=excluded.fingerprint, replay=excluded.replay
-  WHERE excluded.approach + excluded.landing > landing_records.approach + landing_records.landing`
-const prune=`DELETE FROM landing_records WHERE ${active} AND course=?1 AND id NOT IN
-  (SELECT id FROM landing_records WHERE ${active} AND course=?1 ORDER BY ${order} LIMIT ${retained})`
+// Only the fixed table names below enter SQL. Never interpolate a course key.
+function board(table,offset){
+  const list=`SELECT course, id+${offset} AS id, approach, landing, pilot,
+    row_number() OVER (PARTITION BY course ORDER BY ${order}) AS rank
+    FROM ${table} WHERE ${active}`
+  // The comparison, upsert, pruning and rank lookup all run in one D1 batch.
+  // Improving a personal best earns a new ID, so an earlier tie still wins
+  // and a link to a displaced flight can never play its replacement.
+  const update=`INSERT INTO ${table} (generation, course, approach, landing, pilot, pilot_key, fingerprint, replay)
+    SELECT ${generation}, ?1, ?2, ?3, ?4, ?5, ?6, ?7
+    WHERE (SELECT count(*) FROM ${table} WHERE ${active} AND course=?1 AND approach+landing >= ?2+?3) < ${places}
+      AND NOT EXISTS (SELECT 1 FROM ${table} WHERE ${active} AND course=?1 AND fingerprint=?6)
+    ON CONFLICT(generation,course,pilot_key) DO UPDATE SET id=excluded.id,
+      approach=excluded.approach, landing=excluded.landing, pilot=excluded.pilot,
+      fingerprint=excluded.fingerprint, replay=excluded.replay
+    WHERE excluded.approach + excluded.landing > ${table}.approach + ${table}.landing`
+  const prune=`DELETE FROM ${table} WHERE ${active} AND course=?1 AND id NOT IN
+    (SELECT id FROM ${table} WHERE ${active} AND course=?1 ORDER BY ${order} LIMIT ${retained})`
+  return {list,update,prune,offset,query:'SELECT pilot, replay FROM '+table+' WHERE course=?'}
+}
+const original=board('landing_records',2_000_000_000)
+const expansion=board('expansion_records',3_000_000_000)
+const standings=`SELECT * FROM (${original.list} UNION ALL ${expansion.list})
+  WHERE rank<=${places} ORDER BY course, rank`
+function boardFor(course){
+  return ['easy','medium','hard','impossible'].includes(course)?original:expansion
+}
 
 function pilotName(header){
   if(header===null)return 'ANON'
@@ -88,6 +99,7 @@ export class CourseVerifier extends DurableObject {
     const pilotKey=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(course+':'+device))
     const fingerprint=await crypto.subtle.digest('SHA-256',replay)
     const {DB}=this.env
+    const {list,update,prune}=boardFor(course)
     const [write,,rows]=await DB.batch([
       DB.prepare(update).bind(course,approach,landing,pilot,pilotKey,fingerprint,replay),
       DB.prepare(prune).bind(course),
@@ -118,11 +130,12 @@ export default {
       return new Response(null,{status:204,headers})
     }
     if(request.method==='GET'){
-      if(!course)return json((await DB.prepare(`SELECT * FROM (${list}) WHERE rank<=${places} ORDER BY course, rank`).all()).results)
-      const query='SELECT pilot, replay FROM landing_records WHERE course=?'
+      if(!course)return json((await DB.prepare(standings).all()).results)
+      const {query,offset}=boardFor(course)
       let replay
       if(!id)replay=DB.prepare(query+' AND '+active+' ORDER BY '+order+' LIMIT 1').bind(course)
-      else if(Number(id)>recordOffset)replay=DB.prepare(query+' AND id=?').bind(course,Number(id)-recordOffset)
+      else if(Number(id)>offset)replay=DB.prepare(query+' AND id=?').bind(course,Number(id)-offset)
+      else if(offset===expansion.offset)return error(404,'No record yet.')
       else if(Number(id)>pedalOffset)replay=DB.prepare('SELECT pilot, replay FROM pedal_records WHERE course=? AND id=?').bind(course,Number(id)-pedalOffset)
       else replay=DB.prepare('SELECT pilot, replay FROM course_records WHERE course=? AND id=?').bind(course,Number(id))
       const row=await replay.first()

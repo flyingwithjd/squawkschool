@@ -91,7 +91,7 @@ for(const liftAtRelease of [.5,1.1]){
 // Full-pedal demos approach from both sides. Use the actual crosswind at
 // touchdown, even when a gust has changed direction by the end of rollout.
 let mesa;
-for(const [field,side] of [["easy","left"],["medium","left"],["hard","right"],["impossible","right"]]){
+for(const [field,side] of [["easy","left"],["medium","left"],["river","right"],["hard","right"],["impossible","right"]]){
   const f=L.initial("final",L.practice(field,479),true);
   while(!f.ended && f.time<80)L.advance(f,L.demo(f),L.dt);
   assert.ok(f.ended && !f.reason && f.rolloutV2,field);

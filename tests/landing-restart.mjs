@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 
 await diagramTest(async({p,press})=>{
-  const intro=new URL("landing/intro/",process.env.BASE||"http://127.0.0.1:8765/");
-  await p.goto(intro.href);
+  const valley=new URL("landing/valley/",process.env.BASE||"http://127.0.0.1:8765/");
+  await p.goto(valley.href);
   await p.locator(".sim[data-mode=ready] #fly").waitFor();
   const instruments=()=>p.locator("#speed,#height,#pitch,#vsread,#heading,#power:visible").allTextContents();
   const initial=await instruments();
@@ -32,7 +32,7 @@ await diagramTest(async({p,press})=>{
   assert.notDeepEqual(await instruments(),initial);
   await press(p.locator("#restart"));
   assert.ok(await p.locator(".sim[data-mode=ready] #fly").isVisible());
-  assert.equal(p.url(),intro.href);
+  assert.equal(p.url(),valley.href);
   assert.equal(await p.locator("#phase").textContent(),"Valley");
   assert.deepEqual(await instruments(),initial);
   assert.ok(await p.locator("#overlay").isHidden());

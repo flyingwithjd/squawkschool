@@ -1044,6 +1044,10 @@
       c.save()
       c.globalAlpha=1
       const shaft=Math.max(.9,k*.29)
+      if(f.env.engineOut){
+        const [x0,y0]=project(...rings[0][0])
+        line(a,b,x0,y0,'#dce2de',shaft)
+      }
       line(u,v,a,b,'#131c28c9',shaft*2.1)
       line(u,v,a,b,'#dce2de',shaft)
       circle(u,v,shaft*1.8,'#242b2e')
@@ -1057,6 +1061,190 @@
       }
       line(...pairs[0][0].slice(0,2),...pairs[0][1].slice(0,2),'#ffce8a',shaft)
       c.restore()
+    }
+    // River Bend. Precompute the strip of terrain and its groves once, then
+    // paint away from the skyline in river order so each spur hides the next.
+    let bend
+    function buildBend(){
+      const rnd=random(983713), rows=[], forests=[], horizon=[]
+      const pick=list=>list[Math.floor(rnd()*list.length)]
+      const mix=(a,b,t)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')+')'
+      for(let i=0;i<3;i++){
+        const layer=[]
+        for(let x=-2.7;x<2.7;x+=.009){
+          const t=x+.41*i, profile=.042+.028*i+.029*Math.cos(t*14)+.015*Math.cos(t*39)+.006*Math.cos(t*96)+.009*rnd()
+          layer.push([x,-profile])
+        }
+        horizon.unshift(layer)
+      }
+      for(let i=0;i<8;i++){
+        const tile=document.createElement('canvas')
+        tile.width=40;tile.height=96
+        const pen=tile.getContext('2d')
+        pen.fillStyle='#44473e';pen.fillRect(18,61,4,35)
+        const tone=i<2?['#a75420','#e6a342']:i<4?['#854020','#ce6231']:i<6?['#122f32','#3f5b42']:['#223b36','#637346']
+        const broad=i<4
+        for(let j=0;j<4;j++){
+          const y=77-j*16, w=19-j*(broad?1.2:3.5)
+          shape([[20,y-30],[20-w,y-5],[20,y+3],[20+w,y-7],[24,y-23]],tone[0],null,1,pen)
+          shape([[20,y-30],[20-w,y-5],[18,y-12],[21,y-21]],tone[1],null,1,pen)
+        }
+        forests.push(tile)
+      }
+      // Stream banks are cut into the same shoulders used by the collision solver.
+      const ridge=(s,side,d)=>Landing.riverPath(s).x+side*d
+      const ground=(s,x)=>[x,s,Landing.riverTerrain(s,x)]
+      const section=(s,side)=>[105,168,208,252,328,434,580,820,1300,2300].map(d=>ground(s,ridge(s,side,d)))
+      const step=80
+      for(let s=5400;s>=-4400;s-=step){
+        const far=s+step,row={s,faces:[],trees:[],ripples:[]}
+        const water=Landing.riverWater(s), next=Landing.riverWater(far)
+        const stream=(d,h=0)=>[[water-d,s,h],[water+d,s,h],[next+d,far,h],[next-d,far,h]]
+        if(s<3000){
+          row.faces.push([stream(105),'#80724d'],[stream(78),'#b09b73'],[stream(68),'#728782'],
+            [stream(62.5),'#41858e'],[stream(55),'#337789'],[stream(41),'#286780'])
+          for(let i=0;i<22;i++){
+            const t=rnd(),x=water+(next-water)*t+(rnd()-.5)*115,y=s+t*step
+            row.ripples.push([x,y,rnd()*9+2,pick(['#c1f7e768','#eef4cd8c','#6789ac7a','#89d9d761'])])
+          }
+        }
+        const streamCount=row.faces.length, rim=s<0?1:0
+        for(const side of [-1,1]){
+          const a=section(s,side),b=section(far,side)
+          if(rim)for(let k=a.length-2;k>=0;k--){
+            const high=(a[k+1][2]+b[k+1][2])*.5
+            const exposed=(side>0?1:0)+.6*Math.sin(s*.009)
+            const dark=high>76?[41,61,70]:[54,66,50]
+            const lit=high>76?[163,133,102]:[148,122,61]
+            const tint=val=>mix(dark,lit,clamp(.19*exposed+.16*val+.16*rnd(),0,.9))
+            const sun=clamp((a[k][2]-b[k][2])/45,-1,1)
+            const color=(high<5&&s> -850)?'#747249':tint(sun)
+            row.faces.push([[a[k],a[k+1],b[k+1],b[k]],color],
+              [[a[k],a[k+1],b[k+1]],tint(sun+.36)])
+          }
+          const count=rim?54:27
+          for(let j=0;j<count;j++){
+            const station=s+rnd()*step
+            const d=118+Math.pow(rnd(),1.6)*(rim?730:1160)
+            const x=ridge(station,side,d)
+            if(Math.abs(x-Landing.riverWater(station))<74 || (station>0 && (Math.abs(x)<(x<0?222:144)+36*Math.sin(station*.007)||x>0 && x<350&&station>740&&station<1630)))continue
+            const y=Landing.riverTerrain(station,x)
+            const group=Math.sin(x*.034+station*.017)+Math.cos(x*.014-station*.021)
+            const tint=(y>120||group<.2)?4+Math.floor(rnd()*4):Math.floor(rnd()*4)
+            const height=(tint<4?19:32)*(.68+.9*rnd())
+            if(y>260 && rnd()<.55)continue
+            row.trees.push([x,station,y,height,tint])
+          }
+        }
+        if(s> -1200)row.faces.push(...row.faces.splice(0,streamCount))
+        row.trees.sort((a,b)=>b[1]-a[1])
+        rows.push(row)
+      }
+      return {rows,forests,horizon}
+    }
+    // Account for the intervening ridgeline before painting tiny light
+    // sprites. A beam must not leak through an antialiased triangle edge.
+    function visibleOverBend(x,s,h){
+      if(f.s>=-900)return true
+      for(let y=f.s+50;y< -300;y+=50){
+        const t=(y-f.s)/(s-f.s)
+        const ridge=Landing.riverTerrain(y,f.x+t*(x-f.x))
+        if(ridge>0 && ridge+18>eye+t*(h-eye))return false
+      }
+      return true
+    }
+    function drawRiver(pilotHeight){
+      bend??=buildBend()
+      const span=reach*1.6,yaw=f.yaw*D
+      c.fillStyle=gradient(-.32*focal,.01*focal,[[0,'#37729a'],[.45,'#85b6c7'],[.83,'#ffcf92'],[1,'#f9b478']])
+      c.fillRect(-span,-span,span*2,span)
+      const sun=Math.tan(-.18-yaw)*focal
+      glow(sun,-.115*focal,.33*focal,'#ffd8a6be','#ffb27600')
+      circle(sun,-.115*focal,.024*focal,'#fff4c8')
+      for(let i=0;i<3;i++){
+        const crest=bend.horizon[i].map(([x,y])=>[(x-yaw)*focal,y*focal])
+        shape([[-span,2],...crest,[span,2]],['#a08a8b','#736d7c','#40586a'][i])
+        for(let n=0;n<crest.length-1;n++){
+          const a=crest[n],b=crest[n+1]
+          if(a[0]<-span||a[0]>span||b[1]>=a[1])continue
+          shape([a,b,[a[0]-.01*focal,a[1]*.7]],['#f9ceb5a6','#caa79666','#9e888333'][i])
+        }
+      }
+      c.fillStyle=gradient(0,.22*focal,[[0,'#6e7560'],[1,'#797349']])
+      c.fillRect(-span,0,2*span,span)
+      // Distant woodland behind the landing strip.
+      for(let i=0;i<3;i++){
+        const crown=[]
+        for(let j=-120;j<=120;j++){
+          const x=j*span/120
+          crown.push([x,focal*(.016*i-.023+.006*Math.sin(x/focal*29+yaw*29+i)+.002*Math.cos(j*12.1))])
+        }
+        shape([...crown,[span,.025*focal],[-span,.025*focal]],['#3c5151','#56604d','#736c48'][i])
+      }
+      // The mill and apron sit on the east side, away from the floodplain.
+      // Break up the grass around the clearing without introducing false
+      // aiming points or drawing a sharp boundary at the runway threshold.
+      const rnd=random(7235)
+      for(let i=0;i<150;i++){
+        const s=rnd()*3850-700
+        const x=(rnd()-.5)*710
+        const l=30+rnd()*95
+        const w=3+rnd()*20
+        if(s>f.s-50 && Math.abs(x)>R)poly([[x,s],[x+w,s+2],[x+w,s+l],[x+4,s+l+7]],rnd()<.5?'#ddb16b1a':'#3936221a')
+      }
+      rect(R,1040,242,60,'#776f5e')
+      rect(118,965,224,450,'#777468')
+      for(let j=0;j<3;j++){
+        const s=1080+105*j
+        poly([[170,s,0],[260,s,0],[260,s,24],[215,s,34],[170,s,24]],'#d2ba8c')
+        rect(150,s-5,130,5,'#3a4144')
+        poly([[179,s,0],[250,s,0],[250,s,20],[179,s,20]],'#484c54')
+        for(const x of [170,260])poly([[x,s,24],[215,s,34],[215,s+80,34],[x,s+80,24]],x===170?'#ae4b2e':'#7c3428')
+      }
+      // Draw fixtures in the runway plane before the valley walls, never
+      // on top of the intervening terrain. Each bank reveals them naturally.
+      if(visibleOverBend(0,0,0))drawStrip()
+      if(visibleOverBend(lightBar.units[1].x, lightBar.s, lightBar.h))approachSlopeLights(pilotHeight)
+      const sock=Airfield.windsock(f.env,f.time,reduced.matches)
+      if(sock && visibleOverBend(sock.x,sock.s,sock.height))windsock(sock)
+      for(const {s,faces,trees,ripples} of bend.rows){
+        if(s<f.s-660)break
+        if(s>f.s+5100)continue
+        for(const [p,tint] of faces)poly(p,tint,tint,.56)
+        if(s<f.s+2500)for(const [x,y,d,color] of ripples)rect(x,y,d,.8,color)
+        for(const [x,z,h,size,tint] of trees){
+          const [u,v,k,depth]=project(x,z,h)
+          if(depth<8 || Math.abs(u)>width*.72+size*k*.32 || v-size*k>reach*.73)continue
+          const high=size*k
+          if(high>5 && h<20){
+            c.fillStyle='#161e265c'
+            c.beginPath();c.ellipse(u+high*.13,v,high*.32,Math.min(high*.16,.05*high+1),.055,0,PI*2);c.fill()
+          }
+          c.drawImage(bend.forests[tint],u-high*.21,v-high,high*.42,high)
+        }
+      }
+      c.fillStyle=gradient(-focal*.14,focal*.092,[[0,'#ffd2a200'],[.52,'#fcd9b843'],[1,'#ffb86200']])
+      c.fillRect(-span,-focal*.14,2*span,.232*focal)
+    }
+
+    function drawStrip(){
+      const damp=f.env.riverBend
+      rect(-R-14,-34,2*R+28,L+58,damp?'#888374':'#ad9167')
+      rect(-R,0,2*R,L,damp?'#505961':'#665e58')
+      const rand=random(364)
+      for(let s=0;s<L;s+=55){
+        rect(-R,s,2*R,Math.min(55,L-s),rand()>.6?'#2835400a':'#c5b5a307')
+        rect(-R,s,2*R,.5,'#26202352')
+        for(let side of [-1,1]){
+          const x=side*(5+rand()*1.7)
+          if(s>250&&s<1100)rect(x,s,1.3+rand()*3,44+rand()*25,'#1a192137')
+        }
+      }
+      for(const {kind,points} of paintLayout){
+        poly(points,kind==='edge'?'#d4d1bcaf':'#f6f2dbdc')
+      }
+      for(let s=45;s<L;s+=180)for(const side of [-1,1])lamp(side*(R+2),s,white,.65)
+      for(let x=-R;x<=R;x+=R/5)lamp(x,0,green,.86)
     }
     function approachSlopeLights(eyeElevation) {
       const {s,h,units}=lightBar
@@ -1127,7 +1315,7 @@
       if (terrain!==f.env.ridges||w!==width||h!==height||canvas.width!==Math.round(w*dpr)) {
         terrain=f.env.ridges; width=w; height=h
         canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr)
-        focal=clamp(width*1.29,height*1.78,height*2.87)
+        focal=f.env.riverBend?clamp(width*1.04,height*1.36,height*2.28):clamp(width*1.29,height*1.78,height*2.87)
         reach=Math.hypot(w*.5,h*.55)+.52*focal+4
         mountains=f.env.cloud?buildMountains(dpr):null
         if(night){
@@ -1153,7 +1341,8 @@
       // The pilot view and exterior share the three-wheel reference. The
       // eye is slightly ahead of the mains and rises as the nose rotates.
       const body=(f.pitch-Landing.REST_PITCH)*D
-      const pitch=body+(motion*(bump+nod+taxi*.028))*D
+      const bendLook=f.env.riverBend?clamp((-f.s-350)/1100,0,1)*.053:0
+      const pitch=body+(motion*(bump+nod+taxi*.028))*D-bendLook
       cp=Math.cos(pitch); sp=Math.sin(pitch); ca=Math.cos(f.yaw*D); sa=Math.sin(f.yaw*D)
       const pilotHeight=(f.contact?f.axle:f.h)+5.25*Math.cos(body)*Math.cos(f.bank*D)+1.5*Math.sin(body)
       eye=pilotHeight+motion*clamp(f.buffet*.004,-.09,.09)
@@ -1195,15 +1384,17 @@
           rainStreaks(dpr,roll,f.directStrike?LandingWeather.strikeLight(f.time-f.directStrike.time):0)
         }
       }else{
-        paved(flight,paintLayout,{view:f,eye,focal,ca,sa,cp,sp,width,height,reach,dpr,reduced:reduced.matches})
+        if(f.env.engineOut)drawEngineField({f,c,poly,project,shape,line,gradient,circle,glow,focal,eye,width,height,reach,drawStrip})
+        else if(f.env.riverBend)drawRiver(pilotHeight)
+        else paved(flight,paintLayout,{view:f,eye,focal,ca,sa,cp,sp,width,height,reach,dpr,reduced:reduced.matches})
         // The mesa hides the runway and its lights from below the rim.
-        if(!mesa || eye>0){
-          approachSlopeLights(pilotHeight+Landing.surfaceHeight(f.env,f.s))
+        if(!f.env.riverBend && (!mesa || eye>0)){
+          if(!f.env.engineOut)approachSlopeLights(pilotHeight+Landing.surfaceHeight(f.env,f.s))
           windsock(Airfield.windsock(f.env,f.time,reduced.matches))
           if(mesa && !reduced.matches)tumbleweeds()
         }
       }
-      if (markers && !night && (!mesa || eye>0)) edgeMarkers(flight)
+      if (markers && !night && (!mesa || eye>0) && (!f.env.riverBend || f.s> -1280)) edgeMarkers(flight)
       c.restore()
       const shade=gradient(0,h,[[0,'#07112091'],[.25,'#07091400'],[.65,'#050d1800'],[1,'#01051082']])
       c.fillStyle=shade;c.fillRect(0,0,w,h)

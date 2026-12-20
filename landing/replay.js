@@ -18,6 +18,8 @@ const LandingReplay=(()=>{
     // Keep the camera on the open side of the rock face.
     if(f.env.mesa && f.reason && !edge && (f.x< -320 || f.x>530))
       return {az:f.x<0?146:34,el:14}
+    if(f.env.riverBend && f.reason==='Ridge strike')
+      return {az:f.x<Landing.riverPath(f.s).x?146:34,el:13}
     if(f.fracture)return {az:36,el:13}
     if(f.departure && !f.departure.end)return {az:32,el:14}
     if(f.wreckHit)return {az:f.wreckHit.side<0?113:67,el:17}
@@ -51,7 +53,8 @@ const LandingReplay=(()=>{
   function events(f,history) {
     const list=[]
     function add(label,time) { if(time!=null)list.push({label,time}) }
-    add('Idle',history.find(p=>p.idle)?.time)
+    if(f.env.engineOut)add('Slip',history.find(p=>Math.abs(p.yaw-p.track)>5)?.time)
+    else add('Idle',history.find(p=>p.idle)?.time)
     add('Flare',f.flareTime)
     const firstBrush=f.brushLog?.[0]
     if(firstBrush&&(!f.treeHit||firstBrush.time<f.time-.2))add('Branches',firstBrush.time)
@@ -74,11 +77,14 @@ const LandingReplay=(()=>{
     }
     add('Right gear collapse',f.fracture?.time)
     add('Wreck strike',f.wreckHit?.time)
+    if(f.reason==='Ridge strike')add(f.reason,f.time)
+    if(f.env.riverBend && f.reason==='Lake impact')add('River impact',f.time)
     return list.sort((a,b)=>a.time-b.time)
   }
   // A reference glide and curved roundout ending 250 ft past the glide intercept.
   // Reference heights are measured above local pavement at the same distance.
   function reference(s,env=Landing.runway) {
+    if(env.engineOut)return Landing.guide({s,env}).h
     s+=Landing.runway.aim-env.aim
     const m=Math.tan(3*D)
     return s<600 ? (850-s)*m : m*Math.max(0,1100-s)**2/1000
@@ -220,6 +226,175 @@ const LandingReplay=(()=>{
     return {top:rows[0],rows}
   }
 
+  // Survey the two offset approaches once in world coordinates. The river
+  // and the ridges must stay put through a camera orbit or a backward seek.
+  function routeSurvey(f){
+    const rows=[],fields=[],trees=[],river=f.env.riverBend
+    let seed=207
+    const rand=()=>((seed=Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
+    const terrain=(x,s)=>[x,s,Landing.riverTerrain(s,x)]
+    function tree(x,s,h){
+      const y=river?Landing.riverTerrain(s,x):0
+      trees.push({base:[x,s,y],tip:[x,s,y+h],r:h*(river?.18:.37)})
+    }
+    if(river){
+      const span=[62.5,103,145,180,215,255,305,365,440,530,650,820,1050,1400]
+      // A denser survey around an impact keeps the ridge under the wheels
+      // as the wreck slides into the valley.
+      const hit=f.reason==='Ridge strike'
+      if(hit){
+        const edge=Math.abs(f.x-Landing.riverWater(f.s))
+        for(let d=74;d<=edge+110;d+=12)if(span.every(x=>Math.abs(d-x)>6))span.push(d)
+        span.sort((a,b)=>a-b)
+      }
+      const offsets=span.map(x=>-x).reverse().concat(span)
+      for(let s=-5100;s<4400;){
+        const water=Landing.riverWater(s)
+        rows.push(offsets.map(d=>terrain(water+d,s)))
+        s+=hit && Math.abs(s-f.s)<230 ? 10 : s<300?50:140
+      }
+      for(const side of [-1,1])for(let s=-4750;s<3980;s+=38+rand()*68){
+        const d=145+rand()*260
+        for(let i=0;i<4;i++){
+          const z=s+rand()*55,x=Landing.riverPath(z).x+side*(d+rand()*70)
+          if(Math.abs(x-Landing.riverWater(z))>80)tree(x,z,21+rand()*35)
+        }
+      }
+    }else{
+      // Same tilted parcels, shelterbelts and mown verge as the pilot view.
+      const us=[-5200,-3660,-2310,-1280,-540,435,1035,1770,2950,4240,6100]
+      const vs=[-4500,-2180,-1190,-425,327,1180,2030,2900,3850,5010,6450]
+      const map=(u,v)=>[u+.25*v,v-.21*u,0]
+      const colors=['#44372667','#263c3359','#45392352','#38322667']
+      for(let i=1;i<us.length;i++)for(let j=1;j<vs.length;j++){
+        const a=us[i-1],b=us[i],u=vs[j-1],v=vs[j]
+        const pts=[map(a,u),map(b,u),map(b,v),map(a,v)]
+        const furrows=[]
+        if((i+j)%2){
+          for(let t=a+68;t<b;t+=68)furrows.push([map(t,u),map(t,v)])
+        }else{
+          for(let t=u+68;t<v;t+=68)furrows.push([map(a,t),map(b,t)])
+        }
+        fields.push({pts,furrows,color:colors[(i+j*3)%4]})
+        if(rand()<.55)continue
+        for(let t=a;t<b;t+=35+rand()*45){
+          const [x,s]=map(t,u+rand()*20)
+          if(Math.abs(x)>(s<0?245:170))tree(x,s,22+rand()*24)
+        }
+      }
+      for(const side of [-1,1])for(let s=30;s<f.env.length;s+=24+rand()*34){
+        if(side===1 && s>580 && s<1320 || rand()<.34)continue
+        tree(side*(188+rand()*48),s,27+rand()*18)
+      }
+    }
+    return (c,p,scale,local,path)=>{
+      const queue=[]
+      const {a,d,e,f:top}=c.getTransform()
+      const xmin=(-e-2)/a,xmax=(c.canvas.width-e+2)/a
+      const ymin=(-top-2)/d,ymax=(c.canvas.height-top+2)/d
+      function project(v){
+        const t=local(v),[u,w,z]=t
+        t[3]=(z<.1?1:0)|(u<xmin*z?2:0)|(u>xmax*z?4:0)|(w<ymin*z?8:0)|(w>ymax*z?16:0)
+        return t
+      }
+      c.save()
+      c.lineWidth=.8/scale
+      let prev
+      for(const row of rows){
+        if(Math.abs(row[0][1]-p.s)>2900){prev=null;continue}
+        const next=row.map(project)
+        if(prev)for(let j=1;j<next.length;j++){
+          const a=prev[j-1],b=prev[j],d=next[j],e=next[j-1]
+          if(a[3]&b[3]&d[3]&e[3])continue
+          const depth=(a[2]+b[2]+d[2]+e[2])*.25
+          const channel=j===row.length/2
+          const shade=channel?'#1e4761':Math.max(row[j][2],row[j-1][2])<2?'#111d29':
+            row[j][2]>row[j-1][2]?'#1c3042':'#172637'
+          queue.push({depth,pts:[a,b,d,e],shade,channel,from:prev.station,to:row[0][1]})
+        }
+        next.station=row[0][1]
+        prev=next
+      }
+      for(const {pts,furrows,color} of fields){
+        const loop=pts.map(project)
+        if(loop[0][3]&loop[1][3]&loop[2][3]&loop[3][3])continue
+        const depth=(loop[0][2]+loop[1][2]+loop[2][2]+loop[3][2])/4
+        if(depth>72)continue
+        c.globalAlpha=smooth((72-depth)/48)
+        c.fillStyle=color;c.strokeStyle='#c6ae715e'
+        path(loop,true);c.closePath();c.fill();c.stroke()
+        c.strokeStyle='#a3966829'
+        for(const line of furrows){path(line.map(local),false);c.stroke()}
+      }
+      if(!river){
+        c.globalAlpha=1
+        path([[-147,-95,0],[147,-95,0],[147,f.env.length+90,0],[-147,f.env.length+90,0]].map(local),true)
+        c.fillStyle='#16222a';c.fill()
+      }
+      for(const {base,tip,r} of trees){
+        if(Math.abs(base[1]-p.s)>2000)continue
+        const b=local(base),depth=b[2]
+        if(depth<.5 || depth>20 || b[0]<xmin*depth-r || b[0]>xmax*depth+r)continue
+        const t=local(tip)
+        if(t[2]<.3 || t[1]>ymax*t[2] || b[1]<ymin*depth)continue
+        queue.push({depth,b,t,r})
+      }
+      for(const item of queue.sort((a,b)=>b.depth-a.depth)){
+        const {depth,pts,shade,channel}=item
+        if(pts){
+          c.globalAlpha=smooth((28-depth)/14)
+          path(pts,true);c.closePath()
+          c.fillStyle=shade;c.fill()
+          c.strokeStyle=channel?shade:'#597f9c4e';c.stroke()
+          if(channel){
+            c.strokeStyle='#91caddb0'
+            path([pts[0],pts[3]],false);c.stroke()
+            path([pts[1],pts[2]],false);c.stroke()
+            // Paint the glints with their water tile so the next bend
+            // hides them where the ridge comes between it and the eye.
+            c.beginPath()
+            for(let s=Math.ceil(item.from/12)*12;s<item.to;s+=12){
+              const center=Landing.riverWater(s)
+              for(let x=-44;x<54;x+=23){
+                const a=Math.sin(x*7+s),b=Math.sin(s*.31+x)
+                const [u,v,z,clip]=project([center+x+7*a,s+4*b,0])
+                if(clip)continue
+                c.moveTo(u/z,v/z);c.lineTo((u+3+2*a)/z,(v+.15*b)/z)
+              }
+            }
+            c.strokeStyle='#7cbac760';c.stroke()
+          }
+        }else{
+          const {b,t,r}=item
+          const x=b[0]/depth,y=b[1]/depth,u=t[0]/t[2],v=t[1]/t[2]
+          const w=r/depth,h=y-v
+          c.globalAlpha=.66*smooth((20-depth)/9)*smooth((depth-.5)/1.5)
+          c.strokeStyle=river?'#619f9b':'#a6b98a';c.fillStyle=river?'#162b35':'#243234'
+          c.beginPath();c.moveTo(x,y);c.lineTo(u,v+h*.45);c.stroke()
+          c.beginPath()
+          if(river){
+            c.moveTo(u,v)
+            c.lineTo(x+w*.73,v+h*.54);c.lineTo(x+w*.51,v+h*.54)
+            c.lineTo(x+w,y-h*.14);c.lineTo(x-w,y-h*.14)
+            c.lineTo(x-w*.51,v+h*.54);c.lineTo(x-w*.73,v+h*.54)
+          }else{
+            c.moveTo(u-w,v+h*.42)
+            c.lineTo(u-w*.68,v+h*.13);c.lineTo(u-w*.15,v)
+            c.lineTo(u+w*.56,v+h*.08);c.lineTo(u+w,v+h*.34)
+            c.lineTo(u+w*.86,v+h*.57);c.lineTo(u+w*.22,v+h*.74)
+            c.lineTo(u-w*.54,v+h*.67)
+          }
+          c.closePath();c.fill();c.stroke()
+          if(!river){
+            c.beginPath();c.moveTo(x,y);c.lineTo(u,v+h*.32)
+            c.moveTo(u-.53*w,v+h*.43);c.lineTo(u,v+h*.61);c.lineTo(u+.5*w,v+h*.35);c.stroke()
+          }
+        }
+      }
+      c.restore()
+    }
+  }
+
   // Orbit the aircraft in the runway frame. The camera follows translation
   // but does not bank or pitch with the plane.
   function renderer(canvas,f,points,damage=damageModel.assess(f),onCrash,defer=false) {
@@ -231,6 +406,7 @@ const LandingReplay=(()=>{
       gridInk,
       markings:field.markings(f.env.width,f.env.length,f.env),
       ground:pavedGround(f.env),
+      survey:f.env.riverBend || f.env.engineOut ? routeSurvey(f) : null,
       lamps:f.env.cloud?field.pineLights(f.env):null
     }
     const distance=100
@@ -420,6 +596,19 @@ const LandingReplay=(()=>{
       if(!view.manual){
         elevation+=high*(view.rear?4:23)
         if(!view.rear){
+          // The engine-out entry is over three times as high as a normal
+          // final. Keep the distant runway in view above the farm fields.
+          if(f.env.engineOut){
+            const glide=smooth((p.h-40)/130)*(1-focus)
+            elevation-=14*glide
+            if(!reduced)heading+=21*glide
+          }
+          // Keep the next bend in sight, then ease back to the usual
+          // three-quarter view once the valley opens onto short final.
+          if(f.env.riverBend && !damage && !reduced && p.s<0){
+            const ahead=Landing.riverPath(p.s+400).x-Landing.riverPath(p.s).x
+            heading+=smooth(-p.s/1100)*(24+Math.atan2(ahead,400)/D)
+          }
           // Reveal the unsupported lip from the valley during rollout.
           // Stay clear of the flare and avoid whipping around on a fast exit.
           const panel=f.departure?.panel || (f.onPanel && !f.reason)
@@ -454,7 +643,7 @@ const LandingReplay=(()=>{
       const normal=Math.min(w/44,h/(damage?(f.treeHit?27:23):19),w*.92/(xmax-xmin),h*.82/(ymax-ymin))
       // Keep the shot wide through the last frame, even after the wings separate.
       const widen=f.departure?.end?smooth(elapsed/1.03):ease
-      const ravine=f.env.mesa && (f.reason==='Canyon impact'||f.x< -320||f.x>530)
+      const ravine=f.reason==='Ridge strike' || f.env.mesa && (f.reason==='Canyon impact'||f.x< -320||f.x>530)
       const spread=f.departure ? .55 : ravine ? .43 : wide ? .23 : strike ? .07 : .02
       let scale=normal*(1-.38*high)*(1-widen*spread)
       let centerX=(xmin+xmax)/2*(1-ease)+ease*4*ca
@@ -723,7 +912,7 @@ const LandingReplay=(()=>{
   // Reuse the same four wireframe crowns at distance. Nearby branches
   // still project individually for clearance, contact and wreck masking.
   let pineTile
-  function pavement(c,p,env,scale,project,{markings,lamps,ground,gridInk},damaged,hitTree,rockHit,time,reduced,eyeHeight,brushed,wreckLayer) {
+  function pavement(c,p,env,scale,project,{markings,lamps,ground,gridInk,survey},damaged,hitTree,rockHit,time,reduced,eyeHeight,brushed,wreckLayer) {
     const elevation=Landing.surfaceHeight(env,p.s)
     const altitude=clamp(p.h,0,155)
     const gridReach=900+altitude*12
@@ -748,6 +937,7 @@ const LandingReplay=(()=>{
         }
       }
     }
+    if(survey)survey(c,p,scale,local,path)
     // Follow the broken right edge through the runway end. Use every
     // surveyed corner of the break in both the rock mesh and the clip.
     // The cut runs back into the mountain beside the left shoulder.
@@ -1072,6 +1262,13 @@ const LandingReplay=(()=>{
       }
       strip(near,center-half,env.cliff?Landing.endLip[0][1]:far-near,env.width,env.cloud?'#51847742':'#40557435')
       // Keep the far ends beyond the fade when looking down a grid line.
+      if(survey){
+        // Keep the flat survey lines off the water and the sloping rock.
+        c.save()
+        const edge=env.engineOut?147:125
+        path([[-edge,-95,0],[edge,-95,0],[edge,env.length+90,0],[-edge,env.length+90,0]].map(local),true)
+        c.clip()
+      }
       const span=gridReach*1.4, radius=330+6*altitude
       const count=Math.ceil(radius/12)
       c.strokeStyle=gridInk(-p.h,gridReach,'#7391b82b');c.lineWidth=.8/scale
@@ -1083,6 +1280,7 @@ const LandingReplay=(()=>{
         seam(-span,z,span,z)
       }
       c.globalAlpha=1
+      if(survey)c.restore()
       const colors={edge:'#afc8e468',center:'#b4cfed55',oldCenter:'#d5d9d440',threshold:'#a4c2e542',number:'#a4c2e542',zone:'#a4c2e531',aim:'#a4c2e531'}
       for(const {kind,points} of markings){
         if(kind==='oldCenter' && Math.abs(points[0][1]-p.s)>200)continue
@@ -1790,7 +1988,8 @@ const LandingReplay=(()=>{
         hazard && at && m.time===hazard.time?m.label:
         impacted?(preparing?'Preparing impact…':damage.label):
         strike?(time-f.lightningHit.time<.46?'Lightning strike':'Wing damage'):
-        at?m.label:p.stall?'Stall':p.bounces && p.clearance>.05?'Bounce':p.hits?'Rollout':p.idle?'Idle':'Final'
+        at?m.label:p.stall?'Stall':p.bounces && p.clearance>.05?'Bounce':p.hits?'Rollout':
+        f.env.engineOut?(p.idle?'Flare':Math.abs(p.yaw-p.track)>5?'Slip':'Glide'):p.idle?'Idle':'Final'
       const wreck=draw(p,view,time)
       const contact=f.touches.find(k=>Math.abs(time-k.time)<.004)
       const vs=impacted && f.contact?.time===damage.time?-f.contact.sink:contact?-contact.sink:p.vs

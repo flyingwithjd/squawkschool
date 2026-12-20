@@ -29,7 +29,7 @@ await diagramTest(async({p,width,touch,press})=>{
     return [left.y+left.height/2,right.y+right.height/2]
   }
   if(touch)await p.setViewportSize({width,height:width<650?320:390})
-  await p.goto(new URL('intermediate/',base).href)
+  await p.goto(new URL('high-mesa/',base).href)
   await ready.waitFor()
   assert.ok(await pedals.isVisible())
   assert.match(await pedals.getAttribute('aria-keyshortcuts'),/\bS\b/)
@@ -170,7 +170,7 @@ await diagramTest(async({p,width,touch,press})=>{
   await p.keyboard.up('a')
   await press(p.locator('#landing-home'))
   await p.locator('.course-card[data-field=easy]').waitFor()
-  for(const id of ['easy','hard','impossible']){
+  for(const id of ['easy','river','engine','hard','impossible']){
     await press(p.locator('.course-card[data-field='+id+']'))
     await ready.waitFor()
     assert.ok(await pedals.isVisible() && await track.isVisible())
@@ -179,8 +179,12 @@ await diagramTest(async({p,width,touch,press})=>{
     // Wind is named for its source, opposite the direction of drift.
     const direction=id==='easy'?1:-1
     if(id==='easy')await checkWind('2 kt','From left')
+    else if(id==='river')await checkWind('4 kt','From right')
+    else if(id==='engine')await checkWind('Calm','')
     else await checkWind('6 kt','From right')
-    assert.ok(((await center('#ground-track')).x-(await center('#heading')).x)*direction>2)
+    const drift=(await center('#ground-track')).x-(await center('#heading')).x
+    if(id==='engine')assert.ok(Math.abs(drift)<1)
+    else assert.ok(drift*direction>2)
     assert.ok(Math.abs((await center('#ground-track')).x-(await center('#tape')).x)<1)
     await press(p.locator('#guide'))
     const guide=await p.locator('#content').textContent()

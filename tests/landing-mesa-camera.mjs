@@ -6,7 +6,7 @@ import {diagramTest} from './viz-driver.mjs'
 await diagramTest(async ({p})=>{
   await p.goto(new URL('landing/intermediate/',process.env.BASE||'http://127.0.0.1:8765/').href)
   await p.locator('#fly').waitFor()
-  for(const reducedMotion of ['no-preference','reduce'])for(const course of ['easy','medium','hard','impossible']){
+  for(const reducedMotion of ['no-preference','reduce'])for(const course of ['easy','medium','river','engine','hard','impossible']){
     await p.emulateMedia({reducedMotion})
     const [left,center,right,limit,legacy,reset]=await p.evaluate(course=>{
       const canvas=document.createElement('canvas')

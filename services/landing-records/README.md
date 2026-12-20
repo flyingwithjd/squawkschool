@@ -45,15 +45,19 @@ No score deletion or database migration is needed for later resets.
 Keep the simulator able to replay the original behavior by selecting
 the appropriate physics from the recording before the first sample.
 
-The Worker uses only the active generation in `landing_records` for
-rankings, cutoffs, submissions and pruning. It shows the top three and
+The original four courses use `landing_records`, whose database constraint
+only permits those four keys. River Bend (`river`), Harvest Field (`engine`)
+and future courses use `expansion_records`. Each table uses the active
+generation for rankings, cutoffs, submissions and pruning. A single query
+returns all six podiums. The Worker shows the top three and
 retains five flights per course per generation (up to 640 KiB of replay
 data). Improving a flight replaces its ID. Replaced and pruned replay IDs
 return 404. Direct requests by ID can still fetch retained older flights.
 
 | Public replay ID | D1 table | Subtract from public ID |
 | --- | --- | ---: |
-| Above 2,000,000,000 | `landing_records` | 2,000,000,000 |
+| Above 3,000,000,000 on added courses | `expansion_records` | 3,000,000,000 |
+| Above 2,000,000,000 on the original courses | `landing_records` | 2,000,000,000 |
 | 1,000,000,001 to 2,000,000,000 | `pedal_records` | 1,000,000,000 |
 | Up to 1,000,000,000 | `course_records` | 0 |
 
@@ -71,7 +75,7 @@ wrangler dev --local --ip 127.0.0.1 --port 8796 --persist-to "$state"
 
 In the preview copy of `landing/index.html`, set `data-records` on the
 `landing-app` script to `http://127.0.0.1:8796/records`. From the repo root
-run `node tools/stamp-version.mjs --landing` to regenerate the four course
+run `node tools/stamp-version.mjs --landing` to regenerate the six course
 pages, then `python3 -m http.server 8894 --bind 127.0.0.1`. Visit
 `http://127.0.0.1:8894/landing/`. An empty endpoint disables the records UI.
 Local copies ignore the public endpoint.
@@ -102,9 +106,10 @@ wrangler d1 execute landing-records --local --persist-to "$state" --file schema.
 
 ## Operations
 
-For initial installation or first upgrade to generation 3, apply the
+For initial installation or the first six-course deployment, apply the
 additive schema from this directory before deploying the Worker. It
-creates missing tables and leaves existing rows intact. To roll back,
+creates missing tables and leaves existing rows, IDs and generations
+intact. This step is safe to repeat. To roll back,
 restore the previous Worker and site build. Keep all tables.
 
 ```sh
