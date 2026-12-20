@@ -5,7 +5,7 @@
   const G = 32.174, KNOT = 1.68781, RAD = Math.PI / 180
   // Increment for every new flight model. This isolates personal and
   // public scores while older replay links keep their original rules.
-  const recordGeneration=3
+  const recordGeneration=4
   // See CALIBRATION.md for the measured approach and rollout references.
   // The simulated air mass is standard sea level. Integrate the velocity
   // vector in ft/s. Convert to indicated knots for the instruments.
@@ -813,16 +813,22 @@
   }
   // An unpowered approach is steeper than the standard path. This
   // profile is independent of slip direction. The lateral aim stays at x=0.
-  const engineProfile=[
+  const legacyEngineProfile=[
     [-2730,510],[-2600,494.6],[-2400,473.1],[-2200,450.5],[-2000,420.6],
     [-1800,383.1],[-1600,340],[-1400,294.8],[-1200,249.6],[-1000,205.6],
     [-800,163.3],[-600,122.4],[-400,86.5],[-200,57.4],[0,34.3],[200,14.9],
     [400,4.8],[600,1.8],[800,.4],[896,0]]
+  const engineProfile=[
+    [-2730,620],[-2600,604.6],[-2400,581.6],[-2200,551.5],[-2000,511.9],
+    [-1800,464.9],[-1600,414.1],[-1400,362.4],[-1200,312],[-1000,263.1],
+    [-800,215.5],[-600,168.4],[-400,121.6],[-200,75],[-100,54.1],[0,37.4],
+    [100,24.8],[145,19.9],[200,14],[300,6.1],[400,2.8],[600,.8],[748,0]]
   function guide({env,s}){
     if(env.engineOut){
+      const profile=env.legacyApproach?legacyEngineProfile:engineProfile
       let i=1
-      while(i<engineProfile.length-1 && engineProfile[i][0]<s)i++
-      const [s0,h]=engineProfile[i-1], [s1,h1]=engineProfile[i]
+      while(i<profile.length-1 && profile[i][0]<s)i++
+      const [s0,h]=profile[i-1], [s1,h1]=profile[i]
       return {x:0,h:h+(h1-h)*clamp((s-s0)/(s1-s0),0,1),heading:0}
     }
     if(env.riverBend){
@@ -841,8 +847,10 @@
     return smooth((Math.abs(x-riverWater(s))-70)/130)*smooth((-s+300)/1320)*(1-Math.exp(-u/380))*
       (465+65*Math.sin(s*.006+side)+33*Math.cos(s*.014+side))
   }
-  function practice(difficulty='easy',stormSeed) {
+  function practice(difficulty='easy',stormSeed,generation=recordGeneration) {
     const env={...scenario(),...airports[difficulty],difficulty}
+    // Generation 3 links need their original entry height, wind and demo controls.
+    if(generation<4 && (env.engineOut || env.riverBend))env.legacyApproach=true
     if(env.grass){
       if(env.cliff){
         env.wall=rockWall()
@@ -869,11 +877,15 @@
     const station=s
     s+=runway.aim-env.aim
     const side=Math.sign(env.cross)
-    let drift=env.cross*KNOT
+    // The valley shelters the turns. The runway is exposed to the right
+    // crosswind, which stays strong through the flare and rollout.
+    const prevailing=env.riverBend && !env.legacyApproach
+      ? env.cross-3*smooth((station+1580)/1380) : env.cross
+    let drift=prevailing*KNOT
     const a=env.phase, t=time+a, g=env.gust, approach=smooth(-s/640)
     const gust=Math.sin(.91*t+2*a)*.52+Math.sin(1.83*t+a)*.32+Math.sin(3.14*t)*.16
     const x=(s+2100)/110
-    let cross=side*KNOT*(Math.abs(env.cross)+g*(approach*(1.55*Math.sin(.47*x)-.9*Math.sin(.84*x))+.92*gust))
+    let cross=side*KNOT*(Math.abs(prevailing)+g*(approach*(1.55*Math.sin(.47*x)-.9*Math.sin(.84*x))+.92*gust))
     let up=g*(approach*(-2.25*Math.sin(.38*x+a)-.48*Math.sin(.89*x))+
       smooth(h/55)*(.55*Math.sin(1.53*t)+.35*Math.sin(2.34*t+2*a)))
     let roll=g*(.94*Math.cos(1.61*t)+.48*Math.cos(3.72*t)) + .005*cross
@@ -1160,7 +1172,7 @@
       if(start==='final')f.yaw=f.track=Math.asin(-air.cross/(env.trim*Math.cos(FINAL)))/RAD
     }
     if(env.engineOut && start==='final'){
-      f.h=510
+      f.h=guide(f).h
       f.wind=wind(start,s,0,f.h,env,f.x)
       f.gamma=-6.96*RAD
       f.alpha=2.53
@@ -1836,6 +1848,7 @@
         offset:Math.abs(f.x-goal.x)>24+116*far,bank:Math.abs(f.bank)>9+23*far,
         speed:Math.abs(speedError)>6+7*far}
       a.engineOut=f.env.engineOut
+      a.highEntry=f.env.engineOut && !f.env.legacyApproach
       a.route=true
       a.seconds+=dt
       if(Object.values(errors).some(Boolean))a.outside+=dt
@@ -2051,6 +2064,7 @@
       offset:3*offset+6*excess(offset,4),
       bank:2*bankError(end)+20*excess(bank,4),
       heading:24*excess(Math.abs(end.track??end.yaw),3),
+      alignment:a.highEntry?16*excess(Math.abs(end.yaw),2):0,
       speed:32*excess(Math.abs(end.speedError),5),
       descent:40*(excess(-end.vz,a.engineOut?12:9)+excess(end.vz,-2))
     }
@@ -2078,6 +2092,8 @@
       const seconds=a[cause].toFixed(1)
       const duration=seconds+(seconds==='1.0'?' second':' seconds')
       if(a.route){
+        if(a.highEntry && cause==='high')return result('Room with a view',
+          'You spent '+duration+' high on the glide. Start a deep slip right away and hold it until about 75 ft.')
         const routes={
           high:['Room with a view','You spent '+duration+' high on the approach. Start losing height earlier and keep an eye on speed.'],
           low:['A little too scenic','You were low for '+duration+'. Watch the height needle and save enough energy for the flare.'],
@@ -2101,6 +2117,7 @@
       case 'offset':return result('A detour on final',
         'At idle you were '+Math.round(offset)+' ft '+(end.x>0?'right':'left')+' of center. Catch that sideways drift a little sooner.')
       case 'bank':return result('One wing’s in a hurry','You still had '+bank.toFixed(1)+'° of bank at idle. Start lining up sooner so you only need a small wind correction.')
+      case 'alignment':return result('Still looking sideways','The nose was '+Math.abs(end.yaw).toFixed(1)+'° off heading at the flare. Ease the pedal and bank out together around 75 ft.')
       case 'heading':return end.track!=null?
         result('Taking the diagonal','Your path was '+Math.abs(end.track).toFixed(1)+'° off the runway at idle. Bank a little against the drift and use rudder to line up the nose in the flare.'):
         result('Eyes front, nose too','The nose pointed '+Math.abs(end.yaw).toFixed(1)+'° off runway heading at idle. Finish lining up a little sooner.')
@@ -2143,11 +2160,13 @@
         'Short of the runway':'The wheels jumped the gun. They touched down before the threshold. Stay closer to the starting pitch to avoid steepening the descent.',
         'Nose gear collapse':'The nosewheel volunteered for the whole job. It hit first. Check your pitch and sink rate at contact.',
         'Excessive impact':'That’ll wake the passengers. Your descent was too steep at contact. Ease into the flare without climbing away from the runway.',
-        'Overrun':f.env.engineOut?'Glider of the year. Try a longer slip early on so you reach the runway with room to stop.':(f.departure?.end?'We used every inch. And then some air.':'The runway stopped before we did.')+' Touch down earlier and watch your speed in the flare.',
+        'Overrun':f.env.engineOut?'Glider of the year. Start a deep slip right away and hold it longer to leave room to stop.':(f.departure?.end?'We used every inch. And then some air.':'The runway stopped before we did.')+' Touch down earlier and watch your speed in the flare.',
         'Off the runway':'The wheels picked their own landing spot. Catch the drift sooner and hold your wind correction through touchdown.',
         'Left the runway':f.slipModel?'We’ve gone off-roading. Align the nose before touchdown and steer with small pedal corrections as the nosewheel settles.':'We’ve gone off-roading. Check the replay for your touchdown spot and alignment before you ran out of room.',
         'Beyond the runway':'Lovely low pass. You floated right past the runway. Try a little less pull in the flare.',
-        'Approach discontinued':'We’ve gone sightseeing. The runway’s out of reach. Try smaller corrections to keep the strip in view.'
+        'Approach discontinued':f.env.engineOut && f.s>f.env.length
+          ? 'Great flyby! Next time start a deep slip right away and hold it until about 75 ft.'
+          : 'We’ve gone sightseeing. The runway’s out of reach. Try smaller corrections to keep the strip in view.'
       }
       return {letter:'F',title:f.env.riverBend && failure==='Lake impact'?'River impact':failure,text:feedback[failure]}
     }
@@ -2320,13 +2339,20 @@
     // Show a left-wing-low forward slip. With no crosswind, mirroring
     // both control axes gives the same glide and straight ground track.
     const q=(f.speed/f.env.trim)**2,slip=Math.sin((f.yaw-f.track)*RAD)
-    const rudder=.87*smooth((f.time-1.5)/2)*(1-smooth((f.time-18)/3))+
-      clamp(f.wind.cross/(15*RAD*Math.max(f.speed,80)),-.25,.25)*smooth((65-f.h)/53)
+    const legacy=f.env.legacyApproach
+    const rudder=legacy
+      ? .87*smooth((f.time-1.5)/2)*(1-smooth((f.time-18)/3))
+      : smooth((f.time-.4)/1.8)*smooth((f.h-30)/45)
     const side=clamp(-.27*f.x,-29,29)-groundVelocity(f).x
     const accel=clamp(.85*side,-6,6)
-    const bank=clamp(Math.atan(accel/G-.62*q*slip)/RAD,-19,19)
+    // Lead the roll-out as the pedals return. Yaw responds after the
+    // rudder, so waiting for the nose to align would leave a low wing.
+    const target=Math.sin(rudder*pedalSlip(f)*RAD)
+    const lead=legacy?slip:slip+1.8*(target-slip)*smooth((130-f.h)/30)
+    const bank=clamp(Math.atan(accel/G-.62*q*lead)/RAD,-19,19)
     const turn=clamp((2.6*(bank-f.bank)+.22*f.bank-f.wind.roll-slipRoll(f))/32,-1,1)
-    let pull=0
+    // Ease back just before unwinding the slip to check the descent.
+    let pull=legacy?0:.19*smooth((100-f.h)/25)*smooth((f.h-20)/18)
     if(f.h<=20){
       // Round out toward a sink rate that tapers with height. Estimate
       // the lift needed at this speed and lead the elevator response.
@@ -2342,26 +2368,27 @@
 
   function demo(f) {
     if(f.env.engineOut && f.start==='final')return engineDemo(f)
+    const exposedRunway=f.env.riverBend && !f.env.legacyApproach && f.start==='final'
     const track = groundVelocity(f)
     if(f.contact){
       // Hold the nose clear a little longer over Pine Hollow's ruts.
       const hold=f.env.cloud?.27:.25
       const stick={pull:hold*clamp(1-f.rollTime/8,0,1),turn:-f.wind.cross*.018}
-      if(f.pedalModel && f.env.grass){
+      if(f.pedalModel && (f.env.grass || exposedRunway)){
         // Ease off the crosswind correction as the mains take the load.
-        // Steer through the narrow gap before lowering the nosewheel.
+        // Steer back toward center as the nosewheel comes down.
         stick.turn=-f.wind.cross*.01
         const pedal=clamp(decrab(f,f.speed+f.wind.head)/pedalSlip(f),-1,1)
         stick.rudder=clamp(f.wheels.nose.touched
-          ? -.25*f.yaw-.06*f.x+.01*f.wind.cross
-          : .75*pedal-.02*f.x-.04*f.sideSpeed,-1,1)
+          ? -.25*f.yaw-.06*f.x+(exposedRunway?-.12:.01*f.wind.cross)
+          : (exposedRunway?.55:.75)*pedal-.02*f.x-.04*f.sideSpeed,-1,1)
       }else if(f.slipModel){
         stick.turn=-f.wind.cross*.01
         stick.rudder=f.wheels.nose.touched?clamp(-.25*f.yaw-.06*f.x+.07,-1,1):clamp(decrab(f,f.speed+f.wind.head)/pedalSlip(f),-1,1)
       }else if(manualPedals(f))stick.rudder=f.wheels.nose.touched?0:clamp(decrab(f,f.speed+f.wind.head)/pedalSlip(f),-1,1)
       return stick
     }
-    const windBank=(f.slipModel?-.26:-.1)*f.wind.cross*smooth((42-f.h)/37)
+    const windBank=(exposedRunway?-.35:f.slipModel?-.26:-.1)*f.wind.cross*smooth((42-f.h)/37)
     // Lead the final crosswind so both mains track through the gap.
     const lead=f.env.cliff?1.1*smooth((f.s+575)/510):0
     let bank = clamp(windBank-.25*(f.x-lead) - 1.7*track.x,-12,12)
@@ -2370,6 +2397,8 @@
       const feed=Math.atan(ahead.curvature*track.s*track.s/G)/RAD
       bank=clamp(feed-.23*(f.x-route.x)-1.35*(track.x-route.slope*track.s),-29,29)
     }
+    // Ease the bank just before the right main meets the pavement.
+    if(exposedRunway && f.h<1.5)bank=Math.min(1.8,bank)
     // Hold a little right aileron into the valley wind as the demo
     // crosses the last stand of pines.
     const correction=f.env.cliff && f.start==='final'?.006*clamp((f.s+1150)/350,0,1):0
@@ -2385,7 +2414,8 @@
       // The two short strips need a different roundout with slip drag.
       // Preserve the original schedules when replaying prior demos.
       const manualFlare=f.pedalModel && f.env.grass && f.start==='final'
-      if(manualFlare)pull=clamp(f.env.cliff?.163+.052*elapsed:.19+.056*elapsed,0,.75)
+      if(exposedRunway)pull=clamp(.127+.078*elapsed,0,.75)
+      else if(manualFlare)pull=clamp(f.env.cliff?.163+.052*elapsed:.19+.056*elapsed,0,.75)
       else pull=clamp(f.slipModel && f.env.mesa?.144+.055*elapsed:flare+(f.env.riverBend?.058:.052)*elapsed,0,.75)
     }
     const stick={turn,pull}

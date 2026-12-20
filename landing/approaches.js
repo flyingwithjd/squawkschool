@@ -6,8 +6,7 @@ window.LandingApproaches=(()=>{
   const unit=t=>clamp(t,0,1)
   const tau=2*Math.PI
   const outerPier=-1500,innerPier=-700
-  function create({c,shape,circle,gradient,glow,project,projectedPolygon,poly,rect,lamp,random,white,green,blue}){
-    const pavement=LandingPavement.create()
+  function create({pavement,c,shape,circle,gradient,glow,project,projectedPolygon,poly,rect,lamp,random,white,green,blue}){
     let f,env,mesa,R,L,eye,reach,focal,width,time,heading,seed
     let horizon,viewKey,buildings,shrubs,strokes,soil,basinShrubs,ledgeShrubs
     const present=(x,s,margin=0)=>{

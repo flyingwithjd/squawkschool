@@ -1,4 +1,4 @@
-// Valley and High Mesa share the runway dimensions and paint polygons used in
+// Paved fields share the runway dimensions and paint polygons used in
 // replay. The paving seams, repairs and rubber are fixed in runway coordinates.
 window.LandingPavement = (()=>{
   'use strict'
@@ -10,8 +10,10 @@ window.LandingPavement = (()=>{
   function random(seed){
     return (lo=0,hi=1)=>lo+(hi-lo)*((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
   }
-  function layout({width,length,mesa}){
-    const pick=random(mesa?141:239), r=width/2
+  function layout(env){
+    const {width,length,mesa,riverBend}=env
+    const exit=Airfield.turnoff(env)
+    const pick=random(exit?length:mesa?141:239), r=width/2
     const shoulders=[],turns=[],marks=[]
     // Leave the gravel open at the connecting taxiways.
     function shoulder(side,start,end) {
@@ -61,6 +63,49 @@ window.LandingPavement = (()=>{
         if(pick()<.13)add('#302b3299',[[x,z],[x+1.2,z-4],[x-.5,z-9],[x+1.5,z-4],[x+.25,z]])
       }
       add(mesa?'#33292ea8':'#141b2d6b',seam.concat(seam.slice().reverse().map(([x,z])=>[x,z+pick(.11,.49)])))
+    }
+    if(exit){
+      // A narrow gravel edge follows the mown verge. The two bands
+      // overlap, so the surface frays into the grass instead of ending in
+      // a tan rectangle. Stop both bands where the apron meets the strip.
+      for(const side of [-1,1]){
+        for(const [start,end] of side<0?[[0,length]]:[[0,exit.start],[exit.end,length]]){
+          const x=side*r
+          for(const span of [9,4]){
+            const edge=[[x,start]]
+            for(let z=start;z<end;z+=pick(5,18)){
+              const w=span*(.7+.19*Math.cos(z*.055+side)+pick(-.11,.26))
+              edge.push([x+side*w,z])
+            }
+            edge.push([x+side*span*.55,end],[x,end])
+            add(riverBend?(span===9?'#a5987645':'#988d79a6'):(span===9?'#d7ae6966':'#a58b69b0'),edge)
+          }
+        }
+      }
+      // Light aircraft leave short, separate scuffs. Each pair shares a
+      // track and direction, with a softer trace after the initial contact.
+      for(let i=0;i<19;i++){
+        const track=pick(3.5,5.4), center=pick(-4,4), drift=pick(-.85,.85)
+        const station=env.aim+(pick()+pick()-.64)*340
+        const len=pick(23,105)
+        for(const sign of [-1,1]){
+          const x=center+track*sign, s=station+pick(-14,14)
+          const w=pick(.14,.31), point=(t,d)=>[x+drift*t+d*w,s+len*t]
+          add('#1c1c241a',[point(0,0),point(.08,1),point(.44,.7),point(1,0),
+            point(.38,-.53),point(.06,-1)])
+          if(pick()<.7)add('#1918211d',[point(.01,0),point(.055,.73),point(.28,-.13),point(.085,-.57)])
+        }
+      }
+      // Bend the taxi line out to the single apron. It stops clear of the
+      // center stripe, just as on the longer paved runways.
+      for(const sign of [-1,1]){
+        const arc=radius=>Array.from({length:17},(_,i)=>{
+          const a=i*Math.PI/32
+          return [r-radius*Math.sin(a),exit.s+sign*(r-5-radius*Math.cos(a))]
+        })
+        turns.push(arc(r-4.6).concat(arc(r-5.4).reverse()))
+      }
+      return {turns,marks,exit,shoulders}
     }
     // Pairs of main tires leave a dark first contact and a longer, soft
     // trailing streak. Vary the track and drift together for each landing.
@@ -206,16 +251,20 @@ window.LandingPavement = (()=>{
     return function draw(c,f,project,poly,paintLayout,camera){
       const {width,length,mesa}=f.env, r=width/2
       if(field!==f.env){field=f.env;details=layout(field)}
+      const {exit}=details, river=f.env.riverBend
       for(const pts of details.shoulders)poly(pts,mesa?'#786354':'#373d4b')
       const light=c.createLinearGradient(0,0,0,camera.focal*.24)
-      light.addColorStop(0,mesa?'#a39381':'#806f74')
-      light.addColorStop(.37,mesa?'#84796e':'#535463')
-      light.addColorStop(1,mesa?'#726763':'#414654')
+      const hues=river?['#8a9091','#545e66','#444c55']:exit?['#a19683','#746d65','#585455']:
+        mesa?['#a39381','#84796e','#726763']:['#806f74','#535463','#414654']
+      light.addColorStop(0,hues[0])
+      light.addColorStop(.37,hues[1])
+      light.addColorStop(1,hues[2])
       poly([[-r,0],[r,0],[r,length],[-r,length]],light)
-      for(const pts of details.turns)poly(pts,mesa?'#dfaa50':'#edae4f')
+      for(const pts of details.turns)poly(pts,exit?'#e3b759b5':mesa?'#dfaa50':'#edae4f')
       for(const {kind,points} of paintLayout){
         const fresh=kind==='threshold'||kind==='number'
-        poly(points,mesa?(fresh?'#f1dfc4':'#e4d4c0'):(fresh?'#ffefd9':'#e8ded6'))
+        if(exit)poly(points,kind==='edge'?'#ebe6c999':fresh?'#fff8ddcf':'#faf0d6be')
+        else poly(points,mesa?(fresh?'#f1dfc4':'#e4d4c0'):(fresh?'#ffefd9':'#e8ded6'))
       }
       const alpha=c.globalAlpha
       for(const {color,points,start,end} of details.marks){

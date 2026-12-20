@@ -230,6 +230,7 @@ const LandingReplay=(()=>{
   // and the ridges must stay put through a camera orbit or a backward seek.
   function routeSurvey(f){
     const rows=[],fields=[],trees=[],river=f.env.riverBend
+    const {apron,line}=field.turnoff(f.env)
     let seed=207
     const rand=()=>((seed=Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
     const terrain=(x,s)=>[x,s,Landing.riverTerrain(s,x)]
@@ -331,6 +332,12 @@ const LandingReplay=(()=>{
         path([[-147,-95,0],[147,-95,0],[147,f.env.length+90,0],[-147,f.env.length+90,0]].map(local),true)
         c.fillStyle='#16222a';c.fill()
       }
+      // The same opening in the right edge stripe leads to the hangars.
+      c.globalAlpha=1
+      path(apron.map(local),true)
+      c.fillStyle='#52678269';c.fill()
+      path(line.map(local),false)
+      c.strokeStyle='#edb66e9c';c.stroke()
       for(const {base,tip,r} of trees){
         if(Math.abs(base[1]-p.s)>2000)continue
         const b=local(base),depth=b[2]

@@ -66,6 +66,9 @@ const LandingWeather = (() => {
   function gust(f){
     if(f.start==='flare')return 0
     const speed=Math.abs(f.wind.cross)/KNOT
+    // Subtract the changing baseline in wind(). Only the gust component
+    // should pulse the meter as the plane leaves the sheltered turns.
+    if(f.env.riverBend)return ease(f.wind.burst/2.5)
     if(f.env.mesa)return ease((speed-4.6)/3.2)*(.45+.55*unit(f.wind.burst/3))
     if(!f.env.grass)return 0
     return ease((speed-5.8)/4.6)*(.34+.66*unit(f.wind.burst/7))

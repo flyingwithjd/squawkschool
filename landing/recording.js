@@ -177,7 +177,7 @@ export async function decode(bytes){
 
 export function reconstruct(recording,sim,replay){
   const {course,kind,seed,strike,steps,demoSteps,s,x,reason,changes}=recording
-  const f=sim.initial('final',sim.practice(course,seed),recording.slipModel,!!recording.mesaV2,!!recording.pedalModel)
+  const f=sim.initial('final',sim.practice(course,seed,recording.recordGeneration),recording.slipModel,!!recording.mesaV2,!!recording.pedalModel)
   // Select the original handling and grading before the first sample.
   // Older simulators cannot reproduce a flight with the new rollout.
   if(recording.rolloutV2){

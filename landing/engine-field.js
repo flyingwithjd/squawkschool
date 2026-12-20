@@ -165,13 +165,10 @@ function drawEngineField({f,c,poly,project,shape,gradient,glow,focal,eye,width,h
         for(let j=0;j<10;j++)rect(side*(55+j*8)-4,s,8,146,j%2?'#d1b85d42':'#83773725')
         for(let j=0;j<30;j++)rect(side*r(54,142),s+r(0,115),r(1,4),r(3,34),pick(['#70613942','#edcc723b']))
         for(let j=0;j<2;j++)rect(side*(121+j*5),s,2,146,'#d8bf7890')
-        if(s<length)rect(side*47-6,Math.max(s,0),12,Math.min(length,s+146)-Math.max(s,0),'#bea26c')
       }
     }
     const apron=group(174,960,380)
     apron('#b49462',[104,723,0],[329,739,0],[320,1180,0],[95,1180,0])
-    apron('#958572',[45,851,0],[90,894,0],[125,854,0],[276,860,0],[276,1048,0],[115,1048,0],[85,948,0],[45,981,0])
-    apron('#e8c56a',[48,910,0],[206,910,0],[206,912,0],[48,912,0])
     function barn(x,s,w,d,h,red=true){
       const faces=[],a=(col,...points)=>faces.push([points,col])
       const l=x-w/2,b=x+w/2,z=s+d,k=h+w*.18

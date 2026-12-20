@@ -50,10 +50,13 @@ async function flight(course,kind,hz=0,{strike=false,pedalModel=true,manualRudde
   if(rolloutV2 && kind==='demo'){
     await assert.rejects(encode({...f,recordGeneration:0},tape,kind),/incomplete/)
     assert.throws(()=>reconstruct({...data,recordGeneration:L.recordGeneration+1},L),/version/)
-    const prior={...data,recordGeneration:L.recordGeneration-1}
-    const archived=reconstruct(prior,L).f
-    assert.equal(archived.recordGeneration,prior.recordGeneration)
-    assert.deepEqual(await decode(await encode(archived,tape,kind)),prior)
+    // The four original approaches are identical across generations 3 and 4.
+    if(!f.env.engineOut && !f.env.riverBend){
+      const prior={...data,recordGeneration:L.recordGeneration-1}
+      const archived=reconstruct(prior,L).f
+      assert.equal(archived.recordGeneration,prior.recordGeneration)
+      assert.deepEqual(await decode(await encode(archived,tape,kind)),prior)
+    }
     const older={...L,initial(...args){
       const old=L.initial(...args)
       delete old.rolloutV2
@@ -97,6 +100,20 @@ for(const link of ['U1EBAQAEAIQYAOpsoCWwotmiAovnfwc','U1EBAAAGAIQYAOpsoCWwotmiAr
   'U1EBAQBeAIQYAOpsoCWwotmiAvWpIRc',
   'U1EBAQAIAIQYAOpsoCWwotmiAmfhbfw','U1EBAQAHAIQYAOpsoCWwotmiAhiwzmE']){
   await assert.rejects(decode(fromToken(link)),/incomplete/)
+}
+
+// Captured at Harvest Field's original 510 ft start and in River Bend's
+// original 5 kt wind. Demos are re-flown, so both schedules must survive.
+for(const [link,approach,landing] of [
+  ['U1EBBAE-AwCxK7ErmvcBAMW78ogIcKqUPg',998,994],
+  ['U1EBBQE-AwDpMOkw2t0BE8W78ogIkF1gGQ',993,990]
+]){
+  const data=await decode(fromToken(link))
+  assert.equal(data.recordGeneration,3)
+  const {f}=reconstruct(data,L)
+  const report=L.report(f)
+  assert.deepEqual([report.approach.points,report.landing.points],[approach,landing])
+  assert.equal(token(await encode(f,{...data,changes:[]},data.kind)),link)
 }
 
 // These flights have manual pedals but predate the new rollout and grades.

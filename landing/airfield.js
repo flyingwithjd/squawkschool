@@ -562,7 +562,22 @@ const Airfield = (() => {
     return 2 * Math.max(0, Math.min(8, Math.floor((width / 2 - 4) / 11.5)))
   }
 
-  function markings(width, length, {grass,cliff,aim=850,centerlineX=0}={}) {
+  // The two small fields have just one taxiway to the hangars. Keep the
+  // opening, paint and light gap in the same place in both cameras.
+  function turnoff({engineOut,riverBend,width}){
+    if(!engineOut && !riverBend)return null
+    const x=width/2, s=riverBend?1070:916
+    const a=riverBend?118:125, b=riverBend?342:277
+    const first=riverBend?965:856, last=riverBend?1415:1048
+    const edge=sign=>[[x,64],[x+3,46],[x+10,32],[x+24,23],[x+36,20],
+      [a-21,20],[a-8,25],[a-2,36],[a,50]].map(([u,d])=>[u,s+sign*d,0])
+    return {s,start:s-64,end:s+64,
+      apron:[...edge(-1),[a,first,0],[b,first,0],[b,last,0],[a,last,0],...edge(1).reverse()],
+      line:[[x,s,0],[a+41,s,0]]}
+  }
+  function markings(width, length, options={}) {
+    const {grass,cliff,aim=850,centerlineX=0}=options
+    const exit=turnoff({...options,width})
     const marks = []
     const half = width / 2, edge = width >= 100 ? 3 : 1.5
     const scale = Math.min(width / 150, 1)
@@ -599,7 +614,10 @@ const Airfield = (() => {
     const perSide = thresholdCount(width) / 2
     for (const sign of [-1,1]) {
       const offset = (inner, w) => sign > 0 ? inner : -inner - w
-      bar('edge', offset(half-edge,edge), 20, edge, length-40)
+      if(exit && sign>0){
+        bar('edge',half-edge,20,edge,exit.start-20)
+        bar('edge',half-edge,exit.end,edge,length-20-exit.end)
+      }else bar('edge',offset(half-edge,edge),20,edge,length-40)
       function pair(kind, inner, s, w, l) {
         const x = offset(inner,w)
         bar(kind, x, s, w, l)
@@ -991,6 +1009,6 @@ const Airfield = (() => {
     c.globalAlpha=alpha
   }
 
-  return {thresholdCount,markings,papi,signal,shelfLights,power,deckEdge,endSlab,brokenConcrete,wreckSmoke,windsock,pavedAirport,pineCamp,pineLights,pineCreek,tumbleweeds,drawTumbleweed}
+  return {thresholdCount,turnoff,markings,papi,signal,shelfLights,power,deckEdge,endSlab,brokenConcrete,wreckSmoke,windsock,pavedAirport,pineCamp,pineLights,pineCreek,tumbleweeds,drawTumbleweed}
 })()
 if (typeof module!=='undefined') module.exports = Airfield

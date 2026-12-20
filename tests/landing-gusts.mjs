@@ -56,3 +56,10 @@ for(const [course,peak,lull,second] of [['hard',14.3,16.3,20],['impossible',18.5
   const next=advanceTo(second)
   assert.ok(first>next && next>.25 && quiet<.1,'two distinct gusts with a lull between')
 }
+
+// A stronger steady river wind changes the speed readout, not the gust bar.
+const river=L.initial('final',L.practice('river'),true)
+river.wind={...river.wind,cross:-8*L.KNOT,burst:0}
+assert.equal(weather.gust(river),0)
+river.wind.burst=1.5
+assert.ok(weather.gust(river)>.5 && weather.gust(river)<1)
