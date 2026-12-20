@@ -1,4 +1,4 @@
-// Compare a manual High Mesa recording with the assisted replay layout.
+// Check the original High Mesa trial, a pre-pedal recording and the current courses.
 import assert from 'node:assert/strict'
 import {diagramTest} from './viz-driver.mjs'
 import L from '../landing/flight.js'
@@ -16,6 +16,24 @@ while(!f.ended && f.time<60){
 assert.equal(f.reason,'Canyon impact')
 const flight=token(await encode(f,tape,'manual'))
 const legacy='U1EBAQAAAKULAM1rmg6N97aaBAD1UQC_gr0D'
+
+// Record opposite corrections on every course. Scrub back from Landing
+// to Approach and check that the viewer shows exactly the recorded pedals.
+const current=[]
+for(const course of Object.keys(L.airports)){
+  const run=L.initial('final',L.practice(course,479),true),inputs=L.inputTape()
+  let controls
+  while(!run.ended && run.time<60){
+    if(inputs.steps%4===0){
+      controls=L.demo(run)
+      if(run.time<2)controls.rudder=run.time<.75?-.25:.25
+    }
+    inputs.step(run,controls)
+  }
+  const route=new URL('../'+run.env.label.toLowerCase()+'/',hub)
+  route.hash='replay='+token(await encode(run,inputs,'manual'))
+  current.push(route.href)
+}
 
 await diagramTest(async({p})=>{
   await p.goto(hub.href+'#replay='+flight)
@@ -41,4 +59,13 @@ await diagramTest(async({p})=>{
   await p.goto(hub.href+'?legacy#replay='+legacy)
   await p.locator('.replayYoke').waitFor()
   assert.equal(await control.count(),0)
+  for(const url of current){
+    await p.goto(url)
+    await control.waitFor()
+    await p.locator('[data-clip=approach]').click()
+    for(const [time,value] of [[.5,-.25],[1.5,.25]]){
+      await slider.evaluate((el,t)=>{el.value=t;el.dispatchEvent(new Event('input'))},time)
+      assert.ok(Math.abs(await cx()-23*value)<.001)
+    }
+  }
 },{widths:'320,390,1366'})

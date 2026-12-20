@@ -1,9 +1,22 @@
-// Use a disposable, empty database. This test publishes scripted flights.
+// Use a disposable DB with empty pedal standings. This test publishes scripted flights.
 // RECORDS_URL=http://127.0.0.1:8797/records node tests/landing-records.mjs
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
+import {writeSync} from 'node:fs'
 import L from '../landing/flight.js'
 import {encode,decode,maxBytes} from '../landing/recording.js'
+
+const courses=Object.keys(L.airports)
+// Generate an optional local fixture from the last public physics model.
+// No network calls or writes in fixture mode. See the service README.
+if(process.argv.includes('--legacy-fixtures')){
+  for(const [i,course] of courses.entries()){
+    const {record,bytes}=await legacyFlight(course)
+    writeSync(1,`INSERT INTO course_records(id,course,approach,landing,pilot,pilot_key,fingerprint,replay)
+      VALUES(${i+1},'${course}',${record.approach},${record.landing},'Legacy',zeroblob(32),zeroblob(32),X'${Buffer.from(bytes).toString('hex')}');\n`)
+  }
+  process.exit(0)
+}
 
 const url=new URL(process.env.RECORDS_URL||'about:blank')
 assert.ok(url.protocol==='http:' && ['127.0.0.1','[::1]'].includes(url.hostname) &&
@@ -33,13 +46,18 @@ const cors=await fetch(url+'/easy',{method:'OPTIONS',headers:{Origin:localhost,
 assert.ok(cors.ok)
 assert.match(cors.headers.get('access-control-allow-headers'),/x-pilot-id/i)
 
+function legacyFlight(course){
+  return flight(course,'Legacy',{manualRudder:course==='medium',pedalModel:false})
+}
+
 // Feed scripted yoke commands through the same quantization as a manual
 // flight. Never send grades in the request.
 async function flight(course,pilot,{bias=0,approachBias=bias,interval=4,kind='manual',
-  manualRudder=course==='medium',slipModel=manualRudder,mesaV2=slipModel,pedals,crash=false,badEnd=false,device=randomUUID()}={}){
-  const f=L.initial('final',L.practice(course,479),slipModel,mesaV2),tape=L.inputTape()
+  manualRudder=true,slipModel=manualRudder,mesaV2=slipModel,pedalModel=true,
+  pedals,crash=false,badEnd=false,device=randomUUID()}={}){
+  const f=L.initial('final',L.practice(course,479),slipModel,mesaV2,pedalModel),tape=L.inputTape()
   if(manualRudder && !slipModel)f.manualRudder=true
-  let controls={pull:0,turn:0}
+  let controls={pull:crash?-.5:0,turn:0}
   while(!f.ended && tape.steps<120*60){
     if(!crash && tape.steps%interval===0)controls=L.demo({...f,x:f.x+(f.h>70?approachBias:bias)})
     // Include a pedal-only tap between yoke updates. The verifier must
@@ -65,7 +83,7 @@ async function submit(run,rank){
     assert.ok(typeof row.error==='string' && row.error.length)
     return
   }
-  assert.ok(Number.isSafeInteger(row.id) && row.id>0)
+  assert.ok(Number.isSafeInteger(row.id) && row.id>1_000_000_000)
   assert.deepEqual(row,{...run.record,id:row.id,rank})
   run.id=row.id
 }
@@ -83,7 +101,7 @@ async function checkBoard(course,expected){
   assert.equal(rows.length,expected.length)
   assert.equal(new Set(rows.map(r=>r.id)).size,expected.length)
   for(const [i,row] of rows.entries()){
-    assert.ok(Number.isSafeInteger(row.id) && row.id>0)
+    assert.ok(Number.isSafeInteger(row.id) && row.id>1_000_000_000)
     const run=expected[i]
     assert.deepEqual(row,{...run.record,id:run.id??row.id,rank:i+1})
     await checkReplay(course+'/'+row.id,run)
@@ -96,11 +114,17 @@ const demo=await flight('easy','DEMO',{kind:'demo'})
 const aided=await flight('easy','AID',{kind:'assisted'})
 const failed=await flight('easy','FAIL',{crash:true})
 const forged=await flight('easy','END',{badEnd:true})
-for(const [manualRudder,slipModel] of [[false,false],[true,false],[true,true]]){
-  const legacyMesa=await flight('medium','Legacy',{manualRudder,slipModel,mesaV2:false})
-  const stale=await request('medium',legacyMesa)
+for(const [i,course] of courses.entries()){
+  const legacy=await legacyFlight(course)
+  const stale=await request(course,legacy)
   assert.equal(stale.status,409)
   assert.match((await stale.json()).error,/manual rudder.*refresh/i)
+  assert.equal((await request(course)).status,404)
+  if(process.env.RECORDS_LEGACY)await checkReplay(course+'/'+(i+1),legacy)
+}
+for(const [manualRudder,slipModel] of [[false,false],[true,false],[true,true]]){
+  const legacy=await flight('medium','Legacy',{manualRudder,slipModel,mesaV2:false,pedalModel:false})
+  assert.equal((await request('medium',legacy)).status,409)
 }
 for(const kind of ['demo','assisted']){
   const run=await flight('medium','Test',{kind})
@@ -147,7 +171,7 @@ await checkReplay('easy/'+slow.id,slow)
 assert.equal((await request('medium/'+leader.id)).status,404)
 await submit(slow,0)
 await submit(await flight('easy','Fourth',{bias:9}),0)
-const cutoffTie=await flight('easy','Sam',{bias:8,interval:2})
+const cutoffTie=await flight('easy','Sam',{bias:8,interval:6})
 assert.equal(sum(cutoff),sum(cutoffTie))
 assert.notDeepEqual(cutoff.bytes,cutoffTie.bytes)
 await submit(cutoffTie,0)
@@ -168,8 +192,8 @@ assert.equal((await request('easy/'+slow.id)).status,404)
 const mesa=await flight('medium','M1',{approachBias:55,pedals:'tap'})
 const betterMesa=await flight('medium',"D'Arcy",{pedals:'centered'})
 const centered=await decode(betterMesa.bytes)
-assert.ok(centered.manualRudder && centered.slipModel && centered.mesaV2 && centered.changes.every(move=>!move.rudder))
-const pine=await flight('hard','P1'),betterPine=await flight('hard','𐐀'.repeat(24),{bias:1})
+assert.ok(centered.manualRudder && centered.slipModel && centered.mesaV2 && centered.pedalModel && centered.changes.every(move=>!move.rudder))
+const pine=await flight('hard','P1'),betterPine=await flight('hard','𐐀'.repeat(24),{bias:1,interval:2})
 assert.ok(mesa.record.landing>betterMesa.record.landing && pine.record.approach>betterPine.record.approach)
 assert.ok(sum(betterMesa)>sum(mesa) && sum(betterPine)>sum(pine))
 for(const run of [mesa,betterMesa,pine,betterPine])await submit(run,1)
@@ -177,8 +201,8 @@ await checkBoard('medium',[betterMesa,mesa])
 await checkBoard('hard',[betterPine,pine])
 
 // Earlier submissions win ties even with different splits between phases.
-const notch=await flight('impossible','N1'),lower=await flight('impossible','N2',{bias:1})
-const tie=await flight('impossible','N3',{interval:2})
+const notch=await flight('impossible','N1',{bias:.02,interval:2}),lower=await flight('impossible','N2',{bias:1})
+const tie=await flight('impossible','N3',{bias:.4,interval:2})
 assert.equal(sum(notch),sum(tie))
 assert.notEqual(notch.record.approach,tie.record.approach)
 await submit(lower,1)
@@ -188,7 +212,6 @@ await submit(tie,2)
 await checkBoard('impossible',[notch,tie,lower])
 
 // Fill all remaining podiums and check every medal's replay.
-const courses=Object.keys(L.airports)
 for(const course of courses){
   if(course==='easy' || course==='impossible')continue
   const board=course==='medium'?[betterMesa,mesa]:course==='hard'?[betterPine,pine]:[]
@@ -201,4 +224,7 @@ for(const course of courses){
   await checkBoard(course,board)
 }
 assert.equal((await list()).length,courses.length*3)
+if(process.env.RECORDS_LEGACY){
+  for(const [i,course] of courses.entries())await checkReplay(course+'/'+(i+1),await legacyFlight(course))
+}
 console.log('Verified',courses.length,'Top 3 boards, combined scores, tie order, evictions, concurrent writes, invalid submissions and replay downloads.')

@@ -27,20 +27,20 @@ published. Earlier submissions win exact ties. Duplicate replays cannot
 take a second place. One D1 batch updates the browser's best, prunes old
 replays, and returns the new rank.
 
-New High Mesa submissions require manual rudder, slip physics and the
-revised yaw and tire model. Header bits 1, 2 and 3 identify these features
-even when the pilot kept the pedals centered.
-Earlier recordings still play with their original physics, including the
-first manual rudder trial and the original slip model. Older clients
-receive a 409 asking the pilot to refresh and fly again.
-High Mesa keeps a separate local best for each model
-and displays the most recent model available on that device. Existing public
-scores and replay IDs stay in place. No database migration is required.
+All four courses start with fresh standings for manual rudder. The new
+recordings set header bit 4 in addition to bits 1–3 (pedal axis, slip
+physics, yaw and tire model), even when the pedals stay centered.
+Earlier recordings still play with their original physics. Older clients
+receive a 409 asking the pilot to refresh and fly again. The browser keeps
+the new personal best separately and shows the latest available older
+best for replay until the pilot saves a new one.
 
-The public list shows the top three immediately, including on an existing
-database. D1 keeps up to five replays per course (640 KiB of replay data)
-so existing links for fourth and fifth place continue to work. Improving
-a flight replaces its ID. Replaced and pruned replay IDs return 404.
+Standings, winners and submissions use only `pedal_records`. The Worker
+adds 1,000,000,000 to each row ID for public links. Explicit requests for
+older replay IDs at or below that boundary still read `course_records`.
+The new standings show the top three and retain five flights per course
+(up to 640 KiB of replay data). Improving a flight replaces its ID.
+Replaced and pruned replay IDs return 404.
 
 ## Local preview
 
@@ -73,16 +73,36 @@ RECORDS_URL=http://127.0.0.1:8797/records node tests/landing-records.mjs
 RECORDS_URL=http://127.0.0.1:8798/records node tests/landing-records-browser.mjs
 ```
 
+To test an upgrade, seed the legacy table in the disposable local DB
+before starting the API suite. From the service directory, use the same
+`state` as the local Worker, then run the API test with `RECORDS_LEGACY=1`.
+It checks that preexisting links work before and after the new boards fill.
+
+```sh
+node ../../tests/landing-records.mjs --legacy-fixtures > "$state/legacy.sql"
+wrangler d1 execute landing-records --local --persist-to "$state" --file "$state/legacy.sql"
+wrangler d1 execute landing-records --local --persist-to "$state" --file schema.sql
+```
+
 ## Operations
 
-The production configuration uses `wrangler deploy -e production` from
-this service directory. Deploy the matching game build with the landing
-release process. Keep physics, scoring and recording revisions in sync.
+Run the additive schema before deploying the Worker from this directory.
+It creates missing tables and leaves existing rows intact. To roll back,
+restore the previous Worker and site build. Keep both tables.
+
+```sh
+wrangler d1 execute squawk-landing-records -e production --remote --file schema.sql
+wrangler deploy -e production
+```
+
+Deploy the matching game build with the landing release process.
+Keep physics, scoring and recording revisions in sync.
 Bump the recording version for incompatible changes and archive or
 revalidate incompatible scores before accepting new submissions.
 
 The leaderboard API is public. The site's access code gates the browser
 page. Origin checks only restrict browsers. For a reported display name,
-look up the course and row ID with GET /records, verify that row in the D1
+look up the course and public ID with GET /records. Subtract 1,000,000,000
+for the row ID in `pedal_records`. Verify that row in the D1
 console and remove only that ID if moderation is necessary. The public
 service exposes no administrative endpoints.

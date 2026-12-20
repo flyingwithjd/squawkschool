@@ -23,14 +23,15 @@ const unzigzag=n=>n&1?-(n+1)/2:n/2
 export async function encode(f,tape,kind){
   const course=courses.indexOf(f.env.difficulty)
   check(f.ended && course>=0 && tape.steps>0 && tape.steps<=maxTicks)
-  // Bit 0 is a storm strike. High Mesa uses bit 1 for the pedal axis and
-  // bit 2 for slip physics and bit 3 for the revised yaw and tire model.
+  // Bit 0 is a storm strike. Bits 1–3 select High Mesa's historical
+  // pedal, slip and yaw models. Bit 4 adds those controls on every course.
   // Record the model even when the pilot leaves the pedals centered.
   check(!f.directStrike || f.env.difficulty==='hard')
-  check(!f.manualRudder || f.env.difficulty==='medium')
+  check(!f.manualRudder || f.pedalModel || f.env.difficulty==='medium')
   check(!f.slipModel || f.manualRudder)
   check(!f.mesaV2 || f.slipModel)
-  const flags=(f.directStrike?1:0)|(f.manualRudder?2:0)|(f.slipModel?4:0)|(f.mesaV2?8:0)
+  check(!f.pedalModel || f.mesaV2)
+  const flags=(f.directStrike?1:0)|(f.manualRudder?2:0)|(f.slipModel?4:0)|(f.mesaV2?8:0)|(f.pedalModel?16:0)
   const data=[83,81,version,course,kind==='demo'?1:kind==='assisted'?2:0,flags]
   function integer(n){
     while(n>=128){data.push(128|(n&127));n>>>=7}
@@ -130,12 +131,13 @@ export async function decode(bytes){
     }
   }
   const course=courses[bytes[3]],kind=['manual','demo','assisted'][bytes[4]],flags=bytes[5]
-  const strike=flags&1,manualRudder=!!(flags&2),slipModel=!!(flags&4),mesaV2=!!(flags&8)
+  const strike=flags&1,manualRudder=!!(flags&2),slipModel=!!(flags&4),mesaV2=!!(flags&8),pedalModel=!!(flags&16)
   const seed=integer(),steps=integer(),demoSteps=integer()
-  check(course && kind && flags<=15 && (course==='hard'||(!seed&&!strike)))
-  check(!manualRudder || course==='medium')
+  check(course && kind && flags<=31 && (course==='hard'||(!seed&&!strike)))
+  check(!manualRudder || pedalModel || course==='medium')
   check(!slipModel || manualRudder)
   check(!mesaV2 || slipModel)
+  check(!pedalModel || mesaV2)
   check(steps>0 && steps<=maxTicks && demoSteps<=steps)
   check(kind==='demo'?demoSteps===steps:kind==='assisted'||demoSteps===0)
   const s=unzigzag(integer())/10,x=unzigzag(integer())/10,reason=integer()
@@ -156,12 +158,12 @@ export async function decode(bytes){
     check(Math.abs(pull)<=32767 && Math.abs(turn)<=32767)
     changes.push({tick,pull:pull/32767,turn:turn/32767,rudder:rudder/32767})
   }
-  return {course,kind,seed,strike,manualRudder,slipModel,mesaV2,steps,demoSteps,s,x,reason,changes}
+  return {course,kind,seed,strike,manualRudder,slipModel,mesaV2,pedalModel,steps,demoSteps,s,x,reason,changes}
 }
 
 export function reconstruct(recording,sim,replay){
   const {course,kind,seed,strike,steps,demoSteps,s,x,reason,changes}=recording
-  const f=sim.initial('final',sim.practice(course,seed),recording.slipModel,!!recording.mesaV2)
+  const f=sim.initial('final',sim.practice(course,seed),recording.slipModel,!!recording.mesaV2,!!recording.pedalModel)
   if(recording.manualRudder && !recording.slipModel)f.manualRudder=true
   if(strike)f.directStrike=sim.directStrike(f.env.storm,0)
   const history=[]

@@ -3,26 +3,28 @@ import Landing from '../../landing/flight.js'
 import {decode,encode,maxBytes,reconstruct} from '../../landing/recording.js'
 
 const places=3
-// Keep the previous five replay slots so narrowing the public standings
-// doesn't break existing links to fourth and fifth place.
+// Keep links to recently displaced flights working below the medal cutoff.
 const retained=5
+// Older public IDs refer to the untouched course_records table. A replay
+// link must never switch to a different flight when the new table fills.
+const pedalOffset=1_000_000_000
 const order='approach + landing DESC, id ASC'
-const list=`SELECT course, id, approach, landing, pilot,
+const list=`SELECT course, id+${pedalOffset} AS id, approach, landing, pilot,
   row_number() OVER (PARTITION BY course ORDER BY ${order}) AS rank
-  FROM course_records`
+  FROM pedal_records`
 // The comparison, upsert, pruning and rank lookup all run in one D1 batch.
 // Improving a personal best earns a new ID, so an earlier tie still wins
 // and a link to a displaced flight can never play its replacement.
-const update=`INSERT INTO course_records (course, approach, landing, pilot, pilot_key, fingerprint, replay)
+const update=`INSERT INTO pedal_records (course, approach, landing, pilot, pilot_key, fingerprint, replay)
   SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7
-  WHERE (SELECT count(*) FROM course_records WHERE course=?1 AND approach+landing >= ?2+?3) < ${places}
-    AND NOT EXISTS (SELECT 1 FROM course_records WHERE course=?1 AND fingerprint=?6)
+  WHERE (SELECT count(*) FROM pedal_records WHERE course=?1 AND approach+landing >= ?2+?3) < ${places}
+    AND NOT EXISTS (SELECT 1 FROM pedal_records WHERE course=?1 AND fingerprint=?6)
   ON CONFLICT(course,pilot_key) DO UPDATE SET id=excluded.id,
     approach=excluded.approach, landing=excluded.landing, pilot=excluded.pilot,
     fingerprint=excluded.fingerprint, replay=excluded.replay
-  WHERE excluded.approach + excluded.landing > course_records.approach + course_records.landing`
-const prune=`DELETE FROM course_records WHERE course=?1 AND id NOT IN
-  (SELECT id FROM course_records WHERE course=?1 ORDER BY ${order} LIMIT ${retained})`
+  WHERE excluded.approach + excluded.landing > pedal_records.approach + pedal_records.landing`
+const prune=`DELETE FROM pedal_records WHERE course=?1 AND id NOT IN
+  (SELECT id FROM pedal_records WHERE course=?1 ORDER BY ${order} LIMIT ${retained})`
 
 function pilotName(header){
   if(header===null)return 'ANON'
@@ -50,10 +52,9 @@ async function readTape(request){
 async function verify(course,bytes){
   const data=await decode(bytes)
   if(data.course!==course || data.kind!=='manual' || data.strike)return null
-  // Keep old replay IDs readable. New High Mesa entries must use the
-  // current pedal physics, even if the pilot left both pedals centered.
-  if(course==='medium' && !data.mesaV2)
-    return {error:'High Mesa’s manual rudder physics have changed. Refresh Landing Challenge and fly High Mesa again to submit a new score.'}
+  // All four courses start fresh, including the earlier High Mesa trial.
+  if(!data.pedalModel)
+    return {error:'Manual rudder controls have changed. Refresh Landing Challenge and fly again to submit a new score.'}
   const {f}=reconstruct(data,Landing)
   const report=Landing.report(f)
   const approach=report.approach?.points,landing=report.landing?.points
@@ -116,9 +117,12 @@ export default {
     }
     if(request.method==='GET'){
       if(!course)return json((await DB.prepare(`SELECT * FROM (${list}) WHERE rank<=${places} ORDER BY course, rank`).all()).results)
-      const query='SELECT pilot, replay FROM course_records WHERE course=?'
-      const row=await (id ? DB.prepare(query+' AND id=?').bind(course,Number(id))
-        : DB.prepare(query+' ORDER BY '+order+' LIMIT 1').bind(course)).first()
+      const query='SELECT pilot, replay FROM pedal_records WHERE course=?'
+      let replay
+      if(!id)replay=DB.prepare(query+' ORDER BY '+order+' LIMIT 1').bind(course)
+      else if(Number(id)>pedalOffset)replay=DB.prepare(query+' AND id=?').bind(course,Number(id)-pedalOffset)
+      else replay=DB.prepare('SELECT pilot, replay FROM course_records WHERE course=? AND id=?').bind(course,Number(id))
+      const row=await replay.first()
       if(!row)return error(404,'No record yet.')
       headers['Access-Control-Expose-Headers']='X-Pilot'
       headers['X-Pilot']=encodeURIComponent(row.pilot)

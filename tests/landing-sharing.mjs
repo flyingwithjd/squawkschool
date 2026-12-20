@@ -27,8 +27,11 @@ await diagramTest(async({p,width,press})=>{
       window.requestAnimationFrame=fn=>queue.push(fn)
       document.querySelector('#sound').click()
       document.querySelector('#fly').click()
+      const start=performance.now()
       for(let i=0;i<600 && document.getElementById('overlay').hidden;i++){
-        for(const action of queue.splice(0))action(i*100)
+        // Hold the right pedal late on final for a repeatable crash replay.
+        if(i===170)window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyD'}))
+        for(const action of queue.splice(0))action(start+i*100)
       }
     }finally{
       window.requestAnimationFrame=raf
@@ -40,6 +43,7 @@ await diagramTest(async({p,width,press})=>{
   assert.ok(start>0)
   assert.ok(await p.locator('.replayYoke').isVisible())
   assert.ok(await p.locator('.replayWind').isVisible())
+  assert.ok(await p.locator('.replayRudder').isVisible())
   await press(p.locator('#share-replay'))
   await press(p.locator('#copy-replay'))
   const url=await p.evaluate(()=>window.sharedLink)
@@ -73,6 +77,7 @@ await diagramTest(async({p,width,press})=>{
     assert.ok(Math.abs(Number(await seek.inputValue())-start)<.001)
     await seek.press('End')
     assert.ok(await page.locator('.replayWind').getByText('At impact').isVisible())
+    assert.equal(await page.locator('.replayRudder').getAttribute('aria-label'),'Rudder at impact, 100% right')
     await approach.click()
     assert.equal(await seek.inputValue(),'0')
     assert.equal(await page.locator('.play').getAttribute('aria-label'),'Play replay')

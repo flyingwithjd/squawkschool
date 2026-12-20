@@ -123,7 +123,7 @@ for(const side of [-1,1]){
   assert.equal(f.rudder,0)
 }
 
-// Ignore pedal commands outside the trial and in assisted High Mesa runs.
+// Legacy recordings without the all-course flag only supported manual pedals on High Mesa.
 for(const course of Object.keys(L.airports)){
   const reference=start(course,false),test=start(course,course!=='medium')
   step(reference,0,120)

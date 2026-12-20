@@ -6,9 +6,32 @@ const entry=start()
 assert.ok(entry.manualRudder && entry.slipModel)
 assert.ok(entry.yaw<-2 && entry.yaw===entry.track)
 assert.ok(Math.abs(L.groundVelocity(entry).x)<.001,'Approach starts tracking the centerline')
-for(const field of ['easy','hard','impossible']){
+// The pedals must work on every course, in both wind directions. New
+// demos use the same physics and controls available to a manual pilot.
+for(const field of Object.keys(L.airports)){
   const env=L.practice(field,479)
-  assert.deepEqual(L.initial('final',env,true),L.initial('final',env))
+  const fresh=()=>L.initial('final',env,true)
+  const f=fresh(),left=fresh(),right=fresh(),neutral=fresh()
+  assert.ok(f.pedalModel && f.manualRudder && f.slipModel && f.mesaV2)
+  assert.ok(Math.abs(L.groundVelocity(f).x)<.001)
+  for(let i=0;i<60;i++){
+    L.advance(left,{turn:0,pull:0,rudder:-.3},L.dt)
+    L.advance(right,{turn:0,pull:0,rudder:.3},L.dt)
+    L.advance(neutral,{turn:0,pull:0,rudder:0},L.dt)
+  }
+  assert.ok(left.yaw<neutral.yaw-1 && right.yaw>neutral.yaw+1)
+  assert.equal(neutral.rudder,0)
+  const tape=L.inputTape()
+  while(!f.ended && f.time<80){
+    tape.step(f,null)
+    if(f.contact)assert.ok(f.wind.cross*env.cross>0,field+' rollout crosswind')
+  }
+  assert.ok(f.ended && !f.reason,field+' demo')
+  assert.equal(L.report(f).landing.letter,'A+',field)
+  assert.ok(Math.abs(f.impacts[0].drift)<.65 && f.rollOffset<4)
+  if(env.grass)assert.ok(f.speed===0 && f.s+L.wheelbase<env.length)
+  const old=L.initial('final',env,false,false,false)
+  assert.ok(!old.manualRudder && !old.pedalModel)
 }
 
 // Far enough ahead of the rim for still air and constant approach power.
@@ -72,4 +95,4 @@ assert.ok(crab.rollOffset>15 && crab.x<0 && held.x>15,'No automatic runway align
 assert.ok(L.report(crab).approach.points>950,'A crab with good ground track is valid on approach')
 assert.match(L.report(crab).landing.text,/right rudder/)
 assert.match(L.report(held).landing.text,/steer/)
-console.log('High Mesa slip energy, bank, pitch tradeoff, touchdown alignment and nosewheel steering passed')
+console.log('All-course pedals and demo flights, High Mesa slip energy, bank, pitch tradeoff, touchdown alignment and nosewheel steering passed')

@@ -81,6 +81,9 @@ function createLandingAudio(ctx) {
   const rumble = loop(noise, road, 1)
   rumble.connect(filter('bandpass', 415, 1.2, gain(wheels, .12)))
 
+  // Pine Hollow is turf. The Notch shares the rough-strip flag, but is
+  // concrete with standing water that dries up past the wreck.
+  const softness=f=>f.env.cliff ? Landing.wetness(f.s) : f.env.grass ? 1 : 0
   // Spin-up uses lateral speed at contact (ft/s). Once the chirp fades,
   // only ongoing slip under load can keep the tires squealing.
   let rubber
@@ -97,20 +100,29 @@ function createLandingAudio(ctx) {
       }
       return
     }
+    // Broaden the two resonances into a low scuff on turf or a higher
+    // spray on wet concrete. Wider filters pass more noise, so trim gain.
+    const soft=softness(f), width=1+32*soft
     if(!rubber){
       // Two uneven resonances in the existing road noise give rubber a
       // rough edge without a looping sample or a steady warning tone.
       const body=gain(cabin)
-      const low=filter('bandpass',840,41,body)
-      const high=filter('bandpass',1420,38,gain(body,.58))
+      const low=filter('bandpass',840,41/width,body)
+      const high=filter('bandpass',1420,38/width,gain(body,.58))
       rumble.connect(low)
       rumble.connect(high)
-      rubber={volume:body.gain,low:low.frequency,high:high.frequency}
+      rubber={volume:body.gain,low,high,width}
     }
-    const pitch=680+200*clamp(f.speed/Landing.TRIM,0,1)+135*skid+340*chirp
-    rubber.low.setTargetAtTime(pitch+64*Math.sin(93*age),t,.012)
-    rubber.high.setTargetAtTime(pitch*1.68+75*Math.sin(56*age),t,.018)
-    rubber.volume.setTargetAtTime(1.45*level,t,chirp>skid ? .023 : .045)
+    if(rubber.width!==width){
+      rubber.low.Q.setTargetAtTime(41/width,t,.012)
+      rubber.high.Q.setTargetAtTime(38/width,t,.012)
+      rubber.width=width
+    }
+    const tone=680+200*clamp(f.speed/Landing.TRIM,0,1)+135*skid+340*chirp
+    const pitch=tone*(1-soft*(f.env.cliff ? .14 : .66))
+    rubber.low.frequency.setTargetAtTime(pitch+64*Math.sin(93*age),t,.012)
+    rubber.high.frequency.setTargetAtTime(pitch*1.68+75*Math.sin(56*age),t,.018)
+    rubber.volume.setTargetAtTime(1.45*level/Math.sqrt(width),t,chirp>skid ? .023 : .045)
     rubber.active=true
   }
 
@@ -151,7 +163,7 @@ function createLandingAudio(ctx) {
   }
   // A short tire spin-up followed by a slower suspension impact. The sink
   // rate changes the energy of the bump, not the volume of the whole mix.
-  function touchdown(contact, nose, t, spinning = false) {
+  function touchdown(contact, nose, t, spinning, f) {
     const {clamp} = Landing
     const force = clamp(contact.sink / 440, .1, 1.5)
     const wheel = gain(impacts, nose ? .52 : .7)
@@ -163,8 +175,12 @@ function createLandingAudio(ctx) {
     }
     const speed = clamp(contact.speed / 56, 0, 1.35) * (spinning ? .28 : 1)
     const burst = noiseBurst(source, t)
-    burst(1530, 480, 22, speed * (nose ? .31 : 1.18 + .6 * force), .43, 0)
-    if (!nose) burst(1290, 375, 34, speed * .91, .36, .032)
+    const soft=f.mesaV2?softness(f):0
+    if(soft)burst(f.env.cliff ? 1400 : 480, f.env.cliff ? 520 : 154, 1.2, speed*soft*(nose ? .07 : .29), .36, 0)
+    if(soft<1){
+      burst(1530, 480, 22, speed * (1-soft) * (nose ? .31 : 1.18 + .6 * force), .43, 0)
+      if (!nose) burst(1290, 375, 34, speed * (1-soft) * .91, .36, .032)
+    }
     burst(142, 54, 1.1, .58 + 2.26 * force, .58, .022)
     burst(446, 145, 1.6, .09 + .68 * force, .26, .055)
     if (force > .6) burst(254, 88, 1.3, (force - .6) * 1.45, .32, .118)
@@ -256,7 +272,7 @@ function createLandingAudio(ctx) {
         }else for(let i=heard;i<f.touches.length;i++){
           const hit=f.touches[i]
           const spinning=f.touches.slice(0,i).some(e=>e.key===hit.key)
-          touchdown(hit, hit.key==='nose', t+hit.time-f.touches[heard].time, spinning)
+          touchdown(hit, hit.key==='nose', t+hit.time-f.touches[heard].time, spinning, f)
         }
       }
     }

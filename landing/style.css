@@ -100,7 +100,7 @@ body:not([data-picking]) .brand-m {width:39px;height:auto;margin:0}
 #tape span {position:absolute;top:5px;transform:translateX(-50%)}
 #tape span::after {content:'';border-left:1px solid #fff9;position:absolute;left:50%;top:20px;height:6px}
 #tape span.major::after {height:11px}
-/* High Mesa. The runway stays on 270° while the diamond follows the
+/* The runway stays on 270° while the diamond follows the
    aircraft's path over the ground. Both pass under the fixed nose index. */
 [data-pedals] #tape::after,#ground-track {position:absolute;left:50%;bottom:1px;z-index:1}
 [data-pedals] #tape::after {content:"";box-sizing:border-box;width:16px;height:10px;margin-left:-8px;border-inline:2px solid var(--gold);filter:drop-shadow(0 1px 1px #07101a)}
@@ -650,10 +650,10 @@ body[data-picking] main {
 .course-card[data-field=impossible] {--level:#ffab96}
 .course-image,.course-card::after {position:absolute;inset:0;border-radius:inherit}
 .course-image {background:center 41%/cover;transition:filter .16s}
-[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=2a3b30f62e);background-position:47% 18%}
-[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=2a3b30f62e);background-position:51% 20%}
-[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=2a3b30f62e)}
-[data-field=impossible] .course-image {background-image:url(courses/notch.webp?v=2a3b30f62e)}
+[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=682f5f9f43);background-position:47% 18%}
+[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=682f5f9f43);background-position:51% 20%}
+[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=682f5f9f43)}
+[data-field=impossible] .course-image {background-image:url(courses/notch.webp?v=682f5f9f43)}
 /* Keep the runway and its surroundings above the caption on tall cards. */
 @container (aspect-ratio < 6/5) {
   .course-image {
@@ -720,7 +720,7 @@ body[data-picking] main {
 @media(max-width:539px) and (orientation:landscape){
   body[data-picking] main {min-height:465px}
 }
-/* Two independent thumb areas flank the flight data at High Mesa. */
+/* Two independent thumb areas flank the flight data. */
 .sim[data-pedals] .panel {
   grid-template-columns:30% 20% 20% 30%;
   grid-template-areas:"rudder speed height yoke"

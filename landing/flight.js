@@ -1084,7 +1084,9 @@
   // Fade the assisted throttle over the last 36 ft before idle. Keep a
   // little power short of the threshold and never add it back in a float.
   const approachPower=(s,h)=>Math.max(s<0 ? .12 : 0,smooth((h-runway.idleHeight)/36))
-  function initial(start = 'final', env=scenario(), slipModel=false, mesaV2=true) {
+  // The last three arguments follow the replay feature flags. New flights
+  // opt into the full pedal model; playback can select any older generation.
+  function initial(start = 'final', env=scenario(), slipModel=false, mesaV2=true, pedalModel=mesaV2) {
     const s = env.aim - (start === 'flare' ? 730 : 2950)
     const air=wind(start,s,0,path(s,env),env)
     const f = {
@@ -1104,7 +1106,8 @@
     // Enter Pine Hollow with a little crab already established so the
     // player can read the needles before making the first correction.
     if(env.storm && start==='final')f.yaw=f.track=Math.asin(-.2*air.cross/(env.trim*Math.cos(FINAL)))/RAD
-    if(slipModel && env.mesa){
+    if(slipModel && (env.mesa || pedalModel)){
+      if(pedalModel)f.pedalModel=true
       f.manualRudder=f.slipModel=true
       // Older recordings use the original slip model, down to the last tick.
       if(mesaV2)Object.assign(f,{mesaV2:true,yawRate:0,sideG:0,tireScrub:0,
@@ -1474,9 +1477,8 @@
     f.touches.push(event)
     if(key==='nose')f.noseSink=Math.max(f.noseSink,event.sink)
   }
-  // Manual pedals are a High Mesa trial. Preserve the assisted trajectory
-  // for existing recordings, including older High Mesa flights.
-  const manualPedals=f=>f.manualRudder && f.env.mesa
+  // Manual-only recordings before the slip model existed on High Mesa alone.
+  const manualPedals=f=>f.manualRudder && (f.env.mesa || f.pedalModel)
   // Full-pedal slip angle. The tail loses authority as the flow slows.
   const pedalSlip=f=>f.mesaV2?15*clamp(airspeed(f)/f.env.trim,.45,1.1):f.slipModel?15:8
   // Crossflow over the fuselage grows with airspeed and sin(beta).
@@ -1489,7 +1491,7 @@
   // Keep angular momentum across the air/ground transition and bounces.
   // The restoring moment follows dynamic pressure. No runway heading or
   // centerline is fed back into the controls.
-  function mesaYaw(f,dt,error,q,tireMoment=0,weight=0) {
+  function pedalYaw(f,dt,error,q,tireMoment=0,weight=0) {
     const pressure=clamp(q,0,1.45)
     const tail=32*pressure*error*(1-.96*weight)
     const damping=9*Math.sqrt(pressure)
@@ -1498,11 +1500,14 @@
     f.yawRate+=dt*(tail+tireMoment/(16*RAD)-damping*f.yawRate)
     f.yaw+=dt*f.yawRate
   }
-  function mesaTires(f,dt,loads,q,slip,side,drag,bank) {
+  function pedalTires(f,dt,loads,q,slip,side,drag,bank,pullSide) {
     // Each contact patch takes time to develop cornering force. Unloading
     // removes grip immediately, including an upwind wheel skipping free.
     function traction(key){
-      f.grip[key]=loads[key]>0?Math.min(1,f.grip[key]+dt/.14):0
+      // On rutted strips, a momentary skip removes the force but doesn't
+      // restart the full spin-up delay. A real bounce resets all three.
+      if(loads[key]>0)f.grip[key]=Math.min(1,f.grip[key]+dt/.14)
+      else f.grip[key]=f.env.grass?Math.max(0,f.grip[key]-dt/.09):0
       return .58*loads[key]*smooth(f.grip[key])
     }
     const mains=traction('left')+traction('right'), nose=traction('nose')
@@ -1515,11 +1520,14 @@
     const noseSlip=acrossTires(f.sideSpeed,f.speed,f.yaw+steer)+ahead*rate
     const mainForce=mains*Math.tanh(34*mainSlip/speed)
     const noseForce=nose*Math.tanh(34*noseSlip/speed)
-    const brake=Math.min(autoBrake(f.rollTime,loads.left+loads.right),Math.sqrt(Math.max(0,mains*mains-mainForce*mainForce)))
-    const acceleration=side-mainForce-noseForce
+    // Keep the wet patches and dry braking distances on The Notch.
+    const water=f.env.cliff ? wetness(f.s)*smooth((f.speed/KNOT-25)/18) : 0
+    const braking=autoBrake(f.rollTime,loads.left+loads.right,f.env.cliff ? .36-.28*water : undefined)
+    const brake=Math.min(braking,Math.sqrt(Math.max(0,mains*mains-mainForce*mainForce)))
+    const acceleration=side-mainForce-noseForce+pullSide*4
     f.sideSpeed+=dt*acceleration
     const weight=clamp((mains+nose)/(.58*.22*G),0,1)
-    mesaYaw(f,dt,pedalSlip(f)*f.rudder-slip/RAD,q,aft*mainForce-ahead*noseForce,weight)
+    pedalYaw(f,dt,pedalSlip(f)*f.rudder-slip/RAD,q,aft*mainForce-ahead*noseForce,weight)
     const tireDrag=(mainForce*mainSlip+noseForce*noseSlip)/speed
     f.speed=Math.max(0,f.speed-dt*(drag+brake+slipDrag(q,Math.sin(slip))+tireDrag))
     f.tireScrub=smooth((Math.abs(mainSlip)-.8)/6.2)*smooth(mains/(.58*.35*G))
@@ -1585,7 +1593,7 @@
 
     if(f.mesaV2){
       const side=lift*Math.sin(bank)+.62*G*q*beta
-      mesaTires(f,dt,loads,q,slip,side,drag+.022*total+G*f.env.slope,bank)
+      pedalTires(f,dt,loads,q,slip,side,drag+.022*total+G*f.env.slope,bank,pullSide)
     }else{
       // Share available grip between lateral tire scrub and auto braking.
       const tireSlip=f.slipModel?acrossTires(f.sideSpeed,f.speed,f.yaw):f.sideSpeed-f.speed*Math.sin(f.yaw*RAD)
@@ -1850,7 +1858,7 @@
     // Bank redirects lift. Only the component of airflow across the
     // wing chord contributes to its dynamic pressure in a slip.
     const slip=Math.sin((f.yaw-f.track)*RAD)
-    const lift=f.slipModel?intactLift*(1-slip*slip):damaged?intactLift*.72:intactLift
+    const lift=intactLift*(damaged?.72:1)*(f.slipModel?1-slip*slip:1)
     f.groundEffect=effect
     const bank = f.bank * RAD
     f.power = f.idle ? 0 : Math.min(f.power,approachPower(f.s,height))
@@ -1870,7 +1878,7 @@
     const v=groundVelocity(f)
     const correction=manualPedals(f)?pedalSlip(f)*f.rudder:decrab(f,forward)
     if(f.mesaV2){
-      mesaYaw(f,dt,f.track+correction-.08*f.rollRate-f.yaw,q)
+      pedalYaw(f,dt,f.track+correction-.08*f.rollRate+weakSide*6*q+pullSide*5-f.yaw,q)
       f.sideG=damp(f.sideG,side/G,9,dt)
     }else f.yaw=damp(f.yaw,f.track+correction-(f.slipModel?.08:.032)*f.rollRate+weakSide*6*q+pullSide*5,4,dt)
     f.vz=f.speed*Math.sin(f.gamma)+w.up-(f.s>=0?f.env.slope*v.s:0)
@@ -2160,7 +2168,15 @@
       // Hold the nose clear a little longer over Pine Hollow's ruts.
       const hold=f.env.cloud?.27:.25
       const stick={pull:hold*clamp(1-f.rollTime/8,0,1),turn:-f.wind.cross*.018}
-      if(f.slipModel){
+      if(f.pedalModel && f.env.grass){
+        // Ease off the crosswind correction as the mains take the load.
+        // Steer through the narrow gap before lowering the nosewheel.
+        stick.turn=-f.wind.cross*.01
+        const pedal=clamp(decrab(f,f.speed+f.wind.head)/pedalSlip(f),-1,1)
+        stick.rudder=clamp(f.wheels.nose.touched
+          ? -.25*f.yaw-.06*f.x+.01*f.wind.cross
+          : .75*pedal-.02*f.x-.04*f.sideSpeed,-1,1)
+      }else if(f.slipModel){
         stick.turn=-f.wind.cross*.01
         stick.rudder=f.wheels.nose.touched?clamp(-.25*f.yaw-.06*f.x+.07,-1,1):clamp(decrab(f,f.speed+f.wind.head)/pedalSlip(f),-1,1)
       }else if(manualPedals(f))stick.rudder=f.wheels.nose.touched?0:clamp(decrab(f,f.speed+f.wind.head)/pedalSlip(f),-1,1)
@@ -2182,7 +2198,11 @@
       const elapsed=f.time-f.roundout
       const flare=f.start==='flare' ? (f.env.night?.131:.14)
         : ({easy:.156,medium:.141,hard:.185,impossible:.153}[f.env.difficulty]??.165)
-      pull=clamp(f.slipModel?.144+.055*elapsed:flare+.052*elapsed,0,.75)
+      // The two short strips need a different roundout with slip drag.
+      // Preserve the original schedules when replaying prior demos.
+      const manualFlare=f.pedalModel && f.env.grass && f.start==='final'
+      if(manualFlare)pull=clamp(f.env.cliff?.163+.052*elapsed:.19+.056*elapsed,0,.75)
+      else pull=clamp(f.slipModel && f.env.mesa?.144+.055*elapsed:flare+.052*elapsed,0,.75)
     }
     const stick={turn,pull}
     if(manualPedals(f))stick.rudder=clamp(decrab(f,track.s+f.wind.head)/pedalSlip(f),-1,1)

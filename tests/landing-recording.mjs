@@ -4,8 +4,9 @@ import L from '../landing/flight.js'
 import R from '../landing/replay.js'
 import {encode,decode,fromToken,token,reconstruct,maxBytes} from '../landing/recording.js'
 
-async function flight(course,kind,hz=0,{strike=false,manualRudder=false,slipModel=false,mesaV2=slipModel}={}){
-  const f=L.initial('final',L.practice(course,479),slipModel,mesaV2)
+async function flight(course,kind,hz=0,{strike=false,pedalModel=true,manualRudder=pedalModel,
+  slipModel=pedalModel,mesaV2=pedalModel}={}){
+  const f=L.initial('final',L.practice(course,479),slipModel,mesaV2,pedalModel)
   if(manualRudder && !slipModel)f.manualRudder=true
   if(strike)f.directStrike=L.directStrike(f.env.storm,0)
   const tape=L.inputTape(),history=[]
@@ -24,6 +25,7 @@ async function flight(course,kind,hz=0,{strike=false,manualRudder=false,slipMode
   assert.equal(data.manualRudder,manualRudder)
   assert.equal(data.slipModel,slipModel)
   assert.equal(data.mesaV2,mesaV2)
+  assert.equal(data.pedalModel,pedalModel)
   assert.equal(data.steps,tape.steps)
   assert.equal(data.demoSteps,tape.demoSteps)
   const restored=reconstruct(data,L,R)
@@ -31,6 +33,7 @@ async function flight(course,kind,hz=0,{strike=false,manualRudder=false,slipMode
   assert.equal(!!restored.f.manualRudder,manualRudder)
   assert.equal(!!restored.f.slipModel,slipModel)
   assert.equal(!!restored.f.mesaV2,mesaV2)
+  assert.equal(!!restored.f.pedalModel,pedalModel)
   assert.deepEqual(restored.history,history)
   assert.deepEqual(restored.f.lightningHit,f.lightningHit)
   assert.deepEqual(restored.f.env.storm,f.env.storm)
@@ -44,25 +47,47 @@ async function flight(course,kind,hz=0,{strike=false,manualRudder=false,slipMode
   return bytes.length
 }
 for(const id of Object.keys(L.airports)){
-  await flight(id,'demo')
-  await flight(id,'assisted',30)
-  await flight(id,'manual')
+  for(const pedalModel of [false,true]){
+    await flight(id,'demo',0,{pedalModel})
+    await flight(id,'assisted',30,{pedalModel})
+    await flight(id,'manual',0,{pedalModel})
+    await flight(id,'manual',30,{pedalModel})
+  }
   const sizes=[]
   for(const hz of [10,30,60,120])sizes.push(await flight(id,'manual',hz))
   console.log(id,'scripted 10/30/60/120 Hz commands, bytes',sizes)
 }
 await flight('hard','manual',30,{strike:true})
+await flight('hard','manual',30,{strike:true,pedalModel:false})
 for(const [slipModel,mesaV2] of [[false,false],[true,false],[true,true]]){
-  for(const kind of ['demo','assisted','manual'])await flight('medium',kind,30,{manualRudder:true,slipModel,mesaV2})
-  await flight('medium','manual',0,{manualRudder:true,slipModel,mesaV2})
+  const legacy={pedalModel:false,manualRudder:true,slipModel,mesaV2}
+  for(const kind of ['demo','assisted','manual'])await flight('medium',kind,30,legacy)
+  await flight('medium','manual',0,legacy)
 }
 
 // Checksum-valid invalid headers: missing pedal axis, slip on Valley,
 // revised yaw without slip, unsupported physics bit and a High Mesa strike.
 for(const link of ['U1EBAQAEAIQYAOpsoCWwotmiAovnfwc','U1EBAAAGAIQYAOpsoCWwotmiArAZhIo',
   'U1EBAQAKAIQYAOpsoCWwotmiAik0o5I','U1EBAQAQAIQYAOpsoCWwotmiAk8W-14',
+  'U1EBAQAWAIQYAOpsoCWwotmiAq02-Xc','U1EBAQAuAIQYAOpsoCWwotmiAuUM9xE',
   'U1EBAQAIAIQYAOpsoCWwotmiAmfhbfw','U1EBAQAHAIQYAOpsoCWwotmiAhiwzmE']){
   await assert.rejects(decode(fromToken(link)),/incomplete/)
+}
+
+// Captured before pedals launched on every course, including the last
+// High Mesa trial. Both the old approach and landing must be identical.
+for(const [link,approach,landing] of [
+  ['U1EBAAEAAMggyCCy7wEOxbvyiAgzVhSS',998,994],
+  ['U1EBAQEOAMogyiDO4QEuxbvyiAhQ1ZrB',988,987],
+  ['U1EBAgEA3wPNJc0lpMgBIcW78ogI63kgbQ',981,987],
+  ['U1EBAwEAAL8mvya00QEDxbvyiAj_PZGq',991,991]
+]){
+  const data=await decode(fromToken(link))
+  assert.equal(data.pedalModel,false)
+  const {f}=reconstruct(data,L)
+  assert.ok(!f.pedalModel)
+  const report=L.report(f)
+  assert.deepEqual([report.approach.points,report.landing.points],[approach,landing])
 }
 
 // Pre-rudder High Mesa links must still play, including stored bests and
@@ -116,6 +141,7 @@ for(const link of ['U1EBAQEGAMEgwSDo4AEwxbvyiAid_AF5','U1EBAQAGANcWAPROjxywotmiA
   await assert.rejects(encode({...f,env:L.practice('easy')},tape,'manual'),/incomplete/)
   await assert.rejects(encode({...f,manualRudder:false,slipModel:true},tape,'manual'),/incomplete/)
   await assert.rejects(encode({...f,mesaV2:true},tape,'manual'),/incomplete/)
+  await assert.rejects(encode({...f,slipModel:true,pedalModel:true},tape,'manual'),/incomplete/)
   await assert.rejects(encode({...f,directStrike:true,slipModel:true},tape,'manual'),/incomplete/)
 }
 await assert.rejects(decode(gzipSync(new Uint8Array(maxBytes+1))),/incomplete/)

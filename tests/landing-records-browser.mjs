@@ -98,6 +98,7 @@ await diagramTest(async({p,press,width})=>{
   assert.equal(await claim.textContent(),round?'Publish for '+medal.toLowerCase():'Claim record')
   await snap(p,'record-win')
   await press(claim)
+  assert.match(await p.locator('#records-dialog form').textContent(),/yoke and rudder inputs/)
   const input=p.locator('#records-dialog input')
   await input.fill('<test>')
   await input.press('Enter')
@@ -125,6 +126,8 @@ await diagramTest(async({p,press,width})=>{
   const board=(await (await fetch(api,{redirect:'error'})).json()).filter(row=>row.course==='easy')
   assert.equal(board.length,rank)
   const current=board.at(-1)
+  assert.ok(current.id>1_000_000_000)
+  assert.ok(await p.evaluate(()=>localStorage.getItem('landing-lab.best.v1.easy.pedals')))
   assert.equal(current.pilot,pilot)
   assert.equal(current.rank,rank)
   const total=row=>(row.approach+row.landing).toLocaleString('en-US')
@@ -210,12 +213,23 @@ await diagramTest(async({p,press,width})=>{
       // All earlier High Mesa models are watchable. None can claim a
       // medal or crowd out a lower-scoring flight using the new model.
       const oldKey='landing-lab.best.v1.medium'
+      await page.evaluate(()=>{
+        for(const [course,token] of [['easy','U1EBAAAAAOIWAKhkpgywotmiAjvZTPc'],
+          ['hard','U1EBAgAA3wPKEwDLBKsolY-9_QtIH9cz'],['impossible','U1EBAwAAALAGANWJArMMpqGyiw1r_ZAr']]){
+          localStorage.setItem('landing-lab.best.v1.'+course,JSON.stringify({course,approach:1000,landing:1000,token}))
+        }
+      })
       await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({
         course:'medium',approach:1000,landing:1000,token:'U1EBAQAAAKULAM1rmg6N97aaBAD1UQC_gr0D'
       })),oldKey)
       await page.goto(hub.href)
       const mesa=page.locator('#records-medium')
       await mesa.locator('.top-places:enabled').waitFor()
+      for(const id of ['easy','hard','impossible']){
+        const panel=page.locator('#records-'+id)
+        assert.ok(await panel.locator('.record-pair button').first().isEnabled())
+        assert.equal(await panel.locator('.offer-record').count(),0)
+      }
       assert.equal(await mesa.locator('.offer-record').count(),0)
       await mesa.locator('.record-pair button').first().click()
       await page.locator('#overlay[data-shared]').waitFor()
@@ -241,6 +255,17 @@ await diagramTest(async({p,press,width})=>{
       await page.locator('#overlay[data-shared] .replayRudder').waitFor()
       assert.ok(page.url().endsWith('#replay='+slipToken))
       await page.goBack()
+      const trialToken='U1EBAQAOAIoYAJptgAqwotmiAo3cePY'
+      await page.evaluate(([key,token])=>localStorage.setItem(key+'.mesaV2',JSON.stringify({
+        course:'medium',approach:1000,landing:1000,token
+      })),[oldKey,trialToken])
+      await page.reload()
+      await mesa.locator('.top-places:enabled').waitFor()
+      assert.equal(await mesa.locator('.offer-record').count(),0)
+      await mesa.locator('.record-pair button').first().click()
+      await page.locator('#overlay[data-shared] .replayRudder').waitFor()
+      assert.ok(page.url().endsWith('#replay='+trialToken))
+      await page.goBack()
       await page.locator('.course-card[data-field=medium]').click()
       await page.locator('#rudder').waitFor()
       await land(page,2)
@@ -253,8 +278,9 @@ await diagramTest(async({p,press,width})=>{
       await page.locator('.personal-record .record-pair button').nth(1).click()
       await page.locator('#overlay[data-shared] .replayRudder').waitFor()
       assert.equal(await camera.getAttribute('aria-pressed'),'true')
-      assert.ok(await page.evaluate(key=>['','.rudder','.slip','.mesaV2'].every(suffix=>localStorage.getItem(key+suffix)),oldKey))
+      assert.ok(await page.evaluate(key=>['','.rudder','.slip','.mesaV2','.pedals'].every(suffix=>localStorage.getItem(key+suffix)),oldKey))
       assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key+'.slip')).token,oldKey),slipToken)
+      assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key+'.mesaV2')).token,oldKey),trialToken)
     }
     if(rank===3){
       // A fourth place still saves locally, but cannot be published.

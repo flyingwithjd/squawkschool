@@ -15,9 +15,11 @@ await diagramTest(async({p,press})=>{
     try{
       window.requestAnimationFrame=fn=>queue.push(fn);
       document.getElementById(button).click();
+      const start=performance.now();
       for(let i=0;i<600 && queue.length && document.querySelector("#overlay").hidden;i++){
         if(stop && phase.textContent.endsWith("Rollout"))break;
-        for(const fn of queue.splice(0))fn(i*100);
+        if(button==="fly" && i===170)window.dispatchEvent(new KeyboardEvent("keydown",{code:"KeyD"}));
+        for(const fn of queue.splice(0))fn(start+i*100);
       }
     }finally{
       window.requestAnimationFrame=raf;
@@ -67,14 +69,15 @@ await diagramTest(async({p,press})=>{
   }),"Both phases should be visible when the review opens");
   await press(p.getByRole("button",{name:"Fly it yourself"}));
   assert.equal(await p.locator("#best").textContent(),"");
-  // A hands-off arrival shows just one F, its reason and a useful retry tip.
+  // Hold right rudder on short final for a hard impact. With new pedals,
+  // a hands-off arrival can stay on the pavement and earn two grades.
   await runFlight("fly");
   await p.locator("#overlay[data-page=result]").waitFor();
   assert.deepEqual(await p.locator("#grades .grade").allTextContents(),["F"]);
-  assert.match(await p.locator(".flight-failure").innerText(),/Nose gear collapse/);
+  assert.match(await p.locator(".flight-failure").innerText(),/Excessive impact/);
   const tip=p.locator("#grades p");
   assert.ok(await tip.isVisible());
-  assert.match(await tip.innerText(),/pitch and sink rate/);
+  assert.match(await tip.innerText(),/steep at contact/);
   await press(p.getByRole("button",{name:"Try again"}));
   await press(p.locator("#landing-home"));
   await p.locator("#courses").waitFor();

@@ -1160,7 +1160,7 @@
       // The pilot leans opposite the filtered side load, up to about two
       // inches and half a degree. Shift the eye along the aircraft's lateral
       // axis so nearby paint moves more than the distant runway and sky.
-      const sideG=motion && mesa && f.mesaV2?clamp(f.sideG||0,-.5,.5):0
+      const sideG=motion && f.mesaV2?clamp(f.sideG||0,-.5,.5):0
       if(sideG){
         const sway=-.36*sideG, right=sway*Math.cos(f.bank*D)
         f={...flight,x:f.x+right*ca,s:f.s-right*sa}
