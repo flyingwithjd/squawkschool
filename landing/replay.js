@@ -13,7 +13,7 @@ const LandingReplay=(()=>{
   const D=Math.PI/180
   const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)}
   // The record camera stays on the runway axis so crab and drift are visible.
-  const rearView={az:90,el:18,rear:true}
+  const rearView={az:90,el:6,rear:true}
   function chaseView(f,edge){
     // Keep the camera on the open side of the rock face.
     if(f.env.mesa && f.reason && !edge && (f.x< -320 || f.x>530))
@@ -228,6 +228,7 @@ const LandingReplay=(()=>{
     let layer
     const wreckLayer=()=>layer??=document.createElement('canvas').getContext('2d')
     const layout={
+      gridInk,
       markings:field.markings(f.env.width,f.env.length,f.env),
       ground:pavedGround(f.env),
       lamps:f.env.cloud?field.pineLights(f.env):null
@@ -251,6 +252,19 @@ const LandingReplay=(()=>{
       out[i]=u/depth
       out[i+1]=v/depth
       out[i+2]=1/depth
+    }
+    // On a level surface, points at the same camera depth share a screen
+    // row. One gradient fades both grid axes, even as the view orbits.
+    function gridInk(y,reach,color){
+      function row(along){
+        const [,v,d]=project(along*sa-4,y,-along*ca)
+        return v/d
+      }
+      const ink=c.createLinearGradient(0,row(.17*reach),0,row(reach))
+      ink.addColorStop(0,color)
+      ink.addColorStop(.18,color)
+      ink.addColorStop(1,color.slice(0,7)+'00')
+      return ink
     }
     function attitude(p,output=project){
       const pitch=D*(p.pitch-REST_PITCH), bank=D*p.bank, yaw=D*p.yaw
@@ -404,7 +418,7 @@ const LandingReplay=(()=>{
       const high=smooth((p.h-2)/82)*(1-focus)
       let heading=az,elevation=el
       if(!view.manual){
-        elevation+=high*23
+        elevation+=high*(view.rear?4:23)
         if(!view.rear){
           // Reveal the unsupported lip from the valley during rollout.
           // Stay clear of the flare and avoid whipping around on a fast exit.
@@ -516,7 +530,8 @@ const LandingReplay=(()=>{
         scale*=Math.pow(Math.max(.75,zoom/scale),focus)
       }
       const left=w/2-scale*centerX
-      const middle=h*.50-scale*centerY
+      const lookAhead=view.rear ? .05*(1-ease)*(1-focus) : 0
+      const middle=h*(.50+lookAhead)-scale*centerY
       c.setTransform(dpr,0,0,dpr,0,0)
       c.clearRect(0,0,w,h)
       c.translate(left,middle);c.scale(scale,scale)
@@ -705,8 +720,13 @@ const LandingReplay=(()=>{
     c.restore()
   }
 
-  function pavement(c,p,env,scale,project,{markings,lamps,ground},damaged,hitTree,rockHit,time,reduced,eyeHeight,brushed,wreckLayer) {
+  // Reuse the same four wireframe crowns at distance. Nearby branches
+  // still project individually for clearance, contact and wreck masking.
+  let pineTile
+  function pavement(c,p,env,scale,project,{markings,lamps,ground,gridInk},damaged,hitTree,rockHit,time,reduced,eyeHeight,brushed,wreckLayer) {
     const elevation=Landing.surfaceHeight(env,p.s)
+    const altitude=clamp(p.h,0,155)
+    const gridReach=900+altitude*12
     const local=([x,s,h])=>project(s-p.s,Landing.surfaceHeight(env,s)-elevation-p.h+h,x-p.x)
     const flat=(x,z)=>project(x,Landing.surfaceHeight(env,p.s+x)-elevation-p.h,z)
     function point(x,z){
@@ -735,8 +755,12 @@ const LandingReplay=(()=>{
     if(env.cliff){
       const start=Landing.endLip.at(-1)[1], finish=Landing.endLip[0][1]
       const deck=field.deckEdge()
-      const first=Math.floor((p.s-320)/4)*4, last=Math.ceil((p.s+320)/4)*4
-      shelf=[flat(first-p.s,-600),flat(last-p.s,-600)]
+      // Carry the runway to its real end. Sample distant rock on a fixed
+      // world grid so the rim stays put as the camera crosses each station.
+      const first=Math.floor(Math.min(0,p.s-gridReach)/32)*32
+      const last=Math.ceil(Math.max(finish,p.s+gridReach)/32)*32
+      const step=s=>s%32===0 && Math.abs(s-p.s)>320 ? 32 : 4
+      shelf=[flat(first-p.s,-gridReach),flat(last-p.s,-gridReach)]
       const hi=Math.max(184,p.x+150)
       const {a:scaleX,d:scaleY,e:left,f:top}=c.getTransform()
       const xmin=(-left-2)/scaleX,xmax=(c.canvas.width-left+2)/scaleX
@@ -795,15 +819,12 @@ const LandingReplay=(()=>{
         far=near
       }
       c.lineWidth=.7/scale
-      for(let s=last;s>=first && s>finish;s-=4)section(Landing.rim(s),s)
-      if(last>=start && first<=finish)
-        for(const [x,s] of Landing.endLip)section(x,s,true,s===start?deck[0].far:null)
+      for(let s=last;s>=first && s>finish;s-=step(s))section(Landing.rim(s),s)
+      for(const [x,s] of Landing.endLip)section(x,s,true,s===start?deck[0].far:null)
       const visibleDeck=[]
       for(const segment of deck){
         const {near,far}=segment
         const [x,s]=near.top
-        if(s<first)break
-        if(s>last)continue
         section(x,s,false,near)
         const dist=Math.abs(s-p.s)
         if(dist>=160)continue
@@ -819,7 +840,7 @@ const LandingReplay=(()=>{
         path([u,v,b,a],true)
         c.fillStyle='#080f19';c.fill()
       }
-      for(let s=Math.min(last,-4);s>=first;s-=4)section(Landing.rim(s),s)
+      for(let s=-4;s>=first;s-=step(s))section(Landing.rim(s),s)
       // These fragments and fixtures sit below the live edge. Paint them
       // before masking out the rock hidden by the remaining runway.
       for(const panel of field.brokenConcrete()){
@@ -942,12 +963,15 @@ const LandingReplay=(()=>{
           const patch=(x,s)=>local([p.x+x,p.s+s,floor])
           path([patch(-1600,-1600),patch(1600,-1600),patch(1600,1600),patch(-1600,1600)],true)
           c.fillStyle='#674d464b';c.fill()
-          c.strokeStyle='#c9a28e38';c.lineWidth=.8/scale
+          c.strokeStyle=gridInk(floor-p.h,290,'#c9a28e38');c.lineWidth=.8/scale
           for(let i=-20;i<=20;i++){
             const x=i*16-p.x%16,s=i*16-p.s%16
+            c.globalAlpha=smooth(2-Math.abs(x)/150)
             path([patch(x,-400),patch(x,400)],false);c.stroke()
+            c.globalAlpha=smooth(2-Math.abs(s)/150)
             path([patch(-400,s),patch(400,s)],false);c.stroke()
           }
+          c.globalAlpha=1
         }
         // Test both halves of each folded face, including the lower
         // shelves when the top edge has already passed out of view.
@@ -1047,13 +1071,16 @@ const LandingReplay=(()=>{
         }
       }
       strip(near,center-half,env.cliff?Landing.endLip[0][1]:far-near,env.width,env.cloud?'#51847742':'#40557435')
-      c.strokeStyle='#7391b82b';c.lineWidth=.8/scale
-      for(let j=-20;j<=20;j++){
+      // Keep the far ends beyond the fade when looking down a grid line.
+      const span=gridReach*1.4, radius=330+6*altitude
+      const count=Math.ceil(radius/12)
+      c.strokeStyle=gridInk(-p.h,gridReach,'#7391b82b');c.lineWidth=.8/scale
+      for(let j=-count;j<=count;j++){
         const x=12*j-p.s%12,z=-12*j-p.x%12
-        c.globalAlpha=clamp(2-Math.abs(x)/114,0,1)
-        seam(x,-280,x,280)
-        c.globalAlpha=clamp(2-Math.abs(z)/114,0,1)
-        seam(-280,z,280,z)
+        c.globalAlpha=smooth(2-2*Math.abs(x)/radius)
+        seam(x,-span,x,span)
+        c.globalAlpha=smooth(2-2*Math.abs(z)/radius)
+        seam(-span,z,span,z)
       }
       c.globalAlpha=1
       const colors={edge:'#afc8e468',center:'#b4cfed55',oldCenter:'#d5d9d440',threshold:'#a4c2e542',number:'#a4c2e542',zone:'#a4c2e531',aim:'#a4c2e531'}
@@ -1266,8 +1293,30 @@ const LandingReplay=(()=>{
     // those passing the camera. Derive visibility from the current pose
     // so reverse scrubbing and camera orbits follow the same transitions.
     if(env.trees){
-      // From high on final the sight line reaches farther into the forest.
-      const reach=145+clamp(p.h-20,0,135)*1.25
+      function outlinePine(c,height,radius,point,obscure){
+        c.strokeStyle='#77afae'
+        c.fillStyle='#1b424966'
+        const trunk=[point(0),point(height)]
+        path(trunk,false,c);c.stroke()
+        obscure?.(trunk,true)
+        for(let j=0;j<4;j++){
+          const y=height*(.15+.19*j),r=radius*(1-j*.22)
+          const a=point(y,-r)
+          const crown=[a,point(y+height*.28),point(y,r),point(y+height*.035),a]
+          path(crown,true,c);c.fill();c.stroke()
+          obscure?.(crown)
+        }
+      }
+      if(!pineTile){
+        pineTile=document.createElement('canvas')
+        pineTile.width=48;pineTile.height=104
+        const pen=pineTile.getContext('2d')
+        pen.lineWidth=1.75
+        outlinePine(pen,98,22,(y,r=0)=>[24+r,102-y,1])
+      }
+      const reach=1650+altitude*10
+      const {a,d,e,f}=c.getTransform()
+      const left=(-e-2)/a,right=(c.canvas.width-e+2)/a,top=(-f-2)/d,bottom=(c.canvas.height-f+2)/d
       for(const tree of env.trees){
         const x=tree.s-p.s
         if(Math.abs(x)>=reach)continue
@@ -1275,9 +1324,16 @@ const LandingReplay=(()=>{
         if(r2>=reach*reach)continue
         const base=project(x,-p.h,z),depth=base[2]
         if(depth<=.44)continue
-        // At 60 kt fade across about 0.8 s in the distance and 0.4 s
-        // in the foreground. Orbiting uses the same camera-depth fade.
-        const alpha=smooth((reach-Math.sqrt(r2))/80)*smooth((depth-.44)/.38)
+        // Cull against the projected trunk and crown before tracing boughs.
+        const tip=project(x,tree.h-p.h,z),r=tree.r
+        if(tree!==hitTree && !brushed.has(tree)){
+          if((base[0]+r<left*depth && tip[0]+r<left*tip[2]) ||
+             (base[0]-r>right*depth && tip[0]-r>right*tip[2]) ||
+             (base[1]<top*depth && tip[1]<top*tip[2]) ||
+             (base[1]>bottom*depth && tip[1]>bottom*tip[2]))continue
+        }
+        const range=Math.sqrt(r2)
+        const alpha=smooth(1-range/reach)*smooth((depth-.44)/.38)
         const opacity=layer?alpha*smooth((wreckDepth-depth)/.05):0
         function obscure(vertices,trunk=false){
           if(!opacity)return
@@ -1291,25 +1347,25 @@ const LandingReplay=(()=>{
         const brush=brushed.get(tree)
         // Only draw detailed boughs for a tree the plane actually touched.
         if(!brush&&tree!==hitTree){
-          // Face the simple silhouette toward the camera at every azimuth.
-          const pine=(h,d=0)=>{
-            const point=project(x,h-p.h,z)
-            point[0]+=d
-            return point
+          const strength=alpha*(.13+.14*smooth((depth-.86)/.28))
+          // Use the live projection for close-ups and wreck occlusion.
+          const height=base[1]/depth-tip[1]/Math.max(.1,tip[2])
+          const distant=opacity || tip[2]<=.1 ? 0 :
+            smooth((range-230)/180)*smooth((104-Math.abs(height)*scale)/50)
+          if(distant){
+            const w=r/(22*depth),h=height/98
+            const center=(base[0]/depth+tip[0]/tip[2])*.5
+            c.globalAlpha=strength*distant
+            c.drawImage(pineTile,center-24*w,base[1]/depth-102*h,48*w,104*h)
           }
-          c.globalAlpha=alpha*(.13+.14*smooth((depth-.86)/.28))
-          c.strokeStyle='#77afae'
-          c.lineWidth=.85/scale
-          const trunk=[base,pine(tree.h)]
-          path(trunk,false);c.stroke()
-          obscure(trunk,true)
-          for(let j=0;j<4;j++){
-            const y=tree.h*(.15+.19*j),r=tree.r*(1-j*.22)
-            const a=pine(y,-r),b=pine(y,r)
-            const crown=[a,pine(y+tree.h*.28),b,pine(y+tree.h*.035),a]
-            path(crown,true)
-            obscure(crown)
-            c.fillStyle='#1b424966';c.fill();c.stroke()
+          if(distant<1){
+            c.globalAlpha=strength*(1-distant)
+            c.lineWidth=.85/scale
+            outlinePine(c,tree.h,r,(h,d=0)=>{
+              const point=project(x,h-p.h,z)
+              point[0]+=d
+              return point
+            },obscure)
           }
           continue
         }
