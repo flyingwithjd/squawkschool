@@ -65,7 +65,10 @@ await diagramTest(async({p,width,press})=>{
     await page.goto(url)
     await page.locator('#gate-code').waitFor()
     assert.ok(await page.locator('#replayPanel').isHidden())
-    await page.evaluate(()=>localStorage.setItem('sqs.access','1'))
+    await page.evaluate(()=>{
+      localStorage.setItem('sqs.access','1')
+      localStorage.setItem('landing-lab.notch.best','998')
+    })
     await page.reload()
     await page.locator('#share-replay').waitFor()
     assert.equal(await page.locator('#title').textContent(),'Shared replay')
@@ -98,7 +101,9 @@ await diagramTest(async({p,width,press})=>{
     await page.locator('#replay-file').setInputFiles({name:'close.squawk',mimeType:'application/octet-stream',buffer:Buffer.from(good)})
     await page.locator('.phase-grade').first().waitFor()
     assert.equal(await page.locator('#kicker').textContent(),'The Notch')
-    assert.equal(await page.evaluate(()=>localStorage.getItem('landing-lab.notch.best')),null)
+    assert.equal(await page.locator('#best').textContent(),'','A retired Notch star stays off the viewer’s footer')
+    assert.deepEqual(await page.evaluate(()=>Object.entries(localStorage).filter(([key])=>key.startsWith('landing-lab.notch.best'))),
+      [['landing-lab.notch.best','998']],'Watching a replay never earns or overwrites a star')
     const landingTime=Number(await seek.inputValue())
     assert.ok(Math.abs(landingTime-(f.impacts[0].time-10))<.001)
     assert.equal(await landing.getAttribute('aria-pressed'),'true')

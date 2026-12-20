@@ -1,4 +1,4 @@
-import {encode,fromToken,maxBytes,token,version} from './recording.js?v=ec6ddadd34'
+import {encode,fromToken,maxBytes,token,version} from './recording.js?v=d5520b498f'
 
 const total=score=>score ? score.approach+score.landing : 0
 const points=score=>total(score).toLocaleString('en-US')
@@ -10,12 +10,13 @@ const pilotKeys=new Map()
 export function createRecords(base,fields,storage,watch,pause){
   // Only the claim form uploads a flight. Keep the best complete flight
   // per field on this browser, with an in-session fallback if storage fails.
-  const key=(id,suffix='.pedals')=>'landing-lab.best.v'+version+'.'+id+suffix
+  // Every new competition starts empty on this device, just like D1.
+  const key=id=>'landing-lab.best.v'+version+'.'+id+'.g'+Landing.recordGeneration
   const memory=new Map()
-  function best(id,suffix){
-    const local=suffix===undefined?memory.get(id):null
+  function best(id){
+    const local=memory.get(id)
     try{
-      const saved=JSON.parse(storage?.getItem(key(id,suffix)))
+      const saved=JSON.parse(storage?.getItem(key(id)))
       if(saved?.course===id && typeof saved.token==='string' &&
         [saved.approach,saved.landing].every(n=>Number.isInteger(n) && n>0 && n<=1000) &&
         (total(saved)>total(local) || (saved.publishedId && saved.token===local?.token)))return saved
@@ -205,12 +206,7 @@ export function createRecords(base,fields,storage,watch,pause){
         pair.append(button)
         return button
       }
-      // Show the latest available best. Earlier physics can
-      // still be watched but can't be submitted or block a new best.
-      const previous=!mine && id==='medium' && (best(id,'.mesaV2') || best(id,'.slip') || best(id,'.rudder'))
-      const watchable=mine || previous || best(id,'')
-      const detail=mine?'On this device':previous?'Earlier model':watchable?'Auto rudder':''
-      cell('Your best',watchable,detail,watchable && (b=>play(b,id,watchable)))
+      cell('Your best',mine,mine?'On this device':'',mine && (b=>play(b,id,mine)))
       const global=cell('Global record',record,record?.pilot||'',record && (b=>play(b,id)))
       if(leaders===null){
         global.querySelector('b').textContent='Retry'
@@ -257,8 +253,8 @@ export function createRecords(base,fields,storage,watch,pause){
     const course=f.env.difficulty,flight={course,approach,landing}
     // An older open tab can lazy-load this module after the update. Don't
     // put its old flight into the new model's personal best slot.
-    if(!f.pedalModel){
-      panel.textContent='The rudder controls have changed. Use Share replay to save this flight, then refresh to compete.'
+    if(!f.rolloutV2 || f.recordGeneration!==Landing.recordGeneration){
+      panel.textContent='The leaderboard has reset. Use Share replay to save this flight, then refresh to compete.'
       return
     }
     if(total(flight)>total(best(course))){

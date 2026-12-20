@@ -75,7 +75,7 @@ function fly(kind,hz=120){
     if(tape.steps%(120/hz)===0){
       controls=L.demo(f)
       if(kind==='neutral')controls.rudder=0
-      if(kind==='hold' && f.contact)controls.rudder=.36
+      if(kind==='hold' && f.contact)controls.rudder=.4
     }
     tape.step(f,controls)
   }
@@ -95,4 +95,25 @@ assert.ok(crab.rollOffset>15 && crab.x<0 && held.x>15,'No automatic runway align
 assert.ok(L.report(crab).approach.points>950,'A crab with good ground track is valid on approach')
 assert.match(L.report(crab).landing.text,/right rudder/)
 assert.match(L.report(held).landing.text,/steer/)
+// Opposite half-second pedal corrections should still change heading on
+// the mains alone, with a smooth increase as the nose tire gains traction.
+function pulse(field,when,delta,previous=false){
+  const f=L.initial('final',L.practice(field,479),true)
+  if(previous){delete f.rolloutV2;delete f.recordGeneration}
+  while(!f.ended && f.time<65 && f.rollTime<when+.5){
+    const stick=L.demo(f)
+    if(f.rollTime>=when)stick.rudder+=delta
+    L.advance(f,stick,L.dt)
+  }
+  assert.ok(!f.ended && f.wheels.left.touched && f.wheels.right.touched)
+  assert.equal(f.wheels.nose.touched,when>3)
+  return f.yaw
+}
+for(const field of Object.keys(L.airports)){
+  const change=(at,previous)=>pulse(field,at,.15,previous)-pulse(field,at,-.15,previous)
+  const mains=change(2),steering=change(3.5)
+  assert.ok(mains>.4 && mains<1.5 && steering>.3 && steering<1.5,field)
+  assert.ok(mains>change(2,true)+.2,field+' keeps the rudder responsive before the nose settles')
+  assert.ok(steering<2*mains,field+' no sudden grab on nosewheel contact')
+}
 console.log('All-course pedals and demo flights, High Mesa slip energy, bank, pitch tradeoff, touchdown alignment and nosewheel steering passed')

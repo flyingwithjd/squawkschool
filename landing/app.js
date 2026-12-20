@@ -1,4 +1,4 @@
-import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=ec6ddadd34'
+import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=d5520b498f'
 
 whenUnlocked(() => {
   const $ = id => document.getElementById(id)
@@ -61,12 +61,13 @@ whenUnlocked(() => {
     }else courses.append(card)
   }
   let f, mode = 'ready', dialog = '', previousFocus, lastCue
-  let history = [], best = null, previousTime, carry = 0, frame, drag
+  const sessionBests=new Map()
+  let history = [], previousTime, carry = 0, frame, drag
   let tape, shared
-  const recording=()=>import('./recording.js?v=ec6ddadd34')
+  const recording=()=>import('./recording.js?v=d5520b498f')
   let book
   async function records(){
-    const {createRecords}=await import('./records.js?v=ec6ddadd34')
+    const {createRecords}=await import('./records.js?v=d5520b498f')
     return book??=createRecords(recordsUrl,fields,storage,watchReplay,()=>disposeReplay?.pause())
   }
   let sound, assisted = false
@@ -93,7 +94,7 @@ whenUnlocked(() => {
     }
     await Promise.all(Object.values(tasks))
     loadEngine()
-    log=flightLog(storage)
+    log=flightLog(storage,Landing.recordGeneration)
     scene=airport($('view'))
   }
   function showCourse(id,focus=true){
@@ -233,6 +234,7 @@ whenUnlocked(() => {
     rudder.hidden=!pedals
     $('restart').hidden=mode==='ready'
     markerButton.hidden=picking || !!f.env.night
+    const best=sessionBests.get(course)
     const nightBest=!picking && f.env.night && log.nightBest()
     $('best').textContent=picking && recordsUrl?'Records · Approach + Landing / 2,000':
       nightBest?'★ Best landing · '+Landing.scoreLetter(nightBest)+' · '+nightBest+' / 1,000':
@@ -385,7 +387,7 @@ whenUnlocked(() => {
     if(brush&&!f.ended&&!f.stalled&&!f.warning&&f.time-brush.last<1.35){
       const side=brush.side<0?'Left':'Right'
       const part=brush.part==='wing'?side+' wing':brush.part==='tail'?'Tail':'Airframe'
-      return cue('Brush',part+' caught branches.','Correct the pull and level the wings.','Branch contact')
+      return cue('Brush',part+' caught branches.','Counter the pull and stop the drift.','Branch contact')
     }
     const drift = f.x + 4*Landing.groundVelocity(f).x
     if(mode==='ready') {
@@ -396,7 +398,7 @@ whenUnlocked(() => {
         'A / D adjust the rudder. Release to hold. S to center.'
       cue(e.name,dimensions(e)+' · '+conditions(e),brief)
     } else if(f.reason) {
-      cue('Approach ended',f.reason,'See the landing report for details.')
+      cue('Approach ended',f.reason,'Let’s roll the replay.')
     } else if(f.contact && f.env.cliff && Landing.wetness(f.s)>.5) {
       cue('Touchdown','Wet runway.','Hold light back pressure. Braking is automatic.',f.rollTime<1?'Touchdown':'')
     } else if(f.contact && f.rollTime<.35) {
@@ -405,19 +407,19 @@ whenUnlocked(() => {
       const left=Math.max(0,Math.round(runwayLeft(f)))
       const tip=f.env.grass?left+(f.env.cliff?' ft of runway left.':' ft of grass left.'):'Hold the centerline.'
       cue('Rollout',f.wheels.nose.touched?tip:'Ease the nose down.',
-        f.env.cliff?'Rough pavement. Braking is automatic.':f.env.grass?'Watch the ruts. Braking is automatic.':f.manualRudder?'Steer with small rudder inputs. Braking is automatic.':'Keep flying the yoke against the wind. Braking is automatic.', f.rollTime<1?'Touchdown':'')
+        f.env.cliff?'Rough pavement. Braking is automatic.':f.env.grass?'Watch the ruts. Braking is automatic.':f.manualRudder?'We’ve got the brakes. Steer with small pedal inputs.':'Keep flying the yoke against the wind. Braking is automatic.', f.rollTime<1?'Touchdown':'')
     } else if(f.stalled) {
       cue('Stall','The wing has lost lift.', 'Ease the yoke forward to reduce the angle of attack.', 'Stall')
     } else if(f.warning) {
       cue('Stall warning','The angle of attack is high.', 'Ease off the back pressure and watch your speed.', 'Stall warning')
     } else if(f.bounces) {
-      cue('Bounce','You’re airborne again.', 'Keep the wings level. A severe bounce calls for a go-around.', 'Bounce')
+      cue('Bounce','Back for an encore!', 'Hold your wind correction and keep the nose lined up.', 'Bounce')
     } else if(f.slipModel && Math.abs(f.yaw-f.track)>9) {
       cue('Deep slip','Watch the sink rate.', 'Ease the pedals and unwind the bank together to reduce drag.', 'Deep slip')
     } else if(f.idle) {
       const pedalCue=f.slipModel && Math.abs(f.yaw)>1.5?
         (f.rudder*f.yaw>0?'Ease rudder':f.yaw<0?'Right rudder':'Left rudder'):''
-      if(f.vz>1.1 || f.h>22) cue('Balloon','The airplane is rising.', 'Ease the pull a little and watch the speed.', 'Rising')
+      if(f.vz>1.1 || f.h>22) cue('Balloon','Going up?', 'Ease the pull a little and watch your speed.', 'Rising')
       else if(f.roundout===null) cue('Roundout','Look farther down the runway.', 'Use peripheral vision to judge height from the runway edges.', 'Power to idle')
       else if(f.pull<.09 || (f.time-f.roundout<.7 && f.pull<.2)) cue('Flare','Ease the yoke back.', 'Pull down gently. Keep your gaze down the runway.',pedalCue?'Flare · '+pedalCue:'Flare')
       else if(f.vz < -3.4 && f.h<6) cue('Flare','The descent is still fast.', 'Ease back a little more to soften contact.', 'Sink rate')
@@ -440,21 +442,21 @@ whenUnlocked(() => {
     } else if(f.env.grass && f.s< -250) {
       cue('Final','Clear the treetops.', 'Watch for a change in wind as you enter the clearing.')
     } else if(Landing.kias(f)>70) {
-      cue('Fast','The nose is low.', 'Extra speed can make the airplane float in ground effect.', 'High speed')
+      cue('Fast','A little speedy!', 'Extra speed can keep you floating down the runway.', 'High speed')
     } else if(Landing.kias(f)<58) {
       cue('Low speed','Watch your airspeed.', 'Ease back pressure. Trying to stretch the glide can lead to a stall.', 'Low speed')
     } else if(f.slipModel && f.h<45) {
-      cue('Short final','Line up the nose with the pedals.', 'Bank into the wind to stop drift. Use opposite rudder to face down the runway.')
+      cue('Short final','Line up the nose with the pedals.', 'Bank just enough to stop drift. In a crosswind, let the upwind main touch first.')
     } else if(f.power<1) {
       cue('Final','Power is easing back.', 'Watch the airspeed and look down the runway. Idle at 20 ft.')
     } else if(Math.abs(f.bank)>7) {
-      cue('Bank',f.bank>0?'Roll left to level.':'Roll right to level.', 'Centering the yoke leaves you in a bank.')
+      cue('Bank',f.bank>0?'Roll left a little.':'Roll right a little.', 'Keep just enough bank to stop drift.')
     } else if(f.h - path(f.s,f.env) > 8 || f.vz>=0) {
       cue('High','Lower the nose slightly.', 'Push up gently and watch your airspeed.')
     } else if(f.h - path(f.s,f.env) < -8 || f.vz < -10) {
       cue('Low','Check your descent rate.', 'Avoid pushing the nose down. Keep an eye on your airspeed.')
     } else if(Math.abs(drift)>13) {
-      cue('Line up',drift<0?'Bank slightly right.':'Bank slightly left.', 'Correct the drift, then roll back to level.')
+      cue('Line up',drift<0?'Bank slightly right.':'Bank slightly left.', 'Ease off the bank as you reach the centerline.')
     } else if(f.env.mesa && f.s< -430) {
       cue('Final','Watch for drift to the right.', 'The blue diamond shows your path. Bank to keep it between the gold runway marks.')
     } else if(f.env.lake && f.s< -550) {
@@ -712,7 +714,7 @@ whenUnlocked(() => {
   function help() {
     const {aim}=picking?LandingFields.easy:f.env
     sheet('help','Cessna 172S','How to fly',
-      '<p><strong>1 &nbsp; Fly the yoke.</strong> Choose a course to see the cockpit. Grab the yoke or press Start to fly immediately. Pull down to raise the nose, push up to lower it, and move sideways to bank. Release to center the yoke. Bank the other way to level out. The wind display shows where the crosswind comes from as you face down the runway. The windsock at Valley, High Mesa and Pine Hollow shows the wind at the runway. With sound on, listen for a rush of air as a gust hits.</p>'+
+      '<p><strong>1 &nbsp; Fly the yoke.</strong> Choose a course to see the cockpit. Grab the yoke or press Start to fly immediately. Pull down to raise the nose, push up to lower it, and move sideways to bank. Release to center the yoke. Turn the yoke the other way to reduce bank. The wind display shows where the crosswind comes from as you face down the runway. The windsock at Valley, High Mesa and Pine Hollow shows the wind at the runway. With sound on, listen for a rush of air as a gust hits.</p>'+
       '<p><strong>Manual rudder.</strong> Press A for left rudder or D for right. Tap for a small correction or hold to move faster. Release the key to keep that position. Press S to ease back to center.</p>'+
       '<p><strong>Touch controls.</strong> Slide your left thumb across the pedals while flying the yoke with your right. Lift your left thumb to ease the pedals back to center.</p>'+
       '<p><strong>2 &nbsp; Track the centerline.</strong> Watch the runway edges for sideways drift. At Pine Hollow, line up between the wheel tracks in the grass. Make small corrections and keep just enough bank into the wind to cancel drift.</p>'+
@@ -730,11 +732,12 @@ whenUnlocked(() => {
       '<p><strong>Stall warning.</strong> Listen for the horn as the angle of attack increases. In a gradual slowdown it starts about 5–10 knots before the stall.</p>'+
       (audible?'<button id="listen"><svg aria-hidden="true"><use href="#audio"/></svg>Hear stall horn</button>':'')+
       '<p><strong>3 &nbsp; Power and flare.</strong> Power eases back automatically below 56 ft and reaches idle at 20 ft over the runway. Look farther down the runway and use the edges to judge height. Look for the flare cue. Extra speed can make you float.</p>'+
-      '<p><strong>4 &nbsp; Touchdown.</strong> A hard arrival can put you back in the air. Lower the nose gently. Use the yoke to control the wings and small pedal inputs to steer through rollout. The hardest impact counts. Bounces lower your landing grade. Keep flying until all three wheels settle. Choose <strong>Try again</strong> to reset, then grab the yoke when you’re ready.</p>'+
+      '<p><strong>4 &nbsp; Touchdown.</strong> In a crosswind, bank just enough into the wind to stop drift. Use opposite rudder to point the nose down the runway. Let the upwind main wheel touch first. With wind from the right, that’s the right main. Let the other main settle, then lower the nose gently. Steer with small pedal inputs on rollout. The hardest impact counts and bounces cost points.</p>'+
       '<p><strong>Start over.</strong> Select Restart or press R to reset the approach, even during rollout. Choose Courses to switch runways.</p>'+
       '<p><strong>Approach grade.</strong> After you have time to line up, the simulator tracks your glide path, speed, bank and distance from center. It also checks your ground track and descent as power reaches idle at about 20 ft. That locks in your Approach grade.</p>'+
       '<p><strong>Landing grade.</strong> The flare, touchdown and rollout earn a separate score out of 1,000. The leaderboard combines both scores. A crash or runway departure gives the whole flight an F and shows what happened.</p>'+
-      '<p><strong>A+ landing</strong> &nbsp; Touch down '+(aim+50).toLocaleString('en-US')+'–'+(aim+400).toLocaleString('en-US')+' ft past the threshold at 44–51 KIAS and 40 ft/min or less. Stay within 4 ft of center with 6–9.5° nose up and heading within 0.65° of the runway. The game allows 1° of bank plus 0.4° per knot of crosswind when banking into the wind, up to 4° total. Avoid stalls, ballooning and bounces. Keep drift below 1.2 ft/s at contact and nosewheel sink at or below 25 ft/min. During rollout, stay within 7 ft of center and below 3° of bank or the upwind allowance if greater.</p>'+
+      '<p><strong>A+ landing</strong> &nbsp; Touch down '+(aim+50).toLocaleString('en-US')+'–'+(aim+400).toLocaleString('en-US')+' ft past the threshold at 44–51 KIAS and 40 ft/min or less. Stay within 4 ft of center with 6–9.5° nose up. Avoid stalls, ballooning and bounces. Settle the nosewheel at 25 ft/min or less. Stay within 7 ft of center on rollout.</p>'+
+      '<p><strong>A+ alignment.</strong> In a crosswind, aim for the upwind main first. Both mains touching together can still earn A+. Keep the nose within 0.65° of runway heading. Limit drift to 1.2 ft/s and tire scrub (sideways speed across the wheels) to 1.5 ft/s at contact. The bank limit is 1° plus 0.4° per knot when banking into the wind, up to 4° total. On rollout, stay below 3° of bank or the upwind limit if higher.</p>'+
       '<p class="fine">These are game targets. Speed targets vary with weight. Pitch reads about 2.5° with all three wheels on level pavement. Power and braking are automatic. You control the rudder on every course. Height shows wheel clearance. Grades are for this experiment only. See the <a target="_blank" rel="noopener" href="https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/10_afh_ch9.pdf">FAA Airplane Flying Handbook, chapter 9</a>.</p>',
       mode==='ready'?[['Back',resume,true]]:[['Resume',resume,true]])
     if($('listen')) $('listen').onclick=()=>{
@@ -757,17 +760,19 @@ whenUnlocked(() => {
     const {failure,approach,landing}=Landing.report(f)
     const c=Landing.hardestImpact(f), example=mode==='demo'||shared?.kind==='demo'
     const points=landing?.points
+    const personal=!shared && !example && !assisted && f.rolloutV2 && f.recordGeneration===Landing.recordGeneration
     const distance=v=>Math.round(v).toLocaleString('en-US')
     const wheel={left:'Left main',right:'Right main',nose:'Nosewheel'}
     let body=''
     if(c && (!f.excursion || damage)) {
       const stat=(label,value,unit)=>'<div>'+label+'<b>'+value+' <small>'+unit+'</small></b></div>'
-      const first=f.impacts[0].first.map(k=>wheel[k]).join(' + ')
-      const actual=f.impacts[0]
+      const actual=f.impacts[0], wind=Landing.crosswindTouchdown(f)
+      const first=wind?.order==='together'?'Mains together (wind from '+wind.side+')':
+        actual.first.map(k=>wheel[k]).join(' + ')+' first'+(wind?' ('+wind.order+')':'')
       body='<div class="metrics">'+stat('Peak sink',distance(Math.max(c.sink,Landing.mainSink(f),f.noseSink)),'FPM')+
         stat('Offset',distance(Math.abs(c.x)),'FT')+stat('Speed',distance(Landing.indicated(c.speed)),'KIAS')+'</div>'+
-        (f.bounces?'<p><strong>'+f.impacts.map(hit=>distance(hit.sink)).join(' → ')+' ft/min</strong> · Peak rebound '+f.bounceHeight.toFixed(1)+' ft</p>':'')+
-        '<p class="fine">'+first+' first · '+distance(Math.abs(actual.s))+' ft '+(actual.s>=0?'past':'before')+' the threshold · '+signed(Math.round(actual.pitch*10)/10)+'° pitch · '+Math.abs(actual.bank).toFixed(1)+'° bank</p>'
+        (f.bounces?'<p><strong>'+f.impacts.map(hit=>distance(hit.sink)).join(' → ')+' ft/min</strong> · Highest hop '+f.bounceHeight.toFixed(1)+' ft</p>':'')+
+        '<p class="fine">'+first+' · '+distance(Math.abs(actual.s))+' ft '+(actual.s>=0?'past':'before')+' the threshold · '+signed(Math.round(actual.pitch*10)/10)+'° pitch · '+Math.abs(actual.bank).toFixed(1)+'° bank</p>'
       if(f.slipModel){
         const direction=value=>Math.abs(value)<.05?'':value<0?' left':' right'
         body+='<p class="fine">Nose '+Math.abs(actual.drift).toFixed(1)+'°'+direction(actual.drift)+' · Drift '+Math.abs(actual.lateral).toFixed(1)+' ft/s'+direction(actual.lateral)+'</p>'
@@ -780,7 +785,7 @@ whenUnlocked(() => {
       const crossing=hit.touchdown?'touched down <b>'+LandingReplay.distanceOut(hit.outside)+'</b> beyond the '+side+' edge':
         'crossed the '+side+' edge <b>'+distance(Math.max(0,hit.s-f.impacts[0].s))+' ft</b> after touchdown'
       body='<p class="edgeReport"><strong>'+wheel[hit.key]+'</strong> '+crossing+', '+location+'.</p>'+
-        '<p class="fine">The dot marks the tire’s center. The blue line marks the runway edge.</p>'
+        '<p class="fine">'+(hit.touchdown && hit.outside<1?'We checked the tape. ':'')+'The dot marks the tire’s center. The blue line marks the runway edge.</p>'
     }
     if(f.treeHit || f.rockHit){
       const h=Landing.clearance(f)
@@ -792,19 +797,19 @@ whenUnlocked(() => {
       const contact=f.fracture?'Slab strike':part+' hit wreckage'
       body+='<p class="fine">'+contact+' · '+distance(hit.s)+' ft down the runway · '+Math.abs(hit.x).toFixed(1)+' ft '+(hit.x<0?'left':'right')+' of center</p>'
     }else if(f.departure?.end){
-      body+='<p class="fine">Broken runway end · '+distance(f.s)+' ft down the strip · '+distance(Landing.kias(f))+' KIAS</p>'
+      body+='<p class="fine">Out of runway · '+distance(f.s)+' ft down the strip · '+distance(Landing.kias(f))+' KIAS</p>'
     }else if(f.departure)body+='<p class="fine">Right edge · '+distance(f.s)+' ft down the strip · '+distance(Landing.kias(f))+' KIAS</p>'
     if(landing && f.env.grass && !f.speed){
       const left=runwayLeft(f)
       const remaining=f.onPanel && left<10?left.toFixed(1):distance(left)
-      const cleared=!shared && log.finishNight(f,points,example||assisted)
+      const cleared=personal && log.finishNight(f,points,false)
       if(cleared)landing.title='The Notch conquered'
-      body+='<p class="stopDistance">'+(cleared?'★ ':'')+'Full stop · '+remaining+' ft to spare</p>'
+      body+='<p class="stopDistance">'+(cleared?'★ ':'')+'Full stop · '+remaining+' ft to spare'+(points && left<10?' · Nobody sneeze!':'')+'</p>'
     }
     if(damage)body='<section id="crashReport" aria-label="Crash report">'+
       (damage.label===failure?.title?'':'<span class="damageLabel">'+damage.label+'</span>')+
       '<span>Peak cabin load <strong id="peakLoad">—</strong></span></section>'+body
-    if(!shared && !example && !assisted && points && (!best || points>best.score))best={letter:landing.letter,score:points}
+    if(personal && points>(sessionBests.get(course)?.score??0))sessionBests.set(course,{letter:landing.letter,score:points})
     const eligible=recordsUrl && !shared && !example && !assisted && approach?.points && points
     const label=shared?.record?.label || (shared?(example?'Shared demo':shared.kind==='assisted'?'Shared assisted flight':'Shared replay'):
       example?'Demo':assisted?'Assisted flight':eligible?'Combined · '+distance(approach.points+points)+' / 2,000':'Flight review')

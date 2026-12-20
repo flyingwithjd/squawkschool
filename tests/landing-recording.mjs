@@ -5,8 +5,12 @@ import R from '../landing/replay.js'
 import {encode,decode,fromToken,token,reconstruct,maxBytes} from '../landing/recording.js'
 
 async function flight(course,kind,hz=0,{strike=false,pedalModel=true,manualRudder=pedalModel,
-  slipModel=pedalModel,mesaV2=pedalModel}={}){
+  slipModel=pedalModel,mesaV2=pedalModel,rolloutV2=pedalModel}={}){
   const f=L.initial('final',L.practice(course,479),slipModel,mesaV2,pedalModel)
+  if(!rolloutV2){
+    delete f.rolloutV2
+    delete f.recordGeneration
+  }
   if(manualRudder && !slipModel)f.manualRudder=true
   if(strike)f.directStrike=L.directStrike(f.env.storm,0)
   const tape=L.inputTape(),history=[]
@@ -26,6 +30,8 @@ async function flight(course,kind,hz=0,{strike=false,pedalModel=true,manualRudde
   assert.equal(data.slipModel,slipModel)
   assert.equal(data.mesaV2,mesaV2)
   assert.equal(data.pedalModel,pedalModel)
+  assert.equal(data.rolloutV2,rolloutV2)
+  assert.equal(data.recordGeneration,rolloutV2?L.recordGeneration:undefined)
   assert.equal(data.steps,tape.steps)
   assert.equal(data.demoSteps,tape.demoSteps)
   const restored=reconstruct(data,L,R)
@@ -34,10 +40,27 @@ async function flight(course,kind,hz=0,{strike=false,pedalModel=true,manualRudde
   assert.equal(!!restored.f.slipModel,slipModel)
   assert.equal(!!restored.f.mesaV2,mesaV2)
   assert.equal(!!restored.f.pedalModel,pedalModel)
+  assert.equal(!!restored.f.rolloutV2,rolloutV2)
+  assert.equal(restored.f.recordGeneration,data.recordGeneration)
   assert.deepEqual(restored.history,history)
   assert.deepEqual(restored.f.lightningHit,f.lightningHit)
   assert.deepEqual(restored.f.env.storm,f.env.storm)
   assert.deepEqual(L.report(restored.f),L.report(f))
+  // A hot-loaded codec must not replay a new flight in an older simulator.
+  if(rolloutV2 && kind==='demo'){
+    await assert.rejects(encode({...f,recordGeneration:0},tape,kind),/incomplete/)
+    assert.throws(()=>reconstruct({...data,recordGeneration:L.recordGeneration+1},L),/version/)
+    const prior={...data,recordGeneration:L.recordGeneration-1}
+    const archived=reconstruct(prior,L).f
+    assert.equal(archived.recordGeneration,prior.recordGeneration)
+    assert.deepEqual(await decode(await encode(archived,tape,kind)),prior)
+    const older={...L,initial(...args){
+      const old=L.initial(...args)
+      delete old.rolloutV2
+      return old
+    }}
+    assert.throws(()=>reconstruct(data,older),/version/)
+  }
   assert.throws(()=>reconstruct({...data,steps:data.steps+1},L,R),/version/)
   await assert.rejects(decode(bytes.slice(0,-1)),/incomplete/)
   const corrupt=bytes.slice()
@@ -47,6 +70,7 @@ async function flight(course,kind,hz=0,{strike=false,pedalModel=true,manualRudde
   return bytes.length
 }
 for(const id of Object.keys(L.airports)){
+  await flight(id,'manual',30,{rolloutV2:false})
   for(const pedalModel of [false,true]){
     await flight(id,'demo',0,{pedalModel})
     await flight(id,'assisted',30,{pedalModel})
@@ -70,8 +94,27 @@ for(const [slipModel,mesaV2] of [[false,false],[true,false],[true,true]]){
 for(const link of ['U1EBAQAEAIQYAOpsoCWwotmiAovnfwc','U1EBAAAGAIQYAOpsoCWwotmiArAZhIo',
   'U1EBAQAKAIQYAOpsoCWwotmiAik0o5I','U1EBAQAQAIQYAOpsoCWwotmiAk8W-14',
   'U1EBAQAWAIQYAOpsoCWwotmiAq02-Xc','U1EBAQAuAIQYAOpsoCWwotmiAuUM9xE',
+  'U1EBAQBeAIQYAOpsoCWwotmiAvWpIRc',
   'U1EBAQAIAIQYAOpsoCWwotmiAmfhbfw','U1EBAQAHAIQYAOpsoCWwotmiAhiwzmE']){
   await assert.rejects(decode(fromToken(link)),/incomplete/)
+}
+
+// These flights have manual pedals but predate the new rollout and grades.
+for(const [link,approach,landing] of [
+  ['U1EBAAEeAI8gjyCU6gEgxbvyiAhw6hv3',997,990],
+  ['U1EBAQEeAMogyiDO4QEuxbvyiAjAz1FO',988,987],
+  ['U1EBAgEe3wOrJasl-sQBCcW78ogI9234yA',985,986],
+  ['U1EBAwEeAMsmyyac0QEAxbvyiAiq0xDl',986,991]
+]){
+  const data=await decode(fromToken(link))
+  assert.ok(data.pedalModel && !data.rolloutV2)
+  const {f}=reconstruct(data,L)
+  assert.ok(!f.rolloutV2)
+  assert.equal(f.recordGeneration,undefined)
+  const report=L.report(f)
+  assert.deepEqual([report.approach.points,report.landing.points],[approach,landing])
+  const tape={steps:data.steps,demoSteps:data.demoSteps,changes:[]}
+  assert.equal(token(await encode(f,tape,data.kind)),link)
 }
 
 // Captured before pedals launched on every course, including the last
@@ -142,6 +185,7 @@ for(const link of ['U1EBAQEGAMEgwSDo4AEwxbvyiAid_AF5','U1EBAQAGANcWAPROjxywotmiA
   await assert.rejects(encode({...f,manualRudder:false,slipModel:true},tape,'manual'),/incomplete/)
   await assert.rejects(encode({...f,mesaV2:true},tape,'manual'),/incomplete/)
   await assert.rejects(encode({...f,slipModel:true,pedalModel:true},tape,'manual'),/incomplete/)
+  await assert.rejects(encode({...f,slipModel:true,mesaV2:true,rolloutV2:true},tape,'manual'),/incomplete/)
   await assert.rejects(encode({...f,directStrike:true,slipModel:true},tape,'manual'),/incomplete/)
 }
 await assert.rejects(decode(gzipSync(new Uint8Array(maxBytes+1))),/incomplete/)

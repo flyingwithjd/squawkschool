@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {diagramTest} from './viz-driver.mjs'
 import L from '../landing/flight.js'
 const medals=['Gold','Silver','Bronze']
+const bestKey=id=>'landing-lab.best.v1.'+id+'.g'+L.recordGeneration
 
 const hub=new URL('landing/',process.env.BASE||'http://127.0.0.1:8894/')
 const api=new URL(process.env.RECORDS_URL||'about:blank')
@@ -29,15 +30,16 @@ async function setup(page){
   }
 }
 
-async function land(p,bias){
+async function land(p,bias,oldTab=false){
   // Deliver repeatable test yoke movements through the manual input path.
-  await p.evaluate(bias=>{
+  await p.evaluate(([bias,oldTab])=>{
     const raf=window.requestAnimationFrame,queue=[]
     const create=Landing.inputTape
     Landing.inputTape=()=>{
       const tape=create(),step=tape.step.bind(tape)
       let input
       tape.step=f=>{
+        if(oldTab)f.recordGeneration=Landing.recordGeneration-1
         if(tape.steps%6===0)input=Landing.demo({...f,x:f.x+bias})
         step(f,input)
       }
@@ -56,7 +58,7 @@ async function land(p,bias){
       window.requestAnimationFrame=raf
       queue.forEach(action=>raf(action))
     }
-  },bias)
+  },[bias,oldTab])
 }
 let round=0
 await diagramTest(async({p,press,width})=>{
@@ -126,8 +128,8 @@ await diagramTest(async({p,press,width})=>{
   const board=(await (await fetch(api,{redirect:'error'})).json()).filter(row=>row.course==='easy')
   assert.equal(board.length,rank)
   const current=board.at(-1)
-  assert.ok(current.id>1_000_000_000)
-  assert.ok(await p.evaluate(()=>localStorage.getItem('landing-lab.best.v1.easy.pedals')))
+  assert.ok(current.id>2_000_000_000)
+  assert.ok(await p.evaluate(key=>localStorage.getItem(key),bestKey('easy')))
   assert.equal(current.pilot,pilot)
   assert.equal(current.rank,rank)
   const total=row=>(row.approach+row.landing).toLocaleString('en-US')
@@ -210,63 +212,38 @@ await diagramTest(async({p,press,width})=>{
       assert.equal(await copied.locator('.cameraMode').getAttribute('aria-pressed'),'false')
       await copied.close()
 
-      // All earlier High Mesa models are watchable. None can claim a
-      // medal or crowd out a lower-scoring flight using the new model.
-      const oldKey='landing-lab.best.v1.medium'
-      await page.evaluate(()=>{
-        for(const [course,token] of [['easy','U1EBAAAAAOIWAKhkpgywotmiAjvZTPc'],
-          ['hard','U1EBAgAA3wPKEwDLBKsolY-9_QtIH9cz'],['impossible','U1EBAwAAALAGANWJArMMpqGyiw1r_ZAr']]){
-          localStorage.setItem('landing-lab.best.v1.'+course,JSON.stringify({course,approach:1000,landing:1000,token}))
+      // All old personal scores must disappear, including the earlier
+      // pedal trials. An existing replay link must still play independently.
+      const oldReplay='U1EBAQEeAMogyiDO4QEuxbvyiAjAz1FO'
+      await page.evaluate(token=>{
+        for(const course of Object.keys(Landing.airports)){
+          for(const suffix of ['','.rudder','.slip','.mesaV2','.pedals','.pedalsV2','.g'+(Landing.recordGeneration-1)]){
+            localStorage.setItem('landing-lab.best.v1.'+course+suffix,JSON.stringify({
+              course,approach:1000,landing:1000,token
+            }))
+          }
         }
-      })
-      await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({
-        course:'medium',approach:1000,landing:1000,token:'U1EBAQAAAKULAM1rmg6N97aaBAD1UQC_gr0D'
-      })),oldKey)
+      },oldReplay)
+      await page.goto(new URL('intermediate/#replay='+oldReplay,hub).href)
+      await page.locator('#overlay[data-shared] .replayRudder').waitFor()
+      const oldGrades=await page.locator('#grades .phase-score').allTextContents()
+      assert.deepEqual(oldGrades.map(s=>Number(s.split('/')[0].trim())),[988,987])
       await page.goto(hub.href)
-      const mesa=page.locator('#records-medium')
-      await mesa.locator('.top-places:enabled').waitFor()
-      for(const id of ['easy','hard','impossible']){
+      for(const id of Object.keys(L.airports)){
         const panel=page.locator('#records-'+id)
-        assert.ok(await panel.locator('.record-pair button').first().isEnabled())
+        await panel.locator('.top-places:enabled').waitFor()
+        assert.ok(await panel.locator('.record-pair button').first().isDisabled())
+        assert.equal(await panel.locator('.record-pair b').first().innerText(),'—')
         assert.equal(await panel.locator('.offer-record').count(),0)
       }
-      assert.equal(await mesa.locator('.offer-record').count(),0)
-      await mesa.locator('.record-pair button').first().click()
-      await page.locator('#overlay[data-shared]').waitFor()
-      assert.equal(await page.locator('.replayRudder').count(),0)
-      await page.goBack()
-      await page.evaluate(key=>localStorage.setItem(key+'.rudder',JSON.stringify({
-        course:'medium',approach:1000,landing:1000,token:'U1EBAQACAP0XAOBr_iCwotmiAikBgAAAhQL_fwAAPQAAAAAp77N5'
-      })),oldKey)
-      await page.reload()
-      await mesa.locator('.top-places:enabled').waitFor()
-      assert.equal(await mesa.locator('.offer-record').count(),0)
-      await mesa.locator('.record-pair button').first().click()
-      await page.locator('#overlay[data-shared] .replayRudder').waitFor()
-      await page.goBack()
-      const slipToken='U1EBAQAGANcWAPROjxywotmiAikBgAAAhQL_fwAAPQAAAAAOZKAB'
-      await page.evaluate(([key,token])=>localStorage.setItem(key+'.slip',JSON.stringify({
-        course:'medium',approach:1000,landing:1000,token
-      })),[oldKey,slipToken])
-      await page.reload()
-      await mesa.locator('.top-places:enabled').waitFor()
-      assert.equal(await mesa.locator('.offer-record').count(),0)
-      await mesa.locator('.record-pair button').first().click()
-      await page.locator('#overlay[data-shared] .replayRudder').waitFor()
-      assert.ok(page.url().endsWith('#replay='+slipToken))
-      await page.goBack()
-      const trialToken='U1EBAQAOAIoYAJptgAqwotmiAo3cePY'
-      await page.evaluate(([key,token])=>localStorage.setItem(key+'.mesaV2',JSON.stringify({
-        course:'medium',approach:1000,landing:1000,token
-      })),[oldKey,trialToken])
-      await page.reload()
-      await mesa.locator('.top-places:enabled').waitFor()
-      assert.equal(await mesa.locator('.offer-record').count(),0)
-      await mesa.locator('.record-pair button').first().click()
-      await page.locator('#overlay[data-shared] .replayRudder').waitFor()
-      assert.ok(page.url().endsWith('#replay='+trialToken))
-      await page.goBack()
       await page.locator('.course-card[data-field=medium]').click()
+      await page.locator('#rudder').waitFor()
+      // An old flight can finish after the browser has fetched records.js
+      // from the new release. It must never save into the new score slot.
+      await land(page,2,true)
+      await page.getByText(/leaderboard has reset/).waitFor()
+      assert.equal(await page.evaluate(key=>localStorage.getItem(key),bestKey('medium')),null)
+      await page.reload()
       await page.locator('#rudder').waitFor()
       await land(page,2)
       await page.locator('.replayRudder').waitFor()
@@ -278,9 +255,7 @@ await diagramTest(async({p,press,width})=>{
       await page.locator('.personal-record .record-pair button').nth(1).click()
       await page.locator('#overlay[data-shared] .replayRudder').waitFor()
       assert.equal(await camera.getAttribute('aria-pressed'),'true')
-      assert.ok(await page.evaluate(key=>['','.rudder','.slip','.mesaV2','.pedals'].every(suffix=>localStorage.getItem(key+suffix)),oldKey))
-      assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key+'.slip')).token,oldKey),slipToken)
-      assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key+'.mesaV2')).token,oldKey),trialToken)
+      assert.ok(await page.evaluate(key=>localStorage.getItem(key),bestKey('medium')))
     }
     if(rank===3){
       // A fourth place still saves locally, but cannot be published.

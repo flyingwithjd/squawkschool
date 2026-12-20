@@ -27,20 +27,35 @@ published. Earlier submissions win exact ties. Duplicate replays cannot
 take a second place. One D1 batch updates the browser's best, prunes old
 replays, and returns the new rank.
 
-All four courses start with fresh standings for manual rudder. The new
-recordings set header bit 4 in addition to bits 1–3 (pedal axis, slip
-physics, yaw and tire model), even when the pedals stay centered.
-Earlier recordings still play with their original physics. Older clients
-receive a 409 asking the pilot to refresh and fly again. The browser keeps
-the new personal best separately and shows the latest available older
-best for replay until the pilot saves a new one.
+Manual rudder recordings set header bit 4 in addition to bits 1–3
+(pedal axis, slip physics, yaw and tire model), even when the pedals stay
+centered. Bit 5 selects the smoother rudder response on rollout and the
+revised approach and landing grades. It also adds the competition generation
+before the storm seed. Earlier recordings play with their original physics
+and grading. Submissions from a previous generation receive a 409 asking
+the pilot to refresh and fly again.
 
-Standings, winners and submissions use only `pedal_records`. The Worker
-adds 1,000,000,000 to each row ID for public links. Explicit requests for
-older replay IDs at or below that boundary still read `course_records`.
-The new standings show the top three and retain five flights per course
-(up to 640 KiB of replay data). Improving a flight replaces its ID.
-Replaced and pruned replay IDs return 404.
+## Score resets
+
+For every physics release, increment `recordGeneration` in
+`landing/flight.js`. The Worker and browser both use this value. Each
+generation starts with empty standings and personal bests on every course.
+The browser reads only local scores with the current generation suffix.
+No score deletion or database migration is needed for later resets.
+Keep the simulator able to replay the original behavior by selecting
+the appropriate physics from the recording before the first sample.
+
+The Worker uses only the active generation in `landing_records` for
+rankings, cutoffs, submissions and pruning. It shows the top three and
+retains five flights per course per generation (up to 640 KiB of replay
+data). Improving a flight replaces its ID. Replaced and pruned replay IDs
+return 404. Direct requests by ID can still fetch retained older flights.
+
+| Public replay ID | D1 table | Subtract from public ID |
+| --- | --- | ---: |
+| Above 2,000,000,000 | `landing_records` | 2,000,000,000 |
+| 1,000,000,001 to 2,000,000,000 | `pedal_records` | 1,000,000,000 |
+| Up to 1,000,000,000 | `course_records` | 0 |
 
 ## Local preview
 
@@ -73,8 +88,9 @@ RECORDS_URL=http://127.0.0.1:8797/records node tests/landing-records.mjs
 RECORDS_URL=http://127.0.0.1:8798/records node tests/landing-records-browser.mjs
 ```
 
-To test an upgrade, seed the legacy table in the disposable local DB
-before starting the API suite. From the service directory, use the same
+To test an upgrade, seed the two earlier tables and an inactive generation
+in the disposable local DB before starting the API suite.
+From the service directory, use the same
 `state` as the local Worker, then run the API test with `RECORDS_LEGACY=1`.
 It checks that preexisting links work before and after the new boards fill.
 
@@ -86,9 +102,10 @@ wrangler d1 execute landing-records --local --persist-to "$state" --file schema.
 
 ## Operations
 
-Run the additive schema before deploying the Worker from this directory.
-It creates missing tables and leaves existing rows intact. To roll back,
-restore the previous Worker and site build. Keep both tables.
+For initial installation or first upgrade to generation 3, apply the
+additive schema from this directory before deploying the Worker. It
+creates missing tables and leaves existing rows intact. To roll back,
+restore the previous Worker and site build. Keep all tables.
 
 ```sh
 wrangler d1 execute squawk-landing-records -e production --remote --file schema.sql
@@ -102,7 +119,7 @@ revalidate incompatible scores before accepting new submissions.
 
 The leaderboard API is public. The site's access code gates the browser
 page. Origin checks only restrict browsers. For a reported display name,
-look up the course and public ID with GET /records. Subtract 1,000,000,000
-for the row ID in `pedal_records`. Verify that row in the D1
+look up the course and public ID with GET /records. Use the ID ranges
+above to find the table and row. Verify that row in the D1
 console and remove only that ID if moderation is necessary. The public
 service exposes no administrative endpoints.

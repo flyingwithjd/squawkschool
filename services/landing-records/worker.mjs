@@ -5,26 +5,28 @@ import {decode,encode,maxBytes,reconstruct} from '../../landing/recording.js'
 const places=3
 // Keep links to recently displaced flights working below the medal cutoff.
 const retained=5
-// Older public IDs refer to the untouched course_records table. A replay
-// link must never switch to a different flight when the new table fills.
-const pedalOffset=1_000_000_000
+// Only direct links resolve older flights. Standings, cutoffs and writes
+// are scoped to the generation compiled into the simulator.
+const pedalOffset=1_000_000_000,recordOffset=2_000_000_000
+const generation=Landing.recordGeneration
+const active=`generation=${generation}`
 const order='approach + landing DESC, id ASC'
-const list=`SELECT course, id+${pedalOffset} AS id, approach, landing, pilot,
+const list=`SELECT course, id+${recordOffset} AS id, approach, landing, pilot,
   row_number() OVER (PARTITION BY course ORDER BY ${order}) AS rank
-  FROM pedal_records`
+  FROM landing_records WHERE ${active}`
 // The comparison, upsert, pruning and rank lookup all run in one D1 batch.
 // Improving a personal best earns a new ID, so an earlier tie still wins
 // and a link to a displaced flight can never play its replacement.
-const update=`INSERT INTO pedal_records (course, approach, landing, pilot, pilot_key, fingerprint, replay)
-  SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7
-  WHERE (SELECT count(*) FROM pedal_records WHERE course=?1 AND approach+landing >= ?2+?3) < ${places}
-    AND NOT EXISTS (SELECT 1 FROM pedal_records WHERE course=?1 AND fingerprint=?6)
-  ON CONFLICT(course,pilot_key) DO UPDATE SET id=excluded.id,
+const update=`INSERT INTO landing_records (generation, course, approach, landing, pilot, pilot_key, fingerprint, replay)
+  SELECT ${generation}, ?1, ?2, ?3, ?4, ?5, ?6, ?7
+  WHERE (SELECT count(*) FROM landing_records WHERE ${active} AND course=?1 AND approach+landing >= ?2+?3) < ${places}
+    AND NOT EXISTS (SELECT 1 FROM landing_records WHERE ${active} AND course=?1 AND fingerprint=?6)
+  ON CONFLICT(generation,course,pilot_key) DO UPDATE SET id=excluded.id,
     approach=excluded.approach, landing=excluded.landing, pilot=excluded.pilot,
     fingerprint=excluded.fingerprint, replay=excluded.replay
-  WHERE excluded.approach + excluded.landing > pedal_records.approach + pedal_records.landing`
-const prune=`DELETE FROM pedal_records WHERE course=?1 AND id NOT IN
-  (SELECT id FROM pedal_records WHERE course=?1 ORDER BY ${order} LIMIT ${retained})`
+  WHERE excluded.approach + excluded.landing > landing_records.approach + landing_records.landing`
+const prune=`DELETE FROM landing_records WHERE ${active} AND course=?1 AND id NOT IN
+  (SELECT id FROM landing_records WHERE ${active} AND course=?1 ORDER BY ${order} LIMIT ${retained})`
 
 function pilotName(header){
   if(header===null)return 'ANON'
@@ -52,9 +54,9 @@ async function readTape(request){
 async function verify(course,bytes){
   const data=await decode(bytes)
   if(data.course!==course || data.kind!=='manual' || data.strike)return null
-  // All four courses start fresh, including the earlier High Mesa trial.
-  if(!data.pedalModel)
-    return {error:'Manual rudder controls have changed. Refresh Landing Challenge and fly again to submit a new score.'}
+  // Older tabs can finish a flight after the leaderboard has reset.
+  if(!data.rolloutV2 || data.recordGeneration!==generation)
+    return {error:'The leaderboard has reset. Refresh Landing Challenge and fly again to submit a new score.'}
   const {f}=reconstruct(data,Landing)
   const report=Landing.report(f)
   const approach=report.approach?.points,landing=report.landing?.points
@@ -89,7 +91,7 @@ export class CourseVerifier extends DurableObject {
     const [write,,rows]=await DB.batch([
       DB.prepare(update).bind(course,approach,landing,pilot,pilotKey,fingerprint,replay),
       DB.prepare(prune).bind(course),
-      DB.prepare(list+' WHERE course=? ORDER BY id DESC LIMIT 1').bind(course)
+      DB.prepare(list+' AND course=? ORDER BY id DESC LIMIT 1').bind(course)
     ])
     if(!write.meta.changes)return {status:409,body:{error:'This flight is already listed or no longer beats the cutoff.'}}
     return {status:201,body:rows.results[0]}
@@ -117,10 +119,11 @@ export default {
     }
     if(request.method==='GET'){
       if(!course)return json((await DB.prepare(`SELECT * FROM (${list}) WHERE rank<=${places} ORDER BY course, rank`).all()).results)
-      const query='SELECT pilot, replay FROM pedal_records WHERE course=?'
+      const query='SELECT pilot, replay FROM landing_records WHERE course=?'
       let replay
-      if(!id)replay=DB.prepare(query+' ORDER BY '+order+' LIMIT 1').bind(course)
-      else if(Number(id)>pedalOffset)replay=DB.prepare(query+' AND id=?').bind(course,Number(id)-pedalOffset)
+      if(!id)replay=DB.prepare(query+' AND '+active+' ORDER BY '+order+' LIMIT 1').bind(course)
+      else if(Number(id)>recordOffset)replay=DB.prepare(query+' AND id=?').bind(course,Number(id)-recordOffset)
+      else if(Number(id)>pedalOffset)replay=DB.prepare('SELECT pilot, replay FROM pedal_records WHERE course=? AND id=?').bind(course,Number(id)-pedalOffset)
       else replay=DB.prepare('SELECT pilot, replay FROM course_records WHERE course=? AND id=?').bind(course,Number(id))
       const row=await replay.first()
       if(!row)return error(404,'No record yet.')

@@ -25,17 +25,26 @@ export async function encode(f,tape,kind){
   check(f.ended && course>=0 && tape.steps>0 && tape.steps<=maxTicks)
   // Bit 0 is a storm strike. Bits 1–3 select High Mesa's historical
   // pedal, slip and yaw models. Bit 4 adds those controls on every course.
-  // Record the model even when the pilot leaves the pedals centered.
+  // Bit 5 selects the revised rudder response during rollout and the new
+  // approach and landing grades, including flights with centered pedals.
   check(!f.directStrike || f.env.difficulty==='hard')
   check(!f.manualRudder || f.pedalModel || f.env.difficulty==='medium')
   check(!f.slipModel || f.manualRudder)
   check(!f.mesaV2 || f.slipModel)
   check(!f.pedalModel || f.mesaV2)
-  const flags=(f.directStrike?1:0)|(f.manualRudder?2:0)|(f.slipModel?4:0)|(f.mesaV2?8:0)|(f.pedalModel?16:0)
+  check(!f.rolloutV2 || f.pedalModel)
+  const flags=(f.directStrike?1:0)|(f.manualRudder?2:0)|(f.slipModel?4:0)|
+    (f.mesaV2?8:0)|(f.pedalModel?16:0)|(f.rolloutV2?32:0)
   const data=[83,81,version,course,kind==='demo'?1:kind==='assisted'?2:0,flags]
   function integer(n){
     while(n>=128){data.push(128|(n&127));n>>>=7}
     data.push(n)
+  }
+  // Keep the competition generation with the controls, so an older tab
+  // cannot publish a flight after a reset. Earlier tapes have no field.
+  if(f.rolloutV2){
+    check(Number.isInteger(f.recordGeneration) && f.recordGeneration>0 && f.recordGeneration<=0xffffffff)
+    integer(f.recordGeneration)
   }
   integer(f.env.stormSeed??0)
   integer(tape.steps)
@@ -131,13 +140,16 @@ export async function decode(bytes){
     }
   }
   const course=courses[bytes[3]],kind=['manual','demo','assisted'][bytes[4]],flags=bytes[5]
-  const strike=flags&1,manualRudder=!!(flags&2),slipModel=!!(flags&4),mesaV2=!!(flags&8),pedalModel=!!(flags&16)
+  const strike=flags&1,manualRudder=!!(flags&2),slipModel=!!(flags&4)
+  const mesaV2=!!(flags&8),pedalModel=!!(flags&16),rolloutV2=!!(flags&32)
+  const recordGeneration=rolloutV2?integer():undefined
   const seed=integer(),steps=integer(),demoSteps=integer()
-  check(course && kind && flags<=31 && (course==='hard'||(!seed&&!strike)))
+  check(course && kind && flags<=63 && (course==='hard'||(!seed&&!strike)))
   check(!manualRudder || pedalModel || course==='medium')
   check(!slipModel || manualRudder)
   check(!mesaV2 || slipModel)
   check(!pedalModel || mesaV2)
+  check(!rolloutV2 || (pedalModel && recordGeneration>0))
   check(steps>0 && steps<=maxTicks && demoSteps<=steps)
   check(kind==='demo'?demoSteps===steps:kind==='assisted'||demoSteps===0)
   const s=unzigzag(integer())/10,x=unzigzag(integer())/10,reason=integer()
@@ -158,12 +170,22 @@ export async function decode(bytes){
     check(Math.abs(pull)<=32767 && Math.abs(turn)<=32767)
     changes.push({tick,pull:pull/32767,turn:turn/32767,rudder:rudder/32767})
   }
-  return {course,kind,seed,strike,manualRudder,slipModel,mesaV2,pedalModel,steps,demoSteps,s,x,reason,changes}
+  return {course,kind,seed,strike,manualRudder,slipModel,mesaV2,pedalModel,rolloutV2,recordGeneration,
+    steps,demoSteps,s,x,reason,changes}
 }
 
 export function reconstruct(recording,sim,replay){
   const {course,kind,seed,strike,steps,demoSteps,s,x,reason,changes}=recording
   const f=sim.initial('final',sim.practice(course,seed),recording.slipModel,!!recording.mesaV2,!!recording.pedalModel)
+  // Select the original handling and grading before the first sample.
+  // Older simulators cannot reproduce a flight with the new rollout.
+  if(recording.rolloutV2){
+    check(f.rolloutV2 && recording.recordGeneration<=f.recordGeneration,incompatible)
+    f.recordGeneration=recording.recordGeneration
+  }else{
+    delete f.rolloutV2
+    delete f.recordGeneration
+  }
   if(recording.manualRudder && !recording.slipModel)f.manualRudder=true
   if(strike)f.directStrike=sim.directStrike(f.env.storm,0)
   const history=[]
