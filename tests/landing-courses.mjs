@@ -5,8 +5,8 @@ import {diagramTest} from "./viz-driver.mjs";
 const hub=new URL("landing/",process.env.BASE||"http://127.0.0.1:8765/");
 const fields=[
   ["easy","valley","Valley","Intro","intro"],
-  ["medium","high-mesa","High Mesa","Intermediate","intermediate"],
   ["river","river-bend","River Bend","Intermediate"],
+  ["medium","high-mesa","High Mesa","Intermediate","intermediate"],
   ["engine","harvest-field","Harvest Field","Advanced · Engine Out","engine-out"],
   ["hard","pine-hollow","Pine Hollow","Advanced","advanced"],
   ["impossible","the-notch","The Notch","Extreme","extreme"]

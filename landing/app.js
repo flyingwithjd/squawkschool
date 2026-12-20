@@ -1,4 +1,4 @@
-import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=14399b2add'
+import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=12f176a547'
 
 whenUnlocked(() => {
   const $ = id => document.getElementById(id)
@@ -32,7 +32,7 @@ whenUnlocked(() => {
   }
   let course=null, picking=true
   const conditions=e=>e.engineOut?'Calm winds':e.riverBend?'8 kt crosswind':
-    e.night?'Dense fog':e.grass?'Thunderstorms':e.mesa?'Desert crosswind':'Lakeside sunset'
+    e.night?'Dense fog':e.grass?'Thunderstorms':e.mesa?'Gusty crosswind':'Lakeside sunset'
   const dimensions=e=>e.length.toLocaleString('en-US')+' × '+(e.cliff?'?':e.width+' ft')
   for(const [id,field] of fields){
     const card=document.createElement('a')
@@ -68,10 +68,10 @@ whenUnlocked(() => {
   const sessionBests=new Map()
   let history = [], previousTime, carry = 0, frame, drag
   let tape, shared
-  const recording=()=>import('./recording.js?v=14399b2add')
+  const recording=()=>import('./recording.js?v=12f176a547')
   let book
   async function records(){
-    const {createRecords}=await import('./records.js?v=14399b2add')
+    const {createRecords}=await import('./records.js?v=12f176a547')
     return book??=createRecords(recordsUrl,fields,storage,watchReplay,()=>disposeReplay?.pause())
   }
   let sound, assisted = false
@@ -772,13 +772,13 @@ whenUnlocked(() => {
       '<p><strong>Heading and drift.</strong> The blue diamond shows your path over the ground. The gold marks show runway heading. At River Bend, they follow the river before lining up with the runway. Use the yoke to keep the diamond between the marks. In the flare, use the pedals to bring the marks under the nose pointer. A deep slip adds drag and steepens the descent.</p>'+
       '<p><strong>ILS-style guidance.</strong> Fly toward the gold cross in the upper left. The vertical needle tracks the approach path at Harvest Field and River Bend. Elsewhere it follows the runway centerline, including the faded stripe at The Notch. The horizontal needle tracks the glide path. If the cross is low and left, you’re high and right. Aim for the center of the white ring. The needles respond more gently farther out. The gauge fades as you clear the fog or clouds, or just before the threshold on clear days.</p>'+
       '<p><strong>Valley.</strong> Follow the white approach lights across the lake to the green threshold lights. The runway is long and wide, so take your time with the flare.</p>'+
-      '<p><strong>High Mesa.</strong> Expect gusts from the left over the canyon. As you flare, bank slightly left to stop drift and ease in right rudder to straighten the nose. Height is measured from runway elevation across the canyon.</p>'+
       '<p><strong>River Bend.</strong> Follow the river left, then sweep right through the valley. Roll left onto final. Use rudder in the direction of each roll, easing off as the bank settles. The right crosswind builds from 5 to 8 kt on final and stays with you through rollout. Watch for drift to the left.</p>'+
+      '<p><strong>High Mesa.</strong> Expect gusts from the left over the canyon. As you flare, bank slightly left to stop drift and ease in right rudder to straighten the nose. Height is measured from runway elevation across the canyon.</p>'+
       '<p><strong>Harvest Field.</strong> The engine cuts at 620 ft over the extended centerline in calm air. Lower either wing and add opposite rudder right away. Hold a deep slip, keeping the blue diamond between the gold marks. If the horizontal needle rises above center, ease the slip to save height. Around 75 ft, center the pedals as you level the wings for the flare. There’s no power for a go-around.</p>'+
       '<p><strong>Pine Hollow.</strong> Follow the needles through the clouds. After breakout, around 80 ft, lower the right wing and use about three quarters left pedal to slip. Keep the blue diamond between the gold marks. Clear the pines, then ease out around 45 ft as you approach the creek. Aim between the wheel tracks before the hangar. The wind eases over the grass. The compacted tracks give the tires more grip than the soft edges. A rare lightning hit can end a flight without a grade.</p>'+
       '<p><strong>The Notch.</strong> Expect gusts from the right over the trees and near the runway. Clear the smoking wreck about 215 ft past the threshold. The faded stripe marks the old runway center. Aim just left of it, between the second wreck’s wing and the raised concrete. Wet pavement reduces grip most at high speed. Past the wreck the concrete buckles. A third wreck blocks the left shoulder where the runway breaks away. Hold light back pressure and let the nose settle. Earn a star by stopping on the runway with a passing grade on your own.</p>'+
       '<p><strong>Tree contact.</strong> Branches pull you toward the side that caught them. Keep flying and correct the drift. A trunk strike ends the run.</p>'+
-      '<p><strong>Read the PAPI at Valley, High Mesa and River Bend.</strong> Look for four lights to the left of the runway on final. Two white and two red mean you’re on the glide path. More white means high. More red means low. The lights fade out of view as you pass the threshold and approach the flare.</p>'+
+      '<p><strong>Read the PAPI at Valley, River Bend and High Mesa.</strong> Look for four lights to the left of the runway on final. Two white and two red mean you’re on the glide path. More white means high. More red means low. The lights fade out of view as you pass the threshold and approach the flare.</p>'+
       '<p><strong>Runway width.</strong> On paved runways, count the long white stripes at the threshold. A 100 ft runway has eight and a 150 ft runway has twelve. A narrow runway can make you feel higher than you are.</p>'+
       '<p><strong>Runway markers.</strong> These are off at The Notch. The gold ticks show how far down the runway your current descent would take you before flaring. Use the centerline to judge drift. The ticks fade at idle and stay hidden above the cloud base at Pine Hollow. Tap the runway icon or press M to hide or show them.</p>'+
       '<p><strong>Manage speed.</strong> The display shows indicated airspeed in knots (KIAS). Lowering the nose trades height for speed. Pulling too far can cause a climb, loss of speed and a stall. A stall depends on the angle of attack.</p>'+
@@ -786,7 +786,7 @@ whenUnlocked(() => {
       (audible?'<button id="listen"><svg aria-hidden="true"><use href="#audio"/></svg>Hear stall horn</button>':'')+
       '<p><strong>3 &nbsp; Power and flare.</strong> On powered approaches, power eases back below 56 ft and reaches idle at 20 ft over the runway. Look farther down the runway and use the edges to judge height. Look for the flare cue. Extra speed can make you float.</p>'+
       '<p><strong>4 &nbsp; Touchdown.</strong> In a crosswind, bank just enough into the wind to stop drift. Use opposite rudder to point the nose down the runway. Let the upwind main wheel touch first. With wind from the right, that’s the right main. Let the other main settle, then lower the nose gently. A little skip costs less than a big bounce. The hardest impact and how straight you land again both count.</p>'+
-      '<p><strong>5 &nbsp; Rollout.</strong> Keep the yoke into the wind and steer with small pedal inputs as the nosewheel takes the load. Braking is automatic. Watch ground speed (GS). Valley, High Mesa and River Bend finish at 8 kt. The other courses require a full stop.</p>'+
+      '<p><strong>5 &nbsp; Rollout.</strong> Keep the yoke into the wind and steer with small pedal inputs as the nosewheel takes the load. Braking is automatic. Watch ground speed (GS). Valley, River Bend and High Mesa finish at 8 kt. The other courses require a full stop.</p>'+
       '<p><strong>Start over.</strong> Select Restart or press R to reset the approach, even during rollout. Choose Courses to switch runways.</p>'+
       '<p><strong>Approach grade.</strong> After you have time to line up, the simulator tracks your glide path, speed, bank and distance from center. It also checks your ground track and descent at about 20 ft over the runway. At River Bend it scores coordination through the bends. At Harvest Field it checks that you’ve straightened the nose by then.</p>'+
       '<p><strong>Landing grade.</strong> The flare, touchdown and rollout earn a separate score out of 1,000. Both scores appear in your flight review. A crash or runway departure gives the whole flight an F and shows what happened.</p>'+

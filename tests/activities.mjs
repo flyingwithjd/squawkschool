@@ -56,7 +56,7 @@ await diagramTest(async({p,press})=>{
   assert.doesNotMatch(await p.locator("#content").innerText(),/\b(modes|daily)\b/i);
   await press(p.locator("#dismiss"));
   assert.deepEqual(await p.locator(".course-info strong").allTextContents(),
-    ["Valley","High Mesa","River Bend","Harvest Field","Pine Hollow","The Notch"]);
+    ["Valley","River Bend","High Mesa","Harvest Field","Pine Hollow","The Notch"]);
   assert.deepEqual(await p.locator(".difficulty").allTextContents(),
     ["Intro","Intermediate","Intermediate","Advanced · Engine Out","Advanced","Extreme"]);
   await p.evaluate(async()=>{
