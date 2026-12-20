@@ -649,7 +649,7 @@ window.LandingApproaches=(()=>{
       c.globalAlpha=1
     }
     return function draw(flight,paintLayout,camera){
-      f=flight
+      f=camera.view||flight
       if(f.env!==env)prepare()
       ;({eye,reach,focal,width}=camera)
       time=camera.reduced?0:f.time
@@ -679,7 +679,7 @@ window.LandingApproaches=(()=>{
       c.fillRect(-reach,0,reach*2,.055*focal)
       airport()
       if(mesa){
-        for(const corners of Landing.shadow(f,env))poly(corners,'#331a304a')
+        for(const corners of Landing.shadow(flight,env))poly(corners,'#331a304a')
         if(!camera.reduced){heat();dust()}
       }
       lighting()

@@ -52,7 +52,7 @@ async function verify(course,bytes){
   if(data.course!==course || data.kind!=='manual' || data.strike)return null
   // Keep old replay IDs readable. New High Mesa entries must use the
   // current pedal physics, even if the pilot left both pedals centered.
-  if(course==='medium' && !data.slipModel)
+  if(course==='medium' && !data.mesaV2)
     return {error:'High Mesa’s manual rudder physics have changed. Refresh Landing Challenge and fly High Mesa again to submit a new score.'}
   const {f}=reconstruct(data,Landing)
   const report=Landing.report(f)

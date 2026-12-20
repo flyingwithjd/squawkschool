@@ -207,7 +207,7 @@ await diagramTest(async({p,press,width})=>{
       assert.equal(await copied.locator('.cameraMode').getAttribute('aria-pressed'),'false')
       await copied.close()
 
-      // Both earlier High Mesa models are watchable. Neither can claim a
+      // All earlier High Mesa models are watchable. None can claim a
       // medal or crowd out a lower-scoring flight using the new model.
       const oldKey='landing-lab.best.v1.medium'
       await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({
@@ -230,6 +230,17 @@ await diagramTest(async({p,press,width})=>{
       await mesa.locator('.record-pair button').first().click()
       await page.locator('#overlay[data-shared] .replayRudder').waitFor()
       await page.goBack()
+      const slipToken='U1EBAQAGANcWAPROjxywotmiAikBgAAAhQL_fwAAPQAAAAAOZKAB'
+      await page.evaluate(([key,token])=>localStorage.setItem(key+'.slip',JSON.stringify({
+        course:'medium',approach:1000,landing:1000,token
+      })),[oldKey,slipToken])
+      await page.reload()
+      await mesa.locator('.top-places:enabled').waitFor()
+      assert.equal(await mesa.locator('.offer-record').count(),0)
+      await mesa.locator('.record-pair button').first().click()
+      await page.locator('#overlay[data-shared] .replayRudder').waitFor()
+      assert.ok(page.url().endsWith('#replay='+slipToken))
+      await page.goBack()
       await page.locator('.course-card[data-field=medium]').click()
       await page.locator('#rudder').waitFor()
       await land(page,2)
@@ -242,7 +253,8 @@ await diagramTest(async({p,press,width})=>{
       await page.locator('.personal-record .record-pair button').nth(1).click()
       await page.locator('#overlay[data-shared] .replayRudder').waitFor()
       assert.equal(await camera.getAttribute('aria-pressed'),'true')
-      assert.ok(await page.evaluate(key=>['','.rudder','.slip'].every(suffix=>localStorage.getItem(key+suffix)),oldKey))
+      assert.ok(await page.evaluate(key=>['','.rudder','.slip','.mesaV2'].every(suffix=>localStorage.getItem(key+suffix)),oldKey))
+      assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key+'.slip')).token,oldKey),slipToken)
     }
     if(rank===3){
       // A fourth place still saves locally, but cannot be published.

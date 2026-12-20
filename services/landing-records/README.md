@@ -27,11 +27,13 @@ published. Earlier submissions win exact ties. Duplicate replays cannot
 take a second place. One D1 batch updates the browser's best, prunes old
 replays, and returns the new rank.
 
-New High Mesa submissions require manual rudder and the slip model. The
-replay header records both settings even when the pedals stayed centered.
+New High Mesa submissions require manual rudder, slip physics and the
+revised yaw and tire model. Header bits 1, 2 and 3 identify these features
+even when the pilot kept the pedals centered.
 Earlier recordings still play with their original physics, including the
-first manual rudder trial. Older clients receive a 409 asking the pilot to
-refresh and fly again. High Mesa keeps a separate local best for each model
+first manual rudder trial and the original slip model. Older clients
+receive a 409 asking the pilot to refresh and fly again.
+High Mesa keeps a separate local best for each model
 and displays the most recent model available on that device. Existing public
 scores and replay IDs stay in place. No database migration is required.
 

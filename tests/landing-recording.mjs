@@ -4,8 +4,8 @@ import L from '../landing/flight.js'
 import R from '../landing/replay.js'
 import {encode,decode,fromToken,token,reconstruct,maxBytes} from '../landing/recording.js'
 
-async function flight(course,kind,hz=0,{strike=false,manualRudder=false,slipModel=false}={}){
-  const f=L.initial('final',L.practice(course,479),slipModel)
+async function flight(course,kind,hz=0,{strike=false,manualRudder=false,slipModel=false,mesaV2=slipModel}={}){
+  const f=L.initial('final',L.practice(course,479),slipModel,mesaV2)
   if(manualRudder && !slipModel)f.manualRudder=true
   if(strike)f.directStrike=L.directStrike(f.env.storm,0)
   const tape=L.inputTape(),history=[]
@@ -23,12 +23,14 @@ async function flight(course,kind,hz=0,{strike=false,manualRudder=false,slipMode
   const data=await decode(fromToken(token(bytes)))
   assert.equal(data.manualRudder,manualRudder)
   assert.equal(data.slipModel,slipModel)
+  assert.equal(data.mesaV2,mesaV2)
   assert.equal(data.steps,tape.steps)
   assert.equal(data.demoSteps,tape.demoSteps)
   const restored=reconstruct(data,L,R)
   assert.equal(restored.kind,kind)
   assert.equal(!!restored.f.manualRudder,manualRudder)
   assert.equal(!!restored.f.slipModel,slipModel)
+  assert.equal(!!restored.f.mesaV2,mesaV2)
   assert.deepEqual(restored.history,history)
   assert.deepEqual(restored.f.lightningHit,f.lightningHit)
   assert.deepEqual(restored.f.env.storm,f.env.storm)
@@ -50,14 +52,15 @@ for(const id of Object.keys(L.airports)){
   console.log(id,'scripted 10/30/60/120 Hz commands, bytes',sizes)
 }
 await flight('hard','manual',30,{strike:true})
-for(const slipModel of [false,true]){
-  for(const kind of ['demo','assisted','manual'])await flight('medium',kind,30,{manualRudder:true,slipModel})
-  await flight('medium','manual',0,{manualRudder:true,slipModel})
+for(const [slipModel,mesaV2] of [[false,false],[true,false],[true,true]]){
+  for(const kind of ['demo','assisted','manual'])await flight('medium',kind,30,{manualRudder:true,slipModel,mesaV2})
+  await flight('medium','manual',0,{manualRudder:true,slipModel,mesaV2})
 }
 
 // Checksum-valid invalid headers: missing pedal axis, slip on Valley,
-// unsupported physics bit and a High Mesa strike.
+// revised yaw without slip, unsupported physics bit and a High Mesa strike.
 for(const link of ['U1EBAQAEAIQYAOpsoCWwotmiAovnfwc','U1EBAAAGAIQYAOpsoCWwotmiArAZhIo',
+  'U1EBAQAKAIQYAOpsoCWwotmiAik0o5I','U1EBAQAQAIQYAOpsoCWwotmiAk8W-14',
   'U1EBAQAIAIQYAOpsoCWwotmiAmfhbfw','U1EBAQAHAIQYAOpsoCWwotmiAhiwzmE']){
   await assert.rejects(decode(fromToken(link)),/incomplete/)
 }
@@ -83,6 +86,19 @@ for(const link of ['U1EBAQEAANUg1SC-4wEexbvyiAhweYqQ','U1EBAQAAAKULAM1rmg6N97aaB
   assert.deepEqual([report.approach.points,report.landing.points],[990,990])
 }
 
+// Captured before the yaw and tire update. Both flights must preserve the
+// old physics, including the demo's internal control inputs and grades.
+for(const link of ['U1EBAQEGAMEgwSDo4AEwxbvyiAid_AF5','U1EBAQAGANcWAPROjxywotmiAikBgAAAhQL_fwAAPQAAAAAOZKAB']){
+  const data=await decode(fromToken(link))
+  assert.ok(data.manualRudder && data.slipModel && !data.mesaV2)
+  const {f}=reconstruct(data,L)
+  assert.ok(!f.mesaV2)
+  if(data.kind==='demo'){
+    const report=L.report(f)
+    assert.deepEqual([report.approach.points,report.landing.points],[988,987])
+  }
+}
+
 // Keep the yoke fixed. The pedal alone has to create a command on press,
 // reversal and release, even when it was held for many ticks.
 {
@@ -99,6 +115,7 @@ for(const link of ['U1EBAQEAANUg1SC-4wEexbvyiAhweYqQ','U1EBAQAAAKULAM1rmg6N97aaB
   assert.deepEqual(reconstruct(data,L).f,f)
   await assert.rejects(encode({...f,env:L.practice('easy')},tape,'manual'),/incomplete/)
   await assert.rejects(encode({...f,manualRudder:false,slipModel:true},tape,'manual'),/incomplete/)
+  await assert.rejects(encode({...f,mesaV2:true},tape,'manual'),/incomplete/)
   await assert.rejects(encode({...f,directStrike:true,slipModel:true},tape,'manual'),/incomplete/)
 }
 await assert.rejects(decode(gzipSync(new Uint8Array(maxBytes+1))),/incomplete/)

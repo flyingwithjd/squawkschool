@@ -81,6 +81,39 @@ function createLandingAudio(ctx) {
   const rumble = loop(noise, road, 1)
   rumble.connect(filter('bandpass', 415, 1.2, gain(wheels, .12)))
 
+  // Spin-up uses lateral speed at contact (ft/s). Once the chirp fades,
+  // only ongoing slip under load can keep the tires squealing.
+  let rubber
+  function tireSound(f,hit,t) {
+    const {clamp}=Landing
+    const age=hit?f.time-hit.time:0
+    const chirp=hit && age<.23 ? Math.sqrt(clamp((Math.abs(hit.scrub)-.8)/6.2,0,1))*(1-age/.23) : 0
+    const skid=hit ? clamp((f.tireScrub-.08)/.92,0,1) : 0
+    const level=Math.max(chirp,skid)
+    if(!level){
+      if(rubber?.active){
+        rubber.volume.setTargetAtTime(0,t,hit ? .035 : .012)
+        rubber.active=false
+      }
+      return
+    }
+    if(!rubber){
+      // Two uneven resonances in the existing road noise give rubber a
+      // rough edge without a looping sample or a steady warning tone.
+      const body=gain(cabin)
+      const low=filter('bandpass',840,41,body)
+      const high=filter('bandpass',1420,38,gain(body,.58))
+      rumble.connect(low)
+      rumble.connect(high)
+      rubber={volume:body.gain,low:low.frequency,high:high.frequency}
+    }
+    const pitch=680+200*clamp(f.speed/Landing.TRIM,0,1)+135*skid+340*chirp
+    rubber.low.setTargetAtTime(pitch+64*Math.sin(93*age),t,.012)
+    rubber.high.setTargetAtTime(pitch*1.68+75*Math.sin(56*age),t,.018)
+    rubber.volume.setTargetAtTime(1.45*level,t,chirp>skid ? .023 : .045)
+    rubber.active=true
+  }
+
   // A continuous reed with a little breath and pitch movement as suction builds.
   const horn = gain(output)
   const reed = ctx.createOscillator()
@@ -158,6 +191,8 @@ function createLandingAudio(ctx) {
       cabin.gain.setTargetAtTime(on ? 1 : 0, t, on ? .06 : .016)
       playing = on
     }
+    const tireContact=on && f.mesaV2 && !f.ended && f.contact
+    if(tireContact || rubber?.active)tireSound(f,tireContact,t)
     if (strength !== (on ? f.warning : 0)) {
       strength = on ? f.warning : 0
       warning(strength, t)

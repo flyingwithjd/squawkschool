@@ -1084,7 +1084,7 @@
   // Fade the assisted throttle over the last 36 ft before idle. Keep a
   // little power short of the threshold and never add it back in a float.
   const approachPower=(s,h)=>Math.max(s<0 ? .12 : 0,smooth((h-runway.idleHeight)/36))
-  function initial(start = 'final', env=scenario(), slipModel=false) {
+  function initial(start = 'final', env=scenario(), slipModel=false, mesaV2=true) {
     const s = env.aim - (start === 'flare' ? 730 : 2950)
     const air=wind(start,s,0,path(s,env),env)
     const f = {
@@ -1106,6 +1106,9 @@
     if(env.storm && start==='final')f.yaw=f.track=Math.asin(-.2*air.cross/(env.trim*Math.cos(FINAL)))/RAD
     if(slipModel && env.mesa){
       f.manualRudder=f.slipModel=true
+      // Older recordings use the original slip model, down to the last tick.
+      if(mesaV2)Object.assign(f,{mesaV2:true,yawRate:0,sideG:0,tireScrub:0,
+        grip:{left:0,right:0,nose:0}})
       // Enter on runway track, crabbed into the initial wind. From here
       // the pilot owns the heading, including through the flare and rollout.
       if(start==='final')f.yaw=f.track=Math.asin(-air.cross/(env.trim*Math.cos(FINAL)))/RAD
@@ -1474,7 +1477,8 @@
   // Manual pedals are a High Mesa trial. Preserve the assisted trajectory
   // for existing recordings, including older High Mesa flights.
   const manualPedals=f=>f.manualRudder && f.env.mesa
-  const pedalSlip=f=>f.slipModel?15:8 // degrees from air-relative track at full travel
+  // Full-pedal slip angle. The tail loses authority as the flow slows.
+  const pedalSlip=f=>f.mesaV2?15*clamp(airspeed(f)/f.env.trim,.45,1.1):f.slipModel?15:8
   // Crossflow over the fuselage grows with airspeed and sin(beta).
   // Broadside drag builds progressively, leaving room for small corrections.
   const slipDrag=(q,sinBeta)=>q*sinBeta*sinBeta*(18+86*Math.abs(sinBeta))
@@ -1482,6 +1486,45 @@
   const acrossTires=(x,s,yaw)=>x*Math.cos(yaw*RAD)-s*Math.sin(yaw*RAD)
   const decrab=(f,forward)=>smooth((42-f.h)/37)*Math.atan2(f.wind.cross,forward)/RAD
   const noseGrip=load=>smooth(load/(.1*G))
+  // Keep angular momentum across the air/ground transition and bounces.
+  // The restoring moment follows dynamic pressure. No runway heading or
+  // centerline is fed back into the controls.
+  function mesaYaw(f,dt,error,q,tireMoment=0,weight=0) {
+    const pressure=clamp(q,0,1.45)
+    const tail=32*pressure*error*(1-.96*weight)
+    const damping=9*Math.sqrt(pressure)
+    // Tire moment is per unit mass. Use a 4 ft effective yaw radius
+    // of gyration and convert the angular acceleration to degrees.
+    f.yawRate+=dt*(tail+tireMoment/(16*RAD)-damping*f.yawRate)
+    f.yaw+=dt*f.yawRate
+  }
+  function mesaTires(f,dt,loads,q,slip,side,drag,bank) {
+    // Each contact patch takes time to develop cornering force. Unloading
+    // removes grip immediately, including an upwind wheel skipping free.
+    function traction(key){
+      f.grip[key]=loads[key]>0?Math.min(1,f.grip[key]+dt/.14):0
+      return .58*loads[key]*smooth(f.grip[key])
+    }
+    const mains=traction('left')+traction('right'), nose=traction('nose')
+    const aft=wheelbase*.18, ahead=wheelbase-aft
+    const rate=f.yawRate*RAD, speed=Math.max(f.speed,20)
+    // Small effective steering angles at flying speeds. The nose strut
+    // gains authority under load, with more steering travel at taxi speed.
+    const steer=(4+6*smooth((52-f.speed/KNOT)/40))*f.rudder
+    const mainSlip=acrossTires(f.sideSpeed,f.speed,f.yaw)-aft*rate
+    const noseSlip=acrossTires(f.sideSpeed,f.speed,f.yaw+steer)+ahead*rate
+    const mainForce=mains*Math.tanh(34*mainSlip/speed)
+    const noseForce=nose*Math.tanh(34*noseSlip/speed)
+    const brake=Math.min(autoBrake(f.rollTime,loads.left+loads.right),Math.sqrt(Math.max(0,mains*mains-mainForce*mainForce)))
+    const acceleration=side-mainForce-noseForce
+    f.sideSpeed+=dt*acceleration
+    const weight=clamp((mains+nose)/(.58*.22*G),0,1)
+    mesaYaw(f,dt,pedalSlip(f)*f.rudder-slip/RAD,q,aft*mainForce-ahead*noseForce,weight)
+    const tireDrag=(mainForce*mainSlip+noseForce*noseSlip)/speed
+    f.speed=Math.max(0,f.speed-dt*(drag+brake+slipDrag(q,Math.sin(slip))+tireDrag))
+    f.tireScrub=smooth((Math.abs(mainSlip)-.8)/6.2)*smooth(mains/(.58*.35*G))
+    f.sideG=damp(f.sideG,acceleration/G-Math.sin(bank),9,dt)
+  }
   // Use a unit load for the tire friction coefficient in crash replay.
   const autoBrake=(rollTime,load=1,grip=.34)=>grip*load*smooth((rollTime-1.5)/1.5)
   // Resolve three independent struts. Lift can unload them again.
@@ -1540,38 +1583,43 @@
     f.rollRate+=dt*(torque-4.5*f.rollRate)
     f.bank+=dt*f.rollRate
 
-    // Share available grip between lateral tire scrub and auto braking.
-    const tireSlip=f.slipModel?acrossTires(f.sideSpeed,f.speed,f.yaw):f.sideSpeed-f.speed*Math.sin(f.yaw*RAD)
-    const grip=.58*total
-    const scrub=clamp(7*tireSlip,-grip,grip)
-    // On the Notch the mains recover braking grip from .08 in standing
-    // water to .36 on dry pavement. Lateral grip stays the same.
-    const water=f.env.cliff ? wetness(f.s)*smooth((f.speed/KNOT-25)/18) : 0
-    const braking=autoBrake(f.rollTime,mains,f.env.cliff ? .36-.28*water : undefined)
-    const brake=Math.min(braking,Math.sqrt(Math.max(0,grip*grip-scrub*scrub)))
-    const side=lift*Math.sin(bank)+(f.slipModel?.62:.26)*G*q*beta
-    f.sideSpeed+=dt*(side-scrub+pullSide*4)
-    if(f.slipModel){
-      // The mains straighten the airframe relative to its motion, not
-      // the runway. Blend from aerodynamic yaw to nosewheel steering.
-      const load=clamp(total/(.45*G),0,1)
-      const tireAngle=Math.atan2(tireSlip,Math.max(f.speed,20))/RAD
-      const tail=(pedalSlip(f)*f.rudder-slip/RAD)*clamp(q,0,1)*(1-.85*load)
-      const steering=14*noseGrip(loads.nose)*f.rudder*smooth(f.speed/25)
-      f.yaw+=dt*(clamp(8*load*tireAngle,-32,32)+2*tail+steering)
-      const tireDrag=scrub*tireSlip/Math.max(20,f.speed)
-      f.speed=Math.max(0,f.speed-dt*(slipDrag(q,beta)+tireDrag))
-    }else if(manualPedals(f)){
-      // While the nose is up the crosswind still acts on the tail. Transfer
-      // directional control to the steering linkage as the nose strut loads.
-      // The tires can only change the path through the shared grip above.
-      const steer=noseGrip(loads.nose)
-      const authority=clamp(q,0,1)*(1-.75*clamp(mains/(.25*G),0,1))
-      const tail=Math.atan2(lateral,Math.max(1,forward))/RAD+pedalSlip(f)*f.rudder
-      const targetYaw=5*pullSide+((1-steer)*authority*tail+steer*6*f.rudder*smooth(f.speed/25))
-      f.yaw=damp(f.yaw,targetYaw,1.6+2*clamp(total/G,0,1),dt)
-    }else f.yaw=damp(f.yaw,5*pullSide,1.6+2*clamp(total/G,0,1),dt)
-    f.speed=Math.max(0,f.speed-dt*(drag+.022*total+brake+G*f.env.slope))
+    if(f.mesaV2){
+      const side=lift*Math.sin(bank)+.62*G*q*beta
+      mesaTires(f,dt,loads,q,slip,side,drag+.022*total+G*f.env.slope,bank)
+    }else{
+      // Share available grip between lateral tire scrub and auto braking.
+      const tireSlip=f.slipModel?acrossTires(f.sideSpeed,f.speed,f.yaw):f.sideSpeed-f.speed*Math.sin(f.yaw*RAD)
+      const grip=.58*total
+      const scrub=clamp(7*tireSlip,-grip,grip)
+      // On the Notch the mains recover braking grip from .08 in standing
+      // water to .36 on dry pavement. Lateral grip stays the same.
+      const water=f.env.cliff ? wetness(f.s)*smooth((f.speed/KNOT-25)/18) : 0
+      const braking=autoBrake(f.rollTime,mains,f.env.cliff ? .36-.28*water : undefined)
+      const brake=Math.min(braking,Math.sqrt(Math.max(0,grip*grip-scrub*scrub)))
+      const side=lift*Math.sin(bank)+(f.slipModel?.62:.26)*G*q*beta
+      f.sideSpeed+=dt*(side-scrub+pullSide*4)
+      if(f.slipModel){
+        // The mains straighten the airframe relative to its motion, not
+        // the runway. Blend from aerodynamic yaw to nosewheel steering.
+        const load=clamp(total/(.45*G),0,1)
+        const tireAngle=Math.atan2(tireSlip,Math.max(f.speed,20))/RAD
+        const tail=(pedalSlip(f)*f.rudder-slip/RAD)*clamp(q,0,1)*(1-.85*load)
+        const steering=14*noseGrip(loads.nose)*f.rudder*smooth(f.speed/25)
+        f.yaw+=dt*(clamp(8*load*tireAngle,-32,32)+2*tail+steering)
+        const tireDrag=scrub*tireSlip/Math.max(20,f.speed)
+        f.speed=Math.max(0,f.speed-dt*(slipDrag(q,beta)+tireDrag))
+      }else if(manualPedals(f)){
+        // While the nose is up the crosswind still acts on the tail. Transfer
+        // directional control to the steering linkage as the nose strut loads.
+        // The tires can only change the path through the shared grip above.
+        const steer=noseGrip(loads.nose)
+        const authority=clamp(q,0,1)*(1-.75*clamp(mains/(.25*G),0,1))
+        const tail=Math.atan2(lateral,Math.max(1,forward))/RAD+pedalSlip(f)*f.rudder
+        const targetYaw=5*pullSide+((1-steer)*authority*tail+steer*6*f.rudder*smooth(f.speed/25))
+        f.yaw=damp(f.yaw,targetYaw,1.6+2*clamp(total/G,0,1),dt)
+      }else f.yaw=damp(f.yaw,5*pullSide,1.6+2*clamp(total/G,0,1),dt)
+      f.speed=Math.max(0,f.speed-dt*(drag+.022*total+brake+G*f.env.slope))
+    }
     f.s+=dt*f.speed
     f.x+=dt*f.sideSpeed
     if(obstacleStrike(f,dt,previous))return
@@ -1603,6 +1651,10 @@
       f.bounceHeight=Math.max(f.bounceHeight,clearance(f))
       f.bounces++
       f.rollTime=f.settledTime=0
+      if(f.mesaV2){
+        f.grip.left=f.grip.right=f.grip.nose=0
+        f.tireScrub=0
+      }
       for(const wheel of Object.values(f.wheels)){
         wheel.down=wheel.touched=false
         wheel.flex=0
@@ -1817,7 +1869,10 @@
     f.track+=dt*((lift*Math.sin(bank)+side)/(RAD*Math.max(1,forward))+pullSide*6)
     const v=groundVelocity(f)
     const correction=manualPedals(f)?pedalSlip(f)*f.rudder:decrab(f,forward)
-    f.yaw=damp(f.yaw,f.track+correction-(f.slipModel?.08:.032)*f.rollRate+weakSide*6*q+pullSide*5,4,dt)
+    if(f.mesaV2){
+      mesaYaw(f,dt,f.track+correction-.08*f.rollRate-f.yaw,q)
+      f.sideG=damp(f.sideG,side/G,9,dt)
+    }else f.yaw=damp(f.yaw,f.track+correction-(f.slipModel?.08:.032)*f.rollRate+weakSide*6*q+pullSide*5,4,dt)
     f.vz=f.speed*Math.sin(f.gamma)+w.up-(f.s>=0?f.env.slope*v.s:0)
     f.h+=.5*(oldV+f.vz)*dt
     const floor=firstHeight(f)

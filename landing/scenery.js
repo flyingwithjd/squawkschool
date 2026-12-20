@@ -1085,8 +1085,8 @@
       }
       c.restore()
     }
-    function edgeMarkers() {
-      const s=Landing.projectedStation(f)
+    function edgeMarkers(flight) {
+      const s=Landing.projectedStation(flight)
       if (s===null) return
       // Project each tick on the ground outside the edge stripe. Keep it
       // legible at a distance and fade before idle or at either runway end.
@@ -1157,11 +1157,20 @@
       cp=Math.cos(pitch); sp=Math.sin(pitch); ca=Math.cos(f.yaw*D); sa=Math.sin(f.yaw*D)
       const pilotHeight=(f.contact?f.axle:f.h)+5.25*Math.cos(body)*Math.cos(f.bank*D)+1.5*Math.sin(body)
       eye=pilotHeight+motion*clamp(f.buffet*.004,-.09,.09)
+      // The pilot leans opposite the filtered side load, up to about two
+      // inches and half a degree. Shift the eye along the aircraft's lateral
+      // axis so nearby paint moves more than the distant runway and sky.
+      const sideG=motion && mesa && f.mesaV2?clamp(f.sideG||0,-.5,.5):0
+      if(sideG){
+        const sway=-.36*sideG, right=sway*Math.cos(f.bank*D)
+        f={...flight,x:f.x+right*ca,s:f.s-right*sa}
+        eye-=sway*Math.sin(f.bank*D)
+      }
       sunX= -(Math.min(.158,width*.244/focal) + f.yaw*D)*focal
       c.setTransform(dpr,0,0,dpr,0,0)
       c.save()
       c.translate(width*.5,height*.456)
-      const roll=(-f.bank+motion*f.rollRate*.033)*D
+      const roll=(-f.bank+motion*f.rollRate*.033+sideG)*D
       c.rotate(roll)
       c.translate(0,focal*Math.tan(pitch))
       if(f.env.grass){
@@ -1186,7 +1195,7 @@
           rainStreaks(dpr,roll,f.directStrike?LandingWeather.strikeLight(f.time-f.directStrike.time):0)
         }
       }else{
-        paved(f,paintLayout,{eye,focal,ca,sa,cp,sp,width,height,reach,dpr,reduced:reduced.matches})
+        paved(flight,paintLayout,{view:f,eye,focal,ca,sa,cp,sp,width,height,reach,dpr,reduced:reduced.matches})
         // The mesa hides the runway and its lights from below the rim.
         if(!mesa || eye>0){
           approachSlopeLights(pilotHeight+Landing.surfaceHeight(f.env,f.s))
@@ -1194,7 +1203,7 @@
           if(mesa && !reduced.matches)tumbleweeds()
         }
       }
-      if (markers && !night && (!mesa || eye>0)) edgeMarkers()
+      if (markers && !night && (!mesa || eye>0)) edgeMarkers(flight)
       c.restore()
       const shade=gradient(0,h,[[0,'#07112091'],[.25,'#07091400'],[.65,'#050d1800'],[1,'#01051082']])
       c.fillStyle=shade;c.fillRect(0,0,w,h)

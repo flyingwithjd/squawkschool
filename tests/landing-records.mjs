@@ -36,8 +36,8 @@ assert.match(cors.headers.get('access-control-allow-headers'),/x-pilot-id/i)
 // Feed scripted yoke commands through the same quantization as a manual
 // flight. Never send grades in the request.
 async function flight(course,pilot,{bias=0,approachBias=bias,interval=4,kind='manual',
-  manualRudder=course==='medium',slipModel=manualRudder,pedals,crash=false,badEnd=false,device=randomUUID()}={}){
-  const f=L.initial('final',L.practice(course,479),slipModel),tape=L.inputTape()
+  manualRudder=course==='medium',slipModel=manualRudder,mesaV2=slipModel,pedals,crash=false,badEnd=false,device=randomUUID()}={}){
+  const f=L.initial('final',L.practice(course,479),slipModel,mesaV2),tape=L.inputTape()
   if(manualRudder && !slipModel)f.manualRudder=true
   let controls={pull:0,turn:0}
   while(!f.ended && tape.steps<120*60){
@@ -96,8 +96,8 @@ const demo=await flight('easy','DEMO',{kind:'demo'})
 const aided=await flight('easy','AID',{kind:'assisted'})
 const failed=await flight('easy','FAIL',{crash:true})
 const forged=await flight('easy','END',{badEnd:true})
-for(const manualRudder of [false,true]){
-  const legacyMesa=await flight('medium','Legacy',{manualRudder,slipModel:false})
+for(const [manualRudder,slipModel] of [[false,false],[true,false],[true,true]]){
+  const legacyMesa=await flight('medium','Legacy',{manualRudder,slipModel,mesaV2:false})
   const stale=await request('medium',legacyMesa)
   assert.equal(stale.status,409)
   assert.match((await stale.json()).error,/manual rudder.*refresh/i)
@@ -168,7 +168,7 @@ assert.equal((await request('easy/'+slow.id)).status,404)
 const mesa=await flight('medium','M1',{approachBias:55,pedals:'tap'})
 const betterMesa=await flight('medium',"D'Arcy",{pedals:'centered'})
 const centered=await decode(betterMesa.bytes)
-assert.ok(centered.manualRudder && centered.slipModel && centered.changes.every(move=>!move.rudder))
+assert.ok(centered.manualRudder && centered.slipModel && centered.mesaV2 && centered.changes.every(move=>!move.rudder))
 const pine=await flight('hard','P1'),betterPine=await flight('hard','𐐀'.repeat(24),{bias:1})
 assert.ok(mesa.record.landing>betterMesa.record.landing && pine.record.approach>betterPine.record.approach)
 assert.ok(sum(betterMesa)>sum(mesa) && sum(betterPine)>sum(pine))
