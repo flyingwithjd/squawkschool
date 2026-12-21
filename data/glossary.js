@@ -1,6 +1,8 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "3P": { def: "Perceive a hazard, process its impact and perform an action. Check what changed and repeat the cycle as needed.", src: "PHAK 2", page: "gl16/three" },
+  "5P": { def: "Review the Plan, Plane, Pilot, Passengers and Programming at key points in the flight. Recheck any one of them sooner if the situation changes.", src: "PHAK 2", page: "gl16/p5" },
   "Personal minimums": { def: "Limits you set ahead of time for conditions you can safely handle with your current skill. Allow a margin over legal and aircraft requirements and revisit the limits with an instructor as proficiency changes.", src: "PHAK 2", page: "gl16/pave" },
   "Demonstrated crosswind": { def: "The crosswind component in which controllability was demonstrated during certification. Check the specific airplane’s limitations and your own proficiency before choosing a runway.", src: "PHAK 2 · POH 1", page: "gl16/pave" },
   "External pressures": { def: "Influences such as a schedule, a waiting passenger or the desire to get home that make a pilot more willing to overlook hazards. Agree on a backup plan before they affect the decision.", src: "PHAK 2", page: "gl16/pave" },
@@ -473,8 +475,8 @@ export const GLOSSARY = {
   "CO": { def: "Carbon monoxide: a colorless, odorless gas in engine exhaust. A leak into the cabin, often through the cabin heat, causes headache, drowsiness and can be fatal.", src: "PHAK Ch 17 · AIM 8-1-4" },
   "AME": { def: "Aviation medical examiner: a doctor the FAA designates to give pilot medical exams and issue medical certificates.", src: "AIM 8-1-1 · 14 CFR Part 67" },
   "PAVE": { def: "A checklist for finding hazards in four areas. Consider the Pilot, Aircraft, enVironment and External pressures together before and during flight.", src: "PHAK Ch 2" },
-  "CARE": { def: "A PHAK checklist for processing hazards: Consequences, Alternatives, Reality and External factors.", src: "PHAK Ch 2" },
-  "TEAM": { def: "A PHAK checklist for dealing with a risk: Transfer, Eliminate, Accept or Mitigate.", src: "PHAK Ch 2" },
+  "CARE": { def: "Use Consequences, Alternatives, Reality and External factors to judge what a hazard could mean on this flight. Ask what could go wrong and what supports your preferred option.", src: "PHAK Ch 2" },
+  "TEAM": { def: "Choose how to handle a risk. You can transfer a task to someone qualified, eliminate the exposure, accept a manageable risk or mitigate it by reducing the likelihood or consequences.", src: "PHAK Ch 2" },
   "DECIDE": { def: "A six-step decision model from the PHAK: Detect a change, Estimate the need to react, Choose a course of action, Identify solutions, Do the necessary actions, Evaluate the effect.", src: "PHAK Ch 2" },
   "ABCDE": { def: "Engine failure memory aid. Airspeed, Best place to land, Checklist, Declare, Execute. Keep flying and protect the landing option throughout. Declare distress as soon as workload permits. Use the appropriate aircraft procedure.", src: "AFH 18 · AIM 6-3 · Training aid" },
   "ANDS": { def: "A memory aid for magnetic compass acceleration error: Accelerate North, Decelerate South. On east or west headings, the compass swings toward north when you speed up and toward south when you slow down (Northern Hemisphere).", src: "PHAK Ch 8" },

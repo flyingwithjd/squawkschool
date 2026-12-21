@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl16-13": [
+    "You assessed a weather hazard and flew to an alternate. You’re now checking whether the change worked. Why do this immediately?",
+    "The diversion changes the risks you face.", "The diversion ends the need to assess risk.",
+    "Check the actual result of the action. A headwind on the new route can turn an adequate fuel margin into a problem. Run the 3Ps again whenever conditions change.", "PHAK 2"
+  ],
   "gl16-10": [
     "The wind is still 12 kt, now 30° off the runway nose. Your personal crosswind limit is 10 kt. What do you know so far?",
     "The crosswind is 6 kt. Check everything else.", "The full 12 kt still counts as crosswind.",

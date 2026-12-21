@@ -119,6 +119,8 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "3P|three P model|3P model|perceive process perform",
+  "5P|5Ps|five Ps|five P model|5P check",
   "Personal minimums|personal minimum|personal limits",
   "Demonstrated crosswind|maximum demonstrated crosswind|demonstrated crosswind velocity",
   "External pressures|external pressure",

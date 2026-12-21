@@ -39,4 +39,52 @@ function pave(i){
     case 3:return phone(43,50)+clock(84,59,.9,11,52)+note("Friends waiting","Time pressure");
   }
 }
-export const decisions={pave};
+const trace=(x,y,h=11)=>group(line(-2,h,105,h,edge)+
+  many(3,j=>line(6+j*41,h-3,6+j*41,h+3,steel)),x,y);
+const sky=(x,y,z=1)=>group(path("M0 35L23 27 29 29 57 17 63 18 83 6 91 15 101 13 114 19V44H0Z",edge,1,"#162b41")+
+  path("M0 36L17 33 34 36 54 30 65 35 75 29 94 30 114 26V44H0Z",steel,.9,"#101d2c")+
+  many(7,j=>pine(37+10*j,43,.4+j%3*.19)),x,y,0,z);
+const van=(x,y,z=1)=>group(path("M-31 3L-27 -5 -17 -9 -10 -17H10L20 -6 31 -2 34 7H-32Z",metal,1.4,navy)+
+  path("M-14 -8L-8 -15H9L16 -8Z",steel,1,shadow)+path("M-1 -15V5M-28 2H31",steel,.8)+
+  [-18,20].map(v=>dot(v,6,6,shadow,metal,1.2)+dot(v,6,2,steel)).join("")+line(27,-1,31,0,gold,2),x,y,0,z);
+const gas=(x,y,z=1)=>group(
+  box(-15,-24,28,47,navy,metal)+box(-11,-19,20,14,shadow,steel,2)+
+  path("M13 -17C33 -19 9 19 25 19Q30 19 29 11V-15L21 -23",steel,2.4)+
+  path("M29 -15V-6L23 -10V-18Z",gold,1.6,"#3b3225")+
+  path("M0 1C-12 15 -5 17 0 17S12 15 0 1Z",gold,1,shadow)+line(-20,24,18,24,metal,2),x,y,0,z);
+const diversion=(branch=true,issue=false)=>hills(70,23,.41,15)+town(28,40,.4,12)+
+  river("M9 8Q29 17 26 31C24 46 47 49 47 63S69 91 74 97",2)+
+  line(22,76,96,27,branch?steel:gold,1.6,"5 4")+
+  (branch?path("M44 61L89 77",gold,2):"")+
+  runwayIcon(95,27,42,issue?red:blue,10)+runwayIcon(90,77,125,branch?gold:blue,9)+
+  overhead(27,73,37,56);
+function care(i){
+  switch(i){
+    case 0:return sky(0,47)+aircraft(28,26,50)+cloud(81,44,1.1,"#354962",metal)+
+      line(66,51,66,64,gold,1.6)+path("M62 56L66 51 70 56M62 59L66 64 70 59",gold,1.5)+
+      note("Ceiling falling","Less terrain margin");
+    case 1:return hangar(10,56,1.3)+aircraft(75,48,54)+line(8,56,109,56,steel)+
+      path("M6 88H114M6 68H114",edge,1.3)+line(7,78,109,78,dim,1.2,"10 8")+
+      van(59,73,.98)+note("Stay or drive?","Other ways home");
+    case 2:return cloud(56,24,.8)+
+      many(3,j=>group(dot(0,0,4,navy,j===2?gold:blue,1.7)+line(0,5,0,84-j*14-47,edge,1,"2 2"),17+39*j,47+14*j))+
+      path("M21 48L52 60M60 63L91 74",blue,2)+trace(9,83,1)+note("Reports trending","Lower each time");
+    case 3:return clock(43,41,.92,16,52)+phone(80,58,.92)+note("Meeting at five","Would I still go?");
+  }
+}
+function team(i){
+  switch(i){
+    case 0:return profile(21,70,.45,{headset:true})+profile(85,67,.49,{headset:true,tied:true})+
+      arrow(25,22,85,22,gold,1.9,7)+note("Rested pilot","Takes command");
+    case 1:return aircraft(55,75,88)+line(8,88,108,88,steel)+
+      cloud(45,31,.86)+cloud(75,37,1,"#354962",metal)+
+      path("M67 39L56 53 67 51 60 64 78 46H67L75 39Z",gold,1,gold)+
+      note("Storm on route","Cancel the flight");
+    case 2:return line(10,76,109,76,steel)+many(5,j=>pine(74+j*8,76,.68+.14*(j%3)))+
+      line(19,76,19,33,steel,1.7)+dot(19,32,2,gold)+path("M19 39L28 35V47Z",dim)+
+      path("M28 35Q49 35 54 60L50 62Q44 48 28 47Z",gold,1,"#b4652f")+
+      path("M33 36L38 37L38 49L33 47ZM44 41L48 46L45 54L42 51Z",ink,.8,ink)+aircraft(73,25,65)+note("Light crosswind","Within margins");
+    case 3:return diversion()+gas(54,25,.68)+path("M54 45V55L65 67",blue,1.2)+note("Extra fuel stop","More reserve");
+  }
+}
+export const decisions={pave,care,team};

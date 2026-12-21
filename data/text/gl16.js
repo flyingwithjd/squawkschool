@@ -45,14 +45,16 @@ export default {
 <li>Bring what you need for an overnight stay.</li></ul>
 <p>One good landing at your limit says little about the next one. Build proficiency with an instructor before raising that limit. Try sorting the risks on a different trip in <a href="#/lesson/ad1/pave">Fitness and Risk</a>.</p>`,
       kdr: { k: "PAVE; personal minimums; managing external pressures.", d: "Write personal minimums and a personal SOP for external pressures.", r: "Get-there-itis overriding everything else.", codes: ["PA.II.A.R4", "PA.I.D.R4", "PA.I.H.S2"] } },
-    { id: "three", label: "3P: Perceive, Process, Perform · PHAK 2", title: "The 3P model: PAVE, CARE, TEAM",
-      body: `<p>The 3P model turns the six risk-management steps into a loop you can run in flight: <span class="src">PHAK 2</span></p>
-<ol><li><strong>Perceive</strong> hazards with <strong>PAVE</strong>.</li>
-<li><strong>Process</strong> them with <strong>CARE</strong>: Consequences, Alternatives, Reality, External factors.</li>
-<li><strong>Perform</strong> with <strong>TEAM</strong>: Transfer, Eliminate, Accept, Mitigate.</li></ol>
-<p>Then evaluate the result and start again, because your choice creates a new situation. A good rule of thumb: if you hear yourself say it will "probably" be okay, do a reality check. <span class="src">PHAK 2</span></p>`,
+    { id: "three", label: "3P: Perceive, Process, Perform · PHAK 2", title: "Use the 3Ps when the ceiling falls",
+      first: { more: "One decision changes the next", text: `You’re still in clear air. The clouds ahead are starting to hide the ridge and you have a meeting at five. Would you fly this route if the meeting were tomorrow? Try CARE, then switch to TEAM and choose a way to handle the risk.` },
+      body: `<p>The [[3P]] model gives you three questions to ask whenever something changes. <span class="src">PHAK 2</span></p>
+<ol><li><strong>Perceive with [[PAVE]]. What’s changed?</strong> The ridge is disappearing. You also notice yourself checking the time.</li>
+<li><strong>Process with [[CARE]]. What could that mean?</strong> You could lose sight of terrain. The airport behind you is still clear. The last three reports show lower ceilings. That meeting is starting to affect your judgment.</li>
+<li><strong>Perform with TEAM. What will you do?</strong> Divert to a verified suitable airport along a clear route while you still have room. Then check fuel, terrain, traffic and weather on the new route. <span class="src">PHAK 2 · RMH 4</span></li></ol>
+<p><strong>Listen for “probably.”</strong> If you hear yourself say the weather will probably improve, name the evidence. What observation would make you change course?</p>`,
       viz: { type: "mnemo", opts: { sets: ["care", "team"] } },
-      body2: `<p>Risk management happens on three timescales: <strong>strategic</strong> (long-term and complex), <strong>deliberate</strong> (planning, using experience and brainstorming) and <strong>time-critical</strong> (an on-the-fly mental review in flight). Most flight training happens in the time-critical timeframe. <span class="src">PHAK 2, Fig 2-10</span></p>`,
+      body2: `<p><strong>Which [[TEAM]] strategy did you use?</strong> A different route could <strong>mitigate</strong> the risk. Canceling eliminates the exposure for this trip. Before departure you might transfer a task to a qualified person or accept a small remaining risk after weighing it. As [[PIC]] you’re still responsible for the flight. <span class="src">PHAK 2</span></p>
+<p>The time you have shapes the decision. A flight school testing new equipment over months is working at the <strong>strategic</strong> level. Planning escape routes with an instructor is <strong>deliberate</strong>. Choosing one as the ridge disappears is <strong>time-critical</strong>. Many training decisions happen in that last setting. <span class="src">PHAK 2 Fig 2-10</span></p>`,
       kdr: { k: "3P with PAVE, CARE and TEAM.", d: "Run 3P on a scenario aloud.", r: "Deciding once and never re-evaluating.", codes: ["PA.I.H.K4", "PA.II.B.S4"] } },
     { id: "p5", label: "SRM and the 5P check · PHAK 2", title: "SRM and the 5P check",
       body: `<p><strong>CRM</strong> is the effective use of all available resources by a crew. <strong>Single-pilot resource management (SRM)</strong> applies the same idea to one pilot: managing all resources, on board and outside, before and during flight. SRM includes ADM, risk management, task management, automation management, CFIT awareness and situational awareness. <span class="src">PHAK 2</span></p>
@@ -148,6 +150,14 @@ export default {
 };
 
 export const reasoning = {
+  "three": {
+    question: "Why start the 3P loop again as soon as you turn away from the ridge?",
+    why: "You solved one problem but changed your distance, time and fuel needs. The new route may have hazards of its own. Confirm that it still leaves a way out.",
+    change: "You divert, then discover the headwind is stronger on the new route. What now?",
+    answer: "Check the latest groundspeed and usable fuel against a nearer suitable option. Decide while you can still reach it. Monitoring revealed a new hazard and restarted the loop.",
+    find: "3P model,CARE vs TEAM,changing weather,flight diversion,strategic deliberate time critical,perceive process perform",
+    source: "PHAK 2 · RMH 4",
+  },
   "pave": {
     question: "Why can the same wind be inside your crosswind limit at one airport and outside it at another?",
     why: "The part blowing across the runway depends on the angle. At 90° you get all 12 kt across the runway. At 30° only 6 kt blows across. The rest acts along the runway.",
