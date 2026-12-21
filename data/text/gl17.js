@@ -90,18 +90,23 @@ export default {
       kdr: { k: "Middle ear and sinus problems.", d: "Prevent and clear an ear block.", r: "Flying with a cold.", codes: ["PA.I.H.K1c"] } },
 
     { id: "sd", label: "Spatial disorientation · PHAK 17", title: "Spatial disorientation",
-      first: { more: "The inner ear and other flight illusions", text: `Your inner ear can miss a gradual bank, then sense the correction back to level. The false feeling that you’re now banked the other way is <strong>the leans</strong>. A prolonged, coordinated turn can also feel straight. If you lose height and pull back while still banked, you can tighten a <strong>graveyard spiral</strong>.</p><p>With no usable horizon, cross-check reliable flight instruments. In a spiral, reduce the bank to level the wings before easing out of the descent. Get help early.` },
-      body: `<p>Your <strong>semicircular canals</strong> sense rotation and your <strong>otolith organs</strong> sense acceleration and tilt. Without a visible horizon they can give strong, wrong answers. <span class="src">PHAK 17</span></p>
-<ul><li><strong>The leans.</strong> Your inner ear can miss a gradual bank. When you roll promptly back to level, you may feel banked the opposite way. Trust a cross-check of reliable instruments and resist the urge to bank again.</li>
-<li><strong>[[Coriolis illusion]].</strong> During a long, steady turn, a quick look down for a dropped pen can make you feel as if you’re tumbling on another axis. Leave the pen. Minimize sudden head movements and cross-check the flight instruments before reacting to the sensation. <span class="src">PHAK 17-7 · AIM 8-1-5</span></li>
-<li><strong>Graveyard spiral</strong>: in a prolonged coordinated turn you feel you've stopped turning. On leveling you feel a turn the other way and roll back in. Losing altitude, you pull back, which tightens the spiral.</li>
-<li><strong>Somatogravic</strong>: rapid acceleration (takeoff) feels like nose-up, so you push over toward the ground. Rapid deceleration does the opposite.</li>
-<li><strong>Inversion</strong>: an abrupt change from climb to level feels like tumbling backward, so you push nose-low.</li>
-<li><strong>[[Elevator illusion]].</strong> An updraft can make you feel the nose has pitched up even when the pitch attitude is steady. A downdraft can do the reverse. Check pitch against the real horizon or reliable instruments before pushing or pulling. <span class="src">PHAK 17-8 · AIM 8-1-5</span></li></ul>
-<p>Your <strong>postural</strong> ("seat of the pants") sense, from skin, joints and muscles, works with your eyes and inner ear. But in uncoordinated turns, climbing turns and turbulence, acceleration forces overpower gravity and it gives false signals too. <span class="src">PHAK 17</span></p>`,
-      viz: { type: "spatialdis" },
-      body2: `<h3>When your senses disagree</h3><p><strong>Coping</strong> (PHAK's list, shortened): understand the illusions and try them in a device; get and understand weather briefings; get instrument training before flying in marginal visibility (less than 3 miles) or without a horizon; don't fly into bad weather, dusk or darkness unless proficient on instruments; use only reliable, fixed outside references; avoid sudden head movements in takeoffs, turns and approaches; be rested and fed, since illness, medication, alcohol, fatigue and mild hypoxia all increase susceptibility; and above all, <strong>trust the instruments</strong>. <span class="src">PHAK 17</span></p>
-<details class="worked"><summary>How can a level airplane feel as if it’s climbing?</summary><p>Acceleration can feel like a climb and changing load in a turn can feel like a climb or dive. After prolonged rotation, leveling the wings can feel like turning the other way. Tilting your head during a turn can produce a powerful false sense of tumbling. Inner-ear and seat pressure cues share the same acceleration, so their agreement proves little.</p><p>Treat these as recognition examples. In-flight demonstrations belong with a qualified instructor who controls the airplane. If outside references disappear, maintain control by reliable instruments, minimize unnecessary head movements and ask ATC for assistance promptly. <span class="src">PHAK 17 · AIM 8-1</span></p></details>`,
+      first: { more: "Why the signals can disagree", text: `It’s dark. Your wings feel level, but the attitude indicator shows a right bank and your heading keeps increasing. As you roll level it suddenly feels like a left bank. Would you roll right again?</p><p><strong>Cross-check reliable instruments.</strong> A gradual bank can go unnoticed. The quicker correction can fool you into putting the bank right back in. Compare the airplane with what the pilot feels.` },
+      body: `<p>[[Spatial disorientation]] can be convincing. Your eyes usually give you the best reference, but an obscured or false horizon can take it away. Your [[postural sense]] measures pressure on your body. You can feel pressed straight into your seat even in a coordinated turn.</p>
+<h3>Inside the inner ear</h3>
+<p>Each of the three [[semicircular canals|Semicircular canal]] detects changes in rotation in a different plane. When the turn starts, fluid inside a canal lags and bends a partition over tiny sensory hairs. In a long, steady turn the fluid catches up. The turn can feel as if it stopped. Try <strong>Turn sensor</strong> to see what happens when you roll out. <span class="src">PHAK 17, figs. 17-3 and 17-4</span></p>
+<ul><li><strong>[[The leans]].</strong> A gradual bank can escape notice. An abrupt roll back to level can feel like a bank the other way.</li>
+<li><strong>[[Graveyard spiral]].</strong> A sustained turn can feel like wings-level flight. If you lose altitude, pulling back while still banked can tighten the descending turn.</li>
+<li><strong>[[Coriolis illusion]].</strong> Looking down quickly during a prolonged turn can stimulate another canal. You may feel as though you’re tumbling. Minimize sudden head movements. <span class="src">AIM 8-1-5</span></li></ul>`,
+      viz: [{type:"spatialdis"},{type:"turnsense"}],
+      body2: `<h3>Pitch or acceleration?</h3>
+<p>The [[otolith organs|Otolith organ]] in the [[vestibule]] respond to gravity and straight-line acceleration. Without a clear horizon, your brain can confuse acceleration with tilt. A strong feeling of pitch change needs an independent check. <span class="src">PHAK 17</span></p>
+<ul><li><strong>[[Somatogravic illusion]].</strong> Rapid acceleration can feel nose-high. Rapid deceleration can feel nose-low.</li>
+<li><strong>[[Inversion illusion]].</strong> An abrupt level-off from a climb can feel like tumbling backward.</li>
+<li><strong>[[Elevator illusion]].</strong> Sudden upward acceleration in an updraft can feel like a climb. A downdraft can create the opposite sensation. <span class="src">AIM 8-1-5</span></li></ul>
+<h3>When your senses disagree</h3>
+<p>Plan around visibility, terrain and light. Brief the weather, stay within your training and turn back early if the horizon is disappearing. Illness, fatigue, medication, alcohol and mild hypoxia all increase the risk. Practice recognition with an instructor in a suitable training device.</p>
+<p>If you lose outside references, maintain control on reliable flight instruments. Cross-check attitude, heading, altitude and airspeed, keep your head movements small and ask ATC for help promptly. <span class="src">PHAK 17 · AIM 8-1</span></p>
+<details class="worked"><summary>Why can a pull make a spiral dive worse?</summary><p>Lift tilts with the airplane. A pull in a steep bank can tighten the turn and add load as speed builds. Airspeed increasing rapidly in an unstalled spiral is a different problem from a stalled, spinning wing.</p><p>Follow the airplane’s procedures and your training. The FAA spiral dive example reduces power to idle, eases off excess load, rolls the wings level with coordinated controls, then raises the nose gently. Restore climb power as speed stabilizes at the appropriate climb speed. Practice recovery with an instructor. <span class="src">AFH 5, fig. 5-18</span></p></details>`,
       kdr: { k: "Vestibular illusions and how to cope.", d: "Name the illusion and the correct response.", r: "Continued VFR into IMC; head movements in turns.", codes: ["PA.I.H.K1d", "PA.I.H.R3"] } },
 
     { id: "opt", label: "Optical illusions · PHAK 17", title: "Optical illusions on approach and landing",
@@ -175,6 +180,14 @@ export default {
 };
 
 export const reasoning = {
+  "sd": {
+    question: "You feel upright and your passenger agrees. Why isn’t that a reliable cross-check of the bank angle?",
+    why: "Both bodies are subject to the same forces. In a steady coordinated turn, pressure can feel centered in the seat and the inner ear’s turn signal can fade. Two people can share the same illusion.",
+    change: "The attitude indicator shows a right bank, the heading is increasing and altitude is dropping. What would be risky about pulling just because you feel level?",
+    answer: "The instruments agree on a right turn. Pulling while banked can tighten the descending turn. Check attitude and airspeed, use the trained recovery and get help early.",
+    find: "losing the horizon,seat of the pants,why turns feel level,vestibular illusions,canal fluid,spiral dive",
+    source: "PHAK 17 · AIM 8-1-5 · AFH 5",
+  },
   "ears": {
     question: "Why could a passenger with clear ears on takeoff have severe pain on the way down?",
     why: "Air can vent out of the middle ear on the climb. On descent it has to get back in. A small blockage can allow a pressure difference to build until the tube is difficult to open.",

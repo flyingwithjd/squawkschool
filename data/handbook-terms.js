@@ -119,6 +119,13 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Semicircular canal|semicircular canals|endolymph|vestibular system",
+  "Otolith organ|otolith organs|utricle|saccule",
+  "The leans|leans, the|leans",
+  "Graveyard spiral|spiral dive|descending spiral",
+  "Somatogravic illusion|somatogravic",
+  "Inversion illusion|backward tumble",
+  "Postural sense|seat of the pants|somatosensory system|postural system",
   "Ear block|ear pain|blocked ears|airplane ear|middle ear barotrauma",
   "Eustachian tube|auditory tube|middle ear",
   "Sinus block|toothache|upper teeth|sinus pressure|frontal sinus|maxillary sinus|sinus barotrauma",
@@ -829,13 +836,6 @@ group("gl17/stress", "PHAK Ch 17", [
 
 group("gl17/sd", "PHAK Ch 17", [
   ["Orientation", "A sense of position and movement relative to the Earth. Without a reliable visual horizon, inner-ear sensations can disagree with the actual aircraft attitude."],
-  ["Vestibule", "Part of the inner ear containing the otolith organs, which sense gravity and linear acceleration. They can mislead you about tilt."],
-  ["Otolith organ", "One of two gravity and acceleration sensors in each inner ear. Acceleration can feel like a change in pitch when visual cues are weak."],
-  ["Semicircular canal", "One of three fluid-filled inner-ear channels that respond to changes in rotation. During a prolonged steady turn the sense of turning may disappear."],
-  ["The leans|leans, the|leans", "A slow roll into bank can escape perception. Rolling level more quickly can then feel like a bank the other way. Trust verified flight instruments."],
-  ["Graveyard spiral", "A sustained bank goes unnoticed. Pulling to stop a descent tightens the turn and can increase load and descent. Cross-check bank before interpreting altitude loss."],
-  ["Somatogravic illusion", "Acceleration may feel like pitching up, especially on a dark departure without a visible horizon. Pushing forward in response can be dangerous."],
-  ["Inversion illusion", "Leveling abruptly from a climb can feel like tumbling backward. An instinctive push can drive the airplane into a dive."],
 ]);
 
 group("gl17/opt", "PHAK Ch 17", [

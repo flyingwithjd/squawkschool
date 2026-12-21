@@ -90,6 +90,7 @@ const views = {
   "ap7/twr": ["Who to call", "Taxi to 27"],
   "rc1/tech": ["First call", "Handoff"],
   "ap5/rwy": ["Red warning", "Runway lights"],
+  "gl17/sd": ["Flight illusions","Turn sensor"],
   "gl17/ears": ["Ear pressure","Sinuses"],
   "gl17/types": ["Oxygen route","Name the cause"],
   "gl17/hyp": ["Oxygen", "Flight profile"],

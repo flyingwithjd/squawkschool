@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl17-28": [
+    "You’ve corrected a gradual left bank. Your instruments agree you’re level, but you now feel tipped to the right. What could recreate the original problem?",
+    "Rolling left to cancel the sensation", "Holding level with a reliable instrument cross-check",
+    "A quick roll to the right brought you to level. That may be the first roll you felt. Banking left to cancel the feeling puts you back in the original bank.", "AIM 8-1-5"
+  ],
+  "gl17-29": [
+    "In a steady turn you feel upright, but your heading keeps changing and airspeed is increasing as you descend. What would a harder pull while still steeply banked risk?",
+    "More load and a tightening spiral", "An automatic return to wings level",
+    "Lift is tilted in a bank. Pulling to stop the altitude loss can tighten the turn. Use the trained recovery for the aircraft. A spiral dive and a stalled spin call for different responses.", "PHAK 17 · AFH 5"
+  ],
   "gl17-25": [
     "Your ears cleared on the climb. Now a cold has blocked the tube and the cabin pressure is rising. Which side of the eardrum has higher pressure?",
     "The ear canal, open to the cabin", "The trapped middle ear, behind the drum",

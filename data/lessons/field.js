@@ -649,7 +649,7 @@ export default {
     { id: "gl17t-02", t: "gl17.sd", sec: "sd",
       q: "In a steady, banked turn without a reliable horizon, a pilot feels straight and level. The altimeter is unwinding. Why can pulling back on that feeling lead to a spiral?",
       c: ["The pull can tighten the turn while the airplane remains banked", "The pull automatically levels the wings while increasing speed", "The inner ear senses vertical speed more accurately than the altimeter"], a: 0,
-      why: "Your inner ear can adapt to steady rotation. Cross-check reliable instruments. In a recognized nose-low spiral, manage power, level the wings and then recover smoothly. Practice with an instructor.", src: "PHAK Ch 17 · AIM 8-1" },
+      why: "Adapting to a steady turn can hide the bank. Pulling harder can increase the load and tighten the turn. Cross-check reliable instruments and use the trained recovery for the airplane. In a spiral dive, unload and level the wings before gently raising the nose.", src: "PHAK 17 · AFH 5" },
     { id: "gl17t-03", t: "gl17.opt", sec: "opt",
       q: "Your home runway is 60 ft wide. At an unfamiliar 150 ft runway the sight picture makes you feel unusually low despite an on-slope PAPI. Which error could follow?",
       c: ["Flying a higher approach to restore the familiar picture", "Correcting for a tailwind just because the pavement is wide", "Flying a lower approach because the runway looks narrow"], a: 0,

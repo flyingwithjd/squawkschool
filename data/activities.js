@@ -320,7 +320,7 @@ export const ACTIVITIES = {
   "gl17/types": ["Switch from Normal to each cause. Where do the gold oxygen pairs stop moving normally?", "Identify the problem in each situation. Then try the practice round."],
   "gl17/hv": ["Compare the three situations. Find the symptoms that could have more than one cause."],
   "gl17/ears": ["Switch from Climb to Descent. Predict which way the eardrum moves, then try Equalize.","Select Toothache. Trace the gap between the upper teeth and the sinus just above them."],
-  "gl17/sd": ["Select The leans. Compare the real attitude with what the pilot feels, then try another illusion."],
+  "gl17/sd": ["Compare the two aircraft in The leans and Spiral. In which case could pulling back tighten a turn?","Follow one right turn. At Steady, which part of the picture still tells you the airplane is turning?"],
   "gl17/opt": ["Compare Narrow runway with the reference. Repeat with Wide runway from the same position."],
   "gl17/eyes": ["Move your attention one block at a time. Note when the traffic first becomes visible."],
   "gl17/mot": ["Compare the two sets of clues. Which details would make you suspect a problem with cabin air?"],

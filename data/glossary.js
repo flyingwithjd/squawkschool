@@ -1,6 +1,14 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Semicircular canal": { def: "One of three fluid-filled channels in each inner ear. They sense changes in rotation. The sensation of turning can fade in a steady turn.", src: "PHAK 17", page: "gl17/sd" },
+  "Otolith organ": { def: "One of two motion sensors in each inner ear that respond to gravity and linear acceleration. Rapid acceleration can feel like tilting backward.", src: "PHAK 17", page: "gl17/sd" },
+  "Vestibule": { def: "The part of the inner ear containing the otolith organs. Together with the semicircular canals, it helps you sense orientation and movement.", src: "PHAK 17", page: "gl17/sd" },
+  "The leans": { def: "A gradual bank goes unnoticed. A quicker return to level can feel like banking the other way and tempt you to roll back into the turn.", src: "AIM 8-1-5 · PHAK 17", page: "gl17/sd" },
+  "Graveyard spiral": { def: "A sustained turn feels like wings-level flight. Pulling to arrest a descent while still banked can tighten the turn and increase the rate of descent.", src: "AIM 8-1-5 · AFH 5", page: "gl17/sd" },
+  "Somatogravic illusion": { def: "Rapid acceleration feels like pitching up, or rapid deceleration feels like pitching down. Verify attitude before reacting to either sensation.", src: "AIM 8-1-5 · PHAK 17", page: "gl17/sd" },
+  "Inversion illusion": { def: "A sudden transition from a climb to level flight can feel like tumbling backward. An instinctive push could drive the nose down.", src: "AIM 8-1-5 · PHAK 17", page: "gl17/sd" },
+  "Postural sense": { def: "Pressure and position cues from skin, muscles and joints. In a coordinated turn you can feel pressed straight into your seat despite the bank.", src: "PHAK 17", page: "gl17/sd" },
   "Ear block": { def: "A painful pressure difference across the eardrum when the middle ear can’t equalize with the cabin. Hearing can also be affected.", src: "AIM 8-1-2", page: "gl17/ears" },
   "Eustachian tube": { def: "Passage between the middle ear and upper throat. Opening it lets air move in or out to match cabin pressure.", src: "PHAK 17 · AIM 8-1-2", page: "gl17/ears" },
   "Sinus block": { def: "Trapped pressure in a sinus, often during descent. Pain may appear over a brow, in a cheek or in the upper teeth.", src: "AIM 8-1-2", page: "gl17/ears" },
