@@ -7,8 +7,7 @@ const acs = new Set(fixture.codes);
 const extra = process.env.ACS_FILE ? JSON.parse(fs.readFileSync(process.env.ACS_FILE,"utf8")) : null;
 const { LESSONS, QUESTIONS, TOPICS, ORDER, secKey } = await import("../data/index.js");
 console.warn = ow; console.error = oe;
-const G0 = (await import("../data/glossary.js")).default || {}; const nk = (k) => k.toLowerCase().replace(/[’']/g, "'").trim();
-const G = Object.fromEntries(Object.keys(G0).map((k) => [nk(k), 1])); const hasG = (k) => [k, k.replace(/s$/, ""), k.replace(/es$/, ""), k.replace(/ies$/, "y")].some((x) => G[x]);
+const {term}=await import("../js/core/rich.js");
 let bad = 0; const missingG = new Set(); const report = [];
 const { PROMPTS } = await import("../data/lesson-prompts.js");
 const { ANSWERS } = await import("../data/lesson-answers.js");
@@ -39,14 +38,14 @@ for (const id of Object.keys(LESSONS)) {
   for (const q of L.questions || []) { if (q.type === "order") { if (!q.items || q.items.length < 3) { console.log("BAD ORDER", q.id); bad++; } } else if (!q.c || q.c.length < 2 || q.a !== 0 || !q.why || !q.src) { console.log("BAD Q", q.id); bad++; } }
   const sections=[...(t?.sections||[])];
   if(L.textx)sections.push(...(await import(`../data/text/x/${id}.js`)).default.sections);
-  for (const s of sections) { checkLessonLinks(s,id+"/"+s.id); [].concat(s.kdr?.codes || []).flatMap((x) => String(x).split(/,\s*/)).filter(Boolean).forEach((c) => chk(c, id + " " + s.id)); const txt = (s.body || "") + (s.body2 || ""); for (const m of txt.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)) { const k = nk(m[2] || m[1]); if (!hasG(k)) missingG.add(k); } }
+  for (const s of sections) { checkLessonLinks(s,id+"/"+s.id); [].concat(s.kdr?.codes || []).flatMap((x) => String(x).split(/,\s*/)).filter(Boolean).forEach((c) => chk(c, id + " " + s.id)); const txt = [s.first?.text,s.body,s.body2,...Object.values(s.kdr||{})].join(" "); for (const m of txt.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)) { const k=m[2]||m[1]; if(!term(k))missingG.add(id+"/"+s.id+" → "+k); } }
   report.push([id, (L.questions || []).length, sections.length]);
 }
 for(const key of Object.keys({...PROMPTS,...ANSWERS,...ACTIVITIES}))if(!inspected.has(key)){console.log('ORPHAN READING LINK',key);bad++;}
 console.log('lesson pages',inspected.size);
 console.table(report.map(([id, q, s]) => ({ id, q, s })));
 console.log("questions", Object.keys(QUESTIONS).length, "bad", bad);
-console.log("missing glossary", [...missingG].sort().join(" | "));
+if(missingG.size){ console.log("missing glossary", [...missingG].sort().join(" | ")); bad+=missingG.size; }
 
 // Unique ids and known topics (index.js warns while merging).
 for (const w of warns) { console.log("INDEX", w); bad++; }

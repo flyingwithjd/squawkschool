@@ -123,6 +123,11 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Rich of peak|ROP|rich of peak EGT",
+  "Lean of peak|LOP|lean of peak EGT",
+  "Lean Assist|ΔPEAK|delta peak|G1000 lean assist",
+  "Filler tab|fuel tabs|to the tabs|fill to tabs|bottom of the tabs",
+  "Fuel unporting|uncovering an outlet|unport",
   "Dutch roll|free directional oscillations", "T-tail|T-tail configuration",
   "Slot|Fixed slot", "Slat|Movable slat", "Slip-skid indicator|Inclinometer",
   "Frise ailerons|Frise aileron|Frise-type aileron|Frise-type ailerons", "ISA|standard atmosphere",
@@ -207,26 +212,13 @@ group("gl2/ignition", "PHAK Ch 7", [
 
 group("gl2/induct", "PHAK Ch 7", [
   ["Induction icing", "Ice interferes with air entering the engine. Inlet impact ice and carburetor throat ice can both cause power loss, with different remedies by installation."],
-  ["Intercooler", "A heat exchanger that cools air after compression before it enters the engine, increasing its density and reducing the risk of detonation."],
   ["Altitude engine", "A piston engine capable of delivering its rated takeoff power from sea level to a specified higher altitude, typically with a supercharger or turbocharger."],
   ["Sea level engine", "An engine whose rated takeoff power is specified at sea level and normally falls as altitude increases."],
-]);
-
-group("gl2/mixture", "C172S POH Sec 4", [
-  ["Rich of peak|ROP|rich of peak EGT", "A mixture with more fuel than the peak exhaust gas temperature setting at the same airflow. From peak, adding fuel lowers EGT on the rich side."],
-  ["Lean of peak|LOP|lean of peak EGT", "A mixture with less fuel than the peak exhaust gas temperature setting at the same airflow. Approval depends on the engine and airplane. Check the handbook."],
-  ["Lean Assist|ΔPEAK|delta peak|G1000 lean assist", "A display aid for finding peak exhaust gas temperature and tracking the difference from it. A negative difference can appear on either side of peak."],
-]);
-
-group("gl2/fuellim", "C172S POH Sec 7", [
-  ["Filler tab|fuel tabs|to the tabs|fill to tabs|bottom of the tabs", "A reference inside the tank filler opening for a known partial fuel load. Check the airplane’s handbook for the correct edge, attitude and usable quantity."],
-  ["Fuel unporting|uncovering an outlet|unport", "Fuel moves away from a tank outlet so the line can draw air even though fuel remains in the tank. Low levels and uncoordinated flight can increase the risk."],
 ]);
 
 group("gl2/elec", "PHAK Ch 7", [
   ["Alternating current|A.C.", "An electrical current that reverses direction periodically. An alternator can generate it internally and use rectifiers to supply direct current to the bus."],
   ["Inverter", "Converts DC power into AC for equipment that needs it. A working battery alone cannot prove that an AC instrument has power."],
-  ["Loadmeter", "An indication of how much of the generator or alternator’s capacity is in use. A zero reading under load deserves investigation even if the battery can still power the panel."],
   ["Current induction|electromagnetic induction", "Changing magnetic flux induces a voltage in a conductor. A closed circuit can then carry current, as in an alternator."],
   ["Lines of flux|magnetic flux lines", "A way to draw a magnetic field. The direction of a line shows the field direction. Closer lines indicate a stronger field."],
   ["Eddy currents", "Loops of current induced in a conductor by a changing magnetic field. Their magnetic effects oppose the change."],

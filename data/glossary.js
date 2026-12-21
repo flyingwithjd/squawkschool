@@ -1,6 +1,13 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Intercooler": { def: "A heat exchanger that cools air after compression before it enters the engine, increasing its density and reducing the risk of detonation.", src: "PHAK Ch 7", page: "gl2/induct" },
+  "Rich of peak": { def: "A mixture with more fuel than the peak exhaust gas temperature setting at the same airflow. From peak, adding fuel lowers EGT on the rich side.", src: "C172S POH Sec 4", page: "gl2/mixture" },
+  "Lean of peak": { def: "A mixture with less fuel than the peak exhaust gas temperature setting at the same airflow. Approval depends on the engine and airplane. Check the handbook.", src: "C172S POH Sec 4", page: "gl2/mixture" },
+  "Lean Assist": { def: "A display aid for finding peak exhaust gas temperature and tracking the difference from it. A negative difference can appear on either side of peak.", src: "C172S POH Sec 4", page: "gl2/mixture" },
+  "Filler tab": { def: "A reference inside the tank filler opening for a known partial fuel load. Check the airplane’s handbook for the correct edge, attitude and usable quantity.", src: "C172S POH Sec 7", page: "gl2/fuellim" },
+  "Fuel unporting": { def: "Fuel moves away from a tank outlet so the line can draw air even though fuel remains in the tank. Low levels and uncoordinated flight can increase the risk.", src: "C172S POH Sec 7", page: "gl2/fuellim" },
+  "Loadmeter": { def: "An indication of how much of the generator or alternator’s capacity is in use. A zero reading under load deserves investigation even if the battery can still power the panel.", src: "PHAK Ch 7", page: "gl2/elec" },
   "Wind shear": { def: "A sudden change in wind speed or direction over a short distance. Near the ground it can suddenly change airspeed and lift on takeoff or landing.", src: "PHAK Ch 12" },
   "Wake turbulence": { def: "Turbulence behind an airplane, mostly from its wingtip vortices. It is strongest behind a heavy, clean, slow airplane.", src: "AIM 7-4" },
   "BasicMed": { def: "An alternative to holding an FAA medical certificate for eligible pilots who meet its medical, course and operating conditions. It is not automatic eligibility for a new student pilot.", src: "14 CFR 61.23(c)(3), 61.113(i) · Part 68" },
