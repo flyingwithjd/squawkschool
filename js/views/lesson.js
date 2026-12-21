@@ -55,6 +55,7 @@ const views = {
   "gl3/newton": ["Venturi", "Wing section"],
   "gl3/stab": ["Pitch stability", "Keel effect"],
   "gl3/drag": ["Drag", "Power and drag"],
+  "wx4/da": ["Three heights", "Same airspeed"],
   "wx4/eff": ["Takeoff", "Ridge clearance"],
   "gl7/cloud": ["Cloud types", "Cloud cover"],
   "gl8/taf": ["Read a TAF", "Arrival window"],

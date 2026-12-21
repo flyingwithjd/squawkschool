@@ -1,5 +1,5 @@
 import { curveAt } from "./powercurve.js?v=c7741bf882";
-import { ink, dim, muted, fine, gold, blue, green, bg, rad, num, signed, many, poly, line, path, box, dot, group, label, arrow, grid, tick, choice, range, trial } from "./plot.js?v=c7741bf882";
+import { ink, dim, muted, fine, gold, blue, green, red, bg, rad, num, signed, many, poly, line, path, box, dot, group, label, arrow, grid, tick, choice, range, trial } from "./plot.js?v=c7741bf882";
 
 import { metal, steel, edge, shadow, halo, tailView, yoke, aircraft, ridges, hangar, pine, badge } from "./drafting.js?v=c7741bf882";
 
@@ -187,14 +187,15 @@ export const moment = {
 function climb(rate,gs,rise) {
   const gained=rate*60/gs*2;
   const px=h=>164-h*.071;
+  const c=gained>rise?gold:red;
   return {art:label(15,22,`${gs} kt GS`,blue,"start")+label(345,22,`${rate} ft/min`,ink,"end")+
     grid(24,37,312,127,8,4)+ridges(172,58)+
     path(`M9 172L44 164 62 165 75 163 97 164 108 160 121 157 146 156 157 149 166 151 178 148 188 145 198 142 218 140 226 133 233 134 248 124 258 122 272 112 286 ${px(rise)} 290 109 307 111 312 114 324 118 334 119 351 128V175H9Z`,steel,1.15,"#102337")+
     path("M130 170L169 164 203 155 224 153 243 146 269 122 286 107 266 136 248 158 204 173M286 107L309 133 345 149M306 112L321 129 348 138M244 128L222 147 198 150",edge,.85)+
     [[156,151,.62],[169,150,.54],[177,148,.7],[218,140,.45],[321,117,.51],[330,118,.65]].map(t=>pine(...t)).join("")+
     line(24,164,286,164,steel,.85,"3 3")+line(286,37,286,164,steel,1,"3 3")+
-    line(24,164,286,px(gained),gold,2,"6 3")+aircraft(94,px(gained*70/262)-16,95,10)+
-    line(286,px(rise),286,px(gained),ink,2)+tick(286,px(gained),4.5)+
+    line(24,164,286,px(gained),c,2,"6 3")+aircraft(94,px(gained*70/262)-17,95,10)+
+    line(286,px(rise),286,px(gained),ink,2)+tick(286,px(gained),4.5,c)+
     label(18,193,"Start",dim,"start")+label(342,193,`+${num(rise)} ft at 2 NM`,dim,"end"),
     desc:`Ridge ${num(rise)} feet higher, two nautical miles ahead. ${rate} feet per minute up at ${gs} knots over ground.`};
 }
@@ -212,7 +213,7 @@ export const gradient = {
     const art=label(180,25,"CLIMB CHECK   •   STEADY WIND")+line(15,40,345,40)+
       [[`Climb  ${rate} ft/min`,`Ridge  ${miles} NM`],[`TAS  ${grounds} kt`,"Tailwind  15 kt"],["Ridge above you",num(target)+" ft"]].map(([a,b],i)=>
         label(18,73+i*46,a,dim,"start")+label(342,73+i*46,b,ink,"end")).join("");
-    const format=h=>num(Math.round(Math.abs(h-target)))+" ft "+(h>target?"above":"below");
+    const format=h=>Math.abs(h-target)<.5?"Level with ridge":num(Math.round(Math.abs(h-target)))+" ft "+(h>target?"above":"below");
     return trial(art,`Ridge ${miles} NM away and ${target} ft higher. Climbing ${rate} ft/min at ${grounds} kt TAS with a 15 kt tailwind.`,
       "If the climb stays steady, where does it put you at the ridge? Round to a foot.",format(gain),
       `Groundspeed is ${gs} kt. Gain is ${rate} × 60 × ${miles} ÷ ${gs} = ${num(gain)} ft. Compare that with ${num(target)} ft, then allow for uncertainty and an escape route.`,

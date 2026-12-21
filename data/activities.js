@@ -165,8 +165,8 @@ export const ACTIVITIES = {
   "fl6/rect": ["Compare the two long legs, then try S-turns. Step to 50% and check the bank over the road."],
   "fl6/emer": ["Keep the height fixed and compare Calm with Headwind. Can you still reach the field in this model?"],
   // WX4 · Density Altitude
-  "wx4/da": ["Hold the field elevation steady. Change the altimeter setting, then the temperature, one at a time."],
-  "wx4/eff": ["Start with a cool day and raise the temperature. Watch what happens to the runway remaining.", "Keep the climb rate steady. Try reaching the ridge with a higher groundspeed."],
+  "wx4/da": ["Hold the field elevation steady. Change the altimeter setting, then the temperature, one at a time.", "Run both clocks forward together. What changes when you raise the pressure altitude or humidity?"],
+  "wx4/eff": ["Choose 5,000 ft and 10 °C. Hold that result, then raise the temperature to 30 °C. How much runway remains?", "Keep the climb rate steady. Try reaching the ridge with a higher groundspeed."],
   // GL5 · Weight & Balance and Performance
   "gl5/terms": ["Move the 15 lb bag aft. Then leave the arm fixed and change the bag’s weight."],
   "gl5/calc": ["Select Extra bag. Check both the takeoff and landing points against the edges of the envelope."],

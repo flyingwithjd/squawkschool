@@ -2,6 +2,21 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "wx4-04": [
+    "The setting is 29.62 inHg at a 2,000 ft field. About what pressure altitude should you expect?",
+    "2,300 ft", "1,700 ft",
+    "The lower pressure matches a higher standard altitude. Add roughly 300 ft for the 0.30 inch difference. Reset and verify the correct local setting after any ground check.", "PHAK 4, 8"
+  ],
+  "wx4-06": [
+    "The tower reports a strong headwind. Can you count on it to restore the engine power lost on a hot, high day?",
+    "No, check the climb performance in this air", "Yes, more headwind restores sea-level power",
+    "A steady headwind can improve distance over the ground while the engine still breathes thin air. Consider both the runway and the climb beyond it.", "PHAK 11"
+  ],
+  "wx4-17": [
+    "The runway looks as if it’s passing faster than usual on final at a hot, high field. In calm air, should you slow below the planned indicated approach speed just to match the familiar view?",
+    "No, cross-check the indicator and the landing plan", "Yes, hold the same visual speed over the ground",
+    "Your groundspeed can be higher at the correct indicated speed. Use the handbook and check your landing margin. Go around if the approach becomes unstable.", "PHAK 11 · AFH 9"
+  ],
   "wx3-01": [
     "A 20 kt headwind stays constant from five miles out to touchdown. Does that fact alone show shear?",
     "No, look for a change over distance", "Yes, any wind that strong is shear",

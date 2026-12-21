@@ -30,7 +30,7 @@ export function mount(host,opts={}) {
     h("div",{class:"da-stats"},h("div",{},"Standard temp",isa),h("div",{},"Density vs. sea level",ratio))
   );
   F.root.querySelector(".caption").setAttribute("aria-live","polite");
-  F.explain('Higher density altitude means thinner air. Expect a longer takeoff roll and a slower climb. For the 172S takeoff chart, use <strong>pressure altitude</strong> and <strong>temperature</strong>. The chart already accounts for temperature. <span class="src">PHAK 4, 11</span>');
+  F.explain('This estimate assumes dry air and the 1,000 ft per inch pressure shortcut. Higher density altitude means thinner air. Expect a longer takeoff roll and a slower climb. For the 172S takeoff chart, use <strong>pressure altitude</strong> and <strong>temperature</strong>. The chart already accounts for temperature. <span class="src">PHAK 4, 11</span>');
   function upd(){
     const {pa,da,isa:standard,sigma}=compute(st.elev,st.alt,st.t);
     rows[0](st.elev); rows[1](pa); rows[2](Math.round(da/10)*10);
