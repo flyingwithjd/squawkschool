@@ -1,6 +1,8 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Motion sickness": { def: "Nausea or dizziness when motion signals from your eyes, inner ear and body disagree. Tell your instructor, get fresh air, keep your head steady and look outside at a stable reference.", src: "PHAK 17", page: "gl17/mot" },
+  "Safety Data Sheet": { def: "The product-specific guide to chemical hazards and handling. Section 4 lists first aid by route of exposure. Have it available when working with fuel, oil and other fluids.", src: "PHAK 17 · OSHA SDS QuickCard", page: "gl17/mot" },
   "Scan": { def: "Looking for traffic in short, regular steps of up to 10 degrees. Pause at least one second per area, check around obstructions and repeat.", src: "AIM 8-1-6", page: "gl17/eyes" },
   "Anatomical blind spot": { def: "A gap in each eye’s field of vision where the optic nerve leaves the retina. A window post can hide a target from one eye just where the other eye has a blind spot.", src: "PHAK 17", page: "gl17/eyes" },
   "Constant bearing, decreasing range": { def: "Traffic grows larger while staying in nearly the same direction relative to your aircraft on a steady heading. Treat it as a collision threat.", src: "AIM 8-1-8", page: "gl17/eyes" },

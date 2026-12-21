@@ -3953,3 +3953,9 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.wx-view.scanb .ctrl .chips:last-child { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .viz.wx-view:is(.scanb,.blind-spot) .ctrl .chip { padding-inline:2px; white-space:normal; }
 .viz.wx-view.blind-spot .ctrl .slider { width:100%; }
+.viz.wx-view.crew-choice .chips { width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.viz.wx-view.crew-choice .ctrl .chip { white-space:normal; padding:6px 3px; line-height:1.22; }
+.viz.wx-view.crew-choice .case-question { width:100%; margin:4px 0 0; color:var(--ink); font:600 16px/1.4 var(--sans); }
+.viz.wx-view.crew-choice .case-actions { width:100%; }
+.viz.wx-view.crew-choice .case-actions .chips { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.viz.wx-view.crew-choice .case-actions .chip { min-height:48px; padding:6px 9px; font-weight:650; }

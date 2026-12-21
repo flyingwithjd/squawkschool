@@ -13,6 +13,13 @@ const skull=path("M-28 15C-41 4 -49 -16 -41 -42C-33 -67 -1 -71 20 -60Q39 -51 38 
   path("M-28 15L-31 40M10 36L8 49M-18 10Q-15 23 10 36",metal,1.1);
 const hair=path("M-29 14Q-45 0 -46 -16L-47 -32Q-44 -51 -34 -57L-36 -61L-21 -63Q-7 -72 8 -65L19 -64L30 -56L28 -52L18 -48L5 -48L9 -34L0 -23L2 -9L-4 -9Q-13 -17 -17 -4L-19 10Z",steel,1.12,"#152338")+
   path("M-37 -35Q-32 -54 -14 -55L13 -53M-41 -29Q-27 -52 -3 -49M-37 -13L-32 -4M-29 3L-27 8",edge,.84);
+const tiedHair=path("M-38 -24Q-58 -39 -68 -25Q-81 -14 -69 0Q-55 12 -39 -4Z",steel,1.25,"#162439")+
+  path("M-62 -28Q-70 -20 -59 -7M-67 -16Q-64 -5 -54 -5",edge,1)+
+  path("M-47 -26L-42 -8",gold,3)+
+  path("M-29 13Q-51 -2 -47 -30C-41 -67 11 -82 32 -55Q30 -41 13 -39Q9 -34 4 -24L1 -3L-8 -7L-21 13Z",steel,1.3,"#16263b")+
+  path("M23 -57Q-10 -59 -41 -26M30 -53Q-1 -51 -34 -17M7 -60Q-18 -57 -36 -38M-40 -17L-29 -6L-16 -2",edge,1.1);
+const glasses=path("M11 -19L37 -21Q40 -15 37 -9L33 -6L20 -9L14 -13Z",metal,1.45,"#80c6fd28")+
+  path("M-4 -15L14 -18M38 -17L41 -14M18 -17L22 -12",metal,1.5);
 const ear=path("M-4 -9Q-16 -19 -17 -4Q-15 8 -8 10Q-3 11 -4 5",metal,1.3,face)+
   path("M-13 1Q-16 -10 -10 -8L-6 -5L-10 -4L-6 2L-9 6",steel,1);
 const jacket=path("M-69 85Q-65 56 -43 52L-34 37L5 53L13 46L25 61Q44 65 48 85Z",metal,1.4,"#132339")+
@@ -31,5 +38,5 @@ const mask=path("M7 0L38 -10L55 12Q58 22 51 27L28 29L14 17Z",metal,1.5,"#2b5859"
   path("M43 26C47 50 61 43 53 85",shadow,10)+path("M43 26C47 50 61 43 53 85",blue,7)+
   path("M43 26C47 50 61 43 53 85","#355b75",6)+
   many(8,i=>{const t=i/8,v=1-t,x=v**3*43+3*v*v*t*47+3*v*t*t*61+t**3*53,y=v**3*26+3*v*v*t*50+3*v*t*t*43+t**3*85;return line(x-3,y+1,x+3,y-1,blue,1.1)});
-export const profile=(x,y,z=1,{headset=false,oxygen=false,coat=true}={})=>
-  group(skull+hair+ear+(coat?jacket:"")+(headset?phones:"")+(oxygen?mask:""),x+9*z,y,0,z);
+export const profile=(x,y,z=1,{headset=false,oxygen=false,coat=true,tied=false,specs=false}={})=>
+  group(skull+(tied?tiedHair:hair)+ear+(specs?glasses:"")+(coat?jacket:"")+(headset?phones:"")+(oxygen?mask:""),x+9*z,y,0,z);

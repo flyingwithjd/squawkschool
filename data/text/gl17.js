@@ -124,12 +124,19 @@ export default {
       kdr: { k: "Visual illusions on approach and landing.", d: "Predict whether an illusion makes you high or low.", r: "Night and unfamiliar airports.", codes: ["PA.I.H.K1k"] } },
 
     { id: "mot", label: "Motion sickness and carbon monoxide · PHAK 17", title: "Motion sickness and carbon monoxide",
-      body: `<p><strong>Motion sickness</strong> comes from conflicting messages between the inner ear, eyes and body. Symptoms: general discomfort, nausea, dizziness, paleness, sweating and vomiting. Open the fresh-air vents, look outside at a fixed point, and avoid unnecessary head movement. It usually goes away within the first few lessons, so tell your instructor if you're prone to it. Medications like Dramamine help passengers but are <strong>not recommended for pilots</strong> because they cause drowsiness. <span class="src">PHAK 17</span></p>`,
-      viz: { type: "factcard", opts: { set: "mot" } },
-      body2: `<p><strong>Carbon monoxide</strong> is colorless and odorless. It attaches to hemoglobin about <strong>200 times</strong> more easily than oxygen (hypemic hypoxia), and the body needs up to <strong>48 hours</strong> to get rid of it. Heater and defrost vents can carry it into the cabin from a leaking exhaust (as with a muffler-shroud heater). Symptoms: headache, blurred vision, dizziness, drowsiness, loss of muscle power. <span class="src">PHAK 17</span></p>
-<p>If you smell exhaust or feel these symptoms, act immediately. <strong>Turn the heater off and open fresh-air vents and windows.</strong> Follow the aircraft checklist, use oxygen if safe and available, land as soon as possible and seek medical help. A detector can warn you before you feel ill. Never wait for an alarm. <span class="src">PHAK 17</span></p>
-<p><strong>Chemicals.</strong> Preflight means handling fuel, oil and sometimes hydraulic fluid. Know the first aid on each product's Safety Data Sheet (the PHAK calls it the MSDS). In general: flush eyes with clean water (fuel: at least 15 minutes, then medical attention right away), remove contaminated clothing and wash skin with mild soap and water, and move to fresh air if you breathe fumes. Seek medical attention if symptoms or irritation persist, and immediately if fuel or oil is swallowed. <span class="src">PHAK 17</span></p>
-<p><strong>A strong chemical odor after cleaning.</strong> Don’t launch and hope it clears. Remove people from exposure, identify the product, follow its safety guidance and have the source checked. If anyone is symptomatic, seek appropriate medical help. Carbon monoxide has no odor, so the absence of smell cannot rule it out. <span class="src">PHAK 17 · AIM 8-1</span></p>`,
+      first: { more: "Airsickness, carbon monoxide and chemical exposures", text: `A passenger feels queasy. Check who else feels ill, what changed and whether the cabin heater is on.</p><p><strong>Suspected carbon monoxide exposure is an emergency.</strong> Keep control, shut off heat, get fresh air, follow the emergency checklist and land as soon as possible. Get urgent medical help.` },
+      body: `<h3>Motion sickness</h3>
+<p>During a turn your eyes see a steady chart while your inner ear senses motion. That mismatch can cause [[motion sickness]], with sweating, pallor, nausea, dizziness or vomiting. Tell the instructor early. A steady outside reference, minimal head movement and fresh air can help.</p>
+<p>Airsickness often improves with experience. It says little about your ability as a pilot. Medicines such as dimenhydrinate (original Dramamine) can impair alertness. Don’t fly under their effects. Check with an aviation medical examiner before using medication as a pilot. <span class="src">PHAK 17 · FAA AME Guide</span></p>`,
+      viz: [{type:"cabin-clues"},{type:"cabinheat"}],
+      body2: `<h3>Carbon monoxide in the cabin</h3>
+<p>In a muffler-shroud heater, outside air picks up heat through a metal wall. A crack can let exhaust mix with air going to the heater or defroster. [[Carbon monoxide]] is colorless and odorless. It binds to [[hemoglobin]] about 200 times as readily as oxygen, causing [[hypemic hypoxia]]. <span class="src">PHAK 17</span></p>
+<p>A headache, weakness, drowsiness, blurred vision or dizziness can be a warning. Several occupants feeling ill is a strong clue. <strong>One person can be the first to feel it.</strong> Carry a working detector. Take a warning, symptoms or an exhaust smell seriously without waiting for another clue.</p>
+<p><strong>Act immediately.</strong> Maintain control and follow the emergency checklist. Shut off cabin heat and maximize fresh air using vents and windows as appropriate for the airplane. Use supplemental oxygen if safe and available. Get assistance, land as soon as possible and seek urgent medical evaluation for those exposed. <span class="src">PHAK 17 · FAA Carbon Monoxide Safety</span></p>
+<details class="worked"><summary>Before handling fuel, oil or hydraulic fluid</summary>
+<p>Find clean water and the product’s [[Safety Data Sheet]] before you start. <strong>Section 4</strong> gives first aid. If fuel gets in an eye, start flushing with clean water immediately. Continue for at least 15 minutes and get medical attention right away. Have someone else call for help while you rinse.</p>
+<p>Remove contaminated clothing and wash exposed skin with mild soap and water. A tiny puncture from pressurized hydraulic fluid needs immediate medical attention. Get urgent medical help for swallowed fuel or oil.</p>
+<p>For fumes, get away from the source into fresh air if you can do so safely. Seek prompt medical help for symptoms. If there’s an unexplained chemical smell after cleaning, keep everyone out and resolve the source before flying. <span class="src">PHAK 17-13 to 17-14 · OSHA SDS QuickCard</span></p></details>`,
       kdr: { k: "Motion sickness and CO poisoning.", d: "Respond correctly to suspected CO.", r: "Using the cabin heat with an exhaust leak.", codes: ["PA.I.H.K1e", "PA.I.H.K1f"] } },
 
     { id: "stress", label: "Stress and fatigue · PHAK 17 · AIM 8-1-1", title: "Stress and fatigue",
@@ -185,6 +192,14 @@ export default {
 };
 
 export const reasoning = {
+  "mot": {
+    question: "Why suspect a heater leak if the cabin smells normal?",
+    why: "You may smell other exhaust products, but carbon monoxide itself has no odor. A cracked exhaust can let CO into heated air. Once in the blood it reduces the oxygen hemoglobin can carry.",
+    change: "Only one occupant feels dizzy and the detector is quiet. Does that rule out carbon monoxide?",
+    answer: "No. Symptoms can be the first warning. If you suspect exposure, act at once. Maintain control, shut off heat, maximize fresh air, follow the emergency checklist, use oxygen if safe and available, land as soon as possible and get urgent medical help.",
+    find: "carbon monoxide poisoning,no exhaust smell,heater leak,airsickness,passenger sick,chemical exposure,hydraulic injection injury",
+    source: "PHAK 17 · FAA Carbon Monoxide Safety",
+  },
   "eyes": {
     question: "Why could the most urgent traffic be the hardest to notice?",
     why: "A target moving across the windshield catches your attention. On a steady heading a collision threat may stay in one tiny patch of sky while it grows. A continuous sweep or a windshield post can hide that change.",

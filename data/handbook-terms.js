@@ -119,6 +119,8 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Motion sickness|airsickness|air sickness|motion sick|airsick",
+  "Safety Data Sheet|SDS|MSDS|material safety data sheet|chemical exposure|fuel in eyes|avgas splash",
   "Scan|block scan|scanning for traffic|visual scanning|visual scan",
   "Anatomical blind spot|physiological blind spot|optic disc|day blind spot|optic nerve blind spot",
   "Constant bearing, decreasing range|constant bearing|collision course|fixed bearing|CBDR|no relative motion|midair collision",

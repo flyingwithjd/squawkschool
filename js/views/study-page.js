@@ -73,6 +73,7 @@ const topics = {
   "gl14/vor": {vor:"Read the course.", experiment:"Where are you?", "bearing-card":"Reading a pointer."},
   "gl14/gps": {worked:"A perfect signal to the wrong place.", experiment:"Two screens agree.", dme:"DME measures"},
   "gl14/lost": {mnemo:"Use the 5 Cs", chartread:"Revising the route in flight",worked:"Intercepted by military aircraft"},
+  "gl17/mot": {"cabin-clues":"Motion sickness",cabinheat:"Carbon monoxide"},
   "gl17/eyes": {scanblock:"Scan in short",blindspot:"Where the optic nerve",bearing:"Nearly fixed"},
   "gl17/sd": {spatialdis:"A gradual bank",turnsense:"Inside the inner ear"},
   "gl17/ears": {earblock:"In a climb",sinus:"Upper teeth"},

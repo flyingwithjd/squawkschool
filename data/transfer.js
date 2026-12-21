@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl17-36": [
+    "The CO detector alarms on a smooth flight. Everyone still feels fine. Can you wait for symptoms?",
+    "No. Act on the alarm now", "Yes, if there is no exhaust smell",
+    "CO itself is odorless. Keep control, follow the emergency checklist, shut off heat, maximize fresh air, use oxygen if safe and available and land as soon as possible. Get urgent medical help.", "PHAK 17 · FAA Carbon Monoxide Safety"
+  ],
   "gl17-46": [
     "You’re making short stops in each patch of sky. A reported airplane still isn’t visible behind a doorpost. What changes the geometry of that search?",
     "Shift your head and rescan the area beyond the post", "Keep your head centered and switch to a faster sweep",
