@@ -207,7 +207,7 @@ export const GLOSSARY = {
   "Temporary flight restriction": { def: "A NOTAM-issued restriction on flight in a defined area for hazards, disasters, VIP movement, space operations or special events (for example 14 CFR 91.137, 91.141, 91.145).", src: "AIM 3-5-3" },
   "Alert area": { def: "Special use airspace with a high volume of pilot training or unusual aerial activity. Charted with an A and a number; everyone is responsible for collision avoidance.", src: "AIM 3-4-6" },
   "Warning area": { def: "Special use airspace beginning 3 NM off the U.S. coast with activity hazardous to nonparticipating aircraft. Charted with a W and a number.", src: "AIM 3-4-4" },
-  "ATCRBS": { def: "Air Traffic Control Radar Beacon System: secondary surveillance radar that interrogates the airplane's transponder and receives its code and altitude reply.", src: "AIM 4-5-2" },
+  "ATCRBS": { def: "The Air Traffic Control Radar Beacon System uses a ground interrogation and a transponder reply. Mode A supplies a code and Mode C reports pressure altitude.", src: "AIM 4-5-2" },
   "VFR waypoint": { def: "A charted GPS waypoint for VFR navigation, named with five letters beginning VP.", src: "PHAK 16 · AIM 1-1-17" },
   // V-speeds (172S values: Cessna 172S Information Manual, original issue 1998, Revision 5 2004; KIAS)
   "V-speeds": { def: "Airspeed limits and performance speeds named V (velocity) plus a subscript, such as V<sub>FE</sub> or V<sub>Y</sub>. Some are marked on the airspeed indicator; the rest are in the POH.", src: "14 CFR 1.2 · PHAK Ch 8", more: ["#/lesson/vs1", "V-speeds lesson"] },

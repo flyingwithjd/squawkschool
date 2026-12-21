@@ -104,7 +104,7 @@ export const ACTIVITIES = {
   "gl4/entry": ["Compare Overfly + 45° with Direct midfield. Read your height over Runway 9 and at the join."],
   "gl4/see": ["Advance the replay. Choose the target that grows without moving across the windshield.", "Change the wing height. Which way would you move the left wing to see the other airplane?"],
   "gl4/row": ["Pick who gives way. Keep A on the same track and move B to the other side. Does the answer change?"],
-  "gl4/radar": ["Follow a radar handoff on the radio. Check the assigned number against the active frequency."],
+  "gl4/radar": ["Compare all three systems with an open path. Add a ridge. Which aircraft signals can still reach this site?", "Follow a radar handoff on the radio. Check the assigned number against the active frequency."],
   "gl4/incursion": ["Switch from At the line to Farther along. Check the tail as well as the nose."],
   // AP1 · Runway Numbers
   "ap1/num": ["Rotate the heading and read both ends. Try Quiz me when you can predict the numbers."],

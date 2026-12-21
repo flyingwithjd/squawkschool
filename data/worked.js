@@ -304,7 +304,7 @@ export const CASES = {
       "What would make B a better choice than returning home?",
       "Compare safe routes and arrival conditions for both. Confirm weather, wind, runway availability, lighting if needed and fuel margin. Ask for help early. A blank patch of a sketch says nothing about real obstacles or airspace.")),
 
-  "gl4/radar": example("Stay with the right controller", "records", aim(4,2),
+  "gl4/radar": example("Stay with the right controller", "handoff", aim(4,2),
     record("Handoff", "PRACTICE · COM 1", [["Active","124.60"],["Standby","125.20"],["Assigned","125.20"]], "Approach tells you to contact Center on one two five point two. You have the number in standby.",
       "Can Center hear your check-in yet?",
       "You’re still transmitting on 124.60. Acknowledge, switch the assigned frequency to active, verify the display and listen before checking in with Center. Keep your scan going."),

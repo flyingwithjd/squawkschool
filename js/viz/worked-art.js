@@ -555,6 +555,17 @@ const charts = {
       +solid("M-12 -12H-6L-4 -16H4L6 -12H12V6H-12Z",dim,ink,1.4)+dot(0,-3,6,bg,ink,1.3)+dot(0,21,4,ink)+line("M-4 -28H4",soft,2));
     return sky+dash+pillar+(i?at(200,39,0,1,`<g transform="scale(-1 1)">${profile(0,0,1,1.18,gold)}</g>`)+line("M170 45L130 51L99 61",gold,1,"4 4"):phone);
   },
+  handoff(i,v) {
+    const knob=x=>dot(x,66,16,bg,soft,1)+dot(x,66,10,navy,dim)+times(10,j=>at(x,66,j*36,1,line("M0 -11V-15",soft)))+line(`M${x} 58V64`,ink,2);
+    return rect(6,7,288,92,navy,6,dim)+
+      times(4,j=>dot(j%2?284:16,j>1?90:16,2.5,dim,bg))+knob(30)+knob(270)+
+      rect(53,16,194,73,"#03090e",2,dim)+label(30,38,"VOL",soft,11)+label(270,38,"TUNE",soft,11)+
+      label(100,34,"ACTIVE",soft,12)+label(199,34,"STANDBY",soft,12)+
+      label(100,60,v.lines[0][1],ink,20)+label(199,60,v.lines[1][1],cyan,20)+
+      line("M150 22V66",dim)+rect(60,67,81,16,"#112b32",3)+label(100,79,"COM 1 TX","#9ae8bd",11)+
+      line("M185 73H212L206 69M212 78H185L191 82",cyan,1.4)+
+      line("M8 109H292",dim)+label(13,131,"ATC assigned",soft,14,"start")+label(282,132,v.lines[2][1],i?risk:gold,19,"end");
+  },
   records(i,v) {
     return rect(13,12,274,123,bg,8,dim)+rect(14,13,272,26,navy,7)+
       label(27,31,v.head,soft,12.6,"start")+v.lines.map(([k,n],j)=>

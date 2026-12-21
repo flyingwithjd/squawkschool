@@ -34,8 +34,8 @@ export default {
       first: { more: "When do I need radio contact?", text: `<strong>Check the chart and tower hours first.</strong> Tower open? Call the right controller early and get the required clearance. Tower closed? Verify the airspace and published traffic frequency for those hours. A quiet radio tells you little about who else is flying.` },
       body: `<p><strong>Is the tower open?</strong> Verify operating hours and current airspace. At a towered airport, get the appropriate clearance to taxi, cross or enter a runway, take off and land. Keep looking for traffic. <span class="src">14 CFR 91.129(i) · AIM 4-3-18</span></p>
 <p>For a normal VFR arrival without special authorization, the chart and current airspace determine what you need before entry.</p>
-<ul><li><strong>Class C or D.</strong> Establish two-way communication with the appropriate ATC facility before crossing the boundary. A call from you alone does not establish contact.</li>
-<li><strong>Class B.</strong> Wait for an explicit clearance to enter the Class B.</li>
+<ul><li><strong>Class C or D.</strong> Establish two-way communication with the appropriate ATC facility before crossing the boundary. If you’re Skyhawk 316MF, “Skyhawk Three One Six Mike Foxtrot, standby” establishes communications. “Aircraft calling, standby” leaves you outside. If instructed to remain outside, stay out even if they used your callsign. <span class="src">AIM 3-2-4, 3-2-5</span></li>
+<li><strong>Class B.</strong> Wait for an explicit clearance into the Bravo. The same “standby” with your callsign leaves you outside Class B. <span class="src">AIM 3-2-3</span></li>
 <li><strong>Operating tower in Class E or G.</strong> At or below 2,500 ft AGL, establish two-way contact with the tower before coming within 4 NM of the airport. <span class="src">14 CFR 91.126(d), 91.127(c), 91.129(c), 91.130(c), 91.131(a)</span></li></ul>
 <p><strong>Without an operating tower</strong>, verify the published [[CTAF]]. Monitor and report inbound about 10 miles out, then report on downwind, base, final and when clear. Departing, listen from startup and announce before taxi and before entering the runway. [[UNICOM]] can provide information. Nobody there clears you to land. Use a parallel taxiway when available to avoid back-taxiing into landing traffic. <span class="src">AC 90-66C 10.4 · AIM 4-1-9</span></p>
 <p><strong>Listen for the permission.</strong> “Runway Two Seven, line up and wait” permits entering and aligning on that runway. Wait for takeoff clearance. If something seems wrong, query the tower immediately. At a non-towered field a self-announcement gives you no comparable authority over other aircraft.</p><p><strong>Listen for the change.</strong> “Runway Two Seven shortened” warns that the usable runway differs from the normal one. Establish where it starts, the actual distance available from your position and which end is affected. Check the current notice and recompute performance before accepting. Ask for time or decline if you need to. <span class="src">PHAK 14 · AIM 4-3</span></p>`,
@@ -68,6 +68,30 @@ export default {
 
 // Questions for discussion, a causal explanation and a second case with one change.
 export const reasoning = {
+  "tower": {
+    question: "Why does it matter where on the runway you line up?",
+    why: "At an intersection you leave pavement behind you. A closure at the far end takes away more of the distance you could use. Compare the actual length ahead with your takeoff needs and margin.",
+    change: "Now ATC offers the full length of that same shortened runway. Do you get the charted distance back?",
+    answer: "You regain the distance behind the intersection, but the closure still applies. Check the notice and confirm what is actually available before accepting.",
+    find: "runway shortened, intersection takeoff, full length, construction, tower open, remaining runway",
+    source: "AIM 4-3-10, 4-3-18 · PHAK 14",
+  },
+  "radar": {
+    question: "How could ATC see a target but have no altitude for it?",
+    why: "A primary radar echo can supply range and bearing even when there’s no transponder reply. A Mode A reply adds a code. Pressure altitude needs another source such as Mode C.",
+    change: "The pilot reports a working transponder but the aircraft is low behind a ridge. What changes?",
+    answer: "The ridge can block both the interrogation and the echo. A different sensor may still see the airplane. An empty display never guarantees clear air.",
+    find: "radar coverage, ATCRBS, traffic advisories, squawk, ident, radio shadow, transponder, ADS-B",
+    source: "AIM 4-5-1, 4-5-2, 4-5-7",
+  },
+  "radar/2": {
+    question: "Why can two correct numbers on the radio still leave you talking to the wrong controller?",
+    why: "Standby holds the next frequency. The transmitter uses the active one. Verify which number moved to active on the selected radio, then listen for a gap before you call.",
+    change: "The new controller is silent after repeated calls. What do you check next?",
+    answer: "Keep flying. Verify the frequency, volume, audio panel and selected transmitter. If contact still fails, return to the previous frequency promptly for help.",
+    find: "ATC handoff, frequency change, COM1, standby, lost contact, frequency transfer",
+    source: "AIM 4-2-3, 5-3-1, 6-4",
+  },
   "legs": {
     question: "Why do pilots wait to turn crosswind when staying in the pattern?",
     why: "Turning too early cuts across the expected path and puts you low in the traffic flow. In the standard nontowered example, check both where you are relative to the departure end and how close you are to pattern altitude.",

@@ -17,7 +17,7 @@ const PAIRED = new Set(`
   pilotpath certladder cutaway speeds fueltab structure vg asi gyro airchart chartread sectional wxchart convoutlook airspace
   plane3d axes forces3d engine4 combustion flaptypes magcheck carbice mixture prop fuel3d
   elecsys standby pitotstatic gear3d heat3d icing3d cabinheat icing ap3d pressurization aoa flightprinciples
-  dragcurve wake loadfactor leftturn turn-space clear-turn sight-picture stability groundeffect lapse densalt
+  dragcurve wake loadfactor leftturn turn-space clear-turn surveillance sight-picture stability groundeffect lapse densalt
   pattern rightofway compass holdmarks lahso lights segcircle lightgun perf slip
   groundref gliderange arm climbcompare perfchart circulation localwind parcel
   cloudbase fogtypes front tslife radarage fbcalc gfa efloor vfrmins cruisealt
