@@ -158,23 +158,23 @@ export const taxi = {
   }
 };
 
-const hazard=["Ceiling falling","Sunset closing in","Crew fatigue"];
-function route(scene,k) {
-  return {art:routeFork(k,scene)+badge(106,20,hazard[scene],scene?gold:red,190),
-    desc:`${hazard[scene]}. ${["Route toward goal","Turn toward backup airport","Stay at origin"][k]}.`};
+const hazard=["Ceiling falling near arrival","Daylight cutoff in 40 min. Goal 55 min away, backup 20 min away","Pilot too tired before flight"];
+function route(scene,k=-1) {
+  const plan=["Wait one hour at the start","Consider the nearer airport","Defer the flight"][k]||"Compare the airports";
+  return {art:routeFork(k,scene),desc:`${hazard[scene]}. ${plan}.${scene===1&&k===0?" Cutoff passed 20 minutes ago.":""}`};
 }
 export const chain = {
-  source:"PHAK 2 & 17 · Example decisions while still at the departure airport. The passenger wants to arrive tonight.",
-  controls:[choice("scene","New concern",["Weather","Daylight","Fatigue"]),choice("k","Your plan",["Wait 1 h","Divert","Stop"],0)],
+  source:"PHAK 2 & 17 · You’re still on the ramp. Your passenger is counting on arriving tonight.",
+  controls:[choice("scene","New concern",["Weather","Daylight","Fatigue"]),choice("k","Your plan",["Wait 1 h","Shorten","Stop"],0)],
   scene({scene,k}){
     const options=[
       [["Set a decision time","A delay helps only if new observations support improvement. Set the point at which you’ll stop waiting."],
         ["A new destination","A nearer field can avoid deteriorating weather beyond it. Recheck the whole route, fuel, trend and a way out."],
         ["Remove the deadline","Arrange ground transport. Taking away the pressure can make it easier to decline the next marginal plan."]],
-      [["The daylight window shrinks","An hour on the ground gives you less light. If you planned daylight only, reassess against your cutoff."],
-        ["Recompute arrival","A closer suitable field could work. Confirm daylight, weather, services, fuel and a ground ride before you accept."],
+      [["The cutoff has passed","You started with 40 minutes to go. Waiting an hour put you 20 minutes past your daylight limit before takeoff. Defer this daylight flight."],
+        ["Twenty minutes to spare","The original 55 minutes won’t fit. The closer field takes 20 minutes. Allow for taxi, delays and a go-around. Confirm fuel, weather, services and a ride before deciding."],
         ["Wait until tomorrow","A fresh departure in daylight removes the need to race the sunset. Brief again before leaving."]],
-      [["Waiting is not necessarily rest","An arbitrary hour on the ramp is a weak response to serious fatigue. Stop and get real rest before reassessing."],
+      [["Still tired on the ramp","An arbitrary hour on the ramp is a weak response to serious fatigue. Stop and get real rest before reassessing."],
         ["A new route, the same tired pilot","A shorter leg still puts a fatigued pilot at the controls. Do not depart unfit."],
         ["Remove the hazard","Stay on the ground, recover and reassess your fitness before a fresh briefing."]]
     ];
@@ -188,7 +188,7 @@ export const chain = {
       ["The trip needs 55 minutes and your daylight cutoff is in 40. The backup is 20 minutes away in good weather. How could you still fly partway?","Rebrief a flight to the backup with a ground ride","Recheck fuel, weather, available time and all other limits for the revised trip.",["Wait for the destination wind to ease","That costs daylight."],["Count on beating the estimated time","An optimistic ETA erodes the buffer."]],
       ["You’re fighting sleep before departure. Shortening the trip saves 20 minutes. What addresses the immediate threat?","Stop and get adequate rest","Changing the route leaves the same impaired pilot in charge.",["Replace the long leg with a shorter flight","Fatigue can impair takeoff too."],["Use the autopilot after takeoff","Automation still needs an alert pilot."]]
     ];
-    const [q,a,why,...wrong]=cases[i],{art,desc}=route(i,0);
+    const [q,a,why,...wrong]=cases[i],{art,desc}=route(i);
     return trial(art,desc,q,a,why,...wrong);
   }
 };

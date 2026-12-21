@@ -1,3 +1,5 @@
+import {profile} from "./pilot-profile.js?v=c7741bf882";
+import {cumulus} from "./weather-art.js?v=c7741bf882";
 import { mapBackground,runwayIcon } from "./map-ink.js?v=c7741bf882";
 // Training airport plan and night sight picture. Orientation, signs and
 // holding side matter here. Geometry is for recognition only.
@@ -95,14 +97,42 @@ export function nightTaxi(number=9,legend=true) {
     (legend?label(11,21,"TAXIWAY B",dim,"start")+label(349,21,"TOWER OPEN",ink,"end"):"");
 }
 
+// Same start and speed on both legs. Route lengths scale with the
+// 55 and 20 minute estimates. Neither line represents a clearance.
+function concern(scene,k){
+  let art;
+  if(!scene){
+    art=path("M11 64L29 53L37 55L56 38L74 57V64Z",steel,1,"#182b3f")+
+      cumulus(42,36,.62)+line(14,39,49,39,steel)+line(20,43,37,43,steel)+
+      label(85,30,"Ceiling falling",red,"start")+
+      label(85,52,["Recheck in 1 h","Try nearer field","Stay here"][k]||"Near arrival",ink,"start");
+  }else if(scene===1){
+    const wait=k===0;
+    art=(wait?path("M13 43H69M35 41H53",red,.9):halo(43,39,26,gold)+dot(43,39,10,gold))+
+      path("M11 54L28 40L41 49L60 44L74 50V64H11Z",steel,1,"#192d41")+
+      path("M11 57L26 51L49 56L63 52L74 58V64H11Z",edge,1,"#102030")+
+      path("M12 31H30M51 29H71",dim)+
+      label(85,30,"Daylight limit",gold,"start")+
+      label(85,52,wait?"20 min past":k===2?"Trip deferred":"40 min left",wait?red:ink,"start");
+  }else{
+    art=profile(37,39,.37,{headset:true,tied:true})+
+      label(85,30,"Too tired",red,"start")+
+      label(85,52,["Wait on ramp","Shorter flight","Rest first"][k]||"Before flight",ink,"start");
+  }
+  return box(6,5,228,66,shadow,edge,8)+art;
+}
 export function routeFork(k,scene=0) {
-  const direct="M31 137Q92 141 131 112L286 52", alt="M31 137Q92 141 131 112L206 148";
-  const plan = k===2 ? bracket(10,116,42,42,9,gold) :
-    `<path d="${k===0?direct:alt}" fill="none" stroke="${gold}" stroke-width="2.6" stroke-dasharray="7 3"/>`;
-  return mapBackground()+
-    (scene===0?dot(286,52,41,"#ff9d8324",red,1.25):
-      scene===1?path("M218 0H360V200H318Z","#55627c",1,"#04091ecc"):dot(31,137,25,"#ff9d8324",red,1.25))+
-    path(k===0?alt:direct,steel,1)+plan+
-    [[31,137],[206,148],[286,52]].map(([x,y],i)=>runwayIcon(x,y,i===1?122:61,metal,12)).join("")+
-    badge(40,178,"Start",ink,65)+badge(206,183,"Backup",ink,78)+badge(296,89,"Goal",ink,64);
+  const starting=k===2||k===0;
+  const route=(x,y,selected)=>line(36,132,x,y,shadow,4)+line(36,132,x,y,selected?gold:steel,selected?2.4:1.3,"6 4");
+  const weather=path("M247 12Q273 -7 316 5T359 59L354 105Q319 93 303 107T255 86Q274 70 257 55T247 12Z",
+    "#d99583",1,"#b37a713b")+many(6,i=>line(258+i*14,30,268+i*14,46,"#ebab9b66",1.2));
+  const time=scene===1;
+  return mapBackground()+(scene===0?weather:"")+
+    route(305,52,false)+route(136,153,k===1)+
+    (starting?bracket(15,111,42,42,8,gold):"")+
+    runwayIcon(36,132,61,starting?gold:metal,12)+runwayIcon(136,153,122,k===1?gold:metal,12)+
+    runwayIcon(305,52,61,metal,12)+concern(scene,k)+
+    badge(42,176,k===0?"Wait":k===2?"Stop":"Start",starting?gold:ink,66)+
+    badge(time?161:136,188,time?"Backup · 20 min":"Backup",k===1?gold:ink,time?152:80)+
+    badge(time?282:305,time?98:90,time?"Goal · 55 min":"Goal",ink,time?137:64);
 }

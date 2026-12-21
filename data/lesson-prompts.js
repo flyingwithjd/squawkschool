@@ -335,7 +335,7 @@ export const PROMPTS = {
   "gl16/three": ["Pick one hazard. How would you move from recognizing it to choosing what to do about it?", "Perform with TEAM"],
   "gl16/p5": ["At the midpoint of a flight, which of the five factors might have changed since takeoff?", "Five things to ask about"],
   "gl16/att": ["Which thought suggests you are rushing a decision, and which response would interrupt it?", "Impulsivity"],
-  "gl16/hf": ["Give an example of a human factor that could start an accident chain. Where could you interrupt it?", "Human factors are"],
+  "gl16/hf": ["Give an example of a human factor that could start an accident chain. Where could you interrupt it?", "Build a restart point"],
   "gl16/decide": ["When would you have time to work through an analytical model, and when might you rely on a practiced response?", "Automatic or"],
   "gl16/pit": ["Which early decision could remove the pressure to continue in this example?", "A pilot who"],
   "gl16/sa": ["If you lost track of your position, which resources inside and outside the airplane could help?", "External:"],

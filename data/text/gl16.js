@@ -83,22 +83,19 @@ export default {
 <p>Try the reverse exercise in <a href="#/lesson/ad1/att">Fitness and Risk</a>. Choose the response that counters the pilot’s reasoning.</p>`,
       viz: { type: "attitude", opts: {} },
       kdr: { k: "The five hazardous attitudes and their antidotes.", d: "Name the attitude behind a statement and give its antidote.", r: "Acting on a hazardous attitude.", codes: ["PA.I.H.R2", "PA.I.H.K4"] } },
-    { id: "hf", label: "Human factors and behavior · PHAK 2 · RMH 6", title: "Human factors and the accident chain",
-      body: `<p><strong>Human factors</strong> are conditions like fatigue, complacency and stress, along with the science of human abilities and limits. They have been documented as a primary contributor to more than 70% of aircraft accidents. "Pilot error" is usually a <strong>chain</strong> of decisions, not one bad choice; break any link and the accident doesn't happen. <span class="src">PHAK 2</span></p>
-<p>An FAA-supervised survey of over 4,000 pilots found five traits in accident-prone pilots: <span class="src">PHAK 2</span></p>
-<ul><li>disdain for rules</li>
-<li>driving-record violations that correlate with their accidents</li>
-<li>thrill and adventure seeking</li>
-<li>impulsive rather than methodical</li>
-<li>underuse of outside information (instructors, ATC, flight service)</li></ul>
-<p><strong>Stress</strong>: performance improves with some stress, peaks, then falls off fast. Stressors are environmental (heat, noise, vibration, lack of oxygen), physiological (fatigue, missed meals, illness) and psychological (life events, mental workload). The key is to stop, think and analyze before jumping to a conclusion. <span class="src">PHAK 2</span></p>
-<p><strong>Bias</strong>: <span class="src">RMH 6</span></p>
-<ul><li><strong>Expectation bias</strong>: you perceive what you expect, such as the usual taxi route or the runway you always use, even when the clearance or NOTAM says otherwise.</li>
-<li><strong>Confirmation bias</strong>: you dismiss information that doesn't fit your plan.</li></ul>
-<p>Fatigue makes both worse. Read clearances back and verify against the diagram.</p>
-<p><strong>Build a restart point.</strong> You’re checking fuel when the fuel truck driver asks for a signature. What will keep “signed for” from turning into “verified”? Return to a known checklist point, confirm quantity and grade at the airplane, and check caps and samples before marking the fuel check complete. <span class="src">PHAK 2</span></p>`,
-      viz: { type: "experiment", opts: { id: "chain" } },
-      kdr: { k: "Human factors; accident-prone traits; stress; expectation and confirmation bias.", d: "Recognize bias and stress in yourself and counter them.", r: "Expectation bias on taxi or approach.", codes: ["PA.I.H.R4", "PA.I.H.K1g", "PA.II.D.R2"] } },
+    { id: "hf", label: "Human factors and behavior · PHAK 2 · RMH 6", title: "Catch an error before it becomes a chain",
+      first: {more:"Start with the first decision you can change",text:`A late departure, a tired pilot and a passenger who needs to arrive tonight. You can wait, shorten the flight or stay put. <strong>What does each choice actually fix?</strong></p><p>A shorter flight might solve a daylight problem. It still has a tired pilot at the controls.`},
+      body: `<p>[[Human factors]] are the ways human limits and abilities interact with the task, the equipment and other people. Calling a missed fuel check “pilot error” tells you little about how to prevent it. Find a link in the [[accident chain]] that you can change. <span class="src">PHAK 2</span></p>
+<p><strong>Build a restart point.</strong> You’re checking fuel when the truck driver asks for a signature. On returning, you see the signed receipt and move on. What got missed? Go back to a known checklist step, verify actual usable fuel and grade at the airplane, and complete the prescribed checks of samples and caps. A signature only tells you that you signed.</p>
+<h3>Same closed runway, two different traps</h3>
+<ul><li><strong>[[Expectation bias]]</strong> can change what you perceive. You’ve used 19 Left all month. You read today’s closure of 19 Left as 19 Right, just like last week.</li>
+<li><strong>[[Confirmation bias]]</strong> can change what you believe. You read the new notice correctly, then dismiss it because you can’t see an X on the runway.</li></ul>
+<p>Fatigue can make both traps harder to catch. Check the current NOTAM and ATIS, read back the assignment and trace it on the diagram. A temporary closure can lack a visible X. If information conflicts, stay clear and resolve it with ATC. <span class="src">RMH 6 · AIM 2-3 · 14 CFR 91.103</span></p>
+<h3>Where is the pressure coming from?</h3>
+<p>Some arousal can sharpen attention. Overload narrows it. Heat, noise, vibration and low oxygen are <strong>environmental</strong> stressors. Fatigue, missed meals and illness are <strong>physiological</strong>. Grief, pressure at work and high mental workload are <strong>psychological</strong>. The remedy depends on the cause. <span class="src">PHAK 2 Fig 2-16</span></p>
+<p>A survey of over 4,000 pilots described links between accident records and disregard for rules, driving violations, thrill seeking, impulsive decisions and underuse of outside help. These are group associations. Use them to ask a practical question about today’s flight. <strong>Whose information haven’t I used yet?</strong> <span class="src">PHAK 2</span></p>`,
+      viz: [{ type: "experiment", opts: { id: "chain" } }, { type: "worked", opts: { example: "gl16/hf" } }],
+      kdr: { k: "How workload, stress and bias can link small errors.", d: "Recognize bias and stress in yourself and counter them.", r: "Expectation bias on taxi or approach.", codes: ["PA.I.H.R4", "PA.I.H.K1g", "PA.II.D.R2"] } },
     { id: "decide", label: "Decision-making models · PHAK 2", title: "Decision-making models: analytical and automatic",
       body: `<p><strong>Analytical</strong> models such as <strong>DECIDE</strong> work when there's time: Detect, Estimate, Choose, Identify, Do, Evaluate. Watch out for misidentifying the problem. In the PHAK's twin example, the pilot feathered the wrong engine because he skipped "detect". <span class="src">PHAK 2</span></p>`,
       viz: { type: "mnemo", opts: { set: "decide" } },
@@ -155,6 +152,22 @@ export default {
 };
 
 export const reasoning = {
+  "hf": {
+    question: "Why can the same shorter route help one pilot and endanger another?",
+    why: "When daylight is the limit, an earlier arrival can make a difference. If the limiting factor is the pilot’s fatigue, even the first takeoff demands alertness. Match the response to the cause.",
+    change: "You wait an hour with 40 minutes left before your daylight cutoff. How much time remains?",
+    answer: "The cutoff passed 20 minutes ago. The backup’s shorter flight time can no longer rescue this daylight plan. Park the airplane, recover and rebrief before a new departure.",
+    find: "human factors,accident chain,fatigue,decision stressors,preflight interruption,delay vs divert",
+    source: "PHAK 2, 17 · RMH 6",
+  },
+  "hf/2": {
+    question: "Why could a pilot read a runway closure correctly and still line up for that runway?",
+    why: "The pilot may give more weight to a familiar appearance than to the notice. A temporary closure can have no visible X. Verify the runway identifier and status with current information.",
+    change: "You read today’s closure as the one from last week without noticing. Which bias fits?",
+    answer: "Expectation bias changed what you perceived. If you read the new notice correctly but then dismissed it, that would point to confirmation bias.",
+    find: "expectation bias vs confirmation bias,parallel runway closure,yellow X,NOTAM,wrong runway,readback",
+    source: "RMH 6 · AIM 2-3",
+  },
   "att": {
     question: "How can two pilots choose the same risky landing for different reasons?",
     why: "One wants to show off. The other thinks an accident couldn’t happen to them. The first needs to drop the contest. The second needs to recognize personal exposure. Both should protect their margin.",

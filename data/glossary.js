@@ -1,6 +1,9 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Human factors": { def: "How people’s abilities, limits and behavior interact with equipment, tasks and other people. An interruption can look like a completed checklist step unless the pilot has a way to resume it.", src: "PHAK 2 · RMH 6", page: "gl16/hf" },
+  "Accident chain": { def: "A sequence of events and decisions in which each problem leaves less room to recover. Look for an early step you could change and verify what risks remain.", src: "PHAK 2 · RMH 6", page: "gl16/hf" },
+  "Confirmation bias": { def: "Giving more weight to evidence that supports what you want to believe and discounting contrary information. Ask what would prove your plan wrong.", src: "RMH 6", page: "gl16/hf" },
   "Hazardous attitudes": { def: "Five thought patterns can push a pilot to ignore a hazard or give up a useful option. Recognize the thought, name the attitude, recall its antidote and act on it.", src: "PHAK 2 Fig 2-4", page: "gl16/att" },
   "Anti-authority": { def: "Resisting a rule or instruction just because someone else gave it. Check what the procedure protects and follow the applicable rules.", src: "PHAK 2 Fig 2-4", page: "gl16/att" },
   "Impulsivity": { def: "Rushing into an action before identifying the problem. Think first and follow the appropriate procedure, including any trained immediate actions.", src: "PHAK 2 Fig 2-4", page: "gl16/att" },
@@ -581,7 +584,7 @@ export const GLOSSARY = {
   "Tachometer": { def: "The engine instrument that shows engine speed in revolutions per minute (RPM). RPM is the main power indication on the fixed-pitch 172S. Use it with altitude and temperature in the handbook cruise table.", src: "PHAK Ch 3, 7" },
   "Anticollision lights": { def: "The flashing beacon and strobe lights that make an airplane easier to see. The AFH says to turn them on before every engine start.", src: "AFH Ch 2 · 14 CFR 91.209" },
   "Starter": { def: "The electric motor that spins the engine's crankshaft to start it. It isn't built for continuous use. The AFH's general rule: no more than 30 seconds of cranking, then cool 30 seconds to a minute. The 172S POH is stricter: 10 seconds on, 20 seconds off, three times, then 10 minutes to cool.", src: "AFH Ch 2 · C172S POH Sec 4" },
-  "Expectation bias": { def: "Hearing or doing what you expect instead of what was actually said, such as following last week's taxi route instead of today's instructions.", src: "AFH Ch 2" },
+  "Expectation bias": { def: "Perceiving the clearance or indication you expected. You might hear the runway you normally use even after the controller assigns a different one. Write down the assignment, read it back and check the diagram.", src: "RMH 6" },
   "Quartering headwind": { def: "Wind from ahead of the airplane and off to one side, between straight ahead and straight off a wingtip.", src: "AFH Ch 2" },
   "Quartering tailwind": { def: "Wind from behind the airplane and off to one side, between straight off a wingtip and straight behind.", src: "AFH Ch 2" },
   "Weathervaning": { def: "The tendency of an airplane on the ground to turn into the wind, the way a weathervane does. Tailwheel airplanes do it more than nosewheel airplanes.", src: "AFH Ch 2, 13" },

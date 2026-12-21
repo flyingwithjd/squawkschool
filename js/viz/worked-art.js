@@ -789,6 +789,26 @@ const charts = {
       line("M10 116H278",dim,1.3)+Array.from({length:11},(_,j)=>line(`M${start+j*22} 116v${j%2?4:7}`,soft,1)).join("")+
       label(146,142,"Cabin pressure altitude",soft,13);
   },
+  closureSwap(i) {
+    // In the direction of landing on 19 the pilot faces down the page.
+    // The reciprocal number AND the suffix change at the other end.
+    const runway=(x,left)=>{
+      const closed=left===(i>0),mark=closed&&i!==2;
+      return at(x,0,0,1,
+        rect(-11,26,22,96,"#2b4055",1,soft)+line("M0 43V105",ink,1.2,"6 5")+
+        times(2,j=>at(0,j?112:36,0,1,mark?
+          line("M-7 -7L7 7M7 -7L-7 7",gold,3.3):
+          times(6,k=>line(`M${-7.5+3*k} -5v10`,ink,1.8))))+
+        label(0,17,left?"19L":"19R",ink,14.5)+label(0,139,left?"1R":"1L",ink,14));
+    };
+    const taxi="M40 35H59V113H40M108 35H89V113H108M59 71H89";
+    return rect(3,2,141,144,"#112336",5,dim)+line(taxi,"#31475b",6)+line(taxi,gold,.8)+
+      rect(63,49,22,25,"#31475b",2)+rect(66,52,16,8,bg,1,soft)+
+      runway(30,false)+runway(118,true)+arrow(74,12,74,41,cyan,2.2)+
+      rect(153,17,140,114,"#101f30",6,dim)+label(223,37,i?"Current notice":"Old notice",soft,13)+
+      line("M163 48H283",dim)+label(223,72,i?"19L / 1R":"19R / 1L",ink,19)+label(223,94,"CLOSED",risk,15)+
+      label(223,118,"Landing ↓",cyan,13.5);
+  },
   routeCheck(i,{minutes,east,other,distance}){
     const scale=260/135,x=20+scale*east,field=20+other[0]*scale,y=57+other[1]*scale;
     const link=`M${x} 57L${field} ${y}`;

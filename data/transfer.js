@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl16-24": [
+    "You correctly read that a runway is closed. You dismiss the notice because you see no X. Why is this confirmation bias?",
+    "You rejected evidence that challenged your plan.", "You heard the runway you expected without noticing.",
+    "The pilot registered the conflict and discounted it. Temporary closures can lack visible markings. Stay clear and verify the current status before proceeding.", "RMH 6 · AIM 2-3"
+  ],
   "gl16-20": [
     "This time the pilot knows the rule applies but says, “That accident could never happen to me.” What belief needs challenging?",
     "Invulnerability. I’m exposed to the hazard too.", "Macho. I have no need to impress anyone.",

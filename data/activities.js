@@ -12,7 +12,7 @@ export const ACTIVITIES = {
   "gl11/ad": ["Change the planned duration. Can a still-current inspection run out during the trip?", "Match the model and serial number to the directive. What does the last serial number in the range tell you?"],
   "gl11/maint": ["Compare three entries. Which evidence would you still need before flying?", "Keep the job the same and change the pilot certificate. Does permission to do the work settle who can sign?"],
   "gl15/ground": ["Face the solid lines. Change what you heard and decide whether to cross."],
-  "gl16/hf": ["Try a stop, a delay or a diversion. See which problems each choice actually solves."],
+  "gl16/hf": ["Try waiting an hour, shortening the route and stopping for the day. Which option addresses the cause?", "Read both runway ends aloud. Switch to Today and then No X. Which source tells you the runway is closed?"],
   "gl9/eft": ["Change the time and rate in a steady glide. Predict how much height you have left.", "Start with four seconds, then select 18 seconds. Where is the runway when the height runs out?"],
   "gl16/auto": ["Watch which mode is steering now. Can you arm the route without turning toward it?"],
   "gl10/other": ["Two miles short of the line, could you already meet military traffic? Add the briefing.", "Try each route. Which puts you inside Bravo, and what would you need before entering?", "Slide the departure time. Compare the entire time inside the circle with the active period."],
