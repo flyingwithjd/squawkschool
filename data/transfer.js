@@ -131,9 +131,19 @@ export const transfers = {
     "Preignition", "Detonation",
     "The clue is the start before the spark. Detonation can follow when the remaining mixture burns abruptly, but the early start is preignition."
   ],
+  "gl2x-01": [
+    "A paint stripe lies twice as far from the propeller axis as a second stripe. In one turn, how far does it travel around the axis?",
+    "Twice the distance", "The same distance",
+    "Circumference grows with radius. At the same RPM, the outer point moves twice as fast around the circle. Twist helps accommodate the different airflow angles."
+  ],
   "gl2-14": [
     "In descent each intake stroke gets more air mass. If the fuel per stroke stays fixed, which way does the mixture move?",
     "Leaner", "Richer",
     "More oxygen for the same fuel makes a leaner mixture. Check the descent mixture procedure as altitude and power change."
+  ],
+  "gl2x-10": [
+    "The airplane is now stopped for a long ground delay on a hot day. What happens to cooling as forward speed disappears?",
+    "Less air can carry heat away", "The engine stops producing heat at idle",
+    "Airflow from the propeller still helps, but forward motion is gone. Monitor the limits and use the POH. Avoid letting a delay turn into overheating."
   ],
 };

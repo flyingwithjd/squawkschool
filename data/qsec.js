@@ -135,7 +135,7 @@ export default {
 "gl2c-09":"oilcool",
 "gl2c-10":"oilcool",
 "gl2c-11":"oilcool",
-"gl2c-12":"oilcool",
+"gl2c-12":"starting",
 "gl2c-13":"starting",
 "gl2c-14":"engine",
 "gl2c-15":"combust",

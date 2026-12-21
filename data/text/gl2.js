@@ -184,4 +184,20 @@ export const reasoning = {
     find: "early ignition,preignition vs detonation,abnormal combustion,pressure spike",
     source: "PHAK 7",
   },
+  "oilcool": {
+    question: "What does normal oil temperature prove when pressure falls?",
+    why: "Very little about the immediate supply of oil. The oil already in the engine takes time to heat up. A sender fault is possible, but the example 172SPHBUS-04 checklist still calls for landing at the nearest airport when pressure is low and temperature remains normal.",
+    change: "Pressure is now zero and oil temperature is rising. How does that change the plan in this example?",
+    answer: "Prepare for imminent engine failure. Maintain control, reduce power immediately, pick a suitable forced landing site and use only the power necessary to reach it. An airport may be out of reach.",
+    find: "low oil pressure normal temperature,zero pressure,oil sender,oil pressure warning",
+    source: "POH 3, 7",
+  },
+  "prop": {
+    question: "How can two points on one blade move at different speeds?",
+    why: "The points turn through the same angle in the same time. The tip travels around a bigger circle. In the same forward flow, the relative wind is steeper near the hub. A steeper blade angle there helps keep a useful angle of attack.",
+    change: "You keep the same airspeed and RPM but give every station the same blade angle. Where does angle of attack fall lowest?",
+    answer: "Near the hub. The relative wind meets that slower section at the steepest angle. In the Climb comparison it can pass the blade’s chord direction, giving the section a negative angle of attack.",
+    find: "propeller twist,root vs tip,propeller angle of attack,blade angle",
+    source: "PHAK 5, 7",
+  },
 };
