@@ -1251,15 +1251,30 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   .cf-nav .btn { padding-inline:10px; }
 }
 
-.viz.attitude .mn-l { justify-content:center; text-align:center; min-width:0; }
+.viz.attitude .mn-l { justify-content:center; text-align:center; min-width:0; padding-inline:6px; }
 .viz.attitude .mn-l[aria-pressed=true]:not(.on) { border-color:#df9586; color:#ffc2ad; }
-.viz.attitude .mn-row { grid-template-columns:repeat(auto-fit,minmax(min(100%,148px),1fr)); }
+.viz.attitude .mn-row { grid-template-columns:repeat(5,minmax(0,1fr)); }
 .viz.attitude .mn-det:empty { display:none; }
 .viz.attitude .mn-det[role=status] { padding-top:16px; border-top:1px solid var(--line); }
-@container (max-width:470px) {
+.viz.attitude .mn-det .att-next { color:var(--ink); }
+.viz.attitude .att-thought { display:grid; grid-template-columns:minmax(260px,.95fr) 1.1fr; gap:18px; align-items:center; }
+.viz.attitude .att-picture { border:1px solid var(--line); border-radius:9px; overflow:hidden; background:#0b131f; width:min(100%,460px); justify-self:center; }
+.viz.attitude .att-picture svg { display:block; width:100%; height:auto; font-family:var(--mono); }
+.viz.attitude.counter .mn-row { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.viz.attitude.counter .mn-l { padding-inline:12px; }
+@container (max-width:634px) {
+  .viz.attitude .att-thought { grid-template-columns:1fr; gap:10px; }
+  .viz.attitude .mn-row { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .viz.attitude .mn-l { font-size:14px; grid-column:span 2; }
+  .viz.attitude .mn-l:nth-last-child(-n+2) { grid-column:span 3; }
+  .viz.attitude.counter .mn-row { grid-template-columns:1fr; }
+  .viz.attitude.counter .mn-row .mn-l { grid-column:auto; text-align:left; justify-content:start; }
+}
+@container (max-width:390px) {
   .viz.attitude .mn-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .viz.attitude .mn-l { font-size:14px; padding-inline:4px; }
-  .viz.attitude .mn-l:last-child { grid-column:1/-1; }
+  .viz.attitude .mn-row .mn-l { padding-inline:4px; grid-column:auto; }
+  .viz.attitude .mn-row .mn-l:last-child { grid-column:1/-1; }
+  .viz.attitude.counter .mn-row .mn-l { padding-inline:12px; }
 }
 
 /* A lesson and a standalone procedure can have different gutters. */

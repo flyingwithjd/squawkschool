@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl16-20": [
+    "This time the pilot knows the rule applies but says, “That accident could never happen to me.” What belief needs challenging?",
+    "Invulnerability. I’m exposed to the hazard too.", "Macho. I have no need to impress anyone.",
+    "The clue is immunity to harm. The pilot mentioned no audience or test of skill. Match the response to the reason for discounting the hazard.", "PHAK 2 Fig 2-4"
+  ],
   "gl16-17": [
     "A passenger feels ill and you choose an earlier stop. You’re about to enter it on the GPS while close to traffic. Which part of the 5P review should change when you do that?",
     "Programming. Keep flying and watching for traffic first.", "Plane. Check whether your aircraft is equipped with GPS.",

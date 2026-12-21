@@ -1,15 +1,33 @@
 // Hazardous-attitude drill: read a pilot's thought, name the attitude, get the antidote (PHAK Ch 2, Fig 2-4).
 import { revealInPlace } from "./reveal-in-place.js?v=c7741bf882";
 // The thoughts are made-up examples written for practice.
+import { thoughtArt } from "./attitude-art.js?v=c7741bf882";
 import { frame } from "./base.js?v=c7741bf882";
 import { h, shuffle } from "../core/util.js?v=c7741bf882";
 const ATT = { anti: ["Anti-authority", "Follow the rules. They are usually right."], imp: ["Impulsivity", "Not so fast. Think first."], inv: ["Invulnerability", "It could happen to me."], macho: ["Macho", "Taking chances is foolish."], res: ["Resignation", "I'm not helpless. I can make a difference."] };
-const THOUGHTS = [
-  ["The checklist is for beginners. I know this airplane.", "anti"], ["The weather's going down. Let's just go now, before it closes in.", "imp"],
-  ["Fuel exhaustion happens to careless pilots, not to me.", "inv"], ["My friends are watching from the ramp. I'll show them a really short landing.", "macho"],
-  ["The forecast is bad, but the weather will do whatever it does. Nothing I can do.", "res"], ["That TFR is probably a mistake. I'm flying my route anyway.", "anti"],
-  ["The engine is running a little rough. I'll skip the runup to save time.", "imp"], ["I've flown in worse crosswinds than this. I can handle 25 knots.", "macho"],
-  ["Ice? I'll be through the clouds in a minute. I'll be fine.", "inv"], ["The passenger wants to keep going, so I'll go along with it.", "res"],
+// Each picture shows a different situation. Give the student a specific
+// action to try after recognizing and countering the thought.
+export const THOUGHTS = [
+  ["The checklist is for beginners. Nobody tells me how to start this airplane.", "anti", "checklist",
+    "Use the approved checklist. If you lost your place, go back and verify the interrupted items."],
+  ["Clouds are getting lower. Quick, let’s launch before we lose our chance!", "imp", "rush",
+    "Stay on the ground while you check the trend, your limits and the alternatives."],
+  ["Running out of fuel happens to other pilots. I can skip the fuel check.", "inv", "fuel",
+    "Verify usable fuel before departure and compare it with the trip, contingencies and reserves."],
+  ["My friends are watching. I’ll show them how short I can land.", "macho", "audience",
+    "Fly the approach you briefed. Go around if it becomes unstable."],
+  ["The weather ahead is getting worse. There’s nothing I can do about it now.", "res", "weather",
+    "Choose a clear way out while you still have room. Check the weather and fuel for the new route."],
+  ["They put a temporary restriction right on my route. I’m ignoring it.", "anti", "tfr",
+    "Read the current NOTAM and verify the area, altitude and time. Stay clear unless authorized."],
+  ["The engine is rough on the ramp. Quick, try a switch, any switch!", "imp", "rough",
+    "Keep the airplane on the ground. Use the aircraft procedure and resolve the problem before flight."],
+  ["That crosswind is above my limit. I’ll prove I can handle it anyway.", "macho", "wind",
+    "Stick to your limit. Look for a suitable runway with less crosswind or wait."],
+  ["Other pilots get trapped under clouds in this valley. That couldn’t happen to me.", "inv", "valley",
+    "Familiar terrain can still disappear. Keep a clear escape route and act before the gap closes."],
+  ["My passenger insists on continuing. I guess I have no choice.", "res", "passenger",
+    "Explain the limits and offer a safe alternative. The decision is yours as pilot in command."]
 ];
 const reasons = {
   anti:"The pilot dismisses a rule or procedure.",
@@ -19,24 +37,27 @@ const reasons = {
   res:"The pilot acts as if the outcome is out of their hands."
 };
 
-export function mount(host, {draft={}}={}) {
-  const F=frame(host,{cls:"capin mnemo attitude",heading:true,corners:{tl:"Attitude drill",tr:"PHAK Fig 2-4"}});
+export function mount(host, {draft={},counter=false}={}) {
+  const F=frame(host,{cls:"capin mnemo attitude"+(counter?" counter":""),heading:true,
+    corners:{tl:counter?"Pick the antidote":"Name the attitude",tr:"PHAK Fig 2-4"}});
   const wrapper=h("div",{class:"mn-wrap"});
   F.stage.append(wrapper);
 
   let deck=draft.deck || shuffle(THOUGHTS);
   let i=draft.i || 0, right=draft.right || 0, choice=draft.choice;
   function draw(focus=false) {
-    const [text,correct]=deck[i], end=i===deck.length-1;
-    const question=h("div",{class:"mn-det",tabindex:"-1"},
-      h("span",{class:"label"},"Thought "+(i+1)+" / "+deck.length),
-      h("h4",{},"“"+text+"”"));
-    const row=h("div",{class:"mn-row",role:"group","aria-label":"Name the attitude"});
+    const [text,correct,picture,act]=deck[i], end=i===deck.length-1;
+    const scene=h("div",{class:"att-picture"});
+    scene.innerHTML=thoughtArt(picture);
+    const question=h("div",{class:"mn-det att-thought",tabindex:"-1"},scene,
+      h("div",{},h("span",{class:"label"},"Thought "+(i+1)+" / "+deck.length),
+        h("h4",{},"“"+text+"”")));
+    const row=h("div",{class:"mn-row",role:"group","aria-label":counter?"Select the antidote":"Name the attitude"});
     const out=h("div",{class:"mn-det",role:"status"});
     const next=h("button",{type:"button",class:"btn",onclick:()=>{
       if (end) { i=0; right=0; deck=shuffle(THOUGHTS); }
       else i++;
-      choice=null;
+      choice=null; draft.options=null;
       draw(true);
     }},end?"Try another round":"Next thought →");
     function explain() {
@@ -50,9 +71,15 @@ export function mount(host, {draft={}}={}) {
       const [kind,answer]=ATT[correct];
       out.replaceChildren(h("span",{class:"label"},(ok?"Right":"Not quite")+" · "+kind),
         h("p",{},reasons[correct]),h("h4",{},"“"+answer+"”"),
+        h("p",{class:"att-next"},act),
         h("p",{},right+" of "+(i+1)+" correct"+(end?" this round.":" so far.")),next);
     }
-    for(const [id,[name]] of Object.entries(ATT)) {
+    const options=Object.keys(ATT);
+    if(counter&&!draft.options){
+      draft.options=shuffle([correct,...shuffle(options.filter(k=>k!==correct)).slice(0,2)]);
+    }
+    for(const id of counter?draft.options:options) {
+      const name=ATT[id][counter?1:0];
       row.append(h("button",{class:"mn-l","data-id":id,type:"button",onclick:()=>{
         if (choice) return;
         choice=id;
@@ -65,7 +92,7 @@ export function mount(host, {draft={}}={}) {
     if (choice) explain();
     if (focus) revealInPlace(question);
   }
-  F.explain("Name the hazardous attitude, then say what would interrupt it. These examples are fictional. <span class=\"src\">PHAK Ch 2</span>");
+  F.explain(counter?"Pick the thought that directly counters the pilot’s reasoning. Then name one action you would take.":"Identify the thought, say the antidote and decide what you’d do next.");
   draw();
   return {destroy(){ Object.assign(draft,{deck,i,right,choice}); F.destroy(); }};
 }

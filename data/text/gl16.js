@@ -72,14 +72,15 @@ export default {
       body2: `<p><strong>At halfway, look both ways.</strong> The airplane moves past backup airports as it burns fuel. Waiting to pick up destination ATIS may leave you fewer good choices. Fatigue can make you more willing to accept a poor option as the day wears on. <span class="src">PHAK 2</span></p>
 <p><strong>Use the people available.</strong> Ask Flight Service for weather or request navigation help from ATC if available. Brief a passenger to point out traffic. If a shortcut would keep your eyes on the GPS when you need to be looking outside, ask for time or decline it. <span class="src">PHAK 2</span></p>`,
       kdr: { k: "CRM and SRM; the 5P check and its decision points.", d: "Do a 5P review at each decision point.", r: "Sliding into acceptance mode late in a long flight.", codes: ["PA.I.H.K4", "PA.II.B.S4"] } },
-    { id: "att", label: "Hazardous attitudes · PHAK 2, Fig 2-4", title: "Hazardous attitudes and antidotes",
-      body: `<p>Five hazardous attitudes interfere with sound decisions. When you catch the thought, <strong>label it as hazardous</strong>, then say its <strong>antidote</strong>. <span class="src">PHAK 2</span></p>
-<ul><li><strong>Anti-authority</strong>: "Don't tell me." Antidote: "Follow the rules. They are usually right."</li>
-<li><strong>Impulsivity</strong>: "Do something quickly!" Antidote: "Not so fast. Think first."</li>
-<li><strong>Invulnerability</strong>: "It won't happen to me." Antidote: "It could happen to me."</li>
-<li><strong>Macho</strong>: "I can do it." Antidote: "Taking chances is foolish."</li>
-<li><strong>Resignation</strong>: "What's the use?" Antidote: "I'm not helpless. I can make a difference."</li></ul>
-<p>Practice them in the <a href="#/lesson/ad1">Fitness and Risk</a> unit.</p>`,
+    { id: "att", label: "Hazardous attitudes · PHAK 2, Fig 2-4", title: "What’s the pilot thinking?",
+      first: {more:"The same action can have different causes",text:`Two pilots want to land in a crosswind beyond their personal limits. One says, “I’ll show them.” The other says, “I’ve never had a problem before.” <strong>Listen for the reason each pilot is taking the risk.</strong>`},
+      body: `<p>When you recognize one of the five [[hazardous attitudes|Hazardous attitudes]], label it, say its antidote and choose an action. Try that with the two pilots. One wants to impress an audience. The other feels immune to a bad outcome. <span class="src">PHAK 2 Fig 2-4</span></p>
+<ul><li><strong>[[Anti-authority]]</strong> rejects a rule because someone else set it. “Follow the rules. They are usually right.” Check what the procedure protects.</li>
+<li><strong>[[Impulsivity]]</strong> pushes you to act before thinking. “Not so fast. Think first.” Identify the problem and follow the appropriate procedure, including any trained immediate actions.</li>
+<li><strong>[[Invulnerability]]</strong> makes a familiar risk feel like someone else’s problem. “It could happen to me.” Check today’s wind against your actual limit.</li>
+<li><strong>[[Macho]]</strong> puts proving yourself above protecting the margin. “Taking chances is foolish.” Fly the plan you would fly with nobody watching.</li>
+<li><strong>[[Resignation]]</strong> hides the options you still have. “I’m not helpless. I can make a difference.” Name one useful step you can take now.</li></ul>
+<p>Try the reverse exercise in <a href="#/lesson/ad1/att">Fitness and Risk</a>. Choose the response that counters the pilot’s reasoning.</p>`,
       viz: { type: "attitude", opts: {} },
       kdr: { k: "The five hazardous attitudes and their antidotes.", d: "Name the attitude behind a statement and give its antidote.", r: "Acting on a hazardous attitude.", codes: ["PA.I.H.R2", "PA.I.H.K4"] } },
     { id: "hf", label: "Human factors and behavior · PHAK 2 · RMH 6", title: "Human factors and the accident chain",
@@ -154,6 +155,14 @@ export default {
 };
 
 export const reasoning = {
+  "att": {
+    question: "How can two pilots choose the same risky landing for different reasons?",
+    why: "One wants to show off. The other thinks an accident couldn’t happen to them. The first needs to drop the contest. The second needs to recognize personal exposure. Both should protect their margin.",
+    change: "The pilot says the passenger has already made the decision. What thought would help?",
+    answer: "That sounds like resignation. Identify one choice the pilot still controls, such as delaying the flight. Explain that choice to the passenger.",
+    find: "macho vs invulnerability,impulsivity,anti authority,resignation,five hazardous attitudes and antidotes",
+    source: "PHAK 2 Fig 2-4",
+  },
   "p5": {
     question: "How can flying closer to your destination make it harder to get on the ground?",
     why: "You can fly past a suitable airport. The cyan line to it gets longer while your fuel supply falls. A midpoint review can catch a trend before both of those changes work against you.",

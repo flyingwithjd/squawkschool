@@ -1,6 +1,12 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Hazardous attitudes": { def: "Five thought patterns can push a pilot to ignore a hazard or give up a useful option. Recognize the thought, name the attitude, recall its antidote and act on it.", src: "PHAK 2 Fig 2-4", page: "gl16/att" },
+  "Anti-authority": { def: "Resisting a rule or instruction just because someone else gave it. Check what the procedure protects and follow the applicable rules.", src: "PHAK 2 Fig 2-4", page: "gl16/att" },
+  "Impulsivity": { def: "Rushing into an action before identifying the problem. Think first and follow the appropriate procedure, including any trained immediate actions.", src: "PHAK 2 Fig 2-4", page: "gl16/att" },
+  "Invulnerability": { def: "Believing that an accident can happen to other pilots but never to you. Test your own plan against the same hazard.", src: "PHAK 2 Fig 2-4", page: "gl16/att" },
+  "Macho": { def: "Taking a needless risk to prove your ability. Stick to the margin you chose before anyone was watching.", src: "PHAK 2 Fig 2-4", page: "gl16/att" },
+  "Resignation": { def: "Assuming you can no longer affect the outcome. Identify a useful action still under your control, such as asking for help or choosing a safe diversion.", src: "PHAK 2 Fig 2-4", page: "gl16/att" },
   "3P": { def: "Perceive a hazard, process its impact and perform an action. Check what changed and repeat the cycle as needed.", src: "PHAK 2", page: "gl16/three" },
   "5P": { def: "Review the Plan, Plane, Pilot, Passengers and Programming at key points in the flight. Recheck any one of them sooner if the situation changes.", src: "PHAK 2", page: "gl16/p5" },
   "Personal minimums": { def: "Limits you set ahead of time for conditions you can safely handle with your current skill. Allow a margin over legal and aircraft requirements and revisit the limits with an instructor as proficiency changes.", src: "PHAK 2", page: "gl16/pave" },

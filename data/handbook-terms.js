@@ -119,6 +119,10 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Hazardous attitudes|hazardous attitude|five hazardous attitudes|attitude antidotes",
+  "Anti-authority|anti authority",
+  "Impulsivity|impulsive pilot",
+  "Macho|showing off",
   "3P|three P model|3P model|perceive process perform",
   "5P|5Ps|five Ps|five P model|5P check",
   "Personal minimums|personal minimum|personal limits",
@@ -842,7 +846,6 @@ group("gl16/risk", "PHAK Ch 2", [
 ]);
 
 group("gl16/att", "PHAK Ch 2", [
-  ["Hazardous attitudes", "Five recurring traps in pilot decisions. Anti-authority, impulsivity, invulnerability, macho and resignation can all distort the same weather decision."],
   ["Attitude management", "Recognize a hazardous thought, replace it with a safer one and act on it. To counter impulsivity, take time for a deliberate check when time allows."],
 ]);
 
