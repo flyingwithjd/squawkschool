@@ -1,5 +1,6 @@
 // Original teaching diagrams. Angles and distances are schematic except
 // where a marked scale is present. Nothing here is a navigation chart.
+import {trafficProfile} from "./traffic-profile.js?v=c7741bf882";
 import {pressurePanel} from "./case-instruments.js?v=c7741bf882";
 import { doorNoise } from "./flight-window.js?v=c7741bf882";
 import { esc } from "../core/util.js?v=c7741bf882";
@@ -710,14 +711,64 @@ const charts = {
   },
   dial(i) { return pressurePanel(i); },
   night(i) {
-    const pos=[71,150,249][i];
-    return rect(20,40,260,32,"#1b3051",3)+rect(20,40,84,32,"#5a4232",3)+
-      dot(41,57,10,gold)+dot(256,55,11,ink)+dot(250,51,11,"#1b3051")+
-      line("M20 36V81M104 36V81M209 36V81",ink,1)+
-      arrow(pos,13,pos,37,gold,2.4)+
-      label(6,97,"18:00",pale,13,"start")+label(104,97,"18:27",ink,13)+label(209,97,"19:00",ink,13)+
-      label(6,114,"Sunset",soft,12,"start")+label(104,114,"Twilight",soft,12)+label(209,114,"+1 hour",soft,12)+
-      label(150,139,"Local time · example",soft,12);
+    if(i===0){
+      // The same pigments and routes under two different map lights.
+      const chart=red=>rect(0,0,138,106,red?"#bc6149":"#e2d8b2",5,red?"#ed9981":"#f2e7c3")+
+        solid("M2 2H68L48 15 57 24 41 40 30 31 2 45Z",red?"#964b3a":"#a6b78d")+
+        times(5,k=>at(3,k*5+2,0,1,line("M0 11Q23 4 30 9T56 0",red?"#864435":"#879675",.9)))+
+        line("M5 2Q44 16 52 42T134 82",red?"#76372b":"#6797b1",4.4)+
+        line("M7 36Q61 5 80 21T126 13M24 95Q44 71 59 74T136 46",red?"#683228":"#987d6a",1)+
+        solid("M82 101L74 88 85 83 87 70 103 66 106 82 119 90 108 99Z",red?"#bf6646":"#e8ba60")+
+        times(5,k=>line(`M${81+k*6} 87l4 -9M${81+k*6} 89l8 7`,red?"#924632":"#ba8f51",1.1))+
+        times(4,k=>line(`M${21+k*32} 1V105 M1 ${16+k*24}H137`,"#231d182d",.7))+
+        line("M15 84L62 50","#13181d",2.85)+line("M62 50L121 28",red?"#b65d47":"#d33835",2.85)+
+        [[15,84],[62,50],[121,28]].map(([x,y])=>dot(x,y,4,"none","#1c222c",1.7)).join("")+
+        arrow(119,64,119,52,"#332529",1.3)+label(119,49,"N","#332529",12);
+      return at(7,7,0,1,chart(false))+at(155,7,0,1,chart(true))+
+        label(76,135,"Dim white",ink,14)+label(224,135,"Red light",risk,14);
+    }
+    if(i===1){
+      // A country road reaches the river, then meets a divided highway
+      // at the edge of town. The same interval is shorter at the far end.
+      const river="M35 47C91 54 158 55 102 76S7 104 23 151";
+      const point=t=>[146+68*t+7*t*t,45+106*t];
+      const lane=(t,side)=>{const [a,b]=point(t);return [a+side*(1+3.8*t),b];};
+      const junction="M-1 66Q72 69 114 80T191 91Q249 100 301 90";
+      const road=(sign,color)=>times(12,i=>{
+        const t=(i+1)/(24-i),[x,y]=lane(t,sign),[u,v]=lane(t+.012+.035*t,sign);
+        return line(`M${x} ${y}L${u} ${v}`,dim,.55+t*.42)+
+          (i%3===0||i===11?halo(x,y,2+5*t,color):"");
+      });
+      return solid("M0 41L300 41V149H0Z","#0b1825")+at(0,0,0,.84,ridges(56,32))+
+        line(river,"#1c3549",7)+line(river,"#122638",5)+
+        times(107,k=>{
+          const a=k*2.4,r=4+Math.sqrt(k)*6.6,x=207+Math.cos(a)*r,y=63+.19*r*Math.sin(a);
+          return dot(x,y,k%3?.85:1.2,k%5?"#cca969":"#ffe3a1");
+        })+
+        solid("M145 46L206 151H232L147 46Z","#253749")+
+        line("M158 66Q174 83 158 88Q172 88 179 107M183 73Q184 86 204 92Q193 93 196 106",dim,1.7)+
+        road(-1,pale)+road(1,"#ff836a")+
+        line(junction,"#364757",6.1)+line(junction,"#152535",4.3)+
+        [[14,67],[24,69],[48,69],[81,73],[117,81],[142,86],[168,89],[182,89],[196,92],[245,95],[269,94],[282,94]].map(([x,y],j)=>halo(x,y,2+j*.35,j%3?pale:"#ff9d80")).join("")+
+        line("M56 94L39 94V112M179 91L216 109H284",soft)+
+        dot(56,94,3,gold)+dot(179,91,3,gold)+
+        rect(7,115,101,24,bg,4)+label(13,132,"River bend",ink,13,"start")+label(292,129,"Junction",gold,13,"end");
+    }
+    // Nose toward us, the airplane’s left wing is on the viewer’s right.
+    const steps=line("M-16 0L-4 -42H6L17 0M-11 0L-1 -40M7 -36L12 0",soft,2)+
+      times(5,j=>line(`M${-13+j*2} ${-6-7*j}h${23-j*3}`,gold,2))+
+      rect(-7,-44,14,4,pale,1);
+    return at(0,0,0,.84,ridges(76,35))+hangar(5,71,1.7)+
+      solid("M0 70H300V150H0Z","#0c1a2b")+
+      times(10,j=>line(`M${j*34} 71L${(j-5)*70+148} 151`,"#24354a",.85))+
+      line("M0 99H300M0 122H300",dim,.68)+
+      solid("M6 149L184 56 264 77 124 149Z","#ffd08113")+
+      `<ellipse cx="209" cy="93" rx="55" ry="21" fill="#ffcb6723" transform="rotate(-13 209 93)"/>`+
+      at(134,76,0,1.19,trafficProfile(180))+
+      halo(15,55,12,"#79ecab")+halo(253,55,10,"#ff8561")+
+      solid("M164 100L169 93 175 100Z",gold)+at(221,108,0,.94,steps)+
+      line("M254 43V22H189",soft)+label(184,26,"Left wing",ink,14,"end")+
+      line("M169 104V122H116",soft)+label(111,127,"Chock",gold,13,"end");
   },
   altitude(i) {
     return ground()+rect(12,35,275,33,"#293249",2)+

@@ -85,11 +85,14 @@ export default {
 <p>Already lit when you arrived? Another pilot’s 15 minutes may be nearly up. Activate the lights again before final to start a fresh interval. <span class="src">AIM 2-1-8 · AFH 11</span></p>`,
       kdr: { k: "Beacons, runway, taxiway and obstruction lights; pilot-controlled lighting.", d: "Identify an airport by its beacon and turn on its lights.", r: "Mistaking a highway for a runway; lights timing out on short final.", codes: ["PA.XI.A.K2"] } },
     { id: "prep", label: "Preparation and preflight · AFH 11", title: "Night flight preparation and preflight",
-      body: `<p><strong>Weather</strong>: watch the <strong>temperature/dew point spread</strong>. A small spread that is narrowing as the air cools after sunset means fog or low cloud may form. You can't see clouds well at night, and you can't feel the wind as easily as by day, so look hard at winds too. <span class="src">AFH 11 · PHAK 12</span></p>
-<p><strong>Charts</strong>: draw course lines in <strong>black</strong> so they show under dim light. Good night checkpoints are airport beacons, lighted obstructions, towns and highway traffic. If you use GPS, load and check the waypoints and database before takeoff. <span class="src">AFH 11</span></p>
-<p><strong>Preflight</strong>: use a white flashlight for the walk-around. Switch every exterior light on briefly, and tap the position-light fixtures: a flicker means a loose connection, so fix it before flight. Sweep the ramp with the flashlight for chocks, ladders and holes. <span class="src">AFH 11</span></p>
-<p><strong>Training</strong>: practice basic maneuvers at night, including some with the cockpit lights <em>off</em> (blackout practice) to rehearse an electrical or panel-light failure. Practice unusual-attitude recovery only with an instructor. <span class="src">AFH 11</span></p>`,
+      first: { more: "Checkpoints, chart colors and the walk-around", text: `Your route home follows the river. Will you still be able to see that bend after dark?</p><p>Before you leave, choose something you expect to see at night. Write down where and when it should appear, then choose an independent way to confirm it.` },
+      body: `<p><strong>Watch the trend.</strong> The temperature drops from 12°C to 9°C while the dew point stays at 8°C. The spread has narrowed from 4°C to 1°C. Further cooling could mean fog or low clouds, especially with clear skies, light winds and moist ground. Check reports and forecasts along the route and at your alternatives. A small spread alone cannot tell you if or when fog will form. <span class="src">AFH 11 · PHAK 12</span></p>
+<p><strong>Plan your checkpoints.</strong> Try a distinctive lit highway junction, a town’s shape, an airport beacon or a charted lighted obstruction seen from a safe distance. A dark feature can disappear. Distant cities can look close. Cross-check direction, elapsed time and another source of position information.</p>
+<p><strong>Test your chart.</strong> Draw the route in black and view it under the cockpit lighting. A red line can wash out in red light. Pack the adjacent chart if the route runs near an edge. If using GPS, verify the waypoints and database before takeoff and cross-check them again in flight. <span class="src">AFH 11</span></p>`,
       viz: { type: "worked", opts: { example: "gl15/prep" } },
+      body2: `<h3>Walk around with a white light</h3>
+<p>Do the full preflight, including the fuel and oil checks. Sweep the ramp for holes, chocks and ladders. Briefly test all lights using the aircraft checklist. A position light that flickers when its fixture is gently tapped may have a loose connection. Determine the cause and resolve the problem before departure. <span class="src">AFH 11</span></p>
+<p>Keep a dimmable flashlight and fresh spare batteries within reach. Plan a panel-light failure exercise and unusual-attitude practice with your instructor in suitable conditions. <span class="src">AFH 11</span></p>`,
       kdr: { k: "Weather factors at night; chart preparation; night preflight.", d: "Plan checkpoints that show up at night; check every light.", r: "Fog forming after dark on a small temperature/dew point spread.", codes: ["PA.XI.A.R6", "PA.XI.A.K5"] } },
     { id: "ground", label: "Start, taxi and run-up · AFH 11 · AIM 4-3-24", title: "Night start, taxi and run-up",
       body: `<p><strong>Start</strong>: organize the cockpit first. Clear the propeller area with special care: turn the beacon on or flash the position lights, but also look methodically. Leave unnecessary electrical equipment off until the engine is running. <span class="src">AFH 11</span></p>
@@ -150,6 +153,14 @@ export default {
 };
 
 export const reasoning = {
+  "prep": {
+    question: "Why can a well-chosen daytime checkpoint fail at night?",
+    why: "A river, field or rail line may have no lights of its own. Its contrast against the ground can disappear, while lights from towns miles away remain conspicuous.",
+    change: "Two towns look alike and the one you expect on the right appears ahead of you instead. Is the brighter one the best choice?",
+    answer: "Avoid deciding by brightness. Verify the pattern of lights relative to a charted junction, compare the bearing and expected time, and cross-check a reliable position source. Ask for help early if unsure.",
+    find: "night checkpoints,night preflight,red flashlight,black course line,temperature dew point spread",
+    source: "AFH 11",
+  },
   "equip": {
     question: "Why can a perfectly drawn runway hide a truck?",
     why: "A synthetic display uses an aircraft position and stored terrain to draw the runway. A temporary vehicle can be absent even when the map and the calculated position are accurate.",

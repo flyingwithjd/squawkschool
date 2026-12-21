@@ -309,7 +309,7 @@ export const PROMPTS = {
   "gl15/apt": ["Which color marks the threshold from your direction, and which marks the far end?", "Runway ends"],
   "gl15/def": ["How would you work out whether a landing counts for night passenger currency as well as logged night time?", "Passenger currency"],
   "gl15/equip": ["Which items belong in your personal night kit, and which belong on the airplane’s equipment list?", "The airplane."],
-  "gl15/prep": ["Which checkpoints would you expect to recognize after dark, and why?", "Charts: draw"],
+  "gl15/prep": ["Which checkpoints would you expect to recognize after dark, and why?", "Plan your checkpoints."],
   "gl15/ground": ["What would help you confirm that you are following the intended taxi route in the dark?", "Taxi slowly"],
   "gl15/climb": ["If the lights disappear just after takeoff, what would you use to check your attitude?", "With nothing visible"],
   "gl15/land": ["After finding the beacon, what would confirm that you have the intended runway?", "Positively identify"],

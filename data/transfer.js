@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl15-29": [
+    "The spread is still 1°C. A friend says that means fog is guaranteed in the next ten minutes. What is missing?",
+    "Evidence from the weather trend, winds and local conditions", "Only the field elevation to convert the spread to a start time",
+    "The small spread is a warning. Actual cooling, moisture, mixing and terrain all matter. Check for deterioration and plan an alternative before you need it.", "AFH 11 · PHAK 12"
+  ],
+  "gl15-30": [
+    "The position light that flickered now looks steady. Does turning the anticollision lights on make the airplane ready for the night flight?",
+    "No. Resolve the intermittent position light before departure.", "Yes. The brighter flashes cover its function.",
+    "An anticollision system attracts attention. Steady position lights also show orientation. They serve separate purposes and the aircraft still needs approved working position lights.", "14 CFR 91.205(c), 91.209 · AFH 11"
+  ],
   "gl15-17": [
     "You’re checking night equipment in a trainer that uses only circuit breakers. Which FLAPS reminder still applies even without replaceable fuses?",
     "An adequate electrical source for all installed electrical and radio equipment", "Three spare circuit breakers of every rating used in flight",

@@ -312,7 +312,7 @@ export const ACTIVITIES = {
   "gl15/apt": ["Compare the beacon patterns, then choose Runway and trace the lights from one end to the other."],
   "gl15/def": ["Compare 20:15 in Evening with 05:45 in Morning. Change the length of civil twilight. Which two windows stay put?"],
   "gl15/equip": ["Match each letter of FLAPS to the airplane’s equipment. Then test yourself in Practice.", "Move the truck across the runway in Synthetic. Then try Sensor and Outside. Which view missed it?"],
-  "gl15/prep": ["Compare the three departure times. Decide what changes for lights, logging and passenger currency."],
+  "gl15/prep": ["Compare the two chart lights. Then identify a checkpoint on Route and two hazards on Ramp."],
   "gl15/land": ["Check the threshold in Runway, then select PAPI and compare the approach lights as the angle changes."],
   "gl15/emerg": ["Choose a first action after the engine goes quiet. Explain what you can and can’t tell from the lights below."],
   // GL17 · Aeromedical Factors
