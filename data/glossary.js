@@ -159,7 +159,7 @@ export const GLOSSARY = {
   "UNICOM": { def: "A nongovernment radio station that may provide airport information on request. Its frequency may also be the published CTAF. A runway suggestion leaves the choice and traffic check with the pilot.", src: "AIM 4-1-9" },
   "Chart Supplement": { def: "FAA publication with airport details such as runway dimensions, lighting, frequencies and local remarks. New editions appear every 56 days. Check current NOTAMs for changes.", src: "PHAK Ch 14" },
   // Weather
-  "Coriolis force": { def: "The apparent deflection of moving air caused by the Earth's rotation: to the right in the Northern Hemisphere, greatest at the poles and zero at the equator.", src: "PHAK Ch 12" },
+  "Coriolis force": { def: "Earth’s rotation makes moving air appear to turn right in the Northern Hemisphere and left in the Southern Hemisphere. For horizontal wind the effect grows with wind speed, is strongest at the poles and vanishes at the equator.", src: "PHAK Ch 12 · AWH Ch 10" },
   "Lapse rate": { def: "The rate at which temperature falls with altitude. The average is about 2 °C (3.5 °F) per 1,000 ft.", src: "PHAK Ch 12" },
   "Inversion": { def: "A layer where temperature increases with altitude. It is very stable and traps haze, smoke and fog beneath it.", src: "PHAK Ch 12; Glossary" },
   "Dew point": { def: "The temperature to which air must be cooled to become saturated. When temperature and dew point meet, expect cloud, fog or dew.", src: "PHAK Ch 12" },

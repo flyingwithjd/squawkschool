@@ -3416,3 +3416,20 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.takeoff-graph .slider output {grid-column:2;grid-row:1}
 .viz.takeoff-graph .slider input {grid-column:1/-1;width:100%;min-width:0;min-height:44px}
 .viz.takeoff-graph .trace-reset {justify-self:end}
+.viz.wx-view.circ .ctrl>.chips {display:grid;grid-template-columns:repeat(4,1fr);gap:5px;width:100%}
+.viz.wx-view.circ .ctrl .chip {padding-inline:4px;justify-content:center;font-size:clamp(13px,2.1cqi,16px);min-width:0}
+.viz.wx-view.circ.paired .ctrl>.chips {grid-template-columns:1fr 1fr}
+.viz.circ .stage image {filter:brightness(1.6)}
+@container(max-width:375px){.viz.wx-view.circ .ctrl>.chips{grid-template-columns:1fr 1fr}}
+
+.viz.wx-view.station .ctrl>.chips{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%}
+.viz.wx-view.station .ctrl .chip{padding-inline:4px;justify-content:center}
+.viz.wx-view.station .ctrl{display:grid;grid-template-columns:1fr 1.35fr}
+.viz.wx-view.station .ctrl>.chips:first-child{grid-column:1/-1}
+@container(max-width:390px){.viz.wx-view.station .ctrl{grid-template-columns:1fr}}
+
+:is(.reader,.lab-practice) .viz.paired.wx-view>.viz-picture>.stage{min-height:0}
+.viz.wx-view.local-wind .ctrl{grid-template-columns:1fr}
+.viz.wx-view.local-wind .ctrl>.chips{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:100%}
+.viz.wx-view.local-wind .ctrl>.chips[hidden]{display:none}
+.viz.wx-view.local-wind .ctrl .chip{padding-inline:3px;justify-content:center}

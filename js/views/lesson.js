@@ -58,6 +58,7 @@ const views = {
   "fl4/exec": ["Power effects", "Fly the flow"],
   "wx4/da": ["Three heights", "Same airspeed"],
   "wx4/eff": ["Takeoff", "Ridge clearance"],
+  "gl7/press": ["Wind barb", "Station plot"],
   "gl7/cloud": ["Cloud types", "Cloud cover"],
   "gl8/taf": ["Read a TAF", "Arrival window"],
   "gl10/wx": ["VFR minimums", "Below the clouds"],

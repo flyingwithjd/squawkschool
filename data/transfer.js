@@ -2,6 +2,31 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl7x-01": [
+    "Two adjacent fields are equally sunny. One is wet grass and one is dark asphalt. Could thermals develop over just one of them?",
+    "Yes, the surfaces can warm at different rates", "No, they both receive the same sunlight",
+    "Different amounts of energy can go into evaporation and heating. Air over warmer ground can rise even when the regional wind is light.", "PHAK 12 · AWH 5"
+  ],
+  "gl7-01": [
+    "The flow reverses and now heads south in the Northern Hemisphere. Which way is the Coriolis deflection?",
+    "West, on the right of the moving air", "East, the same direction as before",
+    "Face south and point to your right. Your arm points west. The reference is the air’s own direction of travel.", "AWH 10"
+  ],
+  "gl7-05": [
+    "The same wind from the east at 15 kt meets you on a southbound return leg. With the nose pointing south, which way will the airplane drift?",
+    "Right, toward the west", "Left, toward the east",
+    "East is now on your left. The wind still pushes west. Turning the airplane around changes which side feels it.", "AWH 25"
+  ],
+  "gl7x-06": [
+    "Your airport is just west of a large lake. A local lake breeze develops on a warm afternoon. Which direction would you expect at the airport?",
+    "From the east, off the lake", "From the west, off the land",
+    "Air over the warmer land rises. In this example the cooler surface air replacing it comes from the lake to the east. Confirm with local observations.", "AWH 10"
+  ],
+  "gl7x-07": [
+    "You see clear sky on the lee side of a ridge in a strong crosswind over the crest. What can you infer about sinking air?",
+    "A strong downdraft could be invisible", "The lack of a cloud rules out strong sink",
+    "Dry air can cross the ridge without forming a visible wave cloud. Check ridge-level winds and reports, and choose a route with room to turn away well before the ridge.", "AWH 16 · AIM 7-6-7"
+  ],
   "gl6-13": [
     "The bag stays aboard but shifts 10 in farther aft. It weighs 15 lb. What is the change in moment?",
     "150 lb-in more", "150 lb-in less",

@@ -1,12 +1,20 @@
 // GL7 lesson text
 export default {
   sections: [
-    { id: "press", label: "Pressure and wind · PHAK 12", title: "Air flows from high to low, then curves",
-      body: `<p>Uneven heating makes pressure differences, and air flows from high pressure toward low. The Earth's rotation bends that flow to the right in the Northern Hemisphere (the [[Coriolis force]]). The result: air circulates <strong>clockwise around a high</strong> and <strong>counterclockwise around a low</strong>. <span class="src">PHAK 12</span></p>
-<p>Sinking air in a high often favors fair weather, but can trap fog or haze near the ground. Rising air in a low can produce clouds and precipitation if enough moisture is present. Within about 2,000 ft of the ground, friction slows the wind and changes its direction, so surface wind differs from the wind a few thousand feet up. <span class="src">PHAK 12</span></p>
-<p><strong>Read the station plot.</strong> The shaft extends toward the direction the wind comes <em>from</em>. A pennant counts 50 knots, a full barb 10 and a half barb 5. A shaft toward the northwest with two full barbs and one half means about 25 knots from the northwest. The airplane drifts toward the southeast.</p><p>Pressure tendency tells how pressure has changed at that point over time. Isobar spacing tells how much it changes over distance. Rapid changes at one station and close lines on the map answer different questions. <span class="src">PHAK 12 · AWH</span></p>`,
-      viz: { type: "experiment", opts: { id: "barb" } },
-      kdr: { k: "Coriolis, circulation around highs and lows, friction.", d: "Use the circulation to predict a tailwind: west-to-east, fly north of a high or south of a low.", r: "Assuming the surface wind is the wind at altitude.", codes: ["PA.I.C.K3b"] } },
+    { id: "press", label: "Pressure and wind · PHAK 12", title: "Which way is the wind blowing?",
+      body: `<p>A station plot has a shaft pointing east. Your airplane tracks north. Which side will the wind push you toward?</p>
+<p><strong>Start at the station circle.</strong> The shaft points toward the direction the air comes <em>from</em>, measured from true north on a surface analysis. Air from the east moves west, toward your left on this flight. A pennant counts 50 kt, a full barb 10 kt and a half barb 5 kt. Two circles with no shaft show calm. <span class="src">PHAK 12 · AWH 25</span></p>`,
+      viz: [{ type: "experiment", opts: { id: "barb" } }, {type:"station"}],
+      body2: `<h3>Why does the shaft turn from station to station?</h3>
+<p>Uneven heating creates pressure differences. The pressure gradient force pushes toward lower pressure. Earth’s rotation causes an apparent deflection of moving air, the [[Coriolis force]]. In the Northern Hemisphere it acts to the right of the motion. Surface winds spiral clockwise out of a high and counterclockwise into a low. <span class="src">AWH 10</span></p>
+<p><strong>Try a route.</strong> On the north side of a high, follow the clockwise circulation eastward. That’s a westerly wind, useful on an eastbound leg. You can find a similar tailwind south of a low. The actual forecast may change your choice.</p>
+<p>Descending air under a high often limits cloud growth, but a stable layer can trap haze or smoke. Air rising near a low may cool enough to form clouds and rain. Check visibility and ceilings at your airports.</p>
+<p><strong>Check the takeoff numbers too.</strong> Lower pressure or higher temperature can raise [[density altitude]]. In a normally aspirated airplane, expect less power and thrust. In calm air you need more ground speed for the same indicated liftoff speed. Recheck runway and climb margins. <span class="src">PHAK 11</span></p>
+<h3>Which chart are you reading?</h3>
+<p>On a general surface analysis, the upper right of a land station plot shows sea-level pressure. Restore a leading 9 or 10 and put the decimal before the last digit. Choose the value that fits the surrounding pressures. Near 1,010 mb, <strong>105</strong> means 1,010.5 mb. Near 997 mb, 972 means 997.2 mb.</p>
+<p>On the WPC aviation surface analysis shown here, <strong>105</strong> in that spot gives a ceiling of 10,500 ft AGL. Visibility in statute miles goes below the circle. The shaded part of the circle shows sky cover on both charts. Check the product legend before using a number. <span class="src">AWH 25</span></p>
+<p><strong>Pressure tendency</strong> describes change over time at one station. On the general land plot, −24 and a downward slant mean a steady fall of 2.4 mb in three hours. Falling pressure may signal an approaching low. <strong>Isobar spacing</strong> shows change over distance at one time. Check the chart and the local trend together. <span class="src">PHAK 12 · AWH 25</span></p>`,
+      kdr: { k: "Read station wind, rotation around highs and lows, and pressure trends.", d: "Check wind direction along the route against forecast speeds and headings.", r: "Confusing where air comes from with the direction it carries the airplane.", codes: ["PA.I.C.K3b"] } },
     { id: "stab", label: "Lapse rates and stability · PHAK 12", title: "Lapse rates and atmospheric stability",
       body: `<p>How does a bubble of rising air compare with the air around it? That tells you about [[atmospheric stability]]. A warmer parcel keeps rising. A cooler parcel tends to sink back. <span class="src">PHAK 12</span></p>
 <p>Compare two rates. The surrounding air’s temperature typically drops about 2 °C per 1,000 ft in the standard atmosphere, but the actual [[lapse rate]] varies. As a parcel rises, lower pressure lets it expand. This [[adiabatic cooling]] is about 3 °C per 1,000 ft while unsaturated. Once [[condensation]] begins, released heat slows the cooling. Descending air compresses and warms by [[adiabatic heating]].</p>
@@ -57,4 +65,39 @@ export default {
       viz: { type: "scenario", opts: { set: "gl7" } },
       kdr: { k: "Weather theory decisions: cold fronts and mountain wave.", d: "Predict the weather a front or ridge will bring.", r: "Fronts and terrain-driven turbulence.", codes: ["PA.I.C.R1", "PA.I.D.R3"] } },
   ],
+};
+
+export const reasoning = {
+  "local": {
+    question: "Why could the valley floor be foggy at dawn while the slopes above it are clear?",
+    why: "After sunset, denser air can drain off the cooled slopes. It pools near the valley floor. If that air cools to saturation, fog may cover the runway first. A report from a higher airport could miss it.",
+    change: "After sunrise a strong wind develops from the west across the ridge. Is the eastern slope a good place to count on upslope lift?",
+    answer: "No. The east side is now downwind. Strong flow over the ridge can produce sink and rotors there even in sunshine. Review winds and pilot reports and keep room to turn away.",
+    find: "mountain breeze,valley breeze,downslope wind,upslope wind,diurnal,katabatic drainage,lee side,ridge crossing,terrain winds",
+    source: "AWH 10, 16, 18 · AIM 7-6-7",
+  },
+  "press/2": {
+    question: "What would you miss by looking at just the upper right of a station plot?",
+    why: "The chart key tells you whether that space holds pressure or ceiling. On the aviation plot, pair the ceiling with visibility below the circle. A flight under a cloud layer can still run into poor visibility.",
+    change: "At 18Z the general plot reads 081 and the aviation plot shows 18 with 3 below the circle. What changed since 15Z?",
+    answer: "Sea-level pressure fell to 1,008.1 mb. The ceiling fell from 10,500 to 1,800 ft AGL and visibility dropped from 10 to 3 SM. Check current reports, trends, terrain and an escape route before proceeding.",
+    find: "station model,station plot,decode surface analysis,WPC,ceiling symbol,sky cover,pressure code,SLP,pressure tendency",
+    source: "AWH 25",
+  },
+  "circ": {
+    question: "A mountain airport has a lower station pressure than a nearby coastal airport. Is the mountain airport inside a weather low?",
+    why: "Pressure falls with elevation. A mountain station has less air above it even in the same weather system. Compare pressures adjusted to sea level, then look at the pattern around the airports.",
+    change: "At the same time, the same change in pressure happens over 40 miles west of the coast and 160 miles inland. Where would you look for the stronger winds first?",
+    answer: "Check the coastal side. The pressure changes four times as fast with distance there. Use observed winds and forecasts because terrain and friction also matter.",
+    find: "station pressure,sea level pressure,altimeter setting,pressure gradient,three cell circulation,wind around high and low",
+    source: "PHAK 12 · AWH 8, 10",
+  },
+  "press": {
+    question: "Why does a shaft pointing east on a station plot mean a westbound airplane could get a tailwind?",
+    why: "The shaft points into the wind. Air comes from the east, moves toward the west and can help a westbound flight. Check the wind at the altitude you’ll fly.",
+    change: "Reverse course. The shaft still points east with one pennant, a full barb and a half barb. What component would you have heading due east in that air?",
+    answer: "About 65 kt of headwind. Add 50, 10 and 5 kt. Reversing your course changes how that wind affects the flight.",
+    find: "wind barb,wind staff,station model,wind direction,pressure tendency,isobars,read flags",
+    source: "AWH 25 · PHAK 12",
+  },
 };

@@ -1,13 +1,15 @@
-// Vertical sections through a coast and ridge. West is always on the left.
+// Vertical sections through a coast, valley and ridge. West is always on the left.
 import { chips } from "./base.js?v=c7741bf882";
 import { weatherWindow, stream, shore, nightSky, sunshine } from "./weather-window.js?v=c7741bf882";
 import { label, path, line, group, many, gold, blue, ink } from "./plot.js?v=c7741bf882";
-import { pine, steel, edge, ridges, flip, badge } from "./drafting.js?v=c7741bf882";
+import { pine, hangar, steel, edge, ridges, flip, badge } from "./drafting.js?v=c7741bf882";
 import { cumulus } from "./weather-art.js?v=c7741bf882";
 
 export const flows={
   day:["Sea breeze · onshore","Land warms faster than water. Air rises over the warmer land. Cooler air moves inland at the surface and a return flow develops aloft."],
   night:["Land breeze · offshore","Land can cool faster than water at night. The air over the water is now warmer. The surface flow can reverse and head out to sea."],
+  upslope:["Valley breeze · upslope","Sunlit slopes warm the air beside them. It rises along the slopes, drawing more air up from the valley. Look for clouds forming over the high ground."],
+  downslope:["Mountain breeze · downslope","Slopes lose heat after sunset. Cool, dense air drains down into the valley. A low-lying airport can cool to its dew point even if higher ground stays clear."],
   west:["West wind · danger to the east","Wind from the west can produce powerful downdrafts and turbulent air on the east side of the ridge."],
   east:["East wind · danger to the west","Reverse the wind and the leeward side changes. Watch for strong sinking air and turbulence on the west side."]
 };
@@ -23,6 +25,32 @@ function coast(night) {
     label(283,24,night?"Cooler":"Warmer",night?blue:gold)+
     badge(80,205,"Water",ink,70)+badge(270,205,"Land",ink,63)+
     (night?reverse(circulation):circulation);
+}
+
+// Two slopes under weak background flow. Reverse each path, including
+// its arrowheads, as the surface temperature contrast changes sign.
+function valley(night){
+  const color=night?blue:gold;
+  const left="M0 88L18 79 31 62 52 95 60 91 79 126 98 133 129 170 153 180";
+  const right="210 183L245 160 255 161 267 142 283 128 288 111 296 117 308 91 324 74 340 89 361 72";
+  const slopes=path(left+"L"+right+"V225H0Z",steel,1.1,"#18283b")+
+    path("M31 63L30 106 79 164 63 130 52 96Z M60 93L70 125 99 169 79 127Z M288 112L284 139 246 178 270 141Z M324 75L303 140 335 117 340 90Z","none",0,"#29425b")+
+    path("M0 119L26 94 31 63M15 109L18 127 56 153 44 134 30 109M59 116L77 150 102 172M98 134L121 173M324 77L309 132 273 164M349 84L329 129 300 154M353 108L361 99",edge,1)+
+    path(left+" M"+right,color,1.7);
+  const field=path("M-1 157L36 163 69 160 109 172 156 178 206 176 257 161 298 162 329 151 361 141V221H-1Z",edge,1,"#112036")+
+    many(14,i=>pine(3+i*8,162+i*.95,.55+.18*(i%3)))+
+    many(17,i=>pine(235+i*8,170-i*1.1,.81+.12*(i%4)))+
+    hangar(125,178,.76)+hangar(106,178,.54)+hangar(220,178,.62)+
+    path("M175 177H185L210 222H150Z",steel,.95,"#1e3249")+
+    line(180,180,180,221,ink,1.5,"5 5")+
+    many(9,i=>line(172-i*2,180+3.5*i,173-i*2,180+3.5*i,night?gold:steel,1.6)+line(187+i*2,180+3.5*i,188+i*2,180+3.5*i,night?gold:steel,1.6));
+  const flow=stream(night?"M32 40C80 54 100 142 166 146":"M166 146C100 142 80 54 32 40",[.2,.5,.82],color)+
+    stream(night?"M323 48C282 53 264 137 198 146":"M198 146C264 137 282 53 323 48",[.21,.54,.85],color);
+  return (night?nightSky(180,36):sunshine(180,36))+ridges(179,65)+
+    (night?"":cumulus(50,22,.65)+cumulus(310,25,.73))+
+    slopes+field+flow+
+    stream(night?"M181 133V76":"M181 76V133",[.69],night?gold:blue)+
+    badge(66,202,night?"Downslope":"Upslope",color,110)+badge(294,202,night?"Cooling":"Warming",color,104);
 }
 
 function ridge(east) {
@@ -43,15 +71,16 @@ function ridge(east) {
 
 export function mount(host){
   const {F,draw}=weatherWindow(host,"local-wind","Local winds",220,"Side view");
-  const place=chips(F.ctrl,[["coast","Coast"],["ridge","Ridge"]],"coast",update,{label:"Terrain"});
+  const place=chips(F.ctrl,[["coast","Coast"],["valley","Valley"],["ridge","Ridge"]],"coast",update,{label:"Terrain"});
   const day=chips(F.ctrl,[["day","Day"],["night","Night"]],"day",update,{label:"Time of day"});
   const direction=chips(F.ctrl,[["west","From west"],["east","From east"]],"west",update,{label:"Wind direction"});
   function update(){
-    const mountains=place.value==="ridge",key=mountains?direction.value:day.value;
+    const mountains=place.value==="ridge",basin=place.value==="valley",night=day.value==="night";
+    const key=mountains?direction.value:basin?(night?"downslope":"upslope"):day.value;
     day.el.hidden=mountains;
     direction.el.hidden=!mountains;
     const [t,d]=flows[key];
-    draw(mountains?ridge(key==="east"):coast(key==="night"),t+". "+d,t,d,
+    draw(mountains?ridge(key==="east"):basin?valley(night):coast(night),t+". "+d,t,d,
       mountains?"Sinking air can exceed your climb capability. Check winds aloft, pilot reports and terrain before committing to a route." :
       "These local winds stand out when the larger weather pattern is weak. Check the actual surface wind.");
   }

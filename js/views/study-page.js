@@ -32,6 +32,7 @@ const topics = {
   "wx4/eff": {perf:"Try a cool morning", experiment:"Will you outclimb"},
   "wx3/mech": {worked:"How big is the gust?",lee:"Follow the wind."},
   "fl8/xwind": {xwind:"Read the wind", slip:"Line up the wheels."},
+  "gl7/press": {experiment:"Start at the station circle.", station:"Which chart are you reading?"},
   "wx1/comp": {xwind:"Set a wind", "wind-chart":"Read a component chart."},
   "ap7/twr": {worked:"Before moving.",readback:"Listen for the limit."},
   "ap5/rwy": {worked:"Red lights ahead.",lights:"Find the threshold."},

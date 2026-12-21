@@ -3,7 +3,7 @@
 export const ACTIVITIES = {
   "gl5/effects": ["Burn fuel from one station and then the other. Watch the gold dot move relative to the green limits."],
   "gl9/terrain": ["Compare the same fields in a headwind and a tailwind. Which one still gives you room to turn?"],
-  "gl7/press": ["Set a wind from the east, then build up to 65 kt. Read the flags from the outer end."],
+  "gl7/press": ["Set a wind from the east, then build up to 65 kt. Read the flags from the outer end.", "Keep 15Z selected and switch charts. What does 105 mean in each? Check Labels, then try the 18Z observation."],
   "gl7/mass": ["Keep the air the same and change the surface underneath it. Watch the lowest part of the air mass."],
   "gl7/precip": ["Melt the snow aloft. Vary the layer below it and follow what reaches the ground."],
   "gl8/obs": ["Move the shower away from the radar. Compare its top with the bottom of the beam."],
@@ -186,8 +186,8 @@ export const ACTIVITIES = {
   "fl7/what": ["Switch from Still air to From left. Pick one cue you’d want your instructor to watch with you."],
   "fl7/talk": ["Compare Spacing and Drifting. Find the first sign that the turn will feel rushed."],
   // GL7 · Weather Theory
-  "gl7/circ": ["Follow the arrows around each system. Switch from Aloft to Near the surface and compare their paths."],
-  "gl7/local": ["Trace the surface arrows on the coast by day and by night. Then compare the ridge."],
+  "gl7/circ": ["Compare Surface and Aloft. For a flight east, predict which side of the high would help you, then try Fly east."],
+  "gl7/local": ["Switch Coast and Valley from day to night. At Ridge, reverse the wind and find the sinking air."],
   "gl7/stab": ["Keep the environmental cooling rate steady. Compare the dry and saturated parcels after release."],
   "gl7/moist": ["Bring the dew point closer to the temperature. Follow the two lines to where they meet."],
   "gl7/cloud": ["Compare Scattered and Broken at the same height. Which report gives you a ceiling there?", "Change the low layer from four to five eighths. Which cloud base sets the ceiling now?"],

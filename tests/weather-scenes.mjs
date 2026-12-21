@@ -52,6 +52,17 @@ await diagramTest(async ({open,press,fit})=>{
   assert.match(await fog.locator(".explain").innerText(),/FZFG/);
   assert.match(await fog.locator("svg").textContent(),/Ice crystals.*Liquid drops/);
   const wind=await open("gl7/local","figure.local-wind");
+  for(const [key,direction] of [["valley","upslope"],["night","downslope"],["day","upslope"],["coast","onshore"]]) {
+    await choose(wind,key);
+    assert.ok((await wind.locator("h3").innerText()).includes(direction));
+    if(key!=="coast"){
+      const directions=await wind.locator("svg .stream").evaluateAll(paths=>paths.map(p=>{
+        const head=p.getPointAtLength(0), tail=p.getPointAtLength(p.getTotalLength());
+        return Math.sign(tail.y-head.y);
+      }));
+      assert.deepEqual(directions,key==="night"?[1,1,-1]:[-1,-1,1]);
+    }
+  }
   for(const [key,direction] of [["day","onshore"],["night","offshore"],["ridge","east"],["east","west"],["coast","offshore"]]) {
     await choose(wind,key);
     assert.ok((await wind.locator("h3").innerText()).includes(direction));

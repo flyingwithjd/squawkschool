@@ -1,56 +1,85 @@
-// Wind around a high and a low, Northern Hemisphere, top view (PHAK 12). Aloft, Coriolis balances the pressure force and
-// the wind blows along the isobars: clockwise around a high, counterclockwise around a low. Near the surface, friction slows
-// it, so it crosses the isobars: spiraling out of the high and into the low. Continuous animation, on screen only, 30 fps cap.
-import { chips, row, sceneClock } from "./base.js?v=c7741bf882";
-import { pxScene, T, C, P, GRAY, r1 } from "./kit.js?v=c7741bf882";
-import { selectedInk as GOLD } from "./wire-palette.js?v=c7741bf882";
+// Idealized pressure systems, north up. AWH 10.3 and PHAK 12.
+// Only the arrow transforms change between frames. Respect offscreen and reduced motion.
+import { chips,sceneClock } from "./base.js?v=c7741bf882";
+import { weatherWindow } from "./weather-window.js?v=c7741bf882";
+import { overhead } from "./drafting.js?v=c7741bf882";
+import { path,line,dot,box,group,poly,many,label,arrow,ink,dim,gold,blue,red } from "./plot.js?v=c7741bf882";
 
-export function mount(host) {
-  let mode = "sfc";
-  const S = pxScene(host, { cls: "circ", heading: true, corners: { tl: "N. Hemisphere · top view", tr: "PHAK 12" } }, draw);
-  const clock = sceneClock(S.F);
-  chips(row(S.F.ctrl), [["aloft", "Aloft: above friction"], ["sfc", "Near the surface"]], mode, (v) => { mode = v || mode; S.redraw(); }, { label: "Level" });
+const ring=[33,54,75];
+export function windPoint(lane,u,surface,high){
+  // SVG angles increase clockwise. Reverse both position order and tangent
+  // for air spiraling in toward a low, including on the still diagram.
+  const phase=high?u:1-u;
+  const sweep=surface?1.85:2*Math.PI;
+  const r=surface?24+53*phase:ring[lane];
+  const a=lane*Math.PI/2+sweep*phase;
+  const tangent=a+Math.atan2(r*sweep,surface?53:0)+(high?0:Math.PI);
+  return [r*Math.cos(a),r*Math.sin(a),tangent*180/Math.PI];
+}
 
-  function draw(g, W, H, top) {
-    const ph = W < 520, cy = (top + H) / 2 - 7, R = Math.min(W * 0.213, (H - top) / 2 - 30);
-    const sfc = mode === "sfc", marks = [];
-    for (const dir of [1, -1]) {
-      const high = dir === 1, cx = W * (high ? 0.26 : 0.74);
-      const label = { size: ph ? 11 : 13, anchor: "middle", mono: false };
-      T(g, cx, cy - R - 9, high ? "High pressure" : "Low pressure", { ...label, fill: GRAY });
-      T(g, cx, cy + (ph ? 6 : 9), high ? "H" : "L", { ...label, size: ph ? 18 : 26, weight: 700 });
-      T(g, cx, cy + R + 20, high ? (sfc ? "Clockwise, out" : "Clockwise") : (sfc ? "Counterclockwise, in" : "Counterclockwise"), label);
+function tailwind(high,east){
+  const y=high===east?-75:75,dir=east?1:-1;
+  return group(
+    box(-75,-15,150,30,"#091425ed","#638cae",15)+
+    line(-62*dir,0,-31*dir,0,blue,1.5,"5 3")+
+    overhead(-11*dir,0,44,east?90:270)+
+    arrow(17*dir,0,61*dir,0,gold,2.8,8),0,y);
+}
 
-      // Follow the same paths in reverse at a low. The tangent includes the
-      // change of radius at the surface, so arrows actually cross the rings.
-      const rings = [0.4, 0.68, 0.96];
-      for (const r of rings) C(g, cx, cy, R * r, { stroke: GRAY, sw: 1, op: sfc ? 0.4 : 0.72, dash: sfc ? "3 4" : null });
-      for (let lane = 0; lane < (sfc ? 4 : 3); lane++) {
-        const angle = lane * Math.PI / 2, sweep = sfc ? 2 : 2 * Math.PI;
-        const point = (u) => {
-          const r = sfc ? 0.31 + 0.69 * u : rings[lane], a = angle + sweep * u;
-          const bearing = a + Math.atan2(r * sweep, sfc ? 0.69 : 0) + (high ? 0 : Math.PI);
-          return [r1(cx + Math.cos(a) * R * r), r1(cy + Math.sin(a) * R * r), r1(bearing * 180 / Math.PI)];
-        };
-        if (sfc) {
-          const path = Array.from({ length: 29 }, (_, k) => point(k / 28).slice(0, 2).join(","));
-          P(g, "M" + path.join(" L"), { stroke: GOLD, w: 1.2, op: 0.58 });
-        }
-        const n = sfc ? 2 : 3 + lane;
-        for (let k = 0; k < n; k++) {
-          const mark = P(g, ph ? "M-4 -3 L0 0 L-4 3" : "M-6 -5 L0 0 L-6 5", { stroke: GOLD, w: ph ? 2 : 2.5 });
-          marks.push((t) => {
-            const phase = (k + 0.5) / n + dir * t * (sfc ? 0.26 : 0.08);
-            const [x, y, rot] = point(phase - Math.floor(phase));
-            mark.setAttribute("transform", `translate(${x} ${y}) rotate(${rot})`);
-          });
-        }
-      }
+function area(high,mode,steps){
+  const surface=mode==="sfc",route=mode==="east"||mode==="west",east=mode==="east";
+  const col=high?blue:red;
+  let art=ring.map(r=>dot(0,0,r,col+"06","none")+
+    `<circle r="${r}" fill="none" stroke="${surface?"#839bb6":"#6a829b"}" stroke-width="1.15" ${surface?'stroke-dasharray="3.5 4"':""}/>`).join("");
+  for(let i=0;i<(surface?4:3);i++){
+    if(surface)art+=path(poly(Array.from({length:37},(_,k)=>windPoint(i,k/36,true,high).slice(0,2))),gold+"a6",1.65);
+    const count=surface?2:i+3;
+    for(let k=0;k<count;k++){
+      steps.push(t=>windPoint(i,((k+.5)/count+t*(surface ? .19 : .074))%1,surface,high));
+      art+=`<path data-flow d="M-5-4L5 0L-5 4L-3 0Z" fill="${gold}" stroke="#141b21" stroke-width=".65"/>`;
     }
-    clock.update = (t) => { for (const move of marks) move(t); };
-    clock.update(clock.seconds);
-    S.F.caption(sfc ? "Friction slows the wind near the ground" : "Above the friction layer", sfc ? "Wind crosses the isobars toward the low" : "Wind blows along the isobars");
-    S.F.explain(`Air is pushed from high pressure toward low, and the Earth's rotation (the Coriolis force) deflects it to the right in the Northern Hemisphere. ${sfc ? "Within about 2,000 ft of the ground, friction slows the wind, Coriolis weakens, and the wind angles across the isobars: out of the high and into the low. Converging air in a low rises, which is why lows bring clouds and weather; air sinking out of a high brings fair skies." : "Above about 2,000 ft the two forces balance and the wind flows parallel to the isobars, clockwise around a high and counterclockwise around a low. Closer isobars mean stronger wind."} <span class="src">PHAK 12</span>`);
   }
-  return { destroy() { S.F.destroy(); } };
+  const direction=high?"Clockwise":"Counterclockwise";
+  const side=high===east?"North":"South";
+  const system=high?"high":"low";
+  return group(art+dot(0,0,19,col+"12",col+"80",1)+label(0,7,high?"H":"L",col,"middle",23)+
+    label(0,-101,route?side+" of "+system:high?"High pressure":"Low pressure",ink,"middle",15)+
+    (route?tailwind(high,east):"")+
+    label(0,110,direction+(surface?(high?", out":", in"):""),dim,"middle",14.5),
+    high?90:270,124);
+}
+
+export function mount(host){
+  const {F,svg,draw}=weatherWindow(host,"circ","Northern Hemisphere",248,"North up");
+  const clock=sceneClock(F);
+  const captions={
+    sfc:["Wind cuts across the rings",
+      "Near the ground, friction slows the air. The sideways Coriolis deflection weakens while the pressure gradient still pushes toward lower pressure. Air spirals out of the high and into the low.",
+      "Follow a gold arrow across the dashed lines of equal pressure. Compare the paths aloft."],
+    aloft:["Wind follows the rings",
+      "Above the friction layer, large-scale winds tend to run nearly parallel to lines of equal pressure at a given altitude. The high turns clockwise and the low turns counterclockwise.",
+      "Imagine flying east. Where do the arrows point the same way as your airplane?"],
+    east:["Eastbound with a tailwind",
+      "In this winds-aloft example, air flows east across the north side of the high and the south side of the low. That wind comes from the west.",
+      "Reverse your direction. Check the actual route forecast before choosing an altitude."],
+    west:["Westbound with a tailwind",
+      "Air flows west across the south side of the high and the north side of the low. The pressure systems have kept their rotation. You changed which winds help you.",
+      "This sketch shows a pattern aloft. Use the forecast along your route, including any hazards."]
+  };
+  function show(mode){
+    const steps=[], [title,detail,tip]=captions[mode];
+    const art=many(12,i=>line(15+i*30,0,15+i*30,248,"#273d545e",.8))+
+      many(8,i=>line(0,19+i*30,360,19+i*30,"#273d545e",.8))+
+      area(true,mode,steps)+area(false,mode,steps);
+    draw(art,"Northern Hemisphere, north up. "+detail,title,detail,tip);
+    const heads=svg.querySelectorAll("[data-flow]");
+    clock.update=t=>steps.forEach((step,i)=>{
+      const [x,y,a]=step(t);
+      heads[i].setAttribute("transform",`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${a.toFixed(1)})`);
+    });
+    clock.update(clock.seconds);
+  }
+  chips(F.ctrl,[["sfc","Surface"],["aloft","Aloft"],["east","Fly east"],["west","Fly west"]],"sfc",show,{label:"Airflow and winds aloft"});
+  show("sfc");
+  return F;
 }

@@ -383,7 +383,15 @@ group("gl7/circ", "PHAK Ch 12, Aviation Weather Handbook", [
   ["Jet stream", "A relatively narrow ribbon of strong upper-level winds. Large wind changes near its edges can produce turbulence in clear air."],
 ]);
 
+group("gl7/press", "AWH 25", [
+  ["Wind barb|wind staff|wind pennant", "Read from the circle toward the source of the wind. On a surface analysis, a flag counts 50 kt, a full stroke 10 and a half stroke 5. Direction is true."],
+  ["Station plot|station model|station circle", "Symbols and numbers around a weather station’s location summarize an observation. The chart legend identifies each position. In the upper right, one product shows pressure and another shows ceiling."],
+  ["Pressure tendency|pressure trend", "How pressure changes at one point over time. On a general land station plot the signed number shows change in tenths of a millibar over the last three hours. The line shows the pattern."],
+]);
+
 group("gl7/local", "PHAK Ch 12", [
+  ["Valley breeze|daytime upslope wind", "With weak background flow, sunlit slopes can warm more than the valley air. Air flows up the slopes by day and clouds may form near the crest.", "AWH 10"],
+  ["Mountain breeze|nighttime downslope wind", "When slopes cool after sunset, denser air can drain downhill and collect in low areas. A different process can drive strong winds across a ridge.", "AWH 10"],
   ["Sea breeze", "When land heats faster than adjacent water, cooler surface air flows inland. A convergence zone can trigger clouds along its leading edge."],
   ["Land breeze", "With land cooler than the water, near-surface flow can reverse and head offshore. It is often weaker than the daytime sea breeze."],
 ]);
