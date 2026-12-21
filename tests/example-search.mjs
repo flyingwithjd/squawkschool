@@ -37,7 +37,7 @@ await diagramTest(async({p,press,fit,width})=>{
     assert.equal(await demo.getAttribute("data-viz"),id==="arm"?"arm":"experiment");
     if(id!=="arm")assert.equal(await demo.locator(".expt").getAttribute("data-subject"),id,q);
     assert.equal(await demo.locator(".expt-toggle,.expt-answers").count(),0);
-    assert.equal(await dialog.locator('a[href^="#/lesson"]').getAttribute("href"),"#/lesson/"+(page||investigations[id].page));
+    assert.equal(await dialog.locator('a[href^="#/lesson"]').getAttribute("href"),"#/lesson/"+(page||investigations[id].lesson));
     await fit(dialog);
     if(q==="moment"){
       await demo.locator("input").first().evaluate(el=>{el.value=100;el.dispatchEvent(new Event("input"));});
@@ -65,6 +65,11 @@ await diagramTest(async({p,press,fit,width})=>{
   await press(p.locator(".grow .concept-show"));
   await dialog.locator('[data-subject="cover"]').waitFor();
   await press(dialog.locator('a[href="#/flight/checks/cover"]'));
+  await p.locator(".expt-answers").waitFor();
+  await press(p.locator(".skills-links a"));
+  await p.locator('.page-visual [data-subject="cover"]').waitFor();
+  assert.ok(p.url().endsWith("#/lesson/gl7/cloud/view/3"));
+  await p.goBack();
   await p.locator(".expt-answers").waitFor();
   await p.goBack();
   await lookup.waitFor();

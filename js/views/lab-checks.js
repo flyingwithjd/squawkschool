@@ -98,7 +98,7 @@ export function checks(main,id) {
   root.insertAdjacentHTML("beforeend",`<div class="skills-back">
     <a href="${url}">← All checks</a><span>${subjects[info.group]}</span></div>
     <div class="skills-stage"></div>
-    <div class="skills-links"><a href="#/lesson/${info.page}">Open the lesson ↗</a>
+    <div class="skills-links"><a href="#/lesson/${info.lesson}">Open the lesson ↗</a>
     <span role="status">${!prev?"New case":due ? prev.stage?"Due now · Use what you remember":"Try a different example":"Early practice · Due "+fmtDue(prev.due)}</span></div>`);
   let previousDelayed=prev?.delayed;
   root.querySelector(".skills-links a").addEventListener("click",()=>{

@@ -6,41 +6,43 @@ export const subjects = {
 export const abilities = {
   notice:"Spot the hazard", verify:"Check the source", compute:"Work the numbers", decide:"Make the call"
 };
+// For a multi-view page, the optional final number opens this illustration
+// even if a previous visit left a different tab selected.
 const rows = [
-  ["aileron","air","gl2/primary","Check the controls","verify"],
-  ["angle","air","gl3/lift","Pitch and flight path","notice"],
-  ["keel","air","gl3/stab","Keel effect","notice"],
-  ["power","air","gl3/drag","Two different minimums","decide"],
+  ["aileron","air","gl2/primary","Check the controls","verify",2],
+  ["angle","air","gl3/lift","Pitch and flight path","notice",2],
+  ["keel","air","gl3/stab","Keel effect","notice",2],
+  ["power","air","gl3/drag","Two different minimums","decide",2],
   ["moment","air","gl5/effects","Balance as fuel burns","compute"],
-  ["gradient","air","wx4/eff","Can you clear the ridge?","compute"],
+  ["gradient","air","wx4/eff","Can you clear the ridge?","compute",2],
   ["glide","air","gl9/terrain","Which field is in reach?","decide"],
 
-  ["barb","weather","gl7/press","Read a wind barb","verify"],
-  ["cover","weather","gl7/cloud","Find the ceiling","compute"],
+  ["barb","weather","gl7/press","Read a wind barb","verify",2],
+  ["cover","weather","gl7/cloud","Find the ceiling","compute",3],
   ["mass","weather","gl7/mass","Air over a new surface","notice"],
-  ["freezing","weather","gl7/precip","The warm layer aloft","notice"],
-  ["beam","weather","gl8/obs","What radar misses","verify"],
-  ["timing","weather","gl8/taf","Which forecast applies?","verify"],
-  ["margin","weather","gl10/wx","The space below a cloud","decide"],
+  ["freezing","weather","gl7/precip","The warm layer aloft","notice",2],
+  ["beam","weather","gl8/obs","What radar misses","verify",2],
+  ["timing","weather","gl8/taf","Which forecast applies?","verify",2],
+  ["margin","weather","gl10/wx","The space below a cloud","decide",2],
 
   ["available","ops","gl4/tower","A shorter runway","compute"],
   ["closure","ops","gl4/kinds","A closure at midnight","verify"],
-  ["directive","ops","gl11/ad","The next inspection","compute"],
-  ["logbook","ops","gl11/maint","Read a logbook entry","verify"],
+  ["directive","ops","gl11/ad","The next inspection","compute",1],
+  ["logbook","ops","gl11/maint","Read a logbook entry","verify",1],
   ["taxi","ops","gl15/ground","A runway in the dark","decide"],
   ["chain","ops","gl16/hf","Break the accident chain","decide"],
   ["escape","ops","gl9/eft","After a power loss","notice"],
 
-  ["fix","nav","gl14/gps","One fix, two screens","verify"],
-  ["static","nav","gl13/block","A shared static port","notice"],
+  ["fix","nav","gl14/gps","One fix, two screens","verify",2],
+  ["static","nav","gl13/block","A shared static port","notice",2],
   ["modes","nav","gl16/auto","Armed or active?","notice"],
-  ["avoid","nav","gl10/other","Time over a restriction","decide"],
-  ["radial","nav","gl14/vor","Read the radial","verify"],
+  ["avoid","nav","gl10/other","Time over a restriction","decide",3],
+  ["radial","nav","gl14/vor","Read the radial","verify",2],
   ["horizon","nav","gl15/climb","A tilted horizon","notice"],
-  ["fuel","nav","gl14/plan","Recheck the fuel","compute"]
+  ["fuel","nav","gl14/plan","Recheck the fuel","compute",2]
 ];
-export const investigations = Object.fromEntries(rows.map(([id,group,page,name,ability]) =>
-  [id,{id,group,page,name,ability}]));
+export const investigations = Object.fromEntries(rows.map(([id,group,page,name,ability,pane]) =>
+  [id,{id,group,page,name,ability,pane,lesson:pane?page+"/view/"+pane:page}]));
 export function lookup(id) {
   return Object.hasOwn(investigations,id) ? investigations[id] : null;
 }

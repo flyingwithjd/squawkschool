@@ -65,15 +65,17 @@ assert.deepEqual(S().lessons,{});
 assert.ok(Math.abs(rayHeight(90,0)-5363)<25);
 
 let figures=0, questions=0;
-for(const {id,name,page,group,ability} of Object.values(investigations)) {
+for(const {id,name,page,group,ability,pane,lesson} of Object.values(investigations)) {
   assert.ok(subjects[group]&&abilities[ability]&&name);
   const [unit,section]=page.split("/");
   const base=(await import("../data/text/"+unit+".js")).default.sections;
   const extra=LESSONS[unit].textx?(await import("../data/text/x/"+unit+".js")).default.sections:[];
   const text=mergeSections(base,extra,PAGE_ORDER[unit]).find(p=>p.id===section);
   const parts=[].concat(text.viz);
-  assert.equal(parts.at(-1).type,"experiment",page);
-  assert.equal(parts.at(-1).opts.id,id);
+  const slot = parts.findIndex(p=>p.type==="experiment"&&p.opts.id===id);
+  assert.ok(slot>=0,page);
+  assert.equal(pane,parts.length>1?slot+1:undefined,page);
+  assert.equal(lesson,page+(parts.length>1?"/view/"+(slot+1):""),id);
   assert.equal(ACTIVITIES[page].length,parts.length);
   const m=await loadModel(id);
   assert.ok(m.source.length>20);

@@ -6,14 +6,12 @@ import assert from "node:assert/strict";
 const output=process.env.SHOTS;
 if(output)mkdirSync(output,{recursive:true});
 await diagramTest(async ({p,width,open,press,fit})=>{
-  for (const {id,group,page} of Object.values(investigations)) {
+  for (const {id,group,page,lesson} of Object.values(investigations)) {
     if(process.env.ONLY&&!new RegExp(process.env.ONLY).test(group+" "+id))continue;
     const root = p.locator('[data-subject="'+id+'"]');
     console.log(width,id);
     // Hash navigation can leave the outgoing page visible during import.
-    const figure=await open(page,`.page-visual[data-lesson-page="${page}"]`);
-    const tab=figure.locator(".switch-lesson-view button").last();
-    if(await tab.count())await press(tab);
+    await open(lesson,`.page-visual[data-lesson-page="${page}"]`);
     await root.waitFor();
     await root.evaluate(e=>e.scrollIntoView({block:"center"}));
     await p.evaluate(()=>document.fonts.ready);

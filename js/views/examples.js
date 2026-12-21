@@ -6,7 +6,7 @@ import { normalizeQuery } from "../core/course-search.js?v=c7741bf882";
 import { openStudyDialog } from "./studyhelp.js?v=c7741bf882";
 import { esc } from "../core/util.js?v=c7741bf882";
 
-const bag={id:"arm",page:"gl5/terms",name:"Weight, arm and moment",group:"air"};
+const bag={id:"arm",page:"gl5/terms",lesson:"gl5/terms",name:"Weight, arm and moment",group:"air"};
 const entries=[
   ["arm","Move a bag and watch the moment change","moment|moments|moment arm|weight times arm|weight and balance|w and b|weight balance|weight distribution|balance arm|datum|arm|reference datum|weight and balance moment|moment in weight and balance|cg shift|weight shift|moving baggage|shift weight|center of gravity|cg"],
   ["moment","Burn fuel and follow the center of gravity","fuel burn|cg limits|aft cg|forward cg|cg envelope|center of gravity limits|aft center of gravity|forward center of gravity|cg calculation"],
@@ -68,7 +68,7 @@ export function showExample(host,trigger,match,existing) {
   const body=dialog.querySelector(".study-body");
   body.innerHTML=`<div class="concept-demo" aria-busy="true" data-viz="${match.id==="arm"?"arm":"experiment"}">
     <p role="status">Opening diagram…</p></div>
-    <div class="concept-foot"><a class="btn arrow" href="#/lesson/${match.page}">Open lesson</a>
+    <div class="concept-foot"><a class="btn arrow" href="#/lesson/${match.lesson}">Open lesson</a>
     ${match.id==="arm"?"":`<a class="btn pri" href="#/flight/checks/${match.id}">Try a question</a>`}</div>`;
   dialog.querySelector("h2").textContent=match.name;
   dialog.querySelector(".study-head button").focus({preventScroll:true});
