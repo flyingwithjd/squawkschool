@@ -3376,3 +3376,27 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.climb-plan .assumptions {font-size:15px;color:var(--ink2)}
 .climb-plan tbody tr:last-child .cp-standard {text-align:center;font-size:14px;line-height:1.25}
 .climb-plan tbody tr:nth-last-child(2):has(+ tr .cp-standard) {color:var(--gold)}
+
+.viz.cruise-table .stage,.reader .viz.cruise-table.paired .viz-picture>.stage {aspect-ratio:auto;height:auto;padding:8px;display:block}
+.viz.cruise-table .ct-rows {display:grid;grid-template-columns:1fr;gap:4px}
+.viz.cruise-table .ct-head,.viz.cruise-table .ct-rows .chip {
+  display:grid;grid-template-columns:1.15fr 1fr .91fr .87fr 1.35fr;gap:3px;text-align:right;align-items:center;
+  padding:6px 8px;font:500 clamp(13px,1.8cqi,17px)/1.3 var(--mono);min-height:44px
+}
+.viz.cruise-table .ct-head {min-height:34px;color:var(--ink2);font:500 clamp(12px,1.45cqi,14px)/1.3 var(--sans,sans-serif);border:1px solid transparent}
+.viz.cruise-table .ct-rows .chip:not(.on) {border-color:var(--line);background:transparent}
+.viz.cruise-table .ct-rows .chip:hover {border-color:#a4bdd0}
+.viz.cruise-table :is(.ct-rows .chip,.ct-head)>span:first-child {text-align:left}
+.viz.cruise-table .ct-rows .chip span:last-child {position:relative;color:#a8dafa}
+.viz.cruise-table .ct-rows .chip.on span:last-child {color:var(--gold)}
+.viz.cruise-table .ct-rows .chip span:last-child::after {content:"";height:2px;position:absolute;right:0;bottom:-5px;width:var(--economy);background:currentColor;opacity:.8}
+.viz.cruise-table .ct-hint {color:var(--ink2);margin:10px 6px 4px;font-size:14px;line-height:1.4}
+.viz.cruise-table .ctrl {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 14px;align-content:center}
+.viz.cruise-table .ctrl .chips {display:grid;grid-template-columns:1fr auto 1fr;gap:5px}
+.viz.cruise-table .ctrl .chip {padding:5px 7px;min-height:44px;font-size:14px;justify-content:center}
+.viz.cruise-table .slider {display:grid;grid-template-columns:1fr auto;width:100%;gap:0 5px}
+.viz.cruise-table .slider output {grid-column:2;grid-row:1}
+.viz.cruise-table .slider input {grid-column:1/-1;width:100%;min-width:0;min-height:44px}
+.viz.cruise-table h3 {font-size:clamp(18px,2.3cqi,22px);line-height:1.2;color:var(--gold);margin:0}
+.viz.cruise-table .explain p {color:var(--ink);font-size:16px;line-height:1.5;margin:8px 0 0}
+.viz.cruise-table .explain .assumptions {font-size:15px;color:var(--ink2)}

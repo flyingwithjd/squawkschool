@@ -65,6 +65,30 @@ export default {
 };
 
 export const reasoning = {
+  "cruise": {
+    question: "The blue drag curve bottoms out at a higher speed than the gold power curve. How can slowing down raise drag yet reduce power?",
+    why: "Work through one second. Thrust balances drag in steady level flight. At a slower speed you move a shorter distance that second. Until the power minimum, the shorter distance more than offsets the extra force.",
+    change: "Slow down past the lowest point on the gold curve. Can you hold altitude on still less power?",
+    answer: "The extra induced drag now outweighs the speed reduction. Power required rises again. At low altitude, trying to stretch a slow approach with back pressure can use up the remaining stall margin.",
+    find: "range and endurance,least drag,power required curve,minimum power,reversed command,back side,power curve",
+    source: "PHAK 5, 11",
+  },
+  "cruise/2": {
+    question: "At 6,000 ft in standard air, 2,200 RPM uses the least fuel per hour in this table. Will that row always give the most distance per gallon?",
+    why: "Divide groundspeed by fuel flow. With a 40 kt headwind, 2,200 RPM gives about 8.06 NM/gal. At 2,400 RPM you get 8.29. Going faster cuts the time you spend fighting the wind per mile.",
+    change: "Change the temperature to 20 °C below standard and try 2,600 RPM. Why is there a dash under NM/gal?",
+    answer: "The row shows 78% power. This handbook limits recommended lean cruise to 75%. The higher entry is there for interpolation. Using its lean fuel figure to plan a full-rich operation would be misleading.",
+    find: "cruise performance table,MCP,percent power,headwind range,ground miles per gallon,lean mixture,normal cruise,per engine,Figure 35",
+    source: "C172S POH 4, 5 · Fig 5-8",
+  },
+  "stallchart": {
+    question: "At 60° bank with flaps up, why does the chart show 68 KIAS when the wings-level figure is only 48?",
+    why: "Holding altitude in a coordinated 60° turn requires twice as much lift. You reach the critical angle of attack at a higher speed. At that load the calibrated stall speed rises from 53 to about 75 KCAS. Read the indicated value from the corresponding column.",
+    change: "Keep the bank and ease to 1 G. Does the airplane hold altitude? Is 68 KIAS still the reference for that load?",
+    answer: "Only half the weight is supported vertically, so the airplane accelerates downward. At 1 G the lower stall reference applies. The change came from unloading. Do this comparison in the diagram.",
+    find: "stall speed chart,accelerated stall,forward CG,load factor,KIAS versus KCAS,angle of bank,minimum steady flight speed",
+    source: "PHAK 5 · C172S POH 5 · Fig 5-3",
+  },
   "da": {
     question: "The runway is still at 5,000 ft, but this afternoon’s density altitude is 7,580 ft. Do you use 7,580 ft and 30 °C in the takeoff table?",
     why: "Read the two headings. This table uses pressure altitude and temperature. At 30.10 inHg, the shortcut gives about 4,820 ft pressure altitude. Use that with 30 °C. The 7,580 ft value already includes heat.",

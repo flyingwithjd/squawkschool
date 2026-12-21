@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "fg35-1": [
+    "A twin’s cruise table lists 11.5 US gal/hr per engine. For a two-hour cruise at that setting on both engines, how much fuel does the cruise segment need?",
+    "46 US gal", "23 US gal",
+    "Multiply 11.5 by two engines, then by two hours. Add other phases and reserves separately. Read the column heading before using any fuel figure.", "PHAK 11 · FAA Figure 35"
+  ],
+  "gl5x-11": [
+    "At 2,550 lb with power off, full flaps and wings level, the 172S stall table gives 40 KIAS and 48 KCAS. Which number corresponds to the airspeed indicator?",
+    "About 40 knots", "About 48 knots",
+    "Read the indicated column. The 48 kt value in that same row and bank column is calibrated. The difference can be large at high angle of attack.", "C172S POH 5 · Fig 5-3"
+  ],
   "gl5-19": [
     "An airport sits at 4,000 ft. The setting is 30.22 inHg. Estimate pressure altitude with the 1,000 ft per inch shortcut.",
     "3,700 ft", "4,300 ft",

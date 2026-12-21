@@ -163,7 +163,7 @@ export const PROMPTS = {
   "gl5/da": ["At 5,000 ft with 30.10 inHg and 30 °C, how can pressure altitude be below the field while density altitude is above it?", "Standard temperature"],
   "gl5/speeds": ["Compare the two climb speeds at higher altitudes. What happens as you approach the ceiling?", "service ceiling"],
   "gl5/cruise": ["Would you choose the same setting to stay aloft longest and to fly the farthest? Why?", "In a propeller"],
-  "gl5/stallchart": ["Compare the stall speeds with and without bank while keeping the flap setting the same. What changed?", "Flaps lower the stall speed."],
+  "gl5/stallchart": ["Why does the flaps-up 60° bank entry show a higher stall speed than wings level?", "What the bank column assumes"],
   "gl5/perf": ["Which assumptions in the table would you check before using the published distance?", "Tables assume"],
   "gl5/runway": ["How would the same uphill slope affect the takeoff roll and the landing roll?", "Upslope"],
   "gl5/tochart": ["Follow the wind correction to the edge of the sample chart. Is that distance the ground roll or the distance to clear an obstacle?", "Wind: follow"],

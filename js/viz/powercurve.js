@@ -63,7 +63,7 @@ function graph() {
   } };
 }
 
-export function mount(host) {
+export function mount(host,{draft}={}) {
   const chart = graph();
   const slider = h("input", { type:"range", min:0, max:steps, "aria-label":"Compare speeds in level flight" });
   const note = h("p", { class:"worked-ask" });
@@ -94,5 +94,6 @@ export function mount(host) {
       h("div", { class:"worked-choice", role:"group", "aria-label":"Try a speed" }, buttons)),
     h("div", { class:"worked-body" }, h("div", { "aria-live":"polite", "aria-atomic":"true" }, note, copy),
       h("p", { class:"curve-model" }, "Each curve has its own scale. This model keeps weight, air density and configuration fixed. Use your POH for actual speeds."))));
-  select(toStep(1));
+  select(draft?.speed ?? toStep(1));
+  return {destroy(){if(draft)draft.speed=slider.valueAsNumber}};
 }
