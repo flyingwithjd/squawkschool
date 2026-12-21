@@ -119,15 +119,13 @@ export default {
 <p>That’s destination fixation, then [[scud running|Scud running]], then continued VFR into instrument conditions. Break the chain while you still have room to turn in good weather. A lower flight path hides wires against the ground and brings you closer to them. <span class="src">PHAK 2, Fig 2-15</span></p>`,
       kdr: { k: "Operational pitfalls.", d: "Name the pitfall in a scenario and the way out.", r: "Scud running and continued VFR into IMC.", codes: ["PA.I.H.K4", "PA.I.D.R4"] } },
     { id: "sa", label: "Situational awareness and resources · PHAK 2", title: "Situational awareness",
-      body: `<p><strong>Situational awareness</strong> is the accurate perception and understanding of everything affecting safety before, during and after the flight. That includes understanding <em>why</em> things are happening, for example why you're being vectored. <span class="src">PHAK 2</span></p>
-<p><strong>What erodes it</strong>: fatigue, stress and work overload cause fixation. Distractions often start as minor problems (a misbehaving gauge) and become accidents when you stop flying the airplane to deal with them. <span class="src">PHAK 2</span></p>
-<p><strong>Resources</strong>: <span class="src">PHAK 2</span></p>
-<ul><li><em>Internal</em>: your knowledge and skill, checklists, the POH, and passengers, who can watch for traffic or read checklist items. Reading aloud and touching each control reinforces the action.</li>
-<li><em>External</em>: ATC and flight service. ATC can give vectors and traffic advisories and help in emergencies.</li></ul>
-<p>Brief passengers with <strong>SAFETY</strong>, and expect a <strong>sterile flight deck</strong> during departure and arrival.</p>`,
-      viz: { type: "mnemo", opts: { set: "safety" } },
-      body2: `<p class="note"><strong>Superseded:</strong> the PHAK still mentions "Flight Watch" (EFAS on 122.0 MHz). The FAA realigned EFAS into regular Flight Service in 2015 and ended the 122.0 frequency. Get in-flight weather from Flight Service on its published frequencies or 122.2 MHz. <span class="src">FAA Notice JO 7210.887 (2015)</span></p>
-<p><strong>Try the next minute.</strong> Point to the airplane’s present position, the next boundary and where the current trend will put you in one minute. If you can point only to the first, simplify the workload. A precise moving symbol can hide a poor prediction. <span class="src">PHAK 2</span></p>`,
+      body: `<p>A map symbol shows where you are. <strong>[[Situational awareness|Situational awareness]]</strong> also means knowing why that position matters and what comes next. If ATC turns you, ask yourself what the vector is for. If the wind changes, check your new groundspeed. <span class="src">PHAK 2</span></p>
+<p><strong>Predict first.</strong> Find the river crossing. With each change, estimate how long you have to prepare for the turn. Stress, fatigue and extra tasks make it easy to stare at one instrument and miss the bigger change. <span class="src">PHAK 2</span></p>`,
+      viz: [{ type: "worked", opts: { example: "gl16/sa" } }, { type: "mnemo", opts: { set: "safety" } }],
+      body2: `<p><strong>Internal resources</strong> include your skills, the airplane handbook, the checklist and the people in the cabin. A briefed passenger can read an item or look for a landmark while you fly. You still verify the action and watch for traffic. <span class="src">PHAK 2</span></p>
+<p><strong>External resources</strong> include ATC for help with position, traffic and emergencies, and Flight Service for weather updates. Use the published frequency for your area. If in doubt, try 122.2 MHz. Coverage varies. <span class="src">AIM 4-2-14</span></p>
+<p><strong>Try the [[SAFETY briefing|SAFETY briefing]]</strong> with a passenger. Demonstrate fastening and releasing the belt and installed shoulder harness. Remind them to secure both for taxi, takeoff and landing. <span class="src">14 CFR 91.107</span></p>
+<p>Agree on a [[sterile flight deck|Sterile flight deck]] during departure and arrival. “Save sightseeing questions until we’re settled. If you see another airplane, smell smoke or feel sick, tell me right away.” <span class="src">PHAK 2</span></p>`,
       kdr: { k: "Situational awareness; internal and external resources; passenger briefing.", d: "Use passengers, checklists, ATC and Flight Service as resources.", r: "Fixating on a minor problem and losing control.", codes: ["PA.I.H.R3", "PA.II.B.S4", "PA.VI.C.R5"] } },
     { id: "work", label: "Workload management · PHAK 2", title: "Workload management",
       body: `<p><strong>Workload management</strong> means planning, prioritizing and sequencing tasks so the essential ones get done. Prepare during low-workload periods for high-workload ones. <span class="src">PHAK 2</span></p>
@@ -162,6 +160,14 @@ export default {
 };
 
 export const reasoning = {
+  "sa": {
+    question: "Why can you be behind the airplane while looking at an accurate moving map?",
+    why: "The position symbol shows the present. A change in groundspeed changes how soon you’ll reach the next turn. Unless you look ahead you can be exactly on course and still be surprised.",
+    change: "A checkpoint is 3 NM ahead. The GPS shows 90 kt over the ground and the airspeed reads 110 kt. How long do you have at this rate?",
+    answer: "Two minutes. The checkpoint is on the ground, so use groundspeed. At 90 kt you cover 1½ NM per minute. Use that time to prepare and keep scanning.",
+    find: "situational awareness, sterile cockpit, SAFETY passenger briefing, time to checkpoint, external resources, internal resources, task saturation",
+    source: "PHAK 2",
+  },
   "pit": {
     question: "You can still see the road. Why might your options already be disappearing?",
     why: "Lowering cloud and rising ground squeeze the space you can use. You may see pavement long after you’ve lost safe clearance from towers and wires or the room to turn around.",

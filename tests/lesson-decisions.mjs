@@ -68,6 +68,14 @@ assert.deepEqual(runways.map(({runway,wind,across,head,personal})=>[runway,wind,
 runways.forEach(({alt,across,head})=>{
   assert.ok(alt.includes(`Left crosswind ${across} knots. Headwind ${head} knots.`));
 });
+const crossing=CASES["gl16/sa"].states;
+assert.deepEqual(crossing.map(s=>s.seconds),[80,60,30]);
+assert.deepEqual(crossing.map(s=>s.nm-s.projected),[.5,0,-1]);
+for(const {nm,gs,seconds,projected,alt} of crossing){
+  assert.equal(gs*seconds/3600,nm);
+  assert.equal(projected,gs/60);
+  assert.ok(alt.includes(projected+" nautical miles"));
+}
 // Project 90 kt along an eastbound course past the fixed (75,20) alternate.
 const trip=CASES["gl16/p5"].states;
 assert.deepEqual(trip.map(s=>s.distance),[56,21,43]);

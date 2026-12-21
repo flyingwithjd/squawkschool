@@ -30,6 +30,11 @@ function compareSpeed(name,pa,headwind,slowing,cue,ask,why) {
 }
 
 // Both directions use the same magnetic reference. Headings here are exact.
+function riverTime(name,gs,nm,cue,ask,why){
+  const seconds=nm*3600/gs, projected=gs/60;
+  return {...scene(name,`Eastbound at ${gs} knots groundspeed, ${nm} nautical mile${nm===1?"":"s"} to a river crossing. A one-minute projection extends ${projected} nautical miles along track.`,cue,ask,why),
+    gs,nm,seconds,projected};
+}
 function crosswindChoice(name,runway,wind,cue,ask,why){
   const personal=10,angle=Math.abs(runway*10-270);
   const across=Math.round(wind*Math.sin(angle*Math.PI/180));
@@ -379,6 +384,16 @@ export const CASES = {
       "The engine is off and the airplane is secured. Your flashlight catches something under the left wing. The left position light also flickered during the check.",
       "What needs attention before departure?",
       "Keep the airplane secured while you clear the ladder and resolve the intermittent light. Recheck the lights, account for chocks and tiedowns at the proper checklist steps, and sweep the whole ramp and propeller area before start.")),
+  "gl16/sa": example("One minute ahead", "riverTime", phak(2),
+    riverTime("Cruise",90,2,"Your next turn is at the river. Hold this track and groundspeed. The ring shows where you’ll be in one minute.",
+      "How much time will you have left at the ring?",
+      "At 90 kt you cover 1½ NM each minute. That leaves half a mile, about 20 seconds. Crossing time from your present position is 80 seconds. Prepare the next leg now."),
+    riverTime("Tailwind",120,2,"Same place, same airspeed. An extra 30 kt of tailwind pushes your groundspeed to 120 kt.",
+      "Will a one-minute task fit before the turn?",
+      "The ring is on the river. At 2 NM per minute the entire distance takes 60 seconds. You’d reach the turn with no time left to look up and get ready. Defer the task."),
+    riverTime("30 s later",120,1,"Thirty seconds have passed at 120 kt. Your passenger asks for help with a tablet.",
+      "What gets your attention now?",
+      "The turn is only 30 seconds away. A minute at this speed takes you a mile past it. Keep flying, scan outside and prepare for the turn. Help with the tablet after the workload drops.")),
   "gl16/pave": example("The wedding flight", "windLimit", phak(2),
     crosswindChoice("Forecast",36,9,"Your passenger has a wedding to attend. You set a 10 kt crosswind limit with your instructor. The wind is forecast right across Runway 36.",
       "What backup plan can you agree on now?",

@@ -3,6 +3,7 @@
 import {ink,gold,dim,bg,blue,red,green,group,path,box,line,dot,many,label,arrow,cloud} from "./plot.js?v=c7741bf882";
 import {flip,metal,edge,steel,shadow,overhead,aircraft,hangar,mast,pine,bearing,halo} from "./drafting.js?v=c7741bf882";
 import {airspeedAngle} from "./dial-scales.js?v=c7741bf882";
+import {ventFace,restraints,extinguisher,cabinAccess} from "./cockpit-details.js?v=c7741bf882";
 import {profile} from "./pilot-profile.js?v=c7741bf882";
 import {river,town,hills,runwayIcon} from "./map-ink.js?v=c7741bf882";
 
@@ -204,4 +205,20 @@ function pitfalls(i){
       note("Another quick hop","Checks still open");
   }
 }
-export const decisions={pave,care,team,p5,decide,pitfalls};
+// Show the same fittings that appear in the checklist. Use the larger text
+// beside the sketch in place of detail callouts at this scale.
+function safety(i){
+  switch(i){
+    case 0:return group(restraints(true,false),-13,10,0,.373)+note("Lock the seat","Buckle and release");
+    case 1:return group(ventFace(true),57,47,0,.709)+note("Airflow","Feeling queasy?");
+    case 2:return group(extinguisher(false),-29,1,0,.441)+note("Extinguisher","Where and how?");
+    case 3:return `<svg x="4" y="4" width="108" height="92" viewBox="53 5 154 132" overflow="hidden">${cabinAccess("exit",true,false)}</svg>`+
+      note("Open the door","Where to meet?");
+    case 4:return profile(26,65,.44,{headset:true})+aircraft(85,25,55,0,false).repeat(2)+
+      line(53,53,75,34,gold,1.4,"3 3")+note("Traffic in sight","Speak up now");
+    case 5:return profile(25,65,.44,{tied:true})+
+      path("M57 9H106V47H73L57 58 61 47H57Z",steel,1.45,navy)+label(82,38,"?",gold,"middle",28)+
+      note("Any questions?","Show me the exit");
+  }
+}
+export const decisions={pave,care,team,p5,decide,pitfalls,safety};

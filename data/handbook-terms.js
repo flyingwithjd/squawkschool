@@ -119,6 +119,9 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Situational awareness|SA",
+  "Sterile flight deck|sterile cockpit",
+  "SAFETY briefing|passenger briefing|SAFETY passenger briefing",
   "Get-there-itis|get there itis|destination fixation",
   "Duck-under syndrome|duck under",
   "Scud running|scud-running",
@@ -855,10 +858,6 @@ group("gl16/risk", "PHAK Ch 2", [
 
 group("gl16/att", "PHAK Ch 2", [
   ["Attitude management", "Recognize a hazardous thought, replace it with a safer one and act on it. To counter impulsivity, take time for a deliberate check when time allows."],
-]);
-
-group("gl16/sa", "PHAK Ch 2", [
-  ["Situational awareness", "Accurately noticing what is happening, understanding what it means and anticipating what comes next. Update the picture after every change in clearance, weather or position."],
 ]);
 
 group("gl9/kinds", "PHAK Glossary, AFH Ch 18", [

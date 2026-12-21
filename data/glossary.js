@@ -1,6 +1,9 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Situational awareness": { def: "Noticing the right cues, understanding what they mean together and anticipating what will happen next. A tailwind puts you closer to the next turn than the same airspeed in still air.", src: "PHAK 2", page: "gl16/sa" },
+  "Sterile flight deck": { def: "Keeping nonessential conversation and tasks out of busy phases such as departure and arrival. Brief passengers to speak up immediately about traffic and hazards.", src: "PHAK 2", page: "gl16/sa" },
+  "SAFETY briefing": { def: "Passenger briefing aid covering seats and restraints, air and comfort, fire extinguisher, exits and evacuation, traffic and talking, and your questions. Demonstrate the actual fittings in your airplane.", src: "PHAK 2", page: "gl16/sa" },
   "Peer pressure": { def: "Letting the opinion of friends or other pilots steer a safety decision. Ask what you would choose if nobody were watching.", src: "PHAK 2, Fig 2-15", page: "gl16/pit" },
   "Get-there-itis": { def: "Fixation on the destination that pushes good alternatives out of consideration. Decide in advance what would trigger a change of plan.", src: "PHAK 2, Fig 2-15", page: "gl16/pit" },
   "Duck-under syndrome": { def: "The temptation to descend below instrument approach minimums to search for the runway without meeting the conditions for descent. Terrain and obstacles may be hidden.", src: "PHAK 2, Fig 2-15", page: "gl16/pit" },

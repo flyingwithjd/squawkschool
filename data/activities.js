@@ -338,7 +338,7 @@ export const ACTIVITIES = {
   "gl16/att": ["Identify the attitude behind the pilot’s words. Say the antidote before selecting an answer."],
   "gl16/decide": ["Work through DECIDE with one change in the weather. What would tell you the decision worked?"],
   "gl16/pit": ["Pick a pitfall you can imagine falling into. Identify the first decision you’d change."],
-  "gl16/sa": ["Build a passenger briefing with SAFETY. Explain when to speak up and when to hold a question."],
+  "gl16/sa": ["Compare the two groundspeeds. Where will you be in one minute if you keep flying straight?", "Build a passenger briefing with SAFETY. Explain when to speak up and when to hold a question."],
   "gl16/work": ["Select a task, then an earlier phase. Watch the workload remaining in the pattern.", "Name the first priority during an interruption. Then test the sequence in Practice."],
   // AD1 · Fitness and Risk
   "ad1/fit": ["Use IMSAFE to assess the night of poor sleep. Which factors could make it worse?"],
@@ -593,7 +593,7 @@ export const OPENERS = {
   "gl16/p5": "Halfway to your destination, several things have changed since the briefing.",
   "gl16/decide": "The weather is changing. How will you tell whether your response is working?",
   "gl16/pit": "Think about how an ordinary flight can turn into a poor decision.",
-  "gl16/sa": "How can your passengers help you keep track of what’s happening?",
+  "gl16/sa": "You know where you are. What else do you need to know to stay ahead?",
   "gl16/work": "What can you finish before you reach the busiest part of the flight?",
   "ad1/pave": "You slept poorly. You’re low on fuel, fog is forecast and a friend is waiting for you.",
   "ad1/att": "Listen to what the pilot is telling themselves. What would you say instead?",

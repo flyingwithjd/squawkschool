@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl16-34": [
+    "You’re head-down troubleshooting. The passenger calls out traffic just ahead. Does a sterile cockpit mean they should have stayed quiet?",
+    "No. Act on the traffic alert and keep flying the airplane", "Yes. Hold even urgent reports until the gauge is sorted",
+    "A traffic warning belongs in the cockpit right now. Put the optional task aside, look for the aircraft and maintain separation. Agree on that exception before takeoff.", "PHAK 2"
+  ],
   "gl16-31": [
     "You’re still in clear air. The road climbs toward cloud ahead. Where is the best time to change plans?",
     "While there is still room to turn in good visibility", "Once the road fades and the ceiling forces a descent",

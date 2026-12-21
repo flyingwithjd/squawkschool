@@ -393,18 +393,18 @@ export const SETS = {
       "Plan when (and when not) to program avionics, so it doesn't capture your attention.",
       "Entering a long new route into the navigator might distract you on final. Which P is about managing that input?"]
   ] },
-  safety: { name: "SAFETY", what: "Passenger briefing", src: "FAA Safety Briefing, Jul/Aug 2014 · 14 CFR 91.107", items: [
+  safety: { name: "SAFETY", what: "Passenger briefing", src: "PHAK Ch 2 · 14 CFR 91.107", items: [
     ["S", "Seat belts, shoulder harness, seat position",
       "Have each passenger check the seat lock and demonstrate the buckle. Use the installed belt and shoulder harness for movement on the surface, takeoff and landing.",
       "What should you demonstrate so a passenger can secure and release a restraint and lock the seat?"],
     ["A", "Air vents and environmental controls",
-      "And what to do if anyone feels unwell.",
+      "Show how to open and aim the vent. Invite passengers to tell you early if they feel sick, cold or too warm.",
       "A passenger says they often feel queasy. Which briefing item covers fresh air and speaking up early?"],
     ["F", "Fire extinguisher",
-      "Location and operation.",
+      "Point out the extinguisher if installed. Explain how to release it from the mount and use it according to the label.",
       "Which part covers the location and use of the portable bottle for a cabin fire?"],
     ["E", "Exits, emergency evacuation, survival kit",
-      "How doors open and secure; the evacuation plan; where the kit is.",
+      "Show how to latch and open the doors, how to evacuate and where to meet clear of the propeller. Locate and explain any survival kit.",
       "A passenger needs to know how to open a door and where to meet after getting out. Which topic applies?"],
     ["T", "Traffic and talking",
       "Ask passengers to point out aircraft they see. Explain when to keep conversation to safety matters.",

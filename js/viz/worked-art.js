@@ -789,6 +789,26 @@ const charts = {
       line("M10 116H278",dim,1.3)+Array.from({length:11},(_,j)=>line(`M${start+j*22} 116v${j%2?4:7}`,soft,1)).join("")+
       label(146,142,"Cabin pressure altitude",soft,13);
   },
+  riverTime(i,{gs,nm,projected}){
+    // A fixed river crossing and 80 drawing units per NM. Advance the
+    // aircraft on the third view, keeping the same one-minute horizon.
+    const riverX=202, x=riverX-nm*80, ahead=x+projected*80;
+    return hills(39,122,.43,-24)+hills(271,43,.33,-26)+town(97,40,.63,-18)+
+      road("M8 118L66 69 97 40 150 22 200 26 247 9",1.7)+
+      road("M49 6L97 40 161 113 205 133 294 106",1.1)+
+      river("M169 0C173 22 218 21 210 42Q202 64 202 74C202 90 183 89 189 108S220 131 219 147",6)+
+      line("M3 74H297",soft,1,"3 4")+rect(4,4,108,23,bg,4,dim)+
+      label(58,20,gs+" kt GS",ink,14)+
+      line(`M${x} 74H${ahead}`,gold,2.1)+
+      times(2*projected-1,k=>line(`M${x+40*(k+1)} 70v8`,gold,1.4))+
+      overhead(x,74,60,90).repeat(2)+
+      dot(ahead,74,7,bg,gold,2)+dot(ahead,74,2.2,gold)+
+      rect(ahead-45,35,58,23,bg,4,dim)+label(ahead-16,51,"+1 min",gold,13)+
+      line(`M${ahead} 58V66`,gold,1.4)+
+      line(`M${x} 98v16m0 -5H202m0 -11v16`,soft,1.3)+
+      rect((x+202)/2-27,114,54,22,bg,3)+label((x+202)/2,130,nm+" NM",ink,14)+
+      rect(227,113,66,23,bg,4)+label(260,129,"River",cyan,14)+line("M227 125L211 119",cyan,1.4);
+  },
   closureSwap(i) {
     // In the direction of landing on 19 the pilot faces down the page.
     // The reciprocal number AND the suffix change at the other end.

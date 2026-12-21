@@ -338,7 +338,7 @@ export const PROMPTS = {
   "gl16/hf": ["Give an example of a human factor that could start an accident chain. Where could you interrupt it?", "Build a restart point"],
   "gl16/decide": ["When would you have time to work through an analytical model, and when might you rely on a practiced response?", "Automatic or"],
   "gl16/pit": ["Which early decision could remove the pressure to continue in this example?", "A pilot who"],
-  "gl16/sa": ["If you lost track of your position, which resources inside and outside the airplane could help?", "External:"],
+  "gl16/sa": ["If you lost track of your position, which resources inside and outside the airplane could help?", "External resources"],
   "gl16/work": ["Which task could you finish earlier to reduce workload during the busiest part of the approach?", "Run checklists", 0],
   "gl16/auto": ["After selecting a new mode, how would you check what the automation is actually doing?", "Always know"],
 

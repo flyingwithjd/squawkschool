@@ -47,10 +47,10 @@ export function fuelShutoff(out) {
     box(259,165,92,35,shadow,gold,6)+tag(305,189,out?"OFF":"ON",gold,20);
 }
 
-function eyeVent(state,alone) {
+export function ventFace(state) {
   const open=state===true||state==="needed", bypass=state==="except";
   const c=bypass?steel:open?blue:gold;
-  const art=path("M-65 0L-55 -39L-31 -53H31L55 -39L65 0V55H-65Z",edge,1.3,shade)+
+  return path("M-65 0L-55 -39L-31 -53H31L55 -39L65 0V55H-65Z",edge,1.3,shade)+
     dot(0,0,48,bg,edge,2)+dot(0,0,40,face,metal,1.5)+
     path("M-37 -29Q-11 -54 20 -41M39 24Q15 52 -17 42",steel,1.8)+
     dot(0,4,31,shadow,c,1.6)+dot(0,4,24,bg,steel)+
@@ -59,7 +59,9 @@ function eyeVent(state,alone) {
     (open?many(3,i=>arrow(-15+i*15,18,-24+i*24,49,blue,2,6)):
       bypass?"":line(-28,30,27,-24,gold,3.8))+
     screw(-53,39)+screw(53,39);
-  return group(art,alone?210:88,102,0,alone?1.16:1)+tag(alone?210:88,28,"Cabin vents",metal)+
+}
+function eyeVent(state,alone) {
+  return group(ventFace(state),alone?210:88,102,0,alone?1.16:1)+tag(alone?210:88,28,"Cabin vents",metal)+
     tag(alone?210:88,197,bypass?"Separate":state==="needed"?"As needed":open?"Open":"Closed",c,18);
 }
 
@@ -125,7 +127,7 @@ export function seatBack(up) {
       path("M108 16Q142 6 172 39L172 29M172 39L163 38",gold,2.5));
 }
 
-export function restraints(locked) {
+export function restraints(locked,callouts=true) {
   const web=d=>path(d,shadow,14)+path(d,gold,11)+path(d,amber,7);
   return tracks(70,190,22,locked?gold:steel)+
     path("M135 158V190H151V166M267 159V190H283V159",steel,1.5,shade)+
@@ -140,14 +142,14 @@ export function restraints(locked) {
       path("M253 130L295 139",gold,8)+dot(139,196,4,gold)+dot(281,196,4,gold):
       web("M104 21Q88 86 116 131")+web("M120 131L153 136")+line(287,131,300,131,gold,7))+
     group(box(-16,-11,32,22,shade,metal,4)+box(-9,-6,18,12,"#943e32",red,2),locked?255:284,131,locked?10:-8)+
-    (locked?path("M166 62L258 20H296M171 134L101 160H37",steel,1.2)+
+    (locked&&callouts?path("M166 62L258 20H296M171 134L101 160H37",steel,1.2)+
       dot(166,62,3,gold,bg)+dot(171,134,3,gold,bg)+tag(348,26,"Shoulder",gold,17)+tag(68,152,"Lap",gold,17):"");
 }
 
 
 // The door, baggage hatch and opening portion of the window are traced in
 // the same 1260 × 420 coordinates as the side drawing, never a generic box.
-export function cabinAccess(which,marked=true) {
+export function cabinAccess(which,marked=true,callouts=true) {
   const bag=which==="bag", glass=which==="windows"||which==="view";
   const exit=which==="exit"||which==="evac";
   const d=bag?"M573 224Q574 219 580 220L633 225Q638 226 638 231L634 273Q634 279 629 279L575 283Q569 283 569 278Z":
@@ -160,12 +162,12 @@ export function cabinAccess(which,marked=true) {
     exit?"Cabin exit":"Cabin latch";
   return aircraft(210,Y,403.2,0,false)+
     group(path(d,c,4,c+"22"),8.4,Y-67.2,0,.32)+
-    path(`M${x1} ${y1}L${x1+36} 160H310`,c,1.6)+
+    (callouts?path(`M${x1} ${y1}L${x1+36} 160H310`,c,1.6)+
     dot(x1,y1,5,bg,c,2)+dot(x1,y1,2,c)+
-    box(128,170,180,34,bg,edge,6)+tag(218,193,title,c,18);
+    box(128,170,180,34,bg,edge,6)+tag(218,193,title,c,18):"");
 }
 
-export function extinguisher() {
+export function extinguisher(callouts=true) {
   const body="#60292e";
   return path("M154 206Q185 211 239 207L258 202H144Z",bg,1,bg)+
     path("M195 66V47H217V65Q245 72 245 98V191Q245 205 233 205H175Q164 205 164 195V98Q164 73 195 66Z",red,1.7,body)+
@@ -180,8 +182,8 @@ export function extinguisher() {
     dot(198,49,15,shadow,steel,2)+dot(198,49,11,bg,metal)+
     path("M192 43Q198 38 204 43",blue,2)+line(198,50,199,42,ink,1.7)+
     line(176,33,226,33,gold,3)+dot(169,33,10,"none",gold,2.4)+
-    path("M225 33L250 73H306L313 80M180 134L155 181H102",gold,1.4)+
-    tag(339,86,"Pin",gold)+tag(67,187,"Label",gold);
+    (callouts?path("M225 33L250 73H306L313 80M180 134L155 181H102",gold,1.4)+
+    tag(339,86,"Pin",gold)+tag(67,187,"Label",gold):"");
 }
 
 
