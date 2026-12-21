@@ -288,7 +288,7 @@ export const ACTIVITIES = {
   "gl13/turn": ["Keep the bank fixed and compare Slip, Coordinated and Skid. Then switch to Taxi. Where does the ball go?"],
   "gl13/aihi": ["Bank 20° right, then pitch 10° up. Which way did the horizon move? Compare the rear and side views.","Let the speed settle. Use the float compass to reset the heading gyro."],
   "gl13/compass": ["Turn right from north, then from south. Compare the two readings. Try Read cards to see why the numbers run opposite ways."],
-  "gl13/oat": ["Step from preflight to taxi. Select each instrument and say what you’d expect it to show."],
+  "gl13/oat": ["Pick a stage and an observation. Decide whether the indication makes sense before you check the explanation."],
   // FL11 · Basic Attitude Instrument Flying
   "fl11/cp": ["Choose Nose up. Trace the change from a control instrument to the performance instruments."],
   "fl11/man": ["Pick a lead for the rollout and select See the result. Repeat in the other direction."],

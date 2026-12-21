@@ -99,9 +99,14 @@ export default {
 <p><strong>Why does the vertical card swing less?</strong> Its moving magnets induce small electrical currents in a nearby metal cup or disk. Their field opposes the motion. This eddy current damping reduces oscillation, but magnetic errors still matter. <span class="src">PHAK 8</span></p>`,
       kdr: { k: "Variation, deviation, dip and compass indications.", d: "Anticipate compass errors and apply the correction card.", r: "Rolling out on the wrong heading from the compass.", codes: ["PA.I.G.K1h", "PA.VI.A.K2"] } },
     { id: "oat", label: "OAT and the instrument check · PHAK 8", title: "OAT gauge and the instrument check",
-      body: `<p>The <strong>outside air temperature (OAT) gauge</strong> reads a sensor exposed to outside air. The traditional mechanical gauge uses a bimetallic element. Other installations use an electronic probe. You need OAT for density altitude, true airspeed, carburetor and structural icing awareness, and to see the actual lapse rate. <span class="src">PHAK 8</span></p>
-<p><strong>Instrument check, in order</strong>: <span class="src">PHAK 8</span></p>
-<ol><li><strong>Preflight</strong>: pitot cover off, pitot and static openings clear.</li><li><strong>Before taxi</strong>: check the altimeter against known elevation and question an error of 75 ft or more; VSI near zero; airspeed zero; compass full and swinging.</li><li><strong>Taxi</strong>: turn coordinator shows correct direction, ball goes the other way; heading indicator and compass change correctly; attitude indicator stays steady with no abnormal sounds; suction in range.</li><li><strong>Takeoff roll</strong>: airspeed comes alive and increases at an appropriate rate.</li></ol>${CFI}`,
+      body: `<p><strong>Why look outside first?</strong> A covered pitot tube and a clear one can give exactly the same reading on the ramp. Some problems show up only when you move.</p>
+<ol><li><strong>Preflight.</strong> Remove the cover and inspect the pitot inlet, drain and static openings. Compare the outside air temperature ([[OAT]]) with local conditions.</li>
+<li><strong>Parked.</strong> Set local pressure and compare the altimeter with the known elevation where you are. Resolve an error of <strong>75 ft or more</strong>. In still air expect the airspeed needle at rest and VSI near zero. Check the fluid compass and its correction card. Let the gyros stabilize and verify their power source.</li>
+<li><strong>Taxi.</strong> In a gentle turn the turn coordinator follows the turn and the ball moves outside. Both heading indications should change in the correct direction. The attitude indicator should stay nearly level. Investigate abnormal noise or low suction in a vacuum system.</li>
+<li><strong>Takeoff roll.</strong> Watch for a timely, normal rise in airspeed. Reject the takeoff if it fails to appear. <span class="src">PHAK 8 · IFH 5 · AIM 7-2 · AFH 6</span></li></ol>
+<h3>Why does temperature matter?</h3>
+<p>A mechanical gauge uses a coil of bonded metals. As they expand by different amounts, the coil turns the pointer. Other installations use an electronic probe. OAT helps you compute [[density altitude]] and true airspeed. Read it at two altitudes to find the actual temperature change with height. <span class="src">PHAK 8, 11</span></p>
+<p>Watch for icing risk too. Air just above freezing can surround a wing still cold enough to freeze water after descent. A carburetor can cool its own air well below outside temperature. <span class="src">AWH 20 · PHAK 7</span></p>${CFI}`,
       viz: { type: "oatcheck" },
       kdr: { k: "OAT gauge; preflight instrument checks.", d: "Run the instrument check from preflight to takeoff.", r: "Discovering a dead airspeed indicator after liftoff.", codes: ["PA.I.G.K1h", "PA.II.A.K3"] } },
     { id: "scn", label: "Flight decisions", title: "Which indication can you trust?",
@@ -112,6 +117,14 @@ export default {
 };
 
 export const reasoning = {
+  "oat": {
+    question: "The airspeed indicator reads zero on a quiet ramp. Can you rule out a blocked pitot tube?",
+    why: "At rest in still air, even a clear inlet produces no ram pressure. Both an open tube and a tube covered before flight could leave the needle at its stop.",
+    change: "The airplane accelerates, yet airspeed stays at its stop well past the expected first indication. What should happen next?",
+    answer: "Reject the takeoff promptly using the aircraft procedure. Once stopped safely, resolve the fault. A visual preflight check and a dynamic check on the roll catch different problems.",
+    find: "airspeed alive,instrument check,pitot cover,zero airspeed,taxi turn,temperature probe,OAT gauge,cold soaked wing",
+    source: "PHAK 8 · IFH 5 · AFH 6",
+  },
   "aihi/2": {
     question: "The magnetic compass and heading gyro disagree as the airplane accelerates. Which one should you adjust right away?",
     why: "Neither. A temporary compass error during acceleration can disappear at steady speed. Resetting a free heading gyro to a swinging compass can leave a lasting error.",

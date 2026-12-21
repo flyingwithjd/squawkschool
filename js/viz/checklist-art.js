@@ -1,5 +1,6 @@
 // Lightweight line drawings. All motion follows input, with no render loop.
 // Text equivalents of instrument readings and discrepancies are in the card.
+import {pitot, fitting} from "./pressure-openings.js?v=c7741bf882";
 import {fuelSelector,fuelShutoff,ventilation,windshield,restraints,seatBack,toeBrakes,cabinAccess,extinguisher} from "./cockpit-details.js?v=c7741bf882";
 import { sampleCup as cup } from "./sample-cup.js?v=c7741bf882";
 import { esc } from "../core/util.js?v=c7741bf882";
@@ -55,19 +56,6 @@ function survey(sampled,fault){
     path("M57 103q-6 10 0 10q6 0 0-10Z",warn,1.6,warn)+circle(57,116,23,warn,"none",1.4);
   return ramp+`<image href="${rampPath}" width="280" height="160"/>`+
     (fault?wet:!sampled?checkWings:path("M46 126H164",gold,1.8)+path("M46 122V130M164 122V130",gold,1.8));
-}
-function pitot(covered,blocked,heat){
-  const tint=heat?gold:metal;
-  return path("M37 13L236 8Q251 14 253 26L202 39H75Z",faint,1.4,"#1a2a3a")+
-    path("M64 16L226 12M92 27L211 21M169 33L193 28M60 14L69 33M110 11L117 37M215 12L218 35",dim)+
-    path("M180 41v41q0 23-24 24H54L46 100V86L54 81H142Q153 81 153 68V41Z",tint,1.8,heat?"#523615":dark)+
-    path("M54 81v25m8-25v25M154 48h25m-25 8h25M46 91h89q33 0 33-29V42",faint)+
-    box(144,33,45,11,metal,dark,3)+circle(150,38,1.5,faint)+circle(183,38,1.5,faint)+
-    path("M46 88v11",gold,4)+circle(121,105,3.3,gold,blocked?warn:dark,1.4)+
-    (covered?path("M33 77H128L138 82V106L129 111H33Q25 94 33 77Z",gold,1.7,"#493716")+path("M52 112v11l22 28 18-11-26-28",gold,1.5,"#45301b")+
-       txt(83,99,"COVER",gold,13)+path("M31 62H80M32 62l7-6m-7 6 7 6",gold,2)
-     :path("M44 97L23 119V129M122 112L158 132H184",gold)+txt(45,145,"INLET",gold)+txt(210,136,"DRAIN",blocked?warn:gold))+
-    (heat?path("M82 72q-8-8 0-16t0-11m18 27q-8-8 0-16t0-11m18 27q-8-8 0-16t0-11",gold,2):"");
 }
 // This is a row of sample cups. It deliberately makes no claim about the
 // exact location or spacing of the drains on a particular airframe.
@@ -473,10 +461,7 @@ function detail(line,view){
     case "nose": case "prop":return front(part==="prop",fault);
     case "filter":return box(55,29,170,103,metal,dark,14)+box(65,39,150,83,gold,dark,9)+
       repeat(15,i=>path(`M${77+i*9} 46v68`,faint,2))+path("M65 80H215",metal);
-    case "port": case "cap":return path("M23 20L258 32M23 128L258 140M59 10V145M225 12V149",dim)+
-      circle(140,80,51,metal)+repeat(8,i=>circle(140+43*Math.cos(i*Math.PI/4),80+43*Math.sin(i*Math.PI/4),2,faint))+
-      (part==="port"?circle(140,80,12,gold)+circle(140,80,4,metal,"#050d16")+(fault?box(70,64,140,32,warn,"#cc9f726b"):""):
-       circle(140,80,34,gold)+group(`rotate(${checked?0:35} 140 80)`,box(111,73,58,14,gold,dark)));
+    case "port": case "cap":return fitting(part,fault,checked);
     case "vent":return path("M18 39H263M25 31H247M207 40L109 145H92L186 40Z",faint)+
       poly("M99 40V85L78 95V109L111 94V40Z")+path("M78 95L83 96V108",metal);
     case "stall":return path("M22 55Q53 24 259 42V107Q55 121 22 94Z",metal,1.7,dark)+path("M22 64H260M22 87H260M81 36V110M212 40V108",faint)+

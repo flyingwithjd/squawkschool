@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl13-40": [
+    "At unchanged pressure altitude and calibrated airspeed you enter warmer air. What happens to true airspeed at trainer speeds?",
+    "It rises because the air is less dense", "It falls because the air is less dense",
+    "The same indicated pressure difference takes more speed through thinner air. With temperature and pressure altitude you can correct for that density change.", "PHAK 8, 11"
+  ],
   "gl13-35": [
     "Start an ordinary right turn from south in the Northern Hemisphere. Which indication fits magnetic dip?",
     "The compass shows more turn than the heading gyro", "The compass shows less turn than the heading gyro",

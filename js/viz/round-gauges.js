@@ -89,7 +89,7 @@ function vsi(fpm) { const el = base(`Vertical speed indicator reading ${fpm} fee
   });
   for (const f of [500, 1000, 1500, 2000]) for (const sgn of [1, -1]) { const [x, y] = P(vsA(f * sgn), 64); txt(el, x, y, f / 100, { size: 14 }); }
   { const [x, y] = P(vsA(0), 64); txt(el, x, y, "0", { size: 14 }); }
-  txt(el, -30, -32, "UP", { size: 11.5, mono: true, w: 500 }); txt(el, -30, 32, "DOWN", { size: 11.5, mono: true, w: 500 });
+  txt(el, -26, -28, "UP", { size: 11.5, mono: true, w: 500 }); txt(el, -26, 28, "DOWN", { size: 11.5, mono: true, w: 500 });
   txt(el, 30, 17, "100 FT", { size: 11.5, mono: true, w: 500 }); txt(el, 30, 34, "PER MIN", { size: 11.5, mono: true, w: 500 });
   needle(el, vsA(fpm), 82); return finish(el); }
 
