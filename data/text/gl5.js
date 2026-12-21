@@ -66,6 +66,14 @@ export default {
 };
 
 export const reasoning = {
+  "tochart": {
+    question: "Why can two pilots trace the same chart correctly up to the wind panel and still disagree by hundreds of feet?",
+    why: "Check the last axis. On the practice chart the result already includes the climb to 50 ft. On FAA Figure 40 there is a separate obstacle panel. Its zero-height edge gives the ground roll.",
+    change: "You get 1,375 ft of roll and 2,300 ft total. There is a 50 ft tree line 2,000 ft from brake release. Can you count on the 625 ft past liftoff to climb clear?",
+    answer: "No. You need 925 ft beyond liftoff in this example. The 625 ft remaining leaves you 300 ft short of the distance needed, before any safety margin.",
+    find: "nomograph,takeoff graph,reference line,guide line,obstacle panel,ground roll,total distance over 50 ft,Figure 40",
+    source: "PHAK 11 · FAA-CT-8080-2H Fig 40",
+  },
   "runway": {
     question: "A runway rises 60 ft in 2,000 ft. Does that let you shorten the landing figure by 3%?",
     why: "The gradient describes the land. It tells you which way gravity acts along the runway. It cannot tell you how much braking, tire grip or aerodynamic drag the airplane will have.",

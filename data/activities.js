@@ -178,7 +178,7 @@ export const ACTIVITIES = {
   "gl5/stallchart": ["Select 60° and Hold altitude, then Ease to 1 G. Watch the upward part of lift. Which value changes even with the bank fixed?"],
   "gl5/perf": ["Choose Landing and set 1,900 ft available. Hold the full-flap case. Try Flaps up and compare the totals."],
   "gl5/runway": ["Compare Roll and Total, then try the same strip in both directions. Which way would gravity help you slow down?"],
-  "gl5/tochart": ["Follow the line across the chart. Change one input and trace the result to the distance scale."],
+  "gl5/tochart": ["Open the Wind panel. Replace 10 kt of headwind with 4 kt of tailwind, then choose All. Which part of the line moved?"],
   // GL6 · Check the departure plan
   "gl6/what": ["Compare No bag, 15 lb and 30 lb. Decide what you still need to check at the limit."],
   "gl6/how": ["Switch to Tailwind. Compare the distance to clear the trees with the available runway."],

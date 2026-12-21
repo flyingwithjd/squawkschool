@@ -166,7 +166,7 @@ export const PROMPTS = {
   "gl5/stallchart": ["Why does the flaps-up 60° bank entry show a higher stall speed than wings level?", "What the bank column assumes"],
   "gl5/perf": ["Which assumptions in the table would you check before using the published distance?", "Tables assume"],
   "gl5/runway": ["How would the same uphill slope affect the takeoff roll and the landing roll?", "Upslope"],
-  "gl5/tochart": ["Follow the wind correction to the edge of the sample chart. Is that distance the ground roll or the distance to clear an obstacle?", "Wind: follow"],
+  "gl5/tochart": ["Follow the wind correction to the edge of the sample chart. Is that distance the ground roll or the distance to clear an obstacle?", "Wind. Follow"],
 
   "gl6/what": ["Which numbers have to be checked again before you accept the extra bag?", "Even if the bag"],
   "gl6/how": ["After the wind shifts, which part of your runway margin changes?", "wind shifts"],

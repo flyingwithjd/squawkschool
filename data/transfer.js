@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "fg40-2": [
+    "At 2,800 lb, the two speed columns in knots show 64 at liftoff and 70 at 50 ft. Which one applies as the wheels leave the runway?",
+    "64 kt", "70 kt",
+    "Both speeds refer to the same weight. Match the column to the event. The higher speed here applies after the airplane has climbed to 50 ft.", "PHAK 11"
+  ],
+  "gl5p-10": [
+    "A chart lists a 1,000 ft roll and 1,900 ft total, with a dry-grass allowance of 15% of roll. How much of 2,200 ft remains before any safety margin?",
+    "150 ft", "15 ft",
+    "Add 150 ft to 1,900 ft. That leaves 150 ft before any additional allowance. Multiplying the entire 1,900 ft by 1.15 would use the wrong base.", "PHAK 11"
+  ],
   "fg37-1": [
     "The 2,800 lb row at 50 ft gives 68 knots or 78 mph. Which figure belongs on a knot-based airspeed indicator?",
     "68 kt", "78 kt",

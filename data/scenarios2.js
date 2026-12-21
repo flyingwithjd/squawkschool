@@ -92,16 +92,16 @@ export const SCEN2 = {
   ],
   gl5: [
     { id: "over", t: "Three adults and full tanks", reading: "gl5/calc", acs: ["PA.I.F.R2", "PA.I.F.R3"], src: "14 CFR 91.9 · PHAK 10 · Aircraft POH",
-      set: "Your takeoff calculation puts the airplane 120 pounds over the limit with three people, bags and full tanks. You have 6,000 feet of runway.",
+      set: "Three adults, bags and full tanks put your trainer 120 lb over its takeoff limit. Full tanks give 53 usable gallons. You need 35 gallons including reserves. Use 6 lb per gallon.",
       steps: [
-        { q: "What change could make the departure acceptable?", o: [
-          ["Reduce the load and recheck the plan.", "best", "Remove people, bags or fuel as appropriate. If reducing fuel, verify you still have enough for the flight, contingencies and reserve."],
-          ["Wait until the air cools after sunset.", "poor", "Lower temperature can help performance. It doesn’t raise this airplane’s approved maximum weight."],
-          ["Use a longer runway with a headwind.", "poor", "More pavement and a headwind affect runway performance. Neither authorizes excess weight."]] },
-        { q: "After removing bags you’re below the weight limit. What calculation is still essential?", o: [
-          ["Recheck CG through fuel burn and landing.", "best", "Changing the load changes the moment. Plot takeoff and landing conditions and check the change between them."],
-          ["Recheck the takeoff weight by itself.", "poor", "A legal total can still put the center of gravity outside the envelope."],
-          ["Check the empty CG on the data sheet.", "poor", "The empty CG omits the people, baggage and fuel actually aboard."]] }],
+        { q: "A friend suggests removing 20 gallons. What would that solve?", o: [
+          ["Only the weight. You’d be 2 gallons short.", "best", "Twenty gallons weigh 120 lb. You would be at the weight limit with only 33 usable gallons. Change the payload or the trip and redo the fuel plan."],
+          ["Both problems. You’d have 35 gallons left.", "poor", "Subtract the full 20 from 53 usable gallons. That leaves 33, below the stated requirement."],
+          ["Neither. You’d still be 20 lb overweight.", "poor", "Twenty gallons at 6 lb per gallon remove exactly 120 lb. The remaining fuel is the problem."]] },
+        { q: "Instead, one passenger stays behind. With full tanks you’re below the weight limit. Which balance check is essential?", o: [
+          ["Recheck CG through fuel burn and landing.", "best", "A seat just went from occupied to empty. Recalculate the moment, check each limit through fuel burn and update performance for the new loading."],
+          ["Check takeoff weight by itself.", "poor", "A legal total can still put the center of gravity outside the envelope."],
+          ["Use the empty CG on the data sheet.", "poor", "The empty CG omits the people, baggage and fuel actually aboard."]] }],
       deb: "Run the numbers again after changing a load. Both weight and center of gravity must stay within limits for the flight." },
     { id: "da", t: "Hot afternoon, high field", reading: "gl5/da", acs: ["PA.I.F.R1", "PA.I.F.R3"], src: "PHAK 11 · AFH 6 · Aircraft POH",
       set: "The field elevation is 5,000 feet and it’s 30 °C. You’re near maximum weight with a 4,000-foot runway and rising terrain beyond it.",
@@ -116,16 +116,16 @@ export const SCEN2 = {
           ["Climb steeply at a slower airspeed.", "poor", "Pulling below the appropriate climb speed can worsen the climb angle and reduce stall margin."]] }],
       deb: "Check the takeoff, the climb and the route beyond the runway separately. Good acceleration doesn’t guarantee enough climb." },
     { id: "grass", t: "A short grass strip", reading: "gl5/runway", acs: ["PA.I.F.R1", "PA.IV.C.R1"], src: "AFH 6 · PHAK 11 · Aircraft POH",
-      set: "You’re considering a 2,200-foot strip. The grass is dry and short. The POH gives data for level pavement plus a note about dry grass.",
+      set: "A 2,200 ft strip has short, dry grass. You need to clear a 50 ft obstacle. Your handbook gives 1,195 ft of roll and 2,035 ft total on level pavement. Its dry-grass note adds 15% of ground roll to both distances.",
       steps: [
-        { q: "Which number should you start with?", o: [
-          ["The chart with its stated grass correction.", "best", "Read the note closely. Some corrections apply to the ground roll, so applying them to a different distance changes the result."],
-          ["The paved number with ten percent added.", "poor", "A generic percentage can understate the effect of grass. Use the data for your airplane and conditions."],
-          ["The soft-field distance for any grass strip.", "poor", "Technique and performance data are separate issues. Grass length and moisture can greatly affect rolling resistance."]] },
-        { q: "At the strip you find a slope and trees at the downhill end. The wind is calm. What changes?", o: [
-          ["Assess slope and obstacles in both directions.", "best", "One direction can help acceleration but add an obstacle. Verify both with suitable data or choose another field."],
-          ["Use the downhill end for the shorter roll.", "poor", "A faster roll doesn’t answer whether you can clear the trees."],
-          ["Use the uphill end to avoid the trees.", "poor", "Avoiding one obstacle doesn’t establish that you have enough runway going uphill."]] }],
+        { q: "Before adding a margin, what does the level-runway calculation tell you?", o: [
+          ["About 2,215 ft required. It falls short.", "best", "15% of 1,195 ft is 179.25 ft. Add that to 2,035 ft and round up. Even the book figure exceeds the available length."],
+          ["About 1,375 ft required. It fits.", "poor", "That calculation covers the roll only. You still need to climb over the obstacle."],
+          ["About 2,341 ft required. It falls short.", "poor", "You reached a conservative decision, but 15% belongs on the 1,195 ft roll. Use that correction for both distances."]] },
+        { q: "You rule it out. A longer strip nearby slopes down toward trees with calm wind. What would you need before choosing a direction?", o: [
+          ["Assess slope and obstacles in both directions.", "best", "Gravity helps acceleration downhill, but the trees still need clearance. Check uphill distance too. Get suitable data or choose another field."],
+          ["Use the downhill direction for the shorter roll.", "poor", "A shorter roll doesn’t answer whether you can clear the trees."],
+          ["Use the uphill direction to avoid the trees.", "poor", "Avoiding one obstacle doesn’t establish that you have enough runway going uphill."]] }],
       deb: "Match the surface, slope and obstacles to reliable performance data. Change the plan if you can’t establish a margin." },
   ],
   gl7: [

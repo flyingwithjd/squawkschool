@@ -1,59 +1,129 @@
-// FAA-style graphical takeoff chart, redrawn in ink with made-up numbers (PHAK 11 explains reading these charts):
-// temperature and pressure altitude → reference line → weight guide lines → reference line → wind guide lines → distance.
-// A sample chart for practice only; it isn't from any airplane's POH. Static scene: redraws only on input or resize.
-import { slider, row } from "./base.js?v=c7741bf882";
-import { pxScene, T, L, C, P, ACC, INK, GRAY, DIM } from "./kit.js?v=c7741bf882";
-const REFW = 2550, D0 = 0, D1 = 5500;
-const da = (pa, oat) => pa + 118.8 * (oat - (15 - (2 * pa) / 1000));
-const fA = (pa, oat) => 1050 * Math.exp(da(pa, oat) / 9500);                 // over a 50 ft obstacle, at the reference weight, calm
-const fW = (d, w) => d * Math.pow(w / REFW, 2.3);
-const fV = (d, v) => (v >= 0 ? d * (1 - (0.1 * v) / 9) : d * (1 + (0.1 * -v) / 2));   // headwind −10% per 9 kt, tailwind +10% per 2 kt
-const halo = (e) => { e.setAttribute("stroke", "#0a0a0a"); e.setAttribute("stroke-width", 4); e.setAttribute("paint-order", "stroke"); return e; };
-export function mount(host) {
-  let oat = 25, pa = 4000, w = 2400, v = 10;
-  const S = pxScene(host, { cls: "toc", corners: { tl: "Takeoff distance · sample chart", tr: "PHAK 11" } }, draw);
-  slider(row(S.F.ctrl), { label: "Temperature", min: -20, max: 40, step: 5, value: oat, fmt: (x) => `${x} °C`, oninput: (x) => { oat = x; S.redraw(); } });
-  slider(row(S.F.ctrl), { label: "Pressure alt", min: 0, max: 8000, step: 1000, value: pa, fmt: (x) => `${x.toLocaleString()} ft`, oninput: (x) => { pa = x; S.redraw(); } });
-  slider(row(S.F.ctrl), { label: "Weight", min: 1900, max: 2550, step: 50, value: w, fmt: (x) => `${x.toLocaleString()} lb`, oninput: (x) => { w = x; S.redraw(); } });
-  slider(row(S.F.ctrl), { label: "Wind", min: -6, max: 20, step: 2, value: v, fmt: (x) => (x > 0 ? `${x} kt head` : x < 0 ? `${-x} kt tail` : "calm"), oninput: (x) => { v = x; S.redraw(); } });
-  function draw(g, W, H, top) {
-    const ph = W < 520, xL = ph ? 34 : 54, xR = W - (ph ? 38 : 64), y0 = H - (ph ? 34 : 38), y1 = top + 16, gap = ph ? 6 : 14;
-    const pw = (xR - xL - 2 * gap), wA = pw * 0.42, wB = pw * 0.3, wC = pw * 0.28;
-    const aX0 = xL, aX1 = aX0 + wA, bX0 = aX1 + gap, bX1 = bX0 + wB, cX0 = bX1 + gap, cX1 = cX0 + wC;
-    const Y = (d) => y0 - ((Math.min(D1, Math.max(D0, d)) - D0) / (D1 - D0)) * (y0 - y1);
-    const XA = (t) => aX0 + ((t + 20) / 60) * wA, XB = (ww) => bX0 + ((REFW - ww) / 650) * wB, XC = (vv) => cX0 + ((vv + 6) / 26) * wC;
-    const frame = (x0, x1) => P(g, `M${x0},${y1} V${y0} H${x1} V${y1}`, { stroke: "rgba(242,241,236,.35)", w: 1 });
-    frame(aX0, aX1); frame(bX0, bX1); frame(cX0, cX1);
-    for (let d = 1000; d <= D1; d += 1000) { L(g, aX0, Y(d), cX1, Y(d), { stroke: "rgba(242,241,236,.07)", w: 1 }); T(g, cX1 + 5, Y(d) + 4, ph ? String(d / 1000) + "k" : d.toLocaleString(), { size: 11, fill: GRAY }); }
-    T(g, cX1 + 5, y1 - 4, ph ? "FT" : "FEET", { size: 11, fill: GRAY });
-    // panel A: one curve per pressure altitude
-    for (let p = 0; p <= 8000; p += 2000) { const pts = []; for (let t = -20; t <= 40; t += 2.5) pts.push([XA(t), Y(fA(p, t))]);
-      P(g, "M" + pts.map((q) => q.join(",")).join(" L"), { stroke: p === pa ? ACC : "rgba(242,241,236,.55)", w: p === pa ? 2 : 1.2 });
-      const end = pts[pts.length - 1]; if (!ph || p % 4000 === 0) halo(T(g, end[0] - 3, end[1] - 5, p === 0 ? "SL" : (ph ? p / 1000 + "k" : p.toLocaleString()), { size: 11, fill: p === pa ? ACC : GRAY, anchor: "end" })); }
-    if (pa % 2000) { const pts = []; for (let t = -20; t <= 40; t += 2.5) pts.push([XA(t), Y(fA(pa, t))]); P(g, "M" + pts.map((q) => q.join(",")).join(" L"), { stroke: ACC, w: 2, dash: "5 4" }); }
-    for (const t of ph ? [-20, 40] : [-20, 0, 20, 40]) T(g, XA(t), y0 + 14, String(t), { size: 11, fill: GRAY, anchor: t === -20 ? "start" : t === 40 ? "end" : "middle" });
-    T(g, aX0, y0 + 28, "OAT °C", { size: 11, fill: GRAY });
-    // panel B: weight guide lines from the reference line (max weight, left edge)
-    for (let d = 1000; d <= 5000; d += 1000) { const pts = []; for (let ww = REFW; ww >= 1900; ww -= 50) pts.push([XB(ww), Y(fW(d, ww))]); P(g, "M" + pts.map((q) => q.join(",")).join(" L"), { stroke: "rgba(242,241,236,.3)", w: 1 }); }
-    for (const ww of ph ? [2550, 1900] : [2550, 2200, 1900]) T(g, XB(ww), y0 + 14, ph ? (ww / 1000).toFixed(1) + "k" : ww.toLocaleString(), { size: 11, fill: GRAY, anchor: ww === 2550 ? "start" : ww === 1900 ? "end" : "middle" });
-    T(g, bX0, y0 + 28, "WEIGHT lb", { size: 11, fill: GRAY });
-    // panel C: wind guide lines from the reference line (calm)
-    for (let d = 500; d <= 3500; d += 1000) { const pts = []; for (let vv = -6; vv <= 20; vv += 1) pts.push([XC(vv), Y(fV(d, vv))]); P(g, "M" + pts.map((q) => q.join(",")).join(" L"), { stroke: "rgba(242,241,236,.3)", w: 1 }); }
-    L(g, XC(0), y1, XC(0), y0, { stroke: "rgba(242,241,236,.55)", w: 1.2, dash: "4 3" });
-    for (const vv of [-6, 0, 20]) T(g, XC(vv), y0 + 14, String(Math.abs(vv)), { size: 11, fill: GRAY, anchor: vv < 0 ? "start" : vv > 0 ? "end" : "middle" });
-    T(g, cX0, y0 + 28, ph ? "TAIL·HEAD" : "TAIL · HEAD kt", { size: 11, fill: GRAY });
-    // the reading
-    const d1 = fA(pa, oat), d2 = fW(d1, w), d3 = fV(d2, v), blue = { stroke: ACC, w: 2 };
-    L(g, XA(oat), y0, XA(oat), Y(d1), { ...blue, w: 1.4, dash: "3 3" }); C(g, XA(oat), Y(d1), 4, { fill: ACC });
-    L(g, XA(oat), Y(d1), bX0, Y(d1), blue);
-    { const pts = []; for (let ww = REFW; ww >= w; ww -= 10) pts.push([XB(ww), Y(fW(d1, ww))]); pts.push([XB(w), Y(d2)]); P(g, "M" + pts.map((q) => q.join(",")).join(" L"), blue); }
-    L(g, XB(w), Y(d2), XC(0), Y(d2), blue);
-    { const pts = []; const st = v >= 0 ? 1 : -1; for (let vv = 0; st > 0 ? vv <= v : vv >= v; vv += st * 0.5) pts.push([XC(vv), Y(fV(d2, vv))]); P(g, "M" + pts.map((q) => q.join(",")).join(" L"), blue); }
-    L(g, XC(v), Y(d3), cX1, Y(d3), { ...blue, arrow: true }); C(g, cX1, Y(d3), 4, { fill: ACC });
-    g.querySelectorAll("text[paint-order]").forEach((e) => g.appendChild(e));   // altitude labels stay readable above the blue line
-    const r50 = Math.round(d3 / 10) * 10;
-    S.F.caption(`${pa.toLocaleString()} ft · ${oat} °C · ${w.toLocaleString()} lb · ${v > 0 ? v + " kt headwind" : v < 0 ? -v + " kt tailwind" : "calm"}`, `${r50.toLocaleString()} ft to clear 50 ft`);
-    S.F.explain(`Start at the temperature, go up to your pressure altitude, then across to the first reference line. Follow the weight guide lines to your weight, across to the next reference line, along the guide lines to your wind, and across to read the distance. This sample chart is made up for practice; use the chart in your airplane's POH, and add a safety margin because it assumes a new airplane and a skilled pilot. <span class="src">PHAK 11</span>`);
+// Practice nomograph. The relationships are illustrative, never approved
+// performance data. Each close-up uses the same scale and trace as the overview.
+import { frame,slider,chips,svg } from "./base.js?v=c7741bf882";
+import { h } from "../core/util.js?v=c7741bf882";
+import { gold,blue,ink,dim,bg,path,poly,line,dot,box,label,many,num } from "./plot.js?v=c7741bf882";
+
+const START={oat:25,pa:4000,w:2400,v:10};
+const byAir=(pa,oat)=>1050*Math.exp((pa+118.8*(oat-15+.002*pa))/9500);
+const byWeight=(d,w)=>d*(w/2550)**2.3;
+const byWind=(d,v)=>d*(1-.1*v/(v>=0?9:2));
+const feet=d=>num(Math.round(d/10)*10)+" ft";
+const wind=v=>v ? Math.abs(v)+" kt "+(v<0?"tail":"head") : "Calm";
+const altitude=pa=>pa?num(pa)+" ft":"Sea level";
+export function traceTakeoff({oat,pa,w,v}){
+  const air=byAir(pa,oat), weight=byWeight(air,w);
+  return {air,weight,total:byWind(weight,v)};
+}
+
+const floor=194,ceiling=29;
+const y=d=>floor-d*(floor-ceiling)/5500;
+const guide="#4b6883",grid="#253952";
+const mark=(x,d,c)=>dot(x,y(d),4.2,bg,c,2.1);
+const curve=(a,b,x,F,n=24,c=guide,w=1.2)=>
+  path(poly(Array.from({length:n+1},(_,i)=>{
+    const t=a+(b-a)*i/n;
+    return [x(t),y(Math.min(5500,F(t)))];
+  })),c,w);
+const vertical=(x,d)=>line(x,y(d),x,floor,gold,1.5,"3 3");
+const carry=(a,b,d)=>line(a,y(d),b,y(d),gold,2.6);
+const ref=x=>line(x,ceiling,x,floor,blue,1.6,"4 3");
+const text=(x,y,t,c=dim,anchor="middle")=>label(x,y,t,c,anchor,13.5);
+
+function draw({pa,oat,w,v},p,view){
+  const all=view==="all";
+  const L=15,R=301;
+  const spans=all?[[L,115],[129,207],[221,R]]:[[L,R],[L,R],[L,R]];
+  const scale=(j,u)=>spans[j][0]+u*(spans[j][1]-spans[j][0]);
+  const A=t=>scale(0,(t+20)/60),W=b=>scale(1,(2550-b)/650),V=n=>scale(2,(n+6)/26);
+  const props=[
+    ["air",all?"Air · °C":"Temperature · °C",all?[-20,0,40]:[-20,-10,0,10,20,30,40],A],
+    ["weight",all?"Wt · lb":"Weight · lb",all?[2550,1900]:[2550,2400,2300,2200,2100,2000,1900],W],
+    ["wind",all?"Wind · kt":"Tailwind ←  Calm  → Headwind · kt",all?[-6,0,20]:[-6,-4,-2,0,2,4,6,8,10,12,14,16,18,20],V],
+  ];
+  let base="",trace="",marks="";
+  for(const [index,[key,name,ticks,x]] of props.entries()){
+    if(!all&&view!==key) continue;
+    const [left,right]=spans[index];
+    base+=box(left,ceiling,right-left,floor-ceiling,"#0b1828",guide,0)+
+      text((left+right)/2,18,name,ink);
+    const count=[12,13,13][index];
+    base+=many(count-1,k=>line(scale(index,(k+1)/count),ceiling,scale(index,(k+1)/count),floor,grid,.65));
+    base+=ticks.map((t,i)=>{
+      const anchor=(all||key==="weight")&&i===0?"start":all&&i===ticks.length-1?"end":"middle";
+      return text(x(t),213,key==="wind"?Math.abs(t):t,dim,anchor);
+    }).join("");
   }
-  return { destroy() { S.F.destroy(); } };
+  base+=text(337,18,"FT")+many(11,k=>{
+    const d=k*500;
+    return line(L,y(d),R,y(d),d%1000?grid:guide,d%1000 ? .6 : .85)+
+      (d%1000?"":text(352,y(d)+4,d?num(d):"0",dim,"end"));
+  });
+  if(all||view==="air"){
+    base+=many(9,k=>curve(-20,40,A,t=>byAir(k*1000,t),24,k%2?"#354b62":guide));
+    trace+=curve(-20,40,A,t=>byAir(pa,t),24,blue,2.2)+vertical(A(oat),p.air)+carry(A(oat),all?W(2550):R,p.air);
+    marks+=mark(A(oat),p.air,gold);
+  }
+  if(all||view==="weight"){
+    base+=many(10,k=>curve(2550,1900,W,b=>byWeight(500*(k+1),b),13,k%2?guide:"#354b62"))+ref(W(2550));
+    trace+=curve(2550,w,W,b=>byWeight(p.air,b),13,gold,2.6)+vertical(W(w),p.weight)+
+      carry(W(w),all?V(0):R,p.weight);
+    marks+=mark(W(2550),p.air,blue)+mark(W(w),p.weight,gold);
+  }
+  if(all||view==="wind"){
+    base+=many(10,k=>{
+      const d=(k+1)*500,c=k%2?guide:"#354b62";
+      return curve(Math.max(-6,20*(1-5500/d)),0,V,n=>byWind(d,n),1,c)+curve(0,20,V,n=>byWind(d,n),1,c);
+    })+ref(V(0));
+    trace+=curve(0,v,V,n=>byWind(p.weight,n),1,gold,2.6)+vertical(V(v),p.total)+carry(V(v),R,p.total);
+    marks+=mark(V(0),p.weight,blue)+mark(V(v),p.total,gold);
+  }
+  const end=view==="air"?p.air:view==="weight"?p.weight:p.total;
+  return base+trace+marks+dot(R,y(end),3.7,gold);
+}
+
+export function mount(host){
+  const st={...START};
+  const F=frame(host,{cls:"takeoff-graph",heading:true,corners:{tl:"Sample · over 50 ft",tr:"Total"}});
+  const art=svg(F.stage,"0 0 360 224");
+  F.stage.style.aspectRatio="360/224";
+  const keys=h("div",{class:"viz-key trace-tabs"});
+  F.stage.after(keys);
+  const tabs=chips(keys,[["all","All"],["air","Air"],["weight","Weight"],["wind","Wind"]],"all",update,{label:"Enlarge a chart panel"});
+  const prompt=h("p",{class:"trace-tip"});
+  keys.append(prompt);
+  const controls=[];
+  function add(k,label,min,max,step,fmt){
+    const bar=slider(F.ctrl,{label,min,max,step,value:st[k],fmt,oninput:n=>{st[k]=n;update();}});
+    controls.push([k,bar]);
+  }
+  add("oat","Temperature",-20,40,5,n=>n+" °C");
+  add("pa","Pressure altitude",0,8000,1000,altitude);
+  add("w","Weight",1900,2550,50,b=>num(b)+" lb");
+  add("v","Wind along runway",-6,20,2,wind);
+  const reset=h("button",{type:"button",class:"chip trace-reset"},"Reset example");
+  reset.onclick=()=>{
+    for(const [k,bar] of controls)bar.set(st[k]=START[k],false);
+    tabs.set("all");update();
+  };
+  F.ctrl.append(reset);
+  function update(){
+    const view=tabs.value,p=traceTakeoff(st);
+    const {oat,pa,w,v}=st;
+    const cues={
+      all:"Trace the gold line from the temperature scale to the right edge. Choose a panel to enlarge it.",
+      air:`Go up from ${oat} °C to the blue ${altitude(pa).toLowerCase()} curve. Carry that height across to the weight panel.`,
+      weight:`Enter at the blue reference line, about ${feet(p.air)}. ${w===2550?"At the reference weight, go straight across.": "Follow the guides to "+num(w)+" lb, then read across."}`,
+      wind:`Start at calm, about ${feet(p.weight)}. ${v<0?"Follow the guide up to the left for tailwind.":v>0?"Follow the guide down to the right for headwind.":"Stay level for calm wind."} Read across to feet.`
+    };
+    F.corner("tl",view==="air"?"1 · Air at 2,550 lb":view==="weight"?"2 · Calm wind":view==="wind"?"3 · Over 50 ft":"Sample · over 50 ft");
+    F.corner("tr",feet(view==="air"?p.air:view==="weight"?p.weight:p.total));
+    art.innerHTML=draw(st,p,view);
+    prompt.textContent=cues[view];
+    const steps=`${feet(p.air)} at 2,550 lb in calm air. ${feet(p.weight)} after weight. ${feet(p.total)} after wind.`;
+    art.setAttribute("aria-label",`Practice distance over 50 ft. ${oat} °C, ${altitude(pa)} pressure altitude, ${num(w)} lb, ${wind(v)}. ${steps}`);
+    F.explain(`<strong>${steps}</strong> These are sample takeoff distances rounded to 10 ft. The chart already includes a 50 ft obstacle. For a real departure, use your airplane’s handbook and leave a margin. <span class="src">PHAK 11</span>`);
+  }
+  update();
+  return F;
 }
