@@ -227,12 +227,15 @@ export function loop(F, fn, { always = false } = {}) {
 export function sceneClock(F) {
   let pending = 0;
   const clock = { seconds: 0, update: () => {} };
-  loop(F, (_, dt) => {
+  const driver=loop(F, (_, dt) => {
     pending += dt;
     if (pending < 33) return;
     clock.seconds += pending / 1000;
     pending = 0;
     clock.update(clock.seconds);
-  }).start();
+  });
+  clock.start=driver.start;
+  clock.stop=driver.stop;
+  clock.start();
   return clock;
 }

@@ -248,4 +248,14 @@ export const transfers = {
     "On the air", "On the engine mounts as drag",
     "These two forces act on different objects. Thrust and drag can balance on the airplane, but they come from different interactions."
   ],
+  "gl3-08": [
+    "A second trainer flies at the same true airspeed in the same air, with the same wings but more weight. In steady level flight, which has more induced drag?",
+    "The heavier one", "Both have the same induced drag",
+    "The heavier airplane has to make more lift at the same speed. It needs a higher lift coefficient, so induced drag rises even with the same wing and speed."
+  ],
+  "gl3x-08": [
+    "The jet ahead departs instead of landing. With plenty of separation, you’ll land on that same runway. Which point matters now?",
+    "Land well before the jet’s rotation point", "Land just beyond the jet’s rotation point",
+    "Picture the start of the wake trail. The jet began leaving vortices at rotation. Plan to land well before that point and get more spacing if you cannot stay clear.", "AIM 7-4-6"
+  ],
 };

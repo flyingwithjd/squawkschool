@@ -3,7 +3,10 @@
 // PHAK 4–5 and NASA Glenn, Forces in a Climb / Wing Geometry / Bernoulli.
 import { h, s } from "../core/util.js?v=c7741bf882";
 import { frame, chips, slider } from "./base.js?v=c7741bf882";
-import { sidePlane } from "./shapes.js?v=c7741bf882";
+import { box,path as shape,group,many,dot,line as mark } from "./plot.js?v=c7741bf882";
+import { metal,steel,shadow,flip,halo } from "./drafting.js?v=c7741bf882";
+const sideSmall=new URL("../../assets/skyhawk-small.png",import.meta.url).href;
+const sideLarge=new URL("../../assets/skyhawk-side.png",import.meta.url).href;
 import { selectedInk as gold, previewInk as ink } from "./wire-palette.js?v=c7741bf882";
 
 // Resolve weight parallel and perpendicular to a straight, constant-speed,
@@ -62,8 +65,7 @@ const path={
     arrow(axis,span,0,(w*.455-span)*thrust/600,0,gold,2.5);
     arrow(axis,0,-.26*dy,0,-.74*dy*lift/weight,blue,2.5);
     arrow(g,x,y+.26*dy,0,.74*dy,ink,2.5);
-    const model=sidePlane(axis,{stroke:"#cedbed",fill:"#182537",w:Math.min(10,4400/w)});
-    model.setAttribute("transform",`scale(${-span/337} ${span/337})`);
+    s("image",{href:span<117?sideSmall:sideLarge,x:-span,y:-span/3,width:2*span,height:2*span/3,transform:"scale(-1 1)"},axis);
     const size=w<380?11:12, offset=w*.341;
     function label(lx,ly,title,n,color){
       text(g,lx,ly,title,color,size);
@@ -81,33 +83,58 @@ const path={
   }
 };
 
+// The fuselage and tail are a fixed reference. Resize only the wing.
+// The rectangular reference area includes the span across the cabin.
+function airframe(scale,width,depth){
+  const fuselage=shape("M0 -42Q-8 -41 -9 -36L-11 -13L-10 7 -4 48 -2 62H2L4 48 10 7 11 -13 9 -36Q8 -41 0 -42Z",metal,.95,"#162f47")+
+    shape("M-9 -26L-7 -37Q0 -41 7 -37L9 -26M-10 9Q0 16 10 9L6 24Q0 28 -6 24Z",steel,.7,shadow)+
+    shape("M-10 -17L-9 -25Q0 -29 9 -25L10 -17Z",metal,.8,shadow)+
+    shape("M-8 -25L-6 -17M8 -25L6 -17M-4 24L-3 13 M4 24L3 13 M0 27V48",steel,.8)+
+    shape("M-31 59L-30 48 0 45 30 48 31 59 3 59 0 63 -3 59Z",steel,1,"#263f59")+
+    shape("M-30 54H30 M-14 54V59M14 54V59 M-2 59L0 34 2 59 0 65Z",metal,.8,"#324963")+
+    shape("M0 -40L-1 -44Q-1 -47 0 -48L1 -44V-40Z",metal,1,metal)+
+    shape("M-19 -44H17L19 -43H-17Z",metal,.85,metal)+mark(-1,-42,1,-42,steel,1)+
+    dot(0,-44,1.8,metal)+halo(0,63,6,"#ffad69");
+  const tip=width/2, half=depth/2;
+  const side=shape(`M${-tip+2} ${-half}v${depth}M-2 ${-half}v${depth}`,"#bc9553",.7)+
+    many(Math.max(3,Math.floor(tip/10)),i=>{
+      const x=-(i+1)*(tip-8)/Math.max(3,Math.floor(tip/10));
+      return mark(x,-half+1,x,half-1,"#c59b505e",.85);
+    })+
+    mark(-tip,-half*.45,0,-half*.45,"#ffe4a9",.82)+
+    box(-tip+3,depth*.22,tip*.48-3,depth*.28,"#564126",gold,.5)+
+    box(-tip*.52+1,depth*.22,tip*.52-11,depth*.28,"#322c25","#eab262",.5)+
+    dot(-tip*.28,-half*.28,Math.min(depth*.09,2.7),"#281f11",gold,.9);
+  return group(fuselage,0,0,0,scale/4.7)+
+    box(-tip,-half,width,depth,"#493a24",gold,1)+side+flip(side)+
+    mark(-tip,half,tip,half,gold,1.2)+halo(-tip,-half*.27,7,"#ff9783")+halo(tip,-half*.27,7,"#90ebb6");
+}
+
 const plan={
   title:"Wing planform", source:"PHAK 5", control:"Wingspan",
   min:24,max:54,initial:36,format:n=>n+" ft",options:[[27,"Short"],[36,"Medium"],[54,"Long"]],
   note:"Top view of a rectangular wing. The area stays at 162 ft². Compare wings at the same lift, airspeed, air density and span efficiency.",
   draw(g,w,h,n){
     const {chord,ratio}=rectangle(n);
-    const scale=Math.min((w-60)/54,(h-86)/6.75);
-    const width=n*scale, depth=chord*scale, mid=w/2, y=h*.51;
+    const scale=Math.min((w-58)/54,(h-82)/25);
+    const width=n*scale, depth=chord*scale, mid=w/2, y=h*.49;
     const l=mid-width/2,r=mid+width/2,top=y-depth/2,bot=y+depth/2;
-    const lineY=49;
+    const lineY=35;
     line(g,l,lineY-5,l,top-4,rule);line(g,r,lineY-5,r,top-4,rule);
     arrow(g,mid,lineY,width/2,0,gold,1.4);arrow(g,mid,lineY,-width/2,0,gold,1.4);
-    text(g,mid,32,"SPAN  "+n+" ft",gold,14);
-    const wing=s("g",{fill:"#1b3043",stroke:gold,"stroke-linejoin":"round"},g);
-    s("rect",{x:l,y:top,width,height:depth,"stroke-width":1.6},wing);
-    for(let i=1;i<12;i++){
-      const px=l+width*i/12;
-      line(wing,px,top,px,bot,i===6?gold:"#957f51","",i===6?1.4:.8);
-    }
-    for(const factor of [.25,.76])line(wing,l,top+depth*factor,r,top+depth*factor,"#bca261");
+    text(g,mid,22,"SPAN  "+n+" ft",gold,14);
+    const aircraft=s("g",{transform:`translate(${mid} ${y})`},g);
+    aircraft.innerHTML=airframe(scale,width,depth);
     line(g,r+4,top,r+20,top);line(g,r+4,bot,r+20,bot);
     line(g,r+14,top,r+14,bot,ink,"",1.6);
-    line(g,r+14,bot+2,r+14,h-33,rule);
-    const labelX=Math.min(mid,r+14-62);
-    line(g,r+14,h-33,labelX+57,h-33,rule);
-    text(g,labelX,h-29,"CHORD  "+Number(chord.toFixed(2))+" ft",ink,w<370?11:12);
-    return ["Aspect ratio "+Number(ratio.toFixed(2)),
+    line(g,r+14,bot+3,r+14,h-36,rule);
+    const px=Math.min(r+14,w-54),dx=Math.max(55,mid*.45);
+    line(g,r+14,h-36,px,h-36,rule);
+    const size=w<370?11:12;
+    text(g,mid-dx,h-15,"AREA 162 ft²",muted,size);
+    text(g,px,h-15,"CHORD "+Number(chord.toFixed(2))+" ft",ink,size);
+    const drag=(36/n)**2;
+    return ["Aspect ratio "+Number(ratio.toFixed(2))+(n===36?"":` · ${Math.abs(Math.round((drag-1)*100))}% ${n<36?"more":"less"} induced drag than at 36 ft`),
       `${n}² ÷ 162 = ${Number(ratio.toFixed(2))}. ${n<36?"A shorter wing must be wider to keep the same area. It produces more induced drag in this comparison.":n>36?"Spreading the same area over a longer span reduces induced drag in this comparison.":"For a rectangle, you can also divide span by chord. Here, 36 ÷ 4.5 gives the same answer."}`,
       `A ${n} foot span with a ${Number(chord.toFixed(2))} foot chord.`];
   }

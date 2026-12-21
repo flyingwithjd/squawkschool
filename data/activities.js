@@ -83,7 +83,7 @@ export const ACTIVITIES = {
   "gl3/newton": ["Choose Straight, then Half area. Compare the speed and pressure in the narrow section.", "Compare the chord and mean line on the two sections. What changes at zero angle of attack?"],
   "gl3/drag": ["Move the airspeed to either side of the low point. Highlight one kind of drag at a time.", "Slow down from 100 kt. Find where slowing starts to take more power."],
   "gl3/climb": ["Move from a descent to a climb. Compare the thrust and drag arrows."],
-  "gl3/vortex": ["Compare Landing behind with Departing behind. Where does the larger airplane’s wake begin or end?"],
+  "gl3/vortex": ["Compare Both land and Both depart. Where does the jet’s wake begin or end?"],
   "gl3/load": ["Choose 60° with flaps up. Compare holding altitude with easing to 1 G. Watch the lift arrow and stall speed."],
   "gl3/left": ["Compare Torque and Slipstream. Watch which way the airplane moves as you increase power."],
   "gl3/stab": ["Try Gust with the center of gravity forward. Move it aft and try again.", "Keep the air coming from the left. Move its point of application through the CG."],
@@ -150,7 +150,7 @@ export const ACTIVITIES = {
   // WX3 · Shear, Turbulence & Wake
   "wx3/shear": ["Trace the change from a headwind to a tailwind. Predict the airspeed change at each end."],
   "wx3/mech": ["Compare the first two reports. Calculate the difference between the steady wind and the peak gust."],
-  "wx3/wake": ["Find the touchdown point in Landing behind. Switch to Crosswind near ground and trace the wake."],
+  "wx3/wake": ["Pick Both land and find the jet’s touchdown point. Switch to Crosswind. Which vortex stays over the runway?"],
   // FL4 · Go-Around & Rejected Landing
   "fl4/dec": ["Switch from Clear ahead to Traffic. Which clue would change your decision first?"],
   "fl4/exec": ["Select Slipstream. Increase power and follow the airflow to the tail."],

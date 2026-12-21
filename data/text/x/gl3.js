@@ -25,14 +25,14 @@ export default {
       viz: [{ type: "flightprinciples", opts: { topic: "flow" }, after: "p:nth-of-type(2)" }, { type:"aoa", opts:{ anatomy:true } }],
       kdr: { k: "State Newton's three laws and name the parts of an airfoil.", d: "Compare inertia, acceleration with different loads and the reaction to propeller thrust.", r: "Assuming two equal and opposite forces cancel even when they act on different objects.", codes: ["PA.I.F.K3"] } },
     { id: "vortex", at: "drag", label: "Wingtip vortices · PHAK 5", title: "Wingtip vortices",
-      body: `<p>When a wing makes lift, the pressure below it is higher than the pressure above. Air spills around the tips from bottom to top and combines with the downwash into a fast-spinning <strong>vortex</strong> trailing from each tip. That energy is induced drag. <span class="src">PHAK 5</span></p>
-<p>Vortex strength grows with the generating aircraft's <strong>weight</strong> and falls with its <strong>wingspan and speed</strong>. They're strongest when the aircraft is <strong>heavy, clean and slow</strong>, which means at takeoff, climb and landing. <span class="src">PHAK 5</span></p>
-<p>To avoid wake turbulence: <span class="src">PHAK 5</span></p>
-<ul><li>Avoid flying through another aircraft's flight path, and avoid following one on a similar path within 1,000 ft below it.</li>
-<li>Taking off behind a larger aircraft, rotate <strong>before</strong> the point where it rotated.</li>
-<li>Landing behind one, stay <strong>above</strong> its approach path and touch down <strong>beyond</strong> its touchdown point.</li>
-<li>Stay at least <strong>three rotor diameters</strong> from a hovering helicopter.</li></ul>
-<p>More in the Shear, Turbulence &amp; Wake unit.</p>`,
+      body: `<p>A jet clears the runway ahead of you. Its wake may still be there. A wing making lift turns air downward. Near the tips, air curls around from the higher pressure below to the lower pressure above. The flow rolls into a pair of spinning trails. The downdraft between them is called downwash. It tilts the wing’s aerodynamic force slightly back, producing induced drag. <span class="src">PHAK 5</span></p>
+<p>For the same airplane, <strong>heavy, clean and slow</strong> makes a particularly strong wake. A heavy airplane needs more lift. Flying slowly means turning the air more strongly to get it. Flaps and other changes to the clean wing can help break up the wake. A jet with its flaps down can still roll a small airplane beyond its available control. <span class="src">AIM 7-4-3</span></p>
+<h3>Which part of the runway does the wake affect?</h3>
+<p>Use the larger airplane’s rotation and touchdown points to picture where it left wake. Vortices tend to sink, spread apart near the ground and drift with the air. Compare the two paths, then try a light crosswind. <span class="src">AIM 7-4-4, 7-4-6</span></p>
+<ul><li><strong>Following a departure.</strong> Can you rotate normally before the jet’s rotation point and climb above its path until you turn clear? If you can’t, delay. Keep your normal rotation speed.</li>
+<li><strong>Following a landing.</strong> Stay at or above its final approach path and touch down beyond the point where it landed. If that leaves too little runway or you can’t keep clear of the wake, go around early.</li>
+<li><strong>Landing after a departure.</strong> The jet’s wake begins at rotation. Plan to land well <em>before</em> that point. If the spacing or path is in doubt, get more separation.</li></ul>
+<p><strong>On the ramp</strong>, give helicopters room too. In a hover or slow hover taxi, the rotor drives air down and out across the ground. Avoid operating within three rotor diameters. That’s an estimate of how far the outwash can reach. Allow extra room for drift. <span class="src">AIM 7-4-7</span></p>`,
       viz: { type: "wake", opts: { mode: "dep" } },
       kdr: { k: "Explain how vortices form and when they're strongest.", d: "Plan takeoffs and landings behind larger aircraft to stay above and away from their wake.", r: "Wake turbulence can roll a light airplane beyond its control authority.", codes: ["PA.III.B.R3", "PA.I.F.K3"] } },
     { id: "climb", at: "load", label: "Climbs and descents · PHAK 5", title: "Forces in climbs and descents",

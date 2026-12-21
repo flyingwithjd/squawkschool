@@ -3092,3 +3092,13 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.foil-lab .chip { min-height:44px; font-size:14px; padding-inline:6px; }
 .viz.foil-lab .slider { width:100%; }
 .viz.foil-lab .caption .big { font-size:clamp(16px,1.7vw,20px); line-height:1.32; }
+
+/* Wake comparisons share one frame, including the rear view. */
+.viz.principle.wake-flow .stage { aspect-ratio:360/236; height:auto; min-height:0; }
+.viz.principle.wake-flow .chips { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.viz.principle.wake-flow .chip { padding-inline:4px; }
+.viz.principle.wake-flow .slider { grid-template-columns:1fr auto; gap:4px; }
+.viz.principle.wake-flow .slider input { grid-row:2; grid-column:1/-1; width:100%; }
+.viz.principle.wake-flow .slider output { grid-row:1; grid-column:2; }
+.reader .viz.principle.wake-flow.paired .viz-picture .stage { min-height:0; }
+.viz.principle.wake-flow .stage text { font-family:var(--mono,monospace); }
