@@ -1,7 +1,7 @@
 import { S, save } from "./store.js?v=c7741bf882";
 // One small bookmark per history entry. Never keep a lesson, canvas or renderer
 // mounted while the learner follows a link. The browser owns Back and Forward.
-let current, leaving, stopRestore, replaced = false, stepTarget, resume;
+let current, pending, leaving, stopRestore, replaced = false, stepTarget, resume;
 let view = {};
 // Page-specific transient data only. Never store DOM nodes or callbacks.
 export const visitState = () => view;
@@ -84,8 +84,17 @@ function traverse(event) {
     return;
   }
   remember();
-  leaving = current;
+  leaving = current || pending;
   current = null;
+  // popstate precedes hashchange and the incoming view may still have
+  // modules to fetch. Give Back the destination for the new history entry
+  // immediately, without assigning the old view's scroll or drafts to it.
+  const from = leaving?.url || (leaving && main?.dataset.page ? "#/"+main.dataset.page : "");
+  pending = next || (from && !replaced ? {from,fromStep:leaving.step,fromTitle:leaving.title} : {});
+  if (next && leaving && next.fromId === leaving.id && leaving.url) {
+    pending = {...next,from:leaving.url,fromStep:leaving.step,fromTitle:leaving.title};
+  }
+  nameBack(location.hash || "#/", pending);
 }
 function storePositions() {
   remember();
@@ -106,7 +115,8 @@ function fallback(hash) {
 }
 export function previousPage() { return current?.from || ""; }
 export function goBack() {
-  if (current?.from) history.go(-(current.hops || 1));
+  const visit = current || pending;
+  if (visit?.from) history.go(-(visit.hops || 1));
   else {
     replaced = true;
     location.replace(fallback(location.hash));
@@ -121,22 +131,22 @@ const destinations = {
   blindspots:"Blind spots", ktest:"Test", check:"Practice", sim:"Practice", module:"Module",
   coverage:"Coverage", scenario:"Scenario", settings:"Settings", about:"About", presolo:"Pre-solo"
 };
-function nameBack(hash) {
+function nameBack(hash, visit = current) {
   if (!back) return;
   back.hidden = hash === "#/" || hash === "#";
-  const [, section, id, part] = (current.from || fallback(hash)).split("/");
+  const [, section, id, part] = (visit.from || fallback(hash)).split("/");
   let label = destinations[section] || "Now";
   let title = label;
   if (section === "flight" && id === "checks") label = title = "Checks";
   if (section === "flight" && id === "trips") label = title = "Trips";
   if (section === "flight" && id === "cockpit") label = title = "Cockpit";
   if (section === "lesson" && id) {
-    const step = current.fromStep ?? part;
+    const step = visit.fromStep ?? part;
     const target = /^\d+$/.test(step) ? "Page " + (Number(step) + 1) :
       /^check\d+$/.test(step) ? "Check " + step.slice(5) :
       step === "wrap" ? "Wrap-up" : step === "brief" ? "Briefing" : "";
     label = target && hash.split("/")[1] === "lesson" && hash.split("/")[2] === id ? target : id.toUpperCase();
-    title = [id.toUpperCase(), target, current.fromTitle].filter(Boolean).join(" · ");
+    title = [id.toUpperCase(), target, visit.fromTitle].filter(Boolean).join(" · ");
   }
   back.querySelector("span").textContent = label;
   back.title = "Back to " + title;
@@ -231,6 +241,7 @@ export function moveLesson(hash, mode, title, page, visited) {
 export function beginVisit(event) {
   remember();
   const from = !replaced && event?.oldURL ? new URL(event.oldURL).hash || "#/" : "";
+  pending = null;
   activate(location.hash || "#/", from, from ? leaving : null);
   leaving = null;
   replaced = false;
