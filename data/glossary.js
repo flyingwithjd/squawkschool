@@ -1,6 +1,10 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Surface analysis chart": { def: "An interpretation of surface observations for a specified time. Locate fronts and pressure systems relative to your route, then check their progress with newer reports.", src: "AWH 25.2.3", page: "gl8/charts" },
+  "Isobars": { def: "Lines connecting points of equal pressure at the same reference level and valid time. Closer spacing for the same pressure interval means a stronger pressure gradient.", src: "AWH 25 · WPC Unified Surface Analysis", page: "gl8/charts" },
+  "Surface prog chart": { def: "A map of expected pressure systems, fronts and precipitation at a future valid time. Compare that time with the time of your flight. Read the shading with the chart legend.", src: "AWH 27.10", page: "gl8/charts" },
+  "Significant weather prognostic": { def: "A forecast of significant weather for a specified time and altitude band. NWS announced retirement of the U.S. low-level SIGWX forecast in December 2026. Compare GFA ceiling, visibility, icing and turbulence layers instead.", src: "NWS SCN 26-103 · AWH 27.9", page: "gl8/charts" },
   "Urgent pilot report": { def: "A PIREP marked UUA. Severe turbulence, severe icing, volcanic ash, hail or a qualifying low-level wind shear encounter can trigger one. Report hazardous conditions promptly when able.", src: "AWH 24.5 · AIM 7-1-18", page: "gl8/pirep" },
   "Routine pilot report": { def: "A PIREP marked UA. A report of smooth air can help other pilots and forecasters when turbulence was expected. Include location, time, altitude, aircraft type and what you encountered.", src: "AIM 7-1-18 · AWH 24", page: "gl8/pirep" },
   "Visible satellite imagery": { def: "A picture of reflected sunlight. Snow, bright ground and cloud can all look white. Compare an infrared image and local reports before deciding what the bright area means for a flight.", src: "AWH 24.7", page: "gl8/obs" },
@@ -373,7 +377,7 @@ export const GLOSSARY = {
   "SPC": { def: "Storm Prediction Center: the National Weather Service center that issues convective outlooks, mesoscale discussions and severe thunderstorm and tornado watches.", src: "AWH 27 · spc.noaa.gov" },
   "TSTM": { def: "General thunderstorms: the lowest convective outlook category, a 10% or greater chance of thunderstorms that aren't expected to be severe.", src: "AWH 27 · spc.noaa.gov" },
   "GFA": { def: "Graphical Forecasts for Aviation. An interactive Aviation Weather Center map for comparing observations and forecasts as you change time, altitude and weather layers along a route.", src: "AIM 7-1 · AWH 27" },
-  "CVA": { def: "Ceiling and Visibility Analysis: a map of current ceiling, visibility and flight categories, including between reporting stations.", src: "AC 00-45" },
+  "CVA": { def: "Ceiling and Visibility Analysis. Current conditions are estimated on a grid, including between stations. Compare the analysis with point observations and look for local effects in terrain.", src: "FAA-S-ACS-6C PA.I.C.K2b · AWC GFA Help" },
   "MEF": { def: "Maximum elevation figure: the large number in each sectional chart grid square, in thousands and hundreds of feet MSL, showing the highest known terrain or obstacle in that square, plus a margin.", src: "PHAK Ch 16 · FAA Chart User's Guide" },
   "TAC": { def: "Terminal area chart: a larger-scale VFR chart (1:250,000) for busy areas around Class B airspace.", src: "PHAK Ch 16 · FAA Chart User's Guide" },
   "WAC": { def: "World aeronautical chart: a smaller-scale VFR chart that the FAA has discontinued.", src: "FAA Chart User's Guide" },

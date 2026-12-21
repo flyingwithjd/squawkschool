@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl8x-09": [
+    "A 15Z analysis puts the front just west of your field. At 16Z a special report shows a sharp wind shift. Which information helps locate the front now?",
+    "Nearby observations on both sides of the field", "The position drawn on the 15Z analysis alone",
+    "The line summarizes conditions at 15Z. Check whether wind and temperature changes have since spread through the neighboring stations.", "AWH 11, 25"
+  ],
   "gl8-29": [
     "A pilot calls at 1700Z about an encounter at 1645Z. Which time should the /TM field show?",
     "1645Z, when the aircraft encountered the condition", "1700Z, when the pilot got through on frequency",

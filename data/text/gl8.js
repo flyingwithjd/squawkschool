@@ -72,6 +72,14 @@ export default {
 };
 
 export const reasoning = {
+  "charts": {
+    question: "If the front is still west of A, why think twice about a trip from A to B and back?",
+    why: "A surface analysis is tied to one time. The return crosses the same ground hours later. Movement of the front can put a wind shift or a band of rain between two airports that were both clear on departure.",
+    change: "Your prog puts the front west of A until 00Z. At 21Z, A reports a wind shift, falling temperature and rising pressure. Which should you check first?",
+    answer: "Look at new reports either side of A and the latest analysis. The front may have arrived early. Update the return plan while you can still stay on the clear side.",
+    find: "weather charts, WPC isobars, pressure gradient, front passage, prog chart, SIGWX, time valid, precipitation probability",
+    source: "AWH 11, 25, 27",
+  },
   "pirep": {
     question: "The altitude says 6,500 ft. Why would someone at 5,000 ft care?",
     why: "A report can cover several layers and the call can come later. Check the altitude in the condition group as well as the altitude of the initial encounter.",

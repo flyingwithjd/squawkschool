@@ -123,6 +123,10 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Surface analysis chart|surface analysis",
+  "Isobars|isobar",
+  "Surface prog chart|surface prognostic chart|prog chart|short range surface prog",
+  "Significant weather prognostic|significant weather prognostic chart|forecast significant weather|SIGWX|low level prog chart|LLFP",
   "Urgent pilot report|UUA|urgent PIREP",
   "Routine pilot report|UA|routine PIREP",
   "Visible satellite imagery|visible imagery|visible satellite|reflected sunlight",
@@ -396,7 +400,6 @@ group("gl7/press", "PHAK Ch 12", [
   ["Absolute pressure", "Pressure measured up from a perfect vacuum. A gauge referenced to surrounding air instead reads zero at ambient pressure."],
   ["Ambient pressure", "The pressure of the surrounding air, which normally decreases as you climb."],
   ["Ambient temperature", "The temperature of the surrounding air. Sun-heated surfaces can make the air above a ramp very different from the air aloft."],
-  ["Isobars", "Lines joining locations with equal pressure at a common reference level and time. Close spacing indicates a stronger pressure gradient."],
 ]);
 
 group("gl7/circ", "PHAK Ch 12, Aviation Weather Handbook", [
@@ -526,8 +529,6 @@ group("gl8/fb", "AWH 27", [
 ]);
 
 group("gl8/charts", "PHAK Ch 13, Aviation Weather Handbook", [
-  ["Surface analysis chart|surface analysis", "A snapshot of analyzed surface conditions for a stated valid time. Look for pressure systems, fronts and their relation to the route."],
-  ["Significant weather prognostic|significant weather prognostic chart|forecast significant weather", "A forecast chart for a specified time and altitude band. Match the valid time, legend and levels to the flight, then check observations for changes."],
 ]);
 
 group("gl8/sources", "FAA Flight Service, NOAA Aviation Weather Center", [

@@ -3494,3 +3494,15 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   .sat-look.viz .chip { font-size:.81rem; }
   .sat-credits a { font-size:.746rem; }
 }
+
+.viz.px.wxc .stage { aspect-ratio:100 / 69; min-height:241px; background:linear-gradient(153deg,#17283a,#101d2d 55%,#0e1721); }
+.viz.wxc .viz-heading .tr { color:var(--acc); }
+.viz.wxc .ctrl .chips { display:grid; grid-template-columns:1fr 1fr; width:100%; }
+.viz.wxc .ctrl .chip { padding-inline:.5em; }
+.viz.wxc .inspect-feature { display:flex; align-items:center; width:100%; gap:10px; }
+.viz.wxc .inspect-feature select { flex:1; min-width:0; color-scheme:dark; font:inherit; font-size:1rem; min-height:44px; padding:.35em .55em; color:var(--ink); background:var(--bg); border:1px solid var(--line2); border-radius:10px; }
+.viz.wxc .ref-surface { display:block; width:fit-content; margin-top:.6rem; color:var(--gold); font-size:.9rem; }
+@media (max-width:450px) {
+  .viz.wxc .viz-heading { padding:10px 12px 7px; }
+  .viz.wxc .viz-heading .corner { letter-spacing:.045em; }
+}

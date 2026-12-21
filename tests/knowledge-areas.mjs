@@ -33,7 +33,7 @@ for (const it of [...Object.values(QUESTIONS),...ORDER.flatMap(key=>(LESSONS[key
     if (r.book==="Garmin") {
       assert.equal(r.id,"garmin-nav-iii");
       assert.match(r.url,/^https:\/\/static\.garmincdn\.com\/pumac\/G1000%3ACessnaNavIII_CockpitReferenceGuide_.*\.pdf#page=68$/);
-    } else assert.match(r.url,/^https:\/\/(?:www\.(?:faa|ecfr|fda|cdc|weather|ntsb)|aviationweather|asrs\.arc\.nasa)\.gov\//,it.src);
+    } else assert.match(r.url,/^https:\/\/(?:www\.(?:faa|ecfr|fda|cdc|weather|ntsb)|www\.wpc\.ncep\.noaa|aviationweather|asrs\.arc\.nasa)\.gov\//,it.src);
   }
   assert.equal(new Set(refs.map(r=>r.id)).size,refs.length);
 }

@@ -110,6 +110,7 @@ export function parseSrc(str) {
       add("cfr"+(title==="14" ? "" : title+"-")+section,"CFR",+part*10000+Number(num || 0),chapter,subtitle,ecfr+title+"/"+region+section);
     }
   }
+  if (/WPC Unified Surface Analysis/i.test(s)) add("wpc-sfc","Weather",3,"WPC","Unified Surface Analysis Manual","https://www.wpc.ncep.noaa.gov/sfc/UASfcManual.pdf#page=4");
   if (/AWC GFA Help/i.test(s)) add("gfa","Weather",1,"GFA","Graphic Forecasts for Aviation layers and height references","https://aviationweather.gov/gfa/help/");
   if (/Aviation Weather Center|AWC Product Info/i.test(s)) add("awc-info","Weather",5,"AWC","Aviation Weather Center product guide","https://aviationweather.gov/help/data/");
   for (const [num,title,file] of [

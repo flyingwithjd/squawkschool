@@ -23,7 +23,7 @@ export function inputField(element, read, set) {
 // are always captured in the same order. Cleanup runs before the view goes.
 export function keepInputs(root, draft) {
   if (!draft || !staticInputs.has(root.dataset.viz)) return;
-  const controls = [...root.querySelectorAll(".chips,.slider")].map(el=>fields.get(el)).filter(Boolean);
+  const controls = [...root.querySelectorAll(".chips,.slider,.viz-input")].map(el=>fields.get(el)).filter(Boolean);
   if (controls.length === draft.inputs?.length) {
     controls.forEach(({read,set},i)=>{
       if (read() !== draft.inputs[i]) set(draft.inputs[i]);

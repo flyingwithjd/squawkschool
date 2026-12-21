@@ -87,6 +87,31 @@ try {
       const caption = () => fig.locator(".caption").first().innerText();
       const explain = () => fig.locator(".explain").first().innerText();
       const range = fig.locator('input[type="range"]').first();
+      if (name==="wxchart") {
+        const inspect = fig.getByRole("combobox",{name:"Inspect a chart feature"});
+        const coord = ()=>fig.locator("svg text").evaluateAll(nodes=>
+          nodes.filter(t=>["A","B","L"].includes(t.textContent)).map(t=>+t.getAttribute("x")));
+        const [low,a,b]=await coord();
+        assert.match(await explain(),/west of A/);
+        assert.equal(await inspect.locator("option:enabled").count(),9);
+        await act(fig.locator('[data-v="prog"]'));
+        const [next,x,y]=await coord();
+        assert.ok(next>low);
+        assert.deepEqual([x,y],[a,b]);
+        assert.match(await explain(),/between A and B/);
+        assert.match(await fig.locator(".corner.tr").textContent(),/Day 2 · 00Z/);
+        for (const k of await inspect.locator("option:enabled").evaluateAll(nodes=>nodes.map(n=>n.value))) {
+          await inspect.selectOption(k);
+          assert.equal((await inspect.locator("option:checked").textContent()),await fig.locator(".caption .big").textContent());
+          assert.ok(await fig.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+          await check();
+        }
+        await click("Analysis");
+        assert.equal(await inspect.inputValue(),"route");
+        assert.match(await fig.locator(".corner.tr").textContent(),/Day 1 · 12Z/);
+        await act(fig.locator('circle[data-feature="hi"]'));
+        assert.match(await caption(),/High pressure/);
+      }
       if (name==="asi") {
         assert.equal(await range.inputValue(),"90");
         const turn = () => fig.locator(".dial-arcs line[pointer-events=none]").first().getAttribute("transform");
