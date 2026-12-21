@@ -2,6 +2,21 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl14p-20": [
+    "A level VFR leg crosses 2,000 ft terrain. Magnetic course is 179° and magnetic heading is 186°. Without special ATC authorization, which cruise altitude fits above 3,000 ft AGL?",
+    "5,500 ft MSL", "6,500 ft MSL",
+    "Course 179° belongs to the odd-thousands plus 500 group. The heading crosses south because of the wind correction. At 5,500 you are 3,500 ft above this terrain.", "14 CFR 91.159(a)"
+  ],
+  "gl14p-23": [
+    "The forecast puts a thunderstorm at the field shortly after your planned landing. You hear that the outflow has arrived early. Which fact matters more?",
+    "The new outflow report near the runway", "The original forecast time for the rain",
+    "Wind shifts and shear can reach the field before the rain. Reassess from a safe location, keep well clear of the storm and use a safe alternative. A forecast change time gives no guarantee.", "AIM 7-1 · PHAK 12"
+  ],
+  "gl14r-8": [
+    "You cover 12 NM in eight minutes and still have 45 NM ahead. At this pace and 8 gal/h, how much cruise fuel remains to be burned?",
+    "4 gallons", "6 gallons",
+    "Twelve miles in eight minutes means 90 kt. The 45 NM take half an hour, so plan on 4 gallons for this segment. Add arrival fuel and check the reserve separately.", "PHAK 16 · 14 CFR 91.151"
+  ],
   "gl14-36": [
     "You’re lost under a low ceiling but already in contact with ATC. Should you climb first to improve reception?",
     "Request help now while maintaining safe visual flight", "Climb toward the ceiling before making the call",

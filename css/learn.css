@@ -3884,3 +3884,55 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.wx-view.chartrd .stage text{font-family:var(--mono)}
 .viz.wx-view.chartrd .stage [data-point]:focus-visible{outline:none;stroke:var(--gold);stroke-width:3px}
 .viz.wx-view.chartrd .ctrl [hidden]{display:none!important}
+
+/* Cross-country planning. Keep the evidence beside a single decision. */
+[data-viz="xcplan"] { container-type:inline-size; }
+.xcp {
+  display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); border-radius:16px;
+  overflow:hidden; background:#101924; border:1px solid var(--line2);
+  scroll-margin-top:90px; margin:20px 0; line-height:1.48; font-size:16px;
+}
+.xcp-nav { display:flex; grid-column:1/-1; justify-content:center; gap:8px; padding:12px; }
+.xcp-nav :is(button,select),.xcp-answers button {
+  cursor:pointer; border:1px solid var(--line2); background:#0b121d; border-radius:9px;
+  color:var(--ink); min-height:44px; padding:7px 10px; font:550 16px/1.35 var(--sans);
+}
+.xcp-nav select { max-width:330px; min-width:0; flex:1; text-align:center; color:var(--gold); }
+.xcp-nav button { width:44px; font-size:21px; }
+.xcp-nav button:disabled { opacity:.38; cursor:default; }
+.xcp-nav :is(button,select):enabled:hover,.xcp-answers button:hover { border-color:var(--acc); }
+.xcp-marks { grid-column:1/-1; display:flex; gap:4px; }
+.xcp-marks span { flex:1; height:3px; background:var(--line2); }
+.xcp-marks .here { background:var(--acc); }
+.xcp-marks .solved { background:#76bfad; }
+.xcp-left { background:#0b131f; }
+.xcp-art { max-width:520px; margin:0 auto; }
+.xcp-art svg { display:block; font-family:var(--mono); width:100%; height:auto; }
+.xcp-data,.xcp-right { padding:18px 20px; min-width:0; }
+.xcp-data,.xcp-answers { display:grid; gap:8px; }
+.xcp-data p { margin:0; color:var(--ink2); font:500 15px/1.46 var(--sans); }
+.xcp-data p:first-child { color:var(--ink); font-weight:650; }
+.xcp-data samp { padding:9px 12px; border:1px solid var(--line); background:#142435; border-radius:8px; font:500 14px/1.55 var(--mono); color:#d7ebff; }
+.xcp .xcp-ask { margin:0 0 14px; color:var(--ink); font:640 18px/1.36 var(--sans); text-wrap:pretty; }
+.xcp-answers button { padding:10px 12px; text-align:left; }
+.xcp-answers .miss { border-color:#eb967c; color:#ffd3b8; background:#291c1e; }
+.xcp-answers .right { border-color:#80daba; color:#a4ebd1; background:#0b2425; }
+.xcp-why:not(:empty) { margin-top:16px; line-height:1.55; }
+.xcp small { display:block; color:var(--ink2); font:500 14px/1.42 var(--sans); }
+.xcp-why small { margin-top:10px; }
+.xcp .xcp-next { margin-top:12px; white-space:normal; text-align:left; font-size:15px; }
+.xcp .xcp-next[hidden] { display:none; }
+.xcp-log table { width:100%; border-collapse:collapse; margin-top:10px; font:500 14px/1.5 var(--mono); }
+.xcp-log :is(th,td) { padding:4px; color:var(--ink2); text-align:right; border-bottom:1px solid var(--line); }
+.xcp-log :is(th,td):first-child,.xcp-log caption { text-align:left; }
+.xcp-log caption,.xcp-log tbody tr:last-child td { color:var(--gold); }
+.xcp-foot { grid-column:1/-1; border-top:1px solid var(--line); padding:12px 20px; }
+@container (max-width:735px) {
+  .xcp { grid-template-columns:minmax(0,1fr); }
+  .xcp-data,.xcp-right,.xcp-foot { padding:14px; }
+}
+@container (max-width:360px) {
+  .xcp-nav { padding:9px 6px; gap:4px; }
+  .xcp-nav select { font-size:14px; padding-inline:3px; }
+  .xcp-log :is(th,td) { font-size:13px; padding-inline:2px; }
+}
