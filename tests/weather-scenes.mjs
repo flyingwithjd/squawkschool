@@ -1,6 +1,22 @@
 // A change in elevation must move the MSL result without moving the trace.
 // Fog mechanisms and wind direction remain distinguishable without animation.
 import assert from "node:assert/strict";
+import {estimate} from "../js/viz/cloudbase.js";
+
+// Verify every reachable pair, including off-scale convergence. Check
+// the two slopes against each other rather than trusting the readout.
+let states=0;
+for(const [unit,min,max,low,high] of [["f",30,105,20,100],["c",0,40,-10,40]]){
+  for(let t=min;t<=max;t++) for(let d=low;d<=Math.min(t,high);d++){
+    const {k,height,endTemp,endDew}=estimate(unit,t,d);
+    assert.equal(Math.abs(endTemp-endDew)<1e-6,k<=12);
+    assert.ok(endTemp>=endDew-1e-6 && endTemp<=t && endDew<=d);
+    if(unit==="c")assert.equal(height,400*(t-d));
+    else assert.ok(Math.abs(height-(t-d)*1000/4.4)<=50.000001);
+    states++;
+  }
+}
+console.log(states,"cloud-base states verified");
 import { diagramTest } from "./viz-driver.mjs";
 
 await diagramTest(async ({open,press,fit})=>{
@@ -37,6 +53,18 @@ await diagramTest(async ({open,press,fit})=>{
     await fit(base,39.99);
   }
 
+  await press(base.locator("[data-v=c]"));
+  assert.match(await text(),/8 °C spread × 400.*3,200 ft.*8,600 ft MSL/);
+  for(const [t,d] of [[0,-10],[0,0],[40,-10],[40,40],[40,10],[30,28],[18,13]]){
+    await input(1,t); await input(0,d);
+    if(t!==d) assert.ok((await text()).includes(((t-d)*400).toLocaleString("en-US")+" ft AGL"));
+    else assert.match(await text(),/Saturated at the surface/);
+    await fit(base,39.99);
+  }
+  await press(base.locator("[data-v=f]"));
+  assert.match(await text(),/2,500 ft AGL.*7,900 ft MSL/s);
+  await press(base.locator("[data-v=c]"));
+  assert.match(await text(),/2,000 ft AGL.*7,400 ft MSL/s);
   const fog=await open("gl7/fog","figure.fogt");
   const choose=async (root,id)=>{
     const b=root.locator(`button[data-v="${id}"]`);

@@ -396,7 +396,18 @@ group("gl7/local", "PHAK Ch 12", [
   ["Land breeze", "With land cooler than the water, near-surface flow can reverse and head offshore. It is often weaker than the daytime sea breeze."],
 ]);
 
+group("gl7/stab", "AWH 12, 13", [
+  ["Air parcel|parcel of air", "An imaginary small volume of air followed as it rises or sinks. Comparing its temperature with its surroundings at the same height helps explain buoyancy."],
+  ["Environmental lapse rate|ELR", "The actual decrease of surrounding air temperature with height. This can differ from both the standard atmosphere and the rate at which a rising parcel cools."],
+  ["Dry adiabatic lapse rate|DALR", "An unsaturated parcel lifted without mixing or heat exchange cools about 3 °C per 1,000 ft. Dry here means below saturation."],
+  ["Moist adiabatic lapse rate|saturated adiabatic lapse rate", "How fast a saturated rising parcel cools. Condensation releases heat and offsets some cooling. The rate varies with temperature and pressure."],
+  ["Conditional instability|conditionally unstable", "An unsaturated parcel cools faster than the surrounding lapse rate when lifted, but a saturated one cools more slowly. Saturation can change whether a lifted parcel keeps rising."],
+  ["Latent heat", "Energy transferred in a change of phase. Evaporating water takes in heat. Condensing vapor releases it, slowing a rising parcel’s cooling.", "AWH 6, 12"],
+]);
+
 group("gl7/moist", "PHAK Ch 12", [
+  ["Dew point spread|temperature-dew point spread|dewpoint spread|dew point depression", "Air temperature minus dew point. A small spread means high relative humidity and warrants a check for low cloud or fog, especially if the air is cooling.", "AWH 6"],
+  ["Saturation", "At saturation, actual vapor pressure equals the saturation vapor pressure and relative humidity is 100%. The temperature minus the dew point then equals zero.", "AWH 6"],
   ["Condensation nuclei|cloud condensation nuclei", "Tiny suspended particles such as salt or dust on which water vapor can condense into cloud droplets."],
   ["Dew", "Liquid water deposited when a surface cools the adjoining air to saturation. A cold wing can be wetter or colder than the reported air temperature suggests."],
 ]);

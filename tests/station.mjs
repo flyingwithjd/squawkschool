@@ -2,9 +2,7 @@ import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 
 await diagramTest(async({p,open,press,fit})=>{
-  await open("gl7/press",".switch-lesson-view");
-  await press(p.locator(".switch-lesson-view button").last());
-  const f=p.locator("figure.station");
+  const f=await open("gl7/press","figure.station");
   const sky=f.locator("svg");
   const choose=v=>press(f.locator(`[data-v="${v}"]`));
   for (const [t,g,a,slp,ceiling] of [["15Z","105","105","1,010.5 mb","10,500 ft"],["18Z","081","18","1,008.1 mb","1,800 ft"]]){
@@ -25,7 +23,8 @@ await diagramTest(async({p,open,press,fit})=>{
       }
     }
   }
-  await press(p.locator(".switch-lesson-view button").first());
   await press(p.locator(".switch-lesson-view button").last());
+  await p.locator(".expt[data-subject=barb]").waitFor();
+  await press(p.locator(".switch-lesson-view button").first());
   assert.ok((await sky.textContent()).includes("1,800 ft"));
 });

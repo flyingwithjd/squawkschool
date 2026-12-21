@@ -2,9 +2,9 @@
 export default {
   sections: [
     { id: "press", label: "Pressure and wind · PHAK 12", title: "Which way is the wind blowing?",
-      body: `<p>A station plot has a shaft pointing east. Your airplane tracks north. Which side will the wind push you toward?</p>
-<p><strong>Start at the station circle.</strong> The shaft points toward the direction the air comes <em>from</em>, measured from true north on a surface analysis. Air from the east moves west, toward your left on this flight. A pennant counts 50 kt, a full barb 10 kt and a half barb 5 kt. Two circles with no shaft show calm. <span class="src">PHAK 12 · AWH 25</span></p>`,
-      viz: [{ type: "experiment", opts: { id: "barb" } }, {type:"station"}],
+      body: `<p>Find the wind shaft on the station plot. It points up and left. Would this wind carry a balloon toward the northwest or the southeast?</p>
+<p><strong>Start at the station circle.</strong> The shaft points toward the direction the air comes <em>from</em>, measured from true north on a surface analysis. At this station the wind is from 330° true, so the balloon moves toward 150°, to the southeast. Now switch to <strong>Wind barb</strong>. A pennant counts 50 kt, a full barb 10 kt and a half barb 5 kt. Two circles with no shaft show calm. <span class="src">PHAK 12 · AWH 25</span></p>`,
+      viz: [{type:"station"}, {type:"experiment",opts:{id:"barb"}}],
       body2: `<h3>Why does the shaft turn from station to station?</h3>
 <p>Uneven heating creates pressure differences. The pressure gradient force pushes toward lower pressure. Earth’s rotation causes an apparent deflection of moving air, the [[Coriolis force]]. In the Northern Hemisphere it acts to the right of the motion. Surface winds spiral clockwise out of a high and counterclockwise into a low. <span class="src">AWH 10</span></p>
 <p><strong>Try a route.</strong> On the north side of a high, follow the clockwise circulation eastward. That’s a westerly wind, useful on an eastbound leg. You can find a similar tailwind south of a low. The actual forecast may change your choice.</p>
@@ -15,20 +15,29 @@ export default {
 <p>On the WPC aviation surface analysis shown here, <strong>105</strong> in that spot gives a ceiling of 10,500 ft AGL. Visibility in statute miles goes below the circle. The shaded part of the circle shows sky cover on both charts. Check the product legend before using a number. <span class="src">AWH 25</span></p>
 <p><strong>Pressure tendency</strong> describes change over time at one station. On the general land plot, −24 and a downward slant mean a steady fall of 2.4 mb in three hours. Falling pressure may signal an approaching low. <strong>Isobar spacing</strong> shows change over distance at one time. Check the chart and the local trend together. <span class="src">PHAK 12 · AWH 25</span></p>`,
       kdr: { k: "Read station wind, rotation around highs and lows, and pressure trends.", d: "Check wind direction along the route against forecast speeds and headings.", r: "Confusing where air comes from with the direction it carries the airplane.", codes: ["PA.I.C.K3b"] } },
-    { id: "stab", label: "Lapse rates and stability · PHAK 12", title: "Lapse rates and atmospheric stability",
-      body: `<p>How does a bubble of rising air compare with the air around it? That tells you about [[atmospheric stability]]. A warmer parcel keeps rising. A cooler parcel tends to sink back. <span class="src">PHAK 12</span></p>
-<p>Compare two rates. The surrounding air’s temperature typically drops about 2 °C per 1,000 ft in the standard atmosphere, but the actual [[lapse rate]] varies. As a parcel rises, lower pressure lets it expand. This [[adiabatic cooling]] is about 3 °C per 1,000 ft while unsaturated. Once [[condensation]] begins, released heat slows the cooling. Descending air compresses and warms by [[adiabatic heating]].</p>
-<p>Stable air favors smooth flight, layers of stratus and trapped haze. Unstable air favors cumulus, showers and turbulence, often with good visibility between showers.</p>`,
+    { id: "stab", label: "Lapse rates and stability · PHAK 12", title: "Will a lifted parcel keep rising?",
+      body: `<p>At one airport the air is smooth but hazy. At another, puffy clouds build over the fields and you feel bumps. What makes air rise easily in one place and resist it in another?</p>
+<p><strong>Lift a pocket of air.</strong> Both it and its surroundings start at 20 °C. At 3,000 ft, compare the two temperatures at the same height. In this model a warmer parcel is less dense and tends to keep rising. A cooler parcel tends to sink back. That resistance to vertical motion is [[atmospheric stability]]. <span class="src">AWH 13</span></p>`,
       viz: { type: "parcel" },
-      body2: `<p>Try the same lift with a dry parcel and a saturated one. If only the saturated parcel keeps rising, the air is <strong>conditionally unstable</strong>. An [[inversion]] means temperature increases with height. This stable layer can trap smoke, fog and haze below it. <span class="src">PHAK 12</span></p>`,
-      kdr: { k: "Standard and adiabatic lapse rates; stability; inversions.", d: "Read stability from the sky: cumulus and bumps, or stratus and haze.", r: "Low visibility under an inversion on a calm morning.", codes: ["PA.I.C.K3a", "PA.I.C.K3c"] } },
+      body2: `<h3>Why the lines separate</h3>
+<p>The solid blue line shows the surrounding air. Its temperature falls about 2 °C per 1,000 ft in the standard lower atmosphere. The actual [[lapse rate]] on a given day can be quite different.</p>
+<p>The dashed gold line follows the lifted air. Lower pressure lets it expand. This [[adiabatic cooling]] is about 3 °C per 1,000 ft while the parcel is unsaturated. Descending air compresses and warms by [[adiabatic heating]].</p>
+<p><strong>Change only the moisture.</strong> When the parcel is saturated, [[condensation]] releases heat. It cools more slowly as it rises. The diagram uses 1.5 °C per 1,000 ft for this warm parcel. The actual rate varies. If the saturated parcel rises on its own after release while the unsaturated one sinks back, the layer is <strong>conditionally unstable</strong>. <span class="src">AWH 12, 13</span></p>
+<h3>What would you see outside?</h3>
+<p>Stable air often means a smoother ride. If temperature increases with height, you have an [[inversion]]. That stable layer can trap haze, smoke or fog near the ground. With enough moisture, stable air forced upward may form sheets of stratus.</p>
+<p>Heating from below can make air unstable. Look for building cumulus, showers and bumps. Check observations and pilot reports for conditions between the clouds too. <span class="src">PHAK 12</span></p>`,
+      kdr: { k: "Distinguish the surrounding lapse rate from the cooling of a rising parcel.", d: "Relate stability to the ride, cloud shapes and visibility.", r: "Assuming smooth air means good visibility.", codes: ["PA.I.C.K3a", "PA.I.C.K3c"] } },
     { id: "moist", label: "Dew point and cloud base · PHAK 12", title: "Dew point and cloud base",
-      body: `<p>Cool air to its [[dew point]] and it reaches saturation, or 100% [[relative humidity]]. In rising unsaturated air the temperature falls about 5.4 °F per 1,000 ft while the dew point drops about 1 °F. The gap closes by about 4.4 °F per 1,000 ft. Move the dew point closer to the temperature. How far must the air rise to reach saturation? <span class="src">PHAK 12</span></p>`,
+      body: `<p>At the surface it’s 72 °F. The [[dew point]] is 61 °F. As a thermal rises, the air cools, but its dew point also falls. How far must that air rise before a cloud could form?</p>
+<p><strong>Track the gap.</strong> Every 1,000 ft of lift cools unsaturated air about 5.4 °F. The dew point drops about 1 °F. The gap closes by 4.4 °F. An 11 °F spread needs about 2,500 ft of lift. That estimates a cumulus [[cloud base]] <strong>above the ground</strong>. <span class="src">PHAK 12</span></p>`,
       viz: { type: "cloudbase" },
-      body2: `<p><strong>Where does the vapor come from?</strong> A wet ramp dries by [[evaporation]]. Snow can shrink without melting by [[sublimation]]. Reverse the second process and vapor turns directly to ice by [[deposition]], forming frost on a cold wing.</p>
-<p><strong>How high might afternoon cumulus form?</strong> If the surface temperature is 72 °F and the dew point is 61 °F, the spread is 11 °F. Divide by 4.4 and multiply by 1,000 for an estimated [[cloud base]] of <strong>2,500 ft AGL</strong>. This shortcut is for air rising from the surface. Check observations for the actual ceiling. On a cooling evening, a small spread warns of possible fog. <span class="src">PHAK 12</span></p>
-<p><strong>Two paths to saturation.</strong> Cool air against a cold surface or let rising air expand and cool. Alternatively, add vapor as rain evaporates into dry air below a cloud. In either case the temperature and dew point can come together. The surface spread alone cannot tell you how much sky will be covered. <span class="src">PHAK 12</span></p>`,
-      kdr: { k: "Dew point, relative humidity, spread, convergence rate.", d: "Estimate a cloud base: spread (°F) ÷ 4.4 × 1,000.", r: "Treating an estimate as a reported ceiling.", codes: ["PA.I.C.K3d"] } },
+      body2: `<h3>Use a weather report</h3>
+<p>In a METAR, <strong>24/16</strong> gives air temperature and dew point in Celsius. In the rising air they fall about 3 °C and 0.5 °C per 1,000 ft, so the gap closes by about 2.5 °C. That’s roughly 400 ft per degree. Multiply the 8 °C spread by 400 for <strong>3,200 ft AGL</strong>. At a 1,300 ft field that’s about 4,500 ft MSL. Both unit shortcuts use rounded rates. <span class="src">AWH 12, 24</span></p>
+<p><strong>Where the estimate stops.</strong> This assumes air rising from the surface. A layer drifting in from the coast can have a different base. Use reports to find the actual layers, coverage and ceiling.</p>
+<h3>Can humidity increase without adding water?</h3>
+<p>Yes. [[Relative humidity]] compares the actual water vapor pressure with saturation vapor pressure at the current temperature. Cooling lowers that saturation value. Cool the air to its dew point at constant pressure and it reaches 100% relative humidity. Watch a shrinking spread near sunset for possible fog.</p>
+<p>Moisture can also reach the air by [[evaporation]] from a wet ramp, or rain evaporating below a cloud. Snow shrinking directly into vapor is [[sublimation]]. Vapor turning directly to ice on a cold wing is [[deposition]]. <span class="src">PHAK 12 · AWH 6</span></p>`,
+      kdr: { k: "Relate dew point, temperature spread and relative humidity.", d: "Estimate a cumulus base from temperatures in °F or °C, then compare it with observations.", r: "Treating an estimate as a reported ceiling.", codes: ["PA.I.C.K3d"] } },
     { id: "fog", label: "Fog and frost · PHAK 12", title: "Fog and frost",
       body: `<ul><li><strong>Radiation fog</strong> favors clear nights, light wind and low ground. Sunlight and mixing may clear it. Check before counting on that.</li><li><strong>Advection fog</strong> forms as warm, moist air moves over a colder surface. Coastal fog can linger for days.</li><li><strong>Upslope fog</strong> develops as wind pushes moist, stable air up rising terrain and the air cools.</li><li><strong>Steam fog</strong> forms as water evaporates into cold air over warm water. Watch for low-level turbulence and icing.</li><li><strong>Frontal fog</strong> can form when precipitation evaporates into cool air below a front, raising the dew point.</li><li><strong>Ice fog</strong> consists of tiny ice crystals suspended in extremely cold air. <strong>Freezing fog</strong> (FZFG) contains supercooled liquid drops that can freeze on contact.</li></ul><p>Use the surface report and trend. A view straight down through a shallow layer can look clear while the slant view on final is poor. <span class="src">AWH 18</span></p>`,
       viz: { type: "fogtypes" },
@@ -68,6 +77,22 @@ export default {
 };
 
 export const reasoning = {
+  "stab": {
+    question: "How can the same layer resist one rising parcel and encourage another?",
+    why: "At the same height, compare each parcel’s temperature with the surrounding air. Condensation releases heat. A saturated parcel may remain warm enough to rise where an unsaturated parcel would cool faster than the environment and sink back.",
+    change: "Set the surrounding air to warm by 1 °C per 1,000 ft. Both start at 20 °C. Can the saturated parcel in this model keep rising on its own after 3,000 ft?",
+    answer: "No. It cools 4.5 °C to 15.5 °C. The air around it warms 3 °C to 23 °C. The parcel is 7.5 °C colder and tends to sink. That inversion resists mixing and can trap smoke.",
+    find: "environmental lapse rate,dry adiabatic lapse rate,saturated parcel,conditional instability,inversion,latent heat,unstable air",
+    source: "AWH 12, 13 · PHAK 12",
+  },
+  "moist": {
+    question: "How can a field on a plateau have the same estimated cumulus base as a field by the sea?",
+    why: "If both places have the same temperature spread, surface air needs about the same rise to reach saturation. That gives the same height AGL. Your altimeter with the local setting uses a sea-level reference, so add field elevation for the estimated MSL base.",
+    change: "A station at 2,000 ft MSL reports 22/17. The spread suggests cumulus about 2,000 ft AGL. A layer is already moving in lower than that. Which height do you use to plan?",
+    answer: "Use the observed layers and forecast along your route. The estimate of 4,000 ft MSL assumes air rising from that field. A layer arriving from elsewhere may have formed in completely different air.",
+    find: "cloud base estimate,dewpoint spread,temperature dew point spread,cumulus base,humidity,400 ft per degree Celsius,4.4 Fahrenheit,AGL to MSL",
+    source: "PHAK 12 · AWH 6, 12, 24",
+  },
   "local": {
     question: "Why could the valley floor be foggy at dawn while the slopes above it are clear?",
     why: "After sunset, denser air can drain off the cooled slopes. It pools near the valley floor. If that air cools to saturation, fog may cover the runway first. A report from a higher airport could miss it.",
@@ -76,7 +101,7 @@ export const reasoning = {
     find: "mountain breeze,valley breeze,downslope wind,upslope wind,diurnal,katabatic drainage,lee side,ridge crossing,terrain winds",
     source: "AWH 10, 16, 18 · AIM 7-6-7",
   },
-  "press/2": {
+  "press": {
     question: "What would you miss by looking at just the upper right of a station plot?",
     why: "The chart key tells you whether that space holds pressure or ceiling. On the aviation plot, pair the ceiling with visibility below the circle. A flight under a cloud layer can still run into poor visibility.",
     change: "At 18Z the general plot reads 081 and the aviation plot shows 18 with 3 below the circle. What changed since 15Z?",
@@ -92,7 +117,7 @@ export const reasoning = {
     find: "station pressure,sea level pressure,altimeter setting,pressure gradient,three cell circulation,wind around high and low",
     source: "PHAK 12 · AWH 8, 10",
   },
-  "press": {
+  "press/2": {
     question: "Why does a shaft pointing east on a station plot mean a westbound airplane could get a tailwind?",
     why: "The shaft points into the wind. Air comes from the east, moves toward the west and can help a westbound flight. Check the wind at the altitude you’ll fly.",
     change: "Reverse course. The shaft still points east with one pennant, a full barb and a half barb. What component would you have heading due east in that air?",

@@ -2,6 +2,26 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl7p-03": [
+    "The air outside still cools 2 °C per 1,000 ft. This time the parcel starts saturated and cools 1.5 °C per 1,000 ft. What changes after the same 3,000 ft rise?",
+    "The parcel ends up warmer and tends to rise", "The parcel ends up cooler and tends to sink",
+    "The parcel cools 4.5 °C compared with 6 °C outside. Heat released by condensation let it stay 1.5 °C warmer. The layer is conditionally unstable.", "AWH 12, 13"
+  ],
+  "gl7-10": [
+    "Now warm, humid air flows over cold water. Which problem could replace the bumps near the surface?",
+    "A stable layer with low cloud or fog", "Stronger thermals from surface cooling",
+    "Cooling from below makes a shallow layer denser and harder to mix. The air may reach saturation over the cold water. Check visibility along the coast.", "AWH 11, 18"
+  ],
+  "gl7-11": [
+    "Around sunset you see the air temperature drop from 18 to 14 °C. The dew point remains 13 °C. Has the air gained water vapor?",
+    "A narrower spread alone does not show that", "Yes, the smaller spread proves more vapor entered",
+    "At constant pressure, cooling alone can bring the air closer to saturation. Look for worsening visibility and monitor changes before committing to the return leg.", "AWH 6, 18"
+  ],
+  "gl7-12": [
+    "The next field reports 24/16 in the METAR. At about 400 ft per degree Celsius, where might rising air from that field first reach saturation?",
+    "About 3,200 ft above that field", "About 1,800 ft above that field",
+    "An 8 °C spread gives about 3,200 ft of lift. Dividing by 4.4 uses the Fahrenheit shortcut and would put you too low. Check observations for the actual ceiling.", "AWH 12, 24"
+  ],
   "gl7x-01": [
     "Two adjacent fields are equally sunny. One is wet grass and one is dark asphalt. Could thermals develop over just one of them?",
     "Yes, the surfaces can warm at different rates", "No, they both receive the same sunlight",

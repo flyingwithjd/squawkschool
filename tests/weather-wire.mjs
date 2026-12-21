@@ -1,5 +1,6 @@
 // BASE=http://127.0.0.1:8824/ [MOTION=1] node tests/weather-wire.mjs
 import assert from "node:assert/strict";
+import {compare} from "../js/viz/parcel.js";
 import { diagramTest } from "./viz-driver.mjs";
 
 await diagramTest(async ({open, press, fit:checkFit, width}) => {
@@ -43,11 +44,26 @@ await diagramTest(async ({open, press, fit:checkFit, width}) => {
   const parcel = await open("gl7/stab", "figure.parcel");
   await fit(parcel);
   await steady(parcel);
-  if (!moving) assert.match(await parcel.locator("svg").textContent(), /After release.*warmer/);
+  assert.match(await parcel.locator("svg").textContent(), /At release.*3 °C colder/);
+  await parcel.locator("input").fill("3.5");
+  assert.match(await parcel.locator("svg").textContent(), /At release.*1.5 °C warmer/);
   await choose(parcel, "sat");
   await parcel.locator("input").fill("-1");
   await fit(parcel);
-  if (!moving) assert.match(await parcel.locator("svg").textContent(), /colder/);
+  assert.match(await parcel.locator("svg").textContent(), /colder/);
+  for(const water of ["dry","sat"]){
+    await choose(parcel,water);
+    for(let env=-1;env<=4;env+=.5){
+      await parcel.locator("input").fill(String(env));
+      const {air,parcel:t,change}=compare(env,water==="sat");
+      assert.equal(air,20-3*env);
+      assert.equal(t,water==="sat"?15.5:11);
+      assert.equal(change,t===air?"stays level":t<air?"sinks back":"keeps rising");
+      const chart=await parcel.locator("svg").textContent();
+      assert.ok(chart.includes("Air"+air+" °CParcel"+t+" °C"),chart);
+      await fit(parcel);
+    }
+  }
   await parcel.locator("input").fill("1.5");
   assert.match(await parcel.locator("svg").textContent(), /Same temperature/);
 

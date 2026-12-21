@@ -111,7 +111,7 @@ export const FIRST_LOOK = {
   fl7: { wrap: ["fl7-01", "fl7-02"] },
   gl7: {
     check1: ["gl7x-01", "gl7-01", "gl7-05", "gl7x-06", "gl7x-07"],
-    check2: ["gl7-10", "gl7-11", "gl7-12", "gl7-13", "gl7-19"],
+    check2: ["gl7p-03", "gl7-10", "gl7-11", "gl7-12", "gl7-19"],
     check3: ["gl7-15", "gl7-16", "gl7x-13", "gl7x-15", "gl7-17"],
     wrap: ["gl7-23", "gl7-28", "gl7-29", "gl7x-08", "gl2c-91"]
   },

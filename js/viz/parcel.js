@@ -1,73 +1,84 @@
-// Stability (PHAK 12): give a parcel of air a push up to 3,000 ft, then let go. It cools at its adiabatic rate (3 °C per
-// 1,000 ft dry, about 1.5 °C saturated); the air around it cools at the environmental lapse rate you set. Warmer than its
-// surroundings, it keeps rising (unstable); colder, it sinks back (stable). Continuous loop, on screen only, 30 fps cap.
-import { slider, chips, row, sceneClock } from "./base.js?v=c7741bf882";
-import { pxScene, T, L, C, INK, GRAY, r1 } from "./kit.js?v=c7741bf882";
-import { selectedInk as GOLD } from "./wire-palette.js?v=c7741bf882";
-import { reduced } from "../core/util.js?v=c7741bf882";
+// AWH 12–13. Idealized constant rates, no mixing. Compare both
+// temperatures at one height and keep those readings still during motion.
+import {slider, chips, sceneClock} from "./base.js?v=c7741bf882";
+import {weatherWindow} from "./weather-window.js?v=c7741bf882";
+import {reduced} from "../core/util.js?v=c7741bf882";
+import {line,path,label,box,arrow,blue,gold,dim,ink,many,dot,green} from "./plot.js?v=c7741bf882";
+import {hangar,pine,edge,halo} from "./drafting.js?v=c7741bf882";
 
-const T0 = 20, HMAX = 10000, HPUSH = 3000, CYC = 7;
+const surface=20, lift=3; // °C, thousands of feet
+const x=t=>130+(t+5)*5.85;
+const y=k=>218-k*25;
+const celsius=t=>t+" °C";
+const rate=value=>value===0?"No change":(value<0?"Warms ":"Cools ")+celsius(Math.abs(value));
+
+export function compare(env,sat) {
+  const lapse=sat?1.5:3;
+  const air=surface-lift*env, parcel=surface-lift*lapse;
+  const difference=parcel-air;
+  const change=difference>0?"keeps rising":difference<0?"sinks back":"stays level";
+  const contrast=difference?celsius(Math.abs(difference))+(difference>0?" warmer":" colder"):"Same temperature";
+  return {lapse,air,parcel,difference,change,contrast};
+}
+
+const ground=path("M0 186L15 166 31 182 40 179 72 207 95 200 118 209V218H0Z","#436280",1,"#1a3047")+
+  path("M15 167L11 190 25 182 44 203 56 206M93 202L81 212",edge,1)+
+  hangar(37,218,.76)+pine(10,218,1.3)+pine(25,218,.88)+pine(69,218,.63)+line(0,218,345,218,edge);
+const readout=(left,title,t,c)=>box(left,9,164,43,c+"0a",c+"4f",6)+
+  label(left+10,37,title,c,"start",15)+label(left+154,38,celsius(t),ink,"end",19);
+
+function chart(env,state) {
+  const {air,parcel,difference,lapse,contrast}=state;
+  const gap=dot(x(air),y(3),4.4,blue,"#0a1422",1.6)+
+    dot(x(parcel),y(3),6.2,difference?gold:"#0000",difference?"#0a1422":gold,2);
+  const outcome=difference===0?line(70,y(3),110,y(3),green,3):
+    arrow(93,y(3)+Math.sign(difference)*13,93,y(3)-Math.sign(difference)*49,gold,2.5,8);
+  return readout(12,"Air",air,blue)+readout(184,"Parcel",parcel,gold)+
+    ground+
+    many(5,i=>line(119,y(1.5*i),345,y(1.5*i),edge,.75))+
+    many(2,i=>label(9,y(3*(i+1))+5,(i+1)*3+",000 ft",i===0?ink:dim,"start",14))+
+    label(9,237,"Surface",dim,"start",14)+
+    many(4,i=>line(x(i*10),68,x(i*10),218,"#283f56")+
+      label(x(i*10),237,celsius(i*10),dim,"middle",13.5))+
+    line(65,y(3),345,y(3),ink,1.25,"3 4")+
+    line(93,218,93,y(3),gold+"88",2,"4 4")+outcome+
+    line(x(surface),218,x(surface-6*env),68,blue,2.3)+
+    line(x(surface),218,x(surface-6*lapse),68,gold,2.4,"6 4")+gap+
+    `<g data-parcel>${halo(0,0,19)+dot(0,0,8,gold+"30",gold,2.2)+dot(-2,-2,2,ink)}</g>`+
+    line(7,249,353,249,edge,.75)+
+    label(12,272,"At release",dim,"start",15)+label(348,272,contrast,gold,"end",16.5);
+}
+
 export function mount(host) {
-  let env = 3.5, sat = false;
-  const S = pxScene(host, { cls: "parcel", heading: true, corners: { tl: "Lift a parcel of air", tr: "PHAK 12" } }, draw);
-  const clock = sceneClock(S.F);
-  function reset() {
-    clock.seconds = 0;
-    S.redraw();
-  }
-  chips(row(S.F.ctrl), [["dry", "Dry parcel · 3 °C"], ["sat", "Saturated · ~1.5 °C"]], "dry", (v) => { sat = v === "sat"; reset(); }, { label: "Parcel" });
-  slider(row(S.F.ctrl), { label: "Air cools", min: -1, max: 4, step: 0.5, value: env, fmt: (x) => `${x} °C/1k ft`, oninput: (x) => { env = x; reset(); } });
-
-  function draw(g, W, H, top) {
-    const ph = W < 520, gp = sat ? 1.5 : 3, d = env - gp;
-    const st = d > 0.01 ? "unstable" : d < -0.01 ? "stable" : "neutral";
-    const x0 = ph ? 48 : 72, x1 = W - (ph ? 19 : 30), y0 = H - 54, y1 = top + 36;
-    const X = (temp) => x0 + (temp + 20) / 52 * (x1 - x0), Y = (h) => y0 - (h / HMAX) * (y0 - y1);
-    const te = (h) => T0 - env * h / 1000, tp = (h) => T0 - gp * h / 1000;
-    const air = { stroke: INK, w: 1.8 }, parcel = { stroke: GOLD, w: 1.8, dash: "5 4" };
-    const label = { size: ph ? 11 : 12, fill: GRAY, mono: false };
-    // Keep text clear of the plot, including at the highest and lowest lapse rates.
-    L(g, x0, top + 6, x0 + 24, top + 6, air);
-    T(g, x0 + 30, top + 10, ph ? "Air" : "Surrounding air", { ...label, fill: INK });
-    L(g, x1 - 70, top + 6, x1 - 46, top + 6, parcel);
-    T(g, x1, top + 10, "Parcel", { ...label, anchor: "end", fill: GOLD });
-    for (let hh = 0; hh <= HMAX; hh += 2000) {
-      T(g, x0 - 8, Y(hh) + 4, (ph && hh ? hh / 1000 + "k" : hh.toLocaleString()) + " ft", { ...label, anchor: "end" });
-      L(g, x0, Y(hh), x1, Y(hh), { stroke: GRAY, w: 1, op: hh ? 0.22 : 0.5 });
-    }
-    for (const tt of [-20, -10, 0, 10, 20, 30]) {
-      T(g, X(tt), y0 + 18, tt + " °C", { ...label, anchor: "middle" });
-    }
-    L(g, X(te(0)), y0, X(te(HMAX)), y1, air);
-    L(g, X(tp(0)), y0, X(tp(HMAX)), y1, parcel);
-    const link = L(g, 0, 0, 0, 0, { stroke: GRAY, w: 1.2, dash: "2 3" });
-    const ambient = C(g, 0, 0, 3.5, { fill: INK });
-    const marker = C(g, 0, 0, ph ? 7 : 9, { fill: "rgba(255,207,88,.25)", stroke: GOLD, sw: 2 });
-    const phase = T(g, 14, H - 12, "Lifting", { ...label, fill: INK }).firstChild;
-    const reading = T(g, W - 14, H - 12, "Same temperature", { ...label, anchor: "end", weight: 600, fill: GOLD }).firstChild;
-    const free = (f) => st === "unstable" ? HPUSH + (HMAX - HPUSH) * Math.min(1, f * f * (0.6 + d * 0.6)) :
-      st === "stable" ? HPUSH * Math.pow(1 - Math.min(1, f * (0.8 - d * 0.25)), 2) : HPUSH;
-
-    // Push for two seconds, release for four, then hold for one. A static
-    // figure shows the result after release, rather than both markers at zero.
-    clock.update = (t) => {
-      const tc = t % CYC;
-      const h = tc < 2 ? HPUSH * (tc / 2) ** 2 * (3 - tc) : free(Math.min(1, (tc - 2) / 4));
-      const x = r1(X(tp(h))), y = r1(Y(h)), a = r1(X(te(h))), delta = tp(h) - te(h);
-      link.setAttribute("x1", a);
-      link.setAttribute("x2", x);
-      link.setAttribute("transform", `translate(0 ${y})`);
-      ambient.setAttribute("transform", `translate(${a} ${y})`);
-      marker.setAttribute("transform", `translate(${x} ${y})`);
-      const state = tc < 2 ? "Lifting" : "After release";
-      const diff = Math.abs(delta) < 0.05 ? "Same temperature" : `${Math.abs(delta).toFixed(1)} °C ${delta > 0 ? "warmer" : "colder"}`;
-      if (phase.data !== state) phase.data = state;
-      if (reading.data !== diff) reading.data = diff;
+  const {F,svg,draw}=weatherWindow(host,"parcel","Lift to 3,000 ft",285,"AWH 13");
+  const clock=sceneClock(F);
+  let env=2,sat=false;
+  function show(){
+    const state=compare(env,sat);
+    const {lapse,air,parcel,difference,change}=state;
+    const outcome=difference>0?"Unstable":difference<0?"Stable":"Neutral";
+    const condition=env>1.5&&env<3;
+    const why=`Both start at 20 °C. After 3,000 ft of lift, the ${sat?"saturated":"unsaturated"} parcel is ${celsius(parcel)} and the surrounding air is ${celsius(air)}. `+
+      (difference>0?"The warmer parcel is less dense and tends to rise.":difference<0?"The cooler parcel is denser and tends to sink.":"The parcel has no temperature advantage either way.");
+    const next=env<0?"You’ve made an inversion. The surrounding air warms with height. Check whether the other parcel can keep rising in that same layer.":
+      condition?`Change just the parcel. Condensation slows its cooling when saturated. At this setting only the saturated parcel continues up.`:
+      "Follow the solid blue line for the surrounding air and the dashed gold line for the parcel. The line farther right is warmer.";
+    draw(chart(env,state),why+" After release it "+change+".",
+      outcome+" · the parcel "+change,why,
+      `Parcel cooling in this model is ${celsius(lapse)} per 1,000 ft. `+next);
+    const bubble=svg.querySelector("[data-parcel]");
+    const smooth=t=>t*t*(3-2*t);
+    clock.seconds=0;
+    clock.update=seconds=>{
+      const at=seconds%8;
+      const altitude=at<2?lift*smooth(at/2):lift+Math.sign(difference)*2.65*smooth(Math.max(0,Math.min((at-3.2)/3.5,1)));
+      bubble.setAttribute("transform",`translate(93 ${y(altitude).toFixed(2)}) scale(${(.9+altitude*.06).toFixed(3)})`);
+      bubble.setAttribute("opacity",Math.min(at*4,1,(8-at)*2).toFixed(2));
     };
-    clock.update(reduced() ? 3.6 : clock.seconds);
-    const big = st === "unstable" ? "Unstable: it keeps rising" : st === "stable" ? "Stable: it sinks back" : "Neutral: it stays put";
-    S.F.caption(`Air ${env < 0 ? "warms " + -env : "cools " + env} °C/1,000 ft · parcel ${gp} °C`, big);
-    S.F.explain(`A rising parcel expands and cools: 3 °C per 1,000 ft while dry, more slowly (1.1–2.8 °C) once saturated, because condensing water releases heat. If the air around it cools faster than the parcel, the parcel stays warmer and lighter and keeps rising: <strong>unstable</strong>, with cumulus, showers and bumps. If the air cools more slowly, or warms with height (an <strong>inversion</strong>), the parcel ends up colder and sinks back: <strong>stable</strong>, with stratus, haze and smooth air. <span class="src">PHAK 12</span>`);
+    clock.update(reduced()?2.5:0);
   }
-  return { destroy() { S.F.destroy(); } };
+  chips(F.ctrl,[["dry","Unsaturated"],["sat","Saturated"]],"dry",k=>{sat=k==="sat";show();},{label:"Air parcel"});
+  slider(F.ctrl,{label:"Air per 1,000 ft",min:-1,max:4,step:.5,value:env,fmt:rate,oninput:n=>{env=n;show();}});
+  show();
+  return F;
 }

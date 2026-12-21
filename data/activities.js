@@ -3,7 +3,7 @@
 export const ACTIVITIES = {
   "gl5/effects": ["Burn fuel from one station and then the other. Watch the gold dot move relative to the green limits."],
   "gl9/terrain": ["Compare the same fields in a headwind and a tailwind. Which one still gives you room to turn?"],
-  "gl7/press": ["Set a wind from the east, then build up to 65 kt. Read the flags from the outer end.", "Keep 15Z selected and switch charts. What does 105 mean in each? Check Labels, then try the 18Z observation."],
+  "gl7/press": ["Keep 15Z selected and switch charts. What does 105 mean in each? Check Labels, then try the 18Z observation.", "Set a wind from the east, then build up to 65 kt. Read the flags from the outer end."],
   "gl7/mass": ["Keep the air the same and change the surface underneath it. Watch the lowest part of the air mass."],
   "gl7/precip": ["Melt the snow aloft. Vary the layer below it and follow what reaches the ground."],
   "gl8/obs": ["Move the shower away from the radar. Compare its top with the bottom of the beam."],
@@ -188,8 +188,8 @@ export const ACTIVITIES = {
   // GL7 · Weather Theory
   "gl7/circ": ["Compare Surface and Aloft. For a flight east, predict which side of the high would help you, then try Fly east."],
   "gl7/local": ["Switch Coast and Valley from day to night. At Ridge, reverse the wind and find the sinking air."],
-  "gl7/stab": ["Keep the environmental cooling rate steady. Compare the dry and saturated parcels after release."],
-  "gl7/moist": ["Bring the dew point closer to the temperature. Follow the two lines to where they meet."],
+  "gl7/stab": ["Keep the outside air cooling at 2 °C per 1,000 ft. Compare both parcels at 3,000 ft, then follow the gold arrow."],
+  "gl7/moist": ["Bring the two temperatures closer together. Now raise just the field elevation. Which height changes?"],
   "gl7/cloud": ["Compare Scattered and Broken at the same height. Which report gives you a ceiling there?", "Change the low layer from four to five eighths. Which cloud base sets the ceiling now?"],
   "gl7/fog": ["Compare Radiation and Advection. Trace how the air cools in each example."],
   "gl7/front": ["Rotate the view to see the slope. Compare the clouds ahead of the cold and warm fronts."],
@@ -357,7 +357,7 @@ export const ACTIVITIES = {
 export const OPENERS = {
   "gl5/effects": "The airplane starts inside the envelope and gets lighter on the way home. Can the CG still go out of limits?",
   "gl9/terrain": "A runway is straight ahead. The wind is on your nose. How much of your gliding distance will you lose?",
-  "gl7/press": "Which way is the air moving when the long shaft points east?",
+  "gl7/press": "Trace the shaft out of the circle. Is the air moving that way or toward the station?",
   "gl7/mass": "A cold air mass has crossed a warm lake. Would you expect smooth air on the far shore?",
   "gl7/precip": "It’s below freezing at the airport. Why might you get liquid rain instead of snow?",
   "gl8/obs": "You see gray sky ahead, but the radar map looks clear. Is the beam even looking at that part of the sky?",
@@ -473,7 +473,7 @@ export const OPENERS = {
   "gl7/circ": "Follow the air around a high and a low in the Northern Hemisphere.",
   "gl7/local": "You’re beside the coast. What direction would you expect the wind to blow after dark?",
   "gl7/stab": "Imagine lifting a small pocket of air. Will it keep rising on its own?",
-  "gl7/moist": "A cloud begins to form where the temperature meets the dew point.",
+  "gl7/moist": "Could you use a temperature and dew point to estimate where cumulus clouds might form?",
   "gl7/cloud": "Two reports put clouds at the same height. Does each describe a ceiling?",
   "gl7/fog": "The runway is disappearing into fog. How did the air reach saturation?",
   "gl7/front": "Look at the slope of the boundary where warm and cold air meet.",
