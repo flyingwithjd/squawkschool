@@ -473,8 +473,8 @@ export function sketch(unit,id,step) {
     case "gps": case "lost": case "night45": return leg(id,next,unit);
     case "docs":return requiredPapers(next);
     case "fuel": return unit==="gl14"?leg(id,next,unit):fuelSample(next);
-    case "alt":case "pitot":case "turb":case "mag":case "carb":
     case "horn": return climbWarning(next);
+    case "alt":case "pitot":case "turb":case "mag":case "carb":
     case "accel":case "wingdrop":case "fix":case "vac":case "spinrec":
       return instruments(id,next);
     case "tired":return strip("FITNESS",["SLEEP","5 hours"],["SHIFT","12 hours"]);

@@ -16,6 +16,10 @@ const codes=new Set(JSON.parse(readFileSync(new URL("./fixtures/acs-6c.json",imp
 let seed=127;
 const rng=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 let longest=0,shortest=0,count=0;
+// A valid SVG can still depict the wrong problem. Guard both beats
+// against switch fallthrough, and check the instrument each case needs.
+const sceneOwners=new Map();
+const instrumentClues={alt:"AMPS",pitot:"KNOTS",turb:"KNOTS",mag:"RPM",carb:"RPM"};
 const positions=[0,0,0],sums=[0,0,0];
 for (const [unit,list] of Object.entries(SCEN)){
   assert.equal(new Set(list.map(s=>s.id)).size,list.length);
@@ -31,6 +35,11 @@ for (const [unit,list] of Object.entries(SCEN)){
       const opts=decision.o;
       const art=sketch(unit,item.id,n);
       assert.ok(art && !/NaN|Infinity|undefined/.test(art),item.id);
+      const key=unit+"/"+item.id;
+      const prior=sceneOwners.get(art);
+      assert.ok(!prior||prior===key,`${key} reuses the graphic for ${prior}`);
+      sceneOwners.set(art,key);
+      if(instrumentClues[item.id])assert.ok(art.includes(">"+instrumentClues[item.id]+"<"),key);
       assert.equal(opts.filter(o=>o[1]==="best").length,1);
       assert.equal(opts[0][1],"best");
       assert.equal(opts.length,3);
