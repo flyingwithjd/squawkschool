@@ -9,7 +9,7 @@ export async function loadModel(id) {
   return models[id];
 }
 const button = (text, onclick, cls="")=>h("button",{type:"button",class:cls,onclick},text);
-export async function mount(host,{id, draft={}, test=false, onAnswer, onNext}={}) {
+export async function mount(host,{id, draft={}, test=false, onAnswer, onNext, nextLabel}={}) {
   const m = await loadModel(id);
   if (!host.isConnected) return;
   const {name, ability} = lookup(id);
@@ -93,13 +93,13 @@ export async function mount(host,{id, draft={}, test=false, onAnswer, onNext}={}
         b.classList.toggle("wrong",!ok&&v===a.pick);
         if (v===0 || v===a.pick) b.firstChild.textContent = v===0 ? "✓" : "×";
       });
-      const next = button(onNext ? "Next check →" : "New example →",()=>{
+      const next = button(nextLabel?.() || (onNext ? "Next check →" : "New example →"),()=>{
         delete draft.attempt;
         if (onNext) onNext();
         else { check(); focus(); }
       },"expt-next");
       const summary = ok ? "That’s right." : t.wrong[a.pick-1][1];
-      const when = a.result ? "Check again " + fmtDue(a.result.due) : "";
+      const when = a.result ? (a.result.due <= Date.now() ? "Another check is due" : "Check again " + fmtDue(a.result.due)) : "";
       reply.replaceChildren(h("p",{},h("strong",{},summary)," "+t.why),
         h("div",{class:"expt-foot"},h("span",{},when),next));
       action.textContent = "Explore";

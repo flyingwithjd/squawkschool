@@ -93,7 +93,8 @@ function storePositions() {
 }
 
 function fallback(hash) {
-  const [, section, sub] = hash.split("/");
+  const [, section, sub, detail] = hash.split("/");
+  if (section === "flight" && detail && ["checks","trips"].includes(sub)) return "#/flight/"+sub;
   if (section === "flight" && sub) return "#/flight";
   if (["lesson","module","notebook","coverage"].includes(section)) return "#/course";
   if (["acs","procedures","accidents","glossary","guide","figures"].includes(section) && sub) return "#/" + section;
@@ -126,6 +127,8 @@ function nameBack(hash) {
   const [, section, id, part] = (current.from || fallback(hash)).split("/");
   let label = destinations[section] || "Now";
   let title = label;
+  if (section === "flight" && id === "checks") label = title = "Checks";
+  if (section === "flight" && id === "trips") label = title = "Trips";
   if (section === "flight" && id === "cockpit") label = title = "Cockpit";
   if (section === "lesson" && id) {
     const step = current.fromStep ?? part;

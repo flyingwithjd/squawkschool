@@ -37,7 +37,7 @@ export function cutback(full,offset,closed,reveal=true) {
     (closed?label(347,190,"Closed end",red,"end"):"");
 }
 
-export function nightTaxi(number=9) {
+export function nightTaxi(number=9,legend=true) {
   const near=String(number),far=String(number+18), c="#f1c154";
   const sign=group(
     box(-61,-16,122,32,"#220c12","#e5624b",3)+box(-59,-14,118,27,"#992923","none",1)+
@@ -63,7 +63,7 @@ export function nightTaxi(number=9) {
     line(306,107,306,132,steel,2)+box(292,89,28,19,"#111b25",edge,3)+halo(300,99,9,gold)+dot(312,99,3,"#796232")+
     path("M0 199L16 190 65 180 141 171H221L295 181 343 190 360 199Z",edge,1.2,shadow)+
     path("M70 183Q178 166 290 183M112 175Q178 166 247 175",steel,.7)+
-    label(11,21,"TAXIWAY B",dim,"start")+label(349,21,"TOWER OPEN",ink,"end");
+    (legend?label(11,21,"TAXIWAY B",dim,"start")+label(349,21,"TOWER OPEN",ink,"end"):"");
 }
 
 export function routeFork(k,scene=0) {

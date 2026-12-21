@@ -11,6 +11,7 @@ document.addEventListener("contextmenu", blockVizSelect);
 // Resolve only the requested view. Keep the current page mounted until
 // the next one is ready, including its text on direct lesson links.
 const routes = [
+  [/^#\/flight\/checks(?:\/([\w-]+))?$/, "lab-checks", "checks", "flight"],
   [/^#\/flight\/cockpit(?:\/(setup|mags))?$/, "cockpit", "mountCockpit", "flight"],
   [/^#\/flight(?:\/([0-5]))?$/, "flight", "flightLab", "flight"],
   [/^#?\/?$/, "overview", "home", "home"],
@@ -42,12 +43,14 @@ const routes = [
   [/^#\/about$/, "resources", "about", "tools"],
 ];
 
-let study, styles;
-function studyStyles() {
-  const template = document.getElementById("study-styles");
+let study;
+const styles = {};
+function studyStyles(section="study") {
+  const template = document.getElementById(section+"-styles");
+  if (!template) return; // An earlier cached HTML shell may already include Flight Lab.
   // Insert in cascade order, in parallel with the destination's scripts.
   // A cached promise also covers a second navigation during the fetch.
-  return styles ??= Promise.all([...template.content.children].map(link => new Promise((resolve, reject) => {
+  return styles[section] ??= Promise.all([...template.content.children].map(link => new Promise((resolve, reject) => {
     link.onload = resolve;
     link.onerror = () => reject(new Error("Could not open " + link.href));
     template.before(link);
@@ -96,7 +99,8 @@ async function route(event) {
   const hash = location.hash || "#/";
   const superseded = () => id !== visit || hash !== (location.hash || "#/");
   try {
-    const [{nav, mount}] = await Promise.all([resolvePage(hash), /^#\/?$/.test(hash) ? null : studyStyles()]);
+    const [{nav, mount}] = await Promise.all([resolvePage(hash), /^#\/?$/.test(hash) ? null : studyStyles(),
+      hash.startsWith("#/flight") ? studyStyles("flight") : null]);
     if (superseded()) return;
     document.getElementById("toast")?.classList.remove("on");
     beginVisit(event);

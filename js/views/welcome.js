@@ -29,12 +29,23 @@ export function finishHome(p) {
   const slot=display.querySelector(".hero172-opening");
   import("./hero172.js?v=c7741bf882").then(m=>{if(slot.isConnected)return m.mountHero172(slot)})
     .catch(() => { if (slot.isConnected) slot.style.background = 'url("assets/skyhawk-home.webp") center / contain no-repeat'; });
+  // A Flight Lab visit can precede the student's first textbook page.
+  // Keep the first-visit path free of study data.
+  if (S().skillChecks) import("../core/transfer.js?v=c7741bf882").then(({ready})=>{
+    const n = ready().length;
+    if (!n || !display.isConnected) return;
+    const target = p.querySelector(".last-opened") || display;
+    target.insertAdjacentHTML("afterend",`<section class="home-plan home-checks">
+      <div><span class="label">Flight Lab · Due now</span>
+      <a href="#/flight/checks">Try ${n===1?"one new case":n+" new cases"} from earlier practice →</a></div>
+      <a class="btn" href="#/flight/checks/${ready()[0]}">Start review</a></section>`);
+  }).catch(()=>{}); // A failed extra reminder should never prevent navigation.
   const lab=S().lab;
   const count=validCircuit(lab) ? lab.answers.filter(Number.isInteger).length : 0;
   const card=(href,key,title,copy)=>`<a href="${href}" class="home-card">${drawing(key)}<div><h3>${title}</h3><p>${copy}</p></div><span aria-hidden="true">↗</span></a>`;
   p.insertAdjacentHTML("beforeend",`<section class="home-practice"><div class="list-head"><h2>Practice</h2><a href="#/tools">All tools →</a></div>
     <div class="home-options">
-      ${card("#/flight","route","Flight Lab",count ? `${count} of ${decisionCount} decisions · ${count===decisionCount?"Review your flight":"Pick up where you left off"}`:"Fly a busy pattern, handle a surprise or shuffle the challenges.")}
+      ${card("#/flight","route","Flight Lab",count ? `${count} of ${decisionCount} decisions · ${count===decisionCount?"Review your flight":"Pick up where you left off"}`:"Fly the pattern, try a cross-country trip or check a skill.")}
       ${card("./radio/","tower","Radio Trainer","Talk to Ground, Tower or local traffic.")}
       ${card("#/ktest","test","Practice test","60 FAA-style questions in two hours.")}
     </div></section>${foot()}`);

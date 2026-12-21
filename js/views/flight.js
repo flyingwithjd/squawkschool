@@ -1,3 +1,4 @@
+import { labNav } from "./lab-nav.js?v=c7741bf882";
 import { S, save } from "../core/store.js?v=c7741bf882";
 import { flightModes, newLabFlight, resumeCircuit, validCircuit, circuitStops } from "../core/circuit.js?v=c7741bf882";
 import { planFlight } from "../core/flight-plan.js?v=c7741bf882";
@@ -110,8 +111,8 @@ export function flightLab(main, jump) {
     const step = steps[i];
     const mode = lab.v===3 ? lab.mode : "classic";
     const selected = flightModes.find(([id])=>id===mode)[1];
-    const title = `<header class="lab-header">
-      <div><span class="label">Squawk Field · Non-towered</span><h1>Flight Lab</h1></div>
+    const title = labNav("local") + `<header class="lab-header">
+      <div><span class="label">Squawk Field · Non-towered</span></div>
       <div><a class="btn ck-entry" href="#/flight/cockpit">Cockpit ↗</a>
         <label class="lab-mode">Situation <select id="lab-mode">${flightModes.map(([id,label])=>
           `<option value="${id}" ${mode===id?"selected":""}>${label}</option>`).join("")}</select></label>

@@ -33,7 +33,17 @@ export const fix = {
   check(n) {
     const gs=n%2?120:90, minutes=6+n%6*2, span=gs*minutes/60;
     const {art,desc}=position(n%2,false,gs,span);
-    const sign=["bridge","river crossing","highway bridge"][n%3];
+    const sign=["bridge","river crossing","highway bridge"][Math.floor(n/3)%3];
+    const match=!(n%2), proof=`At ${gs} kt for ${minutes} minutes, you cover ${span} NM. Both position symbols come from GPS 1.`;
+    if (n%3===1) return trial(art,desc,"Flying due east from a known fix, your independently measured groundspeed has been constant. What does elapsed time predict?",
+      "You should be over the crossing",proof+" Confirm the landmark outside.",
+      ["You should be three miles beyond it","Check the distance from time and speed before trusting a symbol."],
+      ["You should be three miles short","Convert minutes to hours, then multiply by groundspeed."]);
+    if (n%3===2) return trial(art,desc,"You positively identify the bridge directly below. How does that compare with the two displays?",
+      match?"One GPS position agrees with the bridge":"One GPS position disagrees with the bridge",
+      "The symbol on each screen shows you "+(match?"over the bridge. ":"east of the bridge. ")+proof,
+      ["Two independent fixes confirm your position","Both screens repeat the same receiver."],
+      [match?"Both symbols put you east of the bridge":"The tablet shows the bridge under you","Look for the crossing of the road and the river."]);
     return trial(art,desc,`Flying east on course from a known fix. Which evidence can independently check both maps near the ${sign}?`,
       "Identify the crossing outside and check elapsed time",
       `${gs} kt × ${minutes}/60 h = ${span} NM. Compare charted features with the view outside. The yellow lines trace one receiver feeding both displays.`,
