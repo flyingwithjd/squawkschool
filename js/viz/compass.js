@@ -1,79 +1,115 @@
-// Runway numbering on a compass rose (AIM 4-3-6, AIM 2-3-3). Turn the runway; read both numbers;
-// add parallels to see L/C/R swap ends; then quiz yourself on which way a runway points.
-import { frame, chips, slider, svg, drawOn, ACC, FAINT, FAINT2, INK } from "./base.js?v=c7741bf882";
-import { s, h, shuffle } from "../core/util.js?v=c7741bf882";
-import { T } from "./shapes.js?v=c7741bf882";
-const CX = 1060, CY = 440, R = 330, D2R = Math.PI / 180;
-const pt = (a, r) => [CX + r * Math.sin(a * D2R), CY - r * Math.cos(a * D2R)];
-export const rwyNum = (hdg) => { let n = Math.round(((hdg % 360) + 360) % 360 / 10); if (n === 0) n = 36; return n; };
-const card = (a) => ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"][Math.round((((a % 360) + 360) % 360) / 45) % 8];
-import { responsive, vb } from "./phone.js?v=c7741bf882";
-export const mount = responsive(build);
-function build(host, opts, PH, saved) {
-  const F = frame(host, { heading:true, cls: "capin", corners: { tl: PH ? "Runway numbers" : "Runway numbering · magnetic", tr: PH ? "AIM 4-3-6" : "AIM 4-3-6 · AIM 2-3-3" } });
-  const el = svg(F.stage, vb(F, PH, [0, 0, 1600, 900], [650, -10, 820, 845])); const g = s("g", {}, el);
-  // rose
-  for (let a = 0; a < 360; a += 5) { const big = a % 30 === 0, mid = a % 10 === 0; const [x1, y1] = pt(a, R), [x2, y2] = pt(a, R - (big ? 26 : mid ? 16 : 8));
-    s("line", { x1, y1, x2, y2, stroke: big ? FAINT2 : FAINT, "stroke-width": big ? 2 : 1.2 }, g);
-    if (big) { const [tx, ty] = pt(a, R + 30); const lab = { 0: "N", 90: "E", 180: "S", 270: "W" }[a] ?? String(a / 10); T(g, tx, ty + 7, lab, { anchor: "middle", size: PH ? 26 : 18, op: PH ? 0.7 : 0.55 }); } }
-  s("circle", { cx: CX, cy: CY, r: R, fill: "none", stroke: FAINT, "stroke-width": 1.5 }, g);
-  const rw = s("g", {}, g), arrowG = s("g", {}, g);
-  const big1 = T(g, PH ? 700 : 110, PH ? 160 : 300, "", { size: PH ? 120 : 150, op: 1, sans: true, weight: 800, upper: false });
-  const sub1 = T(g, 116, 374, "", { size: 23, op: 0.6 }); if (PH) sub1.style.display = "none";
-  const big2 = T(g, PH ? 700 : 110, PH ? 800 : 560, "", { size: PH ? 70 : 90, op: 0.45, sans: true, weight: 800, upper: false });
-  const sub2 = T(g, 116, 620, "", { size: 23, op: 0.5 }); if (PH) sub2.style.display = "none";
-  let hdg = saved.hdg ?? opts.hdg ?? 274, par = saved.par ?? "1";
-  function draw(anim) { rw.innerHTML = ""; arrowG.innerHTML = "";
-    const n = rwyNum(hdg), m = rwyNum(hdg + 180), L = 520, W = 54;
-    const offs = par === "1" ? [0] : par === "2" ? [-1, 1] : [-1, 0, 1], gap = 96;
-    const lettersA = par === "1" ? [""] : par === "2" ? ["L", "R"] : ["L", "C", "R"];
-    offs.forEach((o, i) => { // o<0 is to the left when looking along hdg (approach for runway n)
-      const gg = s("g", { transform: `rotate(${hdg} ${CX} ${CY}) translate(${o * gap} 0)` }, rw);
-      const r = s("rect", { x: CX - W / 2, y: CY - L / 2, width: W, height: L, fill: "none", stroke: i === 0 && par !== "1" ? INK : INK, "stroke-width": 2, opacity: 0.85 }, gg);
-      s("line", { x1: CX, y1: CY - L / 2 + 70, x2: CX, y2: CY + L / 2 - 70, stroke: INK, "stroke-width": 2, "stroke-dasharray": "16 14", opacity: 0.45 }, gg);
-      // threshold for runway n sits at the far-from-heading end (y = CY + L/2), reading "up" the runway
-      const la = lettersA[i], lb = lettersA[lettersA.length - 1 - i];
-      const tA = T(gg, CX, CY + L / 2 - 22, String(n) + la, { anchor: "middle", size: PH ? 25 : 22, op: 1, sans: true, weight: 700, upper: false });
-      const tB = T(gg, CX, CY - L / 2 + 22, String(m) + lb, { anchor: "middle", size: PH ? 25 : 22, op: 0.7, sans: true, weight: 700, upper: false }); tB.setAttribute("transform", `rotate(180 ${CX} ${CY - L / 2 + 15})`);
-      if (i === 0 && anim) drawOn(r, { dur: 1200 }); });
-    // approach arrow for runway n: from outside the far end, pointing along hdg
-    const [ax, ay] = pt(hdg + 180, R + 64), [bx, by] = pt(hdg + 180, 276);
-    const a = s("line", { x1: ax, y1: ay, x2: bx, y2: by, stroke: ACC, "stroke-width": 4, "marker-end": "url(#ah)", filter: "url(#gw)" }, arrowG);
-    const [hx, hy] = pt(hdg, R - 2); s("circle", { cx: hx, cy: hy, r: 8, fill: ACC, filter: "url(#gw)" }, arrowG);
-    if (anim) drawOn(a, { dur: 900 });
-    big1.textContent = String(n); sub1.textContent = `land heading ${String(Math.round(hdg) % 360 || 360).padStart(3, "0")}° · ${card(hdg)}`;
-    big2.textContent = String(m); sub2.textContent = `the other end · heading ${String(Math.round(hdg + 180) % 360 || 360).padStart(3, "0")}°`;
-    const five = Math.round(hdg) % 10 === 5;
-    F.caption("Runway " + n, five ? "Ends in 5: could be either" : `${n} and ${m}: 180° apart`);
-    F.explain(`A runway's number is its magnetic heading rounded to the nearest 10°, with the last zero dropped: ${Math.round(hdg)}° becomes <b>${n}</b>. The other end is 180° away, so its number differs by 18: <b>${m}</b>.${five ? " A heading ending in 5 could be numbered either way." : ""}${par !== "1" ? " Parallels get L, C, R, read left to right <b>as you approach</b>, so the left runway from one end is the right runway from the other." : ""} <span class="src">AIM 4-3-6; AIM 2-3-3</span>`); }
-  const sl = slider(F.ctrl, { label: "Magnetic heading", min: 1, max: 360, value: hdg, fmt: (v) => String(v).padStart(3, "0") + "°", oninput: (v) => { hdg = v; draw(false); } });
-  chips(F.ctrl, [["1", "Single"], ["2", "L / R"], ["3", "L / C / R"]], par, (v) => { par = v; draw(true); }, { label: "Parallel runways" });
-  // quiz
-  const qb = h("button", { class: "chip", type: "button" }, "Quiz me"); F.ctrl.append(qb); const qWrap = h("div", { class: "quizrow", style: "flex-basis:100%;display:none" }); F.ctrl.append(qWrap);
-  let quiz = saved.quiz;
-  qb.addEventListener("click", () => {
-    const n = 1 + Math.floor(Math.random() * 36), right = n * 10;
-    quiz = { n, choices: shuffle([right, ...[90, 180, 270].map(d => (right + d) % 360 || 360)]) };
+// AIM 4-3-6 and 2-3-3. Track a physical strip as the direction reverses.
+// Keep the compass fixed to magnetic north, including after a change of end.
+import {frame,chips,slider} from "./base.js?v=c7741bf882";
+import {s,h,shuffle} from "../core/util.js?v=c7741bf882";
+import {responsive} from "./phone.js?v=c7741bf882";
+import {many,group,label,line,box,dot,grid,arrow,ink,blue,gold,dim} from "./plot.js?v=c7741bf882";
+import {edge,steel,ice,shadow,halo} from "./drafting.js?v=c7741bf882";
+import {paintNumber} from "./number-paint.js?v=c7741bf882";
+
+export const rwyNum = heading=>Math.round((heading%360+360)%360/10)||36;
+const fmt=h=>String(h%360||360).padStart(3,"0")+"°";
+const card=h=>["north","northeast","east","southeast","south","southwest","west","northwest"][Math.round(h/45)%8];
+const letters={"1":[""],"2":["L","R"],"3":["L","C","R"]};
+const reverse=side=>({L:"R",C:"C",R:"L","":""})[side];
+const opposite=h=>(h+180)%360||360;
+function rose(){
+  return grid(0,0,360,254,16,11)+dot(124,127,98,"#0b1825",edge)+
+    many(72,j=>group(line(0,-98,0,j%18===0?-86:j%6===0?-89:j%2===0?-93:-96,j%6===0?ice:steel,j%6===0?1.6:1),124,127,j*5))+
+    label(124,21,"N",ink)+label(124,244,"S",ink)+label(11,132,"W",ink)+label(236,132,"E",ink)+
+    box(251,0,109,254,shadow,"none",0)+line(251,0,251,254,edge)+line(262,127,349,127,edge);
+}
+function strip(number,other,x,chosen){
+  const c=chosen?ink:"#96b4d0",w=/[LCR]/.test(number) ? .246 : .32;
+  const len=/[LCR]/.test(number)?22:37;
+  return group(box(-14,-69,28,138,chosen?"#303a40":"#1b3043",chosen?gold:steel,1)+
+    line(0,-len,0,len,c,1.25,"5 4")+
+    many(2,i=>group(many(6,k=>line(-10+(k>2?2:0)+3.6*k,-67,-10+(k>2?2:0)+3.6*k,-61,c,1.6)),0,0,i*180))+
+    paintNumber(number,0,58,0,w,c)+paintNumber(other,0,-58,180,w,c)+
+    (chosen?arrow(0,88,0,72,gold,2,7)+halo(0,-77,10,gold):""),x,0);
+}
+function readout(name,hdg,y,top,c){
+  return label(305,y+26,top,c,"middle",14)+label(305,y+63,name,c,"middle",31)+
+    label(305,y+88,fmt(hdg),ink,"middle",16)+label(305,y+109,card(hdg),dim,"middle",14);
+}
+export const mount=responsive(build);
+function build(host,opts,ph,saved){
+  let hdg=saved.hdg??opts.hdg??274;
+  const F=frame(host,{heading:true,cls:"capin principle runway-ends",corners:{tl:"Magnetic north up",tr:"AIM 4-3-6"}});
+  const svg=s("svg",{class:"full",viewBox:"0 0 360 254",role:"img"},F.stage);
+  const sliderH=slider(F.ctrl,{label:"Magnetic heading",min:1,max:360,value:hdg,fmt,oninput:v=>{hdg=v;reset();}});
+  const sets=chips(F.ctrl,[["1","Single"],["2","L / R"],["3","L / C / R"]],saved.par??(opts.map==="lr"?"2":"1"),()=>{updateSides();reset();},{label:"Parallel runways"});
+  const side=chips(F.ctrl,[["L","Left"],["C","Center"],["R","Right"]],saved.side??"L",reset,{label:"Follow one strip"});
+  function updateSides(){
+    const options=letters[sets.value];
+    side.el.hidden=sets.value==="1";
+    side.enable(options);
+    if(!options.includes(side.value))side.set("L");
+  }
+  updateSides();
+  const flip=h("button",{class:"chip",type:"button"},"Other end");
+  const quizButton=h("button",{class:"chip",type:"button"},"Quiz me");
+  const row=h("div",{class:"quizrow"});
+  const actions=h("div",{class:"end-actions"},flip,quizButton);
+  F.ctrl.append(actions,row);
+  let quiz=saved.quiz;
+  function render(){
+    const suffix=sets.value==="1"?"":side.value;
+    const n=rwyNum(hdg),m=rwyNum(opposite(hdg)),a=n+suffix,b=m+reverse(suffix),all=letters[sets.value];
+    svg.innerHTML=rose()+group(all.map((s,i)=>strip(n+s,m+reverse(s),(i-(all.length-1)/2)*35,s===suffix)).join(""),124,127,hdg)+
+      readout(a,hdg,0,"Approach",gold)+readout(b,opposite(hdg),127,"Opposite",blue);
+    svg.setAttribute("aria-label",`Runway ${a} on ${fmt(hdg)} magnetic, ${card(hdg)}. From the opposite direction the same strip is ${b} at ${fmt(opposite(hdg))}. ${all.length} runway${all.length===1?"":"s"}.`);
+    const tie=hdg%10===5;
+    F.explain(`<b>${a} and ${b} share the same pavement.</b><p>${tie?fmt(hdg)+" is halfway between two headings, so either "+rwyNum(hdg-1)+" or "+n+" is possible. Here the number rounds up. Use the published designation.":(n===36?"Near magnetic north, use 36.":"Round "+fmt(hdg)+" to the nearest ten degrees. Drop the last zero to get "+n+".")+" The opposite end is 180° away."}${suffix?" Read left to right on approach. "+(suffix==="C"?"Center stays center.":"Left and right switch when you turn around."):""}</p>`);
+  }
+  function reset(){quiz=null;row.hidden=true;row.replaceChildren();render();}
+  flip.addEventListener("click",()=>{
+    hdg=opposite(hdg);
+    if(sets.value!=="1")side.set(reverse(side.value));
+    sliderH.set(hdg,false);
+    reset();
+  });
+  quizButton.addEventListener("click",()=>{
+    const n=1+Math.floor(Math.random()*36),right=n*10;
+    if(sets.value==="1"){
+      quiz={n,choices:shuffle([right,...[90,180,270].map(d=>(right+d)%360||360)]),right:String(right)};
+    }else{
+      const s=side.value,b=reverse(s),other=rwyNum(right+180),trap=b==="C"?"L":s;
+      quiz={n,s,choices:shuffle([other+b,other+trap,n+b,n+trap]),right:other+b};
+    }
+    render();
     showQuiz();
   });
-  function showQuiz() {
-    const { n, choices, answer } = quiz, right = n * 10;
-    qWrap.style.display = "";
-    qWrap.replaceChildren(h("p", { style: "margin:0 0 10px" }, `On final for Runway ${n}, which way will you be pointing, approximately?`));
-    function feedback(v) {
-      const ok = +v === right;
-      F.explain(`<b>${ok ? "Correct." : "Not quite."}</b> Add a zero to the runway number. Runway ${n} points about ${String(right).padStart(3, "0")}° magnetic. ${ok ? "" : `The opposite end is Runway ${rwyNum(right + 180)}.`} <span class="src">AIM 2-3-3</span>`);
+  function showQuiz(){
+    const {n,s,choices,answer,right}=quiz;
+    row.hidden=false;
+    row.replaceChildren(h("p",{},s?`Which end shares the pavement with ${n}${s}?`:`Which way does Runway ${n} point?`));
+    function feedback(v){
+      F.explain(`<b>${v===right?"Correct.":"Check the other end."}</b> ${s?`${n}${s} becomes ${right}. The numbers differ by 18. ${s==="C"?"Center stays center.":"Left and right swap."}`:`Add a zero to the number. Runway ${n} points about ${fmt(+right)} magnetic and the opposite end is ${rwyNum(+right+180)}.`}`);
     }
-    chips(qWrap, choices.map(o => [String(o), `${String(o).padStart(3, "0")}° ${card(o)}`]), answer, v => {
-      quiz.answer = v;
-      hdg = right;
-      sl.set(right, false);
-      draw(true);
+    chips(row,choices.map(o=>[String(o),s?o:fmt(o)+" "+card(o)]),answer,v=>{
+      quiz.answer=v;
+      hdg=n*10;
+      sliderH.set(hdg,false);
+      render();
       feedback(v);
-    }, { label: "Answer" });
-    if (answer && hdg === right) feedback(answer);
+    },{label:"Answer"});
+    if(answer)feedback(answer);
+    else {
+      // Avoid showing an unrelated strip while the learner predicts.
+      const name=n+(s||"");
+      svg.innerHTML=grid(0,0,360,254,16,11)+box(104,-4,152,268,"#223446",steel)+
+        line(109,0,109,254,ink,2)+line(251,0,251,254,ink,2)+
+        many(8,i=>line(121+(i>3?10:0)+i*15.5,191,121+(i>3?10:0)+i*15.5,242,ink,8))+
+        paintNumber(name,180,172,0,s ? .92:1.42,ink)+line(180,0,180,s?26:60,ink,3,"22 12")+
+        label(48,111,"Runway",dim)+label(48,151,name,gold,"middle",23)+
+        label(308,111,s?"Other end":"Heading",dim)+label(308,151,"?",gold,"middle",26);
+      svg.setAttribute("aria-label",`On approach to Runway ${name}. Predict the ${s?"opposite end":"magnetic heading"}.`);
+      F.explain("<p>Choose an answer to see both ends on the compass.</p>");
+    }
   }
-  draw(true);
-  if (quiz) showQuiz();
-  return { snapshot: () => ({ hdg, par, quiz }), destroy: () => F.destroy() };
+  F.explainEl.setAttribute("aria-live","polite");
+  render();
+  if(quiz)showQuiz();else row.hidden=true;
+  return {snapshot:()=>({hdg,par:sets.value,side:side.value,quiz}),destroy:()=>F.destroy()};
 }

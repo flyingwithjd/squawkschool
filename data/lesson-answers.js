@@ -93,7 +93,7 @@ export const ANSWERS = {
   "gl4/incursion": "You may enter the assigned runway, line up and wait. You still need a takeoff clearance before starting the takeoff roll.",
   "gl4/kinds": "Start with the Chart Supplement for published airport details. Check current NOTAMs for a temporary closure or a change since publication.",
 
-  "ap1/num": "The number changes by 18, wrapping around at 36. For example, the opposite end of Runway 09 is Runway 27.",
+  "ap1/num": "The numbers differ by 18. Add 18 to Runway 9 to get 27. Coming back, subtract 18.",
   "ap1/par": "Left and right swap because you’re looking from the other end. Runway 36L becomes 18R. A center runway stays C.",
   "ap1/prep": "Trace from your present position to the assigned runway. Mark turns, complex intersections, hot spots, runway crossings and every place you must hold short.",
 

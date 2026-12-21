@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "ap1-01": [
+    "On final your runway points about 004° magnetic. What number should you expect on a single runway?",
+    "36", "4",
+    "004° is close to 360°. Runway 4 would point about 040°.", "AIM 4-3-6"
+  ],
   "gl4x-13": [
     "Ground assigned Runway 27. Your route crosses 18 and you heard no crossing clearance. What changes that?",
     "An explicit clearance to cross 18", "A pilot reporting clear of 18",

@@ -108,7 +108,7 @@ export const ACTIVITIES = {
   "gl4/incursion": ["Switch from At the line to Farther along. Check the tail as well as the nose."],
   // AP1 · Runway Numbers
   "ap1/num": ["Rotate the heading and read both ends. Try Quiz me when you can predict the numbers."],
-  "ap1/par": ["Select L / C / R. Trace a single strip from one end to the other and compare the letters."],
+  "ap1/par": ["Pick a strip. Predict its letter before selecting Other end. Try it again with three runways."],
   "ap1/prep": ["Find the limit of your taxi route, then switch to In mist. What would you need to confirm?"],
   // AP2 · Runway Markings
   "ap2/types": ["Compare Visual, Nonprecision and Precision. Select a new marking to see it up close."],
