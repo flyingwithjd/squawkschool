@@ -82,38 +82,38 @@ export const SCEN = {
       deb: "Battery time depends on charge, condition and load. Make a landing plan before any more equipment drops off." },
   ],
   gl8: [
-    { id: "taf", t: "A TEMPO at arrival time", reading: "gl8/taf", acs: ["PA.I.C.R1"], src: "AWH 24 · AIM 7-1 · PHAK 2",
-      set: "You plan to arrive at 1800Z. The TAF includes TEMPO 1417/1419 3SM BR OVC015 on the 14th. Your minimums are a 3,000-foot ceiling and 5 miles.",
+    { id: "taf", t: "A TEMPO at arrival time", reading: "gl8/taf", acs: ["PA.I.C.R1"], src: "AWH 27 · NWSI 10-813 · PHAK 2",
+      set: "Your ETA is 1800Z on the 14th. The prevailing forecast meets your limits of a 3,000 ft ceiling and 5 SM visibility. The TAF also includes TEMPO 1417/1419 3SM BR OVC015.",
       steps: [
-        { q: "At what point should you change your plan?", o: [
-          ["Before leaving, move the arrival or delay.", "best", "Three miles and a 1,500-foot ceiling both miss your limits. The timing overlaps your arrival even though the lower conditions may be brief."],
+        { q: "When would you change the arrival plan?", o: [
+          ["Before leaving, move the arrival or delay.", "best", "The temporary window spans 17Z to 19Z on the 14th. At 18Z you could face 3 SM and a 1,500 ft ceiling. Both miss your limits."],
           ["After takeoff, if the prevailing group changes.", "poor", "The prevailing forecast can stay good throughout the temporary conditions."],
           ["On arrival, if the temporary group verifies.", "poor", "By arrival you may have lost fuel, daylight or an easy escape route."]] },
-        { q: "You delay, get an improved briefing and launch. Halfway there the ceiling starts dropping. Clear weather lies behind. What next?", o: [
+        { q: "You leave later after a new briefing puts you within limits. Halfway there, clouds ahead are lowering toward rising terrain. It’s clear behind you. What next?", o: [
           ["Turn back or divert while still clear.", "best", "Use a known escape route while you have weather, terrain and airspace margins."],
           ["Descend to keep the ground in view.", "poor", "Chasing the ceiling down shrinks your view of obstacles and your room to turn."],
           ["Press on to confirm the next report.", "poor", "Reports can lag local changes. The trend outside is reason enough to act."]] }],
       deb: "The temporary group describes conditions you may have to handle. Have a way out before you need one." },
-    { id: "storm", t: "A line of storms", reading: "gl8/adv", acs: ["PA.I.C.R1", "PA.VI.C.R3"], src: "AIM 7-1 · AWH 19 · PHAK 12",
-      set: "Datalink radar shows a line of severe storms crossing your route about 40 miles ahead. There’s a thin gap on the display. The airport behind you is clear.",
+    { id: "storm", t: "A line of storms", reading: "gl8/atcwx", acs: ["PA.I.C.R1", "PA.VI.C.R3"], src: "AIM 7-1-9 · AIM 7-1-26 · AWH 22.8 · NTSB SA-017",
+      set: "A convective SIGMET warns of severe storms crossing your route. Datalink radar shows the line about 40 miles ahead with a thin gap. The airport behind you and the route back are clear.",
       steps: [
         { q: "What is the best use of that image?", o: [
           ["Turn back early to land and wait.", "best", "Plan wide avoidance. FAA guidance calls for at least 20 miles from a severe storm or intense radar echo. Give a moving line more room as needed."],
           ["Aim for the center of the gap.", "poor", "The image combines earlier scans. It cannot show a safe path between cells in real time."],
           ["Fly along the edge of the returns.", "poor", "Hail, turbulence and outflow can extend well beyond the rain on the screen."]] },
-        { q: "Two hours later the rain stops. What would you use to decide whether to launch again?", o: [
+        { q: "You’re back on the ground. Two hours later the local rain stops. What would you use to decide whether to launch again?", o: [
           ["A fresh briefing for the whole route.", "best", "Check movement, new development, outflow, warnings, escape routes and fuel. Wait if you can’t maintain a wide margin."],
           ["A new image showing the field in the clear.", "poor", "The local runway can be clear while the route ahead is blocked."],
           ["The wind and ceiling at the destination.", "poor", "Good conditions at both ends can hide a line between them."]] }],
       deb: "Use datalink to stay well away from storms. A gap in an old image may already have closed." },
-    { id: "fog", t: "Evening arrival, narrowing spread", reading: "gl7/fog", acs: ["PA.I.C.R1"], src: "AWH 16 · PHAK 12",
-      set: "You plan to reach a riverside airport after sunset. The sky is clear, the wind calm. The temperature and dew point are now 2 °C apart and closing.",
+    { id: "fog", t: "Evening arrival, narrowing spread", reading: "gl7/fog", acs: ["PA.I.C.R1"], src: "AWH 18.1 · PHAK 12",
+      set: "You plan to reach a riverside airport after sunset. The sky is clear and the wind is calm. The temperature is falling and is now just 2 °C above the dew point.",
       steps: [
         { q: "Which risk most affects your arrival plan?", o: [
           ["Fog forming as the surface cools.", "best", "Clear skies favor rapid surface cooling. Moist air in a low river valley can reach saturation quickly."],
-          ["Gusts as the ground heats after sunset.", "poor", "Nighttime loss of surface heat weakens daytime mixing. The closing spread is the stronger clue."],
-          ["A rising cloud base as the air cools.", "poor", "Cooling toward the dew point favors condensation near the ground."]] },
-        { q: "The valley starts filling with fog. Your alternate is clear and reachable. What do you do?", o: [
+          ["A growing headwind as the surface cools.", "poor", "These observations don’t give a reason to expect increasing headwind. The shrinking temperature spread is the stronger clue."],
+          ["High overcast moving into the valley.", "poor", "The readings are at the surface. Air cooling to its dew point there can put the runway in cloud."]] },
+        { q: "Fog starts filling the valley. You can still see some runway lights from above. An alternate and the route to it are clear and within fuel range. What now?", o: [
           ["Divert before the route closes.", "best", "Even patchy fog can hide the approach or runway suddenly. Take the clear route while you have it."],
           ["Descend to check the runway lights.", "poor", "Lights seen from above can disappear as you try to look through the fog at a shallow angle."],
           ["Circle above the field until it clears.", "poor", "With continuing cooling overnight, you may simply use up your diversion fuel."]] }],

@@ -65,7 +65,7 @@ export default {
       kdr: { k: "Locate the conditions, altitude range and time in a PIREP.", d: "Give a pilot report with location, time, altitude, aircraft type and conditions.", r: "Missing a hazard because its layer differs from the initial altitude.", codes: ["PA.I.C.K4", "PA.I.C.R2a"] },
       viz: { type: "metar", opts: { kind: "pirep", kinds: ["pirep"] } } },
     { id: "scn", label: "Flight decisions", title: "When the forecast changes",
-      body: `<p>Make a weather decision with time to change your mind. Then see what happens along the route.</p>`,
+      body: `<p>In each situation, name the cue that would make you change course or delay. Choose an action. Then compare it with the next report or the view outside. Would you still make the same call?</p>`,
       viz: { type: "scenario", opts: { set: "gl8" } },
       kdr: { k: "Weather decisions: forecasts below your minimums, thunderstorms and fog.", d: "Make and revise a go/no-go or continue/divert decision.", r: "Continued VFR into IMC and old datalink weather.", codes: ["PA.I.C.R1", "PA.VI.C.R3"] } },
   ],

@@ -176,21 +176,20 @@ function cloud(x,y,k=1) {
 }
 function weather(id) {
   if(id==="wave") return ridge();
-  const storm=id==="storm",front=id==="front",low=id==="micro";
-  if(storm||front||low) {
-    const caption = low ? "GAIN +15 KT":front ? "2 PM" : "40 MI";
+  const front=id==="front",low=id==="micro";
+  if(front||low) {
+    const caption = low ? "GAIN +15 KT":"2 PM";
     return ground(130) + N(7,i=>path(`M${208+i*16} 66l-18 ${30+(i*17)%30}`,"#6590b5",1.7))+
       cloud(291,41,1.3)+cloud(222,54,1.05)+plane(75,92,100,0,true,true)+
       text(14,32,caption,gold,17,"start")+
-      (low?arrow(165,91,180,35):front?path("M151 11L119 130","#78b8ff",2.4)+
-        N(3,i=>path(`M${147-i*10} ${30+i*36}l-6 22 20-5Z`,"#78b8ff",1.5,"#4987cb")):"");
+      (low?arrow(165,91,180,35):path("M151 11L119 130","#78b8ff",2.4)+
+        N(3,i=>path(`M${147-i*10} ${30+i*36}l-6 22 20-5Z`,"#78b8ff",1.5,"#4987cb")));
   }
-  const fog=id==="fog", black=id==="nightwx";
+  const black=id==="nightwx";
   return (black?N(20,i=>dot(25+(i*103)%300,80+(i*47)%60,i%2?.8:1.5,i%3?line:ice)):"")+
     plane(78,68,107,2,true,true)+
     N(10,i=>path(`M${i*9+123} ${43+i*9}q40 -12 102 0t166 -3`,"#90aec9",1+i*.24))+
-    text(15,29,fog?"AFTER SUNSET":black?"NIGHT":"HAZE",gold,16,"start")+
-    (fog?text(16,129,"2 °C SPREAD",white,16,"start"):"");
+    text(15,29,black?"NIGHT":"HAZE",gold,16,"start");
 }
 function lightSignal(id,second) {
   const groundMode=id==="gun",c=groundMode && !second?mint: red;
@@ -214,13 +213,62 @@ function radios(first, second) {
     text(180,133,second,white,second.length>20?16:21);
 }
 function taf(second) {
-  if (second) return strip("EN ROUTE",["AHEAD","Lowering"],["BEHIND","Clear"]);
-  return text(180,30,"TEMPO 1417/1419",pale,19)+
-    path("M22 82H338",line,1.7)+rect(101,72,158,19,"#61411e",gold,2)+
-    path("M180 49V102",white,2,"none","4 4")+
-    N(5,i=>text(22+79*i,122,(16+i)+"Z",i===2?gold:ice,16))+
-    text(180,62,"ETA",white,14);
+  if (!second) return text(180,24,"TEMPO 1417/1419",pale,18)+
+    text(180,48,"3SM BR OVC015",white,18)+
+    path("M26 82H334",line,1.7)+rect(103,74,154,16,"#61411e",gold,2)+
+    N(5,i=>path(`M${26+77*i} 77v12`,ice,1.5)+text(26+77*i,112,(16+i)+"Z",i===2?gold:ice,16))+
+    path("M180 58V93 M174 67l6 8 6-8",gold,2)+text(180,138,"ETA",pale,15);
+  const land="M0 135L42 128L60 130L112 124L135 127L167 119L207 114L223 104L247 102L279 83L302 86L337 67L360 75V156H0Z";
+  const deck="M100 0V19Q114 34 136 29Q147 37 177 32Q191 45 213 41Q225 52 237 49Q253 58 274 57Q289 70 309 65Q319 77 337 70Q351 79 360 79V0Z";
+  return path(land,"#709f94",1.5,"#1c3d41")+
+    path("M0 146L70 137L112 143L172 129L229 123L281 98L305 98L350 82L363 87","#355b57",2)+
+    path(deck,ice,1.5,"#2b455e")+path("M161 19Q196 29 220 25Q236 37 250 34Q268 46 286 43Q306 54 334 54",line,2)+
+    plane(115,83,110,0,true,true)+path("M174 80H257",gold,2,"none","5 5")+
+    text(16,31,"CLEAR",mint,16,"start")+text(341,25,"LOWERING",pale,16,"end");
 }
+
+// On the ground the second time. Local weather has changed, the line
+// beyond the field is intentionally unconfirmed.
+function stormCase(second) {
+  if(second){
+    const ramp=path("M0 117H360V157H0Z",line,1.3,"#172637")+
+      N(8,i=>path(`M${i*52} 115l-19 41`,faint))+
+      path("M0 147H360 M0 143H360",gold,1.25);
+    return N(10,i=>dot(17+i*32,39+(i*21)%42,i%2?.9:1.2,i%3?line:ice))+
+      path("M0 96L36 74L62 82L82 80L108 91L146 82L177 86L219 77L250 85L278 80L318 89L360 78V117H0Z",line,1.5,"#15263a")+
+      path("M0 110H360",line,2)+N(13,i=>dot(i*31+3,109,1.7,i%3?ice:gold))+
+      rect(242,69,93,47,"#223950","#67809b")+path("M232 70L291 50L345 70Z",ice,1.3,"#2b455e")+
+      rect(254,81,69,35,dark,line)+N(5,i=>rect(257+i*13,73,9,4,pale))+
+      ramp+plane(117,108,168,0,true,true)+
+      text(16,27,"2 HRS LATER",gold,16,"start")+text(344,27,"RAIN ENDED",white,16,"end");
+  }
+  const cell=(x,y,a,scale)=>group(x,y,a,`<g transform="scale(${scale})">`+
+    path("M-32 -26L-15 -32L-3 -27L18 -35L33 -8L24 7L26 30L0 35L-12 27L-30 28L-31 12L-26 -6Z","#4eb888",1.2,"#185f52")+
+    path("M-19 -20L-4 -16L11 -22L17 -2L9 15L4 26L-15 21L-22 3Z","#efb653",1.4,"#ab652e")+
+    path("M-11 -7L1 -14L9 2L2 13L-11 16L-16 5Z","#ff8e78",1.4,"#b4414b")+"</g>");
+  return path("M185 0Q140 76 195 156M266 0Q230 83 275 156M0 79H360",line,1,"none","4 4")+
+    path("M15 137Q62 103 115 119T231 132T360 144","#244c65",2)+
+    cell(202,-9,-18,.9)+cell(222,36,-19,1.04)+cell(245,111,28,.8)+cell(270,156,-10,.99)+
+    dot(33,79,10,dark,ice)+path("M27 84L39 74",white,3)+
+    plane(105,79,71,90)+path("M139 79H343",pale,1.8,"none","5 4")+
+    text(14,27,"DATALINK",gold,16,"start")+text(14,139,"LINE ~40 MI",white,16,"start");
+}
+
+function valleyFog(filled){
+  const ridge=path("M0 55L43 77L57 71L103 99L137 90L168 98L185 92L226 101L261 85L270 86L315 69L348 75L360 70V156H0Z",line,1,"#233749")+
+    path("M0 77L47 101L66 101L86 115L124 120L144 112L183 114L231 119L272 101L319 96L360 71V156H0Z","#47696c",1,"#152a32")+
+    path("M117 156Q105 124 173 125T217 109 M110 156Q98 121 175 123T217 109","#43768f",1.4)+
+    N(56,i=>dot(99+(i*41)%186,114+((i*i*3+19*i)%17),i%4?1:1.3,i%5?"#be894d":pale))+
+    group(166,141,-10,path("M0 0H110",line,6)+N(13,i=>dot(i*9,-2,1.2,white)+dot(i*9,2,1.2,white)));
+  const mist=N(9,i=>`<g opacity="${.25+i*.063}">`+
+    path(`M${48+i*3} ${103+i*5}Q99 ${93+i*5} 169 ${108+i*5}T360 ${81+i*6}v6 Q300 ${117+i*5} 190 ${114+i*5}T46 ${110+i*5}Z`,"none",0,"#86a2ba")+"</g>");
+  return N(18,i=>dot(21+(i*129)%327,33+(i*11)%25,i%3?.85:1.5,i%3?line:ice))+
+    dot(320,31,13,pale)+dot(314,27,13,"#101c29")+
+    ridge+(filled?mist:"")+plane(92,64,102,1,true,true)+
+    (filled?text(16,26,"FOG FORMING",gold,16,"start")+text(338,67,"ALTERNATE CLEAR",mint,15,"end"):
+      text(16,26,"AFTER SUNSET",pale,16,"start")+text(342,67,"2 °C SPREAD",gold,16,"end"));
+}
+
 function leg(id, second,unit) {
   if (id==="night45") return text(16,29,"NIGHT VFR",ice,16,"start")+
     N(2,i=>text(16,63+i*55,i?"ON BOARD":"TRIP",white,15,"start")+
@@ -314,7 +362,9 @@ export function sketch(unit,id,step) {
     case "base": case "dist": case "hole": case "stab": return approach(id,next);
     case "short": case "grass": case "da": case "bounce": return profile(id,next);
     case "classb": case "classd": case "tfr": return altitudeBand(id,next);
-    case "wave": case "front": case "storm": case "fog": case "nightwx": case "micro": case "imc": return weather(id);
+    case "fog":return valleyFog(next);
+    case "storm":return stormCase(next);
+    case "wave": case "front": case "nightwx": case "micro": case "imc": return weather(id);
     case "gun": return lightSignal(id,next);
     case "nordo": return next?lightSignal(id,next):radios("10 MI · VFR","TRANSMIT + RECEIVE OUT");
     case "dark":return radios("NIGHT","PANEL + RADIO OUT");
