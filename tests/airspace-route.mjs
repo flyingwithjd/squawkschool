@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 globalThis.window={addEventListener(){},matchMedia(){return {matches:false}}};
-const {sample}=await import("../js/viz/shelf-flight.js");
+const {sample}=await import("../js/viz/airspace-data.js");
 
 // Independent transcription of the four sea-level examples. Confirm the
 // *next* boundary too, including the exact floor and top of each step.

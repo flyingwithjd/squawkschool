@@ -3595,3 +3595,37 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   .viz.shelf-flight .ctrl .shelf-choices {gap:4px}
   .viz.shelf-flight .viz-heading {padding:10px 12px 6px}
 }
+
+/* Airport boundaries in plan view. */
+.viz.achart .stage,.reader .viz.paired.achart > .viz-picture > .stage {aspect-ratio:320/214; min-height:0; height:auto; max-height:380px; background:#101a26}
+.viz.achart .stage svg {display:block; width:100%; height:100%; overflow:hidden}
+.viz.achart .stage image {filter:brightness(1.8) drop-shadow(0 0 .35px #cadcf1)}
+.viz.achart .viz-heading .corner {letter-spacing:.03em}
+.viz.achart .viz-heading .tr {color:var(--acc)}
+.viz.achart .ctrl .chips {width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.viz.achart .ctrl .chips:last-child {grid-template-columns:repeat(3,1fr)}
+.viz.achart .ctrl .chip {padding-inline:3px;min-height:44px;font-size:15px}
+.viz.achart .explain h3 {margin:0 0 4px;color:var(--gold);font:640 19px/1.4 var(--sans)}
+.viz.achart .explain p {margin:0 0 8px}
+.viz.achart .explain a {display:inline-flex;align-items:center;min-height:44px;margin-right:16px;color:var(--gold)}
+@media(max-width:390px){
+  .viz.achart .viz-heading {padding:10px;gap:4px}
+  .viz.achart .viz-heading .corner {font-size:12px}
+}
+
+/* The same image as the FAA figure viewer with an independently placed marker. */
+.viz.sectional-find {display:block;max-width:650px;margin-inline:auto;padding:clamp(12px,2vw,20px)}
+.sectional-find .find-row {display:flex;gap:8px;align-items:center;justify-content:space-between}
+.sectional-find select {min-width:0;max-width:100%;height:46px;flex:1 1 auto;font:550 16px/1.4 var(--sans);padding-inline:9px 28px;color:var(--ink);appearance:none;background:linear-gradient(45deg,transparent 50%,#c6d4e7 51%) right 16px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,#c6d4e7 51%) right 10px center/6px 6px no-repeat #0c1724;border:1px solid #3f546b;border-radius:9px}
+.sectional-find .label {flex:none;white-space:nowrap;letter-spacing:0}
+.sectional-find h3 {font:600 17px/1.45 var(--sans);color:var(--ink);margin:14px 0}
+.sectional-find .find-surface {display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:100/72;background:#111e2e;cursor:crosshair;padding:0;border:0;border-radius:9px;margin:0 0 12px}
+.sectional-find .find-surface[hidden] {display:none}
+.sectional-find .find-crop {position:absolute;inset:0;overflow:hidden}
+.sectional-find .find-surface img {max-height:none;max-width:none;position:absolute;pointer-events:none}
+.sectional-find .find-target {position:absolute;border-radius:3px;box-shadow:0 0 0 2px #0a121a,0 0 0 5px #ffc656,0 0 0 7px #0a121a,0 0 0 1500px #0813225c;pointer-events:none}
+.sectional-find .btn {min-height:44px;padding:9px 12px;font-size:15px}
+.sectional-find .btn:last-child {color:var(--gold)}
+.sectional-find .find-feedback {font:400 16px/1.5 var(--sans);color:var(--ink);margin:12px 0 0}
+.sectional-find figcaption {margin:8px 0 0}
+.sectional-find figcaption a {display:inline-flex;align-items:center;min-height:42px}

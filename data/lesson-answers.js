@@ -204,7 +204,7 @@ export const ANSWERS = {
   "gl10/overview": "At 15 NM, the airplane is in Class E below the 3,000 ft shelf. At the 10 NM boundary the floor drops to the surface. You need a Bravo clearance before that boundary, even at the same altitude.",
   "gl10/classes": "No. For Class C, ATC saying your aircraft identification establishes two-way contact. Stay outside if instructed. Class B requires an explicit clearance to enter, even if ATC has already used your call sign.",
   "gl10/eg": "You stay 900 ft above the ground. Going east, the floor of Class E drops from 1,200 to 700 ft AGL. You go from Class G to Class E without changing altitude.",
-  "gl10/chart": "On this chart, dashed magenta outlines Class E starting at the surface. Dashed blue outlines Class D. Check the altitudes and effective hours before deciding what applies.",
+  "gl10/chart": "The western label reads 40 over 20, so 1,500 ft MSL is below Charlie. The southern label reads 40 over 12, so at the same altitude you’re in Charlie. Follow each boundary to its own altitude pair.",
   "gl10/wx": "Below 10,000 ft MSL, basic VFR in Class E requires 3 SM visibility and cloud clearance of 500 ft below, 1,000 ft above and 2,000 ft horizontally. At and above 10,000, use 5 SM, 1,000 ft below and above, and 1 SM horizontally.",
   "gl10/sua": "Check the restricted area’s limits, times and status. Stay outside an active restriction without authorization. An alert area warns of unusual or intensive activity. Watch closely for other traffic.",
   "gl10/other": "VR1207 has four digits. All segments are at or below 1,500 ft AGL. A three-digit route has at least one segment higher than that. The label alone won’t tell you if the route is active.",

@@ -213,7 +213,7 @@ export const ACTIVITIES = {
   "gl10/overview": ["Select Class B. Turn the model with View and work out which parts reach the ground.", "Select Bravo. At 15 NM, climb from 2,500 to 3,000 ft. Then go back to 2,500 ft and move closer."],
   "gl10/classes": ["Listen to the two tower replies in D. Then compare the same approach call in C and B. Assume all other entry requirements are met."],
   "gl10/eg": ["Hold 4,900 ft and switch from West to East. Compare the airspace and daytime cloud rules."],
-  "gl10/chart": ["Choose a boundary on the chart. Read its altitude labels before opening the 3D view."],
+  "gl10/chart": ["At 15 NM out, read the shelf limits. Predict the class at 5 NM, then move the airplane there.", "Tap the feature that answers each question. A miss gives you a clue. Use Show me for the explanation."],
   "gl10/wx": ["Compare Class E below 10,000 ft MSL with Class E at or above it. Check all three cloud distances.", "Change cloud base and terrain elevation. Watch what happens to the space left between your limits."],
   "gl10/sua": ["Compare the symbols for restricted and alert areas. Identify what to verify before each crossing."],
   "gl10/rules": ["Step the course across 180°. Choose a cruising altitude and compare the heading with the course."],

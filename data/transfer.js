@@ -2,6 +2,31 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "fg26-1": [
+    "Imagine the same airport with a dashed magenta circle added around its runways. What would begin at ground level while it’s in effect?",
+    "Class E", "Class G up to 700 ft",
+    "Inside the dashed area, the floor reaches the surface. The shaded transition area outside it still has its own higher floor.", "FAA Chart User’s Guide · AIM 3-2-6"
+  ],
+  "fg21-1": [
+    "Imagine a towered field with a dashed blue boundary, a boxed −42 and a Bravo shelf starting at 4,200 ft MSL. Where is an airplane exactly at 4,200 ft?",
+    "In the overlying Bravo shelf", "At the included top of Delta",
+    "That minus excludes 4,200 from Delta. In this example Bravo begins at that altitude. Obtain the clearance before climbing into it.", "FAA Chart User’s Guide · AIM 3-2-3"
+  ],
+  "fg23-1": [
+    "You are at 1,100 ft MSL beneath a 41 over 13 sector. Your route goes toward a 41 over SFC area. At the same altitude, can you remain below Charlie all the way?",
+    "No. Contact Approach before reaching the surface area.", "Yes. You’re 200 ft below the 1,300 ft shelf.",
+    "The outer floor applies only until you reach the inner boundary. Inside the surface area, Class C reaches the ground.", "AIM 3-2-4 · FAA Chart User’s Guide"
+  ],
+  "gl10p-02": [
+    "A different Bravo shelf shows 90 over +40. At precisely 4,000 ft MSL, where are you relative to this shelf?",
+    "Below Bravo in that sector", "Just inside Bravo",
+    "The plus puts the base above 4,000 ft. An ordinary 40 would include 4,000 ft. Avoid planning right on the boundary.", "FAA Chart User’s Guide"
+  ],
+  "fg20-3": [
+    "A diversion passes near a W- area over domestic coastal water. What do you need to check?",
+    "Its limits, times and current activity", "Only whether you cross into international waters",
+    "Warning areas may be over domestic waters, international waters or both. Hazardous activity can affect your route on either side.", "AIM 3-4-4"
+  ],
   "gl10-12": [
     "Terrain is 2,300 ft MSL. On the shaded side of the magenta band, with no other designation, where does Class E begin?",
     "3,000 ft MSL", "3,500 ft MSL",

@@ -1,6 +1,6 @@
 // A radial slice of the 3D lesson, viewed inbound. Class boundaries
 // and position use MSL feet and NM. The field and terrain are at sea level.
-import {layers} from "./airspace-data.js?v=c7741bf882";
+import {layers,sample} from "./airspace-data.js?v=c7741bf882";
 import {chips,row,slider} from "./base.js?v=c7741bf882";
 import {pxScene,T,L,C,P,R,INK} from "./kit.js?v=c7741bf882";
 import {sidePlane} from "./shapes.js?v=c7741bf882";
@@ -20,26 +20,6 @@ const coreRules={
   E:"The class alone requires no basic VFR entry call. Recheck weather minimums at the transition."
 };
 const names={B:"Bravo",C:"Charlie",D:"Delta",E:"Echo"};
-
-// The horizontal boundary belongs to the inner section. Include the top
-// and floor in the illustrated B/C/D areas. No coincident airspace tops.
-export function sample(area,nm,ft){
-  const section=layers[area].find(([,outer])=>nm<=outer);
-  const eFloor=area==="E"&&section?section[2]:1200;
-  const segment=area!=="E"&&section;
-  const inClass=!!segment&&ft>=segment[2]&&ft<=segment[3];
-  const current=inClass?area:ft>=eFloor?"E":"G";
-  // Look for the first change of class ahead at the same altitude.
-  let next=null;
-  for(const [,outer,floor,top] of layers[area].slice().reverse()){
-    if(outer>=nm||ft<floor||ft>top||current===area)continue;
-    next={nm:nm-outer,at:outer};
-    break;
-  }
-  const floor=segment?segment[2]:eFloor;
-  const top=segment?segment[3]:null;
-  return {current,eFloor,section,floor,top,next};
-}
 
 export function mount(host,{draft={}}={}){
   let area=draft.area??"B";

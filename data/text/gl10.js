@@ -38,13 +38,18 @@ export default {
       viz: { type: "efloor" },
       kdr: { k: "Class E and Class G; chart depiction.", d: "Read vignettes and dashed lines to find the floor of controlled airspace.", r: "Confusing the 700-ft transition area with a surface area.", codes: ["PA.I.E.K1", "PA.I.E.K2"] } },
     { id: "chart", label: "Airspace on the chart · Chart User's Guide · AIM 3-2", title: "How each class looks on a sectional",
-      body: `<p>Locate the point you intend to cross. Trace the boundary around <em>that point</em> before reading the numbers. Which shelf are you under?</p>
+      body: `<p><strong>Follow the route in from the west.</strong> You’re at 2,500 ft MSL. You’ve already checked that the airplane has the required equipment. Why can you pass one blue line on the Bravo example and need clearance at the next?</p>
+<p><strong>Read the sector.</strong> Put a finger where you plan to cross. Follow the line around that point to its label. Check where the next sector begins.</p>
 <ul><li><strong>Solid blue</strong> outlines Class B and <strong>solid magenta</strong> outlines Class C. Read ceiling over floor in hundreds of feet MSL. A label of 41 over 13 means 1,300 to 4,100 ft MSL. SFC means the surface.</li>
-<li><strong>Dashed blue</strong> outlines Class D. A boxed 42 includes 4,200 ft MSL. A minus sign before the number excludes the top altitude.</li>
-<li><strong>Dashed magenta</strong> marks Class E at the surface. A soft magenta band marks a change to a 700 ft AGL floor on the faded side.</li></ul>
-<p>Below a shelf, check the underlying class and equipment rules. Recheck the floor before climbing. <span class="src">FAA Aeronautical Chart User’s Guide · AIM 3-2</span></p>`,
-      viz: { type: "airchart" },
-      body2: `<p><strong>Three more chart clues.</strong> Look for a few extra clues. An airport marked <strong>RP 20</strong> has a right pattern for Runway 20. At an obstruction symbol, the top number is elevation MSL and the parenthesized number is height AGL. An offshore <strong>W-</strong> label identifies a warning area. These areas begin 3 NM outward from the U.S. coast and can contain hazardous activity. Check the chart notes, operating times and current status. <span class="src">FAA Aeronautical Chart User’s Guide · AIM 3-4-4</span></p>`,
+<li><strong>Dashed blue</strong> outlines Class D. A boxed 42 includes 4,200 ft MSL. A minus sign before 42 excludes the top altitude.</li>
+<li><strong>Dashed magenta</strong> marks Class E at the surface. A soft magenta band marks a change to a 700 ft AGL floor on the faded side. Check what lies below it.</li></ul>
+<p><strong>Check the small print.</strong> A + before a Bravo floor means Class B starts <em>above</em> that altitude. A T for a Charlie ceiling takes Charlie up to, but excludes, the overlying Bravo floor. <span class="src">FAA Aeronautical Chart User’s Guide · AIM 3-2</span></p>`,
+      viz: [{ type: "airchart" }, { type: "sectional-find" }],
+      body2: `<p><strong>Try Norfolk.</strong> On the FAA practice figure, the shelf west of the airport starts at 2,000 ft MSL. To the south the floor is only 1,200 ft MSL. At 1,500 ft you can be below one shelf and inside the other. Check the entire route for other airspace and obstacles. Use current charts and NOTAMs for flight.</p>
+<h3>Read the rest of the chart</h3>
+<ul><li>At an obstruction, the top number gives the elevation of the tip in feet MSL. The number in parentheses gives the height above the ground. Compare your MSL altitude with the top number.</li>
+<li>RP 20 indicates a right pattern for Runway 20. A circled C identifies the common traffic advisory frequency (CTAF). A star after the tower frequency indicates part-time operation. Check the Chart Supplement for details.</li>
+<li>An offshore W- label identifies a warning area. These areas start 3 NM outward from the U.S. coast. Look up the limits, times and activity before deciding whether to cross. <span class="src">FAA Aeronautical Chart User’s Guide · AIM 3-4-4</span></li></ul>`,
       kdr: { k: "Identify Class B, C, D, E and G on a sectional, including shelf labels and vignettes.", d: "Find the floor and ceiling of every airspace along your route on the chart.", r: "Climbing into a Class B or C shelf because you misread its floor.", codes: ["PA.I.E.K1", "PA.I.E.K2"] } },
     { id: "wx", label: "Basic VFR weather minimums · 14 CFR 91.155", title: "Basic VFR weather minimums",
       body: `<p>A Class D airport reports a 2,000 ft ceiling and 2½ statute miles of visibility. Can you depart under basic VFR? <strong>No.</strong> Even with room below the clouds, reported ground visibility falls short of 3 SM.</p>
@@ -98,6 +103,22 @@ export default {
 };
 
 export const reasoning = {
+  "chart": {
+    question: "Is every airplane inside a solid blue line in Class B?",
+    why: "Read both numbers in your sector. The line tells you where to look for the floor. At 2,500 ft MSL a floor of 30 leaves you under the shelf. A floor marked SFC would put you inside if the top is above you.",
+    change: "The next Bravo floor is marked +30. Would 3,000 ft MSL be inside that sector of Bravo?",
+    answer: "The plus means above 3,000 ft. That exact altitude is outside this sector. Allow room for error and check for other requirements and adjacent sectors.",
+    find: "plus sign class B, sectional chart, SFC, boxed numbers, dashed blue, airspace limits",
+    source: "FAA Chart User’s Guide · AIM 3-2-3",
+  },
+  "chart/2": {
+    question: "Why trace the whole sector if the chart already gives the floor?",
+    why: "An airport can have several shelf floors. A label in one sector may tell you nothing about the one next door. Trace the lines around each point along your route.",
+    change: "In Figure 20 a pilot checks only the 40 over 20 west of Norfolk. Does staying at 1,500 ft keep them below the southern shelf?",
+    answer: "No. The southern sector shows 40 over 12. At 1,500 ft MSL in that sector they would be in Class C and would need two-way communication before entering.",
+    find: "Norfolk, sectional excerpt, chart reading, obstruction, FAA figure 20, FAA figure 21, CTAF, chart symbols",
+    source: "FAA Chart User’s Guide · AIM 3-2-4",
+  },
   "eg": {
     question: "Which side of the fuzzy magenta line has the lower Class E floor?",
     why: "From above, follow the fading color. On that side Echo begins at 700 ft AGL. Compare your height above the ground there with that floor. The same altitude above sea level can put you in a different class.",

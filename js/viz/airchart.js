@@ -1,64 +1,104 @@
-// Airspace as it looks on a sectional chart (FAA Aeronautical Chart User's Guide; AIM 3-2; PHAK 15). A made-up chart:
-// Class B (solid blue shelves), Class C (solid magenta), Class D (dashed blue), Class E surface area (dashed magenta)
-// with a magenta vignette (Class E from 700 ft AGL), and Class G underneath. Chart colors are kept because the color is
-// the information; the class you pick is drawn bold and the others fade. Its link opens the 3D wedding cake on the
-// overview page with the same class lit. Static scene: draws only on change.
-import { chips, row } from "./base.js?v=c7741bf882";
-import { pxScene, T, L, C, P, hit, INK, GRAY } from "./kit.js?v=c7741bf882";
-const MAG = "#D946EF", BLU = "#60A5FA";
-const IT = {
-  B: ["Class B", "Solid blue: shelves 100/SFC, 100/30, 100/60", `<strong>Solid blue lines</strong> outline each Class B shelf. The numbers are ceiling over floor in hundreds of feet MSL: <strong>100/SFC</strong> is surface to 10,000 ft, <strong>100/30</strong> is 3,000 to 10,000 ft. Under a shelf you're outside it. You need an ATC clearance to enter, and student pilots need an endorsement. The thin magenta circle is the <strong>30 NM Mode C veil</strong>: inside it, a transponder with altitude reporting and ADS-B Out are required.`, "AIM 3-2-3 · 14 CFR 91.131, 91.215"],
-  C: ["Class C", "Solid magenta: 40/SFC core, 40/12 shelf", `<strong>Solid magenta lines</strong> mark Class C. The inner core, <strong>40/SFC</strong>, runs from the surface to 4,000 ft MSL; the outer shelf, <strong>40/12</strong>, from 1,200 to 4,000 ft MSL. Establish two-way radio communication with approach before you enter: they must say your call sign back. A transponder with altitude reporting and ADS-B Out are required in it and above it.`, "AIM 3-2-4 · 14 CFR 91.130"],
-  D: ["Class D", "Dashed blue: [25] ceiling 2,500 ft MSL", `A <strong>dashed blue line</strong> marks Class D around a towered airport. The boxed number is its ceiling in hundreds of feet MSL: <strong>[25]</strong> is surface to 2,500 ft MSL. Establish two-way radio communication with the tower before you enter. When the tower closes, the airspace usually becomes Class E or G: check the Chart Supplement.`, "AIM 3-2-5 · 14 CFR 91.129"],
-  E: ["Class E", "Dashed magenta: surface · shading: 700 AGL", `A <strong>dashed magenta line</strong> is a Class E surface area: Class E starts at the ground. Inside the <strong>magenta vignette</strong> (the shaded band, fading inward), Class E starts at <strong>700 ft AGL</strong>. Where nothing is shaded, Class E usually starts at <strong>1,200 ft AGL</strong>. A blue vignette can mark a floor of 1,200 ft AGL or higher next to Class G. Read the labels and the legend. Class E alone requires no ATC call under basic VFR.`, "AIM 3-2-6 · Chart User's Guide"],
-  G: ["Class G", "No line: whatever lies under Class E", `<strong>Class G is uncontrolled.</strong> On this example it lies below the 700 ft AGL floor on the shaded side of the magenta band, and below the 1,200 ft AGL floor on the other side. There is no Class G where controlled airspace reaches the surface. Check the chart before assuming any floor.`, "AIM 3-3 · 14 CFR 91.155"],
+// Plan view of the same sea-level airports used in airspace and shelf-flight.
+// Read one sector at a time. The class is determined by the center of the
+// airplane, independently of where the selected area's label fits.
+import {h} from "../core/util.js?v=c7741bf882";
+import {frame,chips} from "./base.js?v=c7741bf882";
+import {sample,layers} from "./airspace-data.js?v=c7741bf882";
+import {label,line,dot,box,group,arrow,many,grid,gold} from "./plot.js?v=c7741bf882";
+import {river,road,town,lake,runwayIcon} from "./map-ink.js?v=c7741bf882";
+import {overhead} from "./drafting.js?v=c7741bf882";
+
+const blue="#81c2ff",pink="#f296c7",dark="#0c1722";
+const fmt=n=>n.toLocaleString("en-US");
+const routes={
+  B:{z:7.2,ft:2500,points:[25,15,5],name:"Bravo",line:"Solid blue",
+    alt:"100 over 60, 100 over 30 and 100 over SFC, going inward.",
+    rule:"Check the sector under the dot. A crossing into Bravo requires an explicit clearance. Equipment rules can also apply below the shelf.",src:"AIM 3-2-3"},
+  C:{z:18,ft:2000,points:[13,8,3],name:"Charlie",line:"Solid magenta",
+    alt:"40 over 12 in the outer ring and 40 over SFC in the core.",
+    rule:"Establish two-way contact with the appropriate facility before crossing into Charlie. Know which sector you will enter.",src:"AIM 3-2-4"},
+  D:{z:29,ft:1800,points:[7,3,1],name:"Delta",line:"Dashed blue",
+    alt:"A dashed box with 25 inside a dashed blue boundary.",
+    rule:"For an arrival while Delta is active, establish two-way contact with Tower before crossing. Check the hours and after-hours class.",src:"AIM 3-2-5"},
+  E:{z:26,ft:900,points:[9,6,2],name:"Echo",line:"Dashed magenta",
+    alt:"A band fading toward the airport and a dashed magenta surface boundary closer in.",
+    rule:"The band fades toward the 700 ft AGL side. The dashed line farther in marks a surface area. Here ground level is zero MSL.",src:"AIM 3-2-6"},
+  G:{z:26,ft:600,points:[9,6,2],name:"Golf",line:"Below Echo",
+    alt:"The same Echo airport. This time the airplane is below the 700 ft floor.",
+    rule:"Golf occupies the space below the controlled layers. No Golf remains where Echo reaches the surface. This exercise compares airspace only. Check terrain, obstacles and safe altitudes separately.",src:"AIM 3-3"}
 };
-export function mount(host,{teaching}={}) {
-  let sel = "B";
-  const S = pxScene(host, { cls: "achart", corners: { tl: "Airspace on a chart (made up)", tr: "Chart User's Guide" } }, draw);
-  const ch = chips(row(S.F.ctrl), ["B", "C", "D", "E", "G"].map((k) => [k, "Class " + k]), sel, (v) => set(v || sel), { label: "Airspace class" });
-  function set(v) { sel = v; ch.set(v); S.redraw(); }
-  function draw(g, W, H, top) {
-    const ph = W < 520, UH = ph ? 88 : 58, k = Math.min((W - 8) / 100, (H - top - 6) / UH), ox = W / 2 - 50 * k, oy = top + 2;
-    // layout in chart units (100 wide): phones get a taller sheet so the Class B shelves have room for their labels
-    const Q = ph ? { B: [36, 31, [9, 17, 25], 33], C: [78, 68, [6, 12]], D: [86, 16, 5.5], E: [33, 70, 4, 8] }
-                 : { B: [26, 29, [7, 13, 19], 27], C: [72, 19, [6, 12]], D: [89, 42, 5.5], E: [54, 41, 4, 8] };
-    const m = (x, y) => [ox + x * k, oy + y * k];
-    const op = (key) => (sel === key ? 1 : 0.35), bw = (key, w) => (sel === key ? w * 1.9 : w);
-    const halo = (e) => { e.setAttribute("stroke", "#000"); e.setAttribute("stroke-width", "4"); e.setAttribute("paint-order", "stroke"); e.setAttribute("stroke-linejoin", "round"); return e; };
-    const labp = (a, b, s, col, key, o = {}) => { const e = halo(T(g, a, b, s, { size: 11, weight: 600, anchor: "middle", fill: sel === key ? INK : col, ...o })); e.setAttribute("opacity", sel === key ? 1 : 0.55); return e; };
-    const lab = (x, y, s, col, key, o = {}) => { const [a, b] = m(x, y); return labp(a, b, s, col, key, o); };
-    const frac = (x, y, c, f, col, key) => { const [a, b] = m(x, y); labp(a, b - 3, c, col, key); L(g, a - 10, b, a + 10, b, { stroke: sel === key ? INK : col, w: 1.2, op: sel === key ? 1 : 0.55 }); labp(a, b + 12, f, col, key); };
-    const apt = (x, y, col, key) => { const [a, b] = m(x, y); C(g, a, b, 6, { stroke: col, sw: 2, op: op(key) }); L(g, a - 3.5, b + 3.5, a + 3.5, b - 3.5, { stroke: col, w: 2.2, op: op(key) }); };
-    const ring = (x, y, r, col, key, o = {}) => { const [a, b] = m(x, y); return C(g, a, b, r * k, { stroke: col, sw: bw(key, o.w || 1.5), dash: o.dash, op: op(key) }); };
-    // Class B with its three shelves, and the 30 NM Mode C veil around it
-    { const [x, y, rs, mc] = Q.B; ring(x, y, mc, MAG, "B", { w: 0.8 }); lab(x + mc * 0.72, y - mc * 0.7, ph ? "MODE C" : "MODE C 30 NM", MAG, "B", { anchor: "start", dy: -2 });
-      rs.forEach((r) => ring(x, y, r, BLU, "B")); apt(x, y, BLU, "B");
-      const ang = Math.PI, mids = [(rs[0] + 2.2) / 2, (rs[0] + rs[1]) / 2, (rs[1] + rs[2]) / 2];
-      [["100", "SFC"], ["100", "30"], ["100", "60"]].forEach(([c, f], i) => { const an = ang + (i - 1) * 0.5; frac(x + Math.cos(an) * mids[i], y + Math.sin(an) * mids[i], c, f, BLU, "B"); });
-      lab(x, y + rs[2] + 4.2, "METRO (B)", BLU, "B"); }
-    // Class C
-    { const [x, y, rs] = Q.C; rs.forEach((r) => ring(x, y, r, MAG, "C")); apt(x, y, MAG, "C");
-      frac(x, y + (rs[0] + 1.8) / 2 + 0.6, "40", "SFC", MAG, "C"); frac(x, y - (rs[0] + rs[1]) / 2 - 0.6, "40", "12", MAG, "C");
-      lab(x, y + rs[1] + 4.2, "BAYPORT (C)", MAG, "C"); }
-    // Class D
-    { const [x, y, r] = Q.D; ring(x, y, r, BLU, "D", { dash: "7 5" }); apt(x, y, BLU, "D");
-      const [a, b] = m(x, y - r); const e = halo(T(g, a, b - 4, "[25]", { size: 12, weight: 700, anchor: "middle", fill: sel === "D" ? INK : BLU })); e.setAttribute("opacity", sel === "D" ? 1 : 0.55);
-      lab(x, y + r + 4.2, "FORT (D)", BLU, "D"); }
-    // Class E surface area + magenta vignette: Class E from 700 ft AGL inside the shading
-    { const [x, y, r, v] = Q.E, [a, b] = m(x, y), hi = sel === "E" || sel === "G";
-      [[v, 0.45], [v - 0.6, 0.25], [v - 1.2, 0.12]].forEach(([rr, o]) => C(g, a, b, rr * k, { stroke: MAG, sw: 0.6 * k, op: o * (hi ? 1.5 : 0.7) }));
-      ring(x, y, r, MAG, "E", { dash: "6 4" }); C(g, a, b, 5, { stroke: MAG, sw: 2, op: op("E") });
-      lab(x, y + v + 4, "ELM (E)", MAG, "E");
-      const tl = [4, ph ? 4.5 : 6];
-      if (sel === "E") { lab(ph ? x + v + 1.5 : x + v * 0.75, ph ? y + 1 : y - v - 1.5, "700 AGL", INK, "E", { anchor: "start" }); lab(tl[0], tl[1], ph ? "E from 1,200 AGL" : "elsewhere: E from 1,200 AGL", INK, "E", { anchor: "start" }); }
-      if (sel === "G") { lab(ph ? x + v + 1.5 : x + v * 0.75, ph ? y + 1 : y - v - 1.5, "G: SFC–700 AGL", INK, "G", { anchor: "start" }); lab(tl[0], tl[1], ph ? "G: SFC–1,200 AGL" : "elsewhere: G from SFC to 1,200 AGL", INK, "G", { anchor: "start" }); } }
-    // taps
-    const taps = [["B", Q.B[0], Q.B[1], Q.B[2][2]], ["C", Q.C[0], Q.C[1], 12], ["D", Q.D[0], Q.D[1], Q.D[2]], ["E", Q.E[0], Q.E[1], Q.E[3]]];
-    for (const [key, x, y, r] of taps) { const [a, b] = m(x, y); const d = C(g, a, b, Math.max(16, r * k), { fill: "rgba(0,0,0,0)" }); d.style.pointerEvents = "all"; hit(g, d, IT[key][0], () => set(key)); }
-    const it = IT[sel];
-    S.F.caption(it[1], it[0]);
-    S.F.explain(`${it[2]} <a href="#/${teaching?"teach":"lesson"}/gl10/overview/${teaching?"":"view/"}1/${sel}">See ${it[0]} in the 3D wedding cake</a>. This chart is made up and not to scale: not for navigation. <span class="src">${it[3]}</span>`);
+const base=grid(0,0,320,214,10,7)+
+  river("M-8 31L26 37 61 51Q77 55 93 86T133 142Q165 189 142 224",5)+
+  river("M81 77Q63 69 51 76T26 98L-9 97",1.4)+
+  road("M-7 193L31 150 47 144 99 157 141 177 196 181 239 157 295 165 330 204")+
+  road("M-6 67L19 61 68 37 118 21 141 7 213 23 260 88 314 116",1.2)+
+  road("M331 145L276 153 254 173 244 221",1.2)+
+  town(255,168,.76,-11)+town(97,157,.56,18)+town(45,56,.5,-17)+lake(26,199,.58,13)+lake(289,49,1.22,-29);
+const cx=264,cy=120;
+function ring(r,color,dash=""){
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="2.1" ${dash?'stroke-dasharray="8 5"':""}/>`;
+}
+function fraction(x,y,f,t,color){
+  return group(box(-17,-18.5,34,37,dark,"none",4)+
+    label(0,-4,t/100,color,"middle",14)+line(-15,0,15,0,color,1.4)+
+    label(0,15,f?f/100:"SFC",color,"middle",14),x,y);
+}
+function plot(k,nm){
+  const r=routes[k],area=k==="G"?"E":k,color=area==="C"||area==="E"?pink:blue;
+  const x=cx-nm*r.z;
+  let marks="";
+  for(const [i,[,outer,floor,top]] of layers[area].entries()){
+    const radius=outer*r.z;
+    if(area==="E"&&floor===700){
+      marks+=many(20,j=>`<circle cx="${cx}" cy="${cy}" r="${radius-j*1.25}" fill="none" stroke="#e66cae" stroke-width="1.9" opacity="${.78*(1-j/20)**1.6}"/>`);
+    } else marks+=ring(radius,color,area==="D"||area==="E");
+    if(area==="C"||area==="B"){
+      // Each number pair sits wholly inside its own annulus.
+      const [a,b]=(area==="B"?[[250,78],[177,61],[93,64]]:[[237,66],[151,52]])[i];
+      marks+=fraction(a,b,floor,top,color);
+    }
   }
-  return { destroy() { S.F.destroy(); } };
+  if(area==="D") marks+=group(`<rect x="-16" y="-14" width="32" height="28" rx="1" fill="${dark}" stroke="${color}" stroke-width="1.6" stroke-dasharray="6 3"/>`+
+    label(0,6,"25",color,"middle",16),198,62);
+  const airplane=dot(x,cy,19,dark+"de",gold+"55")+
+    overhead(x,cy,44,90)+dot(x,cy,3,gold,dark,1);
+  return `<svg viewBox="0 0 320 214" role="img" aria-label="${r.line}. ${r.alt} Airplane ${nm} NM out at ${fmt(r.ft)} feet MSL." font-family="var(--mono)">
+    <g opacity=".74">${base}</g>${marks}
+    ${line(4,cy,cx-15,cy,dark,4)}${arrow(4,cy,cx-15,cy,gold,1.65,5)}
+    ${runwayIcon(cx,cy,-42,color,10)}${airplane}
+    ${group(box(-25,-11,50,22,dark,"#705638",5)+label(0,5,nm+" NM",gold,"middle",13),x,cy+39)}
+  </svg>`;
+}
+function describe(key,nm) {
+  const r=routes[key], {current,section,floor}=sample(key==="G"?"E":key,nm,r.ft);
+  const where=key==="G"||key==="E"?
+    floor?"Echo starts at "+fmt(floor)+" ft AGL.":"Echo starts at the surface.":
+    !section?"Still outside the "+r.name+" boundary.":
+    "The "+r.name+" sector runs from "+(floor?fmt(floor)+" ft":"the surface")+" to "+fmt(section[3])+" ft MSL.";
+  return ["Class "+current+" at "+fmt(r.ft)+" ft MSL",where];
+}
+export function mount(host,{draft={},teaching}={}){
+  let key=draft.key??"B",point=draft.point??1;
+  const F=frame(host,{cls:"achart",heading:true,corners:{tl:"Practice sector",tr:"Sea level"}});
+  const field=chips(F.ctrl,Object.keys(routes),key,next=>{ if(next===key)return; key=next; update(); },{label:"Boundary to explore"});
+  const places=chips(F.ctrl,["0","1","2"],String(point),v=>{point=Number(v);update();},{label:"Distance to the airport"});
+  const title=h("h3"), detail=h("p"), text=h("p"), link=h("a"),source=h("span",{class:"src"});
+  F.explainEl.append(h("div",{"aria-live":"polite","aria-atomic":"true"},title,detail),text,link,source);
+  F.explainEl.style.display="block";
+  function update(){
+    const r=routes[key],nm=r.points[point];
+    for(const [i,b] of [...places.el.children].entries())b.textContent=r.points[i]+" NM";
+    F.corner("tl",r.name+" · "+r.line);
+    F.corner("tr",fmt(r.ft)+" ft MSL");
+    F.stage.innerHTML=plot(key,nm);
+    [title.textContent,detail.textContent]=describe(key,nm);
+    text.textContent=r.rule;
+    source.textContent=r.src+" · Training only";
+    link.href="#/"+(teaching?"teach":"lesson")+"/gl10/overview/"+(teaching?"":"view/")+"1/"+key;
+    link.textContent="See "+r.name+" in 3D ↗";
+    Object.assign(draft,{key,point});
+  }
+  for(const b of field.el.children)b.setAttribute("aria-label","Class "+b.dataset.v);
+  update();
+  return F;
 }

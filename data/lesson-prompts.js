@@ -205,7 +205,7 @@ export const PROMPTS = {
   "gl10/overview": ["How could a level airplane at 2,500 ft enter Bravo in this example?", "Try a crossing.", 1],
   "gl10/classes": ["Would the same response to your first radio call let you enter both Class C and Class B?", "Class B. Wait"],
   "gl10/eg": ["Hold 4,900 ft MSL as you fly east. Why does the airspace change even though the ground stays level?", "On the west side"],
-  "gl10/chart": ["Find a dashed magenta boundary and a dashed blue one. What changes at each?", "Dashed magenta"],
+  "gl10/chart": ["At 1,500 ft MSL, are you below both Norfolk shelves? How can you tell?", "Try Norfolk.", 1],
   "gl10/wx": ["Change the altitude in Class E. Which visibility and cloud clearance figures change?", "In Class E at"],
   "gl10/sua": ["How would a restricted area affect your plan differently from an alert area?", "Two types"],
   "gl10/other": ["What can the digits in a military training route label tell you about the altitudes in use?", "Crossing VR1207"],
