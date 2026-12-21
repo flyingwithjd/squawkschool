@@ -52,6 +52,8 @@ const topics = {
   "gl4/see": {bearing:"Steady bearing", "clear-turn":"Clear the turn."},
   "fl2/att": {controls:"Set the attitude", "sight-picture":"Bring the view inside"},
   "gl3/atmo": {lapse:"Pressure drops about 1 inHg",densalt:"Density altitude"},
+  "gl11/maint": {experiment:"Record what was done",maintenance:"Who can sign it off?"},
+  "gl11/ad": {experiment:"Ask when it comes due again.", "ad-parts":"What’s installed?"},
   "gl11/inop": {inopflow:"Check four sources.", "sunset-light":"What if you come back late?"},
   "gl2/koel": {inopflow:"Try “If it fails.”"},
   "gl9/systems": {worked:"Blank screen or bad data?"},

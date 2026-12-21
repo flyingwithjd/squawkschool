@@ -40,10 +40,6 @@ group("gl1/poh", "PHAK Ch 9", [
   ["Amendment status|list of effective pages", "A revision check. Compare the revision record and page dates against the applicable current list so a missing change cannot silently alter a limitation."],
 ]);
 
-group("gl11/maint", "14 CFR §§ 43.3, 43.7, 43.9 and Part 43 App A", [
-  ["Preventive maintenance", "Specified simple tasks such as eligible tire changes. Confirm the task, aircraft, privileges, competence, record entry and authority to return it to service before starting."],
-]);
-
 group("gl1/walk", "PHAK Ch 9", [
   ["Checklist", "A written sequence of actions or verifications for a phase of operation. Use the version for this airplane and recover deliberately after an interruption."],
 ]);
@@ -123,6 +119,10 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Preventive maintenance|preventative maintenance",
+  "Return to service|maintenance sign-off",
+  "Time in service|maintenance time",
+  "AMOC|alternative method of compliance",
   "Flight following|VFR flight following|radar advisories",
   "Mode C veil|30 NM veil",
   "VFR flyway|flyway|flyway planning chart",
@@ -235,7 +235,7 @@ export const alternateNames = [
   "Maneuvering speed|maneuvering speed (V A)", "ETE|estimated time en route",
   "NOAA|National Oceanic and Atmospheric Administration", "FADEC|Full authority digital engine control",
   "EMAS|Engineered materials arresting systems", "NASA|National Aeronautics and Space Administration",
-  "STC|Supplemental type certificate", "FCC|Federal Communications Commission", "NEXRAD|next generation weather radar system",
+  "TSO|Technical Standard Order", "STC|Supplemental type certificate", "FCC|Federal Communications Commission", "NEXRAD|next generation weather radar system",
   "SIGMET|significant meteorological information", "DCS|altitude-induced decompression sickness",
   "TAF|terminal aerodrome forecasts (TAF)", "CFA|controlled firing area", "NEXRAD|Doppler weather radar network",
   "FSDO|Flight Standards District Office", "SUA|special use airspace", "TAC|VFR terminal area chart",

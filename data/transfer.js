@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl11-22": [
+    "An advisory bulletin recommends an inspection. An applicable directive independently requires the same inspection. Can you wait until the next annual if that would pass the directive’s deadline?",
+    "No. The directive sets an enforceable deadline.", "Yes. The bulletin made this task voluntary.",
+    "Read each document for its authority. A recommendation doesn’t cancel a mandatory action. Check the directive’s applicability, due point and compliance record.", "14 CFR 39.7, 39.11, 91.417"
+  ],
   "gl11-07": [
     "The mechanic confirms yesterday’s inspection was complete. You find a fresh fuel leak on the ramp. Who decides whether to accept the airplane for flight?",
     "As PIC, stop and have the leak evaluated.", "The shop already made the decision at the inspection.",

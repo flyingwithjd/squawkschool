@@ -3664,3 +3664,7 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.pic-report .ctrl .chips .chip { padding-inline:2px; }
 .viz.sunset-light .ctrl .chips { display:grid; width:100%; grid-template-columns:repeat(3,1fr); }
 .viz.sunset-light .stage image { filter:brightness(1.58); }
+.viz:is(.mx-pilot,.ad-part) .ctrl .chips { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.viz.mx-pilot .ctrl .chips:first-child { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.viz:is(.mx-pilot,.ad-part) .ctrl .chips .chip { padding-inline:3px; }
+.viz.ad-part .ctrl .chips:last-child {grid-template-columns:repeat(4,minmax(0,1fr));}

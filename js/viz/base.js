@@ -20,7 +20,7 @@ const PAIRED = new Set(`
   dragcurve wake loadfactor leftturn turn-space clear-turn surveillance sight-picture stability groundeffect lapse densalt
   pattern readback wind-chart lee air-mile rightofway compass final-view hot-spots holdmarks lahso lights segcircle lightgun perf slip
   groundref gliderange arm climbcompare climb-plan cruise-table perfchart circulation station cloud-field localwind parcel
-  cloudbase fogtypes fog-sight front front-chart tslife ice-shapes radarage satellite fbcalc gfa efloor vfrmins cruisealt equipment emergency-report sunset-light
+  cloudbase fogtypes fog-sight front front-chart tslife ice-shapes radarage satellite fbcalc gfa efloor vfrmins cruisealt equipment emergency-report sunset-light maintenance ad-parts
   asrsgate costshare currency crashenergy fieldprof steepturn spin altimeter
   vsilag turncoord attind compasserr oatcheck turn180 latlong windtri e6b navlog
   vor nightvision approachillusion poslights nightclock hypervent earblock
@@ -33,7 +33,7 @@ const FULL_DEBRIEF = new Set(`
   forces3d engine4 combustion flaptypes magcheck carbice mixture prop fuel3d elecsys
   standby pitotstatic heat3d icing3d cabinheat icing ap3d pressurization aoa loadfactor stability densalt pattern
   holdmarks lahso segcircle readback wind-chart lee air-mile lightgun climb-plan cruise-table perf slip groundref perfchart parcel
-  front fbcalc gfa vfrmins equipment emergency-report sunset-light asrsgate costshare currency steepturn attind compasserr
+  front fbcalc gfa vfrmins equipment emergency-report sunset-light maintenance ad-parts asrsgate costshare currency steepturn attind compasserr
   e6b navlog`.trim().split(/\s+/));
 
 function pairControls(type, root, stage, ctrl, cap, ex) {
