@@ -26,15 +26,30 @@ export function attitude(x,y,bank,r=61) {
     dot(0,57,6,shadow,muted)+line(-2,56,3,56,dim,.8),x,y,0,r/63);
 }
 export function nightWindow(bank,slope) {
-  const a=slope-bank;
-  const lights = many(33,i=>{
-    const x=8+i*5.6,y=93+Math.tan(rad(a))*(x-99);
-    return halo(x,y+(i%3===1?1:-1),i%5===0?7:4,i%4?"#ffc16f":metal)+
-      (i%3===2?dot(x-1,y+6,.78,"#ab7f4b")+dot(x+2,y+6,.78,"#ca9e63"):"");
+  // The sky rolls with the world, the town follows the hillside, and
+  // the windshield frame and miniature airplane stay fixed in the cabin.
+  const stars=many(66,i=>{
+    const angle=-rad(bank),p=(i*83.13)%240-120,q=(i*31.26)%84-94;
+    const x=101+p*Math.cos(angle)-q*Math.sin(angle),y=90+p*Math.sin(angle)+q*Math.cos(angle);
+    return x>11&&x<191&&y>25&&y<89?dot(x,y,(i%4)*.19+.28,i%2?dim:steel):"";
   });
-  return box(5,17,192,158,"#070f1e",edge,8)+
-    many(26,i=>dot(12+(i*83)%179,22+(i*31)%46,(i%3)*.23+.24,i%2?dim:steel))+
-    path("M30 56L54 51 72 52 93 50 113 53 125 50 165 54","#1d2e44",1.5)+
+  const road=path("M-83 1Q-61 -2 -34 0T20 0T83 0","#493822",1.4)+
+    many(29,i=>{
+      const x=-80+i*5.7,y=1.15*Math.sin((i+1)*.37);
+      return halo(x,y,i%5===0?7:3.6,i%4?"#ffc16f":metal)+
+        (i%7===1?dot(x+1.8,y,.75,ink):"");
+    });
+  const houses=many(44,i=>{
+    const x=(i*9.15)%34+[-77,-19,35][i%3],y=4.5+Math.cos(i*17.54)*9;
+    if(Math.abs(y)<3)return "";
+    return box(x-1.7,y-1.9,4,3.8,"#1e222b","none",.3)+
+      line(x-1.3,y,x+.5,y,i%4?"#c78d52":"#7f9cc2",.95)+dot(x+1.55,y+.3,.61,"#9e7a55");
+  });
+  const lights=group(
+    path("M-84 -2L-66 -11 -49 -16 -31 -7 -12 -12 10 -10 29 -6 48 -16 70 -13 83 -6 83 7 71 11 53 14 38 4 9 13 -21 18 -39 8 -57 16 -81 10Z","none",0,"#0d1826")+
+    path("M-62 -8L-49 13M-82 8L-40 3M-6 -6L7 15M40 9L49 -12M38 6L74 8","#1d2b3a",.9)+
+    houses+road,101,90,slope-bank);
+  return box(5,17,192,158,"#070f1e",edge,8)+stars+
     lights+path("M5 159Q51 139 97 139T197 157L197 174H5Z",steel,1.1,"#111c2c")+
     path("M9 163Q51 145 97 145T193 161 M22 168Q95 149 173 167",edge,.8)+
     bracket(11,24,180,140,9,steel)+

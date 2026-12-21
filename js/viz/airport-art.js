@@ -45,26 +45,51 @@ export function fieldSkyline(){
 }
 
 export function nightTaxi(number=9,legend=true) {
-  const near=String(number),far=String(number+18), c="#f1c154";
+  const c="#f1c154";
+  // The far taxiway matters. A crossing goes all the way through and
+  // the whole airplane has to clear the marking on the far side.
   const sign=group(
-    box(-61,-16,122,32,"#220c12","#e5624b",3)+box(-59,-14,118,27,"#992923","none",1)+
-    box(-61,-16,30,32,shadow,c,2)+label(-46,6,"B",gold,"middle",18)+
-    label(14,6,near+"–"+far,"#fffbef","middle",19)+
-    line(-50,16,-50,21,steel,2)+line(43,16,43,21,steel,2),57,97,0,.83);
-  return fieldSkyline()+
-    box(4,62,352,14,"#212d40",edge,0)+line(4,65,356,65,steel,.9)+line(4,74,356,74,steel,.85)+
+    box(-62,-16,124,32,"#220c12","#e5624b",3)+box(-60,-14,119,28,"#992923","none",1)+
+    box(-62,-16,30,32,shadow,c,2)+label(-47,6,"B",gold,"middle",18)+
+    label(14,6,number+"–"+(number+18),"#fffbef","middle",19)+
+    line(-50,16,-50,26,steel,2)+line(43,16,43,26,steel,2),55,95,0,.8);
+  const guard=x=>group(line(0,7,0,23,steel,2)+box(-14,-10,28,19,"#111b25",edge,3)+
+    many(2,i=>`<g class="lt-guard${i?" lt-alt":""}">${halo(i?6:-6,0,12,gold)}${dot(i?6:-6,0,3.2,gold)}</g>`),x,124);
+  const traffic=path("M171 52H189L204 62H156Z",edge,.8,"#24374d")+line(180,52,180,62,c,.88)+
+    many(2,i=>line(168-i*1.9,54+i,192+i*1.9,54+i,c,.6))+
+    many(2,i=>line(165-i*1.9,57+i,195+i*1.9,57+i,c,.65,"3 2"));
+  const edgeLights=sign=>many(7,i=>{
+    const dy=28/(1-i*.132),y=52+dy;
+    const left=180+sign*(dy*1.155+6);
+    const r=.27+.013*dy;
+    return line(left,y,left,y-4*r,steel,r)+halo(left,y-4*r,10*r,"#439cff");
+  });
+  const center=(y,w)=>path(`M${180-w/2} ${y}L${180+w/2} ${y}L${180+w} 200H${180-w}Z`,"none",0,c);
+  const enhanced=many(2,s=>[147,159,175].map((y,i)=>{
+    const d=(y-48)*(s?-1:1)*.069;
+    return line(180+d,y,180+d*1.08,y+7+i*2,c,1.65+i*.2);
+  }).join(""));
+  return box(0,0,360,200,"#0c1827","none",0)+
+    many(32,i=>dot(6+(i*61%348),28+i*19%23,.45+i%3*.17,steel))+
+    fieldSkyline()+traffic+
+    box(0,62,360,14,"#212d40",edge,0)+
+    line(0,65,155,65,steel,.9)+line(205,65,360,65,steel,.9)+
+    line(0,74,114,74,steel,.9)+line(246,74,360,74,steel,.9)+
     line(4,69,356,69,ink,1.1,"14 10")+
-    path("M12 200L134 86Q140 77 116 75H244Q220 77 226 86L348 200Z",steel,1,"#192941")+
-    path("M36 200L144 84M324 200L216 84",c,.9)+line(180,70,180,200,c,2.2)+
-    many(15,i=>halo(7+i*24.7,63,5,metal))+
-    many(2,k=>many(7,i=>{
-      const d=[17,39,52,71,98,133,174][i];
-      return halo(180+(k?1:-1)*d,i===0?74:67+d*.715,5+d*.037,"#439cff");
-    }))+
-    path("M105 111H255L288 143H72Z","#050e1a",.5,"#080e16")+
-    many(4,i=>line(108-i*7.7,115+i*7.5,252+i*7.7,115+i*7.5,c,3.15+i*.13,i<2?"13 8":""))+
-    sign+
-    line(306,107,306,132,steel,2)+box(292,89,28,19,"#111b25",edge,3)+halo(300,99,9,gold)+dot(312,99,3,"#796232")+
+    path("M12 200L145 87Q151 78 114 75H246Q209 78 215 87L348 200Z",steel,1,"#192941")+
+    many(9,i=>{
+      const y=54+15/(1-i*.112);
+      return y>76?line(180-(y-56)*1.12,y,180+(y-56)*1.12,y,"#32455e",.76):"";
+    })+
+    many(2,j=>path(`M${27+4*j} 200L${146+j} 88Q150 81 133 78M${333-4*j} 200L${214-j} 88Q210 81 227 78`,c,.88))+
+    center(126,2.8)+line(180,76,180,123,c,1.55)+enhanced+
+    many(15,i=>halo(7+i*24.7,63,5,metal))+edgeLights(-1)+edgeLights(1)+
+    path("M113 111H247L283 143H77Z","#050e1a",.5,"#080e16")+
+    many(4,i=>{
+      const y=[115,121,128.75,137.5][i],dx=(y-52)*1.101;
+      return line(180-dx,y,180+dx,y,c,dx*.044,i<2?dx*.185+" "+dx*.125:"");
+    })+
+    sign+guard(47)+guard(313)+
     path("M0 199L16 190 65 180 141 171H221L295 181 343 190 360 199Z",edge,1.2,shadow)+
     path("M70 183Q178 166 290 183M112 175Q178 166 247 175",steel,.7)+
     (legend?label(11,21,"TAXIWAY B",dim,"start")+label(349,21,"TOWER OPEN",ink,"end"):"");

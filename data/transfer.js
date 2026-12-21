@@ -2,6 +2,21 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl15-32": [
+    "You hold the brakes for run-up. A fixed taxiway light beside you starts sliding backward. What should you suspect?",
+    "The airplane may be creeping forward", "The heading indicator must be precessing",
+    "A fixed reference moving aft relative to the cockpit can reveal forward motion. Reduce power, stop the movement and resolve the brake concern before continuing.", "AFH 11"
+  ],
+  "gl15-33": [
+    "You are on Bravo on the solid side of the Runway 9 holding position. Ground says “Continue taxi via Bravo.” What lets you cross?",
+    "An explicit clearance to cross Runway 9, after checking for conflicts", "The taxiway name and an unobstructed view of the runway",
+    "The route alone doesn’t authorize the crossing. Hold clear, get the specific clearance and read it back. Look both ways and check final before moving.", "AIM 2-3-5 · 4-3-18"
+  ],
+  "gl15-34": [
+    "A line of lights looks horizontal after liftoff. Multiple flight instruments confirm a left bank. Which reference should guide your correction?",
+    "The cross-checked instruments", "The row of lights outside",
+    "The town may climb a hillside. A bank can cancel that slope in the windshield. Control attitude using the cross-check and avoid pressing on without the references you need for VFR.", "AFH 11 · PHAK 17"
+  ],
   "gl15-29": [
     "The spread is still 1°C. A friend says that means fog is guaranteed in the next ten minutes. What is missing?",
     "Evidence from the weather trend, winds and local conditions", "Only the field elevation to convert the spread to a start time",

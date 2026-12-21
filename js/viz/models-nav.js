@@ -163,12 +163,17 @@ export const horizon = {
   controls:[range("slope","Town slopes to the right",-15,15,5,-10,v=>v===0?"Level":Math.abs(v)+(v>0?"° down":"° up")),
     range("bank","Actual bank",-15,15,5,0,bankName)],
   scene({bank,slope}) {
-    return {art:nightWindow(bank,slope),desc:`Town lights tilt ${Math.abs(slope-bank)}° to the ${slope>bank?"right":"left"} of level. Attitude shows ${bankName(bank)}.`,
-      title:bankName(bank),why:"A hillside or a slanted cloud deck can look like a horizon. Compare reliable attitude and performance instruments. Plan to keep adequate visual references throughout a VFR flight."};
+    const tilt=slope-bank;
+    const seen=tilt?"Town lights slope "+Math.abs(tilt)+"° "+(tilt<0?"up":"down")+" to the right.":"The lights look level.";
+    const why=bank&&tilt===0?"The lights look level because you banked with the slope. Compare the fixed gold wings with the instrument horizon. Cross-check heading and performance.":
+      bank===0&&slope?"The gold wings line up with the instrument horizon. Banking to match the lights would tilt a level airplane. Check the other instruments before correcting.":
+      "A hillside or slanted cloud deck can suggest a false horizon. Compare the fixed wings to the instrument horizon. Cross-check other instruments and preserve adequate outside references for VFR.";
+    return {art:nightWindow(bank,slope),desc:seen+" Attitude shows "+bankName(bank)+".",
+      title:bankName(bank),why};
   },
   check(n) {
     const i=n%3,b=[0,-10,10][i],s=[-15,10,15,-10][n%4];
-    return trial(nightWindow(b,s),`The town lights appear to tilt. The attitude instrument, confirmed by the other instruments, shows the miniature airplane ${b===0?"parallel to the horizontal bar":b<0?"left wing lower than the horizon":"right wing lower than the horizon"}.`,
+    return trial(nightWindow(b,s),`${s===b?"The town lights look level.":"The town lights appear to tilt."} The attitude instrument, confirmed by the other instruments, shows the miniature airplane ${b===0?"parallel to the horizontal bar":b<0?"left wing lower than the horizon":"right wing lower than the horizon"}.`,
       "Other instruments confirm the attitude indication. Which attitude fits?",bankName(b),
       "Trust the working instrument cross-check over the lights on a slope. Avoid letting an apparent horizon pull you into a bank.",
       ...[0,-10,10].filter(t=>t!==b).map(t=>[bankName(t),"Compare the fixed miniature airplane with the artificial horizon."]));

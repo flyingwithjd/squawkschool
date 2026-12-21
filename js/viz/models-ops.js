@@ -138,10 +138,10 @@ export const taxi = {
   controls:[choice("call","Ground transmission",["Hold","Cross","Continue"])],
   scene({call}) {
     const pic=taxiData(9,call);
-    const guidance=call===1?arrow(180,164,180,57,green,3.2):line(124,150,236,150,red,3);
+    const guidance=call===1?arrow(180,164,180,51,green,3.2):path("M109 156V148H137M251 156V148H223",red,2.65);
     return {...pic,art:pic.art+guidance+badge(180,189,["Stop short","Check, then cross","Stop and clarify"][call],call===1?green:red,167),title:"“"+pic.tx+".”",
-      why:["Stop with every part of the airplane short of the solid lines. Read back the hold and runway number.",
-        "That authorizes this crossing. Read it back, check the runway and final for traffic and resolve any conflict before moving. Clear the whole aircraft on the far side.",
+      why:["Read back the hold and runway number. Keep the entire airplane on this side of the solid lines. Flashing yellow lights draw attention to the holding position.",
+        "Read back the crossing. Check both directions and final, and resolve any conflict first. Cross until the whole airplane is beyond the far holding position marking.",
         "Stop on the solid side. A taxi instruction by itself doesn’t authorize a runway crossing. Ask ground to clarify."][call]};
   },
   check(n) {

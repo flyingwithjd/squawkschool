@@ -95,28 +95,24 @@ export default {
 <p>Keep a dimmable flashlight and fresh spare batteries within reach. Plan a panel-light failure exercise and unusual-attitude practice with your instructor in suitable conditions. <span class="src">AFH 11</span></p>`,
       kdr: { k: "Weather factors at night; chart preparation; night preflight.", d: "Plan checkpoints that show up at night; check every light.", r: "Fog forming after dark on a small temperature/dew point spread.", codes: ["PA.XI.A.R6", "PA.XI.A.K5"] } },
     { id: "ground", label: "Start, taxi and run-up · AFH 11 · AIM 4-3-24", title: "Night start, taxi and run-up",
-      body: `<p><strong>Start</strong>: organize the cockpit first. Clear the propeller area with special care: turn the beacon on or flash the position lights, but also look methodically. Leave unnecessary electrical equipment off until the engine is running. <span class="src">AFH 11</span></p>
-<p><strong>Taxi</strong>: <span class="src">AFH 11 · AIM 4-3-24</span></p>
-<ul><li>Turn on the navigation and anticollision lights before you move. Use the taxi light while moving, and consider turning it off when stopped, so you don't blind others.</li>
-<li>Taxi slowly and follow the painted lines.</li>
-<li>Do the instrument checks while you taxi.</li>
-<li>Confirm the airplane's position, taxi route and runway match what you expect from the diagram, signs and markings. If anything conflicts, stop. Wrong-surface takeoffs and incursions are easier at night.</li></ul>
-<p><strong>Run-up</strong>: at night you may not notice the airplane creeping forward. Hold the brakes firmly and watch for movement. <span class="src">AFH 11</span></p>${CFI}`,
+      first: { more: "From clearing the propeller to the run-up", text: `Ground says “Continue taxi via Bravo.” There’s a red Runway 9–27 sign alongside Bravo. The pavement ahead looks empty. Can you cross?</p><p><strong>Stop short.</strong> At this towered airport you need an explicit crossing clearance for this runway. Ask Ground if you’re unsure.` },
+      body: `<p><strong>Before starting.</strong> Arrange the cockpit and check the propeller area in every direction. Use the beacon as directed by your checklist to warn people nearby. Look and call clear. A light alone can’t tell you the area is clear. Leave unnecessary electrical loads off until after starting. <span class="src">AFH 11</span></p>
+<p><strong>Taxi slowly.</strong> Use the taxi light while moving as appropriate. Consider turning it off while stopped or yielding. Avoid dazzling others. Check the instruments during taxi. Trace the route on the airport diagram and match each turn to the signs and markings. <span class="src">AFH 11 · AIM 4-3-24</span></p>
+<p><strong>At the solid pair</strong> keep every part of the airplane short of the holding position marking. At a towered airport, read back the hold-short instruction and runway. A taxi clearance by itself does not authorize a runway crossing.</p>
+<p>Before crossing, verify the clearance against the sign, read it back and check both directions and final for traffic. Stop and question conflicting cues. Clear the far marking with the whole airplane. If lost on a taxiway, stop clear of runways and ask ATC for progressive taxi instructions. If you may be on a runway, alert ATC immediately. <span class="src">AIM 2-3-5 · 4-3-18</span></p>
+<p><strong>[[Run-up]].</strong> Choose a fixed reference beside you. Hold the brakes firmly and watch for movement. With little detail visible ahead, the airplane can creep forward unnoticed. <span class="src">AFH 11</span></p>`,
       viz: { type: "experiment", opts: { id: "taxi" } },
       kdr: { k: "Night start, taxi and run-up; runway incursion avoidance.", d: "Clear the prop, taxi slowly with lights, and verify the runway.", r: "Runway incursion or wrong-surface takeoff in the dark.", codes: ["PA.XI.A.K6", "PA.XI.A.R4", "PA.XI.A.R2"] } },
     { id: "climb", label: "Takeoff, climb and navigation · AFH 11", title: "Night takeoff, climb and navigation",
-      body: `<p><strong>Takeoff</strong>: <span class="src">AFH 11</span></p>
-<ul><li>Dim the panel lights to the lowest usable level; this also cuts windshield reflections.</li>
-<li>Line up on the centerline and check the heading indicator against the runway.</li>
-<li>Keep the airplane between and parallel to the edge lights, and check the instruments often.</li></ul>
-<p>With nothing visible ahead, inexperienced pilots tend to relax <strong>right rudder</strong> and drift left after liftoff. After liftoff, confirm a positive climb on the attitude indicator, VSI and altimeter at the climb airspeed. Don't turn until you reach a safe maneuvering altitude. Turn the landing light off once the climb is well established (it reflects off haze), unless you're using it to be seen. <span class="src">AFH 11</span></p>
-<p><strong>En route</strong>: <span class="src">AFH 11</span></p>
-<ul><li>The first sign of reduced visibility is usually that ground lights gradually <strong>disappear</strong>.</li>
-<li>A <strong>halo or glow</strong> around ground lights indicates ground fog.</li>
-<li>Looking forward through haze, you see much less than looking straight down.</li>
-<li>Over water, stars reflected on the surface can hide the horizon.</li></ul>
-<p>Avoid VFR night flight if conditions below VFR minimums are expected. <span class="src">AFH 11</span></p>`,
+      first: { more: "Check the surface, climb and visibility ahead", text: `A row of lights rises to the right. Is that the horizon, or a town built on a hillside?</p><p>First keep the wings level in the exercise. Now bank until the town looks level. Compare the fixed gold wings with the instrument horizon.` },
+      body: `<p><strong>Before adding power</strong>, identify the runway by number, lights, markings and heading. A clearance for Runway 27 and a checked heading of 185° disagree. Hold position and resolve it with ATC. Adjust panel lighting so you can read the instruments without obscuring the outside view. <span class="src">AFH 11 · AIM 4-3-18</span></p>
+<p><strong>With nothing visible ahead</strong>, acceleration can feel like excessive pitch. Lowering the nose based on that sensation can send the airplane back toward the ground. After liftoff, cross-check attitude, climb airspeed, heading and the trends on the altimeter and VSI. An attitude indicator shows pitch and bank. It cannot confirm a climb on its own.</p>
+<p>Keep tracking the runway centerline, correcting for wind and the airplane’s turning tendencies. In the 172, relaxing right rudder too early can let the nose swing left. Keep a safe climb and reach a safe maneuvering altitude before turning. A sloping row of lights can create a [[false horizon]]. <span class="src">AFH 11 · PHAK 17</span></p>`,
       viz: { type: "experiment", opts: { id: "horizon" } },
+      body2: `<h3>Look along the route as well as down</h3>
+<p>A light directly below may shine through a shallow layer of haze. The same layer can hide the next town as you look through more of it at a shallow angle. Halos around ground lights can warn of fog. Dark clouds may be invisible until lights ahead start disappearing. Over water, stars reflected on the surface can erase the horizon. <span class="src">AFH 11</span></p>
+<p>Check the forecast before leaving. If conditions could take you below VFR minimums, change the plan. If visibility deteriorates en route, preserve VFR and terrain clearance. Turn toward known clear conditions or divert while you still have room. Ask ATC for help early. <span class="src">AFH 11 · 14 CFR 91.155</span></p>
+<p>A landing light can reflect from haze and do little to light the ground once high enough. After the climb is established, consider glare, the need to be seen and the aircraft’s own procedures. <span class="src">AFH 11 · AIM 4-3-24</span></p>`,
       kdr: { k: "Night takeoff and climb; orientation and navigation; inadvertent IMC cues.", d: "Fly the climb on instruments and recognize vanishing ground lights.", r: "Flying into cloud you can't see; drifting left after liftoff.", codes: ["PA.XI.A.K5", "PA.XI.A.R2", "PA.XI.A.R6"] } },
     { id: "land", label: "Approach and landing · AFH 11", title: "Night approach and landing",
       body: `<p><strong>Finding the airport</strong>: <span class="src">AFH 11</span></p>
@@ -153,6 +149,22 @@ export default {
 };
 
 export const reasoning = {
+  "ground": {
+    question: "Why can the same yellow lines mean stop on one side and keep moving from the other?",
+    why: "The solid pair faces an airplane approaching the runway. When exiting you meet the dashed pair first and need to get the whole airplane beyond the marking to be clear.",
+    change: "Ground clears you to cross Runway 10. The sign reads 9–27. Now what?",
+    answer: "Stay short. State the taxiway and sign you see and resolve the mismatch. A crossing clearance for a different runway does not apply here.",
+    find: "night taxi,hold line,progressive taxi,runway crossing,run-up,creeping",
+    source: "AIM 2-3-5 · 4-3-18 · AFH 11",
+  },
+  "climb": {
+    question: "Why might matching your wings to a row of lights actually put you in a turn?",
+    why: "The lights may trace a sloping road or a hillside. Bank in the same direction as that slope and the lights can look horizontal even as the airplane turns.",
+    change: "The row looks level and only your heading seems to be changing. What else should you check?",
+    answer: "Cross-check attitude and turn indications against heading trend, altitude and airspeed. Establish a safe flight path and keep adequate outside references for VFR. A single distant line can mislead you.",
+    find: "night departure,positive climb,lights disappearing,night haze,sloping town,false horizon",
+    source: "AFH 11 · PHAK 17",
+  },
   "prep": {
     question: "Why can a well-chosen daytime checkpoint fail at night?",
     why: "A river, field or rail line may have no lights of its own. Its contrast against the ground can disappear, while lights from towns miles away remain conspicuous.",
