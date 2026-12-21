@@ -3104,12 +3104,12 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.principle:is(.wake-flow,.prop-effects) .stage text { font-family:var(--mono,monospace); }
 .viz.principle.prop-effects .stage { aspect-ratio:360/245; }
 
-.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends) .stage { aspect-ratio:360/254; height:auto; min-height:0; }
-.reader .viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends).paired .viz-picture .stage { min-height:0; }
-.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends) .stage text { font-family:var(--mono,monospace); }
-.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends) .slider { grid-template-columns:1fr auto; gap:4px; }
-.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends) .slider input { grid-column:1/-1; grid-row:2; width:100%; }
-.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends) .slider output { grid-column:2; grid-row:1; }
+.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view) .stage { aspect-ratio:360/254; height:auto; min-height:0; }
+.reader .viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view).paired .viz-picture .stage { min-height:0; }
+.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view) .stage text { font-family:var(--mono,monospace); }
+.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view) .slider { grid-template-columns:1fr auto; gap:4px; }
+.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view) .slider input { grid-column:1/-1; grid-row:2; width:100%; }
+.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view) .slider output { grid-column:2; grid-row:1; }
 .viz.sight-picture .crosscheck { width:100%; min-height:44px; justify-content:center; }
 .worked-art image,.viz.turn-space image { filter:brightness(1.75) contrast(1.06); }
 .viz.principle.spin-path .chips { grid-template-columns:repeat(2,minmax(0,1fr)); }

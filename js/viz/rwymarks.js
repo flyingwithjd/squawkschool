@@ -1,19 +1,24 @@
 // Runway markings by runway type (AIM 2-3-3, TBL 2-3-1; AC 150/5340-1M). Pick a runway type, then tap a marking.
 // Plan view, approach from the left. Lengths along the runway are roughly to scale; width is exaggerated for legibility.
-import { frame, chips, row, svg, isolate, ACC, FAINT, FAINT2, INK } from "./base.js?v=c7741bf882";
+import { frame, chips, row, svg, ACC, FAINT, FAINT2, INK } from "./base.js?v=c7741bf882";
 import { s } from "../core/util.js?v=c7741bf882";
-import { T, topPlane } from "./shapes.js?v=c7741bf882";
+import { T } from "./shapes.js?v=c7741bf882";
+import { overhead } from "./drafting.js?v=c7741bf882";
+import { paintNumber } from "./number-paint.js?v=c7741bf882";
+import { runwayPlan } from "../../radio/js/runway-markings.js?v=c7741bf882";
+// One end of a long runway, with room for all five pairs (AC Figure A-1).
+const {touchdown}=runwayPlan({approach:"precision",footWidth:150,footLength:9000});
 const K = 0.36, X0 = 360, CY = 360, HW = 120; // px per ft, threshold x, centerline y, half-width px
 const fx = (ft) => X0 + ft * K;
 const W = "#e2ebf5", Y = "#f2cf60";
 const INFO = {
-  desig: ["Designation", "Magnetic heading ÷ 10", "The whole number nearest one-tenth of the magnetic azimuth, read from the approach direction. L, C, R tell parallels apart. White, like every runway marking. <span class=\"src\">AIM 2-3-3</span>"],
+  desig: ["Designation", "Magnetic heading ÷ 10", "The whole number nearest one-tenth of the magnetic azimuth, read from the approach direction. L, C, R tell parallels apart. Runway numbers and letters are white. <span class=\"src\">AIM 2-3-3</span>"],
   center: ["Centerline", "Line up on it", "Uniformly spaced stripes and gaps that identify the center of the runway and give alignment guidance for takeoff and landing. <span class=\"src\">AIM 2-3-3</span>"],
   thresh: ["Threshold", "Start of landing distance", "In the width-coded layout, count the stripes on both sides together. Eight stripes can also be a fixed pattern, so use the published width when planning. <span class=\"src\">AIM 2-3-3, TBL 2-3-2</span>"],
   aim: ["Aiming point", "About 1,000 ft in", "Two broad white stripes, one each side of the centerline, approximately 1,000 feet from the landing threshold. They provide a visual aiming point. On a visual runway, required only on runways 4,000 ft or longer used by jets. <span class=\"src\">AIM 2-3-3, TBL 2-3-1</span>"],
-  tdz: ["Touchdown zone", "Coded in 500-ft steps", "Groups of one, two and three bars in pairs about the centerline, coded to give distance in 500-foot increments. Precision instrument runways only. <span class=\"src\">AIM 2-3-3 · AC 150/5340-1M 2.7</span>"],
+  tdz: ["Touchdown zone", "Coded in 500-ft steps", "Count each side separately. In this example you pass a group of three, the aiming point, then two, two, one and one at roughly 500-ft intervals. Shorter runways can have fewer groups. <span class=\"src\">AIM 2-3-3 · AC 150/5340-1M 2.7</span>"],
   side: ["Side stripes", "The runway edge", "Continuous white stripes on each side delineate the edges and contrast the runway with the shoulders. Precision instrument runways. <span class=\"src\">AIM 2-3-3</span>"],
-  disp: ["Displaced threshold", "Not for landing, this direction", "A threshold placed somewhere other than the start of the runway. The area behind it (white arrows on the centerline) is usable for takeoff in either direction and for landing rollout from the opposite direction. It is not for touching down from this direction. <span class=\"src\">AIM 2-3-3</span>"],
+  disp: ["Displaced threshold", "Touch down beyond the bar", "A threshold placed somewhere other than the start of the runway. The area behind it (white arrows on the centerline) is usable for takeoff in either direction and for landing rollout from the opposite direction. It is not for touching down from this direction. <span class=\"src\">AIM 2-3-3</span>"],
   bar: ["Threshold bar", "Landing starts here", "A 10-ft-wide white bar across the runway at a displaced threshold, preceded by white arrowheads. Plan your touchdown beyond it. <span class=\"src\">AIM 2-3-3</span>"],
   demarc: ["Demarcation bar", "Yellow boundary", "A 3-ft yellow bar separating a runway with a displaced threshold from a blast pad, stopway or taxiway that precedes it. Yellow because it is not on the runway. <span class=\"src\">AIM 2-3-3</span>"],
   chev: ["Chevrons", "Unusable pavement", "Yellow chevrons mark pavement aligned with the runway that is unusable for landing, takeoff and taxiing, such as a blast pad or stopway. <span class=\"src\">AIM 2-3-3</span>"],
@@ -56,7 +61,7 @@ function build(host, opts, PH, saved) {
   count.addEventListener("change", () => {
     if (sel !== "thresh") return;
     stripes(groups.thresh);
-    isolate(groups, sel, { draw: false });
+    highlight(sel);
     describe();
   });
   // Preserve the scale of the drawing and the focus position while comparing.
@@ -79,7 +84,7 @@ function build(host, opts, PH, saved) {
     if (type !== "disp") {
       const guide = s("g", { "pointer-events": "none" }, key);
       s("path", {d:"M22 360H61 M235 360H319m-20 -14 20 14 -20 14",stroke:ACC,fill:"none","stroke-width":PH?7:4,"stroke-dasharray":"30 8"}, guide);
-      topPlane(guide,{stroke:"#d6e6fa",fill:"#101c2c",w:PH?17:9}).setAttribute("transform","translate(145 360) rotate(90) scale(.26)");
+      guide.insertAdjacentHTML("beforeend",overhead(145,360,224,90));
     }
     T(key, 42, 183, "Approach →", { size: PH ? 50 : 25, op: .95, fill:ACC });
     T(key, 1552, 183, PH?"Runway 9":"Runway 9 continues →", { size: PH ? 50 : 23, anchor: "end", op: .8 });
@@ -95,13 +100,16 @@ function build(host, opts, PH, saved) {
       s("rect", { x: start + 4, y: CY - HW + 4, width: thrX - start - 8, height: HW * 2 - 8, fill: "transparent", stroke: "none" }, g); }
     if (has.includes("bar")) { const g = G("bar"); rect(g, thrX - 6, CY - HW, 7, HW * 2); }
     if (has.includes("thresh")) stripes(G("thresh"));
-    if (has.includes("desig")) { const g = G("desig"); const x = has.includes("thresh") ? fx(258) : fx(100); const t = T(g, x, CY + 26, "9", { anchor: "middle", size: 76, op: 1, sans: true, weight: 800, upper: false }); t.setAttribute("transform", `rotate(90 ${x} ${CY})`); t.dataset.ink = "none"; t.dataset.fillink = W; t.setAttribute("fill", W);
-      s("rect", { x: x - 50, y: CY - 40, width: 100, height: 80, fill: "transparent" }, g); }
+    if (has.includes("desig")) {
+      const g=G("desig"),x=has.includes("thresh")?fx(180):fx(32);
+      g.innerHTML=paintNumber(9,x,CY,90,.88,W);
+      s("rect",{x:x-3,y:CY-40,width:62,height:80,fill:"transparent"},g);
+    }
     if (has.includes("center")) { const g = G("center"); const x1 = (has.includes("thresh") ? fx(360) : fx(215)); for (let x = x1; x < 1590; x += 200 * K) s("line", { x1: x, y1: CY, x2: Math.min(1590, x + 120 * K), y2: CY, stroke: W, "stroke-width": 5, "data-ink": W }, g);
       s("rect", { x: x1, y: CY - 14, width: 1590 - x1, height: 28, fill: "transparent" }, g); }
     if (has.includes("aim")) { const g = G("aim"); for (const sg of [-1, 1]) rect(g, fx(1020), CY + sg * 52 - (sg < 0 ? 26 : 0), 150 * K, 26); }
-    if (has.includes("tdz")) { const g = G("tdz"); const grp = [[500, 3], [1500, 3], [2000, 2], [2500, 2], [3000, 1]];
-      for (const [ft, n] of grp) for (const sg of [-1, 1]) for (let i = 0; i < n; i++) rect(g, fx(ft), CY + sg * (34 + i * 16) - (sg < 0 ? 9 : 0), 75 * K, 9);
+    if (has.includes("tdz")) { const g = G("tdz");
+      for (const [ft, n] of touchdown) for (const sg of [-1, 1]) for (let i = 0; i < n; i++) rect(g, fx(ft), CY + sg * (34 + i * 16) - (sg < 0 ? 9 : 0), 75 * K, 9);
       const font = { size: PH ? 49 : 24, op: .9, sans: true };
       T(key, 42, 573, PH ? "Feet" : "Distance from threshold (ft)", font);
       for (const ft of [500, 1000, 1500, 2000, 2500, 3000]) {
@@ -119,7 +127,7 @@ function build(host, opts, PH, saved) {
     }
     elChips.set(null);
     for (const b of elChips.el.querySelectorAll("button")) b.hidden = !has.includes(b.dataset.v);
-    sel = null; isolate(groups, null); if (PH) Z.reset();
+    sel = null; highlight(null); if (PH) Z.reset();
     intro();
   }
   function intro() {
@@ -140,11 +148,26 @@ function build(host, opts, PH, saved) {
     const width = Math.max(665, Math.min(925, bb.width*1.35), bb.height*1600/540*1.18);
     Z.to([bb.x+Math.min(bb.width/2,width*.39), CY, width]);
   }
+  // Yellow vs white is part of the question. Preserve the paint color
+  // even while a student is comparing neighboring marks.
+  function highlight(active){
+    for(const [id,g] of Object.entries(groups)){
+      g.style.opacity=active&&active!==id?".37":"1";
+      g.setAttribute("aria-pressed",String(active===id));
+      g.querySelector(".paint-box")?.remove();
+      if(active===id){
+        const {x,y,width,height}=g.getBBox();
+        const p=id==="bar"||id==="demarc"?10:6;
+        s("path",{class:"paint-box",d:`M${x-p} ${y-p}h${width+2*p}v${height+2*p}h${-width-2*p}Z`,
+          "stroke-linejoin":"round",stroke:ACC,"stroke-width":PH?4:2,fill:"none","pointer-events":"none"},g);
+      }
+    }
+  }
   function pick(k) {
     sel = k === sel ? null : k;
     if (PH) sel ? zoomTo(sel) : Z.reset();
     elChips.set(sel);
-    isolate(groups, sel);
+    highlight(sel);
     if (sel) describe();
     else intro();
   }

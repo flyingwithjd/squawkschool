@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "ap2-05": [
+    "You pass the first group of three narrow bars and see two broad rectangles ahead. Which pair gives the visual aiming reference?",
+    "The broad pair", "The first triple group",
+    "The broad aiming markings are usually about 1,000 ft in. The narrower groups mark distance through the touchdown zone.", "AIM 2-3-3"
+  ],
+  "fg48-1": [
+    "The pavement before the threshold now carries yellow chevrons. May you count it for normal rollout from the other end?",
+    "No, exclude that pavement", "Yes, treat it like white arrows",
+    "Chevrons exclude landing, takeoff and taxi use. The arrows at a displaced threshold have different rules.", "AIM 2-3-3"
+  ],
   "ap1-01": [
     "On final your runway points about 004° magnetic. What number should you expect on a single runway?",
     "36", "4",

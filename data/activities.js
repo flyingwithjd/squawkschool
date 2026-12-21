@@ -112,7 +112,7 @@ export const ACTIVITIES = {
   "ap1/prep": ["Find the limit of your taxi route, then switch to In mist. What would you need to confirm?"],
   // AP2 · Runway Markings
   "ap2/types": ["Compare Visual, Nonprecision and Precision. Select a new marking to see it up close."],
-  "ap2/elem": ["Find the aiming point, then compare the touchdown zone markings against the distance scale."],
+  "ap2/elem": ["Find the aiming point, then compare the touchdown zone markings against the distance scale.", "Aim before, at or beyond the blocks. Move closer. Do the blocks rise or sink relative to the gold line?"],
   "ap2/disp": ["Zoom in on the white arrows and compare them with the chevrons.", "Switch the landing direction. Which part of the pavement is available for touchdown?"],
   // AP3 · Taxiway Markings
   "ap3/hold": ["Choose Runway holding position. Compare the lines when taxiing out and exiting the runway."],
