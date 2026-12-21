@@ -5,7 +5,7 @@ await diagramTest(async({p,open,press,fit})=>{
   const f=await open("gl7/press","figure.station");
   const sky=f.locator("svg");
   const choose=v=>press(f.locator(`[data-v="${v}"]`));
-  for (const [t,g,a,slp,ceiling] of [["15Z","105","105","1,010.5 mb","10,500 ft"],["18Z","081","18","1,008.1 mb","1,800 ft"]]){
+  for (const [t,g,a,slp,ceiling] of [["15Z","110","110","1,011.0 mb","11,000 ft"],["18Z","086","18","1,008.6 mb","1,800 ft"]]){
     await choose(t);
     for (const chart of ["general","aviation"]){
       await choose(chart);

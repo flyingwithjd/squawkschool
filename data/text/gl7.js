@@ -11,8 +11,8 @@ export default {
 <p>Descending air under a high often limits cloud growth, but a stable layer can trap haze or smoke. Air rising near a low may cool enough to form clouds and rain. Check visibility and ceilings at your airports.</p>
 <p><strong>Check the takeoff numbers too.</strong> Lower pressure or higher temperature can raise [[density altitude]]. In a normally aspirated airplane, expect less power and thrust. In calm air you need more ground speed for the same indicated liftoff speed. Recheck runway and climb margins. <span class="src">PHAK 11</span></p>
 <h3>Which chart are you reading?</h3>
-<p>On a general surface analysis, the upper right of a land station plot shows sea-level pressure. Restore a leading 9 or 10 and put the decimal before the last digit. Choose the value that fits the surrounding pressures. Near 1,010 mb, <strong>105</strong> means 1,010.5 mb. Near 997 mb, 972 means 997.2 mb.</p>
-<p>On the WPC aviation surface analysis shown here, <strong>105</strong> in that spot gives a ceiling of 10,500 ft AGL. Visibility in statute miles goes below the circle. The shaded part of the circle shows sky cover on both charts. Check the product legend before using a number. <span class="src">AWH 25</span></p>
+<p>On a general surface analysis, the upper right of a land station plot shows sea-level pressure. Restore a leading 9 or 10 and put the decimal before the last digit. Choose the value that fits the surrounding pressures. Near 1,010 mb, <strong>110</strong> means 1,011.0 mb. Near 997 mb, 972 means 997.2 mb.</p>
+<p>On the WPC aviation surface analysis shown here, <strong>110</strong> in that spot gives a ceiling of 11,000 ft AGL. Visibility in statute miles goes below the circle. The shaded part of the circle shows sky cover on both charts. Check the product legend before using a number. <span class="src">AWH 25</span></p>
 <p><strong>Pressure tendency</strong> describes change over time at one station. On the general land plot, −24 and a downward slant mean a steady fall of 2.4 mb in three hours. Falling pressure may signal an approaching low. <strong>Isobar spacing</strong> shows change over distance at one time. Check the chart and the local trend together. <span class="src">PHAK 12 · AWH 25</span></p>`,
       kdr: { k: "Read station wind, rotation around highs and lows, and pressure trends.", d: "Check wind direction along the route against forecast speeds and headings.", r: "Confusing where air comes from with the direction it carries the airplane.", codes: ["PA.I.C.K3b"] } },
     { id: "stab", label: "Lapse rates and stability · PHAK 12", title: "Will a lifted parcel keep rising?",
@@ -39,18 +39,36 @@ export default {
 <p>Moisture can also reach the air by [[evaporation]] from a wet ramp, or rain evaporating below a cloud. Snow shrinking directly into vapor is [[sublimation]]. Vapor turning directly to ice on a cold wing is [[deposition]]. <span class="src">PHAK 12 · AWH 6</span></p>`,
       kdr: { k: "Relate dew point, temperature spread and relative humidity.", d: "Estimate a cumulus base from temperatures in °F or °C, then compare it with observations.", r: "Treating an estimate as a reported ceiling.", codes: ["PA.I.C.K3d"] } },
     { id: "fog", label: "Fog and frost · PHAK 12", title: "Fog and frost",
-      body: `<ul><li><strong>Radiation fog</strong> favors clear nights, light wind and low ground. Sunlight and mixing may clear it. Check before counting on that.</li><li><strong>Advection fog</strong> forms as warm, moist air moves over a colder surface. Coastal fog can linger for days.</li><li><strong>Upslope fog</strong> develops as wind pushes moist, stable air up rising terrain and the air cools.</li><li><strong>Steam fog</strong> forms as water evaporates into cold air over warm water. Watch for low-level turbulence and icing.</li><li><strong>Frontal fog</strong> can form when precipitation evaporates into cool air below a front, raising the dew point.</li><li><strong>Ice fog</strong> consists of tiny ice crystals suspended in extremely cold air. <strong>Freezing fog</strong> (FZFG) contains supercooled liquid drops that can freeze on contact.</li></ul><p>Use the surface report and trend. A view straight down through a shallow layer can look clear while the slant view on final is poor. <span class="src">AWH 18</span></p>`,
-      viz: { type: "fogtypes" },
-      body2: `<p>On clear, calm nights a wing can cool below the reported air temperature. Moisture may condense as dew or deposit directly as [[frost]] on a freezing surface. Frost disrupts airflow, cuts lift and raises drag. Remove all of it before flight. <span class="src">PHAK 12</span></p>`,
-      kdr: { k: "Fog types and what forms and clears them; frost.", d: "Predict fog from a narrowing spread and calm, clear skies.", r: "Departing at dawn into fog that has not yet burned off; frost on the wings.", codes: ["PA.I.C.K3j", "PA.I.C.K3k"] } },
+      body: `<p><strong>How did the air reach saturation?</strong> If you know what cooled the air or added the moisture, you can make a better guess about whether the fog will persist.</p>
+<ul><li><strong>Radiation fog.</strong> The ground loses heat to a clear night sky. The air next to it cools to its dew point. Watch low ground in light winds. Sunlight and mixing may clear it, but check before counting on that.</li>
+<li><strong>Advection fog.</strong> Wind brings moist air over a colder surface. A steady supply of moist air can keep coastal fog in place for days.</li>
+<li><strong>Upslope fog.</strong> Wind pushes moist, stable air uphill. As pressure drops, the air expands and cools. A pass can disappear first.</li>
+<li><strong>Steam fog.</strong> Water evaporates from a warm lake into much colder air and condenses into wisps. Watch for turbulence and icing.</li>
+<li><strong>Frontal fog.</strong> Precipitation evaporating into cool air below a front can bring that air to saturation. <span class="src">AWH 18</span></li></ul>
+<h3>What if it’s below freezing?</h3>
+<p>In <strong>ice fog</strong>, tiny ice crystals hang in extremely cold air. In <strong>freezing fog</strong> (FZFG), supercooled liquid droplets can freeze on contact with the airplane. <span class="src">AWH 18, 24</span></p>`,
+      viz: [{ type: "fogtypes" }, { type: "fog-sight" }],
+      body2: `<p><strong>The strip looks clear from overhead.</strong> You can pick out the numbers through a thin layer of fog. Would you see them from farther away?</p>
+<p>Try the same 80 ft layer from a shallow angle. Light from the runway travels through more fog to reach your eye. Droplets scatter the light and wash out the markings. The angle in the picture is where you’re looking, independent of your flight path. Check the latest surface report and trend. Keep a clear route out and divert early if necessary. <span class="src">AWH 18 · Fig 24-3</span></p>
+<h3>What if the field is clear but the wing isn’t?</h3>
+<p>On a clear night the wing itself can cool below the reported air temperature. Water vapor may deposit directly as [[frost]] on the cold skin. Even a thin rough coating disrupts airflow, reduces lift and increases drag. Inspect the whole surface and remove all frost before flight. <span class="src">PHAK 12</span></p>`,
+      kdr: { k: "Explain how cooling or adding moisture can produce fog.", d: "Compare an overhead view through fog with a shallow view on final.", r: "Counting on fog to clear at sunrise or overlooking frost in above-freezing air.", codes: ["PA.I.C.K3j", "PA.I.C.K3k"] } },
     { id: "cloud", label: "Clouds and ceilings · PHAK 12", title: "Cloud cover, cloud types and ceilings",
-      body: `<p>How much sky is covered? <strong>[[Cloud cover]]</strong> is measured in eighths, also called oktas. Picture the sky divided into eight equal pieces and count how many are covered.</p>
-<ul><li><code>FEW</code> means a trace through 2/8.</li><li><code>SCT</code> means scattered, 3/8 or 4/8.</li><li><code>BKN</code> means broken, 5/8 through 7/8.</li><li><code>OVC</code> means overcast, 8/8.</li></ul>
-<p>The first broken or overcast layer sets the <strong>[[ceiling]]</strong>. If the sky is completely obscured, reported [[vertical visibility]] gives an indefinite ceiling. Scattered clouds can sit well below the ceiling and still require you to keep your distance. <span class="src">PHAK 12, 13 · AIM 7-1</span></p>`,
-      viz: [{ type: "worked", opts: { example: "gl7/cloud" } }, { type: "experiment", opts: { id: "cover" } }],
-      body2: `<p><strong>What does the shape suggest?</strong> Low stratus and stratocumulus spread in layers. Nimbostratus often brings steady precipitation. Middle clouds include altostratus and altocumulus, which can contain supercooled water. High cirrus, cirrostratus and cirrocumulus consist mostly of ice crystals. Watch for vertical growth into towering cumulus ([[TCU]]) and cumulonimbus (CB). <span class="src">PHAK 12</span></p>
-<p><strong>Read the shape as well as the amount.</strong> A smooth lens, <em>lenticularis</em>, can stay in one place as strong wave flow passes through. Small turrets, <em>castellanus</em>, hint at instability aloft. Ragged <em>fractus</em> can hide ridges beneath a higher deck. The rain root <em>nimb-</em> occurs in both widespread nimbostratus and towering cumulonimbus. Only one of those is a thunderstorm cloud. <span class="src">PHAK 12 · AWH</span></p>`,
-      kdr: { k: "Cloud cover, cloud families and ceilings.", d: "Name the cloud you see and what it implies.", r: "Embedded thunderstorms hidden in other cloud.", codes: ["PA.I.C.K3f", "PA.I.C.K3d"] } },
+      body: `<p>At 1,800 ft the cloud base hasn’t moved. At first there’s no ceiling, then a ceiling appears at 1,800 ft. <strong>How much sky is covered?</strong></p>
+<p>Observers describe [[cloud cover]] in eighths, or oktas. From the field, imagine dividing the sky into eight equal parts.</p>
+<ul><li><strong>FEW</strong> covers a trace through 2/8 of the sky.</li><li><strong>SCT</strong> means scattered, 3/8 or 4/8.</li><li><strong>BKN</strong> means broken, 5/8 through 7/8.</li><li><strong>OVC</strong> means overcast, 8/8.</li></ul>
+<p>The first broken or overcast layer sets the <strong>[[ceiling]]</strong>. If fog hides the sky, reported [[vertical visibility]] gives an indefinite ceiling. <strong>VV003</strong> means 300 ft upward into the obscuration. Its top is unknown. <span class="src">AWH 24</span></p>`,
+      viz: [{ type: "worked", opts: { example: "gl7/cloud" } }, {type:"cloud-field"}, { type: "experiment", opts: { id: "cover" } }],
+      body2: `<h3>Read a layered sky</h3>
+<p>At a station 1,200 ft above sea level, <strong>SCT020 OVC060</strong> gives scattered clouds at 2,000 ft and a ceiling 6,000 ft above the station. Add field elevation for 7,200 ft MSL. Still watch the lower clouds and maintain the required separation.</p>
+<p>Coverage at each reported height includes the sky hidden by clouds beneath it. Read from the lowest layer upward. A report stops at the first overcast layer, so it can leave weather above that layer hidden. <span class="src">AWH 24</span></p>
+<h3>What does the shape suggest?</h3>
+<ul><li><strong>Layers.</strong> Stratus can cover a pass while the airport below stays clear. Ragged pieces called <em>fractus</em> can hide terrain under a higher deck. Stratocumulus has a lumpy or rolled texture. Nimbostratus often brings widespread steady precipitation.</li>
+<li><strong>Towers.</strong> Cumulus shows rising air. Rapid growth into towering cumulus ([[TCU]]) warns of strong updrafts. A cumulonimbus (<strong>CB</strong>) can hide in layers of cloud and produce a thunderstorm.</li>
+<li><strong>Middle levels.</strong> Altostratus spreads like a sheet. Altocumulus appears in patches or rolls. Small turrets called <em>castellanus</em> hint at instability aloft. Smooth lenses called <em>lenticularis</em> can mark mountain waves. Cold clouds here can contain supercooled water.</li>
+<li><strong>High levels.</strong> Look for wispy cirrus, a thin veil of cirrostratus or tiny ripples of cirrocumulus. High clouds often contain ice crystals. Watch the trend as a veil spreads and thickens.</li></ul>
+<p>The shape gives clues. Check actual heights, movement, precipitation and pilot reports before choosing a route. <span class="src">PHAK 12 · AWH 12, 16, App A</span></p>`,
+      kdr: { k: "Connect cloud shapes, amounts and ceilings.", d: "Identify the lowest reported ceiling and check lower clouds for clearance.", r: "Clouds can hide terrain or a growing thunderstorm.", codes: ["PA.I.C.K3f", "PA.I.C.K3d"] } },
     { id: "front", label: "Air masses and fronts · PHAK 12", title: "Fronts: where two air masses meet",
       body: `<p>An air mass takes on the temperature and moisture of its source region (polar or tropical, continental or maritime). A [[front]] is the boundary between two, named by whether the advancing air is warmer or colder: warm, cold, stationary or occluded. Look for changes in wind, temperature, pressure and visibility as a front passes. Pick a front and walk through it. <span class="src">PHAK 12</span></p>`,
       body2: `<ul><li><strong>Warm front</strong>: warm air slides up over cooler air. Expect widespread stratiform clouds, steady precipitation and poor visibility, often hundreds of miles ahead of the surface front.</li>
@@ -77,6 +95,62 @@ export default {
 };
 
 export const reasoning = {
+  "fog": {
+    question: "The coast is still foggy at noon with wind blowing in from the ocean. Did the forecast have to be wrong?",
+    why: "Moist air moving over a colder surface can keep reaching saturation even in daylight. Ask what the wind is delivering before counting on sunshine to clear advection fog.",
+    change: "At an inland field the wind is light and the ground has been losing heat under clear skies all night. Where would you check for the first fog?",
+    answer: "Check the valley floor. Cooler air can drain downhill and collect there. If it cools to its dew point, radiation fog can fill the low ground while the hilltops stay clear.",
+    find: "radiation fog,advection fog,upslope fog,sea smoke,frontal fog,freezing fog",
+    source: "AWH 18",
+  },
+  "fog/2": {
+    question: "Why could the runway numbers disappear on final after you saw them clearly from overhead?",
+    why: "A shallow view passes through more of the fog. More light gets scattered on the way to your eye, so markings can blend into the pavement. Check the report and trend and keep a safe way out.",
+    change: "It’s clear the next morning and air temperature is 2 °C. Does that rule out frost on an airplane that spent the night outside?",
+    answer: "No. A wing facing a clear night sky can radiate enough heat to cool below freezing. Check for contamination even on a clear morning. Remove all frost before flight.",
+    find: "slant visibility,shallow fog on final,frost at dawn,ground frost,wing contamination",
+    source: "AWH 18, 24 · PHAK 12",
+  },
+  "precip": {
+    question: "The station can see a mile but Runway 27 has an RVR of 2,400 ft. Which report is wrong?",
+    why: "Both can be right. The station describes the local surface conditions while RVR estimates the view along one runway. A patch of fog can affect one part of the airport much more than another.",
+    change: "Two miles away you can see fields below, but rain has hidden the hills ahead. Does the airport report tell you your flight visibility?",
+    answer: "No. It’s the forward horizontal view from your cockpit that matters. Keep good visual references and change the plan while you still have safe options.",
+    find: "flight visibility,prevailing visibility,runway visual range,RVR,statute miles",
+    source: "14 CFR 1.1 · AWH 24",
+  },
+  "precip/2": {
+    question: "Snow melts into rain aloft. What if the rain encounters only a thin layer of subfreezing air near the runway?",
+    why: "Drops may remain liquid below freezing. They can freeze rapidly on the airplane. Freezing rain can make the approach dangerous even if the runway is in sight.",
+    change: "Ice pellets are now bouncing on the ramp. Have the drops frozen before they can reach a climbing airplane?",
+    answer: "You can’t count on it. The pellets may have refrozen below a layer of supercooled rain. Stay out of the icing conditions and reassess the whole route.",
+    find: "PL ice pellets,sleet,FZRA freezing rain,freezing drizzle,virga,hail",
+    source: "AWH 14, 20, 22",
+  },
+  "cloud": {
+    question: "Can a ceiling appear without any change in cloud height?",
+    why: "Yes. At four eighths the layer is scattered. Increase coverage to five eighths and the same layer becomes broken, setting the ceiling if no lower ceiling exists. Cloud clearance still matters either way.",
+    change: "The next report replaces the cloud group with VV003. Can you count on being in the clear 300 feet above the station?",
+    answer: "No. It means the observer or sensor can see 300 feet upward into a sky obscuration. The report gives an indefinite ceiling. It leaves the top unknown.",
+    find: "sky cover,oktas,vertical visibility,VV003,indefinite ceiling,SCT BKN,cloud coverage",
+    source: "AWH 24 · AIM 7-1",
+  },
+  "cloud/2": {
+    question: "What would make you change your route even if the ceiling report stayed the same?",
+    why: "A growing tower can signal strong lift and turbulence. A low layer sliding over a pass can hide terrain. Both can happen beyond the airport sensor’s view. Compare what you see with current reports and trends.",
+    change: "The cloud over the ridge appears motionless. Is the air still?",
+    answer: "A smooth lens can stay in one place while air moves rapidly through a standing wave. Expect the possibility of turbulence and strong sink. Check ridge winds and pilot reports and leave room to turn away.",
+    find: "cloud families,cloud types,lenticularis,mountain wave cloud,cumulus,TCU,castellanus,fractus,stratus,cirrus",
+    source: "AWH 16, Appendix A · PHAK 12",
+  },
+  "cloud/3": {
+    question: "A layer at 2,000 ft changes from scattered to broken below a 6,000 ft overcast. How far did the reported ceiling move?",
+    why: "It dropped 4,000 ft. The bases stayed put. The lower layer now meets the coverage requirement, so the upper overcast no longer sets the ceiling.",
+    change: "The field is at 1,200 ft MSL. The lower layer thins to three eighths again. Does a 7,200 ft MSL ceiling leave the whole space below clear?",
+    answer: "No. Scattered clouds remain around 3,200 ft MSL at the field. Look along the route and allow the required separation from every cloud.",
+    find: "ceiling AGL MSL,sky cover summation,scattered broken,overcast,field elevation",
+    source: "AWH 24 · 14 CFR 91.155",
+  },
   "stab": {
     question: "How can the same layer resist one rising parcel and encourage another?",
     why: "At the same height, compare each parcel’s temperature with the surrounding air. Condensation releases heat. A saturated parcel may remain warm enough to rise where an unsaturated parcel would cool faster than the environment and sink back.",
@@ -104,8 +178,8 @@ export const reasoning = {
   "press": {
     question: "What would you miss by looking at just the upper right of a station plot?",
     why: "The chart key tells you whether that space holds pressure or ceiling. On the aviation plot, pair the ceiling with visibility below the circle. A flight under a cloud layer can still run into poor visibility.",
-    change: "At 18Z the general plot reads 081 and the aviation plot shows 18 with 3 below the circle. What changed since 15Z?",
-    answer: "Sea-level pressure fell to 1,008.1 mb. The ceiling fell from 10,500 to 1,800 ft AGL and visibility dropped from 10 to 3 SM. Check current reports, trends, terrain and an escape route before proceeding.",
+    change: "At 18Z the general plot reads 086 and the aviation plot shows 18 with 3 below the circle. What changed since 15Z?",
+    answer: "Sea-level pressure fell to 1,008.6 mb. The ceiling fell from 11,000 to 1,800 ft AGL and visibility dropped from 10 to 3 SM. Check current reports, trends, terrain and an escape route before proceeding.",
     find: "station model,station plot,decode surface analysis,WPC,ceiling symbol,sky cover,pressure code,SLP,pressure tendency",
     source: "AWH 25",
   },

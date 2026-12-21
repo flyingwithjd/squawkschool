@@ -3437,3 +3437,6 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.wx-view:is(.parcel,.cloud-base) .ctrl>.chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
 .viz.wx-view:is(.parcel,.cloud-base) .ctrl .chip{padding-inline:3px;justify-content:center}
 .viz.wx-view:is(.parcel,.cloud-base) .ctrl .slider{width:100%}
+
+.viz.wx-view.cloud-field .ctrl>.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
+.viz.wx-view.cloud-field .ctrl .chip{padding-inline:2px;justify-content:center}

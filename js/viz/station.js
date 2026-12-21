@@ -5,8 +5,8 @@ import {weatherWindow} from "./weather-window.js?v=c7741bf882";
 import {path,line,dot,box,group,many,label,ink,dim,gold,blue,red,green} from "./plot.js?v=c7741bf882";
 
 const data={
-  "15Z":{temp:68,dew:51,wind:15,cloud:"Broken",ceiling:105,vis:10,slp:"105",trend:12},
-  "18Z":{temp:59,dew:57,rain:true,wind:25,cloud:"Overcast",ceiling:18,vis:3,slp:"081",trend:24}
+  "15Z":{temp:68,dew:51,wind:15,cloud:"Broken",ceiling:110,vis:10,slp:"110",trend:12},
+  "18Z":{temp:59,dew:57,rain:true,wind:25,cloud:"Overcast",ceiling:18,vis:3,slp:"086",trend:24}
 };
 const height=n=>(n*100).toLocaleString("en-US")+" ft";
 const pressure=n=>(1000+Number(n)/10).toLocaleString("en-US",{minimumFractionDigits:1})+" mb";

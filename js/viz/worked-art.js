@@ -2,6 +2,7 @@
 // where a marked scale is present. Nothing here is a navigation chart.
 import { esc } from "../core/util.js?v=c7741bf882";
 import {aircraft,hangar,pine,ridges,overhead,halo,tailView,compass,bearing} from "./drafting.js?v=c7741bf882";
+import {cumulus} from "./weather-art.js?v=c7741bf882";
 const ink="#e2ebf6", soft="#abc0d7", dim="#4a627d", bg="#0c1724", navy="#17283b",
   gold="#ffc15f", pale="#ffe9b1", cyan="#76d1e6", risk="#ff9780";
 const line=(d,c=dim,w=1,dash="")=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${dash ? `stroke-dasharray="${dash}"`:""}/>`;
@@ -499,12 +500,66 @@ const charts = {
   },
 
   ceiling(i) {
-    const base=i?85:53;
-    const cloud = (x,y)=>at(x,y,0,.92,solid("M-26 0Q-36-18-19-20Q-11-39 6-22Q22-26 24-14Q40-9 27 0Z","#324860","#889fb8"));
-    return ground()+ (i?times(6,n=>cloud(25+n*50,base)):cloud(52,base)+cloud(245,base))+
-      line(`M10 ${base+2}H291`,cyan,1.2,"5 3")+label(150,base-10,i?"BKN008":"SCT018",ink,14)+
-      rect(211,108,54,10,navy,0,dim)+line("M14 118H286",ink)+
-      label(148,139,i?"Broken · 800 ft AGL":"Scattered · 1,800 ft AGL",pale);
+    // Each visible eighth occupies the same position in both observations.
+    const vv=i===2,k=i===0?4:5;
+    const pane=at(0,10,0,.84,ridges(126,51))+line("M0 116H300",dim)+
+      times(7,j=>pine(14+j*10,114,.45+(j%3)*.14))+hangar(91,115,.87)+
+      hangar(121,115,.59)+line("M149 115H278",soft,1.4)+
+      times(10,j=>halo(152+j*13,114,4.2))+
+      solid("M249 115V102L246 97H259L256 102V115Z",navy,soft)+line("M248 102H257M253 97V93",soft)+halo(253,93,5);
+    const band=solid("M0 42Q27 50 60 41T108 49Q126 54 156 45T210 41T264 46L300 42V116H0Z","#b7cfdf3f");
+    const sky=vv?rect(0,0,300,119,"#687f95a6",0)+at(0,-40,0,1,band)+band+at(0,20,0,1,band)+
+      times(28,j=>line(`M${j*53%261} ${47+j*19%65}h${18+j%5*4}`,"#daeefa60",.9))+
+      line("M150 113V86M144 86H156",gold,2.3)+rect(110,57,80,22,bg,5,dim)+label(150,73,"VV003",gold,14):
+      times(8,j=>[0,2,5,7,4].slice(0,k).includes(j)?cumulus(20+37*j,69,.4+(j%3)*.043):"")+
+      line("M8 70H292",cyan,1.2,"4 3")+
+      times(8,j=>rect(26+j*14,14,11,10,[0,2,5,7,4].slice(0,k).includes(j)?cyan:navy,2,soft))+
+      label(151,25,k+"/8",soft,13,"start")+label(258,26,i?"BKN018":"SCT018",gold,15);
+    return pane+sky+ground()+label(150,138,vv?"Vertical view · 300 ft":(i?"Broken":"Scattered")+" · 1,800 ft AGL",pale);
+  },
+  visibility(i) {
+    if(!i){
+      const sector=(j,long)=>{
+        const r=long?53:26.5,a=Math.PI/4;
+        return at(74,72,j*45,1,
+          solid(`M0 0V-${r}A${r} ${r} 0 0 1 ${r*Math.sin(a)} ${-r*Math.cos(a)}Z`, long?"#284d64":"#594228",long?cyan:gold,1.1));
+      };
+      return grid()+dot(74,72,53,"none",dim,1)+times(8,j=>sector(j,![0,3,4].includes(j)))+
+        dot(74,72,26.5,"none",soft,.75)+dot(74,72,4,ink,bg)+
+        rect(149,23,143,39,bg,5,dim)+label(220,48,"1 SM · 5 sectors",cyan,13)+
+        rect(149,74,143,39,bg,5,dim)+label(220,99,"½ SM · 3 sectors",gold,13);
+    }
+    if(i===1){
+      const fog=`<defs><linearGradient id="rvr-fog" x2="0" y2="1">
+        <stop stop-color="#869db7" stop-opacity=".1"/><stop offset=".48" stop-color="#9db4cb" stop-opacity=".75"/>
+        <stop offset=".62" stop-color="#9db4cb" stop-opacity=".92"/><stop offset=".92" stop-color="#9db4cb" stop-opacity="0"/>
+      </linearGradient></defs>`;
+      return fog+rect(0,0,300,148,"#142638",0)+at(0,-8,0,.84,ridges(122,32))+
+        rect(0,83,300,65,"#16283b",0)+hangar(57,84,.68)+hangar(82,84,.43)+
+        times(9,j=>pine(196+j*11,85,.37+(j*3%5)*.08,dim))+
+        solid("M11 148L144 81H156L289 148Z","#31465b",soft,.9)+
+        line("M18 148L144 81M282 148L156 81",ink,1.1)+
+        times(7,j=>{
+          const d=[3,6,10,15,23,36,57][j], r=7+d*.19;
+          return at(150,81+d,0,1,
+            halo(-6-2*d,0,r,ink)+halo(6+2*d,0,r,ink)+
+            solid(`M-${d*.03} 0h${d*.06}l-${d*.009} -${d*.24}h-${d*.042}Z`,ink));
+        })+
+        rect(0,0,300,148,"url(#rvr-fog)",0)+
+        line("M76 138L136 93M72 133L80 143M132 88L140 98",gold,1.8)+
+        rect(67,10,166,30,bg,6,dim)+label(150,31,"R27/2400FT",pale,16);
+    }
+    return horizon()+at(0,14,0,.84,ridges(132,31))+
+      solid("M2 110L41 104 69 109 143 102 202 112 249 95 299 109V144H0Z","#1d3744")+
+      line("M5 138L107 115 189 110 299 131M28 108L155 142M90 111L193 142M26 126L133 109",dim,.85)+
+      pathOfRain()+
+      aircraft(62,67,68,0,true)+arrow(99,66,219,66,gold,1.9)+
+      line("M57 82V120",soft,1,"4 3")+dot(57,119,3,ink)+label(132,43,"Forward",pale,13);
+    function pathOfRain(){
+      return solid("M183 0H300V122L154 121Z","#6482a044")+
+        times(25,j=>line(`M${200+j*5} 27l-30 ${69+j%7*5}`,"#b7d9fe4b",1.5,"5 3"))+
+        solid("M179 0H301V39Q277 48 239 38Q190 41 179 27Q173 18 179 0Z","#324963",soft,.9);
+    }
   },
   forecast(i) {
     const x=i?150:61;

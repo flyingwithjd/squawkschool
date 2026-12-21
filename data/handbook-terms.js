@@ -412,12 +412,28 @@ group("gl7/moist", "PHAK Ch 12", [
   ["Dew", "Liquid water deposited when a surface cools the adjoining air to saturation. A cold wing can be wetter or colder than the reported air temperature suggests."],
 ]);
 
+group("gl7/cloud", "AWH App A", [
+  ["Cumulus|CU|fair weather cumulus", "Separate heaps with distinct edges, often with flat bases. Look for a change from shallow puffs to active vertical growth."],
+  ["Cumulonimbus|CB|thunderhead", "A deep convective cloud, often spreading at the top into an anvil. Lightning, hail, severe turbulence, heavy rain and strong outflow can extend well beyond the visible core."],
+  ["Stratus|ST cloud", "A low, fairly uniform layer. It can hide a pass and produce drizzle while an airport in the valley stays below it."],
+  ["Stratocumulus|SC cloud", "A low layer with rounded elements, patches or rolls. Watch how much of the sky it covers and the height of its base."],
+  ["Nimbostratus|NS cloud", "A thick layer that can produce widespread steady rain or snow. Lower ragged fragments can obscure terrain."],
+  ["Altostratus|AS cloud", "A gray or bluish sheet, usually based at middle levels. The sun can look like a dim disk. Watch for thickening, lowering and precipitation."],
+  ["Altocumulus|AC cloud", "Middle-level patches or rolls of rounded cloud. Look for little turrets growing from a shared base, a clue to instability aloft."],
+  ["Castellanus|altocumulus castellanus|ACCAS", "A line of turrets growing from a shared base, like the top of a castle wall. This can mark instability above the surface."],
+  ["Fractus|scud clouds", "Ragged fragments of stratus or cumulus that can change shape quickly and hide rising ground beneath a higher layer."],
+  ["Cirrus|CI cloud", "High, wispy ice crystal clouds. Thin strands can stretch in strong winds aloft."],
+  ["Cirrostratus|CS cloud", "A high, translucent veil of ice crystals that can produce a halo around the sun or moon. Watch for a spreading, thickening layer."],
+  ["Cirrocumulus|CC cloud", "High patches of small ripples or grains with little obvious shading. The elements look smaller than those in altocumulus."],
+]);
+
 group("gl7/fog", "PHAK Ch 12", [
   ["Fog", "Tiny suspended droplets or ice crystals obscure the view near the ground. An airport obscured from a shallow angle can still look clear from overhead."],
   ["Advection fog", "Moist air moves over a colder surface and cools to saturation. It can arrive with wind and persist after sunrise."],
 ]);
 
 group("gl7/fog", "AWH Ch 18", [
+  ["Slant range visibility|slant visibility", "How far you can see at an angle toward the ground. A thin fog layer can hide a runway on final even when the view straight down is good.", "AWH 18, 24"],
   ["Radiation fog|ground fog", "The ground loses heat under a clear sky and cools the air beside it to saturation. Light winds and low ground favor this overnight process."],
   ["Upslope fog", "Moist air moves up rising terrain, expands and cools to saturation. The pass can be obscured even with a clear valley below."],
   ["Steam fog|sea smoke", "Moisture evaporating from relatively warm water mixes into much colder air and condenses into shallow wisps."],
@@ -437,6 +453,12 @@ group("gl7/front", "PHAK Ch 12", [
 
 group("gl7/precip", "PHAK Ch 12, Aviation Weather Handbook", [
   ["Precipitation", "Water in liquid or solid form falling from clouds. If it evaporates before reaching the surface it can still cool the air and drive downdrafts."],
+  ["Flight visibility", "The average horizontal distance ahead at which you can identify prominent objects from the cockpit in flight. Use unlit objects in daylight and lighted ones at night.", "14 CFR 1.1"],
+  ["Drizzle|DZ", "Closely spaced tiny falling drops, typically under 0.02 inch across. Often falls from low stratus. Visibility can be surprisingly poor."],
+  ["Freezing drizzle|FZDZ", "Small supercooled liquid drops of drizzle freeze on impact. They can form entirely within a subfreezing cloud.", "AWH 20, 24"],
+  ["Freezing rain|FZRA", "Supercooled raindrops freeze on impact and can build ice rapidly. Check for a warm layer above subfreezing air near the surface.", "AWH 14, 20, 24"],
+  ["Ice pellets|sleet|PL", "At the surface, these small pellets can indicate melted or partly melted snow has refrozen in a cold layer. There may be serious icing higher up.", "AWH 14, 20, 24"],
+  ["Hail|hailstone|GR", "Lumps of ice grow in thunderstorm updrafts as supercooled drops freeze onto them. Hail can travel miles beyond the cloud.", "AWH 14, 22, 24"],
   ["Supercooled water droplets|supercooled liquid water", "Drops remain liquid below freezing. They can freeze on impact with airframe surfaces, changing the wing’s shape."],
   ["Structural icing|airframe icing", "Ice collecting on exposed parts such as wings, tail, probes or windshield. It can raise drag, reduce lift and alter handling before much weight has accumulated."],
 ]);

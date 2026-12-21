@@ -7,7 +7,7 @@ export const FAINT = "rgba(184,207,230,.29)", FAINT2 = "rgba(201,220,241,.57)";
 
 // These captions range from a single label to several lines of feedback.
 // Keep the controls above them, including when text wraps on a phone.
-const CONTROLS_FIRST = new Set(["aoa","speeds","pressurization","cabinheat","icing","standby","pitotstatic","fueltab","slip","wake","rightofway","circulation","station","fogtypes",
+const CONTROLS_FIRST = new Set(["aoa","speeds","pressurization","cabinheat","icing","standby","pitotstatic","fueltab","slip","wake","rightofway","circulation","station","cloud-field","fogtypes","fog-sight",
   "tslife","airspace","airchart","asi","sectional","lights","chartread"]);
 
 // On wider lesson pages, put a diagram and its controls in one working area.
@@ -19,8 +19,8 @@ const PAIRED = new Set(`
   elecsys standby pitotstatic gear3d heat3d icing3d cabinheat icing ap3d pressurization aoa flightprinciples
   dragcurve wake loadfactor leftturn turn-space clear-turn surveillance sight-picture stability groundeffect lapse densalt
   pattern readback wind-chart lee air-mile rightofway compass final-view hot-spots holdmarks lahso lights segcircle lightgun perf slip
-  groundref gliderange arm climbcompare climb-plan cruise-table perfchart circulation station localwind parcel
-  cloudbase fogtypes front tslife radarage fbcalc gfa efloor vfrmins cruisealt
+  groundref gliderange arm climbcompare climb-plan cruise-table perfchart circulation station cloud-field localwind parcel
+  cloudbase fogtypes fog-sight front tslife radarage fbcalc gfa efloor vfrmins cruisealt
   asrsgate costshare currency crashenergy fieldprof steepturn spin altimeter
   vsilag turncoord attind compasserr oatcheck turn180 latlong windtri e6b navlog
   vor nightvision approachillusion poslights nightclock hypervent earblock

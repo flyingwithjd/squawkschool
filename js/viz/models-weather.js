@@ -65,7 +65,7 @@ export const cover = {
       why:`${amount<5?"The lower layer still matters for cloud clearance. The overcast above it sets the ceiling.":"At five eighths or more the lower layer sets the ceiling."} Add 1,200 ft for a base at ${num(ceiling+1200)} ft MSL.`};
   },
   check(n) {
-    const amount=[3,6,2,5,4,7][n%6], field=[700,1400,900,1800][n%4], low=1200+n%5*300, upper=5200+n%3*700;
+    const amount=[3,6,2,5,4,7][n%6], field=[700,1400,900,1800][n%4], low=1200+n%5*300, upper=5500+n%3*500;
     const {art,desc}=decks(amount,low,upper,field,false), base=amount<5?upper:low;
     const value=x=>num(x)+" ft MSL";
     return trial(art,desc,"At what indicated altitude is the base of the reported ceiling? Assume standard temperature and correct local setting.",value(base+field),

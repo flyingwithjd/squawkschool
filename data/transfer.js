@@ -2,6 +2,31 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl7-19": [
+    "The ceiling stays at 3,500 ft. A new scattered layer appears at 1,000 ft. Which planning task changes?",
+    "Check separation from the new lower clouds", "Lower the reported ceiling to 1,000 ft",
+    "Scattered coverage falls short of a ceiling, but you still have individual clouds at 1,000 ft to avoid. Check visibility, terrain and the required cloud clearances.", "AWH 24 · 14 CFR 91.155"
+  ],
+  "gl7-15": [
+    "The thermometer reads 2 °C after a clear night. Can the wing still have frost?",
+    "Yes, the wing could be colder than the air", "No, the air temperature rules it out",
+    "The surface can radiate enough heat to drop below freezing while the air stays warmer. Check the entire wing and remove all contamination before flight.", "PHAK 12"
+  ],
+  "gl7-16": [
+    "At sunrise, radiation fog still fills the valley. Can you use sunrise as a firm departure time?",
+    "Wait for reports and observations to confirm it clears", "Count on sunlight clearing it by departure",
+    "The surface must warm or drier air must mix in. Those changes can take time, especially with little sunlight reaching the valley floor.", "AWH 18"
+  ],
+  "gl7-17": [
+    "Thin wisps rise off a warm lake when a much colder air mass arrives. Which process explains them?",
+    "Evaporation adds moisture to the cold air", "The lake cools the passing air to its dew point",
+    "Water vapor from the warmer lake mixes with cold air and condenses as steam fog. Advection fog favors moist air moving over a colder surface.", "AWH 18"
+  ],
+  "gl7x-13": [
+    "The field reports 6 SM. Down your route, a rain shower hides the hills ahead. Which view determines flight visibility?",
+    "The forward horizontal view from the cockpit", "The reported visibility at the field",
+    "Look forward from the airplane. A shower can limit what you see well before it reaches the airport. Keep good references and change the plan early.", "14 CFR 1.1 · AWH 18"
+  ],
   "gl7p-03": [
     "The air outside still cools 2 °C per 1,000 ft. This time the parcel starts saturated and cools 1.5 °C per 1,000 ft. What changes after the same 3,000 ft rise?",
     "The parcel ends up warmer and tends to rise", "The parcel ends up cooler and tends to sink",

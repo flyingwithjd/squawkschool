@@ -165,7 +165,7 @@ export const GLOSSARY = {
   "Dew point": { def: "The temperature where cooling the air to saturation at constant pressure would give 100% relative humidity, with its water vapor content unchanged. A small spread can warn of fog.", src: "PHAK 12 · AWH 6" },
   "Frost": { def: "Ice crystals deposited directly from water vapor on a sufficiently cold surface. A wing can cool below the reported air temperature. Remove all frost before flight.", src: "PHAK Ch 12" },
   "Ceiling": { def: "The height above the surface of the lowest broken or overcast layer, or the vertical visibility into a complete obscuration. In SCT008 BKN020 the ceiling is 2,000 ft AGL even though there are clouds at 800 ft.", src: "PHAK Ch 12–13 · AIM 7-1" },
-  "Virga": { def: "Precipitation that evaporates before it reaches the ground.", src: "PHAK Ch 12" },
+  "Virga": { def: "Streaks of precipitation that vanish before reaching the surface as drops evaporate or ice turns to vapor. Cooling air beneath the cloud can accelerate into a downdraft.", src: "AWH 22, App A" },
   "Front": { def: "The boundary between two air masses with different temperature and moisture. Expect a change in weather and a wind shift when one passes.", src: "PHAK Ch 12" },
   "Squall line": { def: "A narrow band of active thunderstorms, often on or ahead of a cold front. The PHAK calls it the single most intense weather hazard to aircraft.", src: "PHAK Ch 12" },
   "METAR": { def: "Aviation routine weather report: an observation of current surface weather in a standard code. A SPECI is a special, unscheduled report.", src: "PHAK Ch 13" },
@@ -549,7 +549,7 @@ export const GLOSSARY = {
   "ATP": { def: "Airline transport pilot. The usual unrestricted airplane certificate requires age 23 and 1,500 flight hours. Some pilots qualify for restricted privileges from age 21 with different experience requirements.", src: "14 CFR 61.153, 61.159, 61.160" },
   "NASA": { def: "National Aeronautics and Space Administration. For pilots, it runs the Aviation Safety Reporting System (ASRS) for the FAA as a neutral third party.", src: "AC 00-46F" },
   "WINGS": { def: "The FAA WINGS Pilot Proficiency Program: phases of ground and flight training with an instructor. Completing a phase counts in place of a flight review.", src: "14 CFR 61.56(e) · AC 61-91" },
-  "RVR": { def: "Runway visual range: how far down the runway a pilot can see, measured by instruments beside it and reported in feet (in a METAR as R, the runway, a slash and the distance).", src: "AIM 7-1 · PHAK 13" },
+  "RVR": { def: "Runway visual range. An instrument estimate of how far a pilot could see markings or lights along a particular runway. In a U.S. METAR, R27/2400FT means 2,400 feet for Runway 27.", src: "AWH 24" },
   "SPECI": { def: "A special, unscheduled weather report issued between routine METARs when conditions change significantly. It uses the METAR code.", src: "AIM 7-1 · PHAK 13" },
 
   // Ground lesson vocabulary, organized by term.
