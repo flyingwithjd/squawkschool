@@ -208,7 +208,7 @@ export const ACTIVITIES = {
   "gl8/catgame": ["Identify the ceiling and visibility before picking a category. Try a forecast next."],
   "gl8/fbcalc": ["Compare the 60 NM trip each way. Then fly north and watch the nose turn into the wind."],
   "gl8/gfa": ["Both fields are green at 18Z. Check the pass on Clouds. Then move to 20Z and midnight."],
-  "gl8/outlook": ["Select each risk category and find where the route crosses its boundary."],
+  "gl8/outlook": ["Compare Direct and Via C. Decide what information you still need before you open the 18Z report."],
   // GL10 · Airspace
   "gl10/overview": ["Rotate the model with View. Choose Class B and trace a shelf from its lower edge to its top."],
   "gl10/classes": ["Keep the route fixed. Compare the flight path at 2,500 and 3,500 ft with the floor of the shelf."],
@@ -489,7 +489,7 @@ export const OPENERS = {
   "gl8/catgame": "Both ceiling and visibility matter. Which one sets the category in this report?",
   "gl8/fbcalc": "The best wind for the outbound leg may be a poor choice for the return.",
   "gl8/gfa": "Check conditions along the whole route, including the hours you expect to be en route.",
-  "gl8/outlook": "Your route crosses several storm risk areas. What does each color represent?",
+  "gl8/outlook": "Does the southern detour solve the problem?",
   "gl10/overview": "Airspace has a floor and a ceiling. Look for where your route could pass underneath.",
   "gl10/eg": "At the same altitude, can you move from one class of airspace into another?",
   "gl10/wx": "Look at how the requirements for visibility and cloud clearance vary with altitude.",

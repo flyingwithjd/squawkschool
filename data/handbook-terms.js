@@ -123,6 +123,8 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Convective outlook|SPC outlook|convective outlooks|thunderstorm outlook|MRGL|SLGT|ENH|MDT",
+  "TSRA|thunderstorm with rain",
   "Flight category|Weather flight categories|flight category colors|flight categories|airport color|VFR MVFR IFR LIFR",
   "dBZ|radar reflectivity",
   "WARP|Weather and radar processor|weather and radar processor",

@@ -3541,3 +3541,25 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   .viz.px.gfa .ctrl .chips {gap:4px}
   .viz.px.gfa .caption .label {min-height:0}
 }
+
+/* Storm outlook. Pair the operational abbreviations with text and a keyed edge. */
+.viz.px.cvo .stage,.reader .viz.paired.cvo > .viz-picture > .stage {min-height:284px;aspect-ratio:1.34;max-height:427px}
+.viz.cvo .viz-heading .corner {letter-spacing:.04em}
+.viz.cvo .viz-heading .tr {color:var(--acc)}
+.viz.cvo .caption .label {min-height:0}
+.viz.cvo .ctrl .chips {display:grid;width:100%;gap:6px}
+.viz.cvo .ctrl .cvo-legend {grid-template-columns:repeat(2,minmax(0,1fr))}
+.viz.cvo .ctrl .cvo-modes {grid-template-columns:1fr 1fr 1.45fr}
+.viz.cvo .ctrl .chip {min-height:44px;font-size:14px;padding:7px 3px;white-space:normal;line-height:1.2}
+.viz.cvo .ctrl .cvo-legend .chip {
+  position:relative;display:block;text-align:left;padding-left:18px;line-height:1.1;
+  font-family:var(--mono);font-weight:600;letter-spacing:.04em;color:var(--key)
+}
+.viz.cvo .ctrl .cvo-legend .chip::before {content:"";position:absolute;inset:8px auto 8px 8px;width:4px;border-radius:3px;background:var(--key)}
+.viz.cvo .ctrl .cvo-legend .chip small {display:block;color:var(--ink,#f2f1ec);font:500 12px/1.25 Inter,system-ui,sans-serif;letter-spacing:0;margin-top:3px}
+.viz.cvo .ctrl .cvo-legend .chip.on {border-color:var(--key);background:color-mix(in srgb, var(--key) 10%,#0c1720)}
+@media(max-width:380px){
+  .viz.cvo .ctrl .chips {gap:4px}
+  .viz.cvo .ctrl .chip {font-size:13px}
+  .viz.cvo .viz-heading {padding:10px 12px 6px}
+}

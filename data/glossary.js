@@ -1,6 +1,8 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Convective outlook": { def: "A forecast of thunderstorm potential and severe weather risk over a region and time period. Use the SPC discussion to plan around the threat, then check current reports.", src: "AWH 27.17.1 · NWSI 10-512", page: "gl8/outlook" },
+  "TSRA": { def: "A thunderstorm with rain. In a METAR the station is reporting it. In a TAF it is forecast for the indicated period.", src: "AWH 24, 27", page: "gl8/outlook" },
   "Flight category": { def: "A weather label based on ceiling and prevailing visibility. Compare each separately. The more restrictive one sets the station color. For a VFR decision, also check airspace, cloud clearance, terrain and your own limits.", src: "AWH 3.4.2.14 · 14 CFR 91.155", page: "gl8/catgame" },
   "dBZ": { def: "A logarithmic measure of radar reflectivity. A higher value means more energy reflected back. ATC describes the precipitation intensity without identifying what is falling or how turbulent it is.", src: "AIM 7-1-12 · AWH 24", page: "gl8/atcwx" },
   "WARP": { def: "Weather and Radar Processor. A Center controller can use this mosaic of ground radar scans. Light precipitation is omitted and the picture can lag behind the storm.", src: "AIM 7-1-12", page: "gl8/atcwx" },
@@ -378,8 +380,8 @@ export const GLOSSARY = {
   "FSS": { def: "A flight service station provides briefings, handles flight plans, takes pilot reports and assists pilots en route. Use 1-800-WX-BRIEF in the lower 48, Hawaii and U.S. territories, or 1-833-AK-BRIEF in Alaska.", src: "AIM 4-2-14 · AIM 5-1-1 · AIM 7-1-5" },
   "MULTICOM": { def: "At a field with no control tower, FSS or UNICOM, pilots use 122.9 MHz to self-announce. Check the published CTAF.", src: "AIM 4-1-9" },
   "CWA": { def: "Center Weather Advisory. A short warning for hazards that meet or approach advisory criteria. It may alert you before a wider advisory appears or refine one already issued. Valid for up to two hours.", src: "AWH 26 · AIM 7-1" },
-  "SPC": { def: "Storm Prediction Center: the National Weather Service center that issues convective outlooks, mesoscale discussions and severe thunderstorm and tornado watches.", src: "AWH 27 · spc.noaa.gov" },
-  "TSTM": { def: "General thunderstorms: the lowest convective outlook category, a 10% or greater chance of thunderstorms that aren't expected to be severe.", src: "AWH 27 · spc.noaa.gov" },
+  "SPC": { def: "The National Weather Service’s Storm Prediction Center issues convective outlooks, mesoscale discussions and tornado and severe thunderstorm watches.", src: "AWH 27.17.1 · NWSI 10-512" },
+  "TSTM": { def: "General thunderstorms on the SPC categorical outlook. The pale green contour marks at least a 10% probability of general thunderstorms. Lightning, turbulence and outflow can still be hazardous.", src: "NWSI 10-512 §2" },
   "GFA": { def: "Graphical Forecasts for Aviation. An interactive Aviation Weather Center map for comparing observations and forecasts as you change time, altitude and weather layers along a route.", src: "AIM 7-1 · AWH 27" },
   "CVA": { def: "Ceiling and Visibility Analysis. Current conditions are estimated on a grid, including between stations. Compare the analysis with point observations and look for local effects in terrain.", src: "FAA-S-ACS-6C PA.I.C.K2b · AWC GFA Help" },
   "MEF": { def: "Maximum elevation figure: the large number in each sectional chart grid square, in thousands and hundreds of feet MSL, showing the highest known terrain or obstacle in that square, plus a margin.", src: "PHAK Ch 16 · FAA Chart User's Guide" },

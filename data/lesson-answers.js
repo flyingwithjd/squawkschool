@@ -199,7 +199,7 @@ export const ANSWERS = {
   "gl8/catgame": "Use the more restrictive category. A low ceiling can set the category even with excellent visibility, and poor visibility can do the same under a high ceiling.",
   "gl8/fbcalc": "In the starting eastbound example, the 12,000 ft wind gives the highest groundspeed. Reverse course and it becomes a strong headwind. Check climb cost, terrain, weather and applicable cruising altitudes before choosing.",
   "gl8/gfa": "Select the ceiling and visibility forecast, set the valid time near arrival and inspect the route. Check the actual ceiling values because poor visibility alone can also lower a flight category.",
-  "gl8/outlook": "A higher category indicates greater severe weather risk in the outlook area. It cannot locate every storm or tell you that a particular route and departure time will be safe.",
+  "gl8/outlook": "The numbers describe regional severe weather risk. Ordinary thunderstorms can still produce dangerous outflow and turbulence. Check current conditions and timing before committing to the stop.",
 
   "gl10/overview": "In this sea-level example, try 2,500 ft under the Class B shelf marked 3,000. You’re in Class E. Class B begins at 3,000 ft MSL right above you. Shelf heights vary by airport.",
   "gl10/classes": "No. For Class C, ATC saying your aircraft identification establishes two-way contact. Stay outside if instructed. Class B requires an explicit clearance to enter, even if ATC has already used your call sign.",

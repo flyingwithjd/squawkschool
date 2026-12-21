@@ -72,6 +72,14 @@ export default {
 };
 
 export const reasoning = {
+  "outlook": {
+    question: "Could an airport report a thunderstorm even if your detour stays south of every numbered area?",
+    why: "The outlook ranks the risk of severe weather across a region over many hours. Even a thunderstorm below those thresholds can make the airport unusable.",
+    change: "Your friend sees 15% on a Day 1 hail probability chart. Does that limit the affected part of your route to 15%?",
+    answer: "No. It means a 15% chance of severe hail within 25 statute miles of a point during the forecast period. Trace the entire route, check the discussion and update before flying.",
+    find: "SPC outlook, severe weather risk, general thunderstorms, 25 miles, route around storms, TSRA",
+    source: "AWH 27.17.1 · NWSI 10-512 §§2–3 · AIM 7-1-26",
+  },
   "gfa": {
     question: "Why might waiting for Airport A to turn green leave you with worse conditions on the route?",
     why: "A moving layer can leave the airport and settle against higher ground farther along. Compare the weather and the terrain at the place and time you expect to be there.",

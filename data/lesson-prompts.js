@@ -200,7 +200,7 @@ export const PROMPTS = {
   "gl8/catgame": ["If visibility and ceiling point to different categories, which one determines the result?", "In a TAF"],
   "gl8/fbcalc": ["Which altitude looks best for wind alone, and what other factors could change your choice?", "best wind"],
   "gl8/gfa": ["Which layer of the map would you use to find a low ceiling along the route at your arrival time?", "Ceiling and visibility"],
-  "gl8/outlook": ["What does a higher category on this outlook tell you, and what can’t it tell you about a single flight?", "categories"],
+  "gl8/outlook": ["Why could a thunderstorm block your fuel stop even outside the numbered outlook areas?", "general thunderstorms"],
 
   "gl10/overview": ["Pick a point below a shelf. Which airspace are you in there, and what is directly above?", "Read the 3D"],
   "gl10/classes": ["Would the same response to your first radio call let you enter both Class C and Class B?", "Class B. Wait"],

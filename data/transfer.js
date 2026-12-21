@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl8p-16": [
+    "At the proposed fuel stop, the latest METAR now includes TSRA. The outlook still shows pale green. Which fact changes your decision?",
+    "A thunderstorm with rain is reported at the stop. Delay and reassess.", "The outlook would turn yellow if the storm mattered for landing.",
+    "Even below severe thresholds, a storm can bring sudden wind changes and turbulence. The report gives you a specific hazard where you intend to land.", "AWH 24, 27.17.1 · AIM 7-1-26"
+  ],
   "gl8p-13": [
     "A higher field at 5,000 ft MSL reports BKN015. A nearby pass is at 6,800 ft. What does that report tell you?",
     "The deck at the airport is at 6,500 ft MSL. Check the pass for obscuration.", "The ceiling also gives you 1,500 ft of space above the pass.",

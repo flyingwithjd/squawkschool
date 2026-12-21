@@ -1,42 +1,114 @@
-// Convective outlook reader (AWH 27; Storm Prediction Center): a made-up Day 1 categorical outlook with nested risk areas,
-// TSTM through HIGH, in the SPC colors (color is the information). Pick a category to outline it and read what it means;
-// a route A to B reports the highest risk it crosses. Static scene: draws only on change.
-import { chips, row } from "./base.js?v=c7741bf882";
-import { pxScene, T, L, C, P, R, hit, INK, GRAY } from "./kit.js?v=c7741bf882";
-const K = [
-  ["tstm", "T", "TSTM", "General thunderstorms", "#C1E9C1", 34, "10% or greater chance of thunderstorms, not expected to be severe. Still lightning, gusts, turbulence, heavy rain and possible hail: no place for a light airplane."],
-  ["mrgl", "1", "MRGL", "Marginal risk", "#66A366", 25, "Severe storms possible, but isolated, short-lived or barely severe."],
-  ["slgt", "2", "SLGT", "Slight risk", "#F6F67F", 18, "Organized severe storms expected, but in low coverage."],
-  ["enh", "3", "ENH", "Enhanced risk", "#E6C27F", 12.5, "More organized severe storms, of varying intensity."],
-  ["mdt", "4", "MDT", "Moderate risk", "#E67F7F", 7.5, "Widespread severe weather likely: several tornadoes and/or numerous severe storms, some intense."],
-  ["high", "5", "HIGH", "High risk", "#FF7FFF", 3.6, "A severe outbreak expected: numerous intense tornadoes or a long-lived derecho. Rare."],
+// A deliberately unusual Day 1 example that includes all six legend colors.
+// The same forecast stays behind an observation, so students can compare
+// the type of information each source contributes. NWSI 10-512 §§2–3.
+import {chips,row} from "./base.js?v=c7741bf882";
+import {pxScene,T,L,C,P,R,INK} from "./kit.js?v=c7741bf882";
+import {h} from "../core/util.js?v=c7741bf882";
+
+const ink="#0b1522",amber="#ffca5b";
+// Unit square, north up. Label positions are checked against the polygons.
+export const zones=[
+  {code:"TSTM",name:"General storms",color:"#c1e9c1",edge:"#437043",pin:[50,70.5],
+   points:[[14,-1],[100,-1],[100,18],[93,30],[86,42],[80,56],[81,65],[71,73],[63,85],[57,94],[44,98],[35,88],[29,75],[27,62],[22,55],[16,40],[6,29],[9,13]],
+   why:"The pale green area carries at least a 10% chance of general thunderstorms. Even a storm below severe thresholds can bring lightning, violent gusts and turbulence."},
+  {code:"MRGL",name:"Marginal",color:"#73af72",edge:"#306635",pin:[24,17],
+   points:[[25,-1],[93,-1],[94,13],[86,25],[77,40],[76,51],[67,62],[58,65],[49,64],[37,57],[31,45],[23,32],[15,25],[17,11]],
+   why:"Isolated severe storms are possible. Even one on your only way home could block the return."},
+  {code:"SLGT",name:"Slight",color:"#f6f67f",edge:"#787719",pin:[47,53],
+   points:[[32,-1],[85,-1],[84,15],[73,32],[71,46],[63,57],[53,59],[39,55],[35,42],[29,32],[22,26],[29,13]],
+   why:"A more organized severe threat can affect a limited area. Slight describes the regional outlook. An individual storm can still be intense."},
+  {code:"ENH",name:"Enhanced",color:"#eac17c",edge:"#a46721",pin:[55,34],
+   points:[[44,-1],[80,-1],[78,15],[69,30],[66,44],[59,50],[52,49],[43,40],[37,32],[34,24],[41,11]],
+   why:"Greater coverage or intensity of severe storms is possible. Read the timing discussion for both the outbound and return legs."},
+  {code:"MDT",name:"Moderate",color:"#ed8582",edge:"#ae3838",pin:[45,21],
+   points:[[51,0],[69,2],[74,8],[70,22],[59,28],[48,29],[39,24],[43,14]],
+   why:"A substantial severe weather episode is possible. The forecast can involve many severe storms or a smaller number of especially intense ones."},
+  {code:"HIGH",name:"High",color:"#ff8cff",edge:"#a5339f",pin:[60,13],
+   points:[[54,6],[64,6],[69,10],[66,17],[60,21],[52,18],[50,13]],
+   why:"Reserved for rare, especially dangerous outbreaks. This training example includes all five numbered categories to show the full scale."}
 ];
-const CX = 60, CY = 30, rad = (r, a) => r * (1 + 0.13 * Math.sin(3 * a + 0.7) + 0.06 * Math.cos(5 * a));
-const inside = (x, y, r) => { const dx = (x - CX) / 1.5, dy = y - CY, d = Math.hypot(dx, dy); return d < rad(r, Math.atan2(dy, dx)); };
-export function mount(host) {
-  let sel = "slgt";
-  const S = pxScene(host, { cls: "cvo", corners: { tl: "Outlook (made up)", tr: "AWH 27" } }, draw);
-  chips(row(S.F.ctrl), K.map((k) => [k[0], k[2]]), sel, (v) => { sel = v || sel; S.redraw(); }, { label: "Category" });
-  function draw(g, W, H, top) {
-    const ph = W < 520, k = Math.min((W - 8) / 100, (H - top - 6) / 60), ox = W / 2 - 50 * k, oy = top + 2, m = (x, y) => [ox + x * k, oy + y * k];
-    const clip = `cvo${Math.round(Math.random() * 1e6)}`; const cp = document.createElementNS("http://www.w3.org/2000/svg", "clipPath"); cp.id = clip;
-    const cr = document.createElementNS("http://www.w3.org/2000/svg", "rect"); cr.setAttribute("x", ox); cr.setAttribute("y", oy); cr.setAttribute("width", 100 * k); cr.setAttribute("height", 60 * k); cp.append(cr); g.append(cp);
-    const gg = document.createElementNS("http://www.w3.org/2000/svg", "g"); gg.setAttribute("clip-path", `url(#${clip})`); g.append(gg);
-    const path = (r) => { let d = ""; for (let i = 0; i <= 72; i++) { const a = (i / 72) * 2 * Math.PI, rr = rad(r, a), [x, y] = m(CX + Math.cos(a) * rr * 1.5, CY + Math.sin(a) * rr); d += (i ? "L" : "M") + x.toFixed(1) + "," + y.toFixed(1); } return d + "Z"; };
-    K.forEach((q) => { const on = q[0] === sel; const e = P(gg, path(q[5]), { fill: q[4], stroke: on ? "#FFFFFF" : "rgba(0,0,0,.55)", w: on ? 3 : 1, op: 1 }); e.setAttribute("fill-opacity", on ? 0.95 : 0.55); hit(gg, e, `${q[2]}: ${q[3]}`, () => { sel = q[0]; S.redraw(); }); });
-    R(g, ox, oy, 100 * k, 60 * k, { stroke: "rgba(242,241,236,.25)", sw: 1 });
-    // ring numbers along a ray to the upper left, between each boundary and the next
-    K.forEach((q, i) => { const r0 = q[5], r1 = i < K.length - 1 ? K[i + 1][5] : 0, a = i%2===0 ? 1.69 : .73, rr = rad((r0 + r1) / 2, a); const [x, y] = m(CX + Math.cos(a) * rr * 1.5, CY + Math.sin(a) * rr);
-      const t = T(g, x, y + 4, q[1], { size: 12, weight: 700, fill: "#0a0a0a", anchor: "middle" }); t.style.pointerEvents = "none"; });
-    // route
-    const A = [6, 52], B = [96, 6]; let worst = -1; for (let s = 0; s <= 80; s++) { const x = A[0] + (B[0] - A[0]) * s / 80, y = A[1] + (B[1] - A[1]) * s / 80; K.forEach((q, i) => { if (inside(x, y, q[5]) && i > worst) worst = i; }); }
-    const [a1, b1] = m(...A), [a2, b2] = m(...B); L(g, a1, b1, a2, b2, { stroke: "#0a0a0a", w: 5, op: 0.6 }); L(g, a1, b1, a2, b2, { stroke: INK, w: 2.2, dash: "8 5" });
-    C(g, a1, b1, 5, { fill: INK }); C(g, a2, b2, 5, { fill: INK });
-    const lab = (x, y, s, anc) => { const t = T(g, x, y, s, { size: 12, weight: 700, fill: INK, anchor: anc }); t.setAttribute("stroke", "#0a0a0a"); t.setAttribute("stroke-width", 3); t.setAttribute("paint-order", "stroke"); };
-    lab(a1 + 8, b1 + 4, "A", "start"); lab(a2 - 8, b2 + 4, "B", "end");
-    const q = K.find((x) => x[0] === sel);
-    S.F.caption(`${q[2]} · ${q[1] === "T" ? "light green" : "level " + q[1]} · A to B crosses ${worst < 0 ? "none" : K[worst][2]}`, q[3]);
-    S.F.explain(`${q[6]} The Storm Prediction Center issues the Day 1 outlook five times a day (0600, 1300, 1630, 2000 and 0100 UTC), plus Day 2 and Day 3 outlooks, each with a text discussion. Categories describe <em>severe</em> storms; any thunderstorm can wreck a light airplane, so plan to stay well clear of every area you can't see around. Made up, never current weather. <span class="src">AWH 27 · spc.noaa.gov · AIM 7-1</span>`);
+export const direct=[[8,43],[92,43]],via=[direct[0],[50,87],direct[1]];
+const report="C reports TSRA at 18Z";
+export function mount(host){
+  let mode="direct",sel=3;
+  const S=pxScene(host,{cls:"cvo",heading:true,corners:{tl:"Practice · Day 1",tr:"13Z to 12Z +1"}},draw);
+  const {F}=S;
+  const modes=chips(row(F.ctrl),[["direct","Direct"],["via","Via C"],["report","18Z report"]],mode,k=>{
+    mode=k;
+    sel=k==="direct"?3:0;
+    key.set(zones[sel].code);
+    S.redraw();
+  },{label:"Compare routes and reports"});
+  modes.el.classList.add("cvo-modes");
+  const key=chips(row(F.ctrl),zones.map(z=>[z.code,z.code]),zones[sel].code,code=>{
+    sel=zones.findIndex(z=>z.code===code);
+    S.redraw();
+  },{label:"Inspect an outlook category"});
+  key.el.classList.add("cvo-legend");
+  for(const [i,b] of [...key.el.children].entries()){
+    const z=zones[i];
+    b.style.setProperty("--key",z.color);
+    b.setAttribute("aria-label",z.code+" · "+z.name);
+    b.append(h("small",{},(i?i+" · ":"")+z.name));
   }
-  return { destroy() { S.F.destroy(); } };
+  function draw(g,W,H){
+    const detour=mode!=="direct",later=mode==="report",small=W<370;
+    const k=W/100,v=H/100;
+    const path=pts=>"M"+pts.map(([x,y])=>(x*k).toFixed(1)+","+(y*v).toFixed(1)).join("L");
+    R(g,0,0,W,H,{fill:"#1a3042"});
+    // Distant shoreline, rivers and county boundaries are deliberately quieter than the forecast.
+    for(const [i,z] of zones.entries()) {
+      P(g,path(z.points)+"Z",{stroke:z.edge,fill:z.color,w:i===sel?2.3:1});
+    }
+    for(const list of [
+      [[0,9],[21,9],[21,38],[36,38],[36,32],[81,32],[81,18],[100,18]],
+      [[0,73],[28,73],[29,51],[61,51],[62,86],[77,86],[77,101]],
+      [[38,0],[37,16],[58,17],[57,32]],[[0,38],[21,38],[22,73],[20,100]],
+      [[74,32],[74,64],[91,64],[91,79],[100,78]],[[36,38],[36,51]],
+      [[89,0],[90,18]],[[44,51],[43,65],[41,81],[41,100]]
+    ])P(g,path(list),{stroke:"#354557",op:.48,w:.75});
+    for(const list of [
+      [[25,0],[30,13],[36,22],[39,30],[33,37],[34,41],[39,48],[37,52],[40,56],[37,59],[37,62],[33,68],[35,74],[32,77],[31,88],[25,93],[23,100]],
+      [[93,-1],[88,7],[81,12],[81,17],[74,21],[71,29],[69,36],[62,40],[61,44],[56,55],[51,60],[43,59],[37,62]],
+      [[100,50],[87,61],[85,66],[76,72],[75,85],[72,89],[64,94],[63,100]]
+    ])P(g,path(list),{stroke:"#4383ae",w:1.1,op:.72});
+    for(const [x,y] of [[13,16],[18,52],[46,36],[16,68],[86,41],[69,51],[88,70],[72,78],[34,28],[78,26],[89,11],[26,81],[54,67],[30,56],[57,25],[27,38]]){
+      C(g,x*k,y*v,1.85,{fill:ink,sw:.6,stroke:INK,op:.67});
+    }
+    const line=path(detour?via:direct);
+    P(g,path(detour?direct:via),{w:1.8,stroke:ink,dash:"3 5",op:.57});
+    P(g,line,{stroke:ink,w:5});
+    P(g,line,{stroke:amber,w:2.4});
+    const label=(x,y,t,col,sz=12,bezel)=>{
+      const w=t.length*(sz*.63)+12;
+      R(g,x-w/2,y-11,w,22,{rx:5,sw:1.2,stroke:bezel,fill:ink,op:.98});
+      T(g,x,y,t,{size:sz,weight:650,fill:col,anchor:"middle",base:"middle"});
+    };
+    for(const [i,z] of zones.entries()){
+      const [x,y]=z.pin;
+      if(sel===i) label(x*k,y*v,z.code,z.color,small?11:13,z.color);
+      else T(g,x*k,y*v,i?String(i):"T",{anchor:"middle",base:"middle",weight:750,fill:ink,size:small?13:15});
+    }
+    for(const [i,[x,y]] of via.entries()){
+      const c=i===1;
+      C(g,x*k,y*v,6,{fill:ink,stroke:INK,sw:1.7});
+      L(g,x*k-2,y*v+2,x*k+2,y*v-2,{stroke:INK,w:1.8});
+      label(x*k,y*v+(c?-23:22),["A","C","B"][i],INK);
+    }
+    if(later){
+      const x=via[1][0]*k,y=via[1][1]*v;
+      C(g,x,y,10,{sw:2.7,stroke:"#a61d38"});
+      L(g,x+9,y+5,x+26,y+13,{stroke:"#a61d38",w:2});
+      label(x+53,y+13,"TSRA","#ffac99",13,"#ff938a");
+    }
+    const z=zones[sel];
+    const focus=detour?"The route via C crosses only the light green area.":"The direct route reaches Enhanced risk south of the outbreak’s highest risk.";
+    const why=later?"C reports a thunderstorm with rain. The pale green forecast and that report can both be right. Stay on the ground and reassess.":
+      detour?"Via C avoids every numbered risk area. Before committing to the detour, check what C reports at 18Z.":
+      "The line from A to B crosses the orange area. A friend suggests stopping at C to stay south of the severe threat. Check the detour.";
+    S.el.setAttribute("aria-label","Example Day 1 outlook valid 13Z to 12Z the next day. "+focus+(later?" "+report+".":"")+" Selected "+z.name+".");
+    F.caption(later?"18Z observation":detour?"Via C · TSTM":"Direct · 3 ENH",later?"TSRA at C":detour?"Outside the numbered areas":"Enhanced risk on the route");
+    F.explain(why+" <strong>"+z.code+" · "+z.name+".</strong> "+z.why+' <span class="src">AWH 27.17.1 · NWSI 10-512</span>');
+  }
+  return {destroy:()=>F.destroy()};
 }
