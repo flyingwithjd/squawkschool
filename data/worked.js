@@ -37,6 +37,13 @@ function crosswindChoice(name,runway,wind,cue,ask,why){
   return {...scene(name,`Runway ${runway}, heading ${runway*10} degrees. Wind from 270 degrees at ${wind} knots. Left crosswind ${across} knots. Headwind ${head} knots. Personal crosswind limit ${personal} knots.`,cue,ask,why),runway,wind,across,head,personal};
 }
 
+// Ninety minutes at 90 kt. The other field stays 75 NM east and 20 NM
+// south of departure. The cyan line measures distance, not a safe route.
+function courseCheck(name,minutes,cue,ask,why){
+  const east=minutes*1.5,other=[75,20],distance=Math.round(Math.hypot(other[0]-east,other[1]));
+  return {...scene(name,`${minutes} minutes into a 90-minute flight. ${east} nautical miles east of departure. The other airport is ${distance} nautical miles away, ${east>other[0]?"behind you":"ahead and to your right"}.`,cue,ask,why),minutes,east,other,distance};
+}
+
 export const CASES = {
   "gl1/build": example("Follow the rivet line", "rivet", afh(2),
     scene("First look", "Rows of similar rivet heads on a smooth skin panel.", "Each fastener looks like its neighbors. Change the view to see the same spot a week later.",
@@ -382,6 +389,16 @@ export const CASES = {
     crosswindChoice("Other field",30,12,"A nearby airport has a runway aligned at 300°. Wind is still from 270° at 12 kt. All directions here are magnetic.",
       "Why does this option give you more room?",
       "The wind is only 30° off the nose. Half of 12 kt blows across your path, leaving 4 kt below your limit. Check field length, surface, conditions, fuel and ground transport before changing airports.")),
+  "gl16/p5": example("How far back is your backup?", "routeCheck", phak(2),
+    courseCheck("15 min",15,"The trip takes 90 minutes at a steady 90 kt over the ground. You’ve checked another airport south of your route. The cyan line shows distance only.",
+      "When will you ask for a fresh weather report?",
+      "Plan a review by the 45-minute mark, earlier if conditions change. At halfway you’ll still have the other field ahead and to your right."),
+    courseCheck("45 min",45,"The destination ceiling is coming down. The other airport is reporting good weather and your passenger would like to get out soon.",
+      "What do you still need to check before turning?",
+      "Confirm a clear route, terrain and airspace, usable runway, fuel and how you’re doing. Brief the passenger, and keep flying while you set up the change. The straight line only tells you how close the field is."),
+    courseCheck("75 min",75,"Suppose you waited another half hour on the original course. The destination is now below your personal minimums. Compare the cyan line with the 45-minute view.",
+      "What did that extra half hour cost you?",
+      "The other airport is behind you and about twice as far away. You’ve burned another half hour of fuel. Check the options you have now. Use a suitable alternative while you can still reach it safely.")),
   "gl16/why": example("Will you make your cutoff?", "time", phak(2),
     scene("On time", "Arrival at 17:15 local. Your personal cutoff is 17:30.", "You set 17:30 local as the latest arrival at either field so you have ample daylight. You’ll check the time at the river.",
       "What could use up the 15 minutes you have to spare?",

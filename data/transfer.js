@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl16-17": [
+    "A passenger feels ill and you choose an earlier stop. You’re about to enter it on the GPS while close to traffic. Which part of the 5P review should change when you do that?",
+    "Programming. Keep flying and watching for traffic first.", "Plane. Check whether your aircraft is equipped with GPS.",
+    "A route change creates a programming task at the very moment you need your eyes outside. Manage that task when you have the capacity and request help if needed.", "PHAK 2"
+  ],
   "gl16-13": [
     "You assessed a weather hazard and flew to an alternate. You’re now checking whether the change worked. Why do this immediately?",
     "The diversion changes the risks you face.", "The diversion ends the need to assess risk.",

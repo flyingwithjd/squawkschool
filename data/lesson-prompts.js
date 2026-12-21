@@ -333,7 +333,7 @@ export const PROMPTS = {
   "gl16/risk": ["Leave severity unchanged and reduce likelihood. How does the risk assessment change?", "More stopping room"],
   "gl16/pave": ["Which backup plan would remove the pressure to arrive on time in this example?", "backup plan"],
   "gl16/three": ["Pick one hazard. How would you move from recognizing it to choosing what to do about it?", "Perform with TEAM"],
-  "gl16/p5": ["At the midpoint of a flight, which of the five factors might have changed since takeoff?", "midpoint of"],
+  "gl16/p5": ["At the midpoint of a flight, which of the five factors might have changed since takeoff?", "Five things to ask about"],
   "gl16/att": ["Which thought suggests you are rushing a decision, and which response would interrupt it?", "Impulsivity"],
   "gl16/hf": ["Give an example of a human factor that could start an accident chain. Where could you interrupt it?", "Human factors are"],
   "gl16/decide": ["When would you have time to work through an analytical model, and when might you rely on a practiced response?", "Automatic or"],

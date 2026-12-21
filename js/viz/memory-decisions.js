@@ -1,7 +1,7 @@
 // A cue to recognize after opening a card or answering a situation.
 // Draw in the left 114 units. Reserve the right side for the two-line takeaway.
 import {ink,gold,dim,bg,blue,red,green,group,path,box,line,dot,many,label,arrow,cloud} from "./plot.js?v=c7741bf882";
-import {metal,edge,steel,shadow,overhead,aircraft,hangar,mast,pine,bearing,halo} from "./drafting.js?v=c7741bf882";
+import {flip,metal,edge,steel,shadow,overhead,aircraft,hangar,mast,pine,bearing,halo} from "./drafting.js?v=c7741bf882";
 import {profile} from "./pilot-profile.js?v=c7741bf882";
 import {river,town,hills,runwayIcon} from "./map-ink.js?v=c7741bf882";
 
@@ -87,4 +87,26 @@ function team(i){
     case 3:return diversion()+gas(54,25,.68)+path("M54 45V55L65 67",blue,1.2)+note("Extra fuel stop","More reserve");
   }
 }
-export const decisions={pave,care,team};
+const avionics=(mode,x=60,y=49,z=1)=>group(
+  box(-53,-34,106,68,navy,steel,6)+box(-49,-29,78,58,shadow,edge)+
+  many(4,i=>box(33,8*i-28,14,5,i?edge:"#52738f",steel,1))+
+  dot(40,16,9,shadow,metal,1.1)+dot(40,16,5,navy,steel)+line(40,10,40,15,ink,1.4)+mode,x,y,0,z);
+const routeEntry=()=>avionics(
+  path("M-39 -17V17",steel,1.2)+
+  many(3,j=>dot(-39,17*j-17,3,navy,j===1?gold:steel))+
+  line(-31,-17,15,-17,dim,1.8)+line(-31,17,15,17,dim,1.8)+
+  box(-30,-10,51,20,"#3c3124",gold,2)+label(-4,5,"D→",gold,"middle",14));
+function p5(i){
+  switch(i){
+    case 0:return diversion(true,true)+path("M87 19L103 35M87 35L103 19",red,2.4)+note("Field closed","Plan another stop");
+    case 1:return avionics(path("M-32 -4V18H13V-4ZM-25 -4V-9H-18V-4M-1 -4V-9H6V-4",dim,1.4)+
+      path("M-29 7H-21M-3 7H6M1 3V11",ink,2)+
+      label(-10,-13,"ALT",red,"middle",14))+note("Alternator alert","Check the plane");
+    case 2:return profile(35,52,.5,{headset:true,tied:true})+clock(90,32,.69,23,28)+
+      note("Long day","How alert am I?");
+    case 3:return profile(23,58,.49,{headset:true})+group(flip(profile(0,57,.45,{headset:true,tied:true})),88,0)+
+      note("Unwell passenger","Consider a stop");
+    case 4:return routeEntry()+note("New GPS route","Can entry wait?");
+  }
+}
+export const decisions={pave,care,team,p5};

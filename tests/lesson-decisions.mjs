@@ -68,6 +68,15 @@ assert.deepEqual(runways.map(({runway,wind,across,head,personal})=>[runway,wind,
 runways.forEach(({alt,across,head})=>{
   assert.ok(alt.includes(`Left crosswind ${across} knots. Headwind ${head} knots.`));
 });
+// Project 90 kt along an eastbound course past the fixed (75,20) alternate.
+const trip=CASES["gl16/p5"].states;
+assert.deepEqual(trip.map(s=>s.distance),[56,21,43]);
+for(const {minutes,east,other,distance,alt} of trip){
+  assert.equal(east,minutes*90/60);
+  assert.deepEqual(other,[75,20]);
+  assert.equal(distance,Math.round(Math.sqrt((75-east)**2+20**2)));
+  assert.ok(alt.includes(distance+" nautical miles away"));
+}
 if (process.env.BROWSER) {
   const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
   const home=process.env.BASE || "http://127.0.0.1:8765/";

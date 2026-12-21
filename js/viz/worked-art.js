@@ -5,6 +5,7 @@ import {pressurePanel} from "./case-instruments.js?v=c7741bf882";
 import { doorNoise } from "./flight-window.js?v=c7741bf882";
 import { esc } from "../core/util.js?v=c7741bf882";
 import {aircraft,yoke,hangar,pine,ridges,overhead,halo,tailView,compass,bearing} from "./drafting.js?v=c7741bf882";
+import {river,road,town,hills,lake,runwayIcon} from "./map-ink.js?v=c7741bf882";
 import {cumulus,layer} from "./weather-art.js?v=c7741bf882";
 const ink="#e2ebf6", soft="#abc0d7", dim="#4a627d", bg="#0c1724", navy="#17283b",
   gold="#ffc15f", pale="#ffe9b1", cyan="#76d1e6", risk="#ff9780";
@@ -787,6 +788,27 @@ const charts = {
       at(i?167:83,47,0,1,aircraft(0,0,58))+
       line("M10 116H278",dim,1.3)+Array.from({length:11},(_,j)=>line(`M${start+j*22} 116v${j%2?4:7}`,soft,1)).join("")+
       label(146,142,"Cabin pressure altitude",soft,13);
+  },
+  routeCheck(i,{minutes,east,other,distance}){
+    const scale=260/135,x=20+scale*east,field=20+other[0]*scale,y=57+other[1]*scale;
+    const link=`M${x} 57L${field} ${y}`;
+    return rect(0,0,300,116,"#18334466",0)+
+      hills(92,24,.65,-17)+hills(210,9,.5,12)+hills(260,107,.7,-18)+
+      river("M48 -1C15 24 81 40 79 55S57 83 85 124",3)+
+      lake(50,23,.38,21)+town(39,93,.78,-23)+town(185,91,.43,12)+
+      road("M0 111L50 88L101 93L156 79L192 89L226 75L249 78L272 68L305 67",1)+
+      (i?cumulus(265,i===2?36:30,i===2?.74:.56)+times(i+1,j=>line(`M${250+j%2*8} ${i*6+28+j*4}h32`,soft,.8)):"")+
+      rect(5,6,55,21,bg,3)+label(32,21,"Start",soft,13)+
+      rect(166,6,71,21,bg,3)+label(201,21,"Arrival",i===2?risk:ink,13)+
+      line("M222 27L242 37 260 46 271 52",dim,1.2)+
+      line("M20 57H280",bg,5)+line("M20 57H280",soft,1.4,"5 4")+
+      line(`M20 57H${x}`,gold,2)+line(link,bg,5)+line(link,cyan,1.9,"5 3")+
+      runwayIcon(20,57,42,soft,9)+runwayIcon(280,57,65,i===2?risk:ink,9)+
+      runwayIcon(field,y,132,cyan,9)+
+      dot(x,57,20,"#0a1320ca",gold,1)+overhead(x,57,39,90)+
+      rect(0,116,300,32,"#091421",0)+line("M0 116H300",dim)+
+      label(12,137,`${minutes} min`,gold,14,"start")+
+      label(288,137,`Other field  ${distance} NM`,cyan,14,"end");
   },
   windLimit(i,{runway,wind,across,head,personal}){
     const angle=runway*10-360,scale=8,x=159,limit=x+personal*scale;

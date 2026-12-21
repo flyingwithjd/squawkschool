@@ -334,7 +334,7 @@ export const ACTIVITIES = {
   "gl16/risk": ["Select a scenario, then change the plan. Compare the highlighted cells before and after."],
   "gl16/pave": ["Hold your limit at 10 kt. Compare the two runways in the same 12 kt wind.", "Open External pressures. Choose a backup plan you could offer your passenger before departure."],
   "gl16/three": ["Run one hazard through CARE. Switch to TEAM and choose what to do about it."],
-  "gl16/p5": ["Choose a point halfway through the flight. Open each P and name one change worth checking."],
+  "gl16/p5": ["Compare 45 min and 75 min. What happened to the distance to the other field?", "Open each P. Which would make you reconsider the arrival first?"],
   "gl16/att": ["Identify the attitude behind the pilot’s words. Say the antidote before selecting an answer."],
   "gl16/decide": ["Work through DECIDE with one change in the weather. What would tell you the decision worked?"],
   "gl16/pit": ["Pick a pitfall you can imagine falling into. Identify the first decision you’d change."],

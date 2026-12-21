@@ -56,17 +56,21 @@ export default {
       body2: `<p><strong>Which [[TEAM]] strategy did you use?</strong> A different route could <strong>mitigate</strong> the risk. Canceling eliminates the exposure for this trip. Before departure you might transfer a task to a qualified person or accept a small remaining risk after weighing it. As [[PIC]] you’re still responsible for the flight. <span class="src">PHAK 2</span></p>
 <p>The time you have shapes the decision. A flight school testing new equipment over months is working at the <strong>strategic</strong> level. Planning escape routes with an instructor is <strong>deliberate</strong>. Choosing one as the ridge disappears is <strong>time-critical</strong>. Many training decisions happen in that last setting. <span class="src">PHAK 2 Fig 2-10</span></p>`,
       kdr: { k: "3P with PAVE, CARE and TEAM.", d: "Run 3P on a scenario aloud.", r: "Deciding once and never re-evaluating.", codes: ["PA.I.H.K4", "PA.II.B.S4"] } },
-    { id: "p5", label: "SRM and the 5P check · PHAK 2", title: "SRM and the 5P check",
-      body: `<p><strong>CRM</strong> is the effective use of all available resources by a crew. <strong>Single-pilot resource management (SRM)</strong> applies the same idea to one pilot: managing all resources, on board and outside, before and during flight. SRM includes ADM, risk management, task management, automation management, CFIT awareness and situational awareness. <span class="src">PHAK 2</span></p>
-<p>The <strong>5P</strong> check is a practical way to do SRM. Review the Plan, the Plane, the Pilot, the Passengers and the Programming at each of these points: <span class="src">PHAK 2</span></p>
-<ul><li>preflight (the easiest place to cancel)</li>
-<li>just before takeoff</li>
-<li>midpoint of the flight, or hourly if the flight is longer than 2 hours</li>
-<li>before descent</li>
-<li>just before the final approach [[fix]], or before entering the traffic pattern if VFR</li></ul>`,
-      viz: { type: "mnemo", opts: { set: "p5" } },
-      body2: `<p>The PHAK warns that late nights, fatigue and sustained flight above 5,000 ft can make pilots less critical and more accepting, just as the hardest part of the flight arrives. Plan each arrival as if you might divert. <span class="src">PHAK 2</span></p>
-<p><strong>Flying alone?</strong> The same ideas that help a crew share information and tasks also apply to one pilot. Ask ATC for help, use Flight Service, and ask a briefed passenger to help look for traffic. You retain responsibility. <span class="src">PHAK 2</span></p>`,
+    { id: "p5", label: "SRM and the 5P check · PHAK 2", title: "The 5P check before the options slip behind you",
+      first: { more: "Spend attention while you have it", text: `On a 90-minute trip you’ve picked a second airport in case the weather deteriorates. Compare its distance at 45 and 75 minutes. What did waiting cost you?</p><p>At the midpoint of the flight, run through the five Ps. Find at least one reason to update your plan.` },
+      body: `<p>Airline crews use [[CRM]] to share information and coordinate decisions. [[Single-pilot resource management|SRM]] applies that idea to one pilot, even with passengers aboard. You manage tasks, automation and risks while keeping track of your position and the terrain. Losing that picture can lead to [[CFIT]]. <span class="src">PHAK 2</span></p>
+<h3>Five things to ask about</h3>
+<p>Review the [[5P]] checklist. Is the <strong>plan</strong> still workable? Is the <strong>plane</strong> healthy? How alert is the <strong>pilot</strong>? What do the <strong>passengers</strong> need? Can the <strong>programming</strong> wait?</p>
+<h3>Five times to ask</h3>
+<ol><li><strong>Preflight.</strong> You have the widest choice of alternatives.</li>
+<li><strong>Before takeoff.</strong> Has anything changed during the taxi out?</li>
+<li><strong>En route.</strong> Check at the midpoint of the flight. On trips longer than two hours, check hourly.</li>
+<li><strong>Before descent.</strong> Update weather, fuel and options while you have spare attention.</li>
+<li><strong>Before entering the VFR pattern</strong> or just before the final approach [[fix]] when flying an instrument approach. Decide whether the landing still makes sense. <span class="src">PHAK 2</span></li></ol>
+<p>Check sooner if something changes. A planned review gives you a reminder, never a reason to postpone action.</p>`,
+      viz: [{ type: "worked", opts: { example: "gl16/p5" } }, { type: "mnemo", opts: { set: "p5" } }],
+      body2: `<p><strong>At halfway, look both ways.</strong> The airplane moves past backup airports as it burns fuel. Waiting to pick up destination ATIS may leave you fewer good choices. Fatigue can make you more willing to accept a poor option as the day wears on. <span class="src">PHAK 2</span></p>
+<p><strong>Use the people available.</strong> Ask Flight Service for weather or request navigation help from ATC if available. Brief a passenger to point out traffic. If a shortcut would keep your eyes on the GPS when you need to be looking outside, ask for time or decline it. <span class="src">PHAK 2</span></p>`,
       kdr: { k: "CRM and SRM; the 5P check and its decision points.", d: "Do a 5P review at each decision point.", r: "Sliding into acceptance mode late in a long flight.", codes: ["PA.I.H.K4", "PA.II.B.S4"] } },
     { id: "att", label: "Hazardous attitudes · PHAK 2, Fig 2-4", title: "Hazardous attitudes and antidotes",
       body: `<p>Five hazardous attitudes interfere with sound decisions. When you catch the thought, <strong>label it as hazardous</strong>, then say its <strong>antidote</strong>. <span class="src">PHAK 2</span></p>
@@ -150,6 +154,22 @@ export default {
 };
 
 export const reasoning = {
+  "p5": {
+    question: "How can flying closer to your destination make it harder to get on the ground?",
+    why: "You can fly past a suitable airport. The cyan line to it gets longer while your fuel supply falls. A midpoint review can catch a trend before both of those changes work against you.",
+    change: "You’re planning a three-hour cruise. Should the first routine en route check wait for 90 minutes?",
+    answer: "Plan an hourly check on trips over two hours. Recheck sooner if something changes. You’ll also reassess before descent and before entering the VFR traffic pattern.",
+    find: "five Ps,5P checklist,midpoint check,ATIS,backup airport,decision points,hourly review",
+    source: "PHAK 2",
+  },
+  "p5/2": {
+    question: "How can changing the plan increase risk even if the other airport has good weather?",
+    why: "Programming a new route takes time and attention. You need both for flying, watching for traffic and keeping track of terrain and airspace. Make the change when you can manage those tasks.",
+    change: "ATC offers a shortcut as you approach busy airspace. Can you ask for time?",
+    answer: "Yes. Keep flying, communicate what you need and ask for time or decline the shortcut if you can’t manage it safely. Include the passengers in your new plan when workload allows.",
+    find: "single pilot resource management,passenger tasks,navigation programming,task saturation,5 Ps",
+    source: "PHAK 2",
+  },
   "three": {
     question: "Why start the 3P loop again as soon as you turn away from the ridge?",
     why: "You solved one problem but changed your distance, time and fuel needs. The new route may have hazards of its own. Confirm that it still leaves a way out.",
