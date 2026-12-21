@@ -1,22 +1,25 @@
-// The panel is a crop of Flight Lab's Canvas texture. Off-panel items use
-// small schematics, so no 3D context or network fetch is needed on a phone.
-import { h, s } from "../core/util.js?v=c7741bf882";
-import { ACC } from "./base.js?v=c7741bf882";
-import { T, sidePlane, topPlane } from "./shapes.js?v=c7741bf882";
-import { paintPanel } from "./flightdeck.js?v=c7741bf882";
-import { finishPanel, panelTargets, panelState } from "./flow-panel.js?v=c7741bf882";
+// The panel is a crop of Flight Lab's Canvas texture. Other steps use
+// the same aircraft and cabin details as the interactive checklist.
+import {h,s} from "../core/util.js?v=c7741bf882";
+import {ACC} from "./base.js?v=c7741bf882";
+import {path,box,line,dot,label,group,many,ink,dim,gold,bg,arrow} from "./plot.js?v=c7741bf882";
+import {aircraft,overhead,tailView,hangar,pine,ridges,shadow,metal,edge,steel} from "./drafting.js?v=c7741bf882";
+import {fuelSelector,fuelShutoff,ventilation,restraints,seatBack,toeBrakes,cabinAccess,extinguisher} from "./cockpit-details.js?v=c7741bf882";
+import {fields} from "./flight-window.js?v=c7741bf882";
+import {paintPanel} from "./flightdeck.js?v=c7741bf882";
+import {finishPanel,panelTargets,panelState} from "./flow-panel.js?v=c7741bf882";
 
 const stateFor={
   idle:{throttle:0,opening:0},cut:{mixture:0},rich:{mixture:100},
   up:{flaps:0},keyOn:{ignition:"BOTH"},keyOff:{ignition:"OFF"},
   stby:{standbyOn:false},master:{master:false,alternator:false},
   pumpOn:{pump:true},pumpOff:{pump:false},avionics:{avionics:false,bus2:false},
-  rest:{beacon:false,pitot:false,nav:false,landing:false,strobe:false,pump:false},
+  rest:{beacon:false,taxi:false,pitot:false,nav:false,landing:false,strobe:false,pump:false},
   speed:{ias:70},glide:{ias:68},fireSpeed:{ias:100}
 };
 const zones={
   idle:"thr",cut:"mix",rich:"mix",up:"flp",keyOff:"key",keyOn:"key",
-  stby:"stby",master:"malt",pumpOn:"pump",pumpOff:"pump",speed:"asi",glide:"asi",fireSpeed:"asi"
+  stby:"stby",master:"malt",rest:"pump",pumpOn:"pump",pumpOff:"pump",speed:"asi",glide:"asi",fireSpeed:"asi"
 };
 function panel(glass,steps,n) {
   const key=steps[n].key;
@@ -28,6 +31,7 @@ function panel(glass,steps,n) {
   state.showMixture=id==="mix";
   state.opening=0;
   const targets=panelTargets(glass);
+  if(key==="rest")return otherSwitches(state,targets);
   let [x,y,w,height]=targets[id];
   if(key==="master" || (glass&&key==="avionics"))w+=46;
   if(key==="fireSpeed"&&glass)[x,y,w,height]=[697,65,102,102];
@@ -52,99 +56,91 @@ function panel(glass,steps,n) {
   return canvas;
 }
 
-const ink="#d0e1ee", dim="#6a859e", dark="#122234";
-function schematic(key) {
-  const el=s("svg",{viewBox:"0 0 420 220","aria-hidden":"true"});
-  function path(d,color=ink,w=2,fill="none",attrs={}) {
-    return s("path",{d,fill,stroke:color,"stroke-width":w,"stroke-linecap":"round","stroke-linejoin":"round",...attrs},el);
+function otherSwitches(state,targets) {
+  const canvas=h("canvas",{width:840,height:440}),c=canvas.getContext("2d");
+  c.scale(2,2);
+  // Two cutouts from the actual switch shelf make the exception explicit.
+  const crop=(x,y,w,height,a,b,z,cue)=>{
+    c.save();
+    c.beginPath();c.roundRect(a,b,w*z,height*z,7);c.clip();
+    c.translate(a,b);c.scale(z,z);c.translate(-x,-y);
+    paintPanel(c,state);finishPanel(c,state);
+    c.restore();
+    c.beginPath();c.roundRect(a,b,w*z,height*z,7);
+    c.lineWidth=1.5;c.strokeStyle=cue;c.stroke();
+  };
+  const [x]=targets.pump;
+  crop(x-2,434,targets.pitot[0]-x+48,101,32,6,1.1,gold);
+  crop(30,439,121,110,31,124,.82,steel);
+  c.fillStyle=ink;c.font="500 18px IBM Plex Mono, monospace";
+  c.fillText("Leave ignition",157,160);
+  c.fillStyle=dim;c.fillText("at BOTH",157,187);
+  return canvas;
+}
+
+function flapLocation() {
+  // Select the two inboard trailing edges. No fixed detent is implied.
+  const flap=path("M70 66H109V74L70 73Z",gold,1.35,"#815b26");
+  return overhead(210,110,331)+
+    group(flap+`<g transform="translate(240 0) scale(-1 1)">${flap}</g>`,44.5,-5.85,0,331/240)+
+    path("M157 96L137 143H63M263 96L283 143H357",gold,1.6)+
+    dot(157,92,3,gold)+dot(263,92,3,gold)+
+    label(101,166,"Flaps",gold,"middle",19)+label(319,166,"Flaps",gold,"middle",19);
+}
+function touchdown() {
+  // The side view faces left. Positive SVG rotation raises the nose.
+  // Keep the bottom of the main tire exactly on the ground line.
+  const scale=373/1260,r=5*Math.PI/180;
+  const mx=210+scale*(-175*Math.cos(r)-190*Math.sin(r));
+  const cy=169-scale*(-175*Math.sin(r)+190*Math.cos(r));
+  return '<g opacity=".65">'+group(ridges(107,31)+box(0,107,360,91,"#172d35","none",0)+
+    many(24,j=>pine(7+j*15,111+(j%3)*3,.38+j%6*.09,"#294456","#112638"))+
+    hangar(263,132,1.12)+hangar(296,132,.94),0,0,0,420/360)+"</g>"+
+    path("M0 169H420V220H0Z",edge,1.2,shade)+
+    many(11,j=>line(j*37,170,j*49-70,220,edge,.75))+
+    path(`M${mx-35} 172q35 -6 67 0q-34 7 -67 0`,shadow,1,shadow)+
+    aircraft(210,cy,373,-5,false)+
+    path(`M${mx-9} 159a9.5 9.5 0 0 0 19 0`,gold,1.5)+line(mx-15,169,mx+15,169,gold,3)+
+    line(mx+3,174,185,196,gold,1.6)+label(193,202,"Mains first",gold,"start",18);
+}
+
+const shade="#172537";
+function fieldAhead(forced) {
+  const y=forced?60:64;
+  const x=forced?222:180;
+  return group(ridges(y+3,25)+fields(x,y)+
+    path(`M${x-30} ${y+30}h-6v7m72 0v-7h-6M${x-70} ${y+78}v7h11m118 0h11v-7`,gold,1.9)+
+    (forced?arrow(141,86,185,109,gold,2.3,8):arrow(180,100,180,142,gold,2.1,7))+
+    tailView(forced?120:180,forced?49:56,forced?10:0,forced?.66:.89)+
+    box(75,156,210,26,bg,edge,5)+
+    label(180,174,forced?"No restart":"Straight ahead",ink,"middle",16),0,0,0,420/360);
+}
+function schematic(key,glass,engineFire) {
+  switch(key){
+    case "fuelOn":case "fuelOff":return fuelShutoff(key==="fuelOff");
+    case "selector":return fuelSelector();
+    case "door":return cabinAccess("open");
+    case "belt":return restraints(true);
+    case "upright":return seatBack(true);
+    case "brake":return toeBrakes(true);
+    case "flaps":return flapLocation();
+    case "ext":return extinguisher();
+    case "touch":return touchdown();
+    case "ahead":case "forced":return fieldAhead(key==="forced");
+    case "heat":return ventilation(glass?null:"except",false,false);
+    case "vent":return ventilation(engineFire?"needed":true);
+    case "open":return ventilation(glass?null:true,true,true);
+    case "close":return ventilation(false,glass?null:false,false);
+    default:throw new Error("Unknown emergency illustration "+key);
   }
-  const label=(x,y,t,color=ink)=>T(el,x,y,t,{anchor:"middle",size:16,fill:color,op:1,weight:500}).setAttribute("letter-spacing",".45");
-  const circle=(cx,cy,r,stroke=dim,fill=dark)=>s("circle",{cx,cy,r,stroke,fill,"stroke-width":2},el);
-  const arrow=(x,y,angle=0)=>path("M0 -24 V20 M-7 12 L0 20 L7 12",ACC,3,"none",{transform:`translate(${x} ${y}) rotate(${angle})`});
-  const plane=(x,y,a)=>sidePlane(s("g",{transform:`translate(${x} ${y}) rotate(${a}) scale(.477)`},el),{stroke:ink,w:3.4,prop:false});
-  if(key==="fuelOn"||key==="fuelOff") {
-    const off=key==="fuelOff", x=off?236:147;
-    path("M95 29 H120 V182 H95 Z M120 64 H138 V143 H120",dim,2,dark);
-    path(`M137 96H${x}V114H137Z`,ink,2,dark);
-    path(`M${x} 70h41l10 10v51l-10 10h-41Z`,ACC,2,"#672f2c");
-    path(`M${x+36} 71v69`,ACC,1.5);
-    arrow(off?328:247,105,off?-90:90);
-    label(221,191,off?"Pull out · off":"Push in · on",ACC);
-  } else if(key==="selector") {
-    circle(210,118,81);circle(210,118,55);
-    for(const a of [-90,0,90])path("M210 50V61",ink,2,"none",{transform:`rotate(${a} 210 118)`});
-    label(210,28,"Both",ACC);label(92,124,"Left");label(335,124,"Right");
-    path("M210 65 L228 118 L220 164 H200 L192 118Z",ACC,2.4,"#49361e");
-    circle(210,118,9,ACC);
-  } else if(key==="door") {
-    plane(210,116,0);
-    path("M172 91H200L197 131H173Z M191 108H201",ACC,2);
-    path("M200 108L260 46H348",ACC,1.6);
-    circle(200,108,3,ACC,ACC);label(311,37,"Latch",ACC);
-  } else if(key==="belt"||key==="upright") {
-    path("M120 35Q129 18 150 26L162 117H284Q304 119 300 140L294 154H144Z",ink,2,dark);
-    path("M149 155L168 184M255 155L234 184M122 186H292 M128 194H286",dim,3);
-    if(key==="belt"){
-      path("M146 40L214 134L283 106M152 112L214 134",ACC,7);
-      path("M196 118L229 122L226 148L192 144Z",ink,2,dark);
-      path("M202 127L222 130L221 138L201 136Z",ACC,1,ACC);
-    }else{
-      path("M77 48L145 147",dim,2,"none",{"stroke-dasharray":"5 8"});
-      path("M78 38Q93 21 117 22L108 16 M117 22L108 30 M122 31L145 144",ACC,3);
-    }
-  } else if(key==="brake"){
-    for(const x of [145,275]) {
-      const move={transform:`translate(${x} 92)`};
-      path("M-33 -33H33L41 -17L35 80H-35L-41 -17Z M-30 79L-21 101 M30 79L21 101",ink,2,dark,move);
-      path("M-38 -31H38V0H-38Z M-27 -24V-7M-15 -24V-7M-3 -24V-7M9 -24V-7M21 -24V-7",ACC,2,"#4e381f",move);
-      path("M-23 17H23 M-24 30H24 M-25 43H25 M-26 56H26",dim,2,"none",move);arrow(x,30);
-    }
-  } else if(key==="flaps"){
-    // Location cue only. Do not illustrate a fixed detent for “as required”.
-    topPlane(s("g",{transform:"translate(210 116) scale(.376)"},el),{w:4,stroke:ink});
-    for (const sign of [-1,1])path("M20 102H87V113H20Z",ACC,1.6,"#b57a30",{transform:`translate(210 0) scale(${sign} 1)`});
-    label(303,155,"Flaps",ACC);path("M272 116L288 135",ACC);
-  } else if(key==="ahead"||key==="touch"||key==="forced") {
-    path("M0 144L67 114L98 127L173 111L253 144L344 125L420 151V220H0Z","#374e69",1.5,dark);
-    path("M10 169H410M68 186H147M209 186H291M357 186H420",dim,2);
-    if(key==="touch"){
-      plane(219,122,6);
-      path("M180 169H232",ACC,3);
-    }else{
-      plane(251,86,key==="forced"?6:2);
-      path("M121 118L46 165M53 152L46 165L60 164",ACC,2.5);
-    }
-  } else if(key==="ext") {
-    path("M171 177V94Q171 67 192 60V42H224V60Q246 67 246 94V177L238 190H180Z",ink,2,"#4c2628");
-    path("M191 46L211 23L271 32L216 36L261 54L215 48M185 48H168Q125 48 129 101L127 159",ink,3);
-    path("M118 87H137L137 161H118Z",dim,2,dark);
-    circle(200,47,9,ACC);path("M172 96H245V151H172Z",ACC,2,dark);
-    label(209,129,"Fire",ACC);
-  } else if(key==="close"||key==="vent"||key==="heat"||key==="open") {
-    const open=key==="vent"||key==="open";
-    for(const x of [143,277]) {
-      circle(x,104,52,ink);circle(x,104,43);
-      for(let i=-2;i<=2;i++){
-        const y=104+i*14,w=Math.sqrt(38*38-(14*i)**2);
-        path(`M${x-w} ${y}H${x+w}`,dim,3);
-      }
-      if(open)arrow(x,102);
-      else path(`M${x-30} 74l60 60`,ACC,4);
-    }
-    label(210,190,open?"Airflow":"Air closed",ACC);
-  } else if(key==="rest") {
-    for(let i=0;i<5;i++) {
-      const x=96+i*57;
-      path(`M${x-20} 51h40v80h-40Z`,ink,2,dark);
-      path(`M${x-15} 98h30v28h-30Z`,ACC,2,"#624323");
-    }
-    label(210,171,"Except ignition",ACC);
-  } else throw new Error("Unknown emergency illustration "+key);
-  return el;
 }
 
 export function illustration(glass,steps,n) {
   const {key,title,action}=steps[n];
-  const scene=panel(glass,steps,n)||schematic(key);
+  let scene=panel(glass,steps,n);
+  if(!scene){
+    scene=s("svg",{viewBox:"0 0 420 220","aria-hidden":"true","font-family":"var(--mono,monospace)"});
+    scene.innerHTML=schematic(key,glass,steps.some(step=>step.key==="fireSpeed"));
+  }
   return h("div",{class:"cf-art",role:"img","aria-label":title+". "+action},scene);
 }

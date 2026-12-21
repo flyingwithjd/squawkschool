@@ -94,7 +94,28 @@ try {
               const colors=new Set();
               for(let j=0;j<data.length;j+=764)colors.add(data[j]);
               check(colors.size>4,"empty canvas "+i);
-            }else check($(".cf-art svg")?.childElementCount>0,"empty svg "+i);
+            }else {
+              const art=$(".cf-art svg"),key=states[i].key;
+              check(art?.childElementCount>0,"empty svg "+i);
+              const bounds=art.getBoundingClientRect();
+              const words=Array.from(art.querySelectorAll("text"));
+              for(const [j,el] of words.entries()){
+                const a=el.getBoundingClientRect();
+                check(a.left>=bounds.left-1&&a.right<=bounds.right+1&&a.top>=bounds.top-1&&a.bottom<=bounds.bottom+1,"label outside picture "+el.textContent);
+                for(const other of words.slice(j+1)){
+                  const b=other.getBoundingClientRect();
+                  check(Math.min(a.right,b.right)-Math.max(a.left,b.left)<1||Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)<1,"label collision "+el.textContent);
+                }
+              }
+              if(["close","open","heat","vent"].includes(key)){
+                const hasVents=art.textContent.includes("Cabin vents");
+                const knobs=art.textContent.includes("CABIN AIR")&&art.textContent.includes("CABIN HT");
+                check(hasVents===(!g||key==="close"||key==="vent"),"check overhead vent cue "+key);
+                check(knobs===(!g||key==="heat"||key==="open"),"check heat and air cue "+key);
+                if(key==="vent"&&k==="efire")check(art.textContent.includes("As needed"),"conditional vent");
+              }
+              if(["door","touch","flaps"].includes(key))check(!!art.querySelector("image"),"airframe "+key);
+            }
             check($(".cf-why").textContent===states[i].why,"explanation "+i);
             validate();
           };

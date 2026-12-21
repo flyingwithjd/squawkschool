@@ -4,7 +4,7 @@
 import {path,box,line,dot,label,group,many,poly,ink,dim,blue,green,red,bg,gold} from "./plot.js?v=c7741bf882";
 import {tailView,halo,hangar,pine,ridges,shadow,metal,edge,steel} from "./drafting.js?v=c7741bf882";
 
-function fields(vx,vy,strip=false){
+export function fields(vx,vy,strip=false){
   const p=(depth,x)=>[vx+depth*x,vy+depth];
   const band=(a,b,l,r,fill,c="none")=>path(
     poly([p(a,l),p(a,r),p(b,r),p(b,l)])+"Z",c,.7,fill);

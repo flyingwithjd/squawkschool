@@ -85,7 +85,7 @@ export const exercises={
       ...(glass?[
         step("vent","Cabin vents","Open as needed","These vents have a separate instruction from the cabin heat and air knobs. Confirm the fire type and panel."),
         heat
-      ]:[step("heat","Cabin heat and air","Off except overhead vents","Keep heat and air from carrying smoke into the cabin. The round-gauge example specifically excepts the overhead vents.")]),
+      ]:[step("heat","Cabin heat and air","Off except overhead vents","Push both knobs in to limit smoke entering the cabin. In this round-gauge example, the overhead vents are separate and this step leaves them alone.")]),
       step("fireSpeed","Airspeed","100 KIAS in this example","If fire persists, this checklist calls for increasing glide speed within airspeed limits to seek a mixture that will no longer burn."),
       step("forced","Forced landing","Execute · no restart","Transition to the landing without power checklist. Keep the landing area in reach throughout.")
     ],
