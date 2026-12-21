@@ -317,7 +317,7 @@ export const ACTIVITIES = {
   "gl15/emerg": ["Choose a priority in Power loss. What did the dark area hide? Switch to Low volts and explain the minus sign."],
   // GL17 · Aeromedical Factors
   "gl17/hyp": ["Raise the cabin altitude. What happens to the gold oxygen pairs? At 13,000 ft, compare 30 and 31 minutes.", "Try both flights. Where does the clock start on the climb and stop on the way down?"],
-  "gl17/types": ["Open each type of hypoxia. Identify which part of the oxygen supply is affected."],
+  "gl17/types": ["Switch from Normal to each cause. Where do the gold oxygen pairs stop moving normally?", "Identify the problem in each situation. Then try the practice round."],
   "gl17/hv": ["Compare the three situations. Find the symptoms that could have more than one cause."],
   "gl17/ears": ["Compare Climbing with Descending. Trace the pressure difference on each side of the eardrum."],
   "gl17/sd": ["Select The leans. Compare the real attitude with what the pilot feels, then try another illusion."],

@@ -1,6 +1,10 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Hemoglobin": { def: "The protein in red blood cells that carries oxygen. Carbon monoxide binds to it, leaving less capacity to carry oxygen to the tissues.", src: "PHAK 17", page: "gl17/types" },
+  "Physiological altitude": { def: "A way to compare oxygen stress at different heights. Smoking can produce effects like those of a higher cabin altitude. Use the comparison to recognize risk. It cannot predict a person’s limits.", src: "PHAK 17", page: "gl17/types" },
+  "Dry ice": { def: "Solid carbon dioxide. It changes directly into gas, which can build up in a small cabin. A sealed container can rupture as gas pressure rises.", src: "PHAK 17", page: "gl17/types" },
+  "Carbon dioxide": { def: "CO₂. A gas produced by the body and removed through breathing. Overbreathing can drive the level in the blood too low. A buildup of the gas in a confined cabin can be dangerous.", src: "PHAK 17", page: "gl17/types" },
   "Partial pressure": { def: "The part of total gas pressure contributed by one gas. Oxygen makes up about 21% of dry air. As the cabin pressure falls, the pressure due to oxygen falls with it.", src: "PHAK 17 · AIM 8-1-2", page: "gl17/hyp" },
   "Cyanosis": { def: "A bluish appearance of the skin or lips that can occur when blood carries too little oxygen. Impairment can start before any color change is noticeable.", src: "PHAK 17 · AIM 8-1-2", page: "gl17/hyp" },
   "Euphoria": { def: "An unusually strong sense of well-being. At altitude, unexpected confidence with poor judgment can be a warning of hypoxia.", src: "PHAK 17 · AIM 8-1-2", page: "gl17/hyp" },
@@ -788,7 +792,7 @@ export const GLOSSARY = {
   "Spatial disorientation": { def: "A misleading sense of the aircraft’s position, attitude or motion. The inner ear can make a banked airplane feel level when outside references disappear.", src: "PHAK Ch 17" },
   "Spiral instability": { def: "A tendency for a small bank disturbance to develop into an increasingly steep descending turn if left uncorrected. Directional stability is strong relative to the restoring roll effect.", src: "PHAK Ch 5, p. 5-20" },
   "Station pressure": { def: "The actual atmospheric pressure at the station’s elevation, before any adjustment to sea level.", src: "PHAK Ch 12" },
-  "Sublimation": { def: "Ice changes directly to water vapor. Snow can shrink in cold, dry air without melting.", src: "PHAK Ch 12" },
+  "Sublimation": { def: "A solid changes directly into gas. Snow can shrink in cold, dry air without melting. Dry ice releases carbon dioxide as it sublimates.", src: "PHAK 12, 17" },
   "Supercharger": { def: "An engine-driven compressor that raises the pressure of the air entering the cylinders so the engine can produce more power.", src: "PHAK Ch 7, pp. 7-12–7-13" },
   "Sweepback": { def: "The backward angle of a wing from root to tip as seen from above. In a sideslip one wing meets the air more directly, creating a difference in lift.", src: "PHAK Ch 5, pp. 5-18–5-20" },
   "Synthetic vision": { def: "A synthetic vision system (SVS) draws surrounding terrain and selected obstacles from navigation data and a database. Temporary hazards may be absent.", src: "PHAK Ch 17" },

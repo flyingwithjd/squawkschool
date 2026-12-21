@@ -58,9 +58,17 @@ export default {
       kdr: { k: "Hypoxia symptoms, TUC, 91.211, and AIM recommendations.", d: "Recognize and correct hypoxia; plan oxygen.", r: "Euphoria hides the problem; night flying above 5,000 ft.", codes: ["PA.I.H.K1a", "PA.I.H.R1", "PA.I.H.S1"] } },
 
     { id: "types", label: "Four kinds of hypoxia · PHAK 17", title: "Four kinds of hypoxia",
-      body: `<p>The PHAK sorts hypoxia by where the oxygen supply breaks down. Read each type and what causes it. <span class="src">PHAK 17</span></p>`,
-      viz: { type: "mnemo", opts: { set: "hypoxia" } },
-      body2: `<p>The same pilot can stack them: a smoker (hypemic, from CO) who had a drink last night (histotoxic) and flies at 10,000 ft (hypoxic) reaches a high physiological altitude well below the 12,500 ft rule. Smoking at sea level can produce effects similar to flying at <strong>8,000 ft</strong>. <span class="src">PHAK 17</span></p>`,
+      first: { more: "Oxygen transport, combined risks and cabin gases", text: `Two pilots feel lightheaded. One has climbed high without oxygen. The other is breathing engine exhaust through a leaking heater at low altitude. Where does the oxygen supply fail in each case?</p><p>Follow the gold pairs. A climb changes what enters the blood. Carbon monoxide changes what the blood can carry.` },
+      body: `<p>The PHAK sorts hypoxia by the step that fails. Start with normal delivery, then change the cause. <span class="src">PHAK 17</span></p>
+<ul><li><strong>Entry.</strong> At altitude, lower oxygen pressure drives less oxygen into the blood. That’s [[hypoxic hypoxia]].</li>
+<li><strong>Capacity.</strong> [[Hemoglobin]] carries oxygen. Carbon monoxide occupies binding sites. Anemia or a recent blood donation can also reduce capacity. That’s [[hypemic hypoxia]].</li>
+<li><strong>Flow.</strong> The blood can carry oxygen but too little reaches a tissue. Sustained high positive G, shock or reduced circulation in the cold can cause [[stagnant hypoxia]].</li>
+<li><strong>Use.</strong> The tissues receive oxygen but can’t use it effectively. The PHAK calls this [[histotoxic hypoxia]] and includes alcohol and certain drugs as examples.</li></ul>`,
+      viz: [{type:"oxygen-types"},{ type: "mnemo", opts: { set: "hypoxia" } }],
+      body2: `<p><strong>Risks can combine.</strong> A smoker at altitude can have both lower oxygen pressure and less capacity to carry oxygen. The handbook compares possible effects of smoking at sea level to flying at 8,000 ft. This illustrates [[physiological altitude]]. Individual effects vary. <span class="src">PHAK 17</span></p>
+<h3>Two gases to keep separate</h3>
+<p><strong>CO.</strong> [[Carbon monoxide]] in exhaust is odorless. A heater in use and several people developing headaches should get your attention. Maintain control, shut off the heater, get fresh air in immediately, use oxygen if available and follow the emergency checklist. Land as soon as possible and get medical help. <span class="src">AIM 8-1-4 · PHAK 17 · C172S POH 3</span></p>
+<p><strong>CO₂.</strong> [[Dry ice]] in a cooler turns directly into [[carbon dioxide]] gas by [[sublimation]]. Sealing it can burst the container. Venting it into a small cabin can let CO₂ build up and displace breathable air. Resolve packaging, ventilation and applicable carriage rules before accepting it. Leave it behind if unsure. <span class="src">PHAK 17</span></p>`,
       kdr: { k: "Hypoxic, hypemic, stagnant and histotoxic hypoxia.", d: "Identify the type from a cause.", r: "Underestimating how factors add up.", codes: ["PA.I.H.K1a"] } },
 
     { id: "hv", label: "Hyperventilation · PHAK 17 · AIM 8-1-3", title: "Hyperventilation",
@@ -166,6 +174,22 @@ export default {
 };
 
 export const reasoning = {
+  "types": {
+    question: "How could a pilot breathing normal air still be short of oxygen?",
+    why: "Getting oxygen into the lungs is one step. Blood must carry it and reach the tissue. Then cells must use it. A problem at any step can impair performance.",
+    change: "During a sustained high-G maneuver, blood still carries oxygen but less of it reaches the brain. Which step has changed?",
+    answer: "Flow. That is stagnant hypoxia. In hypemic hypoxia it’s the carrying capacity that falls.",
+    find: "oxygen transport,oxygen use,stagnant hypoxia,histotoxic hypoxia,hemoglobin,G loading",
+    source: "PHAK 17",
+  },
+  "types/2": {
+    question: "Why can a heater leak and a cooler of dry ice both present a hazard even near sea level?",
+    why: "Exhaust can introduce carbon monoxide, which reduces oxygen transport in the blood. Dry ice releases carbon dioxide, which can build up inside a small cabin and displace air.",
+    change: "A passenger offers to tape the cooler airtight to keep the gas inside. Does that solve the problem?",
+    answer: "No. Gas released by the dry ice can raise pressure enough to burst the package. Resolve the packaging, ventilation and carriage requirements on the ground or leave it behind.",
+    find: "carbon monoxide,carbon dioxide,CO,CO2,dry ice,cabin heater,sublimation",
+    source: "PHAK 17 · AIM 8-1-4",
+  },
   "hyp": {
     question: "How can oxygen still make up a fifth of the air while a pilot struggles to think?",
     why: "A smaller total pressure gives oxygen a smaller partial pressure. Less oxygen reaches the blood. The brain can lose the very judgment the pilot needs to notice the change.",

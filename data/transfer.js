@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl17-19": [
+    "A pilot with anemia breathes normal air at sea level but has reduced oxygen-carrying capacity. What type of hypoxia could result?",
+    "Hypemic", "Stagnant",
+    "The problem is capacity. A circulation problem would point to stagnant hypoxia. Both may occur without a climb.", "PHAK 17"
+  ],
   "gl17-13": [
     "A sensor still reports 21% oxygen at 13,000 ft. What happens to the pressure oxygen contributes in this unpressurized cabin?",
     "It decreases with total pressure", "It stays at the sea level value",

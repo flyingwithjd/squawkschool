@@ -453,16 +453,16 @@ export const SETS = {
   ] },
   hypoxia: { list: true, name: "4 kinds", what: "Types of hypoxia, by cause", src: "PHAK Ch 17", items: [
     ["H", "Hypoxic",
-      "Not enough oxygen available, e.g. low partial pressure at altitude.",
+      "Low oxygen pressure at altitude reduces how much oxygen enters the blood.",
       "At altitude, less oxygen pressure is available to move oxygen into the blood. Which kind is this?"],
     ["H", "Hypemic",
-      "Blood can't carry enough oxygen: CO poisoning, anemia, blood loss or donation.",
+      "Blood carries too little oxygen. Examples include carbon monoxide poisoning, anemia and blood loss.",
       "Carbon monoxide has reduced the blood’s ability to carry oxygen. Which kind is this?"],
     ["S", "Stagnant",
-      "Oxygen-rich blood isn't flowing: excessive G, cold, shock.",
+      "Too little oxygen-rich blood reaches the tissue. Excessive G, cold or shock can reduce circulation.",
       "The blood contains oxygen but circulation to some tissues has slowed. Which kind is this?"],
     ["H", "Histotoxic",
-      "Cells can't use the oxygen: alcohol, narcotics, poisons.",
+      "Tissue receives oxygen but cannot use it effectively. Alcohol and certain other drugs can interfere.",
       "The cells receive oxygen but cannot use it because of a toxin. Which kind is this?"]
   ] },
   abcde: { name: "ABCDE", what: "Engine failure in flight", src: "C172S POH 3 · AFH 18 · AIM 6-3 · Training aid", items: [

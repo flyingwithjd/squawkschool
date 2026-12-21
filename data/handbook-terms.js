@@ -119,6 +119,9 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Hemoglobin|haemoglobin",
+  "Dry ice|solid carbon dioxide",
+  "Carbon dioxide|CO2|CO₂",
   "Partial pressure|oxygen pressure|oxygen partial pressure",
   "Cyanosis|blue lips|blue fingernails",
   "Euphoria|carefree feeling",
