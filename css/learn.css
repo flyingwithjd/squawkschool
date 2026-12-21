@@ -3113,7 +3113,7 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view,.hot-spots,.lahso) .slider input { grid-column:1/-1; grid-row:2; width:100%; }
 .viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view,.hot-spots,.lahso) .slider output { grid-column:2; grid-row:1; }
 .viz.sight-picture .crosscheck { width:100%; min-height:44px; justify-content:center; }
-.worked-art image,.viz.turn-space image { filter:brightness(1.75) contrast(1.06); }
+.worked-art image,.viz.turn-space image { filter:brightness(1.75) contrast(1.06) drop-shadow(0 0 .35px #d8eaff); }
 .viz.principle.spin-path .chips { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .viz.principle.spin-path .chip { padding-inline:3px; }
 .viz.principle.spin-path .chip:last-child { grid-column:1/-1; }
@@ -3199,3 +3199,19 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   :is(.reader,.lab-practice) .viz.paired.segc .seg-ch .chips .chip {padding-inline:4px}
 }
 @media(max-width:365px){.viz.paired.segc .seg-ro [data-k=xw] span {min-height:2.7em}}
+
+/* Follow each transmission on the taxi diagram. */
+.viz.taxi-readback .tx-position {display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid var(--line);gap:4px;flex-wrap:wrap;font:500 14px/1.4 var(--sans)}
+.tx-position b,.tx-answer b {color:var(--gold)}
+:is(.reader,.lab-practice) .viz.taxi-readback > .ctrl,.viz.taxi-readback > .ctrl,.tx-choices {display:grid;gap:9px;grid-template-columns:minmax(0,1fr);align-content:start}
+.viz.taxi-readback .ctrl :is(.tx-script,.tx-ask,.tx-answer) {color:var(--ink);font:500 16px/1.48 var(--sans);margin:0}
+.viz.taxi-readback .ctrl .tx-answer {color:var(--ink2);padding-top:10px;border-top:1px solid var(--line)}
+.viz.taxi-readback .ctrl .tx-answer span {display:block;margin-top:10px;color:var(--ink)}
+.viz.taxi-readback .ctrl .tx-answer span b {display:block;font:500 12px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.085em}
+.viz.taxi-readback .ctrl .tx-ask {font-weight:700}
+.viz.taxi-readback .tx-choices .chip {min-height:44px;height:auto;white-space:normal;line-height:1.32;font-size:15px;justify-content:flex-start;text-align:left;padding:8px 11px}
+.viz.taxi-readback .tx-choices .chip:disabled {opacity:.7}
+.viz.taxi-readback .tx-choices .chip.right {opacity:1;border-color:#539779;color:#95efd0;background:#142921}
+.viz.taxi-readback .tx-choices .chip.missed {opacity:1;border-color:#b34e46;color:#ffa893;background:#301821}
+.viz.taxi-readback :is(.caption:empty,.explain:empty,.tx-next[hidden],.tx-answer[hidden]) {display:none}
+.viz.taxi-readback .tx-next {min-height:44px;color:var(--gold)}

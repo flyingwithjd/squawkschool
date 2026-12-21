@@ -65,6 +65,7 @@ const views = {
   "gl14/plan": ["Navigation log", "Fuel remaining"],
   "gl2/other": ["Hydraulics", "Turbines"],
   "gl9/systems": ["System faults", "Blank display"],
+  "ap7/twr": ["Who to call", "Taxi to 27"],
   "ap5/rwy": ["Red warning", "Runway lights"],
   "gl17/hyp": ["Oxygen", "Flight profile"],
   "gl13/vsi": ["Instrument", "Cross-check"],

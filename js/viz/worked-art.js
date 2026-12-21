@@ -296,12 +296,19 @@ const charts = {
   clear(i) { return this.taxi(i,"clear"); },
   hot(i) { return this.taxi(i,"hot"); },
   radio(i) {
-    return horizon()+ground()+
-      line("M69 40L77 119H45L53 40Z",ink,1.5)+solid("M32 25H90L80 47H42Z",navy,ink)+
-      line("M46 25L50 47M75 25L71 47M56 25V47M66 25V47M61 12V25",soft)+
-      rect(53,92,15,26,navy,1,dim)+profile(219,103,0,2)+
-      (i?label(203,36,"Tower closed",soft,14)+line("M51 26L71 45M71 26L51 45",risk,2):
-        label(207,36,"Tower open",pale,14)+times(3,j=>line(`M${95+10*j} ${29-4*j}q${6+5*j} ${6+4*j} 0 ${12+8*j}`,gold,1.6)))+
+    const glass=i?"#15283c":"#83532c",rim=i?"#4c6983":pale;
+    return at(0,0,0,.833,ridges(140,26))+ground()+
+      times(9,j=>pine(16+j*11,112,(j%3)*.19+.36))+
+      hangar(112,113,.89)+hangar(149,113,.73)+
+      solid("M52 54H78L83 119H47Z",navy,soft)+solid("M70 54H78L83 119H72Z",bg,dim)+
+      line("M48 110H82M49 95H81M50 80H80M51 65H79M66 56V119",dim,.7)+
+      rect(53,103,10,15,bg,1,dim)+line("M52 35V16M58 34V23M76 34V9M79 34V19M43 50V44H87V50",soft)+
+      dot(76,9,2,risk)+solid("M35 32L46 27H84L95 32L87 52H43Z",navy,ink)+
+      solid("M38 35H92L86 49H44Z",glass,rim)+line("M48 35L52 49M58 35L59 49M71 35L70 49M82 35L78 49",rim)+
+      rect(38,51,54,5,navy,1,soft)+line("M43 52V56M59 52V56M76 52V56M86 52V56",soft)+
+      aircraft(215,97,131,0,false)+
+      (i?label(205,36,"Tower closed",soft,14):
+        label(205,36,"Tower open",pale,14)+times(3,j=>line(`M${102+9*j} ${34-4*j}q${6+4*j} ${6+4*j} 0 ${12+8*j}`,gold,1.6)))+
       label(150,138,"Squawk Field · practice airport",soft,12);
   },
   signal(i) {

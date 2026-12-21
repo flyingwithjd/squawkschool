@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "ap7-04": [
+    "A station calls “left base Two Seven.” Two nearby airports use 27 and the same CTAF. Which extra words would resolve the biggest ambiguity?",
+    "The airport name", "The aircraft type",
+    "Knowing the leg and runway lets you look for traffic only once you know which airport the pilot is approaching. Use the airport name at both ends of your report.", "AIM 4-1-9"
+  ],
+  "ap7-11": [
+    "An empty airport has two suitable runway ends, 09 and 27. Wind is from 070° magnetic. Which end has the headwind?",
+    "Runway 09", "Runway 27",
+    "Face about 090°. A wind from 070° meets the nose from slightly left. Face the opposite direction and the same wind is mostly a tailwind.", "AC 90-66C 11.5"
+  ],
   "fg49-2": [
     "You’re landing north on 36. The short arm at the approach end runs west from its corner. What turn takes you from base onto final?",
     "A left turn", "A right turn",

@@ -1,5 +1,6 @@
 import { revealInPlace } from "./reveal-in-place.js?v=c7741bf882";
 import { h, s, shuffle } from "../core/util.js?v=c7741bf882";
+import {paintNumber} from "./number-paint.js?v=c7741bf882";
 import { topPlane } from "./shapes.js?v=c7741bf882";
 import { traffic, reports, positions } from "./call-map.js?v=c7741bf882";
 import { lessonVoice } from "./lesson-voice.js?v=c7741bf882";
@@ -36,8 +37,7 @@ function draw(map,t,hidden,options,choose) {
   rect(94,121,172,26,"#344b65",1);
   for(const y of [123,145]) path(`M95 ${y}H265`,muted,.8);
   path("M125 134H235",ink,1.2,{"stroke-dasharray":"9 5"});
-  label(109,134,"9",ink,15,90).setAttribute("dominant-baseline","central");
-  label(251,134,"27",ink,14,-90).setAttribute("dominant-baseline","central");
+  s("g",{},map).innerHTML=paintNumber("9",103,134,90,.21,ink)+paintNumber("27",257,134,-90,.21,ink);
   for(const x of [96,260]) for(let y=126;y<=142;y+=3) rect(x,y,4,1.5,muted);
   for(let x=98;x<=262;x+=16)for(const y of [119,149])
     s("circle",{cx:x,cy:y,r:.95,fill:"#bcd5e6",opacity:.72},map);

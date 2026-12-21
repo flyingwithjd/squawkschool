@@ -2,7 +2,7 @@
 // request. No mic input, speech model, automatic playback or remote synthesis.
 import { h } from "../core/util.js?v=c7741bf882";
 
-export function lessonVoice(getLine, label = "Hear call") {
+export function lessonVoice(getLine, label = "Hear call", station = null) {
   const button = h("button",{class:"btn listen-call",type:"button"},label);
   const status = h("span",{class:"listen-status",role:"status"});
   const el = h("div",{class:"listen-tools"},button,status);
@@ -57,9 +57,12 @@ export function lessonVoice(getLine, label = "Hear call") {
       status.textContent = "Loading…";
       const [, bank] = await Promise.all([context.resume(),import("../../radio/js/voice-pack.js?v=c7741bf882")]);
       if (signal.aborted) return;
+      const controller=station?.();
       let voice;
-      try { voice = JSON.parse(localStorage.getItem("sqs.radio.v1"))?.pilotVoice; } catch {}
-      const clips = bank.voiceParts(line,"pilot",voice);
+      if(!controller){
+        try { voice = JSON.parse(localStorage.getItem("sqs.radio.v1"))?.pilotVoice; } catch {}
+      }
+      const clips=bank.voiceParts(line,controller?.role??"pilot",voice,controller?.speaker);
       if (!clips) return failed();
       const buffer = await bank.composeVoice(context, clips, signal);
       if (signal.aborted) return;

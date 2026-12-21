@@ -134,7 +134,7 @@ export const ACTIVITIES = {
   "ap7/ctaf": ["Read or play the call. Find the runway and leg, then choose the matching aircraft position."],
   "ap7/rwy": ["Predict which runway faces the wind. Turn the wind 180° and check the new headwind component."],
   "ap7/entry": ["Play the 45° entry and pause at the join. Compare it with Direct midfield."],
-  "ap7/twr": ["Compare Tower open with Tower closed. Who would you call before moving?"],
+  "ap7/twr": ["Compare Tower open with Tower closed. Who would you call before moving?", "You are 831FW. Read or play each call, say your readback, then pick where you can go."],
   // RC1 · Radio Communication
   "rc1/tech": ["Compare Busy and Clear. Decide where your first transmission would fit."],
   "rc1/phon": ["Enter a callsign. Try saying it before choosing Hear all, then compare each sound."],

@@ -18,11 +18,11 @@ const LEGS = {
   final: ["Final", "On centerline", "Complete the turn to final at least ¼ mile from the runway. Stay aligned with the extended centerline to the landing. <span class=\"src\">AIM 4-3-3 (via AC 90-66C App A)</span>"],
 };
 const ENTRY = {
-  e45: ["45° entry to downwind", "The standard entry", "Arrive at pattern altitude, well clear, and enter the downwind at a 45° angle abeam the midpoint of the runway. Everyone at the same altitude makes traffic easier to see. <span class=\"src\">AC 90-66C 11.3</span>"],
+  e45: ["45° entry to downwind", "The standard entry", "Arrive at pattern altitude, well clear, and enter the downwind at a 45° angle abeam the midpoint of the runway. A level entry helps you avoid descending onto traffic hidden below you. <span class=\"src\">AC 90-66C 11.3</span>"],
   high: ["Overfly and return", "Descend well clear", "This example crosses at 1,500 ft AGL, 500 ft above the light airplane pattern. Scan for higher traffic. Well clear, descend and return level on the 45°. Yield to aircraft already established. <span class=\"src\">AFH 8</span>"],
   mid: ["Direct midfield crossing", "An alternate entry", "From the upwind side, cross over midfield at pattern altitude and enter the downwind directly. Do not use it when the pattern is congested. <span class=\"src\">AC 90-66C App A</span>"],
   out: ["Departing the pattern", "Straight out or 45°", "Continue straight out, or exit with a 45° turn in the pattern direction, beyond the departure end and after reaching pattern altitude. <span class=\"src\">AC 90-66C 11.8</span>"],
-  si: ["Straight-in", "Discouraged", "The FAA discourages VFR straight-in approaches because they conflict with traffic in the pattern. Announce 8 to 10 miles out if flying one. Coordinate with other traffic and follow the right-of-way rules. <span class=\"src\">AC 90-66C 9.11.1</span>"],
+  si: ["Straight-in", "Discouraged", "The FAA discourages VFR straight-in approaches because your path can converge with traffic turning final. Announce 8 to 10 miles out if flying one. Coordinate with other traffic and follow the right-of-way rules. <span class=\"src\">AC 90-66C 9.11.1</span>"],
 };
 LEGS.roll = ["Touch and go", "On the runway", "In this example the airplane lands, then takes off again. Brief the sequence, the runway remaining and who will handle each control with your instructor."];
 const NAME = { roll:"Runway", dep:"Departure", xw:"Crosswind", dw:"Downwind", base:"Base", final:"Final", cross:"Cross above", descend:"Descend clear", join:"Join level" };
