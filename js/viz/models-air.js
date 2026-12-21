@@ -147,11 +147,11 @@ const balance = (cg,arm,burn)=> (2400*cg-burn*arm)/(2400-burn);
 function envelope(cg,arm,burn) {
   const toX=c=>68+(c-34)*16, toY=w=>87+(2400-w)*.23, end=balance(cg,arm,burn);
   const start=toX(cg),last=toX(end), y=toY(2400-burn);
+  const station=v=>153+(v-40)*1.2, t=station(arm), c=station(end);
   return {art:aircraft(170,36,206,0,false)+
-    line(158,7,158,62,steel,1,"3 3")+dot(158,36,5,bg,dim,1.3)+
-    (arm===30?path("M142 37L88 22H78",gold,1.2):path("M177 40L267 18H281",gold,1.2))+
-    halo(arm===30?142:177,arm===30?37:40,11,gold)+
-    label(arm===30?74:286,24,arm+" in",gold,arm===30?"end":"start")+
+    line(c,7,c,62,steel,1,"3 3")+dot(c,36,4,bg,ink,1.4)+
+    (arm===30?path(`M${t} 39L88 22H78`,gold,1.2):path(`M${t} 39L267 18H281`,gold,1.2))+
+    halo(t,39,11,gold)+label(arm===30?74:286,24,arm+" in",gold,arm===30?"end":"start")+
     line(12,70,348,70,edge)+
     box(68,82,272,91,shadow,edge,0)+grid(68,82,272,91,17,6)+
     box(toX(38),82,16*9,91,"#8fe3bf1b",green,1)+
@@ -168,7 +168,7 @@ export const moment = {
   scene({tank,cg,burn}) {
     const arm=tank?60:30, end=balance(cg,arm,burn);
     return {...envelope(cg,arm,burn),title:`${end.toFixed(2)} in · ${end<38?"too far forward":end>47?"too far aft":"inside limits"}`,
-      why:`Remove ${num(burn*arm)} lb-in of moment. Divide ${num(cg*2400-burn*arm)} lb-in by ${num(2400-burn)} lb. Burning fuel ${tank?"aft of":"ahead of"} the CG shifts it ${tank?"forward":"aft"}.`};
+      why:!burn?"Both points coincide before fuel burn. Increase the amount burned and follow the gold point. Does the balance move toward the fuel station or away from it?":`Remove ${num(burn*arm)} lb-in of moment. Divide ${num(cg*2400-burn*arm)} lb-in by ${num(2400-burn)} lb. Burning fuel ${tank?"aft of":"ahead of"} the CG shifts it ${tank?"forward":"aft"}.`};
   },
   check(n){
     const cg=[39,46,42,44][n%4], arm=n%2?30:60, burn=[180,240,300][n%3];

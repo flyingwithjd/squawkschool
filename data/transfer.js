@@ -2,6 +2,26 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl5-02": [
+    "In a 2,175 lb loaded airplane a 15 lb bag moves from station 37 to 95. How much does the total moment increase?",
+    "870 lb-in", "1,425 lb-in",
+    "Subtract the old arm first. Multiply 58 inches by 15 lb. The final bag moment of 1,425 already includes the original 555 lb-in.", "PHAK 10"
+  ],
+  "fg32-1": [
+    "A 150 lb rear passenger at station 121 adds 18,150 lb-in. If the table says moment ÷ 100, which rounded entry belongs in the sum?",
+    "182", "18.2",
+    "Divide by 100 to get 181.5 and use the table’s rounded 182. The same load would look ten times smaller on a chart labeled moment ÷ 1,000.", "FAA-CT-8080-2H Fig 32"
+  ],
+  "fg34-1": [
+    "The dashed utility envelope stops at 2,000 lb. At 2,050 lb the point fits inside normal limits. Which envelope can you use for this load?",
+    "Normal only", "Both if the CG is near the middle",
+    "You must meet both the weight and the CG limits. Being above the utility ceiling on this particular graph rules out the category at any CG.", "FAA-CT-8080-2H Fig 34"
+  ],
+  "gl5-15": [
+    "In a 2,000 lb airplane you shift a 40 lb bag 50 inches forward. How far and which way does the CG move?",
+    "1 inch forward", "1 inch aft",
+    "Moving 40 lb forward by 50 inches removes 2,000 lb-in of moment. Total weight stays at 2,000 lb, so the CG moves 1 inch toward the nose.", "PHAK 10"
+  ],
   "fl10-01": [
     "On final with an operating engine, you’re getting low, slow and unstable. What decision protects your options before any stall warning?",
     "Start a timely go-around", "Raise the nose and hold the same power",

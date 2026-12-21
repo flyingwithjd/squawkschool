@@ -2,38 +2,39 @@
 export default {
   sections: [
     { id: "terms", label: "Weight & balance terms · PHAK 10", title: "Weight distribution, arm and moment",
-      body: `<p>Slide a 15 lb bag toward the tail. The airplane weighs exactly as much as before. Why does it balance farther aft?</p>
+      body: `<p>Move a 15 lb bag from the 40 in mark to 100 in. The airplane weighs exactly as much as before. Why does it balance farther aft?</p>
 <p>Think of a seesaw. A weight farther out has more leverage. Its <strong>[[moment]]</strong> measures that turning effect. Multiply the weight by its <strong>[[arm]]</strong>, the horizontal distance from the manufacturer’s reference plane, the [[datum]]. Divide total moment by total weight to find the [[center of gravity]] (CG). <span class="src">PHAK 10</span></p>
 <p>In this 172S the datum is at the lower front face of the firewall. A station number gives the arm in inches. Aft arms are positive. A load ahead of the datum contributes a negative moment. For example, 10 lb at −20 in gives −200 lb-in. <span class="src">POH 2, 6</span></p>
-<p><strong>Follow the bag.</strong> At station 37 its moment is 15 × 37 = 555 lb-in. At station 95 it’s 15 × 95 = 1,425 lb-in. That adds 870 lb-in of moment. If the loaded airplane weighs 2,175 lb including the bag, the CG moves <strong>870 ÷ 2,175 = 0.40 in aft</strong>. Only the [[weight distribution]] changed.</p>
-<p><strong>Try it aloud.</strong> Move a 20 lb bag 30 inches forward in a 2,000 lb airplane. What happens to total weight, total moment and CG?</p>
-<details class="worked"><summary>Check your reasoning</summary><p>Weight stays at 2,000 lb. With aft positive, the change in moment is 20 × (−30) = −600 lb-in. Divide by 2,000 lb. The CG moves 0.30 inches forward. Check the new loading against the airplane’s limits.</p></details>`,
+<p><strong>Follow the bag.</strong> At station 40 the moment is 15 × 40 = 600 lb-in. At station 100 it’s 15 × 100 = 1,500 lb-in. That adds 900 lb-in. Divide by the 2,000 lb loaded weight. The CG moves <strong>0.45 in aft</strong>, from about 42.28 to 42.73 in. Only the [[weight distribution]] changed.</p>
+<p>The enlarged scale shows why a long move in the cabin makes such a small change to the whole airplane. Change the bag’s weight. The scale now compares the two positions for that new weight.</p>`,
       viz: { type: "arm", after: "p:nth-of-type(2)" },
       body2: `<h3>What can you carry?</h3>
-<ul><li><strong>Standard empty weight</strong> includes the airframe, engine, fixed equipment, unusable fuel, hydraulic fluid and full oil.</li><li><strong>[[Basic empty weight]]</strong> adds installed optional equipment. Start with your airplane’s current weight and balance record.</li><li><strong>[[Useful load]]</strong> is the applicable maximum weight minus basic empty weight. In this trainer that allowance covers [[payload]] (people, baggage and cargo) plus usable fuel.</li></ul>
+<ul><li><strong>Standard empty weight</strong> in the GAMA system includes the airframe, engine, fixed equipment, unusable fuel, hydraulic fluid and full oil.</li><li><strong>[[Basic empty weight]]</strong> adds installed optional equipment. Start with your airplane’s current weight and balance record.</li><li><strong>[[Useful load]]</strong> is the applicable maximum weight minus basic empty weight. In this trainer that allowance covers [[payload]] (people, baggage and cargo) plus usable fuel.</li></ul>
 <p><strong>Could the floor be overloaded even with a good CG?</strong> A crate weighing 60 lb spread evenly over 2 sq ft puts 30 lb on each square foot. With half the contact area the pressure doubles. Check the compartment limit, any published [[floor load limit]] and how you’ll secure the load.</p>
-<p>Use actual weights when available. Standard figures include 6 lb per US gallon of avgas and 7.5 lb per US gallon of oil. Count the oil only once. <span class="src">PHAK 10</span></p>`,
+<p>Use actual weights when available. Common figures are 6 lb per US gallon of avgas and 7.5 lb per US gallon of oil. Read the record. If full oil is already included, adding it again would count it twice. <span class="src">PHAK 10</span></p>`,
       kdr: { k: "Datum, arm, moment, CG; empty weight terms; useful load.", d: "Find your airplane's actual empty weight and moment in its records.", r: "Using a sample airplane's numbers instead of your own.", codes: ["PA.I.F.K2f"] } },
     { id: "calc", label: "Computing CG · POH 6", title: "Computing CG and plotting the envelope",
-      body: `<p>You’re just inside the limits when someone arrives with another 20 lb bag. Select <strong>Extra bag</strong>. Can you fix the load without cutting fuel? Then try <strong>Utility</strong>. A point inside the dashed line is only part of the check.</p>`,
+      body: `<p>You’ve loaded to the exact ramp limit when a passenger arrives with <strong>another 20 lb bag</strong>. Try Extra bag. Can you solve the problem by moving the bag? Which number has to change?</p>
+<p><strong>Follow one load.</strong> Select Sample and open the worksheet. The example starts at 2,558 lb. Using 8 lb for start, taxi and runup leaves 2,550 lb at takeoff. Change Start + taxi to 4 lb. You’re now 4 lb over the takeoff limit. Plan for the fuel you’ll actually use.</p>`,
       viz: { type: "wb" },
-      body2: `<p><strong>Follow one load.</strong> Select Sample and open the worksheet. Ramp weight is 2,558 lb. Allow 8 lb for start, taxi and runup to get 2,550 lb at takeoff. A [[moment index]] is a scaled moment. Look for the divisor on the chart. Here the heading says moment ÷ 1,000, so multiply the index by 1,000 before dividing by weight. The worksheet shows 112.826. Divide 112,826 lb-in by 2,550 lb to get <strong>44.25 inches</strong> aft of the datum. Select Fuel burn to see the CG move forward as you use fuel behind it. <span class="src">C172S POH 6</span></p>
-<p>Our 172S example uses arms of 37 in in front (adjustable from 34 to 46) and 73 in in back. Baggage A is at 95 in, B at 123 in and fuel at 48 in. Use the actual loading positions when they differ. <span class="src">C172S POH 6</span></p>
-<h3>Read the two envelopes</h3><p>Both forward limits start 35 in aft of the datum at 1,950 lb or less. Follow the sloping boundary up as weight increases.</p>
+      body2: `<p>Reset to Sample. A [[moment index]] is a scaled moment. In this worksheet the index is moment ÷ 1,000. Multiply 112.826 by 1,000 and divide by the takeoff weight of 2,550 lb. That puts the [[CG]] at <strong>44.25 inches</strong> aft of the datum. Use the unrounded numbers to check limits.</p>
+<p>Our practice load uses the 172S station diagram. The front occupants’ combined arm starts at 37 in. Slide it from 34 to 46 in in the worksheet. Rear occupants are at 73 in, baggage A at 95, B at 123 and fuel at 48. Use actual loading positions if they differ. <span class="src">C172S POH 6 · Fig 6-5</span></p>
+<p>Select <strong>Fuel burn</strong>. Fuel sits behind this CG. Using it takes moment off the tail side, so the blue landing diamond moves forward. Check both points and any limiting condition in between.</p>
+<h3>Read the two envelopes<h3>Read the two envelopes</h3><p>Both forward limits start 35 in aft of the datum at 1,950 lb or less. Follow the sloping boundary up as weight increases.</p>
 <ul><li><strong>Normal</strong> reaches 41 in at 2,550 lb. The aft limit stays at 47.3 in. Maximum ramp weight is 2,558 lb. Both takeoff and landing are limited to 2,550 lb. Baggage limits are 120 lb in A, 50 lb in B and 120 lb combined.</li><li><strong>Utility</strong> reaches 37.5 in at 2,200 lb. The aft limit stays at 40.5 in. Maximum ramp weight is 2,208 lb. Both takeoff and landing are limited to 2,200 lb. Leave the rear seat and both baggage areas empty.</li></ul><span class="src">C172S POH 2</span>
-<details class="worked"><summary>Does removing fuel fix an overweight cabin?</summary><p>Try a different aircraft with a published 2,100 lb maximum zero fuel weight. The loaded airplane weighs 2,310 lb with 180 lb of usable fuel. Subtract just the usable fuel to get 2,130 lb. Leaving 30 lb of fuel behind would reduce the total weight and the usable fuel by 30 lb each. The zero fuel weight stays at 2,130 lb. Remove at least 30 lb of payload and recheck all the limits.</p><p>A station may be ahead of the datum. A 15 lb item at −8 inches contributes +15 lb and −120 lb-in. Removing it subtracts weight but adds 120 lb-in to total moment. Preserve signs and convert scaled moments to the same units before adding. <span class="src">PHAK 10</span></p></details>`,
+<p><strong>Check the chart heading.</strong> FAA Figures 32 and 33 use another airplane and divide moments by <strong>100</strong>. A 150 lb rear passenger at 121 in adds 18,150 lb-in. The table rounds 181.5 to 182. Sum the table entries, find the loaded weight row in Figure 33 and compare your total with both limits. <span class="src">FAA-CT-8080-2H</span></p>`,
       kdr: { k: "How to compute weight, moment and CG and read the envelope.", d: "Compute W&B before every flight, including the landing CG.", r: "Mental math and 'it's always fine' with full seats and baggage.", codes: ["PA.I.F.S1"] } },
     { id: "shift", label: "Moving weight · PHAK 10", title: "Move weight, move CG",
-      body: `<p><strong>Moving a load?</strong> Multiply weight moved by distance moved and divide by total airplane weight. The CG moves in the same direction. Moving 100 lb back 120 in in an 8,000 lb airplane shifts its CG 1.5 in aft. <span class="src">PHAK 10</span></p>
-<p><strong>Adding or removing a load?</strong> Add or subtract both its weight and its moment. Divide the new total moment by the <strong>new</strong> total weight. Adding a bag behind the CG pulls the balance point aft. Removing it shifts the CG forward.</p>
+      body: `<p><strong>Moving a load?</strong> Multiply the weight you move by the distance it travels. Divide by the airplane’s loaded weight, which already includes that load. The CG moves in the same direction. Moving 100 lb back 120 in in an 8,000 lb airplane shifts its CG 1.5 in aft. <span class="src">PHAK 10</span></p>
+<p><strong>Adding or removing a load?</strong> Add or subtract both its weight and its moment. Divide the new total moment by the <strong>new</strong> total weight. For example, a 2,000 lb airplane balances at 42 in. Adding 50 lb at station 100 gives (84,000 + 5,000) ÷ 2,050 = 43.41 in. Removing the bag would bring the CG back to 42 in.</p>
 <p>Secure each load and check station limits, total weight and the CG envelope at takeoff and landing. Check intermediate fuel states when the fuel sequence matters. Keep the fuel you need for the flight and reserves.</p>
-<p><strong>Maximum zero fuel weight</strong> is a separate limit on some airplanes. Subtract usable fuel from loaded weight and compare with that limit if published. If you’re 30 lb over, removing 30 lb of fuel leaves you just as far over. Reduce payload. <span class="src">PHAK 10</span></p>`,
+<p><strong>Maximum zero fuel weight</strong> is a separate limit on some airplanes. Subtract usable fuel from loaded weight and compare with that limit if published. Suppose the limit is 2,100 lb. At 2,310 lb with 180 lb usable fuel you’re 30 lb over. Leave 30 lb of fuel behind and 2,280 − 150 still gives 2,130 lb. Reduce payload and recheck. <span class="src">PHAK 10</span></p>`,
       viz: { type: "worked", opts: { example: "gl5/shift" } },
       kdr: { k: "Weight-shift and weight-change formulas.", d: "Correct an out-of-CG loading.", r: "Fixing weight by burning fuel you will need.", codes: ["PA.I.F.S1"] } },
     { id: "effects", label: "Effects of loading · PHAK 10", title: "Effects of weight and CG on performance",
       body: `<p>An overweight airplane needs more runway, climbs less steeply and stalls at a higher speed. Its range, ceiling and maneuverability can all suffer. Even below maximum weight, <strong>where you put the load</strong> matters. <span class="src">PHAK 10</span></p>
-<ul><li><strong>Too far forward.</strong> Heavier elevator forces and a higher stall speed can come with too little elevator authority to raise the nose in the flare.</li>
-<li><strong>Too far aft.</strong> Less pitch stability and too little nose-down authority can make stall recovery impossible.</li>
+<ul><li><strong>Too far forward.</strong> On a conventional trainer the tail must push down harder to balance the nose. The wing has to support that extra force. Stall speed can rise, and you may run out of elevator trying to raise the nose in the flare.</li>
+<li><strong>Too far aft.</strong> The airplane has less tendency to return to its trimmed angle of attack after a disturbance. Control forces can feel light. You may have too little nose-down authority to recover from a stall.</li>
 <li><strong>[[Lateral balance]].</strong> A much fuller tank on one side can make that wing feel heavy. Holding aileron to compensate adds drag. Check the fuel balance and follow the airplane’s tank selection procedures and imbalance limits.</li></ul>
 <p><strong>The bag fits. Can it fly there?</strong> In a sample loading sheet the forward bin allows 90 lb, the rear allows 40 lb, and together they allow 100 lb. A 75 lb suitcase and a 35 lb pack pass each bin limit separately but exceed the combined limit by 10 lb. Check combined limits, floor loading, restraint points and emergency access even with a good CG.</p><p>A pilot burns fuel from a tank ahead of the balance point. The airplane gets lighter while its CG moves <em>aft</em>, away from the emptied station. Recompute the expected landing state before launch. <span class="src">PHAK 10</span></p>`,
       viz: { type: "experiment", opts: { id: "moment" } },
@@ -57,4 +58,47 @@ export default {
       viz: { type: "scenario", opts: { set: "gl5" } },
       kdr: { k: "Weight, balance and performance decisions.", d: "Stay within weight and CG; correct performance for altitude, temperature and surface.", r: "Calculated versus actual performance.", codes: ["PA.I.F.R1", "PA.I.F.R2", "PA.I.F.R3", "PA.IV.C.R1"] } },
   ],
+};
+
+export const reasoning = {
+  "terms": {
+    question: "Why does moving a 15 lb bag 60 inches only move the CG 0.45 inch in the example?",
+    why: "The bag accounts for 15 of the 2,000 pounds. The shift is that same fraction of the distance the bag travels. The bag adds 900 lb-in of moment without adding any weight.",
+    change: "Different load. You move 15 lb from station 37 to 95 in an airplane already weighing 2,175 lb with the bag. How far does the CG move?",
+    answer: "The arm increases by 58 in. The moment change is 15 × 58 = 870 lb-in. Divide by 2,175 lb for a shift of 0.40 in aft.",
+    find: "moment weight distribution leverage moving a bag change arm",
+    source: "PHAK 10",
+  },
+  "calc": {
+    question: "How could the loading meet the ramp limit but fail the takeoff check?",
+    why: "Ramp includes the fuel you plan to use before takeoff. From 2,558 lb you have to use at least 8 lb in this example to reach the 2,550 lb limit. If only 4 lb are used, takeoff weight is 2,554 lb.",
+    change: "Instead of removing the 20 lb extra bag, move it from baggage A to the front. Does that solve the weight problem?",
+    answer: "No. The moment and CG change. The extra weight is still aboard. Reduce the load and check fuel needs, compartment limits, takeoff weight and balance through landing.",
+    find: "taxi burn ramp weight maximum takeoff weight takeoff CG excess baggage",
+    source: "C172S NAV III POH 2, 6",
+  },
+  "wbgraph": {
+    question: "Your partner reads 11.52 for the fuel and 104.81 for the whole airplane. Why are both answers useful?",
+    why: "The first is one load’s contribution. The second includes all loads and the empty airplane. Plot the total index against total weight. The graph shows where the point sits relative to the limits.",
+    change: "What if you must enter a chart for this airplane using the arm in inches instead?",
+    answer: "Restore the moment by multiplying by 1,000. Divide 104,810 lb-in by 2,452 lb. Use 42.74 in on that chart. Keep the same weight on the vertical axis.",
+    find: "loading graph arm moment index envelope scale pounds fuel",
+    source: "C172S NAV III POH 6 · PHAK 10",
+  },
+  "shift": {
+    question: "Why can’t you use the same shortcut for adding a bag and moving it?",
+    why: "Moving a bag already aboard changes the moment alone. Adding a bag changes both the moment and the total weight in the denominator. Divide by the new total weight.",
+    change: "What if a mechanic removes a 15 lb item at a negative arm of −8 in?",
+    answer: "Weight drops 15 lb. Subtracting a negative moment increases total moment by 120 lb-in. On an airplane with the CG behind the datum, this removal shifts the CG aft. Update the records and check loading.",
+    find: "adding removing shifting weight negative arm new total",
+    source: "PHAK 10",
+  },
+  "effects": {
+    question: "Why can using fuel move the airplane outside its CG limits while the weight goes down?",
+    why: "A tank located ahead of the CG contributes a forward balance. As you remove that weight, the CG moves aft. A tank behind the CG has the opposite effect. The envelope can also change with weight.",
+    change: "What happens to the balance point if the tank sits exactly at the starting CG and that is the only change?",
+    answer: "The weight drops while the CG stays at the same arm. The fuel takes away moment and weight in the same proportion. Still check the limits at the new weight.",
+    find: "fuel burn landing CG aft limit elevator authority lateral balance",
+    source: "PHAK 10",
+  },
 };

@@ -156,7 +156,7 @@ export const PROMPTS = {
   "wx4/eff": ["What happens to takeoff distance and climb performance as density altitude rises?", "At high density"],
 
   "gl5/terms": ["Move the same bag farther from the datum. Which of weight, arm and moment change?", "Follow the bag."],
-  "gl5/calc": ["Plot the same loading in both envelopes. Would it be within limits in both categories?", "Read the two"],
+  "gl5/calc": ["Would the Sample load at 2,550 lb and 44.25 inches fit both the normal and utility envelopes?", "Read the two"],
   "gl5/wbgraph": ["Which value do you carry from the loading graph to the envelope, and what do you plot it against?", "The second graph"],
   "gl5/shift": ["What happens to weight and CG when the same load moves from the rear to the front?", "Moving a load?"],
   "gl5/effects": ["How would moving the CG affect handling even if the airplane’s total weight stayed the same?", "Too far forward."],

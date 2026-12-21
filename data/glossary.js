@@ -116,7 +116,7 @@ export const GLOSSARY = {
   // Weight and balance
   "Datum": { def: "An imaginary vertical plane, set by the manufacturer, from which all arms are measured.", src: "PHAK Ch 10; Glossary" },
   "Moment": { def: "A force’s turning effect about a reference. Multiply force by the perpendicular arm. A 15 lb bag 95 inches aft of the loading datum adds 1,425 lb-in. In flight, the elevator changes the pitching moment about the CG.", src: "PHAK Ch 5, 10" },
-  "Center of gravity": { def: "The point where the airplane would balance: total moment divided by total weight, in inches aft of the datum.", src: "PHAK Ch 10; Glossary" },
+  "Center of gravity": { def: "The point where the airplane would balance. For longitudinal loading, divide the total moment in lb-in by total weight in lb. The result is an arm in inches relative to the datum.", src: "PHAK Ch 10" },
   "Pressure altitude": { def: "Height above the standard pressure datum. On the ground, an altimeter set to 29.92 inHg indicates pressure altitude. Restore the correct local setting afterward.", src: "PHAK Ch 8" },
   "Density altitude": { def: "The altitude in the standard atmosphere with the same air density. Pilots commonly estimate it by correcting pressure altitude for nonstandard temperature.", src: "PHAK Glossary" },
   // Engine and systems
@@ -271,7 +271,7 @@ export const GLOSSARY = {
   "WCA": { def: "Wind correction angle: how many degrees you turn the nose into the wind so the airplane tracks the intended course over the ground.", src: "PHAK Ch 16" },
   "ETA": { def: "Estimated time of arrival.", src: "PHAK Ch 16" },
   "ETE": { def: "Estimated time en route: how long the flight, or one leg of it, is expected to take.", src: "PHAK Ch 16" },
-  "CG": { def: "Center of gravity: the point where the airplane would balance. It must stay within the limits in the POH for the airplane to be controllable.", src: "PHAK Ch 10" },
+  "CG": { def: "The airplane’s center of gravity. Divide total moment by total weight to find the balance point. The approved range can change with weight and category.", src: "PHAK Ch 10" },
   "AOA": { def: "Angle of attack: the angle between the wing's chord line and the relative wind. The wing stalls when it exceeds the critical angle of attack, at any airspeed.", src: "PHAK Ch 5; Glossary" },
   "ASI": { def: "Airspeed indicator: compares pitot (ram) pressure with static pressure to show airspeed.", src: "PHAK Ch 8" },
   "VSI": { def: "Vertical speed indicator: shows rate of climb or descent, in feet per minute, from the rate of change in static pressure.", src: "PHAK Ch 8" },

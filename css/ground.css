@@ -1095,6 +1095,9 @@ button.rd-tile,button.rd-seg{cursor:pointer}
 .wb-lab .wbsheet .numrow{gap:12px;flex-wrap:nowrap}
 .wb-lab .numrow label{flex:1;min-width:0;justify-content:flex-end}
 .wb-lab .numrow input{width:100%}
+.wb-assumptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:0 24px;margin-bottom:10px}
+.viz.wb-lab .wb-assumptions .slider{display:grid;grid-template-columns:86px minmax(0,1fr) 50px;gap:8px}
+.wb-assumptions .slider label{font:500 14px/1.2 var(--sans);letter-spacing:0;text-transform:none}
 .viz.wb-lab .explain{max-width:none;padding:0 var(--wp) 17px;font-size:14px}
 @media(max-width:800px){
   .viz.wb-lab{grid-template-columns:minmax(0,1fr)}

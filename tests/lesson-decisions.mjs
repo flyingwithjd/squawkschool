@@ -9,13 +9,14 @@ import {layerAt} from "../js/viz/efloor.js";
 // Every possible arm and weight, including the two training examples.
 // Cross-check displacement by computing the two complete loading states.
 for(let arm=40;arm<=100;arm+=5)for(let weight=5;weight<=45;weight+=5){
-  const {total,moment,delta,shift}=balanceChange(arm,weight);
+  const {total,moment,delta,shift,before,cg:after}=balanceChange(arm,weight);
   const empty=1985;
   const cg=x=>(empty*42.3 + x*weight)/(empty+weight);
   assert.equal(total,empty+weight);
   assert.equal(moment,arm*weight);
   assert.equal(delta,arm*weight-weight*40);
   assert(Math.abs(shift-(cg(arm)-cg(40)))<1e-10);
+  assert.equal(before,cg(40));assert.equal(after,cg(arm));
 }
 console.log("PASS · 117 bag loads compared with moment and CG from scratch");
 for (const night of [false,true]) for (const east of [false,true]) {
@@ -161,13 +162,18 @@ if (process.env.BROWSER) {
       assert(Math.abs((x1-x0) - plane.width/6)<1);
       await bag.getByRole("slider",{name:"Bag"}).press("ArrowRight");
       assert.match(await bag.innerText(),/20 lb × 100 in = 2,000 lb-in/);
-      const errs=await bag.locator("svg").evaluate(s=>{
+      const track=bag.locator(".balance-detail");
+      assert.equal(await track.locator("strong").innerText(),"42.28 → 42.88 in");
+      await bag.getByRole("slider",{name:"Bag"}).press("End");
+      const shift=await track.locator("line").evaluate(e=>e.x2.baseVal.value-e.x1.baseVal.value);
+      assert.ok(Math.abs(shift-122*(45*60/2030))<.001);
+      const errs=await bag.locator("svg").evaluateAll(list=>list.flatMap(s=>{
         const a=s.getBoundingClientRect();
         return [...s.querySelectorAll("text")].filter(t=>{
           const b=t.getBoundingClientRect();
-          return b.left<a.left-1 || b.right>a.right+1 || b.bottom>a.bottom+1;
+          return b.left<a.left-1 || b.right>a.right+1 || b.bottom>a.bottom+1 || b.top<a.top-1;
         }).map(t=>t.textContent);
-      });
+      }));
       assert.deepEqual(errs,[]);
       await page.goto(home+"#/lesson/gl10/eg");
       const layers=page.locator(".efloor"), dial=layers.locator("input");

@@ -4,16 +4,34 @@ import { frame, slider } from "./base.js?v=c7741bf882";
 import { s, h } from "../core/util.js?v=c7741bf882";
 
 const image = new URL("../../assets/skyhawk-side.png",import.meta.url).href;
-const start = 40, rest = 1985;
+const start = 40, rest = 1985, restArm = 42.3;
 const format = v=>v.toLocaleString("en-US");
 export function balanceChange(arm, weight) {
   const moment=arm*weight, delta=(arm-start)*weight, total=rest+weight;
-  return {moment,delta,total,shift:delta/total};
+  return {moment,delta,total,shift:delta/total,
+    before:(rest*restArm+start*weight)/total, cg:(rest*restArm+moment)/total};
 }
 
 export function mount(host) {
   const F=frame(host,{cls:"bag-arm",heading:true,corners:{tl:"Move one bag",tr:"Example load"}});
   const diagram=s("svg",{class:"full",role:"img"},F.stage);
+  // A 0.45 inch shift would move less than a screen pixel at aircraft scale.
+  // Give the actual balance point its own magnified scale with a before marker.
+  const bar=h("div",{class:"viz-key balance-detail","aria-hidden":"true"});
+  F.stage.after(bar);
+  const note=h("span",{},"CG · enlarged"), value=h("strong");
+  const gauge=s("svg",{viewBox:"0 0 280 36",width:"100%"},bar);
+  const barX=v=>18+(v-42)*122;
+  s("path",{d:"M18 8H262",stroke:"#64809d","stroke-width":1.3},gauge);
+  for(let i=0;i<=20;i++){
+    const v=42+i/10, x=barX(v);
+    s("path",{d:`M${x} 4V${i%5===0?16:12}`,stroke:"#89a6c6"},gauge);
+    if(i%5===0)s("text",{x,y:31,"text-anchor":"middle",fill:"#bfd2e5","font-size":12},gauge).textContent=v.toFixed(1);
+  }
+  const distance=s("line",{y1:8,y2:8,stroke:"#ffca6a","stroke-width":2.5},gauge);
+  const old=s("circle",{cy:8,r:4,stroke:"#9fbbd6","stroke-width":1.7,fill:"#0d1824"},gauge);
+  const mark=s("path",{d:"M0 1L7 8L0 15L-7 8Z",fill:"#ffca6a",stroke:"#0a1521","stroke-width":1.5},gauge);
+  bar.prepend(note,value);
   const arm=slider(F.ctrl,{label:"Arm",min:start,max:100,step:5,value:start,fmt:v=>v+" in",oninput:update});
   const weight=slider(F.ctrl,{label:"Bag",min:5,max:45,step:5,value:15,fmt:v=>v+" lb",oninput:update});
   const result=h("h3"), effect=h("p"), shift=h("p",{class:"cg-change"});
@@ -62,7 +80,10 @@ export function mount(host) {
   function update(){
     const a=arm.value, w=weight.value;
     const x=x0+a*step;
-    const {moment,delta,total,shift:travel}=balanceChange(a,w);
+    const {moment,delta,total,shift:travel,before,cg}=balanceChange(a,w);
+    value.textContent=delta?`${before.toFixed(2)} → ${cg.toFixed(2)} in`:cg.toFixed(2)+" in";
+    set(mark,{transform:`translate(${barX(cg)} 0)`});
+    set(old,{cx:barX(before)});set(distance,{x1:barX(before),x2:barX(cg)});
     set(leader,{d:`M${x} 11V${ruler}`});
     set(armLine,{d:`M${x0} ${ruler}H${x}m-6 -4l6 4 -6 4`});
     set(size,{x:x+9,y:ruler+5});
@@ -71,14 +92,14 @@ export function mount(host) {
     set(ref,{visibility:(a-start)*step>29*zoom?"visible":"hidden"});
     size.textContent=a+" in";
     load.textContent=w+" lb";
-    diagram.setAttribute("aria-label",`A ${w} pound bag is ${a} inches behind the firewall datum. The nose is on the left.`);
+    diagram.setAttribute("aria-label",`A ${w} pound bag is ${a} inches behind the firewall datum. The nose is on the left. The center of gravity is ${cg.toFixed(2)} inches aft of the datum.`);
     arm.input.setAttribute("aria-valuetext",a+" inches aft of the datum");
     weight.input.setAttribute("aria-valuetext",w+" pounds");
     result.textContent=`${w} lb × ${a} in = ${format(moment)} lb-in`;
     effect.textContent=delta ? `Moving the same bag ${a-start} inches aft adds ${format(delta)} lb-in of moment. Total weight stays the same.` :
       "Try an arm of 100 inches. What will change if the same bag moves farther back?";
     shift.textContent=delta ? `With ${format(total)} lb total, the center of gravity shifts ${travel.toFixed(2)} in aft (${format(delta)} ÷ ${format(total)}).` :
-      `The airplane and other contents weigh 1,985 lb. With this bag the total is ${format(total)} lb.`;
+      `The rest of the airplane weighs 1,985 lb at 42.30 in. With this bag the total is ${format(total)} lb.`;
   }
   const observer=new ResizeObserver(resize);
   observer.observe(F.stage);

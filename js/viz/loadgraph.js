@@ -55,7 +55,7 @@ export function mount(host) {
   const subtotal=h("p"), sum=h("p"),decision=h("p");
   read.append(subtotal,sum,decision);
   F.ctrl.after(read);
-  F.explain('Practice snapshot. The fuel setting is the amount on board at the instant plotted. For flight, use the airplane’s actual records and check every phase and limit. <span class="src">PHAK 10 · C172S POH 2, 6</span>');
+  F.explain('Practice snapshot. Each line ends at the largest load in this exercise. Fuel is the amount on board at the instant plotted. For flight, use the airplane’s actual records and check every phase and limit. <span class="src">PHAK 10 · C172S POH 2, 6</span>');
   function draw(g,W,H){
     const active=tabs.value, single=W<674, d=totals(load), row=d.rows[active];
     const width=single?W:W/2;
@@ -90,10 +90,15 @@ export function mount(host) {
     if(!single||graph.value==="load"){
       const x0=42,x1=width-23,X=m=>x0+m/30*(x1-x0),Y=w=>y0-w/400*(y0-y1);
       axis(x0,x1,y0,y1,X,Y,[0,5,10,15,20,25,30],[0,100,200,300,400],"1 · LOAD (LB)");
-      for(const [k,name] of stations){
-        const m=Math.min(30,.4*ARM[k]),y=Y(m*1000/ARM[k]);
-        L(g,x0,y0,X(m),y,{stroke:k===active?ACC:"#8199b1",w:k===active?2.3:1.3});
-        label(X(m),y-7,name.toUpperCase(),k==="front"?"end":k==="fuel"?"start":k==="bagA"?"end":"middle",k===active?ACC:GRAY);
+      // End each line at the largest load available for this station.
+      // A continues to 120 lb and tanks hold 318 lb of usable fuel.
+      for(const [k,name,,max] of stations){
+        const weight=k==="fuel"?max*LB_PER_GAL:max;
+        const x=X(weight*ARM[k]/1000),y=Y(weight);
+        const color=k===active?ACC:GRAY;
+        L(g,x0,y0,x,y,{stroke:k===active?ACC:"#8199b1",w:k===active?2.3:1.3});
+        if(k==="bagA"||k==="fuel")label(x+11,y+4,name.toUpperCase(),"start",color);
+        else label(x,y-11,name.toUpperCase(),k==="front"?"middle":"end",color);
       }
       mark(x0,y0,X(row.index),Y(row.w),ACC);
     }

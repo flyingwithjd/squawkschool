@@ -25,7 +25,6 @@ const horizon=()=>solid("M0 105L35 91L60 98L95 84L165 104L208 89L235 99L261 90L3
 const ground=()=>rect(0,119,300,25,"#101a26",0)+line("M0 119H300",dim);
 const grid=()=>`<g opacity=".29">${times(11,i=>line(`M${i*30} 6V144`,"#39516b",.75))}${times(5,i=>line(`M0 ${i*30+14}H300`,"#39516b",.75))}</g>`;
 const card=(x,y,w,h,t,n,c=gold)=>rect(x,y,w,h,bg,6,dim)+label(x+w/2,y+18,t,soft,12)+label(x+w/2,y+h-10,n,c,16);
-const cog=(x,y)=>dot(x,y,8,navy,ink,1.5)+at(x,y,0,1,solid("M0 0V-8A8 8 0 0 1 8 0ZM0 0V8A8 8 0 0 1-8 0Z",ink));
 // A few field boundaries and landmarks keep the two ground-reference views
 // aligned while the pilot changes one condition.
 function farmland(){
@@ -298,13 +297,20 @@ const charts = {
       label(148,144,i?"Height increasing":"Height constant",soft);
   },
   balance(i) {
-    const bag=(x,on)=>rect(x-13,35,26,19,on?"#63442b":navy,3,on?gold:dim)+line(`M${x-5} 35v-5h10v5`,on?gold:dim,2);
-    return label(16,19,"Nose",soft,12,"start")+label(284,19,"Tail",soft,12,"end")+
-      bag(75,!i)+bag(226,i)+arrow(i?92:208,44,i?207:94,44)+
-      line("M23 61H278",ink,2.5)+line("M75 58V72M226 58V72",soft)+
-      label(75,86,"40 in",ink,13)+label(226,86,"100 in",ink,13)+
-      cog(i?105:102,61)+ruler(75,226,96,"60 in between stations")+
-      label(150,134,"2,000 lb total · 50 lb bag",pale);
+    const forward=i===0, add=i===2, a=116, b=167;
+    const bag=(x,on)=>at(x,64,0,1,
+      (on?rect(-11,-8,22,16,"#553b20",2,gold):line("M-11 -8H11V8H-11Z",soft,1.4,"3 2"))+
+      line("M-4 -8v-4h8v4M-6 -8V8M6 -8V8",on?gold:soft,1.15));
+    return label(12,18,add?"Add 50 lb":"Move 50 lb",gold,13,"start")+
+      label(288,18,"Start at 2,000 lb",soft,12,"end")+
+      `<g opacity=".73">${aircraft(149,65,285,0,false)}</g>`+
+      (add?arrow(b,29,b,48):bag(a,forward)+arrow(forward?b-14:a+14,64,forward?a+14:b-14,64))+
+      bag(b,!forward)+
+      line("M82 30V110M116 74V110M167 74V110",soft,1,"3 3")+
+      line("M12 108H277M82 104v9M116 104v9M167 104v9",ink,1.4)+
+      times(20,j=>line(`M${82+(j+1)*8.5} 108v4`,dim))+
+      label(82,130,"0",soft,12.5)+label(116,130,"40",forward?gold:soft,12.5)+
+      label(167,130,"100",forward?soft:gold,12.5)+label(281,130,"Arm (in)",soft,12,"end");
   },
   landing(i) {
     return solid("M26 125H287V133H26Z","#415167")+line("M26 122H287",ink,2)+

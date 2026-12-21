@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 
 const groups = {
   fl7:["fl6/rect","fl4/dec","gl2/ignition","fl4/exec"],
-  gl6:["gl5/wbgraph","gl5/tochart","gl5/shift"],
+  gl6:["gl5/calc","gl5/tochart","gl5/shift"],
   gl12:["gl8/taf","gl10/wx","gl12/how"],
   gl18:["gl14/calc","gl15/apt","gl14/lost"]
 };

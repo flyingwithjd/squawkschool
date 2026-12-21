@@ -47,6 +47,25 @@ for(const [w,fwd,aft,which] of [[1950,35,40.5,"utility"],[2110,36.6,40.5,"utilit
   const over=loading({...v,index:(w*((fwd+aft)/2)-front*37-(fuel*6-8)*48)/1000,front:front+1});
   if(w===2550||w===2200)assert.equal(over[which],false);
 }
+// An eight-pound allowance is not eight pounds burned. Exercise all supported
+// occupant arms and allowance settings and compare the phase totals directly.
+for (let taxiLb=0;taxiLb<=12;taxiLb++){
+  for(let frontArm=34;frontArm<=46;frontArm++){
+    const v={...base,taxiLb,frontArm};
+    const d=loading(v);
+    assert.equal(d.normal,taxiLb>=8);
+    assert.equal(d.ramp.w,2558);
+    assert.equal(d.takeoff.w,2558-taxiLb);
+    assert.equal(d.takeoff.m,113210+340*(frontArm-37)-48*taxiLb);
+    assert.ok(!d.issues.join("").includes("Ramp"));
+    const m=maxBurn(v.fuel,taxiLb);
+    assert.ok(loading({...v,burn:m+1}).error);
+    assert.equal(loading({...v,burn:m}).remaining,(210-taxiLb)%6/6);
+  }
+}
+for(const edit of [{frontArm:33},{frontArm:47},{frontArm:NaN},{taxiLb:-1},{taxiLb:13},{taxiLb:Infinity}])
+  assert.ok(loading({...base,...edit}).error);
+assert.match(loading({...base,bagA:58,taxiLb:11}).issues.join(" "),/^Ramp weight[^.]+\.$/);
 const before={...loads.utility,empty:1500,index:49.525,front:150,bagA:0,fuel:48,burn:0};
 assert.equal(loading(before).utility,true);
 const low=loading({...before,burn:30});
@@ -82,7 +101,13 @@ if (process.env.BROWSER) {
       const press=selector=>touch?panel.locator(selector).tap():panel.locator(selector).click();
       await panel.waitFor();await p.evaluate(()=>document.fonts.ready);
       await press("summary");
+      await panel.getByRole("slider",{name:"Start + taxi"}).fill("4");
+      assert.match(await panel.locator(".wb-result p").innerText(),/Takeoff weight is 4 lb/);
+      assert.match(await panel.locator(".wb-points b").first().innerText(),/2,554 lb/);
+      await panel.getByRole("slider",{name:"Front arm"}).fill("46");
+      assert.match(await panel.locator(".wb-points b").first().innerText(),/45.45 in/);
       await press('[data-v="heavy"]');
+      assert.equal(await panel.getByRole("slider",{name:"Front arm"}).inputValue(),"37");
       assert.match(await panel.locator(".wb-result p").innerText(),/20 lb/);
       await press('[data-v="trip"]');
       assert.match(await panel.locator(".wb-result h3").innerText(),/forward/);

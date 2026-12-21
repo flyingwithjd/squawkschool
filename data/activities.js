@@ -170,8 +170,8 @@ export const ACTIVITIES = {
   // GL5 · Weight & Balance and Performance
   "gl5/terms": ["Move the 15 lb bag aft. Then leave the arm fixed and change the bag’s weight."],
   "gl5/calc": ["Select Extra bag. Check both the takeoff and landing points against the edges of the envelope."],
-  "gl5/wbgraph": ["Select Fuel and trace 40 gallons to the moment scale. Open Total and find the combined point."],
-  "gl5/shift": ["Move the bag forward and aft. Compare its distance from the nose with the change in balance."],
+  "gl5/wbgraph": ["Trace 40 gallons to the moment scale. Find the combined point on the second graph. On a small screen, tap Total to switch graphs."],
+  "gl5/shift": ["Move the bag forward and aft. Compare the change in arm with the shift of the balance point."],
   "gl5/da": ["Set a field elevation and 29.92 inHg. Match the standard temperature, then make the day hotter."],
   "gl5/speeds": ["Switch between After 1 NM and After 1 minute. Which airplane is higher in each comparison?"],
   "gl5/cruise": ["Compare Least power and Least drag. Find the low point of each curve."],

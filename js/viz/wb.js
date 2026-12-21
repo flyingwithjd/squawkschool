@@ -1,7 +1,7 @@
 import { frame, slider, chips } from "./base.js?v=c7741bf882";
 import { s, h } from "../core/util.js?v=c7741bf882";
 
-import { loads, loading, limits, fwd, digits, maxBurn } from "./weight.js?v=c7741bf882";
+import { loads, loading, limits, fwd, digits, maxBurn, ARM, TAXI } from "./weight.js?v=c7741bf882";
 
 const amber="#ffb445", sky="#9ad8ff", pale="#bed1e6", warn="#ff9d83";
 function chart(stage) {
@@ -76,9 +76,13 @@ function chart(stage) {
 function notes(id,v,d) {
   if (d.error) return ["Check the inputs",d.error];
   if (d.issues.length) return ["Outside normal limits",d.issues.join(" ")];
+  if(d.remaining===0)return ["No usable fuel remains","The weight fits. The fuel plan fails. Allow enough fuel for the flight and the required reserve."];
   if (id==="utility")
-    return d.utility ? ["Fits the utility limits","Both points fit the dashed envelope. The rear seats and baggage areas are empty."] :
+    return d.utility ? ["Fits the utility loading limits","Check all the POH conditions before planning a utility maneuver. The example has no rear occupants or baggage."] :
       ["Normal only",d.utilIssue];
+  if(v.taxiLb!==TAXI||v.frontArm!==ARM.front)
+    return ["Check the takeoff point",
+      `${digits(d.ramp.w)} lb at the ramp less ${v.taxiLb} lb leaves ${digits(d.takeoff.w)} lb, ${d.takeoff.w===2550?"right at the limit":digits(2550-d.takeoff.w)+" lb below the limit"}. ${v.frontArm===ARM.front?"The taxi allowance only counts if that fuel is used.":"The seat position changes moment without changing weight."}`];
   if (id==="heavy")
     return ["Back inside the limits",v.fuel<loads.sample.fuel ?
       "You reduced fuel. Check trip needs and reserves separately. Try solving it again with all 35 gallons." :
@@ -93,7 +97,7 @@ function notes(id,v,d) {
     `Ramp weight is ${digits(d.ramp.w)} lb. Subtract 8 lb for start, taxi and runup. Change Fuel burned to compare takeoff and landing.`];
 }
 
-export function mount(host){
+export function mount(host,{draft={}}={}){
   const F=frame(host,{cls:"wb-lab"});
   const choices=h("div",{class:"wb-options"});
   F.root.prepend(choices);
@@ -125,8 +129,9 @@ export function mount(host){
   }
   const empty=input("Empty weight (lb)",1500,2200,1),index=input("Moment ÷ 1,000",45,110,.001);
   const table=h("div",{class:"wbtable"}),fix=h("p",{class:"wb-fix",role:"status"});
+  const detail=h("div",{class:"wb-assumptions"});
   const sheet=h("details",{class:"wbsheet"},h("summary",{class:"label"},"Empty weight and worksheet"),
-    settings,fix,table,h("p",{},"Moment index = pounds × arm in inches ÷ 1,000. The engine start, taxi and runup allowance is 8 lb. This exercise leaves fuel reserves for you to check separately."));
+    settings,detail,fix,table,h("p",{},"Moment index = weight in pounds × arm in inches ÷ 1,000. The exercise starts with an 8 lb allowance for start, taxi and runup. Check trip fuel and reserves separately."));
   feedback.after(sheet);
   F.explain('Practice loading only. For a flight, use the airplane’s current records, actual arms and approved limits. <span class="src">C172S POH 2, 6</span>');
 
@@ -135,16 +140,18 @@ export function mount(host){
     ["front","Front seats",440],["rear","Rear seats",400],["bagA","Bag A",120],["bagB","Bag B",50],
     ["fuel","Ramp fuel",53,"gal"],["burn","Fuel burned",51,"gal"]
   ]) controls[key]=slider(F.ctrl,{label,min:0,max,value:loads.sample[key],fmt:n=>n+" "+unit,oninput:update});
+  controls.frontArm=slider(detail,{label:"Front arm",min:34,max:46,value:ARM.front,fmt:v=>v+" in",oninput:update});
+  controls.taxiLb=slider(detail,{label:"Start + taxi",min:0,max:12,value:TAXI,fmt:v=>v+" lb",oninput:update});
   let current;
-  function reset(id){
-    const v=loads[id];
+  function reset(id,state){
+    const v={frontArm:ARM.front,taxiLb:TAXI,...loads[id],...state};
     empty.value=v.empty;index.value=v.index;
-    controls.burn.input.max=maxBurn(v.fuel);
+    controls.burn.input.max=maxBurn(v.fuel,v.taxiLb);
     for(const [key,control] of Object.entries(controls))control.set(v[key],false);
     update();
   }
   function update(){
-    const cap=maxBurn(controls.fuel.value);
+    const cap=maxBurn(controls.fuel.value,controls.taxiLb.value);
     if (+controls.burn.input.max!==cap){
       const burn=Math.min(cap,controls.burn.value);
       controls.burn.input.max=cap;
@@ -161,14 +168,22 @@ export function mount(host){
     for (const [i,p] of [takeoff,landing].entries())
       fields[i].textContent=error?"—":`${digits(p.w)} lb · ${p.cg.toFixed(2)} in`;
     const [a,b]=notes(select.value,v,current);
-    feedback.dataset.tone=error||!current.normal?"warning":"normal";
+    feedback.dataset.tone=error||!current.normal||!current.remaining?"warning":"normal";
     title.textContent=a;body.textContent=b;
     fix.hidden=!error;fix.textContent=error||"";
     table.innerHTML=error?"":`<table aria-label="Loading calculation"><thead><tr><th scope="col">Load</th><th scope="col">lb</th><th scope="col">Arm (in)</th><th scope="col">Index</th></tr></thead><tbody>${rows.map(p=>
       `<tr class="${[current.ramp,takeoff,landing].includes(p)?"tot":""}"><td>${p.name}</td><td>${digits(p.w)}</td><td>${p.cg.toFixed(2)}</td><td>${(p.m/1000).toFixed(3)}</td></tr>`
     ).join("")}</tbody></table>`;
   }
-  reset("sample");
+  select.set(draft.problem??"sample");
+  sheet.open=!!draft.sheet;
+  reset(select.value,draft.values);
+  F.on(()=>{
+    draft.values={empty:empty.value,index:index.value};
+    for(const [key,c] of Object.entries(controls))draft.values[key]=c.value;
+    draft.problem=select.value;
+    draft.sheet=sheet.open;
+  });
   const watch=new ResizeObserver(()=>plot(current));
   watch.observe(F.stage);
   F.on(()=>watch.disconnect());
