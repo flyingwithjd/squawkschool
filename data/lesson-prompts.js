@@ -191,7 +191,7 @@ export const PROMPTS = {
   "gl8/taf": ["For an arrival at 13Z on the 11th, what are the prevailing conditions? What temporary changes could overlap them?", "Check what could"],
   "gl8/fb": ["What would a 9900 group tell you about the wind at that level?", "Read 9900"],
   "gl8/sources": ["Why might the weather be older than the age shown on the display?", "A radar picture"],
-  "gl8/brief": ["If you already have a briefing and your departure slips, what sort of update would you ask for?", "Abbreviated."],
+  "gl8/brief": ["If you already have a briefing and your departure slips, what sort of update would you ask for?", "Abbreviated briefing."],
   "gl8/adv": ["Which parts of the advisory tell you whether your route and time overlap the hazard?", "Check where"],
   "gl8/pirep": ["Which groups put the pilot’s report at a particular place, time and altitude?", "Locate /OV"],
   "gl8/obs": ["What can infrared imagery show you after dark that visible imagery cannot?", "Infrared"],

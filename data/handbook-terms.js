@@ -123,6 +123,16 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "AIRMET Sierra|G-AIRMET Sierra|IFR conditions and mountain obscuration",
+  "AIRMET Tango|G-AIRMET Tango|MTNWAVE",
+  "AIRMET Zulu|G-AIRMET Zulu|freezing levels",
+  "Radar mosaic|mosaic age|weather latency|radar delay",
+  "Remote communications outlet|RCO|flight service frequency",
+  "Standard briefing|full weather briefing|standard weather briefing",
+  "Abbreviated briefing|update a briefing|abbreviated weather briefing",
+  "Outlook briefing|outlook weather briefing",
+  "Synopsis|weather synopsis",
+  "VFR flight not recommended|VNR|VFR not recommended",
   "Traffic pattern altitude|TPA",
   "ALTS|selected altitude capture",
   "Flight level|FL",
@@ -808,7 +818,6 @@ group("rc1/tech", "PHAK Ch 14, 16, AIM 4-2", [
 ]);
 
 group("gl8/brief", "AIM 7-1, FAA Pilot/Controller Glossary", [
-  ["Remote communications outlet|RCO", "A remotely located radio facility that extends the reach of Flight Service. Check the chart for the facility name and transmit and receive frequencies."],
 ]);
 
 group("gl7/llws", "PHAK Ch 12, AIM 7-1-24, AWH 22", [

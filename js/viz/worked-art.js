@@ -561,12 +561,52 @@ const charts = {
         solid("M179 0H301V39Q277 48 239 38Q190 41 179 27Q173 18 179 0Z","#324963",soft,.9);
     }
   },
+  advisory(i) {
+    // Identical geography and waypoint in every view. Do not invent
+    // an intermediate outline for the proposed crossing time.
+    const east="M88 67L130 30L194 33L224 52L204 98L157 113L106 94Z";
+    const west="M12 78L37 39L101 28L136 51L108 101L61 107L23 99Z";
+    const route="M166 113L162 74L181 34";
+    const station=(x,y)=>dot(x,y,6,bg,gold,1.25)+line(`M${x-3} ${y+3}l6 -6`,ink,1.7);
+    const terrain=times(13,j=>{
+      const y=30+6.4*j;
+      return line(`M0 ${y}Q45 ${y+18} 71 ${y+4}T118 ${y+5}Q132 ${y-4} 145 ${y-5}T185 ${y-2}T207 ${y-1}Q238 ${y+16} 261 ${y+2}T300 ${y-4}`,"#315065",.72);
+    })+times(14,k=>{
+      const x=16+k*20,y=69+Math.sin(k*.87)*11+Math.cos(k*3)*4;
+      return solid(`M${x-12} ${y+6}l12 -15 10 17 -12 -5Z`,"#263b4d","#4b6377",.8)+
+        line(`M${x-5} ${y}l5 -8 5 8 -5 -3Z`,"#6a879f",.7);
+    });
+    return rect(0,21,300,103,"#102133",1)+terrain+
+      line("M0 91Q44 132 71 109T113 92L125 96L134 67L128 55L146 32L144 19","#316685",2.2)+
+      solid(i?east:west,"#e87c4445",risk,1.6)+(i===2?line(west,soft,1.7,"5 3"):"")+
+      line(route,bg,4)+line(route,gold,2,"5 2")+station(166,113)+station(181,34)+
+      dot(162,74,9,bg,gold,1.7)+dot(162,74,3.4,gold)+line("M171 74H211",gold,1.3)+
+      rect(211,63,80,23,bg,5,gold)+label(251,79,"ETA 17Z",gold,13)+
+      (i===2?rect(26,61,40,23,bg,3,soft)+label(46,77,"15Z",soft,13):"")+
+      rect(i?106:40,48,38,21,bg,4,risk)+label(i?125:59,63,i?"18Z":"15Z",risk,13)+
+      rect(0,0,300,23,bg,0)+label(9,16,"TANGO",risk,13,"start")+
+      label(292,16,"5,000–12,000 ft MSL",ink,13,"end")+
+      rect(0,122,300,26,bg,0)+label(8,139,"MOD TURB",risk,13,"start")+
+      label(292,139,"Route · 6,500 ft",gold,13,"end");
+  },
   forecast(i) {
-    const x=i?150:61;
-    return rect(10,13,280,22,bg,4)+label(150,29,"TEMPO 1217/1219 2SM BR BKN008",pale,13)+
-      rect(16,66,268,12,navy,0)+rect(105,66,90,12,"#965339",0)+
-      times(7,n=>line(`M${16+44.5*n} 64v18`,soft,1.4)+label(16+n*44.5,98,(15+n)+"Z",soft,12))+
-      arrow(x,40,x,61,gold)+label(150,128,i?"Return · 18Z":"Departure · 16Z",ink,14);
+    // One field, one time axis. A point observation gets its own mark so
+    // the student can tell it apart from the two-hour forecast interval.
+    const event=i===2, x=[61,150,105][i];
+    const clip=event?"SPECI 121700Z 2SM BR BKN008":"TEMPO 1217/1219 2SM BR BKN008";
+    return rect(7,6,286,22,bg,4,dim)+label(150,21,clip,pale,13)+
+      at(0,34,0,.83,ridges(43,23))+
+      times(10,j=>pine(5+j*7,69,.28+.16*Math.sin(j*5)**2))+
+      hangar(241,69,.89)+hangar(265,69,.67)+
+      line("M0 69H300",dim)+line("M81 69H223",soft,1.7)+times(13,n=>halo(85+n*11,69,3.3))+
+      (i?[[19,.31],[46,.4],[94,.25],[122,.47],[154,.32],[200,.38],[243,.49],[271,.24],[287,.28]].map(([cx,z],k)=>cumulus(cx,47+.9*(k%2),z)).join('')+
+        times(5,j=>line(`M0 ${48+j*4.8}h300`,"#8aacc2"+(j*4+16),5)):"")+
+      (event?line("M105 72V102",cyan,1.6,"3 2"):
+        (i?"":aircraft(x,55,49,7))+line(`M${x} 64V99`,gold,1.85,"3 2"))+
+      rect(16,81,268,10,navy,2,dim)+rect(105,81,89,10,"#5e3827",1,risk)+
+      times(7,n=>line(`M${16+44.5*n} 78v16`,soft,1.2)+label(16+n*44.5,112,(15+n)+"Z",soft,12))+
+      (event?dot(x,86,4.3,cyan,bg,1.3):arrow(x,74,x,96,gold))+
+      label(150,136,["Departure · 16Z","Planned return · 18Z","Observed · 17Z"][i],event?cyan:ink,14);
   },
   shelf(i) {
     const y=[103,64,41][i];

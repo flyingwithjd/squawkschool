@@ -2,6 +2,31 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl8-24": [
+    "You need to compare the freezing level with a layer of forecast moderate icing. Which G-AIRMET group?",
+    "Zulu", "Sierra",
+    "Zulu covers freezing levels and moderate icing. Sierra deals with IFR conditions and mountain obscuration.", "AWH 26 · AIM 7-1"
+  ],
+  "gl8-25": [
+    "Your destination is clear. A Tango flags moderate turbulence associated with mountain waves across your route. Does the clear report settle the choice?",
+    "No. Review the altitude band, winds, terrain and alternate plans.", "Yes. With unlimited visibility there is no mountain wave concern.",
+    "The turbulence can be in clear air above or downwind of a ridge. A surface observation alone cannot tell you what’s happening aloft.", "AWH 16, 19, 26 · NWS SCN 26-17"
+  ],
+  "gl8c-14": [
+    "A 15Z icing area covers the route, but it is gone from the 18Z map. With no more precise timing, can you assume a 1730Z crossing will be clear?",
+    "No, plan for icing to persist between snapshots", "Yes, the closer forecast time controls the whole interval",
+    "When the hazard appears at either end of the interval, account for it throughout unless more precise information specifies a start or end. Check for updates and plan to avoid the risk.", "AWH 26"
+  ],
+  "gl8x-01": [
+    "Airborne with no internet and time to plan a diversion. Where would you look for a Flight Service frequency?",
+    "The current chart or Chart Supplement for your location", "The telephone number on your briefing receipt",
+    "Use the published radio outlet and check for separate transmit and receive frequencies. If in doubt, 122.2 MHz is a common frequency. Range depends on location and altitude.", "AIM 4-2-14"
+  ],
+  "gl8-01": [
+    "Your weather briefing is complete except for an update on a newly announced closure. What would you ask Flight Service for?",
+    "An abbreviated briefing identifying the earlier source, time and the closure", "An outlook briefing because your departure time may shift",
+    "An abbreviated briefing can fill a specific gap. Verify which runway or airport is affected and when before relying on the plan.", "AIM 7-1-5"
+  ],
   "gl8-05": [
     "At 0010Z on day 17 your latest reports show 162353Z and a SPECI at 170004Z. Which observation is fresher?",
     "The SPECI, six minutes old", "The routine report, because 2353 is the larger number",

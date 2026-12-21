@@ -368,7 +368,7 @@ export default {
       why: "The time window spans 2200Z on the 18th to 0100Z on the 19th. A 30% chance of those conditions still applies. Plan to stay clear with a usable alternative and enough fuel.", src: "AIM 7-1 · Aviation Weather Handbook" },
     { id: "gl8t-03", t: "gl8.sources", sec: "sources",
       q: "Just before departure, rain reaches the field much earlier than the forecast suggested. What information should drive a fresh decision?",
-      c: ["Recent observations, the updated forecast and route hazards", "The most recent national image without any valid times", "The original forecast since it covers the planned departure"], a: 0,
+      c: ["Recent observations, the updated forecast and route hazards", "The original outlook and the fact that home is still VFR", "The nearest station with good weather, regardless of the route"], a: 0,
       why: "An observation can warn you that the weather is changing faster than planned. Rebuild the picture along the route and check your alternatives before committing.", src: "AIM 7-1 · 14 CFR 91.103" },
     { id: "gl8t-04", t: "gl8.brief", sec: "brief",
       q: "You plan to fly out for lunch and return before a front arrives. Which task best tests whether your plan survives a delay on the ground?",

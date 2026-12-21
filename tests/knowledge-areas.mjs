@@ -33,13 +33,15 @@ for (const it of [...Object.values(QUESTIONS),...ORDER.flatMap(key=>(LESSONS[key
     if (r.book==="Garmin") {
       assert.equal(r.id,"garmin-nav-iii");
       assert.match(r.url,/^https:\/\/static\.garmincdn\.com\/pumac\/G1000%3ACessnaNavIII_CockpitReferenceGuide_.*\.pdf#page=68$/);
-    } else assert.match(r.url,/^https:\/\/(?:www\.(?:faa|ecfr|fda|cdc|weather)|aviationweather|asrs\.arc\.nasa)\.gov\//,it.src);
+    } else assert.match(r.url,/^https:\/\/(?:www\.(?:faa|ecfr|fda|cdc|weather|ntsb)|aviationweather|asrs\.arc\.nasa)\.gov\//,it.src);
   }
   assert.equal(new Set(refs.map(r=>r.id)).size,refs.length);
 }
 assert.deepEqual(parseSrc("C172S 172SIMAUS-03 §4")[0].secs,[4]);
 assert.deepEqual(parseSrc("AWH 10, 19, 22").map(r=>r.url.split("#")[1]),["page=116","page=233","page=256"]);
 assert.equal(parseSrc("AWH 20")[0].title,"Icing");
+assert.match(parseSrc("NWS SCN 26-85")[0].url,/scn26-85_Convective_SIGMET_Changes\.pdf$/);
+assert.match(parseSrc("NWS SCN 26-103")[0].url,/scn26-103_Termination_of_SIGWX_LLFP\.pdf$/);
 assert.ok(parseSrc("FAA-CT-8080-2H Fig 34")[0].url.endsWith("#page="+FIGS[34].p));
 assert.ok(parseSrc("FAA Figure 15 · AWH 27").some(r=>r.url.endsWith("#page=49")));
 assert.ok(parseSrc("NWSI 10-813 B2.9.3")[0].url.endsWith("#page=25"));

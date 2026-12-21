@@ -111,6 +111,14 @@ export function parseSrc(str) {
     }
   }
   if (/AWC GFA Help/i.test(s)) add("gfa","Weather",1,"GFA","Graphic Forecasts for Aviation layers and height references","https://aviationweather.gov/gfa/help/");
+  if (/Aviation Weather Center|AWC Product Info/i.test(s)) add("awc-info","Weather",5,"AWC","Aviation Weather Center product guide","https://aviationweather.gov/help/data/");
+  for (const [num,title,file] of [
+    ["24-92","Retirement of the text AIRMET in the contiguous U.S.","2023_24/scn24-92tac_airmet_retirement.pdf"],
+    ["26-17","Mountain waves on turbulence G-AIRMETs","2026/scn26-17_Updated_Mountain_Wave_Turbulence_aaa.pdf"],
+    ["26-85","New Convective SIGMET validity period","2026/scn26-85_Convective_SIGMET_Changes.pdf"],
+    ["26-103","Retirement of the low-level SIGWX forecast","2026/scn26-103_Termination_of_SIGWX_LLFP.pdf"]
+  ]) if(s.includes("SCN "+num)) add("scn"+num,"Weather",6+Number(num.split("-")[1]),"NWS SCN "+num,title,"https://www.weather.gov/media/notification/pdf_"+file);
+  if (/NTSB SA-017/i.test(s)) add("sa017","Weather",4,"NTSB SA-017","In-cockpit NEXRAD mosaic imagery","https://www.ntsb.gov/Advocacy/safety-alerts/Documents/SA-017.pdf");
   if (/NWS SPC Convective Outlook/i.test(s)) add("spc","Weather",2,"SPC","Convective outlook categories","https://www.weather.gov/media/cae/SPCProductReferenceSheet.pdf");
   if (/NASA ASRS/i.test(s)) add("asrs","NASA",1,"ASRS","Reporting protections and waiver policy","https://asrs.arc.nasa.gov/overview/immunity.html");
   if (/CDC heat stroke/i.test(s)) add("heat","Health",3,"CDC","Heat-related illnesses and first aid","https://www.cdc.gov/niosh/heat-stress/about/illnesses.html");

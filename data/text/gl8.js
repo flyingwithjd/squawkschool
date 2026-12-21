@@ -2,15 +2,16 @@
 export default {
   sections: [
     { id: "brief", label: "Briefings · PHAK 13", title: "Weather briefings",
-      body: `<p>Your destination is sunny now. What matters for the return at 18Z? Build a weather picture for the whole trip, including the times and places where you could change plans. These reports are for practice only.</p>
+      body: `<p>You plan to leave home at 16Z and fly back into the same field at 18Z. How could sunshine now turn into a one-way trip? Build a weather picture for the whole trip, including the times and places where you could change plans. These reports are for practice only.</p>
 <p>A pilot can self-brief or get help from Flight Service. Gather all available information relevant to the flight, including weather, notices, restrictions, runway data, fuel and alternatives. Check for updates before leaving. <span class="src">14 CFR 91.103 · AC 91-92</span></p>
-<ul><li><strong>Outlook.</strong> Planning at least six hours ahead? Start here and get a full briefing closer to departure.</li>
-<li><strong>Standard.</strong> Starting from scratch for an upcoming flight? Expect adverse conditions first, a VFR recommendation if applicable, then the weather picture, forecasts, winds, notices and more.</li>
-<li><strong>Abbreviated.</strong> Updating earlier information? Tell the specialist what you have, when you got it and what you need.</li></ul>
-<p>If you hear “VFR flight not recommended,” ask which conditions led to it. Take that advice seriously. Recheck legal limits, your instructor’s restrictions and your own margins before deciding. <span class="src">AIM 7-1 · 14 CFR 61.89</span></p>
-<p><strong>Give the briefer a decision to help with.</strong> State VFR or IFR, aircraft type, route, altitude and timing. Ask where the biggest uncertainty lies. The synopsis explains the weather system driving the change. Compare it with the actual observations. If the front is running ahead of the forecast, move your decision point earlier. <span class="src">PHAK 13 · AIM 7-1</span></p>`,
+<ul><li><strong>[[Outlook briefing]].</strong> Planning at least six hours ahead? Start here. Get a standard or abbreviated briefing closer to departure.</li>
+<li><strong>[[Standard briefing]].</strong> Starting from scratch for an upcoming flight? Expect adverse conditions first. That includes an airport closure. Listen for any VFR warning, then the [[synopsis|Synopsis]], current conditions as applicable, forecasts, winds aloft, NOTAMs and other relevant information.</li>
+<li><strong>[[Abbreviated briefing]].</strong> Updating an earlier briefing or filling a specific gap? Give the source and time of the information you have and say what you need.</li></ul>
+<p>If you hear “[[VFR flight not recommended]],” ask which conditions led to it. Take that advice seriously. Recheck legal limits, your instructor’s restrictions and your own margins before deciding. <span class="src">AIM 7-1 · 14 CFR 61.89</span></p>
+<p><strong>Give the briefer a decision to help with.</strong> Give your identification, flight rules, type, departure point, route, destination, altitude, departure time and time en route. Try asking, “The front is moving toward home. If we arrive an hour late, where could the ceiling come down first?”</p>
+<p>The synopsis explains the weather system driving the change. Compare it with the actual observations. If the front is running ahead of the forecast, move your decision point earlier. <span class="src">PHAK 13 · AIM 7-1-5</span></p>`,
       viz: { type: "worked", opts: { example: "gl8/brief" } },
-      kdr: { k: "Standard, abbreviated and outlook briefings and their order.", d: "Choose a briefing and check departure, route, arrival and alternatives.", r: "Skipping a briefing because the sky looks fine.", codes: ["PA.I.C.K1", "PA.I.C.K2"] } },
+      kdr: { k: "Explain when each briefing fits and why adverse conditions come first.", d: "Choose a briefing and check departure, route, arrival and alternatives.", r: "Skipping a briefing because the sky looks fine.", codes: ["PA.I.C.K1", "PA.I.C.K2"] } },
     { id: "metar", label: "METAR · PHAK 13", title: "Reading a METAR",
       body: `<p><strong>Right airport, right time?</strong> A [[METAR]] describes an observation at one station. Find the station first. Then split <code>121653Z</code> into the 12th at 1653 [[UTC]]. If a newer [[SPECI]] reports a change, use it. Weather can change again before you get there.</p>
 <p>Read in groups. After the time and any modifier, expect wind from degrees true in knots, visibility in statute miles, any significant weather, cloud cover, temperature and dew point in °C, altimeter setting and remarks. Try <strong>Find it</strong> to locate three clues in each report. <span class="src">AWH 24</span></p>`,
@@ -41,13 +42,16 @@ export default {
       viz: { type: "metar", opts: { kind: "fb", kinds: ["fb"] } },
       kdr: { k: "FB coding and its exceptions.", d: "Choose a cruise altitude with the best wind.", r: "Mixing true wind from the FB with magnetic headings without correcting.", codes: ["PA.I.C.K2e"] } },
     { id: "adv", label: "Inflight advisories · PHAK 13; AWH 26", title: "Will the hazard reach your route?",
-      body: `<p>Check <strong>where, when and how high</strong> an advisory applies. In the contiguous U.S., the graphical [[G-AIRMET]] replaced the old text [[AIRMET]]. Compare the three-hour snapshots on both sides of your planned crossing.</p>
-<ul><li><strong>Sierra</strong> flags IFR conditions and mountain obscuration. A clear airport can still have a hidden ridge nearby.</li>
-<li><strong>Tango</strong> covers moderate turbulence, strong surface winds and nonconvective low-level wind shear.</li>
-<li><strong>Zulu</strong> shows moderate icing and freezing levels. Use altitude, moisture and temperatures together.</li></ul>
-<p>These hazards deserve particular attention in light airplanes. A lack of shading can still mean conditions exceed your limits. Fresh forecasts appear every six hours with updates as needed.</p>
-<p>Look for hazards to all aircraft, too. A U.S. nonconvective [[SIGMET]] can warn of severe icing, severe or extreme turbulence, volcanic ash, or dust or sand cutting visibility below three miles. Most last up to four hours.</p>
-<p>A [[Convective SIGMET]] covers dangerous thunderstorms, including qualifying lines, areas, embedded or severe storms. Expect at least severe turbulence, severe icing and low-level wind shear. Look for routine issuances at 55 minutes past each hour, valid up to two hours, and special updates. Give storms a wide berth even without an advisory. <span class="src">AIM 7-1 · NWS SCN 24-92 · Aviation Weather Center</span></p>`,
+      body: `<p>Check <strong>where, when and how high</strong>. If a 6,500 ft route is outside an advisory at 15Z but inside at 18Z, how would you plan for a 17Z crossing?</p>
+<p>In the lower 48, the [[G-AIRMET]] replaced the old text [[AIRMET]]. Compare the forecast times on either side of your crossing. <strong>Plan for the hazard between snapshots</strong> if it appears at either end, unless more specific timing is given. Forecasts are three hours apart. New sets come every six hours with updates as needed. <span class="src">AWH 26 · NWS SCN 24-92</span></p>
+<ul><li><strong>[[Sierra|AIRMET Sierra]]</strong> flags IFR conditions or mountain obscuration. Both airports could be clear while a ridge between them disappears in cloud.</li>
+<li><strong>[[Tango|AIRMET Tango]]</strong> covers moderate turbulence, strong sustained surface winds and nonconvective low-level wind shear. A turbulence area can carry a mountain wave label. Check the lee side of the range. <span class="src">NWS SCN 26-17</span></li>
+<li><strong>[[Zulu|AIRMET Zulu]]</strong> shows moderate icing and freezing levels. Check for moisture as well as temperature.</li></ul>
+<h4>What if the hazard is more severe?</h4>
+<p>A domestic nonconvective [[SIGMET]] in the lower 48 can warn of severe icing, severe or extreme turbulence, volcanic ash, or widespread dust or sand cutting surface visibility below three miles. Check the stated times. These can be valid for up to four hours. <span class="src">AIM 7-1 · AWH 26</span></p>
+<p>A [[Convective SIGMET]] covers dangerous thunderstorms, including qualifying lines, areas, embedded or severe storms. Assume severe or greater turbulence, severe icing and low-level wind shear. Give storms a wide berth even if you see no advisory.</p>
+<p><strong>Read the expiration.</strong> A routine 1355Z bulletin with <code>VALID UNTIL 1455Z</code> needs an update for a 1500Z crossing. The U.S. product changed from two hours to <strong>one hour</strong> in December 2026. Routine bulletins arrive at 55 past the hour, with special updates as needed. Storms can last much longer. <span class="src">NWS SCN 26-85 · Aviation Weather Center</span></p>
+<p>Also check for a [[Center Weather Advisory|CWA]]. It can flag a developing hazard or refine an existing warning for up to two hours. A small area can still cover your whole route. <span class="src">AWH 26</span></p>`,
       viz: { type: "worked", opts: { example: "gl8/adv" } },
       kdr: { k: "Advisory types, criteria and validity.", d: "Check every advisory along your route during the briefing.", r: "Treating an AIRMET as 'only moderate' in a trainer.", codes: ["PA.I.C.K2g", "PA.I.C.K2d", "PA.I.C.R1c"] } },
     { id: "pirep", label: "PIREPs and in-cockpit weather · PHAK 13", title: "PIREPs: pilot weather reports",
@@ -65,6 +69,30 @@ export default {
 };
 
 export const reasoning = {
+  "adv": {
+    question: "The nearest forecast time is after you cross. Why look at it now?",
+    why: "Wind and air can change between forecast times. Compare the region, height band and times on both sides of your crossing. Unless timing is specified, allow for the hazard in between.",
+    change: "A turbulence advisory covers 5,000 to 12,000 ft MSL. Would simply descending to 4,500 ft solve the problem over a ridge?",
+    answer: "No. First check terrain and obstacle margins, clouds, winds, downdrafts, pilot reports and escape options. The forecast boundary gives no promise of smooth air just outside it. Delay or reroute if needed.",
+    find: "G-AIRMET snapshots, Sierra Tango Zulu, convective SIGMET validity, center weather advisory, mountain wave",
+    source: "AWH 26 · AIM 7-1 · NWS SCN 26-85",
+  },
+  "sources": {
+    question: "The display just updated. Where was the weather when it was measured?",
+    why: "The scan, the combined picture and cockpit reception happen at different times. The display can receive a brand-new transmission carrying a return from much earlier.",
+    change: "The display age resets to zero when a mosaic is built at 1609Z. The storm was scanned at 1600Z. Has it stopped moving?",
+    answer: "The return is already nine minutes old. Growth and movement since then are unknown. Compare times, seek current reports and divert well clear before options narrow.",
+    find: "mosaic scan delay, 122.2 en route flight service, FIS-B weather latency",
+    source: "AIM 4-2-14 · AIM 7-1-9 · NTSB SA-017",
+  },
+  "brief": {
+    question: "Could you end up stuck away from home on a sunny day?",
+    why: "The weather that lets you depart may be gone by your return. Check both legs at the actual flight times. Choose where to stop and when to change the plan while you still have options.",
+    change: "You checked everything at 1400Z. Lunch runs long, and the home forecast looks worse. What do you ask Flight Service for?",
+    answer: "Request an abbreviated briefing. Give the source and time of the original, your route, revised departure and arrival times and what has changed. Recheck weather, notices, fuel, limits and places to stay.",
+    find: "return flight, VFR not recommended, standard abbreviated outlook briefing, self-brief",
+    source: "AIM 7-1-5 · AC 91-92 · 14 CFR 91.103",
+  },
   "metar": {
     question: "A new report keeps the cloud bases at 1,200 and 4,000 ft. How could your ceiling drop by 2,800 ft?",
     why: "The lower layer went from scattered to broken. At first only the 4,000 ft layer covered enough sky to count. Once the lower one covered at least five eighths, it set the ceiling. Read both the letters and the number.",
