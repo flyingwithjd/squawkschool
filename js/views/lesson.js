@@ -67,6 +67,7 @@ const views = {
   "gl8/taf": ["Read a TAF", "Arrival window"],
   "gl10/overview": ["3D model", "Fly a route"],
   "gl10/chart": ["Read a boundary", "FAA chart hunt"],
+  "gl10/sua": ["Symbols", "Check a crossing"],
   "gl8/obs": ["Satellite", "Radar beam"],
   "gl10/wx": ["VFR minimums", "Below the clouds"],
   "gl14/gps": ["Navigation sources", "Position check"],

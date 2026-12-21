@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl10-24": [
+    "An active MOA and an active restricted area both cross your VFR route at your altitude. Which requires advance permission to fly through the applicable restriction?",
+    "The restricted area", "Both, since they are active",
+    "The MOA itself allows VFR transit. Check activity, contact the controlling agency for advisories and use extreme caution. In the restricted area, verify advance permission or stay clear.", "AIM 3-4 · 14 CFR 73.13"
+  ],
   "gl10-17": [
     "In Class D with 6 SM visibility, a cloud is 1,600 ft alongside you at the same altitude. Does that spacing meet basic VFR?",
     "No. You need 2,000 ft beside it.", "Yes. You have more than 1,000 ft.",

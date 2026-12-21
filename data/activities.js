@@ -215,7 +215,7 @@ export const ACTIVITIES = {
   "gl10/eg": ["Hold 4,900 ft and switch from West to East. Compare the airspace and daytime cloud rules."],
   "gl10/chart": ["At 15 NM out, read the shelf limits. Predict the class at 5 NM, then move the airplane there.", "Tap the feature that answers each question. A miss gives you a clue. Use Show me for the explanation."],
   "gl10/wx": ["Start in Class E. At 10,000 ft MSL, which of the three cloud distances stays the same?", "Keep the field at 1,000 ft MSL. Lower the base from 3,000 to 2,200 ft AGL. Where did your margin go?"],
-  "gl10/sua": ["Compare the symbols for restricted and alert areas. Identify what to verify before each crossing."],
+  "gl10/sua": ["Compare R and A. Which has blue hatching? Find another area with that same color.", "Plan to cross at 1630Z. Check with Center, then try a different altitude or time."],
   "gl10/rules": ["Step the course across 180°. Choose a cruising altitude and compare the heading with the course."],
   // GL11 · Regulations
   "gl11/inop": ["Pick a failed item and a flight. Work through the questions, choosing Unsure when the evidence runs out."],

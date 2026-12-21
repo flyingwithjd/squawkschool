@@ -575,11 +575,6 @@ group("gl10/overview", "PHAK Ch 15, AIM 3-2", [
 
 
 
-group("gl10/sua", "AIM 3-4, 14 CFR § 91.133", [
-  ["Prohibited area", "Airspace designated to protect national interests or security. Flight requires permission from the using agency. Plan to avoid it."],
-  ["Restricted area", "Defined airspace containing potential hazards such as artillery. Check times and status. When restrictions apply, obtain the required permission or stay clear."],
-]);
-
 group("gl10/rules", "PHAK Ch 15, AIM 4-1", [
   ["Transponder code|squawk code", "Four digits from 0 through 7 identify a radar return. Set the assigned code carefully. The code alone grants no airspace clearance."],
   ["Mode C", "An altitude-reporting transponder mode that sends standard pressure altitude. It helps surveillance systems distinguish targets at different levels."],

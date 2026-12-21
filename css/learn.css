@@ -3635,3 +3635,18 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.wx-view.vfr-window .ctrl > .chips[hidden] { display:none; }
 .viz.wx-view.vfr-window .ctrl .chip { padding-inline:5px; text-wrap:balance; }
 .viz.wx-view.vfr-window .ctrl .chips:first-child .chip { font:600 17px var(--mono); }
+
+.viz.sua-chart .ctrl .chips { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:5px; width:100%; }
+.viz.sua-chart .ctrl .chips .chip { grid-column:span 3; padding-inline:0; min-height:44px; font-size:15px; }
+.viz.sua-chart .ctrl .chips .chip:nth-child(n+5) { grid-column:span 4; }
+.viz.sua-chart .stage image { filter:brightness(1.8) drop-shadow(0 0 .35px #cadcf1); }
+@media(min-width:1060px){
+  .viz.sua-chart .ctrl .chips .chip {font-size:16px;}
+}
+.viz.sua-crossing .sua-entry { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; padding:8px 13px; color:var(--ink); font:500 14px/1.4 var(--mono); background:#172638; border-block:1px solid #36526c; }
+.viz.sua-crossing .sua-entry strong { font-weight:500; color:#8fd1ff; flex-basis:100%; }
+.viz.sua-crossing .ctrl .chips { width:100%; }
+.viz.sua-crossing .ctrl .chips .chip { flex:1; padding-inline:2px; }
+.viz.sua-crossing .sua-check { width:100%; white-space:normal; font-size:15px; }
+.viz.sua-crossing .stage { clear:both; }
+.viz.sua-crossing .stage svg { display:block; }

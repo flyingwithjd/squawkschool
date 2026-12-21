@@ -70,12 +70,17 @@ export default {
 <p>Outside sunrise to sunset the pilot must meet the applicable instrument flight requirements and the airplane must be IFR equipped. Alaska uses the sun 6° below the horizon as the cutoff. Student solo limits still apply. If the lower route would box you in, wait or divert. <span class="src">14 CFR 91.157 · 91.205(d) · 61.89</span></p>`,
       kdr: { k: "Basic and special VFR weather minimums.", d: "Compute the minimums for any class and altitude, day or night.", r: "Scud running in Class G; mixing up the 10,000-ft change.", codes: ["PA.I.E.K1", "PA.I.E.K4"] } },
     { id: "sua", label: "Special use airspace · AIM 3-4", title: "Special use airspace",
-      body: `<p>On your map, a line crosses <strong>R-</strong> airspace. Before you decide to fly through, read the special use airspace table on the chart. Check the altitude limits, times, controlling agency and current status. If you cannot verify the route is available, plan around it.</p>
-<p>Two types are <strong>regulatory</strong>. Avoid a <strong>prohibited area (P-)</strong> unless specifically authorized. In a <strong>restricted area (R-)</strong> you must comply with published restrictions unless authorized by the using or controlling agency. A line drawn on a chart can’t tell you whether the area is active now. <span class="src">14 CFR 91.133 · AIM 3-4</span></p>
-<p>Compare those with a military operations area (MOA). VFR flight through an active MOA is permitted, but use extreme caution. Check status with Flight Service and contact the controlling agency for traffic advisories before entry. Choose an area on the chart to explore the decision.</p>
-<p><strong>Which areas ask you to change your route?</strong> A [[warning area|Warning area]] (W-) starts 3 NM off the U.S. coast and extends outward over water where hazardous activity may occur. Check activity before crossing. Pilots are asked to avoid a national security area ([[NSA]]) voluntarily. A NOTAM can make avoidance mandatory. A controlled firing area ([[CFA]]) stays off the chart because observers suspend the activity if a nonparticipating aircraft may be approaching. <span class="src">AIM 3-4-4, 3-4-7, 3-4-8 · 14 CFR 99.7</span></p>`,
-      viz: { type: "suachart" },
-      body2: `<p>An alert area calls for an active scan. Participating and transiting pilots share responsibility for avoiding collisions. For a temporary MOA or restricted area, check current notices and NOTAMs since the area may be absent from your chart. <span class="src">AIM 3-4-1, 3-4-9 · Chart Users' Guide</span></p>`,
+      body: `<p><strong>Read the label.</strong> Two blue hatched boundaries cross your route. One reads R- and the other P-. Does the same decision apply? [[Special use airspace|SUA]] confines certain activities, limits other flights or does both. Color narrows the choices. Read the identifier to decide what to do.</p>
+<p>Two types are <strong>regulatory</strong>. A [[prohibited area]] (P-) protects a security or national interest. Remain outside unless the using agency has authorized you. A [[restricted area]] (R-) can protect you from invisible hazards such as artillery fire. Check the area, altitudes and times. If restrictions apply, get advance permission from the using or controlling agency or stay clear. <span class="src">14 CFR 73.13 · 73.83 · 91.133</span></p>
+<p>Blue hatching offshore with a W- marks a [[warning area]]. It extends from 3 NM off the U.S. coast and can include international waters. Find out what hazardous activity is taking place before deciding to cross. <span class="src">AIM 3-4-4</span></p>
+<h3>What about magenta?</h3>
+<ul><li>A named [[military operations area|MOA]] separates military training from IFR traffic. VFR pilots may enter, but a jet can change altitude and direction very quickly. Check status with Flight Service. Contact the controlling agency for traffic advisories before entering an active MOA. Use extreme caution and consider going around.</li>
+<li>An [[alert area]] (A-) warns of intensive training or unusual flight activity. Everyone shares responsibility for avoiding collisions.</li>
+<li>Look for a security note beside a broken magenta boundary. Pilots are asked to avoid a national security area ([[NSA]]) voluntarily. A temporary prohibition announced by NOTAM makes avoidance mandatory. <span class="src">AIM 3-4-5, 3-4-6, 3-4-8 · 14 CFR 99.7</span></li></ul>`,
+      viz: [{type:"suachart"}, {type:"sua-crossing"}],
+      body2: `<p><strong>Read the margin.</strong> Find the identifier in the chart’s special use airspace table. Compare the published altitude limits and hours with your planned crossing. Identify the controlling agency and frequency when shown. In the exercise, try the same route at 5,500 and 9,500 ft MSL.</p>
+<p><strong>Is it active now?</strong> Read the full schedule. “And by NOTAM” allows additional times. Routine published times may have no activation NOTAM. Check current notices, including Center NOTAMs, and ask the using or controlling agency for status. Plan a way around if you can’t confirm the route is available. <span class="src">AIM 3-4-9 · FAA Aeronautical Chart User’s Guide</span></p>
+<p>Temporary restricted areas and temporary MOAs can intersect your route with no boundary on the sectional. Check Domestic Notices, FAA special use airspace information and the appropriate ATC facility. Controlled firing areas ([[CFA]]) stay off the chart for a different reason. Observers suspend hazardous activity as soon as a nonparticipating aircraft might approach. <span class="src">AIM 3-4-1, 3-4-7</span></p>`,
       kdr: { k: "Special use airspace types and how to check status.", d: "Find the times and controlling agency in the chart margin.", r: "Entering an active restricted area; assuming a MOA is inactive.", codes: ["PA.I.E.K3", "PA.I.D.K1a"] } },
     { id: "other", label: "Other airspace areas · AIM 3-5", title: "What else crosses your route?",
       body: `<p>Your route worked yesterday. What could close it today? Look for <strong>temporary flight restrictions (TFRs)</strong> in the current NOTAMs. Read the effective times, boundaries, altitudes and exceptions in the actual notice. Recheck before departure and monitor updates. A disaster, a major event or a VIP movement can change where you can fly. <span class="src">AIM 3-5-3 · 14 CFR 91.137–91.145</span></p>
@@ -106,6 +111,22 @@ export default {
 };
 
 export const reasoning = {
+  "sua": {
+    question: "Can you decide whether to cross from the color of a hatched boundary?",
+    why: "No. Blue hatching can outline a prohibited, restricted or warning area. Read the label, then check the limits, hours, current status and authority for entry. Hazards such as firing can be invisible from the cockpit.",
+    change: "A second blue boundary is offshore with a W instead of an R. Does W itself require advance permission to enter?",
+    answer: "No. It warns of potentially hazardous activity over water. Check conditions and other restrictions before deciding whether the risk is worth it.",
+    find: "special use airspace, blue hatching, warning area, restricted area, prohibited area, MOA",
+    source: "AIM 3-4 · 14 CFR 91.133",
+  },
+  "sua/2": {
+    question: "Why check a restricted area after its printed daily hours end?",
+    why: "The schedule may allow activation at additional times by NOTAM. Check notices and confirm status with the using or controlling agency. Keep an alternate route until you know your crossing is available.",
+    change: "There is no activation NOTAM at your planned time. The time falls inside the normal published hours. Does the silence mean inactive?",
+    answer: "No. Normal times of use can apply without a new activation notice. Verify status and stay clear if you cannot establish that transit is allowed.",
+    find: "restricted airspace schedule, chart margin, special use airspace table, active by NOTAM, controlling agency",
+    source: "AIM 3-4-9 · 14 CFR 73.13",
+  },
   "wx": {
     question: "How can eight miles of visibility still leave you too close to a cloud?",
     why: "Flight visibility measures what you can see ahead. An airplane can emerge from the cloud above, beneath or beside you. Each direction has its own clearance test, even on a day you can see for miles.",

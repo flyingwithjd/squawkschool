@@ -1,24 +1,58 @@
-// Special use airspace (AIM 3-4): tap a type to see whether you can go in and who to ask.
-import { htmlScene } from "./kit.js?v=c7741bf882";
-import { h } from "../core/util.js?v=c7741bf882";
-const TY = [
-  ["P", "Prohibited", "Stay out unless specifically authorized", "Do not enter on the strength of a radio acknowledgment. This is a regulatory area.", "14 CFR 91.133 · AIM 3-4-2"],
-  ["R", "Restricted", "Check whether restrictions apply", "Check times, altitudes and status. If your route would violate a restriction, obtain authorization from the using or controlling agency or stay clear. Regulatory.", "14 CFR 91.133 · AIM 3-4-3"],
-  ["W", "Warning", "Assess the activity first", "Hazardous activity can extend from 3 NM off the U.S. coast into international waters. Verify the area’s status and consider rerouting. Nonregulatory.", "AIM 3-4-4"],
-  ["MOA", "Military operations area", "Use extreme caution under VFR", "Military training may involve rapid altitude and direction changes. Ask Flight Service about current activity. Contact the controlling agency for traffic advisories before entering an active MOA. Nonregulatory.", "AIM 3-4-5"],
-  ["A", "Alert", "Yes, stay alert", "High volume of pilot training or unusual activity. Everyone is equally responsible for collision avoidance. Nonregulatory.", "AIM 3-4-6"],
-  ["CFA", "Controlled firing area", "Yes", "These areas do not appear on sectional charts. The activity is suspended for approaching aircraft. Nonregulatory.", "AIM 3-4-7"],
-  ["NSA", "National security area", "Avoid voluntarily", "Pilots are asked to voluntarily avoid flying through. Flight can be temporarily prohibited under 14 CFR 99.7, announced by NOTAM. Nonregulatory.", "AIM 3-4-8"],
-];
-export function mount(host) {
-  const { F, body } = htmlScene(host, { corners: {} });
-  body.append(h("div", { class: "hv-tag" }, "Special use airspace · tap a type · AIM 3-4"));
-  const grid = h("div", { class: "hv-cards" }); body.append(grid);
-  const out = h("div", { class: "hv-out", "aria-live": "polite" }); body.append(out);
-  const btns = TY.map((t, i) => { const b = h("button", { class: "hv-cell", type: "button", "aria-pressed": "false" }, t[0] + " · " + t[1]); b.addEventListener("click", () => pick(i)); grid.append(b); return b; });
-  function pick(i) { const t = TY[i]; btns.forEach((b, j) => { b.classList.toggle("sel", i === j); b.setAttribute("aria-pressed", i === j); });
-    out.innerHTML = `<div class="hv-tag">Can a VFR pilot enter?</div><h4 class="acc">${t[2]}</h4><p>${t[3]} <span class="src">${t[4]}</span></p>`; }
-  pick(1);
-  F.explain("Check the chart table for permanent areas other than CFAs. Temporary restricted areas and temporary MOAs aren't charted, so check NOTAMs. <span class=\"src\">AIM 3-4-1</span>");
-  return { destroy() { F.destroy(); } };
+// Fictional plan views. Hatch direction and color follow the FAA
+// Aeronautical Chart User's Guide, VFR terms and symbols, pp. 17–20.
+import {chips} from "./base.js?v=c7741bf882";
+import {weatherWindow} from "./weather-window.js?v=c7741bf882";
+import {mapBackground} from "./map-ink.js?v=c7741bf882";
+import {overhead,shadow} from "./drafting.js?v=c7741bf882";
+import {line,path,label,box,dot,many,grid,group,gold,ink,poly} from "./plot.js?v=c7741bf882";
+
+const blue="#80c5ff",magenta="#ff9ed7";
+const types={
+  P:["Prohibited","P-81","Stay outside the boundary","Check the vertical limits too. To fly within this area you need authorization from the using agency. An acknowledgment from the tower does not grant it.","14 CFR 73.83 · AIM 3-4-2"],
+  R:["Restricted","R-9901","Check whether restrictions apply","Compare your time and altitude with the chart table and current notices. Verify status. If restrictions apply, obtain the required advance permission from the using or controlling agency or go around.","14 CFR 73.13 · AIM 3-4-3"],
+  W:["Warning","W-804","Check the offshore hazard","A W identifies a warning area extending from 3 NM offshore. Dangerous activity can take place over domestic or international waters. Check activity and consider a detour.","AIM 3-4-4"],
+  MOA:["Military operations area","CYPRESS MOA","Allow for fast, maneuvering traffic","Check with Flight Service for current activity. Before flying VFR through an active MOA, contact the controlling agency for advisories. Use extreme caution even though the MOA itself requires no VFR clearance.","AIM 3-4-5"],
+  A:["Alert","A-812","Scan for unusual activity","An A and number warn of concentrated training or unusual operations. Both the pilots training here and those crossing share the same collision avoidance responsibility.","AIM 3-4-6"],
+  NSA:["National security area","AVOID FLIGHT","Plan to avoid the area","Look for the security note alongside the broken magenta boundary. Voluntary avoidance can become mandatory under a temporary prohibition. Check NOTAMs.","AIM 3-4-8 · 14 CFR 99.7"],
+  CFA:["Controlled firing area","","No boundary on the chart","The spotters or radar watch for approaching aircraft. They suspend the hazardous activity immediately if an airplane might be approaching. The CFA itself requires no route change.","AIM 3-4-7"]
+};
+const outline=[[97,34],[200,20],[273,52],[249,164],[161,179],[93,151]];
+function hatched(color){
+  const ticks=outline.map(([x,y],i)=>{
+    const [a,b]=outline[(i+1)%outline.length],d=Math.hypot(a-x,b-y),n=Math.round(d/4);
+    return group(many(n,j=>line((j+.5)*d/n,0,(j+.5)*d/n,7,color,1.2)),x,y,Math.atan2(b-y,a-x)*180/Math.PI);
+  }).join("");
+  return path(poly(outline)+"Z",color,1.7,color+"11")+ticks;
+}
+const coast=path("M56 -3L48 20Q52 48 61 50T65 80L49 101Q56 116 53 131L47 142 63 172 70 210H365V-6Z","#72b6e3",1.4,"#102e47")+
+  path("M62 0L54 19Q58 43 66 46T71 86L57 104Q65 118 62 129L55 143 68 169 75 203","#436a90",1.2)+
+  many(39,i=>{const x=82+i*19%277,y=12+i*33%190;return line(x,y,x+10+i%10,y,"#244764",1);});
+function area(k,text){
+  const color=["P","R","W"].includes(k)?blue:magenta;
+  let boundary="",name="";
+  if(k!=="CFA"){
+    boundary=k==="NSA"?`<path d="${poly(outline)}Z" stroke="${magenta}" stroke-width="3" stroke-dasharray="12 6" fill="${magenta}0d"/>`:hatched(color);
+    const w=text.length*10+18;
+    name=box(182-w/2,59,w,26,shadow,"none",4)+label(182,78,text,color,"middle",17);
+  }
+  const course=line(64,107,335,107,shadow,4)+line(64,107,335,107,gold,1.9,"7 4")+
+     dot(333,107,5,shadow,gold,2)+dot(333,107,1.6,gold)+
+     overhead(38,107,66,90);
+  return grid(0,0,360,204,12,7)+mapBackground()+(k==="W"?coast:"")+
+    boundary+name+course+
+    box(91,122,178,26,shadow,"none",4)+label(180,140,k==="CFA"?"No chart symbol":"Planned track →",k==="CFA"?ink:gold,"middle",16);
+}
+export function mount(host){
+  const {F,draw}=weatherWindow(host,"sua-chart","Practice chart",204,"Plan view");
+  const opt=chips(F.ctrl,["P","R","W","A","MOA","NSA","CFA"],"R",render,{label:"Area type"});
+  for(const b of opt.el.children)b.setAttribute("aria-label",b.dataset.v+" · "+types[b.dataset.v][0]);
+  function render(){
+    const k=opt.value,[type,symbol,decision,info,ref]=types[k];
+    const mark=k==="CFA"?"No chart symbol.":k==="NSA"?"Broken magenta boundary with an avoidance note.":
+      (["P","R","W"].includes(k)?"Blue":"Magenta")+" hatching, labeled "+symbol+".";
+    F.root.querySelector(".tr").textContent=k==="CFA"?"Uncharted":k==="NSA"?"Dashed":["P","R","W"].includes(k)?"Blue":"Magenta";
+    draw(area(k,symbol),`${type}. ${mark} A planned eastbound route crosses here.`,type,decision+". "+info,ref+" · Fictional area");
+  }
+  render();
+  return {destroy(){F.destroy();}};
 }

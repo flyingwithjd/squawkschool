@@ -14,7 +14,7 @@ const CONTROLS_FIRST = new Set(["shelf-flight","convoutlook","gfa","fbcalc","aoa
 // The picture keeps its own dimensions as feedback changes. Specialized
 // activities (cockpit, scenarios, maps, etc.) handle their own layout.
 const PAIRED = new Set(`
-  pilotpath certladder cutaway speeds fueltab structure vg asi gyro airchart chartread sectional wxchart convoutlook airspace shelf-flight
+  pilotpath certladder cutaway speeds fueltab structure vg asi gyro suachart sua-crossing airchart chartread sectional wxchart convoutlook airspace shelf-flight
   plane3d axes forces3d engine4 combustion flaptypes magcheck carbice mixture prop fuel3d
   elecsys standby pitotstatic gear3d heat3d icing3d cabinheat icing ap3d pressurization aoa flightprinciples
   dragcurve wake loadfactor leftturn turn-space clear-turn surveillance sight-picture stability groundeffect lapse densalt
@@ -29,7 +29,7 @@ const PAIRED = new Set(`
 // Long debriefs need a full reading line. Keep the choice of layout stable
 // while the result changes, including when a different answer is shorter.
 const FULL_DEBRIEF = new Set(`
-  structure vg airchart sectional convoutlook shelf-flight
+  structure vg suachart sua-crossing airchart sectional convoutlook shelf-flight
   forces3d engine4 combustion flaptypes magcheck carbice mixture prop fuel3d elecsys
   standby pitotstatic heat3d icing3d cabinheat icing ap3d pressurization aoa loadfactor stability densalt pattern
   holdmarks lahso segcircle readback wind-chart lee air-mile lightgun climb-plan cruise-table perf slip groundref perfchart parcel
