@@ -1170,6 +1170,26 @@ const charts = {
       rect(81,112,138,25,bg,5,dim)+label(150,129,["Flat left main","Flat right main","Flat nose tire"][i],risk,13);
   },
   doorCheck(i) {
+    if(i===2) {
+      // Looking out the right door, forward is left. CLOSE springs upright,
+      // LOCK is flush with the armrest. The far arc marks OPEN, aft of CLOSE.
+      const trim="#30455c", rim="#90a9c3";
+      const grip=(c,f)=>solid("M-7 -10L-8 -37Q-8 -45 0 -45Q8 -45 8 -37L7 -10Z",f,c,1.5)+
+        times(5,j=>line(`M-4 ${-34+j*4}h8`,c,.7));
+      const panel=rect(3,4,294,140,"#182737",9,dim)+
+        solid("M4 57L32 11H277L296 53V137H4Z",navy)+
+        solid("M11 104L28 50Q36 32 56 32H245Q265 32 273 50L289 104Z",trim,dim)+
+        rect(9,98,282,40,bg,8,dim)+rect(9,105,282,30,"#23394f",6)+line("M16 107H284",rim,.8)+
+        rect(87,100,75,24,bg,9,dim)+
+        times(2,j=>dot(26+248*j,120,4,navy,dim)+line(`M${24+248*j} 122l4 -4`,soft));
+      return panel+label(150,23,"172S · Right door",soft,13)+
+        at(149,112,0,1,line("M-65 0A65 65 0 0 1 61 -22",rim,1,"2 3")+
+          line("M-17 -50Q-45 -44 -51 -15",gold,2)+solid("M-53 -10L-55 -22L-46 -19Z",gold)+
+          at(0,0,-90,1,grip(gold,"#473621"))+grip(ink,"#20354b")+
+          dot(0,0,13,navy,rim)+dot(0,0,8,trim,ink)+line("M-3 2L3 -2",ink,1.3))+
+        label(149,43,"CLOSE",ink,14)+label(56,91,"LOCK",gold,14)+label(233,82,"OPEN",soft,14)+
+        arrow(84,120,67,120,gold,1.5)+label(49,124,"FWD",gold,12);
+    }
     return at(0,4,0,300/360,doorNoise(i));
   },
   emergencyRadio(i) {

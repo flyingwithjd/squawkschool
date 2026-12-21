@@ -71,7 +71,7 @@ export function parseSrc(str) {
   const add = (id,book,ord,chapter,title,url,secs) => out.set(id,{id,book,ord,chapter,title,url,secs});
   const s = String(str || "").replace(/^(61|91)\./,"14 CFR $1.").replace(/Aviation Weather Handbook/gi,"AWH").replace(/Risk Management Handbook/gi,"RMH").replace(/Instrument Flying Handbook/gi,"IFH")
     .replace(/\b(PHAK|IFH|AWH|AFH|RMH)\s*\(FAA-H-[^)]+\)/gi,"$1")
-    .replace(/\b172SIMAUS-03\b/g,"POH")
+    .replace(/\b172S(?:IM(?:AUS)?|PH(?:AUS|BUS))(?:-\d\d)?\b/g,"POH")
     .replace(/FAA-H-8083-15B\b/gi,"IFH").replace(/FAA-H-8083-28B\b/gi,"AWH");
   const nums = t => (t.match(/\d+/g) || []).map(Number);
   for (const m of s.matchAll(/\b(PHAK|AFH|AWH|IFH|RMH)\s*(?:(?:ch(?:apter)?s?\.?|Fig\.?)\s*)?(\d+(?:\s*(?:,|&|and|–)\s*\d+)*)/gi)) {

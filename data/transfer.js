@@ -5,7 +5,7 @@ export const transfers = {
   "gl9-38": [
     "The door opens on climbout and you’re still climbing normally. Your passenger starts to unbuckle. What can you do immediately?",
     "Keep everyone secured and continue flying the climb.", "Ask the passenger to reach over and hold the door shut.",
-    "An unsecured passenger can create a second problem. Use the aircraft procedure and plan a normal landing while the airplane handles normally.", "AFH Ch 18"
+    "An unsecured passenger can create a second problem. Fly first. Follow the airplane’s procedure once stable. The FAA’s general advice for a trainer that still handles normally is an orderly return.", "AFH Ch 18"
   ],
   "gl9-39": [
     "Over dark water the weather report sounds fine, but the horizon is gone. Your instruments are reliable. What do you do?",

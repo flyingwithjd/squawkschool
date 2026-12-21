@@ -79,10 +79,11 @@ export default {
       kdr: { k: "Electrical, pitot-static and engine-indication malfunctions.", d: "Keep control, check independent indications and follow the applicable aircraft checklist.", r: "Running the battery flat; trusting one failed instrument.", codes: ["PA.IX.C.K2a", "PA.IX.C.K2c", "PA.IX.C.K2d", "PA.I.G.K2", "PA.IX.C.K4", "PA.IX.C.R3"] } },
     { id: "door", label: "Door opening in flight · AFH 18", title: "Door opening in flight",
       body: `<p>A door pops open just after liftoff. <strong>Look outside and check the flight path first.</strong> Noise and airflow can startle you into reaching for the latch or turning back abruptly.</p>
-<p>In a typical light trainer the door may swing partly closed again. Noise, buffet or a small roll or yaw can follow. If the airplane climbs and handles normally, keep everyone strapped in, continue the climb and fly a normal pattern to land as soon as practicable. Leave the latch until you’re on the ground. Follow the airplane’s procedure. <span class="src">AFH 18</span></p>
+<p>In a typical light trainer the door may settle partly closed. It can still make noise, buffet or produce a small roll or yaw. With normal handling, <strong>stay strapped in and continue the climb.</strong> The FAA’s general advice is to fly a normal pattern, land as soon as practicable and close the door on the ground. <span class="src">AFH 18</span></p>
+<p><strong>What does your airplane allow?</strong> In the example 172S, an improperly closed door opening in flight doesn’t by itself require a landing. The handbook describes securing it in stable, trimmed flight. Check your own handbook. No latch deserves your attention during a low climb. <span class="src">172SIM §7</span></p>
 <p><strong>What if the controls feel wrong?</strong> Treat a loss of control response, damage or a new obstacle as a separate hazard. Watch the horizon and airspeed, keep flying and get help as the workload allows. Tell passengers to stay secured and leave the door alone. <span class="src">AFH 18</span></p>`,
       viz: { type: "worked", opts: { example: "gl9/door" } },
-      kdr: { k: "Inadvertent door or window opening.", d: "Keep flying, fly a normal pattern, close it on the ground.", r: "Distraction and loss of control.", codes: ["PA.IX.C.K5"] } },
+      kdr: { k: "Inadvertent door or window opening.", d: "Fly first. Keep everyone secured and use the aircraft’s door procedure.", r: "Distraction and loss of control.", codes: ["PA.IX.C.K5"] } },
     { id: "imc", label: "Inadvertent IMC · AFH 18 · AIM 6-2", title: "Inadvertent flight into IMC",
       body: `<p>It’s getting dark over water. The airport still reports good visibility, but you can no longer tell which way is up by looking outside. For a VFR pilot, losing reliable visual references is an <strong>emergency</strong>. Treat it as inadvertent instrument conditions even if you never entered a cloud.</p>
 <p><strong>Fly first.</strong> Trust your instruments. Use the attitude indicator to level the wings, cross-check pitch and airspeed, trim and make small corrections. Don’t chase sensations or dive to look for the ground.</p>
@@ -115,9 +116,9 @@ export const reasoning = {
     question: "How can a door that opens only a few inches lead to a loss of control?",
     why: "Wind and vibration can pull your gaze down to the latch. Looking away can hide changes in bank, pitch and speed when there’s very little height to use.",
     change: "The airplane is climbing and responding normally. A passenger wants to unbuckle to reach the door. What would you say?",
-    answer: "“Stay buckled and leave the door alone.” Maintain a safe climb and airspeed. Follow the airplane’s procedure and plan a normal return if handling remains normal.",
-    find: "cabin door opens, unlatched door, distraction after takeoff, passenger restraint",
-    source: "AFH Ch 18",
+    answer: "“Stay buckled and leave the door alone.” Maintain a safe climb and airspeed. Once stable, use the airplane’s procedure. General FAA guidance calls for an orderly return if handling remains normal.",
+    find: "cabin door opens, unlatched door, distraction after takeoff, passenger restraint, 172S cabin latch",
+    source: "AFH Ch 18 · 172SIM §7",
   },
   "imc": {
     question: "Why can a VFR pilot lose control in clear air over dark water?",
