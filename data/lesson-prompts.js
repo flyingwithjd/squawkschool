@@ -296,7 +296,7 @@ export const PROMPTS = {
   "gl14/latlong": ["How does converting a local departure time to UTC change during daylight saving time?", "Check the UTC date.", 1],
   "gl14/wind": ["Starting with true course, where do wind, variation and deviation each enter the calculation?", "The chain", 1],
   "gl14/calc": ["When the headwind increases, what changes in your estimates of time and fuel?", "Use groundspeed"],
-  "gl14/plan": ["If a landmark fails to appear on time, which entries in the log help you check your position?", "Missing a checkpoint"],
+  "gl14/plan": ["If a landmark fails to appear on time, which entries in the log help you check your position?", "Missing a checkpoint", 0],
   "gl14/fp": ["What still has to happen after filing for the flight plan to become active?", "Activate."],
   "gl14/vor": ["Hold your position and turn the course selector through 180°. What changes on the indicator?", "Try the course"],
   "gl14/gps": ["Why can a DME reading be greater than the distance you measure on the chart?", "DME measures"],

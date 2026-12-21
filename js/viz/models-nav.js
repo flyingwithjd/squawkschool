@@ -169,23 +169,42 @@ export const horizon = {
 const gal=g=>g.toFixed(1)+" gal";
 function navLog(t,d,f,r,show=true) {
   const gs=30*60/t,min=d*60/gs;
-  const lines=[["Leg","NM","min","kt"],["Flown",30,t,num(gs)],["To go",d,show?num(min):"?",show?num(gs):"?"]];
-  return {art:box(12,10,336,112,"#122033",edge,6)+
-    [104,178,264].map(x=>line(x,11,x,121,edge)).join("")+
-    lines.map((cells,i)=>line(13,45+i*38,347,45+i*38,edge)+
-      cells.map((v,j)=>label([57,140,220,304][j],35+38*i,v,i===0?dim:i===2?gold:ink)).join("")).join("")+
-    label(16,149,`Usable  ${gal(f)}`,ink,"start")+label(342,149,`${r} gal/h`,blue,"end")+
-    box(14,166,332,17,shadow,steel,4)+box(17,169,(f/24)*326,11,"#315d57",green,1)+
-    many(25,i=>line(17+i*326/24,166,17+i*326/24,i%3?170:176,metal,.85)),
-    desc:`Last 30 NM in ${t} minutes. ${d} NM to go. ${gal(f)} usable now, ${r} gallons per hour.`};
+  const here=26+308*30/(d+30),used=min*r/60,left=Math.max(0,f-used);
+  const span=n=>n*320/24;
+  const color=left>=10?green:red;
+  const map=`<svg x="8" y="6" width="344" height="69" overflow="hidden">`+
+    box(0,0,344,69,"#0f2633",edge,6)+
+    hills(241,7,.52,-11)+hills(193,66,.38,17)+town(50,9,.57,-25)+town(286,63,.61)+
+    river(`M${here-7} -6q-18 17 -5 29t-5 24l-10 25`,5)+
+    road("M-5 20L20 24 86 14 162 22 212 37 300 33 349 10",1.3)+
+    line(18,33,here-8,33,dim,1.8)+line(here-8,33,326,33,gold,1.8,"6 3")+
+    runwayIcon(18,33,10,dim,8)+runwayIcon(326,33,52,ink,9)+plane(here-8,33,90,.81)+
+    label((18+here-8)/2,60,"30 NM",ink,"middle",14)+label((here-8+326)/2,60,d+" NM to go",gold,"middle",14)+
+    `</svg>`;
+  const burning=show&&left<f?box(20+span(left),144,span(f-left),15,"#563d21",gold,1):"";
+  const tank=box(16,140,328,23,shadow,steel,5)+
+    (show?(left?box(20,144,span(left),15,color+"60",color,1):"")+burning:
+      box(20,144,span(f),15,blue+"68",blue,1))+
+    many(25,i=>line(20+span(i),141,20+span(i),i%3?145:149,metal,.8));
+  const key=show?
+    line(20+span(10),135,20+span(10),166,ink,2)+
+    path("M147 132H159L153 139Z",ink,1,ink)+
+    label(18,186,"Target 10 gal",dim,"start",14)+label(342,186,"Burn "+gal(used),gold,"end",14):
+    label(180,186,"24 gal scale · usable fuel",dim,"middle",14);
+  return {art:map+
+    label(15,97,t+" min flown",ink,"start",14)+
+    label(345,97,show?num(gs)+" kt · "+num(min)+" min to go":"Groundspeed ?",gold,"end",14)+
+    label(15,122,"Now "+gal(f),blue,"start",15)+label(345,122,r+" gal/h",ink,"end",15)+tank+key,
+    desc:`Last 30 NM in ${t} minutes. ${d} NM to go. ${gal(f)} usable now, ${r} gallons per hour.`+
+      (show?` At ${num(gs)} kt the leg needs ${num(min)} minutes. Target 10 gal on arrival.`:"")};
 }
 export const fuel = {
-  source:"PHAK 16 · Cruise estimate at constant groundspeed and burn. Compare with all remaining needs and reserves.",
+  source:"PHAK 16 · Fixed groundspeed and fuel flow. In Explore, the pilot wants one hour of fuel left at arrival.",
   controls:[range("t","Time for the last 30 NM",15,30,1,20,v=>v+" min"),range("f","Usable fuel now",12,24,1,17,gal)],
   scene({t,f}) {
     const used=10*(t*3)/60, remaining=f-used;
-    return {...navLog(t,90,f,10),title:remaining<0?"Would run out en route":gal(remaining)+" at destination",
-      why:`90 NM is three times the leg just flown. ${t*3} minutes × 10 gal/h ÷ 60 = ${gal(used)}. ${remaining<10?"You miss the planned 10-gallon arrival reserve. Choose a suitable stop while you still have options.":"Recheck wind, delays and reserve before pressing on."}`};
+    return {...navLog(t,90,f,10),title:remaining<=0?(remaining<0?"Fuel would run out en route":"No fuel margin at arrival"):gal(remaining)+" at destination",
+      why:`90 NM is three times the leg just flown. ${t*3} minutes × 10 gal/h ÷ 60 = ${gal(used)}. ${remaining<10?"You miss your 10-gallon arrival target. Check closer landing options now, before your margin shrinks further.":"Recheck wind, delays and reserve before pressing on."}`};
   },
   check(n) {
     const t=[15,18,20,25][n%4], d=n%2?90:60, r=[8,9,10][n%3], f=[19,20,22][n%3], min=t*d/30, used=min*r/60;

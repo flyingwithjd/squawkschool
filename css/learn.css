@@ -3865,3 +3865,7 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.wx-view.e6b-face .ctrl>.chips:first-child{grid-template-columns:.64fr 1.22fr 1.14fr}
 .viz.wx-view.e6b-face .ctrl .chip{justify-content:center;font-size:clamp(13px,3.7cqi,16px);padding-inline:3px}
 .viz.wx-view.e6b-face .ctrl [hidden]{display:none!important}
+
+.viz.wx-view.chart-log .ctrl>:is(.slider,.chips){width:100%}
+.viz.wx-view.chart-log .ctrl>.chips{display:grid;grid-template-columns:.92fr 1fr 1.07fr;gap:6px}
+.viz.wx-view.chart-log .ctrl .chip{justify-content:center;padding-inline:3px;font-size:clamp(13px,3.7cqi,16px)}

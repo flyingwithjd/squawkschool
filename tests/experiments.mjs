@@ -17,7 +17,8 @@ await diagramTest(async ({p,width,open,press,fit})=>{
     await p.evaluate(()=>document.fonts.ready);
     await fit(root);
     if(output)await root.screenshot({path:output+"/"+id+"-"+width+".png"});
-    const svg = root.locator("svg");
+    // A chart may crop its artwork with nested SVG viewports.
+    const svg = root.locator(".expt-chart > svg[role=img]");
     const initial=await svg.innerHTML();
     let changed=false;
     for(const chooser of await root.locator(".expt-choices").all()) {

@@ -1,0 +1,46 @@
+import assert from "node:assert/strict";
+import {diagramTest} from "./viz-driver.mjs";
+import {route,logEntries} from "../js/viz/navlog.js";
+import {AP,hwyY,riverY,LAKE} from "../js/viz/nav-map.js";
+import {fuel} from "../js/viz/models-nav.js";
+const near=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+" vs "+b);
+assert.deepEqual(route[0],AP.twr);
+assert.deepEqual(route[1],LAKE);
+assert.deepEqual(route[3],AP.cedar);
+near(route[2][1],hwyY(route[2][0]));
+near(route[2][1],riverY(route[2][0]));
+for(let kt=0;kt<=40;kt+=5)for(let from=0;from<360;from+=10){
+  const rows=logEntries(from,kt);
+  for(const [i,r] of rows.entries()){
+    const dx=route[i+1][0]-route[i][0],dy=route[i+1][1]-route[i][1];
+    near(r.dist,Math.hypot(dx,dy)/2);
+    near(Math.atan2(dx,-dy)*180/Math.PI,r.tc,.51);
+    const rad=Math.PI/180;
+    near(110*Math.sin(r.th*rad)-kt*Math.sin(from*rad),r.gs*Math.sin(r.tc*rad),1);
+    near(110*Math.cos(r.th*rad)-kt*Math.cos(from*rad),r.gs*Math.cos(r.tc*rad),1);
+    assert.equal((r.th-6+360)%360,r.mh);
+    assert.equal((r.mh+r.dev+360)%360,r.ch);
+    near(r.gs*r.mins/60,r.dist);
+    near(r.gal,8.5*r.mins/60);
+  }
+}
+for(let t=15;t<=30;t++)for(let f=12;f<=24;f++){
+  const {title,why}=fuel.scene({t,f});
+  const available=f-10*3*t/60;
+  if(available<=0)assert.match(title,/run out|No fuel/);
+  else assert.equal(parseFloat(title),available);
+  assert.equal(why.includes("miss your"),available<10);
+}
+await diagramTest(async({open,fit,press})=>{
+  const f=await open("gl14/plan",".chart-log");
+  for(let i=0;i<3;i++){
+    await press(f.locator(".chips button").nth(i));
+    for(const [from,speed] of [[300,20],[0,0],[350,40],[90,20]]){
+      await f.locator("input").first().fill(String(from));
+      await f.locator("input").last().fill(String(speed));
+      const v=logEntries(from,speed)[i];
+      assert((await f.locator(".caption").innerText()).includes(String(v.ch||360).padStart(3,"0")+"°"));
+      await fit(f);
+    }
+  }
+});

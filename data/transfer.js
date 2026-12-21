@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl14-16": [
+    "You know the last bridge crossing time and use estimated groundspeed to predict the next town. Which method made that prediction?",
+    "Dead reckoning", "Pilotage",
+    "The estimate comes from a known fix, direction, speed and time. Recognizing the town and road network afterward is pilotage.", "PHAK 16"
+  ],
+  "gl14-17": [
+    "The crossing is also missing and the terrain ahead is rising. What changes?",
+    "Protect clearance and ask for help early", "Keep pressing on for a third landmark",
+    "Now the independent cross-check has failed. Fly the airplane and stay clear of terrain and airspace hazards while you reestablish your position.", "PHAK 16"
+  ],
   "gl14p-01": [
     "You turn back along the 135 NM route. Groundspeed rises to 135 kt. What’s the new time en route?",
     "1 hour", "1 hour 30 minutes",

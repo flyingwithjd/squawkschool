@@ -1,58 +1,101 @@
-// A one-page navigation log for a fictional three-leg trip (PHAK 16): pick a leg and a wind; the heading chain
-// (TC ± WCA = TH, ± variation = MH, ± deviation = CH) and the leg's groundspeed, time and fuel update, with trip totals.
-// Static scene: redraws only on input or resize.
-import { slider, chips, row } from "./base.js?v=c7741bf882";
-import { pxScene, T, L, C, P, R, ACC, INK, GRAY, DIM, ACCF, BODY } from "./kit.js?v=c7741bf882";
-const TAS = 110, GPH = 8.5, VAR = 6;                     // variation 6°E: subtract
-const LEGS = [["Riverton", "Bridge", 62, 18], ["Bridge", "Lake", 95, 26], ["Lake", "Cedar Flat", 40, 21]];
-const DEV = (mh) => (mh < 90 ? 2 : mh < 180 ? 0 : mh < 270 ? -2 : 1);   // the airplane's compass card (made up)
-const n360 = (a) => ((Math.round(a) % 360) + 360) % 360 || 360, d3 = (a) => String(n360(a)).padStart(3, "0") + "°", D = Math.PI / 180;
-const sgn = (v) => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(Math.round(v)) + "°";
-function solve(tc, wd, ws) { const a = (wd - tc) * D, wca = Math.asin(Math.max(-1, Math.min(1, (ws * Math.sin(a)) / TAS))) / D; const gs = TAS * Math.cos(wca * D) - ws * Math.cos(a);
-  const th = tc + wca, mh = th - VAR, dev = DEV(n360(mh) % 360), ch = mh + dev; return { wca, gs, th, mh, dev, ch }; }
-export function mount(host) {
-  let leg = 0, wd = 300, ws = 20;
-  const S = pxScene(host, { cls: "nlog", corners: { tl: "Navigation log · fictional trip", tr: "PHAK 16" } }, draw);
-  chips(row(S.F.ctrl), [["0", "Leg 1"], ["1", "Leg 2"], ["2", "Leg 3"]], "0", (v) => { leg = +v; S.redraw(); }, { label: "Leg" });
-  slider(row(S.F.ctrl), { label: "Wind from", min: 0, max: 350, step: 10, value: wd, fmt: (v) => d3(v || 360), oninput: (v) => { wd = v; S.redraw(); } });
-  slider(row(S.F.ctrl), { label: "Wind speed", min: 0, max: 40, step: 5, value: ws, fmt: (v) => `${v} kt`, oninput: (v) => { ws = v; S.redraw(); } });
-  function draw(g, W, H, top) {
-    const ph = W < 520, x0 = ph ? 10 : 18, x1 = W - (ph ? 10 : 18);
-    const res = LEGS.map(([, , tc, dist]) => { const r = solve(tc, wd, ws); return { ...r, tc, dist, ete: (dist / r.gs) * 60, fuel: (dist / r.gs) * GPH }; });
-    const cur = res[leg];
-    // the route: three legs from left to right, scaled into a strip
-    const mh = ph ? 74 : 96; let px = 0, py = 0; const pts = [[0, 0]];
-    LEGS.forEach(([, , tc, dist]) => { px += Math.sin(tc * D) * dist; py -= Math.cos(tc * D) * dist; pts.push([px, py]); });
-    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), mw = x1 - x0 - (ph ? 100 : 220), sc = Math.min(mw / (Math.max(...xs) - Math.min(...xs)), (mh - 16) / (Math.max(...ys) - Math.min(...ys)));
-    const mx = (p) => [x0 + (ph ? 36 : 84) + (p[0] - Math.min(...xs)) * sc, top + 8 + (p[1] - Math.min(...ys)) * sc];
-    for (let i = 0; i < 3; i++) { const [a, b] = [mx(pts[i]), mx(pts[i + 1])], on = i === leg; L(g, a[0], a[1], b[0], b[1], { stroke: on ? ACC : DIM, w: on ? 3 : 1.5 }); }
-    pts.forEach((p, i) => { const [a, b] = mx(p); C(g, a, b, i === 0 || i === 3 ? 5 : 3.5, { stroke: INK, sw: 1.5, fill: "#000" }); });
-    { const [a, b] = mx(pts[0]), [c, d] = mx(pts[3]); T(g, a - 9, b + 4, ph ? "RVT" : "RIVERTON", { size: 11, fill: GRAY, anchor: "end" }); T(g, c, d - 10, ph ? "CDF" : "CEDAR FLAT", { size: 11, fill: GRAY, anchor: "middle" }); }
-    // wind arrow (blowing toward the route) at the right of the strip
-    { const cx = x1 - (ph ? 26 : 40), cy = top + mh / 2, len = ws ? 12 + ws * (ph ? 0.5 : 0.7) : 0, a = (wd + 180) * D;
-      C(g, cx, cy, ph ? 22 : 30, { stroke: "rgba(242,241,236,.14)", sw: 1 });
-      if (ws) L(g, cx - (Math.sin(a) * len) / 2, cy + (Math.cos(a) * len) / 2, cx + (Math.sin(a) * len) / 2, cy - (Math.cos(a) * len) / 2, { stroke: INK, w: 2, arrow: "kahw" });
-      T(g, cx, cy + (ph ? 36 : 46), ws ? `${d3(wd || 360)} @ ${ws}` : "CALM", { size: 11, fill: GRAY, anchor: "middle" }); T(g, cx, cy - (ph ? 26 : 34), "N", { size: 11, fill: DIM, anchor: "middle" }); }
-    // the heading chain for this leg
-    const boxes = [["TC", d3(cur.tc), "chart"], ["WCA", sgn(cur.wca), cur.wca >= 0 ? "wind right: add" : "wind left: subtract"], ["TH", d3(cur.th), ""], ["VAR", "−" + VAR + "°", "6°E: subtract"], ["MH", d3(cur.mh), ""], ["DEV", sgn(cur.dev), "compass card"], ["CH", d3(cur.ch), "fly this"]];
-    const perRow = ph ? 4 : 7, bw = (x1 - x0 - (perRow - 1) * 6) / perRow, bh = ph ? 44 : 58; let y = top + mh + (ph ? 26 : 34);
-    T(g, x0, y - 10, `LEG ${leg + 1}: ${LEGS[leg][0].toUpperCase()} → ${LEGS[leg][1].toUpperCase()}`, { size: 11, fill: GRAY });
-    boxes.forEach(([k, v, note], i) => { const r = Math.floor(i / perRow), c = i % perRow, bx = x0 + c * (bw + 6), by = y + r * (bh + 8), hi = k === "CH" || k === "WCA";
-      R(g, bx, by, bw, bh, { stroke: hi ? ACC : "rgba(242,241,236,.35)", sw: 1.4, fill: hi ? ACCF : BODY, rx: 5 });
-      T(g, bx + 8, by + 15, k, { size: 11, fill: GRAY }); T(g, bx + 8, by + (ph ? 34 : 35), v, { size: ph ? 14 : 16, fill: hi ? ACC : INK, weight: 700 });
-      if (!ph && note && bw > note.length * 6.9 + 14) T(g, bx + 8, by + bh - 6, note, { size: 11, fill: DIM }); });
-    y += (ph ? 2 : 1) * (bh + 8) + (ph ? 8 : 12);
-    if (!ph && bw < 140) { T(g, x0, y + 2, `WCA ${cur.wca >= 0 ? "right wind, add" : "left wind, subtract"} · VAR 6°E, subtract · DEV from compass card`, { size: 11, fill: DIM }); y += 22; }
-    // numbers for this leg and the trip
-    const tot = res.reduce((s, r) => ({ d: s.d + r.dist, t: s.t + r.ete, f: s.f + r.fuel }), { d: 0, t: 0, f: 0 }), resv = GPH / 2;
-    if (ph) { const [, , , dist] = LEGS[leg];
-      T(g, x0, y + 8, `${dist} NM · GS ${Math.round(cur.gs)} kt · ${Math.round(cur.ete)} min · ${cur.fuel.toFixed(1)} gal`, { size: 12, fill: INK, weight: 600, mono: false });
-      T(g, x0, y + 28, `TRIP ${tot.d} NM · ${Math.round(tot.t)} min · ${(Math.round(tot.f * 10) / 10 + resv).toFixed(1)} gal with reserve`, { size: 12, fill: GRAY, mono: false }); }
-    else { const cols = [["DIST", `${LEGS[leg][3]} NM`], ["GS", `${Math.round(cur.gs)} kt`], ["ETE", `${Math.round(cur.ete)} min`], ["FUEL", `${cur.fuel.toFixed(1)} gal`]];
-      cols.forEach(([k, v], i) => { const cx = x0 + i * 110; T(g, cx, y + 6, k, { size: 11, fill: GRAY }); T(g, cx, y + 26, v, { size: 16, fill: INK, weight: 700 }); });
-      T(g, x0, y + 52, `TRIP ${tot.d} NM · ${Math.round(tot.t)} min · ${(Math.round(tot.f * 10) / 10).toFixed(1)} gal + ${resv.toFixed(1)} gal day reserve = ${(Math.round(tot.f * 10) / 10 + resv).toFixed(1)} gal`, { size: 12, fill: GRAY, weight: 600 }); }
-    S.F.caption(`Leg ${leg + 1} · wind ${ws ? d3(wd || 360) + " at " + ws + " kt" : "calm"}`, `Fly ${d3(cur.ch)} · ${Math.round(cur.ete)} min`);
-    S.F.explain(`True airspeed ${TAS} kt, fuel burn ${GPH} gal/h, variation ${VAR}°E. Each row of a nav log runs the same chain: true course from the chart, wind correction to true heading, variation to magnetic heading, the compass card's deviation to compass heading. Then distance ÷ groundspeed gives the time, and time × fuel burn the fuel. The trip total adds the 30-minute day reserve. <span class="src">PHAK 16 · 14 CFR 91.151</span>`);
+// Plan the same fictional Riverton and Cedar Flat area the student just
+// learned to read. One map unit is half a nautical mile (nav-map.js).
+import {frame,chips,slider} from "./base.js?v=c7741bf882";
+import {s} from "../core/util.js?v=c7741bf882";
+import {land,AP,LAKE,hwyY,riverY,airport,strokeLabel,BLUE,MAG,obstruction,TALL,OBS} from "./nav-map.js?v=c7741bf882";
+import {line,dot,path,group,label,box,arrow,ink,dim,blue,gold} from "./plot.js?v=c7741bf882";
+import {edge,shadow,bracket,overhead,bearing as xy} from "./drafting.js?v=c7741bf882";
+import {windTriangle,bearing,circle} from "./wind-math.js?v=c7741bf882";
+const TAS=110,FLOW=8.5,VAR=6;
+// Intersection of the highway and the winding river.
+const bridge=(()=>{
+  let lo=65,hi=80;
+  for(let i=0;i<26;i++){
+    const x=(lo+hi)/2;
+    if(riverY(x)>hwyY(x))hi=x;else lo=x;
   }
-  return { destroy() { S.F.destroy(); } };
+  return [lo,hwyY(lo)];
+})();
+export const route=[AP.twr,LAKE,bridge,AP.cedar];
+const names=["Riverton","Lake","Bridge","Cedar Flat"];
+const at=([x,y])=>[x*3.888-16,y*3.888-32];
+const offset=n=>n?(n>0?"+":"−")+Math.abs(n)+"°":"0°";
+const card=h=>h<90?2:h<180?0:h<270?-2:1;
+
+export function logEntries(from,kt){
+  return route.slice(1).map(([x,y],i)=>{
+    const dx=x-route[i][0],dy=y-route[i][1];
+    const dist=Math.hypot(dx,dy)/2;
+    const tc=circle(Math.round(Math.atan2(dx,-dy)*180/Math.PI));
+    const {gs,heading}=windTriangle(tc,from,kt,TAS);
+    const th=circle(Math.round(heading)),mh=circle(th-VAR),dev=card(mh);
+    const mins=dist*60/gs;
+    return {tc,dist,gs,mins,gal:mins*FLOW/60,th,wca:circle(th-tc+180)-180,mh,dev,ch:circle(mh+dev)};
+  });
+}
+function landscape(){
+  return group(land(),-16,-32,0,1.08)+
+    group(airport("twr"),...at(AP.twr))+group(airport("cedar"),...at(AP.cedar))+
+    group(obstruction(false),...at(OBS))+group(obstruction(true),...at(TALL))+
+    group(path("M-8 -3H8M-8 3H8",ink,1.2),...at(bridge),-12)+
+    route.slice(1,3).map(p=>dot(...at(p),3.5,shadow,ink,1.5)).join("")+
+    strokeLabel(103,172,names[0],BLUE,14)+strokeLabel(286,18,names[1],ink,14)+
+    strokeLabel(214,149,names[2],ink,14)+strokeLabel(240,219,names[3],MAG,14)+
+    line(14,212,91.76,212,ink,1.6)+[14,52.88,91.76].map(x=>line(x,207,x,217,ink,1.5)).join("")+
+    strokeLabel(101,217,"10 NM",ink,14,"start")+
+    box(9,9,81,89,shadow,edge,8)+label(49,26,"N",dim,"middle",13)+dot(49,51,20,"none",edge)+
+    line(46,31,52,31,ink,2);
+}
+function legView(rows,leg,from,speed){
+  const [a,b]=route.slice(leg,leg+2).map(at);
+  const [x,y]=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  const cur=rows[leg];
+  const legs=route.slice(1).map((p,i)=>{
+    const [u,v]=at(route[i]),[j,k]=at(p),c=i===leg?gold:ink;
+    const end=xy(j,k,rows[i].tc+180,i===2?14:6);
+    const start=xy(u,v,rows[i].tc,i===0?15:6);
+    return line(...start,...end,shadow,4)+line(...start,...end,c,i===leg?2.3:1.7,i===leg?"":"5 3");
+  }).join("");
+  const map=legs+dot(x,y,17,shadow+"c8")+
+    '<g style="filter:brightness(1.5)">'+overhead(x,y,58,cur.th)+'</g>'+bracket(b[0]-16,b[1]-16,32,32,5,gold)+
+    (speed?group(arrow(0,-16,0,16,blue,2,6),49,51,from):dot(49,51,3,blue))+
+    label(49,89,speed?"FROM "+bearing(from):"CALM",blue,"middle",13);
+  const line1=label(15,254,names[leg]+" → "+names[leg+1],ink,"start",16)+
+    label(345,254,cur.dist.toFixed(1)+" NM",dim,"end",16);
+  const chain=[["TC",bearing(cur.tc)],["Wind",offset(cur.wca)],["TH",bearing(cur.th)],["Var","−6°"],["MH",bearing(cur.mh)],["Card",offset(cur.dev)],["CH",bearing(cur.ch)]];
+  const strip=chain.map(([t,n],i)=>{
+    const x=30+i*50;
+    return (i?line(x-25,268,x-25,312,edge):"")+label(x,282,t,dim,"middle",13)+
+      label(x,306,n,i===6?gold:i%2?blue:ink,"middle",15);
+  }).join("");
+  return map+line1+box(5,264,350,54,shadow,edge,6)+strip+
+    label(15,341,Math.round(cur.gs)+" kt GS",blue,"start",15)+label(180,341,cur.mins.toFixed(1)+" min",ink)+
+    label(345,341,cur.gal.toFixed(2)+" gal",ink,"end",15);
+}
+export function mount(host){
+  const F=frame(host,{cls:"wx-view chart-log capin",heading:true,corners:{tl:"Fictional route",tr:"North up"}});
+  F.stage.style.aspectRatio="360 / 355";
+  const svg=s("svg",{class:"full",viewBox:"0 0 360 355",role:"img"},F.stage);
+  svg.innerHTML=`<svg width="360" height="231" overflow="hidden">${landscape()}</svg>`;
+  const layer=s("g",{},svg);
+  let leg=0;
+  chips(F.ctrl,[["0","1 · Lake"],["1","2 · Bridge"],["2","3 · Airport"]],"0",v=>{leg=Number(v);draw();},{label:"Next checkpoint"});
+  const from=slider(F.ctrl,{label:"Wind from",min:0,max:350,step:10,value:300,fmt:bearing,oninput:draw});
+  const speed=slider(F.ctrl,{label:"Wind speed",min:0,max:40,step:5,value:20,fmt:v=>v+" kt",oninput:draw});
+  function draw(){
+    const rows=logEntries(from.value,speed.value),v=rows[leg];
+    const sum=key=>rows.reduce((t,r)=>t+r[key],0);
+    const goal=names[leg+1],time=v.mins.toFixed(1);
+    const label="Steer "+bearing(v.ch)+" on the compass";
+    const trip=sum("gal"),reserve=FLOW/2;
+    const cue=["Look for the shape of the lake northeast of Riverton.","Confirm the highway crossing the river. A railway runs well to the west.","Cedar Flat is southeast of the bridge. Verify the field and runway orientation."][leg];
+    layer.innerHTML=legView(rows,leg,from.value,speed.value);
+    svg.setAttribute("aria-label","Leg "+(leg+1)+" from "+names[leg]+" to "+goal+". True course "+bearing(v.tc)+", true heading "+bearing(v.th)+", magnetic heading "+bearing(v.mh)+". "+label+". Allow "+time+" minutes.");
+    F.caption("Leg "+(leg+1)+" · "+time+" min to "+goal,label);
+    F.explain("<p>"+cue+" Wind gives a true heading of "+bearing(v.th)+". Subtract 6° east variation, then apply the sample compass card correction of "+offset(v.dev)+".</p>"+
+      "<p><strong>All three legs</strong> · "+sum("dist").toFixed(1)+" NM · "+sum("mins").toFixed(1)+" min · "+trip.toFixed(2)+" gal. With "+reserve.toFixed(2)+" gal day reserve, allow "+(Math.ceil((trip+reserve)*10)/10).toFixed(1)+" gal before other needs.</p>"+
+      "<p class='assumptions'>Cruise exercise at 110 kt TAS and 8.5 gal/h. Add start, taxi, climb and contingency fuel separately. This sketch omits airspace and terrain limits.</p>");
+  }
+  draw();
+  return F;
 }

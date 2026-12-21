@@ -49,14 +49,15 @@ export default {
       kdr: { k: "Time, speed, distance and fuel calculations; fuel reserves.", d: "Compute ETE, groundspeed and fuel with the 91.151 reserve, by hand or with a flight computer.", r: "Planning with true airspeed instead of groundspeed, or skipping the reserve.", codes: ["PA.I.D.K3c", "PA.VI.A.K5b", "PA.VI.A.K5c"] } },
     { id: "plan", label: "Pilotage, dead reckoning, planning · PHAK 16", title: "Pilotage and dead reckoning",
       first: { more: "Checkpoints, flight planning and the navigation log", text: `When will the road cross the river under your wing? <strong>Dead reckoning</strong> uses heading, groundspeed and elapsed time from your last fix to predict your position. <strong>Pilotage</strong> checks it against visible landmarks. If one small checkpoint is hard to see and your last fix is reliable, maintain the planned heading and check the next landmark while it’s safe. If the picture stops making sense, protect terrain and airspace margins and ask for help early.` },
-      body: `<p><strong>Pilotage</strong> is navigating by landmarks. <strong>Dead reckoning</strong> is navigating by computed heading, groundspeed and time from a known position. Over land they're used together: pilotage confirms the dead reckoning at each checkpoint. <span class="src">PHAK 16</span></p>
-<ul><li><strong>Checkpoints</strong>: pick prominent features that can't be mistaken (a road crossing a river, a lake shape, a town with a railroad). Use <strong>brackets</strong>: features on each side of course that you shouldn't cross.</li>
-<li><strong>Missing a checkpoint?</strong> Check the time and your last fix. With a solid fix and safe margins you can keep the planned heading and check the next landmark. If you’re unsure where you are, protect terrain and airspace margins and ask for help early.</li>
-<li><strong>Planning</strong> (91.103): weather, fuel, alternatives, runway lengths and takeoff and landing distances, plus NOTAMs and the Chart Supplement for each airport.</li>
-<li><strong>Charting the course</strong>: draw the line, check airspace, terrain and MEFs along it, choose a cruising altitude (91.159), mark checkpoints, measure distances and fill in a navigation log.</li></ul><span class="src">PHAK 16 · 14 CFR 91.103</span>`,
+      body: `<p><strong>Plan the next sighting.</strong> Starting from a known fix, [[dead reckoning|Dead reckoning]] uses heading, speed, wind and elapsed time to predict your next position. [[Pilotage]] checks the prediction against what you can see. <span class="src">PHAK 16</span></p>
+<p>Try the log from Riverton to Cedar Flat. Look for the lake’s distinctive outline, then the crossing of the highway and river. Use features on either side as <strong>brackets</strong>. If you see one directly below, check whether you have drifted off course.</p>
+<p><strong>Missing a checkpoint?</strong> Verify the time, heading and last solid fix. If the route is clear and your other clues still agree, check the next landmark. If the picture stops making sense, protect terrain and airspace margins and seek help early.</p>
+<p><strong>Before you fly,</strong> check weather, fuel, alternatives, known traffic delays, airport and runway information, and takeoff and landing performance for the conditions. Review NOTAMs and the Chart Supplement. Check terrain, obstacles and airspace along the route. Choose an appropriate cruising altitude and power setting using the aircraft data. <span class="src">PHAK 11, 16 · 14 CFR 91.103, 91.159</span></p>`,
       viz: [{ type: "navlog" }, { type: "experiment", opts: { id: "fuel" } }],
-      body2: `<h3>From checkpoints to a navigation log</h3><p><strong>The navigation log</strong> turns the line on the chart into numbers you can fly: one row per leg, from one checkpoint to the next. Work each row left to right with the winds aloft forecast for your altitude, then add the legs and the fuel reserve. In flight, write down the time at each checkpoint: if you're early or late, your actual groundspeed may differ from your plan, and you update the times and fuel for the legs ahead. <span class="src">PHAK 16</span></p>
-<p><strong>Choose cruise power before you plan fuel.</strong> Use your aircraft’s performance data for altitude and temperature. Compare true airspeed, fuel flow and range at two available settings. Leave margin for climbs, delays and a diversion. If fuel use or time en route exceeds the estimate, recheck your position and plan a fuel stop early. <span class="src">PHAK 11, 16</span></p>`,
+      body2: `<h3>Update the estimate at each checkpoint</h3>
+<p><strong>Read across the log.</strong> For each leg, correct true course (TC) for wind to get true heading (TH). Apply variation for magnetic heading (MH) and the airplane’s compass card for compass heading (CH). Divide distance by groundspeed to find time. Use the planned fuel flow for that leg. <span class="src">PHAK 16</span></p>
+<p><strong>Recheck the fuel.</strong> Write down the actual crossing time. If the last 30 NM took 20 minutes, you made 90 kt. With 90 NM still ahead at that speed, you need an hour of fuel just to reach the destination. Check the next leg’s wind and heading before using that speed again.</p>
+<p>Compare the fuel you expect on arrival with your planned margin. The second exercise uses a personal target of one hour. If the estimate is shrinking, consider a closer fuel stop while you still have choices. <span class="src">PHAK 11, 16 · 14 CFR 91.151</span></p>`,
       kdr: { k: "Pilotage and dead reckoning; checkpoint and route selection; navigation log.", d: "Prepare a navigation log and fly it.", r: "Relying on a single checkpoint.", codes: ["PA.VI.A.K1", "PA.VI.A.K4a", "PA.VI.A.K4c", "PA.VI.A.S1", "PA.I.D.R2", "PA.VI.A.K6", "PA.VI.A.K7", "PA.VI.D.R3"] } },
     { id: "fp", label: "VFR flight plan · AIM 5-1-5, 6-2-6 · 14 CFR 91.153", title: "VFR flight plans",
       body: `<p>A standard [[VFR]] flight plan gives search and rescue a route and a clock to work from if you go missing. Most ordinary domestic VFR trips don’t require one. Check special airspace and border requirements separately, including air defense identification zones.</p>
@@ -117,6 +118,22 @@ export default {
 };
 
 export const reasoning = {
+  "plan": {
+    question: "You can see three roads. Why did you choose the bridge as your checkpoint?",
+    why: "A bend or crossing confirms the positions of two features together. The road, the river and the expected crossing time give you independent checks that a single stretch of pavement can’t.",
+    change: "The lake is hard to pick out and the expected bridge time passes with no crossing. Keep going?",
+    answer: "The second missing clue weakens the position estimate. Verify the last fix, heading and time, protect the terrain and airspace margins and ask for help early.",
+    find: "pilotage vs dead reckoning,visual checkpoints,bracketing,nav log,course line,route planning",
+    source: "PHAK 16",
+  },
+  "plan/2": {
+    question: "Why can a late checkpoint change the fuel decision even if the engine sounds normal?",
+    why: "The engine can burn the expected gallons per hour while covering fewer miles in that hour. Use the actual time and remaining fuel to update the plan.",
+    change: "You held the new groundspeed on one leg. Can you assume it will hold after a 90° course change?",
+    answer: "Recompute for the new course. The same wind can be a crosswind on one leg and a headwind on the next. Compare the arrival estimate with your fuel target.",
+    find: "ETA revision,actual checkpoint time,groundspeed,fuel burn,fuel stop,remaining fuel,diversion",
+    source: "PHAK 16 · 14 CFR 91.151",
+  },
   "calc": {
     question: "You cover 24 NM in 16 minutes instead of 12. Why check more than the arrival time?",
     why: "You made 90 kt instead of 120. At the same hourly fuel flow every remaining mile now takes more fuel. Recalculate before you lose diversion options.",
