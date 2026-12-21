@@ -246,7 +246,7 @@ export const ANSWERS = {
   "gl9/gear": "The 172S examples delay loading the damaged tire. For a flat main, touch down on the good main first. For a flat nose tire, land on the mains and use elevator to hold the nosewheel off as long as practical.",
   "gl9/systems": "Cross-check an independent instrument and, in visual conditions, the horizon. A blank display may leave good data on a backup. Two working screens can agree and still be wrong if they share a bad source.",
   "gl9/door": "Wind noise, loose items and a passenger reaching for the latch can pull your eyes off the flight path. Keep control and follow the airplane’s door procedure when the workload allows.",
-  "gl9/imc": "Tell ATC you’re a VFR pilot in instrument conditions. State your instrument experience and equipment, your position and altitude if known, and what help you need. Declare an emergency if in distress.",
+  "gl9/imc": "Declare the emergency. Tell ATC you’re a VFR pilot who has lost visual references. Give your altitude, position if known, instrument experience and equipment. Request assistance returning to visual conditions.",
   "gl9/help": "Mayday signals serious or imminent danger requiring immediate assistance. Pan-Pan signals an urgent safety concern without that immediate danger.",
 
   "em1/fly": "Best glide gives the greatest still-air distance for the conditions. You still need a reachable landing area with room to approach and stop. Wind, turns and obstacles change the options.",

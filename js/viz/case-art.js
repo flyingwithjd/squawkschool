@@ -1,6 +1,7 @@
 // Small situation sketches, built from the same orthographic 172S renders
 // as the lessons. All numbers and cues are repeated in the accessible text.
 // Schematic only. No distances or clearance limits are derived from the art.
+import { powerLoss, panelSmoke } from "./flight-window.js?v=c7741bf882";
 import { sampleCup } from "./sample-cup.js?v=c7741bf882";
 import { bracket, halo, hangar } from "./drafting.js?v=c7741bf882";
 import { instruments } from "./case-instruments.js?v=c7741bf882";
@@ -438,8 +439,6 @@ function soloWeather(second) {
 }
 function facts(id,second) {
   const a={
-    eng: ["POWER LOSS",["HEIGHT AGL","3,000 ft"], ["AIRPORT","15 mi"]],
-    fire: ["IN FLIGHT",["HEIGHT","4,500 ft"], ["PANEL",second?"Isolated":"Smoke"]],
     press: second ? ["PREFLIGHT",["LIGHT","Inop"],["MEL","None"]]:["WEATHER",["NOW","At limits"],["LATER","Worse"]],
     med: ["FITNESS",["MEDICATION",second?"Checked":"Taken"],["SYMPTOMS","Congested"]],
     over:["WEIGHT AND BALANCE",["WEIGHT",second?"In range":"+120 lb"],["CG","Unchecked"]],
@@ -473,6 +472,8 @@ export function sketch(unit,id,step) {
     case "gps": case "lost": case "night45": return leg(id,next,unit);
     case "docs":return requiredPapers(next);
     case "fuel": return unit==="gl14"?leg(id,next,unit):fuelSample(next);
+    case "eng":return powerLoss(next);
+    case "fire":return panelSmoke(next);
     case "horn": return climbWarning(next);
     case "alt":case "pitot":case "turb":case "mag":case "carb":
     case "accel":case "wingdrop":case "fix":case "vac":case "spinrec":

@@ -79,36 +79,62 @@ export default {
       kdr: { k: "Electrical, pitot-static and engine-indication malfunctions.", d: "Keep control, check independent indications and follow the applicable aircraft checklist.", r: "Running the battery flat; trusting one failed instrument.", codes: ["PA.IX.C.K2a", "PA.IX.C.K2c", "PA.IX.C.K2d", "PA.I.G.K2", "PA.IX.C.K4", "PA.IX.C.R3"] } },
     { id: "door", label: "Door opening in flight · AFH 18", title: "Door opening in flight",
       body: `<p>A door pops open just after liftoff. <strong>Look outside and check the flight path first.</strong> Noise and airflow can startle you into reaching for the latch or turning back abruptly.</p>
-<p>In a typical light trainer that is climbing and handling normally, stay secured, continue a safe climb and plan an orderly return. Follow the aircraft’s door-open procedure. Treat any control problem, damage or obstacle as a separate hazard. <span class="src">AFH 18 · aircraft POH 3</span></p>`,
+<p>In a typical light trainer the door may swing partly closed again. Noise, buffet or a small roll or yaw can follow. If the airplane climbs and handles normally, keep everyone strapped in, continue the climb and fly a normal pattern to land as soon as practicable. Leave the latch until you’re on the ground. Follow the airplane’s procedure. <span class="src">AFH 18</span></p>
+<p><strong>What if the controls feel wrong?</strong> Treat a loss of control response, damage or a new obstacle as a separate hazard. Watch the horizon and airspeed, keep flying and get help as the workload allows. Tell passengers to stay secured and leave the door alone. <span class="src">AFH 18</span></p>`,
       viz: { type: "worked", opts: { example: "gl9/door" } },
       kdr: { k: "Inadvertent door or window opening.", d: "Keep flying, fly a normal pattern, close it on the ground.", r: "Distraction and loss of control.", codes: ["PA.IX.C.K5"] } },
     { id: "imc", label: "Inadvertent IMC · AFH 18 · AIM 6-2", title: "Inadvertent flight into IMC",
       body: `<p>It’s getting dark over water. The airport still reports good visibility, but you can no longer tell which way is up by looking outside. For a VFR pilot, losing reliable visual references is an <strong>emergency</strong>. Treat it as inadvertent instrument conditions even if you never entered a cloud.</p>
 <p><strong>Fly first.</strong> Trust your instruments. Use the attitude indicator to level the wings, cross-check pitch and airspeed, trim and make small corrections. Don’t chase sensations or dive to look for the ground.</p>
-<p><strong>Get help early.</strong> Tell ATC you’re a VFR pilot in difficulty. Declare the emergency, state your altitude, position if known and instrument experience, and ask for help reaching visual conditions. Speak up if you can’t follow an instruction safely. <span class="src">AFH 18 · AIM 6-2-1, 6-3</span></p>
-<h3>How small is a small correction?</h3><p>For a pilot with limited instrument experience, the AFH describes fingertip pressure, pitch changes within one bar width and, if a turn is needed, the shallowest practical bank up to 10°. Avoid turning while climbing or descending. For a necessary descent with safe terrain clearance it describes at most 500 fpm.</p><p>Practice under the hood with your instructor. In visual flight, turn back or divert while you can still see a safe way out.</p><a href="#/lesson/fl11/t180">Explore a turn by instruments →</a>`,
+<p><strong>Get help early.</strong> Tell ATC you’re a VFR pilot in difficulty. Declare the emergency. Give your altitude, position if known, instrument experience and equipment. Ask for help reaching visual conditions. Speak up if you can’t follow an instruction safely. <span class="src">AFH 18 · AIM 6-2-1, 6-3</span></p>
+<h3>How small is a small correction?</h3><p>For a pilot with limited instrument experience, the AFH describes fingertip pressure, pitch changes within one bar width and, if a turn is needed, the shallowest practical bank up to 10°. Avoid turning while climbing or descending. For a necessary descent with safe terrain clearance it describes at most 500 fpm. <span class="src">AFH 18</span></p><p>Practice under the hood with your instructor. In visual flight, turn back or divert while you can still see a safe way out.</p><a href="#/lesson/fl11/t180">Explore a turn by instruments →</a>`,
       viz: { type: "emergflow", opts: { set: "imc" } },
       kdr: { k: "Procedures to regain VMC after inadvertent IMC.", d: "Wings level on the attitude indicator; gentle turns; get ATC help.", r: "Spatial disorientation; graveyard spiral.", codes: ["PA.VIII.E.K3", "PA.VIII.A.R1", "PA.VIII.A.R2"] } },
     { id: "help", label: "Getting help · AIM 6-1 to 6-3 · 14 CFR 91.3", title: "Mayday, Pan-Pan, 7700",
-      first: { more: "Emergency authority, radio calls and transponder codes", text: `Unsure of your position and getting low on fuel? <strong>Ask for help now.</strong> Use the frequency already in contact with ATC, or try 121.5 MHz for emergency assistance if necessary. For an urgent safety concern use <strong>PAN-PAN</strong>. For grave and imminent danger requiring immediate assistance use <strong>MAYDAY</strong>. Repeat the signal three times if possible.</p><p>Fly the airplane. Give your identification, problem, request, position and altitude. Add heading, intentions, weather, fuel in minutes and people aboard as able.` },
-      body: `<p>If you doubt your position, fuel or safety, ask for help early. Use the frequency already in contact with ATC. If you need emergency help and can’t reach anyone, try <strong>121.5 MHz</strong>.</p>
-<ul><li><strong>Distress.</strong> For grave and imminent danger, use MAYDAY, preferably three times. Distress traffic has first priority.</li>
-<li><strong>Urgency.</strong> For an urgent safety concern without immediate danger, use PAN-PAN, preferably three times.</li>
-<li><strong>Tell them what matters.</strong> Identify the aircraft, describe the problem, say what you need and give your position, heading and altitude. Add intentions, weather, fuel in minutes and people aboard as able. <span class="src">AIM 6-1, 6-3</span></li></ul>
-<p>In an in-flight emergency requiring immediate action, the pilot in command can deviate from <strong>Part 91</strong> rules only as needed to handle the emergency. Submit a written report of that deviation if the FAA Administrator requests one. <span class="src">14 CFR 91.3</span></p>`,
+      first: { more: "Make the call while you still have options", text: `Your engine has stopped. You’ve set up the glide and chosen a landing field. Before reaching for a radio knob, check who’s already listening. <strong>What would you say first?</strong>` },
+      body: `<p>If you’re unsure of your position, fuel endurance or weather, ask for help early. Use your current ATC frequency when possible. Try <strong>121.5 MHz</strong> if needed. Fly the airplane throughout the call.</p>
+<p><strong>Distress.</strong> Use [[MAYDAY]] for serious or imminent danger requiring immediate assistance. Distress takes priority over all other traffic. Other stations should keep the frequency clear for help.</p>
+<p><strong>Urgency.</strong> Use [[PAN-PAN]] when safety is in question but you don’t yet need immediate assistance. Urgency has priority over routine calls. Repeat either signal three times if possible. <span class="src">AIM 6-1, 6-3</span></p>
+<p><strong>Keep it useful.</strong> Address the station, identify your aircraft and type and state the problem. Add weather, intentions, help needed, position, heading, altitude, fuel in minutes and people aboard as able. If lost, give your last known position, time and heading since then. A short, clear first call beats waiting for every detail. <span class="src">AIM 6-3-2</span></p>
+<p><strong>Check the [[transponder|Transponder]].</strong> In contact with ATC, keep the current code and altitude reporting unless directed otherwise. If you can’t immediately establish contact, squawk <strong>7700</strong> with [[Mode C]] if equipped. The ALT indication in the example means altitude reporting is on. <span class="src">AIM 6-2-2, 6-3-2</span></p>
+<p>In an in-flight emergency requiring immediate action, the pilot in command can deviate from Part 91 rules to the extent necessary. Submit a written report of that deviation if requested by the FAA Administrator. <span class="src">14 CFR 91.3</span></p>`,
       viz: { type: "worked", opts: { example: "gl9/help" } },
-      body2: `<h3>How rescuers can find you</h3><p><strong>Emergency locator transmitter (ELT).</strong> A crash may activate it. Know the installed controls and check for activation when safe. Register a 406 MHz beacon with NOAA. Satellites no longer monitor 121.5 MHz, although rescuers can use it for homing. Report accidental activation promptly. <span class="src">AIM 6-2</span></p>
-<p><strong>Testing on the ground.</strong> Follow the manufacturer’s instructions. For a digital 406 MHz unit, use only its specified test procedure. For an unshielded analog 121.5/243 MHz check, normally use the first five minutes after the hour and no more than three audible sweeps. Coordinate any exception with the nearest FAA tower. No airborne tests. <span class="src">AIM 6-2</span></p>
+      body2: `<h3>How rescuers can find you</h3><p><strong>Emergency locator transmitter ([[ELT]]).</strong> A crash may activate it. Know the installed controls and check for activation when safe. Register a 406 MHz beacon with NOAA. Satellites detect 406 MHz distress signals. They no longer monitor 121.5 or 243 MHz. Rescuers can use 121.5 MHz for homing. Report accidental activation promptly. <span class="src">AIM 6-2</span></p>
+<p><strong>Testing on the ground.</strong> Follow the manufacturer’s instructions. Use a shielded setting whenever possible. For a digital 406 MHz unit, use only its specified test procedure. For an analog 121.5/243 MHz unit, use the first five minutes after the hour and no more than three audible sweeps. Coordinate any exception with the nearest FAA tower. No airborne tests. <span class="src">AIM 6-2</span></p>
 <p>Inspect a required ELT within 12 calendar months of the last inspection. Replace or recharge its battery after <strong>more than one cumulative hour</strong> of transmitter use or when half the specified useful life or life of charge has elapsed. Check the rule for special battery types. <span class="src">14 CFR 91.207(c)–(d)</span></p>`,
       kdr: { k: "ELTs and ATC services to aircraft in distress.", d: "Declare early; Mayday or Pan-Pan, 121.5, 7700.", r: "Reluctance to declare an emergency.", codes: ["PA.IX.B.K5", "PA.IX.B.K6", "PA.IX.D.K1"] } },
     { id: "scn", label: "Flight decisions", title: "When something fails",
       body: `<p>Choose the first thing that needs your attention, then make a landing plan as the situation develops.</p>`,
       viz: { type: "scenario", opts: { set: "gl9" } },
-      kdr: { k: "Emergency decisions: engine failure, electrical fire and alternator failure.", d: "Prioritize: fly the airplane, run the checklist, land, then communicate.", r: "Fixation, delay and pressing on after a failure.", codes: ["PA.IX.B.R1", "PA.IX.B.R6", "PA.IX.C.R1", "PA.III.A.R2", "PA.I.G.R2"] } },
+      kdr: { k: "Engine failure, electrical fire and alternator failure.", d: "Keep control, take the immediate actions, confirm with the checklist and communicate as workload permits.", r: "Fixation, delay and pressing on after a failure.", codes: ["PA.IX.B.R1", "PA.IX.B.R6", "PA.IX.C.R1", "PA.III.A.R2", "PA.I.G.R2"] } },
   ],
 };
 
 export const reasoning = {
+  "door": {
+    question: "How can a door that opens only a few inches lead to a loss of control?",
+    why: "Wind and vibration can pull your gaze down to the latch. Looking away can hide changes in bank, pitch and speed when there’s very little height to use.",
+    change: "The airplane is climbing and responding normally. A passenger wants to unbuckle to reach the door. What would you say?",
+    answer: "“Stay buckled and leave the door alone.” Maintain a safe climb and airspeed. Follow the airplane’s procedure and plan a normal return if handling remains normal.",
+    find: "cabin door opens, unlatched door, distraction after takeoff, passenger restraint",
+    source: "AFH Ch 18",
+  },
+  "imc": {
+    question: "Why can a VFR pilot lose control in clear air over dark water?",
+    why: "Visibility can be good while sky and water merge. Without a horizon a shallow bank can go unnoticed and become a descending turn.",
+    change: "The town lights fade and your body says you’re level. A reliable attitude indicator shows a bank. What do you trust?",
+    answer: "Use the instrument to level the wings and cross-check pitch and airspeed. Treat the loss of reliable visual references as an emergency. Ask ATC for help as soon as able.",
+    find: "VFR into IMC, no visible horizon, dark water, wings level, spatial disorientation",
+    source: "AFH Ch 18 · AIM 6-2",
+  },
+  "help": {
+    question: "Why might a pilot in distress keep an assigned transponder code?",
+    why: "An established contact already connects the aircraft and controller. An unnecessary code or frequency change can disrupt that link.",
+    change: "Now you’re in distress, starting on 1200 and unable to establish immediate contact. What changes?",
+    answer: "Squawk 7700 with altitude reporting if equipped. Keep trying to get help, using 121.5 MHz if necessary. Stay in control and give the essential details first.",
+    find: "7700 or assigned code, Mayday Pan Pan, distress, urgency, 121.5, emergency frequency, transponder",
+    source: "AIM 6-3-2",
+  },
   "descent": {
     question: "Why can a safe recovery altitude over the valley be too low over the ridge?",
     why: "The altimeter gives altitude above a reference level. It can’t show rising terrain eating into your recovery space. A descent also takes time to arrest.",

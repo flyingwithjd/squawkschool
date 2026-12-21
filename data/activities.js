@@ -251,7 +251,7 @@ export const ACTIVITIES = {
   "gl9/systems": ["Choose a fault. Identify the affected indications before picking a response.", "Compare the blank screen with the shared fault. Which indications can you cross-check?"],
   "gl9/door": ["Switch from Sudden noise to Control change. Which new clue changes your priority?"],
   "gl9/imc": ["Pick the first action when the horizon disappears. Explain why the other actions can wait."],
-  "gl9/help": ["Compare In contact with No contact. Say the first part of each call aloud."],
+  "gl9/help": ["Compare In contact with No contact, then try Unsure. Say the opening of each call aloud."],
   // EM1 · Engine Failure
   "em1/fly": ["Open the A and B entries in ABCDE. Then rehearse the decisions in Practice."],
   "em1/to": ["Compare the first step on the takeoff roll with the first step just airborne."],

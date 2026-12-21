@@ -1,5 +1,6 @@
 // Original teaching diagrams. Angles and distances are schematic except
 // where a marked scale is present. Nothing here is a navigation chart.
+import { doorNoise } from "./flight-window.js?v=c7741bf882";
 import { esc } from "../core/util.js?v=c7741bf882";
 import {aircraft,yoke,hangar,pine,ridges,overhead,halo,tailView,compass,bearing} from "./drafting.js?v=c7741bf882";
 import {cumulus} from "./weather-art.js?v=c7741bf882";
@@ -1167,6 +1168,23 @@ const charts = {
         times(3,j=>line(`M${-4+4*j} -8V5L${-7+7*j} 13`,"#ac685d",.95))+
         solid("M-14 -5Q-11 -18 0 -18Q11 -18 14 -5Z","#314962",soft,1.4)+line("M-9 -11H9",soft))+
       rect(81,112,138,25,bg,5,dim)+label(150,129,["Flat left main","Flat right main","Flat nose tire"][i],risk,13);
+  },
+  doorCheck(i) {
+    return at(0,4,0,300/360,doorNoise(i));
+  },
+  emergencyRadio(i) {
+    const isolated=i===1, c=isolated?risk:cyan;
+    const knob=(x,y)=>at(x,y,0,1,dot(0,0,14,bg,dim,.9)+
+      times(12,j=>at(0,0,j*30,1,line("M0 -13V-10",soft,.9)))+
+      dot(0,0,9,"#283953",dim)+line("M0 -4V-8",ink,2.4));
+    const face=y=>rect(7,y,286,56,"#1c3045",5,dim)+
+      rect(17,y+7,202,42,"#08141e",4,"#091019")+knob(266,y+28)+
+      times(2,j=>line(`M229 ${y+21+j*13}h11`,soft,2));
+    return label(150,19,i===2?"Position uncertain":isolated?"ATC unreachable":"Talking to Approach",c,13.6)+
+      face(26)+label(25,58,"COM",soft,12.5,"start")+label(78,60,isolated?"121.500":"124.600",ink,19,"start")+
+      label(194,59,isolated?"TX":"RX",c,13)+face(86)+
+      label(25,118,"XPDR",soft,12.5,"start")+label(110,120,isolated?"1200":"4312",gold,20)+
+      rect(166,104,44,20,"#133733",3,"#3a726c")+label(188,119,"ALT","#98e7ca",13);
   },
   records(i,v) {
     return rect(13,12,274,123,bg,8,dim)+rect(14,13,272,26,navy,7)+

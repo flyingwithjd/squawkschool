@@ -2,6 +2,21 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl9-38": [
+    "The door opens on climbout and you’re still climbing normally. Your passenger starts to unbuckle. What can you do immediately?",
+    "Keep everyone secured and continue flying the climb.", "Ask the passenger to reach over and hold the door shut.",
+    "An unsecured passenger can create a second problem. Use the aircraft procedure and plan a normal landing while the airplane handles normally.", "AFH Ch 18"
+  ],
+  "gl9-39": [
+    "Over dark water the weather report sounds fine, but the horizon is gone. Your instruments are reliable. What do you do?",
+    "Use the instruments to level the wings and cross-check the flight path.", "Wait to enter a cloud before relying on the instruments.",
+    "The absence of a usable visual reference is enough. Trust the instruments, make small corrections and declare the emergency to get help.", "AFH Ch 18 · AIM 6-2"
+  ],
+  "gl9-42": [
+    "While talking to Approach your situation worsens. You now need immediate assistance. How do you get attention?",
+    "Declare distress on the frequency already in use.", "Wait until you have changed to 121.5 and set 7700.",
+    "Use the contact you have. Say Mayday, preferably three times. Keep the current code and altitude reporting unless instructed otherwise.", "AIM 6-3-1 · AIM 6-3-2"
+  ],
   "gl9-18": [
     "During a practice emergency descent you’ve established a stable descent within the airplane’s limits. Why begin recovery now?",
     "You’ve met the training objective and still have recovery space.", "You must wait until the aircraft is just above the terrain.",
