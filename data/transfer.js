@@ -2,6 +2,31 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "fl10-01": [
+    "On final with an operating engine, you’re getting low, slow and unstable. What decision protects your options before any stall warning?",
+    "Start a timely go-around", "Raise the nose and hold the same power",
+    "Pulling to stretch the glide uses up stall margin. Go around early. If a warning occurs, reduce angle of attack immediately and follow the airplane’s procedure.", "AFH 5, 9"
+  ],
+  "fl10-05": [
+    "At high power the nose starts swinging left. Which control directly counters that yaw?",
+    "Right rudder as needed", "Right aileron alone",
+    "Aileron primarily changes bank. Use rudder to keep the airplane coordinated. Follow through as speed and power change.", "PHAK 5 · AFH 5"
+  ],
+  "fl10-06": [
+    "The wings are level but the pilot pulls hard out of a dive. Can the wing stall above its familiar 1 g speed?",
+    "Yes, load can rise during a pull-up", "No, that requires a steep bank",
+    "An abrupt pull can raise angle of attack past critical at a higher speed. Wings level tells you very little about load during a pull-up.", "PHAK 5 · AFH 5"
+  ],
+  "fl10-07": [
+    "On a straight final in wind from the left, a pilot lowers the left wing to check drift and uses right rudder to align. Is this the skidding-turn setup?",
+    "No, it can be an intentional sideslip", "Yes, the controls oppose each other",
+    "In a skid the pilot forces the nose into the turn with excess inside rudder. This pilot is maintaining alignment and correcting drift. Speed, angle of attack and aircraft limitations still matter.", "AFH 5, 9"
+  ],
+  "fl10-09": [
+    "In recovery, the first warning has stopped. You pull back sharply and feel buffet again. Should you keep the pull to arrest the sink?",
+    "No, reduce angle of attack again", "Yes, the first stall has ended",
+    "The wing can stall again under the new load. Follow the aircraft procedure and restore the flight path smoothly to avoid another abrupt increase in angle of attack.", "AFH 5"
+  ],
   "fl9-01": [
     "At 60° of bank half the lift acts vertically. You need 2,000 lb upward. How much total lift keeps you level?",
     "4,000 lb", "2,000 lb",

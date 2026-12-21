@@ -236,17 +236,56 @@ const charts = {
       +plane(150,122,0,.89)+label(15,127,i?"On board":"Mosaic",ink,13,"start")
       +label(278,126,i?"Radar":"3 min",cyan,13,"end");
   },
+  stallCues(i) {
+    const sky=at(0,0,0,5/6,ridges(155,29))+
+      rect(0,129,300,15,"#142333",0)+line("M0 129H300",dim);
+    const horn=rect(9,9,124,22,bg,4,risk)+label(79,25,"STALL HORN",risk,12.8)+
+      solid("M16 18H19L23 15V25L19 22H16Z",risk)+line("M26 17q2 3 0 6M29 15q4 5 0 10",risk,1.35);
+    if(!i)return sky+horn+
+      times(12,j=>pine(4+11*j,129,.32+.2*Math.sin(4*j)))+
+      hangar(166,127,.8)+hangar(198,127,.61)+
+      solid("M219 124H281L300 133H221Z","#43546c",soft)+times(4,n=>line(`M${229+n*16} 128h6`,ink,1.2))+
+      line("M222 124L226 133",ink,1.5)+
+      line("M20 45L221 125",soft,1.4,"4 4")+aircraft(86,67,109,4)+
+      arrow(144,86,192,105,cyan)+label(231,52,"On final",ink,15);
+    return sky+horn+aircraft(85,56,105,6)+
+      line("M15 94H287",gold,1.5,"5 4")+label(286,86,"Finish ≥ ?",gold,13,"end")+
+      line("M189 98V126M183 98H195M183 126H195",ink,1.25)+
+      label(178,116,"1,500 ft AGL",ink,12,"end")+label(286,140,"1,300 ft MSL",ink,12,"end")+
+      label(286,24,"DEMO",cyan,13,"end")+label(286,46,"At altitude",ink,14,"end");
+  },
+  crossControls(i) {
+    if(!i)return farmland()+
+      rect(119,2,32,67,"#253647",0,ink)+
+      times(6,j=>line(`M${122+j*5} 57v9`,ink,2))+
+      line("M135 6V142",ink,1.5,"7 4")+
+      line("M12 130H93Q136 130 164 101",cyan,2.3)+
+      arrow(167,98,205,60,cyan)+line("M166 98V42",gold,2,"4 3")+
+      overhead(166,98,71,0)+
+      label(232,30,"Nose",gold,13)+line("M175 44L197 26H209",gold)+
+      label(258,66,"Path",cyan,13)+line("M215 60h19",cyan)+
+      rect(6,6,93,23,bg,4,dim)+label(52,22,"Left turn",ink,13)+arrow(21,130,54,130,cyan);
+    return at(0,0,0,5/6,ridges(85,27))+rect(0,71,300,73,"#172b35",0)+
+      solid("M143 72H157L192 144H108Z","#273648",soft)+
+      line("M150 74V144",ink,1.65,"8 5")+
+      times(8,j=>line(`M${123+j*7.4} 114l${j-3.5} 8`,ink,2.8))+
+      times(6,j=>dot(140-j*6,79+j*11,1.4,ink)+dot(160+j*6,79+j*11,1.4,ink))+
+      tailView(150,67,-8,.63)+label(55,21,"Wind",cyan,14)+arrow(19,31,93,31,cyan)+
+      label(281,24,"Right rudder",ink,13,"end")+label(11,113,"Left wing",gold,13,"start")+
+      label(11,130,"low",gold,13,"start")+line("M42 98V83L48 77",gold);
+  },
   chord(i) {
-    const path=i?-4:8, reach=(a,d)=>[69+d*Math.cos(a*Math.PI/180),84-d*Math.sin(a*Math.PI/180)];
-    const [x,y]=reach(12,195), [xx,yy]=reach(path,195);
-    const g=reach(12,117), p=reach(path,117);
+    const path=i?-4:8, reach=(a,d)=>[81+d*Math.cos(a*Math.PI/180),84-d*Math.sin(a*Math.PI/180)];
+    const [x,y]=reach(12,198), [xx,yy]=reach(path,198);
+    const g=reach(12,134), p=reach(path,134);
     return line("M9 84H292",dim,1,"4 3")+
-      solid(`M69 84L${g.join(" ")}A117 117 0 0 1 ${p.join(" ")}Z`,"#ffb55338")+
-      at(69,84,-12,1,solid("M-54 0Q-23 -5 -2 -7C28 -8 38 -2 34 1Q25 6 -54 0Z",navy,soft,1.3))+
-      line(`M16 95L${x} ${y}`,gold,2)+arrow(69,84,xx,yy,cyan,2)+dot(69,84,2.5,ink)+
-      label(183,24,"Chord +12°",gold,13)+label(189,130,i?"Air path −4°":"Air path +8°",cyan,13)+
-      line(`M216 114V${reach(path,147)[1]+6}`,cyan,1,"3 2")+
-      label(43,64,"Wing",soft,12);
+      solid(`M81 84L${g.join(" ")}A134 134 0 0 1 ${p.join(" ")}Z`,"#ffb55338")+
+      at(81,84,-12,1,solid("M-65 0C-40 -4 16 -16 37 -5Q42 -3 43 0C42 9 -9 6 -65 0Z",navy,soft,1.3)+
+        times(7,j=>line(`M${j*11-40} ${-3-j*.74}v${5+j*1.1}`,dim,.9)))+
+      line(`M${reach(12,-66).join(" ")}L${x} ${y}`,gold,2)+arrow(81,84,xx,yy,cyan,2)+dot(81,84,2.5,ink)+
+      label(212,24,"Chord +12°",gold,13)+label(206,130,i?"Air path −4°":"Air path +8°",cyan,13)+
+      line(`M228 114V${reach(path,147)[1]+6}`,cyan,1,"3 2")+
+      aircraft(54,38,86,12)+line("M57 56V67L65 72",soft,1,"3 2");
   },
   climb(i) {
     return `<g transform="scale(.83333 1)">${ridges(126,27)}</g>`+times(18,j=>pine(11+j*16,126,.33+(j%4)*.1))+

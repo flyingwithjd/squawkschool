@@ -272,7 +272,7 @@ export const PROMPTS = {
   "fl10/poweroff": ["Which change actually breaks the stall, and which cues tell you it is approaching?", "Reducing angle"],
   "fl10/poweron": ["What could cause a wing to drop as the airplane approaches a power-on stall?", "In many trainers"],
   "fl10/other": ["What could cause another stall during the recovery from the first one?", "Secondary stall"],
-  "fl10/spin": ["Which combination of warning signs would make you concerned about entry into a spin?", "What comes before"],
+  "fl10/spin": ["Which combination of warning signs would make you concerned about entry into a spin?", "What comes before a developed spin?"],
 
   "gl12/what": ["Which part of the forecast applies to your return after the date changes?", "Your return"],
   "gl12/how": ["How would you put the reported ceiling and the terrain on the same altitude scale?", "An airport reports"],

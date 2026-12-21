@@ -1,47 +1,88 @@
 // FL10 lesson text · Stalls and spins in depth. Sources: AFH FAA-H-8083-3C ch 5; PHAK FAA-H-8083-25C ch 5;
-// ACS FAA-S-ACS-6C PA.VII.B–D; generic POH wording.
+// ACS FAA-S-ACS-6C PA.VII.B–D. Spin timing example from 172S NAV III POH §§3, 4.
 export default {
   sections: [
     { id: "poweroff", label: "Power-off stalls · AFH 5 · ACS PA.VII.B", title: "Power-off stalls",
-      body: `<p>Imagine stretching a glide to reach the runway. Pulling the nose up as speed falls can take the wing to its critical angle of attack. <strong>In flight, respond to an unexpected stall warning immediately.</strong> Reduce the angle of attack and follow your airplane’s recovery procedure.</p>
-<p>A planned <strong>power-off stall</strong> with your instructor demonstrates the cues in an approach or landing configuration. For the private pilot single-engine task, clear the area and choose an entry altitude high enough to <em>finish</em> at least 1,500 ft AGL. Allow room for recovery, changing terrain and an additional safety margin. <span class="src">AFH 5 · ACS PA.VII.B</span></p>`,
-      viz: { type: "aoa" },
-      body2: `<p><strong>What to notice</strong> · Starting from a stabilized descent, the instructor guides a gradual pitch change. Notice control feel, warning indications and buffet. Cues vary by airplane. For this planned demonstration, acknowledge the cues and recover promptly after the full stall.</p>
-<p>Reducing angle of attack unstalls the wing. Follow the POH to recover, level the wings, manage power and return to the desired flight path. Pulling abruptly to regain altitude can stall the wing again. <span class="src">AFH 5 · ACS PA.VII.B.S3–9</span></p>
-<p><strong>Break the chain.</strong> A distracted pilot on final may pull to stretch the glide as the runway appears to slip away. Keep checking speed and descent, avoid a skidding turn, and go around early if the approach is unstable. Avoid wind shear and microbursts. A gust can change angle of attack abruptly and high density altitude can reduce climb performance. <span class="src">AFH 5, 9</span></p>`,
-      kdr: { k: "Power-off stall aerodynamics, cues and recovery.", d: "Power-off stalls to ACS standards, finishing above 1,500 ft AGL.", r: "Inadvertent stall on approach; stall warning limits.", codes: ["PA.VII.B.K1", "PA.VII.B.K4", "PA.VII.B.S2", "PA.VII.B.S7", "PA.VII.B.R1", "PA.VII.B.K3", "PA.VII.B.R6"] } },
+      body: `<p>The runway seems to be slipping away. Your hand wants to pull back to stretch the glide. As speed falls, the wing needs a higher angle of attack for the same lift. A further pull can push it past critical. On an unstable approach with power available, <strong>go around early</strong>.</p>
+<p><strong>Unexpected stall warning?</strong> Reduce angle of attack immediately and follow the airplane’s recovery procedure. A horn can fail. Feel for buffet or soft controls and watch for an increasing sink. A full stall can show up as a nose drop, a wing drop or a pronounced sink. <span class="src">AFH 5, 9</span></p>`,
+      viz: { type: "worked", opts: { example: "fl10/poweroff" } },
+      body2: `<p><strong>Brief the demonstration.</strong> With your instructor, clear the area. For both private pilot single-engine stall tasks, choose enough height to <em>finish</em> at least 1,500 ft AGL. Include room for the recovery, rising terrain and a safety margin.</p>
+<p>Start the power-off task in a stabilized descent in the assigned approach or landing configuration. Stay coordinated and change pitch smoothly. In straight flight hold heading within ±10°. In a turn the assigned bank is at most 20°, with a ±10° tolerance. Aim for the assigned bank.</p>
+<p>Call out the warning cues. In this planned exercise recover promptly after the full stall. <strong>Reducing angle of attack unstalls the wing.</strong> Control yaw and use the POH procedure. Configure as recommended, accelerate to V<sub>X</sub> or V<sub>Y</sub> and return to the assigned flight conditions. <span class="src">ACS PA.VII.B · AFH 5</span></p>`,
+      kdr: { k: "Power-off stall aerodynamics, cues and recovery.", d: "Power-off stalls to ACS standards, finishing at least 1,500 ft AGL.", r: "Inadvertent stall on approach; stall warning limits.", codes: ["PA.VII.B.K1", "PA.VII.B.K4", "PA.VII.B.S2", "PA.VII.B.S6", "PA.VII.B.S7", "PA.VII.B.S9", "PA.VII.B.R2", "PA.VII.B.R3", "PA.VII.B.R4", "PA.VII.B.R1", "PA.VII.B.K3", "PA.VII.B.R6"] } },
     { id: "poweron", label: "Power-on stalls · AFH 5 · ACS PA.VII.C", title: "Power-on stalls",
       body: `<p>A <strong>power-on stall</strong> models the risk during departure or a go-around. The engine can be producing plenty of power while the wing reaches its critical angle of attack.</p>
-<p>For the private pilot demonstration with an instructor, clear the area and plan the same minimum completion height as the power-off task. The evaluator assigns the configuration and power, at least <strong>65 percent power</strong>. Throttle position alone does not tell you the power being produced. <span class="src">ACS PA.VII.C.S1–5</span></p>
-<p>In many trainers the nose wants to yaw left as speed falls. Stay coordinated. In this planned exercise, recognize the cues and recover promptly after the full stall using your POH. In an unexpected situation, respond at the first indication by reducing angle of attack. <span class="src">AFH 5 · ACS PA.VII.C.S7–8</span></p>`,
-      body2: `<p>At high density altitude, a weak climb can tempt a pilot to keep pitching up. A gust can use the remaining margin. Avoid microbursts and wind shear. Respond to a real warning promptly, reduce angle of attack and use the airplane’s recovery procedure. Control yaw and avoid a hard pull during recovery. <span class="src">AFH 5, 6</span></p>`,
+<p>In many trainers high power and low speed make the nose swing left. Look over the nose and use enough rudder to stay coordinated. If the airplane yaws close to the stall, one wing can stall more deeply and drop. <span class="src">PHAK 5 · AFH 5</span></p>`,
       viz: { type: "worked", opts: { example: "fl10/poweron" } },
-      kdr: { k: "Power-on stall factors and recovery.", d: "Power-on stalls to ACS standards with at least 65% power.", r: "Departure stall; uncoordinated flight at high power.", codes: ["PA.VII.C.K3", "PA.VII.C.K4", "PA.VII.C.S4", "PA.VII.C.S7", "PA.VII.C.R1", "PA.VII.C.R4", "PA.VII.C.R6"] } },
+      body2: `<p><strong>For the test</strong>, clear the area and allow room to finish at least 1,500 ft AGL in a single. The evaluator assigns the takeoff, departure or cruise configuration and at least <strong>65 percent power</strong>. Use the airplane’s power data. Throttle position alone can mislead you.</p>
+<p>Change pitch smoothly and stay coordinated. Hold heading within ±10° or the assigned bank (up to 20°) within ±10°. Acknowledge the cues and recover promptly after the full stall per the POH. Configure as recommended, accelerate to V<sub>X</sub> or V<sub>Y</sub> and return to the assigned conditions. <span class="src">ACS PA.VII.C</span></p>
+<p>High density altitude can limit climb. Avoid wind shear and microbursts. A gust can change angle of attack rapidly. Respond to an <strong>unexpected</strong> warning immediately by reducing angle of attack, controlling yaw and following the recovery procedure. <span class="src">AFH 5, 6</span></p>`,
+      kdr: { k: "Power-on stall factors and recovery.", d: "Power-on stalls to ACS standards with at least 65% power.", r: "Departure stall; uncoordinated flight at high power.", codes: ["PA.VII.C.K3", "PA.VII.C.K4", "PA.VII.C.S4", "PA.VII.C.S6", "PA.VII.C.S7", "PA.VII.C.S9", "PA.VII.C.R3", "PA.VII.C.R1", "PA.VII.C.R4", "PA.VII.C.R6"] } },
     { id: "other", label: "Accelerated, cross-control, trim, secondary · AFH 5", title: "Accelerated and cross-control stalls",
-      body: `<p>These four are why stalls happen at "normal" speeds near the ground. The ACS expects you to know them; your CFI may demonstrate some. <span class="src">ACS PA.VII.C.R5 · AFH 5</span></p>
-<ul><li><strong>Accelerated stall</strong>: load factor raises the stall speed. An abrupt pull, or a steep turn with too much back-pressure, stalls the wing well above the 1 G stall speed.</li>
-<li><strong>Cross-control stall</strong>: overshooting the turn to final, a pilot adds inside rudder to tighten it, holds opposite aileron against the steepening bank and pulls. The low wing stalls first and the airplane can roll under, toward a spin. Fix an overshoot with a go-around, never with rudder.</li>
-<li><strong>Elevator trim stall</strong>: on a go-around with nose-up approach trim, full power pitches the nose up steeply. Hold firm forward pressure and retrim.</li>
-<li><strong>Secondary stall</strong>: pulling out of a stall recovery too quickly, before the airplane has regained speed, stalls it again.</li></ul><span class="src">AFH 5</span>`,
-      viz: { type: "steepturn" },
+      body: `<p>You’ve overshot the turn from base to final. Pushing inside rudder can swing the nose around while the airplane keeps sliding outside the turn. You apply opposite aileron to stop the bank increasing, then pull to keep the nose up. At high angle of attack a wing can drop abruptly. A <strong>cross-control stall</strong> can become a spin very close to the ground.</p>
+<p>Go around early if a normal turn won’t work. Compare that skid with a deliberate sideslip on a straight final. <span class="src">AFH 5, 9</span></p>`,
+      viz: { type: "worked", opts: { example: "fl10/other" } },
+      body2: `<p><strong>Three other ways to run out of margin</strong> <span class="src">AFH 5 · ACS PA.VII.C.R5</span></p>
+<ul><li>An <strong>accelerated stall</strong> can follow a hard pull in a turn or a dive recovery. The added load raises stall speed. Respond to the warning even if the airspeed looks high.</li>
+<li>An <strong>elevator trim stall</strong> can follow a go-around with nose-up approach trim. Power and propwash can pitch the nose up quickly. Anticipate the force, control pitch and yaw, then retrim as needed.</li>
+<li>A <strong>secondary stall</strong> happens when you exceed the critical angle again during recovery. Pulling hard to save altitude can do it. Reduce angle of attack again and recover smoothly according to the POH.</li></ul>`,
       kdr: { k: "Secondary, accelerated, elevator trim and cross-control stalls.", d: "Recognize the setups and avoid them.", r: "Low-altitude stall or spin in the pattern.", codes: ["PA.VII.B.R5", "PA.VII.C.R5", "PA.VII.B.R1"] } },
     { id: "spin", label: "Spin awareness · AFH 5 · ACS PA.VII.D", title: "Spin awareness",
-      body: `<p>A <strong>spin</strong> is an aggravated stall with autorotation: one wing is more deeply stalled than the other, and the airplane rotates while it descends. It needs both a <strong>stall</strong> and <strong>yaw</strong>. Coordinated flight and a prompt stall recovery keep one from starting. <span class="src">AFH 5</span></p>`,
+      body: `<p>A <strong>spin</strong> needs a stall and yaw. One wing stalls more deeply than the other. The difference in lift and drag can keep the airplane rolling and yawing on its own as it descends. That motion is <strong>autorotation</strong>.</p>
+<p><strong>What comes before a developed spin?</strong> Look for yaw with stall cues. Rotation and descent build in the incipient phase. A developed spin repeats a steadier pattern. Recover immediately with the aircraft’s approved procedure. Never wait to identify a phase. <span class="src">AFH 5</span></p>`,
       viz: { type: "spin" },
-      body2: `<p>The AFH's general recovery, unless your airplane's POH says otherwise: <strong>power</strong> to idle, <strong>ailerons</strong> neutral, full <strong>rudder</strong> opposite the rotation, then brisk forward <strong>elevator</strong> to break the stall. When the rotation stops, neutralize the rudder and ease out of the dive. <span class="src">AFH 5</span></p>
-<p>Private pilot applicants need spin <em>awareness</em>, not spin training. Many trainers prohibit intentional spins, or allow them only in the utility category at limited weight and CG. Check your airplane's POH limitations and placards. <span class="src">ACS PA.VII.D · 14 CFR 91.9</span></p>
-<p><strong>What comes before the rotation?</strong> The entry develops into an incipient spin as the stall and yaw produce rotation. A developed spin has a more settled rotation and descent. Recovery stops rotation and restores unstalled flight before the pullout. Never wait for a particular phase to act. <span class="src">AFH 5</span></p>
-<p>Turbulence may rapidly change angle of attack and yaw. Avoid wind shear, microbursts and conditions that reduce recovery margin. High density altitude limits climb performance. Before any stall exercise, agree who clears for traffic and who takes control. Stop the exercise if distraction, another airplane or inadequate height threatens the recovery area. <span class="src">AFH 5 · ACS PA.VII</span></p>`,
+      body2: `<p><strong>What does PARE leave out?</strong> The letters name controls. The airplane’s handbook gives the order, timing and follow-through. In the <strong>172S NAV III</strong> example, for an inadvertent spin, use the following sequence. <span class="src">POH 3, 4</span></p>
+<ol><li>Bring <strong>power</strong> to idle and neutralize <strong>ailerons</strong>.</li>
+<li>Apply and hold full <strong>rudder</strong> against the rotation.</li>
+<li>Just after the rudder reaches its stop, move the wheel briskly forward far enough to break the stall with <strong>elevator</strong>. Hold these inputs until rotation stops.</li>
+<li>As rotation stops, center the rudder and ease out of the dive. An abrupt pull can produce another stall.</li></ol>
+<p>Private pilot applicants need spin awareness. Many airplanes prohibit intentional spins. Check the exact airplane’s POH, loading and placards. <span class="src">ACS PA.VII.D · 14 CFR 91.9</span></p>
+<p>Before stall practice brief who scans for traffic and who takes control. Stop if traffic, a distraction or rising terrain threatens your recovery area. Turbulence can change angle of attack and yaw. Avoid wind shear and microbursts. High density altitude can reduce climb performance after recovery. <span class="src">AFH 5</span></p>`,
       kdr: { k: "Spin causes and phases; spin recovery.", d: "Explain spin entry, phases and the recovery steps.", r: "Inadvertent spin at low altitude; loss of control.", codes: ["PA.VII.D.K1", "PA.VII.D.K2", "PA.VII.D.K3", "PA.VII.D.R1", "PA.VII.D.R4", "PA.VII.D.R5", "PA.VII.D.R6", "PA.VII.B.R7", "PA.VII.C.R7", "PA.VII.B.R8", "PA.VII.C.R8"] } },
     { id: "scn", label: "Flight decisions", title: "A turning stall or a spin?",
       body: `<p>Use the airplane’s motion to identify the problem and the first recovery priority.</p>`,
       viz: { type: "scenario", opts: { set: "fl10" } },
-      kdr: { k: "Spin and accelerated stall decisions.", d: "Recover with PARE and by unloading.", r: "Loss of control in a steep turn or stall.", codes: ["PA.VII.D.R1", "PA.VII.D.R3", "PA.VII.C.R5", "PA.V.A.R1"] } },
+      kdr: { k: "Spin and accelerated stall decisions.", d: "Recognize the upset and apply the recovery for this airplane.", r: "Loss of control in a steep turn or stall.", codes: ["PA.VII.D.R1", "PA.VII.D.R3", "PA.VII.C.R5", "PA.V.A.R1"] } },
   ],
   prep: {
-    expect: ["Clearing turns, then power-off and power-on stalls, straight and in shallow turns.", "Your CFI may demonstrate an accelerated, cross-control or trim stall.", "Recoveries until they're automatic."],
-    chairfly: ["Say the recovery: \"Nose down until the warning stops, wings level, power, back to the flight path.\"", "Feel for right rudder in a power-on stall.", "Picture an overshoot on final and say \"Go around\", not \"more rudder\"."],
+    expect: ["Brief the practice area, coordination and recovery floor.", "Work with your instructor on planned power-off and power-on stalls, straight and in shallow turns.", "Discuss how to prevent a spin and how your aircraft’s recovery procedure works."],
+    chairfly: ["Cover the airspeed reading. Name two other cues of an approaching stall.", "Compare the response to a warning in a planned full stall and one on final.", "Visualize an overshoot on final. When will you commit to going around?"],
     mistakes: ["Rolling with aileron before reducing the angle of attack.", "Pulling up too soon and stalling again.", "Letting the ball slide out during the stall."],
     debrief: ["Which cues did you notice first?", "How much altitude did each recovery take?", "Did you stay coordinated?"],
+  },
+};
+
+export const reasoning = {
+  "poweroff": {
+    question: "Does the test instruction to recover after a full stall apply on an actual approach?",
+    why: "On approach, respond to an unexpected warning immediately. A planned full stall is a supervised exercise at altitude, with the area cleared and recovery briefed.",
+    change: "On the practice flight the terrain rises from 700 to 1,200 ft MSL. Where is the single-engine completion floor above the higher ground?",
+    answer: "At 2,700 ft MSL. Start with extra room to finish the entire task at least 1,500 ft above the terrain. A minimum completion height would make a poor starting altitude.",
+    find: "horn buffet power off training real warning stretch glide stall height",
+    source: "ACS PA.VII.B · AFH 5",
+  },
+  "poweron": {
+    question: "Why can the wing stall in a go-around with full power and the nose only slightly high?",
+    why: "Angle of attack depends on the angle between the wing chord and the relative wind. A sinking flight path can make that angle large even with a modest nose-up attitude. Raising the nose while still sinking can drive the wing past its critical angle of attack.",
+    change: "As the path starts to climb, the chord stays at the same angle to the horizon. What changes?",
+    answer: "The angle of attack decreases as the upward path gets closer to the chord line. Check the actual flight path and coordination. A power setting by itself cannot guarantee a climb.",
+    find: "departure stall pitch versus flight path angle takeoff trim",
+    source: "PHAK 5 · AFH 5",
+  },
+  "other": {
+    question: "Why do opposite aileron and rudder inputs sometimes help on final and sometimes lead to trouble?",
+    why: "In a crosswind sideslip, bank stops drift and rudder keeps the nose aligned. In a skidding turn, excess inside rudder forces the nose around. Opposite aileron and a pull at high angle of attack can lead to a sudden wing drop.",
+    change: "A pilot wants to salvage an overshoot with more rudder and back pressure. What breaks the chain?",
+    answer: "Go around early while the airplane is under control. If there is already a stall warning, reduce angle of attack immediately and follow the recovery procedure.",
+    find: "overshoot base to final skid cross control stall deliberate sideslip",
+    source: "AFH 5, 9",
+  },
+  "spin": {
+    question: "Why can a stalled airplane keep turning on its own?",
+    why: "With yaw, one wing can be more deeply stalled. The combination of unequal lift and drag can sustain roll and yaw. That self-sustaining rotation is called autorotation.",
+    change: "In the 172S example the rudder reaches its stop. Should the pilot wait for rotation to stop before moving the wheel forward?",
+    answer: "No. Move the wheel briskly forward enough to break the stall just after full opposite rudder. Hold the prescribed inputs until rotation stops. Then center rudder and recover smoothly from the dive.",
+    find: "spin awareness PARE opposite rudder timing rotation developed incipient",
+    source: "AFH 5 · C172S NAV III POH 3, 4",
   },
 };

@@ -265,9 +265,9 @@ export const ACTIVITIES = {
   "fl9/fly": ["Follow the heading on the compass. When would you start rolling out in each direction?"],
   "fl9/risk": ["Compare the speed trends. In each case, say what you would do first before checking the explanation."],
   // FL10 · Stalls & Spins in Depth
-  "fl10/poweroff": ["Track the airflow as you approach the peak of the curve, then lower the angle of attack."],
+  "fl10/poweroff": ["Compare an unexpected warning on final with a planned demonstration at altitude. When should recovery start?"],
   "fl10/poweron": ["Switch from Climbing to Sinking while the nose stays fixed. Find the angle between the two lines."],
-  "fl10/other": ["Increase the bank in a level turn. Which number explains why a stall can occur at a higher speed?"],
+  "fl10/other": ["Follow the path as the nose swings left. Compare it with the airplane holding a straight ground track."],
   "fl10/spin": ["Follow the path from Entry through Recovery. Where does the rotation become steady?"],
   // GL12 · Rebuild a local flight plan
   "gl12/what": ["Check both arrival times against the forecast window. Watch for the change of date."],
