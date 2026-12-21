@@ -28,16 +28,27 @@ function night(g,W,H) {
   }
 }
 
-function perspective(g,W,H,mode,angle) {
+function perspective(g,W,H,mode) {
   const approach=mode!=="pcl";
   const cx = W*(approach ? .657 : .5);
-  const horizon = Math.round(H*(approach ? .365-(angle-3)*.045 : .35));
+  const horizon = Math.round(H*(approach ? .305 : .35));
   const end = H-19;
   const W0 = W*.031, W1 = W*(approach ? .302 : .4);
   const line = f => horizon + (end-horizon)*f;
   const half = f => W0+(W1-W0)*f;
   const side = (sign,f)=>cx+sign*half(f);
   night(g,W,horizon-7);
+  const field=s("g",{},g);
+  g=field;
+  // Keep lamps round and text upright as the runway foreshortens.
+  const aim=a=>{
+    const k=Math.tan(a*Math.PI/180)/Math.tan(3*Math.PI/180);
+    g.setAttribute("transform",`translate(0 ${horizon*(1-k)}) scale(1 ${k})`);
+    for(const unit of g.querySelectorAll(".lt-lamp, text")){
+      const y=Number((unit.firstElementChild||unit).getAttribute(unit.tagName==="text"?"y":"cy"));
+      unit.setAttribute("transform",`translate(0 ${y*(1-1/k)}) scale(1 ${1/k})`);
+    }
+  };
   // Ground contour and converging markings.
   for(const sign of [-1,1]) for(let n=1;n<5;n++)
     L(g,cx+sign*W0*n*1.25,horizon,cx+sign*W1*n*1.4,end+24,{stroke:"#283a50",w:.7});
@@ -60,11 +71,12 @@ function perspective(g,W,H,mode,angle) {
     }
   }
   for(let n=0;n<10;n++) lamp(group,side(-.97+n*.216,1),line(1)+2,"green",approach?1.85:2.6);
-  return {line,side};
+  return {line,side,aim,field};
 }
 
 export function approach(g,W,H,mode,angle,pattern) {
-  const {line,side}=perspective(g,W,H,mode,angle);
+  const {line,side,aim,field}=perspective(g,W,H,mode);
+  g=field;
   const papi=mode==="papi", size=Math.min(9,W*.021);
   function bar(at,caption,lamps){
     const y=line(at), x=side(-1,at)-W*.059;
@@ -74,31 +86,34 @@ export function approach(g,W,H,mode,angle,pattern) {
     T(g,(from+x)/2,y-size-12,caption,{size:12,fill:INK,anchor:"middle",weight:550});
     lamps.forEach((c,i)=>lamp(g,from+i*step,y,c,size,"lt-guide"));
   }
-  if(papi) bar(.51,"PAPI",pattern);
+  if(papi) bar(.445,"PAPI",pattern);
   else {
-    bar(.31,"Far bar",[pattern[0],pattern[0]]);
-    bar(.7,"Near bar",[pattern[1],pattern[1]]);
+    bar(.225,"Far bar",[pattern[0],pattern[0]]);
+    bar(.655,"Near bar",[pattern[1],pattern[1]]);
   }
+  aim(angle);
+  return {aim,lamps:g.querySelectorAll(".lt-guide")};
 }
 
 export function pilotControlled(g,W,H) {
-  perspective(g,W,H,"pcl",3);
+  perspective(g,W,H,"pcl");
   return g.querySelector(".lt-runway-lamps");
 }
 
 // Overview in the landing direction. The instrument example uses 6,000 ft
 // so the 2,000-foot caution zone occupies the final third.
-export function runwayLights(g,W,H,instrument) {
+export function runwayLights(g,W,H,kind) {
+  const instrument=kind!=="0",long=kind==="1",ratio=kind==="short" ? .5 : 2/3;
   const left=Math.max(32,W*.105), right=W-left, length=right-left;
   const center=H*.565, half=Math.min(H*.151,W*.14);
   const top=center-half,bottom=center+half;
-  const r=Math.min(3.7,W*.0095), n=W<420?18:27;
+  const r=Math.min(3.7,W*.0095), n=W<420?18:30;
   R(g,left,top,length,half*2,{stroke:edge,fill:pavement});
   L(g,left+6,center,right-10,center,{dash:"8 8",stroke:stripe,w:1.5});
   for(const sign of [-1,1]){
     const y=center+sign*(half+4);
     for(let i=0;i<n;i++){
-      const caution=instrument&&i>=2*n/3;
+      const caution=instrument&&(i+.5)>=n*ratio;
       lamp(g,left+(i+.5)*length/n,y,caution?"yellow":"white",r);
     }
     for(let i=0;i<4;i++){
@@ -117,10 +132,18 @@ export function runwayLights(g,W,H,instrument) {
   T(g,12,top-32,"REIL",{size:11,fill:GRAY});
   L(g,9,center,left-18,center,{stroke:GRAY,w:1.5});
   P(g,`M${left-22} ${center-4}l5 4 -5 4`,{stroke:GRAY,w:1.5});
-  const cautionX = left+length*2/3;
+  const cautionX = left+length*ratio;
+  if(long){
+    // Fewer lamps than full scale so the alternating section stays legible on mobile.
+    const count=W<430?30:48;
+    for(let i=0;i<count;i++){
+      const c=i<count/2?"white":i>=5*count/6||i%2?"red":"white";
+      lamp(g,left+(i+.5)*length/count,center,c,Math.min(2.45,length/count*.32),"lt-rcls");
+    }
+  }
   if(instrument){
     P(g,`M${cautionX} ${top-14} v-8 H${right} v8`,{stroke:colors.yellow,w:1});
-    T(g,right,top-31,"Last 2,000 ft",{size:12,anchor:"end",fill:colors.yellow});
+    T(g,right,top-31,long?"Last 2,000 ft":"Last 1,500 ft",{size:12,anchor:"end",fill:colors.yellow});
   } else T(g,right,top-31,"White edges",{size:12,anchor:"end"});
   T(g,left-10,bottom+39,"Threshold",{size:12,fill:colors.green});
   T(g,right+10,bottom+39,"Far end",{size:12,fill:colors.red,anchor:"end"});

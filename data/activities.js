@@ -123,9 +123,9 @@ export const ACTIVITIES = {
   "ap4/learn": ["Pick a red sign, a black sign and a yellow sign. Say what each one tells you."],
   "ap4/drill": ["Cover the choices and say the whole message. After a miss, compare the two signs side by side."],
   // AP5 · Airport Lighting
-  "ap5/papi": ["Move the glidepath up and down. Count the red lights at each height."],
+  "ap5/papi": ["Lower your eye from 3° to 2.8°. Switch to two lights. Do both systems show the same change?"],
   "ap5/vasi": ["Compare Low, On and High. Watch the near and far bars separately."],
-  "ap5/rwy": ["Look at the red lights before crossing. Does your decision change when the lights go out?", "Compare Runway and Taxiway. Follow the edge lights, then the centerline."],
+  "ap5/rwy": ["Look at the red lights before crossing. Does your decision change when the lights go out?", "Compare 6,000 ft and 3,000 ft. Where does the yellow start on each? Then find the taxiway edges."],
   "ap5/bcn": ["Use Key the mic to activate the example lights. Then select Beacon and compare the flashes."],
   // AP6 · Wind Indicators & Light Signals
   "ap6/seg": ["Turn the wind around. Watch the sock, runway number and traffic pattern together."],
@@ -425,7 +425,7 @@ export const OPENERS = {
   "ap3/hs": "Find where a pilot could miss an instruction or overlook another airplane.",
   "ap3/lahso": "The tower offers a landing clearance with a stopping limit. Can you accept it?",
   "ap4/learn": "Start with the background color. It tells you what kind of message to expect.",
-  "ap5/papi": "Look for a single row of four lights beside the runway.",
+  "ap5/papi": "Look for a single row of lights beside the runway.",
   "ap5/vasi": "This time the lights form two bars at different distances from you.",
   "ap5/rwy": "You're approaching a runway on a taxiway. Which lights are a warning?",
   "ap5/bcn": "You’ve found the airport beacon, but the runway is still dark.",

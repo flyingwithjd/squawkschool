@@ -109,7 +109,7 @@ export const ANSWERS = {
   "ap4/learn": "The taxiway location sign has yellow lettering on black. A mandatory instruction sign has a white inscription on red.",
   "ap4/drill": "A black location sign names your current surface. A yellow direction sign points to a route. A red runway holding position sign identifies a boundary to respect before entering the runway.",
 
-  "ap5/papi": "On a four-light PAPI, two white and two red indicate the path. More white means high. More red means low.",
+  "ap5/papi": "On path you see two white and two red with four lights, one of each with two. As the eye rises above the transitions more lights look white. As it drops more look red.",
   "ap5/vasi": "From the approach, the far bar looks red above the near white bar. That’s the on-path picture for a two-bar VASI.",
   "ap5/rwy": "Runway edges are white, with yellow in the caution zone on instrument runways. Taxiway edges are blue.",
   "ap5/bcn": "Look up pilot-controlled lighting for that airport in the Chart Supplement or the applicable approach chart. It may use CTAF, but check the published frequency.",

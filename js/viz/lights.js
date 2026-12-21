@@ -2,7 +2,8 @@
 // approach sketches are illustrative. The colors are the teaching signal.
 import { chips, slider } from "./base.js?v=c7741bf882";
 import { pxScene } from "./kit.js?v=c7741bf882";
-import { h } from "../core/util.js?v=c7741bf882";
+import { h,s } from "../core/util.js?v=c7741bf882";
+import {beamSection,placeEye,papiColors} from "./light-beams.js?v=c7741bf882";
 import { responsive } from "./phone.js?v=c7741bf882";
 import { approach, beacon, beacons, colors, pilotControlled, runwayLights, taxiLights } from "./airport-lights.js?v=c7741bf882";
 
@@ -18,7 +19,7 @@ const levels = { 7:[1,"High"], 5:[.58,"Medium"], 3:[.27,"Low"] };
 
 export const mount = responsive(build);
 function build(host, opts, _phone, saved) {
-  const values = {papi:3,vasi:"on",runway:"1",beacon:"land",...saved.values};
+  const values = {papi:3,units:"4",vasi:"on",runway:"1",beacon:"land",...saved.values};
   const pcl = saved.pcl ?? { start:0, count:0, level:0, until:0 };
   let mode = saved.mode ?? opts.mode ?? "papi";
   let lights, timer, count, white, guide;
@@ -26,9 +27,12 @@ function build(host, opts, _phone, saved) {
   const {F} = scene;
   const control = h("div",{class:"lt-ctrl"});
   const key = h("div",{class:"lt-key viz-key"},h("span",{}),h("b",{}));
-  F.stage.after(key);
-  chips(F.ctrl,Object.entries(NAMES),mode,choose,{label:"Lighting"});
+  const strip=h("div",{class:"viz-key"});
+  const profile=s("svg",{viewBox:"0 0 360 133",class:"lt-section","aria-hidden":"true"},strip);
+  strip.append(key);
+  F.stage.after(strip);
   F.ctrl.append(control);
+  chips(F.ctrl,Object.entries(NAMES),mode,choose,{label:"Lighting"});
   F.on(()=>clearTimeout(timer));
 
   function status(left,right) {
@@ -39,14 +43,12 @@ function build(host, opts, _phone, saved) {
   function paint(g,W,H){
     switch(mode) {
       case "papi":
-        guide=g;
-        approach(g,W,H,mode,3,[0,1,2,3].map(i=>i<white?"white":"red"));
-        setAngle(values.papi);
+        guide=approach(g,W,H,mode,values.papi,papiColors(values.units,values.papi));
         break;
       case "vasi":
-        approach(g,W,H,mode,3,positions[values.vasi]); break;
+        approach(g,W,H,mode,{below:2.3,on:3,above:3.7}[values.vasi],positions[values.vasi]); break;
       case "runway":
-        runwayLights(g,W,H,values.runway==="1"); break;
+        runwayLights(g,W,H,values.runway); break;
       case "taxi":
         taxiLights(g,W,H); break;
       case "beacon":
@@ -57,26 +59,24 @@ function build(host, opts, _phone, saved) {
         break;
     }
   }
-  // Outside to inside for a four-unit PAPI on the left. Change the existing
-  // lamps and sight line while dragging, without reconstructing the runway.
-  function setAngle(a) {
+  function setAngle(a){
+    const moved=values.papi!==a;
     values.papi=a;
-    const n=[2.5,2+50/60,3+10/60,3.5].filter(v=>a>v).length;
-    if(guide){
-      const scale=1+(a-3)*.105;
-      guide.setAttribute("transform",`translate(0 ${(1-scale)*(scene.H-19)}) scale(1 ${scale})`);
-      if(n!==white) guide.querySelectorAll(".lt-guide").forEach((unit,i)=>{
-        const color=i<n?"white":"red";
-        unit.dataset.color=color;
-        unit.setAttribute("fill",colors[color]);
-      });
-    }
+    const pattern=papiColors(values.units,a);
+    const n=pattern.filter(c=>c==="white").length;
+    const half=pattern.length/2;
+    const state=n===half?"On glidepath":(n>half?"High":"Low");
+    if(moved&&guide)guide.aim(a);
+    placeEye(profile,true,a,pattern);
     if(white===n)return;
     white=n;
-    status("Pilot view",n+" white · "+(4-n)+" red");
-    F.caption("PAPI",["Low","Slightly low","On glidepath","Slightly high","High"][n]);
+    guide?.lamps.forEach((unit,i)=>{
+      unit.dataset.color=pattern[i];
+      unit.setAttribute("fill",colors[pattern[i]]);
+    });
+    status("Pilot view",n+" white · "+(pattern.length-n)+" red");
+    F.caption("PAPI",half===2&&Math.abs(n-half)===1?"Slightly "+state.toLowerCase():state);
   }
-
   function choose(next) {
     clearTimeout(timer);
     guide=null; lights=null; white=null;
@@ -87,25 +87,39 @@ function build(host, opts, _phone, saved) {
       chips(control,options,values[mode],v=>{values[mode]=v;change(v);scene.redraw()}, {label});
       change(values[mode]);
     };
+    const angled=mode==="papi"||mode==="vasi";
+    profile.style.display=angled?"block":"none";
+    profile.innerHTML=angled?beamSection(mode==="papi",values.units):"";
     if(mode==="papi"){
-      slider(control,{label:"Your glidepath",min:2,max:4.2,step:.05,value:values.papi,fmt:a=>a.toFixed(2)+"°",oninput:setAngle});
-      setAngle(values.papi);
-      F.explain('Two white and two red mark this example 3° path. More white means high. More red means low. Align with the runway before descending. Check the published angle and restrictions. <span class="src">AIM 2-1-2</span>');
+      slider(control,{label:"Viewing angle",min:2,max:4.2,step:.05,value:values.papi,fmt:a=>a.toFixed(2)+"°",oninput:setAngle});
+      const configure=u=>{
+        values.units=u;
+        white=null;
+        guide=null;
+        profile.innerHTML=beamSection(true,u);
+        setAngle(values.papi);
+        F.explain((u==="2"?"One white and one red":"Two whites and two reds")+
+          ' bracket this 3° path. Each line marks a different lamp’s color change. Above it you see white, below it red. Confirm alignment with the runway before descending. <span class="src">AIM 2-1-2</span>');
+      };
+      chips(control,[["4","Four lights"],["2","Two lights"]],values.units,u=>{configure(u);scene.redraw();},{label:"PAPI installation"});
+      configure(values.units);
     }else if(mode==="vasi"){
       picks([["below","Low"],["on","On"],["above","High"]],"Position",id=>{
         const [far,near,name,text]=positions[id];
+        placeEye(profile,false,id,[far,near]);
         status("Pilot view","Far "+far+" · Near "+near);
         F.caption("Two-bar VASI",name);
-        F.explain(text+' This example uses a 3° path. Check the published angle and restrictions. <span class="src">AIM 2-1-2</span>');
+        F.explain(text+' The eye sees white above each transition line and red below it. Find the eye relative to the near and far beams. Check published restrictions. <span class="src">AIM 2-1-2</span>');
       });
     }else if(mode==="runway"){
-      picks([["1","Instrument"],["0","Visual"]],"Runway",id=>{
-        const instrument=id==="1";
+      picks([["1","6,000 ft"],["short","3,000 ft"],["0","Visual"]],"Instrument runway length or visual runway",id=>{
+        const instrument=id!=="0";
         status("Plan view","Landing direction →");
         F.caption("Runway lights",instrument?"Instrument runway":"Visual runway");
         F.explain((instrument?
-          "White edge lights turn yellow over the last 2,000 ft or half the runway, whichever is less.":"The runway edge lights are white.")+
-          ' The threshold shows green to arrivals. The far end shows red. The two flashing white lights identify the threshold (REIL). <span class="src">AIM 2-1-3, 2-1-4</span>');
+          "The yellow edges cover the last 2,000 ft or half the runway, whichever is less.":"The runway edge lights are white.")+
+          (id==="1"?" Here the centerline changes from white to alternating red and white with 3,000 ft left, then all red for the final 1,000 ft.":"")+
+          ' Green faces arrivals. Red marks the far end. The white REIL pair flashes together. Spacing simplified. <span class="src">AIM 2-1-3 to 2-1-5</span>');
       });
     }else if(mode==="taxi"){
       status("Plan view","Taxi direction ↑");

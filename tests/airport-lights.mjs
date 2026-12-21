@@ -21,6 +21,20 @@ await diagramTest(async({open,press,fit})=>{
     assert.deepEqual(await lamps(".lt-guide"),Array.from({length:4},(_,i)=>i<count?"white":"red"));
     assert.equal(await fig.locator(".lt-key b").textContent(),count+" white · "+(4-count)+" red");
   }
+  const elevation=()=>fig.locator(".lt-section-plane").getAttribute("transform");
+  const before=await elevation();
+  await angle.fill("3.1");
+  assert.notEqual(await elevation(),before,"eye should move between transitions");
+  await angle.fill("2.8");
+  assert.deepEqual(await lamps(".lt-guide"),["white","red","red","red"]);
+  await pick("2");
+  for(const [a,pair] of [[2.8,["white","red"]],[3.3,["white","white"]],[2.65,["red","red"]]]){
+    await angle.fill(String(a));
+    await stable();
+    assert.deepEqual(await lamps(".lt-guide"),pair);
+  }
+  await pick("4");
+  await angle.fill("3.05");
   await pick("vasi");
   for(const [v,far,near] of [["on","red","white"],["below","red","red"],["above","white","white"]]){
     await pick(v);
@@ -33,6 +47,17 @@ await diagramTest(async({open,press,fit})=>{
   await stable();
   assert.equal(await fig.locator(".lt-reil").count(),2);
   assert.ok((await lamps(".lt-lamp")).includes("yellow"));
+  const center=await lamps(".lt-rcls");
+  assert.ok(center.length);
+  assert.deepEqual(center,center.map((_,i)=>i<center.length/2?"white":i>=5*center.length/6||i%2?"red":"white"));
+  const edges=await lamps(".lt-lamp:not(.lt-rcls):not(.lt-reil)");
+  const caution=edges.filter(c=>c==="yellow").length;
+  assert.equal(caution*2,edges.filter(c=>c==="white").length);
+  await pick("short");
+  await stable();
+  const short=await lamps(".lt-lamp:not(.lt-reil)");
+  assert.equal(short.filter(c=>c==="yellow").length,short.filter(c=>c==="white").length);
+  assert.equal(await fig.locator(".lt-rcls").count(),0);
   await pick("0");
   await stable();
   assert.ok(!(await lamps(".lt-lamp")).includes("yellow"));

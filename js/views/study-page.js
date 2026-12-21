@@ -23,6 +23,7 @@ const topics = {
   "gl2/other": {turbines:"Following power through a turbine"},
   "gl4/radar": {surveillance:"Primary radar", worked:"Changing frequencies."},
   "ap3/hs": {"hot-spots":"Collision on the ground.",worked:"Before you move."},
+  "ap5/rwy": {worked:"Red lights ahead.",lights:"Find the threshold."},
   "ap2/elem": {rwymarks:"two broad","final-view":"Steady aim."},
   "gl4/see": {bearing:"Steady bearing", "clear-turn":"Clear the turn."},
   "fl2/att": {controls:"Set the attitude", "sight-picture":"Bring the view inside"},

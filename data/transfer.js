@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "ap5-01": [
+    "One white lamp on an on-path four-light PAPI turns red. Which way did your eye move relative to the path?",
+    "Below it", "Above it",
+    "Each lamp sends red below its transition. A third red means slightly below path. You still need the runway or its lights for lateral alignment.", "AIM 2-1-2 · PHAK 14"
+  ],
+  "ap5-11": [
+    "At the next airport there are two quick white flashes between greens. Which detail changes your identification?",
+    "The white double flash indicates a military field", "The green flash identifies a water airport",
+    "Military and civilian land airports can share the two colors. Count the whites between successive greens. Water airports use yellow with white.", "AIM 2-1-9"
+  ],
   "ap4-02": [
     "Taxiing from the other side of the same runway, you face 33-15. Where is the threshold for 15 now?",
     "To your right", "Still on your left",

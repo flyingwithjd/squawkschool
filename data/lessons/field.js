@@ -223,9 +223,9 @@ export default {
       c: ["Vertical guidance within the system’s usable area", "Safe obstacle clearance regardless of lateral position", "Positive lateral alignment with the landing runway"], a: 0,
       why: "A VASI gives vertical guidance. Establish visual runway alignment before initiating descent on it and observe published limitations. The color pattern alone cannot locate you laterally.", src: "AIM 2-1-2" },
     { id: "ap5t-02", t: "ap5.rwy", sec: "rwy",
-      q: "A four-unit PAPI shows two red and two white. You descend below the indicated path. How does the row change as your viewing angle drops?",
-      c: ["More lights appear red", "All four alternate red and white", "More lights appear white"], a: 0,
-      why: "Two white and two red indicates on path. As the approach gets lower, three red and then four red indicate increasing deviation below the path. Recheck stability and be ready to go around.", src: "AIM 2-1" },
+      q: "During rollout the runway centerline lights change from alternating red and white to all red. How much runway remains when that change begins?",
+      c: ["1,000 ft", "2,000 ft", "3,000 ft"], a: 0,
+      why: "The centerline starts alternating at 3,000 ft remaining. After 2,000 ft of alternating lights, all the lights are red for the last 1,000 ft. The yellow edge lights give a separate caution cue.", src: "AIM 2-1-5" },
   ],
   ap6: [
     { id: "ap6t-01", t: "ap6.seg", sec: "seg",
