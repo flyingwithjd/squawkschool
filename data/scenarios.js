@@ -19,7 +19,7 @@ export const SCEN = {
           ["Ask if they mind a quick departure.", "poor", "A radio agreement still leaves the other traffic and the spacing unverified."]] }],
       deb: "A radio call helps people find each other. It can’t tell you the runway is yours." },
     { id: "taxi", t: "A runway you didn't expect", reading: "gl4/incursion", acs: ["PA.II.D.R2", "PA.II.D.R4"], src: "AIM 4-3-18 · 14 CFR 91.129(i) · PHAK 14",
-      set: "You usually leave on Runway 27. Today Ground says, “Runway Nine, taxi via Bravo, hold short of Runway One Eight.” A separate runway crosses Bravo.",
+      set: "You usually leave on Runway 27. Today Ground says, “Runway Nine, taxi via Bravo, hold short of Runway One Eight.” The sign ahead marks the crossing of Runway 18/36.",
       steps: [
         { q: "Which readback goes with your callsign?", o: [
           ["“Runway 9 via Bravo, hold short Runway 18.”", "best", "You confirmed both the assigned runway and the specific runway you must stop before. Check the diagram before moving."],
@@ -37,7 +37,7 @@ export const SCEN = {
           ["Stay at or above its path and touch down beyond it.", "best", "Vortices trail the lifting wing and sink. Note its touchdown and check how much runway will remain for you."],
           ["Fly a little lower and land on the jet’s marks.", "poor", "Flying below the jet’s glidepath can put you in the descending vortices."],
           ["Fly a steeper path to touch down short of the jet.", "poor", "A steeper approach still takes you through the wake if you aim short of the touchdown point."]] },
-        { q: "The jet floats a long way. Landing beyond it would leave less runway than you planned. What now?", o: [
+        { q: "The jet floats a long way. Landing beyond it leaves less runway than your minimum. What now?", o: [
           ["Go around and tell Tower.", "best", "Keep clear of the jet’s wake during the go-around and coordinate with Tower. A light quartering tailwind can keep wake near your path."],
           ["Aim for the jet’s tire marks.", "poor", "The touchdown marks are where the jet stopped generating substantial lift. There is little margin there."],
           ["Touch down just before the jet.", "poor", "Chasing extra pavement would put you under the jet’s flight path."]] }],

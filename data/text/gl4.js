@@ -68,6 +68,22 @@ export default {
 
 // Questions for discussion, a causal explanation and a second case with one change.
 export const reasoning = {
+  "incursion": {
+    question: "How can your wheels be clear and the runway still occupied?",
+    why: "The fuselage extends behind the main wheels. Leaving the runway normally means passing the dashed lines and then the solid lines with every part of the aircraft, including the tail.",
+    change: "Reverse direction. You approach the same runway on the same taxiway. Which part must you watch now?",
+    answer: "The solid lines come first. Keep the nose, propeller, wings and every other part behind the marking until authorized. Check for traffic before entering.",
+    find: "hold short line, runway holding position marking, taxi clear, tail clearance, dashed vs solid, runway incursion",
+    source: "AIM 2-3-5, 4-3-18, 4-3-21",
+  },
+  "kinds": {
+    question: "How can a current chart show an open runway you can’t use?",
+    why: "A chart describes the published layout. A notice can close the runway between editions. Check both ends and compare the effective times in UTC with the full window you need.",
+    change: "Instead the notice says “TWY A CLSD.” Does the same runway close?",
+    answer: "That closes Taxiway Alpha. Check what part and when. Look for an approved route to and from the usable runway before relying on it.",
+    find: "NOTAM, notice to airmen, notice to air missions, closure times, UTC, Chart Supplement, FDC NOTAM",
+    source: "AIM 5-1-3 · PHAK 14 · 14 CFR 91.103",
+  },
   "tower": {
     question: "Why does it matter where on the runway you line up?",
     why: "At an intersection you leave pavement behind you. A closure at the far end takes away more of the distance you could use. Compare the actual length ahead with your takeoff needs and margin.",

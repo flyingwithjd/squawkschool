@@ -56,17 +56,17 @@ function arrival(id,second) {
   return taxiway("M181 161V53")+runway(141,53,234)+
     path("M-4 53H135",gold,1.6,"none","6 5")+
     path("M169 91H193 M169 87H193",pale,1.6)+path("M169 83H193 M169 79H193",pale,1.5,"none","3 3")+
-    plane(second && waiting ? 26:64,53,56,90)+plane(181,waiting?122:54,64)+
-    text(12,111,waiting ? (second?"3 MI CALL":"1 MI FINAL") : "SHORT FINAL",gold,15,"start")+
+    (second && waiting?bracket(40,34,48,38,8,gold)+text(64,61,"?",gold,24):plane(64,53,56,90))+plane(181,waiting?122:54,64)+
+    text(12,111,waiting ? (second?"3 MI REPORT":"1 MI FINAL") : "SHORT FINAL",gold,15,"start")+
     text(222,waiting?128:102,waiting?"YOU":"OCCUPIED",white,15,"start");
 }
 function taxi(second) {
   return taxiway("M-10 113H203Q232 113 232 87V34")+runway(124,-12,190,90)+runway(196,34,182)+
     path("M93 102v22 M89 102v22",pale,1.6)+path("M97 102v22 M101 102v22",pale,1.4,"none","3 3")+
-    rect(72,63,35,23,"#a23c34","#e7a99b",2)+text(89,80,"18",white,16)+
-    text(93,28,"18",ice,16)+text(258,82,"RWY 09",white,16,"start")+
+    rect(33,63,74,23,"#a23c34","#e7a99b",2)+text(70,80,"18–36",white,16)+
+    text(93,28,"18",ice,16)+text(258,82,"RWY 9",white,16,"start")+
     rect(159,126,24,23,dark,gold,2)+text(171,143,"B",gold,17)+
-    plane(second?64:39,113,54,90);
+    plane(second?58:39,113,54,90);
 }
 function jet(x,y) {
   const wing="M6 0L-20 -46L-26 -46L-12 -3Z";
@@ -78,11 +78,14 @@ function jet(x,y) {
     path("M-37 0H-23M29 -4L33 0 29 4M21 0H-13",pale,1,"none","3 1"));
 }
 function wake(second) {
-  const x=second?251:168;
-  return runway(86,78,294)+path("M0 78H80",ice,1,"none","5 6")+
+  const x=second?260:168;
+  return runway(86,78,258)+path("M0 78H80",ice,1,"none","5 6")+
     N(2,i=>path(`M${x-22} ${i?120:36}q-27 ${i?13:-13} -56 0t-57 0t-57 0`,gold,1.5,"none","6 3"))+
     jet(x,78)+path(`M${x} 27V133`,pale,1.6,"none","3 4")+
-    text(18,21,"JET TOUCHDOWN",gold,15,"start")+text(342,145,"RUNWAY LEFT",white,15,"end");
+    text(18,21,"JET TOUCHDOWN",gold,15,"start")+
+    path(`M${x} 120V131M${x} 126H344M344 120V131`,ice,1.2)+
+    text((x+344)/2,148,"REMAINING",white,14)+
+    text(16,145,"WIND",ice,14,"start")+path("M17 86L58 100L50 88M58 100L43 103",ice,2);
 }
 function wind(from,label,taxi=false) {
   const x=taxi?176:171;

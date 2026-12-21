@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl4x-13": [
+    "Ground assigned Runway 27. Your route crosses 18 and you heard no crossing clearance. What changes that?",
+    "An explicit clearance to cross 18", "A pilot reporting clear of 18",
+    "A runway can be empty and still require a crossing clearance. Hold short and ask Ground before moving across the marking.", "AIM 4-3-18 · 14 CFR 91.129(i)"
+  ],
   // gl1 · Introduction to the Airplane
   "gl1-02": [
     "The rudder is moving. The fin ahead of it stays still. Which parts belong to the empennage?",
