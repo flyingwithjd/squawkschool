@@ -152,16 +152,21 @@ export default {
       kdr: { k: "Dehydration, heatstroke, nutrition and hypothermia.", d: "Plan water, food and clothing for the flight.", r: "Summer heat; winter forced landing.", codes: ["PA.I.H.K1i", "PA.I.H.K1j"] } },
 
     { id: "eyes", label: "Vision in flight · PHAK 17 · AIM 8-1-6", title: "Seeing other airplanes",
-      body: `<p>Vision is the most important sense for safe flight. Only a tiny central area of the retina, the <strong>fovea</strong>, sees sharp detail. An airplane you'd recognize at <strong>7 miles</strong> in foveal vision might have to be as close as <strong>0.7 miles</strong> before you'd spot it off to the side. <span class="src">AIM 8-1-6</span></p>
-<p><strong>Scan</strong> in short, regular eye movements of <strong>no more than 10°</strong>, pausing <strong>at least 1 second</strong> on each area. Spend no more than about 4–5 seconds inside for every 16 seconds outside. <span class="src">AIM 8-1-6</span></p>
-<ul><li><strong>Blind spot</strong>: where the optic nerve meets the retina, each eye has no rods or cones. Both eyes together cover it, but a windshield divider can hide a target from one eye while the blind spot hides it from the other. Move your head.</li>
-<li><strong>Empty-field myopia</strong>: above clouds or in haze, with nothing to focus on, your eyes relax to 10–30 ft, so you look without seeing. Focus on distant objects or lights.</li>
-<li>Day, dusk and night vision (photopic, mesopic and scotopic) are in the Night Operations lesson.</li></ul>
-<p><span class="src">PHAK 17</span></p>`,
-      viz: { type: "scanblock" },
-      body2: `<p><strong>Collision clues</strong>: a target with <strong>no relative motion</strong> that just grows larger is on a collision course. Clean the windshield, and remember most midair collisions happen in good weather, near airports and VORs. <span class="src">AIM 8-1-8</span></p>
-<p><strong>Glare</strong>: sunglasses should pass about 15% of light (absorb at least 85%), with neutral color. <span class="src">AIM 8-1-6</span></p>
-<p><strong>Which airplane is closer?</strong> Each eye sees a slightly different view of nearby objects. That binocular cue weakens at flying distances. A small airplane close in can look the same size as a larger one farther away. Compare motion against the background and changes in apparent size. Haze reduces contrast and can make objects seem farther away. <span class="src">PHAK 17</span></p>`,
+      first: { more: "How to see traffic and recognize closing speed", text: `A passenger sees an airplane just right of the nose. You see blue sky. How can you both be looking in the right place?</p><p><strong>Scan in short steps.</strong> Pause at least a second in each block, then shift your head to check behind the post. There are two airplanes in the picture.` },
+      body: `<h3>Give your eyes a chance</h3>
+<p>In daylight the [[fovea]] gives you the finest detail. In one AIM example, an airplane recognizable at 7 miles straight ahead may need to be within 0.7 miles to be recognized off center. You might notice movement at the edge of your view, yet still miss what made it.</p>
+<p><strong>Scan in short, regular steps.</strong> Move your eyes no more than <strong>10°</strong> at a time. Pause for <strong>at least one second</strong> in each area. Cover the visible sky above and below the horizon. Shift your head around posts, wings and struts. The AIM suggests keeping inside checks to about four or five seconds for every 16 seconds outside. <span class="src">AIM 8-1-6</span></p>
+<p><strong>Where the optic nerve leaves the retina</strong> there are no rods or cones. One eye usually covers the other’s [[anatomical blind spot]]. A windshield post can block that second view. Try the Blind spot demonstration with one eye covered on the ground. <span class="src">PHAK 17, fig. 17-15</span></p>
+<p>In haze or over a blank cloud deck, [[empty-field myopia]] can leave your eyes focused just 10 to 30 feet away. Pick a distant feature or light to reset your focus, then resume your [[scan]]. Allow time for your eyes to refocus after looking at the panel. <span class="src">AIM 8-1-6</span></p>`,
+      viz: [{type:"scanblock"},{type:"blindspot"},{type:"bearing",opts:{initial:1}}],
+      body2: `<h3>Nearly fixed and getting bigger</h3>
+<p>On a steady heading, traffic that grows larger without moving up, down or sideways is an urgent collision warning. This is [[constant bearing, decreasing range]]. Act immediately to avoid a collision. Keep the other airplane in sight and resume scanning for more traffic. A changing bearing alone doesn’t guarantee clearance.</p>
+<p>A small airplane close by can look the same size as a larger one farther away. Watch how the picture changes. Stay alert near airports, airways and VORs, even in good weather with radar service. Clean the windshield and organize charts and frequencies before flight to protect outside time. <span class="src">AIM 8-1-8</span></p>
+<h3>As the light changes</h3>
+<p>For daytime glare, the AIM suggests neutral, low-distortion sunglasses absorbing at least 85% of visible light. Remove them for night flying. <span class="src">AIM 8-1-6</span></p>
+<ul><li><strong>Daylight.</strong> Cones give [[photopic vision]] fine detail and color. Look directly at the target.</li>
+<li><strong>Twilight.</strong> Rods and cones share the work in [[mesopic vision]]. Color and detail fade.</li>
+<li><strong>Very dim light.</strong> Rods give [[scotopic vision]] sensitivity with little detail or color. Look 5° to 10° off center for a faint light. The [[night blind spot]] comes from a lack of rods at the center of vision. Allow at least 30 minutes in darkness for full adaptation. <span class="src">PHAK 17 · AIM 8-1-6</span></li></ul>`,
       kdr: { k: "Vision in flight, blind spot, empty-field myopia, scanning.", d: "Scan effectively and recognize a collision course.", r: "Heads-down time; haze; window posts.", codes: ["PA.I.H.K1k", "PA.I.H.R3"] } },
 
     { id: "dcs", label: "Scuba diving and DCS · PHAK 17 · AIM 8-1-2", title: "Scuba diving and decompression sickness",
@@ -180,6 +185,14 @@ export default {
 };
 
 export const reasoning = {
+  "eyes": {
+    question: "Why could the most urgent traffic be the hardest to notice?",
+    why: "A target moving across the windshield catches your attention. On a steady heading a collision threat may stay in one tiny patch of sky while it grows. A continuous sweep or a windshield post can hide that change.",
+    change: "Your passenger can see a dot right of the nose. A post blocks the view from your seat. Does a radar advisory mean you can simply wait for the next call?",
+    answer: "Keep looking outside. Shift your head, scan small areas near the reported position and let ATC know if you still don’t see it. A radar advisory supplements your lookout. Take prompt action to avoid a collision.",
+    find: "spotting airplanes,blind spots,eye scan,windshield post,airplane getting bigger,glare,seeing traffic,sunglasses",
+    source: "AIM 8-1-6 · AIM 8-1-8",
+  },
   "opt": {
     question: "Why can a runway look wrong even when you’re on the correct path?",
     why: "Familiar width, lighting and surrounding detail help you estimate height and distance. A smaller runway image can be a narrower runway at the same distance.",

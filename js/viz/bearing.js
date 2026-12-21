@@ -60,7 +60,7 @@ function background(g) {
 }
 
 
-export function mount(host) {
+export function mount(host,{initial=0,draft={}}={}) {
   const F = frame(host, {cls:"capin lookout",heading:true,corners:{tl:"Windshield view",tr:"Traffic enlarged"}});
   const prompt = h("p", {class:"chart-task"}, "Which airplane grows larger while staying in the same spot?");
   F.stage.before(prompt);
@@ -75,7 +75,7 @@ export function mount(host) {
     const label = s("text",{y:83,"text-anchor":"middle","font-size":23,fill:ice},g);
     return {trail,plane,label};
   });
-  let scene=0, t=0, raf=0, pick=null;
+  let scene=draft.scene??initial, t=draft.t??0, raf=0, pick=draft.pick??null;
   const controls = h("div",{class:"lookout-time"});
   const watch = h("button",{type:"button",class:"btn"}, "Play");
   const bar = slider(controls, {label:"Time",value:0,min:0,max:end,step:.1,fmt:v=>v.toFixed(1)+" s",
@@ -145,5 +145,5 @@ export function mount(host) {
   const observer = new IntersectionObserver(([entry])=>{ if(!entry.isIntersecting) pause(); });
   observer.observe(F.root);
   draw(); update();
-  return {destroy(){ observer.disconnect(); pause(); F.destroy(); }};
+  return {destroy(){ observer.disconnect(); pause(); Object.assign(draft,{scene,t,pick}); F.destroy(); }};
 }

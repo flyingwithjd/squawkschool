@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl17-46": [
+    "You’re making short stops in each patch of sky. A reported airplane still isn’t visible behind a doorpost. What changes the geometry of that search?",
+    "Shift your head and rescan the area beyond the post", "Keep your head centered and switch to a faster sweep",
+    "A nearby post moves across the background as you shift your head. Quick eye movements alone can leave the same patch hidden. Check above and below the horizon too.", "AIM 8-1-6 · PHAK 17"
+  ],
   "gl17-32": [
     "The visual slope lights show you on path. The pavement is much wider than at home and makes you feel low. What might happen if you try to match the picture at home?",
     "You may raise the approach and flare high", "You may descend early and land short",

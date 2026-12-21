@@ -119,6 +119,9 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Scan|block scan|scanning for traffic|visual scanning|visual scan",
+  "Anatomical blind spot|physiological blind spot|optic disc|day blind spot|optic nerve blind spot",
+  "Constant bearing, decreasing range|constant bearing|collision course|fixed bearing|CBDR|no relative motion|midair collision",
   "Runway width illusion|narrow runway|wide runway|runway width",
   "Runway slope illusion|upsloping runway|downsloping runway|runway and terrain slopes illusion|runway slope",
   "Semicircular canal|semicircular canals|endolymph|vestibular system",
@@ -846,10 +849,6 @@ group("gl17/opt", "PHAK Ch 17", [
 
 group("gl15/vision", "PHAK Ch 17", [
   ["Rhodopsin", "A light-sensitive pigment in the retina’s rods. Bright light bleaches it and sensitivity takes time to recover in darkness."],
-]);
-
-group("gl4/see", "PHAK Ch 14, 17", [
-  ["Scan", "Deliberately sample small overlapping sectors with brief stops for focus, checking blind spots and returning outside after panel work. A constant bearing with little relative motion is a warning."],
 ]);
 
 group("rc1/tech", "PHAK Ch 14, 16, AIM 4-2", [

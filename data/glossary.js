@@ -1,6 +1,9 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Scan": { def: "Looking for traffic in short, regular steps of up to 10 degrees. Pause at least one second per area, check around obstructions and repeat.", src: "AIM 8-1-6", page: "gl17/eyes" },
+  "Anatomical blind spot": { def: "A gap in each eye’s field of vision where the optic nerve leaves the retina. A window post can hide a target from one eye just where the other eye has a blind spot.", src: "PHAK 17", page: "gl17/eyes" },
+  "Constant bearing, decreasing range": { def: "Traffic grows larger while staying in nearly the same direction relative to your aircraft on a steady heading. Treat it as a collision threat.", src: "AIM 8-1-8", page: "gl17/eyes" },
   "Runway width illusion": { def: "A narrower runway than you’re used to can make you feel high and fly low. A wider one can make you feel low and fly high.", src: "AIM 8-1-5 · PHAK 17", page: "gl17/opt" },
   "Runway slope illusion": { def: "Rising pavement or terrain can make you feel high and tempt you to fly a lower approach. A downslope can do the reverse.", src: "AIM 8-1-5 · PHAK 17", page: "gl17/opt" },
   "Semicircular canal": { def: "One of three fluid-filled channels in each inner ear. They sense changes in rotation. The sensation of turning can fade in a steady turn.", src: "PHAK 17", page: "gl17/sd" },
