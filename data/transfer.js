@@ -2,6 +2,21 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl14-24": [
+    "You’re tracking inbound on the 080° radial. With no wind, what course would you set for a centered TO?",
+    "260°", "080°",
+    "The 080° spoke points out from the station. Returning along it calls for the reciprocal.", "PHAK 16"
+  ],
+  "gl14-25": [
+    "The Morse identifier matches the chart on a receiver with no decoder. There’s no recorded voice. Have you identified the station?",
+    "Yes, the transmitted Morse matches", "No, both Morse and voice are needed",
+    "A matching transmitted identifier is positive evidence. Hearing both forms is unnecessary. Still check facility status before use.", "AIM 1-1-3"
+  ],
+  "gl14-26": [
+    "You’re northwest of the station. A centered needle shows 135° TO. Which radial are you on?",
+    "315°", "135°",
+    "TO points in toward the station. Reverse 135° to find the radial extending northwest.", "IFH 9"
+  ],
   "gl14-20": [
     "Flight Service accepts your revised ETA of 0010Z in place of 2330Z. Without further word, which time would normally start search procedures?",
     "0040Z, based on the update", "0000Z, based on the original",

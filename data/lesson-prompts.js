@@ -298,7 +298,7 @@ export const PROMPTS = {
   "gl14/calc": ["When the headwind increases, what changes in your estimates of time and fuel?", "Use groundspeed"],
   "gl14/plan": ["If a landmark fails to appear on time, which entries in the log help you check your position?", "Missing a checkpoint", 0],
   "gl14/fp": ["What still has to happen after filing for the flight plan to become active?", "Activate."],
-  "gl14/vor": ["Hold your position and turn the course selector through 180°. What changes on the indicator?", "Try the course"],
+  "gl14/vor": ["Hold your position and turn the course selector through 180°. What changes on the indicator?", "Read the course."],
   "gl14/gps": ["Why can a DME reading be greater than the distance you measure on the chart?", "DME measures"],
   "gl14/lost": ["Which reminders in the memory aid would help you regain your bearings and ask for help?", "Use the 5 Cs", 1],
   "gl14/xc": ["Carry a new wind through the plan. Which heading, time and fuel figures need another look?", "crosswind can"],

@@ -68,14 +68,14 @@ export default {
       viz: { type: "worked", opts: { example: "gl14/fp" } },
       kdr: { k: "Elements of a VFR flight plan; filing, activating, closing.", d: "File, activate and close a VFR flight plan.", r: "Forgetting to close the flight plan, or not filing one at all.", codes: ["PA.I.D.K4", "PA.I.D.K5"] } },
     { id: "vor", label: "VOR · PHAK 16 · AIM 1-1-3, 1-1-4", title: "VOR navigation and radials",
-      body: `<p>Imagine looking north with a [[VOR]] due south of you. You’re on the <strong>360° radial</strong> even if you’re flying south. A radial describes where you are, measured <em>from</em> the station. To follow that line back to the station, select 180° and check for a centered needle with TO.</p>
-<p>Tune the published frequency (108.00–117.95 MHz). Verify the transmitted Morse identifier or the station’s recorded VOR voice ID. You can also check a receiver’s positive decode of the transmitted ID. A database label alone is insufficient. Don’t use an unidentified or testing facility. Terrain and altitude affect reception. <span class="src">AIM 1-1-3</span></p>
-<p><strong>Why did TO switch to FROM?</strong> As you fly over a VOR, the needle may swing sharply in the [[cone of confusion]], the region directly above the station where guidance becomes unreliable. Hold your heading through the brief swings. When the flag settles on FROM, check your outbound course. The flag depends on your position and course selection. Turning the airplane in place would not flip it. <span class="src">PHAK 16-25–27 and Glossary · AIM 1-1-3</span></p>`,
-      viz: [{ type: "vor" }, { type: "experiment", opts: { id: "radial" } }],
-      body2: `<p><strong>Try the course selector.</strong> Set the intended course with the OBS. A conventional VOR course deviation indicator (CDI) shows about 2° per dot. With the airplane heading roughly along the selected course, turn toward the needle to intercept, turn onto course as it centers and correct for wind. With the reciprocal selected the indication can be reversed. A horizontal situation indicator (HSI) combines the course and heading in one view.</p>
-<p><strong>Receiver check.</strong> For IFR use of VOR navigation, review 14 CFR 91.171. A VOT check uses 360° FROM or 180° TO, within 4°. Checkpoint tolerances are 4° on the ground or 6° airborne. The permitted difference for a qualifying dual-receiver check is 4°. <span class="src">PHAK 16 · AIM 1-1-4</span></p>
-<p><strong>Reading a pointer.</strong> A fixed-card [[ADF]] pointing 030° toward an NDB puts the beacon 30° right of your nose. Heading 070° magnetic? The magnetic bearing to the beacon is 100°. An [[RMI]] with a synchronized heading card shows that bearing directly. In a crosswind, keeping the beacon dead ahead is [[homing]] and can curve your path. To track a straight course, correct for the wind. <span class="src">PHAK 16-26, 16-29–31 · AIM 1-1-2</span></p>
-<p><strong>Why did the needle race across?</strong> The same angular deviation represents much less distance near a station. A faster groundspeed and a steeper intercept angle can also speed up the intercept. Plan to reduce the angle before centering. Verify the selected course and the TO or FROM flag instead of chasing the needle near station passage.</p><details class="worked"><summary>Can you estimate distance without a distance display?</summary><p>In a still-air exercise, with the identified station initially off the wing, a 10° bearing change takes 60 seconds at a constant heading. Read the change on a radio magnetic indicator or time successive centered bearings with a course deviation indicator. The small-angle estimate gives 60 ÷ 10 = 6 minutes to the station. At 100 knots that’s about 10 NM. Wind and geometry affect the result. Treat it as a rough cross-check. <span class="src">PHAK 16 · AIM 1-1</span></p></details>`,
+      body: `<p><strong>Where are you?</strong> Picture a wheel with a [[VOR]] at its hub. Each spoke is a [[radial]] named for its magnetic direction <em>from</em> the station. Fly south toward the hub from due north and you’re still on the 360° radial.</p>
+<p><strong>Identify the signal.</strong> Check availability, tune the charted frequency (108.00–117.95 MHz) and verify the transmitted Morse identifier, recorded VOR voice ID or a positive receiver decode of the transmitted ID. A database can show the expected name with no usable signal. Reject an unidentified or testing facility. The signal travels line of sight, so terrain can block it. <span class="src">AIM 1-1-3</span></p>
+<p><strong>Read the course.</strong> Turn the [[OBS]] until the [[CDI]] centers with FROM to read your radial. To track back on the same line, select the reciprocal (180° in this case) and look for a centered TO. Turning just the nose leaves both readings alone.</p>`,
+      viz: [{ type: "vor" }, { type: "experiment", opts: { id: "radial" } }, { type: "bearing-card" }],
+      body2: `<p><strong>Intercept the line.</strong> On the 004° radial with 360° selected, you’re 4° east of course. Facing north, the needle is two dots left. With your heading close to the selected course, turn toward the needle to converge, turn onto course as it centers and correct for wind. Flying opposite the selected course invites [[reverse sensing]]. A [[horizontal situation indicator|Horizontal situation indicator]] (HSI) draws the course on a heading card.</p>
+<p><strong>Why did the needle race across?</strong> One dot on a conventional VOR indicator is about 2°. That’s roughly a mile sideways at 30 NM and only 0.17 NM at 5 NM. Close to passage, hold your heading through the brief swings in the [[cone of confusion]]. Confirm a steady FROM and check the outbound course. <span class="src">PHAK 16 · IFH 9</span></p>
+<p><strong>Reading a pointer.</strong> A fixed-card [[ADF]] points toward an identified [[NDB]] relative to the nose. With a 070° magnetic heading and 030° on the pointer, the bearing to the beacon is 100° magnetic. An [[RMI]] with a synchronized heading card shows 100° directly. In a crosswind, keeping the needle on the nose can curve your path. Hold a wind correction to track straight.</p>
+<details class="worked"><summary>How do you check a VOR receiver for IFR use?</summary><p>Unless using an approved maintenance and checking procedure, check within the preceding 30 days. With a centered [[VOT]] signal, expect 360° FROM or 180° TO within 4°. Published checkpoints allow ±4° on the ground or ±6° airborne. Two qualifying independent receivers may differ by up to 4° when checking the same station. Record date, place, bearing error and signature. See the rule for methods and additional requirements. <span class="src">14 CFR 91.171 · AIM 1-1-4</span></p></details><details class="worked"><summary>Can you estimate distance without a distance display?</summary><p>In a still-air exercise, with the identified station initially off the wing, a 10° bearing change takes 60 seconds at a constant heading. Read the change on a radio magnetic indicator or time successive centered bearings with a course deviation indicator. The small-angle estimate gives 60 ÷ 10 = 6 minutes to the station. At 100 knots that’s about 10 NM. Wind and geometry affect the result. Treat it as a rough cross-check. <span class="src">PHAK 16 · AIM 1-1</span></p></details>`,
       kdr: { k: "VOR, CDI and HSI; tracking and intercepting; receiver checks.", d: "Determine position, intercept and track a radial, recognize station passage.", r: "Flying the wrong way on a reverse-sensing CDI; using an unidentified station.", codes: ["PA.VI.B.K1", "PA.VI.B.S2", "PA.VI.B.S3", "PA.VI.B.S4", "PA.VIII.F.K2"] } },
     { id: "gps", label: "DME, RNAV, GPS · PHAK 16 · AIM 1-1-7, 1-1-17", title: "DME, RNAV and GPS",
       body: `<ul><li><strong>DME</strong> measures <strong>slant range</strong> in NM to a VOR/DME or VORTAC. Passing directly over the antenna 6,076 ft above it shows about 1.0 NM. DME groundspeed is the rate at which that range changes. Circle the station at a constant distance and it can show zero while you fly at 100 knots.</li>
@@ -118,6 +118,30 @@ export default {
 };
 
 export const reasoning = {
+  "vor": {
+    question: "Why can two dots feel manageable far out and twitchy close in?",
+    why: "The selected course is a line through the station. Its error is an angle. At 4° off course the distance to the line is about 2.1 NM at 30 NM, but only 0.35 NM at 5 NM.",
+    change: "At a steady groundspeed, what happens if you keep the same intercept angle as the range decreases?",
+    answer: "The needle crosses the display faster. Shallow the intercept before it centers and verify the flag after station passage.",
+    find: "CDI sensitivity,reverse sensing,intercept a radial,VOR receiver check,TO FROM flag,course deviation indicator,omni bearing selector",
+    source: "PHAK 16 · IFH 9 · AIM 1-1-3",
+  },
+  "vor/2": {
+    question: "The OBS reads 240° with a centered TO. Why are you on the 060° radial?",
+    why: "The radial starts at the station. A centered TO gives the course back to the station. Reverse that course to name your position.",
+    change: "The airplane is still here but now points west. The OBS is still 240°. Which radial is it on?",
+    answer: "Still 060°. Neither turning the airplane in place nor changing the selected course moves the airplane to a different spoke.",
+    find: "find VOR radial,reciprocal,station passage,cone of confusion,radio navigation",
+    source: "PHAK 16 · IFH 9",
+  },
+  "vor/3": {
+    question: "Why do two needles point the same way but give different numbers?",
+    why: "The ADF card here starts at the nose. The RMI card puts the current heading under the top index. Both point at the same beacon.",
+    change: "Heading 350°, the beacon is 30° to the right. What should the synchronized RMI read?",
+    answer: "020° magnetic. Add 30° to 350° and subtract 360° as you pass north. The fixed card still reads 030° relative.",
+    find: "relative bearing,magnetic bearing to station,automatic direction finder,NDB homing,radio magnetic indicator",
+    source: "PHAK 16 · IFH 9 · AIM 1-1-2",
+  },
   "fp": {
     question: "You land seven minutes early. Why would anyone start looking for you?",
     why: "The destination tower saw the airplane. The service tracking your active flight plan still has an ETA and needs your arrival report.",

@@ -1,6 +1,8 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Radial": { def: "A magnetic bearing outward from a VOR, measured in the station’s reference system. North of the station is the 360° radial even when the nose points south.", src: "PHAK Ch 16 · IFH Ch 9", page: "gl14/vor" },
+  "Reverse sensing": { def: "A conventional course needle can suggest a turn away from the desired line when you fly opposite the selected course. Set the intended direction and check the source and TO/FROM flag.", src: "IFH Ch 9", page: "gl14/vor" },
   "Latitude": { def: "Angular position north or south of the equator. One minute of latitude spans about one nautical mile along a meridian.", src: "PHAK 16", page: "gl14/latlong" },
   "Longitude": { def: "Angular position east or west of the prime meridian. The ground distance between meridians shrinks toward either pole.", src: "PHAK 16", page: "gl14/latlong" },
   "Parallels": { def: "Lines circling Earth east and west at constant latitude. Two points on one parallel have the same north or south coordinate.", src: "PHAK 16", page: "gl14/latlong" },
@@ -441,13 +443,13 @@ export const GLOSSARY = {
   "GPS": { def: "Global Positioning System: satellite navigation that gives position, groundspeed and time anywhere in the world.", src: "AIM 1-1-17 · PHAK Ch 16" },
   "RNAV": { def: "Area navigation: navigating on any desired path (for example direct to a waypoint) instead of only along radio-station radials. GPS is the most common form.", src: "AIM 1-2-1 · PHAK Ch 16" },
   "RAIM": { def: "Receiver autonomous integrity monitoring: a GPS receiver's check that enough good satellites are in view to trust its position.", src: "AIM 1-1-17" },
-  "VOR": { def: "VHF omnidirectional range: a ground radio station that sends 360 radials (courses) you can fly to or from with a VOR receiver.", src: "AIM 1-1-3 · PHAK Ch 16" },
+  "VOR": { def: "VHF omnidirectional range. A ground station sends signals that let a receiver determine your bearing from that station. Your heading can change without a change of radial.", src: "AIM 1-1-3 · PHAK Ch 16" },
   "VORTAC": { def: "A VOR combined with a military TACAN station, which also gives distance (DME) to suitably equipped aircraft.", src: "AIM 1-1-3 · PHAK Ch 16" },
   "NDB": { def: "Nondirectional radio beacon: a low/medium-frequency ground station that an ADF needle in the airplane points to.", src: "AIM 1-1-2 · PHAK Ch 16" },
   "DME": { def: "Distance measuring equipment: shows the slant distance in nautical miles to a ground station.", src: "AIM 1-1-7 · PHAK Ch 16" },
   "ILS": { def: "Instrument landing system: a precision instrument approach that gives guidance both left/right (localizer) and up/down (glideslope) to the runway.", src: "AIM 1-1-9" },
-  "CDI": { def: "Course deviation indicator: the needle on a VOR or GPS display that shows whether you are left or right of the selected course.", src: "PHAK Ch 16" },
-  "OBS": { def: "Omni bearing selector: the knob on a VOR indicator that selects the course you want to fly.", src: "PHAK Ch 16" },
+  "CDI": { def: "Course deviation indicator. The needle or bar shows displacement from a selected course. Check the navigation source, selected direction and scale before interpreting it.", src: "PHAK Ch 16" },
+  "OBS": { def: "Omnibearing selector. The knob selects the course on a VOR indicator. Twisting it moves the course reference while the airplane stays where it is.", src: "PHAK Ch 16" },
   "ADS-B": { def: "Automatic Dependent Surveillance–Broadcast. A participating aircraft automatically sends its own position and other data. “Out” describes the broadcast, “In” the ability to receive. They answer different equipment questions.", src: "AIM 4-5-7 · 14 CFR 91.225" },
   "UAT": { def: "Universal access transceiver: the 978 MHz ADS-B link used below 18,000 ft in the U.S. It can also receive FIS-B weather.", src: "AIM 4-5-7" },
   "TIS-B": { def: "Traffic Information Service-Broadcast: traffic positions that ground stations broadcast to aircraft with ADS-B In.", src: "AIM 4-5-8" },

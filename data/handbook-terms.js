@@ -119,6 +119,7 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Radial|radials|VOR radial",
   "Latitude|lattitude",
   "Parallels|parallel of latitude|parallels of latitude",
   "Meridians|meridian|meridians of longitude",
@@ -691,8 +692,6 @@ group("gl14/fp", "AIM 5-3, PHAK Ch 16", [
 ]);
 
 group("gl14/vor", "PHAK Ch 16, AIM 1-1", [
-  ["Radial|radials", "The magnetic bearing outward from a VOR station in its reference system. Flying toward the station on its 090 radial requires a course of 270° before wind correction."],
-  ["Reverse sensing", "A deviation needle can suggest the wrong correction if the selected course is opposite your intended course. Check the setting, source and TO/FROM indication."],
   ["Zone of confusion|cone of confusion", "Near station passage the VOR indication becomes very sensitive and can be unreliable. Maintain a sensible heading and confirm passage before correcting."],
   ["Slant range", "Direct three-dimensional distance to a station. One nautical mile above a DME station, the distance can show about one mile even with no horizontal separation."],
   ["Standard service volume|SSV", "A published range and altitude region for expected navigation signal service. Terrain, outages and the type of facility affect usability."],

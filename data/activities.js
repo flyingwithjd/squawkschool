@@ -301,7 +301,7 @@ export const ACTIVITIES = {
   "gl14/calc": ["Keep distance fixed and reduce groundspeed. Compare the time en route, then choose Fuel needed."],
   "gl14/plan": ["Pick a leg. Change the wind and check the new heading, groundspeed and time to the next checkpoint.", "Use the checkpoint time to revise your groundspeed. See when your reserve starts to disappear."],
   "gl14/fp": ["Move from departure through the detour to parking. Which clock is Flight Service using at each point?"],
-  "gl14/vor": ["Leave the airplane in place. Turn the OBS through 180° and watch the TO/FROM indication.", "Keep the aircraft in place. Change the selected course to its reciprocal and see which indication flips."],
+  "gl14/vor": ["Change only the heading. Now reverse the selected course. Which action moved the needle?", "Select Inbound and identify the radial from a centered TO indication.", "Turn the nose 30° to the right. Which number changes on the ADF? Which stays the same on the RMI?"],
   "gl14/gps": ["Compare the GPS with the chart and a landmark. Switch to Disagrees and find the mismatch.", "Trace each screen back to its source. Can the bridge and the clock support the position?"],
   "gl14/lost": ["Locate the requested feature on the chart. Then try the Lost and Divert exercises.", "Open the five Cs and rehearse how to ask for help in your own words."],
   "gl14/xc": ["Work through the route in order. Explain each choice before moving to the next step."],

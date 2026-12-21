@@ -141,9 +141,9 @@ export const radial = {
       title:`Still on the ${deg(r)} radial`,why:`The radial always extends FROM the station. ${to?"Centering TO gives the reciprocal course toward the station.":"With FROM, the centered course names the radial directly."} Heading alone cannot locate you.`};
   },
   check(n) {
-    const r=30+30*(n%12),obs=n%2?(r+180)%360:r,hdg=(r+90)%360;
-    return trial(vorFace(r,obs,hdg,false),`Heading ${deg(hdg)}, centered CDI with ${deg(obs)} ${n%2?"TO":"FROM"}.`,
-      "The CDI is centered. Which radial are you on?",deg(r),`A radial points away from the station. ${n%2?"Use the reciprocal of the centered TO course.":"Read the centered FROM course directly."}`,
+    const r=30+30*(n%12),to=!!((n+Math.floor(n/12))%2),obs=to?(r+180)%360:r,hdg=(r+[90,120,330,60,270][n%5])%360;
+    return trial(vorFace(r,obs,hdg,false),`Heading ${deg(hdg)}, centered CDI with ${deg(obs)} ${to?"TO":"FROM"}.`,
+      "The CDI is centered. Which radial are you on?",deg(r),`A radial points away from the station. ${to?"Use the reciprocal of the centered TO course.":"Read the centered FROM course directly."}`,
       [deg(r+180),"That’s the opposite side of the station."],[deg(hdg),"That’s the nose direction."]);
   }
 };
