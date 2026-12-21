@@ -232,8 +232,9 @@ export const ACTIVITIES = {
   "rg1/solo": ["Compare the model in the endorsement with the airplane on the schedule. Check the date too.", "Change one route at a time. Which flights need more than a local solo endorsement?"],
   "rg1/lim": ["Find the restriction that applies to bringing a friend. Then test yourself in Practice."],
   // RG2 · Airworthiness and Documents
+  "rg2/pic": ["Look for the decision in the signed entry. Then compare what the PIC must do before and during flight."],
   "rg2/docs": ["Open both R entries in ARROW. Which one depends on the route?"],
-  "rg2/insp": ["Find the annual and 100-hour entries. What information would you need from the aircraft records?", "Compare April 30 with May 1. Work out the last covered day before opening the explanation."],
+  "rg2/insp": ["Find the annual and 100-hour entries. What information would you need from the aircraft records?", "Compare April 30 with May 1. Then follow the three extra hours to the next inspection."],
   // RG3 · Equipment, Fuel and Fitness
   "rg3/eq": ["Switch from the day list to FLAPS. Find the items you would add for a night flight."],
   "rg3/pre": ["Open each letter in NWKRAFT. Pick a source you would use to check that item."],
@@ -510,6 +511,8 @@ export const OPENERS = {
   "rg1/elig": "Before your first solo, how will you show that you’re eligible?",
   "rg1/lim": "Can the flight meet a rule and still fall outside your limits?",
   "rg1/solo": "Check the details of an endorsement against the flight you plan to make.",
+  "rg2/pic": "Who can keep the airplane on the ground after an annual?",
+  "rg2/docs": "Does the book in the seat pocket match this airplane?",
   "rg2/insp": "Before you look up the last inspection, decide which inspections apply.",
   "rg3/eq": "Your return flight will be after dark. What extra equipment will you need?",
   "rg3/pre": "Tomorrow’s flight takes you to an unfamiliar airport. What will you check tonight?",

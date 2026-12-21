@@ -85,7 +85,7 @@ const views = {
   "ap5/rwy": ["Red warning", "Runway lights"],
   "gl17/hyp": ["Oxygen", "Flight profile"],
   "gl13/vsi": ["Instrument", "Cross-check"],
-  "rg2/insp": ["Inspections", "Check a date"],
+  "rg2/insp": ["Inspections", "Dates and hours"],
   "ap3/hs": ["Diagram", "Merge"],
   "ap2/elem": ["Runway plan", "On final"],
   "ap2/disp": ["Runway view", "Reverse direction"],

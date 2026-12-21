@@ -413,6 +413,9 @@
   .worked-illustration { padding:12px 10px 0; }
   .worked-ask { font-size:17px; }
 }
+@container (max-width:390px) {
+  .worked-choice:has(button:nth-child(4)) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
 @container (max-width:355px) {
   .worked-top,.worked-body { padding:14px; }
   .worked-top h3 { font-size:17px; }

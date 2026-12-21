@@ -50,7 +50,58 @@ function limits(i){
       label(56,40,"7 kt",gold)+pair("Logbook limit","5 kt maximum");
   }
 }
-const diagrams={pilotdocs,limits};
+function paper(head,c){
+  return box(15,15,90,72,navy,edge)+box(12,11,90,72,shadow,steel)+
+    label(57,30,head,c)+line(20,37,94,37,steel)+
+    many(3,j=>line(20,43+j*6,86-j*8,43+j*6,edge,1.6))+
+    group(script,66,68,-4,.78);
+}
+function documents(i){
+  switch(i){
+    case 0:return path("M6 94V30Q6 6 27 6H93Q115 6 115 29V94",steel,2,navy)+
+      path("M14 94V30Q14 13 32 13H89Q107 13 107 30V94",edge,1.2,bg)+
+      box(23,23,75,36,"#253f58",steel,7)+group(paper("FAA",ink),34,53,0,.46)+
+      line(84,74,101,74,dim,3)+pair("Cabin entrance","On display");
+    case 1:return paper("N123AB",gold)+pair("N-number","Registered owner");
+    case 2:return box(8,30,106,42,navy,steel)+dot(19,51,6,bg,dim)+dot(103,51,6,bg,dim)+
+      box(29,37,64,28,shadow,edge)+label(61,56,"122.8",green)+
+      many(3,j=>group(path("M0 0Q8 -8 16 0",blue,1.5),53-4*j,24-4*j,0,1+j*.55))+
+      pair("Aircraft station","Check the route");
+    case 3:return box(13,13,92,74,navy,steel)+
+      many(4,j=>dot(22+74*(j%2),22+56*Math.floor(j/2),2.4,steel))+
+      label(59,45,"FLAPS",ink)+label(59,65,"LIMIT",gold)+pair("Required placard","Read it in place");
+    case 4:return aircraft(62,33,113)+line(9,65,115,65,steel,2)+
+      path("M62 65l-10 14h20Z",blue,1,navy)+arrow(64,26,64,61,gold,1.8)+
+      path("M8 68V79M8 74H47M47 70V79",steel)+pair("Empty aircraft","Weight × arm");
+  }
+}
+function inspections(i){
+  switch(i){
+    case 0:return box(14,11,94,78,navy,steel)+label(61,30,"12 mo",ink)+
+      many(12,j=>box(23+j%4*20,38+15*Math.floor(j/4),15,11,j===11?gold:edge,"none",2))+
+      pair("Annual","Calendar months");
+    case 1:return dot(58,50,40,navy,steel)+dot(58,50,32,bg,edge)+
+      many(36,j=>group(line(0,-38,0,j%3?-34:-31,dim,1.2),58,50,10*j))+
+      label(58,36,"360",ink,"middle",12)+path("M58 42V71",gold,2)+
+      many(10,j=>dot(58+(j<5?j-5:j-4)*5.5,55,1.3,dim))+
+      pair("IFR using VOR","30-day check");
+    case 2:return ramp+aircraft(60,38,100,7)+
+      path("M21 60H111",steel,1.4)+arrow(28,60,107,60,gold,1.65)+
+      pair("100 hours","Time in service");
+    case 3:return dot(60,50,40,navy,steel)+dot(60,50,35,bg,edge)+
+      many(50,j=>group(line(0,-34,0,j%5?-31:-29,ink,1),60,50,7.2*j))+
+      many(10,k=>group(label(0,4,k+"",ink,"middle",11),60+22*Math.sin(k*Math.PI/5),50-22*Math.cos(k*Math.PI/5)))+
+      line(60,50,85,56,ink,2)+line(60,50,61,35,blue,3)+dot(60,50,3,gold)+pair("IFR in controlled","airspace");
+    case 4:return box(9,20,103,60,navy,edge)+box(18,28,84,29,bg,steel,2)+
+      label(61,49,"1200",gold,"middle",20)+many(4,k=>dot(28+15*k,68,4,bg,dim))+
+      dot(91,68,7,bg,dim)+line(91,62,91,65,ink,2)+pair("Transponder use","VFR and IFR");
+    case 5:return group(box(7,33,57,51,"#614327",gold)+box(15,40,41,26,bg,edge,2)+
+      label(36,58,"ELT",ink)+path("M18 33V26H53V33M46 26V8",dim,2),6,6,-8)+
+      box(79,38,29,44,bg,dim)+box(87,33,12,5,dim)+box(83,60,21,18,gold,"none",1)+
+      pair("ELT inspection","Check battery too");
+  }
+}
+const diagrams={pilotdocs,limits,arrow:documents,av1ate:inspections};
 export function addMemoryScene(host,key,index){
   const scene=diagrams[key]?.(index);
   if(!scene||host.querySelector(".mn-scene"))return;

@@ -2,6 +2,26 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "rg2-02": [
+    "You turned away from an ATC clearance to handle an immediate in-flight emergency. What follows?",
+    "Tell ATC about the deviation as soon as possible", "Wait for a written request before telling ATC",
+    "ATC needs to know your new path. A written FAA report of a Part 91 deviation, if requested, is a separate task.", "14 CFR 91.3, 91.123(c)"
+  ],
+  "rg2-03": [
+    "You can read the airworthiness certificate at the cabin entrance. Where must the registration be?",
+    "Aboard the airplane, with an effective registration", "On public display beside the airworthiness certificate",
+    "Check both. The cabin or cockpit entrance display rule applies to the airworthiness certificate. Registration has a carriage requirement.", "14 CFR 91.203"
+  ],
+  "rg2-07": [
+    "An annual was approved on February 29 of a leap year. When does it normally run out?",
+    "The end of February the following year", "The first day of February the following year",
+    "Count 12 calendar months. The end of February still exists in the following year, even though the 29th doesn’t.", "14 CFR 91.409(a)"
+  ],
+  "rg2-08": [
+    "A student rents the school trainer for solo practice under the ordinary annual program. Does that rental alone trigger the 100-hour rule?",
+    "No, renting alone doesn’t trigger it", "Yes, because the school owns the airplane",
+    "Ask what the operation is. The solo rental alone involves neither paid instruction in an airplane the instructor provides nor carriage of a person for hire. Check all other requirements and school policy.", "14 CFR 91.409(b)"
+  ],
   "gl1-25": [
     "A 15-year-old wants to start flying a 172 with an instructor. What can the school schedule?",
     "Dual instruction before the student certificate", "No flight training until the 16th birthday",
