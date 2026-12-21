@@ -2,6 +2,21 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "fg36-1": [
+    "The angle off the nose decreases from 40° to 30°. Wind stays at 20 kt. Which reading falls to 10 kt?",
+    "The crosswind", "The headwind",
+    "Follow 30° to the same 20 kt arc. Read down for the crosswind. At 30° exactly half the wind is across the runway.", "PHAK 11"
+  ],
+  "wx1-06": [
+    "Your personal limit is 8 kt. A fresh solo endorsement sets 6 kt. The crosswind is 7 kt. Does the flight fit both limits?",
+    "No, it exceeds the endorsement", "Yes, it is below 8 kt",
+    "The more restrictive condition governs. A personal limit can narrow your options, but it cannot expand a solo endorsement.", "14 CFR 61.89"
+  ],
+  "wx1-09": [
+    "The same 1,600 ft calm figure now has a 4 kt tailwind. What distance does the example chart give?",
+    "1,920 ft", "1,760 ft",
+    "Each 2 kt of tailwind adds 10%. At 4 kt add two increments of 160 ft to the calm value.", "C172S POH 5"
+  ],
   "rc1-02": [
     "You’ve just switched from Ground to Tower. Ground shortened your callsign. How do you identify yourself on this first Tower call?",
     "With the full aircraft identification", "With the short form used by Ground",

@@ -3215,3 +3215,50 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.taxi-readback .tx-choices .chip.missed {opacity:1;border-color:#b34e46;color:#ffa893;background:#301821}
 .viz.taxi-readback :is(.caption:empty,.explain:empty,.tx-next[hidden],.tx-answer[hidden]) {display:none}
 .viz.taxi-readback .tx-next {min-height:44px;color:var(--gold)}
+
+/* Workbook for performance distances. Keep the changing endpoints and
+   the available length on one scale while the reader adjusts the wind. */
+.viz.field-distance{container:field-distance/inline-size}
+.viz.field-distance .caption:empty,.field-distance [hidden]{display:none}
+.viz.field-distance .stage text{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.field-distance .stage image{filter:brightness(1.7) drop-shadow(0 0 .35px #f4fbff)}
+.field-distance .pf-stats{display:grid;grid-template-columns:repeat(3,1fr);padding:12px 4px;border-block:1px solid var(--line);background:#0d1520;gap:4px}
+.pf-stats div{display:grid;gap:4px;text-align:center}
+.pf-stats span{font:500 clamp(12px,3.6cqi,15px)/1.2 var(--sans);color:var(--ink2)}
+.pf-stats b{white-space:nowrap;font:570 clamp(14px,4.1cqi,19px)/1.25 var(--mono);color:var(--ink)}
+.pf-stats .pf-v0 b{color:#ffcd69}
+.pf-stats .pf-v1 b{color:#89cbf8}
+.pf-stats.pf-short .pf-v2 b{color:#ff9d83}
+.pf-actions{display:flex;gap:7px;flex-wrap:wrap;width:100%}
+.field-distance .pf-actions .chip{min-height:44px}
+.field-distance .pf-save{color:var(--gold)}
+.reader .field-distance .explain,.field-distance .explain{font:450 16px/1.45 var(--sans);text-align:left;grid-column:1/-1}
+.pf-note,.pf-compare{margin-bottom:8px}
+.pf-compare strong{color:var(--gold)}
+.pf-detail summary{display:list-item;cursor:pointer;color:var(--gold);font-weight:600;min-height:44px;padding:10px 0}
+.pf-math p{color:var(--ink2);margin:0 0 13px}
+.pf-math table{width:100%;border-collapse:collapse;margin-bottom:14px;font:500 15px/1.5 var(--mono)}
+.pf-math table :is(th,td){text-align:right;border-bottom:1px solid var(--line);padding:5px 3px}
+.pf-math th{color:var(--ink)}
+.pf-math :is(th,td):first-child{text-align:left}
+.pf-math .pf-source{font-size:14px}
+@container field-distance (max-width:470px) {
+ .field-distance .pf-math table{font-size:clamp(12px,3.8cqi,15px)}
+ .field-distance .pf-math table :is(th,td){padding-inline:1px}
+}
+
+@container field-distance (max-width:674px) {
+ .viz.pfit.field-distance .ctrl .slider{display:grid;gap:6px;grid-template-columns:max(74px,26%) minmax(0,1fr) 28%;min-height:46px}
+ .viz.pfit.field-distance .ctrl .slider :is(label,input,output){grid-column:auto;grid-row:auto;min-width:0;width:100%;line-height:1.25}
+ .viz.pfit.field-distance .ctrl .slider output{text-align:right;white-space:normal}
+ .viz.pfit.field-distance .ctrl .slider label{overflow-wrap:normal;letter-spacing:.055em;font-size:clamp(10.5px,3.35cqi,12px)}
+}
+
+.viz.wind-chart .stage text{font-family:var(--mono)}
+.viz.wind-chart .wc-read{display:flex;flex-wrap:wrap;justify-content:space-evenly;gap:6px;padding:10px 5px;border-block:1px solid var(--line);background:#0d1520;color:var(--ink);font:500 15px/1.35 var(--sans)}
+.wind-chart .wc-read strong{font:600 15px/1.35 var(--mono);color:#89cbf8}
+.wind-chart .wc-read strong+strong{color:#8fe3bf}
+.viz.wind-chart .ctrl .chips{display:grid;grid-template-columns:1.1fr .92fr 1fr;gap:5px;width:100%}
+.viz.wind-chart .ctrl .chip{min-height:44px;padding-inline:3px}
+.viz.wind-chart .ctrl .slider{width:100%}
+.viz.wind-chart .explain{font:450 16px/1.45 var(--sans);text-align:left}

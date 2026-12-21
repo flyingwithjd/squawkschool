@@ -130,7 +130,7 @@ export const PROMPTS = {
 
   "wx1/comp": ["Keep wind speed constant and turn it across the runway. How do the two components change?", "Set a wind"],
   "wx1/lim": ["What does a demonstrated crosswind tell you, and what else belongs in your decision?", "demonstrated value"],
-  "wx1/perf": ["Starting at 2,240 ft in calm wind, how much distance does the example need to clear 50 ft with a 9 kt headwind? What about a 9 kt tailwind?", "takeoff"],
+  "wx1/perf": ["Starting at 2,240 ft in calm wind, how much distance does the example need to clear 50 ft with a 9 kt headwind? What about a 9 kt tailwind?", "Look past liftoff"],
 
   "wx2/wca": ["Which way must the nose point to keep the ground track on course in this wind?", "To fly a course"],
   "wx2/crab": ["Switch between crab and slip. What changes about where the nose points?", "On final"],

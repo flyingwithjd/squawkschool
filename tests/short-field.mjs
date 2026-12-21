@@ -1,0 +1,86 @@
+import assert from "node:assert/strict";
+import {shortField} from "../js/viz/perf.js";
+import {diagramTest} from "./viz-driver.mjs";
+
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+" expected "+b);
+const base={mode:"to",pa:3000,t:20,grass:false,wind:0,rwy:3000};
+for(const bad of [{wind:-11},{t:-1},{t:41},{pa:8001},{pa:-1},{t:NaN},{mode:"other"}])
+  assert.throws(()=>shortField({...base,...bad}),RangeError);
+
+for(const [mode,pa,t,roll,total] of [
+  ["to",0,0,860,1465],["to",3000,20,1310,2240],["to",8000,40,2450,4615],
+  ["ld",0,0,545,1290],["ld",3000,20,655,1460],["ld",8000,40,840,1755],
+  ["ld",2000,30,650,1455],["to",7000,10,1785,3170],
+  ["to",3500,25,(1310+1410+1440+1550)/4,(2240+2420+2480+2685)/4]
+]){
+  const c=shortField({...base,mode,pa,t});
+  near(c.roll,roll);near(c.total,total);near(c.margin,3000-total);
+}
+near(shortField({...base,wind:9}).total,2016);
+near(shortField({...base,wind:-9}).total,3248);
+let count=0;
+for(const mode of ["to","ld"])for(let pa=0;pa<=8000;pa+=100)for(let t=0;t<=40;t++){
+  let previous=Infinity;
+  const still=shortField({...base,mode,pa,t});
+  const chart=still.cells;
+  assert.ok(still.roll>=Math.min(...chart.map(r=>r.roll))-1e-7&&still.roll<=Math.max(...chart.map(r=>r.roll))+1e-7);
+  for(let wind=-10;wind<=30;wind++){
+    const v={...base,mode,pa,t,wind};
+    const a=shortField(v),g=shortField({...v,grass:true});
+    const bump=a.roll*(mode==="to"?.15:.45);
+    near(g.total-a.total,bump);
+    near(g.roll-a.roll,bump);
+    near(g.margin,3000-g.total);
+    near(a.total,still.total*(1-wind/(wind<0?20:90)));
+    assert.ok(a.total<previous&&a.roll>0&&a.roll<a.total&&g.total<8000);
+    previous=a.total;
+    count+=2;
+  }
+}
+console.log(count,"wind, elevation, temperature and surface combinations");
+await diagramTest(async({p,width,open,press,fit})=>{
+  const f=await open("wx1/perf",".field-distance");
+  const values=()=>f.locator(".pf-stats b").allTextContents();
+  const wind=v=>f.locator("input[type=range]").nth(2).fill(String(v));
+  const sel=v=>press(f.locator('[data-v="'+v+'"]'));
+  const check=async()=>{
+    await fit(f);
+    assert.ok(await f.evaluate(e=>e.querySelector(".pf-math").scrollWidth<=e.clientWidth));
+    assert.ok(await f.locator("svg.full").evaluate(svg=>{
+      const b=svg.lastElementChild.getBBox();
+      return b.x>=0&&b.x+b.width<=360&&b.y>=0&&b.y+b.height<=202;
+    }),"distance profile fits at "+width);
+  };
+  assert.deepEqual(await values(),["1,310 ft","2,240 ft","760 ft"]);
+  await press(f.locator("summary"));
+  await wind(9);
+  assert.deepEqual(await values(),["1,179 ft","2,016 ft","984 ft"]);
+  await press(f.locator(".pf-save"));
+  await wind(-9);
+  assert.deepEqual(await values(),["1,900 ft","3,248 ft","-248 ft"]);
+  assert.match(await f.locator(".pf-compare").textContent(),/1,232 ft farther/);
+  assert.ok(await f.locator(".pf-short").count());
+  await check();
+  await sel("grass");
+  for(const [j,v] of [8000,40,-10,1500].entries())await f.locator("input[type=range]").nth(j).fill(String(v));
+  assert.deepEqual(await values(),["4,227 ft","7,474 ft","-5,974 ft"]);
+  assert.match(await f.locator(".pf-note").textContent(),/ground roll exceeds/);
+  await check();
+  await sel("ld");
+  assert.deepEqual(await values(),["1,827 ft","3,200 ft","-1,700 ft"]);
+  await check();
+  await f.locator("input[type=range]").first().fill("3500");
+  await f.locator("input[type=range]").nth(1).fill("25");
+  assert.equal(await f.locator(".pf-detail tbody tr").count(),4);
+  await check();
+  await press(f.locator(".pf-actions button").last());
+  assert.deepEqual(await values(),["1,310 ft","2,240 ft","760 ft"]);
+  assert.equal(await f.locator(".pf-compare").isVisible(),false);
+  assert.equal(await f.locator(".pf-detail tbody tr").count(),1);
+  await check();
+  await open("wx4/eff",".field-distance");
+  await wind(18);
+  await press(p.locator(".switch-lesson-view button").last());
+  await press(p.locator(".switch-lesson-view button").first());
+  assert.equal((await values())[1],"1,792 ft");
+});

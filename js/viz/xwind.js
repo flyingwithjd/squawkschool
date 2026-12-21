@@ -1,10 +1,12 @@
 // Same course-up reference for the wind, airplane and the two vector diagrams.
-// PHAK Ch 16, AFH Ch 9 and the specific 172S handbook cited in WX1.
+// PHAK Ch 11, 16, AFH Ch 9 and the specific 172S handbook cited in WX1.
 import { frame, chips, slider, svg, loop, ACC, INK } from "./base.js?v=c7741bf882";
 import { h, s } from "../core/util.js?v=c7741bf882";
 import { T, topPlane } from "./shapes.js?v=c7741bf882";
 import { responsive } from "./phone.js?v=c7741bf882";
 import { bearing, circle, runway, windTriangle } from "./wind-math.js?v=c7741bf882";
+
+import { paintNumber } from "./number-paint.js?v=c7741bf882";
 
 const cool = "#95cbe9", pale = "#b0c4d7", grid = "#2b4056";
 const round = v => Math.round(Math.abs(v) * 10 + 1e-8) / 10;
@@ -65,13 +67,12 @@ function plan(parent,F,wca) {
     s("rect",{x:-19,y:-124,width:38,height:248,fill:"#28374b",stroke:"#8ba4c0"},g);
     line(g,"M-16 -122V122M16 -122V122","#a9bbce",1);
     line(g,"M0 -86 V86",INK,1.6,{"stroke-dasharray":"8 6"});
-    for(let i=-5;i<=5;i++)if(i) {
-      const x=i*2.6;
-      line(g,`M${x} -120 v10 M${x} 120 v-10`,INK,1.45);
+    for(let i=-4;i<=4;i++)if(i) {
+      const x=i*3.25;
+      line(g,`M${x} -120 v10 M${x} 120 v-10`,INK,1.85);
     }
-    near=label(g,0,105,"",15,INK);
-    far=label(g,0,105,"",15,INK);
-    turn(far,180);
+    near=s("g",{},g);
+    far=s("g",{},g);
   }
   const airplane=s("g",{},g);
   if(wca)line(airplane,"M0 -34 V-127",INK,2);
@@ -91,7 +92,11 @@ function plan(parent,F,wca) {
       const a=(angle-course)*Math.PI/180;
       n.setAttribute("x",170*Math.sin(a)); n.setAttribute("y",5-170*Math.cos(a));
     }
-    if(near){near.textContent=runway(course);far.textContent=runway(course+180);}
+    if(near && near.dataset.course!==String(course)){
+      near.dataset.course=course;
+      near.innerHTML=paintNumber(runway(course),0,105,0,.26,INK);
+      far.innerHTML=paintNumber(runway(course+180),0,-105,180,.26,INK);
+    }
     turn(airplane,wca?t.correction:0);
     turn(wind,t.angle);turn(air,t.angle);
     speed=kt;
@@ -251,7 +256,7 @@ function build(host,opts,phone,saved) {
   });
   F.explain("Drag the amber arrow or use <strong>Wind from</strong>. The arrow points downwind. Use the same north reference throughout. "+
     (wca?"Lower the airspeed in a crosswind. The white airspeed vector and amber wind vector still add up to the blue ground track, but the nose points farther into the wind. <span class='src'>PHAK Ch 16</span>":
-    "At 30° off the runway, half the wind speed acts across it. At 60°, about 87% does. Multiply wind speed by the sine of the angle for crosswind, or by the cosine for headwind. <span class='src'>PHAK Ch 16 · AFH Ch 9</span>"));
+    "At 30° off the runway, half the wind speed acts across it. At 60°, about 87% does. Multiply wind speed by the sine of the angle for crosswind, or by the cosine for headwind. <span class='src'>PHAK Ch 11 · AFH Ch 9</span>"));
   update();
   return {snapshot:()=>({course,kt,from,tas,view}),destroy:()=>F.destroy()};
 }

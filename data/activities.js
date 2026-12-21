@@ -141,7 +141,7 @@ export const ACTIVITIES = {
   "rc1/call": ["Change your position, hide the words and make the call aloud. Play it back to compare."],
   "rc1/lost": ["Select a signal in flight. How would you respond to the same signal on the ground?"],
   // WX1 · Wind Components
-  "wx1/comp": ["Turn the wind across the runway, then compare the reciprocal runway. Watch the signs of both components."],
+  "wx1/comp": ["Turn the wind across the runway, then compare the reciprocal runway. Watch which components change direction.", "Trace 40° to the 20 kt arc. Estimate both components, then reveal the readings."],
   "wx1/lim": ["Check the crosswind against the 12 kt you briefed. Change the wind direction until you have some margin."],
   "wx1/perf": ["Keep the starting takeoff settings. Compare a 9 kt headwind with a 9 kt tailwind over a 50 ft obstacle."],
   // WX2 · Drift & Correction

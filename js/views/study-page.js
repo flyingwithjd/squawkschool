@@ -24,6 +24,7 @@ const topics = {
   "gl4/radar": {surveillance:"Primary radar", worked:"Changing frequencies."},
   "ap3/hs": {"hot-spots":"Collision on the ground.",worked:"Before you move."},
   "rc1/tech": {worked:"Listen first.",handoff:"Try a handoff."},
+  "wx1/comp": {xwind:"Set a wind", "wind-chart":"Read a component chart."},
   "ap7/twr": {worked:"Before moving.",readback:"Listen for the limit."},
   "ap5/rwy": {worked:"Red lights ahead.",lights:"Find the threshold."},
   "ap2/elem": {rwymarks:"two broad","final-view":"Steady aim."},
