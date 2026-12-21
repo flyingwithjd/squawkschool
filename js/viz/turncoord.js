@@ -1,32 +1,87 @@
-// Turn coordinator and ball (PHAK FAA-H-8083-25C ch 8): bank slider sets a right turn at 90 knots; chips choose a
-// coordinated turn, a slip or a skid. The miniature airplane shows rate of turn; the ball shows coordination. Static scene.
-import { slider, chips, row } from "./base.js?v=c7741bf882";
-import { pxScene, T, L, C, P, R, ACC, INK, GRAY } from "./kit.js?v=c7741bf882";
-const D = Math.PI / 180, TAS = 90;
-const K = { coord: [1, 0, "Coordinated"], slip: [0.7, 1, "Slip"], skid: [1.3, -1, "Skid"] };
-export function mount(host) {
-  let bank = 15, co = "coord";
-  const S = pxScene(host, { cls: "tcoord", corners: { tl: "Turn coordinator · right turn", tr: "PHAK 8" } }, draw);
-  chips(row(S.F.ctrl), Object.entries(K).map(([k, v]) => [k, v[2]]), co, (v) => { co = v || co; S.redraw(); }, { label: "Rudder" });
-  slider(row(S.F.ctrl), { label: "Bank", min: 0, max: 30, step: 5, value: bank, fmt: (v) => `${v}°`, oninput: (v) => { bank = +v; S.redraw(); } });
-  function draw(g, W, H, top) {
-    const ph = W < 520, [kf, bs] = K[co], rate = (1091 * Math.tan(bank * D) / TAS) * (bank ? kf : 1), ball = bank ? bs : 0;
-    const r = Math.min((H - top) * 0.46, ph ? W * 0.4 : W * 0.22), cx = ph ? W / 2 : W * 0.3, cy = top + (H - top) / 2;
-    C(g, cx, cy, r, { stroke: INK, sw: 2, fill: "#0d0d0e" });
-    // index marks: wings level and standard rate (3°/s) about 20° down each side
-    for (const a of [0, -20]) { const t = (180 + a) * D, u = -a * D; L(g, cx + Math.cos(t) * r * 0.78, cy + Math.sin(t) * r * 0.78, cx + Math.cos(t) * r * 0.95, cy + Math.sin(t) * r * 0.95, { stroke: INK, w: 2.4 }); L(g, cx + Math.cos(u) * r * 0.78, cy + Math.sin(u) * r * 0.78, cx + Math.cos(u) * r * 0.95, cy + Math.sin(u) * r * 0.95, { stroke: INK, w: 2.4 }); }
-    T(g, cx - r * 0.72, cy + r * 0.42, "L", { size: 12, anchor: "middle", fill: GRAY }); T(g, cx + r * 0.72, cy + r * 0.42, "R", { size: 12, anchor: "middle", fill: GRAY });
-    T(g, cx, cy - r * 0.5, "2 MIN", { size: 11, anchor: "middle", fill: GRAY });
-    const tilt = Math.min(rate / 3, 1.8) * 20, a = tilt * D, ca = Math.cos(a), sa = Math.sin(a), rt = (x, y) => [cx + x * ca - y * sa, cy + x * sa + y * ca];
-    L(g, ...rt(-r * 0.72, 0), ...rt(r * 0.72, 0), { stroke: "#fff", w: 3.5 }); C(g, cx, cy, r * 0.08, { fill: "#fff" }); L(g, ...rt(0, -r * 0.08), ...rt(0, -r * 0.22), { stroke: "#fff", w: 3 });
-    // inclinometer
-    const tw = r * 0.9, ty = cy + r * 0.55; R(g, cx - tw / 2, ty - 9, tw, 18, { stroke: INK, sw: 1.4, rx: 9, fill: "#1a1a1c" });
-    L(g, cx - 11, ty - 9, cx - 11, ty + 9, { stroke: GRAY, w: 1 }); L(g, cx + 11, ty - 9, cx + 11, ty + 9, { stroke: GRAY, w: 1 });
-    C(g, cx + ball * tw * 0.3, ty, 8, { fill: ball ? ACC : INK });
-    const fix = ball > 0 ? "Step on the ball: more right rudder" : ball < 0 ? "Step on the ball: less right rudder (or left)" : "Ball centered";
-    if (!ph) { const x = W * 0.6; [["Rate of turn", `${rate.toFixed(1)}°/s`], ["Time for 360°", bank ? `${Math.round(360 / rate)} s` : "-"], ["Ball", ball > 0 ? "inside (right)" : ball < 0 ? "outside (left)" : "centered"]].forEach(([k, v], i) => { T(g, x, top + 30 + i * 46, k, { size: 11, fill: GRAY }); T(g, x, top + 50 + i * 46, v, { size: 14, fill: INK }); }); }
-    S.F.caption(`${bank}° bank at ${TAS} knots · ${rate.toFixed(1)}°/s${ph && bank ? ` · 360° in ${Math.round(360 / rate)} s` : ""}`, bank ? (co === "coord" ? (Math.abs(rate - 3) < 0.45 ? "Standard rate, coordinated" : "Coordinated turn") : co === "slip" ? "Slipping: ball to the inside" : "Skidding: ball to the outside") : "Wings level");
-    S.F.explain(`${bank ? fix + ". " : ""}The miniature airplane shows rate of turn, not bank: on the mark is a standard-rate turn, 3° per second, 360° in 2 minutes. In a slip the turn is too slow for the bank and the ball falls inside; in a skid the turn is too fast and the ball slides outside. A skid at low altitude is the setup for a cross-control stall. <span class="src">PHAK 8 · AFH 4</span>`);
+// PHAK 8. A coordinated turn is calculated from TAS and bank in level
+// flight. The two off-center examples exaggerate differences for comparison.
+// No flight director or pitch/bank information comes from the turn gyro.
+import {slider,chips} from "./base.js?v=c7741bf882";
+import {h} from "../core/util.js?v=c7741bf882";
+import {tc} from "./round-gauges.js?v=c7741bf882";
+import {weatherWindow} from "./weather-window.js?v=c7741bf882";
+import {tailView,edge,steel,pine,hangar,shadow} from "./drafting.js?v=c7741bf882";
+import {box,line,path,label,many,dim,ink,gold,blue} from "./plot.js?v=c7741bf882";
+
+const degrees=180/Math.PI,kt=1852/3600;
+export const standardBank=tas=>Math.atan(3/degrees*tas*kt/9.80665)*degrees;
+export function steady(tas,bank,coord,dir){
+  const factor=coord==="slip" ? .8 : coord==="skid" ? 1.2 : 1;
+  const rate=9.80665*Math.tan(bank/degrees)/(tas*kt)*degrees*factor;
+  const ball=coord==="coord"?0:coord==="slip"?dir:-dir;
+  return {rate:rate*dir,roll:bank*dir,ball};
+}
+const turnName=s=>s>0?"Right":"Left";
+const angle=v=>v.toFixed(1)+"°";
+const tenth=v=>Math.round(v*10)/10;
+
+function picture({rate,roll,ball},taxi){
+  const bank=roll?angle(Math.abs(roll))+" "+turnName(roll).toLowerCase():"Wings level";
+  const wing=taxi?
+    path("M201 102H353V141H201Z",edge,.8,"#1e3042")+
+    path("M201 109H353M201 123H353",steel,1)+
+    path("M201 136H353",gold,1.45)+
+    hangar(316,98,.93)+hangar(224,98,.88):
+    path("M201 93L219 88 235 97 254 94 278 100 295 90 333 95 353 84V141H201Z",steel,.9,"#1e3641")+
+    path("M201 130L237 109 296 113 353 100M231 141L255 111M320 141L296 113",edge,1)+
+    many(5,i=>pine(315+8*i,128+i, .56+i%3*.15));
+  return box(201,9,152,132,"#16304a",edge,5)+wing+
+    line(201,99,353,99,blue,1,"5 5")+
+    tailView(277,taxi?119:92,roll,.444)+
+    label(277,26,taxi?"TAXI CHECK":"ACTUAL BANK",dim,"middle",13)+
+    label(277,50,bank,ink,"middle",17)+
+    box(201,148,152,49,shadow,edge,5)+
+    label(277,164,"BALL",dim,"middle",13)+label(277,188,ball?turnName(ball):"Centered",ball?gold:ink,"middle",17)+
+    line(0,207,360,207,edge)+
+    label(12,230,taxi?"TURN":turnName(rate).toUpperCase()+" TURN",dim,"start",13)+
+    label(111,231,taxi?turnName(rate):angle(Math.abs(rate))+"/s",gold,"start",18)+
+    line(190,215,190,235,edge)+
+    label(204,230,taxi?"BALL":"90° TURN",dim,"start",13)+
+    label(347,231,taxi?"Outside":Math.round(90/Math.abs(rate))+" s",ink,"end",18);
+}
+export function mount(host,{draft={}}={}){
+  const {F,draw,svg}=weatherWindow(host,"turn-lab","Turn coordinator",246,"PHAK 8");
+  let dir=draft.dir??1,speed=draft.speed??"90",condition=draft.condition??"coord";
+  const buttons=F.ctrl;
+  chips(buttons,[["-1","Left turn"],["1","Right turn"]],String(dir),k=>{dir=+k;render();},{label:"Direction"});
+  chips(buttons,[["90","90 KTAS"],["120","120 KTAS"],["taxi","Taxi"]],speed,k=>{speed=k;render();},{label:"True airspeed or taxi"});
+  const mix=chips(buttons,[["slip","Slip"],["coord","Coordinated"],["skid","Skid"]],condition,k=>{condition=k;render();},{label:"Coordination"});
+  const bank=slider(buttons,{label:"Bank",min:5,max:20,step:.1,value:draft.bank??tenth(standardBank(90)),fmt:angle,oninput:render});
+  const reset=h("button",{type:"button",class:"chip standard-rate"},"Set standard rate");
+  reset.addEventListener("click",()=>{
+    mix.set(condition="coord");
+    bank.set(tenth(standardBank(+speed)),false);
+    render();
+  });
+  buttons.append(reset);
+  function render(){
+    Object.assign(draft,{dir,speed,condition,bank:bank.value});
+    const taxi=speed==="taxi";
+    mix.el.hidden=bank.el.hidden=reset.hidden=taxi;
+    const data=taxi?{rate:2*dir,roll:0,ball:-dir}:steady(+speed,bank.value,condition,dir);
+    const {rate,ball}=data;
+    const direction=turnName(dir).toLowerCase();
+    const side=ball?turnName(ball).toLowerCase():"centered";
+    const target=bank.value===tenth(standardBank(+speed));
+    const title=taxi?"Check both indications":condition==="skid"?"Skid · ball outside":condition==="slip"?"Slip · ball inside":
+      target?"Standard rate · coordinated":"Coordinated turn";
+    const detail=taxi?`In a ${direction} taxi turn the miniature airplane turns ${direction}. The ball moves ${side}, toward the outside of the turn on level pavement. Check for free movement before flight.`:
+      condition==="coord"?(target?"The low wing is on the standard-rate mark. At 3° per second, a 90° turn takes 30 seconds. Change speed and watch the rate change at the same bank.":
+        `The ball is centered. At ${speed} KTAS, a level standard-rate turn would need about ${angle(standardBank(+speed))} of bank. Use Set standard rate to compare.`):
+      condition==="slip"?`The turn is too slow for this bank. To coordinate at the same bank, ease in ${side} rudder toward the ball. In an intentional slip you may want that ball off center.`:
+      `The turn is too fast for this bank. Ease off the excess ${direction} rudder to center the ball. A stall in a skid can turn into a spin. Go around if the approach becomes unstable.`;
+    const description=taxi?`${turnName(dir)} taxi turn. Ball ${side}.`:
+      `${turnName(dir)} turn at ${speed} knots true, ${angle(bank.value)} bank, ${angle(Math.abs(rate))} per second. Ball ${side}. 90 degrees takes about ${Math.round(90/Math.abs(rate))} seconds.`;
+    draw(picture(data,taxi),description,title,detail,taxi?"The taxi turn is illustrative. Check the instrument as you make a normal turn.":"Steady, level turns. Slip and skid rates and ball travel are illustrative. Times exclude rolling in and out.");
+    const face=tc(rate,ball);
+    for(const [k,v] of Object.entries({x:5,y:8,width:190,height:190,"aria-hidden":"true"}))face.setAttribute(k,v);
+    svg.append(face);
   }
-  return { destroy() { S.F.destroy(); } };
+  render();
+  return F;
 }

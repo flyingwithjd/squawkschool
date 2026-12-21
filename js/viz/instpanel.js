@@ -15,7 +15,7 @@ const SIT = {
 };
 const CELLS = [
   ["asi", "Airspeed", "perf", (v) => asi(v.kt), (v) => `${v.kt} KIAS`], ["ai", "Attitude", "ctl", (v) => ai(v.pitch), (v) => v.pitch ? `${Math.abs(v.pitch)}° ${v.pitch > 0 ? "up" : "down"}` : "Level"],
-  ["alt", "Altimeter", "perf", (v) => alt(v.ft, "29.92"), (v) => `${v.ft.toLocaleString("en-US")} ft`], ["tc", "Turn coord.", "perf", () => tc(), () => "Wings level"],
+  ["alt", "Altimeter", "perf", (v) => alt(v.ft, "29.92"), (v) => `${v.ft.toLocaleString("en-US")} ft`], ["tc", "Turn coord.", "perf", () => tc(), () => "No turn"],
   ["hi", "Heading", "perf", () => hi(120), () => "120°"], ["vsi", "Vert. speed", "perf", (v) => vsi(v.fpm), (v) => `${v.fpm > 0 ? "+" : ""}${v.fpm} fpm`],
   ["tach", "Tachometer", "ctl", (v) => tach(v.rpm), (v) => `${v.rpm.toLocaleString("en-US")} RPM`], ["cdi", "VOR / CDI", "nav", () => cdi(120), () => "Course 120"],
 ];

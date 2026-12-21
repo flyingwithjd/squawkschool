@@ -108,15 +108,39 @@ export function headingGauge(hdg = 0) { const el = base(`Heading indicator readi
   s("path", { d: "M0,-30 L0,26 M-24,-2 L24,-2 M-10,22 L10,22", stroke: INK, "stroke-width": 4, "stroke-linecap": "round", fill: "none" }, el); return { el, compass }; }
 const hi = hdg => headingGauge(hdg).el;
 
-// Turn coordinator: miniature airplane (wings level), level and standard-rate index marks, inclinometer ball
-function tc() { const el = base("Turn coordinator, wings level, ball centered");
-  for (const sgn of [-1, 1]) { tick(el, 90 * sgn, 70, 88, 3, INK); tick(el, (90 + 20) * sgn, 70, 88, 3, INK); }
-  txt(el, -50, 44, "L", { size: 14, fill: INK, w: 700 }); txt(el, 50, 44, "R", { size: 14, fill: INK, w: 700 });
-  s("path", { d: "M-62,0 L62,0", stroke: INK, "stroke-width": 5, "stroke-linecap": "round" }, el); s("circle", { r: 9, fill: INK }, el); s("path", { d: "M0,-8 L0,-20", stroke: INK, "stroke-width": 4, "stroke-linecap": "round" }, el);
-  s("path", { d: "M-38,52 Q0,70 38,52", stroke: "#2A2A2D", "stroke-width": 15, "stroke-linecap": "round", fill: "none" }, el);
-  s("line", { x1: -9, y1: 54, x2: -9, y2: 70, stroke: FAINT2, "stroke-width": 1.4 }, el); s("line", { x1: 9, y1: 54, x2: 9, y2: 70, stroke: FAINT2, "stroke-width": 1.4 }, el);
-  s("circle", { cx: 0, cy: 61, r: 6.2, fill: INK }, el);
-  txt(el, 0, 82, "2 MIN", { size: 11.5, mono: true, w: 500 }); return el; }
+// Turn rate in degrees per second, positive to the right. Ball travel
+// is schematic. On a two-minute face the low wing meets the 3°/s index.
+// This miniature airplane is independent of the attitude indicator.
+function tc(rate=0,ball=0) {
+  const side=ball<0?"left":ball>0?"right":"centered";
+  const turn=rate?Math.abs(rate).toFixed(1)+" degrees per second "+(rate>0?"right":"left"):"no turn";
+  const el=base("Turn coordinator, "+turn+", ball "+side);
+  const stroke=(d,color,w)=>s("path",{d,stroke:color,"stroke-width":w,"stroke-linecap":"round",fill:"none"},el);
+  for(const sign of [-1,1]){
+    tick(el,90*sign,70,88,4.2,INK);
+    tick(el,110*sign,70,88,4.2,INK);
+    txt(el,63*sign,42,sign>0?"R":"L",{size:14,fill:INK,w:700});
+  }
+  txt(el,0,-70,"TURN",{size:11.4,w:600});
+  txt(el,0,-52,"COORDINATOR",{size:11.4,w:600});
+  // Thin slots in the case help distinguish the fixed references.
+  stroke("M-24 -70H-35M24 -70H35","#546d85",1.3);
+  const tilt=Math.max(-36,Math.min(36,rate*20/3));
+  const miniature=s("g",{transform:`rotate(${tilt})`,"data-pointer":"turn"},el);
+  s("path",{d:"M-66 -2L-9 -4Q-7 -8 -3 -9L-2 -23H2L3 -9Q7 -8 9 -4L66 -2V2L9 4Q0 16 -9 4L-66 2Z",fill:INK,stroke:"#fff","stroke-width":.9,"stroke-linejoin":"round"},miniature);
+  s("rect",{x:-17,y:-13,width:34,height:3,rx:1,fill:INK},miniature);
+  const tube="M-44 46Q0 64 44 46";
+  stroke(tube,"#324658",23);
+  stroke(tube,"#89969f",20);
+  stroke(tube,"#e5e6df",16);
+  const x=Math.max(-1,Math.min(1,ball))*32,y=55-9*(x/44)**2;
+  s("circle",{cx:x,cy:y,r:7.5,fill:"#071019",stroke:"#1d2431","data-pointer":"ball"},el);
+  s("circle",{cx:x-2.6,cy:y-3.4,r:1.65,fill:"#798594"},el);
+  stroke("M-44 42Q0 60 44 42","rgba(255,255,255,.6)",2);
+  stroke("M-10 46V62M10 46V62","#192332",1.75);
+  txt(el,0,78,"2 MIN",{size:12,mono:true,fill:INK,w:600});
+  return el;
+}
 
 // Attitude indicator: muted sky and ground, pitch lines every 5°, bank marks 10, 20, 30, 60, 90 on the case
 function ai(pitch = 0) { const el = base(`Attitude indicator, wings level, pitch ${pitch > 0 ? pitch + " degrees up" : pitch < 0 ? -pitch + " degrees down" : "level"}`); const id = "aic" + Math.random().toString(36).slice(2, 7);

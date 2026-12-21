@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl13-24": [
+    "Now the rotor spins clockwise. You press the top of its face away from you. Where does the response appear?",
+    "At the right edge of the wheel", "At the left edge of the wheel",
+    "Trace a quarter turn clockwise from the top. This is precession. Tilting the free gyro’s case instead lets you see rigidity in space.", "PHAK 8"
+  ],
+  "gl13-30": [
+    "You turn right while taxiing on level pavement. The miniature airplane indicates right and the ball moves left. What do you conclude?",
+    "The turn and ball indications both fit a taxi turn", "The ball has to move right for the instrument to pass",
+    "On the ground the airplane turns with little bank, so the ball moves to the outside. The miniature airplane indicates the actual turn direction.", "PHAK 8 · IFH 5"
+  ],
   "gl13-15": [
     "A descent ends. The attitude looks level, the altitude is steady and the conventional VSI still shows a small descent. What would you check first?",
     "Watch the altitude trend as the needle catches up", "Raise the nose until the needle reaches zero",

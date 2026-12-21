@@ -3783,3 +3783,27 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.wx-view.rate-lag .ctrl :is(.chips,.slider) { width:100%; }
 .viz.wx-view.rate-lag .ctrl .chips { display:grid; grid-template-columns:.9fr 1.1fr; gap:5px; }
 .viz.wx-view.rate-lag .ctrl .chip { padding-inline:3px; text-wrap:balance; }
+
+/* The four rim controls follow the clock positions in the gyro drawing. */
+.viz.wx-view.gyro-lab .stage,.reader .viz.paired.gyro-lab>.viz-picture>.stage {max-height:none}
+.viz.gyro-lab .stage .rim-points {position:absolute; inset:0; pointer-events:none;}
+.viz.gyro-lab .stage .rim-points .chip {
+  position:absolute; pointer-events:auto; transform:translate(-50%,-50%); width:15%; aspect-ratio:1; min-height:44px;
+  border:0; padding:0; border-radius:50%; background:transparent; justify-content:center; color:var(--ink);
+  font:600 clamp(14px,4cqi,21px)/1 var(--mono);
+}
+.viz.gyro-lab .stage .rim-points .chip.on {color:var(--gold)}
+.viz.gyro-lab .stage .rim-points .chip.effect {color:#98d7ff}
+.viz.gyro-lab .stage .rim-points .chip:hover {background:#ffbf5b1c}
+.viz.gyro-lab [hidden]{display:none!important}
+.viz.wx-view.gyro-lab .ctrl>.chips {width:100%; display:grid; grid-template-columns:.85fr 1.15fr; gap:5px}
+.viz.wx-view.gyro-lab .ctrl>.chips .chip {padding-inline:2px; min-width:0; font-size:clamp(14px,3.8cqi,15px)}
+.viz.wx-view.gyro-lab .ctrl>.slider {width:100%}
+
+.viz.wx-view.turn-lab .ctrl>:is(.chips,.slider,.standard-rate) { width:100%; }
+.viz.wx-view.turn-lab .ctrl>.chips {display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.viz.wx-view.turn-lab .ctrl>.chips:has([data-v="taxi"]) {grid-template-columns:1fr 1fr .72fr}
+.viz.wx-view.turn-lab .ctrl>.chips:has([data-v="coord"]) {grid-template-columns:1fr 1.6fr 1fr}
+.viz.wx-view.turn-lab .ctrl .chip {padding-inline:2px;justify-content:center;font-size:clamp(14px,3.8cqi,15px)}
+.viz.wx-view.turn-lab .ctrl .standard-rate {color:var(--gold)}
+.viz.wx-view.turn-lab [hidden] {display:none!important}

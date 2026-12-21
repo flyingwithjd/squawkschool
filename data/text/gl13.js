@@ -54,18 +54,23 @@ export default {
 <p>Windows, heat and vents affect cabin pressure. With windows closed, this 172S handbook lists maximum differences of 4 knots and 30 ft over the normal operating range. Use the calibration table for your airplane. <span class="src">C172S POH §§3, 5, 7 · PHAK 8</span></p>
 <p><strong>Glass panels</strong> use an air data computer (ADC) to process pressures and temperature. The same blocked line can fool a digital display and a standby gauge connected to it. Check which sources are independent.</p>${CFI}`,
       kdr: { k: "Blockages, alternate static and the air data computer.", d: "Identify a blockage from the instrument pattern and respond.", r: "Trusting an airspeed that moves the wrong way.", codes: ["PA.I.G.K1h", "PA.IX.C.K2c"] } },
-    { id: "gyro", label: "Gyroscopes · PHAK 8", title: "Gyroscopes: rigidity and precession",
-      body: `<p>A gyro is a heavy, fast-spinning rotor. It has two properties: <strong>rigidity in space</strong> (it keeps pointing the same way however you move its base) and <strong>precession</strong> (a force applied to it acts as if applied 90° later in the direction of rotation). <span class="src">PHAK 8</span></p>
-<p>The attitude and heading indicators use rigidity; the turn indicators use precession. Precession from bearing friction also makes the heading indicator drift. <span class="src">PHAK 8</span></p>`,
+    { id: "gyro", label: "Gyroscopes · PHAK 8", title: "How a gyro holds a reference and senses a turn",
+      body: `<p>A [[gyro]] has a rotor spinning on an axle. Picture two different ways to move it.</p>
+<ul><li><strong>Tilt the case.</strong> Pivoting rings called gimbals let the rotor keep its orientation while the airplane moves around it. Mechanical attitude and heading indicators use this tendency, called [[rigidity in space]].</li>
+<li><strong>Press into the spinning disk near its rim.</strong> You apply a twisting force. The tilt appears a quarter turn (90°) farther around in the direction of spin. A turn coordinator uses this response, called [[precession]]. Small unwanted forces such as bearing friction can also make a heading gyro drift. <span class="src">PHAK 8</span></li></ul>`,
       viz: { type: "gyro" },
-      body2: `<p><strong>Power sources</strong>: typically an engine-driven vacuum pump spins the attitude and heading indicators (suction usually about 4.5–5.5 in. Hg), and the electrical system powers the turn coordinator, so one failure doesn't take away all bank information. Low suction means those gyros may be unreliable; watch the suction gauge. <span class="src">PHAK 8</span></p>${CFI}`,
+      body2: `<p><strong>What if two gyros agree and both are wrong?</strong> Check their power. In many trainers the [[vacuum system]] drives both attitude and heading gyros. As suction falls they can slow down and give believable but false indications. An electric turn coordinator on a working circuit still gives turn information.</p>
+<p>This round-gauge 172S has two engine-driven vacuum pumps. A check valve can isolate a failed pump while the other supplies the system. Check warnings as well as the [[suction gauge]]. Its normal green arc is 4.5–5.5 inHg. Verify the equipment and limits for your airplane. <span class="src">PHAK 8 · C172S POH §§2, 7</span></p>${CFI}`,
       kdr: { k: "Gyroscopic principles and power sources.", d: "Check the suction gauge and cross-check gyro instruments.", r: "Missing a slow vacuum failure.", codes: ["PA.I.G.K1h", "PA.IX.C.K2b"] } },
     { id: "turn", label: "Turn instruments · PHAK 8", title: "Turn coordinator and the ball",
-      body: `<p>The <strong>turn coordinator</strong>'s gyro is canted, so it shows <strong>roll rate</strong> first and then <strong>rate of turn</strong>. It doesn't show bank angle or pitch. Lining the miniature airplane's wing up with the mark gives a <strong>standard-rate turn, 3° per second</strong> (360° in 2 minutes). The older turn-and-slip indicator shows rate of turn only. <span class="src">PHAK 8</span></p>
-<p>The <strong>inclinometer</strong> is a ball in a curved, liquid-filled tube. "Step on the ball": press the rudder on the side the ball is deflected. In a <strong>slip</strong> the turn rate is too slow for the bank and the ball falls to the inside. In a <strong>skid</strong> the turn rate is too fast and the ball slides to the outside. <span class="src">PHAK 8</span></p>
-<p><strong>Taxi check</strong>: the turn coordinator shows a turn in the correct direction and the ball moves opposite the turn. The tube is full, with no bubbles. <span class="src">PHAK 8</span></p>`,
+      body: `<p>The <strong>turn coordinator</strong> has two separate parts. Read the miniature airplane for <strong>how fast you’re turning</strong> and the ball for <strong>how well you’re coordinated</strong>.</p>
+<p>The tilted gyro responds to roll as you enter. Once bank steadies, it shows <strong>turn rate</strong>. On this two-minute dial, line the low wing up with the lower mark for 3° per second. That’s 90° in 30 seconds. A faster airplane needs more bank for the same rate. The symbol cannot tell you pitch or actual bank angle. The older [[turn-and-slip indicator]] senses turn rate alone.</p>
+<p>The <strong>inclinometer</strong> is a ball in a curved tube. In ordinary turns, coordinate with gentle rudder toward the ball. Think “step on the ball.”</p>
+<ul><li><strong>Slip.</strong> The ball is inside the turn, toward the low wing. The airplane is turning too slowly for its bank.</li>
+<li><strong>Skid.</strong> The ball moves outside. The airplane is turning too fast for its bank. Forcing the nose around with rudder when overshooting final can set up a spin if the wing stalls. Go around if the approach is unstable. <span class="src">PHAK 8 · AFH 4, 9</span></li></ul>`,
       viz: { type: "turncoord" },
-      body2: `<p><strong>What would a piece of yarn tell you?</strong> A [[yaw string]] streams along the local airflow. In a glider, a string straight back down the centerline shows air coming straight over the nose. A string off to one side shows a sideslip. A centered ball is the usual goal in a coordinated turn. During an intentional slip, expect the ball off center. <span class="src">PHAK 8-18 · AFH 9</span></p>`,
+      body2: `<p><strong>On the ground,</strong> the wings stay level. In a normal left taxi turn, expect a left turn indication and the ball moving right. Check for free movement, a full tube and no bubbles. <span class="src">PHAK 8 · IFH 5</span></p>
+<p><strong>What would a piece of yarn tell you?</strong> A [[yaw string]] streams along the local airflow. In a glider, a string straight back down the centerline shows air coming straight over the nose. A string off to one side shows a sideslip. A centered ball is the usual goal in a coordinated turn. During an intentional slip, expect the ball off center. <span class="src">PHAK 8-18 · AFH 9</span></p>`,
       kdr: { k: "Turn coordinator, turn-and-slip, inclinometer.", d: "Fly a standard-rate turn and keep the ball centered.", r: "Skidding turns at low altitude.", codes: ["PA.I.G.K1h"] } },
     { id: "aihi", label: "Attitude and heading · PHAK 8", title: "Attitude and heading indicators (AI, HI, AHRS)",
       body: `<p>The <strong>attitude indicator</strong>'s gyro spins in the horizontal plane; the horizon bar is tied to it and the airplane rotates around it. It shows pitch and bank immediately. Older units can tumble beyond their limits (some around 100–110° of bank and 60–70° of pitch). <span class="src">PHAK 8</span></p>
@@ -104,6 +109,22 @@ export default {
 };
 
 export const reasoning = {
+  "gyro": {
+    question: "What keeps the reference steady when the instrument case banks?",
+    why: "The gimbals pivot around the spinning rotor. The rotor resists changes to its orientation. The more slowly it spins, the easier it is to disturb that reference.",
+    change: "In the round-gauge 172S here, one vacuum pump warning comes on. Why might the suction gauge still look normal?",
+    answer: "Each pump feeds a common manifold. A check valve prevents backflow and the remaining pump may maintain suction. A normal gauge alone can hide lost redundancy. Use the aircraft checklist.",
+    find: "gyroscope,precession,rigidity in space,loss of suction,gimbal ring,vacuum pump warning,low vacuum",
+    source: "PHAK 8 · C172S POH §7",
+  },
+  "turn": {
+    question: "Two airplanes show the right wing on the standard-rate mark. Must their real wings be at the same bank angle?",
+    why: "Both steady turns change heading at 3° per second. A faster airplane needs a greater sideways force for that same rate. In coordinated level flight it needs more bank.",
+    change: "Bank stays fixed. You add too much right rudder in a right turn. Which way does the ball move?",
+    answer: "Left, to the outside. The turn is too fast for the bank. Ease off the excess right rudder and restore coordination. Avoid trying to save an overshoot by forcing the nose around.",
+    find: "rate of turn,turn coordinator,coordinated turn,skid,slip,inclinometer,step on the ball,standard rate,taxi turn",
+    source: "PHAK 8 · AFH 4",
+  },
   "vsi": {
     question: "Two seconds after starting to level off, the nose is steady and the altimeter has almost stopped moving. Why might the VSI still show a climb?",
     why: "The diaphragm feels the present pressure. Air passes slowly through the restriction into or out of the case. The needle can still be responding to the last part of the climb.",
