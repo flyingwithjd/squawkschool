@@ -2,6 +2,21 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl6-13": [
+    "The bag stays aboard but shifts 10 in farther aft. It weighs 15 lb. What is the change in moment?",
+    "150 lb-in more", "150 lb-in less",
+    "The new arm is longer. The 15 lb stays aboard, and its 10 in shift increases moment by 150 lb-in. Check CG again before departure.", "PHAK 10"
+  ],
+  "gl6-07": [
+    "The wheels lift off early. Is the ability to fly a few feet above the pavement proof that you can clear a ridge?",
+    "No. Check climb performance beyond ground effect", "Yes. Liftoff proves there is excess power for the climb",
+    "Induced drag can be lower in ground effect. Climbing away requires sufficient airspeed and power as that benefit fades. Plan for terrain before takeoff.", "PHAK 5 · AFH 6"
+  ],
+  "gl6-01": [
+    "The example Skyhawk table lists maximum recommended turbulence speeds of 98 KIAS at 2,200 lb and 90 KIAS at 1,900 lb. You now weigh 1,900 lb. Which value applies?",
+    "90 KIAS", "98 KIAS",
+    "Use the current weight. A lighter airplane reaches a given load factor with less lift. Consult its handbook for recommended speeds and keep control inputs smooth.", "C172S POH Sec 4 · PHAK 5"
+  ],
   "fg40-2": [
     "At 2,800 lb, the two speed columns in knots show 64 at liftoff and 70 at 50 ft. Which one applies as the wheels leave the runway?",
     "64 kt", "70 kt",

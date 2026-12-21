@@ -469,7 +469,7 @@ export const OPENERS = {
   "gl5/perf": "How much runway does a flap change cost at your destination?",
   "gl5/runway": "Find the difference between the distance in the air and the distance on the ground.",
   "gl5/tochart": "Read the chart one input at a time, beginning on the left.",
-  "gl6/what": "A friend arrives with one more bag just before you leave.",
+  "gl6/what": "Your instructor brings an extra bag. What can you leave behind?",
   "gl7/circ": "Follow the air around a high and a low in the Northern Hemisphere.",
   "gl7/local": "You’re beside the coast. What direction would you expect the wind to blow after dark?",
   "gl7/stab": "Imagine lifting a small pocket of air. Will it keep rising on its own?",

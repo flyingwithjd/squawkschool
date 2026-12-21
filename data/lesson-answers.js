@@ -167,7 +167,7 @@ export const ANSWERS = {
   "gl5/runway": "An uphill runway works against acceleration on takeoff, lengthening ground roll. On landing the same slope helps slow the airplane and shortens the roll, other conditions being equal.",
   "gl5/tochart": "The sample chart gives total distance to clear 50 ft, about 1,550 ft at the starting settings. Ground roll ends at liftoff, before that point.",
 
-  "gl6/what": "The starting takeoff weight of 2,535 lb leaves just 15 lb before the 2,550 lb limit. Recheck loading, baggage limits, CG and takeoff and climb performance for the revised load and temperature.",
+  "gl6/what": "The starting takeoff weight of 2,535 lb leaves just 15 lb before the 2,550 lb limit. Recheck loading, baggage limits, CG and takeoff and climb performance for the revised load and current conditions.",
   "gl6/how": "The example’s distance to reach 50 ft grows from 1,800 to 2,160 ft. The 200 ft horizontal margin becomes a 160 ft shortfall. Liftoff alone doesn’t show that the airplane can clear the trees.",
 
   "fl7/what": "For example, pick two landmarks with your instructor. Watch whether the airplane starts drifting away from the line between them, and call out the first sign of drift.",

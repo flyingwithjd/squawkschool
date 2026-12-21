@@ -574,27 +574,37 @@ const charts = {
   },
 
   bags(i) {
-    // A 60 lb window around the limit. Five ticks, 15 lb apart.
-    const x=87+i*61, color=i===2?risk:gold;
-    return rect(20,12,260,112,bg,7,dim)+
-      label(35,33,"Takeoff",soft,13,"start")+label(267,34,["2,535 lb","2,550 lb","2,565 lb"][i],color,18,"end")+
-      rect(26,62,244,11,"#244057",4)+rect(148,62,122,11,"#663727",2)+
-      times(5,n=>line(`M${26+n*61} 74v7`,soft))+
-      line("M148 59V85",ink,1.6)+arrow(x,42,x,61,color,2)+
-      label(28,99,"2,520",soft,12,"start")+label(148,99,"2,550",ink,13)+label(268,99,"2,580",soft,12,"end")+
-      label(148,115,"Limit",ink,12)+label(150,141,"Takeoff weight · lb",soft,12);
+    // Five evenly spaced ticks keep the 15 lb changes legible near the limit.
+    const x=86+i*64, color=i===2?risk:gold;
+    const bag=at(169,38,-4,1,
+      solid("M-13 -5Q-13 -10 -9 -10H8Q13 -10 13 -6V5L9 10H-10L-13 7Z",navy,color,1.6)+
+      line("M-5-10V-15H4V-10M-7-9V9M6-9V9M-13 2H13M-12 6H12",color,1.15));
+    return aircraft(78,43,140,0,false)+
+      (i?line("M83 42L106 14H148L159 26",color,1.2)+dot(83,42,2.4,color)+bag:"")+
+      label(282,35,"Takeoff",soft,13,"end")+label(282,58,["2,535 lb","2,550 lb","2,565 lb"][i],color,18,"end")+
+      rect(22,91,256,10,"#244057",2)+rect(150,91,128,10,"#663727",2)+
+      times(5,n=>line(`M${22+n*64} 101v6`,soft))+
+      line("M150 90V110",ink,1.6)+arrow(x,69,x,90,color,2)+
+      label(22,122,"2,520",soft,13,"middle")+label(150,122,"2,550",ink,14)+
+      label(278,122,"2,580",soft,13)+label(150,140,"Limit · lb",ink,13);
   },
   trees(i) {
-    const lift=i?167.2:142, clear=i?275.2:232;
-    const tree=(x,y,h)=>solid(`M${x} ${y-h}l-9 ${h-5}h8v5h2v-5h8Z`,"#31473c",cyan,.9);
-    return ground()+rect(16,111,240,8,"#3f5269",1)+
-      times(12,n=>line(`M${20+19*n} 115h10`,ink,1.3))+
-      line(`M16 109H${lift}L${clear} 57`,gold,2)+
-      line("M170 57H288",soft,1,"3 3")+label(287,49,"50 ft",soft,12,"end")+
-      tree(256,111,54)+tree(275,111,35)+line("M256 62V117",cyan,1.1,"3 3")+
-      dot(lift,109,3.5,gold)+dot(clear,57,3.5,gold)+profile(lift-18,102,0,.89)+
-      label(15,25,"Roll",soft,12,"start")+label(15,44,i?"1,260 ft":"1,050 ft",ink,14,"start")+
-      label(148,25,"To 50 ft",soft,12,"start")+label(148,44,i?"2,160 ft":"1,800 ft",gold,14,"start")+
+    // The horizontal scale is 240 px / 2,000 ft. The height is exaggerated.
+    const x=ft=>16+.12*ft;
+    const lift=x(i?1260:1050), clear=x(i?2160:1800);
+    const end=x(2000), h=111-54*(end-lift)/(clear-lift);
+    return ridges(114,46)+rect(0,111,300,37,"#122237",0)+
+      hangar(17,108,.82)+hangar(42,108,.59)+pine(7,112,.9)+
+      rect(16,111,240,8,"#3f5269",1)+times(12,n=>line(`M${20+19*n} 115h10`,ink,1.1))+
+      pine(287,111,1.32)+pine(272,111,1.95)+pine(256,111,54/19,"#72b49e","#143b3a")+
+      line("M166 57H294",soft,1,"3 3")+
+      line(`M16 110H${lift}L${clear} 57`,gold,2.3)+
+      (i?line(`M${end} ${h}L${clear} 57`,risk,2.4,"3 3"):line(`M${clear} 57L${end} ${h}`,gold,2,"3 2"))+
+      line(`M${clear} 57V111`,gold,1,"3 3")+line("M256 57V121",cyan,1.1,"3 3")+
+      aircraft(lift-20,100,69,4)+dot(lift,110,3.3,gold)+dot(clear,57,3.5,gold)+
+      dot(256,57,2.7,cyan)+
+      label(15,20,"Roll",soft,13,"start")+label(15,39,i?"1,260 ft":"1,050 ft",ink,15,"start")+
+      label(161,20,"To 50 ft",soft,13,"start")+label(161,39,i?"2,160 ft":"1,800 ft",gold,15,"start")+
       ruler(16,256,124,"2,000 ft to trees");
   },
   track(i) {
