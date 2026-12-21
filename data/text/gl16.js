@@ -96,12 +96,20 @@ export default {
 <p>A survey of over 4,000 pilots described links between accident records and disregard for rules, driving violations, thrill seeking, impulsive decisions and underuse of outside help. These are group associations. Use them to ask a practical question about today’s flight. <strong>Whose information haven’t I used yet?</strong> <span class="src">PHAK 2</span></p>`,
       viz: [{ type: "experiment", opts: { id: "chain" } }, { type: "worked", opts: { example: "gl16/hf" } }],
       kdr: { k: "How workload, stress and bias can link small errors.", d: "Recognize bias and stress in yourself and counter them.", r: "Expectation bias on taxi or approach.", codes: ["PA.I.H.R4", "PA.I.H.K1g", "PA.II.D.R2"] } },
-    { id: "decide", label: "Decision-making models · PHAK 2", title: "Decision-making models: analytical and automatic",
-      body: `<p><strong>Analytical</strong> models such as <strong>DECIDE</strong> work when there's time: Detect, Estimate, Choose, Identify, Do, Evaluate. Watch out for misidentifying the problem. In the PHAK's twin example, the pilot feathered the wrong engine because he skipped "detect". <span class="src">PHAK 2</span></p>`,
+    { id: "decide", label: "Decision-making models · PHAK 2", title: "DECIDE when visibility starts to fade",
+      first: {more:"When to compare and when to act",text:`The water tower was easy to see ten minutes ago. Now the next landmark is disappearing. You still have good conditions and several options behind you. <strong>What will tell you a turn onto a new route helped?</strong>`},
+      body: `<p>Use [[analytical decision-making|Analytical decision-making]] when there’s time to compare choices. The [[DECIDE]] model helps you separate the <strong>outcome</strong> you need from the <strong>actions</strong> that could produce it. <span class="src">PHAK 2 Fig 2-14</span></p>
+<ol><li><strong>Detect</strong> what changed. The next landmark is harder to pick out.</li>
+<li><strong>Estimate</strong> the urgency. How fast are you losing safe options?</li>
+<li><strong>Choose</strong> a course toward a safe outcome. Get on the ground in clear weather.</li>
+<li><strong>Identify</strong> workable solutions. Check a return to your departure airport and a nearer field.</li>
+<li><strong>Do</strong> what you chose. Fly a clear route to a suitable field.</li>
+<li><strong>Evaluate</strong> what happened. Can you see better? Do the weather, fuel and terrain still give you a safe way out?</li></ol>
+<p><strong>Don’t skip the first D.</strong> In one PHAK example, a pilot in a twin assumed the engine that usually failed in training had failed again. The pilot shut down thrust on the working side. The lesson for any airplane is to identify what actually changed before acting on an assumption. <span class="src">PHAK 2</span></p>`,
       viz: { type: "mnemo", opts: { set: "decide" } },
-      body2: `<p><strong>Automatic or naturalistic</strong> decision-making is what experts do under time pressure: they recognize a familiar pattern and take the first workable option. It's built by training and experience, which is why you rehearse emergencies until the response is automatic. <span class="src">PHAK 2</span></p>
-<p>The same problem can rate differently depending on context. The PHAK's example is a cabin door popping open: minor on a clear VFR day, serious in IMC with a new clearance coming. <span class="src">PHAK 2</span></p>
-<p><strong>Check whether your fix worked.</strong> You choose a closer fuel stop after falling behind schedule. The next checkpoint is late too. Recompute the landing fuel right there and compare it with your agreed minimum. A decision based on the old groundspeed can expire before you reach the next town. <span class="src">PHAK 2</span></p>`,
+      body2: `<p><strong>Automatic or [[naturalistic decision-making|Naturalistic decision-making]]</strong> draws on training. A pilot recognizes a familiar problem, rapidly checks how a response would play out and acts on a workable option. A loss of power just after takeoff leaves little time to compare plans. Prioritize control and the trained response for that airplane. Verify the result as time permits. <span class="src">PHAK 2 · AFH 18</span></p>
+<p><strong>Context changes the urgency.</strong> The noise of an open cabin door can pull attention away from flying. In cloud while copying a clearance, that distraction competes with even more critical work. Keep flying, manage the extra tasks and use the aircraft procedure. <span class="src">PHAK 2 · AFH 18</span></p>
+<p><strong>Check the last E.</strong> A closer fuel stop seemed to solve your delay. At the next checkpoint you’re late again. Recalculate what you’ll land with, using the groundspeed and fuel you actually have. A good plan ten minutes ago can need another change now.</p>`,
       kdr: { k: "Analytical (DECIDE) and automatic decision-making.", d: "Pick the right model for the time available.", r: "Acting before detecting the real problem.", codes: ["PA.I.H.K4"] } },
     { id: "pit", label: "Operational pitfalls · PHAK 2, Fig 2-15", title: "Operational pitfalls",
       body: `<p>A pilot who insists on reaching the destination and a pilot who tries to impress a friend may both launch in bad weather. What is driving each one? In Practice, look for the clue that distinguishes one trap from another. <span class="src">PHAK 2</span></p>`,
@@ -152,6 +160,14 @@ export default {
 };
 
 export const reasoning = {
+  "decide": {
+    question: "Why separate the goal from the solution in DECIDE?",
+    why: "Getting on the ground in clear weather is the goal. Returning to your departure point is one possible way. Naming the goal first makes it easier to notice another suitable field if the route home closes.",
+    change: "What if you turn toward the alternate and the visibility keeps falling?",
+    answer: "The last step, Evaluate, tells you the solution is failing. Use the new information to recognize the next problem and act while you still have a clear way out.",
+    find: "DECIDE model,choose vs identify,analytical vs naturalistic decision making,detect do evaluate,emergency decision",
+    source: "PHAK 2 Fig 2-14",
+  },
   "hf": {
     question: "Why can the same shorter route help one pilot and endanger another?",
     why: "When daylight is the limit, an earlier arrival can make a difference. If the limiting factor is the pilot’s fatigue, even the first takeoff demands alertness. Match the response to the cause.",

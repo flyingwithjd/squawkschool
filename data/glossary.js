@@ -1,6 +1,8 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Naturalistic decision-making": { def: "Recognizing a familiar pattern under time pressure, mentally checking a workable response and acting on it. Practice and experience help build accurate recognition. Verify the result.", src: "PHAK 2", page: "gl16/decide" },
+  "Analytical decision-making": { def: "Deliberately identifying the problem, comparing actions and checking the result. Preparing for weather changes before takeoff gives you time to use this approach.", src: "PHAK 2", page: "gl16/decide" },
   "Human factors": { def: "How people’s abilities, limits and behavior interact with equipment, tasks and other people. An interruption can look like a completed checklist step unless the pilot has a way to resume it.", src: "PHAK 2 · RMH 6", page: "gl16/hf" },
   "Accident chain": { def: "A sequence of events and decisions in which each problem leaves less room to recover. Look for an early step you could change and verify what risks remain.", src: "PHAK 2 · RMH 6", page: "gl16/hf" },
   "Confirmation bias": { def: "Giving more weight to evidence that supports what you want to believe and discounting contrary information. Ask what would prove your plan wrong.", src: "RMH 6", page: "gl16/hf" },
@@ -486,7 +488,7 @@ export const GLOSSARY = {
   "PAVE": { def: "A checklist for finding hazards in four areas. Consider the Pilot, Aircraft, enVironment and External pressures together before and during flight.", src: "PHAK Ch 2" },
   "CARE": { def: "Use Consequences, Alternatives, Reality and External factors to judge what a hazard could mean on this flight. Ask what could go wrong and what supports your preferred option.", src: "PHAK Ch 2" },
   "TEAM": { def: "Choose how to handle a risk. You can transfer a task to someone qualified, eliminate the exposure, accept a manageable risk or mitigate it by reducing the likelihood or consequences.", src: "PHAK Ch 2" },
-  "DECIDE": { def: "A six-step decision model from the PHAK: Detect a change, Estimate the need to react, Choose a course of action, Identify solutions, Do the necessary actions, Evaluate the effect.", src: "PHAK Ch 2" },
+  "DECIDE": { def: "Detect a change, Estimate the need to react, Choose a course toward a safe outcome, Identify solutions, Do what is needed and Evaluate the result. The two Ds separate noticing a problem from acting on it.", src: "PHAK Ch 2" },
   "ABCDE": { def: "Engine failure memory aid. Airspeed, Best place to land, Checklist, Declare, Execute. Keep flying and protect the landing option throughout. Declare distress as soon as workload permits. Use the appropriate aircraft procedure.", src: "AFH 18 · AIM 6-3 · Training aid" },
   "ANDS": { def: "A memory aid for magnetic compass acceleration error: Accelerate North, Decelerate South. On east or west headings, the compass swings toward north when you speed up and toward south when you slow down (Northern Hemisphere).", src: "PHAK Ch 8" },
   "AV1ATE": { def: "A reminder to check applicability. Annual, VOR receiver check for IFR using VOR navigation, 100-hour when required, altimeter and static and altitude reporting tests for controlled-airspace IFR, transponder test for use and ELT inspection. AVIATES spells out the static system separately.", src: "Training aid · 14 CFR 91.171, 91.207, 91.409, 91.411, 91.413" },

@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl16-28": [
+    "You changed course and now the next landmark is easier to see. Which part of DECIDE checks that effect?",
+    "Evaluate the result", "Estimate the urgency",
+    "Estimate asks how soon you need to act. Evaluate checks what actually happened after you acted. Continue monitoring the new route.", "PHAK 2 Fig 2-14"
+  ],
   "gl16-24": [
     "You correctly read that a runway is closed. You dismiss the notice because you see no X. Why is this confirmation bias?",
     "You rejected evidence that challenged your plan.", "You heard the runway you expected without noticing.",

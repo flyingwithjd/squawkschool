@@ -119,6 +119,8 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Naturalistic decision-making|automatic decision-making|recognition primed decision making|naturalistic decisions",
+  "Analytical decision-making|analytical decision model",
   "Human factors|human error",
   "Accident chain|chain of events|error sequence",
   "Confirmation bias|confirming evidence",

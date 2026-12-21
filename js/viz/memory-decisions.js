@@ -109,4 +109,36 @@ function p5(i){
     case 4:return routeEntry()+note("New GPS route","Can entry wait?");
   }
 }
-export const decisions={pave,care,team,p5};
+// Follow one hazy afternoon through DECIDE. The last two map views keep
+// the airports fixed and move the Skyhawk onto the selected branch.
+function choices(stage){
+  const chosen=stage>0,later=stage===2;
+  return hills(76,27,.36,0)+town(29,25,.43,12)+river("M50 2C42 24 69 38 42 66Q35 73 44 99",2)+
+    cloud(86,27,.76,"#2c455bba",steel)+cloud(71,39,.59,"#2c455bba",steel)+
+    runwayIcon(14,49,27,blue,8)+runwayIcon(102,87,36,chosen?gold:blue,9)+
+    line(28,84,14,49,chosen?edge:blue,1.25,"4 3")+
+    line(28,84,74,32,steel,1.3,"4 3")+
+    line(28,84,102,87,chosen?gold:blue,1.55,chosen?"":"4 3")+
+    overhead(later?71:29,stage===0?77:82,34,chosen?92:41).repeat(2);
+}
+function decide(i){
+  switch(i){
+    case 0:return `<g opacity=".45">${sky(0,28)+mast(91,54,.8)}</g>`+
+      path("M0 73L34 71 59 63 78 60 114 62V89H0Z",edge,.8,"#102737")+
+      path("M0 92L31 77 72 65 95 53",edge,2)+
+      `<g opacity=".7">${hangar(44,66,.79)}</g>`+
+      path("M58 39H86M73 43H104M81 47H110M43 52H77",steel,.8)+
+      hangar(9,86,1.28)+pine(97,82,1.2)+pine(86,84,.9)+
+      note("Fading landmarks","What changed?");
+    case 1:return sky(0,49)+cloud(78,40,1.17,"#2c445c",metal)+
+      line(68,48,68,69,gold,1.5)+path("M63 53L68 48 73 53M63 64L68 69 73 64",gold,1.45)+
+      aircraft(28,55,50)+note("Shrinking gap","How urgent?");
+    case 2:return line(6,74,109,74,steel,1.6)+line(9,79,105,79,dim,1.3,"9 8")+
+      hangar(73,73,.87)+sock(62,73,.49)+aircraft(44,38,73,-4)+
+      note("Goal","Land in clear air");
+    case 3:return choices(0)+note("Possible routes","Back or nearby?");
+    case 4:return choices(1)+note("Diversion","Fly the new route");
+    case 5:return choices(2)+note("Check the result","More room now?");
+  }
+}
+export const decisions={pave,care,team,p5,decide};
