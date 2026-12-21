@@ -3017,3 +3017,21 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.elec3d[data-reading=altfail] .electric-summary strong,
 .viz.elec3d[data-reading=reserve] .electric-summary strong { color:var(--gold); }
 .viz.pitot-lesson.standby .ps-gauge { padding:0 0 10px; }
+
+/* Ground-school cutaways. The valve and incoming flow stay in view together. */
+.viz.sys-section .stage { min-height:0; max-height:none; aspect-ratio:360/306; font-family:var(--mono); background:radial-gradient(ellipse at 50% 40%,#17283a,#0a1420 84%); }
+.viz.sys-section .stage svg { width:100%; height:100%; display:block; }
+.viz.sys-section .caption .big { font-size:clamp(16px,1.6vw,20px); line-height:1.35; }
+.viz.sys-section .ctrl .chips .chip { min-height:44px; }
+@media (prefers-reduced-motion:no-preference){
+  .viz.sys-section .air-dots { animation:air-through .55s linear infinite; }
+  @keyframes air-through { to { stroke-dashoffset:-16; } }
+}
+.viz:is(.icing,.icing3d) .ctrl .ctrl-row { flex-wrap:wrap; gap:5px; }
+.viz:is(.icing,.icing3d).slfirst > .ctrl:not(.ctrl-live) .ctrl-row > .chips,
+.viz:is(.icing,.icing3d) .ctrl .chips { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; flex:1 0 100%; min-width:0; }
+.viz:is(.icing,.icing3d) .ctrl .chips .chip { justify-content:center; min-width:0; min-height:44px; white-space:normal; height:auto; font-size:14px; text-align:center; line-height:1.2; grid-column:span 2; padding:5px 2px; }
+.viz:is(.icing,.icing3d) .ctrl .chips .chip:nth-child(n+4), .viz:is(.icing,.icing3d) .ctrl .ice-steps:has([hidden]) .chip { grid-column:span 3; }
+.viz:is(.icing,.icing3d) .ctrl .ice-steps [hidden] { display:none; }
+.viz:is(.icing,.icing3d) .explain p { margin:4px 0; }
+.viz:is(.icing,.icing3d) .explain strong { color:var(--gold); }

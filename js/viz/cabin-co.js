@@ -21,11 +21,11 @@ export function airStep(m,dt,instant=false){
 export function airAdvice(m){
   if(m.crack&&m.heat)return [
     Math.round(m.ppm)>=ALARM?"CO warning":"Exhaust leak",
-    "Shut off heat. Open cabin air, vents and windows. CO has no smell. Act on symptoms even without an alarm."
+    "Shut off heat. Open cabin air, vents and windows within limits. CO has no smell. Act on symptoms even without an alarm."
   ];
   if(m.exposed){
-    if(!m.air)return ["Heat off · air closed","Open cabin air, vents and windows. Follow the CO checklist and land as soon as possible."];
-    if(!m.vents)return ["Cabin air on","Open the vents and windows too. Use oxygen if available and safe. Land as soon as possible."];
+    if(!m.air)return ["Heat off · air closed","Open cabin air, vents and windows within limits. Follow the CO checklist and land as soon as possible."];
+    if(!m.vents)return ["Cabin air on","Open vents and windows within limits. Use oxygen if available and safe. Land as soon as possible."];
     return ["Cabin ventilated","Use oxygen if available and safe. Land as soon as possible and get medical help, even if the reading falls."];
   }
   if(m.crack)return ["Leak behind a closed valve","Heat is off. This diagram shows only one possible path. A suspected exhaust leak needs inspection."];
@@ -81,4 +81,4 @@ export function airControls(F,m,refresh){
   }
   return tell;
 }
-export const coNote="“Ventilate” shuts off heat and opens cabin air, vents and windows. Follow the full checklist in flight. These simulated readings show a trend. The 50 ppm alarm is specific to this detector.";
+export const coNote="“Ventilate” shuts off heat and opens cabin air, vents and windows. Follow the full checklist in flight. These simulated readings show a trend. The 50 ppm alarm and 163 KIAS maximum with windows open apply to this example. The detector measures the air. It cannot tell whether a person is still affected.";

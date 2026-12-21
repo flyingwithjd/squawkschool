@@ -156,6 +156,11 @@ export const transfers = {
     "Both gyros can still be spinning as their common drive weakens.", "Two matching gyros prove the pump is working.",
     "The rotors take time to slow down. Watch suction, compare independent instruments and use the appropriate procedure."
   ],
+  "gl2c-123": [
+    "A crack lets exhaust mix with heated air. After ventilation the detector clears but a passenger still feels dizzy. What matters now?",
+    "Treat suspected exposure urgently and land as soon as possible", "Wait for a second alarm before changing the flight plan",
+    "The detector measures the air. It cannot rule out poisoning. Keep the heat off, ventilate within limits, use oxygen if available and safe, follow the checklist and seek prompt medical care.", "POH 3 · PHAK 17 · AIM 8-1-4"
+  ],
   "gl2-14": [
     "In descent each intake stroke gets more air mass. If the fuel per stroke stays fixed, which way does the mixture move?",
     "Leaner", "Richer",
@@ -170,5 +175,10 @@ export const transfers = {
     "The warning cleared during the prescribed ground check. It returns at cruise RPM. Can low taxi RPM still explain it?",
     "No. Use the electrical malfunction checklist.", "Yes. Assume it is still the idle condition.",
     "The earlier explanation depended on low RPM. At cruise the alternator should normally carry the loads. The remaining battery energy is limited."
+  ],
+  "gl2c-91": [
+    "In an airplane equipped with pneumatic boots, some rough ice is still visible after one cycle. Which conclusion is sound?",
+    "Ice can remain after the boots operate", "The boot switch prevents further ice anywhere on the wing",
+    "Deicing can leave residual ice. Check system indications and follow the aircraft procedures. Boots do not protect every surface or eliminate the need to leave hazardous icing.", "PHAK 7 · AC 91-74B"
   ],
 };

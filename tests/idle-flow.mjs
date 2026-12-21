@@ -1,16 +1,19 @@
 // Continuous-flow visuals (fuel, cabin heat, pressurization) must keep drawing while on screen and stop once scrolled off.
 // Usage: node tests/idle-flow.mjs
-import { createRequire } from "module"; const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
+import { createRequire } from "module"; const { chromium } = createRequire(import.meta.url)("playwright-core");
 const BASE = process.env.BASE || "http://localhost:8765/index.html";
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log("   FAIL " + m); } else console.log("   ok   " + m); };
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 const pg = await ctx.newPage();
 await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} const raf = window.requestAnimationFrame.bind(window); window.__raf = 0; window.requestAnimationFrame = (f) => { window.__raf++; return raf(f); }; });
 const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
 
 async function check(label, route, type) {
-  await pg.goto(BASE + route); await pg.waitForTimeout(1500);
+  await pg.goto(BASE + route);
+  if(type==="heat3d")await pg.getByRole("button",{name:"Cabin ducts", exact:true}).first().click();
+  await pg.waitForSelector(`[data-viz="${type}"] figure`);
+  await pg.waitForTimeout(1500);
   await pg.evaluate((type) => { const v = document.querySelector(`[data-viz="${type}"]`); const tb = document.querySelector(".top"); if (v) window.scrollTo(0, v.getBoundingClientRect().top + scrollY - (tb ? tb.getBoundingClientRect().height : 8)); }, type);
   // past the old "idle after a couple of seconds" failure: wait, then count frames
   await pg.waitForTimeout(3000);
