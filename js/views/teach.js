@@ -6,7 +6,7 @@ import { parseSrc } from "../core/reading.js?v=c7741bf882";
 import { h } from "../core/util.js?v=c7741bf882";
 import { LESSONS } from "../../data/catalog.js?v=c7741bf882";
 
-export async function prepareTeaching(id,sid,tab) {
+export async function prepareTeaching(id,sid,tab,focus) {
   const lesson=Object.hasOwn(LESSONS,id)?await loadLesson(id):null;
   const page=lesson?.sections.find(s=>s.id===sid);
   const cases=page && pageCases(lesson,page), index=Number(tab||1)-1;
@@ -27,18 +27,27 @@ export async function prepareTeaching(id,sid,tab) {
     host.append(root);
     if (page.viz) {
       root.append(view);
-      lessonVisual(view,[].concat(page.viz),key,index,true);
+      lessonVisual(view,[].concat(page.viz),key,{pane:index,focus},true);
     }
     const point=(title,answer)=>h("details",{class:"teach-reveal"},h("summary",{},title),h("p",{},answer));
     const prompts=h("section",{class:"teach-prompts","aria-label":"Discussion"});
     const sources=h("div",{class:"teach-sources"});
     root.append(prompts,sources);
-    function sync() {
+    function sync(changed) {
       const pane=Number(view.dataset.pane||1);
       const reason=cases[pane-1];
       questions.forEach((q,i)=>q.style.visibility=i+1===pane?"visible":"hidden");
       links.querySelector(".manual-link")?.remove();
-      copy.onclick=()=>copyPageLink(key+(pane>1?"/"+pane:""),links,"teach");
+      if (changed) focus=undefined;
+      const part=focus?"/"+focus:"";
+      const share=key+(pane>1||focus?"/"+pane+part:"");
+      links.querySelector("a").href="#/lesson/"+key+(cases.length>1?"/view/"+pane+part:"");
+      copy.onclick=()=>copyPageLink(share,links,"teach");
+      // A view change is still part of this teaching visit. Copying the
+      // address bar and returning with Back must land on the same diagram.
+      if (changed && root.isConnected && location.hash.startsWith("#/teach/"+key)) {
+        try { history.replaceState(history.state,"","#/teach/"+share); } catch {}
+      }
       const first=point("Show reasoning",reason.why);
       const second=h("div",{class:"teach-second",hidden:true},h("span",{class:"label"},"Change one thing"),
         h("h2",{},reason.change),point("Check reasoning",reason.answer));

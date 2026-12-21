@@ -99,7 +99,7 @@ const views = {
   "gl14/lost": ["Chart", "Memory aid"],
   "gl16/work": ["Workload", "Memory aid"]
 };
-export function lessonVisual(el, specs, key, exampleIndex, teaching=false) {
+export function lessonVisual(el, specs, key, {exampleIndex, pane, focus}={}, teaching=false) {
   // Only persist deliberate interactions. Never count previewing a diagram as reading.
   const [id, page] = key.split("/");
   const progress = !teaching && LESSONS[id] ? lessonState(id) : null;
@@ -110,6 +110,7 @@ export function lessonVisual(el, specs, key, exampleIndex, teaching=false) {
     save();
   }
   specs = specs.map(spec => {
+    if (focus && spec.type === "airspace") spec={...spec,opts:{...spec.opts,focus}};
     const name = spec.opts?.ramp ? "ramp" :
       spec.type === "plane3d" && spec.opts?.mode === "walk" ? "walk" : spec.type;
     if (teaching) return {...spec, opts:{...spec.opts, teaching:true, exploreOnly:true,
@@ -179,7 +180,7 @@ export function lessonVisual(el, specs, key, exampleIndex, teaching=false) {
   }
   specs.forEach((v,i) => group.append(h("button", {type:"button", class:"btn", onclick: () => choose(i)}, views[key]?.[i] || `View ${i + 1}`)));
   el.append(group, ...panes);
-  const start = teaching ? exampleIndex : saved.tab;
+  const start = specs[pane] ? pane : saved.tab;
   choose(selected >= 0 ? selected : Number.isInteger(start) && specs[start] ? start : 0);
 }
 function prose(body) {
@@ -193,7 +194,7 @@ const written = new Map(["bstart","start","taxi","runup","preland","secure","efr
   .map(id=>[checklists[id].lesson,["/"+id,checklists[id].title+" checklist"]]));
 for(const key of ["em1/to","em2/eng"])written.set(key,["/emergencies","Emergency checklists"]);
 written.set("mn1/chk",["","172S checklists"]);
-export function renderPage(sec, S0, terms = autoTerms, lesson = null, exampleIndex = null, reasons = []) {
+export function renderPage(sec, S0, terms = autoTerms, lesson = null, target, reasons = []) {
   const key = lesson + "/" + S0.id;
   const intro = S0.first;
   const full = prose(S0.body);
@@ -219,7 +220,7 @@ export function renderPage(sec, S0, terms = autoTerms, lesson = null, exampleInd
         pr.after(vh,rest);
       } else pr.after(vh);
     }
-    lessonVisual(vh, opts, key, exampleIndex);
+    lessonVisual(vh, opts, key, target);
   }
   // The lead is a prompt for the illustration. The actual reading belongs in
   // the page, including examples and follow-up text on a first visit.
@@ -279,7 +280,7 @@ export function renderPage(sec, S0, terms = autoTerms, lesson = null, exampleInd
 }
 // Fetch the reading before unmounting the previous view. A failed import
 // goes through the same recovery path as a failed route module.
-export async function prepareLesson(id, step, example) {
+export async function prepareLesson(id, step, example, view, focus) {
   if (!LESSONS[id]) return host => host.append(h("h2", {}, "Lesson not found."));
   const [text, {PROMPTS}, guide, {ANSWERS}] = await Promise.all([
     loadLesson(id),
@@ -291,7 +292,8 @@ export async function prepareLesson(id, step, example) {
     const p = h("div", {class:"page reader"});
     host.append(p);
     const index = step != null && /^\d+$/.test(step) ? +step : step;
-    return build(p, text, id, index, example ? Number(example)-1 : null, PROMPTS, guide, ANSWERS);
+    const target={exampleIndex:example ? Number(example)-1 : null, pane:view ? Number(view)-1 : null, focus};
+    return build(p, text, id, index, target, PROMPTS, guide, ANSWERS);
   };
 }
 // Old links and saved places: a number is a page index (one past the pages = briefing card if any, else the end of the
@@ -300,7 +302,7 @@ function resolve(steps, sections, hasPrep, v) { const at = (key) => steps.findIn
   if (typeof v === "number") return v < sections.length ? at(String(v)) : hasPrep && v === sections.length ? at("brief") : at("wrap");
   if (typeof v === "string") { const k = sections.findIndex((s) => s.id === v); if (k >= 0) return at(String(k)); if (v === "check" || v === "checkyourself") return at("wrap"); const i = at(v); return i >= 0 ? i : /^check\d+$/.test(v) ? at("wrap") : null; }
   return null; }
-function build(p, L, id, secIdx, exampleIndex, prompts, {ACTIVITIES = {}, OPENERS = {}}, answers) {
+function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}}, answers) {
   const ls = lessonState(id); ls.visited = Date.now(); ls.total = L.sections.length;
   const sections = L.sections.slice(); const hasPrep = !!L.prep; const steps = plan(id, sections, hasPrep);
   let cur = resolve(steps, sections, hasPrep, secIdx ?? lessonStep());
@@ -361,7 +363,7 @@ function build(p, L, id, secIdx, exampleIndex, prompts, {ACTIVITIES = {}, OPENER
     if (!steps[i]) return;
     const step = steps[i], visited = Date.now();
     if (cur !== i && !moveLesson("#/lesson/" + id + "/" + step.key, mode, stepTitle(step), stepPage(step), visited)) return;
-    exampleIndex = null;
+    target = undefined;
     cur = i;
     savePosition(visited);
     render();
@@ -382,7 +384,7 @@ function build(p, L, id, secIdx, exampleIndex, prompts, {ACTIVITIES = {}, OPENER
     if (s.kind === "sec") {
       const spec = sections[s.si];
       const reasons=pageCases(L,spec);
-      renderPage(sec, spec, terms, id, exampleIndex, reasons);
+      renderPage(sec, spec, terms, id, target, reasons);
       sec.classList.toggle("lead", !!(spec.viz && [].concat(spec.viz)[0].before));
       const key = id + "/" + spec.id;
       study = studyPage(sec, {key, spec, reasons, cue:prompts[key], answer:answers[key], actions:ACTIVITIES[key], opener:OPENERS[key], progress:prog});

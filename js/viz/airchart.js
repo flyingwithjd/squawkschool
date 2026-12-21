@@ -13,9 +13,8 @@ const IT = {
   E: ["Class E", "Dashed magenta: surface · shading: 700 AGL", `A <strong>dashed magenta line</strong> is a Class E surface area: Class E starts at the ground. Inside the <strong>magenta vignette</strong> (the shaded band, fading inward), Class E starts at <strong>700 ft AGL</strong>. Where nothing is shaded, Class E usually starts at <strong>1,200 ft AGL</strong>. A blue vignette can mark a floor of 1,200 ft AGL or higher next to Class G. Read the labels and the legend. Class E alone requires no ATC call under basic VFR.`, "AIM 3-2-6 · Chart User's Guide"],
   G: ["Class G", "No line: whatever lies under Class E", `<strong>Class G is uncontrolled.</strong> On this example it lies below the 700 ft AGL floor on the shaded side of the magenta band, and below the 1,200 ft AGL floor on the other side. There is no Class G where controlled airspace reaches the surface. Check the chart before assuming any floor.`, "AIM 3-3 · 14 CFR 91.155"],
 };
-export function mount(host) {
+export function mount(host,{teaching}={}) {
   let sel = "B";
-  host.addEventListener("click", (e) => { if (e.target.closest && e.target.closest('a[href*="gl10/overview"]')) try { sessionStorage.setItem("air.sel", sel); } catch (x) {} });   // the 3D cake opens on this class
   const S = pxScene(host, { cls: "achart", corners: { tl: "Airspace on a chart (made up)", tr: "Chart User's Guide" } }, draw);
   const ch = chips(row(S.F.ctrl), ["B", "C", "D", "E", "G"].map((k) => [k, "Class " + k]), sel, (v) => set(v || sel), { label: "Airspace class" });
   function set(v) { sel = v; ch.set(v); S.redraw(); }
@@ -59,7 +58,7 @@ export function mount(host) {
     for (const [key, x, y, r] of taps) { const [a, b] = m(x, y); const d = C(g, a, b, Math.max(16, r * k), { fill: "rgba(0,0,0,0)" }); d.style.pointerEvents = "all"; hit(g, d, IT[key][0], () => set(key)); }
     const it = IT[sel];
     S.F.caption(it[1], it[0]);
-    S.F.explain(`${it[2]} <a href="#/lesson/gl10/overview">See ${it[0]} in the 3D wedding cake</a>. This chart is made up and not to scale: not for navigation. <span class="src">${it[3]}</span>`);
+    S.F.explain(`${it[2]} <a href="#/${teaching?"teach":"lesson"}/gl10/overview/${teaching?"":"view/"}1/${sel}">See ${it[0]} in the 3D wedding cake</a>. This chart is made up and not to scale: not for navigation. <span class="src">${it[3]}</span>`);
   }
   return { destroy() { S.F.destroy(); } };
 }

@@ -38,7 +38,7 @@ export function copyPageLink(key, container, type="lesson") {
   navigator.clipboard.writeText(url).then(()=>toast("Page link copied"),fallback);
 }
 
-export function pageTools(key) {
+export function pageTools(key, currentPane) {
   const page = pageInfo(key);
   const mark = h("button",{type:"button",class:"save-page"});
   mark.innerHTML = icon("bookmark");
@@ -70,7 +70,10 @@ export function pageTools(key) {
     };
     const close = h("button",{type:"button",class:"note-close","aria-label":"Close notes",onclick:()=>dialog.close()});
     close.innerHTML = icon("close");
-    const copy = h("button",{class:"btn",type:"button",onclick:()=>copyPageLink(key, dialog)});
+    const copy = h("button",{class:"btn",type:"button",onclick:()=>{
+      const n=currentPane?.();
+      copyPageLink(key+(n?"/view/"+n:""), dialog);
+    }});
     copy.innerHTML = icon("link") + "Copy link";
     copy.title = "Copy page link";
     const inPlan = () => upcoming().some(e => e.key === key);

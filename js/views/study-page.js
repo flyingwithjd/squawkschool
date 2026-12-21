@@ -176,7 +176,7 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
   if (!illustration) sec.classList.add("text-page");
   const hasReading = !!reading.childElementCount;
   const bar = progress.el;
-  const tools = pageTools(key);
+  const tools = pageTools(key, () => illustration?.dataset.pane);
   const links = h("nav",{class:"study-nav","aria-label":"On this page"});
   const back = h("button",{class:"study-jump is-return",type:"button",hidden:true});
   const leave = h("button",{class:"study-dismiss",type:"button",hidden:true,"aria-label":"Stay here and show page navigation"});

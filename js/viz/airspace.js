@@ -34,8 +34,8 @@ const TAGS={
   G:[["Below 1,200 AGL",[9,1100]],["Below 700 AGL",[-6,590]]]
 };
 const LETTER = { A: [GX[0] + 10, Y(19750), 0], B: [APT.B[0], Y(8000), APT.B[1]], C: [APT.C[0], Y(2600), APT.C[1]], D: [APT.D[0], Y(1300), APT.D[1]], E: [2, Y(13000), 0], G: [-4, Y(600), GZ[1] - 2] };
-export function mount(host, {draft={}} = {}) {
-  let sel = draft.sel ?? "all"; try { const q = sessionStorage.getItem("air.sel"); if (q && "ABCDEG".includes(q)) sel = q; sessionStorage.removeItem("air.sel"); } catch (e) {}   // a class picked on the chart page
+export function mount(host, {draft={},focus} = {}) {
+  let sel=draft.sel ?? (/^[ABCDEG]$/.test(focus) ? focus : "all");
   const AZ = 66;
   const F = frame(host, { cls: "capin as3d", corners: { tl: "3D · Practice", tr: "Sea level" } });
   const empty = (THREE) => ({ root: new THREE.Group(), parts: {}, meshes: [], pose() {} });
