@@ -119,6 +119,7 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Slant range|DME distance|slant-range error",
   "Radial|radials|VOR radial",
   "Latitude|lattitude",
   "Parallels|parallel of latitude|parallels of latitude",
@@ -693,7 +694,6 @@ group("gl14/fp", "AIM 5-3, PHAK Ch 16", [
 
 group("gl14/vor", "PHAK Ch 16, AIM 1-1", [
   ["Zone of confusion|cone of confusion", "Near station passage the VOR indication becomes very sensitive and can be unreliable. Maintain a sensible heading and confirm passage before correcting."],
-  ["Slant range", "Direct three-dimensional distance to a station. One nautical mile above a DME station, the distance can show about one mile even with no horizontal separation."],
   ["Standard service volume|SSV", "A published range and altitude region for expected navigation signal service. Terrain, outages and the type of facility affect usability."],
   ["Propeller/rotor modulation error", "Certain blade speeds can disturb a received VOR signal, making the needle tremble. Cross-check before acting on an erratic indication."],
   ["Tactical air navigation|TACAN", "A military navigation system providing bearing and distance. Compatible civilian DME may use its distance component."],

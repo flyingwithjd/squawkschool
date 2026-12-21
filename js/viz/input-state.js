@@ -2,7 +2,7 @@
 // shuffled drill, audio, animated sequence or dependent preset needs its
 // own draft. Never simulate a user click, a grade, or a Play event.
 const staticInputs = new Set(`
-  aoa lapse crashenergy steepturn vor bearing-card poslights scanblock stresscurve
+  aoa lapse crashenergy steepturn vor bearing-card dme poslights scanblock stresscurve
   hypoxia arm fbcalc nightclock windtri perfchart groundeffect rightofway
   climbcompare climb-plan cruise-table circulation station cloud-field fogtypes fog-sight front-chart ice-shapes tslife wxchart convoutlook spin
   nightvision hypervent earblock spatialdis factcard

@@ -69,6 +69,7 @@ const topics = {
   "gl14/wind": {windtri:"How can you point", mnemo:"The chain"},
   "gl14/plan": {navlog:"Plan the next sighting.", experiment:"Recheck the fuel."},
   "gl14/vor": {vor:"Read the course.", experiment:"Where are you?", "bearing-card":"Reading a pointer."},
+  "gl14/gps": {worked:"A perfect signal to the wrong place.", experiment:"Two screens agree.", dme:"DME measures"},
   "gl14/lost": {mnemo:"Use the 5 Cs", chartread:"Revising the route in flight"},
   "gl17/hyp": {worked:"Time and altitude limits"},
   "gl16/work": {mnemo:"When things go wrong"},

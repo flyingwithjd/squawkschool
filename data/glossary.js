@@ -1,6 +1,7 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Slant range": { def: "Straight-line distance to the station, including both horizontal distance and height difference. Directly over an antenna, DME still reads your height above it in NM.", src: "AIM 1-1-7 · PHAK Ch 16", page: "gl14/gps" },
   "Radial": { def: "A magnetic bearing outward from a VOR, measured in the station’s reference system. North of the station is the 360° radial even when the nose points south.", src: "PHAK Ch 16 · IFH Ch 9", page: "gl14/vor" },
   "Reverse sensing": { def: "A conventional course needle can suggest a turn away from the desired line when you fly opposite the selected course. Set the intended direction and check the source and TO/FROM flag.", src: "IFH Ch 9", page: "gl14/vor" },
   "Latitude": { def: "Angular position north or south of the equator. One minute of latitude spans about one nautical mile along a meridian.", src: "PHAK 16", page: "gl14/latlong" },
@@ -441,12 +442,12 @@ export const GLOSSARY = {
   "CFA": { def: "In a controlled firing area the hazardous activity stops as soon as observers or radar indicate another aircraft might approach. No chart boundary is needed.", src: "AIM 3-4-7" },
   "NSA": { def: "A national security area protects sensitive ground facilities. Pilots are asked to avoid it voluntarily. A NOTAM may announce a temporary flight prohibition.", src: "AIM 3-4-8" },
   "GPS": { def: "Global Positioning System: satellite navigation that gives position, groundspeed and time anywhere in the world.", src: "AIM 1-1-17 · PHAK Ch 16" },
-  "RNAV": { def: "Area navigation: navigating on any desired path (for example direct to a waypoint) instead of only along radio-station radials. GPS is the most common form.", src: "AIM 1-2-1 · PHAK Ch 16" },
-  "RAIM": { def: "Receiver autonomous integrity monitoring: a GPS receiver's check that enough good satellites are in view to trust its position.", src: "AIM 1-1-17" },
+  "RNAV": { def: "Area navigation. Equipment such as GPS can guide you along a chosen path within its coverage and capability. A navigation leg can join two waypoints away from any ground station.", src: "AIM 1-2 · PHAK Ch 16" },
+  "RAIM": { def: "Receiver autonomous integrity monitoring. A GPS receiver uses extra satellite measurements to test whether the signals agree. It cannot check which waypoint you meant to enter.", src: "AIM 1-1-17" },
   "VOR": { def: "VHF omnidirectional range. A ground station sends signals that let a receiver determine your bearing from that station. Your heading can change without a change of radial.", src: "AIM 1-1-3 · PHAK Ch 16" },
   "VORTAC": { def: "A VOR combined with a military TACAN station, which also gives distance (DME) to suitably equipped aircraft.", src: "AIM 1-1-3 · PHAK Ch 16" },
   "NDB": { def: "Nondirectional radio beacon: a low/medium-frequency ground station that an ADF needle in the airplane points to.", src: "AIM 1-1-2 · PHAK Ch 16" },
-  "DME": { def: "Distance measuring equipment: shows the slant distance in nautical miles to a ground station.", src: "AIM 1-1-7 · PHAK Ch 16" },
+  "DME": { def: "Distance measuring equipment. It times radio pulses and replies to measure slant range in nautical miles. The displayed speed, when provided, comes from the change in range.", src: "AIM 1-1-7 · PHAK Ch 16" },
   "ILS": { def: "Instrument landing system: a precision instrument approach that gives guidance both left/right (localizer) and up/down (glideslope) to the runway.", src: "AIM 1-1-9" },
   "CDI": { def: "Course deviation indicator. The needle or bar shows displacement from a selected course. Check the navigation source, selected direction and scale before interpreting it.", src: "PHAK Ch 16" },
   "OBS": { def: "Omnibearing selector. The knob selects the course on a VOR indicator. Twisting it moves the course reference while the airplane stays where it is.", src: "PHAK Ch 16" },

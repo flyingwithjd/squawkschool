@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl14-34": [
+    "The chart shows only a stand-alone four-point VFR waypoint symbol and the code VPABC. How should you describe your location to ATC?",
+    "Use a recognizable reference with distance and direction", "Spell out the VP code as the radio name",
+    "The code is for entry and planning. A charted visual checkpoint can supply a spoken name if present.", "AIM 1-1-17"
+  ],
+  "gl14-35": [
+    "The GPS passes its checks. The first leg runs west, but the destination and the shoreline you expect are east. Is the active leg trustworthy?",
+    "Check the selected waypoint and your fix independently", "Follow the leg while the integrity indication is normal",
+    "A valid position cannot tell the receiver which destination you meant to select. Maintain a safe path and resolve the mismatch.", "AIM 1-1-17 · PHAK 16"
+  ],
   "gl14-24": [
     "You’re tracking inbound on the 080° radial. With no wind, what course would you set for a centered TO?",
     "260°", "080°",

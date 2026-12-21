@@ -3874,3 +3874,6 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.wx-view.navaid .ctrl>.chips:has(>:nth-child(3)){grid-template-columns:1fr 1fr 2fr}
 .viz.wx-view.navaid .ctrl .chip{justify-content:center;font-size:clamp(13px,3.7cqi,16px);padding-inline:4px;min-width:0}
 .viz.wx-view.navaid .stage svg{cursor:crosshair}
+.viz.wx-view.dme-triangle .ctrl>:is(.slider,.chips){width:100%}
+.viz.wx-view.dme-triangle .ctrl>.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.viz.wx-view.dme-triangle .ctrl .chip{justify-content:center}

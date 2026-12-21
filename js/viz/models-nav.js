@@ -7,19 +7,28 @@ function position(error,reveal=true,ground=100,span=12) {
   const minutes=span*60/ground;
   const map=(i)=>{
     const x=12+i*179;
-    return group(box(0,0,157,99,"#152334",steel,6)+
-      box(7,7,143,85,"#0b1a27",shadow,3)+
-      hills(111,28,.26,-15)+town(32,33,.38)+
-      river("M65 9Q62 32 75 44T64 90",4)+
-      road("M12 66L36 59 72 51 112 54 144 71",1)+
-      path("M65 48L82 47M67 55L80 54",ink,1.45)+
-      line(14,51,143,51,"#db87d4",1.3)+plane(error?121:74,51,90,.8)+
-      badge(29,19,i?"TAB":"MFD",ink,41)+
-      many(4,i=>screw(i%2?152:5,i>1?94:5,1.45)),x,65);
+    // The road, bridge, receiver and aircraft symbol stay registered on
+    // both devices. Only the bezel changes between the panel and tablet.
+    return group(box(0,0,157,99,i?"#111c29":"#1a2e44",steel,i?11:5)+
+      box(7,7,143,85,"#102732",shadow,4)+
+      many(7,j=>line(12+j*22,9,12+j*22,89,"#1b3541",.75)+line(8,11+j*12,148,11+j*12,"#1b3541",.75))+
+      hills(116,28,.27,-20,"#4a6572")+town(33,33,.46)+
+      road("M33 23L35 57 44 90",1)+road("M89 10L94 42 130 72 117 89",1)+
+      river("M64 10C58 32 74 36 74 51S59 69 65 89",7)+
+      road("M10 66L35 57 64 51H84L111 54 144 71",2)+
+      line(12,51,142,51,"#ec9bdd",1.5)+
+      path("M61 47H87M61 55H87M65 45V48M83 45V48M65 54V57M83 54V57",ink,1.35)+
+      line(74,41,74,30,metal,1)+line(74,59,74,69,metal,1)+
+      dot(error?121:74,51,12,shadow+"bf")+plane(error?121:74,51,90,.84)+
+      box(9,66,43,22,shadow,edge,3)+label(30,82,i?"TAB":"MFD",ink,"middle",13)+
+      (i?line(61,95,96,95,steel,2):
+        many(4,j=>screw(j%2?152:5,j>1?94:5,1.6))+many(7,j=>box(27+15*j,93,11,4,shadow,edge,1))),x,65);
   };
-  return {art:box(126,7,108,28,shadow,gold,4)+label(180,26,"GPS 1",gold)+
-    path("M180 35V48H91V64M180 48H269V64",gold,1.4)+dot(180,48,3,gold)+map(0)+map(1)+
-    label(180,189,reveal?"Looking down at the bridge":`Bridge  ${span} NM  ·  ${minutes} min  ·  ${ground} kt`,ink),
+  return {art:box(117,6,126,33,"#1a2e44",steel,5)+
+    box(123,11,114,23,shadow,edge,3)+label(175,28,"GPS 1",gold)+
+    many(4,j=>line(206+j*5,29,206+j*5,26-j*3.4,green,2.2))+
+    path("M180 39V50H91V64M180 50H269V64",gold,1.5)+dot(180,50,3,gold)+map(0)+map(1)+
+    label(180,189,reveal?"Bridge in view directly below":`Bridge  ${span} NM  ·  ${minutes} min  ·  ${ground} kt`,ink),
     desc:`Panel map and tablet both use GPS 1. Both show you ${error?"east of":"at"} the bridge. ${reveal?"You see the bridge directly below.":`Bridge ${span} NM east of last fix. ${minutes} minutes at ${ground} knots.`}`};
 }
 export const fix = {

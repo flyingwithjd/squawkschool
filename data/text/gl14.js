@@ -78,14 +78,14 @@ export default {
 <details class="worked"><summary>How do you check a VOR receiver for IFR use?</summary><p>Unless using an approved maintenance and checking procedure, check within the preceding 30 days. With a centered [[VOT]] signal, expect 360° FROM or 180° TO within 4°. Published checkpoints allow ±4° on the ground or ±6° airborne. Two qualifying independent receivers may differ by up to 4° when checking the same station. Record date, place, bearing error and signature. See the rule for methods and additional requirements. <span class="src">14 CFR 91.171 · AIM 1-1-4</span></p></details><details class="worked"><summary>Can you estimate distance without a distance display?</summary><p>In a still-air exercise, with the identified station initially off the wing, a 10° bearing change takes 60 seconds at a constant heading. Read the change on a radio magnetic indicator or time successive centered bearings with a course deviation indicator. The small-angle estimate gives 60 ÷ 10 = 6 minutes to the station. At 100 knots that’s about 10 NM. Wind and geometry affect the result. Treat it as a rough cross-check. <span class="src">PHAK 16 · AIM 1-1</span></p></details>`,
       kdr: { k: "VOR, CDI and HSI; tracking and intercepting; receiver checks.", d: "Determine position, intercept and track a radial, recognize station passage.", r: "Flying the wrong way on a reverse-sensing CDI; using an unidentified station.", codes: ["PA.VI.B.K1", "PA.VI.B.S2", "PA.VI.B.S3", "PA.VI.B.S4", "PA.VIII.F.K2"] } },
     { id: "gps", label: "DME, RNAV, GPS · PHAK 16 · AIM 1-1-7, 1-1-17", title: "DME, RNAV and GPS",
-      body: `<ul><li><strong>DME</strong> measures <strong>slant range</strong> in NM to a VOR/DME or VORTAC. Passing directly over the antenna 6,076 ft above it shows about 1.0 NM. DME groundspeed is the rate at which that range changes. Circle the station at a constant distance and it can show zero while you fly at 100 knots.</li>
-<li><strong>RNAV</strong>: guidance along any direct route between points you choose. An en route GPS display can show lateral distance from a route. Check the active waypoint, navigation source and scale. The scale can change as you approach an airport.</li>
-<li><strong>GPS</strong> uses a constellation of at least 24 satellites. <strong>RAIM</strong> checks integrity; it needs 5 satellites (or 4 plus baro-aiding) to detect a bad signal. GPS altitude is not a substitute for your altimeter. Keep the database current and know the receiver's limits.</li>
-<li><strong>VFR waypoints</strong>: five-letter identifiers starting with VP. A four-point star marks a stand-alone waypoint. A magenta flag marks a visual checkpoint. Use the geographic name of the visual checkpoint on the radio, never the five-letter code.</li></ul><span class="src">PHAK 16 · AIM 1-1-7, 1-1-17</span>
-<p><strong>Two screens agree. The river is on the wrong side.</strong> [[WAAS]] adds GPS corrections and integrity information. Both screens can still share a bad position. [[GPS jamming]] can block reception. [[GPS spoofing]] can show a convincing false location. Cross-check landmarks, heading, elapsed time and an independent source such as a VOR. If you suspect interference, stop relying on GPS, advise ATC as soon as practical and ask for help if needed. <span class="src">AIM 1-1-13, 1-1-17, 1-1-18</span></p>`,
-      body2: `<p><strong>Try a screen failure on the ground.</strong> Load the route on a tablet, then put it away. Find the next fix and frequency using an independent backup. Check that electronic flight bag (EFB) charts and navigation data are current, appropriate for the flight and available offline. Check power and heat exposure. Avoid heads-down programming in traffic. <span class="src">AC 91-78A · AIM 1-1-17</span></p>
-<p><strong>A perfect signal to the wrong place.</strong> A receiver can pass its integrity checks while navigating to the wrong airport with a similar name. Read back the identifier, compare the bearing and distance with the chart and locate a distinctive surface feature. Before takeoff, check navigation notices and have enough information to continue or divert without the receiver. <span class="src">PHAK 16 · AIM 1-1</span></p>`,
-      viz: [{ type: "worked", opts: { example: "gl14/gps" } }, { type: "experiment", opts: { id: "fix" } }],
+      body: `<p><strong>A perfect signal to the wrong place.</strong> You’re crossing a bridge. Old Mill should be 15 NM east. Your [[GPS]] puts the mill on a bearing of 271°. Keep flying a safe path while you check your location, the waypoint identifier, the active leg, the bearing and the distance. A receiver can pass its checks and still be guiding you to the wrong place.</p>
+<p><strong>Two screens agree. The river is on the wrong side.</strong> A panel and tablet can share one position source. [[GPS jamming]] can block signals. [[GPS spoofing]] can produce a convincing false position. Maintain control and clearance, stay in visual conditions and use independent evidence such as landmarks, heading, time or an identified VOR. Advise ATC promptly of unexpected anomalies and ask for assistance early. During known testing, follow the NOTAM and AIM reporting guidance. <span class="src">AIM 1-1-13, 1-2-4</span></p>
+<p><strong>What do you say on the radio?</strong> A VFR waypoint has a five-letter identifier starting with VP. A four-point star marks a stand-alone one. A flag marks a visual checkpoint. Where they coincide, enter the code in the receiver but say the geographic name, such as “Old Mill.” A stand-alone code has no spoken ATC name. Look for converging traffic. <span class="src">AIM 1-1-17</span></p>`,
+      body2: `<p><strong>DME measures</strong> [[slant range]] to a ground antenna. At 6,076 ft above it, directly overhead, the receiver shows about 1 NM. Fly a level circle and range stays constant. DME speed can show zero even at 100 kt across the ground. Use the speed or time estimate when flying directly toward or away from the station, well clear of overhead. <span class="src">PHAK 16 · AIM 1-1-7</span></p>
+<p><strong>What defines the route?</strong> [[RNAV]] allows a leg between waypoints away from ground stations. Older VOR/DME RNAV creates a waypoint from a station radial and range. GPS uses satellite signals to locate the airplane. Check the source and lateral scale. The same needle movement can mean less distance near the airport.</p>
+<details class="worked"><summary>What does a GPS integrity check cover?</summary><p>Where fitted, [[RAIM]] looks for inconsistent satellite data. Fault detection normally needs at least five satellites, or four with barometric aiding, and suitable geometry. An unavailable check leaves you without that assurance. [[WAAS]] supplies corrections and integrity information. Neither can verify the route you meant to load. Use the properly set aircraft altimeter for altitude. <span class="src">AIM 1-1-17, 1-1-18</span></p></details>
+<p><strong>Try a screen failure on the ground.</strong> Check navigation notices. Load the route on a tablet, then put it away. Find your next fix and frequency using an independent backup. Verify your electronic flight bag (EFB) has current, appropriate data offline. Plan for heat and power loss. Avoid heads-down programming in traffic. <span class="src">AC 91-78A · AIM 1-1-17</span></p>`,
+      viz: [{ type: "worked", opts: { example: "gl14/gps" } }, { type: "experiment", opts: { id: "fix" } }, { type: "dme" }],
       kdr: { k: "DME, RNAV and GPS; RAIM; VFR waypoints.", d: "Use GPS with pilotage as a cross-check.", r: "Automation complacency; loss of GPS signal.", codes: ["PA.VI.B.K2", "PA.VI.B.R1", "PA.VI.B.R3", "PA.VI.B.R4", "PA.VIII.F.K2", "PA.I.D.R7", "PA.II.B.K3", "PA.VI.B.R2", "PA.VI.B.R5"] } },
     { id: "lost", label: "Lost, intercepts and diversion · PHAK 16 · AIM 5-6-13", title: "Lost procedures, intercepts and diversions",
       first: { more: "Diversions, the five Cs and interception signals", text: `<strong>Lost?</strong> Keep control. Protect terrain clearance, airspace, weather margins and fuel. Give ATC your situation, altitude and last known position promptly. Use your current frequency if in contact or 121.5 MHz for emergency assistance if needed. A climb can improve the view and radio range. First check weather, terrain, traffic and airspace.</p><p>Try <strong>Lost</strong> on the practice chart. Match two landmarks, then cross-check your position with a VOR radial. In <strong>Divert</strong>, compare terrain, weather, fuel and airspace before choosing a route.` },
@@ -118,6 +118,30 @@ export default {
 };
 
 export const reasoning = {
+  "gps": {
+    question: "The bearing looks right. Why check the time as well?",
+    why: "A distant fix on the same bearing can look right on a small screen. Comparing time and distance can expose the wrong selection before you fly past your checkpoint.",
+    change: "You expect 15 NM at 90 kt. The display says one minute. Does that fit?",
+    answer: "At 1.5 NM each minute, the trip should take ten minutes. Confirm the waypoint and your position before following the leg.",
+    find: "VFR waypoint identifiers,VP code,GPS direct to,flight plan waypoint,receiver autonomous integrity monitoring,RAIM",
+    source: "PHAK 16 · AIM 1-1-17",
+  },
+  "gps/2": {
+    question: "Why can both screens agree and still put the bridge in the wrong place?",
+    why: "Two displays can draw the same position from a single faulty source. Trace where each device gets its coordinates.",
+    change: "Your tablet uses its own GPS. What can still undermine the agreement?",
+    answer: "Both receivers can be exposed to the same interference. Compare the view, elapsed time and an independent means of navigation. Get help early.",
+    find: "GPS outage,jamming,spoofing,lost GPS,tablet failure,EFB backup,WAAS",
+    source: "AIM 1-2-4, 1-1-13",
+  },
+  "gps/3": {
+    question: "How can DME show zero speed during a 100 kt turn?",
+    why: "It times the change in distance to the antenna. Fly a level circle centered on the antenna and that distance stays constant.",
+    change: "You fly straight overhead 3,038 ft above the antenna. What distance should you expect?",
+    answer: "About 0.5 NM. The horizontal component has gone to zero. The vertical one remains.",
+    find: "DME groundspeed,slant range,DME arc,time to station,distance measuring equipment",
+    source: "PHAK 16 · AIM 1-1-7",
+  },
   "vor": {
     question: "Why can two dots feel manageable far out and twitchy close in?",
     why: "The selected course is a line through the station. Its error is an angle. At 4° off course the distance to the line is about 2.1 NM at 30 NM, but only 0.35 NM at 5 NM.",

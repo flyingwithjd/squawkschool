@@ -1278,9 +1278,9 @@ const charts = {
     // flight plan and the aircraft’s actual position as separate evidence.
     const status=rect(149,7,147,134,bg,7,dim)+
       v.lines.map(([key,value],j)=>{
-        const y=24+43*j;
-        return label(162,y,key,soft,12.2,"start")+label(283,y+18,value,j===2?gold:ink,15,"end")+
-          (j<2?line(`M158 ${y+25}H287`,navy):"");
+        const y=22+43*j;
+        return label(162,y,key,soft,12.2,"start")+label(283,y+20,value,j===2?gold:ink,14.5,"end")+
+          (j<2?line(`M158 ${y+26}H287`,navy):"");
       }).join("");
     if(i===1) return rect(4,7,139,134,"#112735",6,"#25475b")+
       times(6,j=>line(`M7 ${16+j*22}h133 M${18+22*j} 10v128`,"#203947",.65))+
@@ -1312,11 +1312,27 @@ const charts = {
         line("M18 81L113 52",gold,1.5,"4 3")+aircraft(86,51,107,12))+
       status;
   },
-  records(i,v) {
-    return rect(13,12,274,123,bg,8,dim)+rect(14,13,272,26,navy,7)+
-      label(27,31,v.head,soft,12.6,"start")+v.lines.map(([k,n],j)=>
-        label(27,62+29*j,k,soft,12.2,"start")+label(275,62+29*j,n,j===2?gold:ink,13,"end")+
-        (j<2?line(`M26 ${72+29*j}H274`,navy):"")).join("");
+  waypoint(i,v) {
+    const [[,id],[,brg],[,dist]]=v.lines;
+    const track=parseInt(brg);
+    const violet="#ed9be9";
+    const strip=at(232,65,track-90,1,line("M-33 0H31",violet,2)+solid("M25 -5L33 0 25 5Z",violet));
+    const river="M22 6Q18 33 37 63C62 98 85 106 13 142";
+    return rect(3,5,157,138,"#112735",5,"#25475b")+
+      times(5,j=>line(`M7 ${14+j*28}H156 M${18+j*30} 8V139`,"#223c4c",.7))+
+      line(river,"#4082a4",6)+line(river,"#254b67",4)+
+      line("M6 99L47 77 84 64 134 77 155 122",dim,2.6)+
+      line("M32 80L56 70M36 86L60 76",ink,1.4)+
+      times(11,j=>rect(104+j%4*9,87+Math.floor(j/4)*7+j%3,5,4,"#435469",0))+
+      line("M47 77H134",gold,1.5,"4 2")+overhead(47,77,34,90)+
+      line("M134 77V56",violet,1.7)+solid("M134 56L118 49 134 43Z",violet)+dot(134,77,2,violet)+
+      rect(69,6,87,36,bg,4)+label(112,19,"Old Mill",ink,13)+label(112,38,"VPMIL",violet,13)+
+      arrow(15,43,15,24,soft,1.6)+label(15,19,"N",ink,12)+
+      label(17,113,"Bridge",ink,12,"start")+line("M47 117V125M47 121H134M134 117V125",gold)+
+      label(91,137,"≈15 NM",gold,13)+
+      rect(164,5,133,138,navy,7,dim)+rect(170,11,121,126,"#080f18",4)+
+      label(230,26,"GPS · BRG",soft,12)+label(230,48,id,violet,18)+
+      strip+label(230,99,brg,ink,16)+line("M179 107H282",dim)+label(230,127,dist,ink,16);
   },
 };
 export function picture(kind, n, state) {
