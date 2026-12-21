@@ -56,6 +56,7 @@ const topics = {
   "gl11/ntsb": {worked:"Who calls, and when?", "hangar-damage":"What did the wing hit?"},
   "gl11/asrs": {asrsgate:"Can a finding stand without a penalty?"},
   "gl11/ad": {experiment:"Ask when it comes due again.", "ad-parts":"What’s installed?"},
+  "rg1/solo": {worked:"Does this entry apply?", "solo-route":"Does the route change anything?"},
   "gl11/inop": {inopflow:"Check four sources.", "sunset-light":"What if you come back late?"},
   "gl2/koel": {inopflow:"Try “If it fails.”"},
   "gl9/systems": {worked:"Blank screen or bad data?"},

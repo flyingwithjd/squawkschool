@@ -119,6 +119,9 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Student pilot certificate|student certificate|student pilot license",
+  "Solo flight|first solo|presolo|pre solo",
+  "Solo cross-country|solo XC|cross country endorsement",
   "Common purpose|bona fide common purpose|cost sharing",
   "Holding out|offering rides|advertising seats",
   "Passenger currency|passenger carrying|recent flight experience|90 day rule|night currency",

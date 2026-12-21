@@ -1,6 +1,7 @@
 import { revealInPlace } from "./reveal-in-place.js?v=c7741bf882";
 import { frame, chips } from "./base.js?v=c7741bf882";
 import { h, esc, shuffle } from "../core/util.js?v=c7741bf882";
+import { addMemoryScene } from "./memory-scenes.js?v=c7741bf882";
 // Each item pairs its letter or index, meaning and explanation with a practice situation.
 export const SETS = {
   handprop: { list: true, name: "Propeller safety", what: "A starter won’t turn. What now?", src: "AFH 2", items: [
@@ -109,18 +110,18 @@ export const SETS = {
       "Replace or recharge the battery after more than one cumulative hour of use or at 50% of useful life or charge life. 91.207.",
       "The emergency transmitter has accumulated more than an hour in use. Which item needs a battery check?"]
   ] },
-  pilotdocs: { list: true, name: "Pilot papers", what: "What you carry as the pilot (the airplane's papers are ARROW)", src: "14 CFR 61.3(a), (c); 61.51(i)", items: [
+  pilotdocs: { list: true, name: "Pilot papers", what: "Check the pilot’s documents for a typical student solo cross-country", src: "14 CFR 61.3(a), (c); 61.51(i)", items: [
     ["1", "Pilot certificate",
-      "Your student or pilot certificate, on you or readily accessible in the airplane. 61.3(a)(1).",
+      "Keep the certificate on you or readily accessible in the airplane. The instructor records your solo authorization in your logbook. 61.3(a)(1), 61.87(n).",
       "Which FAA document identifies you as a student pilot or shows the pilot privileges you hold?"],
     ["2", "Government-issued photo ID",
-      "A driver's license, passport or similar. 61.3(a)(2).",
+      "Bring acceptable photo identification, such as a valid U.S. driver’s license or passport. Check that the name matches your pilot certificate. 61.3(a)(2).",
       "An inspector wants to match your face to your name. Which form of identification do you show?"],
     ["3", "Medical certificate",
-      "On you or readily accessible, unless an exception applies (BasicMed and some student pilot options have their own rules). 61.3(c).",
+      "For the usual third-class medical, check the exam date, your age at the exam and any limitations. Have it on you or readily accessible. BasicMed has separate rules. 61.3(c), 61.23.",
       "You are using a third-class qualification for this flight. Which document records it?"],
     ["4", "Endorsed student logbook",
-      "A student pilot also carries the logbook with the instructor's endorsements. 61.51(i)(2).",
+      "Carry the endorsed logbook and any other required records on every student solo cross-country. Your endorsements still have to be current on local solos. 61.51(i)(2).",
       "You are a student departing on a solo cross-country. Where do you carry your instructor’s route endorsement?"]
   ] },
   nwkraft: { name: "NWKRAFT", what: "Know before you go (a training aid for 14 CFR 91.103)", src: "14 CFR 91.103 · AIM 5-1-3 · training aid, not an FAA term", items: [
@@ -253,7 +254,7 @@ export const SETS = {
       "A flight to advance a business can be prohibited even if there is no extra pay for flying.",
       "A student wants to use a solo flight to inspect a work site for their company without extra pay. Which restriction applies?"],
     ["5", "Fly internationally",
-      "The solo training exception covers only the specified routes between Haines, Gustavus or Juneau in Alaska and Whitehorse in Canada. See §61.89(a)(5).",
+      "A narrow training exception covers flights from Haines, Gustavus or Juneau in Alaska to Whitehorse, Canada, and return over British Columbia. See §61.89(a)(5).",
       "A solo student plans a flight from Arizona into Mexico. Which restriction applies to this route?"],
     ["6", "Fly below the student visibility minimum",
       "At least 3 statute miles of flight or surface visibility by day and 5 at night. Apply any stricter airspace and endorsement limits.",
@@ -510,11 +511,14 @@ export function mount(host, opts = {}) {
     }
     wrap.append(h("p", {class:"mn-ask"}, s.what + (/[.?!]$/.test(s.what) ? " " : ". ") + "Open an item to see why it matters."));
     const ol = h("ol", {class:"mn-list"});
-    for (const [letter, item, why] of s.items) {
+    for (const [index, [letter, item, why]] of s.items.entries()) {
       const summary = h("summary", {},
         h("span", {class:"mn-k"}, letter),
         h("span", {class:"mn-t"}, item));
-      ol.append(h("li", {}, h("details", {class:"mn-item"}, summary, h("p", {class:"mn-w"}, why))));
+      const details=h("details", {class:"mn-item"}, summary, h("p", {class:"mn-w"}, why));
+      const active=key;
+      details.addEventListener("toggle",()=>{if(details.open)addMemoryScene(details,active,index);});
+      ol.append(h("li", {}, details));
     }
     wrap.append(ol);
     wrap.append(button("Try 3 situations", () => {
@@ -558,6 +562,7 @@ export function mount(host, opts = {}) {
         else if (options[j] === i) b.classList.add("wrong");
       });
       feedback.append(h("strong", {}, (ok ? "Correct. " : "Look for ") + title), h("p", {}, why));
+      addMemoryScene(feedback,key,answer);
       const last = at === round.length-1;
       wrap.append(button(last ? "Finish" : "Next", another(() => {
         draft.choices = null;

@@ -404,6 +404,31 @@ function logbookEntry(second){
     (j&&!second?"":j?text(80,98,"?",gold,22):path("M14 97Q46 73 42 93T59 88Q68 96 86 92T137 87M34 109L119 95",ice,1.2))))+
     N(5,j=>path(`M174 ${35+j*20}q6 -6 13 0`,ice,2));
 }
+function studentSolo(second) {
+  if(second)return rect(22,13,316,130,dark,line,6)+rect(26,8,306,126,"#16283c",line,6)+
+    path("M44 10V132M50 43H322M50 83H322M50 114H322",line,1)+
+    N(7,k=>path(`M20 ${19+17*k}h14`,ice,2))+
+    text(58,32,"SOLO ENDORSEMENT",ice,15,"start")+
+    text(59,69,"Last entry",white,17,"start")+text(315,69,"95 days ago",gold,18,"end")+
+    plane(100,105,83,0,true,true)+path("M178 112Q224 80 209 105T231 98Q236 109 258 103T294 102M201 119L259 108",ice,1.4);
+  return plane(110,73,185,0,false)+
+    path("M113 50L166 24H208M103 50L169 98H208",line,1.6)+
+    dot(116,55,6,gold,dark)+dot(104,55,6,mint,dark)+
+    text(219,29,"Friend",gold,17,"start")+text(219,50,"Traffic scan",ice,14,"start")+
+    text(219,103,"Student",mint,17,"start")+text(219,124,"Flying solo?",ice,14,"start");
+}
+function soloWeather(second) {
+  return rect(0,0,360,99,"#142b43")+
+    path("M0 69L57 37 96 64 182 42 236 59 296 28 360 64V98H0Z",line,1,"#293f57")+
+    hangar(18,88,1.45)+hangar(60,88,1.05)+
+    path("M0 90H360",ice,1)+N(12,i=>halo(9+i*30,91,4,pale))+
+    (second?`<defs><linearGradient id="solo-weather-haze"><stop stop-color="#c4d4de" stop-opacity="0"/><stop offset="1" stop-color="#c4d4de" stop-opacity=".83"/></linearGradient></defs>`+rect(0,0,360,98,"url(#solo-weather-haze)"):rect(0,0,360,98,"#bbcdd74d"))+
+    plane(145,second?40:67,128,0,true,true)+
+    rect(8,6,84,27,dark,line,4)+text(50,25,second?"8 SM":"4 SM",gold,16)+
+    (second?rect(234,53,115,32,dark,line,4)+text(291,74,"Dropping",pale,16):"")+
+    text(13,133,second?"At departure":"Reported",ice,15,"start")+
+    text(346,133,"Limit 5 SM",gold,17,"end");
+}
 function facts(id,second) {
   const a={
     eng: ["POWER LOSS",["HEIGHT AGL","3,000 ft"], ["AIRPORT","15 mi"]],
@@ -412,8 +437,6 @@ function facts(id,second) {
     med: ["FITNESS",["MEDICATION",second?"Checked":"Taken"],["SYMPTOMS","Congested"]],
     over:["WEIGHT AND BALANCE",["WEIGHT",second?"In range":"+120 lb"],["CG","Unchecked"]],
     static:second?["ALTERNATE STATIC",["SOURCE","Cabin"],["PRESSURE","Lower"]]:["CLIMB",["ALTIMETER","Frozen"],["VSI","Zero"]],
-    pax:["STUDENT PILOT",["FLIGHT","Solo"],[second?"ENDORSEMENT":"REQUEST",second?"95 days":"1 guest"]],
-    vis:["DAY SOLO",["VISIBILITY",second?"Falling":"4 SM"],["ENDORSEMENT","5 SM"]],
     eltx:second?["TRANSPONDER",["TEST","25 mo ago"],["DEVIATION","None"]]:["ELT",["BATTERY","Expired"],["EXCEPTION","None"]],
     attitude:["DECISION POINT",["AHEAD","Worse"],["BEHIND","Clear"]],
     pave:["RISK CHECK",["PILOT","Tired"],["AIRPLANE","Defect"]],
@@ -451,6 +474,8 @@ export function sketch(unit,id,step) {
     case "tired":return strip("FITNESS",["SLEEP","5 hours"],["SHIFT","12 hours"]);
     case "alc":return timeline("10 PM","8 AM","LAST DRINK","FLIGHT");
     case "dive":return strip("POST-DIVE",["SURFACED","8 AM"],["ALTITUDE","6,500 ft"]);
+    case "pax":return studentSolo(next);
+    case "vis":return soloWeather(next);
     case "cur":return passengerRide(next);
     case "rev":return logbookEntry(next);
     case "share":return rideOffer(next);

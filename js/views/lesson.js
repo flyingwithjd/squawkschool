@@ -99,6 +99,7 @@ const views = {
   "gl11/maint": ["Records", "Who signs?"],
   "gl11/ad": ["Next due", "Applicability"],
   "gl11/ntsb": ["Cabin fire", "Hangar strike"],
+  "rg1/solo": ["Check the entry", "Check the route"],
   "gl11/inop": ["Four checks", "Sunset"],
   "gl2/koel": ["Equipment list", "If it fails"],
   "fl8/xwind": ["Wind", "Touchdown"],

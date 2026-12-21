@@ -14,6 +14,11 @@ const at=(x,y,angle,scale,body)=>`<g transform="translate(${x} ${y}) rotate(${an
 const times=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join("");
 const ruler=(x1,x2,y,t)=>line(`M${x1} ${y-4}v8m0-4H${x2}m0-4v8`,soft)+label((x1+x2)/2,y+15,t);
 const arrow=(x,y,X,Y,c=gold,w=2)=>line(`M${x} ${y}L${X} ${Y}`,c,w)+at(X,Y,Math.atan2(Y-y,X-x)*180/Math.PI,1,solid("M0 0L-8 -4L-6 0L-8 4Z",c));
+const lowWing=(x,y)=>at(x,y,0,.96,
+          solid("M-50 7L-48 -13H-42L-35 -2 -13 -3 -4 -13 11 -13 26 -3 42 -2 46 5 43 10H-10Z","#253d56",soft,1.15)+
+          line("M-47 1L42 6M-37 -2L-43 -12M47 -7V19M-58 0H-35M-5 10L-7 17M34 10V17M41 0V9",soft)+
+          solid("M-9 -4L-2 -11H10L19 -4Z",bg,soft)+line("M6 -12V-4M-1 -11L-2 -4",soft)+
+          solid("M-14 5H12L21 10H-15Z","#263e57",gold)+dot(-7,18,3.5,bg,soft)+dot(34,18,3,bg,soft));
 const plane=(x,y,deg=0,scale=1,c=gold)=>at(x,y,deg,scale,
   solid("M0-16Q3-16 3-8L18-6L19-2L18 0L3 0L1.5 11L7 12L7 15L1 14L0 16L-1 14L-7 15L-7 12L-1.5 11L-3 0L-18 0L-19-2L-18-6L-3-8Q-3-16 0-16Z",navy,c,1.25)
   +line("M-17-2H17M-2-7H2M0 9V15M-5-16H5M-8-5V0M8-5V0",c,.8));
@@ -927,6 +932,19 @@ const charts = {
       (i===0?arrow(151,139,179,139,gold):"")+
       tailView(x,70,tilt,.56);
   },
+  soloEntry(i) {
+    const age=i===2?95:35, x=22+age*2.56;
+    return times(2,j=>{
+      const X=11+143*j, other=j&&i===1;
+      return rect(X+2,7,133,89,"#1a324b",5,dim)+rect(X,4,133,89,bg,5,dim)+
+        label(X+66,22,j?"On schedule":"Endorsed",soft,13)+
+        (other?lowWing(X+69,45):aircraft(X+69,45,106))+
+        label(X+66,85,other?"PA-28-161":"172S",j?gold:cyan,14);
+    })+rect(22,106,256,6,"#2a4056")+rect(22,106,230.4,6,cyan+"63")+
+      times(11,j=>line(`M${22+j*25.6} 103v12`,j===9?ink:dim,j===9?2:1))+
+      dot(x,109,5,gold,bg,1.3)+label(15,136,"Entry",soft,13,"start")+
+      label(136,136,age+" days ago",gold,13.8)+label(252,136,"90 days",ink,13.2);
+  },
   soloChange(i) {
     if(!i)return times(2,j=>{
       const c=j?gold:cyan,y=j?58:92,Y=j?110:40,X=13+144*j;
@@ -941,11 +959,7 @@ const charts = {
       const x=14+144*j, c=j?gold:cyan;
       return rect(x+4,10,121,127,"#182b41",5,dim)+rect(x,6,121,127,bg,5,dim)+
         line(`M${x+7} 8V130`,dim)+label(x+65,28,j?"PA-28-161":"172S",c,15)+
-        (j?at(x+62,66,0,.96,
-          solid("M-50 7L-48 -13H-42L-35 -2 -13 -3 -4 -13 11 -13 26 -3 42 -2 46 5 43 10H-10Z","#253d56",soft,1.15)+
-          line("M-47 1L42 6M-37 -2L-43 -12M47 -7V19M-58 0H-35M-5 10L-7 17M34 10V17M41 0V9",soft)+
-          solid("M-9 -4L-2 -11H10L19 -4Z",bg,soft)+line("M6 -12V-4M-1 -11L-2 -4",soft)+
-          solid("M-14 5H12L21 10H-15Z","#263e57",gold)+dot(-7,18,3.5,bg,soft)+dot(34,18,3,bg,soft))
+        (j?lowWing(x+62,66)
           :aircraft(x+65,65,105))+
         line(`M${x+17} 99h93m-93 6h74`,dim)+label(x+64,123,j?"Today’s plane":"Your notes",soft,12.3);
     });

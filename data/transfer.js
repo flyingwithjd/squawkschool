@@ -2,6 +2,26 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl1-25": [
+    "A 15-year-old wants to start flying a 172 with an instructor. What can the school schedule?",
+    "Dual instruction before the student certificate", "No flight training until the 16th birthday",
+    "The minimum age of 16 applies to the student certificate for airplanes. The instructor can teach earlier. Solo adds training, qualification and endorsement requirements.", "14 CFR 61.83, 61.87"
+  ],
+  "rg1-07": [
+    "Your 172S solo entry is 40 days old and has no tail-number restriction. Is a new tail number on a second 172S itself a model change?",
+    "No. Check all other limits and the airplane’s equipment", "Yes. Every registration is a separate make and model",
+    "A registration identifies an individual airplane. Check the model, instructor limits and your readiness to use this airplane before the flight.", "14 CFR 61.87, 61.89"
+  ],
+  "rg1-12": [
+    "The airspace and daytime student rules would allow 4 SM today. The logbook says at least 5 SM. Which limit controls?",
+    "Wait for at least 5 SM", "Use 4 SM while remaining in the pattern",
+    "You must meet every applicable limit. Staying local doesn’t cancel a written restriction.", "14 CFR 61.89"
+  ],
+  "rg1-19": [
+    "You’ve done several night landings with an instructor at the airport. You have only a daytime solo endorsement. What is still missing?",
+    "Night solo authorization, with all required training verified", "Only a call confirming the lights work tonight",
+    "The check also includes night navigation training near the airport and a night solo endorsement for the specific aircraft make and model.", "14 CFR 61.87(o)"
+  ],
   "gl11r-01": [
     "A friend joins your planned trip. A wet rental with fuel costs $180 and landing fees add $20. You also pay a separate $40 insurance premium. How much can the friend contribute?",
     "Up to $100", "Up to $120",

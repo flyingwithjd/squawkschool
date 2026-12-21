@@ -309,6 +309,8 @@ button.rd-tile,button.rd-seg{cursor:pointer}
 .mn-item[open] summary::after { transform:translateY(2px) rotate(-135deg); border-color:var(--acc); }
 .mn-item .mn-k { font:650 16px var(--mono); color:var(--acc); }
 .mn-item .mn-t { font:550 15px/1.4 var(--sans); color:var(--ink); }
+.mn-scene { width:min(100%,390px); margin:10px auto; background:#0b131f; border:1px solid #2b4056; border-radius:9px; overflow:hidden; }
+.mn-scene svg { display:block; width:100%; font-family:var(--mono); }
 .mn-item .mn-w { margin:0 12px 16px calc(1.4rem + 12px); font:400 15px/1.55 var(--sans); color:var(--ink2); }
 .mn-pool { display:grid; gap:8px; }
 .mn-pick { display:block; width:100%; text-align:left; padding:12px 14px; min-height:46px; border:1px solid var(--line2); border-radius:10px; background:transparent; color:var(--ink); font:500 15px/1.4 var(--sans); cursor:pointer; }

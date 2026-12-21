@@ -1,6 +1,9 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Student pilot certificate": { def: "A pilot credential needed before you solo as a student. For airplane training the usual minimum age is 16. You also need the appropriate medical qualification and current instructor endorsements.", src: "14 CFR 61.83, 61.87", page: "rg1/elig" },
+  "Solo flight": { def: "For a student flying a single-engine airplane, flight time as its only occupant. Check the make and model, dates, instructor limits and the route before you go.", src: "14 CFR 61.87", page: "rg1/solo" },
+  "Solo cross-country": { def: "A cross-country flown alone as a student. Check §61.93 even for a nearby landing or a flight beyond 25 NM that returns without landing elsewhere. Distance rules for credit toward a certificate are a separate question.", src: "14 CFR 61.93, 61.1", page: "rg1/solo" },
   "Common purpose": { def: "You have a genuine reason of your own to make the trip and a shared purpose with your passengers. A friend who wants a ride cannot supply your reason to fly. Check costs and how the trip was offered too.", src: "14 CFR 61.113(c) · AC 61-142", page: "gl11/priv" },
   "Holding out": { def: "Offering transportation to the public or a segment of it. Advertising flights to anyone who pays a share can amount to holding out, even if you make no profit.", src: "AC 61-142", page: "gl11/priv" },
   "Passenger currency": { def: "Recent takeoffs and landings needed to act as pilot in command with passengers. For the usual private airplane flight check the preceding 90 days, matching aircraft ratings, sole manipulation and any night or tailwheel conditions.", src: "14 CFR 61.57", page: "gl11/current" },

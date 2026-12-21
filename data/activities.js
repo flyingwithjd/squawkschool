@@ -228,8 +228,8 @@ export const ACTIVITIES = {
   "gl11/priv": ["Keep the group the same. Compare a shared trip with advertising the seats, then change the cost."],
   "gl11/current": ["Move Review from 24 to 25 months. In Passengers, keep the same practice and switch to a night trip."],
   // RG1 · Student Pilot Rules
-  "rg1/elig": ["Open the four pilot documents. Then try Practice and identify what’s missing."],
-  "rg1/solo": ["Compare the model in the endorsement with the airplane on the schedule. Check the date too."],
+  "rg1/elig": ["Check your papers for a solo cross-country. Which item has a time limit?"],
+  "rg1/solo": ["Compare the model in the endorsement with the airplane on the schedule. Check the date too.", "Change one route at a time. Which flights need more than a local solo endorsement?"],
   "rg1/lim": ["Find the restriction that applies to bringing a friend. Then test yourself in Practice."],
   // RG2 · Airworthiness and Documents
   "rg2/docs": ["Open both R entries in ARROW. Which one depends on the route?"],
@@ -508,6 +508,7 @@ export const OPENERS = {
   "gl11/priv": "Two friends want to come along. How much can they contribute?",
   "gl11/current": "Your flight review and passenger currency run on different clocks.",
   "rg1/elig": "Before your first solo, how will you show that you’re eligible?",
+  "rg1/lim": "Can the flight meet a rule and still fall outside your limits?",
   "rg1/solo": "Check the details of an endorsement against the flight you plan to make.",
   "rg2/insp": "Before you look up the last inspection, decide which inspections apply.",
   "rg3/eq": "Your return flight will be after dark. What extra equipment will you need?",
