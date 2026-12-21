@@ -2,6 +2,31 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl12-02": [
+    "Your ETA is 2010Z. A new line reads FM122000 18008KT 2SM TSRA BKN015CB. What does the time now mean?",
+    "New prevailing conditions start at 2000Z", "Temporary conditions have ended by 2000Z",
+    "FM starts a new prevailing group. Ten minutes later the storm is still in your planning picture. Choose an alternative well away from the storms.", "AIM 7-1 · AWH 27"
+  ],
+  "gl12-04": [
+    "You have a wide exit toward clear air. A gap between strong returns appears on a datalink mosaic. What would you use the picture for?",
+    "Plan a wide diversion while the exit is open", "Pick a path between the two nearest echoes",
+    "A mosaic shows past radar samples. Cells move and grow, and hail and turbulence can extend outside the brightest returns. Preserve the exit.", "AIM 7-1"
+  ],
+  "gl12-07": [
+    "You hear “Skyhawk Two Six Juliet, stand by” approaching a Class B shelf. Your route would enter the shelf. What should you do?",
+    "Stay outside until explicitly cleared into Bravo", "Enter and maintain contact with approach",
+    "You have communication. Class B also requires a clearance before entry. Make a plan to stay clear if the frequency is busy.", "14 CFR 91.131 · AIM 3-2"
+  ],
+  "gl12-13": [
+    "The light is still installed. A mechanic disconnected and placarded it. The hazard determination is complete, but the maintenance entry is missing. Ready to fly?",
+    "Finish the required maintenance record first", "Wait until the next inspection to log the work",
+    "Deactivation involving maintenance must be performed and recorded under Part 43. A placard tells the pilot the light is out. It cannot document the work by itself.", "14 CFR 91.213(d) · 14 CFR 43.9"
+  ],
+  "gl12-11": [
+    "ATC answers after you lose the horizon. They have you on radar. What else do they need to hear?",
+    "You are in cloud and cannot fly by instruments safely", "You want a direct course back to the airport",
+    "Declare the emergency. State your location and altitude if known, your limitations and what help you need. A radar target does not show the controller your qualifications or your view outside. Keep flying the airplane.", "AIM 6-2 · AFH 18"
+  ],
   "em2-01": [
     "A 172S loses power in flight and you see an engine fire. Should you select the ordinary restart checklist?",
     "No. Isolate the fuel as the engine fire checklist directs.", "Yes. Restore fuel pressure to stabilize the engine first.",

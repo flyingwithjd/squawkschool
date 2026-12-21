@@ -277,8 +277,8 @@ export const ACTIVITIES = {
   "fl10/other": ["Follow the path as the nose swings left. Compare it with the airplane holding a straight ground track."],
   "fl10/spin": ["Follow the path from Entry through Recovery. Where does the rotation become steady?"],
   // GL12 · Rebuild a local flight plan
-  "gl12/what": ["Check both arrival times against the forecast window. Watch for the change of date."],
-  "gl12/how": ["Compare the vertical space between the ground and cloud base over both routes."],
+  "gl12/what": ["Compare both arrival times with TEMPO. Try Update. Which limit changes your decision?"],
+  "gl12/how": ["Move the airplane along the same route. Which gap stays the same, and which one shrinks?"],
   // GL13 · Flight Instruments
   "gl13/asi": ["Keep 90 KIAS on the dial. Compare the flap settings and find the matching arc."],
   "gl13/alt": ["Leave the altimeter setting unchanged and lower the pressure ahead. Compare true and indicated altitude."],

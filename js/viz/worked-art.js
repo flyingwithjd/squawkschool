@@ -3,7 +3,7 @@
 import { doorNoise } from "./flight-window.js?v=c7741bf882";
 import { esc } from "../core/util.js?v=c7741bf882";
 import {aircraft,yoke,hangar,pine,ridges,overhead,halo,tailView,compass,bearing} from "./drafting.js?v=c7741bf882";
-import {cumulus} from "./weather-art.js?v=c7741bf882";
+import {cumulus,layer} from "./weather-art.js?v=c7741bf882";
 const ink="#e2ebf6", soft="#abc0d7", dim="#4a627d", bg="#0c1724", navy="#17283b",
   gold="#ffc15f", pale="#ffe9b1", cyan="#76d1e6", risk="#ff9780";
 const line=(d,c=dim,w=1,dash="")=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${dash ? `stroke-dasharray="${dash}"`:""}/>`;
@@ -192,7 +192,7 @@ const charts = {
       arrow(...bearing(x,y,90-sign*5,64),145,72,cyan,1.7)+
       overhead(x,y,58,a)+label(x,29,"N",soft,12)+
       label(x,122,i?"LEFT":"RIGHT",soft,12)+label(36,y+5,"W",soft,12)+
-      rect(158,7,132,48,bg,6,dim)+label(224,24,"HEADING",soft,12)+label(224,46,i?"112°":"068°",gold,19)+
+      rect(158,7,132,48,bg,6,dim)+label(224,22,"HEADING",soft,12)+label(224,47,i?"112°":"068°",gold,19)+
       at(223,70,0,.85,line("M-10 10H10M-7 10L-2-4H2L7 10M-5 3H5 M0-4V-9",ink,1.5)+halo(0,-9,10,cyan))+
       label(223,104,"Landmark",soft,13)+label(223,126,"090°",cyan,18);
   },
@@ -802,25 +802,55 @@ const charts = {
       overhead(130,114,60,90);
   },
   tempo(i) {
-    // 54 diagram units per hour, from 23Z to 04Z.
-    const eta=i?231:123;
-    return label(15,21,"12th → 13th",soft,12,"start")+label(285,21,i?"ETA 0300Z":"ETA 0100Z",gold,14,"end")+
-      rect(15,67,270,19,"#213953")+rect(15,67,162,19,"#753e31",2)+
-      label(96,48,"TEMPO",risk,13)+line("M15 42V89M177 42V89",risk,1.2)+
-      plane(eta,76.5,90,1.02)+
-      times(6,n=>line(`M${15+54*n} 90v7`,soft,1.3)+label(15+54*n,112,["23","00","01","02","03","04"][n]+"Z",soft,12))+
-      label(150,138,"3SM BR BKN009",ink,15);
+    // UTC, one continuous scale across midnight. Hatching denotes a
+    // fluctuation window. Solid fill denotes the new prevailing forecast.
+    const updated=i===2, eta=i?235:150;
+    return rect(5,5,290,35,bg,5,dim)+
+      (updated?label(150,27,"FM130200 12006KT 2SM BR OVC014",ink,13.4):
+        label(150,27,"TEMPO 1223/1302 3SM BR BKN009",ink,13.4))+
+      rect(22.5,70,255,25,"#213953",1)+
+      rect(65,70,127.5,25,updated?"#383440":"#4d302d",0)+
+      times(13,k=>line(`M${65+9.5*k} 95l13 -25`,updated?dim:"#a3654f",1.1))+
+      line("M65 64V96M192.5 64V96",updated?soft:risk,1.5)+
+      (updated?rect(193,70,84.5,25,"#82402f",0)+line("M192.5 62V96",risk,1.8)+
+        label(198,59,"FM",risk,12.5,"start"):label(73,59,"TEMPO",risk,12.5,"start"))+
+      line("M107.5 64V99",cyan,1.4,"3 2")+
+      overhead(eta,82,44,90)+
+      times(7,n=>{
+        const x=22.5+42.5*n,c=n===2?cyan:x===eta?gold:soft;
+        return line(`M${x} 97v6`,c,1.4)+label(x,117,["22","23","00","01","02","03","04"][n]+"Z",c,13);
+      })+
+      label(eta,59,i?"0300Z":"0100Z",gold,13.5)+
+      line("M22.5 125V130H40M90 130H105V125M110 125V130H165M220 130H277.5V125",dim)+
+      label(64,136,"12th",ink,12.5)+label(192.5,136,"13th",ink,12.5);
   },
   valley(i) {
-    const top=i?79:133;
-    return rect(5,8,290,44,"#243a51",4)+line("M5 52H295",cyan,1.3)+
-      label(150,34,"Cloud base 4,500 ft",ink,13)+
-      solid(`M5 148V${top+7}L38 ${top+2}L63 ${top+6}L99 ${top}H201L245 ${top+8}L266 ${top+5}L295 ${top+10}V148Z`,"#20403f")+
-      line(`M5 ${top+7}L38 ${top+2}L63 ${top+6}L99 ${top}H201L245 ${top+8}L266 ${top+5}L295 ${top+10}`,soft,1)+
-      line("M5 73H295",gold,1,"5 4")+profile(134,68,0,.83)+
-      label(11,68,"3,800 ft",gold,12,"start")+
-      label(285,68,"MSL",soft,12,"end")+
-      (i?label(149,113,"Terrain 3,600 ft",ink,13):label(149,125,"Terrain 1,800 ft",ink,13));
+    // One profile for both stops. A vertical unit represents 1/.034 ft.
+    const base=39, y=ft=>base+(4500-ft)*.034, pathY=y(3800);
+    const mark=i?218:65, groundY=y(i?3600:1800), post=mark+30;
+    const crest=`M0 109L16 112L38 130L50 132L65 ${y(1800)}L89 134L113 125L125 123L150 104L162 103L181 82L198 78L209 71L218 ${y(3600)}L230 73L244 72L261 81L279 84L300 97`;
+    return at(0,0,0,5/6,ridges(162,49))+
+      solid(crest+"V149H0Z","#173338")+
+      solid("M0 109L16 112L38 130L17 119L31 141L0 145ZM119 132L150 104L162 103L144 120L138 137L86 148ZM164 126L181 82L198 78L185 90L186 99ZM198 78L209 71L218 69.6L190 110ZM230 73L244 72L261 81L276 101L243 77L244 91Z","#25464b")+
+      line("M0 123L26 139L83 143L112 136L139 113M155 145L191 119L201 102L234 86L254 95L265 94L300 109M187 145L200 131L235 116L263 120L300 136M253 148L267 140L298 145","#365a60",.85)+
+      times(7,n=>pine(5+n*4,111+n*1.2,.32+(n%3)*.11))+
+      times(6,n=>pine(103+n*4,130-n*1.4,.26+n%3*.13))+
+      times(6,n=>pine(268+5*n,85+n*2,.25+(n%3)*.1))+
+      line(crest,"#88bdbc",1.3)+
+      layer(0,base,300,34)+
+      rect(64,8,172,22,bg,5)+label(150,23.5,"Cloud base 4,500 ft",ink,13)+
+      rect(mark-23,base,46,groundY-base,"#ffbb4d17",0)+
+      line(`M0 ${pathY}H300`,gold,1.25,"5 4")+
+      rect(97,pathY-10,90,20,bg,4,"#745f41")+label(142,pathY+4.5,"3,800 ft",gold,13.5)+
+      line(`M${post} 39V${pathY}h-6m0 -23.8h6`,cyan,1.5)+
+      line(`M${mark} ${pathY}V${groundY}`,i?risk:gold,1.5,"2 2")+
+      dot(mark,groundY,2.7,i?risk:gold,bg,1)+
+      aircraft(mark,pathY-6,49)+
+      [65,218].map((x,j)=>{
+        const c=i===j?gold:soft, y=j?103:111;
+        return rect(x-42,y-15,84,21,bg,5,i===j?c:dim)+label(x,y, j?"3,600 ft":"1,800 ft",c,13);
+      }).join("")+
+      label(291,141,"ft MSL",soft,11.8,"end");
   },
   lighting(i,v) {
     return rect(12,12,276,124,bg,8,dim)+label(26,33,v.head,soft,12.5,"start")+

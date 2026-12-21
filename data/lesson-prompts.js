@@ -274,7 +274,7 @@ export const PROMPTS = {
   "fl10/other": ["What could cause another stall during the recovery from the first one?", "Secondary stall"],
   "fl10/spin": ["Which combination of warning signs would make you concerned about entry into a spin?", "What comes before a developed spin?"],
 
-  "gl12/what": ["Which part of the forecast applies to your return after the date changes?", "Your return"],
+  "gl12/what": ["At the original 0100Z return time, which part of the forecast could keep you out?", "Your return"],
   "gl12/how": ["How would you put the reported ceiling and the terrain on the same altitude scale?", "An airport reports"],
 
   "gl13/asi": ["The needle stays at 90 KIAS. If you climb, why might your true airspeed change?", "True (TAS)"],
