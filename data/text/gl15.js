@@ -14,26 +14,22 @@ export default {
 <p class="note">Currency is the legal minimum, not proficiency. Examiners like to ask you to separate the two (ACS "night currency versus proficiency").</p>`,
       kdr: { k: "The three definitions of night; 61.57(b) currency; night training requirements.", d: "Say which definition a given rule uses and whether you are current to carry passengers.", r: "Confusing currency with proficiency.", codes: ["PA.I.A.K1", "PA.XI.A.R5"] } },
     { id: "vision", label: "Night vision · AFH 11 · PHAK 17", title: "Night vision",
-      first: { more: "How rods, cones and lighting affect your scan", text: `Try looking just to one side of a dim light. The center of your retina, the <strong>fovea</strong>, contains cones but no rods. A faint light can disappear there. Looking about <strong>10° off center</strong> puts the image on more light-sensitive rods.</p><p>At night, move your scan in short steps and pause no longer than 2–3 seconds at each stop. Allow about 30 minutes for full dark adaptation. Protect it from bright lights.` },
-      body: `<p>This lesson starts with how your eyes work in the dark. The legal meanings of night, for logging, passengers and lights, come a few pages later in "What counts as night (three definitions)".</p>
-<p>The retina has two kinds of receptors: <span class="src">AFH 11 · PHAK 17</span></p>
-<ul><li><strong>Cones</strong> are packed in the center (the fovea is all cones). They give color, detail and day vision.</li>
-<li><strong>Rods</strong> are mostly in the periphery. They are far more sensitive to dim light, but they give no color and little detail.</li></ul>
-<p>That gives three kinds of vision. <strong>Photopic</strong> (day) uses cones. <strong>Mesopic</strong> (dawn, dusk, full moon) uses both, and the PHAK calls it the most dangerous period for viewing. <strong>Scotopic</strong> (night) uses rods only. <span class="src">PHAK 17 · AFH 11</span></p>
-<p>Because the fovea has no rods, there's a <strong>night blind spot</strong> covering the central 5–10° of your view. An object you look straight at can fade away. <span class="src">AFH 11 · PHAK 17</span></p>`,
+      first: { more: "How rods, cones and lighting affect your scan", text: `You catch a light near the horizon. You turn to look straight at it and it disappears. Did the traffic turn away? Try a glance about <strong>10° to one side</strong>.</p><p>The center of the retina uses cones for detail in brighter light. A slight change of gaze puts a faint image on a region rich in sensitive rods. Keep moving your scan, with stops no longer than 2–3 seconds. Allow about 30 minutes for full dark adaptation.` },
+      body: `<p>Your retina has two kinds of light receptors, [[rods and cones|Rods and cones]]. Cones give sharp detail and color in bright light. Rods can detect much fainter objects, with less detail and no color. The very center of the [[fovea|Fovea]] has cones but no rods. <span class="src">AFH 11 · PHAK 17</span></p>
+<p>That explains a puzzling change in the same view of traffic.</p>
+<ul><li>In daylight, [[photopic vision|Photopic vision]] lets you look directly at the airplane and pick out detail.</li>
+<li>At dusk, [[mesopic vision|Mesopic vision]] uses both kinds of receptors. Contrast drops. You may still see the horizon while losing the shape of the airplane.</li>
+<li>In very dim light, [[scotopic vision|Scotopic vision]] relies on rods. Looking straight at a faint light puts it in your [[night blind spot|Night blind spot]], roughly the central 5–10° of your view. <span class="src">PHAK 17 · AFH 11</span></li></ul>
+<p>This central loss of sensitivity in the dark differs from the blind spot where the optic nerve leaves each eye. A light that disappears may still be coming toward you.</p>`,
       viz: { type: "nightvision" },
-      body2: `<h3>Scanning in the dark</h3><p><strong>Technique</strong>: <span class="src">PHAK 17</span></p>
-<ul><li><strong>Off-center viewing</strong>: look about 10° above, below or beside an object.</li>
-<li>Don't hold any one stop for more than 2–3 seconds. The image fades as the rods saturate.</li>
-<li>Scan in sectors about 30° wide, and overlap each stop by 10°.</li></ul>
-<p><strong>Dark adaptation</strong>: <span class="src">PHAK 17 · AFH 11</span></p>
-<ul><li>The rods need about <strong>30 minutes</strong> to adapt fully.</li>
-<li>Anticollision flashes are short (under 1 second) and don't impair adaptation. Exposure to a bright light for 1 second or more does. If it's safe, close one eye to protect it.</li>
-<li>Keep cockpit lighting as low as practical. Red light keeps your adaptation, but it distorts chart colors (magenta and yellow both look red), so use dim white light to read charts.</li>
-<li>Neutral-density (N-15) sunglasses during a bright day before a night flight speed adaptation later.</li></ul>
-<p><strong>Oxygen</strong>: the PHAK says night vision declines measurably above about <strong>4,000 ft</strong> pressure altitude without supplemental oxygen, and the AFH notes hypoxia risk above 5,000 ft at night. Smoking lowers night vision too. <span class="src">PHAK 17 · AFH 11</span></p>
-<p><strong>What is the screen showing?</strong> An enhanced vision sensor may reveal heat contrast on the actual scene. Synthetic vision draws stored terrain using position and attitude data. A fresh obstruction can be missing from the database. Protect your dark adaptation, keep looking outside and use real visual references for VFR flight. <span class="src">PHAK 17 · AFH 11</span></p>`,
-      kdr: { k: "Rods and cones; night blind spot; off-center viewing; dark adaptation; oxygen and night vision.", d: "Scan in 10° steps, avoid bright light, and keep cockpit lighting dim.", r: "Staring at a light until it fades; losing adaptation to a bright light.", codes: ["PA.XI.A.K1", "PA.XI.A.K5", "PA.XI.A.R3"] } },
+      body2: `<h3>Scanning in the dark</h3>
+<p>Use [[Off-center viewing]] to check a dim target. Look about 10° above, below or to either side of it. A stationary image can fade even on the rods, so change where you look within 2–3 seconds. Work across the scene in sectors about 30° wide, overlapping the previous view by about 10°. <span class="src">PHAK 17</span></p>
+<h3>Protect the scan you’ve built</h3>
+<p>[[Dark adaptation]] takes about <strong>30 minutes</strong> for full sensitivity. A bright ramp or landing light can undo much of it in seconds. If safe, protect one eye before a bright exposure. Brief strobe flashes are different from sustained glare, but reflections can still interfere with seeing traffic. <span class="src">AFH 11 · AIM 8-1-6</span></p>
+<p>Keep the panel dim enough to see outside and bright enough to read. Red light can make different chart colors look alike. Use just enough white light to read those details. Neutral-density sunglasses during bright daylight help protect your night vision later. <span class="src">AIM 8-1-6 · PHAK 17</span></p>
+<p>The PHAK reports a measurable drop in unaided night vision above about <strong>4,000 ft pressure altitude</strong>. Reduced oxygen can affect the rods well before the regulatory oxygen limits. Smoking also reduces the blood’s ability to carry oxygen. <span class="src">PHAK 17 · AFH 11 · AIM 8-1-6</span></p>
+<p><strong>What is the screen showing?</strong> An enhanced vision sensor may reveal heat contrast on the actual scene. [[Synthetic vision]] draws stored terrain using position and attitude data. A fresh obstruction can be missing from the database. Protect your dark adaptation, keep looking outside and use real visual references for VFR flight. <span class="src">PHAK 17 · AFH 11</span></p>`,
+      kdr: { k: "Rods and cones; night blind spot; off-center viewing; dark adaptation; oxygen and night vision.", d: "Use overlapping sectors, check a faint light off center and protect dark adaptation.", r: "Staring at a light until it fades; losing adaptation to a bright light.", codes: ["PA.XI.A.K1", "PA.XI.A.K5", "PA.XI.A.R3"] } },
     { id: "illus", label: "Night illusions · AFH 11 · PHAK 17", title: "Night illusions",
       body: `<p><strong>False horizon</strong>: ground lights and stars blend together, or a sloping cloud bank or patterns of ground lights suggest a horizon that isn't level. <strong>Autokinesis</strong>: a stationary light you stare at for many seconds appears to move. Both affect vision only, and both can lead to loss of control. Keep scanning, and trust the attitude indicator. <span class="src">AFH 11 · PHAK 17</span></p>
 <p>Select <strong>Compare</strong> to see a reference runway, then return to the changed view. Your height and distance are fixed. Which way could the new picture pull you?</p>
@@ -144,4 +140,15 @@ export default {
       viz: { type: "scenario", opts: { set: "gl15" } },
       kdr: { k: "Night decisions: electrical failure, dark approaches and invisible weather.", d: "Handle a night failure and avoid night illusions.", r: "Night illusions and weather you can't see.", codes: ["PA.XI.A.R7", "PA.IX.C.R1", "PA.XI.A.R3", "PA.XI.A.R6", "PA.VIII.A.R1"] } },
   ],
+};
+
+export const reasoning = {
+  "vision": {
+    question: "A light disappears when you look at it and returns when you look just to the left. Did it switch off?",
+    why: "The faint image moved between a central region that relies on cones and a region rich in rods. It can fade without any change at the source. Keep scanning and check its bearing against fixed references.",
+    change: "You look slightly to one side and stare there for several seconds. Now it fades again. What do you change?",
+    answer: "Shift to a different off-center point. Take brief looks from above, below or beside the light. Overlap your scan so you can find it again and still check for other traffic.",
+    find: "night vision,off center viewing,night blind spot,fovea,scanning technique,rods cones",
+    source: "PHAK 17 · AFH 11",
+  },
 };

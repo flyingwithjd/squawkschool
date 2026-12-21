@@ -2,6 +2,21 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl15-06": [
+    "You can see an isolated dim light out of the corner of your eye. How do you check it again?",
+    "Look about 10° to one side", "Point the center of your gaze at it and wait",
+    "Moving the image off the fovea lets rods detect a faint source. A light can vanish from central view while still present.", "PHAK 17 · AFH 11"
+  ],
+  "gl15-07": [
+    "You spent half an hour adapting to darkness. A nearby airplane’s landing light then shines into your eyes. Can you count on the same sensitivity right away?",
+    "No, allow time to readapt", "Yes, the initial half hour protects it",
+    "A bright exposure can reverse much of the gain quickly. Shield your eyes from glare and allow time for sensitivity to return before relying on your night scan.", "AFH 11 · AIM 8-1-6"
+  ],
+  "gl15-08": [
+    "You already look beside a faint target. Why change your gaze again within a few seconds?",
+    "A steady image can fade even off center", "Only the very center of the retina detects a weak light",
+    "Rods respond well to faint light but a fixed image can fade. Keep moving between off-center points with brief stops.", "PHAK 17"
+  ],
   "gl14p-20": [
     "A level VFR leg crosses 2,000 ft terrain. Magnetic course is 179° and magnetic heading is 186°. Without special ATC authorization, which cruise altitude fits above 3,000 ft AGL?",
     "5,500 ft MSL", "6,500 ft MSL",

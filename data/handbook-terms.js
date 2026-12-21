@@ -119,6 +119,11 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Fovea|foveal vision|center of retina",
+  "Night blind spot|central night blind spot|dim light disappears",
+  "Off-center viewing|off center scanning|night scan|off-centre viewing",
+  "Dark adaptation|dark adapted eyes|adjust to darkness",
+  "Rods and cones|rod cells|cone cells|retinal receptors|retina|rods|cones",
   "Slant range|DME distance|slant-range error",
   "Radial|radials|VOR radial",
   "Latitude|lattitude",
@@ -826,7 +831,6 @@ group("gl17/opt", "PHAK Ch 17", [
 ]);
 
 group("gl15/vision", "PHAK Ch 17", [
-  ["Dark adaptation", "The eyes gradually become more sensitive in dim light. Bright cockpit or ramp light can quickly undo much of that adjustment."],
   ["Rhodopsin", "A light-sensitive pigment in the retina’s rods. Bright light bleaches it and sensitivity takes time to recover in darkness."],
 ]);
 

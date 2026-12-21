@@ -1,6 +1,11 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Fovea": { def: "The small region for sharp central vision. Its center has cones but no rods. A light too faint for those cones can disappear when you look straight at it.", src: "AFH 11 · PHAK 17", page: "gl15/vision" },
+  "Night blind spot": { def: "A faint target can disappear at the center of your view in low light because the very center of the retina lacks rods. Look slightly to one side and keep scanning.", src: "PHAK 17 · AFH 11", page: "gl15/vision" },
+  "Off-center viewing": { def: "Look about 10° above, below or beside a faint target. Its image falls on a region with more rods. Shift your gaze again within 2–3 seconds.", src: "PHAK 17", page: "gl15/vision" },
+  "Dark adaptation": { def: "Your eyes gain sensitivity in dim light. Allow about half an hour for full adaptation. A bright light can quickly take much of that sensitivity away.", src: "PHAK 17 · AIM 8-1-6", page: "gl15/vision" },
+  "Rods and cones": { def: "The two light receptors of the retina. Rods detect faint light with little detail and no color. Cones give sharp detail and color in brighter light.", src: "PHAK 17 · AFH 11", page: "gl15/vision" },
   "Slant range": { def: "Straight-line distance to the station, including both horizontal distance and height difference. Directly over an antenna, DME still reads your height above it in NM.", src: "AIM 1-1-7 · PHAK Ch 16", page: "gl14/gps" },
   "Radial": { def: "A magnetic bearing outward from a VOR, measured in the station’s reference system. North of the station is the 360° radial even when the nose points south.", src: "PHAK Ch 16 · IFH Ch 9", page: "gl14/vor" },
   "Reverse sensing": { def: "A conventional course needle can suggest a turn away from the desired line when you fly opposite the selected course. Set the intended direction and check the source and TO/FROM flag.", src: "IFH Ch 9", page: "gl14/vor" },
@@ -311,9 +316,9 @@ export const GLOSSARY = {
   "Stagnant hypoxia": { def: "Hypoxia from blood that isn't circulating well, as from high g's, shock or cold.", src: "PHAK 17" },
   "Histotoxic hypoxia": { def: "Hypoxia in which the cells can't use the oxygen delivered to them, as from alcohol or certain drugs.", src: "PHAK 17" },
   "Empty-field myopia": { def: "With nothing to focus on, such as above clouds or in haze, the eyes relax to a focus of about 10 to 30 ft and miss distant traffic.", src: "PHAK 17" },
-  "Photopic vision": { def: "Daylight vision using the cones: sharp detail and color, best at the center of the eye.", src: "PHAK 17" },
-  "Mesopic vision": { def: "Vision at dawn, dusk and under moonlight, using both rods and cones. Neither works at its best.", src: "PHAK 17" },
-  "Scotopic vision": { def: "Night vision using the rods: no color, poor detail, best a little off-center.", src: "PHAK 17" },
+  "Photopic vision": { def: "In bright light the cones provide color and fine detail. Look directly at an object for the sharpest view.", src: "PHAK 17" },
+  "Mesopic vision": { def: "In intermediate light, such as twilight, both rods and cones contribute. Fine detail and color become harder to distinguish as the light fades.", src: "PHAK 17" },
+  "Scotopic vision": { def: "At very low light levels, the rods provide sensitivity to dim objects with little detail and no color. Look a little off center to detect a faint light.", src: "PHAK 17" },
   "IMSAFE": { def: "A personal fitness checklist: Illness, Medication, Stress, Alcohol, Fatigue, Emotion.", src: "PHAK 2" },
   "G-AIRMET": { def: "A graphical advisory for a specific forecast time. In the lower 48, compare snapshots three hours apart. If a hazard appears at one end of the interval, plan for it in between unless timing is specified.", src: "AWH 26 · Aviation Weather Center" },
   "Convective SIGMET": { def: "U.S. advisory for hazardous thunderstorms in the lower 48. Expect severe or greater turbulence, severe icing and low-level wind shear. Routine bulletins come at 55 past each hour. Check VALID UNTIL and any special updates. Routine validity changed to one hour in December 2026.", src: "NWS SCN 26-85 · AIM 7-1" },

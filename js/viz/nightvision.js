@@ -1,29 +1,101 @@
-// The night blind spot (AFH 11, PHAK 17): the fovea has no rods, so a dim light you stare at can vanish. Look about 10° off center.
-import { chips } from "./base.js?v=c7741bf882";
-import { pxScene, T, L, C, R, ACC, INK, GRAY, DIM, ACCF } from "./kit.js?v=c7741bf882";
-export function mount(host) {
-  let look = "at";
-  const S = pxScene(host, { corners: { tl: "Night blind spot", tr: "AFH 11 · PHAK 17" } }, draw);
-  chips(S.F.ctrl, [["at", "Look straight at it"], ["off", "Look 10° beside it"]], look, (v) => { look = v || look; S.redraw(); }, { label: "Where you look" });
-  function draw(g, W, H, top) {
-    const ph = W < 520, cy = (top + H) / 2, lx = W * 0.56, deg = Math.min(W, H - top) / 44; // px per degree (schematic)
-    // night sky
-    R(g, 0, top - 6, W, H - top + 6, { fill: "rgba(0,0,0,.25)" });
-    for (let i = 0; i < 26; i++) { const x = ((i * 97) % 100) / 100 * W, y = top + ((i * 53) % 100) / 100 * (H - top - 10); C(g, x, y, 1.2, { fill: "rgba(242,241,236,.35)" }); }
-    const gx = look === "at" ? lx : lx - 10 * deg, gy = cy;
-    // blind spot: central ~5–10°
-    C(g, gx, gy, 5 * deg, { stroke: ACC, sw: 1.6, dash: "4 4", fill: "rgba(10,10,11,.75)" });
-    T(g, gx, gy - 5 * deg - 8, "BLIND SPOT 5–10°", { anchor: "middle", size: 11, fill: ACC });
-    // the other airplane's light
-    const vis = look !== "at";
-    C(g, lx, cy, 5, { fill: vis ? INK : "rgba(242,241,236,.08)" });
-    T(g, lx + 12, cy + 4, vis ? "TRAFFIC" : "GONE", { size: 11, fill: vis ? INK : GRAY });
-    // gaze cross
-    L(g, gx - 9, gy, gx + 9, gy, { stroke: INK, w: 1.6 }); L(g, gx, gy - 9, gx, gy + 9, { stroke: INK, w: 1.6 });
-    T(g, gx, gy + 5 * deg + 18, "WHERE YOU LOOK", { anchor: "middle", size: 11, fill: GRAY });
-    if (vis) { L(g, gx + 12, gy + 26, lx - 8, cy + 26, { stroke: GRAY, w: 1.2 }); T(g, (gx + lx) / 2, gy + 42, "≈ 10°", { anchor: "middle", size: 11, fill: GRAY }); }
-    S.F.caption(vis ? "Off-center viewing" : "Staring", vis ? "Rods pick it up" : "It fades away");
-    S.F.explain(vis ? "Looking about 10° beside the light puts it on rods, which are far more sensitive in the dark. Keep moving: an image fades after 2–3 seconds on one spot. <span class=\"src\">PHAK 17</span>" : "The fovea, at the center of your view, has only cones, so it's blind in dim light. A light you look straight at can disappear. <span class=\"src\">AFH 11 · PHAK 17</span>");
+// PHAK 17 · AFH 11. A schematic demonstration of sensitivity, not a test
+// of the user's screen or eyesight. Change the gaze while the scene stays put.
+import {frame,chips} from "./base.js?v=c7741bf882";
+import {s} from "../core/util.js?v=c7741bf882";
+import {ink,dim,blue,gold,box,group,line,many,dot,path,poly,label,arrow} from "./plot.js?v=c7741bf882";
+import {halo,steel,metal,edge,shadow,badge} from "./drafting.js?v=c7741bf882";
+
+const target=219,level=73;
+const ridge=(i,palette)=>{
+  const pts=Array.from({length:61},(_,k)=>{
+    const a=k+i*13;
+    const y=99+i*10-(9+5*Math.cos(a*.65)+3*Math.sin(a*2.3)+2*Math.cos(a*4))*Math.abs((k-35)/38);
+    return [k*6,+y.toFixed(1)];
+  });
+  return path(poly(pts)+ "L360 134H0Z",palette[i],.8,palette[i]);
+};
+function landscape(mode){
+  const night=mode==="dark",day=mode==="sun";
+  const palette=night?["#1d3249","#14263d","#101e32"]:day?["#93b9cc","#64879c","#355875"]:["#70546a","#463c55","#232942"];
+  const colors=night?["#040e1a","#182e48"]:day?["#3b71a0","#b6dbea"]:["#15213f","#edaf7b"];
+  const sky=`<defs><linearGradient id="sqs-gaze-${mode}" x2="0" y2="1"><stop stop-color="${colors[0]}"/><stop offset="1" stop-color="${colors[1]}"/></linearGradient></defs>`;
+  const stars=day?"":many(56,i=>{
+    const x=5+(17*i*i+31*i)%352,y=5+(19*i+21*i*i)%86;
+    return Math.abs(x-target)<35&&Math.abs(y-level)<33?"":dot(x,y,.4+(i%4)*.14,i%7?steel:ink);
+  });
+  const valley=path("M0 117Q88 108 175 111T360 110V142H0Z","none",0,day?"#294546":"#091521")+
+    path("M-3 130L35 123 132 117 205 118 262 114 363 117",day?metal:"#51647c",.9)+
+    many(4,i=>group(many(15,k=>dot(((k*23)%37)-16,(k*37%9)*.55,day?.66:.82,day?metal:(k%3?"#f5c790":"#f9e7cc"))),
+      [19,99,151,294][i],[121,115,116,113][i],0,[.5,1,.5,.84][i]));
+  return sky+box(0,0,360,124,`url(#sqs-gaze-${mode})`,"none",0)+stars+many(3,i=>ridge(i,palette))+valley;
+}
+function horizon(mode,view){
+  const direct=view==="at",day=mode==="sun",x=direct?target:target-76;
+  const c=day?shadow:ink;
+  const fade=mode==="dark"&&view!=="off";
+  // The visual angle is schematic. 7.6 view
+  // units per degree, with a central zone eight degrees across.
+  const light=day?group((direct?path("M-12 -1H12M0 -5V2M-3 2H3",shadow,1.9):line(-6,0,6,0,edge,1.4))+dot(0,0,2.2,direct?shadow:edge),
+    target,level):fade?"":halo(target,level,14,ink);
+  const gaze=`<circle cx="${x}" cy="${level}" r="30.4" stroke="${day?"#193756":gold}" stroke-dasharray="4 4" stroke-width="1.4" fill="none"/>`+
+    group(many(4,i=>group(line(0,-15,0,-7,c,1.7),0,0,i*90)),x,level)+
+    line(x,33,x,43,c,1.2)+badge(x,24,"Gaze",gold,66);
+  const measure=direct?"":
+    path(`M${x} 99V104H${target}V99`,c,1.4)+badge((x+target)/2,123,"10°",ink,55);
+  return landscape(mode)+light+gaze+measure+box(0,132,360,4,shadow,"none",0);
+}
+
+function receptor(i,cone,active){
+  const x=180+i*10,drop=Math.abs(i)>5?0:10*(1-Math.abs(i)/5);
+  const c=active?(cone?gold:blue):"#6a8299";
+  const head=cone?"M-3.6 5L-3 0 -1.4 -11H1.4L3 0 3.6 5Z":"M-2.8 5V-10Q0 -13 2.8 -10V5Z";
+  return group(line(0,4,0,19,c,1.3)+path(head,c,1.05,active?c+"48":shadow)+
+    many(3,j=>line(-1.8,-5+3*j,1.8,-5+3*j,c,.82))+
+    dot(0,12,3.1,shadow,c,1.1)+path("M-3 21L0 18 3 21Z",c,.8,c),x,205+drop);
+}
+function cutaway(mode,view){
+  const x=view==="at"?180:100;
+  // A target to the right of fixation projects to the left of the central
+  // retina. Keep the fovea fixed on this inset as gaze moves in the sky.
+  return box(0,134,360,142,"#0c1724","none",0)+
+    label(16,159,"Retina",metal,"start",14)+label(344,159,"Enlarged",dim,"end",14)+
+    path("M11 184H122C156 184 151 196 180 196S204 184 238 184H349V238H238C208 238 209 248 180 248S151 238 122 238H11Z",edge,1,"#162639")+
+    path("M11 231H123C152 231 152 241 180 241S208 231 238 231H349",steel,1.1)+
+    many(33,k=>{
+      const i=k-16,cone=Math.abs(i)<4||Math.abs(i)%5===0;
+      return receptor(i,cone,mode==="dusk"||(cone?mode==="sun":mode==="dark"));
+    })+
+    arrow(x,163,x,x===180?196:187,ink,1.8,6)+label(x,153,"Image",ink,"middle",14)+
+    path("M24 240V245H113V240M247 240V245H336V240",blue,1)+
+    label(68,264,"More rods",blue,"middle",14)+label(180,267,"Fovea",gold,"middle",14)+
+    label(292,264,"More rods",blue,"middle",14);
+}
+
+const lightNames={sun:"Daylight",dusk:"Twilight",dark:"Dark sky"};
+const directions={at:"Direct view",off:"10° to the left",hold:"Long stare 10° to the left"};
+const message={
+  sun:["Fine detail","Cones in the center resolve the airplane best in bright light. Compare a direct look with a glance to the side. Off center the image falls away from the area of sharpest vision."],
+  dusk:["Less contrast","Both rods and cones contribute in twilight. You can still see some color, but fine detail is harder to pick out. A long stare is a poor search strategy."],
+  at:["Light can vanish","The faint light falls on the cone-rich center, where there are no rods. Move your gaze about 10° to the left. Watch the light, then see where its image falls."],
+  off:["Light returns","The target stays put. Looking to the left shifts its image off the center onto a region rich in sensitive rods. Now try holding that same gaze."],
+  hold:["Light fades again","Even off center, a steady image can fade if you stare. Move your gaze every 2–3 seconds or sooner. Choose the short glance again."]
+};
+
+export function mount(host){
+  const F=frame(host,{cls:"wx-view retina capin",heading:true,corners:{tl:"Off-center viewing",tr:"Night scan"}});
+  F.stage.style.aspectRatio="360 / 276";
+  const svg=s("svg",{class:"full",viewBox:"0 0 360 276",role:"img"},F.stage);
+  let mode="dark",view="at";
+  chips(F.ctrl,Object.entries(lightNames),mode,v=>{mode=v;draw();},{label:"Light level"});
+  chips(F.ctrl,[["at","Direct"],["off","Glance 10° left"],["hold","Stare 10° left"]],view,v=>{view=v;draw();},{label:"Where you look"});
+  function draw(){
+    const [result,why]=message[mode==="dark"?view:mode];
+    const name=mode==="sun"?"Photopic":mode==="dusk"?"Mesopic":"Scotopic";
+    svg.innerHTML=horizon(mode,view)+cutaway(mode,view);
+    svg.setAttribute("aria-label",lightNames[mode]+", "+directions[view]+". "+result+". The image falls "+(view==="at"?"at the fovea":"to the left of the fovea")+".");
+    F.caption(name,result);
+    F.explain(`<p>${why}</p><p class="assumptions">The ring follows your gaze. The lower drawing highlights the cells used at this light level. This is a model of vision. <span class="src">PHAK 17 · AFH 11</span></p>`);
   }
-  return { destroy() { S.F.destroy(); } };
+  draw();
+  return {destroy(){F.destroy();}};
 }
