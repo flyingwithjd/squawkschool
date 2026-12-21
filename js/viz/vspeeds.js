@@ -1,11 +1,11 @@
 // V-speeds on the C172S airspeed indicator. Tap a speed (or the dial) and only that arc or line lights up;
 // speeds that are not painted on the dial get an accent tick. Every number is from the C172S POH (NAV III, 172SPHBUS),
 // which matches the 1998 C172S Information Manual. Arc colors are the real instrument colors, muted (the color is the message).
-import { frame, ACC, FAINT, FAINT2, svg, drawOn, tween } from "./base.js?v=c7741bf882";
-import { s, h, esc, reduced } from "../core/util.js?v=c7741bf882";
+import { frame, ACC, svg, drawOn, tween } from "./base.js?v=c7741bf882";
+import { s, h, esc } from "../core/util.js?v=c7741bf882";
 const MIN = 30, MAX = 180, A0 = -150, A1 = 150;
 const ang = (v) => A0 + ((Math.max(MIN, Math.min(MAX, v)) - MIN) / (MAX - MIN)) * (A1 - A0);
-const COL = { white: "#F2F1EC", green: "#3FA66B", yellow: "#D9B23A", red: "#D9493E" };
+const COL = { white: "#F2F1EC", green: "#60d892", yellow: "#f2ce62", red: "#ff6259" };
 const ARC = { white: { r: 300, from: 40, to: 85 }, green: { r: 332, from: 48, to: 129 }, yellow: { r: 332, from: 129, to: 163 } };
 const SRC2 = "C172S POH Fig 2-1, 2-2 · 14 CFR 1.2 · PHAK Ch 8";
 export const VS = {
@@ -23,23 +23,23 @@ export const VS = {
     vary: "The 172S limit is 110 KIAS at 10° and 85 KIAS beyond 10°. Only the 85 KIAS limit appears on the white arc.", src: SRC2 + ", 11" },
   vno: { sub: "NO", name: "Maximum structural cruising speed", v: 129, arc: "green", hi: "yellow", where: "Green arc top · yellow arc start",
     means: "The top of the normal operating range. Above it you are in the caution range.",
-    why: "Up to V<sub>NO</sub> the structure is designed to take strong gusts. Faster, a gust can overstress it, so go above only in smooth air, and then with caution.",
+    why: "Above this limit, a gust can overload the airframe. Use that range only in smooth air and with caution. Even in the green arc, check the lower turbulence speeds for this airplane.",
     vary: "One number, any weight: 129 KIAS (126 KCAS).", src: SRC2 },
   yel: { label: "Yellow arc", name: "Caution range", v: [129, 163], arc: "yellow", where: "Yellow arc · 129 to 163",
     means: "Between V<sub>NO</sub> and V<sub>NE</sub>. Smooth air only, and then with caution.",
     why: "There is less margin against gust loads here. If you hit turbulence in the yellow arc, slow down.",
     vary: "", src: "C172S POH Fig 2-2 · PHAK Ch 8" },
   vne: { sub: "NE", name: "Never-exceed speed", v: 163, arc: "red", where: "Red line · 163",
-    means: "The speed limit for every operation, including descents.",
-    why: "Faster than V<sub>NE</sub>, structural damage or failure is possible. It is a hard limit, not a target.",
+    means: "The upper limit for every operation, including descents.",
+    why: "Faster than V<sub>NE</sub>, structural damage or failure is possible. Allow room for speed to build during a descent.",
     vary: "One number: 163 KIAS (160 KCAS). The maximum window-open speed is also 163 KIAS.", src: SRC2 },
   vr: { sub: "R", name: "Rotation speed", v: 55, where: "Not on the dial",
-    means: "The speed where you raise the nose wheel to lift off.",
-    why: "It is the planned moment to change from rolling to flying. The 172S POH does not print a V<sub>R</sub>; its normal takeoff checklist says lift the nose wheel at 55 KIAS.",
-    vary: "Short-field takeoff uses flaps 10° and 56 KIAS at 50 feet instead.", src: "C172S POH Sec 4 Normal Takeoff · 14 CFR 1.2 · AFH Ch 6" },
+    means: "The cue to start raising the nose during a normal takeoff.",
+    why: "This is where you change pitch. Liftoff comes when the wing can support the weight. Use the normal takeoff checklist for the nosewheel cue.",
+    vary: "The maximum-weight short-field chart uses 10° of flap and 56 KIAS at 50 ft. That’s an obstacle speed.", src: "C172S POH Sec 4 Normal Takeoff · 14 CFR 1.2 · AFH Ch 6" },
   vx: { sub: "X", name: "Best angle of climb", where: "Not on the dial", variants: { label: "Altitude", def: "sl", opts: [["sl", "Sea level", 62], ["10k", "10,000 ft", 67]] },
     means: "The speed that gives the most altitude in the shortest distance.",
-    why: "Use it to clear an obstacle after takeoff, like trees past the end of a short runway. It is slower than V<sub>Y</sub>.",
+    why: "Picture a fence ahead. In still air this speed gains the most height by the fence for this configuration. Check the actual obstacle procedure, especially with flaps down.",
     vary: "Flaps up. It rises with altitude: 62 KIAS at sea level, 67 KIAS at 10,000 ft.", src: "C172S POH Sec 4 Airspeeds for Normal Operation · PHAK Ch 8" },
   vy: { sub: "Y", name: "Best rate of climb", where: "Not on the dial", variants: { label: "Altitude", def: "sl", opts: [["sl", "Sea level", 74], ["10k", "10,000 ft", 72]] },
     means: "The speed that gives the most altitude in the least time.",
@@ -47,7 +47,7 @@ export const VS = {
     vary: "Flaps up. It falls with altitude: 74 KIAS at sea level, 72 KIAS at 10,000 ft.", src: "C172S POH Sec 4 Airspeeds for Normal Operation · PHAK Ch 8" },
   vg: { label: "Best glide", sub: "G", name: "Best glide (maximum glide)", v: 68, where: "Not on the dial",
     means: "With the engine out, the speed that carries you the farthest for the altitude you have.",
-    why: "It gives you the most choices of where to land. Pitch for it first, then trim. Faster or slower, you come down short.",
+    why: "For the same height, flying faster or slower reduces range in still air. Follow the emergency checklist for the phase of flight.",
     vary: "The POH glide chart assumes 2,550 lb, flaps up, propeller windmilling and zero wind. V<sub>G</sub> is common shorthand; 14 CFR 1.2 does not list it.", src: "C172S POH Sec 3, Fig 3-1 · AFH Ch 3" },
   va: { sub: "A", name: "Design maneuvering speed", where: "Not on the dial", variants: { label: "Weight", def: "2550", opts: [["2550", "2,550 lb", 105], ["2200", "2,200 lb", 98], ["1900", "1,900 lb", 90]] },
     means: "A design speed based on a single full control movement in one axis. Use smooth inputs at all speeds.",
@@ -62,20 +62,29 @@ export function mount(host, opts = {}) {
   const dial = h("div", { class: "vs-dial" }); const panel = h("div", { class: "vs-panel" }); F.stage.append(dial, panel);
   const el = svg(dial, "-450 -450 900 900", { cls: "vs-svg" }); el.setAttribute("aria-label", "Airspeed indicator, 30 to 180 knots, with the 172S markings");
   const g = s("g", {}, el); const pt = (v, r) => { const a = (ang(v) * Math.PI) / 180; return [Math.sin(a) * r, -Math.cos(a) * r]; };
-  s("circle", { r: 420, fill: "none", stroke: FAINT, "stroke-width": 2 }, g);
-  for (let v = 30; v <= 180; v += 5) { const big = v % 20 === 0, mid = v % 10 === 0; const [x1, y1] = pt(v, 366), [x2, y2] = pt(v, big ? 400 : mid ? 390 : 380); s("line", { x1, y1, x2, y2, stroke: FAINT2, "stroke-width": big ? 3 : 2 }, g);
-    if (big) { const [tx, ty] = pt(v, 262); const t = s("text", { class: "vs-n", x: tx, y: ty + 11, "text-anchor": "middle", fill: "rgba(242,241,236,.55)", "font-size": 32, "font-family": "Inter", "font-weight": 600 }, g); t.textContent = v; } }
+  // Fixed bezel. Keep every arc visible while comparing a handbook target.
+  for(const [r,fill,stroke,width] of [[445,"#111f2f","#344963",4],[431,"#182b40","#0a121e",8],[413,"#0a1421","#52708d",3]])
+    s("circle",{r,fill,stroke,"stroke-width":width},g);
+  for (let v = 30; v <= 180; v += 5) { const big = v % 20 === 0, mid = v % 10 === 0; const [x1, y1] = pt(v, 357), [x2, y2] = pt(v, big ? 400 : mid ? 390 : 380); s("line", { x1, y1, x2, y2, stroke: big ? "#eef4fa" : "#9eb2c7", "stroke-width": big ? 6 : mid ? 4 : 3 }, g);
+    if (big) { const [tx, ty] = pt(v, 246); const t = s("text", { class: "vs-n", x: tx, y: ty + 11, "text-anchor": "middle", fill: "#deebf6", "font-size": 32, "font-family": "Inter", "font-weight": 600 }, g); t.textContent = v; } }
   const arcD = (from, to, r) => { const [x1, y1] = pt(from, r), [x2, y2] = pt(to, r); return `M${x1},${y1} A${r},${r} 0 ${ang(to) - ang(from) > 180 ? 1 : 0} 1 ${x2},${y2}`; };
   const marks = {};
   for (const [k, a] of Object.entries(ARC)) marks[k] = s("path", { d: arcD(a.from, a.to, a.r), fill: "none", stroke: COL[k], "stroke-width": 16, "stroke-linecap": "butt" }, g);
   { const [x1, y1] = pt(163, 290), [x2, y2] = pt(163, 400); marks.red = s("line", { x1, y1, x2, y2, stroke: COL.red, "stroke-width": 8 }, g); }
-  const kn = s("text", { class: "vs-s", x: 0, y: -118, "text-anchor": "middle", fill: "rgba(242,241,236,.45)", "font-size": 22, "font-family": "IBM Plex Mono", "letter-spacing": 4 }, g); kn.textContent = "KNOTS";
-  const tick = s("line", { stroke: ACC, "stroke-width": 7, "stroke-linecap": "round", filter: "url(#gw)", opacity: 0 }, g);
-  const needle = s("g", { opacity: 0.9 }, g); s("path", { d: "M-7,40 L-4,-340 L0,-352 L4,-340 L7,40 Z", fill: "#F2F1EC" }, needle); s("circle", { r: 18, fill: "#F2F1EC" }, g); s("circle", { r: 6, fill: "#0A0A0B" }, g);
+  const kn = s("text", { class: "vs-s", x: 0, y: -118, "text-anchor": "middle", fill: "#afc3d7", "font-size": 22, "font-family": "IBM Plex Mono", "letter-spacing": 4 }, g); kn.textContent = "KNOTS";
+  const tick = s("line", { stroke: ACC, "stroke-width": 7, "stroke-linecap": "round", opacity: 0 }, g);
+  const needle = s("g", {}, g);
+  s("path",{d:"M-11 79L-9 -303L0 -347L9 -303L11 79Z",fill:"#f7f5ea",stroke:"#0a1521","stroke-width":3},needle);
+  s("circle",{r:31,fill:"#24394e",stroke:"#ccdceb","stroke-width":4},g);
+  s("circle",{r:13,fill:"#0a111a",stroke:"#56728b","stroke-width":4},g);
   const val = s("text", { x: 0, y: 156, "text-anchor": "middle", fill: "#F2F1EC", "font-size": 88, "font-family": "Inter", "font-weight": 800 }, g);
-  const unit = s("text", { class: "vs-s", x: 0, y: 232, "text-anchor": "middle", fill: "rgba(242,241,236,.55)", "font-size": 22, "font-family": "IBM Plex Mono", "letter-spacing": 4 }, g);
+  const unit = s("text", { class: "vs-s", x: 0, y: 232, "text-anchor": "middle", fill: "#deebf6", "font-size": 22, "font-family": "IBM Plex Mono", "letter-spacing": 4 }, g);
   let cur = 30, stopTw = () => {};
-  const setNeedle = (v) => { stopTw(); const from = cur; cur = v; stopTw = tween({ v: from }, { v }, 700, (o) => needle.setAttribute("transform", `rotate(${ang(o.v)})`)); };
+  const setNeedle = (v) => {
+    stopTw(); stopTw = tween({ v: cur }, { v }, 460, (o) => {
+      cur=o.v; needle.setAttribute("transform",`rotate(${ang(cur)})`);
+    });
+  };
   needle.setAttribute("transform", `rotate(${ang(30)})`);
   // panel: chip groups, then the detail card
   const groups = h("div", { class: "vs-groups" }); panel.append(groups); const btn = {};
@@ -87,13 +96,13 @@ export function mount(host, opts = {}) {
   const card = h("div", { class: "vs-card", "aria-live": "polite" }); panel.append(card);
   const draft = opts.draft || {};
   let cur_k = null; const varSel = draft.variants || {};
-  function paint(focusArc, hiArc, any) { for (const [k, m] of Object.entries(marks)) { const on = k === focusArc || k === hiArc; m.style.opacity = !focusArc && !hiArc ? (any ? 0.2 : 0.42) : on ? 1 : 0.12; m.setAttribute("stroke-width", k === "red" ? (on ? 12 : 8) : on ? 24 : 16); } }
+  function paint(focusArc, hiArc, any) { for (const [k, m] of Object.entries(marks)) { const on = k === focusArc || k === hiArc; m.style.opacity = !focusArc && !hiArc ? (any ? 0.75 : 1) : on ? 1 : 0.43; m.setAttribute("stroke-width", k === "red" ? (on ? 12 : 8) : on ? 24 : 16); } }
   function showTick(v) { if (v == null) { tick.setAttribute("opacity", 0); return; } const [x1, y1] = pt(v, 280), [x2, y2] = pt(v, 412); Object.entries({ x1, y1, x2, y2 }).forEach(([a, b]) => tick.setAttribute(a, b)); tick.setAttribute("opacity", 1); drawOn(tick, { dur: 600, light: false }); }
   function pick(k) {
     cur_k = k; Object.entries(btn).forEach(([kk, b]) => { b.classList.toggle("on", kk === k); b.setAttribute("aria-pressed", kk === k); });
     notes.hidden = !k;
     if (!k) { paint(null); showTick(null); setNeedle(30); val.textContent = ""; unit.textContent = "";
-      card.innerHTML = `<span class="label">Tap a speed</span><p class="vs-lead">Colored arcs and the red line are painted on the dial. The rest are only in the POH, so you carry them in your head.</p><p class="src">C172S POH Sec 2, Sec 4</p>`; return; }
+      card.innerHTML = `<span class="label">Tap a speed</span><p class="vs-lead">Try the end of the white arc. Then select 10° of flap. Is the second number marked on this dial?</p><p class="src">C172S POH Sec 2, Sec 4</p>`; return; }
     const d = VS[k]; let v = d.v, where = d.where, vh = "";
     if (d.variants) { const sel = varSel[k] || d.variants.def; const o = d.variants.opts.find((x) => x[0] === sel); v = o[2]; if (o[3]) where = o[3];
       vh = `<div class="vs-var"><span class="label">${esc(d.variants.label)}</span><div class="chips" role="group" aria-label="${esc(d.variants.label)}">${d.variants.opts.map((x) => `<button type="button" class="chip${x[0] === sel ? " on" : ""}" aria-pressed="${x[0] === sel}" data-var="${esc(x[0])}">${esc(x[1])}</button>`).join("")}</div></div>`; }

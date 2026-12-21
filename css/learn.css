@@ -3070,3 +3070,17 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   .reader .viz.elec3d .ctrl-row [aria-label="Loads"] { grid-template-columns:repeat(4,minmax(0,1fr)); border-top:1px solid var(--line); padding-top:7px; }
   .reader .viz.elec3d .ctrl-row [aria-label="Loads"] .chip:first-child { grid-column:span 2; }
 }
+
+/* The lift experiment and approach card use one common scale and a readout
+   that is large enough to compare while operating a control with one hand. */
+.viz.speed-check .stage { aspect-ratio:360/268; background:#0c1827; min-height:0; font-family:var(--mono); }
+.viz.speed-check .stage svg { display:block; width:100%; height:100%; }
+.viz.speed-check .chips { flex:1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+.viz.speed-check .chips .chip { padding:6px 3px; line-height:1.3; font-size:14px; min-height:44px; text-align:center; }
+.viz.speed-check .slider { width:100%; }
+.viz.speed-check .ctrl { gap:12px; }
+.viz.speed-check .caption .big { font-size:clamp(16px,1.7vw,20px); line-height:1.35; }
+.viz.speed-check .stage svg text { font-variant-numeric:tabular-nums; }
+@container (max-width:340px){
+  .viz.speed-check .chips .chip { font-size:13px; }
+}

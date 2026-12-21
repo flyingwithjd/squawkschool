@@ -7,14 +7,14 @@ export const FAINT = "rgba(184,207,230,.29)", FAINT2 = "rgba(201,220,241,.57)";
 
 // These captions range from a single label to several lines of feedback.
 // Keep the controls above them, including when text wraps on a phone.
-const CONTROLS_FIRST = new Set(["pressurization","cabinheat","icing","standby","pitotstatic","fueltab","slip","wake","rightofway","circulation","fogtypes",
+const CONTROLS_FIRST = new Set(["speeds","pressurization","cabinheat","icing","standby","pitotstatic","fueltab","slip","wake","rightofway","circulation","fogtypes",
   "tslife","airspace","airchart","asi","sectional","lights","chartread"]);
 
 // On wider lesson pages, put a diagram and its controls in one working area.
 // The picture keeps its own dimensions as feedback changes. Specialized
 // activities (cockpit, scenarios, maps, etc.) handle their own layout.
 const PAIRED = new Set(`
-  pilotpath certladder cutaway fueltab structure vg asi gyro airchart chartread sectional wxchart convoutlook airspace
+  pilotpath certladder cutaway speeds fueltab structure vg asi gyro airchart chartread sectional wxchart convoutlook airspace
   plane3d axes forces3d engine4 combustion flaptypes magcheck carbice mixture prop fuel3d
   elecsys standby pitotstatic gear3d heat3d icing3d cabinheat icing ap3d pressurization aoa flightprinciples
   dragcurve wake loadfactor leftturn stability groundeffect lapse densalt

@@ -111,7 +111,7 @@ export default {
     { id: "vs1t-04", t: "vs1.unmk", sec: "approach",
       q: "A pilot reads the speed beside the blue radial mark on a conventional light twin’s airspeed indicator. What objective is that mark associated with?",
       c: ["Best climb rate on one engine", "Minimum control speed in the air", "Approach speed in the landing configuration"], a: 0,
-      why: "The blue line indicates VYSE, best rate with one engine inoperative. It does not promise a positive climb at the current weight, altitude and temperature.", src: "AFH Ch 9 · 14 CFR 1.2" },
+      why: "The blue line indicates VYSE, best rate with one engine inoperative. It does not promise a positive climb at the current weight, altitude and temperature.", src: "AFH Ch 13 · 14 CFR 1.2" },
   ],
   gl3: [
     { id: "gl3t-01", t: "gl3.forces", sec: "forces",

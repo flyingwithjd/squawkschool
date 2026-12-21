@@ -206,4 +206,30 @@ export const transfers = {
     "For the last five minutes", "All 35 minutes",
     "Exactly 14,000 ft is still in the timed band. Above 14,000 ft use is required throughout. Planning to use it sooner can help protect performance."
   ],
+  // vs1 · V-speeds
+  "vs1-09": [
+    "One entry says 48 KCAS with full flaps. Another says 48 KIAS with flaps up. Why are they different?",
+    "Both the units and the configuration changed", "The stall speed is the same whenever the numbers match",
+    "The first number is corrected for instrument and position errors. The second is a direct indication with a different flap setting.", "C172S POH 2, 5"
+  ],
+  "vs1-03": [
+    "At 92 KIAS the flaps are already at 10°. What needs to happen before 20°?",
+    "Slow below 85 KIAS", "Stay below 110 KIAS",
+    "The higher limit only covers 10°. The normal landing checklist requires slowing below 85 KIAS before extending farther.", "C172S POH 2, 4"
+  ],
+  "vs1-12": [
+    "Clear of the obstacle, the new goal is maximum height gained in one minute. Which speed fits?",
+    "VY for the current conditions", "VX for the current conditions",
+    "The constraint is now time. VX gives the most height per horizontal distance in still air."
+  ],
+  "vs1-19": [
+    "The same airplane lands lighter after a long flight. What happens to VA?",
+    "Look up a lower value for the new weight", "Keep the departure value because the strength is unchanged",
+    "At the lower weight the same lift produces a higher load factor, so the handbook lists a lower VA.", "PHAK 5 · C172S POH 2"
+  ],
+  "vs1-17": [
+    "In calm air at maximum weight you cross 50 ft at 69 KIAS with full flaps. Can you use the short-field distance unchanged?",
+    "No, that chart assumes 61 KIAS", "Yes, 69 fits the normal approach range",
+    "A faster crossing can add float and reduce the pavement left to stop. A speed inside the normal range still changes the assumptions of the short-field chart.", "C172S POH 4, 5 · AFH 9"
+  ],
 };

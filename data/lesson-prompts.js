@@ -57,10 +57,10 @@ export const PROMPTS = {
   "gl2/koel": ["Change the failed item. Which part of the equipment list changes your decision for this flight?", "If it fails", 1],
 
   "vs1/dial": ["Which speeds can you read from the dial itself, and which require a lookup?", "Some speeds"],
-  "vs1/marked": ["What do the bottom and top of the white arc each tell you?", "top of the white"],
-  "vs1/unmarked": ["When would a climb by distance matter more than a climb by time?", "best angle"],
+  "vs1/marked": ["What do the bottom and top of the white arc each tell you?", "White begins"],
+  "vs1/unmarked": ["When would a climb by distance matter more than a climb by time?", "Best angle"],
   "vs1/va": ["Change the weight. What happens to maneuvering speed, and why?", "Compare the 172S"],
-  "vs1/approach": ["Which conditions would you need to know before choosing an approach speed?", "In gusty air"],
+  "vs1/approach": ["Which conditions would you need to know before choosing an approach speed?", "For a normal approach"],
   "vs1/table": ["Which row would you use to check whether you can extend the flaps at a given speed?", "Maximum flap"],
 
   "gl3/forces": ["After you add power, which two arrows become unequal first? What restores the balance?", "Choose Add power"],

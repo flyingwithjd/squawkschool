@@ -73,9 +73,10 @@ export const ACTIVITIES = {
   // VSP · V-speeds
   "vs1/dial": ["Select a speed from each group. Which value would you need to find in the handbook?"],
   "vs1/marked": ["With VFE selected, switch between the two flap settings and compare the needle with the white arc."],
-  "vs1/unmarked": ["Compare VX and VY at sea level. Repeat at 10,000 ft."],
+  "vs1/unmarked": ["Compare both paths at the same distance. Switch to the same time. Which airplane is higher now?"],
   "vs1/va": ["Step down through the three weights and watch the maneuvering speed change."],
-  "vs1/table": ["Choose the lighter load. Find the matching weight in the table, then check your reasoning."],
+  "vs1/approach": ["Hold 69 KIAS and change from normal full flaps to a short field. Find the speed assumed by the chart."],
+  "vs1/table": ["Compare the 50 ft point on departure and arrival. Which number goes with each? Check the table."],
   // GL3 · General Aerodynamics
   "gl3/forces": ["Add power with Hold altitude selected. Compare the result with Hands off."],
   "gl3/lift": ["Raise the angle slowly. Watch the airflow above the wing and the dot on the curve.", "Hold the wing angle steady and change the descent. Watch the angle between the two lines."],

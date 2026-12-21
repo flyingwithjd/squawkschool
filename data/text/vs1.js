@@ -1,79 +1,140 @@
 // V-speeds: what each one means, why it exists, where it is on the dial, and the 172S number with its source.
-// Numbers: C172S POH (NAV III, 172SPHBUS) Sec 2–5; the 1998 C172S Information Manual (Rev 5) lists the same values.
-const NOTE = `<div class="note cfi">These are the Cessna 172S POH numbers (NAV III edition; the 1998 172S Information Manual lists the same speeds). Confirm with your CFI and your airplane's POH. Other 172 models and some POH revisions list different speeds.</div>`;
+// C172S NAV III 172SPHAUS-03 §§2–5. Different operations use different
+// speeds even with the same flap setting. Check the aircraft's actual POH.
+const NOTE = `<div class="note cfi">This example uses a Cessna 172S NAV III. Use the approved handbook and supplements for the airplane you fly.</div>`;
 const V = (sub) => `V<sub>${sub}</sub>`;
 // [symbol html, meaning, 172S value, where on the dial, source]
 const ROWS = [
   [V("S0"), "Stall speed, landing configuration (flaps FULL, idle)", "40 KIAS at 2,550 lb", "White arc, bottom", "POH Fig 2-2; Sec 5 Stall Speeds"],
   [V("S1"), "Stall speed, flaps up", "48 KIAS at 2,550 lb, forward CG", "Green arc, bottom", "POH Fig 2-2; Sec 5 Stall Speeds"],
-  [V("FE"), "Maximum flap extended speed", "110 KIAS with 10°; 85 KIAS with 10° to FULL", "White arc, top (85)", "POH Fig 2-1, 2-2"],
+  [V("FE"), "Maximum flap extended speed", "110 KIAS at 10° · 85 KIAS beyond 10°", "White arc, top (85)", "POH Fig 2-1, 2-2"],
   [V("NO"), "Maximum structural cruising speed", "129 KIAS", "Green arc top, yellow arc start", "POH Fig 2-1, 2-2"],
-  ["Yellow", "Caution range: smooth air only, with caution", "129–163 KIAS", "Yellow arc", "POH Fig 2-2"],
+  ["Yellow", "Smooth air only, with caution", "129–163 KIAS", "Yellow arc", "POH Fig 2-2"],
   [V("NE"), "Never-exceed speed", "163 KIAS", "Red line", "POH Fig 2-1, 2-2"],
-  [V("A"), "Design maneuvering speed", "105 KIAS at 2,550 lb; 98 at 2,200; 90 at 1,900", "Not marked", "POH Fig 2-1; Sec 3"],
-  [V("X"), "Best angle of climb (flaps up)", "62 KIAS at sea level; 67 at 10,000 ft", "Not marked", "POH Sec 4"],
-  [V("Y"), "Best rate of climb (flaps up)", "74 KIAS at sea level; 72 at 10,000 ft", "Not marked", "POH Sec 4"],
-  [V("R"), "Rotation speed (the POH prints no V<sub>R</sub>)", "Lift the nose wheel at 55 KIAS (normal takeoff)", "Not marked", "POH Sec 4 Normal Takeoff"],
-  [V("G"), "Best glide (shorthand; not in 14 CFR 1.2)", "68 KIAS, 2,550 lb, flaps up", "Not marked", "POH Sec 3, Fig 3-1"],
-  ["Approach", "Normal approach (no V<sub>REF</sub> published)", "60–70 KIAS flaps FULL; 65–75 flaps up; short field 61", "Not marked", "POH Sec 4"],
+  [V("A"), "Design maneuvering speed", "105 KIAS at 2,550 lb · 98 at 2,200 · 90 at 1,900", "Not marked", "POH Fig 2-1, Sec 3, 4"],
+  [V("X"), "Best angle of climb (flaps up)", "62 KIAS at sea level · 67 at 10,000 ft", "Not marked", "POH Sec 4"],
+  [V("Y"), "Best rate of climb (flaps up)", "74 KIAS at sea level · 72 at 10,000 ft", "Not marked", "POH Sec 4"],
+  [V("R"), "Rotation cue", "Lift the nose wheel at 55 KIAS (normal takeoff)", "Not marked", "POH Sec 4 Normal Takeoff"],
+  [V("G"), "Best glide, still air", "68 KIAS at 2,550 lb, flaps up, propeller windmilling", "Not marked", "POH Sec 3, Fig 3-1"],
+  ["Climb", "Short-field takeoff, flaps 10°", "56 KIAS at 50 ft at 2,550 lb", "Not marked", "POH Sec 4, 5"],
+  ["Final", "Normal landing", "60–70 KIAS flaps FULL · 65–75 flaps up", "Not marked", "POH Sec 4"],
+  ["Final", "Short field, full flaps", "61 KIAS at 50 ft at 2,550 lb", "Not marked", "POH Sec 4, 5"],
+  ["Balked", "Go-around climb, flaps 20°, maximum power", "60 KIAS", "Not marked", "POH Sec 4"],
 ];
 const TABLE = `<div class="vsref" data-noterms role="table" aria-label="172S V-speeds"><div class="r h" role="row"><span role="columnheader">Speed</span><span role="columnheader">Meaning</span><span role="columnheader">172S value</span><span role="columnheader">On the dial · source</span></div>
 ${ROWS.map(([sym, mean, val, where, src]) => `<div class="r" role="row"><span class="sym" role="rowheader">${sym}</span><span class="mean" role="cell">${mean}</span><span class="val" role="cell">${val}</span><span class="where" role="cell">${where}<span class="src">C172S ${src}</span></span></div>`).join("")}</div>`;
 export default {
   sections: [
-    { id: "dial", label: "V-speeds · 14 CFR 1.2", title: "Every V-speed, on one dial",
-      body: `<p>A V-speed is an airspeed with a name: V for velocity, plus a subscript that says which speed. ${V("FE")} is the maximum flap extended speed; ${V("Y")} is the best rate of climb. 14 CFR 1.2 defines the symbols, and your airplane's POH gives the numbers. <span class="src">14 CFR 1.2 · C172S POH Sec 1</span></p>
-<p>Some speeds are painted on the airspeed indicator as colored arcs and a red line. The rest are not on the dial; you carry them in your head. Tap a speed, or tap the dial, to see where it lives.</p>`,
+    { id: "dial", label: "V-speeds · 14 CFR 1.2", title: "What can the airspeed dial tell you?",
+      first: { more:"Airspeed units and panel differences", text: "The white arc ends at 85. The handbook also lists a flap limit of 110. Which number applies to the flap setting you want?" },
+      body: `<p>Each V-speed has a job. ${V("FE")} sets a flap limit. ${V("Y")} tells you how to gain height in the least time. For the definitions, see 14 CFR 1.2. For the numbers, check the airplane’s operating handbook.</p>
+<p>Some speeds have a permanent mark on this training dial. Others are performance targets you look up for the flight. Select one of each. The amber pointer is a study aid.</p>`,
       viz: { type: "vspeeds", after: "end", opts: {} },
-      body2: `<p>The dial and almost every speed in the 172S POH are in <strong>KIAS</strong>, knots indicated airspeed: what the needle shows. The POH limitations table also lists KCAS, indicated airspeed corrected for instrument and position error. Near the stall the two differ most: the POH stall chart gives about 40 KIAS with full flaps, which is 48 KCAS. Fly the KIAS numbers. <span class="src">C172S POH Sec 1, Fig 2-1, Sec 5 Stall Speeds</span></p>
-<p>On a G1000 airplane the same colors appear as bands on the airspeed tape, plus a red band from 20 to 40 KIAS as a low-airspeed warning. <span class="src">C172S POH (NAV III) Fig 2-2</span></p>${NOTE}`,
-      kdr: { k: "A V-speed is a named airspeed. The arcs and red line mark the limits; the performance speeds are in the POH.", d: "Point to each end of each arc and say its V-speed and number.", r: "Reading KCAS from the POH table as if it were the needle.", codes: ["PA.I.F.K1", "PA.I.G.K1h"] } },
+      body2: `<p>Read the column heading first. <strong>Knots indicated airspeed</strong> (KIAS) is what you see on the dial. <strong>Knots calibrated airspeed</strong> (KCAS) corrects the indication for instrument and position error.</p>
+<p>The difference matters at low speed. At maximum weight, wings level with power idle and full flaps, the example chart shows the same stall at about 40 KIAS and 48 KCAS. Which one should match the white arc? The indicated value, 40.</p>
+<p>A glass panel can add speed bugs to a colored tape. On this NAV III the G1000 also shows a low-speed red band from 20 to 40 KIAS. <span class="src">C172S POH 1, Fig 2-2, Sec 5</span></p>${NOTE}`,
+      kdr: { k: "Use the KIAS column with the 172S dial. Look up performance targets for the flight.", d: "Point to each end of each arc and say its V-speed and number.", r: "Reading KCAS from the POH table as if it were the needle.", codes: ["PA.I.F.K1", "PA.I.G.K1h"] } },
     { id: "marked", label: "Markings · POH Fig 2-2", title: "The speeds painted on the dial",
       first: { more: "Arc limits, stall speeds and airspeed units", text: `Which flap setting could this example 172S use at 90 KIAS? The white arc shows one limit. The handbook lists another for 10°.` },
-      body: `<p>Each arc end is a V-speed. Read the dial from slow to fast:</p>
-<ul><li><strong>${V("S0")}, 40 KIAS</strong>, bottom of the white arc: the stall speed with full flaps and idle power, the landing configuration.</li>
-<li><strong>${V("S1")}, 48 KIAS</strong>, bottom of the green arc: the stall speed with flaps up.</li>
-<li><strong>${V("FE")}, 85 KIAS</strong>, top of the white arc: the fastest you may fly with flaps beyond 10°. With 10° the limit is 110 KIAS, which is not painted.</li>
-<li><strong>${V("NO")}, 129 KIAS</strong>, top of the green arc: the maximum structural cruising speed. The yellow arc, 129 to 163, is for smooth air only, and then with caution.</li>
-<li><strong>${V("NE")}, 163 KIAS</strong>, the red line: never exceed, in any operation.</li></ul>
-<p class="src">C172S POH Fig 2-1, 2-2 · PHAK Ch 8</p>`,
+      body: `<p>Read the dial from slow to fast.</p>
+<ul><li><strong>White begins at 40 KIAS.</strong> ${V("S0")} is the landing-configuration stall reference at maximum weight.</li>
+<li><strong>Green begins at 48 KIAS.</strong> This is ${V("S1")} for this 172S with flaps up, maximum weight and forward CG.</li>
+<li><strong>White ends at 85 KIAS.</strong> This ${V("FE")} applies beyond 10° of flap. The limit for 10° is 110 KIAS. The checklist calls for going below the relevant limit before extension.</li>
+<li><strong>Green ends at 129 KIAS.</strong> Above ${V("NO")}, maximum structural cruising speed, the yellow arc calls for smooth air and caution.</li>
+<li><strong>Red line at 163 KIAS.</strong> ${V("NE")} is the never-exceed speed in any operation.</li></ul>
+<p class="src">C172S POH Fig 2-1, 2-2, Sec 4 · PHAK 8</p>`,
       viz: { type: "vspeeds", opts: { focus: "vfe" } },
-      body2: `<h3>Reading the limits in context</h3><p><strong>Why the limits exist.</strong> The stall speeds are marked at maximum weight, 2,550 lb; lighter, the airplane stalls a little slower, and in a bank it stalls faster, because a wing stalls at its critical angle of attack, not at a speed. Flaps are built for slow-flight air loads, so above ${V("FE")} the load on them can damage them. Up to ${V("NO")} the structure is designed for strong gusts; above it, turbulence can overstress it. Above ${V("NE")}, structural damage or failure is possible. <span class="src">PHAK Ch 5, 8 · C172S POH Fig 2-2</span></p>${NOTE}`,
-      kdr: { k: "White, green, yellow arcs and the red line, and the V-speed at each end.", d: "From memory: 40, 48, 85, 129, 163, and 110 for flaps 10°.", r: "Extending flaps above V<sub>FE</sub>; flying in the yellow arc in turbulence.", codes: ["PA.I.F.K1", "PA.I.F.R2", "PA.I.G.K1h"] } },
-    { id: "unmarked", label: "In your head · POH Sec 3, 4", title: "The speeds that are not on the dial",
-      first: { more: "Climb, glide, rotation and maneuvering speeds", text: `Do you need to gain height over a short distance, or in the least time? Look up both climb speeds for the airplane, altitude and configuration.` },
-      body: `<p>These are not painted anywhere. Learn them from the POH:</p>
-<ul><li><strong>Rotation, 55 KIAS.</strong> ${V("R")} is where you raise the nose to lift off. The 172S POH does not print a ${V("R")}; its normal takeoff checklist says lift the nose wheel at 55 KIAS.</li>
-<li><strong>${V("X")}, 62 KIAS</strong>: best angle of climb, the most altitude in the shortest distance. That figure is for sea level at 2,550 lb with flaps up. Use the appropriate handbook procedure and obstacle speed for a short-field takeoff.</li>
-<li><strong>${V("Y")}, 74 KIAS</strong>: best rate of climb, the most altitude in the least time.</li>
-<li><strong>Best glide, 68 KIAS</strong>: engine out at 2,550 lb, flaps up, propeller windmilling. This gives maximum still-air distance. Often written ${V("G")}, though 14 CFR 1.2 does not list that symbol.</li>
-<li><strong>${V("A")}, 105 KIAS at 2,550 lb</strong>: maneuvering speed. The next section explains why it changes with weight.</li></ul>
-<p class="src">C172S POH Sec 3, Sec 4 · 14 CFR 1.2 · AFH Ch 3, 6</p>`,
-      viz: { type: "vspeeds", opts: { focus: "vy" } },
-      body2: `<h3>How altitude changes the numbers</h3><p><strong>Altitude moves the climb speeds.</strong> ${V("X")} rises from 62 KIAS at sea level to 67 at 10,000 ft, and ${V("Y")} falls from 74 to 72. The POH's normal climb is a little faster than ${V("Y")}: 75–85 KIAS at sea level. These speeds are for 2,550 lb, and the POH says they may be used at any lesser weight. <span class="src">C172S POH Sec 4 Airspeeds for Normal Operation</span></p>
-<p><strong>Related emergency speeds:</strong> after an engine failure on takeoff, 70 KIAS flaps up and 65 KIAS with flaps 10° to FULL. <span class="src">C172S POH Sec 3</span></p>${NOTE}
-<p><strong>Other airplanes, other limits.</strong> A retractable-gear airplane can have different operating limits for extending or retracting the gear and a separate extended limit. On a light twin the blue line is the best rate-of-climb speed with one engine inoperative under specified conditions. Even there the best rate might be a descent. Neither limit is a target speed in a fixed-gear single. <span class="src">PHAK 7, 11 · AFH 13</span></p>`,
-      kdr: { k: "V<sub>X</sub>, V<sub>Y</sub>, best glide, rotation and V<sub>A</sub> are not marked.", d: "Say each speed and when you would use it.", r: "Using V<sub>X</sub> when V<sub>Y</sub> is wanted, or flying faster than best glide when the engine quits.", codes: ["PA.I.F.K1", "PA.IV.A.S9", "PA.IV.C.S10", "PA.IX.B.S1"] } },
+      body2: `<h3>Can you stall inside the green arc?</h3><p>Yes. The paint stays put while the load on the wing changes. In a coordinated level turn, you need more lift to hold altitude. The wing can reach its critical angle of attack at a higher speed. A bank by itself tells you too little about the load.</p>
+<p>A gust can also add load abruptly. Even inside the green arc, the handbook may call for a lower speed in rough air. <span class="src">PHAK 5, 8 · C172S POH 2, 4</span></p>`,
+      kdr: { k: "White, green, yellow arcs and the red line, and the V-speed at each end.", d: "Explain why 90 KIAS works for 10° but is too fast for 20°.", r: "Extending flaps above the applicable limit or flying in the yellow arc in turbulence.", codes: ["PA.I.F.K1", "PA.I.F.R2", "PA.I.G.K1h"] } },
+    { id: "unmarked", label: "Climb and glide · POH Sec 3, 4", title: "Higher at the fence or higher after a minute?",
+      first: { more: "Climb, glide, rotation and maneuvering speeds", text: `Two airplanes start together. One is higher when it reaches the fence. The other is higher after a minute. How can both be true?` },
+      body: `<p><strong>Best angle, ${V("X")}.</strong> In still air you gain the most height per horizontal mile. The steeper climb can take longer to reach the fence.</p>
+<p><strong>Best rate, ${V("Y")}.</strong> You gain the most height per minute. You may cover more distance in that minute.</p>
+<p>The illustration uses round numbers to isolate those two ideas. For a departure with an obstacle, use the actual procedure and performance chart. In this 172S the maximum-weight short-field chart assumes 10° of flap and 56 KIAS at 50 ft. That is a different configuration from the flaps-up climb below. <span class="src">PHAK 11 · AFH 6 · C172S POH 4, 5</span></p>`,
+      viz: { type: "climbcompare", opts: {} },
+      body2: `<h3>Where the numbers come from</h3>
+<p>At 2,550 lb with flaps up, compare sea level with 10,000 ft. ${V("X")} rises from 62 to 67 KIAS while ${V("Y")} falls from 74 to 72. The normal enroute climb at sea level is 75–85 KIAS.</p>
+<p><strong>On the roll</strong>, the normal takeoff checklist calls for lifting the nosewheel at 55 KIAS. That’s the rotation cue. It doesn’t say the wheels have to leave the ground at 55.</p>
+<p><strong>Power lost just after takeoff?</strong> This example’s emergency checklist specifies 70 KIAS flaps up or 65 KIAS with flaps 10° through full. Use the checklist for that phase. The maximum-distance glide chart is a separate reference. At 2,550 lb in still air, flaps up and propeller windmilling, it gives 68 KIAS. [[VG]] is common shorthand for best glide.</p>
+<p class="src">C172S POH 3, Fig 3-1, Sec 4 · 14 CFR 1.2</p>`,
+      kdr: { k: "Compare height at the same distance for VX or after the same time for VY.", d: "Explain which climb reaches the fence first and which is higher there.", r: "Substituting a clean climb speed for a published short-field procedure.", codes: ["PA.I.F.K1", "PA.IV.A.S9", "PA.IV.C.S10", "PA.IX.B.S1"] } },
     { id: "va", label: "Maneuvering speed · PHAK Ch 5", title: "Why maneuvering speed drops when you are lighter",
       body: `<p>You’ve burned fuel on a long trip and the ride becomes rough. Is the departure value for ${V("A")} still appropriate? <strong>The lighter airplane has a lower maneuvering speed.</strong></p>
-<p>Think of a single pull from level flight in smooth air. At a lighter weight, the same lift produces a higher load factor. The wing also stalls at a lower speed, so the point where the stall curve reaches the positive load limit moves down the speed scale.</p>
+<p>Think of a single pull from level flight in smooth air. At a lighter weight, the same lift produces a higher load factor. The wing also stalls at a lower speed in otherwise identical conditions, so the point where the stall curve reaches the positive load limit moves down the speed scale.</p>
 <p>Compare the 172S values for 2,550, 2,200 and 1,900 lb. In this example, the published maximum recommended speeds for turbulent air follow the same table. Check the handbook for your aircraft and current weight. <span class="src">PHAK 5 · 172S POH sections 2, 3</span></p>`,
-      viz: { type: "vspeeds", opts: { focus: "va" } },
-      body2: `<p><strong>What it does not protect you from.</strong> Below ${V("A")} you can still overstress the airplane with full inputs in more than one axis at once, or with repeated full inputs. ${V("A")} is not marked on the dial. Look it up for your airplane and weight. <span class="src">PHAK Ch 5</span></p>${NOTE}`,
+      viz: { type: "speeds", opts: { mode: "load" } },
+      body2: `<p>Use smooth controls at all speeds. Full or abrupt inputs above ${V("A")} risk damage. Even below it, rapid reversals or combined full inputs can overload the structure. <span class="src">PHAK 5 · FAA SAIB CE-11-17 · C172S POH 2, 4</span></p>`,
       kdr: { k: "Maneuvering speed decreases with weight. Understand the limits of a single-axis design assumption.", d: "Use the table at today’s weight and check the recommended turbulence speed.", r: "Assuming V<sub>A</sub> protects against combined or repeated full inputs.", codes: ["PA.I.F.K1", "PA.V.A.K2c"] } },
-    { id: "approach", label: "Approach · AFH Ch 9", title: "Approach speeds, and what comes later",
-      body: `<p>The 172S POH does not publish a ${V("REF")}, the reference landing speed in 14 CFR 1.2. It gives approach speeds instead: 60–70 KIAS with full flaps, 65–75 KIAS flaps up, and 61 KIAS for a short-field approach with full flaps. Use the POH speed. Only when the manufacturer gives none does the AFH say use not more than 1.3 ${V("S0")}, and the ACS holds you to the published speed, +10/−5 knots. <span class="src">C172S POH Sec 4 · AFH Ch 9 · ACS PA.IV.B.S7</span></p>
-<p>In gusty air the AFH adds no more than half the gust factor. The POH's balked landing (go-around) speed is 60 KIAS with flaps 20°. <span class="src">AFH Ch 9 · C172S POH Sec 4</span></p>`,
-      body2: `<p><strong>Later: multiengine and retractable gear.</strong> You will not use these in the 172S, but you will see the symbols:</p>
-<ul><li>${V("YSE")}: best rate of climb with one engine inoperative. The blue line on a twin's airspeed indicator.</li>
-<li>${V("MC")}: minimum control speed with the critical engine inoperative. The red radial line on a twin's indicator. (VMC also means visual meteorological conditions.)</li>
-<li>${V("LE")} and ${V("LO")}: maximum speeds with the landing gear extended, and for raising or lowering it.</li></ul>
-<p class="src">14 CFR 1.2 · PHAK Ch 8 · AFH Ch 13</p>${NOTE}`,
-      kdr: { k: "Approach speeds come from the POH; not more than 1.3 V<sub>S0</sub> is the fallback.", d: "Fly 60–70 KIAS with full flaps; 61 for a short-field approach.", r: "An unstable, fast approach; ignoring gusts.", codes: ["PA.IV.B.S7", "PA.IV.D.S7"] } },
+    { id: "approach", label: "Approach · AFH Ch 9", title: "Which speed belongs on final?",
+      first: { more:"Approach targets, gusts and other airplanes", text: "You cross 50 feet at 69 knots indicated with full flaps. The normal range looks good. Can you count on the short-field landing distance?" },
+      body: `<p>For a normal approach the example 172S handbook calls for <strong>60–70 KIAS</strong> with full flaps or <strong>65–75 KIAS</strong> with flaps up. For a short field, the maximum-weight chart assumes <strong>61 KIAS at 50 ft</strong> with full flaps.</p>
+<p>Extra speed can keep the wing flying farther down the runway. At the same weight, a 10% increase in groundspeed means about 21% more horizontal kinetic energy to dissipate. If the approach becomes unstable, go around. <span class="src">C172S POH 4, 5 · AFH 9</span></p>`,
+      viz: { type: "speeds", opts: { mode: "final" } },
+      body2: `<h3>Choose a target before the turn</h3>
+<p>In gusty air, follow aircraft guidance. A common technique in the AFH adds half the difference between gust and steady speed. With 12 gusting 20, that is half of 8, or 4 kt. Account for the longer landing this may require.</p>
+<p>The private pilot ACS evaluates the published approach speed with gust correction and a +10/−5 kt tolerance. The tolerance is an assessment standard. Aim for your briefed target. Only if the manufacturer supplies no approach speed does the ACS use a fallback of no more than 1.3 times ${V("S0")} before gust correction.</p>
+<p>[[VREF]] means reference landing speed. This 172S gives speeds by procedure. For a balked landing its separate climb speed is 60 KIAS at maximum power with 20° of flap. Follow the full go-around sequence. <span class="src">C172S POH 4 · AFH 9 · ACS PA.IV.B.S7, PA.IV.D.S7</span></p>
+<details><summary>What if the next airplane is a twin or a retractable?</summary>
+<p>The blue line on a conventional light twin marks [[VYSE]], best rate with one engine inoperative. Even the best rate can be a descent. A lower red radial marks [[VMC|VMC (speed)]], minimum control speed with the critical engine inoperative under specified conditions.</p>
+<p>[[VLE]] limits speed with the gear extended. [[VLO]] limits speed while operating the gear. Check for separate extension and retraction values. <span class="src">14 CFR 1.2 · AFH 13 · PHAK 7, 8</span></p></details>`,
+      kdr: { k: "Match final approach speed to the published procedure and flap setting.", d: "Compare a normal full-flap landing and a short-field landing at 69 KIAS.", r: "Counting on book landing distance with extra speed at 50 ft.", codes: ["PA.IV.B.S7", "PA.IV.D.S7"] } },
     { id: "table", label: "Reference · C172S POH", title: "V-speed reference table",
-      body: `<p>Every 172S V-speed in KIAS, with where it lives and where it comes from. Weight, altitude and flap setting change some of them, as noted.</p>${TABLE}`,
+      body: `<p>Start with the job, then read the conditions. These examples use the 172S NAV III at 2,550 lb unless another weight is given. Climb speeds are for flaps up.</p>${TABLE}`,
       body2: `${NOTE}`,
       viz: { type: "worked", opts: { example: "vs1/table" } },
-      kdr: { k: "The full V-speed list for the 172S.", d: "Cover the value column and recite.", r: "Using numbers from a different 172 model or POH.", codes: ["PA.I.F.K1"] } },
+      kdr: { k: "The same airplane can have several speeds for the same phase of flight.", d: "Pick a flap setting, a weight and a procedure. Find the matching speed and source.", r: "Using numbers from a different 172 model or POH.", codes: ["PA.I.F.K1"] } },
   ],
+};
+
+// Questions for discussion, a causal explanation and a second case with one change.
+export const reasoning = {
+  "dial": {
+    question: "How can 40 and 48 knots describe the same wings-level stall?",
+    why: "The example 172S stall chart gives both indicated and calibrated speed. Full flaps at maximum weight gives about 40 KIAS or 48 KCAS. Instrument and position errors account for the difference. The dial reads indicated speed.",
+    change: "Now someone points to 48 on the green arc. Is that the same 48?",
+    answer: "That 48 is indicated. It marks the flaps-up reference at maximum weight and forward CG. The 48 calibrated value in the example describes the landing configuration.",
+    find: "kias vs kcas, airspeed markings, white arc, indicated versus calibrated",
+    source: "C172S POH 1, 2, 5 · PHAK 8",
+  },
+  "marked": {
+    question: "At 95 KIAS, why can one flap setting be within limits while another is too fast?",
+    why: "Extending the flap changes how the air loads it. The 172S maximum with 10° is 110 KIAS. Beyond 10° it is 85 KIAS. The white arc shows the full-flap limit.",
+    change: "At 83 KIAS, do the numbers alone tell you to select full flaps?",
+    answer: "83 is below the speed limit for additional flap. The limit says what the structure permits. Decide on the setting from the procedure, runway, wind and plan for the landing.",
+    find: "flap speed, white arc, maximum flap extended speed, first notch, VFE",
+    source: "C172S POH 2, 4 · PHAK 6, 8",
+  },
+  "unmarked": {
+    question: "How can a slower climb be higher over the fence but lower after one minute?",
+    why: "A steeper path gains more height per mile. The airplane may take longer to get to the fence. Best rate gains more height per minute and can cover more ground in that minute.",
+    change: "Suppose the handbook lists an obstacle speed with flaps 10°. Can you substitute the flaps-up VX?",
+    answer: "Use the specified configuration, procedure and speed. The chart assumes its stated flap setting and technique. Changing them changes both the ground roll and the climb.",
+    find: "VX versus VY, best rate, best angle, obstacle clearance, climb gradient",
+    source: "PHAK 11 · AFH 6 · C172S POH 4, 5",
+  },
+  "va": {
+    question: "Why does burning fuel lower maneuvering speed if it has no effect on wing strength?",
+    why: "Divide lift by weight. Compare two loadings. With 5,100 lb of lift you get 2 g at 2,550 lb and about 2.68 g on a lighter 1,900 lb flight. At the lighter weight the wing can reach a given load factor at less speed.",
+    change: "At 2,200 lb the handbook gives 98 KIAS. Does 95 make rapid full rudder reversals safe?",
+    answer: "Reversals can build loads beyond those from a single input. Combined inputs can also overload the aircraft below VA. Use smooth inputs and the handbook’s turbulence guidance.",
+    find: "maneuvering speed fuel burn, why VA decreases, lighter airplane, rough air",
+    source: "PHAK 5 · C172S POH 2, 4 · FAA SAIB CE-11-17",
+  },
+  "approach": {
+    question: "Why can 69 KIAS fit the full-flap range and still spoil the landing-distance calculation?",
+    why: "The normal range covers 60–70 KIAS. The short-field distance example assumes 61 KIAS at 50 ft. Extra speed can carry you farther before touchdown and leave more energy to lose on the ground.",
+    change: "If the airspeed stays the same and a headwind dies away, what changes over the runway?",
+    answer: "In the new steady condition you have more groundspeed. Even at the same indicated airspeed, the airplane covers more pavement each second. Recheck wind and runway margin. Go around if the approach becomes unstable.",
+    find: "short field, too fast on final, landing distance, float, VREF, normal approach speed",
+    source: "AFH 9 · C172S POH 4, 5",
+  },
+  "table": {
+    question: "Which two numbers in the table are most easily confused on a short-field takeoff?",
+    why: "The normal takeoff cue is to raise the nose at 55 KIAS. The short-field example uses 56 KIAS at 50 ft at 2,550 lb with 10° of flap. One describes a control action and the other a condition in flight.",
+    change: "You find 61 KIAS at 50 ft in another chart. Which phase does it describe?",
+    answer: "That is the short-field landing example with full flaps. Read the chart heading, configuration, weight and point along the path before using any speed.",
+    find: "speed lookup, takeoff vs landing, rotation speed, obstacle speed, at 50 feet",
+    source: "C172S POH 4, 5",
+  },
 };

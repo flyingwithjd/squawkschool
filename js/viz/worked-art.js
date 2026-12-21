@@ -1,6 +1,7 @@
 // Original teaching diagrams. Angles and distances are schematic except
 // where a marked scale is present. Nothing here is a navigation chart.
 import { esc } from "../core/util.js?v=c7741bf882";
+import {aircraft,hangar,pine} from "./drafting.js?v=c7741bf882";
 const ink="#e2ebf6", soft="#abc0d7", dim="#4a627d", bg="#0c1724", navy="#17283b",
   gold="#ffc15f", pale="#ffe9b1", cyan="#76d1e6", risk="#ff9780";
 const line=(d,c=dim,w=1,dash="")=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${dash ? `stroke-dasharray="${dash}"`:""}/>`;
@@ -143,11 +144,20 @@ const charts = {
       line("M168 29V114",cyan,1.6,"3 2")+dot(onset,107,3.8,c,bg)+
       label(168,131,"Spark",cyan)+label(245,131,"Time →",soft);
   },
-  weight(i) {
-    return profile(74,46,-4,2.35)+label(215,36,i?"Lighter":"Heavier",soft,14)+
-      label(215,64,i?"2,200 lb":"2,550 lb",gold,20)+
-      rect(22,94,254,7,"#213954")+rect(22,94,i?155:205,7,gold)+
-      times(7,n=>line(`M${22+n*42} 106v6`,soft))+label(150,133,"Same airplane · different load",soft,12);
+  fifty(i) {
+    const x=i?105:195;
+    return label(14,21,i?"Full flaps":"Flaps 10°",ink,14,"start")+label(286,21,"2,550 lb",soft,14,"end")+
+      times(21,n=>pine(14*n+8,113,.42+.23*Math.sin(n*2)))+
+      hangar(i?248:23,113,1.28)+
+      solid("M0 111H300V148H0Z","#132438")+
+      rect(i?103:0,116,197,19,"#364960",0,soft)+
+      times(6,n=>line(`M${(i?133:12)+n*28} 126h14`,ink,1.3))+
+      times(5,n=>line(`M${i?107:181} ${119+n*3}h12`,ink,1.4))+
+      line(`M${x} 70V115M${x-6} 70h12M${x-6} 115h12`,gold,1.3,"3 2")+
+      label(x+(i?-36:36),96,"50 ft",gold,14)+
+      arrow(...(i?[17,29,49,39]:[247,42,285,27]),cyan,1.7)+
+      line(i?"M161 78Q238 109 278 112":"M22 112Q84 108 142 75",cyan,1.9,"5 3")+
+      aircraft(x,54,105,i?1:10)+line(`M${x-29} 139h56`,dim,2);
   },
   turn(i) {
     const deg=i?60:30;
