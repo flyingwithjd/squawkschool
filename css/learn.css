@@ -2743,3 +2743,10 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 @media(max-width:360px) {
   .viz.wx-view.tsl .ctrl > .chips .chip { padding-inline:3px; font-size:14px; }
 }
+
+.viz.stab3d .pitch-result { font-size:15px; line-height:1.4; color:var(--ink); }
+.viz.stab3d .pitch-result:empty { display:none; }
+.viz.stab3d .readout { width:100%; }
+.viz.stab3d .readout b { font-size:clamp(17px,2.4cqi,22px); white-space:nowrap; }
+.viz.stab3d .ctrl .chip { min-height:44px; padding-inline:22px; }
+.viz.stab3d .st3-tag[hidden] { display:none!important; }

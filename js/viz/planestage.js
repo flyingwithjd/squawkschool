@@ -253,6 +253,16 @@ export function planeStage(stage, { view = "iso", orbit = true, viewNames = null
   // the airplane through every camera move, orbit and pitch change. Drawn on top (no depth test) so the near-side cues
   // are never hidden by the airframe. Polylines keep a fixed point count and are rewritten in place (no per-frame buffers).
   const cueG = new THREE.Group(); cueG.position.copy(CG).negate(); pivot.add(cueG);
+  // Move the pitch axis without translating the level model, its attached
+  // arrows or the labels projected through the shared CG.
+  function setCGStation(x) {
+    const dx=x-CG.x;
+    CG.x=x;
+    pivot.position.x+=dx;
+    P.root.position.x-=dx;
+    if (cueG.parent===pivot) cueG.position.x-=dx;
+    kick();
+  }
   const cueMat = (color, width, opacity, dash) => { const m = new LineMaterial({ color, linewidth: width, transparent: true, opacity, depthTest: false, depthWrite: false, dashed: !!dash, dashSize: dash ? dash[0] : 1, gapSize: dash ? dash[1] : 1 }); m.resolution.copy(res); cueMats.push(m); return m; };
   const segsOf = (pts) => { const a = new Float32Array((pts.length - 1) * 6); for (let i = 0; i + 1 < pts.length; i++) a.set([...pts[i], ...pts[i + 1]], i * 6); return a; };
   function cueLine(n, { color = INK, width = 1.4, opacity = 0.6, dash = null } = {}) {
@@ -273,7 +283,7 @@ export function planeStage(stage, { view = "iso", orbit = true, viewNames = null
       set color(c) { ln.obj.material.color.setHex(c); hm.color.setHex(c); },
       set opacity(o) { op = o; ln.opacity = o; hm.opacity = o; cone.visible = vis && o > 0.004; }, set visible(v) { vis = v; ln.visible = v && op > 0.004; cone.visible = v && op > 0.004; kick(); } };
   }
-  return { THREE, P, scene, camera, renderer, pivot, CG, viewCtl: vctl, viewTurn: () => azOff, highlight, focus, previewButtons, enablePicking, setView, setAttitude, pose, project, kick, setTopBand, parts: Object.keys(P.parts), inkLines, cueLine, cueArrow, cueGroup: cueG, grid,
+  return { THREE, P, scene, camera, renderer, pivot, CG, viewCtl: vctl, viewTurn: () => azOff, highlight, focus, previewButtons, enablePicking, setView, setAttitude, pose, project, kick, setTopBand, parts: Object.keys(P.parts), inkLines, cueLine, cueArrow, cueGroup: cueG, setCGStation, grid,
     setOverlay(fn) { overlay = fn; kick(); },
     animate(fn, { idle = false } = {}) { extra = fn; extraIdle = idle; kick(); }, setFlow, flowPhase: () => flowPhase, setInkOpacity(o) { wires.opacity(o); kick(); },
     destroy() { if(!alive)return; alive = false; picks.abort(); document.removeEventListener("visibilitychange", onVis); cancelAnimationFrame(raf); raf = 0; ro.disconnect(); io.disconnect(); vctl && vctl.el.remove();

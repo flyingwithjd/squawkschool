@@ -25,7 +25,18 @@ await diagramTest(async ({p,open,press,fit}) => {
     await fit(comparison);
   }
   assert.equal(await slider.inputValue(), before);
-  await press(pitch.getByRole("button",{name:"Gust", exact:true}));
+  const gust=pitch.getByRole("button",{name:"Gust", exact:true});
+  for (const [value,wing,tail] of [["0","2,114 lb","164 lb"],["1","1,984 lb","34 lb"]]) {
+    await slider.fill(value);
+    assert.deepEqual((await pitch.locator(".readout b").allTextContents()).slice(0,3),[wing,tail,"1,950 lb"]);
+    await press(gust);
+    assert.ok((await pitch.locator(".pitch-result").innerText()).length>26);
+    await fit(pitch,39.99);
+  }
+  await slider.fill("1.01");
+  assert.ok(await gust.isDisabled());
+  await slider.fill(".4");
+  await press(gust);
   await open("gl3/lift", '.sec [data-viz="aoa"]');
   await open("gl3/stab", selector);
   assert.equal(await comparison.count(), 1);
