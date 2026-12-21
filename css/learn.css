@@ -2807,12 +2807,12 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   .viz:is(.wx-view,.load-factors,.cutaway,.pilot-seats,.pilotpath) .ctrl .chip { padding-inline:10px; }
 }
 
-.viz.wx-view.fogt .ctrl > .chips {
+.viz.wx-view:is(.fogt,.night-field) .ctrl > .chips {
   display:grid; width:100%; grid-template-columns:repeat(3,minmax(0,1fr));
 }
-.viz.wx-view.fogt .ctrl > .chips .chip { padding-inline:3px; }
+.viz.wx-view:is(.fogt,.night-field) .ctrl > .chips .chip { padding-inline:3px; }
 @media(max-width:360px) {
-  .viz.wx-view.fogt .ctrl > .chips .chip { font-size:14px; }
+  .viz.wx-view:is(.fogt,.night-field) .ctrl > .chips .chip { font-size:14px; }
 }
 .viz.wx-view.tsl .ctrl > .chips { width:100%; }
 .viz.wx-view.tsl .ctrl > .chips .chip { flex:1 0 auto; padding-inline:5px; }

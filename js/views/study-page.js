@@ -6,6 +6,7 @@ import { showPart } from "../core/rich.js?v=c7741bf882";
 // a selector or a scroll offset. Missing topics use the active pane, then
 // the start of the explanation. No listeners on diagram animations.
 const topics = {
+  "gl15/land": {"night-field":"Positively identify", lights:"A stable descent."},
   "gl15/equip": {mnemo:"The airplane", "vision-systems":"The runway looks clear on the display."},
   "gl1/axes": {roll:"Longitudinal axis", pitch:"Lateral axis", yaw:"Vertical axis"},
   "gl1/aero": {lift:"Lift opposes", weight:"Weight is the combined", thrust:"Thrust is the forward", drag:"Drag is the rearward"},

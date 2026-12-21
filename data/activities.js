@@ -313,7 +313,7 @@ export const ACTIVITIES = {
   "gl15/def": ["Compare 20:15 in Evening with 05:45 in Morning. Change the length of civil twilight. Which two windows stay put?"],
   "gl15/equip": ["Match each letter of FLAPS to the airplane’s equipment. Then test yourself in Practice.", "Move the truck across the runway in Synthetic. Then try Sensor and Outside. Which view missed it?"],
   "gl15/prep": ["Compare the two chart lights. Then identify a checkpoint on Route and two hazards on Ramp."],
-  "gl15/land": ["Check the threshold in Runway, then select PAPI and compare the approach lights as the angle changes."],
+  "gl15/land": ["Pick A, B or Neither in each view. What do the lights at both ends tell you?", "Change the angle in PAPI. Find the on-path indication, then check what changes when you’re low."],
   "gl15/emerg": ["Choose a first action after the engine goes quiet. Explain what you can and can’t tell from the lights below."],
   // GL17 · Aeromedical Factors
   "gl17/hyp": ["Hold cabin pressure altitude constant. Increase the time and follow the highlighted segment.", "Compare 20 and 40 minutes on the same profile. Which part of the timeline counts?"],
@@ -573,7 +573,7 @@ export const OPENERS = {
   "gl15/illus": "Imagine the runway lights are the only thing you can see. How high do you feel?",
   "gl15/equip": "You plan to fly home at night. What will you check in the airplane?",
   "gl15/prep": "An afternoon trip slips later. How will your preparation change?",
-  "gl15/land": "Find the approach lights and the landing threshold in a dark scene.",
+  "gl15/land": "Which lights would you follow? Confirm the runway before you commit.",
   "gl15/emerg": "The engine goes quiet at night. What information is harder to get in the dark?",
   "gl17/hyp": "How do height and time together change your exposure to low oxygen?",
   "gl17/hv": "Your passenger feels lightheaded. Which other clues might help explain why?",

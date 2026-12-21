@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl15-37": [
+    "On base at night the lights look far below. The altimeter shows you are already lower than planned. Should you descend early to see more detail?",
+    "No. Recheck position, altitude and the descent plan", "Yes. Increase the descent until landmarks come into view",
+    "Dark terrain can make you feel high. Preserve obstacle clearance, use independent cues and abandon an unstable approach.", "AFH 11"
+  ],
   "gl15-32": [
     "You hold the brakes for run-up. A fixed taxiway light beside you starts sliding backward. What should you suspect?",
     "The airplane may be creeping forward", "The heading indicator must be precessing",

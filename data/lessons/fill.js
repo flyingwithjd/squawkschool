@@ -214,7 +214,7 @@ export default {
     F("gl14-45", "gl14.wind", "wind", "In TVMDC, which step uses the compass correction card?", ["Magnetic to compass (deviation)", "True to magnetic (variation)", "Course to heading (wind correction)", "Distance to time"], "Deviation is your own compass's error, from the card.", "PHAK Ch 8, 16"),
   ],
   gl15: [
-    F("gl15-41", "gl15.land", "land", "On a normal night approach, why might the landing light be of little help early on final?", ["The beam may not reach the runway yet", "The airport must activate the light by radio", "The beam is designed to illuminate only taxiway signs"], "The handbook describes switching it on about halfway down final as a typical example. Height, visibility, equipment and the airplane’s procedure all matter.", "AFH Ch 11"),
+    F("gl15-41", "gl15.land", "land", "On a normal night approach, why might the landing light be of little help early on final?", ["The beam may not reach the runway yet", "The beam points above the horizon in a normal descent", "The white edge lights cancel the landing light beam"], "From high on final you may see little reflected light. In haze you might get glare instead. The handbook describes mid-final as one example. Follow the airplane’s guidance and consider traffic.", "AFH Ch 11"),
   ],
   gl16: [
     F("gl16-42", "gl16.work", "work", "You’re falling behind on a busy arrival. Which response helps you regain control of the workload?", ["Fly the airplane first and defer lower priorities", "Finish programming the route before the next scan", "Match the pace of the radio calls by skipping checks"], "Saturated decisions rest on incomplete information. Step back and put the essential tasks first.", "PHAK Ch 2"),

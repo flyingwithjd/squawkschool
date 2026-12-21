@@ -115,17 +115,13 @@ export default {
 <p>A landing light can reflect from haze and do little to light the ground once high enough. After the climb is established, consider glare, the need to be seen and the aircraft’s own procedures. <span class="src">AFH 11 · AIM 4-3-24</span></p>`,
       kdr: { k: "Night takeoff and climb; orientation and navigation; inadvertent IMC cues.", d: "Fly the climb on instruments and recognize vanishing ground lights.", r: "Flying into cloud you can't see; drifting left after liftoff.", codes: ["PA.XI.A.K5", "PA.XI.A.R2", "PA.XI.A.R6"] } },
     { id: "land", label: "Approach and landing · AFH 11", title: "Night approach and landing",
-      body: `<p><strong>Finding the airport</strong>: <span class="src">AFH 11</span></p>
-<ul><li>Fly toward the beacon until you can pick out the runway lights.</li>
-<li>Positively identify the threshold and edge lights before you set up the pattern, then keep them in sight.</li>
-<li>Set the heading bug to the runway heading as a pattern reference.</li></ul>
-<p>Distance, height and speed are hard to judge at night, so lean on the <strong>altimeter and airspeed indicator</strong>. A low, shallow approach is definitely inappropriate. Use the VASI or PAPI when available, and cross-check the altimeter and VSI against your position on base and final.</p>`,
-      viz: { type: "lights", opts: { mode: "papi" } },
-      body2: `<p>Fly the same speeds and flap settings as by day. Turn the landing light on about halfway down final. <span class="src">AFH 11</span></p>
-<p><strong>Round out</strong>: <span class="src">AFH 11</span></p>
-<ul><li>With the landing light: begin when its beam reflects on the runway and you can clearly see the tire marks. Inexperienced pilots tend to round out too high.</li>
-<li><strong>Without the landing light</strong>: begin when the far-end runway lights appear to rise above the nose. Then feel for the runway with small pitch and power changes.</li></ul>
-<p>Blackout (no-light) landings belong in night training as an emergency procedure. When in doubt, go around.</p>${CFI}`,
+      first: { more: "Identifying the runway, glidepath and roundout", text: `Two bright rows lead toward town. You can see the beacon. What else do you need before descending?</p><p>Check both ends, the edges and the runway heading against the airport diagram. In <strong>Find the runway</strong>, one view has no runway at all.` },
+      body: `<p><strong>Positively identify the runway.</strong> A beacon helps you locate the field. A road or a taxiway can look more inviting than the landing surface. Look for the green threshold lights facing you. Trace the edges to the red far end and check that the layout fits the airport and runway you expect.</p>
+<p>Keep the runway lights in sight through the pattern. Set a heading bug to the runway heading as a reminder, allow time for the before-landing checklist and check for other traffic. A heading match alone can put you on a parallel taxiway. <span class="src">AFH 11 · AIM 2-1</span></p>`,
+      viz: [{type:"night-field"}, {type:"lights", opts:{mode:"papi"}}],
+      body2: `<p><strong>A stable descent.</strong> Darkness takes away clues to height and speed. Use your normal recommended airspeeds and flap settings. Check altitude and vertical speed against your position on base and final. Correct for drift. Once aligned, use an available VASI or PAPI to back up the picture. Resist the urge to get low early.</p>
+<p><strong>Landing light.</strong> The handbook describes turning it on about halfway down final. Higher up, the beam may fall short or reflect off haze. Follow your airplane’s procedures and consider visibility to traffic.</p>
+<p><strong>Roundout.</strong> Beware of starting too high. Reflected light revealing pavement and tire marks can help you judge height. Without a landing light, one cue is the far-end lights appearing to rise above the nose. Practice this emergency technique with your instructor. If you lose the picture or the approach is unstable, go around. <span class="src">AFH 11</span></p>${CFI}`,
       kdr: { k: "Night traffic pattern, approach and landing; landing with and without a landing light.", d: "Identify the runway, fly a stabilized approach on the VASI or PAPI, and round out at the right height.", r: "Low, shallow approach; rounding out too high.", codes: ["PA.XI.A.K5", "PA.XI.A.R3", "PA.XI.A.K8"] } },
     { id: "emerg", label: "Night emergencies · AFH 11 · C172S POH 3", title: "Engine or electrical failure in the dark",
       body: `<p><strong>Engine failure at night</strong> (AFH): <span class="src">AFH 11</span></p>
@@ -149,6 +145,30 @@ export default {
 };
 
 export const reasoning = {
+  "equip": {
+    question: "How could a spare flashlight help with a chart but leave your airplane unfit for a night flight?",
+    why: "A flashlight is a backup for the pilot. The airplane’s required position lights help other pilots work out which way it’s moving. The equipment check covers both your ability to see and their ability to see you.",
+    change: "Your position lights work, but a passenger is dazzled by the strobes reflecting off low cloud. Which lights can the pilot turn off in the interest of safety?",
+    answer: "The pilot in command may switch off the anticollision lights when conditions make that safer. Keep the required position lights on.",
+    find: "position lights,strobes,anticollision,FLAPS,night VFR equipment",
+    source: "14 CFR 91.205(c), 91.209",
+  },
+  "land": {
+    question: "How could you be lined up on the correct heading and still be aiming at a taxiway?",
+    why: "Parallel surfaces point in the same direction. The color and arrangement of the lights, the thresholds and the airport diagram help you tell the surfaces apart.",
+    change: "The beacon is visible, but neither bright strip matches the diagram. Would descending to get a closer look solve the problem?",
+    answer: "Stay at a safe altitude and verify the identification clear of terrain and traffic. On final, go around if unsure. Brightness tells you very little about what is below.",
+    find: "runway identification,airport beacon,wrong surface,parallel taxiway",
+    source: "AFH 11 · AIM 2-1",
+  },
+  "land/2": {
+    question: "Why can an approach feel too high over dark terrain even as you slip below the glidepath?",
+    why: "With landmarks and texture missing, your eyes have little to compare against the runway. Lowering the nose to fix that impression can eat into obstacle clearance.",
+    change: "You’re aligned and see three red PAPI lights and one white. The sight picture still feels high. What does the light pattern tell you?",
+    answer: "You’re below the indicated path. Cross-check altitude, descent rate, position and airspeed. Correct promptly if you can stay stabilized, otherwise go around.",
+    find: "night approach,black hole,PAPI,VASI,roundout,landing light",
+    source: "AFH 11 · AIM 2-1-2",
+  },
   "ground": {
     question: "Why can the same yellow lines mean stop on one side and keep moving from the other?",
     why: "The solid pair faces an airplane approaching the runway. When exiting you meet the dashed pair first and need to get the whole airplane beyond the marking to be clear.",
@@ -173,7 +193,7 @@ export const reasoning = {
     find: "night checkpoints,night preflight,red flashlight,black course line,temperature dew point spread",
     source: "AFH 11",
   },
-  "equip": {
+  "equip/2": {
     question: "Why can a perfectly drawn runway hide a truck?",
     why: "A synthetic display uses an aircraft position and stored terrain to draw the runway. A temporary vehicle can be absent even when the map and the calculated position are accurate.",
     change: "The sensor picture also looks empty. Is that enough evidence to keep descending when your outside references disappear on a VFR flight?",
