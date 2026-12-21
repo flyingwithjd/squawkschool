@@ -2094,7 +2094,6 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 /* A wide tablet can put the diagram in a 400px column beside its controls.
    Allow enough rows for the clock labels and the last line of the nav log. */
 :is(.reader,.lab-practice) .viz.paired:is(.nlog,.nightclock) .viz-picture > .stage { min-height:350px; }
-:is(.reader,.lab-practice) .viz.paired.costshare .viz-picture > .stage { min-height:315px; }
 @media (max-width:380px) {
   .viz.p3cap .stage .corner.tr { max-width:calc(100% - 130px); }
 }
@@ -3726,3 +3725,29 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
  .solo-paper div span {display:block; font-size:9pt; color:#444;}
  .solo-paper div p {white-space:pre-wrap; min-height:24pt;}
 }
+
+/* Show the planned flight and the recent logbook entries as distinct choices. */
+.viz.wx-view:is(.currency,.costshare) .ctrl > .chips:not([hidden]) {
+  display:grid;
+  width:100%;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:5px;
+}
+.viz.wx-view.currency .ctrl > .chips:nth-child(2):not([hidden]) { grid-template-columns:1fr 1fr; }
+.viz.wx-view.currency .ctrl > .chips:not(:first-child)::before {
+  content:attr(aria-label);
+  grid-column:1/-1;
+  font:500 12px/1.35 var(--mono);
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  color:var(--ink2);
+}
+.viz.wx-view:is(.currency,.costshare) .ctrl > .chips .chip {
+  min-width:0;
+  white-space:pre-line;
+  text-align:center;
+  line-height:1.22;
+  padding-inline:3px;
+  font-size:clamp(13px,4cqi,15px);
+}
+.viz.wx-view.currency .ctrl > .chips:first-child:not([hidden]) { grid-template-columns:.82fr 1.19fr 1fr; }

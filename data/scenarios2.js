@@ -194,31 +194,31 @@ export const SCEN2 = {
   ],
   gl11: [
     { id: "cur", t: "Taking a friend up", reading: "gl11/current", acs: ["PA.I.A.R1"], src: "14 CFR 61.57",
-      set: "You’re a private pilot with a current flight review. You haven’t flown in four months. A friend wants a daytime ride in a single-engine, tricycle-gear landplane that needs no type rating.",
+      set: "You’re a private pilot with a current flight review. You haven’t flown in four months. A friend asks for a day flight in a 172 landplane. You schedule some practice with your instructor.",
       steps: [
-        { q: "Which experience must you regain in the preceding 90 days to take your friend?", o: [
-          ["Three takeoffs and landings in that category and class.", "best", "Within the previous 90 days you need at least three takeoffs and three landings as sole manipulator in the same category and class. Use an instructor if rusty."],
-          ["Three landings in any airplane in the past 90 days.", "poor", "The takeoffs count too, and a multiengine airplane wouldn’t match the class here."],
-          ["Three circuits with the friend observing quietly.", "poor", "Your friend would already be aboard before you met the passenger requirement."]] },
-        { q: "The proposed ride moves to two hours after sunset, well before dawn. Which set also meets the night passenger requirement in that airplane?", o: [
-          ["Three takeoffs and full stops in that time window.", "best", "Make all three takeoffs and full-stop landings in the qualifying window, from one hour after sunset to one hour before sunrise, within the preceding 90 days."],
-          ["Three takeoffs with touch-and-go landings then.", "poor", "For this night passenger rule the landings must be to a full stop."],
-          ["Three takeoffs and full stops just after sunset.", "poor", "The passenger-currency window starts one hour after sunset. Civil twilight and lighting times answer other questions."]] }],
+        { q: "Which practice in the 172 would meet the daytime passenger requirement if you fly it this week?", o: [
+          ["I fly three takeoffs and touch-and-goes.", "best", "Within the previous 90 days you need at least three takeoffs and three landings as sole manipulator in the same category and class. Use an instructor if rusty."],
+          ["I land three times. My instructor flies the takeoffs.", "poor", "You must fly the takeoffs as well as the landings. Watching the other pilot doesn’t count."],
+          ["My friend rides along for my three practice circuits.", "poor", "Your friend would already be aboard before you met the passenger requirement."]] },
+        { q: "Your friend asks for 21:30 instead. Sunset is 19:30 and sunrise is 06:00. Which three sets today would cover that trip if you fly all the takeoffs and landings?", o: [
+          ["Takeoffs and full stops from 20:45 to 21:15.", "best", "Make all three takeoffs and full-stop landings in the qualifying window, from one hour after sunset to one hour before sunrise, within the preceding 90 days."],
+          ["Touch-and-goes from 20:45 to 21:15.", "poor", "For this night passenger rule the landings must be to a full stop."],
+          ["Takeoffs and full stops from 19:35 to 20:15.", "poor", "The passenger window begins at 20:30 here, one hour after sunset. Civil twilight and lighting times answer other questions."]] }],
       deb: "The review and passenger recency rules answer different questions. Regaining currency is a good time to check proficiency too." },
     { id: "share", t: "Who pays?", reading: "gl11/priv", acs: ["PA.I.A.K2", "PA.II.A.R4"], src: "14 CFR 61.113(c) · AC 61-142",
-      set: "You’re a private pilot already planning to fly to the coast for a race. A friend going to the same event offers to cover the whole rental. It’s just the two of you.",
+      set: "You’re a private pilot already planning to fly to the coast for a race. A friend going to the same event offers to pay your $300 wet rental and $20 landing fee. It’s just the two of you.",
       steps: [
-        { q: "Assuming a genuine common purpose, what arrangement fits expense sharing?", o: [
-          ["Pay at least half the eligible expenses.", "best", "With two aboard, pay at least your half of eligible expenses. The list covers fuel, oil, airport expenditures and aircraft rental fees."],
-          ["Have the friend pay for all the flying.", "poor", "A common destination doesn’t let the passenger pay your share."],
-          ["Split rental, insurance and your training.", "poor", "The exception is limited. Separately billed insurance and training aren’t on the eligible list."]] },
+        { q: "Assuming a genuine shared purpose, what’s the most you can accept from your friend?", o: [
+          ["$160, half the eligible expenses.", "best", "The wet rental already includes fuel. Add the airport charge to get $320. Pay at least $160 yourself."],
+          ["$320, because we’re going to the same place.", "poor", "A common destination doesn’t let the passenger pay your share."],
+          ["$180, including $20 toward my insurance.", "poor", "Your separate insurance premium isn’t eligible. Only fuel, oil, airport expenditures and rental fees qualify."]] },
         { q: "Someone suggests posting, “Pick your destination and split my costs,” on a public travel board. What should you do?", o: [
           ["Decline to advertise rides to strangers.", "best", "A public offer can amount to holding out transportation, and letting riders pick the trip undermines a shared purpose. Don’t offer this under ordinary private pilot privileges."],
           ["Post it if each rider pays half.", "poor", "A split bill alone doesn’t cure the public offer or supply a common purpose."],
           ["Offer the trips at cost on weekends.", "poor", "Profit isn’t the only test for compensation. Weekend scheduling changes neither concern."]] }],
       deb: "Ask why you’re making the flight, who’s paying and how they found you. Splitting a bill alone doesn’t resolve compensation rules." },
     { id: "rev", t: "When was your flight review?", reading: "gl11/current", acs: ["PA.I.A.R1"], src: "14 CFR 61.56",
-      set: "You hold a private pilot certificate. The last flight review in your logbook was 25 calendar months ago. You find no other qualifying event or exception.",
+      set: "You hold a private pilot certificate. The last flight review in your logbook was 25 calendar months ago. So far, you find no other qualifying event or exception.",
       steps: [
         { q: "May you act as PIC on a local solo flight this weekend?", o: [
           ["No, arrange a review with an instructor.", "best", "Arrange a flight review and the required endorsement before acting as PIC. Plan explicitly who will act as PIC for the review."],

@@ -369,6 +369,41 @@ function fuelSample(second) {
     text(216,98,second?"Water layer":"First sample",gold,17,"start")+
     text(216,121,second?"At the bottom":"Still to take",ice,15,"start");
 }
+function passengerRide(late){
+  const c=late?ice:gold;
+  return rect(12,10,336,93,late?"#0d1b30":"#193048",line,9)+
+    (late?N(31,i=>dot(23+i*41%294,17+i*23%51,.7,ice))+dot(51,37,15,white)+dot(56,33,15,"#0d1b30"):
+      halo(58,43,52)+dot(58,43,12,pale))+
+    path("M13 73L39 58 57 66 114 47 147 61 201 46 250 67 295 45 347 68V95H13Z",line,.8,"#243950")+
+    path("M13 84L65 69 156 77 204 61 248 77 290 65 347 88V98H13Z",faint,1,"#17283c")+
+    path("M15 94H345",line,1.3)+N(22,i=>halo(23+15*i,94,late?5:2,pale))+
+    plane(179,50,161,-5,true,true)+
+    text(19,129,late?"Sunset 19:30":"4 months off",ice,16,"start")+
+    arrow(158,123,0,45,c)+text(342,129,late?"Flight 21:30":"Day flight",gold,17,"end");
+}
+function rideOffer(publicOffer) {
+  const c=publicOffer?gold:ice;
+  return rect(16,12,328,132,"#142337",line,9)+
+    text(32,38,publicOffer?"PUBLIC POST":"FRIEND’S OFFER",c,15,"start")+
+    path("M28 50H330",line,1.1)+
+    (publicOffer?
+      dot(80,96,34,dark,line)+
+      path("M47 95H113M80 62C57 79 57 113 80 130C103 113 103 79 80 62M53 77Q80 85 107 77M53 114Q80 106 107 114",ice,1.1)+
+      plane(88,88,46,44)+text(135,86,"Pick your route",white,17,"start")+text(135,115,"Split my costs",gold,17,"start"):
+      plane(91,93,117,0,true,true)+path("M159 61V132",line)+
+      text(171,80,"Rental",ice,15,"start")+text(328,80,"$300",white,17,"end")+
+      text(171,105,"Landing",ice,15,"start")+text(328,105,"$20",white,17,"end")+
+      text(171,130,"You pay",ice,15,"start")+text(328,130,"$0",gold,17,"end"));
+}
+function logbookEntry(second){
+  return N(2,j=>group(j?182:14,15,0,
+    rect(0,7,164,123,dark,line,6)+rect(3,0,159,122,"#17283c",line,5)+
+    path("M10 31H153M10 67H153M10 84H153M10 101H153",line,1)+
+    text(81,23,j?"OTHER RECORD":"REVIEW",ice,14)+
+    text(81,56,j?(second?"8 months ago":"None found"):"25 months ago",j?gold:white,16)+
+    (j&&!second?"":j?text(80,98,"?",gold,22):path("M14 97Q46 73 42 93T59 88Q68 96 86 92T137 87M34 109L119 95",ice,1.2))))+
+    N(5,j=>path(`M174 ${35+j*20}q6 -6 13 0`,ice,2));
+}
 function facts(id,second) {
   const a={
     eng: ["POWER LOSS",["HEIGHT AGL","3,000 ft"], ["AIRPORT","15 mi"]],
@@ -376,8 +411,6 @@ function facts(id,second) {
     press: second ? ["PREFLIGHT",["LIGHT","Inop"],["MEL","None"]]:["WEATHER",["NOW","At limits"],["LATER","Worse"]],
     med: ["FITNESS",["MEDICATION",second?"Checked":"Taken"],["SYMPTOMS","Congested"]],
     over:["WEIGHT AND BALANCE",["WEIGHT",second?"In range":"+120 lb"],["CG","Unchecked"]],
-    share:["TRIP COSTS",[second?"ROUTE":"PILOT",second?"On request":"0%"],[second?"OFFER":"PASSENGER",second?"Public":"100%"]],
-    rev:["LOGBOOK",["REVIEW","25 mo ago"],["OTHER",second?"8 mo ago":"None"]],
     static:second?["ALTERNATE STATIC",["SOURCE","Cabin"],["PRESSURE","Lower"]]:["CLIMB",["ALTIMETER","Frozen"],["VSI","Zero"]],
     pax:["STUDENT PILOT",["FLIGHT","Solo"],[second?"ENDORSEMENT":"REQUEST",second?"95 days":"1 guest"]],
     vis:["DAY SOLO",["VISIBILITY",second?"Falling":"4 SM"],["ENDORSEMENT","5 SM"]],
@@ -418,8 +451,9 @@ export function sketch(unit,id,step) {
     case "tired":return strip("FITNESS",["SLEEP","5 hours"],["SHIFT","12 hours"]);
     case "alc":return timeline("10 PM","8 AM","LAST DRINK","FLIGHT");
     case "dive":return strip("POST-DIVE",["SURFACED","8 AM"],["ALTITUDE","6,500 ft"]);
-    case "cur":return next?timeline("SUNSET","+2 HOURS","LOCAL TIME","TAKEOFF"):
-      timeline("LAST FLIGHT","TODAY","4 MONTHS AGO","DAY VFR");
+    case "cur":return passengerRide(next);
+    case "rev":return logbookEntry(next);
+    case "share":return rideOffer(next);
     default:return facts(id,next);
   }
 }

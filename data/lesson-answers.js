@@ -219,7 +219,7 @@ export const ANSWERS = {
   "gl11/system": "Look in Part 61 for pilot certification and currency, and Part 91 for general operating and flight rules. For a specific question, check the applicable section and its exceptions.",
   "gl11/course": "The approved course sets out the training and progress checks you need to complete. The Airman Certification Standards describe the knowledge, risk management and skills the examiner will evaluate.",
   "gl11/presolo": "Your authorized instructor gives the test and reviews every missed answer with you before solo. It covers applicable Part 61 and 91 rules, local airspace and airport procedures, and the airplane’s characteristics and limitations.",
-  "gl11/priv": "Check that you have your own reason to go and a common purpose with the passengers. Only fuel, oil, airport expenses and rental fees count here. For three people sharing $270, your share is at least $90.",
+  "gl11/priv": "Check that you have your own reason to go, share a purpose with the passengers and haven’t offered public transportation. Only fuel, oil, airport expenses and rental fees count here. For three people sharing $270, your share is at least $90.",
   "gl11/current": "For passengers from one hour after sunset to one hour before sunrise, check for three takeoffs and three full-stop landings in that window in the preceding 90 days as sole manipulator, in the same category, class and type if required. Also check your flight review.",
 
   "rg1/elig": "It establishes your student pilot status. For a typical airplane solo you also need photo ID, appropriate medical qualification, the required training and knowledge test, and current instructor endorsements for the flight.",

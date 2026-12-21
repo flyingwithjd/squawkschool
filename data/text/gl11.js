@@ -129,21 +129,33 @@ export default {
       viz: { type: "asrsgate" },
       kdr: { k: "The ASRS program and its penalty waiver.", d: "Distinguish an immediate NTSB duty from a voluntary NASA safety report.", r: "Thinking a report excuses a deliberate violation or replaces an NTSB report." } },
     { id: "priv", label: "Private pilot privileges · 14 CFR 61.113", title: "What your private certificate lets you do",
-      body: `<p>A private pilot may carry passengers, day or night. But you may not act as pilot in command <strong>for [[compensation or hire]]</strong>, or of an aircraft carrying passengers or property for hire. <span class="src">14 CFR 61.113(a)</span></p>
-<p><strong>Sharing costs.</strong> You may not pay less than your <strong>[[pro rata share]]</strong> of a flight's operating expenses, and only <strong>fuel, oil, airport expenditures (landing and tie-down fees) and rental fees</strong> can be shared. Three people on a $270 flight: you pay at least $90. <span class="src">14 CFR 61.113(c)</span> FAA legal interpretations add that you and your passengers must share a common purpose for the trip, and you can't hold out: advertising seats to the public makes it a flight for hire, even when costs are split evenly. <span class="src">FAA legal interpretations</span></p>
-<p><strong>Exceptions.</strong> You may be paid to fly in connection with your business or job if the flight is only incidental to it and carries no passengers or property for hire. The other exceptions are narrow: charitable and community event flights under 91.146, reimbursed search and location flights, aircraft salespeople with at least 200 hours giving demonstration flights, glider towing, and some light-sport production flight tests. <span class="src">14 CFR 61.113(b)–(h)</span></p>
-<p><strong>Considering BasicMed?</strong> First check your medical history, course and exam dates. Then check the airplane and flight limits. A never-issued or most recently denied application cannot be sidestepped by taking an online course. <a href="#/lesson/gl17/med">Check the BasicMed conditions →</a> <span class="src">14 CFR 61.23(c)(3), 61.113(i) · Part 68</span></p>`,
+      body: `<p>You’ve rented an airplane to fly to a race. A friend offers to pay the rental if you take them along. Would that change your privileges?</p>
+<p>A private pilot may generally carry passengers when qualified and current. Flying for [[compensation or hire]], or carrying passengers or property for compensation or hire, requires a specific exception. Even a benefit that just offsets your costs can be compensation. <span class="src">14 CFR 61.113(a) · AC 61-142</span></p>
+<p><strong>Sharing costs.</strong> Before doing the math, ask two questions.</p>
+<ul><li><strong>Why am I going?</strong> For a [[common purpose]], you need a genuine reason of your own to go. Would you make the trip without a rider?</li>
+<li><strong>Who did I offer to fly?</strong> Advertising transportation to the public can be [[holding out]]. An even split won’t fix a public offer to fly anyone who pays. <span class="src">AC 61-142</span></li></ul>`,
       viz: { type: "costshare" },
+      body2: `<h3>Read the bill</h3>
+<p>Only fuel, oil, airport expenditures such as landing fees, and aircraft rental fees count. Leave out your time, insurance and maintenance reserves. A wet rental includes fuel, so don’t count the fuel twice.</p>
+<p>For a qualifying trip you must pay at least your [[pro rata share]]. A $240 rental and a $30 landing fee total $270. With you and two friends aboard, $270 ÷ 3 = <strong>$90 minimum for you</strong>. Only the other $180 can come from your passengers. <span class="src">14 CFR 61.113(c) · AC 61-142</span></p>
+<h3>What if work pays?</h3>
+<p>You fly yourself to a sales meeting. If the flight is merely incidental to your job and you carry no passengers or property for compensation or hire, reimbursement may fit the business exception. Add coworkers your employer pays you to transport and the answer changes. Don’t use that exception to reimburse their carriage. <span class="src">14 CFR 61.113(b) · FAA Mangiamele interpretation</span></p>
+<details class="worked"><summary>Other narrow exceptions</summary>
+<p>Check the conditions in §61.113(d) through (h) before relying on any exception. They cover certain charity or community flights under §91.146, authorized search and location expenses, demonstration flights by aircraft salespeople with at least 200 logged hours, specified towing operations and certain light-sport production flight tests. <span class="src">14 CFR 61.113, 91.146</span></p></details>
+<p><strong>Considering BasicMed?</strong> Check medical history, dates, aircraft and operating limits. Taking a course alone cannot resolve a denied application. <a href="#/lesson/gl17/med">Check BasicMed eligibility</a>. <span class="src">14 CFR 61.23(c)(3), 61.113(i) · Part 68</span></p>`,
       kdr: { k: "Private pilot privileges and limitations.", d: "Split a flight's costs legally.", r: "Accepting payment that turns a flight into one for hire.", codes: ["PA.I.A.K2", "PA.I.A.K5"] } },
     { id: "current", label: "Staying current · 14 CFR 61.56, 61.57, 61.60", title: "Flight review, passengers and your address",
-      first: { more: "Passenger rules, flight review exceptions and address changes", text: `Use two clocks. For an ordinary <strong>flight review</strong>, count 24 calendar months. A satisfactory review on March 10, 2026 covers you through March 31, 2028. To carry passengers in a typical 172, check for three qualifying takeoffs and landings within the <strong>preceding 90 days</strong>.</p><p>From one hour after sunset to one hour before sunrise, those takeoffs and full-stop landings must meet the night rule. Try changing just the date of the flight. Then ask whether your skills are fresh enough for the actual conditions.` },
-      body: `<p><strong>[[Flight review]].</strong> At least 1 hour of ground training and 1 hour of flight training with an authorized instructor, covering the Part 91 rules and the maneuvers the instructor picks. It isn't pass or fail: the instructor endorses your logbook when you've done it satisfactorily. To act as pilot in command, you need one since the beginning of the <strong>24th calendar month</strong> before the month you fly. A review on March 10, 2026 is good through March 31, 2028. Passing a practical test for a new certificate or rating, or a phase of the FAA WINGS program, counts instead. A student pilot with a current solo endorsement doesn't need one. <span class="src">14 CFR 61.56</span></p>
-<h3>Carrying passengers by day or night</h3>
-<p><strong>Passengers by day.</strong> To carry anyone, you need <strong>3 takeoffs and 3 landings within the preceding 90 days</strong>, as sole manipulator of the controls, in the same category and class (and type, if one is required). Touch-and-goes count in a nosewheel airplane; in a tailwheel airplane they must be to a full stop. <span class="src">14 CFR 61.57(a)</span></p>
-<p><strong>Passengers at night.</strong> Between <strong>1 hour after sunset and 1 hour before sunrise</strong>, you need 3 takeoffs and 3 landings <strong>to a full stop</strong> in that same period, within the preceding 90 days. <span class="src">14 CFR 61.57(b)</span> Don't mix it up with the other two nights: night flight time you log runs from the end of evening civil twilight, and position lights go on at sunset. <span class="src">14 CFR 1.1, 91.209</span></p>
+      first: { more: "Which dates and landings count?", text: `Your flight review was last month, but your last three takeoffs and landings were four months ago. Can a friend come along?</p><p><strong>Two different checks.</strong> An ordinary flight review uses 24 calendar months. Passenger experience looks back 90 days. A recent endorsement can cover the first requirement while the second is still missing.` },
+      body: `<p><strong>[[Flight review]].</strong> For a typical private airplane pilot the minimum is one hour of ground training and one hour of flight training with an authorized instructor. Review the current general operating and flight rules in Part 91 and fly the maneuvers the instructor selects. The instructor endorses your logbook after satisfactory completion. More practice may be needed.</p>
+<p>A review on March 10, 2026 covers you through March 31, 2028. Count from the start of the 24th calendar month before the month you act as pilot in command. That check still matters on a solo flight.</p>
+<p>Check for alternatives such as passing a qualifying practical test for a pilot certificate or rating or completing a phase of [[WINGS]] within that window. A student training for a certificate with a current solo endorsement has a specific exception. <span class="src">14 CFR 61.56 · AC 61-91K · AC 61-98E</span></p>
+<h3>Carrying passengers in a 172</h3>
+<p><strong>Passengers by day.</strong> For ordinary [[passenger currency]], find three takeoffs and three landings within the preceding 90 days. You must have been the sole manipulator of the controls. Match category, class and type if a type rating is required. Touch-and-goes count in the 172. To carry passengers in a tailwheel airplane you need full stops in a tailwheel airplane. <span class="src">14 CFR 61.57(a)</span></p>
+<p><strong>Passengers at night.</strong> If any part of the passenger flight falls between one hour after sunset and one hour before sunrise, check for three takeoffs and three <strong>full-stop</strong> landings during that window in the preceding 90 days. The same control and aircraft requirements apply. Qualifying night takeoffs and full stops can also meet the daytime requirement. <span class="src">14 CFR 61.57(b)</span></p>
+<p><strong>Try a delay.</strong> Sunset is 19:30, evening civil twilight ends at 20:00 and you expect to land at 20:15. Now add 20 minutes. The position lights already needed to be on at sunset, and you’ve been logging night since 20:00. The delay takes you past 20:30, into the passenger window. Plan for that before you leave. <span class="src">14 CFR 1.1, 91.209, 61.57</span></p>
+<p>If you’re short on experience, leave the passengers behind and plan a refresher with an instructor. [[Proficiency]] means handling today’s conditions. Three calm landings may leave you unprepared for a gusty night arrival.</p>
 <h3>Keeping your details current</h3>
-<p><strong>Change of address.</strong> If your permanent mailing address changes, you may not use your certificate after <strong>30 days</strong> unless you've told the FAA Airman Certification Branch. The rule says in writing, and the FAA also takes the change online. <span class="src">14 CFR 61.60</span></p>
-<p>Currency is the legal minimum. Proficiency, the skill to fly this flight safely today, can take much more.</p>`,
+<p>If your permanent mailing address changes, <a href="https://www.faa.gov/licenses_certificates/airmen_certification/update_address/index.cfm" target="_blank" rel="noopener">notify the FAA</a> in writing or online. After 30 days without notification you may no longer exercise your certificate privileges. Include your current residential address if you use a post office box. <span class="src">14 CFR 61.60</span></p>`,
       viz: { type: "currency" },
       kdr: { k: "Recent flight experience and the flight review.", d: "Check your logbook before you carry passengers.", r: "Proficiency versus currency.", codes: ["PA.I.A.K1", "PA.I.A.R1"] } },
     { id: "scn", label: "Flight decisions", title: "Can you make this flight?",
@@ -154,6 +166,22 @@ export default {
 };
 
 export const reasoning = {
+  "priv": {
+    question: "Why can two pilots offering the same price per seat face different rules?",
+    why: "A split bill shows who paid. It cannot show why the pilot was going or whether transport was offered to the public. Check the purpose, the offer and the eligible expenses separately.",
+    change: "A friend offers half the rental for a ride to a meeting. You have no reason to go there. Does paying half yourself solve that?",
+    answer: "No. The passenger needs a ride but you lack your own reason to go there. Don’t offer this under the private expense-sharing exception.",
+    find: "cost sharing, holding out, pro rata, compensation, common purpose, reimbursement",
+    source: "14 CFR 61.113(c) · AC 61-142",
+  },
+  "current": {
+    question: "Why could a delay make a passenger flight a problem even after three recent daytime landings?",
+    why: "The one-hour-after-sunset threshold applies while carrying passengers. It can arrive in the middle of a flight. Daytime experience alone won’t meet the separate night rule.",
+    change: "Sunset is 18:10. You logged three takeoffs and full stops at 18:45 yesterday with the same sunset. Can those alone cover a passenger arrival at 19:25 tonight?",
+    answer: "No. Those sets were before 19:10. Check for three qualifying takeoffs and full stops within the night window in the preceding 90 days. Plan around delays before departing.",
+    find: "night passenger currency, logbook, recent flight experience, full stop, flight review",
+    source: "14 CFR 61.56, 61.57",
+  },
   "system": {
     question: "Why read the start of a rule if you already found the paragraph with the numbers?",
     why: "The first lines set the scope. In §91.103, the condition about a trip away from the airport sits in paragraph (a). The runway and performance checks in (b) apply to any flight.",

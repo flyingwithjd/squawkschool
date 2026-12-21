@@ -226,7 +226,7 @@ export const ACTIVITIES = {
   "gl11/course": ["Compare the three questions about Runway 18. Explain each answer before revealing it."],
   "gl11/presolo": ["Try a different airport and then a different trainer. Which parts of your preparation still apply?"],
   "gl11/priv": ["Keep the group the same. Compare a shared trip with advertising the seats, then change the cost."],
-  "gl11/current": ["Change the date in Flight review. Switch to Passengers and compare how the days are counted."],
+  "gl11/current": ["Move Review from 24 to 25 months. In Passengers, keep the same practice and switch to a night trip."],
   // RG1 · Student Pilot Rules
   "rg1/elig": ["Open the four pilot documents. Then try Practice and identify what’s missing."],
   "rg1/solo": ["Compare the model in the endorsement with the airplane on the schedule. Check the date too."],
@@ -505,7 +505,7 @@ export const OPENERS = {
   "gl11/system": "You have a question about a flight. Which part of the rules would you open first?",
   "gl11/course": "What can your instructor ask you to do with a code on your test report?",
   "gl11/presolo": "The training plan changes. Which airport and airplane does the test need to cover?",
-  "gl11/priv": "Three people want to fly with you. How can you share the cost?",
+  "gl11/priv": "Two friends want to come along. How much can they contribute?",
   "gl11/current": "Your flight review and passenger currency run on different clocks.",
   "rg1/elig": "Before your first solo, how will you show that you’re eligible?",
   "rg1/solo": "Check the details of an endorsement against the flight you plan to make.",

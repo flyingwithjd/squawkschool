@@ -1,37 +1,82 @@
-// Cost sharing for a private pilot (14 CFR 61.113(c); FAA legal interpretations on common purpose and holding out):
-// set who's on board and the shareable cost; see the least you may pay. Static scene: redraws on input or resize.
+// The flight has to qualify before the dollar amount means anything.
+// Compute in cents and round the pilot's share upward, even for thirds.
 import { slider, chips } from "./base.js?v=c7741bf882";
-import { pxScene, T, R, C, L, P, ACC, INK, GRAY, DIM, ACCF } from "./kit.js?v=c7741bf882";
-export function mount(host) {
-  let n = 3, cost = 270, why = "trip";
-  const S = pxScene(host, { cls: "costshare", corners: { tl: "Splitting a flight's cost", tr: "14 CFR 61.113(c)" } }, draw);
-  slider(S.F.ctrl, { label: "On board, with you", min: 2, max: 4, step: 1, value: n, fmt: (v) => String(v), oninput: (v) => { n = v; S.redraw(); } });
-  slider(S.F.ctrl, { label: "Shareable cost", min: 100, max: 600, step: 10, value: cost, fmt: (v) => "$" + v, oninput: (v) => { cost = v; S.redraw(); } });
-  chips(S.F.ctrl, [["trip", "Friends, same trip"], ["ad", "Seats advertised online"]], why, (v) => { why = v; S.redraw(); }, { label: "Who's flying with you" });
-  function draw(g, W, H, top) {
-    const ph = W < 520, x0 = 16, x1 = W - 16, hire = why === "ad", share = Math.ceil((cost / n) * 100) / 100, sh = "$" + (share % 1 ? share.toFixed(2) : share);
-    // seats: 2 x 2 cabin from above
-    const cx = W / 2, sy = top + 6, sw = ph ? Math.min(130, (W - 46) / 2) : 120, shh = ph ? 46 : 70, gx = 14;
-    const seats = [[cx - sw - gx / 2, sy], [cx + gx / 2, sy], [cx - sw - gx / 2, sy + shh + 12], [cx + gx / 2, sy + shh + 12]];
-    seats.forEach(([x, y], i) => { const used = i < n, you = i === 0;
-      R(g, x, y, sw, shh, { stroke: !used ? DIM : you && !hire ? ACC : hire ? DIM : INK, sw: 1.5, fill: you && !hire ? ACCF : "#111113", rx: 8, dash: used ? null : "4 4" });
-      if (used) { C(g, x + 18, y + shh / 2 - 4, 7, { stroke: you && !hire ? ACC : hire ? DIM : INK, sw: 1.5 }); P(g, `M${x + 8},${y + shh / 2 + 14} q10,-12 20,0`, { stroke: you && !hire ? ACC : hire ? DIM : INK, w: 1.5 });
-        T(g, x + 34, y + shh / 2 - 6, you ? "YOU" : "PAX " + i, { size: 11, fill: you && !hire ? ACC : GRAY });
-        T(g, x + 34, y + shh / 2 + 12, hire ? "—" : you ? "≥ " + sh : "THE REST", { size: ph ? 12 : 13, fill: hire ? DIM : you ? ACC : INK, weight: 600 }); }
-      else T(g, x + sw / 2, y + shh / 2 + 4, "EMPTY", { size: 11, fill: DIM, anchor: "middle" });
-    });
-    // the bill as a bar split into equal shares
-    const by = sy + 2 * shh + 12 + (ph ? 34 : 40), bw = x1 - x0;
-    T(g, x0, by - 10, hire ? `TOTAL $${cost}` : `TOTAL $${cost} ÷ ${n} PEOPLE`, { size: 11, fill: GRAY });
-    for (let i = 0; i < n; i++) { const x = x0 + (bw / n) * i; R(g, x + 1, by, bw / n - 2, 22, { fill: hire ? "rgba(242,241,236,.05)" : i === 0 ? ACC : "rgba(242,241,236,.12)", stroke: hire ? DIM : "none", rx: 3 });
-      T(g, x + bw / n / 2, by + 15, i === 0 ? "YOU" : "PAX", { size: 11, anchor: "middle", fill: hire ? DIM : i === 0 ? "#111113" : GRAY, weight: 600 }); }
-    let y = by + (ph ? 44 : 50);
-    const msg = hire ? "Public offer of seats for hire"
-      : `Your minimum share is ${sh}`;
-    T(g, W / 2, y, msg, { anchor: "middle", size: 14, fill: INK, mono: false, weight: 600 });
-    if (hire) { R(g, x1 - 128, by - 30, 128, 22, { stroke: INK, sw: 1.5, rx: 3 }); T(g, x1 - 64, by - 15, "NOT ALLOWED", { size: 12, anchor: "middle", fill: INK, weight: 700 }); }
-    S.F.caption(hire ? "Seats advertised" : `${n} on board · $${cost}`, hire ? "Flight for hire: not allowed" : `You pay at least ${sh}`);
-    S.F.explain(`A private pilot may share only fuel, oil, airport expenditures and rental fees, and may not pay less than the pro rata share. FAA legal interpretations add that you and your passengers need a common purpose for the trip, and that holding out to the public turns it into a flight for hire. <span class="src">14 CFR 61.113(c) · FAA legal interpretations</span>`);
+import { weatherWindow } from "./weather-window.js?v=c7741bf882";
+import { path,box,group,dot,grid,label,line,many,dim,ink,gold,blue,red } from "./plot.js?v=c7741bf882";
+import { shadow,edge,metal,steel } from "./drafting.js?v=c7741bf882";
+
+const dollars=cents=>"$"+(cents/100).toFixed(cents%100?2:0);
+const reasons=[
+  ["trip","Our trip","You were already flying to the race. Your friends are going too. You invited them privately."],
+  ["ride","Their trip","Your friends ask for a ride to a meeting. You have no reason of your own to go there."],
+  ["ad","Public ad","You post a price per seat online and offer to fly anyone who replies."]
+];
+
+export function splitTrip(n,rental,kind){
+  const total=rental+30; // Wet rental plus a landing fee. Insurance is separate.
+  const minimum=kind==="trip"?Math.ceil(total*100/n):null;
+  const combined=minimum===null?null:total*100-minimum;
+  const title=kind==="ride"?"No common purpose":kind==="ad"?"You offered transport to the public":
+    "Your share is at least "+dollars(minimum);
+  const explanation=kind==="ride"?"Knowing the passengers and paying an equal share cannot supply a common purpose.":
+    kind==="ad"?"That’s holding out. Even an exact split can’t make that an ordinary private expense-sharing flight.":
+    `Divide $${total} by ${n} people, including you. Your passengers together may contribute up to ${dollars(combined)}. If you also buy insurance separately, leave it out of the split.`;
+  return {minimum,combined,total,title,explanation};
+}
+
+// Overhead cabin cutaway. Empty seats retain their belts but never
+// enter the denominator. The gold headset marks the pilot.
+function seat(x,y,used,pilot){
+  const c=pilot?gold:blue;
+  return group(
+    box(-21,-19,42,43,"#102034",edge,7)+box(-17,-17,34,30,"#1b2b3e",edge,5)+
+    many(4,j=>line(-13,-11+5*j,13,-11+5*j,edge,.7))+
+    box(-21,14,42,10,"#1c3349",steel,5)+box(-11,19,22,6,"#263c51",steel,3)+
+    (!used?path("M-18 11L0 -4 18 12",steel,2)+box(-4,-7,8,6,shadow,steel,1):
+      path("M-19 10Q-21 -7 -11 -7H11Q21 -7 19 10Q0 17 -19 10Z",c,1.25,pilot?"#584127":"#224562")+
+      line(-16,9,8,-5,metal,1.3)+dot(0,-3,10,shadow,c,1.2)+
+      path("M-12 -2C-12 -18 12 -18 12 -2",c,2.2)+
+      box(-14,-5,5,10,c,c,2)+box(9,-5,5,10,c,c,2)+path("M11 -1Q11 -12 4 -12",c,1.1)+dot(3,-12,1.6,c)),x,y);
+}
+function cabin(n){
+  return group(
+    path("M-84 -20H79V36H-84",edge,1,"#102238")+
+    many(3,j=>line(-83,-14+19*j,79,-14+19*j,edge,.7))+
+    path("M-40 111L-56 36V-43Q-56 -80 -30 -102H30Q56 -80 56 -43V36L40 111",steel,1.3,"#17283d")+
+    path("M-36 100L-50 36V-44Q-49 -58 0 -58T50 -44V36L36 100",edge,1,shadow)+
+    path("M-46 -59L-33 -80Q0 -89 33 -80L46 -59Q0 -73 -46 -59Z",blue,1,"#23435e")+
+    line(0,-85,0,-64,metal,2)+
+    many(2,j=>group(line(-22,-50,22,-50,edge)+many(4,m=>dot(-16+11*m,-50,3.2,shadow,steel,.8))+
+      path("M-12 -43V-37L0 -33 12 -37V-43M0 -35V-48",metal,1.5),j?24:-24,0))+
+    many(4,i=>seat(i%2?24:-24,i>1?47:-7,i<n,!i))+
+    many(2,j=>line(j?52:-52,-28,j?52:-52,15,metal,1.2))+
+    line(-34,85,34,85,edge)+line(-22,91,22,91,edge),78,97,0,.9);
+}
+function ticket(n,rental,{total,minimum},why){
+  const color=minimum===null?red:gold;
+  const row=(y,left,right,c=ink)=>label(168,y,left,dim,"start",14.5)+label(342,y,right,c,"end",15);
+  return grid(0,0,360,230,12,8)+cabin(n)+
+    label(78,215,n+" aboard",gold,"middle",16)+
+    box(156,12,196,208,shadow,edge,9)+label(168,36,"FLIGHT COSTS",blue,"start",14)+
+    row(63,"Wet rental","$"+rental)+row(85,"Landing fee","$30")+
+    line(168,98,341,98,edge,1.3)+row(118,"Total","$"+total)+
+    line(168,131,341,131,steel,1,"3 4")+
+    label(168,153,minimum===null?"Split unavailable":"Pilot minimum",color,"start",14.5)+
+    label(168,179,minimum!==null?dollars(minimum):why==="ad"?"Public offer":"Ride only",color,"start",minimum===null?17.5:21)+
+    (minimum===null?line(169,201,339,201,edge,1.2,"4 6"):many(n,i=>box(168+i*174/n,194,174/n-4,13,i===0?gold:steel,"none",2)));
+}
+export function mount(host){
+  const {F,draw}=weatherWindow(host,"costshare","Who pays what?",230,"§61.113(c)");
+  let n=3,rental=240,why="trip";
+  chips(F.ctrl,reasons.map(([v,t])=>[v,t]),why,v=>{why=v;render();},{label:"How this flight came about"});
+  slider(F.ctrl,{label:"People aboard",min:2,max:4,value:n,oninput:v=>{n=v;render();}});
+  slider(F.ctrl,{label:"Wet rental",min:100,max:600,step:10,value:rental,fmt:v=>"$"+v,oninput:v=>{rental=v;render();}});
+  function render(){
+    const result=splitTrip(n,rental,why);
+    const setup=reasons.find(([key])=>key===why)[2];
+    draw(ticket(n,rental,result,why),`${n} aboard including you. Rental with fuel $${rental}, landing fee $30. Total $${result.total}.`,
+      result.title,setup+" "+result.explanation,(why==="trip"?"Wet rental includes fuel. Round up to the next cent if needed. ":"Keep the costs and change the purpose. ")+"§61.113(c) and AC 61-142.");
   }
-  return { destroy() { S.F.destroy(); } };
+  render();
+  return F;
 }

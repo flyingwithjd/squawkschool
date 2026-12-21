@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl11r-01": [
+    "A friend joins your planned trip. A wet rental with fuel costs $180 and landing fees add $20. You also pay a separate $40 insurance premium. How much can the friend contribute?",
+    "Up to $100", "Up to $120",
+    "Only $200 qualifies here. With two people aboard you cover at least half. Insurance is outside this exception and fuel is already in the rental.", "14 CFR 61.113(c) · AC 61-142"
+  ],
+  "gl11r-05": [
+    "Your only qualifying flight review was February 1, 2026. Does it cover a flight on February 29, 2028?",
+    "Yes, through that date", "No, only through February 1",
+    "A review can cover the entire corresponding calendar month two years later. Leap day is still February. Check recent experience separately if passengers will join you.", "14 CFR 61.56(c)"
+  ],
   "gl11-01": [
     "You found Class C’s legal boundary in Part 71. Where would you look up the operating rule for entering it?",
     "Part 91", "Part 61",
