@@ -67,12 +67,46 @@ const charts = {
     rect(204,15,79,28,bg,5)+label(243,34,i?"Residue":"Clean",pale);
   },
   flow(i) {
-    const rows=["Passenger briefing", "Seats and belts","Doors checked","Loose items"];
-    return rect(21,9,258,128,bg,9,dim)+times(4,n=>{
-      const missing=n===(i?3:1), y=31+n*30;
-      return rect(36,y-12,15,15,navy,3,missing?gold:dim)+(missing?"":line(`M39 ${y-5}l4 4l6-8`,cyan,2))+
-        label(63,y,rows[n],missing?pale:ink,13.4,"start")+(missing?label(251,y,"?",gold,15):"");
-    });
+    // A passenger's lap, then the footwell. The evidence lives in the
+    // hardware, so there is no checklist checkmark to give away the answer.
+    if (!i) {
+      const seat = solid("M29 143L39 19Q40 5 57 5H241Q257 6 259 22L272 143Z","#132538",dim,1.2)
+        +solid("M59 141L64 32Q66 20 86 20H212Q233 20 234 36L242 141","#2b425b",soft)
+        +times(2,j=>at(j?256:45,0,0,1,line("M-3 19V139",dim,1,"3 3")+dot(-3,125,4,bg,soft)));
+      const person=solid("M85 10Q151 3 213 10L224 84L210 115L90 115L76 80Z","#4f7492","#b1d4e7",1.3)
+        +solid("M89 11L92 54L88 66Q112 78 160 74L203 57L200 79L218 86L207 102L110 96L79 78Z","#355775")
+        +line("M147 9L147 73M114 23H131V43L119 49L106 42V23H115M106 28H131",soft,.85)
+        +times(3,k=>dot(151,19+19*k,1.5,soft))
+        +solid("M86 76Q127 86 212 75Q235 91 232 143H155L146 115L139 143H65Q62 98 86 76Z","#203953",soft)
+        +line("M71 121Q90 115 97 91M224 119Q204 105 204 92M142 92L147 113M159 92L158 108L149 112",dim,1.1)
+        +times(2,j=>at(j?229:68,35,j?-8:8,1,solid("M-11 -23Q-22 -21 -20 15L-11 37L15 27L12 -10Q7 -29 -11 -23Z","#517795","#96b9d0")+line("M-13 32L13 21",soft,1)));
+      const web=(d)=>line(d,"#090f18",16)+line(d,"#995b24",13)+line(d,gold,10)+line(d,"#855126",.9,"2 2");
+      return seat+person+web("M214 7L112 96")+web("M39 114Q71 102 107 94")+web("M259 113L192 96")
+        +at(111,94,-8,1,rect(-15,-10,26,21,"#455873",4,ink)+rect(-11,-5,12,11,bg,1,soft)
+          +solid("M8 -7H26L29 -5V5L26 7H8Z",ink,soft)+rect(17,-3,7,6,bg,1))
+        +at(184,96,10,1,rect(-19,-13,36,26,bg,5,soft)+rect(-13,-9,27,18,"#546c85",2,ink)
+          +rect(-9,-5,19,10,"#ba5241",2,risk)+line("M-16 -7V7",ink,2));
+    }
+    const pedal=at(0,0,0,1,
+      solid("M-11 -8L-7 38H8L12 -8Z",dim,soft)+dot(0,36,4,navy,soft)
+      +rect(-31,-30,62,50,bg,7,dim)
+      +solid("M-26 -27H25L31 4Q31 12 25 13H-26Q-32 13 -32 4Z","#2f4963",soft,1.2)
+      +times(7,n=>line(`M${-19+n*6.3} -22v19`,soft,1.4))
+      +line("M-30 2H29M-30 7H29",dim,1.4)
+      +rect(-34,12,68,12,navy,4,ink)+times(10,n=>line(`M${-28+n*6} 14v8`,dim,.85)));
+    const bottle=solid("M-29 -11Q-36 -11 -36 -8V8Q-36 11 -31 11H13Q20 11 25 5H33V-5H25Q21 -11 13 -11Z","#254456",cyan,1.4)
+      +rect(30,-7,10,14,gold,2,pale)+rect(-17,-11,23,22,"#488493",3,cyan)
+      +times(3,n=>line(`M${-31+n*4} -9V9`,"#7bc5da"))
+      +line("M-33 -6H14L23 -2H28",ink,1.2)+line("M-30 7H13",cyan,.9)
+      +solid("M-6 -4Q-13 4 -6 6Q1 4 -6 -4Z",ink);
+    return solid("M15 142L47 29H253L285 142Z",bg,dim)
+      +solid("M45 91H256L280 142H20Z","#1e3047",dim)
+      +times(15,n=>line(`M${53+n*14} 91L${29+n*17.5} 142`,"#30465e",1))
+      +rect(21,4,258,19,navy,5,dim)+rect(44,28,211,7,navy,2,dim)
+      +times(5,n=>dot(47+n*51,13,2,soft))
+      +at(101,57,-3,1,pedal)+at(199,57,3,1,pedal)
+      +at(186,90,16,1,rect(-39,0,82,18,"#070e19",9)+bottle)
+      +line("M21 141L44 58M280 141L256 58",soft,1.2);
   },
   fire(i) {
     const burn=i?75:111;

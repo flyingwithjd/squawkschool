@@ -13,20 +13,20 @@ const AVN = (pn) => (pn === "g" ? ["bus1", "bus2"] : "avn");
 const WHY = {
   thr: "A crack of [[throttle]] gives just enough air to catch and idle low, not race.",
   cut: "[[Idle cutoff]] keeps fuel out of the cylinders until you're ready to prime.",
-  prop: "Look all around, behind the airplane too. Just before you crank, you'll call \"Clear!\" out the window and wait for an answer.",
+  prop: "Look around the propeller and behind the airplane. Call “Clear prop!” before cranking. Pause and look again. Silence alone doesn’t mean it’s clear.",
   mst: "The [[master switch]] powers the electrical system: the [[starter]], fuel pump and lights all need it.",
   bcn: "The [[beacon|Anticollision lights]] warns people nearby that a propeller is about to turn.",
   pon: "The [[auxiliary fuel pump]] pushes fuel to the [[fuel injection]] system for priming.",
-  prime: "Primes the cylinders: rich until fuel flow is steady, about 3 to 5 seconds, then cutoff so it doesn't flood.",
+  prime: "For this cold start, go rich until fuel flow stabilizes (about 3–5 seconds), then return to cutoff to prevent flooding.",
   poff: "Priming is done. Once the engine runs, its own fuel pump takes over.",
   key: "Brakes held, one hand on the throttle. Release to BOTH the moment it fires: the [[starter]] isn't built to run long.",
   rich: "Fuel flows to the cylinders, so the engine keeps running. Set about 1,000 [[RPM]].",
-  oil: "[[Oil pressure]] should rise toward the green within about 30 seconds. If it doesn't, shut down.",
-  nav: "[[Position lights]] are required from sunset to sunrise; many pilots use them by day too.",
+  oil: "Watch for [[oil pressure]] to start rising within 30 seconds in warm weather or about a minute in very cold weather. If it doesn’t, shut down and investigate.",
+  nav: "Use [[position lights]] from sunset to sunrise. Many pilots use them by day too.",
   avn: "Avionics come on only after the start, away from the starter's voltage spikes (POH caution).",
   rad: "Set your frequencies and listen to the [[ATIS]] before you taxi.",
   flp: "In this exercise the walk-around left the flaps down. Retract them before taxi. You’ll set the takeoff position during run-up.",
-  stby: "Proves the [[standby battery]] can run the [[PFD]] if main power fails: TEST for 10 seconds with the lamp on, then ARM.",
+  stby: "On this NAV III revision, hold the [[standby battery]] switch in TEST for 10 seconds. The green lamp must stay lit. Select ARM and verify the [[PFD]] powers up.",
   eis: "Confirms the engine display and the standby battery work before the main battery comes on: no red X's, BUS E at least 24 volts.",
   amps: "The [[alternator]] is now charging: amps positive, and the LOW VOLTS [[annunciator]] gone.",
   // before starting engine
@@ -34,7 +34,7 @@ const WHY = {
   brief: "Seat belts (14 CFR 91.107), doors and exits, and when not to talk: busy moments like takeoff and landing.",
   seat: "A seat that slides back on takeoff pulls you away from the controls. Tug the belt to check the reel locks.",
   brk: "Press both pedals to feel for firm brakes, then set the parking brake so the airplane can't roll at start.",
-  cb: "A popped [[circuit breaker]] points to an electrical fault: don't start until you know why.",
+  cb: "A tripped [[circuit breaker]] may have isolated a fault. Stop and investigate. Don’t push it in just to complete the checklist.",
   elec: "Check the lights and [[pitot heat]] switches are off before engine start.",
   avoff: "POH caution: the avionics stay off during start to prevent possible damage.",
   fsel: "BOTH feeds the engine from both tanks ([[fuel selector]]).",
@@ -50,7 +50,7 @@ const BSTART = {
   g: [["ckl", "pre"], ["ckl", "brief"], ["seat", "seat"], ["brk", "brk"], ["cb", "cb"], [equipmentIds, "elec"], [AVN("g"), "avoff"], ["fsel", "fsel"], ["fsh", "fsh"]],
 };
 const linkIgn = (t) => String(t).replace(/\bIgnition switch\b/g, "[[Ignition switch]]");
-const startSteps = (pn, shift) => START[pn].map(([c, p, w], k) => ({ c, action:w, p: p + shift, w: WHY[w], t: linkIgn((pn === "g" ? DRILLS.start.steps : DRILLS.start.r)[k]), prime: p === 1 }));
+const startSteps = (pn, shift) => START[pn].map(([c, p, w], k) => ({ c, action:w, p: p + shift, w: pn === "g" && w === "oil" ? "On this NAV III, check that [[oil pressure]] rises into the green in 30–60 seconds. Shut down and investigate if it doesn’t." : WHY[w], t: linkIgn((pn === "g" ? DRILLS.start.steps : DRILLS.start.r)[k]), prime: p === 1 }));
 const bstartSteps = (pn) => BSTART[pn].map(([c, w], k) => ({ c, action:w, p: 0, w: WHY[w], t: (pn === "g" ? DRILLS.bstart.steps : DRILLS.bstart.r)[k], n: w === "elec" ? "the lights and pitot heat switches" : null }));
 // Only inspection items have a one-tap alternative to the panel.
 const inspectAction={
@@ -68,7 +68,7 @@ const confirmation={
 };
 const ST = (c, p, t, w, n) => ({ c, p, t, w, n });
 const adjust = (action, ...args) => ({ ...ST(...args), action });
-const START_NOTE = (pn) => (pn === "g" ? "This flow follows the Cessna 172S NAV III (G1000) POH through avionics power-up, then adds the University of Dubuque’s before-taxi flap check." : "Items are from the round-gauge Cessna 172S POH: an ignition switch and one avionics master, no standby battery.") + ` ${esc(DRILLS.start.note)}`;
+const START_NOTE = (pn) => (pn === "g" ? "This flow follows the Cessna 172S NAV III (G1000) POH 172SPHBUS-04 through avionics power-up, then adds the University of Dubuque’s before-taxi flap check." : "Items are from the round-gauge Cessna 172S POH: an ignition switch and one avionics master, no standby battery.") + ` ${esc(DRILLS.start.note)}`;
 
 const TAKEOFF_NOTE = `<b>A short takeoff flow, then the printed checklist.</b> Speeds are from the Cessna 172S POH for study. Rotate, climb and flap speeds on your airplane may differ. `;
 const CLIMB_NOTE = `<b>Enroute climb is a short three-item flow.</b> Speeds and mixture advice are from the Cessna 172S POH for study. `;
@@ -140,8 +140,8 @@ const FLOWS = {
       adjust("idle", "thr", 0, "Throttle: IDLE", "Pulled full out, so the engine is at its slowest before you stop it."),
       adjust("elec", equipmentIds, 0, "Electrical equipment: OFF", "Switch off the lights and [[pitot heat]] to remove those electrical loads.", "the lights and pitot heat switches"),
       adjust("avoff", ["bus1", "bus2"], 0, "AVIONICS (BUS 1 and 2): OFF", "Avionics off before the engine and power go off."),
-      adjust("cut", "mix", 0, "Mixture: IDLE CUTOFF", "Cutting off the fuel stops the engine cleanly, with no fuel left to fire."),
-      adjust("keyOff", "key", 1, "[[Ignition switch]]: OFF", "With the [[magnetos]] off the engine can't fire if the prop is moved. Still treat every prop as live (POH)."),
+      adjust("cut", "mix", 0, "Mixture: IDLE CUTOFF", "Idle cutoff stops the metered fuel flow. Keep everyone clear and wait for the engine and propeller to stop."),
+      adjust("keyOff", "key", 1, "[[Ignition switch]]: OFF", "OFF normally grounds both [[magnetos]]. A broken ground lead can leave one live. Treat the propeller as live even with the key out."),
       adjust("masterOff", MASTER, 1, "MASTER (ALT and BAT): OFF", "The [[master switch]] off saves the main battery."),
       adjust("standbyOff", "stby", 1, "STBY BATT: OFF", "The [[standby battery]] has its own switch. Left on, it drains."),
       ST("yoke", 2, "Control lock: INSTALL", "Locks the [[ailerons|Ailerons]] and [[elevator|Elevator]] so wind can't slam them against their stops ([[control lock]])."),
@@ -150,8 +150,8 @@ const FLOWS = {
       adjust("brk", "brk", 0, "Parking brake: SET", "Holds the airplane while you shut down and get out."),
       adjust("elec", equipmentIds, 0, "Electrical equipment: OFF", "Switch off the lights and [[pitot heat]] to remove those electrical loads.", "the lights and pitot heat switches"),
       adjust("avoff", "avn", 0, "Avionics master: OFF", "Avionics off before the engine and power go off."),
-      adjust("cut", "mix", 0, "Mixture: IDLE CUTOFF", "Cutting off the fuel stops the engine cleanly, with no fuel left to fire."),
-      adjust("keyOff", "key", 1, "[[Ignition switch]]: OFF", "With the [[magnetos]] off the engine can't fire if the prop is moved. Still treat every prop as live (POH)."),
+      adjust("cut", "mix", 0, "Mixture: IDLE CUTOFF", "Idle cutoff stops the metered fuel flow. Keep everyone clear and wait for the engine and propeller to stop."),
+      adjust("keyOff", "key", 1, "[[Ignition switch]]: OFF", "OFF normally grounds both [[magnetos]]. A broken ground lead can leave one live. Treat the propeller as live even with the key out."),
       adjust("masterOff", MASTER, 1, "Master switch: OFF", "The [[master switch]] off saves the battery."),
       ST("yoke", 2, "Control lock: INSTALL", "Locks the [[ailerons|Ailerons]] and [[elevator|Elevator]] so wind can't slam them against their stops ([[control lock]])."),
       adjust("parkTank", "fsel", 2, "Fuel selector: LEFT or RIGHT", "Prevents fuel crossfeeding between the tanks while parked (POH)."),
@@ -159,27 +159,27 @@ const FLOWS = {
     text: (pn) => `Then outside: [[tiedowns|tiedown]] (chains snug but not taut, ropes cinched), pitot cover, cowl plugs and gust locks ([[AFH]] 2). ` + (pn === "g" ? "Items are from the Cessna 172S NAV III (G1000) POH, which adds throttle idle and the standby battery." : "Items are from the round-gauge Cessna 172S POH: an ignition switch and one avionics master, no standby battery."),
     src: (pn) => `C172S POH 4 Securing Airplane${pn === "g" ? " (NAV III)" : ""} · AFH 1, 2 · PHAK 2 · AC 120-71B` },
   takeoff: { cap: "Normal takeoff flow", title: () => "Normal takeoff", ph: ["Set", "Roll", "Climb out"], panels: true,
-    steps: () => [
-      adjust("takeoffFlaps", "flp", 0, "Wing flaps: 0° to 10°", "The 172S prefers 10° for a normal takeoff. Confirm the setting you planned."),
+    steps: (pn) => [
+      adjust("takeoffFlaps", "flp", 0, "Wing flaps: 0° to 10°", pn === "g" ? "This NAV III handbook prefers 10° here. Confirm the setting you planned." : "This round-gauge checklist allows 0° through 10°. Confirm the setting you planned."),
       adjust("full", "thr", 1, "Throttle: FULL OPEN", "Smoothly to the stop. Check that you have full power and the engine instruments are in the green before you commit."),
-      adjust("rich", "mix", 1, "Mixture: RICH (lean above 3,000 ft for max RPM)", "Full rich at most airports. At high elevation, lean just enough to get maximum RPM."),
+      adjust("rich", "mix", 1, "Mixture: RICH (lean above 3,000 ft for max RPM)", "For this example, set up for maximum RPM above 3,000 feet pressure altitude. Brief the mixture setting before the takeoff roll."),
       ST("yoke", 1, "Lift the nose wheel at 55 KIAS", "A smooth rotation at the POH speed. Don't yank it off."),
-      ST("asi", 2, "Climb at 70–80 KIAS", "A little faster than best-rate after liftoff gives you a better view over the nose and cools the engine."),
-      adjust("flp", "flp", 2, "Wing flaps: RETRACT", "Once you're climbing and accelerating, flaps come up. Retract them before you pick up too much speed."),
+      ST("asi", 2, "Climb at 70–80 KIAS", "Set the normal climb speed after liftoff. Aiming toward the faster end of this range can improve cooling and the view ahead."),
+      adjust("flp", "flp", 2, "Wing flaps: RETRACT", "Verify the climb and a safe altitude before retracting takeoff flaps. Anticipate the lift and pitch changes and monitor airspeed."),
     ],
     text: () => TAKEOFF_NOTE,
-    src: () => "C172S POH 4 Normal Takeoff · AFH 5" },
+    src: () => "C172S POH 4 Normal Takeoff · AFH 6" },
   climb: { cap: "Enroute climb flow", title: () => "Enroute climb", ph: ["Speed", "Power"], panels: true,
     steps: () => [
-      ST("asi", 0, "Airspeed: 70–85 KIAS", "A cruise climb, faster than best-rate, improves cooling and forward visibility."),
+      ST("asi", 0, "Airspeed: 70–85 KIAS", "Within this range a faster climb speed can improve cooling and the view over the nose."),
       adjust("full", "thr", 1, "Throttle: FULL OPEN", "Leave it full in the climb unless your POH or CFI says otherwise."),
-      adjust("rich", "mix", 1, "Mixture: RICH (lean above 3,000 ft for max RPM)", "Full rich down low. Above 3,000 feet, lean to maximum RPM so the engine doesn't run too rich."),
+      adjust("rich", "mix", 1, "Mixture: RICH (lean above 3,000 ft for max RPM)", "Full rich down low. Above 3,000 feet pressure altitude, lean to maximum RPM so the engine doesn't run too rich."),
     ],
     text: () => CLIMB_NOTE,
     src: () => "C172S POH 4 Enroute Climb · AFH 3" },
   cruise: { cap: "Cruise flow", title: () => "Cruise", ph: ["Power", "Trim", "Mixture"], panels: true,
     steps: () => [
-      adjust("cruise", "thr", 0, "Power: 2,100–2,700 RPM (no more than 75% recommended)", "Set cruise power from the POH performance table. More than 75% wears the engine and uses more fuel."),
+      adjust("cruise", "thr", 0, "Power: 2,100–2,700 RPM (no more than 75% recommended)", "Set cruise power from the POH performance table. The same RPM can mean different power at a different altitude or temperature."),
       ST("trim", 1, "Elevator trim: ADJUST", "Trim off the pressure so you can fly hands-off and watch outside."),
       adjust("lean", "mix", 2, "Mixture: LEAN", "Lean for the cruise power you set. The POH and your CFI will show you how on your airplane."),
     ],

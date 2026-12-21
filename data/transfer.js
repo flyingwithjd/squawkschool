@@ -63,4 +63,25 @@ export const transfers = {
     "Return to a known point and verify every remaining item", "Resume at the next item you remember saying",
     "A familiar sequence can feel complete even if a step was skipped. Reestablish your place on the written checklist. Restart it if you cannot verify where you left off."
   ],
+  // fw1 · Checklists and Flows
+  "fw1m-01": [
+    "You call out “brakes set” but can’t remember feeling the pedals. What would resolve the doubt?",
+    "Test and set the brakes as directed and verify the result", "Have the passenger confirm they heard you say it",
+    "A callout records words. Checking brake response and verifying the airplane stays put tests the actual condition. Check the remaining items from a known point.", "POH 4 · AFH 2"
+  ],
+  "fw1-01": [
+    "You briefed everyone and checked the seats. A passenger then adjusts theirs. Which check needs to be repeated?",
+    "Seat latch and restraints", "The passenger briefing alone",
+    "The seat moved after you verified it. Check the new position, latch and belts before continuing. A repeated briefing can’t tell you whether the seat latched."
+  ],
+  "fw1-02": [
+    "This NAV III PFD lights up during the standby battery check. Does that prove the avionics switches are on?",
+    "No, check BUS 1 and BUS 2 directly", "Yes, the display confirms both positions",
+    "The display can run on the standby supply. Check the actual switches before cranking to protect the avionics."
+  ],
+  "fw1-14": [
+    "You return to the parked 172S and find the selector on RIGHT. What do you do for the next normal start?",
+    "Verify the fuel and select BOTH as the start checklist directs", "Leave it there because that was the last verified position",
+    "RIGHT isolated the tanks while parked. BOTH makes the two tanks available for the start. One airplane can need different positions in different phases."
+  ],
 };
