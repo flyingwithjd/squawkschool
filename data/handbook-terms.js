@@ -123,6 +123,15 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Traffic pattern altitude|TPA",
+  "ALTS|selected altitude capture",
+  "Flight level|FL",
+  "RWSL|runway status light system|runway status lights",
+  "GAMA|General Aviation Manufacturers Association",
+  "MCP|maximum continuous power",
+  "WPC|Weather Prediction Center",
+  "Supercooled large drops|SLD|supercooled large droplets",
+  "NWS|National Weather Service",
   "Rich of peak|ROP|rich of peak EGT",
   "Lean of peak|LOP|lean of peak EGT",
   "Lean Assist|ΔPEAK|delta peak|G1000 lean assist",
@@ -284,7 +293,6 @@ group("gl13/alt", "PHAK Ch 8", [
   ["Barometric scale|Kollsman window", "Where you read the pressure set on an altimeter. Check the units, as inches of mercury and hectopascals use very different numbers."],
   ["Hg|inHg", "Hg is the chemical symbol for mercury. U.S. altimeter settings commonly use inches of mercury, abbreviated inHg."],
   ["Encoding altimeter", "Also supplies altitude data for surveillance. Pressure altitude reporting uses the standard pressure reference regardless of the local setting selected by the pilot."],
-  ["Flight level|FL", "A pressure surface referenced to 29.92 inHg expressed in hundreds of feet. FL180 is the 18,000-foot standard-pressure surface."],
 ]);
 
 group("gl13/vsi", "PHAK Ch 8", [
@@ -326,7 +334,6 @@ group("gl13/compass", "PHAK Ch 8", [
 ]);
 
 group("gl5/terms", "PHAK Ch 10", [
-  ["GAMA|General Aviation Manufacturers Association", "An industry association. Its handbook format helped standardize the names of weights and equipment lists. Check the definitions for the particular airplane."],
   ["Station|station number", "A location measured from a manufacturer’s datum. If distances increase aft, a location 12 inches forward of datum is station −12."],
   ["Standard empty weight|Standard empty weight (GAMA)", "Standard airframe, engines and equipment with specified operating fluids, full oil and unusable fuel. Add installed optional equipment to obtain basic empty weight under this convention."],
   ["Licensed empty weight", "An older empty-weight convention often including only undrainable oil. Read the specific equipment list before adding oil or you may omit it or count it twice."],
@@ -473,13 +480,31 @@ group("gl7/ts", "PHAK Ch 12, AWH 20, 22", [
   ["Thunderstorm life cycle|stages of a thunderstorm|cumulus stage|mature stage|dissipating stage", "Updrafts build the cell, downdrafts join them as precipitation falls, and sinking air eventually dominates. Even then outflow can cross your runway."],
   ["Embedded thunderstorm|embedded cell", "A thunderstorm hidden by other cloud layers. Visual avoidance may be impossible. Stay well clear of the area."],
   ["Tornado|tornadic circulation", "A violently rotating column of air extending from the base of a convective cloud to the ground. The funnel may be hidden or incomplete."],
-  ["Supercooled large drops|SLD|supercooled large droplets", "Large liquid drops below freezing, as in freezing rain or freezing drizzle. They can strike farther back than the protected part of a wing."],
   ["Convective weather", "Weather driven by vertical air movement, from thermals to thunderstorms. Rapid vertical development can signal strong turbulence, lightning, hail and outflow."],
   ["St. Elmo’s fire|Saint Elmos fire", "A glow from an intense electric field near points such as propeller tips or antennas. It signals an electrically charged environment."],
 ]);
 
-group("gl8/metar", "Aviation Weather Handbook, AIM 7-1", [
+group("gl8/metar", "AWH 24, AIM 7-1", [
+  ["AUTO|automatic report|automated observation", "After the time in a METAR or SPECI, AUTO means a fully automatic observation without human intervention. COR flags a correction."],
+  ["AO1 and AO2|AO1|AO2|precipitation discriminator", "Weather station equipment. AO2 indicates a sensor that distinguishes liquid from frozen precipitation. AO1 indicates a station without it. Look after RMK."],
+  ["CLR|SKC|clear sky|clear below 12000", "In a U.S. automated METAR, CLR indicates no cloud layers detected through 12,000 ft AGL. A manual observer uses SKC for a clear sky."],
+  ["METAR remarks|RMK|RAB35|rain began|rain ended", "After RMK you may find the timing of events. RAB35 means rain began 35 minutes past the hour. RAE45 marks its end at minute 45."],
+  ["Variable wind direction|wind varies|VRB|190V270", "The group 190V270 after a METAR wind gives the range of directions in degrees true. VRB in place of a direction means variable."],
   ["Prevailing visibility", "Greatest distance equaled or exceeded over at least half the horizon, with sectors added together. Visibility toward your particular approach may be lower."],
+]);
+
+group("gl8/taf", "AWH 27, AIM 7-1", [
+  ["TAF amendment|amended forecast|TAF AMD", "AMD identifies an amended forecast. Update the plan from the newer issue and check the period it covers."],
+  ["FM group|TAF from group|FM111500", "A new set of prevailing conditions begins at a specific time in UTC. In FM111500 the day is 11 and the time is 1500Z."],
+  ["TEMPO|temporary fluctuation|temporary conditions", "In an NWS terminal forecast, each episode lasts up to an hour. Together the changes cover less than half the stated period. Check which elements change."],
+  ["PROB30|probability forecast|PROB40", "A 30% chance of the listed event during the forecast window. Other forecast formats and some older figures show PROB40 for 40%. The number describes likelihood."],
+  ["BECMG|becoming group", "Conditions are expected to change during this period. You may see this group in FAA figures or foreign forecasts. U.S. National Weather Service TAFs use FM for prevailing changes."],
+  ["P6SM|visibility greater than 6 miles", "More than six statute miles of prevailing visibility in a U.S. terminal forecast. Read the cloud groups separately for the ceiling."],
+]);
+
+group("gl8/fb", "AWH 27", [
+  ["FB winds|FD winds|winds and temperatures aloft|winds aloft coding", "Use the station row and altitude column for the flight. Read the first two digits as tens of degrees true and the next two as knots. Watch for 9900 and codes starting with 51 through 86."],
+  ["9900|light and variable|light variable winds", "Light and variable in the coded winds aloft product, below 5 kt. A blank is a separate case where the level has no forecast."],
 ]);
 
 group("gl8/charts", "PHAK Ch 13, Aviation Weather Handbook", [
@@ -488,7 +513,6 @@ group("gl8/charts", "PHAK Ch 13, Aviation Weather Handbook", [
 ]);
 
 group("gl8/sources", "FAA Flight Service, NOAA Aviation Weather Center", [
-  ["NWS|National Weather Service", "Within NOAA, the U.S. service that issues forecasts and warnings. Its Aviation Weather Center provides aviation-specific data and products."],
   ["Area forecast|FA", "A broad regional aviation forecast. In the contiguous U.S. the old text FA was retired in 2017. Use current graphical forecasts and advisories for the route, with region-specific products elsewhere."],
   ["DUATS|Direct User Access Terminal System", "A retired U.S. online briefing and filing service. Use current Flight Service and aviation weather resources."],
   ["HIWAS|Hazardous Inflight Weather Advisory Service|Hazardous in-flight weather advisory", "A former continuous hazard broadcast over selected navigation stations in the contiguous U.S. Plan for current Flight Service and other available updates instead."],

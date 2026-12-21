@@ -1,6 +1,14 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "ALTS": { def: "Selected altitude capture on the GFC 700. White means the system is waiting to capture. Green means it’s changing pitch to level off. Check that altitude hold takes over at the intended altitude.", src: "Garmin Cessna Nav III CRG §6", page: "gl2/ap" },
+  "Flight level": { def: "A pressure surface referenced to 29.92 inHg, expressed in hundreds of feet. FL250 is the 25,000 ft standard-pressure surface. Actual height above sea level varies with the atmosphere.", src: "PHAK Ch 8", page: "gl13/alt" },
+  "RWSL": { def: "Runway status lights. Automated red lights warn of unsafe runway entry, crossing or takeoff. Never cross illuminated red lights. If a clearance conflicts, stop and ask ATC. Dark lights alone give no clearance.", src: "AIM 2-1-6", page: "ap5/rwy" },
+  "GAMA": { def: "General Aviation Manufacturers Association. Its handbook format helped standardize terms for weights and equipment lists. Verify each definition for the specific airplane.", src: "PHAK Ch 10", page: "gl5/terms" },
+  "MCP": { def: "Maximum continuous power. The maximum power approved for continuous operation under the stated conditions. Check the aircraft’s operating limits when using a cruise table.", src: "172S POH 5", page: "gl5/cruise" },
+  "WPC": { def: "Weather Prediction Center. The National Weather Service center that analyzes surface pressure and fronts and produces forecast charts. Compare the valid times before tracking a system.", src: "AWH 25", page: "gl7/press" },
+  "Supercooled large drops": { def: "Large liquid drops below freezing, as in freezing rain or freezing drizzle. They can strike farther back than the protected part of a wing.", src: "AWH 20", page: "gl7/ts" },
+  "NWS": { def: "National Weather Service. The U.S. service within NOAA that issues forecasts and warnings. Its Aviation Weather Center provides aviation-specific data and products.", src: "AWH 2", page: "gl8/sources" },
   "Intercooler": { def: "A heat exchanger that cools air after compression before it enters the engine, increasing its density and reducing the risk of detonation.", src: "PHAK Ch 7", page: "gl2/induct" },
   "Rich of peak": { def: "A mixture with more fuel than the peak exhaust gas temperature setting at the same airflow. From peak, adding fuel lowers EGT on the rich side.", src: "C172S POH Sec 4", page: "gl2/mixture" },
   "Lean of peak": { def: "A mixture with less fuel than the peak exhaust gas temperature setting at the same airflow. Approval depends on the engine and airplane. Check the handbook.", src: "C172S POH Sec 4", page: "gl2/mixture" },
@@ -168,11 +176,11 @@ export const GLOSSARY = {
   "Virga": { def: "Streaks of precipitation that vanish before reaching the surface as drops evaporate or ice turns to vapor. Cooling air beneath the cloud can accelerate into a downdraft.", src: "AWH 22, App A" },
   "Front": { def: "A transition between two air masses. Look for a wind shift along with changes in temperature, moisture or pressure trend. A surface chart shows where the boundary meets the ground.", src: "AWH 11" },
   "Squall line": { def: "A narrow band of active thunderstorms, often on or ahead of a cold front. The PHAK calls it the single most intense weather hazard to aircraft.", src: "PHAK Ch 12" },
-  "METAR": { def: "Aviation routine weather report: an observation of current surface weather in a standard code. A SPECI is a special, unscheduled report.", src: "PHAK Ch 13" },
-  "TAF": { def: "Terminal aerodrome forecast: a forecast for the 5 SM radius around an airport, valid 24 or 30 hours.", src: "PHAK Ch 13" },
+  "METAR": { def: "Aviation routine weather report. An airport observation at a specific time. Look for newer special reports, called SPECIs, between routine observations.", src: "AWH 24" },
+  "TAF": { def: "Terminal aerodrome forecast. The routine U.S. forecast normally covers 24 or 30 hours within 5 statute miles of the center of the runway complex. Compare its time groups with your arrival in UTC.", src: "AWH 27" },
   "LLWS": { def: "Low-level wind shear, a rapid change of wind near the ground. A U.S. TAF uses WS for nonconvective shear up to 2,000 ft AGL. Wind at the top of that layer follows the slash.", src: "AWH 27" },
   "PIREP": { def: "Pilot weather report: conditions as they actually exist in the air, such as cloud bases and tops, turbulence, wind shear and icing.", src: "PHAK Ch 13" },
-  "Winds aloft": { def: "The winds and temperatures aloft forecast (FB): wind direction (true), speed (knots) and temperature (°C) at set altitudes over many stations.", src: "PHAK Ch 13" },
+  "Winds aloft": { def: "The FB product forecasts wind from degrees true in knots and temperatures in °C at selected locations and levels. Check the period for use. A blank can mean a level is too close to station elevation.", src: "AWH 27" },
   "AIRMET": { def: "An advisory about weather of particular concern to light aircraft. Look for graphical G-AIRMETs in the contiguous U.S. The older text product there ended in January 2025.", src: "Aviation Weather Center · NWS SCN 24-92" },
   "SIGMET": { def: "An inflight weather advisory for non-convective weather hazardous to all aircraft: severe icing, severe or extreme turbulence, dust or sandstorms, volcanic ash. Convective SIGMETs cover thunderstorms.", src: "PHAK Ch 13" },
   // Training

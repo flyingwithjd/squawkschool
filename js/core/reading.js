@@ -2,6 +2,7 @@
 // "C172S POH Sec 5") to a readable chapter title and an official FAA / eCFR link. Nothing here touches progress (ppg.v1).
 import { STAGES, MODULES } from "../../data/course.js?v=c7741bf882";
 import { LESSONS, QUESTIONS, TOPICS, lessonItems, secKey } from "../../data/catalog.js?v=c7741bf882";
+import { FIGS, figLink } from "../../data/figures.js?v=c7741bf882";
 import { LESSON_INFO, SOURCES } from "../../data/references.js?v=c7741bf882";
 import { blindList } from "./progress.js?v=c7741bf882";
 import { get } from "./srs.js?v=c7741bf882";
@@ -49,7 +50,13 @@ const riskURL = FAA+"/regulationspolicies/handbooksmanuals/risk-management-handb
 // Check these when changing editions. A browser without PDF anchors still
 // receives the entire document and the visible chapter number.
 const ifhStart = {5:96,6:134,7:162,11:326};
-const weatherStart = {3:24,24:285,25:343,26:368,27:402,28:470};
+const weatherStart = [0,16,18,24,61,67,80,87,95,110,116,134,145,154,165,171,190,207,221,233,243,251,256,278,285,343,368,402,470];
+const weatherTitles = ["","Introduction","Aviation Weather Service Program","Overview of Aviation Weather Information",
+  "The Earth’s Atmosphere","Heat and Temperature","Water Vapor","Earth-Atmosphere Heat Imbalances",
+  "Atmospheric Pressure and Altimetry","Global Circulations and Jet Streams","Wind","Air Masses, Fronts, and the Wave Cyclone Model",
+  "Vertical Motion and Clouds","Atmospheric Stability","Precipitation","Weather Radar","Mountain Weather","Tropical Weather",
+  "Weather and Obstructions to Visibility","Turbulence","Icing","Arctic Weather","Thunderstorms","Space Weather",
+  "Observations","Analysis","Advisories","Forecasts","Aviation Weather Tools"];
 const weatherPDF = FAA+"/sites/faa.gov/files/FAA-H-8083-28B.pdf";
 const ecfr = "https://www.ecfr.gov/current/title-";
 
@@ -60,12 +67,13 @@ export function parseSrc(str) {
   const add = (id,book,ord,chapter,title,url,secs) => out.set(id,{id,book,ord,chapter,title,url,secs});
   const s = String(str || "").replace(/^(61|91)\./,"14 CFR $1.").replace(/Aviation Weather Handbook/gi,"AWH").replace(/Risk Management Handbook/gi,"RMH").replace(/Instrument Flying Handbook/gi,"IFH")
     .replace(/\b(PHAK|IFH|AWH|AFH|RMH)\s*\(FAA-H-[^)]+\)/gi,"$1")
+    .replace(/\b172SIMAUS-03\b/g,"POH")
     .replace(/FAA-H-8083-15B\b/gi,"IFH").replace(/FAA-H-8083-28B\b/gi,"AWH");
   const nums = t => (t.match(/\d+/g) || []).map(Number);
   for (const m of s.matchAll(/\b(PHAK|AFH|AWH|IFH|RMH)\s*(?:(?:ch(?:apter)?s?\.?|Fig\.?)\s*)?(\d+(?:\s*(?:,|&|and|–)\s*\d+)*)/gi)) {
     const book = m[1].toUpperCase();
     for (const n of nums(m[2])) {
-      const titles = {PHAK:PHAK_T,AFH:AFH_T,IFH:ifhTitles}[book];
+      const titles = {PHAK:PHAK_T,AFH:AFH_T,IFH:ifhTitles,AWH:weatherTitles}[book];
       if (!n || (Array.isArray(titles) && !titles[n])) continue;
       const url = book==="PHAK" ? `${FAA}/regulationspolicies/handbooksmanuals/aviation/phak/${PHAK_S[n]}` :
         book==="AFH" ? afhUrl(n) : book==="IFH" ? ifhURL+(ifhStart[n] ? "#page="+ifhStart[n] : "") :
@@ -73,6 +81,13 @@ export function parseSrc(str) {
       add(book.toLowerCase()+n,book,n,book+" Ch "+n,titles?.[n] || BOOKS[book],url);
     }
   }
+  if (/\bAWH\s+App(?:endix)?\.?\s+A\b/i.test(s))
+    add("awha","AWH",29,"AWH App A","Cloud types",weatherPDF+"#page=473");
+  for (const m of s.matchAll(/\bFAA(?:-CT-8080-2H)?[ ,]+Fig(?:ure)?\.?\s*(\d+)/gi)) {
+    const n=+m[1],fig=FIGS[n];
+    if(fig)add("supplement-"+n,"FAA",100+n,"FAA Figure "+n,fig.t,figLink(n));
+  }
+  if (/\bNWSI 10-813\b/.test(s))add("nws-taf","Weather",3,"NWSI 10-813","Terminal aerodrome forecasts","https://www.weather.gov/media/directives/010_pdfs/pd01008013curr.pdf"+(/B2\.9\.3\b/.test(s)?"#page=25":""));
   for (const [book,url] of [["IFH",ifhURL],["RMH",riskURL],["AWH",weatherURL],["AFH",FAA+"/regulations_policies/handbooks_manuals/aviation/airplane_handbook"]]) {
     if (new RegExp("\\b"+book+"\\b","i").test(s) && ![...out.values()].some(r=>r.book===book)) add(book.toLowerCase(),book,0,book,BOOKS[book],url);
   }

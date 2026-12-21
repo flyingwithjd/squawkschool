@@ -27,9 +27,22 @@ const { parseSrc, lessonReading } = await load("js/core/reading");
 for (const it of [...Object.values(QUESTIONS),...ORDER.flatMap(key=>(LESSONS[key].refs||[]).map(src=>({src})))]) {
   const refs = parseSrc(it.src);
   assert.ok(refs.length,it.id+" missing source "+it.src);
-  assert.ok(refs.every(r=>r.title && r.chapter && (r.book==="POH" || /^https:\/\/(?:www\.(?:faa|ecfr|fda|cdc|weather)|aviationweather|asrs\.arc\.nasa)\.gov\//.test(r.url))), it.src);
+  for (const r of refs) {
+    assert.ok(r.title && r.chapter, it.src);
+    if (r.book==="POH") continue;
+    if (r.book==="Garmin") {
+      assert.equal(r.id,"garmin-nav-iii");
+      assert.match(r.url,/^https:\/\/static\.garmincdn\.com\/pumac\/G1000%3ACessnaNavIII_CockpitReferenceGuide_.*\.pdf#page=68$/);
+    } else assert.match(r.url,/^https:\/\/(?:www\.(?:faa|ecfr|fda|cdc|weather)|aviationweather|asrs\.arc\.nasa)\.gov\//,it.src);
+  }
   assert.equal(new Set(refs.map(r=>r.id)).size,refs.length);
 }
+assert.deepEqual(parseSrc("C172S 172SIMAUS-03 §4")[0].secs,[4]);
+assert.deepEqual(parseSrc("AWH 10, 19, 22").map(r=>r.url.split("#")[1]),["page=116","page=233","page=256"]);
+assert.equal(parseSrc("AWH 20")[0].title,"Icing");
+assert.ok(parseSrc("FAA-CT-8080-2H Fig 34")[0].url.endsWith("#page="+FIGS[34].p));
+assert.ok(parseSrc("FAA Figure 15 · AWH 27").some(r=>r.url.endsWith("#page=49")));
+assert.ok(parseSrc("NWSI 10-813 B2.9.3")[0].url.endsWith("#page=25"));
 assert.ok(lessonReading("fl11").main.some(row=>row.id==="ifh7"));
 assert.ok(parseSrc("FAA-H-8083-15B ch 7")[0].url.endsWith("#page=162"));
 assert.deepEqual(parseSrc("AWH 24, 27").map(r=>r.url.split("#")[1]),["page=285","page=402"]);

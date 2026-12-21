@@ -12,26 +12,32 @@ export default {
       viz: { type: "worked", opts: { example: "gl8/brief" } },
       kdr: { k: "Standard, abbreviated and outlook briefings and their order.", d: "Choose a briefing and check departure, route, arrival and alternatives.", r: "Skipping a briefing because the sky looks fine.", codes: ["PA.I.C.K1", "PA.I.C.K2"] } },
     { id: "metar", label: "METAR · PHAK 13", title: "Reading a METAR",
-      body: `<p>A [[METAR]] reports observed weather at an airport. A [[SPECI]] is a special observation between routine reports, often after a significant change. Read the groups from left to right for type, station, date and time (UTC), modifier, wind (true, knots), visibility (statute miles), weather, sky (hundreds of feet AGL), temperature/dew point (°C), altimeter and remarks. Tap each group. <span class="src">PHAK 13</span></p>
-<p>Try <strong>Find it</strong> to locate three clues. Then switch reports and compare the lowest cloud layer with the ceiling.</p>`,
+      body: `<p><strong>Right airport, right time?</strong> A [[METAR]] describes an observation at one station. Find the station first. Then split <code>121653Z</code> into the 12th at 1653 [[UTC]]. If a newer [[SPECI]] reports a change, use it. Weather can change again before you get there.</p>
+<p>Read in groups. After the time and any modifier, expect wind from degrees true in knots, visibility in statute miles, any significant weather, cloud cover, temperature and dew point in °C, altimeter setting and remarks. Try <strong>Find it</strong> to locate three clues in each report. <span class="src">AWH 24</span></p>`,
       viz: { type: "metar", opts: { kind: "metar", kinds: ["metar", "metar2"] } },
-      body2: `<p><strong>Read the [[cloud cover]] in <code>FEW008 SCT015 BKN028 OVC060</code>.</strong> Multiply each height by 100. There are a few clouds at 800 ft AGL and scattered clouds at 1,500. The first broken layer gives a <strong>2,800 ft ceiling</strong>. Overcast at 6,000 is higher. Each group describes coverage through that height, so don’t add the fractions.</p>
-<p>What if the report ends the sky groups after <code>SCT015</code>? There’s no reported ceiling. Cloud clearance still matters. In dense fog, <code>VV002</code> means an indefinite ceiling of 200 ft.</p>
-<p><code>SKC</code> indicates a clear sky in a manual observation. In a U.S. automated report, <code>CLR</code> means no clouds detected below 12,000 ft. Look beyond the sensor for clouds higher up or along your route. <span class="src">PHAK 13 · AIM 7-1</span></p>
-<p><strong>Try it aloud.</strong> The report changes from <code>SCT012 BKN040</code> to <code>BKN012 OVC040</code>. The bases stayed put. What changed for you?</p>
-<details class="worked"><summary>Check your reasoning</summary><p>The ceiling dropped from 4,000 to 1,200 ft AGL because the lower layer became broken. The earlier scattered clouds mattered for cloud clearance even before they set a ceiling.</p></details>
-<p><strong>Confirm the station.</strong> Match the four-letter identifier and observation time to the intended field before using its setting. <code>A2987</code> means 29.87 inches of mercury. A green dot on a graphical map can hide scattered clouds low on your path, gusts across the runway or reduced visibility in one direction. <span class="src">AWH · AIM 7-1</span></p>`,
-      kdr: { k: "METAR groups, cloud cover, ceilings and automated-station limits.", d: "Decode a METAR aloud and identify its flight category.", r: "Reading wind as magnetic or heights as MSL.", codes: ["PA.I.C.K2a", "PA.I.C.R2b"] } },
+      body2: `<p><strong>Talk through the first report.</strong> <code>14012G20KT</code> gives wind from 140° true at 12 kt, gusting to 20. <code>3SM -RA BR</code> gives 3 statute miles in light rain and mist. <code>17/16</code> is only a 1 °C spread. Check the next observation for lower cloud or visibility. <code>A2978</code> sets the altimeter to 29.78 inHg.</p>
+<p><strong>Read the [[cloud cover]].</strong> Multiply each base by 100. In <code>FEW008 SCT015 BKN028 OVC060</code> the lowest cloud is 800 ft above the field, but the first broken layer sets a 2,800 ft ceiling. Each layer includes the sky already covered below it. Adding the fractions would double-count that sky.</p>
+<p>If the groups end at <code>SCT015</code>, there’s no reported ceiling. Cloud clearance still matters. If fog hides the sky, <code>VV002</code> gives an indefinite ceiling of 200 ft. <span class="src">AWH 24</span></p>
+<details class="worked"><summary>How much of the sky can an automatic station see?</summary><p><code>CLR</code> means the station detected no layers through 12,000 ft AGL. Clouds can be higher, or nearby but away from the sensor. <code>SKC</code> is a human observer’s clear sky report.</p><p><code>AUTO</code> after the time means the report was fully automatic. <code>COR</code> flags a correction. Look after <code>RMK</code> for <code>AO2</code> if the station can distinguish liquid from frozen precipitation, or <code>AO1</code> if it can’t. A station with that sensor can still have an observer. <span class="src">AWH 24</span></p></details>
+<details class="worked"><summary>Read the smaller groups in FAA Figure 12</summary><p><code>RAB35</code> means rain began at 35 minutes past the hour. <code>RAE45</code> would mean it ended at minute 45. A group like <code>R04/2200FT</code> means 2,200 ft of [[runway visual range|RVR]] on Runway 04. Older examples may omit the final <code>FT</code>.</p><p>Watch placement. A leading <code>M</code> in <code>M02/M05</code> means minus. A leading plus or minus before <code>TSRA</code> tells you how hard it’s raining in a thunderstorm. Keep clear even if the rain is light. <span class="src">AWH 24 · AIM 7-1</span></p></details>`,
+      kdr: { k: "METAR groups, cloud cover, ceilings and automated-station limits.", d: "Choose the latest report and distinguish the cloud base from the ceiling.", r: "Reading wind as magnetic or heights as MSL.", codes: ["PA.I.C.K2a", "PA.I.C.R2b"] } },
     { id: "taf", label: "TAF · PHAK 13", title: "Reading a TAF",
-      body: `<p>Start with the arrival time in UTC. A U.S. [[TAF]] forecasts conditions within 5 statute miles of the airport for 24 or 30 hours. The issue time ends in Z. The two day-and-hour pairs separated by a slash give the valid period.</p>
-<p><strong>Find the prevailing conditions.</strong> A group such as <code>FM111500</code> replaces them starting on the 11th at 1500Z. P6SM means more than six statute miles of visibility. Sky groups show coverage and base height above the airport. CB identifies cumulonimbus.</p>
-<p><strong>Check what could overlap.</strong> In a <code>TEMPO</code> window each fluctuation lasts less than an hour, with less than half the window affected in total. Unchanged elements carry through. <code>PROB30</code> means a 30% chance of the specified conditions. Include these possibilities in your plan.</p><p class="src">AIM 7-1 · Aviation Weather Handbook</p>
-<p><strong>Match the time window.</strong> In a forecast, <code>PROB30 1220/1223 2SM TSRA BKN010CB</code> gives a 30 percent chance of the listed thunderstorm conditions on the 12th from 2000 to 2300 UTC. It does not mean storms last 30 percent of that interval. If arrival overlaps it, have a route and fuel plan outside the threat. <span class="src">AWH · AIM 7-1</span></p>`,
+      body: `<p><strong>Start with your arrival time in UTC.</strong> A routine U.S. [[TAF]] forecasts conditions within 5 statute miles of the center of an airport’s runway complex, usually for 24 or 30 hours. Check for amendments (<code>AMD</code>) and use other products along the route.</p>
+<p>The issue time ends in Z. Read the day-hour pairs in <code>1112/1212</code> as 12Z on day 11 through 12Z on day 12. An ending hour of 24 means midnight at the <em>end</em> of that day.</p>
+<p><strong>Find the prevailing conditions.</strong> Start with the first wind group. Each <code>FM</code> replaces the prevailing forecast at a particular minute. <code>FM111500</code> starts at 1500Z on the 11th. <code>P6SM</code> means visibility over 6 statute miles. Read the same cloud heights as a METAR. <code>CB</code> marks cumulonimbus. <span class="src">AWH 27</span></p>
+<p><strong>Check what could overlap.</strong> In a National Weather Service (NWS) forecast, <code>TEMPO</code> warns of short changes, each up to one hour, together covering less than half the window. The omitted elements still follow the prevailing forecast. A short change can cover your entire approach.</p>
+<p><code>PROB30 1202/1205 3SM TSRA BKN030CB</code> means a 30% chance of the listed thunderstorm conditions from 02Z to 05Z on day 12. It gives no duration. Plan a way to stay clear, with enough fuel to use it. <span class="src">AWH 27 · AIM 7-1</span></p>
+<details class="worked"><summary>Why does FAA Figure 15 also show <code>PROB40</code> and <code>BECMG</code>?</summary><p>That figure includes older example groups. Read <code>PROB40</code> as a 40% chance, and <code>BECMG</code> as a change during the stated period. The NWS uses <code>PROB30</code> for probability and excludes <code>BECMG</code>. You may encounter the other groups in international or military forecasts. <span class="src">AIM 7-1 · AWH 27</span></p></details>`,
       viz: [{ type: "metar", opts: { kind: "taf", kinds: ["taf"] } }, { type: "experiment", opts: { id: "timing" } }],
       kdr: { k: "TAF valid periods, change groups and limits.", d: "Find the block that covers your arrival time.", r: "Ignoring a TEMPO or PROB30 thunderstorm that overlaps your ETA.", codes: ["PA.I.C.K2c"] } },
     { id: "fb", label: "Winds aloft · PHAK 13", title: "Winds aloft forecast",
-      body: `<p>Read a [[winds aloft]] group from left to right. In <code>2321-04</code>, 23 means wind <strong>from 230° true</strong>, 21 means 21 kt and −04 means −4 °C. Select a forecast group and follow the arrow. <span class="src">AWH 27</span></p>
-<h3>Light wind, fast wind and missing numbers</h3><ul><li>Read <code>9900</code> as light and variable before applying the high-speed rule.</li><li>For a coded wind of 100 kt or more, subtract 50 from the first pair and add 100 to the speed. A decoded 199 kt can mean 199 kt or more. Above 24,000 ft, temperatures are negative and the sign is omitted.</li><li>The forecast omits winds for levels within 1,500 ft of the station elevation and temperatures within 2,500 ft. The 3,000 ft group has no temperature.</li></ul><span class="src">AWH 27</span><p>The station groups and the last two coding examples are separate samples.</p>`,
+      body: `<p><strong>Match the forecast to your flight.</strong> In a [[winds aloft]] table, check the time marked <code>VALID</code> and the <code>FOR USE</code> interval. Find the station row and follow it to the flight altitude. Blank slots matter. Skipping one can give you the wind thousands of feet too high.</p>
+<p>Read <code>2321-04</code> in pairs. From <strong>230° true</strong> at 21 kt, temperature −4 °C. On a course of 230° true the wind is directly against you. On the return it’s behind you. Use the same north reference for both wind and course. <span class="src">AWH 27</span></p>
+<h3>Light wind, fast wind and missing numbers</h3>
+<ul><li>Read <code>9900</code> as light and variable, under 5 kt. Check for this code before the high-speed rule.</li>
+<li>If the first pair is 51–86, subtract 50 and add 100 to the wind speed. <code>731960</code> gives 230° at 119 kt and −60 °C. Above 24,000 ft the minus sign is understood. A decoded 199 kt can mean 199 kt or more.</li>
+<li>Wind is omitted within 1,500 ft of station elevation. Temperature is omitted within 2,500 ft and throughout the 3,000 ft column. At Amarillo the 6,000 ft level is roughly 2,400 ft above the station. You get the wind alone.</li></ul>
+<p>These are separate samples from FAA Figure 17 and the Aviation Weather Handbook. The table uses feet for the low levels. The 39,000 ft column represents flight level 390. <span class="src">PHAK 13 · AWH 27</span></p>`,
       viz: { type: "metar", opts: { kind: "fb", kinds: ["fb"] } },
       kdr: { k: "FB coding and its exceptions.", d: "Choose a cruise altitude with the best wind.", r: "Mixing true wind from the FB with magnetic headings without correcting.", codes: ["PA.I.C.K2e"] } },
     { id: "adv", label: "Inflight advisories · PHAK 13; AWH 26", title: "Will the hazard reach your route?",
@@ -56,4 +62,39 @@ export default {
       viz: { type: "scenario", opts: { set: "gl8" } },
       kdr: { k: "Weather decisions: forecasts below your minimums, thunderstorms and fog.", d: "Make and revise a go/no-go or continue/divert decision.", r: "Continued VFR into IMC and old datalink weather.", codes: ["PA.I.C.R1", "PA.VI.C.R3"] } },
   ],
+};
+
+export const reasoning = {
+  "metar": {
+    question: "A new report keeps the cloud bases at 1,200 and 4,000 ft. How could your ceiling drop by 2,800 ft?",
+    why: "The lower layer went from scattered to broken. At first only the 4,000 ft layer covered enough sky to count. Once the lower one covered at least five eighths, it set the ceiling. Read both the letters and the number.",
+    change: "The lower layer breaks up to SCT012, the upper one stays BKN040 and visibility falls to 2 SM. Has the whole picture improved?",
+    answer: "The ceiling improved to 4,000 ft, but the visibility is now poor. Cloud clearance still matters at 1,200 ft. Recheck the complete observation and your plan before relying on one improvement.",
+    find: "how to read a METAR, cloud cover, scattered versus broken, low ceiling, visibility limits, wind varies, altimeter, negative temperatures",
+    source: "AWH 24",
+  },
+  "taf": {
+    question: "The TAF gives good visibility at 13Z. Why make another plan for that same time?",
+    why: "There can be two forecasts to account for at one instant. The prevailing line gives the baseline. A temporary group can put mist or an unexpectedly low ceiling over the airport just when you need it.",
+    change: "Your time changes to 1430Z on day 11. Which wind, visibility and clouds apply now?",
+    answer: "The 12–14Z temporary window has ended. The first wind still applies until 15Z, so use 100° true at 6 kt, over 6 SM and scattered clouds at 2,000 ft. Check observations and updates too.",
+    find: "TAF issue time vs valid time, TAF PROB30, change groups, FM time, forecast at arrival, temporary window",
+    source: "AWH 27",
+  },
+  "taf/2": {
+    question: "A temporary change mentions rain and cloud but leaves out wind. Which wind applies?",
+    why: "TEMPO lists only the elements expected to change. Start with the latest prevailing forecast for the arrival time, then apply the temporary changes on top. A new FM group replaces the prevailing conditions.",
+    change: "In the day 18 example, your arrival moves from 1745Z to 1815Z. Do you still carry the earlier wind forward?",
+    answer: "The new group starts at 1800Z. Use 270° at 10 kt with visibility over 6 SM and scattered clouds at 4,000 ft. The timed change is a forecast, so confirm it with observations.",
+    find: "forecast timing, crossing FM boundary, TAF changes, TEMPO omitted wind",
+    source: "AWH 27",
+  },
+  "fb": {
+    question: "A forecast of 21 kt makes your trip longer in one direction and shorter coming back. Will the minutes cancel?",
+    why: "No. The slower leg lasts longer, so you spend more time fighting the wind. At 110 kt true airspeed a direct 21 kt wind gives 89 kt out and 131 kt back.",
+    change: "Each leg is 90 NM. Ignoring climb and descent, is that faster or slower than 180 NM in calm air?",
+    answer: "Slower. Allow about 61 minutes out plus 41 back, roughly 102 minutes. In calm air 180 NM at 110 kt takes about 98 minutes. Recalculate the fuel for both legs.",
+    find: "FB winds aloft, winds and temperatures aloft, headwind versus tailwind, 9900, wind forecast, groundspeed time",
+    source: "AWH 27 · PHAK 16",
+  },
 };

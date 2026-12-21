@@ -48,11 +48,14 @@ for (const [w, hh] of [[1440, 900], [744, 1133], [390, 844]]) {
   await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} });
   const errs = []; pg.on("pageerror", (e) => errs.push(e.message)); pg.on("console", (m) => (m.type() === "error" || /glossary missing/.test(m.text())) && errs.push(m.text()));
   for (const [title, need] of Object.entries(NEED)) {
-  // each GL1 page has its own route since the Nov 2026 reorder
-  await pg.goto(BASE + "#/lesson/gl1/" + (title === "Airworthiness, records and certificates" ? "papers" : "walk")); await pg.waitForSelector("h2"); await pg.waitForTimeout(900);
-  const sec = pg.locator("h2", { hasText: title }).locator("xpath=ancestor::*[.//p][1]");
-  ok(await sec.count(), `${w}: ${title} section not found`);
-  await sec.locator(".lesson-depth > summary, .lesson-key > summary").evaluateAll(nodes => nodes.forEach(n => { if (!n.parentNode.open) n.click(); }));
+  const page = title === "Airworthiness, records and certificates" ? "papers" : "walk";
+  await pg.goto(BASE + "#/lesson/gl1/" + page);
+  // After the lesson redesign the closest ancestor with a paragraph is
+  // the introduction. The reading and self-check are its siblings.
+  const sec = pg.locator(".lesson-body .sec").filter({has:pg.locator("h2",{hasText:title})});
+  await sec.locator(".study-reading .gl").first().waitFor({state:"attached"});
+  await pg.evaluate(()=>document.fonts.ready);
+  await sec.locator("details").evaluateAll(nodes=>nodes.forEach(n=>{n.open=true}));
   const terms = await sec.evaluate((s) => [...s.querySelectorAll(".gl")].map((x) => x.dataset.term));
   for (const t of need) ok(terms.includes(t), `${w} ${title}: '${t}' is not tappable (have ${terms.join(", ")})`);
   ok(!(await sec.evaluate((s) => s.querySelector("h1 .gl, h2 .gl, h3 .gl, .src .gl, .label .gl"))), `${w}: a term was wrapped inside a heading/source/label`);

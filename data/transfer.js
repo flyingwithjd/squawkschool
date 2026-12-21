@@ -2,6 +2,36 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl8-05": [
+    "At 0010Z on day 17 your latest reports show 162353Z and a SPECI at 170004Z. Which observation is fresher?",
+    "The SPECI, six minutes old", "The routine report, because 2353 is the larger number",
+    "Count across midnight. The routine report is 17 minutes old. The special observation came afterward and may reflect a significant change.", "AWH 24"
+  ],
+  "fg12-1": [
+    "A METAR shows 27012G20KT. A pilot writes “20 kt increase over 12.” What would you enter for the size of the increase?",
+    "8 kt", "20 kt",
+    "G20 gives the gust peak. Subtract 12 from 20 for the increase. Use the full peak when assessing the strongest wind component.", "AWH 24"
+  ],
+  "gl8-14": [
+    "Your destination TAF looks good. Could a valley 15 SM short of the field still be closed by cloud?",
+    "Yes. Check route forecasts and observations there", "No. A TAF covers the entire arrival path",
+    "The main terminal forecast applies within 5 statute miles of the center of the runway complex. Terrain and weather in the valley can differ considerably.", "AWH 27"
+  ],
+  "fg15-2": [
+    "The prevailing TAF wind is 20008KT. A TEMPO group lists 2SM RA BKN010. What wind applies during that change?",
+    "Continue to use 20008KT", "Assume calm during the rain",
+    "A temporary group changes only the elements it lists. Allow for reduced visibility and the ceiling while keeping the prevailing wind.", "AWH 27"
+  ],
+  "fg17-1": [
+    "Your true course is now 050°. The wind forecast is still 2321-04. At 110 kt true airspeed, what groundspeed would you plan in level flight?",
+    "131 kt", "89 kt",
+    "A 230° wind blows toward 050°. This time it is directly behind the airplane. Add the full 21 kt to true airspeed.", "AWH 27 · PHAK 16"
+  ],
+  "gl8-16": [
+    "A TAF includes FM091845 32012KT P6SM SCT025. You plan to arrive at 1835Z on day 9. Is that your prevailing group yet?",
+    "No. Check the preceding group and allow for change", "Yes. The new group applies for the full 18Z hour",
+    "FM specifies the minute. The forecast change comes ten minutes after your ETA, close enough to matter if you’re delayed or the weather shifts early.", "AWH 27"
+  ],
   "gl7-28": [
     "A cell’s updraft has weakened. A curtain of rain sinks and spreads cool air along the ground. Where could it still disrupt a landing?",
     "At a runway beyond the rain as the gust front arrives", "Only beneath the part of the cloud still producing rain",

@@ -338,6 +338,10 @@ button.rd-tile,button.rd-seg{cursor:pointer}
 .mt-prompt.finding{flex-direction:column;align-items:flex-start;border-left:2px solid var(--acc);padding-left:13px}
 .mt-prompt.finding p{font-size:clamp(17px,1.75vw,21px);font-weight:600;text-wrap:pretty}
 .mt-line{display:flex;flex-wrap:wrap;gap:6px}
+.mt-line[data-kind=fb]{display:grid;grid-template-columns:1fr 1fr 1.25fr;align-items:center}
+.mt-line[data-kind=fb]::before,.mt-line[data-kind=fb]::after{grid-row:1;text-align:center;color:var(--ink2);font:500 12px/1.3 var(--mono);text-transform:uppercase}
+.mt-line[data-kind=fb]::before{grid-column:2;content:"Level · ft"}
+.mt-line[data-kind=fb]::after{grid-column:3;content:"Forecast"}
 .mt-tok{font:500 15px/1.28 var(--mono);color:var(--ink);background:transparent;border:1px solid var(--line2);border-radius:7px;padding:8px 8px;min-height:44px;min-width:44px;max-width:100%;cursor:pointer;transition:border-color .18s,color .18s}
 .mt-tok.seen{color:var(--ink2)}
 .mt-tok.on{color:var(--acc);border-color:var(--acc);background:rgba(255,174,67,.09);box-shadow:inset 0 0 0 1px var(--acc)}

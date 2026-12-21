@@ -220,15 +220,22 @@ function taf(t,day,from,low,mark) {
   const fm=`FM${digits(day)}${digits(from)}00 27010KT P6SM SCT040`;
   const temp=`TEMPO ${digits(day)}${digits(from-2)}/${digits(day)}${digits(from)} 2SM RA BKN${code(low)}`;
   const forecast=["24008KT P6SM BKN035",temp,fm];
-  const idx=t<start+60?0:t<change?1:2;
-  return {art:label(12,20,`TAF   •   DAY ${day}`,dim,"start")+label(347,20,`ETA ${utc(t)}`,gold,"end")+
-    forecast.map((row,i)=>box(10,30+i*31,340,26,mark&&i===idx?"#32291b":"#101c2b",mark&&i===idx?gold:edge,4)+
-      label(22,48+i*31,row,mark&&i===idx?gold:ink,"start",14)).join("")+
-    many(6,i=>line(x(start+i*60),136,x(start+i*60),175,edge,1)+
+  // During TEMPO, elements that are not replaced (wind in this sample)
+  // still come from the underlying prevailing group.
+  const colors=[blue,gold,green];
+  const on=i=>mark&&[t<change,t>=start+60&&t<change,t>=change][i];
+  const bar=(i,a,b,y)=>box(x(a),y,x(b)-x(a),11,colors[i]+(on(i)?"6e":"25"),colors[i],1.5);
+  return {art:label(12,18,`TAF   ·   DAY ${day}`,dim,"start")+label(347,18,`ETA ${utc(t)}`,gold,"end")+
+    forecast.map((row,i)=>{
+      const y=27+i*29;
+      return box(10,y,340,24,on(i)?colors[i]+"19":"#101c2b",on(i)?colors[i]:edge,4)+
+        line(17,y+5,17,y+19,colors[i],on(i)?4:2)+label(26,y+17,row,on(i)?colors[i]:ink,"start",14);
+    }).join("")+
+    many(6,i=>line(x(start+i*60),129,x(start+i*60),174,edge,1)+
       label(x(start+i*60),193,digits(from-3+i),dim))+
-    box(20,150,192,11,"#2c4561",steel,1)+box(212,150,128,11,"#325147",green,1)+
-    box(84,134,128,11,"#473825",gold,1)+line(x(t),130,x(t),169,gold,2.1)+
-    path(`M${x(t)-5} 169l5 6 5 -6Z`,gold,1,gold),
+    bar(0,start,change,151)+bar(2,change,start+300,151)+bar(1,start+60,change,134)+
+    group(line(0,6,0,44,shadow,4)+line(0,5,0,44,ink,1.8)+path("M-5 44l5 6 5 -6Z",shadow,1,ink)+
+      aircraft(0,0,36),x(t),122),
     desc:`Day ${day}, arrival ${utc(t)}. Excerpt. ${forecast.join(". ")}.`};
 }
 export const timing = {
@@ -237,18 +244,24 @@ export const timing = {
   scene({t}) {
     return {...taf(t,18,18,800,true),
       title:t<960?"Before the temporary window":t<1080?"Temporary deterioration possible":"A new prevailing forecast",
-      why:t<960?"3,500 ft broken is the prevailing forecast. A delay could move the flight into the amber window.":
-        t<1080?"From 16Z until 18Z, allow for temporary rain, 2 SM visibility and an 800 ft ceiling. A temporary event need not last the whole window.":
-        "Starting at 18Z the FM group replaces the prevailing conditions. Scattered at 4,000 ft gives no reported ceiling in that group. Check observations before arrival."};
+      why:t<960?"Expect a 3,500 ft ceiling. Slide the arrival to 16Z to see how even a short delay near that boundary changes the plan.":
+        t<1080?"The blue group still gives the wind, 240° at 8 kt. From 16Z until 18Z, allow for spells of rain, 2 SM visibility and an 800 ft ceiling. Move to 18Z to check the next change.":
+        "At 18Z the green group takes over. Expect wind from 270° at 10 kt and scattered clouds at 4,000 ft. No ceiling is forecast in that group. Check actual conditions before arrival."};
   },
   check(n) {
-    const from=14+n%6, day=10+n%17, low=600+n%4*100, t=from*60+[-135,-30,30][n%3];
+    const from=14+Math.floor(n/3)%6, day=10+n%17, low=600+n%4*100;
+    const t=from*60+[-135,-30,30,-120,0,-175,-5,-150,45,-125,15,-90][n%12];
+    const idx=t<from*60-120?0:t<from*60?1:2;
     const {art,desc}=taf(t,day,from,low,false);
-    const opts=[["BKN035 with no temporary group then","That only applies before the temporary window in this excerpt."],
-      [`Allow for 2 SM and BKN${code(low)}`,"Check both ends of the temporary window."],
-      ["Use the new FM group with SCT040","The new group applies from its stated time."]];
-    return trial(art,desc,"Which part applies at your ETA? Consider the lower conditions if a temporary group overlaps.",opts[n%3][0],
-      `Day ${day} has temporary changes from ${from-2}Z until ${from}Z. The new prevailing conditions start at ${from}Z. Recheck the forecast if arrival shifts.`,...opts.filter((_,i)=>i!==n%3));
+    const opts=[["8 kt with BKN035 alone","Use that combination only before the temporary window here. At FM the wind also changes."],
+      [`8 kt with possible 2 SM and BKN${code(low)}`,"Check both ends of the temporary window."],
+      ["10 kt with SCT040","The new prevailing group applies from its stated time."]];
+    return trial(art,desc,"What wind and cloud conditions should you plan for at arrival? Include any temporary change.",opts[idx][0],
+      `Arrival is ${utc(t)} on day ${day}. ${[
+        `That’s before ${from-2}Z. The first group gives 240° at 8 kt and a 3,500 ft ceiling. Check again if you’re delayed.`,
+        `From ${from-2}Z until ${from}Z, wind stays 240° at 8 kt, but temporary rain can bring visibility down to 2 SM and a ${low} ft ceiling.`,
+        `The FM group takes effect at ${from}Z. It replaces the earlier forecast with 270° at 10 kt and scattered clouds at 4,000 ft.`
+      ][idx]}`,...opts.filter((_,i)=>i!==idx));
   }
 };
 

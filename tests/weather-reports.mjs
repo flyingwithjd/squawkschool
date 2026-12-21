@@ -2,6 +2,21 @@ import {createRequire} from "node:module";
 import assert from "node:assert/strict";
 globalThis.window={addEventListener(){},matchMedia(){return {matches:false}}};
 const {searches,groupsFor,groupInfo}=await import("../js/viz/metar.js");
+const {timing}=await import("../js/viz/models-weather.js");
+const bounds=new Set();
+for(let n=0;n<216;n++){
+  const {desc,answer}=timing.check(n);
+  const [,eta,start,end,ceiling,fm]=desc.match(/arrival (\d+)Z.+TEMPO \d\d(\d\d)\/\d\d(\d\d) 2SM RA (BKN\d{3}). FM\d\d(\d{4})/);
+  assert.equal(end+"00",fm);
+  assert.equal(answer,eta<start+"00"?"8 kt with BKN035 alone":eta<fm?"8 kt with possible 2 SM and "+ceiling:"10 kt with SCT040");
+  bounds.add(Number(eta)-Number(fm));
+}
+assert.ok(bounds.has(-200)&&bounds.has(0),"exercise both change times");
+for(let t=900;t<=1200;t+=15){
+  const {art,why}=timing.scene({t});
+  assert.equal((art.match(/stroke-width="4".*?(?=\/>)/g)||[]).length,t>=960&&t<1080?3:2);
+  if(t>=960&&t<1080)assert.match(why,/240° at 8 kt/);
+}
 const {windGroup}=await import("../js/viz/weather-strip.js");
 let groups=0,prompts=0;
 for(const [kind,set] of Object.entries(searches)){
@@ -48,7 +63,7 @@ if(process.env.BROWSER){
       for(const [kind,set] of Object.entries(searches)){
         if(kind!=="metar2"){
           await p.goto((process.env.BASE||"http://127.0.0.1:8765/")+"#/lesson/gl8/"+kind);
-          await p.getByRole("button",{name:groupsFor(kind)[0],exact:true}).first().waitFor();
+          await root.getByRole("button",{name:groupsFor(kind)[0],exact:true}).first().waitFor();
           await p.evaluate(()=>document.fonts.ready);
         }else await act(root.locator('[data-v="metar2"]'));
         const groups=root.locator(".mt-tok");
@@ -78,6 +93,8 @@ if(process.env.BROWSER){
           $('[data-v="find"]').click();
           for(const [i,[correct,q,hint]] of set.entries()){
             if($(".mt-prompt p").textContent!==q)throw Error([kind,q,"prompt"]);
+            const art=$(".mt-art svg");
+            if(kind==="fb"&&(!art.textContent.includes("Choose")||/\d+°|wind from \d/i.test(art.getAttribute("aria-label"))))throw Error([kind,q,"answer visible"]);
             items[0].click();
             if(!$(".mt-tok.incorrect")||!$(".mt-det").textContent.includes(hint))throw Error([kind,correct,"feedback"]);
             bounds("retry");

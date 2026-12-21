@@ -7,7 +7,7 @@ const EX = {
   metar: { src: "AIM 7-1 · U.S. METAR", made:true, text:"METAR KDSM 121653Z 14012G20KT 3SM -RA BR BKN012 OVC030 17/16 A2978 RMK AO2" },
   metar2: { src: "AIM 7-1 · U.S. METAR", made:true, text:"METAR KMCI 171953Z 23012KT 190V270 10SM SCT035 BKN080 24/12 A3002 RMK AO2" },
   taf: { src: "AIM 7-1 · U.S. TAF", made:true, text:"TAF KDSM 111130Z 1112/1212 10006KT P6SM SCT020 TEMPO 1112/1114 3SM BR BKN008 FM111500 16012G22KT P6SM SCT040 BKN090 FM120000 18008KT P6SM BKN060 PROB30 1202/1205 3SM TSRA BKN030CB" },
-  fb: { src: "PHAK 13 · AWH 27", text: "FB AMA 6000 2714 DEN 9000 2321-04 9900 731960" },
+  fb: { src: "FAA Figure 17 · AWH 27", text: "FB AMA 6000 2714 DEN 9000 2321-04 MKC 3000 9900 STL 39000 731960" },
   pirep: { src: "AIM 7-1-18 · AWH 24", made: true, text: "ABC UA /OV ABC090020 /TM 1645 /FL065 /TP C172 /SK BKN035-TOP055 /WX FV05SM HZ /TA 08 /WV 27025KT /TB LGT-MOD 040-060 /IC NEG /RM SMOOTH ABV 070" },
 };
 const PR = {
@@ -30,23 +30,27 @@ const WX = { MI: "shallow", BC: "patches", DR: "low drifting", BL: "blowing", SH
   DZ: "drizzle", RA: "rain", SN: "snow", SG: "snow grains", IC: "ice crystals", PL: "ice pellets", GR: "hail", GS: "small hail or snow pellets",
   BR: "mist", FG: "fog", FU: "smoke", DU: "dust", SA: "sand", HZ: "haze", PY: "spray", VA: "volcanic ash",
   PO: "dust/sand whirls", SQ: "squalls", FC: "funnel cloud", SS: "sandstorm", DS: "dust storm" };
-const SKY = { SKC: "clear", CLR: "clear (automated: none detected below 12,000 ft)", FEW: "few (1/8–2/8 of the sky)", SCT: "scattered (3/8–4/8)", BKN: "broken (5/8–7/8)", OVC: "overcast (8/8)", VV: "vertical visibility into an obscuration" };
+const SKY = { SKC: "clear", CLR: "automated station, no layers detected through 12,000 ft AGL", FEW: "few (1/8–2/8 of the sky)", SCT: "scattered (3/8–4/8)", BKN: "broken (5/8–7/8)", OVC: "overcast (8/8)", VV: "vertical visibility into an obscuration" };
 const ft = (n) => (+n * 100).toLocaleString("en-US") + " ft AGL";
 const hr = (s) => s.slice(0, 2) + ":" + s.slice(2, 4) + " UTC";
 function decode(tok, i, all, kind) {
   let m;
   if (kind === "pirep") { if (i === 0) return ["Station", "This exercise uses a fictional reporting station, ABC. The location of the encounter comes after /OV."]; const k = (tok.match(/^\/[A-Z]{2}|^UU?A$/) || [""])[0]; return PR[k] || ["Group", "Not decoded here. See AIM 7-1-18."]; }
   if (kind === "fb") {
-    if (tok === "FB") return ["Product", "Winds and temperatures aloft forecast"];
-    if (/^[A-Z]{3}$/.test(tok)) return ["Station", `${tok === "AMA" ? "Amarillo (elevation 3,605 ft, so the lowest reported level is 6,000 ft)" : tok === "DEN" ? "Denver (elevation 5,431 ft, so the lowest reported level is 9,000 ft)" : tok}. No winds are forecast within 1,500 ft of station elevation and no temperatures within 2,500 ft.`];
-    if (tok === "9900") return ["Wind", "Light and variable, used for wind below 5 kt. Read this special code before applying the high-speed rule."];
-    if (/^\d{4,5}$/.test(tok) && tok.endsWith("000")) return ["Altitude", `${(+tok).toLocaleString("en-US")} ft. This example uses a forecast level in feet MSL.`];
-    if (/^\d{4}([+-]?\d{2})?$/.test(tok)) {
-      const {direction,knots,temp}=windGroup(tok);
-      const tc=temp==null?"":`, temperature ${temp} °C`;
-      const extra=knots>=100?" Subtract 50 from the first pair and add 100 to the speed. Above 24,000 ft the temperature is negative even without a minus sign.":temp==null?" This level is less than 2,500 ft above the station, so temperature is omitted.":" Read the first pair in tens of degrees true, the second in knots.";
-      return ["Wind and temperature",`From ${direction}° true at ${knots} kt${tc}.${extra}`];
-    }
+    if (tok === "FB") return ["Product", "Winds and temperatures aloft. Each row here is a separate example. A full forecast lists stations down the left and levels across the top. Check the valid time and the period for use."];
+    const sites={
+      AMA:"Amarillo. About 3,600 ft above sea level, so even at 6,000 ft there’s no temperature in this row.",
+      DEN:"Denver. At 9,000 ft here you’re high enough above the station for both wind and temperature.",
+      MKC:"Kansas City. This low-level sample from the Aviation Weather Handbook shows a special wind code.",
+      STL:"St. Louis. This high-altitude group shows two coding shortcuts for winds and temperatures at jet cruising levels."
+    };
+    if (sites[tok]) return ["Station",sites[tok]];
+    if (tok === "9900") return ["Wind","Light and variable, used for wind below 5 kt. The 3,000 ft level never includes a temperature in this product."];
+    if (/^\d{1,2}000$/.test(tok)) return ["Level",+tok>=18000?`Flight level ${+tok/100}. Above 24,000 ft the temperature sign is omitted.`:`${(+tok).toLocaleString("en-US")} ft MSL at station ${all[i-1]}. Read across to the next group for the wind at that level.`];
+    const {direction,knots,temp}=windGroup(tok);
+    const tc=temp==null?"":`, temperature ${temp} °C`;
+    const extra=knots>=100?" Subtract 50 from 73 and add 100 to 19. Above 24,000 ft the temperature is negative even without a minus sign.":temp==null?" This level is less than 2,500 ft above the station, so temperature is omitted.":" Read the first pair in tens of degrees true, the second in knots.";
+    return ["Wind and temperature",`From ${direction}° true at ${knots} kt${tc}.${extra}`];
   }
   if (tok === "METAR") return ["Type", "Routine weather report, sent at regular intervals. A SPECI is issued when specified changes or events occur between routine observations."];
   if (tok === "SPECI") return ["Type", "A special observation when specified changes or events occur between routine reports."];
@@ -55,7 +59,7 @@ function decode(tok, i, all, kind) {
   if ((m = tok.match(/^(\d{2})(\d{4})Z$/))) return [kind === "taf" ? "Issued" : "Date and time", `Day ${m[1]} of the month at ${hr(m[2])} (Zulu).`];
   if ((m = tok.match(/^(\d{4})Z$/))) return ["Time", `${hr(m[1])} (Zulu). This chart-style report leaves out the day.`];
   if ((m = tok.match(/^(\d{2})(\d{2})\/(\d{2})(\d{2})$/))) return [all[i - 1] === "TEMPO" || all[i - 1] === "PROB30" ? "Period" : "Valid", `From day ${m[1]} at ${m[2]}:00 UTC to day ${m[3]} at ${m[4]}:00 UTC.`];
-  if (tok === "AUTO") return ["Modifier", "From an automated station. Remarks show AO1 (no precipitation discriminator) or AO2 (with one)."];
+  if (tok === "AUTO") return ["Modifier", "An automatic report without human intervention. AO1 or AO2 in remarks describes the equipment."];
   if (tok === "COR") return ["Modifier", "A corrected report that replaces an earlier one."];
   if ((m = tok.match(/^(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT$/))) {
     if (tok === "00000KT") return ["Wind", "Calm"];
@@ -82,24 +86,24 @@ function decode(tok, i, all, kind) {
   if (tok === "RMK") return ["Remarks", "Everything after RMK is remarks."];
   if (tok === "PRESFR") return ["Remark", "Pressure falling rapidly (PRESRR = rising rapidly)."];
   if ((m = tok.match(/^FM(\d{2})(\d{2})(\d{2})$/))) return ["Change · FROM", `New prevailing conditions start on day ${m[1]} at ${m[2]}:${m[3]} UTC. Read the wind, visibility and sky after this point together.`];
-  if (tok === "TEMPO") return ["Change: TEMPO", "Each fluctuation lasts less than an hour. Together they occupy less than half the period. Other prevailing conditions still apply."];
+  if (tok === "TEMPO") return ["Change · TEMPO", "Allow up to an hour per event in this NWS forecast. Together the events take less than half the period. Carry forward the conditions that didn’t change."];
   if (tok === "PROB30") return ["PROB30", "A 30% probability of the conditions that follow (typically thunderstorms and precipitation)."];
   if ((m = tok.match(/^([+-]|VC)?([A-Z]{2,8})$/))) { const parts = m[2].match(/.{2}/g) || []; if (parts.length && parts.every((p) => WX[p]) && m[2].length % 2 === 0) {
     const pr = parts.some((p) => ["DZ", "RA", "SN", "SG", "IC", "PL", "GR", "GS"].includes(p));
     const inten = m[1] === "+" ? "Heavy " : m[1] === "-" ? "Light " : m[1] === "VC" ? "In the vicinity (5–10 SM): " : pr ? "Moderate " : "";
     const words = parts.map((p) => WX[p]); const desc = ["MI", "BC", "DR", "BL", "SH", "TS", "FZ", "PR"].includes(parts[0]);
-    const txt = desc && words.length > 1 ? words[0] + " with " + words.slice(1).join(" and ") : words.join(" and ");
-    return ["Weather", `${tok === "+FC" ? "Tornado or waterspout" : (inten + txt).replace(/^./, (c) => c.toUpperCase())}.${parts.includes("TS") ? " Thunderstorm: avoid." : ""}`]; } }
+    const txt = desc && words.length > 1 ? words[0] + " with " + inten.toLowerCase() + words.slice(1).join(" and ") : inten + words.join(" and ");
+    return ["Weather", `${tok === "+FC" ? "Tornado or waterspout" : txt.replace(/^./,c=>c.toUpperCase())}.${parts.includes("TS") ? " Keep well clear of thunderstorms." : ""}`]; } }
   return ["Group", "Not decoded here. Look it up in the PHAK Ch 13 or the AWH."];
 }
 function tokenize(t) { if (/^[A-Z]{3} UU?A /.test(t)) { const [st, ty, ...r] = t.split(" "); return [st, ty, ...tokenizePirep(r.join(" "))]; }
   const a = t.split(/\s+/), out = []; for (let i = 0; i < a.length; i++) { if (/^\d$/.test(a[i]) && /^\d\/\dSM$/.test(a[i + 1] || "")) { out.push(a[i] + " " + a[i + 1]); i++; } else out.push(a[i]); } return out; }
 
 const firstHint={
-  metar:"Read from left to right. Compare the lowest broken layer with the overcast above it. The bars show examples of sky coverage.",
-  metar2:"Which matters for the ceiling, the lower scattered layer or the higher broken one? The bars show examples of sky coverage.",
+  metar:"Read from left to right. Compare the lowest broken layer with the overcast above it. The eight sections illustrate how much sky is covered.",
+  metar2:"Which matters for the ceiling, the lower scattered layer or the higher broken one? The eight sections illustrate how much sky is covered.",
   taf:"Start with your arrival time in UTC. Find its prevailing block, then check the two shorter windows for possible changes.",
-  fb:"These are separate examples from the handbook. Try 2714 and 2321-04, then compare the last two groups. The dot marks where the wind comes from.",
+  fb:"Each row shows one station and level. Compare DEN and AMA. Why is one missing a temperature? The dot marks where the wind comes from.",
   pirep:"Compare the airplane’s altitude with the clouds and the reported turbulence. All heights in this example refer to mean sea level."
 };
 // Every prompt points at a unique piece of evidence in its report. The
@@ -160,7 +164,7 @@ export function mount(host,opts={}){
   const draft=opts.draft || {};
   let kind=draft.kind||opts.kind||keys[0],finding=draft.finding || false;
   const wrap=h("div",{class:"mt-wrap"});
-  const tag=h("div",{class:"mt-tag"},"Training example · Not current weather");
+  const tag=h("div",{class:"mt-tag"},"Training sample · For practice only");
   const line=h("div",{class:"mt-line",role:"group","aria-label":"Weather report groups"});
   const message=h("p"), detail=h("div",{class:"mt-det","aria-live":"polite"});
   const prog=h("div",{class:"mt-prog"});
@@ -188,6 +192,7 @@ export function mount(host,opts={}){
     prompt.classList.toggle("finding",finding);
     if(line.dataset.kind!==kind){
       line.dataset.kind=kind;
+      line.setAttribute("aria-label",kind==="fb"?"Station, level in feet, forecast group":"Weather report groups");
       line.replaceChildren(...tokens.map((t,i)=>h("button",{type:"button",class:"mt-tok",onclick:event=>{
         if(finding){
           if(event.currentTarget.getAttribute("aria-disabled")==="true")return;
@@ -197,6 +202,10 @@ export function mount(host,opts={}){
           state.get(kind).seen.add(i);
         }
         render();
+        // On a phone the TAF alone can fill the screen. Keep the answer
+        // visible without moving keyboard focus away from the chosen code.
+        if(!detail.contains(document.activeElement))
+          revealInPlace(detail,{focus:null,preview:!event.currentTarget.classList.contains("complete")});
       }},t)));
     }
     [...line.children].forEach((b,i)=>{
@@ -210,8 +219,7 @@ export function mount(host,opts={}){
       else b.removeAttribute("aria-disabled");
     });
     const token=tokens[selected]||"";
-    const aiming=kind==="fb"&&finding;
-    art.show(kind,tokens,aiming?target:selected,aiming?!complete:finding&&!active);
+    art.show(kind,tokens,selected,finding&&!complete);
     notes.classList.toggle("finding",finding);
     detail.replaceChildren();
     if(finding&&!active){

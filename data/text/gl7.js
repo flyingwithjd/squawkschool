@@ -46,7 +46,7 @@ export default {
 <li><strong>Steam fog.</strong> Water evaporates from a warm lake into much colder air and condenses into wisps. Watch for turbulence and icing.</li>
 <li><strong>Frontal fog.</strong> Precipitation evaporating into cool air below a front can bring that air to saturation. <span class="src">AWH 18</span></li></ul>
 <h3>What if it’s below freezing?</h3>
-<p>In <strong>ice fog</strong>, tiny ice crystals hang in extremely cold air. In <strong>freezing fog</strong> (FZFG), supercooled liquid droplets can freeze on contact with the airplane. <span class="src">AWH 18, 24</span></p>`,
+<p>In <strong>ice fog</strong>, tiny ice crystals hang in extremely cold air. In <strong>freezing fog</strong> (<code>FZFG</code>), supercooled liquid droplets can freeze on contact with the airplane. <span class="src">AWH 18, 24</span></p>`,
       viz: [{ type: "fogtypes" }, { type: "fog-sight" }],
       body2: `<p><strong>The strip looks clear from overhead.</strong> You can pick out the numbers through a thin layer of fog. Would you see them from farther away?</p>
 <p>Try the same 80 ft layer from a shallow angle. Light from the runway travels through more fog to reach your eye. Droplets scatter the light and wash out the markings. The angle in the picture is where you’re looking, independent of your flight path. Check the latest surface report and trend. Keep a clear route out and divert early if necessary. <span class="src">AWH 18 · Fig 24-3</span></p>
@@ -56,11 +56,11 @@ export default {
     { id: "cloud", label: "Clouds and ceilings · PHAK 12", title: "Cloud cover, cloud types and ceilings",
       body: `<p>At 1,800 ft the cloud base hasn’t moved. At first there’s no ceiling, then a ceiling appears at 1,800 ft. <strong>How much sky is covered?</strong></p>
 <p>Observers describe [[cloud cover]] in eighths, or oktas. From the field, imagine dividing the sky into eight equal parts.</p>
-<ul><li><strong>FEW</strong> covers a trace through 2/8 of the sky.</li><li><strong>SCT</strong> means scattered, 3/8 or 4/8.</li><li><strong>BKN</strong> means broken, 5/8 through 7/8.</li><li><strong>OVC</strong> means overcast, 8/8.</li></ul>
-<p>The first broken or overcast layer sets the <strong>[[ceiling]]</strong>. If fog hides the sky, reported [[vertical visibility]] gives an indefinite ceiling. <strong>VV003</strong> means 300 ft upward into the obscuration. Its top is unknown. <span class="src">AWH 24</span></p>`,
+<ul><li><code>FEW</code> covers a trace through 2/8 of the sky.</li><li><code>SCT</code> means scattered, 3/8 or 4/8.</li><li><code>BKN</code> means broken, 5/8 through 7/8.</li><li><code>OVC</code> means overcast, 8/8.</li></ul>
+<p>The first broken or overcast layer sets the <strong>[[ceiling]]</strong>. If fog hides the sky, reported [[vertical visibility]] gives an indefinite ceiling. <code>VV003</code> means 300 ft upward into the obscuration. Its top is unknown. <span class="src">AWH 24</span></p>`,
       viz: [{ type: "worked", opts: { example: "gl7/cloud" } }, {type:"cloud-field"}, { type: "experiment", opts: { id: "cover" } }],
       body2: `<h3>Read a layered sky</h3>
-<p>At a station 1,200 ft above sea level, <strong>SCT020 OVC060</strong> gives scattered clouds at 2,000 ft and a ceiling 6,000 ft above the station. Add field elevation for 7,200 ft MSL. Still watch the lower clouds and maintain the required separation.</p>
+<p>At a station 1,200 ft above sea level, <code>SCT020 OVC060</code> gives scattered clouds at 2,000 ft and a ceiling 6,000 ft above the station. Add field elevation for 7,200 ft MSL. Still watch the lower clouds and maintain the required separation.</p>
 <p>Coverage at each reported height includes the sky hidden by clouds beneath it. Read from the lowest layer upward. A report stops at the first overcast layer, so it can leave weather above that layer hidden. <span class="src">AWH 24</span></p>
 <h3>What does the shape suggest?</h3>
 <ul><li><strong>Layers.</strong> Stratus can cover a pass while the airport below stays clear. Ragged pieces called <em>fractus</em> can hide terrain under a higher deck. Stratocumulus has a lumpy or rolled texture. Nimbostratus often brings widespread steady precipitation.</li>

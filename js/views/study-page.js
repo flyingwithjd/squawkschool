@@ -32,6 +32,7 @@ const topics = {
   "wx4/eff": {perf:"Try a cool morning", experiment:"Will you outclimb"},
   "wx3/mech": {worked:"How big is the gust?",lee:"Follow the wind."},
   "fl8/xwind": {xwind:"Read the wind", slip:"Line up the wheels."},
+  "gl8/taf": {metar:"Start with your arrival time",experiment:"Check what could overlap."},
   "gl7/ts": {tslife:"Watch the air inside one cell.", "ice-shapes":"Can you get wing ice without a storm?"},
   "gl7/front": {front:"Which air mass is taking over?", "front-chart":"Follow the line."},
   "gl7/fog": {fogtypes:"How did the air reach saturation?", "fog-sight":"The strip looks clear from overhead."},
