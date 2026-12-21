@@ -30,7 +30,7 @@ export const PATH = {
   gl6: { minutes: 15, count: 3 },
   fl7: { minutes: 10, count: 2 },
   gl7: { minutes: 45, count: 20, blocks: [["local", 5, "Trace the wind"], ["cloud", 5, "Build a cloud"], ["mass", 5, "Forecast visibility"], ["*", 5, "Look for change"]] },
-  gl8: { minutes: 50, count: 20, blocks: [["fb", 5, "Read the reports"], ["adv", 5, "Choose the sources"], ["atcwx", 5, "Update the brief"], ["*", 5, "Challenge the plan"]] },
+  gl8: { minutes: 50, count: 20, blocks: [["catgame", 5, "Read the reports"], ["pirep", 5, "Build a briefing"], ["outlook", 5, "Trace the hazards"], ["*", 5, "Challenge the plan"]] },
   gl10: { minutes: 45, count: 20, blocks: [["classes", 5, "Identify the service"], ["chart", 5, "Read the shelves"], ["wx", 4, "Compare weather minima"], ["*", 6, "Choose a route"]] },
   gl11: { minutes: 40, count: 9, blocks: [["ad", 3, "Verify the airplane"], ["system", 3, "Know whom to tell"], ["*", 3, "Verify the pilot"]] },
   rg1: { minutes: 15, count: 4 },
@@ -116,10 +116,10 @@ export const FIRST_LOOK = {
     wrap: ["gl7-23", "gl7-28", "gl7-29", "gl7x-08", "gl2c-91"]
   },
   gl8: {
-    check1: ["gl8-05", "fg12-1", "gl8-14", "fg15-2", "fg17-1"],
-    check2: ["gl8x-01", "gl8-01", "gl8-24", "gl8-25", "gl8c-14"],
-    check3: ["gl8-29", "gl8x-03", "gl8x-09", "gl8c-26", "gl8-30"],
-    wrap: ["gl8p-08", "gl8p-04", "gl8p-13", "gl8p-16", "gl8-16"]
+    check1: ["gl8-05", "fg12-1", "gl8-14", "fg15-2", "gl8p-08"],
+    check2: ["fg17-1", "gl8p-04", "gl8x-01", "gl8-01", "gl8-29"],
+    check3: ["gl8x-09", "gl8p-13", "gl8-24", "gl8-25", "gl8p-16"],
+    wrap: ["gl8x-03", "gl8c-26", "gl8-30", "gl8c-14", "gl8-16"]
   },
   gl10: {
     check1: ["gl10-01", "gl10-05", "gl10-06", "gl10-11", "gl10-10"],

@@ -1,6 +1,7 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Flight category": { def: "A weather label based on ceiling and prevailing visibility. Compare each separately. The more restrictive one sets the station color. For a VFR decision, also check airspace, cloud clearance, terrain and your own limits.", src: "AWH 3.4.2.14 · 14 CFR 91.155", page: "gl8/catgame" },
   "dBZ": { def: "A logarithmic measure of radar reflectivity. A higher value means more energy reflected back. ATC describes the precipitation intensity without identifying what is falling or how turbulent it is.", src: "AIM 7-1-12 · AWH 24", page: "gl8/atcwx" },
   "WARP": { def: "Weather and Radar Processor. A Center controller can use this mosaic of ground radar scans. Light precipitation is omitted and the picture can lag behind the storm.", src: "AIM 7-1-12", page: "gl8/atcwx" },
   "Radar shadow": { def: "A weak or missing return beyond an intense echo. Heavy precipitation may absorb or scatter so much of the radar beam that another storm behind it is hidden.", src: "AWH 22.8", page: "gl8/atcwx" },
@@ -277,10 +278,10 @@ export const GLOSSARY = {
   "PHAK": { def: "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25): the FAA's main textbook for aerodynamics, systems, weather, navigation and decision-making.", src: "FAA-H-8083-25" },
   "AFH": { def: "Airplane Flying Handbook (FAA-H-8083-3): the FAA's handbook on flying skills, from preflight and ground handling to takeoffs, landings and emergencies.", src: "FAA-H-8083-3" },
   "AC": { def: "Advisory circular: an FAA document that explains an acceptable way to meet a rule or gives guidance. Advisory circulars are informational and not regulations themselves.", src: "PHAK Ch 1" },
-  "VFR": { def: "Visual flight rules: the rules for flying by looking outside, in weather at or above set visibility and cloud-clearance minimums. Student and private pilots start out flying VFR.", src: "14 CFR 1.2; 91.151-91.159 · PHAK Glossary" },
-  "IFR": { def: "Instrument flight rules: the rules for flight by reference to instruments, under air traffic control clearance. IFR flight requires an instrument rating and an instrument-equipped aircraft. Also a weather category (ceiling below 1,000 ft or visibility below 3 miles).", src: "14 CFR 1.2; 91.167-91.193 · AIM 7-1" },
-  "MVFR": { def: "Marginal VFR: a weather category with a ceiling of 1,000 to 3,000 ft and/or visibility of 3 to 5 statute miles. Often still legal for VFR, but a warning sign.", src: "AIM 7-1 · AC 00-45" },
-  "LIFR": { def: "Low IFR: a weather category with a ceiling below 500 ft and/or visibility below 1 statute mile.", src: "AIM 7-1 · AC 00-45" },
+  "VFR": { def: "Visual flight rules. The pilot must meet the visibility and cloud clearance requirements that apply to the flight. A green VFR weather symbol means visibility over 5 SM with any ceiling above 3,000 ft AGL. Conditions along the route can be worse.", src: "14 CFR 91.155 · AWH 3.4.2.14" },
+  "IFR": { def: "Instrument flight rules. For an IFR flight in controlled airspace, file an IFR flight plan and get an ATC clearance. On a weather map, the red IFR band means a ceiling from 500 to below 1,000 ft or visibility from 1 to below 3 SM unless the other value is lower still.", src: "14 CFR 91.173 · AWH 3.4.2.14" },
+  "MVFR": { def: "Marginal VFR. A ceiling of 1,000 through 3,000 ft AGL or visibility of 3 through 5 SM puts the field in this band unless the other value is worse. The category alone cannot tell you whether you may fly VFR.", src: "AWH 3.4.2.14 · 14 CFR 91.155" },
+  "LIFR": { def: "Low IFR. A weather category for a ceiling below 500 ft AGL or visibility below 1 SM. Even with 10 miles of visibility, a 400 ft overcast gives LIFR.", src: "AWH 3.4.2.14" },
   "IMC": { def: "Instrument meteorological conditions: weather below the minimums for visual flight, so the flight has to be flown by instruments.", src: "14 CFR 1.2 · PHAK Glossary" },
   "ATC": { def: "Air traffic control: the FAA service that keeps aircraft safely separated and traffic flowing, through towers, approach/departure control and en route centers.", src: "AIM Pilot/Controller Glossary" },
   "CFI": { def: "Certificated flight instructor: a pilot the FAA has certificated to give flight and ground training and to sign endorsements in a student's logbook.", src: "14 CFR Part 61 Subpart H" },

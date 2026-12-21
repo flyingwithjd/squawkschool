@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl8p-08": [
+    "The next report shows 4SM BR SCT006 SCT020. Where does the airport land on the category scale?",
+    "MVFR because visibility is 4 SM", "IFR because the ceiling is 600 ft",
+    "Neither scattered layer sets a ceiling. Four miles in mist puts the field in the blue band. Cloud clearance and legal limits still need a separate check.", "AWH 3.4.2.14 · 14 CFR 91.155"
+  ],
   "gl8c-26": [
     "While you’re VFR on a vector, the controller calls light precipitation. You can see cloud blocking the heading. Who must act to keep the flight in visual conditions?",
     "You. Tell ATC you’re unable and request a different heading now.", "ATC. Continue on the assigned heading until the echo reaches moderate.",

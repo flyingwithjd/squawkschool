@@ -72,6 +72,14 @@ export default {
 };
 
 export const reasoning = {
+  "catgame": {
+    question: "Why can an airport with clouds at 800 ft still show green?",
+    why: "The station color uses the ceiling and visibility. Few or scattered clouds leave at least half the sky open and don’t set a ceiling. You still have to avoid the clouds.",
+    change: "Your report changes from 10SM SCT008 to 10SM BKN008. Where would the dot move on the color scale?",
+    answer: "From green VFR to red IFR. Visibility hasn’t changed, but the broken layer now puts the ceiling at 800 ft AGL. Recheck your route and legal limits before flying.",
+    find: "METAR color code, flight category chart, green VFR, marginal VFR, IFR LIFR, BKN, FEW SCT, weather minimums",
+    source: "AWH 3.4.2.14 · 14 CFR 91.155",
+  },
   "atcwx": {
     question: "A controller sees no heavy precipitation. Can a heading still take a VFR pilot into cloud?",
     why: "A precipitation echo tells you what reflected radar energy. You still need outside references and cloud clearance. A controller can miss the cloud that blocks your view.",

@@ -16,7 +16,7 @@ export const conditions = [
   ["22008KT","10SM","FEW015 SCT040","18/12"],
   ["03005KT","10SM","SKC","21/08"],
   ["12006KT","10SM","SCT020 BKN035","19/13"],
-  ["25010KT","6SM","SCT025 OVC045","22/17"],
+  ["25010KT","6SM","HZ SCT025 OVC045","22/17"],
   ["02004KT","10SM","BKN030","19/13"],
   ["17008KT","5SM","HZ SCT020","25/13"],
   ["08010KT","3SM","-RA BR BKN015 OVC035","16/15"],
@@ -26,12 +26,35 @@ export const conditions = [
   ["26007KT","2SM","-RA BR SCT004 BKN022","20/19"],
   ["11006KT","1 1/2SM","BR BKN008","16/15"],
   ["01003KT","5SM","BR OVC005","12/11"],
-  ["15005KT","6SM","BKN009","09/08"],
+  ["15005KT","6SM","BR BKN009","09/08"],
   ["00000KT","1/4SM","FG VV001","06/06"],
   ["03003KT","1/2SM","FG VV002","08/08"],
   ["19004KT","3/4SM","BR OVC006","08/07"],
-  ["15003KT","3SM","BR OVC004","10/09"]
+  ["15003KT","3SM","BR OVC004","10/09"],
+  ["25007KT","6SM","-SN SCT015 BKN030","M02/M05"],
+  ["32012KT","1 1/2SM","-SN OVC010","M04/M05"],
+  ["34010KT","3/4SM","-SN OVC008","M03/M04"],
+  ["04008KT","2SM","FU SKC","24/07"],
+  ["10005KT","4SM","HZ SCT012","24/11"],
+  ["20006KT","10SM","SCT008 SCT020","18/15"]
 ];
+
+// Three successive prevailing groups spanning a day. Let the same report
+// appear at different points in the trend. Avoid three unrelated climates.
+const trends=[
+  [14,16,8,2], [15,17,7,4], [14,11,8,23], [15,16,12,7],
+  [9,13,8,7], [11,13,4,2], [12,8,4,2], [15,9,8,7],
+  [6,10,3,0], [9,6,8,7], [9,8,10,0],
+  [20,19,18,3], [21,22,5,1], [4,3,0,1], [17,12,4,23]
+];
+function trendAt(index) {
+  const series=pick(trends.filter(t=>t.includes(index)));
+  const start=series.indexOf(index);
+  const offset=pick([0,1].filter(n=>start>=n&&start<n+3));
+  const next=series.slice(offset,offset+3);
+  if(Math.random()<.5) next.reverse();
+  return next;
+}
 
 function forecastGroups([wind,vis,sky]){
   return [wind,vis==="10SM"?"P6SM":vis,sky];
@@ -65,15 +88,39 @@ export function practiceReport(mode, index){
   // Each FM starts a new set of prevailing conditions. The question
   // includes the date so crossing midnight is unambiguous.
   const times=[12,pick([15,16,17]),pick([21,22,25])];
-  const active=pick([0,1,2]);
+  const period=trendAt(index);
+  const active=period.indexOf(index);
   const when=times[active]+pick([0,1,2]);
-  const others=shuffle(conditions.filter(c=>c!==state));
-  const lines=times.map((time,i)=>({
-    start:i?"FM"+stamp(time)+"00":"",
-    groups:forecastGroups(i===active?state:others.pop()), rest:[]
-  }));
+  const prevailing=Number((state[0]==="00000KT"?conditions[period[1]][0]:state[0]).slice(0,3))||40;
+  const lines=times.map((time,i)=>{
+    const groups=forecastGroups(conditions[period[i]]);
+    if(i!==active && groups[0]!=="00000KT"){
+      const dir=(prevailing+(i-active)*pick([10,20])+359)%360+1;
+      groups[0]=String(dir).padStart(3,"0")+groups[0].slice(3);
+    }
+    return {start:i?"FM"+stamp(time)+"00":"",groups,rest:[]};
+  });
   const at="day "+stamp(when).slice(0,2)+" at "+pad(when%24)+"00Z";
   return {heading:"TAF "+id+" "+day+"1130Z "+day+"12/"+(day+1)+"12",lines,active,question:"Which category is forecast for "+at+"?"};
+}
+
+// The same scale serves as a reference before a choice and a worked
+// comparison afterward. Labels and a marker carry the meaning without color.
+const limits=[["Over 3,000","Over 5"],["1,000–3,000","3–5"],["500 to <1,000","1 to <3"],["Below 500","Below 1"]];
+function categoryTable(result){
+  const metric=(key,value)=>h("th",{scope:"col"},key,value?h("b",{},value):null);
+  const table=h("table",{class:"wg-band","aria-label":"Flight category ranges"},
+    h("thead",{},h("tr",{},
+      h("th",{scope:"col"},"Category"),
+      metric(result?"Ceiling":"Ceiling (ft)",result?.ceilText),metric(result?"Visibility":"Visibility (SM)",result?.visText))));
+  function cell(text,on){
+    return h("td",on?{class:"sets"}:{},on?h("span",{"aria-hidden":"true"},"✓ "):null,text,
+      on?h("span",{class:"sr-only"}," (matches)"):null);
+  }
+  table.append(h("tbody",{},limits.map(([ceiling,vis],i)=>h("tr",{"data-cat":names[i]},
+    h("th",{scope:"row"},h("span",{class:"wg-dot","aria-hidden":"true"}),names[i]),
+    cell(ceiling,result?.layer && result.cc===i),cell(vis,result?.vc===i)))));
+  return table;
 }
 
 export function mount(host,{draft={}}={}){
@@ -105,12 +152,25 @@ export function mount(host,{draft={}}={}){
   }},name));
   group.append(...buttons);
   const help=h("details",{class:"wg-key"},h("summary",{},"Category guide"));
-  const table=h("table",{},h("thead",{},h("tr",{},["Category","Ceiling (ft)","Visibility (SM)"].map(t=>h("th",{scope:"col"},t)))));
-  const limits=[["Over 3,000","Over 5"],["1,000–3,000","3–5"],["500 to <1,000","1 to <3"],["Below 500","Below 1"]];
-  table.append(h("tbody",{},limits.map(([a,b],i)=>h("tr",{},h("th",{scope:"row"},names[i]),h("td",{},a),h("td",{},b)))));
-  help.append(table,h("p",{},"Use the more restrictive of the ceiling and visibility categories. If there’s no ceiling, use visibility."));
+  function showGuide(answered,groups) {
+    help.firstChild.textContent=answered?"Read the groups":"Category guide";
+    if(!answered){
+      help.replaceChildren(help.firstChild,categoryTable(),h("p",{},"Use the more restrictive category. With no ceiling, use visibility. Heights are feet above the ground."));
+      return;
+    }
+    const [,vis,sky]=groups;
+    const codes={HZ:"haze",BR:"mist",FG:"fog",FU:"smoke","-RA":"light rain","-SN":"light snow",SKC:"sky clear"};
+    const words={FEW:"few",SCT:"scattered",BKN:"broken",OVC:"overcast",VV:"vertical visibility"};
+    const decode=code=>{
+      if(codes[code]) return codes[code];
+      const group=code.slice(0,-3);
+      return words[group]+" at "+(+code.slice(-3)*100).toLocaleString("en-US")+" ft AGL";
+    };
+    help.replaceChildren(help.firstChild, h("p",{},h("code",{},vis)," means ",vis==="P6SM"?"more than 6":vis.slice(0,-2)," statute mile"+(vis==="1SM"?"":"s")+"."),
+      ...sky.split(" ").map(code=>h("p",{},h("code",{},code)," means "+decode(code)+".")));
+  }
   wrap.append(tag,rep,q,group,out,h("div",{class:"wg-more"},next,help),
-    h("p",{class:"wg-foot"},"A category alone can’t tell you whether a flight is legal or safe. ",h("span",{class:"src"},"AIM 7-1 · 14 CFR 91.155")));
+    h("p",{class:"wg-foot"},"A category alone can’t tell you whether a flight is legal or safe. ",h("span",{class:"src"},"AWH 3.4 · 14 CFR 91.155")));
   F.stage.prepend(wrap);
   function deal(){
     if(!deck.length) deck=shuffle(conditions.map((_,i)=>i));
@@ -120,7 +180,7 @@ export function mount(host,{draft={}}={}){
   }
   function draw(){
     const {heading,lines,question,active}=current;
-    const {category,cc,vc,layer,visText,ceilText}=classify(lines[active].groups);
+    const result=classify(lines[active].groups),{category,cc,vc,layer}=result;
     const answered=choice!==null;
     score.textContent=total?right+" / "+total+" correct":"Practice";
     rep.replaceChildren(h("div",{},heading));
@@ -140,19 +200,18 @@ export function mount(host,{draft={}}={}){
       button.setAttribute("aria-pressed",String(i===choice));
       button.classList.toggle("correct",answered&&i===category);
     });
+    showGuide(answered,lines[active].groups);
     next.textContent=answered?"Next report →":"Skip report →";
     if(!answered) {
       out.replaceChildren(h("p",{},mode==="taf"?"Find the forecast period first. Each FM group starts new conditions.":"Find the ceiling and visibility. Which one limits the category?"));
       return;
     }
-    const detail=(key,value,cat)=>h("div",{},h("span",{class:"label"},key),h("b",{},value),
-      h("span",{},cat));
     const cue=!layer?"With no ceiling reported, use visibility.":cc===vc?"Both point to "+names[category]+".":(cc>vc?"The ceiling":"Visibility")+" sets the more restrictive category.";
     const timing=mode==="taf"?(active?"Use the period starting "+lines[active].start+". ":"Use the opening forecast, before the first FM group. "):"";
     const explain=layer?.startsWith("VV")?" Vertical visibility gives the ceiling here.":
       /FEW|SCT/.test(lines[active].groups[2])?" Few and scattered layers don’t set the ceiling.":"";
     out.replaceChildren(h("strong",{},(choice===category?"Correct":"Not quite")+" · "+names[category]),
-      h("div",{class:"wg-metrics"},detail("Ceiling",ceilText,layer?names[cc]:"No limit"),detail("Visibility",visText,names[vc])),
+      categoryTable(result),
       h("p",{},timing+cue+explain));
   }
   if(current) draw(); else deal();

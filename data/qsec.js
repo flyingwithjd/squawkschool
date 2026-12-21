@@ -674,7 +674,7 @@ export default {
 "gl8-27":"adv",
 "gl8-28":"adv",
 "gl8-29":"pirep",
-"gl8-30":"pirep",
+"gl8-30":"atcwx",
 "gl8x-01":"sources",
 "gl8x-02":"sources",
 "gl8x-03":"obs",

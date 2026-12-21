@@ -13,8 +13,8 @@ export const PAGE_ORDER = {
   gl4: ["legs", "dir", "entry", "see", "row", "tower", "radar", "incursion", "kinds"],
   // GL7: air masses before fronts (a front is where two meet); wind shear next to thunderstorms
   gl7: ["circ", "press", "local", "stab", "moist", "cloud", "fog", "precip", "mass", "front", "ts", "llws"],
-  // GL8 opens with the METAR decoder
-  gl8: ["metar", "taf", "fb", "sources", "brief", "adv", "pirep", "obs", "charts", "atcwx"],
+  // Decode each report before applying it, then compare the weather along the route.
+  gl8: ["metar", "taf", "catgame", "fb", "fbcalc", "sources", "brief", "pirep", "charts", "gfa", "adv", "outlook", "obs", "atcwx"],
   // GL11 opens with the pilot's responsibilities; the rule book and course pages follow
   gl11: ["pic", "inop", "maint", "ad", "ntsb", "asrs", "system", "course", "presolo", "priv", "current"],
   // GL15: how your eyes work first, the legal definitions after
