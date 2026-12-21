@@ -1,61 +1,142 @@
-// Ground reference maneuvers (AFH 7): fly a fixed ground track in wind. Bank, crab and groundspeed are computed from the wind triangle
-// for a 90 KTAS airplane; bank uses tan(bank) = GS^2 * curvature / g. Illustrative model, not a procedure.
-import { frame, slider, chips, readout, svg, loop, ACC, FAINT, FAINT2 } from "./base.js?v=c7741bf882";
-import { s, reduced } from "../core/util.js?v=c7741bf882";
-import { T, topPlane } from "./shapes.js?v=c7741bf882";
-import { windField } from "./windfield.js?v=c7741bf882";
-const TAS = 90, G = 32.174, KT = 1.68781, SC = 0.17; // SVG units per foot
-function course(mode) { const pts = []; const R = 1300; // ft
-  if (mode === "point") { for (let i = 0; i < 360; i++) { const a = (i / 360) * Math.PI * 2; pts.push({ x: Math.cos(a) * R, y: -Math.sin(a) * R, tx: -Math.sin(a), ty: -Math.cos(a), k: 1 / R }); } return pts; }
-  const A = 1600, B = 500; // half-lengths of the straight legs (ft): rounded rectangle flown counterclockwise
-  const seg = []; const leg = (x0, y0, dx, dy, L) => seg.push({ L, f: (u) => ({ x: x0 + dx * u, y: y0 + dy * u, tx: dx, ty: dy, k: 0 }) });
-  const arc = (cx, cy, a0) => seg.push({ L: (Math.PI / 2) * R, f: (u) => { const a = a0 + u / R; return { x: cx + Math.cos(a) * R, y: cy - Math.sin(a) * R, tx: -Math.sin(a), ty: -Math.cos(a), k: 1 / R }; } });
-  // top leg westbound, left side southbound, bottom eastbound, right side northbound (screen y down): a left-hand circuit
-  leg(A, -(B + R), -1, 0, 2 * A); arc(-A, -B, Math.PI / 2); leg(-A - R, -B, 0, 1, 2 * B); arc(-A, B, Math.PI); leg(-A, B + R, 1, 0, 2 * A); arc(A, B, (3 * Math.PI) / 2); leg(A + R, B, 0, -1, 2 * B); arc(A, -B, 0);
-  const tot = seg.reduce((a, q) => a + q.L, 0), N = 480; let si = 0, acc = 0;
-  for (let i = 0; i < N; i++) { const d = (i / N) * tot; while (d > acc + seg[si].L) { acc += seg[si].L; si++; } pts.push(seg[si].f(d - acc)); } return pts; }
-import { responsive, vb } from "./phone.js?v=c7741bf882";
-export const mount = responsive(build);
-function build(host, opts, PH, saved) {
-  const F = frame(host, { heading:true, cls: "capin", corners: { tl: PH ? "Ground reference" : "Ground reference · top view", tr: "AFH 7 · model" } });
-  const el = svg(F.stage, vb(F, PH, [0, 0, 1600, 900], [270, -16, 1060, 790])), fs = PH ? 36 : 14; const CX = 800, CY = 400;
-  const wf = windField(F, el, { n: 70, op: 0.35 });
-  const g = s("g", {}, el); const trackG = s("g", {}, g);
-  const ref = s("g", {}, g); const plane = s("g", {}, g); topPlane(plane, { stroke: ACC, w: 22 }); plane.setAttribute("filter", "url(#gw)");
-  const hdgLine = s("line", { stroke: "#F2F1EC", "stroke-width": 2, opacity: 0.6, "stroke-dasharray": "6 6" }, g);
-  const label = T(g, 0, 0, "", { size: 16, op: 0.85, fill: ACC });
-  T(el, PH ? 1320 : 1540, PH ? 125 : 60, "N ↑", { anchor: "end", size: PH ? 36 : 16, op: PH ? 0.7 : 0.5 });
-  const st = { mode: opts.mode || "point", from: 270, kt: 15, u: 0, fly: true, ...saved }; let P = [], data = [];
-  const set = readout(F.ctrl, [["gs", "groundspeed"], ["crab", "wind correction"], ["bank", "bank needed"], ["leg", "headed"]]);
-  function solve() { const to = ((st.from + 180) * Math.PI) / 180, wx = Math.sin(to) * st.kt, wy = -Math.cos(to) * st.kt;
-    data = P.map((p) => { const tw = p.tx * wx + p.ty * wy, cross = wx * wx + wy * wy - tw * tw, gs = tw + Math.sqrt(Math.max(0, TAS * TAS - cross));
-      const ax = gs * p.tx - wx, ay = gs * p.ty - wy; const hdg = (Math.atan2(ax, -ay) * 180) / Math.PI, trk = (Math.atan2(p.tx, -p.ty) * 180) / Math.PI;
-      let crab = hdg - trk; crab = ((crab + 540) % 360) - 180; const v = gs * KT; const bank = (Math.atan((v * v * p.k) / G) * 180) / Math.PI;
-      return { gs, crab, bank, hdg, tw }; });
-    trackG.innerHTML = ""; const maxB = Math.max(...data.map((d) => d.bank), 1);
-    for (let i = 0; i < P.length; i += 2) { const a = P[i], b = P[(i + 2) % P.length], d = data[i];
-      s("line", { x1: CX + a.x * SC, y1: CY + a.y * SC, x2: CX + b.x * SC, y2: CY + b.y * SC, stroke: d.bank > 0.5 ? ACC : "#F2F1EC", "stroke-width": d.bank > 0.5 ? 2 + (d.bank / maxB) * 8 : 2, opacity: d.bank > 0.5 ? 0.25 + 0.75 * (d.bank / maxB) : 0.45, "stroke-linecap": "round" }, trackG); }
-    const iMax = data.reduce((m, d, i) => (d.bank > data[m].bank ? i : m), 0);
-    if (st.kt > 0 && !PH) { const p = P[iMax]; const nr = Math.hypot(p.x, p.y) || 1; T(trackG, CX + p.x * SC + (p.x / nr) * 40, CY + p.y * SC + (p.y / nr) * 40 + 6, `steepest ${Math.round(data[iMax].bank)}°`, { anchor: p.x < 0 ? "end" : "start", size: 15, op: 0.8 }); } }
-  function place() { const n = P.length, i = Math.floor(st.u * n) % n, p = P[i], d = data[i]; const x = CX + p.x * SC, y = CY + p.y * SC;
-    const bk = (d.bank * Math.PI) / 180; plane.setAttribute("transform", `translate(${x},${y}) rotate(${d.hdg}) scale(${0.09 * Math.cos(bk) ** 0.5},0.09)`);
-    const r = (d.hdg * Math.PI) / 180; hdgLine.setAttribute("x1", x); hdgLine.setAttribute("y1", y); hdgLine.setAttribute("x2", x + Math.sin(r) * 120); hdgLine.setAttribute("y2", y - Math.cos(r) * 120);
-    label.setAttribute("x", x + 40); label.setAttribute("y", y - 40); label.textContent = PH ? "" : `${Math.round(d.bank)}° bank`;
-    const side = d.crab > 0.5 ? "right" : d.crab < -0.5 ? "left" : ""; set("gs", `${Math.round(d.gs)} kt`); set("crab", side ? `${Math.abs(Math.round(d.crab))}° ${side}` : "none"); set("bank", `${Math.round(d.bank)}°`);
-    const rel = st.kt ? d.tw / st.kt : 0; set("leg", st.kt === 0 ? "no wind" : rel > 0.7 ? "downwind" : rel < -0.7 ? "upwind" : "crosswind");
-    const straight = p.k === 0; F.caption(st.mode === "point" ? "Turns around a point" : "Rectangular course", st.kt === 0 ? "No wind, no correction" : straight ? (rel > 0.7 ? "Downwind leg: fastest" : rel < -0.7 ? "Upwind leg: slowest" : "Crosswind leg: crab") : rel > 0.7 ? "Downwind: steepest bank" : rel < -0.7 ? "Upwind: shallowest bank" : "Crosswind: most crab"); }
-  function build() { P = course(st.mode); ref.innerHTML = "";
-    if (st.mode === "point") { s("circle", { cx: CX, cy: CY, r: 7, fill: "#F2F1EC", opacity: 0.8 }, ref); PH ? T(ref, CX, CY + 70, "reference point", { anchor: "middle", size: fs, op: 0.7 }) : T(ref, CX + 14, CY + 28, "reference point", { size: 14, op: 0.5 }); }
-    else { s("rect", { x: CX - 1600 * SC, y: CY - 500 * SC, width: 3200 * SC, height: 1000 * SC, fill: "none", stroke: FAINT2, "stroke-width": 1.5, "stroke-dasharray": "4 8" }, ref); T(ref, CX, CY + 6, "field boundary", { anchor: "middle", size: fs, op: PH ? 0.7 : 0.45 }); }
-    solve(); place(); }
-  F.explain(`The track stays fixed over the ground; the wind does not. Wind changes your <b>groundspeed</b>, so the bank needed to hold the same ground radius changes too: steepest when headed downwind (fastest), shallowest upwind. On straight legs, crab into the wind. The thick bright segments are where bank is steepest. <span class="src">AFH 7 · ACS PA.V.B.K2, K3</span> Model: 90 KTAS, about 1,300 ft radius.`);
-  chips(F.ctrl, [["point", "Turns around a point"], ["rect", "Rectangular course"]], st.mode, (v) => { st.mode = v; build(); }, { label: "Maneuver" });
-  slider(F.ctrl, { label: "Wind from", min: 0, max: 350, step: 10, value: st.from, fmt: (v) => `${String(v).padStart(3, "0")}°`, oninput: (v) => { st.from = v; wf.set(st.from, st.kt); solve(); place(); } });
-  slider(F.ctrl, { label: "Wind speed", min: 0, max: 25, step: 1, value: st.kt, fmt: (v) => `${v} kt`, oninput: (v) => { st.kt = v; wf.set(st.from, st.kt); solve(); place(); } });
-  const pos = slider(F.ctrl, { label: "Position", min: 0, max: 0.999, step: 0.002, value: st.u, fmt: (v) => `${Math.round(v * 100)}%`, oninput: (v) => { st.u = v; L.stop(); if (!reduced()) btn.textContent = "Fly"; place(); } });
-  const btn = document.createElement("button"); btn.className = "btn"; btn.type = "button"; btn.textContent = reduced() ? "Step" : st.fly ? "Pause" : "Fly"; F.ctrl.append(btn);
-  const L = loop(F, (now, dt) => { st.u = (st.u + dt / 26000) % 1; pos.set(st.u, false); place(); });
-  btn.onclick = () => { if (reduced()) { st.u = (st.u + 1 / 16) % 1; pos.set(st.u, false); place(); return; } if (btn.textContent === "Pause") { L.stop(); btn.textContent = "Fly"; } else { L.start(); btn.textContent = "Pause"; } };
-  wf.set(st.from, st.kt); build(); if (st.fly) L.start(); else L.stop();
-  return { snapshot: () => ({ ...st, fly: btn.textContent !== "Fly" }), destroy() { F.destroy(); } };
+// Rectangular course, turns around a point, S-turns. Keep one track,
+// compare equal seconds, and vary only the wind (AFH 7).
+import {frame,slider,chips,svg,loop} from "./base.js?v=c7741bf882";
+import {h,s,reduced} from "../core/util.js?v=c7741bf882";
+import {windField} from "./windfield.js?v=c7741bf882";
+import {bearing} from "./wind-math.js?v=c7741bf882";
+import {advance,groundPath,groundSample,stepPosition} from "./ground-track.js?v=c7741bf882";
+import {path,arrow,line,dot,group,box,label,blue,gold,ink,dim,many} from "./plot.js?v=c7741bf882";
+import {overhead,edge,steel,shadow,halo} from "./drafting.js?v=c7741bf882";
+
+const scale={point:.074,rect:.050,s:.040};
+const names={point:"Around a point",rect:"Rectangle",s:"S-turns"};
+const xy=({x,y},z)=>[180+x*z,148+y*z];
+const wing=v=>Math.round(Math.abs(v))===0?"":v>0?"R":"L";
+const turnLabel=v=>wing(v)?Math.round(Math.abs(v))+"° "+wing(v):"Level";
+function fields(){
+  const plots=["#102133","#142639","#182d40","#0e1e2e","#152939"];
+  return box(0,0,360,299,shadow,"none",0)+many(35,i=>{
+    const a=i%5,b=Math.floor(i/5);
+    const w=[56,74,99,60,71][a],x=[0,56,130,229,289][a],y=b*43;
+    const rows=i%2?many(8,j=>line(x+4,y+3+5*j,x+w-4,y+3+5*j,edge,.6)):
+      many(11,j=>line(x+3+j*(w-6)/10,y+3,x+3+j*(w-6)/10,y+39,edge,.7));
+    return box(x+.7,y+.7,w-1.4,41.6,plots[(i*7+b*3)%5],"#243748",1)+`<g opacity=".29">${rows}</g>`;
+  })+many(8,i=>{
+    const [a,b]=[[58,257],[130,86],[289,129],[230,258],[55,43],[290,215],[55,215],[230,86]][i];
+    return many(6,j=>dot(a-2+3*Math.sin(j*i+4),b+3+j*5,2+.7*Math.cos(j+1),"#0b2025","#305161",.75));
+  })+path("M-4 181Q30 164 23 139T72 78Q124 63 149 25L182 -7","#2f5269",5)+
+    path("M-4 181Q30 164 23 139T72 78Q124 63 149 25L182 -7","#172f48",3);
+}
+const structure=(x,y,z=1)=>group(path("M-12 -6H8L14 -1V11H-6L-12 6Z","none",0,shadow)+
+  box(-12,-6,20,12,"#465977","#aec4da",0)+path("M-12 0H8V6H-12Z",steel,.7,"#223953")+
+  line(-9,-5,-9,5,steel)+dot(13,-3,3,edge,dim),x,y,0,z);
+function terrain(mode){
+  if(mode==="rect")return box(100,123,160,50,"#243e47","#9bbcbf",1)+
+    many(13,i=>line(104+12*i,126,104+12*i,170,"#35535d",2))+
+    path("M98 121H262V175H98Z","#738b9d",.8)+structure(245,136,.63)+
+    group(label(0,5,"Field",ink),173,149);
+  if(mode==="point")return dot(180,148,32,"#10202b",edge)+structure(180,148,1.25)+
+    line(163,148,197,148,gold)+line(180,132,180,164,gold)+halo(180,148,12,gold);
+  return line(180,0,180,299,steel,9)+line(180,0,180,299,"#24384d",7)+
+    line(180,0,180,299,dim,1,"7 4")+many(3,i=>line(164,44+i*104,196,44+i*104,blue,2))+
+    structure(62,116)+structure(308,218)+label(83,59,"Road",ink)+path("M108 54H145L174 66",dim,1);
+}
+export function mount(host,{mode="point",draft={}}={}){
+  const st=draft.track??={mode,from:270,kt:15,u:mode==="rect"?stepPosition(mode,0):0,fly:false};
+  const F=frame(host,{cls:"track-scene",heading:true,corners:{tl:names[mode],tr:"90 KTAS"}});
+  F.stage.style.aspectRatio="360/297";
+  const art=svg(F.stage,"0 0 360 297");
+  s("g",{},art).innerHTML=fields();
+  const field=s("g",{},art);
+  const wind=windField(F,s("g",{transform:"scale(.3)"},art),{w:1200,h:990,n:70,op:.66});
+  const track=s("g",{},art);
+  const plane=s("g",{},art);
+  const vector=s("g",{},art);
+  const info=h("div",{class:"viz-key axes-strip"});
+  const values=["Groundspeed","Wind correction","Bank"].map(title=>{
+    const v=h("b");info.append(h("div",{},h("span",{},title),v));return v;
+  });
+  F.stage.after(info);
+  chips(F.ctrl,[["point","Circle"],["rect","Rectangle"],["s","S-turns"]],st.mode,m=>{
+    stop();st.mode=m;st.u=m==="rect"?stepPosition(m,0):0;draw();
+  },{label:"Ground track"});
+  const action=h("div",{class:"track-play"});
+  const fly=h("button",{class:"chip",type:"button"},"Fly");
+  const step=h("button",{class:"chip",type:"button"},"Step");
+  action.append(step,fly);
+  F.ctrl.append(action);
+  const pos=slider(F.ctrl,{label:"Position",min:0,max:1,step:.001,value:st.u,fmt:n=>Math.round(100*n)+"%",
+    oninput:n=>{stop();st.u=n;place();}});
+  slider(F.ctrl,{label:"Wind from",min:0,max:350,step:10,value:st.from,fmt:bearing,oninput:n=>{st.from=n;draw();}});
+  slider(F.ctrl,{label:"Wind speed",min:0,max:25,value:st.kt,fmt:n=>n+" kt",oninput:n=>{st.kt=n;draw();}});
+  const text=h("div",{class:"track-values"});
+  F.explainEl.style.display="";
+  F.explainEl.append(text);
+  const why=h("div");F.explainEl.append(why);
+  let elapsed=0;
+  // Time compression is fixed. Along-track speed responds to the wind.
+  const clock=loop(F,(_,dt)=>{
+    elapsed+=dt;if(elapsed<33)return;
+    st.u=advance(st.mode,st.u,st.from,st.kt,elapsed*.003);
+    elapsed=0;
+    if(st.mode==="s"&&st.u===1)stop();
+    place();
+  },{always:true});
+  function stop(){
+    st.fly=false;clock.stop();fly.textContent="Fly";elapsed=0;
+  }
+  function play(){
+    if(st.u>=1)st.u=0;
+    st.fly=true;fly.textContent="Pause";clock.start();
+  }
+  step.onclick=()=>{stop();st.u=stepPosition(st.mode,st.u);place();};
+  fly.onclick=()=>st.fly?stop():play();
+  function place(){
+    const {mode,from,kt,u}=st;
+    const d=groundSample(mode,u,from,kt);
+    const [x,y]=xy(d,scale[mode]);
+    plane.setAttribute("transform",`translate(${x},${y}) rotate(${d.heading})`);
+    const hdg=bearing(d.heading),trk=bearing(d.track);
+    const crab=wing(d.correction)?turnLabel(d.correction):"None";
+    const bank=turnLabel(d.bank),gs=Math.round(d.gs)+" kt";
+    [gs,crab,bank].forEach((v,i)=>{if(values[i].textContent!==v)values[i].textContent=v;});
+    pos.set(u,false);
+    const msg=`Track ${trk}  ·  Heading ${hdg}`;
+    if(text.textContent!==msg)text.textContent=msg;
+    art.setAttribute("aria-label",`${names[mode]}. North up. ${msg}. Groundspeed ${gs}. Wind correction ${crab}. Bank ${bank}.`);
+  }
+  function draw(){
+    const {mode,from,kt}=st,z=scale[mode];
+    const xyAt=u=>xy(groundPath(mode,u),z);
+    const lines=many(160,i=>{
+      const a=i/160,b=(i+1)/160;
+      const {bank}=groundSample(mode,(a+b)*.5,from,kt);
+      return line(...xyAt(a),...xyAt(b),bank?gold:blue,bank?1.35+Math.abs(bank)*.117:1.8);
+    });
+    // Time ticks are integrated at half-second intervals.
+    let ticks="",u=0;
+    for(let n=0;n<400;n++){
+      if(n%10===0)ticks+=dot(...xyAt(u),2.55,ink,shadow,.85);
+      const next=advance(mode,u,from,kt,.5);
+      if(next<u||next===1)break;
+      u=next;
+    }
+    field.innerHTML=terrain(mode);
+    track.innerHTML=`<g stroke-linecap="round">${lines}</g>${ticks}`;
+    plane.innerHTML=dot(0,0,21,"#06121edd")+
+      arrow(0,-13,0,-34,blue,1.9,6)+overhead(0,0,55);
+    vector.innerHTML=label(338,23,"N",ink)+arrow(338,49,338,29,ink,1.65,5)+
+      (kt?dot(23,25,20,"#101a27ee",edge)+group(arrow(0,-14,0,14,gold,2.4,7),23,25,from):"");
+    wind.set(from,kt);
+    F.corner("tl",names[mode]);
+    F.corner("tr",kt?bearing(from)+" · "+kt+" kt":"Calm");
+    const task=mode==="s"?"Cross the road at right angles. Step to halfway to see the bank reverse through level as you cross.":
+      mode==="point"?"Watch the bank as you circle the barn at a steady 90 KTAS.":
+      "Compare the crab on each straight leg, then the bank in each corner.";
+    why.innerHTML=task+" White dots mark 5 seconds of flight. A thicker gold line means a steeper bank. This 90 KTAS model uses 1,300 ft turns and omits roll time. <span class='src'>AFH 7</span>";
+    place();
+  }
+  draw();
+  if(st.fly&&!reduced())play();else stop();
+  return F;
 }

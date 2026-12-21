@@ -581,6 +581,20 @@ const charts = {
       line("M185 73H212L206 69M212 78H185L191 82",cyan,1.4)+
       line("M8 109H292",dim)+label(13,131,"ATC assigned",soft,14,"start")+label(282,132,v.lines[2][1],i?risk:gold,19,"end");
   },
+  slipPlan(i){
+    const x=i?167:48;
+    return at(0,31,0,.84,ridges(93,25))+ground()+
+      times(7,j=>pine(60+j*11,118,.49+.25*Math.cos(j)))+
+      hangar(266,115,.83)+rect(197,117,103,5,ink,0)+
+      line("M197 109v16",cyan,1.4)+line("M12 62L220 116",cyan,1.5,"5 4")+
+      (i?line("M167 62L209 116",risk,2,"3 3"):
+        line("M49 61L142 96L220 116",gold,2))+
+      aircraft(x,50,80,i?-3:-6)+
+      rect(7,4,286,24,bg,4)+label(13,21,i?"Gusts":"Steady",soft,13,"start")+
+      label(286,21,i?"Above target speed":"At target speed",i?risk:ink,13,"end")+
+      label(13,140,i?"Traffic lost from view":"Runway clear",i?risk:ink,13,"start")+
+      label(230,140,i?"Close in":"Long final",soft,13);
+  },
   records(i,v) {
     return rect(13,12,274,123,bg,8,dim)+rect(14,13,272,26,navy,7)+
       label(27,31,v.head,soft,12.6,"start")+v.lines.map(([k,n],j)=>

@@ -2,6 +2,51 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "fl6-02": [
+    "The airplane heads west while the wind comes from the west. How does the bank compare to the eastbound side at the same radius?",
+    "Shallower now", "Steeper now",
+    "You are heading into the wind. The lower groundspeed requires less turning force for the same ground radius.", "AFH 7"
+  ],
+  "fl6-14": [
+    "At the same airspeed the wind now pushes you away from the runway on downwind. How does the crab change?",
+    "Point slightly toward the runway", "Keep pointing away from the runway",
+    "Point into the wind enough to hold a track parallel to the runway. Confirm the spacing against outside references.", "AFH 7, 8"
+  ],
+  "fl6-09": [
+    "Now the objective is greatest distance in still air. Which published speed should you look up?",
+    "Best glide", "Minimum sink",
+    "Minimum sink buys time. Best glide provides the greatest still-air distance per foot of height in the specified configuration.", "AFH 3 · C172S POH 3"
+  ],
+  "fl5-01": [
+    "Instead of slipping, you just lower the nose to get rid of the same excess height. Where can the energy go?",
+    "Into extra airspeed and a longer float", "Into less airspeed and a shorter float",
+    "Trading height for speed can put you over the runway too fast. A planned slip increases drag, letting you lose height while managing speed.", "AFH 9"
+  ],
+  "fl5-03": [
+    "Wind from the left. Which combination helps you stay on the original track in a forward slip?",
+    "Lower the left wing and use right rudder", "Lower the right wing and use left rudder",
+    "The airplane slips toward the low wing. Slipping into the wind helps you stay on track while the nose is yawed away.", "AFH 9"
+  ],
+  "fl5-09": [
+    "A different airplane’s handbook tells you to avoid steep slips with the flaps extended. Which guidance applies?",
+    "That airplane’s guidance", "The 172S example with the 20° note",
+    "Flap wake and tail airflow depend on the aircraft. Review its limitations and procedures and agree on the plan with your instructor.", "AFH 9 · C172S POH 4"
+  ],
+  "wx2-01": [
+    "You’re tracking north. Wind now pushes you east. Which way should the nose point to hold course?",
+    "A little west of north", "A little east of north",
+    "The push is toward the east, so the wind comes from the west. Aim a little into it to keep the ground track north.", "PHAK 16"
+  ],
+  "wx2-05": [
+    "You crabbed into a left crosswind. You’re changing to wing-low. What keeps you aligned?",
+    "Left wing low and right rudder", "Right wing low and left rudder",
+    "Lower the wing toward the wind to stop drift and use opposite rudder to bring the nose onto the runway heading.", "AFH 9"
+  ],
+  "wx2-09": [
+    "With a constant ground radius and airspeed, what happens to bank as you turn from downwind toward upwind?",
+    "It decreases", "It increases",
+    "You cover less ground per second as you lose the tailwind. Less turning force is needed for the same radius.", "AFH 7"
+  ],
   "fg36-1": [
     "The angle off the nose decreases from 40° to 30°. Wind stays at 20 kt. Which reading falls to 10 kt?",
     "The crosswind", "The headwind",

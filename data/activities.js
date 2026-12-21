@@ -162,7 +162,7 @@ export const ACTIVITIES = {
   "fl5/risk": ["Compare Planned and Unplanned. Which clues would stop you from trying to save the approach?"],
   // FL6 · Basic Flight Proficiency
   "fl6/point": ["Advance around the point using Step. Find where the groundspeed and bank are greatest."],
-  "fl6/rect": ["Set a wind across the field. Compare the correction on the straight legs with the bank in each turn."],
+  "fl6/rect": ["Compare the two long legs, then try S-turns. Step to 50% and check the bank over the road."],
   "fl6/emer": ["Keep the height fixed and compare Calm with Headwind. Can you still reach the field in this model?"],
   // WX4 · Density Altitude
   "wx4/da": ["Hold the field elevation steady. Change the altimeter setting, then the temperature, one at a time."],

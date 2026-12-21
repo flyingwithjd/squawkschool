@@ -134,7 +134,7 @@ export const PROMPTS = {
 
   "wx2/wca": ["Which way must the nose point to keep the ground track on course in this wind?", "To fly a course"],
   "wx2/crab": ["Switch between crab and slip. What changes about where the nose points?", "On final"],
-  "wx2/pat": ["Which two sides of the rectangle need the largest heading correction to stay on track?", "In the pattern"],
+  "wx2/pat": ["With wind from 270°, which straight legs of the rectangle need the largest heading correction?", "In the pattern"],
 
   "wx3/shear": ["Trace the path through the shear. What changes in airspeed could you see in quick succession?", "Along one path"],
   "wx3/mech": ["Which side of an obstacle would you expect the turbulence on if the wind reversed?", "Hangars"],

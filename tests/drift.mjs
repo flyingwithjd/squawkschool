@@ -1,0 +1,76 @@
+import assert from "node:assert/strict";
+import {diagramTest} from "./viz-driver.mjs";
+import {groundPath,groundSample,stepPosition,advance} from "../js/viz/ground-track.js";
+import {approach} from "../js/viz/slip.js";
+
+const near=(n,v,t=1e-7)=>assert.ok(Math.abs(n-v)<t,n+" expected "+v);
+const rad=d=>d*Math.PI/180;
+const vel=a=>[Math.sin(rad(a)),-Math.cos(rad(a))];
+for(let kt=-15;kt<=15;kt++){
+  const crab=approach("crab",kt),side=approach("side",kt),fwd=approach("fwd",kt);
+  near(Math.sin(rad(crab.heading))*65,kt);
+  near(crab.bank,0);near(crab.rudder,0);
+  near(side.heading,0);near(Math.sign(side.bank),Math.sign(kt));near(side.rudder,-side.wing);
+  assert.ok(fwd.heading*fwd.bank<0&&fwd.rudder*fwd.bank<0);
+}
+let count=0;
+for(const mode of ["point","rect","s"]){
+  for(let i=0;i<=1000;i++){
+    const u=i/1000;
+    const p=groundPath(mode,u);
+    const q=groundPath(mode,Math.min(1,u+1e-6));
+    if(i<1000)near((Math.atan2(q.x-p.x,p.y-q.y)*180/Math.PI-p.track+540)%360-180,0,.001);
+    for(let from=0;from<360;from+=10)for(const kt of [0,15,25]){
+      count++;
+      const c=groundSample(mode,u,from,kt);
+      const [hx,hy]=vel(c.heading),[tx,ty]=vel(c.track),[wx,wy]=vel(from);
+      near(90*hx-kt*wx,c.gs*tx);near(90*hy-kt*wy,c.gs*ty);
+      assert.ok(Math.abs(c.bank)<45);
+      near(Math.tan(rad(c.bank))*32.174*Math.cos(rad(c.correction)),p.turn*(c.gs*6076.11549/3600)**2/1300);
+      if(i!==1000){
+        const r=advance(mode,u,from,kt,.001),end=groundPath(mode,r);
+        near(Math.hypot(p.x-end.x,p.y-end.y)*1000,c.gs*6076.11549/3600,.004);
+      }
+    }
+  }
+}
+for(const u of [0,.5,1]){
+  const p=groundPath("s",u);
+  near(p.x,0);near(p.y,5200*u-2600);near(p.track,u===.5?270:90);near(p.turn,0);
+}
+for(const u of [.25,.75])near(groundPath("s",u).x,u===.25?1300:-1300);
+const start=stepPosition("rect",0);
+near(groundSample("rect",start,270,15).gs,105);near(groundSample("rect",start+.5,270,15).gs,75);
+console.log(count,"maneuver, position and wind cases");
+await diagramTest(async({p,open,fit,press})=>{
+  const slip=await open("wx2/crab",".slip-scene");
+  const tab=(f,m)=>press(f.locator(`button[data-v=${m}]`));
+  const read=f=>f.locator(".axes-strip b").allTextContents();
+  assert.deepEqual(await read(slip),["Level","Coordinated","Right 9°"]);
+  await fit(slip);
+  await tab(slip,"side");
+  assert.deepEqual(await read(slip),["Right low","Left","Aligned"]);
+  for(const w of ["-15","0","15"]){
+    await slip.locator("input").fill(w);
+    if(w==="0")assert.deepEqual(await read(slip),["Level","Coordinated","Aligned"]);
+    await fit(slip);
+  }
+  await tab(slip,"fwd");await fit(slip);
+  assert.deepEqual(await read(slip),["Right low","Left","Left"]);
+  const f=await open("fl6/rect",".track-scene");
+  await fit(f);
+  const go=()=>press(f.getByRole("button",{name:"Step"}));
+  const level=await read(f);
+  assert.deepEqual(level,["105 kt","None","Level"]);
+  await tab(f,"point");await fit(f);
+  assert.deepEqual(await read(f),["105 kt","None","37° L"]);
+  await tab(f,"s");await fit(f);
+  await go();assert.match((await read(f))[2],/R$/);
+  await f.locator("input").first().fill("0.5");
+  assert.deepEqual(await read(f),["75 kt","None","Level"]);
+  await go();assert.match((await read(f))[2],/L$/);
+  await press(f.locator(".track-play button").last());
+  await p.waitForTimeout(350);
+  assert.ok(Number(await f.locator("input").first().inputValue())>.563);
+  await go();await fit(f);
+});

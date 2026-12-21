@@ -133,7 +133,7 @@ export const ANSWERS = {
 
   "wx2/wca": "Point into the wind by enough to cancel the drift. A wind from the left calls for a heading left of the desired track.",
   "wx2/crab": "In a crab the nose points into the wind while the ground track follows final. In a wing-low sideslip the nose lines up with the runway and bank into the wind counters drift.",
-  "wx2/pat": "The legs across the wind need the most crab, in opposite directions. The directly upwind and downwind legs have different groundspeeds but need no crab.",
+  "wx2/pat": "The northbound and southbound legs need the most crab. Point a little west on each, left on the northbound leg and right on the southbound leg. The eastbound and westbound legs need none.",
 
   "wx3/shear": "A sudden headwind can increase indicated airspeed. A downdraft and a shift toward a tailwind can quickly follow, taking away that gain and more.",
   "wx3/mech": "On the downwind side. Reverse the wind and the turbulent area shifts to the opposite side of the obstacle.",

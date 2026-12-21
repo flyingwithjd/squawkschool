@@ -3,6 +3,7 @@
 import { h, s } from "../core/util.js?v=c7741bf882";
 import { frame, chips, slider } from "./base.js?v=c7741bf882";
 
+import {ridges,hangar,pine} from "./drafting.js?v=c7741bf882";
 const plane=new URL("../../assets/skyhawk-small.png",import.meta.url).href;
 const sink=600, horizontal=72, field=6;
 export function footprint(height,wind) {
@@ -16,7 +17,7 @@ const ft=n=>n.toLocaleString("en-US")+" ft";
 
 export function mount(host) {
   const F=frame(host,{cls:"glide-range route-lesson",heading:true,
-    corners:{tl:"Glide distance", tr:"Not to scale"}});
+    corners:{tl:"Glide distance", tr:"Height exaggerated"}});
   const chart=s("svg",{class:"full",role:"img"},F.stage);
   const height=slider(F.ctrl,{label:"Height",min:1200,max:3600,step:300,value:3000,fmt:ft,oninput:update});
   const wind=chips(F.ctrl,[["-12","Headwind"],["0","Calm"],["12","Tailwind"]],"-12",update,{label:"Wind along the path"});
@@ -40,7 +41,12 @@ export function mount(host) {
     chart.replaceChildren();
     chart.setAttribute("viewBox",`0 0 ${W} ${H}`);
     s("rect",{width:W,height:base,fill:"#102033"},chart);
-    s("rect",{y:base,width:W,height:H-base,fill:"#17262a"},chart);
+    // Distant landmarks sit behind the plotted height scale. The glide
+    // calculation still assumes a flat, obstacle-free corridor to the field.
+    s("g",{transform:`translate(0 ${base}) scale(${W/360} 1)`,opacity:.62},chart).innerHTML=ridges(0,35);
+    s("g",{opacity:.8},chart).innerHTML=hangar(x(6)+3,base-1,.75)+
+      Array.from({length:13},(_,i)=>pine(x(.7+i*.24),base,.3+.2*Math.sin(3*i+1))).join("");
+    s("rect",{y:base,width:W,height:H-base,fill:"#111e26"},chart);
     for(let tick=0;tick<=9;tick++){
       line(`M${x(tick)} 0V${base}`,"#82b5dc1c");
       if(tick%3===0||W>540) {
@@ -62,6 +68,10 @@ export function mount(host) {
     }
     line(`M${origin} ${base}V${sy}`,ice,1.1,"3 4");
     line(`M${origin} ${sy}L${x(nm)} ${base}`,gold,2.4);
+    for(let minute=1;minute<ftAbove/sink;minute++){
+      s("circle",{cx:x((horizontal+w)*minute/60),cy:y(ftAbove-minute*sink),r:3.6,
+        fill:"#122234",stroke:gold,"stroke-width":1.55},chart);
+    }
     s("circle",{cx:x(nm),cy:base,r:5,fill:gold,stroke:"#41372a","stroke-width":1.5},chart);
     const span=Math.min(origin*1.64,113);
     s("image",{x:-span/2,y:-span*.166,width:span,height:span*.332,
@@ -82,7 +92,7 @@ export function mount(host) {
       `That’s ${difference} NM beyond the field in a straight line.`)
       +" "+(w ? `At ${speed} kt groundspeed, compare the gold path with the dashed calm path.` :
       "Try a headwind. Does the time aloft change?");
-    compare.textContent="Example only. Horizontal airspeed 72 kt, sink 600 ft/min. Flat terrain, no turns or approach allowance. Use the aircraft’s glide chart and leave margin.";
+    compare.textContent=`One ring per minute. ${ft(h)} ÷ 600 ft/min gives ${duration}. At ${speed} kt over the ground that’s ${distance}. Model only. Horizontal airspeed 72 kt, flat terrain, no turns or approach allowance. Use the aircraft’s glide chart and leave margin.`;
     draw();
   }
   const observer=new ResizeObserver(draw);
