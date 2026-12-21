@@ -82,22 +82,47 @@ export default {
       viz: [{ type: "front" }, { type: "front-chart" }],
       kdr: { k: "Read four front symbols and explain why weather can arrive before the surface front.", d: "Compare reports and chart times to reassess the runway and the route.", r: "Assuming the line marks the edge of hazardous weather.", codes: ["PA.I.C.K3e"] } },
     { id: "ts", label: "Thunderstorms and icing · PHAK 12", title: "Thunderstorms and icing",
-      body: `<p>Thunderstorms need <strong>moisture, instability and lift</strong>. During the cumulus stage, updrafts build the cloud. Falling precipitation and downdrafts alongside updrafts mark the mature stage, usually the most violent. Downdrafts dominate as the storm dissipates. <span class="src">PHAK 12</span></p>`,
-      viz: { type: "tslife" },
-      body2: `<p>Hail, lightning, turbulence, wind shear and icing can threaten you beyond the visible cloud. Avoid thunderstorms. Give severe storms and those with intense radar echoes at least 20 miles, especially under the anvil. Go around a [[squall line]] or wait it out. <span class="src">AIM 7-1</span></p>
-<p><strong>Structural icing</strong> can begin when supercooled liquid drops hit and freeze on the airplane. Small drops freezing quickly leave rough white [[rime ice]]. Larger drops can spread before freezing into [[clear ice]] (glaze). [[Mixed ice]] has features of both.</p>
-<p>Check temperatures and visible moisture together, including freezing rain below clouds. Avoid icing in this 172S. Flight into known icing conditions is prohibited. <span class="src">PHAK 12 · AIM 7-1 · POH 2</span></p>
-<p><strong>Why is a rain shaft more than a visibility problem?</strong> Precipitation can drag air downward, and evaporation accelerates the cooling. A powerful downdraft can spread beyond the rain. Intense rain or hail ingestion can even disrupt an engine. Avoid the storm and its outflow instead of looking for a way through on the display. <span class="src">PHAK 12 · AIM 7-1</span></p>
-<p><strong>No funnel visible?</strong> A tornado is a violently rotating column in contact with the surface. Condensation may show only part of it and rain can hide it. Treat rotating storms as hazards well beyond the visible cloud. Never try to get under one for a better look. <span class="src">PHAK 12 · AWH</span></p>`,
-      kdr: { k: "Thunderstorm ingredients, life cycle and hazards; icing conditions.", d: "Plan around storms with a 20 NM margin, or wait.", r: "Thinking a gap or a dark area under a storm is safe to fly through.", codes: ["PA.I.C.K3h", "PA.I.C.K3i", "PA.I.C.R1c"] } },
+      body: `<p><strong>Watch the air inside one cell.</strong> Lift starts moist air rising. Instability lets it keep going. An updraft builds a towering cloud in the cumulus stage.</p>
+<p>Falling precipitation drags air down. Evaporation cools the air, strengthening the descent. Now rising and sinking air meet in the <strong>mature stage</strong>, usually the most violent. Downdrafts eventually cut off the supply of warm, moist air. Even a dissipating cell can send a gust front across the airport. <span class="src">PHAK 12 · AWH 22</span></p>
+<p><strong>Leave room on the map.</strong> Use at least <strong>20 NM</strong> around thunderstorms when planning. Hail, lightning, turbulence and outflow can reach beyond the rain, especially under an anvil. Allow extra room for growth, movement and radar delay. Detour well clear of a [[squall line]] or wait. Never try to slip under, over or between its cells. <span class="src">AC 91-92 p. 15 · AIM 7-1-27</span></p>
+<details class="worked"><summary>What can the rain hide?</summary><p>Inside a rain shaft, heavy rain and hail can disrupt an engine. A storm embedded in other clouds can be invisible. Even a tornado, a rotating column of air reaching the ground, may show only part of a funnel. Keep your distance even if you can see daylight beyond the rain. <span class="src">AWH 22</span></p></details>`,
+      viz: [{ type: "tslife" }, {type: "ice-shapes"}],
+      body2: `<p><strong>Can you get wing ice without a storm?</strong> Yes. Even quiet layers of cloud can hold supercooled water, liquid drops below freezing. Watch especially from 0 to −20 °C in visible moisture. Colder air can contain liquid drops too. <span class="src">AWH 20</span></p>
+<p>Small drops that freeze on impact trap air in rough, white [[rime ice]]. Larger drops can flow back before freezing into [[clear ice]] or glaze. [[Mixed ice]] combines the textures. All three can disrupt airflow and raise stall speed.</p>
+<p><strong>Look below the cloud too.</strong> Freezing rain or drizzle can deliver supercooled large drops (SLD) well aft of the leading edge. Pitot heat won’t protect the wings. This 172S prohibits flight into known icing conditions. Avoid the hazard and, if surprised, exit promptly using the aircraft checklist. <span class="src">AWH 20 · 172S POH 2, 3</span></p>`,
+      kdr: { k: "Trace a cell’s life cycle and explain how drops change the wing.", d: "Choose a route well clear of storms and icing or wait.", r: "Trusting a gap in the rain or a smooth-looking coating.", codes: ["PA.I.C.K3h", "PA.I.C.K3i", "PA.I.C.R1c"] } },
     { id: "scn", label: "Flight decisions", title: "Read the sky before you go",
-      body: `<p>Use the shape of the clouds and the wind to decide if your plan still works.</p>`,
+      body: `<p>Start with a flight window, then use the new wind and cloud clues to decide whether you’d still go.</p>`,
       viz: { type: "scenario", opts: { set: "gl7" } },
-      kdr: { k: "Weather theory decisions: cold fronts and mountain wave.", d: "Predict the weather a front or ridge will bring.", r: "Fronts and terrain-driven turbulence.", codes: ["PA.I.C.R1", "PA.I.D.R3"] } },
+      kdr: { k: "Recognize a frontal passage and the clues to mountain waves.", d: "Predict the weather a front or ridge will bring.", r: "Fronts and terrain-driven turbulence.", codes: ["PA.I.C.R1", "PA.I.D.R3"] } },
   ],
 };
 
 export const reasoning = {
+  "ts": {
+    question: "The rain is retreating. Why did the windsock just swing around?",
+    why: "Evaporation helps cool the descending air. When that dense air hits the ground, it spreads sideways. Its leading edge can reach the airport while the rain is still miles away.",
+    change: "You can see the field through a bright gap under the anvil. What could still cross your route?",
+    answer: "Hail, gusts and turbulent air extend beyond the visible cloud. Keep well clear. Allow at least 20 NM around thunderstorms, extra room for change, or wait it out.",
+    find: "cumulus mature dissipating stages, gust front, anvil, storm avoidance distance, thunderstorm outflow, funnel cloud",
+    source: "AWH 22 · AIM 7-1-27 · AC 91-92 §8.2",
+  },
+  "ts/2": {
+    question: "Why can a glossy film be as urgent as a rough white ridge?",
+    why: "Water that stays liquid after impact can spread before it freezes. Clear ice can be difficult to see and can change the wing’s shape far back from the leading edge.",
+    change: "The cloud base is above the route, but freezing drizzle falls below it. Does flying beneath the cloud solve the problem?",
+    answer: "No. Supercooled drops can reach the airplane in the precipitation. Stay clear of icing and use the airplane’s escape checklist promptly if ice appears.",
+    find: "clear ice vs rime ice, glaze ice, mixed icing, freezing drizzle below cloud, supercooled large drops, wing contamination",
+    source: "AWH 20 · 172S POH 2, 3",
+  },
+  "llws": {
+    question: "Why can airspeed change so fast when the airplane hasn’t had time to slow over the ground?",
+    why: "The airplane has inertia. Its speed over the ground barely changes at first, but a sudden drop in headwind reduces the flow over the wing. Lift can fall before the pilot sees much change in groundspeed.",
+    change: "On climbout the wind changes from a 6 kt headwind to a 35 kt tailwind. Why compare 41 kt instead of 29?",
+    answer: "The along-track wind reverses direction. Losing 6 kt of opposing wind and gaining 35 kt from behind makes a 41 kt swing. The airspeed response depends on how fast you cross that change.",
+    find: "headwind loss, tailwind gain, wind shear layer, TAF WS group, gust front, microburst, wind shear at night",
+    source: "AIM 7-1-24 · AWH 19, 22, 27",
+  },
   "mass": {
     question: "Cold, dry air leaves a clear shoreline and crosses much warmer water. Why look for snow on the far shore?",
     why: "The lake can add heat and moisture from below. Rising air cools and may form narrow bands of cloud and snow. A small change in wind can shift the band to another airport.",

@@ -461,7 +461,7 @@ export const CASES = {
   "gl7/llws": example("Two winds over one runway", "windLayer", weather,
     scene("Arrival", "A forecast for an eastbound arrival shows 09006KT at the surface and WS015/09040KT above.", "You’re approaching toward 090° true. Both arrows show where the air moves.",
       "What happens to the headwind as you descend?",
-      "It drops from 40 kt to 6 kt. If that change is abrupt, airspeed can fall before the airplane has time to accelerate. The upper wind is at 1,500 ft AGL. The forecast gives the two winds, not a promised loss on your airspeed indicator."),
+      "The headwind falls from 40 kt at 1,500 ft AGL to 6 kt at the surface. That’s a 34 kt difference. A quick change can reduce airspeed before the airplane accelerates. The actual loss depends on how abruptly the wind changes and how the airplane responds."),
     scene("Departure", "The surface wind is 09006KT. The top of the shear layer is forecast as WS010/27035KT.", "The surface wind still favors a departure toward 090° true. Look at the wind above it.",
       "Why is the light windsock a poor reason to depart?",
       "A 6 kt headwind at the surface becomes a 35 kt tailwind at 1,000 ft AGL. That is a 41 kt change along the flight path. Airspeed and climb performance can drop. Wait for better conditions and check current reports."),

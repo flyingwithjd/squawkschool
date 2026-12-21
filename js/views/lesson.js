@@ -59,6 +59,7 @@ const views = {
   "wx4/da": ["Three heights", "Same airspeed"],
   "wx4/eff": ["Takeoff", "Ridge clearance"],
   "gl7/press": ["Station plot", "Wind barb"],
+  "gl7/ts": ["Life cycle", "Wing icing"],
   "gl7/front": ["Cross section", "Surface chart"],
   "gl7/fog": ["How fog forms", "View on final"],
   "gl7/precip": ["Visibility", "Warm layer"],
@@ -204,7 +205,7 @@ export function renderPage(sec, S0, terms = autoTerms, lesson = null, exampleInd
   if (S0.viz) {
     const opts = [].concat(S0.viz);
     const v = opts[0];
-    const vh = h("div", { class:onRamp ? "page-visual ramp-host" : "page-visual" });
+    const vh = h("div", { class:onRamp ? "page-visual ramp-host" : "page-visual", "data-lesson-page":key });
     // Keep the first heading with its body. Ramp shortcuts use each heading
     // to connect the selected component to the right part of the reading.
     if (v.before) pr.before(vh);

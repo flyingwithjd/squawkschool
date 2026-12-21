@@ -129,19 +129,19 @@ export const SCEN2 = {
       deb: "Match the surface, slope and obstacles to reliable performance data. Change the plan if you can’t establish a margin." },
   ],
   gl7: [
-    { id: "front", t: "A cold front this afternoon", reading: "gl7/front", acs: ["PA.I.C.R1"], src: "PHAK 12 · AWH 10",
+    { id: "front", t: "A cold front this afternoon", reading: "gl7/front", acs: ["PA.I.C.R1"], src: "PHAK 12 · AWH 10, 11 · PHAK 11",
       set: "You plan a 2 p.m. local flight. A cold front is approaching from the west and a line of rapidly growing cumulus is forecast near the airport by midafternoon.",
       steps: [
         { q: "Which plan gives you useful margin?", o: [
           ["Delay and reassess after the front passes.", "best", "Rapid growth near a front can bring gusts, shifts and storms. Reassess from the ground instead of racing the change."],
           ["Stay in the pattern until the wind changes.", "poor", "A wind shift or gust front can arrive before the rain and disrupt the landing."],
           ["Fly east until the first cells arrive.", "poor", "Going east may leave the front between you and the only runway you planned to use."]] },
-        { q: "The clouds clear, but the wind swings across the runway and starts gusting. What needs another look?", o: [
-          ["Crosswind, gusts and your own limits.", "best", "Clearer air behind a front can still be turbulent. Check the new components against aircraft guidance and your proficiency."],
-          ["Only the new ceiling and visibility.", "poor", "A clear sky tells you little about the crosswind you’ll face in the flare."],
-          ["The temperature at the old departure time.", "poor", "The new wind affects directional control now. Earlier temperatures won’t quantify that risk."]] }],
+        { q: "The front passes. The only runway runs east–west. Tower reports a direct crosswind at 9 kt, gusting to 17. Your personal limit is 12 kt including gusts. What now?", o: [
+          ["Wait. The peak crosswind is 17 kt.", "best", "The wind is perpendicular to either runway direction. All 17 kt of that gust count. Recheck the trend and your limits before deciding again."],
+          ["Go. The crosswind averages 9 kt.", "poor", "Your limit includes gusts. A gust can arrive in the flare when you need the control margin."],
+          ["Go. The gust adds just 8 kt.", "poor", "Eight knots is the increase above 9. At the peak you may face the full 17 kt across the runway."]] }],
       deb: "Use the forecast to choose a window, then confirm it with observations. A line on a forecast map doesn’t set your departure time." },
-    { id: "wave", t: "Strong wind over a ridge", reading: "gl7/local", acs: ["PA.I.C.R1", "PA.I.D.R3"], src: "PHAK 12 · AIM 7-6 · AWH 17",
+    { id: "wave", t: "Strong wind over a ridge", reading: "gl7/local", acs: ["PA.I.C.R1", "PA.I.D.R3"], src: "PHAK 12 · AIM 7-6 · AWH 10, 19",
       set: "Winds at ridge height are 30 knots directly across the range. You see smooth, lens-shaped clouds downwind and ragged clouds below. You’re planning your first solo mountain crossing.",
       steps: [
         { q: "Which threat can hide under the smooth clouds?", o: [

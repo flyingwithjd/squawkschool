@@ -193,7 +193,7 @@ export const ACTIVITIES = {
   "gl7/cloud": ["Compare Scattered and Broken at the same height. Which report gives you a ceiling there?", "Compare Puffs and Towers. Then switch to Sheet. Can you still see the top of the ridge?", "Change the low layer from four to five eighths. Which cloud base sets the ceiling now?"],
   "gl7/fog": ["Compare Radiation and Advection. Trace how the air cools in each example.", "Start overhead and try 15°, then 3°. What changed about the light coming from the same runway?"],
   "gl7/front": ["Compare the slopes. Move the field from Ahead to Behind. How does the wind change in this example?", "Follow the cold front from 15Z to 18Z. Then do the same for the warm front. Which one actually crosses the field?"],
-  "gl7/ts": ["Step through the three stages. Find the first stage with both upward and downward arrows."],
+  "gl7/ts": ["Step through the three stages. Find the first stage with both upward and downward arrows.", "Switch between Rime and Clear. Follow the dashed outline. Which deposit extends farther back along the wing?"],
   "gl7/llws": ["Compare the wind at the surface with the wind above it. Repeat for the departure."],
   // GL8 · Aviation Weather Services
   "gl8/metar": ["Select a group to decode it. Compare the cloud layers in both reports, then practice with Find it."],

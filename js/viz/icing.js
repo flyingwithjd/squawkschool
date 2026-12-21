@@ -2,18 +2,12 @@
 // compare its location. No suggested ice thickness or performance penalty.
 import {frame} from "./base.js?v=c7741bf882";
 import {s} from "../core/util.js?v=c7741bf882";
-import {ink,dim,bg,blue,green,gold,red,muted,many,dot,line,path,box,arrow,grid,label,group} from "./plot.js?v=c7741bf882";
+import {ink,dim,blue,gold,red,many,dot,line,path,box,arrow,grid,label,group} from "./plot.js?v=c7741bf882";
 import {steel,metal,edge,shadow,ice,bracket} from "./drafting.js?v=c7741bf882";
 import {compareIce} from "./ice-state.js?v=c7741bf882";
+import {edgeSkin,wingRib} from "./wing-rib.js?v=c7741bf882";
 const fluid="#64ece4";
-const skin="M338 81C282 71 216 60 159 62C99 64 60 86 60 111C60 142 133 150 207 145L338 135";
-const edgeSkin="M157 62C99 64 60 86 60 111C60 133 95 142 141 145";
-const rib=grid(8,35,344,244,12,8).replaceAll("#263b50","#203145")+
-  path(skin+"Z",metal,2,"#1f354b")+
-  path("M333 86C249 72 173 59 114 75L102 83L99 131C133 143 173 144 213 140L333 131Z",steel,1,"#162537")+
-  many(3,i=>dot(149+i*68,107,27-i*3,shadow,edge,3.5)+dot(149+i*68,107,23-i*3,bg,steel,1.4))+
-  many(14,i=>dot(108+i*17,76-Math.sin(i*.27)*6+i*.28,1.15,steel)+dot(108+i*17,135+Math.sin(i*.33)*3-i*.15,1.15,steel))+
-  many(4,i=>line(315+i*7,86+i,315+i*7,132,edge,.8))+
+const rib=grid(8,35,344,244,12,8).replaceAll("#263b50","#203145")+wingRib+
   path("M222 143L229 183L212 212H196L207 181L203 144Z",metal,1.6,"#20384d")+
   path("M213 147L219 183L205 210",steel,1.3)+
   box(193,143,38,7,edge,metal,2)+dot(198,146.5,1.7,shadow)+dot(226,146.5,1.7,shadow)+

@@ -469,7 +469,11 @@ group("gl7/precip", "PHAK Ch 12, Aviation Weather Handbook", [
   ["Structural icing|airframe icing", "Ice collecting on exposed parts such as wings, tail, probes or windshield. It can raise drag, reduce lift and alter handling before much weight has accumulated."],
 ]);
 
-group("gl7/ts", "PHAK Ch 12, Aviation Weather Handbook", [
+group("gl7/ts", "PHAK Ch 12, AWH 20, 22", [
+  ["Thunderstorm life cycle|stages of a thunderstorm|cumulus stage|mature stage|dissipating stage", "Updrafts build the cell, downdrafts join them as precipitation falls, and sinking air eventually dominates. Even then outflow can cross your runway."],
+  ["Embedded thunderstorm|embedded cell", "A thunderstorm hidden by other cloud layers. Visual avoidance may be impossible. Stay well clear of the area."],
+  ["Tornado|tornadic circulation", "A violently rotating column of air extending from the base of a convective cloud to the ground. The funnel may be hidden or incomplete."],
+  ["Supercooled large drops|SLD|supercooled large droplets", "Large liquid drops below freezing, as in freezing rain or freezing drizzle. They can strike farther back than the protected part of a wing."],
   ["Convective weather", "Weather driven by vertical air movement, from thermals to thunderstorms. Rapid vertical development can signal strong turbulence, lightning, hail and outflow."],
   ["St. Elmo’s fire|Saint Elmos fire", "A glow from an intense electric field near points such as propeller tips or antennas. It signals an electrically charged environment."],
 ]);
@@ -783,8 +787,10 @@ group("gl8/brief", "AIM 7-1, FAA Pilot/Controller Glossary", [
   ["Remote communications outlet|RCO", "A remotely located radio facility that extends the reach of Flight Service. Check the chart for the facility name and transmit and receive frequencies."],
 ]);
 
-group("gl7/llws", "PHAK Ch 12, AIM 7-1", [
-  ["Microburst|microburts", "A small, intense downdraft that spreads outward near the ground. A headwind gain can turn into a downdraft and tailwind loss, with little height available to recover."],
+group("gl7/llws", "PHAK Ch 12, AIM 7-1-24, AWH 22", [
+  ["Downburst", "A downdraft that drives strong winds outward along the ground. A microburst is a compact downburst."],
+  ["Gust front|outflow boundary", "The leading edge of a thunderstorm’s spreading cool air. Wind can shift and accelerate well before rain arrives."],
+  ["Microburst|microburts", "A small, intense downdraft that spreads outward near the ground. A brief headwind gain can give way to sinking air and a rapid switch to a tailwind, with little height available to recover."],
 ]);
 
 group("gl10/sua", "AIM 3-4", [

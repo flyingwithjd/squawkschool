@@ -717,20 +717,34 @@ const charts = {
       label(270,119,i?"MIRL U/S":"MIRL · PCL",i?risk:gold,13,"end");
   },
   windLayer(i) {
-    if (i===2) return ground()+label(150,18,"3SM TSRA BKN020CB",risk,15)
-      +solid("M84 66C52 52 95 31 115 46C121 16 181 18 190 45C237 33 245 67 216 67Z",navy,soft)
-      +times(9,k=>line(`M${100+k*13} 68l-5 19`,dim))
-      +arrow(150,51,150,110,risk,3)
-      +at(150,100,0,1,arrow(-6,6,-102,6,gold)+arrow(6,6,102,6,gold))
-      +label(150,140,"Spreading outflow",gold);
-    return ground()+label(150,16,"FLIGHT TOWARD 090° TRUE",ink,13)
-      +label(12,46,i===0?"WS015/09040KT":"WS010/27035KT",gold,14,"start")
-      +arrow(i===0?278:163,41,i===0?158:268,41,gold,3)
-      +line("M12 64H288",dim,1,"4 5")
-      +profile(i===0?92:197,82,i===0?5:-7,1,ink)
-      +line(i===0?"M125 86L250 98":"M40 101L159 85",soft,1,"5 4")
-      +label(12,111,"09006KT",cyan,14,"start")+arrow(225,110,207,110,cyan,3)
-      +label(150,139,"Surface wind",cyan);
+    // Both arrows are drawn on the right. Their lengths use 3 SVG
+    // units per knot. Only the two endpoint winds are known from the TAF.
+    const airport=at(0,0,0,5/6,ridges(143,19))+
+      hangar(261,119,.68)+pine(288,119,.62)+pine(294,119,.45)+
+      ground()+line("M77 119H249",soft,2)+
+      times(16,k=>dot(81+11*k,119,1.1,k===0||k===15?cyan:ink));
+    if (i===2) return airport+
+      label(150,16,"3SM TSRA BKN020CB",risk,15)+
+      solid("M92 65H211L228 117H75Z","#294a6788")+
+      times(55,k=>{
+        const x=94+(k*53%115),y=65+k*23%40;
+        return line(`M${x} ${y}l-3 9`,k%3?"#496987":"#7dacc8",.85);
+      })+
+      cumulus(98,65,.72,true)+cumulus(199,65,.83,true)+cumulus(147,66,1.19,true)+
+      line("M132 58C132 95 125 100 100 102L54 101M168 58C168 95 175 100 200 102L246 101","#0d1d2b",6)+
+      line("M132 58C132 95 125 100 100 102M168 58C168 95 175 100 200 102",gold,2.4)+
+      arrow(102,102,45,102,gold,2.4)+arrow(198,102,255,102,gold,2.4)+
+      line("M150 46V113",bg,7)+arrow(150,46,150,112,risk,3.5)+
+      label(150,139,"Spreading outflow",gold);
+    return airport+label(150,16,"FLIGHT TOWARD 090° TRUE",ink,13)+
+      rect(6,25,288,29,"#362b1d88",5,"#554433")+
+      label(13,45,i?"WS010/27035KT":"WS015/09040KT",gold,14,"start")+
+      arrow(i?162:277,39,i?267:157,39,gold,3)+
+      line(i?"M98 91.2L151 83M254 68L285 61":"M14 64L39 67M139 80L284 99",soft,1.4,"5 4")+
+      aircraft(i?202:88,76,91,i?9:1)+
+      rect(6,94,92,22,bg,4)+label(13,110,"09006KT",cyan,14,"start")+
+      line("M229 107H205",bg,7)+arrow(226,107,208,107,cyan,3)+
+      label(150,139,"Surface wind",cyan);
   },
   reverse(i) {
     // Compare the same pavement in the same orientation. Only the departure

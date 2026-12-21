@@ -2,6 +2,21 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl7-28": [
+    "A cell’s updraft has weakened. A curtain of rain sinks and spreads cool air along the ground. Where could it still disrupt a landing?",
+    "At a runway beyond the rain as the gust front arrives", "Only beneath the part of the cloud still producing rain",
+    "Even as a cell dissipates, air descending in the rain can spread along the surface. Watch for abrupt wind changes well away from the cloud.", "AWH 22"
+  ],
+  "gl7-29": [
+    "During planning two storms leave a 32 NM gap edge to edge. Can a track through the middle give 20 NM from each?",
+    "No. Detour well clear or wait for better conditions", "Yes. The total opening exceeds 20 NM",
+    "The midpoint gives only 16 NM on each side before accounting for movement, growth or old radar data. A plotted gap alone can’t establish a safe route.", "AC 91-92 §8.2 · AIM 7-1-27"
+  ],
+  "gl7x-08": [
+    "At sunrise you see 09004KT and WS010/09035KT in the forecast. On a descent toward 090° true, which change deserves attention?",
+    "A sharp drop in headwind could reduce airspeed", "The wind direction stays steady, so shear is unlikely",
+    "The headwind is 35 kt at 1,000 ft AGL and 4 kt at the surface. Speed alone can change sharply even when both winds come from the same direction.", "AWH 19, 27"
+  ],
   "gl7x-15": [
     "At its source, how does a maritime polar air mass compare with a continental polar one?",
     "The maritime air tends to contain more moisture", "The continental air tends to contain more moisture",

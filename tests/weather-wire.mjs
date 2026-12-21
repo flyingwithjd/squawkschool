@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {compare} from "../js/viz/parcel.js";
 import { diagramTest } from "./viz-driver.mjs";
 
-await diagramTest(async ({open, press, fit:checkFit, width}) => {
+await diagramTest(async ({open, press, fit:checkFit, width, p}) => {
   const moving = !!process.env.MOTION;
   // Allow subpixel rounding while the lesson entrance transition finishes.
   const fit = root => checkFit(root, 39.99);
@@ -79,6 +79,20 @@ await diagramTest(async ({open, press, fit:checkFit, width}) => {
     await storm.locator(".stage").scrollIntoViewIfNeeded();
     await storm.getByText("Gust front", {exact:true}).waitFor({timeout:9000});
   }
+
+  const views=p.locator(".switch-lesson-view button");
+  await press(views.nth(1));
+  const shapes=p.locator("figure.ice-shapes");
+  for(const [key,clue] of Object.entries({clean:"Original contour",rime:"Trapped air",clear:"Glaze farther aft",mixed:"Rough ice and glaze"})){
+    await choose(shapes,key);
+    const art=shapes.locator("svg");
+    assert.ok((await art.textContent()).includes(clue));
+    assert.ok((await art.getAttribute("aria-label")).includes(clue));
+    assert.equal(await art.locator("path[stroke-dasharray]").count(),key==="clean"?0:2);
+  }
+  await press(views.nth(0));
+  await press(views.nth(1));
+  assert.equal(await shapes.locator("[data-v=mixed]").getAttribute("aria-pressed"),"true");
 
   const lights = await open("gl15/poslights", "[data-viz=poslights] figure");
   for (const heading of ["0", "90", "180", "270", "345"]) {
