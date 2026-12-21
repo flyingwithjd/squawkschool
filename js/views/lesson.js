@@ -65,6 +65,7 @@ const views = {
   "gl14/plan": ["Navigation log", "Fuel remaining"],
   "gl2/other": ["Hydraulics", "Turbines"],
   "gl9/systems": ["System faults", "Blank display"],
+  "wx3/mech": ["Gust factor", "Find the lee"],
   "wx1/comp": ["Runway", "Read the chart"],
   "ap7/twr": ["Who to call", "Taxi to 27"],
   "rc1/tech": ["First call", "Handoff"],

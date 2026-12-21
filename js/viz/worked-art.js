@@ -328,13 +328,23 @@ const charts = {
       label(150,134,i?"After the exchange":"Pause before the readback",ink,13);
   },
   shear(i) {
-    return horizon()+ground()+line("M28 46L234 118",soft,1,"5 4")+
-      rect(207,115,91,6,"#526881",0)+line("M213 118H295",ink,1.5,"9 5")+
-      profile(i?160:77,i?89:60,3,1.4)+
-      arrow(i?164:130,30,i?239:55,30,gold,2.8)+
-      label(i?151:141,35,i?"Tailwind":"Headwind",pale,13,i?"end":"start")+
-      times(3,k=>arrow(131+17*k,41,131+17*k,66,cyan,1.6))+
-      label(150,137,"Wind change near the runway",soft,12);
+    const x=[55,140,211][i],y=47+.027*x+.0008*x*x;
+    const color=j=>i===j?gold:"#6694ae",w=j=>i===j?2.5:1.45;
+    return ridges(119,33)+ground()+
+      solid("M31 0H239Q265 2 272 13L260 17 221 15Q208 25 181 23Q132 35 113 22Q77 26 65 17Q48 19 31 0Z","#2f455e")+
+      solid("M74 0H239L244 8 194 10 168 20 128 19 120 12 86 11Z","#48617a")+
+      times(19,k=>line(`M${94+5*k} ${15+k%4*3}l${.53*(k-9)} ${35+Math.sin(k*2.2)*10}`,"#3b607f",.9,"4 3"))+
+      solid("M114 20Q122 70 72 97L35 106C98 104 113 126 144 112Q258 114 265 108C222 98 169 90 166 20Z","#97daee13")+
+      times(19,k=>pine(8+k*11,119,.28+.16*Math.cos(k*3)))+
+      rect(222,116,78,7,"#485e77",0)+line("M226 119H300",ink,1.6,"9 5")+
+      line("M9 54Q169 60 269 117",soft,1,"4 5")+
+      line("M140 28C132 74 99 77 47 92M140 28C147 78 172 85 259 102","#75a8c2",1.2)+
+      times(3,k=>arrow(110+30*k,33,110+30*k,92-(k===1?0:7),color(1),w(1)))+
+      arrow(90,80,15,91,color(0),w(0))+arrow(96,94,37,106,color(0),w(0))+
+      arrow(175,95,274,103,color(2),w(2))+arrow(174,105,234,112,color(2),w(2))+
+      at(x,y,0,1,rect(-34,-11,68,22,"#0b1729bb",12)+aircraft(0,0,65,1))+
+      label(49,139,"Headwind",i===0?gold:soft,13)+
+      label(145,139,"Downdraft",i===1?gold:soft,13)+label(246,139,"Tailwind",i===2?gold:soft,13);
   },
   approach(i) {
     const edges="M59 138L138 59H162L241 138Z";

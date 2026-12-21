@@ -124,7 +124,7 @@ function build(host,opts,phone,state){
       (!v?["The two cores spread apart",
           "Close to the surface each vortex tends to move outward at about 2 or 3 kt. Set 3 kt from the left. Which vortex now stays near the runway?"]:
         [Math.abs(v)<=5?`The ${windSide} vortex can linger`:"Both cores can drift downwind",
-        `Wind from the ${windSide} opposes the outward motion of the ${windSide} vortex. The other core moves farther downwind, possibly toward a parallel runway. A light quartering tailwind can also move wake back toward the approach end.`]):
+        `Wind from the ${windSide} opposes the outward motion of the ${windSide} vortex. The other core moves farther downwind, possibly toward a parallel runway. Add a tailwind component and the wake can travel forward into the touchdown zone.`]):
       cases[mode];
     wind.el.hidden=!cross;
     wind.el.style.display=cross?"":"none";

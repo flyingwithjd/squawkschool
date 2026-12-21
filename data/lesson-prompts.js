@@ -137,7 +137,7 @@ export const PROMPTS = {
   "wx2/pat": ["With wind from 270°, which straight legs of the rectangle need the largest heading correction?", "In the pattern"],
 
   "wx3/shear": ["Trace the path through the shear. What changes in airspeed could you see in quick succession?", "Along one path"],
-  "wx3/mech": ["Which side of an obstacle would you expect the turbulence on if the wind reversed?", "Hangars"],
+  "wx3/mech": ["Which side of an obstacle would you expect the turbulence on if the wind reversed?", "The ride turns"],
   "wx3/wake": ["Where would the preceding airplane’s wake be along your intended flight path?", "Pick a situation"],
 
   "fl4/dec": ["Which clue in this approach would first make you reconsider continuing the landing?", "Anything that makes"],

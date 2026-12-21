@@ -2,6 +2,26 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "wx3-01": [
+    "A 20 kt headwind stays constant from five miles out to touchdown. Does that fact alone show shear?",
+    "No, look for a change over distance", "Yes, any wind that strong is shear",
+    "Strength and shear are different. Dropping from a 15 kt headwind to calm in one short layer could cost airspeed even though both winds are weaker.", "PHAK 12"
+  ],
+  "wx3-02": [
+    "A calm morning surface observation shows no gusts. A strong wind blows just above a shallow inversion. What could happen on climbout?",
+    "The airplane could meet an abrupt wind change", "The calm observation rules out shear",
+    "Stable air can keep the surface and the faster flow aloft separate. Crossing the top of the layer can take only seconds.", "PHAK 12"
+  ],
+  "wx3-06": [
+    "A steady west wind blows over hangars. Which side deserves particular attention on a low approach?",
+    "East of the buildings", "West of the buildings",
+    "A west wind travels east. Trace the airflow from its source over the roofs to the eddies downwind.", "PHAK 12"
+  ],
+  "wx3-09": [
+    "The heavier jet has just touched down. What happened to its wake on short final?",
+    "It can still be sinking or drifting", "It vanished at touchdown",
+    "Generation ends at touchdown, but the circling air takes time to dissipate. Check elapsed time and wind drift even when the pavement looks clear.", "AIM 7-4-4"
+  ],
   "fl6-02": [
     "The airplane heads west while the wind comes from the west. How does the bank compare to the eastbound side at the same radius?",
     "Shallower now", "Steeper now",

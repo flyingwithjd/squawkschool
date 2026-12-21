@@ -3294,3 +3294,12 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
  .viz.track-scene .ctrl .slider label{font-size:11px;letter-spacing:.045em}
  .viz.track-scene .ctrl .slider output{text-align:right}
 }
+
+.viz.lee .ctrl .chips {display:grid;grid-template-columns:1fr 1fr;width:100%;gap:5px}
+.viz.lee .ctrl .chip {min-height:44px;padding-inline:3px}
+.viz.lee .explain {font:450 16px/1.45 var(--sans);text-align:left}
+.lee-trainer {filter:brightness(1.8)}
+.lee-trainer path{stroke-width:1.95}
+.viz.lee .explain b {color:var(--acc);font-size:17px}
+.viz.lee .explain p {margin:.4em 0}
+.viz.lee .assumptions {color:var(--ink2);font-size:14px}

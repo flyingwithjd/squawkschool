@@ -150,7 +150,7 @@ export const ACTIVITIES = {
   "wx2/pat": ["Use Step to follow the rectangle. Find where you need the largest correction for drift."],
   // WX3 · Shear, Turbulence & Wake
   "wx3/shear": ["Trace the change from a headwind to a tailwind. Predict the airspeed change at each end."],
-  "wx3/mech": ["Compare the first two reports. Calculate the difference between the steady wind and the peak gust."],
+  "wx3/mech": ["Compare the first two reports. Calculate the difference between the steady wind and the peak gust.", "The runway stays put. Reverse the wind. Is the runway still downwind of the hangar?"],
   "wx3/wake": ["Pick Both land and find the jet’s touchdown point. Switch to Crosswind. Which vortex stays over the runway?"],
   // FL4 · Go-Around & Rejected Landing
   "fl4/dec": ["Switch from Clear ahead to Traffic. Which clue would change your decision first?"],
