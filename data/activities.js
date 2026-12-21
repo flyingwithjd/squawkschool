@@ -96,6 +96,7 @@ export const ACTIVITIES = {
   "fl2/climb": ["Compare Level with Climb. Which line tells you the airplane is gaining height?"],
   // FL3 · Slow Flight & Stalls
   "fl3/slow": ["Move the slider toward the top of the lift curve. Look for changes in the airflow."],
+  "fl3/spin": ["Follow a spin from Entry to Developed. Compare the airspeed trend with Spiral dive."],
   "fl3/stall": ["Keep the flaps up. Compare the indicated stall speeds with the wings level and in a steep level turn."],
   // GL4 · Airport Operations & Traffic Patterns
   "gl4/legs": ["Select each leg in order, then play the circuit. Say the next leg before the airplane turns."],
@@ -405,6 +406,7 @@ export const OPENERS = {
   "fl2/turn": "Watch what happens to the space you need when you enter the turn faster.",
   "fl2/climb": "A high nose alone doesn’t tell you whether the airplane is climbing.",
   "fl3/slow": "You’re flying slowly. How much room is left before the wing stalls?",
+  "fl3/spin": "Both airplanes turn as they descend. Which wing is still flying?",
   "fl3/stall": "How might a turn change the speed at which a stall occurs?",
   "gl4/legs": "Follow one lap of the traffic pattern from takeoff to final approach.",
   "gl4/dir": "You hear “right downwind” on the radio. Where should you look for traffic?",

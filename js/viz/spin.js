@@ -1,33 +1,61 @@
-// Spin phases (AFH FAA-H-8083-3C ch 5; ACS PA.VII.D): a side view of the flight path through entry, incipient spin,
-// developed spin and recovery, not to scale. The phase you pick is drawn blue and its key points are listed below.
-// Recovery steps are the AFH's general ones; your airplane's POH procedure comes first. Static scene.
-import { chips, row } from "./base.js?v=c7741bf882";
-import { pxScene, T, L, P, ACC, INK, GRAY } from "./kit.js?v=c7741bf882";
-const PH = {
-  entry: ["Entry", "Stalled and yawing", "A spin needs two things: a stalled wing and yaw. Uncoordinated rudder at the stall (a skid, or a slip near the ground) lets one wing stall more deeply. That wing drops and the airplane starts to rotate. Recovering from the stall at the first cue, with coordinated controls, prevents the spin."],
-  inc: ["Incipient", "The first turns", "From the stall to a steady spin: about the first two turns in a small airplane. Rotation and the flight path aren't settled yet. Recovery now is quickest and takes the least altitude."],
-  dev: ["Developed", "Steady rotation", "Rotation rate, airspeed and vertical speed are nearly steady from turn to turn. Airspeed stays low, near the stall, while altitude drops fast. Only a recovery input ends it."],
-  rec: ["Recovery", "Stop the rotation, break the stall", "Throttle to idle, ailerons neutral, full rudder opposite the rotation, then brisk forward elevator to break the stall. When rotation stops, neutralize the rudder and ease out of the dive without exceeding the limits. Your airplane's POH procedure comes first."],
+// AFH 5, figs 5-16 through 5-18. Conceptual 3/4 view, elapsed time
+// and size deliberately uncalibrated. No turn count is a cue to act.
+import { frame,chips } from "./base.js?v=c7741bf882";
+import { s } from "../core/util.js?v=c7741bf882";
+import { path,line,many,label,box,dot,grid,ink,dim,gold,red } from "./plot.js?v=c7741bf882";
+import { aircraft,steel,edge,bracket } from "./drafting.js?v=c7741bf882";
+
+const states={
+  entry:["Entry","Stall + yaw","Reaches stall","Slowing","Uneven lift and drag start a roll and yaw that feed each other. A skid on the turn to final is especially hazardous if you also pull back.",61,30,7,"M216 108Q272 115 338 142"],
+  inc:["Incipient","Rotation builds","Stalled","Often falling","One wing is more deeply stalled. Rotation and descent are still changing. Some trainers may enter a spiral dive instead of settling into a developed spin.",112,69,-41,"M216 106Q270 144 338 144"],
+  dev:["Developed","Steady rotation","Stalled","Low, steady","The descent and rotation have settled into a repeating pattern. The world may appear to rush around the airplane even with low indicated airspeed.",108,151,-53,"M216 144Q272 146 338 143"],
+  rec:["Recovery","Rotation stops","Unstalls","Increasing","Use the airplane’s spin recovery procedure immediately. As rotation stops, take care with the pullout. A hard pull can overload the airplane or cause another stall.",142,222,-19,"M216 147Q264 148 338 100"],
+  dive:["Spiral dive","Tight turn","Unstalled","Rising fast","A steep descending turn can accelerate rapidly. Pulling hard while banked tightens the turn and adds load. Follow the spiral dive recovery procedure for your airplane promptly.",109,161,-42,"M216 149Q271 138 338 93"]
 };
-export function mount(host) {
-  let ph = "inc";
-  const S = pxScene(host, { cls: "spinv", corners: { tl: "Not to scale", tr: "AFH 5" } }, draw);
-  chips(row(S.F.ctrl), Object.entries(PH).map(([k, v]) => [k, v[0]]), ph, (v) => { ph = v || ph; S.redraw(); }, { label: "Phase" });
-  function draw(g, W, H, top) {
-    const phn = W < 520, x0 = W * (phn ? 0.3 : 0.3), y0 = top + 10, yb = H - 22, amp = Math.min(W * 0.12, 60);
-    // segments: level approach and stall (entry), widening/tightening spiral (incipient), steady helix (developed), dive + pull-out (recovery)
-    const yE = y0 + (yb - y0) * 0.12, yI = y0 + (yb - y0) * 0.42, yD = y0 + (yb - y0) * 0.72, yR = yb - 10;
-    const seg = { entry: [], inc: [], dev: [], rec: [] };
-    for (let i = 0; i <= 30; i++) { const t = i / 30; seg.entry.push([x0 - amp * 1.6 + t * amp * 1.6, y0 + 8 + t * t * (yE - y0 - 8)]); }
-    for (let i = 0; i <= 80; i++) { const t = i / 80, a = t * 4 * Math.PI, r = amp * (0.35 + 0.65 * t); seg.inc.push([x0 + r * Math.sin(a), yE + t * (yI - yE)]); }
-    for (let i = 0; i <= 80; i++) { const t = i / 80, a = t * 4 * Math.PI; seg.dev.push([x0 + amp * Math.sin(a), yI + t * (yD - yI)]); }
-    for (let i = 0; i <= 40; i++) { const t = i / 40, a = Math.min(1, t * 2) * 0.6 * Math.PI, r = amp * (1 - Math.min(1, t * 2)); const dx = t > 0.5 ? (t - 0.5) * 2 * amp * 2.4 : 0; seg.rec.push([x0 + r * Math.sin(a) + dx, yD + (t < 0.5 ? t * 1.4 : 0.7 + (1 - Math.cos((t - 0.5) * Math.PI)) * 0.3) * (yR - yD)]); }
-    for (const k of Object.keys(seg)) { const on = k === ph; P(g, seg[k].map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" "), { stroke: on ? ACC : "rgba(242,241,236,.45)", w: on ? 3 : 1.6 }); }
-    // phase labels on the right, at each segment's middle height
-    const lx = phn ? W - 12 : x0 + amp * 3.2, labs = [["entry", (y0 + yE) / 2], ["inc", (yE + yI) / 2], ["dev", (yI + yD) / 2], ["rec", (yD + yR) / 2]];
-    labs.forEach(([k, y]) => { const on = k === ph; L(g, x0 + amp * 1.25, y, lx - (phn ? 70 : 6), y, { stroke: on ? ACC : "rgba(242,241,236,.2)", w: 1, dash: "2 4" }); T(g, phn ? lx : lx, y + 4, PH[k][0], { size: 12, weight: on ? 700 : 500, fill: on ? INK : GRAY, anchor: phn ? "end" : "start" }); });
-        S.F.caption(PH[ph][1], PH[ph][0]);
-    S.F.explain(`${PH[ph][2]} <span class="src">AFH 5 · FAA-S-ACS-6C PA.VII.D</span>`);
+
+// Three-quarter projection of a descending circle. Depth offsets both
+// endpoints of each half-turn. One side crosses the next on the page.
+function ribbon(x,y,w,h,depth,c){
+  return many(2,i=>{
+    const d=many(29,p=>{
+      const t=.5*(i+p/28),a=2*Math.PI*t;
+      const u=x-w*Math.sin(a),v=y+t*h+depth*.8*(1-Math.cos(a));
+      return (p?"L":"M")+u.toFixed(1)+" "+v.toFixed(1);
+    });
+    return `<g opacity="${i?.54:1}">${path(d,c+"26",i?6:10)+path(d,c,i?1.5:2.6)}</g>`;
+  });
+}
+function profile(id){
+  const dive=id==="dive", [,,,,,x,y,pitch]=states[id];
+  const c=phase=>phase===id?gold:steel;
+  return box(0,0,195,254,"#0c1928","none",0)+
+    many(6,i=>line(12,i*38+24,181,i*38+24,edge,.7,"2 5"))+
+    (dive?
+      path("M12 18Q89 24 94 36",red,2.6)+ribbon(94,36,77,92,33,red)+ribbon(94,128,65,86,34,red):
+      line(92,26,92,220,steel,1,"4 5")+
+      path("M8 40Q36 30 58 30T92 41",c("entry"),2.4)+
+      ribbon(92,41,45,62,22,c("inc"))+
+      ribbon(92,103,37,50,23,c("dev"))+
+      ribbon(92,153,37,50,23,c("dev"))+
+      path("M92 203Q125 234 181 229",c("rec"),2.6))+
+    dot(x,y,28,"#0a1829da")+bracket(x-28,y-26,56,52,6,dive?red:gold)+aircraft(x,y,76,pitch);
+}
+export function mount(host,opts={}){
+  const F=frame(host,{cls:"principle spin-path capin",heading:true,corners:{tl:"Spin or spiral?",tr:"AFH 5"}});
+  const plot=s("svg",{viewBox:"0 0 360 254",class:"full",role:"img"},F.stage);
+  const view=chips(F.ctrl,Object.entries(states).map(([k,v])=>[k,v[0]]),opts.draft?.state?.phase||"entry",draw,{label:"Spin phases and spiral comparison"});
+  F.explainEl.setAttribute("aria-live","polite");
+  function draw(){
+    const id=view.value,[title,desc,wing,speed,note,,,,trend]=states[id],c=id==="dive"?red:gold;
+    plot.innerHTML=profile(id)+line(195,0,195,254,edge)+
+      label(278,28,title,c,"middle",16)+label(278,51,desc,ink,"middle",14)+
+      label(278,78,"Indicated speed",dim,"middle",13)+
+      grid(216,91,122,62,5,3)+path("M212 97L216 91L220 97M216 91V153H341L336 149M341 153L336 157",steel,1.2)+path(trend,c,2.6)+
+      label(278,178,speed,c,"middle",15)+
+      line(212,191,343,191,edge)+label(278,211,"Wing",dim,"middle",13)+label(278,235,wing,ink,"middle",15);
+    plot.setAttribute("aria-label",`${title}. ${desc}. Wing condition — ${wing}. Typical indicated speed — ${speed}.${id==="dive"?"":" Highlighted part of spin path shown at left."}`);
+    F.explain(`<b>${title}</b><p>${note}</p><p class="assumptions">Illustrative paths and trends. Act at the first sign of trouble. Never wait to see the next phase.</p>`);
   }
-  return { destroy() { S.F.destroy(); } };
+  draw();
+  return {destroy(){if(opts.draft)opts.draft.state={phase:view.value};F.destroy();}};
 }

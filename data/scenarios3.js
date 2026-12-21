@@ -39,7 +39,7 @@ export const SCEN3 = {
           ["Finish passenger questions during the turn.", "poor", "Turning adds to workload and can increase load factor. Choose a quieter time to talk."],
           ["Use the stall horn as the climb speed cue.", "poor", "Treat the horn as a warning. It leaves far less margin than a cross-check of speed and attitude."]] }],
       deb: "Control angle of attack before trying to save altitude. Keep passenger conversation for a lower-workload time." },
-    { id: "wingdrop", t: "A wing drops in a stall", reading: "fl3/spin", acs: ["PA.VII.B.R4", "PA.VII.B.R5"], src: "AFH 5 · FAA-S-ACS-6C PA.VII.B · Aircraft POH",
+    { id: "wingdrop", t: "A wing drops in a stall", reading: "fl3/stall", acs: ["PA.VII.B.R4", "PA.VII.B.R5"], src: "AFH 5 · FAA-S-ACS-6C PA.VII.B · Aircraft POH",
       set: "During a power-off stall demonstration with an instructor, the left wing drops as the stall breaks. You have plenty of recovery altitude.",
       steps: [
         { q: "Which recovery sequence fits a wing drop without a developed spin?", o: [

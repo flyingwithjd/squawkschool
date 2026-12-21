@@ -304,4 +304,35 @@ export const transfers = {
     "Near 3,960 ft", "Near 3,920 ft",
     "Use the current rate. At 400 fpm, 10% suggests 40 ft of lead. Keep checking the trend during the transition."
   ],
+  // fl3 · Slow Flight & Stalls
+  "fl3-01": [
+    "You reach yesterday’s target speed but the horn sounds continuously. Keep that speed?",
+    "Reduce angle of attack and recover promptly", "Hold the speed since it worked yesterday",
+    "Loading and configuration can change the warning speed. The private pilot task calls for flight just above the warning."
+  ],
+  "fl3-05": [
+    "At low speed the controls feel soft, yet the nose responds when you add power. How can that be?",
+    "Propeller slipstream can increase airflow over the tail", "The control cables tighten as RPM rises",
+    "The air around the tail can speed up as the propeller accelerates air rearward, even before the whole airplane accelerates.", "AFH 5 · PHAK 5"
+  ],
+  "fl3-07": [
+    "You feel a buffet in a hard pull above the published 1 g stall speed. Can the wing be near a stall?",
+    "Yes, the pull raises the load factor", "No, the aircraft is above its listed speed",
+    "More load requires more lift. The wing can reach its critical angle at a higher speed in a pull-up."
+  ],
+  "fl3-09": [
+    "The horn sounds and a wing starts down during a power-on stall. Should you roll first?",
+    "Reduce angle of attack and control yaw first", "Raise the dropped wing with abrupt aileron first",
+    "Aileron alone can worsen the drop while stalled. Roll level with coordinated controls as the wing recovers."
+  ],
+  "fl3-13": [
+    "The airplane is descending in a steep turn and speed is rising rapidly. What does that suggest?",
+    "A spiral dive with the wing flying", "A fully developed spin",
+    "A spin requires a stall. Low, fairly steady indicated airspeed is more typical in a developed spin. Use the appropriate recovery immediately."
+  ],
+  "fl3-14": [
+    "You’re about to overshoot final and a normal turn won’t work. What changes the risk most?",
+    "Go around while you have room", "Use extra inside rudder to point down the runway",
+    "Rudder can point the nose without fixing the flight path. A skid combined with increasing angle of attack can lead to a spin."
+  ],
 };

@@ -2,7 +2,7 @@
 // Grouped by lesson; merged into that lesson's bank. Each carries its section (page) in `sec`.
 export default {
   fl3: [
-    { id: "fl3m-01", t: "fl3.slow", sec: "slow", q: "How does slow-flight practice help on an approach?", c: ["You recognize signs of high angle of attack", "You learn a speed that prevents any stall", "You can judge stall margin from RPM alone"], a: 0, why: "Slow flight teaches the feel, sound and sight of flight at low speed and high angle of attack: mushy controls, a high nose, lots of rudder. Those cues warn of a stall before it happens.", src: "AFH Ch 5" },
+    { id: "fl3m-01", t: "fl3.slow", sec: "slow", q: "How does slow-flight practice help on an approach?", c: ["You recognize signs of high angle of attack", "You learn a speed that prevents any stall", "You can judge stall margin from RPM alone"], a: 0, why: "You can recognize softer control pressures, a change in airflow noise and a higher pitch attitude for a given flight path. Those cues can alert you to a shrinking margin before a warning sounds.", src: "AFH Ch 5" },
   ],
   fl4: [
     { id: "fl4m-01", t: "fl4.dec", sec: "dec", q: "On short final an animal runs onto the runway. What should you do?", c: ["Go around right away", "Continue and land long, past the animal", "Slow down and land short of it", "Slip to lose altitude faster, then land"], a: 0, why: "A hazard on the runway is a reason to reject the landing. A go-around is a normal maneuver; it becomes dangerous only when it is delayed.", src: "AFH Ch 9" },

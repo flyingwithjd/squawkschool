@@ -121,19 +121,32 @@ function approach(id, second) {
     plane(247,y,111,id==="stab"?-8:0,true)+
     (low?N(4,i=>dot(40+i*16,91,5.5,red)):text(14,28,night?"DARK WATER":id==="stab"?"300 FT":id==="dist"?"FAST · HIGH":"FINAL",gold,15,"start"));
 }
+function climbWarning(briefing) {
+  const sky = path("M0 117L37 100L63 105L80 95L119 108L184 83L228 110L289 93L324 108L360 85V145H0Z","#334e6a",1,"#102336")+
+    ground(134)+rect(-3,128,132,5,"#526982")+N(8,i=>dot(i*16,128,1.5,white));
+  if(briefing)return sky+text(14,26,"NEXT DEPARTURE",pale,15,"start")+
+    path("M82 125Q146 118 239 79L326 44",ice,1.5,"none","5 4")+
+    plane(81,104,109,0,true,true)+plane(251,66,116,-11,true,true);
+  return sky+text(13,25,"TAKEOFF POWER",ice,15,"start")+
+    text(346,25,"HORN + BUFFET",red,15,"end")+
+    path("M0 127Q92 102 174 80",ice,1.6,"none","6 5")+
+    plane(181,70,153,-19,true,true)+
+    path("M262 37q6 6 3 14M268 32q10 11 6 21M275 27q13 13 9 28",red,2)+
+    path("M131 55l-4 -6 5 -5 -3 -6M159 115l-3 -5 4 -5 -4 -5",gold,2);
+}
 function profile(id,second) {
   const landing = id==="bounce";
   const trees = id==="short" || (id==="grass"&&second) || id==="da";
   const high = id==="da";
   const grass = id==="grass";
-  const heading=landing?"BOUNCE":grass?"DRY GRASS":high?"HIGH FIELD":id==="horn"?"CLIMB":"SHORT FIELD";
-  const readout=landing?(second?"SLIGHT":"SEVERE"):grass?"2,200 FT":high?"30 °C":id==="horn"?"BUFFET":"TREES";
+  const heading=landing?"BOUNCE":grass?"DRY GRASS":high?"HIGH FIELD":"SHORT FIELD";
+  const readout=landing?(second?"SLIGHT":"SEVERE"):grass?"2,200 FT":high?"30 °C":"TREES";
   return ground(130)+path("M-2 128H276",grass?mint:ice,3)+
     (grass ? N(26,i=>path(`M${i*11} 126l-4 -6m4 6 1 -6`,"#7ab694",1)):"")+
     (trees?N(3,i=>group(289+25*i,129,0,path(`M-12 -5L0 -${45+i*12}L12 -5ZM0 -5V0`,"#82a7b2",1,"#163244"))):"")+
     text(12,25,heading,ice,15,"start")+text(348,25,readout,gold,15,"end")+
     (landing?path(`M350 67Q246 92 220 115Q198 ${second?102:70} 156 ${second?109:78}`,gold,1.5,"none","6 4"):"")+
-    plane(146,landing?(second?105:74):id==="horn"?72:109,118,landing?3:id==="horn"?-17:0,true,!landing);
+    plane(146,landing?(second?105:74):109,118,landing?3:0,true,!landing);
 }
 function altitudeBand(id,second) {
   const bravo=id==="classb", restricted=id==="tfr";
@@ -296,7 +309,7 @@ export function sketch(unit,id,step) {
     case "taxiw": return next?wind(45,"RIGHT FRONT",true):wind(225,"LEFT REAR",true);
     case "xw": return next?wind(0,"10 G 20"):wind(60,"15 G 25");
     case "base": case "dist": case "hole": case "stab": return approach(id,next);
-    case "short": case "grass": case "da": case "horn": case "bounce": return profile(id,next);
+    case "short": case "grass": case "da": case "bounce": return profile(id,next);
     case "classb": case "classd": case "tfr": return altitudeBand(id,next);
     case "wave": case "front": case "storm": case "fog": case "nightwx": case "micro": case "imc": return weather(id);
     case "gun": return lightSignal(id,next);
@@ -308,6 +321,7 @@ export function sketch(unit,id,step) {
     case "docs":return requiredPapers(next);
     case "fuel": return unit==="gl14"?leg(id,next,unit):fuelSample(next);
     case "alt":case "pitot":case "turb":case "mag":case "carb":
+    case "horn": return climbWarning(next);
     case "accel":case "wingdrop":case "fix":case "vac":case "spinrec":
       return instruments(id,next);
     case "tired":return strip("FITNESS",["SLEEP","5 hours"],["SHIFT","12 hours"]);
