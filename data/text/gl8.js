@@ -72,6 +72,14 @@ export default {
 };
 
 export const reasoning = {
+  "gfa": {
+    question: "Why might waiting for Airport A to turn green leave you with worse conditions on the route?",
+    why: "A moving layer can leave the airport and settle against higher ground farther along. Compare the weather and the terrain at the place and time you expect to be there.",
+    change: "Your pass crossing slips from 18Z to 20Z. Has the training forecast improved enough to call the route safe?",
+    answer: "The projected base has risen to 6,600 ft MSL. That leaves only 600 ft over the pass. You still have to account for cloud clearance, terrain, visibility, wind and space to turn around. Change the plan.",
+    find: "cloud base MSL versus AGL, mountain obscuration, terrain clearance, valid time slider, forecast route",
+    source: "AWH 27.5 · AWC GFA Help · 14 CFR 91.155",
+  },
   "fbcalc": {
     question: "Why does a headwind on the return cost more time than the outbound tailwind saves?",
     why: "Travel time is distance divided by groundspeed. A slower ground leg exposes you to the headwind for longer. The outward and return speed changes are equal, but the time changes are different.",

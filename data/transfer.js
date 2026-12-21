@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl8p-13": [
+    "A higher field at 5,000 ft MSL reports BKN015. A nearby pass is at 6,800 ft. What does that report tell you?",
+    "The deck at the airport is at 6,500 ft MSL. Check the pass for obscuration.", "The ceiling also gives you 1,500 ft of space above the pass.",
+    "The 1,500 ft applies at the field. Add field elevation before comparing with the pass. A single report can alert you to a risk but can’t describe the whole route.", "AWH 24, 27 · AWC GFA Help"
+  ],
   "gl8p-04": [
     "With a 270° true wind at 42 kt, you turn from eastbound to a true course of 360°. What happens to the 42 kt tailwind?",
     "It becomes a crosswind from the left. Turn the nose west of north to hold course.", "It becomes a crosswind from the right. Turn the nose east of north to hold course.",

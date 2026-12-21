@@ -3528,3 +3528,16 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   .viz.fbc .viz-heading {padding:12px 12px 0}
   .viz.fbc .ctrl-row button {font-size:14px}
 }
+
+.viz.px.gfa .stage, .reader .viz.paired.gfa > .viz-picture > .stage { min-height:376px; aspect-ratio:1.52; max-height:440px }
+.viz.gfa .gfa-land {position:absolute;top:0;left:0;width:100%;display:block}
+.viz.gfa .viz-heading .tr {color:var(--acc)}
+.viz.px.gfa .ctrl .chips {display:grid;grid-template-columns:1.43fr 1fr 1fr; width:100%}
+.viz.px.gfa .ctrl .chip {padding-inline:5px;min-height:44px;line-height:1.25;white-space:normal}
+@container lesson-visual (max-width:430px){
+  .viz.gfa .viz-heading .corner {letter-spacing:.04em}
+  .viz.gfa .viz-heading {padding:10px 12px 6px}
+  .viz.px.gfa .ctrl .chip {font-size:14px}
+  .viz.px.gfa .ctrl .chips {gap:4px}
+  .viz.px.gfa .caption .label {min-height:0}
+}

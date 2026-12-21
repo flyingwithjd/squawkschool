@@ -1,52 +1,222 @@
-// Graphical Forecasts for Aviation, the idea (AWH 27, 28; aviationweather.gov GFA help): a made-up region where a low moves
-// east over 18 hours. Pick a layer (flight category, clouds, surface) and slide the forecast hour; your route is checked
-// against the worst conditions along it. Category colors follow the GFA: VFR green, MVFR blue, IFR red, LIFR magenta.
-// Static scene: draws only on change.
-import { slider, chips, row } from "./base.js?v=c7741bf882";
-import { pxScene, T, L, C, P, R, ACC, INK, GRAY } from "./kit.js?v=c7741bf882";
-const CAT = [["VFR", "#4ADE80"], ["MVFR", "#60A5FA"], ["IFR", "#F87171"], ["LIFR", "#E879F9"]];
-function wx(x, y, t) {   // made-up field: a low centered at (cx, 30) drifting east
-  const cx = 22 + 3.4 * t, d = Math.hypot((x - cx) / 1.7, y - 30);
-  const ceil = d > 26 ? null : Math.round((300 + d * d * 14) / 100) * 100, vis = d < 5 ? 0.75 : d < 9 ? 2 : d < 14 ? 4 : 10;
-  const cov = d < 11 ? "OVC" : d < 17 ? "BKN" : d < 23 ? "SCT" : d < 28 ? "FEW" : "CLR", top = Math.round((14000 - d * 380) / 1000) * 1000;
-  const c = ceil == null ? 1e9 : ceil, cat = Math.max(c < 500 ? 3 : c < 1000 ? 2 : c <= 3000 ? 1 : 0, vis < 1 ? 3 : vis < 3 ? 2 : vis <= 5 ? 1 : 0);
-  return { d, ceil, vis, cov, top, cat, rain: d < 10 ? (d < 5 ? "+RA" : "-RA") : "", cx };
+// A synthetic route, with one weather field sampled by the plan view,
+// labels and terrain profile. No location or feed is operational.
+import {chips,slider,row} from "./base.js?v=c7741bf882";
+import {pxScene,T,L,C,P,R,INK} from "./kit.js?v=c7741bf882";
+import {h} from "../core/util.js?v=c7741bf882";
+
+const ink="#0b1522",soft="#c4d5e3",gold="#ffcd6c",blue="#92d5ed";
+const categories=["VFR","MVFR","IFR","LIFR"];
+const colors=["#7ce4b3","#87bcff","#ff9383","#eea6fb"];
+const stations=[["A",.14],["Pass",.5],["B",.86]];
+const tx=n=>n.toLocaleString("en-US");
+const bell=x=>Math.exp(-x*x);
+const hundreds=n=>Math.round(n/100)*100;
+const day=hour=>(hour>=12?"Day 2 · ":"Day 1 · ")+String((12+hour)%24).padStart(2,"0")+"Z";
+
+// Elevations along the route. The saddle is the low spot between two
+// higher peaks. All numerical readouts use the same datum as this profile.
+const ground=[[0,3700],[.045,3930],[.07,3650],[.14,4000],[.22,4120],[.255,4570],[.3,4350],[.34,4960],[.378,5100],[.435,5730],[.47,5630],[.5,6000],[.56,5320],[.59,5500],[.64,4550],[.684,4410],[.711,3910],[.77,3400],[.802,3620],[.86,3200],[.935,3170],[1,3390]];
+// Repeatable, continuous elevation variation, generated only at mount.
+function contour(x,y){
+  const left=Math.floor(x),top=Math.floor(y),smooth=u=>u*u*(3-2*u);
+  const fx=smooth(x-left), fy=smooth(y-top);
+  const noise=(a,b)=>{
+    let n=Math.imul(a,1201)^Math.imul(b,3079);
+    n=Math.imul(n^(n>>>13),1597334677);
+    return ((n^(n>>>16))>>>0)/2147483648-1;
+  };
+  const north=noise(left,top)*(1-fx)+noise(left+1,top)*fx;
+  const south=noise(left,top+1)*(1-fx)+noise(left+1,top+1)*fx;
+  return north*(1-fy)+south*fy;
 }
-const mix = (hex, op) => { const n = parseInt(hex.slice(1), 16), c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(10 + (v - 10) * op)); return `rgb(${c.join(",")})`; };   /* opaque blend over the dark stage, so overlapping runs leave no seams */
-const halo = (t) => { t.setAttribute("stroke", "#0a0a0a"); t.setAttribute("stroke-width", 3); t.setAttribute("paint-order", "stroke"); return t; };
-export function mount(host) {
-  let layer = "cat", hr = 6;
-  const S = pxScene(host, { cls: "gfa", corners: { tl: "GFA (made up)", tr: "AWH 27" } }, draw);
-  chips(row(S.F.ctrl), [["cat", "Ceiling & visibility"], ["cld", "Clouds"], ["sfc", "Surface"]], layer, (v) => { layer = v || layer; S.redraw(); }, { label: "Layer" });
-  slider(row(S.F.ctrl), { label: "Forecast", min: 0, max: 18, step: 3, value: hr, fmt: (x) => (x ? `+${x} h` : "now"), oninput: (x) => { hr = x; S.redraw(); } });
-  function draw(g, W, H, top) {
-    const ph = W < 520, k = Math.min((W - 8) / 100, (H - top - 22) / 60), ox = W / 2 - 50 * k, oy = top + 2, m = (x, y) => [ox + x * k, oy + y * k];
-    // fine grid, drawn as horizontal runs of equal value so edges look smooth without thousands of elements
-    const nx = ph ? 60 : 100, ny = ph ? 36 : 60, cw = 100 / nx, chh = 60 / ny;
-    if (layer !== "sfc") for (let j = 0; j < ny; j++) { let run = null;
-      const val = (i) => { const w = wx((i + 0.5) * cw, (j + 0.5) * chh, hr); return layer === "cat" ? w.cat : { CLR: 0, FEW: 1, SCT: 2, BKN: 3, OVC: 4 }[w.cov]; };
-      const flush = (i1) => { if (!run) return; const [a, b] = m(run.i * cw, j * chh), wpx = (i1 - run.i) * cw * k + 0.6, hpx = chh * k + 0.6, v = run.v;
-        if (layer === "cat") R(g, a, b, wpx, hpx, { fill: mix(CAT[v][1], 0.28 + 0.1 * v) }); else if (v) R(g, a, b, wpx, hpx, { fill: mix("#F2F1EC", [0, 0.12, 0.25, 0.45, 0.65][v] * 0.6) }); };
-      for (let i = 0; i <= nx; i++) { const v = i < nx ? val(i) : -1; if (!run || v !== run.v) { flush(i); run = { i, v }; } } }
-    // route A → B and the worst condition along it
-    const A = [8, 50], B = [92, 14]; let worst = 0, wpt = null; for (let s = 0; s <= 40; s++) { const x = A[0] + (B[0] - A[0]) * s / 40, y = A[1] + (B[1] - A[1]) * s / 40, w = wx(x, y, hr); if (w.cat > worst || !wpt) { if (w.cat >= worst) { worst = w.cat; wpt = [x, y, w]; } } }
-    const [a1, b1] = m(...A), [a2, b2] = m(...B); L(g, a1, b1, a2, b2, { stroke: INK, w: 2.4, dash: "8 5" });
-    for (const [p, lab] of [[[a1, b1], "A"], [[a2, b2], "B"]]) { C(g, p[0], p[1], 5, { fill: INK }); T(g, p[0] + (lab === "A" ? 8 : -8), p[1] + (lab === "A" ? 4 : -8), lab, { size: 12, weight: 700, fill: INK, anchor: lab === "A" ? "start" : "end" }); }
-    if (worst > 0) { const [wa, wb] = m(wpt[0], wpt[1]); C(g, wa, wb, 8, { stroke: ACC, sw: 2.4 }); }
-    if (layer === "sfc") { const [rax, ray] = m(wx(0, 30, hr).cx, 30); for (let i = 0; i < 9; i++) for (let j = 0; j < 5; j++) { const x = 6 + i * 11, y = 7 + j * 11.5, w = wx(x, y, hr), dx = x - w.cx, dy = y - 30, an = Math.atan2(dy, dx) - Math.PI / 2 - 0.45, spd = Math.round(Math.max(5, 32 - w.d * 0.9) / 5) * 5, len = 6 + spd * 0.35; const [a, b] = m(x, y);
-        // counterclockwise and in toward the low (screen y points down, so "counterclockwise" is a decreasing angle)
-        const ux = Math.cos(an), uy = Math.sin(an); L(g, a - ux * len / 2, b - uy * len / 2, a + ux * len / 2, b + uy * len / 2, { stroke: INK, w: 1.6 });
-        P(g, `M${a + ux * len / 2},${b + uy * len / 2} l${-ux * 5 + uy * 3},${-uy * 5 - ux * 3} M${a + ux * len / 2},${b + uy * len / 2} l${-ux * 5 - uy * 3},${-uy * 5 + ux * 3}`, { stroke: INK, w: 1.6 });
-        if ((!ph || (i + j) % 2 === 0) && !(Math.abs(a + 14 - rax) < 30 && Math.abs(b + 8 - ray) < 16)) halo(T(g, a + 6, b + 12, String(spd), { size: 11, fill: GRAY })); }
-      const c0 = wx(0, 30, hr).cx, [ra, rb] = m(c0, 30); C(g, ra, rb, 10 * k, { fill: "rgba(96,165,250,.18)", stroke: "rgba(96,165,250,.5)", sw: 1, dash: "4 3" }); halo(T(g, ra, rb + 4, "RA", { size: 12, weight: 700, fill: ACC, anchor: "middle" })); }
-    if (layer === "cld") { for (const [x, y] of [[20, 12], [36, 47], [70, 33]]) { const w = wx(x, y, hr), [a, b] = m(x, y); const s1 = w.cov === "CLR" ? "CLR" : `${w.cov} ${w.ceil != null && (w.cov === "BKN" || w.cov === "OVC") ? String(w.ceil / 100).padStart(3, "0") : ""}`.trim(), s2 = w.cov === "BKN" || w.cov === "OVC" ? `TOP ${String(w.top / 100).padStart(3, "0")}` : "";
-      C(g, a, b, 3, { fill: INK }); halo(T(g, a + 6, b - 2, s1, { size: 11, fill: INK, weight: 600 })); if (s2) halo(T(g, a + 6, b + 11, s2, { size: 11, fill: GRAY })); } }
-    // legend
-    if (layer === "cat") CAT.forEach(([n, col], i) => { const x = ox + 4 + i * (ph ? 56 : 66), y = oy + 60 * k + 15; R(g, x, y - 9, 10, 10, { fill: col, op: 0.7 }); T(g, x + 14, y, n, { size: 11, fill: GRAY }); });
-    else T(g, ox + 4, oy + 60 * k + 15, layer === "cld" ? "bases and tops in hundreds of ft MSL" : "wind kt · RA rain area", { size: 11, fill: GRAY });
-    const ww = wpt[2], why = worst === 0 ? "VFR all the way" : `${CAT[worst][0]} · ${[ww.ceil != null && ww.ceil <= 3000 ? ww.ceil.toLocaleString() + " ft" : "", ww.vis <= 5 ? ww.vis + " SM" : ""].filter(Boolean).join(", ")}`;
-    S.F.caption(`A to B · ${hr ? "+" + hr + " h" : "now"} · worst on the route`, why);
-    S.F.explain(`The GFA puts observations and forecasts for the next 18 hours on one zoomable map: ceiling and visibility (flight category), clouds (coverage, bases and tops in feet MSL), precipitation, thunderstorms, winds, icing and turbulence, with G-AIRMETs and SIGMETs overlaid. Slide the time and watch the low cross your route. The grids are computer-model output, so check the TAFs and METARs for the airports you'll use. This forecast is made up, never current weather. <span class="src">AWH 27, 28 · aviationweather.gov GFA</span>`);
+function ridge(x,y){
+  const axis=y-.5;
+  const u=Math.min(1,Math.max(0,x+.037*Math.sin(axis*11)+.009*Math.sin(axis*38)));
+  let j=1;
+  while(j<ground.length-1 && ground[j][0]<u) j++;
+  const [x0,y0]=ground[j-1], [x1,y1]=ground[j];
+  const land=y0+(y1-y0)*(u-x0)/(x1-x0);
+  const texture=axis===0?0:430*contour(x*8,y*5)+164*contour(x*17,y*10)+52*contour(x*40,y*23);
+  const peaks=2100*bell((u-.51)/.14)*(bell((y-.21)/.19)+bell((y-.79)/.17));
+  return land+(texture+peaks)*Math.min(1,Math.abs(axis)*6);
+}
+function weatherAt(x,y,h,msl){
+  const d=Math.abs(x-.14-.06*h+.044*Math.sin(10*(y-.5)));
+  const cloud=d<.37, deck=d<.16?"OVC":"BKN";
+  const base=cloud?hundreds(5500+4200*(1-bell(d/.215))):null;
+  const top=cloud?hundreds(base+Math.max(300,(11000+700*bell(d/.27)-base)*Math.min(1,(.37-d)/.09))):null;
+  const below=cloud?base-msl:Infinity;
+  const blocked=below<=0;
+  const rain=d<.107;
+  const vis=blocked? .5:rain?4:10;
+  const cat=blocked || below<500 || vis<1 ? 3 : below<1000 || vis<3 ? 2 : below<=3000 || vis<=5 ? 1 : 0;
+  const from=x<.14+.06*h?300:220, kt=Math.round(6+10*bell(d/.19));
+  return {msl,cat,vis,blocked,base,top,below,cover:cloud?deck:"Clear",rain,from,kt};
+}
+
+export function crossing(hour){
+  return stations.map(([name,x])=>({name,x,...weatherAt(x,.5,hour,ridge(x,.5))}));
+}
+
+// Precompute relief and contour lines once. Drawing a different layer
+// only needs a small raster pass. The leg and text remain crisp vectors.
+const trackY=.43;
+function relief(canvas){
+  const W=canvas.width=400,H=canvas.height=176;
+  const ctx=canvas.getContext("2d");
+  if(!ctx) return ()=>{};
+  const rowY=i=>Math.floor(i/W)/H-trackY+.5;
+  const z=new Float32Array(W*H), shade=new Float32Array(W*H);
+  for(let i=0;i<z.length;i++) z[i]=ridge((i%W)/W,rowY(i));
+  for(let i=0;i<z.length;i++){
+    const west=i%W===0?z[i]:z[i-1], north=i<W?z[i]:z[i-W];
+    const contours=Math.floor(north/400)!==Math.floor(z[i]/400)||Math.floor(west/400)!==Math.floor(z[i]/400);
+    const slope=1.2*(z[i]-west)+.62*(z[i]-north);
+    shade[i]=(z[i]-3000)*.007+Math.min(18,Math.max(-14,slope*.33))+(contours?10:0);
   }
-  return { destroy() { S.F.destroy(); } };
+  const frame=ctx.createImageData(W,H);
+  const palettes=[[23,69,70],[42,75,126],[105,53,57],[95,44,112]];
+  let last;
+  return (mode,hour)=>{
+    if(last===mode+hour) return;
+    last=mode+hour;
+    for(let i=0;i<z.length;i++){
+      const w=weatherAt((i%W)/W,rowY(i),hour,z[i]);
+      let color=palettes[w.cat];
+      if(mode==="cld") color=w.blocked?[98,58,120]:w.base===null?[15,36,49]:w.cover==="BKN"?[32,64,87]:[77,103,133];
+      if(mode==="sfc") color=w.rain?[24,87,80]:[20,39,58];
+      const a=i*4;
+      frame.data[a]=color[0]+shade[i];
+      frame.data[a+1]=color[1]+shade[i];
+      frame.data[a+2]=color[2]+shade[i];
+      frame.data[a+3]=255;
+    }
+    ctx.putImageData(frame,0,0);
+  };
+}
+export function mount(host){
+  let layer="cat",hr=6;
+  const S=pxScene(host,{cls:"gfa",heading:true,corners:{tl:"Practice route",tr:day(hr)}},draw);
+  const {F}=S;
+  const raster=h("canvas",{"aria-hidden":"true",class:"gfa-land"});
+  F.stage.prepend(raster);
+  const render=relief(raster);
+  chips(row(F.ctrl),[["cat","Ceiling & vis"],["cld","Clouds"],["sfc","Surface"]],layer,x=>{layer=x;S.redraw();},{label:"Forecast layer"});
+  slider(row(F.ctrl),{label:"Forecast",min:0,max:18,step:1,value:hr,fmt:h=>h?"+"+h+" h":"Now",
+    oninput:h=>{hr=h;F.corner("tr",day(hr));S.redraw();}});
+
+  function draw(g,W,H){
+    const points=crossing(hr),[a,pass,b]=points;
+    const mapH=Math.round(H*.49),mid=mapH*trackY;
+    const small=W<416;
+    const text=(x,y,t,fill=INK,size=12,weight=550)=>T(g,x,y,t,{anchor:"middle",fill,size,weight,base:"middle"});
+    const pill=(x,y,t,fill=INK,size=12,weight=600)=>{
+      const w=t.length*(size*.61+.62)+14;
+      const center=Math.max(w/2+3,Math.min(W-w/2-3,x));
+      R(g,center-w/2,y-10.5,w,21,{rx:5,fill:ink,op:.96});
+      text(center,y,t,fill,size,weight);
+    };
+    raster.style.height=mapH+"px";
+    render(layer,hr);
+    // Rivers and tributaries in both valleys give a fixed reference as the weather moves.
+    for(const [side,w] of [[.15,.15],[.78,-.165]]){
+      const m=mapH/2;
+      P(g,`M${W*side} 0 q${w*W*.63} ${m*.35} ${w*W*.46} ${m*.77} t${-w*W*.3} ${m*.63} l${w*W*.14} ${m*.19} ${-w*W*.47} ${m*.41}`,{stroke:"#71c9ef",w:1.5,op:.57});
+      P(g,`M${W*(side+w*.34)} ${m*1.24} l${W*w*.56} ${m*.21} ${-W*w*.08} ${m*.1} ${W*w*.16} ${m*.15}`,{stroke:"#71c9ef",w:.85,op:.6});
+    }
+    L(g,a.x*W,mid,b.x*W,mid,{stroke:ink,w:4});
+    L(g,a.x*W,mid,b.x*W,mid,{stroke:gold,w:2,dash:"7 5"});
+    for(const pt of points){
+      const x=pt.x*W, field=pt!==pass;
+      C(g,x,mid,field?9:7,{fill:ink,stroke:field?INK:gold,sw:2});
+      if(field) L(g,x-4,mid+4,x+4,mid-4,{stroke:INK,w:2.4});
+      else C(g,x,mid,2.3,{fill:gold});
+      pill(x,mid-30,pt.name,field?INK:gold,13);
+      if(layer==="cat"){
+        pill(x,mid+28,categories[pt.cat],colors[pt.cat],13);
+        const ceiling=pt.blocked?"Fog":pt.base==null?"None":tx(pt.below)+" ft";
+        pill(x,mid+51,ceiling,INK,small?11:12);
+        pill(x,mid+74,(pt.vis===.5?"½":pt.vis)+" SM",INK,small?11:12);
+      } else if(layer==="cld"){
+        pill(x,mid+28,pt.blocked?"In cloud":pt.cover,pt.blocked?colors[3]:INK);
+        if(pt.base!=null) {
+          if(!pt.blocked) pill(x,mid+51,tx(pt.base)+" ft",blue,small?11:12);
+          pill(x,mid+74,"Top "+tx(pt.top),soft,11);
+        }
+      } else {
+        const rad=(pt.from-90)*Math.PI/180;
+        const dx=Math.cos(rad),dy=Math.sin(rad);
+        const wx=x+dx*26,wy=mid+dy*26;
+        L(g,wx,wy,x+10*dx,mid+10*dy,{w:2,stroke:INK});
+        pill(x,mid+39,pt.from+"° "+pt.kt+"kt",INK,small?11:12);
+        pill(x,mid+65,pt.rain?"Rain":"Dry",pt.rain?"#85e5b4":soft);
+      }
+    }
+    const title=layer==="cat"?"Ceiling · ft AGL":layer==="cld"?"Clouds · ft MSL":"Surface wind · from °T";
+    pill(W/2,15,title,INK,small?11:12);
+    // Vertical section. The lower envelope is the estimated deck on
+    // either side of the ridge. Terrain masks any part below ground.
+    R(g,0,mapH,W,H-mapH,{fill:"#0e1c2b"});
+    L(g,0,mapH,W,mapH,{stroke:"#4f667d"});
+    const skyTop=mapH+26;
+    const altitude=z=>H-17-(z-2000)*(H-17-skyTop)/10300;
+    const linePath=arr=>arr.map(p=>p.join(" ")).join("L");
+    const bottoms=[],tops=[];
+    const profile=[];
+    for(let i=0;i<=120;i++){
+      const x=i/120,msl=ridge(x,.5),w=weatherAt(x,.5,hr,msl),px=x*W;
+      profile.push([px,altitude(msl)]);
+      if(w.base===null)continue;
+      bottoms.push([px,altitude(w.base)]);
+      tops.push([px,altitude(w.top)+2*Math.sin(i*.63)+1.5*Math.sin(i*.94)]);
+      if(w.rain&&i%2===0)L(g,px,altitude(w.base),px-4,H,{stroke:"#82c7f2",w:.9,op:.59});
+    }
+    if(bottoms.length>1){
+      P(g,"M"+linePath(bottoms)+"L"+linePath(tops.reverse())+"Z",{fill:"#6889aa",w:1,stroke:"#a9c8df",op:.68});
+      P(g,"M"+linePath(bottoms),{stroke:blue,w:2.1});
+    }
+    for(const pt of points){
+      const x=pt.x*W;
+      L(g,x,skyTop+5,x,altitude(pt.msl),{stroke:INK,dash:"3 4",op:.7,w:1});
+      if(pt.base!=null && !pt.blocked) C(g,x,altitude(pt.base),3,{fill:blue,stroke:ink,sw:1.2});
+    }
+    P(g,"M"+linePath(profile)+`L${W} ${H}H0Z`,{stroke:"#6e9e99",w:1.4,fill:"#1b383d"});
+    for(let i=1;i<=3;i++) P(g,"M"+linePath(profile.map(([x,y])=>[x,y+i*9])),{stroke:"#426368",w:.8,op:.74});
+    text(W/2,mapH+15,"Terrain · ft MSL",soft,11);
+    for(const pt of points){
+      const x=pt.x*W,y=altitude(pt.msl);
+      C(g,x,y,3,{fill:pt.blocked?colors[3]:gold,stroke:ink,sw:1.2});
+      pill(x,H-14,pt.name+" "+tx(pt.msl),pt===pass?gold:INK,small?11:12);
+    }
+    const edge=pass.base===null?"No deck at the pass":pass.blocked?"Pass in cloud":tx(pass.below)+" ft above the pass";
+    if(pass.base!==null){
+      pill(W/2,skyTop+18,"Base "+tx(pass.base)+" MSL",INK,11);
+      if(pass.blocked) {
+        C(g,W/2,altitude(pass.msl),8,{stroke:gold,sw:1.4});
+        C(g,W/2,altitude(pass.msl),11,{stroke:gold,sw:1.1,op:.36});
+      }
+    }
+    const summary=points.map(pt=>{
+      const loc=pt===pass?"Pass":"Airport "+pt.name;
+      const status=pt.blocked?"in cloud":pt.base===null?"clear":pt.cover+" base "+tx(pt.base)+" ft MSL";
+      return loc+" at "+tx(pt.msl)+" ft MSL, "+categories[pt.cat]+", "+pt.vis+" SM, "+status+", wind from "+pt.from+"° at "+pt.kt+" kt";
+    });
+    S.el.setAttribute("aria-label",day(hr)+". "+summary.join(". "));
+    F.caption("Pass · "+tx(pass.msl)+" ft MSL",edge);
+    let explanation="This is one forecast time. Check the whole route and what could change if you arrive an hour later.";
+    if(pass.blocked){
+      explanation="Both airports show VFR, but the cloud deck meets the ridge. Stay out of the pass. Look for a different route or wait and recheck.";
+    } else if(pass.below<=1000){
+      explanation="Only "+tx(pass.below)+" ft separates the saddle from the deck. That space has to cover terrain, cloud clearance and room to maneuver. Plan another way.";
+    } else if(b.cat>0){
+      explanation="As the deck moves away from the pass, B drops to "+categories[b.cat]+". Check the arrival time as carefully as the crossing.";
+    } else if(a.cat>0){
+      explanation="Airport A shows "+categories[a.cat]+". Compare the field elevation with the cloud base. Move forward to 18Z and look at the saddle.";
+    }
+    const note=layer==="cat"?"Check ceiling and visibility separately. The category reflects the worse one.":
+      layer==="cld"?"Clouds are referenced to mean sea level. Compare the nearby base with the height of the pass.":
+      "The staff points toward the source of the wind. Surface wind and rain alone can’t tell you whether the pass is clear.";
+    F.explain(`${explanation} ${note} <span class="src">AWC GFA Help · AWH 27, 28</span>`);
+  }
+  return {destroy:()=>S.F.destroy()};
 }

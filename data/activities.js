@@ -207,7 +207,7 @@ export const ACTIVITIES = {
   "gl8/atcwx": ["Compare the gaps on Datalink and On board. Switch to ATC and say what you’d ask for."],
   "gl8/catgame": ["Identify the ceiling and visibility before picking a category. Try a forecast next."],
   "gl8/fbcalc": ["Compare the 60 NM trip each way. Then fly north and watch the nose turn into the wind."],
-  "gl8/gfa": ["Trace the route from A to B. Move Forecast through the day and compare the map layers."],
+  "gl8/gfa": ["Both fields are green at 18Z. Check the pass on Clouds. Then move to 20Z and midnight."],
   "gl8/outlook": ["Select each risk category and find where the route crosses its boundary."],
   // GL10 · Airspace
   "gl10/overview": ["Rotate the model with View. Choose Class B and trace a shelf from its lower edge to its top."],
