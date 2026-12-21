@@ -13,6 +13,11 @@ for (const key of ["struts","fuel"]) {
   assert.deepEqual(PARTS[MAP[key]].hl,[key]);
 }
 for(const glass of [false,true]){
+  const steps=[{c:"thr"},{c:"flp",p:0,action:"flaps20"},{c:"asi"},{c:"flp",p:1,action:"flaps10"},{c:"flp",p:1,action:"flp"}];
+  for(const [i,pair] of [[30,65],[30,65],[20,60],[20,60],[10,65],[0,74]].entries()){
+    const state=panelState("goaround",glass,steps.slice(0,i));
+    assert.deepEqual([state.flaps,state.ias],pair);
+  }
   for(const flow of ["start","bstart"]){
     const after=(...ids)=>panelState(flow,glass,ids.map(c=>({c})));
     const opened=after("thr");

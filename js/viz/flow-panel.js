@@ -66,7 +66,7 @@ export function panelState(flow,isGlass,completed){
   }
   if(setup)Object.assign(s,{starting:true,throttle:0,master:false,alternator:false,ignition:"OFF",avionics:false,beacon:false,nav:false,flaps:30});
   if(flow==="goaround"||flow==="afterland")s.flaps=30;
-  for(const {c,p} of completed){
+  for(const {c,p,action} of completed){
     const id=Array.isArray(c)?c[0]:c;
     if(setup){
       // Throttle is an idle power target, independent of indicated RPM.
@@ -100,8 +100,14 @@ export function panelState(flow,isGlass,completed){
       if(id==="yoke"){s.ias=75;s.vsi=600}
     }else if(flow==="goaround"){
       if(id==="thr")s.throttle=2500;
-      if(id==="flp")s.flaps=p===0?20:0;
-      if(id==="asi"){s.ias=65;s.vsi=500}
+      if(id==="flp"){
+        s.flaps=action==="flaps10"?10:p===0?20:0;
+        // Snapshot at the next cue. Never show 65 KIAS during the
+        // 60 KIAS check or imply that the cleanup cue is speed alone.
+        if(s.flaps===20){s.ias=60;s.vsi=350}
+        else {s.ias=s.flaps?65:74;s.altitude=s.flaps?850:1000}
+      }
+      if(id==="asi"){s.ias=60;s.vsi=500;s.altitude=450}
     }else if(flow==="landing"){
       if(id==="flp"){s.flaps=20;s.ias=65}
       if(id==="yoke"){s.altitude=0;s.vsi=0;s.ias=p===1?45:20;s.throttle=900}

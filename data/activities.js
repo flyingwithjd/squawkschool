@@ -154,7 +154,7 @@ export const ACTIVITIES = {
   "wx3/wake": ["Pick Both land and find the jet’s touchdown point. Switch to Crosswind. Which vortex stays over the runway?"],
   // FL4 · Go-Around & Rejected Landing
   "fl4/dec": ["Switch from Clear ahead to Traffic. Which clue would change your decision first?"],
-  "fl4/exec": ["Select Slipstream. Increase power and follow the airflow to the tail."],
+  "fl4/exec": ["Increase power in Slipstream. Which way does the nose turn?", "Start at full landing flaps. Rehearse the changes and name the conditions for retracting the last 10°."],
   "fl4/after": ["Compare traffic on final with traffic at the intersection. Where is the conflict in each view?"],
   // FL5 · Intentional Slips
   "fl5/what": ["Change from Crab to Sideslip. Reverse the wind and check which wing is low."],

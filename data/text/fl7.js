@@ -18,3 +18,22 @@ export default {
     debrief: ["Which cue did you notice first?", "What would you like to see again?"],
   },
 };
+
+export const reasoning = {
+  "what": {
+    question: "How could a steady heading hide a mistake on a rectangular course?",
+    why: "Your nose can stay parallel to the road as the wind moves the whole airplane sideways. Watch the spacing change against a second landmark. A heading into the wind can keep the track parallel.",
+    change: "You hold the spacing on the first leg, then turn onto a leg with a direct tailwind. Keep the same crab?",
+    answer: "Recheck wind relative to the new leg. A direct tailwind calls for no crab, but higher groundspeed changes when you’ll reach the next turn.",
+    find: "rectangular course,wind correction,drift,planning a practice flight",
+    source: "AFH 7",
+  },
+  "talk": {
+    question: "Which cue could have warned you before the overshoot?",
+    why: "A tailwind on base increases groundspeed. Watch how quickly the extended centerline closes. Discuss turn timing before you reach it.",
+    change: "You notice the problem late. Should you add inside rudder to hurry the nose around?",
+    answer: "A skid with a high angle of attack is a dangerous combination near the ground. Go around if you can’t make a normal, stable approach. Revisit turn timing with your instructor.",
+    find: "rushed turn,overshoot,base to final,skidding turn,flight debrief",
+    source: "AFH 5, 9",
+  },
+};

@@ -76,7 +76,7 @@ export function practicePlan(action,glass){
     case "takeoffFlaps":return [stage(flaps,s=>s.flaps<=10)];
     case "landingFlaps":return [stage(flaps,s=>s.flaps>0)];
     case "flaps20":return [value(flaps,20)];
-    case "retract":return [value(flaps,10,"Select 10°"),value(flaps,0,"Retract once clear and after 65 KIAS")];
+    case "flaps10":return [value(flaps,10)];
     default:return [];
   }
 }
@@ -90,7 +90,7 @@ function guidance(action,{controls,target,cue},part,alreadySet){
   if(target!==undefined){
     const to=setting(c,target);
     if(alreadySet)move=controls.length>1?"Verify every switch is "+to:"Verify the setting is "+to;
-    else if(action==="retract"&&part)move="Once clear and above 65 KIAS, slide to Up";
+
     else if(c.positions)move="Turn the key or slide to "+to;
     else if(c.values)move=controls.length>1?"Set each switch to "+to:"Select "+to;
     else if(c.key==="flaps")move="Move the flap lever or slider to "+to;

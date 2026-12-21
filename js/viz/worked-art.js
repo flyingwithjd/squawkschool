@@ -1,7 +1,7 @@
 // Original teaching diagrams. Angles and distances are schematic except
 // where a marked scale is present. Nothing here is a navigation chart.
 import { esc } from "../core/util.js?v=c7741bf882";
-import {aircraft,hangar,pine,ridges} from "./drafting.js?v=c7741bf882";
+import {aircraft,hangar,pine,ridges,overhead,halo} from "./drafting.js?v=c7741bf882";
 const ink="#e2ebf6", soft="#abc0d7", dim="#4a627d", bg="#0c1724", navy="#17283b",
   gold="#ffc15f", pale="#ffe9b1", cyan="#76d1e6", risk="#ff9780";
 const line=(d,c=dim,w=1,dash="")=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${dash ? `stroke-dasharray="${dash}"`:""}/>`;
@@ -26,6 +26,17 @@ const ground=()=>rect(0,119,300,25,"#101a26",0)+line("M0 119H300",dim);
 const grid=()=>`<g opacity=".29">${times(11,i=>line(`M${i*30} 6V144`,"#39516b",.75))}${times(5,i=>line(`M0 ${i*30+14}H300`,"#39516b",.75))}</g>`;
 const card=(x,y,w,h,t,n,c=gold)=>rect(x,y,w,h,bg,6,dim)+label(x+w/2,y+18,t,soft,12)+label(x+w/2,y+h-10,n,c,16);
 const cog=(x,y)=>dot(x,y,8,navy,ink,1.5)+at(x,y,0,1,solid("M0 0V-8A8 8 0 0 1 8 0ZM0 0V8A8 8 0 0 1-8 0Z",ink));
+// A few field boundaries and landmarks keep the two ground-reference views
+// aligned while the pilot changes one condition.
+function farmland(){
+  return rect(2,4,296,140,"#112a33",5)+
+    solid("M3 8H84V99H3ZM87 103H233V143H87ZM185 5H294V67H185Z","#152b3e")+
+    times(11,j=>line(`M${7+7*j} 8v91M${189+10*j} 5v61M93 ${106+3.4*j}H230`,"#203848",.68))+
+    line("M3 101H297M85 5V144M87 38H182M182 4V101M182 69H297M234 69V144","#344c5a",1.2)+
+    times(17,j=>dot(84+(j%2?1:-2),8+j*7.8,1.8+j%2,"#365357"))+
+    rect(252,99,22,14,"#263d4d",1,dim)+line("M252 106H274M264 99V84H297",dim)+
+    times(9,j=>dot(237+j*6,119+Math.sin(j*2)*2,1.5+j%3,"#28484d"));
+}
 const charts = {
   gusts(i) {
     const from=i?15:10, peak=from+10, dx=7.2;
@@ -282,16 +293,26 @@ const charts = {
       label(105,25,"Runway entrance lights",ink,13)+label(105,127,i?"Lights out":"Red warning",i?soft:risk);
   },
   conflict(i) {
-    const x=i?206:180;
-    return rect(82,57,210,36,"#27374a",1,soft)+
-      (i?rect(191,5,30,138,"#27374a",1,soft)+line("M206 8V141",ink,1.2,"6 5")+
-        line("M153 57V93M157 57V93",gold,1.3)+line("M161 57V93M165 57V93",gold,1.3,"4 4")+
-        label(145,35,"Hold short",gold,13)+line("M156 41V56",gold):
-        rect(163,93,34,52,navy)+line("M180 145V93",gold,1.5)+line("M163 124H197M163 120H197",gold,1.25)+line("M163 116H197M163 112H197",gold,1.25,"4 4")+
-        label(177,36,"Runway occupied",risk,13))+
-      line("M87 75H287",ink,1.2,"10 6")+line("M89 59V91",ink,2)+
-      plane(25,75,90,.94)+arrow(48,75,73,75,gold,1.6)+label(25,110,"You",gold,13)+
-      plane(x,i?118:96,0,.9,cyan)+arrow(x,i?99:78,x,i?75:60,cyan,1.8)+label(i?255:237,131,"Traffic",cyan,12);
+    // Threshold faces the arriving aircraft. On the crossing runway the
+    // solid lines face the landing roll, with dashes toward the intersection.
+    const x=i?218:188;
+    return rect(2,3,296,141,"#112732",5)+
+      times(7,j=>line(`M${13+j*42} 5v138`,"#193543"))+
+      rect(84,55,214,36,"#37495b",0,soft)+
+      times(8,j=>rect(87,58+j*3.9,9,2,ink,0))+
+      line("M110 73H294",ink,1.3,"9 6")+
+      line("M121 62h12M121 84h12",ink,3)+
+      (i?rect(202,4,32,140,"#37495b",0,soft)+
+        rect(200,56,36,34,"#37495b",0)+line("M218 7V53M218 94V139",ink,1.4,"7 4")+
+        line("M158 55V91M162 55V91",gold,1.65)+line("M166 55V91M170 55V91",gold,1.65,"4 3")+
+        label(133,24,"Hold short",gold,13)+line("M146 31L164 42V53",gold):
+        solid("M161 91Q179 91 179 111V144H197V111Q197 91 215 91Z","#384759")+
+        line("M188 143V94Q188 73 209 73M188 94Q188 73 167 73",gold,1.35)+
+        line("M179 121H197M179 125H197",gold,1.5)+line("M179 113H197M179 117H197",gold,1.5,"3 2")+
+        arrow(x,66,x,41,cyan,1.7)+label(x,28,"Entering",cyan,13))+
+      overhead(28,73,56,90)+arrow(52,73,78,73,gold,1.9)+label(28,116,"You",gold,13)+
+      (i?arrow(x,95,x,69,cyan,1.7):"")+overhead(x,i?119:86,52)+
+      label(i?267:249,134,"Traffic",cyan,12);
   },
   clear(i) { return this.taxi(i,"clear"); },
   hot(i) { return this.taxi(i,"hot"); },
@@ -347,13 +368,28 @@ const charts = {
       label(145,139,"Downdraft",i===1?gold:soft,13)+label(246,139,"Tailwind",i===2?gold:soft,13);
   },
   approach(i) {
-    const edges="M59 138L138 59H162L241 138Z";
-    return rect(0,7,300,51,"#172c43",2)+rect(0,58,300,83,"#132336",1)+
-      line("M0 58H300",dim)+solid(edges,"#354558",ink,1.4)+
-      line("M150 64V134",ink,2,"4 7")+
-      times(5,k=>dot(132-k*k*4.4,62+k*k*4.4,1.9,ink)+dot(168+k*k*4.4,62+k*k*4.4,1.9,ink))+
-      label(150,33,i?"Runway occupied":"Runway clear",i?risk:ink,15)+
-      (i?profile(152,95,-3,1.6,risk):"");
+    // Small perspective runway with the same horizon in both states.
+    const far=i?55:57, near=i?115:131, width=i?67:59, edge=t=>11+(width-11)*t, y=t=>far+(near-far)*t;
+    const stripe=(a,b,c,d,color=ink)=>solid(`M${150+edge(a)*c} ${y(a)}L${150+edge(b)*c} ${y(b)}H${150+edge(b)*d}L${150+edge(a)*d} ${y(a)}Z`,color);
+    return rect(0,2,300,52,"#172c43",3)+at(0,5,0,.834,ridges(54,27))+
+      rect(0,48,300,99,"#142d37",1)+
+      times(29,k=>pine(5+k*10.4,50+(k%5),.25+.1*(k%4)))+
+      times(13,j=>line(`M${44+18*j} 53 L${-240+66*j} 146`,"#203e49",.85))+
+      times(5,k=>line(`M0 ${57+k*k*5}H300`,"#304652",.76))+
+      hangar(218,64,.92)+hangar(248,64,1.25)+
+      solid("M200 73H300V82H210L185 102H161Z","#334152")+
+      line("M295 78H222Q206 78 193 89L164 110",gold,1)+
+      stripe(0,1,-1,1,"#344355")+
+      line(`M139 ${far}H161L${150+width} ${near}H${150-width}Z`,soft,1.25)+
+      times(4,k=>stripe(k*k*.06+.03,k*k*.06+.06+.033*k,-.028,.028))+
+      [-1,1].map(side=>stripe(.44,.55,side*.42,side*.68)+
+        times(4,k=>stripe(.81,.969,side*(.11+k*.195),side*(.22+k*.195)))+
+        times(7,k=>halo(150+side*(edge(k*k/36)+4),y(k*k/36),4+k*.62,ink))+
+        times(6,k=>halo(150+width*side*(k+.5)/6,near+1,7,"#7bedb4"))).join("")+
+      rect(10,7,280,24,bg,4)+label(19,23,"Plan 60–70",soft,12,"start")+
+      label(280,23,i?"65 KIAS · on path":"80 KIAS · high",i?cyan:risk,12.7,"end")+
+      (i?`<ellipse cx="172" cy="92" rx="37" ry="3" fill="#07111f99"/>`+aircraft(169,81,77,0,false)+
+        halo(136,82,13,risk)+line("M130 81H91L72 91",risk,1.4)+rect(6,88,78,23,bg,4)+label(45,104,"Traffic",risk,13):"");
   },
   fuel(i) {
     const start=i?55:67;
@@ -477,25 +513,29 @@ const charts = {
       ruler(16,256,124,"2,000 ft to trees");
   },
   track(i) {
-    return rect(10,10,280,128,"#112c31",6)+
-      solid("M14 14H78V134H14ZM87 14H180V134H87ZM190 14H286V134H190Z","#142738")+
-      line("M82 10V138M185 10V138",dim,2)+
-      line("M10 41H290M10 117H290",dim)+
-      line("M132 122V21",ink,1.8,"5 4")+dot(132,21,4,bg,ink,1.6)+dot(132,122,4,bg,ink,1.6)+
-      (i ? arrow(132,122,214,21,gold,1.8)+
-        times(3,n=>arrow(36,56+n*12,103,56+n*12,cyan,1.4))+
-        label(73,37,"Wind",cyan,13) : label(63,70,"No wind",soft,12))+
-      plane(i?174:132,69,0,1.22)+label(235,119,i?"Drift →":"On line",pale,12);
+    return farmland()+
+      line("M133 130V18",ink,1.8,"5 4")+
+      (i ? arrow(133,130,206,18,gold,2.1)+
+        times(3,n=>arrow(24,47+n*12,99,47+n*12,cyan,1.45))+
+        label(48,33,"Wind",cyan,13) : label(45,64,"No wind",soft,12))+
+      [18,130].map(y=>dot(133,y,7,bg,ink,1.3)+dot(133,y,2.3,ink)).join("")+
+      overhead(i?169:133,74,71)+
+      rect(188,111,98,25,bg,5)+label(237,128,i?"Drift →":"On line",pale,13);
   },
   base(i) {
-    const x=i?214:133, y=109;
-    return rect(181,5,20,53,"#34485b",1,soft)+line("M191 9V54",ink,1.6,"6 4")+
-      line("M191 58V145",soft,1.3,"4 3")+line("M183 53H199",ink,2)+
-      line(`M14 ${y}H${x}a58 58 0 0 0 58-58V22`,gold,2)+
-      plane(x,109,90,1.1)+label(41,134,"Base →",soft,13)+
-      label(15,26,"Final",ink,12,"start")+arrow(65,22,176,22,soft,1)+
-      (i?arrow(22,80,92,80,cyan,1.7)+label(54,70,"Wind",cyan,13)+
-        line("M133 109A58 58 0 0 0 191 51",soft,1.5,"4 4") : "");
+    const x=136, y=114, final=184;
+    return farmland()+rect(172,4,24,39,"#34485b",0,soft)+
+      line("M184 7V32",ink,1.4,"5 3")+times(6,j=>rect(174+j*3.5,35,2.2,6,ink,0))+
+      line(`M${final} 44V145`,soft,1.2,"4 4")+
+      line(`M${x} ${y}a48 48 0 0 0 48-48V46`,i?soft:gold,i?1.3:2.3,i?"5 3":"")+
+      line(`M8 ${y}H${x}`,gold,2.3)+
+      label(42,136,"Base →",pale,13)+
+      label(123,56,"Final",ink,13)+arrow(149,52,174,52,soft,1.4)+
+      (i?arrow(22,74,94,74,cyan,1.7)+label(55,62,"Wind",cyan,13)+
+        line("M136 114C182 114 229 101 246 65",risk,2.4,"6 3")+
+        arrow(246,65,251,49,risk)+label(248,32,"Overshoot",risk,12.7):
+        arrow(184,62,184,45,gold,2))+
+      overhead(130,114,60,90);
   },
   tempo(i) {
     // 54 diagram units per hour, from 23Z to 04Z.

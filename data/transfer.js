@@ -2,6 +2,36 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "fl4-13": [
+    "The visual stabilization check is still ahead. A truck stops in your touchdown zone. Wait for the check?",
+    "Go around now", "Wait until the check altitude",
+    "A planned check is useful for judging stability. A conflict can end the approach at any height.", "AFH 9"
+  ],
+  "fw1-12": [
+    "You’ve set 20° flap as directed on the Nav III 172S go-around. Which speed belongs to this initial climb?",
+    "60 KIAS", "65 KIAS",
+    "The 65 KIAS check comes later, with a safe altitude, before the last 10° comes up.", "C172S 172SIMAUS-03 §4"
+  ],
+  "fl4-12": [
+    "You’ve added power but the stall warning sounds as the nose rises. What comes first?",
+    "Reduce the angle of attack", "Increase pitch to stop the sink",
+    "Power can cause a sharp pitch-up with approach trim. Protect control and airspeed before trying to climb away.", "AFH 5, 9"
+  ],
+  "fl4-09": [
+    "The airplane below disappears under your nose as you climb. Can you assume you’ve passed it?",
+    "No, keep clear and reestablish visual contact", "Yes, it must be behind you",
+    "The rising nose can hide a conflict. Keep looking for the other aircraft, adjust the path as necessary and coordinate with the tower where applicable.", "ACS PA.IV.N · AFH 9"
+  ],
+  "fl7-01": [
+    "With an individual drop limit of 175 RPM and a split limit of 50, the drops are 90 and 160. Pass?",
+    "No, the difference is 70 RPM", "Yes, both are below 175 RPM",
+    "Check each drop and then compare them. An excessive split also calls for resolving the discrepancy before flight.", "C172S Nav III POH 4"
+  ],
+  "fl7-02": [
+    "The runway is long, but you’re outside the agreed stabilization limits at the check. Does runway length cancel the brief?",
+    "Go around as briefed", "Use the extra pavement to keep trying",
+    "A longer runway cannot settle an unstable approach. You set the limits before the pressure to land built up.", "AFH 9"
+  ],
   "wx4-04": [
     "The setting is 29.62 inHg at a 2,000 ft field. About what pressure altitude should you expect?",
     "2,300 ft", "1,700 ft",

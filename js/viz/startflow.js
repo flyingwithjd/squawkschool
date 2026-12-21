@@ -76,8 +76,8 @@ const CRUISE_NOTE = `<b>Set power, trim, then lean.</b> Use the power and leanin
 const DESC_NOTE = `<b>Start down, then set the airplane up for the airport.</b> Flap speeds are from the Cessna 172S POH for study. `;
 const PRELAND_NOTE = `<b>The before-landing flow, before you turn final.</b> Do it early enough that you can still go around if something is out of place. `;
 const LAND_NOTE = `<b>A stable approach, then a main-wheel touchdown.</b> Speeds are from the Cessna 172S POH for study. Your CFI will refine the sight picture. `;
-const GO_NOTE = `<b>Power, flaps, pitch — in that order.</b> A go-around is a normal procedure, not an emergency. Talk it through with your CFI. `;
-const AFTER_NOTE = `<b>Clear the runway first, then flaps up.</b> The 172S POH after-landing list is one item; the AFH adds when to do it. `;
+const GO_NOTE = `<b>Manage pitch and yaw as you add power.</b> This low-elevation exercise starts at full landing flaps. Practice the flap and speed checks one at a time. In flight, keep flying the airplane throughout the transition. `;
+const AFTER_NOTE = `<b>Clear the runway before changing configuration.</b> This drill covers the flap check. Continue with your aircraft’s after-landing checklist, including lighting as applicable. `;
 const LEARN = `In <b>Learn</b>, say each item out loud. Move the gold control or use the switches or slider, then press Check. Tap a highlighted item to inspect it. In <b>Practice</b>, recall the setting. Use Show area for a hint. Verify each item with the printed checklist ([[AFH]] 1).`;
 const FLOWS = {
   start: { cap: "Engine start flow", title: (pn) => "Starting engine · " + (pn === "g" ? "G1000" : "round gauges"), ph: ["Set up", "Prime", "Start", "After start"], warm: true, panels: true,
@@ -200,7 +200,7 @@ const FLOWS = {
     steps: (pn) => [
       ST("seat", 0, "Seat backs: MOST UPRIGHT; seats and belts: SECURE", "Upright seats and locked belts for landing, you and your passengers."),
       adjust("fsel", "fsel", 1, "Fuel selector: BOTH", "Land with the [[fuel selector]] on BOTH."),
-      adjust("rich", "mix", 1, "Mixture: RICH", "Full rich for the go-around you might need."),
+      adjust("rich", "mix", 1, "Mixture: RICH", "This is a low-elevation exercise. Brief your handbook’s mixture guidance for a high-elevation go-around."),
       adjust("landingLights", ["land", "taxi"], 2, "Landing and taxi lights: ON", "The 172S before-landing item is both on (POH 4). In the pattern or enroute, the POH recommends the taxi light only, to save the landing light."),
       ST("ap", 2, "Autopilot: OFF (if installed)", "Hand-fly the landing. If you have an autopilot, it comes off before short final (POH 4)."),
     ],
@@ -218,18 +218,21 @@ const FLOWS = {
     text: () => LAND_NOTE,
     src: () => "C172S POH 4 Normal Landing · AFH 8, 9" },
   goaround: { cap: "Go-around flow", title: () => "Balked landing (go-around)", ph: ["Power", "Climb"], panels: true,
-    steps: () => [
-      adjust("full", "thr", 0, "Throttle: FULL OPEN", "Power first. The airplane is slow and dirty; it needs power immediately."),
-      adjust("flaps20", "flp", 0, "Wing flaps: RETRACT TO 20°", "Take some flap out right after full power so you can climb, but not all at once."),
-      ST("asi", 1, "Climb speed: 60 KIAS", "Pitch for 60 until you're climbing away."),
-      adjust("retract", "flp", 1, "Wing flaps: 10° until obstacles are clear, then retract after 65 KIAS", "Once you're safe and accelerating, the rest of the flaps come up."),
+    steps: (pn) => [
+      adjust("full", "thr", 0, "Throttle: FULL OPEN", "Apply power smoothly without delay. Control the pitch-up and use rudder to maintain direction as power increases."),
+      adjust("flaps20", "flp", 0, "Wing flaps: RETRACT TO 20°", "From full flaps, select 20° immediately after full power. Raising all the flap now could cause a sudden sink."),
+      ST("asi", 1, "Climb speed: 60 KIAS", "Cross-check the speed for 20° flaps. Keep looking outside. Check the climb, trim and traffic."),
+      adjust("flaps10", "flp", 1, "Obstacle clearance: FLAPS 10°", pn==="g"?
+        "The GFC 700 short checklist ties 10° to obstacle clearance. The amplified procedure calls for 10° and safe airspeed until clear. Brief your exact handbook with your instructor.":
+        "This example has an obstacle. Hold 10° and maintain safe airspeed until clear. Keep checking the climb."),
+      adjust("flp", "flp", 1, "Obstacle clear: FLAPS UP at a safe altitude and 65 KIAS", "You’ve now cleared the obstacle, reached a safe altitude and accelerated to 65 KIAS. Check that all three are true before the final retraction. Verify continued climb and retrim."),
     ],
     text: () => GO_NOTE,
-    src: () => "C172S POH 4 Balked Landing · AFH 8" },
+    src: () => "C172S POH 4 Balked Landing · AFH 9" },
   afterland: { cap: "After landing flow", title: () => "After landing", ph: ["Clear", "Flaps"], panels: true,
     steps: () => [
       ST("brk", 0, "Clear the runway and stop", "Don't start the after-landing items until you're past the holding-position markings and stopped ([[AFH]] 2)."),
-      adjust("flp", "flp", 1, "Wing flaps: UP", "The 172S after-landing checklist is short: flaps up. Positively identify the flap switch before you move it ([[AFH]] 2)."),
+      adjust("flp", "flp", 1, "Wing flaps: UP", "Positively identify the flap switch before moving it. Then finish your airplane’s after-landing checklist, including any lighting items."),
     ],
     text: () => AFTER_NOTE,
     src: () => "C172S POH 4 After Landing · AFH 2" },

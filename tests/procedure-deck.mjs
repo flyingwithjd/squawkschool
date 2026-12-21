@@ -132,7 +132,7 @@ try{
                     /IDLE/.test(prompt)?(part?1000:800):flow==="descent"?1700:flow==="cruise"?2200:2500):
                     kind==="Mixture"?(/FULL RICH until/.test(prompt)?(part?0:100):/CUTOFF/.test(prompt)?0:flow==="cruise"?70:100):
                     kind==="Ignition"?(flow==="runup"?[1,3,2,3][part]:flow==="secure"?0:4):
-                    kind==="Flaps"?(flow==="goaround"?(prompt.includes("20°")?20:part?0:10):
+                    kind==="Flaps"?(flow==="goaround"?(prompt.includes("20°")?20:prompt.includes("10°")?10:0):
                       flow==="landing"?20:/RETRACT|UP$/.test(prompt)?0:10):0;
                   knob.value=v;
                   knob.dispatchEvent(new Event("input"));

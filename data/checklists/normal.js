@@ -377,7 +377,7 @@ function goAround(g){
         "Avoid pitching up excessively while low and slow.",60,50,60,75)),
     group("Climb & clean up",
       r("second","flaplever","Flaps","10°",
-        g?"Select 10° as the obstacle is cleared. Recheck speed, climb and trim.":"Select 10° for obstacle clearance. Hold it until obstacles are clear. Verify climb and speed.",
+        g?"The short list ties 10° to obstacle clearance. Section 4’s amplified procedure describes 10° and safe airspeed until clear. Review both with your instructor.":"Select 10° for obstacle clearance. Hold it until obstacles are clear. Verify climb and speed.",
         "The timing is specific to this aircraft and handbook.",set("10°","Up","10°","20°")),
       r("retract","flaplever","Final retraction","Safe height & 65+",
         "Wait for both a safe altitude and at least 65 KIAS before selecting UP. Verify continued climb and retrim.",

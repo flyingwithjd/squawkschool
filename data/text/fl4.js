@@ -1,21 +1,24 @@
 export default {
   sections: [
     { id: "dec", label: "The decision · AFH 9", title: "Deciding to go around",
-      body: `<p>Any approach can end in a go-around. The dangerous part is waiting. Two things delay the decision: <strong>landing expectancy</strong>, the belief that it will work out, and <strong>pride</strong>, the feeling that going around is a failure. <span class="src">AFH 9</span></p>
-<p>In visual conditions the usual decision point is 500 ft above airport elevation. If you are still high and fast with full flaps there, go around. Go around whenever the landing becomes unsafe. In a typical piston trainer, an approach that becomes unstable below 300 ft AGL calls for an immediate go-around. Never wait for an altitude to make a decision you can make sooner. <span class="src">AFH 9</span></p>
-<p>Anything that makes the landing unsafe is a reason too: an animal, vehicle or airplane on the runway, [[wind shear]], [[wake turbulence]], or an instruction from the tower. Go around right away; it only gets dangerous when it is delayed. <span class="src">AFH 9</span></p>`,
+      body: `<p>You’re fast and high. You know the runway well. You tell yourself, “I can fix this in the flare.” That’s <strong>landing expectancy</strong>. Pride can turn the decision into a test of whether you can pull it off. Decide what a safe approach looks like <em>before</em> you turn final.</p>
+<p><strong>Check the trend.</strong> Are speed, descent, alignment and configuration within the limits you briefed? Is the touchdown point still within reach with normal corrections? In [[visual conditions|VMC (weather)]], 500 ft above airport elevation is the usual stabilization check. In instrument conditions the usual point is 1,000 ft above airport elevation. Use the applicable procedure and your instructor’s criteria. <span class="src">AFH 9</span></p>
+<p>Anything that makes a safe landing doubtful can end the approach. Go around promptly for an unstable approach, a runway conflict or a tower instruction. In a typical piston traffic pattern, a loss of stability below 300 ft AGL calls for an immediate go-around. Never wait for 300 ft if a safe landing is already in doubt. <span class="src">AFH 9</span></p>`,
       viz: { type: "worked", opts: { example: "fl4/dec" } },
       kdr: { k: "Stabilized approach; reasons to go around.", d: "Make a timely decision.", r: "Delayed recognition; landing expectancy.", codes: ["PA.IV.N.K1", "PA.IV.N.S3", "PA.IV.N.R1"] } },
     { id: "exec", label: "Execution · AFH 9, POH 4", title: "Flying the go-around",
-      body: `<p><strong>Power:</strong> full, smoothly, without hesitation. <strong>Attitude:</strong> the trim is set for a slow glide, so the nose will rise and yaw left. Hold forward pressure and right rudder, then rough-trim. <strong>Configuration:</strong> raise the flaps in steps. <span class="src">AFH 9</span></p>
-<p>Watch the nose as you add power in the demonstration.</p>`,
-      viz: { type: "leftturn" },
-      body2: `<p><strong>Nav III 172S example, from full landing flaps.</strong> Apply full power smoothly, manage pitch and yaw, reduce flaps to 20° and establish the 60 KIAS climb specified for that configuration. Continue the published sequence to 10° until clear of obstacles. Retract the remaining flaps after reaching a safe altitude and 65 KIAS. Check the sequence and conditions for your aircraft.</p>
-<p><strong>Brief a high airport.</strong> Thinner air means full rich can be too rich for best power. The amplified go-around procedure for this example (172SIMAUS-03) calls for leaning for maximum RPM above 3,000 ft pressure altitude. <span class="src">POH 4</span> <span class="dim">Confirm with your CFI and your aircraft's POH.</span></p>`,
-      kdr: { k: "Power effects; flap retraction.", d: "Apply power and pitch for VX or VY +10/−5.", r: "Power application; configuring the airplane.", codes: ["PA.IV.N.S4", "PA.IV.N.S5", "PA.IV.N.R3", "PA.IV.N.R4"] } },
-    { id: "after", label: "After the go-around · AFH 8", title: "Climb clear of traffic",
-      body: `<p>During a go-around the priorities are <strong>airplane control, a safe climb path and separation</strong>. Avoid low, abrupt turns or pulling the nose up to clear an obstacle. In ground effect you may lift away before you have the speed for a sustained climb. <span class="src">AFH 9</span></p>
-<p>Watch for another airplane or vehicle entering the runway. Move to the side if needed to see and avoid conflicting traffic. Correct for wind, follow safe tower instructions and speak up about any conflict. In the private pilot task, maintain V<sub>Y</sub> +10/−5 kt to a safe maneuvering altitude after the initial transition. <span class="src">ACS PA.IV.N</span></p>`,
+      body: `<p><strong>Power, attitude, configuration.</strong> Apply takeoff power smoothly and promptly. Manage pitch and direction as power increases. With landing trim in this 172 the nose tends to pitch up, and propeller effects tend to yaw it left. Use the forward pressure and right rudder needed to control it. Keep flying while you change configuration.</p>
+<p>Watch the nose in the overhead view. Follow the slipstream to the left side of the tail. It pushes the tail to the right, so the nose swings left. With the airplane slow and power high, be ready for a bigger correction. Trim to relieve pressure once the attitude is under control. <span class="src">AFH 9 · PHAK 5</span></p>`,
+      viz: [{type:"leftturn"},{type:"startflow",opts:{flow:"goaround"}}],
+      body2: `<p><strong>Start from full flaps.</strong> In this Nav III 172S example (172SIMAUS-03), reduce to 20° immediately after applying full power and establish a 60 KIAS climb. Too much flap drags on the climb. Retracting everything at once can cost lift close to the ground.</p>
+<p>For obstacle clearance, use 10° and maintain safe airspeed until clear. Wait for both a safe altitude and 65 KIAS before raising the last 10°. Cross-check the climb and retrim. Follow the checklist and amplified procedure in the handbook for the airplane you fly. <a href="#/procedures/goaround">Compare the panel checklists →</a></p>
+<p><strong>Brief a high airport.</strong> Thinner air means full rich can be too rich for best power. Above 3,000 ft pressure altitude the amplified go-around procedure for this example calls for leaning for maximum RPM. Brief the actual setting with your instructor. <span class="src">C172S POH 4</span></p>`,
+      kdr: { k: "Power effects; flap retraction.", d: "Apply takeoff power and control pitch for the appropriate climb speed. Configure per the handbook.", r: "Power application; configuring the airplane.", codes: ["PA.IV.N.S4", "PA.IV.N.S5", "PA.IV.N.R3", "PA.IV.N.R4"] } },
+    { id: "after", label: "After the go-around · AFH 9", title: "Climb clear of traffic",
+      body: `<p><strong>A wheel touches again.</strong> Early in a very low go-around you can settle onto the runway even with power coming in. Keep the airplane straight and control pitch. Continue the go-around after a severe bounce. Pulling hard to avoid another touch can cause a stall. As you leave ground effect, induced drag increases. Build and protect the speed for a sustained climb. <span class="src">AFH 9</span></p>
+<p>Watch for another airplane starting its takeoff roll, especially one the nose could hide. Keep it in sight, correct for wind and move to the side when necessary to keep clear. Account for other traffic and obstacles before changing path. Tell the tower or make the appropriate traffic call as workload permits. Report a conflict promptly. <span class="src">ACS PA.IV.N</span></p>
+<p>Even after a qualified pilot accepts a land and hold short clearance, a safe landing may become impossible. Reject the landing if necessary, keep clear of other traffic and advise ATC promptly. Student pilots should decline LAHSO. <span class="src">AIM 4-3-11</span></p>
+<p>Follow the published initial climb and configuration. The private pilot task calls for transitioning to the appropriate climb attitude for [[VX]] or [[VY]], then maintaining V<sub>Y</sub> to a safe maneuvering altitude. The +10/−5 kt checkride tolerance leaves the published target unchanged. <span class="src">ACS PA.IV.N</span></p>`,
       viz: { type: "worked", opts: { example: "fl4/after" } },
       kdr: { k: "Wind and density altitude on climb performance.", d: "Keep traffic in sight, avoid a conflict and maintain the climb.", r: "Collision hazards; low-altitude stall.", codes: ["PA.IV.N.K2", "PA.IV.N.S6", "PA.IV.N.S7", "PA.IV.N.R5", "PA.IV.N.K3", "PA.IV.N.R6", "PA.IV.N.R7", "PA.IV.N.R8", "PA.IV.N.R9"] } },
     { id: "scn", label: "Flight decisions", title: "When to go around",
@@ -25,8 +28,43 @@ export default {
   ],
   prep: {
     expect: ["Go-arounds at altitude first, then in the pattern from short final.", "Your instructor may call \"Go around\" at any point on final.", "Radio calls after each go-around at a non-towered field."],
-    chairfly: ["Say \"Power, attitude, configuration\" and move your hands: throttle, yoke, flap switch.", "Practice the balked landing callouts with 60 KIAS and flaps 20°.", "Picture moving to the side of the runway."],
+    chairfly: ["Say \"Power, attitude, configuration\" and picture adding power while controlling pitch and direction.", "Practice the balked landing callouts with 60 KIAS and flaps 20°.", "Picture moving to the side of the runway."],
     mistakes: ["Raising the flaps all at once.", "Letting the nose rise too high with full power.", "Hesitating while trying to save a bad approach."],
     debrief: ["How fast did you decide when your instructor called the go-around?", "Did the nose rise and yaw? How much right rudder did you need?", "Did you hold VY +10/−5?"],
+  },
+};
+
+export const reasoning = {
+  "dec": {
+    question: "Why give up a clear runway while there’s still time to fix the approach?",
+    why: "Extra speed takes runway to lose. A high path delays touchdown too. Staying past a limit you briefed spends the margin you set aside for changes on short final.",
+    change: "You’re stable at the visual check. At 200 ft AGL a gust pushes you far outside your limits. Does the earlier check still count?",
+    answer: "Reassess now. Start the go-around immediately. The earlier check only described the approach at that moment.",
+    find: "unstable approach,landing expectancy,visual gate,500 feet,stabilized approach,300 feet",
+    source: "AFH 9",
+  },
+  "exec": {
+    question: "Why might you need forward pressure just when you want to climb?",
+    why: "The airplane was trimmed for a slow descent. Power can lift the nose so rapidly that the angle of attack gets too high. Controlling that rise lets the airplane gain or keep the speed for climb.",
+    change: "The nose stays under control but starts to swing left. Would more forward pressure solve it?",
+    answer: "Use the right rudder needed to control yaw. Set pitch for the climb and relieve control pressure with trim when the attitude is established.",
+    find: "go-around pitch up,trim stall,power yaw,slipstream,right rudder",
+    source: "AFH 5, 9 · PHAK 5",
+  },
+  "exec/2": {
+    question: "What are you protecting by keeping some flap as the airplane accelerates?",
+    why: "You need to reduce drag without losing too much lift at once. The intermediate settings help keep the airplane flying while it gains speed.",
+    change: "You’re clear of obstacles at a safe altitude but see 60 KIAS in this 172S with 10° flap. Ready for flaps up?",
+    answer: "Keep the last 10° for now. Control pitch and allow speed to build. This handbook calls for a safe altitude and 65 KIAS before the final retraction.",
+    find: "balked landing,172S flap sequence,20 degrees,60 KIAS,65 KIAS,go around",
+    source: "C172S 172SIMAUS-03 §4",
+  },
+  "after": {
+    question: "Why look for departing traffic again as the nose rises?",
+    why: "An airplane that was visible in the flare can disappear below the nose. It may be accelerating into your climb path. Keep it in sight and offset if necessary to stay clear.",
+    change: "You expect to pass on one side, then spot a helicopter on that side. Which path has priority?",
+    answer: "Reassess both conflicts, terrain and any tower instructions. Choose a clear flight path, keep flying the airplane and tell ATC promptly about the conflict. No single side works for every go-around.",
+    find: "go around offset,departing traffic,runway conflict,rejected landing,LAHSO",
+    source: "ACS PA.IV.N · AFH 9 · AIM 4-3-11",
   },
 };
