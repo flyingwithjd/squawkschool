@@ -202,7 +202,7 @@ export const PROMPTS = {
   "gl8/gfa": ["Which layer of the map would you use to find a low ceiling along the route at your arrival time?", "Ceiling and visibility"],
   "gl8/outlook": ["Why could a thunderstorm block your fuel stop even outside the numbered outlook areas?", "general thunderstorms"],
 
-  "gl10/overview": ["Pick a point below a shelf. Which airspace are you in there, and what is directly above?", "Read the 3D"],
+  "gl10/overview": ["How could a level airplane at 2,500 ft enter Bravo in this example?", "Try a crossing.", 1],
   "gl10/classes": ["Would the same response to your first radio call let you enter both Class C and Class B?", "Class B. Wait"],
   "gl10/eg": ["Hold 4,900 ft MSL as you fly east. Why does the airspace change even though the ground stays level?", "On the west side"],
   "gl10/chart": ["Find a dashed magenta boundary and a dashed blue one. What changes at each?", "Dashed magenta"],

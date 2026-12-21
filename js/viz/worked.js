@@ -21,7 +21,29 @@ export function mount(host, { example, initial = null, resume, onProgress, teach
   const footer = h("div", { class:"worked-actions" }, teaching ? null : record, source);
   why.append(result, footer);
   const info = h("div", { "aria-live":"polite", "aria-atomic":"true" }, caption, prompt);
-  const side = h("div", { class:"worked-body" }, info, toggle, why);
+  // Load a single existing Radio Practice take only after a user gesture.
+  // The complete spoken cue is available even with sound off or offline.
+  const listen = item.states.some(v=>v.clip) ? h("button",{type:"button",class:"worked-listen"}) : null;
+  let playing;
+  function stop() {
+    playing?.pause();
+    playing=null;
+    if(listen) listen.textContent="▶  Play reply";
+  }
+  if(listen) listen.onclick=()=>{
+    if(playing) return stop();
+    const clip = item.states[current].clip;
+    if(!clip) return;
+    const take = playing = new Audio(new URL("../../radio/audio/takes/"+clip+".mp3", import.meta.url));
+    listen.textContent="■  Stop reply";
+    take.onended=()=>{ if (playing===take) stop(); };
+    take.play().catch(()=>{
+      if (playing!==take) return;
+      stop();
+      listen.textContent="Retry audio";
+    });
+  };
+  const side = h("div", { class:"worked-body" }, listen, info, toggle, why);
   const illustration = h("div", { class:"worked-illustration" }, tabs, figure);
   panel.append(h("div", { class:"worked-top" },
     h("span", { class:"label" }, "Try a change"), h("h3", {}, item.name)), illustration, side);
@@ -29,7 +51,7 @@ export function mount(host, { example, initial = null, resume, onProgress, teach
   let current = 0;
   const shown = new Set(Array.isArray(resume?.shown) ? resume.shown.filter(i => Number.isInteger(i) && item.states[i]) : []);
   const remember = () => onProgress?.({current, shown:[...shown]});
-  const key = () => example + "/" + current;
+  const key = () => example + (listen ? "/radio/" : "/") + current;
   function saved() {
     const has = !!S().fieldwork?.[key()];
     record.setAttribute("aria-pressed", String(has));
@@ -45,7 +67,9 @@ export function mount(host, { example, initial = null, resume, onProgress, teach
     saved();
   }
   function choose(i) {
+    stop();
     current = i;
+    if (listen) listen.hidden=!item.states[i].clip;
     const v = item.states[i];
     [...tabs.children].forEach((child,j) => child.setAttribute("aria-pressed", String(i === j)));
     figure.innerHTML = picture(item.art, i, v);
@@ -70,5 +94,5 @@ export function mount(host, { example, initial = null, resume, onProgress, teach
   initial ??= resume?.current;
   const start = Number.isInteger(initial) && item.states[initial] ? initial : 0;
   choose(start);
-  return {destroy() { panel.remove(); }};
+  return {destroy() { stop(); panel.remove(); }};
 }

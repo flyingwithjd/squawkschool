@@ -7,14 +7,14 @@ export const FAINT = "rgba(184,207,230,.29)", FAINT2 = "rgba(201,220,241,.57)";
 
 // These captions range from a single label to several lines of feedback.
 // Keep the controls above them, including when text wraps on a phone.
-const CONTROLS_FIRST = new Set(["convoutlook","gfa","fbcalc","aoa","speeds","pressurization","cabinheat","icing","standby","pitotstatic","fueltab","slip","wake","rightofway","circulation","station","cloud-field","fogtypes","fog-sight","front-chart","ice-shapes",
+const CONTROLS_FIRST = new Set(["shelf-flight","convoutlook","gfa","fbcalc","aoa","speeds","pressurization","cabinheat","icing","standby","pitotstatic","fueltab","slip","wake","rightofway","circulation","station","cloud-field","fogtypes","fog-sight","front-chart","ice-shapes",
   "tslife","airspace","airchart","asi","sectional","lights","chartread"]);
 
 // On wider lesson pages, put a diagram and its controls in one working area.
 // The picture keeps its own dimensions as feedback changes. Specialized
 // activities (cockpit, scenarios, maps, etc.) handle their own layout.
 const PAIRED = new Set(`
-  pilotpath certladder cutaway speeds fueltab structure vg asi gyro airchart chartread sectional wxchart convoutlook airspace
+  pilotpath certladder cutaway speeds fueltab structure vg asi gyro airchart chartread sectional wxchart convoutlook airspace shelf-flight
   plane3d axes forces3d engine4 combustion flaptypes magcheck carbice mixture prop fuel3d
   elecsys standby pitotstatic gear3d heat3d icing3d cabinheat icing ap3d pressurization aoa flightprinciples
   dragcurve wake loadfactor leftturn turn-space clear-turn surveillance sight-picture stability groundeffect lapse densalt
@@ -29,7 +29,7 @@ const PAIRED = new Set(`
 // Long debriefs need a full reading line. Keep the choice of layout stable
 // while the result changes, including when a different answer is shorter.
 const FULL_DEBRIEF = new Set(`
-  structure vg airchart sectional convoutlook
+  structure vg airchart sectional convoutlook shelf-flight
   forces3d engine4 combustion flaptypes magcheck carbice mixture prop fuel3d elecsys
   standby pitotstatic heat3d icing3d cabinheat icing ap3d pressurization aoa loadfactor stability densalt pattern
   holdmarks lahso segcircle readback wind-chart lee air-mile lightgun climb-plan cruise-table perf slip groundref perfchart parcel

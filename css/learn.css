@@ -395,6 +395,9 @@
 .worked-example p { margin:0; font:400 16px/1.56 var(--sans); text-wrap:pretty; }
 .worked-example .worked-cue { color:var(--ink2); }
 .worked-example .worked-ask { margin:12px 0 18px; font-size:18px; font-weight:600; color:var(--ink); line-height:1.4; }
+.worked-listen { padding:0 14px; min-height:44px; border-radius:9px; border:1px solid #38536d; background:#102236;
+  color:#b7e7f7; font:600 15px/1.35 var(--sans); margin:0 0 12px; cursor:pointer; }
+.worked-listen:hover { background:#18334c; }
 .worked-reason { margin-top:16px; }
 .worked-reason[hidden] {display:none;}
 .worked-reason p { border-left:2px solid var(--acc); padding-left:14px; color:var(--ink); }
@@ -3562,4 +3565,32 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   .viz.cvo .ctrl .chips {gap:4px}
   .viz.cvo .ctrl .chip {font-size:13px}
   .viz.cvo .viz-heading {padding:10px 12px 6px}
+}
+
+.viz.as3d .ctrl .chips {display:grid;width:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.viz.as3d .ctrl .chip {min-height:44px;font-size:13px;padding-inline:2px}
+.viz.as3d .ctrl .chip[data-v="all"] {grid-row:span 2}
+.viz.as3d .as3-tag.let {background:#0b1522e8;border-color:#617994;color:var(--ink);width:30px;height:30px}
+.viz.as3d .as3-tag.let.on {border-color:currentColor;color:var(--gold)}
+.viz.as3d .as3-tag:not(.let) {font-size:11px;letter-spacing:.02em}
+.viz.as3d .caption .label {min-height:0}
+@media (max-width:365px){
+  .viz.as3d .ctrl .chips {gap:4px}
+  .viz.as3d .ctrl .chip {font-size:12px}
+  .viz.as3d .as3-tag.let {width:26px;height:26px}
+}
+
+.viz.shelf-flight .stage,.reader .viz.paired.shelf-flight > .viz-picture > .stage {min-height:301px;aspect-ratio:1.42;max-height:392px}
+.viz.shelf-flight .viz-heading .corner {letter-spacing:.05em}
+.viz.shelf-flight .viz-heading .tr {color:var(--acc)}
+.viz.shelf-flight .ctrl .shelf-choices {width:100%;display:grid;grid-template-columns:1fr 1.18fr 1fr 1fr;gap:5px}
+.viz.shelf-flight .ctrl .slider {width:100%}
+.viz:is(.shelf-flight,.as3d).paired > .ctrl .chips .chip {min-width:0;padding-inline:2px;font-size:13px;justify-content:center}
+.viz.shelf-flight .ctrl .chip {padding-inline:2px;min-height:44px;font-size:14px}
+.viz.shelf-flight .ctrl .slider input {min-height:40px;touch-action:pan-y}
+.viz.shelf-flight .caption .label {min-height:0}
+@media (max-width:384px){
+  .viz.shelf-flight .ctrl .chip {font-size:13px}
+  .viz.shelf-flight .ctrl .shelf-choices {gap:4px}
+  .viz.shelf-flight .viz-heading {padding:10px 12px 6px}
 }

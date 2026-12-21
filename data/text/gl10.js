@@ -1,23 +1,29 @@
 // GL10 lesson text · Airspace. Sources: PHAK Ch 15; AIM Ch 3; 14 CFR 91.117, 91.126–91.135, 91.155–91.159, 91.215, 91.225, 61.89, 61.95; FAA Chart Users' Guide.
 export default {
   sections: [
-    { id: "overview", label: "Airspace overview · PHAK 15 · AIM 3-1", title: "Airspace overview",
-      body: `<p>U.S. airspace comes in two families. <strong>Controlled airspace</strong> (Classes A, B, C, D and E) is where ATC provides service to IFR flights, and to VFR flights according to the class. <strong>Uncontrolled airspace</strong> is Class G. On top of that sit <strong>special use airspace</strong> and <strong>other airspace areas</strong> like TFRs and military training routes. <span class="src">PHAK 15 · AIM 3-1</span></p>
-<p>Before an ordinary VFR crossing, ask four questions. Which class will I be in at my altitude? What must I hear from ATC? Is my airplane equipped? Will I have enough visibility and room to stay clear of clouds? <span class="src">AIM 3-2</span></p>`,
-      viz: { type: "airspace" },
-      body2: `<p>Read the 3D view like a building. Turn it with the View slider under the picture. Class A starts at 18,000 ft MSL. Class B, C and D are the "rooms" around busy airports. Class E fills most of the rest, usually starting at 700 or 1,200 ft AGL and running up to 18,000. Class G is whatever is left underneath. Tap each class to see its floor, ceiling and what you need for entry.</p>
-<p><strong>Service ends, the boundary stays.</strong> If Center terminates flight following before you reach a Class C shelf, look at your altitude, position and the facility to call next. Receiving a squawk code earlier in the flight does not establish radio contact for a new entry. Arrange communication while you still have room to remain clear. <span class="src">PHAK 15 · AIM 3, 4</span></p>`,
+    { id: "overview", label: "Airspace overview · PHAK 15 · AIM 3-1", title: "What airspace are you in?",
+      body: `<p><strong>You’re 15 NM from the airport at 2,500 ft MSL.</strong> Another pilot says, “We’re under Bravo, so let’s stay level.” Can you still enter Class B without climbing?</p>
+<p><strong>Start at the runway.</strong> Choose B in the 3D model. The central area reaches the ground. Each section with a raised floor is an [[airspace shelf|Airspace shelf]]. Turn the model with View and follow the bottom edges inward. The dimensions are examples. Airports here sit on flat ground at sea level.</p>`,
+      viz: [{ type: "airspace" },{ type: "shelf-flight" }],
+      body2: `<p><strong>Try a crossing.</strong> In Fly a route, follow the dot at the center of the airplane. At 15 NM, Class B starts at 3,000 ft MSL. At 2,500 ft you’re in Class E. Climbing 500 ft puts you on the floor of Bravo. If you stay level and fly inward instead, <strong>the floor drops to the surface at 10 NM</strong>. Either way you need clearance before you reach Bravo. Leave yourself room to turn away.</p>
+<h3>What does controlled mean?</h3>
+<p>In the U.S., [[controlled airspace|Controlled airspace]] includes A, B, C, D and E. ATC services vary with the class and whether you’re flying IFR or VFR. Class E is controlled even though a basic VFR crossing generally needs no call. Class G is [[uncontrolled airspace|Uncontrolled airspace]]. Weather and operating rules still apply. <span class="src">PHAK 15 · AIM 3-2-1 · AIM 3-3</span></p>
+<p><strong>Trace each leg.</strong> Find your class at the planned altitude, then check pilot privileges, radio calls, equipment and weather. Check for [[special use airspace|SUA]], TFRs and military training routes too. These can affect a flight through several classes.</p>
+<p><strong>Who is responsible for entry?</strong> You are, even with flight following. If Center ends radar service before you reach a Class C shelf, call the facility providing Class C service early enough to stay outside if necessary. A squawk code from Center can’t establish communication with the next controller. <span class="src">AIM 3-2-1 · AIM 3-2-4</span></p>`,
       kdr: { k: "Airspace classes and their requirements.", d: "Identify the class at any point on your route and what it requires.", r: "Assuming 'controlled' means 'clearance required.'", codes: ["PA.I.E.K1", "PA.I.E.K2"] } },
     { id: "classes", label: "Classes A–D · AIM 3-2", title: "Airspace classes A–D",
-      body: `<p>You call well before reaching the boundary. Approach answers, <strong>“Skyhawk One Two Three Alpha Bravo, stand by.”</strong> Can you keep going?</p>
-<ul><li><strong>Class C or D.</strong> Hearing your call sign establishes two-way communication. “Aircraft calling, stand by” leaves you outside. If told to remain outside, stay out even if they used your call sign. Call early enough to turn away safely.</li>
-<li><strong>Class B.</strong> Wait for an explicit ATC clearance into Bravo. Your call sign alone is insufficient. Check your pilot privileges and the airplane’s equipment before planning a crossing.</li>
-<li><strong>Class A.</strong> Plan to stay out on a VFR flight. It generally runs from 18,000 ft MSL through FL600 and requires IFR unless specifically authorized.</li></ul>
-<p>Check the <strong>Chart Supplement</strong> for tower hours. When a part-time Class D tower closes, the airspace can become Class E or G. <span class="src">AIM 3-2-2 to 3-2-5 · 14 CFR 91.129–91.135</span></p>
-<p class="note">Training for a private certificate? Solo in a particular Class B requires specific training and a current endorsement for that area. Takeoff or landing at a Class B airport has separate training and endorsement requirements. Each endorsement must be within the preceding 90 days. Some primary airports bar student takeoffs and landings altogether. <span class="src">14 CFR 61.95 · 91.131 · Part 91 App D §4</span></p>
-<h3>Typical shapes, heights and equipment</h3>
-<p><strong>B</strong> is individually tailored, often with a surface core and shelves reaching 10,000 ft MSL. <strong>C</strong> typically has a 5 NM surface core and a shelf out to 10 NM starting at 1,200 ft above the airport. Both normally top out 4,000 ft above the airport. Service normally extends to 20 NM. The part beyond the Class C boundary is still outside Class C. <strong>D</strong> typically reaches 2,500 ft above the airport. Read actual heights in MSL on the chart.</p>
-<p>For a normally equipped training airplane, expect two-way radio, altitude-reporting transponder and ADS-B Out requirements in B and C. Equipment rules also extend above them and through some surrounding airspace. D alone requires two-way communication for normal VFR entry, but other equipment rules can overlap it. <span class="src">AIM 3-2 · 14 CFR 91.215, 91.225</span></p>`,
+      body: `<p><strong>Your VFR route leads straight into a busy airport’s airspace.</strong> Call the facility providing service early enough to turn away. If the reply is “stand by,” listen for two things. Did the controller use your call sign? Does this particular boundary require a clearance?</p>
+<ul><li><strong>Class C or D.</strong> For normal VFR arrival or transit, establish and maintain two-way communication. “Skyhawk One Two Three Alpha Bravo, stand by” establishes contact. “Aircraft calling, stand by” leaves you outside. Obey any instruction to remain outside, even if you hear your call sign.</li>
+<li><strong>Class B.</strong> Wait for an explicit clearance into Bravo. Flight following, a transponder code and “radar contact” all leave that task open.</li>
+<li><strong>Class A.</strong> Plan to stay out on a VFR flight. [[Class A airspace]] generally runs from 18,000 ft MSL through FL600 and requires IFR unless specifically authorized.</li></ul>
+<p>At a towered airport <strong>clearance to land is a separate step.</strong> At a part-time Class D field, check the Chart Supplement and current NOTAMs for hours and the class when the tower closes. It may become Class E or G. <span class="src">AIM 3-2-2 to 3-2-5 · 14 CFR 91.129–91.135</span></p>
+<h3>Sketch the shape before you go</h3>
+<p>The chart gives actual limits in MSL. Start with these typical shapes, then check the specific airport.</p>
+<ul><li>[[Class B airspace]] fits local traffic flows, often with a surface core and shelves reaching 10,000 ft MSL.</li>
+<li>[[Class C airspace]] usually has a 5 NM surface core and a shelf out to 10 NM. The shelf often begins 1,200 ft above the airport. The core and shelf typically end 4,000 ft above the airport. A separate outer area usually reaches 20 NM. VFR participation in Class C services there is voluntary.</li>
+<li>[[Class D airspace]] typically extends from the surface to 2,500 ft above the airport.</li></ul>
+<p>In a typical trainer, plan on a two-way radio, altitude-reporting transponder and ADS-B Out for B and C. Equipment requirements also extend above them and through some surrounding airspace. D alone requires two-way communication for normal VFR entry. Check for overlapping equipment rules. <span class="src">AIM 3-2 · 14 CFR 91.215, 91.225</span></p>
+<p class="note"><strong>Flying solo as a student?</strong> For a private pilot student, a Bravo transit requires specific training and a current endorsement for that Class B area. Takeoff or landing at a Class B airport has separate training and endorsement requirements. Each endorsement must be within the preceding 90 days. Some primary airports bar student takeoffs and landings altogether. <span class="src">14 CFR 61.95 · 91.131 · Part 91 App D §4</span></p>`,
       viz: { type: "worked", opts: { example: "gl10/classes" } },
       kdr: { k: "Class A, B, C and D dimensions, entry and equipment.", d: "Get a Class B clearance; establish two-way communication for C and D.", r: "Entering Class C or D after 'aircraft calling, standby.'", codes: ["PA.I.E.K1", "PA.III.A.K4", "PA.I.E.R1"] } },
     { id: "eg", label: "Class E and G · AIM 3-2-6, 3-3", title: "Class E and Class G airspace",
@@ -88,4 +94,31 @@ export default {
       viz: { type: "scenario", opts: { set: "gl10" } },
       kdr: { k: "Airspace decisions: Class B, Class D and TFRs.", d: "Enter airspace only with the right communication or clearance.", r: "Airspace violations and TFR intercepts.", codes: ["PA.I.D.R3", "PA.VI.A.R1", "PA.III.A.R1", "PA.II.A.R5"] } },
   ],
+};
+
+export const reasoning = {
+  "overview": {
+    question: "How can I be under Bravo and still in controlled airspace?",
+    why: "The colored steps show only Bravo. Below a raised floor there can be another controlled class, such as E, with different weather and equipment rules.",
+    change: "You fly at 2,500 ft under the 3,000 ft shelf in this model. Does a climb to the charted floor leave you below Bravo?",
+    answer: "No. The floor is included. Plan a margin below it or get a Bravo clearance before reaching it. Also check what lies below you.",
+    find: "bravo shelves, airspace floor, mode C veil, controlled vs uncontrolled",
+    source: "AIM 3-2-1 · AIM 3-2-3 · 14 CFR 91.131",
+  },
+  "overview/2": {
+    question: "How can I enter controlled airspace while flying level?",
+    why: "Either the ground or the base of a layer can change along a route. In the example the Bravo floor steps down. Distance to the airport matters even at constant altitude.",
+    change: "At 8 NM from the model’s Class C airport, compare 1,000 ft with 1,500 ft MSL. Will a 500 ft climb put you in Charlie?",
+    answer: "Yes. Here the shelf begins at 1,200 ft MSL because the example field is at sea level. Establish two-way communication before reaching it. Verify the actual chart on a real flight.",
+    find: "airspace shelves, class c dimensions, crossing class B at constant altitude, floor and ceiling",
+    source: "AIM 3-2-3 · AIM 3-2-4",
+  },
+  "classes": {
+    question: "Does hearing “stand by” mean I have to stay outside?",
+    why: "The key is who answered, whom they addressed and what the class requires. At Charlie or Delta, the right facility answering with your identification establishes two-way contact. At Bravo you also need explicit clearance.",
+    change: "Tower says “Skyhawk Three Alpha Bravo, remain outside Delta.” You heard your call sign. May you cross?",
+    answer: "Stay outside. Contact is established but the controller gave you a specific instruction. Acknowledge it and stay clear until ATC permits entry.",
+    find: "standby, stand by, tail number, callsign, two way radio communication, radar contact, VFR clearance",
+    source: "AIM 3-2-3 · AIM 3-2-4 · AIM 3-2-5",
+  },
 };

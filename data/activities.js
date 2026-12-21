@@ -210,8 +210,8 @@ export const ACTIVITIES = {
   "gl8/gfa": ["Both fields are green at 18Z. Check the pass on Clouds. Then move to 20Z and midnight."],
   "gl8/outlook": ["Compare Direct and Via C. Decide what information you still need before you open the 18Z report."],
   // GL10 · Airspace
-  "gl10/overview": ["Rotate the model with View. Choose Class B and trace a shelf from its lower edge to its top."],
-  "gl10/classes": ["Keep the route fixed. Compare the flight path at 2,500 and 3,500 ft with the floor of the shelf."],
+  "gl10/overview": ["Select Class B. Turn the model with View and work out which parts reach the ground.", "Select Bravo. At 15 NM, climb from 2,500 to 3,000 ft. Then go back to 2,500 ft and move closer."],
+  "gl10/classes": ["Listen to the two tower replies in D. Then compare the same approach call in C and B. Assume all other entry requirements are met."],
   "gl10/eg": ["Hold 4,900 ft and switch from West to East. Compare the airspace and daytime cloud rules."],
   "gl10/chart": ["Choose a boundary on the chart. Read its altitude labels before opening the 3D view."],
   "gl10/wx": ["Compare Class E below 10,000 ft MSL with Class E at or above it. Check all three cloud distances.", "Change cloud base and terrain elevation. Watch what happens to the space left between your limits."],

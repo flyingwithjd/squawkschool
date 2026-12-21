@@ -123,6 +123,13 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Uncontrolled airspace|Class G airspace|class G",
+  "Airspace shelf|Class B shelf|Class C shelf|airspace shelves|shelf floor",
+  "Class A airspace|class A",
+  "Class B airspace|class B|bravo airspace",
+  "Class C airspace|class C|charlie airspace",
+  "Class D airspace|class D|delta airspace",
+  "Class E airspace|class E|echo airspace",
   "Convective outlook|SPC outlook|convective outlooks|thunderstorm outlook|MRGL|SLGT|ENH|MDT",
   "TSRA|thunderstorm with rain",
   "Flight category|Weather flight categories|flight category colors|flight categories|airport color|VFR MVFR IFR LIFR",
@@ -534,8 +541,6 @@ group("gl8/fb", "AWH 27", [
   ["9900|light and variable|light variable winds", "Light and variable in the coded winds aloft product, below 5 kt. A blank is a separate case where the level has no forecast."],
 ]);
 
-group("gl8/charts", "PHAK Ch 13, Aviation Weather Handbook", [
-]);
 
 group("gl8/sources", "FAA Flight Service, NOAA Aviation Weather Center", [
   ["Area forecast|FA", "A broad regional aviation forecast. In the contiguous U.S. the old text FA was retired in 2017. Use current graphical forecasts and advisories for the route, with region-specific products elsewhere."],
@@ -552,8 +557,6 @@ group("gl8/fb", "Aviation Weather Handbook", [
   ["Winds and temperature aloft forecast|winds and temperatures aloft|FB|FD", "Predicted winds and temperatures for specified levels and times. Winds here are from true directions. Match the altitude and forecast period before planning drift or fuel."],
 ]);
 
-group("gl8/atcwx", "PHAK Ch 13, AIM 7-1", [
-]);
 
 group("gl4/legs", "PHAK Ch 14", [
   ["Final approach|final leg", "In an airport traffic pattern, the leg aligned with the landing runway and leading to touchdown. On instrument procedures it has a defined segment."],
@@ -565,20 +568,9 @@ group("fl3/spin", "PHAK Ch 5", [
 
 group("gl10/overview", "PHAK Ch 15, AIM 3-2", [
   ["National Airspace System|NAS", "U.S. airspace and the people, rules, equipment, services and facilities that make it usable. An airport diagram and a Center frequency describe different parts of the same system."],
-  ["Controlled airspace", "Classes A through E, where air traffic services are provided according to class and kind of operation. VFR entry rules vary by class."],
-  ["Uncontrolled airspace|Class G airspace|class G", "Airspace outside A through E. Visual weather, minimum altitudes, right-of-way rules and other applicable restrictions still matter."],
 ]);
 
-group("gl10/classes", "AIM 3-2, 14 CFR Part 91", [
-  ["Class A airspace|class A", "Generally 18,000 feet MSL through FL600 in the contiguous U.S. Unless specifically authorized, operations are under IFR."],
-  ["Class B airspace|class B|bravo airspace", "Individually shaped airspace around very busy airports. Get an explicit ATC clearance before entering under VFR. Hearing your callsign alone is insufficient."],
-  ["Class C airspace|class C|charlie airspace", "Controlled airspace around certain radar-served tower airports. Arriving VFR, establish two-way radio communications with the appropriate facility before entry and obey any instruction to remain outside."],
-  ["Class D airspace|class D|delta airspace", "Usually surrounds an operating control tower. Check hours and establish two-way communications before VFR entry. The class can change when the tower closes."],
-]);
 
-group("gl10/eg", "AIM 3-2, 14 CFR Part 91", [
-  ["Class E airspace|class E|echo airspace", "Controlled airspace outside Classes A through D. It can start at the surface or aloft. Basic VFR generally requires no entry call, but check the cloud clearance, visibility and other requirements."],
-]);
 
 group("gl10/sua", "AIM 3-4, 14 CFR § 91.133", [
   ["Prohibited area", "Airspace designated to protect national interests or security. Flight requires permission from the using agency. Plan to avoid it."],
@@ -831,8 +823,6 @@ group("rc1/tech", "PHAK Ch 14, 16, AIM 4-2", [
   ["Precipitation static|P-static|Precipitation static (P-static)", "Charge accumulating on the aircraft and discharging into the air can interfere with communication and navigation. Static wicks help dissipate charge."],
 ]);
 
-group("gl8/brief", "AIM 7-1, FAA Pilot/Controller Glossary", [
-]);
 
 group("gl7/llws", "PHAK Ch 12, AIM 7-1-24, AWH 22", [
   ["Downburst", "A downdraft that drives strong winds outward along the ground. A microburst is a compact downburst."],

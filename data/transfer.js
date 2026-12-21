@@ -2,6 +2,31 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl10-01": [
+    "The tower has closed and the Chart Supplement says “other times Class E.” Is the surface airspace controlled for this basic VFR arrival?",
+    "Yes. Apply the Class E weather requirements.", "No. Without a tower it must be Class G.",
+    "Class E remains controlled. A closed tower changes which frequency and procedures you use. Check the published hours, NOTAMs and local traffic.", "AIM 3-2-5 · AIM 3-2-6"
+  ],
+  "gl10-05": [
+    "Approach tells you “Skyhawk Five Hotel Lima, radar contact, expect Bravo clearance in two minutes.” The shelf is a minute ahead. What do you do?",
+    "Keep clear and tell Approach you’re nearing the shelf.", "Fly inside because the delay is only a minute.",
+    "“Expect” describes what may happen next. Before entering you need the actual clearance. Allow enough distance to turn away.", "14 CFR 91.131 · AIM 3-2-3"
+  ],
+  "gl10-06": [
+    "Approach says “Skyhawk Five Hotel Lima, remain outside Charlie.” They used your identification. Now what?",
+    "Acknowledge and keep clear of Charlie.", "Enter now that you have two-way contact.",
+    "The controller answered you and gave a restriction in the same call. Satisfy both parts by maintaining communication and remaining outside.", "AIM 3-2-4 · 14 CFR 91.123"
+  ],
+  "gl10-11": [
+    "The tower normally closes at 2100 local. A current NOTAM extends its hours and the Class D surface area until 2300. You arrive at 2130. Which plan fits?",
+    "Call early and establish contact before entering Delta.", "Use the usual after-hours plan at 2100.",
+    "The updated hours cover this arrival. Check current information for both the tower and the airspace before you switch to after-hours procedures.", "AIM 3-2-5 · 14 CFR 91.129"
+  ],
+  "gl10-10": [
+    "You’re a private pilot student flying solo. Your current endorsement covers transit through one Bravo. Can you use it to cross a different Bravo if ATC clears you?",
+    "No. You need training and an endorsement for that area too.", "Yes. The ATC clearance covers the change of area.",
+    "The instructor signs for the specific Class B area. The ATC clearance covers the actual operation. Check both before crossing.", "14 CFR 61.95 · 14 CFR 91.131"
+  ],
   "gl8p-16": [
     "At the proposed fuel stop, the latest METAR now includes TSRA. The outlook still shows pale green. Which fact changes your decision?",
     "A thunderstorm with rain is reported at the stop. Delay and reassess.", "The outlook would turn yellow if the storm mattered for landing.",

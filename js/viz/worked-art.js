@@ -621,13 +621,22 @@ const charts = {
       (event?dot(x,86,4.3,cyan,bg,1.3):arrow(x,74,x,96,gold))+
       label(150,136,["Departure · 16Z","Planned return · 18Z","Observed · 17Z"][i],event?cyan:ink,14);
   },
-  shelf(i) {
-    const y=[103,64,41][i];
-    return ground()+solid("M10 9H291V119H232V89H49V52H10Z","#142e48")+
-      line("M10 52H49V89H232V119M49 52V9M232 89V9",cyan,1.8)+
-      label(133,30,"CLASS B",cyan)+label(78,83,"30",cyan,14)+label(17,43,"50",cyan,14)+
-      line(`M15 ${y}H222`,gold,1.3,"4 4")+profile(161,y,0,.93)+
-      label(149,139,["2,500","3,500","4,500"][i]+" ft MSL",pale,14);
+  entry(i) {
+    const d=i<2, charlie=i===2, color=charlie?"#ed91d2":"#7fbfff";
+    const edge="M178 -4Q127 67 159 153";
+    return solid(edge+"H302V-4Z",charlie?"#341e39":"#122746")+
+      line(edge,color,2.1,d?"6 5":"")+
+      at(237,75,-32,1,rect(-52,-5,104,10,"#385069",.3,soft)+
+        line("M-40 0h80",ink,.9,"5 4")+line("M-48 -3v6m96 0v-6",ink,2.1)+
+        line("M-44 5V14H44V5M-20 5V14M23 5V14",gold,.8)+rect(-9,14,20,11,dim,1)+
+        times(3,j=>rect(-7+j*6.5,22,4,5,soft,.4))+
+        times(11,j=>halo(-50+j*10,-5,2)))+
+      label(231,24,"CLASS "+(d?"D":charlie?"C":"B"),color,14)+
+      label(226,137,d?"Liberty":"2,000 ft MSL",soft,12.4)+
+      line("M5 77H39",dim,1.2,"4 4")+arrow(87,77,130,77,gold,1.7)+
+      overhead(57,77,75,90)+label(57,21,d?"N831FW":"N172SP",gold,15)+
+      times(3,j=>line(`M${89+j*7} ${55-j*3}q${4+j*3} -8 0 ${-16-j*4}`,cyan,1.35))+
+      label(65,137,d?"Tower":"Approach",soft,12.4);
   },
   threshold(i) {
     return rect(12,51,276,50,"#344458",3)+line("M12 55H288M12 97H288",ink,1.8)+

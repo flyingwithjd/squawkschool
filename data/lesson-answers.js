@@ -201,7 +201,7 @@ export const ANSWERS = {
   "gl8/gfa": "Select the ceiling and visibility forecast, set the valid time near arrival and inspect the route. Check the actual ceiling values because poor visibility alone can also lower a flight category.",
   "gl8/outlook": "The numbers describe regional severe weather risk. Ordinary thunderstorms can still produce dangerous outflow and turbulence. Check current conditions and timing before committing to the stop.",
 
-  "gl10/overview": "In this sea-level example, try 2,500 ft under the Class B shelf marked 3,000. You’re in Class E. Class B begins at 3,000 ft MSL right above you. Shelf heights vary by airport.",
+  "gl10/overview": "At 15 NM, the airplane is in Class E below the 3,000 ft shelf. At the 10 NM boundary the floor drops to the surface. You need a Bravo clearance before that boundary, even at the same altitude.",
   "gl10/classes": "No. For Class C, ATC saying your aircraft identification establishes two-way contact. Stay outside if instructed. Class B requires an explicit clearance to enter, even if ATC has already used your call sign.",
   "gl10/eg": "You stay 900 ft above the ground. Going east, the floor of Class E drops from 1,200 to 700 ft AGL. You go from Class G to Class E without changing altitude.",
   "gl10/chart": "On this chart, dashed magenta outlines Class E starting at the surface. Dashed blue outlines Class D. Check the altitudes and effective hours before deciding what applies.",
