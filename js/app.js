@@ -11,6 +11,7 @@ document.addEventListener("contextmenu", blockVizSelect);
 // Resolve only the requested view. Keep the current page mounted until
 // the next one is ready, including its text on direct lesson links.
 const routes = [
+  [/^#\/flight\/trips(?:\/([\w-]+))?$/, "lab-trips", "prepareTrips", "flight"],
   [/^#\/flight\/checks(?:\/([\w-]+))?$/, "lab-checks", "checks", "flight"],
   [/^#\/flight\/cockpit(?:\/(setup|mags))?$/, "cockpit", "mountCockpit", "flight"],
   [/^#\/flight(?:\/([0-5]))?$/, "flight", "flightLab", "flight"],
@@ -75,7 +76,7 @@ async function resolvePage(hash) {
       import(`./views/${file}.js?v=c7741bf882`),
       nav === "flight" || file === "procedures" ? null : studyControls()
     ]);
-    const mount = name === "prepareLesson" || name === "prepareCoverage" || name === "prepareGlossary"
+    const mount = name === "prepareLesson" || name === "prepareTrips" || name === "prepareCoverage" || name === "prepareGlossary"
       ? await view[name](...args) : host => view[name](host, ...args);
     return {nav, mount};
   }

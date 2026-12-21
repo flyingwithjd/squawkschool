@@ -40,6 +40,15 @@ export function finishHome(p) {
       <a href="#/flight/checks">Try ${n===1?"one new case":n+" new cases"} from earlier practice →</a></div>
       <a class="btn" href="#/flight/checks/${ready()[0]}">Start review</a></section>`);
   }).catch(()=>{}); // A failed extra reminder should never prevent navigation.
+  if (S().fieldTrips) import("../core/trips/progress.js?v=c7741bf882").then(({tripQueue})=>{
+    const {due}=tripQueue();
+    if (!due.length || !display.isConnected) return;
+    const target=p.querySelector(".last-opened")||display;
+    target.insertAdjacentHTML("afterend",`<section class="home-plan home-trips">
+      <div><span class="label">Flight Lab · Follow-up</span>
+      <a href="#/flight/trips">Try a familiar trip with a new chart →</a></div>
+      <a class="btn" href="#/flight/trips/${due[0].id}">Review trip</a></section>`);
+  }).catch(()=>{});
   const lab=S().lab;
   const count=validCircuit(lab) ? lab.answers.filter(Number.isInteger).length : 0;
   const card=(href,key,title,copy)=>`<a href="${href}" class="home-card">${drawing(key)}<div><h3>${title}</h3><p>${copy}</p></div><span aria-hidden="true">↗</span></a>`;

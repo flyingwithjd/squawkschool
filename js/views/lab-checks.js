@@ -108,7 +108,7 @@ export function checks(main,id) {
     id, draft, test:true,
     nextLabel:()=>due&&ready().length===0 || !choose(id) ? "All checks →" : "Next check →",
     onAnswer(result) {
-      root.querySelector(".lab-due").outerHTML=countBadge();
+      root.querySelector(".lab-due:not(.lab-trips-due)").outerHTML=countBadge();
       root.querySelector(".skills-links span").textContent=
         result.delayed>(previousDelayed||0)?"Remembered after a week":
         result.stage===0?"More practice scheduled":!due&&prev?"Early practice saved":"Check saved on this device";

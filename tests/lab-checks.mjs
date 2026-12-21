@@ -52,11 +52,11 @@ await diagramTest(async({p,press,fit})=>{
   assert.match(await p.locator(".home-checks").innerText(),/2 new cases/);
   await press(p.locator(".home-checks .btn"));
   await root.locator('[data-subject="taxi"]').waitFor();
-  assert.equal(await root.locator(".lab-due").textContent(),"2");
+  assert.equal(await root.locator(".lab-due:not(.lab-trips-due)").textContent(),"2");
   await press(a.filter({hasText:"check traffic and cross"}));
   await root.locator(".expt-next").waitFor();
   assert.equal((await get("skillChecks")).taxi.delayed,1);
-  assert.equal(await root.locator(".lab-due").textContent(),"1");
+  assert.equal(await root.locator(".lab-due:not(.lab-trips-due)").textContent(),"1");
   await press(root.locator(".expt-next"));
   await root.locator('[data-subject="fix"]').waitFor();
   await press(root.locator(".expt-toggle"));
