@@ -43,7 +43,8 @@ const finish = (el) => { el.querySelectorAll(":scope > text").forEach((t) => { t
 const needle = (g, a, len, w = 3.2) => { const n = s("g", { transform: `rotate(${a})` }, g); s("path", { d: `M${-w},14 L${-w * 0.7},${-len + 8} L0,${-len} L${w * 0.7},${-len + 8} L${w},14 Z`, fill: INK }, n); return n; };
 
 // Airspeed: same geometry as the V-speeds dial (30–180 KIAS over ±150°)
-const asA = (v) => -150 + ((v - 30) / 150) * 300;
+const asA = v => v<30 ? -170+v*2/3 : -150+(v-30)*2;
+export { asi, alt, vsi };
 function asi(v) { const el = base(`Airspeed indicator reading ${v} knots`);
   ticks(el, (mark) => {
     for (let k = 30; k <= 180; k += 5) mark(asA(k), k % 10 ? 86 : 82, 91, k % 20 === 0 ? 2 : 1.3);
@@ -154,13 +155,15 @@ const CELLS = [
 ];
 const GNAME = { perf: ["Performance", "These instruments show how the airplane is responding"], ctl: ["Control", "Use the attitude indicator and tachometer to set attitude and power"], nav: ["Navigation", "Use the navigation display to check your position relative to a [[fix]]"] };
 // GL2 power-source mode (opts.power): the six-pack only, tagged by what drives each instrument; fail a source and the
-// instruments on it show INOP (gyros visibly tumble/drift) or freeze. Round-gauge C172S: vacuum attitude and heading,
-// electric turn coordinator; PHAK 8. Static blocked: altimeter and VSI freeze, airspeed is wrong (PHAK 8).
+// instruments are flagged here as a teaching aid. A mechanical gyro can
+// keep showing a plausible attitude after its source has failed.
 const SRCOF = { asi: "ps", alt: "ps", vsi: "ps", ai: "vac", hi: "vac", tc: "elec" }, SRCN = { ps: "Pitot-static", vac: "Vacuum", elec: "Electrical" };
-const FAIL = { none: ["Three power sources", "All working", "The airplane spreads its instruments across three sources so one failure never takes everything. Tap a source to see what it drives."],
-  vac: ["Vacuum failure", "Attitude and heading lost", "Cover the dead gyros and fly by the turn coordinator, altimeter, airspeed and compass. A vacuum failure is often slow, so cross-check the suction gauge."],
-  elec: ["Electrical failure", "Turn coordinator lost", "Gyro-driven attitude and heading stay, as do the pitot-static instruments. Radios and lights go with the battery."],
-  ps: ["Static blocked", "Altimeter and VSI frozen", "Airspeed is wrong too (it reads low in a descent). Open the alternate static source."] };
+export const FAIL = {
+  none: ["Three sources", "All working", "Trace the source behind each instrument. Then choose a failure. The colored labels are study aids. Actual instruments can look convincing while they fail."],
+  vac: ["Loss of suction", "Attitude and heading suspect", "As the rotors slow, two indications can drift together. Check suction and cross-check independent sources. The electric turn coordinator still gives turn information, but cannot show pitch."],
+  elec: ["Total loss of electrical power", "Turn gyro winds down", "The gyro needs electricity. Its slip and skid ball still moves under gravity and acceleration. With the engine and vacuum system working, attitude and heading remain available. Alternator loss alone need not remove battery power."],
+  ps: ["Blocked static source", "Old altitude · VSI settles at zero", "With the pitot clear, airspeed reads low above the blockage altitude and high below it. One trapped pressure affects all three instruments. Use the airplane’s alternate static procedure."]
+};
 // Each instrument is its own zoom control. Keep the original space in
 // the panel so studying one dial never moves the situation buttons.
 function instrument(grid, k, name, attrs, readout = "", dial) {
@@ -228,12 +231,26 @@ function powerMode(host,draft) {
   }
   let {src = null, fail = "none"} = draft;
   const paint = () => { for (const k in cells) { const c = cells[k], dead = fail !== "none" && SRCOF[k] === fail; c.classList.toggle("on", !!src && SRCOF[k] === src); c.classList.toggle("off", !!src && SRCOF[k] !== src);
-      c.classList.toggle("dead", dead); c.classList.toggle("frz", dead && fail === "ps"); c.classList.toggle("tumb", dead && (k === "ai" || k === "hi"));
-      c.querySelector(".ip-flag").textContent = dead ? (fail === "ps" ? "FROZEN" : "INOP") : ""; } };
-  const source = k => { src = k; if (src) {fail = "none"; failures.set(fail);} paint(); if (k) { F.caption(SRCN[k] + " instruments", Object.keys(cells).filter((x) => SRCOF[x] === k).map((x) => CELLS.find((c) => c[0] === x)[1]).join(", ")); F.explain(rich({ ps: "Pitot (ram) and static pressure drive the airspeed indicator; static pressure alone drives the altimeter and VSI.", vac: "An engine-driven vacuum pump spins the attitude and heading gyros. Watch the suction gauge.", elec: "The turn coordinator's gyro is electric, so a vacuum failure leaves you a working rate-of-turn reference." }[k]) + ' <span class="src">PHAK 8</span>'); } else setFail(fail); };
+      c.classList.toggle("dead", dead); c.classList.toggle("frz", dead && fail === "ps"); const flags = {asi:"CHECK",vsi:"ZERO",alt:"STUCK",ai:"CHECK",hi:"CHECK",tc:"GYRO"};
+      c.querySelector(".ip-flag").textContent = dead ? flags[k] : "";
+    }
+  };
+  const source = k => {
+    src=k;
+    if(!k)return setFail(fail);
+    fail="none";
+    failures.set(fail);
+    paint();
+    F.caption(SRCN[k]+" instruments",CELLS.filter(([id])=>SRCOF[id]===k).map(c=>c[1]).join(", "));
+    F.explain(rich({
+      ps:"Airspeed uses total and static pressure. The altimeter and VSI use only static pressure.",
+      vac:"Air drawn through these instruments spins their rotors. Low suction can let both slow down.",
+      elec:"The turn coordinator’s gyro uses electrical power. Its ball has no motor."
+    }[k])+' <span class="src">PHAK 8</span>');
+  };
   const sc = chips(F.ctrl, [["ps", "Pitot-static"], ["vac", "Vacuum"], ["elec", "Electrical"]], src, source, { label: "Power source", toggle: true });
   function setFail(k) { fail = k; const m = FAIL[k]; paint(); F.caption(m[0], m[1]); F.explain(`${rich(m[2])} <span class="src">PHAK 8</span>`); }
-  const failures = chips(F.ctrl, [["none", "All working"], ["vac", "Vacuum failure"], ["elec", "Electrical failure"], ["ps", "Static blocked"]], fail, (k) => { src = null; sc.set(null); setFail(k || "none"); }, { label: "Failure" });
+  const failures = chips(F.ctrl, [["none", "All working"], ["vac", "Vacuum failure"], ["elec", "Power lost"], ["ps", "Static blocked"]], fail, (k) => { src = null; sc.set(null); setFail(k || "none"); }, { label: "Failure" });
   F.root.insertBefore(F.root.querySelector(".caption"), F.stage);
   zoomUI(F, grid, cells, draft);
   source(src);

@@ -1,5 +1,6 @@
 // The six basic flight instruments grouped by power source. Fail a source and see what you lose.
 import { frame, chips, svg, ACC, FAINT, FAINT2 } from "./base.js?v=c7741bf882";
+import { FAIL } from "./instpanel.js?v=c7741bf882";
 import { s } from "../core/util.js?v=c7741bf882";
 const INST = [
   { k: "asi", name: "Airspeed", src: "ps", t: "Pitot and static pressure. Compares ram pressure with static pressure." },
@@ -30,8 +31,8 @@ export function mount(host) {
       E.c.setAttribute("stroke", on ? ACC : dead ? "rgba(242,241,236,.12)" : FAINT2); E.c.setAttribute("filter", on ? "url(#gw)" : ""); E.f.setAttribute("stroke", on ? ACC : FAINT2); E.f.setAttribute("opacity", dead ? 0.2 : 1); E.x.setAttribute("opacity", dead ? 1 : 0); }); }
   function pick(k) { const I = INST.find((x) => x.k === k); paint(k); F.caption(SRC[I.src], I.name); F.explain(I.t); }
   chips(F.ctrl, [["none", "All working"], ["vac", "Vacuum failure"], ["elec", "Electrical failure"], ["ps", "Static blocked"]], "none", (v) => { fail = v; paint(null);
-    const msg = { none: ["Tap an instrument", "Three power sources", "The airplane spreads its instruments across three sources so one failure never takes everything."], vac: ["Vacuum failure", "Attitude and heading lost", "Cover the dead gyros and fly by the turn coordinator, altimeter, airspeed and compass. A vacuum failure is often slow, so cross-check."], elec: ["Electrical failure", "Turn coordinator lost", "Gyro-driven attitude and heading stay, as do the pitot-static instruments. Radios and lights go with the battery."], ps: ["Static blocked", "Altimeter and VSI frozen", "Airspeed is wrong too. Open the alternate static source."] }[v];
+    const msg = FAIL[v];
     F.caption(msg[0], msg[1]); F.explain(msg[2]); }, { label: "Failure" });
-  paint(null); F.caption("Tap an instrument", "Three power sources"); F.explain("The airplane spreads its instruments across three sources so one failure never takes everything.");
+  paint(null); F.caption("Tap an instrument", "Three power sources"); F.explain(FAIL.none[2]);
   return { destroy() { F.destroy(); } };
 }

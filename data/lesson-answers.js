@@ -42,7 +42,7 @@ export const ANSWERS = {
   "gl2/fuellim": "Some fuel can stay in the tanks without reliably reaching the engine. This 172S holds 56 gallons, of which 53 are usable with full tanks.",
   "gl2/refuel": "Water, sediment or the wrong fuel. A clear sample could even be all water. Check the sample for contamination as well as confirming the correct grade.",
   "gl2/elec": "A negative reading on this center-zero ammeter means discharge. The battery is supplying current to the electrical system.",
-  "gl2/pitot": "All three pitot-static instruments are affected. The altimeter freezes, the vertical speed indicator settles at zero and indicated airspeed becomes unreliable as altitude changes.",
+  "gl2/pitot": "The altimeter stays at the blockage altitude. The vertical speed indicator settles at zero. Above the blockage, the airspeed indicator reads low because trapped static pressure is higher than it should be.",
   "gl2/gyro": "On this conventional panel, the heading indicator shares the attitude indicator’s vacuum source. The turn coordinator uses electrical power.",
   "gl2/airframe": "With the center of gravity ahead of the mains, tricycle gear tends to straighten out. With it behind the mains, as on a tailwheel airplane, a swerve can tighten on its own.",
   "gl2/heat": "Cabin air passes around the hot exhaust system. A leak can put exhaust gases, including odorless carbon monoxide, into that air and poison the occupants.",

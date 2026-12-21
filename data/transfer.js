@@ -141,6 +141,16 @@ export const transfers = {
     "Twice the distance", "The same distance",
     "Circumference grows with radius. At the same RPM, the outer point moves twice as fast around the circle. Twist helps accommodate the different airflow angles."
   ],
+  "gl2-22": [
+    "You have three readings and one blocked static port. Which error could be easiest to miss at first?",
+    "Airspeed still looks plausible at the blockage altitude.", "The turn coordinator shows a false climb.",
+    "At the same altitude the trapped static pressure can still be right. A climb or descent exposes the error. The turn coordinator has a different source and gives no pitch indication."
+  ],
+  "gl2-26": [
+    "The vacuum gauge is low. Two indications look normal. Why check another source?",
+    "Both gyros can still be spinning as their common drive weakens.", "Two matching gyros prove the pump is working.",
+    "The rotors take time to slow down. Watch suction, compare independent instruments and use the appropriate procedure."
+  ],
   "gl2-14": [
     "In descent each intake stroke gets more air mass. If the fuel per stroke stays fixed, which way does the mixture move?",
     "Leaner", "Richer",

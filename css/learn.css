@@ -2980,3 +2980,21 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.fuel-tab .slider { width:100%; }
 .viz.fuel-tab .ctrl { gap:12px; }
 .viz.fuel-tab .caption .big { font-size:clamp(16px,1.6vw,20px); }
+
+/* One scale for the pressure paths and the gauges they supply. */
+.viz.px.pitot-lesson .stage { display:block; aspect-ratio:auto; max-height:none; min-height:0; font-family:var(--mono); background:#091420; }
+.viz.pitot-lesson .stage svg { display:block; width:100%; height:auto; position:static; }
+.ps-profile { background:linear-gradient(180deg,#15293d,#0f1c2b); border-bottom:1px solid var(--line); }
+.ps-gauges { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); text-align:center; font-variant-numeric:tabular-nums; }
+.ps-gauge { display:grid; gap:5px; padding:9px 0 0; justify-items:center; }
+.ps-gauge span { font-size:clamp(11px,3.4cqi,14px); color:var(--ink2); text-transform:uppercase; letter-spacing:.05em; }
+.ps-gauge strong { line-height:1.2; color:var(--ink); font-size:clamp(13px,3.8cqi,17px); }
+.ps-gauge.ps-error :is(strong,span) { color:var(--gold); }
+.viz.pitot-lesson .ps-gauge .ip-svg { width:89%; max-width:190px; }
+.ps-lines { margin-top:6px; }
+.viz.pitot-lesson .ctrl { gap:10px; }
+.viz.px.pitot-lesson .ctrl .ctrl-row { min-width:0; width:100%; gap:4px; }
+.viz.px.pitot-lesson .ctrl .ctrl-row > .chips { min-width:0; width:100%; flex:1 0 100%; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; }
+.viz.px.pitot-lesson .ctrl .chips > .chip { grid-column:span 2; min-width:0; text-align:center; justify-content:center; padding:6px 3px; line-height:1.2; white-space:normal; font-size:14px; min-height:44px; height:100%; }
+.viz.px.pitot-lesson .ctrl .chips > .chip:nth-child(n+4) { grid-column:span 3; }
+.viz.pitot-lesson .caption .big { font-size:clamp(16px,1.8vw,21px); }

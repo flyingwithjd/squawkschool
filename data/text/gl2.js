@@ -76,19 +76,27 @@ export default {
       kdr: { k: "Battery current, electrical loads, warnings and circuit protection.", d: "Test the [[annunciators|annunciator]] before flight, check the ammeter after start, and run the VOLTS checklist from memory.", r: "Recognize an alternator failure early, while the battery still has charge.", codes: ["PA.I.G.K1f", "PA.I.G.K2", "PA.I.G.R1"] } },
     { id: "pitot", label: "Pitot-static · PHAK 8", title: "Pitot-static system",
       first: { more: "One blockage, three clues", text: `The airspeed indicator compares pitot and static pressure. The altimeter and vertical speed indicator also rely on the static source.` },
-      body: `<p>The [[pitot tube]] under the left wing feels ram (total) pressure. The [[static port]] on the side of the fuselage feels still-air pressure. The [[airspeed indicator]] compares the two. The [[altimeter]] and [[vertical speed indicator]] use static pressure only. <span class="src">PHAK 8 · POH 7</span></p>
-<p>Cover one source of pressure at a time. Before you climb, predict which instrument will disagree with the view outside.</p>`,
+      body: `<p>The [[pitot tube]] under the left wing senses total pressure. That includes the surrounding air pressure plus the effect of bringing the moving air to a stop. The [[static port]] on the fuselage samples the surrounding pressure. <span class="src">PHAK 8 · POH 7</span></p>
+<p>In the [[airspeed indicator]], total pressure acts inside a diaphragm. Static pressure acts on the outside. More difference means more deflection and a higher speed reading. The [[altimeter]] uses static pressure to show altitude. The [[vertical speed indicator]] (VSI) uses its rate of change.</p>
+<h3>Trap one pressure</h3>
+<p>Start at 4,500 ft and 100 knots indicated. The top strip shows the reference flight. Amber on a dial readout flags a difference for this exercise. In the airplane you may get no warning.</p>
+<ul><li><strong>Inlet blocked, drain open.</strong> Pressure escapes through the drain. The difference across the diaphragm falls toward zero. So does indicated airspeed.</li>
+<li><strong>Inlet and drain blocked.</strong> Total pressure is trapped. Slowing down at the same altitude can leave the indication unchanged. A climb lowers static pressure and sends the speed needle up.</li>
+<li><strong>Static blocked.</strong> The altimeter holds the blockage altitude and the VSI settles at zero. Airspeed reads low above that altitude and high below it, whichever way you are moving. <span class="src">PHAK 8</span></li></ul>`,
       viz: { type: "pitotstatic" },
-      body2: `<p><strong>Alternate static.</strong> The 172S valve is below the throttle and vents to the cabin. Cabin pressure is lower than outside, so expect airspeed and altitude to read a little high. Pitot heat protects the tube in visible moisture. <span class="src">PHAK 8 · POH 7</span></p>
-<p><strong>Follow the air, then follow the wires.</strong> Inside a conventional airspeed indicator, the diaphragm receives total pressure and the case receives static pressure. In an electronic system one air data computer can compare the same two sources for multiple screens. Count pressure sources before you count displays. <span class="src">PHAK 8</span></p>`,
-      kdr: { k: "Which instruments use which pressure; blockage symptoms.", d: "Cross-check instruments; use alternate static if the static source is blocked.", r: "With the pitot inlet and drain both blocked, the airspeed indicator acts like an altimeter and can hide a stall.", codes: ["PA.I.G.K1h"] } },
+      body2: `<p><strong>Alternate static.</strong> On this 172S the alternate source admits cabin air. Cabin pressure is usually a little lower. Altitude and airspeed can read high, and the VSI can briefly show a climb. Vent and window settings matter. Use the aircraft checklist and correction tables. [[Pitot heat]] warms the tube. It does not clear a blocked fuselage static port. <span class="src">PHAK 8 · POH 3, 5, 7</span></p>
+<p><strong>What about a glass panel?</strong> One air data computer can compare the same two pressures for multiple screens. Trace the sources before treating two matching displays as independent evidence. <span class="src">PHAK 8</span></p>`,
+      kdr: { k: "Trace the pressure sources to all three instruments.", d: "Compare indications with attitude, power and the outside view. Use the appropriate checklist.", r: "A sealed pitot line can show an increasing airspeed as the airplane slows in a climb.", codes: ["PA.I.G.K1h"] } },
     { id: "gyro", label: "Gyroscopic instruments · PHAK 8", title: "Gyroscopic instruments",
       first: { more: "What drives your instruments?", text: `Two instruments can agree and both be wrong. On this conventional panel, the attitude and heading indicators share a vacuum source.` },
-      body: `<p>A gyro wheel spun fast resists being tilted: [[rigidity in space]]. A force applied to it shows up 90° later in the direction of rotation: [[precession]]. <span class="src">PHAK 8</span></p>
-<p>In the 172S with the conventional panel shown here, the [[attitude indicator]] and [[heading indicator]] are vacuum-driven. The [[turn coordinator]] is electric, so a vacuum failure leaves a separate reference for turns. The heading indicator drifts with precession, so realign it with the [[magnetic compass]] about every 15 minutes in straight-and-level flight.</p>
-<p>A suction gauge should read in its green range (4.5 to 5.5 in. Hg in the 172S) to trust the vacuum gyros. <span class="src">POH 2</span></p>`,
+      body: `<p>Picture a spinning wheel mounted in pivoting rings. Tilt the housing. The spinning wheel tends to keep its orientation. That is [[rigidity in space]]. The [[attitude indicator]] can show the airplane moving relative to that reference.</p>
+<p>Apply a force that tries to tilt the spinning wheel. The rotor responds a quarter turn around the rim in the direction of rotation. That is [[precession]]. The 90 degrees describe <em>where</em> the response appears. There is no quarter-turn wait. <span class="src">PHAK 5, 8</span></p>
+<h3>What if the rotor slows down?</h3>
+<p>On this round-gauge 172S, an engine-driven pump draws air through the attitude and heading instruments. If suction drops, both gyros can gradually lose their reference. Check the suction gauge and cross-check independent indications. Normal suction here is 4.5 to 5.5 inches of mercury. The green range alone cannot prove a gyro is accurate. <span class="src">POH 2, 7 · PHAK 8</span></p>
+<p>The [[turn coordinator]] uses an electric gyro. It still provides turn information after a vacuum failure if electrical power remains. It cannot show pitch. Its ball moves independently of the gyro.</p>
+<p><strong>Routine drift.</strong> The free heading gyro has no built-in sense of north. Compare the [[heading indicator]] with the [[magnetic compass]] about every 15 minutes in steady, unaccelerated straight-and-level flight. Adjust as needed. Rapid or repeated disagreement deserves investigation. <span class="src">PHAK 8</span></p>`,
       viz: { type: "instpanel", opts: { power: true } },
-      kdr: { k: "Gyro principles; power source for each instrument.", d: "Check vacuum and align the heading indicator before takeoff.", r: "A failing vacuum gyro gives slowly wrong information; cross-check.", codes: ["PA.I.G.K1h"] } },
+      kdr: { k: "Explain why a gyro holds its reference and how it can lose it.", d: "Check suction and align the heading indicator in steady flight.", r: "Two gyros can drift together when they share a vacuum source.", codes: ["PA.I.G.K1h"] } },
     { id: "limits", label: "Limitations · POH 2", title: "Airplane limitations (POH Section 2)",
       first: { more: "Read the colored arcs", text: `The white arc shows the flap operating range on a conventional airspeed indicator. There can be different limits for different flap settings. Find the setting and applicable airspeed in Section 2 of the flight manual. The red line marks never-exceed speed.` },
       body: `<p>Section 2 of the POH holds the limitations: the speeds, weights, loads and engine values the airplane was certificated to. They are not suggestions. Tap each arc. <span class="src">POH 2</span></p>`,
@@ -235,5 +243,21 @@ export const reasoning = {
     answer: "Water can collect elsewhere. Use the complete procedure for this aircraft and resample all required drains. If contamination persists, stay on the ground and get qualified maintenance help.",
     find: "wrong fuel,blue fuel,jet fuel in avgas,water in sampler,sumping",
     source: "AFH 2 · POH 4",
+  },
+  "pitot": {
+    question: "Why can a blocked static port make airspeed read low even in a descent?",
+    why: "Where the blockage happened matters. If you descend from 4,700 to 4,600 ft after the port blocked at 4,500, the trapped pressure is still higher than outside. The diaphragm sees too little pressure difference. The needle reads low.",
+    change: "What changes when you continue down through 4,500 ft?",
+    answer: "At the blockage altitude, the trapped pressure matches the outside air again. Below it, outside pressure is higher than the trapped value. The diaphragm sees too much difference and the indicated speed reads high.",
+    find: "static port iced,blocked static airspeed,descent high or low,pitot drain",
+    source: "PHAK 8",
+  },
+  "gyro": {
+    question: "Which instruments could still help you recognize a turn after a vacuum failure?",
+    why: "The electric turn coordinator has its own source of power. With electricity available it can show a turn even as the two vacuum gyros wind down. It gives no pitch information. Cross-check with the outside view when available and other independent instruments.",
+    change: "Now the alternator fails but the battery is still supplying power. Is the turn coordinator already lost?",
+    answer: "It can still run from the energized circuit. Check the electrical indications and follow the checklist. If its electrical supply is lost, the turn gyro winds down. The slip and skid ball still moves independently.",
+    find: "attitude heading vacuum failure,which gyros,turn and slip,dead gyro",
+    source: "PHAK 8 · POH 7",
   },
 };

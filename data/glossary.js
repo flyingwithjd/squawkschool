@@ -104,8 +104,8 @@ export const GLOSSARY = {
   "Load factor": { def: "The ratio of the load on the wings to the airplane's weight, in G. It rises in turns and pull-ups, and stall speed rises with it.", src: "PHAK Ch 5" },
   "Maneuvering speed": { def: "VA, the design maneuvering speed. At or below it the airplane stalls before exceeding its limit load factor, but it does not protect against full control inputs in more than one axis or repeated full inputs.", src: "PHAK Ch 5; Glossary" },
   "Region of reversed command": { def: "Below the speed for minimum power in level flight, flying slower requires more power to hold altitude. Minimum drag occurs at a different, higher speed.", src: "PHAK Ch 11" },
-  "Precession": { def: "The tilting of a spinning gyro in response to a force. The force acts 90° ahead in the direction of rotation.", src: "PHAK Ch 5, 8; Glossary" },
-  "Rigidity in space": { def: "A spinning gyro stays fixed in the plane in which it spins. Attitude and heading indicators depend on it.", src: "PHAK Ch 8; Glossary" },
+  "Precession": { def: "A change in the orientation of a spinning rotor under an applied torque. A push on the rim produces a deflection 90° ahead in the direction of rotation.", src: "PHAK Ch 5, 8; Glossary" },
+  "Rigidity in space": { def: "A spinning rotor tends to keep its axis pointed in the same direction. Attitude and heading indicators use this as a reference.", src: "PHAK Ch 8; Glossary" },
   // Weight and balance
   "Datum": { def: "An imaginary vertical plane, set by the manufacturer, from which all arms are measured.", src: "PHAK Ch 10; Glossary" },
   "Moment": { def: "The turning effect of a weight about the datum. Multiply weight by its arm. A 15 lb bag 95 inches aft of the datum produces 1,425 lb-in of moment. Divide total moment by total weight to find the airplane’s CG.", src: "PHAK Ch 10" },
@@ -130,9 +130,9 @@ export const GLOSSARY = {
   "Annunciator": { def: "A labeled warning light on the panel (or message on a glass display) that comes on by itself when a system goes out of limits, such as low voltage, low oil pressure, low fuel or low vacuum. Red means warning, amber means caution.", src: "C172S POH Sec 7" },
   "Ammeter": { def: "An instrument that shows current flowing to or from the battery, so you can tell whether the alternator is charging it.", src: "PHAK Ch 7; Glossary" },
   // Instruments
-  "Pitot tube": { def: "A forward-facing tube that senses ram (impact) air pressure for the airspeed indicator.", src: "PHAK Ch 8" },
+  "Pitot tube": { def: "A forward-facing probe that senses total pressure. The airspeed indicator compares this with static pressure.", src: "PHAK Ch 8" },
   "Static port": { def: "A flush opening, usually on the side of the fuselage, that senses the still air pressure for the altimeter, VSI and airspeed indicator.", src: "PHAK Ch 8" },
-  "Airspeed indicator": { def: "A differential pressure gauge: it compares pitot (ram) pressure with static pressure and shows airspeed, usually in knots.", src: "PHAK Ch 8; Glossary" },
+  "Airspeed indicator": { def: "A gauge that shows airspeed, usually in knots, from the difference between total and static pressure.", src: "PHAK Ch 8; Glossary" },
   "Altimeter": { def: "An aneroid barometer that shows altitude from static pressure, corrected by the setting in its Kollsman window.", src: "PHAK Ch 8; Glossary" },
   "Vertical speed indicator": { def: "It shows rate of climb or descent from the rate of change in static pressure. It has a trend and a rate, with a short lag.", src: "PHAK Ch 8" },
   "Attitude indicator": { def: "A gyro instrument that shows pitch and bank relative to the horizon.", src: "PHAK Ch 8; Glossary" },
