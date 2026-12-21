@@ -1078,11 +1078,21 @@ const charts = {
       line("M89 47L108 115",risk,1.65,"4 3")+line("M89 43Q190 84 210 115",gold,1.7,"6 4")+
       label(159,29,"Room to flare?",ink,13.3,"start")+
       label(97,138,"Short",soft)+label(221,138,"Open field",cyan);
-    const c=i?gold:dim;
-    return horizon()+rect(0,53,300,96,"#17323a",0)+
-      times(17,j=>line(`M${j*8} 53L${-70+j*9} 148 M${173+j*8} 53L${220+j*12} 148`,"#2b4c50",.95))+
-      solid("M117 52H129L261 148H43Z","#39485a",soft,.85)+
-      line("M123 52L155 148",ink,1.4,"7 8")+
+    // Both road edges meet just beyond the visible crest. Project equal
+    // lengths in depth so the dash widths, lengths AND gaps taper together.
+    const crest=52, bottom=148, far=6, near=109;
+    const vanish=crest-(bottom-crest)*far/(near-far);
+    const depth=d=>vanish+(bottom-4-vanish)/(1+.43*d);
+    function roadPoint(y,f){
+      const t=(y-crest)/(bottom-crest);
+      return `${123+29*t+(far+(near-far)*t)*f} ${y}`;
+    }
+    const paint=(a,b,left,right,c)=>solid(`M${roadPoint(a,left)}L${roadPoint(a,right)} ${roadPoint(b,right)} ${roadPoint(b,left)}Z`,c);
+    return at(0,3,0,.84,ridges(59,21))+rect(0,52,300,96,"#17323a",0)+
+      times(11,j=>[-1,1].map(s=>line(`M${roadPoint(crest,s*(1.18+j*.16))}L${roadPoint(bottom,s*(1.18+j*.16))}`,"#2b4c50",.95)).join(""))+
+      paint(crest,bottom,-1.06,1.06,"#232f3c")+paint(crest,bottom,-1,1,"#39485a")+
+      [-1,1].map(s=>paint(crest,bottom,s*.951,s*.97,soft)).join("")+
+      times(14,j=>paint(depth(j+.37),depth(j),-.019,.019,ink))+
       solid("M155 76H291V81H160Z","#364957",dim)+
       times(13,j=>pine(164+j*11,56,.5+j%3*.16))+
       hangar(239,75,1.21)+hangar(213,73,.8)+
@@ -1093,7 +1103,7 @@ const charts = {
           times(2,k=>dot(x-5+k*10,y-h+2,1.5,soft));
       })+
       line("M91 42Q85 50 72 47Q53 61 25 52M155 42Q173 51 190 47Q220 64 288 54",dim,.85)+
-      (i?line("M72 47Q131 65 190 47M82 47Q131 57 180 47",c,1.9):"")+
+      (i?line("M72 47Q131 65 190 47M82 47Q131 57 180 47",gold,1.9):"")+
       rect(65,7,170,23,bg,4,dim)+label(150,23,i?"Wire across road":"Farm entrance",i?gold:ink,13)+
       (i?line("M129 31V50",gold,1.25):line("M175 31L212 76",soft,.9));
   },
