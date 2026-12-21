@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl13-35": [
+    "Start an ordinary right turn from south in the Northern Hemisphere. Which indication fits magnetic dip?",
+    "The compass shows more turn than the heading gyro", "The compass shows less turn than the heading gyro",
+    "Starting from south, the float compass leads. Compare the same turn from north, where it initially lags.", "PHAK 8"
+  ],
+  "gl13-36": [
+    "Now keep heading west in the Northern Hemisphere but slow down. Which swing would you expect?",
+    "A temporary swing toward south", "A temporary swing toward north",
+    "Deceleration on either east or west in the Northern Hemisphere can show a false southerly turn. Let the card settle at steady speed.", "PHAK 8"
+  ],
   "gl1x-05": [
     "You’ve set a small nose-up attitude. What would tell you the airplane actually started climbing?",
     "A sustained increase in indicated altitude", "The pitch change on the attitude indicator alone",

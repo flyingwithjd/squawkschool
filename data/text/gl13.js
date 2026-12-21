@@ -75,28 +75,29 @@ export default {
     { id: "aihi", label: "Attitude and heading · PHAK 8", title: "Attitude and heading indicators (AI, HI, AHRS)",
       body: `<p>In a <strong>mechanical attitude indicator</strong> the miniature airplane stays with the case. The gyro spins in a horizontal plane and gives the horizon its reference. If you bank right, the right wing of the symbol sits below the horizon. Pitch up and the horizon moves down. A nose-high attitude alone cannot prove a climb.</p>
 <p>On this dial the white bank pointer follows the sky. Use the low wing to tell direction and the scale to measure the bank. Pointer designs vary. Some older attitude gyros can tumble beyond their travel limits, sometimes 100°–110° of bank or 60°–70° of pitch. Check the actual instrument. <span class="src">PHAK 8</span></p>
-<p>The <strong>heading indicator</strong> uses a gyro spinning in a vertical plane. It gives a steady reference through turns. A free gyro has no way to find magnetic north by itself. Bearing friction causes precession, and Earth’s rotation can contribute up to about 15° of apparent drift per hour.</p>
-<p>Compare a conventional unslaved indicator with the magnetic compass about <strong>every 15 minutes</strong>. Use straight, level, unaccelerated flight, account for compass deviation and reset as needed. Setting it during a turn can copy a temporary compass error into the gyro. <span class="src">PHAK 8 · IFH 5</span></p>`,
-      viz: { type: "attind", opts: { mode: "ai" } },
-      body2: `<p><strong>What keeps an electronic display aligned?</strong> An attitude and heading reference system ([[AHRS]]) combines sensor data for pitch, bank and heading. A [[magnetometer]] senses Earth’s field. A slaved heading indicator uses a magnetic reference to correct drift automatically. Older remote systems can use a [[flux gate]].</p>
-<p><strong>Two screens agree. How many sources do you have?</strong> Both displays may use one AHRS or one [[air data computer]]. Find out which standby instruments have independent sensors and power. <span class="src">PHAK 8 · IFH 5</span></p>
 <p><strong>Before flight,</strong> let the instruments stabilize. Investigate unusual gyro noises. In a normal taxi turn the heading should change in the correct direction. For the conventional attitude indicator, more than 5° of tilt during a gentle turn on level pavement is a warning to resolve before flight. <span class="src">IFH 5</span></p>`,
+      viz: [{type:"attind",opts:{mode:"ai"}},{type:"compasserr",opts:{mode:"align"}}],
+      body2: `<p>The <strong>heading indicator</strong> uses a gyro spinning in a vertical plane. It gives a steady reference through turns. A free gyro has no way to find magnetic north by itself. Bearing friction causes precession, and Earth’s rotation can contribute up to about 15° of apparent drift per hour.</p>
+<p>Compare a conventional unslaved indicator with the magnetic compass about <strong>every 15 minutes</strong>. Use straight, level, unaccelerated flight, account for compass deviation and reset as needed. Setting it during a turn can copy a temporary compass error into the gyro. <span class="src">PHAK 8 · IFH 5</span></p>
+<p><strong>What keeps an electronic display aligned?</strong> An attitude and heading reference system ([[AHRS]]) combines sensor data for pitch, bank and heading. A [[magnetometer]] senses Earth’s field. A slaved heading indicator uses a magnetic reference to correct drift automatically. Older remote systems can use a [[flux gate]].</p>
+<p><strong>Two screens agree. How many sources do you have?</strong> Both displays may use one AHRS or one [[air data computer]]. Find out which standby instruments have independent sensors and power. <span class="src">PHAK 8 · IFH 5</span></p>`,
       kdr: { k: "Attitude, heading and AHRS.", d: "Align the HI with the compass and check gyro instruments while taxiing.", r: "Navigating on an HI that has drifted.", codes: ["PA.I.G.K1h"] } },
-    { id: "compass", label: "Magnetic compass · PHAK 8", title: "Magnetic compass: variation, deviation and dip",
-      first: { more: "Variation, deviation and compass checks", text: `<strong>Variation</strong> is the difference between true and magnetic north at your location. <strong>Deviation</strong> comes from the airplane’s own magnetic fields. Check the compass correction card.</p><p>In the Northern Hemisphere, start a turn from north and the magnetic compass can <strong>lag</strong> or briefly show the opposite turn. Start from south and it leads. Now fly east or west and accelerate. The compass indicates a turn toward <strong>north</strong>. Slow down and it swings toward south.</p><p>Try those changes one at a time. To check the heading indicator against the compass, use straight, level, unaccelerated flight.` },
-      body: `<p>Section 91.205(b) requires a magnetic direction indicator for this airplane. The direct-reading magnetic compass works without aircraft power. Read it in <strong>straight, level, unaccelerated</strong> flight and account for deviation. <span class="src">PHAK 8 · 14 CFR 91.205(b)</span></p>
-<ul><li><strong>Variation</strong>: the angle between true and magnetic north. It depends on where you are (isogonic lines on the chart), not on heading.</li>
-<li><strong>Deviation</strong>: error from the airplane's own magnetic fields (radios, electrical current, parts). It depends on heading, and is shown on the compass correction card.</li>
-<li><strong>Dip</strong> (magnetic dip): near the poles the field points down, which causes:
-<ul><li><strong>Northerly turning error</strong> (Northern Hemisphere): turning from north, the compass lags; turning toward north, roll out <em>before</em> the heading. Turning toward south, roll out <em>after</em>. Rule of thumb: lead or lag by 15° plus half your latitude.</li>
-<li><strong>Acceleration error</strong> on east or west headings, "ANDS": <strong>A</strong>ccelerate, shows a turn to <strong>N</strong>orth; <strong>D</strong>ecelerate, shows <strong>S</strong>outh.</li></ul></li>
-<li><strong>Oscillation</strong>: the card swings in turbulence; use the average.</li></ul><span class="src">PHAK 8</span>`,
+    { id: "compass", label: "Magnetic compass · PHAK 8", title: "Reading a magnetic compass",
+      first: { more: "Read the card and separate the errors", text: `Read the float card at the fixed line. Near north, <strong>33</strong> is to the <em>right</em> of N. Which way do the numbers run on the vertical card?</p><p>In the Northern Hemisphere, start a right turn from north. Check the compass against the heading gyro. Repeat from south. The error can change direction even though your turn hasn’t.` },
+      body: `<p>The direct-reading magnetic compass needs no aircraft power to show direction. This trainer must have a magnetic direction indicator. <span class="src">14 CFR 91.205(b)</span></p>
+<p><strong>Read the fixed index.</strong> Look through the window at the float card opposite the [[lubber line]]. Short ticks mark 5°, long ticks 10°. The numbers omit a zero. Near north you see 3 (030°) on the left and 33 (330°) on the right. On a [[vertical card compass]], read heading at the fixed airplane’s nose.</p>
+<ul><li><strong>[[Variation]]</strong> is the angle between true and magnetic north at your location. Find it on charted [[isogonic lines|Isogonic line]].</li>
+<li><strong>[[Deviation]]</strong> comes from magnetic influences in the airplane. It can change with heading and electrical equipment. Use the aircraft’s compass correction card.</li>
+<li><strong>[[Magnetic dip]]</strong> makes the compass sensitive to tilt. Earth’s field is nearly horizontal at the magnetic equator and nearly vertical near either magnetic pole. <span class="src">PHAK 8</span></li></ul>
+<h3>In the Northern Hemisphere</h3>
+<p><strong>Starting a turn</strong> from north, the compass lags and may swing the wrong way at first. Starting from south, it leads. <strong>Finishing a turn</strong> by compass, remember [[UNOS]]. Roll out short of north or past south on the indication. The PHAK gives a rough estimate of 15° plus half the latitude. Actual error varies with conditions and the instrument.</p>
+<p><strong>Changing speed</strong> on an east or west heading can swing the weighted float. Remember [[ANDS]]. Acceleration suggests north, deceleration suggests south. Let the compass settle before comparing it with the heading gyro. <span class="src">PHAK 8 · IFH 5</span></p>`,
       viz: { type: "compasserr" },
-      body2: `<h3>Applying corrections and checking the compass</h3><p><strong>Correction order</strong>: true course ± variation = magnetic course; magnetic ± deviation = compass course. West variation is added, east is subtracted ("east is least, west is best"). PHAK example: TC 180° + 10° W = MC 190°; deviation −2° gives CC 188°. <span class="src">PHAK 8</span></p>
-<p><strong>Check</strong>: before flight the compass is full of fluid, swings freely, and reads a known heading (like the runway) within the deviation card. The 172S POH cautions that with the alternator side of the master switch off, compass deviations of as much as 25° may occur. <span class="src">PHAK 8 · C172S POH Sec 3</span></p>
-<p><strong>Vertical card compass</strong>: some airplanes have a compass with a rotating card and a fixed airplane symbol, so it reads like a heading indicator. Eddy current damping helps steady the display. As the magnet swings, it induces small currents in a nearby metal disk or cup. Their magnetic field resists the swing. Deviation, dip and turning and acceleration errors still matter. <span class="src">PHAK 8-24–8-27</span></p>
-<p><strong>Two headings agree. How many sensors?</strong> A remote magnetic sensor in a wing can send heading information to a stabilized indicator and a second display. Slaving corrects long-term drift using that magnetic reference. A shared magnetic error can appear on both screens. Compare with a genuinely independent source under conditions where that reference is reliable. <span class="src">PHAK 8</span></p>`,
-      kdr: { k: "Compass errors: variation, deviation, dip, turning and acceleration errors.", d: "Lead and lag turns; use the correction card.", r: "Rolling out on the wrong heading from the compass.", codes: ["PA.I.G.K1h", "PA.VI.A.K2"] } },
+      body2: `<h3>Which number do you steer?</h3>
+<p>After accounting for wind, your true heading is 180°. Add 10° west variation for a magnetic heading of <strong>190°</strong>. If the correction card says “For 190, steer 188,” use <strong>188°</strong> on the compass. That already includes the −2° correction. For east variation, subtract instead. With no wind, course and heading coincide. That’s when you can steer the [[compass course|CC]] directly. <span class="src">PHAK 8, 16</span></p>
+<p><strong>Check before flight.</strong> With a fluid compass check for leaks, bubbles and free movement. Compare a known direction with the settled reading and correction card. Even a switch can matter. This 172S handbook warns of compass errors up to 25° with the alternator side of the master off. <span class="src">C172S POH §3 · IFH 5</span></p>
+<p><strong>Why does the vertical card swing less?</strong> Its moving magnets induce small electrical currents in a nearby metal cup or disk. Their field opposes the motion. This eddy current damping reduces oscillation, but magnetic errors still matter. <span class="src">PHAK 8</span></p>`,
+      kdr: { k: "Variation, deviation, dip and compass indications.", d: "Anticipate compass errors and apply the correction card.", r: "Rolling out on the wrong heading from the compass.", codes: ["PA.I.G.K1h", "PA.VI.A.K2"] } },
     { id: "oat", label: "OAT and the instrument check · PHAK 8", title: "OAT gauge and the instrument check",
       body: `<p>The <strong>outside air temperature (OAT) gauge</strong> reads a sensor exposed to outside air. The traditional mechanical gauge uses a bimetallic element. Other installations use an electronic probe. You need OAT for density altitude, true airspeed, carburetor and structural icing awareness, and to see the actual lapse rate. <span class="src">PHAK 8</span></p>
 <p><strong>Instrument check, in order</strong>: <span class="src">PHAK 8</span></p>
@@ -111,6 +112,22 @@ export default {
 };
 
 export const reasoning = {
+  "aihi/2": {
+    question: "The magnetic compass and heading gyro disagree as the airplane accelerates. Which one should you adjust right away?",
+    why: "Neither. A temporary compass error during acceleration can disappear at steady speed. Resetting a free heading gyro to a swinging compass can leave a lasting error.",
+    change: "What if the disagreement persists when straight, level and at constant speed?",
+    answer: "Use a reliable magnetic reference, account for deviation and correct a free gyro as needed. If disagreement keeps growing, cross-check other independent references and follow the failure procedure.",
+    find: "set heading gyro,adjust heading indicator,gyro alignment,compass check,gyro drift",
+    source: "IFH 5 · PHAK 8",
+  },
+  "compass": {
+    question: "You see 33 to the right of north on the float compass. If you turn right, will you end up heading 330°?",
+    why: "A right turn from north takes the nose toward east. The numbers on the near side of the drum decrease to your right. Read the mark under the fixed line after the card settles.",
+    change: "What happens to the compass when you begin that right turn from south instead?",
+    answer: "It leads the turn in the Northern Hemisphere. Starting from north it lags and may initially appear to turn the other way. Compare with a correctly set heading indicator.",
+    find: "float compass,whiskey compass,vertical card,magnetic dip,compass reading backward,ANDS,UNOS,turn from north,variation and deviation",
+    source: "PHAK 8 · IFH 5",
+  },
   "aihi": {
     question: "You start a right turn. Why does the horizon bar tilt left while the miniature airplane stays put?",
     why: "The instrument case and miniature airplane move with you. The gyro provides a stable horizon. The wing that sits below that horizon tells you which way you are banked.",

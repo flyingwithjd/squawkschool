@@ -283,8 +283,8 @@ export const PROMPTS = {
   "gl13/block": ["With the pitot inlet blocked, how does the airspeed indication depend on whether the drain is open?", "Pitot and drain"],
   "gl13/gyro": ["When you press on a spinning gyro, where does the effect appear? Which instrument uses this?", "precession"],
   "gl13/turn": ["What does the ball tell you that the miniature airplane alone cannot?", "The inclinometer"],
-  "gl13/aihi": ["What would you compare with the heading indicator to detect drift?", "The heading indicator"],
-  "gl13/compass": ["Which compass correction depends on where you are, and which depends on the airplane?", "Deviation:"],
+  "gl13/aihi": ["What would you compare with the heading indicator to detect drift?", "Compare a conventional unslaved indicator", 1],
+  "gl13/compass": ["Which compass correction depends on where you are, and which depends on the airplane?", "Deviation"],
   "gl13/oat": ["Which indications can you check as you make a turn during taxi?", "Taxi: turn"],
 
   "fl11/cp": ["If you find yourself staring at one instrument, how would you bring the others back into the scan?", "When your eyes"],

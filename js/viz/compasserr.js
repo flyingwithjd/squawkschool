@@ -1,54 +1,116 @@
-// Magnetic compass errors from dip (PHAK 8): northerly turning error and acceleration error (ANDS).
-// Two dials: the heading indicator shows where the airplane really points; the compass shows what the magnet says.
-// The turning-error size is schematic, scaled with the "15° plus half your latitude" rule of thumb (largest on north/south headings, zero on east/west).
-import { chips, slider } from "./base.js?v=c7741bf882";
-import { pxScene, T, L, C, ACC, INK, GRAY, DIM, wrap } from "./kit.js?v=c7741bf882";
-const NAMES = { 0: "N", 90: "E", 180: "S", 270: "W" };
-export function mount(host) {
-  let mode = "turn", from = "n", spd = "acc", hdgEW = 90, prog = 20, lat = 44;
-  const S = pxScene(host, { corners: { tl: "Compass errors", tr: "PHAK 8" } }, draw);
-  const c1 = chips(S.F.ctrl, [["turn", "Turning"], ["speed", "Speed change"]], mode, (v) => { mode = v || mode; sync(); }, { label: "Error" });
-  const c2 = chips(S.F.ctrl, [["n", "Turn right from north"], ["s", "Turn right from south"]], from, (v) => { from = v || from; sync(); }, { label: "Turn" });
-  const s1 = slider(S.F.ctrl, { label: "Degrees turned", min: 0, max: 90, value: prog, fmt: (v) => v + "°", oninput: (v) => { prog = v; S.redraw(); } });
-  const s2 = slider(S.F.ctrl, { label: "Latitude", min: 25, max: 49, value: lat, fmt: (v) => v + "° N", oninput: (v) => { lat = v; S.redraw(); } });
-  const c3 = chips(S.F.ctrl, [["acc", "Accelerate"], ["dec", "Decelerate"]], spd, (v) => { spd = v || spd; S.redraw(); }, { label: "Speed" });
-  const c4 = chips(S.F.ctrl, [[90, "Heading east"], [270, "Heading west"]], hdgEW, (v) => { hdgEW = +(v || hdgEW); S.redraw(); }, { label: "Heading" });
-  function sync() { const t = mode === "turn"; [c2.el, s1.el, s2.el].forEach((e) => (e.style.display = t ? "" : "none")); [c3.el, c4.el].forEach((e) => (e.style.display = t ? "none" : "")); S.redraw(); }
-  sync();
-  function dial(g, cx, cy, r, hdg, title, hl) {
-    C(g, cx, cy, r, { stroke: hl ? ACC : GRAY, sw: 1.5 });
-    for (let d = 0; d < 360; d += 30) { const a = (d - 90) * Math.PI / 180, ri = d % 90 ? r - 6 : r - 10;
-      L(g, cx + Math.cos(a) * ri, cy + Math.sin(a) * ri, cx + Math.cos(a) * r, cy + Math.sin(a) * r, { stroke: GRAY, w: 1.2 });
-      if (NAMES[d]) T(g, cx + Math.cos(a) * (r - 20), cy + Math.sin(a) * (r - 20) + 4, NAMES[d], { anchor: "middle", size: 12, fill: INK }); }
-    const a = (hdg - 90) * Math.PI / 180;
-    L(g, cx, cy, cx + Math.cos(a) * (r - 4), cy + Math.sin(a) * (r - 4), { stroke: hl ? ACC : INK, w: 2.4, arrow: hl ? "kah" : "kahw" });
-    C(g, cx, cy, 3, { fill: INK });
-    T(g, cx, cy + r + 20, title, { anchor: "middle", size: 11, fill: GRAY });
-    T(g, cx, cy + r + 38, String(Math.round(wrap(hdg, 360))).padStart(3, "0") + "°", { anchor: "middle", size: 14, fill: hl ? ACC : INK, weight: 500 });
+// PHAK 8 and IFH 5. Assume zero deviation in the demonstrations.
+// For the turn, project a dipped magnetic field into a tilted card.
+// This is a schematic, without the float's mass, friction or damping.
+// The PHAK rollout estimate is deliberately separate from this geometry.
+import {slider,chips} from "./base.js?v=c7741bf882";
+import {weatherWindow} from "./weather-window.js?v=c7741bf882";
+import {headingGauge} from "./round-gauges.js?v=c7741bf882";
+import {wrap,headingText,magneticCard} from "./magnetic-card.js?v=c7741bf882";
+import {box,line,label,gold,ink,dim,blue,rad} from "./plot.js?v=c7741bf882";
+import {edge,shadow} from "./drafting.js?v=c7741bf882";
+
+export function turnReading(course,side,progress,dip){
+  const toward=course.startsWith("to"),north=course.endsWith("n");
+  const actual=(north?0:180)+side*(progress-(toward?90:0));
+  // Ease into and out of the turn, and keep the heading continuous at north.
+  const tilt=side*rad(15)*Math.sin(Math.min(1,progress/12,(90-progress)/12)*Math.PI/2);
+  const y=Math.sin(rad(actual))*Math.cos(tilt)-Math.tan(rad(dip))*Math.sin(tilt);
+  const shown=Math.atan2(y,Math.cos(rad(actual)))*180/Math.PI;
+  const error=wrap(shown-actual+180)-180;
+  return {actual:wrap(actual),compass:wrap(shown),error};
+}
+export function speedReading(hdg,change){
+  const side=hdg===90?-1:1;
+  const error=change==="steady"?0:side*(change==="acc"?20:-20);
+  return {actual:hdg,compass:hdg+error,error};
+}
+function panel(view,reading,summary,title,why,note,card=false){
+  const {draw,svg}=view;
+  const {actual,compass}=reading;
+  const key=card?"Vertical card":"Heading gyro";
+  draw(label(88,20,key,ink,"middle",15)+label(270,20,"Float compass",ink,"middle",15)+
+    line(179,6,179,221,edge)+magneticCard(270,107,compass,1.03)+
+    label(88,215,headingText(actual),blue,"middle",21)+label(270,215,headingText(compass),gold,"middle",21)+
+    box(6,229,348,33,shadow,edge,4)+label(180,251,summary,dim,"middle",15),
+    `${key} ${headingText(actual)}. Float compass ${headingText(compass)}. ${summary}.`,title,why,note);
+  const face=headingGauge(actual,card).el;
+  for(const [k,v] of Object.entries({x:8,y:28,width:160,height:160,"aria-hidden":"true"}))face.setAttribute(k,v);
+  svg.append(face);
+}
+function alignment(host,draft){
+  const view=weatherWindow(host,"direction-lab gyro-align","Set a free gyro",269,"IFH 5");
+  const {F}=view;
+  let state=draft.phase??"acc";
+  chips(F.ctrl,[["acc","Accelerating"],["steady","Steady speed"]],state,k=>{state=k;render();},{label:"Straight and level flight"});
+  const gyro=slider(F.ctrl,{label:"Heading gyro",min:60,max:120,step:1,value:draft.indicated??105,fmt:headingText,oninput:render});
+  function render(){
+    const indicated=gyro.value;
+    Object.assign(draft,{phase:state,indicated});
+    const acc=state==="acc",diff=indicated-90;
+    gyro.input.disabled=acc;
+    const condition=acc?"Speed increasing":diff?"Gyro "+Math.abs(diff)+"° "+(diff>0?"high":"low"):"Headings agree";
+    panel(view,{actual:indicated,compass:acc?70:90},condition,
+      acc?"Wait for steady flight":diff?"Set the heading indicator":"Aligned on east",
+      acc?"The airplane is accelerating on an easterly heading. The compass is swinging toward north. Copying its reading now would introduce a heading error. Select Steady speed.":
+      diff?"The airplane is straight and level at a constant speed. The compass has settled. Find the heading under its gold line and adjust the gyro to match it.":
+      "The free gyro holds its reference in a turn but can drift over time. Compare again about every 15 minutes in straight, level, unaccelerated flight.",
+      "Northern Hemisphere. Zero deviation here. In the airplane, account for the compass correction card. A slaved system can correct itself.");
   }
-  function draw(g, W, H, top) {
-    const ph = W < 520, room = H - top - 60, r = Math.max(52, Math.min(ph ? (W - 60) / 4 : 110, room / 2 - 6)), cy = top + r + 6;
-    const xA = W / 2 - r - (ph ? 14 : 40), xB = W / 2 + r + (ph ? 14 : 40);
-    let actual, shown, cap, sub, ex;
-    if (mode === "turn") {
-      const start = from === "n" ? 0 : 180, E = 15 + lat / 2; actual = start + prog;
-      shown = actual - E * Math.cos(actual * Math.PI / 180) * (prog === 0 ? 0 : 1); // schematic: lags near north, leads near south, none on east/west
-      const lag = from === "n";
-      cap = lag ? "Turning from north" : "Turning from south";
-      sub = prog === 0 ? "Wings level: no error" : lag ? (shown < 0 ? "It shows a turn the wrong way" : "The compass lags") : "The compass leads";
-      ex = lag ? `Dip pulls the north end of the magnet down, so in a turn from north the card first swings the other way, then lags. Rolling out on a northerly heading, roll out <em>before</em> the compass reaches it, by about 15° plus half your latitude (${Math.round(E)}° here). <span class="src">PHAK 8 · rule of thumb</span>`
-        : `Turning from south, the compass gets ahead of the turn. Rolling out on a southerly heading, roll out <em>after</em> the compass passes it, by about 15° plus half your latitude (${Math.round(E)}° here). On east and west headings the error is near zero. <span class="src">PHAK 8 · rule of thumb</span>`;
-    } else {
-      actual = hdgEW; const toN = spd === "acc"; const d = 20;
-      shown = hdgEW === 90 ? (toN ? 90 - d : 90 + d) : (toN ? 270 + d : 270 - d);
-      cap = `Straight and level, heading ${hdgEW === 90 ? "east" : "west"} · ANDS`;
-      sub = toN ? "Accelerate: shows a turn north" : "Decelerate: shows a turn south";
-      ex = `On an east or west heading, the compass's weight (offset to counter dip) lags when speed changes, tilting the card. Speeding up shows a turn toward north; slowing down shows a turn toward south. It goes away when speed is steady. The error is near zero on north and south headings. Size of the swing shown is schematic. <span class="src">PHAK 8</span>`;
+  render();
+  return F;
+}
+export function mount(host,{mode="turn",draft={}}={}){
+  if(mode==="align")return alignment(host,draft);
+  const view=weatherWindow(host,"direction-lab compass-lab","Magnetic compass",269,"PHAK 8");
+  const {F}=view;
+  let page=draft.page??"turn",course=draft.course??"n",side=draft.side??1,change=draft.change??"acc",hdg=draft.hdg??90;
+  const menu=(options,value,fn,label)=>chips(F.ctrl,options,value,k=>{fn(k);render();},{label}).el;
+  menu([["turn","Turn"],["speed","Speed"],["read","Read cards"]],page,k=>page=k,"Compare");
+  const turns=[
+    menu([["n","From north"],["s","From south"],["ton","To north"],["tos","To south"]],course,k=>course=k,"Part of the turn"),
+    menu([["-1","Left turn"],["1","Right turn"]],String(side),k=>side=+k,"Turn direction")
+  ];
+  const prog=slider(F.ctrl,{label:"Degrees turned",min:0,max:90,value:draft.progress??12,fmt:v=>v+"°",oninput:render});
+  const tilt=slider(F.ctrl,{label:"Magnetic dip",min:0,max:65,step:5,value:draft.dip??60,fmt:v=>v+"°",oninput:render});
+  const speeds=[
+    menu([["90","East"],["270","West"]],String(hdg),k=>hdg=+k,"Heading"),
+    menu([["acc","Accelerate"],["steady","Steady"],["dec","Slow down"]],change,k=>change=k,"Speed change")
+  ];
+  const card=slider(F.ctrl,{label:"Heading",min:1,max:360,value:draft.heading??360,fmt:headingText,oninput:render});
+  function render(){
+    const dip=tilt.value,progress=prog.value,heading=card.value;
+    Object.assign(draft,{page,course,side,change,hdg,dip,progress,heading});
+    for(const el of [...turns,prog.el,tilt.el])el.hidden=page!=="turn";
+    for(const el of speeds)el.hidden=page!=="speed";
+    card.el.hidden=page!=="read";
+    if(page==="read"){
+      panel(view,{actual:heading,compass:heading},"Same heading · two views","Read the fixed index",
+        "Read the vertical card at the nose of the airplane. Read the float compass at the fixed line. Face north and look right on the float card. You’ll find 33 (330°). The numbers decrease to your right on this side of the card.",
+        "Each short tick is 5° and each longer tick is 10°. The numbers drop the last zero. Both instruments here are magnetic and subject to local magnetic errors.",true);
+    }else if(page==="speed"){
+      const reading=speedReading(hdg,change);
+      const steady=change==="steady",direction=change==="acc"?"north":"south";
+      panel(view,reading,steady?"Steady speed":"Apparent turn toward "+direction,steady?"The compass settles":"The nose holds its heading",
+        steady?"With speed steady, the temporary swing dies away. Compare the gyro with a settled compass.":
+          `Inertia tilts the weighted float when speed changes. In the Northern Hemisphere on an east or west heading, ${change==="acc"?"speeding up":"slowing down"} gives a false swing toward ${direction}. Select Steady to see it settle.`,
+        "Northern Hemisphere. The amount of swing is illustrative. Zero deviation and no gyro drift in this example.");
+    }else{
+      const reading=turnReading(course,side,progress,dip);
+      const {error}=reading,delta=Math.round(Math.abs(error));
+      const toward=course.startsWith("to"),n=course.endsWith("n");
+      const settled=progress===0||progress===90,reverse=!toward&&n&&progress+side*error<-.5;
+      const lag=error*side<0;
+      const summary=settled?"Wings level · aligned":delta?"Compass "+delta+"° "+(lag?"behind":"ahead"):"Within one degree";
+      const title=settled?(progress?"Wings level again":"Before the turn"):reverse?"The card suggests the wrong turn":
+        delta?(lag?"The compass lags":"The compass leads"):"Little turning error";
+      const why=dip===0?"The field is horizontal here. Set the dip to 60° and compare. Watch what changes as the card tilts.":
+        toward?(n?"Turning toward north, the compass can still show a heading short of north when it is time to roll out. The card catches up as the wings level.":
+          "Turning toward south, the compass can already show a heading beyond south before you finish the turn. The card settles back as the wings level."):
+        n?"From north, a tilted compass can briefly suggest a turn the opposite way. The indication then lags as the nose continues around. Compare the gyro at the same instant.":
+          "From south, the compass moves farther than the nose at first. Watch the difference narrow toward east or west.";
+      panel(view,reading,summary,title,why,"Northern Hemisphere. Illustrative tilt, zero deviation and an aligned gyro. Use the readings to compare the instruments. Actual rollout cues vary.");
     }
-    dial(g, xA, cy, r, actual, "HEADING INDICATOR", false);
-    dial(g, xB, cy, r, shown, "MAGNETIC COMPASS", true);
-    T(g, W / 2, Math.min(H - 10, cy + r + 62), W < 340 ? "Northern hemisphere · schematic" : mode === "turn" ? "NORTHERN HEMISPHERE · ERROR SIZE SCHEMATIC" : "NORTHERN HEMISPHERE · SWING SIZE SCHEMATIC", { anchor: "middle", size: 11, fill: DIM });
-    S.F.caption(cap, sub); S.F.explain(ex);
   }
-  return { destroy() { S.F.destroy(); } };
+  render();
+  return F;
 }

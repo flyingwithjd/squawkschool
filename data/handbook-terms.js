@@ -119,6 +119,9 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Magnetic dip|inclination of the magnetic field|dip error",
+  "Lubber line|compass index",
+  "UNOS|undershoot north overshoot south",
   "True altitude|Aircraft altitude",
   "Absolute altitude|height above terrain",
   "Barometric scale|Kollsman window",
@@ -395,8 +398,6 @@ group("gl2/gyro", "PHAK Ch 8", [
 ]);
 
 group("gl13/compass", "PHAK Ch 8", [
-  ["Lubber line", "Fixed index on the compass case aligned with the airplane’s longitudinal axis. Read the heading against it."],
-  ["Magnetic dip", "The Earth’s magnetic field inclines toward the ground near magnetic north. The vertical component contributes to turning and acceleration errors in a conventional compass."],
   ["Acceleration error", "On east or west headings in the Northern Hemisphere a conventional magnetic compass can indicate a turn north while speeding up. The effect reverses in the Southern Hemisphere."],
   ["Deceleration error", "Slowing on an east or west heading in the Northern Hemisphere makes a conventional compass tend to show a turn south. The effect reverses south of the magnetic equator."],
   ["Slaved compass|remote indicating compass", "Uses a remote magnetic sensor to correct a stabilized heading display. A magnetic disturbance can still affect it."],

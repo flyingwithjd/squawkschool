@@ -1,6 +1,9 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Magnetic dip": { def: "The tilt of Earth’s magnetic field from horizontal. It is near zero at the magnetic equator and steep near either magnetic pole. The vertical component helps cause compass errors during turns and speed changes.", src: "PHAK 8", page: "gl13/compass" },
+  "Lubber line": { def: "A fixed index on the compass case aligned with the airplane’s longitudinal axis. Read the marking opposite this index to find compass heading.", src: "PHAK 8", page: "gl13/compass" },
+  "UNOS": { def: "A Northern Hemisphere memory aid for magnetic compass turns. Undershoot north and overshoot south on the compass indication as you roll out. The card settles as the wings level. Actual error varies.", src: "PHAK 8", page: "gl13/compass" },
   "Indicated altitude": { def: "What the altimeter shows. Always check the setting in the pressure window before using the reading.", src: "PHAK 8", page: "gl13/alt" },
   "True altitude": { def: "Actual vertical distance above mean sea level. A pressure altimeter can read high in a colder-than-standard air column.", src: "PHAK 8 · AIM 7-3", page: "gl13/alt" },
   "Absolute altitude": { def: "Height above the ground directly below the aircraft. Holding the same true altitude over rising terrain reduces it.", src: "PHAK 8", page: "gl13/alt" },
@@ -246,9 +249,9 @@ export const GLOSSARY = {
   "Altimeter": { def: "An aneroid barometer that shows altitude from static pressure, corrected by the setting in its Kollsman window.", src: "PHAK Ch 8; Glossary" },
   "Vertical speed indicator": { def: "It shows rate of climb or descent from the rate of change in static pressure. It has a trend and a rate, with a short lag.", src: "PHAK Ch 8" },
   "Attitude indicator": { def: "A gyro instrument that shows pitch and bank relative to the horizon.", src: "PHAK Ch 8; Glossary" },
-  "Heading indicator": { def: "A gyro instrument that shows heading. It drifts by precession, so reset it to the magnetic compass in straight-and-level flight.", src: "PHAK Ch 8; Glossary" },
+  "Heading indicator": { def: "Displays heading under a fixed index. A free heading gyro can drift. Compare it with the magnetic compass in straight, level, unaccelerated flight, account for deviation and reset as needed.", src: "PHAK 8 · IFH 5" },
   "Turn coordinator": { def: "A canted rate gyro that shows rate of roll and rate of turn. The ball (inclinometer) shows coordination.", src: "PHAK Ch 8; Glossary" },
-  "Magnetic compass": { def: "The airplane's only direction instrument that needs no power. It has errors in turns and accelerations: variation, deviation, dip, and acceleration and turning errors.", src: "PHAK Ch 8" },
+  "Magnetic compass": { def: "A direct-reading compass uses magnets aligned with the local magnetic field and needs no electrical power to indicate direction. Read it in straight, level, unaccelerated flight and account for deviation.", src: "PHAK 8" },
   // Airport
   "Traffic pattern": { def: "A route that organizes arrivals and departures around a runway. The usual circuit includes departure, crosswind, downwind, base and final.", src: "AIM 4-3-2, 4-3-3 · AC 90-66C" },
   "Traffic pattern altitude": { def: "The height for entering and flying the level part of the pattern. For a light piston airplane the usual recommendation is 1,000 ft above the field. Check the Chart Supplement and observe cloud clearance requirements.", src: "AIM 4-3-3 · AC 90-66C" },
@@ -378,7 +381,7 @@ export const GLOSSARY = {
   "AOA": { def: "Angle of attack: the angle between the wing's chord line and the relative wind. The wing stalls when it exceeds the critical angle of attack, at any airspeed.", src: "PHAK Ch 5; Glossary" },
   "ASI": { def: "Airspeed indicator: compares pitot (ram) pressure with static pressure to show airspeed.", src: "PHAK Ch 8" },
   "VSI": { def: "Vertical speed indicator: shows rate of climb or descent, in feet per minute, from the rate of change in static pressure.", src: "PHAK Ch 8" },
-  "IVSI": { def: "Instantaneous vertical speed indicator: a VSI with small accelerometer pumps that remove most of the usual lag.", src: "PHAK Ch 8" },
+  "IVSI": { def: "An instantaneous vertical speed indicator. Accelerometers help the needle show changes in climb or descent rate sooner than a conventional VSI can.", src: "PHAK 8" },
   "PFD": { def: "Primary flight display: the glass-cockpit screen that shows attitude, airspeed, altitude, heading and vertical speed in one place.", src: "PHAK Ch 8 · AFH" },
   "MFD": { def: "Multi-function display: a glass-cockpit screen for the moving map, engine data, traffic, weather and other pages.", src: "PHAK Ch 8, 16" },
   "EFB": { def: "Electronic flight bag: a tablet or other device with charts, publications and planning tools that replaces paper in the cockpit.", src: "AC 120-76 · PHAK Ch 16" },
@@ -407,7 +410,7 @@ export const GLOSSARY = {
   "Aviate navigate communicate": { def: "A training priority list, not an FAA term: first fly the airplane, then work out where you are going, then talk to others. Control of the airplane always comes first.", src: "Training aid · AFH Ch 5" },
   "Undercarriage": { def: "Another word for the landing gear: the wheels and the struts that hold them. The U in GUMPS.", src: "AFH Ch 11" },
   "Variation": { def: "The angle between true north and magnetic north at your location, shown by the chart's isogonic lines. Going from true to magnetic, east variation is subtracted and west variation is added (east is least, west is best).", src: "PHAK Ch 16" },
-  "Deviation": { def: "A small compass error caused by magnetic fields inside your own airplane. It changes with heading, and the compass correction card lists it.", src: "PHAK Ch 8, 16" },
+  "Deviation": { def: "Compass error from magnetic influences in the airplane, including electrical equipment. It can change with heading and configuration. Apply the aircraft’s correction card.", src: "PHAK 8, 16" },
   "ARROW": { def: "A reminder to check the Airworthiness certificate, Registration certificate, Radio station license when required, Operating limitations and current Weight and balance data. An ordinary domestic trainer with voluntary radio equipment and only domestic communications typically needs no individual station license.", src: "Training aid · 14 CFR 91.9, 91.203 · 47 CFR 87.18 · AFH Ch 2" },
   "Radio station license": { def: "The second R in ARROW. U.S. aircraft stations are licensed by rule if carriage is voluntary and flights and communications are entirely domestic. Check individual FCC licensing for international operations or compulsory radio installations.", src: "47 CFR 87.18 · FCC, Aircraft Stations · PHAK Ch 9" },
   "FCC": { def: "The Federal Communications Commission, the US agency that licenses radio stations, including the radios in an airplane. The FAA licenses pilots and aircraft; the FCC licenses the radio.", src: "47 CFR Part 87" },
@@ -566,7 +569,7 @@ export const GLOSSARY = {
   "Weeping wing": { def: "Ice protection that pumps antifreeze out through tiny holes in the leading edge. It prevents ice and can also loosen ice that has formed.", src: "PHAK Ch 7" },
   "Runback ice": { def: "Water that runs back past a heated area and refreezes behind it, where the ice protection can't remove it. Exit the icing conditions.", src: "AC 91-74B" },
   "Known icing": { def: "Flight into icing conditions that are known to exist. Only airplanes certified for it may do so; most trainers are not, and their POH prohibits it.", src: "PHAK Ch 7 · POH Sec 2" },
-  "Pitot heat": { def: "An electric heater in the pitot tube that keeps ice from blocking it. Most light airplanes have no other ice protection.", src: "PHAK Ch 7" },
+  "Pitot heat": { def: "An electric heater that helps keep ice from blocking the pitot probe. It cannot protect the wings from ice or clear a separate static port.", src: "PHAK 7, 8" },
   "Continuous-flow oxygen": { def: "An oxygen system that sends a steady flow to a cannula or a mask with a reservoir bag. Common for passengers.", src: "PHAK Ch 7" },
   "Diluter-demand oxygen": { def: "A regulator meters oxygen as you inhale and can mix it with cabin air according to altitude. Check the mask and system’s approved limits.", src: "PHAK Ch 7" },
   "Pressure-demand oxygen": { def: "A system that can supply oxygen at positive pressure to help oxygen reach the blood at very high altitude. A sealed mask, training and equipment limits matter.", src: "PHAK Ch 7" },

@@ -3815,3 +3815,11 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 }
 .viz.wx-view.unusual-lab .ctrl .pick-attitude {border-top:1px solid #263747;padding-top:10px}
 .viz.wx-view.unusual-lab .ctrl .chip {padding-inline:3px;justify-content:center;font-size:clamp(14px,3.8cqi,15px)}
+
+.viz.wx-view.direction-lab .ctrl>.chips {width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.viz.wx-view.direction-lab .ctrl>.chips:has([data-v="read"]) {grid-template-columns:.8fr .85fr 1.15fr}
+.viz.wx-view.direction-lab .ctrl>.chips:has([data-v="dec"]) {grid-template-columns:1.05fr .8fr 1.1fr}
+.viz.wx-view.direction-lab .ctrl>.chips .chip {padding-inline:2px;justify-content:center;font-size:clamp(14px,3.8cqi,15px)}
+.viz.wx-view.direction-lab .ctrl>.slider {width:100%}
+.viz.wx-view.direction-lab .slider:has(input:disabled){opacity:.62}
+.viz.wx-view.direction-lab [hidden] {display:none!important}

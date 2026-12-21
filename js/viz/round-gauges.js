@@ -102,10 +102,19 @@ function card(el, hdg, rT, rL, size) { const g = s("g", { transform: `rotate(${-
   for (const [a, t] of Object.entries(CARD)) { const [x, y] = P(+a, rL); txt(g, x, y, t, { size, fill: /[NESW]/.test(t) ? INK : DIM, w: 700, attrs: { transform: `rotate(${a} ${x} ${y})` } }); }
   return g; }
 export { base as instrumentCase };
-export function headingGauge(hdg = 0) { const el = base(`Heading indicator reading ${hdg} degrees`); const compass = card(el, hdg, 90, 68, 15);
-  for (const a of [45, 135, 225, 315]) { const [x, y] = P(a, 93); s("circle", { cx: x, cy: y, r: 2, fill: FAINT2 }, el); }
-  s("path", { d: "M0,-74 L-5,-86 L5,-86 Z", fill: INK }, el); // lubber line
-  s("path", { d: "M0,-30 L0,26 M-24,-2 L24,-2 M-10,22 L10,22", stroke: INK, "stroke-width": 4, "stroke-linecap": "round", fill: "none" }, el); return { el, compass }; }
+export function headingGauge(hdg=0,magnetic=false){
+  const el=base(`${magnetic?"Vertical card magnetic compass":"Heading indicator"} reading ${hdg} degrees`);
+  const compass=card(el,hdg,90,65,16);
+  for(const a of [45,135,225,315]){
+    const [x,y]=P(a,94);
+    s("circle",{cx:x,cy:y,r:2,fill:FAINT2},el);
+  }
+  s("circle",{r:45,stroke:"#233344","stroke-width":1.5,fill:"#0c1826"},el);
+  // Top index and airplane stay on the case as the card turns.
+  s("path",{d:"M0 -76L-5.5 -90H5.5Z",fill:"#ffcc68",stroke:FACE,"stroke-width":1},el);
+  s("path",{d:"M0 -39Q3 -38 3 -31L4 -12L36 -3V2L4 -2L2.5 23L14 29V32L2 30L0 36L-2 30L-14 32V29L-2.5 23L-4 -2L-36 2V-3L-4 -12L-3 -31Q-3 -38 0 -39Z",fill:magnetic?INK:"#ffcb62",stroke:FACE,"stroke-width":1.2,"stroke-linejoin":"round"},el);
+  return {el,compass};
+}
 const hi = hdg => headingGauge(hdg).el;
 
 // Turn rate in degrees per second, positive to the right. Ball travel
