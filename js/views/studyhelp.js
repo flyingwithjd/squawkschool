@@ -22,7 +22,7 @@ const scopes = {
   studied: "Once you answer a question or read a whole unit, its practice set counts here. Some topics return in a later stage. Each question counts in one stage only. Early attempts still count."
 };
 
-export const readinessRule = `Readiness is the percentage of questions you know for sure. Each needs a correct answer marked <strong>Certain</strong> and no open blind spot. Other correct answers still earn quiz points.`;
+export const readinessRule = `Readiness is the percentage of questions you know for sure. Each needs a correct answer marked <strong>Certain</strong> and no open blind spot. Other correct answers still earn quiz points. Use <strong>Certain</strong> when you could explain why, even with the answer choices covered.`;
 export const blindRule = `Any miss opens a blind spot. Retry after <strong>${MISS_DELAY / HOUR} hours</strong>. Answer correctly and choose <strong>Certain</strong> on <strong>${BLIND_CLEAR.other} scheduled reviews in a row</strong> to clear it. A miss marked Certain takes <strong>${BLIND_CLEAR.sure} in a row</strong>.`;
 
 export const labRule = "Skill checks keep a separate record. Try again in a day after a miss or using help. Solve one on your own, then try a different case a week later to confirm it. Trips also return after a week with new numbers and a different chart.";

@@ -1,0 +1,66 @@
+// One more decision after a practice answer. Each case is unscored and
+// read only on request. Both options rotate. Keep the sound choice first.
+// [question, sound choice, competing choice, feedback, optional source]
+export const transfers = {
+  // gl1 · Introduction to the Airplane
+  "gl1-02": [
+    "The rudder is moving. The fin ahead of it stays still. Which parts belong to the empennage?",
+    "Both the fin and the rudder", "Only the moving rudder",
+    "The empennage is the tail assembly. It includes the fixed vertical stabilizer as well as the hinged rudder, the horizontal stabilizer and the elevator on this airplane."
+  ],
+  "gl1t-01": [
+    "A different high-wing airplane has no outside wing strut. What carries the wing’s bending load?",
+    "An internal structure designed for that load", "The top skin alone because the wing is higher",
+    "In a full cantilever wing the spar structure and its attachments carry the load internally. Wing height alone cannot tell you how the wing is supported."
+  ],
+  "gl1-16": [
+    "You start full in this 172S. Starting and taxiing use 2 gallons and the trip uses 38. How much usable fuel remains before checking the reserve?",
+    "13 gallons", "16 gallons",
+    "Start with 53 usable gallons. Subtract 2 and 38 to get 13. The three unusable gallons were already excluded. Now compare the usable time remaining with the required reserve and your own margin."
+  ],
+  "gl1-21": [
+    "Both wings stay level, but the nose swings right. Is that still a roll?",
+    "No, that is yaw", "Yes, that is roll",
+    "The nose is swinging around the vertical axis. Watch a wingtip in a roll instead. It moves up or down as the airplane rotates about the nose-to-tail line."
+  ],
+  "gl1-22": [
+    "The nose pitches up while the altimeter still shows a descent. Could the elevator have worked normally?",
+    "Yes, the flight path can lag the pitch change", "No, a pitch increase must start a climb",
+    "The elevator can change where the nose points before the flight path changes much. The airplane can still be moving downhill."
+  ],
+  "gl1x-19": [
+    "The airplane stays level but slows on a straight track. In the simple model, how do the horizontal forces compare?",
+    "Drag exceeds thrust", "Drag equals thrust",
+    "Being level describes height. Losing forward speed means the net force points back along the path. Equal thrust and drag would keep the speed steady here."
+  ],
+  "gl1x-61": [
+    "The piston again moves away from the head. This time the intake valve is open. What is happening?",
+    "A fresh charge is entering", "Expanding gas is delivering power",
+    "Both strokes move the piston away from the head. The open intake valve identifies intake. During the power stroke, combustion pressure pushes against the piston with the valves closed in this model."
+  ],
+  "gl1x-13": [
+    "The dark trail reappears at the same rivet after cleaning. The rivet head still looks flush. What next?",
+    "Flag it for evaluation before flight", "Clear the item because the head is flush",
+    "Working surfaces can produce a fresh dark trail even while the fastener looks seated. A flush head alone cannot establish the joint is sound."
+  ],
+  "gl1c-15": [
+    "After your clear call, someone walks behind the cowling and disappears. Is silence enough to crank?",
+    "Wait and positively clear the area again", "Crank after a second unanswered call",
+    "The cowling creates a blind area. A person may be unable to hear or answer. Hold the start until you know everyone is clear, then repeat the clearance check."
+  ],
+  "gl1t-04": [
+    "A mechanic clears yesterday’s dent. On today’s walkaround, a new fluid leak appears. What does the earlier sign-off tell you about the leak?",
+    "The new leak still needs evaluation", "The sign-off covers it until the next inspection",
+    "An earlier finding addressed the condition at that time. Establish the cause and airworthiness before flying. The pilot in command has to assess today’s airplane."
+  ],
+  "gl1t-05": [
+    "Two trainers have the same model number but different approved equipment. Can one airplane’s supplement set the limit for the other?",
+    "Only if it also applies to that airplane and installation", "Yes, the matching model number is enough",
+    "Check the aircraft and equipment identifiers and the approved documents for the installation. A supplement can change limits only where it applies."
+  ],
+  "gl1x-69": [
+    "A radio call interrupts your before-takeoff check. You remember saying the mnemonic but lose your place. What restores confidence?",
+    "Return to a known point and verify every remaining item", "Resume at the next item you remember saying",
+    "A familiar sequence can feel complete even if a step was skipped. Reestablish your place on the written checklist. Restart it if you cannot verify where you left off."
+  ],
+};

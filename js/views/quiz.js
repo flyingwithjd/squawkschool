@@ -1,7 +1,7 @@
 import { parseSrc } from "../core/reading.js?v=c7741bf882";
 import { allLabel } from "./practice.js?v=c7741bf882";
 export { allLabel };
-import { studyInfo } from "./studyhelp.js?v=c7741bf882";
+import { studyInfo, openStudyDialog } from "./studyhelp.js?v=c7741bf882";
 // The practice engine UI: multiple choice and ordered sequences, each followed by a one-tap confidence rating; learn/review/exam modes.
 import { h, esc, shuffle, reviewTime, toast } from "../core/util.js?v=c7741bf882";
 import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from "../core/srs.js?v=c7741bf882";
@@ -156,10 +156,10 @@ export function session(host, opts) {
     const e = r.h[r.h.length - 1], b = S().blind[id];
     const target = b && blindTarget(b);
     let text;
-    if (!e.ok) text = `Blind spot. Get it right ${target} times in a row at review, each time marked “Certain”.`;
-    else if (e.early) text = "Early practice. This answer can’t earn readiness.";
+    if (!e.ok) text = `Blind spot · 0 of ${target} reviews. ${e.c==="sure"?"What made your choice seem right?":"Try explaining the rule in your own words."}`;
+    else if (e.early) text = "Early practice. Your scheduled review still counts.";
     else if (b && !b.done) text = `Blind spot · ${b.k} of ${target} correct in a row with “Certain”.`;
-    else if (!isKnown(id)) text = "Correct answers count toward readiness when you mark “Certain”.";
+    else if (!isKnown(id)) text = e.c==="guess" ? "Your answer counts. We’ll bring it back so you can check your reasoning." : "We’ll revisit this while it’s still fresh.";
     else text = b?.done === e.t ? "Blind spot cleared. Counts toward readiness." : "Counts toward readiness.";
     return `<p class="review-note">${esc(text)}${b && !b.done ? studyInfo("blind", b) : studyInfo()}<span>Next review ${esc(reviewTime(r.due, e.t))}</span></p>`;
   }
@@ -169,7 +169,30 @@ export function session(host, opts) {
       h("div", {class:"answer-figures"}, it.fig.map(n => walkButton(n))));
     const nb = h("button", { class: "btn pri arrow", "data-primary": "", type: "button" }, i + 1 >= q.length ? "Finish" : "Next");
     nb.onclick = next;
-    v.append(h("div", { class: "btns mt" }, nb));
+    const actions=h("div", { class:"btns mt" }, nb);
+    const key=secKey(it);
+    if (key && (!ok || r.h.at(-1)?.c!=="sure")) {
+      const trigger=h("button",{type:"button",class:"btn quiz-compare","aria-haspopup":"dialog"},"Work it out");
+      trigger.onclick=()=>{
+        const dialog=openStudyDialog(document.querySelector("main") || v,trigger,"Work it out","<p role='status'>Opening the lesson…</p>");
+        dialog.classList.add("quiz-work");
+        async function draw() {
+          try {
+            const {workThrough}=await import("./work-through.js?v=c7741bf882");
+            if(dialog.open && dialog.isConnected)await workThrough(dialog,key,it);
+          } catch {
+            if(!dialog.open || !dialog.isConnected)return;
+            const body=dialog.querySelector(".study-body");
+            if(!body.querySelector(".compare-task"))body.replaceChildren();
+            const message=h("p",{}, "The reading couldn’t open. Your quiz is still here.");
+            body.append(message,h("button",{type:"button",class:"btn",onclick:draw},"Retry"));
+          }
+        }
+        draw();
+      };
+      actions.append(trigger);
+    }
+    v.append(actions);
     body.append(v);
     // Start at the explanation. Tab can reach sources and review help, and
     // Enter can still take the primary action without a scroll to the end.

@@ -2855,3 +2855,37 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 @container lesson-visual (min-width:675px) {
   .reader .viz.paired.pilotpath .pp-list { grid-template-columns:1fr; }
 }
+
+/* Optional practice in the current quiz, without moving the question. */
+.study-help.quiz-work {
+  width:min(650px,100% - 20px); max-height:calc(100dvh - 24px);
+  --gutter:clamp(16px,4vw,26px); overflow-wrap:anywhere;
+}
+.quiz-work .study-head { z-index:1; }
+.quiz-work .study-head h2 { font-size:clamp(17px,3vw,21px); }
+.quiz-work .study-head button { flex:none; }
+.quiz-work .compare-task .label { color:var(--acc); line-height:1.45; }
+.quiz-work .compare-task h3 { font-size:clamp(18px,3vw,21px); margin:10px 0 16px; font-weight:630; }
+.compare-options { display:grid; gap:8px; margin:8px 0 16px; }
+.compare-options button {
+  display:flex; gap:10px; text-align:left; align-items:center; width:100%; border-radius:11px;
+  color:var(--ink); border:1px solid var(--line2); padding:12px; min-height:48px; line-height:1.4;
+  font-size:16px; background:#0c131d;
+}
+.compare-options button span {
+  width:21px; height:21px; display:grid; place-content:center; border:1px solid var(--line2);
+  border-radius:50%; flex:none; font-size:15px;
+}
+.compare-options button:not([aria-disabled]):hover { border-color:var(--acc); }
+.compare-options .right { border-color:#78dcb1; background:#142e2b; color:#aeefd1; }
+.compare-options .right span { border-color:currentColor; }
+.compare-options .other { color:var(--ink2); }
+.compare-options .other span:not(:empty) { color:#ffb9ad; border-color:currentColor; }
+.quiz-work summary { cursor:pointer; min-height:44px; padding-block:10px; font-weight:600; }
+.compare-model summary { color:var(--gold); }
+.quiz-work .compare-model h3 { font-size:17px; margin:14px 0 0; }
+.quiz-work .compare-reading { border-top:1px solid var(--line2); margin-top:18px; padding-top:5px; }
+.quiz-work .compare-reading:first-child { margin:0; padding:0; border-top:0; }
+.quiz-work .prose { font-size:16px; line-height:1.6; }
+.quiz-work .prose table { display:block; overflow-x:auto; }
+.quiz-work .lesson-refs { margin-top:8px; }
