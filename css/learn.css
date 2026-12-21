@@ -3035,3 +3035,16 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz:is(.icing,.icing3d) .ctrl .ice-steps [hidden] { display:none; }
 .viz:is(.icing,.icing3d) .explain p { margin:4px 0; }
 .viz:is(.icing,.icing3d) .explain strong { color:var(--gold); }
+.viz.ap3d .ap-ann { display:grid; height:auto; grid-template-columns:repeat(5,minmax(0,1fr)); padding:6px 0; left:7px; right:7px; top:7px; border-color:#33495e; font-family:var(--mono); }
+.viz.ap3d .ap-ann div { display:grid; gap:4px; justify-items:center; }
+.viz.ap3d .ap-ann div+div { border-left:1px solid #273c51; }
+.viz.ap3d .ap-ann small { font-size:clamp(10px,2.4vw,12px); color:var(--ink2); line-height:1; font-weight:500; }
+.viz.ap3d .ap-ann span { font-size:clamp(13px,3.5vw,16px); }
+.viz.ap3d .ap-ann .g { color:#8ceac0; }
+.viz.ap3d .ap-ann .r { color:#ffa287; }
+.viz.ap3d .ap-ann .y { color:var(--gold); }
+.viz.ap3d .ctrl .ctrl-row .chip { min-height:44px; }
+.viz.ap3d .ctrl .ctrl-row { gap:5px 7px; }
+.viz.ap3d .ctrl .ctrl-row > .chips { gap:5px; }
+.viz.ap3d .ctrl .ctrl-row [aria-label="Mode"] > button { flex:1; min-width:36px; }
+.viz.ap3d .ctrl .ctrl-row .chip[hidden] { display:none; }

@@ -63,7 +63,7 @@ export const ACTIVITIES = {
   "gl2/airframe": ["Start a swerve with Tricycle, then try Tailwheel. Watch the center of gravity relative to the wheels."],
   "gl2/heat": ["Simulate a leak. Trace the path into the cabin, then try Ventilate and watch the detector.", "Follow the cabin heat valve to the outlets. Compare the fresh-air path with the heat on and off."],
   "gl2/icing": ["Compare None and Pitot heat in the same icing conditions. What changes under the wing?", "Select Pitot heat, then Enter icing. Compare the probe and wing. Exit icing and check what remains."],
-  "gl2/ap": ["Engage AP and select HDG. Compare the active mode with the motion of the airplane."],
+  "gl2/ap": ["Select AP, HDG and VS. Watch the green pitch mode. What has to happen before ALT takes over?"],
   "gl2/oxygen": ["Hold the altitude at 13,000 ft. Compare the timeline at 20 and 40 minutes."],
   "gl2/press": ["Keep the airplane at 20,000 ft and try Rapid decompression. Watch the cabin altitude."],
   "gl2/other": ["Press the left toe brake, then both. Follow the gold lines to the wheels.", "Compare Turbofan and Turboprop. Follow the path from the turbine to the source of thrust."],

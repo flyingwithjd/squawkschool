@@ -1,10 +1,10 @@
 // Autopilot: after the runaway-trim drill the breaker is out; "Reset demo" (always in the DRILL row, greyed until the breaker
 // is out) puts it back in so AP and the modes work again. Checks no layout jump of the TYPE / MODE / DRILL groups or the tiles.
 // Usage: node tests/ap-reset.mjs      BASE=https://squawkschool.com/ to check live
-import { createRequire } from "module"; const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
+import { createRequire } from "module"; const { chromium } = createRequire(import.meta.url)("playwright-core");
 const BASE = process.env.BASE || "http://localhost:8765/index.html";
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log("   FAIL " + m); } else console.log("   ok   " + m); };
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disk-cache-size=0"] });
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disk-cache-size=0"] });
 const STEPS = ["1 · Grasp wheel", "2 · Hold A/P DISC", "3 · Trim by hand", "4 · Pull AP breaker", "5 · Release DISC"];
 for (const [w, h] of [[390, 844], [744, 1133], [1280, 800]]) {
   console.log(`\n== ${w}x${h}`);

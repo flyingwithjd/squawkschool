@@ -161,6 +161,11 @@ export const transfers = {
     "Treat suspected exposure urgently and land as soon as possible", "Wait for a second alarm before changing the flight plan",
     "The detector measures the air. It cannot rule out poisoning. Keep the heat off, ventilate within limits, use oxygen if available and safe, follow the checklist and seek prompt medical care.", "POH 3 · PHAK 17 · AIM 8-1-4"
   ],
+  "gl2c-05": [
+    "After you hold A/P TRIM DISC for runaway trim on the example 172S, the trim stops moving. What comes next?",
+    "Keep holding, trim manually and isolate the system as directed", "Release the button now and see whether it happens again",
+    "On this GFC 700 installation keep holding the disconnect through manual retrimming and opening the AUTO PILOT circuit breaker. Then release the button. Leave the system off until the malfunction is corrected.", "C172S Nav III GFC 700 POH 3"
+  ],
   "gl2-14": [
     "In descent each intake stroke gets more air mass. If the fuel per stroke stays fixed, which way does the mixture move?",
     "Leaner", "Richer",

@@ -320,4 +320,12 @@ export const reasoning = {
     find: "runback ice,pneumatic deicing boots,ice bridging,heated leading edge",
     source: "PHAK 7 · AC 91-74B",
   },
+  "ap": {
+    question: "Why can you keep climbing after the selected altitude capture mode appears in white?",
+    why: "White ALTS is armed. Green VS still commands the climb. As you approach the target, capture becomes active and pitch adjusts to ease into level flight. Look for green ALT and check that the altitude is actually holding.",
+    change: "Now ALT is green and you reduce power. Will the system automatically hold airspeed too?",
+    answer: "This 172S has no autothrottle. The autopilot can pitch up to protect altitude as airspeed decays. Monitor speed, control power and be ready to take over.",
+    find: "autopilot armed vs active,white ALTS,altitude capture,autopilot disconnect,runaway trim",
+    source: "PHAK 6 · POH 3 · Garmin Nav III CRG §6",
+  },
 };
