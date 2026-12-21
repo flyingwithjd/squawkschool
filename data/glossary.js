@@ -1,6 +1,10 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Bottle to throttle": { def: "Time from the last alcoholic drink to acting as a crewmember. Eight hours is a minimum. Other restrictions, including impairment and a concentration of 0.04 or more, still apply independently.", src: "14 CFR 91.17(a) · AIM 8-1-1", page: "gl17/alc" },
+  "Over-the-counter medication": { def: "Medicine available without a prescription. Check the illness and each active ingredient against FAA guidance. Some can slow responses even if you feel alert.", src: "FAA OTC Medications Reference Guide", page: "gl17/alc" },
+  "Ground trial": { def: "Time on the ground to check for side effects after starting a new medication. The FAA calls for at least 48 hours without side effects. Other restrictions may be longer.", src: "FAA OTC Medications Reference Guide", page: "gl17/alc" },
+  "Diphenhydramine": { def: "A sedating antihistamine in some allergy and cold products. The FAA lists at least 60 hours after the last dose. Check the condition, other ingredients and specific guidance with an AME.", src: "FAA OTC Medications Reference Guide", page: "gl17/alc" },
   "Dehydration": { def: "Loss of more fluid than you take in. Headache, fatigue, dizziness and poor concentration can appear before you feel thirsty.", src: "PHAK 17", page: "gl17/dehyd" },
   "Heatstroke": { def: "A medical emergency in which the body can no longer control its temperature. Confusion after heat exposure is a warning even if the person is still sweating. Get emergency help and begin rapid cooling.", src: "CDC · PHAK 17", page: "gl17/dehyd" },
   "Hypothermia": { def: "Dangerously low body temperature. Cold, wind and wet clothing can impair judgment and coordination. Get emergency medical help, find shelter and warm the body’s core.", src: "CDC · FAA CAMI", page: "gl17/dehyd" },

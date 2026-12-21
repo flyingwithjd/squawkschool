@@ -326,7 +326,7 @@ export const ACTIVITIES = {
   "gl17/mot": ["Try Turns and Cruise. What changes when two people feel sick? Then handle a splash on the ramp.","Select a cracked muffler with the heat on. Trace the exhaust path and then cut the heat and admit fresh air."],
   "gl17/stress": ["The brackets show where the pilot is looking. Switch to Overload. What slips out of the scan?","Compare Sleep debt and Still tired. Can Thursday night alone tell you whether to fly?"],
   "gl17/dehyd": ["Compare Loading and Hot delay. What changes the urgency? Try the cold-weather wait as well."],
-  "gl17/alc": ["Move the time forward in both examples. What can’t the clock tell you about fitness to fly?"],
+  "gl17/alc": ["Slide past eight hours and change the evidence. What can the clock tell you?","Compare both packages. Why would 30 hours be too short in each case?"],
   "gl17/dcs": ["Change the dive profile, then the flight altitude. Compare the two waiting periods."],
   "gl17/med": ["Keep the exam date fixed and switch the age at the exam. Compare the last valid months."],
   // GL16 · Aeronautical Decision Making

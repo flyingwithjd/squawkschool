@@ -2,6 +2,21 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl17-07": [
+    "You finished a drink at 10 p.m. Which time marks the end of the federal eight-hour restriction alone?",
+    "6 a.m. the next day", "10 a.m. the next day",
+    "Count eight hours from the last drink. Even at 6 a.m. the other restrictions still apply. Allow a wider margin and reassess fitness.", "14 CFR 91.17(a) · AIM 8-1-1"
+  ],
+  "gl17-08": [
+    "Twelve hours have passed. In this example the pilot feels fine but has an alcohol concentration of exactly 0.04. Can the pilot serve as a crewmember?",
+    "No. The restriction includes 0.04 itself", "Yes. Only a value above 0.04 counts",
+    "Each restriction stands on its own. The concentration limit still applies after eight hours, regardless of how the pilot feels.", "14 CFR 91.17(a)(4)"
+  ],
+  "gl17-12": [
+    "You checked the daytime version of a cold remedy. The night version has the same brand and adds a sedating antihistamine. Which check carries over?",
+    "Only the shared ingredients have been checked", "The original wait covers both versions",
+    "One added ingredient can change the restrictions. Check each drug, the condition and any ground trial with your AME before flying.", "FAA OTC Medications Reference Guide"
+  ],
   "gl17-41": [
     "You planned lunch and water at a fuel stop. A queue now adds an hour of loading in direct sun. Should your plan change before you feel thirsty?",
     "Arrange shade, fluids, a meal and a break now", "Keep loading until you feel the need to stop",

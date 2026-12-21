@@ -119,6 +119,10 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Bottle to throttle|bottle and throttle|8 hour rule",
+  "Over-the-counter medication|OTC medication|cold remedy|OTC drugs",
+  "Ground trial|medication trial",
+  "Diphenhydramine|sedating antihistamine|Benadryl",
   "Dehydration|fluid loss|water intake|thirst",
   "Heatstroke|heat stroke|heat illness|heat stress",
   "Hypothermia|cold stress|cold injury|shivering",

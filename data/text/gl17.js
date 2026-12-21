@@ -21,23 +21,23 @@ export default {
 
     { id: "alc", label: "Alcohol and drugs · 14 CFR 91.17 · AIM 8-1-1", title: "Alcohol and drugs",
       first: { more: "Alcohol, medications and waiting periods", text: `Eight hours since your last drink is only one test. The rules also bar acting as a crewmember while under the influence, with an alcohol concentration of 0.04 or more, or using a drug that impairs safety. <strong>Still feel the effects? Stay on the ground.</strong></p><p>For a cold remedy, check the illness and <strong>every active ingredient</strong> against current FAA guidance before calculating any wait. Ask an aviation medical examiner when unsure. Some drugs are incompatible with flying.` },
-      body: `<p>No one may act as a crewmember: <span class="src">14 CFR 91.17(a)</span></p>
+      body: `<p><strong>Each restriction stands on its own.</strong> Under the following conditions a person may not act as a crewmember. <span class="src">14 CFR 91.17(a)</span></p>
 <ul><li>within <strong>8 hours</strong> after drinking any alcoholic beverage</li>
 <li>while under the influence of alcohol</li>
 <li>while using any drug that affects the faculties in any way contrary to safety</li>
 <li>with a blood or breath alcohol concentration of <strong>0.04</strong> or more.</li></ul>
-<p>8 hours is a legal minimum, not a safe number. The AIM recommends <strong>12 to 24 hours</strong> between "bottle and throttle", depending on how much you drank. <span class="src">AIM 8-1-1</span></p>`,
-      viz: { type: "alcohol" },
-      body2: `<p><strong>How alcohol hurts you in the air</strong> <span class="src">PHAK 17</span></p>
-<ul><li>The body needs about <strong>3 hours</strong> to clear the alcohol in one mixed drink or one beer, and considerable amounts can stay in the body for <strong>over 16 hours</strong>. A hangover still means you're under the influence.</li>
-<li>Alcohol causes <strong>histotoxic hypoxia</strong>: the cells can't use oxygen properly. One ounce of alcohol can equal about <strong>2,000 ft</strong> of extra physiological altitude, and with altitude, two drinks may feel like three or four.</li></ul>
-<h3>Checking a medication</h3>
+<p>Eight hours is a <strong>legal minimum</strong>. For [[bottle to throttle|Bottle to throttle]] planning, the AIM suggests allowing at least <strong>12 to 24 hours</strong> depending on how much you drank. <span class="src">AIM 8-1-1</span></p>`,
+      viz: [{type:"alcohol"},{type:"medicine"}],
+      body2: `<h3>What if you slept through the eight hours?</h3>
+<p>Suppose you finished your last drink at 9 p.m. The eight hours end at 5 a.m. You wake up with a headache and you’re slow to react. <strong>Stay on the ground.</strong> Even after the alcohol is gone, a hangover can interfere with a scan for traffic or a quick decision. Coffee can’t speed up alcohol elimination.</p>
+<p>Alcohol also makes a pilot more susceptible to disorientation and hypoxia. It can interfere with how cells use oxygen, an example of [[histotoxic hypoxia|Histotoxic hypoxia]]. <span class="src">AIM 8-1-1 · PHAK 17</span></p>
+<h3>Checking an [[over-the-counter medication|Over-the-counter medication]]</h3>
 <p><strong>Read the active ingredients.</strong> A cold remedy can combine several drugs. A pilot who feels alert can still have slower reactions. Congestion itself can cause a painful ear or sinus block on descent. Postpone the flight if the illness or treatment could affect your ability to fly safely.</p>
-<p>Check the <a href="https://www.faa.gov/pilots/medical_certification/media/OTCMedicationsforPilots.pdf" target="_blank" rel="noopener">FAA guide to over-the-counter medicines ↗</a> and ask an aviation medical examiner (AME) about the specific product. For a new medicine, the FAA calls for at least a 48-hour ground trial without side effects. There can be longer restrictions or a need for medical review.</p>
-<h3>Why the dose interval can mislead you</h3><p>For applicable nonprescription medicines in the FAA guide, five times the longest dose interval is a minimum wait after the last dose. Check for longer, drug-specific waits first. For example, the guide lists <strong>60 hours</strong> for diphenhydramine and <strong>5 days</strong> for chlorpheniramine. A six-hour label alone would give only 30 hours.</p><p>A waiting period alone cannot establish fitness. Check the condition, any combination ingredients and the <a href="https://www.faa.gov/ame_guide/media/AllergyAntihistamineImmunotherapyMedication.pdf" target="_blank" rel="noopener">FAA’s antihistamine guidance ↗</a> with an AME. Some products are incompatible with flying.</p>
+<p>Check the <a href="https://www.faa.gov/pilots/medical_certification/media/OTCMedicationsforPilots.pdf" target="_blank" rel="noopener">FAA guide to over-the-counter medicines ↗</a> and ask an aviation medical examiner (AME) about the specific product. For a new medicine, the FAA calls for at least a 48-hour [[ground trial|Ground trial]] without side effects. There can be longer restrictions or a need for medical review.</p>
+<h3>Why the dose interval can mislead you</h3><p>For a medicine on the FAA guide’s NO GO list, or one that caused side effects before, the guide calls for waiting at least five dose intervals after the last dose. Use the longest listed interval. Check for longer, drug-specific waits first. For example, the guide lists <strong>60 hours</strong> for [[diphenhydramine|Diphenhydramine]] and <strong>5 days</strong> for chlorpheniramine. A six-hour label alone would give only 30 hours.</p><p>A waiting period alone cannot establish fitness. Check the condition, any combination ingredients and the <a href="https://www.faa.gov/ame_guide/media/AllergyAntihistamineImmunotherapyMedication.pdf" target="_blank" rel="noopener">FAA’s antihistamine guidance ↗</a> with an AME. Some products are incompatible with flying.</p>
 <p class="src">14 CFR 61.53 and 91.17 · AIM 8-1 · FAA medication guide</p>
-<p><strong>Marijuana</strong>: the FAA treats it as an illicit drug for pilots regardless of state law. <span class="src">PHAK 17</span></p>`,
-      kdr: { k: "91.17; how alcohol and drugs affect a pilot.", d: "Apply the rule and choose a safe personal limit.", r: "Flying legally but still impaired; overlooking side effects from nonprescription medicines.", codes: ["PA.I.H.K2", "PA.I.H.K3"] } },
+<p>A state’s permission to use <strong>marijuana</strong> doesn’t establish FAA medical eligibility. Discuss use, including medical marijuana, with an AME. <span class="src">FAA Guide for Aviation Medical Examiners</span></p>`,
+      kdr: { k: "How alcohol, drugs and illness affect the pilot.", d: "Apply each restriction separately and check a medication by ingredient.", r: "Relying on elapsed time or overlooking a second drug in a cold remedy.", codes: ["PA.I.H.K2", "PA.I.H.K3"] } },
 
     { id: "hyp", label: "Hypoxia · PHAK 17 · AIM 8-1-2 · 14 CFR 91.211", title: "Why a pilot can feel fine on too little oxygen",
       first: { more: "Oxygen pressure, warning signs and the crew’s time limit", text: `A pilot climbing through 13,000 ft starts missing radio calls and feels unusually good. Would a 30-minute oxygen rule make it safe to wait?</p><p><strong>Act on the symptoms.</strong> [[Hypoxia]] can impair your judgment before you realize it. Maintain control, use supplemental oxygen, descend to a safe lower altitude and get help. Check oxygen delivery if you’re already using it.` },
@@ -199,6 +199,14 @@ export default {
 };
 
 export const reasoning = {
+  "alc": {
+    question: "Why might the time on a cold medicine box be a poor guide for a flight?",
+    why: "The interval tells a patient when another dose may be taken. An ingredient can still affect alertness long after that point. The cold can also keep the ears from equalizing on descent.",
+    change: "You waited out the drug-specific restriction but still have badly blocked ears. What changed?",
+    answer: "The medication clock has run out. Congestion still puts you at risk of a painful block on descent. Postpone the flight until well and reassess.",
+    find: "bottle to throttle, alcohol concentration, hangover, antihistamine, active ingredients, 48 hour ground trial, dose interval, OTC cold medicine",
+    source: "14 CFR 61.53 and 91.17 · AIM 8-1-1 · FAA OTC Medications Reference Guide",
+  },
   "dehyd": {
     question: "Why pack for the wait outside when the airplane has cabin heat?",
     why: "A delay on a hot ramp can deplete fluids before taxi. An unplanned landing in the cold can leave you waiting in wind or rain without cabin heat. Either can erode judgment before you notice it.",

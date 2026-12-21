@@ -3117,8 +3117,8 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.ap3d .ctrl .ctrl-row [aria-label="Mode"] > button { flex:1; min-width:36px; }
 .viz.ap3d .ctrl .ctrl-row .chip[hidden] { display:none; }
 
-.viz.wx-view:is(.hvx,.ear,.sinus,.sdis,.attention,.sleep-log) .ctrl .chips { display:grid; width:100%; grid-template-columns:repeat(3,minmax(0,1fr)); }
-.viz.wx-view:is(.hvx,.ear,.sinus,.sdis,.attention,.sleep-log) .ctrl .chip { padding-inline:4px; white-space:normal; }
+.viz.wx-view:is(.hvx,.ear,.sinus,.sdis,.attention,.sleep-log,.alc,.med-otc) .ctrl .chips { display:grid; width:100%; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.viz.wx-view:is(.hvx,.ear,.sinus,.sdis,.attention,.sleep-log,.alc,.med-otc) .ctrl .chip { padding-inline:4px; white-space:normal; }
 .viz.oxygen-types .ctrl .chips { width:100%; display:grid; grid-template-columns:1.19fr 1fr .7fr 1.1fr .94fr; gap:4px; }
 .viz.wx-view.oxygen-types .ctrl .chip { padding-inline:1px; font-size:clamp(13px,3.8vw,15px); }
 .oxygen-samples { display:block; width:100%; max-width:418px; margin:0 auto 18px; font-family:var(--sans); font-variant-numeric:tabular-nums; }
@@ -3185,7 +3185,7 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.principle:is(.standard-air,.turn-space,.turn-load,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view,.hot-spots,.lahso) .slider output { grid-column:2; grid-row:1; }
 .viz.principle.turn-load .stage { aspect-ratio:360/310; overflow:hidden; }
 .viz.sight-picture .crosscheck { width:100%; min-height:44px; justify-content:center; }
-.worked-art image,.viz.turn-space image { filter:brightness(1.75) contrast(1.06) drop-shadow(0 0 .35px #d8eaff); }
+.worked-art image,.viz.turn-space image,.viz.wx-view.alc image,.viz.wx-view.dive image { filter:brightness(1.75) contrast(1.06) drop-shadow(0 0 .35px #d8eaff); }
 .viz.principle.spin-path .chips { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .viz.principle.spin-path .chip { padding-inline:3px; }
 .viz.principle.spin-path .chip:last-child { grid-column:1/-1; }
