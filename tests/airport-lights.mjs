@@ -64,6 +64,13 @@ await diagramTest(async({open,press,fit})=>{
   await pick("taxi");
   await stable();
   assert.deepEqual(new Set(await lamps(".lt-lamp")),new Set(["blue","green","red","yellow"]));
+  assert.equal((await lamps(".lt-stop")).length,9);
+  assert.equal((await lamps(".lt-lead")).length,0);
+  await pick("lead");
+  await stable();
+  assert.equal((await lamps(".lt-stop")).length,0);
+  assert.deepEqual(await lamps(".lt-lead"),Array(6).fill("green"));
+  assert.equal(await fig.locator(".lt-key b").textContent(),"Check clearance");
   await pick("beacon");
   for(const [v,seq] of [["land","white green"],["water","white yellow"],["heli","green yellow white"],["mil","white white green"]]){
     await pick(v);
@@ -75,6 +82,13 @@ await diagramTest(async({open,press,fit})=>{
   await stable();
   await fig.locator(".mic").evaluate(e=>{for(let n=0;n<7;n++)e.click()});
   assert.equal(await fig.locator(".lt-runway-lamps").getAttribute("opacity"),"1");
+  for(const [cls,n,c] of [["end",6,"red"],["threshold",10,"green"],["taxi",20,"blue"]]){
+    assert.deepEqual(await lamps(".lt-"+cls),Array(n).fill(c));
+  }
+  const runway=await lamps(".lt-edge");
+  assert.deepEqual(runway,Array.from({length:48},(_,i)=>i<20?"yellow":"white"));
+  const lengths=await fig.locator(".lt-dash").evaluateAll(ds=>ds.map(p=>p.getBBox().height));
+  assert.ok(lengths.length>5&&lengths[0]>lengths[1]&&lengths[1]>lengths.at(-1),"approach perspective");
   await pick("papi");
   assert.equal(await angle.inputValue(),"3.05");
   await pick("vasi");

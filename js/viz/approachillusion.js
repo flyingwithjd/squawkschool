@@ -5,26 +5,8 @@ import { frame, chips } from "./base.js?v=c7741bf882";
 import {aircraft,steel,shadow} from "./drafting.js?v=c7741bf882";
 import {arrow,line,path,box,label,dim,ink,gold,green} from "./plot.js?v=c7741bf882";
 import { h, s } from "../core/util.js?v=c7741bf882";
-import {designator,runwayPaint,runwayPlan} from "../../radio/js/runway-markings.js?v=c7741bf882";
-
-// Fictional nonprecision Runway 9. Both ends of the same strip are
-// projected from feet, including the reciprocal numbers. AIM 2-1, 2-3.
-const end=5000;
-export function approachPaint(width){
-  const rwy={footWidth:width,footLength:end,approach:"nonprecision",ends:[9,27]};
-  const profile=runwayPlan(rwy);
-  const marks=[...runwayPaint(rwy,profile,{length:end,crossings:[]})];
-  const numbers=rwy.ends.flatMap((dir,side)=>designator(dir).shapes.map(glyph=>
-    glyph.map(contour=>{
-      const pts=[];
-      for(let i=0;i<contour.length;i+=2){
-        const x=contour[i],z=contour[i+1]+profile.designationStart;
-        pts.push(side?[-x,end-z]:[x,z]);
-      }
-      return pts;
-    })));
-  return {marks,numbers};
-}
+import {approachPaint,end} from "./approach-paint.js?v=c7741bf882";
+export {approachPaint};
 
 export const illusions={
   black:{label:"Black hole", error:"low", cue:"Only the runway and its lights stand out against dark terrain.",

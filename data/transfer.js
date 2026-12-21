@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl15-24": [
+    "You counted one white, then a second quick white, between two green flashes. Which field would you check against the chart?",
+    "A military airport", "A civilian land airport",
+    "The quick pair of white flashes distinguishes the military pattern. One green and one white alone could sound like a civil airport if you missed the second white.", "AIM 2-1-9"
+  ],
+  "gl15-26": [
+    "You first reach yellow edge lights on a 3,600 ft instrument runway. How much runway remains?",
+    "1,800 ft", "2,000 ft",
+    "Half of 3,600 ft is 1,800 ft, shorter than 2,000 ft. The short runway therefore has a shorter yellow section.", "AIM 2-1-4"
+  ],
   "gl15-21": [
     "You’re northbound. An airplane due north points east. Which wing faces you?",
     "Its right wing, with the green position light", "Its left wing, with the red position light",

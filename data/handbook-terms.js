@@ -119,6 +119,10 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Pilot-controlled lighting|PCL|pilot controlled lighting|pilot control of airport lighting",
+  "Airport beacon|rotating beacon|rotating airport beacon",
+  "Runway centerline lights|runway centerline lighting system|RCLS",
+  "Stop bar|stop bar lights|red stop bar",
   "False horizon|sloping cloud illusion",
   "Black hole approach|black hole illusion|featureless terrain|black-hole approach",
   "Fovea|foveal vision|center of retina",
@@ -657,8 +661,6 @@ group("ap3/hold", "AIM 2-3", [
 ]);
 
 group("ap5/rwy", "AIM 2-1", [
-  ["Runway edge lights", "Lights outlining the runway sides. Normally white, with a yellow caution section on instrument runways near the departure end."],
-  ["Runway centerline lights|runway centerline lighting system|RCLS", "In-pavement lights on equipped runways. Toward the far end, white gives way to alternating red and white and then all red."],
   ["Touchdown zone lights|TDZL", "Rows of short white light bars on both sides of the centerline beyond the landing threshold on equipped runways."],
   ["Taxiway lights", "Blue edge lights and green centerline lights identify taxiways where installed. Locate the hold line before following lights onto a runway."],
   ["Taxiway turnoff lights|taxiway centerline lead-off lights", "A lighted path toward a runway exit. Where installed, alternating green and yellow lead-off lights mark the transition through the protected area."],

@@ -65,19 +65,21 @@ export default {
 <p>For two ordinary powered airplanes converging at about the same altitude away from the pattern, the one on the other’s right has the right-of-way. Head-on or nearly so, both pilots alter course to the right. The pilot overtaking another aircraft must give way and alter course to the right to pass well clear. Keep scanning even when you have priority. <span class="src">14 CFR 91.113(d)–(f)</span></p>`,
       kdr: { k: "Interpreting another aircraft's position lights.", d: "Say which way the other airplane is going and who must give way.", r: "Collision hazard from a misread light picture.", codes: ["PA.XI.A.K7", "PA.XI.A.R1"] } },
     { id: "apt", label: "Airport lighting · AIM 2-1 · AFH 11", title: "Airport lighting at night",
-      body: `<p><strong>Rotating beacons</strong> (24–30 flashes per minute for airports): <span class="src">AIM 2-1-9</span></p>
-<ul><li>White and green: lighted land airport.</li>
-<li>White and yellow: water airport.</li>
-<li>Two quick white flashes, then green: military airport.</li>
-<li>Green, yellow and white: heliport.</li></ul>
-<p>In Class B, C, D or E surface areas, a beacon on during the day <em>often</em> means the weather is below 3 SM visibility or a 1,000 ft ceiling. Don't rely on it alone. <span class="src">AIM 2-1-9</span></p>
-<p><strong>White, then red and white, then all red.</strong> On runways with centerline lights, the first alternating red and white lights tell you 3,000 ft remain. All red means you’re in the final 1,000 ft. These distances apply to the lights down the middle. The edges have their own yellow caution zone on instrument runways. <span class="src">AIM 2-1-4, 2-1-5</span></p>`,
+      first: { more: "Beacon patterns, runway colors and pilot-controlled lighting", text: `You see a white flash, then a green one. That helps you find a lighted land airport. Which end of the runway are you looking at?</p><p>Find the green row facing you at the threshold. Look down the runway to its red far end. Confirm the field, runway number and alignment against your plan.` },
+      body: `<p>Watch a full [[airport beacon]] cycle. Two quick white pulses can be easy to miss. Expect 24–30 flashes a minute at airports and 30–45 at heliports. <span class="src">AIM 2-1-9</span></p>
+<ul><li><strong>White and green</strong> mark a lighted civilian land airport.</li>
+<li><strong>White and yellow</strong> mark a lighted water airport.</li>
+<li><strong>Two quick whites</strong> between green flashes identify a military airport.</li>
+<li><strong>Green, yellow and white</strong> identify a lighted heliport.</li></ul>
+<p>A daytime beacon in Class B, C, D or E surface airspace can suggest ground visibility below 3 SM, a ceiling below 1,000 ft, or both. Check the actual weather. A beacon can also run on a timer. <span class="src">AIM 2-1-9</span></p>`,
       viz: { type: "lights", opts: { mode: "beacon" } },
-      body2: `<ul><li><strong>Runway edge lights</strong>: white. On instrument runways, yellow replaces white on the last 2,000 ft or half the runway length, whichever is less: a caution zone.</li>
-<li><strong>Runway ends</strong>: green toward arriving aircraft (threshold) and red toward departing aircraft (end).</li>
-<li><strong>Taxiway edges</strong>: blue.</li>
-<li><strong>Obstructions</strong>: steady or flashing red; high-intensity flashing white on tall structures and some power-line supports.</li></ul>
-<p><strong>Pilot-controlled lighting</strong>: key the mic <strong>7 times within 5 seconds</strong> for the highest intensity, then 5 or 3 times to step down where available. The lights stay on 15 minutes from the last activation, so key again just before entering final. Check the Chart Supplement and NOTAMs for each destination's lighting. <span class="src">AIM 2-1 · AFH 11</span></p>`,
+      body2: `<p><strong>Runway ends</strong> show different colors depending on which way you look. On approach, find the green row at the threshold and the red row at the far end. On rollout, ask which row of lights changed color. <span class="src">AIM 2-1-4, 2-1-5</span></p>
+<ul><li>On equipped runways, white [[runway centerline lights]] begin alternating with red at 3,000 ft remaining. All red means you’re in the last 1,000 ft.</li>
+<li>White [[runway edge lights]] turn yellow on instrument runways for the last 2,000 ft or half the runway, whichever is shorter.</li>
+<li>Blue marks taxiway edges. Green lights can trace the centerline. Never cross a lit red [[stop bar]], even with a clearance. Stop and tell ATC. <span class="src">AIM 2-1-10</span></li>
+<li>Watch for obstructions marked with red lights, steady or flashing, or flashing white lights that dim after dark. <span class="src">AIM 2-2-1</span></li></ul>
+<p><strong>Try [[pilot-controlled lighting]].</strong> Check the Chart Supplement for the frequency and local instructions, then check NOTAMs. On the standard system, key the mic <strong>7 times within 5 seconds</strong> for maximum available intensity. Try 5 for medium or lower, or 3 for lowest, where supported. Use a fresh five-second window for each setting.</p>
+<p>Already lit when you arrived? Another pilot’s 15 minutes may be nearly up. Activate the lights again before final to start a fresh interval. <span class="src">AIM 2-1-8 · AFH 11</span></p>`,
       kdr: { k: "Beacons, runway, taxiway and obstruction lights; pilot-controlled lighting.", d: "Identify an airport by its beacon and turn on its lights.", r: "Mistaking a highway for a runway; lights timing out on short final.", codes: ["PA.XI.A.K2"] } },
     { id: "prep", label: "Preparation and preflight · AFH 11", title: "Night flight preparation and preflight",
       body: `<p><strong>Weather</strong>: watch the <strong>temperature/dew point spread</strong>. A small spread that is narrowing as the air cools after sunset means fog or low cloud may form. You can't see clouds well at night, and you can't feel the wind as easily as by day, so look hard at winds too. <span class="src">AFH 11 · PHAK 12</span></p>
@@ -145,6 +147,14 @@ export default {
 };
 
 export const reasoning = {
+  "apt": {
+    question: "Why key the runway lights before final when somebody else already turned them on?",
+    why: "You can see the intensity but you cannot see how much of the previous pilot’s 15-minute interval remains. A fresh activation on the standard system starts a new interval.",
+    change: "You keyed seven times on CTAF with no response. Why check the Chart Supplement first?",
+    answer: "The lighting frequency may differ from CTAF, and some airports use a different system. Verify the published procedure, check outages and preserve room to go around or divert if you cannot identify a safe landing surface.",
+    find: "PCL,runway lights timing out,clicks on CTAF,airport beacon,runway edge lights,RCLS,stop bar",
+    source: "AIM 2-1-8 to 2-1-10",
+  },
   "poslights": {
     question: "A green light appears left of a red one on traffic straight ahead. Why consider a head-on encounter?",
     why: "Each wing keeps its own color. Facing the other airplane puts its right wing on your left. If you are approaching head-on or nearly so, both pilots turn right. Check bearing and closure as you scan.",

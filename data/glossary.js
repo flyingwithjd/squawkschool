@@ -1,6 +1,10 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Airport beacon": { def: "A flashing light pattern that helps you locate an airport. Look for alternating white and green at a lighted civilian land airport. Confirm the airport and runway separately.", src: "AIM 2-1-9", page: "gl15/apt" },
+  "Runway edge lights": { def: "Lights along the runway sides. White changes to yellow on an instrument runway for its last 2,000 ft or half its length, whichever is shorter.", src: "AIM 2-1-4", page: "gl15/apt" },
+  "Runway centerline lights": { def: "On equipped runways, white centerline lights alternate with red beginning 3,000 ft from the far end. All are red in the last 1,000 ft.", src: "AIM 2-1-5", page: "gl15/apt" },
+  "Stop bar": { def: "A row of red lights across a taxiway at a runway holding position, with raised red lights on each side. Hold short of an illuminated stop bar even with a clearance and advise ATC.", src: "AIM 2-1-10", page: "gl15/apt" },
   "False horizon": { def: "A sloping cloud bank, shoreline or pattern of lights can look level. Rolling to match it can put you in a bank. Cross-check reliable attitude references.", src: "AIM 8-1-5 · PHAK 17", page: "gl15/illus" },
   "Black hole approach": { def: "An approach over dark water or other terrain with few surface lights. The missing height cues can make a normal path feel high and tempt you to descend too low.", src: "AIM 8-1-5 · AFH 11", page: "gl15/illus" },
   "Fovea": { def: "The small region for sharp central vision. Its center has cones but no rods. A light too faint for those cones can disappear when you look straight at it.", src: "AFH 11 · PHAK 17", page: "gl15/vision" },
@@ -279,7 +283,7 @@ export const GLOSSARY = {
   "VASI": { def: "Visual approach slope indicator. On a two-bar VASI you see the far bar red above the near white bar on path. Both red means low and both white means high.", src: "PHAK 14 · AIM 2-1-2" },
   "PAPI": { def: "Precision approach path indicator. A single row of four or two lights shows equal white and red on path. More red means low and more white means high. Line up visually with the runway.", src: "PHAK 14 · AIM 2-1-2" },
   "REIL": { def: "Runway end identifier lights. A synchronized pair of flashers, one on either side of the threshold, helps pilots identify the approach end of a runway.", src: "AIM 2-1-3" },
-  "Pilot-controlled lighting": { def: "Airport lights you turn on by keying the mic on a published frequency: 7 times within 5 seconds for the highest intensity available, 5 for medium or lower, 3 for the lowest. The AIM suggests always starting with 7.", src: "AIM 2-1-9 (TBL 2-1-8)" },
+  "Pilot-controlled lighting": { def: "On a standard FAA system, key the mic seven times in five seconds for maximum available lighting. Five gives medium or lower and three gives the lowest, where available. Check the published frequency and local instructions.", src: "AIM 2-1-8" },
   "CTAF": { def: "Common traffic advisory frequency. Pilots use it to share position and intentions at an airport without an operating tower. Keep scanning even if the frequency is quiet.", src: "AIM 4-1-9" },
   "UNICOM": { def: "A nongovernment radio station that may provide airport information on request. Its frequency may also be the published CTAF. A runway suggestion leaves the choice and traffic check with the pilot.", src: "AIM 4-1-9" },
   "Chart Supplement": { def: "FAA publication with airport details such as runway dimensions, lighting, frequencies and local remarks. New editions appear every 56 days. Check current NOTAMs for changes.", src: "PHAK Ch 14" },

@@ -1,6 +1,10 @@
 // Flat night diagrams. All dimensions below are CSS pixels, including labels.
-// No assets, canvas or render loop. The approach is compressed in depth and
+// The approach is compressed in depth and
 // the lamps are enlarged for identification, not for judging flight distance.
+import { beaconSite } from "./beacon-sites.js?v=c7741bf882";
+import { approachPaint, end as lengthFt } from "./approach-paint.js?v=c7741bf882";
+import { hangar, pine } from "./drafting.js?v=c7741bf882";
+import { poly } from "./plot.js?v=c7741bf882";
 import { s } from "../core/util.js?v=c7741bf882";
 import { T, L, R, C, P, INK, DIM, GRAY } from "./kit.js?v=c7741bf882";
 
@@ -33,11 +37,22 @@ function perspective(g,W,H,mode) {
   const cx = W*(approach ? .657 : .5);
   const horizon = Math.round(H*(approach ? .305 : .35));
   const end = H-19;
-  const W0 = W*.031, W1 = W*(approach ? .302 : .4);
-  const line = f => horizon + (end-horizon)*f;
-  const half = f => W0+(W1-W0)*f;
-  const side = (sign,f)=>cx+sign*half(f);
+  const W1=W*(approach ? .302 : .4), distance=900;
+  const W0=W1*distance/(distance+lengthFt);
+  const scale=z=>distance/(distance+z);
+  const depth=z=>(W1*scale(z)-W0)/(W1-W0);
+  const line=f=>horizon+(end-horizon)*f;
+  const half=f=>W0+(W1-W0)*f;
+  const side=(sign,f)=>cx+sign*half(f);
+  const project=(x,z)=>[side(x/50,depth(z)),line(depth(z))];
   night(g,W,horizon-7);
+  const distant=s("g",{opacity:.7},g);
+  distant.innerHTML=Array.from({length:29},(_,i)=>pine(W*i/28,horizon-6,.22+.46*Math.cos(i*2)**2)).join("")+
+    hangar(W*.05,horizon-4,.92)+hangar(W*.147,horizon-4,.72)+hangar(W*.86,horizon-4,.86);
+  for(let j=0;j<23;j++){
+    const x=W*j/22;
+    if(Math.abs(x-cx)>W0*1.8) C(g,x,horizon-6+Math.cos(j*3),.72,{fill:j%3?"#c3ab80":"#597797"});
+  }
   const field=s("g",{},g);
   g=field;
   // Keep lamps round and text upright as the runway foreshortens.
@@ -49,54 +64,69 @@ function perspective(g,W,H,mode) {
       unit.setAttribute("transform",`translate(0 ${y*(1-1/k)}) scale(1 ${1/k})`);
     }
   };
-  // Ground contour and converging markings.
-  for(const sign of [-1,1]) for(let n=1;n<5;n++)
-    L(g,cx+sign*W0*n*1.25,horizon,cx+sign*W1*n*1.4,end+24,{stroke:"#283a50",w:.7});
-  for(const f of [.08,.17,.32,.56,.95]) L(g,0,line(f),W,line(f),{stroke:"#25364a",w:.75});
-  const polygon=(l,r,start,stop,fill,stroke="none")=>{
-    P(g,`M${side(l,start)} ${line(start)} L${side(r,start)} ${line(start)} L${side(r,stop)} ${line(stop)} L${side(l,stop)} ${line(stop)}Z`,{fill,stroke,w:1});
-  };
-  P(g,`M${side(-1,0)} ${line(0)}H${side(1,0)}L${side(1,1)} ${line(1)}H${side(-1,1)}Z`,{fill:pavement,stroke:edge,w:1.25});
+  // Compress the approach in depth, keeping the painted dimensions and the
+  // rows of edge lamps tied to the same vanishing point as the pavement.
+  function strip(x1,x2,a,b,fill,stroke="none"){
+    return P(g,poly([project(x1,a),project(x2,a),project(x2,b),project(x1,b)])+"Z",{fill,stroke,w:.95});
+  }
   for(const sign of [-1,1]){
-    L(g,side(sign*.95,0),line(0),side(sign*.95,1),line(1),{stroke:stripe,w:1});
-    polygon(.44*sign,.63*sign,.48,.555,stripe);
-    for(let i=0;i<4;i++)polygon((.14+i*.188)*sign,(.238+i*.188)*sign,.825,.966,stripe);
+    for(let n=1;n<=4;n++) L(g,...project(sign*69*n,lengthFt),...project(sign*69*n,-225),{stroke:"#203248",w:.72});
+    strip(52*sign,56*sign,0,lengthFt,"#1b2d3c");
   }
-  for(const t of [.05,.113,.208,.341,.528,.77]) polygon(-.017,.017,t*.8,t,stripe);
+  for(let z=0;z<=lengthFt;z+=575)L(g,0,line(depth(z)),W,line(depth(z)),{stroke:"#1f3247",w:.78});
+  strip(90,114,0,lengthFt,"#132235",edge);
+  strip(48,110,540,574,"#132235");
+  strip(-50,50,0,lengthFt,pavement,edge);
+  // Taxiway lead-off centerline, then a curve onto the parallel.
+  const lead=[project(5,350),project(5,557),project(46,557),project(93,557),project(102,557),project(102,610)];
+  P(g,`M${lead[0]}Q${lead[1]} ${lead[2]}L${lead[3]}Q${lead[4]} ${lead[5]}L${project(102,lengthFt)}`,{stroke:"#927b46",w:.75});
+  const {marks,numbers}=approachPaint(100);
+  for(const [x,z,w,d] of marks){
+    const p=strip(x-w/2,x+w/2,z,z+d,stripe);
+    if(x===0)p.classList.add("lt-dash");
+  }
+  for(const glyph of numbers){
+    const d=glyph.map(pts=>poly(pts.map(([x,z])=>project(x,z)))+"Z").join("");
+    P(g,d,{stroke:"none",fill:"#9db2c7"}).setAttribute("fill-rule","evenodd");
+  }
   const group=s("g",{class:"lt-runway-lamps"},g);
-  for(const sign of [-1,1]) {
-    for(let n=0;n<13;n++){
-      const f = ((n+1)/13)**2.3;
-      lamp(group,side(sign*1.045,f),line(f),"white",(.85+f*1.7)*(approach ? .84 : 1.28));
-    }
+  for(let z=lengthFt-200;z>0;z-=200) for(const sign of [-1,1]){
+    const r=(.34+2.17*scale(z))*(approach?1:1.28);
+    lamp(group,...project(sign*53,z),z>=lengthFt-2000?"yellow":"white",r,"lt-edge");
   }
-  for(let n=0;n<10;n++) lamp(group,side(-.97+n*.216,1),line(1)+2,"green",approach?1.85:2.6);
-  return {line,side,aim,field};
+  for(let j=0;j<6;j++)lamp(group,...project(-43+j*17.2,lengthFt),"red",.94,"lt-end");
+  for(let j=0;j<10;j++)lamp(group,...project(-48+j*96/9,0),"green",approach?1.85:2.6,"lt-threshold");
+  for(let z=0;z<2400;z+=250)for(const x of [90,114]){
+    lamp(group,...project(x,z),"blue",.45+1.22*scale(z),"lt-taxi");
+  }
+  return {line,side,aim,field,depth};
 }
 
 export function approach(g,W,H,mode,angle,pattern) {
-  const {line,side,aim,field}=perspective(g,W,H,mode);
+  const {line,side,aim,field,depth}=perspective(g,W,H,mode);
   g=field;
   const papi=mode==="papi", size=Math.min(9,W*.021);
   function bar(at,caption,lamps){
-    const y=line(at), x=side(-1,at)-W*.059;
+    const y=line(at), x=side(-1,at)-W*.077;
     const step=Math.min(42,W*.084);
     const from=x-step*(lamps.length-1);
     L(g,from-9,y,x+9,y,{stroke:"#4c627a",w:1});
-    T(g,(from+x)/2,y-size-12,caption,{size:12,fill:INK,anchor:"middle",weight:550});
+    T(g,(from+x)/2,y-size-12,caption,{size:12,fill:INK,anchor:"middle",weight:550})
+      .setAttribute("style","paint-order:stroke;stroke:#0f1d30;stroke-width:3px");
     lamps.forEach((c,i)=>lamp(g,from+i*step,y,c,size,"lt-guide"));
   }
-  if(papi) bar(.445,"PAPI",pattern);
+  if(papi) bar(depth(950),"PAPI",pattern);
   else {
-    bar(.225,"Far bar",[pattern[0],pattern[0]]);
-    bar(.655,"Near bar",[pattern[1],pattern[1]]);
+    bar(depth(1450),"Far bar",[pattern[0],pattern[0]]);
+    bar(depth(420),"Near bar",[pattern[1],pattern[1]]);
   }
   aim(angle);
   return {aim,lamps:g.querySelectorAll(".lt-guide")};
 }
 
 export function pilotControlled(g,W,H) {
-  perspective(g,W,H,"pcl");
+  const {field}=perspective(g,W,H,"pcl");
+  field.classList.add("lt-pcl");
   return g.querySelector(".lt-runway-lamps");
 }
 
@@ -149,30 +179,54 @@ export function runwayLights(g,W,H,kind) {
   T(g,right+10,bottom+39,"Far end",{size:12,fill:colors.red,anchor:"end"});
 }
 
-export function taxiLights(g,W,H) {
-  const x=W*.5, rw=H*.165, top=H*.167, y=top+rw, half=Math.min(W*.134,69);
-  const stop = H*.505;
-  R(g,0,top,W,rw,{fill:pavement,stroke:edge});
-  L(g,0,top+rw*.5,W,top+rw*.5,{stroke:stripe,dash:"15 12",w:1.8});
-  R(g,x-half,y,2*half,H-y,{fill:pavement,stroke:edge});
+export function taxiLights(g,W,H,holding=true) {
+  const x=W*.5, rw=H*.151, top=Math.max(45,H*.167), y=top+rw, half=Math.min(W*.132,69);
+  const stop=H*.544,rwY=top+rw/2;
+  const left=x-half,right=x+half,r=half*.5;
+  // At a runway hold the solid pair faces the taxiing airplane.
+  const lane=(a,b)=>P(g,`M${a} ${y}Q${b} ${y} ${b} ${y+r}V${H}`,{stroke:edge,w:1});
+  R(g,0,top,W,rw,{fill:pavement});
+  L(g,0,top,W,top,{stroke:edge,w:1});
+  L(g,0,rwY,W,rwY,{stroke:stripe,dash:"15 12",w:1.8});
+  R(g,left,y,2*half,H-y,{fill:pavement});
+  for(const sign of [-1,1]){
+    const dx=x+sign*half,lip=dx+sign*r;
+    P(g,`M${lip} ${y}Q${dx} ${y} ${dx} ${y+r}V${y}Z`,{stroke:"none",fill:pavement});
+    L(g,sign<0?0:W,y,lip,y,{stroke:edge,w:1});lane(lip,dx);
+    L(g,sign<0?0:W,y-4,lip,y-4,{stroke:stripe,w:1});
+    L(g,dx-4*sign,stop+14,dx-4*sign,H,{stroke:"#89754d",w:1.3});
+  }
+  const paint="#b69855";
+  const turn=rwY+3;
+  P(g,`M${x} ${H}V${y} Q${x} ${turn} ${right} ${turn}H${right+14}`,{stroke:paint,w:1.3});
+  R(g,left,stop-6,2*half,16,{fill:"#101621"});
+  for(let j=0;j<4;j++){
+    const v=stop-5+j*3.6;
+    L(g,left,v,right,v,{stroke:paint,w:1.95,dash:j<2?"6 5":""});
+  }
   for(const sign of [-1,1]){
     const dx=x+sign*half;
-    P(g,`M${dx} ${y+14} Q${dx} ${y} ${dx+sign*14} ${y} L${dx} ${y} Z`,{fill:pavement,stroke:"none"});
-    for(let i=0;i<5;i++)lamp(g,dx+sign*3,stop+22+(H-stop-38)*i/4,"blue",3.2);
-    for(let i=-1;i<=1;i+=2)lamp(g,dx+sign*15+i*5.5,stop-12,"yellow",3.75,i<0?"lt-guard":"lt-guard lt-alt");
+    for(let i=0;i<5;i++)lamp(g,dx+sign*2,stop+22+(H-stop-38)*i/4,"blue",3.2);
+    R(g,dx+sign*15-11,stop-24,22,10,{fill:"#090e16",stroke:"#795e37",sw:1,rx:3});
+    for(let i=-1;i<=1;i+=2)lamp(g,dx+sign*15+i*5.5,stop-19,"yellow",3.25,i<0?"lt-guard":"lt-guard lt-alt");
+    if(holding)lamp(g,dx+sign*7,stop,"red",3.6,"lt-stop");
   }
-  for(let i=0;i<7;i++)lamp(g,x+half*(i-3)*.29,stop,"red",3.35);
-  L(g,x,stop+9,x,H,{stroke:"#a37f35",w:1.1});
-  for(let i=0;i<5;i++)lamp(g,x,stop+19+(H-stop-40)*i/4,"green",3.2);
+  if(holding){
+    for(let i=0;i<7;i++)lamp(g,x+half*(i-3)*.29,stop,"red",3.45,"lt-stop");
+  }else{
+    for(const v of [stop-12,(stop-12+y)/2,y])lamp(g,x,v,"green",3,"lt-lead");
+    for(const f of [.43,.8,1])lamp(g,x+half*f*f,turn+(y-turn)*(1-f)**2,"green",3,"lt-lead");
+  }
+  for(let i=0;i<5;i++)lamp(g,x,stop+22+(H-stop-38)*i/4,"green",3.2);
   const tag=(name,xx,yy,x2,y2,color,align="start")=>{
     T(g,xx,yy,name,{size:11.5,fill:colors[color],anchor:align,ls:.18});
     P(g,`M${xx+(align==="end"?-9:9)} ${yy-8}V${y2} H${x2}`,{stroke:DIM,w:.9});
   };
-  T(g,x,top+rw*.5+5,"RUNWAY",{size:11,anchor:"middle",fill:INK}).setAttribute("style","paint-order:stroke;stroke:#192939;stroke-width:6px");
-  T(g,x-half-11,stop-27,"Guard lights",{size:11,anchor:"end",fill:colors.yellow,ls:0});
-  tag("Stop bar",W-11,stop+31,x+half-1,stop, "red","end");
-  tag("Blue edge",10,H*.72,x-half-12,H*.72-19,"blue");
-  tag("Centerline",W-10,H*.865,x+10,H*.865-18,"green","end");
+  T(g,x*.41,rwY+4,"RUNWAY",{size:11,anchor:"middle",fill:INK}).setAttribute("style","paint-order:stroke;stroke:#192939;stroke-width:6px");
+  T(g,left-7,stop-32,"Guard lights",{size:11,anchor:"end",fill:colors.yellow,ls:0});
+  tag(holding?"Stop bar":"Lead-on",W-11,stop+30,holding?right+14:x+10,holding?stop:stop-11,holding?"red":"green","end");
+  tag("Blue edge",10,H*.76,left-12,H*.76-19,"blue");
+  tag("Centerline",W-10,H*.88,x+10,H*.88-18,"green","end");
 }
 
 export const beacons={
@@ -183,18 +237,17 @@ export const beacons={
 };
 
 export function beacon(g,W,H,type) {
-  const x=W*.35, y=H*.355, bottom=H*.84;
-  night(g,W,bottom);
-  const scale=Math.min(1.16,(bottom-y)/120);
-  const tower=s("g",{transform:`translate(${x} ${y}) scale(${scale})`,fill:"none",stroke:"#93b1cc","stroke-width":"1.35","stroke-linejoin":"round"},g);
-  s("path",{d:"M-24 120 L-9 14 H9 L24 120 M-14 50 H14 M-19 85 H19 M-9 14 L14 50 L-19 85 L24 120 M9 14 L-14 50 L19 85 L-24 120 M-23 14 H23 V2 M-23 2 V14 M-23 9 H23 M-13 8 V-9 L0 -17 L13 -9 V8 M-28 120 H28"},tower);
-  const seq=beacons[type][2], step=Math.min(36,W*.096), mid=W*.73;
-  T(g,mid,y-20,"FLASHES",{anchor:"middle",size:11,fill:GRAY});
+  const {x,y,art}=beaconSite(W,H,type);
+  s("g",{class:"lt-site"},g).innerHTML=art;
+  const seq=beacons[type][2],step=Math.min(46,W*.122),mid=W*.695;
+  T(g,mid,y-19,"FLASH ORDER",{anchor:"middle",size:11,fill:GRAY});
+  L(g,mid-step*1.49,y+6,mid+step*1.47,y+6,{stroke:edge,w:1});
+  P(g,`M${mid+step*1.47-4} ${y+2}l4 4 -4 4`,{stroke:GRAY,w:1.25});
   seq.forEach((c,i)=>{
-    lamp(g,mid+(i-(seq.length-1)/2)*step,y+6,c,6,"lt-pattern");
+    const offset=type==="mil"?[-.98,-.42,.85][i]:i-(seq.length-1)/2;
+    lamp(g,mid+offset*step,y+6,c,6,"lt-pattern");
     const bullet=lamp(g,x,y,c,8,i===0?"lt-bulb first":"lt-bulb");
     bullet.style.setProperty("--flash",i);
   });
   g.setAttribute("class","lt-beacon-"+type);
-  L(g,0,bottom+14,W,bottom+14,{stroke:DIM,w:.75,op:.5});
 }

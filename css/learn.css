@@ -2518,6 +2518,7 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   .viz.airport-lighting .ctrl .lt-ctrl .chips .chip {font-size:12px}
   .viz.airport-lighting .ctrl {padding-inline:9px}
 }
+.lt-pcl:has(.lt-runway-lamps[opacity="0.03"]) { opacity:.18 }
 .lt-bulb:not(.first) {opacity:0}
 @media(prefers-reduced-motion:no-preference) {
   .lt-guard { animation:guard-pulse 1s steps(1,end) infinite }

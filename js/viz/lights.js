@@ -19,7 +19,7 @@ const levels = { 7:[1,"High"], 5:[.58,"Medium"], 3:[.27,"Low"] };
 
 export const mount = responsive(build);
 function build(host, opts, _phone, saved) {
-  const values = {papi:3,units:"4",vasi:"on",runway:"1",beacon:"land",...saved.values};
+  const values = {papi:3,units:"4",vasi:"on",runway:"1",taxi:"stop",beacon:"land",...saved.values};
   const pcl = saved.pcl ?? { start:0, count:0, level:0, until:0 };
   let mode = saved.mode ?? opts.mode ?? "papi";
   let lights, timer, count, white, guide;
@@ -49,7 +49,7 @@ function build(host, opts, _phone, saved) {
       case "runway":
         runwayLights(g,W,H,values.runway); break;
       case "taxi":
-        taxiLights(g,W,H); break;
+        taxiLights(g,W,H,values.taxi==="stop"); break;
       case "beacon":
         beacon(g,W,H,values.beacon); break;
       case "pcl":
@@ -121,9 +121,15 @@ function build(host, opts, _phone, saved) {
           ' Green faces arrivals. Red marks the far end. The white REIL pair flashes together. Spacing simplified. <span class="src">AIM 2-1-3 to 2-1-5</span>');
       });
     }else if(mode==="taxi"){
-      status("Plan view","Taxi direction ↑");
-      F.caption("Taxiway lights","Blue edges, green center");
-      F.explain('Yellow guard lights flash at the holding position. <b>Never cross a lit red stop bar</b>, even with a clearance. <span class="src">AIM 2-1-10</span>');
+      picks([["stop","Stop bar on"],["lead","Stop bar off"]],"Controlled stop bar",id=>{
+        const hold=id==="stop";
+        status("Taxi direction ↑",hold?"Hold short":"Check clearance");
+        F.caption("Taxiway lights",hold?"Red stop bar":"Green lead-on lights");
+        F.explain((hold?
+          'Flashing yellow guard lights draw attention to the hold line. <b>Never cross a lit red stop bar</b>, even with a clearance. Stop and tell ATC about the conflict.':
+          'The controller can turn off the red stop bar and turn on the green lead-on lights. You still need an explicit ATC clearance to enter or cross this runway. Check for traffic and confirm the runway first.')+
+          ' <span class="src">AIM 2-1-10</span>');
+      });
     }else if(mode==="beacon"){
       picks([["land","Land"],["water","Water"],["heli","Heliport"],["mil","Military"]],"Beacon type",id=>{
         status("Flashes per minute",id==="heli"?"30–45":"24–30");
