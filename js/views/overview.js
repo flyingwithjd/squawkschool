@@ -92,8 +92,8 @@ export function home(host) {
     const status = h("div", { class: "review-status" });
     if (due.length) {
       status.append(h("span", {}, `${due.length} question${due.length === 1 ? "" : "s"} due for review`),
-        h("a", { class: "btn arrow", href: "#/review" }, due.length > REVIEW_SIZE ? `Review ${REVIEW_SIZE} now` : "Start review"));
-    } else status.append(h("span", {}, `Next review ${reviewTime(next)}`));
+        h("a", { class: "btn arrow", href: "#/review/questions" }, due.length > REVIEW_SIZE ? `Review ${REVIEW_SIZE} now` : "Start review"));
+    } else status.append(h("span", {}, `Next lesson review ${reviewTime(next)}`));
     p.append(status);
   }
   // 2. Readiness (the current stage) and 3. blind spots: the questions you missed, nothing about what you have not studied yet.
@@ -105,7 +105,7 @@ export function home(host) {
     <p>${sp.answered ? `From ${sp.answered} question${sp.answered === 1 ? "" : "s"} you’ve tried ${recap ? "across the course" : "in this stage"}.` : "Your first practice answer here starts this count."}${last ? ` Last practice test · ${Math.round(last.score * 100)}% on ${ktDay(last.t)}.` : ""}</p>
     <div class="stage-prog"><span class="label">Lessons</span><p><b>${sp.lessonsDone} / ${sp.lessonsTotal}</b> read</p><details class="stage-bank"><summary>Full practice bank · readiness</summary><p><b>${pct(sp.readiness)}</b> · ${sp.mastered} of ${sp.total} known for sure. ${sp.answered} tried. You can continue at any time.</p>${meter(sp.readiness)}<a class="btn ghost arrow" href="#/map" style="padding:0">Readiness by topic</a></details></div></div>`
     + (open.length ? `<div class="cell" id="blind-card">${blindLabel}<div class="num">${open.length}<small>${open.length === 1 ? "question" : "questions"}</small></div><p>${blindList({ready: true}).length ? "Reread the pages and practice the questions that are due." : `Reread the pages now. Your next retry is ${reviewTime(nextReviewAt(open))}.`}</p><a class="go btn arrow" href="#/blindspots">Review blind spots</a><a class="btn ghost arrow go-sg" href="#/guide" style="padding:0">Study guide</a></div>`
-      : `<div class="cell" id="blind-none">${blindLabel}<div class="num">0</div><p>Nothing to revisit. A question you miss will show up here.</p></div>`);
+      : `<div class="cell" id="blind-none">${blindLabel}<div class="num">0</div><p>Missed lesson questions will show up here.</p></div>`);
   p.append(g);
   nx.classList.add("home-flight","return-flight");
   const brief = h("div",{class:"home-next"});

@@ -11,7 +11,7 @@ document.addEventListener("contextmenu", blockVizSelect);
 // Resolve only the requested view. Keep the current page mounted until
 // the next one is ready, including its text on direct lesson links.
 const routes = [
-  [/^#\/flight\/trips(?:\/([\w-]+))?$/, "lab-trips", "prepareTrips", "flight"],
+  [/^#\/flight\/trips(?:\/([\w-]+)(?:\/(review))?)?$/, "lab-trips", "prepareTrips", "flight"],
   [/^#\/flight\/checks(?:\/([\w-]+))?$/, "lab-checks", "checks", "flight"],
   [/^#\/flight\/cockpit(?:\/(setup|mags))?$/, "cockpit", "mountCockpit", "flight"],
   [/^#\/flight(?:\/([0-5]))?$/, "flight", "flightLab", "flight"],
@@ -23,7 +23,8 @@ const routes = [
   [/^#\/coverage$/, "checks", "prepareCoverage", "course"],
   [/^#\/presolo$/, "checks", "presolo", "tools"],
   [/^#\/check\/(s[1-4])(?:\/(written))?$/, "checks", "check", "tools"],
-  [/^#\/review$/, "pages", "review", "review"],
+  [/^#\/review$/, "recall", "prepareReview", "review"],
+  [/^#\/review\/questions$/, "pages", "review", "review"],
   [/^#\/today$/, "pages", "today", "home"],
   [/^#\/scenario$/, "scenario", "scenario", "home"],
   [/^#\/blindspots(?:\/(\d+|quiz|[\w-]+\/[\w-]+))?$/, "pages", "blindspots", "map"],
@@ -76,7 +77,7 @@ async function resolvePage(hash) {
       import(`./views/${file}.js?v=c7741bf882`),
       nav === "flight" || file === "procedures" ? null : studyControls()
     ]);
-    const mount = name === "prepareLesson" || name === "prepareTrips" || name === "prepareCoverage" || name === "prepareGlossary"
+    const mount = name === "prepareLesson" || name === "prepareReview" || name === "prepareTrips" || name === "prepareCoverage" || name === "prepareGlossary"
       ? await view[name](...args) : host => view[name](host, ...args);
     return {nav, mount};
   }

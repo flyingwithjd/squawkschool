@@ -31,24 +31,30 @@ export function finishHome(p) {
     .catch(() => { if (slot.isConnected) slot.style.background = 'url("assets/skyhawk-home.webp") center / contain no-repeat'; });
   // A Flight Lab visit can precede the student's first textbook page.
   // Keep the first-visit path free of study data.
-  if (S().skillChecks) import("../core/transfer.js?v=c7741bf882").then(({ready})=>{
-    const n = ready().length;
-    if (!n || !display.isConnected) return;
-    const target = p.querySelector(".last-opened") || display;
-    target.insertAdjacentHTML("afterend",`<section class="home-plan home-checks">
-      <div><span class="label">Flight Lab · Due now</span>
-      <a href="#/flight/checks">Try ${n===1?"one new case":n+" new cases"} from earlier practice →</a></div>
-      <a class="btn" href="#/flight/checks/${ready()[0]}">Start review</a></section>`);
-  }).catch(()=>{}); // A failed extra reminder should never prevent navigation.
-  if (S().fieldTrips) import("../core/trips/progress.js?v=c7741bf882").then(({tripQueue})=>{
-    const {due}=tripQueue();
-    if (!due.length || !display.isConnected) return;
+  if (S().skillChecks || S().fieldTrips) import("../core/lab-reviews.js?v=c7741bf882").then(({labReviews})=>{
+    if (!display.isConnected) return;
+    const {checks,trips,active,gaps}=labReviews();
+    const n=checks.length, m=trips.length;
+    const first=trips[0]?.review ? trips[0] : checks[0] || trips[0] || active[0];
+    const empty=p.querySelector("#blind-none");
+    if (gaps.length){
+      if(empty){
+        empty.querySelector(".num").innerHTML=`${gaps.length}<small>Flight Lab ${gaps.length===1?"skill":"skills"}</small>`;
+        empty.querySelector("p").textContent="Review the related lessons before your next skill check.";
+      }
+      (empty||p.querySelector("#blind-card"))?.insertAdjacentHTML("beforeend",
+        `<a class="go btn arrow" href="#/map">${empty?"Review skills":"Flight Lab skills · "+gaps.length}</a>`);
+    }
+    if (!first) return;
+    const count=[n===1?"1 new case":n?n+" new cases":"",m===1?"1 trip":m?m+" trips":""].filter(Boolean).join(" · ");
+    const label=n||m?"Due now":"Resume your trip";
+    const action=first.kind==="skill"?"Start review":first.done?"Fly new chart":"Resume trip";
     const target=p.querySelector(".last-opened")||display;
-    target.insertAdjacentHTML("afterend",`<section class="home-plan home-trips">
-      <div><span class="label">Flight Lab · Follow-up</span>
-      <a href="#/flight/trips">Try a familiar trip with a new chart →</a></div>
-      <a class="btn" href="#/flight/trips/${due[0].id}">Review trip</a></section>`);
-  }).catch(()=>{});
+    target.insertAdjacentHTML("afterend",`<section class="home-plan ${n?"home-checks":""} ${m||!n?"home-trips":""}">
+      <div><span class="label">Flight Lab · ${label}</span>
+      <a href="${n+m>1?"#/review":first.href}">${n+m>1?count:esc(first.name)}${n+m>1?" · See all":""} →</a></div>
+      <a class="btn" href="${first.href}">${action}</a></section>`);
+  }).catch(()=>{}); // A failed reminder must never prevent navigation.
   const lab=S().lab;
   const count=validCircuit(lab) ? lab.answers.filter(Number.isInteger).length : 0;
   const card=(href,key,title,copy)=>`<a href="${href}" class="home-card">${drawing(key)}<div><h3>${title}</h3><p>${copy}</p></div><span aria-hidden="true">↗</span></a>`;

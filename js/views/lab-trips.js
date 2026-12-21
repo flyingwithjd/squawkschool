@@ -1,3 +1,4 @@
+import { tripLink } from "../core/lab-reviews.js?v=c7741bf882";
 import { retryHint } from "../core/trips/coaching.js?v=c7741bf882";
 import { labNav } from "./lab-nav.js?v=c7741bf882";
 import { esc, fmtDue, reviewTime, shuffle } from "../core/util.js?v=c7741bf882";
@@ -21,7 +22,7 @@ function shelf(root) {
   root.innerHTML=labNav("trips")+`<div class="trips-intro">
       <div><h2>Cross-country trips</h2>
       <p>Use the chart and flight records to make each decision. A change in load, route or timing can change what happens next.</p></div>
-      ${first?`<a class="btn pri arrow" href="${url}/${first.id}">${rec.ready?"Review":"Resume"} · ${first.title}</a>`:""}
+      ${first?`<a class="btn pri arrow" href="${tripLink(rec)}">${rec.ready?"Review":"Resume"} · ${first.title}</a>`:""}
     </div>
     <div class="trip-cards">${trips.map(t=>{
       const state=tripStatus(t.id);
@@ -125,7 +126,7 @@ function review(s,plan) {
     }).join("")}</div>`;
 }
 
-export async function prepareTrips(id) {
+export async function prepareTrips(id,action) {
   const make=await loadTrip(id);
   return main=>{
     const root=document.createElement("div");
@@ -134,6 +135,7 @@ export async function prepareTrips(id) {
     if(!make)return shelf(root);
     const meta=tripInfo(id);
     let s=resumeTrip(id,make);
+    if(action==="review" && s.finished && s.due<=Date.now()) s=newTrip(s);
     const keep=()=>writeTrip(id,s);
     const find=sel=>root.querySelector(sel);
     keep();

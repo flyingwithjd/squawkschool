@@ -2493,3 +2493,45 @@ a.tool-row > span:first-child { min-width: 0; }
   .ft-options .chips { gap:5px; }
   .ft-options:nth-child(2) .chip:first-child { flex:1.24; }
 }
+
+/* A review can start with a lesson, a single skill or a changing chart. */
+.recall-lead.review-new {display:flex;align-items:center;min-height:272px;margin-bottom:1.5rem;padding:clamp(22px,3.2vw,40px);background:linear-gradient(110deg,#101a27,#122239 105%)}
+.recall-lead>div {position:relative;width:60%}
+.recall-lead h1 {font-size:clamp(32px,4.4vw,51px);line-height:1.07;text-wrap:balance}
+.recall-lead .label {color:var(--gold)}
+.recall-lead p {text-wrap:pretty}
+.recall-lead .btns {gap:10px}
+.recall-chart {position:absolute;right:-1%;top:0;height:100%;width:46%;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 26%)}
+.recall-row {margin:1.6rem 0}
+.recall-row h2 {font-size:22px;margin-bottom:.38rem}
+.recall-row>div,.recall-foot {display:flex;justify-content:space-between;align-items:center;gap:10px 20px;flex-wrap:wrap;padding:1rem 0;border-bottom:1px solid var(--line)}
+.recall-row .label {font-size:12px;color:var(--gold)}
+.recall-row h3 {margin-top:4px;font-size:20px}
+.recall-row b {font-weight:600}
+.recall-later>div,.recall-foot {font-size:16px;padding:.85rem 0;line-height:1.45}
+.recall-later span,.recall-foot span {color:var(--ink2)}
+.recall-foot {padding-top:0;border:0}
+.recall-foot a {color:var(--gold);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.recall-foot a:hover {text-decoration:underline}
+@media(max-width:750px){
+  .recall-lead.review-new {min-height:0;padding:20px}
+  .recall-chart {width:38%;height:auto;max-height:132px;right:-2%;top:1%}
+  .recall-lead>div {width:100%}
+  .recall-lead h1,.recall-lead .label {max-width:70%}
+  .recall-lead .label {line-height:1.5}
+  .recall-lead p {font-size:16px;clear:both}
+  .recall-row>div {padding:.85rem 0}
+  .recall-row .btn {min-height:44px}
+  .recall-later>div,.recall-foot {font-size:15px;gap:3px 14px}
+  .recall-lead .btns .btn {flex:1 1 auto;justify-content:center}
+}
+
+
+.practical-gaps {font-size:16px}
+.practical-gaps .list-head {margin:0;padding:0;border:0}
+.practical-gaps .list-head h2 {margin:0}
+.practical-gaps a:not(.btn) {display:inline-flex;align-items:center;min-height:44px;color:var(--gold);text-decoration:none}
+.practical-gaps a:hover:not(.btn) {text-decoration:underline}
+.practical-gaps .recall-row {margin:0}
+.practical-gaps details {margin-top:12px}
+.practical-gaps summary {padding-block:9px;cursor:pointer}

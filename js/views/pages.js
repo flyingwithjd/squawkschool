@@ -1,3 +1,4 @@
+import { labReviews } from "../core/lab-reviews.js?v=c7741bf882";
 import { goBack } from "../core/navigation.js?v=c7741bf882";
 import { SKILLS, APPLICATIONS } from "../../data/skills.js?v=c7741bf882";
 import { studyInfo } from "./studyhelp.js?v=c7741bf882";
@@ -55,7 +56,30 @@ export function drill(host, tid) { const t = TOPICS[tid]; const ids = onlyReache
     onExit: () => (location.hash = "#/map") }); }
 // Blind spots (#/map): only what you have studied. Topics you haven't started are never listed (a long list of "never seen"
 // is stressful, not useful); instead one gentle "Up next" pointer. Topics that need another look come first, the rest is folded.
+// Practical checks have their own evidence and clock. Keep them visible
+// alongside weak lesson topics without adding them to the exam score.
+function practicalReview(gaps){
+  if(!gaps.length)return "";
+  const row=r=>{
+    const ready=r.due<=Date.now();
+    const why=r.reason==="help"?"Used help":r.reason==="miss"?"Missed check":"Try again";
+    return `<div>
+      <div><span class="label">${why}</span><h3>${esc(r.name)}</h3>
+      <a href="#/lesson/${r.page}">Review the lesson →</a></div>
+      ${ready?`<a class="btn arrow" href="${r.href}">New example</a>`:
+        `<span class="dim">Next check ${esc(reviewTime(r.due))}</span>`}
+    </div>`;
+  };
+  return `<section class="recall-row practical-gaps">
+    <div class="list-head"><h2>Flight Lab skills</h2><a href="#/flight/checks">All checks →</a></div>
+    <p class="dim">Try these again on your own when they’re due. Your lesson scores stay separate.</p>
+    ${gaps.slice(0,3).map(row).join("")}
+    ${gaps.length>3?`<details><summary>${gaps.length-3} more</summary>
+      <div class="recall-row">${gaps.slice(3).map(row).join("")}</div></details>`:""}
+  </section>`;
+}
 export function map(host) {
+  const {gaps}=labReviews();
   const p = page(host); const tl = topicList().filter((t) => LESSONS[t.lesson]); const rows = tl.map((t) => { const st = stats(t.ids); return { t, st, c: classify(t, st) }; }).filter((r) => r.st.seen);
   const by = (...cs) => rows.filter((r) => cs.includes(r.c));
   const tag = { over: "sure, but wrong", weak: "needs a look", fading: "refresh", strong: "strong", building: "building" };
@@ -107,9 +131,10 @@ export function map(host) {
   const need = by("over", "weak", "fading").sort((a, b) => ["over", "weak", "fading"].indexOf(a.c) - ["over", "weak", "fading"].indexOf(b.c)), good = by("building", "strong");
   const open = blindList(); const ns = nextStep(); const NL = ns.lid && LESSONS[ns.lid];
   const up = NL ? `<section class="card up-next" id="up-next"><span class="label">Up next</span><h3>${esc(NL.code)} · ${esc(NL.title)}</h3><div class="btns mt"><a class="btn ${rows.length ? "" : "pri "}arrow" href="${ns.href}">${ns.nRead ? "Continue" : "Begin"}</a></div></section>` : "";
-  p.innerHTML = `<section class="hero review-new">${drawing("radar")}<span class="label">Blind spots${studyInfo("blind")}</span><h1>${need.length || open.length ? "A few things to revisit" : "How it's going"}</h1><p>${rows.length ? "This page shows the topics you've studied. Anything you missed shows up here, so you can go back to it before it fades." : "As you answer questions, this page shows what's solid and what's worth another look."}</p></section>
+  p.innerHTML = `<section class="hero review-new">${drawing("radar")}<span class="label">Blind spots${studyInfo("blind")}</span><h1>${need.length || open.length || gaps.length ? "A few things to revisit" : "How it's going"}</h1><p>${rows.length ? "This page shows the topics you've studied. Anything you missed shows up here, so you can go back to it before it fades." : gaps.length ? "Review the ideas behind these Flight Lab decisions before your next check." : "As you answer questions, this page shows what’s solid and what’s worth another look."}</p></section>
   ${open.length ? `<div class="card" id="blind-open"><div class="list-head" style="margin:0"><span class="label">Missed questions</span><span class="pct">${open.length}</span></div><p class="dim mt" style="font-size:16px">Reread the page anytime. The first retry opens 12 hours after a miss.</p><div class="btns mt"><a class="btn pri arrow" href="#/blindspots">Review blind spots</a><a class="btn ghost arrow" id="bs-guide" href="#/guide">Study guide</a></div></div>` : ""}
-  ${need.length ? `<section class="section-gap"><div class="list-head"><span class="label">Worth another look</span><span class="pct">${need.length}</span></div><div class="heat mt">${need.slice(0, 6).map(tile).join("")}</div>${need.length > 6 ? `<details class="more mt"><summary>${need.length - 6} more</summary><div class="heat mt">${need.slice(6).map(tile).join("")}</div></details>` : ""}</section>` : (rows.length ? `<div class="card"><h3>Nothing needs a second look.</h3><p class="dim mt">Everything you've studied is holding up. Keep going.</p></div>` : "")}
+  ${practicalReview(gaps)}
+  ${need.length ? `<section class="section-gap"><div class="list-head"><span class="label">Worth another look</span><span class="pct">${need.length}</span></div><div class="heat mt">${need.slice(0, 6).map(tile).join("")}</div>${need.length > 6 ? `<details class="more mt"><summary>${need.length - 6} more</summary><div class="heat mt">${need.slice(6).map(tile).join("")}</div></details>` : ""}</section>` : (rows.length && !gaps.length && !open.length ? `<div class="card"><h3>Nothing needs a second look.</h3><p class="dim mt">Everything you've studied is holding up. Keep going.</p></div>` : "")}
   ${good.length ? `<section class="section-gap"><details class="more"><summary>Going well · ${good.length} topic${good.length === 1 ? "" : "s"}</summary><div class="heat mt">${good.map(tile).join("")}</div></details></section>` : ""}
   ${up}${foot()}`;
 }

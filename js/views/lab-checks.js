@@ -72,8 +72,8 @@ function hub(root) {
       <p>${due.length?"Use what you remember before you explore the diagram.":!next?"Your next check is due "+fmtDue(history(first).due)+". You can still practice early.":"Make a call from the picture. If you miss one, try a different example tomorrow. Get it right and come back in a week."}</p></div>
       <a class="btn pri arrow" href="${url}/${first}">${!next?"Practice early":lookup(first).name}</a>
     </section>
-    ${started?`<section class="skills-week"><h3>Remembered after a week</h3>
-      <p>Each skill counts once you solve a new case on your own after the wait. Early practice won’t move the date back.</p>
+    ${started?`<section class="skills-week"><h3>Solved again on schedule</h3>
+      <p>Solve a case on your own, then solve another when it comes back a week later. Using help or missing a check schedules a shorter retry.</p>
       <dl>${progress()}</dl></section>`:""}
     <div class="skills-head"><h2>All checks</h2>
       <select aria-label="Filter by subject"><option value="">All subjects</option>${Object.entries(subjects).map(([k,name])=>
@@ -110,7 +110,7 @@ export function checks(main,id) {
     onAnswer(result) {
       root.querySelector(".lab-due:not(.lab-trips-due)").outerHTML=countBadge();
       root.querySelector(".skills-links span").textContent=
-        result.delayed>(previousDelayed||0)?"Remembered after a week":
+        result.delayed>(previousDelayed||0)?"Solved again on schedule":
         result.stage===0?"More practice scheduled":!due&&prev?"Early practice saved":"Check saved on this device";
       previousDelayed=result.delayed;
     },

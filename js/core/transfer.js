@@ -13,11 +13,15 @@ export function history(id, state=S()) {
   if (!map(v) || !Number.isSafeInteger(v.due) || v.due <= 0 || v.due > 8640000000000000 ||
       !count(v.attempts) || !Number.isSafeInteger(v.variant) || v.variant < 0 || v.variant >= 1e7) return null;
   return {due:v.due, variant:v.variant, attempts:v.attempts, correct:v.correct === true,
-    stage:Math.min(3,count(v.stage)), delayed:count(v.delayed), misses:count(v.misses)};
+    stage:Math.min(3,count(v.stage)), delayed:count(v.delayed), misses:count(v.misses),
+    reason:["help","miss"].includes(v.reason)?v.reason:(!v.correct?"miss":"")};
 }
-export function ready(now=Date.now()) {
-  return Object.keys(investigations).filter(id=>history(id)?.due <= now)
-    .sort((a,b)=>history(a).due-history(b).due);
+export function ready(now=Date.now(), state=S()) {
+  const entries=Object.keys(investigations).map(id=>({id,h:history(id,state)}));
+  // Revisit the skills that still need an independent answer first.
+  return entries.filter(row=>row.h?.due<=now)
+    .sort((a,b)=>Number(!b.h.stage)-Number(!a.h.stage)||a.h.due-b.h.due)
+    .map(row=>row.id);
 }
 export function nextCase(id) {
   const prior = history(id);
@@ -29,9 +33,14 @@ export function assess(prior, variant, correct, now, guided=false) {
   // A same-day correction does not erase a miss. Nor does an optional
   // early practice postpone a previously scheduled check on success.
   const stage = !correct || guided ? 0 : !prior ? 1 : repeated ? prior.stage : Math.min(3,prior.stage+1);
-  const due = correct && repeated && !guided ? prior.due : now + [1,7,21,60][stage]*day;
+  // Missing an early practice might bring the next check closer. Leave a
+  // shorter remaining wait alone. Replaying the same example gives no credit.
+  const interval = now + [1,7,21,60][stage]*day;
+  const due = repeated && correct && !guided ? prior.due :
+    prior?.due > now ? Math.min(prior.due, interval) : interval;
   const confirmed = !!(correct && onTime && prior.stage >= 1);
-  return {variant, correct, stage, due, attempts:count(prior?.attempts)+1,
+  const reason=stage?"":!correct?"miss":guided?"help":(prior?.reason||"");
+  return {variant, correct, stage, due, reason, attempts:count(prior?.attempts)+1,
     misses:count(prior?.misses)+Number(!correct), delayed:count(prior?.delayed)+Number(confirmed)};
 }
 export function recordCheck(id, variant, correct, now=Date.now(), guided=false) {

@@ -1,5 +1,5 @@
 import { visitState } from "../core/navigation.js?v=c7741bf882";
-import { readinessRule, blindRule } from "./studyhelp.js?v=c7741bf882";
+import { readinessRule, blindRule, labRule } from "./studyhelp.js?v=c7741bf882";
 import { drawing } from "./illustrations.js?v=c7741bf882";
 import { h, esc, toast, download } from "../core/util.js?v=c7741bf882";
 import { S, save, exportJSON, importJSON, reset, saveFailed } from "../core/store.js?v=c7741bf882";
@@ -13,7 +13,7 @@ export function tools(host) {
   const lastSim = sims.length ? ` Last score ${Math.round(sims[sims.length - 1].score * 100)}%.` : "";
   const row = (href, title, sub) => `<a class="tool-row" href="${href}"><span><div class="t">${title}</div><div class="s">${sub}</div></span><span class="chev" aria-hidden="true">→</span></a>`;
   p.innerHTML = `<section class="hero tools-hero"><div><span class="label">Tools</span><h1>Practice &amp; reference</h1></div><a class="tools-set" href="#/settings">Settings</a></section>
-  <a class="tool-feat lab-feature" href="#/flight">${drawing("route")}<span class="label">Flight Lab</span><h3>Fly a practice circuit</h3><p>Choose a situation or shuffle weather, traffic and equipment problems into 12 decisions from briefing to shutdown.</p><span class="go btn arrow">Open Flight Lab</span></a>
+  <a class="tool-feat lab-feature" href="#/flight">${drawing("route")}<span class="label">Flight Lab</span><h3>Make the calls from briefing to shutdown</h3><p>Fly a local circuit, plan a cross-country trip or work through an illustrated skill check. Come back later to try new conditions.</p><span class="go btn arrow">Open Flight Lab</span></a>
   <div class="tools-group" id="tools-practice">
     <span class="label tools-head">Optional practice</span>
     <a class="tool-feat" id="ktest-tile" href="#/ktest">${drawing("test")}<span class="label">FAA-style knowledge test</span><h3>60 questions, 2 hours</h3><p>${lastKt}</p><span class="go btn pri arrow">Start</span></a>
@@ -85,7 +85,7 @@ export function settings(host) { const p = page(host); const st = S();
   c3.append(h("div", { class: "btns mt" }, ex, im, rs, file));
   p.append(c2, c3); p.insertAdjacentHTML("beforeend", `<div class="card"><span class="label">How reviews work</span><div class="prose mt" style="font-size:16px"><p>${readinessRule}</p>
     <p>If you got it right, <b>Guessed</b> schedules a review in 12 hours and <b>Fairly sure</b> in 24 hours. With <b>Certain</b>, reviews start at 24 hours, then 3 days, then longer as you keep getting it right.</p>
-    <p>${blindRule} Timed exams can include waiting questions. An early correct answer can’t earn readiness or clear a blind spot.</p><p>Inside a lesson, a short Quick Check follows every few pages, and a Knowledge Check ends it. They only ask about pages you've opened, and you can skip any of them. A lesson counts as finished once you've been through it, whatever your score.</p></div></div>`);
+    <p>${blindRule} Timed exams can include waiting questions. An early correct answer can’t earn readiness or clear a blind spot.</p><p>Inside a lesson, a short Quick Check follows every few pages, and a Knowledge Check ends it. They only ask about pages you've opened, and you can skip any of them. A lesson counts as finished once you've been through it, whatever your score.</p><p><strong>Flight Lab.</strong> ${labRule}</p></div></div>`);
   p.insertAdjacentHTML("beforeend", foot()); }
 export function about(host) {
   const p = page(host);

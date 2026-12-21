@@ -98,8 +98,8 @@ try {
   await page.waitForSelector(".qtext");
   assert.equal(await page.locator(".qtext").textContent(), text);
   assert.equal(await page.locator(".blind-tag").count(), 1);
-  // GL1: its first page unlocks 11 items. A normal set can contain all
-  // eleven. Once a second page is read there are 18 and the choices differ.
+  // GL1: its first page unlocks 12 items. A normal set can contain all
+  // twelve. Once a second page is read there are 19 and the choices differ.
   await go("lesson/gl1/0");
   await page.locator(".pg.next").click(); // Finish the page before testing what it unlocks.
   await go("lesson/gl1/wrap");
@@ -117,10 +117,10 @@ try {
   await page.waitForSelector(".cp-intro");
   assert.deepEqual(await buttons.allTextContents(), ["Continue reading"]);
   await page.locator(".kc-detail > summary").click();
-  assert.match(await page.locator(".kc-stat").textContent(), /11 of 123 tried.*6 known for sure.*5%/);
-  await checkHelp(".kc-stat", /5%\s+6 of 123 known for sure/, "outside");
+  assert.match(await page.locator(".kc-stat").textContent(), /12 of 130 tried.*6 known for sure.*5%/);
+  await checkHelp(".kc-stat", /5%\s+6 of 130 known for sure/, "outside");
   await page.locator(".prog-trig").click();
-  await checkHelp("#lready", /6 of 123/);
+  await checkHelp("#lready", /6 of 130/);
   assert.ok(await page.locator(".prog-menu").isVisible(), "Escape only closes the dialog");
   await page.locator(".prog-trig").click();
   await go("");
@@ -140,8 +140,8 @@ try {
   await go("lesson/gl1/wrap");
   assert.deepEqual(await buttons.allTextContents(), ["Continue reading", "Review 3 questions"]);
   await page.locator(".kc-detail > summary").click();
-  await page.getByRole("button", {name:"All 18 in order"}).click();
-  assert.match(await page.locator(".qhead").textContent(), /Answered 0 \/ 18/);
+  await page.getByRole("button", {name:"All 19 in order"}).click();
+  assert.match(await page.locator(".qhead").textContent(), /Answered 0 \/ 19/);
   assert.deepEqual(errors, []);
   console.log("PASS cross-tab save, reload, seven study routes, due-time retry and GL1 set choices at", width);
 } finally { await browser.close(); }

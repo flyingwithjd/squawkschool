@@ -25,6 +25,7 @@ const scopes = {
 export const readinessRule = `Readiness is the percentage of questions you know for sure. Each needs a correct answer marked <strong>Certain</strong> and no open blind spot. Other correct answers still earn quiz points.`;
 export const blindRule = `Any miss opens a blind spot. Retry after <strong>${MISS_DELAY / HOUR} hours</strong>. Answer correctly and choose <strong>Certain</strong> on <strong>${BLIND_CLEAR.other} scheduled reviews in a row</strong> to clear it. A miss marked Certain takes <strong>${BLIND_CLEAR.sure} in a row</strong>.`;
 
+export const labRule = "Skill checks keep a separate record. Try again in a day after a miss or using help. Solve one on your own, then try a different case a week later to confirm it. Trips also return after a week with new numbers and a different chart.";
 function explanation({ studyInfo: scope, known, total, shared, streak, target }) {
   const blind = scope === "blind";
   const sharedNote = Number(shared) > 0
@@ -36,8 +37,9 @@ function explanation({ studyInfo: scope, known, total, shared, streak, target })
   const readySection = `<section>${blind ? "<h3>How readiness works</h3>" : ""}<p>${readinessRule}</p></section>`;
   const blindSection = `<section>${blind ? "" : "<h3>How to clear a blind spot</h3>"}<p>${blindRule}</p>
     <p>A miss or lower rating resets the streak. Early answers can’t advance it.</p></section>`;
-  return blind ? progress + blindSection + readySection
-    : score + (scopes[scope] ? `<p>${scopes[scope]}${sharedNote}</p>` : "") + readySection + blindSection;
+  const lab = '<section><h3>Flight Lab</h3><p>'+labRule+'</p></section>';
+  return blind ? progress + blindSection + readySection + (target ? '' : lab)
+    : score + (scopes[scope] ? `<p>${scopes[scope]}${sharedNote}</p>` : "") + readySection + blindSection + (scope === 'review' ? lab : '');
 }
 
 export function openStudyDialog(main, trigger, title, body) {
