@@ -2,6 +2,7 @@
 // Draw in the left 114 units. Reserve the right side for the two-line takeaway.
 import {ink,gold,dim,bg,blue,red,green,group,path,box,line,dot,many,label,arrow,cloud} from "./plot.js?v=c7741bf882";
 import {flip,metal,edge,steel,shadow,overhead,aircraft,hangar,mast,pine,bearing,halo} from "./drafting.js?v=c7741bf882";
+import {airspeedAngle} from "./dial-scales.js?v=c7741bf882";
 import {profile} from "./pilot-profile.js?v=c7741bf882";
 import {river,town,hills,runwayIcon} from "./map-ink.js?v=c7741bf882";
 
@@ -22,6 +23,18 @@ const sock=(x,y,z=1)=>group(
   line(0,-39,0,0,dim,1.75)+line(-5,0,5,0,steel,2)+dot(0,-41,2,gold)+
   path("M0 -35L10 -42V-29Z",steel,.9)+path("M10 -42L42 -34V-29H10Z",gold,1.1,"#bc6c32")+
   path("M16 -40L22 -39V-29H16ZM29 -37L35 -36V-29H29Z",ink,.65,ink)+line(10,-42,10,-29,metal,1.5),x,y,0,z);
+// Illustrative dial for this trainer. Keep the same scale and markings across lessons.
+export function speedFace(ias) {
+  const point=(n,r)=>bearing(59,50,airspeedAngle(n),r);
+  const arc=(a,b,r,c)=>path(`M${point(a,r).join(" ")}A${r} ${r} 0 0 1 ${point(b,r).join(" ")}`,c,2.4);
+  return dot(59,50,46,navy,edge)+dot(59,50,42,shadow,steel,1.6)+
+    many(31,j=>line(...point(30+5*j,j%2?37:34),...point(30+5*j,40),ink,j%2?.85:1.6))+
+    arc(40,85,29,ink)+arc(48,129,32,green)+arc(129,163,32,gold)+
+    line(...point(163,29),...point(163,40),red,2.1)+
+    [60,100,140].map(n=>label(point(n,21)[0],point(n,21)[1]+4,n,ink,"middle",10.5)).join("")+
+    label(59,73,"KT",dim,"middle",12)+
+    group(path("M-2 8L0 -38 2 8Z",gold,.8,gold),59,50,airspeedAngle(ias))+dot(59,50,4,navy,ink,1.4);
+}
 function pave(i){
   switch(i){
     case 0:return profile(30,54,.55,{headset:true})+
@@ -141,4 +154,54 @@ function decide(i){
     case 5:return choices(2)+note("Check the result","More room now?");
   }
 }
-export const decisions={pave,care,team,p5,decide};
+const ticklist=(x,y,z=1,done=0)=>group(
+  box(-21,-28,42,57,navy,metal,3)+box(-13,-32,26,9,edge,steel,3)+
+  many(4,j=>box(-15,-16+11*j,6,6,shadow,j<done?green:steel,1)+
+    (j<done?path(`M-15 ${-14+11*j}l3 3 5 -7`,green,1.7):"")+
+    line(-4,-13+11*j,j%2?10:15,-13+11*j,dim,1.4)),x,y,0,z);
+const slope=(into=false)=>sky(0,51)+
+  path("M13 95L66 78 95 77 112 72 98 79 69 81 37 95Z",steel,.85,"#304054")+
+  path("M26 93L35 90M42 88L49 86M54 84L58 83M62 82L65 81M69 80L71 80",ink,.85)+
+  mast(87,82,1.13)+
+  cloud(34,27,1.03,"#2d475f",metal)+cloud(83,36,1.16,"#2d475f",metal)+
+  (into?aircraft(65,35,55)+cloud(71,44,1.21,"#4b627daa",dim)+
+    path("M6 41H38M18 47H60M36 54H85M73 51H109",metal,1.1):
+    line(7,42,46,56,gold,1.5,"4 3")+aircraft(43,56,56,-6));
+function pitfalls(i){
+  switch(i){
+    case 0:return profile(25,62,.45,{headset:true})+
+      group(flip(profile(0,63,.42,{headset:true,tied:true})),91,0)+sock(51,48,.86)+
+      note("Friends would go","Your limit?");
+    case 1:return box(6,4,103,92,navy,edge,6)+
+      label(57,20,"Expected",dim,"middle",13)+label(57,43,"RWY 09",dim,"middle",16)+line(26,45,88,29,red,2)+
+      line(14,51,101,51,steel)+label(57,66,"Assigned",ink,"middle",13)+label(57,89,"RWY 27",gold,"middle",16)+
+      note("Runway changed","Update the plan");
+    case 2:return diversion(false,true)+note("Fixated on home","Field to the right?");
+    case 3:return line(5,47,112,47,gold,1.5,"6 3")+label(59,18,"Minimum",gold,"middle",13)+
+      path("M91 24L101 24V43",gold,1.2)+path("M98 40L101 44 104 40",gold,1.2)+
+      cloud(84,72,.88,"#213649",steel)+line(7,88,110,88,dim,2.4)+
+      line(5,31,92,74,red,2,"4 2")+aircraft(55,58,60,-4).repeat(2)+
+      note("Below minimums","Hunting for lights",red);
+    case 4:return slope()+note("Chasing the road","Tower ahead",red);
+    case 5:return slope(true)+note("Inside the cloud","Horizon gone",red);
+    case 6:return avionics(label(-10,-10,"118.50",green,"middle",16)+
+      line(-44,-1,24,-1,steel)+label(-10,19,"–––.––",dim,"middle",15))+
+      note("Next frequency?","Always surprised");
+    case 7:return hills(73,30,.46,33)+town(20,27,.5,-15)+
+      river("M3 24Q53 45 45 59T69 96",2)+
+      line(26,81,86,27,steel,1.3,"4 4")+runwayIcon(24,79,22,blue,11)+runwayIcon(86,28,104,blue,11)+
+      dot(56,54,16,navy,gold,1.5)+label(56,62,"?",gold,"middle",22)+note("Which field?","Lost the picture");
+    case 8:return gas(53,34,.96)+
+      box(8,68,100,19,navy,edge)+box(77,69,30,17,"#4b302e",red,2)+
+      many(4,j=>line(78+j*8,74,83+j*8,81,red,1.3))+
+      line(12,77,74,77,blue,4)+arrow(69,77,93,77,gold,2,4)+
+      note("Longer trip","Into the reserve",red);
+    case 9:return sky(0,50)+line(6,33,111,33,gold,1.6,"6 3")+label(85,23,"MEA",gold,"middle",14)+
+      line(5,16,54,48,red,1.7,"4 2")+aircraft(49,47,59,-4).repeat(2)+
+      note("Airway floor","Terrain rising",red);
+    case 10:return speedFace(174)+note("Past the red line","Limit exceeded",red);
+    case 11:return overhead(40,48,72,24)+ticklist(85,57,.99)+
+      note("Another quick hop","Checks still open");
+  }
+}
+export const decisions={pave,care,team,p5,decide,pitfalls};

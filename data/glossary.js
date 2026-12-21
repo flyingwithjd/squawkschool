@@ -1,6 +1,11 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Peer pressure": { def: "Letting the opinion of friends or other pilots steer a safety decision. Ask what you would choose if nobody were watching.", src: "PHAK 2, Fig 2-15", page: "gl16/pit" },
+  "Get-there-itis": { def: "Fixation on the destination that pushes good alternatives out of consideration. Decide in advance what would trigger a change of plan.", src: "PHAK 2, Fig 2-15", page: "gl16/pit" },
+  "Duck-under syndrome": { def: "The temptation to descend below instrument approach minimums to search for the runway without meeting the conditions for descent. Terrain and obstacles may be hidden.", src: "PHAK 2, Fig 2-15", page: "gl16/pit" },
+  "Scud running": { def: "Flying low in instrument conditions to keep terrain in sight. A lowering ceiling or rising ground can squeeze out the space you need to avoid wires or turn around.", src: "PHAK 2, Fig 2-15", page: "gl16/pit" },
+  "Getting behind the aircraft": { def: "Reacting to events after they catch you by surprise. Shed optional tasks, protect aircraft control and look ahead to the next change.", src: "PHAK 2, Fig 2-15", page: "gl16/pit" },
   "Naturalistic decision-making": { def: "Recognizing a familiar pattern under time pressure, mentally checking a workable response and acting on it. Practice and experience help build accurate recognition. Verify the result.", src: "PHAK 2", page: "gl16/decide" },
   "Analytical decision-making": { def: "Deliberately identifying the problem, comparing actions and checking the result. Preparing for weather changes before takeoff gives you time to use this approach.", src: "PHAK 2", page: "gl16/decide" },
   "Human factors": { def: "How people’s abilities, limits and behavior interact with equipment, tasks and other people. An interruption can look like a completed checklist step unless the pilot has a way to resume it.", src: "PHAK 2 · RMH 6", page: "gl16/hf" },

@@ -1,10 +1,9 @@
 // Each small sketch supports an explanation already in the reference.
 // In practice it stays hidden until after a choice.
-import {decisions} from "./memory-decisions.js?v=c7741bf882";
+import {decisions,speedFace} from "./memory-decisions.js?v=c7741bf882";
 import {oxygenStage} from "./oxygen-route.js?v=c7741bf882";
 import {h} from "../core/util.js?v=c7741bf882";
 import {path,box,group,dot,label,line,many,ink,gold,blue,red,green,dim,bg,arrow} from "./plot.js?v=c7741bf882";
-import {airspeedAngle} from "./dial-scales.js?v=c7741bf882";
 import {aircraft,overhead,halo,shadow,edge,steel,pine,hangar,bearing} from "./drafting.js?v=c7741bf882";
 import {magneticCard} from "./magnetic-card.js?v=c7741bf882";
 const navy="#182c43";
@@ -104,19 +103,6 @@ function inspections(i,caption){
       box(79,38,29,44,bg,dim)+box(87,33,12,5,dim)+box(83,60,21,18,gold,"none",1)+
       (caption??pair("ELT inspection","Check battery too"));
   }
-}
-// Instrument silhouettes explain function. No operational ranges or
-// instrument markings for a specific airframe are inferred from these.
-function speedFace(ias) {
-  const point=(n,r)=>bearing(59,50,airspeedAngle(n),r);
-  const arc=(a,b,r,c)=>path(`M${point(a,r).join(" ")}A${r} ${r} 0 0 1 ${point(b,r).join(" ")}`,c,2.4);
-  return dot(59,50,46,navy,edge)+dot(59,50,42,shadow,steel,1.6)+
-    many(31,j=>line(...point(30+5*j,j%2?37:34),...point(30+5*j,40),ink,j%2?.85:1.6))+
-    arc(40,85,29,ink)+arc(48,129,32,green)+arc(129,163,32,gold)+
-    line(...point(163,29),...point(163,40),red,2.1)+
-    [60,100,140].map(n=>label(point(n,21)[0],point(n,21)[1]+4,n,ink,"middle",10.5)).join("")+
-    label(59,73,"KT",dim,"middle",12)+
-    group(path("M-2 8L0 -38 2 8Z",gold,.8,gold),59,50,airspeedAngle(ias))+dot(59,50,4,navy,ink,1.4);
 }
 function dial(id,angle){
   if(id==="KTS")return speedFace(84);

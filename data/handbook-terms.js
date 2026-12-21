@@ -119,6 +119,10 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Get-there-itis|get there itis|destination fixation",
+  "Duck-under syndrome|duck under",
+  "Scud running|scud-running",
+  "Getting behind the aircraft|behind the airplane|behind the plane",
   "Naturalistic decision-making|automatic decision-making|recognition primed decision making|naturalistic decisions",
   "Analytical decision-making|analytical decision model",
   "Human factors|human error",

@@ -112,9 +112,11 @@ export default {
 <p><strong>Check the last E.</strong> A closer fuel stop seemed to solve your delay. At the next checkpoint you’re late again. Recalculate what you’ll land with, using the groundspeed and fuel you actually have. A good plan ten minutes ago can need another change now.</p>`,
       kdr: { k: "Analytical (DECIDE) and automatic decision-making.", d: "Pick the right model for the time available.", r: "Acting before detecting the real problem.", codes: ["PA.I.H.K4"] } },
     { id: "pit", label: "Operational pitfalls · PHAK 2, Fig 2-15", title: "Operational pitfalls",
-      body: `<p>A pilot who insists on reaching the destination and a pilot who tries to impress a friend may both launch in bad weather. What is driving each one? In Practice, look for the clue that distinguishes one trap from another. <span class="src">PHAK 2</span></p>`,
+      body: `<p>A pilot who insists on reaching home and one who wants to impress friends might both take off in bad weather. <strong>What would change the decision?</strong> Remove the audience and [[peer pressure|Peer pressure]] eases. Remove the deadline and the pilot with [[get-there-itis|Get-there-itis]] may still reject every other destination. <span class="src">PHAK 2, Fig 2-15</span></p>
+<p>In Practice, look for what changed. A pilot who misses each new task is [[getting behind the aircraft|Getting behind the aircraft]]. A pilot deliberately dipping below instrument approach minimums to find the runway is showing [[duck-under syndrome|Duck-under syndrome]]. Name one action that would break each pattern. <span class="src">PHAK 2, Fig 2-15</span></p>`,
       viz: { type: "mnemo", opts: { set: "pitfalls" } },
-      body2: `<p>Examiners like scenario questions such as "the ceiling's lowering, you're 20 minutes from home and your passenger has a dinner reservation". Name the pitfall (get-there-itis, scud running, continued VFR into IMC), then give your alternative. <span class="src">PHAK 2</span></p>`,
+      body2: `<p><strong>Twenty minutes from home.</strong> The ceiling drops and a passenger mentions a dinner reservation. First you dismiss a clear alternate. Then you descend to follow a road in visibility below VFR minimums. Then the road disappears into cloud. <span class="src">PHAK 2, Fig 2-15</span></p>
+<p>That’s destination fixation, then [[scud running|Scud running]], then continued VFR into instrument conditions. Break the chain while you still have room to turn in good weather. A lower flight path hides wires against the ground and brings you closer to them. <span class="src">PHAK 2, Fig 2-15</span></p>`,
       kdr: { k: "Operational pitfalls.", d: "Name the pitfall in a scenario and the way out.", r: "Scud running and continued VFR into IMC.", codes: ["PA.I.H.K4", "PA.I.D.R4"] } },
     { id: "sa", label: "Situational awareness and resources · PHAK 2", title: "Situational awareness",
       body: `<p><strong>Situational awareness</strong> is the accurate perception and understanding of everything affecting safety before, during and after the flight. That includes understanding <em>why</em> things are happening, for example why you're being vectored. <span class="src">PHAK 2</span></p>
@@ -160,6 +162,14 @@ export default {
 };
 
 export const reasoning = {
+  "pit": {
+    question: "You can still see the road. Why might your options already be disappearing?",
+    why: "Lowering cloud and rising ground squeeze the space you can use. You may see pavement long after you’ve lost safe clearance from towers and wires or the room to turn around.",
+    change: "A friend cancels dinner, yet the pilot passes two clear alternates because only home will do. Which trap is still active?",
+    answer: "Get-there-itis. Even with the deadline gone, fixation on the destination keeps a safer landing place out of consideration.",
+    find: "operational pitfalls, scud running, VFR into IMC, peer pressure, get-there-itis, duck-under syndrome, destination fixation, loss of situational awareness",
+    source: "PHAK 2, Fig 2-15",
+  },
   "decide": {
     question: "Why separate the goal from the solution in DECIDE?",
     why: "Getting on the ground in clear weather is the goal. Returning to your departure point is one possible way. Naming the goal first makes it easier to notice another suitable field if the route home closes.",

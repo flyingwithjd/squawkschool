@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl16-31": [
+    "You’re still in clear air. The road climbs toward cloud ahead. Where is the best time to change plans?",
+    "While there is still room to turn in good visibility", "Once the road fades and the ceiling forces a descent",
+    "Waiting spends the room needed to turn. A visible road tells you little about wire clearance, cloud clearance or visibility beyond the next bend.", "PHAK 2, Fig 2-15"
+  ],
   "gl16-28": [
     "You changed course and now the next landmark is easier to see. Which part of DECIDE checks that effect?",
     "Evaluate the result", "Estimate the urgency",
