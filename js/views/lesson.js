@@ -65,6 +65,7 @@ const views = {
   "gl7/precip": ["Visibility", "Warm layer"],
   "gl7/cloud": ["Ceiling", "Shapes", "Cover"],
   "gl8/taf": ["Read a TAF", "Arrival window"],
+  "gl8/obs": ["Satellite", "Radar beam"],
   "gl10/wx": ["VFR minimums", "Below the clouds"],
   "gl14/gps": ["Navigation sources", "Position check"],
   "gl13/block": ["Blockages", "Shared source"],

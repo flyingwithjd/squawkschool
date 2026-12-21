@@ -55,11 +55,14 @@ export default {
       viz: { type: "worked", opts: { example: "gl8/adv" } },
       kdr: { k: "Advisory types, criteria and validity.", d: "Check every advisory along your route during the briefing.", r: "Treating an AIRMET as 'only moderate' in a trainer.", codes: ["PA.I.C.K2g", "PA.I.C.K2d", "PA.I.C.R1c"] } },
     { id: "pirep", label: "PIREPs and in-cockpit weather · PHAK 13", title: "PIREPs: pilot weather reports",
-      body: `<p>Which part of the climb was bumpy? A [[PIREP]] describes what a pilot actually encountered. <code>UA</code> flags a routine report and <code>UUA</code> an urgent one. Check the location, time, altitude and aircraft type before applying it to your flight. A smooth ride at one height can hide turbulence at another.</p>
-<p>Locate <code>/OV</code> for position, <code>/TM</code> for time, <code>/FL</code> for altitude and <code>/TP</code> for aircraft type. Other groups appear as applicable. Here, <code>/TB</code> gives its own altitude range. For low-level reports, <code>/SK BKN055-TOP075</code> puts the broken cloud layer between 5,500 and 7,500 ft MSL. METAR cloud bases use AGL. <span class="src">AIM 7-1-18 · AWH 24</span></p>
-<p>Give ATC or Flight Service your location, time, altitude, aircraft type and conditions. Even a report of smooth air where turbulence was forecast can help.</p>
-<p>In-cockpit NEXRAD and datalink weather are strategic tools. The image can be older than you think, and it never replaces a preflight briefing. <span class="src">PHAK 13</span></p>`,
-      kdr: { k: "PIREP content; datalink weather limits.", d: "Give a simple PIREP: location, time, altitude, aircraft type, what you saw.", r: "Using datalink radar to thread between cells.", codes: ["PA.I.C.K4", "PA.I.C.R2a"] },
+      body: `<p>You’re considering a 5,000 ft crossing. A nearby [[PIREP]] has <code>/FL065</code> in it. Should you ignore it because that’s 1,500 ft higher? Find the <code>/TB</code> group before you decide.</p>
+<p>Locate <code>/OV</code> for position, <code>/TM</code> for encounter time, <code>/FL</code> for initial encounter altitude and <code>/TP</code> for aircraft type. The call could come later. This pilot was descending. The <strong>turbulence layer</strong> runs from 4,000 to 6,000 ft MSL, right through your planned altitude. <span class="src">AWH 24.5</span></p>
+<p>Compare the bases too. In this report, <code>/SK BKN035-TOP055</code> puts the broken layer between 3,500 and 5,500 ft MSL. A nearby METAR gives heights above the station. Check the terrain and your way out before you commit to a crossing.</p>
+<h4>What would help the next pilot?</h4>
+<p>Tell ATC or Flight Service what happened in plain language. Try this separate example. “Ten miles west of Summit at 1630 Zulu, Skyhawk, moderate turbulence between four and six thousand on descent.” Add how long it lasted and what it did to the airplane. Even a smooth ride in an area of forecast turbulence is worth reporting.</p>
+<p><code>UA</code> marks a [[routine pilot report]]. <code>UUA</code> flags an [[urgent pilot report]], for instance severe turbulence, severe icing, hail or volcanic ash. For low-level wind shear within 2,000 ft of the surface, report the airspeed change if known. A fluctuation of at least 10 kt or an unspecified change is treated as urgent. Fly the airplane first and report promptly when able. <span class="src">AIM 7-1-18 · AWH 24</span></p>
+<p>Cross-check reports with your briefing. Use cockpit NEXRAD to <a href="#/lesson/gl8/sources">plan well ahead of the weather</a>. <span class="src">AIM 7-1-9</span></p>`,
+      kdr: { k: "Locate the conditions, altitude range and time in a PIREP.", d: "Give a pilot report with location, time, altitude, aircraft type and conditions.", r: "Missing a hazard because its layer differs from the initial altitude.", codes: ["PA.I.C.K4", "PA.I.C.R2a"] },
       viz: { type: "metar", opts: { kind: "pirep", kinds: ["pirep"] } } },
     { id: "scn", label: "Flight decisions", title: "When the forecast changes",
       body: `<p>Make a weather decision with time to change your mind. Then see what happens along the route.</p>`,
@@ -69,6 +72,30 @@ export default {
 };
 
 export const reasoning = {
+  "pirep": {
+    question: "The altitude says 6,500 ft. Why would someone at 5,000 ft care?",
+    why: "A report can cover several layers and the call can come later. Check the altitude in the condition group as well as the altitude of the initial encounter.",
+    change: "Two aircraft report different rides at the same spot. A jet was smooth at 15,000 ft. A Skyhawk at 5,000 ft reports moderate turbulence ten minutes later. You fly a trainer at 5,500 ft. Which carries more weight?",
+    answer: "The recent trainer report is closer in altitude, time and aircraft type. Plan for a rough ride in that region and look for safer options. One smooth report higher up cannot resolve the risk below.",
+    find: "pilot report decoding, UA UUA, PIREP altitude turbulence, /TB, /FL",
+    source: "AIM 7-1-18 · AWH 24.5",
+  },
+  "obs": {
+    question: "Why compare two satellite images of the same cloud?",
+    why: "A visible picture shows reflected sunlight. Infrared gives a temperature clue. Comparing them at the same time can distinguish a bright low deck from very cold high tops. Neither gives a reliable cloud base.",
+    change: "After sunset a warm patch appears over a valley on the infrared map. Can you count on seeing the ground?",
+    answer: "No. Low clouds or fog may be close to the surface temperature. Compare local observations and pilot reports, account for terrain and keep a way out while conditions are still good.",
+    find: "infrared satellite, visible satellite imagery, water vapor, cloud top temperature, radiosonde",
+    source: "AWH 24.7",
+  },
+  "obs/2": {
+    question: "Why might two radars disagree about the same shower?",
+    why: "Beam height and width grow with range. A distant radar might look over the shower while a nearer one sees it. A ridge can also block the beam.",
+    change: "One display shows no echo, yet a nearby station reports a 600 ft ceiling in drizzle. Which observation tells you more about the approach?",
+    answer: "The station reports the ceiling directly above the airport. The radar may miss shallow drizzle and cannot measure the ceiling. Check times, coverage, reports and a safe alternative.",
+    find: "beam overshoot, weather radar coverage, NEXRAD limitations, terrain blockage",
+    source: "AWH 15, 24.6",
+  },
   "adv": {
     question: "The nearest forecast time is after you cross. Why look at it now?",
     why: "Wind and air can change between forecast times. Compare the region, height band and times on both sides of your crossing. Unless timing is specified, allow for the hazard in between.",

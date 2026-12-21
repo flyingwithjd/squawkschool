@@ -8,21 +8,21 @@ const EX = {
   metar2: { src: "AIM 7-1 · U.S. METAR", made:true, text:"METAR KMCI 171953Z 23012KT 190V270 10SM SCT035 BKN080 24/12 A3002 RMK AO2" },
   taf: { src: "AIM 7-1 · U.S. TAF", made:true, text:"TAF KDSM 111130Z 1112/1212 10006KT P6SM SCT020 TEMPO 1112/1114 3SM BR BKN008 FM111500 16012G22KT P6SM SCT040 BKN090 FM120000 18008KT P6SM BKN060 PROB30 1202/1205 3SM TSRA BKN030CB" },
   fb: { src: "FAA Figure 17 · AWH 27", text: "FB AMA 6000 2714 DEN 9000 2321-04 MKC 3000 9900 STL 39000 731960" },
-  pirep: { src: "AIM 7-1-18 · AWH 24", made: true, text: "ABC UA /OV ABC090020 /TM 1645 /FL065 /TP C172 /SK BKN035-TOP055 /WX FV05SM HZ /TA 08 /WV 27025KT /TB LGT-MOD 040-060 /IC NEG /RM SMOOTH ABV 070" },
+  pirep: { src: "AIM 7-1-18 · AWH 24", made: true, text: "ABC UA /OV ABC090020 /TM 1645 /FL065 /TP C172 /SK BKN035-TOP055 /WX FV05SM HZ /TA 08 /WV 27025KT /TB LGT-MOD 040-060 /IC NEG /RM DURD SMOOTH ABV 070" },
 };
 const PR = {
   UA: ["Type", "UA is routine. Urgent reports use UUA for hazards such as severe turbulence, severe icing or volcanic ash."],
-  "/OV": ["Location", "Where it happened, from a navaid: ABC090020 means 20 NM on the 090° radial from the ABC VOR. It can also be an airport or a route between two points."],
-  "/TM": ["Time", "When it happened, in UTC (Zulu): 16:45 Z."],
-  "/FL": ["Altitude", "Read 065 in hundreds of feet. The pilot reported 6,500 ft MSL. The turbulence group gives a different altitude range."],
-  "/TP": ["Aircraft type", "The reporting aircraft. Turbulence and icing reports mean most from a type like yours: light chop in a jet can be moderate in a small airplane."],
-  "/SK": ["Sky cover", "Bases and tops in hundreds of feet MSL: broken clouds based at 3,500 ft with tops at 5,500 ft."],
-  "/WX": ["Weather", "Flight visibility 5 SM in haze. FV is flight visibility, as the pilot saw it, not a surface report."],
-  "/TA": ["Temperature", "Outside air temperature in °C: 8 °C. M means minus."],
-  "/WV": ["Wind", "Wind at the reported altitude: from 270° at 25 kt. The AIM's PIREP table gives the direction in degrees magnetic, unlike METAR and winds-aloft winds, which are true."],
-  "/TB": ["Turbulence", "Light to moderate turbulence from 4,000 to 6,000 ft MSL. The pilot reported at 6,500 ft, above this layer."],
-  "/IC": ["Icing", "NEG means no icing. Otherwise intensity (TRACE, LGT, MOD, SEV), type (RIME, CLR, MX) and altitudes."],
-  "/RM": ["Remarks", "Anything else useful, in plain words: smooth above 7,000 ft."],
+  "/OV": ["Location", "This position is 20 NM out on the 090° radial of the example ABC VOR. Reports can also reference an airport or a route segment."],
+  "/TM": ["Time", "The encounter was at 1645 UTC. The pilot may have called later."],
+  "/FL": ["Altitude", "The encounter altitude is 6,500 ft MSL. Read 065 in hundreds of feet. The /TB group gives its own layer farther down the descent."],
+  "/TP": ["Aircraft type", "A Cessna 172. Compare with an aircraft like yours. The same air can feel very different in a jet."],
+  "/SK": ["Sky cover", "Broken clouds extend from 3,500 to 5,500 ft MSL. This pilot gives both base and top in hundreds of feet."],
+  "/WX": ["Weather", "The pilot estimated 5 SM flight visibility in haze. Visibility at the surface can differ."],
+  "/TA": ["Temperature", "The air outside was 8 °C. An M ahead of the digits means minus."],
+  "/WV": ["Wind", "From 270° magnetic at 25 kt in this U.S. PIREP. METAR winds and winds aloft forecasts use true north."],
+  "/TB": ["Turbulence", "Light to moderate turbulence between 4,000 and 6,000 ft MSL on descent. Use this layer when checking your ride at 5,000 ft."],
+  "/IC": ["Icing", "The pilot encountered no icing. Another aircraft at a different time or height could find ice."],
+  "/RM": ["Remarks", "DURD means during descent. The pilot also found smooth air above 7,000 ft."],
 };
 // PIREP: station, then UA or UUA, then the slash groups
 function tokenizePirep(t) { return t.split(/ (?=\/)/).map((x) => x.trim()); }
@@ -142,8 +142,8 @@ export const searches={
     ["9000","Which altitude is paired with −4 °C?","Find the altitude before the group ending in −04."]
   ],
   pirep:[
-    ["/TB","Which group describes what the ride was like below the airplane?","Look for an intensity and a layer of turbulence."],
-    ["/FL065","Which group gives the reporting altitude?","Look for a three-digit height in hundreds of feet."],
+    ["/TB","Which group gives the layer where the pilot felt bumps?","Look for an intensity and a layer of turbulence."],
+    ["/FL065","Which group gives the encounter altitude?","Look for a three-digit height in hundreds of feet."],
     ["/TP","What tells you whether this pilot was in a similar airplane?","The aircraft type helps you compare turbulence reports."],
     ["/OV","Which group places the observation on a map?","Look for the navigation aid, radial and distance."],
     ["/SK","Which group gives both cloud bases and tops?","Find a layer followed by TOP."],

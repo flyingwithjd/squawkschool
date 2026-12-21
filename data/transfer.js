@@ -2,6 +2,21 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl8-29": [
+    "A pilot calls at 1700Z about an encounter at 1645Z. Which time should the /TM field show?",
+    "1645Z, when the aircraft encountered the condition", "1700Z, when the pilot got through on frequency",
+    "Use the encounter time to judge age. The weather was already 15 minutes old when the call came in.", "AWH 24.5"
+  ],
+  "gl8-30": [
+    "A storm return disappears from the edge of a datalink display after reception drops. Does this confirm the way ahead is clear?",
+    "No. Check coverage and age and plan well clear.", "Yes. A blank area is a fresh report of no precipitation.",
+    "Missing data can look like an opening. A delayed or incomplete picture cannot verify a safe path through a storm.", "AIM 7-1-9 · NTSB SA-017"
+  ],
+  "gl8x-03": [
+    "A shower appears on a radar 20 NM away but a radar much farther away shows a gap. What could account for both views?",
+    "The distant beam passes above the shower", "Both radars must see rain at exactly the same height",
+    "A rising beam, terrain and the times of the scans affect what appears. Check other observations and avoid using a blank patch as clearance.", "AWH 15, 24"
+  ],
   "gl8-24": [
     "You need to compare the freezing level with a layer of forecast moderate icing. Which G-AIRMET group?",
     "Zulu", "Sierra",

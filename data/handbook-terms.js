@@ -123,6 +123,14 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Urgent pilot report|UUA|urgent PIREP",
+  "Routine pilot report|UA|routine PIREP",
+  "Visible satellite imagery|visible imagery|visible satellite|reflected sunlight",
+  "Infrared satellite imagery|IR satellite|thermal infrared|infrared imagery|infrared satellite",
+  "Water vapor imagery|water vapour imagery|water vapor satellite",
+  "Radar reflectivity|reflectivity|composite reflectivity|base reflectivity",
+  "Radial velocity|Doppler velocity",
+  "Terminal Doppler weather radar|TDWR",
   "AIRMET Sierra|G-AIRMET Sierra|IFR conditions and mountain obscuration",
   "AIRMET Tango|G-AIRMET Tango|MTNWAVE",
   "AIRMET Zulu|G-AIRMET Zulu|freezing levels",

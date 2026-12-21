@@ -147,7 +147,7 @@ export function weatherStrip(host){
     }else if(kind==="pirep"){
       const sky=t.startsWith("/SK"),ride=t.startsWith("/TB");
       const x=w-20;
-      svg.setAttribute("aria-label","Altitude in feet MSL. Aircraft at 6,500. Broken layer 3,500 to 5,500. Light to moderate turbulence from 4,000 to 6,000.");
+      svg.setAttribute("aria-label","Altitude in feet MSL. Reported encounter at 6,500. Broken layer 3,500 to 5,500. Light to moderate turbulence from 4,000 to 6,000.");
       label(12,18,"PILOT REPORT");label(x,18,"FT MSL",blue,"end");
       const y=h=>187-(h-3500)*.041;
       const Y=y(6500);

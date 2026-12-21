@@ -1,6 +1,14 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Urgent pilot report": { def: "A PIREP marked UUA. Severe turbulence, severe icing, volcanic ash, hail or a qualifying low-level wind shear encounter can trigger one. Report hazardous conditions promptly when able.", src: "AWH 24.5 · AIM 7-1-18", page: "gl8/pirep" },
+  "Routine pilot report": { def: "A PIREP marked UA. A report of smooth air can help other pilots and forecasters when turbulence was expected. Include location, time, altitude, aircraft type and what you encountered.", src: "AIM 7-1-18 · AWH 24", page: "gl8/pirep" },
+  "Visible satellite imagery": { def: "A picture of reflected sunlight. Snow, bright ground and cloud can all look white. Compare an infrared image and local reports before deciding what the bright area means for a flight.", src: "AWH 24.7", page: "gl8/obs" },
+  "Infrared satellite imagery": { def: "Thermal radiation helps estimate temperature day or night. A cold cloud top tends to be high. A warm low cloud can be hard to separate from the ground below. Check the legend for the colors in each image.", src: "AWH 24.7", page: "gl8/obs" },
+  "Water vapor imagery": { def: "A satellite view especially useful for following moisture patterns and motion in the middle and upper atmosphere. A dry-looking region can still have fog or low clouds.", src: "AWH 24.7", page: "gl8/obs" },
+  "Radar reflectivity": { def: "A measure of the strength of energy returned to the radar. It can indicate the intensity of precipitation. Hail can produce a strong echo. A reflectivity image alone cannot measure your ride.", src: "AWH 24.6", page: "gl8/obs" },
+  "Radial velocity": { def: "Motion toward or away from a radar along its beam. Strong flow across the beam can have very little radial velocity.", src: "AWH 15, 24", page: "gl8/obs" },
+  "Terminal Doppler weather radar": { def: "A radar at selected airports used to identify hazards such as microbursts and gust fronts affecting the terminal area. Check the alert’s location and the affected runways.", src: "AIM 7-1 · AWH 24", page: "gl8/obs" },
   "AIRMET Sierra": { def: "Check for IFR conditions or widespread mountain obscuration. An airport in a clear valley can have a cloud-covered pass just beyond it.", src: "AWH 26 · AIM 7-1", page: "gl8/adv" },
   "AIRMET Tango": { def: "Check for moderate turbulence, strong sustained surface winds and nonconvective low-level wind shear. A U.S. turbulence graphic can flag mountain wave activity.", src: "AWH 26 · NWS SCN 26-17", page: "gl8/adv" },
   "AIRMET Zulu": { def: "Check for moderate icing and the heights of freezing levels. A temperature of 0 °C alone does not tell you whether liquid water is present.", src: "AWH 26 · AIM 7-1", page: "gl8/adv" },

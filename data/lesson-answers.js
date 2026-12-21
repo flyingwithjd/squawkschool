@@ -192,7 +192,7 @@ export const ANSWERS = {
   "gl8/sources": "The clock may show when the picture arrived or when the mosaic was made. Scanning, combining and sending the data all take time. The oldest radar returns can be older than the display suggests.",
   "gl8/brief": "Ask for an abbreviated briefing to update your earlier one. Give the previous briefing time, the new departure time and any other changes that affect the flight.",
   "gl8/adv": "Compare the hazard’s area, altitude range and valid time with where you’ll be along the route. A single snapshot before you arrive doesn’t settle what you’ll encounter later.",
-  "gl8/pirep": "/OV gives position, /TM gives time in UTC and /FL gives altitude in hundreds of feet. In this example /TM 1645 and /FL065 put the report at 1645Z and 6,500 ft.",
+  "gl8/pirep": "/OV gives location, /TM the time in UTC and /FL the initial encounter altitude. Here that’s 1645Z at 6,500 ft MSL. Check individual groups too. The bumps in /TB were lower, from 4,000 to 6,000 ft MSL.",
   "gl8/obs": "Infrared shows the temperature of the radiating surface, often a cloud top, without sunlight. Visible imagery depends on reflected light.",
   "gl8/charts": "Check the product name and valid time. A surface analysis represents conditions at its analysis time. A prognostic chart forecasts what’s expected at a later valid time.",
   "gl8/atcwx": "Scans, processing and delivery schedules differ. The images can represent different moments or parts of the storm. A gap on delayed radar imagery isn’t a route through a thunderstorm.",

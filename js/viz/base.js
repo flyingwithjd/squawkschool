@@ -20,7 +20,7 @@ const PAIRED = new Set(`
   dragcurve wake loadfactor leftturn turn-space clear-turn surveillance sight-picture stability groundeffect lapse densalt
   pattern readback wind-chart lee air-mile rightofway compass final-view hot-spots holdmarks lahso lights segcircle lightgun perf slip
   groundref gliderange arm climbcompare climb-plan cruise-table perfchart circulation station cloud-field localwind parcel
-  cloudbase fogtypes fog-sight front front-chart tslife ice-shapes radarage fbcalc gfa efloor vfrmins cruisealt
+  cloudbase fogtypes fog-sight front front-chart tslife ice-shapes radarage satellite fbcalc gfa efloor vfrmins cruisealt
   asrsgate costshare currency crashenergy fieldprof steepturn spin altimeter
   vsilag turncoord attind compasserr oatcheck turn180 latlong windtri e6b navlog
   vor nightvision approachillusion poslights nightclock hypervent earblock

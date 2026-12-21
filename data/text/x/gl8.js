@@ -22,20 +22,21 @@ export default {
       body2: `<p>The best wind is only part of the choice. A climb to 12,000 ft takes time and fuel, and you need the cloud clearances, terrain, the hemispheric VFR cruising altitudes and the freezing level to work too. Temperature also tells you something: compare it with the standard (15 °C at sea level, about 2 °C cooler per 1,000 ft) to see how warm the air is, which affects true airspeed and performance. <span class="src">PHAK 13 · 14 CFR 91.159</span></p>`,
       kdr: { k: "Turn the FB forecast into headwind, tailwind and groundspeed for a course.", d: "Choose a cruise altitude using wind, climb cost, clouds and the freezing level.", r: "Climbing for a tailwind that saves less time than the climb costs.", codes: ["PA.I.C.K2e", "PA.I.D.K3c"] } },
     { id: "obs", at: "pirep", label: "Radar, satellite, balloons · AWH 24", title: "Radar, satellite and balloon observations",
-      body: `<p><strong>Weather radar (WSR-88D, "NEXRAD")</strong> detects precipitation, not clouds. The network has about 160 radars. One complete scan takes 4–11 minutes, and the product time is the <em>end</em> of the scan. <span class="src">AWH 24.6</span></p>
-<p><strong>Satellite imagery</strong> shows clouds where radar can't: <span class="src">AWH 24.7</span></p>
-<ul><li><strong>Visible</strong>: reflected sunlight, like a black-and-white photo. Daylight only.</li>
-<li><strong>Infrared</strong>: temperature of cloud tops (or the ground). Colder tops usually suggest higher clouds. Works day and night.</li>
-<li><strong>Water vapor</strong>: moisture in the middle and upper atmosphere, day and night.</li></ul>
-<p><strong>Upper-air observations</strong>: weather balloons carrying radiosondes are launched twice daily, around 1100 and 2300 UTC, and measure pressure, temperature, moisture and wind aloft. Those soundings feed the computer models behind forecasts. <span class="src">AWH 24.8</span></p>
-<p><strong>Flight categories.</strong> Use the worse of ceiling (ft AGL) and visibility (statute miles). These are chart categories. For legal VFR minimums, check the <a href="#/lesson/gl10/wx">airspace, altitude and applicable rules</a>. For example, 10 SM with a 700 ft ceiling is IFR. <span class="src">AIM 7-1</span></p>
-<ul><li>The <strong>VFR</strong> chart category means visibility above 5 SM and either no ceiling or a ceiling above 3,000 ft.</li>
-<li><strong>MVFR</strong> covers a 1,000–3,000 ft ceiling or visibility of 3–5 SM.</li>
-<li><strong>IFR</strong> covers a ceiling from 500 to below 1,000 ft or visibility from 1 to below 3 SM.</li>
-<li><strong>LIFR</strong> applies below 500 ft or below 1 SM.</li></ul>
-<p><strong>Could an empty patch hide rain?</strong> Look for coverage limits as well as abnormalities. A radar beam climbs away from the surface with distance. Mountains can block it and the beam can pass above shallow rain. Unusual refraction can also paint false ground echoes. Compare a current surface observation, pilot report or another radar site before interpreting a quiet screen.</p><p>Doppler radar measures motion along the beam. A strong wind across the beam can produce little radial velocity. Terminal Doppler weather radar helps detect hazardous changes near equipped airports, with limited geographic coverage. <span class="src">PHAK 13 · AWH</span></p>`,
-      viz: { type: "experiment", opts: { id: "beam" } },
-      kdr: { k: "Explain what radar, satellite and radiosonde observations show, and the flight categories.", d: "Use IR satellite at night and radar for precipitation; treat MVFR as a caution for a new pilot.", r: "Reading a clear radar picture as clear skies.", codes: ["PA.I.C.K2", "PA.I.C.K2a", "PA.I.C.R2b"] } },
+      body: `<p>In the archive images, both the northern Plains and the California coast have bright patches. Follow A and B from visible light into infrared. Which cloud top looks colder? What would you still need to find out before flying underneath?</p>
+<h4>What does the satellite measure?</h4>
+<ul><li><strong>[[Visible light|Visible satellite imagery]].</strong> Clouds, snow and bright ground can all reflect sunlight. This view needs daylight.</li>
+<li><strong>[[Infrared|Infrared satellite imagery]].</strong> Read the temperature legend. Colder tops usually reach higher. You can use infrared after dark, but warm low clouds can blend into the ground.</li>
+<li><strong>[[Water vapor|Water vapor imagery]].</strong> Follow moisture in the middle and upper atmosphere day or night. A dry-looking image aloft can hide fog below.</li></ul>
+<p>For the view from below, check station ceilings and visibility along your route. Compare nearby pilot reports for actual bases, tops and flight visibility. <span class="src">AWH 24.7 · AIM 7-1-18</span></p>
+<h4>Can a clear radar screen hide rain?</h4>
+<p>Yes. A [[NEXRAD]] beam rises above the surface with distance. It can pass above shallow rain or be blocked by a ridge. Unusual bending can also produce false ground echoes. Check another radar site and compare surface reports.</p>
+<p><strong>[[Radar reflectivity]]</strong> gives clues about precipitation. A composite can show the strongest return above a location, even if the rain never reaches the ground. Fog and many clouds produce little or no return. A complete set of scans can take several minutes, even before the <a href="#/lesson/gl8/sources">mosaic reaches your screen</a>.</p>
+<p>Doppler radar measures [[radial velocity]]. Think of a car passing you at right angles. At the closest point, the distance between you is barely changing even though the car is moving fast. [[Terminal Doppler weather radar]] helps detect hazardous wind changes near equipped airports. Coverage is local. <span class="src">AWH 15, 24.6</span></p>
+<h4>Where do upper-air forecasts start?</h4>
+<p>A balloon carries a [[radiosonde]] through layers of air. It measures pressure, temperature and humidity. Tracking its drift gives the wind. Routine launches are near 1100 and 2300 UTC for the 1200 and 0000 UTC observations. Forecasters use these vertical profiles along with aircraft and satellite data. <span class="src">AWH 24.8</span></p>
+<p>Have a station report? <a href="#/lesson/gl8/catgame">Compare ceiling and visibility to find the flight category.</a></p>`,
+      viz: [{type:"satellite"}, { type: "experiment", opts: { id: "beam" } }],
+      kdr: { k: "Explain what radar, satellite and balloon measurements can tell you.", d: "Compare a radar gap with the satellite image and a station report.", r: "Reading a clear radar picture as clear skies.", codes: ["PA.I.C.K2", "PA.I.C.K2a", "PA.I.C.R2b"] } },
     { id: "charts", at: "obs", label: "Charts · AWH 25, 27 · ACS", title: "Weather charts: surface analysis and more",
       body: `<p>The <strong>surface analysis chart</strong> is the classic weather map: isobars (every 4 mb), highs and lows, ridges, troughs, and fronts. Pressure is reduced to sea level; everything else is plotted as observed at the station. It's issued for North America eight times a day, every 3 hours from 00 UTC. <span class="src">AWH 25.2</span></p>`,
       viz: { type: "wxchart" },
