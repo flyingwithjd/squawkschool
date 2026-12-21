@@ -631,7 +631,7 @@ export default {
     { id: "gl15t-04", t: "gl15.equip", sec: "equip",
       q: "The synthetic terrain on the panel looks perfectly clear while the outside view fades in haze. What is that synthetic picture showing?",
       c: ["A database view drawn from calculated aircraft position", "A real-time measurement of distance to the next cloud", "A live optical image of the visibility along your route"], a: 0,
-      why: "Synthetic vision draws a model. A sensor-based image has different limits. Neither makes the required outside references or VFR visibility appear. Preserve a safe exit while you still have visual conditions.", src: "AIM 5-4-22 · PHAK Ch 8" },
+      why: "Synthetic vision draws a model. A sensor-based image has different limits. Neither makes the required outside references or VFR visibility appear. Preserve a safe exit while you still have visual conditions.", src: "AIM 5-4-22 · PHAK 17" },
     { id: "gl15t-05", t: "gl15.climb", sec: "climb",
       q: "At night you’re lined up on a row of pavement lights. Your checked heading indicator shows 185° while the clearance was for Runway 27. What should happen before you add takeoff power?",
       c: ["Hold position and resolve location and clearance with ATC", "Start the roll and use the next painted marking to confirm", "Assume a normal difference between runway number and heading"], a: 0,

@@ -43,6 +43,7 @@ export function pageCases(lesson, page) {
 // Keep one instrument or aircraft on screen at a time. A second view
 // only loads if requested, and keeps its state when switching back.
 const views = {
+  "gl15/equip": ["Night equipment","Three views"],
   "gl4/radar": ["Radar & ADS-B", "Handoff"],
   "gl4/see": ["Traffic scan", "Clear a turn"],
   "fl2/att": ["Controls", "Sight picture"],

@@ -44,15 +44,16 @@ export default {
 <li>A <strong>wide or downsloping runway</strong> can make you feel low. Trying to restore a familiar sight picture can put you high. <span class="src">AIM 8-1-5 · AFH 11</span></li></ul>
 <p>Brief the runway width, slope and lighting from current airport information. Verify the field and alignment before following a string of lights. Roads and moving trains can resemble a runway. Check altitude against distance and use available VASI or PAPI guidance. If the cues disagree and you’re unsure of your position or path, go around. <span class="src">AFH 11 · PHAK 17</span></p>`,
       kdr: { k: "False horizon, autokinesis, black hole and other approach illusions.", d: "Name the illusion and the error it causes; use a VASI or PAPI and the altimeter.", r: "Landing short on a black-hole approach.", codes: ["PA.XI.A.K8", "PA.XI.A.R3", "PA.I.H.K1k"] } },
-    { id: "equip", label: "Pilot and airplane equipment · AFH 11 · 14 CFR 91.205(c), 91.209", title: "Night equipment: pilot and airplane",
-      body: `<p><strong>You</strong>: at least one reliable flashlight (white for preflight; red or dim white in the cockpit) with spare batteries; charts for the route and the <em>adjacent</em> charts, because towns show up far away at night; an organized cockpit with everything within reach before you taxi. Set any EFB's brightness low. <span class="src">AFH 11</span></p>
-<p><strong>The airplane</strong>: day VFR equipment (91.205(b)) <em>plus</em> 91.205(c), which you can remember as <strong>FLAPS</strong>:</p>
-<p><strong>The runway looks clear on the display. Could there be a truck on it?</strong> A [[synthetic vision]] system draws terrain from a database and the aircraft’s calculated position. It can miss a temporary obstacle. An enhanced flight vision system ([[EFVS]]) uses a live sensor image, which has its own limits. On a VFR flight, you still need the required outside visibility and cloud clearance. <span class="src">PHAK 17-27–29 · 14 CFR 91.155</span></p>`,
-      viz: { type: "mnemo", opts: { set: "flaps" } },
-      body2: `<p><strong>Lights</strong>: <span class="src">14 CFR 91.209 · AIM 4-3-24 · C172S POH 7</span></p>
-<ul><li>Position lights are required from sunset to sunrise.</li>
-<li>An anticollision system, if installed, must be on, but the PIC may turn it off when it would be a hazard to safety (for example, strobes flashing back from cloud).</li>
-<li>The C172S POH warns that strobes and beacon reflected from clouds, especially at night, can produce vertigo. It also recommends using only the <em>taxi</em> light for visibility in the pattern or en route, to extend the landing light's life.</li></ul>${CFI}`,
+    { id: "equip", label: "Pilot and airplane equipment · AFH 11 · 14 CFR 91.205(c), 91.209", title: "What do you need after dark?",
+      first: { more: "Night equipment, aircraft lights and vision displays", text: `The landing light works. The left position light is dark. You have an excellent flashlight. Can you take off after sunset?</p><p><strong>Keep two lists.</strong> Your kit helps you see and read. The airplane’s lights also help others see you. A flashlight can’t replace that failed position light.` },
+      body: `<p><strong>Your kit.</strong> Test a dimmable flashlight and keep it and spare batteries within reach. Use white for preflight. Red can help preserve adaptation but distort chart colors. Use dim white for those details. Set the tablet brightness before taxi. Carry chart coverage beyond the route so you can identify distant towns. <span class="src">AFH 11</span></p>
+<p><strong>The airplane.</strong> Add [[night VFR equipment]] to the day list. <strong>FLAPS</strong> covers spare fuses where applicable, an electric landing light for hire, an approved anticollision system, approved position lights and enough power for all installed electrical and radio equipment. Check the airplane’s own required equipment and limitations as well. <span class="src">14 CFR 91.205(b)–(c)</span></p>`,
+      viz: [{type:"mnemo", opts:{set:"flaps"}},{type:"vision-systems"}],
+      body2: `<h3>Which lights should be on?</h3>
+<p>In the lower 48, use position lights from sunset to sunrise. Operate the installed anticollision lights day and night. The pilot in command may turn them off when operating conditions make that safer. For example, if strobes would dazzle another pilot on the ramp, keep them off while that hazard exists. <span class="src">14 CFR 91.209 · AIM 4-3-24</span></p>
+<p>The 172S NAV III handbook warns that reflected flashes can cause vertigo. For this version it also recommends the taxi light to enhance visibility in the pattern or en route and preserve the landing lamp. Follow the procedures for the airplane you fly. <span class="src">C172S POH 4, 7</span></p>
+<h3>The runway looks clear on the display.</h3>
+<p>Try <strong>Three views</strong>. [[Synthetic vision]] draws a terrain database using your aircraft’s calculated position. A temporary obstacle can be missing. An enhanced flight vision system ([[EFVS]]) uses a live sensor image, which also has limits. On a VFR flight, you still need the required flight visibility and cloud clearance. <span class="src">PHAK 17 · 14 CFR 1.1, 91.155</span></p>`,
       kdr: { k: "Personal equipment; 91.205(c) night equipment; 91.209 lights.", d: "Brief the flashlight, charts and the airplane's night equipment.", r: "Discovering an inoperative position light after dark.", codes: ["PA.XI.A.K3", "PA.XI.A.K4", "PA.I.B.K3", "PA.XI.A.R7"] } },
     { id: "poslights", label: "Reading position lights · AFH 11", title: "Reading position lights",
       first: { more: "Wingtip colors, tail lights and closure", text: `Your airplane is flying north. Another airplane is straight ahead. Watch <strong>the other pilot’s left wing</strong> as you turn the traffic from 270° to 180°. Its red light ends up on your right.</p><p>Switch to <strong>Lights only</strong> to hide the outline in the windshield. The colors give you a clue to orientation. Keep checking relative bearing, distance and movement.` },
@@ -149,6 +150,14 @@ export default {
 };
 
 export const reasoning = {
+  "equip": {
+    question: "Why can a perfectly drawn runway hide a truck?",
+    why: "A synthetic display uses an aircraft position and stored terrain to draw the runway. A temporary vehicle can be absent even when the map and the calculated position are accurate.",
+    change: "The sensor picture also looks empty. Is that enough evidence to keep descending when your outside references disappear on a VFR flight?",
+    answer: "No. Contrast and sensor limits can hide hazards too. Maintain VFR, and if the runway or the approach is in doubt, go around while you still have a safe way out.",
+    find: "synthetic vision,SVS,infrared,enhanced flight vision,EFVS,night equipment,FLAPS",
+    source: "PHAK 17 · AIM 5-4-22 · 14 CFR 91.155",
+  },
   "def": {
     question: "Why can a flight logged entirely as day still require position lights?",
     why: "In the contiguous US the lights rule starts at sunset. There is still civil twilight left, and that time counts as day for logging.",

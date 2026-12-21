@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl15-17": [
+    "You’re checking night equipment in a trainer that uses only circuit breakers. Which FLAPS reminder still applies even without replaceable fuses?",
+    "An adequate electrical source for all installed electrical and radio equipment", "Three spare circuit breakers of every rating used in flight",
+    "The spare-fuse item refers to fuses. Power for installed loads remains a separate requirement. Verify the actual equipment and limitations for your airplane.", "14 CFR 91.205(c)"
+  ],
   "gl15-01": [
     "Sunrise is 06:45 and morning civil twilight starts at 06:15. You land to a full stop at 05:55. Which of the two night windows still applies?",
     "Only the window for logging night time", "Both logging night and the passenger-currency window",
