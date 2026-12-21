@@ -123,9 +123,58 @@ function powerMode(host,draft) {
   F.on(() => Object.assign(draft,{src,fail}));
   return { destroy: () => F.destroy() };
 }
+// Practice at the learner’s pace. Each column freezes one instant, including
+// the start of a correction when a conventional VSI may still show a climb.
+// The pitch and tach readings illustrate one flight, never performance targets.
+const cruise={pitch:0,rpm:2300,kt:100,ft:4500,fpm:0};
+const climb={pitch:6,rpm:2450,kt:80,ft:4400,fpm:600};
+const drills=[
+  ["Climb",[
+    [cruise,"Start in level flight","Find 100 knots and 4,500 ft. In this example the plan is to climb at 80 knots on the same heading. Which two instruments will show your inputs first?"],
+    [{...cruise,pitch:6,rpm:2450},"Set attitude and climb power","The nose comes up and RPM rises. The performance needles are still near their starting points. Predict what will happen to airspeed and altitude."],
+    [{...climb,ft:4600},"Check the climb","Airspeed settles at 80 knots and altitude passes 4,600 ft. The VSI confirms a climb. Return to attitude, check heading and trim off steady pressure."]
+  ]],
+  ["Descent",[
+    [cruise,"Plan to hold 100 knots","At 4,500 ft the airplane is level. How could you start a descent without letting airspeed run away?"],
+    [{...cruise,pitch:-3,rpm:1900},"Set up the descent","Reduce power and lower the nose a little. Compare airspeed and altitude as the airplane responds. Avoid a second correction based on the VSI alone."],
+    [{...cruise,pitch:-3,rpm:1900,ft:4400,fpm:-500},"The speed held","The altimeter is moving down through 4,400 ft. Airspeed is still 100 knots. The VSI now shows a descent. Include heading, bank and coordination in your scan."]
+  ]],
+  ["Level off",[
+    [climb,"Stop the climb at 4,500 ft","You’re climbing through 4,400 ft at 600 ft/min. Start anticipating the level-off. What might happen if you wait for 4,500 ft?"],
+    [{...climb,pitch:0,ft:4460},"Lead the altitude","Pitch is coming down. The airplane still has upward motion and the VSI takes time to respond. Let airspeed build, then set cruise power and retrim."],
+    [cruise,"Check the level-off","Altitude holds at 4,500 ft as airspeed settles at 100 knots. Compare with the attitude and power settings and take another look at the heading."]
+  ]]
+];
+function scanPanel(host,draft){
+  const F=frame(host,{cls:"instp ipx capin scan-panel",corners:{tl:"Sample panel",tr:"Practice"}});
+  F.root.insertBefore(F.ctrl,F.stage);
+  const grid=h("div",{class:"ip-grid"}),cells={};
+  F.stage.append(grid);
+  for(const [key,name,g] of CELLS)cells[key]=instrument(grid,key,name,{"data-g":g});
+  let drill=draft.drill??0,phase=draft.phase??0;
+  chips(F.ctrl,drills.map(([name],i)=>[i,name]),drill,v=>{
+    drill=v;phase=0;steps.set(0);render();
+  },{label:"Maneuver"});
+  const steps=chips(F.ctrl,[[0,"1 · Start"],[1,"2 · Set"],[2,"3 · Check"]],phase,v=>{phase=v;render();},{label:"Stage"});
+  function render(){
+    const [v,title,why]=drills[drill][1][phase];
+    Object.assign(draft,{drill,phase});
+    for(const [k,,g,face,reading] of CELLS){
+      const el=cells[k];
+      el.querySelector(".ip-face").replaceChildren(face(v));
+      el.querySelector(".ip-read").textContent=reading(v);
+      el.classList.toggle("on",phase===1?g==="ctl":phase===2&&g==="perf");
+    }
+    F.caption(["Example · 120° heading","Control instruments","Performance instruments"][phase],title);
+    F.explain(`<p>${why}</p>`);
+  }
+  render();zoomUI(F,grid,cells,draft);
+  return F;
+}
 export function mount(host, opts = {}) {
   const draft=opts.draft || {};
   if (opts.power) return powerMode(host,draft);
+  if (opts.scan) return scanPanel(host,draft);
   const F = frame(host, { cls: "instp ipx capin", corners: { tl: "Round gauges", tr: "Example readings" } }); F.root.insertBefore(F.ctrl, F.stage);
   let {grp=null,sit="level"}=draft;
   let v = { ...SIT[sit].ctl, ...SIT[sit].perf }, tmr = 0;

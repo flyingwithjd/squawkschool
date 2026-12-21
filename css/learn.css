@@ -3829,3 +3829,12 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.wx-view.check-panel .ctrl .chip {justify-content:center;padding-inline:3px;font-size:clamp(13px,3.6cqi,16px)}
 .viz.wx-view.check-panel .ctrl>.chips:last-child {border-top:1px solid #33475d;padding-top:10px}
 .viz.wx-view.check-panel .ctrl>.chips:last-child .chip {font-weight:650}
+
+.viz.wx-view.lost-horizon .ctrl>:is(.chips,.slider) {width:100%}
+.viz.wx-view.lost-horizon .chips {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
+.viz.wx-view.lost-horizon .ctrl .chip {justify-content:center;font-size:clamp(13px,3.8cqi,16px);padding-inline:3px}
+
+
+.viz.instp.ipx.scan-panel:not(.ippow) .ctrl .chips:is(:first-of-type,:last-child) {grid-template-columns:repeat(3,minmax(0,1fr))}
+.viz.instp.ipx.scan-panel .ip-cell.on {border-color:var(--acc)}
+.viz.instp.ipx.scan-panel .ip-cell.on .ip-read {color:var(--gold)}

@@ -462,7 +462,7 @@ export function sketch(unit,id,step) {
     case "tfr": return routeRestriction(next);
     case "fog":return valleyFog(next);
     case "storm":return stormCase(next);
-    case "wave": case "front": case "nightwx": case "micro": case "imc": return weather(id);
+    case "wave": case "front": case "nightwx": case "micro": return weather(id);
     case "gun": return lightSignal(id,next);
     case "nordo": return next?lightSignal(id,next):radios("10 MI · VFR","TRANSMIT + RECEIVE OUT");
     case "dark":return radios("NIGHT","PANEL + RADIO OUT");
@@ -475,7 +475,7 @@ export function sketch(unit,id,step) {
     case "fire":return panelSmoke(next);
     case "horn": return climbWarning(next);
     case "static":case "alt":case "pitot":case "turb":case "mag":case "carb":
-    case "accel":case "wingdrop":case "fix":case "vac":case "spinrec":
+    case "accel":case "wingdrop":case "imc":case "fix":case "vac":case "spinrec":
       return instruments(id,next);
     case "tired":return strip("FITNESS",["SLEEP","5 hours"],["SHIFT","12 hours"]);
     case "alc":return timeline("10 PM","8 AM","LAST DRINK","FLIGHT");

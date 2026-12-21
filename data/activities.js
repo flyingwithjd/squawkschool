@@ -290,10 +290,10 @@ export const ACTIVITIES = {
   "gl13/compass": ["Turn right from north, then from south. Compare the two readings. Try Read cards to see why the numbers run opposite ways."],
   "gl13/oat": ["Pick a stage and an observation. Decide whether the indication makes sense before you check the explanation."],
   // FL11 · Basic Attitude Instrument Flying
-  "fl11/cp": ["Choose Nose up. Trace the change from a control instrument to the performance instruments."],
-  "fl11/man": ["Pick a lead for the rollout and select See the result. Repeat in the other direction."],
+  "fl11/cp": ["Choose Climb and tap Set. Predict the next airspeed, altitude and vertical speed trends. Tap Check to see what followed."],
+  "fl11/man": ["Pick how early to start leveling the wings. Try the rollout, then change direction and speed."],
   "fl11/ua": ["Read each panel before choosing a response. In which panel does one instrument disagree with the rest?"],
-  "fl11/t180": ["Advance the turn in small steps. Compare elapsed time with the heading change."],
+  "fl11/t180": ["Set 180° of heading change. Compare the endpoint in calm air with winds from the north and south. Try a shallower bank."],
   // GL14 · Navigation
   "gl14/charts": ["Select the same feature at both scales. Which view helps you identify details near the airport?"],
   "gl14/latlong": ["Keep the local time fixed. Switch between standard and daylight saving time and check the UTC date."],

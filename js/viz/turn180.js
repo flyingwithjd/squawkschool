@@ -1,39 +1,83 @@
-// The 180° turn out of clouds (AFH FAA-H-8083-3C ch 18; FAA-H-8083-15B): a top view, not to scale, of an airplane that
-// has flown into cloud and turns back the way it came, wings banked no more than 10° as the AFH advises a pilot without
-// instrument training, holding altitude. The slider is time since the turn began; the attitude indicator shows the bank.
-// Rate: 1,091 × tan(bank) ÷ TAS (kt) degrees per second. Static scene.
-import { slider, row } from "./base.js?v=c7741bf882";
-import { pxScene, T, L, C, P, ACC, INK, GRAY } from "./kit.js?v=c7741bf882";
-import { drawAI } from "./attind.js?v=c7741bf882";
-const D = Math.PI / 180, TAS = 100, BANK = 10, RATE = (1091 * Math.tan(BANK * D)) / TAS, TT = Math.ceil(180 / RATE);
-const halo = (t) => { t.setAttribute("stroke", "#0a0a0a"); t.setAttribute("stroke-width", 3); t.setAttribute("paint-order", "stroke"); return t; };
+// AFH 18. A turn is conditional on terrain and a safe route. Compare the
+// same time in a moving air mass and in still air. No predicted cloud edge.
+import {slider,chips} from "./base.js?v=c7741bf882";
+import {weatherWindow} from "./weather-window.js?v=c7741bf882";
+import {levelTurn} from "./turn-rate.js?v=c7741bf882";
+import {headingText} from "./magnetic-card.js?v=c7741bf882";
+import {hi} from "./round-gauges.js?v=c7741bf882";
+import {edge,steel,halo,overhead,shadow} from "./drafting.js?v=c7741bf882";
+import {box,arrow,line,dot,path,label,poly,grid,many,group,ink,dim,gold,blue,rad} from "./plot.js?v=c7741bf882";
 
-export function mount(host) {
-  let t = 0;
-  const S = pxScene(host, { cls: "t180", corners: { tl: "Top view · not to scale", tr: "AFH 18" } }, draw);
-  slider(row(S.F.ctrl), { label: "Time in turn", min: 0, max: TT, step: 1, value: 0, fmt: (v) => `${v} s`, oninput: (v) => { t = +v; S.redraw(); } });
-  function draw(g, W, H, top) {
-    const ph = W < 520, mapW = ph ? W : W * 0.66, cy0 = top + (H - top) * 0.48, R0 = Math.min((H - top) * 0.28, mapW * 0.18);
-    const sx = mapW * 0.05, cx = ph ? mapW * 0.5 : mapW * 0.58;   // turn starts at (cx, cy0 + R0) heading east; a left turn would go north first. We turn right: center below.
-    // cloud around the turn
-    { const ccx0 = cx + R0 * 0.25, rx = R0 * 1.55, ry = R0 * 1.4; let d = ""; for (let a = 0; a <= 72; a++) { const t = (a / 72) * 2 * Math.PI, k = 1 + 0.035 * Math.sin(9 * t); d += (a ? "L" : "M") + (ccx0 + Math.cos(t) * rx * k).toFixed(1) + "," + (cy0 + Math.sin(t) * ry * k).toFixed(1); }
-      P(g, d + "Z", { fill: "rgba(242,241,236,.10)", stroke: "rgba(242,241,236,.35)", w: 1.2 }); halo(T(g, ccx0 + rx * 0.35, cy0 - ry * 0.72, "cloud", { size: 11, fill: GRAY, anchor: "middle" })); }
-    // inbound track, then the turn: right turn around a center below the entry point
-    const ey = cy0 - R0, ccx = cx, ccy = cy0;   // entry at top of circle heading east
-    L(g, sx, ey, cx, ey, { stroke: GRAY, w: 2, dash: "6 5" }); halo(T(g, sx, ey - 10, "into the cloud", { size: 11, fill: GRAY }));
-    const done = Math.min(180, RATE * t), arc = (deg) => [ccx + R0 * Math.sin(deg * D), ccy - R0 * Math.cos(deg * D)];
-    let d = `M${cx},${ey}`; for (let a = 2; a <= 180; a += 2) d += ` L${arc(a).join(",")}`; P(g, d, { stroke: "rgba(242,241,236,.25)", w: 1.6, dash: "3 4" });
-    if (done > 0) { let d2 = `M${cx},${ey}`; for (let a = 2; a <= done; a += 2) d2 += ` L${arc(a).join(",")}`; d2 += ` L${arc(done).join(",")}`; P(g, d2, { stroke: ACC, w: 3 }); }
-    if (done >= 180) L(g, cx, cy0 + R0, sx, cy0 + R0, { stroke: ACC, w: 3, arrow: true });
-    halo(T(g, sx, cy0 + R0 + 18, "back out the way you came", { size: 11, fill: done >= 180 ? INK : GRAY }));
-    // airplane marker
-    const [px, py] = arc(done), hd = done * D; P(g, `M${px + Math.cos(hd) * 9},${py + Math.sin(hd) * 9} L${px - Math.cos(hd) * 7 - Math.sin(hd) * 6},${py - Math.sin(hd) * 7 + Math.cos(hd) * 6} L${px - Math.cos(hd) * 7 + Math.sin(hd) * 6},${py - Math.sin(hd) * 7 - Math.cos(hd) * 6} Z`, { fill: INK, stroke: "none" });
-    // attitude indicator
-    const bank = done < 180 && t > 0 ? BANK : 0, air = ph ? Math.min(34, (H - top) * 0.13) : Math.min(70, W * 0.1);
-    drawAI(g, ph ? W - air - 8 : W * 0.84, ph ? H - air - 8 : cy0, air, 0, bank);
-    const hdg = (90 + done) % 360, hs = String(Math.round(hdg) || 360).padStart(3, "0");
-    S.F.caption(`${t} s · heading ${hs}° · ${Math.round(done)}° of 180°`, done >= 180 ? "Wings level, heading out" : t === 0 ? "Known clear route behind you" : `${BANK}° bank, holding altitude`);
-    S.F.explain(`At ${TAS} knots, a ${BANK}° bank turns about ${RATE.toFixed(1)}° a second, so 180° takes about ${TT} seconds; a standard-rate turn (3° a second) would need about 15° of bank. This diagram assumes a safe route behind you and no wind. Stabilize on instruments and seek ATC help promptly. The safest time to change course is while you still have good visibility. <span class="src">AFH 18 · FAA-H-8083-15B · AIM 6-2</span>`);
+const speed=100;
+export function reversal(bank,wind,degrees){
+  const {deg,feet}=levelTurn(speed,bank),r=feet*.3048/1852;
+  const seconds=degrees/deg,drift=wind*seconds/3600;
+  return {heading:90+degrees,deg,seconds,drift,east:r*Math.sin(rad(degrees)),south:r*(1-Math.cos(rad(degrees)))+drift};
+}
+function airplane(cx,cy,heading){
+  // Keep the projecting nose and the rear stabilizer legible at map scale.
+  return halo(cx,cy,25,gold)+dot(cx,cy,19,shadow,gold+"a8",1)+
+    group(path("M-2 -4V-10L0 -12 2 -10V-4H16V-1L2 0 1 8H5V10H-5V8H-1L-2 0 -16 -1V-4Z",gold,.8,"#bb8541")+
+      path("M-3 -12H3M-1.6 -6H1.6",ink,1.1),cx,cy,heading)+overhead(cx,cy,40,heading);
+}
+const scale=44, x=88, y=41;
+const at=({east,south})=>[x+east*scale,y+south*scale];
+const nm=d=>Math.abs(d).toFixed(2)+" NM";
+const clock=s=>Math.floor(Math.round(s)/60)+":"+String(Math.round(s)%60).padStart(2,"0");
+const windText=w=>w===0?"Calm":Math.abs(w)+" kt from "+(w>0?"N":"S");
+const moves=n=>n?nm(n)+(n>0?" S":" N"):"None";
+function map(bank,wind,deg,p){
+  const [cx,cy]=at(p);
+  const trace=(n,w)=>poly(Array.from({length:Math.ceil(n/2)+1},(_,i)=>at(reversal(bank,w,Math.min(i*2,n)))));
+  const [ex,ey]=at(reversal(bank,wind,180));
+  const [,ref]=at(reversal(bank,0,180));
+  const drift=wind?line(54,ey,ex,ey,blue,1.2,"3 3")+line(54,ref,ex,ref,steel,1.3,"3 3")+
+    arrow(54,ref,54,ey,blue,2,5):"";
+  const swath="M-12 103L41 107 69 91 127 107 171 81 215 86";
+  return box(0,0,210,260,"#0c1a2b","none",0)+
+    path("M18 0L31 58 46 75 68 75 115 124 139 178 183 198 202 224 M158 0V60L199 97 M2 160L57 167 123 154 162 160 210 125 M124 226L149 203 198 208",edge+"8c",1)+
+    path(swath,"#233e57",5)+path(swath,"#103048",2.6)+
+    grid(0,0,209,242,9,11)+
+    // Wind acts on entry too, while the nose is still pointing east.
+    arrow(6,y-82*wind/speed,x-10,y-10*wind/speed,dim,1.8,6)+
+    dot(x,y,3,gold)+path(trace(180,wind),gold+"59",3)+
+    (wind?`<path d="${trace(180,0)}" stroke="${dim}" stroke-width="1.45" fill="none" stroke-dasharray="4 4"/>`:"")+
+    drift+dot(ex,ey,3,gold)+
+    (deg?path(trace(deg,wind),gold,3.3):"")+
+    line(117,231,161,231,ink,1.5)+many(2,i=>line(117+i*44,227,117+i*44,235,ink,1.5))+
+    label(139,249,"1 NM",dim,"middle",15)+label(189,23,"N",ink,"middle",15)+arrow(189,55,189,30,ink,1.4,6)+
+    (wind?many(3,i=>arrow(184+i*7,wind>0?194:222,184+i*7,wind>0?222:194,blue,1.4,5)):"")+
+    airplane(cx,cy,p.heading);
+}
+export function mount(host,{draft={}}={}){
+  const {F,draw,svg}=weatherWindow(host,"lost-horizon","Track in a turn",308,"AFH 18");
+  let bank=draft.bank??10,wind=draft.wind??16;
+  const progress=slider(F.ctrl,{label:"Heading change",min:0,max:180,step:5,value:draft.degrees??90,fmt:v=>v+"°",oninput:render});
+  chips(F.ctrl,[[5,"5° bank"],[10,"10° bank"]],bank,v=>{bank=v;render();},{label:"Established right bank"});
+  chips(F.ctrl,[16,0,-16].map(w=>[w,windText(w)]),wind,v=>{wind=v;render();},{label:"Wind blowing from"});
+  function render(){
+    const degrees=progress.value,p=reversal(bank,wind,degrees),hdg=headingText(p.heading);
+    Object.assign(draft,{bank,wind,degrees});
+    const south=nm(p.south),shift=moves(p.drift);
+    const art=map(bank,wind,degrees,p)+
+      line(210,0,210,255,edge)+label(285,163,hdg,ink,"middle",21)+
+      label(285,190,speed+" KT TAS",dim,"middle",15)+
+      label(285,213,"R "+bank+"° BANK",dim,"middle",15)+
+      label(285,237,p.deg.toFixed(2)+"°/s",gold,"middle",18)+
+      box(0,256,360,52,shadow,"none",0)+line(0,256,360,256,edge)+
+      [["TIME",clock(p.seconds)],["WIND DRIFT",shift],["FROM START",nm(Math.hypot(p.south,p.east))]].map(([key,val],i)=>{
+        const a=[49,171,298][i];
+        return label(a,275,key,dim,"middle",14)+label(a,298,val,i===1?blue:ink,"middle",17);
+      }).join("");
+    const headline=degrees===180?"Opposite heading, different track":degrees===0?"A turn needs room":"Watch the heading and track";
+    const detail=degrees===180?`At ${hdg} you’re ${south} south of the turn entry. Even in calm air the turn moves you two radii sideways. You still need a safe route to visual conditions.`:
+      "The airplane starts eastbound at 090°. Gold traces the ground track. "+(wind?"The dashed line shows calm air. The blue arrow measures drift by the end of the turn.":"Try adding wind. It shifts your path even with the same bank and heading change.");
+    draw(art,`${windText(wind)}. From 090° in a ${bank}° right bank. After ${Math.round(p.seconds)} seconds, heading ${hdg}, ${nm(p.east)} east and ${south} ${p.south<0?"north":"south"} of the start. Displacement due to wind ${shift}.`,
+      headline,detail,"Assume a safe route confirmed for this example. Level, coordinated turn at 100 kt true airspeed. Roll-in and rollout time excluded.");
+    const face=hi(p.heading);
+    for(const [k,v] of Object.entries({x:218,y:6,width:134,height:134,"aria-hidden":true}))face.setAttribute(k,v);
+    svg.append(face);
   }
-  return { destroy() { S.F.destroy(); } };
+  render();
+  return F;
 }

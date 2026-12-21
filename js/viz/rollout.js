@@ -25,7 +25,7 @@ export function rollPlan({dir,target,kt}, lead) {
   return { duration, at };
 }
 
-export function mount(host) {
+export function mount(host,{draft={}}={}) {
   const choice = h("div",{class:"worked-choice",role:"group","aria-label":"Assigned turn"});
   const attitude = instrumentCase("Bank angle");
   const setBank = drawAI(attitude, 0, 0, 89, 0, 0);
@@ -34,7 +34,7 @@ export function mount(host) {
   const angle = h("span",{}), reading = h("span",{});
   const instruments = h("div",{class:"roll-instruments","aria-hidden":"true"},h("div",{},attitude,angle),h("div",{},dial,reading));
   const label = h("span",{class:"roll-set"});
-  const slider = h("input",{type:"range",min:0,max:16,step:1,value:0,"aria-label":"Degrees before the assigned heading"});
+  const slider = h("input",{type:"range",min:0,max:16,step:1,value:draft.lead??0,"aria-label":"Degrees before the assigned heading"});
   const play = h("button",{class:"btn worked-toggle",type:"button"});
   const result = h("p",{class:"roll-feedback",role:"status"});
   const summary = h("p",{class:"worked-cue"});
@@ -44,7 +44,7 @@ export function mount(host) {
     h("div",{class:"worked-top"},h("span",{class:"label"},"Try a turn"),h("h3",{},"When would you start leveling the wings?")), stage, info);
   host.append(section);
 
-  let raf = 0, selected = 0, plan;
+  let raf = 0, selected = draft.turn??0, plan;
   const hdg = headingText;
   function draw(time) {
     const {bank, heading} = plan.at(time);
@@ -106,5 +106,5 @@ export function mount(host) {
   });
   slider.oninput = setup;
   setup();
-  return {destroy: stop};
+  return {destroy(){stop();Object.assign(draft,{turn:selected,lead:slider.valueAsNumber});}};
 }

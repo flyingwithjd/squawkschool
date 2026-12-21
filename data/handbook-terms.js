@@ -119,6 +119,11 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Control and performance|control performance method",
+  "Cross-check|instrument scan|radial scan|instrument cross check",
+  "Fixation|fixating|fascination",
+  "Omission error|omission",
+  "Emphasis error|overemphasis",
   "Magnetic dip|inclination of the magnetic field|dip error",
   "Lubber line|compass index",
   "UNOS|undershoot north overshoot south",
@@ -726,15 +731,10 @@ group("", "PHAK Glossary, AIM 1-1", [
 group("fl11/cp", "PHAK Ch 8, Instrument Flying Handbook", [
   ["Attitude instrument flying", "Control by reference to flight instruments. For a VFR pilot, instrument practice builds emergency skills. It does not authorize flight into instrument conditions."],
   ["Fundamental skills", "Cycle through cross-checking, interpreting the indications and controlling the airplane. Keep sampling performance after the correction."],
-  ["Cross-check|instrument scan", "Move attention between instruments, comparing the picture and trends. Two instruments fed by one failed sensor can agree."],
-  ["Control and performance", "An instrument technique. Set pitch, bank and power, trim, check the resulting performance, then make a measured correction."],
   ["Primary and supporting", "An alternative scan technique. Identify which indication best measures each objective for this maneuver and use other indications to confirm it."],
   ["Direct indication", "An instrument shows the quantity you want to know, such as bank on a working attitude indicator."],
   ["Indirect indication", "A related quantity suggests what is changing. Falling airspeed at steady power may support a climb indication. Cross-check before acting."],
   ["Trend", "The direction and rate at which an indication is changing. A climb passing 2,950 feet calls for different action than a descent through the same altitude."],
-  ["Fixation|fixating|fascination", "Attention sticks to one item, like a wandering heading, while other cues go unchecked. Widen the scan and return to priorities."],
-  ["Omission error", "One part of the instrument scan gets skipped. A pilot can hold pitch beautifully while forgetting to check power or heading."],
-  ["Emphasis error", "An indication gets a disproportionate share of attention. Cross-check what the maneuver actually requires."],
   ["Overcontrolling", "Corrections are too large, frequent or late, often producing oscillations. Release excess grip, set a small correction and watch its effect."],
 ]);
 

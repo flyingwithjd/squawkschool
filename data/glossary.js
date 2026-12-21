@@ -1,6 +1,11 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Control and performance": { def: "An instrument flying method. Establish attitude and power, trim, cross-check the result and make a measured correction. Continue sampling performance.", src: "IFH 6", page: "fl11/cp" },
+  "Cross-check": { def: "Compare indications and trends as you move your attention around the panel. Notice common sources too. Two instruments can agree because the same sensor failed.", src: "IFH 6", page: "fl11/cp" },
+  "Fixation": { def: "Attention sticks to one indication, such as a wandering heading, while speed or altitude slips away. Widen your scan and check the effect of your last input.", src: "IFH 6", page: "fl11/cp" },
+  "Omission error": { def: "Part of the scan gets skipped. A pilot can keep checking attitude and heading yet miss a decaying airspeed in a climb.", src: "IFH 6", page: "fl11/cp" },
+  "Emphasis error": { def: "A pilot gives one indication too much weight. For instance, chasing a lagging VSI can upset a stable climb at the correct speed.", src: "IFH 6", page: "fl11/cp" },
   "Magnetic dip": { def: "The tilt of Earth’s magnetic field from horizontal. It is near zero at the magnetic equator and steep near either magnetic pole. The vertical component helps cause compass errors during turns and speed changes.", src: "PHAK 8", page: "gl13/compass" },
   "Lubber line": { def: "A fixed index on the compass case aligned with the airplane’s longitudinal axis. Read the marking opposite this index to find compass heading.", src: "PHAK 8", page: "gl13/compass" },
   "UNOS": { def: "A Northern Hemisphere memory aid for magnetic compass turns. Undershoot north and overshoot south on the compass indication as you roll out. The card settles as the wings level. Actual error varies.", src: "PHAK 8", page: "gl13/compass" },

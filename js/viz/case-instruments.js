@@ -65,6 +65,37 @@ function attitude(roll){
     group(card,0,0,-roll)+path("M-42 0H-17L-10 6 M42 0H17L10 6",shadow,6)+
     path("M-42 0H-17L-10 6 M42 0H17L10 6",gold,3)+dot(0,0,3,gold,bg,1)+dot(0,54,7,bg,steel));
 }
+// Pair the gyro with one other source so a student can catch a scan
+// omission. All readings are repeated in the decision stem.
+function altitudeError(second){
+  const tape=box(163,5,191,146,shadow,edge,8)+
+    label(229,25,"ALT · FT",dim,"middle",14)+label(309,25,"SET",blue,"middle",14)+
+    line(275,32,275,143,edge)+
+    many(21,i=>line(i%5?182:174,37+5*i,191,37+5*i,i%5?steel:metal,i%5?.9:1.5))+
+    label(230,43,"4,900",dim,"middle",14)+label(230,67,"4,800",dim,"middle",14)+label(230,117,"4,600",dim,"middle",14)+label(230,142,"4,500",blue,"middle",14)+
+    path("M177 87L191 72H268V102H191Z",ink,1.5,bg)+label(229,93,"4,700",ink,"middle",20)+
+    path("M274 137L285 126H345V146H285Z",blue,1.4,"#122b42")+label(314,142,"4,500",blue,"middle",14);
+  const cue=second?line(296,87,296,122,gold,1.8)+line(288,87,304,87,gold,1.8)+
+    line(288,122,304,122,gold,1.8)+label(314,76,"+200",gold,"middle",17):
+    group(path("M-47 -24V-45H-26 M26 -45H47V-24 M47 24V45H26 M-26 45H-47V24",gold,2),80,78);
+  return attitude(0)+tape+cue;
+}
+function horizonLost(second){
+  const haze=box(165,6,188,144,"#50647a",edge,8)+
+    many(7,i=>path(`M171 ${26+i*12}q35 -18 86 -2t90 -6`,i%2?"#7b90a538":"#93a2af28",11))+
+    path("M168 6H349V15Q269 3 171 18Z M165 6L174 6L192 109H178Z M351 7L341 7L327 109H346Z",steel,.85,"#1a2a3e")+
+    path("M166 113Q195 94 269 98L352 104V150H166Z",metal,1,"#0c1725")+
+    line(213,85,224,85,metal,1.4)+line(263,85,273,85,metal,1.4)+
+    path("M223 96V79Q231 69 243 69Q255 69 264 79V96Z",steel,1,shadow)+
+    path("M229 85H257M233 80H253M233 91H253",metal,1.5)+
+    label(259,132,"No horizon",ink,"middle",16);
+  const radio=box(162,5,193,146,"#192a3b",edge,10)+
+    box(174,15,169,98,bg,steel,5)+label(189,40,"COM 1",gold,"start",15)+label(330,40,"ACTIVE",green,"end",14)+
+    line(183,50,334,50,edge)+label(258,75,"Approach",ink,"middle",19)+
+    many(34,i=>{const h=2+Math.abs(Math.cos(i*.27)*Math.sin(i*.72))*9;return line(192+4*i,95-h,192+4*i,95+h,blue,2.1);})+
+    [189,328].map(x=>dot(x,132,12,shadow,steel,2)+line(x,122,x,129,metal,1.8)).join("")+label(258,137,"4,500 ft",ink,"middle",16);
+  return attitude(0)+(second?radio:haze);
+}
 function suction(second){
   // A real horizon in the same frame as the false bank.
   const weather=second?path("M164 76Q171 52 196 64Q208 42 231 57Q246 38 273 63Q301 48 333 60L338 78H164Z",steel,.9,"#3b4e60"):"";
@@ -89,7 +120,8 @@ export function instruments(id,second){
       (second?path("M10 78H29M128 78H147M78 12V30M78 125V143",steel,1.3):
         path("M29 44A59 59 0 1 1 43 126M58 124L43 126L48 139",gold,2.5))+
       (second?header("Rotation","Stopped","Next step?"):header("Stall + yaw","Rotating","With instructor"));
-    case "fix":return attitude(0)+(second?header("Level wings","+200 ft","Correction?"):header("Level wings","+200 ft","Scan paused"));
+    case "fix":return altitudeError(second);
+    case "imc":return horizonLost(second);
     default:throw Error("Unknown instrument case "+id);
   }
 }

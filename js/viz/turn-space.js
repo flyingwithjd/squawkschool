@@ -3,14 +3,11 @@
 // or roll-out segment. Distances refer to the CG, not the drawn wingspan.
 import { frame,slider,chips } from "./base.js?v=c7741bf882";
 import { s } from "../core/util.js?v=c7741bf882";
-import { box,label,line,path,grid,rad,ink,blue,dim,gold } from "./plot.js?v=c7741bf882";
+import { box,label,line,path,grid,ink,blue,dim,gold } from "./plot.js?v=c7741bf882";
 import { overhead,tailView,edge,steel } from "./drafting.js?v=c7741bf882";
 
-export function levelTurn(kt,bank){
-  const v=kt*1852/3600;
-  const rate=9.80665*Math.tan(rad(bank))/v;
-  return {feet:v/rate/.3048,deg:rate*180/Math.PI,seconds:Math.PI/(2*rate)};
-}
+import {levelTurn} from "./turn-rate.js?v=c7741bf882";
+export {levelTurn};
 const ft=x=>Math.round(x).toLocaleString("en-US")+" ft";
 const k=.046, start=28, bottom=221;
 const arc=r=>`M${start} ${bottom}a${r} ${r} 0 0 1 ${r} -${r}h20`;

@@ -2,6 +2,26 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "fl11-01": [
+    "Your instructor requests a descent at unchanged airspeed. In the control and performance method, what do you set and then check?",
+    "Set pitch and power, then compare speed and altitude trend", "Set a rate on the VSI and let pitch and power follow",
+    "Make a coordinated pitch and power change and verify what the airplane actually does. A conventional VSI can take several seconds to settle.", "IFH 6, 7"
+  ],
+  "fl11-02": [
+    "You keep moving your eyes between the attitude indicator, airspeed and altimeter but never notice a 20° heading change. What was the scan error?",
+    "Omission of heading", "Fixation on one instrument",
+    "Attention kept moving. The missing heading check let the turn escape notice. Return to a reliable attitude reference between checks.", "IFH 6"
+  ],
+  "fl11-04": [
+    "You roll out of a standard-rate turn 15° beyond target, right on altitude and airspeed. How does that compare with the private pilot ACS for this task?",
+    "Outside the 10° rollout tolerance", "Inside the 20° straight-and-level tolerance",
+    "The task matters. A turn to an assigned heading ends within 10° of the target. The 20° limit applies to straight-and-level and level-off tasks.", "ACS PA.VIII.D.S1"
+  ],
+  "fl11-08": [
+    "Why could an immediate shallow turn toward your last clear position still be unsafe?",
+    "The arc and wind could carry you toward unseen terrain", "The turn would put you on your exact inbound ground track",
+    "A shallow turn takes time and room. Keep control, call for help early and evaluate the entire return path before assuming a turn is safe.", "AFH 18 · AIM 6-2"
+  ],
   "gl13-40": [
     "At unchanged pressure altitude and calibrated airspeed you enter warmer air. What happens to true airspeed at trainer speeds?",
     "It rises because the air is less dense", "It falls because the air is less dense",

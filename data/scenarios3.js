@@ -144,25 +144,25 @@ export const SCEN3 = {
   ],
   fl11: [
     { id: "imc", t: "The horizon disappears", reading: "fl11/t180", acs: ["PA.VIII.A.R1", "PA.VIII.A.R2"], src: "AFH 18 · AIM 6-2 · AIM 6-3",
-      set: "You’re a VFR pilot in thickening haze. The last outside reference vanishes and you can’t confirm a clear route back. The flight instruments are working.",
+      set: "You’re a VFR pilot at 4,500 ft in thickening haze. The horizon vanishes. Your instruments agree the wings are level. You can’t confirm a clear route back.",
       steps: [
         { q: "Your senses tell you the airplane is banking. What do you do first?", o: [
           ["Stabilize by cross-checking the instruments.", "best", "Use reliable flight instruments to control pitch, bank and airspeed. Maintain a safe altitude and obtain help promptly."],
           ["Bank the other way until it feels level.", "poor", "The inner ear can signal a turn that isn’t happening. Correcting by feel can create a real one."],
           ["Descend to find the ground below the haze.", "poor", "An unverified descent can put you into terrain or obstacles before visibility improves."]] },
-        { q: "You have control and Approach is on frequency. Which call gives the clearest picture with your callsign?", o: [
-          ["“Mayday, VFR in IMC, need immediate help.”", "best", "State the emergency and your limits. Give location, altitude and heading as able, and ask for help reaching visual conditions."],
+        { q: "You have control. What should you include with your callsign on the Approach frequency you’re already using?", o: [
+          ["“Mayday, VFR in cloud, 4,500, need help.”", "best", "Open with Mayday, preferably three times. Give the controller your situation and limits, including position and heading as able. Request help reaching visual conditions."],
           ["“Request flight following to destination.”", "poor", "A routine service request hides the urgency and your inability to see outside."],
           ["“Request the latest weather at the field.”", "poor", "Weather is useful information, but the controller also needs to know your immediate problem."]] }],
       deb: "Ask for emergency assistance early. Tell the controller what you can safely do and what you cannot do." },
-    { id: "fix", t: "Fixation", reading: "fl11/cp", acs: ["PA.VIII.A.R5", "PA.VIII.A.R6"], src: "Instrument Flying Handbook 4–5",
-      set: "During instrument practice with an instructor you’ve held the wings perfectly level, watching just the attitude indicator. You look across and find you’re 200 feet high.",
+    { id: "fix", t: "Altitude drift", reading: "fl11/cp", acs: ["PA.VIII.A.R5", "PA.VIII.A.R6"], src: "IFH 6, 7",
+      set: "Your instructor assigns 4,500 ft under the hood. You’ve been watching only the attitude indicator and the wings are level. When you look across, the altimeter reads 4,700 ft.",
       steps: [
         { q: "What broke down in your scan?", o: [
           ["Fixation on one instrument.", "best", "A level bank tells you little about altitude trend. Return regularly to the instruments that confirm how the airplane is performing."],
           ["A normal delay in the altimeter.", "poor", "The vertical speed indicator may lag. In this case you stopped checking altitude altogether."],
           ["An error in the heading indicator.", "poor", "The problem is a missed altitude trend. A heading instrument can’t verify it."]] },
-        { q: "You have clearance and room to return to your assigned altitude. Which correction fits?", o: [
+        { q: "You’re 200 ft high with clearance and room to correct. Which adjustment fits?", o: [
           ["Set a gentle descent and check the trend.", "best", "Use small pitch and power corrections, cross-check the response and lead the level-off. Trim when stable."],
           ["Hold a steep descent to the target altitude.", "poor", "A high rate for a small error increases the chance of crossing through the target."],
           ["Watch only the altimeter until it’s back.", "poor", "This trades one fixation for another. Keep checking attitude, heading and speed too."]] }],
