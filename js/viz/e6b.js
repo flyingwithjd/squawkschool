@@ -1,67 +1,99 @@
-// E6B computer side, simplified (PHAK 16; the E6B is a circular slide rule): the inner disk turns so its rate arrow (60)
-// sits under the speed or fuel burn on the outer scale; then every outer number lines up with its inner partner.
-// Two modes: time from distance and groundspeed, and fuel from time and fuel burn (plus the 91.151 day reserve).
-// Static scene: redraws only on input or resize.
-import { slider, chips, row } from "./base.js?v=c7741bf882";
-import { pxScene, T, C, L, P, wrapT, ACC, INK, GRAY, DIM, BODY } from "./kit.js?v=c7741bf882";
-const LAB = [10, 12, 15, 20, 25, 30, 40, 50, 60, 70, 80, 90];
-const frac = (v) => { const l = Math.log10(v); return l - Math.floor(l); };
-const digits = (v) => { let d = v; while (d >= 100) d /= 10; while (d < 10) d *= 10; return d; };
-const ang = (v) => frac(v) * 2 * Math.PI;                       // 10 at the top, clockwise
-const hm = (m) => { m = Math.round(m); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min`; };
-export function mount(host) {
-  let mode = "time", gs = 100, dist = 120, gph = 8.5, mins = 72;
-  const S = pxScene(host, { corners: { tl: "Flight computer (E6B)", tr: "PHAK 16" } }, draw);
-  chips(row(S.F.ctrl), [["time", "Time en route"], ["fuel", "Fuel needed"]], mode, (v) => { mode = v; setup(); S.redraw(); }, { label: "Solve for" });
-  const r2 = row(S.F.ctrl), a = slider(r2, { label: "Groundspeed", min: 60, max: 160, step: 5, value: gs, oninput: (v) => { mode === "time" ? (gs = v) : (gph = v); S.redraw(); } });
-  const r3 = row(S.F.ctrl), b = slider(r3, { label: "Distance", min: 20, max: 200, step: 5, value: dist, oninput: (v) => { mode === "time" ? (dist = v) : (mins = v); S.redraw(); } });
-  // same two sliders in both modes (relabelled), so the controls never move
-  function re(sl, label, min, max, step, v, fmt) { sl.el.querySelector("label").textContent = label; sl.input.setAttribute("aria-label", label); Object.assign(sl.input, { min, max, step }); sl.fmt = fmt; sl.input.value = v; sl.el.querySelector("output").textContent = fmt(v); }
-  const fA = () => (mode === "time" ? `${a.value} kt` : `${(+a.value).toFixed(1)} gal/h`), fB = () => (mode === "time" ? `${b.value} NM` : `${b.value} min`);
-  a.input.addEventListener("input", () => (a.el.querySelector("output").textContent = fA())); b.input.addEventListener("input", () => (b.el.querySelector("output").textContent = fB()));
-  function setup() { if (mode === "time") { re(a, "Groundspeed", 60, 160, 5, gs, (v) => `${v} kt`); re(b, "Distance", 20, 200, 5, dist, (v) => `${v} NM`); }
-    else { re(a, "Fuel burn", 6, 12, 0.5, gph, (v) => `${(+v).toFixed(1)} gal/h`); re(b, "Time", 15, 180, 5, mins, (v) => `${v} min`); } }
-  setup();
-  function draw(g, W, H, top) {
-    const ph = W < 520, fuel = mode === "fuel";
-    const rate = fuel ? gph : gs, given = fuel ? mins : dist;            // rate arrow under `rate`; `given` read on the matching scale
-    const ans = fuel ? (mins / 60) * gph : (dist / gs) * 60;          // gallons, or minutes
-    // dial: left half on wide screens, left part on a phone
-    const R = Math.max(60, Math.min((H - top - 12) / 2, ph ? W * 0.27 : W * 0.24)), cx = (ph ? 10 : 24) + R, cy = top + (H - top - 6) / 2, ri = R - 24;
-    const rot = ang(rate) - ang(60), tg = fuel ? ang(given) + rot : ang(given);   // fuel: time on the inner disk; time: distance on the outer scale
-    const near = (t) => { const d = Math.abs(((t - tg) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI); return d < 30 / ri; };   // keep the blue answer clear of a gray label
-    C(g, cx, cy, R + 2, { stroke: INK, sw: 1.5, fill: "#0c0c0e" });
-    // outer scale (fixed): distance or fuel
-    for (let v = 10; v < 100; v += v < 20 ? 1 : v < 50 ? 2 : 5) { const t = ang(v), big = LAB.includes(v); L(g, cx + Math.sin(t) * R, cy - Math.cos(t) * R, cx + Math.sin(t) * (R - (big ? 7 : 4)), cy - Math.cos(t) * (R - (big ? 7 : 4)), { stroke: GRAY, w: 1 }); }
-    const show = ph ? [10, 15, 20, 30, 40, 50, 60, 80] : LAB;
-    for (const v of show) { const t = ang(v); if (near(t)) continue; T(g, cx + Math.sin(t) * (R - 15), cy - Math.cos(t) * (R - 15) + 4, String(v), { size: 11, anchor: "middle", fill: GRAY }); }
-    // inner disk (turns): minutes; its rate arrow (60) sits under the rate on the outer scale
-    C(g, cx, cy, ri, { stroke: INK, sw: 1.5, fill: BODY });
-    for (let v = 10; v < 100; v += v < 20 ? 1 : v < 50 ? 2 : 5) { const t = ang(v) + rot, big = LAB.includes(v); L(g, cx + Math.sin(t) * ri, cy - Math.cos(t) * ri, cx + Math.sin(t) * (ri - (big ? 7 : 4)), cy - Math.cos(t) * (ri - (big ? 7 : 4)), { stroke: DIM, w: 1 }); }
-    for (const v of show) { if (v === 60) continue; const t = ang(v) + rot; if (near(t)) continue; T(g, cx + Math.sin(t) * (ri - 15), cy - Math.cos(t) * (ri - 15) + 4, String(v), { size: 11, anchor: "middle", fill: DIM }); }
-    // rate arrow (blue triangle at inner 60)
-    { const t = ang(60) + rot, x = cx + Math.sin(t) * (ri - 2), y = cy - Math.cos(t) * (ri - 2), nx = Math.sin(t), ny = -Math.cos(t), px = -ny, py = nx;
-      P(g, `M${x},${y} L${x - nx * 12 + px * 6},${y - ny * 12 + py * 6} L${x - nx * 12 - px * 6},${y - ny * 12 - py * 6} Z`, { stroke: ACC, fill: ACC, w: 1 }); }
-    // the reading: given on one scale, answer on the other, along one radius
-    L(g, cx + Math.sin(tg) * (ri - 4), cy - Math.cos(tg) * (ri - 4), cx + Math.sin(tg) * (R + 2), cy - Math.cos(tg) * (R + 2), { stroke: ACC, w: 2 });
-    // both numbers of the reading in blue: outer (distance or gallons) and inner (minutes), on one radius
-    const blue = (r, v) => { const e = T(g, cx + Math.sin(tg) * r, cy - Math.cos(tg) * r + 4, String(Math.round(digits(v))), { size: 12, anchor: "middle", fill: ACC, weight: 700 }); e.setAttribute("stroke", "#0c0c0e"); e.setAttribute("stroke-width", "5"); e.setAttribute("paint-order", "stroke"); };
-    blue(R - 15, fuel ? ans : dist); blue(ri - 15, fuel ? mins : ans);
-    C(g, cx, cy, 4, { fill: INK });
-    // the arithmetic, beside the dial
-    const x0 = cx + R + (ph ? 14 : 30), wcol = W - x0 - 10, n = Math.max(11, Math.floor(wcol / 7.8));
-    let y = top + (ph ? 6 : 14);
-    const line = (s, o = {}) => { for (const t of wrapT(s, o.n || n)) { T(g, x0, y, t, { size: o.size || 12, fill: o.fill || GRAY, weight: o.w || 500, mono: o.mono !== false }); y += (o.lh || 17); } };
-    line(fuel ? "TIME × FUEL BURN" : "DISTANCE ÷ GROUNDSPEED", { size: 11, fill: GRAY });
-    line(fuel ? `${mins} min × ${gph.toFixed(1)} gal/h` : `${dist} NM ÷ ${gs} kt`, { fill: INK, size: ph ? 12 : 13 });
-    y += ph ? 9 : 14; line(fuel ? `= ${ans.toFixed(1)} gal` : `= ${hm(ans)}`, { fill: ACC, size: ph ? Math.min(16, wcol / 8.1) : 22, w: 700, lh: ph ? 22 : 30, n: 14 });
-    if (fuel) { const res = Math.round(gph * 5) / 10, tot = Math.round(ans * 10) / 10 + res; line(`+ day reserve, 30 min: ${res.toFixed(1)} gal`, { size: 12 }); line(`= ${tot.toFixed(1)} gal minimum`, { fill: INK, size: 12, w: 600 }); }
-    else line(`${(ans / 60).toFixed(2)} h`, { size: 12 });
-    y += ph ? 4 : 10; line(fuel ? "OUTER: GALLONS · INNER: MINUTES" : "OUTER: NM · INNER: MINUTES", { size: 11, fill: GRAY, lh: 16 });
-    y += ph ? 4 : 8;
-    if (!ph || H - y > 60) line(fuel ? `On the dial: ▲ under ${gph.toFixed(1)} (read as ${Math.round(digits(gph))}); above ${mins} on the disk, read ${ans.toFixed(1)}.` : `On the dial: ▲ under ${gs}; under ${dist} on the outside, read ${Math.round(ans)} min.`, { size: 12, mono: false, n: Math.floor(wcol / 6.6), lh: 16 });
-    S.F.caption(fuel ? `${mins} min at ${gph.toFixed(1)} gal/h` : `${dist} NM at ${gs} kt`, fuel ? `${ans.toFixed(1)} gal + reserve` : `ETE ${hm(ans)}`);
-    S.F.explain(`The E6B's computer side is a circular slide rule. Put the <strong>rate arrow</strong> (60, one hour) under the groundspeed or fuel burn on the outer scale; then distance on the outside lines up with minutes on the inside, and minutes on the inside line up with gallons on the outside. The dial only shows digits, so you place the decimal point with a quick estimate. <span class="src">PHAK 16 · 14 CFR 91.151</span>`);
+// One setting relates a rate, a quantity and elapsed minutes.
+// All values stay unrounded through the time, fuel and reserve calculations.
+import {frame,slider,chips} from "./base.js?v=c7741bf882";
+import {s} from "../core/util.js?v=c7741bf882";
+import {line,dot,path,group,label,box,many,ink,dim,blue,gold,digits,grid} from "./plot.js?v=c7741bf882";
+import {edge,steel,shadow} from "./drafting.js?v=c7741bf882";
+
+export const dialAngle=v=>(Math.log10(v)-Math.floor(Math.log10(v)))*360;
+const one=v=>Number(v.toFixed(1));
+const gal=v=>Number(v.toFixed(3))+" gal";
+const hm=m=>Math.round(m)<60?Math.round(m)+" min":Math.floor(Math.round(m)/60)+" h "+digits(Math.round(m)%60)+" min";
+export function compute({mode,gs,dist,gph,night,observed,elapsed}){
+  const fuel=mode==="fuel",speed=mode==="speed";
+  const rate=speed?observed*60/elapsed:fuel?gph:gs;
+  const mins=speed?elapsed:dist*60/gs;
+  const outer=speed?observed:fuel?mins/60*rate:dist;
+  const reserve=(night ? .75 : .5)*gph;
+  return {rate,mins,outer,reserve,minimum:Math.ceil((outer+reserve)*10-1e-8)/10};
+}
+// Use tenths, fifths and halves as the ticks get closer together.
+// Inner labels turn with the disk, as they do on a circular slide rule.
+const fixedNumbers=[10,11,12,14,16,18,20,22,25,30,35,40,45,50,60,70,80,90];
+const rotatingNumbers=[10,12,14,17,20,24,28,33,40,50,60,70,80];
+function ring(inner){
+  let ticks="";
+  const r=125;
+  for(let d=100;d<1000;d+=d<200?1:d<500?2:5){
+    const major=d%10===0,mid=d%5===0;
+    const n=major?(d%50?9:12):mid?6:3.5;
+    ticks+=group(line(0,-r,0,-r+(inner?n:-n),major?ink:steel,major?1.25:.73),0,0,dialAngle(d/10));
   }
-  return { destroy() { S.F.destroy(); } };
+  return ticks+(inner?rotatingNumbers:fixedNumbers).map(n=>group(label(0,inner?-99:-141,n,inner?(n===60?gold:blue):ink,"middle",14),0,0,dialAngle(n))).join("")+
+    (inner?group(path("M-6 -112L0 -125 6 -112Z",gold,1,gold),0,0,dialAngle(60)):"");
+}
+function instrument(){
+  return grid(6,4,348,324,12,12)+group(
+    dot(0,0,161,shadow,edge,1.5)+dot(0,0,157,"#18283b",steel,1)+
+    dot(0,0,125,"#0d1929",ink,1)+ring(false)+dot(0,0,91,"#152b40",edge)+dot(0,0,85,shadow,steel,1)+
+    many(4,i=>group(dot(0,-88,3.8,shadow,steel)+line(-2,-89,2,-87,steel,1),0,0,45+90*i)),180,166);
+}
+const readDigit=v=>{
+  // The face repeats every factor of ten. A label of 10 can also stand
+  // for 1, 100 or 1,000. Show the printed digits and the actual value.
+  const d=10**(dialAngle(v)/360+1);
+  return one(d)===100?10:one(d);
+};
+export function mount(host,{draft={}}={}){
+  const F=frame(host,{cls:"wx-view e6b-face capin",heading:true,corners:{tl:"E6B · computer side",tr:"Practice dial"}});
+  F.stage.style.aspectRatio="360 / 334";
+  const svg=s("svg",{class:"full",viewBox:"0 0 360 334",role:"img"},F.stage);
+  svg.innerHTML=instrument();
+  const inner=s("g",{},svg);inner.innerHTML=ring(true);
+  const glass=s("g",{transform:"translate(180 166)"},svg);
+  let {mode="time",night=false}=draft;
+  chips(F.ctrl,[["time","Time"],["speed","Groundspeed"],["fuel","Fuel needed"]],mode,v=>{mode=v;draw();},{label:"Solve for"});
+  const knob=(key,label,min,max,step,initial,unit)=>slider(F.ctrl,{label,min,max,step,value:draft[key]??initial,fmt:n=>n+" "+unit,oninput:draw});
+  const speedKnob=knob("gs","Groundspeed",60,160,5,100,"kt"),distance=knob("dist","Distance",20,200,5,120,"NM");
+  const observedKnob=knob("observed","Checkpoints",10,40,1,24,"NM"),elapsedKnob=knob("elapsed","Elapsed",10,30,1,16,"min");
+  const flow=knob("gph","Fuel flow",6,12,.5,8.5,"gal/h");
+  const reserveChoice=chips(F.ctrl,[["day","Day · 30 min"],["night","Night · 45 min"]],night?"night":"day",v=>{night=v==="night";draw();},{label:"VFR airplane reserve"});
+  function draw(){
+    const fuel=mode==="fuel",speed=mode==="speed";
+    for(const k of [speedKnob,distance])k.el.hidden=speed;
+    for(const k of [observedKnob,elapsedKnob])k.el.hidden=!speed;
+    flow.el.hidden=reserveChoice.el.hidden=!fuel;
+    const [gs,dist,observed,elapsed,gph]=[speedKnob,distance,observedKnob,elapsedKnob,flow].map(i=>i.value);
+    Object.assign(draft,{gs,dist,observed,elapsed,gph,mode,night});
+    const {rate,outer,mins,reserve,minimum}=compute(draft);
+    const offset=dialAngle(rate)-dialAngle(60);
+    inner.setAttribute("transform","translate(180 166) rotate("+offset+")");
+    const ray=dialAngle(outer),a=dialAngle(rate);
+    const title=fuel?"LEG FUEL":speed?"SPEED":"EN ROUTE";
+    const answer=speed?one(rate)+" kt":fuel?one(outer)+" gal":hm(mins);
+    const above=fuel?one(outer)+" gal":outer+" NM",below=one(mins)+" min";
+    // A thin hairline through both values. Keep the rate triangle distinct
+    // when a one-hour leg puts the cursor at the same angle.
+    glass.innerHTML=group(path("M-4 -155H4L2 -92H-2Z","none",0,blue+"29")+
+      line(0,-139,0,-111,blue,1.9)+path("M-5 -160L0 -154 5 -160Z",blue,1,blue)+
+      path("M-5 -86L0 -93 5 -86Z",blue,1,blue),0,0,ray)+
+      group(path("M-6 -161L0 -154 6 -161Z",gold,1,gold),0,0,a)+
+      label(0,-57,title,dim,"middle",13)+
+      label(0,-27,answer,gold,"middle",answer.length>8?19:21)+line(-62,-13,62,-13,edge)+
+      label(-68,10,"OUT",ink,"start",13)+label(68,10,above,ink,"end",15)+
+      label(-68,32,"IN",blue,"start",13)+label(68,32,below,blue,"end",15)+
+      label(0,58,"▲ "+one(rate)+(fuel?" gal/h":" kt"),gold,"middle",14);
+    const eq=speed?observed+" NM in "+elapsed+" min":dist+" NM at "+gs+" kt";
+    F.caption(eq,fuel?gal(outer)+" + "+gal(reserve)+" reserve":speed?answer:"ETE "+answer);
+    const set=speed?"Match "+observed+" NM outside to "+elapsed+" minutes inside. Read speed above the gold 60 arrow.":
+      "Set the gold 60 arrow under "+rate+(fuel?" gal/h":" kt")+" on the outside. "+
+      (fuel?"Find "+below+" on the inside and read gallons outside.":"Find "+dist+" NM on the outside and read minutes inside.");
+    const estimate=speed?"In one hour you’d travel about "+one(rate)+" NM. The dial shows "+readDigit(rate)+" at the arrow.":
+      fuel?"Allow "+minimum.toFixed(1)+" gal for this leg and the "+(night?"night":"day")+" reserve at this flow, rounded up to a tenth from the unrounded time and flow. Plan separately for taxi, climb, delays and extra margin.":
+      "The dial shows "+readDigit(outer)+" over "+readDigit(mins)+". Estimate first to place the decimal. Switch to Fuel needed to use this leg time.";
+    F.explain("<p>"+set+"</p><p class='assumptions'>"+estimate+"</p>");
+    svg.setAttribute("aria-label",eq+". "+title+" "+answer+". "+set);
+  }
+  draw();
+  return F;
 }

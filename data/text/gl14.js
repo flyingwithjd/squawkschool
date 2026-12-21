@@ -35,15 +35,17 @@ export default {
       kdr: { k: "Wind triangle; WCA; heading chain; time, speed, distance and fuel.", d: "Compute heading, groundspeed, ETE and fuel with reserve.", r: "Ignoring winds aloft and running short of fuel.", codes: ["PA.VI.A.K5a", "PA.VI.A.K5b", "PA.VI.A.K5c", "PA.I.D.K3c"] } },
     { id: "calc", label: "Time, speed, distance and fuel · PHAK 16 · 14 CFR 91.151", title: "Time, speed, distance and fuel",
       first: { more: "Fuel requirements, reserves and unit conversions", text: `You cross two landmarks 18 NM apart in 12 minutes. Change minutes to hours first. <strong>12 ÷ 60 = 0.2 hours</strong>, so your groundspeed is 18 ÷ 0.2 = <strong>90 knots</strong>. Now reverse it. With 45 NM left at 90 knots, the time is 45 ÷ 90 = half an hour. At 8 gallons per hour that takes 4 gallons. Allow for wind, forecast weather, all flight phases and contingencies. For VFR in an airplane, plan to reach the first intended landing point with at least 30 more minutes by day or 45 at night at normal cruising speed.` },
-      body: `<p>Most cross-country math is one formula used three ways: <strong>distance = groundspeed × time</strong>. <span class="src">PHAK 16</span></p>
-<ul><li><strong>Time en route (ETE)</strong> = distance ÷ groundspeed. 120 NM at 100 knots is 1.2 hours, or 72 minutes.</li>
-<li><strong>Groundspeed</strong> = distance ÷ time. You cross two checkpoints 18 NM apart in 12 minutes: 18 ÷ 0.2 h = 90 knots.</li>
-<li><strong>Fuel</strong> = time × fuel burn. 72 minutes at 8.5 gallons per hour is 1.2 × 8.5 ≈ 10.2 gallons.</li></ul>
-<p>Use <strong>groundspeed</strong>, not true airspeed: the wind triangle on the page before gives it. Work in hours, or divide minutes by 60, and estimate first so a slipped decimal stands out. <span class="src">PHAK 16</span></p>`,
+      body: `<p><strong>Use groundspeed</strong> because the checkpoints stay fixed to the ground. A headwind increases the time and fuel for the same leg even if the airspeed stays steady. <span class="src">PHAK 16</span></p>
+<ul><li><strong>Time en route (ETE).</strong> Divide distance by groundspeed. At 100 knots, 120 NM takes 1.2 hours. The decimal is a fifth of an hour, so the trip takes 72 minutes.</li>
+<li><strong>Check the speed.</strong> Cover 24 NM in 16 minutes and you have 24 × 60 ÷ 16 = 90 knots. Use this new speed when updating the next estimate.</li>
+<li><strong>Fuel for the leg.</strong> Multiply hours by flow. At 8.5 gal/h the 72-minute leg needs 1.2 × 8.5 = 10.2 gallons.</li></ul>`,
       viz: { type: "e6b" },
-      body2: `<h3>Allowing for fuel reserves</h3><p><strong>Fuel reserve</strong>: by day, plan enough to reach your first point of intended landing and then fly <strong>30 more minutes</strong> at normal cruise; at night, <strong>45 minutes</strong>. In the example that's 10.2 + 4.3 ≈ 14.5 gallons of <em>usable</em> fuel, before taxi, climb and any detour. Your airplane's POH gives the real fuel burn for your power setting and altitude, and many pilots set a personal minimum of an hour. <span class="src">14 CFR 91.151 · PHAK 16</span></p>
-<p><strong>The E6B</strong>: its computer side is a circular slide rule that does these sums with one setting, and its wind side solves the wind triangle. An electronic flight computer does the same, and an EFB app does it for you in flight. At the knowledge test you may use a mechanical or electronic flight computer, with its memory cleared in front of the proctor; a phone or tablet app isn't allowed. <span class="src">PHAK 16 · FAA-G-ACS-2</span></p>
-<p><strong>Spot the misplaced decimal.</strong> Eighteen minutes is 18 ÷ 60 = 0.30 hours. At 105 knots that covers 31.5 NM and at 8 gallons per hour it burns 2.4 gallons. Entering 0.18 instead would hide almost a gallon. To solve it backward divide 31.5 by 105 and multiply by 60. Check the flight computer’s time display and units.</p><p>Knots count nautical miles per hour. Multiply by about 1.151 for statute miles per hour. A 100-knot groundspeed is about 115 miles per hour. Keep the speed units matched to the distance on the chart. <span class="src">PHAK 16</span></p>`,
+      body2: `<h3>Read the flight computer</h3>
+<p>The [[E6B]] has a circular slide rule on one side and a wind calculator on the other. Put the inside 60 arrow under the outside hourly rate. Now outside distances or gallons match inside minutes. To find an unknown speed, line up distance with elapsed minutes and look above 60.</p>
+<p><strong>Place the decimal.</strong> The 12 on the dial could mean 12 or 120. Estimate first. At 100 kt a trip of 120 NM takes a bit over an hour. Eighteen minutes is 18 ÷ 60 = 0.30 hours. Typing 0.18 at 8 gal/h would hide almost a gallon. Match units, too. Multiply knots by about 1.151 for statute miles per hour. <span class="src">PHAK 16</span></p>
+<h3>Plan beyond the destination</h3>
+<p>Before a VFR airplane flight, consider wind and forecast weather. Plan to reach the first intended landing point and then fly at normal cruise for at least <strong>30 minutes by day, 45 at night</strong>. At 8.5 gal/h, that adds 4.25 or 6.375 usable gallons. The 10.2-gallon leg plus the day reserve comes to 14.45 gallons. Budget separately for start, taxi, climb, deviations and delays. Use the actual airplane’s performance and leave a cushion. <span class="src">14 CFR 91.151 · PHAK 16</span></p>
+<p class="note">For the FAA knowledge test, practice with a mechanical flight computer or an accepted aviation calculator. Clear stored data in the test administrator’s presence before and after the test. Leave your phone, tablet and personal notes outside. Check the testing center’s instructions. <span class="src">FAA Order 8080.6H</span></p>`,
       kdr: { k: "Time, speed, distance and fuel calculations; fuel reserves.", d: "Compute ETE, groundspeed and fuel with the 91.151 reserve, by hand or with a flight computer.", r: "Planning with true airspeed instead of groundspeed, or skipping the reserve.", codes: ["PA.I.D.K3c", "PA.VI.A.K5b", "PA.VI.A.K5c"] } },
     { id: "plan", label: "Pilotage, dead reckoning, planning · PHAK 16", title: "Pilotage and dead reckoning",
       first: { more: "Checkpoints, flight planning and the navigation log", text: `When will the road cross the river under your wing? <strong>Dead reckoning</strong> uses heading, groundspeed and elapsed time from your last fix to predict your position. <strong>Pilotage</strong> checks it against visible landmarks. If one small checkpoint is hard to see and your last fix is reliable, maintain the planned heading and check the next landmark while it’s safe. If the picture stops making sense, protect terrain and airspace margins and ask for help early.` },
@@ -115,6 +117,14 @@ export default {
 };
 
 export const reasoning = {
+  "calc": {
+    question: "You cover 24 NM in 16 minutes instead of 12. Why check more than the arrival time?",
+    why: "You made 90 kt instead of 120. At the same hourly fuel flow every remaining mile now takes more fuel. Recalculate before you lose diversion options.",
+    change: "Assume that speed holds for 90 NM. At 8 gal/h how much more fuel does that cost?",
+    answer: "At 120 kt the leg takes 45 minutes and 6 gallons. At 90 kt it takes an hour and 8 gallons. That uses 2 extra gallons before reserve.",
+    find: "E6B,rate arrow,flight computer,ETE,decimal hours,nautical to statute miles,groundspeed,day night VFR fuel reserves,usable gallons",
+    source: "PHAK 16 · 14 CFR 91.151",
+  },
   "wind": {
     question: "A pilot points due east but the ground track is 107°. How can both be true?",
     why: "The nose shows motion through the air. That air is moving too. Wind from the northeast carries the airplane south of the desired eastbound line and slows its progress east.",

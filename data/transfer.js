@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl14p-01": [
+    "You turn back along the 135 NM route. Groundspeed rises to 135 kt. What’s the new time en route?",
+    "1 hour", "1 hour 30 minutes",
+    "At 135 NM each hour, that trip takes exactly an hour. Recompute using groundspeed for the return leg.", "PHAK 16"
+  ],
+  "gl14p-02": [
+    "The same 24 NM between checkpoints takes 18 minutes this time. What speed would you log?",
+    "80 kt", "90 kt",
+    "Longer time over the same ground means lower speed. Divide 24 NM by 0.30 hour to get 80 kt.", "PHAK 16"
+  ],
   "gl14-10": [
     "Keep the 090° course and 120 kt TAS. The same 40 kt wind now comes from 135°. Which correction makes sense?",
     "About 14° right, still about 88 kt over the ground", "About 14° left, now about 152 kt over the ground",

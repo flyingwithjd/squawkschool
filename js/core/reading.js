@@ -22,6 +22,7 @@ const references = [
   [/FAA Carbon Monoxide Safety/i, "cami-co", "FAA CAMI", "Carbon monoxide in the cockpit", "pilots/safety/pilotsafetybrochures/CarbonMonoxide.pdf"],
   [/Best Glide Speed and Distance/i, "glide", "FAA", "Best glide speed and distance", "sites/faa.gov/files/2022-01/Best%20Glide%20Speed%20and%20Distance.pdf"],
   [/\bAC 90-48E\b/i, "ac9048e", "AC 90-48E", "Pilots’ role in collision avoidance", "1041368"],
+  [/\bFAA Order 8080\.6H\b/i, "test-aids", "FAA Order 8080.6H", "Airman knowledge test materials and calculators", "documentLibrary/media/Order/FAA_Order_8080.6H.pdf#page=17"],
   [/\bFAA Order 1320\.46D\b/i, "acsys", "FAA Order 1320.46D", "Advisory circular numbering", "documentlibrary/media/order/faa_order_1320.46d.pdf#page=10"],
   [/\bAC 61-65\b/i, "ac6165", "AC 61-65", "Current pilot and instructor certification circular", "regulations_policies/advisory_circulars/index.cfm/go/document.current/documentNumber/61-65"],
   [/\bAC 61-142\b/i, "ac61142", "AC 61-142", "Sharing aircraft operating expenses", "documentLibrary/media/Advisory_Circular/AC_61-142.pdf"],
