@@ -3,36 +3,38 @@ const CFI = `<p class="note">Confirm with your CFI and your aircraft's POH. The 
 export default {
   sections: [
     { id: "kinds", label: "Emergency situations · AFH 18", title: "Forced, precautionary and ditching landings",
-      body: `<p>The AFH sorts emergency landings into three kinds. A <strong>forced landing</strong> is immediate, because the airplane can't keep flying: the engine has quit. A <strong>precautionary landing</strong> is premeditated: you could keep flying, but you shouldn't, because of worsening weather, being lost, low fuel or an engine that's getting rough. <strong>Ditching</strong> is either kind on water. <span class="src">AFH 18</span></p>
-<p>A precautionary landing is less hazardous because you still have time and power to choose the field and fix errors. The AFH's warning: too many precautionary situations are allowed to grow into forced landings through wishful thinking. If you are wondering whether to land, that's the time. <span class="src">AFH 18</span></p>
-<p>Three mental traps get in the way. <strong>Reluctance to accept</strong> the emergency (failing to lower the nose, delaying the field choice). <strong>Undue concern about getting hurt</strong>, which turns into panic. <strong>Desire to save the airplane</strong>: the low turn back to the runway, or stretching the glide to a nicer field. Sometimes the right call is to sacrifice the airplane so the people walk away. <span class="src">AFH 18</span></p>
-<p class="note"><strong>Match the action to the emergency.</strong> Fly the airplane first. After an engine failure in cruise, establish the aircraft’s glide speed and choose a landing area promptly. A precautionary landing with power available is a different situation. <span class="src">C172S POH 3</span></p>`,
-      body2: `<p><strong>What if the pilot can’t help?</strong> Brief the equipment on the actual airplane before boarding. Our training Skyhawk has neither of the systems below. An ordinary autopilot cannot perform an emergency automatic landing. <span class="src">ACS PA.IX.D</span></p>`,
-      viz: { type: "worked", opts: { example: "gl9/kinds" } },
+      body: `<p>The engine has started running rough. You can still hold altitude. Would you pass a good landing site to get closer to home? A precautionary landing gives you time to inspect the site and, while power lasts, adjust the approach. The same choice may disappear if you wait. <span class="src">AFH 18</span></p>
+<p><strong>Could flight continue?</strong> If continuing is possible but unwise, a planned landing is a [[precautionary landing|Precautionary landing]]. When you can no longer keep flying and must land immediately, it’s a [[forced landing|Forced landing]]. Either can happen at an airport or away from one. Either on water is also a [[ditching|Ditching]]. <span class="src">AFH 18</span></p>
+<p><strong>Recognize the trap.</strong> A pilot focused on a restart can forget airspeed. A pilot determined to save the airplane can pass up a reachable field for a distant runway. After a power loss in cruise, fly the airplane, establish the prescribed glide and choose a landing area promptly. Use the checklist as time permits. <span class="src">AFH 18 · C172S POH 3</span></p>`,
+      body2: `<p><strong>What if the pilot can’t help?</strong> On some airplanes an [[airframe parachute|Airframe parachute]] can bring the airplane down under a canopy. An equipped airplane with [[Emergency Autoland]] may be able to select an airport, communicate and land. Both depend on the specific installation and its limits. <span class="src">ACS PA.IX.D</span></p>
+<p>Our training Skyhawk has neither system. An ordinary autopilot can’t do the job of Emergency Autoland. Before flight, show passengers what is actually installed, how to call for help, how to secure their restraints and how to get out. <span class="src">ACS PA.IX.D</span></p>`,
+      viz: [{type:"landing-choice"},{type:"worked",opts:{example:"gl9/kinds"}}],
       kdr: { k: "Forced vs precautionary landing; psychological hazards.", d: "Accept the emergency early and act while options remain.", r: "Wishful thinking that turns a precautionary landing into a forced one.", codes: ["PA.IX.B.K1", "PA.IX.B.K2a", "PA.IX.D.K4", "PA.IX.D.K5", "PA.IX.D.R2", "PA.IX.D.R3"] } },
     { id: "safety", label: "Basic safety concepts · AFH 18", title: "Surviving a crash landing",
-      body: `<p>Survival depends on two things: keeping the cabin intact by letting <strong>dispensable structure</strong> (wings, gear, belly) absorb the energy, and keeping your body from hitting the inside of the cabin: seat belt and shoulder harness tight. <span class="src">AFH 18</span></p>
-<p><strong>Speed matters most.</strong> Doubling groundspeed quadruples the destructive energy. So touch down at the lowest controllable airspeed, into the wind if you can. A light airplane is designed to protect occupants at about 9 G forward; at a uniform 9 G, stopping from 50 mph takes about 9.4 ft, but from 100 mph about 37.6 ft. Crops, brush and small trees can stop you surprisingly gently. <span class="src">AFH 18</span></p>
-<p>Keep control of <strong>attitude and sink rate</strong>. A nose-low touchdown sticks the nose in; a steep bank near the ground raises stall speed and invites a wingtip strike; a flat touchdown much over 500 fpm on hard ground can injure even when the cabin survives. <span class="src">AFH 18</span></p>`,
+      body: `<p>Two identical airplanes touch down at the same airspeed. One faces a headwind and the other has a tailwind. Which has more energy to lose against the ground? <span class="src">AFH 18</span></p>
+<p><strong>Speed matters twice.</strong> At a given mass, horizontal [[kinetic energy|Kinetic energy]] grows with the square of groundspeed. The tailwind airplane travels faster over the ground. Double the groundspeed and you have four times the energy to dissipate. <span class="src">AFH 18</span></p>
+<p>Protect airspeed and control the descent. A headwind helps when the approach, slope and surface permit. Arrive at the lowest controllable speed for the conditions, with the wings level and the sink rate under control. Pulling up early to slow down can leave you stalled above the surface. <span class="src">AFH 18</span></p>`,
       viz: { type: "crashenergy" },
-      body2: `<p><strong>Choosing a site.</strong> Your choices depend on the route you planned, your height when it happens, and any excess airspeed. From altitude, choose the general area first, then the spot. Don't change your mind more than once: a well-flown crash landing in poor terrain beats an uncontrolled arrival at a good field. Plan the approach around wind, field size and slope, and obstacles on final, and leave yourself margin. Hitting something at the end of the slide is far less dangerous than hitting it at flying speed. <span class="src">AFH 18</span></p>
-<p><strong>Plan for the wait.</strong> If help took 48 to 72 hours, what would each person need? Pack accessible water, appropriate clothing, shelter, first aid and a way to signal. Consider heat, a freezing mountain night or immersion. Include survival equipment in the loading calculation and brief everyone on its location. <span class="src">ACS PA.IX.D</span></p>`,
+      body2: `<p><strong>Protect the people.</strong> Tighten belts and shoulder harnesses. The cabin needs to stay intact. Wings and landing gear can take damage as they absorb energy. A clear path to touchdown is valuable even if the field ahead is rough. Striking an obstacle at flying speed can be much worse than reaching it near the end of the slide. <span class="src">AFH 18</span></p>
+<p><strong>Plan for the wait.</strong> If help took 48 to 72 hours, what would each person need? Pack accessible water, clothing for the terrain below, shelter, first aid and a way to signal. Include survival equipment in the loading calculation and brief everyone on its location. <span class="src">ACS PA.IX.D</span></p>`,
       kdr: { k: "Energy, deceleration, attitude and sink-rate control, terrain selection.", d: "Pick an area, then a spot; touch down at minimum controllable speed, wings level.", r: "Stretching the glide; steep turns near the ground.", codes: ["PA.IX.B.K3", "PA.IX.B.K4", "PA.IX.D.R1"] } },
     { id: "terrain", label: "Terrain types · AFH 18", title: "Emergency landing terrain",
-      body: `<p><strong>Confined areas:</strong> don't pick a hole between trees that you can only reach with a steep descent. Once you're over your touchdown point with little room left, put it on the ground rather than floating: an airplane decelerates faster on the ground than in the air. Roads and highways are usually paralleled by power and telephone lines; watch for the poles. <span class="src">AFH 18</span></p>
-<p><strong>Trees:</strong> normal landing configuration, into the wind, at minimum airspeed but not below stall, and "hang" the airplane in the branches nose-high so both wings and the belly take the first contact. Low, dense trees beat tall, thin ones: a free fall from 75 ft hits at about 40 knots (about 4,000 fpm). Avoid the trunks. <span class="src">AFH 18</span></p>
-<p><strong>Water and snow.</strong> A smooth surface can make height very difficult to judge. If power is available use the aircraft’s ditching procedure for a controlled descent. Prepare passengers for impact and prompt evacuation. Never assume the aircraft will remain afloat. <span class="src">AFH 18</span></p>
-<p class="note">Control the airplane first. Consider wind and swells, and use the aircraft’s specific checklist. If workload permits, tell ATC where you are, what’s happening and what you intend to do. <span class="src">AIM 6-3 · C172S POH 3</span></p>${CFI}`,
-      body2: `<h3>When the landing site gets closer</h3><p>Reassess the approach as the field comes closer. Look for people, traffic, wires and obstructions. If you discover a hazard, adjust the touchdown point or choose a safer reachable area while you have height. Don’t stretch the glide or make a steep turn to save the original plan. <span class="src">AFH 18</span></p>
-<p><strong>Prepare for the wait on the ground.</strong> In mountains, rescue can take time, even close to town. Wear layers suitable for the terrain below and plan for shelter from wind and cold. Across a desert, think shade and water. Brief accessible flotation and rescue signals before an overwater leg. What will you have within reach if the baggage compartment is inaccessible? <span class="src">FAA CAMI · Basic Survival Training</span></p>`,
-      viz: { type: "experiment", opts: { id: "glide" } },
+      body: `<p>From altitude, choose a general area in reach, then narrow it to a landing site. In a steady glide, a headwind reduces the distance you can cover over the ground. At the edge of that range you have no height left for obstacles, turns or setting up to land. <span class="src">AFH 18</span></p>
+<p><strong>Leave room to land.</strong> Compare wind, field dimensions, slope and the whole approach. A small clearing can be within reach yet require a dive over trees. An apparently empty road may have wires. Avoid chasing a succession of better-looking fields. <span class="src">AFH 18</span></p>`,
+      body2: `<p><strong>Reassess the approach.</strong> Look for people, traffic, poles and obstructions. A pair of poles can reveal a wire you can’t see. If you discover a hazard, adjust the touchdown point or select a safer reachable area while you still have height. Never stretch the glide. <span class="src">AFH 18</span></p>
+<p><strong>If only trees are available,</strong> low, dense crowns can reduce the drop through the branches. The FAA describes a controlled, slow, nose-high landing into wind in normal landing configuration. Aim for both wings and the belly to meet the crowns together. Avoid heavy trunks. <span class="src">AFH 18</span></p>
+<p><strong>Glassy water or smooth snow</strong> can hide height cues. For ditching, account for wind and swells and use the airplane’s procedure. Brief impact and evacuation. Get flotation ready and keep inflatable vests uninflated until clear of the cabin. The airplane may sink. <span class="src">AFH 18 · C172S POH 3</span></p>
+<p>Before departure, make sure survival gear is accessible. Would you still have shelter, drinking water and a way to signal if you couldn’t reach the baggage compartment? <span class="src">ACS PA.IX.D</span></p>${CFI}`,
+      viz: [{type:"experiment",opts:{id:"glide"}},{type:"worked",opts:{example:"gl9/terrain"}}],
       kdr: { k: "Emergency landing techniques for confined areas, trees, water and snow.", d: "Use the terrain to absorb energy; keep the cabin intact.", r: "Steep approach into a confined spot; power lines along roads.", codes: ["PA.IX.B.K3", "PA.IX.D.K3c", "PA.IX.B.R2", "PA.IX.B.R3", "PA.IX.D.K3a", "PA.IX.D.K3b"] } },
     { id: "eft", label: "Engine failure after takeoff · AFH 18", title: "Engine failure after takeoff",
-      body: `<p>When the engine quits in the climb, <strong>lower the nose immediately</strong> to the glide attitude. Continuing straight ahead, or with a slight turn, usually has the lowest risk: you land under control, as slowly as possible, into the wind. <span class="src">AFH 18</span></p>
-<p>The turn back (the "impossible turn") is where accidents happen. The FAA's example: engine quits at 300 ft AGL; 4 seconds to react; a standard-rate turn takes a minute for 180°, and at 65 knots the turn radius is 2,100 ft, so you end up 4,200 ft to the side and need another 45°. That's 225° of turning, 79 seconds at about 1,000 fpm: 1,316 ft of altitude lost, ending 1,016 ft below the runway. <span class="src">AFH 18</span></p>
-<p>A steeper bank turns faster but raises stall speed. In a gliding turn that's an accelerated stall close to the ground. Even if you make it, you land downwind at high groundspeed. The AFH calls the turn back an unacceptable risk for student and low-time pilots. Only a trained, practiced pilot who knows the altitude loss for that airplane should even consider it. <span class="src">AFH 18</span></p>
-<p class="note"><strong>In the airplane:</strong> brief it before every takeoff: "If the engine fails on the runway, I'll close the throttle and stop. After liftoff, I'll pitch for 70 KIAS (65 with flaps down) and land ahead, turning no more than needed to miss obstacles." <span class="src">C172S POH 3</span></p>${CFI}`,
-      viz: { type: "experiment", opts: { id: "escape" } },
+      body: `<p>You lift off and the engine quits. The nose is still up for the climb. With thrust gone, speed can disappear in seconds. <strong>Lower the nose promptly</strong> to establish the glide and protect airspeed. Pick a reachable landing area ahead, with only the small changes in direction needed to avoid hazards. <span class="src">AFH 18</span></p>
+<p><strong>Brief both sides of liftoff.</strong> On the takeoff roll, close the throttle and stop under control. For a failure immediately after takeoff, the example Skyhawk 172S handbook calls for 70 KIAS with flaps up or 65 KIAS with flaps down and a landing straight ahead. Check the procedure for your airplane before lining up. <span class="src">C172S POH 3</span></p>
+<p>Once you have the glide, each second still costs height. Troubleshooting and radio calls come after control and a place to land, and only if time allows. <span class="src">AFH 18</span></p>`,
+      body2: `<p><strong>The turn back</strong> has two separate problems. Even a perfect half circle leaves you flying parallel to the runway, well off to one side. And the turn itself uses height. In the FAA example, the engine quits at 300 ft [[AGL]]. At a steady 1,000 ft/min down, that height would last just 18 seconds. <span class="src">AFH 18</span></p>
+<p>Pulling harder to tighten the turn increases load factor and stall speed. An [[accelerated stall|Accelerated stall]] this low can leave no room to recover. If you departed into wind, returning in the opposite direction also means landing with a tailwind. <span class="src">AFH 18</span></p>
+<p>The FAA considers a low-altitude [[turnback|Turnback]] an unacceptable risk for student pilots. Brief landing areas ahead with your instructor before takeoff. Terrain, wind and aircraft performance all change the options. <span class="src">AFH 18</span></p>${CFI}`,
+      viz: [{type:"experiment",opts:{id:"escape"}},{type:"turn-cost"}],
       kdr: { k: "Engine failure during and after takeoff; why the turn back fails.", d: "Brief the plan before every takeoff; pitch for glide immediately.", r: "Low-altitude turns, stall and spin.", codes: ["PA.IX.B.K1", "PA.IX.B.K2a", "PA.IX.B.K2c"] } },
     { id: "descent", label: "Emergency descent · AFH 18", title: "Emergency descent",
       body: `<p>An uncontrollable fire or sudden loss of cabin pressure may require a rapid descent. Follow the <strong>specific emergency checklist</strong>. Clear the area below for traffic, obstacles and an eventual landing. Radio calls and troubleshooting come after control of the airplane.</p>
@@ -96,4 +98,63 @@ export default {
       viz: { type: "scenario", opts: { set: "gl9" } },
       kdr: { k: "Emergency decisions: engine failure, electrical fire and alternator failure.", d: "Prioritize: fly the airplane, run the checklist, land, then communicate.", r: "Fixation, delay and pressing on after a failure.", codes: ["PA.IX.B.R1", "PA.IX.B.R6", "PA.IX.C.R1", "PA.III.A.R2", "PA.I.G.R2"] } },
   ],
+};
+
+export const reasoning = {
+  "kinds": {
+    question: "Can a landing on a runway still be forced?",
+    why: "Yes. The reason for landing decides the urgency. If an engine failure makes continued flight impossible, reaching pavement does not make the landing precautionary.",
+    change: "A pilot with ample fuel and power lands early at the same airport because the ceiling ahead is falling. Which kind is that?",
+    answer: "Precautionary. Landing early keeps choices open while usable weather, power and fuel remain.",
+    find: "forced landing, precautionary landing, ditching, losing power, mental traps",
+    source: "AFH 18",
+  },
+  "kinds/2": {
+    question: "Why does a passenger need a briefing if the system can land the airplane?",
+    why: "A passenger may have to recognize incapacitation, find the right control, follow prompts and leave safely. Each installation has its own procedure.",
+    change: "A passenger expects the ordinary autopilot in the training Skyhawk to pick an airport and land. What would you explain?",
+    answer: "Our airplane lacks Emergency Autoland. Brief the real controls, how to contact help, how to secure restraints and how to exit.",
+    find: "whole airframe parachute, CAPS, emergency autoland, incapacitated pilot, passenger briefing",
+    source: "ACS PA.IX.D",
+  },
+  "safety": {
+    question: "Why can the same indicated airspeed give two different impact energies?",
+    why: "In the same air density, a tailwind increases groundspeed for the same true airspeed. The horizontal energy to lose on the ground grows with groundspeed squared.",
+    change: "One airplane touches down at 60 kt groundspeed. Another of equal mass touches down at 90 kt. How much more horizontal energy does it carry?",
+    answer: "The speed ratio is 1.5. Square it and you get 2.25 times as much energy. Preserve the required flying speed and consider wind in site selection.",
+    find: "kinetic energy, speed squared, impact, stopping distance, deceleration",
+    source: "AFH 18",
+  },
+  "terrain": {
+    question: "Why can a field within best glide range still be unusable?",
+    why: "The estimate can use every foot of height just to reach the field. You also need a path clear of obstacles and space to set up, touch down and stop.",
+    change: "You have three minutes in a glide at 70 kt true airspeed. A field is 3 NM ahead into a 20 kt headwind. What is left on arrival?",
+    answer: "Groundspeed is 50 kt, so three minutes covers 2.5 NM. You would run out of height half a mile short even before allowing for setup.",
+    find: "glide distance, headwind, forced landing field, landing site, best glide range",
+    source: "AFH 18",
+  },
+  "terrain/2": {
+    question: "Why check both sides of an apparently empty road?",
+    why: "The pole on the far side can be your first warning of a span across the approach. The wire itself can blend into the ground.",
+    change: "The only clearing lies behind a stand of tall trees. You could reach it only by diving over the trees. What else must you consider?",
+    answer: "Vertical clearance, roundout room and stopping distance matter. Look for an alternative approach or site in reach while you have height.",
+    find: "wire strike, power lines, obstacles, tree landing, ditching, glassy water, field selection",
+    source: "AFH 18",
+  },
+  "eft": {
+    question: "Why lower the nose while already close to the ground?",
+    why: "At climb pitch, losing thrust costs airspeed very quickly. Changing pitch promptly keeps the wing flying so you can control the landing.",
+    change: "The engine fails on the takeoff roll with the wheels still on the ground. What changes?",
+    answer: "Close the throttle and stop under control using the airplane’s procedure. Brief the ground and airborne actions separately before departure.",
+    find: "engine failure after takeoff, loss of power, climbout, EFATO, lower the nose",
+    source: "AFH 18",
+  },
+  "eft/2": {
+    question: "Why doesn’t reversing heading put you on the runway centerline?",
+    why: "A half circle changes direction and shifts the airplane sideways by two radii in still air. You need more maneuvering and enough glide range after the turn.",
+    change: "Imagine a 1,500 ft radius turn in still air with ample height. Where is the airplane after half a circle?",
+    answer: "It is 3,000 ft to one side, flying parallel to the original track. The example explains geometry only. A low turnback is an unacceptable risk for students.",
+    find: "impossible turn, turn back to runway, turnback, accelerated stall, takeoff briefing, turn radius",
+    source: "AFH 18",
+  },
 };

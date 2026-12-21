@@ -119,6 +119,12 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Forced landing|Forced down",
+  "Ditching|Emergency water landing",
+  "Airframe parachute|Whole-airplane parachute|Ballistic recovery parachute|CAPS|Cirrus Airframe Parachute System",
+  "Emergency Autoland|Emergency automatic landing",
+  "Turnback|Turn back|Impossible turn|Engine failure after takeoff|EFATO",
+  "Accelerated stall|Accelerated stalls",
   "Minimum safe altitude|MSA|minimum altitude|how low can I fly|congested area|open water|500 foot rule|sparsely populated areas",
   "ATOMATOFLAMES|a tomato flames|atomato flames|day vfr equipment",
   "Night VFR equipment|night flight equipment|FLAPS mnemonic|night VFR instruments",

@@ -2,6 +2,21 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl9-01": [
+    "A pilot loses all power and must land immediately, but reaches the departure airport. How is the landing classified?",
+    "Forced landing", "Precautionary landing",
+    "Having a runway within reach changes the surface. The inability to keep flying makes the landing forced.", "AFH 18"
+  ],
+  "gl9-05": [
+    "At the same mass, one airplane has half the groundspeed of the other. How much horizontal kinetic energy does the slower one have?",
+    "One quarter as much", "Half as much",
+    "Energy scales with speed squared. Half times half gives a quarter.", "AFH 18"
+  ],
+  "gl9-14": [
+    "The engine goes quiet during climbout and the nose is still high. A passenger offers to get the checklist. What needs your attention first?",
+    "Establish the glide and pick a landing area", "Find the restart steps before changing pitch",
+    "Protect airspeed and a reachable landing option. Only use remaining time for other tasks.", "AFH 18"
+  ],
   "rg3-06": [
     "The usual runway is open, but the temperature is much higher than yesterday. Is the last takeoff roll enough to plan today’s?",
     "No. Use today’s performance data and available length", "Yes. The runway length hasn’t changed",

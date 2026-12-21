@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import {budget} from "../js/viz/turn-cost.js";
+import {stopExample} from "../js/viz/crashenergy.js";
+import {diagramTest} from "./viz-driver.mjs";
+
+assert.deepEqual(budget(4),{left:233,used:67,flown:0,arc:0});
+assert.deepEqual(budget(18),{left:0,used:300,flown:42,arc:42});
+assert.deepEqual(budget(64),{left:0,used:1067,flown:42,arc:180});
+assert.deepEqual(budget(79),{left:0,used:1317,flown:42,arc:225});
+assert.deepEqual(stopExample(100),{energy:4,feet:37.6});
+for(let v=30;v<=50;v+=5)assert.ok(Math.abs(stopExample(2*v).feet-4*stopExample(v).feet)<.001);
+if(process.env.BROWSER)await diagramTest(async({open,press,fit})=>{
+  const c=await open("gl9/kinds",".landing-choice");
+  for(let i=0;i<4;i++){
+    const a=c.locator(".chips");
+    await press(a.first().locator(".chip").nth(i>>1));
+    await press(a.last().locator(".chip").nth(i%2));
+    assert.equal(await c.locator("h3").textContent(),(i>=2?"Forced":"Precautionary")+" landing"+(i%2?" on water":""));
+    await fit(c);
+  }
+  const s=await open("gl9/safety",".impact-energy");
+  const slider=s.locator("input[type=range]");
+  for(let v=30;v<=100;v+=5){
+    await slider.evaluate((el,x)=>{el.value=x;el.dispatchEvent(new Event("input",{bubbles:true}));},v);
+    await fit(s);
+    assert.ok((await s.locator("svg").first().getAttribute("aria-label")).includes(stopExample(v).feet.toFixed(1)+" ft"));
+  }
+  const t=await open("gl9/eft/view/2",".turn-cost");
+  for(const [i,seconds] of [4,18,64,79].entries()){
+    await press(t.locator(".chip").nth(i));
+    await fit(t);
+    const b=budget(seconds);
+    const alt=await t.locator("svg").first().getAttribute("aria-label");
+    assert.ok(alt.includes(b.flown+"°")&&alt.includes(b.left+" ft left"));
+  }
+});

@@ -209,7 +209,7 @@ function fall(start,time,rate,show) {
 }
 export const escape = {
   source:"Airplane Flying Handbook 18 · Illustrative steady descent only. No turnback height can be inferred.",
-  controls:[range("time","Seconds spent troubleshooting",0,10,1,6,v=>v+" s"),range("rate","Assumed descent rate",600,1500,60,900,v=>num(v)+" ft/min")],
+  controls:[range("time","Time in a steady glide",0,10,1,6,v=>v+" s"),range("rate","Assumed descent rate",600,1500,60,900,v=>num(v)+" ft/min")],
   scene({time,rate}) {
     const loss=time*rate/60;
     return {...fall(400,time,rate,true),title:`${loss} ft lost · ${400-loss} ft left`,

@@ -221,24 +221,32 @@ export const gradient = {
   }
 };
 function reach(alt,rate,wind) {
-  const range = alt/rate*(70+wind)/60;
-  const x=r=>24+r*32;
-  return {art:grid(24,38,320,122,10,4)+ridges(160,46)+
-    [3,6,9].map((r,i)=>hangar(x(r)+13,159,.57)+pine(x(r)-24,160,.65)+pine(x(r)-17,160,.46)+
-      box(x(r)-12,158,24,4,green)+label(x(r),188,`${r} NM`,green)).join("")+
-    line(8,163,352,163,steel,1)+line(24,160-alt*.03,24,160,dim,1,"2 6")+
-    label(14,20,`${num(alt)} ft above fields`,ink,"start")+label(345,20,`${70+wind} kt GS`,blue,"end")+
-    line(24,160-alt*.03,x(range),160,gold,2,"5 3")+aircraft(59,145-alt*.03,93,-5)+tick(x(range),160,5),
-    desc:`Fields at 3, 6 and 9 nautical miles, ${alt} feet below. Groundspeed ${70+wind} knots, sink ${rate} feet per minute.`};
+  const range=alt/rate*(70+wind)/60;
+  const x=r=>48+r*31.5, y=157-alt*.029, c=wind?blue:dim;
+  return {art:grid(48,46,283.5,111,9,4)+ridges(157,27)+
+    [3,6,9].map(r=>hangar(x(r)+10,157,.53)+pine(x(r)-24,157,.63)+pine(x(r)-16,157,.46)+
+      box(x(r)-10,156,20,4,green)+label(x(r),190,`${r} NM`,green)).join("")+
+    line(6,160,354,160,steel,1)+line(48,y,48,166,dim,1,"2 5")+
+    many(10,i=>line(x(i),162,x(i),i%3?167:171,i%3?edge:ink,1))+
+    label(48,190,"0",ink)+label(12,21,`${num(alt)} ft above fields`,ink,"start")+
+    label(347,21,`${70+wind} kt GS`,c,"end")+
+    label(346,48,wind?`${Math.abs(wind)} kt ${wind<0?"head":"tail"}`:"Calm",c,"end")+
+    (wind?arrow(wind<0?231:137,43,wind<0?137:231,43,c,2):"")+
+    path(`M48 ${y}L${x(range)} 157H48Z`,"none",0,"#fbbe540e")+
+    line(48,y,x(range),157,"#101b29",4)+line(48,y,x(range),157,gold,2.2,"5 3")+
+    aircraft(47,y-5,87,-4)+tick(x(range),157,5),
+    desc:`Fields at 3, 6 and 9 nautical miles, ${alt} feet below. Groundspeed ${70+wind} knots, sink ${rate} feet per minute. The gold track reaches ${range.toFixed(1)} NM.`};
 }
 export const glide = {
   source:"Airplane Flying Handbook 18 · Training estimate at 70 kt TAS and 700 ft/min, straight flight in smooth air.",
   controls:[range("alt","Height above fields",1000,3500,250,3000,v=>num(v)+" ft"),
     range("wind","Along-track wind",-30,30,5,0,v=>v?Math.abs(v)+" kt "+(v<0?"head":"tail"):"Calm")],
   scene({alt,wind}) {
-    const mins=alt/700;
-    return {...reach(alt,700,wind),title:`${(mins*(70+wind)/60).toFixed(1)} NM to ground level`,
-      why:`${num(alt)} ÷ 700 gives ${mins.toFixed(1)} min. Multiply by ${70+wind} kt and divide by 60. You need room to turn and land. Check terrain, wind, obstacles and surface before choosing.`};
+    const mins=alt/700, distance=mins*(70+wind)/60;
+    const shown=Number(distance.toFixed(1));
+    const margin=shown===3||shown===6?`The ${shown} NM site is right at the limit.`:shown>6?"Both 3 and 6 NM are inside the estimate.":shown>3?"Only 3 NM is inside the estimate.":"All three fields lie beyond the estimate.";
+    return {...reach(alt,700,wind),title:`${distance.toFixed(1)} NM to ground level`,
+      why:`${num(alt)} ÷ 700 gives ${mins.toFixed(1)} min. Multiply by ${70+wind} kt and divide by 60. ${margin} Keep extra height for turns, obstacles and landing.`};
   },
   check(n) {
     const head=[10,20,25][n%3], t=[4,5][n%2], alt=t*700, gs=70-head;
@@ -250,7 +258,7 @@ export const glide = {
         label(135+167*i,174,`${"AB"[i]}  ${r.toFixed(1)} NM`,green)).join("");
     const decisions=[["A only","Think through both distances."],["Either field","Both must be inside the wind-adjusted reach."],["Neither field","Compare the closest option with the estimated range."]];
     return trial(art,`Altitude ${alt} ft above both. Headwind ${head} kt. Field A ${near.toFixed(1)} NM. B ${far.toFixed(1)} NM.`,
-      "Same surface and alignment, no obstacles. At 70 kt TAS and 700 ft/min down, which field leaves room to set up?", decisions[which][0],
+      "Same surface and alignment, no obstacles. At 70 kt TAS and 700 ft/min down, which fields are closer than your estimated straight glide distance?", decisions[which][0],
       `You have ${t} minutes. At ${gs} kt over the ground that’s ${(gs*t/60).toFixed(1)} NM to ground level. Keep a margin and keep reassessing.`,
       ...decisions.filter((_,i)=>i!==which));
   }

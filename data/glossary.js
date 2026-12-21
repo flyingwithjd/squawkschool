@@ -1,6 +1,14 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Forced landing": { def: "An immediate landing made because the airplane cannot continue flying. It can happen on a runway or off the airport.", src: "AFH Ch 18", page: "gl9/kinds" },
+  "Precautionary landing": { def: "A planned landing while continued flight is possible but unwise. Acting early can preserve time, power and site choices.", src: "AFH Ch 18", page: "gl9/kinds" },
+  "Ditching": { def: "A forced or precautionary landing on water. Use the specific aircraft procedure and plan for escape after impact.", src: "AFH Ch 18", page: "gl9/kinds" },
+  "Airframe parachute": { def: "On certain airplanes, a parachute that lowers the entire aircraft. Activation, limits, occupant protection and evacuation are specific to the installation.", src: "ACS PA.IX.D", page: "gl9/kinds" },
+  "Emergency Autoland": { def: "A system on certain equipped aircraft designed to bring the airplane to a suitable runway in an emergency such as pilot incapacitation. Capabilities and activation vary by installation.", src: "ACS PA.IX.D", page: "gl9/kinds" },
+  "Kinetic energy": { def: "Energy of motion. It equals one half the mass times speed squared. Double the speed at the same mass and there is four times the energy to dissipate.", src: "AFH Ch 18", page: "gl9/safety" },
+  "Turnback": { def: "An attempt to return to the departure runway after a power loss. Reversing course consumes height and leaves a lateral offset. Brief reachable alternatives ahead before takeoff.", src: "AFH Ch 18", page: "gl9/eft" },
+  "Accelerated stall": { def: "A stall at a load factor above 1 g. Pulling hard in a turn can take the wing to its critical angle of attack at a higher airspeed than in 1 g flight.", src: "PHAK Ch 5", page: "gl9/eft" },
   "Minimum safe altitude": { def: "For airplanes under §91.119, check the area below, the highest nearby obstacle or distance from people and objects, and the emergency landing requirement. The exception is only as necessary for takeoff or landing.", src: "14 CFR 91.119", page: "rg3/alt" },
   "Altitude engine": { def: "A reciprocating aircraft engine that can produce rated takeoff power from sea level up to an established higher altitude. The day VFR list requires a manifold pressure gauge for each altitude engine.", src: "14 CFR 1.1, 91.205(b)", page: "rg3/eq" },
   "ATOMATOFLAMES": { def: "A memory aid for common day VFR equipment in standard-category trainers. Check the actual rule for conditional items and anything the letters leave out, including certain for-hire flights over water.", src: "14 CFR 91.205(b)", page: "rg3/eq" },

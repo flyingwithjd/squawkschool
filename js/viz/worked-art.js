@@ -1049,6 +1049,54 @@ const charts = {
       label(76,72,"Flight visibility",soft,13.7,"start")+
       rect(46,97,17,17,"#332e27",4,gold)+label(76,111,"Local radio procedure",gold,13.7,"start");
   },
+  rescue(i) {
+    if (!i) return horizon()+ground()+
+      times(18,j=>pine(9+j*17,119,.45+.44*(j%4)/3))+
+      solid("M21 49C26 0 126 -10 156 42Q146 36 139 45Q130 38 121 47Q108 40 102 48Q93 42 83 49Q71 43 61 50Q53 45 43 51Q31 45 21 49Z","#422f23",gold,1.3)+
+      line("M43 51Q43 18 77 11M61 50Q62 16 84 10M83 49L88 9M102 48Q103 17 93 10M121 47Q119 21 101 11M139 45Q129 20 107 12",gold,.8)+
+      times(8,j=>line(`M${21+j*19.3} ${49-j*.72}L82 80L${j%2?97:70} 91`,soft,.76))+
+      at(83,94,-3,.76,lowWing(0,0))+
+      arrow(180,27,276,27,cyan)+label(228,19,"Wind",cyan,12.8)+
+      arrow(175,49,206,86,gold)+label(245,72,"Drift",gold)+label(150,138,"Whole airplane",ink,13.5);
+    return farmland()+
+      at(109,60,29,1,rect(-6,-35,12,70,"#295245",.4,soft)+line("M0 -32V30",soft,.8,"4 5"))+
+      rect(10,7,71,24,bg,3,dim)+label(45,23,"Turf",soft)+line("M72 28L116 47",soft,1)+
+      line("M30 115Q94 131 127 91T193 62H205",gold,2,"5 4")+
+      arrow(179,62,205,62,gold)+
+      rect(212,51,82,22,"#435063",1,ink)+line("M231 62h45",ink,1.4,"5 5")+
+      times(4,j=>line(`M216 ${56+j*4}h10m54 0h10`,ink))+
+      at(47,119,98,1,plane(0,0))+
+      rect(203,9,95,25,bg,4,dim)+label(250,26,"Pavement",ink)+line("M251 34V51",ink)+
+      rect(142,94,104,41,bg,3,dim)+label(194,111,"Suitable",gold)+label(194,127,"approach",gold);
+  },
+  fieldHazard(i) {
+    if(i===2)return horizon()+ground()+aircraft(48,34,88,-6)+
+      times(5,j=>pine(46+j*9,119,2.9-(j%2)*.42,soft,"#223743"))+
+      rect(86,116,33,6,"#3a6162",1,cyan)+
+      times(3,j=>pine(125+j*6,119,.9+j%2))+
+      rect(147,116,145,6,"#3a6162",1,cyan)+
+      line("M89 47L108 115",risk,1.65,"4 3")+line("M89 43Q190 84 210 115",gold,1.7,"6 4")+
+      label(159,29,"Room to flare?",ink,13.3,"start")+
+      label(97,138,"Short",soft)+label(221,138,"Open field",cyan);
+    const c=i?gold:dim;
+    return horizon()+rect(0,53,300,96,"#17323a",0)+
+      times(17,j=>line(`M${j*8} 53L${-70+j*9} 148 M${173+j*8} 53L${220+j*12} 148`,"#2b4c50",.95))+
+      solid("M117 52H129L261 148H43Z","#39485a",soft,.85)+
+      line("M123 52L155 148",ink,1.4,"7 8")+
+      solid("M155 76H291V81H160Z","#364957",dim)+
+      times(13,j=>pine(164+j*11,56,.5+j%3*.16))+
+      hangar(239,75,1.21)+hangar(213,73,.8)+
+      times(4,j=>{
+        const x=[77,185,96,150][j],y=j<2?88:65,h=j<2?43:25;
+        return line(`M${x} ${y}v-${h}`,ink,j<2?2.5:1.3)+
+          line(`M${x-7} ${y-h+4}h14`,ink,1.8)+
+          times(2,k=>dot(x-5+k*10,y-h+2,1.5,soft));
+      })+
+      line("M91 42Q85 50 72 47Q53 61 25 52M155 42Q173 51 190 47Q220 64 288 54",dim,.85)+
+      (i?line("M72 47Q131 65 190 47M82 47Q131 57 180 47",c,1.9):"")+
+      rect(65,7,170,23,bg,4,dim)+label(150,23,i?"Wire across road":"Farm entrance",i?gold:ink,13)+
+      (i?line("M129 31V50",gold,1.25):line("M175 31L212 76",soft,.9));
+  },
   records(i,v) {
     return rect(13,12,274,123,bg,8,dim)+rect(14,13,272,26,navy,7)+
       label(27,31,v.head,soft,12.6,"start")+v.lines.map(([k,n],j)=>

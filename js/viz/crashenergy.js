@@ -1,32 +1,45 @@
-// Crash energy grows with the square of speed (AFH 18): at a uniform 9 G, about 9.4 ft to stop from 50 mph, 37.6 ft from 100 mph.
-import { slider, readout } from "./base.js?v=c7741bf882";
-import { pxScene, T, L, R, ACC, INK, GRAY, DIM, ACCF } from "./kit.js?v=c7741bf882";
-export function mount(host) {
-  let v = 50;
-  const S = pxScene(host, { corners: { tl: "Touchdown speed vs energy", tr: "AFH 18" } }, draw);
-  const set = readout(S.F.ctrl, [["e", "energy vs 50 mph"], ["d", "stopping distance at 9 G"]]);
-  slider(S.F.ctrl, { label: "Groundspeed at impact", min: 30, max: 100, step: 5, value: 50, fmt: (x) => x + " mph", oninput: (x) => { v = x; S.redraw(); } });
-  function draw(g, W, H, top) {
-    const k = (v / 50) ** 2, d = 9.4 * k, ph = W < 520;
-    const x0 = 18, x1 = W - 18, bw = x1 - x0;
-    // energy bars
-    T(g, x0, top + 4, "DESTRUCTIVE ENERGY", { size: 11, fill: GRAY });
-    const ex = (e) => x0 + (e / 4) * bw;
-    const by = top + 14; R(g, x0, by, bw, 26, { stroke: DIM, sw: 1, rx: 4 });
-    R(g, x0, by, ex(k) - x0, 26, { fill: ACC, rx: 4 });
-    for (const m of [1, 2, 3, 4]) { L(g, ex(m), by + 28, ex(m), by + 36, { stroke: GRAY }); T(g, ex(m), by + 50, "×" + m, { anchor: m === 4 ? "end" : "middle", size: 11, fill: GRAY }); }
-    // stopping distance
-    const gy = Math.max(by + 120, H * (ph ? 0.64 : 0.68));
-    T(g, x0, gy - 52, "DISTANCE TO STOP AT 9 G", { size: 11, fill: GRAY });
-    const fx = (ft) => x0 + (ft / 40) * bw;
-    L(g, x0, gy, x1, gy, { stroke: GRAY });
-    for (const ft of [0, 10, 20, 30, 40]) { L(g, fx(ft), gy, fx(ft), gy + 6, { stroke: GRAY }); T(g, fx(ft), gy + 22, ft + " ft", { anchor: ft === 40 ? "end" : ft === 0 ? "start" : "middle", size: 11, fill: GRAY }); }
-    R(g, x0, gy - 30, fx(d) - x0, 22, { fill: ACCF, stroke: ACC, rx: 3 });
-    const lab = d.toFixed(1) + " ft"; const lx = fx(d); T(g, lx + 8 > x1 - 60 ? lx - 8 : lx + 8, gy - 14, lab, { anchor: lx + 8 > x1 - 60 ? "end" : "start", size: 14, fill: INK });
-    T(g, x0, H - 16, "Double the speed → four times the energy", { size: ph ? 12 : 13, fill: INK, mono: false });
-    set("e", "×" + k.toFixed(2).replace(/\.?0+$/, "")); set("d", d.toFixed(1) + " ft");
-    S.F.explain(v <= 50 ? "Slow is survivable: touch down at the lowest controllable airspeed, into the wind if you can, and let crops, brush or small trees absorb the energy. <span class=\"src\">AFH 18</span>"
-      : `At ${v} mph you carry ${k.toFixed(1)}× the energy of a 50 mph touchdown and need ${d.toFixed(1)} ft to stop at the same 9 G. Every knot you shed before contact counts. <span class="src">AFH 18</span>`);
+// AFH 18, Fig. 18-2 uses a rounded 9.4 ft at 50 mph. Keep that reference
+// throughout so the comparison uses the same rounding as the handbook.
+import {slider} from "./base.js?v=c7741bf882";
+import {weatherWindow} from "./weather-window.js?v=c7741bf882";
+import {box,group,label,line,many,path,dim,ink,gold,blue,bg} from "./plot.js?v=c7741bf882";
+import {aircraft,edge,steel,ridges,pine} from "./drafting.js?v=c7741bf882";
+
+export function stopExample(v){
+  const energy=(v/50)**2;
+  return {energy,feet:9.4*energy};
+}
+function track(y,v,c){
+  const {feet}=stopExample(v);
+  const start=68, x=start+5.9*feet;
+  return group(
+    box(0,0,360,98,bg,"none",0)+ridges(70,19)+
+    many(11,i=>pine(6+i*34,71,.43+i%4*.085))+
+    line(0,71,360,71,steel)+
+    path(`M${start} 71H${x}V96H${start}Z`,"none",0,c+"1b")+
+    many(21,i=>line(start+i*11.8,72,start+i*11.8,i%5?76:81,edge))+
+    aircraft(x,52,118)+
+    line(start,28,start,96,dim,1.35,"3 4")+
+    path(`M${start} 82v10M${start} 87H${x}M${x} 71V93`,c,2)+
+    label(12,22,v+" mph",c,"start",17)+label(344,22,feet.toFixed(1)+" ft",ink,"end",17),
+    0,y);
+}
+export function mount(host,{draft={}}={}){
+  const {F,draw}=weatherWindow(host,"impact-energy","Same mass · Same 9 g","237","AFH 18");
+  function render(v){
+    draft.impact=v;
+    const {energy,feet}=stopExample(v);
+    const k=Number(energy.toFixed(2))+"×";
+    draw(track(0,50,blue)+line(0,99,360,99,edge)+track(100,v,gold)+
+      box(0,199,360,38,"#142537","none",0)+label(12,224,"Energy vs 50 mph",dim,"start")+
+      label(344,225,k,gold,"end",21),
+      `From the same starting line, 50 mph takes about 9.4 ft to stop. ${v} mph takes ${feet.toFixed(1)} ft with ${k} the starting energy.`,
+      v===50?"Now double the speed":v===100?"Twice as fast, four times as far":"Follow the gold line",
+      v===50?"Both airplanes stop after 9.4 ft. If the second one hits at 100 mph, will twice the distance be enough?":
+      `Speed enters the energy equation twice. (${v} ÷ 50) squared gives ${k} the energy. With the same deceleration you need ${k} the stopping distance.`,
+      "Assume a constant 9 g forward deceleration. The marks measure impact travel, not normal braking. Real loads vary. The numbers cannot predict survival.");
   }
-  return { destroy() { S.F.destroy(); } };
+  slider(F.ctrl,{label:"Groundspeed at impact",min:30,max:100,step:5,value:draft.impact??50,fmt:v=>v+" mph",oninput:render});
+  render(draft.impact??50);
+  return F;
 }
