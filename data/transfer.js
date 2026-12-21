@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl13-01": [
+    "The same pitot pressure acts inside an airspeed capsule. Static pressure outside it increases. Which way does the needle move?",
+    "Toward a lower indicated speed", "Toward a higher indicated speed",
+    "Extra pressure outside the capsule reduces the difference across it. That has the same effect as lowering the pressure inside.", "PHAK 8"
+  ],
+  "gl13-03": [
+    "A 172S normal-category flight starts at 2,550 lb with a published VA of 105 KIAS. Would you still use 105 at 2,200 lb?",
+    "Look up the lower value for 2,200 lb", "Keep 105 since the green arc stays put",
+    "This handbook gives 98 KIAS at 2,200 lb. VA varies with weight. It does not protect against repeated reversals or simultaneous large inputs on multiple axes.", "C172S POH 2 · PHAK 5"
+  ],
   "gl12-02": [
     "Your ETA is 2010Z. A new line reads FM122000 18008KT 2SM TSRA BKN015CB. What does the time now mean?",
     "New prevailing conditions start at 2000Z", "Temporary conditions have ended by 2000Z",

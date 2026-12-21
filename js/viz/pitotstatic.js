@@ -2,7 +2,7 @@
 // another failure never moves the aircraft or traps a new reference pressure.
 import { frame, chips, row } from "./base.js?v=c7741bf882";
 import { h, s } from "../core/util.js?v=c7741bf882";
-import { asi, alt, vsi } from "./instpanel.js?v=c7741bf882";
+import { asi, alt, vsi } from "./round-gauges.js?v=c7741bf882";
 import { ink, blue, gold, dim, green, bg, box, dot, line, path, label, grid, arrow, side } from "./plot.js?v=c7741bf882";
 import { metal, steel } from "./drafting.js?v=c7741bf882";
 

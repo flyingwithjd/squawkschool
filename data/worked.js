@@ -19,6 +19,16 @@ const chargeCase=(name,rpm,volts,amps,alternator,cue,ask,why)=>({
   rpm,volts,amps,alternator
 });
 
+// The 172S normal-static example uses Figure 5-1, flaps up. Hold
+// indicated speed fixed so the effects of density and wind stay separate.
+function compareSpeed(name,pa,headwind,slowing,cue,ask,why) {
+  const cas=87, oat=pa?3:15;
+  const tas=Math.round(cas/Math.pow(1-6.87535e-6*pa,2.12794)); // low-speed ISA
+  const gs=tas-headwind;
+  const alt=`90 knots indicated, ${cas} calibrated. Pressure altitude ${pa} ft at ${oat} degrees Celsius. About ${tas} knots true. A ${headwind}-knot headwind component gives ${gs} knots over the ground.${slowing?" The magenta trend ends at 84 knots.":""}`;
+  return {...scene(name,alt,cue,ask,why),cas,tas,gs,pa,oat,headwind,slowing};
+}
+
 export const CASES = {
   "gl1/build": example("Follow the rivet line", "rivet", afh(2),
     scene("First look", "Rows of similar rivet heads on a smooth skin panel.", "Each fastener looks like its neighbors. Change the view to see the same spot a week later.",
@@ -400,6 +410,23 @@ export const CASES = {
     scene("Update", "An updated forecast includes FM130200 12006KT 2SM BR OVC014. ETA 0300Z on the 13th.", "The updated TAF adds this new prevailing group. No later change is forecast before your 0300Z return.",
       "The ceiling is higher. Which number now rules out this basic VFR arrival?",
       "Two statute miles. FM130200 starts a new forecast at 0200Z on the 13th. An overcast at 1,400 ft clears the ceiling test but visibility still has to meet the three-mile requirement. Choose another plan.")),
+  "gl13/asi": example("One airplane, four speeds", "airVsGround", phak(8),
+    compareSpeed("Sea level",0,0,false,
+      "Read the tape as an illustration. The numbers come from a 172S POH, Figure 5-1, with flaps up, normal static source and power for level flight. Start on a standard day with no wind.",
+      "Why does the tape show 90 when the other numbers all say 87?",
+      "The tape shows indicated airspeed. In this example the POH table converts 90 KIAS to 87 KCAS for instrument and installation errors. In standard sea-level air with no wind, calibrated, true and ground speeds match."),
+    compareSpeed("6,000 ft",6000,0,false,
+      "Compare a second level pass on a standard day. Keep the same indicated speed and flap setting.",
+      "Why do the two arrows get longer even though the tape still says 90?",
+      "Thinner air requires more speed through the air for the same pressure difference. The calibration still gives 87 KCAS. A flight computer gives about 95 KTAS. With no wind that is also your speed over the ground."),
+    compareSpeed("Headwind",6000,20,false,
+      "Hold the same indicated speed in level flight. The wind now blows straight down the route toward you at 20 kt.",
+      "Which number belongs in the cruise speed box on the flight plan? Which would you use for travel time?",
+      "File planned true airspeed, about 95 kt here. For travel time use 75 kt over the ground. At that speed 25 NM takes 20 minutes. A new wind alone does not change the calibration."),
+    compareSpeed("Slowing",6000,20,true,
+      "The tape passes through 90 KIAS while you slow by one knot each second. Look for the short magenta line.",
+      "Is your airspeed already in the white arc?",
+      "No. You are reading 90 KIAS now. The end of the trend line projects 84 in six seconds if the rate continues. Recheck the actual indication before changing flap settings.")),
   "gl12/how": example("Put heights on one scale", "valley", cfr("91.155"),
     scene("Low ground", "Cloud base at 4,500 ft MSL, route at 3,800 ft MSL. The airplane is over 1,800 ft terrain. The land rises ahead to 3,600 ft.", "This slice is Class E below 10,000 ft MSL. Assume a verified level cloud base and adequate visibility.",
       "At 3,800 ft MSL, how far are you from the ground and the cloud above?",

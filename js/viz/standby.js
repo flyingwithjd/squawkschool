@@ -2,7 +2,7 @@
 // the same climb and pressure calculation. All faults are separate snapshots.
 import {frame, chips, row} from "./base.js?v=c7741bf882";
 import {h,s} from "../core/util.js?v=c7741bf882";
-import {asi,ai,alt} from "./instpanel.js?v=c7741bf882";
+import {asi,ai,alt} from "./round-gauges.js?v=c7741bf882";
 import {readings} from "./pitotstatic.js?v=c7741bf882";
 import {ink,dim,green,blue,gold,red,bg,muted,fine,many,path,line,dot,box,label,group} from "./plot.js?v=c7741bf882";
 

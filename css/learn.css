@@ -698,7 +698,17 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   padding:14px clamp(12px,3cqi,24px); font-weight:550;
 }
 .speed-guide > .ctrl { padding-top:4px; }
-.speed-lab .chip { min-width:52px; min-height:42px; }
+.speed-lab .chip { min-width:52px; min-height:44px; }
+.viz.speed-lab .ctrl .flap-load > .ctrl-lab {
+  display:flex; align-items:center; gap:8px; margin:0; flex-basis:100%; min-width:0;
+}
+.viz.speed-lab .ctrl .flap-load .chips { flex:1 1 100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.viz.speed-lab .flap-load svg { width:36%; height:33px; min-width:48px; max-width:114px; color:#ffc260; }
+.viz.speed-lab .flap-state { margin-left:auto; flex:none; font-size:12px; letter-spacing:.015em; color:#ffd68a; }
+.viz.speed-lab .over-limit :is(.flap-state,svg) { color:#ff9987; }
+.viz.speed-lab .tap:focus-visible { outline:0; stroke:#ffbe5a98; }
+.viz.speed-lab .tap { cursor:pointer; }
+
 
 /* Chart labels stay in document flow when the map is too small. */
 .viz.px.chartrd .stage { aspect-ratio: 100 / 86; min-height:278px; }

@@ -2,7 +2,7 @@
 // angle, then see the turn continue as bank comes out. No wind correction
 // is involved in a turn to a heading. IFH Ch 7, PHAK Ch 5 and ACS VIII.D.
 import { h, s, reduced } from "../core/util.js?v=c7741bf882";
-import { instrumentCase, headingGauge } from "./instpanel.js?v=c7741bf882";
+import { instrumentCase, headingGauge } from "./round-gauges.js?v=c7741bf882";
 import { drawAI } from "./attind.js?v=c7741bf882";
 
 const rad = Math.PI / 180;

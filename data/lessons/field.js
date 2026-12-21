@@ -535,9 +535,9 @@ export default {
   ],
   gl13: [
     { id: "gl13t-01", t: "gl13.asi", sec: "asi",
-      q: "During a maintenance demonstration the pitot pressure is varied while the static pressure stays fixed. Which working cockpit indication should change?",
-      c: ["Indicated airspeed", "Indicated altitude", "Vertical speed"], a: 0,
-      why: "The airspeed indicator compares total pressure at the pitot tube to ambient static pressure. The conventional altimeter and VSI respond to static pressure, which did not change.", src: "PHAK Ch 8" },
+      q: "A static leak makes pressure at the instruments too low in level flight. Pitot pressure stays correct. The altimeter reads high. What should the airspeed indicator show?",
+      c: ["Higher than the correct indication", "Lower than the correct indication", "The correct indication because pitot pressure is unchanged"], a: 0,
+      why: "The altimeter interprets low pressure as greater altitude. The ASI compares total pressure with that same low static pressure. The difference increases, so the ASI also reads high.", src: "PHAK Ch 8" },
     { id: "gl13t-02", t: "gl13.vsi", sec: "vsi",
       q: "You set a steady climb attitude and power in smooth air. The conventional VSI moves up but has yet to reach your target rate after two seconds. What should you check before adding more pitch?",
       c: ["Attitude, airspeed and altitude trend while the VSI settles", "Only the VSI, using rapid pitch changes to move the needle", "The magnetic compass since a climb takes the pressure off the VSI"], a: 0,

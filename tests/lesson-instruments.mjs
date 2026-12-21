@@ -114,13 +114,17 @@ try {
       }
       if (name==="asi") {
         assert.equal(await range.inputValue(),"90");
-        const turn = () => fig.locator(".dial-arcs line[pointer-events=none]").first().getAttribute("transform");
+        const turn = () => fig.locator(".dial-arcs [data-pointer=speed]").first().getAttribute("transform");
         const needle = await turn();
         await click("10°");
         assert.match(await caption(),/Below the flap limit/i);
         await click("30°");
         assert.match(await caption(),/Above the flap limit/i);
         assert.equal(await turn(),needle);
+        assert.equal(needle,"rotate(-30)");
+        assert.equal(await fig.locator('.speed-index').getAttribute('transform'), 'rotate(-40)');
+        assert.match(await fig.locator('.flap-state').innerText(),/85 KIAS/);
+        assert.ok(await fig.locator('.flap-load.over-limit').count());
         assert.match(await explain(),/5 knots above/);
         await range.fill("85");
         assert.match(await caption(),/At the flap limit/i);

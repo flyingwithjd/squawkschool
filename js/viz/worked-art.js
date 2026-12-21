@@ -852,6 +852,32 @@ const charts = {
       }).join("")+
       label(291,141,"ft MSL",soft,11.8,"end");
   },
+  airVsGround(i,{cas,tas,gs,pa,oat,slowing,headwind}) {
+    // 3 units per kt on the tape. The TAS and GS arrows use a separate
+    // common scale so the headwind removes exactly its length from GS.
+    const y=k=>73+(90-k)*3, x=k=>182+k*1.08;
+    const tape=rect(5,5,70,138,"#172c41",6,dim)+
+      rect(64,9,6,129,"#4aaf85",0)+rect(58,y(85),4,138-y(85),ink,0)+
+      times(21,k=>{
+        const v=110-k*2;
+        return line(`M${v%10?51:45} ${y(v)}H57`,ink,v%10?1:1.6)+
+          (v%10 || v===90 ? "" : label(40,y(v)+4.5,v,soft,13.5,"end"));
+      })+
+      solid("M6 59H43L56 73L43 87H6Z","#080d14",ink,1.25)+label(26,80,"90",ink,20)+
+      (slowing?line(`M56 73H66V${y(84)}H59`,"#141926",5)+line(`M56 73H66V${y(84)}H59`,"#ff7afb",3):"");
+    return tape+
+      label(88,17,pa?"Pressure alt 6,000 ft":"Pressure alt 0 ft",soft,12.2,"start")+label(292,17,"+"+oat+" °C",soft,12.5,"end")+
+      rect(86,27,210,41,"#15273a",5)+aircraft(134,47,86)+
+      (headwind?arrow(280,48,200,48,cyan,1.75)+label(240,41,"20 kt",cyan,13):label(237,52,"Calm",soft,13))+
+      label(88,87,"CAS",soft,13,"start")+label(166,87,cas+" kt",ink,14,"end")+
+      label(182,87,"POH · flaps up",soft,12,"start")+
+      line(`M${x(tas)} 101V138`,dim,1,"3 3")+
+      label(88,112,"TAS",gold,13,"start")+label(166,112,tas+" kt",pale,14,"end")+
+      arrow(x(0),107,x(tas),107,gold,2.5)+
+      label(88,137,"GS",cyan,13,"start")+label(166,137,gs+" kt",cyan,14,"end")+
+      arrow(x(0),132,x(gs),132,cyan,2.5)+
+      (headwind?line(`M${x(gs)+2} 132H${x(tas)}`,soft,1.3,"2 2"):"");
+  },
   lighting(i,v) {
     return rect(12,12,276,124,bg,8,dim)+label(26,33,v.head,soft,12.5,"start")+
       rect(30,56,240,31,"#283746",2)+line("M55 71.5H245",soft,2,"12 8")+

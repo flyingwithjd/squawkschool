@@ -3,19 +3,21 @@ const CFI = `<p class="note"><strong>In the airplane:</strong> confirm the detai
 export default {
   sections: [
     { id: "asi", label: "Pitot-static and airspeed · PHAK 8", title: "Pitot-static system and airspeed",
-      first: { more: "Pitot and static pressure, airspeed types and errors", text: `The <strong>airspeed indicator</strong> compares total pressure from the pitot tube with ambient pressure from the static port. The altimeter and vertical speed indicator use static pressure alone.</p><p>In this 172S at 90 KIAS the needle is in the green. Compare 10° and 30° of flaps. Why can one setting exceed a limit even though the needle hasn’t moved? Another limit, <strong>maneuvering speed</strong>, varies with weight and has no fixed mark on this dial.` },
-      body: `<p><strong>Try this at 90 knots.</strong> The needle is in the green arc. Compare 10° of flaps with 30°. Which setting exceeds the flap speed limit even though the needle hasn’t moved?</p>
-<p>The <strong>pitot tube</strong> faces the airflow and senses <em>total</em> pressure (static plus dynamic, or ram). The <strong>static ports</strong> on the side of the fuselage sense the still air pressure around you. The <strong>altimeter</strong> and <strong>VSI</strong> use only static pressure. The <strong>airspeed indicator</strong> is the one instrument that uses both: it measures the difference between pitot and static pressure. <span class="src">PHAK 8</span></p>
+      first: { more: "How to read the arcs and choose a speed", text: `The <strong>airspeed indicator</strong> compares total pressure from the pitot tube with ambient pressure from the static port. The altimeter and vertical speed indicator use only static pressure.</p><p>The needle is in the green at <strong>90 KIAS</strong>. Compare 10° and 30° of flaps. Which setting would exceed a limit? The small pointer on the rim is a study aid. Use your own airplane’s approved speeds in flight.` },
+      body: `<p><strong>What makes the needle move?</strong> A forward-facing [[pitot tube]] senses total pressure. The [[static port]] samples ambient pressure. In a mechanical indicator, pitot pressure acts inside a capsule and static pressure acts outside it. More difference expands the capsule and moves the needle. <span class="src">PHAK 8</span></p>
+<h3>What do the colors protect?</h3>
+<ul><li><strong>White</strong> runs from the landing-configuration stall reference ([[VS0]]) to the full-flap limit ([[VFE]]). In this 172S that is 40–85 KIAS. The separate limit for 10° is 110 KIAS.</li>
+<li><strong>Green</strong> runs from a flaps-up stall reference ([[VS1]]) to maximum structural cruising speed ([[VNO]]). Stall references assume specified conditions. A wing can stall in the green in a high-load turn.</li>
+<li><strong>Yellow</strong> calls for caution and smooth air. The <strong>red line</strong> marks never-exceed speed ([[VNE]]).</li></ul>
+<p>Look up [[maneuvering speed|VA]] for your weight. A single painted line could give you the wrong number. Best-angle and best-rate climb speeds also come from the handbook. <span class="src">C172S POH 2, 4</span></p>
 <h3>Which speed are you reading?</h3>
-<p><strong>Types of airspeed</strong>: <span class="src">PHAK 8</span></p>
-<ul><li><strong>Indicated (IAS)</strong>: read directly from the instrument. Check the units on each chart. A target expressed in KIAS is read on this dial. At the same indicated speed, true airspeed increases as density falls.</li>
-<li><strong>Calibrated (CAS)</strong>: IAS corrected for installation and instrument error. The error is largest at low speed. The POH has a calibration table.</li>
-<li><strong>True (TAS)</strong>: CAS corrected for altitude and nonstandard temperature. Rule of thumb: add about 2% of CAS per 1,000 ft. TAS is used for flight planning and flight plans.</li>
-<li><strong>Groundspeed (GS)</strong>: TAS corrected for wind.</li></ul>
-<p><strong>Markings</strong>: white arc is the flap operating range (bottom V<sub>S0</sub>, top V<sub>FE</sub>); green arc is the normal range (bottom V<sub>S1</sub>, top V<sub>NO</sub>); yellow arc is smooth air only, with caution; red line is V<sub>NE</sub>. Not marked: V<sub>A</sub> (it changes with weight), V<sub>X</sub>, V<sub>Y</sub>, gear speeds. <span class="src">PHAK 8</span></p>
-<div class="btns mt"><a class="btn arrow" href="#/lesson/vs1">V-speeds: what each one means, on the dial</a></div>`,
-      viz: { type: "asi" },
-      body2: `<p><strong>What’s that line on a glass airspeed tape?</strong> A [[trend vector]] projects where the speed will be if its present rate of change continues. On a six-second display, 90 knots and slowing by one knot per second puts the tip at 84. Your speed is still 90. Change the rate and the tip moves. Check the time scale for your display. <span class="src">PHAK 8-14–8-15</span></p>`,
+<ul><li><strong>Indicated ([[IAS]])</strong> is what you read. A target in [[KIAS]] goes straight to this dial.</li>
+<li><strong>Calibrated ([[CAS]])</strong> corrects for installation and instrument errors. Check the calibration table for the right flap setting and static source. Errors can be several knots at low speed.</li>
+<li><strong>True (TAS)</strong> measures speed through the air. At trainer speeds, use pressure altitude and outside temperature to correct CAS for density. For a rough estimate in standard conditions add 2% of CAS per 1,000 ft. Use planned [[TAS]] for the flight plan’s cruising speed.</li>
+<li><strong>Groundspeed ([[GS]])</strong> includes the wind. Divide remaining distance by groundspeed to estimate time. <span class="src">PHAK 8 · AIM Appendix 4</span></li></ul>
+<div class="btns mt"><a class="btn arrow" href="#/lesson/vs1">Explore V-speeds on the dial</a></div>`,
+      viz: [{ type:"asi" },{type:"worked",opts:{example:"gl13/asi"}}],
+      body2: `<p><strong>What’s the magenta line?</strong> A [[trend vector]] projects where the speed will be if its present rate of change continues. The second view uses a six-second projection. Watch the tip and the actual speed separately. <span class="src">PHAK 8-14–8-15</span></p>`,
       kdr: { k: "Pitot-static system; types of airspeed; ASI markings.", d: "Convert IAS to CAS to TAS; read the arcs.", r: "Using IAS for navigation or TAS for stall speed.", codes: ["PA.I.G.K1h"] } },
     { id: "alt", label: "Altimeter · PHAK 8 · 14 CFR 91.121", title: "Altimeter and altimeter errors",
       body: `<p>The altimeter is an aneroid barometer: sealed wafers expand as static pressure drops in a climb. It assumes the standard atmosphere, so it's only right when the setting and temperature match. <span class="src">PHAK 8</span></p>
@@ -85,4 +87,15 @@ export default {
       viz: { type: "scenario", opts: { set: "gl13" } },
       kdr: { k: "Instrument failure decisions: static and pitot blockages.", d: "Identify the blockage and fly pitch and power.", r: "Trusting a failed instrument.", codes: ["PA.I.G.R1", "PA.I.G.R2"] } },
   ],
+};
+
+export const reasoning = {
+  "asi": {
+    question: "Why can 90 knots be in the green and still be too fast for the flaps?",
+    why: "The green arc describes the normal operating range. Extending a flap changes the load on its hinges and tracks. The 172S has a separate limit for that load. At 90 KIAS you’re below the 110 kt limit for 10° but 5 kt over the 85 kt limit beyond 10°.",
+    change: "A headwind brings your groundspeed down to 70 kt. The airspeed indicator still shows 90. Can you select full flaps now?",
+    answer: "No. Flap loads depend on the airflow past the wing. Check indicated speed against the published limit for the proposed flap setting. The wind changed the speed over the ground.",
+    find: "green arc white arc,flap speed limit,above vfe,90 knots flaps,indicated airspeed versus groundspeed,airspeed tape",
+    source: "C172S POH 2 · PHAK 8",
+  },
 };

@@ -280,7 +280,7 @@ export const ACTIVITIES = {
   "gl12/what": ["Compare both arrival times with TEMPO. Try Update. Which limit changes your decision?"],
   "gl12/how": ["Move the airplane along the same route. Which gap stays the same, and which one shrinks?"],
   // GL13 · Flight Instruments
-  "gl13/asi": ["Keep 90 KIAS on the dial. Compare the flap settings and find the matching arc."],
+  "gl13/asi": ["Keep 90 KIAS on the dial. Compare the flap settings and find the matching limit.","Start at sea level. Change altitude, add wind, then slow down. Track which speeds change."],
   "gl13/alt": ["Leave the altimeter setting unchanged and lower the pressure ahead. Compare true and indicated altitude."],
   "gl13/vsi": ["Move through the first seconds of the climb. Compare the two types of VSI.", "Compare Level with Climbing. Identify which instruments share the same pressure source."],
   "gl13/block": ["Select Climb. Compare Inlet blocked with Inlet + drain. Then try Slow down at the starting altitude.", "Block the shared static line and compare the two panels in a climb."],
