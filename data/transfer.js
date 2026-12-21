@@ -84,4 +84,25 @@ export const transfers = {
     "Verify the fuel and select BOTH as the start checklist directs", "Leave it there because that was the last verified position",
     "RIGHT isolated the tanks while parked. BOTH makes the two tanks available for the start. One airplane can need different positions in different phases."
   ],
+  // fl1 · Preflight & Ground Ops
+  "fl1-01": [
+    "The left tank gives a clean sample. Can you skip a drain under the other wing?",
+    "No, water can collect in another low spot", "Yes, the selector was on BOTH",
+    "BOTH describes which tanks can feed the engine. A clean cup tells you only about that sample point. Follow the checklist at every drain."
+  ],
+  "fl1-14": [
+    "You say “You have the flight controls.” Radio chatter masks your instructor’s reply. Who should you assume is flying?",
+    "I’m still flying until we confirm the handoff", "The instructor is flying because I offered",
+    "Keep flying, clarify and finish the agreed exchange. Check visually. A transfer needs confirmation from both pilots."
+  ],
+  "fl1-05": [
+    "You turn until the wind comes from the right front in this 172S. Which aileron should now be up?",
+    "The right one", "The left one",
+    "The upwind side changed. Turn right to raise the right aileron and reduce the tendency of that wing to lift. Keep the elevator neutral for this trainer in a quartering headwind."
+  ],
+  "fl1-10": [
+    "You saw 1,800 on BOTH and 1,670 on R. What should you return to before checking L?",
+    "BOTH, verifying the original baseline", "Leave it on R and go directly to L",
+    "With a stable reference you can measure each individual drop, then compare them. Going straight from R to L could hide two equally large drops."
+  ],
 };

@@ -478,6 +478,44 @@ const charts = {
       +label(12,111,"09006KT",cyan,14,"start")+arrow(225,110,207,110,cyan,3)
       +label(150,139,"Surface wind",cyan);
   },
+  reverse(i) {
+    // Compare the same pavement in the same orientation. Only the departure
+    // direction changes. Both runway numbers face the approaching aircraft.
+    const marks=(x,y,r,n)=>at(x,y,r,1,
+      times(8,j=>line(`M${-13+j*3.7} -15v12`,ink,2.1))+label(0,-20,n,ink,11));
+    const end=x=>times(10,j=>dot(x,51+j*3.4,1,j===4||j===5?bg:"#70dfbf"));
+    return rect(6,46,288,42,"#27394e",1,dim)+line("M8 49H292M8 85H292",soft,1.4)
+      +line("M43 67H260",ink,1.4,"10 8")
+      +marks(9,67,90,"9")+marks(291,67,-90,"27")+end(8)+end(292)
+      +times(13,j=>dot(16+j*22.2,44,1.1,ink)+dot(16+j*22.2,90,1.1,ink))
+      +line("M48 28V6M43 12L48 6L53 12",soft,1.3)+label(34,19,"N",soft,12)
+      +arrow(81,14,227,14,cyan,2.5)+line("M85 10L90 14L85 18M96 10L101 14L96 18",cyan,1.4)
+      +label(150,34,"270° at 10 kt",cyan,13)
+      +plane(i?71:229,67,i?90:-90,1.33)
+      +arrow(i?105:195,67,i?204:96,67,gold,3)
+      +ruler(9,291,103,"4,100 ft")+label(150,141,i?"Runway 9":"Runway 27",gold,14);
+  },
+  pause(i) {
+    const spruce=(x,y,z)=>at(x,y,0,z,solid("M-1 0V-4H-6L-3 -10H-5L-2 -16H-4L0 -25L4 -16H2L5 -10H3L6 -4H1V0Z","#19333f","#477078",.65));
+    const sky=solid("M1 7H299V86H1Z","#112235")+solid("M1 60L24 52L31 54L55 41L82 56L99 49L129 60L140 52L163 57L195 47L216 52L253 41L299 63V82H1Z","#233d55",dim)
+      +times(32,j=>spruce(2+j*9.6,74-(j%3),.4+(j*7%11)*.05))
+      +rect(1,72,298,10,"#26394c",0)+line("M1 73H299M1 81H299",soft,.92)
+      +line("M3 77H297",ink,.85,"11 8")
+      +solid("M76 120L117 81H173L226 120Z","#1c2c40",dim)
+      +line("M145 82V117",gold,1.3)
+      +line("M110 89H180M107 92H183",gold,1.5,"6 3")+line("M104 95H186M101 98H189",gold,1.8)
+      +rect(59,79,29,17,"#872f31",2,ink)+label(73.5,92,"27",ink,12)
+      +times(4,j=>dot(93-j*21,98,1.5,cyan)+dot(195+j*22,98,1.5,cyan));
+    const dash=solid("M6 120Q55 96 270 112L296 125V145H6Z",bg,dim)+
+      times(3,j=>at(79+j*38,132,0,1,dot(0,0,14,navy,dim)+times(9,n=>at(0,0,n*36,1,line("M0 -10V-12",soft)))+at(0,0,j*60+30,1,line("M0 -8V3",ink,1.35))))
+      +rect(166,116,44,23,"#0c151f",2,dim)+label(186,132,"TWR",cyan,12);
+    const pillar=solid("M1 6H35L61 108L38 118Z M264 6H299L261 113L239 108Z","#09111d",dim)
+      +line("M4 8L44 112M295 8L252 110",dim,1.15)
+      +rect(0,0,300,8,navy,1);
+    const phone=at(242,98,12,.88,rect(-20,-37,40,74,"#02080e",6,soft)+rect(-16,-31,32,60,"#193249",4,dim)
+      +solid("M-12 -12H-6L-4 -16H4L6 -12H12V6H-12Z",dim,ink,1.4)+dot(0,-3,6,bg,ink,1.3)+dot(0,21,4,ink)+line("M-4 -28H4",soft,2));
+    return sky+dash+pillar+(i?at(200,39,0,1,`<g transform="scale(-1 1)">${profile(0,0,1,1.18,gold)}</g>`)+line("M170 45L130 51L99 61",gold,1,"4 4"):phone);
+  },
   records(i,v) {
     return rect(13,12,274,123,bg,8,dim)+rect(14,13,272,26,navy,7)+
       label(27,31,v.head,soft,12.6,"start")+v.lines.map(([k,n],j)=>

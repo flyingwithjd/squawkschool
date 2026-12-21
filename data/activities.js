@@ -38,10 +38,10 @@ export const ACTIVITIES = {
   "fw1/start": ["Trace the before-start checks on the panel. Identify the fuel selector and the separate shutoff.", "Compare the two interruptions. Find the item you would verify before continuing."],
   "fw1/sec": ["Follow the shutdown steps. Find the ignition, master and control lock."],
   // FL1 · Preflight & Ground Ops
-  "fl1/pre": ["Pick a component and explain what you would look for during preflight."],
+  "fl1/pre": ["Pick an airplane part. Describe one defect that would make you pause and explain what it could affect."],
   "fl1/crm": ["Compare the photo request with the traffic report. What would you say to the passenger?"],
   "fl1/taxi": ["Trace the taxi route to the first stop. Switch to On Alpha to see it up close."],
-  "fl1/run": ["After the run-up, the tower offers a different runway. Compare its length and wind with the one you briefed."],
+  "fl1/run": ["After the run-up, the tower offers a different runway. Compare its length and wind with the one you briefed. The blue arrow shows airflow and gold shows takeoff direction."],
   // GL2 · Flight Controls, Systems & Limitations
   "gl2/primary": ["Turn the yoke, then press a pedal. Find the moving surfaces in gold.", "Move the yoke, then reverse the linkage. Would you catch this on a walkaround?"],
   "gl2/secondary": ["Try Nose up and watch the tab and elevator. Then open Flaps and compare both wings."],

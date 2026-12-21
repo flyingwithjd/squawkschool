@@ -83,9 +83,9 @@ export function mount(host, opts = {}) {
   function showSubs(major) { const g = groups[1]; if (!g) return; const list = SUBS[major] || []; g.el.querySelectorAll(".chip").forEach((b) => (b.style.display = list.includes(b.dataset.v) ? "" : "none"));
     if (subHint) subHint.textContent = !major ? "Pick a component to see its parts" : list.length ? "" : "Tap another component to see its parts"; if (subHint) subHint.style.display = subHint.textContent ? "" : "none"; }
   const markChip = (key) => { const major = key ? PARENT[key] || key : null; if (groups[0]) groups[0].set(major); if (groups[1]) groups[1].set(PARENT[key] ? key : null); showSubs(major); };
-  const INTRO = ["Five major components", "Try the wings", "Which parts move in opposite directions when you turn the yoke? Choose <b>Wings</b>, then <b>Ailerons</b> to test your prediction. Compare them with <b>Flaps</b>. Move the View slider to rotate the airplane."];
+  const INTRO = opts.inspection ? ["Preflight inspection", "Find a clue", "Pick <b>Landing gear</b> and imagine a wet streak by the wheel. What could it cost you on the ground? Try another part and name a reason to stop."] : ["Five major components", "Try the wings", "Which parts move in opposite directions when you turn the yoke? Choose <b>Wings</b>, then <b>Ailerons</b> to test your prediction. Compare them with <b>Flaps</b>. Move the View slider to rotate the airplane."];
   function reset() { cur = null; markChip(null); showCowl(); S.highlight([]); S.setView("iso"); animatePose({}); F.caption(INTRO[0], INTRO[1]); F.explain(INTRO[2]); }
-  function select(key) { const P = PARTS[key]; if (!P) return; cur = key; markChip(key); showCowl(); S.highlight(P.hl); S.setView(P.view); animatePose(P.pose || {}); F.caption(P.group, P.name); F.explain(P.text); }
+  function select(key) { const P = PARTS[key]; if (!P) return; cur = key; markChip(key); showCowl(); S.highlight(P.hl); S.setView(P.view); animatePose(P.pose || {}); F.caption(P.group, P.name); F.explain(opts.inspection?.[key] || P.text); }
   if (mode === "explore") {
     if (!opts.ramp) {
       const option = key => [key, PARTS[key].name];
