@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl15-21": [
+    "You’re northbound. An airplane due north points east. Which wing faces you?",
+    "Its right wing, with the green position light", "Its left wing, with the red position light",
+    "Picture yourself facing east in that cockpit. South is to your right. The observer is south of you and sees your green side. Establish the relative motion separately.", "AFH 11"
+  ],
   "gl15-12": [
     "The runway looks narrow and distant over a dark lake, but the PAPI shows two white and two red. Are those visual impressions enough reason to descend below the indicated path?",
     "No, check your position and altitude against independent cues", "Yes, descend until the runway looks as wide as your home field",

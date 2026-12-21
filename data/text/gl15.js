@@ -53,13 +53,16 @@ export default {
 <li>The C172S POH warns that strobes and beacon reflected from clouds, especially at night, can produce vertigo. It also recommends using only the <em>taxi</em> light for visibility in the pattern or en route, to extend the landing light's life.</li></ul>${CFI}`,
       kdr: { k: "Personal equipment; 91.205(c) night equipment; 91.209 lights.", d: "Brief the flashlight, charts and the airplane's night equipment.", r: "Discovering an inoperative position light after dark.", codes: ["PA.XI.A.K3", "PA.XI.A.K4", "PA.I.B.K3", "PA.XI.A.R7"] } },
     { id: "poslights", label: "Reading position lights · AFH 11", title: "Reading position lights",
-      body: `<p>Position lights are arranged like a ship's: <strong>red on the left wingtip, green on the right, white on the tail</strong>. The lights are a clue to which way its nose points. <span class="src">AFH 11</span></p>
-<ul><li><strong>Green on your left, red on your right.</strong> You’re looking toward the nose. The airplane could be approaching head-on.</li>
-<li><strong>Only red.</strong> You see its left side. In the diagram, at 270° the airplane crosses from your right to your left.</li>
-<li><strong>Only green.</strong> You see its right side. At 090° in the diagram, it crosses from your left to your right.</li>
-<li><strong>White tail light.</strong> You see the airplane from behind. You could be overtaking it.</li></ul>`,
+      first: { more: "Wingtip colors, tail lights and closure", text: `Your airplane is flying north. Another airplane is straight ahead. Watch <strong>the other pilot’s left wing</strong> as you turn the traffic from 270° to 180°. Its red light ends up on your right.</p><p>Switch to <strong>Lights only</strong> to hide the outline in the windshield. The colors give you a clue to orientation. Keep checking relative bearing, distance and movement.` },
+      body: `<p>Steady [[position lights|Position lights]] are also called [[navigation lights|Navigation lights]]. Picture a typical airplane from its pilot’s seat. Red is on the left, green on the right and a white light faces aft. As you look toward an approaching airplane, left and right reverse in your view. <span class="src">AFH 11</span></p>
+<ul><li><strong>Green on your left, red on your right.</strong> You may be looking toward its nose.</li>
+<li><strong>Only red.</strong> You see its left side. In this example the airplane at 270° heads toward your left.</li>
+<li><strong>Only green.</strong> You see its right side. At 090° in this example it heads toward your right.</li>
+<li><strong>White tail light identified.</strong> You see the airplane from behind. A white point by itself could also be a landing light or a light on the ground.</li></ul>`,
       viz: { type: "poslights" },
-      body2: `<p>The color alone doesn’t decide who gives way. Check relative position and movement. For two ordinary airplanes converging at about the same altitude away from the pattern, the one on the right has the right-of-way. Head-on or nearly so, both turn right. If overtaking, give way and pass well clear to the right. Keep scanning even when you have priority. <span class="src">AFH 11 · 14 CFR 91.113</span></p>`,
+      body2: `<h3>Watch what changes</h3>
+<p>If the other airplane stays at nearly the same bearing and gets closer, act to avoid a collision. A color tells you which light you may be seeing. It can’t tell you alone which airplane has priority. Never wait for a perfect identification to avoid a hazard. <span class="src">AIM 8-1-6 · 14 CFR 91.113</span></p>
+<p>For two ordinary powered airplanes converging at about the same altitude away from the pattern, the one on the other’s right has the right-of-way. Head-on or nearly so, both pilots alter course to the right. The pilot overtaking another aircraft must give way and alter course to the right to pass well clear. Keep scanning even when you have priority. <span class="src">14 CFR 91.113(d)–(f)</span></p>`,
       kdr: { k: "Interpreting another aircraft's position lights.", d: "Say which way the other airplane is going and who must give way.", r: "Collision hazard from a misread light picture.", codes: ["PA.XI.A.K7", "PA.XI.A.R1"] } },
     { id: "apt", label: "Airport lighting · AIM 2-1 · AFH 11", title: "Airport lighting at night",
       body: `<p><strong>Rotating beacons</strong> (24–30 flashes per minute for airports): <span class="src">AIM 2-1-9</span></p>
@@ -142,6 +145,14 @@ export default {
 };
 
 export const reasoning = {
+  "poslights": {
+    question: "A green light appears left of a red one on traffic straight ahead. Why consider a head-on encounter?",
+    why: "Each wing keeps its own color. Facing the other airplane puts its right wing on your left. If you are approaching head-on or nearly so, both pilots turn right. Check bearing and closure as you scan.",
+    change: "You see just one white point straight ahead. Can you conclude that you are overtaking?",
+    answer: "No. It may be a tail light, a landing light or something on the ground. Keep well clear and cross-check other cues. If you confirm an overtake, give way and alter course right to pass well clear.",
+    find: "position lights,red green navigation lights,wingtip colors,white tail light,head on,converging aircraft",
+    source: "AFH 11 · 14 CFR 91.113",
+  },
   "illus": {
     question: "How could two dark approaches lead to opposite errors?",
     why: "Few ground lights can remove height cues and tempt you below the path. Exceptionally bright runway lights can make the runway seem close and tempt you to stay high. These are tendencies. Check independent evidence before changing the approach.",

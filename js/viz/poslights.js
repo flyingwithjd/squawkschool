@@ -1,45 +1,75 @@
-// Position lights at night (AFH 11, 14 CFR 91.113): turn the other airplane and see which lights face you.
-import { slider } from "./base.js?v=c7741bf882";
-import { pxScene, T, L, C, planeTop, ACC, INK, GRAY, DIM } from "./kit.js?v=c7741bf882";
-const RED = "#E5484D", GRN = "#30A46C";
-export function mount(host) {
-  let hdg = 270;
-  const S = pxScene(host, { cls: "tall", heading: true, corners: { tl: "Position lights", tr: "AFH 11 · 91.113" } }, draw);
-  slider(S.F.ctrl, { label: "Other airplane's heading", min: 0, max: 345, step: 15, value: hdg, fmt: (v) => String(v).padStart(3, "0") + "°", oninput: (v) => { hdg = v; S.redraw(); } });
-  function draw(g, W, H, top) {
-    const ph = W < 520, mx = W / 2, you = H - 36;
-    // Leave a fixed band for the view from the cockpit. Scale the other
-    // aircraft into the space above it with room to turn at every heading.
-    const vy = you - 72, my = (top + vy - 38) / 2;
-    const sz = Math.min(W * 0.6, (vy - 38 - top) * 0.87, 240);
-    // b = your bearing from the other airplane, measured clockwise from its nose (you are due south of it).
-    // Each light shines over its own sector (red ahead-left, green ahead-right, white aft), so the colors you see tell its direction.
-    const b = ((180 - hdg) % 360 + 360) % 360, head = b <= 5 || b >= 355;
-    const seeGreen = head || (b > 0 && b < 110), seeRed = head || (b > 250 && b < 360), seeTail = !head && b >= 110 && b <= 250;
-    let what, verdict;
-    if (head) { what = "Red on your right, green on your left: coming toward you."; verdict = "Possible collision course. Head-on: both of you alter course to the right."; }
-    else if (seeTail) { what = "Only white: you see its tail."; verdict = "Overtaking? It has the right-of-way; pass well clear on the right."; }
-    else if (seeRed) { what = "Only red: its left side faces you."; verdict = "In this view it’s heading to your left. Check relative position and motion before judging right-of-way."; }
-    else { what = "Only green: its right side faces you."; verdict = "In this view it’s heading to your right. Color alone can’t tell you who has the right-of-way."; }
-    // other airplane (screen: up = north)
-    planeTop(g, mx, my, hdg, sz, { stroke: GRAY, w: 1.6 });
-    const k = sz / 900, rt = (x, y) => { const a = (hdg * Math.PI) / 180; return [mx + (x * Math.cos(a) - y * Math.sin(a)) * k, my + (x * Math.sin(a) + y * Math.cos(a)) * k]; };
-    const [lx, ly] = rt(-448, -102), [gx, gy] = rt(448, -102), [tx, ty] = rt(0, 300);
-    C(g, lx, ly, 6, { fill: RED }); C(g, gx, gy, 6, { fill: GRN }); C(g, tx, ty, 5, { fill: INK });
-    // you, looking north
-    planeTop(g, mx, you, 0, ph ? 45 : 52, { stroke: ACC, w: 1.6 }); T(g, mx + 40, you + 4, "YOU", { size: 11, fill: ACC });
-    L(g, mx, my + sz * 0.56, mx, vy - 12, { stroke: DIM, dash: "3 6" });
-    L(g, mx, vy + 31, mx, you - 24, { stroke: DIM, dash: "3 6" });
-    // what you see: a row of lights as seen from behind your windshield
-    const items = [];
-    const ang = (hdg * Math.PI) / 180, sx = (x) => x * Math.cos(ang); // projected left-right position as seen from the south
-    if (seeRed) items.push([head ? 14 : sx(-14), RED, "RED"]);
-    if (seeGreen) items.push([head ? -14 : sx(14), GRN, "GREEN"]);
-    if (seeTail) items.push([sx(0), INK, "WHITE"]);
-    T(g, 16, vy - 24, "WHAT YOU SEE", { size: 11, fill: GRAY });
-    items.forEach(([x, c, n]) => { const X = mx + x * (ph ? 4 : 5); C(g, X, vy, 7, { fill: c }); T(g, X, vy + 24, n, { anchor: "middle", size: 11, fill: GRAY }); });
-    S.F.caption("What you see", what.split(":")[0]);
-    S.F.explain(`${what} ${verdict} Red left wingtip, green right, white tail. <span class="src">AFH 11 · 14 CFR 91.113</span>`);
+// Relative bearing and the three nominal visibility sectors. AFH 11,
+// Fig 11-4 and 14 CFR 91.113. A teaching model of level flight. Real
+// installations have overlap, masking and additional kinds of lights.
+import {frame,slider,chips} from "./base.js?v=c7741bf882";
+import {s} from "../core/util.js?v=c7741bf882";
+import {ink,gold,dim,box,dot,grid,line,group,label,many,path,plane} from "./plot.js?v=c7741bf882";
+import {overhead,bearing,halo,edge,metal,shadow,steel} from "./drafting.js?v=c7741bf882";
+import {lamps,profileProject,trafficProfile} from "./traffic-profile.js?v=c7741bf882";
+import {bearing as headingText} from "./wind-math.js?v=c7741bf882";
+
+const colors={red:"#ff7779",green:"#72e4ab",white:ink};
+const sector=(start,end,c,on)=>{
+  const [x,y]=bearing(0,0,start,78),[a,b]=bearing(0,0,end,78);
+  return path(`M0 0L${x} ${y}A78 78 0 0 1 ${a} ${b}Z`,c+"60",.8,c+(on?"25":"08"))+
+    path(`M${x} ${y}A78 78 0 0 1 ${a} ${b}`,c+(on?"":"88"),on?2.6:1.2);
+};
+// The observer faces north. The traffic is straight ahead, with the
+// observer to its south. Return lights in the observer's left-to-right order.
+export function positionView(hdg){
+  const b=(180-hdg+360)%360;
+  const head=b===0,aft=b>=110&&b<=250;
+  const lights=head?["green","red"]:aft?["white"]:b<110?["green"]:["red"];
+  if(head)return {lights,title:"Toward you",
+    why:"The other pilot’s right wing is on your left. Green on your left and red on your right can mean a head-on encounter. If approaching head-on or nearly so, both pilots alter course to the right."};
+  if(aft)return {lights,title:"Tail in view",
+    why:"In this model you’re behind the airplane. Are you closing? If you’re overtaking, the other airplane has priority. Alter course to the right and pass well clear. A lone white light in the real sky needs identification."};
+  const red=lights[0]==="red";
+  return {lights,title:red?"Left side in view":"Right side in view",
+    why:`The ${red?"red light is on the left":"green light is on the right"} wing. From this viewpoint, the airplane is headed toward your ${red?"left":"right"}. Check relative position, bearing and closure before deciding who gives way.`};
+}
+function plan(hdg,lights){
+  const l=lights.includes("red"),r=lights.includes("green"),w=lights.includes("white");
+  const rings=group(sector(-110,0,colors.red,l)+sector(0,110,colors.green,r)+sector(110,250,ink,w)+
+    line(0,-54,0,-78,metal,1.3)+path("M-4 -73L0 -80 4 -73",metal,1.5)+
+    overhead(0,0,137)+Object.entries(lamps).map(([key,[x,z]])=>{
+      const c=colors[key];
+      return halo(x*3.05,-z*3.05,11,c)+dot(x*3.05,-z*3.05,3.65,c,shadow,1.2);
+    }).join(""),175,87,hdg);
+  return box(0,0,360,204,"#0c1827","none",0)+grid(0,0,360,204,12,7)+
+    many(2,i=>dot(175,87,52+i*24,"none",edge,.9))+
+    rings+line(175,132,175,174,gold,1.35,"3 4")+plane(175,184,0,.84,gold)+
+    label(197,190,"You",gold,"start",15)+
+    label(14,24,"Traffic",dim,"start",14)+label(14,47,headingText(hdg),ink,"start",19)+
+    path("M323 46V18M316 29L323 18 330 29",metal,1.6)+label(323,64,"N",metal,"middle",14)+
+    label(14,152,"Ahead",dim,"start",14)+label(14,174,"360°",ink,"start",16);
+}
+
+function observer(hdg,lights,outline){
+  const project=profileProject(hdg);
+  const pts=lights.map(key=>[...project(lamps[key]),key]);
+  return box(0,204,360,124,shadow,"none",0)+line(0,204,360,204,edge)+
+    label(14,226,"Through the windshield",metal,"start",14)+
+    many(18,i=>dot((i*61+9)%360,236+((i*41)%54),i%2?.8:.55,steel))+
+    group((outline?trafficProfile(hdg):"")+
+      pts.map(([x,y,key])=>halo(x,y,22,colors[key])+dot(x,y,3.2,colors[key])).join(""),180,269)+
+    pts.map(([x,y,key])=>
+      line(180+x,Math.max(279,269+y+9),180+x,300,colors[key],1.1)+
+      label(180+x,318,key.toUpperCase(),colors[key],"middle",14)).join("");
+}
+export function mount(host){
+  const F=frame(host,{cls:"wx-view aspect-lights capin",heading:true,corners:{tl:"Position lights",tr:"Wings level"}});
+  F.stage.style.aspectRatio="360 / 328";
+  const svg=s("svg",{class:"full",viewBox:"0 0 360 328",role:"img"},F.stage);
+  const heading=slider(F.ctrl,{label:"Traffic heading",min:0,max:345,step:15,value:270,fmt:headingText,oninput:draw});
+  const mode=chips(F.ctrl,[["frame","With outline"],["lamps","Lights only"]],"frame",draw,{label:"Windshield view"});
+  function draw(){
+    const h=heading.value,{lights,title,why}=positionView(h),t=lights.join(" · ");
+    svg.innerHTML=plan(h,lights)+observer(h,lights,mode.value==="frame");
+    svg.setAttribute("aria-label","Traffic ahead at heading "+headingText(h)+". From your viewpoint, "+t+". "+title+".");
+    F.caption(t,title);
+    F.explain(`<p>${why}</p><p class="assumptions">The arcs show the main directions of steady position lights. Real beams can overlap. Other lights and bank angle can change the picture. <span class="src">AFH 11 · 14 CFR 91.113</span></p>`);
   }
-  return { destroy() { S.F.destroy(); } };
+  draw();
+  return {destroy(){F.destroy();}};
 }
