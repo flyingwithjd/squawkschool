@@ -50,6 +50,8 @@ function pairControls(type, root, stage, ctrl, cap, ex) {
     if (type === "structure") ctrl.after(cap);
     else ex.before(cap);
   }
+  const meters=ctrl.querySelector(":scope > .elec-meters");
+  if(meters) picture.append(meters);
   if (type === "prop" || type === "carbice") {
     const strip = root.querySelector(":scope > .vstrip");
     if (strip) picture.append(strip);

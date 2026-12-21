@@ -141,6 +141,11 @@ export const transfers = {
     "Twice the distance", "The same distance",
     "Circumference grows with radius. At the same RPM, the outer point moves twice as fast around the circle. Twist helps accommodate the different airflow angles."
   ],
+  "gl2-19": [
+    "The engine is at cruise RPM. The bus is down near battery voltage and the ammeter reads −8 A. Why is that concerning?",
+    "The battery is supplying 8 amps to the bus.", "The alternator is replacing 8 amps used for starting.",
+    "The sign shows which way current flows. The battery is giving up energy in cruise. Use the electrical checklist for that installation."
+  ],
   "gl2-22": [
     "You have three readings and one blocked static port. Which error could be easiest to miss at first?",
     "Airspeed still looks plausible at the blockage altitude.", "The turn coordinator shows a false climb.",
@@ -160,5 +165,10 @@ export const transfers = {
     "The airplane is now stopped for a long ground delay on a hot day. What happens to cooling as forward speed disappears?",
     "Less air can carry heat away", "The engine stops producing heat at idle",
     "Airflow from the propeller still helps, but forward motion is gone. Monitor the limits and use the POH. Avoid letting a delay turn into overheating."
+  ],
+  "gl2c-60": [
+    "The warning cleared during the prescribed ground check. It returns at cruise RPM. Can low taxi RPM still explain it?",
+    "No. Use the electrical malfunction checklist.", "Yes. Assume it is still the idle condition.",
+    "The earlier explanation depended on low RPM. At cruise the alternator should normally carry the loads. The remaining battery energy is limited."
   ],
 };

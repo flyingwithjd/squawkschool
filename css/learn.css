@@ -2020,10 +2020,10 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 }
 @container lesson-visual (min-width:675px) {
   /* Keep the live reading next to the figure even on the busiest panels. */
-  :is(.reader,.lab-practice) :is([data-viz=flaptypes],[data-viz=elecsys],[data-viz=perf],[data-viz=holdmarks],[data-viz=front],[data-viz=groundref]) .paired > .viz-picture {
+  :is(.reader,.lab-practice) :is([data-viz=flaptypes],[data-viz=perf],[data-viz=holdmarks],[data-viz=front],[data-viz=groundref]) .paired > .viz-picture {
     grid-row-end:5;
   }
-  :is(.reader,.lab-practice) :is([data-viz=flaptypes],[data-viz=elecsys],[data-viz=perf],[data-viz=holdmarks],[data-viz=front],[data-viz=groundref]) .paired > .caption {
+  :is(.reader,.lab-practice) :is([data-viz=flaptypes],[data-viz=perf],[data-viz=holdmarks],[data-viz=front],[data-viz=groundref]) .paired > .caption {
     grid-area:5/1/8/2; align-self:stretch; border-right:1px solid var(--line); padding-bottom:var(--inset);
   }
   :is(.reader,.lab-practice) .viz.paired .vstrip { width:100%; }
@@ -2998,3 +2998,21 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.px.pitot-lesson .ctrl .chips > .chip { grid-column:span 2; min-width:0; text-align:center; justify-content:center; padding:6px 3px; line-height:1.2; white-space:normal; font-size:14px; min-height:44px; height:100%; }
 .viz.px.pitot-lesson .ctrl .chips > .chip:nth-child(n+4) { grid-column:span 3; }
 .viz.pitot-lesson .caption .big { font-size:clamp(16px,1.8vw,21px); }
+
+.viz.elec3d .electric-lines { width:min(100%,440px); height:auto; display:block; margin-inline:auto; }
+.viz.elec3d .elec-meters { width:100%; padding:4px 12px 6px; }
+.viz.elec3d .elec-meters > .el-g { width:min(100%,390px); margin-bottom:0; }
+.viz.elec3d .elec-meters > .el-g text { font-size:13px; }
+.viz.elec3d .elec-meters > .el-g text[font-size="16"] { font-size:17px; }
+.viz.elec3d .elec-meters > .el-g text[font-size="12"] { font-size:15px; }
+.viz.elec3d .elec-meters .electric-lines,.viz.elec3d .elec-meters .electric-summary { max-width:390px; }
+.viz.elec3d.paired .stage { min-height:278px; }
+@container lesson-visual (min-width:675px) {
+  .reader .viz.paired.elec3d > .viz-picture > .stage { max-height:400px; }
+  .reader .viz.paired.elec3d .ctrl .ctrl-row .chips { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); flex:1 1 100%; }
+  .reader .viz.paired.elec3d .ctrl .ctrl-row .chip { padding:6px 4px; min-width:0; text-align:center; justify-content:center; }
+  .reader .viz.paired.elec3d .caption .big { font:500 16px/1.4 var(--sans); }
+}
+.viz.elec3d[data-reading=trip] .electric-summary strong,
+.viz.elec3d[data-reading=altfail] .electric-summary strong,
+.viz.elec3d[data-reading=reserve] .electric-summary strong { color:var(--gold); }

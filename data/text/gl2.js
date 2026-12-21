@@ -1,5 +1,4 @@
 // GL2 lesson text
-const CFI = `<div class="note cfi">Procedures here are general. Confirm with your instructor and your airplane's POH.</div>`;
 export default {
   sections: [
     { id: "primary", label: "Primary controls · PHAK 6", title: "Primary flight controls and the axes",
@@ -63,17 +62,19 @@ export default {
       kdr: { k: "Explain how gravity, pump pressure and venting keep the engine supplied.", d: "Check vents and fuel quantity, sample every drain and confirm the selector.", r: "Usable fuel can be on board yet unable to reach the engine.", codes: ["PA.I.G.K1e"] } },
     { id: "elec", label: "Electrical · POH 7", title: "Electrical system: alternator and battery",
       first: { more: "When the alternator stops contributing", text: `The alternator normally powers the equipment and charges the battery. If the alternator fails, the radio might still work. How can you tell which source is carrying the load?` },
-      body: `<p>The example 172S has a 28-volt [[DC|direct current]] electrical system and a 24-volt battery. The battery supplies power to start the engine. When the engine is running, the belt-driven [[alternator]] normally supplies the loads and replenishes the battery. <span class="src">PHAK 7 · C172S POH 7</span></p>
-<p>A [[bus bar]] distributes power. [[Circuit breakers|circuit breaker]] protect wiring from excessive current. A tripped breaker is a clue to a fault. Leave it out unless a specific approved procedure or an overriding safety need calls for a reset. <span class="src">FAA AC 120-80A · aircraft POH</span></p>
-<p><strong>Read the sign</strong> · This [[ammeter]] measures battery current. A small positive reading after start indicates charging. A negative one means the battery is contributing power. With high demand at idle this can be temporary. In flight, a persistent discharge and low voltage suggest a charging problem.</p>
-<h3>Tracing a charging failure</h3>
-<p><strong>What if the radio still works?</strong> Select “Alternator failed” and turn on the landing light. Find the change in battery current. Select G1000 to see the same condition on another panel.</p>
-<p><strong>During flight</strong> · Follow the checklist that matches the aircraft. A continuing low-voltage indication calls for protecting remaining power and planning a timely landing. A sustained abnormally high charge or high-voltage warning is a different fault. Use its own procedure. Repeatedly cycling switches or resetting breakers can worsen a fault. <span class="src">AFH 18 · POH 3, 7</span></p>
-<h3>Which instruments can you still use?</h3>
-<p><strong>What keeps working?</strong> On this piston trainer the magnetos produce ignition independently. A conventional mechanical airspeed indicator and altimeter still use air pressure. Electronic displays need a supply. A [[standby battery]] can keep selected equipment powered in some installations, but its duration depends on the installation, condition and load. <span class="src">PHAK 7, 8 · aircraft POH 7</span></p>
-<p>On a conventional panel, check the annunciator test and the indications for oil pressure, fuel quantity, vacuum and voltage as directed by the POH. Know which alerts are expected before engine start and which require attention afterward. Labels and limits vary by installation.</p>` + CFI,
+      body: `<p>This 172S uses a 24-volt battery and a 28-volt [[DC|direct current]] system. The battery powers the starter. Once the engine turns the belt-driven [[alternator]] fast enough, its regulated voltage lets it supply equipment and push current back into the battery. <span class="src">PHAK 7 · POH 7</span></p>
+<p>A [[bus bar]] distributes power. Radios, pitot heat and [[strobe lights]] add to the demand. [[Circuit breakers|circuit breaker]] protect wiring from excessive current. Resetting one can re-energize a fault. Leave a tripped breaker out in flight unless the approved procedure explicitly calls for a reset or safety of flight absolutely requires it. <span class="src"><a href="https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_120-80B.pdf#page=18" target="_blank" rel="noopener">FAA AC 120-80B § 17 ↗</a> · aircraft POH</span></p>
+<h3>Where is the meter connected?</h3>
+<p>This [[ammeter]] measures current at the battery. A positive indication means charge. A negative one means discharge. A reading near zero is quite possible with the alternator powering a busy panel and the battery fully charged. A [[loadmeter]] on the alternator side would still show output. <span class="src">PHAK 7</span></p>
+<p>Look at the arrows. In the normal example the alternator supplies 12 amps. The loads take 10. That leaves 2 flowing into the battery. Now select <strong>Alternator failed</strong> and turn on the landing light. Where do its 5 amps come from?</p>
+<h3>Compare the circumstances</h3>
+<ul><li><strong>Taxi at idle.</strong> Heavy loads can briefly exceed available alternator output. Use the ground check in the handbook. Resolve any continuing warning before takeoff.</li>
+<li><strong>Discharging in cruise.</strong> The radio might still work on the battery. Use the electrical failure checklist for that panel. Reduce demand as directed, communicate early and follow the landing guidance. Stored power is limited.</li>
+<li><strong>High charge or voltage.</strong> Use the procedure for that indication. [[Overvoltage]] protection can disconnect the alternator. In the G1000 example compare <strong>High voltage</strong> with <strong>After trip</strong>. A low warning can follow a high one as the battery takes over. <span class="src">POH 3, 7 · AFH 18</span></li></ul>
+<h3>What keeps working?</h3>
+<p>On this piston trainer, magnetos generate their own ignition energy. Mechanical airspeed and altitude instruments still use air pressure. Electronic displays need power. In the Nav III example a [[standby battery]] can power the essential bus. Find the supported equipment on your own electrical diagram. A working screen gives no guarantee about the rest of the panel or how long it can last. <span class="src">PHAK 7, 8 · POH 7</span></p>`,
       viz: { type: "elecsys", after: "p:nth-of-type(4)" },
-      kdr: { k: "Battery current, electrical loads, warnings and circuit protection.", d: "Test the [[annunciators|annunciator]] before flight, check the ammeter after start, and run the VOLTS checklist from memory.", r: "Recognize an alternator failure early, while the battery still has charge.", codes: ["PA.I.G.K1f", "PA.I.G.K2", "PA.I.G.R1"] } },
+      kdr: { k: "Distinguish battery current from alternator output.", d: "Test the [[annunciators|annunciator]], read the ammeter after start and locate the correct checklist for each warning.", r: "A radio still working on battery power can hide an alternator failure.", codes: ["PA.I.G.K1f", "PA.I.G.K2", "PA.I.G.R1"] } },
     { id: "pitot", label: "Pitot-static · PHAK 8", title: "Pitot-static system",
       first: { more: "One blockage, three clues", text: `The airspeed indicator compares pitot and static pressure. The altimeter and vertical speed indicator also rely on the static source.` },
       body: `<p>The [[pitot tube]] under the left wing senses total pressure. That includes the surrounding air pressure plus the effect of bringing the moving air to a stop. The [[static port]] on the fuselage samples the surrounding pressure. <span class="src">PHAK 8 · POH 7</span></p>
@@ -259,5 +260,13 @@ export const reasoning = {
     answer: "It can still run from the energized circuit. Check the electrical indications and follow the checklist. If its electrical supply is lost, the turn gyro winds down. The slip and skid ball still moves independently.",
     find: "attitude heading vacuum failure,which gyros,turn and slip,dead gyro",
     source: "PHAK 8 · POH 7",
+  },
+  "elec": {
+    question: "Why can a busy panel have a battery ammeter reading of zero?",
+    why: "The meter is in the battery branch. If the alternator delivers exactly what the loads demand, the panel works and almost no current flows through the battery. An alternator loadmeter can still show a substantial load.",
+    change: "Now the alternator supplies 8 amps and the loads need 13. What does the battery meter show?",
+    answer: "About −5 amps. The battery is making up the difference. This can happen briefly at idle. In cruise a continuing discharge and low voltage require the appropriate abnormal checklist even while the radios work.",
+    find: "battery not charging,ammeter at zero,alternator failure,low volts light,loadmeter",
+    source: "PHAK 7 · POH 3, 7",
   },
 };

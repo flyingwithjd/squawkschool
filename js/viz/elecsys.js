@@ -10,7 +10,8 @@ import { h, s as svgEl } from "../core/util.js?v=c7741bf882";
 import { T, R, GRAY, DIM } from "./kit.js?v=c7741bf882";
 import { dial, eisCell, COL } from "./dial.js?v=c7741bf882";
 
-const CASES = { normal: "Normal", altfail: "Alternator failed", lowrpm: "Low-RPM taxi", sensor: "High voltage", reserve: "Low battery" };
+import { arrow, gold, dot, box, line, path, red, green, dim, muted, bg } from "./plot.js?v=c7741bf882";
+const CASES = { normal:"Normal", lowrpm:"Low-RPM taxi", altfail:"Alternator failed", sensor:"High voltage", trip:"After trip", reserve:"Low battery" };
 // Fixed, illustrative current draws make before/after comparisons reproducible.
 // Main bus only. Standby equipment and capacity depend on the installation.
 const LOADS = [
@@ -19,26 +20,47 @@ const LOADS = [
   ["strobes", "Strobes", 3], ["avion", "Radios", 4]
 ];
 
-function power(panel, fc, st) {
-  const draw = LOADS.reduce((sum, [key, , amps]) => sum + (st[key] ? amps : 0), 2);
-  const failed = fc === "altfail" || fc === "reserve";
-  const output = failed ? 0 : fc === "lowrpm" ? 8 : fc === "sensor" ? draw + 40 : draw + 2;
-  const amps = output - draw;
-  const lowV = amps < 0, highV = fc === "sensor";
-  const stby = panel === "g1000" && fc === "reserve";
-  const v = highV ? 32.5 : fc === "reserve" ? 19.5 : lowV ? 24 : fc === "lowrpm" ? 26 : 28;
-  return { draw, output, amps, v, lowV, highV, stby, failed };
+// Main-battery ammeter sits in the battery branch. A loadmeter would
+// measure alternator output instead. Always balance the illustrated loads.
+export function power(panel,fc,st){
+  const failed=["altfail","reserve","trip"].includes(fc);
+  const stby=panel==="g1000"&&fc==="reserve";
+  // A fixed 2 A essential load transfers to standby in this example.
+  const draw=LOADS.reduce((sum,[key,,amps])=>sum+(st[key]?amps:0),2);
+  const main=draw-(stby?2:0);
+  const highV=fc==="sensor";
+  const output=failed?0:highV?Math.min(main+43,60):Math.min(main+2,fc==="lowrpm"?8:60);
+  const amps=output-main;
+  const v=highV?32.5:fc==="reserve"?19.5:amps<0?24:fc==="lowrpm"?26:28;
+  return {draw,output,amps,v,lowV:v<=24.5,highV,stby,failed};
+}
+
+// A compact wiring diagram aligned with the three numeric readouts.
+function currentPath({output,amps,highV,stby}){
+  const supply=output?(highV?red:gold):muted;
+  const batt=amps>0?(highV?red:green):amps<0?gold:muted;
+  return dot(60,23,17,bg,supply,1.6)+
+    path("M49 23Q54 9 60 23T71 23",supply,2.2)+
+    (output?arrow(79,23,143,23,supply,2.2,9):
+      path("M79 23H96L118 9M121 23H143",muted,2)+dot(96,23,3,red)+dot(121,23,3,red))+
+    box(144,16,48,14,bg,dim,3)+[155,168,181].map(x=>dot(x,23,2.8,gold)+line(x,30,x,38,dim,1.7)).join("")+
+    (amps>0?arrow(192,23,267,23,batt,2.2,9):amps<0?arrow(267,23,192,23,batt,2.2,9):line(192,23,267,23,batt,1.8,"3 4"))+
+    box(269,13,38,22,bg,batt,3)+path("M275 13V9H281V13M295 13V9H301V13",batt,1.6)+
+    path("M275 24h7M294 24h7M297.5 20.5v7",batt,1.7)+
+    (stby?arrow(168,1,168,16,gold,2,6):"");
 }
 export function mount(host) {
   let panel = "round", fc = "normal", lastLoad = null;
   const preset = () => ({ land: false, pitot: false, nav: true, beacon: true, strobes: false, avion: true });
   let st = preset();
-  const F = frame(host, { cls: "elec3d capin", clamp: true, corners: { tl: "Electrical system · 28 V", tr: "Example" } });
-  const S3 = planeStage(F.stage, { view: { tg: [-2.6, 4.8, 0], az: -38, el: 24, d: 50 }, maxFps: 30 }), X = buildX(S3);
+  const F = frame(host, { cls: "elec3d capin", clamp: false, corners: { tl: "Power · 28 V", tr: "Example" } });
+  const S3 = planeStage(F.stage, { view: { tg: [-2.6, 4.8, 0], az: -38, el: 24, d: 50, fitAll:true }, maxFps: 30 }), X = buildX(S3);
   const gsv = svgEl("svg", { class: "el-g", viewBox: "0 0 360 120", role: "img", "aria-label": "Electrical gauges" });
-  F.ctrl.append(gsv);
+  const trace=svgEl("svg",{class:"electric-lines",viewBox:"0 0 360 42","aria-hidden":"true"});
+  const instruments=h("div",{class:"elec-meters"},gsv,trace);
+  F.ctrl.append(instruments);
   const summary = h("output", { class: "electric-summary", "aria-live": "polite", "aria-atomic": "true" });
-  F.ctrl.append(summary);
+  instruments.append(summary);
   chips(row(F.ctrl, "Panel"), [["round", "Round dials"], ["g1000", "G1000"]], panel,
     (value) => { panel = value || "round"; update(); }, { label: "Panel" });
   const modes = chips(row(F.ctrl, "Case"), Object.entries(CASES), fc,
@@ -57,7 +79,7 @@ export function mount(host) {
   });
   switches.append(reset);
 
-  const lit = () => st.nav || st.beacon || st.strobes || st.land;
+  const lit = () => st.beacon || st.strobes;
   function tickLights(now) {
     const t = now / 1000;
     X.hint(lastLoad);
@@ -80,7 +102,8 @@ export function mount(host) {
       button.setAttribute("aria-pressed", String(st[k]));
     }
     const c = power(panel, fc, st);
-    X.set({ ...st, bat: true, batSrc: c.lowV, alt: !c.failed, altBad: c.failed || c.highV, bus: true });
+    trace.innerHTML=currentPath(c);
+    X.set({ ...st, bat:true, alt:!c.failed, altBad:c.failed||c.highV, bus:true });
     S3.setFlow(!motion.matches && lit());
     tickLights(motion.matches ? 100 : performance.now());
     // gauges (instrument faces)
@@ -90,9 +113,10 @@ export function mount(host) {
       R(g, 160, 44, 90, 36, { rx: 4, fill: c.lowV ? COL.red : "#1a1a1c", stroke: GRAY, sw: 1 }); T(g, 205, 67, "VOLTS", { size: 13, anchor: "middle", fill: c.lowV ? "#fff" : DIM, weight: 700 });
       T(g, 308, 51, "BATTERY", { size: 11, fill: GRAY, anchor: "middle" });
       T(g, 308, 74, (c.amps > 0 ? "+" : "") + c.amps + " A", { size: 16, fill: c.lowV || c.highV ? COL.yellow : "#f2f1ec", anchor: "middle", weight: 700 });
-    } else { eisCell(g, 8, 22, 190, { label: "M BUS VOLTS", min: 18, max: 34, reds: [24.5, 32], value: c.v || 18, fmt: (v) => (c.v ? v.toFixed(1) : "0.0"), focus: true });
-      eisCell(g, 8, 60, 190, { label: "M BATT AMPS", min: -40, max: 40, value: c.amps, fmt: (v) => (v > 0 ? "+" : "") + v.toFixed(0) });
-      eisCell(g, 8, 98, 190, { label: "S BATT AMPS", min: -10, max: 10, value: c.stby ? -4 : 0, fmt: (v) => (v > 0 ? "+" : "") + v.toFixed(0) });
+    } else { const bus=eisCell(g, 8, 22, 190, { label: "M BUS VOLTS", min: 18, max: 34, reds: [24.5, 32], value: c.v || 18, fmt: (v) => (c.v ? v.toFixed(1) : "0.0"), focus: true });
+      if(c.lowV||c.highV) for(const t of bus.gg.querySelectorAll("text"))t.setAttribute("fill","#ff9d83");
+      eisCell(g, 8, 60, 190, { label: "M BATT AMPS", min: -60, max: 60, value: c.amps, fmt: (v) => (v > 0 ? "+" : "") + v.toFixed(0) });
+      eisCell(g, 8, 98, 190, { label: "S BATT AMPS", min: -10, max: 10, value: c.stby ? -2 : 0, fmt: (v) => (v > 0 ? "+" : "") + v.toFixed(0) });
       [["LOW VOLTS", c.lowV, COL.red], ["HIGH VOLTS", c.highV, COL.red], ["STBY BATT", c.stby, COL.yellow]].forEach(([t, lit, col], i) => {
         R(g, 230, 8 + i * 38, 120, 26, { rx: 3, fill: lit ? col : "#1a1a1c", stroke: GRAY, sw: 1 }); T(g, 290, 25 + i * 38, t, { size: 11, anchor: "middle", fill: lit ? "#000" : DIM, weight: 700 }); }); }
     const current = c.amps === 0 ? "balanced" : c.amps < 0 ? "discharging" : "charging";
@@ -105,13 +129,14 @@ export function mount(host) {
     const [title, note] = {
       normal: ["Alternator supplying the bus", "Add a load. In this example the alternator picks it up and the battery keeps charging."],
       altfail: ["Battery supplying the bus", "Toggle a load. Watch how much current the battery must supply while the alternator is offline."],
-      lowrpm: ["Limited output at idle", c.lowV ? "The loads need more than this alternator can deliver at idle. Try switching off a load." : "Demand now fits the available output. Check any warning using the POH before flight."],
-      sensor: ["Abnormal charging", "The charging current stays high. Treat this as a fault and consult the airplane’s checklist."],
-      reserve: ["Main battery running low", c.stby ? "The standby supply now serves selected equipment. It cannot power every load." : "Low voltage can take equipment offline. An ammeter alone cannot tell you how long you have."]
+      lowrpm: ["Limited output at idle", c.lowV ? "The loads need more than the alternator can deliver. Compare the current as you change a load." : "Demand now fits the available output. Resolve any persistent warning before departure."],
+      sensor: ["Abnormal charging", "The bus voltage is excessive. Compare After trip to see what happens if protection removes alternator output."],
+      trip: ["After an overvoltage trip","The alternator has gone offline. With the battery carrying the loads, a low voltage warning can follow the high one."],
+      reserve: ["Main battery running low", c.stby ? "The standby battery has picked up 2 A of essential loads. Only selected equipment has this extra power path." : "Low voltage can take equipment offline. An ammeter alone cannot tell you how long you have."]
     }[fc];
     F.caption(title, note);
   }
-  F.explain(rich(`<p>Amber traces show powered circuits. Try <strong>Alternator failed</strong>, then toggle the landing light. A negative battery reading means the battery is supplying current. Magnetos have their own ignition source.</p><p>This training diagram uses sample loads and voltages. Real loads, standby equipment and required lights vary. Use the aircraft checklist for failures and load shedding. <span class="src">PHAK 7 · AFH 18 · POH 3, 7</span></p>`));
+  F.explain(rich(`<p>The arrows show current direction. On the aircraft, amber traces show active circuits. Try <strong>Alternator failed</strong>, then toggle the landing light. A negative battery reading means the battery is supplying current. Magnetos have their own ignition source.</p><p>This training diagram uses sample loads and voltages. Real loads, standby equipment and required lights vary. Use the aircraft checklist for failures and load shedding. <span class="src">PHAK 7 · AFH 18 · POH 3, 7</span></p>`));
   motion.addEventListener?.("change", update);
   update();
   return { destroy: () => { motion.removeEventListener?.("change", update); S3.destroy(); F.destroy(); } };
@@ -159,6 +184,7 @@ function buildX(S) {
   const TG = tags3d(S.renderer.domElement.parentElement), tight = (text, cls, dx, dy) => TG.add(text, { cls: "tight " + cls, dx, dy, tight: true });
   const T = {
     bat: [TG.add("Battery", { dx: -30, dy: 44 }), BAT], alt: [TG.add("Alternator", { dx: 30, dy: 44 }), ALT], bus: [TG.add("Bus + breakers", { dx: -56, dy: 22 }), BUS],
+    radio: [TG.add("Radios", { dx: -42, dy:-44 }), AV],
     land: [TG.add("Landing light", { cls: "tight", dx: 44, dy: -16, tight: true }), LDG],
     navL: [tight("Nav · red", "nav-l", 14, 10), TIPL], navR: [tight("Nav · green", "nav-r", -16, -16), TIPR], navT: [tight("Nav · white", "nav-w", 12, 12), TAIL],
     beacon: [tight("Beacon", "", 10, -16), BCN],
@@ -169,7 +195,7 @@ function buildX(S) {
   paint("mag", true, ACCH, 0xffffff);
   let st = { land: false, nav: false, beacon: false, strobes: false };
   return {
-    set(o) { paint("bat", o.bat, ACCH); paint("alt", o.alt || o.altBad, o.altBad ? REDH : ACCH, o.altBad ? 0x4a0d0d : 0x663000); paint("bus", o.bus, ACCH); paint("avion", o.avion, ACCH); paint("pitot", o.pitot, ACCH); paint("land", o.land, ACCH, o.land ? 0xfff4d4 : 0);
+    set(o) { paint("bat",o.bat,ACCH); paint("alt",o.alt,ACCH,o.altBad?REDH:0x663000); paint("bus", o.bus, ACCH); paint("avion", o.avion, ACCH); paint("pitot", o.pitot, ACCH); paint("land", o.land, ACCH, o.land ? 0xfff4d4 : 0);
       paint("nav", o.nav, ACCH); paint("navL", o.nav, ACCH, o.nav ? NAVCOL.navL : 0); paint("navR", o.nav, ACCH, o.nav ? NAVCOL.navR : 0); paint("navT", o.nav, ACCH, o.nav ? NAVCOL.navT : 0);
       paint("beacon", o.beacon, ACCH, o.beacon ? 0xff2a2a : 0); paint("strobes", o.strobes, ACCH, o.strobes ? 0xf2f1ec : 0);
       st = { land: !!o.land, nav: !!o.nav, beacon: !!o.beacon, strobes: !!o.strobes };
@@ -182,12 +208,16 @@ function buildX(S) {
       const fl = on.strobes ? lightPulse(t, "strobe") : 0; glows.strobesL.set(STL, fl); glows.strobesR.set(STR, fl);
     },
     place() { const stg = S.renderer.domElement.parentElement, top = Math.max(34, ...[...stg.querySelectorAll(".corner")].map((e) => e.offsetTop + e.offsetHeight + 6));
-      const narrow = stg.clientWidth <= 430, show = (k) => !narrow || !!st[k] || hint === k;
+      const show=k=>hint===k;
       T.navL[0].on = T.navR[0].on = T.navT[0].on = show("nav");
-      T.beacon[0].on = show("beacon"); T.strobeL[0].on = T.strobeR[0].on = show("strobes");
+      T.beacon[0].on=show("beacon");
+      T.strobeL[0].on=T.strobeR[0].on=show("strobes");
+      T.radio[0].on=show("avion");
+      T.land[0].on=show("land");
+      T.pitot[0].on=show("pitot");
       const items = [
         { t: T.bat[0], q: S.project(BAT) }, { t: T.alt[0], q: S.project(ALT) }, { t: T.bus[0], q: S.project(BUS) },
-        { t: T.land[0], q: S.project(LDG) }, { t: T.pitot[0], q: S.project(PIT) }, { t: T.mag[0], q: S.project(MAG) },
+        { t: T.radio[0], q: S.project(AV) }, { t: T.land[0], q: S.project(LDG) }, { t: T.pitot[0], q: S.project(PIT) }, { t: T.mag[0], q: S.project(MAG) },
         { t: T.navL[0], q: S.project(TIPL) }, { t: T.navR[0], q: S.project(TIPR) }, { t: T.navT[0], q: S.project(TAIL) },
         { t: T.beacon[0], q: S.project(BCN) }, { t: T.strobeL[0], q: S.project(STL) }, { t: T.strobeR[0], q: S.project(STR) }
       ];
