@@ -1,9 +1,9 @@
 // Rotation keeps the zoom: on every visual with a View slider, the camera distance (stage[data-camd]) must be identical at every slider
 // angle, with nothing selected and again after a part/step/chip is chosen. It may change only when the selection changes (eased).
-// usage: node tests/zoomhold.mjs [route,route...]  (default: the 17 visuals below)  W=744 H=1133 for iPad
+// usage: node tests/zoomhold.mjs [route,route...]  (default: the 16 rotational views below)  W=744 H=1133 for iPad
 import { createRequire } from "module";
 const { chromium } = createRequire(import.meta.url)("playwright-core");
-const ROUTES = (process.argv[2] || "gl1/parts,gl1/c172,gl1/subs,gl1/axes,fl1,gl1/aero,gl3/forces,gl1/build,gl1/wind,gl2/primary,fl2,gl2/fuel,gl2/fuellim,gl2/elec,gl2/airframe,gl7/front,gl10/overview").split(",").map((r) => (r.startsWith("#") ? r : "#/lesson/" + r));
+const ROUTES = (process.argv[2] || "gl1/parts,gl1/c172,gl1/subs,gl1/axes,fl1/pre,gl1/aero,gl3/forces,gl1/build,gl1/wind,gl2/primary,fl2/att,gl2/fuel,gl2/elec,gl2/airframe,gl7/front,gl10/overview").split(",").map((r) => (r.startsWith("#") ? r : "#/lesson/" + r));
 const W = +(process.env.W || 390), H = +(process.env.H || 844);
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const p = await (await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true, isMobile: true })).newPage(); const errs = []; p.on("pageerror", (e) => errs.push(String(e)));

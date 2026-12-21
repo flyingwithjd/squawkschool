@@ -2,6 +2,7 @@
 // region you are in: stall, normal, caution (smooth air only), or beyond the structural limit.
 // Facts, 172S POH Sec 2 + Sec 5: limit load factors flaps up normal +3.8/-1.52 (2,550 lb), utility +4.4/-1.76 (2,200 lb);
 // KCAS: VNE 160, VNO 126, VA 102 at 2,550, 95 at 2,200, 88 at 1,900; stall flaps up, 2,550 lb, aft CG, wings level 53 KCAS.
+// Illustrative envelope only. Negative CLmax and the return to zero at VNE are hypothetical.
 // Positive stall line n = (V/Vs)^2 with Vs scaled by sqrt(weight/2,550) (PHAK 5: stall speed rises with the square root
 // of load factor). The negative stall line is not published for the 172S, so it is drawn as a shape with no number.
 import { slider, chips, row } from "./base.js?v=c7741bf882";
@@ -22,8 +23,8 @@ export function region(v, n, cat = "normal", wt = 2550) {
   return v > VNO ? "caution" : "normal";
 }
 const SAY = {
-  normal: ["Inside the envelope", "The wing can produce this load within the limits shown."],
-  caution: ["Caution range", "Between VNO and VNE, a gust can push the load past the limit. Smooth air only."],
+  normal: ["Within this model", "This point fits inside the simplified boundaries. Check actual loading and maneuver restrictions separately."],
+  caution: ["Caution range", "Here even a small change in angle of attack can add a large load. Smooth air only, with caution."],
   stall: ["Beyond the stall boundary", "At this speed, the wing would stall before reaching the requested load."],
   over: ["Beyond the load limit", "The load exceeds the structural limit shown. Damage is possible."],
   vne: ["Above VNE", "Airspeed exceeds the red line. Flutter or structural failure is possible."],
@@ -39,8 +40,8 @@ export function mount(host, {draft = {}} = {}) {
   const r1w = row(S.F.ctrl, "Weight"); const wC = chips(r1w, CAT.normal.w.map((w) => [w, Number(w).toLocaleString("en-US") + " lb"]), String(wt), (k) => { if (k) wt = +k; wC.set(String(wt)); pre.set(null); upd(); }, { label: "Weight" });
   const r2 = row(S.F.ctrl, "Fly"); const sv = slider(r2, { label: "Airspeed", min: 30, max: VMAX, value: v, fmt: (x) => x + " KCAS", oninput: (x) => { v = x; upd(false); } });
   const sn = slider(r2, { label: "Load factor", min: -2.4, max: 5, step: 0.1, value: n, fmt: (x) => (x > 0 ? "+" : "") + x.toFixed(1) + " g", oninput: (x) => { n = x; upd(false); } });
-  const r3 = row(S.F.ctrl, "Try"); const pre = chips(r3, [["cruise", "Cruise, 1 g"], ["bank", "60° bank"], ["va", "Full pull at VA"], ["fast", "Full pull at VNO"], ["gust", "Gust, yellow arc"]], draft.preset ?? null, (k) => {
-    const lim = CAT[cat].up, P0 = { cruise: [110, 1], bank: [95, 2], va: [VA[wt], lim], fast: [VNO, Math.min(5, lim + 0.8)], gust: [145, lim + 0.4] }[k]; if (!P0) return; [v, n] = P0; sv.set(v, false); sn.set(Math.round(n * 10) / 10, false); upd(); }, { label: "Try", toggle: true });
+  const r3 = row(S.F.ctrl, "Try"); const pre = chips(r3, [["cruise", "Cruise, 1 g"], ["bank", "60° level turn"], ["va", "At VA"], ["fast", "Beyond limit"], ["gust", "Yellow arc gust"]], draft.preset ?? null, (k) => {
+    const lim = CAT[cat].up, P0 = { cruise: [110, 1], bank: [95, 2], va: [VA[wt], 1], fast: [VNO, Math.min(5, lim + 0.8)], gust: [145, lim + 0.4] }[k]; if (!P0) return; [v, n] = P0; sv.set(v, false); sn.set(Math.round(n * 10) / 10, false); upd(); }, { label: "Try", toggle: true });
   function upd(syncS = true) { if (syncS) { sv.set(v, false); sn.set(Math.round(n * 10) / 10, false); } if (!syncS) pre.set(null); S.redraw(); }
   function draw(g, W, H, top) {
     const ph = S.phone, x0 = ph ? 40 : 54, x1 = W - (ph ? 14 : 24), y0 = top + (ph ? 36 : 22), y1 = H - 30, C0 = CAT[cat], vs = VS * Math.sqrt(wt / 2550);
@@ -77,8 +78,10 @@ export function mount(host, {draft = {}} = {}) {
     C(g, dx, dy, 10, { fill:"#101925",stroke:signal,sw:1.5 });
     C(g, dx, dy, 5, { fill:signal });
     S.el.setAttribute("aria-label", `V-g diagram, ${v} KCAS, ${n.toFixed(1)} g. ${SAY[reg][0]}. Use the airspeed and load factor sliders to move the point.`);
-    if (status.dataset.region !== reg) {
-      status.textContent = SAY[reg][0];
+    const atRed=v===VNE&&reg==="caution";
+    const title=atRed?"At VNE · red line":SAY[reg][0];
+    if (status.textContent!==title) {
+      status.textContent = title;
       status.dataset.region = reg;
     }
     // The two native range controls are the keyboard equivalent of dragging.
@@ -106,13 +109,19 @@ export function mount(host, {draft = {}} = {}) {
     const bg = R(g, x0, y0, x1 - x0, y1 - y0, { fill:"transparent" });
     g.insertBefore(bg, grab);
     bg.addEventListener("click", move);
-    S.F.caption(null, SAY[reg][1]);
+    const what={
+      bank:"In a coordinated, level turn at 60°, only half of the lift acts upward. To hold altitude the wing must supply twice the weight.",
+      va:`Published VA at ${wt.toLocaleString("en-US")} lb is ${VAI[wt]} KIAS (${VA[wt]} KCAS). Raise the load to see which boundary comes first in this model.`,
+      fast:"At VNO, the wing can produce more lift than the structure is rated to carry. A structural limit can come before a stall.",
+      gust:"A gust changes the angle of attack. At this high speed, a small change can add enough lift to overload the airframe."
+    };
+    S.F.caption(null, atRed?"This is the never-exceed speed. Any increase puts the airplane beyond the red line.":what[pre.value]||SAY[reg][1]);
     if (explanationFor === cat + wt) return;
     explanationFor = cat + wt;
-    S.F.explain(`<p><b>${cat === "normal" ? "Normal" : "Utility"} category, ${wt.toLocaleString("en-US")} lb.</b> Limit load ${C0.up > 0 ? "+" : ""}${C0.up} g / ${C0.dn} g flaps up, +3.0 g flaps down. VA ${VAI[wt]} KIAS at this weight (${VA[wt]} KCAS): it drops as weight drops. VNO 129 KIAS, VNE 163 KIAS.</p>` +
-      (cat === "utility" ? `<p>Utility: 2,200 lb max, rear seat empty, baggage empty, aft CG limit 40.5 in. Spins approved. Abrupt control use prohibited above 98 KIAS. Placard: <i>No acrobatic maneuvers approved, except those listed in the POH.</i></p>` :
-        `<p>Normal: up to 60° bank, lazy eights, chandelles and stalls (no whip stalls). Abrupt control use prohibited above 105 KIAS. Placard: <i>No acrobatic maneuvers, including spins, approved.</i></p>`) +
-      `<p>Speeds on the diagram are calibrated (KCAS). Fly the KIAS numbers in your airplane's POH. Below VA is still not protection against repeated full inputs in one axis, or full inputs in more than one axis at once.</p>`);
+    S.F.explain(`<p><b>${cat === "normal" ? "Normal" : "Utility"} category · ${wt.toLocaleString("en-US")} lb</b></p>
+      <p>The example uses +${C0.up} g and ${C0.dn} g with flaps up. The positive flaps-down limit is +3 g. ${cat==="normal"?"Intentional spins are prohibited.":"Utility loading also requires an empty rear seat, no baggage and the correct CG."}</p>
+      <p>The chart uses KCAS. On the indicator, VA is ${VAI[wt]} KIAS at this weight, VNO is 129 KIAS and VNE is 163 KIAS. Repeated, reversed or combined control inputs can overload the airplane even below VA.</p>
+      <details><summary>How the curves are drawn</summary><p>Load factor is lift divided by weight. At maximum lift coefficient it varies with the square of calibrated airspeed in this model. The positive curve starts from an example 53 KCAS stall at 1 g and 2,550 lb. It scales with weight. Its corner is approximate. Always use published VA. The negative boundary is illustrative. This is a teaching diagram only. <span class="src">C172S POH 2, 5 · PHAK 5</span></p></details>`);
   }
   wC.enable(CAT[cat].w);
   S.F.on(() => {

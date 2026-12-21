@@ -161,6 +161,16 @@ export const transfers = {
     "Treat suspected exposure urgently and land as soon as possible", "Wait for a second alarm before changing the flight plan",
     "The detector measures the air. It cannot rule out poisoning. Keep the heat off, ventilate within limits, use oxygen if available and safe, follow the checklist and seek prompt medical care.", "POH 3 · PHAK 17 · AIM 8-1-4"
   ],
+  "gl2-29": [
+    "The 172S is at 100 KIAS with 10° of flap. Can you select 20° at this speed?",
+    "Slow to 85 KIAS or less first", "Yes, the 110 KIAS limit covers it",
+    "Only the 10° setting has the higher listed limit here. Beyond 10°, the white arc’s upper boundary of 85 KIAS applies."
+  ],
+  "gl2c-109": [
+    "The failed item shows zero for today’s flight in a 172S without an MEL. What have you decided?",
+    "Only that this row permits zero", "The airplane is ready after placarding",
+    "The remaining checks include certification requirements, operating rules and directives, proper removal or deactivation, records, placarding and the no-hazard determination."
+  ],
   "gl2c-05": [
     "After you hold A/P TRIM DISC for runaway trim on the example 172S, the trim stops moving. What comes next?",
     "Keep holding, trim manually and isolate the system as directed", "Release the button now and see whether it happens again",
@@ -175,6 +185,11 @@ export const transfers = {
     "The airplane is now stopped for a long ground delay on a hot day. What happens to cooling as forward speed disappears?",
     "Less air can carry heat away", "The engine stops producing heat at idle",
     "Airflow from the propeller still helps, but forward motion is gone. Monitor the limits and use the POH. Avoid letting a delay turn into overheating."
+  ],
+  "gl2c-45": [
+    "The forecast changes during planning. The route would take your IFR-equipped 172S into known icing. Can an ATC clearance make that legal?",
+    "No, change the plan to avoid known icing", "Yes, if the controller knows the airplane type",
+    "A clearance addresses traffic. It cannot change the aircraft operating limitations. Pitot heat protects the probe while the wings and other surfaces remain vulnerable."
   ],
   "gl2c-60": [
     "The warning cleared during the prescribed ground check. It returns at cruise RPM. Can low taxi RPM still explain it?",

@@ -102,15 +102,16 @@ export default {
 <p>The two airspeed indications share the same pitot and static sources. The round altimeter also shares the static source with the air data computer. A second screen can help with a display failure. It cannot clear a blocked port. Identify the sources on your airplane before flight. <span class="src">POH 7 · PHAK 8</span></p>`,
       kdr: { k: "Trace each reference to its source.", d: "Check suction, identify your backups and align a conventional heading gyro in steady flight.", r: "Instruments can agree while sharing a faulty source.", codes: ["PA.I.G.K1h", "PA.I.G.K1g"] } },
     { id: "limits", label: "Limitations · POH 2", title: "Airplane limitations (POH Section 2)",
-      first: { more: "Read the colored arcs", text: `The white arc shows the flap operating range on a conventional airspeed indicator. There can be different limits for different flap settings. Find the setting and applicable airspeed in Section 2 of the flight manual. The red line marks never-exceed speed.` },
-      body: `<p>Section 2 of the POH holds the limitations: the speeds, weights, loads and engine values the airplane was certificated to. They are not suggestions. Tap each arc. <span class="src">POH 2</span></p>`,
+      first: { more: "Read the colored arcs", text: `At 100 KIAS you’re above the white arc. Can you select 10° of flaps on this 172S? What about 20°? Select VFE and compare the two settings.` },
+      body: `<p><strong>Match the marking to the configuration.</strong> The white arc is the full-flap range, from the maximum-weight landing stall marking ([[VS0]], 40 [[KIAS]]) to 85 KIAS. Section 2 lists a separate [[VFE]] of 110 KIAS at 10°. At 100 KIAS, 10° is within the listed speed limit. For more flap, slow to 85 KIAS or less first. <span class="src">C172S POH 2</span></p>`,
       viz: { type: "vspeeds", opts: {} },
-      body2: `<p><strong>Maneuvering speed (VA)</strong> is not marked. Use the current weight and the handbook. In the positive-load design example a <em>single</em> abrupt pitch input from level flight can reach the stall before the load limit. Multiple, reversed or combined inputs can still damage the airplane. VA is 105 KIAS at 2,550 lb, 98 at 2,200 and 90 at 1,900: a lighter airplane reaches its load limit at a lower speed. <span class="src">POH 2 · PHAK 5</span></p>
-<p><strong>Load limits</strong> (normal category, flaps up): +3.8 g and −1.52 g; flaps down +3.0 g. Utility category allows +4.4 g and −1.76 g, but only at 2,200 lb or less, with the rear seat empty, no baggage and the CG no farther aft than 40.5 inches. Flight into known icing is prohibited. The next section puts these on a V-g diagram.</p>
-<p><strong>Engine:</strong> 2,700 RPM maximum; oil pressure 20 PSI minimum, 50–90 PSI normal, 115 PSI maximum; oil temperature 245 °F maximum. Try them on the gauges in the Oil and cooling section. <span class="src">POH 2</span></p>
-<div class="btns mt"><a class="btn arrow" href="#/lesson/vs1">V-speeds: what each one means, on the dial</a></div>
-<p>In this 172S the red airspeed line is the never-exceed speed, 163 KIAS. The yellow arc begins above 129 KIAS and is for smooth air with caution. Red lines on engine instruments apply to different quantities, so name both the instrument and the unit. <span class="src">C172S POH Sec 2</span></p>`,
-      kdr: { k: "V-speeds and markings; load limits; operating limitations.", d: "Recite the limitations from memory and find them in Section 2.", r: "Turbulence above VA or VNO can exceed load limits.", codes: ["PA.I.F.K1", "PA.I.F.R2"] } },
+      body2: `<p><strong>Read the units.</strong> The green arc runs from 48 KIAS to [[VNO]] at 129 KIAS. Above that, fly only in smooth air and with caution. The red line at 163 KIAS marks [[VNE]]. The very same limit is 160 [[KCAS]] after correction for position and instrument errors. Use the indicated column with your airspeed indicator. <span class="src">C172S POH 2</span></p>
+<p><strong>Maneuvering speed ([[VA]])</strong> changes when the airplane gets lighter. At the same speed the wing can still make about the same maximum lift. Divide that lift by a smaller weight and you get more g. The same pull can now reach the load limit sooner. <span class="src">PHAK 5</span></p>
+<p>The 172S table gives 105 KIAS at 2,550 lb, 98 at 2,200 and 90 at 1,900. Avoid full or abrupt movements above today’s VA. Rapid reversals, repeated or combined inputs can cause damage even below it. <span class="src">C172S POH 2 · PHAK 5</span></p>
+<p><strong>Flaps and load.</strong> At normal maximum weight the flaps-up limits are +3.8 g and −1.52 g. With flaps down the positive limit falls to +3 g. Compare the categories in the next section.</p>
+<p><strong>Engine limits.</strong> Maximum 2,700 RPM and 245 °F oil temperature. The oil pressure limits are 20 and 115 psi with a green range of 50–90 psi. Name the instrument and the unit when you call out a limit. <span class="src">POH 2</span></p>
+<div class="btns mt"><a class="btn arrow" href="#/lesson/vs1">Explore V-speeds on the dial</a></div>`,
+      kdr: { k: "Airplane limitations, markings and speed units.", d: "Read the dial, then check Section 2 for the weight and configuration you’ll fly.", r: "A fixed colored arc can’t tell you the current maneuvering speed.", codes: ["PA.I.F.K1", "PA.I.F.R2"] } },
     { id: "scn", label: "Flight decisions", title: "What changed in the airplane?",
       body: `<p>Look for the first clue that a familiar system isn’t working the way you expect.</p>`,
       viz: { type: "scenario", opts: { set: "gl2" } },
@@ -343,5 +344,53 @@ export const reasoning = {
     answer: "The example is already at maximum differential. As outside pressure falls, inside pressure has to fall too. Here the differential stays at the limit.",
     find: "slow leak,pressurization loss,cabin pressure warning,outflow valve",
     source: "PHAK 7 · AC 61-107B",
+  },
+  "other": {
+    question: "Why can the right wheel keep turning when the left toe brake is pressed?",
+    why: "Each toe moves its own master cylinder. Left pedal pressure travels through the left line to the left caliper. The nosewheel has a steering linkage but no brake.",
+    change: "If both pedals drive their pistons but one hydraulic circuit leaks, what could happen?",
+    answer: "The leaking side may build less pressure. The other brake could slow its wheel more and yaw the airplane. Resolve a suspect brake before departure.",
+    find: "brakes,disc brakes,toe brakes,hydraulics",
+    source: "C172S POH 7 · PHAK 7",
+  },
+  "other/2": {
+    question: "A propeller is turning. Can you tell whether there are pistons under the cowling?",
+    why: "No. A turboprop extracts power from hot gas to turn a shaft. Reduction gears match the fast turbine to a slower propeller.",
+    change: "What if most of the moving air passes through a large ducted fan and around the hot core?",
+    answer: "That bypass stream is a clue to a turbofan. Both designs use a turbine, but their main sources of thrust look different.",
+    find: "turbine power,gas turbine,turbofan vs turboprop,bypass ratio",
+    source: "PHAK 7",
+  },
+  "limits": {
+    question: "Why does a fixed marking work for the red line but fail for maneuvering speed?",
+    why: "This handbook gives one never-exceed speed. Maneuvering speed falls as the airplane gets lighter because the same lift produces a higher load factor.",
+    change: "After unloading, weight drops from 2,550 lb to 2,200 lb. Which speeds change?",
+    answer: "VA goes from 105 to 98 KIAS. VNE remains 163 KIAS. Stay smooth even below VA because rapid reversals can still overload the airframe.",
+    find: "airspeed limitations,why does maneuvering speed decrease,red line",
+    source: "C172S POH 2 · PHAK 5",
+  },
+  "catlim": {
+    question: "At 2,200 lb, why does changing category move the top of the diagram but leave the stall curve in place?",
+    why: "The category changes the permitted load. At the same weight, wing and flap setting the simplified wing model reaches its critical angle at the same speed for a given load.",
+    change: "With the back empty, weight is 2,200 lb and CG is 41 inches aft of datum. Can you assume utility limits?",
+    answer: "No. The aft CG limit for utility is 40.5 inches. Compare the actual loading with the complete envelope before choosing maneuvers.",
+    find: "utility category,flight envelope,normal category,load limits",
+    source: "C172S POH 2 · PHAK 5",
+  },
+  "koel": {
+    question: "Why can a failed position light matter on a sunny afternoon?",
+    why: "Equipment required for a kind of operation can exceed a general lighting rule. This Nav III list requires position lights for day IFR.",
+    change: "Switch the same airplane to day VFR. Does the zero settle the decision?",
+    answer: "It removes this one requirement. Other rules, directives and the complete process for inoperative equipment still apply. Check the time of return too.",
+    find: "day IFR,position lights,KOEL,approved operations",
+    source: "C172S POH 2 · 14 CFR 91.205, 91.209, 91.213",
+  },
+  "koel/2": {
+    question: "Why can a failed optional item still keep a flight on the ground?",
+    why: "An optional item can share wiring or power with something essential. You still need to know the cause, the legal disposition and whether the defect is hazardous.",
+    change: "The item is optional in every column but its circuit smells hot. Does an INOP label resolve the risk?",
+    answer: "No. An unresolved electrical hazard defeats the safety determination. Stop and involve maintenance.",
+    find: "can I fly with broken equipment,inoperative equipment,deactivation,placarding",
+    source: "14 CFR 91.7, 91.213",
   },
 };

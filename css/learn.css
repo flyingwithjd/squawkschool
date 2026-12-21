@@ -3050,3 +3050,23 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.ap3d .ctrl .ctrl-row .chip[hidden] { display:none; }
 
 .oxygen-trace { display:block; width:100%; max-width:420px; margin:0 auto 10px; background:#0e1927; border-radius:8px; font-family:var(--mono); }
+
+/* Keep the sources, current readings and all six switches together.
+   Each load is an independent toggle, while cases select one condition. */
+@container lesson-visual (max-width:674px) {
+  .reader .viz.elec3d.paired > .viz-picture .stage,
+  .reader .viz.elec3d.pfit > .stage { aspect-ratio:1.74; min-height:204px; max-height:224px; }
+  .reader .viz.elec3d.slfirst > .ctrl { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; padding:4px 10px; }
+  .reader .viz.elec3d .elec-meters { padding:0; }
+  .reader .viz.elec3d .elec-meters .el-g { max-width:280px; }
+  .reader .viz.elec3d .elec-meters .electric-lines { max-width:306px; }
+  .reader .viz.elec3d .elec-meters .electric-summary { margin-bottom:0; max-width:306px; }
+  .reader .viz.elec3d.slfirst > .ctrl .ctrl-row { display:grid; grid-template-columns:minmax(0,1fr); }
+  .reader .viz.elec3d.slfirst > .ctrl .ctrl-row > .chips { display:grid; gap:4px; }
+  .reader .viz.elec3d.slfirst > .ctrl .ctrl-row > .ctrl-lab { display:none; }
+  .reader .viz.elec3d.slfirst > .ctrl .ctrl-row .chip { display:flex; justify-content:center; min-width:0; min-height:44px; padding:3px; font-size:13px; line-height:1.15; white-space:normal; text-align:center; }
+  .reader .viz.elec3d .ctrl-row [aria-label="Panel"] { grid-template-columns:1fr 1fr; }
+  .reader .viz.elec3d .ctrl-row [aria-label="Case"] { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .reader .viz.elec3d .ctrl-row [aria-label="Loads"] { grid-template-columns:repeat(4,minmax(0,1fr)); border-top:1px solid var(--line); padding-top:7px; }
+  .reader .viz.elec3d .ctrl-row [aria-label="Loads"] .chip:first-child { grid-column:span 2; }
+}

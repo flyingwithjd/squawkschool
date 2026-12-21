@@ -39,8 +39,8 @@ export function verdict(flight, item, hire = false, ice = false) {
     return ["Required for this flight", reason];
   }
   const reason = {
-    pos:"No position lights are listed for day VFR here. Check the actual flight times too. The use rule in §91.209 begins at sunset in the contiguous U.S.",
-    land:"The landing light note applies to flights for hire at night. Check the other requirements and consider how a failed light would affect a landing.",
+    pos:"The day VFR entry requires zero position lights here. Check the actual flight times too. The use rule in §91.209 begins at sunset in the contiguous U.S.",
+    land:"The landing light note applies to operations for hire at night. Check the other requirements and consider how a failed light would affect a landing.",
     ai:"This example lists no standby attitude requirement for VFR. Find out what failed and whether it affected other instruments.",
     taxi:"This row has zeros in all four columns. Consider whether you could safely see obstructions or follow the taxi route without the light.",
   }[item];
@@ -80,10 +80,10 @@ export function mount(host, {equipment: link, resume, onProgress} = {}) {
     return {key,name,button,value};
   });
   body.append(
-    h("div",{class:"hv-tag"},"172S Nav III · Equipment example"),
+    h("div",{class:"hv-tag"},"172S Nav III · KOEL · pp. 2-14–15"),
     h("label",{class:"ko-fault"},"Inoperative item",choice),
     row,
-    h("p",{class:"ko-legend"},"How many must work? Select a flight."),
+    h("p",{class:"ko-legend"},"Minimum working units · Select your flight"),
     profile,output,
     h("details",{class:"ko-notes"},
       h("summary",{},"Read the operating limits"),

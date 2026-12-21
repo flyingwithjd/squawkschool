@@ -118,6 +118,7 @@ export function mount(host){
     }
   }
   f.explain('<strong>Cabin pressure minus outside pressure.</strong> The bars share one scale. The example jet holds 8,000 ft up to the 6.1 psid limit. Loss times are illustrative, with the slow leak sped up. Select any loss again to replay it. At high altitude use oxygen immediately and follow your emergency procedure. <span class="src">PHAK 7 · AC 61-107B</span>');
+  f.root.dataset.live=reduced()?"0":"1";
   refresh();
   return {destroy:()=>f.destroy()};
 }

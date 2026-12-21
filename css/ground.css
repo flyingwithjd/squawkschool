@@ -788,7 +788,7 @@ button.rd-tile,button.rd-seg{cursor:pointer}
   .cp-tabs button { flex-direction:column; gap:4px; font-size:13px; }
 }
 @container papers (max-width:650px) {
-  .cp-tabs { padding:9px; }
+  .cp-tabs { padding:6px 9px; }
   .cp-tabs button span, .cp-outline { display:none; }
   .cp-columns { grid-template-columns:minmax(0,1fr); }
   .cp-heading { min-height:0; padding:10px 12px; }
