@@ -2,16 +2,38 @@
 // Shapes, terrain and lights are drawn once per change, never on a timer.
 // Illusion directions: AIM 8-1-5, AFH 11 and PHAK 17.
 import { frame, chips } from "./base.js?v=c7741bf882";
-import { h } from "../core/util.js?v=c7741bf882";
+import {aircraft,steel,shadow} from "./drafting.js?v=c7741bf882";
+import {arrow,line,path,box,label,dim,ink,gold,green} from "./plot.js?v=c7741bf882";
+import { h, s } from "../core/util.js?v=c7741bf882";
+import {designator,runwayPaint,runwayPlan} from "../../radio/js/runway-markings.js?v=c7741bf882";
+
+// Fictional nonprecision Runway 9. Both ends of the same strip are
+// projected from feet, including the reciprocal numbers. AIM 2-1, 2-3.
+const end=5000;
+export function approachPaint(width){
+  const rwy={footWidth:width,footLength:end,approach:"nonprecision",ends:[9,27]};
+  const profile=runwayPlan(rwy);
+  const marks=[...runwayPaint(rwy,profile,{length:end,crossings:[]})];
+  const numbers=rwy.ends.flatMap((dir,side)=>designator(dir).shapes.map(glyph=>
+    glyph.map(contour=>{
+      const pts=[];
+      for(let i=0;i<contour.length;i+=2){
+        const x=contour[i],z=contour[i+1]+profile.designationStart;
+        pts.push(side?[-x,end-z]:[x,z]);
+      }
+      return pts;
+    })));
+  return {marks,numbers};
+}
 
 export const illusions={
   black:{label:"Black hole", error:"low", cue:"Only the runway and its lights stand out against dark terrain.",
     why:"Without nearby visual cues you may feel higher than you are and descend too far, even landing short."},
   bright:{label:"Bright lights", error:"high", cue:"Runway lights are unusually bright against sparse ground lights.",
     why:"The runway can seem closer than it is, tempting you to stay high."},
-  narrow:{label:"Narrow runway", error:"low", cue:"The runway is narrower than usual.",
+  narrow:{label:"Narrow runway", error:"low", cue:"This runway is 60 ft wide. Your familiar runway is 100 ft wide.",
     why:"Less width in the windshield can make you feel high. Descending to restore the familiar picture risks a low approach."},
-  wide:{label:"Wide runway", error:"high", cue:"The runway is wider than usual.",
+  wide:{label:"Wide runway", error:"high", cue:"This runway is 150 ft wide. Your familiar runway is 100 ft wide.",
     why:"The runway fills more of your view, so you may feel low and fly too high or start the flare too early."},
   up:{label:"Upslope", error:"low", cue:"The runway rises away from you.",
     why:"The uphill surface can make you feel higher than you are. Lowering the path to compensate can put you too low."},
@@ -24,15 +46,15 @@ export function approachView(W,H,key) {
   const slope=key==="up" ? .015 : key==="down" ? -.015 : 0;
   // Feet in a fictitious scene. Positive z is down the centerline, zero
   // at the threshold. Optical zoom keeps the comparison legible on a phone.
-  const f=Math.min(W*5.4,H*8), horizon=.58*H-f*.0508;
+  const f=Math.min(W*6.4,H*8.45), horizon=.58*H-f*.0508;
   const project=(x,z,y=0)=>[W/2+f*x/(2500+z), horizon+f*(183-y)/(2500+z)];
-  const surface=(x,z)=>project(x,z,Math.max(0,z)*slope);
+  const surface=(x,z,h=0)=>project(x,z,Math.max(0,z)*slope+h);
   return {half,horizon,project,surface};
 }
 
 function paint(ctx,W,H,key) {
-  const {half,horizon,project,surface}=approachView(W,H,key);
-  const dark=key==="black", bright=key==="bright", end=4000;
+  const {half,horizon,surface}=approachView(W,H,key);
+  const dark=key==="black", bright=key==="bright";
   const u=Math.min(H/300,W/430), center=W/2;
   function path(pts,color,stroke=0){
     ctx.beginPath();
@@ -81,56 +103,132 @@ function paint(ctx,W,H,key) {
         if(Math.abs(x-center)>W*.065)bulb([x,y],.35+rand()*.4,"248,198,124",.3);
       }
     }
-    for(let d=0;d<7;d++){
-      const z=6000-d*980;
-      path([project(-850,z),project(850,z)],"#1b2c3d",.7);
-    }
-    for(let sign of [-1,1]){
-      for(let i=0;i<4;i++){
-        const dx=sign*(145+i*103);
-        path([project(dx,-1530),project(dx,8900)],"#1c2b3c",.8);
-        if(i===0||i===3)for(let z=5200;z>-1550;z-=273)bulb(project(dx,z),Math.max(.5,1.05*u),"255,190,101",.48);
+    // A lighted service road bends around the approach end. Each edge,
+    // marking and lamp uses the runway camera. A strip of clear ground
+    // separates it from the threshold and the parallel taxiway.
+    const ground=(pts,c,w=0)=>path(pts.map(([x,z,h])=>surface(x,z,h)),c,w);
+    const lamp=(x,z,h=0,c="255,204,139",r=1.15)=>{
+      const s=2500*u/(2500+z);
+      bulb(surface(x,z,h),Math.max(.44,r*s),c,.44);
+    };
+    const field=(x,z,w,d,c)=>strip(x-w/2,x+w/2,z,z+d,c);
+    for(const sign of [-1,1]){
+      for(let k=0;k<4;k++){
+        const x=sign*(144+k*137);
+        ground([[x,-1050],[x,end+240]],"#162639",.8);
+      }
+      for(let i=0;i<6;i++){
+        const z=5000-i*930;
+        ground([[sign*130,z],[sign*760,z-185]],"#142433",.85);
       }
     }
-    // Local horizon cues in front of the threshold make removal conspicuous.
-    for(let j=0;j<6;j++){
-      const z=-250-j*215;
-      path([project(-550,z-200),project(550,z+200)],"#1d3041",.8);
-      for(let a=-280;a<=280;a+=48){
-        if(Math.abs(a)>36)bulb(project(a,z+a*.36),Math.max(.65,1.1*u),"232,189,124",.43);
+    field(-268,40,42,end-80,"#1b2a3f");
+    field(-268,52,1.2,end-104,"#796d47");
+    field(-432,1180,300,2420,"#1b2a3d");
+    for(const z of [61,1180,2700,end-61]){
+      strip(-269,0,z-19,z+19,"#1b2a3f");
+      ground([[-268,z],[-52,z]],"#796d47",.75);
+    }
+    for(let i=0;i<4;i++){
+      const z=3230-i*569;
+      // Hangars viewed from the approach end, with two roof planes,
+      // a recessed door and an apron light.
+      const left=-454,right=-337,mid=(left+right)/2;
+      ground([[left,z],[left,z,34],[mid,z,48],[right,z,34],[right,z]],"#25354a");
+      ground([[right,z],[right,z,34],[right,z+140,34],[right,z+140]],"#192638");
+      ground([[left,z,34],[mid,z,48],[mid,z+140,48],[left,z+140,34]],"#324963");
+      ground([[right,z,34],[mid,z,48],[mid,z+140,48],[right,z+140,34]],"#3b5470");
+      ground([[left+12,z],[left+12,z,29],[right-12,z,29],[right-12,z]],"#0c1b2a");
+      for(const x of [left+16,right-16])lamp(x,z,29,"255,214,143",1.1);
+    }
+    for(let z=210;z<end;z+=180){
+      if(Math.abs(z-1180)>80&&Math.abs(z-2700)>80)lamp(-244,z,2,"84,156,255",.9);
+    }
+    // A shallow S-bend. Mark the center every 40 feet of road, using
+    // short samples so both width and spacing shrink with distance.
+    const street=t=>[306+64*Math.sin((t-1200)/830),t];
+    const trace=Array.from({length:89},(_,i)=>street(-1210+i*90));
+    const bank=(pts,d)=>pts.map(([x,z])=>[x+d,z]);
+    ground([...bank(trace,-14),...bank(trace,14).reverse()],"#192638");
+    for(const d of [-14,14])ground(bank(trace,d),"#33475c",.75);
+    for(let z=-1170;z<5800;z+=40)ground([street(z),street(z+10)],"#968468",.75);
+    for(let z=-1200;z<5600;z+=225) {
+      const [x]=street(z);
+      ground([[x+17,z],[x+17,z,17]],"#495873",.75);
+      lamp(x+17,z,17);
+    }
+    for(const side of [-1,1]){
+      // Beyond the perimeter, low subdivisions with scattered windows.
+      for(let j=0;j<3;j++){
+        const z=-505-j*354;
+        const streetAt=x=>[side*x,z+x*.24];
+        ground([streetAt(180),streetAt(610)],"#182736",1.1);
+        // The lane turns away from the clear approach path.
+        if(j<2)ground([streetAt(180),[side*180,z-354+180*.24]],"#182736",1.1);
+        for(let n=0;n<9;n++){
+          const [x,d]=streetAt(208+n*62);
+          if(side===1&&Math.abs(x-street(d)[0])<32)continue;
+          if(n%3!==1)lamp(x,d,4,n%2?"246,192,117":"205,214,237",.68+rand()*.24);
+          if(n%4===3||Math.abs(x)<283)continue;
+          const k=d+60+rand()*18;
+          const a=x-13,b=x+13;
+          ground([[a,k],[a,k,9],[x,k,15],[b,k,9],[b,k]],"#19293b");
+          ground([[a,k,9],[x,k,15],[x,k+34,15],[a,k+34,9]],"#26384c");
+          ground([[x,k,15],[b,k,9],[b,k+34,9],[x,k+34,15]],"#1d2d3f");
+          if(n%2===0)lamp(a+6,k,5,"255,200,123",.58);
+        }
       }
     }
     ctx.restore();
   }
-  const edge=dark?"#10192a":"#202d41", ink=dark?"#52627a":"#b2bfcf";
+  const edge=dark?"#10192a":"#233348", ink=dark?"#59677c":"#bccadc";
   strip(-half,half,0,end,edge);
   for(const side of [-1,1]){
     const x=side*half;
-    path([surface(x,0),surface(x,end)],"#96adc5",.8);
-    for(let n=0;n<4;n++){
-      const a=side*(.085+.222*n)*half;
-      strip(a,a+side*.118*half,20,150,ink);
+    path([surface(x,0),surface(x,end)],"#607b94",.7);
+  }
+  const {marks,numbers}=approachPaint(half*2);
+  for(const [x,z,w,len] of marks)strip(x-w/2,x+w/2,z,z+len,ink);
+  ctx.fillStyle=ink;
+  for(const glyph of numbers){
+    ctx.beginPath();
+    for(const ring of glyph){
+      ring.forEach(([x,z],i)=>{const p=surface(x,z); if(i)ctx.lineTo(...p);else ctx.moveTo(...p);});
+      ctx.closePath();
     }
-    strip(x*.34,x*.63,950,1100,ink);
+    ctx.fill("evenodd");
   }
-  for(let z=396;z<end-200;z+=205) strip(-1.4,1.4,z,z+119,ink);
-  // Small projected runway numerals. The trapezoid narrows with distance.
-  for(const [dx,segments] of [[-8,[[0,5,5,5],[5,5,5,3],[5,3,0,3],[0,3,0,1],[0,1,5,1]]],[2,[[0,5,5,5],[5,5,1,1]]]]){
-    for(const [x1,z1,x2,z2]of segments)
-      path([surface(dx+x1,180+z1*32),surface(dx+x2,180+z2*32)],ink,Math.max(1,u*1.6));
-  }
-  const intensity=bright?2.25:1;
+  const intensity=bright?1.85:1;
   for(let z=end-200;z>0;z-=200){
     const r=Math.max(.7,1.95*u*2500/(2500+z));
-    for(let side of [-1,1])bulb(surface(side*(half+3),z),r*intensity,"223,236,255",bright ? .95 : .65);
+    for(let side of [-1,1])bulb(surface(side*(half+3),z),r*intensity,z>=end-2000?"255,207,93":"223,236,255",bright ? .95 : .65);
   }
   for(const side of [-1,1]){
-    for(let n=0;n<4;n++){
-      const dx=side*half*(.55+n*.17);
+    const count=half>=75?5:3;
+    for(let n=0;n<count;n++){
+      const dx=side*(half+3-n*(half*.55/(count-1)));
       bulb(surface(dx,end),Math.max(.68,u)*intensity,"255,105,93");
       bulb(surface(dx,0),Math.max(.95,1.65*u)*intensity,"100,245,185");
     }
   }
+}
+
+// Keep this cross-section hidden until the learner predicts the error.
+// The camera above never follows the imagined correction.
+function consequence(condition){
+  const low=illusions[condition].error==="low",y=low?89:48;
+  const svg=s("svg",{viewBox:"0 0 360 123",role:"img",class:"illusion-profile",
+    "aria-label":low?"Descending below the planned path risks touching down short.":"Staying high can carry the airplane past the planned touchdown point."});
+  const rise=condition==="up"?-10:condition==="down"?10:0;
+  svg.innerHTML=box(0,0,360,123,shadow,"none",8)+
+    path("M10 91H238L350 "+(91+rise),steel,1.3)+
+    line(238,91,350,91+rise,dim,4)+line(238,79,238,98,green,2.2)+
+    aircraft(52,23,73,-3)+line(63,37,317,91+rise*.705,ink,1.5,"5 4")+
+    line(65,37,215,y,gold,2.4)+arrow(197,37+(y-37)*.89,215,y,gold,2.4,7)+
+    label(345,21,"Planned path",ink,"end",15)+line(302,32,342,32,ink,1.5,"5 4")+
+    label(15,113,low?"Too low":"Too high",gold,"start",15)+
+    label(238,115,"Threshold",green,"middle",14);
+  return svg;
 }
 
 export function mount(host,{initial="black",draft={}}={}){
@@ -145,15 +243,18 @@ export function mount(host,{initial="black",draft={}}={}){
   const cue=h("p",{class:"scene-cue","aria-live":"polite"}),ask=h("p",{class:"predict"});
   const response=h("p",{class:"response","aria-live":"polite"}), controls=h("div",{class:"guess"});
   const pick=chips(controls,[["low","Too low"],["high","Too high"]],draft.answer??null,()=>{reference=false;update()},{label:"Predict the error"});
+  const profile=h("div",{});
   const guard=h("p",{class:"guard"},"Cross-check altitude and visual glide guidance. Go around if you’re unsure of the approach.");
-  F.explainEl.append(cue,ask,controls,response,guard);
+  F.explainEl.append(cue,ask,controls,response,profile,guard);
   F.explainEl.style.display="block";
   let reference=draft.reference??false;
   function feedback(){
     const v=illusions[select.value],right=v.error===pick.value;
     response.replaceChildren();
     if(pick.value)response.append(h("strong",{},(right?"Yes. The risk is a ":"Watch for a ")+v.error+" approach. "),v.why);
-    response.hidden=guard.hidden=!pick.value;
+    profile.replaceChildren();
+    if(pick.value)profile.append(consequence(select.value));
+    response.hidden=guard.hidden=profile.hidden=!pick.value;
   }
   function draw(){
     const W=F.stage.clientWidth,H=F.stage.clientHeight;
@@ -171,7 +272,7 @@ export function mount(host,{initial="black",draft={}}={}){
     compare.setAttribute("aria-label",reference?"Return to changed view":"Compare with reference runway");
     F.corner("tr",reference?"Reference":"Same position");
     const condition=illusions[select.value].label.toLowerCase();
-    ask.textContent="Which approach error might the "+condition+" illusion cause?";
+    ask.textContent=reference?"Compare the surroundings and the runway shape. What’s the risk back in the "+condition+" view?":"Which approach error might the "+condition+" illusion cause?";
     feedback();
     draw();
   }

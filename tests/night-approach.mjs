@@ -2,9 +2,19 @@
 // pixel result as well as the two possible answers in each of six scenes.
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
-import { approachView, illusions } from "../js/viz/approachillusion.js";
+import { approachView, illusions, approachPaint } from "../js/viz/approachillusion.js";
 const expected={black:"low",narrow:"low",up:"low",wide:"high",down:"high",bright:"high"};
 assert.deepEqual(Object.fromEntries(Object.entries(illusions).map(([k,v])=>[k,v.error])),expected);
+for(const [width,count] of [[60,4],[100,8],[150,12]]){
+  const {marks,numbers}=approachPaint(width);
+  assert.equal(marks.filter(([,z])=>z===20).length,count);
+  assert.equal(numbers.length,3);
+  const dashes=marks.filter(([x])=>x===0),v=approachView(390,280,"reference");
+  const height=([x,z,,d])=>v.surface(x,z)[1]-v.surface(x,z+d)[1];
+  // Perspective foreshortens the same stripe as it recedes.
+  assert(height(dashes[0])>height(dashes[1])&&height(dashes[1])>height(dashes.at(-1)));
+  assert(marks.every(([x,z,w,d])=>Math.abs(x)+w/2<=width/2&&z>=0&&z+d<=5000));
+}
 for(const w of [282,354,710,974]){
   const ref=approachView(w,280,"reference");
   const [x,y]=ref.surface(0,0);
@@ -56,6 +66,7 @@ if(process.env.BROWSER){
     for(const [key,result] of Object.entries(expected)){
       await select.selectOption(key);
       assert(await root.locator(".response").isHidden());
+      assert.equal(await root.locator(".illusion-profile").count(),0);
       const scene=await pixels();checks.add(scene.hash);
       await click(".ctrl .chip");
       assert.match(await root.locator(".scene-cue").innerText(),/Reference runway/);
@@ -71,6 +82,8 @@ if(process.env.BROWSER){
       await click(".guess [data-v="+result+"]");
       assert.match(await text.innerText(),new RegExp("^Yes.*"+result));
       assert(await root.locator(".guard").isVisible());
+      assert.equal(await root.locator(".illusion-profile").isVisible(),true);
+      assert.match(await root.locator(".illusion-profile").textContent(),new RegExp("Too "+result));
       assert(await root.evaluate(n=>document.documentElement.scrollWidth<=innerWidth &&
         [...n.querySelectorAll("button, select")].every(el=>el.getBoundingClientRect().height>=43 && el.scrollWidth<=el.clientWidth+1)));
     }

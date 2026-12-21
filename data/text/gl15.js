@@ -31,17 +31,16 @@ export default {
 <p><strong>What is the screen showing?</strong> An enhanced vision sensor may reveal heat contrast on the actual scene. [[Synthetic vision]] draws stored terrain using position and attitude data. A fresh obstruction can be missing from the database. Protect your dark adaptation, keep looking outside and use real visual references for VFR flight. <span class="src">PHAK 17 · AFH 11</span></p>`,
       kdr: { k: "Rods and cones; night blind spot; off-center viewing; dark adaptation; oxygen and night vision.", d: "Use overlapping sectors, check a faint light off center and protect dark adaptation.", r: "Staring at a light until it fades; losing adaptation to a bright light.", codes: ["PA.XI.A.K1", "PA.XI.A.K5", "PA.XI.A.R3"] } },
     { id: "illus", label: "Night illusions · AFH 11 · PHAK 17", title: "Night illusions",
-      body: `<p><strong>False horizon</strong>: ground lights and stars blend together, or a sloping cloud bank or patterns of ground lights suggest a horizon that isn't level. <strong>Autokinesis</strong>: a stationary light you stare at for many seconds appears to move. Both affect vision only, and both can lead to loss of control. Keep scanning, and trust the attitude indicator. <span class="src">AFH 11 · PHAK 17</span></p>
-<p>Select <strong>Compare</strong> to see a reference runway, then return to the changed view. Your height and distance are fixed. Which way could the new picture pull you?</p>
+      first: { more: "False horizons, apparent movement and approach illusions", text: `The runway is in sight, but the ground under you is dark. Are you high, or have you lost the cues you normally use to judge height?</p><p>Use <strong>Compare</strong> to see the same approach with a familiar runway and visible ground lights. Your position stays fixed. Return to the changed view and predict the error you might make if you trusted the picture alone.` },
+      body: `<p>Night lights raise three separate questions. Which way is level? Is the light moving? And how high are you above the ground?</p>
+<p>A sloping line of town lights can look level. Rolling to match this [[false horizon|False horizon]] can put you in a real bank. Check the attitude indicator. Staring at an isolated point can make a fixed light appear to wander. That’s [[autokinesis|Autokinesis]]. Break the stare, scan other references and keep checking for traffic. <span class="src">AIM 8-1-5 · PHAK 17</span></p>
 <p><strong>Is that light coming toward you?</strong> A [[reversible perspective illusion]] can make traffic appear to be going the opposite way. Brightness changes alone can also fool you about distance. Check the position lights and track the traffic against the horizon. Keep scanning. Fixating on a flashing light can contribute to [[flicker vertigo]], with nausea or disorientation. <span class="src">PHAK 17-26–27</span></p>`,
       viz: { type: "approachillusion" },
-      body2: `<ul><li><strong>Black hole / featureless terrain</strong> (over water or dark land, only runway lights visible) can make you feel high and tempt you to fly <strong>low</strong>. In the worst case you land short.</li>
-<li><strong>Bright runway and approach lights</strong> with little else lit can make the runway look closer and draw you <strong>high</strong>.</li>
-<li><strong>Narrow or upsloping runway</strong> can make you feel high and tempt you to fly <strong>low</strong>. A wide or downsloping runway does the opposite.</li>
-<li><strong>Roads and trains</strong>: a line of lights can be mistaken for a runway.</li></ul>
-<p><strong>Defenses</strong>: study the airport diagram and Chart Supplement, fly the VASI or PAPI, cross-check the altimeter, and go around whenever your position or altitude relative to the runway is in doubt. <span class="src">AFH 11 · PHAK 17</span></p>
-
-<p><strong>Spot fixation early.</strong> One steady light on a black background can appear to wander. If you keep staring, you can also miss a real turn or descent. Shift attention to several independent references, cross-check instruments and avoid following that one light into unverified terrain. <span class="src">PHAK 17 · AIM 8-1</span></p>`,
+      body2: `<h3>Separate the impression from the error</h3>
+<ul><li>On a [[Black hole approach]], dark terrain or water removes familiar height cues. You can feel high on a normal path and descend too low. A narrow or upsloping runway can lead to the same error.</li>
+<li>Unusually <strong>bright runway lights</strong> against a dark background can make the runway seem closer. You may hold off descending and arrive high.</li>
+<li>A <strong>wide or downsloping runway</strong> can make you feel low. Trying to restore a familiar sight picture can put you high. <span class="src">AIM 8-1-5 · AFH 11</span></li></ul>
+<p>Brief the runway width, slope and lighting from current airport information. Verify the field and alignment before following a string of lights. Roads and moving trains can resemble a runway. Check altitude against distance and use available VASI or PAPI guidance. If the cues disagree and you’re unsure of your position or path, go around. <span class="src">AFH 11 · PHAK 17</span></p>`,
       kdr: { k: "False horizon, autokinesis, black hole and other approach illusions.", d: "Name the illusion and the error it causes; use a VASI or PAPI and the altimeter.", r: "Landing short on a black-hole approach.", codes: ["PA.XI.A.K8", "PA.XI.A.R3", "PA.I.H.K1k"] } },
     { id: "equip", label: "Pilot and airplane equipment · AFH 11 · 14 CFR 91.205(c), 91.209", title: "Night equipment: pilot and airplane",
       body: `<p><strong>You</strong>: at least one reliable flashlight (white for preflight; red or dim white in the cockpit) with spare batteries; charts for the route and the <em>adjacent</em> charts, because towns show up far away at night; an organized cockpit with everything within reach before you taxi. Set any EFB's brightness low. <span class="src">AFH 11</span></p>
@@ -143,6 +142,14 @@ export default {
 };
 
 export const reasoning = {
+  "illus": {
+    question: "How could two dark approaches lead to opposite errors?",
+    why: "Few ground lights can remove height cues and tempt you below the path. Exceptionally bright runway lights can make the runway seem close and tempt you to stay high. These are tendencies. Check independent evidence before changing the approach.",
+    change: "Your home runway is 100 ft wide. Tonight the destination is 60 ft wide. What would happen if you descended until it filled the familiar width in your view?",
+    answer: "The unfamiliar runway can look too small even when you are at the right height. Trying to make it look familiar risks a low approach. Verify altitude, distance and available glide guidance. Go around if unsure.",
+    find: "runway width illusion,black hole approach,featureless terrain,ground lighting illusion,bright runway lights,night approach",
+    source: "AIM 8-1-5 · AFH 11",
+  },
   "vision": {
     question: "A light disappears when you look at it and returns when you look just to the left. Did it switch off?",
     why: "The faint image moved between a central region that relies on cones and a region rich in rods. It can fade without any change at the source. Keep scanning and check its bearing against fixed references.",

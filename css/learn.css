@@ -3936,3 +3936,6 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   .xcp-nav select { font-size:14px; padding-inline:3px; }
   .xcp-log :is(th,td) { font-size:13px; padding-inline:2px; }
 }
+
+.viz.night-final .illusion-profile { display:block; width:100%; max-width:385px; height:auto; margin:12px auto; }
+.viz.night-final .explain:has(.illusion-profile) { padding-bottom:16px; }

@@ -1,6 +1,8 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "False horizon": { def: "A sloping cloud bank, shoreline or pattern of lights can look level. Rolling to match it can put you in a bank. Cross-check reliable attitude references.", src: "AIM 8-1-5 · PHAK 17", page: "gl15/illus" },
+  "Black hole approach": { def: "An approach over dark water or other terrain with few surface lights. The missing height cues can make a normal path feel high and tempt you to descend too low.", src: "AIM 8-1-5 · AFH 11", page: "gl15/illus" },
   "Fovea": { def: "The small region for sharp central vision. Its center has cones but no rods. A light too faint for those cones can disappear when you look straight at it.", src: "AFH 11 · PHAK 17", page: "gl15/vision" },
   "Night blind spot": { def: "A faint target can disappear at the center of your view in low light because the very center of the retina lacks rods. Look slightly to one side and keep scanning.", src: "PHAK 17 · AFH 11", page: "gl15/vision" },
   "Off-center viewing": { def: "Look about 10° above, below or beside a faint target. Its image falls on a region with more rods. Shift your gaze again within 2–3 seconds.", src: "PHAK 17", page: "gl15/vision" },

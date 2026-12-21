@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl15-12": [
+    "The runway looks narrow and distant over a dark lake, but the PAPI shows two white and two red. Are those visual impressions enough reason to descend below the indicated path?",
+    "No, check your position and altitude against independent cues", "Yes, descend until the runway looks as wide as your home field",
+    "A dark foreground and unfamiliar width can make a normal path look high. Two white and two red on a four-light PAPI indicate the visual path. Go around if the approach is in doubt.", "AIM 2-1-2 · AIM 8-1-5"
+  ],
+  "gl15-13": [
+    "A sloping line of town lights looks level and you start rolling to match it. Which illusion fits?",
+    "False horizon", "Autokinesis",
+    "A false reference tilts your sense of level. Autokinesis is apparent movement of an isolated light after fixation. Cross-check the attitude instruments.", "AIM 8-1-5 · PHAK 17"
+  ],
   "gl15-06": [
     "You can see an isolated dim light out of the corner of your eye. How do you check it again?",
     "Look about 10° to one side", "Point the center of your gaze at it and wait",

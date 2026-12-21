@@ -119,6 +119,8 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "False horizon|sloping cloud illusion",
+  "Black hole approach|black hole illusion|featureless terrain|black-hole approach",
   "Fovea|foveal vision|center of retina",
   "Night blind spot|central night blind spot|dim light disappears",
   "Off-center viewing|off center scanning|night scan|off-centre viewing",
@@ -823,7 +825,6 @@ group("gl17/sd", "PHAK Ch 17", [
   ["Graveyard spiral", "A sustained bank goes unnoticed. Pulling to stop a descent tightens the turn and can increase load and descent. Cross-check bank before interpreting altitude loss."],
   ["Somatogravic illusion", "Acceleration may feel like pitching up, especially on a dark departure without a visible horizon. Pushing forward in response can be dangerous."],
   ["Inversion illusion", "Leveling abruptly from a climb can feel like tumbling backward. An instinctive push can drive the airplane into a dive."],
-  ["False horizon", "A sloping cloud deck, shoreline or row of lights can look level. Aligning with it can lead to a bank. Cross-check reliable attitude references."],
 ]);
 
 group("gl17/opt", "PHAK Ch 17", [
