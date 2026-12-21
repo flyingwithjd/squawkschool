@@ -15,7 +15,7 @@ const rows = [
   ["power","air","gl3/drag","Two different minimums","decide",2],
   ["moment","air","gl5/effects","Balance as fuel burns","compute"],
   ["gradient","air","wx4/eff","Can you clear the ridge?","compute",2],
-  ["glide","air","gl9/terrain","Which field is in reach?","decide"],
+  ["glide","air","gl9/terrain","Which field is in reach?","decide",1],
 
   ["barb","weather","gl7/press","Read a wind barb","verify",2],
   ["cover","weather","gl7/cloud","Find the ceiling","compute",3],
@@ -31,7 +31,7 @@ const rows = [
   ["logbook","ops","gl11/maint","Read a logbook entry","verify",1],
   ["taxi","ops","gl15/ground","A runway in the dark","decide"],
   ["chain","ops","gl16/hf","Break the accident chain","decide"],
-  ["escape","ops","gl9/eft","After a power loss","notice"],
+  ["escape","ops","gl9/eft","After a power loss","notice",1],
 
   ["fix","nav","gl14/gps","One fix, two screens","verify",2],
   ["static","nav","gl13/block","A shared static port","notice",2],
