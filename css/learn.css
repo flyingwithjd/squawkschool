@@ -3807,3 +3807,11 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.wx-view.turn-lab .ctrl .chip {padding-inline:2px;justify-content:center;font-size:clamp(14px,3.8cqi,15px)}
 .viz.wx-view.turn-lab .ctrl .standard-rate {color:var(--gold)}
 .viz.wx-view.turn-lab [hidden] {display:none!important}
+
+.viz.wx-view.attitude-lab .ctrl>:is(.slider,.level) { width:100%; }
+.viz.wx-view.attitude-lab .ctrl .level { justify-content:center;color:var(--gold) }
+.viz.wx-view.unusual-lab .ctrl>:is(.chips,.pick-attitude) {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:5px
+}
+.viz.wx-view.unusual-lab .ctrl .pick-attitude {border-top:1px solid #263747;padding-top:10px}
+.viz.wx-view.unusual-lab .ctrl .chip {padding-inline:3px;justify-content:center;font-size:clamp(14px,3.8cqi,15px)}

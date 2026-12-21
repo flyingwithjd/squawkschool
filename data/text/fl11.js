@@ -18,10 +18,12 @@ export default {
 <p>Aim for the assignment. In these private pilot tasks, the straight-and-level and level-off tolerances are ±200 ft, ±20° and ±10 kt. In a standard-rate turn hold altitude within 200 ft and airspeed within 10 kt, then finish within 10° of the assigned heading. <span class="src">ACS PA.VIII.A–D</span></p>`,
       kdr: { k: "Attitude indications; standard-rate turns.", d: "Straight-and-level, climbs, descents and turns to ACS standards by instruments.", r: "Control application by instruments alone.", codes: ["PA.VIII.A.S2", "PA.VIII.B.S3", "PA.VIII.C.S3", "PA.VIII.A.R7", "PA.VIII.B.R6", "PA.VIII.C.R6", "PA.VIII.D.R6", "PA.VIII.B.R7", "PA.VIII.C.R7", "PA.VIII.D.R7", "PA.VIII.B.R8", "PA.VIII.C.R8", "PA.VIII.D.R8"] } },
     { id: "ua", label: "Unusual attitudes · FAA-H-8083-15B ch 7 · ACS PA.VIII.E", title: "Unusual attitude recovery",
-      body: `<p>Look for <strong>agreement across instruments</strong>. Is airspeed falling as altitude rises? Or is airspeed building as altitude falls? Cross-check the attitude indication before deciding how to recover. A failed instrument can give a convincing false picture. <span class="src">FAA-H-8083-15B ch 7 · ACS PA.VIII.E</span></p>`,
+      body: `<p>Look for <strong>agreement across instruments</strong>. If the attitude display shows a steep bank, do the heading and turn indication fit? If the nose looks low, is airspeed building as altitude falls? Cross-check promptly. One failed display can give a convincing false picture.</p>
+<p>In these examples the turn instrument has its own power and sensor. Check the airplane’s procedures with your instructor. Start the appropriate recovery as soon as you recognize the upset. <span class="src">FAA-H-8083-15B ch 7 · ACS PA.VIII.E</span></p>`,
       viz: { type: "attind", opts: { mode: "unusual" } },
-      body2: `<p><strong>Nose high, losing speed</strong> · Increase power as needed, lower the nose to prevent a stall and correct bank. These actions can be nearly simultaneous.</p>
-<p><strong>Nose low, gaining speed</strong> · Reduce power as appropriate, roll the wings level, then raise the nose smoothly. Pulling hard while banked can tighten a spiral. Check the resulting attitude and performance. Learn the aircraft-specific recovery with your instructor. <span class="src">FAA-H-8083-15B ch 7 · ACS PA.VIII.E</span></p>
+      body2: `<p><strong>Nose high and slowing.</strong> Increase power as needed, lower the nose to prevent a stall and level the wings with coordinated controls. These actions can be nearly simultaneous.</p>
+<p><strong>Nose low and accelerating.</strong> Reduce power as appropriate, roll the wings level, then raise the nose smoothly. Pulling hard while banked can tighten a spiral and increase the load on the airplane.</p>
+<p><strong>Check the result.</strong> Are the wings level? Is the airspeed stabilizing? Is the altimeter slowing toward a steady indication? Avoid chasing a lagging VSI. Verify performance as well as attitude. <span class="src">FAA-H-8083-15B ch 7 · ACS PA.VIII.E</span></p>
 <p><strong>Prevent the upset.</strong> Fatigue, turbulence, a failed display or a long look at a radio can break the scan. Check attitude against other indications, protect airspeed and load limits and keep clear of terrain and traffic. If automation surprises you, apply the aircraft procedure for taking control. Only use modes you understand within their limits. <span class="src">FAA-H-8083-15B ch 7 · AFH 18</span></p>`,
       kdr: { k: "Procedures for recovery from unusual attitudes.", d: "Identify and recover from nose-high and nose-low attitudes.", r: "Control input errors; assessing the attitude.", codes: ["PA.VIII.E.K2", "PA.VIII.E.S1", "PA.VIII.E.R8", "PA.VIII.E.R9", "PA.VIII.E.K1", "PA.VIII.E.K4", "PA.VIII.E.R1", "PA.VIII.E.R5", "PA.VIII.E.R7", "PA.VIII.E.R10"] } },
     { id: "t180", label: "When the horizon disappears · AFH 18", title: "When the horizon disappears",
@@ -41,5 +43,16 @@ export default {
     chairfly: ["Say the scan: \"Attitude, airspeed, attitude, altimeter, attitude, heading.\"", "Use two indications to explain how you would recognize a nose-high or nose-low attitude.", "Rehearse a call for help to ATC. What would you need to know before reversing course?"],
     mistakes: ["Fixating on the altimeter while the heading wanders.", "Big pitch changes instead of a degree or two.", "Pulling before leveling the wings in a nose-low attitude."],
     debrief: ["Which instrument did you fixate on?", "Did you hold ±200 ft and ±20°?", "How did the unusual attitude feel compared with what the instruments showed?"],
+  },
+};
+
+export const reasoning = {
+  "ua": {
+    question: "Why can pulling harder in a steep nose-low turn make the recovery more difficult?",
+    why: "With the lift vector tilted, part of the extra lift tightens the turn. Pulling hard also increases load while the airspeed is building. Manage power and bank before smoothly easing out of the dive.",
+    change: "The wings are level now, but altitude keeps falling rapidly and airspeed is increasing. Is the recovery complete?",
+    answer: "No. Level wings tell you about bank. Check pitch and performance together. Follow the aircraft’s recovery procedure, control the load and airspeed, then verify that the trends stabilize.",
+    find: "unusual attitude recovery,nose high,nose low,spiral dive,attitude indicator failure,check the result",
+    source: "IFH 7 · ACS PA.VIII.E",
   },
 };

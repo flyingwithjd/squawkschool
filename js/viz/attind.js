@@ -1,53 +1,111 @@
-// Attitude indicator (PHAK 8; FAA-H-8083-15B Instrument Flying Handbook ch 4–6). drawAI() is shared with other visuals.
-// Modes: "ai" (GL13) pitch and bank sliders with the bank scale read out; "unusual" (FL11) nose-high and nose-low unusual
-// attitudes with the recovery steps in order. Sky blue and ground brown are kept: the color is the information. Static scene.
-import { slider, chips, row } from "./base.js?v=c7741bf882";
-import { pxScene, T, L, C, P, ACC, INK, GRAY } from "./kit.js?v=c7741bf882";
-const D = Math.PI / 180;
-let uid = 0;
-export function drawAI(g, cx, cy, r, pitch, bank) {
-  const id = `ai${++uid}`, NS = "http://www.w3.org/2000/svg";
-  const cp = document.createElementNS(NS, "clipPath"); cp.id = id; const cc = document.createElementNS(NS, "circle"); cc.setAttribute("cx", cx); cc.setAttribute("cy", cy); cc.setAttribute("r", r * 0.86); cp.append(cc); g.append(cp);
-  const inner = document.createElementNS(NS, "g"); inner.setAttribute("clip-path", `url(#${id})`); g.append(inner);
-  const rg = document.createElementNS(NS, "g"); rg.setAttribute("transform", `rotate(${-bank} ${cx} ${cy})`); inner.append(rg);
-  const pp = r * 0.035, hy = cy + pitch * pp;   // pixels per degree of pitch
-  P(rg, `M${cx - 3 * r},${hy - 3 * r} H${cx + 3 * r} V${hy} H${cx - 3 * r} Z`, { fill: "#2f5f8f", stroke: "none" });
-  P(rg, `M${cx - 3 * r},${hy} H${cx + 3 * r} V${hy + 3 * r} H${cx - 3 * r} Z`, { fill: "#6b4a2b", stroke: "none" });
-  L(rg, cx - 3 * r, hy, cx + 3 * r, hy, { stroke: "#fff", w: 2 });
-  for (const p of [-20, -10, 10, 20]) { const y = hy - p * pp, w = r * (Math.abs(p) === 10 ? 0.22 : 0.34); L(rg, cx - w, y, cx + w, y, { stroke: "#fff", w: 1.4 }); }
-  C(g, cx, cy, r * 0.86, { stroke: INK, sw: 2 });
-  // bank scale (fixed) and pointer (rotates with the horizon)
-  for (const b of [-60, -30, -20, -10, 0, 10, 20, 30, 60]) { const a = (-90 + b) * D, r1 = r * 0.88, r2 = r * (Math.abs(b) % 30 === 0 ? 1.0 : 0.95); L(g, cx + Math.cos(a) * r1, cy + Math.sin(a) * r1, cx + Math.cos(a) * r2, cy + Math.sin(a) * r2, { stroke: INK, w: b === 0 ? 3 : 1.6 }); }
-  const pa = (-90 - bank) * D, pr = r * 0.8; const pointer = P(g, `M${cx + Math.cos(pa) * pr},${cy + Math.sin(pa) * pr} l${Math.cos(pa + 2.6) * 9},${Math.sin(pa + 2.6) * 9} l${Math.cos(pa - 2.6) * 9 - Math.cos(pa + 2.6) * 9},${Math.sin(pa - 2.6) * 9 - Math.sin(pa + 2.6) * 9} Z`, { fill: "#fff", stroke: "none" });
-  // miniature airplane, fixed to the case
-  P(g, `M${cx - r * 0.5},${cy} H${cx - r * 0.16} L${cx - r * 0.08},${cy + r * 0.08} M${cx + r * 0.5},${cy} H${cx + r * 0.16} L${cx + r * 0.08},${cy + r * 0.08}`, { stroke: "#FBBF24", w: 3.2 });
-  C(g, cx, cy, 3, { fill: "#FBBF24" });
-  // A bank change only needs to move the horizon and its index.
-  return next => {
-    rg.setAttribute("transform", `rotate(${-next} ${cx} ${cy})`);
-    pointer.setAttribute("transform", `rotate(${bank-next} ${cx} ${cy})`);
-  };
+// Compare the reference on the case with the moving horizon. In the
+// FL11 exercise the same instrument has to agree with independent cues.
+// PHAK 8, Instrument Flying Handbook 7, ACS PA.VIII.E.
+import {slider,chips} from "./base.js?v=c7741bf882";
+import {h} from "../core/util.js?v=c7741bf882";
+import {ai,tc} from "./round-gauges.js?v=c7741bf882";
+import {weatherWindow} from "./weather-window.js?v=c7741bf882";
+import {aircraft,tailView,edge,steel,shadow,pine} from "./drafting.js?v=c7741bf882";
+import {box,line,dot,path,label,group,grid,many,dim,ink,gold,blue} from "./plot.js?v=c7741bf882";
+export {drawAI} from "./round-gauges.js?v=c7741bf882";
+
+const roll=b=>b?Math.abs(b)+"° "+(b<0?"left":"right"):"Level";
+const nose=p=>p?Math.abs(p)+"° "+(p<0?"down":"up"):"Level";
+function insert(svg,face,x,y,size){
+  for(const [k,v] of Object.entries({x,y,width:size,height:size,"aria-hidden":"true"}))face.setAttribute(k,v);
+  svg.append(face);
 }
-const UN = {
-  high: { n: "Nose high", p: 15, b: 30, steps: ["Increase power as needed", "Lower the nose to prevent a stall", "Correct bank", "Check attitude and performance"], why: "Airspeed is falling. Power, pitch and bank corrections can be nearly simultaneous. Lowering pitch helps prevent a stall." },
-  low: { n: "Nose low", p: -15, b: 40, steps: ["Reduce power", "Level the wings", "Raise the nose to the horizon", "Back to your heading and altitude"], why: "The airspeed is building fast. Level the wings first: pulling while banked only tightens a spiral and loads the airframe." },
-};
-export function mount(host, opts = {}) {
-  const mode = opts.mode || "ai"; let pitch = 0, bank = 0, un = "high";
-  const S = pxScene(host, { cls: "attind", corners: { tl: mode === "ai" ? "Attitude indicator" : "Unusual attitude", tr: mode === "ai" ? "PHAK 8" : "FAA-H-8083-15B" } }, draw);
-  if (mode === "ai") { slider(row(S.F.ctrl), { label: "Bank", min: -60, max: 60, step: 5, value: 0, fmt: (v) => (v ? `${Math.abs(v)}° ${v > 0 ? "right" : "left"}` : "level"), oninput: (v) => { bank = +v; S.redraw(); } });
-    slider(row(S.F.ctrl), { label: "Pitch", min: -15, max: 15, step: 5, value: 0, fmt: (v) => (v ? `${Math.abs(v)}° ${v > 0 ? "up" : "down"}` : "level"), oninput: (v) => { pitch = +v; S.redraw(); } }); }
-  else chips(row(S.F.ctrl), [["high", "Nose high"], ["low", "Nose low"]], un, (v) => { un = v || un; S.redraw(); }, { label: "Attitude" });
-  function draw(g, W, H, top) {
-    const ph = W < 520, avail = H - top - 12, r = Math.min(avail * 0.48, ph ? W * 0.36 : W * 0.2);
-    const cx = mode === "ai" || ph ? W / 2 : W * 0.3, cy = top + avail / 2 + 4;
-    if (mode === "ai") { drawAI(g, cx, cy, r, pitch, bank);
-      S.F.caption(bank === 0 && pitch === 0 ? "Wings level, nose on the horizon" : `Pointer on the ${Math.abs(bank)}° mark · ${pitch ? Math.abs(pitch) + "° nose " + (pitch > 0 ? "up" : "down") : "level pitch"}`, bank ? `${Math.abs(bank)}° bank ${bank > 0 ? "right" : "left"}` : pitch ? `${Math.abs(pitch)}° ${pitch > 0 ? "climb" : "descent"} attitude` : "Straight and level");
-      S.F.explain(`The miniature airplane is fixed to the case; the horizon card behind it is held level by a gyro. Bank marks sit at 10°, 20°, 30° and 60°; the pitch lines are 10° apart here. Read bank from the pointer at the top, not by guessing the horizon's tilt. The AI is the one instrument that shows pitch and bank directly, so it's the center of your scan. <span class="src">PHAK 8 · FAA-H-8083-15B</span>`); return; }
-    const u = UN[un]; drawAI(g, cx, cy, r, u.p, u.b);
-    if (!ph) u.steps.forEach((s, i) => { const y = top + 24 + i * 30; C(g, W * 0.56, y - 4, 10, { fill: "#0a0a0a", stroke: i === 0 ? ACC : INK, sw: 1.6 }); T(g, W * 0.56, y, String(i + 1), { size: 11, weight: 700, anchor: "middle" }); T(g, W * 0.56 + 18, y, s, { size: 12, mono: false, fill: i === 0 ? INK : GRAY }); });
-    S.F.caption(`${u.n} and banked · first: ${u.steps[0].toLowerCase()}`, u.n);
-    S.F.explain(`${ph ? `<ol class="fp-steps">${u.steps.map((s) => `<li>${s}</li>`).join("")}</ol>` : ""}${u.why} Use the attitude indicator, but cross-check it: if it disagrees with the airspeed, altimeter and turn coordinator, it may have failed. <span class="src">FAA-H-8083-15B ch 5 · FAA-S-ACS-6C PA.VIII.E</span>`);
+function compare(pitch,bank){
+  const rear=box(-70,-71,140,142,"#152941",edge,5)+
+    path("M-69 5H69V68H-69Z",edge,.7,"#162b33")+
+    path("M-69 60L-38 21 20 28 67 23M-30 66L-12 15M24 63L20 28M-69 14H68",edge,.85)+
+    many(6,i=>pine(19+i*9,39+i*2,.35+i%4*.08))+
+    line(-69,5,69,5,steel,1.3,"5 4")+
+    group(line(-61,0,61,0,gold,1.5),0,0,bank)+tailView(0,4,bank,.374);
+  const profile=box(-70,-39,140,79,"#13243a",edge,5)+
+    line(-69,0,69,0,steel,1.2,"4 4")+
+    group(line(-64,0,64,0,gold,1.6),0,0,-pitch)+aircraft(0,0,106,pitch)+dot(0,0,2.2,gold);
+  return grid(0,0,200,238,8,9)+group(rear,284,76)+group(profile,284,195)+
+    label(101,229,"ATTITUDE",dim,"middle",14)+
+    line(0,243,360,243,edge)+label(10,267,"BANK",dim,"start",14)+label(165,268,roll(bank),ink,"end",18)+
+    line(180,250,180,272,edge)+label(194,267,"PITCH",dim,"start",14)+label(348,268,nose(pitch),ink,"end",18);
+}
+function attitude(host,draft){
+  const {F,draw,svg}=weatherWindow(host,"attitude-lab","Attitude indicator",282,"PHAK 8");
+  const b=slider(F.ctrl,{label:"Bank",min:-60,max:60,step:5,value:draft.bank??0,fmt:roll,oninput:render});
+  const p=slider(F.ctrl,{label:"Pitch",min:-15,max:15,step:5,value:draft.pitch??0,fmt:nose,oninput:render});
+  const level=h("button",{class:"chip level",type:"button",onclick(){b.set(0,false);p.set(0,false);render();}},"Reset to level");
+  F.ctrl.append(level);
+  function render(){
+    const pitch=p.value,bank=b.value;
+    Object.assign(draft,{pitch,bank});
+    const side=bank>0?"right":"left";
+    const what=bank?`The ${side} wing is lower. The horizon tilts the opposite way. This dial’s white pointer moves with the horizon.`:
+      "The gold wings sit parallel to the horizon when the real wings are level.";
+    const how=pitch?` With the nose ${pitch>0?"up":"down"}, the horizon lies ${pitch>0?"below":"above"} the gold center dot.`:
+      " The horizon passes through the center dot at zero pitch.";
+    draw(compare(pitch,bank),`Bank ${roll(bank)}. Pitch ${nose(pitch)}.`+how,bank?`${bank>0?"Right":"Left"} wing low`:
+      pitch?`Nose ${pitch>0?"above":"below"} the horizon`:"Start with one change",what+how,
+      "The rear view isolates bank. The side view isolates pitch. Each short pitch mark is 5°. Use airspeed and altitude trends to check what the airplane is doing.");
+    insert(svg,ai(pitch,bank),4,18,194);
   }
-  return { destroy() { S.F.destroy(); } };
+  render();
+  return F;
+}
+
+// Snapshots at unchanged power, with an independent turn instrument.
+// Labels show the earlier reading and the current one. A contradicting
+// indication is deliberately paired with stable heading and performance.
+const cases=[
+  {pitch:15,bank:25,turn:5,kt:[95,76],alt:[3000,3120],vsi:1050,heading:"Right turn",answer:"high",
+    title:"Nose high · slowing",why:"The airspeed falls as altitude rises. The turn agrees with the right bank. Increase power as needed, lower the nose to prevent a stall and correct the bank. These changes can be nearly simultaneous."},
+  {pitch:0,bank:35,turn:0,kt:[95,95],alt:[3000,3000],vsi:0,heading:"Steady",answer:"conflict",
+    title:"One indication disagrees",why:"The attitude indicator shows a bank. Heading, the independent turn instrument and the performance trends all suggest straight, level flight. Suspect a faulty indication. Maintain control with reliable references and follow the failure procedure."},
+  {pitch:-15,bank:-40,turn:-5.4,kt:[95,119],alt:[3000,2810],vsi:-1700,heading:"Left turn",answer:"low",
+    title:"Nose low · accelerating",why:"Airspeed builds as altitude falls. The turn agrees with the left bank. Reduce power as appropriate, roll the wings level with coordinated controls, then ease the nose up. Pulling hard in the bank can tighten the spiral."}
+];
+const number=v=>v.toLocaleString("en-US");
+const changes=([a,b])=>number(a)+" → "+number(b);
+function trends({kt,alt,vsi,heading}){
+  const text=vsi>0?"+"+number(vsi):number(vsi);
+  const values=[["KIAS",changes(kt)],["Altitude · ft",changes(alt)],["VSI · fpm",text],["Heading",heading]];
+  return line(180,8,180,164,edge)+values.map(([name,value],i)=>{
+    const x=i%2?183:6,y=i<2?175:232;
+    return box(x,y,171,51,shadow,edge,5)+label(x+85,y+17,name,dim,"middle",13)+label(x+85,y+40,value,i<2?gold:blue,"middle",17);
+  }).join("");
+}
+function unusual(host,draft){
+  const {F,draw,svg}=weatherWindow(host,"unusual-lab","Read the panel",290,"IFH 7");
+  let index=draft.panel??0,guess=draft.guess??"";
+  chips(F.ctrl,["1","2","3"].map(n=>[n,"Panel "+n]),String(index+1),v=>{
+    if(index===+v-1)return;
+    index=+v-1;
+    guess="";
+    render();
+  },{label:"Panel"});
+  const controls=h("div",{class:"pick-attitude",role:"group","aria-label":"Which picture fits the indications?"});
+  const choices=[["high","Nose high"],["low","Nose low"],["conflict","Conflict"]];
+  for(const [k,t] of choices)controls.append(h("button",{class:"chip",type:"button",onclick(){guess=k;render();}},t));
+  F.ctrl.append(controls);
+  function render(){
+    Object.assign(draft,{panel:index,guess});
+    const c=cases[index],match=guess===c.answer;
+    [...controls.children].forEach((btn,i)=>{
+      const on=choices[i][0]===guess;
+      btn.classList.toggle("on",on);
+      btn.setAttribute("aria-pressed",String(on));
+    });
+    const alt=`Attitude indicator reads ${roll(c.bank)} bank, pitch ${nose(c.pitch)}. Turn coordinator indicates ${c.turn?c.heading.toLowerCase():"no turn"}, ball centered. Airspeed from ${c.kt.join(" to ")} knots, altitude from ${c.alt.join(" to ")} feet. Vertical speed ${c.vsi} feet per minute. Heading ${c.heading.toLowerCase()}.`;
+    const clue=c.turn?"Look at the speed and altitude changes together. Does the direction of turn fit the low wing?":"Does the bank indication fit a steady heading? Cross-check it against the independent turn instrument.";
+    draw(trends(c),alt,match?c.title:guess?"Trace the evidence":"Which picture fits?",
+      match?c.why:guess?clue:"Power is unchanged. The arrows show earlier and current readings. Choose Conflict if the instruments disagree.",
+      match?"Verify recovery against airspeed, altitude and turn trends. Practice only with an instructor using the aircraft’s procedures.":"Study example with a separate turn instrument. Use the airplane’s recovery procedure and train with an instructor.");
+    insert(svg,ai(c.pitch,c.bank),8,5,162);
+    insert(svg,tc(c.turn),190,5,162);
+  }
+  render();
+  return F;
+}
+export function mount(host,{mode,draft={}}={}){
+  return mode==="unusual"?unusual(host,draft):attitude(host,draft);
 }

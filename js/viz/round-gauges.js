@@ -62,7 +62,7 @@ export function airspeedGauge(v) {
     const [x,y] = P(asA(k), k<100?53.8:55);
     txt(el,x,y,k,{size:12.8,w:650,fill:INK});
   }
-  txt(el,-3,25,"KNOTS",{size:10.2,mono:true,w:500,attrs:{"letter-spacing":1.6}});
+  txt(el,-2,25,"KNOTS",{size:11.5,mono:true,w:500,attrs:{"letter-spacing":.9}});
   const arm=needle(scale,asA(v),86,2.55);
   arm.setAttribute("data-pointer","speed");
   arm.setAttribute("pointer-events","none");
@@ -142,17 +142,51 @@ function tc(rate=0,ball=0) {
   return el;
 }
 
-// Attitude indicator: muted sky and ground, pitch lines every 5°, bank marks 10, 20, 30, 60, 90 on the case
-function ai(pitch = 0) { const el = base(`Attitude indicator, wings level, pitch ${pitch > 0 ? pitch + " degrees up" : pitch < 0 ? -pitch + " degrees down" : "level"}`); const id = "aic" + Math.random().toString(36).slice(2, 7);
-  s("clipPath", { id }, s("defs", {}, el)).append(s("circle", { r: 84 }));
-  const m0 = s("g", { "clip-path": `url(#${id})` }, el), m = s("g", { transform: `translate(0 ${pitch * 3})` }, m0); s("rect", { x: -90, y: -140, width: 180, height: 140, fill: COL.sky }, m); s("rect", { x: -90, y: 0, width: 180, height: 140, fill: COL.ground }, m);
-  s("line", { x1: -90, y1: 0, x2: 90, y2: 0, stroke: INK, "stroke-width": 1.6 }, m);
-  for (const p of [5, 10, 15, 20]) for (const sgn of [-1, 1]) { const w = p % 10 ? 10 : 20; s("line", { x1: -w, y1: -sgn * p * 3, x2: w, y2: -sgn * p * 3, stroke: "rgba(242,241,236,.75)", "stroke-width": 1.3 }, m); }
-  s("path", { d: "M0,-82 L-6,-70 L6,-70 Z", fill: INK }, m); // bank pointer on the moving card
-  for (const b of [10, 20, 30, 60, 90]) for (const sgn of [-1, 1]) tick(el, b * sgn, 86, b % 30 ? 92 : 96, b % 30 ? 1.6 : 2.6, INK);
-  s("path", { d: "M0,-86 L-5,-95 L5,-95 Z", fill: "none", stroke: INK, "stroke-width": 1.4 }, el);
-  s("path", { d: "M-56,4 L-20,4 L-10,14 L0,4 L10,14 L20,4 L56,4", stroke: INK, "stroke-width": 4.5, "stroke-linejoin": "round", "stroke-linecap": "round", fill: "none" }, el);
-  s("circle", { cy: 4, r: 3.6, fill: INK }, el); return el; }
+// A fixed miniature airplane against a rotating horizon. The sky pointer
+// rotates with the horizon but never translates with pitch. Smaller cockpit
+// inserts and the full-size instrument share this drawing and pitch scale.
+let faceId=0;
+export function drawAI(parent,cx,cy,r,pitch,bank) {
+  const root=s("g",{transform:`translate(${cx} ${cy}) scale(${r/100})`},parent);
+  s("circle",{r:99,fill:FACE,stroke:"#718aa3","stroke-width":1.3},root);
+  const id="attitude-window-"+(++faceId);
+  s("circle",{r:84},s("clipPath",{id},s("defs",{},root)));
+  const inner=s("g",{"clip-path":"url(#"+id+")"},root);
+  const card=s("g",{"data-pointer":"sky"},inner);
+  const scene=s("g",{transform:`translate(0 ${pitch*3.2})`,"data-pointer":"pitch"},card);
+  s("rect",{x:-90,y:-200,width:180,height:200,fill:"#315f88"},scene);
+  s("rect",{x:-90,y:0,width:180,height:200,fill:"#69482e"},scene);
+  const stroke=(g,d,color,width)=>s("path",{d,stroke:color,"stroke-width":width,"stroke-linecap":"round","stroke-linejoin":"round",fill:"none"},g);
+  for(let j=0;j<4;j++){
+    s("rect",{x:-90,y:-12*(j+1),width:180,height:12,fill:"#99d4ff",opacity:.19-j*.048},scene);
+    s("rect",{x:-90,y:12*j,width:180,height:12,fill:"#ffcc93",opacity:.18-j*.046},scene);
+  }
+  stroke(scene,"M-91 0H91",INK,2.4);
+  for(const a of [5,10,15,20,25,30])for(const side of [1,-1]){
+    const y=-side*a*3.2,w=a%10?10:a===10?22:29;
+    stroke(scene,`M-${w} ${y}H${w}`,"#f5f4eb",a%10?1.5:2.1);
+  }
+  s("path",{d:"M0 -84L-7 -72H7Z",fill:INK,stroke:"#101e2d","stroke-width":1},card);
+  s("circle",{r:84,fill:"none",stroke:"#bccddd","stroke-width":1.25},root);
+  for(const a of [-90,-60,-30,-20,-10,10,20,30,60,90]){
+    tick(root,a,86,a%30?92:97,a%30?1.8:3,INK);
+  }
+  s("path",{d:"M0 -85L-6 -96H6Z",fill:"#ffcd69"},root);
+  const symbol="M-62 0H-22L-12 10M62 0H22L12 10";
+  stroke(root,symbol,"#0d1925",8);
+  stroke(root,symbol,"#ffcb62",4.8);
+  s("circle",{r:4.7,fill:"#ffcb62",stroke:"#0d1925","stroke-width":2},root);
+  const setBank=b=>card.setAttribute("transform",`rotate(${-b})`);
+  setBank(bank);
+  return setBank;
+}
+function ai(pitch=0,bank=0) {
+  const roll=bank?Math.abs(bank)+" degrees "+(bank<0?"left":"right"):"wings level";
+  const note=pitch?Math.abs(pitch)+" degrees "+(pitch<0?"down":"up"):"level";
+  const el=base(`Attitude indicator, ${roll}, pitch ${note}`);
+  drawAI(el,0,0,91,pitch,bank);
+  return el;
+}
 
 // Tachometer: RPM x 100, green arc 2,100–2,500 (sea level), red line 2,700 (POH Fig 2-3)
 function tach(rpm) { const el = base(`Tachometer reading ${rpm} RPM`);

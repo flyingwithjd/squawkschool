@@ -286,13 +286,13 @@ export const ACTIVITIES = {
   "gl13/block": ["Select Climb. Compare Inlet blocked with Inlet + drain. Then try Slow down at the starting altitude.", "Block the shared static line and compare the two panels in a climb."],
   "gl13/gyro": ["Press 12, then reverse the spin. In Rigidity, bank the airplane. Which part stays upright?"],
   "gl13/turn": ["Keep the bank fixed and compare Slip, Coordinated and Skid. Then switch to Taxi. Where does the ball go?"],
-  "gl13/aihi": ["Change only bank, then only pitch. Compare the horizon bar with the miniature airplane."],
+  "gl13/aihi": ["Bank 20° right, then pitch 10° up. Which way did the horizon move? Compare the rear and side views."],
   "gl13/compass": ["Compare right turns from north and south. Watch the two instruments as the turn starts."],
   "gl13/oat": ["Step from preflight to taxi. Select each instrument and say what you’d expect it to show."],
   // FL11 · Basic Attitude Instrument Flying
   "fl11/cp": ["Choose Nose up. Trace the change from a control instrument to the performance instruments."],
   "fl11/man": ["Pick a lead for the rollout and select See the result. Repeat in the other direction."],
-  "fl11/ua": ["Compare the nose-high and nose-low views. Which indications would you check together?"],
+  "fl11/ua": ["Read each panel before choosing a response. In which panel does one instrument disagree with the rest?"],
   "fl11/t180": ["Advance the turn in small steps. Compare elapsed time with the heading change."],
   // GL14 · Navigation
   "gl14/charts": ["Select the same feature at both scales. Which view helps you identify details near the airport?"],

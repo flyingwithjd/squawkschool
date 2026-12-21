@@ -2,6 +2,31 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl1x-05": [
+    "You’ve set a small nose-up attitude. What would tell you the airplane actually started climbing?",
+    "A sustained increase in indicated altitude", "The pitch change on the attitude indicator alone",
+    "Pitch is a control reference. Power, speed and configuration affect the resulting flight path. Verify it with the performance instruments.", "IFH 6"
+  ],
+  "gl13-32": [
+    "The heading gyro and compass differ by 10° just as you accelerate on an easterly heading. When would you adjust a free heading gyro?",
+    "After speed and heading stabilize in straight, level flight", "Immediately, while the compass card is still swinging",
+    "Acceleration can momentarily move a magnetic compass away from a correct heading. Let the reference settle and account for deviation before setting the gyro.", "PHAK 8 · IFH 5"
+  ],
+  "gl13-34": [
+    "Both displays use one AHRS. One screen goes dark. What tells you whether the surviving attitude reading is trustworthy?",
+    "Cross-check an independently sensed attitude and the performance trends", "Show the same AHRS data in a second window on the working display",
+    "Changing displays can help with a screen failure. A second view of one faulty sensor repeats its error.", "PHAK 8"
+  ],
+  "fl11-06": [
+    "The attitude display shows a steep climb. Airspeed, altimeter, VSI and independent standby attitude remain steady. What do you suspect?",
+    "An attitude indication fault that requires a prompt cross-check", "A confirmed nose-high upset that requires an immediate push",
+    "A convincing display can fail. Cross-check independent references, keep control and follow the aircraft failure procedure. An abrupt input on one bad reading can cause a real upset.", "IFH 7 · ACS PA.VIII.E"
+  ],
+  "fl11-07": [
+    "You level the wings in a nose-low recovery and altitude is still falling rapidly. Why check pitch and airspeed next?",
+    "Removing bank alone can leave the airplane diving", "Wings level automatically ends a descent",
+    "Check speed and load as you ease the nose up according to the airplane’s procedure. Verify that the altitude and airspeed trends stabilize.", "IFH 7 · ACS PA.VIII.E"
+  ],
   "gl13-24": [
     "Now the rotor spins clockwise. You press the top of its face away from you. Where does the response appear?",
     "At the right edge of the wheel", "At the left edge of the wheel",
