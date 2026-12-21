@@ -27,12 +27,11 @@ function build(host, opts, _phone, saved) {
   const {F} = scene;
   const control = h("div",{class:"lt-ctrl"});
   const key = h("div",{class:"lt-key viz-key"},h("span",{}),h("b",{}));
-  const strip=h("div",{class:"viz-key"});
-  const profile=s("svg",{viewBox:"0 0 360 133",class:"lt-section","aria-hidden":"true"},strip);
-  strip.append(key);
-  F.stage.after(strip);
-  F.ctrl.append(control);
+  // Keep the mode switch in place while the angle diagram and controls change.
+  const profile=s("svg",{viewBox:"0 0 360 133",class:"lt-section","aria-hidden":"true"});
+  F.stage.after(key);
   chips(F.ctrl,Object.entries(NAMES),mode,choose,{label:"Lighting"});
+  F.ctrl.append(profile,control);
   F.on(()=>clearTimeout(timer));
 
   function status(left,right) {

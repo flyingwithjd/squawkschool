@@ -2434,7 +2434,10 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.airport-lighting .ctrl { padding:12px;gap:12px }
 .viz.airport-lighting .ctrl>.chips {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:5px}
 .viz.airport-lighting .ctrl .chips .chip {white-space:normal;font-size:14px;text-align:center;min-height:46px;line-height:1.2;padding:4px 2px;justify-content:center;min-width:0}
-.viz.airport-lighting .lt-ctrl {display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.viz.airport-lighting .lt-ctrl {display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%;padding-top:12px;border-top:1px solid var(--line)}
+.viz.airport-lighting .lt-section {flex-basis:100%}
+.viz.airport-lighting .lt-key {min-height:58px}
+@container (min-width:340px) { .viz.airport-lighting .lt-key {min-height:46px} }
 .viz.airport-lighting .lt-ctrl:empty { display:none }
 .viz.airport-lighting .lt-ctrl .chips {display:grid;width:100%;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
 .viz.airport-lighting .lt-ctrl .chips .chip {font-size:13px}
