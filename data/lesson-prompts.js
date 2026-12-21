@@ -318,7 +318,7 @@ export const PROMPTS = {
   "gl17/hyp": ["Compare the two flight profiles. Which change in time or altitude alters the oxygen requirement?", "Compare 30 and 31", 1],
   "gl17/types": ["In each of the four cases, where does the supply of oxygen to the tissues break down?", "PHAK sorts"],
   "gl17/hv": ["Why could it be difficult to distinguish hyperventilation from hypoxia in this situation?", "Keep control"],
-  "gl17/ears": ["Compare the pressure on each side of the eardrum in a climb and a descent. Which way must air move?", "Descending:"],
+  "gl17/ears": ["Compare the pressure on each side of the eardrum in a climb and a descent. Which way must air move?", "In a descent"],
   "gl17/sd": ["How could rolling level after a gradual bank make you feel as though you were turning the other way?", "The leans"],
   "gl17/opt": ["Compare wide and narrow runways from the same height. How does your apparent height change?", "Narrow runway"],
   "gl17/eyes": ["How would you divide the windshield into areas to make sure your scan covers each one?", "Scan in short"],

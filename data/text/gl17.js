@@ -79,14 +79,14 @@ export default {
       viz: { type: "hypervent" },
       kdr: { k: "Cause, symptoms and treatment of hyperventilation.", d: "Recognize overlapping symptoms and address possible hypoxia first.", r: "Misdiagnosis.", codes: ["PA.I.H.K1b"] } },
 
-    { id: "ears", label: "Ears and sinuses · PHAK 17 · AIM 8-1-2", title: "Trapped gas: ears and sinuses",
-      body: `<p>When you climb or descend, gas in body cavities must equalize with the cabin. The <strong>Eustachian tube</strong> connects the middle ear to the throat. It normally opens when you swallow, chew or yawn. <span class="src">PHAK 17</span></p>
-<ul><li><strong>Climbing</strong>: the expanding middle-ear air usually escapes on its own.</li>
-<li><strong>Descending</strong>: the higher outside pressure pushes the eardrum inward, and the partial vacuum tends to hold the tube shut. That's harder to fix and more painful.</li></ul>
-<p>To clear: swallow, yawn or tense your throat muscles. If that fails, close your mouth, pinch your nose and blow gently (the <strong>Valsalva maneuver</strong>). <span class="src">AIM 8-1-2 · PHAK 17</span></p>`,
-      viz: { type: "earblock" },
-      body2: `<p>A <strong>sinus block</strong> occurs most often during <strong>descent</strong>. It can cause excruciating pain above the eyebrows or in the cheeks (sometimes felt as a toothache). <span class="src">AIM 8-1-2</span></p>
-<p>A cold, ear infection, sore throat or allergy can make equalizing impossible. The safe answer is not to fly with one. Nose drops or sprays may help with minor congestion, but ask an AME before using any medication. <span class="src">PHAK 17 · AIM 8-1-2</span></p>`,
+    { id: "ears", label: "Ears and sinuses · PHAK 17 · AIM 8-1-2", title: "Ear and sinus pressure",
+      first: { more: "How pressure builds and how to prevent a block", text: `Your passenger’s ears popped easily on the way up. Now you’re descending and one ear hurts. Why is the return trip harder?</p><p>Follow the air on each side of the eardrum. The ear canal is open to the cabin. The middle ear has a much smaller way in.` },
+      body: `<p>The [[Eustachian tube]] connects the middle ear to the upper throat behind the nose. <strong>In a climb</strong>, cabin pressure falls. Expanding air behind the eardrum usually pushes the tube open and escapes. <strong>In a descent</strong>, rising cabin pressure pushes the drum inward. Air needs to get back in. Wait too long and the pressure difference itself can hold the tube closed, causing an [[ear block]]. <span class="src">PHAK 17 · AIM 8-1-2</span></p>
+<p><strong>Equalize early and often</strong> by swallowing, yawning or tensing your throat muscles. If that doesn’t work, close your mouth, pinch your nose and try to blow <strong>gently</strong> through it. This is the [[Valsalva maneuver]]. <span class="src">AIM 8-1-2</span></p>`,
+      viz: [{type:"earblock"},{type:"sinus"}],
+      body2: `<h3>Upper teeth and sinus pain</h3>
+<p>A [[sinus block]] happens most often in descent. Swelling can close the small openings to the nasal passages. The trapped pressure difference can cause severe pain over an eyebrow or in a cheek, sometimes felt in the upper teeth.</p>
+<p><strong>Stay on the ground</strong> with an upper respiratory infection or congestion from allergies. Sprays and drops can leave a passage blocked, and oral decongestants can impair performance. See a physician if an ear or sinus block doesn’t clear shortly after landing. <span class="src">AIM 8-1-2 · PHAK 17</span></p>`,
       kdr: { k: "Middle ear and sinus problems.", d: "Prevent and clear an ear block.", r: "Flying with a cold.", codes: ["PA.I.H.K1c"] } },
 
     { id: "sd", label: "Spatial disorientation · PHAK 17", title: "Spatial disorientation",
@@ -175,6 +175,14 @@ export default {
 };
 
 export const reasoning = {
+  "ears": {
+    question: "Why could a passenger with clear ears on takeoff have severe pain on the way down?",
+    why: "Air can vent out of the middle ear on the climb. On descent it has to get back in. A small blockage can allow a pressure difference to build until the tube is difficult to open.",
+    change: "An allergy has left you congested before departure. Can a quick spray guarantee the return flight will be comfortable?",
+    answer: "No. A spray can leave the narrow openings partly blocked. Even if the climb feels fine, swelling can prevent equalization in descent. Postpone the flight while congested.",
+    find: "ear pressure,earache,teeth hurt on descent,decongestant spray,barotrauma,allergy",
+    source: "AIM 8-1-2 · PHAK 17",
+  },
   "hv": {
     question: "If someone is breathing quickly, how could they still be short of oxygen?",
     why: "Fast breathing can be a response to low oxygen. Breathing more than the body needs also removes too much carbon dioxide. Both processes can produce tingling and lightheadedness.",

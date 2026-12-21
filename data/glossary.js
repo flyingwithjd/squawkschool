@@ -1,6 +1,10 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Ear block": { def: "A painful pressure difference across the eardrum when the middle ear can’t equalize with the cabin. Hearing can also be affected.", src: "AIM 8-1-2", page: "gl17/ears" },
+  "Eustachian tube": { def: "Passage between the middle ear and upper throat. Opening it lets air move in or out to match cabin pressure.", src: "PHAK 17 · AIM 8-1-2", page: "gl17/ears" },
+  "Sinus block": { def: "Trapped pressure in a sinus, often during descent. Pain may appear over a brow, in a cheek or in the upper teeth.", src: "AIM 8-1-2", page: "gl17/ears" },
+  "Valsalva maneuver": { def: "A way to equalize middle-ear pressure if swallowing or yawning has failed. With your mouth closed and nose pinched, try to blow gently through your nose.", src: "AIM 8-1-2 · PHAK 17", page: "gl17/ears" },
   "Hyperventilation": { def: "Breathing more than the body needs removes too much carbon dioxide. A person may feel lightheaded or have tingling fingers. Hypoxia can look similar and can occur at the same time.", src: "PHAK 17 · AIM 8-1-3", page: "gl17/hv" },
   "Hemoglobin": { def: "The protein in red blood cells that carries oxygen. Carbon monoxide binds to it, leaving less capacity to carry oxygen to the tissues.", src: "PHAK 17", page: "gl17/types" },
   "Physiological altitude": { def: "A way to compare oxygen stress at different heights. Smoking can produce effects like those of a higher cabin altitude. Use the comparison to recognize risk. It cannot predict a person’s limits.", src: "PHAK 17", page: "gl17/types" },

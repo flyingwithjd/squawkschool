@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl17-25": [
+    "Your ears cleared on the climb. Now a cold has blocked the tube and the cabin pressure is rising. Which side of the eardrum has higher pressure?",
+    "The ear canal, open to the cabin", "The trapped middle ear, behind the drum",
+    "The air behind the drum still has the lower pressure from higher up. Cabin air presses the drum inward. If the passage stays closed, the pressure difference can make it even harder to open.", "AIM 8-1-2"
+  ],
   "gl17-23": [
     "The pilot’s fingers tingle at altitude. Oxygen is selected but flow hasn’t been confirmed. What should the pilot rule out immediately?",
     "Failure of oxygen delivery", "Anxiety before checking the oxygen system",

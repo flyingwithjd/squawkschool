@@ -119,6 +119,10 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Ear block|ear pain|blocked ears|airplane ear|middle ear barotrauma",
+  "Eustachian tube|auditory tube|middle ear",
+  "Sinus block|toothache|upper teeth|sinus pressure|frontal sinus|maxillary sinus|sinus barotrauma",
+  "Valsalva maneuver|popping ears|clearing ears|equalizing ears",
   "Hyperventilation|overbreathing|rapid breathing",
   "Hemoglobin|haemoglobin",
   "Dry ice|solid carbon dioxide",
