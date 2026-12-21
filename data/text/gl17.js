@@ -110,17 +110,17 @@ export default {
       kdr: { k: "Vestibular illusions and how to cope.", d: "Name the illusion and the correct response.", r: "Continued VFR into IMC; head movements in turns.", codes: ["PA.I.H.K1d", "PA.I.H.R3"] } },
 
     { id: "opt", label: "Optical illusions · PHAK 17", title: "Optical illusions on approach and landing",
-      first: { more: "Runway width, slope, rain, haze and lighting", text: `Start with a <strong>narrow runway</strong>. Compare it with the reference, then switch back. Is the airplane higher, or does it just look high? If you descend to make a narrow runway fill the view you’re used to, you could fly too low. A wide runway can have the opposite effect.</p><p>Try the other views. Check altitude and the published visual guidance on an unfamiliar approach. If in doubt, go around.` },
-      body: `<p>Most optical illusions matter on <strong>approach and landing</strong>. Try them below: each one changes what the "normal" picture looks like. <span class="src">PHAK 17</span></p>
-<ul><li><strong>Narrow runway</strong>: you feel higher than you are, so you fly a <em>low</em> approach. A <strong>wide runway</strong> does the opposite (high approach).</li>
-<li><strong>Upsloping</strong> runway or terrain: feels high, so you go low. <strong>Downsloping</strong>: the opposite.</li>
-<li><strong>Featureless terrain</strong> (water, darkness, snow), the "black hole" approach: feels high, so you go low.</li>
-<li><strong>Water refraction</strong> (rain on the windscreen): makes you feel higher, so you fly low.</li>
-<li><strong>Haze</strong>: makes the runway seem farther away and you seem higher, so you fly low. Extremely clear air does the opposite (high approach). Flying into <strong>fog</strong> can feel like pitching up, so you steepen abruptly.</li>
-<li><strong>Ground lighting</strong>: a road or lights can be mistaken for a runway; bright runway lights make it seem closer.</li></ul>`,
+      first: { more: "Runway shape, lighting and weather", text: `You usually land on a 100-foot-wide runway. Today’s runway is only 60 feet wide. At your usual height and distance, would the new runway fill as much of your windshield?</p><p>Switch between <strong>Narrow runway</strong> and <strong>Compare</strong>. The airplane stays put. Predict the error you might make if you tried to recreate your familiar view. Then try a change in weather.` },
+      body: `<h3>When the runway looks different</h3>
+<p><strong>Narrow runway.</strong> Less pavement fills your view. A [[runway width illusion]] can make you feel high and tempt you to descend too early. A wider runway can make you feel low, fly high or flare early.</p>
+<p><strong>Rising pavement or terrain.</strong> A [[runway slope illusion]] works in the same direction as the narrow runway. An upslope can make you feel high. A downslope can make you feel low. <span class="src">AIM 8-1-5 · PHAK 17</span></p>
+<p><strong>Few clues around the runway.</strong> On a [[black hole approach]] over dark water or land, you can feel high and fly low. Snow can erase surface detail too. Unusually bright lights against dark terrain can make the runway seem closer, leading to a high approach. A lit road or moving train can even look like a runway. <span class="src">AIM 8-1-5</span></p>`,
       viz: { type: "approachillusion", opts: { initial: "narrow" } },
-      body2: `<p><strong>Prevention</strong>: anticipate illusions at unfamiliar airports, especially at night or in bad weather; check airport information for slope, terrain and lighting; refer to the altimeter often; use VASI, PAPI or an electronic glideslope when available; recognize that emergencies and distractions raise the risk; and stay proficient at landings. <span class="src">PHAK 17</span></p>
-<p><strong>Change one cue at a time.</strong> An unfamiliar narrow or upslope runway can make you feel high and tempt you lower. A wide or downslope runway can produce the opposite error. Brief width and slope before arrival. Cross-check the runway identity, distance, altitude and usable visual guidance. Go around if the approach becomes uncertain or unstable. <span class="src">PHAK 17 · AIM 8-1</span></p>`,
+      body2: `<h3>What the weather changes</h3>
+<ul><li><strong>Rain on the windscreen</strong> can make you feel higher than you are. Haze can make the runway look farther away. Either can draw you low.</li>
+<li><strong>Exceptionally clear air</strong> can make a distant runway look close, leaving you high.</li>
+<li><strong>Entering fog</strong> can feel like pitching up. An instinctive push could steepen the descent. Break off a visual approach before losing your references. <span class="src">PHAK 17 · AIM 8-1-5</span></li></ul>
+<p><strong>Build a second check.</strong> Brief width, slope, terrain and lighting before arrival. Verify the runway identity. Compare altitude with field elevation and distance. Use a [[PAPI]], [[VASI]] or a suitable electronic glidepath where available. If the picture stops making sense or the approach becomes unstable, go around.</p>`,
       kdr: { k: "Visual illusions on approach and landing.", d: "Predict whether an illusion makes you high or low.", r: "Night and unfamiliar airports.", codes: ["PA.I.H.K1k"] } },
 
     { id: "mot", label: "Motion sickness and carbon monoxide · PHAK 17", title: "Motion sickness and carbon monoxide",
@@ -180,6 +180,14 @@ export default {
 };
 
 export const reasoning = {
+  "opt": {
+    question: "Why can a runway look wrong even when you’re on the correct path?",
+    why: "Familiar width, lighting and surrounding detail help you estimate height and distance. A smaller runway image can be a narrower runway at the same distance.",
+    change: "Your destination runway is narrower than usual. Haze hides the town behind it. Are these independent reasons to lower your approach?",
+    answer: "Both cues can lure you low. Check identity, altitude, distance and available glidepath guidance. Break off the approach if you can’t keep the necessary references or stay stable.",
+    find: "runway illusion,water refraction,rain on windscreen,haze on final,ground lighting illusion,clear air,sloping terrain",
+    source: "PHAK 17 · AIM 8-1-5",
+  },
   "sd": {
     question: "You feel upright and your passenger agrees. Why isn’t that a reliable cross-check of the bank angle?",
     why: "Both bodies are subject to the same forces. In a steady coordinated turn, pressure can feel centered in the seat and the inner ear’s turn signal can fade. Two people can share the same illusion.",

@@ -1,6 +1,8 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Runway width illusion": { def: "A narrower runway than you’re used to can make you feel high and fly low. A wider one can make you feel low and fly high.", src: "AIM 8-1-5 · PHAK 17", page: "gl17/opt" },
+  "Runway slope illusion": { def: "Rising pavement or terrain can make you feel high and tempt you to fly a lower approach. A downslope can do the reverse.", src: "AIM 8-1-5 · PHAK 17", page: "gl17/opt" },
   "Semicircular canal": { def: "One of three fluid-filled channels in each inner ear. They sense changes in rotation. The sensation of turning can fade in a steady turn.", src: "PHAK 17", page: "gl17/sd" },
   "Otolith organ": { def: "One of two motion sensors in each inner ear that respond to gravity and linear acceleration. Rapid acceleration can feel like tilting backward.", src: "PHAK 17", page: "gl17/sd" },
   "Vestibule": { def: "The part of the inner ear containing the otolith organs. Together with the semicircular canals, it helps you sense orientation and movement.", src: "PHAK 17", page: "gl17/sd" },

@@ -1,9 +1,9 @@
 // Keep the eye position fixed between the two pictures and check the
-// pixel result as well as the two possible answers in each of six scenes.
+// pixel result as well as the two possible answers in each scene.
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 import { approachView, illusions, approachPaint } from "../js/viz/approachillusion.js";
-const expected={black:"low",narrow:"low",up:"low",wide:"high",down:"high",bright:"high"};
+const expected={black:"low",narrow:"low",up:"low",wide:"high",down:"high",bright:"high",rain:"low",haze:"low",fog:"low"};
 assert.deepEqual(Object.fromEntries(Object.entries(illusions).map(([k,v])=>[k,v.error])),expected);
 for(const [width,count] of [[60,4],[100,8],[150,12]]){
   const {marks,numbers}=approachPaint(width);
@@ -28,7 +28,7 @@ for(const w of [282,354,710,974]){
     assert(y<280&&y>v.surface(0,4000)[1]&&v.surface(0,4000)[1]>ref.horizon);
   }
 }
-console.log("PASS · six landing illusions, fixed threshold, height, distance and vanishing point");
+console.log("PASS · nine landing illusions, fixed threshold, height, distance and vanishing point");
 if(process.env.BROWSER){
  const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
  const b=process.env.WEBKIT?await webkit.launch():await chromium.launch({
@@ -87,12 +87,12 @@ if(process.env.BROWSER){
       assert(await root.evaluate(n=>document.documentElement.scrollWidth<=innerWidth &&
         [...n.querySelectorAll("button, select")].every(el=>el.getBoundingClientRect().height>=43 && el.scrollWidth<=el.clientWidth+1)));
     }
-    assert.equal(checks.size,6);
+    assert.equal(checks.size,9);
     await page.goto(base+"#/lesson/gl17/opt");
     await page.waitForFunction(()=>document.querySelector(".night-final select")?.value==="narrow");
     assert(await root.locator(".response").isHidden());
     assert.deepEqual(err,[]); await page.close();
-    console.log("PASS · six scenes, compare, both responses and second lesson at",width);
+    console.log("PASS · nine scenes, compare, both responses and second lesson at",width);
   }
  }finally{await b.close()}
 }

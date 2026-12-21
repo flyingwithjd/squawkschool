@@ -119,6 +119,8 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Runway width illusion|narrow runway|wide runway|runway width",
+  "Runway slope illusion|upsloping runway|downsloping runway|runway and terrain slopes illusion|runway slope",
   "Semicircular canal|semicircular canals|endolymph|vestibular system",
   "Otolith organ|otolith organs|utricle|saccule",
   "The leans|leans, the|leans",

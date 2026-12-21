@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl17-32": [
+    "The visual slope lights show you on path. The pavement is much wider than at home and makes you feel low. What might happen if you try to match the picture at home?",
+    "You may raise the approach and flare high", "You may descend early and land short",
+    "A wide runway fills more of the view at a given distance. Trying to shrink the picture can leave you high. Verify the runway and cross-check reliable guidance.", "AIM 8-1-5"
+  ],
   "gl17-28": [
     "You’ve corrected a gradual left bank. Your instruments agree you’re level, but you now feel tipped to the right. What could recreate the original problem?",
     "Rolling left to cancel the sensation", "Holding level with a reliable instrument cross-check",

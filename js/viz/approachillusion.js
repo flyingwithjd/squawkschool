@@ -20,7 +20,13 @@ export const illusions={
   up:{label:"Upslope", error:"low", cue:"The runway rises away from you.",
     why:"The uphill surface can make you feel higher than you are. Lowering the path to compensate can put you too low."},
   down:{label:"Downslope", error:"high", cue:"The runway descends away from you.",
-    why:"The downhill surface can make you feel lower than you are. Raising the path to compensate can leave you too high."}
+    why:"The downhill surface can make you feel lower than you are. Raising the path to compensate can leave you too high."},
+  rain:{label:"Rain on glass",error:"low",cue:"Drops on the windscreen scatter the lights. The runway itself hasn’t moved.",
+    why:"Water on the windscreen can make you feel high. Descending to correct the distorted picture could put you below the approach path."},
+  haze:{label:"Haze",error:"low",cue:"The nearby ground still has detail, but the field and the town beyond have lost contrast.",
+    why:"Through haze, the runway can seem farther away than it is. It’s easy to start down too early and end up low."},
+  fog:{label:"Fog",error:"low",cue:"A bank of fog is obscuring the runway. The airplane’s pitch hasn’t changed.",
+    why:"Entering fog can feel like pitching up. Pushing the nose down in response can steepen the descent abruptly. Break off a visual approach before you lose your references."}
 };
 
 export function approachView(W,H,key) {
@@ -193,6 +199,48 @@ function paint(ctx,W,H,key) {
       bulb(surface(dx,0),Math.max(.95,1.65*u)*intensity,"100,245,185");
     }
   }
+  if(key==="rain"||key==="haze"||key==="fog") visibility(ctx,W,H,key,horizon,u,rand);
+}
+
+// Contrast falls fastest close to the horizon. Wet glass is at the eye
+// rather than on the terrain. The underlying runway projection stays fixed.
+function visibility(ctx,W,H,key,horizon,u,rand){
+  const fog=key==="fog",rain=key==="rain";
+  const veil=ctx.createLinearGradient(0,0,0,H);
+  const air=fog?"104,131,156":rain?"61,84,112":"106,129,143";
+  const density=fog ? .93 : rain ? .34 : .81;
+  for(const [at,f] of [[0,.65],[Math.max(0,horizon/H),1],[.5,fog ? .91 : .56],[.8,fog ? .67 : .21],[1,fog ? .35 : .07]]){
+    veil.addColorStop(at,`rgba(${air},${density*f})`);
+  }
+  ctx.fillStyle=veil;ctx.fillRect(0,0,W,H);
+  if(fog){
+    for(let i=0;i<16;i++){
+      const x=W*rand(),y=H*(.28+rand()*.49);
+      ctx.save();ctx.translate(x,y);ctx.scale(2.9,.69);
+      const r=H*(.13+rand()*.2),v=ctx.createRadialGradient(0,0,0,0,0,r);
+      v.addColorStop(0,"rgba(147,175,196,.26)");
+      v.addColorStop(1,"rgba(147,175,196,0)");
+      ctx.fillStyle=v;ctx.fillRect(-r,-r,2*r,2*r);ctx.restore();
+    }
+  }
+  if(!rain)return;
+  // Scattered drops stretch outward in the slipstream. A glint, a dark
+  // rim and a translucent center keep the scene legible behind each drop.
+  for(let i=0;i<156;i++){
+    const x=rand()*W,y=rand()*H;
+    const r=(.5+3.7*Math.pow(rand(),4))*u;
+    const a=Math.atan2(y-H*.33,x-W*.5);
+    const len=(i%3?rand()*6:rand()*38)*u;
+    ctx.save();ctx.translate(x,y);ctx.rotate(a);
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(len,0);
+    ctx.strokeStyle="rgba(160,193,227,.23)";ctx.lineWidth=Math.max(.45,r*.53);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(0,0,r*1.3,r,0,0,2*Math.PI);
+    ctx.fillStyle="rgba(13,30,48,.5)";ctx.fill();
+    ctx.strokeStyle="rgba(175,207,232,.5)";ctx.lineWidth=.65*u;ctx.stroke();
+    ctx.beginPath();ctx.ellipse(0,0,r*.92,r*.69,0,.35-a,1.86-a);
+    ctx.strokeStyle="#dcefffcd";ctx.lineWidth=.59*r;ctx.stroke();
+    ctx.restore();
+  }
 }
 
 // Keep this cross-section hidden until the learner predicts the error.
@@ -254,7 +302,7 @@ export function mount(host,{initial="black",draft={}}={}){
     compare.setAttribute("aria-label",reference?"Return to changed view":"Compare with reference runway");
     F.corner("tr",reference?"Reference":"Same position");
     const condition=illusions[select.value].label.toLowerCase();
-    ask.textContent=reference?"Compare the surroundings and the runway shape. What’s the risk back in the "+condition+" view?":"Which approach error might the "+condition+" illusion cause?";
+    ask.textContent=reference?"The airplane hasn’t moved. What’s the risk back in the "+condition+" view?":"If you followed this impression, where could you end up?";
     feedback();
     draw();
   }
