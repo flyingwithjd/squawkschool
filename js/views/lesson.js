@@ -49,6 +49,7 @@ const views = {
   "gl2/fuellim": ["Gauge and filler tab", "Fuel selector"],
   "gl2/primary": ["Control movement", "Rigging check"],
   "gl3/lift": ["Airfoil", "Flight path"],
+  "gl3/newton": ["Venturi", "Wing section"],
   "gl3/stab": ["Pitch stability", "Keel effect"],
   "gl3/drag": ["Drag", "Power and drag"],
   "wx4/eff": ["Takeoff", "Ridge clearance"],

@@ -7,7 +7,7 @@ import {LESSONS} from "../data/index.js";
 import {mergeSections} from "../js/views/merge-sections.js";
 import {PAGE_ORDER} from "../data/order.js";
 
-const models=new Set(("plane3d axes forces3d combustion structure controls flaptypes engine4 magcheck carbice prop fuel3d elecsys gear3d heat3d icing3d ap3d aoa stability pattern airspace front").split(" "));
+const models=new Set(("plane3d axes forces3d combustion structure controls flaptypes engine4 magcheck carbice prop fuel3d elecsys gear3d heat3d icing3d ap3d stability pattern airspace front").split(" "));
 const scenes=[];
 for(const [id,lesson] of Object.entries(LESSONS)){
   const text=await import("../data/text/"+id+".js");

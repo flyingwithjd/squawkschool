@@ -1,115 +1,162 @@
-// Angle of attack in ink 3D: a wing section in a smoke tunnel. Drag the slider and the wing pitches against a fixed relative wind;
-// streamlines flow continuously (faster and closer together over the top: lower pressure, Bernoulli), the lift arrow and the lift
-// curve respond, and past the critical angle the upper flow separates into a churning wake. Illustrative airfoil (NACA 2412-like)
-// and an illustrative lift curve, not data for any specific wing. PHAK Ch 4, 5.
-import { frame, slider, readout } from "./base.js?v=c7741bf882";
-import { placeProjected } from "./label-layout.js?v=c7741bf882";
-import { planeStage } from "./planestage.js?v=c7741bf882";
-import { reduced, clamp } from "../core/util.js?v=c7741bf882";
-import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
-import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
-import { LineMaterial } from "three/addons/lines/LineMaterial.js";
-const CRIT = 16, CH = 5, LE = -3.2, PIV = LE + CH * 0.25, XC = LE + CH * 0.4, SPAN = 6, ZF = SPAN / 2 + 0.25;   // chord 5 units
-const INK = 0xf2f1ec, ACC = 0xffad42;
-const CL = (a) => (a <= CRIT ? 0.105 * (a + 2) : 0.105 * (CRIT + 2) * (0.72 - 0.01 * (a - CRIT)));
-function foil() { const m = 0.02, p = 0.4, t = 0.12, up = [], lo = [];
-  for (let i = 0; i <= 48; i++) { const b = (i / 48) * Math.PI, x = (1 - Math.cos(b)) / 2;
-    const yt = 5 * t * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x ** 3 - 0.1015 * x ** 4);
-    const yc = x < p ? (m / (p * p)) * (2 * p * x - x * x) : (m / ((1 - p) ** 2)) * (1 - 2 * p + 2 * p * x - x * x);
-    up.push([LE + x * CH, (yc + yt) * CH]); lo.push([LE + x * CH, (yc - yt) * CH]); }
-  return { up, lo }; }
-const Y0 = [2.9, 2.0, 1.3, 0.72, -0.62, -1.2, -1.85], X0 = -8, X1 = 8, NS = 80;
-export function mount(host) {
-  const F = frame(host, { cls: "capin aoa3d", corners: { tl: "Angle of attack", tr: "PHAK 4, 5" } });
-  const still = reduced();
-  const empty = (THREE) => ({ root: new THREE.Group(), parts: {}, meshes: [], pose() {} });
-  const S = planeStage(F.stage, { view: { tg: [0, 0, 0], az: 78, el: 10, d: 30 }, orbit: false,   // a wing section is read side-on
-    maxFps: 30, model: empty, cg: [0, 0, 0], fov: 30 }); const T = S.THREE;
-  const res = new T.Vector2(1, 1), mats = [];
-  const lm = (o) => { const m = new LineMaterial({ color: INK, linewidth: 1.4, transparent: true, opacity: 0.6, depthWrite: false, ...o }); mats.push(m); return m; };
-  const segs = (pairs, mat, parent) => { const g = new LineSegmentsGeometry(); g.setPositions(new Float32Array(pairs.flat(2))); const l = new LineSegments2(g, mat); if (mat.dashed) l.computeLineDistances(); l.frustumCulled = false; l.renderOrder = 4; parent.add(l); return l; };
-  // the wing: extruded airfoil with near-black faces and white ink edges, pitching about the quarter chord
-  const pivot = new T.Group(); pivot.position.set(PIV, 0, 0); S.scene.add(pivot); const wing = new T.Group(); wing.position.set(-PIV, 0, 0); pivot.add(wing);
-  const { up, lo } = foil(); const sh = new T.Shape(); sh.moveTo(...up[0]); up.slice(1).forEach((q) => sh.lineTo(...q)); [...lo].reverse().forEach((q) => sh.lineTo(...q));
-  const eg = new T.ExtrudeGeometry(sh, { depth: SPAN, bevelEnabled: false, curveSegments: 1 }); eg.translate(0, 0, -SPAN / 2);
-  const body = new T.Mesh(eg, new T.MeshBasicMaterial({ color: 0x0e0e11, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })); wing.add(body);
-  const eGeo = new T.EdgesGeometry(eg, 25), ep = eGeo.attributes.position.array, ePairs = []; for (let i = 0; i < ep.length; i += 6) ePairs.push([[ep[i], ep[i + 1], ep[i + 2]], [ep[i + 3], ep[i + 4], ep[i + 5]]]); eGeo.dispose();
-  segs(ePairs, lm({ opacity: 0.95, linewidth: 1.8 }), wing);
-  const sp = []; for (const f of [0.1, 0.3, 0.55, 0.8]) { const i = Math.round(f * 48); sp.push([[up[i][0], up[i][1], -SPAN / 2], [up[i][0], up[i][1], SPAN / 2]]); } segs(sp, lm({ opacity: 0.25, linewidth: 1 }), wing);
-  segs([[[LE - 0.8, 0, ZF], [LE + CH + 0.8, 0, ZF]]], lm({ dashed: true, dashSize: 0.18, gapSize: 0.14, opacity: 0.5, linewidth: 1.2 }), wing);   // chord line
-  // fixed references: relative wind arrow, AOA arc, lift arrow
-  const fixed = new T.Group(); S.scene.add(fixed);
-  segs([[[-5.9, 0, ZF], [-4.3, 0, ZF]], [[-4.3, 0, ZF], [-4.55, 0.13, ZF]], [[-4.3, 0, ZF], [-4.55, -0.13, ZF]]], lm({ opacity: 0.9, linewidth: 2 }), fixed);
-  const mArc = lm({ color: ACC, opacity: 1, linewidth: 2.6 }); let arc = null;
-  const mLift = lm({ color: ACC, opacity: 1, linewidth: 4 }); let lift = null;
-  // streamlines in the plane just in front of the wing: dashes drift with the flow, faster above (lower pressure) than below
-  const mUp = lm({ dashed: true, dashSize: 0.34, gapSize: 0.22, opacity: 0.75 }), mLo = lm({ dashed: true, dashSize: 0.34, gapSize: 0.22, opacity: 0.55 });
-  const flow = new T.Group(); S.scene.add(flow);
-  const lines = Y0.map((y0) => { const pts = []; for (let i = 0; i < NS; i++) pts.push([[0, 0, ZF], [0, 0, ZF]]); const l = segs(pts, y0 > 0 ? mUp : mLo, flow); return { l, y0, arr: l.geometry.attributes.instanceStart.data }; });
-  let A = 4;
-  // streamline model (illustrative): each line rides over/under the rotated airfoil with a smooth envelope, crowding above the wing
-  // (faster flow, lower pressure) and spreading a little below; downwash trails behind in proportion to AOA. Past the critical
-  // angle the upper lines lift off the surface and churn.
-  const TE = LE + CH, XM = LE + 0.33 * CH, HU = 0.5, HL = -0.12;
-  // smooth stand-ins for the rotated upper and lower surfaces, so lines arch over the wing without kinks; nose-up tilts them
-  const tilt = (x) => -(x - PIV) * Math.tan((A * Math.PI) / 180) * Math.exp(-(((x - (LE + TE) / 2) / (CH * 0.75)) ** 2));
-  const yAt = (x, y0, t) => { const upper = y0 > 0, stalled = A > CRIT, ae = stalled ? CRIT * 0.55 : A, k = Math.exp(-Math.abs(y0) / 2.6), b = Math.exp(-(((x - XM) / (CH * 0.5)) ** 2));
-    let y = y0 * (1 - (upper ? 0.22 : -0.08) * b * k * (0.4 + Math.max(0, ae) / 14)) + ((upper ? HU : HL) * b + tilt(x)) * k;
-    y += -0.05 * ae * k * (Math.tanh((x - XC) / 1.8) + 1) * 0.5 * (upper ? 1 : 0.8) + 0.02 * ae * k * Math.exp(-(((x - LE + 1.5) / 1.6) ** 2));   // upwash ahead, downwash behind
-    if (stalled && upper && y0 < 2.2 && x > LE + 1) { const sev = clamp((A - CRIT) / 4, 0.35, 1) * (1 - y0 / 2.6), g = clamp((x - LE - 1) / 1.6, 0, 1);
-      y += sev * g * (0.5 + Math.sin(x / 0.42 + t * 0.006 + y0 * 9) * 0.28 + Math.sin(x / 0.16 - t * 0.011) * 0.1); }
-    return y; };
-  function drawFlow(t) { for (const L of lines) { const a = L.arr.array; let px = X0, py = yAt(X0, L.y0, t);
-      for (let i = 0; i < NS; i++) { const x = X0 + ((i + 1) / NS) * (X1 - X0), y = yAt(x, L.y0, t); a.set([px, py, ZF, x, y, ZF], i * 6); px = x; py = y; } L.arr.needsUpdate = true; } }
-  // labels
-  const TAG = "position:absolute;left:0;top:0;z-index:3;pointer-events:none;white-space:nowrap;font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(242,241,236,.8);background:rgba(10,10,11,.72);border:1px solid rgba(242,241,236,.2);border-radius:4px;padding:4px 6px;transform:translate(-50%,-50%)";
-  const sty = document.createElement("style"); sty.textContent = ".ao3-tag.acc{color:#ffe2a9!important;border-color:#ffad42!important}.ao3-tag.warn{color:#0a0a0b!important;background:#f2f1ec!important}@media (max-width:560px){.ao3-tag{font-size:11px!important;padding:3px 5px!important;letter-spacing:.05em!important}}"; F.stage.append(sty);
-  const tags = []; const tag = (text, cls = "") => { const e = document.createElement("div"); e.className = "ao3-tag " + cls; e.style.cssText = TAG; e.textContent = text; e.setAttribute("aria-hidden", "true"); F.stage.append(e); const t = { e, at: [0, 0, 0], show: true }; tags.push(t); return t; };
-  const tWind = tag("Relative wind"), tChord = tag("Chord line"), tLift = tag("Lift", "acc"), tA = tag("4°", "acc"), tLow = tag("Faster flow · lower pressure"), tHigh = tag("Slower flow · higher pressure"), tSep = tag("Separated, turbulent flow", "warn");
-  tWind.at = [-5.1, -0.5, ZF];
-  function placeTags() {
-    placeProjected(F.stage, tags, t => {
-      t.e.style.visibility = t.show ? "" : "hidden";
-      return t.show ? S.project(t.at, false) : null;
-    }, F.stage.clientWidth < 560 ? 44 : 32);
+// Two side-on views of one illustrative section. A lift coefficient curve
+// supplies the sign, arrow length and readout at fixed dynamic pressure.
+// The smoke traces illustrate attachment and separation, not a CFD solution.
+// PHAK 4–5, AFH 5 and NASA Glenn (Inclination Effects on Lift).
+import {frame,slider,row,chips,sceneClock} from "./base.js?v=c7741bf882";
+import {s,clamp} from "../core/util.js?v=c7741bf882";
+import {bg,ink,dim,gold,blue,red,green,fine,muted,label,arrow,grid,line,path,poly,group,rad,box,dot,many} from "./plot.js?v=c7741bf882";
+import {steel,metal,edge,bracket} from "./drafting.js?v=c7741bf882";
+
+const MIN=-4, MAX=22, PEAK=16;
+const coords=fn=>Array.from({length:49},(_,i)=>fn((1-Math.cos(Math.PI*i/48))/2));
+const round=n=>Math.round(n*100)/100;
+export function liftState(angle,cambered){
+  const zero=cambered ? -2 : 0;
+  const delta=angle-PEAK;
+  const peak=(PEAK-zero)*.094;
+  const value=delta<=0 ? .094*(angle-zero):peak*(1-.38*(1-Math.exp(-delta*.55)));
+  return {zero,peak,value,ratio:value/peak,stalled:delta>0};
+}
+// A smoothly bowed mean line and a closed, four-digit-style thickness
+// distribution. Its two edges lie exactly on the chord.
+function surface(x,face,curved){
+  const bulge=curved ? .145*x*(1-x) : 0;
+  const thickness=.73*(.2969*Math.sqrt(x)-.126*x-.3516*x*x+.2843*x**3-.1036*x**4);
+  return -(bulge+face*thickness);
+}
+function section(w,curved,detail){
+  const points=face=>coords(x=>[round(x*w),round(w*surface(x,face,curved))]);
+  const top=points(1),bottom=points(-1),outline=poly([...top,...bottom.slice().reverse()])+"Z";
+  return path(outline,metal,1.35,"#162d43")+
+    path(poly(top),ink,1.75)+path(poly(bottom),steel,1.15)+
+    many(2,i=>{
+      const x=i ? .68 : .28,yt=w*surface(x,1,curved),yb=w*surface(x,-1,curved);
+      return box(w*x-2,yt,4,yb-yt,"#314760",steel,.8);
+    })+
+    many(5,i=>{
+      const x=.105+i*.125,r=w*.014*(1.35-x);
+      return dot(x*w,w*surface(x,0,curved),r,bg,edge,.9);
+    })+
+    (detail?path(poly(points(0)),blue,2):"")+
+    line(0,0,w,0,gold,1.55,detail?"6 4":"");
+}
+
+const cx=126,cy=96,chord=169,start=cx-chord/4;
+const along=(x,y,a)=>[round(cx+(x-.25)*chord*Math.cos(rad(a))-y*Math.sin(rad(a))),
+  round(cy+(x-.25)*chord*Math.sin(rad(a))+y*Math.cos(rad(a)))];
+function smoke(a,curved,{ratio,stalled}){
+  const close=stalled?clamp((a-PEAK)/4,0,1):0;
+  function stream(j,upper){
+    const side=upper?-1:1;
+    const offset=6+j*12;
+    const inlet=cy+side*(offset+9);
+    const pts=coords(x=>{
+      const form=surface(x,-side,curved)*chord;
+      const shift=side*offset*(1+side*.22*ratio*Math.sin(Math.PI*x));
+      // The downstream smoke detaches from the upper surface beyond CLmax.
+      const detach=upper?close*(1-.095*j)*52*(1-Math.cos(Math.PI*x))/2:0;
+      return along(x,form+shift-detach,a);
+    });
+    const [sx,sy]=pts[0],[tx,ty]=pts.at(-1);
+    const rise=ty+ratio*(stalled?19:13);
+    const d=`M-4 ${inlet} C35 ${inlet} ${sx-24} ${sy} ${sx} ${sy}`+
+      pts.slice(1).map(([x,y])=>`L${x} ${y}`).join("")+`Q${tx+58} ${rise} 368 ${rise}`;
+    const fade=j<2 ? .92 : .65-j*.06;
+    return `<path d="${d}" opacity="${fade}"/>`;
   }
-  const set = readout(F.ctrl, [["a", "angle of attack"], ["l", "lift (relative)"], ["f", "airflow"]]);
-  // a small lift curve under the readout: the dot rides it as you move the slider
-  const NSs = "http://www.w3.org/2000/svg", cv = document.createElementNS(NSs, "svg"); cv.setAttribute("viewBox", "0 0 340 104"); cv.setAttribute("class", "ao3-curve"); cv.setAttribute("aria-hidden", "true"); cv.style.cssText = "width:100%;max-width:420px;display:block;margin:6px 0 2px";
-  const ax = (a) => 34 + ((a + 4) / 26) * 290, ay = (c) => 84 - (c / 2.1) * 70; let dd = ""; for (let a = -4; a <= 22; a += 0.25) dd += (dd ? " L" : "M") + ax(a).toFixed(1) + "," + ay(CL(a)).toFixed(1);
-  cv.innerHTML = `<path d="M34,10 V84 H326" fill="none" stroke="rgba(242,241,236,.3)"/><path d="${dd}" fill="none" stroke="rgba(242,241,236,.7)" stroke-width="2"/><line x1="${ax(CRIT)}" x2="${ax(CRIT)}" y1="84" y2="10" stroke="rgba(242,241,236,.35)" stroke-dasharray="4 4"/>
-    <text x="${ax(CRIT) + 5}" y="20" fill="rgba(242,241,236,.6)" font-size="12.5" font-family="var(--mono)">CRITICAL AOA</text><text x="34" y="100" fill="rgba(242,241,236,.6)" font-size="12.5" font-family="var(--mono)">ANGLE OF ATTACK →</text><text x="40" y="12" fill="rgba(242,241,236,.6)" font-size="12.5" font-family="var(--mono)">LIFT</text><circle r="6" fill="#ffad42"/>`;
-  const dot = cv.querySelector("circle");
-  const cam = new T.PerspectiveCamera(30, 1, 0.1, 400);
-  function fit(dur = 1) { const r = F.stage.getBoundingClientRect(); if (!r.width) return; cam.aspect = r.width / Math.max(1, r.height); cam.updateProjectionMatrix(); const narrow = r.width < 560;
-    const xs = narrow ? [-6, 4.9] : [-7.8, 7.6], tg = [(xs[0] + xs[1]) / 2, 0.5, 0], az = 80, el = 8, pts = []; for (const x of xs) for (const y of narrow ? [-2.3, 3.5] : [-2.6, 3.9]) pts.push(new T.Vector3(x, y, ZF));
-    let lo = 2, hi = 200; for (let it = 0; it < 28; it++) { const d = (lo + hi) / 2, e = (el * Math.PI) / 180, a = (az * Math.PI) / 180; cam.position.set(tg[0] + d * Math.cos(e) * Math.cos(a), tg[1] + d * Math.sin(e), tg[2] + d * Math.cos(e) * Math.sin(a)); cam.lookAt(...tg); cam.updateMatrixWorld();
-      const ok = pts.every((c) => { const q = c.clone().project(cam); return Math.abs(q.x) < 0.98 && q.y < 0.8 && q.y > -0.95; }); if (ok) hi = d; else lo = d; }
-    S.setView({ tg, az, el, d: hi }, dur); }
-  new ResizeObserver(() => fit()).observe(F.stage);
-  function update(a) { A = a; pivot.rotation.z = (-a * Math.PI) / 180;
-    const rad = (-a * Math.PI) / 180, R = 3.2, n = Math.max(2, Math.ceil(Math.abs(a))), pa = []; for (let i = 0; i < n; i++) { const t0 = (i / n) * rad, t1 = ((i + 1) / n) * rad; pa.push([[PIV + R * Math.cos(t0), R * Math.sin(t0), ZF], [PIV + R * Math.cos(t1), R * Math.sin(t1), ZF]]); }
-    if (arc) { fixed.remove(arc); arc.geometry.dispose(); } arc = segs(pa, mArc, fixed); arc.visible = a !== 0;
-    const cl = CL(a), len = 0.5 + 1.7 * Math.max(0, cl); if (lift) { fixed.remove(lift); lift.geometry.dispose(); }
-    lift = segs([[[PIV, 0.5, ZF], [PIV, 0.5 + len, ZF]], [[PIV, 0.5 + len, ZF], [PIV - 0.16, 0.5 + len - 0.28, ZF]], [[PIV, 0.5 + len, ZF], [PIV + 0.16, 0.5 + len - 0.28, ZF]]], mLift, fixed);
-    tLift.at = [PIV - 0.7, 0.6 + len, ZF]; tA.e.textContent = `${a}°`; tA.at = [PIV + R + 0.6, R * Math.sin(rad / 2), ZF];
-    const c = Math.cos(rad), s2 = Math.sin(rad), cx = LE + CH + 0.5 - PIV; tChord.at = [PIV + cx * c + 0.4, cx * s2 - 0.42, ZF];
-    const stalled = a > CRIT; tLow.at = [XC + 0.6, 3.75, ZF]; tHigh.at = [XC + 0.4, -2.75, ZF]; tSep.at = [2.6, 1.3, ZF]; tSep.show = stalled; tLow.show = !stalled; tHigh.show = true;
-    mUp.opacity = stalled ? 0.6 : 0.8;
-    dot.setAttribute("cx", ax(a)); dot.setAttribute("cy", ay(cl));
-    set("a", `${a}°`); set("l", `${Math.round((cl / CL(CRIT)) * 100)}%`); set("f", stalled ? "separated" : a >= CRIT - 3 ? "near critical" : "attached");
-    if (stalled) { F.caption("Past the critical angle", "Stalled"); F.explain("The airflow can no longer follow the curved upper surface. It separates and becomes turbulent, and lift drops sharply. The only cure is to <strong>reduce the angle of attack</strong>: release back pressure. <span class=\"src\">PHAK Ch 5</span>"); }
-    else if (a >= CRIT - 3) { F.caption("Approaching the critical angle", "Lift near maximum"); F.explain("Lift is close to its peak. In the 172S the stall warning horn sounds 5 to 10 knots before the stall. A little more AOA and the flow separates. <span class=\"src\">PHAK Ch 5</span>"); }
-    else if (a <= 0) { F.caption("Low angle of attack", "Little lift"); F.explain("This cambered wing still makes a little lift at 0°. At high cruise speed you fly at a low AOA because speed supplies the lift. <span class=\"src\">PHAK Ch 4</span>"); }
-    else { F.caption("Normal flight", "Lift grows with AOA"); F.explain("More AOA turns the airflow more and speeds it up over the top, where the streamlines crowd together: faster air, lower pressure (Bernoulli). Lift rises roughly in a straight line until near the critical angle. <span class=\"src\">PHAK Ch 4, 5</span> <span class=\"dim\">Illustrative wing, not 172 data.</span>"); }
-    drawFlow(performance.now()); lines.forEach((L) => L.l.computeLineDistances()); S.kick(); }
-  slider(F.ctrl, { label: "Angle of attack", min: -4, max: 22, step: 1, value: 4, fmt: (v) => `${v}°`, oninput: update });
-  F.ctrl.append(cv);
-  update(4); fit();
-  let ph = 0, last = performance.now();
-  S.animate((now) => { const r = S.renderer.getDrawingBufferSize(new T.Vector2()); if (r.x !== res.x || r.y !== res.y) { res.copy(r); mats.forEach((m) => m.resolution.copy(res)); }
-      const dt = Math.min(0.1, (now - last) / 1000); last = now;
-      if (!still) { ph += dt; const sU = A > CRIT ? 0.9 : 1 + 0.06 * Math.max(0, A), sL = 1 - 0.02 * Math.max(0, A); mUp.dashOffset = -ph * 2.2 * sU; mLo.dashOffset = -ph * 2.2 * sL; if (A > CRIT) drawFlow(now); }
-      placeTags(); return !still; }, { idle: still });
-  return { destroy() { tags.forEach((t) => t.e.remove()); mats.forEach((m) => m.dispose()); S.destroy(); F.destroy(); } };
+  return [true,false].map(up=>
+    `<g class="tunnel-flow" fill="none" stroke="${up?blue:"#bdcfe2"}" stroke-dasharray="9 7" stroke-linecap="round" stroke-width="1.45">${many(5,i=>stream(i,up))}</g>`).join("");
+}
+
+const x=a=>26+(a-MIN)/(MAX-MIN)*309;
+const y=v=>269-v*38;
+const graph=curved=>{
+  const points=Array.from({length:105},(_,i)=>[x(MIN+i/4),y(liftState(MIN+i/4,curved).value)]);
+  const top=points[80];
+  return box(0,175,360,136,"#0e1c2c","none",0)+
+    line(0,175,360,175,edge)+grid(26,193,309,93,13,3)+
+    label(17,194,"Lift",ink,"start",15)+label(343,194,"Critical 16°",red,"end",14)+
+    line(x(0),199,x(0),286,steel,1,"3 3")+
+    line(26,269,335,269,metal,1)+line(26,204,26,286,steel,1.4)+
+    line(top[0],198,top[0],286,red,1,"4 3")+
+    path(poly(points.slice(0,81)),gold,2)+path(poly(points.slice(80)),red,2)+
+    [MIN,0,8,16,MAX].map(a=>label(x(a),304,a+"°",dim,"middle",14)).join("")+
+    label(17,274,"0",dim,"end",14);
+};
+const charts=[graph(false),graph(true)];
+const field=box(0,0,360,175,"#0b1725","none",0)+grid(0,0,360,175,18,9)+
+  bracket(6,6,348,163,8,edge);
+function tunnel(a,curved,state){
+  const {value,ratio,stalled}=state;
+  const cl=stalled?red:gold;
+  const length=ratio*51,base=ratio<0?111:76;
+  const rotation=group(group(section(chord,curved,false),-chord/4,0),cx,cy,a);
+  const [endX,endY]=along(1.13,0,a);
+  const [leX,leY]=along(-.06,0,a);
+  const wedge= a!==0?path(`M${cx} ${cy}H${cx+92}A92 92 0 0 ${a>0?1:0} ${cx+92*Math.cos(rad(a))} ${cy+92*Math.sin(rad(a))}Z`,gold+"66",.9,"#ffcc5c1a"):"";
+  return field+smoke(a,curved,state)+
+    (stalled?many(3,j=>group(path("M-16 -3C-1 -12 17 -6 13 3C9 12 -8 9 -6 2Q-4 -2 3 1",red,1.25),205+42*j,cy+3+6*j,8,.42+j*.27)):"")+
+    line(12,cy,342,cy,dim,1.1,"5 5")+wedge+
+    rotation+line(leX,leY,endX,endY,gold,1.2,"4 3")+
+    dot(cx,cy,3,bg,gold,1.35)+
+    (Math.abs(length)>1?arrow(cx,base,cx,base-length,cl,2.75,Math.min(7,Math.abs(length)*.62)):"")+
+    box(12,10,82,23,bg,"none",4)+label(53,26,"Airflow",ink,"middle",15)+arrow(21,38,87,38,blue,1.8)+
+    box(224,9,123,24,bg,"none",4)+label(285,26,stalled?"Separated":a===PEAK?"Peak lift":value>0?"Lift ↑":value<0?"Lift ↓":"Zero lift",cl,"middle",15)+
+    box(10,139,98,25,bg,"none",4)+label(59,157,"AOA "+a+"°",gold,"middle",15)+
+    charts[+curved]+dot(x(a),y(value),8,cl+"50")+dot(x(a),y(value),5,cl,bg,1.75);
+}
+
+function anatomy(curved){
+  const axis=curved?78:88;
+  return field+group(section(284,curved,true),38,88)+
+    label(12,28,"Leading edge",ink,"start",15)+path("M24 36V53L38 81",metal,1)+
+    label(348,28,"Trailing edge",ink,"end",15)+path("M330 36V57L322 83",metal,1)+
+    dot(38,88,3,gold)+dot(322,88,3,gold)+
+    path(`M115 ${axis-3}L125 47H211`,blue,1.4)+label(177,42,"Mean line",blue,"middle",15)+
+    path("M225 91L213 121H113",gold,1.4)+label(165,139,"Chord line",gold,"middle",15)+
+    box(0,175,360,105,"#101e2e","none",0)+
+    label(17,197,"Same wing at 0° AOA",dim,"start",15)+
+    group(section(120,curved,false),42,237)+line(18,237,181,237,metal,1,"5 4")+
+    (curved?arrow(102,223,102,203,green,2):dot(102,237,4,bg,gold))+
+    label(344,234,curved?"Positive lift":"Zero lift",curved?green:ink,"end",16)+
+    label(344,256,curved?"Lines bow apart":"Lines coincide",dim,"end",14);
+}
+
+export function mount(host,{anatomy:parts=false,draft={}}={}){
+  const f=frame(host,{cls:"capin foil-lab"+(parts?" foil-parts":""),heading:true,corners:{
+    tl:parts?"Airfoil section":"Angle of attack",tr:parts?"PHAK 4":"Speed fixed"}});
+  const plot=s("svg",{role:"img",viewBox:parts?"0 0 360 280":"0 0 360 311"},f.stage);
+  const clock=parts?null:sceneClock(f);
+  const angle=!parts&&slider(row(f.ctrl),{label:"Angle of attack",value:draft.angle??4,min:MIN,max:MAX,fmt:n=>n+"°",oninput:draw});
+  const camber=chips(row(f.ctrl),[["curved","Cambered"],["symmetric","Symmetric"]],draft.camber||"curved",draw,{label:"Airfoil shape"});
+  function draw(){
+    const curved=camber.value==="curved";
+    if(parts){
+      plot.innerHTML=anatomy(curved);
+      const title=curved?"Mean line bows above the chord":"Mean line lies on the chord";
+      plot.setAttribute("aria-label",title+". The chord joins the leading and trailing edges. At zero angle of attack this section has "+(curved?"positive":"zero")+" lift.");
+      f.caption("Wing shape",title);
+      f.explain(curved?"The blue line runs midway between the surfaces. Compare it with the straight gold line joining the edges. This curved section produces lift even at zero angle of attack.":
+        "The two surfaces mirror each other. At zero angle of attack the pressure forces balance. Give this section a positive angle and it can produce upward lift.");
+      return;
+    }
+    const a=angle.value,state=liftState(a,curved),{ratio,stalled,value}=state;
+    plot.innerHTML=tunnel(a,curved,state);
+    const streams=plot.querySelectorAll(".tunnel-flow");
+    clock.update=t=>streams.forEach((g,j)=>{
+      const speed=41*(1+(j?-.18:.38)*ratio);
+      g.setAttribute("stroke-dashoffset",-(speed*t%16));
+    });
+    const condition=stalled?"Stalled":a===PEAK?"At the peak":a>=PEAK-3?"Near the peak":value<0?"Lift points down":!value?"Zero lift":"Attached flow";
+    plot.setAttribute("aria-label",`${curved?"Cambered":"Symmetric"} section at ${a} degrees. ${condition}. Lift ${Math.round(ratio*100)} percent of its positive peak, at 16 degrees in this model.`);
+    f.caption("Example section · fixed speed",condition+" · "+Math.round(ratio*100)+"% of peak lift");
+    f.explain(stalled?"The flow has separated over much of the upper surface. The wing still produces lift, but less than at the peak. <strong>Reduce angle of attack</strong> to recover.":
+      a>=PEAK-3?"Lift is close to its maximum. Keep airspeed fixed and try one degree past the peak. Different wings and conditions give different critical angles.":
+      a<=0?curved?"Camber shifts this curve left. This wing makes positive lift at 0°, zero lift at −2° and downward lift below that.":
+      "At 0° the two surfaces meet the flow symmetrically. Change to a positive or negative angle and compare the direction of lift.":
+      "Look between the gold chord and the dashed airflow reference. As that angle grows, the wing turns the air farther down and lift increases. Both examples peak at 16°. Other wings can stall at different angles.");
+  }
+  draw();
+  f.on(()=>Object.assign(draft,{angle:angle?angle.value:undefined,camber:camber.value}));
+  return f;
 }

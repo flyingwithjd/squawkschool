@@ -7,7 +7,7 @@ export const FAINT = "rgba(184,207,230,.29)", FAINT2 = "rgba(201,220,241,.57)";
 
 // These captions range from a single label to several lines of feedback.
 // Keep the controls above them, including when text wraps on a phone.
-const CONTROLS_FIRST = new Set(["speeds","pressurization","cabinheat","icing","standby","pitotstatic","fueltab","slip","wake","rightofway","circulation","fogtypes",
+const CONTROLS_FIRST = new Set(["aoa","speeds","pressurization","cabinheat","icing","standby","pitotstatic","fueltab","slip","wake","rightofway","circulation","fogtypes",
   "tslife","airspace","airchart","asi","sectional","lights","chartread"]);
 
 // On wider lesson pages, put a diagram and its controls in one working area.
@@ -97,7 +97,7 @@ export function frame(host, { cls = "", corners = {}, heading = false, caption =
 // under the stage, and the headline last. Runs once after mount, when the controls exist; nothing moves afterwards.
 // Visuals laid out for one phone screen (picture, controls, then text). Add a visual here once its phone layout is checked (PHONEFIT_PROGRESS.md).
 export const PHONE_FIT = new Set(["holdmarks", "structure", "elecsys", "pitotstatic", "vspeeds", "perf", "vfrmins", "fus3d", "groundref", "vg", "mixture", "xwind", "elec3d", "densalt"]);
-export const LIVE_FIRST = new Set(["aoa", "stability", "flaptypes", "prop", "mixture", "carbice", "combustion", "engine4", "magcheck", "starter", "vg", "fuel3d", "elecsys", "icing", "icing3d", "hypoxia", "koel", "pressurization", "cabinheat", "heat3d", "autopilot", "ap3d", "gear", "gear3d"]);
+export const LIVE_FIRST = new Set(["stability", "flaptypes", "prop", "mixture", "carbice", "combustion", "engine4", "magcheck", "starter", "vg", "fuel3d", "elecsys", "icing", "icing3d", "hypoxia", "koel", "pressurization", "cabinheat", "heat3d", "autopilot", "ap3d", "gear", "gear3d"]);
 function liveFirst(root, stage, ctrl, cap, ex) {
   const items = [...ctrl.children].filter((c) => c.classList.contains("slider") || (c.classList.contains("ctrl-row") && c.querySelector(".slider")));
   const top = stage.nextElementSibling?.matches(".viewctl,.viz-key") ? stage.nextElementSibling : stage;   // keep the View slider or key with its picture

@@ -3084,3 +3084,11 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 @container (max-width:340px){
   .viz.speed-check .chips .chip { font-size:13px; }
 }
+
+.viz.foil-lab .stage { aspect-ratio:360/311; min-height:0; font-family:var(--mono); }
+.viz.foil-parts .stage { aspect-ratio:360/280; }
+.viz.foil-lab .stage svg { display:block; width:100%; height:100%; }
+.viz.foil-lab .chips { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; flex:1; }
+.viz.foil-lab .chip { min-height:44px; font-size:14px; padding-inline:6px; }
+.viz.foil-lab .slider { width:100%; }
+.viz.foil-lab .caption .big { font-size:clamp(16px,1.7vw,20px); line-height:1.32; }

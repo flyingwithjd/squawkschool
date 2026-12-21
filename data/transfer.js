@@ -232,4 +232,20 @@ export const transfers = {
     "No, that chart assumes 61 KIAS", "Yes, 69 fits the normal approach range",
     "A faster crossing can add float and reduce the pavement left to stop. A speed inside the normal range still changes the assumptions of the short-field chart.", "C172S POH 4, 5 · AFH 9"
   ],
+  // gl3 · General Aerodynamics
+  "gl3-01": [
+    "You’re in a coordinated level turn at constant speed. Do all four forces still add to zero?",
+    "No, a net force turns the airplane", "Yes, the airspeed and altitude are steady",
+    "Velocity includes direction. The vertical lift component balances weight and the inward component changes the direction of motion."
+  ],
+  "gl3-04": [
+    "The nose stays steady as the flight path through still air angles farther down. What happens to AOA?",
+    "It increases", "It stays the same",
+    "The chord has stayed fixed relative to the horizon. The angle between that chord and the oncoming flow grows."
+  ],
+  "gl3x-05": [
+    "The air pushes forward on the propeller. Where does the matching rearward force act?",
+    "On the air", "On the engine mounts as drag",
+    "These two forces act on different objects. Thrust and drag can balance on the airplane, but they come from different interactions."
+  ],
 };

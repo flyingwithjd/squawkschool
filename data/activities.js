@@ -80,7 +80,7 @@ export const ACTIVITIES = {
   // GL3 · General Aerodynamics
   "gl3/forces": ["Add power with Hold altitude selected. Compare the result with Hands off."],
   "gl3/lift": ["Raise the angle slowly. Watch the airflow above the wing and the dot on the curve.", "Hold the wing angle steady and change the descent. Watch the angle between the two lines."],
-  "gl3/newton": ["Choose Straight, then Half area. Compare the speed and pressure in the narrow section."],
+  "gl3/newton": ["Choose Straight, then Half area. Compare the speed and pressure in the narrow section.", "Compare the chord and mean line on the two sections. What changes at zero angle of attack?"],
   "gl3/drag": ["Move the airspeed to either side of the low point. Highlight one kind of drag at a time.", "Slow down from 100 kt. Find where slowing starts to take more power."],
   "gl3/climb": ["Move from a descent to a climb. Compare the thrust and drag arrows."],
   "gl3/vortex": ["Compare Landing behind with Departing behind. Where does the larger airplane’s wake begin or end?"],
