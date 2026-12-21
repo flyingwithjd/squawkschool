@@ -1,6 +1,8 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Windmilling": { def: "Airflow drives the propeller. On a direct-drive piston engine the turning propeller also rotates the crankshaft. That motion can produce considerable drag even without useful power.", src: "C172S POH §3 · AFH 18", page: "em1/restart" },
+  "Minimum sink": { def: "The speed for the slowest steady loss of height in still air. It maximizes time in the glide. The best glide speed usually gives more distance at a higher descent rate.", src: "AFH 3 · ACS PA.IX.B.K2b", page: "em1/fly" },
   "Asymmetric flap extension": { def: "Unequal flap deflections can roll the airplane toward the wing with less flap and yaw it toward the wing with more drag. The emergency is sometimes called “split flaps.” A split flap is also a design in which only the lower part of the wing’s trailing edge moves.", src: "AFH Ch 18 · PHAK Ch 6", page: "gl9/ctrl" },
   "Forced landing": { def: "An immediate landing made because the airplane cannot continue flying. It can happen on a runway or off the airport.", src: "AFH Ch 18", page: "gl9/kinds" },
   "Precautionary landing": { def: "A planned landing while continued flight is possible but unwise. Acting early can preserve time, power and site choices.", src: "AFH Ch 18", page: "gl9/kinds" },
@@ -386,7 +388,7 @@ export const GLOSSARY = {
   "CARE": { def: "A PHAK checklist for processing hazards: Consequences, Alternatives, Reality and External factors.", src: "PHAK Ch 2" },
   "TEAM": { def: "A PHAK checklist for dealing with a risk: Transfer, Eliminate, Accept or Mitigate.", src: "PHAK Ch 2" },
   "DECIDE": { def: "A six-step decision model from the PHAK: Detect a change, Estimate the need to react, Choose a course of action, Identify solutions, Do the necessary actions, Evaluate the effect.", src: "PHAK Ch 2" },
-  "ABCDE": { def: "A common training mnemonic, not an FAA term, for an engine failure: Airspeed (best glide), Best field, Checklist, Declare, Execute (the POH checklist and the landing).", src: "Training aid · see AFH Ch 18 and the POH" },
+  "ABCDE": { def: "Engine failure memory aid. Airspeed, Best place to land, Checklist, Declare, Execute. Keep flying and protect the landing option throughout. Declare distress as soon as workload permits. Use the appropriate aircraft procedure.", src: "AFH 18 · AIM 6-3 · Training aid" },
   "ANDS": { def: "A memory aid for magnetic compass acceleration error: Accelerate North, Decelerate South. On east or west headings, the compass swings toward north when you speed up and toward south when you slow down (Northern Hemisphere).", src: "PHAK Ch 8" },
   "AV1ATE": { def: "A reminder to check applicability. Annual, VOR receiver check for IFR using VOR navigation, 100-hour when required, altimeter and static and altitude reporting tests for controlled-airspace IFR, transponder test for use and ELT inspection. AVIATES spells out the static system separately.", src: "Training aid · 14 CFR 91.171, 91.207, 91.409, 91.411, 91.413" },
   "Form 337": { def: "FAA Form 337 documents major repairs and major alterations in the usual case. Keep applicable major alteration forms with the aircraft records. A Part 43 fuel tank installation in a passenger or baggage compartment also requires a copy aboard.", src: "14 CFR 91.417 · Part 43 App. B" },

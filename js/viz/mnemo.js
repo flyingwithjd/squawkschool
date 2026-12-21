@@ -476,7 +476,7 @@ export const SETS = {
       "Use the appropriate aircraft checklist as altitude and time allow. Keep flying toward the landing area.",
       "With control and a landing area assured, you consult the airplane’s emergency procedure as time permits. Which reminder is that?"],
     ["D", "Declare",
-      "Use the ATC frequency in use when possible. Stay on the assigned code while in contact unless told otherwise. If unable to establish contact promptly, use 7700 with altitude reporting. Use 121.5 MHz if needed.",
+      "Declare as soon as workload permits. You can call before finishing a checklist. With ATC, stay on the frequency and keep your code unless directed otherwise. If unable to make immediate contact, use 7700 with altitude reporting if equipped. Try 121.5 MHz as needed.",
       "With time available you report distress, position and intentions. Which reminder is that?"],
     ["E", "Execute",
       "Prioritize a controlled touchdown. Follow the aircraft’s emergency landing checklist as time permits.",

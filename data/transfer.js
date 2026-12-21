@@ -2,6 +2,31 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "fl6-10": [
+    "A field is 3 NM ahead. You estimate three minutes of glide and 50 kt groundspeed into wind. Can you count on making it?",
+    "No. That gives 2.5 NM even before allowing for the approach.", "Yes. Three minutes is enough if the airspeed reads 65 kt.",
+    "Multiply groundspeed by minutes and divide by 60. The indicated airspeed helps you fly the glide. The ground you can cover depends on groundspeed.", "AFH 3"
+  ],
+  "em1-01": [
+    "You used 68 KIAS in the maximum glide example. On the next flight the engine quits just after liftoff with flaps up. Which figure applies?",
+    "70 KIAS from the after-takeoff procedure.", "68 KIAS from the maximum glide chart.",
+    "The takeoff checklist and maximum glide chart answer different questions. The first deals with landing just after liftoff. The second describes distance in a specified glide.", "172SIM §3"
+  ],
+  "em1-03": [
+    "Power fades before liftoff with some thrust left. Why close the throttle as you reject the takeoff?",
+    "Remaining thrust would work against the brakes.", "Closing it will retract the electric flaps.",
+    "Reducing thrust helps you slow down. Keep directional control, apply the brakes and follow the actual airplane’s checklist. The flap switch is a separate control.", "172SIM §3"
+  ],
+  "em1-18": [
+    "You finish a half-circle parallel to the runway. Are you now lined up to land back on it?",
+    "No. That turn also left you displaced to the side.", "Yes. Reversing the heading puts you on centerline.",
+    "The turn moves you sideways as well as changing heading. Realigning takes room and height. Brief ahead-of-aircraft options with your instructor before departure.", "AFH 18"
+  ],
+  "em1-14": [
+    "At altitude you have a suitable field in reach. The selector is on BOTH. Does that prove fuel can reach the engine?",
+    "No. A separate shutoff can block both tanks.", "Yes. BOTH bypasses the shutoff on this airplane.",
+    "In the example the fuel shutoff and selector are different controls. Follow the restart procedure only as time and circumstances allow, and keep flying toward the field.", "172SIM §3, 7"
+  ],
   "gl9-38": [
     "The door opens on climbout and you’re still climbing normally. Your passenger starts to unbuckle. What can you do immediately?",
     "Keep everyone secured and continue flying the climb.", "Ask the passenger to reach over and hold the door shut.",

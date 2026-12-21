@@ -2,7 +2,8 @@
 // In practice it stays hidden until after a choice.
 import {h} from "../core/util.js?v=c7741bf882";
 import {path,box,group,dot,label,line,many,ink,gold,blue,red,green,dim,bg,arrow} from "./plot.js?v=c7741bf882";
-import {aircraft,overhead,halo,shadow,edge,steel,pine,hangar} from "./drafting.js?v=c7741bf882";
+import {airspeedAngle} from "./dial-scales.js?v=c7741bf882";
+import {aircraft,overhead,halo,shadow,edge,steel,pine,hangar,bearing} from "./drafting.js?v=c7741bf882";
 const navy="#182c43";
 const pair=(a,b,c=gold)=>label(203,43,a,ink,"middle",14)+label(203,65,b,c,"middle",14);
 const script=path("M-30 3Q-18 -17 -21 4T-9 -3Q-6 5 1 1T17 0L32 -2M-20 8L19 1",dim,1.3);
@@ -103,7 +104,19 @@ function inspections(i,caption){
 }
 // Instrument silhouettes explain function. No operational ranges or
 // instrument markings for a specific airframe are inferred from these.
+function speedFace(ias) {
+  const point=(n,r)=>bearing(59,50,airspeedAngle(n),r);
+  const arc=(a,b,r,c)=>path(`M${point(a,r).join(" ")}A${r} ${r} 0 0 1 ${point(b,r).join(" ")}`,c,2.4);
+  return dot(59,50,46,navy,edge)+dot(59,50,42,shadow,steel,1.6)+
+    many(31,j=>line(...point(30+5*j,j%2?37:34),...point(30+5*j,40),ink,j%2?.85:1.6))+
+    arc(40,85,29,ink)+arc(48,129,32,green)+arc(129,163,32,gold)+
+    line(...point(163,29),...point(163,40),red,2.1)+
+    [60,100,140].map(n=>label(point(n,21)[0],point(n,21)[1]+4,n,ink,"middle",10.5)).join("")+
+    label(59,73,"KT",dim,"middle",12)+
+    group(path("M-2 8L0 -38 2 8Z",gold,.8,gold),59,50,airspeedAngle(ias))+dot(59,50,4,navy,ink,1.4);
+}
 function dial(id,angle){
+  if(id==="KTS")return speedFace(84);
   return dot(59,50,44,shadow,edge)+dot(59,50,40,navy,steel)+dot(59,50,35,bg,edge)+
     many(21,i=>group(line(0,-34,0,i%5?-30:-26,ink,i%5?1:1.8),59,50,i*13-130))+
     label(59,75,id,dim,"middle",12)+
@@ -188,7 +201,29 @@ function preflight(i){
       pair("Distance needed","Today’s conditions");
   }
 }
-const diagrams={pilotdocs,limits,arrow:documents,av1ate:inspections,atomato:day,flaps:night,nwkraft:preflight};
+function powerLoss(i) {
+  switch(i) {
+    case 0:return speedFace(68)+pair("Pitch for the glide","Watch airspeed");
+    case 1:return path("M7 93L40 17 77 17 111 93Z",steel,1.2,"#193e42")+
+      many(9,j=>line(42+4*j,18,13+11*j,92,"#37615f",1))+
+      path("M34 36V30H42M75 30H83V36M24 67V73H32M85 73H93V67",gold,2)+
+      many(6,j=>pine(85+j*5,20+j*11,.45+j*.05,steel,navy))+
+      overhead(58,74,66)+pair("Reach the field","Clear the obstacles");
+    case 2:return box(25,11,69,80,navy,steel,4)+box(31,17,57,68,shadow,edge,2)+
+      box(46,6,28,14,bg,steel,4)+dot(60,12,2,steel)+
+      many(4,j=>box(37,27+j*15,10,10,bg,j===2?gold:dim,2)+line(53,32+j*15,81,32+j*15,j===2?gold:steel,1.6)+
+        (j<2?path(`M38 ${30+15*j}l4 5 7 -9`,green,1.8):""))+pair("Correct checklist","If time allows");
+    case 3:return box(9,12,101,76,navy,steel,6)+box(16,21,87,33,shadow,edge,3)+
+      label(59,43,"COM 1",blue,"middle",15)+dot(30,71,11,bg,steel,1.5)+dot(30,71,7,navy,ink)+line(27,61,29,68,ink,1.4)+
+      many(9,j=>{const d=[2,5,9,2,4,8,10,5,2][j];return line(52+j*6,71-d,52+j*6,71+d,gold,2)})+
+      pair("Declare distress","As workload allows");
+    case 4:return path("M4 74H114V88H4Z",edge,.8,navy)+
+      many(5,j=>line(8+22*j,82,19+22*j,82,steel,1.5))+
+      aircraft(59,58.7,119,5)+line(69,75,83,75,gold,2.6)+
+      pair("Fly the approach","Through touchdown");
+  }
+}
+const diagrams={abcde:powerLoss,pilotdocs,limits,arrow:documents,av1ate:inspections,atomato:day,flaps:night,nwkraft:preflight};
 export function addMemoryScene(host,key,index){
   const scene=diagrams[key]?.(index);
   if(!scene||host.querySelector(".mn-scene"))return;
