@@ -204,7 +204,7 @@ export default {
     F("gl11-36", "gl11.course", "presolo", "Your instructor is preparing your pre-solo knowledge test. Along with applicable rules and the local airport, what must it cover?", ["How your make and model flies and its limits", "How to fly any instrument approach at the field", "How a commercial flight test will be scored"], "The test covers the regulations, the solo airport's airspace and procedures, and your airplane's flight characteristics and limitations.", "14 CFR 61.87(b)"),
   ],
   gl13: [
-    F("gl13-41", "gl13.oat", "oat", "Before taxi, with the altimeter set to the current setting, it should read within:", ["75 ft of field elevation", "10 ft of field elevation", "200 ft of field elevation", "500 ft of field elevation"], "If the altimeter is more than 75 ft off field elevation with the correct setting, have it checked.", "PHAK Ch 8"),
+    F("gl13-41", "gl13.oat", "oat", "With the correct setting in the pressure window, what difference from a known elevation first calls the altimeter’s accuracy into question under AIM guidance?", ["75 ft high or low", "25 ft high or low", "150 ft high or low", "250 ft high or low"], "Check both the report and the elevation of your actual spot on the airport. An error of 75 ft or more in either direction warrants qualified evaluation. Do not dial away the discrepancy and assume the instrument is good.", "AIM 7-2"),
   ],
   gl14: [
     F("gl14-41", "gl14.lost", "lost", "Which of the 5 Cs asks you to say plainly that you are lost?", ["Confess", "Climb", "Comply", "Conserve"], "Confess: tell ATC or Flight Service you're lost. They help lost pilots every day.", "PHAK Ch 16 · AIM 6-2-1"),

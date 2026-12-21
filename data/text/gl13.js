@@ -20,11 +20,21 @@ export default {
       body2: `<p><strong>What’s the magenta line?</strong> A [[trend vector]] projects where the speed will be if its present rate of change continues. The second view uses a six-second projection. Watch the tip and the actual speed separately. <span class="src">PHAK 8-14–8-15</span></p>`,
       kdr: { k: "Pitot-static system; types of airspeed; ASI markings.", d: "Convert IAS to CAS to TAS; read the arcs.", r: "Using IAS for navigation or TAS for stall speed.", codes: ["PA.I.G.K1h"] } },
     { id: "alt", label: "Altimeter · PHAK 8 · 14 CFR 91.121", title: "Altimeter and altimeter errors",
-      body: `<p>The altimeter is an aneroid barometer: sealed wafers expand as static pressure drops in a climb. It assumes the standard atmosphere, so it's only right when the setting and temperature match. <span class="src">PHAK 8</span></p>
-<p><strong>Pressure</strong>: fly from high pressure toward low pressure without resetting, and you're <strong>lower than indicated</strong>. About 1 inch of mercury is 1,000 ft. In the PHAK example, keeping a 29.94 setting where 29.69 is current puts you about 250 ft low. <strong>Temperature</strong>: colder than standard, you're lower than indicated ("from hot to cold, look out below"). Over mountains, certain conditions can make the altimeter read 1,000 ft or more too high. <span class="src">PHAK 8</span></p>`,
-      viz: { type: "altimeter" },
-      body2: `<p><strong>Setting it</strong>: below 18,000 ft MSL use the current setting of a station along the route within 100 NM; at and above 18,000, 29.92. Before takeoff, set the current setting; the altimeter should read field elevation, and if it's off by more than 75 ft, it needs repair. <span class="src">14 CFR 91.121 · PHAK 8</span></p>
-<p><strong>Five altitudes</strong>: <em>indicated</em> (read with the current setting); <em>true</em> (above mean sea level; chart elevations are true); <em>absolute</em> (above the ground, AGL); <em>pressure</em> (indicated with 29.92 set, used for performance and flight levels); and <em>density</em> (pressure altitude corrected for nonstandard temperature, the one that predicts performance). <span class="src">PHAK 8</span></p>`,
+      first: {more:"Read the hands and check the setting",text:`Your altimeter reads <strong>3,000 ft</strong>. The old setting is 29.94 inHg. The next station reports 29.69. If you keep the hands pointing at 3,000, what happens to your clearance over the hills?</p><p>Try <strong>Freeze plane</strong> first. Then switch to <strong>Follow dial</strong>. The instrument reacts to pressure. Your control inputs change the flight path.`},
+      body: `<p>A mechanical [[altimeter]] is an [[aneroid barometer]]. When static pressure falls, sealed wafers expand and the hands indicate a climb. The instrument has no way to know whether you climbed or flew into lower pressure.</p>
+<p><strong>Read all three hands.</strong> The long hand makes a turn every 1,000 ft. Each big number adds 100 ft. The short, wide hand shows thousands. The thin pointer with a triangle shows tens of thousands. Look for the setting on the [[barometric scale]]. <span class="src">PHAK 8</span></p>
+<p><strong>High pressure to low.</strong> At the same height, lower pressure looks like a climb. With the old, higher setting the dial reads high. Descend to hold the original indication and you end up <strong>lower than indicated</strong>. A 0.25 inHg difference is roughly 250 ft.</p>
+<p><strong>Hot to cold.</strong> Above the reporting station, a colder-than-standard column shrinks the spacing between pressure levels. Even with the local setting, true altitude is lower than indicated. In mountains, allow room for substantial altimeter errors and downdrafts. <span class="src">PHAK 8 · AIM 7-3</span></p>`,
+      viz: {type:"altimeter"},
+      body2: `<h3>Set it, then check it</h3>
+<p>Before takeoff, set the current local [[altimeter setting]] and compare with a known elevation where you are. Verify the report and location. If the difference is <strong>75 ft or more</strong> in either direction, question the instrument and refer it for qualified evaluation. <span class="src">AIM 7-2</span></p>
+<p>For normal U.S. cruise below 18,000 ft MSL, use a current report from a station along the route within 100 NM. If none exists, use an appropriate available station. An airplane without a radio can use the departure airport elevation or an appropriate setting available before departure. At and above 18,000 ft MSL, set 29.92 inHg. <span class="src">14 CFR 91.121 · AIM 7-2</span></p>
+<h3>Five different questions</h3>
+<ul><li>What does the dial say? <strong>[[Indicated altitude]].</strong></li>
+<li>How far above sea level are we? <strong>[[True altitude]].</strong></li>
+<li>How far above the ground below us? <strong>[[Absolute altitude]]</strong>, or AGL.</li>
+<li>What would the dial read at 29.92 inHg? <strong>[[Pressure altitude]].</strong></li>
+<li>What standard altitude has the same air density? <strong>[[Density altitude]].</strong> Use it to understand performance. <span class="src">PHAK 8</span></li></ul>`,
       kdr: { k: "Altimeter principle, errors and settings; types of altitude.", d: "Set and check the altimeter; correct for pressure and temperature.", r: "Flying into low pressure or cold air on an old setting.", codes: ["PA.I.G.K1h", "PA.VIII.A.K1a"] } },
     { id: "vsi", label: "VSI · PHAK 8", title: "Vertical speed indicator (VSI)",
       body: `<p>The VSI compares current static pressure with pressure in its case, which leaks through a <strong>calibrated leak</strong>. It shows <strong>trend</strong> right away (the needle's direction) and a stable <strong>rate</strong> after a lag of about 6–9 seconds. Rough control or turbulence makes the lag longer. An instantaneous VSI (IVSI) uses accelerometers to cut the lag. <span class="src">PHAK 8</span></p>
@@ -79,7 +89,7 @@ export default {
     { id: "oat", label: "OAT and the instrument check · PHAK 8", title: "OAT gauge and the instrument check",
       body: `<p>The <strong>outside air temperature (OAT) gauge</strong> reads a sensor exposed to outside air. The traditional mechanical gauge uses a bimetallic element. Other installations use an electronic probe. You need OAT for density altitude, true airspeed, carburetor and structural icing awareness, and to see the actual lapse rate. <span class="src">PHAK 8</span></p>
 <p><strong>Instrument check, in order</strong>: <span class="src">PHAK 8</span></p>
-<ol><li><strong>Preflight</strong>: pitot cover off, pitot and static openings clear.</li><li><strong>Before taxi</strong>: altimeter set, within 75 ft of field elevation; VSI near zero; airspeed zero; compass full and swinging.</li><li><strong>Taxi</strong>: turn coordinator shows correct direction, ball goes the other way; heading indicator and compass change correctly; attitude indicator stays steady with no abnormal sounds; suction in range.</li><li><strong>Takeoff roll</strong>: airspeed comes alive and increases at an appropriate rate.</li></ol>${CFI}`,
+<ol><li><strong>Preflight</strong>: pitot cover off, pitot and static openings clear.</li><li><strong>Before taxi</strong>: check the altimeter against known elevation and question an error of 75 ft or more; VSI near zero; airspeed zero; compass full and swinging.</li><li><strong>Taxi</strong>: turn coordinator shows correct direction, ball goes the other way; heading indicator and compass change correctly; attitude indicator stays steady with no abnormal sounds; suction in range.</li><li><strong>Takeoff roll</strong>: airspeed comes alive and increases at an appropriate rate.</li></ol>${CFI}`,
       viz: { type: "oatcheck" },
       kdr: { k: "OAT gauge; preflight instrument checks.", d: "Run the instrument check from preflight to takeoff.", r: "Discovering a dead airspeed indicator after liftoff.", codes: ["PA.I.G.K1h", "PA.II.A.K3"] } },
     { id: "scn", label: "Flight decisions", title: "Which indication can you trust?",
@@ -90,6 +100,14 @@ export default {
 };
 
 export const reasoning = {
+  "alt": {
+    question: "How can an altimeter read correctly at the airport and high a few miles later?",
+    why: "The setting ties the pressure at the airport to a known height there. A change in local pressure shifts that reference. Cold air can also compress the distance between pressure levels above the station. Both can eat into terrain clearance.",
+    change: "At 3,000 ft indicated, you turn the setting from 29.94 to the current 29.69 inHg. What changes first?",
+    answer: "The hands drop about 250 ft to 2,750 ft. Your true altitude has not changed just because you turned the knob. Check the new reading and the clearance you actually need. Cold air can still leave you lower than the corrected indication.",
+    find: "high to low look out below,barometric setting,kollsman window,cold weather altimeter error,true versus indicated altitude,75 feet",
+    source: "AIM 7-2 · AIM 7-3 · PHAK 8",
+  },
   "asi": {
     question: "Why can 90 knots be in the green and still be too fast for the flaps?",
     why: "The green arc describes the normal operating range. Extending a flap changes the load on its hinges and tracks. The 172S has a separate limit for that load. At 90 KIAS you’re below the 110 kt limit for 10° but 5 kt over the 85 kt limit beyond 10°.",

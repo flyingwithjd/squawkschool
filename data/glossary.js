@@ -1,6 +1,12 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Indicated altitude": { def: "What the altimeter shows. Always check the setting in the pressure window before using the reading.", src: "PHAK 8", page: "gl13/alt" },
+  "True altitude": { def: "Actual vertical distance above mean sea level. A pressure altimeter can read high in a colder-than-standard air column.", src: "PHAK 8 · AIM 7-3", page: "gl13/alt" },
+  "Absolute altitude": { def: "Height above the ground directly below the aircraft. Holding the same true altitude over rising terrain reduces it.", src: "PHAK 8", page: "gl13/alt" },
+  "Altimeter setting": { def: "Pressure value reported for a station, reduced to sea level so a correctly set and functioning altimeter should indicate the known elevation there. Use a current, appropriate report.", src: "AIM 7-2 · 14 CFR 91.121", page: "gl13/alt" },
+  "Barometric scale": { def: "The adjustable scale on an altimeter that shows the pressure reference. Read both the number and units in the Kollsman window.", src: "PHAK 8", page: "gl13/alt" },
+  "Aneroid barometer": { def: "A sealed capsule expands as surrounding pressure falls. A conventional altimeter uses this motion to display altitude.", src: "PHAK 8", page: "gl13/alt" },
   "Windmilling": { def: "Airflow drives the propeller. On a direct-drive piston engine the turning propeller also rotates the crankshaft. That motion can produce considerable drag even without useful power.", src: "C172S POH §3 · AFH 18", page: "em1/restart" },
   "Minimum sink": { def: "The speed for the slowest steady loss of height in still air. It maximizes time in the glide. The best glide speed usually gives more distance at a higher descent rate.", src: "AFH 3 · ACS PA.IX.B.K2b", page: "em1/fly" },
   "Asymmetric flap extension": { def: "Unequal flap deflections can roll the airplane toward the wing with less flap and yaw it toward the wing with more drag. The emergency is sometimes called “split flaps.” A split flap is also a design in which only the lower part of the wing’s trailing edge moves.", src: "AFH Ch 18 · PHAK Ch 6", page: "gl9/ctrl" },

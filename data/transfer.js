@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl13-07": [
+    "Turn the trip around. You fly from lower to higher pressure with the old setting and hold the same indicated altitude. Assume standard temperatures. Where are you?",
+    "Higher than indicated", "Lower than indicated",
+    "At the original height, rising pressure would make the dial read low. Climbing to hold the old indication puts you higher. Update the pressure reference and check the resulting indication.", "PHAK 8 · AIM 7-2"
+  ],
   "gl13-01": [
     "The same pitot pressure acts inside an airspeed capsule. Static pressure outside it increases. Which way does the needle move?",
     "Toward a lower indicated speed", "Toward a higher indicated speed",

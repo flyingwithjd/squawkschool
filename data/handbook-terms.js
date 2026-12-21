@@ -119,6 +119,9 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "True altitude|Aircraft altitude",
+  "Absolute altitude|height above terrain",
+  "Barometric scale|Kollsman window",
   "Windmilling|Windmilling propeller|Windmill",
   "Minimum sink|Minimum sink speed",
   "Asymmetric flap extension|flap asymmetry|asymmetric flaps|uneven flaps|split flaps|unequal flap deployment",
@@ -357,14 +360,8 @@ group("gl13/block", "PHAK Ch 8", [
 ]);
 
 group("gl13/alt", "PHAK Ch 8", [
-  ["Absolute altitude|height above terrain", "The vertical distance to the ground directly underneath. Even in level flight it shrinks over rising terrain."],
-  ["True altitude|Aircraft altitude", "Actual height above mean sea level. Temperature and pressure can make it differ from indicated altitude."],
-  ["Indicated altitude", "What a pressure altimeter displays with the selected pressure setting. Check the setting before interpreting it."],
-  ["Altimeter setting", "A pressure value from a reporting station adjusted so a correctly functioning altimeter should indicate station elevation there. Use a current appropriate setting."],
   ["Aneroid|aneroid wafer", "A sealed flexible capsule that expands or contracts as outside pressure changes. Its motion can drive a pressure instrument."],
-  ["Aneroid barometer", "Uses the flexing of a sealed capsule to sense air pressure. A sensitive altimeter expresses that pressure in altitude units."],
   ["Sensitive altimeter", "A pressure altimeter with fine indication and an adjustable pressure reference. Check both the digits and the pointer to avoid a thousand-foot error."],
-  ["Barometric scale|Kollsman window", "Where you read the pressure set on an altimeter. Check the units, as inches of mercury and hectopascals use very different numbers."],
   ["Hg|inHg", "Hg is the chemical symbol for mercury. U.S. altimeter settings commonly use inches of mercury, abbreviated inHg."],
   ["Encoding altimeter", "Also supplies altitude data for surveillance. Pressure altitude reporting uses the standard pressure reference regardless of the local setting selected by the pilot."],
 ]);

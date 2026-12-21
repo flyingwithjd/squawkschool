@@ -278,7 +278,7 @@ export const PROMPTS = {
   "gl12/how": ["How would you put the reported ceiling and the terrain on the same altitude scale?", "An airport reports"],
 
   "gl13/asi": ["The needle stays at 90 KIAS. If you climb, why might your true airspeed change?", "True (TAS)"],
-  "gl13/alt": ["With the old setting still in the window, how does actual altitude compare with indicated altitude in lower pressure?", "Pressure:"],
+  "gl13/alt": ["With the old setting still in the window, how does actual altitude compare with indicated altitude in lower pressure?", "High pressure to low"],
   "gl13/vsi": ["Why does the needle take time to settle after you start a climb?", "The VSI compares", 1],
   "gl13/block": ["With the pitot inlet blocked, how does the airspeed indication depend on whether the drain is open?", "Pitot and drain"],
   "gl13/gyro": ["When you press on a spinning gyro, where does the effect appear? Which instrument uses this?", "precession"],

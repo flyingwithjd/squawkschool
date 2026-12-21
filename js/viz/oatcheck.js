@@ -5,7 +5,7 @@ import { pxScene, T, R, C, ACC, INK, GRAY, ACCF } from "./kit.js?v=c7741bf882";
 const INS = [["pitot", "Pitot"], ["asi", "Airspeed"], ["ai", "Attitude"], ["alt", "Altimeter"], ["tc", "Turn coord."], ["hi", "Heading"], ["vsi", "VSI"], ["comp", "Compass"], ["oat", "OAT"]];
 const PH = {
   pre: ["Preflight", { pitot: "cover off, holes clear", oat: "reads about the air temp" }, "Walkaround: pitot cover off, pitot and static openings clear and undamaged."],
-  taxi0: ["Before taxi", { alt: "set, within 75 ft of field elev.", vsi: "near zero", asi: "zero", comp: "full, swings, near heading" }, "Set the altimeter; it must read within 75 ft of field elevation. VSI near zero (or use its reading as zero)."],
+  taxi0: ["Before taxi", { alt: "check against known elevation", vsi: "near zero", asi: "zero", comp: "full, swings, near heading" }, "Set local pressure and compare with known elevation. A difference of 75 ft or more calls for evaluation. Check for a near-zero VSI reading."],
   taxi: ["Taxi", { tc: "turns right way, ball opposite", hi: "turns correctly", comp: "turns correctly", ai: "steady, no odd sounds" }, "In turns the turn coordinator shows the turn and the ball goes the other way; headings change correctly; the attitude indicator stays steady. Suction in range."],
   roll: ["Takeoff roll", { asi: "comes alive, rising steadily" }, "The airspeed comes alive early and increases at a normal rate. If not, abort while you have runway."],
 };
