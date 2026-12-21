@@ -1,7 +1,7 @@
 // The learner can record what was covered and keep one clear action per
 // entry. The same stable course keys are used for plans, page notes and links.
 import { h, toast } from "../core/util.js?v=c7741bf882";
-import { pagesOf } from "../core/flow.js?v=c7741bf882";
+import { pagesOf, pageBlind } from "../core/flow.js?v=c7741bf882";
 import { entries, entryTarget, removeEntry, setEntry, today } from "../core/study.js?v=c7741bf882";
 import { LESSONS, ORDER } from "../../data/catalog.js?v=c7741bf882";
 import { STAGES } from "../../data/course.js?v=c7741bf882";
@@ -76,6 +76,44 @@ export function lessonPlan(id) {
   const notes = h("a",{href:"#/notebook"},"My study notes →");
   const box = h("div",{class:"lesson-plan"}, action, notes);
   action.onclick = () => editor(box,()=>notes.focus({preventScroll:true}),{key:id});
+  return box;
+}
+
+// Review prompts are starter text for a new entry. Only an explicit save
+// writes to the plan. Never replace a learner's own words for that page.
+export function practiceGoals(goals, open = false) {
+  const options = goals.map(([key, label, next]) => ({
+    key, label, next, page:entryTarget(key), misses:pageBlind(...key.split("/"))
+  })).filter(g => g.page);
+  if (!options.length) return null;
+  options.sort((a,b) => b.misses - a.misses);
+  const box = h("details",{class:"check-pages practice-goals", open},
+    h("summary",{},"Choose a practice goal"));
+  const list = h("div",{class:"goal-picks",role:"group","aria-label":"Practice goals"});
+  const goal = h("p",{"aria-live":"polite"});
+  const jump = h("a");
+  const choose = h("button",{type:"button",class:"btn","aria-haspopup":"dialog"});
+  const saved = h("a",{href:"#/notebook"},"View my plan →");
+  const render = selected => {
+    const {key, next, page, misses} = selected;
+    [...list.children].forEach((btn,i) => btn.setAttribute("aria-pressed",String(options[i] === selected)));
+    goal.textContent = next;
+    jump.textContent = (misses ? "Blind spot · " : "") + page.code + " · " + page.title + "\u00a0→";
+    jump.href = page.href;
+    const added = entries().some(e => e.key === key && e.next && !e.done);
+    saved.hidden = !added;
+    choose.textContent = added ? "Add another goal" : "Edit and save";
+    choose.onclick = () => editor(box,() => {
+      render(selected);
+      const focus = saved.hidden ? choose : saved;
+      focus.focus({preventScroll:true});
+    }, { key, next });
+  };
+  for (const option of options) list.append(h("button",{
+    type:"button",onclick:()=>render(option)
+  },option.label));
+  box.append(list,goal,jump,h("div",{class:"lesson-plan"},choose,saved));
+  render(options[0]);
   return box;
 }
 

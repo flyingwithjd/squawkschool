@@ -1,4 +1,10 @@
 export default {
+  goals: [
+    ["fl6/rect","Spot drift","Choose two landmarks on a rectangular course with my instructor. Call out the first change in spacing and check whether my correction holds the line."],
+    ["fl4/dec","Turn onto final","Have my instructor change the wind on a pattern sketch. Pick an earlier turn cue and agree on the sign that would make me go around."],
+    ["gl2/ignition","Check the run-up","Use our handbook and sample tachometer readings to check both magneto drops and the split. Explain what would stop the departure."],
+    ["fl4/exec","Fly the go-around","Chair-fly a go-around with my instructor. Point out what the nose will do as I add power, then name the speed and flap checks for our airplane."],
+  ],
   sections: [
     { id: "what", label: "Flight review · AFH 2 · PHAK 2", title: "Your next flight with an instructor",
       body: `<p>Choose a maneuver you’d like to try again with your instructor. Start with one specific observation. Here’s an example from a rectangular course.</p>`,

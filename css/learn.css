@@ -353,6 +353,15 @@
 .lesson-recap { margin-top:24px; }
 .lesson-recap .check-pages { margin:0; }
 .lesson-recap .check-pages + .check-pages { border-top:0; }
+.practice-goals .goal-picks { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 14px; }
+.practice-goals .goal-picks button { min-height:44px; padding:6px 12px; background:var(--panel); border:1px solid var(--line);
+  color:var(--ink); border-radius:9px; font:600 15px/1.35 var(--sans); cursor:pointer; }
+.practice-goals .goal-picks button[aria-pressed=true] { color:var(--acc); border-color:currentColor; background:#ffb24512; }
+.practice-goals .goal-picks button:hover { border-color:currentColor; }
+.practice-goals > p { font-size:17px; line-height:1.48; margin-block:6px; }
+.practice-goals > a { font-size:15px; text-wrap:balance; }
+.reader .practice-goals .lesson-plan { margin-top:6px; }
+.reader .practice-goals a[hidden] { display:none; }
 .lesson-recap .kc-detail .btn { margin-bottom:14px; }
 .lesson-recap + .btn.ghost { margin-top:18px; }
 .reader .cp-btns { margin:22px 0; }

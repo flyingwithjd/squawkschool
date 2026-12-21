@@ -1,5 +1,10 @@
 // Original practice decisions. No test score is required to continue.
 export default {
+  goals: [
+    ["gl8/taf","Change the return time","Move my arrival across a TAF change group. Mark which conditions might apply at each time and explain when I’d change plans."],
+    ["gl10/wx","Check cloud clearance","Take the same weather into a different airspace class. Look up the visibility and cloud clearance I need and compare them with my own limits."],
+    ["gl12/how","Keep a way out","Sketch the valley and a lowering cloud base with my instructor. Mark my last comfortable turn-around point and a safer alternative."],
+  ],
   sections: [
     { id: "what", label: "Stage 2 review · AWH 24, 27 · 14 CFR 91.155", title: "Will the weather hold?",
       body: `<p>It’s 2200Z on the 12th. Conditions at the Class D airport look good now. Your return is planned for 0100Z on the 13th. Read this excerpt from a TAF valid through 1200Z on the 13th.</p>`,

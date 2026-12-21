@@ -1,4 +1,4 @@
-import { lessonPlan } from "./study-plan.js?v=c7741bf882";
+import { lessonPlan, practiceGoals } from "./study-plan.js?v=c7741bf882";
 import { savedPages } from "../core/study.js?v=c7741bf882";
 import { studyPage } from "./study-page.js?v=c7741bf882";
 import { lessonOutline, icon } from "./study-tools.js?v=c7741bf882";
@@ -489,13 +489,17 @@ function build(p, L, id, secIdx, exampleIndex, prompts, {ACTIVITIES = {}, OPENER
       if (nextUnit) return h("a", { ...attrs, href: readingLink(nextUnit.id), onclick: done }, "Next · " + nextUnit.title);
       return h("a", { ...attrs, href: "#/notebook", onclick: done }, "My study notes");
     };
-    const followUp = () => {
+    const followUp = (afterCheck = false) => {
       const el = h("div", { class: "lesson-recap" });
       const revisit = sections.filter(s => ls.read.includes(s.id) && pageBlind(id, s.id));
       if (revisit.length) {
         const topics = h("details", { class: "check-pages" }, h("summary", {}, `Blind spots across this lesson · ${revisit.length} page${revisit.length === 1 ? "" : "s"}`));
         for (const s of revisit) topics.append(h("a", { href: `#/lesson/${id}/${s.id}` }, s.title || s.label));
         el.append(topics);
+      }
+      if (L.goals) {
+        const picks = practiceGoals(L.goals, afterCheck);
+        if (picks) el.append(picks);
       }
       const extra = h("details", { class: "check-pages kc-detail" }, h("summary", {}, "More practice and progress"));
       const st = stats(bank);
@@ -551,7 +555,7 @@ function build(p, L, id, secIdx, exampleIndex, prompts, {ACTIVITIES = {}, OPENER
             sess?.destroy?.(); runKC(session, box, nx); box.scrollIntoView({block:"start"});
           }}, `Practice ${nx.length} more`));
           buttons.append(h("button", { class: "btn ghost", type: "button", onclick: backTo }, "Course"));
-          return h("div", { class: "kc-end" }, buttons, followUp());
+          return h("div", { class: "kc-end" }, buttons, followUp(true));
         }
       });
     }

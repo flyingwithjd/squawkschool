@@ -1,5 +1,10 @@
 // Original practice decisions. No test score is required to continue.
 export default {
+  goals: [
+    ["gl14/calc","Recheck fuel","Time a leg between two checkpoints. Recalculate groundspeed, arrival and fuel remaining. Name the first point where I’d divert."],
+    ["gl15/apt","Check the lights","Find lighting and activation details for two airports. Decide what I’d do if the lights at my first choice were unavailable."],
+    ["gl14/lost","Plan a diversion","Pick a reachable alternate. Explain how I’d turn toward it safely and estimate the new time and fuel before refining the plan."],
+  ],
   sections: [
     { id: "what", label: "Stage 3 review · PHAK 16 · 14 CFR 91.151", title: "You’re running late",
       body: `<p>You’re flying from A to B. Two checkpoints show that the groundspeed in your plan was optimistic. Do the calculation before deciding whether you can afford to continue.</p>

@@ -1,5 +1,10 @@
 // Original practice decisions. No test score is required to continue.
 export default {
+  goals: [
+    ["gl5/wbgraph","Change the load","Plot our load before and after adding a bag. Check the baggage limit and show where the takeoff and landing points fall on the envelope."],
+    ["gl5/tochart","Check the trees","Use a takeoff chart to compare ground roll with distance over a 50 ft obstacle. Change the wind and explain when I’d pick a different runway."],
+    ["gl5/shift","Move a bag","Predict how moving a bag forward will change the balance. Check my prediction with moments and explain why total weight stays the same."],
+  ],
   sections: [
     { id: "what", label: "Stage 1 review · PHAK 10, 11", title: "There’s one more bag",
       body: `<p>A friend arrives with a 30 lb bag. The day has warmed up since you checked performance. Start with the load sheet and decide how much of the bag could come along.</p>`,
