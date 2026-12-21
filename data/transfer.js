@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "ap4-02": [
+    "Taxiing from the other side of the same runway, you face 33-15. Where is the threshold for 15 now?",
+    "To your right", "Still on your left",
+    "Each sign arranges the runway ends from your viewpoint as you face it. Read its order before looking for traffic.", "AIM 2-3-8"
+  ],
+  "fg65-1": [
+    "ATC instead instructs you to hold short of the ILS critical area. Which panel and marking go together?",
+    "Red ILS and a yellow ladder", "Red 4-APCH and four yellow lines",
+    "The ladder protects signal guidance. An APCH sign identifies a runway’s approach-area limit. Match your stop to the specific instruction.", "AIM 2-3-5 · AIM 2-3-8"
+  ],
   "ap3-01": [
     "Leaving the runway you see the dashed pair first. Your nose is clear of all four lines. Can you report clear?",
     "Wait until every part is across", "Yes, the nose passed the marking",

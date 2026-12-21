@@ -121,7 +121,7 @@ export const ACTIVITIES = {
   "ap3/lahso": ["Try 2,500 ft, then touch down 400 ft long. Can a pilot who knows LAHSO still stop in time? What should a student say?"],
   // AP4 · Airport Signs
   "ap4/learn": ["Pick a red sign, a black sign and a yellow sign. Say what each one tells you."],
-  "ap4/drill": ["Read the sign before looking at the choices. Try a different group when you’re ready."],
+  "ap4/drill": ["Cover the choices and say the whole message. After a miss, compare the two signs side by side."],
   // AP5 · Airport Lighting
   "ap5/papi": ["Move the glidepath up and down. Count the red lights at each height."],
   "ap5/vasi": ["Compare Low, On and High. Watch the near and far bars separately."],
