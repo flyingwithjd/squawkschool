@@ -128,8 +128,8 @@ export const ACTIVITIES = {
   "ap5/rwy": ["Look at the red lights before crossing. Does your decision change when the lights go out?", "Compare 6,000 ft and 3,000 ft. Where does the yellow start on each? Then find the taxiway edges."],
   "ap5/bcn": ["Use Key the mic to activate the example lights. Then select Beacon and compare the flashes."],
   // AP6 · Wind Indicators & Light Signals
-  "ap6/seg": ["Turn the wind around. Watch the sock, runway number and traffic pattern together."],
-  "ap6/gun": ["Keep one signal selected and switch between On the ground and In flight. What changes?"],
+  "ap6/seg": ["Keep the wind at 240°. Switch from Field A to Field B. Trace the short arm onto final for Runway 27."],
+  "ap6/gun": ["Compare flashing green in flight and on the ground. Then test yourself on the mixed signals."],
   // AP7 · Towered & Nontowered
   "ap7/ctaf": ["Read or play the call. Find the runway and leg, then choose the matching aircraft position."],
   "ap7/rwy": ["Predict which runway faces the wind. Turn the wind 180° and check the new headwind component."],

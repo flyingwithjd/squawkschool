@@ -1,48 +1,138 @@
-// ATC light gun signals (AIM 4-3-13; 14 CFR 91.125). Pick where you are, tap a signal, read its meaning.
-import { frame, chips, svg, loop, FAINT, FAINT2, INK } from "./base.js?v=c7741bf882";
-import { s, reduced } from "../core/util.js?v=c7741bf882";
-import { T, sidePlane } from "./shapes.js?v=c7741bf882";
-const COL = { g: "#39D98A", r: "#FF4D4D", w: "#FFF7E0" };
-const SIG = {
-  sg: ["Steady green", ["g"], "steady", "Cleared for takeoff", "Cleared to land"],
-  fg: ["Flashing green", ["g"], "flash", "Cleared to taxi", "Return for landing (to be followed by steady green at the proper time)"],
-  sr: ["Steady red", ["r"], "steady", "Stop", "Give way to other aircraft and continue circling"],
-  fr: ["Flashing red", ["r"], "flash", "Taxi clear of the runway in use", "Airport unsafe, do not land"],
-  fw: ["Flashing white", ["w"], "flash", "Return to starting point on airport", "Not applicable"],
-  rg: ["Alternating red and green", ["r", "g"], "alt", "Exercise extreme caution", "Exercise extreme caution"],
+// Aircraft column of 14 CFR 91.125. AIM 4-2-13 distinguishes arrivals
+// from departures when acknowledging the tower in daylight.
+import { frame, chips, svg } from "./base.js?v=c7741bf882";
+import { h, s, shuffle } from "../core/util.js?v=c7741bf882";
+import { aircraft, halo } from "./drafting.js?v=c7741bf882";
+import { path, line, box, dot, many, dim, ink } from "./plot.js?v=c7741bf882";
+import { responsive } from "./phone.js?v=c7741bf882";
+
+const red="#ff656b",green="#66f5a3",white="#fff6da";
+const signals = {
+  sg: ["Steady green",green,"Cleared for takeoff","Cleared to land"],
+  fg: ["Flashing green",green,"Cleared to taxi","Return for landing"],
+  sr: ["Steady red",red,"Stop","Give way and continue circling"],
+  fr: ["Flashing red",red,"Taxi clear of the runway in use","Airport unsafe. Do not land."],
+  fw: ["Flashing white",white,"Return to your starting point","No airborne meaning"],
+  rg: ["Alternating red and green",red,"Exercise extreme caution","Exercise extreme caution"]
 };
-import { responsive, vb } from "./phone.js?v=c7741bf882";
-export const mount = responsive(build);
-function build(host, opts, P, saved) {
-  const F = frame(host, { cls: P ? "capin" : "", corners: { tl: "Light gun signals", tr: "AIM 4-3-13" } });
-  const el = svg(F.stage, vb(F, P, [0, 0, 1600, 900], [250, 72, 1150, 830])), fs = P ? 38 : 14; const g = s("g", {}, el);
-  // The tower and pavement stay still. Aircraft position and beam angle
-  // change together, with the signal retaining its instructional color.
-  const wire=(d,fill="none",stroke="#89a2bd",w=3)=>s("path",{d,fill,stroke,"stroke-width":w,"stroke-linejoin":"round"},g);
-  wire("M265 760 H1390 M280 798 H1080 M300 810 H1060","none","#465c76");
-  wire("M1182 760 L1207 388 H1313 L1338 760Z","#182839");
-  wire("M1224 760 L1238 388 M1296 760 L1282 388 M1199 510 H1321 M1189 655 H1331","none","#49647e");
-  wire("M1172 356 H1348 L1312 405 H1208Z M1160 266 H1360 L1346 285 H1174Z","#30455b");
-  wire("M1159 285 H1361 L1336 357 H1184Z","#0a1522");
-  wire("M1216 285 L1226 357 M1260 285 V357 M1304 285 L1294 357 M1150 363 H1370 M1252 266 V190 M1290 266 V228 M1234 215 H1270");
-  T(g,1260,826,"tower",{anchor:"middle",size:P?36:21,op:.85});
-  const beam=s("path",{fill:COL.g,opacity:.08},g);
-  const plane=sidePlane(g,{stroke:INK,w:7});
-  const you=T(g,535,0,"",{anchor:"middle",size:P?36:21,op:.9});
-  const lamp = s("circle", { cx: 1190, cy: 320, r: 26, fill: COL.g }, g), halo = s("circle", { cx: 1190, cy: 320, r: 80, fill: COL.g, opacity: 0.2, filter: "url(#gw2)" }, g);
-  let where = saved.where ?? opts.where ?? "ground", k = saved.k ?? "sg";
-  const paint = (c, o) => { [lamp, halo, beam].forEach((e) => e.setAttribute("fill", COL[c])); lamp.setAttribute("opacity", o); halo.setAttribute("opacity", 0.25 * o); beam.setAttribute("opacity", 0.1 * o); };
-  const run = loop(F, (now) => { const [, cols, kind] = SIG[k]; if (kind === "steady") paint(cols[0], 1); else if (kind === "flash") paint(cols[0], Math.floor(now / 450) % 2 ? 1 : 0.05); else paint(cols[Math.floor(now / 700) % 2], 1); });
-  function show() { const [name, cols, , gnd, air] = SIG[k]; if (reduced()) paint(cols[0], 1); const m = where === "ground" ? gnd : air;
-    const taxi=where==="ground", y=taxi?693:340;
-    plane.setAttribute("transform",`translate(535 ${y}) scale(-.7 .7)`);
-    beam.setAttribute("d",`M1190 320 L495 ${y-144} L495 ${y+62} Z`);
-    you.setAttribute("y",taxi?540:500);
-    you.textContent=taxi?"YOU · TAXIING":"YOU · IN THE PATTERN";
-    F.caption(name + (where === "ground" ? " · on the ground" : " · in flight"), m);
-    F.explain(`In daylight, acknowledge tower transmissions or light signals by moving the ailerons or rudder; at night, blink the landing or navigation lights. A light signal can only approve or disapprove what you seem to be about to do. If the radio fails after leaving the parking area, watch the tower for light signals and keep monitoring the tower frequency. <span class="src">AIM 4-3-13</span>`); }
-  chips(F.ctrl, [["ground", "On the ground"], ["air", "In flight"]], where, (v) => { where = v; show(); }, { label: "Where you are" });
-  chips(F.ctrl, Object.entries(SIG).map(([id, v]) => [id, v[0]]), k, (v) => { k = v; show(); }, { label: "Signal" });
-  show(); run.start();
-  return { snapshot: () => ({ where, k }), destroy: () => F.destroy() };
+const keys=Object.keys(signals);
+const positions=[["ground","On the ground"],["air","In flight"]];
+const meaning=(where,k)=>signals[k][where==="ground"?2:3];
+const column=(where,k)=>where==="ground"?["At the hold line","On the taxiway","On the ground","On the runway","On the taxiway","On the ground"][keys.indexOf(k)]:"In flight";
+const caution={
+  sg:["Steady green clears a ground aircraft for takeoff. Flashing green would only allow taxi.","A steady green is your landing clearance. Continue only if it’s safe."],
+  fg:["Stay clear of runways without specific authorization. Resolve any uncertainty about your route.","Return for landing and keep watching the tower. Look for a steady green landing clearance."],
+  sr:["Stop. Flashing red would tell you to clear the runway in use.","Keep circling and give way to other traffic. Flashing red would mean the airport is unsafe."],
+  fr:["Taxi clear of the runway in use. Steady red would mean stop.","The airport is unsafe. Do not land. Steady red would tell you to give way and keep circling."],
+  fw:["Go back to your starting point on the airport.","This is a ground signal. Check whether the signal is meant for you. You have no landing clearance from it."],
+  rg:["Look for a hazard. This warning grants no movement clearance.","Look for a hazard. The warning does not clear you to land."]
+};
+const tower=path("M284 167L290 77H310L318 167Z",dim,1,"#162739")+
+  path("M288 108H313M286 135H315M293 166L296 81M305 81L309 166","#48647e",.8)+
+  path("M274 72H326L311 83H289Z M273 48H327L323 53H277Z",dim,.9,"#33465e")+
+  path("M276 54H324L319 71H281Z","#84add0",1,"#0c1a27")+
+  path("M289 54L291 70 M301 54V70M313 54L311 70M271 72H329M298 48V27M307 48V39M292 33H305",dim,.9)+
+  dot(298,27,1.3,red);
+const field=path("M0 151L18 140 45 151 95 128 136 151 187 134 202 138 236 122 282 140 296 132 337 141 360 126V169H0Z","#2d415a",.9,"#122338")+
+  path("M0 161L45 155 81 157 124 151 162 143 217 158 252 146 304 158 360 146V169H0Z","#374d68",.8,"#172737")+
+  path("M212 163V149L228 142 244 149V163M246 163V154H278V163","#556982",1,"#12202f")+
+  box(216,151,24,11,"#182335","#435e7b",0)+
+  many(5,i=>line(220+i*4,152,220+i*4,161,"#506884",.7))+
+  box(0,163,360,29,"#192738","none",0)+line(0,163,360,163,"#7f98b3",1)+
+  many(10,i=>halo(14+i*36,163,6,white))+line(0,180,360,180,"#778fac",1.5,"30 22")+
+  line(0,190,360,190,"#57718d",1);
+const indicator=(color)=>dot(282,62,23,color+"12")+dot(282,62,16,color+"24")+
+  dot(282,62,10,color+"4a")+dot(282,62,7,color)+dot(282,62,3.5,white);
+
+export const mount=responsive(build);
+function build(host,opts,_phone,saved){
+  const F=frame(host,{cls:"capin light-gun",heading:true,corners:{tl:"Tower signals",tr:"AIM 4-3-13"}});
+  F.stage.style.aspectRatio="360/192";
+  const el=svg(F.stage,"0 0 360 192");
+  s("g",{},el).innerHTML=field+tower;
+  const rays=s("g",{},el),plane=s("g",{class:"gun-aircraft"},el);
+  plane.innerHTML=aircraft(0,0,172);
+  const result=h("span",{role:"status",class:"gun-result"});
+  const place=s("text",{"font-size":14,"text-anchor":"middle",x:94,fill:ink},el);
+  const strip=h("div",{class:"viz-key gun-key","aria-live":"polite"});
+  F.stage.after(strip);
+  const settings=h("div",{class:"gun-options"}),choices=h("div",{class:"gun-choices"});
+  const mode=h("button",{type:"button",class:"chip gun-test"});
+  const next=h("button",{type:"button",class:"chip gun-next"},"Next signal →");
+  F.ctrl.append(settings,choices,result,h("div",{class:"gun-round"},mode,next));
+  let where=saved.where??opts.where??"ground",k=saved.k??"fg",round=saved.round??null;
+  const position=chips(settings,positions,where,v=>{where=v;show()},{label:"Where you are"});
+  const pattern=chips(settings,keys.map(key=>[key,signals[key][0]]),k,v=>{k=v;show()},{label:"Signal"});
+  const card=()=>round?.cards[round.i]??[where,k];
+  function show(){
+    const [location,key]=card(),[name,color]=signals[key],ground=location==="ground";
+    const flash=key.startsWith("f"),alt=key==="rg",context=column(location,key);
+    el.setAttribute("aria-label",context+". "+name);
+    el.dataset.signal=key;
+    el.dataset.location=location;
+    const y=ground?142:69;
+    plane.setAttribute("transform",`translate(96 ${y}) rotate(${ground?0:-2})`);
+    place.textContent=context;
+    place.setAttribute("y",ground?97:114);
+    const beam=c=>path(`M282 62L109 ${y-26}V${y+16}Z`,"none",0,c+"17")+indicator(c);
+    rays.innerHTML=`<g class="gun-primary">${beam(color)}</g>`+(alt?`<g class="gun-second">${beam(green)}</g>`:"");
+    const samples=h("span",{class:"gun-samples","aria-hidden":"true"});
+    for(let i=0;i<6;i++)samples.append(h("i",{style:"background:"+(i%2?(flash?"transparent":alt?green:color):color)}));
+    strip.replaceChildren(h("b",{},name),samples);
+    settings.hidden=!!round;choices.hidden=!round;
+    mode.textContent=round?"Explore signals":"Test yourself";
+    next.hidden=!round?.answer;
+    if(round)ask(key,location);
+    const solution=meaning(location,key);
+    result.textContent=round?.answer?(round.answer===key?"Correct. ":"Check again. ")+solution:"";
+    if(round&&!round.answer){
+      F.caption("","");
+      F.explain("");
+      return;
+    }
+    if(round)F.caption("","");
+    else F.caption(context,solution);
+    const ack=key==="fw"&&!ground?"":(ground?
+      " In daylight, move the ailerons or rudder to acknowledge on the ground.":
+      " In daylight in flight, rock the wings to acknowledge when safe.")+
+      " At night, blink the landing or navigation lights.";
+    F.explain(caution[key][ground?0:1]+ack+' <span class="src">AIM 4-2-13, 4-3-13 · 14 CFR 91.125</span>');
+  }
+  function ask(key,location){
+    choices.replaceChildren(h("span",{class:"label"},`${round.i+1} / ${round.cards.length} · What does it mean?`));
+    // Each distractor belongs to this same column. Seeing an airborne
+    // clearance among two ground actions must not give away the answer.
+    round.order??=shuffle([key,...shuffle(keys.filter(x=>x!==key)).slice(0,2)]);
+    for(const id of round.order){
+      const button=h("button",{type:"button",class:"chip","data-key":id},meaning(location,id));
+      if(round.answer){
+        button.disabled=true;
+        if(id===key||id===round.answer){
+          const correct=id===key;
+          button.classList.add(correct?"right":"missed");
+          button.prepend(correct?"✓ ":"× ");
+        }
+      }else button.onclick=()=>{
+        round.answer=id;
+        show();
+        next.focus({preventScroll:true});
+      };
+      choices.append(button);
+    }
+    next.textContent=round.i+1===round.cards.length?"Finish set":"Next signal →";
+  }
+  function advance(start){
+    if(start){
+      round={i:0,cards:shuffle(positions.flatMap(([loc])=>keys.map(id=>[loc,id])))};
+    }else if(round.i+1<round.cards.length){
+      round.i++;round.order=null;round.answer=null;
+    }else round=null;
+    show();
+    (round?choices.querySelector("button"):mode).focus({preventScroll:true});
+  }
+  mode.onclick=()=>{if(round){round=null;show()}else advance(true)};
+  next.onclick=()=>advance(false);
+  // The exploratory selections are untouched during the mixed practice.
+  show();
+  return {snapshot:()=>({where:position.value,k:pattern.value,round}),destroy:()=>F.destroy()};
 }

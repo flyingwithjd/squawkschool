@@ -303,10 +303,10 @@ export const SCEN3 = {
       set: "Your radio fails on a taxiway at a towered airport. You’ve stopped clear of the runway, the tower can see you and you’ve established that the light signals are for you.",
       steps: [
         { q: "Tower directs a flashing green light at you. What does it authorize?", o: [
-          ["Taxi as authorized.", "best", "On the ground, flashing green clears you to taxi. Resolve any doubt about the route and stay short of runways without specific authorization."],
+          ["Taxi on the understood route, holding short of runways.", "best", "On the ground, flashing green clears you to taxi. Resolve any doubt about the route and stay short of runways without specific authorization."],
           ["Take off when ready.", "poor", "Steady green on the ground clears takeoff. You saw a flashing light."],
           ["Return to parking.", "poor", "Flashing white directs you back to the starting point on the airport."]] },
-        { q: "In a separate exercise you’re on the runway. Tower directs a flashing red light at you. What do you do?", o: [
+        { q: "Later, after an authorized crossing begins, tower flashes red at you while you’re still on the runway. What now?", o: [
           ["Taxi clear of the runway in use.", "best", "On the ground, flashing red tells you to clear the active runway. Acknowledge as appropriate when safe."],
           ["Stop in position on the runway.", "poor", "Steady red means stop on the ground. Check the flashing pattern too."],
           ["Return to your original parking spot.", "poor", "That’s flashing white. The flashing red instruction is to get clear of the runway."]] }],
@@ -314,8 +314,8 @@ export const SCEN3 = {
     { id: "circle", t: "The segmented circle", reading: "ap6/seg", acs: ["PA.III.B.R1"], src: "14 CFR 91.126(b) · AIM 4-3-3 · AIM 4-3-4",
       set: "You’re joining the pattern at an unfamiliar non-towered airport. The segmented circle and its traffic pattern indicators are visible, and the airport information confirms the same traffic direction.",
       steps: [
-        { q: "The indicators show right traffic for Runway 27, the runway you’ll use. How should you join?", o: [
-          ["Plan right turns for this runway.", "best", "Follow the indicated pattern, determine the traffic flow, self-announce as appropriate and avoid other aircraft."],
+        { q: "You’ll land west on 27. The short arm at its approach end reaches north, so you’ll fly south on base. Which way will you turn?", o: [
+          ["Plan right turns for this runway.", "best", "From southbound base to westbound final is a right turn. Check the traffic flow, self-announce as appropriate and avoid other aircraft."],
           ["Use left turns as the general rule.", "poor", "Left is the usual default only in the absence of a different published or indicated direction."],
           ["Copy the last aircraft on the radio.", "poor", "Another pilot may be using the opposite end or making a mistake. Verify your own runway and direction."]] },
         { q: "The windsock is fully extended. Can you read an exact wind speed from it?", o: [

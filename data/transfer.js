@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "fg49-2": [
+    "You’re landing north on 36. The short arm at the approach end runs west from its corner. What turn takes you from base onto final?",
+    "A left turn", "A right turn",
+    "Start at the west tip. Fly east on base, then turn left to face north along the runway. Trace toward the corner, then toward the circle.", "AIM 4-3-4"
+  ],
+  "ap6-15": [
+    "At the same holding point the signal changes to flashing green before you move. Does flashing green authorize takeoff?",
+    "No. It is a taxi clearance", "Yes. Green authorizes takeoff in either pattern",
+    "On the surface steady green is the takeoff signal. Flashing green only authorizes taxi. Stay short and resolve uncertainty with tower.", "14 CFR 91.125 · AIM 4-3-13"
+  ],
   "ap5-01": [
     "One white lamp on an on-path four-light PAPI turns red. Which way did your eye move relative to the path?",
     "Below it", "Above it",

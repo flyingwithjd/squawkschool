@@ -77,8 +77,8 @@ export default {
     ],
     ap6: [
       // Figure 49: segmented circle (AIM 2-3-6, 4-3-4)
-      Q("fg49-1", "ap6.fig", "seg", [49], "Runway 4-22 still shows its numbers but has a cross near each end. It is most likely", ["Temporarily closed", "Permanently closed", "Open for takeoffs only", "Open, with a displaced threshold"], "Crosses only at each end mark a temporary closure. A permanently closed runway has its numbers and threshold markings removed and crosses at each end and every 1,000 ft.", "AIM 2-3-6"),
-      Q("fg49-2", "ap6.fig", "seg", [49], "What do the L-shaped markers outside this segmented circle indicate?", ["The direction of turns in the traffic pattern", "The best runway for the current wind", "Permitted taxi directions on the apron"], "Traffic pattern indicators are paired with the landing strip indicators and show the direction of turns when the pattern is not the standard left-hand one. The triangle in the middle is a tetrahedron: its small end points in the direction of landing.", "AIM 4-3-4"),
+      Q("fg49-1", "ap6.fig", "seg", [49], "Runway 4–22 still shows both numbers but has an X near each end. What does this suggest?", ["Temporarily closed", "Permanently closed", "Open for takeoffs only", "Open, with a displaced threshold"], "Treat the runway as closed. End crosses with the numbers still in place suggest temporary closure. Permanent closure normally removes the designations and repeats crosses at 1,000 ft intervals. Check NOTAMs because a temporary closure may have no visible X.", "AIM 2-3-6"),
+      Q("fg49-2", "ap6.fig", "seg", [49], "What do the L-shaped markers outside this segmented circle indicate?", ["The direction of turns in the traffic pattern", "The best runway for the current wind", "Permitted taxi directions on the apron"], "Look outside the segmented circle. The long sides parallel the runways. The short arms show the base legs. Trace each base toward its corner to find the turn onto final. The separate triangle inside is the landing direction indicator.", "AIM 4-3-4"),
     ],
     ap3: [
       // Figure 64: airport markings (AIM 2-3-5, 2-3-6)

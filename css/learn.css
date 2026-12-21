@@ -3156,3 +3156,46 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.runway-ends .quizrow { flex:1 1 100%; min-width:0; }
 .viz.runway-ends .quizrow p { margin:0 0 8px; line-height:1.4; }
 .viz.runway-ends .quizrow .chip { line-height:1.2; white-space:normal; }
+
+/* Light gun. The steady strip shows the color sequence even with motion off. */
+.light-gun .gun-key,.light-gun .gun-round {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.light-gun .gun-key {padding:10px 14px;font:500 14px/1.4 var(--sans);border-top:1px solid var(--line)}
+.gun-samples {display:flex;gap:4px;}
+.gun-samples i {width:12px;height:8px;border-radius:3px;border:1px solid #71829588}
+.viz.light-gun .ctrl,.light-gun :is(.gun-options,.gun-choices):not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start}
+.light-gun .gun-options .chips {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.light-gun .gun-choices .chip {text-align:left;justify-content:flex-start}
+.light-gun .gun-choices .chip:disabled {opacity:.72}
+.light-gun .gun-choices .chip:is(.right,.missed) {opacity:1}
+.light-gun .gun-choices .right {color:#99ebc4;border-color:#57ba92;background:#102a26}
+.light-gun .gun-choices .missed {color:#ffa995;border-color:#d66e5b;background:#311d23}
+.light-gun .gun-round {gap:6px}
+.light-gun .gun-test,.light-gun .gun-next {flex:1 0 auto}
+.light-gun .gun-next,.light-gun .gun-options:not([hidden])~.gun-round .gun-test {color:var(--gold)}
+.viz.light-gun .chip {font-size:14px;min-height:44px;height:auto;padding:8px 6px;line-height:1.25;white-space:normal}
+.light-gun .gun-next[hidden],.light-gun .caption:empty {display:none}
+.light-gun .gun-second {opacity:0}
+.light-gun .gun-aircraft {filter:brightness(1.7) drop-shadow(0 0 .35px #fff)}
+.light-gun .gun-result {font:600 16px/1.45 var(--sans)}
+.light-gun .gun-result:empty {display:none}
+.light-gun button.gun-test {justify-content:center;text-align:center}
+@media (prefers-reduced-motion:no-preference){
+  .light-gun :is([data-signal^=f],[data-signal=rg]) .gun-primary {animation:gun-pulse .96s steps(1,end) infinite}
+  .light-gun .gun-second {animation:gun-pulse .96s steps(1,end) -.48s infinite}
+}
+@keyframes gun-pulse {0% {opacity:1} 50% {opacity:0}}
+
+.viz.segc .seg-ch .chips {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:1;gap:6px}
+.viz.segc .seg-ch .chip {font-size:14px;min-height:44px;height:auto;white-space:normal;line-height:1.24;padding:6px}
+@media(max-width:950px){.viz.segc .seg-ch .seg-lab {display:none}}
+@media(max-width:365px){.viz.segc .seg-ch .chip {font-size:13px}}
+:is(.reader,.lab-practice) .viz.paired.segc > .ctrl {display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}
+.viz.paired.segc .seg-ch .seg-lab {display:none}
+.viz.paired.segc .seg-ro span {letter-spacing:.035em!important;white-space:normal;overflow:visible;line-height:1.35}
+@container lesson-visual (min-width:675px){
+  :is(.reader,.lab-practice) .viz.paired.segc .seg-ro {gap:10px}
+  :is(.reader,.lab-practice) .viz.paired.segc .seg-ro [data-k=xw] span {min-height:2.7em}
+  :is(.reader,.lab-practice) .viz.paired.segc .seg-sl {gap:10px;grid-template-columns:1fr}
+  :is(.reader,.lab-practice) .viz.paired.segc .seg-ch .chips .chip {padding-inline:4px}
+}
+@media(max-width:365px){.viz.paired.segc .seg-ro [data-k=xw] span {min-height:2.7em}}

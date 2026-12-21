@@ -149,7 +149,7 @@ export const GLOSSARY = {
   // Airport
   "Traffic pattern": { def: "A route that organizes arrivals and departures around a runway. The usual circuit includes departure, crosswind, downwind, base and final.", src: "AIM 4-3-2, 4-3-3 · AC 90-66C" },
   "Traffic pattern altitude": { def: "The height for entering and flying the level part of the pattern. For a light piston airplane the usual recommendation is 1,000 ft above the field. Check the Chart Supplement and observe cloud clearance requirements.", src: "AIM 4-3-3 · AC 90-66C" },
-  "Segmented circle": { def: "A ground marker system at some airports that shows the wind direction, landing direction and pattern direction.", src: "AIM 4-3-4" },
+  "Segmented circle": { def: "A broken ring of ground markers that can group wind, landing and traffic pattern indicators. At the approach end, trace the short arm of the L onto its long arm to find the base-to-final turn.", src: "AIM 4-3-4" },
   "Hot spot": { def: "A location that warrants special attention because of collision, runway incursion or wrong-surface risk. Look for a circle or ellipse for a surface hazard and a cylinder for a wrong-surface landing risk. Match the HS number with the description in the Chart Supplement.", src: "FAA Runway Safety · Hot Spot Standardized Symbology" },
   "VASI": { def: "Visual approach slope indicator. On a two-bar VASI you see the far bar red above the near white bar on path. Both red means low and both white means high.", src: "PHAK 14 · AIM 2-1-2" },
   "PAPI": { def: "Precision approach path indicator. A single row of four or two lights shows equal white and red on path. More red means low and more white means high. Line up visually with the runway.", src: "PHAK 14 · AIM 2-1-2" },

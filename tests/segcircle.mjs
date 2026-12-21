@@ -6,18 +6,14 @@
 //  * caption and readouts agree with the computed components; calm and crosswind never claim "Runway N"
 //  * indicator geometry (AC 150/5340-5D Fig. 1, AIM 4-3-4): each runway end has an L outside the circle; the landing strip
 //    indicator is in line with the runway and longer than the traffic pattern indicator, which is joined at its outer end and
-//    points to the pattern side (north for both 27 right and 9 left); 27's L is east of the circle, 9's west; caption agrees
+//    points to the pattern side (north at A and south at B); 27's L is east of the circle, 9's west; caption agrees
 //  * SVG labels never overlap each other and stay inside the stage
-import { createRequire } from "module"; const require = createRequire("/workspace/pgs-build/");
-const { chromium } = require("playwright-core");
-const route = process.argv[2] || "#/lesson/ap6/0";
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-let bad = 0;
-for (const [w, hh] of [[1440, 900], [1024, 768], [744, 1133], [390, 844]]) {
-  const ctx = await b.newContext({ viewport: { width: w, height: hh }, hasTouch: w < 1100, isMobile: w < 500, reducedMotion: "reduce" }); const pg = await ctx.newPage();
-  await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} });
-  const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
-  await pg.goto("http://localhost:8765/index.html" + route); await pg.waitForTimeout(1200);
+import assert from "node:assert/strict";
+import {diagramTest} from "./viz-driver.mjs";
+
+await diagramTest(async({p:pg,open,width:w,fit})=>{
+  const figure=await open("ap6/seg",".viz.segc");
+  await fit(figure,44);
   const res = await pg.evaluate(() => {
     const v = document.querySelector(".viz.segc"); if (!v) return { probs: ["no .viz.segc on the page"] };
     const probs = [], n180 = (a) => ((a % 360) + 540) % 360 - 180, D = Math.PI / 180;
@@ -35,7 +31,7 @@ for (const [w, hh] of [[1440, 900], [1024, 768], [744, 1133], [390, 844]]) {
       if (state !== want) probs.push(`${tag}: state ${state}, expected ${want}`);
       if (want === "into" && rw !== (Math.abs(D27) < 85 ? "27" : "9")) probs.push(`${tag}: runway ${rw} is not the one most nearly into the wind`);
       if (want === "into" && head <= 0) probs.push(`${tag}: chosen runway has no headwind (${head.toFixed(2)})`);
-      const side = rw === "27" ? "right" : "left";
+      const side = (rw === "27") !== (v.dataset.field==="B") ? "right" : "left";
       const bigWant = { calm: "Calm wind", direct: "Direct crosswind", near: "Nearly direct crosswind", into: `Runway ${rw} · ${side} traffic` }[want];
       if (big !== bigWant) probs.push(`${tag}: caption "${big}", expected "${bigWant}"`);
       if (want !== "into" && /Runway \d/.test(big)) probs.push(`${tag}: caption names a runway in ${want}`);
@@ -44,7 +40,7 @@ for (const [w, hh] of [[1440, 900], [1024, 768], [744, 1133], [390, 844]]) {
       if (txt("hw") !== Math.abs(hd) + " kt" || lab("hw") !== (hd < 0 ? "tailwind" : "headwind")) probs.push(`${tag}: headwind readout ${txt("hw")} ${lab("hw")}, expected ${hd}`);
       if (txt("xw") !== xd + " kt") probs.push(`${tag}: crosswind readout ${txt("xw")}, expected ${xd} kt`);
       if (xd >= 1 && lab("xw") !== `crosswind · ${cross > 0 ? "right" : "left"}`) probs.push(`${tag}: crosswind side ${lab("xw")}`);
-      if (txt("tp") !== (rw === "27" ? "Right" : "Left")) probs.push(`${tag}: pattern readout ${txt("tp")}`);
+      if (txt("tp") !== (side === "right" ? "Right" : "Left")) probs.push(`${tag}: pattern readout ${txt("tp")}`);
       const ex = v.querySelector(".explain").textContent; if (want !== "into" && /most nearly into the wind: runway/.test(ex)) probs.push(`${tag}: explain picks a runway by wind in ${want}`);
       if (want === "into" && !ex.includes(`runway ${rw}, ${hd} kt headwind`)) probs.push(`${tag}: explain does not match components`);
       // SVG labels: inside the stage, never overlapping
@@ -65,13 +61,15 @@ for (const [w, hh] of [[1440, 900], [1024, 768], [744, 1133], [390, 844]]) {
         if (!(lsiLen > tpiLen)) probs.push(`indicator ${k}: in-line final arm ${lsiLen} not longer than base arm ${tpiLen}`);
         if (!(Math.abs(lx2 - cx) > Math.abs(lx1 - cx))) probs.push(`indicator ${k}: landing strip arm doesn't run outward from the circle`);
         if (Math.abs(tx1 - lx2) > lw) probs.push(`indicator ${k}: base arm not joined at the outer end`);
-        if (!(Math.min(ty1, ty2) < ly1 - lw)) probs.push(`indicator ${k}: base arm does not point north (pattern side)`);
+        if (v.dataset.field==="B" ? ty2<ly1+lw : ty2>ly1-lw) probs.push(`indicator ${k}: base arm points to wrong side`);
         if (!((k === "27") === (lx1 > cx))) probs.push(`indicator ${k}: on the wrong side of the circle (approach end)`); }
       const ex = v.querySelector(".explain").textContent;
-      if (v.dataset.state === "into" && !/long arm, in line with the runway \(the landing strip indicator\), is final, and its short arm \(the traffic pattern indicator\) is base/.test(ex)) probs.push("explain does not describe the arms as drawn"); };
+      if (v.dataset.state === "into" && !/short arm.*on base.*onto final along the long arm/.test(ex)) probs.push("explain does not describe the arms as drawn"); };
     const dirs = []; for (let x = 10; x <= 360; x += 5) dirs.push(x);
-    for (const tet of [false, true]) {
-      if (tet) { v.querySelectorAll(".chip")[1].click(); }
+    for(const field of ["A","B"])for(const tet of [false,true]){
+      v.querySelector(`[data-v="${field}"]`).click();
+      v.querySelector(`[data-v="${Number(tet)}"]`).click();
+      if(v.dataset.field!==field)probs.push("wrong layout");
       for (const kt of tet ? [0, 9, 25] : [0, 1, 2, 3, 9, 12, 15, 25]) { set("spd", kt);
         for (const seq of [dirs, [...dirs].reverse()]) { let prev = null, changes = 0;
           for (const wd of seq) { set("dir", wd); if (wd % 45 === 0) geo(); const before = prev; const rw = check(wd, kt, `${tet ? "tet " : ""}${wd}/${kt}`);
@@ -80,8 +78,5 @@ for (const [w, hh] of [[1440, 900], [1024, 768], [744, 1133], [390, 844]]) {
           if (kt > 0 && changes > 1) probs.push(`${kt} kt sweep ${seq[0]}->${seq[seq.length - 1]}: runway changed ${changes} times`); } } }
     return { probs: [...new Set(probs)], checks };
   });
-  if (errs.length) res.probs.push("page errors: " + errs.join("; "));
-  console.log(`${w}px: ${res.checks} states, ${res.probs.length} problems` + (res.probs.length ? "\n  " + res.probs.slice(0, 15).join("\n  ") + (res.probs.length > 15 ? `\n  … ${res.probs.length - 15} more` : "") : ""));
-  if (res.probs.length) bad++; await ctx.close();
-}
-await b.close(); process.exit(bad ? 1 : 0);
+  assert.deepEqual(res.probs,[],w+" px "+res.checks+" states "+res.probs.slice(0,5).join(", "));
+},{widths:"320,390,744,1024,1440"});
