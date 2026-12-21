@@ -127,30 +127,30 @@ export const SCEN = {
           ["80 knots", "best", "24 minutes is 0.4 hour. Divide 32 nautical miles by 0.4 to get 80 knots. Allow about 48 more minutes at that speed."],
           ["120 knots", "poor", "120 knots was the plan. The actual leg took half as long again."],
           ["96 knots", "poor", "96 knots would cover this distance in 20 minutes. Use the actual 24 minutes."]] },
-        { q: "At this rate you’d land with 20 minutes of fuel in daylight. There’s a suitable fuel stop nearby. What’s the prudent move?", o: [
+        { q: "At this rate you’d land with 20 minutes of fuel in daylight. There’s a suitable fuel stop 8 NM abeam your checkpoint. What’s the prudent move?", o: [
           ["Divert now to refuel.", "best", "Take the early stop. The 30-minute day VFR planning reserve in §91.151 applies at departure. Protect a real margin in flight too."],
           ["Continue at climb power.", "poor", "Extra power can cost more fuel than the time it saves. You already have a good landing option."],
           ["Wait for the next tank change.", "poor", "Switching tanks doesn’t increase the usable fuel aboard. Waiting can take the nearby stop out of reach."]] }],
       deb: "Use actual checkpoint times to protect your fuel margin. Decide where to stop while there’s still a choice." },
     { id: "lost", t: "Nothing matches the chart", reading: "gl14/lost", acs: ["PA.VI.D.R4", "PA.VI.D.R2"], src: "AIM 6-2-1 · AIM 6-3-2 · PHAK 16",
-      set: "In clear daylight you can’t match the highway or town to your chart. You’ve lost track of your position and aren’t sure where nearby controlled airspace begins.",
+      set: "In clear daylight you can’t match the highway or town to your chart. You marked your last fix at a lake. Now you’re unsure of your position near a Class C boundary.",
       steps: [
         { q: "You have the airplane under control. How do you limit the risk?", o: [
-          ["Stay clear of hazards and call ATC now.", "best", "Say you’re lost and request assistance. Give the last known position, altitude, heading and fuel remaining. If you’re unsure of your safety, declare an emergency."],
+          ["Stay clear of hazards and call ATC now.", "best", "Say you’re lost and request assistance. Give the last fix and time, heading since then, altitude and fuel in minutes. If you’re unsure of your safety, declare an emergency."],
           ["Climb immediately for a wider view.", "poor", "A climb can help radio range only if terrain, weather and airspace permit. An automatic climb may create a new problem."],
           ["Follow the highway to the next town.", "poor", "A highway can lead toward rising terrain or restricted airspace. Ask for help before uncertainty grows."]] },
-        { q: "The frequency you tried is silent and fuel is getting low. What takes priority?", o: [
-          ["Call on 121.5 and state the emergency.", "best", "Tell them who you are, the problem, position estimate and endurance. Give ATC a chance to help you reach a suitable landing site."],
+        { q: "You get no reply on the local frequency. You’re still lost and fuel is low enough that a safe landing is in doubt. What takes priority?", o: [
+          ["Call on 121.5 and state the emergency.", "best", "Use the emergency frequency. Give your callsign and problem, last fix and time, heading, altitude and fuel in minutes. Request help reaching a suitable landing site."],
           ["Continue to the next charted checkpoint.", "poor", "An uncertain position undermines that estimate. Low fuel leaves little time for another guess."],
           ["Try to identify a VOR before calling.", "poor", "Navigation aids can help, but don’t spend the remaining fuel trying to solve the problem alone."]] }],
       deb: "A request for help works best while you still have fuel, daylight and room to maneuver." },
     { id: "gps", t: "The tablet goes dark", reading: "gl14/gps", acs: ["PA.VI.B.R4", "PA.VI.B.R3"], src: "PHAK 16 · AC 91-78A",
-      set: "A tablet on the sunny side of the cockpit overheats and goes dark. Your current chart and log are within reach. You marked the last checkpoint six minutes ago.",
+      set: "A tablet on the sunny side of the cockpit overheats and goes dark. Your current chart and log are within reach. You marked the last checkpoint six minutes ago with a groundspeed of 90 kt.",
       steps: [
-        { q: "The route ahead remains safe and clear. What will help you stay oriented?", o: [
-          ["Use elapsed time, course and landmarks.", "best", "Maintain control, estimate distance from the last fix and confirm with distinctive features. Ask ATC early if unsure."],
-          ["Reset the tablet before using the chart.", "poor", "A hot device may stay off. Heads-down troubleshooting takes time away from flying and looking outside."],
-          ["Turn to follow the nearest major road.", "poor", "The road could take you away from your route. Identify it before using it as a navigation aid."]] },
+        { q: "The route is clear. With similar wind and speed, how do you find yourself on the chart?", o: [
+          ["Look about 9 NM ahead of the last fix and cross-check.", "best", "Six minutes is a tenth of an hour. At 90 kt that gives a 9 NM estimate along course. Fly the airplane, confirm with distinctive features and ask ATC early if unsure."],
+          ["Assume the last saved tablet position is still accurate.", "poor", "The last position is already behind you. Restarting an overheated tablet may fail and can keep your eyes inside too long."],
+          ["Turn to the nearest highway and follow it to a town.", "poor", "The road could take you away from your route. Identify it before using it as a navigation aid."]] },
         { q: "For the next trip, what best protects against the same failure?", o: [
           ["Track each fix on an independent backup.", "best", "A current, independent chart plus checkpoint times lets you continue or divert if the first device fails."],
           ["Save the app’s route on the tablet.", "poor", "An offline route helps with network loss. It’s trapped on the same hot tablet here."],

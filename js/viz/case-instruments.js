@@ -132,7 +132,7 @@ function altitudeDial(ft){
   return many(50,i=>{
     const major=i%5===0,[x,y]=polar(i*7.2,44);
     return mark(i*7.2,major?52:58,62,major?ink:steel,major?1.8:1)+
-      (major?label(x,y+4,i/5,ink,"middle",12):"");
+      (major?label(x,y+4+(i===10?-2.5:i===15?2.5:0),i/5,ink,"middle",12):"");
   })+box(24,-5,32,11,shadow,steel,1.7)+label(40,3.5,"29.92",ink,"middle",9.3)+
     group(path("M-4 -55L0 -62L4 -55Z",ink,1,ink)+line(0,-55,0,0,ink,1.15),0,0,ft*.0036)+
     group(path("M-3.5 7V-23L0 -32L3.5 -23V7Z",ink,1,ink),0,0,ft*.036)+needle(ft*.36);
@@ -151,14 +151,14 @@ export function pressurePanel(index,diagnose=false){
   return label(150,14,title,ink,"middle",13)+
     [speedDial(false,k),altitudeDial(h),verticalDial(v)].map((face,i)=>{
       const x=52+i*98;
-      return group(bezel+face,x,67,0,.61)+label(x,124,["ASI","ALT","VSI"][i],dim,"middle",12)+
+      return group(bezel+face,x,67,0,.61)+label(x,120,["ASI","ALT","VSI"][i],dim,"middle",12)+
         label(x,141,[k+" kt",h.toLocaleString("en-US")+" ft",(v?"+500":"0")+" fpm"][i],gold,"middle",14);
     }).join("");
 }
 function cabinStatic(){
   // The cockpit source joins the shared line downstream of the blockage.
   return box(4,6,352,144,"#101f2e",edge,8)+
-    label(89,27,"Outside",dim)+label(89,90,"Lower pressure",blue)+
+    label(89,27,"Outside",dim)+label(89,85,"Lower pressure",blue)+
     label(89,108,"in cabin",blue)+
     box(26,35,29,29,"#30465b",steel,3)+dot(40,49,7,shadow,metal,2)+
     many(4,i=>dot(30+(i%2)*21,39+Math.floor(i/2)*21,1.4,dim))+

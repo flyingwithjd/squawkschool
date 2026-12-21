@@ -4,6 +4,7 @@
 import { powerLoss, panelSmoke } from "./flight-window.js?v=c7741bf882";
 import { sampleCup } from "./sample-cup.js?v=c7741bf882";
 import { bracket, halo, hangar } from "./drafting.js?v=c7741bf882";
+import { navigationCase } from "./case-navigation.js?v=c7741bf882";
 import { instruments } from "./case-instruments.js?v=c7741bf882";
 import { esc, h } from "../core/util.js?v=c7741bf882";
 
@@ -96,12 +97,6 @@ function wind(from,label,taxi=false) {
     N(3,i=>group(x,79,from,0===i?arrow(0,-75,90,32):path(`M${i===1?-10:10} -76v19`,pale)))+
     text(from>180?342:14,32,taxi?"Wind from":"Wind",ice,15,from>180?"end":"start")+
     text(from>180?342:14,59,taxi?label:label+" kt",gold,16,from>180?"end":"start");
-}
-function route(label,leg,value,next) {
-  return path("M26 84H338",line,2)+path("M26 84H130",gold,2.2)+
-    dot(26,84,6,dark,pale)+dot(338,84,6,dark,ice)+
-    plane(130,84,62,90)+text(78,31,label,ice,16)+text(234,31,leg,ice,16)+
-    text(78,137,value,gold,18)+text(234,137,next,white,18);
 }
 function approach(id, second) {
   const onBase = id==="base";
@@ -307,26 +302,16 @@ function valleyFog(filled){
       text(16,26,"AFTER SUNSET",pale,16,"start")+text(342,67,"2 °C SPREAD",gold,16,"end"));
 }
 
-function leg(id, second,unit) {
-  if (id==="night45") {
-    const fuel=second?60:120;
-    return rect(12,12,336,131,dark,line,9)+text(27,36,"NIGHT VFR",ice,15,"start")+
-      text(331,36,second?"New target":"First leg",gold,15,"end")+
-      N(2,i=>{
-        const end=i?fuel:90,c=i?gold:ice,y=68+48*i;
-        return text(27,y,i?(second?"TARGET LEFT":"USABLE"):"TRIP",white,14,"start")+
-          text(331,y,end+" min",c,16,"end")+
-          rect(27,y+9,304,7,faint,"none",3)+rect(27,y+9,end/120*304,7,c,"none",3);
-      })+path("M128 44H231",line,1)+plane(187,35,65,0,true,true);
-  }
-  if (id==="fuel" && unit==="gl14") return route("32 NM","64 NM","24 MIN",second?"20 MIN LEFT":"TIME ?");
-  if (id==="gps"||id==="lost")
-    return path("M4 58L87 65L119 0M74 166L121 106L207 100L288 -2M184 165L231 146L366 150",line,1.4)+
-      path("M-4 129C55 162 107 17 222 71S309 105 365 19","#527598",4)+
-      path("M44 104L291 59",gold,1.7,"none","6 5")+dot(44,104,6,dark,pale)+
-      text(16,38,id==="gps"?"TABLET OFF":"POSITION ?",white,16,"start")+plane(205,74,78,80)+
-      text(16,140,id==="gps"?"6 MIN AGO":second?"LOW FUEL":"LAST FIX",pale,15,"start");
-  return "";
+function nightFuel(second) {
+  const fuel=second?60:120;
+  return rect(12,12,336,131,dark,line,9)+text(27,36,"NIGHT VFR",ice,15,"start")+
+    text(331,36,second?"New target":"First leg",gold,15,"end")+
+    N(2,i=>{
+      const end=i?fuel:90,c=i?gold:ice,y=68+48*i;
+      return text(27,y,i?(second?"TARGET LEFT":"USABLE"):"TRIP",white,14,"start")+
+        text(331,y,end+" min",c,16,"end")+
+        rect(27,y+9,304,7,faint,"none",3)+rect(27,y+9,end/120*304,7,c,"none",3);
+    })+path("M128 44H231",line,1)+plane(187,35,65,0,true,true);
 }
 function fieldCheck(id,second) {
   if(id==="circle") {
@@ -468,9 +453,10 @@ export function sketch(unit,id,step) {
     case "dark":return radios("NIGHT","PANEL + RADIO OUT");
     case "say":return radios("TOWER · 831FW",next?"HOLD SHORT · 18":"… RUNWAY …");
     case "taf":return taf(next);
-    case "gps": case "lost": case "night45": return leg(id,next,unit);
+    case "gps": case "lost": return navigationCase(id,next);
+    case "night45": return nightFuel(next);
     case "docs":return requiredPapers(next);
-    case "fuel": return unit==="gl14"?leg(id,next,unit):fuelSample(next);
+    case "fuel": return unit==="gl14"?navigationCase(id,next):fuelSample(next);
     case "eng":return powerLoss(next);
     case "fire":return panelSmoke(next);
     case "horn": return climbWarning(next);
