@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl17-44": [
+    "A passenger took a dive with no required stop 14 hours ago. You plan to top out at 7,500 feet, then accept a reroute to 9,500 feet. What does the reroute change?",
+    "The new altitude calls for a longer wait", "The same dive means the same wait",
+    "Crossing 8,000 feet MSL changes the minimum FAA recommendation from 12 hours to 24 hours for this dive. Recheck the plan before committing.", "AIM 8-1-2 · PHAK 17"
+  ],
   "gl17-07": [
     "You finished a drink at 10 p.m. Which time marks the end of the federal eight-hour restriction alone?",
     "6 a.m. the next day", "10 a.m. the next day",

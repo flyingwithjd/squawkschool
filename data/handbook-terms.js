@@ -327,7 +327,7 @@ export const alternateNames = [
   "NOAA|National Oceanic and Atmospheric Administration", "FADEC|Full authority digital engine control",
   "EMAS|Engineered materials arresting systems", "NASA|National Aeronautics and Space Administration",
   "TSO|Technical Standard Order", "STC|Supplemental type certificate", "FCC|Federal Communications Commission", "NEXRAD|next generation weather radar system",
-  "SIGMET|significant meteorological information", "DCS|altitude-induced decompression sickness",
+  "SIGMET|significant meteorological information", "DCS|altitude-induced decompression sickness|decompression sickness|the bends|scuba diving|flying after diving|decompression stop",
   "TAF|terminal aerodrome forecasts (TAF)", "CFA|controlled firing area", "NEXRAD|Doppler weather radar network",
   "FSDO|Flight Standards District Office", "SUA|special use airspace", "TAC|VFR terminal area chart",
   "Manifold pressure|manifold absolute pressure|manifold absolute pressure (MAP)",

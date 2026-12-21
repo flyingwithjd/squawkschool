@@ -455,7 +455,7 @@ export const GLOSSARY = {
   "CRM": { def: "Crew resource management: using all available resources (people, equipment and information) to manage workload and make good decisions as a crew.", src: "PHAK Ch 2" },
   "CFIT": { def: "Controlled flight into terrain: an accident in which a working airplane, under the pilot's control, is flown into the ground, water or an obstacle, usually because the pilot lost awareness of where it was.", src: "PHAK Ch 2 · AFH" },
   "TUC": { def: "Time of useful consciousness: how long a pilot can still act sensibly after losing oxygen supply at altitude. It gets shorter the higher you are.", src: "PHAK Ch 17 · AIM 8-1-2" },
-  "DCS": { def: "Decompression sickness (\"the bends\"): nitrogen bubbles forming in the body when pressure drops too fast, for example flying soon after scuba diving.", src: "PHAK Ch 17 · AIM 8-1-2" },
+  "DCS": { def: "Decompression sickness. Falling pressure can allow dissolved nitrogen to form bubbles in the body. Symptoms such as deep joint pain, tingling or confusion can occur even without a recent dive.", src: "PHAK 17 · AIM 8-1-2" },
   "CO": { def: "Carbon monoxide: a colorless, odorless gas in engine exhaust. A leak into the cabin, often through the cabin heat, causes headache, drowsiness and can be fatal.", src: "PHAK Ch 17 · AIM 8-1-4" },
   "AME": { def: "Aviation medical examiner: a doctor the FAA designates to give pilot medical exams and issue medical certificates.", src: "AIM 8-1-1 · 14 CFR Part 67" },
   "PAVE": { def: "A risk checklist from the PHAK: Pilot, Aircraft, enVironment and External pressures. You sort a flight's hazards into these four groups.", src: "PHAK Ch 2" },

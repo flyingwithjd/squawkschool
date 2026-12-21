@@ -327,7 +327,7 @@ export const ACTIVITIES = {
   "gl17/stress": ["The brackets show where the pilot is looking. Switch to Overload. What slips out of the scan?","Compare Sleep debt and Still tired. Can Thursday night alone tell you whether to fly?"],
   "gl17/dehyd": ["Compare Loading and Hot delay. What changes the urgency? Try the cold-weather wait as well."],
   "gl17/alc": ["Slide past eight hours and change the evidence. What can the clock tell you?","Compare both packages. Why would 30 hours be too short in each case?"],
-  "gl17/dcs": ["Change the dive profile, then the flight altitude. Compare the two waiting periods."],
+  "gl17/dcs": ["Move from 8,000 to 8,500 feet. Try both dive profiles. When does the extra 500 feet double the wait?"],
   "gl17/med": ["Keep the exam date fixed and switch the age at the exam. Compare the last valid months."],
   // GL16 · Aeronautical Decision Making
   "gl16/why": ["Set your cutoff first. Compare the on-time trip with the delay and decide whether you’d still depart."],

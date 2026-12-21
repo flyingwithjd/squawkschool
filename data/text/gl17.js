@@ -184,13 +184,18 @@ export default {
       kdr: { k: "Vision in flight, blind spot, empty-field myopia, scanning.", d: "Scan effectively and recognize a collision course.", r: "Heads-down time; haze; window posts.", codes: ["PA.I.H.K1k", "PA.I.H.R3"] } },
 
     { id: "dcs", label: "Scuba diving and DCS · PHAK 17 · AIM 8-1-2", title: "Scuba diving and decompression sickness",
-      body: `<p><strong>Decompression sickness</strong> ([[DCS]]) can happen even without diving. A large drop in cabin pressure at altitude can let dissolved nitrogen form bubbles in the body. Deep joint pain (“the bends”), tingling or neurological symptoms can follow. Scuba diving adds nitrogen to your tissues and can put you at risk even at lower flight altitudes. <span class="src">PHAK 17</span></p>
-<p>Wait before flying: <span class="src">PHAK 17 · AIM 8-1-2</span></p>
-<ul><li>up to <strong>8,000 ft</strong> MSL: at least <strong>12 hours</strong> after a dive that didn't need a controlled ascent (non-decompression-stop), and at least <strong>24 hours</strong> after one that did</li>
-<li>above <strong>8,000 ft</strong>: at least <strong>24 hours</strong> after any dive.</li></ul>
-<p>These are actual flight altitudes, not cabin altitudes. Symptoms can appear even after you land. If DCS occurs in flight: 100% oxygen if available, emergency descent and land as soon as possible, and get medical evaluation even if the symptoms go away. <span class="src">PHAK 17</span></p>`,
+      first: {more:"Diving, flight altitude and symptoms",text:`Your passenger went scuba diving yesterday. How long ago did they surface? Did the dive require a decompression stop? Check the highest <strong>actual flight altitude above mean sea level</strong> on your route, even if the airplane is pressurized.`},
+      body: `<p>A diver breathes under increased pressure. More nitrogen dissolves in the tissues. After surfacing, the body needs time to get rid of the excess. As the aircraft climbs, another pressure drop can cause nitrogen bubbles to form. That’s [[decompression sickness|DCS]]. <span class="src">PHAK 17</span></p>
+<h3>How long should everyone wait?</h3>
+<p>The FAA recommends these minimums for pilots and passengers after scuba diving. <span class="src">AIM 8-1-2</span></p>
+<ul><li>For flight altitudes <strong>up to 8,000 ft MSL</strong>, allow at least <strong>12 hours</strong> if no decompression stop was required, or <strong>24 hours</strong> if one was required.</li>
+<li><strong>Above 8,000 ft MSL</strong>, allow at least <strong>24 hours</strong> after any scuba dive.</li></ul>
+<p>Use the airplane’s altitude because the cabin could lose pressure. Respect longer limits from dive planning and medical advice.</p>`,
       viz: { type: "divewait" },
-      kdr: { k: "Dissolved nitrogen after scuba diving.", d: "Plan a flight after a dive.", r: "Flying home the same day as a dive trip.", codes: ["PA.I.H.K1l"] } },
+      body2: `<h3>Recognize it even without a dive</h3>
+<p>An altitude exposure or sudden loss of cabin pressure alone can cause DCS. Watch for deep joint pain (the bends), tingling, confusion, a rash or breathing trouble. Symptoms can start hours after landing.</p>
+<p><strong>Suspect DCS in flight?</strong> Use 100% oxygen immediately if available. Begin an emergency descent, land as soon as possible and get urgent medical evaluation. Continue oxygen even if symptoms resolve. Keep any painful joint still and tell responders about altitude and dive exposure. <span class="src">PHAK 17 · Fig. 17-10</span></p>`,
+      kdr: { k: "How pressure changes can bring nitrogen out of solution.", d: "Ask about the dive and compare routes before departure.", r: "Using the cabin altitude or dismissing symptoms that go away.", codes: ["PA.I.H.K1l"] } },
     { id: "scn", label: "Flight decisions", title: "Are you fit to fly?",
       body: `<p>Check the time, symptoms and recent activity before deciding whether to take off.</p>`,
       viz: { type: "scenario", opts: { set: "gl17" } },
@@ -199,6 +204,14 @@ export default {
 };
 
 export const reasoning = {
+  "dcs": {
+    question: "A passenger surfaced 15 hours ago after a dive with no required stops. Why could a small route change matter?",
+    why: "For this dive, a route topping out at 8,000 feet MSL has a recommended minimum wait of 12 hours. Climbing to 8,500 feet raises that to 24 hours. A pressurized cabin could lose pressure.",
+    change: "Your passenger remembers a required decompression stop. Does the lower route solve the timing problem?",
+    answer: "No. After that kind of dive, the recommended minimum is 24 hours for either route. Delay and check any longer dive-specific limits.",
+    find: "flying after scuba diving, decompression stop, bends, dissolved nitrogen, cabin altitude, 8000 feet",
+    source: "AIM 8-1-2 · PHAK 17",
+  },
   "alc": {
     question: "Why might the time on a cold medicine box be a poor guide for a flight?",
     why: "The interval tells a patient when another dose may be taken. An ingredient can still affect alertness long after that point. The cold can also keep the ears from equalizing on descent.",
