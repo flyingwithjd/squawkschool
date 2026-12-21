@@ -123,6 +123,8 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Special VFR|SVFR|special visual flight rules",
+  "Cloud clearance|cloud clearances|VFR cloud separation|3-152|3 152",
   "Victor airway|Victor airways",
   "Magenta vignette|faded magenta|shaded magenta|fuzzy magenta line",
   "Uncontrolled airspace|Class G airspace|class G",
@@ -502,7 +504,6 @@ group("gl7/front", "PHAK Ch 12", [
 
 group("gl7/precip", "PHAK Ch 12, Aviation Weather Handbook", [
   ["Precipitation", "Water in liquid or solid form falling from clouds. If it evaporates before reaching the surface it can still cool the air and drive downdrafts."],
-  ["Flight visibility", "The average horizontal distance ahead at which you can identify prominent objects from the cockpit in flight. Use unlit objects in daylight and lighted ones at night.", "14 CFR 1.1"],
   ["Drizzle|DZ", "Closely spaced tiny falling drops, typically under 0.02 inch across. Often falls from low stratus. Visibility can be surprisingly poor."],
   ["Freezing drizzle|FZDZ", "Small supercooled liquid drops of drizzle freeze on impact. They can form entirely within a subfreezing cloud.", "AWH 20, 24"],
   ["Freezing rain|FZRA", "Supercooled raindrops freeze on impact and can build ice rapidly. Check for a warm layer above subfreezing air near the surface.", "AWH 14, 20, 24"],

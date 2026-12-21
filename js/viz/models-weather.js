@@ -284,11 +284,11 @@ function gap(elev,base,floor) {
 }
 export const margin = {
   source:"14 CFR 91.155 · Class E below 10,000 ft MSL. Example addresses vertical clearance only.",
-  controls:[range("elev","Airport elevation",500,2000,250,1000,v=>num(v)+" ft MSL"),range("base","Broken base",1000,4000,100,2300,v=>num(v)+" ft AGL")],
+  controls:[range("elev","Airport elevation",500,2000,250,1000,v=>num(v)+" ft MSL"),range("base","Broken base",1000,4000,100,3000,v=>num(v)+" ft AGL")],
   scene({elev,base}) {
     const max=elev+base-500, room=max-2700;
     return {...gap(elev,base,2700),title:room>0?num(room)+" ft between limits":room===0?"No margin between limits":"Below your personal minimum",
-      why:`Highest altitude directly under this layer is ${num(max)} ft MSL. Your prebriefed minimum here is 2,700 ft MSL. ${room<=300?"Don’t squeeze through a shrinking gap.":"Check visibility, horizontal clearance, terrain and the trend too."}`};
+      why:`Cloud base ${num(elev+base)} ft MSL. Subtract 500 ft for a limit of ${num(max)} ft MSL. Your personal floor is 2,700 ft MSL. ${room<=300?"Don’t squeeze through a shrinking gap.":"Check visibility, horizontal clearance, terrain and the trend too."}`};
   },
   check(n){
     const elev=700+n%5*300,base=1700+n%4*400,max=elev+base-500, floor=max+[200,-600,-300][n%3];

@@ -2,6 +2,26 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl10-17": [
+    "In Class D with 6 SM visibility, a cloud is 1,600 ft alongside you at the same altitude. Does that spacing meet basic VFR?",
+    "No. You need 2,000 ft beside it.", "Yes. You have more than 1,000 ft.",
+    "Measure sideways here. The 1,000 ft rule applies above a cloud in this class.", "14 CFR 91.155"
+  ],
+  "gl10-19": [
+    "At exactly 10,000 ft MSL within a Class E area that starts far below, you have 6 SM visibility and a cloud 4,000 ft off the wing. Enough horizontal space?",
+    "No. One statute mile is 5,280 ft.", "Yes. More than 2,000 ft is enough.",
+    "The higher row starts at 10,000 ft MSL. Good flight visibility cannot make up for the missing 1,280 ft beside the cloud.", "14 CFR 91.155"
+  ],
+  "gl10-21": [
+    "A Class E surface airport reports 5 SM visibility and OVC008. May you enter the pattern beneath it on basic VFR?",
+    "No. The ceiling is only 800 ft.", "Yes. The visibility is above 3 SM.",
+    "The airport surface area has a separate ceiling test. A path below an 800 ft ceiling fails it even in excellent visibility.", "14 CFR 91.155(c), (d)"
+  ],
+  "gl10-23": [
+    "An endorsed solo student sees 6 SM in flight at night, with 4 SM at the surface. Does the student meet both visibility limits?",
+    "No. Surface visibility falls short.", "Yes. The cockpit view meets 5 SM.",
+    "The nighttime student rule tests each visibility. Four miles at the surface fails even though you can see farther in flight.", "14 CFR 61.89(a)"
+  ],
   "fg26-1": [
     "Imagine the same airport with a dashed magenta circle added around its runways. What would begin at ground level while it’s in effect?",
     "Class E", "Class G up to 700 ft",

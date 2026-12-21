@@ -1,6 +1,10 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Flight visibility": { def: "The average distance ahead at which you can identify prominent objects from the cockpit in flight. Look horizontally. Use unlit objects by day and lighted objects at night.", src: "14 CFR 1.1", page: "gl10/wx" },
+  "Ground visibility": { def: "Prevailing horizontal visibility near the surface as officially reported by the National Weather Service or an accredited observer. A clear view down one runway can exceed the prevailing visibility.", src: "14 CFR 1.1 · 91.155(d)", page: "gl10/wx" },
+  "Special VFR": { def: "An ATC clearance to fly VFR in certain airport surface areas in weather below basic VFR limits. For an airplane, check eligibility, flight visibility, cloud avoidance, takeoff and landing visibility, pilot qualifications and equipment.", src: "14 CFR 91.157", page: "gl10/wx" },
+  "Cloud clearance": { def: "The distance you must keep from clouds. Check the base overhead, the tops below you and the nearest edge at your altitude. Basic VFR limits depend on class, altitude and sometimes time of day.", src: "14 CFR 91.155", page: "gl10/wx" },
   "Victor airway": { def: "A low-altitude VOR route. Look for V followed by the airway number. The Class E route usually begins at 1,200 ft above the ground. Check actual limits, terrain and navigation coverage.", src: "AIM 3-2-6 · PHAK 15", page: "gl10/eg" },
   "Magenta vignette": { def: "On a sectional, a magenta band fading toward the area where Class E starts at 700 ft above the ground. Compare with a dashed magenta line marking Class E at the surface.", src: "FAA Aeronautical Chart User’s Guide", page: "gl10/eg" },
   "Controlled airspace": { def: "U.S. Classes A through E. ATC services vary by class and type of flight. Ordinary VFR entry into Class E generally needs no call or clearance.", src: "AIM 3-2-1 · PHAK 15", page: "gl10/overview" },

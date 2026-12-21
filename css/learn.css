@@ -3629,3 +3629,9 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .sectional-find .find-feedback {font:400 16px/1.5 var(--sans);color:var(--ink);margin:12px 0 0}
 .sectional-find figcaption {margin:8px 0 0}
 .sectional-find figcaption a {display:inline-flex;align-items:center;min-height:42px}
+
+.viz.wx-view.vfr-window .ctrl > .chips { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; }
+.viz.wx-view.vfr-window .ctrl > .chips:first-child { grid-template-columns:repeat(5,minmax(0,1fr)); }
+.viz.wx-view.vfr-window .ctrl > .chips[hidden] { display:none; }
+.viz.wx-view.vfr-window .ctrl .chip { padding-inline:5px; text-wrap:balance; }
+.viz.wx-view.vfr-window .ctrl .chips:first-child .chip { font:600 17px var(--mono); }

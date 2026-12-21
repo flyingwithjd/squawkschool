@@ -52,20 +52,23 @@ export default {
 <li>An offshore W- label identifies a warning area. These areas start 3 NM outward from the U.S. coast. Look up the limits, times and activity before deciding whether to cross. <span class="src">FAA Aeronautical Chart User’s Guide · AIM 3-4-4</span></li></ul>`,
       kdr: { k: "Identify Class B, C, D, E and G on a sectional, including shelf labels and vignettes.", d: "Find the floor and ceiling of every airspace along your route on the chart.", r: "Climbing into a Class B or C shelf because you misread its floor.", codes: ["PA.I.E.K1", "PA.I.E.K2"] } },
     { id: "wx", label: "Basic VFR weather minimums · 14 CFR 91.155", title: "Basic VFR weather minimums",
-      body: `<p>A Class D airport reports a 2,000 ft ceiling and 2½ statute miles of visibility. Can you depart under basic VFR? <strong>No.</strong> Even with room below the clouds, reported ground visibility falls short of 3 SM.</p>
-<p>For an airplane in <strong>Class C, D and E below 10,000 ft MSL</strong>, remember <strong>3–152</strong>. You need 3 SM flight visibility. Stay 1,000 ft above, 500 ft below and 2,000 ft horizontally from clouds. In <strong>Class B</strong> use 3 SM and stay clear of clouds.</p>
-<p>In <strong>Class E at or above 10,000 ft MSL</strong>, use 5 SM, 1,000 ft above and below, and 1 SM horizontally. Exactly at a Class E floor, use the weather minimums for the airspace directly below. <span class="src">14 CFR 91.155</span></p>
+      body: `<p>At 4,500 ft MSL in Class E you can see 8 miles. A flat cloud base is at 4,900 ft MSL. Would you fly underneath at this altitude? <strong>You’re 100 ft short.</strong> Good [[flight visibility]] helps you spot traffic ahead. [[Cloud clearance]] also buys time if an airplane emerges from a cloud.</p>
+<p><strong>Class C, D and E below 10,000 ft MSL</strong> use <strong>3–152</strong>. Picture yourself between layers. You need 3 statute miles (SM) of flight visibility, 1,000 ft above the tops below you, 500 ft below the base overhead and 2,000 ft horizontally beside a cloud. Try each measurement on the airplane.</p>
+<p>In <strong>Class B</strong> keep 3 SM and stay clear of clouds. In <strong>Class E at or above 10,000 ft MSL</strong>, allow 5 SM, 1,000 ft both above and below, and 1 SM horizontally. Exactly at the base of a Class E area, apply the weather minimums of the airspace directly below. <span class="src">14 CFR 91.155</span></p>
 <p class="note"><strong>Solo student?</strong> Flight or surface visibility below 3 SM by day or 5 SM at night rules out solo flight. You also need visual reference to the surface. Honor any stricter instructor limits and leave a margin for change. <span class="src">14 CFR 61.89(a)</span></p>`,
       viz: [{ type: "vfrmins" }, { type: "experiment", opts: { id: "margin" } }],
-      body2: `<p><strong>At the airport</strong>, inside a B, C, D or E surface area designated for an airport, basic VFR flight beneath a ceiling lower than 1,000 ft is prohibited. To take off, land or enter the pattern you need 3 SM reported ground visibility. Use flight visibility if ground visibility is unreported. <span class="src">14 CFR 91.155(c), (d)</span></p>
+      body2: `<p><strong>Does the cloud leave you a way through?</strong> At a field 1,000 ft above sea level, BKN030 means a broken layer 3,000 ft above the field. That puts the base at 4,000 ft MSL. Directly underneath in Class E, subtract 500 ft. Compare the resulting 3,500 ft with your terrain and personal limits. Lower the base in the diagram. If the gap closes, turn away while you have room.</p>
+<h3>Which visibility counts at the airport?</h3>
+<p>Inside a B, C, D or E surface area designated for an airport, basic VFR flight under a [[ceiling]] lower than 1,000 ft is prohibited. To take off, land or enter the pattern, you also need 3 SM reported [[ground visibility]]. Use flight visibility for that test only if ground visibility is unreported. Being able to see a distant tower through a gap in the mist can fool you. <span class="src">14 CFR 91.155(c), (d)</span></p>
 <h3>Class G by day and night</h3>
 <p><strong>At or below 1,200 ft AGL</strong> by day, use 1 SM and stay clear of clouds. By night use 3 SM and 1,000 above, 500 below, 2,000 horizontal in feet. A narrow night exception allows an airplane below 1,200 ft AGL in the traffic pattern within ½ mile of the intended runway to stay clear of clouds with at least 1 SM when visibility is below 3 SM. Student solo limits still apply.</p>
 <p><strong>Above 1,200 ft AGL</strong> and below 10,000 ft MSL, use 1 SM by day or 3 SM by night and the same cloud distances as Class D. Above 1,200 ft AGL and at or above 10,000 ft MSL, use the high Class E minimums. <span class="src">14 CFR 91.155(a), (b)</span></p>
 <h3>Can you go above that layer?</h3>
 <p>You’re flying solo as a student. A solid cloud deck ahead would hide the ground. Keep visual reference to the surface and change the plan early. Flying VFR above an undercast is called [[VFR over the top]]. A similar phrase, [[VFR-on-top]], describes an ATC authorization for an IFR flight. <span class="src">14 CFR 61.89(a)(7) · AIM 4-4 · PHAK Glossary</span></p>
 <h3>What changes with special VFR?</h3>
-<p>In eligible surface areas below 10,000 ft MSL an airplane needs an ATC clearance, at least 1 SM flight visibility and a path clear of clouds. Takeoff and landing also require at least 1 SM reported ground visibility if reported. Outside sunrise to sunset in the lower 48, the pilot needs instrument qualifications and the airplane needs IFR equipment. Student solo limits still apply. <span class="src">14 CFR 91.157</span></p>`,
-      kdr: { k: "Basic VFR weather minimums; special VFR.", d: "Compute the minimums for any class and altitude, day or night.", r: "Scud running in Class G; mixing up the 10,000-ft change.", codes: ["PA.I.E.K1", "PA.I.E.K4"] } },
+<p>[[Special VFR]] requires an <strong>ATC clearance</strong>. It can apply below 10,000 ft MSL within the lateral limits of controlled airspace extending to the surface for an airport. Check for fixed-wing exclusions in Part 91 Appendix D, section 3. In an airplane stay clear of clouds with at least 1 SM flight visibility. For takeoff or landing you also need at least 1 SM ground visibility if reported.</p>
+<p>Outside sunrise to sunset the pilot must meet the applicable instrument flight requirements and the airplane must be IFR equipped. Alaska uses the sun 6° below the horizon as the cutoff. Student solo limits still apply. If the lower route would box you in, wait or divert. <span class="src">14 CFR 91.157 · 91.205(d) · 61.89</span></p>`,
+      kdr: { k: "Basic and special VFR weather minimums.", d: "Compute the minimums for any class and altitude, day or night.", r: "Scud running in Class G; mixing up the 10,000-ft change.", codes: ["PA.I.E.K1", "PA.I.E.K4"] } },
     { id: "sua", label: "Special use airspace · AIM 3-4", title: "Special use airspace",
       body: `<p>On your map, a line crosses <strong>R-</strong> airspace. Before you decide to fly through, read the special use airspace table on the chart. Check the altitude limits, times, controlling agency and current status. If you cannot verify the route is available, plan around it.</p>
 <p>Two types are <strong>regulatory</strong>. Avoid a <strong>prohibited area (P-)</strong> unless specifically authorized. In a <strong>restricted area (R-)</strong> you must comply with published restrictions unless authorized by the using or controlling agency. A line drawn on a chart can’t tell you whether the area is active now. <span class="src">14 CFR 91.133 · AIM 3-4</span></p>
@@ -103,6 +106,22 @@ export default {
 };
 
 export const reasoning = {
+  "wx": {
+    question: "How can eight miles of visibility still leave you too close to a cloud?",
+    why: "Flight visibility measures what you can see ahead. An airplane can emerge from the cloud above, beneath or beside you. Each direction has its own clearance test, even on a day you can see for miles.",
+    change: "In Class E at 9,500 ft MSL you are 700 ft above the tops. Would the same gap below a cloud give the same result?",
+    answer: "No. You need 1,000 ft above the tops. A 700 ft gap below a cloud meets the 500 ft below requirement at this altitude. Check visibility and the other distances separately.",
+    find: "vfr cloud clearance, 3 152, 500 below 1000 above, visibility minimums",
+    source: "14 CFR 91.155",
+  },
+  "wx/2": {
+    question: "How could a lowering ceiling erase your route even while the airport still reports VFR?",
+    why: "Convert the cloud height above the field to an altitude, then subtract the required distance below the clouds. Terrain, obstacles and your own minimum safe altitude limit you from the other side. A report at one airport cannot guarantee a usable route.",
+    change: "The field is at 1,000 ft MSL. With BKN020, could you stay at or above your personal floor of 2,700 ft MSL directly below this layer in Class E?",
+    answer: "No. The base is 3,000 ft MSL and you need 500 ft below it. Even 2,500 ft would be 200 ft below your personal minimum. Take another route, divert or wait.",
+    find: "scud running, ceiling agl msl, weather minimums, space below a cloud, personal minimums",
+    source: "14 CFR 91.155 · AIM 7-1",
+  },
   "chart": {
     question: "Is every airplane inside a solid blue line in Class B?",
     why: "Read both numbers in your sector. The line tells you where to look for the floor. At 2,500 ft MSL a floor of 30 leaves you under the shelf. A floor marked SFC would put you inside if the top is above you.",

@@ -1,51 +1,62 @@
-// Basic VFR weather minimums (14 CFR 91.155): pick the airspace and day or night; the cloud-clearance box and visibility redraw.
+// US basic VFR, airplane. Keep the observer fixed between the layers.
+// The three separations are independent. Visibility is a fourth test.
 import { chips } from "./base.js?v=c7741bf882";
-import { pxScene, T, L, R, P, C, planeTop, ACC, INK, GRAY, DIM, ACCF, ACCM } from "./kit.js?v=c7741bf882";
-// [vis SM, below ft, above ft, horizontal label, clearOfClouds]
-const M = {
-  B: { n: "Class B", day: [3, 0, 0, "", true] },
-  CDE: { n: "C, D, E below 10,000 MSL", day: [3, 500, 1000, "2,000 ft"] },
-  E10: { n: "E at/above 10,000 MSL", day: [5, 1000, 1000, "1 SM"] },
-  G12: { n: "G, 1,200 AGL or below", day: [1, 0, 0, "", true], night: [3, 500, 1000, "2,000 ft"] },
-  Gmid: { n: "G, above 1,200 AGL, below 10,000 MSL", day: [1, 500, 1000, "2,000 ft"], night: [3, 500, 1000, "2,000 ft"] },
-  G10: { n: "G, above 1,200 AGL and at/above 10,000 MSL", day: [5, 1000, 1000, "1 SM"] },
-};
-export function mount(host) {
-  let a = "CDE", night = false;
-  const S = pxScene(host, { cls: "tall", corners: { tl: "VFR weather minimums", tr: "14 CFR 91.155" } }, draw);
-  chips(S.F.ctrl, Object.entries(M).map(([k, v]) => [k, v.n]), a, (v) => { a = v || a; S.redraw(); }, { label: "Airspace" });
-  chips(S.F.ctrl, [["d", "Day"], ["n", "Night"]], "d", (v) => { night = v === "n"; S.redraw(); }, { label: "Day or night" });
-  function draw(g, W, H, top) {
-    const m = M[a], r = (night && m.night) || m.day, [vis, below, above, horiz, coc] = r, ph = W < 520;
-    const cx = W * (ph ? 0.5 : 0.42), cy = top + (H - top) * 0.48, cw = Math.min(W * 0.36, 230), chh = Math.min((H - top) * 0.22, 70);
-    // cloud
-    const cl = `M${cx - cw / 2},${cy + chh / 2} q${-cw * 0.08},${-chh * 0.9} ${cw * 0.2},${-chh * 0.8} q${cw * 0.1},${-chh * 0.55} ${cw * 0.32},${-chh * 0.3} q${cw * 0.22},${-chh * 0.45} ${cw * 0.4},${chh * 0.05} q${cw * 0.22},${chh * 0.25} ${cw * 0.08},${chh * 1.05} Z`;
-    P(g, cl, { stroke: INK, w: 1.6, fill: "rgba(242,241,236,.10)" });
-    if (coc) {
-      T(g, cx, cy + chh / 2 + 34, "CLEAR OF CLOUDS", { anchor: "middle", size: ph ? 12 : 14, fill: ACC });
-      planeTop(g, cx + cw / 2 + 40, cy + chh / 2 + 4, 90, 26, { stroke: INK });
-    } else {
-      const bx0 = cx - cw / 2 - (ph ? 40 : 70), bx1 = cx + cw / 2 + (ph ? 40 : 70), by0 = cy - chh / 2 - (above >= 1000 ? 44 : 30), by1 = cy + chh / 2 + (below >= 1000 ? 44 : 26);
-      R(g, bx0, by0, bx1 - bx0, by1 - by0, { stroke: ACC, sw: 2, fill: ACCF, dash: "6 5", rx: 6 });
-      T(g, cx, by0 - 8, `${above.toLocaleString()} ft above`, { anchor: "middle", size: ph ? 12 : 13, fill: INK });
-      T(g, cx, by1 + 18, `${below.toLocaleString()} ft below`, { anchor: "middle", size: ph ? 12 : 13, fill: INK });
-      L(g, cx + cw / 2 + 4, cy, bx1 - 2, cy, { stroke: ACC, w: 1.6, arrow: "kah" });
-      const hx = bx1 + 6, hstr = `${horiz} horiz.`;
-      if (hx + hstr.length * 7.6 < W - 6) T(g, hx, cy + 4, hstr, { size: ph ? 12 : 13, fill: INK });
-      else T(g, bx1 - 4, by1 + 36, hstr, { anchor: "end", size: 12, fill: INK });
-    }
-    // visibility bar along the bottom
-    const vy = H - 30, vx0 = 16, vx1 = W - 16, vmax = 5;
-    L(g, vx0, vy, vx1, vy, { stroke: DIM, w: 6 });
-    L(g, vx0, vy, vx0 + (vx1 - vx0) * (vis / vmax), vy, { stroke: ACC, w: 6 });
-    for (const sm of [1, 3, 5]) T(g, vx0 + (vx1 - vx0) * (sm / vmax), vy + 18, sm + " SM", { anchor: sm === 5 ? "end" : "middle", size: 11, fill: sm === vis ? INK : GRAY });
-    T(g, vx0, vy - 12, "FLIGHT VISIBILITY", { size: 11, fill: GRAY });
-    S.F.caption(m.n + (m.night ? (night ? " · night" : " · day") : ""), coc ? `${vis} SM, clear of clouds` : `${vis} SM · ${below}/${above.toLocaleString()}/${horiz}`);
-    let ex = coc ? `Stay clear of clouds with at least ${vis} SM flight visibility.` : `Keep ${vis} SM flight visibility and stay ${below} ft below, ${above.toLocaleString()} ft above and ${horiz} horizontally from clouds.`;
-    if (a === "G12" && night) ex += " An airplane below 1,200 ft AGL in the traffic pattern within ½ mile of the runway may use 1 SM and clear of clouds at night.";
-    if (a === "CDE" || a === "B") ex += " In an airport surface area, basic VFR below the ceiling requires at least a 1,000 ft ceiling. Takeoff, landing and pattern entry require 3 SM ground visibility, or flight visibility if none is reported.";
-    if (!m.night && night) ex += " Same at night.";
-    S.F.explain(ex + " Student solo: at least 3 SM by day and 5 SM at night, and your endorsement limits come first. <span class=\"src\">14 CFR 91.155 · 61.89</span>");
+import { weatherWindow, nightSky, sunshine } from "./weather-window.js?v=c7741bf882";
+import { aircraft, edge, steel, metal } from "./drafting.js?v=c7741bf882";
+import { cumulus, layer } from "./weather-art.js?v=c7741bf882";
+import { num, box, path, label, line, arrow, many, ink, blue, gold } from "./plot.js?v=c7741bf882";
+
+function distances(below,above,side) {
+  const base=below===500?76:42;
+  const span=(x1,y1,x2,y2)=>arrow(x1,y1,x2,y2,gold,1.6,5)+arrow(x2,y2,x1,y1,gold,1.6,5);
+  const dim=(y,t)=>line(17,y,109,y,blue,1.25,"4 3")+span(73,y+(y<120?4:-4),73,y<120?97:148)+
+    label(85,(y+(y<120?97:148))/2+5,t,gold,"start",16);
+  return layer(-6,base,178,36)+cumulus(78,257,1.48)+cumulus(14,246,.93)+cumulus(146,245,.78)+
+    path("M358 65Q335 60 330 73Q306 77 308 99Q292 104 292 120Q292 136 304 140Q290 153 303 166Q319 175 328 168Q333 187 367 178V65Z",metal,1.3,"#304c68")+
+    path("M364 96Q352 82 336 92Q320 98 327 114Q316 114 309 126Q302 137 326 140Q304 145 313 158Q328 167 335 154Q336 169 366 167V96Z",edge,1,"#203953")+
+    path("M335 70Q325 77 330 87M303 140Q309 144 314 142M308 99Q322 95 327 107M304 157Q303 151 310 149M307 106Q295 113 299 123M336 103H350M331 110H356M337 146H346M344 152H360",steel,1.2)+
+    dim(base,num(below)+" ft below")+dim(204,num(above)+" ft above")+
+    line(292,94,292,148,blue,1.2,"4 3")+span(143,122,288,122)+
+    label(216,114,side,gold,"middle",16)+label(216,142,"horizontally",ink,"middle",15);
+}
+
+function sky(clear,high,night){
+  return (night?nightSky(320,35):sunshine(320,35))+
+    (clear?cumulus(22,81,1.38)+cumulus(112,81,1.12)+cumulus(310,173,1.22)+
+       cumulus(109,249,1.69)+cumulus(16,244,1.31)+
+       label(230,126,"Clear of clouds",gold,"middle",17):
+       distances(high?1000:500,1000,high?"1 SM":"2,000 ft"))+
+    aircraft(73,122,120)+
+    box(0,223,360,39,"#0c1726","none",0)+line(0,223,360,223,edge,1.2);
+}
+export function mount(host){
+  const {F,draw}=weatherWindow(host,"vfr-window","Basic VFR · airplane",262,"14 CFR 91.155");
+  const space=chips(F.ctrl,["B","C","D","E","G"],"E",render,{label:"Airspace class"});
+  const agl=chips(F.ctrl,[["low","1,200 ft AGL or less"],["up","Above 1,200 ft AGL"]],"low",render,{label:"Height above ground"});
+  const msl=chips(F.ctrl,[["lower","Below 10,000 ft MSL"],["upper","10,000 ft MSL or higher"]],"lower",render,{label:"Altitude above sea level"});
+  const time=chips(F.ctrl,[["d","Day"],["n","Night"]],"d",render,{label:"Day or night"});
+  function render(){
+    const k=space.value, night=time.value==="n";
+    const low=k==="G"&&agl.value==="low", useMSL=k==="E"||k==="G"&&!low;
+    agl.el.hidden=k!=="G";
+    msl.el.hidden=!useMSL;
+    const high=useMSL && msl.value==="upper";
+    const clear=k==="B" || low&&!night;
+    const vis=high?5:k==="G"&&!night?1:3;
+    const visibility=label(13,248,"Flight visibility",ink,"start",16)+
+      many(5,i=>box(193+i*18,237,14,11,i<vis?gold:"#223449",i<vis?gold:edge,2))+
+      label(346,249,vis+" SM",gold,"end",19);
+    const lower=high?"1,000":"500", horiz=high?"1 SM":"2,000 ft";
+    const title=`Class ${k} · ${vis} SM${clear?" and clear of clouds":""}`;
+    let text=clear?"Keep the airplane clear of every cloud. No fixed distance is specified in this row.":
+      `Stay ${lower} ft below the base overhead and 1,000 ft above the tops underneath. Allow ${horiz} horizontally beside a cloud.`;
+    if(low&&night)text+=" Below 1,200 ft AGL only, see the narrow night pattern exception in the reading.";
+    if(low&&!night)text+=" This row still applies at exactly 1,200 ft AGL.";
+    if(k==="G"&&high)text+=" Both the AGL and MSL tests matter here.";
+    const solo=`Solo student? Check both flight and surface visibility. You need at least ${night?5:3} SM ${night?"at night":"by day"}${vis===5&&!night?", and this airspace requires 5 SM in flight":""}. Keep the surface in sight and follow your endorsement limits.`;
+    draw(sky(clear,high,night)+visibility,
+      title+". "+text+" Distances shown schematically.",title,text,solo);
   }
-  return { destroy() { S.F.destroy(); } };
+  render();
+  return {destroy(){F.destroy();}};
 }
