@@ -3,7 +3,8 @@ import {diagramTest} from "./viz-driver.mjs";
 
 await diagramTest(async({open,press,fit})=>{
   for(const [topic,states] of [
-    ["mot",[["turns","motion","signals"],["cruise","co","urgent medical"],["ramp","flush","Section 4"]]]
+    ["mot",[["turns","motion","signals"],["cruise","co","urgent medical"],["ramp","flush","Section 4"]]],
+    ["dehyd",[["ramp","now","shade"],["hot","help","Call 911"],["cold","wet","hypothermia"]]]
   ]){
     const d=await open("gl17/"+topic,".crew-choice");
     for(const [key,correct,why] of states){

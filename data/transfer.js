@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl17-41": [
+    "You planned lunch and water at a fuel stop. A queue now adds an hour of loading in direct sun. Should your plan change before you feel thirsty?",
+    "Arrange shade, fluids, a meal and a break now", "Keep loading until you feel the need to stop",
+    "Thirst can lag behind fluid loss. Delayed meals and extra work can reduce attention before takeoff. Take care of both needs and reassess fitness before flying.", "PHAK 17"
+  ],
   "gl17-39": [
     "After several demanding flights, you notice jerky corrections and a narrowing scan. You still remember the maneuver perfectly. What could be slipping?",
     "Your timing and attention, as in skill fatigue", "Only your memory of the maneuver",

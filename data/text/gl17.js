@@ -155,12 +155,14 @@ export default {
       kdr: { k: "Acute and chronic stress and fatigue.", d: "Recognize fatigue in yourself and ground yourself.", r: "Late-day flights; get-there-itis.", codes: ["PA.I.H.K1g", "PA.I.H.K1h"] } },
 
     { id: "dehyd", label: "Dehydration, heat, cold and nutrition · PHAK 17 · FAA Aeromedical Advisory", title: "Dehydration, heat, cold and nutrition",
-      body: `<p>You finish a hot preflight feeling tired and headachy. You have barely touched your water bottle. <strong>Pause before starting the engine.</strong> A hot cockpit and the work of loading up can leave you short of fluids before you feel thirsty.</p>
-<p>Plan for shade, water and breaks before the trip. Fatigue, cramps and dizziness can signal <strong>dehydration</strong>. Get out of the heat and reassess. Do not fly if you feel unwell. <span class="src">PHAK 17</span></p>
-<p><strong>Confusion or collapse in the heat is an emergency.</strong> Heatstroke can occur even with heavy sweating. On the ramp, call 911, move the person to a cool place, start rapid cooling and stay with them until help arrives. <span class="src">CDC heat stroke</span></p>`,
-      viz: { type: "factcard", opts: { set: "dehyd" } },
-      body2: `<p><strong>Nutrition.</strong> Missing or postponing meals can cause low blood sugar: distraction, broken habit patterns and a short attention span. <span class="src">PHAK 17</span></p>
-<p><strong>Hypothermia</strong> is a core body temperature that's too low. At first you only shiver, but as it falls you can be impaired while still feeling alert. Act early, even with a precautionary landing. Cabin heat helps but brings CO risk. Dress for the outside temperature and carry season-appropriate survival gear, since you may have to wait outside after a forced landing. <span class="src">FAA Aeromedical Advisory, FAA Safety Briefing</span></p>`,
+      first: { more: "Recognizing heat and cold hazards", text: `You finish loading in the sun, tired and headachy. You’ve barely touched the water you brought. Is the cockpit the right place to find out how you’ll feel in another hour?</p><p><strong>Pause before starting the engine.</strong> Heat and hard work can leave you short of fluids before you feel thirsty. Try the ramp situations and decide when someone needs emergency help.` },
+      body: `<p><strong>Plan for shade, water and breaks</strong> before the trip. Bring enough for a delay. Fatigue, cramps, dizziness and headache can signal [[dehydration]] or heat illness. Get out of the heat and seek appropriate care. Stay grounded if you feel unwell. <span class="src">PHAK 17 · CDC</span></p>
+<p><strong>Confusion or collapse after heat exposure is an emergency.</strong> Suspect [[heatstroke]] even if the person is still sweating. On the ramp, call 911, move them to a cooler place and start rapid cooling, such as soaking their skin and clothing with cool water and circulating air. Stay with them until help arrives. Don’t give anything to drink to someone with suspected heatstroke. <span class="src">CDC heat stroke</span></p>`,
+      viz: {type:"ramp-health"},
+      body2: `<h3>Plan for time on the ground</h3>
+<p>Pack food you can reach. A fuel stop that takes an extra hour can turn a late lunch into a missed meal. Low blood sugar can shorten attention and interrupt familiar routines. Build in a meal break and reassess how you feel. <span class="src">PHAK 17</span></p>
+<p>Dress for the temperature <em>outside</em> and carry suitable survival gear. After an unexpected landing, wind and wet clothing can cool you quickly. In flight, take cold symptoms seriously and consider an early landing. Watch for carbon monoxide when using cabin heat. <span class="src">FAA Aeromedical Advisory · PHAK 17</span></p>
+<p><strong>Shivering, clumsy hands, slurred speech or confusion</strong> after cold exposure can warn of [[hypothermia]]. Judgment may slip before the person realizes it. Get emergency medical help. Move to shelter, replace wet clothing and warm the center of the body. <span class="src">CDC hypothermia</span></p>`,
       kdr: { k: "Dehydration, heatstroke, nutrition and hypothermia.", d: "Plan water, food and clothing for the flight.", r: "Summer heat; winter forced landing.", codes: ["PA.I.H.K1i", "PA.I.H.K1j"] } },
 
     { id: "eyes", label: "Vision in flight · PHAK 17 · AIM 8-1-6", title: "Seeing other airplanes",
@@ -197,6 +199,14 @@ export default {
 };
 
 export const reasoning = {
+  "dehyd": {
+    question: "Why pack for the wait outside when the airplane has cabin heat?",
+    why: "A delay on a hot ramp can deplete fluids before taxi. An unplanned landing in the cold can leave you waiting in wind or rain without cabin heat. Either can erode judgment before you notice it.",
+    change: "Your passenger is sweating heavily on a hot ramp and suddenly seems confused. Is a longer water break enough?",
+    answer: "Confusion changes the urgency. Suspect heatstroke. Call 911, move the person out of the heat, begin rapid cooling and stay with them. Sweating does not rule it out.",
+    find: "overheating,heatstroke,hot ramp,delay,missing meals,cold weather,slurred speech,wet clothing",
+    source: "PHAK 17 · CDC heat stroke · CDC hypothermia",
+  },
   "stress": {
     question: "How can a familiar task become a warning sign of fatigue?",
     why: "You may still know the checklist and the maneuver. If your timing starts to slip or your attention narrows, you can miss a step without realizing it.",

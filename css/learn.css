@@ -3959,3 +3959,4 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.wx-view.crew-choice .case-actions { width:100%; }
 .viz.wx-view.crew-choice .case-actions .chips { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .viz.wx-view.crew-choice .case-actions .chip { min-height:48px; padding:6px 9px; font-weight:650; }
+.viz.wx-view.crew-choice .stage image { filter:brightness(1.7) drop-shadow(0 0 .4px #c5ddfa); }

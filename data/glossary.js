@@ -1,6 +1,9 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Dehydration": { def: "Loss of more fluid than you take in. Headache, fatigue, dizziness and poor concentration can appear before you feel thirsty.", src: "PHAK 17", page: "gl17/dehyd" },
+  "Heatstroke": { def: "A medical emergency in which the body can no longer control its temperature. Confusion after heat exposure is a warning even if the person is still sweating. Get emergency help and begin rapid cooling.", src: "CDC · PHAK 17", page: "gl17/dehyd" },
+  "Hypothermia": { def: "Dangerously low body temperature. Cold, wind and wet clothing can impair judgment and coordination. Get emergency medical help, find shelter and warm the body’s core.", src: "CDC · FAA CAMI", page: "gl17/dehyd" },
   "Stress": { def: "The body’s response to demands. A short burst can sharpen attention, but excessive pressure can crowd out important tasks.", src: "PHAK 2 · PHAK 17", page: "gl17/stress" },
   "Acute stress": { def: "Short-term response to an immediate challenge or threat. Heart rate and breathing may increase as the body prepares to react.", src: "PHAK 17", page: "gl17/stress" },
   "Chronic stress": { def: "Ongoing demands that overwhelm your ability to cope. They can impair judgment before you notice performance changing.", src: "PHAK 17 · AIM 8-1-1", page: "gl17/stress" },

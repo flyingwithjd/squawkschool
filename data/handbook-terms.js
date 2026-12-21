@@ -119,6 +119,9 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Dehydration|fluid loss|water intake|thirst",
+  "Heatstroke|heat stroke|heat illness|heat stress",
+  "Hypothermia|cold stress|cold injury|shivering",
   "Acute stress|fight or flight|stress response",
   "Chronic stress|long term stress",
   "Acute fatigue|fatigue|sleep loss",
