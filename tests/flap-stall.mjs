@@ -3,11 +3,11 @@
 // drawing shows (figure data-flow-drawn: full wake = stalled, panel = spoiled, any separation = separating) must match the
 // "airflow on top" readout, the headline must say "Stalled" exactly when the readout does, and once settled both must match
 // flowState() of the slider and chip values. Usage: SEQ=40 STEPS=12 node tests/flap-stall.mjs
-import { createRequire } from "module"; const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
+import { createRequire } from "module"; const { chromium } = createRequire(import.meta.url)("playwright-core");
 const BASE = process.env.BASE || "http://localhost:8765/index.html", SEQ = +(process.env.SEQ || 40), STEPS = +(process.env.STEPS || 12);
 let bad = 0, checks = 0; const fail = (m) => { bad++; if (bad < 25) console.log("   FAIL " + m); };
 let seed = +(process.env.SEED || 12345); const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const pg = await ctx.newPage();
 await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} });
 const errs = []; pg.on("pageerror", (e) => errs.push(e.message));

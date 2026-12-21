@@ -1,6 +1,6 @@
 // Trim and flaps on ONE 3D stage. Trim: the wheel moves only the tab; in flight the chain plays out in order on the
 // real airplane (tab -> air pushes the tab -> elevator swings opposite -> tail force -> airplane pitches). Flaps: the
-// same stage slides along the right side, square to the fuselage, to frame the right wing and flap (both modes default to a right rear 3/4 view from slightly above; orbit is still free)
+// same stage slides along the right side, square to the fuselage, to frame the right wing and flap (both modes use a fixed right rear 3/4 view from slightly above)
 // while the flap, the 3D airflow lines over and under that wing and the 3D lift/drag arrows (scene objects, so they stay attached when orbiting) show the camber change. Title and chain sit in their own bands above and
 // below the stage, never over the model. PHAK Ch 6 · AFH Ch 9 · POH Sec 2, 7.
 import { h, clamp, reduced } from "../core/util.js?v=c7741bf882";
@@ -47,10 +47,11 @@ export function trimFlaps(F, S, { wheel }) {
   const liftF = S.cueArrow({ color: 0xffad42, width: 3.4, head: 0.55 });
   const dragF = S.cueArrow({ color: 0xf2f1ec, width: 2.8, head: 0.5 });
   let fadeT0 = -1e9, fadeFrom = 1;   // trim cues fade out / flap cues fade in when the mode changes
+  let parked = false;
   let mode = "trim", trim = 0, flap = 0, flap0 = 0, chainKey = "", last = 0, running = false;
   const v = { tab: 0, push: 0, elev: 0, lift: 0, pitch: 0, flap: 0, cam: 0, force: 0, path: 0 };
   const tau = { tab: 140, push: 340, elev: 480, lift: 340, pitch: 560, cam: 260, force: 520, path: 620 };
-  const targets = () => ({ tab: trim * TAB_MAX, push: v.tab / TAB_MAX, elev: -v.push * ELEV_MAX, lift: v.elev / ELEV_MAX, pitch: -v.lift * PITCH_MAX, cam: v.flap, force: v.cam, path: v.force });
+  const targets = () => ({ tab: trim * TAB_MAX, push: parked ? 0 : v.tab / TAB_MAX, elev: -v.push * ELEV_MAX, lift: v.elev / ELEV_MAX, pitch: -v.lift * PITCH_MAX, cam: v.flap, force: v.cam, path: v.force });
   const P = (x, y, z = ZF) => [x, y, z];
   const camber = (s0) => { const e = v.elev * D, a = (v.elev + v.tab) * D, ts = EL * Math.cos(e), ty = Y0 - EL * Math.sin(e);   // s0 = distance aft of the hinge
     if (s0 <= 0) return Y0; if (s0 <= ts) return Y0 - s0 * Math.tan(e);
@@ -83,12 +84,12 @@ export function trimFlaps(F, S, { wheel }) {
   const previous = {};
   let shownMix = -1;
   function fadeCues(){
-    const amount=mixF();
+    const amount=parked && mode==="trim" ? 0 : mixF();
     if(amount===shownMix)return;
     shownMix=amount;
-    flows.forEach(({el})=>{el.opacity=.6*(1-amount);});
-    tabF.opacity=clamp(Math.abs(v.push)*2.5,0,1)*(1-amount);
-    tailF.opacity=clamp(Math.abs(v.lift)*2.5,0,1)*(1-amount);
+    flows.forEach(({el})=>{el.opacity=parked ? 0 : .6*(1-amount);});
+    tabF.opacity=parked ? 0 : clamp(Math.abs(v.push)*2.5,0,1)*(1-amount);
+    tailF.opacity=parked ? 0 : clamp(Math.abs(v.lift)*2.5,0,1)*(1-amount);
     wflows.forEach(({el})=>{el.opacity=.6*amount;});
     liftF.opacity=dragF.opacity=amount;
   }
@@ -102,7 +103,7 @@ export function trimFlaps(F, S, { wheel }) {
     fadeCues();
   }
   const seg = (i, t) => `<span data-i="${i}">${t}</span>`, ar = ' <span class="ar" aria-hidden="true">→</span> ';
-  const setChain = () => { const key = mode === "flaps" ? "f" + flap0 + ">" + flap : "t" + Math.sign(trim); if (key === chainKey) return; chainKey = key;
+  const setChain = () => { const key = mode === "flaps" ? "f" + flap0 + ">" + flap : (parked ? "park" : "t") + Math.sign(trim); if (key === chainKey) return; chainKey = key;
     primary.textContent=mode==="flaps" ? "Lift" : "Change in tail force";
     secondary.textContent=mode==="flaps" ? "Drag" : "Force on tab";
     if (mode === "flaps") { tName.textContent = flap ? `Flaps ${flap}°` : "Flaps up"; tSub.textContent = flap ? `Max ${flap === 10 ? 110 : 85} KIAS` : "";
@@ -112,6 +113,11 @@ export function trimFlaps(F, S, { wheel }) {
       chain.innerHTML = dn ? [seg(0, act), seg(1, "more camber"), seg(2, big ? "much more drag" : "mainly more lift"), seg(3, big ? "steeper descent possible" : "lower stall speed")].join(ar)
         : [seg(0, act), seg(1, "less camber"), seg(2, big ? "much less drag, less lift" : "less lift"), seg(3, "higher stall speed")].join(ar); return; }
     tSub.textContent = "";
+    if (parked) {
+      tName.textContent="Still air";
+      chain.textContent=trim ? `Tab ${trim<0?"up":"down"}. Without airflow, the tab has no air load to swing the elevator.` : "Choose a trim setting. Which surface does the wheel move directly?";
+      return;
+    }
     if (!trim) { tName.textContent = "Elevator trim"; chain.textContent = "Drag the trim wheel or try a trim setting. Watch the gold tab first."; return; }
     const up = trim < 0; tName.textContent = up ? "Nose-down trim" : "Nose-up trim";
     chain.innerHTML = [seg(0, `Tab ${up ? "up" : "down"}`), seg(1, `air pushes ${up ? "down" : "up"}`), seg(2, `elevator ${up ? "down" : "up"}`), seg(4, `nose ${up ? "down" : "up"}`)].join(ar); };
@@ -126,9 +132,11 @@ export function trimFlaps(F, S, { wheel }) {
     apply(); if (!busy) { running = false; last = 0; S.animate(null); } };
   const go = () => { setChain(); if (reduced()) { for (let i = 0; i < 8; i++) Object.assign(v, targets()); v.flap = flap; Object.assign(v, { cam: flap, force: flap, path: flap }); apply(); return; } if (!running) { running = true; last = 0; S.animate(tick); } };
   const FOCUS = { trim: ["trimtab"], flaps: ["flaps"] };
-  const show = (m) => { showChips.set(m); if (m === mode) return; fadeFrom = mixF(); fadeT0 = performance.now(); mode = m; flap0 = flap; syncMode(); S.focus(FOCUS[m]); S.setView(VIEW[m](), 950); go(); explain(); };
+  const show = (m) => { showChips.set(m); if (m === mode) return; fadeFrom = parked && mode === "trim" ? 0 : mixF(); fadeT0 = performance.now(); mode = m; flap0 = flap; syncMode(); S.focus(FOCUS[m]); S.setView(VIEW[m](), 950); go(); explain(); };
   const src = (t) => `<span class="src">${t}</span>`;
-  const explain = () => F.explain(mode === "flaps"
+  const explain = () => F.explain(mode === "trim" && parked
+    ? "In still air the trim linkage moves the <b>tab</b> relative to the elevator. Switch to <b>In flight</b> without changing the setting and compare. " + src("PHAK 6 · Example 172S POH 7.")
+    : mode === "flaps"
     ? "At the same airspeed and angle of attack, extending the flaps usually adds <b>lift</b> and <b>drag</b>. The first notch mainly adds lift. Larger deflections add substantial drag, making a steeper descent possible without speeding up. " +
       src("PHAK 6 · AFH 9 · Example 172S POH 2, 7. Arrows show trends only.")
     : "In flight, the trim wheel moves the small <b>trim tab</b>. Air pushes the tab and turns a free elevator the other way. Set the attitude with the yoke, then trim to relieve the pressure. " +
@@ -148,9 +156,25 @@ export function trimFlaps(F, S, { wheel }) {
     if(flap===+x)return;
     flap0=flap;flap=+x;go();
   },"Flap lever");
+  const environment = F.chipsApi([["air","In flight"],["parked","Parked"]],"air",key=>{
+    if (parked === (key==="parked")) return;
+    parked=key==="parked";
+    environment.set(key);
+    shownMix=-1;
+    syncMode();
+    go(); explain();
+  },"Airflow at the tail");
+  title.append(environment.el);
   const syncMode=()=>{
     const flaps=mode==="flaps";
     F.root.classList.toggle("tf-flaps",flaps);
+    environment.el.hidden=flaps;
+    tSub.hidden=!flaps;
+    const still=parked && !flaps;
+    F.root.classList.toggle("tf-still",still);
+    legend.classList.toggle("still",still);
+    legend.setAttribute("aria-hidden",String(still));
+    S.setFlow(!still,fadeCues);
     control.box.inert=flaps;
     trimSelect.el.hidden=flaps;
     flapSelect.el.hidden=!flaps;
@@ -161,6 +185,5 @@ export function trimFlaps(F, S, { wheel }) {
   });
   size.observe(F.stage);
   setChain(); explain(); apply();
-  S.setFlow(true,fadeCues);
   return () => { size.disconnect(); };
 }

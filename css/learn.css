@@ -2889,3 +2889,42 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .quiz-work .prose { font-size:16px; line-height:1.6; }
 .quiz-work .prose table { display:block; overflow-x:auto; }
 .quiz-work .lesson-refs { margin-top:8px; }
+
+/* The same tab setting can be compared with and without airflow. */
+.tf-lesson .tf-title { align-items:center; flex-wrap:wrap; gap:5px 12px; min-height:66px; padding-block:10px; }
+.tf-lesson .tf-title .chips { display:flex; flex:0 0 auto; text-transform:none; letter-spacing:normal; }
+.tf-lesson .tf-title .chip { flex:auto; min-height:44px; padding:5px 11px; font:600 14px/1.25 var(--sans); }
+.tf-lesson .tf-title .chips[hidden] { display:none; }
+.tf-lesson .tf-legend.still { visibility:hidden; }
+.viz.tf.tf-lesson .stage { max-height:clamp(250px,calc(100svh - 425px),520px); }
+.viz.tf.tf-lesson .trimwheel { background:rgba(6,14,23,.95); border:1px solid #26374b; border-radius:12px; }
+.viz.tf.tf-lesson .trimwheel:focus-visible { outline:2px solid var(--acc); outline-offset:1px; }
+.tf-lesson .tf-chain { min-height:3.7em; }
+@media(max-width:490px) {
+  .tf-lesson .tf-title { padding:8px 9px; font-size:12px; gap:6px; min-height:62px; letter-spacing:.035em; }
+  .tf-lesson .tf-title .chip { padding:4px 7px; font-size:13px; }
+  .tf-lesson .tf-title .chips { gap:4px; }
+  .tf-lesson .tf-chain { padding:9px 12px; font-size:15px; }
+  .tf-lesson .tf-legend { padding-block:6px; }
+}
+@media(max-width:360px) {
+  .tf-lesson:not(.tf-flaps) .tf-title { flex-direction:column; }
+  .tf-lesson .tf-title .chips { align-self:stretch; }
+}
+
+/* Qualitative lift and drag belong beside the airfoil and its arrows. */
+:is(.reader,.lab-practice) .viz.sec3d .sec-read.viz-key {
+  display:grid; grid-template-columns:1fr 1fr 1.15fr; text-align:center;
+  gap:3px; align-items:start; padding:10px 5px; border-block:1px solid var(--line); background:#0a131e;
+}
+.viz.sec3d .sec-read.viz-key > div { display:flex; flex-direction:column; align-items:center; }
+.viz.sec3d .sec-read.viz-key b { font:600 clamp(14px,3.9cqi,19px)/1.3 var(--sans); }
+.viz.sec3d .sec-read.viz-key span { display:block; font-size:11px; letter-spacing:.035em; }
+.viz.sec3d .sec-read.viz-key:not(.tail) > div:first-child { color:var(--acc); }
+.viz.sec3d .sec-read.viz-key > div:last-child { color:#9edff5; }
+@container lesson-visual (max-width:674px) {
+  :is(.reader,.lab-practice) .viz.sec3d .stage { aspect-ratio:1.35; max-height:330px; }
+  .viz.sec3d .ctrl .chip { padding-inline:7px; }
+  .viz.sec3d .ctrl .chips { gap:5px; }
+  .viz.sec3d .ctrl { padding-inline:9px; }
+}

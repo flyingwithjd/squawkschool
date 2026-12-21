@@ -43,8 +43,8 @@ export const ACTIVITIES = {
   "fl1/taxi": ["Trace the taxi route to the first stop. Switch to On Alpha to see it up close."],
   "fl1/run": ["After the run-up, the tower offers a different runway. Compare its length and wind with the one you briefed. The blue arrow shows airflow and gold shows takeoff direction."],
   // GL2 · Flight Controls, Systems & Limitations
-  "gl2/primary": ["Turn the yoke, then press a pedal. Find the moving surfaces in gold.", "Move the yoke, then reverse the linkage. Would you catch this on a walkaround?"],
-  "gl2/secondary": ["Try Nose up and watch the tab and elevator. Then open Flaps and compare both wings."],
+  "gl2/primary": ["Turn the yoke, then press a pedal. Find the moving surfaces in gold.", "Move the yoke, then reverse the linkage. How would you catch this during a cockpit control check?"],
+  "gl2/secondary": ["Choose Parked and set Nose up. Keep that trim setting as you switch to In flight. Which surface moves next?"],
   "gl2/secctl": ["Keep the angle of attack fixed. Switch from a plain flap to a Fowler flap and compare lift and drag."],
   "gl2/engine": ["Move Crank slowly through Compression and Power. When does the spark appear?"],
   "gl2/ignition": ["In Normal, select R, BOTH, L, then BOTH. Repeat with Fouled plug and compare the drops."],

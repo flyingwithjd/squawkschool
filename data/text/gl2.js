@@ -3,26 +3,33 @@ const CFI = `<div class="note cfi">Procedures here are general. Confirm with you
 export default {
   sections: [
     { id: "primary", label: "Primary controls · PHAK 6", title: "Primary flight controls and the axes",
-      first: { more: "How the linkages work", text: `The yoke moves the ailerons and elevator. The pedals move the rudder. See how each movement changes the airplane’s attitude.` },
-      body: `<p>The [[yoke]] (control wheel) moves the [[ailerons]] and the [[elevator]]; the rudder pedals move the [[rudder]]. In the 172S they are connected by cables and pushrods, so what you feel is the air pushing back on the surfaces.</p>
-<p><strong>Ailerons</strong> move opposite each other. Turn the yoke right and the right aileron rises (less lift on that wing) while the left one drops (more lift), and the airplane rolls right. The wing that rises also carries more [[induced drag]], which pulls the nose the wrong way. That is [[adverse yaw]], and it gets worse at low airspeed when you need big aileron inputs. <span class="src">PHAK 6</span></p>
-<p>Use <strong>rudder</strong> to counter adverse yaw as you roll into a turn. The ball in the slip/skid indicator stays centered in a coordinated turn. <span class="src">PHAK 6, 8</span></p>
-<p><strong>Elevator</strong> changes pitch, and in doing so changes the wing's [[angle of attack]]. Back pressure raises the elevator's trailing edge, pushes the tail down and the nose up.</p>`,
+      first: { more: "How the linkages work", text: `Turn the yoke right. Look at the trailing edges from behind. Which wing will lift, and why might the nose initially swing the other way?` },
+      body: `<p>Trace each input through the cables and linkages on this 172S. A pilot can feel some of the air loads at the controls. Each motion starts around a different axis.</p>
+<h3>Roll about the nose-to-tail axis</h3>
+<p><strong>Ailerons</strong> move in opposite directions. Turn the [[yoke]] right. The right aileron rises and the right wing makes less lift. The left aileron drops, increasing lift on the left wing. The airplane starts to bank right.</p>
+<p>That extra lift on the rising left wing brings extra [[induced drag]]. It pulls the nose left during the roll to the right. This is [[adverse yaw]]. At low airspeed, larger control deflections can make it more pronounced. <span class="src">PHAK 6</span></p>
+<h3>Yaw about the vertical axis</h3>
+<p>Right pedal moves the [[rudder]] right. The air pushes the tail left and the nose yaws right. Use enough rudder to counter the unwanted yaw as you roll. Adjust as you neutralize the ailerons. In coordinated flight the slip/skid ball stays centered. <span class="src">PHAK 6, 8</span></p>
+<h3>Pitch about the wingtip-to-wingtip axis</h3>
+<p>Pull back on the yoke. The [[elevator]] trailing edge rises. The air pushes the tail down and the nose pitches up. If the flight path initially stays the same, the wing’s [[angle of attack]] increases.</p>`,
       viz: [{ type: "controls", opts: { mode: "primary" } }, { type: "experiment", opts: { id: "aileron" } }],
       body2: `<h3>Why does one aileron move farther?</h3>
 <p>Watch the trailing edges during a control check. Some airplanes use [[differential ailerons]]. The one going up travels farther than the one going down. With [[Frise ailerons]], the nose of the raised aileron sticks out below the wing. Both designs add drag on the descending wing to reduce adverse yaw. You may still need rudder to stay coordinated.</p>
 <p>Elsewhere you may see [[flaperons]], which lower together as flaps and move differentially for roll. And in a [[fly-by-wire]] system the pilot’s commands reach the actuators as electrical signals. Always check the correct direction and range of travel for the airplane you’re flying. <span class="src">PHAK 6-2–6-5 · 6-12</span></p>
-<p><strong>Is unequal movement a defect?</strong> In a conventional trainer, turn the yoke right. The right aileron’s trailing edge rises and the left descends. Different distances can be intentional. Confirm full, free and correct travel against the aircraft guidance. Reversed, binding or unexpected motion calls for a stop and investigation before flight.</p><details class="worked"><summary>What changes in a powered control system?</summary><p>Cables or rods can move a valve, with hydraulic pressure supplying most of the force. Artificial feel may help the pilot sense the load. Some designs link aileron and rudder inputs. Experimental intelligent controls can adapt to damage. Never infer available control or backup modes from the way another airplane works. <span class="src">PHAK 6 · AFH 2</span></p></details>`,
-      kdr: { k: "Each primary control and the axis it acts on; why adverse yaw exists.", d: "Roll in and out of turns with the ball centered.", r: "Uncoordinated flight at low airspeed is how stall-spins start.", codes: ["PA.I.G.K1a"] } },
-    { id: "secondary", label: "Trim and flaps · PHAK 6", title: "Trim holds, flaps slow",
+<p><strong>Is unequal movement a defect?</strong> In a conventional trainer, turn the yoke right. The right aileron’s trailing edge rises and the left descends. Different distances can be intentional. Confirm full, free and correct travel against the aircraft guidance. Reversed, binding or unexpected motion calls for a stop and investigation before flight.</p><details class="worked"><summary>What changes in a powered control system?</summary><p>Cables or rods can move a valve, with hydraulic pressure supplying most of the force. Artificial feel may help the pilot sense the load. Some designs link aileron and rudder inputs. Never infer available control or backup modes from the way another airplane works. <span class="src">PHAK 6 · AFH 2</span></p></details>`,
+      kdr: { k: "Each primary control and the axis it acts on; why adverse yaw exists.", d: "Roll in and out of turns with the ball centered.", r: "Stalling with yaw can start a spin. A stall depends on angle of attack and can happen at any airspeed.", codes: ["PA.I.G.K1a"] } },
+    { id: "secondary", label: "Trim and flaps · PHAK 6", title: "How a small tab relieves pressure",
       first: { more: "What trim changes", text: `Once you’re holding the attitude you want, trim helps relieve the pressure on the yoke. Watch the small <strong>trim tab</strong> on the elevator.` },
-      body: `<p><strong>Trim</strong> relieves pressure. The 172S has a manual trim wheel that moves a small [[trim tab]] on the elevator. The wheel moves <em>only the tab</em>; on the ground the elevator does not move with it. For nose-up trim the tab trailing edge goes down. In flight, air striking the deflected tab pushes the elevator the <em>opposite</em> way (tab down, elevator floats up), so when you relax pressure on the yoke the elevator holds the position you had been holding by hand. Forward rotation of the trim wheel trims nose down. <span class="src">PHAK 6 · POH 7</span></p>
-<p><strong>Why tab up means nose-down trim.</strong> The tab does not pitch the airplane; it moves the elevator. Full nose-down trim puts the tab full up, into the airstream. Air flowing over the tail pushes on the raised tab and forces the elevator trailing edge <em>down</em>. A down elevator lifts the tail, and the nose goes down. Nose-up trim is the mirror image: tab down, elevator up, tail down, nose up. So read it as a chain: tab one way, elevator the other, nose follows the elevator. In the cockpit it feels natural: if you are holding back pressure, you need nose-up trim. <span class="src">PHAK 6, Fig 6-20</span></p>
-<p>Fly the attitude first, then trim away the pressure. If you trim to make the airplane fly an attitude, you are chasing it.</p>
-<h3>What changes with flaps?</h3>
-<p><strong>Flaps</strong> increase lift and drag. They let you fly slower and descend at a steeper angle without gaining speed. The 172S has electric single-slot flaps with stops at 10°, 20° and 30°. Do not exceed 110 KIAS with 10°, or 85 KIAS with more. <span class="src">POH 2, 7</span></p>`,
+      body: `<p>Fly the desired attitude and airspeed with the primary controls and power. If you keep having to pull back, hold that pressure and add a little nose-up trim. As the force eases, relax your hand. Check the attitude and speed again. <span class="src">AFH 3</span></p>
+<p>The [[trim tab]] sits far behind the elevator hinge. Even a small force out there can produce a useful turning moment. On the 172S the trim wheel mechanically moves the tab. In still air on the ground, look for the tab to move relative to the elevator.</p>
+<h3>Why tab up tends to pitch the nose down</h3>
+<p>Roll the trim wheel forward in this airplane. The tab points up. In flight, air pushes down on the raised tab, tending to rotate the free elevator down. That changes the force at the tail in the upward direction, pitching the nose down.</p>
+<p>Roll the wheel aft and the sequence reverses. The tab moves down and the air helps hold the elevator up. This relieves back pressure. If you’re already holding the right attitude, the change you want to feel is <strong>less effort</strong>, with the nose staying where you put it. <span class="src">PHAK 6 · POH 7</span></p>
+<h3>Why check trim again after changing flaps?</h3>
+<p>[[Flaps]] change the airflow and pitching forces. Hold the attitude as they move and trim again when stable. At the same airspeed and angle of attack, landing flaps usually add lift and drag. The higher maximum lift allows a lower stall speed. The extra drag lets you descend more steeply without speeding up.</p>
+<p>This example 172S uses electric single-slot flaps. The maximum speed for 10° is <strong>110 KIAS</strong>. Before going beyond 10° to 20° or 30°, slow to <strong>85 KIAS or less</strong>. The takeoff range is 0° to 10°. Check the limits for your airplane. <span class="src">POH 2, 7</span></p>`,
       viz: { type: "controls", opts: { mode: "secondary" } },
-      kdr: { k: "Trim tab direction; flap effects; flap speeds.", d: "Set attitude, then trim; manage flap changes with pitch.", r: "Flap extension above VFE can overstress the structure.", codes: ["PA.I.G.K1b"] } },
+      kdr: { k: "How tab direction, flap setting and airspeed affect the controls.", d: "Control pitch through a flap change, then trim.", r: "Flap extension above VFE can overstress the structure.", codes: ["PA.I.G.K1b"] } },
     { id: "engine", label: "Powerplant · PHAK 7", title: "The engine: four strokes",
       first: { more: "Follow the power stroke", text: `In one cylinder, intake, compression, power and exhaust take two turns of the crankshaft. Only one of those strokes drives the piston down with expanding gas.` },
       body: `<p>The 172S uses a [[reciprocating engine]]: a Lycoming IO-360-L2A with four horizontally opposed, air-cooled cylinders, fuel injection and 180 hp at 2,700 RPM. It drives a two-blade, fixed-pitch propeller. <span class="src">POH 1, 7</span></p>
@@ -86,4 +93,40 @@ export default {
       viz: { type: "scenario", opts: { set: "gl2" } },
       kdr: { k: "Systems decisions: carburetor ice, vacuum failure and fuel contamination.", d: "Recognize a system problem and apply the right fix.", r: "Misreading a failing system.", codes: ["PA.I.G.R1", "PA.I.G.R2", "PA.II.A.R2"] } },
   ],
+};
+
+// Questions for discussion, a causal explanation and a second case with one change.
+export const reasoning = {
+  "primary": {
+    question: "Why can the nose swing left when you start rolling right?",
+    why: "To start the right bank, the left aileron goes down. That wing makes more lift and more induced drag. The drag pulls the nose left while the lift starts the roll to the right. Coordinated right rudder counters that adverse yaw.",
+    change: "You reach the bank you wanted and ease off the ailerons. Should you freeze the rudder in its entry position?",
+    answer: "No. The drag imbalance changes as you stop rolling. Adjust rudder pressure to keep the turn coordinated. Check the ball and the movement of the nose.",
+    find: "wrong way yaw,adverse yaw,coordinating rudder,drag on rising wing,turn entry",
+    source: "PHAK 6, 8 · AFH 3",
+  },
+  "primary/2": {
+    question: "What can a full, smooth sweep of the yoke still miss?",
+    why: "The linkage can move freely in the wrong direction. With the yoke right on this conventional trainer, look for the right aileron up and the left one down. Watch both wings as you reverse the input.",
+    change: "Both directions are correct. One surface moves farther up than the other moves down. Is this always a fault?",
+    answer: "Differential ailerons are designed for unequal travel to help reduce adverse yaw. Verify the expected travel for this airplane. Resolve any binding or unexpected motion before flight.",
+    find: "reversed ailerons,free and correct,flight control check,rigging error,differential aileron",
+    source: "PHAK 6 · AFH 2",
+  },
+  "secondary": {
+    question: "What can a few inches of trim tab do that a pilot’s arm would otherwise have to do?",
+    why: "Air pushes on the tab a long way behind the elevator hinge. That small force creates a useful turning moment. With the attitude held steady, the change you feel is less pressure on the yoke.",
+    change: "You make the same trim adjustment while parked in still air. Which part moves directly?",
+    answer: "The wheel moves the tab relative to the elevator. Without air flowing over the tail, there’s no aerodynamic push from the tab to turn the elevator. Compare Parked and In flight at the same setting.",
+    find: "trim tab moves backwards,trim wheel direction,why trim,relieve back pressure,elevator ground check",
+    source: "PHAK 6 · AFH 3 · POH 7",
+  },
+  "secctl": {
+    question: "How can a gap in the wing help it keep lifting at a larger angle of attack?",
+    why: "A fixed leading-edge slot routes faster air onto the upper surface. That flow helps the slower air close to the wing keep moving, delaying separation. A movable slat can open a similar passage when needed.",
+    change: "What if you raise a spoiler on the upper surface instead?",
+    answer: "It deliberately disrupts the airflow, reducing lift and adding drag. That can help in a descent. After landing, more of the weight rests on the wheels, which improves braking.",
+    find: "slat vs slot,why slotted flaps,leading edge devices,Fowler flap,spoilers on landing,delay separation",
+    source: "PHAK 6",
+  },
 };

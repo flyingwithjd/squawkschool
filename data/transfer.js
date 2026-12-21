@@ -105,4 +105,20 @@ export const transfers = {
     "BOTH, verifying the original baseline", "Leave it on R and go directly to L",
     "With a stable reference you can measure each individual drop, then compare them. Going straight from R to L could hide two equally large drops."
   ],
+  // gl2 · Flight Controls, Systems & Limitations
+  "gl2-01": [
+    "You’re facing forward. The right aileron goes down and the left goes up. Which way would a conventional trainer start rolling?",
+    "Left", "Right",
+    "The right wing gains lift with the down aileron. That wing starts rising, so the bank develops to the left."
+  ],
+  "gl2-05": [
+    "You’re holding forward pressure in a 172S. As you add nose-down trim, which way does the tab move relative to the elevator?",
+    "Up", "Down",
+    "Air pushes the raised tab down. That helps hold the elevator down and relieves forward pressure. Continue holding the desired attitude."
+  ],
+  "gl2c-02": [
+    "Both wing flaps extend together. Which surfaces still provide normal roll control on the Skyhawk?",
+    "The two ailerons", "The elevator and its trim tab",
+    "Differential lift between the wings starts the roll. In this trainer the outboard ailerons move in opposite directions, while the inboard flaps usually move together."
+  ],
 };

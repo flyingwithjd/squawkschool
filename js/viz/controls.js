@@ -54,12 +54,17 @@ function trimWheel(parent, { onchange }) {
   const W = 64, H = 170, sx = 16, sw = 32, sy = 22, sh = H - 44;
   const box = h("div", { class: "pad trimwheel", role: "slider", tabindex: "0", "aria-label": "Trim wheel", "aria-orientation": "vertical", "aria-valuemin": "-1", "aria-valuemax": "1", "aria-valuenow": "0" });
   const sv = s("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", height: "100%" }, box);
-  const txt = (y, t) => { const e = s("text", { x: W / 2, y, "text-anchor": "middle", fill: "rgba(242,241,236,.55)", "font-size": 10, "font-family": "IBM Plex Mono, monospace", "letter-spacing": ".08em" }, sv); e.textContent = t; };
+  const txt = (y, t) => { const e = s("text", { x: W / 2, y, "text-anchor": "middle", fill: "#d3e4f6", "font-size": 10, "font-family": "IBM Plex Mono, monospace", "letter-spacing": ".08em" }, sv); e.textContent = t; };
   txt(12, "NOSE DN"); txt(H - 4, "NOSE UP");
-  s("rect", { x: sx, y: sy, width: sw, height: sh, rx: 10, fill: "none", stroke: "rgba(242,241,236,.25)" }, sv);
+  s("rect", { x: sx, y: sy, width: sw, height: sh, rx: 8, fill: "#18283a", stroke: "#66809c" }, sv);
+  s("rect",{x:sx+3,y:sy+3,width:sw-6,height:sh-6,rx:6,fill:"#09111b"},sv);
+  for(let i=-4;i<=4;i++){
+    const y=H/2+i*(sh/2-8)/4;
+    for(const x of [3,53])s("path",{d:`M${x} ${y}h8`,stroke:i?"#567594":"#d7e9fa","stroke-width":i?1:1.7},sv);
+  }
   const clipId = "tw" + Math.random().toString(36).slice(2, 7); const cp = s("clipPath", { id: clipId }, sv); s("rect", { x: sx + 2, y: sy + 2, width: sw - 4, height: sh - 4, rx: 8 }, cp);
   const g = s("g", { "clip-path": `url(#${clipId})` }, sv); const ridges = [];
-  for (let i = -1; i <= Math.ceil(126 / 9) + 1; i++) ridges.push(s("line", { x1: sx + 5, x2: sx + sw - 5, y1: 0, y2: 0, stroke: "rgba(242,241,236,.35)", "stroke-width": 1.5 }, g));
+  for (let i = -1; i <= Math.ceil(126 / 9) + 1; i++) ridges.push(s("line", { x1: sx + 5, x2: sx + sw - 5, y1: 0, y2: 0, stroke: "#7690ad", "stroke-width": 2.1, "stroke-linecap":"round" }, g));
   const idx = s("line", { x1: sx - 6, x2: sx + sw + 6, y1: 0, y2: 0, stroke: "#ffad42", "stroke-width": 3, "stroke-linecap": "round" }, sv);
   let v = 0, drag = false, y0 = 0, v0 = 0, travel = 1;
   const draw = () => { const off = (((v * 60) % 9) + 9) % 9; ridges.forEach((r, i) => { const y = sy + (i - 1) * 9 + off; r.setAttribute("y1", y); r.setAttribute("y2", y); }); const iy = sy + sh / 2 + v * (sh / 2 - 8); idx.setAttribute("y1", iy); idx.setAttribute("y2", iy); box.setAttribute("aria-valuenow", v.toFixed(2));

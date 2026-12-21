@@ -19,18 +19,18 @@ import { sectionModel, airfoil, rotP } from "./section-models.js?v=c7741bf882";
 import { h, clamp, reduced } from "../core/util.js?v=c7741bf882";
 const D = Math.PI / 180;
 export const WING = {
-  plain: { name: "Plain flap", dl: 0.5, dd: 0.6, crit: 16, say: ["Plain flap", "The simplest flap: more camber, more lift and a lot more drag. The nose tends to pitch down."] },
-  split: { name: "Split flap", dl: 0.55, dd: 0.9, crit: 16, say: ["Split flap", "Only the lower surface hinges down: a little more lift than a plain flap, but even more drag."] },
-  slotted: { name: "Slotted flap", dl: 0.7, dd: 0.45, crit: 16, say: ["Slotted flap", "Air from below flows through the slot and keeps the flow attached: more lift than plain or split."] },
-  fowler: { name: "Fowler flap", dl: 0.9, dd: 0.35, crit: 16, say: ["Fowler flap", "It slides aft, then down: more camber and more wing area. The most lift for the least drag."] },
+  plain: { name: "Plain flap", dl: 0.5, dd: 0.6, crit: 16, say: ["Plain flap", "The entire trailing edge hinges down, increasing camber. Watch the flow near its tip as you add more flap."] },
+  split: { name: "Split flap", dl: 0.55, dd: 0.9, crit: 16, say: ["Split flap", "Only the lower panel swings down. The upper surface stays put and a large wake adds drag."] },
+  slotted: { name: "Slotted flap", dl: 0.7, dd: 0.45, crit: 16, say: ["Slotted flap", "Air from below travels through the gap, delaying separation over the flap and allowing more lift."] },
+  fowler: { name: "Fowler flap", dl: 0.9, dd: 0.35, crit: 16, say: ["Fowler flap", "As the flap slides aft it adds wing area. Lowering it adds camber and, especially at large deflections, drag."] },
   slot: { name: "Slot", dl: 0, dd: 0.05, crit: 22, say: ["Fixed slot", "High-pressure air from under the wing flows up through the slot and over the top, re-energizing the airflow there. It stays attached longer, so the wing stalls at a higher angle of attack."] },
   slat: { name: "Slat", dl: 0.15, dd: 0.1, crit: 22, say: ["Slat", "The leading edge moves forward to open a slot, delaying the stall to a higher angle of attack."] },
   spoiler: { name: "Spoiler", dl: -0.6, dd: 0.8, crit: 16, say: ["Spoiler", "A panel on top spoils the airflow: less lift, more drag. Descend without speeding up."] },
 };
 export const TAIL = {
-  trim: { name: "Trim tab", say: ["Trim tab", "The trim wheel moves the tab; air on the tab holds the elevator the opposite way. Pressure relieved."] },
+  trim: { name: "Trim tab", say: ["Trim tab", "The wheel moves the tab. Air on the tab helps hold the elevator and relieves pressure at the yoke."] },
   balance: { name: "Balance tab", say: ["Balance tab", "Linked to move opposite the elevator, so air on the tab helps move it. Lighter control forces."] },
-  servo: { name: "Servo tab", say: ["Servo tab", "The cockpit control moves only the tab; air on the tab moves the surface the opposite way."] },
+  servo: { name: "Servo tab", say: ["Servo tab", "You move the small tab. Air on the tab moves the larger surface the other way."] },
   anti: { name: "Antiservo tab", say: ["Antiservo tab", "On a stabilator, the tab moves the same way as the trailing edge. Heavier, steadier feel."] },
 };
 // ---------- geometry (chord units -> model feet). Leading edge toward +x, flying left on screen. ----------
@@ -76,6 +76,7 @@ function poseOf(dev, k) { const p = {};
   return p; }
 export function flowState(dev, aoa, k) {
   if (!dev) return { regime: "tail", stalled: false, sepU: 1.02, str: 0, liftV: 0.5, dragV: 0.2 };
+  if (dev === "slot") k=1; // A fixed slot stays open, whatever the last slider value.
   const Wd = WING[dev], crit = Wd.crit - (dev === "slat" ? (1 - k) * 6 : 0), stalled = aoa > crit;
   let sepU = aoa <= crit - 4 ? 1.02 : aoa <= crit ? 1 - (0.2 * (aoa - crit + 4)) / 4 : Math.max(0.12, 0.6 - (aoa - crit) * 0.1), str = stalled ? 1 : aoa > crit - 4 ? 0.3 * (aoa - crit + 4) / 4 : 0;
   if (!stalled && dev === "plain" && k > 0.55) { sepU = Math.min(sepU, 0.86); str = Math.max(str, Math.min(0.3, (k - 0.55) * 0.7)); }
@@ -87,7 +88,7 @@ export function flowState(dev, aoa, k) {
 }
 export function mount(host) {
   let tail0 = false, le0 = false, dev = "plain", tail = null, tgt = 0.7, k = 0, aoaT = 6, aoa = 6, first = true;
-  const F = frame(host, { cls: "capin sec3d", corners: { tl: "Secondary flight controls", tr: "PHAK 6" } });
+  const F = frame(host, { cls: "capin sec3d", corners: { tl: "Vs clean wing", tr: "PHAK 6" } });
   F.root.dataset.live = "1";   // airflow drifts while on screen; zero frames offscreen
   const S = planeStage(F.stage, { model: (THREE) => sectionModel(THREE, PIECES, { stations: 3, spanEvery: 5 }), cg: [0, 0, 0], orbit: false, maxFps: 30, fov: 18, view: { tg: [-0.6, 0.2, 0], az: -112, el: 13, d: 60, fov: 18 } });
   const O = S.P.objs, byName = Object.fromEntries(PIECES.map((p) => [p.name, p]));
@@ -100,7 +101,7 @@ export function mount(host) {
     S.setView(lv ? { tg: [ph ? -0.3 : -0.4, ph ? 0.25 : 0.2, -0.6], az: -89, el: 3, d: d * (ph ? 1.04 : 0.9), fov: 18 } : tl ? { tg: [ph ? -1.0 : -1.3, 0.1, -0.8], az: -70, el: 9, d: d2, fov: 18 } : { tg: [ph ? -0.5 : -0.9, 0.45, -0.4], az: -66, el: 15, d, fov: 18 }, dur); };
   const bro = new ResizeObserver(band); bro.observe(F.stage); F.on(() => bro.disconnect());
   // live readout band under the stage: three values, fixed slots so nothing moves
-  const rb = h("div", { class: "readout sec-read" }); const cells = [0, 1, 2].map(() => { const b = h("b", {}, "–"), sp = h("span", {}); rb.append(h("div", {}, b, sp)); return [b, sp]; }); F.stage.after(rb);
+  const rb = h("div", { class: "readout sec-read viz-key" }); const cells = [0, 1, 2].map(() => { const b = h("b", {}, "–"), sp = h("span", {}); rb.append(h("div", {}, b, sp)); return [b, sp]; }); F.stage.after(rb);
   const setR = (i, v, lab) => { if (cells[i][0].textContent !== v) cells[i][0].textContent = v; if (cells[i][1].textContent !== lab) cells[i][1].textContent = lab; };
   // ---------- airflow cues (3D, model space) ----------
   const NP = 60, XA = 6.4, XB = -8.6;
@@ -218,21 +219,39 @@ export function mount(host) {
   function aoaG() { for (const pc of PIECES) if (!pc.parent) { const o = O[pc.name]; if (!o.visible) continue; const pv = pc.pivot || [0, 0], p = pose[pc.name] || [0, 0, 0], w = rotP([pv[0] + p[0], pv[1] + p[1]], A, QC); o.position.set(w[0], w[1], 0); o.rotation.z = p[2] + A; } }
   let lastCap = "";
   function text() { const cur = tail || dev;
-    if (tail) { const Tl = TAIL[tail], force = { trim: 0, balance: 0.3, servo: 0.25, anti: 0.85 }[tail] * k;
-      setR(0, `${Math.round(force * 100)}%`, "control force"); setR(1, k < 0.03 ? "neutral" : tail === "anti" ? "same way" : "opposite", "tab vs surface"); setR(2, `${Math.round(k * 100)}%`, tail === "trim" ? "trim" : "pilot input");
+    if (tail) {
+      const Tl = TAIL[tail];
+      setR(0, k<.03?"neutral":tail==="anti"?"heavier":tail==="trim"?"relieved":"lighter","effort");
+      setR(1, k<.03?"neutral":tail==="anti"?"same":"opposite","tab motion");
+      setR(2, `${Math.round(k * 100)}%`, tail === "trim" ? "trim" : "input");
       const key = "t" + tail; if (key !== lastCap) { lastCap = key; F.caption(Tl.say[0], Tl.say[1]); } return; }
-    const Wd = WING[dev]; setR(0, `${Math.round((st.liftV / (0.35 + 6 / 30)) * 100)}%`, "lift"); setR(1, `${Math.round((st.dragV / (0.2 + 0.1)) * 100)}%`, "drag");
-    setR(2, st.regime, "airflow on top");
-    const say = st.stalled ? ["Stalled", dev === "slot" || dev === "slat" ? "Even with the leading-edge device, past the critical angle of attack it stalls." : "Past the critical angle of attack. Try a slot or slat: they delay the stall."]
+    // Relative to the clean section at this angle, rather than a fixed 6°
+    // section. The sketch has no measured lift or drag coefficients.
+    const Wd = WING[dev];
+    const clean = flowState("plain",aoa,0);
+    const delta = (value,base) => Math.abs(value-base)<.01 ? "similar" : value>base ? "more" : "less";
+    setR(0,delta(st.liftV,clean.liftV),"lift");
+    setR(1,delta(st.dragV,clean.dragV),"drag");
+    setR(2, st.regime, "top flow");
+    const say = dev!=="slot" && k<.025 && !st.stalled && !st.nearStall
+      ? [Wd.name+" · retracted","Add deflection and watch how the outline and the airflow change."]
+      : st.stalled ? ["Stalled", dev === "slot" || dev === "slat" ? "Even with the leading-edge device, past the critical angle of attack it stalls." : "Past the critical angle of attack. Try a slot or slat: they delay the stall."]
       : st.nearStall && dev !== "spoiler" ? ["Close to the stall", (dev === "slot" || dev === "slat" ? "The slot is holding the flow on, but it is starting to separate near the trailing edge." : "The flow is starting to separate near the trailing edge.") + " A little more angle of attack and the wing stalls."] : Wd.say;
     F.root.dataset.flowText = st.regime;
     const key = say[0] + say[1]; if (key !== lastCap) { lastCap = key; F.caption(say[0], say[1]); } }
   // ---------- controls: every row stays in place; rows that do not apply are disabled, not hidden ----------
   const r0 = row(F.ctrl, "Wing"); const wc = chips(r0, Object.entries(WING).map(([kk, v]) => [kk, v.name]), dev, (kk) => { if (!kk) return; pick(kk, null); }, { label: "Wing" });
   const r1 = row(F.ctrl, "Tail"); const tc = chips(r1, Object.entries(TAIL).map(([kk, v]) => [kk, v.name]), null, (kk) => { if (!kk) return; pick(null, kk); }, { label: "Tail" });
-  const r2 = row(F.ctrl, "Move"); const sd = slider(r2, { label: "Deflection", min: 0, max: 100, value: tgt * 100, fmt: (x) => x + "%", oninput: (x) => { tgt = x / 100; go(); } });
-  const ra = row(F.ctrl, "Wing angle"); const sa = slider(ra, { label: "Angle of attack", min: 0, max: 26, value: aoa, fmt: (x) => x + "°", oninput: (x) => { aoaT = x; go(); } });
-  function pick(d, t) { dev = d; tail = t; wc.set(d); tc.set(t); sa.input.disabled = !!t; ra.classList.toggle("off", !!t); sd.input.disabled = d === "slot"; r2.classList.toggle("off", d === "slot");
+  const r2 = row(F.ctrl, "Move"); const sd = slider(r2, { label: "Deflection", min: 0, max: 100, value: tgt * 100, fmt: (x) => dev==="slot" ? "Fixed" : x + "%", oninput: (x) => { tgt = x / 100; go(); } });
+  const ra = row(F.ctrl, "Wing angle"); const sa = slider(ra, { label: "Angle of attack", min: 0, max: 26, value: aoa, fmt: (x) => tail ? "—" : x + "°", oninput: (x) => { aoaT = x; go(); } });
+  function pick(d, t) { dev = d; tail = t;
+    rb.classList.toggle("tail",!!t);
+    F.corner("tl",t ? "Control feel" : "Vs clean wing");
+    F.explain(t
+      ? "Compare a balance tab with an antiservo tab. Watch the motion relative to the trailing edge. The white arrow shows the air force on the tab. Gold shows the change in tail force. <span class=\"src\">PHAK 6 · Illustrative movement</span>"
+      : "Compare the gold lift arrow and white drag arrow with the clean wing at the same angle and speed. Try 18° in this model, then switch from a plain flap to a fixed slot. <span class=\"src\">PHAK 6 · Illustrative trends. Actual stall angles depend on the wing.</span>");
+    wc.set(d); tc.set(t); sa.input.disabled = !!t; ra.classList.toggle("off", !!t); sd.input.disabled = d === "slot"; r2.classList.toggle("off", d === "slot");
+    sd.set(sd.value,false); sa.set(sa.value,false);
     const wasTail = tail0, wasLE = le0; tail0 = !!t; le0 = !t && (d === "slot" || d === "slat"); k = 0; const f = FOCUS[t || d], fl = [...f, ...(ALSO[t] || [])]; if (first) { S.highlight(fl); first = false; } else S.focus(fl); if (wasTail !== tail0 || wasLE !== le0) fit(1100); apply(); go(); }
   // motion: deflection and angle of attack ease to their targets, then the surfaces stop (the airflow keeps drifting on screen)
   let last = 0, running = false;
@@ -242,7 +261,6 @@ export function mount(host) {
     apply(); if (!busy) { running = false; last = 0; S.animate(null); } };
   function go() { if (reduced()) { k = tgt; aoa = aoaT; apply(); return; } if (!running) { running = true; last = 0; S.animate(tick); } }
   S.setFlow(true, (now) => { if (wake.length) eddyDraw(now); if (jetW && !reduced()) jetS.obj.material.dashOffset = -((now / 420) % 1000) * 1.15; });
-  F.explain(`<p>Pick a device, then drag the deflection. On the wing, raise the angle of attack until it stalls. Then try a slot or slat. The 172S has single-slot flaps and an elevator trim tab; your airplane's POH shows what yours has.</p><p class="src">PHAK Ch 6. Airflow, angles and forces are illustrations, not to scale.</p>`);
   band(); fit(1); pick("plain", null);
   return { destroy() { S.destroy(); F.destroy(); } };
 }
