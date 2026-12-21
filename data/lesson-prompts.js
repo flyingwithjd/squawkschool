@@ -160,7 +160,7 @@ export const PROMPTS = {
   "gl5/wbgraph": ["Which value do you carry from the loading graph to the envelope, and what do you plot it against?", "The second graph"],
   "gl5/shift": ["What happens to weight and CG when the same load moves from the rear to the front?", "Moving a load?"],
   "gl5/effects": ["How would moving the CG affect handling even if the airplane’s total weight stayed the same?", "Too far forward."],
-  "gl5/da": ["Compare the starting temperature with standard for the pressure altitude. Which way does it shift density altitude?", "Standard temperature"],
+  "gl5/da": ["At 5,000 ft with 30.10 inHg and 30 °C, how can pressure altitude be below the field while density altitude is above it?", "Standard temperature"],
   "gl5/speeds": ["Compare the two climb speeds at higher altitudes. What happens as you approach the ceiling?", "service ceiling"],
   "gl5/cruise": ["Would you choose the same setting to stay aloft longest and to fly the farthest? Why?", "In a propeller"],
   "gl5/stallchart": ["Compare the stall speeds with and without bank while keeping the flap setting the same. What changed?", "Flaps lower the stall speed."],

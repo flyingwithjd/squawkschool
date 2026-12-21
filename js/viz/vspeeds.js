@@ -43,7 +43,7 @@ export const VS = {
     vary: "Flaps up. It rises with altitude: 62 KIAS at sea level, 67 KIAS at 10,000 ft.", src: "C172S POH Sec 4 Airspeeds for Normal Operation · PHAK Ch 8" },
   vy: { sub: "Y", name: "Best rate of climb", where: "Not on the dial", variants: { label: "Altitude", def: "sl", opts: [["sl", "Sea level", 74], ["10k", "10,000 ft", 72]] },
     means: "The speed that gives the most altitude in the least time.",
-    why: "Use it to get away from the ground quickly once obstacles are clear. The POH's normal enroute climb is a little faster, 75–85 KIAS at sea level.",
+    why: "Use it to get away from the ground quickly once obstacles are clear. The expanded procedure describes 75–85 KIAS for a normal climb within the checklist’s 70–85 KIAS range.",
     vary: "Flaps up. It falls with altitude: 74 KIAS at sea level, 72 KIAS at 10,000 ft.", src: "C172S POH Sec 4 Airspeeds for Normal Operation · PHAK Ch 8" },
   vg: { label: "Best glide", sub: "G", name: "Best glide (maximum glide)", v: 68, where: "Not on the dial",
     means: "With the engine out, the speed that carries you the farthest for the altitude you have.",

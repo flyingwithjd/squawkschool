@@ -19,7 +19,7 @@ const PAIRED = new Set(`
   elecsys standby pitotstatic gear3d heat3d icing3d cabinheat icing ap3d pressurization aoa flightprinciples
   dragcurve wake loadfactor leftturn turn-space clear-turn surveillance sight-picture stability groundeffect lapse densalt
   pattern readback wind-chart lee air-mile rightofway compass final-view hot-spots holdmarks lahso lights segcircle lightgun perf slip
-  groundref gliderange arm climbcompare perfchart circulation localwind parcel
+  groundref gliderange arm climbcompare climb-plan perfchart circulation localwind parcel
   cloudbase fogtypes front tslife radarage fbcalc gfa efloor vfrmins cruisealt
   asrsgate costshare currency crashenergy fieldprof steepturn spin altimeter
   vsilag turncoord attind compasserr oatcheck turn180 latlong windtri e6b navlog
@@ -32,7 +32,7 @@ const FULL_DEBRIEF = new Set(`
   structure vg airchart sectional convoutlook
   forces3d engine4 combustion flaptypes magcheck carbice mixture prop fuel3d elecsys
   standby pitotstatic heat3d icing3d cabinheat icing ap3d pressurization aoa loadfactor stability densalt pattern
-  holdmarks lahso segcircle readback wind-chart lee air-mile lightgun perf slip groundref perfchart parcel
+  holdmarks lahso segcircle readback wind-chart lee air-mile lightgun climb-plan perf slip groundref perfchart parcel
   front fbcalc gfa vfrmins asrsgate costshare currency steepturn attind compasserr
   e6b navlog`.trim().split(/\s+/));
 

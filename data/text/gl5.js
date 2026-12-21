@@ -40,11 +40,15 @@ export default {
       viz: { type: "experiment", opts: { id: "moment" } },
       kdr: { k: "Effects of overweight and CG position.", d: "Leave weight behind when performance is marginal.", r: "Overweight takeoffs at high density altitude.", codes: ["PA.I.F.K2e"] } },
     { id: "da", label: "Density altitude · PHAK 4, 11", title: "Density altitude",
-      body: `<p>[[Pressure altitude]] is the altitude in the standard atmosphere for the pressure you have: set 29.92 in the altimeter, or add about 1,000 ft for each inch the setting is below 29.92. [[Density altitude]] is pressure altitude corrected for nonstandard temperature. <span class="src">PHAK 4, 11</span></p>
-<p>Standard temperature is 15 °C at sea level and falls about 2 °C per 1,000 ft. Warmer than standard, the air is thinner and density altitude rises. Humidity lowers density a little more.</p>
-<p>A <strong>density altitude chart</strong> does this graphically: correct the field elevation to pressure altitude using the altimeter setting, then enter the chart at the outside air temperature, go up to your pressure altitude line, and read density altitude across. <span class="src">PHAK 11</span></p>
-<p><strong>Same field, same pressure, same temperature.</strong> On the more humid day, water vapor replaces some heavier air molecules and density drops. The familiar temperature correction to pressure altitude misses that additional effect. Use approved performance information and leave margin. The standard sea-level reference plane represents 29.92 inches of mercury. It can be above or below actual sea level. <span class="src">PHAK 11</span></p>`,
-      viz: { type: "densalt" },
+      body: `<p><strong>Three heights for one airport.</strong> The runway sits at 5,000 ft. The setting is 30.10 inHg and it’s 30 °C. Why does the airplane need more runway than it did on a cool morning?</p>
+<p><strong>Start with pressure.</strong> [[Pressure altitude]] is the height with this pressure in the standard atmosphere. On the ground, setting 29.92 inHg gives a pressure altitude reading. Restore and verify the proper local setting afterward. For a quick estimate, add about 1,000 ft for each inch below 29.92, or subtract for a higher setting. Here, subtract about 180 ft to get <strong>4,820 ft</strong>.</p>
+<p><strong>Then use the temperature.</strong> [[Density altitude]] is the height with this air density in the standard atmosphere. Standard temperature starts at 15 °C at sea level and falls about 2 °C per 1,000 ft. At 4,820 ft it’s about 5.5 °C. At 30 °C, the air is much thinner. The blue pressure curve puts density altitude near <strong>7,580 ft</strong> in dry air. <span class="src">PHAK 4, 11</span></p>`,
+      body2: `<h3>Which number goes in the chart?</h3>
+<p>The same liftoff indication takes more true airspeed in thin air. With no wind that means a higher groundspeed. A normally aspirated engine also develops less power. You have to accelerate to a higher speed with less thrust.</p>
+<p>When the takeoff chart asks for <strong>pressure altitude and temperature</strong>, enter those two separately. Using density altitude there would count the heat twice.</p>
+<p>Try <a href="#/figures/8">FAA Figure 8</a>. Use its signed correction when a question specifies the table. At 30.10 inHg the table gives −165 ft. The mental shortcut gave −180 ft. Follow the outside temperature up to the pressure altitude line, then read left. Expect a small difference between a plotted estimate and a calculation.</p>
+<p><strong>Same pressure, same temperature, higher humidity?</strong> Lighter water vapor replaces heavier molecules. The air gets a little less dense again. This dry-air chart misses that extra effect. Check the applicable performance data and allow a margin. The standard pressure datum plane, where pressure equals 29.92 inHg, can be above or below actual sea level. <span class="src">PHAK 11</span></p>`,
+      viz: { type: "densalt", opts:{chart:true} },
       kdr: { k: "Pressure and density altitude; their effect on performance.", d: "Compute pressure altitude before using the POH tables.", r: "Hot, high and heavy takeoffs.", codes: ["PA.I.F.K2a"] } },
     { id: "perf", label: "Takeoff and landing · POH 5", title: "Takeoff and landing distance",
       body: `<p>The POH tables give the ground roll and the distance to clear a 50 ft obstacle for pressure altitude and temperature at maximum weight. Their notes adjust for wind and surface. Try a hot day at a high field, then add a tailwind.</p>`,
@@ -61,6 +65,30 @@ export default {
 };
 
 export const reasoning = {
+  "da": {
+    question: "The runway is still at 5,000 ft, but this afternoon’s density altitude is 7,580 ft. Do you use 7,580 ft and 30 °C in the takeoff table?",
+    why: "Read the two headings. This table uses pressure altitude and temperature. At 30.10 inHg, the shortcut gives about 4,820 ft pressure altitude. Use that with 30 °C. The 7,580 ft value already includes heat.",
+    change: "A friend says the cooler morning would let you lift off at a lower indicated speed. What would actually change?",
+    answer: "Keep the prescribed target for this configuration and weight. In denser air it takes less true airspeed to reach it. With the same wind, you need less groundspeed too. The engine also has more power available.",
+    find: "double correction,density altitude chart,standard temperature,high hot humid,pressure correction,altimeter setting conversion,FAA figure 8",
+    source: "PHAK 4, 11 · FAA Figure 8",
+  },
+  "speeds": {
+    question: "The faster climb gains 700 ft/min. How can it be lower when the two airplanes pass the same point?",
+    why: "It reaches the point earlier. At 80 kt over the ground, 1 NM takes 45 seconds. Three quarters of 700 is 525 ft. At 60 kt, you get a full minute to gain 600 ft.",
+    change: "Now give both airplanes a full minute. Which is higher? Which used more horizontal space?",
+    answer: "The 700 ft/min climb is 100 ft higher, but traveled about 1.33 NM. The 600 ft/min climb went 1 NM. Choose the objective, then use the actual handbook speed for the configuration.",
+    find: "best angle,best rate,excess thrust,excess power,climb gradient,Vx vs Vy",
+    source: "PHAK 11 · C172S POH 4",
+  },
+  "speeds/2": {
+    question: "If your airport is already at 2,000 ft pressure altitude, why does using the whole 6,000 ft row overstate climb fuel?",
+    why: "Each row adds up the whole climb from sea level. The bottom 2,000 ft would use 0.8 gal on a standard day. Subtract that part of the 2.2 gal before correcting for temperature.",
+    change: "Move departure to 4,000 ft on a standard day. Is the 0.7 gal left after subtracting the two rows enough to budget through the top?",
+    answer: "Add the separate 1.4 gal for starting, taxi and takeoff. Those still happen even though the climb is shorter. This estimate becomes 2.1 gal before cruise, descent, reserves and margin.",
+    find: "fuel to climb,top of climb,time to climb,climb performance chart,Figure 5-7,climb allowance,climb distance",
+    source: "C172S POH 5 · Fig 5-7",
+  },
   "terms": {
     question: "Why does moving a 15 lb bag 60 inches only move the CG 0.45 inch in the example?",
     why: "The bag accounts for 15 of the 2,000 pounds. The shift is that same fraction of the distance the bag travels. The bag adds 900 lb-in of moment without adding any weight.",

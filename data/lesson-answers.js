@@ -159,7 +159,7 @@ export const ANSWERS = {
   "gl5/wbgraph": "Add the moment indexes for the airplane and its load. Plot that total against total weight. Check the axis label carefully because this chart uses a moment index instead of a CG arm in inches.",
   "gl5/shift": "Total weight stays the same. The load’s arm and moment decrease and the center of gravity moves forward.",
   "gl5/effects": "Moving the CG forward generally increases pitch stability and the effort needed to raise the nose. Moving it aft reduces pitch stability and can make stall recovery more difficult.",
-  "gl5/da": "At the example’s pressure altitude of about 4,820 ft, standard temperature is about 5°C. The starting 30°C is roughly 25°C warmer. Density altitude is higher than pressure altitude.",
+  "gl5/da": "The high setting puts pressure altitude about 180 ft below field elevation. At 4,820 ft, standard temperature is about 5.5 °C. The extra heat lowers air density enough to put density altitude near 7,580 ft.",
   "gl5/speeds": "As altitude increases, indicated VX generally increases and indicated VY decreases. They meet at the absolute ceiling, where there’s no climb rate left.",
   "gl5/cruise": "Usually no. Endurance depends on the lowest hourly fuel burn in level flight. Range depends on how far the airplane travels per unit of fuel, so groundspeed and wind also matter.",
   "gl5/stallchart": "The steeper coordinated level turn raises load factor. The wing must produce more lift and reaches its critical angle at a higher airspeed, even though the flap setting hasn’t changed.",

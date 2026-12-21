@@ -2,6 +2,21 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl5-19": [
+    "An airport sits at 4,000 ft. The setting is 30.22 inHg. Estimate pressure altitude with the 1,000 ft per inch shortcut.",
+    "3,700 ft", "4,300 ft",
+    "30.22 is 0.30 inHg above 29.92. Subtract 300 ft. A higher setting puts pressure altitude below the field.", "PHAK 4, 11"
+  ],
+  "fg08-2": [
+    "At a pressure altitude of 6,000 ft with a dry-air temperature of −7 °C, is density altitude above or below 6,000 ft?",
+    "Below 6,000 ft", "Above 6,000 ft",
+    "At 6,000 ft standard is about 3 °C. Air 10 °C colder is denser and matches the air at a lower standard altitude.", "PHAK 4, 11"
+  ],
+  "gl5x-01": [
+    "After clearing obstacles, your objective changes to gaining as much height as possible in the next minute. Which speed serves that objective?",
+    "Best rate, VY", "Best angle, VX",
+    "Rate compares height gained in a fixed time. Best angle compares height in a fixed horizontal distance in still air. Use the applicable published speeds.", "PHAK 11 · AFH 6"
+  ],
   "gl5-02": [
     "In a 2,175 lb loaded airplane a 15 lb bag moves from station 37 to 95. How much does the total moment increase?",
     "870 lb-in", "1,425 lb-in",

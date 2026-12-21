@@ -54,7 +54,7 @@ export default {
 <p>The illustration uses round numbers to isolate those two ideas. For a departure with an obstacle, use the actual procedure and performance chart. In this 172S the maximum-weight short-field chart assumes 10° of flap and 56 KIAS at 50 ft. That is a different configuration from the flaps-up climb below. <span class="src">PHAK 11 · AFH 6 · C172S POH 4, 5</span></p>`,
       viz: { type: "climbcompare", opts: {} },
       body2: `<h3>Where the numbers come from</h3>
-<p>At 2,550 lb with flaps up, compare sea level with 10,000 ft. ${V("X")} rises from 62 to 67 KIAS while ${V("Y")} falls from 74 to 72. The normal enroute climb at sea level is 75–85 KIAS.</p>
+<p>At 2,550 lb with flaps up, compare sea level with 10,000 ft. ${V("X")} rises from 62 to 67 KIAS while ${V("Y")} falls from 74 to 72. The 172S checklist gives 70–85 KIAS for enroute climb. Its expanded procedure describes 75–85 KIAS for a normal climb. The extra airspeed can help engine cooling and the view ahead.</p>
 <p><strong>On the roll</strong>, the normal takeoff checklist calls for lifting the nosewheel at 55 KIAS. That’s the rotation cue. It doesn’t say the wheels have to leave the ground at 55.</p>
 <p><strong>Power lost just after takeoff?</strong> This example’s emergency checklist specifies 70 KIAS flaps up or 65 KIAS with flaps 10° through full. Use the checklist for that phase. The maximum-distance glide chart is a separate reference. At 2,550 lb in still air, flaps up and propeller windmilling, it gives 68 KIAS. [[VG]] is common shorthand for best glide.</p>
 <p class="src">C172S POH 3, Fig 3-1, Sec 4 · 14 CFR 1.2</p>`,
