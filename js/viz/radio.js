@@ -2,9 +2,39 @@
 // clips and spelling table as Radio. Free typing stays in this lesson only.
 import { chips } from "./base.js?v=c7741bf882";
 import { h } from "../core/util.js?v=c7741bf882";
-import { PHONETIC, DIGITS_WORD } from "../../radio/js/callsign.js?v=c7741bf882";
+import { PHONETIC, DIGITS_WORD, validTail } from "../../radio/js/callsign.js?v=c7741bf882";
 import { lessonVoice } from "./lesson-voice.js?v=c7741bf882";
 import { examples, callParts } from "./radio-examples.js?v=c7741bf882";
+
+import { grid,plane,path,box,line,many,dot,label,ink,gold,dim } from "./plot.js?v=c7741bf882";
+import { paintNumber } from "./number-paint.js?v=c7741bf882";
+
+const positions={
+  in:[180,136,0,"10 miles south","3,500 feet · Inbound to land"],
+  dw:[172,139,90,"Left downwind","Full stop"],
+  base:[298,115,0,"Turning left base","Full stop"],
+  fin:[319,72,270,"Final","Full stop"],
+  clr:[182,18,0,"Past the hold line","On Alfa"],
+  dep:[29,72,270,"Departing","Straight out"]
+};
+function legMap(leg){
+  const [x,y,a]=positions[leg];
+  const taxi="M95 70V36Q95 23 108 23H236Q250 23 250 37V72M182 69V20";
+  const base='<g opacity=".48">'+grid(0,0,360,172,18,9)+'</g>'+
+    box(107,9,103,16,"#1e354e")+path(taxi,"#294157",9)+path(taxi,"#c8964d",1)+
+    box(79,61,184,22,"#354e68","#7f9ab6",1)+line(105,72,234,72,ink,1.15,"9 6")+
+    many(7,j=>line(81,64+2.6*j,85,64+2.6*j,ink,1.6)+line(257,64+2.6*j,261,64+2.6*j,ink,1.6))+
+    paintNumber("9",89,72,90,.2,ink)+paintNumber("27",254,72,-90,.2,ink)+
+    label(332,19,"N",dim)+path("M332 42V26M327 32L332 25 337 32",dim,1.6);
+  const route=leg==="clr"?line(173,42,191,42,gold,1.2)+line(173,45,191,45,gold,1.2)+
+    line(173,49,191,49,gold,1.2,"4 2")+line(173,52,191,52,gold,1.2,"4 2")+
+    box(151,29,20,20,"#0a141f",gold,2)+label(161,44,"A",gold):
+    leg==="dep"?path("M79 72H0",gold,1.6,"none","6 4"):
+    leg==="in"?label(180,105,"10 MI",dim):
+    path("M60 139H265Q298 139 298 106V105Q298 72 265 72H263","#7896b6",1.5,"none","5 4")+
+    path(leg==="dw"?"M60 139H266":leg==="base"?"M265 139Q298 139 298 106V105Q298 72 265 72":"M264 72H355",gold,2);
+  return `<svg viewBox="0 0 360 172" aria-hidden="true">${base+route+dot(x,y,17,"#152131",gold)+plane(x,y,a,.78,gold)}</svg>`;
+}
 
 const SAY = { A: "AL-FAH", B: "BRAH-VOH", C: "CHAR-LEE", D: "DELL-TAH", E: "ECK-OH", F: "FOKS-TROT", G: "GOLF", H: "HOH-TEL", I: "IN-DEE-AH", J: "JEW-LEE-ETT", K: "KEY-LOH", L: "LEE-MAH", M: "MIKE", N: "NO-VEM-BER", O: "OSS-CAH", P: "PAH-PAH", Q: "KEH-BECK", R: "ROW-ME-OH", S: "SEE-AIR-RAH", T: "TANG-GO", U: "YOU-NEE-FORM", V: "VIK-TAH", W: "WISS-KEY", X: "ECKS-RAY", Y: "YANG-KEY", Z: "ZOO-LOO",
   0: "ZEE-RO", 1: "WUN", 2: "TOO", 3: "TREE", 4: "FOW-ER", 5: "FIFE", 6: "SIX", 7: "SEV-EN", 8: "AIT", 9: "NIN-ER" };
@@ -75,7 +105,7 @@ export function mount(host, opts = {}) {
   }
 
   function call() {
-    const id = tail.replace(/^N/,"") || sample.slice(1);
+    const id = (validTail(tail)?tail:sample).replace(/^N/,"");
     const name = "Skyhawk " + [...id].map(spell).join(" ");
     const select = h("select",{"aria-label":"Position"});
     for (const [key,label] of examples) select.add(new Option(label,key));
@@ -84,9 +114,14 @@ export function mount(host, opts = {}) {
     const controls = h("div",{class:"rd-letters"},select,hide);
     const row = h("div",{class:"rd-call"});
     const guide = note("");
-    const airfield = h("div",{class:"label"},"Squawk Field · Runway 27");
+    const airfield = h("div",{class:"label"},"Squawk Field · 27 · N"+id);
+    const field = h("div",{class:"rd-map"});
+    const plan = h("div",{class:"rd-plan"});
+    const strip = h("div",{class:"rd-strip"},field,plan);
     function draw() {
       voice.stop();
+      field.innerHTML=legMap(leg);
+      plan.replaceChildren(h("b",{},positions[leg][3]),h("span",{},positions[leg][4]));
       const parts = callParts(leg,name);
       line = parts.join(", ");
       hide.textContent = cover ? "Show words" : "Hide words";
@@ -102,7 +137,9 @@ export function mount(host, opts = {}) {
     }
     hide.addEventListener("click",()=>{cover=!cover;draw();});
     select.addEventListener("change",()=>{leg=select.value;draw();});
-    wrap.append(airfield,controls,voice.el,row,guide);
+    const exercise=h("div",{class:"rd-builder"},controls,voice.el,row,guide);
+    wrap.append(airfield,h("div",{class:"rd-board"},strip,exercise));
+    if(tail&&!validTail(tail))wrap.append(note("Using N172SP for this U.S. example. You can still practice any letters and digits under Phonetics."));
     draw();
   }
   function show(value) {

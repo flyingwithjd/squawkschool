@@ -123,7 +123,7 @@ export const PROMPTS = {
   "ap7/entry": ["How would you reach the downwind entry if you approached from the other side of the field?", "Coming from"],
   "ap7/twr": ["Which words in the clearance tell you whether you may begin the takeoff roll?", "Line up and wait", 1],
 
-  "rc1/tech": ["What would you listen for before making your first call on the new frequency?", "Try a handoff"],
+  "rc1/tech": ["What would you listen for before making your first call on the new frequency?", "Try a handoff", 1],
   "rc1/phon": ["Pick a tail number. How would you say each letter and digit over the radio?", "Letters use"],
   "rc1/call": ["Change from downwind to base. Which parts of your radio call stay the same?", "Choose a position"],
   "rc1/lost": ["How would you tell a failed transmitter from a failed receiver?", "Which side failed"],

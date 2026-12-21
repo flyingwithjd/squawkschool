@@ -156,7 +156,7 @@ export const GLOSSARY = {
   "REIL": { def: "Runway end identifier lights. A synchronized pair of flashers, one on either side of the threshold, helps pilots identify the approach end of a runway.", src: "AIM 2-1-3" },
   "Pilot-controlled lighting": { def: "Airport lights you turn on by keying the mic on a published frequency: 7 times within 5 seconds for the highest intensity available, 5 for medium or lower, 3 for the lowest. The AIM suggests always starting with 7.", src: "AIM 2-1-9 (TBL 2-1-8)" },
   "CTAF": { def: "Common traffic advisory frequency. Pilots use it to share position and intentions at an airport without an operating tower. Keep scanning even if the frequency is quiet.", src: "AIM 4-1-9" },
-  "UNICOM": { def: "A non-government air-to-ground station. At many non-towered airports it also serves as the CTAF.", src: "AIM 4-1-9" },
+  "UNICOM": { def: "A nongovernment radio station that may provide airport information on request. Its frequency may also be the published CTAF. A runway suggestion leaves the choice and traffic check with the pilot.", src: "AIM 4-1-9" },
   "Chart Supplement": { def: "FAA publication with airport details such as runway dimensions, lighting, frequencies and local remarks. New editions appear every 56 days. Check current NOTAMs for changes.", src: "PHAK Ch 14" },
   // Weather
   "Coriolis force": { def: "The apparent deflection of moving air caused by the Earth's rotation: to the right in the Northern Hemisphere, greatest at the poles and zero at the equator.", src: "PHAK Ch 12" },
@@ -342,7 +342,7 @@ export const GLOSSARY = {
   "ASOS": { def: "Automated surface observing system: an automatic weather station that reports wind, visibility, clouds, temperature and pressure continuously.", src: "AIM 7-1" },
   "AWOS": { def: "Automated weather observing system: an automated airport weather station, often broadcast on its own frequency.", src: "AIM 7-1" },
   "FSS": { def: "Flight service station: the FAA-contracted service that gives weather briefings, files flight plans and helps pilots in flight (Flight Service, 1-800-WX-BRIEF).", src: "AIM 4-1-3; 7-1-2" },
-  "MULTICOM": { def: "The frequency 122.9 MHz, used for self-announcing position at airports with no tower, FSS or UNICOM.", src: "AIM 4-1-11" },
+  "MULTICOM": { def: "At a field with no control tower, FSS or UNICOM, pilots use 122.9 MHz to self-announce. Check the published CTAF.", src: "AIM 4-1-9" },
   "CWA": { def: "Center Weather Advisory: a short-term warning from an ARTCC's weather unit about conditions meeting or nearing AIRMET or SIGMET criteria, valid up to 2 hours.", src: "AIM 7-1 · AWH 26" },
   "SPC": { def: "Storm Prediction Center: the National Weather Service center that issues convective outlooks, mesoscale discussions and severe thunderstorm and tornado watches.", src: "AWH 27 · spc.noaa.gov" },
   "TSTM": { def: "General thunderstorms: the lowest convective outlook category, a 10% or greater chance of thunderstorms that aren't expected to be severe.", src: "AWH 27 · spc.noaa.gov" },

@@ -316,9 +316,9 @@ export function sketch(unit,id,step) {
     case "classb": case "classd": case "tfr": return altitudeBand(id,next);
     case "wave": case "front": case "storm": case "fog": case "nightwx": case "micro": case "imc": return weather(id);
     case "gun": return lightSignal(id,next);
-    case "nordo": return next?lightSignal(id,next):radios("10 MI · VFR","BOTH RADIOS OUT");
+    case "nordo": return next?lightSignal(id,next):radios("10 MI · VFR","TRANSMIT + RECEIVE OUT");
     case "dark":return radios("NIGHT","PANEL + RADIO OUT");
-    case "say":return radios("TOWER",next?"HOLD SHORT · 18":"… RUNWAY …");
+    case "say":return radios("TOWER · 831FW",next?"HOLD SHORT · 18":"… RUNWAY …");
     case "taf":return taf(next);
     case "gps": case "lost": case "night45": return leg(id,next,unit);
     case "docs":return requiredPapers(next);

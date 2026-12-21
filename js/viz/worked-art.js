@@ -312,12 +312,20 @@ const charts = {
       label(150,138,"Squawk Field · practice airport",soft,12);
   },
   signal(i) {
-    return line("M14 74H286",dim)+times(63,k=>{
-      const amp = Math.abs(Math.sin(k*.43)*Math.cos(k*.13))*28+5;
-      const active = k<36;
-      return line(`M${20+k*4.2} ${74-amp}v${amp*2}`,active?cyan:i?gold:dim,2);
-    })+label(17,23,"Other pilot",cyan,13,"start")+label(277,23,i?"Your turn":"Listen",i?gold:ink,13,"end")+
-      line("M170 32V115",soft,1,"3 3")+label(150,135,i?"Frequency clear":"Transmission in progress",ink);
+    // Leave a visibly quiet beat for the readback. A pause by itself
+    // sounds free, but another pilot still owes a reply.
+    const say=(x,w,t,c,phase)=>rect(x,44,w,57,c+"14",6,c+"80")+
+      times(Math.floor((w-10)/3),k=>{
+        const amp=2+Math.abs(Math.sin(k*.71+phase)*Math.cos(k*.19+phase))*19;
+        return line(`M${x+6+3*k} ${73-amp}v${amp*2}`,c,1.65);
+      })+label(x+w/2,31,t,c,12.8);
+    const now=i?218:115;
+    return line("M10 73H290",dim,1.2)+
+      say(10,83,"Ground",cyan,.1)+say(115,82,"Readback",ink,3.7)+
+      (i?say(219,71,"Your call",gold,4):"")+
+      line(`M${now-11} 38V109`,gold,1.25,"3 3")+
+      solid(`M${now-16} 111h10l-5 -7Z`,gold)+
+      label(150,134,i?"After the exchange":"Pause before the readback",ink,13);
   },
   shear(i) {
     return horizon()+ground()+line("M28 46L234 118",soft,1,"5 4")+

@@ -208,16 +208,16 @@ export const SCEN3 = {
           ["Return for landing and look for green.", "poor", "Return for landing is flashing green. You haven’t received either green signal."]] }],
       deb: "Learn the light signals before you need them and remember which ones change meaning once you’re on the ground." },
     { id: "say", t: "An unclear instruction", reading: "rc1/tech", acs: ["PA.III.A.R1", "PA.III.A.R4"], src: "AIM 4-2 · AIM 4-3-18 · 14 CFR 91.129(i)",
-      set: "You’re stopped on a taxiway short of a runway. A burst of static covers part of Tower’s instruction. You hear the runway number but can’t tell whether Tower said “cross” or “hold short.”",
+      set: "You’re Skyhawk 831FW, stopped short of Runway 18. A burst of static covers part of Tower’s instruction. You hear the runway number but can’t tell whether Tower said “cross” or “hold short.”",
       steps: [
-        { q: "With your callsign, which call resolves the uncertainty while you remain stopped?", o: [
-          ["“Say again runway instruction.”", "best", "Ask for the part you missed. Stay short until the clearance is clear. Repeat the runway assignment and any hold-short instruction."],
-          ["“Roger, at the runway now.”", "poor", "Roger acknowledges receipt but tells Tower nothing about the part lost in static."],
-          ["“Crossing behind the traffic.”", "poor", "A guess in a readback doesn’t authorize a crossing. Ask explicitly and wait for the answer."]] },
-        { q: "Tower confirms a hold-short instruction for Runway 18. Which reply with your callsign is complete?", o: [
-          ["“Hold short Runway One Eight.”", "best", "Read back the action and the named runway. Tower can now verify both before you move."],
-          ["“Holding here at the line.”", "poor", "Here may seem obvious from the cockpit, but it doesn’t identify which runway you’re protecting."],
-          ["“Runway One Eight, standing by.”", "poor", "You repeated the runway. The missing action is the part that keeps it clear."]] }],
+        { q: "Which call resolves the uncertainty while you remain stopped?", o: [
+          ["“Tower, Skyhawk 831FW, say again runway instruction.”", "best", "Ask for the part you missed. Stay short until the clearance is clear. Repeat the runway assignment and any hold-short instruction."],
+          ["“Tower, Skyhawk 831FW, roger, at the runway now.”", "poor", "Roger acknowledges receipt but tells Tower nothing about the part lost in static."],
+          ["“Tower, Skyhawk 831FW, crossing behind the traffic.”", "poor", "A guess in a readback doesn’t authorize a crossing. Ask explicitly and wait for the answer."]] },
+        { q: "Tower confirms a hold-short instruction for Runway 18. Which readback is complete?", o: [
+          ["“Hold short Runway One Eight, Skyhawk 831FW.”", "best", "Read back the action and the named runway. Tower can now verify both before you move."],
+          ["“Holding here at the line, Skyhawk 831FW.”", "poor", "Here may seem obvious from the cockpit, but it doesn’t identify which runway you’re protecting."],
+          ["“Runway One Eight, standing by, Skyhawk 831FW.”", "poor", "You repeated the runway. The missing action is the part that keeps it clear."]] }],
       deb: "If an instruction is unclear, stop somewhere safe and resolve the uncertainty. Use your callsign so the answer goes to the right cockpit." },
   ],
   rg1: [

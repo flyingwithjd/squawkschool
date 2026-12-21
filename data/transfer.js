@@ -2,6 +2,21 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "rc1-02": [
+    "You’ve just switched from Ground to Tower. Ground shortened your callsign. How do you identify yourself on this first Tower call?",
+    "With the full aircraft identification", "With the short form used by Ground",
+    "The new controller needs an unambiguous identification. Return to the full callsign for first contact. Let that controller initiate any shortening and watch for similar callsigns.", "AIM 4-2-3, 4-2-4"
+  ],
+  "rc1-13": [
+    "Another pilot hears only the last second of your base report. Which ending tells them where to scan?",
+    "The airport name", "The aircraft type",
+    "Names at both ends make a partial transmission more useful on a shared frequency. Give your position and intentions and keep watching for traffic.", "AIM 4-1-9"
+  ],
+  "rc1-16": [
+    "You heard the entire ATC instruction and it would put you into cloud while flying VFR. Which words explain the problem?",
+    "“Unable due weather”", "“Say again”",
+    "A repeat helps if you missed the instruction. Here you understood and can’t comply safely. Identify yourself, explain and request an alternative promptly.", "14 CFR 91.123 · AIM 4-2"
+  ],
   "ap7-04": [
     "A station calls “left base Two Seven.” Two nearby airports use 27 and the same CTAF. Which extra words would resolve the biggest ambiguity?",
     "The airport name", "The aircraft type",

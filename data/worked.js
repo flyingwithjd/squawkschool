@@ -80,7 +80,7 @@ export const CASES = {
       "Who hears your taxi call?",
       "Self-announce to other traffic on the published common traffic advisory frequency. Check the applicable airspace, procedures and traffic. A radio call never guarantees the path is clear.")),
   "rc1/tech": example("Find a gap on frequency", "signal", aim(4,2),
-    scene("Busy", "Another pilot’s transmission is in progress.", "Another pilot has just received a taxi instruction and begins reading it back.",
+    scene("Busy", "The first pause falls between an instruction and the other pilot’s readback.", "Another pilot has just received a taxi instruction. There’s a moment of silence.",
       "When should your routine request go out?",
       "Listen through the exchange. Give the other pilot and controller time to finish and avoid covering a correction."),
     scene("Clear", "The first exchange has finished. There is room to transmit.", "You’re at the west ramp with information Lima, ready to request taxi.",

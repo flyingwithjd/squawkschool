@@ -136,7 +136,7 @@ export const ACTIVITIES = {
   "ap7/entry": ["Play the 45° entry and pause at the join. Compare it with Direct midfield."],
   "ap7/twr": ["Compare Tower open with Tower closed. Who would you call before moving?", "You are 831FW. Read or play each call, say your readback, then pick where you can go."],
   // RC1 · Radio Communication
-  "rc1/tech": ["Compare Busy and Clear. Decide where your first transmission would fit."],
+  "rc1/tech": ["Compare Busy and Clear. Decide where your first transmission would fit.", "Listen or read. Say the handoff back, set standby and swap frequencies."],
   "rc1/phon": ["Enter a callsign. Try saying it before choosing Hear all, then compare each sound."],
   "rc1/call": ["Change your position, hide the words and make the call aloud. Play it back to compare."],
   "rc1/lost": ["Select a signal in flight. How would you respond to the same signal on the ground?"],
@@ -435,7 +435,7 @@ export const OPENERS = {
   "ap7/rwy": "Consider the wind from both ends of the same runway.",
   "ap7/entry": "A call puts other traffic on downwind. Where will the arriving paths meet?",
   "ap7/twr": "You’re at the same airport at two different times of day.",
-  "rc1/tech": "You need to make a call, but two other pilots are using the frequency.",
+  "rc1/tech": "You have a routine request. Another pilot just received a clearance.",
   "rc1/phon": "Picture the tail number on your airplane. How would it sound over a busy radio?",
   "rc1/call": "Make the same journey twice, first with a script and then from memory.",
   "rc1/lost": "A light from the tower catches your eye. Does it mean the same thing everywhere?",
