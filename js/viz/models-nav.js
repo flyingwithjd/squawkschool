@@ -1,0 +1,180 @@
+import { ink, dim, gold, blue, green, red, num, digits, deg, many, line, path, box, dot, group, label, plane, tick, choice, range, trial } from "./plot.js?v=c7741bf882";
+import { metal, steel, edge, shadow, badge } from "./drafting.js?v=c7741bf882";
+import { nightWindow,vorFace,modesDisplay,plumbing,screw } from "./instrument-art.js?v=c7741bf882";
+import { river, road, town, hills, runwayIcon, mapBackground, compassNorth } from "./map-ink.js?v=c7741bf882";
+
+function position(error,reveal=true,ground=100,span=12) {
+  const minutes=span*60/ground;
+  const map=(i)=>{
+    const x=12+i*179;
+    return group(box(0,0,157,99,"#152334",steel,6)+
+      box(7,7,143,85,"#0b1a27",shadow,3)+
+      hills(111,28,.26,-15)+town(32,33,.38)+
+      river("M65 9Q62 32 75 44T64 90",4)+
+      road("M12 66L36 59 72 51 112 54 144 71",1)+
+      path("M65 48L82 47M67 55L80 54",ink,1.45)+
+      line(14,51,143,51,"#db87d4",1.3)+plane(error?121:74,51,90,.8)+
+      badge(29,19,i?"TAB":"MFD",ink,41)+
+      many(4,i=>screw(i%2?152:5,i>1?94:5,1.45)),x,65);
+  };
+  return {art:box(126,7,108,28,shadow,gold,4)+label(180,26,"GPS 1",gold)+
+    path("M180 35V48H91V64M180 48H269V64",gold,1.4)+dot(180,48,3,gold)+map(0)+map(1)+
+    label(180,189,reveal?"Looking down at the bridge":`Bridge  ${span} NM  ·  ${minutes} min  ·  ${ground} kt`,ink),
+    desc:`Panel map and tablet both use GPS 1. Both show you ${error?"east of":"at"} the bridge. ${reveal?"You see the bridge directly below.":`Bridge ${span} NM east of last fix. ${minutes} minutes at ${ground} knots.`}`};
+}
+export const fix = {
+  source:"PHAK 16 · North up. The tablet here mirrors the panel GPS. Verify how your own devices get position.",
+  controls:[choice("error","Position from GPS 1",["At bridge","3 NM east"],1)],
+  scene({error}) {
+    return {...position(error),title:error?"Two screens, one bad fix":"Position agrees with the view",
+      why:error?"Both displays repeat the same error. Maintain control and VFR, avoid nearby boundaries, cross-check landmarks and time or other independent navigation, and tell ATC about a suspected problem.":
+        "The bridge you positively identified below you is independent evidence. Two matching symbols alone would still represent one position source."};
+  },
+  check(n) {
+    const gs=n%2?120:90, minutes=6+n%6*2, span=gs*minutes/60;
+    const {art,desc}=position(n%2,false,gs,span);
+    const sign=["bridge","river crossing","highway bridge"][n%3];
+    return trial(art,desc,`Flying east on course from a known fix. Which evidence can independently check both maps near the ${sign}?`,
+      "Identify the crossing outside and check elapsed time",
+      `${gs} kt × ${minutes}/60 h = ${span} NM. Compare charted features with the view outside. The yellow lines trace one receiver feeding both displays.`,
+      ["Zoom in on the tablet to verify the panel","Zooming in cannot provide a second source."],["Compare the panel track with the tablet track","Trace both tracks to their source."]);
+  }
+};
+
+const blocked = {
+  source:"PHAK 8 · Hypothetical shared static plumbing. Compare the actual system diagram and the aircraft checklist.",
+  controls:[choice("block","Static port",["Clear","Blocked"],1),range("alt","Actual altitude",2000,4000,100,3500,v=>num(v)+" ft")],
+  scene({block,alt}){
+    const value=block?3000:alt;
+    return {art:plumbing(value,block),desc:`Both altimeters read ${value} ft. The port is ${block?"blocked":"clear"}. Actual ${alt} ft.`,
+      title:block?"Both frozen at 3,000 ft":"Both follow the pressure change",
+      why:block?`Trapped pressure drives both indications. The VSI settles near zero. ${alt===3000?"Move away from the blockage altitude to expose the fault.":`With a clear pitot, airspeed reads ${alt>3000?"low above":"high below"} the blockage altitude.`}`:
+        "Both instruments sense ambient pressure in this example. Even a separate standby dial can share the same plumbing."};
+  },
+  check(n) {
+    const alt=2000+500*(n%5), up=n%2;
+    return trial(plumbing(alt,true),`A blocked static source supplies the two altimeters. Both read ${alt} ft.`,
+      `Both altimeters stay at ${num(alt)} ft. You ${up?"climb":"descend"} 400 ft after the static line blocks. With the pitot clear, which pattern fits after the transient?`,
+      "VSI near zero, airspeed reads "+(up?"low":"high"),
+      `Trapped pressure stops changing. It is now ${up?"higher":"lower"} than ambient pressure. Subtracting it from total pressure makes indicated airspeed read ${up?"low":"high"}.`,
+      ["VSI near zero, airspeed reads "+(up?"high":"low"),"Check which pressure is subtracted."],
+      ["VSI follows the altitude change, airspeed normal","Both instruments also depend on static pressure."]);
+  }
+};
+export {blocked as static};
+
+const texts=["Heading hold","GPS armed","GPS active"];
+function annunciator(h,d,k) {
+  return {art:modesDisplay(h,d,k===2,k===1),desc:`Autopilot engaged. Green ${k===2?"GPS":"HDG"}, ${k===1?"white GPS, ":""}heading bug ${deg(h)}, desired track ${deg(d)}, ALT hold active.`};
+}
+export const modes = {
+  source:"PHAK 2 & 8 · Illustrative flight mode annunciator. Green means active, white means armed on this unit.",
+  controls:[choice("k","Lateral mode",["HDG","Arm GPS","Capture"])],
+  scene({k}){
+    return {...annunciator(90,120,k),title:texts[k],
+      why:["The autopilot is steering heading 090°. The magenta desired track is 120°. Loading a route does not engage navigation.",
+        "White GPS is waiting for capture. Green HDG is still flying the heading. Verify the intercept and watch for the mode change.",
+        "Green GPS now commands lateral guidance. Monitor actual track and altitude, and be ready to take control if the response is wrong."][k]};
+  },
+  check(n) {
+    const h=30+30*(n%10),d=h+(n%2?30:-30),k=[1,2,0][n%3];
+    const {art,desc}=annunciator(h,d,k);
+    const options=[[`Heading ${deg(h)}, GPS not armed`,"Check the white armed field too."],[`Heading ${deg(h)}, GPS waiting`,"Check which lateral label is white."],
+      [`GPS course guidance, DTK ${deg(d)}`,"The magenta course alone doesn’t confirm capture."]];
+    return trial(art,desc,"The route is loaded. Which statement describes lateral guidance right now?",options[k][0],
+      `The active lateral mode is green. ${k===2?"Desired track and heading can differ in wind.":k===1?"White GPS is armed but not steering.":"There is no armed GPS indication."}`,...options.filter((_,i)=>i!==k));
+  }
+};
+
+const utc=t=>digits(Math.floor(t/60))+digits(t%60)+"Z";
+function restriction(start,end,on,off,flip=0) {
+  return {art:mapBackground(flip)+badge(127,22,`TFR  ${utc(on)}–${utc(off)}`,red,229)+compassNorth(332,28,.86)+
+    dot(180,102,57,"#ef6f5430",red,1.6)+
+    many(24,i=>group(line(0,54,0,57,red,1),180,102,i*15))+
+    line(35,102,325,102,gold,1.5,"4 2")+runwayIcon(34,102)+runwayIcon(326,102)+
+    plane(82,102,90,.83)+tick(123,102,4)+tick(237,102,4)+
+    line(123,107,123,164,steel,1.3)+line(237,107,237,164,steel,1.3)+
+    badge(86,180,"In "+utc(start),ink,120)+badge(271,180,"Out "+utc(end),ink,129),
+    desc:`Restriction ${utc(on)} to ${utc(off)}. Planned entry ${utc(start)}, exit ${utc(end)}.`};
+}
+export const avoid = {
+  source:"AIM 3-5 · Fictional TFR, your altitude covered and no exception. Check current NOTAM text and updates.",
+  controls:[range("t","Departure time",780,890,5,810,utc)],
+  scene({t}){
+    const conflict=t+37>=840&&t+25<=900;
+    return {...restriction(t+25,t+37,840,900),title:conflict?"Conflict or no time buffer":"Outside the published time",
+      why:`The direct route reaches the edge 25 minutes after departure and takes 12 minutes to clear it. ${conflict?"Plan around it or change the time.":"Allow for timing errors and verify the restriction again."}`};
+  },
+  check(n) {
+    const on=720+(n%7)*60,off=on+45,enter=on+[-8,18,53,-27][n%4],exit=enter+15;
+    const {art,desc}=restriction(enter,exit,on,off,n);
+    const i=[0,0,1,2][n%4],options=[["Change the plan, there is an overlap","Compare both boundaries of the crossing with the active window."],
+      ["The entire crossing follows the TFR","Entry would have to be after the end."],["The entire crossing precedes the TFR","Exit would have to be before activation."]];
+    return trial(art,desc,"The published limits include your altitude. Without authorization, how does the planned crossing compare?",options[i][0],
+      `You would be inside from ${utc(enter)} to ${utc(exit)}. An overlap at any point matters. Build in a margin and check the complete current notice.`,...options.filter((_,j)=>j!==i));
+  }
+};
+
+export const radial = {
+  source:"PHAK 16 · Identified VOR. Centered CDI, valid TO/FROM, away from the station. Magnetic courses.",
+  controls:[range("r","Aircraft position on radial",30,360,30,60,deg),choice("to","Selected course",["Outbound","Inbound"])],
+  scene({r,to}) {
+    const course=to?(r+180)%360:r;
+    return {art:vorFace(r,course,90),desc:`On radial ${deg(r)} heading east. Centered ${deg(course)} ${to?"TO":"FROM"}.`,
+      title:`Still on the ${deg(r)} radial`,why:`The radial always extends FROM the station. ${to?"Centering TO gives the reciprocal course toward the station.":"With FROM, the centered course names the radial directly."} Heading alone cannot locate you.`};
+  },
+  check(n) {
+    const r=30+30*(n%12),obs=n%2?(r+180)%360:r,hdg=(r+90)%360;
+    return trial(vorFace(r,obs,hdg,false),`Heading ${deg(hdg)}, centered CDI with ${deg(obs)} ${n%2?"TO":"FROM"}.`,
+      "The CDI is centered. Which radial are you on?",deg(r),`A radial points away from the station. ${n%2?"Use the reciprocal of the centered TO course.":"Read the centered FROM course directly."}`,
+      [deg(r+180),"That’s the opposite side of the station."],[deg(hdg),"That’s the nose direction."]);
+  }
+};
+
+const bankName=b=>b===0?"Wings level":Math.abs(b)+"° "+(b>0?"right":"left")+" bank";
+export const horizon = {
+  source:"PHAK 17 · Night illusion, view out the window beside a functioning attitude indicator.",
+  controls:[range("slope","Town slopes to the right",-15,15,5,-10,v=>v===0?"Level":Math.abs(v)+(v>0?"° down":"° up")),
+    range("bank","Actual bank",-15,15,5,0,bankName)],
+  scene({bank,slope}) {
+    return {art:nightWindow(bank,slope),desc:`Town lights tilt ${Math.abs(slope-bank)}° to the ${slope>bank?"right":"left"} of level. Attitude shows ${bankName(bank)}.`,
+      title:bankName(bank),why:"A hillside or a slanted cloud deck can look like a horizon. Compare reliable attitude and performance instruments. Plan to keep adequate visual references throughout a VFR flight."};
+  },
+  check(n) {
+    const i=n%3,b=[0,-10,10][i],s=[-15,10,15,-10][n%4];
+    return trial(nightWindow(b,s),`The town lights appear to tilt. The attitude instrument, confirmed by the other instruments, shows the miniature airplane ${b===0?"parallel to the horizontal bar":b<0?"left wing lower than the horizon":"right wing lower than the horizon"}.`,
+      "Other instruments confirm the attitude indication. Which attitude fits?",bankName(b),
+      "Trust the working instrument cross-check over the lights on a slope. Avoid letting an apparent horizon pull you into a bank.",
+      ...[0,-10,10].filter(t=>t!==b).map(t=>[bankName(t),"Compare the fixed miniature airplane with the artificial horizon."]));
+  }
+};
+
+const gal=g=>g.toFixed(1)+" gal";
+function navLog(t,d,f,r,show=true) {
+  const gs=30*60/t,min=d*60/gs;
+  const lines=[["Leg","NM","min","kt"],["Flown",30,t,num(gs)],["To go",d,show?num(min):"?",show?num(gs):"?"]];
+  return {art:box(12,10,336,112,"#122033",edge,6)+
+    [104,178,264].map(x=>line(x,11,x,121,edge)).join("")+
+    lines.map((cells,i)=>line(13,45+i*38,347,45+i*38,edge)+
+      cells.map((v,j)=>label([57,140,220,304][j],35+38*i,v,i===0?dim:i===2?gold:ink)).join("")).join("")+
+    label(16,149,`Usable  ${gal(f)}`,ink,"start")+label(342,149,`${r} gal/h`,blue,"end")+
+    box(14,166,332,17,shadow,steel,4)+box(17,169,(f/24)*326,11,"#315d57",green,1)+
+    many(25,i=>line(17+i*326/24,166,17+i*326/24,i%3?170:176,metal,.85)),
+    desc:`Last 30 NM in ${t} minutes. ${d} NM to go. ${gal(f)} usable now, ${r} gallons per hour.`};
+}
+export const fuel = {
+  source:"PHAK 16 · Cruise estimate at constant groundspeed and burn. Compare with all remaining needs and reserves.",
+  controls:[range("t","Time for the last 30 NM",15,30,1,20,v=>v+" min"),range("f","Usable fuel now",12,24,1,17,gal)],
+  scene({t,f}) {
+    const used=10*(t*3)/60, remaining=f-used;
+    return {...navLog(t,90,f,10),title:remaining<0?"Would run out en route":gal(remaining)+" at destination",
+      why:`90 NM is three times the leg just flown. ${t*3} minutes × 10 gal/h ÷ 60 = ${gal(used)}. ${remaining<10?"You miss the planned 10-gallon arrival reserve. Choose a suitable stop while you still have options.":"Recheck wind, delays and reserve before pressing on."}`};
+  },
+  check(n) {
+    const t=[15,18,20,25][n%4], d=n%2?90:60, r=[8,9,10][n%3], f=[19,20,22][n%3], min=t*d/30, used=min*r/60;
+    const {art,desc}=navLog(t,d,f,r,false);
+    return trial(art,desc,"If this cruise continues, how much usable fuel should be left at destination? Ignore any further maneuvering.",
+      gal(f-used),`${d} NM takes ${min} minutes. Subtract ${gal(used)} from the ${gal(f)} remaining now. Check your reserve and reassess the route.`,
+      [gal(used),"That’s the amount to burn."],[gal(f-used-t*r/60),"The fuel figure is what remains at the checkpoint. The first leg is already accounted for."]);
+  }
+};

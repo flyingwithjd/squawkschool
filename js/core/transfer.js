@@ -1,0 +1,45 @@
+// Separate from the test bank, reading progress and the standard SRS.
+// A correct first attempt opens a delayed check with a different case.
+// Looking around, replaying, or practicing early earns no delayed credit.
+import { investigations, lookup } from "../../data/investigations.js?v=c7741bf882";
+import { S, save } from "./store.js?v=c7741bf882";
+
+const day = 86400000;
+const count = n => Number.isSafeInteger(n) && n > 0 && n < 1e7 ? n : 0;
+const map = x => x && typeof x === "object" && !Array.isArray(x);
+export function history(id, state=S()) {
+  if (!lookup(id) || !map(state.skillChecks)) return null;
+  const v = state.skillChecks[id];
+  if (!map(v) || !Number.isSafeInteger(v.due) || v.due <= 0 || v.due > 8640000000000000 ||
+      !count(v.attempts) || !Number.isSafeInteger(v.variant) || v.variant < 0 || v.variant >= 1e7) return null;
+  return {due:v.due, variant:v.variant, attempts:v.attempts, correct:v.correct === true,
+    stage:Math.min(3,count(v.stage)), delayed:count(v.delayed), misses:count(v.misses)};
+}
+export function ready(now=Date.now()) {
+  return Object.keys(investigations).filter(id=>history(id)?.due <= now)
+    .sort((a,b)=>history(a).due-history(b).due);
+}
+export function nextCase(id) {
+  const prior = history(id);
+  return prior ? (prior.variant+1) % 1e7 : Math.floor(Math.random()*120);
+}
+export function assess(prior, variant, correct, now, guided=false) {
+  const onTime = !!prior && prior.due <= now && variant !== prior.variant && !guided;
+  const repeated = !!prior && !onTime;
+  // A same-day correction does not erase a miss. Nor does an optional
+  // early practice postpone a previously scheduled check on success.
+  const stage = !correct || guided ? 0 : !prior ? 1 : repeated ? prior.stage : Math.min(3,prior.stage+1);
+  const due = correct && repeated && !guided ? prior.due : now + [1,7,21,60][stage]*day;
+  const confirmed = !!(correct && onTime && prior.stage >= 1);
+  return {variant, correct, stage, due, attempts:count(prior?.attempts)+1,
+    misses:count(prior?.misses)+Number(!correct), delayed:count(prior?.delayed)+Number(confirmed)};
+}
+export function recordCheck(id, variant, correct, now=Date.now(), guided=false) {
+  if (!lookup(id) || !Number.isSafeInteger(variant) || variant < 0 || variant >= 1e7) return;
+  const state = S();
+  if (!map(state.skillChecks)) state.skillChecks = {};
+  const result = assess(history(id),variant,!!correct,now,guided);
+  state.skillChecks[id] = result;
+  save(true);
+  return result;
+}

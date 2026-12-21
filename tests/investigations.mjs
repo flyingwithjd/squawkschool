@@ -1,0 +1,105 @@
+import assert from "node:assert/strict";
+import { investigations, subjects, abilities, lookup } from "../data/investigations.js";
+import { ACTIVITIES } from "../data/activities.js";
+import { LESSONS } from "../data/index.js";
+import { mergeSections } from "../js/views/merge-sections.js";
+import { PAGE_ORDER } from "../data/order.js";
+
+import { readFileSync } from "node:fs";
+const storePath = readFileSync(new URL("../js/core/transfer.js",import.meta.url),"utf8").match(/from "\.\/(store\.js[^"]*)"/)[1];
+let disk;
+globalThis.window={addEventListener(){}};
+globalThis.localStorage={getItem(){return disk},setItem(k,v){disk=v}};
+const { S, importJSON, exportJSON, reset }=await import("../js/core/"+storePath);
+const { history, assess, ready, nextCase, recordCheck }=await import("../js/core/transfer.js");
+const { loadModel }=await import("../js/viz/experiment.js");
+const { rayHeight }=await import("../js/viz/models-weather.js");
+
+const day=86400000,start=Date.UTC(2026,9,4);
+const first=assess(null,1,true,start);
+assert.equal(first.due,start+7*day);
+const early=assess(first,2,true,start+6*day);
+assert.equal(early.due,first.due);
+assert.equal(early.delayed,0);
+const same=assess(first,1,true,start+7*day);
+assert.equal(same.delayed,0);
+const fresh=assess(early,3,true,start+7*day);
+assert.equal(fresh.delayed,1);
+assert.equal(fresh.due,start+28*day);
+const helped=assess(first,2,true,start+7*day,true);
+assert.equal(helped.delayed,0);
+assert.equal(helped.due,start+8*day);
+recordCheck("keel",13,false,start);
+assert.equal(history("keel").misses,1);
+assert.deepEqual(ready(start),[]);
+assert.deepEqual(ready(start+day),["keel"]);
+assert.equal(nextCase("keel"),14);
+recordCheck("keel",14,true,start+day);
+assert.equal(history("keel").stage,1);
+assert.equal(history("keel").delayed,0);
+recordCheck("keel",15,true,start+8*day);
+assert.equal(history("keel").delayed,1);
+const copy=exportJSON();
+reset();
+assert.equal(history("keel"),null);
+importJSON(copy);
+assert.equal(history("keel").delayed,1);
+for(const broken of [null,12,["keel"],{keel:{due:"x",attempts:4}},{keel:{due:1,variant:-5,attempts:1}}]){
+  S().skillChecks=broken;
+  assert.equal(history("keel"),null);
+  assert.deepEqual(ready(),[]);
+}
+assert.equal(lookup("constructor"),null);
+assert.equal(lookup("__proto__"),null);
+assert.equal(recordCheck("__proto__",0,true),undefined);
+assert.deepEqual(S().items,{});
+assert.deepEqual(S().lessons,{});
+assert.ok(Math.abs(rayHeight(90,0)-5363)<25);
+
+let figures=0, questions=0;
+for(const {id,name,page,group,ability} of Object.values(investigations)) {
+  assert.ok(subjects[group]&&abilities[ability]&&name);
+  const [unit,section]=page.split("/");
+  const base=(await import("../data/text/"+unit+".js")).default.sections;
+  const extra=LESSONS[unit].textx?(await import("../data/text/x/"+unit+".js")).default.sections:[];
+  const text=mergeSections(base,extra,PAGE_ORDER[unit]).find(p=>p.id===section);
+  const parts=[].concat(text.viz);
+  assert.equal(parts.at(-1).type,"experiment",page);
+  assert.equal(parts.at(-1).opts.id,id);
+  assert.equal(ACTIVITIES[page].length,parts.length);
+  const m=await loadModel(id);
+  assert.ok(m.source.length>20);
+  const exercise = s=>{
+    assert.ok(s.art.length>200 && s.desc.length>10 && s.why.length>25,id);
+    assert.ok(!/undefined|NaN|Infinity|<script|onload=/.test(JSON.stringify(s)),id+" invalid data");
+    assert.ok(!/width="-|height="-/.test(s.art),id+" bad sizes");
+  };
+  function enumerate(i,values) {
+    if(i===m.controls.length){
+      const s=m.scene(values);
+      exercise(s);
+      assert.ok(s.title?.length,id);
+      figures++;
+      return;
+    }
+    const c=m.controls[i];
+    const domain=c.values?.map((v,j)=>j) || Array.from({length:1+Math.round((c.max-c.min)/c.step)},(_,j)=>c.min+c.step*j);
+    assert.ok(domain.includes(c.start),id+" invalid initial state");
+    for(const v of domain)enumerate(i+1,{...values,[c.key]:v});
+  }
+  enumerate(0,{});
+  let previous;
+  for(let v=0;v<120;v++) {
+    const t=m.check(v);
+    exercise(t);
+    assert.equal(t.wrong.length,2,id);
+    assert.equal(new Set([t.answer,...t.wrong.map(([opt])=>opt)]).size,3,id+" duplicated choices");
+    assert.ok(t.wrong.every(([text,why])=>text.length && why.length>10));
+    assert.ok(t.ask.length>=20);
+    assert.ok(previous!==t.art+t.ask,id+" repeated case");
+    previous=t.art+t.ask;
+    questions++;
+  }
+}
+assert.equal(Object.keys(investigations).length,28);
+console.log("Validated",figures,"control settings and",questions,"generated checks, including delayed practice and backup restoration.");

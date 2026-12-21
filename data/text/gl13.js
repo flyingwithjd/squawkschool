@@ -34,7 +34,7 @@ export default {
 <ul><li><strong>Pitot blocked, drain open</strong>: the pressure bleeds out and the airspeed drops to <strong>zero</strong>.</li>
 <li><strong>Pitot and drain both blocked</strong>: pressure is trapped, so the ASI acts like an <strong>altimeter</strong>: it reads higher as you climb and lower as you descend, and doesn't respond to real speed changes.</li>
 <li><strong>Static blocked</strong>: the altimeter <strong>freezes</strong>, the VSI sits at <strong>zero</strong>, and the airspeed reads <strong>low above</strong> the altitude where it blocked and <strong>high below</strong> it.</li></ul>`,
-      viz: { type: "pitotstatic" },
+      viz: [{ type: "pitotstatic" }, { type: "experiment", opts: { id: "static" } }],
       body2: `<p><strong>Alternate static source</strong>: in the 172S, a valve below the throttle supplies static pressure from inside the cabin. Cabin pressure is a little lower than outside, so airspeed and altitude read slightly high. The POH gives a maximum variation of 4 knots and 30 ft with the windows closed, and a separate calibration table. Pitot heat helps against ice in the pitot tube. <span class="src">C172S POH Sec 3, 5, 7 · PHAK 8</span></p>
 <p>In a glass cockpit, an <strong>air data computer (ADC)</strong> takes the same pitot, static and temperature inputs and computes airspeed, altitude, vertical speed and TAS. A blocked port fools it just the same. <span class="src">PHAK 8</span></p>${CFI}`,
       kdr: { k: "Pitot-static blockages; alternate static; ADC.", d: "Identify a blockage from the instrument pattern and respond.", r: "Trusting an airspeed that moves the wrong way.", codes: ["PA.I.G.K1h", "PA.IX.C.K2c"] } },

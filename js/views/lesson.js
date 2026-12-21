@@ -37,6 +37,18 @@ export function loadLesson(id) { const L0 = LESSONS[id]; if (!L0) return Promise
 // Keep one instrument or aircraft on screen at a time. A second view
 // only loads if requested, and keeps its state when switching back.
 const views = {
+  "gl2/primary": ["Control movement", "Rigging check"],
+  "gl3/lift": ["Airfoil", "Flight path"],
+  "gl3/stab": ["Pitch stability", "Keel effect"],
+  "gl3/drag": ["Drag", "Power and drag"],
+  "wx4/eff": ["Takeoff", "Ridge clearance"],
+  "gl7/cloud": ["Cloud types", "Cloud cover"],
+  "gl8/taf": ["Read a TAF", "Arrival window"],
+  "gl10/wx": ["VFR minimums", "Below the clouds"],
+  "gl14/gps": ["Navigation sources", "Position check"],
+  "gl13/block": ["Blockages", "Shared source"],
+  "gl14/vor": ["VOR indicator", "Which radial?"],
+  "gl14/plan": ["Navigation log", "Fuel remaining"],
   "gl2/other": ["Hydraulics", "Turbines"],
   "gl9/systems": ["System faults", "Blank display"],
   "ap5/rwy": ["Red warning", "Runway lights"],

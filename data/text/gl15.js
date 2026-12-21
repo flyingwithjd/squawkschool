@@ -96,6 +96,7 @@ export default {
 <li>Do the instrument checks while you taxi.</li>
 <li>Confirm the airplane's position, taxi route and runway match what you expect from the diagram, signs and markings. If anything conflicts, stop. Wrong-surface takeoffs and incursions are easier at night.</li></ul>
 <p><strong>Run-up</strong>: at night you may not notice the airplane creeping forward. Hold the brakes firmly and watch for movement. <span class="src">AFH 11</span></p>${CFI}`,
+      viz: { type: "experiment", opts: { id: "taxi" } },
       kdr: { k: "Night start, taxi and run-up; runway incursion avoidance.", d: "Clear the prop, taxi slowly with lights, and verify the runway.", r: "Runway incursion or wrong-surface takeoff in the dark.", codes: ["PA.XI.A.K6", "PA.XI.A.R4", "PA.XI.A.R2"] } },
     { id: "climb", label: "Takeoff, climb and navigation · AFH 11", title: "Night takeoff, climb and navigation",
       body: `<p><strong>Takeoff</strong>: <span class="src">AFH 11</span></p>
@@ -109,6 +110,7 @@ export default {
 <li>Looking forward through haze, you see much less than looking straight down.</li>
 <li>Over water, stars reflected on the surface can hide the horizon.</li></ul>
 <p>Avoid VFR night flight if conditions below VFR minimums are expected. <span class="src">AFH 11</span></p>`,
+      viz: { type: "experiment", opts: { id: "horizon" } },
       kdr: { k: "Night takeoff and climb; orientation and navigation; inadvertent IMC cues.", d: "Fly the climb on instruments and recognize vanishing ground lights.", r: "Flying into cloud you can't see; drifting left after liftoff.", codes: ["PA.XI.A.K5", "PA.XI.A.R2", "PA.XI.A.R6"] } },
     { id: "land", label: "Approach and landing · AFH 11", title: "Night approach and landing",
       body: `<p><strong>Finding the airport</strong>: <span class="src">AFH 11</span></p>

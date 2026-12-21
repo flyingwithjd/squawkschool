@@ -8,7 +8,7 @@ export default {
 <p><strong>Ailerons</strong> move opposite each other. Turn the yoke right and the right aileron rises (less lift on that wing) while the left one drops (more lift), and the airplane rolls right. The wing that rises also carries more [[induced drag]], which pulls the nose the wrong way. That is [[adverse yaw]], and it gets worse at low airspeed when you need big aileron inputs. <span class="src">PHAK 6</span></p>
 <p>Use <strong>rudder</strong> to counter adverse yaw as you roll into a turn. The ball in the slip/skid indicator stays centered in a coordinated turn. <span class="src">PHAK 6, 8</span></p>
 <p><strong>Elevator</strong> changes pitch, and in doing so changes the wing's [[angle of attack]]. Back pressure raises the elevator's trailing edge, pushes the tail down and the nose up.</p>`,
-      viz: { type: "controls", opts: { mode: "primary" } },
+      viz: [{ type: "controls", opts: { mode: "primary" } }, { type: "experiment", opts: { id: "aileron" } }],
       body2: `<h3>Why does one aileron move farther?</h3>
 <p>Watch the trailing edges during a control check. Some airplanes use [[differential ailerons]]. The one going up travels farther than the one going down. With [[Frise ailerons]], the nose of the raised aileron sticks out below the wing. Both designs add drag on the descending wing to reduce adverse yaw. You may still need rudder to stay coordinated.</p>
 <p>Elsewhere you may see [[flaperons]], which lower together as flaps and move differentially for roll. And in a [[fly-by-wire]] system the pilot’s commands reach the actuators as electrical signals. Always check the correct direction and range of travel for the airplane you’re flying. <span class="src">PHAK 6-2–6-5 · 6-12</span></p>

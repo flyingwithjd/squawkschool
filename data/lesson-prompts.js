@@ -155,15 +155,15 @@ export const PROMPTS = {
   "wx4/da": ["Keep the field elevation fixed. What does a hotter day do to the density altitude?", "Density altitude is"],
   "wx4/eff": ["What happens to takeoff distance and climb performance as density altitude rises?", "At high density"],
 
-  "gl5/terms": ["Move the same bag farther from the datum. Which of weight, arm and moment change?", "Move a 15"],
+  "gl5/terms": ["Move the same bag farther from the datum. Which of weight, arm and moment change?", "Follow the bag."],
   "gl5/calc": ["Plot the same loading in both envelopes. Would it be within limits in both categories?", "Read the two"],
   "gl5/wbgraph": ["Which value do you carry from the loading graph to the envelope, and what do you plot it against?", "The second graph"],
   "gl5/shift": ["What happens to weight and CG when the same load moves from the rear to the front?", "When you move"],
-  "gl5/effects": ["How would moving the CG affect handling even if the airplane’s total weight stayed the same?", "CG location"],
+  "gl5/effects": ["How would moving the CG affect handling even if the airplane’s total weight stayed the same?", "Too far forward."],
   "gl5/da": ["Compare the starting temperature with standard for the pressure altitude. Which way does it shift density altitude?", "Standard temperature"],
   "gl5/speeds": ["Compare the two climb speeds at higher altitudes. What happens as you approach the ceiling?", "service ceiling"],
   "gl5/cruise": ["Would you choose the same setting to stay aloft longest and to fly the farthest? Why?", "In a propeller"],
-  "gl5/stallchart": ["Compare the stall speeds with and without bank while keeping the flap setting the same. What changed?", "Notice the pattern"],
+  "gl5/stallchart": ["Compare the stall speeds with and without bank while keeping the flap setting the same. What changed?", "Flaps lower the stall speed."],
   "gl5/perf": ["Which assumptions in the table would you check before using the published distance?", "Tables assume"],
   "gl5/runway": ["How would the same uphill slope affect the takeoff roll and the landing roll?", "Upslope"],
   "gl5/tochart": ["Follow the wind correction to the edge of the sample chart. Is that distance the ground roll or the distance to clear an obstacle?", "Wind: follow"],
@@ -184,7 +184,7 @@ export const PROMPTS = {
   "gl7/precip": ["What does a report of ice pellets suggest about the air above you?", "Ice pellets"],
   "gl7/mass": ["How would passing over a warmer surface change the stability of the same air mass?", "Over a warmer"],
   "gl7/front": ["Compare the slopes of the two fronts. Where is the warmer air rising more abruptly?", "Cold front"],
-  "gl7/ts": ["Which stage has both rising and sinking air? What changes in the last stage?", "Every thunderstorm"],
+  "gl7/ts": ["Which stage has both rising and sinking air? What changes in the last stage?", "Falling precipitation"],
   "gl7/llws": ["Compare the two winds. What change could the airplane encounter as it descends?", "Read the two"],
 
   "gl8/metar": ["Switch reports. Which group gives the ceiling, and is it the lowest cloud layer?", "Try Find it"],
@@ -213,7 +213,7 @@ export const PROMPTS = {
 
   "gl11/pic": ["Which two conditions would you check before accepting that the aircraft is airworthy?", "Airworthy has"],
   "gl11/inop": ["After checking the required equipment list, what decisions remain before you can fly with an item inoperative?", "Even if the item"],
-  "gl11/maint": ["What would you enter in the aircraft records after doing permitted preventive maintenance?", "Any preventive"],
+  "gl11/maint": ["What would you enter in the aircraft records after doing permitted preventive maintenance?", "Record what was done"],
   "gl11/ad": ["When could a special flight permit be relevant, and what would you still have to establish?", "special flight"],
   "gl11/ntsb": ["Which part of the event determines whether the operator must notify the NTSB immediately?", "The operator"],
   "gl11/asrs": ["Which reporting duties would you check separately from filing a NASA report?", "First determine"],
@@ -228,7 +228,7 @@ export const PROMPTS = {
   "rg1/lim": ["Which student pilot limitation matters if a friend wants to ride along on a solo flight?", "Could a friend"],
 
   "rg2/pic": ["Who makes the final decision about starting or continuing the flight?", "You decide"],
-  "rg2/docs": ["Which document in the memory aid depends on where the flight will take you?", "ARROW stands"],
+  "rg2/docs": ["Which document in the memory aid depends on where the flight will take you?", "Check FCC radio"],
   "rg2/insp": ["Why can one day change the answer for the annual inspection? What other inspection might the flight require?", "Start with the records", 1],
 
   "rg3/eq": ["Switch from day to night. Which additional equipment would you check?", "For day VFR"],

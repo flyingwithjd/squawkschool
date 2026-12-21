@@ -37,6 +37,7 @@ export default {
 <p>Precipitation can lower visibility. Think also about icing, contaminated fuel and slippery runways. <span class="src">PHAK 12</span></p>`,
       body2: `<p><strong>What else could hide the horizon?</strong> Smoke and haze scatter light. Looking toward a low sun can make a ridge disappear in otherwise clear air. Change course or land before losing your outside references. Volcanic ash can damage engines and instruments even if the plume is hard to see. Check advisories and avoid it entirely. <span class="src">AIM 7-6 · FAA Aviation Weather Handbook</span></p>
 <p><strong>Check the whole column.</strong> Snow falling through a deep warm layer can melt to rain. With a shallow freezing layer below, drops can remain liquid until impact. With enough cold air and time, drops can refreeze into ice pellets before reaching the ground. Pellets at the surface are a warning about potential freezing rain aloft. Neither report identifies a safe gap. <span class="src">PHAK 12 · AWH</span></p>`,
+      viz: { type: "experiment", opts: { id: "freezing" } },
       kdr: { k: "Define visibility and name the types of precipitation and what each means for a pilot.", d: "Treat freezing rain or ice pellets as a no-go signal for icing.", r: "Rain and snow shrinking visibility below VFR minimums quickly.", codes: ["PA.I.C.K3d", "PA.I.C.K3i", "PA.I.C.K3l"] } },
     { id: "mass", at: "front", label: "Air masses · PHAK 12", title: "Air masses and their source regions",
       body: `<p>An air mass sits over a source region for days and takes on its temperature and moisture. Temperature makes it <strong>polar</strong> or <strong>tropical</strong>; moisture makes it <strong>continental</strong> (dry) or <strong>maritime</strong> (moist). A continental polar air mass brings cool, dry air; a maritime tropical one from the Caribbean brings warm, moist air. <span class="src">PHAK 12</span></p>
@@ -44,6 +45,7 @@ export default {
 <ul><li><strong>Over a warmer surface</strong>: warmed from below, convection starts and the air becomes <strong>unstable</strong>. Expect good visibility, cumulus, showers and turbulence.</li>
 <li><strong>Over a colder surface</strong>: cooled from below, the air becomes <strong>stable</strong>. Expect poor visibility from trapped haze and smoke, low stratus and fog.</li></ul>
 <p><strong>Follow the air after it leaves home.</strong> Cold air flowing over warm open water picks up heat and moisture from below. Mixing can build a line of showers downwind even when the upwind report is clear. Warm moist air passing over colder water has the opposite tendency near the surface. Check the coastal stations for fog and low stratus. <span class="src">PHAK 12</span></p>`,
+      viz: { type: "experiment", opts: { id: "mass" } },
       kdr: { k: "Classify air masses and predict the weather when one moves over warmer or colder ground.", d: "Use the forecast air mass to expect smooth-but-hazy or bumpy-but-clear air.", r: "Stable air with haze hides terrain and traffic.", codes: ["PA.I.C.K3e", "PA.I.C.K3a"] } },
   ],
 };

@@ -1,0 +1,83 @@
+// Shared drawing vocabulary for ground school and the flight exhibits.
+// The still Skyhawk views are the same transparent linework as the checklists.
+import { dim,ink,blue,gold,bg,muted,line,path,dot,group,box,rad,label,many,poly } from "./plot.js?v=c7741bf882";
+const small = new URL("../../assets/skyhawk-small.png",import.meta.url).href;
+const plan = new URL("../../assets/skyhawk-overhead.png",import.meta.url).href;
+const side = new URL("../../assets/skyhawk-side.png",import.meta.url).href;
+export const metal="#bfd4eb", steel="#7797b7", edge="#405e7e", shadow="#09111d", ice="#d4eaff";
+export const halo=(x,y,r,c=gold)=>dot(x,y,r,c+"0a")+dot(x,y,r*.64,c+"20")+dot(x,y,r*.31,c+"38")+dot(x,y,r*.15,c);
+export const flip = art=>`<g transform="scale(-1 1)">${art}</g>`;
+export const aircraft=(x,y,w=72,pitch=0,right=true)=>group(
+  `<image href="${w>120?side:small}" x="${-w*.5}" y="${-w/6}" width="${w}" height="${w/3}" transform="scale(${right?-1:1} 1)"/>`,x,y,-pitch);
+export const overhead=(x,y,w=96,hdg=0)=>group(
+  `<image href="${plan}" x="${-w*.5}" y="${-w*.35}" width="${w}" height="${w*.7}"/>`,x,y,hdg);
+export const crosshair=(x,y,r=6,c=steel)=>line(x-r,y,x+r,y,c,1)+line(x,y-r,x,y+r,c,1);
+export const bracket=(x,y,w,h,r,c=steel)=>path(`M${x+r} ${y}h-${r}v${r}M${x+w-r} ${y}h${r}v${r}M${x} ${y+h-r}v${r}h${r}M${x+w} ${y+h-r}v${r}h-${r}`,c,1.2);
+export const badge=(x,y,t,c=gold,w=t.length*9+20)=>box(x-w/2,y-15,w,23,shadow,c+"80",5)+label(x,y+1,t,c,"middle",14);
+export const bearing=(cx,cy,deg,r)=>[cx+r*Math.sin(rad(deg)),cy-r*Math.cos(rad(deg))];
+export function compass(cx,cy,r,spacing=5,labels=false) {
+  return dot(cx,cy,r,"#0a162477",edge,1)+dot(cx,cy,r*.96,"none","#28405b",.75)+
+    many(360/spacing,i=>{
+      const a=spacing*i, major=a%30===0;
+      return line(...bearing(cx,cy,a,r-1),...bearing(cx,cy,a,r-(major?9:4)),major?dim:muted,major?1.6:.8);
+    })+(labels?["N","E","S","W"].map((l,i)=>{const [x,y]=bearing(cx,cy,i*90,r-18);
+      return label(x,y+5,l,i?dim:ink,"middle",14);}).join(""):"");
+}
+export function yoke(x,y,tilt=0,z=1) {
+  const grip=path("M-6 -3L-29 -9 -34 -15 -32 -31Q-31 -36 -36 -37L-43 -38Q-47 -38 -47 -34L-50 -11Q-50 -5 -39 2L-13 10Z",metal,1.6,"#182c42")+
+    path("M-42 -35L-45 -13Q-46 -6 -37 -3L-12 4M-46 -10L-50 -10M-37 -3L-40 1M-42 -35L-33 -34",steel,1)+
+    many(4,i=>line(-34,-27+i*3,-38,-28+i*3,edge,1.4))+
+    path("M-33 -32L-29 -30 -30 -24 -33 -25Z",gold,1.2,"#805625");
+  return group(grip+flip(grip)+path("M-15 -10L15 -10 13 11 0 17 -13 11Z",metal,1.5,"#0a1727")+
+      path("M-12 -7H12M-10 10L0 14 10 10",steel,1)+
+      path("M-8 4L-2 1 0 -2 2 1 8 4 1 3 0 6 -1 3Z",gold,1,gold),x,y,tilt,z);
+}
+// Viewed from the tail. Separate aileron hinge, spar, strut, elevator and tire
+// lines keep the movement visible without downloading a mesh or running WebGL.
+export function tailView(x,y,bank=0,z=1,left=null,right=null) {
+  const half=(ail,nav)=>{
+    const a=ail==null?0:ail, c=ail==null?metal:gold, lift=a*12;
+    return path("M-10 -14L-79 -16 -149 -20Q-160 -20 -162 -17L-160 -10 -106 -6 -65 -5 -12 -5Z",metal,1.15,"#1e344c")+
+      path("M-13 -10L-68 -11 -160 -15 M-16 -13L-145 -18 -159 -17M-85 -16L-81 -6 M-147 -19L-147 -14",steel,.8)+
+      many(13,i=>line(-26-i*10,-14.5-i*.36,-26-i*10,-6-i*.25,edge,.7))+
+      path(`M-71 -11L-156 -15 -155 ${-10-lift} -72 ${-6-lift}Z`,c,1.35,ail==null?"#263e53":"#5b4825")+
+      many(6,i=>line(-80-i*13,-11.5-i*.6,-80-i*13,-6-lift-i*.6,c,.62))+
+      path("M-70 -11L-26 -9 -24 -4 -67 -5Z",metal,.8,"#2b425a")+
+      path("M-67 -5L-16 16 -15 14 -63 -5Z",metal,.94,"#334d69")+
+      path("M-12 14L-30 28 -31 26 -14 10Z",metal,1,"#283b51")+
+      path("M-36 32Q-38 23 -31 23Q-24 23 -25 32Z",metal,1,"#16304b")+
+      box(-34,30,7,7,shadow,dim,2)+line(-31,31,-31,37,muted,.8)+
+      halo(-160,-14,11,nav)+
+      (a?path(`M-117 ${-13-lift}v${-a*12}m-4 ${a*4}l4 ${-a*4} 4 ${a*4}`,gold,1.9):"");
+  };
+  const cabin = path("M-15 -12Q0 -17 15 -12L18 2 14 13Q0 24 -14 13L-18 2Z",metal,1.3,"#1a2c41")+
+    path("M-12 -8Q0 -11 12 -8L14 1Q0 4 -14 1Z",steel,1,bg)+path("M0 -9V4M-15 5Q0 10 15 5M-15 11Q0 16 15 11",steel,.9);
+  const tail=path("M-49 4L-6 3H6L49 4 48 8 3 10H-3L-48 8Z",metal,1.2,"#1e324a")+
+    path("M-48 6H48M-18 6V9M18 6V9M-34 6V8M34 6V8",steel,.8)+
+    path("M-3 7L-2 -37Q0 -39 2 -37L3 7 0 11Z",metal,1.2,"#14263a")+
+    path("M0 -36V6M-2 -28H2 M-2 -9H2M-2 3H2",steel,.8)+halo(0,-38,10,"#ff8056");
+  return group(half(left,"#ff8a6c")+flip(half(right,"#83e6b3"))+cabin+tail,x,y,bank,z);
+}
+
+// Original skyline layers in the same blue-gray ink. Stable geometry as the
+// controls move. The foreground profile is drawn separately when it is data.
+export function ridges(base=145,height=40) {
+  return [0,1,2].map(i=>{
+    const contour=Array.from({length:61},(_,k)=>{
+      const amp=(.65+.23*Math.cos(.23*k+i*3)+.09*Math.sin(.42*k-i)+.045*Math.sin(2.7*k+1)+.038*Math.cos(5*k));
+      return [6*k,+(base-height*(1-i*.31)*amp).toFixed(1)];
+    });
+    const tint=["#233952","#20354c","#182b40"][i];
+    return path(poly(contour)+`L360 ${base}H0Z`,"none",0,tint)+
+      path(poly(contour),["#3b546f","#395573","#36516e"][i],.8)+
+      many(7,j=>{
+        const k=3+8*j, [x,y]=contour[k];
+        return path(`M${x} ${y}l${(i+j)%2?12:-16} ${(base-y)*.6}L${x-1} ${base}`,edge,.45);
+      });
+  }).join("");
+}
+export const pine=(x,y,z=1,c=edge,f="#112236")=>group(
+  path("M0 -19L-4 -10 -2 -10 -6 -3 -1 -4 -1 0H1V-4L6 -3 2 -10 4 -10Z",c,1,f)+line(0,-14,0,-2,c,.7),x,y,0,z);
+export const hangar=(x,y,z=1)=>group(path("M0 0V-10L9 -16 21 -16 30 -10V0Z",steel,1,"#16283c")+
+  path("M9 -16L18 -10V0M18 -10H30M2 0V-9H16V0M2 -6H16M2 -3H16",steel,.9)+line(-2,0,33,0,dim),x,y,0,z);
+export const mast=(x,y,z=1)=>group(path("M-5 0L0 -30 5 0M-4 -5L3 -11 -2 -17 1 -23 M-3 -12H3M-2 -18H2",metal,1)+halo(0,-30,9,"#ff9576"),x,y,0,z);

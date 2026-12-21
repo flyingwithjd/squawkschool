@@ -256,7 +256,7 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress}) {
 
   let ask;
   if (cue) {
-    const [question,phrase,pane] = cue;
+    const [question,phrase,pane = types.length > 1 ? 0 : undefined] = cue;
     const passage = find(phrase);
     ask = h("aside",{class:"study-ask","aria-label":"Check yourself"},
       h("div",{}, label("check","Check yourself"), h("p",{},question)));
