@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl8c-26": [
+    "While you’re VFR on a vector, the controller calls light precipitation. You can see cloud blocking the heading. Who must act to keep the flight in visual conditions?",
+    "You. Tell ATC you’re unable and request a different heading now.", "ATC. Continue on the assigned heading until the echo reaches moderate.",
+    "The display tells the controller about reflectivity. Your view out the windshield tells you whether the heading is usable. Keep visual conditions and ask early for a change.", "AIM 7-1-12 · 14 CFR 91.155"
+  ],
   "gl8x-09": [
     "A 15Z analysis puts the front just west of your field. At 16Z a special report shows a sharp wind shift. Which information helps locate the front now?",
     "Nearby observations on both sides of the field", "The position drawn on the 15Z analysis alone",

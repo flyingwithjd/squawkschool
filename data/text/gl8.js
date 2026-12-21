@@ -72,6 +72,14 @@ export default {
 };
 
 export const reasoning = {
+  "atcwx": {
+    question: "A controller sees no heavy precipitation. Can a heading still take a VFR pilot into cloud?",
+    why: "A precipitation echo tells you what reflected radar energy. You still need outside references and cloud clearance. A controller can miss the cloud that blocks your view.",
+    change: "An assigned vector is taking you toward a lowering cloud deck. What can you do while the way back is clear?",
+    answer: "Tell ATC you’re unable to accept the heading due to weather and request a change or a return. Act early enough to stay in visual conditions. Use emergency authority if necessary.",
+    find: "radar separation, intensity unknown, VFR vectors, weather deviation request, controller weather assistance",
+    source: "AIM 7-1-12 · 14 CFR 91.123, 91.155",
+  },
   "charts": {
     question: "If the front is still west of A, why think twice about a trip from A to B and back?",
     why: "A surface analysis is tied to one time. The return crosses the same ground hours later. Movement of the front can put a wind shift or a band of rain between two airports that were both clear on departure.",

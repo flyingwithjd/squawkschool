@@ -390,7 +390,7 @@
 .worked-choice button[aria-pressed=true] { color:var(--gold); background:#34281a; border-color:#be843c; }
 .worked-choice button:hover { color:var(--ink); }
 .worked-art { width:100%; max-width:500px; margin:0 auto; }
-.worked-art svg { width:100%; height:auto; display:block; overflow:visible; }
+.worked-art svg { width:100%; height:auto; display:block; overflow:hidden; }
 .worked-body { padding:22px 24px; min-width:0; align-self:start; }
 .worked-example p { margin:0; font:400 16px/1.56 var(--sans); text-wrap:pretty; }
 .worked-example .worked-cue { color:var(--ink2); }

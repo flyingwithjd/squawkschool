@@ -204,7 +204,7 @@ export const ACTIVITIES = {
   "gl8/adv": ["Compare the route at 15Z and 18Z. Decide whether the advisory covers the time you plan to cross."],
   "gl8/pirep": ["Find the location, time and altitude groups. Compare /FL with the layer in /TB."],
   "gl8/charts": ["Find the cold front at 12Z. Will your return from B to A at 00Z cross it? Check the 12-hour prog."],
-  "gl8/atcwx": ["Compare Datalink with On board. What evidence is missing from that apparent gap?"],
+  "gl8/atcwx": ["Compare the gaps on Datalink and On board. Switch to ATC and say what you’d ask for."],
   "gl8/catgame": ["Identify the ceiling and visibility before picking a category. Try a forecast next."],
   "gl8/fbcalc": ["Reverse the course. Compare the groundspeed bars at each altitude before and after."],
   "gl8/gfa": ["Trace the route from A to B. Move Forecast through the day and compare the map layers."],

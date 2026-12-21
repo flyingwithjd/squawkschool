@@ -123,6 +123,9 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "dBZ|radar reflectivity",
+  "WARP|Weather and radar processor|weather and radar processor",
+  "Radar shadow|radar attenuation|attenuation|airborne weather radar",
   "Surface analysis chart|surface analysis",
   "Isobars|isobar",
   "Surface prog chart|surface prognostic chart|prog chart|short range surface prog",
@@ -547,7 +550,6 @@ group("gl8/fb", "Aviation Weather Handbook", [
 ]);
 
 group("gl8/atcwx", "PHAK Ch 13, AIM 7-1", [
-  ["WARP|Weather and radar processor", "A system that processes weather radar data for air traffic control displays. The controller’s precipitation picture can differ from yours and can lag actual weather."],
 ]);
 
 group("gl4/legs", "PHAK Ch 14", [

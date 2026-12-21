@@ -51,6 +51,7 @@ try {
           if(!why.getBoundingClientRect().height || $(".worked-reason p").textContent!==s.why || toggle.getAttribute("aria-expanded")!=="true") issue("wrong reasoning");
           if($(".worked-ref").href!==new URL((s.source||v.source)[1]).href) issue("source");
           const svg=$("svg");
+          if(getComputedStyle(svg).overflow==="visible") issue("illustration can obscure the controls");
           if(svg.getAttribute("aria-label")!==s.alt) issue("missing alt");
           const r=svg.getBoundingClientRect(), boxes=[];
           for(const t of $$("svg text")) {

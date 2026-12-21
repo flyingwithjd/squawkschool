@@ -1,6 +1,9 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "dBZ": { def: "A logarithmic measure of radar reflectivity. A higher value means more energy reflected back. ATC describes the precipitation intensity without identifying what is falling or how turbulent it is.", src: "AIM 7-1-12 · AWH 24", page: "gl8/atcwx" },
+  "WARP": { def: "Weather and Radar Processor. A Center controller can use this mosaic of ground radar scans. Light precipitation is omitted and the picture can lag behind the storm.", src: "AIM 7-1-12", page: "gl8/atcwx" },
+  "Radar shadow": { def: "A weak or missing return beyond an intense echo. Heavy precipitation may absorb or scatter so much of the radar beam that another storm behind it is hidden.", src: "AWH 22.8", page: "gl8/atcwx" },
   "Surface analysis chart": { def: "An interpretation of surface observations for a specified time. Locate fronts and pressure systems relative to your route, then check their progress with newer reports.", src: "AWH 25.2.3", page: "gl8/charts" },
   "Isobars": { def: "Lines connecting points of equal pressure at the same reference level and valid time. Closer spacing for the same pressure interval means a stronger pressure gradient.", src: "AWH 25 · WPC Unified Surface Analysis", page: "gl8/charts" },
   "Surface prog chart": { def: "A map of expected pressure systems, fronts and precipitation at a future valid time. Compare that time with the time of your flight. Read the shading with the chart legend.", src: "AWH 27.10", page: "gl8/charts" },
