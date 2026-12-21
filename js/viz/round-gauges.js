@@ -1,7 +1,7 @@
 // Faces are simplified from the PHAK Ch 8 figures and a round-gauge C172S panel.
 // Airspeed markings reuse the V-speeds dial (C172S POH Fig 2-2); tachometer markings are C172S POH Fig 2-3 (sea-level green arc).
 // Reuse the same faces for the instrument lessons, failures and the six-pack.
-import { tachAngle as tA, airspeedAngle as asA } from "./dial-scales.js?v=c7741bf882";
+import { tachAngle as tA, airspeedAngle as asA, verticalSpeedAngle as vsA } from "./dial-scales.js?v=c7741bf882";
 import { FAINT, FAINT2 } from "./base.js?v=c7741bf882";
 import { s } from "../core/util.js?v=c7741bf882";
 const INK = "#F2F1EC", DIM = "#adbed1", FACE = "#09121d";
@@ -83,7 +83,6 @@ function alt(ft, setting) { const el = base(`Altimeter reading ${ft.toLocaleStri
   needle(el, ((ft % 1000) / 100) * 36, 82, 2.6); return finish(el); }
 
 // Vertical speed: 0 at nine o'clock, up clockwise, down counterclockwise, ±2,000 fpm
-const vsA = (fpm) => -90 + (fpm / 1000) * 85;
 function vsi(fpm) { const el = base(`Vertical speed indicator reading ${fpm} feet per minute`);
   ticks(el, (mark) => {
     for (let f = -2000; f <= 2000; f += 100) mark(vsA(f), f % 500 ? 85 : 79, 91, f % 500 ? 1.2 : 2);

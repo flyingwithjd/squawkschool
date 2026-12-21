@@ -442,7 +442,6 @@ function facts(id,second) {
     press: second ? ["PREFLIGHT",["LIGHT","Inop"],["MEL","None"]]:["WEATHER",["NOW","At limits"],["LATER","Worse"]],
     med: ["FITNESS",["MEDICATION",second?"Checked":"Taken"],["SYMPTOMS","Congested"]],
     over:["WEIGHT AND BALANCE",["WEIGHT",second?"In range":"+120 lb"],["CG","Unchecked"]],
-    static:second?["ALTERNATE STATIC",["SOURCE","Cabin"],["PRESSURE","Lower"]]:["CLIMB",["ALTIMETER","Frozen"],["VSI","Zero"]],
     attitude:["DECISION POINT",["AHEAD","Worse"],["BEHIND","Clear"]],
     pave:["RISK CHECK",["PILOT","Tired"],["AIRPLANE","Defect"]],
   }[id];
@@ -475,7 +474,7 @@ export function sketch(unit,id,step) {
     case "eng":return powerLoss(next);
     case "fire":return panelSmoke(next);
     case "horn": return climbWarning(next);
-    case "alt":case "pitot":case "turb":case "mag":case "carb":
+    case "static":case "alt":case "pitot":case "turb":case "mag":case "carb":
     case "accel":case "wingdrop":case "fix":case "vac":case "spinrec":
       return instruments(id,next);
     case "tired":return strip("FITNESS",["SLEEP","5 hours"],["SHIFT","12 hours"]);

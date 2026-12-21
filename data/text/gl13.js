@@ -37,19 +37,23 @@ export default {
 <li>What standard altitude has the same air density? <strong>[[Density altitude]].</strong> Use it to understand performance. <span class="src">PHAK 8</span></li></ul>`,
       kdr: { k: "Altimeter principle, errors and settings; types of altitude.", d: "Set and check the altimeter; correct for pressure and temperature.", r: "Flying into low pressure or cold air on an old setting.", codes: ["PA.I.G.K1h", "PA.VIII.A.K1a"] } },
     { id: "vsi", label: "VSI · PHAK 8", title: "Vertical speed indicator (VSI)",
-      body: `<p>The VSI compares current static pressure with pressure in its case, which leaks through a <strong>calibrated leak</strong>. It shows <strong>trend</strong> right away (the needle's direction) and a stable <strong>rate</strong> after a lag of about 6–9 seconds. Rough control or turbulence makes the lag longer. An instantaneous VSI (IVSI) uses accelerometers to cut the lag. <span class="src">PHAK 8</span></p>
-<p><strong>Check</strong>: near zero on the ramp and before takeoff. If it sits slightly off zero, use that reading as zero. <span class="src">PHAK 8</span></p>`,
+      body: `<p>The VSI compares two samples of <strong>the same static pressure</strong>. One reaches the diaphragm directly. The other reaches the case around it through a tiny restriction called a <strong>calibrated leak</strong>.</p>
+<p>Start a climb. Pressure falls inside the diaphragm first. The higher pressure in the case squeezes it, moving the needle up. Descend and the diaphragm expands instead. Hold altitude and the pressures equalize, bringing the needle back toward zero.</p>
+<p>Read the <strong>trend</strong> right away. A steady <strong>rate</strong> normally takes 6–9 seconds to appear. Turbulence or abrupt control movements can extend that lag. An [[instantaneous VSI|IVSI]] uses accelerometers to respond sooner. <span class="src">PHAK 8</span></p>
+<p><strong>Before leaving the ramp and again before takeoff,</strong> look for near zero. A slight, steady offset can serve as your zero reference. Investigate a large or changing error before flight.</p>`,
       viz: [{ type: "vsilag" }, { type: "worked", opts: { example: "gl13/vsi" } }],
-      kdr: { k: "VSI operation and lag.", d: "Use the VSI for trend; hold attitude while the rate settles.", r: "Chasing the VSI.", codes: ["PA.I.G.K1h"] } },
+      kdr: { k: "VSI operation and lag.", d: "Cross-check the altitude trend while the needle settles.", r: "Chasing the VSI.", codes: ["PA.I.G.K1h"] } },
     { id: "block", label: "Blockages · PHAK 8 · C172S POH", title: "Pitot-static blockages",
-      body: `<p>Ice, water, dirt or insects can block a pressure source. Compare the pattern across all three instruments. A blocked pitot affects the airspeed indicator alone. A blocked static source can affect all three. <span class="src">PHAK 8</span></p>
-<ul><li><strong>Pitot blocked, drain open</strong>: the pressure bleeds out and the airspeed drops to <strong>zero</strong>.</li>
-<li><strong>Pitot and drain both blocked</strong>: pressure is trapped, so the ASI acts like an <strong>altimeter</strong>: it reads higher as you climb and lower as you descend, and doesn't respond to real speed changes.</li>
-<li><strong>Static blocked</strong>: the altimeter <strong>freezes</strong>, the VSI sits at <strong>zero</strong>, and the airspeed reads <strong>low above</strong> the altitude where it blocked and <strong>high below</strong> it.</li></ul>`,
+      body: `<p>In a steady climb the altimeter stops and vertical speed returns to zero. Would you trust the airspeed? Trace the static line. Ice, water, dirt or insects can take away <strong>one input shared by three instruments</strong>. <span class="src">PHAK 8</span></p>
+<ul><li><strong>Pitot inlet blocked, drain open.</strong> With the static port clear, pressure in the pitot line bleeds away. Airspeed falls toward zero. Altitude and vertical speed still work.</li>
+<li><strong>Pitot and drain blocked.</strong> Total pressure is trapped. With a clear static port the indicated speed rises in a climb and falls in a descent. At a fixed altitude you can slow down without moving the needle.</li>
+<li><strong>Static blocked, pitot clear.</strong> Trapped pressure freezes the altimeter. The VSI settles at zero. Above the blockage altitude the airspeed indicator subtracts too much pressure and reads <strong>low</strong>. Below it, the reading is <strong>high</strong>.</li></ul>`,
       viz: [{ type: "pitotstatic" }, { type: "experiment", opts: { id: "static" } }],
-      body2: `<p><strong>Alternate static source</strong>: in the 172S, a valve below the throttle supplies static pressure from inside the cabin. Cabin pressure is a little lower than outside, so airspeed and altitude read slightly high. The POH gives a maximum variation of 4 knots and 30 ft with the windows closed, and a separate calibration table. Pitot heat helps against ice in the pitot tube. <span class="src">C172S POH Sec 3, 5, 7 · PHAK 8</span></p>
-<p>In a glass cockpit, an <strong>air data computer (ADC)</strong> takes the same pitot, static and temperature inputs and computes airspeed, altitude, vertical speed and TAS. A blocked port fools it just the same. <span class="src">PHAK 8</span></p>${CFI}`,
-      kdr: { k: "Pitot-static blockages; alternate static; ADC.", d: "Identify a blockage from the instrument pattern and respond.", r: "Trusting an airspeed that moves the wrong way.", codes: ["PA.I.G.K1h", "PA.IX.C.K2c"] } },
+      body2: `<p><strong>Keep control.</strong> Use reliable outside and instrument cues, familiar pitch and power, and the airplane’s checklist. [[Pitot heat]] can help with ice at the probe. It cannot clear a blocked static port or protect the wing.</p>
+<p><strong>Alternate static source.</strong> The round-gauge 172S can use cabin air through a valve below the throttle. If cabin pressure is lower than outside, altitude and airspeed read a little high. In level flight the VSI can briefly show a climb as the pressure drops.</p>
+<p>Windows, heat and vents affect cabin pressure. With windows closed, this 172S handbook lists maximum differences of 4 knots and 30 ft over the normal operating range. Use the calibration table for your airplane. <span class="src">C172S POH §§3, 5, 7 · PHAK 8</span></p>
+<p><strong>Glass panels</strong> use an air data computer (ADC) to process pressures and temperature. The same blocked line can fool a digital display and a standby gauge connected to it. Check which sources are independent.</p>${CFI}`,
+      kdr: { k: "Blockages, alternate static and the air data computer.", d: "Identify a blockage from the instrument pattern and respond.", r: "Trusting an airspeed that moves the wrong way.", codes: ["PA.I.G.K1h", "PA.IX.C.K2c"] } },
     { id: "gyro", label: "Gyroscopes · PHAK 8", title: "Gyroscopes: rigidity and precession",
       body: `<p>A gyro is a heavy, fast-spinning rotor. It has two properties: <strong>rigidity in space</strong> (it keeps pointing the same way however you move its base) and <strong>precession</strong> (a force applied to it acts as if applied 90° later in the direction of rotation). <span class="src">PHAK 8</span></p>
 <p>The attitude and heading indicators use rigidity; the turn indicators use precession. Precession from bearing friction also makes the heading indicator drift. <span class="src">PHAK 8</span></p>`,
@@ -100,6 +104,22 @@ export default {
 };
 
 export const reasoning = {
+  "vsi": {
+    question: "Two seconds after starting to level off, the nose is steady and the altimeter has almost stopped moving. Why might the VSI still show a climb?",
+    why: "The diaphragm feels the present pressure. Air passes slowly through the restriction into or out of the case. The needle can still be responding to the last part of the climb.",
+    change: "You push the nose lower until the VSI reaches zero. What could the altimeter show next?",
+    answer: "A descent. You may have pitched below the attitude needed to hold altitude while the pressure was still equalizing. Cross-check the attitude, airspeed and altitude trend.",
+    find: "vsi lag,vertical speed indicator,calibrated leak,vertical speed trend,ivsi,level off",
+    source: "PHAK 8",
+  },
+  "block": {
+    question: "Your altimeter freezes and the VSI settles at zero during a climb. What makes the falling airspeed suspect too?",
+    why: "All three gauges share static pressure. Above the blockage altitude, the trapped pressure is too high. The airspeed gauge subtracts that high value from total pressure, leaving a smaller difference.",
+    change: "Later, you descend through the altitude where the static port plugged. Can a normal airspeed reading at that point prove that the blockage cleared?",
+    answer: "No. At the same outside pressure the reading can look right for a moment. Farther below, the gauge reads high and can hide a slow airplane. Maintain control and use the checklist.",
+    find: "blocked static line,blocked pitot inlet,airspeed reads low,alternate static source,adc,air data computer",
+    source: "PHAK 8 · C172S POH §§3, 5, 7",
+  },
   "alt": {
     question: "How can an altimeter read correctly at the airport and high a few miles later?",
     why: "The setting ties the pressure at the airport to a known height there. A change in local pressure shifts that reference. Cold air can also compress the distance between pressure levels above the station. Both can eat into terrain clearance.",

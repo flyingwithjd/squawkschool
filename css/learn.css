@@ -3779,3 +3779,7 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.wx-view.alt-lab .ctrl .chip { text-align:center; justify-content:center; font-size:14px; padding:6px 2px; text-wrap:balance; line-height:1.15; }
 .viz.wx-view.alt-lab .ctrl .alt-quick:not([hidden]) { grid-template-columns:.88fr 1.12fr; }
 .viz.wx-view.alt-lab .ctrl .ctrl-lab { flex:1 1 100%; }
+
+.viz.wx-view.rate-lag .ctrl :is(.chips,.slider) { width:100%; }
+.viz.wx-view.rate-lag .ctrl .chips { display:grid; grid-template-columns:.9fr 1.1fr; gap:5px; }
+.viz.wx-view.rate-lag .ctrl .chip { padding-inline:3px; text-wrap:balance; }

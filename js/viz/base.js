@@ -33,7 +33,7 @@ const FULL_DEBRIEF = new Set(`
   forces3d engine4 combustion flaptypes magcheck carbice mixture prop fuel3d elecsys
   standby pitotstatic heat3d icing3d cabinheat icing ap3d pressurization aoa loadfactor stability densalt pattern
   holdmarks lahso segcircle readback wind-chart lee air-mile lightgun climb-plan cruise-table perf slip groundref perfchart parcel
-  front fbcalc gfa vfrmins equipment emergency-report safe-altitude solo-route turn-cost landing-choice crashenergy sunset-light maintenance ad-parts hangar-damage asrsgate costshare currency steepturn altimeter attind compasserr
+  front fbcalc gfa vfrmins equipment emergency-report safe-altitude solo-route turn-cost landing-choice crashenergy sunset-light maintenance ad-parts hangar-damage asrsgate costshare currency steepturn altimeter vsilag attind compasserr
   e6b navlog`.trim().split(/\s+/));
 
 function pairControls(type, root, stage, ctrl, cap, ex) {

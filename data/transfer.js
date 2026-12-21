@@ -2,6 +2,21 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl13-15": [
+    "A descent ends. The attitude looks level, the altitude is steady and the conventional VSI still shows a small descent. What would you check first?",
+    "Watch the altitude trend as the needle catches up", "Raise the nose until the needle reaches zero",
+    "The VSI case takes time to match the new pressure. Chasing it may start a climb. Cross-check the other indications.", "PHAK 8"
+  ],
+  "gl13-18": [
+    "Ice also closes the drain. The static port stays clear. You slow down in level flight. What happens to the airspeed reading?",
+    "It can stay at the speed shown when both openings sealed", "It will drain down to zero as you slow",
+    "With both openings sealed, total pressure is trapped. Holding altitude leaves static pressure almost unchanged too. A steady needle can hide a slowing airplane.", "PHAK 8"
+  ],
+  "gl13-21": [
+    "You climb 200 feet above the altitude where the static port plugged. The pitot inlet is clear. Which error should concern you?",
+    "Airspeed reads lower than a working instrument would show", "Airspeed reads higher than a working instrument would show",
+    "The trapped static pressure is too high, reducing the measured difference. Diving for the indicated speed could put the airplane in danger.", "PHAK 8"
+  ],
   "gl13-07": [
     "Turn the trip around. You fly from lower to higher pressure with the old setting and hold the same indicated altitude. Assume standard temperatures. Where are you?",
     "Higher than indicated", "Lower than indicated",

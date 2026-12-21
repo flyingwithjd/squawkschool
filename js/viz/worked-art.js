@@ -1,5 +1,6 @@
 // Original teaching diagrams. Angles and distances are schematic except
 // where a marked scale is present. Nothing here is a navigation chart.
+import {pressurePanel} from "./case-instruments.js?v=c7741bf882";
 import { doorNoise } from "./flight-window.js?v=c7741bf882";
 import { esc } from "../core/util.js?v=c7741bf882";
 import {aircraft,yoke,hangar,pine,ridges,overhead,halo,tailView,compass,bearing} from "./drafting.js?v=c7741bf882";
@@ -707,15 +708,7 @@ const charts = {
       rect(179,110,69,24,"#10292e",3,dim)+label(213,127,"COM 1",cyan,13)+
       times(4,j=>line(`M${256+7*j} 128v-${4+j*4}`,cyan,3.8));
   },
-  dial(i) {
-    return [0,1,2].map(j=>{
-      const tag=["ASI","ALT","VSI"][j], val=[i?"78":"85","3,000","0"][j];
-      return at(53+97*j,70,0,1,dot(0,0,42,bg,dim,2)+dot(0,0,37,"none","#233a52",2)+
-        times(27,n=>at(0,0,n*10-130,1,line(n%2?"M0-36v4":"M0-36v7",soft)))+
-        at(0,0,[i?-25:5,0,-90][j],1,line("M0 5V-28",gold,2.5))+dot(0,0,3,gold)+
-        label(0,23,tag,soft,12)+label(0,64,val,ink,14));
-    }).join("")+label(150,16,i?"Climbing · static blocked":"Level · sources clear",soft);
-  },
+  dial(i) { return pressurePanel(i); },
   night(i) {
     const pos=[71,150,249][i];
     return rect(20,40,260,32,"#1b3051",3)+rect(20,40,84,32,"#5a4232",3)+

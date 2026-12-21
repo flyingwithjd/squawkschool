@@ -1,37 +1,77 @@
-// VSI lag (PHAK FAA-H-8083-25C ch 8): raise the nose into a 500 fpm climb and watch a conventional VSI show the trend at
-// once and settle on the rate after about 6–9 seconds; an IVSI responds almost at once. Illustrative numbers. Static scene.
-import { slider, chips, row } from "./base.js?v=c7741bf882";
-import { pxScene, T, L, C, P, ACC, INK, GRAY } from "./kit.js?v=c7741bf882";
-const D = Math.PI / 180, VS = 500, TMAX = 12;
-const real = (t) => VS * (1 - Math.exp(-t / 0.5));
-const ind = (t, tau) => { const a = 0.5, b = tau; return t <= 0 ? 0 : VS * (1 - (b * Math.exp(-t / b) - a * Math.exp(-t / a)) / (b - a)); };
-export function mount(host) {
-  let t = 3, kind = "vsi";
-  const S = pxScene(host, { cls: "vsil", corners: { tl: "Raise the nose · illustrative", tr: "PHAK 8" } }, draw);
-  chips(row(S.F.ctrl), [["vsi", "VSI"], ["ivsi", "Instantaneous VSI"]], kind, (v) => { kind = v || kind; S.redraw(); }, { label: "Instrument" });
-  slider(row(S.F.ctrl), { label: "Seconds", min: 0, max: TMAX, step: 1, value: t, fmt: (v) => `${v} s`, oninput: (v) => { t = +v; S.redraw(); } });
-  function draw(g, W, H, top) {
-    const ph = W < 520, tau = kind === "vsi" ? 2.2 : 0.35, iv = Math.round(ind(t, tau) / 10) * 10;
-    const r = Math.min((H - top) * 0.42, ph ? W * 0.2 : W * 0.15), dx = 14 + r, dy = top + (H - top) / 2;
-    // dial: 0 at 9 o'clock, climb clockwise up to 2,000 fpm at about 3 o'clock
-    C(g, dx, dy, r, { stroke: INK, sw: 2, fill: "#0d0d0e" });
-    const ang = (v) => (180 + (v / 2000) * 170) * D;
-    for (let v = -2000; v <= 2000; v += 500) { const a = ang(v), big = v % 1000 === 0; L(g, dx + Math.cos(a) * r * (big ? 0.78 : 0.86), dy + Math.sin(a) * r * (big ? 0.78 : 0.86), dx + Math.cos(a) * r * 0.95, dy + Math.sin(a) * r * 0.95, { stroke: INK, w: big ? 2 : 1.2 });
-      if (big && r > 50) T(g, dx + Math.cos(a) * r * .65, dy + Math.sin(a) * r * .65 + 4 + (Math.abs(v)===2000 ? -Math.sign(v)*4 : 0), String(Math.abs(v / 1000)), { size: 11, anchor: "middle", fill: GRAY }); }
-    T(g, dx, dy + r * .32, r < 76 ? "×1000" : "UP ↑  ×1000", { size: 11, anchor: "middle", fill: GRAY });
-    const a = ang(iv); L(g, dx, dy, dx + Math.cos(a) * r * 0.85, dy + Math.sin(a) * r * 0.85, { stroke: ACC, w: 3 }); C(g, dx, dy, 4, { fill: ACC });
-    // graph
-    const gx = dx + r + (ph ? 22 : 40), gw = W - gx - 14, gy = top + 14, gh = H - top - 44, X = (s) => gx + (s / TMAX) * gw, Y = (v) => gy + gh - (v / 600) * gh;
-    L(g, gx, Y(0), gx + gw, Y(0), { stroke: GRAY, w: 1 }); L(g, gx, gy, gx, Y(0), { stroke: GRAY, w: 1 });
-    L(g, gx, Y(VS), gx + gw, Y(VS), { stroke: "rgba(242,241,236,.2)", w: 1, dash: "3 5" }); T(g, gx + gw, Y(VS) + 16, "500 fpm", { size: 11, anchor: "end", fill: GRAY });
-    for (let s = 0; s <= TMAX; s += 3) T(g, X(s), Y(0) + 16, `${s}s`, { size: 11, anchor: "middle", fill: GRAY });
-    let d1 = "", d2 = ""; for (let s = 0; s <= TMAX + 1e-9; s += 0.1) { d1 += (s ? "L" : "M") + X(s).toFixed(1) + "," + Y(real(s)).toFixed(1); d2 += (s ? "L" : "M") + X(s).toFixed(1) + "," + Y(ind(s, tau)).toFixed(1); }
-    P(g, d1, { stroke: INK, w: 1.6, dash: "5 4" }); P(g, d2, { stroke: ACC, w: 2.4 });
-    L(g, X(t), gy, X(t), Y(0), { stroke: "rgba(242,241,236,.35)", w: 1 }); C(g, X(t), Y(ind(t, tau)), 4.5, { fill: ACC });
-    T(g, gx + gw, Y(0) - 26, "dashed: actual", { size: 11, anchor: "end", fill: GRAY }); T(g, gx + gw, Y(0) - 10, "amber: shown", { size: 11, anchor: "end", fill: ACC });
-    const pct = Math.round((ind(t, tau) / VS) * 100);
-    S.F.caption(`${t} s after raising the nose · actual climb ${Math.round(real(t) / 10) * 10} fpm`, t === 0 ? "Needle still at zero" : pct >= 95 ? `Settled: ${iv} fpm` : `Trend up, reads ${iv} fpm`);
-    S.F.explain(kind === "vsi" ? `The needle moves the right way at once (trend), but the calibrated leak makes it lag: a stable rate takes about 6–9 seconds, longer in rough air. Set the attitude, hold it, and let the VSI catch up instead of chasing it. <span class="src">PHAK 8</span>` : `An instantaneous VSI (IVSI) adds accelerometers that push the needle at the start of a pitch change, so the lag nearly disappears. <span class="src">PHAK 8</span>`);
+// PHAK 8. Changes begin at 0 s and 10 s. The example passes the
+// aircraft response through a second first-order lag. These time
+// constants illustrate the trend, not a measured instrument response.
+import {slider,chips} from "./base.js?v=c7741bf882";
+import {vsi} from "./round-gauges.js?v=c7741bf882";
+import {weatherWindow} from "./weather-window.js?v=c7741bf882";
+import {box,line,dot,path,label,grid,many,ink,blue,gold,bg,dim} from "./plot.js?v=c7741bf882";
+import {aircraft,pine,hangar,steel,edge,shadow} from "./drafting.js?v=c7741bf882";
+
+const levelAt=10, finish=20, rate=500, a=.5;
+const instant=t=>t>0 ? 1-Math.exp(-t/a) : 0;
+const integral=t=>t>0 ? t-a*instant(t) : 0;
+const delayed=(t,b)=>t>0 ? 1-(b*Math.exp(-t/b)-a*Math.exp(-t/a))/(b-a) : 0;
+export function response(t,fast,down) {
+  const v=down?-rate:rate, b=fast ? .35 : 2.2, after=t-levelAt;
+  return {
+    real:v*(instant(t)-instant(after)),
+    reading:v*(delayed(t,b)-delayed(after,b)),
+    altitude:v*(integral(t)-integral(after))/60
+  };
+}
+const rounded=x=>Math.round(x/10)*10||0;
+const show=x=>(rounded(x)>0?"+":"")+rounded(x)+" fpm";
+const trace=(x,y)=>"M"+many(81,i=>[x(i/4).toFixed(1),y(i/4).toFixed(1)].join(",")+" ");
+function view(t,fast,down,{real,reading,altitude}){
+  const top=down?67:147;
+  const x=t=>178+t*8.25, y=v=>top-v*.16;
+  const px=t=>34+14.6*t, py=ft=>(down?211:244)-ft*.4;
+  const actual=trace(x,k=>y(response(k,fast,down).real));
+  const lag=trace(x,k=>y(response(k,fast,down).reading));
+  const track=trace(px,k=>py(response(k,fast,down).altitude));
+  const m=x(t);
+  return box(0,0,360,285,bg,"none",0)+
+    line(15,12,37,12,gold,2.4)+label(44,16,fast?"IVSI NEEDLE":"VSI NEEDLE",ink,"start",13)+
+    label(78,42,show(reading),gold,"middle",19)+
+    line(195,12,217,12,blue,2.4,"4 3")+label(224,16,"ACTUAL RATE",ink,"start",13)+
+    label(260,42,show(real),blue,"middle",19)+
+    grid(178,67,165,80,4,4)+line(178,top,343,top,steel,1.35)+
+    line(x(levelAt),60,x(levelAt),155,steel,1.25,"3 4")+
+    line(m,57,m,155,dim,1)+
+    `<path d="${actual}" stroke="${blue}" stroke-width="2.4" stroke-dasharray="4 4" fill="none"/>`+
+    path(lag,gold,2.4)+dot(m,y(real),5,bg,blue,1.8)+dot(m,y(reading),3.5,gold,shadow,1)+
+    many(5,i=>label(x(i*5),172,i*5+"s",dim,"middle",13))+
+    box(0,196,360,89,"#122134","none",0)+line(0,196,360,196,edge)+
+    path("M0 264L33 253L48 255L96 247L160 260L188 254L215 258L254 249L291 253L307 250L360 263V285H0Z",edge,.85,"#172b3b")+
+    many(12,i=>pine(7+i*8,278,.48+i%3*.22))+
+    hangar(231,278,.78)+hangar(258,278,1.07)+many(7,i=>pine(302+i*9,278,.45+i%3*.25))+
+    line(0,278,360,278,steel,1.2)+many(12,i=>dot(111+i*9,278,1,ink))+
+    line(0,py(0),360,py(0),edge,1,"3 4")+path(track,blue,1.7)+
+    aircraft(px(t),py(altitude),65,real*.009)+dot(px(t),py(altitude),2.7,gold,shadow)+
+    box(101,257,121,20,shadow,edge,4)+label(161,271,`${Math.round(Math.abs(altitude))} ft ${down?"lost":"gained"}`,ink,"middle",13);
+}
+export function mount(host,{draft={}}={}){
+  const {F,draw,svg}=weatherWindow(host,"rate-lag","Vertical speed",285,"PHAK 8");
+  let fast=draft.fast??false, down=draft.down??false;
+  const seconds=slider(F.ctrl,{label:"Seconds",min:0,max:finish,step:1,value:draft.seconds??2,fmt:v=>v+" s",oninput:render});
+  chips(F.ctrl,[["up","Climb"],["down","Descent"]],down?"down":"up",k=>{down=k==="down";render();},{label:"Before leveling off"});
+  chips(F.ctrl,[["vsi","VSI"],["ivsi","Instantaneous VSI"]],fast?"ivsi":"vsi",v=>{fast=v==="ivsi";render();},{label:"Instrument"});
+  function render(){
+    const t=seconds.value, vals=response(t,fast,down), leg=down?"descent":"climb";
+    const title=t===0?"Start from level flight":t<=3?"Read the trend":t<10?"Let the rate settle":t===10?"Begin leveling off":t<18?"Watch the needle catch up":"Level again";
+    const note=t===0?"At a steady altitude, static pressure is the same inside the diaphragm and around it. The needle rests at zero.":
+      fast?"An accelerometer helps the instantaneous VSI respond to the change sooner. Cross-check it against attitude, airspeed and the altimeter.":
+      t<=3?`The airplane starts a ${leg}. The needle moves in the right direction. Air flows slowly through a calibrated opening, so the instrument takes time to show the full rate.`:
+      t<10?`A steady ${leg} builds a steady pressure difference across the diaphragm. A conventional VSI usually needs about 6–9 seconds to settle.`:
+      t<18?"The airplane levels off faster than pressure equalizes in the case. Check the altitude trend before changing pitch again. Chasing the needle could put you through your target.":
+      "Once pressure equalizes, the needle returns to zero. The airplane holds its new altitude.";
+    draw(view(t,fast,down,vals),`${t} seconds. Actual ${show(vals.real)}, ${fast?"IVSI":"VSI"} ${show(vals.reading)}. Height change ${Math.round(vals.altitude)} ft.`,
+      title,note,"Level-off starts at 10 seconds. The lower profile exaggerates the change in height. Rates and delays are illustrative.");
+    const face=vsi(rounded(vals.reading));
+    for(const [k,v] of Object.entries({x:7,y:48,width:143,height:143,"aria-hidden":"true"}))face.setAttribute(k,v);
+    svg.append(face);
+    Object.assign(draft,{fast,down,seconds:t});
   }
-  return { destroy() { S.F.destroy(); } };
+  render();
+  return F;
 }

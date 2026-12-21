@@ -1,6 +1,6 @@
 // Freeze the indications a pilot must compare. The decision and its
 // accessible text live in the same SCEN step as the diagram.
-import { tachAngle, airspeedAngle } from "./dial-scales.js?v=c7741bf882";
+import { tachAngle, airspeedAngle, verticalSpeedAngle } from "./dial-scales.js?v=c7741bf882";
 import { path,line,box,dot,group,label,many,dim,gold,blue,ink,red,green,bg } from "./plot.js?v=c7741bf882";
 import { overhead, bearing,steel,edge,metal,shadow,tailView } from "./drafting.js?v=c7741bf882";
 
@@ -21,8 +21,7 @@ const header=(title,value,caption,color=gold)=>text(37,title)+line(170,52,345,52
 
 // Use the same dial angles as the 172S instrument lesson. Only a change
 // in RPM is diagnostic here. A blue witness mark records the earlier RPM.
-function speed(id,second){
-  const tach=id==="mag"||id==="carb", mag=id==="mag",pitot=id==="pitot";
+function speedDial(tach,current,earlier,probe=false){
   const angle=tach?tachAngle:airspeedAngle;
   const scale=many(tach?36:31,i=>{
     const v=tach?100*i:30+5*i, a=angle(v),major=tach?i%5===0:v%20===0;
@@ -32,14 +31,18 @@ function speed(id,second){
   });
   const colorArcs=tach?"":arc(angle(40),angle(85),47,ink,3.5)+arc(angle(48),angle(129),52,green,3.5)+
     arc(angle(129),angle(163),52,"#ffde66",4)+mark(angle(163),47,62,red,2.4);
+  return scale+colorArcs+label(0,probe?-16:24,tach?"RPM":"KNOTS",dim,"middle",11)+
+    (tach?label(0,37,"×100",dim,"middle",10):"")+needle(angle(current),earlier==null?null:angle(earlier));
+}
+function speed(id,second){
+  const tach=id==="mag"||id==="carb", mag=id==="mag",pitot=id==="pitot";
   const current=mag?1550:tach?(second?2050:2200):pitot?0:143;
   const earlier=mag?1800:tach?(second?2200:2350):null;
   const info=mag?header(second?"Recheck · Left":"Left magneto","−250 RPM","BOTH at 1,800"):
     tach?header(second?"Full carb heat":"15 °C · Humid",second?"Falls further":"RPM falling",second?"Rougher":"Runs rough"):
-    pitot?header(second?"Clear of ice":"Ice forming",second?"Unreliable":"Toward zero",second?"Landing soon":"Power steady"):
+    pitot?header(second?"Out of icing":"Ice forming",second?"Unreliable":"Toward zero",second?"Landing soon":"Power steady"):
     second?header("Choose a speed","Light load","Check the POH"):header("Rough air","Yellow arc","Cruise");
-  return dial(scale+colorArcs+label(0,pitot?-16:24,tach?"RPM":"KNOTS",dim,"middle",11)+
-    (tach?label(0,37,"×100",dim,"middle",10):"")+needle(angle(current),earlier==null?null:angle(earlier)))+
+  return dial(speedDial(tach,current,earlier,pitot))+
     info+(tach?line(170,139,188,139,blue,2.6)+label(197,143,"Earlier",blue,"start",13):"");
 }
 function amps(second){
@@ -74,6 +77,7 @@ function suction(second){
 }
 export function instruments(id,second){
   switch(id){
+    case "static":return second?cabinStatic():group(pressurePanel(2,true),21,1,0,1.06);
     case "alt":return amps(second);
     case "mag":case "carb":case "pitot":case "turb":return speed(id,second);
     case "vac":return suction(second);
@@ -88,4 +92,49 @@ export function instruments(id,second){
     case "fix":return attitude(0)+(second?header("Level wings","+200 ft","Correction?"):header("Level wings","+200 ft","Scan paused"));
     default:throw Error("Unknown instrument case "+id);
   }
+}
+
+// Same scales as the pressure lesson. Compare both climbs at 3,100 ft.
+// Trapping static pressure 100 ft below produces a ~13 kt error here.
+function altitudeDial(ft){
+  return many(50,i=>{
+    const major=i%5===0,[x,y]=polar(i*7.2,44);
+    return mark(i*7.2,major?52:58,62,major?ink:steel,major?1.8:1)+
+      (major?label(x,y+4,i/5,ink,"middle",12):"");
+  })+box(24,-5,32,11,shadow,steel,1.7)+label(40,3.5,"29.92",ink,"middle",9.3)+
+    group(path("M-4 -55L0 -62L4 -55Z",ink,1,ink)+line(0,-55,0,0,ink,1.15),0,0,ft*.0036)+
+    group(path("M-3.5 7V-23L0 -32L3.5 -23V7Z",ink,1,ink),0,0,ft*.036)+needle(ft*.36);
+}
+function verticalDial(fpm){
+  return needle(verticalSpeedAngle(fpm))+many(41,i=>{
+    const f=i*100-2000,a=verticalSpeedAngle(f),major=f%500===0,[x,y]=polar(a,44);
+    return mark(a,major?53:59,62,major?ink:steel,major?1.8:1)+
+      (major?dot(x,y,6,bg)+label(x,y+3.5,Math.abs(f/100),ink,"middle",11):"");
+  })+label(-4,-21,"UP",dim,"middle",9)+label(-9,23,"DOWN",dim,"middle",9)+
+    label(18,17,"×100",dim,"middle",9);
+}
+export function pressurePanel(index,diagnose=false){
+  const k=index===2?72:85,h=index===1?3100:3000,v=index===1?500:0;
+  const title=diagnose?"Climb · field at 3,000 ft":["Level · clear","Climb · clear","Climb · static blocked"][index];
+  return label(150,14,title,ink,"middle",13)+
+    [speedDial(false,k),altitudeDial(h),verticalDial(v)].map((face,i)=>{
+      const x=52+i*98;
+      return group(bezel+face,x,67,0,.61)+label(x,124,["ASI","ALT","VSI"][i],dim,"middle",12)+
+        label(x,141,[k+" kt",h.toLocaleString("en-US")+" ft",(v?"+500":"0")+" fpm"][i],gold,"middle",14);
+    }).join("");
+}
+function cabinStatic(){
+  // The cockpit source joins the shared line downstream of the blockage.
+  return box(4,6,352,144,"#101f2e",edge,8)+
+    label(89,27,"Outside",dim)+label(89,90,"Lower pressure",blue)+
+    label(89,108,"in cabin",blue)+
+    box(26,35,29,29,"#30465b",steel,3)+dot(40,49,7,shadow,metal,2)+
+    many(4,i=>dot(30+(i%2)*21,39+Math.floor(i/2)*21,1.4,dim))+
+    path("M55 49H202V83",steel,3)+dot(95,49,9,shadow,red,1.6)+path("M91 45l8 8m0 -8l-8 8",red,2.2)+
+    path("M38 124H202V83H245",blue,3)+
+    line(38,119,38,129,blue,2)+
+    dot(202,83,4,blue)+dot(160,124,10,bg,blue,1.5)+line(151,124,169,124,blue,2.4)+
+    label(160,146,"Open",ink,"middle",12)+
+    path("M245 41V124M245 41H271M245 83H271M245 124H271",blue,3)+
+    [41,83,124].map((y,i)=>box(271,y-15,70,30,bg,steel,4)+label(306,y+5,["ASI","ALT","VSI"][i],ink)).join("");
 }

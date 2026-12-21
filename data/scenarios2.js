@@ -232,15 +232,15 @@ export const SCEN2 = {
   ],
   gl13: [
     { id: "static", t: "Altimeter frozen after takeoff", reading: "gl13/block", acs: ["PA.I.G.R1", "PA.I.G.R2"], src: "PHAK 8 · Aircraft POH",
-      set: "After a wet night the altimeter stays at field elevation in the climb and vertical speed reads zero. The outside picture and power look normal. A cabin alternate static source is installed.",
+      set: "You take off after a wet night. Well into the climb, the altimeter still reads the field elevation of 3,000 ft. Vertical speed reads zero and airspeed has fallen from 85 to 72 kt. The outside picture and power look normal. A cabin alternate static source is installed.",
       steps: [
-        { q: "What failure best fits the pair of indications?", o: [
-          ["Blocked static pressure source.", "best", "Both displays need changing static pressure. Fly the airplane, use the alternate static procedure in the POH and assess the need to return."],
+        { q: "Which failure could explain all three readings?", o: [
+          ["Blocked static pressure source.", "best", "The altimeter and VSI need changing static pressure. Airspeed also reads low above the blockage. Maintain control, follow the POH alternate static procedure and assess a return."],
           ["Blocked pitot inlet with an open drain.", "poor", "Pitot impact pressure affects airspeed. It doesn’t drive the altimeter and vertical speed indicator."],
-          ["Loss of the attitude gyro’s power.", "poor", "The affected instruments here both depend on static air pressure, independent of the attitude gyro."]] },
+          ["Loss of the attitude gyro’s power.", "poor", "None of these gauges relies on the attitude gyro. Which air pressure line do all three share?"]] },
         { q: "The alternate source is open. The cabin pressure is slightly lower than outside. What indication would fit?", o: [
-          ["A higher altimeter reading than actual.", "best", "Lower pressure is interpreted as greater altitude. Use the corrections and cabin configuration in this airplane’s handbook."],
-          ["A lower altimeter reading than actual.", "poor", "Higher pressure would produce the opposite indication. The alternate source here sees lower pressure."],
+          ["An altitude a little above the normal reading.", "best", "Lower pressure is interpreted as greater altitude. Use the corrections and cabin configuration in this airplane’s handbook."],
+          ["An altitude a little below the normal reading.", "poor", "Higher pressure would produce the opposite indication. The alternate source here sees lower pressure."],
           ["An altimeter fixed at field elevation.", "poor", "If it remains stuck despite a working alternate source, reassess the failure. Don’t rely on it."]] }],
       deb: "Find the shared input. The same pressure problem can mislead the airspeed indicator as well as the two altitude instruments." },
     { id: "pitot", t: "Airspeed goes to zero", reading: "gl13/block", acs: ["PA.I.G.R1", "PA.I.G.R2"], src: "PHAK 8 · AFH 18 · Aircraft POH",
