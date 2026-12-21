@@ -218,6 +218,11 @@ group("gl2/mixture", "C172S POH Sec 4", [
   ["Lean Assist|ΔPEAK|delta peak|G1000 lean assist", "A display aid for finding peak exhaust gas temperature and tracking the difference from it. A negative difference can appear on either side of peak."],
 ]);
 
+group("gl2/fuellim", "C172S POH Sec 7", [
+  ["Filler tab|fuel tabs|to the tabs|fill to tabs|bottom of the tabs", "A reference inside the tank filler opening for a known partial fuel load. Check the airplane’s handbook for the correct edge, attitude and usable quantity."],
+  ["Fuel unporting|uncovering an outlet|unport", "Fuel moves away from a tank outlet so the line can draw air even though fuel remains in the tank. Low levels and uncoordinated flight can increase the risk."],
+]);
+
 group("gl2/elec", "PHAK Ch 7", [
   ["Alternating current|A.C.", "An electrical current that reverses direction periodically. An alternator can generate it internally and use rectifiers to supply direct current to the bus."],
   ["Inverter", "Converts DC power into AC for equipment that needs it. A working battery alone cannot prove that an AC instrument has power."],

@@ -2,37 +2,32 @@
 // two vented integral wing tanks to the three-position selector valve, then through a reservoir tank, the electric
 // auxiliary pump, the fuel shutoff valve, the fuel strainer, the engine-driven pump, the fuel/air control unit, the
 // distribution valve (manifold) and the injector nozzles. Locations are approximate; routing is schematic.
-// opts.limits: the POH Sec 2 fuel limitations (fuelState() from fuel-state.js): 28 gal per tank, 1.5 unusable each;
-// BOTH for takeoff and landing; LEFT/RIGHT for level flight only; one tank dry: slips/skids 30 s max; engine-driven pump
-// failure stops the engine until the aux pump is ON (POH 3).
-import { frame, chips, slider, row } from "./base.js?v=c7741bf882";
-import { h } from "../core/util.js?v=c7741bf882";
-import { rich } from "../core/rich.js?v=c7741bf882";
+// Quantity and flight limitations are explored separately in fuellim.js.
+import { frame, chips, row } from "./base.js?v=c7741bf882";
+import { h, reduced } from "../core/util.js?v=c7741bf882";
 import { planeStage } from "./planestage.js?v=c7741bf882";
 import { tags3d, reserveTitle } from "./tags3d.js?v=c7741bf882";
-import { CAP, UNUSE, fuelFeedback, fuelState } from "./fuel-state.js?v=c7741bf882";
-const ACC = 0x3b82f6, OFF = 0x4b5160, RED = 0xef4444;
+const ACC = 0x428cff, OFF = 0x4b5160, RED = 0xff6354, GOLD = 0xffd459;
 const NODES = [
-  ["tank", "Wing tanks", "Vented integral tanks in each wing: 28 gal each, 26.5 usable. Fuel flows to the selector by gravity.", { tg: [0.2, 5.6, 0], az: -32, el: 30, d: 30 }],
-  ["sel", "Selector valve", "BOTH, LEFT or RIGHT. Takeoff and landing are normally on BOTH. Confirm with your POH.", { tg: [0.6, 3.4, 0], az: -48, el: 30, d: 11 }],
-  ["res", "Reservoir tank", "Small tank below the selector that keeps the line full.", { tg: [0.6, 3.1, 0], az: -48, el: 26, d: 11 }],
-  ["aux", "Auxiliary pump", "Electric pump for priming and as a backup to the engine-driven pump.", { tg: [1.8, 3.2, 0], az: -50, el: 24, d: 11 }],
-  ["shut", "Shutoff valve", "Red knob. Pulled out, it stops fuel to the engine (engine fire, for example).", { tg: [2.8, 3.3, 0], az: -50, el: 24, d: 11 }],
+  ["tank", "Wing tanks", "Gravity carries fuel down from two vented tanks. Each holds 28 gallons, of which 26.5 are usable.", { tg: [0.2, 5.6, 0], az: -32, el: 30, d: 36, fitAll: true }],
+  ["sel", "Selector valve", "Choose Left or Right to trace a single supply. This 172S requires BOTH on takeoff and landing and uses BOTH for climb.", { tg: [0.6, 3.4, 0], az: -48, el: 30, d: 11 }],
+  ["res", "Reservoir tank", "Fuel from the selected wing or wings collects here before it reaches the electric pump. This tank has its own sump drain.", { tg: [0.6, 3.1, 0], az: -48, el: 26, d: 11 }],
+  ["aux", "Auxiliary pump", "Electric power lets this pump prime the engine before it turns and provide backup pressure if the engine-driven pump fails.", { tg: [1.8, 3.2, 0], az: -50, el: 24, d: 11 }],
+  ["shut", "Shutoff valve", "Pulling the red knob blocks the common line. Change the selector with the valve closed. Neither tank can get fuel through.", { tg: [2.8, 3.3, 0], az: -50, el: 24, d: 11 }],
   ["str", "Fuel strainer", "Traps water and sediment. Sample its drain on preflight.", { tg: [4.0, 3.4, 0], az: -50, el: 20, d: 11 }],
   ["edp", "Engine-driven pump", "Normal source of fuel pressure once the engine runs.", { tg: [4.6, 3.8, 0], az: -46, el: 22, d: 11 }],
-  ["fcu", "Fuel/air control unit", "Meters fuel to match the airflow set by the throttle and mixture.", { tg: [5.0, 3.6, 0], az: -46, el: 18, d: 11 }],
-  ["dist", "Distribution valve", "Splits the metered fuel evenly among the four cylinders.", { tg: [5.1, 4.4, 0], az: -42, el: 34, d: 11 }],
-  ["noz", "Injector nozzles", "One per cylinder, spraying into the intake port.", { tg: [5.1, 4.4, 0], az: -42, el: 34, d: 11 }],
+  ["fcu", "Fuel/air control unit", "The throttle controls airflow. The unit meters fuel for that flow and the mixture setting you choose.", { tg: [5.0, 3.6, 0], az: -46, el: 18, d: 11 }],
+  ["dist", "Distribution valve", "Follow the four branches. Each carries metered fuel to a different cylinder.", { tg: [5.1, 4.4, 0], az: -42, el: 34, d: 11 }],
+  ["noz", "Injector nozzles", "One nozzle sprays continuously into each intake port. Fuel enters the cylinder as its intake valve opens.", { tg: [5.1, 4.4, 0], az: -42, el: 34, d: 11 }],
 ];
 const P = { sel: [0.4, 3.25, 0], res: [0.4, 2.8, 0], aux: [1.6, 2.95, 0.25], shut: [2.8, 3.05, 0.25], str: [3.85, 3.25, -0.3], edp: [4.3, 3.95, 0.35], fcu: [5.0, 3.2, 0], dist: [5.2, 4.75, 0] };
 const NOZ = [[4.55, 4.35, -1.05], [5.55, 4.35, -1.05], [4.55, 4.35, 1.05], [5.55, 4.35, 1.05]];
 const TK = (s) => ({ x: 0.2, y: 6.72, z: s * 5.15 });
-export function mount(host, opts = {}) {
-  const LIM = !!opts.limits;
-  const F = frame(host, { cls: LIM ? "fuel3d lim capin" : "fuel3d capin", heading: LIM, corners: { tl: LIM ? "Fuel limitations · 172S" : "Fuel system · 172S", tr: LIM ? "POH 2, 3" : "C172S POH 7" } });
-  const OV = { tg: [-2.4, LIM ? 4 : 4.5, 0], az: LIM ? -14 : -33, el: LIM ? 18 : 25, d: 32, fov: 22, fitAll: true };
+export function mount(host) {
+  const F = frame(host, { cls:"fuel3d capin", corners:{tl:"Fuel · 172S",tr:"POH 7"} });
+  const OV = {tg:[-2.4,4.5,0], az:-33, el:25, d:32, fov:22, fitAll:true};
   const S = planeStage(F.stage, { view: OV, maxFps: 30 }), THREE = S.THREE, G = S.cueGroup;
-  const topY = LIM ? () => 6 : reserveTitle(F, S);
+  const topY = reserveTitle(F, S);
   S.highlight([]); S.setInkOpacity(0.4);
   const xm = (c, op = 0.9) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, depthTest: false, depthWrite: false });
   const xl = (c) => new THREE.LineBasicMaterial({ color: c, transparent: true, depthTest: false });
@@ -56,61 +51,78 @@ export function mount(host, opts = {}) {
     main: line([P.sel, P.res, [1.0, 2.85, 0.2], P.aux, P.shut, [3.4, 3.1, 0], P.str, [4.1, 3.6, 0.3], P.edp, [4.7, 3.5, 0.2], P.fcu, [5.4, 3.9, 0.2], P.dist]) };
   const spider = NOZ.map((p) => line([P.dist, [(P.dist[0] + p[0]) / 2, 4.7, p[2] * 0.6], p]));
   const TG = tags3d(F.stage), tPart = TG.add("", {}), tL = TG.add("Left tank", { dx: -30, dy: -40 }), tR = TG.add("Right tank", { dx: 30, dy: -40 });
-  let sel = "BOTH", shut = false, step = -1, qL = 20, qR = 20, flight = "level", edp = true, aux = false, t = 0;
-  const pickSel = chips(row(F.ctrl, "Selector"), [["BOTH", "Both"], ["LEFT", "Left"], ["RIGHT", "Right"]], sel, (v) => { sel = v || "BOTH"; t = 0; upd(); }, { label: "Fuel selector" });
-  if (!LIM) {
-    chips(row(F.ctrl, "Shutoff"), [["open", "Shutoff open"], ["closed", "Shutoff closed"]], "open", (v) => { shut = v === "closed"; upd(); }, { label: "Shutoff valve" });
-    const prev = h("button", { type: "button", class: "chip", "aria-label": "Previous part" }, "‹"), next = h("button", { type: "button", class: "btn pri fu-next" }, "Follow the fuel ›"), lab = h("span", { class: "fu-step" }, "");
-    F.ctrl.append(h("div", { class: "fu-row" }, prev, next, lab));
-    const go = (d) => { step = Math.max(-1, Math.min(NODES.length - 1, step + d)); if (step === NODES.length - 1 && d > 0 && lab.dataset.end) { step = -1; delete lab.dataset.end; } else if (step === NODES.length - 1) lab.dataset.end = 1; else delete lab.dataset.end;
-      next.textContent = step === NODES.length - 1 ? "Start over" : step < 0 ? "Follow the fuel ›" : "Next ›"; lab.textContent = step < 0 ? "" : `${step + 1} / ${NODES.length}`; prev.disabled = step < 0; S.setView(step < 0 ? OV : NODES[step][3]); upd(); };
-    prev.onclick = () => go(-1); prev.disabled = true; next.onclick = () => go(step === NODES.length - 1 ? 1 : 1);
-  } else {
-    chips(row(F.ctrl, "Flight"), [["to", "Takeoff, landing"], ["level", "Level cruise"], ["slip", "Slip or skid"]], flight, (v) => { flight = v || "level"; t = 0; upd(); }, { label: "Flight" });
-    const r2 = row(F.ctrl, "Fuel"); slider(r2, { label: "Left tank", min: 0, max: CAP, step: 0.5, value: qL, fmt: (v) => v.toFixed(1) + " gal", oninput: (v) => { qL = v; t = 0; upd(); } });
-    slider(r2, { label: "Right tank", min: 0, max: CAP, step: 0.5, value: qR, fmt: (v) => v.toFixed(1) + " gal", oninput: (v) => { qR = v; t = 0; upd(); } });
-    const r3 = row(F.ctrl, "Pumps"); chips(r3, [["fail", "Engine pump fails"]], null, (v) => { edp = v !== "fail"; upd(); }, { label: "Engine-driven pump", toggle: true });
-    chips(r3, [["on", "Aux pump ON"]], null, (v) => { aux = v === "on"; upd(); }, { label: "Aux fuel pump", toggle: true });
-  }
-  let st = null, last = performance.now(), ph = 0, capK = "";
-  function upd() { pickSel.set(sel);
-    if (LIM) {
-      tL.el.textContent = `Left:\n${Math.max(0, qL - UNUSE).toFixed(1)} gal usable`;
-      tR.el.textContent = `Right:\n${Math.max(0, qR - UNUSE).toFixed(1)} gal usable`;
-    }
-    st = LIM ? fuelState({ qL, qR, sel, flight, edp, aux, t }) : { feed: sel === "BOTH" ? ["L", "R"] : [sel[0]], run: !shut, warn: null };
-    const run = st.run, feeds = (k) => st.feed.includes(k) && (!LIM || (k === "L" ? qL : qR) > UNUSE);
-    L.L.on = feeds("L") && run; L.R.on = feeds("R") && run; L.main.on = run; spider.forEach((s) => (s.on = run));
+  let sel = "BOTH", shut = false, step = -1, last=performance.now(), ph=0;
+  chips(row(F.ctrl, "Selector"), [["LEFT", "Left"], ["BOTH", "Both"], ["RIGHT", "Right"]], sel, v=>{sel=v; upd();}, { label: "Fuel selector" });
+    chips(row(F.ctrl, "Shutoff"), [["open", "Open"], ["closed", "Closed"]], "open", (v) => { shut = v === "closed"; upd(); }, { label: "Shutoff valve" });
+  const prev=h("button",{type:"button",class:"chip","aria-label":"Previous part"},"‹");
+  const next=h("button",{type:"button",class:"btn pri fu-next"},"Follow the fuel ›");
+  const lab=h("span",{class:"fu-step"});
+  F.ctrl.append(h("div",{class:"fu-row"},prev,next,lab));
+  const go = d=>{
+    step+=d;
+    if(step===NODES.length) step=-1;
+    S.setView(step<0?OV:NODES[step][3]);
+    upd();
+  };
+  prev.onclick=()=>go(-1);
+  next.onclick=()=>go(1);
+
+  function upd(){
+    prev.disabled=step<0;
+    next.textContent=step===NODES.length-1?"Start over":step<0?"Follow the fuel ›":"Next ›";
+    lab.textContent=step<0?"":`${step+1} / ${NODES.length}`;
+    const current=NODES[step]?.[0];
+    L.L.on=!shut && sel!=="RIGHT";
+    L.R.on=!shut && sel!=="LEFT";
+    L.main.on=!shut;
+    spider.forEach(s=>s.on=!shut);
     lines.forEach((o) => { o.l.obj.material.color.setHex(o.on ? ACC : OFF); });
     ptr.rotation.y = sel === "BOTH" ? Math.PI / 2 : sel === "LEFT" ? 0 : Math.PI;
-    comp.shut.e.material.color.setHex(shut ? RED : ACC); comp.edp.e.material.color.setHex(LIM && !edp ? RED : ACC); comp.aux.m.material.color.setHex(LIM && aux ? ACC : 0x0c2c6e);
-    ["L", "R"].forEach((k) => { const q = LIM ? (k === "L" ? qL : qR) : 20, f = tanks[k].fill; f.scale.y = Math.max(0.005, (q / CAP) * 0.42); f.material.color.setHex(feeds(k) && run ? ACC : q > UNUSE ? 0x6b7280 : RED); tanks[k].o.e.material.color.setHex(feeds(k) && run ? ACC : OFF); f.material.opacity = feeds(k) && run ? 0.6 : 0.35; });
-    Object.entries(comp).forEach(([k, o]) => { const on = step >= 0 && NODES[step][0] === k; o.g.scale.setScalar(on ? 1.5 : 1); });
-    noz.forEach((o) => o.g.scale.setScalar(step >= 0 && NODES[step][0] === "noz" ? 1.6 : 1));
-    const flowing = lines.some((o) => o.on); S.setFlow(flowing); F.root.dataset.live = flowing ? "1" : F.root.dataset.live; caption(); }
-  function caption() { let c, ex;
-    if (LIM) { c = fuelFeedback(st,{edp,sel});
-      ex = `<b>${(st.remaining.L+st.remaining.R).toFixed(1)} gal usable</b> out of ${(qL+qR).toFixed(1)} gal on board. Allow for 1.5 gal of unusable fuel per tank. Check the handbook for your airplane. <span class="src">C172S POH 2, 3</span>`; }
-    else if (step >= 0) { const n = NODES[step]; c = [`Step ${step + 1}: ${n[1]}`, shut && step >= 4 ? "Shutoff closed: no fuel gets here" : n[1]]; ex = `<b>${n[1]}.</b> ${rich(n[2])} <span class="src">C172S POH 7</span>`; }
-    else { c = shut ? ["Shutoff closed", "Fuel stops at the shutoff valve"] : [sel === "BOTH" ? "Selector on BOTH" : `Selector on ${sel}`, sel === "BOTH" ? "Both tanks feed the engine" : `Only the ${sel.toLowerCase()} tank feeds`];
-      ex = `Tap <b>Follow the fuel</b> to trace it from the wing tanks to the cylinders, one part at a time. <span class="src">C172S POH 7</span>`; }
-    const k = c.join("|") + ex; if (k !== capK) { capK = k; F.caption(c[0], c[1]); F.explain(ex); } }
-  S.animate(() => { const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; ph = (ph + dt * 0.5) % 1;
-    if (LIM && st && st.warn && st.warn[0] === "dry" && t < 30) { t = Math.min(30, t + dt); upd(); }
+    for(const k of ["L","R"]){
+      const {fill,o}=tanks[k];
+      fill.scale.y=.31;
+      fill.material.color.setHex(L[k].on?ACC:0x798ea9);
+      o.e.material.color.setHex(current==="tank"?GOLD:L[k].on?ACC:OFF);
+      fill.material.opacity=L[k].on ? .6 : .35;
+    }
+    function highlight(o,k){
+      const active=k===current;
+      o.g.scale.setScalar(active?1.55:1);
+      o.m.material.color.setHex(active?0xa66412:k==="shut"?0x5a1010:0x0c2c6e);
+      o.e.material.color.setHex(k==="shut"&&shut ? RED : active ? GOLD : ACC);
+      o.m.renderOrder=active?12:8;
+      o.e.renderOrder=active?13:9;
+    }
+    for(const [k,o] of Object.entries(comp))highlight(o,k);
+    for(const o of noz)highlight(o,"noz");
+    ptr.renderOrder=current==="sel"?14:10;
+    S.setFlow(!shut);
+    F.root.dataset.live=shut?"0":"1";
+    const status=shut ? "Shutoff closed" : sel==="BOTH" ? "Both tanks feeding" : `${sel==="LEFT"?"Left":"Right"} tank feeding`;
+    if(step>=0){
+      const [,name,detail]=NODES[step];
+      F.caption(shut && step>4 ? "No flow past the valve" : status,name);
+      F.explain(detail);
+    }else{
+      F.caption("Selector on "+sel,shut?"Flow stops at the shutoff valve":status);
+      F.explain("Choose <b>Follow the fuel</b> to trace the working path. Close the shutoff and check whether switching tanks can restore flow.");
+    }
+  }
+  S.animate(()=>{
+    const now=performance.now(),dt=Math.min(.1,(now-last)/1000);
+    last=now;
+    if(!reduced())ph=(ph+dt*.5)%1;
     lines.forEach((o) => o.dots.forEach((d, i) => { d.visible = o.on; if (o.on) d.position.copy(o.curve.getPointAt(((i + ph * 1.0) / o.dots.length) % 1)); }));
     const items = [];
-    if (step >= 0) { const k = NODES[step][0]; if (tPart.el.textContent !== NODES[step][1]) tPart.el.textContent = NODES[step][1]; tPart.on = true; const at = k === "tank" ? [TK(-1).x, TK(-1).y, TK(-1).z] : k === "noz" ? NOZ[0] : P[k]; items.push({ t: tPart, q: S.project(at) }); tPart.dx = -40; tPart.dy = 46; } else { tPart.on = false; items.push({t: tPart, q: null}); }
-    const showT = step <= 0; tL.on = tR.on = showT && (LIM || step === 0);
-    // The readings follow their tanks across the lower margin, leaving
-    // the fuel lines visible even when the two labels need to stack.
-    const mid = F.stage.clientWidth / 2;
-    for (const side of [-1, 1]) {
-      const tank = TK(side), q = S.project([tank.x, tank.y, tank.z + side * 1.5]);
-      const center = LIM ? { x: mid + (q.x - mid) * 1.65, y: F.stage.clientHeight - 27 } : null;
-      items.push({ t: side < 0 ? tL : tR, q, center });
+    if (step > 0) { const k = NODES[step][0]; if (tPart.el.textContent !== NODES[step][1]) tPart.el.textContent = NODES[step][1]; tPart.on = true; const at = k === "noz" ? NOZ[0] : P[k]; items.push({ t: tPart, q: S.project(at) }); tPart.dx = -40; tPart.dy = 46; } else { tPart.on = false; items.push({t: tPart, q: null}); }
+    tL.on=tR.on=step===0;
+    for(const side of [-1,1]){
+      const tank=TK(side);
+      items.push({t:side<0?tL:tR,q:step===0?S.project([tank.x,tank.y,tank.z+side*1.5]):null});
     }
-    TG.place(items, topY());
-    return lines.some((o) => o.on) || (LIM && st && st.warn && st.warn[0] === "dry" && t < 30); }, { idle: true });
+    TG.place(items,topY());
+    return false; // setFlow owns continuous drawing, including reduced motion.
+  },{idle:true});
   upd();
   return { destroy() { S.destroy(); F.destroy(); } };
 }

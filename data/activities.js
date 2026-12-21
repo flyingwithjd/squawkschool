@@ -55,7 +55,7 @@ export const ACTIVITIES = {
   "gl2/oilcool": ["Compare Oil warning A and Oil warning B. Which second gauge changes the picture?"],
   "gl2/prop": ["Select Climb, then move from Hub to Tip. What changes when you choose No twist?"],
   "gl2/fuel": ["Choose Follow the fuel to trace each connection from the tanks to the engine."],
-  "gl2/fuellim": ["Move the left tank slider. Compare the amount in the tank with the usable fuel label."],
+  "gl2/fuellim": ["Compare Float limit with Full. What changes in the wing while the gauge stays still?", "Select Left in level cruise. Take the left tank down to 1.5 gal. What happens to the fuel in the right wing?"],
   "gl2/refuel": ["Check the receipt and hold the white card behind each sample. Decide before revealing the clue."],
   "gl2/elec": ["Select Alternator failed and switch the landing light on and off. Watch the battery reading."],
   "gl2/pitot": ["Select Static port blocked, then Climb. Compare all three gauges with the true values."],

@@ -131,6 +131,11 @@ export const transfers = {
     "Preignition", "Detonation",
     "The clue is the start before the spark. Detonation can follow when the remaining mixture burns abruptly, but the early start is preignition."
   ],
+  "gl2-16": [
+    "The wing tanks feed the reservoir by gravity. What supplies pressure for normal fuel injection?",
+    "The engine-driven pump raises pressure downstream.", "The weight of the fuel in the wings provides all the pressure needed.",
+    "Gravity gets fuel down to the reservoir. Injection needs more pressure. The engine drives the normal pump and the electrical system powers its backup."
+  ],
   "gl2x-01": [
     "A paint stripe lies twice as far from the propeller axis as a second stripe. In one turn, how far does it travel around the axis?",
     "Twice the distance", "The same distance",

@@ -1033,10 +1033,6 @@ button.rd-tile,button.rd-seg{cursor:pointer}
 .viz.ippow .ip-cell.tumb .ip-face svg { transform: rotate(28deg); transition: transform 1.6s cubic-bezier(.3,.8,.4,1); }
 .viz.ippow .ip-face svg { transition: transform .4s; }
 .viz.fuel3d .stage { aspect-ratio: 4/3.2; }
-.viz.fuel3d.lim .stage canvas { height: calc(100% - 50px); }
-@media (max-width: 480px) {
-  .viz.fuel3d.lim .t3-tag { white-space: pre-line; text-align: center; line-height: 1.35; letter-spacing: .04em; }
-}
 .fu-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .fu-step { font-size: 12px; color: var(--muted, #9aa0a6); font-variant-numeric: tabular-nums; }
 .viz.heat3d .stage { aspect-ratio: 4/3.2; }
@@ -1075,7 +1071,7 @@ button.rd-tile,button.rd-seg{cursor:pointer}
 .oxygen-hint strong { display:block; margin-bottom:5px; color:var(--gold); }
 .oxygen-caution { color:var(--ink2); }
 .viz.elec3d .stage { aspect-ratio: 4/3.2; } .el-g { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto 4px; } .t3-tag.bad { border-color: #ef4444; color: #fca5a5; }
-@media (max-width: 600px) { .viz.fuel3d.lim .stage { min-height: 256px; } .viz.ap3d .stage { aspect-ratio: 4/3.0; min-height: 240px; } .viz.press3d .stage { aspect-ratio: 4/2.9; } }
+@media (max-width: 600px) { .viz.ap3d .stage { aspect-ratio: 4/3.0; min-height: 240px; } .viz.press3d .stage { aspect-ratio: 4/2.9; } }
 /* certs: the stage height is set in JS from the width (both certificates fit with no empty space) */
 /* included-units drawer (GL4/GL9/GL11): collapsed by default, only on page 1 and the wrap-up */
 .units-inc > summary { cursor: pointer; list-style: none; align-items: center; padding: 10px 6px; min-height: 44px; }

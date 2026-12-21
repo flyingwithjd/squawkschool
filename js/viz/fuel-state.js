@@ -10,8 +10,9 @@ export function fuelState({qL,qR,sel,flight,edp,aux,t=0}) {
   const run = wet.length>0 && (edp || aux);
   let warn = null;
   if (!wet.length) {
-    warn = ["starve","No usable fuel reaching the engine",remaining.L+remaining.R>0
-      ? "The selected tank has no usable fuel. Check the other tank and the selector."
+    const aboard = remaining.L+remaining.R>0;
+    warn = ["starve",aboard ? "Fuel starvation" : "Fuel exhaustion",aboard
+      ? "The selected tank has no usable fuel. The selector blocks the path from the other wing."
       : "Neither tank has usable fuel left. Changing tanks or turning on a pump cannot restore the supply."];
   } else if (!run) {
     warn = ["edp","Engine pump failed","Fuel remains in the wings, but flow has stopped in this example. Try the auxiliary pump."];
@@ -32,8 +33,8 @@ export function fuelState({qL,qR,sel,flight,edp,aux,t=0}) {
 // with BOTH selected and usable fuel remaining on just one side.
 export function fuelFeedback({wet,warn}, {edp,sel}) {
   if (warn) return warn.slice(1);
-  if (!edp) return ["Auxiliary pump supplying fuel","The auxiliary pump restores flow in this simulated engine pump failure."];
-  if (wet.length===2) return ["Both tanks feeding","Compare the blue fuel levels with the usable total. Gold traces the supply to the engine."];
+  if (!edp) return ["Auxiliary pump supplying fuel","Flow returns in this example. Follow the checklist and end the flight as soon as practical for repairs."];
+  if (wet.length===2) return ["Both tanks feeding","Blue shows usable fuel. Trace both gold lines to the engine. Select just one tank and watch the total."];
   const side = wet[0]==="L"?"Left":"Right";
   return [side+" tank feeding",sel==="BOTH"
     ? "Only one tank has usable fuel remaining, even with BOTH selected."

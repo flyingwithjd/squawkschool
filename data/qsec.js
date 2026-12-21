@@ -147,7 +147,7 @@ export default {
 "gl2c-21":"other",
 "gl2c-22":"other",
 "gl2c-23":"fuel",
-"gl2c-24":"fuel",
+"gl2c-24":"fuellim",
 "gl2c-25":"refuel",
 "gl2c-26":"refuel",
 "gl2c-27":"heat",

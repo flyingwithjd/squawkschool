@@ -47,16 +47,20 @@ export default {
 <details class="worked"><summary>Can a piston airplane take jet fuel?</summary><p>Only if the installation approves it. Some compression-ignition piston engines, including designs developed by Thielert, use approved jet fuels. A familiar airframe may have been converted. Check the fuel placard, engine and approved supplement before the truck connects.</p><p>Cylinder layout gives another clue to what you’re looking at. In-line cylinders run in a row, opposed banks face each other and a radial has cylinders around the crankshaft. Brake horsepower measures output at the shaft. Thrust horsepower describes useful propulsive work per second, so the propeller and forward speed matter too. <span class="src">PHAK 7</span></p></details>`,
       viz: { type: "engine4" },
       kdr: { k: "How the four strokes turn fuel and air into shaft power.", d: "Connect a missed power stroke with engine roughness. Use the POH for power and mixture settings.", r: "A hot magneto can start the engine. Never stand in the prop arc.", codes: ["PA.I.G.K1c"] } },
-    { id: "fuel", label: "Fuel system · POH 7", title: "Fuel system: gravity feed and pumps",
+    { id: "fuel", label: "Fuel system · POH 7", title: "Follow the fuel from wing to cylinder",
       first: { more: "From the wing to the engine", text: `In the 172S, gravity carries fuel from the wing tanks through the selector toward the reservoir. Pumps supply pressure farther along the route.` },
-      body: `<p>Two vented tanks, one in each wing, hold 56 gallons total, 53 usable. Fuel flows by gravity to a three-position selector (BOTH, LEFT, RIGHT), then to a reservoir tank, through the [[auxiliary (electric) pump|auxiliary fuel pump]], a shutoff valve and a strainer, to the [[engine-driven pump|engine-driven fuel pump]] and the fuel/air control unit, and finally to a distribution valve and the injector nozzles. <span class="src">POH 7</span></p>
-<p>Tanks must be <strong>vented</strong> so air replaces the fuel you use. A blocked vent can starve the engine. Sample every drain before each flight and after refueling. Water settles below avgas. A clear cup can be <em>all water</em>. If you find contamination, follow the handbook’s full draining and resampling procedure. If contamination persists, do not fly. <span class="src">PHAK 7 · POH 4, 7</span></p>
-<p>This 172S handbook lists 100LL (blue) and 100 (green) avgas. Jet fuel can damage this gasoline engine. Never rely on color alone. If the grade is in doubt, do not start the engine. Have the fuel verified. <span class="src">C172S NAV III POH 1, 2, 4 · PHAK 7</span></p>
+      body: `<p>On this 172S, the two wing tanks hold 56 US gallons in all. Only 53 are usable. Follow the line in three stages. <span class="src">POH 7</span></p>
+<ol><li><strong>Gravity.</strong> The tanks sit above the cabin. Fuel runs down through the selector to a reservoir. LEFT and RIGHT isolate one supply. BOTH opens both paths. A separate valve shuts fuel off.</li>
+<li><strong>Pressure.</strong> Fuel passes through the [[auxiliary (electric) pump|auxiliary fuel pump]], shutoff valve and strainer to the [[engine-driven pump|engine-driven fuel pump]]. This pump supplies pressure for normal operation.</li>
+<li><strong>Metering.</strong> The fuel/air control unit matches fuel flow to airflow and mixture setting. A distribution valve sends the metered fuel to four nozzles, one at each intake port.</li></ol>
+<h3>Follow the air back in</h3>
+<p>Tanks must be <strong>vented</strong> so air replaces the fuel you use. The right tank vents into the left. Look under the left wing near the strut for the outside vent. Both filler caps are also vented. If replacement air cannot enter, pressure in the tanks drops and fuel flow can stop. Check the vents on preflight. <span class="src">POH 7</span></p>
 <p><strong>A sharp fuel flow drop just before power loss</strong> with adequate fuel can point to an engine-driven pump failure. Fly the airplane and follow the checklist. For this failure, the 172S handbook calls for the auxiliary pump ON immediately. If power returns, end the flight as soon as practical. If it does not, continue the engine failure procedure. <span class="src">POH 3, 4</span></p>`,
       viz: { type: "fuel3d" },
-      body2: `<p><strong>How could an engine quit with fuel on board?</strong> Fuel exhaustion means the usable fuel is gone. Fuel starvation means it’s there but can’t reach the engine. A blocked vent or a selector on an empty tank can do that. So can fuel system icing. Water in the fuel can freeze and restrict flow, even in a fuel-injected airplane. <span class="src">PHAK 7-25–7-28</span></p>
+      body2: `<p><strong>How could an engine quit with fuel on board?</strong> Fuel exhaustion means the usable fuel is gone. Fuel starvation means it’s there but can’t reach the engine. A blocked vent system or a selector on an empty tank can do that. So can fuel system icing. Water in the fuel can freeze and restrict flow, even in a fuel-injected airplane. <span class="src">PHAK 7-25–7-28</span></p>
+<p>This handbook lists 100LL (blue) and 100 (green) avgas. Sample every drain before flight and after refueling. Water settles below avgas, and a cup of clear liquid can be all water. Follow the full contamination procedure. Resolve any doubt about grade or contamination before engine start. <span class="src">POH 2, 4</span></p>
 <p>Some trainers have a manual fuel primer to help with cold starts. After priming, check that it’s locked. An unlocked primer can feed extra fuel and make the engine run rough. <span class="src">PHAK 7-25</span></p>`,
-      kdr: { k: "Fuel flow path; selector positions; sumping; fuel grades.", d: "Sample all drains; check vents; confirm fuel quantity visually.", r: "Fuel starvation (selector or vent) and contamination are common causes of engine failure.", codes: ["PA.I.G.K1e"] } },
+      kdr: { k: "Explain how gravity, pump pressure and venting keep the engine supplied.", d: "Check vents and fuel quantity, sample every drain and confirm the selector.", r: "Usable fuel can be on board yet unable to reach the engine.", codes: ["PA.I.G.K1e"] } },
     { id: "elec", label: "Electrical · POH 7", title: "Electrical system: alternator and battery",
       first: { more: "When the alternator stops contributing", text: `The alternator normally powers the equipment and charges the battery. If the alternator fails, the radio might still work. How can you tell which source is carrying the load?` },
       body: `<p>The example 172S has a 28-volt [[DC|direct current]] electrical system and a 24-volt battery. The battery supplies power to start the engine. When the engine is running, the belt-driven [[alternator]] normally supplies the loads and replenishes the battery. <span class="src">PHAK 7 · C172S POH 7</span></p>
@@ -199,5 +203,37 @@ export const reasoning = {
     answer: "Near the hub. The relative wind meets that slower section at the steepest angle. In the Climb comparison it can pass the blade’s chord direction, giving the section a negative angle of attack.",
     find: "propeller twist,root vs tip,propeller angle of attack,blade angle",
     source: "PHAK 5, 7",
+  },
+  "fuel": {
+    question: "Why does a high-wing airplane with gravity feed still need a pump?",
+    why: "Height provides enough pressure to get fuel down to the reservoir. The 172S fuel injection system needs more pressure to meter fuel and deliver it to each intake port. That is the engine-driven pump’s job.",
+    change: "What happens if replacement air cannot enter the tanks?",
+    answer: "Each gallon leaving expands the air already inside. The falling pressure opposes the flow. Even a working pump can lose its supply. The outside vent and the vented caps are worth checking before flight.",
+    find: "why fuel pump,gravity feed,fuel tank vents,blocked vent",
+    source: "POH 7 · PHAK 7",
+  },
+  "fuellim": {
+    question: "Both gauges are at their upper stops. Can you plan on 53 usable gallons?",
+    why: "Only after verifying what is in each tank. On this installation the float reaches its limit at about 24 indicated. Full means 26.5 usable per wing. The last few gallons can change without moving the gauge.",
+    change: "What if one tank is full and the other is at its tab?",
+    answer: "The two visual references give 26.5 and 17.5 usable gallons, or 44 in all. Both values already exclude unusable fuel. Check loading, balance and the fuel required for the trip.",
+    find: "gauge reads full,fuel at the tabs,unusable fuel,float travel",
+    source: "POH 7",
+  },
+  "fuellim/2": {
+    question: "Why can the engine lose its fuel supply while the total in the wings still looks good?",
+    why: "Each tank has its own feed. If LEFT is selected and the left supply is gone, fuel in the right wing has no path through the selector. The engine can be starved even with plenty on board.",
+    change: "In a slip with BOTH selected, why does one dry wing still matter?",
+    answer: "If fuel in the remaining tank moves away from its outlet, there is no supply from the other wing. The 172S limits slips or skids to 30 seconds with one tank dry. Plan to avoid that condition.",
+    find: "fuel starvation vs exhaustion,selector on both,tank unporting,one tank dry",
+    source: "POH 2, 7 · PHAK 7",
+  },
+  "refuel": {
+    question: "What can a clean-looking sample hide?",
+    why: "You cannot see a boundary if the sampler contains only water. And blue avgas mixed with jet fuel can still appear blue. Verify the grade at the source, monitor the fueling and compare the receipt with the order.",
+    change: "You see water in one sample. The next sample from that drain looks clean. Are you done?",
+    answer: "Water can collect elsewhere. Use the complete procedure for this aircraft and resample all required drains. If contamination persists, stay on the ground and get qualified maintenance help.",
+    find: "wrong fuel,blue fuel,jet fuel in avgas,water in sampler,sumping",
+    source: "AFH 2 · POH 4",
   },
 };
