@@ -47,12 +47,16 @@ export default {
       viz: [{ type: "worked", opts: { example: "gl7/precip" } }, { type: "experiment", opts: { id: "freezing" } }],
       kdr: { k: "Distinguish surface visibility, runway visual range and flight visibility.", d: "Explain how a temperature profile can turn snow into freezing rain or ice pellets.", r: "Flying into icing, a downdraft or poor visibility because the runway looks dry.", codes: ["PA.I.C.K3d", "PA.I.C.K3i", "PA.I.C.K3l"] } },
     { id: "mass", at: "front", label: "Air masses · PHAK 12", title: "Air masses and their source regions",
-      body: `<p>An air mass sits over a source region for days and takes on its temperature and moisture. Temperature makes it <strong>polar</strong> or <strong>tropical</strong>; moisture makes it <strong>continental</strong> (dry) or <strong>maritime</strong> (moist). A continental polar air mass brings cool, dry air; a maritime tropical one from the Caribbean brings warm, moist air. <span class="src">PHAK 12</span></p>
-<p>The air mass changes as it moves: <span class="src">PHAK 12</span></p>
-<ul><li><strong>Over a warmer surface</strong>: warmed from below, convection starts and the air becomes <strong>unstable</strong>. Expect good visibility, cumulus, showers and turbulence.</li>
-<li><strong>Over a colder surface</strong>: cooled from below, the air becomes <strong>stable</strong>. Expect poor visibility from trapped haze and smoke, low stratus and fog.</li></ul>
-<p><strong>Follow the air after it leaves home.</strong> Cold air flowing over warm open water picks up heat and moisture from below. Mixing can build a line of showers downwind even when the upwind report is clear. Warm moist air passing over colder water has the opposite tendency near the surface. Check the coastal stations for fog and low stratus. <span class="src">PHAK 12</span></p>`,
+      body: `<p>A dry air mass leaves Canada. The upwind shore is clear, yet snow showers are streaming off a lake. How can both reports be right?</p>
+<h3>Where did the air come from?</h3>
+<p>When a large body of air spends time over one region, it takes on that region’s temperature and moisture. The <strong>first letter</strong> tells you about moisture. Continental (c) air starts over land and is usually dry. Maritime (m) air starts over water and is moist. The <strong>capital letter</strong> tells you about temperature.</p>
+<ul><li><strong>Arctic (A)</strong> gives very cold, dry continental Arctic air (cA).</li>
+<li><strong>Polar (P)</strong> gives cold, dry cP from land or cool, moist mP from the ocean.</li>
+<li><strong>Tropical (T)</strong> gives hot, dry cT from desert regions or warm, moist mT from tropical waters. <span class="src">AWH 11</span></li></ul>`,
+      body2: `<h3>What touched the air next?</h3>
+<p><strong>Compare temperatures.</strong> Select cP. Air at −6 °C moving over lake water at 3 °C gains heat and moisture at the bottom. The warmed air becomes more buoyant and mixes upward. If it cools to saturation as it rises, cumulus and showers can form. In winter the downwind shore can get heavy <strong>lake-effect snow</strong>.</p>
+<p>Now try mT over a <strong>colder</strong> surface. The lower air cools and becomes more stable. Smoke and haze can collect. If the air reaches its dew point, low stratus or fog may form. Compare stations on both sides of the water. <span class="src">AWH 11 · PHAK 12</span></p>`,
       viz: { type: "experiment", opts: { id: "mass" } },
-      kdr: { k: "Classify air masses and predict the weather when one moves over warmer or colder ground.", d: "Use the forecast air mass to expect smooth-but-hazy or bumpy-but-clear air.", r: "Stable air with haze hides terrain and traffic.", codes: ["PA.I.C.K3e", "PA.I.C.K3a"] } },
+      kdr: { k: "Decode the source of an air mass.", d: "Compare the air and surface temperatures to predict mixing and cloud development.", r: "Planning a lake crossing using only the upwind report.", codes: ["PA.I.C.K3e", "PA.I.C.K3a"] } },
   ],
 };

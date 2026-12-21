@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl7x-15": [
+    "At its source, how does a maritime polar air mass compare with a continental polar one?",
+    "The maritime air tends to contain more moisture", "The continental air tends to contain more moisture",
+    "Both are from cool regions. Water supplies moisture to the maritime air while continental polar air typically starts cold and dry over land.", "AWH 11"
+  ],
+  "gl7-23": [
+    "Warmer air is advancing at the surface. What happens to it near the cooler air?",
+    "It rises gradually over the denser air", "It sinks and displaces cooler air from below",
+    "At a warm front the advancing warmer air rides up a gentle slope. With moisture, extensive cloud and precipitation can reach the field before the surface front.", "AWH 11"
+  ],
   "gl7-19": [
     "The ceiling stays at 3,500 ft. A new scattered layer appears at 1,000 ft. Which planning task changes?",
     "Check separation from the new lower clouds", "Lower the reported ceiling to 1,000 ft",

@@ -1,8 +1,8 @@
 // Frontal cross-section in ink 3D (PHAK Ch 12): a slab of the atmosphere cut west to east. The frontal surface (blue) is the
 // boundary between the air masses: a cold front's cold air wedges under steeply and shoves warm air up into cumulonimbus; a warm
 // front's warm air slides up a shallow slope, so layered clouds run far ahead. Flows run continuously while on screen: air moving
-// along the surface, rain, and the ground sliding west under the front (the front advancing east). Stand ahead of it, under it or
-// behind it and both fronts are compared for that spot. Vertical scale is greatly exaggerated; distances are not to scale.
+// along the surface, rain, and the ground sliding west under the front (the front advancing east). Place an airport ahead of it, at the boundary or
+// behind it and compare the local weather. Vertical scale is greatly exaggerated; distances are not to scale.
 import { frame, chips } from "./base.js?v=c7741bf882";
 import { placeProjected } from "./label-layout.js?v=c7741bf882";
 import { planeStage } from "./planestage.js?v=c7741bf882";
@@ -10,31 +10,57 @@ import { reduced } from "../core/util.js?v=c7741bf882";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+// One possible passage over a U.S. airport. The trend and the wind shift
+// matter more than a particular compass direction. See AWH 11.3.
 const WX = {
-  cold: { before: { cl: "Cirriform or towering cumulus; cumulonimbus may develop", pr: "Rain showers may develop", vi: "–", wi: "–", te: "High dew point", ps: "Falling" },
-    at: { cl: "Towering cumulus or cumulonimbus", pr: "Heavy rain showers; possible lightning, thunder, hail", vi: "Poor", wi: "Variable and gusty", te: "Temperature and dew point drop rapidly", ps: "Bottoms out, then starts to rise" },
-    after: { cl: "Clouds dissipate to cumulus", pr: "Decreasing", vi: "Good", wi: "West-northwest", te: "Cooler", ps: "Continues to rise" } },
-  warm: { before: { cl: "Cirriform or stratiform; fog", pr: "Light to moderate rain, sleet, snow or drizzle", vi: "Poor", wi: "South-southeast", te: "Cool or cold; dew point rising", ps: "Falling" },
-    at: { cl: "Stratiform", pr: "Drizzle may be falling", vi: "Poor, improving", wi: "Variable", te: "Rising steadily; dew point steady", ps: "Levels off" },
-    after: { cl: "Stratocumulus; rain showers possible", pr: "Showers possible", vi: "Improves; haze may linger", wi: "South-southwest", te: "Warming; dew point rises, then levels off", ps: "Slight rise, then falls" } } };
-const ROWS = [["cl", "Clouds"], ["pr", "Precipitation"], ["vi", "Visibility"], ["wi", "Wind"], ["te", "Temperature"], ["ps", "Pressure"]];
-const INK = 0xf2f1ec, ACC = 0x3b82f6, BODY = 0x111114, RED = 0xd9493e;
+  cold: {
+    before: ["Towers nearby", "Dry so far", "Good locally", "S, increasing", "Warm, humid", "Falling",
+      "Where could the first storm be?", "Lift ahead of the front can start a line of storms before the cooler air reaches you. Check reports and radar upstream."],
+    at: ["Cumulonimbus", "Heavy showers", "Poor", "Variable, gusty", "Cooling quickly", "Near its low",
+      "Wind shift at the field", "In this example a sharp wind shift and heavy rain arrive together. Stay well clear of the storms and their outflow."],
+    after: ["Cumulus", "Showers easing", "Improving", "WNW, gusty", "Cooler, drier", "Rising",
+      "Better view, still bumpy", "Behind this front the rain is easing. Gusts and turbulence can persist. Check for a runway change and review your crosswind limits."]
+  },
+  warm: {
+    before: ["Lowering layers", "Steady rain", "Poor", "SSE", "Cool, moist", "Falling",
+      "A low ceiling ahead of the line", "Moist air slides up over colder air. The cloud base can lower and rain spread over the field long before the boundary arrives at the surface."],
+    at: ["Stratus", "Drizzle", "Poor", "Variable", "Warming", "Leveling off",
+      "The warm air reaches you", "A rise in temperature and a wind shift are clues to the passage. Low clouds and drizzle can still keep you on the ground."],
+    after: ["Stratocumulus", "A few showers", "Hazy", "SSW", "Warm, moist", "Nearly steady",
+      "Check the haze", "The ceiling can lift while warm, moist air lingers. Check the actual visibility and reports along the route before launching."]
+  }
+};
+const ROWS = ["Clouds", "Weather", "Visibility", "Wind", "Air", "Pressure"];
+const INK = 0xd4e8ff, ACC = 0x63abff, RED = 0xff8c78, GOLD=0xffcc63;
 const XW = 46, ZD = 9, TOPY = 31;   // the slab: x from -XW (west) to +XW (east), z from -ZD to +ZD; y up
 // frontal surface profiles (x at height y), ground contact at x = 0
 const PROF = { cold: [[0, 0], [-3, 5], [-7, 10], [-14, 16], [-25, 21], [-40, 24.5]], warm: [[0, 0], [10, 2], [20, 4.3], [30, 7], [40, 10.5], [XW, 13]] };
-// clouds: [x, y, z, radius] puffs; flat: vertical squash
+// Overlapping lobes form a connected tower, a spreading anvil or
+// broad sheets as seen in profile. Radii and heights are in section units.
 const CLOUDS = {
   cold: [
-    { name: "Cumulonimbus", tag: [5, 31, 0], puffs: [[2, 7, 0, 5], [6, 8, 2, 4.5], [3, 12, -1, 5], [6, 16, 1, 4.6], [4, 20, 0, 4.4], [6, 24, -1, 4], [5, 27.2, 0, 3.8], [9, 9, -2, 4]], anvil: [[0, 28.5, 0, 6], [8, 29, 0, 6.5], [16, 29.5, 0, 6], [23, 29.6, 0, 4.6]] },
-    { name: "Towering cumulus", tag: [24, 18.5, 0], puffs: [[23, 6, 0, 3.2], [25, 8, 1, 3], [23.5, 11, 0, 2.8], [24.5, 13.5, 0, 2.4]] },
-    { name: "Cumulus", tag: [-32, 13.5, 0], puffs: [[-34, 8, 0, 2.4], [-31, 8.5, 1, 2.6], [-32.5, 10, 0, 2.2]] } ],
+    { name:"Cumulonimbus", tag:[3,34,0], storm:true,
+      puffs:[[-3,6,0,4],[3,7,1,6.5],[8,7,1,5],[12,6,0,3],[-1,10,-1,4],
+        [6,10,2,5.4],[2,13,-1,5.7],[7,15,1,4.9],[3,17,1,5],[1,19,-1,4.4],
+        [6,20,1,4],[4,23,0,4.5],[7,25,-1,4.3],[2,26,0,4],[3,28,0,3.7]],
+      anvil:[[-1,27,0,6],[7,27.5,0,9],[15,28,0,7.5],[21,28.5,1,4.5],[25,29,1,2.7]] },
+    { name:"Towering cumulus", tag:[28,18,0],
+      puffs:[[21,6,0,3.6],[26,6,1,4.5],[31,6,0,3],[24,9,0,3.5],[28,9,1,3.3],[25,11.5,0,3.4],[26,13.5,1,2.3]] },
+    { name:"Cumulus", tag:[-32,15,0],
+      puffs:[[-36,8,0,2.5],[-33,8,1,3.6],[-29,8,0,3],[-31,10,0,3.3],[-27,8,-1,2],[-23,8,0,1.5]] }
+  ],
   warm: [
-    { name: "Nimbostratus", tag: [9, 10, 0], flat: 0.55, puffs: [[2, 4.6, 0, 4.6], [7, 5, 1, 5], [12, 5.4, -1, 4.6], [17, 5.9, 0, 4.2]] },
-    { name: "Altostratus", tag: [27, 14.6, 0], flat: 0.42, puffs: [[23, 9.6, 0, 4], [28, 10.3, 0, 4.2], [33, 11, 0, 3.8]] },
-    { name: "Cirrostratus", tag: [37, 19.4, 0], flat: 0.26, puffs: [[35, 15.8, 0, 3.8], [40, 16.4, 0, 3.8]] },
-    { name: "Cirrus", tag: [40, 26, 0], wisps: [[37, 21.8], [41.5, 22.6]] } ] };
+    { name:"Nimbostratus", tag:[-3,11,0], flat:.5, storm:true,
+      puffs:[[-1,5,0,4.6],[5,5,1,6],[11,5.8,-1,6],[17,6.5,0,4.6],[21,7.4,0,3]] },
+    { name:"Altostratus", tag:[20,16,0], flat:.39,
+      puffs:[[20,9.8,0,6],[28,10.6,0,6],[34,11.7,0,4.8]] },
+    { name:"Cirrostratus", tag:[34,21,0], flat:.22,
+      puffs:[[31,15.8,0,5],[37,16.5,1,5],[41,17,0,3]] },
+    { name:"Cirrus", tag:[38,27,0], wisps:[[35,21],[39,22],[41,20.5]] }
+  ]
+};
 const RAIN = { cold: [-1, 10, 6, 1.6, "Heavy showers"], warm: [1, 19, 3, 0.7, "Steady rain"] };   // x0, x1, top y, streak speed scale, label
-const YOU = { cold: { before: 34, at: 5, after: -38 }, warm: { before: 40, at: 5, after: -34 } };
+const YOU = { cold: { before: 37, at: 0, after: -38 }, warm: { before: 13, at: 0, after: -34 } };
 export function mount(host, opts = {}) {
   const F = frame(host, { cls: "capin fr3d", corners: { tl: "Cold front ▶", tr: "Not to scale" } });
   const still = reduced();
@@ -50,21 +76,60 @@ export function mount(host, opts = {}) {
   segs([[[-XW, 0, -ZD], [XW, 0, -ZD]], [[-XW, 0, ZD], [XW, 0, ZD]], [[-XW, 0, -ZD], [-XW, 0, ZD]], [[XW, 0, -ZD], [XW, 0, ZD]], [[-XW, -2, ZD], [XW, -2, ZD]], [[-XW, 0, ZD], [-XW, -2, ZD]], [[XW, 0, ZD], [XW, -2, ZD]]], mInk);
   const fl = []; for (let x = -XW + 10; x < XW; x += 10) fl.push([[x, 0, -ZD], [x, 0, ZD]]); segs(fl, mFaint);
   const slide = []; for (const z of [-ZD * 0.6, 0, ZD * 0.6]) slide.push([[XW, 0.05, z], [-XW, 0.05, z]]); segs(slide, mSlide);
-  // materials for solid bodies: near-black faces with a white back-face outline (ink silhouette from any angle)
-  const body = new T.MeshBasicMaterial({ color: BODY, transparent: true, opacity: 0.92 }), outline = new T.MeshBasicMaterial({ color: INK, side: T.BackSide, transparent: true, opacity: 0.7 });
-  const coldFill = new T.MeshBasicMaterial({ color: ACC, transparent: true, opacity: 0.1, side: T.DoubleSide, depthWrite: false });
-  const surfMat = new T.MeshBasicMaterial({ color: 0x1b3a73, transparent: true, opacity: 0.28, side: T.DoubleSide, depthWrite: false });
-  const merge = (geos) => { const arrs = geos.map((g) => { const n = g.index ? g.toNonIndexed() : g; const a = n.attributes.position.array; g.dispose(); if (n !== g) n.dispose(); return a; });
-    const pos = new Float32Array(arrs.reduce((k, a) => k + a.length, 0)); let o = 0; for (const a of arrs) { pos.set(a, o); o += a.length; } const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(pos, 3)); return g; };
-  function cloud(c) { const inner = [], outer = [];
-    const add = ([x, y, z, r], sq = 1) => { for (const [arr, k] of [[inner, 1], [outer, 1.07]]) { const g = new T.SphereGeometry(r * k, 14, 10); g.scale(1, sq, 1); g.translate(x, y * ys, z); arr.push(g); } };
-    (c.puffs || []).forEach((p) => add(p, c.flat || 1)); (c.anvil || []).forEach((p) => add(p, 0.28));
-    const m1 = new T.Mesh(merge(inner), body), m2 = new T.Mesh(merge(outer), outline); m1.renderOrder = 1; m2.renderOrder = 0; dyn.add(m2, m1); }
+  // Bake soft directional tones into the vertices once per section. Both
+  // the hardware and software renderers support these ordinary triangles.
+  const body = new T.MeshBasicMaterial({vertexColors:true});
+  const outline = new T.MeshBasicMaterial({color:0xc0dcf7, side:T.BackSide});
+  const coldFill = new T.MeshBasicMaterial({color:ACC,transparent:true,opacity:.095,side:T.DoubleSide,depthWrite:false});
+  const surfMat = new T.MeshBasicMaterial({color:0x305988,transparent:true,opacity:.31,side:T.DoubleSide,depthWrite:false});
+  const unitLobe=new T.SphereGeometry(1,10,8).toNonIndexed().attributes.position;
+  const mWisps = lm(INK, 1.4, .88);
+  function cloud(c) {
+    const verts=[], edges=[], colors=[];
+    const lo=new T.Color(c.storm?0x20344b:0x314d6c), hi=new T.Color(c.storm?0x799dbc:0xabc8e4);
+    const tint=new T.Color();
+    // Keep tower bases level as the vertical exaggeration changes.
+    const floor=c.flat?1:c.storm?5:4.8;
+    const p=unitLobe;
+    function lobe([x,y,z,r],flat){
+      const h=flat*.72;
+      for(let k=0;k<p.count;k++){
+        const a=p.getX(k), b=p.getY(k), d=p.getZ(k);
+        const py=Math.max(floor,y+b*h*r)*ys, size=r+.18;
+        verts.push(x+a*r,py,z+d*r*.75);
+        edges.push(x+a*size,py+b*.18,z+d*size*.75);
+        const tone=Math.min(1,Math.max(0,.29+.27*b-.13*a+.06*d+.22*(py/ys/30)));
+        tint.copy(lo).lerp(hi,tone);
+        colors.push(tint.r,tint.g,tint.b);
+      }
+    }
+    c.puffs.forEach(([x,y,z,r],j)=>{
+      lobe([x,y,z,r],c.flat||.92);
+      // Small irregular lobes break up the profile of rising cumulus.
+      if(c.flat||S.renderer.isDiagram)return;
+      for(let k=0;k<3;k++){
+        const a=2.1*k+j*3.79, h=(j*7+k*3)%11;
+        lobe([x+.91*r*Math.cos(a), y+.6*r*Math.sin(a), z+r*.38, r*(.18+.02*h)],1);
+      }
+    });
+    for(const p of c.anvil||[]) lobe(p,.25);
+    for(const [points,paint] of [[edges,outline],[verts,body]]){
+      const g=new T.BufferGeometry();
+      g.setAttribute("position",new T.Float32BufferAttribute(points,3));
+      if(paint===body)g.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+      dyn.add(new T.Mesh(g,paint));
+    }
+  }
   // labels (HTML, projected each frame)
-  const TAG = "position:absolute;left:0;top:0;z-index:3;pointer-events:none;white-space:nowrap;font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(242,241,236,.85);background:rgba(10,10,11,.7);border:1px solid rgba(242,241,236,.22);border-radius:4px;padding:4px 6px;transform:translate(-50%,-50%)";
-  const sty = document.createElement("style"); sty.textContent = ".fr3-tag.big{font-size:12.5px!important;letter-spacing:.16em!important;border-color:transparent!important;background:none!important}.fr3-tag.acc{color:#bfdbfe!important;border-color:#3b82f6!important}.fr3-tag.you{color:#0a0a0b!important;background:#f2f1ec!important}"; F.stage.append(sty);
-  let tags = [];
-  const tag = (text, at, cls = "") => { const e = document.createElement("div"); e.className = "fr3-tag " + cls; e.style.cssText = TAG; e.textContent = text; e.setAttribute("aria-hidden", "true"); F.stage.append(e); tags.push({ e, at }); return e; };
+  let tags=[];
+  function tag(text,at,cls=""){
+    const e=document.createElement("span");
+    e.className="fr3-tag "+cls;
+    e.textContent=text;
+    e.setAttribute("aria-hidden","true");
+    F.stage.append(e);
+    tags.push({e,at});
+  }
   function placeTags() {
     placeProjected(F.stage, tags, t => S.project([t.at[0], t.at[1] * ys, t.at[2]], false),
       F.stage.clientWidth < 560 ? 50 : 34);
@@ -72,7 +137,8 @@ export function mount(host, opts = {}) {
   // flows: dashed lines that drift along their direction while the flow runs
   let ys = 1.5, rain = null, rainArr = null, rainN = 0, rainSeed = [], you = null;
   let kind = opts.kind || "cold", pos = "before";
-  const mSurf = lm(ACC, 3, 1), mSurfF = lm(ACC, 1.2, 0.45), mWarm = lm(RED, 2, 0.8, [2.6, 3.4]), mCold = lm(0x7fb0ff, 2, 0.8, [2.6, 3.4]), mRain = lm(0x9fc3ff, 1.6, 0.85), mYou = lm(INK, 2, 1), mSym = lm(ACC, 2, 1), mSymR = lm(RED, 2, 1);
+  const mSurf = lm(ACC, 3, 1), mSurfF = lm(ACC, 1.2, 0.45), mWarm = lm(RED, 2, 0.8, [2.6, 3.4]), mCold = lm(0x7fb0ff, 2, 0.8, [2.6, 3.4]), mRain = lm(0x9fc3ff, 1.6, 0.85), mYou = lm(GOLD, 2.2, 1), mSym = lm(ACC, 2, 1), mSymR = lm(RED, 2, 1);
+  const fieldAnchor=[0,-3.2,ZD+2], mArrowR=lm(RED,1.85,1), mArrowB=lm(ACC,1.85,1);
   const symFill = new T.MeshBasicMaterial({ color: ACC }), symFillR = new T.MeshBasicMaterial({ color: RED });
   function build() { world.remove(dyn); dyn.traverse((o) => o.geometry && o.geometry.dispose()); dyn = new T.Group(); world.add(dyn); tags.forEach(({ e }) => e.remove()); tags = [];
     const P0 = PROF[kind], P = P0.map(([x, y]) => [x, y * ys]), sy = (pts) => pts.map(([x, y, z]) => [x, y * ys, z]);
@@ -85,28 +151,53 @@ export function mount(host, opts = {}) {
     segs(poly(P.map(([x, y]) => [x, y, ZD])), mSurf, dyn); segs(poly(P.map(([x, y]) => [x, y, -ZD])), mSurfF, dyn);
     const zs = []; for (let i = 1; i < P.length; i++) zs.push([[P[i][0], P[i][1], -ZD], [P[i][0], P[i][1], ZD]]); segs(zs, mSurfF, dyn);
     // weather-map symbol along the front on the ground: blue triangles (cold) pointing east, red half-circles (warm)
-    const sym = []; for (let z = -ZD + 3; z <= ZD - 3; z += 6) { if (kind === "cold") { const t = new T.BufferGeometry(); t.setAttribute("position", new T.Float32BufferAttribute([0, 0.1, z - 1.6, 2.6, 0.1, z, 0, 0.1, z + 1.6], 3)); const m = new T.Mesh(t, symFill); m.material.side = T.DoubleSide; dyn.add(m); }
+    for (let z = -ZD + 3; z <= ZD - 3; z += 6) { if (kind === "cold") { const t = new T.BufferGeometry(); t.setAttribute("position", new T.Float32BufferAttribute([0, 0.1, z - 1.6, 2.6, 0.1, z, 0, 0.1, z + 1.6], 3)); const m = new T.Mesh(t, symFill); m.material.side = T.DoubleSide; dyn.add(m); }
       else { const c = new T.CircleGeometry(1.6, 16, -Math.PI / 2, Math.PI); c.rotateX(-Math.PI / 2); c.translate(0, 0.1, z); const m = new T.Mesh(c, symFillR); m.material.side = T.DoubleSide; dyn.add(m); } }
     segs([[[0, 0.08, -ZD], [0, 0.08, ZD]]], kind === "cold" ? mSym : mSymR, dyn);
-    CLOUDS[kind].forEach((c) => { if (c.wisps) { const w = []; c.wisps.forEach(([x, y]) => { w.push(sy([[x - 3, y, 0], [x + 2, y + 1.2, 0]]), sy([[x + 2, y + 1.2, 0], [x + 3.5, y + 0.4, 0]])); }); segs(w, lm(INK, 1.6, 0.7), dyn); } else cloud(c); tag(c.name, c.tag); });
+    CLOUDS[kind].forEach((c) => { if (c.wisps) { const w = []; c.wisps.forEach(([x, y]) => { w.push(sy([[x - 3, y, 0], [x + 2, y + 1.2, 0]]), sy([[x + 2, y + 1.2, 0], [x + 3.5, y + 0.4, 0]])); }); segs(w, mWisps, dyn); } else cloud(c); tag(c.name, c.tag); });
     // air flow along the surface: warm air (red dashes) and cold air (blue dashes) near the ground
     const fy = (x) => { for (let i = 0; i + 1 < P0.length; i++) { const [a, b] = [P0[i], P0[i + 1]]; if ((x - a[0]) * (x - b[0]) <= 0) return a[1] + (b[1] - a[1]) * ((x - a[0]) / (b[0] - a[0] || 1)); } return P0[P0.length - 1][1]; };
+    function wind(pts,warm){
+      const line=sy(pts);
+      segs(poly(line),warm?mWarm:mCold,dyn);
+      // Static arrowheads keep flow directions readable in reduced motion.
+      const head=[];
+      for(let j=1;j<line.length;j+=2){
+        const [x,y,z]=line[j], [a,b]=line[j-1], d=Math.hypot(x-a,y-b);
+        const u=(x-a)/d, v=(y-b)/d;
+        for(const s of [-1,1]) head.push([[x,y,z],[x-1.7*u-s*v,y-1.7*v+s*u,z]]);
+      }
+      segs(head,warm?mArrowR:mArrowB,dyn);
+    }
     if (kind === "cold") {
-      segs(poly(sy([[30, 1.5, ZD], [15, 2, ZD], [7, 4, ZD], [4, 9, ZD], [3, 16, ZD], [5, 25, ZD]])), mWarm, dyn);   // warm air shoved up at the steep nose
-      segs(poly(sy([[-44, 1.2, ZD], [-24, 1.2, ZD], [-10, 1.4, ZD], [-2.5, 1.6, ZD]])), mCold, dyn); segs(poly(sy([[-44, 4, ZD], [-24, 4.5, ZD], [-12, 4.5, ZD]])), mCold, dyn);
-      tag("Steep frontal surface", [-27, 25.5, 0], "acc"); tag("Warm, moist air", [30, 25, 0], "big"); tag("Cold air", [-20, 2.5, ZD], "big");
+      wind([[35,2,ZD],[16,2.7,ZD],[7,4,ZD],[4,9,ZD],[3,16,ZD],[5,24,ZD]],true);
+      wind([[-44,1.2,ZD],[-25,1.2,ZD],[-10,1.4,ZD],[-2.5,1.6,ZD]]);
+      wind([[-44,4,ZD],[-19,4.5,ZD],[-10,4.5,ZD]]);
+      tag("Steep slope", [-27,23,0], "acc");
+      tag("Warm air",[32,23,0],"big warm");
+      tag("Cold air",[-16,6.5,ZD],"big");
     } else {
-      segs(poly(sy([[-44, 3, ZD], [-20, 4, ZD], [2, 3, ZD], [16, fy(16) + 2, ZD], [30, fy(30) + 2, ZD], [44, fy(44) + 2, ZD]])), mWarm, dyn);   // warm air slides up and over
-      segs(poly(sy([[44, 1.2, ZD], [26, 1.2, ZD], [8, 1.2, ZD]])), mCold, dyn);   // retreating cold air at the surface
-      tag("Shallow frontal surface", [31, 2.6, ZD], "acc"); tag("Warm air", [-26, 16, 0], "big"); tag("Cold air", [40, 0.4, ZD], "big");
+      wind([[-44,3,ZD],[-20,4,ZD],[2,3,ZD],[16,fy(16)+2,ZD],[30,fy(30)+2,ZD],[44,fy(44)+2,ZD]],true);
+      wind([[44,1.2,ZD],[24,1.2,ZD],[8,1.2,ZD]]);
+      tag("Gentle slope",[27,1.6,ZD],"acc");
+      tag("Warm air",[-26,16,0],"big warm");
+      tag("Cold air",[39,5,0],"big");
     }
     F.corner("tl", kind === "cold" ? "Cold front ▶" : "Warm front ▶");
     // rain streaks under the main cloud: short lines that fall and wrap
-    const [r0, r1] = RAIN[kind]; rainN = 44; rainSeed = Array.from({ length: rainN }, (_, i) => [r0 + Math.random() * (r1 - r0), Math.random(), (Math.random() * 2 - 1) * ZD * 0.8]);
+    const [r0, r1] = RAIN[kind]; rainN = kind==="cold"?92:45; rainSeed = Array.from({ length: rainN }, (_, i) => [r0 + Math.random() * (r1 - r0), Math.random(), (Math.random() * 2 - 1) * ZD * 0.8]);
     rain = segs(Array.from({ length: rainN }, () => [[0, 0, 0], [0, 1, 0]]), mRain, dyn); rainArr = rain.geometry.attributes.instanceStart.data;
-    // you: a person standing at the chosen spot
-    const xu = YOU[kind][pos]; you = segs([[[xu, 0, ZD], [xu, 3, ZD]], [[xu, 3, ZD], [xu - 1, 1.6, ZD]], [[xu, 3, ZD], [xu + 1, 1.6, ZD]], [[xu - 0.6, 4.2, ZD], [xu + 0.6, 4.2, ZD]]], mYou, dyn); tag("You", [xu, -3, ZD + 2], "you");
-    fit(); }
+    // Move only the small field marker when the student changes position.
+    you=segs([ [[-3,.4,ZD],[3,.4,ZD]], [[0,.4,ZD],[0,5.4,ZD]],
+      [[0,5.4,ZD],[2.5,4.7,ZD]], [[2.5,4.7,ZD],[0,3.9,ZD]] ],mYou,dyn);
+    tag("Field",fieldAnchor,"you");
+    placeField();
+    fit();
+  }
+  function placeField(){
+    fieldAnchor[0]=you.position.x=YOU[kind][pos];
+    S.kick();
+  }
   const rainUpd = (now) => { if (!rainArr) return; const [, , top0, sp] = RAIN[kind], top = top0 * ys; const t = still ? 0.4 : now / 1000; for (let i = 0; i < rainN; i++) { const [x, ph, z] = rainSeed[i]; const f = (ph + t * 0.55 * sp) % 1, y = top * (1 - f); rainArr.array.set([x - 0.3, y, z, x, Math.max(0, y - 1.3), z], i * 6); } rainArr.needsUpdate = true; };
   // camera: fit the slab and the tallest cloud on any stage size
   const cam = new T.PerspectiveCamera(30, 1, 0.1, 4000);
@@ -117,19 +208,41 @@ export function mount(host, opts = {}) {
       const ok = pts.every((c) => { const q = c.clone().project(cam); return Math.abs(q.x) < 0.98 && q.y < 0.8 && q.y > -0.95; }); if (ok) hi = d; else lo = d; }
     S.setView({ tg, az, el, d: hi }, dur); }
   const ysFor = () => { const r = F.stage.getBoundingClientRect(); const asp = r.width / Math.max(1, r.height - 34); return Math.round(Math.max(1.15, Math.min(2.1, (2 * XW) / (TOPY * asp * 1.05))) * 20) / 20; };
-  new ResizeObserver(() => { const n = ysFor(); if (Math.abs(n - ys) > 0.01) { ys = n; build(); } else fit(); }).observe(F.stage);
-  const panel = document.createElement("div"); panel.className = "fr-cmp";
-  function draw() { build();
-    const C = WX.cold[pos], Wm = WX.warm[pos], on = (k2) => (k2 === kind ? ' class="on"' : "");
-    panel.innerHTML = `<table><thead><tr><th></th><th${on("cold")}>Cold front</th><th${on("warm")}>Warm front</th></tr></thead><tbody>${ROWS.filter(([k2]) => C[k2] !== "–" || Wm[k2] !== "–").map(([k2, l]) => `<tr><th>${l}</th><td${on("cold")}>${C[k2]}</td><td${on("warm")}>${Wm[k2]}</td></tr>`).join("")}</tbody></table>`;
-    F.caption(`${kind === "cold" ? "Cold" : "Warm"} front · ${pos === "before" ? "ahead of it" : pos === "at" ? "passing overhead" : "after it passes"}`, kind === "cold" ? "Fast, steep, narrow band of violent weather" : "Slow, shallow, wide band of steady weather");
-    F.explain(kind === "cold" ? `Cold, dense air plows under the warm air and forces it up fast. Expect a narrow band of showers and thunderstorms right at the front. A fast-moving cold front can bring a squall line along or ahead of it. Behind it the sky clears, but winds are gusty and turbulent. <span class="src">PHAK Ch 12</span> <span class="src">Vertical scale greatly exaggerated.</span>` : `Warm air slides up over the cold air on a gentle slope, so clouds show up hundreds of miles ahead: cirrus, then cirrostratus, altostratus and nimbostratus. Expect low ceilings, poor visibility and steady precipitation over a wide area. In summer, thunderstorms can be embedded. <span class="src">PHAK Ch 12</span> <span class="src">Vertical scale greatly exaggerated.</span>`); }
+  const observer = new ResizeObserver(() => {
+    const n=ysFor();
+    if(Math.abs(n-ys)>.01){ys=n;build();}
+    else fit();
+  });
+  observer.observe(F.stage);
+  const panel = document.createElement("div");
+  panel.className = "fr-cmp";
+  panel.setAttribute("aria-live","polite");
+  panel.setAttribute("aria-atomic","true");
+  function draw(rebuild=true) {
+    if(rebuild) build(); else placeField();
+    const report=WX[kind][pos];
+    const name=kind==="cold"?"Cold":"Warm";
+    const when=pos==="before"?"Ahead of the front":pos==="at"?"During passage":"Behind the front";
+    panel.innerHTML=`<span>Example at your field</span><dl>${ROWS.map((key,i)=>`<div><dt>${key}</dt><dd>${report[i]}</dd></div>`).join("")}</dl>`;
+    F.caption(`${name} front · ${when}`, report[6]);
+    F.explain(report[7]+` <span class="src">AWH 11 · Height exaggerated</span>`);
+  }
   chips(F.ctrl, [["cold", "Cold front"], ["warm", "Warm front"]], kind, (v) => { kind = v || kind; draw(); }, { label: "Front" });
-  chips(F.ctrl, [["before", "Ahead"], ["at", "Passing"], ["after", "Behind"]], pos, (v) => { pos = v || pos; draw(); }, { label: "Where you are" });
+  chips(F.ctrl, [["before", "Ahead"], ["at", "Passing"], ["after", "Behind"]], pos, (v) => { pos = v || pos; draw(false); }, { label: "Where you are" });
   F.ctrl.append(panel); ys = ysFor(); draw();
   S.animate((now) => { const r = S.renderer.getDrawingBufferSize(new T.Vector2()); if (r.x !== res.x || r.y !== res.y) { res.copy(r); mats.forEach((m) => m.resolution.copy(res)); }
       // the drifting dashes: shift every dashed material each frame (the slide lines move west, the flows along their direction)
       if (!still) { const ph = now / 900; mats.forEach((m) => { if (m.dashed) m.dashOffset = -ph * (m.dashSize + m.gapSize); }); }
       rainUpd(now); placeTags(); return !still; }, { idle: still });
-  return { destroy() { tags.forEach(({ e }) => e.remove()); mats.forEach((m) => m.dispose()); S.destroy(); F.destroy(); } };
+  return {destroy(){
+    observer.disconnect();
+    tags.forEach(({e})=>e.remove());
+    // planeStage disposes active materials. Also free variants previously
+    // initialized by the other front and no longer in the scene.
+    const spare=new Set([...mats,symFill,symFillR]);
+    world.traverse(o=>spare.delete(o.material));
+    spare.forEach(m=>m.dispose());
+    S.destroy();
+    F.destroy();
+  }};
 }

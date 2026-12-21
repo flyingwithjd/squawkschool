@@ -74,38 +74,58 @@ export const cover = {
   }
 };
 
-function surface(cold,warm,water=true) {
-  const air=cold?"Cold air":"Warm humid air";
-  const deck=warm?"Warmer":"Colder",area=water?"water":"land";
-  return {art:label(15,24,air,cold?blue:gold,"start")+label(345,24,deck+" "+area,warm?gold:blue,"end")+
+// Source traits and surface modification, FAA-H-8083-28B §11.2.
+// These are examples of incoming air, not temperature thresholds.
+const sources=[
+  ["cA","Continental Arctic","Very cold, dry",-25],
+  ["cP","Continental polar","Cold, dry",-6],
+  ["mP","Maritime polar","Cool, moist",7],
+  ["cT","Continental tropical","Hot, dry",32],
+  ["mT","Maritime tropical","Warm, moist",23]
+];
+const celsius=t=>(t<0?"−":"")+Math.abs(t)+" °C";
+function surface(source,warm,delta,explore){
+  const [code,name,trait,temp]=sources[source], other=temp+(warm?delta:-delta);
+  const water=source!==0&&source!==3&&other>0;
+  const moist=water||code.startsWith("m");
+  const deck=water?"Water":"Land", hue=temp<10?blue:gold, hot=warm?gold:blue;
+  const info=`${name} air at ${temp} °C moves over ${deck.toLowerCase()} at ${other} °C.`;
+  const influx=many(3,i=>arrow(16,63+18*i,109-i*8,63+18*i,hue,1.8));
+  const rising=many(4,i=>path(`M${126+i*57} 143q7 -15 0 -27t0 -27l-4 6m4 -6 2 8`,gold,1.5));
+  const sky=warm ? rising+(moist?
+    cumulus(154,87,.86)+cumulus(243,76,1.04)+cumulus(310,89,.7):
+    many(4,i=>path(`M${126+i*57} 80q-6 -11 0 -21t0 -20`,gold,1.25)))
+    : (moist?layer(111,104,249,18)+mist(118,145)+mist(228,145):"")+
+      many(3,i=>arrow(132,57+i*9,331,57+i*9,steel,1.15,5));
+  return {art:label(15,24,code+" air · "+celsius(temp),hue,"start")+
+    label(345,24,deck+" · "+celsius(other),explore?hot:ink,"end")+
     ridges(162,44)+
-    (water?sea(90,156,270):box(90,156,270,9,"#253b38","none",0)+line(90,156,360,156,steel,1.6)+pine(305,156,.97)+pine(324,156,.8))+
+    (water?sea(90,156,270):box(90,156,270,9,other<0?"#435872":"#253b38","none",0)+line(90,156,360,156,steel,1.6)+pine(305,156,.97)+pine(324,156,.8))+
     path("M0 142L24 139 51 142 65 139 81 145 93 155H110L103 167H0Z",edge,1,"#172d38")+
-    pine(8,142,1.3)+pine(21,141,1.1)+pine(33,142,.8)+hangar(44,142,.75)+
-    many(3,i=>arrow(16,63+18*i,109-i*8,63+18*i,cold?blue:gold,1.8))+
-    (warm ? many(4,i=>path(`M${126+i*57} 143q7 -15 0 -27t0 -27l-4 6m4 -6 2 8`,gold,1.5))+
-      cumulus(154,87,.86)+cumulus(243,76,1.04)+cumulus(310,89,.7)
-      : layer(111,104,249,18)+mist(118,145)+mist(228,145)+
-        many(3,i=>arrow(132,57+i*9,331,57+i*9,steel,1.1,5)))+
-    label(180,190,warm?"Heating from below":"Cooling from below",warm?gold:blue),
-    desc:`${air} moves over ${deck.toLowerCase()} ${area}.`};
+    pine(8,142,1.3)+pine(21,141,1.1)+pine(33,142,.8)+hangar(44,142,.75)+influx+
+    (explore?sky:dot(226,83,24,bg,steel,1.2)+label(226,91,"?",gold,"middle",24))+
+    label(180,190,explore?(warm?"Heating from below":"Cooling from below"):name,explore?hot:dim),
+    desc:info+(explore?(warm?" Heating from below.":" Cooling from below."):""),
+    title:name+" · "+trait.toLowerCase(),
+    why:warm?"Heating the lowest air favors rising currents and bumps. "+(moist?
+      "With enough moisture, cumulus and showers can develop. Check the far shore and downwind reports.":
+      "Dry air can mix vigorously without forming visible clouds. Watch for turbulence even under a clear sky."):
+      "Cooling the lowest air reduces mixing. "+(moist?
+      "If the air reaches its dew point, watch for low layers or fog.":
+      "The air may stay too dry for cloud, but smoke and haze can collect below the stable layer.")};
 }
 export const mass = {
-  source:"PHAK 12 · Compare tendencies near the surface. Cloud illustrations assume sufficient moisture.",
-  controls:[choice("cold","Incoming air",["Warm, moist","Cold"]),choice("warm","Surface relative to the air",["Colder","Warmer"],1)],
-  scene({cold,warm}) {
-    return {...surface(cold,warm),title:warm?"Buoyancy and mixing increase":"A more stable lower layer",
-      why:warm?"The lowest air warms first and rises into cooler air. Expect more mixing, possible bumps and puffy clouds if moisture is available.":
-        "The lowest air cools and resists rising. Moist air near its dew point can produce low stratus or advection fog. Check actual observations."};
-  },
+  source:"AWH 11 · Compare the temperatures. The clouds illustrate one possible outcome.",
+  controls:[choice("source","Air mass",sources.map(s=>s[0]),1),choice("warm","New surface",["Colder","Warmer"],1)],
+  scene({source,warm}) {return surface(source,warm,9,true);},
   check(n) {
-    const warm=n%2, water=n%3!==0;
-    const {art,desc}=surface(warm,warm,water);
-    const stacking=warm?"More mixing and vertical growth":"Less mixing with possible low stratus";
-    return trial(art,desc,"With enough moisture, what trend fits the new surface?",stacking,
-      warm?"Heat from below increases buoyancy and helps thermals develop.":"Cooling near the surface suppresses vertical motion and can bring moist air to saturation.",
-      [warm?"A stable blanket at the surface":"Stronger thermal mixing","Consider what happens to the air touching the surface."],
-      ["Little change until a front arrives","An air mass can change as it travels over a new surface."]);
+    const source=Math.floor(n/2)%sources.length, warm=n%2;
+    const {art,desc}=surface(source,warm,4+(Math.floor(n/10)*7+source)%9,false);
+    const why=warm?"The new surface is warmer. Heat from below increases buoyancy and helps the air mix.":"The new surface is colder. Cooling the lowest air makes it resist rising.";
+    return trial(art,desc,"How should this surface change the stability of the lowest air?",
+      warm?"Less stable, with more mixing":"More stable, with less mixing",why,
+      [warm?"More stable, with less mixing":"Less stable, with more mixing","Compare the temperature of the air with the surface touching it."],
+      ["Unchanged until a front arrives","An air mass can change as it travels over a new surface."]);
   }
 };
 

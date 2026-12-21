@@ -3440,3 +3440,9 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 
 .viz.wx-view.cloud-field .ctrl>.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
 .viz.wx-view.cloud-field .ctrl .chip{padding-inline:2px;justify-content:center}
+
+.expt[data-subject=mass] .expt-choices:has(:nth-child(5)){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));font-family:var(--mono)}
+.expt[data-subject=mass] .expt-choices:has(:nth-child(5)) button{font-size:15px;padding-inline:1px}
+
+.viz.wx-view.front-chart .ctrl>.chips {display:grid;grid-template-columns:repeat(2,1fr);gap:6px;width:100%}
+.viz.wx-view.front-chart .chip {justify-content:center}

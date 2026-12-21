@@ -182,7 +182,7 @@ export const PROMPTS = {
   "gl7/cloud": ["Which cloud layer sets the ceiling, and how could a lower layer be present as well?", "The first broken or overcast layer"],
   "gl7/fog": ["What distinguishes air moving over a cold surface from air cooling in place overnight?", "Advection fog"],
   "gl7/precip": ["What does a report of ice pellets suggest about the air above you?", "Ice pellets"],
-  "gl7/mass": ["How would passing over a warmer surface change the stability of the same air mass?", "Over a warmer"],
+  "gl7/mass": ["How would passing over a warmer surface change the stability of the same air mass?", "Compare temperatures."],
   "gl7/front": ["Compare the slopes of the two fronts. Where is the warmer air rising more abruptly?", "Cold front"],
   "gl7/ts": ["Which stage has both rising and sinking air? What changes in the last stage?", "Falling precipitation"],
   "gl7/llws": ["Compare the two winds. What change could the airplane encounter as it descends?", "Read the two"],

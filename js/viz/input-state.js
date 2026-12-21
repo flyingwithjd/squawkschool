@@ -4,7 +4,7 @@
 const staticInputs = new Set(`
   aoa lapse crashenergy steepturn turn180 vor poslights scanblock stresscurve
   hypoxia arm fbcalc nightclock windtri perfchart groundeffect rightofway
-  climbcompare climb-plan cruise-table circulation station cloud-field fogtypes fog-sight tslife wxchart convoutlook airchart spin
+  climbcompare climb-plan cruise-table circulation station cloud-field fogtypes fog-sight front-chart tslife wxchart convoutlook airchart spin
   oatcheck sectional nightvision hypervent earblock spatialdis factcard
   medexpiry workload flightprinciples dragcurve leftturn lahso gliderange
   parcel gfa vsilag gyro turncoord alcohol cruisealt radarage segcircle

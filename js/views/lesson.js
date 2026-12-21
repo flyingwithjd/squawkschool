@@ -59,6 +59,7 @@ const views = {
   "wx4/da": ["Three heights", "Same airspeed"],
   "wx4/eff": ["Takeoff", "Ridge clearance"],
   "gl7/press": ["Station plot", "Wind barb"],
+  "gl7/front": ["Cross section", "Surface chart"],
   "gl7/fog": ["How fog forms", "View on final"],
   "gl7/precip": ["Visibility", "Warm layer"],
   "gl7/cloud": ["Ceiling", "Shapes", "Cover"],

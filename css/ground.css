@@ -1126,12 +1126,18 @@ button.rd-tile,button.rd-seg{cursor:pointer}
   .wb-points b{font-size:12px}
 }
 .wbsheet .numrow { margin: 4px 0 14px; }
-/* fronts: cold and warm compared side by side for the chosen spot */
-.fr-cmp { width: 100%; } .fr-cmp table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13.5px; line-height: 1.35; }
-.fr-cmp th, .fr-cmp td { text-align: left; vertical-align: top; padding: 6px 6px; border-bottom: 1px solid var(--line); color: var(--ink2); }
-.fr-cmp thead th { font: 500 10px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
-.fr-cmp tbody th { font: 500 9.5px/1.5 var(--mono); letter-spacing: .1em; text-transform: uppercase; width: 27%; }
-.fr-cmp .on { color: var(--ink); } .fr-cmp thead th.on { color: var(--acc); }
+/* One airport, six observations as the front passes */
+.fr3-tag {position:absolute;top:0;left:0;z-index:3;pointer-events:none;white-space:nowrap;font:550 12px/1.2 var(--mono);color:#e2eefa;background:#0b1420db;border:1px solid #6590b15c;border-radius:5px;padding:3px 5px;transform:translate(-50%,-50%)}
+.fr3-tag.big {border-color:transparent;background:#0b1724ab;color:#99ceff}
+.fr3-tag.warm {color:#ffb39e}
+.fr3-tag.acc {color:#bfdbfe;border-color:#629ee5}
+.fr3-tag.you {color:#130e05;background:#ffd16b;border-color:transparent}
+.fr-cmp {width:100%}
+.fr-cmp span {font:500 11px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--acc)}
+.fr-cmp dl {margin:7px 0 0}
+.fr-cmp dl>div {display:grid;grid-template-columns:minmax(80px,.44fr) 1fr;align-items:baseline;border-top:1px solid var(--line);padding-block:6px;gap:6px}
+.fr-cmp dt {font:500 12px/1.35 var(--mono);color:var(--ink2)}
+.fr-cmp dd {margin:0;font-size:14px;line-height:1.3;color:var(--ink)}
 /* four-stroke cycle (engine4): upright 3D cylinder; Play + crank on one line; fixed-height stroke sentence so nothing below moves */
 .viz.eng4 .stage{aspect-ratio:6/5}
 .viz.cyl3d .ctrl-row .chips{display:flex}
@@ -1605,7 +1611,7 @@ a.tool-row > span:first-child { min-width: 0; }
 @media (max-width: 600px) {
   .viz .corner, .viz .caption .label, .viz .readout span, .viz .slider label, .viz .ctrl .slider label, .viz.slfirst > .ctrl-live .slider label, .viz .ctrl-row > .ctrl-lab, .viz.slfirst > .ctrl:not(.ctrl-live) .ctrl-row > .ctrl-lab,
   .tw .ctrl .ctrl-lab, .tw .tw-inset .pf-lab, .pf-lab, .viz.fus3d .fus-lab, .t3-tag, .t3-tag.tight, .t3-tag.before, .forces3d .f3-asi span, .forces3d .f3-asi em, .viz.vspd .vs-dl dt, .viz.instp .ip-name, .viz.instp.ipx .ip-name,
-  .viz.segc .seg-ro span, .viz.segc .seg-lab, .viz .ps-altw .label, .fr-cmp thead th, .fr-cmp tbody th, .sf-pc, .sf-phases.n5 .sf-pc, .fr3-tag, .viz .lab, .viz .tag { font-size: 11px !important; letter-spacing: .08em !important; }
+  .viz.segc .seg-ro span, .viz.segc .seg-lab, .viz .ps-altw .label, .sf-pc, .sf-phases.n5 .sf-pc, .viz .lab, .viz .tag { font-size: 11px !important; letter-spacing: .08em !important; }
   .viz.pfit:not(.slfirst) .ctrl .slider { grid-template-columns: 112px minmax(0, 1fr) 64px; }
 }
 @media (max-width: 600px) { .viz.instp.ipx .ip-name { letter-spacing: .02em !important; white-space: nowrap; } .viz.instp.ipx .ip-read { white-space: nowrap; } }

@@ -442,7 +442,13 @@ group("gl7/fog", "AWH Ch 18", [
   ["Freezing fog|FZFG", "Fog containing supercooled liquid droplets. The drops can freeze on impact with the aircraft. Look for FZFG in a METAR."],
 ]);
 
-group("gl7/mass", "PHAK Ch 12", [
+group("gl7/mass", "AWH 11", [
+  ["Continental Arctic|cA air mass", "Very cold, dry air from high latitudes, most common in winter. Warm water can change it rapidly from below."],
+  ["Continental polar|cP air mass", "Cold, dry air originating over high-latitude land. It can pick up heat and moisture crossing open lakes."],
+  ["Maritime polar|mP air mass", "Cool, moist air from higher-latitude waters. Cloud and precipitation depend on the surfaces and lift encountered on the way."],
+  ["Continental tropical|cT air mass", "Hot, dry air associated with desert regions. Heating from below can bring bumps even when there is too little moisture to form clouds."],
+  ["Maritime tropical|mT air mass", "Warm, moist air originating over tropical waters. Cooling from below can produce fog, while lifting can build deep clouds in unstable air."],
+  ["Lake-effect snow|lake effect|lake snow", "Cold air crossing warmer open water takes up heat and moisture. Snow showers can develop in narrow bands downwind of the lake."],
   ["Air mass", "An extensive body of air with broadly similar temperature and moisture at a given level. Moving over a new surface changes it from below."],
 ]);
 

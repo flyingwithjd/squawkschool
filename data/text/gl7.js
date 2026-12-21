@@ -69,15 +69,18 @@ export default {
 <li><strong>High levels.</strong> Look for wispy cirrus, a thin veil of cirrostratus or tiny ripples of cirrocumulus. High clouds often contain ice crystals. Watch the trend as a veil spreads and thickens.</li></ul>
 <p>The shape gives clues. Check actual heights, movement, precipitation and pilot reports before choosing a route. <span class="src">PHAK 12 · AWH 12, 16, App A</span></p>`,
       kdr: { k: "Connect cloud shapes, amounts and ceilings.", d: "Identify the lowest reported ceiling and check lower clouds for clearance.", r: "Clouds can hide terrain or a growing thunderstorm.", codes: ["PA.I.C.K3f", "PA.I.C.K3d"] } },
-    { id: "front", label: "Air masses and fronts · PHAK 12", title: "Fronts: where two air masses meet",
-      body: `<p>An air mass takes on the temperature and moisture of its source region (polar or tropical, continental or maritime). A [[front]] is the boundary between two, named by whether the advancing air is warmer or colder: warm, cold, stationary or occluded. Look for changes in wind, temperature, pressure and visibility as a front passes. Pick a front and walk through it. <span class="src">PHAK 12</span></p>`,
-      body2: `<ul><li><strong>Warm front</strong>: warm air slides up over cooler air. Expect widespread stratiform clouds, steady precipitation and poor visibility, often hundreds of miles ahead of the surface front.</li>
-<li><strong>Cold front</strong>: denser cold air wedges under warm air. A fast-moving one brings cumuliform clouds, showers, gusty winds and possible thunderstorms, then clearing and good visibility behind it.</li>
-<li><strong>Stationary front</strong>: neither air mass is replacing the other, so its weather can sit over an area for days.</li>
-<li><strong>Occluded front</strong>: a fast cold front catches up with a warm front. Its weather can combine both, including embedded thunderstorms.</li></ul><span class="src">PHAK 12</span>
-<p><strong>Which airport deteriorates first?</strong> Ahead of a warm front, the flatter slope can put lowering ceilings and steady precipitation far ahead of the surface boundary. Along a fast cold front a much shorter stretch may hold a line of storms, strong outflow and a sharp wind shift. Check reports upstream as well as at the field.</p><p>Crossing into lower pressure with the old higher setting leaves the altimeter reading too high. The airplane is lower than indicated. Update the setting and leave terrain margin, especially in colder air. <span class="src">PHAK 12 · AWH</span></p>`,
-      viz: { type: "front" },
-      kdr: { k: "Air mass classification; the four front types and their weather.", d: "Predict what a forecast frontal passage means for your flight.", r: "Trying to fly through or under a squall line along a cold front.", codes: ["PA.I.C.K3e"] } },
+    { id: "front", label: "Air masses and fronts · PHAK 12", title: "Fronts and the weather at your airport",
+      body: `<p><strong>Which air mass is taking over?</strong> The transition between air masses is a [[front]]. At a cold front the colder air advances. At a warm front warmer air replaces cooler air. In both cases, follow the <strong>warmer air</strong> to see what’s rising.</p>
+<ul><li><strong>Cold front.</strong> Dense air wedges underneath. Rapid lifting of moist, unstable air can build a narrow band of showers or thunderstorms. A squall line can form well ahead. Stay clear of the whole line. Even when the sky clears behind the front, winds can remain gusty.</li>
+<li><strong>Warm front.</strong> Warm air rises more gradually over retreating cold air. Far ahead of the surface boundary, high wisps of cirrus can give way to a veil of cirrostratus, then lower altostratus and nimbostratus. Watch for falling ceilings, steady rain, fog and storms hidden in the layers. <span class="src">AWH 11</span></li></ul>
+<p>Try <strong>Passing</strong> and <strong>Behind</strong>. Look for a wind shift, a change in temperature and dew point, and a change in the pressure trend. Conditions vary with moisture, stability and the path of the system. Use the local reports to recheck your runway choice.</p>`,
+      body2: `<p><strong>Follow the line.</strong> A surface chart shows where the boundary meets the ground at the chart’s valid time. The slope extends into the air. Cloud or rain can arrive before the line reaches you.</p>
+<ul><li>Blue triangles point where a <strong>cold front</strong> is moving. Red semicircles face the advance of a <strong>warm front</strong>.</li>
+<li>Red semicircles and blue triangles on <strong>opposite sides</strong> mark a <strong>[[stationary front]]</strong>. Neither air mass gains much ground. Clouds and rain can linger for days even with wind along the boundary.</li>
+<li>Purple triangles and semicircles on the <strong>same side</strong> mark an <strong>[[occluded front]]</strong>. A cold front has caught up with a warm front and lifted the warm air off the surface. Layers and embedded storms can occur on either side. <span class="src">PHAK 12 · AWH 11, 25</span></li></ul>
+<p>In the practice chart, compare reports three hours apart. <strong>15Z</strong> means 1500 UTC. <strong>30016G26KT</strong> means the wind is from 300° true at 16 kt gusting to 26 kt. A wind shift also changes your drift correction en route. Check pressure along the trip. Flying toward lower pressure with the old higher altimeter setting puts you lower than indicated. <span class="src">PHAK 8, 12</span></p>`,
+      viz: [{ type: "front" }, { type: "front-chart" }],
+      kdr: { k: "Read four front symbols and explain why weather can arrive before the surface front.", d: "Compare reports and chart times to reassess the runway and the route.", r: "Assuming the line marks the edge of hazardous weather.", codes: ["PA.I.C.K3e"] } },
     { id: "ts", label: "Thunderstorms and icing · PHAK 12", title: "Thunderstorms and icing",
       body: `<p>Thunderstorms need <strong>moisture, instability and lift</strong>. During the cumulus stage, updrafts build the cloud. Falling precipitation and downdrafts alongside updrafts mark the mature stage, usually the most violent. Downdrafts dominate as the storm dissipates. <span class="src">PHAK 12</span></p>`,
       viz: { type: "tslife" },
@@ -95,6 +98,30 @@ export default {
 };
 
 export const reasoning = {
+  "mass": {
+    question: "Cold, dry air leaves a clear shoreline and crosses much warmer water. Why look for snow on the far shore?",
+    why: "The lake can add heat and moisture from below. Rising air cools and may form narrow bands of cloud and snow. A small change in wind can shift the band to another airport.",
+    change: "Warm, humid air crosses colder water instead. Would you still expect those rising currents?",
+    answer: "Cooling from below reduces mixing. Fog or low stratus is possible if the lowest air reaches its dew point. Compare observations along the coast.",
+    find: "lake effect snow,air mass modification,source regions,continental polar cP,maritime tropical mT,arctic",
+    source: "AWH 11",
+  },
+  "front": {
+    question: "Which air rises at a cold front? Does that change at a warm front?",
+    why: "Warm air rises in both. A cold wedge can force it up abruptly. At a warm front the advancing warmer air climbs a gentler slope that can extend well ahead of the boundary.",
+    change: "The rain eases and the air turns cooler. Does that settle the decision to depart?",
+    answer: "No. A wind shift and gusts can leave a stronger crosswind. Recheck storms, outflow, the latest wind and runway options along with ceilings and visibility.",
+    find: "warm front rising air,cold front slope,frontal passage,pressure trend,wind shift",
+    source: "AWH 11 · PHAK 12",
+  },
+  "front/2": {
+    question: "At 15Z your field is east of a warm front. Can low ceilings arrive before the surface front crosses the airport?",
+    why: "Yes. The warm air can rise over colder air well ahead of the line. Watch the ceiling fall between 15Z and 18Z while the warm front stays west of the airport.",
+    change: "Now the analysis shows alternating triangles and semicircles. Does that always mean slow movement?",
+    answer: "Check their sides. Opposite sides with alternating blue and red mean a stationary front. Purple shapes on the same side mark an occlusion, which may be moving.",
+    find: "stationary front,occluded front,map symbols,surface analysis,front moving through airport",
+    source: "AWH 11, 25",
+  },
   "fog": {
     question: "The coast is still foggy at noon with wind blowing in from the ocean. Did the forecast have to be wrong?",
     why: "Moist air moving over a colder surface can keep reaching saturation even in daylight. Ask what the wind is delivering before counting on sunshine to clear advection fog.",
