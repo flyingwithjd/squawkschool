@@ -119,7 +119,7 @@ export const PROMPTS = {
   "ap6/gun": ["How does a flashing green signal change meaning between the ground and the air?", "Flashing green"],
 
   "ap7/ctaf": ["Which name belongs at both ends of your call, and why?", "Begin and end"],
-  "ap7/rwy": ["Reverse the wind. Which runway would you favor now, and what did you compare?", "Use the runway"],
+  "ap7/rwy": ["Reverse the wind. Which runway would you favor now, and what did you compare?", "Which runway fits the wind"],
   "ap7/entry": ["How would you reach the downwind entry if you approached from the other side of the field?", "Coming from"],
   "ap7/twr": ["Which words in the clearance tell you whether you may begin the takeoff roll?", "Line up and wait"],
 
@@ -158,7 +158,7 @@ export const PROMPTS = {
   "gl5/terms": ["Move the same bag farther from the datum. Which of weight, arm and moment change?", "Follow the bag."],
   "gl5/calc": ["Plot the same loading in both envelopes. Would it be within limits in both categories?", "Read the two"],
   "gl5/wbgraph": ["Which value do you carry from the loading graph to the envelope, and what do you plot it against?", "The second graph"],
-  "gl5/shift": ["What happens to weight and CG when the same load moves from the rear to the front?", "When you move"],
+  "gl5/shift": ["What happens to weight and CG when the same load moves from the rear to the front?", "Moving a load?"],
   "gl5/effects": ["How would moving the CG affect handling even if the airplane’s total weight stayed the same?", "Too far forward."],
   "gl5/da": ["Compare the starting temperature with standard for the pressure altitude. Which way does it shift density altitude?", "Standard temperature"],
   "gl5/speeds": ["Compare the two climb speeds at higher altitudes. What happens as you approach the ceiling?", "service ceiling"],
@@ -179,7 +179,7 @@ export const PROMPTS = {
   "gl7/local": ["With the wind crossing the ridge, where would you expect descending air?", "Now try Ridge"],
   "gl7/stab": ["Compare the parcel with its surroundings after lifting it. Would it keep rising or sink back?", "Stable air"],
   "gl7/moist": ["Narrow the temperature and dew point spread. What happens to the estimated cloud base?", "dew point is"],
-  "gl7/cloud": ["Which cloud layer sets the ceiling, and how could a lower layer be present as well?", "A ceiling"],
+  "gl7/cloud": ["Which cloud layer sets the ceiling, and how could a lower layer be present as well?", "The first broken or overcast layer"],
   "gl7/fog": ["What distinguishes air moving over a cold surface from air cooling in place overnight?", "Advection fog"],
   "gl7/precip": ["What does a report of ice pellets suggest about the air above you?", "Ice pellets"],
   "gl7/mass": ["How would passing over a warmer surface change the stability of the same air mass?", "Over a warmer"],

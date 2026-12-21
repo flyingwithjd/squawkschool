@@ -9,7 +9,7 @@ export async function loadModel(id) {
   return models[id];
 }
 const button = (text, onclick, cls="")=>h("button",{type:"button",class:cls,onclick},text);
-export async function mount(host,{id, draft={}, test=false, onAnswer, onNext, nextLabel}={}) {
+export async function mount(host,{id, draft={}, test=false, exploreOnly=false, onAnswer, onNext, nextLabel}={}) {
   const m = await loadModel(id);
   if (!host.isConnected) return;
   const {name, ability} = lookup(id);
@@ -22,7 +22,8 @@ export async function mount(host,{id, draft={}, test=false, onAnswer, onNext, ne
   const title = h("h3",{tabindex:"-1"},name);
   const action = button("",()=>switchMode(!draft.testing),"expt-toggle");
   const source = h("div",{class:"expt-note"},m.source);
-  panel.append(h("div",{class:"expt-top"},tag,title,action),left,body);
+  if(!exploreOnly)panel.append(h("div",{class:"expt-top"},tag,title,action));
+  panel.append(left,body);
   host.append(panel);
 
   function show(result) {
@@ -132,5 +133,5 @@ export async function mount(host,{id, draft={}, test=false, onAnswer, onNext, ne
     testing ? check() : explore();
     if (!initial) focus();
   }
-  switchMode(draft.testing ?? test,true);
+  switchMode(!exploreOnly && (draft.testing ?? test),true);
 }

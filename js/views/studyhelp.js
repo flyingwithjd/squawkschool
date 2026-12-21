@@ -57,6 +57,7 @@ export function openStudyDialog(main, trigger, title, body) {
     if (trigger.isConnected) trigger.focus({ preventScroll: true });
   };
   dialog.showModal();
+  return dialog;
 }
 
 export function initStudyHelp(main) {

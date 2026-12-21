@@ -16,7 +16,7 @@ function indexHandbook(groups) {
     for (const key of group.split("|")) if (key) handbook.set(key, i + 1);
   });
 }
-const normalizeQuery = q => normalize(q)
+export const normalizeQuery = q => normalize(q)
   .replace(/^(?:what (?:is|are|does)|how (?:do i|to)|explain|define) (?:a |an |the )?/, "")
   .replace(/\s+mean$/, "");
 export function handbookPage(q) {

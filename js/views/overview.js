@@ -239,10 +239,11 @@ export function course(host) {
   function filtered() { const sub = f.subj && SUBJECTS.find((s) => s.id === f.subj); return [...new Set(allLessons())].filter((id) => !sub || sub.lessons.includes(id)); }
   // Keep the picker independent of the optional lesson text. If a request
   // fails, title and term results still work and the next search can retry.
-  let text, loading;
+  let text, loading, examples;
   function expandSearch() {
     if (text || loading) return;
-    loading = loadSearchText().then(data => {
+    loading = Promise.all([loadSearchText(),import("./examples.js?v=c7741bf882").catch(()=>null)]).then(([data,library]) => {
+      examples = library;
       loading = null;
       text = data;
       if (f.q.trim() && list.isConnected && !list.contains(document.activeElement)) draw();
@@ -258,7 +259,9 @@ export function course(host) {
   function definition(button, trigger) {
     const entry = dictionary.get(button.dataset.term);
     const src = entry.src ? `<p class="src">${esc(entry.src)}</p>` : "";
-    openStudyDialog(host, trigger, entry.term, `<p>${entry.def}</p>${src}`);
+    const match=examples?.illustration(entry.term,filtered());
+    const dialog=openStudyDialog(host, trigger, entry.term, `<p>${entry.def}</p>${src}${match?examples.exampleButton(match):""}`);
+    if(match)dialog.querySelector(".concept-show").onclick=()=>examples.showExample(host,trigger,match,dialog);
   }
   list.onclick = e => {
     const button = e.target.closest("button[data-term]");
@@ -269,20 +272,31 @@ export function course(host) {
   function draw() { const q = f.q.trim();
     tabs.hidden = index.hidden = !!(q || f.subj);
     sub.parentElement.classList.toggle("selected",tabs.hidden);
+    const nextCard=p.querySelector(".study-next");
+    if(nextCard)nextCard.hidden=tabs.hidden;
     const recent = p.querySelector(".last-opened");
     if (recent) recent.hidden = tabs.hidden;
     reset.hidden = !tabs.hidden;
     for (const b of tabs.querySelectorAll("button")) b.setAttribute("aria-pressed", String(f.stage === +b.dataset.stage));
     if (q) {
-      const r = searchCourse(q, filtered(), text);
+      const allowed=filtered();
+      const r = searchCourse(q, allowed, text);
+      const example=examples?.illustration(q,allowed);
       if (text === undefined) expandSearch();
       const ref = handbookPage(q);
       const source = ref ? `<a class="row srow" href="https://www.faa.gov/sites/faa.gov/files/21_phak_glossary.pdf#page=${ref}" target="_blank" rel="noopener noreferrer"><span class="code">FAA</span><span><span class="t">Pilot’s Handbook glossary</span><span class="s">Page G-${ref} · PDF · Opens in a new tab</span></span><span class="chev" aria-hidden="true">↗</span></a>` : "";
       const empty = loading ? "Searching lesson text…" : !text ? "Lesson text is unavailable. Search a title or term, or try again when connected."
         : f.subj ? "No match in this subject. Clear the filter to search the full course."
         : "No match. Try fewer words or a different spelling.";
-      list.innerHTML = `<div class="list-head section-gap"><span class="label">Results for “${esc(q)}”</span><span class="pct">${r.length + Number(!!ref)}</span></div>` +
-        (r.length || source ? r.map(resultRow).join("") + source : `<p class="dim mt">${empty}</p>`);
+      list.innerHTML = `<div class="list-head section-gap"><span class="label">Results for “${esc(q)}”</span><span class="pct">${r.length + Number(!!ref) + Number(!!example)}</span></div>` +
+        (r.length || source ? r.map(resultRow).join("") + source : example?"":`<p class="dim mt">${empty}</p>`);
+      if(example){
+        const first=list.querySelector(".srow");
+        const start=first?.dataset.term&&r[0]?.w===-1?first:list.querySelector(".list-head");
+        start.insertAdjacentHTML("afterend",examples.exampleButton(example));
+        const show=list.querySelector(".concept-show");
+        show.onclick=()=>examples.showExample(host,show,example);
+      }
       return;
     }
     if (f.subj) { const ids = filtered(); list.innerHTML = ids.length ? byStage(ids) : `<p class="dim mt">Nothing matches.</p>`; return; }
@@ -295,6 +309,7 @@ export function course(host) {
       const first = list.querySelector(".srow:not([target])");
       if (first?.dataset.term) definition(first, inp);
       else if (first) first.click();
+      else if (list.querySelector(".concept-show")) list.querySelector(".concept-show").click();
       else list.querySelector("a[target]")?.focus();
     };
     e.preventDefault();

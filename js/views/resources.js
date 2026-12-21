@@ -53,26 +53,41 @@ export function tools(host) {
   </div>${foot()}`;
 }
 export async function prepareGlossary(focus) {
-  await loadDictionary();
-  return host => glossary(host, focus);
+  const [,examples]=await Promise.all([loadDictionary(),import('./examples.js?v=c7741bf882').catch(()=>null)]);
+  return host => glossary(host, focus, examples);
 }
-function glossary(host, focus) {
+function glossary(host, focus, examples) {
   const p = page(host);
   const G = Object.fromEntries(dictionary);
   const keys = Object.keys(G).sort(); const slug = (k) => k.replace(/\s+/g, "-");
   p.innerHTML = `<section class="hero"><span class="label">Glossary</span><h1>Terms, plainly</h1><p>Every underlined term in a lesson opens its definition. Airspeed symbols like V<sub>FE</sub> are explained with the dial in <a href="#/lesson/vs1">V-speeds</a>.</p></section>`;
-  const inp = h("input", { type: "search", placeholder: "Search terms and definitions", "aria-label": "Search terms and definitions" }); p.append(h("div", { class: "field", style: "max-width:28rem" }, inp)); const list = h("div", { class: "mt" }); p.append(list);
+  const inp = h("input", { type: "search", autocomplete:"off", placeholder: "Search terms and definitions", "aria-label": "Search terms and definitions" }); p.append(h("div", { class: "field", style: "max-width:28rem" }, inp)); const list = h("div", { class: "mt" }); p.append(list);
   const draw = () => {
     const q = inp.value.trim().toLowerCase(), exact = q && findDefinition(q);
     const matches = keys.filter(k => k !== exact && (!q || k.includes(q) || G[k].def.toLowerCase().includes(q) ||
       (q.length > 2 && G[k].also?.some(a => a.toLowerCase().includes(q)))));
     if (exact && dictionary.has(exact)) matches.unshift(exact);
-    list.innerHTML = matches.map((k) => `<div class="row grow" id="g-${esc(slug(k))}" style="grid-template-columns:1fr;gap:6px"><div class="t">${esc(G[k].term)}</div><div class="s" style="font-size:16px">${G[k].def}${G[k].src ? ` <span class="src">${esc(G[k].src)}</span>` : ""}${G[k].page ? ` <a class="src" href="#/lesson/${esc(G[k].page)}">See lesson →</a>` : ""}${G[k].more ? ` <a class="src" href="${esc(G[k].more[0])}">${esc(G[k].more[1])}</a>` : ""}</div></div>`).join("") || `<p class="dim">No match.</p>`; };
+    list.innerHTML = matches.map((k) => `<div class="row grow" id="g-${esc(slug(k))}" style="grid-template-columns:1fr;gap:6px"><div class="t">${esc(G[k].term)}</div><div class="s" style="font-size:16px">${G[k].def}${G[k].src ? ` <span class="src">${esc(G[k].src)}</span>` : ""}${G[k].page ? ` <a class="src" href="#/lesson/${esc(G[k].page)}">See lesson →</a>` : ""}${G[k].more ? ` <a class="src" href="${esc(G[k].more[0])}">${esc(G[k].more[1])}</a>` : ""}</div></div>`).join("") || `<p class="dim">No match.</p>`;
+    const term=q||focus;
+    const match=term&&examples?.illustration(term);
+    if(match){
+      const entry=list.querySelector("#g-"+CSS.escape(slug(exact||term.toLowerCase())));
+      if(!entry&&!matches.length)list.replaceChildren();
+      (entry||list).insertAdjacentHTML(entry?"beforeend":"afterbegin",examples.exampleButton(match));
+      const show=list.querySelector(".concept-show");
+      show.onclick=()=>examples.showExample(host,show,match);
+    }
+  };
   const visit = visitState();
-  inp.value = visit.filter || "";
-  inp.oninput = () => { visit.filter = inp.value; draw(); };
+  const saved=history.state?.glossaryFilter;
+  inp.value=visit.filter??(typeof saved==="string"?saved:"");
+  inp.oninput=()=>{
+    visit.filter=inp.value;
+    try{history.replaceState({...history.state,glossaryFilter:visit.filter},"");}catch{}
+    draw();
+  };
   draw();
-  if (focus && !visit.filter) { const row = list.querySelector(`#g-${CSS.escape(slug(focus.toLowerCase()))}`); if (row) { row.classList.add("hit"); setTimeout(() => row.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), 60); } } }
+  if (focus && !inp.value) { const row = list.querySelector(`#g-${CSS.escape(slug(focus.toLowerCase()))}`); if (row) { row.classList.add("hit"); setTimeout(() => row.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), 60); } } }
 export function settings(host) { const p = page(host); const st = S();
   p.innerHTML = `<section class="hero"><span class="label">Progress and settings</span><h1>Your study progress</h1><p>Course and Flight Lab progress save in this browser. Export a backup before clearing site data or changing devices. Radio keeps a separate history.</p></section>`;
   const c2 = h("div", { class: "card" }); c2.innerHTML = `<span class="label">New questions per session</span><p class="dim mt" style="font-size:16px">How many new questions each practice session adds, after the ones that are ready to review.</p>`;

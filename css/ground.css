@@ -2535,3 +2535,36 @@ a.tool-row > span:first-child { min-width: 0; }
 .practical-gaps .recall-row {margin:0}
 .practical-gaps details {margin-top:12px}
 .practical-gaps summary {padding-block:9px;cursor:pointer}
+
+/* Quick examples open outside the reading path. */
+.concept-show {
+  display:grid; width:100%; text-align:left; grid-template-columns:38px minmax(0,1fr) auto; align-items:center;
+  padding:12px 15px; gap:13px; margin:12px 0; background:linear-gradient(108deg,#121e2d,#101821);
+  border:1px solid #35475e; border-radius:13px; line-height:1.35; font-weight:600; font-size:17px;
+  color:var(--ink); cursor:pointer;
+}
+.concept-show .label { font-size:11px; letter-spacing:.105em; display:block; margin-bottom:4px; color:var(--acc); }
+.concept-show :is(svg,span:last-child) { color:var(--gold); }
+.concept-show:hover { border-color:var(--acc); }
+.concept-show svg { width:100%; }
+.study-body .concept-show { margin:15px 0 0; font-size:16px; }
+.concept-dialog.study-help {
+  --gutter:clamp(12px,2vw,20px); width:min(948px,100% - 20px);
+  max-height:calc(100dvh - 20px); background:#0d131c;
+}
+.concept-dialog .study-head { z-index:3; }
+.concept-dialog .study-head h2 { margin:0; font-size:clamp(18px,2.5vw,22px); }
+.concept-dialog .study-body { padding:var(--gutter); }
+.concept-demo .viz,.concept-demo .expt { margin:0; }
+.concept-demo .viz > .stage { border-radius:10px; }
+.concept-foot { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding-top:var(--gutter); }
+.concept-foot .btn { min-height:44px; font-size:15px; padding:10px 15px; }
+@media (max-width:540px) {
+  .concept-show { font-size:16px; padding:12px 10px; gap:7px; grid-template-columns:31px minmax(0,1fr) auto; }
+  .concept-show .label { font-size:10px; }
+  .concept-dialog.study-help { width:calc(100% - 12px); --gutter:9px; }
+  .concept-dialog .study-head { padding:6px 5px 6px 13px; }
+  .concept-dialog .study-head h2 { font-size:17px; }
+  .concept-foot .btn { font-size:14px; padding:9px 10px; }
+}
+@media (max-width:370px) { .concept-foot .btn { flex:1; min-width:0; text-align:center; } }

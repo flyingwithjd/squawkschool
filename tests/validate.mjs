@@ -10,14 +10,40 @@ console.warn = ow; console.error = oe;
 const G0 = (await import("../data/glossary.js")).default || {}; const nk = (k) => k.toLowerCase().replace(/[’']/g, "'").trim();
 const G = Object.fromEntries(Object.keys(G0).map((k) => [nk(k), 1])); const hasG = (k) => [k, k.replace(/s$/, ""), k.replace(/es$/, ""), k.replace(/ies$/, "y")].some((x) => G[x]);
 let bad = 0; const missingG = new Set(); const report = [];
+const { PROMPTS } = await import("../data/lesson-prompts.js");
+const { ANSWERS } = await import("../data/lesson-answers.js");
+const { ACTIVITIES } = await import("../data/activities.js");
+const inspected = new Set();
+const plain = s => s.replace(/<[^>]+>/g,"").replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g,"$1")
+  .replace(/&amp;/g,"&").replace(/&nbsp;/g," ").replace(/[’‘]/g,"'").replace(/\s+/g," ").toLowerCase();
+// Catch stale recall links as soon as a paragraph is edited. Browser checks
+// also exercise the actual focus target, active tab and return button.
+function checkLessonLinks(section,key) {
+  inspected.add(key);
+  const viz = [].concat(section.viz||[]);
+  if(viz.some(v=>v.type==="scenario"))return;
+  const [,phrase,tab=0] = PROMPTS[key] || [];
+  const source = [section.first?.text,section.body,section.body2].filter(Boolean);
+  if(!phrase||!source.some(body=>plain(body).includes(plain(phrase)))) {
+    console.log("BROKEN READING LINK",key,phrase);bad++;
+  }
+  if(!ANSWERS[key] || (viz.length && !viz[tab]) ||
+    (viz.length && !viz[0].opts?.ramp && ACTIVITIES[key]?.length!==viz.length)) {
+    console.log("BAD RECALL ACTIVITY",key,tab);bad++;
+  }
+}
 const chk = (c, where) => { if (!acs.has(c) || (extra && !extra[c])) { console.log("BAD ACS", c, where); bad++; } };
 for (const id of Object.keys(LESSONS)) {
   const L = LESSONS[id]; let t = null; try { t = (await import(`../data/text/${id}.js`)).default; } catch (e) { console.log("NO TEXT", id, e.message); }
   if (L.oral && L.oral.length) { console.log("ORAL ITEMS LEFT", id); bad++; }   // oral items were retired
   for (const q of L.questions || []) { if (q.type === "order") { if (!q.items || q.items.length < 3) { console.log("BAD ORDER", q.id); bad++; } } else if (!q.c || q.c.length < 2 || q.a !== 0 || !q.why || !q.src) { console.log("BAD Q", q.id); bad++; } }
-  if (t) for (const s of t.sections || []) { [].concat(s.kdr?.codes || []).flatMap((x) => String(x).split(/,\s*/)).filter(Boolean).forEach((c) => chk(c, id + " " + s.id)); const txt = (s.body || "") + (s.body2 || ""); for (const m of txt.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)) { const k = nk(m[2] || m[1]); if (!hasG(k)) missingG.add(k); } }
-  report.push([id, (L.questions || []).length, t ? (t.sections || []).length : 0]);
+  const sections=[...(t?.sections||[])];
+  if(L.textx)sections.push(...(await import(`../data/text/x/${id}.js`)).default.sections);
+  for (const s of sections) { checkLessonLinks(s,id+"/"+s.id); [].concat(s.kdr?.codes || []).flatMap((x) => String(x).split(/,\s*/)).filter(Boolean).forEach((c) => chk(c, id + " " + s.id)); const txt = (s.body || "") + (s.body2 || ""); for (const m of txt.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)) { const k = nk(m[2] || m[1]); if (!hasG(k)) missingG.add(k); } }
+  report.push([id, (L.questions || []).length, sections.length]);
 }
+for(const key of Object.keys({...PROMPTS,...ANSWERS,...ACTIVITIES}))if(!inspected.has(key)){console.log('ORPHAN READING LINK',key);bad++;}
+console.log('lesson pages',inspected.size);
 console.table(report.map(([id, q, s]) => ({ id, q, s })));
 console.log("questions", Object.keys(QUESTIONS).length, "bad", bad);
 console.log("missing glossary", [...missingG].sort().join(" | "));
