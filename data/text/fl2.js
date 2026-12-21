@@ -1,28 +1,75 @@
 export default {
   sections: [
-    { id: "att", label: "Attitude flying · AFH 3", title: "Attitude flying: outside, then inside",
-      body: `<p>You fly the airplane by putting the nose and wings in a <strong>picture</strong> against the horizon. Then you glance at the instruments to confirm the result and go back outside. About 90% of your attention is outside. <span class="src">AFH 3</span></p>
-<p>Each primary control acts mainly about one axis. Compare the airplane’s motion with the control surface that moves.</p>`,
-      viz: { type: "controls", opts: { mode: "primary" } },
-      body2: `<p>Set the attitude, let the airplane settle, then <strong>trim</strong> away the pressure. Attitude first, then trim; trim is not a steering control. <span class="src">AFH 3</span></p>`,
+    { id: "att", label: "Attitude flying · AFH 3", title: "Reading the horizon",
+      body: `<p>Straight-and-level flight, turns, climbs and descents are the four fundamentals. Your first job is to notice small changes before the airplane gets far from where you want it.</p>
+<p><strong>Set the attitude</strong> using the outside picture. Compare the cowling with the natural horizon for pitch. Compare the wings with it for bank. Pick a distant point ahead as a heading reference, then keep scanning for traffic. A sloping ridge or a cloud bank can give you a false horizon. <span class="src">AFH 3</span></p>
+<p>The FAA describes four parts of attitude control. Pitch and bank establish the picture, power changes the energy available and trim relieves steady pressure. Use the controls to hold the attitude while the speed settles. Trim in small steps so you can relax your grip and still feel a change. <span class="src">AFH 3</span></p>`,
+      viz: [{ type: "controls", opts: { mode: "primary" } }, { type: "sight-picture" }],
+      body2: `<h3>Bring the view inside for a moment</h3>
+<p>The attitude indicator should agree with the horizon. The altimeter, heading indicator, vertical speed and airspeed tell you what the airplane is doing. If the nose looks level but the altimeter is unwinding, make a small correction and check the trend again.</p>
+<p>In good visual conditions the FAA suggests keeping about 90% of your attention outside. A quick glance inside answers a specific question, such as “Am I still at 3,500 feet?” Then get back to the horizon and traffic scan. This habit of using both outside and instrument references is called <strong>integrated flight instruction</strong>. <span class="src">AFH 3</span></p>`,
       kdr: { k: "Attitude, power and trim; integrated flight instruction.", d: "Hold altitude and heading by outside references.", r: "Fixating on the instruments.", codes: ["PA.I.F.K3"] } },
-    { id: "turn", label: "Turns · AFH 3", title: "Turns: bank, rudder and back pressure",
-      body: `<p>A turn needs three things at once. Aileron sets the bank. Rudder cancels <strong>adverse yaw</strong>, the drag of the down aileron pulling the nose the wrong way. Back pressure adds lift, because tilted lift has to keep holding up the airplane. <span class="src">AFH 3</span></p>
-<p>Shallow turns (under about 20°) tend to roll out; medium turns (20–45°) hold their bank; steep turns tend to keep steepening. Choose each axis to see how the airplane rotates.</p>`,
-      viz: { type: "axes" },
-      body2: `<p>In a steep turn the outside wing travels farther each second and develops more lift. This [[overbanking tendency]] may take a little opposite aileron to hold a steady bank. Keep the turn coordinated. <span class="src">AFH 3</span></p>
-<p><strong>Will the same bank fit the same turn?</strong> In a coordinated level turn at the same bank, doubling true airspeed halves the [[rate of turn]] and quadruples the [[turn radius]]. Going from 90 to 120 KTAS takes about 78% more radius through the air. Wind also moves your path across the ground. Plan room early, especially on base to final. <span class="src">PHAK 5-38–5-39</span></p>`,
+    { id: "turn", label: "Turns · AFH 3", title: "How much room will the turn take?",
+      body: `<p>A turn needs a sideways force. Bank the airplane and lift tilts with the wings. The horizontal component bends your path. To stay level, increase total lift enough that the vertical component still supports the airplane.</p>
+<h3>Try a right turn</h3>
+<ol><li><strong>Look first.</strong> Clear the area and pick a reference for the new heading. Check for traffic throughout the turn.</li>
+<li><strong>Roll in.</strong> Apply right aileron and enough right rudder for coordination. The left aileron goes down. That wing makes more lift and drag, so the nose tends to yaw left. This is [[adverse yaw]].</li>
+<li><strong>Hold the bank.</strong> Ease the roll input as you reach the bank you want. Adjust rudder for coordination, back pressure for altitude and power as needed for speed. Check the horizon, the ball and the altitude trend.</li>
+<li><strong>Roll out.</strong> Start before you reach the desired heading. Half the bank angle is a starting estimate for lead. At 30° of bank, begin about 15° early. Coordinate with rudder and ease the added back pressure as the wings level. <span class="src">AFH 3</span></li></ol>`,
+      viz: { type: "turn-space" },
+      body2: `<p>A shallow turn under about 20° tends to roll out. At a medium bank of about 20–45°, many trainers tend to hold the bank. In a steep turn the outside wing travels farther each second and can develop more lift. This [[overbanking tendency]] may call for slight opposite aileron. <span class="src">AFH 3</span></p>
+<h3>Why does a faster airplane turn wider?</h3>
+<p>At the same bank in a coordinated level turn, the same sideways acceleration has to turn a larger velocity. Doubling true airspeed halves the [[rate of turn]]. You travel twice as fast for twice as long, so the [[turn radius]] quadruples. Going from 90 to 120 KTAS (knots true airspeed) takes about 78% more radius through the air. <span class="src">PHAK 5-38–5-40</span></p>
+<p>Wind also moves the path across the ground. A tailwind on base can carry you past final. Plan for it early. A steep, skidding correction near the ground risks a stall and spin. If the approach becomes unstable, go around. <span class="src">AFH 5, 9</span></p>`,
       kdr: { k: "Adverse yaw, overbanking, lift in a turn.", d: "Coordinated turns to a heading.", r: "Uncoordinated flight.", codes: ["PA.V.B.K3", "PA.V.B.R5"] } },
-    { id: "climb", label: "Climbs and descents · AFH 3", title: "Climbs and descents: pitch and power",
-      body: `<p>To climb, raise the nose to the climb attitude, add full power and right rudder, then trim. In the 172S, VY is 74 KIAS and VX is 62 KIAS at sea level. <span class="src">POH 4</span></p>
-<p>Lead the level-off by about 10% of the climb rate: 50 ft early at 500 fpm. Keep climb power until you reach cruise speed, then set cruise power and trim. To descend, reduce power and hold the attitude for the airspeed you want. <span class="src">AFH 3</span> <span class="dim">Confirm with your CFI and your aircraft's POH.</span></p>`,
+    { id: "climb", label: "Climbs and descents · AFH 3", title: "Managing a climb, level-off and descent",
+      body: `<p><strong>Climb.</strong> Clear the area. Set the climb attitude and recommended power together, using rudder to stay coordinated. In a 172S, expect more right rudder with high power at low speed. Check the airspeed and adjust pitch, then trim as speed settles. Maintain a lookout around the nose.</p>
+<p>The 172S example at sea level, maximum weight and flaps up uses 74 KIAS for best rate (VY) and 62 KIAS for best angle (VX). Choose the climb speed for the job and use the handbook for your airplane and altitude. <span class="src">POH 4</span></p>
+<p><strong>Lead the level-off.</strong> The flight path takes time to bend. As a first estimate, take 10% of the climb rate in feet per minute. At 500 fpm, start easing the nose down about 50 ft before the target. For 3,500 ft, that means about 3,450 ft. Adjust for the airplane’s response. Hold altitude as you let the airplane accelerate, set cruise power as you reach the desired speed, check coordination and trim. <span class="src">AFH 3</span></p>
+<p><strong>Descend.</strong> Check below and ahead. For a normal constant-speed descent in the same configuration, ease the power back and adjust pitch to keep the speed you want. If you’re descending too rapidly at that speed, add a little power while adjusting pitch to hold speed. Recheck and trim. Begin the return to level flight <em>above</em> the assigned altitude and restore the power needed for level flight. <span class="src">AFH 3, 4</span></p>`,
       viz: { type: "worked", opts: { example: "fl2/climb" } },
       kdr: { k: "Climb speeds; level-off lead; power vs pitch.", d: "Climbs and descents to an altitude at a target speed.", r: "Climbing turns without right rudder; poor lookout in a climb.", codes: ["PA.I.F.K3"] } },
   ],
   prep: {
-    expect: ["Straight-and-level with the nose on a reference point.", "Medium turns left and right to headings.", "Climbs at VY and descents, with level-offs at assigned altitudes."],
-    chairfly: ["Say each step of a turn entry: clear, aileron plus rudder, stop the roll, back pressure, hold the picture.", "Say a climb entry: pitch, power, right rudder, trim.", "Picture the level-off: 50 ft early at 500 fpm."],
-    mistakes: ["Staring at the instruments instead of the horizon.", "No rudder in turns: the ball slides.", "Forgetting to trim, then fighting the yoke."],
-    debrief: ["Where was the nose against the horizon in level flight?", "Which way did the ball go when you rolled into a left turn without rudder?", "How much did you lose or gain in altitude during turns?"],
+    expect: ["Straight-and-level flight using the horizon and a distant reference.", "Medium turns both ways to assigned headings.", "Climbs and descents to an altitude at a target speed."],
+    chairfly: ["Talk through a coordinated right turn from 360° to 090°. At 30° of bank, when will you start rolling out?", "Picture the sight line over the nose in a climb. How will you keep checking for traffic?", "Plan a level-off at 3,500 ft from both directions. When will you change power?"],
+    mistakes: ["Watching a needle so long that you miss a change outside.", "Holding roll-in pressure after reaching the target bank.", "Trimming again and again while the speed is still changing."],
+    debrief: ["How much space was there between the cowling and the horizon?", "What happened to the nose just as you began to bank?", "How would you change the lead on your next level-off?"],
+  },
+};
+
+// Questions for discussion, a causal explanation and a second case with one change.
+export const reasoning = {
+  "att": {
+    question: "You let go of the steady pull and the nose drops. What was your hand doing that trim could do for you?",
+    why: "Your hand was holding the elevator against a steady force. Establish the attitude and power you want, let the speed settle, then trim away that force while holding the picture steady.",
+    change: "You increase power and the airplane speeds up. Should the same trim setting still feel right?",
+    answer: "Maybe briefly. Airspeed and propeller slipstream change the forces at the tail. Check attitude and speed, then trim for the new condition.",
+    find: "trim pressure, holding back pressure, elevator trim, pitch power trim",
+    source: "AFH 3 · PHAK 6",
+  },
+  "att/2": {
+    question: "Can the nose look high while the airplane holds altitude?",
+    why: "Yes. Pitch tells you where the nose points. A wing at a positive angle of attack can support level flight with the nose slightly raised. Altitude and vertical speed help confirm the path.",
+    change: "The horizon slopes up to your right. Which wing is low if the horizon is reliable?",
+    answer: "The right wing. Cross-check bank on the attitude indicator and the direction of the heading change in a coordinated turn.",
+    find: "sight picture, visual references, horizon, inside outside scan, integrated flight instruction",
+    source: "AFH 3 · PHAK 8",
+  },
+  "turn": {
+    question: "You fly the same bank a little faster. Will the turn still fit?",
+    why: "A coordinated level turn at a given bank supplies the same sideways acceleration. More speed means more time to change heading and more distance covered each second. A small speed increase can use a surprising amount of room.",
+    change: "Instead of increasing airspeed, you get a tailwind on base. What happens to the track?",
+    answer: "The turn through the air can stay the same size, but the wind moves it across the ground. Allow for the drift early and go around if the approach becomes unstable.",
+    find: "turn radius, turn rate, overbanking, rollout lead, base tailwind, speed squared",
+    source: "PHAK 5 · AFH 3, 9",
+  },
+  "climb": {
+    question: "Why start easing the nose down before you reach the assigned altitude?",
+    why: "The airplane still has upward motion as you lower the pitch. It takes time to curve the flight path back to level. A faster climb usually needs more lead.",
+    change: "You’re descending instead. On which side of the target altitude do you start leveling off?",
+    answer: "Above it. You will keep losing height during the transition. Set the power and attitude needed to hold the altitude and check airspeed before trimming.",
+    find: "level off lead, climb rate, descent rate, pitch and power",
+    source: "AFH 3, 4",
   },
 };

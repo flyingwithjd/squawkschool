@@ -278,4 +278,30 @@ export const transfers = {
     "It can lengthen the float and use up stopping room", "It rapidly removes excess airspeed near the runway",
     "Less induced drag makes the excess speed last longer. Go around early if a safe touchdown and stop are in doubt. Forcing the nose down can lead to a bounce or a nosewheel-first landing.", "PHAK 5 · AFH 9"
   ],
+  // fl2 · The Four Fundamentals
+  "fl2-04": [
+    "The ridge ahead slopes down to your right, but a flat horizon is visible farther away. Which line is the better bank reference?",
+    "The distant natural horizon", "The closer mountain ridgeline",
+    "A sloping ridge can make level wings look banked. Use a reliable horizon and confirm with the attitude indicator."
+  ],
+  "fl2-03": [
+    "After leveling off, you accelerate and need steady forward pressure. What should you do as speed stabilizes?",
+    "Hold the new attitude and retrim", "Release the pressure and keep the climb trim",
+    "The forces on the tail have changed. Use the controls to hold the intended attitude, then trim away the sustained push."
+  ],
+  "fl2-05": [
+    "You’re rolling out of a right turn with left aileron. Which way does adverse yaw tend to move the nose now?",
+    "Toward the right", "Toward the left",
+    "The right aileron goes down to lift the right wing. Its added drag can yaw the nose right. Coordinate the left roll with rudder."
+  ],
+  "fl2-06": [
+    "You level the wings but keep all the extra back pressure used in the turn. At the same speed, what tends to happen?",
+    "The airplane starts to climb", "The airplane starts to descend",
+    "As the wings level, more of that lift points up. Ease the added pressure in step with the changing bank."
+  ],
+  "fl2-10": [
+    "Your climb rate drops from 800 to 400 fpm as you near 4,000 ft. About where would you start leveling off now?",
+    "Near 3,960 ft", "Near 3,920 ft",
+    "Use the current rate. At 400 fpm, 10% suggests 40 ft of lead. Keep checking the trend during the transition."
+  ],
 };

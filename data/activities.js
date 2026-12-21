@@ -91,8 +91,8 @@ export const ACTIVITIES = {
   "gl3/ge": ["Move the wing closer to the runway. Watch the vortices and the induced drag bar."],
   "gl3/atmo": ["Raise the altitude to 18,000 ft. Compare the pressure with sea level.", "Keep elevation and altimeter setting fixed. Raise the temperature and compare the bars."],
   // FL2 · The Four Fundamentals
-  "fl2/att": ["Move the yoke in one direction at a time. Watch the nose and wingtips against the background."],
-  "fl2/turn": ["Compare Roll and Yaw. Watch the wingtips first, then the nose."],
+  "fl2/att": ["Move the yoke in one direction at a time. Watch the nose and wingtips against the background.", "Compare each view with the cowling. Predict the bank and pitch, then uncover the instruments."],
+  "fl2/turn": ["Compare 90 and 120 kt at the same bank. Then keep the speed and change the bank."],
   "fl2/climb": ["Compare Level with Climb. Which line tells you the airplane is gaining height?"],
   // FL3 · Slow Flight & Stalls
   "fl3/slow": ["Move the slider toward the top of the lift curve. Look for changes in the airflow."],
@@ -402,7 +402,7 @@ export const OPENERS = {
   "gl3/ge": "The wing is just above the runway. What changes as it gets closer?",
   "gl3/atmo": "Compare air pressure at different heights, then see what a hot day changes.",
   "fl2/att": "Use the horizon as your reference. What does the airplane look like when it banks?",
-  "fl2/turn": "Watch the airplane from behind. Which movement tips the wings? Which swings the nose?",
+  "fl2/turn": "Watch what happens to the space you need when you enter the turn faster.",
   "fl2/climb": "A high nose alone doesn’t tell you whether the airplane is climbing.",
   "fl3/slow": "You’re flying slowly. How much room is left before the wing stalls?",
   "fl3/stall": "How might a turn change the speed at which a stall occurs?",

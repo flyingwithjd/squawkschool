@@ -1,7 +1,7 @@
 // Original teaching diagrams. Angles and distances are schematic except
 // where a marked scale is present. Nothing here is a navigation chart.
 import { esc } from "../core/util.js?v=c7741bf882";
-import {aircraft,hangar,pine} from "./drafting.js?v=c7741bf882";
+import {aircraft,hangar,pine,ridges} from "./drafting.js?v=c7741bf882";
 const ink="#e2ebf6", soft="#abc0d7", dim="#4a627d", bg="#0c1724", navy="#17283b",
   gold="#ffc15f", pale="#ffe9b1", cyan="#76d1e6", risk="#ff9780";
 const line=(d,c=dim,w=1,dash="")=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${dash ? `stroke-dasharray="${dash}"`:""}/>`;
@@ -221,11 +221,14 @@ const charts = {
       label(43,64,"Wing",soft,12);
   },
   climb(i) {
-    return horizon()+ground()+line("M16 72H286",dim,1,"6 4")+
-      line(i?"M16 103L258 24":"M16 72L269 72",cyan,1.7,"5 4")+
-      profile(140,i?62:72,i?-15:-2,1.9)+arrow(140,119,140,i?91:98,soft,1.3)+
-      label(13,23,i?"Climbing":"Level",ink,14,"start")+
-      label(151,136,i?"Height increasing":"Height constant",soft);
+    return `<g transform="scale(.83333 1)">${ridges(126,27)}</g>`+times(18,j=>pine(11+j*16,126,.33+(j%4)*.1))+
+      hangar(237,126,.75)+line("M0 126H300",soft)+
+      line(i?"M6 104L83 83M190 54L287 28":"M6 72H82M190 72H288",cyan,1.8,"5 4")+
+      (i?line("M6 104H206",dim,1,"3 5"):"")+
+      aircraft(133,i?70:72,136,i?18:4)+
+      label(13,20,i?"Climbing":"Level",ink,14,"start")+
+      label(286,20,i?"Altitude ↑":"Altitude →",cyan,13,"end")+
+      label(148,144,i?"Height increasing":"Height constant",soft);
   },
   balance(i) {
     const bag=(x,on)=>rect(x-13,35,26,19,on?"#63442b":navy,3,on?gold:dim)+line(`M${x-5} 35v-5h10v5`,on?gold:dim,2);
