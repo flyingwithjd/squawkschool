@@ -16,3 +16,11 @@ export function windTriangle(course, from, kt, tas) {
   const heading = circle(course + correction / rad);
   return {angle, cross, head, along, correction: correction / rad, heading, gs: along - head};
 }
+
+// Decode a winds and temperatures aloft group. An unsigned temperature is negative.
+export function windGroup(code){
+  const direction=+code.slice(0,2), fast=direction>36, tail=code.slice(4);
+  return {direction:code.startsWith("9900")?null:(direction-(fast?50:0))*10,
+    variable:code.startsWith("9900"),knots:code.startsWith("9900")?null:+code.slice(2,4)+(fast?100:0),
+    temp:tail?(tail.match(/^[+-]/)?Number(tail):-Number(tail)):null};
+}

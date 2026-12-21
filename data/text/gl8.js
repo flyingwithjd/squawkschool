@@ -72,6 +72,14 @@ export default {
 };
 
 export const reasoning = {
+  "fbcalc": {
+    question: "Why does a headwind on the return cost more time than the outbound tailwind saves?",
+    why: "Travel time is distance divided by groundspeed. A slower ground leg exposes you to the headwind for longer. The outward and return speed changes are equal, but the time changes are different.",
+    change: "You turn north at 110 kt true airspeed. The wind is now directly across the track at 42 kt. Will you still make 110 kt over the ground along that track?",
+    answer: "No. Part of your airspeed must cancel sideways drift. Turning about 22° into the wind leaves roughly 102 kt along the intended course.",
+    find: "wind correction angle, round trip headwind, crosswind groundspeed, forecast levels, true versus magnetic, tailwind climb tradeoff",
+    source: "PHAK 16 · AWH 27.2 · 14 CFR 91.159",
+  },
   "catgame": {
     question: "Why can an airport with clouds at 800 ft still show green?",
     why: "The station color uses the ceiling and visibility. Few or scattered clouds leave at least half the sky open and don’t set a ceiling. You still have to avoid the clouds.",

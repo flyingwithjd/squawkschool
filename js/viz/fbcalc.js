@@ -1,45 +1,95 @@
-// Winds aloft (FB) to groundspeed: pick the altitude with the best wind for your true course (PHAK 13; AWH).
-// Made-up forecast in the real format, never current weather. Static scene: redraws only on input or resize.
-import { slider, row } from "./base.js?v=c7741bf882";
-import { pxScene, T, L, C, P, R, ACC, INK, GRAY } from "./kit.js?v=c7741bf882";
-const FB = [[12000, "2742-03"], [9000, "2728+03"], [6000, "2615+09"], [3000, "9900"]];
-function dec(code) { if (code.startsWith("9900")) return { d: 0, s: 0, t: null, lv: true };
-  let d = +code.slice(0, 2) * 10, s = +code.slice(2, 4); if (d > 360) { d -= 500; s += 100; }
-  return { d, s, t: code.length > 4 ? +code.slice(4) : null }; }
-const rad = (a) => (a * Math.PI) / 180;
-export function mount(host) {
-  let tc = 90, tas = 110;
-  const S = pxScene(host, { cls: "fbc", corners: { tl: "Winds aloft → groundspeed", tr: "PHAK 13" } }, draw);
-  slider(row(S.F.ctrl), { label: "True course", min: 0, max: 355, step: 5, value: tc, fmt: (x) => String(x).padStart(3, "0") + "°", oninput: (x) => { tc = x; S.redraw(); } });
-  slider(row(S.F.ctrl), { label: "True airspeed", min: 90, max: 140, step: 5, value: tas, fmt: (x) => `${x} kt`, oninput: (x) => { tas = x; S.redraw(); } });
-  function draw(g, W, H, top) {
-    const ph = W < 520, x0 = ph ? 14 : 28, x1 = W - (ph ? 14 : 28), rh = (H - top - 10) / FB.length;
-    const rows = FB.map(([alt, code]) => { const w = dec(code), rel = rad(w.d - tc), head = w.s * Math.cos(rel), cross = w.s * Math.sin(rel);
-      const gs = Math.sqrt(Math.max(0, tas * tas - cross * cross)) - head; return { alt, code, w, head, gs }; });
-    const best = rows.reduce((a, b) => (b.gs > a.gs ? b : a));
-    const cAlt = x0, cCode = x0 + (ph ? 38 : 92), cRose = cCode + (ph ? 96 : 244), bar0 = cRose + (ph ? 23 : 40), gsMax = 185;
-    rows.forEach((r, i) => {
-      const y = top + 6 + i * rh, ym = y + rh / 2, on = r === best;
-      if (i) L(g, x0, y, x1, y, { stroke: "rgba(242,241,236,.12)", w: 1 });
-      T(g, cAlt, ym - 2, ph ? r.alt / 1000 + "k" : r.alt.toLocaleString(), { size: ph ? 13 : 15, fill: on ? ACC : INK, weight: 600 });
-      T(g, cAlt, ym + 15, "ft", { size: 11, fill: GRAY });
-      T(g, cCode, ym - 2, r.code, { size: ph ? 13 : 15, fill: on ? ACC : INK, weight: 600 });
-      const isa = 15 - (2 * r.alt) / 1000;
-      T(g, cCode, ym + 15, r.w.lv ? (ph ? "light/var" : "light and variable") : `${String(r.w.d).padStart(3, "0")}° ${r.w.s} kt${ph || r.w.t == null ? "" : ` · ${r.w.t} °C (ISA ${r.w.t - isa >= 0 ? "+" : ""}${Math.round(r.w.t - isa)})`}`, { size: 11, fill: GRAY });
-      // little rose: course up (white), wind from its true direction relative to the course (blue)
-      const rr = Math.min(ph ? 14 : 18, rh / 2 - 10); C(g, cRose, ym, rr, { stroke: "rgba(242,241,236,.4)", sw: 1 });
-      P(g, `M${cRose - 4},${ym - rr - 1} L${cRose},${ym - rr - 8} L${cRose + 4},${ym - rr - 1} Z`, { fill: INK, stroke: INK, w: 1 });   // your course, always up
-      if (!r.w.lv) { const a = rad(r.w.d - tc); L(g, cRose + Math.sin(a) * rr * 0.95, ym - Math.cos(a) * rr * 0.95, cRose - Math.sin(a) * rr * 0.55, ym + Math.cos(a) * rr * 0.55, { stroke: ACC, w: 2, arrow: true }); }
-      else C(g, cRose, ym, 2.5, { fill: GRAY });
-      const bw = ((x1 - bar0 - (ph ? 0 : 6)) * Math.max(0, r.gs)) / gsMax, bh = Math.min(22, rh * 0.4);
-      R(g, bar0, ym - bh / 2, bw, bh, { fill: on && bw >= 55 ? ACC : on ? "#564021" : "#2b3f54", stroke: on ? "none" : "rgba(242,241,236,.5)", sw: 1, rx: 3 });
-      const lab = `${Math.round(r.gs)} kt`, inside = bw >= 55;
-      const right = bar0+bw+60 > x1;
-      T(g, inside ? bar0 + bw - 6 : right ? x1 : bar0 + bw + 6, ym + 4, lab, { size: 12, anchor: inside || right ? "end" : "start", fill: on ? (inside ? "#0a0a0a" : ACC) : INK, weight: 600 });
-      if (!ph) T(g, bar0, ym - bh / 2 - 6, r.w.lv ? "light, modeled calm" : r.head >= 0.5 ? `${Math.round(r.head)} kt headwind` : r.head <= -0.5 ? `${Math.round(-r.head)} kt tailwind` : "pure crosswind", { size: 11, fill: GRAY });
+// Four illustrative forecast levels. Compute wind and time in one reference
+// frame, with no legal cruise-altitude recommendation implied by a row.
+import {slider,row} from "./base.js?v=c7741bf882";
+import {pxScene,T,L,C,P,R,planeTop,INK,GRAY} from "./kit.js?v=c7741bf882";
+import {bearing,windGroup,windTriangle} from "./wind-math.js?v=c7741bf882";
+import {h} from "../core/util.js?v=c7741bf882";
+
+const levels=[[12000,"2742-03"],[9000,"2728+03"],[6000,"2615+09"],[3000,"9900"]];
+const fmt=n=>n.toLocaleString("en-US");
+const amber="#ffcc61",cyan="#8edaff";
+export function compareLevels(course,tas){
+  return levels.map(([alt,code])=>{
+    const wind=windGroup(code);
+    const flight=windTriangle(course,wind.direction??0,wind.knots??0,tas);
+    return {alt,code,wind,...flight,minutes:3600/flight.gs};
+  });
+}
+
+function component(r){
+  if(r.wind.variable) return "Calm model";
+  if(Math.abs(r.head)<.5) return "Crosswind";
+  return Math.round(Math.abs(r.head))+" kt "+(r.head<0?"tailwind":"headwind");
+}
+
+export function mount(host){
+  let tc=90, tas=110;
+  const S=pxScene(host,{cls:"fbc",heading:true,corners:{tl:"Practice · winds aloft",tr:"60 NM"}},draw);
+  const course=slider(row(S.F.ctrl),{label:"True course",min:0,max:355,step:5,value:tc,fmt:bearing,
+    oninput:x=>{tc=x;S.redraw();}});
+  slider(row(S.F.ctrl),{label:"True airspeed",min:90,max:140,step:5,value:tas,fmt:x=>x+" kt",
+    oninput:x=>{tas=x;S.redraw();}});
+  const reverse=h("button",{type:"button",class:"chip",onclick:()=>course.set((tc+180)%360)},"Reverse course");
+  row(S.F.ctrl).append(reverse,h("button",{type:"button",class:"chip",onclick:()=>course.set(0)},"Fly north"));
+
+  function draw(g,W,H){
+    const narrow=W<470, inset=narrow?11:20, right=W-inset, top=32;
+    const dial=narrow?Math.round(103+W*.055):W*.48;
+    const bar=dial+(narrow?32:48), span=right-bar, rh=(H-top-5)/4;
+    const rows=compareLevels(tc,tas), fastest=Math.max(...rows.map(r=>r.gs));
+    const best=rows.filter(r=>Math.round(r.gs)===Math.round(fastest));
+    const label=(x,y,txt,sz,fill=INK,anchor="start",weight=500)=>T(g,x,y,txt,{size:sz,fill,anchor,weight,base:"middle"});
+    const head=(x,txt,anchor)=>label(x,17,txt,11,GRAY,anchor);
+    head(inset,"Forecast");
+    head(dial,narrow?"Hdg °T":"True hdg","middle");
+    head(bar,span<150?"GS":"Groundspeed");
+    head(right,"Time","end");
+    rows.forEach((r,i)=>{
+      const y=top+rh*i, mid=y+rh/2;
+      const quick=best.includes(r),accent=quick?amber:INK;
+      if(quick) R(g,0,y,W,rh,{fill:"#ffe6a3",op:.05});
+      L(g,0,y,W,y,{stroke:"#2b3b50",w:1});
+      label(inset,mid-20,fmt(r.alt)+" ft",narrow?12:13,accent,"start",650);
+      label(inset,mid,r.code,narrow?13:15,INK);
+      const wind=r.wind.variable?"Light/var":bearing(r.wind.direction)+" "+r.wind.knots+" kt";
+      label(inset,mid+20,wind,11,GRAY);
+      if(!narrow&&r.wind.temp!=null){
+        const diff=r.wind.temp-(15-2*r.alt/1000);
+        label(inset+96,mid-8,r.wind.temp+" °C",12,INK);
+        label(inset+96,mid+13,"ISA "+(diff>=0?"+":"")+diff,11,GRAY);
+      }
+
+      // The course always runs up the display. The airplane crabs into
+      // the crosswind. The blue arrow points downwind across its rim.
+      const cy=mid-9, rad=Math.min(21,rh/2-17);
+      C(g,dial,cy,rad,{stroke:"#506981",sw:1,fill:"#0b1520"});
+      L(g,dial,cy-rad-4,dial,cy+rad+1,{stroke:GRAY,w:1.2,dash:"3 4"});
+      P(g,`M${dial-3} ${cy-rad+3}l3 -5 3 5`,{stroke:INK,w:1.2});
+      planeTop(g,dial,cy,r.correction,rad*1.34,{stroke:amber,fill:"#231f19",w:1.15});
+      const angle=r.angle*Math.PI/180;
+      if(!r.wind.variable) {
+        const x=dial+Math.sin(angle)*rad,yy=cy-Math.cos(angle)*rad;
+        const arrow=P(g,"M -4 -4 L0 3 4 -4 0 -2 Z",{fill:cyan,stroke:cyan,w:.8});
+        arrow.setAttribute("transform",`translate(${x} ${yy}) rotate(${r.angle})`);
+      }
+      label(dial,mid+24,bearing(r.heading),12,amber,"middle",600);
+      label(bar,mid-18,Math.round(r.gs)+" kt",span<125?12:14,accent,"start",650);
+      label(right,mid-18,Math.round(r.minutes)+(" min"),span<130?12:13,INK,"end");
+      R(g,bar,mid-3,span,6,{fill:"#30435a",rx:3});
+      R(g,bar,mid-3,span*r.gs/185,6,{fill:quick?amber:"#86b5d7",rx:3});
+      label(bar,mid+20,component(r),11,GRAY);
     });
-    S.F.caption(`True course ${String(tc).padStart(3, "0")}° · TAS ${tas} kt · groundspeed`, `Fastest level · ${best.alt.toLocaleString()} ft, ${Math.round(best.gs)} kt`);
-    S.F.explain(`Decode each level: the first two digits × 10 are the true direction the wind blows from, the next two the speed, then the temperature. The code 9900 means light and variable, treated here as calm. Lay that wind against your <strong>true</strong> course (FB winds are true) and compare groundspeeds. These are forecast levels. Choose a legal and safe cruising altitude separately, accounting for terrain, climb time, weather and oxygen. The forecast here is made up, never current weather. <span class="src">PHAK 13 · AWH</span>`);
+
+    S.el.setAttribute("aria-label","True course "+bearing(tc)+". "+rows.map(r=>
+      fmt(r.alt)+" ft, "+r.code+", "+component(r)+", heading "+bearing(r.heading)+" true, "+
+      Math.round(r.gs)+" knots, "+Math.round(r.minutes)+" minutes").join(". "));
+    const first=rows[0], turn=Math.abs(Math.round(first.correction));
+    const why=turn ? `At 12,000 ft the wind comes from the ${first.cross>0?"right":"left"}. Aim ${turn}° into it. Part of your airspeed now counters drift.${first.head===0?" Even with no headwind, groundspeed drops below true airspeed.":""}` :
+      first.head<0 ? "At 12,000 ft the full 42 kt pushes you along. Reverse the course to see why the same wind costs more time on the way back than it saved going out." :
+      "At 12,000 ft you’re flying into 42 kt of wind. Compare the time with the light wind at 3,000 ft.";
+    S.F.caption(bearing(tc)+" true · "+tas+" kt TAS",best.length===1?
+      "Highest GS · "+fmt(best[0].alt)+" ft":"Close call · "+Math.round(fastest)+" kt");
+    S.F.explain(`${why} The blue arrows show where the wind blows. The gold nose points along your true heading. We treat 9900 as calm and compare 60 NM at constant TAS, excluding climb and descent. <strong>These are forecast levels.</strong> Choose a safe and legal cruising altitude separately. <span class="src">AWH 27.2 · PHAK 16</span>`);
   }
-  return { destroy() { S.F.destroy(); } };
+  return {destroy:()=>S.F.destroy()};
 }

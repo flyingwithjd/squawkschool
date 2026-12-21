@@ -1,5 +1,6 @@
 // Small, report-specific sketches. Heights come from the practice tokens.
 // A surface report supplies cloud bases, not the vertical depth of clouds.
+import {windGroup} from "./wind-math.js?v=c7741bf882";
 import { s } from "../core/util.js?v=c7741bf882";
 import {many,group,line,dot,path as stroke,box,poly} from "./plot.js?v=c7741bf882";
 import {aircraft,compass,halo,ridges,pine,hangar,bearing} from "./drafting.js?v=c7741bf882";
@@ -177,11 +178,4 @@ export function weatherStrip(host){
   const ro=new ResizeObserver(()=>{if(host.clientWidth!==lastWidth)redraw()});
   ro.observe(host);
   return {show,destroy:()=>ro.disconnect()};
-}
-
-export function windGroup(code){
-  const direction=+code.slice(0,2), fast=direction>36, tail=code.slice(4);
-  return {direction:code.startsWith("9900")?null:(direction-(fast?50:0))*10,
-    variable:code.startsWith("9900"),knots:code.startsWith("9900")?null:+code.slice(2,4)+(fast?100:0),
-    temp:tail?(tail.match(/^[+-]/)?Number(tail):-Number(tail)):null};
 }

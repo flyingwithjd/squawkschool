@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl8p-04": [
+    "With a 270° true wind at 42 kt, you turn from eastbound to a true course of 360°. What happens to the 42 kt tailwind?",
+    "It becomes a crosswind from the left. Turn the nose west of north to hold course.", "It becomes a crosswind from the right. Turn the nose east of north to hold course.",
+    "Face north on the chart. West is now on your left. A wind from the west pushes you right, so point into it. Some airspeed goes toward canceling drift.", "PHAK 16"
+  ],
   "gl8p-08": [
     "The next report shows 4SM BR SCT006 SCT020. Where does the airport land on the category scale?",
     "MVFR because visibility is 4 SM", "IFR because the ceiling is 600 ft",

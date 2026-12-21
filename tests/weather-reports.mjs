@@ -17,7 +17,7 @@ for(let t=900;t<=1200;t+=15){
   assert.equal((art.match(/stroke-width="4".*?(?=\/>)/g)||[]).length,t>=960&&t<1080?3:2);
   if(t>=960&&t<1080)assert.match(why,/240° at 8 kt/);
 }
-const {windGroup}=await import("../js/viz/weather-strip.js");
+const {windGroup}=await import("../js/viz/wind-math.js");
 let groups=0,prompts=0;
 for(const [kind,set] of Object.entries(searches)){
   const tokens=groupsFor(kind);

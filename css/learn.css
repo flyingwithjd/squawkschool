@@ -3518,3 +3518,13 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   .viz.wxc .viz-heading { padding:10px 12px 7px; }
   .viz.wxc .viz-heading .corner { letter-spacing:.045em; }
 }
+
+.viz.px.fbc .stage { min-height:356px; aspect-ratio:1.8 }
+.viz.fbc .viz-heading .tr { color:var(--acc) }
+.viz.fbc .ctrl-row:has(button) {display:grid;grid-template-columns:1.4fr 1fr;gap:6px}
+.viz.fbc .ctrl-row button {white-space:normal;min-height:44px;line-height:1.22;padding-inline:6px}
+@container lesson-visual (max-width:425px){
+  .viz.fbc .viz-heading .corner {letter-spacing:.04em}
+  .viz.fbc .viz-heading {padding:12px 12px 0}
+  .viz.fbc .ctrl-row button {font-size:14px}
+}
