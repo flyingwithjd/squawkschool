@@ -24,13 +24,14 @@ export default {
       kdr: { k: "Latitude and longitude; time zones and UTC.", d: "Convert local time to UTC; measure a true course.", r: "Arriving after dark because of a time-zone error.", codes: ["PA.I.D.K3b"] } },
     { id: "wind", label: "Wind triangle and the heading chain · PHAK 16", title: "Wind triangle and the heading chain",
       body: `<p><strong>How can you point 076° and fly due east?</strong> Your [[course]] is the intended path over the ground. Your [[heading]] is where the nose points. Your [[track]] is the path you actually fly over the ground. Use the same north reference for all three. <span class="src">PHAK 16-9–10</span></p>
-<p>Try the <strong>wind triangle</strong> with true course 090°, TAS 120 knots and wind from 045° at 40 knots. Wind from the left? Subtract the wind correction angle (WCA). From the right, add it. Here, steer 090° − 14° = 076° true to track 090° at about 88 knots. That 14° from the nose to the track is the [[drift angle]], here to the right. You’re on course even with that drift. <span class="src">PHAK 16-10, 16-14–15</span></p>
-<p><strong>Where do you find variation?</strong> A dashed magenta [[isogonic line]] connects points with the same magnetic variation. The zero line is the [[agonic line]]. With true heading 076° and 8° west variation, use magnetic heading 084° before applying compass deviation. <span class="src">PHAK 16-6–7</span></p>`,
+<p><strong>See the drift.</strong> Aim east at 120 kt true airspeed. Wind from 045° at 40 kt carries you south as well as slowing your eastward progress. Your track becomes about 107° true. In ten minutes you’re nearly 5 NM right of course.</p>
+<p><strong>Correct for wind.</strong> Turn the nose into the wind. Subtract a left [[wind correction angle|WCA]] or add a right one. Here 090° minus about 14° gives 076° true and about 88 kt groundspeed. The [[drift angle]] from heading to track is now 14° right and your track matches the course. <span class="src">PHAK 16-10, 16-14–15</span></p>
+<p><strong>Draw the triangle.</strong> Draw the course line. From the start draw the wind arrow <em>toward</em> 225°, 40 units long. From its tip, swing a 120-unit radius to meet the course ahead. That last side points along the true heading. The line from the start to the intersection shows distance over the ground in one hour. <span class="src">PHAK 16</span></p>`,
       viz: [{ type: "windtri" }, { type: "mnemo", opts: { set: "tvmdc" } }],
-      body2: `<p><strong>The chain</strong>: TC ± WCA = TH; TH ± [[variation|Variation]] = MH (west add, east subtract: "east is least, west is best"); MH ± [[deviation|Deviation]] = CH. [[TVMDC]] is a training memory aid for the order: True, Variation, Magnetic, Deviation, Compass. <span class="src">PHAK 16</span></p>
-<p><strong>Then the numbers</strong>: distance ÷ groundspeed = time en route (ETE); time × fuel burn = fuel; add the <strong>91.151 reserve</strong>: enough fuel to reach the first point of intended landing and then fly at least <strong>30 minutes by day, 45 minutes at night</strong> at normal cruise. An E6B or electronic flight computer does all of this. <span class="src">PHAK 16 · 14 CFR 91.151</span></p>
-<p>Use the airplane’s compass correction card for deviation. If it gives a heading to steer for a given magnetic heading, use that result directly. Don’t apply variation twice. <span class="src">PHAK 8, 16</span></p>
-<p><strong>Draw the last side.</strong> Try step 4 of the handbook’s wind triangle on paper. Draw the intended ground track, then the wind arrow from your start toward where the wind blows. Keep one scale. From the wind arrow’s tip, swing an arc one hour of true airspeed in radius. Where it meets the intended track ahead gives the one-hour destination. The line from the arrow tip to that point gives heading. From the original start to that point you read groundspeed. <span class="src">PHAK 16</span></p>`,
+      body2: `<p><strong>The chain starts with wind.</strong> True course corrected for wind gives [[true heading|TH]] (TH). Then [[TVMDC]] reminds you how to take that true heading to a compass heading. <span class="src">PHAK 16</span></p>
+<p><strong>True to magnetic.</strong> Find the nearest dashed magenta [[isogonic line]]. It connects places of equal [[variation|Variation]]. The [[agonic line]] has zero variation. Going from true to magnetic, add west and subtract east. A 076° true heading with 8° west variation gives a [[magnetic heading|MH]] (MH) of 084°.</p>
+<p><strong>Magnetic to compass.</strong> Check this airplane’s correction card for [[deviation|Deviation]]. If it says to steer 086° for 084° magnetic, steer 086° on the compass. The card already includes that correction. <span class="src">PHAK 8, 16</span></p>
+<p><strong>Use groundspeed</strong> to find travel time. Divide nautical miles by knots to get hours, then multiply by fuel flow. Allow for wind, forecast weather and all flight phases. For VFR in an airplane plan to reach the first intended landing point with at least another 30 minutes by day or 45 at night at normal cruise. <span class="src">14 CFR 91.151</span></p>`,
       kdr: { k: "Wind triangle; WCA; heading chain; time, speed, distance and fuel.", d: "Compute heading, groundspeed, ETE and fuel with reserve.", r: "Ignoring winds aloft and running short of fuel.", codes: ["PA.VI.A.K5a", "PA.VI.A.K5b", "PA.VI.A.K5c", "PA.I.D.K3c"] } },
     { id: "calc", label: "Time, speed, distance and fuel · PHAK 16 · 14 CFR 91.151", title: "Time, speed, distance and fuel",
       first: { more: "Fuel requirements, reserves and unit conversions", text: `You cross two landmarks 18 NM apart in 12 minutes. Change minutes to hours first. <strong>12 ÷ 60 = 0.2 hours</strong>, so your groundspeed is 18 ÷ 0.2 = <strong>90 knots</strong>. Now reverse it. With 45 NM left at 90 knots, the time is 45 ÷ 90 = half an hour. At 8 gallons per hour that takes 4 gallons. Allow for wind, forecast weather, all flight phases and contingencies. For VFR in an airplane, plan to reach the first intended landing point with at least 30 more minutes by day or 45 at night at normal cruising speed.` },
@@ -114,6 +115,22 @@ export default {
 };
 
 export const reasoning = {
+  "wind": {
+    question: "A pilot points due east but the ground track is 107°. How can both be true?",
+    why: "The nose shows motion through the air. That air is moving too. Wind from the northeast carries the airplane south of the desired eastbound line and slows its progress east.",
+    change: "Keep 120 kt true airspeed and change the wind to a direct crosswind from 360° at 40 kt. Can groundspeed still equal 120 kt while tracking east?",
+    answer: "No. Part of the airspeed now cancels the sideways wind. The eastward component is about 113 kt even with no headwind component.",
+    find: "wind triangle,course vs heading vs track,drift angle,wind correction angle,WCA,crab,ground speed,groundspeed",
+    source: "PHAK 16",
+  },
+  "wind/2": {
+    question: "Two aircraft need the same magnetic heading. Why might their compass readings differ?",
+    why: "Each airplane has its own magnetic influences. Apply the correction card for that airplane after converting the planned true heading to magnetic.",
+    change: "You change airports and the variation goes from 8° west to 8° east. What happens to a heading of 076° true?",
+    answer: "084° magnetic becomes 068° magnetic. Now check the airplane’s deviation card for that new heading.",
+    find: "TVMDC,true to magnetic,compass correction card,magnetic deviation,isogonic line,agonic line,east is least west is best",
+    source: "PHAK 8, 16",
+  },
   "latlong": {
     question: "A leg measures 18 ticks on the top border and only 9 on the side near 60° north. Which gives nautical miles?",
     why: "The side runs along a meridian. Its one-minute latitude ticks each span about a nautical mile. At 60° north the one-minute longitude marks are only about half that far apart.",

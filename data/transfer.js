@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl14-10": [
+    "Keep the 090° course and 120 kt TAS. The same 40 kt wind now comes from 135°. Which correction makes sense?",
+    "About 14° right, still about 88 kt over the ground", "About 14° left, now about 152 kt over the ground",
+    "Reflect the wind across your course. The crosswind changes sides, but the headwind component stays the same. Point the nose about 104° true.", "PHAK 16"
+  ],
   "gl14-06": [
     "You fly east following a parallel of latitude. Which coordinate stays constant?",
     "Latitude", "Longitude",

@@ -4,6 +4,7 @@ import {h} from "../core/util.js?v=c7741bf882";
 import {path,box,group,dot,label,line,many,ink,gold,blue,red,green,dim,bg,arrow} from "./plot.js?v=c7741bf882";
 import {airspeedAngle} from "./dial-scales.js?v=c7741bf882";
 import {aircraft,overhead,halo,shadow,edge,steel,pine,hangar,bearing} from "./drafting.js?v=c7741bf882";
+import {magneticCard} from "./magnetic-card.js?v=c7741bf882";
 const navy="#182c43";
 const pair=(a,b,c=gold)=>label(203,43,a,ink,"middle",14)+label(203,65,b,c,"middle",14);
 const script=path("M-30 3Q-18 -17 -21 4T-9 -3Q-6 5 1 1T17 0L32 -2M-20 8L19 1",dim,1.3);
@@ -223,7 +224,24 @@ function powerLoss(i) {
       pair("Fly the approach","Through touchdown");
   }
 }
-const diagrams={abcde:powerLoss,pilotdocs,limits,arrow:documents,av1ate:inspections,atomato:day,flaps:night,nwkraft:preflight};
+// Carry a single planned leg through each step of the heading conversion.
+function headingSteps(i){
+  const rose=(a,b,c)=>dot(57,51,43,shadow,edge)+many(36,j=>group(line(0,-42,0,j%3?-38:-34,steel,1),57,51,j*10))+
+      arrow(57,51,...bearing(57,51,a,38),blue,1.8,5)+arrow(57,51,...bearing(57,51,b,41),c,2.1,6)+dot(57,51,3,ink);
+  switch(i){
+    case 0:return path("M5 38Q34 7 63 26T108 15M31 13L22 86M85 12L76 89",edge,1.2)+
+      line(36,57,100,57,gold,2,"5 3")+arrow(36,57,16,77,blue,2,5)+
+      arrow(16,77,100,57,ink,2,6)+overhead(36,57,43,76)+pair("090° course","14° left → 076° T");
+    case 1:return rose(0,-8,gold)+pair("076° true","Add 8° west");
+    case 2:return rose(-8,76,gold)+overhead(57,51,55,76)+pair("084° magnetic","Same nose direction");
+    case 3:return box(5,17,108,67,shadow,steel,5)+
+      label(59,35,"COMPASS",dim,"middle",13)+line(6,42,112,42,edge)+
+      label(13,58,"FOR",dim,"start",13)+label(104,58,"084",ink,"end",14)+
+      label(13,77,"STEER",dim,"start",13)+label(104,77,"086",gold,"end",14)+pair("Check the card","+2° in this example");
+    case 4:return magneticCard(58,50,86,.68)+pair("Steer 086°","Check the track");
+  }
+}
+const diagrams={tvmdc:headingSteps,abcde:powerLoss,pilotdocs,limits,arrow:documents,av1ate:inspections,atomato:day,flaps:night,nwkraft:preflight};
 export function addMemoryScene(host,key,index){
   const scene=diagrams[key]?.(index);
   if(!scene||host.querySelector(".mn-scene"))return;

@@ -212,15 +212,15 @@ export const SETS = {
       "Check fuel and daylight margins. Use aircraft-specific endurance guidance and divert or land before options run out.",
       "You review fuel remaining and choose an appropriate power setting to protect endurance. Which step is that?"]
   ] },
-  tvmdc: { name: "TVMDC", what: "From the chart's true course to the compass heading", src: "PHAK Ch 16 · training aid, not an FAA term", items: [
+  tvmdc: { name: "TVMDC", what: "Apply wind first. Then take true heading to the compass.", src: "PHAK Ch 16 · training aid", items: [
     ["T", "True course",
       "Measured on the chart. Add or subtract the wind correction angle to get a true heading.",
       "You have drawn a line between two checkpoints and measured its angle from true north. What is it before wind correction?"],
     ["V", "Variation",
-      "East is least, west is best: subtract east, add west, to go from true to magnetic.",
+      "To go from true to magnetic, subtract east variation or add west. Reverse that rule if starting from magnetic.",
       "Which difference comes from true north and magnetic north being in different directions?"],
     ["M", "Magnetic",
-      "The heading measured from magnetic north.",
+      "Measure the nose direction from magnetic north. Variation changes the number even though the airplane still points the same way.",
       "After correcting true heading for local variation, which heading do you have?"],
     ["D", "Deviation",
       "Local magnetic fields in the airplane affect its compass. Use that airplane’s correction card, following the direction printed on it.",

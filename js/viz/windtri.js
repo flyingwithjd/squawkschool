@@ -1,39 +1,97 @@
-// Wind triangle (PHAK 16 example: TC 090°, TAS 120 kt, wind 045° at 40 kt → WCA 14° left, TH 076°, GS ≈ 88 kt).
-import { slider } from "./base.js?v=c7741bf882";
-import { pxScene, T, L, C, planeTop, ACC, INK, GRAY, DIM, wrap } from "./kit.js?v=c7741bf882";
-const rad = (d) => (d * Math.PI) / 180, deg = (r) => (r * 180) / Math.PI;
-export function mount(host) {
-  let tc = 90, tas = 120, wd = 45, ws = 40;
-  const S = pxScene(host, { cls: "tall", corners: { tl: "Wind triangle", tr: "PHAK 16" } }, draw);
-  slider(S.F.ctrl, { label: "Wind from", min: 0, max: 355, step: 5, value: wd, fmt: (v) => String(v).padStart(3, "0") + "°", oninput: (v) => { wd = v; S.redraw(); } });
-  slider(S.F.ctrl, { label: "Wind speed", min: 0, max: 60, step: 5, value: ws, fmt: (v) => v + " kt", oninput: (v) => { ws = v; S.redraw(); } });
-  slider(S.F.ctrl, { label: "True course", min: 0, max: 355, step: 5, value: tc, fmt: (v) => String(v).padStart(3, "0") + "°", oninput: (v) => { tc = v; S.redraw(); } });
-  function draw(g, W, H, top) {
-    const ph = W < 520, a = rad(wd - tc), x = (ws * Math.sin(a)) / tas;
-    if (Math.abs(x) > 1) { S.F.caption("No solution", "Wind too strong"); return; }
-    const wca = deg(Math.asin(x)), th = wrap(tc + wca, 360), gs = tas * Math.cos(rad(wca)) - ws * Math.cos(a);
-    // vectors in screen coords: north up. start at A, TAS along TH, then wind (blowing toward wd+180), ends on course line.
-    // fit the triangle to the stage
-    const u = (d, m) => [m * Math.sin(rad(d)), -m * Math.cos(rad(d))], q = [[0, 0], u(th, tas), u(tc, gs)];
-    const mnx = Math.min(...q.map((p) => p[0])), mxx = Math.max(...q.map((p) => p[0])), mny = Math.min(...q.map((p) => p[1])), mxy = Math.max(...q.map((p) => p[1]));
-    const k = Math.min(2.4, (W - (ph ? 90 : 200)) / Math.max(1, mxx - mnx), (H - top - 90) / Math.max(1, mxy - mny));
-    const v = (d, m) => [m * k * Math.sin(rad(d)), -m * k * Math.cos(rad(d))];
-    const [hx, hy] = v(th, tas), [wx, wy] = v(wd + 180, ws), [gx, gy] = [hx + wx, hy + wy];
-    const ax = W / 2 - k * (mnx + mxx) / 2, ay = (top + 20 + H - 40) / 2 - k * (mny + mxy) / 2;
-    L(g, ax - v(tc, 30)[0], ay - v(tc, 30)[1], ax + gx + v(tc, 30)[0], ay + gy + v(tc, 30)[1], { stroke: DIM, dash: "5 5" });
-    L(g, ax, ay, ax + hx, ay + hy, { stroke: INK, w: 2.2, arrow: "kahw" });
-    if (ws) L(g, ax + hx, ay + hy, ax + gx, ay + gy, { stroke: GRAY, w: 2, arrow: "kahg" });
-    L(g, ax, ay, ax + gx, ay + gy, { stroke: ACC, w: 2.6, arrow: "kah" });
-    planeTop(g, ax, ay, th, 26);
-    const lab = (x, y, s, f, an = "middle") => T(g, x, y, s, { anchor: an, size: ph ? 11 : 12, fill: f });
-    lab(ax + hx / 2 - (gy > 0 ? 12 : -12) * Math.sign(hx || 1), ay + hy / 2 - 12, `TAS ${tas} · TH ${String(Math.round(th)).padStart(3, "0")}°`, INK, hx >= 0 ? "end" : "start");
-    if (ws) lab(ax + hx + wx / 2 + 10, ay + hy + wy / 2, `WIND ${ws}`, GRAY, "start");
-    lab(ax + gx / 2, ay + gy / 2 + 22, `GS ${Math.round(gs)} · TC ${String(tc).padStart(3, "0")}°`, ACC);
-    // north arrow
-    L(g, W - 24, top + 30, W - 24, top + 6, { stroke: GRAY, arrow: "kahg" }); T(g, W - 24, top + 46, "N", { anchor: "middle", size: 11, fill: GRAY });
-    const side = Math.abs(wca) < 0.5 ? "none" : wca < 0 ? "left" : "right";
-    S.F.caption("Wind correction", side === "none" ? `0° · GS ${Math.round(gs)} kt` : `${Math.abs(Math.round(wca))}° ${side} · GS ${Math.round(gs)} kt`);
-    S.F.explain(`Wind from the ${side === "left" ? "left: subtract" : side === "right" ? "right: add" : "nose or tail: no"} correction. TC ${String(tc).padStart(3, "0")}° ${side === "left" ? "−" : "+"} ${Math.abs(Math.round(wca))}° = TH ${String(Math.round(th)).padStart(3, "0")}°. Groundspeed ${Math.round(gs)} kt. PHAK's example is 045° at 40 kt on TC 090°: 14° left, TH 076°, about 88 kt. <span class="src">PHAK 16</span>`);
+// Draw the three vectors in the order used in PHAK 16, figure 16-21.
+// The scale and origin stay fixed when comparing the two heading choices.
+import {frame,chips,slider} from "./base.js?v=c7741bf882";
+import {s} from "../core/util.js?v=c7741bf882";
+import {line,dot,path,poly,group,label,box,arrow,ink,dim,blue,gold,many} from "./plot.js?v=c7741bf882";
+import {overhead,bearing as xy,edge,shadow,bracket} from "./drafting.js?v=c7741bf882";
+import {windTriangle,bearing,circle} from "./wind-math.js?v=c7741bf882";
+
+export function vectors(course,from,speed,tas,crab){
+  const {cross,head,correction,heading,gs}=windTriangle(course,from,speed,tas);
+  const wind=xy(0,0,from+180,speed),wanted=xy(0,0,course,gs);
+  const straight=xy(...wind,course,tas);
+  const actual=crab?wanted:straight;
+  return {cross,head,correction,wind,straight,wanted,actual,heading:crab?heading:course,
+    ground:Math.hypot(...actual),track:crab?course:circle(course-Math.atan2(cross,tas-head)*180/Math.PI)};
+}
+function plot(course,from,speed,tas,v){
+  const {heading,wind,straight,wanted,actual,ground,track,cross}=v;
+  const pts=[[0,0],wind,straight,wanted],xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const x=Math.min(...xs),y=Math.min(...ys),dx=Math.max(...xs)-x,dy=Math.max(...ys)-y;
+  const k=Math.min(2.1,164/Math.max(dx,dy));
+  const ax=119-(x+dx*.5)*k,ay=118-(y+dy*.5)*k;
+  const onMap=([u,v])=>[ax+u*k,ay+v*k];
+  const end=onMap(actual),tail=onMap(wind);
+  // If the three lines coincide, show the ground and air arrows just
+  // either side of the true course. Keep direction and length exact.
+  const gap=Math.max(0,7-Math.abs(cross*k)*.48);
+  const offset=xy(0,0,course+90,cross>=0?gap:-gap);
+  const shift=([x,y],n)=>[x+n*offset[0],y+n*offset[1]];
+  const vec=(p,q,c,w=2.3)=>{
+    const l=Math.hypot(q[0]-p[0],q[1]-p[1]);
+    if(l<.1)return "";
+    const mark=l>40?.65:1;
+    const mid=q.map((a,i)=>p[i]+(a-p[i])*mark);
+    return line(...p,...q,c,w)+arrow(...p,...mid,c,w,Math.min(8,l*.64));
+  };
+  const guide=xy(ax,ay,course,280);
+  const read=(y,name,angle,count,color)=>line(247,y-5,260,y-5,color,2.6)+
+    label(266,y,name,color,"start",14)+label(296,y+25,angle,ink,"middle",20)+
+    label(296,y+45,count+" kt",dim,"middle",14);
+  const paper=box(6,5,226,227,"#0d1929",edge,4)+
+    `<svg x="6" y="5" width="226" height="227" overflow="hidden"><g transform="translate(-6 -5)">`+
+    many(24,i=>line(ax+(i-12)*20*k,5,ax+(i-12)*20*k,232,"#20354a",.85)+
+      line(6,ay+(i-12)*20*k,232,ay+(i-12)*20*k,"#20354a",.85))+
+    dot(ax,ay,40*k,"none","#42678980",.8)+dot(ax,ay,80*k,"none","#42678980",.8)+
+    many(36,i=>group(line(0,-40*k,0,-40*k+(i%3?2:5),i%3?"#345472":"#587a9a"),ax,ay,i*10))+
+    line(ax,ay,...guide,gold+"95",1.5,"4 4")+
+    path(poly([[ax,ay],tail,end])+"Z","none",0,blue+"14")+
+    vec(shift(tail,-1),shift(end,-1),ink)+
+    vec(shift([ax,ay],1),shift(end,1),gold,2.9)+
+    vec([ax,ay],tail,blue,2.6)+
+    dot(ax,ay,13,shadow+"c3")+dot(ax,ay,2,ink)+
+    dot(...end,3,shadow,gold,1.9)+
+    `</g></svg>`;
+  return paper+bracket(6,5,226,227,9,dim)+overhead(ax,ay,63,heading)+
+    box(239,5,115,227,shadow,edge,4)+
+    read(25,"Wind to",speed?bearing(from+180):"Calm",speed,blue)+
+    line(249,80,344,80,edge)+read(101,"Heading",bearing(heading),tas,ink)+
+    line(249,156,344,156,edge)+read(177,"Track",bearing(track),Math.round(ground),gold)+
+    arrow(19,263,19,241,dim,1.6,6)+label(32,258,"N",ink,"start",14)+
+    label(65,258,"TC "+bearing(course),gold,"start",15)+
+    line(175,252,175+20*k,252,dim,1.5)+line(175,246,175,258,dim,1.5)+
+    line(175+20*k,246,175+20*k,258,dim,1.5)+label(343,258,"20 NM · 1 hr",dim,"end",14);
+}
+export function mount(host){
+  const F=frame(host,{cls:"wx-view wind-diagram capin",heading:true,corners:{tl:"Wind triangle",tr:"True north up"}});
+  F.stage.style.aspectRatio="360 / 273";
+  const svg=s("svg",{class:"full",viewBox:"0 0 360 273",role:"img"},F.stage);
+  let crab=true;
+  chips(F.ctrl,[["straight","Aim along course"],["crab","Correct for wind"]],"crab",v=>{crab=v==="crab";draw();},{label:"Where to point the nose"});
+  const knobs=(label,min,max,step,value,fmt=bearing)=>slider(F.ctrl,{label,min,max,step,value,fmt,oninput:draw}).input;
+  const kt=v=>v+" kt";
+  const source=knobs("Wind from",0,355,5,45);
+  const spd=knobs("Wind speed",0,60,5,40,kt);
+  const tc=knobs("True course",0,355,5,90);
+  const air=knobs("Airspeed",80,160,5,120,kt);
+  function draw(){
+    const [course,from,speed,tas]=[tc,source,spd,air].map(i=>i.valueAsNumber);
+    const v=vectors(course,from,speed,tas,crab);
+    const {cross,correction,heading,ground,track}=v;
+    const distance=(Math.abs(cross)/6).toFixed(1),side=cross<0?"left":"right",other=cross<0?"right":"left";
+    const angle=Math.abs(correction).toFixed(1).replace(/\.0$/,"");
+    const data="Heading "+bearing(heading)+", track "+bearing(track)+", "+Math.round(ground)+" kt over the ground.";
+    svg.setAttribute("aria-label",data+" "+(speed?"The wind blows toward "+bearing(from+180)+".":"Calm."));
+    svg.innerHTML=plot(course,from,speed,tas,v);
+    const topic=!cross?(speed?(v.head>0?"Headwind":"Tailwind"):"Calm"):crab?"Corrected heading":"Uncorrected drift";
+    F.caption(topic,!cross?"No crab · "+Math.round(ground)+" kt":crab?angle+"° "+side+" · on course":distance+" NM "+other+" in 10 min");
+    const explain=!cross?(speed?"Wind along the route changes groundspeed without pushing you sideways.":"In still air, heading and track agree. Groundspeed equals true airspeed."):
+      crab?"Point "+angle+"° "+side+" of course. The sideways part of your airspeed cancels the wind’s push. Aim along course to see the drift.":
+      "Pointing the nose at "+bearing(course)+" gives a track of "+bearing(track)+". The wind pushes you "+distance+" NM "+other+" of course in ten minutes. Try the correction.";
+    F.explain("<p>"+explain+"</p><p class='assumptions'>"+(speed?"Wind from "+bearing(from)+" blows toward "+bearing(from+180)+". ":"")+
+      (speed?"The blue wind arrow plus the white airspeed arrow gives the gold track over one hour.":"The parallel arrows show your path through the air and over the ground, separated here for clarity.")+
+      (Math.abs(cross)<.01&&speed?" Parallel arrows are offset for clarity.":"")+"</p>");
   }
-  return { destroy() { S.F.destroy(); } };
+  draw();
+  return F;
 }
