@@ -31,7 +31,7 @@ for (const night of [false,true]) for (const east of [false,true]) {
   }
 }
 const headings=["day","night","ifr","ifrNight"];
-for(const [item,counts] of Object.entries({pos:"0111",land:"0000",ai:"0011",strobe:"1111",taxi:"0000",main:"1111"})) {
+for(const [item,counts] of Object.entries({pos:"0101",land:"0000",ai:"0011",strobe:"1111",taxi:"0000",main:"1111",comm:"0011"})) {
   for(const [i,flight] of headings.entries()) {
     const expected=counts[i]==="1" ? "Required for this flight" : "More checks needed";
     assert.equal(verdict(flight,item)[0],expected);
@@ -78,7 +78,11 @@ if (process.env.BROWSER) {
       await page.goto(home+"#/lesson/gl2/koel");
       await page.locator(".ko-flights").waitFor();
       await use(".ko-flights [data-v=ifr]");
-      assert.match(await page.locator(".ko-result").innerText(),/day IFR/);
+      assert.match(await page.locator(".ko-result").innerText(),/day columns read zero/);
+      assert.deepEqual(await page.locator(".ko-flights b").allTextContents(),["0","1","0","1"]);
+      assert.ok(await page.locator(".koel .btn").isVisible());
+      await page.locator(".ko-fault select").selectOption("ai");
+      assert.match(await page.locator(".ko-result").innerText(),/both attitude indicators/);
       assert.ok(await page.locator(".koel .btn").isHidden());
       await use(".switch-lesson-view button:nth-child(2)");
       await choose("No"); await choose("No");

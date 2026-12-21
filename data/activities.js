@@ -69,7 +69,7 @@ export const ACTIVITIES = {
   "gl2/other": ["Press the left toe brake, then both. Follow the gold lines to the wheels.", "Compare Turbofan and Turboprop. Follow the path from the turbine to the source of thrust."],
   "gl2/limits": ["Select the yellow arc and the red line. Then find a speed that has no marking on the dial."],
   "gl2/catlim": ["Drag the dot toward the upper edge. Change the weight and compare the boundaries."],
-  "gl2/koel": ["Keep Position lights selected. Compare the entries for Day VFR and Day IFR.", "Work through the same failed item. Try Unsure when you need more evidence."],
+  "gl2/koel": ["Compare the daytime columns for Position lights. Then try the same comparison for the standby attitude indicator.", "Work through the same failed item. Try Unsure when you need more evidence."],
   // VSP · V-speeds
   "vs1/dial": ["Select a speed from each group. Which value would you need to find in the handbook?"],
   "vs1/marked": ["With VFE selected, switch between the two flap settings and compare the needle with the white arc."],
@@ -218,7 +218,8 @@ export const ACTIVITIES = {
   "gl10/sua": ["Compare R and A. Which has blue hatching? Find another area with that same color.", "Plan to cross at 1630Z. Check with Center, then try a different altitude or time."],
   "gl10/rules": ["Step the course across 180°. Choose a cruising altitude and compare the heading with the course.", "Compare flying under Bravo with flying under Charlie. Then hold 10,000 ft and raise the terrain."],
   // GL11 · Regulations
-  "gl11/inop": ["Pick a failed item and a flight. Work through the questions, choosing Unsure when the evidence runs out."],
+  "gl11/pic": ["Compare ATC priority with a rule deviation. Change the request. Which report has a 48-hour clock?"],
+  "gl11/inop": ["Pick a failed item and a flight. Choose Unsure when the evidence runs out.", "The left position light has failed. Change when the airplane will be parked. What changes at 19:30?"],
   "gl11/ntsb": ["Compare Incident and Accident. Look for the detail that changes the reporting deadline."],
   "gl11/asrs": ["Change the filing delay and then the type of event. Watch which conditions still apply."],
   "gl11/system": ["Open Weather, Radio and Night. Decide where you’d look up each answer before checking it."],
@@ -495,6 +496,7 @@ export const OPENERS = {
   "gl10/wx": "Look at how the requirements for visibility and cloud clearance vary with altitude.",
   "gl10/sua": "Two chart boundaries look similar. How would you check which restrictions apply?",
   "gl10/rules": "The nose points one way, your course runs another. Which one sets the cruising altitude?",
+  "gl11/pic": "The flight ended safely. Does using emergency authority automatically start a 48-hour clock?",
   "gl11/inop": "Something on the airplane doesn’t work. Can this particular flight still go ahead?",
   "gl11/ntsb": "Which facts about an event determine who must be notified and when?",
   "gl11/asrs": "Consider a voluntary safety report. What difference do timing and circumstances make?",

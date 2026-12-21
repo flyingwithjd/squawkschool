@@ -96,6 +96,7 @@ const views = {
   "gl1/walk": ["Walkaround", "View aircraft"],
   "gl1/runup": ["Cockpit", "Memory aids"],
   "gl1/papers": ["Aircraft papers", "Check records"],
+  "gl11/inop": ["Four checks", "Sunset"],
   "gl2/koel": ["Equipment list", "If it fails"],
   "fl8/xwind": ["Wind", "Touchdown"],
   "fl8/stab": ["Approach", "Memory aid"],

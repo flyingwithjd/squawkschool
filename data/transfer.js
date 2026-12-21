@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl11-07": [
+    "The mechanic confirms yesterday’s inspection was complete. You find a fresh fuel leak on the ramp. Who decides whether to accept the airplane for flight?",
+    "As PIC, stop and have the leak evaluated.", "The shop already made the decision at the inspection.",
+    "An inspection records conditions at that inspection. The owner or operator must maintain the aircraft and the PIC must judge its present condition for safe flight.", "14 CFR 91.7, 91.403"
+  ],
+  "gl11-12": [
+    "The day VFR equipment list in this trainer shows zero for position lights. You expect to finish taxiing in the lower 48 ten minutes after sunset, still in civil twilight. Can you defer the failed light for that plan?",
+    "No. A separate use rule applies from sunset.", "Yes. The column stays at zero until twilight ends.",
+    "The use rule in §91.209 applies when the sun sets, including during that last taxi. Choose a plan that avoids the requirement with a margin, or get the light repaired. Other deferral checks still apply.", "14 CFR 91.209, 91.213(d)"
+  ],
   "gl10-03": [
     "A target appears on your traffic display at your altitude. Approach is busy with another aircraft. What should you do first?",
     "Scan outside for the traffic and be ready to avoid it.", "Wait to see whether ATC issues an alert first.",

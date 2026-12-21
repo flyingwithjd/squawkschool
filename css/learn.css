@@ -3659,3 +3659,8 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.equip-view .ctrl .chips:first-child { grid-template-columns:1fr 1fr 1.35fr; }
 .viz.equip-view .ctrl .chips .chip { padding-inline:2px; }
 .viz.equip-view .stage image { filter:brightness(1.45); }
+.viz.pic-report .stage image { filter:brightness(1.76); }
+.viz.pic-report .ctrl .chips { width:100%; display:grid; grid-template-columns:1fr 1.28fr; gap:6px; }
+.viz.pic-report .ctrl .chips .chip { padding-inline:2px; }
+.viz.sunset-light .ctrl .chips { display:grid; width:100%; grid-template-columns:repeat(3,1fr); }
+.viz.sunset-light .stage image { filter:brightness(1.58); }

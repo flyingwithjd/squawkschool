@@ -21,17 +21,24 @@ export default {
       viz: { type: "worked", opts: { example: "gl11/system" } },
       kdr: { k: "Rules, operating guidance and testing standards answer different questions.", d: "Find the weather minima for your airspace in §91.155. Read the headings above the row.", r: "An old text or a paragraph read in isolation can change the answer.", codes: ["PA.I.A.K1", "PA.I.A.K2"] } },
     { id: "pic", label: "PIC and the airplane · 14 CFR 91.3, 91.7, 91.9", title: "Pilot in command responsibilities",
-      body: `<p>The <strong>pilot in command</strong> is directly responsible for, and the final authority on, the operation of the aircraft. In an in-flight emergency you may deviate from Part 91 as needed, and must report it if the FAA asks. <span class="src">14 CFR 91.3</span></p>
-<p>Part 91 is the FAA's general operating rule book for pilots like you; "Where the aviation rules live", later in this lesson, shows how the parts of the regulations fit together.</p>
-<p>No one may fly a civil aircraft unless it's <strong>airworthy</strong>, and the PIC decides whether it's in condition for safe flight, and ends the flight if it stops being so. You must follow the limits in the approved flight manual, markings and placards. <span class="src">14 CFR 91.7, 91.9</span></p>
-<p>Airworthy has two parts: the airplane <strong>conforms to its type certificate</strong> (including approved alterations and applicable ADs) and it's <strong>in condition for safe operation</strong>. That's why documents, inspections, ADs and inoperative equipment all matter to you. <span class="src">PHAK 9</span></p>`,
+      first: {more:"Responsibility before and during flight",text:`The annual was signed off yesterday. Today the elevator sticks during your control check. Would you take off?</p><p><strong>Stop and get the problem evaluated.</strong> The inspection tells you about the airplane then. The [[pilot in command|PIC]] has to decide whether it’s safe now. That responsibility continues in the air, including when you need to act immediately in an emergency. <span class="src">14 CFR 91.3, 91.7</span>`},
+      body: `<p><strong>Airworthy has two parts.</strong> Does this aircraft conform to its approved type design, including approved changes? Is it in condition for safe operation? A current inspection record cannot cancel out a fresh fuel leak. A smooth engine run cannot tell you that a required inspection is current. <span class="src">14 CFR 3.5, 91.7</span></p>
+<p>The owner or operator is responsible for maintaining airworthiness. As [[PIC]], you have final authority and responsibility for the operation. Check the airplane and its records. Follow the applicable approved flight manual, supplements, markings and placards. If a mechanical, electrical or structural problem makes the aircraft unairworthy in flight, discontinue the flight safely. <span class="src">14 CFR 91.3, 91.7, 91.9, 91.403</span></p>
+<h3>Emergency authority</h3>
+<p><strong>In the air.</strong> If an in-flight emergency requires immediate action, the PIC can deviate from a Part 91 rule only as far as the emergency requires. If you depart from an ATC clearance or instruction, tell ATC as soon as possible and obtain an amended clearance as appropriate. <span class="src">14 CFR 91.3(b), 91.123(c) · AIM 4-4-10</span></p>
+<p><strong>Afterward.</strong> Match the event to the request. A deviation from a Part 91 rule calls for a written report if the FAA requests it. If ATC gave emergency priority without a rule deviation, the 48-hour report to that facility’s manager is due only if ATC requests it. A separate <a href="#/lesson/gl11/ntsb">NTSB notification</a> may be required immediately. <span class="src">14 CFR 91.3(c), 91.123(d) · 49 CFR 830.5</span></p>`,
+      viz: {type:"emergency-report"},
       kdr: { k: "PIC authority and responsibility; airworthiness.", d: "Decide go/no-go on the airplane's condition.", r: "Assuming the maintenance shop has made the decision for you.", codes: ["PA.I.B.K1e", "PA.II.A.K2"] } },
     { id: "inop", label: "Inoperative equipment · 14 CFR 91.213", title: "Flying with inoperative equipment",
-      body: `<p><strong>The light is out. Can we still leave?</strong> Start with the airplane and the operation. If you have an approved [[MEL]] and its authorization, follow their specific conditions. For this small piston trainer without one, use §91.213(d). <span class="src">14 CFR 91.213</span></p>
-<p>Check the day VFR certification requirements, equipment list and any [[KOEL]], operating rules and applicable airworthiness directives. A single requirement stops this deferral. An unknown means you need to look it up.</p>
-<p>Even if the item is optional, the work and the hazard assessment still matter. Try answering No to all four questions to see what remains.</p>`,
-      viz: { type: "inopflow" },
-      body2: `<p class="note"><strong>Find the evidence.</strong> In the Nav III example, look in Section 2 for the kinds of operation and the KOEL. Check Section 6 and the current aircraft records for the actual equipment and loading data. Use the approved materials for your serial number and installed equipment. <span class="src">C172S POH 2, 6</span></p>`,
+      first: { more:"Equipment lists and deferred repairs", text:`You find a failed position light before a day VFR trip. Does daylight settle it? You need the exact airplane, the planned operation and the time you’ll finish.</p><p>An approved minimum equipment list ([[MEL]]) with its authorization gives aircraft-specific conditions. Our small piston trainer has no approved MEL. Use §91.213(d) and stop at any requirement you cannot rule out. <span class="src">14 CFR 91.213</span>` },
+      body: `<p><strong>Check four sources.</strong> With no approved MEL, first establish that the aircraft qualifies for §91.213(d). For our eligible trainer, look for each of the following.</p>
+<ol><li>Day VFR items required by its certification rules.</li><li>Items marked required on the airplane’s equipment list or required by its [[KOEL]] for your operation.</li><li>Items required for the flight under §91.205 or another Part 91 rule.</li><li>Items an applicable [[airworthiness directive|AD]] requires to work.</li></ol>
+<p>A single requirement stops this deferral. If unsure, pause and find evidence. On the Nav III example, check Section 2 for limitations and the <a href="#/lesson/gl2/koel">equipment list by kind of operation</a>. Compare Section 6, supplements and the airplane’s current records to confirm what’s installed. <span class="src">14 CFR 91.213(d) · C172S POH 2, 6</span></p>
+<p><strong>Even if the item is optional, there are two jobs left.</strong> Arrange proper removal, cockpit control placarding and a §43.9 record, or deactivation with an “Inoperative” placard. Any maintenance involved must be performed and recorded under Part 43. An appropriately certificated and rated pilot or maintenance person must also determine that the failed item creates no hazard. Involve your instructor and maintenance personnel. <span class="src">14 CFR 91.213(d)(3), (4) · AC 91-67A</span></p>
+<h3>What if you come back late?</h3>
+<p>In the lower 48, operating with a failed position light becomes a problem at <strong>sunset</strong>, even before the end of evening civil twilight. Plan through shutdown. A midday departure time can hide a requirement that matters on the return. <span class="src">14 CFR 1.1, 91.205, 91.209</span></p>`,
+      viz: [{type:"inopflow"}, {type:"sunset-light"}],
+      body2: `<p class="note"><strong>With an approved MEL.</strong> Check your aircraft’s approved list and keep the FAA letter of authorization aboard. Verify the defect is in the records available to you. Follow all applicable conditions, procedures and limitations. A list for a similar airplane gives no authority to dispatch this one. <span class="src">14 CFR 91.213(a)</span></p>`,
       kdr: { k: "Inoperative equipment rules; MEL.", d: "Run the 91.213(d) test on a broken item.", r: "Flying with required equipment inoperative.", codes: ["PA.I.B.K3a", "PA.I.B.K3b", "PA.I.B.K3c", "PA.I.B.K3d", "PA.I.B.S3", "PA.I.B.R1"] } },
     { id: "maint", label: "Maintenance · 14 CFR 43, 91.403, 91.417", title: "Maintenance responsibilities and records",
       body: `<p>The <strong>owner or operator</strong> is primarily responsible for keeping the airplane airworthy, including AD compliance. <span class="src">14 CFR 91.403</span></p>
@@ -101,4 +108,31 @@ export default {
       viz: { type: "scenario", opts: { set: "gl11" } },
       kdr: { k: "Regulation decisions: currency, cost sharing and flight reviews.", d: "Apply 61.56, 61.57 and 61.113 to real plans.", r: "Currency is not proficiency.", codes: ["PA.I.A.R1", "PA.II.A.R4"] } },
   ],
+};
+
+export const reasoning = {
+  "pic": {
+    question: "Why can an airplane have a current annual inspection and still be unsafe to fly?",
+    why: "The signature records what was found during the inspection. It can’t tell you about damage since then. The owner or operator maintains the airplane. The pilot in command has to judge its condition for this flight.",
+    change: "The airplane flies normally. There is no evidence of compliance with an applicable directive that was due yesterday. Does normal handling settle it?",
+    answer: "No. Check the actual directive and compliance records before flight. Normal handling alone cannot establish conformity or satisfy a required action.",
+    find: "PIC responsibility, emergency authority, written report, 48 hours, airworthiness, current annual",
+    source: "14 CFR 3.5, 91.3, 91.7, 91.403",
+  },
+  "inop": {
+    question: "Why can a broken item matter even when the day VFR rule says nothing about it?",
+    why: "The regulation for day VFR is only one source. Certification requirements, the airplane’s lists, other operating rules or an applicable directive can require the item. Its failure can also present a hazard.",
+    change: "The item is optional. Removing it changes the empty weight and balance. Will marking its control settle everything?",
+    answer: "No. Removal needs proper maintenance and records, including updating affected loading information. The hazard determination still matters.",
+    find: "broken equipment, no MEL, placard, deactivation, removal, inoperative, deferral",
+    source: "14 CFR 91.213(d), 43.9 · AC 91-67A",
+  },
+  "inop/2": {
+    question: "Why do you need working position lights before you can start logging night flight time on this evening trip?",
+    why: "Others need to see the airplane as daylight fades. In the lower 48 the use rule starts at sunset. The definition used to log night time starts at the end of evening civil twilight.",
+    change: "You landed five minutes before sunset. Taxi back will take another ten minutes. Have you avoided the need for position lights?",
+    answer: "No. The airplane is still operating when the sun sets. Plan for the entire operation, including taxi and reasonable delays.",
+    find: "sunset vs night, failed position lights, navigation lights, taxi after sunset, civil twilight",
+    source: "14 CFR 1.1, 91.205, 91.209",
+  },
 };

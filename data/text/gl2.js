@@ -378,11 +378,11 @@ export const reasoning = {
     source: "C172S POH 2 · PHAK 5",
   },
   "koel": {
-    question: "Why can a failed position light matter on a sunny afternoon?",
-    why: "Equipment required for a kind of operation can exceed a general lighting rule. This Nav III list requires position lights for day IFR.",
-    change: "Switch the same airplane to day VFR. Does the zero settle the decision?",
-    answer: "It removes this one requirement. Other rules, directives and the complete process for inoperative equipment still apply. Check the time of return too.",
-    find: "day IFR,position lights,KOEL,approved operations",
+    question: "How can changing to IFR at noon change the decision on a failed instrument?",
+    why: "Read across the installed standby attitude indicator row in this 172S example. Both IFR columns require it. Bright sunlight can’t substitute for the backup if the primary display fails in cloud.",
+    change: "Try position lights instead. Does day IFR change the zero in the day VFR column?",
+    answer: "No. Both day entries are zero. Check the other rules, the actual time of return and the whole inoperative equipment process. Sunset can arrive before the end of civil twilight.",
+    find: "day IFR, position lights, KOEL, standby attitude indicator, approved operations",
     source: "C172S POH 2 · 14 CFR 91.205, 91.209, 91.213",
   },
   "koel/2": {

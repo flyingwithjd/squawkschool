@@ -52,6 +52,7 @@ const topics = {
   "gl4/see": {bearing:"Steady bearing", "clear-turn":"Clear the turn."},
   "fl2/att": {controls:"Set the attitude", "sight-picture":"Bring the view inside"},
   "gl3/atmo": {lapse:"Pressure drops about 1 inHg",densalt:"Density altitude"},
+  "gl11/inop": {inopflow:"Check four sources.", "sunset-light":"What if you come back late?"},
   "gl2/koel": {inopflow:"Try “If it fails.”"},
   "gl9/systems": {worked:"Blank screen or bad data?"},
   "gl14/lost": {mnemo:"Use the 5 Cs", chartread:"Revising the route in flight"},
