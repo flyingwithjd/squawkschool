@@ -201,6 +201,7 @@ group("gl2/prop", "PHAK Ch 7", [
 ]);
 
 group("gl2/ignition", "PHAK Ch 7", [
+  ["P-lead|p lead|magneto ground wire|magneto ground lead|hot mag|live magneto", "The wire that lets the ignition switch ground a magneto’s primary circuit. If it breaks, the magneto may still produce a spark with the key off. Stay clear of the propeller."],
   ["Magneto", "An engine-driven ignition source that generates its own spark energy. Treat the propeller as live even with the master off."],
 ]);
 

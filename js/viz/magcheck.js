@@ -1,12 +1,11 @@
 // Ignition and the magneto check, on a 3D flat-four engine seen from behind and above (planeStage): two magnetos on the
 // accessory case, a harness lead from each to one plug in every cylinder, and the P-leads that run to the key. Turn the
-// key (OFF-R-L-BOTH-START) in the strip below, watch which leads and plugs fire and what the runup tach does at 1,800 RPM,
+// key among the run-up settings, watch which leads and plugs fire and what the tach does at 1,800 RPM,
 // then try the faults. Facts: C172S POH Sec 7 (two magnetos, two plugs per cylinder: right
 // magneto fires lower right + upper left plugs, left magneto fires lower left + upper right; rotary switch OFF, R, L,
 // BOTH, START; START is spring-loaded back to BOTH) and Sec 4 (check at 1,800 RPM: R, BOTH, L, BOTH; drop no more than
 // 150 RPM on either, no more than 50 RPM difference; no drop may mean faulty grounding or advanced timing).
-// PHAK 7: no drop is not normal; if the engine quits on one magneto or the drop exceeds limits, don't fly; a broken
-// magneto ground wire can let the engine fire with the switch OFF, and only idle cutoff stops it.
+// PHAK 7: a no-drop check can indicate a live magneto. Never cycle OFF/START as part of the run-up exercise.
 // The RPM drops shown for each case are examples, not published values.
 import { frame, chips, row } from "./base.js?v=c7741bf882";
 import { planeStage } from "./planestage.js?v=c7741bf882";
@@ -20,8 +19,13 @@ const FAULT = {
   normal: { name: "Normal", dR: 75, dL: 100 },
   fouled: { name: "Fouled plug", dR: 75, dL: 225, rough: "L" },
   nodrop: { name: "Broken P-lead", dR: 0, dL: 100, hot: "L" },   // the left P-lead is broken: the left magneto can never be grounded, so the R check shows no drop
-  dead: { name: "Dead magneto", dR: 75, dL: null },
+  // The pilot has already set BOTH to 1,800 using the throttle in each case.
+  // With a dead left magneto, selecting R takes away no working plugs.
+  dead: { name: "Dead magneto", dR: 0, dL: null },
+  split: { name: "Check A", dR: 140, dL: 70 },
+  limit: { name: "Check B", dR: 100, dL: 150 }
 };
+const isCheck=p=>p==="R"||p==="L"||p==="BOTH";
 export function verdict(f) { const F = FAULT[f]; if (F.dL == null || F.dR == null) return "dont"; if (F.dR === 0 || F.dL === 0) return "dont";
   return Math.max(F.dR, F.dL) <= 150 && Math.abs(F.dR - F.dL) <= 50 ? "ok" : "dont"; }
 // ---------- 3D engine (inches; x forward, y up, z right). Cylinders 1 and 3 on the right, 2 and 4 on the left (staggered). ----------
@@ -60,9 +64,17 @@ function engModel() { const K = modelKit(THREE), root = K.root;
   // magnetos on the accessory case: body, cap where the harness leaves
   const mags = {}; for (const [k, p] of Object.entries(MAG)) { const g = new THREE.Group(); g.position.set(...p); root.add(g); const b = new THREE.CylinderGeometry(1.45, 1.45, 3.2, 28); b.rotateZ(Math.PI / 2); mesh(b, black, g); const cap = new THREE.CylinderGeometry(1.25, 1.45, 0.9, 28); cap.rotateZ(Math.PI / 2); cap.translate(-2.0, 0, 0); mesh(cap, alu, g); mags[k] = g; }
   K.add("ref", root, null, []);
-  // Squawk School ink look: every engine part is a near-black face with thin ink edges (no lighting)
-  const ink = new THREE.LineBasicMaterial({ color: 0xf2f1ec, transparent: true, opacity: 0.42 }), ms = []; root.traverse((o) => { if (o.isMesh) ms.push(o); });
-  ms.forEach((o) => { o.material = K.faceMat; const e = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 24), ink); e.position.copy(o.position); e.rotation.copy(o.rotation); e.scale.copy(o.scale); o.parent.add(e); });
+  // Cool faces and fine contours keep the harness and plug colors distinct.
+  const ink = new THREE.LineBasicMaterial({color:0xb1c9df, transparent:true, opacity:.55});
+  const faces=new Map([[alu,0x192c40],[black,0x132135],[white,0x60748a],[paint,0x23394f],[pipe,0x162437]]
+    .map(([m,color])=>[m,new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide})]));
+  const parts=[];
+  root.traverse(o=>{if(o.isMesh)parts.push(o)});
+  for(const o of parts){
+    o.material=faces.get(o.material)||K.faceMat;
+    const e=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,24),ink);
+    o.add(e);
+  }
   return K.model({ plugs, mags }); }
 // Harness: each magneto's leads leave its cap as one bundle. The leads to the plugs on the magneto's own side run along a
 // low rail on that side; the leads to the other bank cross behind the accessory case (never over the crankcase) and run
@@ -73,14 +85,16 @@ function leadPts(mag, pl, slot) { const k = mag, sm = k === "r" ? 1 : -1, cap = 
   return [cap, [cap[0] - 0.8, cap[1] - 1.2, cap[2] + sm * 0.8], [-13.2, 0.4, sm * (5.4 + o)], [-8.2, -1.6, sm * (8.9 + o)], [pl.c.x - 1.8, -3.0, sm * (9.8 + o)], [end[0], end[1] - 0.6, end[2]], end]; }
 export function mount(host, {draft = {}} = {}) {
   let {pos = "BOTH", fault = "normal", running = true, log = {}} = draft;
-  let rpm = 1800, crank = 0;
-  const F = frame(host, { cls: "capin sec3d mag3d", corners: { tl: "Run-up · 1,800 RPM", tr: "POH 4, 7" } });
+  if (!isCheck(pos) || !Object.hasOwn(FAULT,fault)) { pos="BOTH"; fault="normal"; running=true; log={}; }
+  let rpm = 1800;
+  const F = frame(host, { cls: "capin sec3d mag3d", corners: { tl: "Run-up · 1,800", tr: "1,800 RPM" } });
   F.root.dataset.live = "1";   // plugs flicker while the engine runs on screen; zero frames offscreen
   const S = planeStage(F.stage, { model: engModel, cg: [0, 0, 0], orbit: false, maxFps: 30, fov: 24, view: { tg: [-3, 1, 0], az: -148, el: 36, d: 70, fov: 24 } });
   const M3 = S.P;
   // the camera glides to the part in question: cylinder 1 for a fouled plug, low behind the magnetos for a P-lead
   const CAMS = { normal: [-158, 46], fouled: [-138, 58], nodrop: [-172, 22], dead: [-172, 30] };
-  const VZ = { az: CAMS[fault][0], el: CAMS[fault][1], fov: 24 }, FIT = [[-20.5, 3.4, 0], [-20.5, 3.4, -1.5], [8, 0, 0], [-13, 7, 0], [-11.6, -1.2, 2.5], [-11.6, -1.2, -2.5]];
+  const camera=()=>CAMS[fault]||CAMS.normal;
+  const VZ = { az: camera()[0], el: camera()[1], fov: 24 }, FIT = [[-20.5, 3.4, 0], [-20.5, 3.4, -1.5], [8, 0, 0], [-13, 7, 0], [-11.6, -1.2, 2.5], [-11.6, -1.2, -2.5]];
   for (const c of CYL) for (const dx of [-2.8, 2.8]) for (const y of [-3.4, 4.6]) FIT.push([c.x + dx, y, c.s * 13.1]);
   const band = (dur = 1) => { const sr = F.stage.getBoundingClientRect(); if (!sr.height) return; let b = 0; F.stage.querySelectorAll(".corner").forEach((c) => { if (c.textContent.trim()) b = Math.max(b, c.getBoundingClientRect().bottom - sr.top); }); S.setTopBand(b ? b + 4 : 0);
     const Hh = Math.max(1, sr.height - (+F.stage.dataset.band || 0)); S.setView({ ...fitView(THREE, FIT, VZ, sr.width / Hh, 0.86, Math.min(.84, Math.max(.56, 1-59/Hh))), fixedFrame:true }, typeof dur === "number" ? dur : 1); lgDone = false; labDirty = performance.now() + (typeof dur === "number" && dur > 1 ? dur + 200 : 400); S.kick(); };
@@ -104,7 +118,7 @@ export function mount(host, {draft = {}} = {}) {
   function labels() {
     const W = F.stage.clientWidth, H = F.stage.clientHeight, ph = W < 520;
     if (!W || !H) return;
-    const Fa = FAULT[fault], f = shown(), live = running || crank > 0;
+    const Fa = FAULT[fault], f = firing(), live = running;
     const top = (+F.stage.dataset.band || 0) + 14;
     lab.setAttribute("viewBox", `0 0 ${W} ${H}`);
     lg.replaceChildren();
@@ -128,7 +142,7 @@ export function mount(host, {draft = {}} = {}) {
     const leadY = Math.min(H-10, Math.max(row+21, ground.y+17));
     for (const [i, k] of ["l","r"].entries()) {
       const q = ends[i], dx = i===0 ? -1 : 1;
-      const tx = Math.min(W*.8, Math.max(W*.2, q.x + dx * (ph ? 34 : 54)));
+      const tx = Math.min(W*.8, Math.max(W*.2, q.x + dx * (ph ? 40 : 57)));
       const ink = f[k] && live ? (i ? ACC : INK) : GRAY;
       L(lg, q.x, q.y, tx, row-13, { stroke:ink, w:1.1, op:.85 });
       C(lg, q.x, q.y, 2.4, { fill:ink });
@@ -141,19 +155,19 @@ export function mount(host, {draft = {}} = {}) {
       const q = S.project([c.x, 4.2, c.s * 12.4], false);
       const failed = Fa.rough && c.n === 1;
       const cap = Math.min(row - 22 - (c.n <= 2 ? 20 : 0), q.y-9);
-      const y = rows[c.s] = Math.max(top + (crank > 0 ? 20 : 0), cap, (rows[c.s]||0)+20);
+      const y = rows[c.s] = Math.max(top, cap, (rows[c.s]||0)+20);
       caption(q.x, y, "cyl " + c.n + (failed ? " fouled" : ""), failed ? COL.yellow : INK);
     }
-    if (crank > 0) caption(W/2, top, "starter cranking", ACC);
   }
-  // which plugs fire: flicker in firing order 1-3-2-4 while running or cranking
-  let ph0 = 0; const ORDER = [1, 3, 2, 4];
-  function scene3d(now = performance.now()) { const f = shown(), Fa = FAULT[fault], live = (running && rpm > 150) || crank > 0, rate = crank > 0 ? 1.2 : 2.6;
+  // Slow the firing sequence for inspection.
+  const ORDER = [1, 3, 2, 4];
+  function scene3d(now = performance.now()) {
+    const f=firing(), Fa=FAULT[fault], live=running && rpm > 150, rate=.55;
     const cur = ORDER[Math.floor(((now / 1000) * rate * 4) % 4)];
     leads.forEach(({ pl, mat }, i) => { const on = live && f[pl.mag], fouled = Fa.rough && pl.c.n === 1 && pl.up, pulse = on && pl.c.n === cur && !reduced();
       mat.color.set(on ? COLM[pl.mag] : 0x6b6e75); if (on && !pulse) mat.color.multiplyScalar(0.62); flashes[i].material.opacity = on && !fouled && (pulse || reduced()) ? (reduced() ? 0.6 : 0.9) : 0; });
     const hot = (Fa.hot || "").toLowerCase();
-    for (const k of ["r", "l"]) { const q = pl2[k], grounded = !f[k] && pos !== "START", br = k === hot; q.whole.visible = !br; q.cut.forEach((m) => (m.visible = br)); q.ends.forEach((m) => (m.visible = br));
+    for (const k of ["r", "l"]) { const q = pl2[k], br = k === hot, grounded = !br && pos===(k==="l"?"R":"L"); q.whole.visible = !br; q.cut.forEach((m) => (m.visible = br)); q.ends.forEach((m) => (m.visible = br));
       q.mat.color.set(grounded ? 0xb9bcc3 : 0x55575d); }
     if (now < labDirty || !lgDone) { labels(); lgDone = now >= labDirty; } }
   let lgDone = false; S.setFlow(true, (now) => scene3d(now));
@@ -168,8 +182,8 @@ export function mount(host, {draft = {}} = {}) {
   const keyNames = POS.map(p=>{
     const a=ANG[p]*D, x=kx+Math.sin(a)*50, y=ky-Math.cos(a)*50;
     const label=T(g,x,y+4,p,{size:12,anchor:p==="OFF"?"end":p==="START"?"start":"middle",fill:GRAY,weight:600});
-    const area=C(g,x+(p==="OFF"?-8:p==="START"?15:0),y,17,{fill:"transparent"});
-    hit(g,area,"Key "+p,()=>setPos(p));
+    if(isCheck(p))hit(g,C(g,x,y,17,{fill:"transparent"}),"Key "+p,()=>setPos(p));
+    else label.setAttribute("opacity",".55");
     return label;
   });
   const pointer=L(g,kx,ky+18,kx,ky-25,{stroke:INK,w:7});
@@ -186,27 +200,62 @@ export function mount(host, {draft = {}} = {}) {
     readings.append(h("div",{},h("span",{},name),number));
     return number;
   });
-  readings.append(h("small",{},"172S example · 150 RPM max per side · 50 RPM max difference"));
+  readings.append(h("small",{},"172SPHAUS · Drop ≤ 150 · Difference ≤ 50 RPM"));
   strip.append(readings);
   F.root.querySelector(".caption").setAttribute("aria-live","polite");
-  const rk = row(F.ctrl, "Key"); const keyC = chips(rk, POS.map((p) => [p, p]), pos, (p) => setPos(p || pos), { label: "Key" });
-  const rf = row(F.ctrl, "Case"); chips(rf, Object.entries(FAULT).map(([k, v]) => [k, v.name]), fault, (k) => { fault = k || "normal"; log = {}; running = true; crank = 0; rpm = 1800; const cv = CAMS[fault] || CAMS.normal; VZ.az = cv[0]; VZ.el = cv[1]; band(1400); setPos("BOTH"); }, { label: "Case" });
-  rpm = target();
-  const A = anim(F, (dt) => { let m1 = false, m2 = false; if (crank > 0) { crank -= dt; m1 = true; if (crank <= 0) { running = true; pos = "BOTH"; keyC.set(pos); redraw(); } }
-    [rpm, m2] = toward(rpm, target(), 3.2, dt, 0.5); if (running && rpm < 200 && target() === 0) { running = false; redraw(); } tach.set(rpm); return m1 || m2; });
-  // what the 3D shows: at START the POH only says the starter cranks, so no magneto is emphasized there
-  const shown = () => (pos === "START" || crank > 0 ? { r: false, l: false } : firing());
-  // a magneto fires unless the key grounds it through its P-lead; a broken P-lead means it can't be grounded
-  function firing(p = pos) { const Fa = FAULT[fault], hot = (Fa.hot || "").toLowerCase(); const r = p === "R" || p === "BOTH" || p === "START" || hot === "r", l = (p === "L" || p === "BOTH" || p === "START" || hot === "l") && Fa.dL != null; return { r, l }; }
-  function target() { if (crank > 0) return 300; if (!running) return 0; const Fa = FAULT[fault], f = firing();
-    if (!f.r && !f.l) return 0; if (f.r && f.l) return 1800; if (f.r) return 1800 - Fa.dR; return 1800 - Fa.dL; }
-  function setPos(p) { crank = 0; pos = p; keyC.set(p); if (p === "START") { crank = 1.6; } else if (running) { const t = target(); if (p === "R" || p === "L") log[p] = t ? 1800 - t : "quit"; }
-    lgDone = false; redraw(); A.kick(); S.kick(); }
+  const keyC = chips(row(F.ctrl,"Run-up"), [["R","R · Right"],["L","L · Left"],["BOTH","BOTH"]],
+    pos,setPos,{label:"Key"});
+  chips(row(F.ctrl,"Case"),["normal","split","limit","fouled","nodrop","dead"].map(k=>[k,FAULT[k].name]),fault,(k)=>{
+    fault=k; log={}; running=true; rpm=1800;
+    [VZ.az,VZ.el]=camera(); band(950); S.setFlow(true,scene3d); setPos("BOTH");
+  },{label:"Case"});
+  let lastNumber=-1;
+  function readTach(){
+    const n=Math.round(rpm/5)*5;
+    if(lastNumber===n)return;
+    lastNumber=n;
+    tach.set(n);
+    F.corner("tr",n.toLocaleString("en-US")+" RPM");
+  }
+  rpm=target();
+  const A=anim(F,dt=>{
+    let changing;
+    [rpm,changing]=toward(rpm,target(),4.4,dt,.5);
+    readTach();
+    if(!changing && !running){scene3d();S.setFlow(false);}
+    return changing;
+  });
+  function firing(){
+    const f=FAULT[fault];
+    return {
+      r: pos!=="L",
+      l: (pos!=="R"||f.hot==="L") && f.dL!==null
+    };
+  }
+  function target(){
+    return running ? 1800 - (pos==="BOTH"?0:FAULT[fault]["d"+pos]) : 0;
+  }
+  function setPos(p){
+    if(!running || !isCheck(p)){keyC.set(pos);return}
+    if(pos!=="BOTH" && p!=="BOTH" && pos!==p){
+      keyC.set(pos);
+      F.caption("Return to BOTH","Run on BOTH to clear the plugs before you check the other side.");
+      return;
+    }
+    pos=p;
+    keyC.set(p);
+    if(p!=="BOTH"){
+      const d=FAULT[fault]["d"+p];
+      log[p]=d===null?"quit":d;
+      if(d===null)running=false;
+    }
+    redraw(); A.kick();
+  }
   function redraw() {
     const Fa = FAULT[fault];
     pointer.setAttribute("transform", "rotate("+ANG[pos]+" "+kx+" "+ky+")");
     keyNames.forEach((el,i)=>el.setAttribute("fill",POS[i]===pos?ACC:GRAY));
-    tach.set(rpm);
+    readTach();
     const diff=Number.isFinite(log.R)&&Number.isFinite(log.L)?Math.abs(log.R-log.L):undefined;
     [log.R,log.L,diff].forEach((value,i)=>{
       fields[i].textContent = value===undefined ? "—" : value==="quit" ? "Quit" : value+" RPM";
@@ -214,28 +263,37 @@ export function mount(host, {draft = {}} = {}) {
     });
     lgDone=false;
     S.kick();
-    // caption
-    const drop = (k) => (log[k] === undefined ? "–" : log[k] === "quit" ? "quits" : log[k] + " RPM");
-    let cap;
-    if (!running && crank <= 0) cap = ["Engine stopped", log[pos]==="quit" ? "The engine quit on one magneto. Don’t fly." : "Choose a case to reset the run-up."];
-    else if (crank > 0) cap = ["Cranking", "START closes the starter contactor and the starter cranks the engine. Release and the key springs back to BOTH. Which magnetos fire at START: check your airplane's POH."];
-    else if (pos === "OFF" && Fa.hot) cap = ["Still running with the key OFF", "The left magneto's P-lead is broken, so OFF can't ground it. Only idle cutoff stops this engine. Treat every prop as live."];
-    else if (pos === "BOTH") {
-      const next = log.R===undefined ? "Select R, then return to BOTH." : log.L===undefined ? "Now select L and return to BOTH." : "";
-      cap = ["Both magnetos",next || (verdict(fault)==="ok" ? "Both drops and the difference are within limits." : "Abnormal check. Don’t fly.")];
-    } else if (pos === "R" || pos === "L") {
-      const d = log[pos];
-      cap = [d===0?"No RPM drop":pos==="R"?"Right magneto selected":"Left magneto selected",
-        d==="quit" ? "The engine quits on this magneto. Don’t fly." :
-        d===0 ? "Suspect a grounding or timing fault. Don’t fly." :
-        d>150 ? drop(pos)+" drop exceeds the limit. Don’t fly." :
-        drop(pos)+" drop. Return to BOTH."];
+    keyC.enable(running?["L","R","BOTH"]:[]);
+    F.root.dataset.key=pos;
+    F.root.dataset.ignition=running?Object.entries(firing()).filter(([,on])=>on).map(([side])=>side).join(""):"";
+    if(!running){
+      F.caption("Engine quit","The left side cannot sustain the engine. Stop the check and resolve the fault. Choose a case to reset.");
+      return;
     }
-    else cap = ["Key OFF", "Both P-leads grounded, so neither magneto fires. The engine stops."];
-    F.caption(cap[0], cap[1]);
+    if(pos==="BOTH"){
+      const next = log.R===undefined ? "Select R and watch the left leads." : log.L===undefined ? "Select L, then return to BOTH." : "";
+      const label = fault==="dead" ? "Only right is firing" : "BOTH selected";
+      if(next && [log.R,log.L].some(v=>v===0||v>150)){
+        F.caption(label,"Abnormal check. Stop here and resolve the fault before flight.");
+        return;
+      }
+      const result = verdict(fault)==="ok" ? "Both drops and their difference meet these limits." :
+        diff>50 && Math.max(log.R,log.L)<=150 && Math.min(log.R,log.L)>0
+          ? "Each side passes. The "+diff+" RPM difference exceeds 50. Resolve before flight."
+          : "Abnormal run-up. Resolve before flight.";
+      F.caption(label,next||result);
+      return;
+    }
+    const d=log[pos], selected=pos==="R"?"Right":"Left";
+    const why = Fa.hot && d===0 ? "A broken left P-lead leaves both firing." :
+      d===0 ? "The left side was already silent on BOTH." :
+      d>150 ? "A fouled plug leaves one cylinder without a spark on L." :
+      "The key grounds the "+(pos==="R"?"left":"right")+" magneto.";
+    const abnormal=d===0||d>150;
+    F.caption(d===0?"No RPM drop":selected+" · "+d+" RPM drop",why+(abnormal?" Resolve before flight.":" Return to BOTH."));
   }
-  F.explain("<p>Each magneto fires one plug per cylinder. Selecting R grounds the left magneto through its P-lead. Selecting L does the reverse. The master switch doesn’t stop the spark.</p>");
-  F.on(()=>Object.assign(draft,{pos:pos==="START"?"BOTH":pos,fault,running:pos==="START"||running&&target()>0,log}));
-  band(); redraw();
+  F.explain("Each magneto normally fires one plug per cylinder. <b>Right</b> is gold and <b>left</b> is white. Watch the leads in slow motion. Try checks A and B. Compare each drop with the limit, then compare the drops with each other. <span class='src'>Example 172SPHAUS POH 4, 7 · Illustrative readings</span>");
+  F.on(()=>Object.assign(draft,{pos,fault,running,log}));
+  band(); redraw(); if(!running){scene3d();S.setFlow(false);}
   return { destroy: () => { A.stop(); S.destroy(); F.destroy(); } };
 }

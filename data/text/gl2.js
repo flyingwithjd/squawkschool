@@ -30,16 +30,23 @@ export default {
 <p>This example 172S uses electric single-slot flaps. The maximum speed for 10° is <strong>110 KIAS</strong>. Before going beyond 10° to 20° or 30°, slow to <strong>85 KIAS or less</strong>. The takeoff range is 0° to 10°. Check the limits for your airplane. <span class="src">POH 2, 7</span></p>`,
       viz: { type: "controls", opts: { mode: "secondary" } },
       kdr: { k: "How tab direction, flap setting and airspeed affect the controls.", d: "Control pitch through a flap change, then trim.", r: "Flap extension above VFE can overstress the structure.", codes: ["PA.I.G.K1b"] } },
-    { id: "engine", label: "Powerplant · PHAK 7", title: "The engine: four strokes",
-      first: { more: "Follow the power stroke", text: `In one cylinder, intake, compression, power and exhaust take two turns of the crankshaft. Only one of those strokes drives the piston down with expanding gas.` },
-      body: `<p>The 172S uses a [[reciprocating engine]]: a Lycoming IO-360-L2A with four horizontally opposed, air-cooled cylinders, fuel injection and 180 hp at 2,700 RPM. It drives a two-blade, fixed-pitch propeller. <span class="src">POH 1, 7</span></p>
-<p>Each [[cylinder]] repeats the [[four-stroke cycle]]: <strong>intake</strong> (mixture drawn in), <strong>compression</strong>, <strong>power</strong> (spark fires, gas expands, piston pushed down) and <strong>exhaust</strong>. <span class="src">PHAK 7</span></p>
-<p>Ignition comes from two [[magnetos|magnetos]]. A magneto makes its own spark from a spinning magnet, so the engine keeps running with the master switch off. Each magneto fires one of two plugs per cylinder: redundancy, plus a more complete burn. The flip side: if a magneto's ground wire breaks, the propeller can start the engine when you move it. Treat every prop as live. The magneto check is in the next section.</p>
-<p><strong>Mixture.</strong> As you climb the air thins but fuel flow does not, so the mixture becomes rich. Leaning restores the ratio. Too lean and too hot invites [[detonation]], an explosive uncontrolled burn, and [[preignition]], ignition before the spark. Use the right fuel grade and follow the POH leaning procedure.</p>
-<p><strong>[[Carburetor ice]]</strong> does not apply to the fuel-injected 172S, but many trainers have carburetors. Ice is most likely below 70 °F with humidity above 80%, and possible with temperatures as high as 100 °F and humidity as low as 50%. The first sign in a fixed-pitch airplane is a drop in RPM. Try it in the Induction section. <span class="src">PHAK 7</span></p>
+    { id: "engine", label: "Powerplant · PHAK 7", title: "Two turns for one power stroke",
+      first: { more: "Follow the power stroke", text: `The piston moves down twice in one cycle. On <strong>intake</strong> the crankshaft pulls it down and a fresh charge flows in. On <strong>power</strong> expanding gas drives it down and turns the crankshaft. Follow both downward strokes and watch the valves.` },
+      body: `<p>The 172S uses a Lycoming IO-360-L2A [[reciprocating engine]]. Its four horizontally opposed, air-cooled cylinders use fuel injection. The engine develops 180 hp at 2,700 RPM and drives a two-blade, fixed-pitch propeller. <span class="src">POH 1, 7</span></p>
+<p>Each [[cylinder]] completes one [[four-stroke cycle]] in two turns of the [[crankshaft]].</p>
+<ol><li>On <strong>intake</strong> the piston moves away from the head, drawing in a fuel-air mixture through the [[intake valve]].</li>
+<li>On <strong>compression</strong> the piston returns toward the head and squeezes the trapped mixture. At running speed the [[spark plugs|spark plug]] normally fire a little before the piston reaches the top. The flame takes time to spread.</li>
+<li>On <strong>power</strong> expanding gas pushes the piston away from the head. The connecting rod turns that push into torque.</li>
+<li>On <strong>exhaust</strong> the returning piston pushes burned gas out through the [[exhaust valve]].</li></ol>
+<p>The cutaway simplifies valve timing. Real valves can open early and close late to keep the gases flowing, even overlapping briefly as exhaust gives way to intake. <span class="src">PHAK 7 · FAA Aviation Maintenance Technician Handbook, Powerplant 1</span></p>
+<h3>What if a cylinder misses?</h3>
+<p>With four cylinders firing in sequence, the crankshaft receives a push every half turn. Lose one and a gap opens up in that rhythm. Roughness tells you something has changed, but it takes more evidence to identify what.</p>
+<p>Each of the two [[magnetos]] fires a plug in every cylinder. Losing one plug can leave another spark available in that cylinder. The next exercise lets you isolate each side on the ground. Stay clear of the propeller even with the key out. A broken ground wire can leave a magneto live.</p>
+<p>Fuel and air matter too. In a climb the mixture can become rich if fuel delivery falls less than air mass. Follow the POH for fuel grade, leaning and temperature limits. A mixture too lean for a high power setting can promote [[detonation]]. A hot spot can start [[preignition]]. <span class="src">PHAK 7</span></p>
+<p>This injected engine has no carburetor to ice up. Its intake can still become obstructed. In a carbureted trainer, [[carburetor ice]] can cause a loss of power even on a warm day. Compare the two in the induction exercise.</p>
 <details class="worked"><summary>Can a piston airplane take jet fuel?</summary><p>Only if the installation approves it. Some compression-ignition piston engines, including designs developed by Thielert, use approved jet fuels. A familiar airframe may have been converted. Check the fuel placard, engine and approved supplement before the truck connects.</p><p>Cylinder layout gives another clue to what you’re looking at. In-line cylinders run in a row, opposed banks face each other and a radial has cylinders around the crankshaft. Brake horsepower measures output at the shaft. Thrust horsepower describes useful propulsive work per second, so the propeller and forward speed matter too. <span class="src">PHAK 7</span></p></details>`,
       viz: { type: "engine4" },
-      kdr: { k: "Four-stroke cycle; magnetos; mixture; detonation and preignition.", d: "Lean per the POH and watch for signs of detonation.", r: "A hot magneto can start the engine. Never stand in the prop arc.", codes: ["PA.I.G.K1c"] } },
+      kdr: { k: "How the four strokes turn fuel and air into shaft power.", d: "Connect a missed power stroke with engine roughness. Use the POH for power and mixture settings.", r: "A hot magneto can start the engine. Never stand in the prop arc.", codes: ["PA.I.G.K1c"] } },
     { id: "fuel", label: "Fuel system · POH 7", title: "Fuel system: gravity feed and pumps",
       first: { more: "From the wing to the engine", text: `In the 172S, gravity carries fuel from the wing tanks through the selector toward the reservoir. Pumps supply pressure farther along the route.` },
       body: `<p>Two vented tanks, one in each wing, hold 56 gallons total, 53 usable. Fuel flows by gravity to a three-position selector (BOTH, LEFT, RIGHT), then to a reservoir tank, through the [[auxiliary (electric) pump|auxiliary fuel pump]], a shutoff valve and a strainer, to the [[engine-driven pump|engine-driven fuel pump]] and the fuel/air control unit, and finally to a distribution valve and the injector nozzles. <span class="src">POH 7</span></p>
@@ -128,5 +135,29 @@ export const reasoning = {
     answer: "It deliberately disrupts the airflow, reducing lift and adding drag. That can help in a descent. After landing, more of the weight rests on the wheels, which improves braking.",
     find: "slat vs slot,why slotted flaps,leading edge devices,Fowler flap,spoilers on landing,delay separation",
     source: "PHAK 6",
+  },
+  "engine": {
+    question: "On intake and power the piston moves the same way. Who is doing the pushing in each case?",
+    why: "On intake the crankshaft pulls the piston away from the head. Pressure in the cylinder falls and a fresh charge enters. On power the expanding gas pushes the piston, which turns the crankshaft through the connecting rod.",
+    change: "What if the intake valve stayed open for the whole compression stroke?",
+    answer: "As the piston came back toward the head it could push mixture back through the open valve. The charge would build much less pressure and the next power stroke would be weak or missing.",
+    find: "four strokes,spark timing,piston down twice,crankshaft power,loss of compression,open valve",
+    source: "PHAK 7",
+  },
+  "ignition": {
+    question: "When you select R, which side has the switch just changed?",
+    why: "It grounds the left magneto through its P-lead. The right continues firing one plug per cylinder. With just one ignition point per cylinder it takes longer for the flame to spread. A small drop in RPM is expected.",
+    change: "What if the left P-lead breaks before you select R?",
+    answer: "Both magnetos can keep firing, so you may see no drop. The switch may also be unable to silence the left side on OFF. Resolve the abnormal check before flight and keep clear of the propeller.",
+    find: "P-lead,mag drop,which magneto is grounded,hot mag,no RPM drop,magneto check split,rough run up",
+    source: "PHAK 7 · POH 4, 7",
+  },
+  "starting": {
+    question: "Why might a battery show a large charge just after a normal start?",
+    why: "The starter drew a large current to turn the engine. Once the engine drives the alternator and the starter disconnects, current can flow back into the battery. Check the direction and whether the indication settles.",
+    change: "What if the meter shows a sustained heavy discharge instead and the starter warning stays on?",
+    answer: "The starter may still be drawing current even though you released the key. Shut down immediately for a stuck starter and have the fault resolved before further operation.",
+    find: "starter contactor,starter motor stuck,ammeter after start,discharge,cranking current,duty cycle",
+    source: "PHAK 7 · AFH 2 · POH 3, 4",
   },
 };

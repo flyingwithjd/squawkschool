@@ -2572,7 +2572,18 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .mag-log b.outside { color:#ff9a90; }
 .mag-log small { grid-column:1/-1; color:var(--ink2); font-size:13px; line-height:1.4; text-wrap:balance; }
 .viz.mag3d .ctrl .chips { display:grid; flex:1; gap:4px; grid-template-columns:repeat(2,minmax(0,1fr)); }
-.viz.mag3d .ctrl-row:first-child .chips { grid-template-columns:1.07fr .78fr .78fr 1.2fr 1.4fr; }
+.viz.mag3d .ctrl-row:first-child .chips { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.viz.mag3d .stage { background:radial-gradient(ellipse at center,#192b40,transparent 74%); }
+.viz.mag3d .mag-log small { font-size:12px; }
+.viz.mag3d .corner.tr { color:var(--acc); font-variant-numeric:tabular-nums; }
+@container lesson-visual (min-width:340px) and (max-width:635px) {
+  .viz.mag3d .ctrl .chips { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+.viz.mag3d .chip[data-v="L"].on { color:var(--ink); background:#2c3e52; border-color:var(--ink); }
+@container (max-width:478px) {
+  .viz.mag3d .mag-readout svg { display:none; }
+  .viz.mag3d .mag-log { padding:6px 9px; }
+}
 :is(.reader,.lab-practice) .viz.mag3d.paired .ctrl .ctrl-row .chips { display:grid; flex:1 0 100%; width:100%; }
 :is(.reader,.lab-practice) .viz.mag3d.paired .ctrl .chip { text-align:center; padding-inline:4px; font-size:13px; min-height:44px; }
 :is(.reader,.lab-practice) .viz.mag3d.paired .caption .big { font-size:17px; line-height:1.35; }

@@ -121,4 +121,9 @@ export const transfers = {
     "The two ailerons", "The elevator and its trim tab",
     "Differential lift between the wings starts the roll. In this trainer the outboard ailerons move in opposite directions, while the inboard flaps usually move together."
   ],
+  "gl2-10": [
+    "A technician finds a broken left P-lead. With the key at OFF, which magneto could still spark if the prop moves?",
+    "Left", "Right",
+    "OFF needs a working ground connection to each magneto. The broken wire leaves the left side ungrounded. Stay clear of the propeller and have the fault corrected."
+  ],
 };
