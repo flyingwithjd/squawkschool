@@ -65,7 +65,7 @@ export const ACTIVITIES = {
   "gl2/icing": ["Compare None and Pitot heat in the same icing conditions. What changes under the wing?", "Select Pitot heat, then Enter icing. Compare the probe and wing. Exit icing and check what remains."],
   "gl2/ap": ["Select AP, HDG and VS. Watch the green pitch mode. What has to happen before ALT takes over?"],
   "gl2/oxygen": ["Hold the altitude at 13,000 ft. Compare the timeline at 20 and 40 minutes."],
-  "gl2/press": ["Keep the airplane at 20,000 ft and try Rapid decompression. Watch the cabin altitude."],
+  "gl2/press": ["Level at 20,000 ft. Try Slow leak, then Rapid. Compare the two pressure bars as cabin altitude changes."],
   "gl2/other": ["Press the left toe brake, then both. Follow the gold lines to the wheels.", "Compare Turbofan and Turboprop. Follow the path from the turbine to the source of thrust."],
   "gl2/limits": ["Select the yellow arc and the red line. Then find a speed that has no marking on the dial."],
   "gl2/catlim": ["Drag the dot toward the upper edge. Change the weight and compare the boundaries."],

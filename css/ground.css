@@ -1009,16 +1009,6 @@ button.rd-tile,button.rd-seg{cursor:pointer}
 .g3-go[hidden] { display: none; }
 .viz.icing3d .stage { aspect-ratio: 4/3.2; }
 
-.viz.press3d .stage { aspect-ratio: 4/3.1; }
-.pr-p { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
-.pr-t { border: 1px solid #2c2c31; border-radius: 10px; padding: 7px 9px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.pr-t span { font-size: 11px; color: var(--muted, #9aa0a6); text-transform: uppercase; letter-spacing: .04em; }
-.pr-t b { font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pr-t small { font-size: 11px; color: var(--muted, #9aa0a6); }
-.pr-t.bad b { color: #ef4444; }
-.pr-t em { display: block; height: 6px; border: 1px solid #3a3a3f; border-radius: 3px; overflow: hidden; margin-top: 3px; }
-.pr-t em i { display: block; height: 100%; background: #78bfff; } .pr-t em i.max { background: #eab308; }
-@media (max-width: 420px) { .pr-t b { font-size: 13px; } }
 .viz.ippow .ip-cell { position: relative; }
 .viz.ippow .ip-src { font-size: 11px; opacity: .7; }
 .viz.ippow .ip-cell.on .ip-src { color: var(--acc); opacity: 1; }
@@ -1036,7 +1026,6 @@ button.rd-tile,button.rd-seg{cursor:pointer}
 .ap-ann span + span { border-left: 1px solid #2c2c31; }
 .ap-ann span { height: 18px; line-height: 18px; } .ap3d .chip.pri { border-color: var(--acc); background: rgba(var(--accent-rgb),.18); }
 .ap-ann .g { color: #3FA66B; } .ap-ann .y { color: #D9B23A; } .ap-ann .w { color: #F2F1EC; } .ap-ann .r { color: #D9493E; }
-.pr-t.bad b { color: #ef4444; }
 /* GL2 and GL17. Color marks the required portion of this example,
    never whether it is safe for an individual to go without oxygen. */
 .viz.cabin-oxygen .stage {
@@ -1056,6 +1045,7 @@ button.rd-tile,button.rd-seg{cursor:pointer}
 .viz.cabin-oxygen .ctrl { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
 .oxygen-picker { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; }
 .oxygen-picker select {
+  -webkit-appearance:none; appearance:none; background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%); background-position:calc(100% - 18px) 52%,calc(100% - 12px) 52%; background-repeat:no-repeat; background-size:6px 6px;
   font:500 16px/1.4 var(--sans); color:var(--ink); background-color:var(--surface);
   border:1px solid var(--line2); border-radius:10px; padding:10px 32px 10px 12px;
   min-height:46px; min-width:0; max-width:100%;
@@ -1065,7 +1055,7 @@ button.rd-tile,button.rd-seg{cursor:pointer}
 .oxygen-hint strong { display:block; margin-bottom:5px; color:var(--gold); }
 .oxygen-caution { color:var(--ink2); }
 .viz.elec3d .stage { aspect-ratio: 4/3.2; } .el-g { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto 4px; } .t3-tag.bad { border-color: #ef4444; color: #fca5a5; }
-@media (max-width: 600px) { .viz.ap3d .stage { aspect-ratio: 4/3.0; min-height: 240px; } .viz.press3d .stage { aspect-ratio: 4/2.9; } }
+@media (max-width: 600px) { .viz.ap3d .stage { aspect-ratio: 4/3.0; min-height: 240px; } }
 /* certs: the stage height is set in JS from the width (both certificates fit with no empty space) */
 /* included-units drawer (GL4/GL9/GL11): collapsed by default, only on page 1 and the wrap-up */
 .units-inc > summary { cursor: pointer; list-style: none; align-items: center; padding: 10px 6px; min-height: 44px; }

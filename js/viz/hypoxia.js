@@ -2,10 +2,13 @@
 // §91.211(a) governs the minimums. Equipment and physiological observations
 // are separate, since choosing a system cannot predict a pilot's response.
 import { frame, slider } from "./base.js?v=c7741bf882";
-import { h } from "../core/util.js?v=c7741bf882";
+import { h, s } from "../core/util.js?v=c7741bf882";
+import { ink,dim,bg,blue,gold,fine,muted,line,box,dot,path,label,many,grid } from "./plot.js?v=c7741bf882";
+import { steel,metal,edge,bracket } from "./drafting.js?v=c7741bf882";
 
-// PHAK Fig 17-1 examples, also used in the pressurization illustrations.
-export const TUC = [[20000, "30 min or more"], [22000, "5–10 min"], [25000, "3–5 min"], [28000, "2½–3 min"], [30000, "1–2 min"], [35000, "30–60 s"], [40000, "15–20 s"], [45000, "9–15 s"]];
+// Ordinary exposure only. Never apply these estimates to rapid decompression
+// or round a higher altitude down to a more optimistic row.
+const TUC = new Map([[20000, "30 min or more"], [22000, "5–10 min"], [25000, "3–5 min"], [28000, "2½–3 min"], [30000, "1–2 min"], [35000, "30–60 s"], [40000, "15–20 s"], [45000, "9–15 s"]]);
 // FAA CAMI, Introduction to Aviation Physiology, Oxygen Requirements table.
 // Linear interpolation between rows is illustrative. Do not extrapolate.
 const AIR = [[0,96],[5000,94],[10000,90],[15000,70],[20000,62]];
@@ -39,6 +42,35 @@ const advice = a => a>10000 ? "The AIM recommends oxygen at this altitude by day
   a>5000 ? "The AIM recommends oxygen at this altitude at night." :
   "The AIM recommends oxygen above 5,000 ft at night and above 10,000 ft by day.";
 
+// Supplied oxygen timing over one breath. Height is qualitative. Nasal
+// tubing can carry gas from different systems, so show an explicit example.
+function delivery(type,altitude) {
+  const plate=bracket(5,5,350,128,8,edge);
+  if(type==="air"){
+    const rel=altitude<=36089?Math.pow(1-6.87535e-6*altitude,5.256):.22336*Math.exp((36089-altitude)/20806);
+    const bar=(y,t,f,c)=>label(18,y+5,t,dim,"start",14)+box(125,y-6,150,12,fine)+box(125,y-6,150*f,12,c)+label(340,y+5,Math.round(100*f)+"%",c,"end");
+    return plate+label(18,28,"Oxygen pressure in dry air",ink,"start",16)+bar(53,"Sea level",1,steel)+
+      bar(82,"This cabin",rel,blue)+label(18,118,"Same fraction · ≈21% of the air",gold,"start",14);
+  }
+  const nasal=type==="cannula"||type==="pulse";
+  const steady=type==="flow"||type==="cannula";
+  const fig=path("M31 45V34H47V45Q59 49 59 61V113Q59 121 52 121H26Q19 121 19 113V61Q19 49 31 45Z",metal,1.3,"#163b39")+
+    path("M27 111V61Q27 53 35 51","#559993",2)+line(20,61,58,61,steel)+line(20,105,58,105,edge)+
+    box(29,30,24,10,edge,metal,1)+box(33,17,12,12,steel)+box(23,13,32,7,"#2f485f",metal,2)+
+    dot(61,34,11,bg,metal,1.5)+path("M54 35Q61 20 68 35",blue,1.5)+line(61,34,65,30,ink,2)+dot(61,34,2,ink)+
+    label(40,88,"O₂",ink)+
+    path("M73 34Q88 34 88 53V67",blue,2)+
+    (nasal?path("M88 67Q88 78 75 83V96Q75 106 86 106H94Q106 106 106 96V83Q88 78 88 67M87 106V98M94 106V98",blue,2):
+      path("M88 66L75 93Q72 106 89 106Q107 106 103 93Z",metal,1.5,"#29435e")+dot(89,95,5,bg,blue)+
+      (type==="flow"?box(82,106,14,18,"#26405c",metal,6):""));
+  const d=steady?"M125 71H342":type==="pulse"?"M125 95V50H139V95H342":
+    "M125 95C139 48 163 45 180 50Q209 56 234 95H342";
+  return plate+fig+grid(125,43,217,52,6,3)+box(125,43,109,52,blue+"13","none",0)+
+    label(178,30,"Inhale",ink,"middle",14)+label(289,30,"Exhale",dim,"middle",14)+
+    line(234,36,234,100,muted,1.3,"4 3")+path(d,gold,3)+
+    label(234,119,steady?"Steady flow":type==="pulse"?"Dose at onset":"Flow on demand",gold,"middle",15);
+}
+
 export function mount(host, opts={}) {
   let altitude = 13000, minutes = 40;
   const F = frame(host, {cls:"cabin-oxygen",heading:true,
@@ -62,10 +94,11 @@ export function mount(host, opts={}) {
   if (opts.systems) {
     F.ctrl.append(h("label",{class:"oxygen-picker"},h("span",{class:"label"},"Compare delivery"),picker));
     picker.onchange=update;
+    hint.prepend(s("svg",{viewBox:"0 0 360 138",role:"img",class:"oxygen-trace"}));
   }
   F.ctrl.append(hint,caution);
   F.explain(opts.systems
-    ? 'The sample estimates blood oxygen saturation on cabin air. Equipment choice alone can’t predict your reading. <span class="src">FAA CAMI · PHAK 7 · FDA pulse oximeters</span>'
+    ? 'The timing plots show when added oxygen flows. Only the cabin-air example estimates blood oxygen saturation. Your reading can differ. <span class="src">FAA CAMI · PHAK 7 · FDA pulse oximeters</span>'
     : 'Time of useful consciousness is the estimated time a person can still act effectively without added oxygen. It can be much shorter than the examples. Respond to suspected hypoxia immediately. <span class="src">PHAK 17 · AIM 8-1-2</span>');
   function update() {
     const {band,use,occupants}=oxygenRule(altitude,minutes);
@@ -83,16 +116,20 @@ export function mount(host, opts={}) {
     if (opts.systems) {
       const [name,description]=systems[picker.value];
       const v=spo2(altitude);
+      const trace=hint.querySelector("svg");
+      trace.innerHTML=delivery(picker.value,altitude);
+      trace.setAttribute("aria-label",picker.value==="air"?"Oxygen pressure in dry cabin air relative to sea level. The fraction stays near 21%.":description);
       heading.textContent=picker.value==="air"
-        ? (v==null ? "Above the cabin-air table" : "Cabin-air example ≈ "+v+"%")
-        : name+" · check the equipment";
+        ? (v==null ? "Beyond the blood oxygen table" : "Blood oxygen saturation ≈ "+v+"%")
+        : name+(picker.value==="cannula"?" · steady-flow example":" · example");
       detail.textContent=description;
       caution.textContent=advice(altitude);
     } else {
-      const sample=TUC.filter(([a])=>altitude>=a).at(-1);
-      heading.textContent=sample ? "Useful consciousness near "+ft(sample[0]) : "What can change first?";
+      const sample=TUC.get(altitude);
+      heading.textContent=sample ? "Useful consciousness at "+ft(altitude) : altitude>=20000 ? "No table row at this altitude" : "What can change first?";
       detail.textContent=sample
-        ? "Example without added oxygen at "+ft(sample[0])+" — "+sample[1]+". Never use this as a countdown."
+        ? "PHAK example without added oxygen, "+sample+". Rapid decompression can shorten this sharply. Never use it as a countdown."
+        : altitude>=20000 ? "Try 22,000 or 25,000 ft for an example. Ability to act can disappear quickly. Never wait for symptoms."
         : altitude>=12000 ? "Judgment and coordination can deteriorate before the pilot recognizes a problem." :
           "Night vision can suffer as low as 5,000 ft. Symptoms vary from person to person.";
       caution.textContent=advice(altitude);

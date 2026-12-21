@@ -328,4 +328,20 @@ export const reasoning = {
     find: "autopilot armed vs active,white ALTS,altitude capture,autopilot disconnect,runaway trim",
     source: "PHAK 6 · POH 3 · Garmin Nav III CRG §6",
   },
+  "oxygen": {
+    question: "How can a flight that meets the oxygen rule still cost you night vision?",
+    why: "The pressure of oxygen falls as the cabin climbs. Night vision can suffer as low as 5,000 ft. A healthy pilot can be affected well below the first legal threshold.",
+    change: "You spend 40 minutes at 13,000 ft cabin pressure altitude. What changes if the whole segment is at 14,500 ft?",
+    answer: "Required crew use rises from the last 10 minutes to all 40. Above 14,000 ft there’s no waiting period.",
+    find: "oxygen time,cannula or mask,do passengers need oxygen,thirty minute rule",
+    source: "14 CFR 91.211 · AIM 8-1-2",
+  },
+  "press": {
+    question: "Your airplane stays level but cabin altitude rises. What is losing pressure?",
+    why: "The cabin. Air is escaping faster than the supply replaces it. At the same flight altitude, the differential falls while the cabin altitude climbs.",
+    change: "The airplane climbs past 28,000 ft with the system working normally. Why can cabin altitude rise now?",
+    answer: "The example is already at maximum differential. As outside pressure falls, inside pressure has to fall too. Here the differential stays at the limit.",
+    find: "slow leak,pressurization loss,cabin pressure warning,outflow valve",
+    source: "PHAK 7 · AC 61-107B",
+  },
 };

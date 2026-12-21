@@ -186,4 +186,9 @@ export const transfers = {
     "Ice can remain after the boots operate", "The boot switch prevents further ice anywhere on the wing",
     "Deicing can leave residual ice. Check system indications and follow the aircraft procedures. Boots do not protect every surface or eliminate the need to leave hazardous icing.", "PHAK 7 · AC 91-74B"
   ],
+  "gl2c-98": [
+    "Your only high segment is 35 minutes at exactly 14,000 ft cabin pressure altitude. When must the required crew use oxygen under §91.211(a)?",
+    "For the last five minutes", "All 35 minutes",
+    "Exactly 14,000 ft is still in the timed band. Above 14,000 ft use is required throughout. Planning to use it sooner can help protect performance."
+  ],
 };
