@@ -37,7 +37,7 @@ const routes = [
   [/^#\/sim$/, "checks", "sim", "tools"],
   [/^#\/ktest$/, "ktest", "ktest", "tools"],
   [/^#\/sim\/(s[1-4])$/, "checks", "check", "tools"],
-  [/^#\/glossary(?:\/([^/]+))?$/, "resources", "glossary", "tools"],
+  [/^#\/glossary(?:\/([^/]+))?$/, "resources", "prepareGlossary", "tools"],
   [/^#\/settings$/, "resources", "settings", "tools"],
   [/^#\/about$/, "resources", "about", "tools"],
 ];
@@ -65,14 +65,14 @@ async function resolvePage(hash) {
       return {nav, mount:(await import("./views/welcome.js?v=c7741bf882")).welcome};
     }
     const args = match.slice(1);
-    if (name === "glossary" && args[0]) {
+    if (name === "prepareGlossary" && args[0]) {
       try { args[0] = decodeURIComponent(args[0]); } catch { args[0] = ""; }
     }
     const [view] = await Promise.all([
       import(`./views/${file}.js?v=c7741bf882`),
       nav === "flight" || file === "procedures" ? null : studyControls()
     ]);
-    const mount = name === "prepareLesson" || name === "prepareCoverage"
+    const mount = name === "prepareLesson" || name === "prepareCoverage" || name === "prepareGlossary"
       ? await view[name](...args) : host => view[name](host, ...args);
     return {nav, mount};
   }

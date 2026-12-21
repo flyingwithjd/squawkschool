@@ -1,7 +1,8 @@
 // Course search should open a definition without leaving or marking a lesson read.
 import assert from "node:assert/strict";
 import { diagramTest } from "./viz-driver.mjs";
-import { G } from "../js/core/rich.js";
+import { loadDictionary } from "../js/core/dictionary.js";
+const G = Object.fromEntries(await loadDictionary());
 
 const course = (process.env.BASE || "http://127.0.0.1:8765/") + "#/course";
 await diagramTest(async ({ p, press, fit, width }) => {
@@ -23,6 +24,11 @@ await diagramTest(async ({ p, press, fit, width }) => {
   assert.match(await source.getAttribute("href"), /faa\.gov\/.*21_phak_glossary\.pdf#page=4$/);
   await fit(results);
   await input.press("Enter");
+  await dialog.waitFor();
+  assert.equal(await dialog.locator("h2").textContent(), "Asymmetric thrust");
+  await p.keyboard.press("Escape");
+  await dialog.waitFor({state:"detached"});
+  await source.focus();
   assert.ok(await source.evaluate(el => el === document.activeElement));
   for (const [query, page] of [["Keel effect", "gl3/stab"], ["Moment", "gl5/terms"], ["Cloud cover", "gl8/metar"]]) {
     await input.fill(query.toLowerCase());

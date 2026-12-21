@@ -1,0 +1,56 @@
+// Lessons keep their small, synchronous vocabulary. Only the glossary and
+// students who actually search request the extended reference vocabulary.
+import { G, term } from "./rich.js?v=c7741bf882";
+
+export const dictionary = new Map(Object.entries(G));
+const names = new Map();
+const normalize = s => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+function index(name, key) {
+  const token = normalize(name);
+  if (token && !names.has(token)) names.set(token, key);
+}
+for (const [key, value] of dictionary) index(value.term, key);
+
+let request;
+export function loadDictionary() {
+  return request ??= import("../../data/handbook-terms.js?v=c7741bf882").then(({entries, alternateNames}) => {
+    for (const entry of entries) {
+      const key = entry.term.toLowerCase();
+      dictionary.set(key, entry);
+      index(entry.term, key);
+    }
+    function register(key, names) {
+      const entry = dictionary.get(key);
+      if (!entry) return;
+      const also = new Set([...(entry.also || []), ...names]);
+      // Both "ASOS" and "Automated Surface Observing System (ASOS)"
+      // should find the same article. Only recognize a known pairing.
+      for (const n of also) {
+        index(n, key);
+        if (/^[A-Z\d/-]{1,9}$/.test(n)) index(entry.term + n, key);
+        if (/^[A-Z\d/-]{1,9}$/.test(entry.term)) index(n + entry.term, key);
+      }
+      dictionary.set(key, {...entry, also: [...also]});
+    }
+    // Keep textbook typos from stealing a real abbreviation. A.C. is
+    // electrical. AC in a regulatory context means advisory circular.
+    for (const entry of entries) register(entry.term.toLowerCase(), entry.also);
+    for (const row of alternateNames) {
+      const [name, ...also] = row.split("|");
+      register(name.toLowerCase(), also);
+    }
+    return dictionary;
+  }).catch(() => { request = null; return null; });
+}
+
+export function findDefinition(raw) {
+  const q = raw.trim().toLowerCase();
+  if (/^a\.c\.?$/.test(q) && dictionary.has("alternating current")) return "alternating current";
+  if (dictionary.has(q)) return q;
+  const s = normalize(q);
+  if (!s) return;
+  const exact = names.get(s);
+  if (exact) return exact;
+  const legacy = term(q);
+  return legacy?.term?.toLowerCase() || names.get(s.replace(/s$/, "")) || names.get(s.replace(/es$/, ""));
+}

@@ -11,7 +11,7 @@ import { LESSONS, ORDER } from "../../data/catalog.js?v=c7741bf882";
 import { readingProgress, stageProgress, dueIds, nextDue, lessonDone, blindList } from "../core/progress.js?v=c7741bf882";
 import { nextStep, readingLink, pagesOf } from "../core/flow.js?v=c7741bf882";
 import { searchCourse, loadSearchText, handbookPage } from "../core/course-search.js?v=c7741bf882";
-import { G } from "../core/rich.js?v=c7741bf882";
+import { dictionary } from "../core/dictionary.js?v=c7741bf882";
 import { ktHistory, ktDay } from "../core/kthist.js?v=c7741bf882";
 import { REVIEW_SIZE } from "../core/progress.js?v=c7741bf882";
 import { page, meter, foot } from "./layout.js?v=c7741bf882";
@@ -256,7 +256,7 @@ export function course(host) {
       : `<a class="row srow" href="${esc(x.href)}">${contents}<span class="chev" aria-hidden="true">→</span></a>`;
   }
   function definition(button, trigger) {
-    const entry = G[button.dataset.term];
+    const entry = dictionary.get(button.dataset.term);
     const src = entry.src ? `<p class="src">${esc(entry.src)}</p>` : "";
     openStudyDialog(host, trigger, entry.term, `<p>${entry.def}</p>${src}`);
   }

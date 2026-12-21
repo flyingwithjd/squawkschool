@@ -1,6 +1,6 @@
 // Page names and definitions work offline even when the optional lesson
 // text has not arrived. Student vocabulary can point to more than one page.
-import { G, term } from "./rich.js?v=c7741bf882";
+import { dictionary, findDefinition, loadDictionary } from "./dictionary.js?v=c7741bf882";
 import { LESSONS } from "../../data/catalog.js?v=c7741bf882";
 import index from "../../data/pageindex.js?v=c7741bf882";
 
@@ -73,11 +73,11 @@ for (const [page, names] of guides) {
     destinations.get(name).push(page);
   }
 }
-const definitions = Object.entries(G).map(([key, entry]) => {
+const getDefinitions = () => Array.from(dictionary).map(([key, entry]) => {
   const def = entry.def.replace(/<[^>]+>/g, "");
-  return { key, entry, name: normalize(entry.term), def, words: " " + normalize(def) + " " };
+  return { key, entry, name: normalize(entry.term), also: (entry.also || []).map(normalize), def, words: " " + normalize(def) + " " };
 });
-const aliases = new Map(definitions.map(d => [d.name, d.entry]));
+let definitions = getDefinitions();
 const pageText = pages => Object.fromEntries(Object.entries(pages).map(([id, raw]) => [id, {
   raw, words: " " + normalize(raw) + " "
 }]));
@@ -85,7 +85,8 @@ let ready, pending;
 export function loadSearchText() {
   if (!pending) pending = Promise.all([
     import("../../data/searchpages.js?v=c7741bf882").then(m => pageText(m.default)).catch(() => null),
-    import("../../data/phak-pages.js?v=c7741bf882").then(m => indexHandbook(m.default)).catch(() => null)
+    import("../../data/phak-pages.js?v=c7741bf882").then(m => indexHandbook(m.default)).catch(() => null),
+    loadDictionary().then(() => { definitions = getDefinitions(); })
   ]).then(([text]) => {
     if (!text) pending = null;
     ready = text;
@@ -107,8 +108,9 @@ export function searchCourse(q, ids, texts = ready) {
   if (!query) return [];
   const tokens = query.split(" ").filter(t => !["a","an","the","of","in","and","for","on","to","regarding"].includes(t));
   if (!tokens.length) return [];
-  const named = G[q.toLowerCase()] || term(q) || aliases.get(query);
-  const topic = destinations.get(query) || [];
+  const named = findDefinition(q) || findDefinition(query);
+  const entry = dictionary.get(named);
+  const topic = destinations.get(query) || (entry && destinations.get(normalize(entry.term))) || (entry?.page ? [entry.page] : []);
   const has = s => tokens.every(t => s.includes(t));
   // Short codes and interior words must match whole words. Permit a final
   // unfinished word while typing, without conflating "cover" and "recovery".
@@ -138,9 +140,9 @@ export function searchCourse(q, ids, texts = ready) {
       out.push({ k:"Page", href:"#/lesson/"+page, t:title || label, s:L.code+" · "+summary, w });
     });
   }
-  for (const {key, entry, name, def, words} of definitions) {
-    const exact = entry === named;
-    const match = has(name);
+  for (const {key, entry, name, also, def, words} of definitions) {
+    const exact = key === named;
+    const match = has(name) || (query.length >= 4 && also.some(s => s.startsWith(query)));
     if (!exact && !match && !(query.length >= 4 && words.includes(" "+query+" "))) continue;
     out.push({ k:"Term", term:key, t:entry.term, s:def.length > 90 ? def.slice(0,88)+"…" : def,
       w:exact ? -1 : name.startsWith(query) ? 3 : match ? 6 : 8 });

@@ -103,7 +103,7 @@ export const GLOSSARY = {
   "Bernoulli's principle": { def: "As a fluid's speed increases, its pressure decreases. It helps explain the lower pressure over a wing's curved upper surface.", src: "PHAK Ch 4; Glossary" },
   "Load factor": { def: "The ratio of the load on the wings to the airplane's weight, in G. It rises in turns and pull-ups, and stall speed rises with it.", src: "PHAK Ch 5" },
   "Maneuvering speed": { def: "VA, the design maneuvering speed. At or below it the airplane stalls before exceeding its limit load factor, but it does not protect against full control inputs in more than one axis or repeated full inputs.", src: "PHAK Ch 5; Glossary" },
-  "Region of reversed command": { def: "Flight slower than the minimum-drag speed, where flying slower takes more power, not less.", src: "PHAK Ch 11" },
+  "Region of reversed command": { def: "Below the speed for minimum power in level flight, flying slower requires more power to hold altitude. Minimum drag occurs at a different, higher speed.", src: "PHAK Ch 11" },
   "Precession": { def: "The tilting of a spinning gyro in response to a force. The force acts 90° ahead in the direction of rotation.", src: "PHAK Ch 5, 8; Glossary" },
   "Rigidity in space": { def: "A spinning gyro stays fixed in the plane in which it spins. Attitude and heading indicators depend on it.", src: "PHAK Ch 8; Glossary" },
   // Weight and balance

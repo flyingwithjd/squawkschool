@@ -4,7 +4,7 @@ const norm = (k) => k.toLowerCase().replace(/[’']/g, "'").trim();
 export const G = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) => [norm(k), { term: k, ...v }]));
 // Other spellings that point at one entry (VSO is often written VS0; ACS is the short name).
 const ALIAS = { "flight service": "fss", "5 cs": "five cs", "five c's": "five cs", "lights, camera, action": "lights camera action", "aviate, navigate, communicate": "aviate navigate communicate", vso: "vs0", acs: "airman certification standards", vmc: "vmc (speed)", "best glide": "vg", "best glide speed": "vg", "nav lights": "position lights", "navigation lights": "position lights", strobes: "strobe lights", "flashing beacon": "beacon", "anti-collision beacon": "beacon" };
-const find = (k) => { k = norm(k); if (ALIAS[k]) k = ALIAS[k]; if (G[k]) return k; return [k.replace(/s$/, ""), k.replace(/es$/, ""), k.replace(/ies$/, "y")].find((x) => G[x]) || null; };
+const find = (k) => { k = norm(k); if (Object.hasOwn(ALIAS, k)) k = ALIAS[k]; if (Object.hasOwn(G, k)) return k; return [k.replace(/s$/, ""), k.replace(/es$/, ""), k.replace(/ies$/, "y")].find((x) => Object.hasOwn(G, x)) || null; };
 export function term(key) { const k = find(key); return k ? G[k] : null; }
 export const glossaryHref = (k) => "#/glossary/" + encodeURIComponent(norm(k).replace(/\s+/g, "-"));
 // [[term]] or [[shown text|glossary key]] -> tappable popover term

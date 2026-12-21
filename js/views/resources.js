@@ -3,7 +3,7 @@ import { readinessRule, blindRule } from "./studyhelp.js?v=c7741bf882";
 import { drawing } from "./illustrations.js?v=c7741bf882";
 import { h, esc, toast, download } from "../core/util.js?v=c7741bf882";
 import { S, save, exportJSON, importJSON, reset, saveFailed } from "../core/store.js?v=c7741bf882";
-import { G } from "../core/rich.js?v=c7741bf882";
+import { dictionary, findDefinition, loadDictionary } from "../core/dictionary.js?v=c7741bf882";
 import { ktHistory, ktDay } from "../core/kthist.js?v=c7741bf882";
 import { page, foot } from "./layout.js?v=c7741bf882";
 
@@ -43,7 +43,7 @@ export function tools(host) {
     <span class="label tools-head">Reference</span>
     <div class="tool-list">
       ${row("#/guide", "Study guide", "Find a skill, try a few questions or open an FAA chapter")}
-      ${row("#/glossary", "Glossary", `${Object.keys(G).length} terms`)}
+      ${row("#/glossary", "Glossary", "Course and handbook terms")}
       ${row("#/lesson/vs1", "V-speeds", "What V<sub>FE</sub>, V<sub>NO</sub> and V<sub>Y</sub> mean")}
       ${row("#/accidents", "Accidents", "How good flights go wrong")}
       ${row("#/notebook", "My study notes", "Saved decisions and questions for your instructor")}
@@ -52,10 +52,22 @@ export function tools(host) {
     </div>
   </div>${foot()}`;
 }
-export function glossary(host, focus) { const p = page(host); const keys = Object.keys(G).sort(); const slug = (k) => k.replace(/\s+/g, "-");
+export async function prepareGlossary(focus) {
+  await loadDictionary();
+  return host => glossary(host, focus);
+}
+function glossary(host, focus) {
+  const p = page(host);
+  const G = Object.fromEntries(dictionary);
+  const keys = Object.keys(G).sort(); const slug = (k) => k.replace(/\s+/g, "-");
   p.innerHTML = `<section class="hero"><span class="label">Glossary</span><h1>Terms, plainly</h1><p>Every underlined term in a lesson opens its definition. Airspeed symbols like V<sub>FE</sub> are explained with the dial in <a href="#/lesson/vs1">V-speeds</a>.</p></section>`;
   const inp = h("input", { type: "search", placeholder: "Search terms and definitions", "aria-label": "Search terms and definitions" }); p.append(h("div", { class: "field", style: "max-width:28rem" }, inp)); const list = h("div", { class: "mt" }); p.append(list);
-  const draw = () => { const q = inp.value.trim().toLowerCase(); list.innerHTML = keys.filter((k) => !q || k.includes(q) || G[k].def.toLowerCase().includes(q)).map((k) => `<div class="row grow" id="g-${esc(slug(k))}" style="grid-template-columns:1fr;gap:6px"><div class="t">${esc(G[k].term)}</div><div class="s" style="font-size:16px">${G[k].def}${G[k].src ? ` <span class="src">${esc(G[k].src)}</span>` : ""}${G[k].more ? ` <a class="src" href="${esc(G[k].more[0])}">${esc(G[k].more[1])}</a>` : ""}</div></div>`).join("") || `<p class="dim">No match.</p>`; };
+  const draw = () => {
+    const q = inp.value.trim().toLowerCase(), exact = q && findDefinition(q);
+    const matches = keys.filter(k => k !== exact && (!q || k.includes(q) || G[k].def.toLowerCase().includes(q) ||
+      (q.length > 2 && G[k].also?.some(a => a.toLowerCase().includes(q)))));
+    if (exact && dictionary.has(exact)) matches.unshift(exact);
+    list.innerHTML = matches.map((k) => `<div class="row grow" id="g-${esc(slug(k))}" style="grid-template-columns:1fr;gap:6px"><div class="t">${esc(G[k].term)}</div><div class="s" style="font-size:16px">${G[k].def}${G[k].src ? ` <span class="src">${esc(G[k].src)}</span>` : ""}${G[k].page ? ` <a class="src" href="#/lesson/${esc(G[k].page)}">See lesson →</a>` : ""}${G[k].more ? ` <a class="src" href="${esc(G[k].more[0])}">${esc(G[k].more[1])}</a>` : ""}</div></div>`).join("") || `<p class="dim">No match.</p>`; };
   const visit = visitState();
   inp.value = visit.filter || "";
   inp.oninput = () => { visit.filter = inp.value; draw(); };
