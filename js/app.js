@@ -22,7 +22,7 @@ const routes = [
   [/^#\/module\/([\w-]+)$/, "overview", "moduleView", "course"],
   [/^#\/lesson\/([\w-]+)(?:\/([\w-]+)(?:\/example\/(\d+)|\/view\/(\d+)(?:\/([A-G]))?)?)?$/, "lesson", "prepareLesson", "course"],
   [/^#\/coverage$/, "checks", "prepareCoverage", "course"],
-  [/^#\/presolo$/, "checks", "presolo", "tools"],
+  [/^#\/presolo$/, "presolo", "presolo", "tools"],
   [/^#\/check\/(s[1-4])(?:\/(written))?$/, "checks", "check", "tools"],
   [/^#\/review$/, "recall", "prepareReview", "review"],
   [/^#\/review\/questions$/, "pages", "review", "review"],

@@ -1,13 +1,12 @@
 import { studyRecs, recsHtml } from "./ktest.js?v=c7741bf882";
-import { recordAttempt, SOLO_TITLE } from "../core/kthist.js?v=c7741bf882";
+import { recordAttempt } from "../core/kthist.js?v=c7741bf882";
 // Stage checks (timed written), the pre-solo written practice exam, and the syllabus coverage checklist.
 import { h, esc, shuffle, goHash } from "../core/util.js?v=c7741bf882";
-import { examOrder } from "../core/srs.js?v=c7741bf882";
 import { S, save } from "../core/store.js?v=c7741bf882";
 import { STAGES, STAGE_CHECK, MISSIONS } from "../../data/course.js?v=c7741bf882";
-import { LESSONS, QUESTIONS, lessonItems } from "../../data/index.js?v=c7741bf882";
+import { LESSONS, lessonItems } from "../../data/index.js?v=c7741bf882";
 import { drawCheck } from "../core/check-draw.js?v=c7741bf882";
-import { stats, reachedSet, isReached, buildQueue, REVIEW_SIZE } from "../core/progress.js?v=c7741bf882";
+import { stats, buildQueue, REVIEW_SIZE } from "../core/progress.js?v=c7741bf882";
 import { session } from "./quiz.js?v=c7741bf882";
 const page = (host) => { const p = h("div", { class: "page" }); host.append(p); return p; };
 const foot = `<div class="footer">These sets are for self-study. Your instructor sets the requirements for any formal check.</div>`;
@@ -34,7 +33,7 @@ export function sim(host) {
 }
 
 // Recommend the actual source page. A skipped item is not a blind spot.
-function savePractice(result, title, id) {
+export function savePractice(result, title, id) {
   recordAttempt(result, title, id);
   if (!result.missed.length) return;
   const got = Object.fromEntries(result.missed.map(q => [q, false]));
@@ -78,35 +77,6 @@ export function check(host, k, mode) {
     onExit:()=>goHash("#/sim")
   });
 }
-// ---------- Pre-solo written (14 CFR 61.87(b)) ----------
-// The regulation: the test covers the applicable sections of Parts 61 and 91, the airspace rules and procedures for the airport
-// where the solo flight will be performed, and the flight characteristics and operational limitations of the make and model.
-// It is given and graded by the instructor, who reviews every incorrect answer with the student before solo (61.87(b)).
-export const PRESOLO_TOPICS = ["rg1.elig", "rg1.solo", "rg1.lim", "rg1.docs", "rg2.pic", "rg2.docs", "rg2.insp", "rg3.eq", "rg3.pre", "rg3.fuel", "rg3.alc", "rg3.alt",
-  "gl10.class", "gl10.eg", "gl10.wx", "gl4.legs", "gl4.entry", "gl4.dir", "gl4.tower", "gl4.row", "ap4.mand", "ap7.ctaf", "ap6.gun", "gl2.lim", "em1.speed", "em1.to", "gl11.pic", "gl11.maint", "gl11.ntsb"];
-export const AIRPORT_Q = [
-  ["Airport name and identifier", "Chart Supplement"], ["Field elevation, and traffic pattern altitude (MSL)", "Chart Supplement; AC 90-66C"],
-  ["Runways: numbers, length and width; which ones use right traffic", "Chart Supplement; sectional"], ["Airspace class over the airport, its floor and ceiling, and when it changes (part-time towers)", "Sectional; Chart Supplement"],
-  ["Tower hours, tower and ground frequencies, or the CTAF if non-towered", "Chart Supplement"], ["ATIS / AWOS / ASOS frequency or phone number", "Chart Supplement"],
-  ["What you must do before entering the airspace (two-way radio? clearance?) and how you'll leave it", "14 CFR 91.126–91.131"], ["Hot spots and the runway crossings on your taxi route", "Airport diagram; Chart Supplement"],
-  ["Noise abatement procedures and local practice areas", "Chart Supplement; your school"], ["Nearby airspace you could blunder into: Class B/C shelves, restricted areas, TFRs", "Sectional; NOTAMs"],
-  ["Lost-communication plan for this airport (light gun signals if towered)", "AIM 4-2-13, 4-3-13"], ["Your solo limitations as endorsed: wind, visibility, ceiling, runways", "Your instructor's endorsement (61.87(n))"],
-];
-export function presolo(host) { const p = page(host); const st = S(); st.presolo ||= { airport: "", ans: {} };
-  const R = reachedSet(); const all = Object.values(QUESTIONS).filter((q) => PRESOLO_TOPICS.includes(q.t)).map((q) => q.id);
-  const reached = all.filter((id) => isReached(id, R)); const pool = reached.length >= 30 ? reached : all;
-  p.innerHTML = `<section class="hero"><span class="label">Pre-solo written · 14 CFR 61.87(b)</span><h1>Before your first solo</h1><p>Before you solo, your instructor must give you a knowledge test on the applicable parts of 14 CFR 61 and 91, the airspace rules and procedures at the airport where you will solo, and the flight characteristics and operational limitations of your airplane. Your instructor grades it and reviews every incorrect answer with you. This is practice for it. <span class="src">14 CFR 61.87(b)</span></p></section>`;
-  const c1 = h("div", { class: "card" }); c1.innerHTML = `<span class="label">Your solo airport</span><p class="dim mt" style="font-size:16px">Type the airport where you will solo. It's saved only in this browser and fills in the worksheet below. The practice test stays generic, because only your instructor and the current Chart Supplement can answer the local questions.</p>`;
-  const inp = h("input", { type: "text", value: st.presolo.airport, placeholder: "e.g. airport name or identifier", "aria-label": "Solo airport", maxlength: 60 }); c1.append(h("div", { class: "field mt", style: "max-width:28rem" }, inp)); p.append(c1);
-  const c2 = h("div", { class: "card mt" }); p.append(c2);
-  const drawWS = () => { const ap = st.presolo.airport.trim() || "your airport"; c2.innerHTML = `<span class="label">Local worksheet · ${esc(ap)}</span><p class="dim mt" style="font-size:16px">Answer each from current sources, then go over it with your instructor. Answers are saved here.</p>`;
-    AIRPORT_Q.forEach(([q, src], i) => { const ta = h("textarea", { "aria-label": q, rows: 2, placeholder: "Your answer" }); ta.value = st.presolo.ans[i] || ""; ta.oninput = () => { st.presolo.ans[i] = ta.value; save(); };
-      const wrap = h("div", { class: "mt" }); wrap.innerHTML = `<p style="margin:0 0 6px;font-weight:600">${i + 1}. ${esc(q.replace(/your airport/g, ap))}</p><p class="src" style="margin:0 0 8px">${esc(src)}</p>`; wrap.append(ta); c2.append(wrap); }); };
-  inp.oninput = () => { st.presolo.airport = inp.value; save(); clearTimeout(inp._t); inp._t = setTimeout(drawWS, 400); }; drawWS();
-  const c3 = h("div", { class: "card mt" }); c3.innerHTML = `<span class="label">Practice test · ${Math.min(30, pool.length)} questions</span><p class="dim mt" style="font-size:16px">Drawn from ${pool.length} questions on student pilot rules, airworthiness and equipment, airspace and weather minimums, pattern and airport procedures, and the 172S's limitations. No timer. This full practice test can include unread material and scheduled questions. Early correct answers don’t increase readiness.</p>`;
-  const b = h("button", { class: "btn pri arrow", type: "button" }, "Start the practice test"); if (pool.length) c3.append(h("div", { class: "btns mt" }, b)); p.append(c3);
-  b.onclick = () => { p.innerHTML = ""; session(p, { queue: examOrder(shuffle(pool)).slice(0, 30), mode: "exam", passMark: 0.8, title: "Pre-solo written (practice)", label: "Pre-solo written · practice", onExit: () => goHash("#/presolo"), onFinish: r => savePractice(r, SOLO_TITLE, "presolo") }); };
-  p.insertAdjacentHTML("beforeend", foot); }
 // ---------- Syllabus coverage checklist ----------
 let COV = null;
 export async function prepareCoverage() {

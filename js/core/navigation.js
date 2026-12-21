@@ -52,7 +52,12 @@ function keepReading(anchor) {
 function remember(startAtTop = false) {
   if (!current) return;
   stopRestore?.();
-  const details = [...main.querySelectorAll("details")].map(d => d.open);
+  // These exams replace their setup page at the same URL. Returning via
+  // Done, Back or reload mounts the setup page again. Never apply answer
+  // review accordions to unrelated study notes or test settings.
+  const returningToSetup = ["ktest", "presolo", "check"].includes(main.dataset.page) && main.querySelector(".quiz");
+  if (returningToSetup) startAtTop = true;
+  const details = returningToSetup ? [] : [...main.querySelectorAll("details")].map(d => d.open);
   const link = document.activeElement?.closest("main a[href]");
   const anchor = startAtTop ? undefined : readingPlace();
   keepReading(anchor);

@@ -87,8 +87,14 @@ else { const cv = JSON.parse(fs.readFileSync(cvPath, "utf8")); const { buildCove
       if (!secs.some((s) => s.id === w.sec)) { console.log("COVERAGE BAD LINK", l.lesson, it.item, w.lesson + "/" + w.sec); bad++; } } }
   console.log("coverage", JSON.stringify(cv.totals)); }
 // Pre-solo written pool: every topic must have questions.
-const src = fs.readFileSync(new URL("../js/views/checks.js", import.meta.url), "utf8"); const pm = src.match(/PRESOLO_TOPICS = (\[[^\]]*\])/);
-const PT = pm ? JSON.parse(pm[1]) : []; if (!PT.length) { console.log("NO PRESOLO_TOPICS"); bad++; }
+const {ranges,groups} = await import("../data/presolo.js");
+const PT = ranges.flatMap(([,topics])=>topics);
+if (ranges.some(([n,topics])=>topics.length<n) || new Set(PT).size!==PT.length || ranges.reduce((n,[size])=>n+size,0)!==30) {console.log("BAD PRE-SOLO MIX");bad++;}
+for (const [,items] of groups) for(const [,,,path] of items) {
+  const [id,sec] = path.split("/");
+  if (!(await pages(id)).has(sec)) {console.log("BAD PRE-SOLO LESSON",path);bad++;}
+}
+if (!PT.length) { console.log("NO PRESOLO_TOPICS"); bad++; }
 for (const t of PT) if (!Object.values(QUESTIONS).some((q) => q.t === t)) { console.log("PRESOLO TOPIC WITHOUT QUESTIONS", t); bad++; }
 console.log(bad ? `FAIL ${bad}` : "OK");
 process.exit(bad ? 1 : 0);
