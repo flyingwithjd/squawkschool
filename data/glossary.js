@@ -1,6 +1,8 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Victor airway": { def: "A low-altitude VOR route. Look for V followed by the airway number. The Class E route usually begins at 1,200 ft above the ground. Check actual limits, terrain and navigation coverage.", src: "AIM 3-2-6 · PHAK 15", page: "gl10/eg" },
+  "Magenta vignette": { def: "On a sectional, a magenta band fading toward the area where Class E starts at 700 ft above the ground. Compare with a dashed magenta line marking Class E at the surface.", src: "FAA Aeronautical Chart User’s Guide", page: "gl10/eg" },
   "Controlled airspace": { def: "U.S. Classes A through E. ATC services vary by class and type of flight. Ordinary VFR entry into Class E generally needs no call or clearance.", src: "AIM 3-2-1 · PHAK 15", page: "gl10/overview" },
   "Uncontrolled airspace": { def: "U.S. Class G outside the controlled classes. Weather minimums, safe altitudes, right-of-way and other applicable rules still matter. A tower can operate in Class G.", src: "AIM 3-3 · 14 CFR 91.126", page: "gl10/overview" },
   "Airspace shelf": { def: "A portion of airspace whose floor is above the surface. Under a shelf you can stay at the same altitude and enter a lower step as you fly closer to the airport.", src: "AIM 3-2-3 · AIM 3-2-4", page: "gl10/overview" },

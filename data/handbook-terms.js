@@ -123,6 +123,8 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Victor airway|Victor airways",
+  "Magenta vignette|faded magenta|shaded magenta|fuzzy magenta line",
   "Uncontrolled airspace|Class G airspace|class G",
   "Airspace shelf|Class B shelf|Class C shelf|airspace shelves|shelf floor",
   "Class A airspace|class A",
@@ -629,7 +631,6 @@ group("gl14/charts", "PHAK Ch 16, FAA Chart Users’ Guide", [
   ["Compass rose", "A ring of direction markings. Around a charted VOR it usually references that station’s magnetic orientation. Check orientation before measuring."],
   ["NAVAID|navigation aid", "A facility or system that supplies navigational information. Check identification, service status and usable coverage before relying on it."],
   ["Airway|federal airways", "A designated route through airspace defined by navigation facilities or waypoints. A charted line does not itself authorize entry into surrounding airspace."],
-  ["Victor airway|Victor airways", "A published low-altitude VOR-based route. V-numbers on the chart identify the airway, not the frequency."],
 ]);
 
 group("gl14/latlong", "PHAK Ch 16", [

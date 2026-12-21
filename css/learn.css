@@ -838,7 +838,8 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 }
 
 /* Compare a fixed barometric altitude against two charted floors. */
-.viz.efloor .stage { height:clamp(230px,36vw,295px); aspect-ratio:auto; }
+.viz.efloor .stage { height:clamp(284px,41vw,349px); aspect-ratio:auto; }
+.viz.efloor .stage image { filter:brightness(1.64) drop-shadow(0 0 .3px #d8eaff); }
 .viz.efloor .ctrl { display:grid; grid-template-columns:repeat(2,auto); padding:8px clamp(10px,2.2vw,22px) 14px; gap:6px; align-items:center; justify-content:stretch; }
 .viz.efloor .slider { grid-column:1 / -1; width:100%; grid-template-columns:auto minmax(48px,1fr) 82px; }
 .viz.efloor .ctrl .chips { flex-wrap:nowrap; gap:4px; }

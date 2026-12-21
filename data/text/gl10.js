@@ -27,12 +27,13 @@ export default {
       viz: { type: "worked", opts: { example: "gl10/classes" } },
       kdr: { k: "Class A, B, C and D dimensions, entry and equipment.", d: "Get a Class B clearance; establish two-way communication for C and D.", r: "Entering Class C or D after 'aircraft calling, standby.'", codes: ["PA.I.E.K1", "PA.III.A.K4", "PA.I.E.R1"] } },
     { id: "eg", label: "Class E and G · AIM 3-2-6, 3-3", title: "Class E and Class G airspace",
-      body: `<p>Cross this chart at <strong>4,900 ft MSL</strong>. The ground stays at 4,000 ft MSL, so you are 900 ft above it. Switch from <strong>West</strong> to <strong>East</strong> without climbing. Why do the daytime cloud rules change?</p>
-<p>On the west side, Class E starts at 1,200 ft AGL. On the east side a <strong>magenta vignette</strong> brings the floor down to 700 ft AGL. You go from uncontrolled <strong>Class G</strong> into controlled <strong>Class E</strong> at the same altitude. Under basic VFR, Class E alone requires no call or clearance. Equipment, weather and local rules still apply. <span class="src">AIM 3-2-6, 3-3 · FAA Aeronautical Chart User's Guide</span></p>
+      body: `<p>Follow the airplane from the map strip to the side view at <strong>4,900 ft MSL</strong>. The ground stays at 4,000 ft MSL, so you are 900 ft above it. Switch from <strong>West</strong> to <strong>East</strong> without climbing. Why do the daytime cloud rules change?</p>
+<p>On the west side, [[Class E airspace]] starts at 1,200 ft AGL. On the east side a [[magenta vignette|Magenta vignette]] brings the floor down to 700 ft AGL. You go from uncontrolled <strong>Class G</strong> into controlled <strong>Class E</strong> at the same altitude. Under basic VFR, Class E alone requires no call or clearance. Equipment, weather and local rules still apply. <span class="src">AIM 3-2-6, 3-3 · FAA Aeronautical Chart User's Guide</span></p>
 <p>Try <strong>4,700 ft MSL</strong> on the east side, then move up one tick. Exactly at the base, use the weather minimums for the airspace directly below. This example is away from airport surface areas and traffic patterns. It only compares weather rules. Allow room for terrain, obstacles, altitude error and changing weather. <span class="src">14 CFR 91.155(e) · 61.89</span></p>
 <h3>Other Class E floors and equipment</h3>
-<p>Dashed magenta outlines a Class E surface area. A blue vignette can show a floor of 1,200 ft AGL or higher next to Class G. Check the shading, labels and current chart legend for the actual floor. Uncontrolled airspace is whatever remains outside the controlled classes. <span class="src">FAA Aeronautical Chart User's Guide · AIM 3-3</span></p>
-<p>Victor airways normally extend upward from 1,200 ft AGL to below 18,000 ft MSL. Much of the country has a low Class E floor. In the lower 48, where no lower area applies, the general Class E layer begins at 14,500 ft MSL, excluding airspace below 1,500 ft AGL, and extends to below 18,000 ft MSL. Class E is also found above FL600. <span class="src">14 CFR 71.71 · AIM 3-2-6</span></p>
+<p>Dashed magenta outlines a Class E surface area. A blue vignette can show a floor of 1,200 ft AGL or higher next to Class G. Read the labels and the current legend. If no other designation applies, expect 1,200 ft AGL on a U.S. sectional. <span class="src">FAA Aeronautical Chart User’s Guide</span></p>
+<p>[[Victor airways|Victor airway]] usually have a Class E base at 1,200 ft AGL and extend to just below 18,000 ft MSL. A lower designation can still put you in Echo below the airway. In the contiguous U.S. the general Class E layer runs from 14,500 ft MSL to just below 18,000 ft, excluding airspace below 1,500 ft AGL and certain special use areas. Most routes have a lower Class E floor. Class E also lies above FL600. <span class="src">14 CFR 71.71 · AIM 3-2-6</span></p>
+<p><strong>A tower in Class G?</strong> Yes. Even there, a VFR flight to, from, through or on the airport normally needs two-way tower communication while the tower operates. At or below 2,500 ft AGL establish it before coming within 4 NM unless ATC directs or authorizes otherwise. <span class="src">14 CFR 91.126(d)</span></p>
 <p>In Class E over the contiguous U.S., a normally equipped Skyhawk generally needs an altitude-reporting transponder and ADS-B Out at and above 10,000 ft MSL when more than 2,500 ft AGL. Other rules can require equipment lower. <span class="src">14 CFR 91.215, 91.225</span></p>`,
       viz: { type: "efloor" },
       kdr: { k: "Class E and Class G; chart depiction.", d: "Read vignettes and dashed lines to find the floor of controlled airspace.", r: "Confusing the 700-ft transition area with a surface area.", codes: ["PA.I.E.K1", "PA.I.E.K2"] } },
@@ -97,6 +98,14 @@ export default {
 };
 
 export const reasoning = {
+  "eg": {
+    question: "Which side of the fuzzy magenta line has the lower Class E floor?",
+    why: "From above, follow the fading color. On that side Echo begins at 700 ft AGL. Compare your height above the ground there with that floor. The same altitude above sea level can put you in a different class.",
+    change: "In this daytime example move to 4,700 ft on the east side. Which weather minimums apply at the exact floor? What if you climb to 4,800 ft?",
+    answer: "For basic VFR weather at the exact base, apply the minimums from the airspace just below, here Class G. A climb puts you in Class E conditions. Keep practical margins and check separate solo limits.",
+    find: "Class G vs E, faded magenta, vignette, Class E floor, 700 AGL, transition area, boundary",
+    source: "14 CFR 91.155(e) · AIM 3-2-6 · FAA Chart User’s Guide",
+  },
   "overview": {
     question: "How can I be under Bravo and still in controlled airspace?",
     why: "The colored steps show only Bravo. Below a raised floor there can be another controlled class, such as E, with different weather and equipment rules.",

@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl10-12": [
+    "Terrain is 2,300 ft MSL. On the shaded side of the magenta band, with no other designation, where does Class E begin?",
+    "3,000 ft MSL", "3,500 ft MSL",
+    "The magenta band gives a 700 ft AGL floor. Add that height to the local terrain. A different terrain elevation means a different MSL floor.", "FAA Chart User’s Guide · AIM 3-2-6"
+  ],
+  "gl10-15": [
+    "A surface area is Class E. A pilot wants to cross the boundary under basic VFR without talking to ATC. Which detail would make you check for a separate call requirement?",
+    "An operating tower on the route", "A magenta line instead of a blue one",
+    "Check the facility, location and altitude. Class E alone generally allows a basic VFR crossing without contact. Operations involving an airport with an operating tower have their own communication rule.", "14 CFR 91.127(c) · AIM 3-2-6"
+  ],
   "gl10-01": [
     "The tower has closed and the Chart Supplement says “other times Class E.” Is the surface airspace controlled for this basic VFR arrival?",
     "Yes. Apply the Class E weather requirements.", "No. Without a tower it must be Class G.",

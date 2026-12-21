@@ -2,7 +2,9 @@
 // The boundary exception in §91.155(e) is for weather minima only.
 import { h, s } from "../core/util.js?v=c7741bf882";
 import { frame, chips, slider } from "./base.js?v=c7741bf882";
-import { sidePlane } from "./shapes.js?v=c7741bf882";
+import { aircraft, overhead } from "./drafting.js?v=c7741bf882";
+import { river, road, town } from "./map-ink.js?v=c7741bf882";
+import { group, line, many } from "./plot.js?v=c7741bf882";
 
 const ground = 4000;
 const feet = ft => ft.toLocaleString("en-US") + "\u00a0ft";
@@ -18,7 +20,7 @@ export function layerAt(msl, east, night) {
 }
 
 export function mount(host) {
-  const F = frame(host, { cls:"efloor", heading:true, corners:{tl:"Class E floor",tr:"Side view · feet MSL"} });
+  const F = frame(host, { cls:"efloor", heading:true, corners:{tl:"Class E floor",tr:"Profile · MSL"} });
   const chart = s("svg", {class:"full", role:"img"}, F.stage);
   const alt = slider(F.ctrl, { label:"Altitude", min:4400, max:5600, step:100, value:4900, fmt:feet, oninput:draw });
   const side = chips(F.ctrl,[["west","West"],["east","East"]],"west",draw,{label:"Position along the route"});
@@ -40,11 +42,11 @@ export function mount(host) {
       (clear?"clear of clouds.":"500 ft below clouds, 1,000 ft above and 2,000 ft horizontally.");
     minimum.textContent="Student solo requires at least "+student+" SM flight and surface visibility, visual reference to the surface and compliance with any stricter limits from your instructor.";
     const W=Math.max(256,F.stage.clientWidth), H=F.stage.clientHeight || 240;
-    const mid=W/2,base=H-30, y=ft=>base-ft*(base-32)/1800;
+    const strip=72, mid=W/2,base=H-30, y=ft=>base-ft*(base-strip-10)/1800;
     const x=east?W*.70:W*.30, py=y(agl);
     chart.replaceChildren();
     chart.setAttribute("viewBox",`0 0 ${W} ${H}`);
-    chart.setAttribute("aria-label",position+" Class E starts at 5,200 ft in the west and 4,700 ft in the east. Flat terrain at 4,000 ft MSL.");
+    chart.setAttribute("aria-label",position+" The chart band fades east. Class E starts at 5,200 ft MSL in the west and 4,700 ft MSL in the east. Flat terrain at 4,000 ft MSL.");
     const path=(d,stroke,fill="none",w=1,dash="")=>s("path",{d,stroke,fill,"stroke-width":w,"stroke-dasharray":dash},chart);
     const label=(xx,yy,text,color,anchor="middle",size=13) => {
       s("text",{x:xx,y:yy,fill:color,"text-anchor":anchor,"font-size":size,
@@ -58,24 +60,39 @@ export function mount(host) {
     for(let i=0;i<W;i+=32) path(`M${i} 0V${base}`,"#b9dfff10");
     path(`M${mid} 0V${base}`,"#b9dfff62","none",1,"4 4");
     path(cut,pink,"none",2);
-    label(W*.25,22,W<400?"WEST":"WEST · 1,200 AGL",east?blue:amber);
-    label(W*.75,22,W<400?"EAST":"EAST · 700 AGL",east?amber:blue);
     // Label the edge in MSL so the student must relate it to terrain.
     for(const [v,left] of [[1200,true],[700,false]]){
       const xx=left?8:W-8, align=left?"start":"end";
-      label(xx,54,"E",blue,align,18);
+      label(xx,strip+25,"E",blue,align,17);
       label(xx,base-11,"G","#c2cfdf",align,18);
       label(xx,y(v)-7,(ground+v).toLocaleString("en-US"),pink,align,W<350?12:14);
     }
     s("rect",{y:base,width:W,height:30,fill:"#243232"},chart);
     for(let i=0;i<=W+30;i+=16) path(`M${i} ${base}l-25 30`,"#a0c7ab1c");
     path(`M0 ${base}H${W}`,"#9eac9e");
-    label(mid,base+20,"Ground 4,000 ft",light);
-    const scale=Math.min(.18, W*.20/630);
-    const back=x-330*scale, front=x+326*scale;
-    path(`M${Math.max(back-24,east?mid+3:W*.18)} ${py}H${back}M${front} ${py}H${Math.min(front+24,east?W*.82:mid-3)}`,amber,"none",1.4,"4 3");
-    const plane=sidePlane(chart,{stroke:amber,fill:"#38291c",w:1.3/scale});
-    plane.setAttribute("transform",`translate(${x} ${py})scale(${-scale} ${scale})`);
+    label(mid,base+20,"Ground 4,000 ft MSL",light);
+    const span=Math.min(127,W*.21), back=x-span*.53,front=x+span*.53;
+    path(`M${Math.max(back-28,east?mid+3:W*.18)} ${py}H${back}M${front} ${py}H${Math.min(front+28,east?W*.82:mid-3)}`,amber,"none",1.5,"4 3");
+    path(`M${x} ${strip}V${py-span/6-3}`,"#ffc45b80","none",1.25,"3 4");
+    // One position in both views. The crisp edge is at the step. The soft
+    // side of the band faces the lower Class E floor.
+    s("rect",{width:W,height:strip,fill:"#101f2a"},chart);
+    chart.insertAdjacentHTML("beforeend",aircraft(x,py,span)+
+      group(road("M-208 61L-125 27 -65 27 -2 51 92 40 168 -4",1)+
+        river("M-65 0Q-71 22 -48 31T-35 52Q-52 65 -29 71",3)+
+        town(-124,28,.53,-4)+town(117,29,.52,-12)+town(198,32,.48),mid,0)+
+      many(20,j=>line(mid+1+j*1.55,0,mid+1+j*1.55,strip,`rgba(230,83,159,${.83*(1-j/20)**1.5})`,1.9))+
+      line(0,strip,W,strip,"#738498",1.2)+
+      line(W*.09,43,W*.91,43,"#0a1727",3.8)+line(W*.09,43,W*.91,43,amber,1.6)+
+      overhead(x,43,47,90));
+    path(`M${W*.91-7} 38l7 5 -7 5`,amber,"none",2);
+    for(const [xx,word,c] of [[.25,"WEST",east?blue:amber],[.75,"EAST",east?amber:blue]]){
+      label(W*xx,16,word,c);
+      const el=chart.lastChild;
+      el.setAttribute("stroke","#0b1727");
+      el.setAttribute("stroke-width","4");
+      el.setAttribute("paint-order","stroke");
+    }
     s("circle",{cx:x,cy:py,r:3,fill:light,stroke:"#563210"},chart);
   }
   const ro=new ResizeObserver(draw);
