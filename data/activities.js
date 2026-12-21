@@ -220,8 +220,8 @@ export const ACTIVITIES = {
   // GL11 · Regulations
   "gl11/pic": ["Compare ATC priority with a rule deviation. Change the request. Which report has a 48-hour clock?"],
   "gl11/inop": ["Pick a failed item and a flight. Choose Unsure when the evidence runs out.", "The left position light has failed. Change when the airplane will be parked. What changes at 19:30?"],
-  "gl11/ntsb": ["Compare Incident and Accident. Look for the detail that changes the reporting deadline."],
-  "gl11/asrs": ["Change the filing delay and then the type of event. Watch which conditions still apply."],
+  "gl11/ntsb": ["Compare the two fire reports. Which duty stays the same when the damage changes?", "Set the hangar repair to exactly $25,000. What happens if the wing spar needs replacement?"],
+  "gl11/asrs": ["Move the filing date past day ten. Would a prompt report fix a deliberate violation?"],
   "gl11/system": ["Open Weather, Radio and Night. Decide where you’d look up each answer before checking it."],
   "gl11/priv": ["Keep the group the same. Compare a shared trip with advertising the seats, then change the cost."],
   "gl11/current": ["Change the date in Flight review. Switch to Passengers and compare how the days are counted."],

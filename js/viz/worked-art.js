@@ -871,6 +871,22 @@ const charts = {
       label(13,140,i?"Traffic lost from view":"Runway clear",i?risk:ink,13,"start")+
       label(230,140,i?"Close in":"Long final",soft,13);
   },
+  fireCheck(i) {
+    const c=i?risk:gold;
+    // The airframe locates the inspection. Magnify the cabin roof junction
+    // to compare a marked lining with heat damage to a load-bearing part.
+    return label(14,19,"FIRE IN FLIGHT",soft,12.5,"start")+label(286,19,"No injuries",ink,12.5,"end")+
+      line("M13 28H287",navy)+line("M9 109H165")+aircraft(86,85,156)+
+      line("M95 72L139 42H180M100 84L146 103H180",c,1.1,"3 3")+dot(94,76,8,"#09111e88",c,1.5)+dot(94,76,2,c)+
+      rect(175,36,115,75,bg,5,dim)+rect(183,49,99,21,navy,1,soft)+
+      line("M183 53H282M183 66H282M186 87H282M186 91H282",soft,1.1)+
+      times(9,j=>dot(188+j*11,59.5,1.3,dim))+
+      solid("M200 90L213 84L222 87L237 81L244 85L255 88L250 93L237 95L214 93Z","#74412d",gold,1)+
+      (i?solid("M205 49L214 51L218 47L230 51L241 50L250 48L253 61L246 72L222 67L211 70Z","#773a34",risk,1.1)+
+         line("M217 66L226 56L237 66L241 60",pale,1.2):"")+
+      line(i?"M228 61L262 43H279":"M228 88L262 103H279",c,1.2)+dot(228,i?61:88,2.4,c)+
+      label(150,134,i?"Spar needs replacement":"Scorched lining only",c,14);
+  },
   records(i,v) {
     return rect(13,12,274,123,bg,8,dim)+rect(14,13,272,26,navy,7)+
       label(27,31,v.head,soft,12.6,"start")+v.lines.map(([k,n],j)=>

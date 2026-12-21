@@ -119,6 +119,9 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Aircraft accident|airplane accident|NTSB accident",
+  "Serious injury|NTSB serious injury",
+  "Substantial damage|NTSB substantial damage",
   "Preventive maintenance|preventative maintenance",
   "Return to service|maintenance sign-off",
   "Time in service|maintenance time",

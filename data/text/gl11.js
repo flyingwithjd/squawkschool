@@ -71,12 +71,24 @@ export default {
       viz: [{type:"experiment",opts:{id:"directive"}},{type:"ad-parts"}],
       kdr: { k: "Airworthiness directives; special flight permits.", d: "Check AD status in the records.", r: "Flying with an overdue recurring AD.", codes: ["PA.I.B.K1c", "PA.I.B.K1d"] } },
     { id: "ntsb", label: "NTSB reporting · 49 CFR 830", title: "NTSB accident and incident reporting",
-      body: `<p>An <strong>aircraft accident</strong> is an occurrence, from boarding with intent to fly until everyone gets off, in which someone suffers death or <strong>serious injury</strong>, or the aircraft gets <strong>substantial damage</strong>. <span class="src">49 CFR 830.2</span></p>
-<ul><li><strong>Serious injury</strong>: hospitalization over 48 hours starting within 7 days; most bone fractures (not simple fractures of fingers, toes or nose); severe bleeding or nerve, muscle or tendon damage; internal organ injury; or second- or third-degree burns, or burns over more than 5% of the body.</li>
-<li><strong>Substantial damage</strong> affects structural strength, performance or flight characteristics and normally needs major repair. It does <em>not</em> include damage limited to one engine, bent fairings or cowling, dented skin, small punctures, ground damage to propeller blades, or damage to gear, wheels, tires, flaps, engine accessories, brakes or wingtips.</li></ul>
-<p><strong>The operator must notify the NTSB immediately</strong> for any accident, an overdue aircraft believed to have crashed, or listed incidents including: flight control system failure, a required crewmember unable to perform duties because of injury or illness, in-flight fire, collision in flight, and property damage (other than the aircraft) over $25,000. <span class="src">49 CFR 830.5</span></p>
-<p>Preserve the wreckage and records: move them only to rescue people, protect the wreckage, or protect the public. File the written report (NTSB Form 6120.1) <strong>within 10 days</strong> of an accident, or after 7 days if an overdue aircraft is still missing. For an incident, file only if the NTSB asks. <span class="src">49 CFR 830.10, 830.15</span></p>`,
-      viz: { type: "worked", opts: { example: "gl11/ntsb" } },
+      first: {more:"Find the trigger, make the call and preserve the evidence",text:`A cabin fire goes out in flight. Everyone walks away. Do you still have to call? <strong>Yes.</strong> The operator must notify the National Transportation Safety Board ([[NTSB]]) immediately. An in-flight fire is on its list even if the damage is minor.</p><p>Now suppose the fire weakened the wing spar enough to require replacement. The immediate call stays the same. What changes is the written report. <span class="src">49 CFR 830.2, 830.5, 830.15</span>`},
+      body: `<h3>Who calls, and when?</h3>
+<p><strong>The operator</strong> is the person who causes or authorizes the flight. That could be an owner or renter. For an accident, a listed serious incident or an overdue aircraft believed to have had an accident, notify the nearest NTSB office immediately by the fastest available means. See the <a href="https://www.ntsb.gov/Pages/aviationreport.aspx" target="_blank" rel="noopener">NTSB reporting instructions</a> for the 24-hour response center. Don’t delay to collect every detail.</p>
+<details class="worked"><summary>What should I be ready to tell them?</summary>
+<p>Give what you know. Identify the aircraft, nationality and registration, owner, operator and pilot in command. Include the time, date, departure point, intended destination and position relative to a recognizable landmark. Describe what happened, weather, damage, people aboard, deaths, serious injuries and any hazardous articles carried. <span class="src">49 CFR 830.6</span></p></details>
+<h3>Is it an accident?</h3>
+<p>For a crewed airplane, consider an event associated with operation from boarding with intent to fly until everyone who boarded to fly has left. A death, a [[serious injury|Serious injury]] to any person or [[substantial damage|Substantial damage]] to the airplane makes it an [[aircraft accident|Aircraft accident]].</p>
+<details class="worked"><summary>Check the injury and the structure</summary>
+<p><strong>Injury.</strong> Hospitalization for more than 48 hours beginning within seven days qualifies. So do internal organ injury, severe bleeding, nerve, muscle or tendon damage, and fractures except simple fractures of fingers, toes or nose. Count second- or third-degree burns or burns affecting more than 5% of the body. Each test stands on its own. A broken wrist qualifies even if the passenger goes home that day.</p>
+<p><strong>Damage.</strong> Look for an adverse effect on strength, performance or flight characteristics that normally calls for major repair or replacement of the affected component. A buckled spar is different from a scuffed wingtip. Hidden damage needs qualified assessment.</p>
+<p>Specific exclusions include failure of or damage confined to a single engine, bent fairings or cowling, skin dents, small punctures of skin or fabric, ground damage to propeller or rotor blades, and damage limited to gear, wheels, tires, flaps, engine accessories, brakes or wingtips. An exclusion says nothing about whether the airplane is safe to fly. <span class="src">49 CFR 830.2</span></p></details>
+<h3>Check the incident list too</h3>
+<p>Even with no accident, notify immediately for a flight control malfunction or failure, a collision in flight, fire in flight or a required pilot unable to do their duties through injury or illness. Other triggers include losing part of a propeller blade except solely through ground contact, or complete loss of information from more than half the specified cockpit displays. Check the <a href="https://www.law.cornell.edu/cfr/text/49/830.5" target="_blank" rel="noopener">full §830.5 list</a> for the exact conditions.</p>
+<p><strong>What did the wing hit?</strong> For property other than the airplane, the threshold is <strong>more than $25,000</strong>. Use the lesser applicable amount, the estimated repair cost including parts and labor or the fair market value in a total loss. A wingtip can escape serious damage and still do enough damage to a hangar to trigger the call. <span class="src">49 CFR 830.5(a)(6)</span></p>
+<h3>What happens after the call?</h3>
+<p>Protect people first. For a reportable event preserve wreckage, cargo, mail and records, including recordings, as far as possible. Before NTSB custody, disturb the scene only as necessary to free trapped or injured people, prevent further wreckage damage or protect the public. If possible, photograph, sketch and note the original positions, condition and impact marks before moving anything. Retain event records until the Board authorizes otherwise. <span class="src">49 CFR 830.10</span></p>
+<p>File the NTSB written report within <strong>10 days of an accident</strong>, or after seven days if an overdue airplane is still missing. An incident requires a written report only on an authorized NTSB representative’s request. Each crewmember attaches a statement if physically able or submits it as soon as able. A <a href="#/lesson/gl11/asrs">voluntary NASA report</a> serves a separate purpose. <span class="src">49 CFR 830.15</span></p>`,
+      viz: [{type:"worked",opts:{example:"gl11/ntsb"}},{type:"hangar-damage"}],
       kdr: { k: "NTSB 830 notification and reporting.", d: "Decide whether an event needs immediate notification.", r: "Moving wreckage or failing to report.", codes: ["PA.I.A.K1", "PA.III.A.K8"] } },
     { id: "course", label: "Part 141 and the ACS · 14 CFR 141 App. B", title: "Part 141 and the ACS",
       body: `<p><strong>Who issued the plan?</strong> In an approved Part 141 private airplane course, the syllabus identifies objectives, lessons, completion standards, stage checks and end-of-course tests. Under the ordinary Part 61 route your instructor can choose the sequence. Both routes require real instruction and demonstrations of proficiency. <span class="src">14 CFR 141.55 · Part 141 Appendix B §§ 3–6 · 61.109(a)</span></p>
@@ -90,11 +102,14 @@ export default {
       body: `<p>Before your first solo, your instructor gives you a knowledge test on: the applicable sections of Parts 61 and 91; the <strong>airspace rules and procedures for the airport where you'll solo</strong>; and the flight characteristics and operating limitations of your make and model. Your instructor then reviews every incorrect answer with you. <span class="src">14 CFR 61.87(b)</span></p>
 <p>The <a href="#/presolo">pre-solo practice page</a> has a worksheet for your home airport (pattern altitude, runways, frequencies, airspace, local procedures) and a timed practice test. Your instructor's test is the one that counts.</p>`,
       kdr: { k: "Pre-solo requirements.", d: "Complete the home-airport worksheet with your CFI.", r: "Soloing without knowing local procedures.", codes: ["PA.I.A.K1"] } },
-      { id: "asrs", label: "NASA ASRS · 14 CFR 91.25 · AC 00-46F", title: "Report it to NASA",
-      body: `<p>After a confusing taxi instruction, you stop and clarify it. Another crew might make the same mistake. Sharing the circumstances through <strong>[[ASRS]]</strong>, NASA’s confidential Aviation Safety Reporting System, can help reveal that risk.</p>
-<p><strong>First determine whether immediate notification is required.</strong> Check <a href="#/lesson/gl11/ntsb">the NTSB rule</a>. A voluntary safety report can never substitute for mandatory notification or reporting. <span class="src">49 CFR 830.5, 830.15</span></p>
-<p><strong>Separate evidence from enforcement.</strong> Under § 91.25, the FAA generally cannot use the report or information derived from it for enforcement. There are exceptions for accident and criminal information. Independent evidence can still support a violation.</p>
-<p>Under the FAA policy described by NASA, a waiver of a civil penalty or certificate suspension depends on all the applicable conditions. These include an inadvertent act, no accident or crime, no disqualifying competency action, and no qualifying FAA violation finding in the previous five years. Keep proof of timely submission within 10 days of the violation or when you knew or should have known about it. A finding may remain. <a href="https://asrs.arc.nasa.gov/overview/immunity.html" target="_blank" rel="noopener">Read NASA’s explanation of the conditions ↗</a> <span class="src">14 CFR 91.25 · AC 00-46F</span></p>`,
+      { id: "asrs", label: "NASA ASRS · 14 CFR 91.25 · AC 00-46F", title: "When to file a NASA safety report",
+      first: {more:"Protect the evidence, check your obligations and keep the receipt",text:`You turn toward the wrong taxiway, stop and clarify with ground. No harm done. Then a second airplane makes the same turn. What would help the next crew?</p><p>Describe the instruction, what you expected, where the sign was hard to see and how you caught the error. A voluntary report to [[NASA]]’s Aviation Safety Reporting System ([[ASRS]]) can reveal a recurring hazard even when nobody broke a rule.`},
+      body: `<p><strong>First determine whether immediate notification is required.</strong> Check <a href="#/lesson/gl11/ntsb">the NTSB rule</a> and any other reporting duties. Telling NASA does not satisfy those obligations. <span class="src">49 CFR 830.5, 830.15</span></p>
+<h3>What if I did break a rule?</h3>
+<p>Imagine ground control recorded the turn. The FAA generally can’t use the ASRS report or what it learns from that report for enforcement. The independent recording still exists and can establish a violation. Accident and criminal information is excluded from this protection. NASA refers those reports without removing identities. <span class="src">14 CFR 91.25 · AC 00-46F</span></p>
+<p><strong>Can a finding stand without a penalty?</strong> Yes. The FAA policy covers a civil penalty or certificate suspension when all the following conditions are met.</p>
+<ul><li>The violation was inadvertent.</li><li>It involved no accident, criminal offense or §44709 action showing a lack of qualification or competency.</li><li>There was no qualifying violation finding in an FAA enforcement action in the five years before this event. Filing a previous safety report by itself doesn’t count.</li><li>The person can prove timely submission of a written report to NASA. The window is 10 days after the violation, or when the person knew or should have known of it.</li></ul>
+<p>Report promptly. Waiting for a letter from the FAA can put you outside the window. Keep NASA’s dated identification strip as evidence of submission. Check <a href="https://asrs.arc.nasa.gov/overview/immunity.html" target="_blank" rel="noopener">NASA’s explanation of the conditions</a> and <a href="https://asrs.arc.nasa.gov/" target="_blank" rel="noopener">reporting options</a>. <span class="src">AC 00-46F · 14 CFR 91.25</span></p>`,
       viz: { type: "asrsgate" },
       kdr: { k: "The ASRS program and its penalty waiver.", d: "Distinguish an immediate NTSB duty from a voluntary NASA safety report.", r: "Thinking a report excuses a deliberate violation or replaces an NTSB report." } },
     { id: "priv", label: "Private pilot privileges · 14 CFR 61.113", title: "What your private certificate lets you do",
@@ -123,6 +138,30 @@ export default {
 };
 
 export const reasoning = {
+  "ntsb": {
+    question: "How can a safe landing still require an immediate NTSB call?",
+    why: "Some events tell investigators about a hazard even when nobody is injured and only minor repairs are needed. An in-flight fire qualifies on the event alone. For the written report, see if there was also an accident.",
+    change: "No fire and no damage. A passenger breaks a wrist in turbulence but goes home the same day. Is this only an incident?",
+    answer: "No. That fracture is a serious injury. The operator must notify the NTSB immediately and file the written accident report within 10 days. Hospitalization is a separate test.",
+    find: "accident, incident, broken wrist, NTSB notification, report, 10 days, 48 hours",
+    source: "49 CFR 830.2, 830.5, 830.15",
+  },
+  "ntsb/2": {
+    question: "Does the price of repairing your airplane count toward the property threshold?",
+    why: "The dollar trigger covers other property such as the hangar. For the airplane itself, ask how the damage affects the structure or flight and check the listed exclusions. The invoice alone can’t answer that.",
+    change: "Wingtip repair alone costs $28,000. Hangar repair is $3,000. No injuries or other triggers. Does adding those two bills trigger the immediate call?",
+    answer: "No. Only the $3,000 counts toward the property threshold. The wingtip alone is excluded from substantial damage. Have the airplane inspected for damage beyond the tip.",
+    find: "hangar strike, wingtip, property damage, $25000, NTSB, spar",
+    source: "49 CFR 830.2, 830.5",
+  },
+  "asrs": {
+    question: "Why save a NASA receipt if ground control already has the recording?",
+    why: "A recording might establish a violation independently. The receipt can help prove timely submission for a waiver of a civil penalty or suspension. The proof and the finding serve different purposes.",
+    change: "You reported a hazard to NASA last year. You’ve never had an FAA violation finding. Does the five-year condition rule you out?",
+    answer: "No. A voluntary report by itself is different from a qualifying violation finding in an FAA enforcement action. Check all the conditions for this event.",
+    find: "NASA report, ASRS waiver, FAA enforcement, deadline, 10 days, five years, evidence",
+    source: "14 CFR 91.25 · AC 00-46F",
+  },
   "maint": {
     question: "Why doesn’t a maintenance release tell you the whole airplane is airworthy?",
     why: "The signer of a routine entry approves the work described. The entry could cover a single tire. Check separately for other open discrepancies, inspections, required actions and the condition you find today.",

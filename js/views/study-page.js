@@ -53,6 +53,8 @@ const topics = {
   "fl2/att": {controls:"Set the attitude", "sight-picture":"Bring the view inside"},
   "gl3/atmo": {lapse:"Pressure drops about 1 inHg",densalt:"Density altitude"},
   "gl11/maint": {experiment:"Record what was done",maintenance:"Who can sign it off?"},
+  "gl11/ntsb": {worked:"Who calls, and when?", "hangar-damage":"What did the wing hit?"},
+  "gl11/asrs": {asrsgate:"Can a finding stand without a penalty?"},
   "gl11/ad": {experiment:"Ask when it comes due again.", "ad-parts":"What’s installed?"},
   "gl11/inop": {inopflow:"Check four sources.", "sunset-light":"What if you come back late?"},
   "gl2/koel": {inopflow:"Try “If it fails.”"},

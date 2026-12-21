@@ -1,6 +1,9 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Aircraft accident": { def: "For a crewed airplane, a flight-related occurrence during the boarding-to-disembarkation period involving death, serious injury or substantial aircraft damage. Either injury or damage can qualify on its own.", src: "49 CFR 830.2", page: "gl11/ntsb" },
+  "Serious injury": { def: "A defined NTSB category. A broken wrist can qualify even with no overnight stay. Hospitalization is one of several independent tests.", src: "49 CFR 830.2", page: "gl11/ntsb" },
+  "Substantial damage": { def: "Damage or failure that harms strength, performance or flight characteristics and normally requires major repair or component replacement. Part 830 lists exclusions such as damage limited to a wingtip.", src: "49 CFR 830.2", page: "gl11/ntsb" },
   "Preventive maintenance": { def: "Simple preservation work or changes of small standard parts without complex assembly. Check the task, instructions, your authority, who may sign it off and the record entry before starting.", src: "14 CFR 1.1, 43.3, 43.7, 43.9 · Part 43 App. A(c)", page: "gl11/maint" },
   "Progressive inspection": { def: "A formal program that spreads inspections across scheduled intervals. Check the program, supervision and records for a complete inspection within each 12 calendar months.", src: "14 CFR 91.409(d)", page: "gl11/maint" },
   "Return to service": { def: "An authorized person approves the aircraft or component after the work. Check the required record entry. The signature covers the work performed, and the PIC still evaluates the aircraft for the flight.", src: "14 CFR 43.7, 43.9, 91.407", page: "gl11/maint" },
@@ -322,7 +325,7 @@ export const GLOSSARY = {
   "CFI": { def: "Certificated flight instructor: a pilot the FAA has certificated to give flight and ground training and to sign endorsements in a student's logbook.", src: "14 CFR Part 61 Subpart H" },
   "PIC": { def: "Pilot in command. The pilot with final authority and responsibility for the operation, designated to act in command and qualified for it. Checking the aircraft’s present condition for safe flight is part of that job.", src: "14 CFR 1.1, 91.3, 91.7" },
   "Pilot in command": { def: "The pilot who has final authority and responsibility for the operation and safety of the flight, including deciding whether the aircraft is in condition for safe flight.", src: "14 CFR 1.1; 91.3; 91.7" },
-  "NTSB": { def: "National Transportation Safety Board: the independent federal agency that investigates accidents. 49 CFR Part 830 says which accidents and incidents a pilot must report.", src: "49 CFR 830 · PHAK Ch 1" },
+  "NTSB": { def: "National Transportation Safety Board. The operator must immediately notify the Board of accidents, listed serious incidents and overdue aircraft believed involved in accidents.", src: "49 CFR 830.5" },
   "ICAO": { def: "International Civil Aviation Organization: the United Nations agency that sets worldwide aviation standards, such as 4-letter airport identifiers and the phonetic alphabet.", src: "AIM Pilot/Controller Glossary" },
   "NOAA": { def: "National Oceanic and Atmospheric Administration: the U.S. agency that includes the National Weather Service, which produces most aviation weather products.", src: "AC 00-45" },
   "UTC": { def: "Coordinated Universal Time, also called Zulu (Z): the single time standard used in aviation weather, NOTAMs and flight plans so everyone uses the same clock.", src: "AIM Pilot/Controller Glossary · PHAK Ch 13" },
@@ -608,7 +611,7 @@ export const GLOSSARY = {
   "T-tail": { def: "A tail with the horizontal stabilizer mounted on top of the vertical fin, above most of the wing's downwash and propeller slipstream.", src: "PHAK Ch 6" },
   "Hand propping": { def: "Starting an engine by swinging the propeller by hand. It is dangerous: do it only per the POH, with trained people, the brakes set or chocks in place, and a competent person at the controls.", src: "AFH Ch 2" },
   "MOSAIC": { def: "Modernization of Special Airworthiness Certification: the FAA rule (published July 2025, effective October 22, 2025) that moved the aircraft limits for sport pilots into 14 CFR 61.316 and widened the aircraft they may fly.", src: "PHAK Addendum (MOSAIC, Oct 2025)" },
-  "ASRS": { def: "Aviation Safety Reporting System: NASA's confidential, voluntary safety reporting program for the FAA. A timely report can waive the penalty for an inadvertent violation.", src: "14 CFR 91.25 · AC 00-46F" },
+  "ASRS": { def: "Aviation Safety Reporting System. NASA collects voluntary reports to identify hazards. A timely report can help qualify for a waiver of certain FAA penalties. Other conditions and separate reporting duties apply.", src: "14 CFR 91.25 · AC 00-46F" },
   "Compensation or hire": { def: "Any payment or other benefit for flying, not only money. A private pilot may not fly for compensation or hire except as 61.113 allows.", src: "14 CFR 61.113 · FAA legal interpretations" },
   "Pro rata share": { def: "An equal share. Splitting costs, a private pilot must pay at least the total divided by the number of people on board.", src: "14 CFR 61.113(c)" },
   "Flight review": { def: "At least 1 hour of ground and 1 hour of flight training with an authorized instructor, needed every 24 calendar months to act as pilot in command.", src: "14 CFR 61.56" },

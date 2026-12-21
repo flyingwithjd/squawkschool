@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl11-27": [
+    "After takeoff a flight control jams, then works again. No injuries or damage. Does the operator still have to notify the NTSB?",
+    "Yes, immediately", "Only if the jam recurs",
+    "A flight control system malfunction is itself listed. Normal operation later doesn’t cancel the notification duty.", "49 CFR 830.5"
+  ],
+  "gl11r-10": [
+    "An accidental airspace violation was apparent at once. The pilot first files with NASA 12 days later. What about the waiver?",
+    "Outside the filing window here", "Eligible if the FAA hasn’t called yet",
+    "The ten days in this example run from the event. A later enforcement inquiry does not restart the period.", "AC 00-46F"
+  ],
   "gl11-22": [
     "An advisory bulletin recommends an inspection. An applicable directive independently requires the same inspection. Can you wait until the next annual if that would pass the directive’s deadline?",
     "No. The directive sets an enforceable deadline.", "Yes. The bulletin made this task voluntary.",

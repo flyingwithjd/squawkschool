@@ -1,32 +1,61 @@
-// The ASRS penalty waiver as four gates (AC 00-46F para 12; 14 CFR 91.25): set each condition and see whether the FAA
-// waives the civil penalty or certificate suspension. Static scene.
-import { chips, slider, row } from "./base.js?v=c7741bf882";
-import { pxScene, T, L, C, P, wrapT, ACC, INK, GRAY, DIM, ACCF } from "./kit.js?v=c7741bf882";
-export function mount(host) {
-  let inad = true, clean = true, prior = true, days = 3;
-  const S = pxScene(host, { cls: "short", corners: { tl: "NASA ASRS · waiver", tr: "All four must pass" } }, draw);
-  slider(row(S.F.ctrl), { label: "Filed after", min: 0, max: 20, step: 1, value: days, fmt: (v) => (v === 0 ? "Same day" : v + (v === 1 ? " day" : " days")), oninput: (v) => { days = v; S.redraw(); } });
-  chips(row(S.F.ctrl, "Violation"), [["y", "Inadvertent"], ["n", "Deliberate"]], "y", (v) => { inad = v === "y"; S.redraw(); }, { label: "The violation was" });
-  chips(row(S.F.ctrl, "Event"), [["y", "Neither"], ["n", "Accident or crime"]], "y", (v) => { clean = v === "y"; S.redraw(); }, { label: "Accident or criminal offense" });
-  chips(row(S.F.ctrl, "Record"), [["y", "Clean 5 years"], ["n", "Prior violation"]], "y", (v) => { prior = v === "y"; S.redraw(); }, { label: "Prior record" });
-  function draw(g, W, H, top) {
-    const ph = W < 520, x0 = 16, x1 = W - 16, gates = [[["HONEST", "MISTAKE"], inad], [W < 345 ? ["No", "accident", "or crime"] : ["NO ACCIDENT", "OR CRIME"], clean], [["CLEAN", "5 YEARS"], prior], [["FILED IN", "10 DAYS"], days <= 10]];
-    const all = gates.every((x) => x[1]), cy = top + (H - top) * 0.32, n = gates.length, sp = (x1 - x0 - 24) / n;
-    let broke = gates.findIndex((x) => !x[1]); if (broke < 0) broke = n;
-    L(g, x0, cy, broke < n ? x0 + sp * broke + sp / 2 : x1 - 8, cy, { stroke: ACC, w: 3 });
-    if (broke < n) L(g, x0 + sp * broke + sp / 2, cy, x1 - 16, cy, { stroke: DIM, w: 2, dash: "4 5" });
-    gates.forEach(([lab, ok], i) => { const x = x0 + sp * i + sp / 2;
-      C(g, x, cy, ph ? 15 : 18, { stroke: ok ? ACC : INK, sw: 2, fill: ok ? "#3b2a16" : "#111923" });
-      if (ok) P(g, `M${x - 6},${cy} l4,5 l8,-10`, { stroke: ACC, w: 2.4 }); else { P(g, `M${x - 6},${cy - 6} l12,12 M${x + 6},${cy - 6} l-12,12`, { stroke: INK, w: 2.2 }); }
-      lab.forEach((t, k) => T(g, x, cy + (ph ? 34 : 40) + k * 15, W < 345 ? t[0]+t.slice(1).toLowerCase() : t, { size: 11, anchor: "middle", fill: ok ? INK : GRAY, mono: false, weight: 600 }));
-      T(g, x, cy - (ph ? 24 : 28), String(i + 1), { size: 11, anchor: "middle", fill: GRAY });
-    });
-    // end node
-    const ex = x1 - 8; C(g, ex, cy, 8, { fill: all ? ACC : "none", stroke: all ? ACC : DIM, sw: 2 });
-    const msg = all ? "Waiver possible. A violation finding can remain." : broke === 3 ? "Outside this scenario’s 10-day window." : broke === 1 ? "Accidents and crimes are excluded. Check NTSB duties separately." : "A condition for the waiver is missing.";
-    let y = cy + (ph ? 92 : 96); wrapT(msg, Math.floor((W - 32) / 7.6)).forEach((t) => { T(g, x0, y, t, { size: 14, fill: all ? ACC : INK, weight: 600, mono: false }); y += 20; });
-    S.F.caption("ASRS report", all ? "Waiver possible" : "Condition unmet");
-    S.F.explain(`Assume the pilot knew of the event when it happened, has proof of filing and faces no disqualifying competency action. Change one fact. A report alone cannot guarantee relief. The five-year question concerns a prior FAA violation finding. Accident and criminal information are exceptions to the evidence restriction. <span class="src">AC 00-46F · 14 CFR 91.25</span>`);
+// A single route with separate questions about timing and conduct.
+import {chips,slider} from "./base.js?v=c7741bf882";
+import {weatherWindow} from "./weather-window.js?v=c7741bf882";
+import {path,box,grid,label,line,many,dot,green,ink,gold,dim,blue,red} from "./plot.js?v=c7741bf882";
+import {overhead,edge,shadow,steel,halo} from "./drafting.js?v=c7741bf882";
+
+const events=[
+  ["Mistake","You misheard ground and took the wrong turn.",""],
+  ["Deliberate","You knew the clearance and took a shortcut.","A prompt report can’t make a deliberate violation inadvertent."],
+  ["Prior finding","You misheard the turn. The FAA found a violation in an enforcement action two years ago.","That enforcement finding is within the prior five years. A previous ASRS filing alone wouldn’t disqualify you."],
+  ["Accident","You took the wrong turn and hit a fence. A passenger fractured a wrist.","An accident is excluded. The operator must notify the NTSB immediately and file the accident report. NASA refers accident reports with identities intact."]
+];
+
+export function filing(index,day) {
+  const [,story,reason]=events[index], timely=day<=10, eligible=timely&&!reason;
+  return {
+    timely, eligible,
+    title:eligible?"A sanction waiver is possible":!timely?"Outside the waiver window":"Timely filing alone isn’t enough",
+    detail:story+" "+[reason,!timely?"Filing on day "+day+" misses the 10-day window in this case.":"",eligible?
+      "A violation finding can still stand on independent evidence. Keep the dated receipt to show you filed on time.":""].filter(Boolean).join(" ")
+  };
+}
+
+function taxi(accident) {
+  // Plan view looking north. The aircraft arrived from the south.
+  return grid(0,0,360,140,12,5)+
+    path("M35 43H360V81H219Q199 81 199 101V140H161V101Q161 81 141 81H35Z",edge,1.2,"#182e42")+
+    path("M67 62H360M180 139V89Q180 62 207 62M180 89Q180 62 153 62",gold+"8a",1)+
+    path("M180 133V93Q180 55 216 55H318",blue,2.4)+path("M313 50L322 55L313 60",blue,2.2)+
+    path("M180 133V93Q180 69 150 69H"+(accident?56:96),gold,2.2)+
+    box(21,5,118,25,shadow,edge,5)+box(221,5,118,25,shadow,edge,5)+
+    label(80,22,"Turned left",gold,"middle",14.5)+label(280,22,"Cleared →",blue)+
+    overhead(accident?55:97,62,65,-90)+
+    box(222,92,30,27,shadow,gold,2)+label(237,111,"B",gold,"middle",18)+
+    box(119,103,30,27,shadow,gold,2)+label(134,122,"A",gold,"middle",18)+
+    line(32,39,32,88,accident?red:steel,2)+many(6,i=>line(28,39+i*10,36,39+i*10,accident?red:steel,1.5))+
+    (accident?
+      halo(34,62,17,red)+label(26,110,"Fence",red,"start",14):"");
+}
+
+export function mount(host,{draft={}}={}) {
+  const {draw,F}=weatherWindow(host,"asrs-file","Taxi clearance",230,"ASRS");
+  let incident=draft.incident??0, days=draft.days??8;
+  chips(F.ctrl,events.map(([name],i)=>[i,name]),incident,v=>{incident=v;render();},{label:"What happened?"});
+  slider(F.ctrl,{label:"Report sent",value:days,min:0,max:15,fmt:v=>v?"Day "+v:"Same day",oninput:v=>{days=v;render();}});
+  function render(){
+    Object.assign(draft,{incident,days});
+    const {title,detail,timely}=filing(incident,days);
+    const x=30+days*20,c=timely?green:red;
+    const scale=box(30,158,200,17,"#163637","none",2)+box(230,158,100,17,"#3a2023","none",2)+
+      many(16,i=>line(30+20*i,159,30+20*i,173,i===10?ink:steel))+
+      path("M230 151V182",ink,1.7)+dot(x,166,7,shadow,c,2)+dot(x,166,3,c)+
+      label(30,197,"0")+label(130,197,"5")+label(230,197,"10",ink)+label(330,197,"15")+
+      label(30,219,"Violation",dim,"start",14)+label(230,219,"Last day",ink,"middle",14);
+    draw(taxi(incident===3)+scale,
+      "At Bravo, cleared right but turned left. "+events[incident][1]+" Report sent on day "+days+". Last day in this case is day 10.",
+      title,detail,"Assume awareness the day it happened, proof of filing and no other exclusions. See AC 00-46F, paragraph 12.");
   }
-  return { destroy() { S.F.destroy(); } };
+  render();
+  return F;
 }
