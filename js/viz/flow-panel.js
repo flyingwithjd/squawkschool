@@ -1,6 +1,7 @@
 // Procedure artwork in the Skyhawk panel's logical coordinates. Both the
 // texture and the accessible targets use this layout, even without WebGL.
-import {station} from "./flightdeck.js?v=c7741bf882";
+import {station,airspeedFace} from "./flightdeck.js?v=c7741bf882";
+import {tapeY,tapeMarks,climbPointerY} from "./dial-scales.js?v=c7741bf882";
 import {parked,readings,heading,frequency,pressure} from "../core/skyhawk.js?v=c7741bf882";
 
 export const controls={
@@ -195,6 +196,8 @@ export function finishPanel(c,s){
         c.save();c.beginPath();c.arc(748,y,40,0,Math.PI*2);c.clip();
         box(705,y-42,86,42,"#305e89");box(705,y,86,43,"#795330");path([[706,y],[790,y]],ink,2);
         path([[721,y],[741,y],[748,y+6],[755,y],[775,y]],amber,3);c.restore();
+      }else if(unit==="STBY AIR"){
+        airspeedFace(c,748,y,45,v);
       }else{text(unit,748,y-14,12,muted);text(v,748,y+9,19)}
     }
     if(r.pfd){
@@ -229,14 +232,38 @@ export function finishPanel(c,s){
         c.restore();
       }
       path([[301,266],[301,342],[301,301],[266,308],[301,301],[336,308]],ink,3);
-      for(const [x,v,delta,title,unit] of [[114,ias,10,"KIAS","KT"],[488,altitude,100,"ALT",pressure(s.baro)],[567,vsi,500,"VSI","FPM"]]){
+      for(const [x,v,delta,title,unit] of [[114,ias,10,"KIAS","KT"],[488,altitude,100,"ALT",pressure(s.baro)]]){
         box(x-33,102,66,209,"#263847",edge);
-        for(let n=-2;n<=3;n++)if(n&&(x!==114||v>=n*delta)){
-          text(v-n*delta,x-3,201+n*26,13,muted);path([[x+23,201+n*26],[x+31,201+n*26]]);
+        const speed=x===114, value=speed?Math.max(20,v):v;
+        if(speed){
+          // Match the speed ranges on the example airplane’s analog dial.
+          for(const [lo,hi,col,dx] of [[40,85,ink,23],[48,129,green,29],[129,163,amber,29],[163,250,"#fd7770",29]]){
+            const top=Math.max(129,tapeY(value,hi,10)),bottom=Math.min(308,tapeY(value,lo,10));
+            if(top<bottom)path([[x+dx,top],[x+dx,bottom]],col,4);
+          }
         }
-        box(x-34,186,68,31,dark,ink);text(v,x,202,18);
+        for(const {value:n,y,major} of tapeMarks(value,delta,speed?20:-Infinity)){
+          const end=speed?19:30;
+          path([[x+end-(major?7:3),y],[x+end,y]],ink,1.2);
+          if(major&&Math.abs(y-204)>22)text(n,x-(speed?7:3),y,13,ink);
+        }
+        box(x-34,189,68,30,speed&&v>=163?"#a12927":dark,ink);
+        text(speed&&v<20?"– –":Math.round(v),x,205,18);
         text(title,x,117,12,aqua);text(unit,x,331,14,aqua);
       }
+      box(534,102,66,209,"#263847",edge);
+      text("VSI",567,116,12,aqua);text("FPM",567,331,14,aqua);
+      const arrowY=climbPointerY(vsi);
+      for(let rate=-2000;rate<=2000;rate+=500){
+        const y=climbPointerY(rate);
+        path([[535,y],[rate%1000?541:546,y]],ink,1.3);
+        if(rate&&rate%1000===0&&Math.abs(y-arrowY)>17)text(Math.abs(rate),569,y,13,muted);
+      }
+      const tip=Math.abs(vsi)>100?597:561;
+      const pointer=[[534,arrowY],[545,arrowY-11],[tip,arrowY-11],[tip,arrowY+11],[545,arrowY+11],[534,arrowY]];
+      c.beginPath();pointer.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+      c.fillStyle=dark;c.fill();path(pointer,ink,1.5);
+      if(Math.abs(vsi)>100)text(Math.abs(Math.round(vsi)),570,arrowY,14);
       c.restore();
       const x=s.single?138:935;
       box(x-62,70,124,305,"#0c1926",edge);

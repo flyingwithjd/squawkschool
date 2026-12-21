@@ -1,6 +1,7 @@
 // The panel is one texture shared by the three-dimensional deck and the 2D
 // fallback. Hit targets and artwork use the same logical, top-left coordinates.
 import {readings,pressure,heading,frequency,openings} from "../core/skyhawk.js?v=c7741bf882";
+import {airspeedAngle, tachAngle} from "./dial-scales.js?v=c7741bf882";
 export const W=1500,H=604;
 export const bays={
   all:["Panel",750,225,1570,873],
@@ -38,6 +39,41 @@ export const station=key=>targets.find(t=>t.key===key);
 export const atPoint=(x,y)=>targets.find(t=>Math.abs(t.x-x)<t.w/2&&Math.abs(t.y-y)<t.h/2)?.key;
 const ice="#e4ebf3",muted="#99adbf",gold="#ffb64c",steel="#405366",dark="#080e16",line="#657789",green="#73cfac";
 const pi=Math.PI,rad=d=>d*pi/180;
+// Use the same 172S scale in the instrument lesson, the training panel
+// and its standby gauge. Draw the graduations before the needle.
+export function airspeedFace(c,x,y,r,speed) {
+  c.save();
+  c.translate(x,y);
+  c.scale(r/64,r/64);
+  const arc=(v,u,radius,color,width)=>{
+    c.beginPath();
+    c.arc(0,0,radius,rad(airspeedAngle(v)-90),rad(airspeedAngle(u)-90));
+    c.lineWidth=width;c.strokeStyle=color;c.stroke();
+  };
+  const mark=(v,lo,hi,color,w)=>{
+    c.save();c.rotate(rad(airspeedAngle(v)));
+    c.beginPath();c.moveTo(0,-lo);c.lineTo(0,-hi);c.lineWidth=w;c.strokeStyle=color;c.stroke();
+    c.restore();
+  };
+  c.textBaseline="middle";c.textAlign="center";
+  c.fillStyle=ice;c.font="600 10.5px IBM Plex Mono, monospace";
+  for(let v=30;v<=180;v+=5){
+    const major=v%20===0,a=rad(airspeedAngle(v));
+    mark(v,major?55:59,63,major?ice:muted,major?1.8:1);
+    if(major)c.fillText(v,Math.sin(a)*39,-Math.cos(a)*39);
+  }
+  arc(40,85,47,ice,3.5);
+  arc(48,129,52,green,3.5);
+  arc(129,163,52,gold,3.5);
+  mark(163,47,63,"#fe6b5a",2.4);
+  c.fillStyle=muted;c.font="600 10px IBM Plex Mono, monospace";
+  c.fillText("KNOTS",0,speed<35?-18:19);
+  c.rotate(rad(airspeedAngle(speed)));
+  c.beginPath();c.moveTo(-2,11);c.lineTo(-1.5,-46);c.lineTo(0,-60);c.lineTo(1.5,-46);c.lineTo(2,11);c.closePath();
+  c.fillStyle=ice;c.fill();c.lineWidth=.6;c.strokeStyle=dark;c.stroke();
+  c.beginPath();c.arc(0,0,4.5,0,pi*2);c.fillStyle=dark;c.fill();c.lineWidth=1.5;c.strokeStyle=ice;c.stroke();
+  c.restore();
+}
 export function paintPanel(c,s){
   const r=readings(s);
   function box(x,y,w,h,fill,outline,corner=4){
@@ -107,13 +143,7 @@ export function paintPanel(c,s){
       txt(text,545+72*i,40,11,alert?"#ff8267":"#637285");
     }
     txt("PILOT   •   172S",105,47,11,muted);
-    dial("asi",()=>{
-      const a=v=>-14+v*1.97;
-      arc(a(48),a(129),62,green);arc(a(129),a(163),62,gold);arc(a(40),a(85),57,ice,2.4);
-      path([xy(a(163),51),xy(a(163),65)],"#ef6452",3);
-      ticks(a(20),a(180),32,4,i=>20+i*5);
-      txt("AIRSPEED",0,-17,9.2);txt("KNOTS",0,22,10,muted);needle(a(s.ias??r.ias));
-    });
+    dial("asi",()=>airspeedFace(c,0,0,64,s.ias??r.ias));
     dial("ai",()=>{
       c.save();c.beginPath();c.arc(0,0,61,0,2*pi);c.clip();
       box(-63,-65,126,66,grad("#153a61","#5788a4",-65,66),null,0);
@@ -150,8 +180,11 @@ export function paintPanel(c,s){
       txt("VERTICAL",2,-22,9);txt("FT / MIN",0,17,9,muted);txt("× 100",0,28,10);needle(-90+(s.vsi??r.vsi)*.08);
     });
     dial("rpm",()=>{
-      ticks(-140,140,35,5,i=>i);arc(28,60,62,green);arc(60,76,62,green,1.5);arc(74.5,77.5,61,"#fc6864",6);
-      txt("RPM",0,-23,11);txt("× 100",0,21,10,muted);needle(-140+r.rpm*.08);
+      ticks(tachAngle(0),tachAngle(3500),35,5,i=>i);
+      arc(tachAngle(2100),tachAngle(2500),62,green);
+      arc(tachAngle(2500),tachAngle(2700),62,green,1.5);
+      path([xy(tachAngle(2700),55),xy(tachAngle(2700),65)],"#fc6864",2.8);
+      txt("RPM",0,18,10);txt("× 100",0,29,9,muted);needle(tachAngle(r.rpm));
     });
     dial("obs",()=>{
       card(s.obs);path([[0,-34],[0,34]],ice,2);path([[-34,0],[34,0]],ice,1);
