@@ -102,8 +102,8 @@ export const ACTIVITIES = {
   "gl4/legs": ["Select Downwind. Switch traffic directions and see what stays the same. Play one circuit and follow the height trace."],
   "gl4/dir": ["Stay on downwind and switch the traffic direction. Compare the position and the radio call."],
   "gl4/entry": ["Compare Overfly + 45° with Direct midfield. Read your height over Runway 9 and at the join."],
-  "gl4/see": ["Advance five seconds at a time. Choose the target that grows without moving across the windshield."],
-  "gl4/row": ["Compare Converging, Head-on and Overtaking. Which airplane changes course in each view?"],
+  "gl4/see": ["Advance the replay. Choose the target that grows without moving across the windshield.", "Change the wing height. Which way would you move the left wing to see the other airplane?"],
+  "gl4/row": ["Pick who gives way. Keep A on the same track and move B to the other side. Does the answer change?"],
   "gl4/radar": ["Follow a radar handoff on the radio. Check the assigned number against the active frequency."],
   "gl4/incursion": ["Switch from At the line to Farther along. Check the tail as well as the nose."],
   // AP1 · Runway Numbers
@@ -411,6 +411,7 @@ export const OPENERS = {
   "gl4/legs": "Follow one lap of the traffic pattern from takeoff to final approach.",
   "gl4/dir": "You hear “right downwind” on the radio. Where should you look for traffic?",
   "gl4/entry": "Picture yourself arriving above the airport. Find the downwind leg before you join it.",
+  "gl4/see": "Which parts of the sky are hardest to clear?",
   "gl4/row": "Two airplanes are closing in. Who has the right of way?",
   "gl4/radar": "What can a controller see, and what still needs to be said on the radio?",
   "gl4/incursion": "Your mains have crossed the line. Is the entire airplane clear of the runway?",

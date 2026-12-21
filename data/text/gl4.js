@@ -42,16 +42,22 @@ export default {
       viz: { type: "experiment", opts: { id: "available" } },
       kdr: { k: "Differences between towered and non-towered operations.", d: "Make standard position reports on CTAF.", r: "Assuming a quiet frequency means an empty pattern.", codes: ["PA.III.B.K1", "PA.III.A.K2"] } },
     { id: "row", label: "Right-of-way · 14 CFR 91.113", title: "Right-of-way rules",
-      body: `<p>Whether VFR or IFR, every pilot keeps watch to see and avoid other aircraft. When a rule gives another aircraft the right-of-way, you give way and do not pass over, under or ahead of it unless well clear. <span class="src">14 CFR 91.113(b)</span></p>`,
+      body: `<p>Whether VFR or IFR, <strong>see and avoid</strong> whenever weather permits. Give way early. Never pass over, under or ahead of traffic you must yield to unless you are well clear. An aircraft in distress has priority over all other air traffic. <span class="src">14 CFR 91.113(b), (c)</span></p>`,
       viz: { type: "rightofway" },
-      kdr: { k: "Right-of-way rules.", d: "Give way early and obviously, usually by turning right.", r: "Insisting on the right-of-way is never worth a collision.", codes: ["PA.III.B.K3"] } },
-    { id: "see", label: "Collision avoidance · AIM 8-1", title: "Collision avoidance: scanning",
+      body2: `<p><strong>Start with the geometry.</strong> Compare what each pilot sees.</p>
+<ul><li><strong>Converging.</strong> Same category, about the same altitude? If the other aircraft is on your right, you give way.</li>
+<li><strong>Head-on or nearly so.</strong> Both pilots turn right.</li>
+<li><strong>Overtaking.</strong> The faster pilot alters course to the right to pass well clear. The aircraft being passed has priority.</li>
+<li><strong>Approaching to land.</strong> The lower aircraft generally has priority. It may never use that rule to cut in front of or overtake traffic already on final. Give way to aircraft on final or landing. <span class="src">14 CFR 91.113(d)–(g)</span></li></ul>
+<p><strong>Different categories converging?</strong> A balloon has priority over other categories, a glider over powered aircraft, and an airship over most other powered traffic. A powered aircraft towing or refueling another aircraft takes priority over all other powered traffic. <span class="src">14 CFR 91.113(d)</span></p>`,
+      kdr: { k: "Right-of-way rules.", d: "Identify the encounter and act early to stay well clear.", r: "Insisting on the right-of-way is never worth a collision.", codes: ["PA.III.B.K3"] } },
+    { id: "see", label: "Collision avoidance · AIM 8-1", title: "Spotting traffic and clearing turns",
       body: `<p>You see two airplanes ahead. On a steady heading, compare each one with a fixed point on the windshield. Look for a change in size as well as movement across your view.</p>
 <p><strong>Steady bearing, closing range.</strong> If traffic stays in the same spot and grows, you may be on a collision course. Take prompt action to avoid it. Don’t wait for the picture to develop as it does in the replay. Keep looking for other traffic, even if you have the right of way. <span class="src">AIM 8-1-8 · 14 CFR 91.113</span></p>
-<p>Most midair collisions happen in good weather. Clear the area before a turn or maneuver. In a long climb, clear the blind spot behind the nose. When you turn base, check for traffic already on final, including straight-in arrivals.</p>
 <p>Scan in short steps of <strong>10° or less</strong>. Pause for at least one second in each area. The center of your vision picks up fine detail you can miss during a fast sweep. Radio calls and traffic displays can help you look in the right place, but they won’t show everyone. <span class="src">AIM 8-1-6 · AC 90-48E</span></p>
-<p><strong>A speck stays on one rivet.</strong> Against a fixed point in your windshield it barely moves, but it grows. Little change in relative bearing with decreasing range is a collision warning. Clear the blind areas before maneuvering and take timely avoiding action. Traffic service and an empty tablet cannot replace looking outside. <span class="src">PHAK 14 · AIM 4-4</span></p>`,
-      viz: { type: "bearing" },
+<p><strong>Clear the turn.</strong> Part of the sky can hide behind the wing. When safe, briefly raise the wing on the side of the intended turn in a high-wing airplane. In a low-wing airplane briefly lower it. Look into the space you’re about to enter. Clear above, below and behind you before maneuvers. <span class="src">AIM 4-4-15</span></p>
+<p>Before taking a runway, check both directions and the approach paths. In long climbs or descents, gentle clearing banks when appropriate help uncover blind spots. Check for traffic on final before turning base. Keep looking as you turn. <span class="src">AIM 4-4-15 · AC 90-48E</span></p>`,
+      viz: [{ type: "bearing" }, { type: "clear-turn" }],
       kdr: { k: "Scanning technique and high-hazard areas.", d: "Clear before every turn; scan in 10° sectors.", r: "Heads-down time in the pattern: tablets, checklists, radio tuning.", codes: ["PA.III.B.R1", "PA.III.B.R2"] } },
     { id: "scn", label: "Flight decisions", title: "Who moves next?",
       body: `<p>Look beyond the radio call. Where is the other traffic, and what space do you need to keep clear?</p>`,
@@ -85,5 +91,29 @@ export const reasoning = {
     answer: "That puts you at the turbine traffic’s altitude. The FAA example suggests 2,000 ft AGL when large or turbine airplanes operate. Check terrain, cloud clearance, airspace and other traffic before choosing a safe entry.",
     find: "teardrop entry, midfield overflight, 45 degree entry, direct midfield, straight in, turbine pattern",
     source: "AFH 8 · AC 90-66C 11.3 and App A",
+  },
+  "see": {
+    question: "Why can the most threatening traffic be the hardest to notice?",
+    why: "Movement draws your eye. A converging airplane can grow without sliding across the windshield. A deliberate scan with brief stops brings that quiet spot into central vision.",
+    change: "The traffic display stays empty. What changes about the growing speck?",
+    answer: "Nothing about the collision risk. A display can miss traffic. Take prompt avoiding action and check that separation is increasing.",
+    find: "constant bearing decreasing range, collision course, traffic scan, see and avoid, collision avoidance",
+    source: "AIM 4-4-15, 8-1-8 · AC 90-48E",
+  },
+  "see/2": {
+    question: "Why briefly lift the left wing of a high-wing trainer before a left turn?",
+    why: "The wing can hide the airspace you’re about to enter. Raising it briefly when safe lets you look underneath before rolling into the turn. Continue looking as the wing moves.",
+    change: "Same turn in a low-wing airplane. What changes?",
+    answer: "The wing is now below your eye. Briefly lower the left wing when safe to look over it. Windshield posts can still mask traffic, so move your head and scan.",
+    find: "clearing turns, blind spot, high wing vs low wing, raise the wing",
+    source: "AIM 4-4-15",
+  },
+  "row": {
+    question: "How can two pilots both turn right and move away from each other?",
+    why: "In a head-on meeting their noses point in opposite directions. Each pilot’s right side lies on the other side of the original line of flight. Both must alter course to the right.",
+    change: "You’re catching another airplane from behind instead. Do both pilots turn?",
+    answer: "The airplane ahead has priority. As the overtaking pilot, move to the right to pass well clear. Both pilots keep looking for conflicts.",
+    find: "right of way, who gives way, converging aircraft, head on, overtaking, landing priority",
+    source: "14 CFR 91.113",
   },
 };

@@ -173,7 +173,7 @@ export default {
     { id: "gl4t-03", t: "gl4.see", sec: "see",
       q: "You are about to turn left in a high-wing airplane. Part of the airspace in the turn is hidden. What can improve your view before rolling in?",
       c: ["Briefly raise the left wing while clearing the turn", "Lower the left wing and scan along the top of the wing", "Keep the wings level and use only the traffic display"], a: 0,
-      why: "Lift the wing enough to see the area it masks when safe to do so. Continue the visual scan during the turn. Traffic displays may omit aircraft.", src: "PHAK Ch 14 · AIM 8-1" },
+      why: "Lift the wing enough to see the area it masks when safe to do so. Continue the visual scan during the turn. Traffic displays may omit aircraft.", src: "AIM 4-4-15 · PHAK Ch 14" },
     { id: "gl4t-04", t: "gl4.tower", sec: "tower",
       q: "A part-time tower has closed. A pilot assumes the surface automatically becomes Class G. What should settle the question?",
       c: ["Published effective times and airspace notes", "Whether the runway lights are still operating", "Whether there is a ground control frequency listed"], a: 0,

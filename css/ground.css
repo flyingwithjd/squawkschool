@@ -1062,7 +1062,6 @@ button.rd-tile,button.rd-seg{cursor:pointer}
 .units-inc > summary::-webkit-details-marker { display: none; }
 .units-inc[hidden] { display: none; }
 
-.viz.rowv .stage{aspect-ratio:1000/850}
 
 /* GL1 parts explorer: sub-parts row under the five components */
 .p3subs { margin-top: 10px; }

@@ -3104,12 +3104,12 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.principle:is(.wake-flow,.prop-effects) .stage text { font-family:var(--mono,monospace); }
 .viz.principle.prop-effects .stage { aspect-ratio:360/245; }
 
-.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path) .stage { aspect-ratio:360/254; height:auto; min-height:0; }
-.reader .viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path).paired .viz-picture .stage { min-height:0; }
-.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path) .stage text { font-family:var(--mono,monospace); }
-.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path) .slider { grid-template-columns:1fr auto; gap:4px; }
-.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path) .slider input { grid-column:1/-1; grid-row:2; width:100%; }
-.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path) .slider output { grid-column:2; grid-row:1; }
+.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn) .stage { aspect-ratio:360/254; height:auto; min-height:0; }
+.reader .viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn).paired .viz-picture .stage { min-height:0; }
+.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn) .stage text { font-family:var(--mono,monospace); }
+.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn) .slider { grid-template-columns:1fr auto; gap:4px; }
+.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn) .slider input { grid-column:1/-1; grid-row:2; width:100%; }
+.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn) .slider output { grid-column:2; grid-row:1; }
 .viz.sight-picture .crosscheck { width:100%; min-height:44px; justify-content:center; }
 .worked-art image,.viz.turn-space image { filter:brightness(1.75) contrast(1.06); }
 .viz.principle.spin-path .chips { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -3129,3 +3129,11 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   .pt3:not(.entries) .stage { aspect-ratio: 1.54; }
 }
 .pt3 .path-altitude svg { font-variant-numeric:tabular-nums; }
+.viz.principle.rowv .ctrl > .chips { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.viz.principle.rowv .chip { padding-inline:3px; }
+.viz.principle.rowv .yield-question { display:grid; gap:8px; border-top:1px solid var(--line); margin-top:8px; padding-top:14px; }
+.viz.principle.rowv .yield-question .chips { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.viz.principle.rowv .yield-question .chip { font-size:16px; }
+.viz.clear-turn.principle .chips { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.viz.clear-turn.principle .chips + .chips { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.viz.clear-turn.principle .chip { padding-inline:3px; }

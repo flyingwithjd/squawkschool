@@ -1,59 +1,91 @@
-// Right-of-way (14 CFR 91.113), seen from above (landing: from the side). Pick a situation: the aircraft with the right-of-way is
-// drawn in the accent, the one that gives way in ink with its new course dashed; a faint X marks where the two paths would meet.
-import { frame, chips, svg, drawOn, ACC } from "./base.js?v=c7741bf882";
-import { s } from "../core/util.js?v=c7741bf882";
-import { T, topPlane, sidePlane } from "./shapes.js?v=c7741bf882";
-const INK = "#F2F1EC";
-const CASES = {
-  conv: { cap: ["Converging", "The one on the right has it"], t: "Same category, about the same altitude, converging (not head-on): the aircraft to the other's right has the right-of-way. The other gives way and does not pass over, under or ahead unless well clear. <span class=\"src\">91.113(b), (d)</span>", a: [700, 640, -45], b: [1180, 420, -135], who: "b", give: "M700,640 Q760,560 860,600" },
-  head: { cap: ["Head-on", "Both turn right"], t: "Approaching head-on or nearly so: each pilot alters course to the right. <span class=\"src\">91.113(e)</span>", a: [380, 450, 0], b: [1220, 450, 180], who: "both", give: "M380,450 Q560,450 640,540", give2: "M1220,450 Q1040,450 960,360" },
-  over: { cap: ["Overtaking", "Pass on the right, well clear"], t: "The aircraft being overtaken has the right-of-way. The overtaking pilot alters course to the right to pass well clear. <span class=\"src\">91.113(f)</span>", a: [460, 450, 0], b: [900, 450, 0], who: "b", give: "M460,450 Q640,450 760,560 L1060,560" },
-  land: { cap: ["Two arriving to land", "The lower one has it"], t: "Aircraft on final or landing have the right-of-way. Of two approaching to land, the lower has it, but may not cut in front of one already on final or overtake it. <span class=\"src\">91.113(g)</span>", a: [620, 300, 0], b: [700, 620, 0], who: "b", alt: ["higher", "lower"] },
-  cat: { cap: ["Different categories", "Least maneuverable first"], t: "A balloon has the right-of-way over any other category. A glider over powered aircraft. An airship over other powered aircraft, except one towing or refueling another, which has it over all other powered aircraft. An aircraft in distress has it over everyone. <span class=\"src\">91.113(c), (d)</span>", list: true },
+// 14 CFR 91.113(b)–(g). A course change in these sketches is one
+// example. In crossing cases the rule requires giving way well clear,
+// without prescribing a specific turn or amount of heading change.
+import { frame, chips } from "./base.js?v=c7741bf882";
+import { s, h } from "../core/util.js?v=c7741bf882";
+import { box,label,group,path,line,grid,ink,dim,blue,gold } from "./plot.js?v=c7741bf882";
+import { aircraft,overhead,edge,shadow,steel } from "./drafting.js?v=c7741bf882";
+import { mapBackground } from "./map-ink.js?v=c7741bf882";
+
+const cases={
+  conv:["Converging","A","A flies north. B approaches from the east, flying west.","A sees B on the right. For these converging airplanes at about the same altitude, A gives way. Turning behind and well clear of B is one option.","d"],
+  swap:["Other side","B","A flies north. B approaches from the west, flying east.","B now sees A to its right. B gives way. Picture looking out of each cockpit to see whose right side the other airplane is on.","d"],
+  head:["Head-on","Both","A flies east and B flies west on the same line.","Each pilot changes course to the right. Facing opposite directions, the pilots move toward opposite sides of the picture.","e"],
+  over:["Overtaking","A","A is catching B from behind on the same track.","B has the right of way. A must alter course to the right to pass well clear. Passing over or under B could put A in a blind spot.","f"],
+  land:["Landing","B","Both airplanes are approaching to land. A is lower and ahead. Neither is on final.","The lower airplane normally has priority here. Being lower never lets a pilot cut in front of an aircraft already on final or overtake it.","g"],
+  cat:["Glider","B","Glider A flies north. Airplane B comes from A’s right.","The glider has priority over the powered airplane in this crossing. The right-side rule applies to converging traffic of the same category.","d"]
 };
-// top-down airplane, nose along +x, about 150 units span; side-view airplane for the landing case
-function plane(g, x, y, rot, on, side) {
-  const transform=side?"scale(-.30 .30)":"rotate(90) scale(.212)";
-  const icon=s("g",{transform:`translate(${x} ${y}) rotate(${rot}) ${transform}`},g);
-  (side?sidePlane:topPlane)(icon,{stroke:on?ACC:INK,fill:on?"#402e19":"#1b3047",w:side?10:14});
-  return icon;
+const trail=(d,x,y,a)=>`<g stroke-dasharray="5 4">${path(d,gold,2.6)}</g>`+
+  group(path("M-6 -5L0 0 -6 5",gold,2),x,y,a);
+const direct=(x,y,deg,len)=>group(path(`M0 0H${len}m-7 -4 7 4-7 4`,dim,1.6),x,y,deg);
+const sail=(x,y)=>group(
+  path("M-50 2L-47 -1 -3 -5 0 -4 3 -5 47 -1 50 2 3 1 0 3 -3 1Z",ink,1.2,"#233c50")+
+  path("M0 -17Q5 -12 3 1L1 22 10 24V26H-10V24L-1 22 -3 1Q-5 -12 0 -17Z",ink,1.2,"#233c50")+
+  path("M0 -13Q3 -9 1 -4H-1Q-3 -9 0 -13Z",gold,1,gold)+line(-34,1,-12,0,steel,.8)+line(34,1,12,0,steel,.8),x,y);
+const north=path("M24 52V23L19 33 24 30 29 33 24 23",steel,1.15,steel)+label(24,17,"N",dim,"middle",12);
+const backdrop=`<g opacity=".34" transform="scale(1 1.15)">${mapBackground()}</g>`+grid(0,0,360,222,16,10)+north;
+function landing(){
+  return path("M0 176L35 152 75 166 126 148 199 184 254 169 275 189 337 157 365 160V225H0Z",edge,.9,"#11263a")+
+    path("M0 187L45 172 85 188 124 183 206 197 299 188 375 189V226H0Z","#385676",1,"#0e1b2b")+
+    box(0,207,360,15,"#192f40",edge,0)+
+    aircraft(217,134,114,-4)+aircraft(84,49,114,0)+
+    line(22,138,153,138,edge,1,"3 4")+line(150,49,333,49,edge,1,"3 4")+
+    path("M305 54V133M300 59L305 54 310 59M300 128L305 133 310 128",blue,1.4);
 }
-function arrow(g, d, on) { return s("path", { d, fill: "none", stroke: on ? ACC : INK, "stroke-width": 3, opacity: on ? 0.9 : 0.55, "marker-end": on ? "url(#ah)" : "url(#ahw)" }, g); }
-function dashed(g, d) { const p = s("path", { d, fill: "none", stroke: INK, "stroke-width": 3.5, "stroke-dasharray": "14 12", opacity: 0.85, "marker-end": "url(#ahw)" }, g); drawOn(p, { dur: 1400 }); return p; }
-function cross(g, x, y) { s("path", { d: `M${x - 16},${y - 16} L${x + 16},${y + 16} M${x + 16},${y - 16} L${x - 16},${y + 16}`, stroke: INK, "stroke-width": 3, opacity: 0.35 }, g); }
-const lab = (g, x, y, t, on, anchor = "middle") => T(g, x, y, t, { anchor, size: 32, op: on ? 1 : 0.8, fill: on ? ACC : INK });
-const SCENES = {
-  conv(g) { // A flies north, B flies west from A's right: B has it; A turns right and passes behind B
-    cross(g, 330, 300); arrow(g, "M330,640 L330,500", false); arrow(g, "M700,300 L520,300", true);
-    plane(g, 330, 700, -90, false); plane(g, 780, 300, 180, true); dashed(g, "M330,610 C330,470 520,430 620,420");
-    lab(g, 960, 168, "Has the right-of-way", true, "end"); lab(g, 445, 712, "Gives way: turns right", false, "start"); },
-  head(g) { // nose to nose: both alter course to the right
-    cross(g, 500, 400); arrow(g, "M240,400 L360,400", false); arrow(g, "M760,400 L640,400", false);
-    plane(g, 160, 400, 0, false); plane(g, 840, 400, 180, false);
-    dashed(g, "M230,430 C330,440 380,520 440,600"); dashed(g, "M770,370 C670,360 620,280 560,200");
-    lab(g, 50, 290, "Turns right", false, "start"); lab(g, 950, 530, "Turns right", false, "end"); },
-  over(g) { // B ahead, A behind and faster: A passes on B's right, well clear
-    arrow(g, "M680,360 L800,360", true); plane(g, 600, 360, 0, true); plane(g, 150, 360, 0, false);
-    dashed(g, "M250,390 C340,400 380,560 470,560 L820,560");
-    lab(g, 620, 250, "Being overtaken: has it", true); lab(g, 150, 485, "Overtaking", false); lab(g, 620, 640, "Passes on the right", false); },
-  land(g) { // side view: the lower of two arriving airplanes has it
-    s("line", { x1: 40, y1: 700, x2: 960, y2: 700, stroke: INK, "stroke-width": 2, opacity: 0.35 }, g);
-    s("rect", { x: 640, y: 690, width: 320, height: 20, fill: "none", stroke: INK, "stroke-width": 3, opacity: 0.8 }, g); lab(g, 800, 760, "Runway", false);
-    for (const [x, y] of [[120, 250], [330, 470]]) s("path", { d: `M${x + 80},${y + 20} L700,690`, stroke: INK, "stroke-width": 2, "stroke-dasharray": "6 10", opacity: 0.3 }, g);
-    plane(g, 120, 250, 16, false, true); plane(g, 330, 470, 16, true, true);
-    lab(g, 120, 160, "Higher: gives way", false, "start"); lab(g, 330, 390, "Lower: has it", true, "start"); },
-  cat(g) { const rows = ["In distress: over all", "Balloon", "Glider", "Airship", "Towing or refueling", "Other powered aircraft"];
-    rows.forEach((r, i) => { const y = 195 + i * 100; s("rect", { x: 140, y: y - 42, width: 720, height: 68, rx: 10, fill: "#0B0B0C", stroke: i === 0 ? ACC : INK, "stroke-width": i === 0 ? 3 : 2, opacity: i === 0 ? 1 : 0.55, ...(i === 0 ? { filter: "url(#gw)" } : {}) }, g); T(g, 500, y + 2, r, { anchor: "middle", size: 32, op: i === 0 ? 1 : 0.85, fill: i === 0 ? ACC : INK }); });
-    T(g, 500, 820, "Each gives way to everything above it", { anchor: "middle", size: 28, op: 0.6, upper: false }); },
-};
-export function mount(host) {
-  const F = frame(host, { cls: "capin rowv", corners: { tl: "Seen from above", tr: "14 CFR 91.113" } });
-  const el = svg(F.stage, "0 0 1000 850"); const g = s("g", {}, el);
-  function show(k) { g.innerHTML = ""; const c = CASES[k]; SCENES[k](g);
-    F.corner("tl", k === "land" ? "Seen from the side" : k === "cat" ? "Who has priority" : "Seen from above");
-    F.caption(c.cap[0], c.cap[1]); const KEY = { conv: "Amber has the right-of-way. Dashed: the new course of the one that gives way.", over: "Amber has the right-of-way. Dashed: the new course of the one that gives way.", head: "Neither has the right-of-way. Dashed: each airplane's new course.", land: "Amber has the right-of-way." };
-    F.explain(c.t + (KEY[k] ? ` <span class="src">${KEY[k]}</span>` : "")); }
-  chips(F.ctrl, [["conv", "Converging"], ["head", "Head-on"], ["over", "Overtaking"], ["land", "Landing"], ["cat", "Categories"]], "conv", show, { label: "Situation" });
-  show("conv");
-  return { destroy() { F.destroy(); } };
+function sketch(id,shown){
+  const [,who]=cases[id];
+  const tag=(x,y,t,n=t)=>{
+    const color=shown&&(who==="Both"||t===who)?gold:ink;
+    const w=n.length*8.8+15;
+    return box(x-w/2,y-14,w,23,shadow,color,5)+label(x,y+2,n,color,"middle",14);
+  };
+  const notes=text=>line(10,222,350,222,edge)+label(180,243,text,dim,"middle",13);
+  if(id==="land")return landing()+tag(220,174,"A","A · Lower")+tag(86,90,"B","B · Higher")+notes("Side view · Neither on final");
+  if(id==="head")return backdrop+
+    direct(91,110,0,67)+direct(269,110,180,67)+
+    (shown?trail("M91 114C132 119 132 178 215 178",215,178,0)+trail("M269 106C228 101 228 42 145 42",145,42,180):"")+
+    overhead(60,110,86,90)+overhead(300,110,86,-90)+tag(60,47,"A")+tag(300,177,"B")+notes("Opposite tracks · Same altitude");
+  if(id==="over")return backdrop+direct(99,85,0,61)+direct(265,85,0,71)+
+    (shown?trail("M97 93C152 117 134 180 210 180H329",329,180,0):"")+
+    overhead(66,85,80,90)+overhead(229,85,80,90)+
+    tag(63,149,"A","A · Faster")+tag(231,147,"B","B · Slower")+notes("Same track · Same altitude");
+  const swap=id==="swap",x=swap?231:129;
+  return backdrop+direct(x,145,-90,52)+direct(swap?94:266,65,swap?0:180,80)+
+    path(`M${x-5} 60l10 10m-10 0 10 -10`,steel,1.4)+
+    (shown?(swap?trail("M98 71Q170 79 166 188",166,188,90)
+      :id==="cat"?trail("M265 61Q215 56 201 18",201,18,-110)
+      :trail("M134 145Q153 103 241 112",241,112,4)):"")+
+    (id==="cat"?sail(x,169):overhead(x,169,86))+
+    overhead(swap?61:299,65,81,swap?90:-90)+
+    tag(x,210,"A",id==="cat"?"A · Glider":"A")+tag(swap?60:300,128,"B",id==="cat"?"B · 172":"B")+
+    notes("Converging · Same altitude");
+}
+
+export function mount(host,opts={}){
+  const F=frame(host,{cls:"capin principle rowv",heading:true,corners:{tl:"Who gives way?",tr:"14 CFR 91.113"}});
+  const plot=s("svg",{role:"img",class:"full",viewBox:"0 0 360 254"},F.stage);
+  const draft=opts.draft?.state||{};
+  const scene=chips(F.ctrl,Object.entries(cases).map(([id,c])=>[id,c[0]]),draft.scene||"conv",()=>{
+    answer.set(null);draw();
+  },{label:"Traffic situation"});
+  const field=h("div",{class:"yield-question"});
+  field.append(h("span",{class:"label"},"Who must give way?"));
+  F.ctrl.append(field);
+  const answer=chips(field,["A","B","Both"],draft.answer||null,draw,{label:"Who must give way?"});
+  F.explainEl.setAttribute("aria-live","polite");
+  function draw(){
+    const id=scene.value,[title,who,desc,why,section]=cases[id];
+    const pick=answer.value;
+    plot.innerHTML=sketch(id,!!pick);
+    plot.setAttribute("aria-label",desc+" "+(id==="land"?"":"Both are at about the same altitude. ")+(pick?why:""));
+    const result=who==="Both"?"Both turn right":who+" gives way";
+    F.explain(pick?
+      `<b>${pick===who?"Correct. ":"Check again. "}${result}.</b><p>${why}</p><span class="src">14 CFR 91.113(${section})</span>`:
+      `<b>${title}</b><p>${desc} Choose a response to check your reasoning.</p>`);
+  }
+  draw();
+  return {destroy(){
+    if(opts.draft)opts.draft.state={scene:scene.value,answer:answer.value};
+    F.destroy();
+  }};
 }

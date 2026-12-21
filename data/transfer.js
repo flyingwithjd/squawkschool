@@ -346,4 +346,9 @@ export const transfers = {
     "Left turns on 27", "Right turns on both ends",
     "The marking applies to the listed runway end. Check the Chart Supplement and traffic pattern indicators.", "14 CFR 91.126 · AIM 4-3"
   ],
+  "gl4-26": [
+    "Your passenger spots a target growing in the same windshield spot but your traffic display is empty. Which cue matters?",
+    "Treat the sighting as a potential collision", "Wait for an electronic alert before acting",
+    "Traffic displays can omit aircraft. A steady bearing with decreasing range still calls for prompt avoidance.", "14 CFR 91.113 · AC 90-48E"
+  ],
 };
