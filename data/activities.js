@@ -260,7 +260,7 @@ export const ACTIVITIES = {
   // EM2 · Fire and Electrical
   "em2/eng": ["Follow the in-flight example. Explain why the airspeed step differs from a restart exercise."],
   "em2/elec": ["Compare the first two steps on the round-gauge and G1000 panels. Which switch changes the order?"],
-  "em2/chg": ["Watch the radio and the battery indication as you switch from First indication to Later."],
+  "em2/chg": ["Compare Cruise with Later. Watch the sign on the main battery current. Then compare Idle with 1,000 RPM."],
   // FL8 · Takeoffs & Landings
   "fl8/normal": ["Use the step number to pause at rotation. Which indications would make you stop before this point?"],
   "fl8/xwind": ["Find the upwind wing. Try turning the runway through 180° and see which components reverse.", "Try 310° and 230° at 15 kt on Runway 27. Predict which wheel touches first. What if the wind strengthens?"],

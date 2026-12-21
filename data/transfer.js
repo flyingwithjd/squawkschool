@@ -2,6 +2,26 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "em2-01": [
+    "A 172S loses power in flight and you see an engine fire. Should you select the ordinary restart checklist?",
+    "No. Isolate the fuel as the engine fire checklist directs.", "Yes. Restore fuel pressure to stabilize the engine first.",
+    "A restart can supply more fuel to a fire. Protect the flight path, use the aircraft’s fire procedure and plan the forced landing.", "172SIM §3 · 172SPHBUS-04 §3"
+  ],
+  "em2-05": [
+    "A student memorized master OFF first for an electrical fire. Today’s 172S has the Nav III standby battery. What comes first in this example?",
+    "Standby battery OFF, then master OFF.", "Master OFF, then standby battery OFF.",
+    "The standby battery can supply the essential bus independently. Check the installed panel before learning the sequence. The round-gauge example has no standby battery step.", "172SPHBUS-04 §3, 7"
+  ],
+  "em2-09": [
+    "The Nav III example shows HIGH VOLTS. Is the ground check for LOW VOLTS at idle the right procedure?",
+    "No. The panel has a separate high-voltage procedure.", "Yes. Use the same first action for any voltage warning.",
+    "Overvoltage threatens the equipment and the battery. This example calls for isolating the alternator and reducing loads as directed. The low-RPM check is for a different indication.", "172SPHBUS-04 §3"
+  ],
+  "em2-21": [
+    "With the alternator offline the radio still works. You can reach a nearby suitable field. Does the main battery ammeter give you a safe number of minutes to continue?",
+    "No. It tells you the present rate of discharge.", "Yes. You can use the full rated battery capacity.",
+    "The load, battery condition and remaining capacity all matter. Communicate early, use the checklist and plan a timely landing with the equipment you may have left.", "172SPHBUS-04 §3, 7"
+  ],
   "fl6-10": [
     "A field is 3 NM ahead. You estimate three minutes of glide and 50 kt groundspeed into wind. Can you count on making it?",
     "No. That gives 2.5 NM even before allowing for the approach.", "Yes. Three minutes is enough if the airspeed reads 65 kt.",

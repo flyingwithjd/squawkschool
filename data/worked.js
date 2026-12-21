@@ -12,6 +12,13 @@ const scene = (label,alt,cue,ask,why) => ({label,alt,cue,ask,why});
 const record = (label,head,lines,cue,ask,why) =>
   ({...scene(label, head+". "+lines.map(([k,n])=>k+" "+n).join(". "),cue,ask,why), head,lines});
 
+// One set of readings drives both the illustration and its text alternative.
+// Main bus and main battery only. Currents and voltages are examples.
+const chargeCase=(name,rpm,volts,amps,alternator,cue,ask,why)=>({
+  ...scene(name, `${rpm} RPM. Main bus ${volts.toFixed(1)} volts. ${volts<24.5?"LOW VOLTS. ":""}Main battery ${amps<0?"discharging":"charging"} at ${Math.abs(amps)} amps. ${alternator?(amps<0?"Alternator and battery share the load":"Alternator powering the radio and charging the battery"):"Alternator offline"}. COM 1 is powered.`,cue,ask,why),
+  rpm,volts,amps,alternator
+});
+
 export const CASES = {
   "gl1/build": example("Follow the rivet line", "rivet", afh(2),
     scene("First look", "Rows of similar rivet heads on a smooth skin panel.", "Each fastener looks like its neighbors. Change the view to see the same spot a week later.",
@@ -281,13 +288,23 @@ export const CASES = {
       "Does this door alone require a landing? Is a closed door already locked?",
       "No to both. This 172S handbook describes trimming at about 75 KIAS, briefly pushing the door slightly out, then closing it firmly and locking it. The handle springs up to CLOSE. Rotating it forward to LOCK secures the door. Follow your own airplane’s procedure and never unbuckle to reach."),
       source:["172SIM · §7","https://www.flykentucky.com/wp-content/uploads/2023/10/Cessna-172S-POH.pdf#page=180"]}),
-  "em2/chg": example("What is powering the radio?", "battery", phak(7),
-    scene("First indication", "Alternator offline, lights and radio on battery power.", "The charging system has failed. The radio and lights still work in this example.",
-      "Do working radios rule out a charging fault?",
-      "No. The battery can supply the bus temporarily. Use the applicable aircraft checklist, reduce unnecessary loads as directed and plan for further loss of electrical equipment."),
-    scene("Later", "The same loads remain on a battery with less available energy.", "The battery has less energy left. The drawing is conceptual.",
-      "Can this sketch tell you how many minutes remain?",
-      "No. Battery condition, temperature, load and installation matter. Do not assume a guaranteed duration. Review which equipment depends on each bus for the airplane you fly.")),
+  "em2/chg": example("What is powering the radio?", "battery", ["172SPHBUS · §3","https://www.mfu-pilotenclub.at/wp-content/uploads/2026/01/dcl-poh.pdf#page=99"],
+    chargeCase("Cruise",2350,24.1,-14,false,
+      "In cruise the radio still works. In this example the alternator has stopped supplying power. Compare the main bus voltage with the direction of battery current.",
+      "What shows the battery is carrying the load?",
+      "The minus sign means current is leaving the battery. LOW VOLTS at cruise power and a continuing discharge need attention now. Keep flying, use the correct checklist, communicate and plan a landing while you still have power."),
+    chargeCase("Later",2350,24.3,-8,false,
+      "Same flight. You have reduced electrical load as directed. The voltage came up a little. The radio is still working.",
+      "Did the charging system recover? How much radio time is left?",
+      "The draw fell by 6 A, but 8 A is still leaving the battery. A small rise in voltage with fewer loads doesn’t prove recovery. A current reading alone can’t tell you the battery’s remaining capacity or give a reliable countdown."),
+    chargeCase("Idle",750,24.4,-4,true,
+      "Different flight. You’re taxiing at low RPM with several electrical loads on. LOW VOLTS appears.",
+      "Could a working alternator still give this indication?",
+      "Yes. At idle the alternator can turn too slowly to meet demand. This Nav III handbook calls for checking the indication at 1,000 RPM on the ground. Compare the next picture."),
+    chargeCase("1,000 RPM",1000,27.8,2,true,
+      "During the ground check the warning clears. Now imagine the warning had stayed on at this RPM.",
+      "Which change shows charging? What would a persistent warning mean for departure?",
+      "The positive 2 A means current is going into the battery. With a persistent LOW VOLTS warning at 1,000 RPM this handbook requires a maintenance inspection before flight. Don’t use this ground check for a cruise failure.")),
   "fl9/fly": example("Roll out on the landmark", "rollLead", afh(10),
     scene("Right turn", "A clockwise turn passes the northeast sector toward a landmark due east. The heading is 068 degrees.", "Your target is 090°. You’re at 068° in a 45° right bank.",
       "Start rolling level now or wait for the landmark to reach the nose?",

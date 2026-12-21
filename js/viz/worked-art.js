@@ -680,14 +680,32 @@ const charts = {
       ruler(12,107,15,"Displaced")+ruler(107,288,15,"Beyond threshold")+
       arrow(i?259:33,124,i?44:266,124)+label(150,143,i?"Landing from right":"Landing from left",pale,12);
   },
-  battery(i) {
-    const amt=i?32:86;
-    return rect(23,34,83,53,"none",6,soft)+rect(106,49,6,21,soft,1)+
-      rect(29,40,amt*.83,41,i?"#805732":"#246174",3)+label(65,65,"BAT",ink,15)+
-      line("M114 59H168V39H208M168 59V96H208",gold,1.65)+
-      rect(208,23,76,32,bg,6,dim)+rect(208,80,76,32,bg,6,dim)+
-      label(246,44,"Radio",ink)+label(246,101,"Lights",ink)+
-      label(63,110,"ALT OFF",risk,14)+label(150,135,"Battery supplying the load",soft);
+  battery(i,v) {
+    const {rpm,volts,amps,alternator:source}=v, low=volts<24.5;
+    const panel="#080f17", supply=source?cyan:dim, wire=amps<0?gold:cyan;
+    const reading=(y,t,n,c)=>label(16,y,t,soft,12,"start")+label(125,y,n,c,14,"end");
+    // Main battery polarity and the direction on its branch must agree.
+    // This is a functional diagram, without the separate standby circuit.
+    return rect(7,7,127,134,navy,7,dim)+rect(10,10,121,99,panel,5)+
+      reading(30,"RPM",rpm.toLocaleString("en-US"),ink)+
+      line("M16 41H126M16 75H126",dim,.8)+
+      reading(63,"M BUS",volts.toFixed(1)+" V",low?risk:ink)+
+      reading(96,"M BATT",(amps>0?"+":"−")+Math.abs(amps)+" A",amps<0?gold:ink)+
+      rect(13,114,115,21,low?"#622d29":bg,3,low?risk:dim)+
+      label(70,129,low?"LOW VOLTS":"",ink,13)+
+      at(179,35,0,1,dot(0,0,27,panel,supply)+dot(0,0,23,navy,supply)+
+        times(12,j=>at(0,0,j*30,1,line("M0 -21V-17",supply,2.4)))+
+        rect(-18,-10,36,20,panel,3)+label(0,5,"ALT",source?ink:soft,13))+
+      (source?arrow(179,64,179,83,cyan,1.9):line("M179 62V68M179 78V86",dim,1.7)+line("M174 68L184 78M184 68L174 78",risk,2))+
+      rect(236,20,12,8,navy,1,soft)+rect(271,20,12,8,navy,1,soft)+
+      rect(230,27,59,32,navy,4,wire)+rect(228,26,63,6,panel,2,wire)+
+      label(259,50,"BAT",ink)+line("M238 12H246M242 8V16M273 12H281",soft,1.5)+
+      (amps<0?arrow(259,59,259,83,wire):arrow(259,84,259,61,wire))+
+      line("M157 86H283",soft,3)+arrow(220,88,220,101,wire,1.7)+
+      rect(151,104,139,37,panel,5,dim)+
+      dot(165,122,8,navy,soft)+dot(165,122,4,panel,dim)+
+      rect(179,110,69,24,"#10292e",3,dim)+label(213,127,"COM 1",cyan,13)+
+      times(4,j=>line(`M${256+7*j} 128v-${4+j*4}`,cyan,3.8));
   },
   dial(i) {
     return [0,1,2].map(j=>{
