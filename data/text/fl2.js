@@ -10,7 +10,8 @@ export default {
       body: `<p>A turn needs three things at once. Aileron sets the bank. Rudder cancels <strong>adverse yaw</strong>, the drag of the down aileron pulling the nose the wrong way. Back pressure adds lift, because tilted lift has to keep holding up the airplane. <span class="src">AFH 3</span></p>
 <p>Shallow turns (under about 20°) tend to roll out; medium turns (20–45°) hold their bank; steep turns tend to keep steepening. Choose each axis to see how the airplane rotates.</p>`,
       viz: { type: "axes" },
-      body2: `<p>In a steep turn the outside wing travels farther each second and develops more lift. This <strong>overbanking tendency</strong> may take a little opposite aileron to hold a steady bank. Keep the turn coordinated. <span class="src">AFH 3</span></p>`,
+      body2: `<p>In a steep turn the outside wing travels farther each second and develops more lift. This [[overbanking tendency]] may take a little opposite aileron to hold a steady bank. Keep the turn coordinated. <span class="src">AFH 3</span></p>
+<p><strong>Will the same bank fit the same turn?</strong> In a coordinated level turn at the same bank, doubling true airspeed halves the [[rate of turn]] and quadruples the [[turn radius]]. Going from 90 to 120 KTAS takes about 78% more radius through the air. Wind also moves your path across the ground. Plan room early, especially on base to final. <span class="src">PHAK 5-38–5-39</span></p>`,
       kdr: { k: "Adverse yaw, overbanking, lift in a turn.", d: "Coordinated turns to a heading.", r: "Uncoordinated flight.", codes: ["PA.V.B.K3", "PA.V.B.R5"] } },
     { id: "climb", label: "Climbs and descents · AFH 3", title: "Climbs and descents: pitch and power",
       body: `<p>To climb, raise the nose to the climb attitude, add full power and right rudder, then trim. In the 172S, VY is 74 KIAS and VX is 62 KIAS at sea level. <span class="src">POH 4</span></p>

@@ -9,8 +9,9 @@ import { nextReviewAt } from "../core/srs.js?v=c7741bf882";
 import { STAGES, MODULES, SUBJECTS, MISSIONS } from "../../data/course.js?v=c7741bf882";
 import { LESSONS, ORDER } from "../../data/catalog.js?v=c7741bf882";
 import { readingProgress, stageProgress, dueIds, nextDue, lessonDone, blindList } from "../core/progress.js?v=c7741bf882";
-import { nextStep, readingLink, pagesOf, pageIndex } from "../core/flow.js?v=c7741bf882";
-import { G, term } from "../core/rich.js?v=c7741bf882";
+import { nextStep, readingLink, pagesOf } from "../core/flow.js?v=c7741bf882";
+import { searchCourse, loadSearchText, handbookPage } from "../core/course-search.js?v=c7741bf882";
+import { G } from "../core/rich.js?v=c7741bf882";
 import { ktHistory, ktDay } from "../core/kthist.js?v=c7741bf882";
 import { REVIEW_SIZE } from "../core/progress.js?v=c7741bf882";
 import { page, meter, foot } from "./layout.js?v=c7741bf882";
@@ -185,7 +186,7 @@ export function course(host) {
     ${focus ? `<section class="study-next"><div><span class="label">${next.started ? "Pick up here" : count ? "Up next" : "Start here"} · ${esc(focus.code)}</span>
     <h2>${esc(focus.title)}</h2><p>${esc(next.detail || "")}</p>
     <a class="btn pri arrow" href="${ns.href}">${action}</a></div><img class="next-plane" src="assets/skyhawk-home.webp" alt=""></section>` : ""}
-    <div class="finder study-find"><div class="field search">${icon("search")}<input type="search" id="cq" placeholder="Lessons, pages and terms" aria-label="Search the course" autocomplete="off" enterkeyhint="go"></div>
+    <div class="finder study-find"><div class="field search">${icon("search")}<input type="search" id="cq" placeholder="Search lessons and terms" aria-label="Search the course" autocomplete="off" enterkeyhint="go"></div>
     <label class="subject-filter" title="Filter by subject"><svg class="study-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/><g fill="var(--surface)"><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></g></svg><select id="cf-subj" aria-label="Filter by subject"><option value="">All subjects</option>${SUBJECTS.map(s => `<option value="${esc(s.id)}">${esc(s.title)}</option>`).join("")}</select>
     </label><button class="btn ghost" id="clear-filter" type="button" hidden>Clear</button></div>
     <div class="syllabus"><aside class="course-index">
@@ -236,26 +237,18 @@ export function course(host) {
   reset.onclick = () => { f.q = inp.value = f.subj = sub.value = ""; keep(); draw(); inp.focus(); };
   const allLessons = () => ORDER;
   function filtered() { const sub = f.subj && SUBJECTS.find((s) => s.id === f.subj); return [...new Set(allLessons())].filter((id) => !sub || sub.lessons.includes(id)); }
-  function search(q) {
-    const query = q.toLowerCase().replace(/’/g, "'").replace(/\s+/g, " ");
-    const toks = query.split(" ");
-    const has = s => {
-      const text = s.toLowerCase().replace(/’/g, "'");
-      return toks.every(t => text.includes(t));
-    };
-    const PI = pageIndex(), out = [];
-    const ok = new Set(filtered());
-    for (const id of allLessons()) { const L = LESSONS[id]; if (ok.has(id) && has(`${L.code} ${L.title} ${L.short || ""}`)) out.push({ k: "Lesson", href: `#/lesson/${id}`, t: L.title, s: `${L.code} · Stage ${L.stage || 1}${L.short ? " · " + L.short : ""}`, w: has(L.title) ? 0 : 1 }); }
-    for (const id of allLessons()) { if (!ok.has(id)) continue; const L = LESSONS[id]; (PI.lessons[id] || []).forEach(([sid, label, title], i) => { if (has(`${title} ${label}`)) out.push({ k: "Page", href: `#/lesson/${id}/${sid}`, t: title || label, s: `${L.code} ${L.title} · page ${i + 1}`, w: has(title) ? 2 : 3 }); }); }
-    // Prefer the named entry even if the glossary also has a synonym.
-    const exact = G[query] || term(query);
-    for (const k of Object.keys(G)) {
-      const g = G[k];
-      if (g !== exact && !has(g.term)) continue;
-      const def = g.def.replace(/<[^>]+>/g, "");
-      out.push({ k: "Term", term: k, t: g.term, s: def.length > 90 ? def.slice(0, 88) + "…" : def, w: g === exact ? -1 : k.startsWith(query) ? 1 : 4 });
-    }
-    return out.sort((a, b) => a.w - b.w).slice(0, 30); }
+  // Keep the picker independent of the optional lesson text. If a request
+  // fails, title and term results still work and the next search can retry.
+  let text, loading;
+  function expandSearch() {
+    if (text || loading) return;
+    loading = loadSearchText().then(data => {
+      loading = null;
+      text = data;
+      if (f.q.trim() && list.isConnected && !list.contains(document.activeElement)) draw();
+    });
+  }
+  inp.onfocus = expandSearch;
   function resultRow(x) {
     const contents = `<span class="code">${x.k}</span><span><span class="t">${esc(x.t)}</span><span class="s">${esc(x.s)}</span></span>`;
     return x.term
@@ -281,22 +274,35 @@ export function course(host) {
     reset.hidden = !tabs.hidden;
     for (const b of tabs.querySelectorAll("button")) b.setAttribute("aria-pressed", String(f.stage === +b.dataset.stage));
     if (q) {
-      const r = search(q);
-      list.innerHTML = `<div class="list-head section-gap"><span class="label">Results for “${esc(q)}”</span><span class="pct">${r.length}</span></div>` +
-        (r.length ? r.map(resultRow).join("") : `<p class="dim mt">No match. Try a shorter word, or clear the subject.</p>`);
+      const r = searchCourse(q, filtered(), text);
+      if (text === undefined) expandSearch();
+      const ref = handbookPage(q);
+      const source = ref ? `<a class="row srow" href="https://www.faa.gov/sites/faa.gov/files/21_phak_glossary.pdf#page=${ref}" target="_blank" rel="noopener noreferrer"><span class="code">FAA</span><span><span class="t">Pilot’s Handbook glossary</span><span class="s">Page G-${ref} · PDF · Opens in a new tab</span></span><span class="chev" aria-hidden="true">↗</span></a>` : "";
+      const empty = loading ? "Searching lesson text…" : !text ? "Lesson text is unavailable. Search a title or term, or try again when connected."
+        : f.subj ? "No match in this subject. Clear the filter to search the full course."
+        : "No match. Try fewer words or a different spelling.";
+      list.innerHTML = `<div class="list-head section-gap"><span class="label">Results for “${esc(q)}”</span><span class="pct">${r.length + Number(!!ref)}</span></div>` +
+        (r.length || source ? r.map(resultRow).join("") + source : `<p class="dim mt">${empty}</p>`);
       return;
     }
     if (f.subj) { const ids = filtered(); list.innerHTML = ids.length ? byStage(ids) : `<p class="dim mt">Nothing matches.</p>`; return; }
     list.innerHTML = full();
   }
-  inp.oninput = () => { f.q = inp.value; keep(); draw(); };
+  inp.oninput = () => { f.q = inp.value; if (f.q.trim()) expandSearch(); keep(); draw(); };
   inp.onkeydown = e => {
     if (e.key !== "Enter" || e.isComposing) return;
-    const first = list.querySelector(".srow");
-    if (!first) return;
+    const openFirst = () => {
+      const first = list.querySelector(".srow:not([target])");
+      if (first?.dataset.term) definition(first, inp);
+      else if (first) first.click();
+      else list.querySelector("a[target]")?.focus();
+    };
     e.preventDefault();
-    if (first.dataset.term) definition(first, inp);
-    else first.click();
+    if (!loading || list.querySelector(".srow:not([target])")) return openFirst();
+    const requested = inp.value;
+    loading.then(() => {
+      if (inp.value === requested && inp === document.activeElement) openFirst();
+    });
   };
   draw();
 }

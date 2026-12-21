@@ -15,7 +15,7 @@ The site is static. The browser fetches lesson modules, illustrations, aircraft,
 - Three teaching stages each contain six missions. A final mission brings the decisions together. Across all 19 missions, 52 units contain 334 reading pages.
 - Students mark a page as read with **Finish page**. Opening the lesson or jumping through its contents leaves unread pages available for later. The ramp warm-up is unscored. A correct identification appears in gold, while a preview or missed choice stays ivory.
 - A fresh guided pass selects 120 questions per teaching stage. GL1 introduces four sets of three questions. A return visit can select different eligible questions. Finishing a reading and knowing all its answers are separate milestones.
-- The 1,992-item bank supports additional practice. The home screen offers the next step. The subject guide provides another way in. The practice test is a separate activity with its own history. Its question selection is an editorial mix and does not predict an FAA score.
+- The 2,012-item bank supports additional practice. The home screen offers the next step. The subject guide provides another way in. The practice test is a separate activity with its own history. Its question selection is an editorial mix and does not predict an FAA score.
 - A correct, eligible answer marked **Certain** can count toward readiness. A miss opens a blind spot. Rereading is always available. A missed item waits 12 hours before scheduled practice. Clearing it takes two consecutive correct, Certain answers at scheduled reviews, or three if the miss was marked Certain. Review sets contain at most five items.
 - The Activities menu opens Flight Lab, Landing Challenge, Radio Trainer and Checklists. Landing Challenge runs as a separate activity at [landing/](landing/). Speech recognition can mishear a call. Check the transcript before relying on the feedback.
 - Checklists at `#/procedures` is a ground-study activity for two 172S panels. It shares progress with the GL1 walk-around and relevant Flight Lab exercises. Learners can consult the list throughout, flag a discrepancy and review it later. **Reset** beside a progress count clears only the displayed checklist, panel and scenario. **Reset flight progress** clears all normal phases for that panel. Completing a rehearsal gives no lesson credit or aircraft clearance.
@@ -42,6 +42,7 @@ Checklist deep links use `#/procedures/<phase>/<line>`. Keep line IDs stable wit
 Rebuild the generated indexes from the repository root with Node 22 or newer.
 
 ```sh
+node tools/build-catalog.mjs
 node tools/build-pageindex.mjs
 node tools/build-coverage.mjs
 node tools/build-acs.mjs
@@ -53,7 +54,10 @@ node tests/mission-path.mjs
 node tests/guided-path.mjs
 node tests/knowledge-areas.mjs
 node tests/answer-bias.mjs
+node tests/ground-search.mjs
 ```
+
+The page-index build also generates the optional lesson-text search file. Course search loads it on demand. Run `node tools/build-pageindex.mjs --check` to verify both files after changing a reading or glossary entry.
 
 The validator uses `tests/fixtures/acs-6c.json`. Optionally supply an independent code map with `ACS_FILE`. Updating the ACS requires checking the fixture, links, codes, question mapping and instructional content together.
 

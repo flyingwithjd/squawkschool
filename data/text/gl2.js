@@ -9,6 +9,9 @@ export default {
 <p>Use <strong>rudder</strong> to counter adverse yaw as you roll into a turn. The ball in the slip/skid indicator stays centered in a coordinated turn. <span class="src">PHAK 6, 8</span></p>
 <p><strong>Elevator</strong> changes pitch, and in doing so changes the wing's [[angle of attack]]. Back pressure raises the elevator's trailing edge, pushes the tail down and the nose up.</p>`,
       viz: { type: "controls", opts: { mode: "primary" } },
+      body2: `<h3>Why does one aileron move farther?</h3>
+<p>Watch the trailing edges during a control check. Some airplanes use [[differential ailerons]]. The one going up travels farther than the one going down. With [[Frise ailerons]], the nose of the raised aileron sticks out below the wing. Both designs add drag on the descending wing to reduce adverse yaw. You may still need rudder to stay coordinated.</p>
+<p>Elsewhere you may see [[flaperons]], which lower together as flaps and move differentially for roll. And in a [[fly-by-wire]] system the pilot’s commands reach the actuators as electrical signals. Always check the correct direction and range of travel for the airplane you’re flying. <span class="src">PHAK 6-2–6-5 · 6-12</span></p>`,
       kdr: { k: "Each primary control and the axis it acts on; why adverse yaw exists.", d: "Roll in and out of turns with the ball centered.", r: "Uncoordinated flight at low airspeed is how stall-spins start.", codes: ["PA.I.G.K1a"] } },
     { id: "secondary", label: "Trim and flaps · PHAK 6", title: "Trim holds, flaps slow",
       first: { more: "What trim changes", text: `Once you’re holding the attitude you want, trim helps relieve the pressure on the yoke. Watch the small <strong>trim tab</strong> on the elevator.` },
@@ -35,6 +38,8 @@ export default {
 <p>This 172S handbook lists 100LL (blue) and 100 (green) avgas. Jet fuel can damage this gasoline engine. Never rely on color alone. If the grade is in doubt, do not start the engine. Have the fuel verified. <span class="src">C172S NAV III POH 1, 2, 4 · PHAK 7</span></p>
 <p><strong>A sharp fuel flow drop just before power loss</strong> with adequate fuel can point to an engine-driven pump failure. Fly the airplane and follow the checklist. For this failure, the 172S handbook calls for the auxiliary pump ON immediately. If power returns, end the flight as soon as practical. If it does not, continue the engine failure procedure. <span class="src">POH 3, 4</span></p>`,
       viz: { type: "fuel3d" },
+      body2: `<p><strong>How could an engine quit with fuel on board?</strong> Fuel exhaustion means the usable fuel is gone. Fuel starvation means it’s there but can’t reach the engine. A blocked vent or a selector on an empty tank can do that. So can fuel system icing. Water in the fuel can freeze and restrict flow, even in a fuel-injected airplane. <span class="src">PHAK 7-25–7-28</span></p>
+<p>Some trainers have a manual fuel primer to help with cold starts. After priming, check that it’s locked. An unlocked primer can feed extra fuel and make the engine run rough. <span class="src">PHAK 7-25</span></p>`,
       kdr: { k: "Fuel flow path; selector positions; sumping; fuel grades.", d: "Sample all drains; check vents; confirm fuel quantity visually.", r: "Fuel starvation (selector or vent) and contamination are common causes of engine failure.", codes: ["PA.I.G.K1e"] } },
     { id: "elec", label: "Electrical · POH 7", title: "Electrical system: alternator and battery",
       first: { more: "When the alternator stops contributing", text: `The alternator normally powers the equipment and charges the battery. If the alternator fails, the radio might still work. How can you tell which source is carrying the load?` },

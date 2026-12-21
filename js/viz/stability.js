@@ -15,6 +15,8 @@ const XCOL = X(FS_COL), XV = (fs) => XCOL + (X(fs) - XCOL) * 3,   // CG travel d
   YB = 4.6, XT = -16.0, YT = 4.62, ACC = 0xffad42;
 export function mount(host) {
   const F = frame(host, { cls: "capin stab3d", heading: true, corners: { tl: "CG and stability", tr: "PHAK 5 · POH 6" } });
+  const slip = host.closest(".sec")?.querySelector("[data-sideslip]");
+  if (slip) F.on(sideslip(slip));
   const S = planeStage(F.stage, { view: { tg: [-4.6, 4.2, 0], az: -90, el: 6, d: 46 }, orbit: false,   // a side-on seesaw: other angles add nothing
     maxFps: 30, cg: [XCOL, YB, 0], fov: 30 }); const T = S.THREE;
   // the pivot of the seesaw: a fixed ink wedge under the center of lift (drawn just in front of the airplane), and a level line
@@ -71,4 +73,85 @@ export function mount(host) {
       const rr = S.renderer.getDrawingBufferSize(new T.Vector2()); if (rr.x !== res.x || rr.y !== res.y) { res.copy(rr); mats.forEach((m) => m.resolution.copy(res)); }
       placeTags(); return t0 != null; }, { idle: true });
   return { destroy() { tags.forEach((t) => t.e.remove()); S.destroy(); F.destroy(); } };
+}
+
+// Both views keep the pilot's left on the left. Mirror the force and the
+// turning arrow together, leaving the airplane and lettering stationary.
+function sideslip(target) {
+  const root = h("div", { class:"slip-compare" });
+  const header = h("div", { role:"group", "aria-label":"Relative wind", class:"slip-choice" },
+    h("span", {}, "Relative wind"));
+  const views = h("div", { class:"slip-views", "aria-live":"polite", "aria-atomic":"true" });
+  root.append(h("style", {}, `
+    .slip-compare{margin:20px 0;border:1px solid var(--line2);border-radius:14px;overflow:hidden;background:var(--surface)}
+    .slip-compare .slip-choice{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:12px;border-bottom:1px solid var(--line)}
+    .slip-compare .slip-choice span,.slip-compare .slip-view{font:500 12px/1.4 var(--mono);letter-spacing:.08em;color:var(--ink2);text-transform:uppercase}
+    .slip-compare .slip-choice span{margin-right:auto}
+    .slip-compare .slip-choice button{min-height:44px;padding:0 13px}
+    .slip-compare .slip-views{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,242px),1fr));gap:1px;background:var(--line)}
+    .slip-compare .slip-panel{text-align:center;background:var(--bg);padding:14px 3px 16px;font:500 15px/1.5 var(--sans);color:var(--ink2)}
+    .slip-compare svg{display:block;width:100%;max-width:354px;margin:0 auto 6px;background-image:linear-gradient(#98b9d00b 1px,transparent 1px),linear-gradient(90deg,#98b9d00b 1px,transparent 1px);background-size:22px 22px;background-position:center}
+    .slip-compare .slip-motion{font:700 19px/1.4 var(--sans);color:var(--acc)}
+    @media(max-width:540px){.slip-compare .slip-choice span{width:100%;text-align:center}}
+  `), header, views);
+
+  function panel(roll) {
+    const motion = h("div", {class:"slip-motion"}), effect = h("div");
+    const picture = h("div",{class:"slip-panel"},h("div",{class:"slip-view"},roll ? "Rear view · Force above CG" : "Top view · Force aft of CG"));
+    const y = roll ? 47 : 137, cg = roll ? 96 : 80;
+    picture.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 292 162" aria-hidden="true">
+      <g fill="#14283e" stroke="#bdcfe0" stroke-width="1.6" stroke-linejoin="round">
+      ${roll ? `
+        <path d="M130 106L93 69M162 106L199 69M133 107L121 132M159 107L171 132"/>
+        <path d="M117 129q4-4 8 0v11q-4 4-8 0zM167 129q4-4 8 0v11q-4 4-8 0z"/>
+        <path d="M130 65L124 98Q146 129 168 98L162 65Z"/>
+        <path d="M98 89L146 86L194 89L194 93L146 91L98 93Z"/>
+        <path d="M38 60L146 65L254 60L251 65L166 72H126L41 65Z"/>
+        <path d="M141 88L143 26H149L151 88ZM146 26V87M128 102L146 89L164 102" />
+      ` : `
+        <path d="M146 29Q134 29 134 53V80L143 144H149L158 80V53Q158 29 146 29Z"/>
+        <path d="M135 51Q146 41 157 51M45 60H247L251 65L249 78L210 83H82L43 78L41 65Z"/>
+        <path d="M43 73L85 78H207L249 73M85 78V83M207 78V83M134 60V83M158 60V83"/>
+        <path d="M109 131L146 126L183 131V141L146 139L109 141ZM146 109V148M131 31H161"/>
+      `}
+      </g>
+      <g class="slip-arrows">
+        <path d="M146 ${y}H231" stroke="#86d7ff" stroke-width="4"/><path d="M242 ${y}l-14 -8v16Z" fill="#86d7ff"/>
+        <path d="${roll ? "M28 119Q4 87 25 52" : "M191 25Q146 2 107 22"}" fill="none" stroke="var(--acc)" stroke-width="4"/>
+        <path d="${roll ? "M32 42L17 52L31 60Z" : "M97 27L108 13L115 28Z"}" fill="var(--acc)"/>
+      </g>
+      <g font-size="14" font-weight="600" style="paint-order:stroke;stroke:var(--bg);stroke-width:4;stroke-linejoin:round">
+        <text y="${y-11}" text-anchor="middle" fill="#86d7ff">Side force</text>
+        <text x="202" y="${cg+24}" fill="var(--ink)">CG</text>
+      </g>
+      <path d="M146 ${cg}l37 19h14" fill="none" stroke="var(--ink)" stroke-width="1.4"/>
+      <circle cx="146" cy="${cg}" r="6.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.8"/>
+      <circle cx="146" cy="${cg}" r="2.5" fill="var(--ink)"/>
+    </svg>`);
+    picture.append(motion,effect);
+    views.append(picture);
+    return { arrows:picture.querySelector(".slip-arrows"), label:picture.querySelector("text"), motion, effect };
+  }
+
+  const rear = panel(true), top = panel(false);
+  const sides = ["left","right"];
+  const buttons = sides.map(side => h("button", {
+    type:"button", class:"chip", onclick:() => show(side)
+  }, "From " + side));
+  function show(from) {
+    const left = from === "left", other = left ? "right" : "left";
+    buttons.forEach((b,i) => b.setAttribute("aria-pressed", String(sides[i] === from)));
+    for (const view of [rear,top]) {
+      view.arrows.setAttribute("transform", left ? "translate(0)" : "translate(292 0) scale(-1 1)");
+      view.label.setAttribute("x", left ? 203 : 89);
+    }
+    rear.motion.textContent = "Roll " + other;
+    rear.effect.textContent = "The " + from + " wing rises.";
+    top.motion.textContent = "Yaw " + from;
+    top.effect.textContent = "The tail moves " + other + ".";
+  }
+  header.append(...buttons);
+  show("left");
+  target.replaceChildren(root);
+  return () => root.remove();
 }

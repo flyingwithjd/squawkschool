@@ -13,7 +13,7 @@ export default {
     { id: "catgame", at: "taf", label: "Flight category drill · AIM 7-1 · AWH", title: "VFR, MVFR, IFR or LIFR?",
       body: `<p>Briefings, apps and the Ceiling and Visibility Analysis all color airports by <strong>flight category</strong>. You should be able to name it straight from a report: find the <strong>ceiling</strong> (the lowest broken, overcast or obscured layer) and the <strong>visibility</strong>, rate each one, and take the worse of the two. <span class="src">AIM 7-1 · AWH</span></p>`,
       viz: { type: "wxgame" },
-      body2: `<p>In a TAF, the category at a given time comes from the group in effect then: the most recent FM group before that time. Categories are a quick picture, not the legal VFR minimums: those depend on the airspace class and your altitude (14 CFR 91.155). An MVFR report is a reason to look closer, not a go. <span class="src">AIM 7-1 · 14 CFR 91.155</span></p>`,
+      body2: `<p>In a TAF, start with the initial prevailing conditions. Each <code>FM</code> group replaces them from its stated time. Check any <code>TEMPO</code> or <code>PROB30</code> window overlapping your arrival for worse conditions. For legal VFR minimums check airspace, altitude and the applicable visibility and cloud clearance rules separately. <span class="src">AIM 7-1 · 14 CFR 91.155</span></p>`,
       kdr: { k: "Flight categories and how ceiling and visibility set them.", d: "Name the category of each METAR and TAF period on your route.", r: "Counting a FEW or SCT layer as a ceiling, or ignoring low visibility under a high ceiling.", codes: ["PA.I.C.K2a", "PA.I.C.K2b"] } },
     { id: "fbcalc", at: "fb", label: "Winds aloft to groundspeed · PHAK 13 · AWH", title: "Choosing an altitude with winds aloft",
       body: `<p>Once you can decode the [[winds aloft]] forecast, use it. For each level, compare the wind with your <strong>true course</strong>: a wind from ahead costs groundspeed, one from behind adds it, and a crosswind mostly costs a little heading. <span class="src">PHAK 13</span></p>`,
@@ -24,14 +24,14 @@ export default {
       body: `<p><strong>Weather radar (WSR-88D, "NEXRAD")</strong> detects precipitation, not clouds. The network has about 160 radars. One complete scan takes 4–11 minutes, and the product time is the <em>end</em> of the scan. <span class="src">AWH 24.6</span></p>
 <p><strong>Satellite imagery</strong> shows clouds where radar can't: <span class="src">AWH 24.7</span></p>
 <ul><li><strong>Visible</strong>: reflected sunlight, like a black-and-white photo. Daylight only.</li>
-<li><strong>Infrared</strong>: temperature of cloud tops (or the ground). Colder tops are higher clouds. Works day and night.</li>
+<li><strong>Infrared</strong>: temperature of cloud tops (or the ground). Colder tops usually suggest higher clouds. Works day and night.</li>
 <li><strong>Water vapor</strong>: moisture in the middle and upper atmosphere, day and night.</li></ul>
 <p><strong>Upper-air observations</strong>: weather balloons carrying radiosondes are launched twice daily, around 1100 and 2300 UTC, and measure pressure, temperature, moisture and wind aloft. Those soundings feed the computer models behind forecasts. <span class="src">AWH 24.8</span></p>
-<p><strong>Flight categories</strong>, used on many charts: <span class="src">AIM 7-1</span></p>
-<ul><li><strong>VFR</strong>: ceiling above 3,000 ft and visibility above 5 SM.</li>
-<li><strong>MVFR</strong>: ceiling 1,000–3,000 ft and/or visibility 3–5 SM.</li>
-<li><strong>IFR</strong>: ceiling 500 to below 1,000 ft and/or visibility 1 to below 3 SM.</li>
-<li><strong>LIFR</strong>: ceiling below 500 ft and/or visibility below 1 SM.</li></ul>`,
+<p><strong>Flight categories.</strong> Use the worse of ceiling (ft AGL) and visibility (statute miles). These are chart categories. For legal VFR minimums, check the <a href="#/lesson/gl10/wx">airspace, altitude and applicable rules</a>. For example, 10 SM with a 700 ft ceiling is IFR. <span class="src">AIM 7-1</span></p>
+<ul><li>The <strong>VFR</strong> chart category means visibility above 5 SM and either no ceiling or a ceiling above 3,000 ft.</li>
+<li><strong>MVFR</strong> covers a 1,000–3,000 ft ceiling or visibility of 3–5 SM.</li>
+<li><strong>IFR</strong> covers a ceiling from 500 to below 1,000 ft or visibility from 1 to below 3 SM.</li>
+<li><strong>LIFR</strong> applies below 500 ft or below 1 SM.</li></ul>`,
       kdr: { k: "Explain what radar, satellite and radiosonde observations show, and the flight categories.", d: "Use IR satellite at night and radar for precipitation; treat MVFR as a caution for a new pilot.", r: "Reading a clear radar picture as clear skies.", codes: ["PA.I.C.K2", "PA.I.C.K2a", "PA.I.C.R2b"] } },
     { id: "charts", at: "obs", label: "Charts · AWH 25, 27 · ACS", title: "Weather charts: surface analysis and more",
       body: `<p>The <strong>surface analysis chart</strong> is the classic weather map: isobars (every 4 mb), highs and lows, ridges, troughs, and fronts. Pressure is reduced to sea level; everything else is plotted as observed at the station. It's issued for North America eight times a day, every 3 hours from 00 UTC. <span class="src">AWH 25.2</span></p>`,
@@ -42,13 +42,13 @@ export default {
 <p>For a VFR flight, also look at the <strong>GFA</strong> (clouds, weather, ceilings and visibility, G-AIRMETs) and the <strong>convective outlook</strong> before you commit. <span class="src">AWH 3 · FAA-S-ACS-6C PA.I.C.K2</span></p>`,
       kdr: { k: "Read the surface analysis, CVA and prog charts.", d: "Use charts to see the pattern before reading point reports and forecasts.", r: "Treating an interpolated map as an observation.", codes: ["PA.I.C.K2b", "PA.I.C.K2d", "PA.I.C.K2f", "PA.I.C.S3"] } },
     { id: "gfa", at: "charts", label: "GFA · AWH 27, 28 · ACS", title: "The GFA: your route on one map",
-      body: `<p>The <strong>Graphical Forecasts for Aviation (GFA)</strong> on aviationweather.gov puts observations, forecasts and warnings for the past and next 18 hours on one zoomable map. A time slider sets the hour, and tabs pick the layer: <span class="src">aviationweather.gov GFA · AWH 28</span></p>
-<ul><li><strong>Ceiling and visibility</strong>: the flight category in color, with G-AIRMET Sierra for IFR.</li>
-<li><strong>Clouds</strong>: coverage, bases and tops in hundreds of feet MSL, with G-AIRMET Sierra for mountain obscuration.</li>
-<li><strong>Precipitation, thunderstorms, surface wind, icing and turbulence</strong>, with the SIGMETs, G-AIRMETs and CWAs that apply.</li></ul>`,
+      body: `<p>On aviationweather.gov, the [[GFA]] brings observations, forecasts and warnings onto one map. Set the time for each leg and compare layers.</p>
+<ul><li><strong>Ceiling and visibility.</strong> Compare flight categories and look for G-AIRMET Sierra for IFR.</li>
+<li><strong>Clouds.</strong> Check forecast cloud cover, bases and tops in feet MSL. Look for mountain obscuration on Sierra.</li>
+<li><strong>Hazards.</strong> Compare precipitation, thunderstorms, surface wind, icing and turbulence with applicable SIGMETs, G-AIRMETs and Center Weather Advisories.</li></ul>`,
       viz: { type: "gfa" },
-      body2: `<p>Two snapshot products come from the same data: the <strong>Aviation Surface Forecast</strong> (visibility, weather and winds) and the <strong>Aviation Clouds Forecast</strong> (coverage, bases, layers and tops). Both are updated every 3 hours and show 3, 6, 9, 12, 15 and 18 hours ahead. <span class="src">AWH 27.4</span></p>
-<p>The colored grids come from computer models. Use them to see where and when the weather will be, then read the TAFs and METARs for the airports you'll actually use. <span class="src">aviationweather.gov GFA</span></p>`,
+      body2: `<p><strong>Can you see the pass?</strong> At an airport 4,000 ft above sea level, <code>BKN015</code> puts the broken layer 1,500 ft above the field, about <strong>5,500 ft MSL</strong>. A nearby 6,000 ft pass could be hidden. That single observation tells you only about the airport.</p>
+<p>Compare the GFA Clouds forecast in feet MSL with terrain along your route. Check the valid time, the legend for each layer and recent pilot reports. Conditions can differ from the model between stations. <span class="src">Aviation Weather Center · GFA Products</span></p>`,
       kdr: { k: "What each GFA layer shows and how the time slider works.", d: "Check your route on the GFA for the whole time you'll be flying, then confirm with TAFs and METARs.", r: "Checking only the current hour, or trusting a model grid over a TAF.", codes: ["PA.I.C.K2", "PA.I.C.K2b", "PA.I.C.S1"] } },
     { id: "outlook", at: "gfa", label: "Convective outlook · AWH 27 · SPC", title: "Convective outlooks: where storms are likely",
       body: `<p>The <strong>convective outlook</strong> from the National Weather Service's Storm Prediction Center (SPC) shows where thunderstorms are expected and how likely they are to be severe, for today (Day 1), tomorrow (Day 2) and the day after (Day 3). Use it early, to plan around storms before you look at the details. <span class="src">AWH 27 · spc.noaa.gov</span></p>`,

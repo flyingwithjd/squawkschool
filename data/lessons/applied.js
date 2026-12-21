@@ -15,11 +15,61 @@ export default {
   ],
   gl8: [
     { id: "gl8m-01", t: "gl8.obs", sec: "obs", q: "Radar shows no echoes, but you want to know about fog and low stratus. Which product shows them?", c: ["Satellite imagery, which shows clouds even without precipitation", "Weather radar, which can detect fog droplets when it's set to its lowest tilt", "The winds and temperatures aloft forecast", "A convective SIGMET"], a: 0, why: "Radar detects precipitation only. Satellite shows clouds, including fog and stratus that produce no rain. Visible images need daylight; infrared works day and night.", src: "AWH 24.7" },
+    { id: "gl8m-02", t: "gl8.metar", sec: "metar", q: "A METAR reports FEW006 SCT014 BKN032 OVC070. What is the reported ceiling?", c: ["3,200 ft AGL", "600 ft AGL", "1,400 ft AGL"], a: 0, why: "Each height is in hundreds of feet above the station. Few and scattered layers can matter for cloud clearance. The first broken or overcast layer here is BKN032.", src: "PHAK Ch 13 · AIM 7-1" },
   ],
   gl9: [
     { id: "gl9m-01", t: "gl9.help", sec: "help", q: "What does a Mayday (distress) call get you?", c: ["Priority over all traffic, and silence from others on the frequency", "Only a frequency change to Flight Service, which handles all emergencies", "Priority only after you file a written report", "Nothing until you squawk 7600"], a: 0, why: "Distress has priority over everything, and Mayday commands radio silence on the frequency. Urgency (Pan-Pan) has priority over everything except distress. Declare early.", src: "AIM 6-3-1" },
   ],
   gl14: [
     { id: "gl14m-01", t: "gl14.fp", sec: "fp", q: "After landing at a towered airport, your VFR flight plan still shows active. What should you do?", c: ["Close it with Flight Service", "Wait for the tower to close it on its next update", "Let it expire at the filed arrival time"], a: 0, why: "A landing clearance does not close a VFR plan. The pilot is responsible for closing it. If Flight Service is unavailable, ask ATC to relay the cancellation.", src: "AIM 5-1-14; PHAK Ch 16" },
+    { id: "gl14m-02", t: "gl14.gps", sec: "gps", q: "The panel GPS and a tablet receiving its position agree. The highway and reservoir below do not match either display. What is an independent way to check position in VMC?", c: ["Match visible landmarks with a current chart", "Zoom the tablet in to inspect its position symbol", "Switch the same GPS to a different map scale"], a: 0, why: "Shared position data can make two maps wrong together. Use pilotage or an independent navigation source, maintain terrain clearance and seek help early if uncertain.", src: "PHAK Ch 16" },
+  ],
+  gl11: [
+    { id: "gl11m-01", t: "gl11.course", sec: "course", q: "A school offers to show you exactly how a private pilot examiner will assess a diversion. Which document sets out the knowledge, risk management and flight skills for the test?", c: ["Private Pilot for Airplane Category ACS", "The school’s stage-check scheduling guide", "The examiner’s favorite flight planning form"], a: 0, why: "Look up the task in the Airman Certification Standards. The school chooses how to prepare you. The examiner evaluates you against the applicable standard.", src: "PHAK Ch 1 · FAA-S-ACS-6C" },
+  ],
+  gl16: [
+    { id: "gl16m-01", t: "gl16.auto", sec: "auto", q: "The autopilot shows HDG active and NAV armed as you approach a course intercept. The airplane is holding its selected heading. What is it doing?", c: ["Following the heading while waiting for a capture", "Tracking the course with heading mode as a backup", "Handing bank control back to the pilot until capture"], a: 0, why: "The active mode commands the airplane now. Armed means waiting for the engagement conditions. Cross-check the mode display against the actual flight path.", src: "PHAK Ch 2" },
+  ],
+  gl1: [
+    { id: "gl1m-01", t: "gl1.build", sec: "build", q: "A hangar door strikes a composite wing. Its surface springs back and looks normal. What does the lack of a dent tell you?", c: ["Internal damage could still be present", "The skin and core are still bonded together", "The damage is limited to the surface finish"], a: 0, why: "Layers can separate or a core can crush under a smooth skin. Have the impact evaluated using the applicable maintenance instructions before flight.", src: "PHAK Ch 3" },
+  ],
+  gl3: [
+    { id: "gl3m-01", t: "gl3.atmo", sec: "atmo", q: "Two air samples have the same temperature and pressure. Which one has lower density?", c: ["The more humid sample", "The drier sample", "Their densities are equal"], a: 0, why: "At equal pressure and temperature, lighter water vapor displaces some heavier dry-air molecules. Increased humidity reduces air density and can hurt performance.", src: "PHAK Ch 4" },
+    { id: "gl3m-02", t: "gl3.stab", sec: "stab", q: "In a sideslip, airflow from the left pushes to the right on side area above the CG. Consider only the roll from that force. Which wing tends to rise?", c: ["The left wing", "The right wing", "Neither wing"], a: 0, why: "Picture a push to the right above the balance point, viewed from behind. The airplane rolls right and the left wing rises. This contribution to lateral stability is the keel effect. A force aft of the CG also changes yaw.", src: "PHAK Ch 5" },
+  ],
+  gl2: [
+    { id: "gl2m-01", t: "gl2.ctrl", sec: "primary", q: "On a control check, one aileron moves 20° up while the opposite one moves 12° down. The movements reverse when you turn the yoke the other way. Which feature does this illustrate?", c: ["Differential ailerons", "Aileron trim adjustment", "An all-moving stabilator"], a: 0, why: "Greater upward travel than downward travel is characteristic of differential ailerons. It helps reduce adverse yaw. Verify actual travel and direction against the airplane’s specifications.", src: "PHAK Ch 6" },
+    { id: "gl2m-02", t: "gl2.induct", sec: "induct", q: "A turbocharged engine maintains rated power during a climb until the air gets too thin for the system to maintain it. What is that limiting altitude called?", c: ["Critical altitude", "Service ceiling", "Absolute ceiling"], a: 0, why: "Critical altitude is a limit on maintaining rated power under specified conditions. The airplane may still have enough power to climb higher. The two ceilings describe climb capability.", src: "PHAK Ch 7" },
+  ],
+  gl13: [
+    { id: "gl13m-01", t: "gl13.aihi", sec: "aihi", q: "Two displays show the same bank angle but share one attitude and heading reference system. Which comparison would give you independent evidence?", c: ["A standby attitude indicator with its own sensors", "The same attitude data on a third display", "The flight director fed by the shared sensors"], a: 0, why: "Check what supplies each indication. A second screen can repeat the same sensor error. A truly independent attitude source adds information.", src: "PHAK Ch 8" },
+  ],
+  rg2: [
+    { id: "rg2m-01", t: "rg2.docs", sec: "docs", q: "Your rental has a different autopilot from the one described in the general handbook. Where would you check the installed system’s approved limitations?", c: ["The applicable flight manual supplement", "A familiar airplane’s normal checklist", "The panel manufacturer’s sales brochure"], a: 0, why: "Match the aircraft and installed equipment to the current manual and applicable supplements. A change to the installation can change limits and procedures.", src: "PHAK Ch 9" },
+  ],
+  gl5: [
+    { id: "gl5m-01", t: "gl5.terms", sec: "terms", q: "A 25 lb bag moves from station 40 to station 88. Both arms are in inches aft of the datum. How does total moment change?", c: ["Increases by 1,200 lb-in", "Increases by 2,200 lb-in", "Decreases by 1,200 lb-in"], a: 0, why: "The new moment is 25 × 88 = 2,200 lb-in, but the bag already contributed 25 × 40 = 1,000 lb-in. The difference is +1,200 lb-in. Total weight stays the same and the CG moves aft.", src: "PHAK Ch 10" },
+    { id: "gl5m-02", t: "gl5.perf", sec: "perf", q: "A friend brings a handbook performance chart for a 172R. You are planning a flight in a 172S. Which chart should you use for the takeoff calculation?", c: ["The chart applicable to the airplane you will fly", "The 172R chart with a correction for horsepower", "Whichever chart gives the shorter ground roll"], a: 0, why: "Similar model names do not guarantee identical data. Check the applicable manual, configuration and conditions before computing the distance.", src: "PHAK Ch 11 · Appendix A · POH 5" },
+  ],
+  wx4: [
+    { id: "wx4m-01", t: "wx4.eff", sec: "eff", q: "You gain 600 ft per minute at 90 kt groundspeed. Assuming both stay constant, how much height do you gain per nautical mile over the ground?", c: ["400 ft", "600 ft", "900 ft"], a: 0, why: "At 90 kt you travel 1.5 NM per minute. Divide 600 by 1.5 to get 400 ft per NM. A higher groundspeed spreads the same climb over more ground.", src: "PHAK Ch 11" },
+  ],
+  gl7: [
+    { id: "gl7m-01", t: "gl7.cloud", sec: "cloud", q: "You see cumulus clouds growing into tall towers along a route. What does that vertical development suggest?", c: ["Strong rising currents and possible turbulence", "Stable layers and mostly smooth air", "Shallow surface fog under an inversion"], a: 0, why: "Towering cumulus signals active convection. Check the trend and reconsider a route toward growing cells even before rain appears.", src: "PHAK Ch 12" },
+  ],
+  ap5: [
+    { id: "ap5m-01", t: "ap5.rwy", sec: "rwy", q: "Stopped short of the runway, you receive a crossing clearance while the red runway entrance lights are on. What should you do?", c: ["Remain stopped and tell ATC about the lights", "Begin crossing once you read back the clearance", "Cross when the lights go out without checking back"], a: 0, why: "Stay clear and resolve the conflict with ATC. The red lights warn of a hazard. Extinguished lights alone never authorize entry.", src: "PHAK Ch 14 · AIM 2-1" },
+  ],
+  gl10: [
+    { id: "gl10m-01", t: "gl10.sua", sec: "sua", q: "Your planned VFR route crosses a military operations area during scheduled activity. What would help you assess the risk?", c: ["Check current activity and contact the controlling agency", "Assume scheduled activity guarantees separation from military traffic", "Treat a filed VFR flight plan as a military traffic advisory service"], a: 0, why: "An MOA can contain high-speed maneuvering. Check actual status, use extreme caution and consider going around it. The controlling agency can provide advisories when available.", src: "PHAK Ch 15 · AIM 3-4" },
+  ],
+  gl15: [
+    { id: "gl15m-01", t: "gl15.illus", sec: "illus", q: "You stare at an isolated light against a dark sky and it seems to wander. What should you suspect before interpreting the movement as traffic?", c: ["Autokinesis", "A false horizon", "A black-hole approach"], a: 0, why: "A fixed light can appear to move after prolonged fixation. Resume scanning, compare other references and continue checking for actual traffic.", src: "PHAK Ch 17" },
+  ],
+  gl4: [
+    { id: "gl4m-01", t: "gl4.kinds", sec: "kinds", q: "A current airport notice includes TWY B CLSD. What part of your plan needs a new route?", c: ["Taxi via Bravo", "Landing on Runway 18", "Flying a left downwind"], a: 0, why: "TWY is taxiway and CLSD means closed. Check the effective times and affected segment, then plan an available taxi route. Ask ATC if a clearance conflicts with the closure.", src: "PHAK Appendix B · AIM 5-1" },
+  ],
+  ap4: [
+    { id: "ap4m-01", t: "ap4.mand", sec: "learn", q: "Ground says to hold short of the Runway 15 approach area. You reach a red 15-APCH sign and the holding position marking before the runway pavement. Where do you stop?", c: ["Before the marking beside 15-APCH", "At the near edge of the runway pavement", "Beyond the marking with the tail over it"], a: 0, why: "Keep the whole airplane short of the marked boundary. An airplane can interfere with the approach path even when its wheels are well away from the runway.", src: "PHAK Appendix C · AIM 2-3" },
   ],
 };

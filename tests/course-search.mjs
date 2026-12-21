@@ -5,9 +5,37 @@ import { G } from "../js/core/rich.js";
 
 const course = (process.env.BASE || "http://127.0.0.1:8765/") + "#/course";
 await diagramTest(async ({ p, press, fit, width }) => {
+  let downloads = 0, referenceRequests = 0;
+  p.on("request", request => { if (request.url().includes("/searchpages.js")) downloads++; });
+  p.on("request", request => { if (request.url().includes("/phak-pages.js")) referenceRequests++; });
   await p.goto(course);
   const input = p.locator("#cq"), results = p.locator("#clist"), dialog = p.locator("dialog.study-help");
   await input.waitFor();
+  assert.equal(downloads, 0, "browsing the course doesn't download all readings");
+  assert.equal(referenceRequests, 0);
+  await input.fill("hangar door");
+  await results.locator('a[href="#/lesson/gl1/build"]').waitFor();
+  assert.equal(downloads, 1);
+  await input.fill("asymmetric thrust");
+  const source = results.locator("a[target=_blank]");
+  await source.waitFor();
+  assert.equal(referenceRequests, 1);
+  assert.match(await source.getAttribute("href"), /faa\.gov\/.*21_phak_glossary\.pdf#page=4$/);
+  await fit(results);
+  await input.press("Enter");
+  assert.ok(await source.evaluate(el => el === document.activeElement));
+  for (const [query, page] of [["Keel effect", "gl3/stab"], ["Moment", "gl5/terms"], ["Cloud cover", "gl8/metar"]]) {
+    await input.fill(query.toLowerCase());
+    assert.equal(await results.locator(".srow").first().getAttribute("data-term"), query.toLowerCase());
+    assert.equal(await results.locator("a.srow").first().getAttribute("href"), "#/lesson/"+page);
+    await input.press("Enter");
+    await dialog.waitFor();
+    assert.equal(await dialog.locator("h2").textContent(), query);
+    await fit(dialog);
+    await p.keyboard.press("Escape");
+    await dialog.waitFor({state:"detached"});
+  }
+  assert.equal(downloads, 1);
   await p.evaluate(() => history.replaceState({ ...history.state, unrelated: "kept" }, ""));
   await input.fill("wind");
   await fit(results);
@@ -78,6 +106,18 @@ await diagramTest(async ({ p, press, fit, width }) => {
   await press(p.locator("#clear-filter"));
   assert.equal(await input.inputValue(), "");
   assert.ok(await results.locator(".course-stage").isVisible());
+
+  if (width === 390) {
+    await p.route(/(searchpages|phak-pages)\.js/, route => route.abort());
+    await p.reload();
+    await input.fill("unlisted search phrase");
+    await results.getByText(/Lesson text is unavailable/).waitFor();
+    await input.fill("keel effect");
+    await results.locator('a[href="#/lesson/gl3/stab"]').waitFor();
+    await input.press("Enter");
+    await dialog.waitFor();
+    assert.equal(await dialog.locator("h2").textContent(), "Keel effect");
+  }
 
   // Every named entry, including aliases that also have their own definition.
   if (width === 320) {

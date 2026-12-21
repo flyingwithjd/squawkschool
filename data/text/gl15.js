@@ -35,7 +35,8 @@ export default {
       kdr: { k: "Rods and cones; night blind spot; off-center viewing; dark adaptation; oxygen and night vision.", d: "Scan in 10° steps, avoid bright light, and keep cockpit lighting dim.", r: "Staring at a light until it fades; losing adaptation to a bright light.", codes: ["PA.XI.A.K1", "PA.XI.A.K5", "PA.XI.A.R3"] } },
     { id: "illus", label: "Night illusions · AFH 11 · PHAK 17", title: "Night illusions",
       body: `<p><strong>False horizon</strong>: ground lights and stars blend together, or a sloping cloud bank or patterns of ground lights suggest a horizon that isn't level. <strong>Autokinesis</strong>: a stationary light you stare at for many seconds appears to move. Both affect vision only, and both can lead to loss of control. Keep scanning, and trust the attitude indicator. <span class="src">AFH 11 · PHAK 17</span></p>
-<p>Select <strong>Compare</strong> to see a reference runway, then return to the changed view. Your height and distance are fixed. Which way could the new picture pull you?</p>`,
+<p>Select <strong>Compare</strong> to see a reference runway, then return to the changed view. Your height and distance are fixed. Which way could the new picture pull you?</p>
+<p><strong>Is that light coming toward you?</strong> A [[reversible perspective illusion]] can make traffic appear to be going the opposite way. Brightness changes alone can also fool you about distance. Check the position lights and track the traffic against the horizon. Keep scanning. Fixating on a flashing light can contribute to [[flicker vertigo]], with nausea or disorientation. <span class="src">PHAK 17-26–27</span></p>`,
       viz: { type: "approachillusion" },
       body2: `<ul><li><strong>Black hole / featureless terrain</strong> (over water or dark land, only runway lights visible) can make you feel high and tempt you to fly <strong>low</strong>. In the worst case you land short.</li>
 <li><strong>Bright runway and approach lights</strong> with little else lit can make the runway look closer and draw you <strong>high</strong>.</li>
@@ -46,7 +47,8 @@ export default {
       kdr: { k: "False horizon, autokinesis, black hole and other approach illusions.", d: "Name the illusion and the error it causes; use a VASI or PAPI and the altimeter.", r: "Landing short on a black-hole approach.", codes: ["PA.XI.A.K8", "PA.XI.A.R3", "PA.I.H.K1k"] } },
     { id: "equip", label: "Pilot and airplane equipment · AFH 11 · 14 CFR 91.205(c), 91.209", title: "Night equipment: pilot and airplane",
       body: `<p><strong>You</strong>: at least one reliable flashlight (white for preflight; red or dim white in the cockpit) with spare batteries; charts for the route and the <em>adjacent</em> charts, because towns show up far away at night; an organized cockpit with everything within reach before you taxi. Set any EFB's brightness low. <span class="src">AFH 11</span></p>
-<p><strong>The airplane</strong>: day VFR equipment (91.205(b)) <em>plus</em> 91.205(c), which you can remember as <strong>FLAPS</strong>:</p>`,
+<p><strong>The airplane</strong>: day VFR equipment (91.205(b)) <em>plus</em> 91.205(c), which you can remember as <strong>FLAPS</strong>:</p>
+<p><strong>The runway looks clear on the display. Could there be a truck on it?</strong> A [[synthetic vision]] system draws terrain from a database and the aircraft’s calculated position. It can miss a temporary obstacle. An enhanced flight vision system ([[EFVS]]) uses a live sensor image, which has its own limits. On a VFR flight, you still need the required outside visibility and cloud clearance. <span class="src">PHAK 17-27–29 · 14 CFR 91.155</span></p>`,
       viz: { type: "mnemo", opts: { set: "flaps" } },
       body2: `<p><strong>Lights</strong>: <span class="src">14 CFR 91.209 · AIM 4-3-24 · C172S POH 7</span></p>
 <ul><li>Position lights are required from sunset to sunrise.</li>
@@ -68,7 +70,8 @@ export default {
 <li>White and yellow: water airport.</li>
 <li>Two quick white flashes, then green: military airport.</li>
 <li>Green, yellow and white: heliport.</li></ul>
-<p>In Class B, C, D or E surface areas, a beacon on during the day <em>often</em> means the weather is below 3 SM visibility or a 1,000 ft ceiling. Don't rely on it alone. <span class="src">AIM 2-1-9</span></p>`,
+<p>In Class B, C, D or E surface areas, a beacon on during the day <em>often</em> means the weather is below 3 SM visibility or a 1,000 ft ceiling. Don't rely on it alone. <span class="src">AIM 2-1-9</span></p>
+<p><strong>White, then red and white, then all red.</strong> On runways with centerline lights, the first alternating red and white lights tell you 3,000 ft remain. All red means you’re in the final 1,000 ft. These distances apply to the lights down the middle. The edges have their own yellow caution zone on instrument runways. <span class="src">AIM 2-1-4, 2-1-5</span></p>`,
       viz: { type: "lights", opts: { mode: "beacon" } },
       body2: `<ul><li><strong>Runway edge lights</strong>: white. On instrument runways, yellow replaces white on the last 2,000 ft or half the runway length, whichever is less: a caution zone.</li>
 <li><strong>Runway ends</strong>: green toward arriving aircraft (threshold) and red toward departing aircraft (end).</li>

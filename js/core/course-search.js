@@ -1,0 +1,149 @@
+// Page names and definitions work offline even when the optional lesson
+// text has not arrived. Student vocabulary can point to more than one page.
+import { G, term } from "./rich.js?v=c7741bf882";
+import { LESSONS } from "../../data/catalog.js?v=c7741bf882";
+import index from "../../data/pageindex.js?v=c7741bf882";
+
+const normalize = s => s.toLowerCase()
+  .replace(/\b(?:[a-z]\.)+[a-z]\b\.?/g, m => m.replace(/\./g, ""))
+  .replace(/[’']/g, "").replace(/&/g, " and ")
+  .replace(/[^a-z0-9]+/g, " ").trim();
+// Use the learner's words locally. A reference click sends only the FAA
+// document URL to the publisher. The page fragment stays in the browser.
+const handbook = new Map();
+function indexHandbook(groups) {
+  groups.forEach((group, i) => {
+    for (const key of group.split("|")) if (key) handbook.set(key, i + 1);
+  });
+}
+const normalizeQuery = q => normalize(q)
+  .replace(/^(?:what (?:is|are|does)|how (?:do i|to)|explain|define) (?:a |an |the )?/, "")
+  .replace(/\s+mean$/, "");
+export function handbookPage(q) {
+  const query = normalizeQuery(q);
+  return handbook.get(query) || handbook.get(query.replace(/s$/, ""));
+}
+
+const guides = [
+  ["gl3/stab", "keel effect|keel|dihedral|dihedral effect|lateral stability|roll stability|directional stability|yaw stability|longitudinal stability|static stability|dynamic stability"],
+  ["gl3/stab", "moment arm|moment of force|rolling moment|dutch roll|spiral instability"],
+  ["gl5/terms", "moment|moments|arm|arm and moment|moment arm|datum|weight distribution|weight and balance|weight balance|weight and balance moment|moment in weight and balance|center of gravity|centre of gravity|cg|w and b|weight moment|weight times arm"],
+  ["gl5/calc", "moment|moments|moment index|total moment|calculate cg|cg calculation|weight and balance calculation"],
+  ["gl5/effects", "aft cg|forward cg|aft center of gravity|forward center of gravity|cg limits"],
+  ["gl5/shift", "weight distribution|weight shift|shifting weight|move baggage|moving baggage|cg shift"],
+  ["gl8/metar", "cloud cover|sky cover|cloudcover|cloud coverage|sky coverage|sky condition|cloud amount|cloud layers|cloud codes|cloud ceiling|ceiling|ceiling height|cloud cover codes|metar cloud cover|cloud cover metar|few|sct|bkn|ovc|broken clouds|scattered clouds|overcast|oktas|eighths"],
+  ["gl7/cloud", "cloud cover|cloud types|types of clouds|cloud formation"],
+  ["gl8/taf", "cloud forecast|forecast clouds|taf"],
+  ["gl10/wx", "vfr on top|vfr over the top|vfr over top"],
+  ["gl10/wx", "cloud clearance|cloud clearances|cloud separation|vfr minimums|vfr weather minimums|weather minimums"],
+  ["gl7/cloud", "cloud coverage|sky cover|cloud amount|oktas|eighths|cloud families|towering cumulus|tcu"],
+  ["gl7/stab", "adiabatic cooling|adiabatic heating|unstable air|stable air|lapse rate"],
+  ["gl7/moist", "dewpoint|dew point spread|temperature dew point spread"],
+  ["gl2/induct", "carb ice|carburetor icing|carb heat|induction icing"],
+  ["ap5/rwy", "runway status lights|runway entrance lights|takeoff hold lights|rwsl"],
+  ["gl2/gyro", "vacuum pump|vacuum system"],
+  ["gl3/left", "left turning tendencies|left turning tendency|p factor|pfactor"],
+  ["gl3/load", "centripetal force|centrifugal force|g forces|g load|load factor|accelerated stall"],
+  ["gl3/drag", "form drag|skin friction drag|interference drag|parasite drag"],
+  ["gl2/prop", "prop overspeed|propeller overspeed|governor"],
+  ["gl3/ge", "ground effect"],
+  ["fl5/what", "side slip|sideslip|forward slip|slip vs skid"],
+  ["gl13/turn", "slip and skid|slip vs skid|turn coordinator"],
+  ["gl13/compass", "ands|unos|compass errors"],
+  ["gl13/block", "blocked pitot tube|static blockage|pitot blockage|blocked static port"],
+  ["wx4/da", "density altitude|high da"],
+  ["wx4/eff", "climb rate|climb gradient|rate of climb|climb performance"],
+  ["gl14/gps", "gps jamming|gps interference|gps spoofing|lost gps"],
+  ["gl14/wind", "wind triangle|wind correction angle|wind drift|drift angle|heading|track|course|heading vs track"],
+  ["gl14/vor", "cone of confusion|station passage|homing|adf|rmi"],
+  ["gl14/calc", "dead reckoning|time speed distance"],
+  ["gl4/row", "right of way|who has priority"],
+  ["ap2/disp", "displaced threshold|runway arrows"],
+  ["ap6/gun", "light gun signals|light gun|light signals"],
+  ["gl11/course", "checkride|practical test|dpe|part 61 vs part 141"],
+  ["gl11/system", "fsdo|faasteam|flight standards district office|where to find regulations"],
+  ["gl16/auto", "automation management|automation bias|mode awareness"],
+  ["gl17/sd", "spatial disorientation|the leans|coriolis illusion|elevator illusion"],
+  ["gl15/illus", "night illusions|black hole approach|autokinesis|flicker vertigo"]
+];
+const destinations = new Map();
+for (const [page, names] of guides) {
+  for (const name of names.split("|")) {
+    if (!destinations.has(name)) destinations.set(name, []);
+    destinations.get(name).push(page);
+  }
+}
+const definitions = Object.entries(G).map(([key, entry]) => {
+  const def = entry.def.replace(/<[^>]+>/g, "");
+  return { key, entry, name: normalize(entry.term), def, words: " " + normalize(def) + " " };
+});
+const aliases = new Map(definitions.map(d => [d.name, d.entry]));
+const pageText = pages => Object.fromEntries(Object.entries(pages).map(([id, raw]) => [id, {
+  raw, words: " " + normalize(raw) + " "
+}]));
+let ready, pending;
+export function loadSearchText() {
+  if (!pending) pending = Promise.all([
+    import("../../data/searchpages.js?v=c7741bf882").then(m => pageText(m.default)).catch(() => null),
+    import("../../data/phak-pages.js?v=c7741bf882").then(m => indexHandbook(m.default)).catch(() => null)
+  ]).then(([text]) => {
+    if (!text) pending = null;
+    ready = text;
+    return text;
+  });
+  return pending;
+}
+
+function excerpt(raw, tokens) {
+  const lower = raw.toLowerCase();
+  const hit = lower.indexOf(tokens.join(" "));
+  const start = Math.max(0, (hit >= 0 ? hit : lower.indexOf(tokens[0])) - 35);
+  const left = start ? raw.lastIndexOf(" ", start) + 1 : 0;
+  return (left ? "…" : "") + raw.slice(left, left + 114).trim() + (left + 114 < raw.length ? "…" : "");
+}
+
+export function searchCourse(q, ids, texts = ready) {
+  const query = normalizeQuery(q).replace(/\bdistr[ui]b[ui]tion\b/g, "distribution");
+  if (!query) return [];
+  const tokens = query.split(" ").filter(t => !["a","an","the","of","in","and","for","on","to","regarding"].includes(t));
+  if (!tokens.length) return [];
+  const named = G[q.toLowerCase()] || term(q) || aliases.get(query);
+  const topic = destinations.get(query) || [];
+  const has = s => tokens.every(t => s.includes(t));
+  // Short codes and interior words must match whole words. Permit a final
+  // unfinished word while typing, without conflating "cover" and "recovery".
+  const inText = words => tokens.every((t, i) =>
+    words.includes(" "+t+" ") || (t.length >= 4 && i === tokens.length-1 && words.includes(" "+t)));
+  const out = [];
+  for (const id of ids) {
+    const L = LESSONS[id];
+    const title = normalize(L.title);
+    if (has(normalize([L.code, L.title, L.short].join(" ")))) {
+      out.push({ k:"Lesson", href:"#/lesson/"+id, t:L.title,
+        s:L.code+" · Stage "+(L.stage || 1)+(L.short ? " · "+L.short : ""), w:title === query ? 1 : has(title) ? 3 : 6 });
+    }
+    (index.lessons[id] || []).forEach(([sid, label, title], i) => {
+      const page = id+"/"+sid, intended = topic.indexOf(page);
+      const titleHit = has(normalize(title));
+      const meta = titleHit || has(normalize(title+" "+label));
+      const body = texts?.[page];
+      let w;
+      if (intended >= 0) w = intended / 10;
+      else if (titleHit) w = 2;
+      else if (meta) w = 5;
+      else if (body && query.length >= 3 && body.words.includes(" "+query+" ")) w = 7;
+      else if (body && query.length >= 4 && inText(body.words)) w = 9;
+      else return;
+      const summary = intended >= 0 || meta ? L.title+" · page "+(i+1) : excerpt(body.raw, tokens);
+      out.push({ k:"Page", href:"#/lesson/"+page, t:title || label, s:L.code+" · "+summary, w });
+    });
+  }
+  for (const {key, entry, name, def, words} of definitions) {
+    const exact = entry === named;
+    const match = has(name);
+    if (!exact && !match && !(query.length >= 4 && words.includes(" "+query+" "))) continue;
+    out.push({ k:"Term", term:key, t:entry.term, s:def.length > 90 ? def.slice(0,88)+"…" : def,
+      w:exact ? -1 : name.startsWith(query) ? 3 : match ? 6 : 8 });
+  }
+  return out.sort((a,b) => a.w-b.w).slice(0,30);
+}

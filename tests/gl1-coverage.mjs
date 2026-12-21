@@ -6,7 +6,7 @@ import text from '../data/text/gl1.js';import extra from '../data/text/x/gl1.js'
 import {term} from '../js/core/rich.js';
 import {buildCoverage} from '../data/coverage-src.js';
 const l=LESSONS.gl1,secs=[...text.sections,...extra.sections];
-assert.equal(l.questions.length,119); // +3 CIGARS questions (gl1x-67..69); +2 ARROW/registration-renewal questions (gl1x-65, gl1x-66); +6 P1c rules questions (gl1r-01..06); 111 written; gl1x-08, gl1x-28, gl1c-12 retired as near-duplicates (data/retired.js)
+assert.equal(l.questions.length,120); // +1 composite impact question (gl1m-01); +3 CIGARS questions (gl1x-67..69); +2 ARROW/registration-renewal questions (gl1x-65, gl1x-66); +6 P1c rules questions (gl1r-01..06); 111 written; gl1x-08, gl1x-28, gl1c-12 retired as near-duplicates (data/retired.js)
 assert.ok(!l.oral||!l.oral.length);
 for(const [prefix,n] of [['gl1-',30],['gl1x-',16],['gl1c-',17]])for(let i=1;i<=n;i++){const id=prefix+String(i).padStart(2,'0');if(RETIRED.has(id))continue;assert.equal(QUESTIONS[id].lesson,'gl1');}
 
