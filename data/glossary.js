@@ -1,6 +1,8 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Judgment": { def: "Weighing the information and choices you have at the time. Review the decision even after a safe landing. Practice and feedback can improve it.", src: "PHAK 2", page: "gl16/why" },
+  "Decision point": { def: "A time, place or condition at which you’ll reassess the plan while a safe alternative is still available. Set it early enough to act on the result.", src: "PHAK 2 · Risk Management Handbook", page: "gl16/why" },
   "Third-class medical certificate": { def: "A common FAA medical for student and private privileges. Its normal duration depends on age at the examination. Check for restrictions and assess whether you are fit today.", src: "14 CFR 61.23(d), 61.53", page: "gl17/med" },
   "Self-grounding": { def: "Staying out of the pilot role when a condition or treatment prevents meeting the relevant medical or safe operation standard, even if the paperwork is current.", src: "14 CFR 61.53", page: "gl17/med" },
   "CMEC": { def: "Comprehensive Medical Examination Checklist. Under BasicMed the pilot and a state-licensed physician complete it. Keep the signed checklist with the required course certificate available in your logbook.", src: "14 CFR 61.113(i) · Part 68", page: "gl17/med" },
@@ -454,9 +456,9 @@ export const GLOSSARY = {
   "PFD": { def: "Primary flight display: the glass-cockpit screen that shows attitude, airspeed, altitude, heading and vertical speed in one place.", src: "PHAK Ch 8 · AFH" },
   "MFD": { def: "Multi-function display: a glass-cockpit screen for the moving map, engine data, traffic, weather and other pages.", src: "PHAK Ch 8, 16" },
   "EFB": { def: "Electronic flight bag: a tablet or other device with charts, publications and planning tools that replaces paper in the cockpit.", src: "AC 120-76 · PHAK Ch 16" },
-  "ADM": { def: "Aeronautical decision-making: a systematic way to look at risk and pick the best course of action for the circumstances.", src: "PHAK Ch 2" },
-  "SRM": { def: "Single-pilot resource management: managing everything available to a pilot flying alone (people, equipment, information and time) to make good decisions.", src: "PHAK Ch 2" },
-  "CRM": { def: "Crew resource management: using all available resources (people, equipment and information) to manage workload and make good decisions as a crew.", src: "PHAK Ch 2" },
+  "ADM": { def: "Aeronautical decision-making. Use the information you have to recognize a change, assess risk, choose an action and check what happened.", src: "PHAK Ch 2" },
+  "SRM": { def: "Single-pilot resource management. Use people, equipment, information and time to manage a flight with one pilot. ATC and passengers can help while you keep control.", src: "PHAK Ch 2" },
+  "CRM": { def: "Crew resource management. A crew uses people, information and equipment together. Agree on roles, share concerns and confirm what happens next.", src: "PHAK Ch 2" },
   "CFIT": { def: "Controlled flight into terrain: an accident in which a working airplane, under the pilot's control, is flown into the ground, water or an obstacle, usually because the pilot lost awareness of where it was.", src: "PHAK Ch 2 · AFH" },
   "TUC": { def: "Time of useful consciousness: how long a pilot can still act sensibly after losing oxygen supply at altitude. It gets shorter the higher you are.", src: "PHAK Ch 17 · AIM 8-1-2" },
   "DCS": { def: "Decompression sickness. Falling pressure can allow dissolved nitrogen to form bubbles in the body. Symptoms such as deep joint pain, tingling or confusion can occur even without a recent dive.", src: "PHAK 17 · AIM 8-1-2" },

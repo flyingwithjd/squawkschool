@@ -330,7 +330,7 @@ export const ACTIVITIES = {
   "gl17/dcs": ["Move from 8,000 to 8,500 feet. Try both dive profiles. When does the extra 500 feet double the wait?"],
   "gl17/med": ["Keep the exam month fixed. Change the age at the exam and find the last day in each case.","Try an airplane approved for eight with one passenger. What changes if the passenger stays home?"],
   // GL16 · Aeronautical Decision Making
-  "gl16/why": ["Set your cutoff first. Compare the on-time trip with the delay and decide whether you’d still depart."],
+  "gl16/why": ["Check the new arrival time at the river. Decide what you’ll do before opening Stop short."],
   "gl16/risk": ["Select a scenario, then change the plan. Compare the highlighted cells before and after."],
   "gl16/pave": ["Open External pressures. Pick an alternative that would take the deadline out of this flight."],
   "gl16/three": ["Run one hazard through CARE. Switch to TEAM and choose what to do about it."],

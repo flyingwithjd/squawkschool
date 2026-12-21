@@ -119,6 +119,8 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Judgment|pilot judgment|good judgement|aeronautical judgment",
+  "Decision point|diversion trigger|decision trigger",
   "Third-class medical certificate|third class medical|medical certificate duration|third-class medical",
   "Self-grounding|temporary medical disqualification|medical deficiency",
   "CMEC|Comprehensive Medical Examination Checklist|BasicMed checklist",
@@ -821,7 +823,6 @@ group("gl2/airframe", "PHAK Ch 7", [
 
 group("gl16/why", "PHAK Ch 2", [
   ["Human factors", "How human abilities, limits and behavior interact with equipment, tasks and other people. A confusing control layout can help explain repeated errors."],
-  ["Judgment", "Weighing available facts and uncertainty to choose a defensible action. A safe outcome alone does not prove the decision was sound."],
   ["Headwork", "Deliberate thinking in flight. Recognize the threat, assess it with evidence and choose a workable response before options narrow."],
   ["Personality", "Relatively stable traits affecting how a pilot responds to stress, feedback and risk. Useful for spotting personal traps."],
   ["Technique", "How a pilot performs a task. A preferred technique must remain within the required procedure and limitations."],

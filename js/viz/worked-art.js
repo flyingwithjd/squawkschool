@@ -789,12 +789,27 @@ const charts = {
       label(146,142,"Cabin pressure altitude",soft,13);
   },
   time(i) {
-    const eta=i?220:123;
-    return rect(15,60,270,18,navy)+rect(172,60,113,18,"#663727",0)+
-      line("M172 33V92",risk,1.8,"4 2")+label(175,22,"Your cutoff · 17:30",risk)+
-      plane(eta,69,90,1.17)+
-      line(`M${eta} 91v8`,soft,1.25)+label(eta,116,i?"17:45":"17:15",gold,15)+
-      label(eta,137,"ETA",soft,12);
+    // Same one-hour scale and fixed decision point. Sunset itself is
+    // intentionally unmarked. The cutoff belongs to this pilot.
+    const minutes=[15,45,5][i],eta=24+minutes*4.2;
+    const low=i===1,sun=[21,36,16][i];
+    return rect(0,0,300,65,low?"#302738":"#1b2e46",0)+
+      halo(201,sun,39,low?"#fa9567":"#ffcc70")+dot(201,sun,10,low?"#ffa16d":gold)+
+      line("M155 29H184M191 37H246M215 26H237",low?"#ab726b":"#91735c",.8)+
+      at(0,0,0,5/6,ridges(71,26))+
+      (i===2?times(7,j=>pine(240+j*9,60,.71+j%4*.24))+
+        hangar(251,60,.65)+line("M223 60V44",soft,1.4)+solid("M223 44L236 45 236 48 223 49Z",gold):
+        times(11,j=>pine(249+j*5,60,.48+j%3*.15))+hangar(260,60,.86)+hangar(238,60,.68))+
+      aircraft(95,26,102,-3)+
+      rect(0,60,300,11,bg,0)+line("M0 59H300",dim,1.1)+
+      line("M24 65H222",soft,1,"10 8")+times(16,j=>dot(14+14*j,61,1,ink))+
+      rect(0,71,300,77,"#0a1320",0)+
+      label(24,88,"17:00",soft,12)+label(276,88,"18:00",soft,12)+
+      label(150,88,"Cutoff 17:30",risk,13)+
+      rect(24,96,252,12,navy,2)+rect(150,96,126,12,"#60362f",0)+
+      times(13,j=>line(`M${24+j*21} 108v-${j%3?5:10}`,soft,1))+
+      line("M150 92V116",risk,2)+line(`M${eta} 102V121`,gold,1.6)+dot(eta,102,4.4,gold,bg)+
+      label(eta,136,"ETA 17:"+String(minutes).padStart(2,"0"),gold,14);
   },
 
   bags(i) {

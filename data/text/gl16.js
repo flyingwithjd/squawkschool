@@ -3,13 +3,15 @@
 export default {
   sections: [
     { id: "why", label: "What ADM is · PHAK 2 · AC 60-22", title: "Set a limit while you have options",
-      body: `<p>You promised to be home before dark. The wind has shifted and the new arrival time is later than you planned. It’s easier to choose a stopping point now than when the light is fading.</p>
-<p><strong>Aeronautical decision-making (ADM)</strong> means using a repeatable way to choose what to do. Before takeoff, name a condition that would change your plan, decide where you’ll check it and have another option ready.</p>
-<ul><li><strong>Recognize pressure.</strong> A deadline or a passenger can bias a decision. Tell them in advance that you might stop short.</li>
-<li><strong>Protect your attention.</strong> Takeoff and landing leave little time to recover from a distraction. Set up early, defer other tasks and be ready to stop or go around as appropriate.</li>
-<li><strong>Rehearse and review.</strong> Use your instructor, other crewmembers, ATC and the tools you have. Compare the decision with what was knowable at the time. A lucky outcome can hide a poor choice.</li></ul>
-<p>Judgment improves with deliberate practice. Try making a second plan before you reveal the reasoning. <span class="src">PHAK 2 · Risk Management Handbook</span></p>
-<p><strong>Borrow the crew habit.</strong> Airlines developed crew resource management after accidents exposed problems in teamwork and judgment. A solo pilot can still invite a challenge. Before launching, ask the briefer which part of your return plan looks weakest. Decide in advance what evidence would make you stay. <span class="src">PHAK 2</span></p>`,
+      first: {more:"A decision you can rehearse",text:`A friend is already on the way to meet your flight. The wind has changed. What would make you land somewhere else? <strong>Choose the limit, the place to check it and a second option before the promise starts to matter.</strong>`},
+      body: `<p>[[Aeronautical decision-making|ADM]] gives you a repeatable way to spot a change, judge what it could cost and choose what to do while you still have options.</p>
+<h3>Give your future self a clear choice</h3>
+<p>“At the river I’ll recheck the wind and arrival time. If we can’t make our 17:30 daylight cutoff, we’ll stop at the nearer field.” This is one pilot’s plan for these unfamiliar fields. Set your own limits with your instructor and check the applicable rules.</p>
+<ul><li><strong>Recognize pressure.</strong> Tell your friend before you leave how to reach the other airport. Now landing there feels like following the plan.</li>
+<li><strong>Protect your attention.</strong> Check the field, fuel and frequencies before takeoff. The river is your [[decision point|Decision point]] because you still have time to change course, brief the arrival and look for traffic.</li>
+<li><strong>Rehearse and review.</strong> Cover up the outcome. Tell your instructor what you knew at the river, what you could still do and what made you choose. Would you make the same call if nobody were waiting?</li></ul>
+<p><strong>Can you teach [[judgment|Judgment]]?</strong> Yes. The FAA describes fewer judgment errors after pilots trained in realistic decisions. Practicing the choice and reviewing it with an instructor builds skill even on days when everything goes to plan.</p>
+<p>Airlines developed [[crew resource management|CRM]] after accidents exposed gaps in teamwork. Bring that habit to a solo flight. Ask another pilot to challenge your plan before departure. Ask ATC for time if a new instruction arrives while you’re busy. You’re still responsible for deciding. <span class="src">PHAK 2 · Risk Management Handbook · AC 60-22</span></p>`,
       viz: { type: "worked", opts: { example: "gl16/why" } },
       kdr: { k: "How time pressure and distraction affect decisions.", d: "Choose a decision point and an alternative before departure.", r: "Assuming experience alone produces good judgment.", codes: ["PA.I.H.K4"] } },
     { id: "risk", label: "Hazard, risk and the risk matrix · PHAK 2 · RMH 4", title: "A hazard is here now; risk is what it could do",
@@ -142,4 +144,15 @@ export default {
       viz: { type: "scenario", opts: { set: "gl16" } },
       kdr: { k: "Decision making under pressure, fatigue and distraction.", d: "Apply personal minimums and IMSAFE; go around when rushed.", r: "External pressures and hazardous attitudes.", codes: ["PA.I.D.R4", "PA.I.H.R2", "PA.I.D.R1", "PA.I.H.R1", "PA.IV.B.R6", "PA.I.H.R3"] } },
   ],
+};
+
+export const reasoning = {
+  "why": {
+    question: "Why can an earlier stop become harder to choose as you get closer to home?",
+    why: "The time you’ve invested and a friend waiting for you can start to feel like reasons to press on. Neither changes the wind or the daylight. An earlier decision point also leaves fuel and time to turn.",
+    change: "You told your friend about both airports. Now the ETA is 17:45. What has the briefing actually changed?",
+    answer: "It removes some pressure to continue. Keep the cutoff and use a suitable alternative. Briefing the friend hasn’t altered the arrival time.",
+    find: "aeronautical decision making, ADM, decision point, good judgment, personal cutoff, external pressure, diversion trigger, plan continuation",
+    source: "PHAK 2 · Risk Management Handbook · AC 60-22",
+  },
 };

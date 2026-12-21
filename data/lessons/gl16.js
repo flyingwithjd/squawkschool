@@ -2,7 +2,7 @@
 const Q = (id, t, q, c, why, src) => ({ id, t, q, c, a: 0, why, src });
 export default {
   id: "gl16", code: "GL16", stage: 3, kind: "ground", title: "Aeronautical Decision Making", short: "Make a decision before a passenger’s deadline becomes yours.",
-  intro: "Most accidents start with a decision, not a broken part. This lesson gives you the FAA's tools for spotting hazards, rating risk and choosing well, on the ground and in the air.",
+  intro: "You’ve promised a friend you’ll make it before dark. A stronger headwind puts that promise in doubt. Practice deciding when to stop, what to change and how to tell if your new plan is working.",
   refs: ["PHAK (FAA-H-8083-25C) Ch 2", "Risk Management Handbook (FAA-H-8083-2A) Ch 4, 6", "AC 60-22", "ACS PA.I.H, PA.II.A, PA.II.B"],
   includes: ["ad1", "ad2"],
   topics: { "gl16.why": "What ADM is and why", "gl16.risk": "Hazard, risk, risk matrix", "gl16.pave": "PAVE, minimums, external pressures", "gl16.three": "3P: PAVE, CARE, TEAM", "gl16.p5": "CRM, SRM and the 5P check", "gl16.att": "Hazardous attitudes", "gl16.hf": "Human factors, stress and bias", "gl16.decide": "Decision-making models", "gl16.pit": "Operational pitfalls", "gl16.sa": "Situational awareness and resources", "gl16.work": "Workload management", "gl16.auto": "Automation management" },

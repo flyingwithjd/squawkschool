@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl16-01": [
+    "You planned to turn back if the cloud base kept lowering at a checkpoint. It has, but another pilot says the route was open earlier. Which evidence should drive your decision?",
+    "Use the current trend and the limit you briefed", "Use the earlier crossing as proof the route is open",
+    "The earlier flight is one observation. Conditions have changed, and your checkpoint was chosen so you could still take the alternative.", "PHAK 2 · Risk Management Handbook"
+  ],
   "gl17-01": [
     "Your third-class exam was February 5, 2026, at age 40. If there is no shorter limitation, which is the last day it supports private privileges?",
     "February 29, 2028", "February 5, 2028",
