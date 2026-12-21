@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl14-20": [
+    "Flight Service accepts your revised ETA of 0010Z in place of 2330Z. Without further word, which time would normally start search procedures?",
+    "0040Z, based on the update", "0000Z, based on the original",
+    "Add 30 minutes to the current ETA on file. Report an emergency immediately whenever you need help.", "AIM 5-1-14, 6-2-6"
+  ],
   "gl14-16": [
     "You know the last bridge crossing time and use estimated groundspeed to predict the next town. Which method made that prediction?",
     "Dead reckoning", "Pilotage",

@@ -1273,6 +1273,45 @@ const charts = {
       label(25,118,"XPDR",soft,12.5,"start")+label(110,120,isolated?"1200":"4312",gold,20)+
       rect(166,104,44,20,"#133733",3,"#3a726c")+label(188,119,"ALT","#98e7ca",13);
   },
+  vfrStatus(i,v){
+    // All three views belong to the same flight. Treat radar service, the
+    // flight plan and the aircraft’s actual position as separate evidence.
+    const status=rect(149,7,147,134,bg,7,dim)+
+      v.lines.map(([key,value],j)=>{
+        const y=24+43*j;
+        return label(162,y,key,soft,12.2,"start")+label(283,y+18,value,j===2?gold:ink,15,"end")+
+          (j<2?line(`M158 ${y+25}H287`,navy):"");
+      }).join("");
+    if(i===1) return rect(4,7,139,134,"#112735",6,"#25475b")+
+      times(6,j=>line(`M7 ${16+j*22}h133 M${18+22*j} 10v128`,"#203947",.65))+
+      line("M5 26Q52 32 41 54T42 88T83 112T141 131","#254b61",5)+
+      line("M20 122L126 22",soft,1.4,"5 4")+
+      dot(20,122,7,bg,soft)+line("M17 126l6 -8",soft,2)+dot(126,22,7,bg,soft)+line("M123 26l6 -8",soft,2)+
+      times(8,j=>line(`M${43+7*j} ${75+4*Math.sin(j)}l-5 10`,"#619ec0",1.5))+
+      cumulus(68,74,.83,true)+cumulus(52,71,.5,true)+
+      line("M20 122L102 109Q128 105 128 89L126 29",gold,1.6)+overhead(95,110,46,81)+
+      arrow(127,77,126,44,gold,1.7)+label(12,27,"+35 min",gold,13.5,"start")+status;
+    const tower=solid("M21 108L24 62H36L39 108Z",navy,soft)+
+      solid("M23 63L18 55L16 44L30 39L44 44L42 55L37 63Z",bg,soft)+
+      line("M17 46H43M18 55H42M24 46L25 55M36 46L35 55M30 40V32M21 61H39M24 69H36",soft)+
+      line("M28 49H32M19 49H22M38 49H41",cyan,2)+halo(30,32,8,risk);
+    return at(4,62,0,.39,ridges(92,45))+
+      cumulus(i?106:30,36,.52)+times(11,j=>pine(8+j*13,99,.4+.3*Math.sin(1+j*4)**2))+
+      solid("M5 97H145V140H5Z","#132632")+line("M5 97H144M5 112H139","#395263",.8)+
+      (i?tower+hangar(54,98,1.12)+hangar(92,98,.95)+line("M5 133L144 122",dim)+
+        line("M104 116L112 141M5 119H144","#304b62")+
+        rect(58,127,75,3,"#091522",1)+aircraft(85,110,105):
+        hangar(8,100,.88)+hangar(40,100,.72)+line("M5 111L143 98M35 141L143 98",dim)+
+        times(9,j=>{
+          const mark=d=>{
+            const k=1/(1+.39*d);
+            return [143-132*k,98+27*k];
+          };
+          return line(`M${mark(j)}L${mark(j+.5)}`,ink,1.55/(1+.26*j));
+        })+
+        line("M18 81L113 52",gold,1.5,"4 3")+aircraft(86,51,107,12))+
+      status;
+  },
   records(i,v) {
     return rect(13,12,274,123,bg,8,dim)+rect(14,13,272,26,navy,7)+
       label(27,31,v.head,soft,12.6,"start")+v.lines.map(([k,n],j)=>

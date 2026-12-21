@@ -60,11 +60,11 @@ export default {
 <p>Compare the fuel you expect on arrival with your planned margin. The second exercise uses a personal target of one hour. If the estimate is shrinking, consider a closer fuel stop while you still have choices. <span class="src">PHAK 11, 16 · 14 CFR 91.151</span></p>`,
       kdr: { k: "Pilotage and dead reckoning; checkpoint and route selection; navigation log.", d: "Prepare a navigation log and fly it.", r: "Relying on a single checkpoint.", codes: ["PA.VI.A.K1", "PA.VI.A.K4a", "PA.VI.A.K4c", "PA.VI.A.S1", "PA.I.D.R2", "PA.VI.A.K6", "PA.VI.A.K7", "PA.VI.D.R3"] } },
     { id: "fp", label: "VFR flight plan · AIM 5-1-5, 6-2-6 · 14 CFR 91.153", title: "VFR flight plans",
-      body: `<p>A standard [[VFR]] flight plan gives search and rescue a route and a clock to work from if you go missing. Most ordinary domestic VFR trips don’t require one. Check special airspace and border requirements separately, including air defense identification zones.</p>
-<ol><li><strong>File.</strong> Use the ICAO format (FAA Form 7233-4) with Flight Service or a filing app. Give aircraft ID and type, pilot name and address, departure point and time, route, cruising altitude, true airspeed, first intended landing point and time en route, fuel in hours, people on board and other helpful information.</li>
-<li><strong>Activate.</strong> For an ordinary VFR trip, contact Flight Service by radio or electronically when safely away and verify activation. If you have arranged an assumed departure time, keep it current. Don’t count on the tower to do it.</li>
-<li><strong>Update.</strong> Let Flight Service know about route changes or delays. Report a new arrival time if your time en route changes by 30 minutes or more.</li>
-<li><strong>Close.</strong> Notify Flight Service immediately on arrival, even at a towered airport. If you’re unaccounted for half an hour past your expected arrival on an active plan, a search can begin. <span class="src">14 CFR 91.153 · AIM 5-1, 6-2</span></li></ol>`,
+      body: `<p>You can be <strong>on radar with no active flight plan</strong>, or parked with one still open. Flight following helps ATC give traffic advisories. An active [[VFR]] flight plan tells searchers where and when to look if you disappear.</p>
+<ol><li><strong>File.</strong> On an ordinary domestic trip, use the ICAO format (FAA Form 7233-4) with Flight Service or a filing app. Give the aircraft ID, call sign if needed, type, pilot’s name and address, departure place and time, route, cruise altitude and true airspeed, first intended landing point, time en route, fuel in hours, people aboard and other needed details. File a separate plan for each leg so a later stop doesn’t delay a search.</li>
+<li><strong>Activate.</strong> When safely away, open it through Flight Service by radio or electronically and verify the status. If you arranged activation at an assumed departure time, keep that time current.</li>
+<li><strong>Update.</strong> Advise Flight Service of route changes or delays. If time en route changes by 30 minutes or more, report your new ETA and original destination.</li>
+<li><strong>Close.</strong> Notify Flight Service immediately on arrival, even at a towered field. If you divert, give your original destination and where you landed. If you can’t reach Flight Service, ask ATC to relay the cancellation. Without word from you, search procedures normally start 30 minutes after the ETA on file. <span class="src">14 CFR 91.153 · AIM 5-1-5, 5-1-14, 6-2-6</span></li></ol><p>Filing is recommended for ordinary domestic VFR. Check special airspace, air defense identification zone and border requirements separately.</p>`,
       viz: { type: "worked", opts: { example: "gl14/fp" } },
       kdr: { k: "Elements of a VFR flight plan; filing, activating, closing.", d: "File, activate and close a VFR flight plan.", r: "Forgetting to close the flight plan, or not filing one at all.", codes: ["PA.I.D.K4", "PA.I.D.K5"] } },
     { id: "vor", label: "VOR · PHAK 16 · AIM 1-1-3, 1-1-4", title: "VOR navigation and radials",
@@ -118,6 +118,14 @@ export default {
 };
 
 export const reasoning = {
+  "fp": {
+    question: "You land seven minutes early. Why would anyone start looking for you?",
+    why: "The destination tower saw the airplane. The service tracking your active flight plan still has an ETA and needs your arrival report.",
+    change: "You stop at an earlier field for fuel. The flight plan is still open. What should you report?",
+    answer: "Tell Flight Service where you actually landed and give the original destination so they can match the plan. Confirm it’s closed and file for the next leg.",
+    find: "close a flight plan,activate VFR flight plan,flight following,search and rescue,ICAO 7233-4,amend ETA,assumed departure",
+    source: "AIM 5-1-5, 5-1-14 and 6-2-6",
+  },
   "plan": {
     question: "You can see three roads. Why did you choose the bridge as your checkpoint?",
     why: "A bend or crossing confirms the positions of two features together. The road, the river and the expected crossing time give you independent checks that a single stretch of pavement can’t.",
