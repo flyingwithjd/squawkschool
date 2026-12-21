@@ -328,7 +328,7 @@ export const ACTIVITIES = {
   "gl17/dehyd": ["Compare Loading and Hot delay. What changes the urgency? Try the cold-weather wait as well."],
   "gl17/alc": ["Slide past eight hours and change the evidence. What can the clock tell you?","Compare both packages. Why would 30 hours be too short in each case?"],
   "gl17/dcs": ["Move from 8,000 to 8,500 feet. Try both dive profiles. When does the extra 500 feet double the wait?"],
-  "gl17/med": ["Keep the exam date fixed and switch the age at the exam. Compare the last valid months."],
+  "gl17/med": ["Keep the exam month fixed. Change the age at the exam and find the last day in each case.","Try an airplane approved for eight with one passenger. What changes if the passenger stays home?"],
   // GL16 · Aeronautical Decision Making
   "gl16/why": ["Set your cutoff first. Compare the on-time trip with the delay and decide whether you’d still depart."],
   "gl16/risk": ["Select a scenario, then change the plan. Compare the highlighted cells before and after."],

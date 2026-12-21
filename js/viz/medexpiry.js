@@ -1,26 +1,68 @@
-// Medical certificate duration for private pilot privileges (14 CFR 61.23(d)): exam month + age → last day it's valid.
-import { htmlScene } from "./kit.js?v=c7741bf882";
-import { chips } from "./base.js?v=c7741bf882";
-import { h } from "../core/util.js?v=c7741bf882";
-const MO = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-export function mount(host) {
-  const now = new Date();
-  let m = now.getMonth(), y = now.getFullYear(), over40 = false;
-  const { F, body } = htmlScene(host);
-  body.append(h("div", { class: "hv-tag" }, "Exam month and year"));
-  const ms = h("select", { class: "hv-sel", "aria-label": "Exam month" }), ys = h("select", { class: "hv-sel", "aria-label": "Exam year" });
-  MO.forEach((t, i) => ms.append(h("option", { value: i }, t))); for (let i = y - 6; i <= y; i++) ys.append(h("option", { value: i }, String(i)));
-  ms.value = m; ys.value = y; ms.addEventListener("change", () => { m = +ms.value; draw(); }); ys.addEventListener("change", () => { y = +ys.value; draw(); });
-  body.append(h("div", { class: "hv-row" }, ms, ys));
-  chips(F.ctrl, [["u", "Under 40 on exam day"], ["o", "40 or older"]], "u", (v) => { over40 = v === "o"; draw(); }, { label: "Age on the exam date" });
-  const out = h("div", { class: "hv-out", "aria-live": "polite" }); body.append(out);
-  function draw() {
-    const n = over40 ? 24 : 60, idx = m + n, ey = y + Math.floor(idx / 12), em = idx % 12, last = new Date(ey, em + 1, 0);
-    const valid = now <= new Date(ey, em + 1, 0, 23, 59);
-    out.innerHTML = `<div class="hv-tag">${n}th calendar month after ${MO[m]} ${y}</div><h4 class="acc">Valid through ${MO[em]} ${last.getDate()}, ${ey}</h4><p>${valid ? "Still valid today" : "Expired before today"} for private pilot privileges. It runs to the last day of that month, not to the exam's day of the month. <span class="src">14 CFR 61.23(d)</span></p>`;
-    F.caption(over40 ? "40 or older" : "Under 40", `${MO[em].slice(0, 3)} ${last.getDate()}, ${ey}`);
+// Standard third-class duration for private privileges, 14 CFR 61.23(d).
+// Count civil months. The last day includes the entire day, even in the
+// last minute before midnight. A limitation on a certificate can be earlier.
+import {chips} from "./base.js?v=c7741bf882";
+import {inputField} from "./input-state.js?v=c7741bf882";
+import {weatherWindow} from "./weather-window.js?v=c7741bf882";
+import {h} from "../core/util.js?v=c7741bf882";
+import {box,path,line,label,many,dot,dim,ink,blue,gold} from "./plot.js?v=c7741bf882";
+import {edge,metal,steel,shadow} from "./drafting.js?v=c7741bf882";
+
+const months="January February March April May June July August September October November December".split(" ");
+export function duration(year,month,older,now=new Date()){
+  const count=older?24:60,end=year+count/12;
+  const first=new Date(Date.UTC(end,month,1)).getUTCDay(),last=new Date(Date.UTC(end,month+1,0)).getUTCDate();
+  const passed=now.getFullYear()*12+now.getMonth()>end*12+month;
+  return {year,month,end,first,last,count,passed,through:months[month]+" "+last+", "+end};
+}
+function calendar({year,month,end,first,last,count}){
+  const day=(index)=>[177+(index%7)*24,80+Math.floor(index/7)*21];
+  const binding=x=>dot(x,22,4,shadow,edge)+box(x-2,6,4,18,steel,metal,2);
+  return box(156,17,194,185,"#0c1824",edge,7)+box(153,13,194,185,"#142437",steel,7)+
+    path("M154 49H346M154 64H346",edge,.9)+many(5,i=>binding(173+i*39))+
+    label(250,42,months[month]+" "+end,ink,"middle",15)+
+    many(7,i=>label(177+i*24,61,"SMTWTFS"[i],dim,"middle",13))+
+    many(last,i=>{
+      const [x,y]=day(first+i),until=i===last-1;
+      return (until?box(x-11,y-15,22,20,"#634320",gold,4):"")+
+        label(x,y,i+1,until?gold:ink,"middle",14);
+    })+
+    label(13,25,"Exam date",dim,"start",14)+label(13,48,months[month].slice(0,3)+" 10, "+year,blue,"start",16)+
+    line(13,62,138,62,edge,1)+label(13,82,"Months after",dim,"start",14)+
+    many(5,i=>{
+      const y=98+21*i,on=12*(i+1)<=count;
+      return many(12,j=>box(13+j*8,y-7,6,11,on?"#346180":shadow,on?blue:edge,1))+
+        label(136,y+4,12*(i+1),on?ink:dim,"end",14);
+    })+
+    box(0,212,360,39,shadow,edge,0)+label(14,237,"Last day",dim,"start",15)+
+    label(346,237,months[month]+" "+last+", "+end,gold,"end",17);
+}
+function select(parent,what,choices,start,render){
+  const el=h("select",{class:"viz-input","aria-label":what});
+  for(const [value,text] of choices)el.append(h("option",{value},text));
+  el.value=start;
+  el.addEventListener("change",render);
+  inputField(el,()=>el.value,v=>{el.value=v;render();});
+  parent.append(el);
+  return el;
+}
+export function mount(host){
+  const {F,draw}=weatherWindow(host,"med-calendar","Third-class exam",251,"§ 61.23(d)");
+  const today=new Date(),yr=today.getFullYear();
+  const row=h("div",{class:"exam-row"});
+  F.ctrl.append(row);
+  const m=select(row,"Exam month",months.map((v,i)=>[i,v]),today.getMonth(),render);
+  const y=select(row,"Exam year",Array.from({length:7},(_,i)=>[yr-i,yr-i]),yr-1,render);
+  const age=chips(F.ctrl,[["u","Under 40"],["o","40 or older"]],"u",render,{label:"Age at the exam"});
+  function render(){
+    const older=age.value==="o",month=+m.value,year=+y.value;
+    const r=duration(year,month,older);
+    const exam=months[month]+" 10, "+year;
+    const explain=(older?"At age 40 or older":"Under age 40")+" on "+exam+", count "+r.count+" calendar months after the exam month. The entire last month counts. A later birthday doesn’t change this.";
+    draw(calendar(r),explain+" Last day for ordinary private privileges is "+r.through+".",
+      (r.passed?"Period ended ":"Through ")+r.through,explain,
+      "Assume no shorter limit. Check the certificate for restrictions and assess your fitness on the day you fly.");
   }
-  draw();
-  F.explain("Third-class privileges, which is what student and private pilots use. Even with a valid medical, 61.53 grounds you if you know of a condition that would keep you from meeting its standards.");
-  return { destroy() { F.destroy(); } };
+  render();
+  return F;
 }

@@ -119,6 +119,10 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Third-class medical certificate|third class medical|medical certificate duration|third-class medical",
+  "Self-grounding|temporary medical disqualification|medical deficiency",
+  "CMEC|Comprehensive Medical Examination Checklist|BasicMed checklist",
+  "Maximum takeoff weight|MTOW|maximum take-off weight",
   "Bottle to throttle|bottle and throttle|8 hour rule",
   "Over-the-counter medication|OTC medication|cold remedy|OTC drugs",
   "Ground trial|medication trial",
@@ -471,7 +475,6 @@ group("gl5/terms", "PHAK Ch 10", [
   ["Licensed empty weight", "An older empty-weight convention often including only undrainable oil. Read the specific equipment list before adding oil or you may omit it or count it twice."],
   ["Maximum weight", "The highest approved weight for the stated operation. The ramp, takeoff and landing limits can differ."],
   ["Maximum ramp weight|maximum taxi weight", "Highest permitted loaded weight for ground maneuvering. Fuel burned before takeoff can account for a difference from the takeoff limit."],
-  ["Maximum takeoff weight|MTOW", "The weight limit at the start of takeoff. Runway, climb or balance considerations may demand a lighter airplane."],
   ["Maximum landing weight|MLW", "Greatest approved weight for normal landing. Check the expected arrival weight and any prompt-return case."],
   ["Maximum zero fuel weight|MZFW|maximum zero fuel weight (GAMA)", "Where specified, the limit on loaded weight excluding usable fuel. Burning usable fuel cannot cure an excess here."],
   ["Fuel load", "Fuel carried for the flight. For loading, add only fuel that the empty-weight record has not already counted."],

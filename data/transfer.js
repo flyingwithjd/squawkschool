@@ -2,6 +2,21 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl17-01": [
+    "Your third-class exam was February 5, 2026, at age 40. If there is no shorter limitation, which is the last day it supports private privileges?",
+    "February 29, 2028", "February 5, 2028",
+    "The 24th calendar month after February 2026 is February 2028. Its last day in that leap year is the 29th.", "14 CFR 61.23(d)"
+  ],
+  "gl17-03": [
+    "You have recovered from an illness, but the treatment still prevents you from meeting the required medical standard. Does recovery alone settle the issue?",
+    "No, the treatment can still ground you", "Yes, only the underlying illness matters",
+    "Check the condition and the effects of treatment separately. Do not serve as PIC or a required pilot crewmember under those circumstances.", "14 CFR 61.53(a)"
+  ],
+  "gl17-05": [
+    "The airplane is authorized for seven and has a maximum takeoff weight of 12,800 lb. Today it weighs 11,000 lb at takeoff. Does the airplane meet the BasicMed weight limit?",
+    "No, use the aircraft’s maximum takeoff weight", "Yes, compare the limit with today’s loaded weight",
+    "BasicMed caps the authorized maximum at 12,500 lb. A lighter load doesn’t change that figure.", "14 CFR 61.113(i)"
+  ],
   "gl17-44": [
     "A passenger took a dive with no required stop 14 hours ago. You plan to top out at 7,500 feet, then accept a reroute to 9,500 feet. What does the reroute change?",
     "The new altitude calls for a longer wait", "The same dive means the same wait",

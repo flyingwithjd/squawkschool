@@ -90,6 +90,7 @@ const views = {
   "ap7/twr": ["Who to call", "Taxi to 27"],
   "rc1/tech": ["First call", "Handoff"],
   "ap5/rwy": ["Red warning", "Runway lights"],
+  "gl17/med": ["Exam date","BasicMed"],
   "gl17/alc": ["Alcohol","Medication"],
   "gl17/stress": ["Attention","Sleep diary"],
   "gl17/mot": ["Cabin clues","Heater leak"],

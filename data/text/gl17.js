@@ -2,21 +2,26 @@
 // FAA Aeromedical Advisory "A Pilot's Guide to Hypothermia and Hyperthermia" (FAA Safety Briefing).
 export default {
   sections: [
-    { id: "med", label: "Medical certificates · 14 CFR 61.23, 61.53", title: "Your medical: what you need and how long it lasts",
-      body: `<p>For a typical student solo or private flight in a trainer, check the medical basis for that operation. A common route is a <strong>third-class medical certificate</strong> issued by an Aviation Medical Examiner. Eligible pilots may have other options, including BasicMed. <span class="src">14 CFR 61.23</span></p>
-<p><strong>Which birthday matters?</strong> Use your age on the examination date. For third-class privileges, count 60 calendar months if under 40 or 24 if 40 or older. The period ends on the final day of that month. A 40th birthday after the exam does not shorten it. Try changing the age at the exam in the example. <span class="src">14 CFR 61.23(d)</span></p>
-<p><strong>Flying under sport pilot privileges?</strong> A valid U.S. driver’s license may qualify for eligible daytime operations. Its restrictions apply. A prior medical denial, suspension, revocation or withdrawal of a special issuance can block this option. Check your most recent application and certificate with an AME if unsure. Sport pilot night privileges require additional qualifications and a medical certificate or BasicMed. You must still be fit to fly today. <span class="src">PHAK 17-2 and MOSAIC addendum · 14 CFR 61.23(c), 61.53, 61.303, 61.329</span></p>`,
-      viz: { type: "medexpiry", after: "end" },
-      body2: `<p><strong>Separate eligibility from fitness today.</strong> Illness or medication can make a flight unsafe even with current paperwork. Apply the self-grounding rule for your situation, and consult an aviation medical examiner if unsure. <span class="src">14 CFR 61.53 · AIM 8-1</span></p>
+    { id: "med", label: "Medical certificates · 14 CFR 61.23, 61.53", title: "Medical certificates and BasicMed",
+      first: {more:"Which medical, which date and which flight",text:`At 39, you pass your medical examination on March 10. Your birthday is in April. Do you lose three years of eligibility on your birthday? <strong>The exam date fixes your age for this calculation.</strong> Then use the last day of the final month. Check your fitness again for every flight.`},
+      body: `<p>For a typical student solo or private flight in a trainer, one common route is a [[third-class medical certificate|Third-class medical certificate]] from an [[aviation medical examiner|AME]]. Eligible pilots may have other options, including [[BasicMed]]. <span class="src">14 CFR 61.23</span></p>
+<p><strong>Which birthday matters?</strong> Use your age on the examination date. For ordinary third-class privileges, count <strong>60 calendar months</strong> if under 40 or <strong>24</strong> if 40 or older. The first month you count is the month after your examination.</p>
+<p>If you were 39 on March 10, 2026, the ordinary period runs through March 31, 2031. At 40 on exam day, it would run through March 31, 2028. Check your certificate for any earlier limit. <span class="src">14 CFR 61.23(d)</span></p>
+<p><strong>Flying under sport pilot privileges?</strong> A valid U.S. driver’s license may qualify for eligible daytime operations. Its restrictions apply. If you have applied before, check eligibility on your most recent application, any suspension or revocation of the most recent medical, and any withdrawal of the most recent special issuance with an AME. Sport pilot night privileges require additional qualifications and a medical certificate or BasicMed. You must still be fit to fly today. <span class="src">PHAK 17-2 and MOSAIC addendum · 14 CFR 61.23(c), 61.53, 61.303, 61.329</span></p>`,
+      viz: [{type:"medexpiry"},{type:"basicmed"}],
+      body2: `<h3>What changed since the exam?</h3>
+<p>Suppose a new treatment makes you dizzy. [[Self-grounding]] applies even with current paperwork. If the operation requires a medical, don’t act as PIC or a required pilot crewmember when you know or have reason to know a condition prevents you from meeting the required medical standard. The same applies if medication or treatment prevents meeting it.</p>
+<p>When relying on a U.S. driver’s license, including BasicMed, stay grounded if you know or have reason to know of a condition that would keep you from operating safely. Ask an AME when unsure. <span class="src">14 CFR 61.53 · AIM 8-1</span></p>
 <h3>Could I use BasicMed?</h3>
 <p>A student who has never held an FAA medical cannot start with BasicMed. To evaluate it for a later flight, check these items together.</p>
 <ul><li>A valid U.S. driver’s license with its restrictions observed, and an FAA medical held at some point after July 14, 2006.</li>
 <li>No suspension or revocation of the most recent medical, no withdrawal of the most recent special issuance authorization and no completed denial of the most recent medical application.</li>
-<li>The education course within 24 calendar months and a comprehensive exam by a state-licensed physician within 48 calendar months. Keep the signed checklist and course certificate available in your logbook.</li>
-<li>Ongoing medical care where required. Certain diagnoses require special issuance. Verify the complete conditions before relying on BasicMed.</li></ul>
-<p>For an eligible private pilot in an airplane, check the aircraft’s authorization for <strong>no more than 7 occupants</strong> and a maximum takeoff weight of <strong>12,500 lb or less</strong>. Carry no more than 6 passengers. Stay at or below 18,000 ft MSL and 250 KIAS, within the U.S. unless the other country authorizes the operation. Other restrictions still apply. A student pilot cannot carry passengers.</p>
+<li>Complete the medical education course within <strong>24 calendar months</strong> and a comprehensive exam by a state-licensed physician within <strong>48 calendar months</strong>. These clocks run separately. Keep the signed [[CMEC]] and course certificate available in your logbook.</li>
+<li>If diagnosed with a condition that may affect flying, be under the care and treatment of a state-licensed physician. Certain diagnoses require special issuance. Check § 68.9 and review eligibility with an AME.</li></ul>
+<p><strong>Check the airplane, then the flight.</strong> For a private airplane trip, the airplane must be authorized for no more than <strong>7 occupants</strong> with a [[maximum takeoff weight|Maximum takeoff weight]] of <strong>12,500 lb or less</strong>. Leaving people or bags behind doesn’t change those limits.</p>
+<p>Carry at most 6 passengers. Stay at or below 18,000 ft MSL and 250 KIAS, within the U.S. unless the other country authorizes the operation. Other operating and airspace rules still apply. A student pilot cannot carry passengers.</p>
 <p><a href="https://www.faa.gov/licenses_certificates/airmen_certification/basic_med" target="_blank" rel="noopener noreferrer">Check FAA BasicMed eligibility ↗</a> <span class="src">14 CFR 61.23(c)(3), 61.89, 61.113(i) · Part 68</span></p>
-<p><strong>Before every flight, try IMSAFE.</strong> Check illness, medication, stress, alcohol, fatigue and emotion. A delay, a different plan or staying on the ground may be the right response even if the paperwork is valid. <span class="src">PHAK 2 · 14 CFR 61.53</span></p>`,
+<p><strong>Before every flight, try [[IMSAFE]].</strong> Check illness, medication, stress, alcohol, fatigue and emotion. A delay, a different plan or staying on the ground may be the right response even if the paperwork is valid. <span class="src">PHAK 2 · 14 CFR 61.53</span></p>`,
       kdr: { k: "Third-class medical, its duration, 61.53 and BasicMed.", d: "Work out when a given medical expires and whether BasicMed is available.", r: "Flying with a known condition; assuming BasicMed applies when it doesn't.", codes: ["PA.I.A.K3", "PA.I.A.K5", "PA.I.A.K1"] } },
 
     { id: "alc", label: "Alcohol and drugs · 14 CFR 91.17 · AIM 8-1-1", title: "Alcohol and drugs",
@@ -204,6 +209,14 @@ export default {
 };
 
 export const reasoning = {
+  "med": {
+    question: "An airplane can legally carry eight people. Would taking just one passenger bring it within the BasicMed aircraft limits?",
+    why: "Two numbers serve different purposes. The authorization describes what the airplane can carry. The passenger count describes this trip. The airplane itself must qualify before the load matters.",
+    change: "Now use an airplane authorized for seven. Its maximum takeoff weight is 12,600 lb and today you’re at 10,800 lb. What changes?",
+    answer: "The occupant limit works, but the authorized maximum weight is too high. Loading below 12,500 lb doesn’t change the aircraft’s maximum.",
+    find: "BasicMed seats, maximum takeoff weight, BasicMed passenger limit, 7 occupants, third class medical certificate expiration, turning 40, AME, self-grounding, CMEC",
+    source: "14 CFR 61.23, 61.53, 61.113(i) · Part 68",
+  },
   "dcs": {
     question: "A passenger surfaced 15 hours ago after a dive with no required stops. Why could a small route change matter?",
     why: "For this dive, a route topping out at 8,000 feet MSL has a recommended minimum wait of 12 hours. Climbing to 8,500 feet raises that to 24 hours. A pressurized cabin could lose pressure.",

@@ -6,7 +6,7 @@ const staticInputs = new Set(`
   hypoxia arm fbcalc nightclock vision-systems windtri perfchart groundeffect rightofway
   climbcompare climb-plan cruise-table circulation station cloud-field fogtypes fog-sight front-chart ice-shapes tslife wxchart convoutlook spin
   nightvision hypervent earblock sinus spatialdis turnsense
-  medexpiry workload flightprinciples dragcurve leftturn lahso gliderange
+  medexpiry basicmed workload flightprinciples dragcurve leftturn lahso gliderange
   parcel gfa vsilag gyro turncoord alcohol medicine cruisealt radarage segcircle
   costshare altimeter attind navlog currency pitotstatic front vfrmins
   divewait mtr vfr-routes suachart efloor earth-grid latlong loadgraph localwind gear3d
