@@ -1,7 +1,9 @@
-// A section through a coastline or ridge, with west to the left.
-// Follow the surface branch first. Flow lines are conceptual.
-import { frame, chips } from "./base.js?v=c7741bf882";
-import { h,s } from "../core/util.js?v=c7741bf882";
+// Vertical sections through a coast and ridge. West is always on the left.
+import { chips } from "./base.js?v=c7741bf882";
+import { weatherWindow, stream, shore, nightSky, sunshine } from "./weather-window.js?v=c7741bf882";
+import { label, path, line, group, many, gold, blue, ink } from "./plot.js?v=c7741bf882";
+import { pine, steel, edge, ridges, flip, badge } from "./drafting.js?v=c7741bf882";
+import { cumulus } from "./weather-art.js?v=c7741bf882";
 
 export const flows={
   day:["Sea breeze · onshore","Land warms faster than water. Air rises over the warmer land. Cooler air moves inland at the surface and a return flow develops aloft."],
@@ -10,98 +12,49 @@ export const flows={
   east:["East wind · danger to the west","Reverse the wind and the leeward side changes. Watch for strong sinking air and turbulence on the west side."]
 };
 
+const reverse=art=>group(flip(art),360,0);
+
+function coast(night) {
+  const circulation=stream("M47 119H289Q322 119 322 88",[.18,.55,.9])+
+    stream("M322 84Q322 45 282 45H77Q38 45 38 84",[.095,.36,.68],gold)+
+    stream("M38 84Q38 119 67 119",[.44]);
+  return (night?nightSky(180,81):sunshine(180,81))+shore()+
+    label(77,24,night?"Warmer":"Cooler",night?gold:blue)+
+    label(283,24,night?"Cooler":"Warmer",night?blue:gold)+
+    badge(80,205,"Water",ink,70)+badge(270,205,"Land",ink,63)+
+    (night?reverse(circulation):circulation);
+}
+
+function ridge(east) {
+  const mountain=path("M-2 176L33 168 45 160 60 157 73 146 95 142 103 131 118 134 139 109 154 107 180 79 191 84 202 99 210 100 233 137 243 138 257 154 273 160 290 169 321 165 361 170V230H-2Z",steel,1.1,"#15263a")+
+    path("M48 182L82 161 99 153 103 131 118 134 139 109 126 139 107 168 M180 79L185 95 178 115 208 156 224 174 201 128 202 99 191 84Z M233 137L221 129 210 100 243 160 260 175 247 154Z","none",0,"#223951")+
+    path("M180 80L169 106 174 114 157 118 139 143 116 151M170 92L159 109 148 112 121 146 105 157M182 102L194 117 195 130 215 155 220 166M234 141L240 151 255 158 259 166 286 174M73 150L67 162 51 168 46 178M70 168L86 154 94 152",edge,.9)+
+    path("M159 103L180 80 191 85 201 99 190 96 185 103 176 95 171 104 169 100Z",steel,.6,"#537290")+
+    many(14,i=>pine(i<7?11+i*14:262+(i-7)*14,i<7?185-i*5:173+i%4*4,.76+.24*(i%3),edge))+
+    path("M0 173L50 177 91 158 122 165 165 150 228 161 297 180 360 173V220H0Z","#324960",1,"#101e30");
+  const currents=stream("M4 103C79 102 118 42 172 43S262 104 304 104Q331 104 358 69",[.155,.48,.71,.93])+
+    stream("M4 129C94 128 135 60 180 61S259 129 306 129Q332 129 359 93",[.14,.43,.66,.94])+
+    stream("M275 137C315 132 333 154 305 156S241 140 275 137",[.27,.72],gold);
+  return ridges(174,71)+(east?reverse(mountain+currents):mountain+currents)+
+    cumulus(east?252:108,41,.64)+label(43,22,"WEST",ink)+label(317,22,"EAST",ink)+
+    line(17,28,67,28,edge)+line(293,28,343,28,edge)+
+    badge(east?280:80,205,"Windward",blue,110)+badge(east?80:280,205,"Leeward",gold,110);
+}
+
 export function mount(host){
-  const F=frame(host,{cls:"local-wind",heading:true,corners:{tl:"Local winds",tr:"Side view"}});
-  const svg=s("svg",{class:"full",role:"img"},F.stage);
-  const place=chips(F.ctrl,[["coast","Coast"],["ridge","Ridge"]],"coast",draw,{label:"Terrain"});
-  const day=chips(F.ctrl,[["day","Day"],["night","Night"]],"day",draw,{label:"Time of day"});
-  const direction=chips(F.ctrl,[["west","From west"],["east","From east"]],"west",draw,{label:"Wind direction"});
-  const title=h("h3"), description=h("p"), impact=h("p",{class:"assumptions"});
-  F.explainEl.append(h("div",{"aria-live":"polite","aria-atomic":"true"},title,description,impact));
-  F.explainEl.style.display="block";
-  const gold="#ffc259",ice="#abd8ff",white="#e1efff";
-  const path=(d,stroke,width=1,fill="none",parent=svg)=>s("path",{d,stroke,fill,"stroke-width":width,"stroke-linejoin":"round"},parent);
-  const label=(x,y,v,fill=white,size=13)=>{
-    s("text",{x,y,"text-anchor":"middle",stroke:"#0f1826","stroke-width":3,"paint-order":"stroke","font-size":size,"font-family":"var(--mono)",fill},svg).textContent=v;
-  };
-  // Put an arrow tangent to each streamline, including in the static view.
-  function flow(group,d,at,color){
-    const p=path(d,color,1.5,"none",group);
-    p.setAttribute("opacity",".45");
-    const pulse=path(d,color,2.5,"none",group);
-    pulse.setAttribute("class","stream");
-    pulse.setAttribute("stroke-dasharray","6 17");
-    pulse.setAttribute("stroke-linecap","round");
-    const len=p.getTotalLength();
-    for(const r of at) {
-      const a=p.getPointAtLength(len*r),b=p.getPointAtLength(len*r+1);
-      const arrow=path("M-9 -5L3 0 -9 5 -6 0Z",color,1,color,group);
-      arrow.setAttribute("transform",`translate(${a.x} ${a.y})rotate(${Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI})`);
-    }
-  }
-  function coast(W,H,night){
-    const base=H-43, mid=W/2;
-    s("rect",{width:W,height:base,fill:night?"#0b1422":"#162b43"},svg);
-    const sunX=mid, sunY=base*.53;
-    if(night){
-      for(let n=0;n<35;n++)s("circle",{cx:(n*179+26)%W,cy:(n*41+7)%(base-15),r:.75,fill:"#b6daf364"},svg);
-      s("circle",{cx:sunX,cy:sunY,r:14,fill:ice},svg);
-      s("circle",{cx:sunX+6,cy:sunY-4,r:13,fill:"#0b1422"},svg);
-    }else{
-      s("circle",{cx:sunX,cy:sunY,r:13,fill:gold},svg);
-      for(let i=0;i<12;i++)path("M0 17V21",gold,1.35).setAttribute("transform",`translate(${sunX} ${sunY})rotate(${30*i})`);
-    }
-    const sea=night?gold:ice,dirt=night?ice:gold;
-    path(`M0 ${H}V${base}H${mid}V${H}Z`,"none",0,"#14324c");
-    for(let n=0;n<4;n++)path(`M0 ${base+2+6*n}H${mid}`,"#529cd336");
-    path(`M0 ${base}H${mid}`,"#6eaad9",1.5);
-    path(`M${mid} ${base}l18 -11L${W*.68} ${base-13}L${W*.75} ${base-11}L${W} ${base-14}V${H}H${mid}Z`,"#647e78",1,"#182d30");
-    const x=W*.8;
-    path(`M${x-15} ${base-12}v-12l15 -6 15 6v12Z`,"#b5c4ce",1.2,"#213349");
-    path(`M${x-9} ${base-12}v-9h18v9M${x-15} ${base-24}h30`,"#9ab1c9");
-    label(W*.25,base+25,"Water",white);
-    label(W*.75,base+25,"Land",white);
-    label(W*.25,23,night?"WARMER":"COOLER",sea);
-    label(W*.75,23,night?"COOLER":"WARMER",dirt);
-    const g=s("g",{transform:night?`translate(${W} 0) scale(-1 1)`:""},svg);
-    const high=base*.26, low=base-45;
-    flow(g,`M${W*.16} ${low}H${W*.81}`,[.25,.68,.95],ice);
-    flow(g,`M${W*.81} ${low}Q${W*.95} ${(high+low)/2} ${W*.81} ${high}`,[.55],gold);
-    flow(g,`M${W*.81} ${high}H${W*.16}`,[.35,.8],gold);
-    flow(g,`M${W*.16} ${high}Q${W*.02} ${(high+low)/2} ${W*.16} ${low}`,[.57],ice);
-  }
-  function ridge(W,H,east){
-    const base=H-47,crest=H*.46;
-    s("rect",{width:W,height:H,fill:"#14243a"},svg);
-    const g=s("g",{transform:east?`translate(${W} 0) scale(-1 1)`:""},svg);
-    const pts=[[0,base-12],[.11,base-10],[.24,base-28],[.29,base-22],[.45,crest+12],[.50,crest],[.60,crest+25],[.63,crest+41],[.77,base-9],[.86,base-14],[1,base-7]];
-    for(let n=0;n<7;n++){
-      const coords=pts.map(([a,b])=>`${a*W} ${b+n*11}`).join("L");
-      path(`M${coords}V${H+40}H0Z`,"#425b73",1,n?"#101a28":"#1b3044",g);
-    }
-    for(const [i,clr] of [ice,ice,gold].entries()){
-      const y0=base-56-i*30,hi=crest-23-i*26,y1=base-51-i*31;
-      flow(g,`M-2 ${y0} C${W*.27} ${y0} ${W*.34} ${hi} ${W*.49} ${hi} S${W*.69} ${y1} ${W*.82} ${y1} Q${W*.94} ${y1} ${W+1} ${y1-32}`,[.2,.47,.66,.9],clr);
-    }
-    const cx=W*.855,cy=base-31;
-    flow(g,`M${cx} ${cy-12}c34 0 34 24 0 24s-34 -24 -1 -24`,[.38,.88],gold);
-    label(W*.20,22,"WEST",white);label(W*.80,22,"EAST",white);
-    label(W*(east ? .78 : .22),H-15,"Windward",ice);
-    label(W*(east ? .22 : .78),H-15,"Leeward",gold);
-  }
-  function draw(){
+  const {F,draw}=weatherWindow(host,"local-wind","Local winds",220,"Side view");
+  const place=chips(F.ctrl,[["coast","Coast"],["ridge","Ridge"]],"coast",update,{label:"Terrain"});
+  const day=chips(F.ctrl,[["day","Day"],["night","Night"]],"day",update,{label:"Time of day"});
+  const direction=chips(F.ctrl,[["west","From west"],["east","From east"]],"west",update,{label:"Wind direction"});
+  function update(){
     const mountains=place.value==="ridge",key=mountains?direction.value:day.value;
-    day.el.hidden=mountains;direction.el.hidden=!mountains;
+    day.el.hidden=mountains;
+    direction.el.hidden=!mountains;
     const [t,d]=flows[key];
-    title.textContent=t;description.textContent=d;
-    impact.textContent=mountains?"Sinking air can exceed your climb capability. Look at winds aloft, pilot reports and terrain before committing to a route." :
-      "These local winds are easiest to see when the larger weather pattern is weak. Check the actual surface wind.";
-    svg.setAttribute("aria-label",t+". "+d);
-    const W=F.stage.clientWidth,H=F.stage.clientHeight;
-    if(!W||!H)return;
-    svg.replaceChildren();svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
-    if(mountains)ridge(W,H,key==="east");else coast(W,H,key==="night");
+    draw(mountains?ridge(key==="east"):coast(key==="night"),t+". "+d,t,d,
+      mountains?"Sinking air can exceed your climb capability. Check winds aloft, pilot reports and terrain before committing to a route." :
+      "These local winds stand out when the larger weather pattern is weak. Check the actual surface wind.");
   }
-  const observer=new ResizeObserver(draw);observer.observe(F.stage);
-  F.on(()=>observer.disconnect());draw();return F;
+  update();
+  return F;
 }

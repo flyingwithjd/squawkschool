@@ -972,7 +972,7 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.local-wind p { font-size:17px; color:var(--ink); margin:6px 0 0; }
 .viz.local-wind .assumptions { font-size:15px; color:var(--ink2); }
 @keyframes breeze { to { stroke-dashoffset:-184; } }
-@media(prefers-reduced-motion:no-preference){.viz.local-wind .stream { animation:breeze 4.6s linear; }}
+@media(prefers-reduced-motion:no-preference){.viz.wx-view .stream { animation:breeze 4.6s linear; }}
 @media(max-width:540px){
   .viz.local-wind .ctrl {grid-template-columns:minmax(0,1fr);gap:6px;}
   .viz.local-wind .chips,.viz.local-wind .chips:not(:first-child){ width:100%; }
@@ -2705,4 +2705,41 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   .expt-choices:has(:nth-child(3)) button { font-size:13px; padding:5px 2px; }
   .expt .expt-top h3 { font-size:16px; }
   .expt-body { padding:12px; }
+}
+
+/* Weather cross sections. Formulas and operational caveats stay in reflowable text. */
+.viz.wx-view .stage {
+  background:radial-gradient(ellipse at 70% 94%,#1d3349,transparent 72%),#0b1521;
+  height:auto;
+}
+.viz.wx-view .stage svg { font-family:var(--sans); font-variant-numeric:tabular-nums; }
+.viz.wx-view .ctrl .chip { font-size:15px; min-height:44px; }
+.viz.wx-view .viz-heading .tr { color:var(--acc); }
+.viz.wx-view .explain h3 {
+  font:700 clamp(18px,2cqi,21px)/1.22 var(--sans); letter-spacing:-.025em;
+  color:var(--gold); margin:0; text-wrap:balance;
+}
+.viz.wx-view .explain p { color:var(--ink); font-size:16px; line-height:1.45; margin:7px 0 0; }
+.viz.wx-view .explain .assumptions { color:var(--ink2); font-size:15px; }
+@media (max-width:600px) {
+  .viz.wx-view .viz-heading { padding:10px 12px 7px; gap:4px 8px; }
+  .viz.wx-view .viz-heading .corner { letter-spacing:.045em; }
+  .viz.wx-view .ctrl { gap:8px; }
+  .viz.wx-view .ctrl .chip { padding-inline:10px; }
+}
+
+.viz.wx-view.fogt .ctrl > .chips {
+  display:grid; width:100%; grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.viz.wx-view.fogt .ctrl > .chips .chip { padding-inline:3px; }
+@media(max-width:360px) {
+  .viz.wx-view.fogt .ctrl > .chips .chip { font-size:14px; }
+}
+.viz.wx-view.tsl .ctrl > .chips { width:100%; }
+.viz.wx-view.tsl .ctrl > .chips .chip { flex:1 0 auto; padding-inline:5px; }
+.viz.wx-view.tsl .ctrl > .chips:has([data-v="auto"]) {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+}
+@media(max-width:360px) {
+  .viz.wx-view.tsl .ctrl > .chips .chip { padding-inline:3px; font-size:14px; }
 }

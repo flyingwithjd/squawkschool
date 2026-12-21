@@ -1,0 +1,61 @@
+// A change in elevation must move the MSL result without moving the trace.
+// Fog mechanisms and wind direction remain distinguishable without animation.
+import assert from "node:assert/strict";
+import { diagramTest } from "./viz-driver.mjs";
+
+await diagramTest(async ({open,press,fit})=>{
+  const base=await open("gl7/moist","figure.cloud-base");
+  const input=(i,n)=>base.locator("input[type=range]").nth(i).fill(String(n));
+  const chart=()=>base.locator("svg").innerHTML();
+  const text=()=>base.locator(".explain").innerText();
+  await input(0,61);
+  await input(1,72);
+  await input(2,1300);
+  assert.match(await text(),/2,500 ft AGL.*3,800 ft MSL/s);
+  const first=await chart();
+  await input(2,5400);
+  assert.equal(await chart(),first);
+  assert.match(await text(),/7,900 ft MSL/);
+  for(const [temp,dew] of [[30,20],[105,20],[30,100],[105,100],[100,99],[85,71],[90,38],[90,37],[72,61]]) {
+    await input(1,temp);
+    await input(0,dew);
+    const moisture=Math.min(temp,dew);
+    assert.equal(Number(await base.locator("input").first().inputValue()),moisture);
+    const spread=temp-moisture;
+    const result=await text();
+    assert.doesNotMatch(result,/likely|NaN|Infinity/);
+    if(spread===0) assert.match(result,/Saturated at the surface/);
+    else assert.ok(result.includes((Math.round(spread/4.4*10)*100).toLocaleString("en-US")+" ft AGL"),result);
+    if(spread>52.8) assert.match(await chart(),/Above 12,000/);
+    const ends=await base.locator("svg path[stroke-width='2.5']").evaluateAll(lines=>lines.map(e=>{
+      const pt=e.getPointAtLength(e.getTotalLength());
+      return [pt.x,pt.y];
+    }));
+    assert.equal(ends.length,2);
+    assert.ok(ends.every(([x,y])=>x>=59 && x<=331 && y>=67 && y<=217));
+    assert.equal(Math.abs(ends[0][0]-ends[1][0])<.01,spread<=52.8);
+    await fit(base,39.99);
+  }
+
+  const fog=await open("gl7/fog","figure.fogt");
+  const choose=async (root,id)=>{
+    const b=root.locator(`button[data-v="${id}"]`);
+    await press(b);
+    assert.equal(await b.getAttribute("aria-pressed"),"true");
+    await fit(root,39.99);
+    assert.doesNotMatch(await root.locator("svg").innerHTML(),/NaN|undefined/);
+  };
+  for(const [key,term] of [["rad","Radiation"],["adv","Advection"],["up","Upslope"],["rain","Frontal"],["steam","Steam"],["ice","freezing"]]) {
+    await choose(fog,key);
+    assert.ok((await fog.locator("svg").getAttribute("aria-label")).includes(term));
+  }
+  assert.match(await fog.locator(".explain").innerText(),/FZFG/);
+  assert.match(await fog.locator("svg").textContent(),/Ice crystals.*Liquid drops/);
+  const wind=await open("gl7/local","figure.local-wind");
+  for(const [key,direction] of [["day","onshore"],["night","offshore"],["ridge","east"],["east","west"],["coast","offshore"]]) {
+    await choose(wind,key);
+    assert.ok((await wind.locator("h3").innerText()).includes(direction));
+    const reversed=await wind.locator("svg [data-at]").first().evaluate(e=>e.getCTM().a<0);
+    assert.equal(reversed,["night","coast","east"].includes(key),key);
+  }
+});

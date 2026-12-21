@@ -1,36 +1,63 @@
-// Cloud base from the temperature / dew point spread (PHAK Ch 12). A lifted, unsaturated parcel cools about 5.4 °F
-// per 1,000 ft while its dew point falls about 1 °F per 1,000 ft, so they close at 4.4 °F per 1,000 ft. Where they meet, cloud.
-import { frame, slider, svg, readout, drawOn, ACC, FAINT, FAINT2, INK } from "./base.js?v=c7741bf882";
-import { s } from "../core/util.js?v=c7741bf882";
-import { T } from "./shapes.js?v=c7741bf882";
-// Phones get a portrait chart (560 wide) so every label renders at 11px or more; wider screens keep the landscape one.
-import { responsive } from "./phone.js?v=c7741bf882";
-export const mount = responsive(build);
-function build(host, opts, P, saved) {
-  const F = frame(host, { cls: "capin", corners: { tl: P ? "Rising air" : "Rising air · estimate", tr: "PHAK Ch 12" } });
-  const VW = P ? 560 : 1600, TOP = P ? 48 : 0, VH = P ? 470 : 900; if (P) F.stage.style.aspectRatio = `${VW} / ${VH + TOP}`; const el = svg(F.stage, `0 ${-TOP} ${VW} ${VH + TOP}`); const g = s("g", {}, el);
-  const X0 = P ? 105 : 220, X1 = P ? 512 : 1460, Y0 = P ? 370 : 800, Y1 = P ? 40 : 90, fs = P ? 19 : 14, k = P ? 0.45 : 1, AMAX = 12000, TMIN = 20, TMAX = 110;
-  const xT = (t) => X0 + ((t - TMIN) / (TMAX - TMIN)) * (X1 - X0), yA = (a) => Y0 - (a / AMAX) * (Y0 - Y1);
-  for (let a = 0; a <= AMAX; a += 2000) { s("line", { x1: X0, y1: yA(a), x2: X1, y2: yA(a), stroke: FAINT, "stroke-width": 1 }, g); T(g, X0 - (P ? 10 : 16), yA(a) + (P ? 7 : 5), (a / 1000) + "k ft", { anchor: "end", size: fs, op: P ? 0.6 : 0.5 }); }
-  for (let t = 30; t <= 110; t += 20) T(g, xT(t), Y0 + (P ? 30 : 34), t + " °F", { anchor: "middle", size: fs, op: P ? 0.6 : 0.5 });
-  const tl = s("line", { stroke: INK, "stroke-width": 3 }, g), dl = s("line", { stroke: FAINT2, "stroke-width": 3, "stroke-dasharray": "10 8" }, g);
-  const base = s("line", { x1: X0, x2: X1, stroke: ACC, "stroke-width": 3, filter: "url(#gw)" }, g);
-  const cl = s("path", { fill: "none", stroke: ACC, "stroke-width": 2.5 }, g);
-  const tLab = T(g, 0, 0, P ? "solid: temp −5.4 °F / 1,000 ft" : "temperature −5.4 °F / 1,000 ft", { size: fs, op: 0.8 }), dLab = T(g, 0, 0, P ? "dashed: dew pt −1 °F / 1,000 ft" : "dew point −1 °F / 1,000 ft", { size: fs, op: 0.7 });
-  const ro = readout(F.ctrl, [["sp", "spread"], ["b", "cloud base AGL"]]);
-  let t = saved.t ?? opts.t ?? 85, d = saved.d ?? opts.d ?? 71, first = true;
-  function update() { if (d > t) d = t; const sp = t - d, b = (sp / 4.4) * 1000, aTop = Math.min(AMAX, Math.max(b, 2000));
-    tl.setAttribute("x1", xT(t)); tl.setAttribute("y1", Y0); tl.setAttribute("x2", xT(t - 5.4 * aTop / 1000)); tl.setAttribute("y2", yA(aTop));
-    dl.setAttribute("x1", xT(d)); dl.setAttribute("y1", Y0); dl.setAttribute("x2", xT(d - aTop / 1000)); dl.setAttribute("y2", yA(aTop));
-    const yb = yA(Math.min(b, AMAX)); base.setAttribute("y1", yb); base.setAttribute("y2", yb); base.setAttribute("opacity", b <= AMAX ? 1 : 0);
-    const cx = xT(d - b / 1000); cl.setAttribute("d", `M${cx - 120 * k},${yb} Q${cx - 120 * k},${yb - 60 * k} ${cx - 50 * k},${yb - 50 * k} Q${cx},${yb - 110 * k} ${cx + 50 * k},${yb - 50 * k} Q${cx + 120 * k},${yb - 60 * k} ${cx + 120 * k},${yb} Z`); cl.setAttribute("opacity", b <= AMAX ? 1 : 0);
-    if (P) { tLab.setAttribute("x", 8); tLab.setAttribute("y", Y0 + 66); dLab.setAttribute("x", 8); dLab.setAttribute("y", Y0 + 92); } else { tLab.setAttribute("x", xT(t) + 16); tLab.setAttribute("y", Y0 - 24); dLab.setAttribute("x", xT(d) - 16); dLab.setAttribute("y", Y0 - 56); dLab.setAttribute("text-anchor", "end"); }
-    ro("sp", sp + " °F"); ro("b", b > AMAX ? "above 12,000 ft" : Math.round(b).toLocaleString("en-US") + " ft");
-    F.caption("Spread ÷ 4.4 × 1,000", b < 1000 ? "Under 1,000 ft: fog or low cloud likely" : (b > AMAX ? "Base above 12,000 ft" : `Base ≈ ${(Math.round(b / 10) * 10).toLocaleString("en-US")} ft AGL`));
-    F.explain(`Lifted, unsaturated air cools about 5.4 °F per 1,000 ft while its dew point drops about 1 °F, so they converge at about 4.4 °F per 1,000 ft. ${sp} ÷ 4.4 × 1,000 ≈ ${Math.round(b).toLocaleString("en-US")} ft. It's an estimate for clouds formed by rising air, not a forecast. Read the reported ceiling. <span class="src">PHAK Ch 12</span>`);
-    if (first) { first = false; drawOn(tl, { dur: 1200 }); drawOn(dl, { dur: 1200, delay: 200, light: false }); drawOn(base, { dur: 1100, delay: 1200 }); } }
-  const sd = slider(F.ctrl, { label: "Dew point", min: 20, max: 100, value: d, fmt: (v) => v + " °F", oninput: (v) => { d = Math.min(v, t); if (v > t) sd.set(t, false); update(); } });
-  slider(F.ctrl, { label: "Temperature", min: 30, max: 105, value: t, fmt: (v) => v + " °F", oninput: (v) => { t = v; if (d > t) { d = t; sd.set(t, false); } update(); } });
+// PHAK 12, convective cloud bases. Stop both dry-parcel traces at saturation.
+// The temperature axis widens for large spreads so the dew-point line stays on the page.
+import { slider } from "./base.js?v=c7741bf882";
+import { weatherWindow } from "./weather-window.js?v=c7741bf882";
+import { gold, blue, green, dim, line, label, dot, many, num, grid, tick } from "./plot.js?v=c7741bf882";
+import { badge, pine, hangar, edge } from "./drafting.js?v=c7741bf882";
+import { cumulus } from "./weather-art.js?v=c7741bf882";
+
+const temp=v=>v+" °F";
+const feet=v=>num(v)+" ft";
+const legend=line(16,17,40,17,gold,2.4)+label(48,22,"Air",gold,"start")+
+  line(100,17,124,17,blue,2.4,"5 3")+label(131,22,"Dew point",blue,"start")+
+  label(344,22,"Feet AGL",dim,"end",14);
+const field=pine(59,216,.59)+pine(73,216,.37)+hangar(79,216,.52)+
+  pine(335,216,.74)+pine(346,216,.47)+line(49,216,354,216,edge,1.4);
+
+function plot(t,d,k,height) {
+  const step=Math.max(10,5*Math.ceil((t-d+Math.min(k,12)+15)/20));
+  const first=t-4*step+5;
+  const x=f=>60+(f-first)*270/(4*step);
+  const scale=grid(60,68,270,148,4,4)+many(5,i=>
+    label(50,221-37*i,num(i*3000),dim,"end",13)+
+    label(60+i*67.5,239,temp(first+i*step),dim,"middle",13));
+  const top=Math.min(k,12), y=216-top*148/12, meet=x(d-top);
+  const trace=line(x(t),216,x(t-5.4*top),y,gold,2.5)+line(x(d),216,meet,y,blue,2.5,"5 3")+
+    dot(x(t),216,3,gold)+dot(x(d),216,3,blue);
+  const over=k>12;
+  const marker=over ? badge(199,50,"Above 12,000 ft",green,154) :
+    line(60,y,330,y,green,1,"3 3")+
+    (k ? cumulus(meet,y-2,.73) : "")+tick(meet,y,4,green)+
+    badge(meet>195 ? 111 : 281,y-15,k ? "≈ "+feet(height) : "At surface",green,103);
+  return legend+scale+field+trace+marker;
+}
+export function mount(host,opts={}) {
+  const {F,draw}=weatherWindow(host,"cloud-base","Rising air",251);
+  const saved=opts.draft?.state || {};
+  let t=saved.t ?? opts.t ?? 85, d=Math.min(t,saved.d ?? opts.d ?? 71), fieldFt=saved.fieldFt ?? 1300;
+  function update() {
+    const spread=t-d, k=spread/4.4, height=100*Math.round(10*k);
+    const point=k ? `About ${feet(height)} AGL` : "Saturated at the surface";
+    draw(plot(t,d,k,height),
+      `Surface air ${temp(t)}, dew point ${temp(d)}. ${k ? "The two cool at different rates and meet at about "+feet(height)+" above the field." : "They already match."}`,
+      point,
+      k ? `${temp(spread)} spread ÷ 4.4 × 1,000 ≈ ${feet(height)}. ${fieldFt ? `Add the ${feet(fieldFt)} field elevation for about ${feet(fieldFt+height)} MSL.` : `At sea level that’s about ${feet(height)} MSL.`}` :
+        `The spread is zero at the field (${feet(fieldFt)} MSL). Check the reported visibility and ceiling before assuming fog.`,
+      k ? "This estimates where rising surface air could form cumulus. Check the METAR for an observed ceiling." :
+        "Try raising the temperature. Watch how much farther the air has to rise to reach saturation.");
+  }
+  const dew=slider(F.ctrl,{label:"Dew point",min:20,max:100,value:d,fmt:temp,oninput:v=>{
+    d=Math.min(v,t);
+    if (v>t) dew.set(t,false);
+    update();
+  }});
+  slider(F.ctrl,{label:"Temperature",min:30,max:105,value:t,fmt:temp,oninput:v=>{
+    t=v;
+    if (d>t) { d=t; dew.set(t,false); }
+    update();
+  }});
+  slider(F.ctrl,{label:"Field elevation",min:0,max:10000,step:100,value:fieldFt,fmt:feet,oninput:v=>{fieldFt=v;update();}});
+  if (opts.draft) F.on(()=>{opts.draft.state={t,d,fieldFt};});
   update();
-  return { snapshot: () => ({ t, d }), destroy: () => F.destroy() };
+  return F;
 }

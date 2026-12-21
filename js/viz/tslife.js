@@ -1,18 +1,27 @@
-// Thunderstorm life cycle, side view (PHAK 12, Fig 12-28): cumulus (updrafts), mature (updrafts and downdrafts, rain or
-// hail, the most violent stage), dissipating (downdrafts). Hold a stage with
-// the controls, or loop through the three stages when motion is enabled.
-import { chips, row, sceneClock } from "./base.js?v=c7741bf882";
-import { pxScene, T, L, P, INK, GRAY } from "./kit.js?v=c7741bf882";
-import { selectedInk as GOLD } from "./wire-palette.js?v=c7741bf882";
-import { s, reduced } from "../core/util.js?v=c7741bf882";
-const ST = {
-  cu: ["Cumulus stage", "Updrafts build the cloud", "Warm, moist, unstable air rises in continuous updrafts and the cloud towers upward. There's little or no rain yet, because the updrafts hold the drops aloft."],
-  ma: ["Mature stage", "Rain or hail and downdrafts: the most violent", "Drops grow too heavy to hold up and rain or hail falls, dragging air down with it. Updrafts and downdrafts now sit side by side: severe turbulence, lightning, and a gust front where the downdraft spreads out along the ground. This is the most violent stage."],
-  di: ["Dissipating stage", "Downdrafts take over", "Downdrafts spread through the whole cell and cut off the warm, moist inflow. The rain tapers off and the cloud collapses, leaving the anvil top spread out by the winds aloft. It can still hold turbulence and hail."],
+// One ordinary cell in vertical section. Arrows remain readable without
+// motion. Rebuild the section only at phase boundaries or on a selection.
+import { chips, sceneClock } from "./base.js?v=c7741bf882";
+import { reduced } from "../core/util.js?v=c7741bf882";
+import { weatherWindow } from "./weather-window.js?v=c7741bf882";
+import { path, line, many, group, dot, label, gold, blue, dim, red } from "./plot.js?v=c7741bf882";
+import { steel, metal, badge } from "./drafting.js?v=c7741bf882";
+import { strip, snow, drop } from "./weather-art.js?v=c7741bf882";
+
+const stages={
+  cu:["Cumulus","Updrafts feed the tower",
+    "Moist, unstable air rises. The cloud builds vertically and the current holds small drops aloft.",
+    "A fast-growing tower can be turbulent before rain reaches the ground. Give it room early."],
+  ma:["Mature","Up and down together",
+    "Rain or hail falls. Descending air fans out on the ground while warm air still rises nearby. Expect the strongest turbulence here.",
+    "The gust front can reach the runway before the rain. Avoid takeoff or landing in the path of an approaching thunderstorm."],
+  di:["Dissipating","Downdrafts cut off the inflow",
+    "Sinking air spreads across the cell. Without its supply of warm, moist air, the tower erodes. The anvil can linger.",
+    "Fading rain can still hide hazardous winds. Keep clear of the cell and its anvil."],
 };
-const ORDER = ["cu", "ma", "di"], STAGE_S = 5;
-// Side profiles share a 300 × 200 grid. A broken cloud base and a few fine
-// internal contours give each stage depth without a filled silhouette.
+const order=Object.keys(stages);
+const secondsPerStage=6;
+
+// Same scale across all three stages. The top spreads downwind to the right.
 const CLOUDS = {
   cu: [
     "M92 140 C74 134 80 109 96 108 Q87 84 113 83 C103 61 130 43 147 52 C165 34 196 52 190 75 Q217 78 208 105 C228 113 226 136 205 140 Z",
@@ -28,73 +37,88 @@ const CLOUDS = {
   ],
 };
 
+
+function tower(stage) {
+  const [shape,folds]=CLOUDS[stage];
+  const inner={
+    cu:"M84 128Q86 110 111 119C110 91 143 94 149 106C156 74 197 87 196 110Q217 110 218 130L204 139H93Z",
+    ma:"M63 126Q69 95 89 93Q91 79 108 81C102 57 146 52 152 70C167 42 207 64 197 85Q221 94 219 111Q240 118 229 134L219 139H72Z",
+    di:"M98 131Q99 117 122 115Q114 89 144 93Q167 82 185 113Q203 117 198 132L190 139H109Z"
+  }[stage];
+  return group(path(shape,metal,1.4,stage==="di"?"#273d55":"#344e6d")+
+    path(inner,"#425e7b",1,"#1c3049")+
+    path(folds,steel,1)+
+    (stage==="cu" ? path("M123 61Q136 51 148 58C169 40 181 58 185 68M87 120Q91 110 102 112M197 86Q205 91 202 102",metal,1):
+      path("M84 31H122M195 24H242M138 35H194M66 22H89M150 23H178",metal,.7)+
+      many(6,i=>snow(89+i*21,35+(i%2)*8,.86)))+
+    many(8,i=>group(drop(0,0,.7)+drop(4,11,.51),116+i*10,104+i%3*6))+
+    path("M110 135H154M128 131H173M154 136H189",steel,.8),30,28);
+}
+
+// Stroke phase alone moves while a stage plays. Solid arrowheads show direction.
+function current(d,x,y,angle,c) {
+  return path(d,"#0a1422c4",5)+
+    `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="9 7" class="draft"/>`+
+    group(path("M-10 -5L0 0 -10 5 -8 0Z",c,1,c),x,y,angle);
+}
+
+function air(stage) {
+  if(stage==="cu")return current("M76 196Q163 192 163 134V100",163,100,-90,gold)+
+    current("M240 195Q193 187 193 140V119",193,119,-90,gold)+
+    badge(62,151,"Updraft",gold,81)+line(84,162,133,175,gold)+
+    label(180,241,"Warm inflow",gold);
+  const mature=stage==="ma";
+  const rain=many(mature?19:8,i=>{
+    const x=(mature?174:136)+i*(mature?4:10);
+    return `M${x} ${169+(3*i)%11}l-9 ${mature?42:28}`;
+  });
+  const fall=`<path d="${rain}" stroke="${blue}" stroke-width="1.2" stroke-dasharray="4 8" opacity="${mature?.7:.41}" class="rain"/>`;
+  const down=mature?204:177;
+  return fall+
+    current(`M${down-13} 92V166Q${down-13} 208 ${down-63} 208L${down-76} 208`,down-76,208,180,blue)+
+    current(`M${down+14} 84V163Q${down+14} 208 ${down+59} 208H307`,307,208,0,blue)+
+    badge(306,158,"Downdraft",blue,99)+line(267,169,down+25,183,blue)+
+    label(309,87,"Anvil",dim)+line(296,73,286,60,dim)+
+    (mature ? current("M39 200C144 207 144 166 144 136V67",144,67,-90,gold)+
+      badge(44,151,"Updraft",gold,80)+line(76,162,127,175,gold)+
+      path("M239 104L226 126 237 123 230 140 239 138 224 169 246 133 237 136 243 119 230 123Z","#ffdf82",1.1,"#ffda68")+
+      path("M240 142L244 148 243 158 M238 123L250 126 254 132",gold,1)+
+      path("M315 220Q343 179 288 182",red,2.3)+dot(316,219,2.5,red)+
+      line(316,219,303,237,red)+label(294,242,"Gust front",red,"end") :
+      current("M148 127Q148 169 105 183",105,183,160,blue)+
+      label(180,241,"Outflow spreads",blue));
+}
+
+function section(stage) {
+  return strip(221)+line(0,116,360,116,steel,.8,"4 5")+
+    label(13,108,"0 °C",dim,"start",14)+
+    order.map((k,i)=>label([58,175,294][i],19,(i+1)+" "+stages[k][0],
+      stage===k?gold:dim,"middle",14)).join("")+
+    line(12,27,348,27,"#36506c",1)+line(12+112*order.indexOf(stage),27,124+112*order.indexOf(stage),27,gold,2.4)+
+    tower(stage)+air(stage);
+}
+
 export function mount(host) {
-  let pick = reduced() ? "cu" : "auto";
-  const S = pxScene(host, { cls: "tsl", heading: true, corners: { tl: "Thunderstorm life cycle", tr: "PHAK 12" } }, draw);
-  const clock = sceneClock(S.F);
-  const options = [["cu", "Cumulus"], ["ma", "Mature"], ["di", "Dissipating"]];
-  if (!reduced()) options.unshift(["auto", "Loop"]);
-  chips(row(S.F.ctrl), options, pick, (v) => { pick = v || pick; clock.seconds = 0; S.redraw(); }, { label: "Stage" });
-  const stageAt = (t) => pick === "auto" ? ORDER[Math.floor(t / STAGE_S) % 3] : pick;
-  function draw(g, W, H, top) {
-    const ph = W < 520, st = stageAt(clock.seconds);
-    const gy = H - 36, h = gy - top, w = Math.min(W - 24, h * 1.7);
-    const X = (x) => W / 2 + (x - 150) * w / 300, Y = (y) => top + h * y / 200;
-    const label = { size: ph ? 11 : 13, mono: false };
-    L(g, 12, Y(90), W - 12, Y(90), { stroke: GRAY, w: 1, op: 0.48, dash: "5 5" });
-    T(g, W - 12, Y(90) - 6, "0 °C", { ...label, fill: GRAY, anchor: "end" });
-    L(g, 12, gy, W - 12, gy, { stroke: GRAY, w: 1 });
-    const cloud = s("g", { transform: `translate(${X(0)} ${top}) scale(${w / 300} ${h / 200})` }, g);
-    CLOUDS[st].forEach((path, i) => {
-      const edge = P(cloud, path, { stroke: i ? GRAY : "#c5dbf0", w: i ? 1.1 : 1.6, op: i ? 0.55 : 1 });
-      edge.setAttribute("vector-effect", "non-scaling-stroke");
-    });
-    const motions = [];
-    if (st !== "cu") {
-      T(g, X(271), Y(56), "Anvil", { ...label, fill: GRAY, anchor: "middle" });
-      const mature = st === "ma";
-      const paths = Array.from({ length: mature ? 12 : 6 }, (_, i) => {
-        const x = X((mature ? 150 : 123) + i * (mature ? 6 : 11));
-        return `M${x} ${Y(141) + i % 3 * 4} L${x - 9} ${gy - 10}`;
-      });
-      const rain = P(g, paths.join(" "), { stroke: GRAY, w: 1, op: mature ? 0.55 : 0.32, dash: "4 9" });
-      motions.push((t) => rain.setAttribute("stroke-dashoffset", -(t * 56 % 13)));
-    }
-    // Fixed arrowheads preserve the direction even in a paused frame. Only
-    // the dash offsets change between stage boundaries.
-    function draft(x, y1, y2, stroke) {
-      const x0 = X(x), y = Y(y2), dir = Math.sign(y2 - y1);
-      const trail = L(g, x0, Y(y1), x0, y, { stroke, w: 2, dash: "10 7" });
-      P(g, `M${x0 - 5} ${y - 7 * dir} l5 ${7 * dir} l5 ${-7 * dir} M${x0} ${y} v${-10 * dir}`, { stroke, w: 2.3 });
-      motions.push((t) => trail.setAttribute("stroke-dashoffset", -(t * 42 % 17)));
-    }
-    if (st !== "di") {
-      T(g, 12, Y(121), "Updraft", { ...label, fill: GOLD });
-      for (const x of st === "cu" ? [132, 165] : [106, 133]) draft(x, 181, st === "cu" ? 75 : 37, GOLD);
-    }
-    if (st !== "cu") {
-      T(g, W - 12, Y(121), "Downdraft", { ...label, fill: INK, anchor: "end" });
-      for (const x of st === "ma" ? [166, 193] : [132, 165]) draft(x, st === "ma" ? 48 : 68, 175, INK);
-    }
-    if (st === "ma") {
-      T(g, W - 12, gy - 21, "Gust front", { ...label, fill: INK, anchor: "end" });
-      for (const dx of [-1, 1]) {
-        const x = X(180 + dx * 88);
-        P(g, `M${X(180 + dx * 12)} ${gy - 10} H${x} m${-6 * dx} -5 l${6 * dx} 5 l${-6 * dx} 5`, { stroke: INK, w: 1.8 });
-      }
-    }
-    ORDER.forEach((k, i) => {
-      T(g, W * (0.18 + i * 0.32), gy + 23, ["1 Cumulus", "2 Mature", "3 Dissipating"][i],
-        { ...label, fill: k === st ? GOLD : GRAY, anchor: "middle", weight: k === st ? 700 : 500 });
-    });
-    clock.update = (t) => {
-      if (stageAt(t) !== st) return S.redraw();
-      for (const move of motions) move(t);
+  const {F,svg,draw}=weatherWindow(host,"tsl","One storm cell",251);
+  const clock=sceneClock(F);
+  let pick=reduced()?"cu":"auto";
+  const options=order.map(key=>[key,stages[key][0]]);
+  if(!reduced()) options.unshift(["auto","Loop"]);
+  chips(F.ctrl,options,pick,v=>{pick=v;clock.seconds=0;show();},{label:"Stage"});
+  const at=t=>pick==="auto"?order[Math.floor(t/secondsPerStage)%3]:pick;
+  function show(){
+    const key=at(clock.seconds);
+    const [name,title,detail,tip]=stages[key];
+    F.explainEl.firstElementChild.setAttribute("aria-live",pick==="auto"?"off":"polite");
+    draw(section(key),name+". "+detail,title,detail,tip);
+    const drafts=svg.querySelectorAll(".draft"), rain=svg.querySelector(".rain");
+    clock.update=t=>{
+      if(at(t)!==key) return show();
+      for(const d of drafts) d.setAttribute("stroke-dashoffset",-(t*38%16));
+      rain?.setAttribute("stroke-dashoffset",-(t*53%12));
     };
     clock.update(clock.seconds);
-    const [title, summary, explanation] = ST[st];
-    S.F.caption(summary, title);
-    S.F.explain(`${explanation} Every thunderstorm needs moisture, an unstable lapse rate and a lifting force. Stay at least 20 NM from a severe one, and never fly under it. <span class="src">PHAK 12</span>`);
   }
-  return { destroy() { S.F.destroy(); } };
+  show();
+  return F;
 }

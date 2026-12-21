@@ -394,6 +394,15 @@ group("gl7/fog", "PHAK Ch 12", [
   ["Advection fog", "Moist air moves over a colder surface and cools to saturation. It can arrive with wind and persist after sunrise."],
 ]);
 
+group("gl7/fog", "AWH Ch 18", [
+  ["Radiation fog|ground fog", "The ground loses heat under a clear sky and cools the air beside it to saturation. Light winds and low ground favor this overnight process."],
+  ["Upslope fog", "Moist air moves up rising terrain, expands and cools to saturation. The pass can be obscured even with a clear valley below."],
+  ["Steam fog|sea smoke", "Moisture evaporating from relatively warm water mixes into much colder air and condenses into shallow wisps."],
+  ["Frontal fog|precipitation fog|rain fog", "Precipitation evaporates into cooler air below the front. The added moisture can bring that air to saturation."],
+  ["Ice fog", "Tiny suspended ice crystals obscure visibility in extremely cold air. Freezing fog has liquid drops instead."],
+  ["Freezing fog|FZFG", "Fog containing supercooled liquid droplets. The drops can freeze on impact with the aircraft. Look for FZFG in a METAR."],
+]);
+
 group("gl7/mass", "PHAK Ch 12", [
   ["Air mass", "An extensive body of air with broadly similar temperature and moisture at a given level. Moving over a new surface changes it from below."],
 ]);

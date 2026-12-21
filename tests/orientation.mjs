@@ -31,7 +31,7 @@ try {
     ["fl5/what","slip",["fwd"],[-5]],
     ["gl3/load","loadfactor",["60","10"]],
     ["wx2/wca","xwind",["vectors"],[120,80,18,105]],
-    ["gl7/moist","cloudbase",[],[42,70]],
+    ["gl7/moist","cloudbase",[],[42,70,1700]],
     ["gl5/da","densalt",[],[2600,29.72,0]],
     ["ap5/bcn","lights",["beacon","mil"]],
     ["ap5/papi","lights",["papi"],[2.4]],
@@ -64,7 +64,7 @@ try {
     for (const viewport of [landscape,portrait]){
       const old=await v.elementHandle();
       await page.setViewportSize(viewport);
-      if (type==="densalt") {
+      if (type==="densalt" || type==="cloudbase") {
         // This layout now reflows in CSS. Its live readouts stay mounted.
         await page.waitForFunction(w=>innerWidth===w,viewport.width);
         assert.ok(await old.isVisible());
