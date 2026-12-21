@@ -126,4 +126,14 @@ export const transfers = {
     "Left", "Right",
     "OFF needs a working ground connection to each magneto. The broken wire leaves the left side ungrounded. Stay clear of the propeller and have the fault corrected."
   ],
+  "gl2-13": [
+    "A glowing deposit starts the burn as the piston rises, before the timed spark. Which event occurred first?",
+    "Preignition", "Detonation",
+    "The clue is the start before the spark. Detonation can follow when the remaining mixture burns abruptly, but the early start is preignition."
+  ],
+  "gl2-14": [
+    "In descent each intake stroke gets more air mass. If the fuel per stroke stays fixed, which way does the mixture move?",
+    "Leaner", "Richer",
+    "More oxygen for the same fuel makes a leaner mixture. Check the descent mixture procedure as altitude and power change."
+  ],
 };

@@ -51,7 +51,13 @@ function carbModel(THREE) { const K = modelKit(THREE), carb = new THREE.Group(),
   // fuel-injected induction: a straight duct (back half), air filter, spring-loaded alternate air door, fuel/air control unit
   const dprof = [new THREE.Vector2(R0, X0), new THREE.Vector2(R0, X1), new THREE.Vector2(R0 + WT, X1), new THREE.Vector2(R0 + WT, X0)];
   const dgeo = new THREE.LatheGeometry(dprof, 30, Math.PI / 2, Math.PI); dgeo.rotateZ(-Math.PI / 2);
-  const dsg = []; for (const sg of [1, -1]) dsg.push(X0, sg * R0, 0, X1, sg * R0, 0, X0, sg * (R0 + WT), 0, X1, sg * (R0 + WT), 0); [X0, -1.0, 0.6, X1].forEach((x) => dsg.push(...polySegs(ring(x, R0))));
+  const dsg=[];
+  // Gap in the upper wall at the spring-loaded door. The open face is
+  // drawn separately so its section has thickness at every viewing angle.
+  for(const y of [R0,R0+WT]){
+    dsg.push(X0,-y,0,X1,-y,0, X0,y,0,-.6,y,0, .5,y,0,X1,y,0);
+  }
+  [X0,-1.0,.6,X1].forEach(x=>dsg.push(...polySegs(ring(x,R0))));
   K.add("duct", inj, dgeo, dsg);
   const fg = new THREE.CylinderGeometry(R0 - 0.02, R0 - 0.02, 0.22, 24, 1, false, Math.PI / 2, Math.PI); fg.rotateZ(Math.PI / 2); fg.translate(-2.2, 0, 0);
   const fsg = []; for (let k = -4; k <= 4; k++) { const y = (k / 4.6) * R0, zz = -Math.sqrt(Math.max(0, R0 * R0 - y * y)); fsg.push(-2.2, y, 0, -2.2, y, zz); } fsg.push(...polySegs(ring(-2.2, R0 - 0.02)));
@@ -61,10 +67,32 @@ function carbModel(THREE) { const K = modelKit(THREE), carb = new THREE.Group(),
   // fuel/air control unit: a block under the duct downstream of the filter, fuel lines out to the engine
   const fcu = new THREE.BoxGeometry(1.2, 0.8, 0.9); fcu.translate(2.0, -(R0 + WT) - 0.45, -0.45);
   inj.add(new THREE.Mesh(fcu, new THREE.MeshBasicMaterial({ color: 0x0d0d10 }))); K.add("fcu", inj, null, [...Array.from(new THREE.EdgesGeometry(fcu, 30).attributes.position.array), 2.0, -(R0 + WT), -0.02, 2.0, -(R0 + WT) - 0.05, -0.02, 2.6, -(R0 + WT) - 0.45, -0.02, 3.3, -(R0 + WT) - 0.45, -0.02]);
-  return K.model({ carb, inj, valve, door, fuelM }); }
+  K.faceMat.color.setHex(0x0b1929);
+  flo.material.color.setHex(0xb9976e);
+  drm.material.color.setHex(0xbb7b29);
+  const steel=new THREE.MeshBasicMaterial({color:0x425d75,side:THREE.DoubleSide});
+  function wall(parent,profile){
+    const shape=new THREE.Shape(profile.map(([x,y])=>new THREE.Vector2(x,y)));
+    const face=new THREE.Mesh(new THREE.ShapeGeometry(shape),steel);
+    face.position.z=-.008;
+    parent.add(face);
+  }
+  for(const sign of [-1,1]){
+    wall(carb,[...xs.map(x=>[x,sign*hw(x)]),[X1,sign*(R0+WT)],[X0,sign*(R0+WT)]]);
+    for(const [x0,x1] of sign<0?[[X0,X1]]:[[X0,-.6],[.5,X1]]){
+      wall(inj,[[x0,sign*R0],[x1,sign*R0],[x1,sign*(R0+WT)],[x0,sign*(R0+WT)]]);
+    }
+  }
+  const brass=new THREE.MeshBasicMaterial({color:0xffc65b});
+  const hinge=(parent,x,y)=>{
+    const pin=new THREE.Mesh(new THREE.CircleGeometry(.095,16),brass);
+    pin.position.set(x,y,.04); parent.add(pin);
+  };
+  hinge(carb,TVX,0); hinge(inj,-.6,R0+WT);
+  return K.model({ colorSection:true,carb,inj,valve,door,fuelM }); }
 export function mount(host) {
-  let oat = 60, rh = 85, eng = "fp", pwr = "cruise", heat = false, filt = false, ice = 0, pen = 0, melt = 0;
-  const F = frame(host, { cls: "capin sec3d carb3d", corners: { tl: "Carburetor ice", tr: "PHAK 7 · POH 7" } });
+  let oat=60,rh=85,eng="fp",pwr="cruise",heat=false,filt=false,ice=0,pen=0,hadIce=false;
+  const F = frame(host, { cls: "capin sec3d carb3d", corners: { tl: "Carburetor ice", tr: "2,400 RPM" } });
   F.root.dataset.live = "1";   // the airflow drifts while on screen; zero frames offscreen
   const S = planeStage(F.stage, { model: carbModel, cg: [0, 0, 0], orbit: false, maxFps: 30, fov: 20, view: { tg: [0.1, -0.9, 0], az: 104, el: 24, d: 30, fov: 20 } });
   const M3 = S.P;
@@ -90,12 +118,12 @@ export function mount(host) {
       text.setAttribute("stroke-width", "3");
       text.setAttribute("paint-order", "stroke");
     };
-    if (!fi) { at([0, R0 + WT, 0], ph ? "venturi: up to 70 °F colder" : "venturi: up to 70 °F colder", { dy: -12, fill: rk ? COL.cyan : GRAY });
-      at([X0, 0, 0], heat ? "heated air" : `air ${oat} °F`, { dy: -10, anchor: "start", dx: -4, fill: heat ? WARM : INK });
+    if (!fi) { at([0, R0 + WT, 0], heat ? "Warm air through venturi" : "Venturi · cooling", { dy: -12, fill: rk ? COL.cyan : GRAY });
+      at([X0, 0, 0], heat ? "Heat" : `${oat} °F`, { dy: -10, anchor: "start", dx: -4, fill: heat ? WARM : INK });
       at([(BOWL.x0 + BOWL.x1) / 2, BOWL.y1, 0], "float bowl", { dy: 16 }); if (ph) at([NZX, LEVEL + 0.45, 0], "nozzle", { anchor: W<335 ? "end" : "start", dx: W<335 ? -5 : 5, dy: 4, fill: FUEL_T }); else at([NZX + 0.14, (BOWL.y0 + LEVEL) / 2 + 0.05, 0], "fuel nozzle", { anchor: "start", dx: 8, dy: 4, fill: FUEL_T });
       at([TVX, -(R0 + WT), 0], "throttle valve", ph ? { dy: W<335 ? 21 : 16, anchor: "start", dx: -14 } : { dy: 18 }); }
-    else { at([-2.2, -(R0 + WT), 0], filt ? "filter iced" : "air filter", { dy: 16, fill: filt ? ICE : GRAY }); if (ph) at([0.75, R0 + WT + 0.3, 0], filt ? "alt air door open" : "alt air door", { anchor: "start", dx: 8, dy: 0, fill: filt ? ACC : GRAY }); else at([-0.75, R0 + WT + 0.3, 0], filt ? "alternate air door open" : "alternate air door", { anchor: "end", dx: -6, dy: 0, fill: filt ? ACC : GRAY });
-      at([2.0, -(R0 + WT) - 0.85, 0], "fuel/air control unit", { dy: 18 }); at([X0, 0, 0], "air", { dy: -10, anchor: "start", dx: -4, fill: INK }); } }
+    else { at([-2.2, -(R0 + WT), 0], filt ? (W<343?"Iced":"Iced filter") : (W<343?"Filter":"Air filter"), { dy: 16, dx:-7, fill: filt ? ICE : GRAY }); at([.65,R0+WT+.25,0],filt?(ph?"Door open":"Alternate air door open"):(ph?"Air door":"Alternate air door"),{anchor:"start",dx:8,dy:0,fill:filt?ACC:GRAY});
+      at([2.0, -(R0 + WT) - 0.85, 0], W<392?"Fuel control":"Fuel/air control unit", { dy: 21 }); at([X0,0,0],filt?"":"Air",{dy:-10,anchor:"start",dx:-4,fill:filt?ICE:INK}); } }
   // ---------- 3D cues: streamlines, frost layers, inlet and outlet arrows ----------
   const NP = 46, xsF = Array.from({ length: NP }, (_, i) => X0 - 0.9 + ((X1 + 1.2 - (X0 - 0.9)) * i) / (NP - 1));
   const sl = [-0.62, -0.28, 0.28, 0.62].map((f) => ({ f, base: S.cueLine(NP, { width: 1, opacity: 0.16 }), dash: S.cueLine(NP, { dash: [0.36, 0.3], width: 1.4, opacity: 0.6 }), cold: S.cueLine(18, { dash: [0.36, 0.3], width: 1.6, opacity: 0.9, color: 0x4fc3e0 }) }));
@@ -104,11 +132,41 @@ export function mount(host) {
   // fuel: up the nozzle from below the float-bowl level into the throat, where the low pressure draws it out as spray
   const fuelL = S.cueLine(3, { width: 3, opacity: 0.95, color: 0x5b8fe8 }), spray = [0, 1, 2].map(() => S.cueLine(2, { dash: [0.12, 0.1], width: 1.6, opacity: 0.8, color: 0x8fb3f0 }));
   fuelL.set([[NZX, LEVEL - 0.25, 0.04], [NZX, -0.12, 0.04], [0.02, 0.0, 0.04]]);
+  const blockedFilter=Array.from({length:5},()=>S.cueLine(18,{width:2.6,opacity:0,color:0xabddff}));
   const valveAng = () => (pwr === "cruise" ? 62 : 14);   // degrees open from closed: cruise well open, low power nearly closed
-  function scene3d() { const fi = eng === "fi", rk = risk(oat, rh), cold = !fi && rk > 0, R = (x) => (fi ? R0 : hw(x));
+  function scene3d() { const fi = eng === "fi", rk = risk(oat, rh), cold = !fi && !heat && rk > 0, R = (x) => (fi ? R0 : hw(x));
     M3.carb.visible = !fi; M3.inj.visible = fi; fuelL.opacity = fi ? 0 : 0.95;
-    spray.forEach((sp, j) => { const a = (j - 1) * 0.16; sp.set([[0.05, 0, 0.045], [0.05 + 0.85 * Math.cos(a), 0.85 * Math.sin(a), 0.045]]); sp.opacity = fi ? 0 : 0.8; }); M3.valve.rotation.z = valveAng() * D; M3.door.rotation.z = filt ? 52 * D : 0;
-    sl.forEach((l) => { const pts = xsF.map((x) => [x, l.f * R(Math.max(X0, Math.min(X1, x))), 0.03]); l.base.set(pts); l.dash.set(pts); l.dash.opacity = 0.6;
+    spray.forEach((sp, j) => { const a = (j - 1) * 0.16; sp.set([[0.05, 0, 0.045], [0.05 + 0.85 * Math.cos(a), 0.85 * Math.sin(a), 0.045]]); sp.opacity = fi ? 0 : 0.8; }); M3.valve.rotation.z = valveAng() * D; M3.door.rotation.z = filt ? -66 * D : 0;
+    // A blocked filter stops the inlet stream. Draw a new path from inside
+    // the cowl through the moving door. The filter stays visibly iced.
+    blockedFilter.forEach((fr,j)=>{
+      fr.opacity=fi && filt ? .9 : 0;
+      if(fi && filt)fr.set(Array.from({length:18},(_,i)=>[
+        -2.45+j*.055+Math.sin(i*2.1+j)*.046,-.98+i*1.96/17,.06
+      ]));
+    });
+    sl.forEach(l=>{
+      const pts=xsF.map((x,i)=>{
+        if(fi && filt){
+          const t=i/(NP-1),u=1-t;
+          return [.13+l.f*.34+t*t*(X1+1.1-l.f*.34),2.23*u**4 + l.f*(1-u**3),.06];
+        }
+        const at=Math.max(X0,Math.min(X1,x));
+        const width=R(at)-(fi?0:ice*.2*Math.exp(-((at-.15)**2)));
+        let height=l.f*width;
+        if(!fi){
+          // Split around the butterfly plate. At low power the tips are
+          // close to the walls, leaving only narrow edge passages.
+          const a=valveAng()*D,side=Math.sign(l.f);
+          const tip=TVX-side*Math.sin(a)*(R0-.03);
+          const edge=Math.cos(a)*(R0-.03);
+          const near=Math.exp(-(((x-tip)/(pwr==="cruise" ? .62 : .53))**2));
+          const gapHeight=edge+(1-edge)*(.15+.8*Math.abs(l.f));
+          height+=near*(side*gapHeight-height);
+        }
+        return [x,height,.03];
+      });
+      l.base.set(pts); l.dash.set(pts); l.dash.opacity=fi && filt ? .95 : .66;
       const cp = Array.from({ length: 18 }, (_, i) => { const x = -WV * 0.8 + (WV * 2.1 * i) / 17; return [x, l.f * R(x), 0.04]; }); l.cold.set(cp); l.cold.opacity = cold ? 0.9 : 0; });
     // frost: layered contours inside the throat (both walls in the cut plane), plus rings at the throat and on the valve
     const th = !fi ? ice * THR * 0.42 : 0;
@@ -119,33 +177,58 @@ export function mount(host) {
     frostV.forEach((fr, j) => { if (fi || ice < 0.3) { fr.opacity = 0; return; } const o = (j ? -1 : 1) * 0.06; fr.set([[TVX - ex + o, ey, 0.05], [TVX + ex + o, -ey, 0.05]]); fr.opacity = 0.75 * ice; });
     inA.set([X0 - 1.5, 0, 0.05], [X0 - 0.3, 0, 0.05]); outA.set([X1 + 0.3, 0, 0.05], [X1 + 1.3, 0, 0.05]); S.kick(); }
   // in carb heat, the inlet arrow turns warm: rebuild it in the warm color only when the state flips
-  let warmA = null; const warm = (on) => { if (on && !warmA) { warmA = S.cueArrow({ color: 0xe0894a, width: 2.8, head: 0.38 }); } if (warmA) { warmA.set([X0 - 1.5, 0, 0.06], [X0 - 0.3, 0, 0.06]); warmA.opacity = on ? 1 : 0; } inA.opacity = on ? 0 : 1; };
+  let warmA = null; const warm = (on) => { if (on && !warmA) { warmA = S.cueArrow({ color: 0xe0894a, width: 2.8, head: 0.38 }); } if (warmA) { warmA.set([X0 - 1.5, 0, 0.06], [X0 - 0.3, 0, 0.06]); warmA.opacity = on ? 1 : 0; } inA.opacity = on||filt ? 0 : 1; };
   // ---------- strip under the stage: likelihood chart (carburetor engines) or the induction summary (fuel injected), and the gauge ----------
-  const strip = h("div", { class: "vstrip" }); F.stage.after(strip); const sv = s("svg", { class: "full", role: "img" }, strip); let sg = s("g", {}, sv);
-  const r0 = row(F.ctrl, "Engine"); chips(r0, [["fp", "Carb, fixed pitch"], ["cs", "Carb, constant speed"], ["fi", "Fuel injected"]], eng, (v) => { eng = v || "fp"; ice = 0; heat = false; filt = false; hc.set("off"); fc.set(null); syncRows(); upd(); }, { label: "Engine" });
+  const strip = h("div", { class: "vstrip" }); F.stage.after(strip); const sv = s("svg", { class: "full", role: "img" }, strip); const sg = s("g", {}, sv);
+  const r0 = row(F.ctrl, "Engine"); chips(r0, [["fp", "Carb · fixed pitch"], ["cs", "Carb · constant speed"], ["fi", "Injected 172S"]], eng, (v) => { eng = v || "fp"; ice = 0; heat = false; filt = false; pen=0; hadIce=false; shown=base(); hc.set("off"); fc.set(null); syncRows(); upd(); }, { label: "Engine" });
   const r1 = row(F.ctrl, "Air"); slider(r1, { label: "Outside air", min: 20, max: 110, value: oat, fmt: (v) => v + " °F", oninput: (v) => { oat = v; upd(); } });
   slider(r1, { label: "Humidity", min: 30, max: 100, value: rh, fmt: (v) => v + "%", oninput: (v) => { rh = v; upd(); } });
   const r2 = row(F.ctrl, "Power"); chips(r2, [["cruise", "Cruise"], ["desc", "Descent, low power"]], pwr, (v) => { pwr = v || "cruise"; upd(); }, { label: "Power" });
-  const r3 = row(F.ctrl, "Carb heat"); const hc = chips(r3, [["off", "Off"], ["on", "Full on"]], "off", (v) => { heat = v === "on"; hc.set(heat ? "on" : "off"); upd(); }, { label: "Carb heat" });
-  const r4 = row(F.ctrl, "Air filter"); const fc = chips(r4, [["blk", "Filter blocked by ice"]], null, (v) => { filt = v === "blk"; upd(); }, { label: "Air filter", toggle: true });
-  function syncRows() { const fi = eng === "fi"; r3.classList.toggle("off", fi); r4.classList.toggle("off", !fi); r3.querySelectorAll("button").forEach((b) => (b.disabled = fi)); r4.querySelectorAll("button").forEach((b) => (b.disabled = !fi)); }
+  const r3 = row(F.ctrl, "Carb heat"); const hc = chips(r3, [["off", "Off"], ["on", "Full on"]], "off", (v) => { heat = v === "on"; hadIce=heat && (ice>0 || hadIce); hc.set(heat ? "on" : "off"); upd(); }, { label: "Carb heat" });
+  const r4 = row(F.ctrl, "Air filter"); const fc = chips(r4, [["blk", "Block air filter with ice"]], null, (v) => { filt = v === "blk"; upd(); }, { label: "Air filter", toggle: true });
+  function syncRows(){
+    const injected=eng==="fi";
+    F.root.classList.toggle("injected",injected);
+    F.corner("tl",injected?"Full throttle":"Carburetor ice");
+    for(const el of [r1,r2,r3,r4]){
+      el.hidden=(el===r4)?!injected:injected;
+      el.querySelectorAll("button,input").forEach(n=>n.disabled=el.hidden);
+    }
+  }
   syncRows();
   let gauge = null;
-  const base = () => (pwr === "cruise" ? 1 : 0.62);
+  const base=()=>eng==="fi"||pwr==="cruise"?1:.62;
   function target() { const b = base(); let p = b * (1 - 0.3 * ice) - pen; if (eng === "fi" && filt) p = b * 0.9; return p; }
   let shown = 1;
-  const A = anim(F, (dt) => { let more = false;
-    if (eng !== "fi") { const rk = risk(oat, rh); if (heat) { if (ice > 0) { ice = Math.max(0, ice - 0.07 * dt); melt = ice > 0 ? 1 : 0; more = true; } else melt = 0; }
-      else if (rk && ice < 1) { ice = Math.min(1, ice + (rk === 2 ? 0.045 : 0.018) * (pwr === "desc" ? 1.6 : 1) * dt); more = true; } }
-    let m; [pen, m] = toward(pen, eng !== "fi" && heat ? 0.08 * base() : 0, 2.2, dt, 1e-4); more = more || m;
-    [shown, m] = toward(shown, target(), 2.5, dt, 1e-4); more = more || m; redraw(); return more; });
-  function upd() { redraw(); A.kick(); }
+  const A=anim(F,dt=>{
+    if(eng!=="fi"){
+      const rk=risk(oat,rh);
+      if(heat)ice=Math.max(0,ice-.18*dt);
+      else if(rk)ice=Math.min(1,ice+(rk===2 ? .125 : .064)*(pwr==="desc"?1.45:1)*dt);
+    }
+    let cost,needle;
+    [pen,cost]=toward(pen,heat ? .08*base() : 0,4.2,dt,1e-4);
+    [shown,needle]=toward(shown,target(),4,dt,1e-4);
+    redraw();
+    return cost||needle||heat&&ice>0||eng!=="fi"&&!heat&&risk(oat,rh)>0&&ice<1;
+  });
+  function upd(){
+    if(reduced()){
+      // Skip intermediate frames without hundreds of DOM writes.
+      if(heat || eng==="fi")ice=0;
+      else if(risk(oat,rh))ice=1;
+      pen=heat ? .08*base() : 0;
+      shown=target();
+    }
+    redraw();
+    if(!reduced())A.kick();
+  }
   function drawStrip(g, W) { const fi = eng === "fi", rk = risk(oat, rh), wide = W >= 600, pad = 16, Hh = wide ? 236 : 214;
     const cw = wide ? W * 0.62 : W * 0.6, gx0 = pad + (wide ? 50 : 40), gy0 = 34, gw = cw - gx0 - 8, gh = Hh - gy0 - 48;
     if (!fi) {
       const X = (tt) => gx0 + ((tt - 20) / 90) * gw, Y = (hh) => gy0 + gh - ((hh - 30) / 70) * gh;
       if (wide) { T(g, pad, 18, "Carburetor icing likelihood", { size: 12.2, fill: INK, weight: 600 }); T(g, cw, 18, "PHAK Ch 7", { size: 12.2, anchor: "end", fill: DIM }); }
-      else T(g, pad, 18, "Icing likelihood · PHAK 7", { size: 12.2, fill: INK, weight: 600 });
+      else T(g, pad, 18, "Ice potential · PHAK 7", { size: 12.2, fill: INK, weight: 600 });
       R(g, gx0, gy0, gw, gh, { fill: "#0d0d10", stroke: "rgba(242,241,236,.16)", sw: 1 });
       R(g, X(20), Y(100), X(100) - X(20), Y(50) - Y(100), { fill: rk === 1 ? "rgba(217,178,58,.30)" : "rgba(217,178,58,.13)" });
       R(g, X(20), Y(100), X(70) - X(20), Y(80) - Y(100), { fill: rk === 2 ? "rgba(217,73,62,.50)" : "rgba(217,73,62,.2)" });
@@ -153,7 +236,7 @@ export function mount(host) {
       for (let hh = 40; hh < 100; hh += 10) L(g, gx0, Y(hh), gx0 + gw, Y(hh), { stroke: "rgba(242,241,236,.07)", w: 1 });
       // region names sit on the side away from the plotted point so they never cover it
       const pt = Math.max(20, Math.min(110, oat));
-      T(g, pt > 45 ? X(20) + 6 : X(70) - 6, Y(90) + 4, "likely", { size: 12.2, anchor: pt > 45 ? "start" : "end", fill: INK, weight: 600 }); T(g, pt < 66 ? X(100) - 6 : X(20) + 6, Y(65) + 4, "possible", { size: 12.2, anchor: pt < 66 ? "end" : "start", fill: INK });
+      T(g, pt > 45 ? X(20) + 6 : X(70) - 6, Y(90) + 4, "higher", { size: 12.2, anchor: pt > 45 ? "start" : "end", fill: INK, weight: 600 }); T(g, pt < 66 ? X(100) - 6 : X(20) + 6, Y(65) + 4, "possible", { size: 12.2, anchor: pt < 66 ? "end" : "start", fill: INK });
       (wide ? [20, 40, 60, 80, 100] : [20, 60, 100]).forEach((tt) => T(g, X(tt), gy0 + gh + 14, String(tt), { size: 12.2, anchor: "middle", fill: GRAY }));
       [40, 50, 80, 100].forEach((hh) => T(g, gx0 - 5, Y(hh) + 4, String(hh), { size: 12.2, anchor: "end", fill: GRAY }));
       T(g, gx0 + gw / 2, gy0 + gh + 32, "Temperature °F", { size: 12.2, anchor: "middle", fill: GRAY });
@@ -165,30 +248,64 @@ export function mount(host) {
       // wide: key left, value right on one line; phone: key over value so the narrow column never collides
       if (wide) { T(g, pad, 18, "Fuel-injected induction", { size: 12.2, fill: INK, weight: 600 }); T(g, cw, 18, "POH 7", { size: 12.2, anchor: "end", fill: DIM }); }
       else T(g, pad, 18, "Fuel injection · POH 7", { size: 12.2, fill: INK, weight: 600 });
-      const rowsI = [["Carburetor ice", wide ? "none: no venturi, no carburetor" : "none: no venturi", INK], ["Impact ice", filt ? (wide ? "has blocked the air filter" : "blocked the filter") : (wide ? "can still block the air filter" : "can block the filter"), filt ? ICE : GRAY], ["Alternate air door", filt ? "open (suction)" : "closed", filt ? ACC : GRAY], ["Full-throttle power", filt ? "about 10% less" : "normal", filt ? INK : GRAY]];
+      const rowsI = [["Carburetor ice", "No carburetor", INK], ["Impact ice", filt ? (wide ? "filter blocked" : "blocks filter") : ("still possible"), filt ? ICE : GRAY], ["Alternate air door", filt ? "open (suction)" : "closed", filt ? ACC : GRAY], ["Full-throttle power", filt ? "about 10% less" : "normal", filt ? INK : GRAY]];
       rowsI.forEach(([k, v2, col], i) => { if (wide) { const y = 50 + i * ((Hh - 70) / 4); L(g, pad, y + 16, cw, y + 16, { stroke: "rgba(242,241,236,.07)", w: 1 }); T(g, pad, y, k, { size: 12.2, fill: GRAY }); T(g, cw, y, v2, { size: 13, anchor: "end", fill: col, weight: 600 }); }
         else { const y = 42 + i * 43; T(g, pad, y, k, { size: 12, fill: GRAY }); T(g, pad, y + 16, v2, { size: 12, fill: col, weight: 600 }); if (i < 3) L(g, pad, y + 25, cw, y + 25, { stroke: "rgba(242,241,236,.07)", w: 1 }); } }); }
     const gr = Math.min(wide ? 74 : 60, (W - cw - 24) / 2 - 4), gcx = cw + (W - cw) / 2, gcy = Hh / 2 + 2;
-    if (eng === "cs") gauge = dial(g, gcx, gcy, gr, { min: 10, max: 35, ticks: [10, 15, 20, 25, 30, 35], nums: [[15, "15"], [25, "25"]], title: "MAN PRESS", sub: "in. Hg", focus: true, value: 10 + shown * 14 });
+    if(fi)gauge=dial(g,gcx,gcy,gr,{min:0,max:100,ticks:[0,20,40,60,80,100],nums:[[20,"20"],[80,"80"]],title:"Power %",focus:true,value:shown*100});
+    else if (eng === "cs") gauge = dial(g, gcx, gcy, gr, { min: 10, max: 35, ticks: [10, 15, 20, 25, 30, 35], nums: [[15, "15"], [25, "25"]], title: "MAN PRESS", sub: "in. Hg", focus: true, value: 10 + shown * 14 });
     else gauge = dial(g, gcx, gcy, gr, { min: 0, max: 3000, arcs: [[2100, 2500, "green"]], reds: [2700], ticks: [500, 1000, 1500, 2000, 2500], nums: [[1000, "10"], [2000, "20"]], title: "RPM ×100", focus: true, value: 2400 * shown });
     return Hh; }
-  let lastLab = "";
-  function redraw() { const W = strip.clientWidth || 600; sg.remove(); sg = s("g", {}, sv); const Hh = drawStrip(sg, W); sv.setAttribute("viewBox", `0 0 ${W} ${Hh}`); sv.setAttribute("height", Hh); strip.style.height = Hh + "px";
-    scene3d(); warm(heat && eng !== "fi");
+  let lastLab="", lastScale="", lastNumber="", lastShape="";
+  function redraw(){
+    const W=strip.clientWidth||600,fi=eng==="fi",cs=eng==="cs";
+    // The plotted weather and scale are static as ice builds. Move the
+    // existing needle so a minor power change costs no new chart elements.
+    const scale=[W,eng,oat,rh,filt].join();
+    if(scale!==lastScale){
+      lastScale=scale;
+      sg.replaceChildren();
+      const height=drawStrip(sg,W);
+      sv.setAttribute("viewBox",`0 0 ${W} ${height}`);
+      sv.setAttribute("height",height); strip.style.height=height+"px";
+    }
+    const n=fi?shown*100:cs?10+shown*14:2400*shown;
+    const value=fi?Math.round(n)+"% power":cs?n.toFixed(1)+" inHg":Math.round(n/5)*5+" RPM";
+    if(value!==lastNumber){
+      lastNumber=value;
+      gauge.set(n);
+      F.corner("tr",value);
+      sv.setAttribute("aria-label",fi?"Full throttle, "+value+" relative to clear intake":
+        `${oat} °F and ${rh}% humidity. ${cs?"Manifold pressure ":""}${value}.`);
+    }
+    const shape=[eng,pwr,heat,filt,ice,risk(oat,rh)].join();
+    if(lastShape!==shape){lastShape=shape; scene3d();warm(heat);}
     // accent: the throttle valve on a carburetor; the filter and alternate air door when fuel injected
     const fk = eng === "fi" ? (filt ? "fi+" : "fi") : "carb"; if (fk !== focusSet) { const nm = fk === "carb" ? ["valve"] : fk === "fi+" ? ["door", "filter"] : ["filter"]; if (focusSet === null) S.highlight(nm); else S.focus(nm); if ((focusSet || "").slice(0, 2) !== fk.slice(0, 2) && focusSet !== null) { viewDur = 1200; band(); } focusSet = fk; } const key = [eng, heat, filt, oat, risk(oat, rh)].join(); if (key !== lastLab) { lastLab = key; labels(); }
-    const rk = risk(oat, rh);
+    const rk=risk(oat,rh);
     let cap;
-    if (eng === "fi") cap = filt ? ["Alternate air", "The filter is blocked, so engine suction opened the alternate air door. Expect about 10% less power at full throttle."] : ["Fuel injected", "No venturi, so no carburetor ice, but impact ice can still block the air filter."];
-    else if (heat && melt) cap = ["Carb heat on, ice melting", (eng === "cs" ? "Manifold pressure" : "RPM") + " dropped, and now rises as the ice melts. Keep full heat on until it's gone."];
-    else if (heat && ice <= 0) cap = ["Carb heat on, no ice", "Power dropped and stays down: no ice. Carb heat costs up to 15% power, so don't use it for takeoff."];
-    else if (ice > 0.05) cap = ["Ice building", (eng === "cs" ? "Manifold pressure drops; RPM stays the same. Apply full carb heat." : "RPM drops, maybe with roughness. Apply full carb heat.") + (pwr === "desc" ? " Low power in a descent is the most dangerous time." : "")];
-    else cap = [rk === 2 ? "Icing likely" : rk ? "Icing possible" : "Icing unlikely", rk ? "Worst below 70 °F and above 80% humidity; possible up to 100 °F and down to 50%." : "Outside the chart. Still watch for symptoms."];
-    F.caption(cap[0], cap[1]); }
-  const sro = new ResizeObserver(() => redraw()); sro.observe(strip); F.on(() => sro.disconnect());
+    if(fi)cap=filt?["Alternate air","Suction opens the door. Unfiltered air from the lower cowl bypasses the ice. This example loses about 10% power at full throttle."]:
+      ["Fuel injected","Fuel is added at the intake ports. Watch the normal path through the filter, then block it."];
+    else if(heat&&ice>0)cap=["Ice melting","Hot air initially costs power. As the ice clears, "+(cs?"manifold pressure":"RPM")+" recovers. Leave full heat on until clear in this example."];
+    else if(heat)cap=hadIce?["Ice cleared","The opening is clear again. The warm, less dense intake air still costs some power."]:
+      ["Heat on","Even with no ice, hot air reduces power. A drop alone doesn’t establish that ice was present."];
+    else if(ice>.05)cap=[!rk?"Ice remains":ice===1?"Restricted intake":"Ice building",
+      (cs?"Manifold pressure falls as the governor holds RPM.":"RPM falls. Rough running may follow.")+
+      " Try full carb heat."+(pwr==="desc"?" A nearly closed throttle makes a small buildup important.":"")];
+    else cap=[rk===2?"Higher potential":rk?"Ice possible":"Outside shaded bands",rk?
+      "Watch the throat and throttle. Which instrument moves first?":"These bands are approximate. Ice can form in other conditions too."];
+    F.root.dataset.airPath=fi?(filt?"alternate":"filter"):(heat?"heated":"carburetor");
+    F.caption(...cap);
+  }
+  let resizeFrame=0;
+  const sro = new ResizeObserver(() => {
+    if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{ resizeFrame=0; redraw(); });
+  });
+  sro.observe(strip);
+  F.on(()=>{sro.disconnect();cancelAnimationFrame(resizeFrame);});
   // labels follow the camera while it settles after a resize or a view change, then stay put
   S.setFlow(true, (now) => { if (now < labUntil) labels(); });
-  F.explain(`<p>Evaporating fuel and expanding air cool the venturi, so ice can form on a warm, humid day. Use full carb heat, never partial, and apply it before you reduce power for a descent. Your airplane's POH says when to use it.</p>`);
+  F.explain(`<p>Fuel evaporation and the pressure drop can cool air enough to form ice even on a warm day. Shaded bands show approximate conditions. Ice is possible outside them. This example uses full heat for ice. Follow your airplane’s handbook. <span class="src">PHAK 7, Fig 7-12 · 172S POH 7 · Accelerated, illustrative changes</span></p>`);
   band(); upd();
   return { destroy: () => { A.stop(); S.destroy(); F.destroy(); } };
 }

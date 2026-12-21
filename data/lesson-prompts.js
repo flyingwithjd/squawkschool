@@ -35,7 +35,7 @@ export const PROMPTS = {
   "gl2/ignition": ["Why would an unchanged RPM during a magneto check deserve attention?", "No drop"],
   "gl2/starting": ["What turns the crankshaft at the start, and what changes when you release the key?", "large gear"],
   "gl2/induct": ["Where does fuel meet air in each of the two induction systems?", "Fuel injection sprays"],
-  "gl2/mixture": ["What change on the tachometer would you watch for when adjusting the mixture?", "Leaning by RPM"],
+  "gl2/mixture": ["Why does the high-field takeoff example use the tachometer?", "Leaning by RPM"],
   "gl2/combust": ["How does the timing of the abnormal burn distinguish preignition from detonation?", "Preignition is"],
   "gl2/oilcool": ["How does the temperature reading change your interpretation of an oil pressure loss?", "Zero pressure"],
   "gl2/prop": ["As the airplane speeds up, how does a governor keep the propeller at the selected RPM?", "The governor"],

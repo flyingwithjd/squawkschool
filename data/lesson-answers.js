@@ -34,7 +34,7 @@ export const ANSWERS = {
   "gl2/ignition": "Both magnetos could still be firing on a single-magneto setting. A grounding fault can leave one live even with the switch off. Treat an unchanged RPM as an abnormal check.",
   "gl2/starting": "An electric starter turns the crankshaft through the ring gear. Releasing the key returns it to BOTH and normally disengages the starter. The running engine now turns the crankshaft.",
   "gl2/induct": "A carburetor mixes fuel and air before the mixture travels to the cylinders. In this fuel-injected 172S, each nozzle delivers fuel at its cylinder’s intake port.",
-  "gl2/mixture": "In the fixed-pitch cruise example, watch for RPM to rise to a peak as the mixture is leaned. Use the airplane’s handbook to set the final mixture.",
+  "gl2/mixture": "With a fixed-pitch propeller at full throttle on the ground, an increase in available power shows up as more RPM. This handbook uses maximum RPM for takeoff above 3,000 ft pressure altitude.",
   "gl2/combust": "Preignition starts the burn before the spark. Detonation is the abrupt combustion of the remaining unburned mixture after normal ignition has begun.",
   "gl2/oilcool": "Falling pressure with rising temperature suggests a real lubrication problem and possible engine failure. Normal temperature alone doesn’t rule out trouble. Follow the airplane’s low oil pressure checklist.",
   "gl2/prop": "Within its governing range, the governor increases blade pitch. The coarser blades absorb more power and prevent RPM from rising above the selected setting.",

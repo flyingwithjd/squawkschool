@@ -212,6 +212,12 @@ group("gl2/induct", "PHAK Ch 7", [
   ["Sea level engine", "An engine whose rated takeoff power is specified at sea level and normally falls as altitude increases."],
 ]);
 
+group("gl2/mixture", "C172S POH Sec 4", [
+  ["Rich of peak|ROP|rich of peak EGT", "A mixture with more fuel than the peak exhaust gas temperature setting at the same airflow. From peak, adding fuel lowers EGT on the rich side."],
+  ["Lean of peak|LOP|lean of peak EGT", "A mixture with less fuel than the peak exhaust gas temperature setting at the same airflow. Approval depends on the engine and airplane. Check the handbook."],
+  ["Lean Assist|ΔPEAK|delta peak|G1000 lean assist", "A display aid for finding peak exhaust gas temperature and tracking the difference from it. A negative difference can appear on either side of peak."],
+]);
+
 group("gl2/elec", "PHAK Ch 7", [
   ["Alternating current|A.C.", "An electrical current that reverses direction periodically. An alternator can generate it internally and use rectifiers to supply direct current to the bus."],
   ["Inverter", "Converts DC power into AC for equipment that needs it. A working battery alone cannot prove that an AC instrument has power."],

@@ -2939,3 +2939,21 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   .viz.sec3d .ctrl .chips { gap:5px; }
   .viz.sec3d .ctrl { padding-inline:9px; }
 }
+
+/* Controls line up with the richer-to-leaner chart and its reference cylinder. */
+.viz.mixture .corner.tr, .viz.carb3d .corner.tr { color:var(--acc); font-variant-numeric:tabular-nums; }
+.viz.mixture[data-mixture="lop"] .corner.tr, .viz.mixture[data-mixture="toolean"] .corner.tr { color:#ffb4a8; }
+.viz.carb3d .ctrl-row[hidden],.viz.carb3d .ctrl-live:has(.ctrl-row[hidden]) { display:none; }
+:is(.reader,.lab-practice) .viz.paired.mixture .ctrl .chips { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; flex:1 0 100%; gap:4px; }
+:is(.reader,.lab-practice) .viz.paired.mixture .ctrl .chips[aria-label="Altitude"] { grid-template-columns:repeat(3,minmax(0,1fr)); }
+:is(.reader,.lab-practice) .viz.paired.mixture .ctrl .chip { padding:5px 2px; min-height:44px; text-align:center; font-size:13px; }
+@container lesson-visual (max-width:674px) {
+  :is(.reader,.lab-practice) .viz.paired.mixture .ctrl-lab { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+  :is(.reader,.lab-practice) .viz.paired.mixture > .ctrl { padding:6px 9px; gap:5px; }
+  :is(.reader,.lab-practice) .viz.paired.mixture .stage { height:clamp(400px,90cqi,465px); min-height:400px; }
+  :is(.reader,.lab-practice) .viz.paired.carb3d > .ctrl { padding:7px 9px; gap:6px; }
+  :is(.reader,.lab-practice) .viz.paired.carb3d .ctrl .chip { padding-inline:7px; min-height:44px; }
+}
+@container lesson-visual (min-width:341px) and (max-width:674px) {
+  :is(.reader,.lab-practice) .viz.paired.mixture .ctrl .chips[aria-label="Compare EGT"] { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}

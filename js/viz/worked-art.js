@@ -109,13 +109,39 @@ const charts = {
       +line("M21 141L44 58M280 141L256 58",soft,1.2);
   },
   fire(i) {
-    const burn=i?75:111;
-    return line("M20 109H280",soft)+arrow(244,109,282,109,soft,1)+label(148,133,"Time in the cylinder →",soft)+
-      line("M108 32V109",cyan,1.5,"4 3")+label(108,22,"Spark",cyan)+
-      solid(`M${burn} 106 Q${burn+42} 11 ${burn+81} 57 Q235 102 273 103 V109H${burn}Z`,i?"#443128":"#254352")+
-      line(`M20 105H${burn} Q${burn+42} 11 ${burn+81} 57 Q235 102 273 103`,i?gold:cyan,2.4)+
-      dot(burn,105,4,gold)+label(220,22,"Pressure",soft)+
-      label(i?47:49,66,i?"Early":"Normal",pale)+line(`M53 71L${burn} 100`,gold);
+    // All three views share the spark marker and time base. The curves
+    // isolate combustion from compression. They are not pressure data.
+    const early=i===1,shock=i===2,c=i?risk:gold;
+    const plug=(x,tilt)=>at(x,37,tilt,1,
+      rect(-3.5,-17,7,10,"#aebcd1",1)+rect(-5,-11,10,5,dim,1,ink)+
+      rect(-3.8,-6,7.6,12,"#506885",.5,soft)+line("M-4-3H4M-4 0H4M-4 3H4M0 6V9M3 6V11H0",ink,1.35));
+    const flame=(x,y,a)=>at(x,y,a,1,
+      solid("M-11-1Q-20 9-11 17Q-6 24 7 21Q20 18 14 5L10-1Z","#ad5332",gold)+
+      solid("M-7-2Q-14 7-6 14Q-1 17 7 14Q14 7 6-2Z",gold)+
+      solid("M-5 0Q-8 10 1 11Q7 8 5 0Z","#fff2c0"));
+    const engine=at(8,1,0,1,
+      times(9,j=>rect(3,41+6*j,95,2.5,"#425972",1))+
+      solid("M10 107V36L32 23H68L90 36V107Z","#344b64",soft)+
+      solid("M17 106V40L35 31H65L83 40V106Z",bg,dim)+
+      times(18,j=>dot(21+(j*23)%60,44+(j*13)%32,1,"#64839f"))+
+      (early?flame(18,65,-90)+dot(19,65,5,"#d64832",risk,2)+dot(19,65,2,pale):
+        flame(34,48,-10)+flame(66,48,10))+
+      (shock?at(50,71,0,1,solid("M-7-3L-11-12L-3-7L0-15L4-8L13-13L9-4L16 0L7 2L9 8H-9L-7 2L-16-1Z","#e84d34",gold,1.5)+dot(0,-1,5,pale)):"")+
+      plug(31,-17)+plug(69,17)+
+      rect(18,80,64,29,"#627f97",2,soft)+rect(18,81,64,5,soft,2)+
+      line("M19 89H81M19 93H81M19 97H81",bg,2)+
+      solid("M40 118L43 106H57L60 118Z","#536a84",dim)+dot(50,106,7,bg,soft)+dot(50,106,3,dim)+
+      label(50,135,early?"Hot spot":shock?"End gas":"Plugs",c,12.5));
+    const normal="M173 107C183 107 185 54 216 54S260 99 287 103";
+    const d=early?"M143 107C155 107 160 41 192 41S245 99 287 103":shock?
+      "M173 107Q184 106 191 78L197 62L200 31L204 58L209 39L213 58L218 48L223 57L227 53Q254 96 287 103":normal;
+    const onset=early?143:173;
+    return engine+label(201,18,"Burn pressure",ink,12.6)+
+      line("M121 31V108H289M121 49H289M121 79H289",dim,.8)+
+      solid(`${d}V107Z`,early||shock?"#472d2b":"#3c3224")+
+      (i?line(normal,soft,1.4,"4 3"):"")+line("M121 107H"+onset+d,c,2.2)+
+      line("M168 29V114",cyan,1.6,"3 2")+dot(onset,107,3.8,c,bg)+
+      label(168,131,"Spark",cyan)+label(245,131,"Time →",soft);
   },
   weight(i) {
     return profile(74,46,-4,2.35)+label(215,36,i?"Lighter":"Heavier",soft,14)+

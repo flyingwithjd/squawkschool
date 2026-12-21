@@ -160,4 +160,28 @@ export const reasoning = {
     find: "starter contactor,starter motor stuck,ammeter after start,discharge,cranking current,duty cycle",
     source: "PHAK 7 · AFH 2 · POH 3, 4",
   },
+  "induct": {
+    question: "Why might carburetor ice be hard to catch on descent?",
+    why: "With the throttle already partly closed, a little ice takes up a large share of the remaining opening. The pilot already expects low power, so the loss can go unnoticed until the next power change.",
+    change: "The propeller governor is holding the selected RPM. Where else might the loss show?",
+    answer: "Watch for falling manifold pressure. While the governor can change blade angle, RPM can stay steady even as the flow of air into the engine falls.",
+    find: "carb ice in descent,low manifold pressure,constant speed propeller,carburetor heat",
+    source: "PHAK 7",
+  },
+  "mixture": {
+    question: "Does −50 °F on Lean Assist tell you which side of peak you’re on?",
+    why: "Both adding and removing fuel from peak can lower EGT by 50 °F. Hold the other conditions steady and compare fuel flow with the value at the first cylinder’s peak. The recommended cruise setting in this example is on the higher fuel flow side.",
+    change: "In this 172S at 65% power, the engine runs rough at best economy. Which way do you move from peak?",
+    answer: "Enrich toward the recommended 50 °F rich of peak setting. This handbook does not approve leaning beyond the first cylinder’s peak. For persistent roughness, use the appropriate checklist.",
+    find: "lean assist,rich of peak,lean of peak,negative EGT difference,which cylinder peaks",
+    source: "POH 4",
+  },
+  "combust": {
+    question: "What makes an early burn particularly hard on the piston?",
+    why: "The hot gas expands while the piston is still coming up. The connecting rod must push against that extra pressure, and the gas heats up further as it is compressed. A hot spot can start the burn before the scheduled spark.",
+    change: "The spark fires on time but the last pocket of mixture ignites abruptly. Is that still preignition?",
+    answer: "That sequence describes detonation. A normal start is followed by a sudden burn of the remaining mixture. Either fault can overheat the engine, so a high temperature reading alone does not separate them.",
+    find: "early ignition,preignition vs detonation,abnormal combustion,pressure spike",
+    source: "PHAK 7",
+  },
 };
