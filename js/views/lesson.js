@@ -80,6 +80,7 @@ const views = {
   "gl9/kinds": ["When to land", "Rescue systems"],
   "gl9/terrain": ["Glide range", "Spot the hazard"],
   "gl9/eft": ["Height remaining", "The turn back"],
+  "gl9/ctrl": ["Control failures", "Pitch control"],
   "gl9/systems": ["System faults", "Blank display"],
   "wx3/mech": ["Gust factor", "Find the lee"],
   "wx1/comp": ["Runway", "Read the chart"],

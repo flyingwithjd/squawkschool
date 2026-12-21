@@ -37,34 +37,42 @@ export default {
       viz: [{type:"experiment",opts:{id:"escape"}},{type:"turn-cost"}],
       kdr: { k: "Engine failure during and after takeoff; why the turn back fails.", d: "Brief the plan before every takeoff; pitch for glide immediately.", r: "Low-altitude turns, stall and spin.", codes: ["PA.IX.B.K1", "PA.IX.B.K2a", "PA.IX.B.K2c"] } },
     { id: "descent", label: "Emergency descent · AFH 18", title: "Emergency descent",
-      body: `<p>An uncontrollable fire or sudden loss of cabin pressure may require a rapid descent. Follow the <strong>specific emergency checklist</strong>. Clear the area below for traffic, obstacles and an eventual landing. Radio calls and troubleshooting come after control of the airplane.</p>
-<p>For a simulated emergency descent the handbook describes an initial bank of about 30–45° to maintain positive loading and help clear the area. The manufacturer’s procedure governs power, propeller setting, configuration and speed. Respect airspeed limits for the airframe, gear and flaps, and the limitations for turbulent air. <span class="src">AFH 18</span></p>
-<p>Watch the altitude trend. Wind, terrain and distance to a suitable landing site change your options. Start recovering with room to spare. In training, prolonged idle descents can cool a piston engine excessively.</p>${CFI}`,
+      body: `<p>A descent rate of 2,000 ft/min could cost you all the height above a ridge in 30 seconds. The first question is <strong>how much room can I use?</strong> An uncontrolled fire or sudden depressurization may demand a rapid descent. Fly the airplane, use the applicable checklist and check below for traffic, obstacles and landing options.</p>
+<p>In a <strong>simulated</strong> emergency descent the handbook describes an initial 30–45° bank to maintain positive loading and help clear the area. Follow the airplane’s procedure for power, propeller, configuration and speed. End the exercise once stabilized. A long idle descent can cool a piston engine excessively. <span class="src">AFH 18</span></p>
+<p>Watch the altitude and descent rate against terrain ahead. Cross-check attitude and airspeed. Respect [[VNE]], the applicable [[VFE]] with flaps extended and [[VLE]] with retractable gear down. Account for turbulence and the applicable maneuvering speed. Begin recovery with room for the airplane to respond. <span class="src">AFH 18</span></p>${CFI}`,
       viz: { type: "worked", opts: { example: "gl9/descent" } },
       kdr: { k: "Situations that need an emergency descent; configuration and airspeed limits.", d: "Brief the specific procedure, check below and choose a recovery altitude.", r: "Exceeding V<sub>NE</sub> or V<sub>FE</sub>; recovering too low.", codes: ["PA.IX.A.K1", "PA.IX.A.K2", "PA.IX.A.K3", "PA.IX.A.K4", "PA.IX.A.R1", "PA.IX.A.R2", "PA.IX.A.R3", "PA.IX.A.R4"] } },
     { id: "fire", label: "Fires · AFH 18 · C172S POH 3", title: "Engine, electrical and cabin fires",
-      body: `<p><strong>Where is the heat coming from?</strong> Fly the airplane, act promptly on the appropriate fire checklist and get on the ground as soon as possible. The steps vary with the installation.</p>
-<p><strong>Engine fire in flight.</strong> Smoke or flames at the cowling call for immediate action. In the conventional 172S example, stop fuel flow with idle cutoff and the fuel shutoff valve, turn off fuel pump and master, close cabin heat and air, then establish 100 KIAS. The handbook allows a higher airspeed within limits if fire persists. Commit to a forced landing without a restart.</p>
-<p><strong>Electrical fire.</strong> Burning insulation is a clue. Remove the power sources as directed. On the Nav III trainer this includes the standby battery as well as the master. Close vents and cabin heat to avoid drafts, use the extinguisher and follow the switch sequence for that panel. Leave open breakers out. Restore essential power only as the checklist permits after the fire is out.</p>
-<p><strong>Cabin fire.</strong> Isolate the source and use the extinguisher. Ventilate once the fire is out. If airflow makes smoke worse, close the vents again. <span class="src">AFH 18 · 172S POH §3</span></p>`,
+      body: `<p><strong>Where is the heat coming from?</strong> Keep control, use the applicable fire checklist immediately and get on the ground as soon as possible. These clues help you choose the procedure. The panel matters.</p>
+<p><strong>Engine fire in flight.</strong> Thick black smoke can suggest an oil fire, bright orange flames a fuel fire. Act immediately. A cowling can hide a fire that’s still burning. The round-gauge 172S procedure cuts off mixture and fuel, then switches off the pump and master. Cabin heat and air go off except for the overhead vents. Establish 100 KIAS. If fire persists, follow the handbook’s guidance on increasing glide speed within limits. Make a forced landing. Never attempt a restart after an engine fire. <span class="src">172SIM §3 · AFH 18</span></p>
+<p><strong>Electrical fire.</strong> Burning insulation or smoke at the panel suggests a circuit is heating up. A standby battery can still feed that circuit. The Nav III example switches off standby first, then master, closes vents, heat and air, and uses the extinguisher if available. Follow the remaining switch sequence. Leave tripped breakers out. Restore essential power only as directed after the fire is out. <span class="src">172SPHBUS §3</span></p>
+<p><strong>Cabin fire.</strong> For smoldering fabric in the round-gauge 172S, turn the master off, close vents, cabin air and heat to reduce drafts and use the extinguisher. Once certain the fire is out, ventilate. Close vents immediately if they make smoke worse. Land as soon as possible. <span class="src">172SIM §3</span></p>`,
       viz: { type: "emergflow", opts: { set: "fire" } },
-      body2: `<p class="note"><strong>In the airplane:</strong> find the extinguisher on your preflight and know how to release it. The checklist warns you to ventilate the cabin after you've discharged the extinguisher and you're sure the fire is out. <span class="src">C172S POH 3</span></p>${CFI}`,
+      body2: `<p class="note">On preflight, find the extinguisher, check its condition and practice reaching its release with the belt fastened. Compare the fire checklists in your airplane. Which ones call for closing the vents?</p>${CFI}`,
       kdr: { k: "Causes and remedies for smoke or fire.", d: "Identify the type of fire, cut off its fuel or power, land.", r: "Opening vents too early; restarting after an engine fire.", codes: ["PA.IX.C.K3", "PA.IX.D.K2"] } },
-    { id: "ctrl", label: "Flight control malfunctions · AFH 18", title: "No flaps, split flaps, broken cable",
-      body: `<p><strong>Total flap failure:</strong> a no-flap landing needs substantially more runway, up to about 50% more. Fly a wider, longer pattern so you don't have to dive; the nose sits higher on final, which can hide the runway and feel like a stall. Expect more float in the flare, and don't flare so much you strike the tail. <span class="src">AFH 18</span></p>
-<p><strong>Asymmetric (split) flaps:</strong> one flap moves and the other doesn't. You'll see a pronounced <strong>roll toward the wing with the least flap</strong>. Counter with opposite aileron, plus rudder against the drag-induced yaw. It can take nearly full aileron. Fly the approach faster than normal, don't land with a crosswind from the side of the extended flap, and fly it onto the runway; don't flare into an asymmetric stall. <span class="src">AFH 18</span></p>
-<p><strong>Loss of elevator control:</strong> most elevators use separate up and down cables, so one break leaves partial control. Lost up-cable: trim well nose-up and use forward pressure to fly (less forward pressure raises the nose). Lost down-cable: trim nose-down and use back pressure. If the linkage breaks entirely, the trim tab can still move the elevator a little, usually enough for a landing. A jammed elevator leaves only power and flaps. <span class="src">AFH 18</span></p>`,
-      viz: { type: "emergflow", opts: { set: "ctrl" } },
-      body2: `<p class="note"><strong>In the airplane:</strong> practice pitch control with power and trim alone at altitude with your CFI. It's the same skill that saves you with a jammed or disconnected elevator. ${"Confirm with your CFI and your aircraft's POH."}</p>`,
-      kdr: { k: "Flap malfunctions; inoperative or disconnected elevator; trim as a backup.", d: "Recognize a split flap by the roll; use trim and power for pitch.", r: "Excessive flare with a split flap; landing with a crosswind on the deployed side.", codes: ["PA.IX.C.K2e", "PA.IX.C.K2f"] } },
+    { id: "ctrl", label: "Flight control malfunctions · AFH 18", title: "Flap and elevator failures",
+      body: `<p>You select flaps on final. The nose looks higher than usual, or the airplane suddenly rolls. Those are different clues.</p>
+<p><strong>Both flaps stay up.</strong> Less drag and possibly a higher approach speed can mean more float. Recheck landing performance. The handbook warns that a no-flap landing may need about 50% more runway. Allow room for a shallower approach, expect a higher nose attitude and guard against excess speed and a tail strike. <span class="src">AFH 18</span></p>
+<p><strong>[[Asymmetric flap extension]].</strong> Extra lift on the right can drop the left wing. Added drag on the right can pull the nose right. Use aileron against the roll and rudder against the yaw. You may need nearly all your roll control. Avoid a crosswind from the deployed side. The handbook calls for higher approach speed, a restrained flare and a safe margin above the flaps-up stall speed through touchdown. <span class="src">AFH 18</span></p>
+<p>The handbook calls this emergency “split flaps.” In a lesson on wing design, a [[split flap|Split flap]] describes how one flap is built.</p>`,
+      viz: [{ type: "emergflow", opts: { set: "ctrl" } }, { type: "worked", opts: { example: "gl9/ctrl" } }],
+      body2: `<h3>Can the elevator still move?</h3>
+<p>In the handbook’s two-cable example, a broken <strong>up cable</strong> means pulling back has no effect. Nose-up trim supplies the missing tendency. The pilot can push to lower the nose and ease that pressure to raise it. With the <strong>down cable</strong> broken, the example uses nose-down trim and varying back pressure. <span class="src">AFH 18</span></p>
+<p>If the linkage disconnects completely, air loads on a working [[trim tab|Trim tab]] can still move a free elevator. With a <strong>jammed elevator</strong>, the tab cannot move the surface. Only limited pitch changes may be possible through power and configuration. Get help and use the specific procedure. <span class="src">AFH 18</span></p>
+<p>The round-gauge 172S example with working trim starts at about 65 KIAS in level flight with flaps at 20°. Control the glide angle with power. Reducing power in the flare tends to lower the nose, so the procedure then coordinates nose-up trim and power for touchdown. <span class="src">172SIM §3</span></p>${CFI}`,
+      kdr: { k: "Flap malfunctions; inoperative or disconnected elevator; trim as a backup.", d: "Recognize uneven flap deployment and distinguish a cable failure from a jam.", r: "Running out of roll control with a crosswind on the deployed side.", codes: ["PA.IX.C.K2e", "PA.IX.C.K2f"] } },
     { id: "gear", label: "Landing gear · AFH 18 · C172S POH 3", title: "Landing gear problems",
-      body: `<p>The 172S has fixed gear, but tires fail. <strong>Flat main tire:</strong> normal approach, full flaps, touch down on the good main first and hold the flat one off with aileron as long as you can; steer with the brake on the good wheel. <strong>Flat nose tire:</strong> land on the mains and hold the nose off; once it's down, keep full up elevator as you slow. <span class="src">C172S POH 3</span></p>
-<p>In retractable airplanes, if the gear won't come down by the normal or alternate method, choose an airport with crash and rescue equipment, and ask for it to stand by. A smooth hard runway usually does less damage than rough grass, but it makes sparks. If one main is up, burn fuel from that side and hold that wing up with aileron as long as possible; expect a strong yaw toward it when it touches. <span class="src">AFH 18</span></p>${CFI}`,
+      body: `<p>The 172S has fixed gear. Even so, one damaged tire can change how the airplane tracks on the runway. More drag on one side can pull you toward that side as the wheel takes weight.</p>
+<p><strong>Flat main tire.</strong> In the 172S example, fly a normal approach with 30° of flaps. Touch down on the good main tire first. Keep the flat tire off with aileron as long as possible. Use the brake on the good wheel as needed for directional control. <span class="src">172SIM §3</span></p>
+<p><strong>Flat nose tire.</strong> Fly a normal approach with flaps as needed. Land on the mains. Use elevator to hold the nosewheel off as long as possible. Once it touches, the procedure calls for full up elevator as you slow to a stop. <span class="src">172SIM §3</span></p>`,
+      viz: { type: "worked", opts: { example: "gl9/gear" } },
+      body2: `<p><strong>What if a leg won’t extend?</strong> On a retractable airplane, use the normal and alternate procedures. Request emergency services and choose an airport with rescue facilities if possible. A smooth, hard runway can reduce damage compared with rough grass, though sparks are a fire risk. <span class="src">AFH 18</span></p>
+<p>If one main stays up, the airplane can veer sharply toward that side as the wing touches. How long the wing can stay up, the room available either side and the option of retracting all gear matter. Follow that airplane’s handbook. <span class="src">AFH 18</span></p>${CFI}`,
       kdr: { k: "Landing gear malfunctions and flat tires.", d: "Keep weight off the failed side as long as possible.", r: "Braking hard on a flat tire; landing without rescue support available.", codes: ["PA.IX.C.K2e"] } },
     { id: "systems", label: "System malfunctions · AFH 18", title: "Electrical, pitot-static, engine gauges",
-      body: `<p><strong>Low voltage and a discharge</strong> · The battery may be carrying the load. Use the correct checklist, conserve power as directed, communicate while able and plan to land promptly. Equipment and battery condition determine what remains available. Changes in current can also affect compass deviation. Check the aircraft’s guidance. <span class="src">AFH 18 · PHAK 8 · POH 3</span></p>
-<p><strong>Static blockage</strong> · In a descent, pressure trapped at a higher altitude can leave the altimeter reading high and the airspeed reading fast. With a partial blockage the indications can lag. Cross-check the trend and follow the POH for the alternate static source and corrections. Backup instruments may share the same ports. <span class="src">PHAK 8 · AFH 18</span></p>
-<p><strong>Low oil pressure</strong> · In the training 172S, normal oil temperature leaves several possible causes, including a faulty indication. Land at the nearest airport to investigate. A total loss of pressure with rising temperature warns that the engine may fail soon. Follow the POH immediately. Reduce power, pick a suitable forced-landing site and use only the power needed to reach it. <span class="src">C172S POH Sec 3 · AFH 18</span></p>`,
+      body: `<p><strong>Low voltage and a discharge.</strong> The battery may be carrying the load. Use the correct checklist, conserve power as directed, communicate while able and plan to land promptly. Equipment and battery condition determine what remains available. Changes in current can also affect compass deviation. Check the aircraft’s guidance. <span class="src">AFH 18 · PHAK 8 · POH 3</span></p>
+<p><strong>Static blockage.</strong> In a descent, outside pressure rises. Lower pressure trapped in the static line can leave the altimeter reading high. The airspeed indicator subtracts too little static pressure from pitot pressure, so it reads fast. With a partial blockage the indications can lag. In the 172S, use the alternate static source as directed and check the Section 5 corrections. In the round-gauge example, with windows closed and within the normal operating range, the change can be up to 4 knots and 30 ft. Backup instruments may share the same ports. <span class="src">PHAK 8 · AFH 18</span></p>
+<p><strong>Low oil pressure.</strong> In the training 172S, normal oil temperature leaves several possible causes, including a faulty indication. Land at the nearest airport to investigate. A total loss of pressure with rising temperature warns that the engine may fail soon. Follow the POH immediately. Reduce power, pick a suitable forced-landing site and use only the power needed to reach it. <span class="src">C172S POH Sec 3 · AFH 18</span></p>`,
       viz: [{ type: "emergflow", opts: { set: "sys" } }, { type: "worked", opts: { example: "gl9/systems" } }],
       body2: CFI + `<h3>Is the display telling the whole story?</h3><p><strong>Look beyond the warning.</strong> A failed system can leave you slow, off course or losing height while you troubleshoot. Cross-check the flight path first. On an oxygen-equipped airplane, an empty supply or failed flow at altitude calls for immediate attention to oxygen and a safe descent as appropriate. Use the installed equipment procedure. <span class="src">PHAK 7, 17 · ACS PA.IX.C</span></p>
 <p><strong>Blank screen or bad data?</strong> Keep the airplane under control. In visual conditions use the real horizon and check independent standby instruments. Follow the aircraft’s checklist. Some installations can move essential information to the other display in <strong>reversionary mode</strong>. Two screens can share one failed sensor. Check the source before trusting a value. Stay in visual conditions, seek help early and plan a safe landing. <span class="src">Instrument Flying Handbook 11 · Aircraft flight manual</span></p>`,
@@ -101,6 +109,62 @@ export default {
 };
 
 export const reasoning = {
+  "descent": {
+    question: "Why can a safe recovery altitude over the valley be too low over the ridge?",
+    why: "The altimeter gives altitude above a reference level. It can’t show rising terrain eating into your recovery space. A descent also takes time to arrest.",
+    change: "Your indicated altitude is 6,500 ft. Terrain rises from 2,500 to 5,500 ft. What happens to the room below?",
+    answer: "Height above terrain shrinks from 4,000 to 1,000 ft. Check terrain along the path and start recovery with a margin for the airplane’s response.",
+    find: "emergency descent recovery altitude, terrain clearance, MSL vs AGL, pressure loss",
+    source: "AFH Ch 18",
+  },
+  "fire": {
+    question: "Why might switching off the master leave an electrical fire energized?",
+    why: "A second battery may still be connected to essential circuits. The power sources and switch sequence depend on the installation.",
+    change: "You smell burning insulation. The airplane has the example Nav III panel. Which electrical sources does the checklist isolate first?",
+    answer: "The standby battery, then the master. Use that aircraft’s complete electrical fire procedure. Avoid drafts and ventilate only after the fire is out.",
+    find: "electrical smoke, standby battery fire, cabin vents, burning insulation, engine fire",
+    source: "C172S POH §3 · AFH Ch 18",
+  },
+  "ctrl": {
+    question: "Why can the nose turn one way while a wing drops the other way?",
+    why: "A flap changes both lift and drag. The extra lift raises the wing with more flap. The drag pulls the nose toward that wing.",
+    change: "Only the left flap extends. Which wing can drop, and which way can the nose swing?",
+    answer: "The right wing can drop while the nose swings left. Use aileron against the roll and rudder against the yaw. Protect airspeed and follow the airplane’s procedure.",
+    find: "asymmetric flaps, split flaps, roll after flap selection, yaw, flap failure",
+    source: "AFH Ch 18",
+  },
+  "ctrl/2": {
+    question: "Why can trim help with one loss of elevator control and fail to help with another?",
+    why: "A conventional trim tab changes the air load on the elevator. It can only move the surface if the elevator can pivot.",
+    change: "The trim wheel turns but the elevator hinge itself is jammed. Can the tab reposition the surface?",
+    answer: "No. The trim tab can’t free a jammed hinge. Power and configuration may have limited pitch effects. Use the specific checklist and seek help.",
+    find: "elevator cable, jammed controls, loss of pitch control, broken linkage, flying with trim",
+    source: "AFH Ch 18 · C172S POH §3",
+  },
+  "gear": {
+    question: "Why does it matter which main wheel touches first when a tire is flat?",
+    why: "A flat tire adds drag on one side as it takes weight. Keeping it off as long as possible delays that pull until a lower speed.",
+    change: "The right main tire is flat on the example 172S. Which tire goes down first and which control can keep the flat tire off?",
+    answer: "Touch down on the left main first and use aileron to keep the right tire off. For a flat nose tire, elevator keeps weight off instead.",
+    find: "landing with a flat tire, landing gear, tire failure, good wheel first, failed extension",
+    source: "C172S POH §3 · AFH Ch 18",
+  },
+  "systems": {
+    question: "Why would a restricted static line make you appear high and fast in a descent?",
+    why: "Outside pressure rises as you descend. Pressure in a restricted line can lag low. That means too much indicated altitude and too large a difference between pitot and static pressure.",
+    change: "The same line now lags during a climb. How do the errors change?",
+    answer: "Static pressure in the line lags high as outside pressure falls. Altitude and indicated airspeed can both read low. Maintain control and use the applicable procedure.",
+    find: "high and fast, static source blockage, pressure instruments disagree, alternate static source",
+    source: "PHAK Ch 8 · AFH Ch 18",
+  },
+  "systems/2": {
+    question: "Why might two displays agree on the wrong airspeed?",
+    why: "Changing where information appears doesn’t necessarily change the source. Two screens can show one air data computer’s error.",
+    change: "A standby airspeed indicator has its own dial but shares a blocked pitot inlet with the primary system. Is it independent for this fault?",
+    answer: "No. A second instrument may share the same pressure source. Check the actual system diagram and compare independent attitude and power information.",
+    find: "reversionary mode, shared pitot, display failure, redundant instruments, air data computer",
+    source: "Instrument Flying Handbook Ch 11 · PHAK Ch 8",
+  },
   "kinds": {
     question: "Can a landing on a runway still be forced?",
     why: "Yes. The reason for landing decides the urgency. If an engine failure makes continued flight impossible, reaching pavement does not make the landing precautionary.",

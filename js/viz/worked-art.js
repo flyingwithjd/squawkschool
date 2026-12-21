@@ -1107,6 +1107,67 @@ const charts = {
       rect(65,7,170,23,bg,4,dim)+label(150,23,i?"Wire across road":"Farm entrance",i?gold:ink,13)+
       (i?line("M129 31V50",gold,1.25):line("M175 31L212 76",soft,.9));
   },
+  descentRoom(i) {
+    // Both panels use exactly 22 px / 1,000 ft and the same barometric level.
+    const y=i?52:118, c=i?risk:cyan;
+    const profile=i?"M-2 83L16 78L34 65L49 61L63 55L81 58L106 51L119 52L132 57L143 56L156 64L171 68L201 91L216 94L237 106L280 115L303 128":
+      "M-2 82L16 94L32 98L40 106L59 109L74 115L91 117L119 118L140 116L164 118L183 115L201 109L216 94L237 88L284 76L302 51";
+    return at(0,0,0,.84,ridges(147,64))+
+      solid(profile+"V152H-2Z","#254050")+
+      (i?solid("M-2 102L34 65L24 111L49 156H-2ZM60 125L81 58L99 69L87 96L111 52L138 90L127 63L157 117L115 152Z","#1c3143"):
+        solid("M302 51L280 118L232 145L276 86L216 116L237 88L284 76Z","#162d3f"))+
+      line(profile,soft,1.3)+times(10,j=>pine(8+j*7,(i?[81,78,74,69,65,63,61,58,55,56]:[89,93,96,98,103,107,108,109,111,114])[j],.44+(j%3)*.13))+
+      line("M8 30H65M155 30H291",soft,.9,"4 3")+aircraft(108,19,76,-5)+
+      label(286,22,"6,500 ft MSL",ink,13,"end")+
+      line(`M108 30h18m-9 0V${y}m-9 0h18`,c,1.8)+
+      times(i?0:3,j=>line(`M113 ${52+j*22}h8`,c,1.25))+
+      line(`M122 ${y}H287`,c,1,"4 3")+
+      rect(174,y-11,116,22,bg,4,dim)+label(232,y+4,i?"5,500 ft MSL":"2,500 ft MSL",c,13)+
+      rect(12,123,143,21,bg,4,dim)+label(83.5,138,"↓ 2,000 ft/min",gold,13);
+  },
+  pitchControl(i) {
+    if (i===2) return at(0,5,0,.85,ridges(168,33))+
+      line("M10 57H292",dim,1,"5 5")+aircraft(101,49,174)+arrow(195,50,274,50,cyan,2.3)+
+      label(234,38,"65 KIAS",cyan,14)+label(151,17,"Trimmed for level flight",ink,13)+
+      line("M163 82L284 115",gold,1.6,"5 3")+arrow(271,111,284,115)+
+      rect(11,98,140,39,bg,4,dim)+
+      times(3,j=>at(30,114,j*10,1,solid("M0 -3L44 0L0 3Z",j===2?"#70502a":navy,j===2?gold:dim)))+
+      dot(30,114,3,ink)+label(117,122,"20°",gold,14)+rect(171,119,108,22,bg,4,dim)+label(225,134,"Glide angle",gold,13);
+    const angle=i?0:-15;
+    return label(14,19,"Airflow",cyan,12.5,"start")+arrow(78,15,114,15,cyan,1.5)+
+      label(224,20,i?"Jammed hinge":"Free hinge",i?risk:ink,13)+
+      line("M192 25L149 38L149 62",i?risk:soft)+
+      solid("M143 64Q70 49 25 62Q-3 72 25 82Q65 93 143 80Z","#253e58",soft,1.4)+
+      line("M41 59Q20 70 41 85M119 62V82M47 71H139",dim)+
+      at(149,72,angle,1,solid("M3 -8Q55 -6 92 -3L92 3Q48 5 3 8Z","#51412b",gold,1.6)+
+        times(4,j=>line(`M${17+j*19} -4v8`,"#917442"))+
+        at(92,0,33,1,solid("M0 -3L43 -1V1L0 3Z","#306e79",cyan,1.6))+
+        dot(92,0,2.8,bg,cyan,1)+line("M0 6V26",soft,3)+dot(0,26,3,ink))+
+      dot(149,72,5,bg,ink,1.5)+dot(149,72,2,ink)+
+      (i?line("M138 61L160 83M138 83L160 61",risk,3)+line("M24 98H149",soft,1.35):
+        line("M24 98H75L80 94M75 98L79 101M98 99L103 96L156 97M98 93L103 96",ink,1.5)+
+        line("M88 91V104M82 84L85 89M97 84L93 89",risk,1.8)+arrow(217,48,217,27,cyan,2))+
+      line(i?"M255 89L247 113H211":"M257 61L245 103H208",cyan)+
+      label(i?242:234,i?130:121,"Trim tab",cyan,13)+
+      label(90,124,i?"Control linkage":"Broken linkage",i?soft:risk,13)+
+      label(69,47,"Stabilizer",soft,12.4)+label(i?195:190,i?96:89,"Elevator",gold,12);
+  },
+  tireLoad(i) {
+    const nose=i===2, x=nose?211:i?176:124, y=nose?76:78,
+      detail=nose||i?255:45, dir=detail>150?-1:1;
+    return line("M0 82H300M5 91H295M10 110H290",navy)+
+      solid("M143 85H157L162 102H138ZM133 116H167L175 148H125Z","#1b3145")+
+      label(nose?150:69,18,nose?"Side view":"Rear view",soft,12.7)+
+      (nose?aircraft(142,51,212):tailView(150,50,0,.84))+
+      dot(x,y,8,"#ff97801a",risk,1.3)+line(`M${x+dir*-8} ${y}H${detail+dir*37}L${detail} 106`,risk,1.25)+
+      dot(detail,108,32,bg,dim,1.15)+
+      at(detail,108,0,1,line("M-24 16H24",dim,1)+
+        solid("M-3 -30H3L7 -9L-7 -9Z",dim,soft)+
+        solid("M-10 -4Q-9 -14 0 -13Q9 -14 10 -4L10 4Q10 10 16 11L17 16H-17L-16 11Q-10 10 -10 4Z","#452d31",risk,1.5)+
+        times(3,j=>line(`M${-4+4*j} -8V5L${-7+7*j} 13`,"#ac685d",.95))+
+        solid("M-14 -5Q-11 -18 0 -18Q11 -18 14 -5Z","#314962",soft,1.4)+line("M-9 -11H9",soft))+
+      rect(81,112,138,25,bg,5,dim)+label(150,129,["Flat left main","Flat right main","Flat nose tire"][i],risk,13);
+  },
   records(i,v) {
     return rect(13,12,274,123,bg,8,dim)+rect(14,13,272,26,navy,7)+
       label(27,31,v.head,soft,12.6,"start")+v.lines.map(([k,n],j)=>

@@ -2,6 +2,21 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl9-18": [
+    "During a practice emergency descent you’ve established a stable descent within the airplane’s limits. Why begin recovery now?",
+    "You’ve met the training objective and still have recovery space.", "You must wait until the aircraft is just above the terrain.",
+    "Recovery needs height. The FAA example ends the practice descent once stabilized. Long idle descents can overcool a piston engine.", "AFH Ch 18"
+  ],
+  "gl9-21": [
+    "You followed the engine fire checklist in the example 172S. The flames are gone and a field is in reach. What comes next?",
+    "Continue the forced landing with the engine shut down.", "Attempt a restart now that the flames have stopped.",
+    "The cowling can hide remaining fire. Renewing the fuel supply can feed it again. The example prohibits restarting after an engine fire.", "C172S POH §3 · AFH Ch 18"
+  ],
+  "gl9-27": [
+    "Both flaps start down. Only the right flap retracts. Which wing can drop?",
+    "The right wing, now with less flap.", "The left wing, with more flap remaining.",
+    "Less flap generally means less lift on that wing at the same angle of attack. Control the roll and the accompanying yaw, and protect airspeed.", "AFH Ch 18"
+  ],
   "gl9-01": [
     "A pilot loses all power and must land immediately, but reaches the departure airport. How is the landing classified?",
     "Forced landing", "Precautionary landing",

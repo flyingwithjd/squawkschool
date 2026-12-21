@@ -119,6 +119,7 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Asymmetric flap extension|flap asymmetry|asymmetric flaps|uneven flaps|split flaps|unequal flap deployment",
   "Forced landing|Forced down",
   "Ditching|Emergency water landing",
   "Airframe parachute|Whole-airplane parachute|Ballistic recovery parachute|CAPS|Cirrus Airframe Parachute System",

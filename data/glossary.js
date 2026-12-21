@@ -1,6 +1,7 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Asymmetric flap extension": { def: "Unequal flap deflections can roll the airplane toward the wing with less flap and yaw it toward the wing with more drag. The emergency is sometimes called “split flaps.” A split flap is also a design in which only the lower part of the wing’s trailing edge moves.", src: "AFH Ch 18 · PHAK Ch 6", page: "gl9/ctrl" },
   "Forced landing": { def: "An immediate landing made because the airplane cannot continue flying. It can happen on a runway or off the airport.", src: "AFH Ch 18", page: "gl9/kinds" },
   "Precautionary landing": { def: "A planned landing while continued flight is possible but unwise. Acting early can preserve time, power and site choices.", src: "AFH Ch 18", page: "gl9/kinds" },
   "Ditching": { def: "A forced or precautionary landing on water. Use the specific aircraft procedure and plan for escape after impact.", src: "AFH Ch 18", page: "gl9/kinds" },

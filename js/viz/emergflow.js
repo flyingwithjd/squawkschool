@@ -2,40 +2,41 @@
 import { revealInPlace } from "./reveal-in-place.js?v=c7741bf882";
 import { htmlScene } from "./kit.js?v=c7741bf882";
 import { chips } from "./base.js?v=c7741bf882";
-import { h, shuffle } from "../core/util.js?v=c7741bf882";
+import { h, s, shuffle } from "../core/util.js?v=c7741bf882";
+import { clue } from "./emergency-clues.js?v=c7741bf882";
 // scenario: [chip label, cue, first-step options (first is right), why, [steps...], source]
 const SETS = {
   fire: [
-    ["Engine fire", "In flight in the conventional 172S. Flames at the cowling.", ["Cut off the fuel: mixture idle cutoff, fuel shutoff OFF", "Open the vents to clear the smoke", "Try a restart to blow the fire out"], "Fuel feeds the fire. Starve it first, and don't restart.",
-      ["Mixture idle cutoff, fuel shutoff valve OFF", "Fuel pump and master OFF", "Cabin heat and air closed", "100 KIAS (faster within limits if the fire continues)", "Forced landing; don't restart"], "AFH 18 · C172S POH 3"],
-    ["Electrical fire", "The smell of burning insulation.", ["Remove electrical power", "Open the vents to clear the smell", "Reset the popped breakers"], "Electricity is the heat source. Take it away, then fight what's left.",
-      ["Isolate electrical power per the checklist. In the Nav III example, standby battery then master OFF", "Close vents, heat and air", "Use the extinguisher. Follow the remaining switch steps for this panel", "Ventilate only once the fire is out", "If essential power is needed, follow the restoration procedure. Leave popped breakers open", "Land as soon as possible"], "AFH 18 · C172S POH 3"],
-    ["Cabin fire", "Smoke in the cabin from a heater or wiring.", ["Shut down the faulty system", "Open every vent", "Climb to find smoother air"], "Remove the source first. Airflow can feed a fire.",
-      ["Shut down the faulty system", "Use the extinguisher", "Ventilate; if smoke gets worse, close the vents immediately", "Land as soon as possible"], "AFH 18"],
+    ["Cowling", "You see flames on the cowling in flight. The round-gauge 172S is under control.", ["Cut off mixture and shut off the fuel supply", "Leave fuel on and turn off the ignition", "Open the cabin heat to check for smoke"], "Fuel can feed the fire. Remove the fuel supply and prepare to land without power. Keep the engine shut down even if the flames disappear.",
+      ["Pull the mixture to idle cutoff, then pull the fuel shutoff valve off.", "Switch off the auxiliary fuel pump and master.", "Close cabin heat and air. The overhead vents are excepted in this engine fire procedure.", "Establish 100 KIAS. If the fire persists, use the handbook guidance for increasing glide speed within limits.", "Carry out the forced landing without restarting the engine."], "AFH 18 · 172SIM §3"],
+    ["Panel", "You smell burning insulation and see smoke from behind the panel in the G1000 172S.", ["Isolate standby and main electrical power", "Reset breakers until you find the faulty circuit", "Open cabin air to draw smoke off the panel"], "The standby battery can keep a circuit energized after the master is off. The Nav III checklist accounts for both power sources.",
+      ["Turn off standby battery, then master.", "Close vents. Push cabin heat and cabin air controls in to prevent drafts.", "Use the extinguisher if available. Follow the checklist to turn off both avionics buses and remaining switches except magnetos.", "Once certain the fire is out, ventilate as directed.", "Head for the nearest suitable landing area. Only restore power if essential, with the fire out, using the aircraft procedure. Leave open breakers out."], "172SPHBUS-04 §3"],
+    ["Cabin", "Fabric is smoldering on the rear seat. This 172S has the round-gauge panel.", ["Master off, close vents, cabin air and heat, then use the extinguisher", "Open vents and cabin air, then use the extinguisher", "Leave power on and move the fabric to the baggage area"], "The cabin fire procedure removes electrical power and reduces drafts while you fight the fire. Ventilation helps clear the cabin once the fire is out.",
+      ["Switch off the master.", "Close vents, cabin air and heat.", "Use the extinguisher.", "When sure the fire is completely out, ventilate the cabin.", "Land as soon as possible and have the airplane inspected."], "172SIM §3"],
   ],
   ctrl: [
-    ["No flaps", "Flaps won't extend.", ["Plan a wider, longer pattern", "Dive steeply to make the runway", "Flare extra high to bleed speed"], "No-flap landings need much more runway, up to about 50% more, and a shallower approach.",
-      ["Wider, longer pattern so you don't need to dive", "Expect a higher nose on final; it can hide the runway", "Expect more float in the flare", "Don't over-flare and strike the tail"], "AFH 18"],
-    ["Split flaps", "A sudden roll as the flaps move.", ["Opposite aileron and rudder to hold control", "Retract the flaps immediately", "Reduce power to idle"], "One flap moved and the other didn't, so you roll toward the wing with the least flap.",
-      ["Opposite aileron (can take nearly full) and rudder against the yaw", "Fly the approach faster than normal", "Avoid a crosswind from the side of the extended flap", "Fly it onto the runway; don't flare into an asymmetric stall"], "AFH 18"],
-    ["Elevator cable", "The yoke goes slack in one direction.", ["Use trim and power for pitch", "Pull harder on the yoke", "Lower the flaps fully"], "Separate up and down cables mean a break usually leaves partial control, and trim can still move the elevator.",
-      ["Lost up-cable: trim nose-up, fly with forward pressure", "Lost down-cable: trim nose-down, fly with back pressure", "Linkage gone: in flight, airflow on the trim tab still moves the free elevator a little", "Jammed elevator: only power and flaps remain"], "AFH 18"],
+    ["No flaps", "Both flaps stay up. The planned runway is short and a longer one is available.", ["Recheck performance and set up for more runway", "Use the usual full-flap speed and touchdown point", "Keep the steep approach and dive to make the threshold"], "Without the extra drag, the airplane can float farther. The correct approach speed may also be higher. Choose a runway with room to stop.",
+      ["Check the airplane’s procedure, performance and speed.", "Allow more time and distance to set up a shallower approach.", "Anticipate a higher nose attitude on final. Guard against extra speed, float and an excessive flare."], "AFH 18"],
+    ["Uneven flaps", "As you select flaps the airplane rolls left and yaws. The right flap is down.", ["Control the roll and yaw while protecting airspeed", "Cycle the flap switch before correcting the bank", "Reduce speed to your normal full-flap target"], "Extra lift on the right rolls you left. Extra drag on the right can yaw you right. Oppose each motion with the appropriate control.",
+      ["Use aileron against the roll and rudder against the yaw. You may need substantial control deflection.", "Follow the aircraft procedure. Avoid a crosswind from the extended-flap side because you may have very little roll authority left.", "Keep the extra speed margin described in the handbook. Avoid an excessive flare and stay safely above the flaps-up stall speed at touchdown."], "AFH 18"],
+    ["Elevator cable", "In the handbook’s two-cable example, pushing lowers the nose but pulling has no effect.", ["Use nose-up trim and modulate forward pressure", "Use nose-down trim and pull against it", "Keep pulling harder until the nose rises"], "The down cable still works. Nose-up trim supplies the missing tendency to pitch up. Forward pressure can oppose it.",
+      ["Keep control with the remaining cable and trim. Check the aircraft procedure.", "Adjust forward pressure to control pitch. Relaxing it allows the nose to rise in this example.", "Distinguish this from a jammed elevator. A trim tab needs a movable elevator to deflect it."], "AFH 18"],
   ],
   sys: [
-    ["Alternator", "LOW VOLTS and the ammeter shows a discharge.", ["Shed load and plan to land", "Keep everything on and continue", "Turn the master off and on repeatedly"], "The battery alone may last only minutes under a heavy load.",
-      ["Maintain control and cross-check voltage and current", "Use the charging fault procedure for this airplane", "Reduce nonessential loads as directed", "Communicate early and arrange a timely landing", "Plan for the possible loss of electric flaps and displays"], "AFH 18 · C172S POH 3"],
-    ["Static blockage", "In a descent the altimeter lags and the airspeed reads fast.", ["Open the alternate static source", "Pull the pitot heat breaker", "Trust the airspeed and pitch down"], "A static blockage hides until you change altitude.",
-      ["Recognize: altimeter lags, VSI shows too little, airspeed reads fast in a descent", "Use the alternate static source as directed by the POH", "Apply the published corrections and cross-check trends", "Glass cockpits: the backups may share the same ports"], "AFH 18"],
-    ["Oil pressure", "Low oil pressure with high oil temperature.", ["Prepare for a forced landing and land ASAP", "Climb to cool the engine", "Ignore it if the engine sounds normal"], "Together these mean a failing engine.",
-      ["Fly the airplane first", "Turn toward the nearest landing site", "Land as soon as possible, ready for a forced landing", "Use the POH table of indications and causes"], "AFH 18"],
+    ["Alternator", "In cruise you see LOW VOLTS and a steady discharge. There’s no smoke or odor.", ["Use the charging checklist and conserve power as directed", "Cycle the alternator repeatedly until voltage recovers", "Keep all equipment on to verify how long the battery will last"], "The battery may be supporting the entire load. Its remaining time is uncertain. Preserve the equipment you need to land.",
+      ["Maintain control and confirm the voltage and current indications.", "Use the checklist that matches the panel. Avoid repeated resets.", "If charging does not return, shed nonessential loads as directed, communicate early and arrange a prompt landing.", "Plan for the possible loss of electric flaps, radios and displays."], "AFH 18 · 172S POH §3"],
+    ["Static source", "In a steady descent, the altimeter lags high, the vertical speed indicator lags and the airspeed reads fast.", ["Use the alternate static source per the 172S checklist", "Rely on pitot heat alone to clear the static source", "Follow the high airspeed indication and raise the nose"], "Outside pressure rises in descent. If the static line traps lower pressure, indicated altitude and airspeed can both be too high.",
+      ["Keep control by reference to reliable attitude and power cues.", "In this airplane, pull the alternate static source on.", "Check the Section 5 corrections and compare independent indications. Standby instruments may use the same ports."], "PHAK 8 · 172S POH §3"],
+    ["Oil pressure", "Oil pressure drops to zero and oil temperature climbs in your 172S.", ["Reduce power and select a forced-landing site", "Increase power to check for a gauge fault", "Keep cruise power while looking for an airport"], "The two readings together warn of possible imminent engine failure. Preserve a reachable place to land.",
+      ["Reduce power immediately and select a suitable field.", "Use only the minimum power needed to reach that site.", "Be ready for the engine to stop. Get assistance as time permits."], "172S POH §3"],
   ],
   imc: [
-    ["Inadvertent IMC", "The natural horizon is gone.", ["Wings level on the attitude indicator", "Turn back immediately with a steep bank", "Descend quickly to find the ground"], "Losing the horizon is an emergency even on a clear night. Use the instruments to keep control and ask for help early.",
-      ["Accept the emergency. Level the wings and cross-check pitch and airspeed", "Trim and use small corrections", "Declare the emergency to ATC. Give your limitations and ask for help reaching visual conditions", "If a turn is needed, keep bank shallow, at most 10°", "Avoid climbing or descending turns. Verify terrain clearance before any descent"], "AFH 18 · AIM 6-2"],
+    ["Inadvertent IMC", "Cloud hides the horizon. Your instruments are working, but you feel level.", ["Level the wings by reference to the instruments", "Make a sharp turn back toward the last clear area", "Start down to look for landmarks under the cloud"], "A gradual bank can feel level. Follow reliable instruments and cross-check pitch and airspeed so a turn doesn’t tighten into a spiral.",
+      ["Restore wings-level flight, check pitch and airspeed, and trim.", "Make small corrections. Don’t follow the sensation of turning.", "Declare the emergency to ATC. Describe your instrument experience and equipment and ask for help returning to visual conditions.", "For a necessary turn with limited instrument experience, use the shallowest practical bank, up to 10° in the handbook example.", "Avoid combining turns with altitude changes. Confirm safe terrain clearance before descending."], "AFH 18 · AIM 6-2"],
   ],
   night: [
-    ["Engine failure at night", "Quiet, and dark below.", ["Best glide, turn toward an airport", "Turn on the landing light immediately", "Pull up to stretch the glide"], "Same first step as by day: fly the airplane.",
-      ["Best glide; turn toward an airport or away from congested areas", "Look for the cause and restart if you can", "Declare the emergency; stay on the frequency you're on unless told to change", "Aim for an unlighted area if you know the terrain is suitable, near public access", "Land into the wind; before-landing checklist", "Landing light on in time to light the terrain", "Slowest airspeed in a normal landing attitude", "After landing: all switches off, get out quickly"], "AFH 11"],
+    ["Engine failure at night", "You lose power in the dark. The lights ahead may be a runway.", ["Establish the recommended glide and check what is reachable", "Head for the brightest lights regardless of distance", "Pitch up to keep the distant lights in sight"], "Lights can be visible well beyond gliding range. Darkness can hide water, high ground and obstacles.",
+      ["Protect glide speed. Select an area in reach, using the terrain information you have.", "Use the aircraft emergency checklist. Attempt a restart only if appropriate and time permits.", "Call for help while able. Give your position and intentions.", "Plan for wind and obstacles. A site near public access can help rescuers.", "Prepare for landing. Check the landing light and use it in time to see the terrain.", "Stay in control through touchdown. Secure the airplane and evacuate as appropriate."], "AFH 11"],
   ],
 };
 export function mount(host, opts = {}) {
@@ -51,8 +52,9 @@ export function mount(host, opts = {}) {
       reset();
     }, {label:"Scenario"});
   }
+  const picture=s("svg",{class:"em-clue",viewBox:"0 0 360 158",role:"img"});
   const prompt=h("p",{class:"hv-q",tabindex:-1});
-  const choices=h("div",{class:"em-choices",role:"group","aria-label":"What do you do first?"});
+  const choices=h("div",{class:"em-choices",role:"group","aria-label":"What takes priority?"});
   const outcome=h("div",{class:"hv-out",role:"status"});
   const sequence=h("ol",{class:"hv-steps"});
   const count=h("span",{class:"label","aria-live":"polite"});
@@ -66,7 +68,8 @@ export function mount(host, opts = {}) {
     revealInPlace(sequence.lastElementChild);
   }},"Next step →");
   const steps=h("div",{class:"em-steps"},h("div",{class:"hv-row"},count,again,next),sequence);
-  body.append(prompt,h("span",{class:"label"},"What do you do first?"),choices,outcome,steps);
+  body.append(h("div",{class:"em-evidence"},picture,prompt),
+    h("div",{class:"em-actions"},h("span",{class:"label"},"What takes priority?"),choices),outcome,steps);
   function reset(){
     n=0;
     picked=null;
@@ -75,6 +78,7 @@ export function mount(host, opts = {}) {
   }
   function advance(){
     const all=set[si][4];
+    n=Math.min(n,all.length);
     count.textContent="Step "+n+" of "+all.length;
     next.hidden=n===all.length;
     sequence.replaceChildren(...all.slice(0,n).map((t,i)=>
@@ -87,13 +91,16 @@ export function mount(host, opts = {}) {
       b.setAttribute("aria-pressed",String(order[index]===picked));
       b.classList.toggle("correct",order[index]===0);
     }
-    outcome.replaceChildren(h("h4",{},picked===0?"Correct":"That’s not the first action"),
+    outcome.replaceChildren(h("h4",{},picked===0?"Good priority":"Recheck the priority"),
       h("p",{},example[3]," ",h("span",{class:"src"},example[5])));
     steps.hidden=false;
     advance();
   }
   function draw(){
     const example=set[si];
+    const [art,description]=clue(opts.set||"fire",si);
+    picture.setAttribute("aria-label",description);
+    picture.innerHTML=art;
     prompt.textContent=example[1];
     choices.replaceChildren(...order.map(i=>h("button",{class:"btn",type:"button",onclick:()=>{
       if (picked!==null) return;
