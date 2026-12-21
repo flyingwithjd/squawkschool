@@ -27,7 +27,7 @@ const { parseSrc, lessonReading } = await load("js/core/reading");
 for (const it of [...Object.values(QUESTIONS),...ORDER.flatMap(key=>(LESSONS[key].refs||[]).map(src=>({src})))]) {
   const refs = parseSrc(it.src);
   assert.ok(refs.length,it.id+" missing source "+it.src);
-  assert.ok(refs.every(r=>r.title && r.chapter && (r.book==="POH" || /^https:\/\/www\.(faa|ecfr|fda|cdc)\.gov\//.test(r.url))), it.src);
+  assert.ok(refs.every(r=>r.title && r.chapter && (r.book==="POH" || /^https:\/\/(?:www\.(?:faa|ecfr|fda|cdc|weather)|aviationweather|asrs\.arc\.nasa)\.gov\//.test(r.url))), it.src);
   assert.equal(new Set(refs.map(r=>r.id)).size,refs.length);
 }
 assert.ok(lessonReading("fl11").main.some(row=>row.id==="ifh7"));

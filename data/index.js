@@ -11,6 +11,7 @@ import c1 from "./lessons/c/gl1.js?v=c7741bf882"; import c2 from "./lessons/c/gl
 import airport from "./modules/airport.js?v=c7741bf882"; import wind from "./modules/wind.js?v=c7741bf882"; import radio from "./modules/radio.js?v=c7741bf882"; import regs from "./modules/regs.js?v=c7741bf882";
 import emerg from "./modules/emerg.js?v=c7741bf882"; import adm from "./modules/adm.js?v=c7741bf882"; import flows from "./modules/flows.js?v=c7741bf882"; import mnemo from "./modules/mnemo.js?v=c7741bf882"; import vspeeds from "./modules/vspeeds.js?v=c7741bf882";
 // Additional multiple-choice questions, and the page (section) every question comes from.
+import field from "./lessons/field.js?v=c7741bf882";
 import applied from "./lessons/applied.js?v=c7741bf882"; import fill from "./lessons/fill.js?v=c7741bf882"; import QSEC from "./qsec.js?v=c7741bf882"; import RETIRED_MAP from "./retired.js?v=c7741bf882"; import RULES from "./lessons/rules.js?v=c7741bf882"; import P2 from "./lessons/p2.js?v=c7741bf882"; import FIGQ from "./lessons/figq.js?v=c7741bf882"; import P3 from "./lessons/p3.js?v=c7741bf882";
 const SUPP = { gl1: x1, gl2: x2, gl3: x3, gl4: x4, gl5: x5, gl6: x6, gl7: x7, gl8: x8 };
 for (const [id, X] of Object.entries(SUPP)) { const L = { gl1, gl2, gl3, gl4, gl5, gl6, gl7, gl8 }[id];
@@ -34,6 +35,12 @@ for (const L of ALL) if (P2.questions[L.id] && !L.__p2merged) { L.__p2merged = t
 for (const L of ALL) if (FIGQ.questions[L.id] && !L.__fgmerged) { L.__fgmerged = true; L.topics = { ...(L.topics || {}), ...(FIGQ.topics[L.id] || {}) }; L.questions = [...(L.questions || []), ...FIGQ.questions[L.id]]; }
 // Phase 3 batches (data/lessons/p3.js): questions for the Phase 3 tools.
 for (const L of ALL) if (P3.questions[L.id] && !L.__p3merged) { L.__p3merged = true; L.topics = { ...(L.topics || {}), ...(P3.topics[L.id] || {}) }; L.questions = [...(L.questions || []), ...P3.questions[L.id]]; }
+// Applied handbook cases extend page drills and reviews. Guided checks keep
+// their own fixed first-pass selections in path.js.
+for (const L of ALL) if (field[L.id] && !L.__fieldMerged) {
+  L.__fieldMerged = true;
+  L.questions = [...(L.questions || []), ...field[L.id]];
+}
 // Retired near-duplicates (data/retired.js) are dropped here; their ids stay reserved in the source files.
 export const RETIRED = new Set(Object.keys(RETIRED_MAP));
 for (const L of ALL) if (!L.__rmerged) { L.__rmerged = true; L.questions = (L.questions || []).filter((q) => !RETIRED.has(q.id)); }

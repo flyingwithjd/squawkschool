@@ -22,7 +22,10 @@ export default {
 <p>Add them and total drag has a minimum where the two are equal. That point is [[L/D max]]: the most lift for the least drag. Flying near it gives the best glide (68 KIAS in the 172S). <span class="src">POH 3</span></p>
 <p>Below that speed, slowing down <em>increases</em> drag, so holding altitude takes more thrust. Slow further, below the speed for minimum power required, and you are in the [[region of reversed command]]: a lower airspeed needs a <em>higher</em> power setting to hold altitude. It matters in slow flight and on a low, slow final. <span class="src">PHAK 11</span></p>`,
       viz: [{ type: "dragcurve" }, { type: "experiment", opts: { id: "power" } }],
-      body2: `<h3>Where does parasite drag come from?</h3>
+      body2: `<h3>Would you rather go farther or stay up longer?</h3>
+<p>In a steady glide through still air, watch both <strong>distance</strong> and <strong>time</strong>. Best glide covers the most miles for each foot lost. Minimum sink, usually a little slower, loses the fewest feet each minute. Gravity supplies the power to overcome drag. When that power requirement is lowest, so is the sink rate. <span class="src">FAA · Best Glide Speed and Distance</span></p>
+<p>Suppose one glide loses 600 ft/min at 72 kt horizontally and another loses 560 ft/min at 60 kt. From 1,200 ft above a field the first lasts 2 minutes and covers 2.4 NM. The second lasts about 2 minutes 9 seconds but covers only 2.1 NM. These are example numbers. Use your airplane’s published procedure after a power loss.</p>
+<h3>Where does parasite drag come from?</h3>
 <p>On a walkaround, look for three places where airflow costs you speed. <span class="src">PHAK 5-6–5-7</span></p>
 <ul><li><strong>At the wheel.</strong> A bare tire leaves a large wake. A streamlined wheel fairing reduces this [[form drag]] by changing the shape the air flows around.</li>
 <li><strong>At the wing root.</strong> Airflows around the wing and fuselage meet and disturb each other. Blending the junction with a fairing reduces [[interference drag]].</li>

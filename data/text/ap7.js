@@ -10,9 +10,10 @@ export default {
       viz: { type: "traffic-call", opts: { find: true } },
       kdr: { k: "CTAF, UNICOM and self-announce procedures.", d: "Make standard position reports.", r: "Missed or unclear position reports.", codes: ["PA.III.A.K1", "PA.III.A.S2", "PA.III.A.R1"] } },
     { id: "rwy", label: "Runway choice · AC 90-66C 11.5", title: "Choosing a runway into the wind",
-      body: `<p>Use the runway most nearly aligned into the wind. Determine the runway and pattern from above pattern altitude, then go well clear before descending to it. <span class="src">AC 90-66C 11.2, 11.5</span></p>`,
+      body: `<p>Which runway fits the wind, your airplane and the traffic? Start with the open runway most nearly aligned into the wind. Check usable distance, surface, obstacles, local procedures and your own limits. Watch the windsock, scan the pattern and listen for traffic before choosing an entry.</p>
+<p>If you check the field from above the pattern, fly well clear before descending to pattern altitude. If you need a different runway for length, stay out of the established flow. Be ready to wait or divert if the two operations would conflict. <span class="src">AC 90-66C 11.2, 11.5</span></p>`,
       viz: { type: "segcircle", opts: { wind: 300 } },
-      kdr: { k: "Runway selection with wind.", d: "Select the runway with the most headwind.", r: "Tailwind or excess crosswind landings.", codes: ["PA.III.B.K1", "PA.III.B.S1", "PA.III.B.R2"] } },
+      kdr: { k: "Runway selection with wind.", d: "Choose a suitable runway and explain how to avoid conflicts.", r: "Tailwind or excess crosswind landings.", codes: ["PA.III.B.K1", "PA.III.B.S1", "PA.III.B.R2"] } },
     { id: "entry", label: "Pattern entry · AC 90-66C 11.3", title: "Pattern entry: the 45° to downwind",
       body: `<p>Join downwind level on the 45° abeam midfield. Hold pattern altitude until at least abeam the approach end. Look for the runway end about 45° behind the wing as a cue for the base turn. Straight-in VFR arrivals are discouraged. <span class="src">AC 90-66C 11.3–11.4 and App A · AIM 4-1-9</span></p>
 <p><strong>Coming from the other side?</strong> Compare both entries. The high crossing takes you well clear to descend and come back on the 45°. A direct midfield crossing is flown at pattern altitude. Avoid that alternative in congestion. Yield to established traffic and watch for other arrivals. <span class="src">AFH 8</span></p>`,

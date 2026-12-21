@@ -12,11 +12,14 @@ const PHAK_S = ["", "chapter-1-introduction-flying", "chapter-2-aeronautical-dec
 const AFH_T = ["", "Introduction to Flight Training", "Ground Operations", "Basic Flight Maneuvers", "Energy Management: Mastering Altitude and Airspeed Control", "Maintaining Aircraft Control: Upset Prevention and Recovery Training", "Takeoffs and Departure Climbs", "Ground Reference Maneuvers", "Airport Traffic Patterns", "Approaches and Landings", "Performance Maneuvers", "Night Operations", "Transition to Complex Airplanes", "Transition to Multiengine Airplanes", "Transition to Tailwheel Airplanes", "Transition to Turbopropeller-Powered Airplanes", "Transition to Jet-Powered Airplanes", "Transition to Light Sport Airplanes (LSA)", "Emergency Procedures"];
 const AIM_T = ["", "Air Navigation", "Aeronautical Lighting and Other Airport Visual Aids", "Airspace", "Air Traffic Control", "Air Traffic Procedures", "Emergency Procedures", "Safety of Flight", "Medical Facts for Pilots"];
 const POH_T = { 1: "General", 2: "Limitations", 3: "Emergency Procedures", 4: "Normal Procedures", 5: "Performance", 6: "Weight and Balance", 7: "Systems Description", 8: "Handling and Service" };
-export const BOOKS = { PHAK: "Pilot's Handbook of Aeronautical Knowledge", AFH: "Airplane Flying Handbook", AWH: "Aviation Weather Handbook", AIM: "Aeronautical Information Manual", CFR: "Code of Federal Regulations", IFH:"Instrument Flying Handbook", RMH:"Risk Management Handbook", FAA:"FAA guides and circulars", ACS: "Private Pilot ACS", POH: "Your airplane's POH", Health: "Health and first aid" };
-const ORDER = ["PHAK", "AFH", "IFH", "AWH", "RMH", "AIM", "CFR","FAA", "ACS", "POH", "Health"];
+export const BOOKS = { PHAK: "Pilot's Handbook of Aeronautical Knowledge", AFH: "Airplane Flying Handbook", AWH: "Aviation Weather Handbook", AIM: "Aeronautical Information Manual", CFR: "Code of Federal Regulations", IFH:"Instrument Flying Handbook", RMH:"Risk Management Handbook", FAA:"FAA guides and circulars", ACS: "Private Pilot ACS", POH: "Your airplane's POH", Health: "Health and first aid", Weather: "National Weather Service", NASA: "NASA safety reports" };
+const ORDER = ["PHAK", "AFH", "IFH", "AWH", "RMH", "AIM", "CFR","FAA", "ACS", "POH", "Health", "Weather", "NASA"];
 const afhUrl = (n) => `${FAA}/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/${String(n + 1).padStart(2, "0")}_afh_ch${n}.pdf`;
 
 const references = [
+  [/\bAC 91-92\b/i, "ac9192", "AC 91-92", "Pilot’s Guide to a Preflight Briefing", "1036892"],
+  [/FAA Carbon Monoxide Safety/i, "cami-co", "FAA CAMI", "Carbon monoxide in the cockpit", "pilots/safety/pilotsafetybrochures/CarbonMonoxide.pdf"],
+  [/Best Glide Speed and Distance/i, "glide", "FAA", "Best glide speed and distance", "sites/faa.gov/files/2022-01/Best%20Glide%20Speed%20and%20Distance.pdf"],
   [/\bAC 90-48E\b/i, "ac9048e", "AC 90-48E", "Pilots’ role in collision avoidance", "1041368"],
   [/\bFAA Order 1320\.46D\b/i, "acsys", "FAA Order 1320.46D", "Advisory circular numbering", "documentlibrary/media/order/faa_order_1320.46d.pdf#page=10"],
   [/\bAC 61-65\b/i, "ac6165", "AC 61-65", "Current pilot and instructor certification circular", "regulations_policies/advisory_circulars/index.cfm/go/document.current/documentNumber/61-65"],
@@ -55,7 +58,7 @@ const ecfr = "https://www.ecfr.gov/current/title-";
 export function parseSrc(str) {
   const out = new Map();
   const add = (id,book,ord,chapter,title,url,secs) => out.set(id,{id,book,ord,chapter,title,url,secs});
-  const s = String(str || "").replace(/^(61|91)\./,"14 CFR $1.").replace(/Risk Management Handbook/gi,"RMH").replace(/Instrument Flying Handbook/gi,"IFH")
+  const s = String(str || "").replace(/^(61|91)\./,"14 CFR $1.").replace(/Aviation Weather Handbook/gi,"AWH").replace(/Risk Management Handbook/gi,"RMH").replace(/Instrument Flying Handbook/gi,"IFH")
     .replace(/\b(PHAK|IFH|AWH|AFH|RMH)\s*\(FAA-H-[^)]+\)/gi,"$1")
     .replace(/FAA-H-8083-15B\b/gi,"IFH").replace(/FAA-H-8083-28B\b/gi,"AWH");
   const nums = t => (t.match(/\d+/g) || []).map(Number);
@@ -92,6 +95,9 @@ export function parseSrc(str) {
       add("cfr"+(title==="14" ? "" : title+"-")+section,"CFR",+part*10000+Number(num || 0),chapter,subtitle,ecfr+title+"/"+region+section);
     }
   }
+  if (/AWC GFA Help/i.test(s)) add("gfa","Weather",1,"GFA","Graphic Forecasts for Aviation layers and height references","https://aviationweather.gov/gfa/help/");
+  if (/NWS SPC Convective Outlook/i.test(s)) add("spc","Weather",2,"SPC","Convective outlook categories","https://www.weather.gov/media/cae/SPCProductReferenceSheet.pdf");
+  if (/NASA ASRS/i.test(s)) add("asrs","NASA",1,"ASRS","Reporting protections and waiver policy","https://asrs.arc.nasa.gov/overview/immunity.html");
   if (/CDC heat stroke/i.test(s)) add("heat","Health",3,"CDC","Heat-related illnesses and first aid","https://www.cdc.gov/niosh/heat-stress/about/illnesses.html");
   if (/FAA Fatigue in Aviation/i.test(s)) add("tired","Health",4,"FAA","Fatigue in Aviation","https://www.faa.gov/pilots/safety/pilotsafetybrochures/media/fatigue_aviation.pdf");
   if (/FDA pulse oximeters/i.test(s)) add("pulse","Health",1,"FDA","Pulse Oximeter Basics","https://www.fda.gov/consumers/consumer-updates/pulse-oximeter-basics");
@@ -103,7 +109,7 @@ export function parseSrc(str) {
     add(id,"FAA",references.findIndex(row=>row[1]===id),chapter,title,url);
   }
   if (/\bACS\b|FAA-S-ACS/.test(s)) add("acs","ACS",0,"Private Pilot ACS","Airman Certification Standards (FAA-S-ACS-6C)",FAA+"/training_testing/testing/acs/private_airplane_acs_6.pdf");
-  const poh = s.match(/POH\s*(?:Sec(?:tion)?s?\.?\s*)?(\d+(?:\s*(?:,|&|and)\s*\d+)*)/i);
+  const poh = s.match(/POH\s*§*\s*(?:Sec(?:tion)?s?\.?\s*)?(\d+(?:\s*(?:,|&|and)\s*\d+)*)/i);
   if (/\bPOH\b/.test(s)) add("poh","POH",0,"Your airplane's POH","Check the applicable handbook",null,poh ? nums(poh[1]) : []);
   return [...out.values()];
 }
