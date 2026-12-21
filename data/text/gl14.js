@@ -15,11 +15,12 @@ export default {
 <p>For a single tower use its top in feet MSL. The number in parentheses is its height above the ground. Guy wires can disappear against the terrain. The PHAK recommends staying at least 500 ft above the tallest antenna when passing over a group. <span class="src">Chart Users' Guide · PHAK 16</span></p>`,
       kdr: { k: "Sectional and terminal area charts; MEF; chart currency.", d: "Read terrain, obstacles and airspace from the chart.", r: "Using an out-of-date chart or missing an obstacle.", codes: ["PA.I.D.S2", "PA.VI.A.K3"] } },
     { id: "latlong", label: "Latitude, longitude and time · PHAK 16", title: "Latitude, longitude and time",
-      body: `<p><strong>Parallels of latitude</strong> run east-west and measure 0–90° north or south of the equator. <strong>Meridians of longitude</strong> run pole to pole and measure 0–180° east or west of the Prime Meridian at Greenwich. Each degree is 60 minutes (′). The 48 states lie between about 25° and 49° N and 67° and 125° W. <span class="src">PHAK 16</span></p>
-<p><strong>Measure a leg without a plotter.</strong> One minute of latitude is about 1 NM. At the same longitude, 39°12′ N to 39°30′ N spans about 18 NM. Use the latitude scale along a meridian. Minutes of longitude get narrower toward the poles. <span class="src">PHAK 16-3–4</span></p>`,
-      viz: { type: "latlong" },
-      body2: `<p><strong>Time.</strong> Earth turns about 15° per hour, but local time zones follow political boundaries too. Aviation uses <strong>UTC (Zulu)</strong> and the 24-hour clock. To convert standard time to UTC, add 5 hours (Eastern), 6 (Central), 7 (Mountain) or 8 (Pacific), and one hour less during daylight saving time. Watch for a date change. Friday at 2130 Eastern daylight time plus 4 hours is <strong>0130Z Saturday</strong>. Match that date to your forecast and NOTAMs. <span class="src">PHAK 16</span></p>
-<p><strong>Measuring a course</strong>: true course is measured clockwise from true north at a meridian near the <em>middle</em> of the course, because meridians converge toward the poles. <span class="src">PHAK 16</span></p>`,
+      body: `<p><strong>Trace a parallel.</strong> [[Parallels]] run east and west. The number on each tells you how far north or south of the equator you are ([[latitude|Latitude]], 0–90°). [[Meridians]] join the poles. Their labels tell you how far east or west of Greenwich you are ([[longitude|Longitude]], 0–180°). Read latitude first.</p>
+<p><strong>Use the right ruler.</strong> A degree has 60 minutes (′). Along a meridian, a minute of latitude is about 1 NM. From 39°12′ N to 39°30′ N at the same longitude is about 18 NM. Try the same 18′ eastward. The gap between meridians narrows toward the poles.</p>
+<p>Transfer a short leg to the latitude marks on a nearby meridian. Measure true course clockwise from true north at a meridian near the leg’s midpoint. At each end, converging meridians can give slightly different angles. <span class="src">PHAK 16</span></p>`,
+      viz: [{ type: "earth-grid" }, { type: "latlong" }],
+      body2: `<p><strong>Check the UTC date.</strong> A Friday evening departure can fall on Saturday in [[UTC]] (Zulu). At 2130 Eastern daylight time, add four hours. You pass midnight, so look for <strong>0130Z Saturday</strong> on the forecast. Use the same clock for each leg, even when you cross a local time zone.</p>
+<p>Earth rotates about 15° per hour, but civil time zones follow local boundaries. Check the airport’s actual time offset. To convert U.S. standard time to UTC, add 5 hours for Eastern, 6 for Central, 7 for Mountain and 8 for Pacific. Add one hour less where daylight saving time is in effect. <span class="src">PHAK 16</span></p>`,
       kdr: { k: "Latitude and longitude; time zones and UTC.", d: "Convert local time to UTC; measure a true course.", r: "Arriving after dark because of a time-zone error.", codes: ["PA.I.D.K3b"] } },
     { id: "wind", label: "Wind triangle and the heading chain · PHAK 16", title: "Wind triangle and the heading chain",
       body: `<p><strong>How can you point 076° and fly due east?</strong> Your [[course]] is the intended path over the ground. Your [[heading]] is where the nose points. Your [[track]] is the path you actually fly over the ground. Use the same north reference for all three. <span class="src">PHAK 16-9–10</span></p>
@@ -113,6 +114,22 @@ export default {
 };
 
 export const reasoning = {
+  "latlong": {
+    question: "A leg measures 18 ticks on the top border and only 9 on the side near 60° north. Which gives nautical miles?",
+    why: "The side runs along a meridian. Its one-minute latitude ticks each span about a nautical mile. At 60° north the one-minute longitude marks are only about half that far apart.",
+    change: "If you keep the longitude span at 18′ and move the leg to the equator, what happens?",
+    answer: "The meridians spread farther apart. At the equator the same east–west span covers about 18 NM.",
+    find: "plotter,longitude tick marks,meridian convergence,chart ruler,minute of latitude,nautical mile,parallel,latitude and longitude",
+    source: "PHAK 16",
+  },
+  "latlong/2": {
+    question: "Two pilots call the same departure “Friday evening” and “Saturday morning.” How could both be right?",
+    why: "The local U.S. clock is several hours behind UTC. A 2130 Friday departure on Eastern daylight time becomes 0130Z Saturday. Check the date as well as the hour on the weather product.",
+    change: "Return to standard time at the same local clock reading. What changes?",
+    answer: "Add five hours for EST. The UTC departure moves to 0230Z Saturday. Flying west into another time zone won’t change that UTC departure time.",
+    find: "time zones,Zulu conversion,UTC offset,daylight saving,local time,midnight date rollover,EDT EST CDT CST MST MDT PST PDT",
+    source: "PHAK 16",
+  },
   "charts": {
     question: "Your route looks twice as long on the TAC. Should you double the fuel for this leg?",
     why: "At 1:250,000, the same ground takes twice the paper length as at 1:500,000. Check the route against each scale bar. The airplane covers the same distance.",

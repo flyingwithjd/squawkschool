@@ -9,7 +9,7 @@ const staticInputs = new Set(`
   medexpiry workload flightprinciples dragcurve leftturn lahso gliderange
   parcel gfa vsilag gyro turncoord alcohol cruisealt radarage segcircle
   costshare altimeter attind e6b navlog currency pitotstatic front vfrmins
-  divewait mtr vfr-routes suachart efloor latlong loadgraph localwind gear3d
+  divewait mtr vfr-routes suachart efloor earth-grid latlong loadgraph localwind gear3d
 `.trim().split(/\s+/));
 
 const fields = new WeakMap();

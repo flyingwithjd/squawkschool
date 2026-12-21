@@ -109,6 +109,7 @@ const views = {
   "gl2/koel": ["Equipment list", "If it fails"],
   "fl8/xwind": ["Wind", "Touchdown"],
   "fl8/stab": ["Approach", "Memory aid"],
+  "gl14/latlong": ["Measure distance", "UTC clock"],
   "gl14/wind": ["Wind triangle", "Memory aid"],
   "gl14/lost": ["Chart", "Memory aid"],
   "gl16/work": ["Workload", "Memory aid"]

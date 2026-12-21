@@ -1,6 +1,10 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Latitude": { def: "Angular position north or south of the equator. One minute of latitude spans about one nautical mile along a meridian.", src: "PHAK 16", page: "gl14/latlong" },
+  "Longitude": { def: "Angular position east or west of the prime meridian. The ground distance between meridians shrinks toward either pole.", src: "PHAK 16", page: "gl14/latlong" },
+  "Parallels": { def: "Lines circling Earth east and west at constant latitude. Two points on one parallel have the same north or south coordinate.", src: "PHAK 16", page: "gl14/latlong" },
+  "Meridians": { def: "Lines of constant longitude joining the poles. The local meridian defines true north. Use its latitude ticks to measure nautical miles on a sectional.", src: "PHAK 16", page: "gl14/latlong" },
   "Control and performance": { def: "An instrument flying method. Establish attitude and power, trim, cross-check the result and make a measured correction. Continue sampling performance.", src: "IFH 6", page: "fl11/cp" },
   "Cross-check": { def: "Compare indications and trends as you move your attention around the panel. Notice common sources too. Two instruments can agree because the same sensor failed.", src: "IFH 6", page: "fl11/cp" },
   "Fixation": { def: "Attention sticks to one indication, such as a wandering heading, while speed or altitude slips away. Widen your scan and check the effect of your last input.", src: "IFH 6", page: "fl11/cp" },

@@ -3851,3 +3851,7 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.sectional [data-point]:focus-visible {outline:none;stroke:#ffda80;stroke-width:2}
 .viz.sectional .stage svg text{font-family:var(--mono)}
 .viz.sectional .stage {touch-action:manipulation}
+
+.viz.wx-view:is(.earth-grid,.zulu-dial) .ctrl>:is(.chips,.slider){width:100%}
+.viz.wx-view.zulu-dial .chips{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.viz.wx-view.zulu-dial .ctrl .chip{justify-content:center;font-size:clamp(14px,3.75cqi,16px);padding-inline:4px}

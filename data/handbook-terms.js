@@ -119,6 +119,9 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Latitude|lattitude",
+  "Parallels|parallel of latitude|parallels of latitude",
+  "Meridians|meridian|meridians of longitude",
   "Control and performance|control performance method",
   "Cross-check|instrument scan|radial scan|instrument cross check",
   "Fixation|fixating|fascination",
@@ -667,10 +670,6 @@ group("gl14/charts", "PHAK Ch 16, FAA Chart Users’ Guide", [
 ]);
 
 group("gl14/latlong", "PHAK Ch 16", [
-  ["Latitude|lattitude", "Angular distance north or south of the equator. One minute of latitude is about one nautical mile."],
-  ["Longitude", "Angular distance east or west of the prime meridian. The ground distance per degree decreases toward the poles."],
-  ["Parallels|parallel of latitude", "East-west lines of equal latitude. Two points on the same parallel have the same north or south coordinate."],
-  ["Meridians|meridian", "Lines of constant longitude running between the poles. The local meridian defines true north."],
   ["Great circle route", "The shortest path between two points on a spherical Earth follows the shorter arc of a great circle. Its true course generally changes along the way."],
 ]);
 

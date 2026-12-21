@@ -65,6 +65,7 @@ const topics = {
   "gl9/ctrl": {emergflow:"What changed at the controls?",worked:"Can trim still move the elevator?"},
   "gl9/systems": {worked:"Blank screen or bad data?"},
   "gl14/charts": {sectional:"Start with scale.", "sectional-find":"Try Coeur d’Alene."},
+  "gl14/latlong": {"earth-grid":"Trace a parallel.", latlong:"Check the UTC date."},
   "gl14/lost": {mnemo:"Use the 5 Cs", chartread:"Revising the route in flight"},
   "gl17/hyp": {worked:"Time and altitude limits"},
   "gl16/work": {mnemo:"When things go wrong"},

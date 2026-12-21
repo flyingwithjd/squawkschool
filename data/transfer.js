@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl14-06": [
+    "You fly east following a parallel of latitude. Which coordinate stays constant?",
+    "Latitude", "Longitude",
+    "A parallel circles Earth at the same north or south position. Moving east crosses meridians, changing longitude.", "PHAK 16"
+  ],
+  "gl14-07": [
+    "A long plotted leg meets the western meridian at 082° and the eastern one at 086°. Which would you expect near the midpoint?",
+    "About 084° true", "About 090° magnetic",
+    "Measure from true north near the middle to get a representative angle between the ends. Magnetic variation is a later correction.", "PHAK 16"
+  ],
   "gl14-02": [
     "The same checkpoint appears one inch off course on an original 1:250,000 terminal chart. How far is that?",
     "About 3.4 NM", "About 6.9 NM",

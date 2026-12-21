@@ -296,7 +296,7 @@ export const ACTIVITIES = {
   "fl11/t180": ["Set 180° of heading change. Compare the endpoint in calm air with winds from the north and south. Try a shallower bank."],
   // GL14 · Navigation
   "gl14/charts": ["Select the same feature at both scales. Which view helps you identify details near the airport?", "Find weather and traffic frequencies on the FAA excerpt. Then work east across the terrain."],
-  "gl14/latlong": ["Keep the local time fixed. Switch between standard and daylight saving time and check the UTC date."],
+  "gl14/latlong": ["Compare 18 minutes at the equator and 60° north. Which direction keeps the same distance?", "Keep the local time fixed. Switch between standard and daylight saving time and check the UTC date."],
   "gl14/wind": ["Change the wind direction. Compare the true course with the heading needed to stay on it.", "Open each letter of TVMDC and trace the corrections from true to compass."],
   "gl14/calc": ["Keep distance fixed and reduce groundspeed. Compare the time en route, then choose Fuel needed."],
   "gl14/plan": ["Pick a leg. Change the wind and check the new heading, groundspeed and time to the next checkpoint.", "Use the checkpoint time to revise your groundspeed. See when your reserve starts to disappear."],
