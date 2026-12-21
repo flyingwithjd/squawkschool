@@ -119,6 +119,10 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Minimum safe altitude|MSA|minimum altitude|how low can I fly|congested area|open water|500 foot rule|sparsely populated areas",
+  "ATOMATOFLAMES|a tomato flames|atomato flames|day vfr equipment",
+  "Night VFR equipment|night flight equipment|FLAPS mnemonic|night VFR instruments",
+  "VFR fuel reserve|fuel reserve|fuel minimums|minimum fuel requirements",
   "Student pilot certificate|student certificate|student pilot license",
   "Solo flight|first solo|presolo|pre solo",
   "Solo cross-country|solo XC|cross country endorsement",
@@ -283,7 +287,6 @@ group("gl2/ignition", "PHAK Ch 7", [
 
 group("gl2/induct", "PHAK Ch 7", [
   ["Induction icing", "Ice interferes with air entering the engine. Inlet impact ice and carburetor throat ice can both cause power loss, with different remedies by installation."],
-  ["Altitude engine", "A piston engine capable of delivering its rated takeoff power from sea level to a specified higher altitude, typically with a supercharger or turbocharger."],
   ["Sea level engine", "An engine whose rated takeoff power is specified at sea level and normally falls as altitude increases."],
 ]);
 
@@ -894,7 +897,6 @@ group("", "FAA Chart Users’ Guide, AIM 5", [
   ["Minimum reception altitude|MRA", "Lowest altitude at which the required navigation signals can identify a specified fix."],
   ["Maximum authorized altitude|MAA", "Top altitude usable on the specified route or segment. Signal limitations or airspace structure may impose it."],
   ["Minimum vectoring altitude|MVA", "The lower altitude limit a controller normally uses when assigning radar vectors to IFR aircraft in a defined area. It can differ from a charted route altitude."],
-  ["Minimum safe altitude|MSA", "On a procedure chart, a designated emergency reference providing at least 1,000 feet of obstacle clearance within the indicated area. It need not ensure radio coverage or authorize descent."],
   ["Computer navigation fix|CNF", "A named database point used to represent a position on a procedure. Parenthesized chart identifiers can be for computer use only."],
   ["DME arc", "A path flown at a specified slant range from a distance-measuring station."],
   ["Lead radial", "A bearing from a navigation facility used as an advance cue to start a turn onto the desired course."],

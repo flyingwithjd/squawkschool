@@ -2,7 +2,7 @@
 // In practice it stays hidden until after a choice.
 import {h} from "../core/util.js?v=c7741bf882";
 import {path,box,group,dot,label,line,many,ink,gold,blue,red,green,dim,bg,arrow} from "./plot.js?v=c7741bf882";
-import {aircraft,halo,shadow,edge,steel,pine,hangar} from "./drafting.js?v=c7741bf882";
+import {aircraft,overhead,halo,shadow,edge,steel,pine,hangar} from "./drafting.js?v=c7741bf882";
 const navy="#182c43";
 const pair=(a,b,c=gold)=>label(203,43,a,ink,"middle",14)+label(203,65,b,c,"middle",14);
 const script=path("M-30 3Q-18 -17 -21 4T-9 -3Q-6 5 1 1T17 0L32 -2M-20 8L19 1",dim,1.3);
@@ -75,7 +75,7 @@ function documents(i){
       path("M8 68V79M8 74H47M47 70V79",steel)+pair("Empty aircraft","Weight × arm");
   }
 }
-function inspections(i){
+function inspections(i,caption){
   switch(i){
     case 0:return box(14,11,94,78,navy,steel)+label(61,30,"12 mo",ink)+
       many(12,j=>box(23+j%4*20,38+15*Math.floor(j/4),15,11,j===11?gold:edge,"none",2))+
@@ -91,17 +91,104 @@ function inspections(i){
     case 3:return dot(60,50,40,navy,steel)+dot(60,50,35,bg,edge)+
       many(50,j=>group(line(0,-34,0,j%5?-31:-29,ink,1),60,50,7.2*j))+
       many(10,k=>group(label(0,4,k+"",ink,"middle",11),60+22*Math.sin(k*Math.PI/5),50-22*Math.cos(k*Math.PI/5)))+
-      line(60,50,85,56,ink,2)+line(60,50,61,35,blue,3)+dot(60,50,3,gold)+pair("IFR in controlled","airspace");
+      line(60,50,85,56,ink,2)+line(60,50,61,35,blue,3)+dot(60,50,3,gold)+(caption??pair("IFR in controlled","airspace"));
     case 4:return box(9,20,103,60,navy,edge)+box(18,28,84,29,bg,steel,2)+
       label(61,49,"1200",gold,"middle",20)+many(4,k=>dot(28+15*k,68,4,bg,dim))+
       dot(91,68,7,bg,dim)+line(91,62,91,65,ink,2)+pair("Transponder use","VFR and IFR");
     case 5:return group(box(7,33,57,51,"#614327",gold)+box(15,40,41,26,bg,edge,2)+
       label(36,58,"ELT",ink)+path("M18 33V26H53V33M46 26V8",dim,2),6,6,-8)+
       box(79,38,29,44,bg,dim)+box(87,33,12,5,dim)+box(83,60,21,18,gold,"none",1)+
-      pair("ELT inspection","Check battery too");
+      (caption??pair("ELT inspection","Check battery too"));
   }
 }
-const diagrams={pilotdocs,limits,arrow:documents,av1ate:inspections};
+// Instrument silhouettes explain function. No operational ranges or
+// instrument markings for a specific airframe are inferred from these.
+function dial(id,angle){
+  return dot(59,50,44,shadow,edge)+dot(59,50,40,navy,steel)+dot(59,50,35,bg,edge)+
+    many(21,i=>group(line(0,-34,0,i%5?-30:-26,ink,i%5?1:1.8),59,50,i*13-130))+
+    label(59,75,id,dim,"middle",12)+
+    group(path("M-2 9L0 -30 2 9Z",gold,.85,gold),59,50,angle)+dot(59,50,4,navy,ink,1.4);
+}
+const gaugeData=[
+  ["KTS",47,"Airspeed","Flap limits"],
+  ["RPM",25,"Revolutions","Per minute"],
+  ["PSI",-29,"Oil pressure","After start"],
+  ["inHg",15,"Manifold","Altitude engine"],
+  [],
+  ["TEMP",-43,"Coolant","Liquid cooling"],
+  ["OIL",24,"Oil temperature","Air cooling"]
+];
+function day(i){
+  if(i===4)return inspections(3,pair("Set pressure","Read altitude"));
+  if(i<7){
+    const [key,angle,top,bottom]=gaugeData[i];
+    return dial(key,angle)+pair(top,bottom);
+  }
+  switch(i){
+    case 7:return box(8,15,105,71,navy,edge)+
+      many(2,j=>label(37+j*47,35,j?"R":"L",ink)+
+        box(19+j*47,42,36,33,bg,steel,2)+box(23+j*47,j?59:50,28,j?12:21,blue,"none",1))+
+      pair("Fuel quantity","Each tank");
+    case 8:return box(17,16,87,67,navy,edge)+
+      label(61,35,"GEAR",dim)+
+      many(3,j=>dot(60+(j===2?19:j?-19:0),j?69:49,7,green,shadow,2))+
+      pair("Retractable gear","Check indication");
+    case 9:return aircraft(61,60,119)+halo(14,44,25,red)+dot(14,44,3,red)+
+      path("M14 27V17M6 30L2 24M25 31L32 24",red,1.9)+pair("Beacon or strobe","Anticollision");
+    case 10:return box(14,17,95,66,navy,steel)+box(21,26,81,45,shadow,edge)+
+      many(3,j=>label(32+j*30,49,["3","N","33"][j],ink))+
+      many(11,j=>line(24+j*7.5,64,24+j*7.5,j%2?55:60,dim,1.3))+
+      path("M57 27H66L61.5 34Z",gold,1,gold)+pair("Magnetic north","Heading check");
+    case 11:return inspections(5,pair("Distress beacon","Check §91.207"));
+    case 12:return box(25,10,70,82,navy,steel,14)+box(38,6,44,18,bg,edge,7)+
+      person(60,43,dim,1.5)+
+      path("M30 20L85 74M24 64L86 74",gold,5)+box(71,64,13,13,bg,dim,2)+
+      pair("Check restraints","Each occupant");
+  }
+}
+function night(i){
+  switch(i){
+    case 0:return many(3,n=>group(box(-35,-7,70,14,navy,steel,2)+
+      box(-35,-7,13,14,dim,ink,2)+box(22,-7,13,14,dim,ink,2)+
+      path("M-22 0H-9L-5 -3L0 3L5 0H22",gold,1.3),62,25+25*n,-8))+
+      pair("Spare fuses","Within reach");
+    case 1:return ramp+path("M74 50L123 73H81Z","none",0,"#fbd67f40")+
+      aircraft(41,51,76,4)+halo(76,50,21)+pair("Landing light","For hire");
+    case 2:return day(9);
+    case 3:return overhead(61,47,105)+halo(18,35,24,red)+halo(104,35,24,green)+
+      halo(61,78,15,ink)+dot(18,35,3,red)+dot(104,35,3,green)+dot(61,78,2,ink)+
+      pair("Left red","Right green");
+    case 4:return box(16,31,89,51,navy,steel)+box(23,24,17,7,steel)+box(82,24,17,7,steel)+
+      path("M26 47H38M32 41V53M84 47H96",ink,1.9)+
+      path("M64 38L50 57H59L55 72L71 51H61Z",gold,1.3,gold)+pair("Electrical load","Lights and radios");
+  }
+}
+const strip=box(15,37,93,27,navy,steel,1)+line(20,50,103,50,dim,1.3,"7 3")+
+  many(2,n=>many(4,k=>line(19+n*80,42+5*k,24+n*80,42+5*k,ink,2)));
+function preflight(i){
+  switch(i){
+    case 0:return strip+path("M37 39L58 61M37 61L58 39M72 39L93 61M72 61L93 39",gold,3.2)+
+      pair("Runway closure","Effective time");
+    case 1:return path("M8 73L35 57L45 63L64 55L100 77H8Z",steel,1,navy)+
+      many(4,j=>group(path("M-20 4Q-28 -7 -11 -9C-12 -18 7 -20 8 -11Q19 -16 23 4Z",dim,1,edge),27+17*j,24+9*j,0,.85))+
+      many(3,j=>line(76+13*j,57,70+13*j,67,blue,1.5))+pair("Reports now","Forecast at ETA");
+    case 2:return dot(60,49,36,navy,steel)+many(12,n=>group(line(0,-32,0,-26,dim),60,49,n*30))+
+      path("M59 21V49H78",gold,2.5)+dot(59,49,3,ink)+pair("ATC delay","New arrival time");
+    case 3:return strip+path("M15 73V86M15 80H108M108 73V86",gold,1.6)+
+      label(61,25,"Available",ink)+pair("Runway length","Check reductions");
+    case 4:return line(20,68,98,68,steel,1.8,"4 4")+
+      dot(19,68,5,navy,ink)+path("M89 59L107 77M107 59L89 77",red,2.5)+
+      path("M24 68H44L85 26",gold,2)+dot(85,26,6,navy,green,1.4)+
+      dot(58,54,18,shadow,edge)+overhead(58,54,47,42)+pair("Destination shut","Pick another");
+    case 5:return box(14,35,95,30,shadow,steel)+box(19,40,53,20,edge,"none",2)+
+      box(75,40,29,20,gold,"none",2)+line(16,74,107,74,dim,1)+
+      label(43,26,"Trip",ink)+label(88,90,"Reserve",gold)+pair("Wind and weather","Protect reserve");
+    case 6:return strip+path("M24 51H54L94 28",gold,1.8)+aircraft(82,32,63,14)+
+      arrow(16,80,63,80,blue)+path("M16 74V85M63 74V85",blue)+
+      pair("Distance needed","Today’s conditions");
+  }
+}
+const diagrams={pilotdocs,limits,arrow:documents,av1ate:inspections,atomato:day,flaps:night,nwkraft:preflight};
 export function addMemoryScene(host,key,index){
   const scene=diagrams[key]?.(index);
   if(!scene||host.querySelector(".mn-scene"))return;

@@ -73,6 +73,20 @@ try {
           opts.find(v=>(v.textContent===item[1])===right).click();
           if ($(".mn-pick.right").textContent!==item[1] || $(".mn-feedback p").textContent!==item[2]) error(k+" feedback");
           checkFit($(".mn-feedback"),k+" feedback");
+          const svg=$(".mn-feedback svg");
+          if(svg){
+            const r=svg.getBoundingClientRect(),boxes=[];
+            for(const t of svg.querySelectorAll("text")){
+              const a=t.getBoundingClientRect(), label=k+" "+item[1]+" "+t.textContent;
+              if(a.left<r.left-1||a.top<r.top-1||a.right>r.right+1||a.bottom>r.bottom+1)error("outside "+label);
+              for(const [other,b] of boxes){
+                const dx=Math.min(a.right,b.right)-Math.max(a.left,b.left);
+                const dy=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
+                if(dx>1.6&&dy>1.6)error("overlap "+label+" / "+other);
+              }
+              boxes.push([label,a]);
+            }
+          }
           checkFit($(".mn-wrap"),k);
           $(".mn-wrap .btn").click();
           return cue;

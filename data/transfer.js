@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "rg3-06": [
+    "The usual runway is open, but the temperature is much higher than yesterday. Is the last takeoff roll enough to plan today’s?",
+    "No. Use today’s performance data and available length", "Yes. The runway length hasn’t changed",
+    "Warmer air can increase the distance required. Check weight, wind, temperature, pressure altitude and the actual surface before choosing a runway.", "14 CFR 91.103 · PHAK 11"
+  ],
+  "rg3-20": [
+    "A failed instrument isn’t on your day VFR list. The airplane’s equipment list requires it for this operation. Can you simply placard and ignore it under §91.213(d)?",
+    "No. A required item blocks that path", "Yes. The day VFR mnemonic decides",
+    "The equipment list is a separate check. A placard can identify an inoperative item but cannot override the airplane’s requirements.", "14 CFR 91.213(d)"
+  ],
   "rg2-02": [
     "You turned away from an ATC clearance to handle an immediate in-flight emergency. What follows?",
     "Tell ATC about the deviation as soon as possible", "Wait for a written request before telling ATC",

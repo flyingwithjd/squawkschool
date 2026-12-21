@@ -235,7 +235,7 @@ export const PROMPTS = {
   "rg3/pre": ["Choose one letter from the memory aid. Where would you find that information for this flight?", "NWKRAFT"],
   "rg3/fuel": ["Keep the route the same and change the flight to night. How does the required fuel reserve change?", "Day VFR"],
   "rg3/alc": ["What could still rule out the flight even after the minimum waiting time has passed?", "No acting"],
-  "rg3/alt": ["Which consideration applies at any location, even when the area below is sparsely populated?", "Anywhere: high"],
+  "rg3/alt": ["Which consideration applies at any location, even when the area below is sparsely populated?", "Anywhere you fly"],
 
   "gl9/kinds": ["What distinguishes a precautionary landing from a forced landing?", "A precautionary"],
   "gl9/safety": ["Compare two touchdown speeds. How quickly does the energy to dissipate increase?", "Speed matters"],

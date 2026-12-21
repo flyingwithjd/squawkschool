@@ -238,7 +238,9 @@ export const ACTIVITIES = {
   // RG3 · Equipment, Fuel and Fitness
   "rg3/eq": ["Switch from the day list to FLAPS. Find the items you would add for a night flight."],
   "rg3/pre": ["Open each letter in NWKRAFT. Pick a source you would use to check that item."],
-  "rg3/fuel": ["Compare the two fuel loads. Subtract the trip time before comparing what remains with the reserve."],
+  "rg3/alc": ["Compare elapsed time with the pilot’s symptoms. Which evidence changes the decision?"],
+  "rg3/alt": ["Move the airplane until the measured distance meets each limit. What must you still consider?"],
+  "rg3/fuel": ["The dashed line marks trip plus reserve. Keep 67 minutes of fuel and change daylight or wind. What happens?"],
   // GL9 · Emergency Procedures
   "gl9/kinds": ["Compare the two rescue systems on other airplanes. What would you want to know before departure?"],
   "gl9/safety": ["Move from 50 to 100 mph in the model. Compare the energy and stopping distance."],
@@ -516,6 +518,8 @@ export const OPENERS = {
   "rg2/insp": "Before you look up the last inspection, decide which inspections apply.",
   "rg3/eq": "Your return flight will be after dark. What extra equipment will you need?",
   "rg3/pre": "Tomorrow’s flight takes you to an unfamiliar airport. What will you check tonight?",
+  "rg3/alc": "The clock has run past eight hours. How do you know if you’re fit?",
+  "rg3/alt": "What does 500 feet mean when you fly beside a boat?",
   "rg3/fuel": "What fuel will still be aboard when you reach your first planned landing?",
   "gl9/kinds": "Compare your landing options with the emergency equipment installed on the airplane.",
   "gl9/safety": "How much energy must the airplane absorb as it comes to a stop?",

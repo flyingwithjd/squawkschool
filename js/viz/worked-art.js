@@ -502,12 +502,33 @@ const charts = {
       (i?`<ellipse cx="172" cy="92" rx="37" ry="3" fill="#07111f99"/>`+aircraft(169,81,77,0,false)+
         halo(136,82,13,risk)+line("M130 81H91L72 91",risk,1.4)+rect(6,88,78,23,bg,4)+label(45,104,"Traffic",risk,13):"");
   },
+  fitness(i) {
+    if(i===2)return rect(15,12,270,124,bg,10,dim)+
+      at(64,72,-9,1,rect(-26,-30,52,75,"#513926",6,gold)+rect(-29,-46,58,18,"#cad7e2",4,soft)+
+        times(11,k=>line(`M${-25+5*k} -43v12`,dim,.8))+rect(-26,-11,52,38,navy,1,dim)+label(0,13,"OTC",ink,16))+
+      label(118,42,"Read the label",soft,14,"start")+
+      line("M117 50H266M117 108H266",dim)+label(118,72,"May cause",gold,14,"start")+
+      label(118,94,"drowsiness",gold,14,"start");
+    const now=i?10:7;
+    return rect(13,12,274,124,bg,8,dim)+
+      dot(68,65,39,navy,dim)+dot(68,65,33,bg,dim)+
+      times(12,k=>at(68,65,k*30,1,line("M0 -32V-28",soft,1.8)))+
+      at(68,65,now*30,1,line("M0 0V-20",gold,3))+line("M68 65V39",ink,2)+dot(68,65,3,gold)+
+      label(68,123,"Elapsed",soft,13)+
+      label(128,49,now+" hours",ink,19,"start")+line("M128 65H267",dim)+
+      label(128,91,i?"Headache":"Feels well",gold,14,"start")+
+      label(128,112,i?"Poor focus":"Wants to fly",soft,14,"start");
+  },
   fuel(i) {
-    const start=i?55:67;
-    return card(9,12,130,51,"Usable",start+" min")+card(160,12,130,51,"To destination","30 min",cyan)+
-      rect(13,83,274,13,navy)+rect(13,83,30*4,13,cyan)+rect(133,83,(start-30)*4,13,gold)+
-      line("M253 74V106",ink,1.5,"3 2")+
-      label(70,122,"Flight",cyan)+label(210,122,"30 min reserve",pale);
+    const start=i===1?55:67, trip=i===3?40:30, reserve=i===2?45:30, x=v=>21+v*3.38, limit=x(trip+reserve);
+    return label(19,21,i===2?"NIGHT VFR":"DAY VFR",soft,13,"start")+
+      label(281,21,start+" min usable",gold,14,"end")+
+      line("M23 51H277",dim,1.4,"5 5")+dot(23,51,4,navy,cyan,1.7)+
+      aircraft(126,46,91)+rect(259,44,29,14,navy,1,soft)+line("M261 51H286",ink,1,"4 2")+
+      rect(21,82,258,16,navy,3,dim)+rect(21,82,trip*3.38,16,cyan,1)+rect(x(trip),82,(start-trip)*3.38,16,gold,1)+
+      line(`M${limit} 70V110`,ink,1.6,"3 2")+
+      label(19,131,trip+" min trip",cyan,13.5,"start")+
+      label(282,131,reserve+" min reserve",pale,13.5,"end");
   },
   leg(i) {
     return line("M31 54L268 54",dim,2,"6 5")+field(26,54,"A")+field(274,54,"B")+

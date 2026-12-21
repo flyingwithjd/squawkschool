@@ -307,10 +307,17 @@ function valleyFog(filled){
 }
 
 function leg(id, second,unit) {
-  if (id==="night45") return text(16,29,"NIGHT VFR",ice,16,"start")+
-    N(2,i=>text(16,63+i*55,i?"ON BOARD":"TRIP",white,15,"start")+
-      text(342,63+i*55,i?"120 MIN":"90 MIN",i?gold:white,17,"end")+
-      rect(16,74+i*55,i?326:244.5,6,i?gold:ice,"none",3));
+  if (id==="night45") {
+    const fuel=second?60:120;
+    return rect(12,12,336,131,dark,line,9)+text(27,36,"NIGHT VFR",ice,15,"start")+
+      text(331,36,second?"New target":"First leg",gold,15,"end")+
+      N(2,i=>{
+        const end=i?fuel:90,c=i?gold:ice,y=68+48*i;
+        return text(27,y,i?(second?"TARGET LEFT":"USABLE"):"TRIP",white,14,"start")+
+          text(331,y,end+" min",c,16,"end")+
+          rect(27,y+9,304,7,faint,"none",3)+rect(27,y+9,end/120*304,7,c,"none",3);
+      })+path("M128 44H231",line,1)+plane(187,35,65,0,true,true);
+  }
   if (id==="fuel" && unit==="gl14") return route("32 NM","64 NM","24 MIN",second?"20 MIN LEFT":"TIME ?");
   if (id==="gps"||id==="lost")
     return path("M4 58L87 65L119 0M74 166L121 106L207 100L288 -2M184 165L231 146L366 150",line,1.4)+
@@ -437,7 +444,6 @@ function facts(id,second) {
     med: ["FITNESS",["MEDICATION",second?"Checked":"Taken"],["SYMPTOMS","Congested"]],
     over:["WEIGHT AND BALANCE",["WEIGHT",second?"In range":"+120 lb"],["CG","Unchecked"]],
     static:second?["ALTERNATE STATIC",["SOURCE","Cabin"],["PRESSURE","Lower"]]:["CLIMB",["ALTIMETER","Frozen"],["VSI","Zero"]],
-    eltx:second?["TRANSPONDER",["TEST","25 mo ago"],["DEVIATION","None"]]:["ELT",["BATTERY","Expired"],["EXCEPTION","None"]],
     attitude:["DECISION POINT",["AHEAD","Worse"],["BEHIND","Clear"]],
     pave:["RISK CHECK",["PILOT","Tired"],["AIRPLANE","Defect"]],
   }[id];
@@ -474,6 +480,15 @@ export function sketch(unit,id,step) {
     case "tired":return strip("FITNESS",["SLEEP","5 hours"],["SHIFT","12 hours"]);
     case "alc":return timeline("10 PM","8 AM","LAST DRINK","FLIGHT");
     case "dive":return strip("POST-DIVE",["SURFACED","8 AM"],["ALTITUDE","6,500 ft"]);
+    case "eltx":return next?
+      rect(13,13,334,130,dark,line,8)+rect(29,47,127,64,faint,line,5)+
+      rect(41,56,102,30,dark,line,2)+text(92,77,"1200",pale,20)+
+      N(4,j=>dot(52+j*18,98,5,dark,ice))+dot(133,98,8,dark,ice)+
+      text(244,52,"Transponder",ice,16)+text(244,81,"Last test",white,16)+text(244,107,"25 months ago",gold,17):
+      rect(13,13,334,130,dark,line,8)+
+      group(57,43,-9,rect(0,0,77,83,"#604129",pale,6)+path("M11 0V-6H65V0M60 -6V-15",ice,2)+
+        rect(10,12,57,33,dark,pale,4)+text(39,35,"ELT",gold,18)+path("M10 57H67M10 65H47",gold))+
+      text(239,54,"Battery date",ice,16)+text(239,83,"Last month",gold,18)+text(239,111,"No exception",white,15);
     case "pax":return studentSolo(next);
     case "vis":return soloWeather(next);
     case "cur":return passengerRide(next);
