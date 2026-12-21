@@ -99,9 +99,9 @@ export const ACTIVITIES = {
   "fl3/spin": ["Follow a spin from Entry to Developed. Compare the airspeed trend with Spiral dive."],
   "fl3/stall": ["Keep the flaps up. Compare the indicated stall speeds with the wings level and in a steep level turn."],
   // GL4 · Airport Operations & Traffic Patterns
-  "gl4/legs": ["Select each leg in order, then play the circuit. Say the next leg before the airplane turns."],
+  "gl4/legs": ["Select Downwind. Switch traffic directions and see what stays the same. Play one circuit and follow the height trace."],
   "gl4/dir": ["Stay on downwind and switch the traffic direction. Compare the position and the radio call."],
-  "gl4/entry": ["Trace the 45° entry, then choose Overfly + 45°. Where do the paths join?"],
+  "gl4/entry": ["Compare Overfly + 45° with Direct midfield. Read your height over Runway 9 and at the join."],
   "gl4/see": ["Advance five seconds at a time. Choose the target that grows without moving across the windshield."],
   "gl4/row": ["Compare Converging, Head-on and Overtaking. Which airplane changes course in each view?"],
   "gl4/radar": ["Follow a radar handoff on the radio. Check the assigned number against the active frequency."],

@@ -335,4 +335,15 @@ export const transfers = {
     "Go around while you have room", "Use extra inside rudder to point down the runway",
     "Rudder can point the nose without fixing the flight path. A skid combined with increasing angle of attack can lead to a spin."
   ],
+  // gl4 · Airport Operations & Traffic Patterns
+  "gl4-01": [
+    "An airplane is flying downwind for Runway 18. Which way is it tracking?",
+    "Generally north", "Generally south",
+    "Runway 18 means landing roughly south. Downwind runs the other way on either side of the runway."
+  ],
+  "gl4-13": [
+    "A sectional shows RP 9 only. You plan to land on 27 at this nontowered airport. Which turns do you expect, assuming no contrary indicators?",
+    "Left turns on 27", "Right turns on both ends",
+    "The marking applies to the listed runway end. Check the Chart Supplement and traffic pattern indicators.", "14 CFR 91.126 · AIM 4-3"
+  ],
 };

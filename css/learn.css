@@ -3115,3 +3115,17 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.principle.spin-path .chips { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .viz.principle.spin-path .chip { padding-inline:3px; }
 .viz.principle.spin-path .chip:last-child { grid-column:1/-1; }
+.pt3 .path-altitude.viz-key { display:flex; padding:4px 8px 6px; width:100%; border-block:1px solid var(--line); background:#0c1623; }
+.pt3 .path-altitude svg { width:100%; height:auto; max-height:93px; margin:auto; }
+.pt3 .path-altitude text { font-family:var(--mono); }
+.pt3 .path-time { margin-top:4px; }
+.pt3 .path-time .path-phase { width:12ch; }
+.pt3 .path-legs .chips { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.pt3 .path-legs .chip { justify-content:center; padding-inline:4px; }
+@container (max-width:440px) {
+  .pt3 .path-time .path-phase { width:10ch; }
+}
+@container (max-width:520px) {
+  .pt3:not(.entries) .stage { aspect-ratio: 1.54; }
+}
+.pt3 .path-altitude svg { font-variant-numeric:tabular-nums; }

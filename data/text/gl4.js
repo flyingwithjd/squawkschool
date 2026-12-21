@@ -2,23 +2,31 @@
 export default {
   sections: [
     { id: "legs", label: "The traffic pattern · AC 90-66C", title: "The legs of the traffic pattern",
-      body: `<p>Picture the [[traffic pattern]] as a shared route. In this example you climb straight out on <strong>departure</strong>, then fly crosswind, downwind, base and final. If the tower tells you to extend upwind, keep going straight beyond the departure climb. <span class="src">AIM 4-3-3</span></p>
-<p>Check the [[Chart Supplement]] first. A common [[traffic pattern altitude]] for a light piston airplane is 1,000 ft above the airport. Tap a leg to stop the airplane there. Use Play to follow the whole circuit.</p>`,
+      body: `<p>Picture the [[traffic pattern]] as a shared route. Each leg tells other pilots where to look.</p>
+<ul><li><strong>Departure.</strong> Climb straight out on the extended centerline. A tower request to extend upwind keeps you on this line for spacing.</li>
+<li><strong>Crosswind.</strong> Beyond the departure end, turn to fly perpendicular to the runway.</li>
+<li><strong>Downwind.</strong> Fly parallel to the runway, opposite the landing direction.</li>
+<li><strong>Base.</strong> Fly back toward the extended centerline beyond the approach end.</li>
+<li><strong>Final.</strong> Line up with the runway and descend toward touchdown. <span class="src">AIM 4-3-2, 4-3-3</span></li></ul>`,
       viz: { type: "pattern" },
-      body2: `<p><strong>Staying in the pattern?</strong> In the standard nontowered example, wait until past the departure end and within 300 ft of pattern altitude before turning crosswind. Turn downwind at pattern altitude. Hold it until at least abeam the approach end. The base turn is often near the point where the runway end is 45° behind the wing. Plan to finish the turn to final at least a quarter mile out. Adapt for wind and traffic. <span class="src">AC 90-66C 11.4, 11.7 and App A</span></p>`,
+      body2: `<p><strong>Read the height trace.</strong> The dashed line shows [[traffic pattern altitude]] (TPA). Check the [[Chart Supplement]] first. At this field the light piston pattern is 1,000 ft above the airport. With a field elevation of 630 ft MSL, that puts downwind at <strong>1,630 ft MSL</strong>. Check for higher turbine traffic and maintain required cloud clearance.</p>
+<p><strong>Staying in the pattern?</strong> In this nontowered example, wait until beyond the departure end and within 300 ft below TPA before turning crosswind. Turn downwind at TPA. Hold that height until at least abeam the approach end, when the threshold is directly off your wing.</p>
+<p>Start looking for the base turn as the approach end moves about 45° behind your wing. Plan to finish the turn to final at least a quarter mile out. Adapt for wind and traffic. <span class="src">AC 90-66C 11.4, 11.7 and App A · AIM 4-3-3</span></p>`,
       kdr: { k: "Names and purposes of the pattern legs; pattern altitude.", d: "Fly a rectangular pattern at the correct altitude with wind correction.", r: "Low, tight or descending patterns raise collision and stall-spin risk.", codes: ["PA.III.B.K2"] } },
     { id: "entry", label: "Entering and leaving · AC 90-66C", title: "Entering and leaving the pattern",
       body: `<p>You’re approaching from the far side of the runway. Where will you lose altitude without descending into other traffic? First check wind, runway, traffic direction and published pattern altitude. Listen, look and announce your intentions.</p>
 <p>Try <strong>Overfly + 45°</strong> and <strong>Direct midfield</strong>. Watch the altitude as you cross. The usual entry from the pattern side is a 45° join to downwind, level at pattern altitude abeam midfield. Yield to aircraft already established. <span class="src">AC 90-66C 11.2–11.3 and App A · AFH 8</span></p>`,
       viz: { type: "pattern", opts: { entries: true } },
-      body2: `<p><strong>Overfly and return.</strong> In the AFH example, cross at least 500 ft above the pattern. Check for higher traffic such as turbine airplanes and use an appropriate altitude. Well clear of the pattern, about two miles out, scan and descend before returning to join on the 45°. Check terrain and airspace first.</p>
-<p><strong>Direct midfield.</strong> This alternate entry crosses <em>at</em> pattern altitude and turns directly onto downwind. Avoid it in a busy pattern. Check for aircraft joining on the 45° as well as those on downwind. If the picture is unclear, stay clear and reorganize.</p>
+      body2: `<p><strong>Overfly and return.</strong> The trace here crosses at 1,500 ft AGL, 500 ft above the light airplane pattern. But that can put you <em>in</em> a turbine pattern. Where large or turbine airplanes operate, the FAA suggests 2,000 ft AGL in this example. Check airspace, clouds, terrain and traffic. Descend well clear of the pattern, about two miles out, and return level on the 45°. <span class="src">AFH 8</span></p>
+<p><strong>Direct midfield.</strong> This alternate entry crosses <em>at</em> pattern altitude and turns directly onto downwind. Avoid it in a busy pattern. Yield to airplanes joining on the 45° and those already on downwind. If the picture is unclear, stay clear and reorganize.</p>
+<p><strong>Straight in?</strong> The FAA discourages VFR straight-ins at nontowered airports because of collision risk. A pilot flying one should announce 8 to 10 miles out and coordinate with traffic. The choice of entry gives no special priority. <span class="src">AC 90-66C 9.11.1 · 14 CFR 91.113</span></p>
 <p><strong>Leaving?</strong> Continue straight out or, beyond the departure end and after reaching pattern altitude, turn 45° in the pattern direction when clear. <span class="src">AFH 8 · AC 90-66C 11.8 and App A</span></p>
 <p><strong>Extend both centerlines.</strong> In a parallel pattern a tailwind on base can carry you through your own final toward the aircraft next door. Look along both finals, identify your runway by its number and suffix, and plan the base turn with drift in mind. Avoid forcing a tightening turn. Go around if alignment or separation is in doubt, accounting for traffic on the adjacent runway. <span class="src">PHAK 14 · AIM 4-3</span></p>`,
       kdr: { k: "Standard and alternate entries; departure procedures.", d: "Arrive at pattern altitude and enter on the 45°.", r: "Straight-in and descending entries conflict with pattern traffic.", codes: ["PA.III.B.K2", "PA.III.B.R1"] } },
     { id: "dir", label: "Pattern direction · 14 CFR 91.126", title: "Traffic pattern direction",
-      body: `<p>At a non-towered airport in Class G airspace, airplanes make all turns to the <strong>left</strong> unless the airport displays approved light signals or visual markings for right turns. <span class="src">14 CFR 91.126(b)</span> Where right traffic exists, you will see it on the [[segmented circle]] and in the Chart Supplement.</p>
-<p>Land and take off on the runway most nearly aligned into the wind. If you use a secondary runway, stay out of the flow of traffic to the main one. <span class="src">AC 90-66C 11.5</span></p>
+      body: `<p>At a nontowered Class G airport, make <strong>left turns</strong> when approaching to land in an airplane unless approved light signals or visual markings indicate right turns. The rule also applies at nontowered Class E airports unless otherwise directed or required. <span class="src">14 CFR 91.126(b), 91.127</span></p>
+<p>Check the [[Chart Supplement]], look for [[RP]] next to the airport on the sectional and check for indicators at the [[segmented circle]] if present. Right traffic can apply to just one runway end.</p>
+<p>Favor a suitable operating runway aligned into the wind. If you need another runway, avoid the primary traffic flow. <span class="src">AC 90-66C 11.5</span></p>
 <p>Flip the traffic direction and keep the runway the same. Which way will the pilot be flying on downwind? This practice field lets you try both directions. Use the published pattern at a real airport.</p>`,
       viz: { type: "traffic-call" },
       kdr: { k: "Pattern direction rules and runway selection.", d: "Check the segmented circle and Chart Supplement before entering.", r: "Flying the wrong direction puts you head-on with pattern traffic.", codes: ["PA.III.B.K2"] } },
@@ -50,4 +58,32 @@ export default {
       viz: { type: "scenario", opts: { set: "gl4" } },
       kdr: { k: "Airport operations decisions: traffic on final, taxi clearances and wake turbulence.", d: "Choose and explain the safe action at the hold line, on the taxiway and on final.", r: "Runway incursions, expectation bias and wake turbulence.", codes: ["PA.III.B.R1", "PA.IV.A.R7", "PA.II.D.R2", "PA.II.D.R4", "PA.III.B.R3"] } },
   ],
+};
+
+// Questions for discussion, a causal explanation and a second case with one change.
+export const reasoning = {
+  "legs": {
+    question: "Why do pilots wait to turn crosswind when staying in the pattern?",
+    why: "Turning too early cuts across the expected path and puts you low in the traffic flow. In the standard nontowered example, check both where you are relative to the departure end and how close you are to pattern altitude.",
+    change: "You reach 800 ft AGL with a 1,000 ft pattern, but there’s still pavement ahead. Turn now?",
+    answer: "Continue straight ahead. You meet the height cue but need to be beyond the departure end and clear of traffic. Account for local procedures.",
+    find: "traffic pattern legs, 300 feet below pattern altitude, TPA, abeam threshold, extend upwind",
+    source: "AC 90-66C 11.4, 11.7 · AIM 4-3-2, 4-3-3",
+  },
+  "dir": {
+    question: "You hear “right downwind, Runway 27.” Should you look north or south of this east-west runway?",
+    why: "Look north. Imagine facing west on final. The right side of the airplane points north, so a right circuit puts downwind there. Traffic on downwind travels east.",
+    change: "Same runway, but left traffic. Does the direction of travel on downwind reverse?",
+    answer: "It still goes east, opposite the landing direction. The circuit moves to the south side and the position report changes to left downwind.",
+    find: "left traffic, right traffic, RP, pattern direction, locating traffic, right turns",
+    source: "14 CFR 91.126, 91.127 · AIM 4-3",
+  },
+  "entry": {
+    question: "Why would you fly away from the field after crossing midfield above the pattern?",
+    why: "The downwind can be full of airplanes at the height you need. Flying well clear gives you room to scan, descend and come back level at pattern altitude. Watch for higher traffic before crossing.",
+    change: "You find a 1,500 ft turbine pattern over a 1,000 ft light aircraft pattern. Is a 1,500 ft crossing still a good plan?",
+    answer: "That puts you at the turbine traffic’s altitude. The FAA example suggests 2,000 ft AGL when large or turbine airplanes operate. Check terrain, cloud clearance, airspace and other traffic before choosing a safe entry.",
+    find: "teardrop entry, midfield overflight, 45 degree entry, direct midfield, straight in, turbine pattern",
+    source: "AFH 8 · AC 90-66C 11.3 and App A",
+  },
 };

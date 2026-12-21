@@ -79,6 +79,14 @@ if (process.env.BROWSER) {
         await fit();
         assert.equal(await b.getAttribute("aria-pressed"),"true");
         if (mode==="high") assert.match(await seek.getAttribute("aria-valuetext"),/1500 feet/);
+        const profile=page.locator(".pt3 .path-altitude svg");
+        const text=await profile.getAttribute("aria-label");
+        if(mode==="high"||mode==="mid"){
+          assert.ok(text.includes(mode==="high"?"1,500 ft":"1,000 ft"),text);
+          const mark=await profile.locator("circle").evaluateAll(els=>els.map(c=>c.getBoundingClientRect()));
+          assert.equal(mark.length,2);
+          assert.ok(Math.abs(mark[0].x-mark[1].x)<4&&Math.abs(mark[0].y-mark[1].y)<4);
+        }
         // Loading the canvas and projecting labels alone cannot prove that the
         // camera still sees the flight path. Count actual amber track pixels.
         const png = await stage.screenshot({style:".pt3-tag,.pt3 .corner {visibility:hidden!important}"});
@@ -126,6 +134,14 @@ if (process.env.BROWSER) {
       });
       assert.equal(overflow.length,6);
       assert.ok(Math.max(...overflow)<=3,`${width} first frames fit: ${overflow}`);
+      const above=async()=>page.evaluate(()=>{
+        const y=k=>document.querySelector('button.pt3-tag[data-k="'+k+'"]').getBoundingClientRect().top;
+        return y("dw")<y("final");
+      });
+      assert.ok(await above());
+      await act(page.locator('.pt3 button[data-v="1"]'));
+      await fit();
+      assert.ok(!await above());
       await act(page.locator('.path-legs [data-v="base"]'));
       await page.waitForFunction(()=>document.querySelector(".path-phase")?.textContent==="Base");
       assert.equal(await play.textContent(),"Play");

@@ -147,8 +147,8 @@ export const GLOSSARY = {
   "Turn coordinator": { def: "A canted rate gyro that shows rate of roll and rate of turn. The ball (inclinometer) shows coordination.", src: "PHAK Ch 8; Glossary" },
   "Magnetic compass": { def: "The airplane's only direction instrument that needs no power. It has errors in turns and accelerations: variation, deviation, dip, and acceleration and turning errors.", src: "PHAK Ch 8" },
   // Airport
-  "Traffic pattern": { def: "The standard path around a runway: departure, crosswind, downwind, base and final. Left turns unless marked otherwise.", src: "AIM 4-3-2, 4-3-3; AC 90-66C" },
-  "Traffic pattern altitude": { def: "The altitude you fly the pattern at. AC 90-66C recommends 1,000 ft AGL for propeller-driven aircraft unless the Chart Supplement publishes another.", src: "AC 90-66C" },
+  "Traffic pattern": { def: "A route that organizes arrivals and departures around a runway. The usual circuit includes departure, crosswind, downwind, base and final.", src: "AIM 4-3-2, 4-3-3 · AC 90-66C" },
+  "Traffic pattern altitude": { def: "The height for entering and flying the level part of the pattern. For a light piston airplane the usual recommendation is 1,000 ft above the field. Check the Chart Supplement and observe cloud clearance requirements.", src: "AIM 4-3-3 · AC 90-66C" },
   "Segmented circle": { def: "A ground marker system at some airports that shows the wind direction, landing direction and pattern direction.", src: "AIM 4-3-4" },
   "Hot spot": { def: "A place on the airport with a history or risk of collision or runway incursion, where pilots and drivers need extra attention. Hot spots are marked on airport diagrams.", src: "PHAK Ch 14" },
   "VASI": { def: "Visual approach slope indicator: bars of lights, each beam white in its upper part and red in its lower part. On the glidepath you see red lights over white lights.", src: "PHAK Ch 14; Glossary; AIM 2-1-2" },

@@ -86,7 +86,7 @@ export const PROMPTS = {
 
   "gl4/legs": ["From downwind, which leg comes next and how does it run relative to the runway?", "Picture the traffic"],
   "gl4/dir": ["Change from left to right traffic. What changes in the position report?", "Flip the traffic"],
-  "gl4/entry": ["Compare the two entries. Where could you meet traffic that is already in the pattern?", "Direct midfield"],
+  "gl4/entry": ["Compare the high crossing with direct midfield. Where could you meet traffic that is already in the pattern?", "Direct midfield"],
   "gl4/see": ["One airplane moves across the windshield. Another stays in the same spot and grows larger. Which one needs immediate attention, and why?", "Steady bearing"],
   "gl4/row": ["Compare an overtaking situation with a head-on meeting. Who has to change course in each?", "Whether VFR"],
   "gl4/tower": ["What difference in the controller’s reply matters when you compare Class B with Class D?", "Class B."],

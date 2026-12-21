@@ -2,6 +2,7 @@
 // climbing on departure, level at pattern altitude on downwind, descending from abeam the approach end to a touch-and-go. The
 // leg it is on (or the leg you pick) is drawn in the accent, the rest of the track in dim ink; corner drop lines show height.
 import { frame, chips, row } from "./base.js?v=c7741bf882";
+import { field, altitudeProfile } from "./pattern-field.js?v=c7741bf882";
 import { planeStage } from "./planestage.js?v=c7741bf882";
 import { groundGrid } from "./ground-grid.js?v=c7741bf882";
 import { PATHS, RWL, OFF, XX, BX, PA, build } from "./pattern-path.js?v=c7741bf882";
@@ -10,9 +11,9 @@ import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 const LEGS = {
-  dep: ["Departure", "Climb straight ahead", "Climb along the extended centerline. The AIM calls the straight extension upwind. Observe published procedures and follow tower instructions. <span class=\"src\">AIM 4-3-3</span>"],
-  xw: ["Crosswind", "Near pattern altitude", "Do not turn crosswind until beyond the departure end and within 300 feet below traffic pattern altitude. Level off at pattern altitude and turn downwind. <span class=\"src\">AC 90-66C 11.7</span>"],
-  dw: ["Downwind", "Pattern altitude", "Parallel to the runway, opposite the landing direction, at traffic pattern altitude: usually 1,000 ft AGL for propeller airplanes unless the Chart Supplement publishes another. Hold it until at least abeam the approach end. <span class=\"src\">AC 90-66C App A, 11.4</span>"],
+  dep: ["Departure", "Climb straight ahead", "Climb along the extended centerline. A tower request to extend upwind keeps you on this line for spacing. Observe published procedures and follow tower instructions. <span class=\"src\">AIM 4-3-3</span>"],
+  xw: ["Crosswind", "Near pattern altitude", "At this airport, wait until beyond the departure end and at least 700 ft AGL. That puts you within 300 ft of the 1,000 ft pattern. Level at 1,000 ft and turn downwind. <span class=\"src\">AC 90-66C 11.7</span>"],
+  dw: ["Downwind", "Pattern altitude", "Fly parallel to the runway, opposite the landing direction. Check the Chart Supplement for pattern altitude. This example uses 1,000 ft AGL. Hold it until at least abeam the approach end. <span class=\"src\">AC 90-66C App A, 11.4</span>"],
   base: ["Base", "Descending", "Look back toward the runway. In this example, the approach end is about 45° behind the wing when you turn base. Allow for wind and traffic. Plan a stabilized final. <span class=\"src\">AC 90-66C 11.4</span>"],
   final: ["Final", "On centerline", "Complete the turn to final at least ¼ mile from the runway. Stay aligned with the extended centerline to the landing. <span class=\"src\">AIM 4-3-3 (via AC 90-66C App A)</span>"],
 };
@@ -21,16 +22,28 @@ const ENTRY = {
   high: ["Overfly and return", "Descend well clear", "This example crosses at 1,500 ft AGL, 500 ft above the light airplane pattern. Scan for higher traffic. Well clear, descend and return level on the 45°. Yield to aircraft already established. <span class=\"src\">AFH 8</span>"],
   mid: ["Direct midfield crossing", "An alternate entry", "From the upwind side, cross over midfield at pattern altitude and enter the downwind directly. Do not use it when the pattern is congested. <span class=\"src\">AC 90-66C App A</span>"],
   out: ["Departing the pattern", "Straight out or 45°", "Continue straight out, or exit with a 45° turn in the pattern direction, beyond the departure end and after reaching pattern altitude. <span class=\"src\">AC 90-66C 11.8</span>"],
-  si: ["Straight-in", "Discouraged", "The FAA discourages VFR straight-in approaches because they conflict with traffic in the pattern. If used, announce it about 10 miles out and yield to traffic already established. <span class=\"src\">AC 90-66C 9.11.1</span>"],
+  si: ["Straight-in", "Discouraged", "The FAA discourages VFR straight-in approaches because they conflict with traffic in the pattern. Announce 8 to 10 miles out if flying one. Coordinate with other traffic and follow the right-of-way rules. <span class=\"src\">AC 90-66C 9.11.1</span>"],
 };
 LEGS.roll = ["Touch and go", "On the runway", "In this example the airplane lands, then takes off again. Brief the sequence, the runway remaining and who will handle each control with your instructor."];
-const RWW = 34;
 const NAME = { roll:"Runway", dep:"Departure", xw:"Crosswind", dw:"Downwind", base:"Base", final:"Final", cross:"Cross above", descend:"Descend clear", join:"Join level" };
-// 7-segment digits painted on the runway (unit cell 1 wide, 2 tall)
-const SEG = { a: [[0, 2], [1, 2]], b: [[1, 2], [1, 1]], c: [[1, 1], [1, 0]], d: [[0, 0], [1, 0]], e: [[0, 1], [0, 0]], f: [[0, 2], [0, 1]], g: [[0, 1], [1, 1]] };
-const DIG = ["abcdef","bc","abdeg","abcdg","bcfg","acdfg","acdefg","abc","abcdefg","abcdfg"];
+// Direction stays visible even while the airplane is paused on a different
+// leg. Keep arrowheads on the straights and out of the runway markings.
+function directionArrows(samples) {
+  const out=[];
+  let last=-200;
+  for(const {s,p,yaw,pitch,bank,tag} of samples){
+    if(s-last<136||s<28||Math.abs(bank)>8||tag==="roll")continue;
+    if(Math.abs(p[2])<23&&p[0]>=-5&&p[0]<RWL+18)continue;
+    const a=yaw*Math.PI/180,c=Math.cos(a),d=Math.sin(a);
+    for(const dir of [-1,1])out.push([p,[p[0]-11*c-dir*6*d,p[1]-11*Math.tan(pitch*Math.PI/180),p[2]-11*d+dir*6*c]]);
+    last=s;
+  }
+  return out;
+}
 export function mount(host, opts = {}) {
-  const F = frame(host, { cls: "capin pt3", corners: { tl: opts.entries ? "Schematic" : "Pick a leg" } });
+  const runway=opts.runway||9;
+  const F = frame(host, { cls: "capin pt3"+(opts.entries?" entries":""), heading:true, corners: { tl:"Rwy "+runway+" · N ↑", tr:"0 ft AGL" } });
+  const profile=altitudeProfile(F.stage);
   const still = reduced();
   const S = planeStage(F.stage, { view: { tg: [125, 8, -60], az: 90, el: 56, d: 520 }, orbit: false, maxFps: 30 }); const T = S.THREE;
   // The whole pattern can span several times the aircraft viewer’s depth.
@@ -47,18 +60,9 @@ export function mount(host, opts = {}) {
   const grid = groundGrid(1750, 70, INK, .05);
   grid.position.set(RWL / 2, 0, 0);
   world.add(grid);
-  const w = RWW / 2, rw = [[[0, 0, -w], [RWL, 0, -w]], [[0, 0, w], [RWL, 0, w]], [[0, 0, -w], [0, 0, w]], [[RWL, 0, -w], [RWL, 0, w]]];
-  for (let x = 34; x < RWL - 34; x += 12) rw.push([[x, 0, 0], [x + 6, 0, 0]]);
-  for (const [x0, dir] of [[2, 1], [RWL - 2, -1]]) { for (let z = -w + 3; z <= w - 3 + 1e-6; z += 3) rw.push([[x0, 0, z], [x0 + dir * 7, 0, z]]);
-    // aiming point: two blocks either side of the centerline
-    for (const zz of [-6, 6]) { const xa = x0 + dir * 48, xb = xa + dir * 10; rw.push([[xa, 0, zz - 1.5], [xb, 0, zz - 1.5]], [[xa, 0, zz + 1.5], [xb, 0, zz + 1.5]], [[xa, 0, zz - 1.5], [xa, 0, zz + 1.5]], [[xb, 0, zz - 1.5], [xb, 0, zz + 1.5]]); } }
-  const runway = opts.runway || 9;
-  const paint = (str, x0, dir) => { const hgt = 5, wid = 3.2, gap = 1.6, tot = str.length * wid + (str.length - 1) * gap; [...str].forEach((ch, i) => { const u0 = -tot / 2 + i * (wid + gap);
-      for (const k of DIG[ch]) { const [p, q] = SEG[k]; const map = ([u, v]) => [x0 + dir * v * hgt / 2 * 1.6, 0, dir * (u0 + u * wid)]; rw.push([map(p), map(q)]); } }); };
-  paint(String(runway), 12, 1); paint(String((runway + 17) % 36 + 1), RWL - 12, -1);
-  segs(rw, lm(INK, 1.3, 0.8));
+  world.add(field(T,runway));
   let windL = null; const mWind = lm(INK, 1.6, 0.7);
-  const windArrow = () => { kill(windL); if (mode === "high" || mode === "mid") return; const z = -side * 46, x0 = RWL * 0.62, x1 = RWL * 0.38; windL = segs([[[x0, 0, z], [x1, 0, z]], [[x1, 0, z], [x1 + 9, 0, z - 5]], [[x1, 0, z], [x1 + 9, 0, z + 5]]], mWind); };
+  const windArrow = () => { kill(windL); if (mode === "high" || mode === "mid") return; const z = side<0?52:-97, x0 = RWL * 0.62, x1 = RWL * 0.38; windL = segs([[[x0, 0, z], [x1, 0, z]], [[x1, 0, z], [x1 + 9, 0, z - 5]], [[x1, 0, z], [x1 + 9, 0, z + 5]]], mWind); };
   // the path: solid, dim white; the current (or picked) leg in the accent; corner drop lines show height; an amber line under the airplane
   let side = opts.right ? 1 : -1, mode = opts.entries ? "e45" : "circuit", pick = "live", P = null, curTag = null;
   let elapsed = 0, then = null, paused = still;
@@ -67,9 +71,10 @@ export function mount(host, opts = {}) {
   function kill(l) { if (l) { world.remove(l); l.geometry.dispose(); } }
   const mFaint = lm(INK, 1.6, 0.42), mGhost = lm(INK, 1.2, 0.16), mDrop = lm(INK, 1, 0.16), mAcc = lm(ACC, 3.4, 1), mEntry = lm(ACC, 2, 0.5), mShadow = lm(ACC, 1.4, 0.7);
   const shadow = segs([[[0, 0, 0], [0, 1, 0]]], mShadow); const shArr = shadow.geometry.attributes.instanceStart.data;
-  function rebuild() { P = build(PATHS[mode], side); [ghost, faint, drops, accent, entryL].forEach(kill); accent = null; entryL = null; ghost = null;
+  function rebuild() { P = build(PATHS[mode], side); profile.path(P,mode); [ghost, faint, drops, accent, entryL].forEach(kill); accent = null; entryL = null; ghost = null;
     if (mode !== "circuit") ghost = segs(pairsOf(build(PATHS.circuit, side).S), mGhost);
-    faint = segs(pairsOf(P.S), mFaint); windArrow();
+    faint = segs(pairsOf(P.S).concat(directionArrows(P.S)), mFaint); windArrow();
+
     const def = PATHS[mode]; const dp = (def.drops ? def.drops.map(i => def.pts[i]) : def.pts).filter((p) => p[1] > 2).map((p) => [[p[0], p[1], p[2] * side], [p[0], 0, p[2] * side]]); drops = dp.length ? segs(dp, mDrop) : null;
     if (mode !== "circuit" && def.entry) { const [a, b] = def.entry;
       const near = (q) => P.S.reduce((bi, o, i) => (Math.hypot(o.p[0] - q[0], o.p[2] - q[2] * side) < Math.hypot(P.S[bi].p[0] - q[0], P.S[bi].p[2] - q[2] * side) ? i : bi), 0);
@@ -103,11 +108,11 @@ export function mount(host, opts = {}) {
   }
   let tagPos = {};
   function placeTags() { const z = side, has = (k) => P.S.some((o) => o.tag === k);
-    tagPos = { dw: [RWL / 2, PA, z * (OFF + 48)], xw: [XX - 39, PA * 0.9, z * OFF * 0.5, "in"], base: [BX + 39, 40, z * OFF * 0.5, "in"], final: [BX * 0.5, 0, -z * 45], dep: [(RWL + XX) / 2 + 6, 0, -z * 34], wind: [RWL / 2, 0, -z * 76] };
+    tagPos = { dw: [RWL / 2, PA, z * (OFF + 75)], xw: [XX - 60, PA * 0.9, z * OFF * 0.5, "in"], base: [BX + 58, 40, z * OFF * 0.5, "in"], final: [BX * 0.5, 0, -z * 62], dep: [(RWL + XX) / 2 + 6, 0, -z * 68], wind: [RWL / 2, 0, side<0?86:-128] };
     if (mode !== "circuit") for (const k of ["dep", "xw", "dw", "base", "final"]) if (!has(k)) delete tagPos[k];
-    if (mode === "out") tagPos.dep = [XX, 0, -z * 45];
+    if (mode === "out") tagPos.dep = [XX, 0, -z * 62];
     if (mode === "mid" || mode === "high") delete tagPos.wind;
-    if (mode === "e45" || mode === "mid" || mode === "high") tagPos.dw = [RWL * 0.2, PA, z * (OFF + 48)]; }   // keep the label off the entry line, which joins at midfield
+    if (mode === "e45" || mode === "mid" || mode === "high") tagPos.dw = [RWL * 0.2, PA, z * (OFF + 75)]; }   // keep the label off the entry line, which joins at midfield
   function drawTags() {
     const center = S.project([(BX + XX) / 2, PA, side * OFF * .5], false);
     for (const e of tagEls) {
@@ -122,17 +127,21 @@ export function mount(host, opts = {}) {
     }
   }
   // camera: look straight across the runway from the side away from the pattern, then fit the whole scene in the stage
-  // The wind legend is at -76. Include it in the camera fit even on short, wide screens.
+  // Leave room for the wind on the far side of the field and for phone-sized labels.
   const BOX = {
     circuit:[BX-18, XX+18, -84, OFF+58], e45:[BX-18, RWL/2+130, -84, OFF+130],
     mid:[BX-18, RWL+12, -126, OFF+58], high:[BX-8, XX+12, -120, 658],
     out:[-12, XX+130, -84, 140], si:[-252, RWL+10, -84, 40]
   };
-  const cam = new T.PerspectiveCamera(34, 1, 0.1, 4000), EL = 60;
+  const cam = new T.PerspectiveCamera(34, 1, 0.1, 4000), EL = 69;
   function fit(dur = 1) { const r = F.stage.getBoundingClientRect(); const band = +(F.stage.dataset.band || 0); const asp = r.width / Math.max(1, r.height - band); if (!r.width) return;
-    const [x0, x1, za, zb] = BOX[mode], zlo = Math.min(za * side, zb * side), zhi = Math.max(za * side, zb * side), tg = [(x0 + x1) / 2, 0, (zlo + zhi) / 2];
+    const [x0, x1, low, high] = BOX[mode];
+    const za=mode==="mid"||mode==="high"?low:side>0?-155:-104;
+    const zb=mode==="circuit"||mode==="mid"?OFF+94:high;
+    const zlo = Math.min(za * side, zb * side), zhi = Math.max(za * side, zb * side), tg = [(x0 + x1) / 2, 0, (zlo + zhi) / 2];
     const corners = []; for (const x of [x0, x1]) for (const zz of [zlo, zhi]) for (const y of [0, mode === "high" ? PA+25 : PA]) corners.push(new T.Vector3(x, y, zz));
-    cam.aspect = asp; cam.updateProjectionMatrix(); const az = side < 0 ? 90 : -90; let lo = 50, hi = 3000;
+    cam.aspect = asp; cam.updateProjectionMatrix(); const az = 90; // Fixed north. Right traffic now moves to the other side of the runway.
+    let lo = 50, hi = 3000;
     for (let it = 0; it < 30; it++) { const d = (lo + hi) / 2; const e = EL * Math.PI / 180, a = az * Math.PI / 180; cam.position.set(tg[0] + d * Math.cos(e) * Math.cos(a), tg[1] + d * Math.sin(e), tg[2] + d * Math.cos(e) * Math.sin(a)); cam.lookAt(...tg); cam.updateMatrixWorld();
       const ok = corners.every((c) => { const q = c.clone().project(cam); return Math.abs(q.x) < 0.96 && q.y < 0.86 && q.y > -Math.min(.94,1-30/r.height); }); if (ok) hi = d; else lo = d; }
     // Aim for a 32 px span so the nose and heading are legible even
@@ -202,6 +211,7 @@ export function mount(host, opts = {}) {
       phase.textContent = NAME[curTag];
       if (pick === "live") { setAccent(); if (mode === "circuit") say(curTag); }
     }
+    profile.at(s/P.len,p[1]);
     const alt = Math.round(p[1] * 20 / 50) * 50;
     const value = NAME[a.tag] + ", about " + alt + " feet above the ground";
     if (seek.getAttribute("aria-valuetext") !== value) {
@@ -211,8 +221,16 @@ export function mount(host, opts = {}) {
   }
   function goToLeg(tag) {
     const samples = P.S.filter(o => o.tag === tag);
-    const target = samples[Math.floor(samples.length / 2)];
-    if (target) pauseAt(target.s);
+    if (!samples.length) return;
+    // Freeze on the named straight, clear of the adjacent turns. Dense
+    // samples on a curve would otherwise move the pause toward the bank.
+    const leg = {dep:[0,(RWL+XX-37)/2], xw:[2,side*OFF/2], dw:[0,RWL/2],
+      base:[2,side*OFF/2], final:[0,BX*.41], cross:[2,0]};
+    if(mode==="mid")leg.join=[2,0];
+    if(!leg[tag]||mode==="out")return pauseAt((samples[0].s+samples.at(-1).s)/2);
+    const [axis,goal]=leg[tag];
+    const error=o=>Math.abs(o.p[axis]-goal);
+    pauseAt(samples.reduce((best,o)=>error(o)<error(best)?o:best).s);
   }
   function say(k) { const L = LEGS[k] || ENTRY[k]; if (!L) return; F.caption(L[0], L[1]); F.explain(L[2]); }
   // controls: direction, then legs (legs page) or entries (entries page)
@@ -255,7 +273,12 @@ export function mount(host, opts = {}) {
       say(v);
     }
   }
-  function intro() { if (mode !== "circuit" && ENTRY[mode]) return say(mode); F.caption((side < 0 ? "Left" : "Right") + " traffic · runway " + runway, "Pick a leg, or follow the airplane"); F.explain((side < 0 ? "Left traffic is the default: at a non-towered airport in Class G, fixed-wing airplanes make all turns to the left unless approved lights or markings show right traffic. <span class=\"src\">14 CFR 91.126(b)</span>" : "Right traffic is used only where the airport shows it with approved lights or markings (or the Chart Supplement lists it). Look for traffic pattern indicators at the segmented circle. <span class=\"src\">14 CFR 91.126(b)</span>") + " <span class=\"src\">Schematic with a 4,400 ft runway and 1,000 ft pattern altitude. The airplane and runway width are enlarged.</span>"); }
+  function intro() {
+    if (mode !== "circuit" && ENTRY[mode]) return say(mode);
+    F.caption((side < 0 ? "Left" : "Right") + " traffic · runway " + runway, "Pick a leg, or follow the airplane");
+    F.explain((side < 0 ? "For an airplane at this nontowered airport, use left turns unless approved indicators show right traffic." : "Check for approved right turn indicators and the published pattern for this runway.") +
+      ' <span class="src">14 CFR 91.126(b)</span>');
+  }
   rebuild(); fit(); intro();
   if (paused) goToLeg(opts.entries ? "join" : "dw");
   else positionAt(0);
