@@ -18,11 +18,11 @@ const XM = -1.22, XN = 4.2, YEL = 0xffd23f, D = Math.PI / 180;
 const XMC = 2.06;   // tailwheel main-wheel ground contact, stage frame (the tailwheel fuselage is no longer slid back onto XM, JD t102u)
 const CASE = {
   ahead: { x: 0.4, y: 4.3, chip: "CG ahead of mains", cap: ["Nosewheel (tricycle) gear", "CG ahead of the main wheels"], corner: "e.g. Cessna 172",
-    text: "Like the 172. If the airplane starts to swerve, the CG, ahead of the wheels, pulls it back in line, so it tracks straight. Better forward view on the ground too.",
-    end: "The swerve corrected itself: the CG ahead of the mains pulls the nose back in line." },
+    text: "On the 172 the main tires resist a sideways slide behind the CG. The turning force tends to reduce a small swerve. The pilot still needs to steer.",
+    end: "The swerve faded in this example." },
   behind: { x: -3.0, y: 3.9, chip: "CG behind mains", cap: ["Tailwheel (conventional) gear", "CG behind the main wheels"], corner: "e.g. 172 tailwheel conversion",
-    text: "Some 172s have been converted to tailwheel gear, and classic taildraggers like the Piper Cub are built that way. The main wheels move forward and a small steerable tailwheel holds the tail low. The CG is behind the main wheels. If the airplane starts to swerve, the CG keeps pushing the swerve wider. Caught late, it becomes a [[ground loop]]. That is why tailwheel airplanes need quick, active feet.",
-    end: "The swerve grew into a ground loop: with the CG behind the mains, a small swerve keeps getting bigger." },
+    text: "Some 172s have been converted to tailwheel gear, and classic taildraggers like the Piper Cub are built that way. The main wheels move forward and a small steerable tailwheel holds the tail low. The CG is behind the main wheels. The sideways tire force ahead of the CG can tighten the turn into a [[ground loop]]. The pilot needs an early correction.",
+    end: "An unchecked swerve grew into a ground loop." },
 };
 // Low 3/4 front-side views: whole airplane in frame, gear visible. Overhead is reserved for the swerve.
 const side = { tg: [-4.6, 2.6, 0], az: -73, el: 6, d: 32, fov: 21, fitAll: true };
@@ -147,7 +147,7 @@ export function mount(host, opts = {}) {
     if (reduced()) { S.setView(SWERVEV, 1); tr = { dir: "in", t0: performance.now(), rise: 0, fade: 200 }; }
     else { S.setView(SWERVEV, RISE); tr = { dir: "in", t0: performance.now(), rise: RISE, fade: RWF }; }
     S.kick(); };
-  function done() { go.dataset.done = "1"; go.textContent = "Reset"; F.root.dataset.swerve = "done"; F.root.dataset.yaw = yaw.toFixed(2); F.caption(cs === "ahead" ? "Straightens out" : "Ground loop", CASE[cs].cap[0]); F.explain(`<b>${CASE[cs].end}</b> ${rich(CASE[cs].text)} <span class="src">PHAK 3, 7 · AFH 14</span>`); tagsFor(); S.kick(); }   // camera already on the swerve view: no refit (a refit would back off for the airplane that rolled ahead)
+  function done() { go.dataset.done = "1"; go.textContent = "Reset"; F.root.dataset.swerve = "done"; F.root.dataset.yaw = yaw.toFixed(2); F.caption(cs === "ahead" ? "Swerve decreases" : "Ground loop", CASE[cs].cap[0]); F.explain(`<b>${CASE[cs].end}</b> ${rich(CASE[cs].text)} <span class="src">PHAK 3, 7 · AFH 14</span>`); tagsFor(); S.kick(); }   // camera already on the swerve view: no refit (a refit would back off for the airplane that rolled ahead)
   const OTHER = { retr: ["Retractable gear", "Watch it cycle", "Retractable gear folds into the airplane in cruise to cut drag, then extends for takeoff and landing. Here the main wheels slide in under the belly and rise into wells, and the nose leg folds aft. For a landplane to count as complex, it also needs flaps and a controllable-pitch propeller. Acting as pilot in command of a complex airplane generally requires specific training and an instructor endorsement."],
     float: ["Floats", "Land on water", "[[Floats]] replace the wheels so the airplane can take off and land on water. Seaplane flying needs its own rating and training."],
     ski: ["Skis", "Land on snow", "Skis let the airplane land on snow; on many installations they mount around the wheels. Fixed gear is simplest; each option trades simplicity for capability."] };

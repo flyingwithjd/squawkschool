@@ -7,7 +7,7 @@ export const FAINT = "rgba(184,207,230,.29)", FAINT2 = "rgba(201,220,241,.57)";
 
 // These captions range from a single label to several lines of feedback.
 // Keep the controls above them, including when text wraps on a phone.
-const CONTROLS_FIRST = new Set(["pitotstatic","fueltab","slip","wake","rightofway","circulation","fogtypes",
+const CONTROLS_FIRST = new Set(["standby","pitotstatic","fueltab","slip","wake","rightofway","circulation","fogtypes",
   "tslife","airspace","airchart","asi","sectional","lights","chartread"]);
 
 // On wider lesson pages, put a diagram and its controls in one working area.
@@ -16,7 +16,7 @@ const CONTROLS_FIRST = new Set(["pitotstatic","fueltab","slip","wake","rightofwa
 const PAIRED = new Set(`
   pilotpath certladder cutaway fueltab structure vg asi gyro airchart chartread sectional wxchart convoutlook airspace
   plane3d axes forces3d engine4 combustion flaptypes magcheck carbice mixture prop fuel3d
-  elecsys pitotstatic gear3d heat3d icing3d ap3d press3d aoa flightprinciples
+  elecsys standby pitotstatic gear3d heat3d icing3d ap3d press3d aoa flightprinciples
   dragcurve wake loadfactor leftturn stability groundeffect lapse densalt
   pattern rightofway compass holdmarks lahso lights segcircle lightgun perf slip
   groundref gliderange arm climbcompare perfchart circulation localwind parcel
@@ -31,7 +31,7 @@ const PAIRED = new Set(`
 const FULL_DEBRIEF = new Set(`
   structure vg airchart sectional convoutlook
   forces3d engine4 combustion flaptypes magcheck carbice mixture prop fuel3d elecsys
-  pitotstatic heat3d icing3d ap3d press3d aoa loadfactor stability densalt pattern
+  standby pitotstatic heat3d icing3d ap3d press3d aoa loadfactor stability densalt pattern
   holdmarks lahso segcircle lightgun perf slip groundref perfchart parcel
   front fbcalc gfa vfrmins asrsgate costshare currency steepturn attind compasserr
   e6b navlog`.trim().split(/\s+/));

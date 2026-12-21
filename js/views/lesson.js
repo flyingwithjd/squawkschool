@@ -43,6 +43,7 @@ export function pageCases(lesson, page) {
 // Keep one instrument or aircraft on screen at a time. A second view
 // only loads if requested, and keeps its state when switching back.
 const views = {
+  "gl2/gyro": ["Round gauges", "Standby instruments"],
   "gl2/fuellim": ["Gauge and filler tab", "Fuel selector"],
   "gl2/primary": ["Control movement", "Rigging check"],
   "gl3/lift": ["Airfoil", "Flight path"],

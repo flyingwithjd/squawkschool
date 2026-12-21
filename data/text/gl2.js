@@ -60,7 +60,7 @@ export default {
 <p>This handbook lists 100LL (blue) and 100 (green) avgas. Sample every drain before flight and after refueling. Water settles below avgas, and a cup of clear liquid can be all water. Follow the full contamination procedure. Resolve any doubt about grade or contamination before engine start. <span class="src">POH 2, 4</span></p>
 <p>Some trainers have a manual fuel primer to help with cold starts. After priming, check that it’s locked. An unlocked primer can feed extra fuel and make the engine run rough. <span class="src">PHAK 7-25</span></p>`,
       kdr: { k: "Explain how gravity, pump pressure and venting keep the engine supplied.", d: "Check vents and fuel quantity, sample every drain and confirm the selector.", r: "Usable fuel can be on board yet unable to reach the engine.", codes: ["PA.I.G.K1e"] } },
-    { id: "elec", label: "Electrical · POH 7", title: "Electrical system: alternator and battery",
+    { id: "elec", label: "Electrical · POH 7", title: "How the alternator and battery share the load",
       first: { more: "When the alternator stops contributing", text: `The alternator normally powers the equipment and charges the battery. If the alternator fails, the radio might still work. How can you tell which source is carrying the load?` },
       body: `<p>This 172S uses a 24-volt battery and a 28-volt [[DC|direct current]] system. The battery powers the starter. Once the engine turns the belt-driven [[alternator]] fast enough, its regulated voltage lets it supply equipment and push current back into the battery. <span class="src">PHAK 7 · POH 7</span></p>
 <p>A [[bus bar]] distributes power. Radios, pitot heat and [[strobe lights]] add to the demand. [[Circuit breakers|circuit breaker]] protect wiring from excessive current. Resetting one can re-energize a fault. Leave a tripped breaker out in flight unless the approved procedure explicitly calls for a reset or safety of flight absolutely requires it. <span class="src"><a href="https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_120-80B.pdf#page=18" target="_blank" rel="noopener">FAA AC 120-80B § 17 ↗</a> · aircraft POH</span></p>
@@ -72,7 +72,7 @@ export default {
 <li><strong>Discharging in cruise.</strong> The radio might still work on the battery. Use the electrical failure checklist for that panel. Reduce demand as directed, communicate early and follow the landing guidance. Stored power is limited.</li>
 <li><strong>High charge or voltage.</strong> Use the procedure for that indication. [[Overvoltage]] protection can disconnect the alternator. In the G1000 example compare <strong>High voltage</strong> with <strong>After trip</strong>. A low warning can follow a high one as the battery takes over. <span class="src">POH 3, 7 · AFH 18</span></li></ul>
 <h3>What keeps working?</h3>
-<p>On this piston trainer, magnetos generate their own ignition energy. Mechanical airspeed and altitude instruments still use air pressure. Electronic displays need power. In the Nav III example a [[standby battery]] can power the essential bus. Find the supported equipment on your own electrical diagram. A working screen gives no guarantee about the rest of the panel or how long it can last. <span class="src">PHAK 7, 8 · POH 7</span></p>`,
+<p>On this piston trainer, magnetos generate their own ignition energy. Mechanical airspeed and altitude instruments still use air pressure. Electronic displays need power. In the Nav III example an armed, charged [[standby battery]] can power selected equipment on the essential bus. The [[avionics master]] controls only some power paths. The primary display can have power with both avionics switches off. Follow your starting checklist and check the standby battery as directed. Find the supported equipment on your own electrical diagram. A working screen gives no guarantee about the rest of the panel or how long it can last. <span class="src">PHAK 7, 8 · POH 7</span></p>`,
       viz: { type: "elecsys", after: "p:nth-of-type(4)" },
       kdr: { k: "Distinguish battery current from alternator output.", d: "Test the [[annunciators|annunciator]], read the ammeter after start and locate the correct checklist for each warning.", r: "A radio still working on battery power can hide an alternator failure.", codes: ["PA.I.G.K1f", "PA.I.G.K2", "PA.I.G.R1"] } },
     { id: "pitot", label: "Pitot-static · PHAK 8", title: "Pitot-static system",
@@ -88,7 +88,7 @@ export default {
       body2: `<p><strong>Alternate static.</strong> On this 172S the alternate source admits cabin air. Cabin pressure is usually a little lower. Altitude and airspeed can read high, and the VSI can briefly show a climb. Vent and window settings matter. Use the aircraft checklist and correction tables. [[Pitot heat]] warms the tube. It does not clear a blocked fuselage static port. <span class="src">PHAK 8 · POH 3, 5, 7</span></p>
 <p><strong>What about a glass panel?</strong> One air data computer can compare the same two pressures for multiple screens. Trace the sources before treating two matching displays as independent evidence. <span class="src">PHAK 8</span></p>`,
       kdr: { k: "Trace the pressure sources to all three instruments.", d: "Compare indications with attitude, power and the outside view. Use the appropriate checklist.", r: "A sealed pitot line can show an increasing airspeed as the airplane slows in a climb.", codes: ["PA.I.G.K1h"] } },
-    { id: "gyro", label: "Gyroscopic instruments · PHAK 8", title: "Gyroscopic instruments",
+    { id: "gyro", label: "Gyroscopic instruments · PHAK 8", title: "Gyros and standby instruments",
       first: { more: "What drives your instruments?", text: `Two instruments can agree and both be wrong. On this conventional panel, the attitude and heading indicators share a vacuum source.` },
       body: `<p>Picture a spinning wheel mounted in pivoting rings. Tilt the housing. The spinning wheel tends to keep its orientation. That is [[rigidity in space]]. The [[attitude indicator]] can show the airplane moving relative to that reference.</p>
 <p>Apply a force that tries to tilt the spinning wheel. The rotor responds a quarter turn around the rim in the direction of rotation. That is [[precession]]. The 90 degrees describe <em>where</em> the response appears. There is no quarter-turn wait. <span class="src">PHAK 5, 8</span></p>
@@ -96,8 +96,11 @@ export default {
 <p>On this round-gauge 172S, an engine-driven pump draws air through the attitude and heading instruments. If suction drops, both gyros can gradually lose their reference. Check the suction gauge and cross-check independent indications. Normal suction here is 4.5 to 5.5 inches of mercury. The green range alone cannot prove a gyro is accurate. <span class="src">POH 2, 7 · PHAK 8</span></p>
 <p>The [[turn coordinator]] uses an electric gyro. It still provides turn information after a vacuum failure if electrical power remains. It cannot show pitch. Its ball moves independently of the gyro.</p>
 <p><strong>Routine drift.</strong> The free heading gyro has no built-in sense of north. Compare the [[heading indicator]] with the [[magnetic compass]] about every 15 minutes in steady, unaccelerated straight-and-level flight. Adjust as needed. Rapid or repeated disagreement deserves investigation. <span class="src">PHAK 8</span></p>`,
-      viz: { type: "instpanel", opts: { power: true } },
-      kdr: { k: "Explain why a gyro holds its reference and how it can lose it.", d: "Check suction and align the heading indicator in steady flight.", r: "Two gyros can drift together when they share a vacuum source.", codes: ["PA.I.G.K1h"] } },
+      viz: [{ type: "instpanel", opts: { power: true } }, { type: "standby" }],
+      body2: `<h3>Could two panels agree and both be wrong?</h3>
+<p>Look at the second panel. On this Nav III 172S (172SPHAUS), the three round standby instruments below the audio panel show airspeed, attitude and altitude. A magnetic compass gives you a heading reference. The center attitude gyro uses vacuum. The electronic attitude display uses its own attitude and heading reference system.</p>
+<p>The two airspeed indications share the same pitot and static sources. The round altimeter also shares the static source with the air data computer. A second screen can help with a display failure. It cannot clear a blocked port. Identify the sources on your airplane before flight. <span class="src">POH 7 · PHAK 8</span></p>`,
+      kdr: { k: "Trace each reference to its source.", d: "Check suction, identify your backups and align a conventional heading gyro in steady flight.", r: "Instruments can agree while sharing a faulty source.", codes: ["PA.I.G.K1h", "PA.I.G.K1g"] } },
     { id: "limits", label: "Limitations · POH 2", title: "Airplane limitations (POH Section 2)",
       first: { more: "Read the colored arcs", text: `The white arc shows the flap operating range on a conventional airspeed indicator. There can be different limits for different flap settings. Find the setting and applicable airspeed in Section 2 of the flight manual. The red line marks never-exceed speed.` },
       body: `<p>Section 2 of the POH holds the limitations: the speeds, weights, loads and engine values the airplane was certificated to. They are not suggestions. Tap each arc. <span class="src">POH 2</span></p>`,
@@ -268,5 +271,21 @@ export const reasoning = {
     answer: "About −5 amps. The battery is making up the difference. This can happen briefly at idle. In cruise a continuing discharge and low voltage require the appropriate abnormal checklist even while the radios work.",
     find: "battery not charging,ammeter at zero,alternator failure,low volts light,loadmeter",
     source: "PHAK 7 · POH 3, 7",
+  },
+  "airframe": {
+    question: "Two airplanes both start to turn right on rollout. Why is the tailwheel airplane more likely to keep turning?",
+    why: "The tires resist sideways motion. On the tailwheel airplane the main tires push ahead of the center of gravity, turning the nose farther into the swerve. On the tricycle airplane that force acts behind the center of gravity and tends to oppose the swerve. Both need active steering.",
+    change: "Now you’re taxiing slowly in the 172. Which brake helps tighten a left turn?",
+    answer: "A little braking on the left main wheel slows that side and turns the nose left. The pedals also steer the nosewheel through a spring. Keep the speed low and follow the airplane procedure.",
+    find: "tailwheel ground loop,swerve,steering bungee,scissors torque links,shimmy damper,tricycle gear",
+    source: "PHAK 7 · AFH 2, 14 · POH 7",
+  },
+  "gyro/2": {
+    question: "The 172’s screen and standby altimeter agree. How could you still be climbing while both show 4,500 feet?",
+    why: "The instruments are separate but both sample the same static source. A blockage at 4,500 feet can trap the old pressure at both instruments. As the airplane climbs the two readings can stay stuck together.",
+    change: "Instead, only the air data computer fails. Will the round altimeter stop working too?",
+    answer: "With clear lines the mechanical altimeter still senses outside pressure directly. The computer can fail without taking that path away. Trace each instrument back past its face to its source.",
+    find: "primary screen dark,glass panel standby cluster,shared static port,reversionary mode,air data computer failure,standby attitude",
+    source: "POH 7 · PHAK 8",
   },
 };

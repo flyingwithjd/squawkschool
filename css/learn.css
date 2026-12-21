@@ -3016,3 +3016,4 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.elec3d[data-reading=trip] .electric-summary strong,
 .viz.elec3d[data-reading=altfail] .electric-summary strong,
 .viz.elec3d[data-reading=reserve] .electric-summary strong { color:var(--gold); }
+.viz.pitot-lesson.standby .ps-gauge { padding:0 0 10px; }

@@ -1,9 +1,9 @@
 // "Start a swerve" on gear3d must actually yaw the model (GL1 parts page and GL2 gear types).
 // Usage: node tests/gear-swerve.mjs
-import { createRequire } from "module"; const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
+import { createRequire } from "module"; const { chromium } = createRequire(import.meta.url)("playwright-core");
 const BASE = process.env.BASE || "http://localhost:8765/index.html";
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log("   FAIL " + m); } else console.log("   ok   " + m); };
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 
 async function run(label, route, { behindChip = "CG behind mains", sizes = [[390, 844], [1366, 1024]] }) {
   for (const [w, h] of sizes) {
@@ -35,7 +35,7 @@ async function run(label, route, { behindChip = "CG behind mains", sizes = [[390
     ok(end.btn === "Reset", `${label} @${w}: finished as "${end.btn}"`);
     ok(end.swerve === "done", `${label} @${w}: swerve state is "${end.swerve}"`);
     ok(Math.abs(end.yaw) < 0.6, `${label} @${w}: ahead case straightens (end yaw ${end.yaw})`);
-    ok(/Straightens/i.test(end.cap), `${label} @${w}: end caption is "${end.cap}"`);
+    ok(/Swerve decreases/i.test(end.cap), `${label} @${w}: end caption is "${end.cap}"`);
     // tailwheel / CG behind: swerve should grow, not come back
     const flipped = await click(behindChip.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     ok(!!flipped, `${label} @${w}: behind chip "${behindChip}" clicked (${flipped})`);

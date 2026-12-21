@@ -44,7 +44,7 @@ const needle = (g, a, len, w = 3.2) => { const n = s("g", { transform: `rotate($
 
 // Airspeed: same geometry as the V-speeds dial (30–180 KIAS over ±150°)
 const asA = v => v<30 ? -170+v*2/3 : -150+(v-30)*2;
-export { asi, alt, vsi };
+export { asi, alt, vsi, ai };
 function asi(v) { const el = base(`Airspeed indicator reading ${v} knots`);
   ticks(el, (mark) => {
     for (let k = 30; k <= 180; k += 5) mark(asA(k), k % 10 ? 86 : 82, 91, k % 20 === 0 ? 2 : 1.3);
