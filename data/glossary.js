@@ -1,6 +1,8 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "NOTAM-D": { def: "Domestic Notice to Airmen. It can flag a closed taxiway, unlit obstacle or change in a navigation facility’s status. Match its location and effective time to your flight.", src: "AIM 5-1-3", page: "gl8/atcwx" },
+  "FDC NOTAM": { def: "A Flight Data Center notice distributes regulatory information. It might amend a published instrument procedure or announce a temporary flight restriction.", src: "AIM 5-1-3", page: "gl8/atcwx" },
   "Aircraft accident": { def: "For a crewed airplane, a flight-related occurrence during the boarding-to-disembarkation period involving death, serious injury or substantial aircraft damage. Either injury or damage can qualify on its own.", src: "49 CFR 830.2", page: "gl11/ntsb" },
   "Serious injury": { def: "A defined NTSB category. A broken wrist can qualify even with no overnight stay. Hospitalization is one of several independent tests.", src: "49 CFR 830.2", page: "gl11/ntsb" },
   "Substantial damage": { def: "Damage or failure that harms strength, performance or flight characteristics and normally requires major repair or component replacement. Part 830 lists exclusions such as damage limited to a wingtip.", src: "49 CFR 830.2", page: "gl11/ntsb" },

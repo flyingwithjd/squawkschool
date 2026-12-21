@@ -119,6 +119,8 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "NOTAM-D|Domestic NOTAM|NOTAM (D)|NOTAM D|domestic notice to airmen",
+  "FDC NOTAM|FDC|Flight Data Center|NOTAM-FDC|Flight Data Center NOTAM",
   "Aircraft accident|airplane accident|NTSB accident",
   "Serious injury|NTSB serious injury",
   "Substantial damage|NTSB substantial damage",

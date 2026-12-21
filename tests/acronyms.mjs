@@ -24,7 +24,7 @@ const strip = (h) => String(h || "").replace(/<(h\d|code|svg)\b[\s\S]*?<\/\1>/g,
 const TOK = /(?<![\w-])([A-Z][A-Z0-9]+(?:-[A-Z0-9]+)*)(s?)(?![\w])/g;
 let bad = 0; const miss = {}; let tapped = 0;
 for (const f of files) { const m = (await import(f)).default;
-  for (const s of m.sections || []) { const t = strip((s.body || "") + " " + (s.body2 || ""));
+  for (const s of m.sections || []) { const t = strip((s.first?.text || "") + " " + (s.body || "") + " " + (s.body2 || ""));
     for (const x of t.matchAll(TOK)) { const k = x[1]; if (PLAIN[k] && G[PLAIN[k]]) { tapped++; continue; } if (k in ALLOW) continue;
       (miss[k] ||= []).push(f.split("/text/")[1] + "#" + s.id); } } }
 // Accident-lesson library (data/accidents.js) renders through autoTerms too.
