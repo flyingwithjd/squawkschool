@@ -310,7 +310,7 @@ export const ACTIVITIES = {
   "gl15/illus": ["Choose Black hole. Compare the approach with the reference and judge your apparent height."],
   "gl15/poslights": ["Rotate the other airplane. Predict which lights you’ll see before checking the view."],
   "gl15/apt": ["Compare the beacon patterns, then choose Runway and trace the lights from one end to the other."],
-  "gl15/def": ["Move the clock past sunset. Note when each of the three conditions starts to apply."],
+  "gl15/def": ["Compare 20:15 in Evening with 05:45 in Morning. Change the length of civil twilight. Which two windows stay put?"],
   "gl15/equip": ["Match each letter of FLAPS to the airplane’s equipment. Then test yourself in Practice."],
   "gl15/prep": ["Compare the three departure times. Decide what changes for lights, logging and passenger currency."],
   "gl15/land": ["Check the threshold in Runway, then select PAPI and compare the approach lights as the angle changes."],

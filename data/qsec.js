@@ -1282,7 +1282,7 @@ export default {
 "gl19-15":"gl16/att",
 "gl19-16":"gl11/priv",
 "gl19-17":"gl17/med",
-"gl19-18":"gl15/def",
+"gl19-18":"gl11/current",
 "ap1-01":"num",
 "ap1-02":"num",
 "ap1-03":"num",

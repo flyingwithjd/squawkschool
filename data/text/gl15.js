@@ -4,14 +4,16 @@ const CFI = `<p class="note"><strong>In the airplane:</strong> confirm the detai
 export default {
   sections: [
     { id: "def", label: "What counts as night · 14 CFR 1.1, 61.57, 91.209", title: "What counts as night (three definitions)",
-      body: `<p>The rules use three different definitions of "night", so learn which rule uses which: <span class="src">AFH 11 · 14 CFR 1.1, 61.57(b), 91.209</span></p>
-<ul><li><strong>Lights on</strong> (91.209): position lights from <strong>sunset to sunrise</strong>.</li>
-<li><strong>Night</strong> (1.1), which is used for night equipment (91.205(c)) and logging night time: from the <strong>end of evening civil twilight</strong> to the <strong>beginning of morning civil twilight</strong>. Civil twilight ends when the center of the sun is 6° below the horizon.</li>
-<li><strong>Passenger currency</strong> (61.57(b)): from <strong>1 hour after sunset to 1 hour before sunrise</strong>. To carry passengers in that window you need 3 takeoffs and 3 landings <em>to a full stop</em> in that window within the preceding 90 days, as sole manipulator of the controls, in the same category, class and type (if a type rating is required).</li></ul>`,
+      first: { more: "Three time windows, training and solo requirements", text: `You land at 20:15. Sunset was 19:30 and evening civil twilight ended at 20:00. Can you log night time? Does that landing help you carry a passenger tomorrow night?</p><p><strong>Different clocks.</strong> You can log the portion after 20:00 as night. Even a full stop at 20:15 is too early for night passenger currency. That window opens at 20:30.` },
+      body: `<p>Write down the local sunset and twilight times for your airport and date. Check the next morning too. Here’s how to use them in the contiguous US.</p>
+<ul><li><strong>Position lights</strong> must be on from <strong>sunset to sunrise</strong>. Alaska has its own visibility and sun-angle rule. <span class="src">14 CFR 91.209(a)</span></li>
+<li><strong>Logging [[night]] time and checking night equipment</strong> use the <strong>end of evening [[civil twilight]]</strong> to the <strong>beginning of morning civil twilight</strong>. The center of the sun is 6° below the horizon at those boundaries. Use the Air Almanac times converted to local time. <span class="src">14 CFR 1.1, 91.205(c) · AFH 11</span></li>
+<li><strong>[[Passenger currency]]</strong> has a special window from <strong>1 hour after sunset to 1 hour before sunrise</strong>. If any part of an ordinary passenger flight falls inside it, check your record. In the preceding 90 days you need 3 takeoffs and 3 full-stop landings inside that window as sole manipulator of the controls. Match category, class and type if a type rating is required. <span class="src">14 CFR 61.57(b)</span></li></ul>`,
       viz: { type: "nightclock" },
-      body2: `<p><strong>Training</strong>: for the private certificate, 61.109(a)(2) requires 3 hours of night flight training, including one cross-country flight of over 100 NM total distance and 10 takeoffs and 10 landings to a full stop, each with a flight in the traffic pattern. (61.110 has an Alaska-resident exception.) <span class="src">14 CFR 61.109(a)(2), 61.110</span></p>
-<p><strong>Student solo at night</strong> (61.87(o)) requires night training at the solo airport (takeoffs, approaches, landings and go-arounds), night navigation training nearby, and a logbook endorsement for that make and model, given within the preceding 90 days by the instructor who gave the training. <span class="src">14 CFR 61.87(o)</span></p>
-<p class="note">Currency is the legal minimum, not proficiency. Examiners like to ask you to separate the two (ACS "night currency versus proficiency").</p>`,
+      body2: `<p><strong>Private single-engine airplane training.</strong> Under §61.109(a)(2), log at least 3 hours of night flight training. Include a cross-country flight of <strong>over 100 NM total distance</strong>, 10 takeoffs and 10 full-stop landings, each involving a flight in the traffic pattern. <span class="src">14 CFR 61.109(a)(2)</span></p>
+<p>If you reside and train in Alaska, §61.110 allows a restricted certificate prohibiting night flying. Until the required training is completed the restriction remains, and after the 12-calendar-month deadline the certificate is invalid for use until you comply. <span class="src">14 CFR 61.110(a)–(b)</span></p>
+<p><strong>Student solo at night.</strong> Add night takeoffs, approaches, landings and go-arounds at the solo airport, and night navigation training nearby. Get the make-and-model night solo endorsement from the instructor who gave the training within the required 90-day period. The usual student limitations and endorsements still apply. <span class="src">14 CFR 61.87(o)</span></p>
+<p class="note">Your last three full stops were at a bright airport with a long runway. Tonight’s destination has no surrounding lights. Even if you’re current, consider practicing that approach with an instructor first.</p>`,
       kdr: { k: "The three definitions of night; 61.57(b) currency; night training requirements.", d: "Say which definition a given rule uses and whether you are current to carry passengers.", r: "Confusing currency with proficiency.", codes: ["PA.I.A.K1", "PA.XI.A.R5"] } },
     { id: "vision", label: "Night vision · AFH 11 · PHAK 17", title: "Night vision",
       first: { more: "How rods, cones and lighting affect your scan", text: `You catch a light near the horizon. You turn to look straight at it and it disappears. Did the traffic turn away? Try a glance about <strong>10° to one side</strong>.</p><p>The center of the retina uses cones for detail in brighter light. A slight change of gaze puts a faint image on a region rich in sensitive rods. Keep moving your scan, with stops no longer than 2–3 seconds. Allow about 30 minutes for full dark adaptation.` },
@@ -147,6 +149,14 @@ export default {
 };
 
 export const reasoning = {
+  "def": {
+    question: "Why can a flight logged entirely as day still require position lights?",
+    why: "In the contiguous US the lights rule starts at sunset. There is still civil twilight left, and that time counts as day for logging.",
+    change: "Sunset is 19:30 and you intend to be parked by 20:20 with a passenger. You have day currency only. What could a 15-minute delay change?",
+    answer: "The delay could put you in the 20:30 passenger window while still flying. Plan enough margin or change the flight so you are certain to stay outside that window unless you have the required recent experience.",
+    find: "night passenger currency,loggable night,morning civil twilight,night solo,night currency versus proficiency",
+    source: "14 CFR 1.1, 61.57, 91.209",
+  },
   "apt": {
     question: "Why key the runway lights before final when somebody else already turned them on?",
     why: "You can see the intensity but you cannot see how much of the previous pilot’s 15-minute interval remains. A fresh activation on the standard system starts a new interval.",

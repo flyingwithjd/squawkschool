@@ -1,6 +1,8 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Civil twilight": { def: "In the evening it runs from sunset until the geometric center of the sun reaches 6° below the horizon. In the morning it runs from that angle to sunrise. The interval varies by date and location.", src: "AFH 11 · 14 CFR 1.1", page: "gl15/def" },
+  "Night": { def: "For logging time in the US, use the published end of evening civil twilight through the start of morning civil twilight, converted to local time. Position-light use and passenger currency have separate time rules.", src: "14 CFR 1.1, 61.57, 91.209", page: "gl15/def" },
   "Airport beacon": { def: "A flashing light pattern that helps you locate an airport. Look for alternating white and green at a lighted civilian land airport. Confirm the airport and runway separately.", src: "AIM 2-1-9", page: "gl15/apt" },
   "Runway edge lights": { def: "Lights along the runway sides. White changes to yellow on an instrument runway for its last 2,000 ft or half its length, whichever is shorter.", src: "AIM 2-1-4", page: "gl15/apt" },
   "Runway centerline lights": { def: "On equipped runways, white centerline lights alternate with red beginning 3,000 ft from the far end. All are red in the last 1,000 ft.", src: "AIM 2-1-5", page: "gl15/apt" },

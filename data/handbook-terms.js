@@ -119,6 +119,8 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Civil twilight|evening civil twilight|morning civil twilight|civil dawn|civil dusk",
+  "Night|log night time|night logging|night definition|logging night time|logging night hours",
   "Pilot-controlled lighting|PCL|pilot controlled lighting|pilot control of airport lighting",
   "Airport beacon|rotating beacon|rotating airport beacon",
   "Runway centerline lights|runway centerline lighting system|RCLS",

@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl15-01": [
+    "Sunrise is 06:45 and morning civil twilight starts at 06:15. You land to a full stop at 05:55. Which of the two night windows still applies?",
+    "Only the window for logging night time", "Both logging night and the passenger-currency window",
+    "Passenger currency stops counting at 05:45. Logging night continues until 06:15. The position lights are still required.", "14 CFR 1.1, 61.57(b), 91.209"
+  ],
+  "gl15-02": [
+    "You will take off in Nebraska 15 minutes after sunset, before the end of evening civil twilight. Can you defer a failed position light because you’ll be back before twilight ends?",
+    "No. Position lights are already required.", "Yes. Logging night starts at the end of twilight.",
+    "The sunrise and sunset times control use of position lights here. Even a whole flight logged as day can require the lights.", "14 CFR 91.209(a)"
+  ],
   "gl15-24": [
     "You counted one white, then a second quick white, between two green flashes. Which field would you check against the chart?",
     "A military airport", "A civilian land airport",
