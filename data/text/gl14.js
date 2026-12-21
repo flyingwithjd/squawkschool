@@ -2,15 +2,17 @@
 export default {
   sections: [
     { id: "charts", label: "Charts · PHAK 16 · Chart Users' Guide", title: "VFR charts: sectional and terminal area",
-      first: { more: "Scale, currency, airports and terrain", text: `Look at the scale before measuring. One inch on a <strong>1:500,000 sectional</strong> is about 6.86 NM or 8 statute miles. On a 1:250,000 terminal area chart the same inch covers half as much ground.</p><p>The big and small digits of a <strong>maximum elevation figure</strong> are thousands and hundreds of feet MSL. A 7 with a small 2 means 7,200 ft. It warns you about high terrain and obstacles in a quadrant. You still need to plan your clearance and check for changes.` },
-      body: `<p>VFR pilots mainly use two charts: <span class="src">PHAK 16 · Chart Users' Guide</span></p>
-<ul><li><strong>Sectional chart</strong>: scale 1:500,000, so 1 inch ≈ 6.86 NM (about 8 SM). It shows terrain, airports, navaids, airspace and obstacles.</li>
-<li><strong>VFR Terminal Area Chart (TAC)</strong>: scale 1:250,000, so 1 inch ≈ 3.43 NM, for flying in or near Class B. It shows more detail.</li></ul>
-<p>Both are now updated every <strong>56 days</strong> (the PHAK still says semiannually). The effective date is printed on the front. Check NOTAMs and the Chart Supplement for anything newer. <span class="src">Chart Users' Guide · PHAK 16</span></p>
-<p class="note"><strong>Superseded:</strong> the FAA discontinued the 1:1,000,000 <em>World Aeronautical Chart</em> (WAC) in 2015–2016. Older syllabi and the PHAK still list it. <span class="src">FAA Charting Notice EVCG 15-02</span></p>`,
-      viz: { type: "sectional" },
-      body2: `<h3>Reading airports and terrain</h3><p><strong>Airports</strong>: blue symbols have a control tower; magenta ones don't. A circle with runways drawn inside means hard-surfaced runways; an open circle means turf or gravel. The ticks around an airport symbol indicate services. Check fuel type and hours before relying on them. The data block gives the tower or CTAF frequency (the ⓒ marks the CTAF), then field elevation, lighting and the longest runway in hundreds of feet: <strong>1240 L 32</strong> is 1,240 ft MSL, lights sunset to sunrise, 3,200 ft. A dash means no runway lights. <span class="src">Chart Users' Guide</span></p>
-<p><strong>Reading terrain</strong>: in each quadrant (30′ × 30′), the <strong>Maximum Elevation Figure</strong> (MEF) shows the highest known terrain or obstacle in that quadrant, plus an allowance for error, rounded up to the next 100 ft, in thousands and hundreds (for example, <strong>3</strong><sup>4</sup> = 3,400 ft MSL). Stay well clear of tower clusters: the PHAK says never approach antennas less than 500 ft above the tallest. <span class="src">Chart Users' Guide · PHAK 16</span></p>`,
+      first: { more: "Choose the chart and decode the airport", text: `Start with the <strong>scale bar</strong>. The same 10 NM takes twice as much space on a terminal area chart as on a sectional. Try switching between them with an airport selected.</p><p>Then read outward from the airport. Check the frequencies and pattern, scan for towers and read the large and small blue digits for the surrounding high ground.` },
+      body: `<p><strong>Start with scale.</strong> For the big picture use a <strong>sectional</strong>. On an original 1:500,000 print, one inch covers about 6.86 NM (8 statute miles). A <strong>VFR Terminal Area Chart</strong> (TAC) shows more detail around Class B. At 1:250,000 one inch covers about 3.43 NM. On a resized chart use its scale bar or latitude marks. <span class="src">PHAK 16 · Chart Users' Guide</span></p>
+<p>Use the edition effective on the flight date. Sectionals and TACs follow a 56-day cycle. Check current NOTAMs and the Chart Supplement for changes. Older materials mention the discontinued 1:1,000,000 World Aeronautical Chart (WAC). <span class="src">FAA Charting Notice EVCG 15-02</span></p>`,
+      viz: [{ type: "sectional" }, { type: "sectional-find", opts: { set: "navigation" } }],
+      body2: `<h3>Read an airport as a whole</h3>
+<p><strong>Try Coeur d’Alene.</strong> Find the field in the FAA excerpt. Blue denotes a towered airport, magenta a nontowered one. The star above a field marks a beacon. A star after a tower frequency means part-time service. Look for the circled C to identify the CTAF and <strong>RP</strong> for runways with right traffic.</p>
+<p>Read <strong>1240 L 32</strong> as 1,240 ft MSL, runway edge lights sunset to sunrise, longest runway about 3,200 ft. A star before L means limitations. A dash in that slot means no edge lights. Check which runway is lit, the lighted length and how to activate it. The longest runway and the lighted one can differ. <span class="src">Chart Users' Guide</span></p>
+<p>Ticks around the airport indicate fuel. Verify type, hours and availability. An open circle can mark a soft surface. A landmark symbol can also represent a hard runway under 1,500 ft. Confirm surface and condition before counting on a landing.</p>
+<h3>Check the whole route</h3>
+<p>In a 30′ by 30′ sectional quadrant, the <strong>maximum elevation figure</strong> (MEF) accounts for the highest known terrain or obstruction and allowances for error, rounded up to hundreds of feet. A large 6 and small 9 mean 6,900 ft MSL. Plan your own clearance. Recheck on both sides of a quadrant line.</p>
+<p>For a single tower use its top in feet MSL. The number in parentheses is its height above the ground. Guy wires can disappear against the terrain. The PHAK recommends staying at least 500 ft above the tallest antenna when passing over a group. <span class="src">Chart Users' Guide · PHAK 16</span></p>`,
       kdr: { k: "Sectional and terminal area charts; MEF; chart currency.", d: "Read terrain, obstacles and airspace from the chart.", r: "Using an out-of-date chart or missing an obstacle.", codes: ["PA.I.D.S2", "PA.VI.A.K3"] } },
     { id: "latlong", label: "Latitude, longitude and time · PHAK 16", title: "Latitude, longitude and time",
       body: `<p><strong>Parallels of latitude</strong> run east-west and measure 0–90° north or south of the equator. <strong>Meridians of longitude</strong> run pole to pole and measure 0–180° east or west of the Prime Meridian at Greenwich. Each degree is 60 minutes (′). The 48 states lie between about 25° and 49° N and 67° and 125° W. <span class="src">PHAK 16</span></p>
@@ -108,4 +110,23 @@ export default {
       viz: { type: "scenario", opts: { set: "gl14" } },
       kdr: { k: "Navigation decisions: fuel against time, getting lost and losing the GPS.", d: "Update the plan from checkpoints and divert early.", r: "Low fuel and dependence on automation.", codes: ["PA.VI.C.R3", "PA.I.D.R6", "PA.VI.C.R5", "PA.VI.D.R2", "PA.VI.B.R4", "PA.VI.B.R3"] } },
   ],
+};
+
+export const reasoning = {
+  "charts": {
+    question: "Your route looks twice as long on the TAC. Should you double the fuel for this leg?",
+    why: "At 1:250,000, the same ground takes twice the paper length as at 1:500,000. Check the route against each scale bar. The airplane covers the same distance.",
+    change: "You enlarge a screenshot until the airport names are easy to read. Is an inch still 6.86 NM?",
+    answer: "Use the scale bar that grew with the chart or minutes of latitude. A ruler alone can’t tell how much the screen image grew.",
+    find: "sectional scale,TAC,chart scale bar,terminal area chart,map distance,chart currency",
+    source: "PHAK 16 · FAA Chart Users' Guide",
+  },
+  "charts/2": {
+    question: "Why can a 216 ft tower matter on a route at 4,000 ft MSL?",
+    why: "The tower east of Coeur d’Alene in the excerpt rises from high ground. Its top is at 3,888 ft MSL. A 4,000 ft flight would pass only 112 ft above it with no allowance for errors, turbulence or nearby terrain.",
+    change: "The next quadrant shows a large 6 with a small 6. Does that make 6,600 ft a safe cruising altitude?",
+    answer: "That figure describes the quadrant’s high terrain or obstacles with allowances. Evaluate the entire route, choose your own clearance and check current information before selecting an altitude.",
+    find: "read a sectional,MEA vs MEF,maximum elevation figure,airport data block,RP,CTAF,obstacles,antenna,chart legend,airport lighting,ground elevation",
+    source: "FAA Chart Users' Guide · PHAK 16",
+  },
 };

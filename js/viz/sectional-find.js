@@ -3,7 +3,7 @@
 import {h} from "../core/util.js?v=c7741bf882";
 import {credit,figLink,FIGS} from "../../data/figures.js?v=c7741bf882";
 
-const cases=[
+const airspace=[
   // Figure, name, viewport [left,top,width], target [cx,cy,w,h], prompt, cue, interpretation.
   [20,"Norfolk · west",[82,189,124],[116,230,13,18],
     "At 1,500 ft MSL west of Norfolk, are you in Charlie? Find the western shelf’s altitude pair.",
@@ -46,7 +46,52 @@ const cases=[
     "Look for two lines of blue text between W-50A and W-50C.",
     "W-50B is a warning area. Check its published times, limits and current activity before planning the crossing."],
 ];
-export function mount(host,{draft={}}={}){
+// One historical excerpt, read as a series of decisions. Separate weather,
+// ATC, traffic, and navigation frequencies before reading the terrain.
+const navigation=[
+  [22,"Coeur d’Alene · weather",[65,337,110],[124.5,376.6,47,6.3],
+    "Tune the automated weather at Coeur d’Alene. Find the frequency on the chart.",
+    "Look for AWOS directly below the airport name.",
+    "135.075 MHz. The 3 in AWOS-3 describes the station’s weather capability. The number after it is the frequency."],
+  [22,"Coeur d’Alene · traffic",[65,337,110],[141.5,383.5,20,6],
+    "You’ve copied the weather. Where would you announce your position?",
+    "Follow the airport data line to the small circled C.",
+    "122.8 MHz. The circled C marks the CTAF. The blue box farther down belongs to a navigation aid."],
+  [22,"Coeur d’Alene · runway",[65,337,110],[123.7,383.4,7.8,5.8],
+    "Find the length of the longest runway, in hundreds of feet.",
+    "Read past the field elevation and lighting code. Stop before the traffic frequency.",
+    "74 means about 7,400 ft. Check actual available landing distance and surface condition separately. Here the star before L also warns of lighting limitations."],
+  [22,"Coeur d’Alene · pattern",[65,337,110],[124.5,389,15,5.9],
+    "Which runway at Coeur d’Alene has right traffic? Tap the pattern note.",
+    "Look just under the elevation and length line for RP.",
+    "RP 2 means right turns for Runway 2. The airport name and communications frequencies apply to the field. This note applies to a particular runway."],
+  [22,"Coeur d’Alene · navigation",[75,360,116],[120.8,411.1,16.5,6.7],
+    "Identify the VOR/DME frequency for Coeur d’Alene.",
+    "Look in the blue station box for a frequency next to the channel and identifier.",
+    "108.8 MHz. COE is the station identifier. Tune the navigation receiver and verify the identification before using the signal."],
+  [22,"Area 2 · high ground",[73,268,158],[139.3,317,20.5,20.5],
+    "Near the red 2, find the number to check before planning terrain clearance across the quadrant.",
+    "Find two blue digits of different sizes, just northwest of the red marker.",
+    "6,900 ft MSL. The maximum elevation figure covers the quadrant. Nearby spot elevations each describe a single location."],
+  [22,"Eastbound · obstacle",[158,310,114],[208.2,354.6,19,13],
+    "East of the airport, find both heights for the lone obstruction just east of the north–south grid line.",
+    "Look north of the inverted V and its dot. The lower height is in parentheses.",
+    "The top is at 3,888 ft MSL and rises only 216 ft above the ground. High terrain puts even a short structure close to a cruising aircraft."],
+  [22,"South of Magee · terrain",[215,329,150],[292,396.5,20,20],
+    "The route continues east. Find the maximum elevation figure in the next quadrant, south of Magee.",
+    "Find the large and small blue digits below the airport label.",
+    "6,600 ft MSL. The figure changed at the quadrant boundary. You still need to plan clearance above the terrain and obstacles along the route."],
+  [22,"Shoshone County · beacon",[248,458,113],[306.7,499.5,8.5,7.2],
+    "At Shoshone County, point to the symbol for the airport beacon.",
+    "Look between the airport data and the circular airport symbol.",
+    "The star directly above the airport marks a rotating beacon. A star following a tower frequency would mean part-time service."],
+  [22,"Sandpoint · lights",[90,63,117],[136.5,102.5,7.4,6],
+    "At Sandpoint, find the mark that tells you to check runway lighting limitations.",
+    "Look immediately to the left of L, between the elevation and runway length.",
+    "The star before L means lighting has limitations. Check the Chart Supplement for hours and activation procedures and NOTAMs for outages."],
+];
+export function mount(host,{draft={},set}={}){
+  const cases=set==="navigation"?navigation:airspace;
   let index=draft.index??0;
   const root=h("figure",{class:"viz sectional-find"});
   const menu=h("select",{"aria-label":"Chart feature"},cases.map(([,label],i)=>h("option",{value:i},label)));
@@ -110,6 +155,19 @@ export function mount(host,{draft={}}={}){
     const rect=surface.getBoundingClientRect();
     const [x,y,a,b]=cases[index][3];
     const dx=Math.abs(l+(e.clientX-rect.left)*w/rect.width-x),dy=Math.abs(t+(e.clientY-rect.top)*hgt/rect.height-y);
+    // The four COE rows sit close enough for a thumb to overlap two.
+    // Resolve the nearest ink before applying the fingertip allowance.
+    if(cases===navigation&&index<4&&!draft.shown){
+      const ink=([,,,[u,v,p,q]])=>{
+        const X=l+(e.clientX-rect.left)*w/rect.width,Y=t+(e.clientY-rect.top)*hgt/rect.height;
+        return Math.hypot(Math.max(0,Math.abs(X-u)-p/2),Math.max(0,Math.abs(Y-v)-q/2));
+      };
+      const closest=cases.slice(0,4).sort((a,b)=>ink(a)-ink(b))[0];
+      if(closest!==cases[index] && ink(closest)<ink(cases[index])){
+        feedback.textContent=closest[1].split(" · ")[1].replace(/^./,x=>x.toUpperCase())+" information. "+cases[index][5];
+        return;
+      }
+    }
     // Allow a fingertip just outside a tiny printed entry.
     if(dx<=Math.max(a*.6,20*w/rect.width)&&dy<=Math.max(b*.6,20*hgt/rect.height))return show(true,true);
     if(!draft.shown)feedback.textContent=cases[index][5];

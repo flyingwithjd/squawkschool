@@ -3838,3 +3838,16 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.instp.ipx.scan-panel:not(.ippow) .ctrl .chips:is(:first-of-type,:last-child) {grid-template-columns:repeat(3,minmax(0,1fr))}
 .viz.instp.ipx.scan-panel .ip-cell.on {border-color:var(--acc)}
 .viz.instp.ipx.scan-panel .ip-cell.on .ip-read {color:var(--gold)}
+
+.viz.sectional .ctrl .chips {width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.viz.sectional .ctrl .chips .chip {font-size:clamp(13px,3.5cqi,16px);justify-content:center;line-height:1.35;white-space:normal;text-wrap:balance}
+.viz.sectional .map-feature {width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}
+.viz.sectional .map-feature .chip {font-size:20px;justify-content:center}
+.viz.sectional .map-feature select {min-width:0;width:100%;padding-inline:8px;min-height:44px;font-size:15px;background-color:#0a111b;border:1px solid #40546a;color:var(--ink);border-radius:8px;}
+.viz.sectional .nav-detail {display:flex;width:100%;flex-wrap:wrap;gap:3px 16px;align-items:center;font:500 15px/1.45 var(--mono);color:#ff9fe5;border-top:1px solid #314356;padding-top:9px;text-transform:uppercase}
+.viz.sectional .nav-detail span{white-space:nowrap}
+.viz.sectional .nav-detail.blue {color:#98d3ff}
+.viz.sectional .nav-detail.neutral {color:var(--ink)}
+.viz.sectional [data-point]:focus-visible {outline:none;stroke:#ffda80;stroke-width:2}
+.viz.sectional .stage svg text{font-family:var(--mono)}
+.viz.sectional .stage {touch-action:manipulation}

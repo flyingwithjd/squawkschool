@@ -66,8 +66,8 @@ export default {
     ],
     gl14: [
       // Figure 22
-      Q("fg22-1", "gl14.fig", "charts", [22], "Near area 2, Coeur d'Alene–Boyington (COE) shows \"AWOS-3 135.075\" and \"2320 L 74 122.8 C\". The field elevation and CTAF are", ["2,320 ft MSL and 122.8", "7,400 ft MSL and 135.075", "2,320 ft MSL and 135.075", "740 ft MSL and 122.8"], "The airport line reads elevation 2,320 ft, L for runway lighting, 74 for a 7,400 ft longest runway, then the CTAF 122.8 marked by C. 135.075 is the AWOS.", "FAA Chart User's Guide · AIM 4-1-9"),
-      Q("fg22-2", "gl14.fig", "charts", [22], "The quadrant around area 2 shows a large 6 and a small 9. That figure is", ["The quadrant’s maximum elevation figure of 6,900 ft MSL", "The minimum safe altitude of 6,900 ft AGL", "The exact elevation of the highest point, 6,900 ft MSL"], "The MEF is in thousands (large digit) and hundreds (small digit) of feet MSL. It covers the highest terrain or obstacle in that quadrant plus a margin, so it is a little above the highest point.", "FAA Chart User's Guide · PHAK 16"),
+      Q("fg22-1", "gl14.fig", "charts", [22], "Near area 2, use the Coeur d’Alene–Boyington (COE) data block. Which pair gives the field elevation and CTAF?", ["2,320 ft MSL and 122.8", "7,400 ft MSL and 135.075", "2,320 ft MSL and 135.075", "740 ft MSL and 122.8"], "Read 2320 as feet MSL. The circled C identifies the CTAF of 122.8. The AWOS is 135.075. The star before L flags lighting limitations and 74 means a longest runway of about 7,400 ft.", "FAA Chart User's Guide · AIM 4-1-9"),
+      Q("fg22-2", "gl14.fig", "charts", [22], "The quadrant around area 2 shows a large 6 and a small 9. That figure is", ["The quadrant’s maximum elevation figure of 6,900 ft MSL", "The minimum safe altitude of 6,900 ft AGL", "The exact elevation of the highest point, 6,900 ft MSL"], "The large 6 and small 9 give 6,900 ft MSL. The MEF includes allowances for uncertainty. Choose your own clearance and check nearby quadrants and current information.", "FAA Chart User's Guide · PHAK 16"),
     ],
     ap2: [
       // Figure 48: airport diagram (AIM 2-3-3, 2-3-6)

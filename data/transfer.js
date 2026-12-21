@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl14-02": [
+    "The same checkpoint appears one inch off course on an original 1:250,000 terminal chart. How far is that?",
+    "About 3.4 NM", "About 6.9 NM",
+    "An inch covers half as much ground on the TAC as on the 1:500,000 sectional. Doubling the printed length leaves the ground distance unchanged.", "PHAK 16"
+  ],
+  "fg22-2": [
+    "A large blue 8 with a small 1 appears in the next quadrant. At 8,100 ft MSL, what clearance does that number guarantee?",
+    "No guaranteed clearance", "At least 1,000 ft",
+    "It gives an 8,100 ft MSL maximum elevation figure. The allowances used to build the number cover charting uncertainties. You still need to plan clearance.", "FAA Chart Users' Guide"
+  ],
   "fl11-01": [
     "Your instructor requests a descent at unchanged airspeed. In the control and performance method, what do you set and then check?",
     "Set pitch and power, then compare speed and altitude trend", "Set a rate on the VSI and let pitch and power follow",

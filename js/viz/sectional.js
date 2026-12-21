@@ -1,96 +1,175 @@
-import { fieldStrip, ringTarget, FIELDS } from "./chart-key.js?v=c7741bf882";
-// A fictional sectional chart snippet (FAA Aeronautical Chart User's Guide; PHAK 16): tap a symbol to read it.
-// Chart colors are kept on purpose (blue = towered, magenta = nontowered), because that color is the information.
-// Scale toggle: sectional 1:500,000 or terminal area chart 1:250,000 (twice the size). Static scene.
-import { chips, row } from "./base.js?v=c7741bf882";
-import { pxScene, T, L, C, P, R, hit, ACC, INK, GRAY, DIM } from "./kit.js?v=c7741bf882";
-const MAG = "#D946EF", BLU = "#60A5FA";
-// [key, short name, caption, explanation]
-const IT = {
-  twr: ["Towered airport", "Blue: control tower", "Blue means the airport has a control tower. The circle with runways inside: hard-surfaced runways 1,500 to 8,069 ft. Ticks show services, including fuel during normal service hours. Verify hours and fuel grade before relying on them. The star on top: a rotating beacon from dusk to dawn. <strong>CT – 119.2★ⓒ</strong>: tower on 119.2, part-time (★), and that frequency is the CTAF (ⓒ) when it's closed. <strong>1043 L 55 122.95</strong>: field elevation 1,043 ft MSL, runway lights sunset to sunrise, longest runway 5,500 ft, UNICOM 122.95."],
-  clsd: ["Class D airspace", "Dashed blue: Class D", "A dashed blue line marks Class D airspace around a towered airport. <strong>[30]</strong> is its ceiling in hundreds of feet MSL: surface to 3,000 ft MSL. Establish two-way communication with the appropriate ATC facility before entry. If the tower replies to your callsign with “remain outside,” stay out."],
-  ntw: ["Nontowered airport", "Magenta: no tower", "Magenta means no control tower. <strong>122.8ⓒ</strong>: UNICOM, and the ⓒ shows it's also the CTAF, so you announce your position there. <strong>1240 L 32</strong>: elevation 1,240 ft MSL, lights sunset to sunrise, longest runway 3,200 ft."],
-  soft: ["Soft-surface airport", "Open circle: not paved", "An open circle with no runway inside means the runways aren't hard-surfaced (turf or gravel). <strong>1610 – 22</strong>: elevation 1,610 ft MSL, a dash for no runway edge lights, so plan to be down before dark, and a 2,200 ft longest runway."],
-  vor: ["VORTAC", "Blue rose: VOR navaid", "A VORTAC, with a compass rose aligned to magnetic north so you can read radials off the chart. The box gives its name, frequency (112.4) and identifier (STN). You'll fly radials in the VOR page."],
-  obs: ["Obstacle", "Tower: MSL over AGL", "A tower under 1,000 ft tall. The bold number is its top in feet MSL (<strong>1549</strong>); the number in parentheses is its height above the ground (<strong>(512)</strong>). Compare MSL with your altitude."],
-  mef: ["Maximum elevation figure", "MEF in feet MSL", "The big number in each quadrant is the Maximum Elevation Figure: the highest known terrain or obstacle in that quadrant with an allowance added, in thousands and hundreds of feet MSL. <strong>1⁷</strong> = 1,700 ft, set by the 1,549 ft tower. <strong>3⁴</strong> means 3,400 ft. Neither figure gives a safe cruising altitude."],
-  iso: ["Isogonic line", "Magenta dashes: variation", "Dashed magenta isogonic lines join points of equal magnetic variation. Here it's <strong>6°E</strong>: subtract 6° from a true course to get magnetic (east is least)."],
-  wpt: ["VFR waypoint", "Magenta star: VFR waypoint", "A magenta four-point star is a VFR waypoint, with a five-letter ident starting with VP that you can load into a GPS. Many sit over a landmark you can see, like this lake."],
+// Inspect one symbol at either printed scale. Keep the selection and zoom
+// around it. The ground layer doubles, printed airport symbols stay legible.
+import {frame,chips} from "./base.js?v=c7741bf882";
+import {h,s} from "../core/util.js?v=c7741bf882";
+import {box,dot,label,line,path,group,many,gold,ink,dim} from "./plot.js?v=c7741bf882";
+import {shadow} from "./drafting.js?v=c7741bf882";
+import {FIELDS} from "./chart-key.js?v=c7741bf882";
+import {land,POS,BLUE,MAG,airport,waypoint,obstruction,station,delta,vignette,mef,selected,strokeLabel,CLSD_R,VIG_R} from "./nav-map.js?v=c7741bf882";
+
+const features={
+  twr:["Towered airport","Read the two stars",FIELDS.twr,
+    "The star over the blue airport marks a beacon. The star after 119.2 means the tower is part-time. The circled C marks the frequency to use as CTAF when the tower is closed.",
+    "1,043 ft MSL · edge lights sunset to sunrise · about 5,500 ft · UNICOM 122.95. Check hours and current notices."],
+  cedar:["Nontowered airport","Find the traffic frequency",FIELDS.cedar,
+    "Magenta identifies an airport without a control tower. The circled C beside 122.8 identifies the CTAF. The four ticks on the symbol indicate fuel. Verify grade, hours and availability.",
+    "1,240 ft MSL · edge lights sunset to sunrise · about 3,200 ft. Verify which runway and how much of it is lighted."],
+  soft:["Soft-surface airport","Check the missing runway lines",FIELDS.soft,
+    "Hilltop has an open symbol and a charted 2,200 ft runway. Our example has a grass strip, no runway edge lighting and no fuel ticks.",
+    "A plain landmark circle can also represent a short paved runway. Confirm surface and condition with the Chart Supplement and current reports."],
+  clsd:["Class D airspace","Look inside the dashed box",["Class D","30"],
+    "Dashed blue marks the boundary. A boxed 30 without a minus sign means the surface through 3,000 ft MSL, including the top, when Class D is active.",
+    "Check hours and part-time changes. Establish two-way ATC communication before entry. If told to remain outside, stay outside."],
+  vig:["Class E floor","Read the faded side",["Class E","700 ft AGL"],
+    "On the faded side of this magenta band Class E begins at 700 ft above the surface. The sharp side is outside that area.",
+    "Look for other airspace boundaries and check the legend. Compare the height above terrain with your altitude MSL."],
+  obs:["Obstacle","Compare altitude with the top",["Tower","1549 (512)"],
+    "The top is 1,549 ft MSL. The number in parentheses says the tower rises 512 ft above its base, putting the ground there at about 1,037 ft MSL.",
+    "The low symbol is for obstacles under 1,000 ft AGL. Look for taller symbols nearby. Guy wires are especially hard to see."],
+  tall:["Tall obstruction","Use both heights",["Lighted tower","2049 (1105)"],
+    "This taller shape marks at least 1,000 ft AGL. The top is 2,049 ft MSL. The structure rises 1,105 ft above the ground. The rays indicate high-intensity lighting.",
+    "The lights can be intermittent or out of service. Check current notices and allow generous clearance from the structure and its wires."],
+  mef:["Maximum elevation figure","Read the whole quadrant",["Maximum elevation","2⁵"],
+    "The large 2 and small 5 give 2,500 ft MSL. In this quadrant the high point is 2,140 ft. Add 100 ft of possible vertical error and 200 ft for uncharted obstacles. Round 2,440 ft upward.",
+    "That’s the terrain example. A high structure can set the figure differently. Check each quadrant your route touches and plan your own clearance."],
+  vor:["VORTAC","Find magnetic north",["Stone VORTAC","112.4 STN"],
+    "The blue compass rose is centered on the station. The north arrow on this example is tilted 6° east of true north. A radial is a magnetic course outward from the station.",
+    "Use the published station orientation. It can differ from today’s local variation. Check the identification and current status."],
+  wpt:["VFR waypoint","Check the lake as well as the GPS",["VFR waypoint","VPLKE"],
+    "The four-point symbol marks a stand-alone VFR waypoint. The five-letter identifier starts with VP. Compare the shoreline, terrain and other checkpoints with what you see.",
+    "Use the identifier for navigation. Stand-alone VFR waypoints aren’t intended as spoken position reports."],
+  iso:["Isogonic line","Convert true to magnetic",["Variation","6° E"],
+    "All points on this dashed magenta line share the same magnetic variation. Here magnetic north lies 6° east of true north. A true heading of 090° becomes 084° magnetic.",
+    "Read the value near your route. In the opposite direction, from magnetic back to true here, add 6°."]
 };
-export function mount(host) {
-  let sel = "twr", tac = false; const cid = "secclip" + Math.random().toString(36).slice(2, 7);
-  const S = pxScene(host, { cls:"sectional", heading:true, corners: { tl: "Sectional snippet (fictional)", tr: "Chart User's Guide" } }, draw);
-  const showField = fieldStrip(S, "Fictional sectional. Select a chart symbol for details.");
-  chips(row(S.F.ctrl), [["sec", "Sectional 1:500,000"], ["tac", "Terminal area 1:250,000"]], "sec", (v) => { tac = v === "tac"; if (tac) sel = "twr"; S.redraw(); }, { label: "Scale" });
-  function draw(g, W, H, top) {
-    const ph = W < 520, bot = ph ? 40 : 30, k0 = Math.min((W - 8) / 100, (H - top - bot) / 56), k = tac ? k0 * 2 : k0, compact = k0 < 6;
-    showField(compact || tac ? (sel==="ntw" ? "cedar" : sel) : null);
-    const ox = W / 2 - (tac ? 32 : 50) * k, oy = top + (H - top - bot) / 2 - 28 * k;
-    const m = (x, y) => [ox + x * k, oy + y * k], on = (x, y, pad = 0) => { const [a, b] = m(x, y); return a > -pad && a < W + pad && b > top - pad && b < H - bot + pad; };
-    const halo = (e) => { e.setAttribute("stroke", "#000"); e.setAttribute("stroke-width", "4"); e.setAttribute("paint-order", "stroke"); e.setAttribute("stroke-linejoin", "round"); return e; };
-    const tx = (x, y, s, o = {}) => { const [a, b] = m(x, y); const w = s.length * (o.size || 11) * 0.62; let anc = o.anchor || "start", xa = a + (o.dx || 0);
-      if (anc === "start" && xa + w > W - 4) { anc = "end"; xa = a - (o.dx || 0); } if (anc === "end" && xa - w < 4) { anc = "start"; xa = a - (o.dx || 0); }
-      const yy = b + (o.dy || 0); if (yy < top + 6 || yy > H - bot + 2) return null; return halo(T(G, xa, yy, s, { size: 11, ...o, anchor: anc })); };
-    // chart layer, clipped to the map area so the terminal-area zoom never spills over the scale bar
-    const ns = "http://www.w3.org/2000/svg", defs = S.el.querySelector("defs"); let cp = defs.querySelector("#" + cid); if (!cp) { cp = document.createElementNS(ns, "clipPath"); cp.id = cid; cp.append(document.createElementNS(ns, "rect")); defs.append(cp); }
-    Object.entries({ x: 0, y: top - 4, width: W, height: H - bot - top + 4 }).forEach(([a, v]) => cp.firstChild.setAttribute(a, v));
-    const G = document.createElementNS(ns, "g"); G.setAttribute("clip-path", `url(#${cid})`); g.append(G);
-    // terrain, water, a quadrant line
-    const path = (pts, o) => P(G, "M" + pts.map(([x, y]) => m(x, y).join(",")).join(" L"), o);
-    for (const [r, op] of [[9, 0.5], [6, 0.7], [3, 0.9]]) { const c = []; for (let i = 0; i <= 24; i++) { const a = (i / 24) * 2 * Math.PI; c.push([80 + Math.cos(a) * r * 1.5, 46 + Math.sin(a) * r * 0.8]); } path(c, { stroke: "rgba(242,241,236,.16)", w: 1 }); }
-    { const rv = []; for (let i = 0; i <= 30; i++) { const t = i / 30; rv.push([t * 40, 25 - t * 25 + Math.sin(t * 9) * 2.2]); } path(rv, { stroke: "rgba(96,165,250,.35)", w: 1.5 }); }   // a river
-    { const c = []; for (let i = 0; i <= 20; i++) { const a = (i / 20) * 2 * Math.PI; c.push([14 + Math.cos(a) * 5 * (1 + 0.2 * Math.sin(3 * a)), 50 + Math.sin(a) * 3]); } path(c, { stroke: "rgba(96,165,250,.6)", w: 1.2, fill: "rgba(96,165,250,.08)" }); }
-    path([[50, 0], [50, 56]], { stroke: "rgba(242,241,236,.18)", w: 1, dash: "2 6" });
-    const S_ = (key) => sel === key;
-    const items = [];   // [key, x, y, r(px)] for taps
-    // isogonic line
-    path([[11, 0], [5, 56]], { stroke: MAG, w: S_("iso") ? 2.5 : 1.5, dash: "8 5" }); tx(8.6, 18, "6°E", { fill: MAG, anchor: "end", dx: -6, size: 12, weight: 600 }); items.push(["iso", 9, 14, 18]);
-    // MEF: left quadrant and right quadrant
-    const mef = (x, y, a, b, key) => { const [px, py] = m(x, y); const big = ph && !tac ? 20 : 26; const e1 = halo(T(G, px, py, a, { size: big, fill: S_(key) ? INK : "rgba(96,165,250,.75)", weight: 700, anchor: "end" })); halo(T(G, px + 1, py - big * 0.45, b, { size: Math.round(big * 0.6), fill: S_(key) ? INK : "rgba(96,165,250,.75)", weight: 700 })); };
-    if (on(22, 10)) mef(22, 10, "1", "7", "mef"); items.push(["mef", 22.5, 8.5, 20]);
-    if (on(88, 52)) { mef(88, 52, "3", "4", "mef"); items.push(["mef", 88.5, 50.5, 20]); }
-    if (on(80, 44) && !tac) { const [a, b] = m(80, 44); C(G, a, b, 1.6, { fill: GRAY }); tx(80, 44, "3218", { dx: 4, dy: -5, fill: GRAY }); }
-    // obstacle
-    { const [a, b] = m(40, 13), hi = S_("obs"); P(G, `M${a - 5},${b + 6} L${a},${b - 8} L${a + 5},${b + 6}`, { stroke: hi ? INK : MAG, w: hi ? 2.2 : 1.5 }); C(G, a, b + 6, 1.5, { fill: hi ? INK : MAG });
-      tx(40, 13, "1549", { anchor: "middle", dy: -25, fill: hi ? INK : MAG, weight: 700 }); tx(40, 13, "(512)", { anchor: "middle", dy: -11, fill: hi ? INK : MAG }); items.push(["obs", 40, 11, 18]); }
-    // Class D around the towered airport, ceiling [30]
-    { const [a, b] = m(32, 28); C(G, a, b, 10 * k, { stroke: BLU, sw: S_("clsd") ? 2.6 : 1.4, dash: "7 5" }); const ty = b - 10 * k; if (ty > top + 10) { halo(T(G, a, ty + 4, "[30]", { size: 12, anchor: "middle", fill: S_("clsd") ? INK : BLU, weight: 700 })); } items.push(["clsd", 32 + 7.07, 28 + 7.07, 16]); }
-    // towered airport: circle, runways, fuel ticks, beacon star
-    const apt = (x, y, col, { rw = true, ticks = true, star = false, key }) => { const [a, b] = m(x, y), r = 7, hi = S_(key);
-      if (hi) C(G, a, b, r + 6, { stroke: INK, sw: 1.2, dash: "3 3" });
-      if (rw) { C(G, a, b, r, { stroke: col, sw: 2 }); L(G, a - 4, b + 4, a + 4, b - 4, { stroke: col, w: 2.4 }); L(G, a - 5, b - 1, a + 5, b - 1, { stroke: col, w: 2.4 }); }
-      else C(G, a, b, r - 1, { stroke: col, sw: 2.2 });
-      if (ticks) for (let i = 0; i < 6; i++) { const t = (i / 6) * 2 * Math.PI + Math.PI / 6; L(G, a + Math.cos(t) * r, b + Math.sin(t) * r, a + Math.cos(t) * (r + 3.5), b + Math.sin(t) * (r + 3.5), { stroke: col, w: 2 }); }
-      if (star) { const sy = b - r - 7; P(G, `M${a},${sy - 4} L${a + 1.3},${sy - 1.2} L${a + 4},${sy - 1} L${a + 2},${sy + 1} L${a + 2.6},${sy + 4} L${a},${sy + 2.4} L${a - 2.6},${sy + 4} L${a - 2},${sy + 1} L${a - 4},${sy - 1} L${a - 1.3},${sy - 1.2} Z`, { stroke: col, fill: col, w: 0.8 }); }
-      items.push([key, x, y, 16]); };
-    // a data block: one left edge for all its lines, kept inside the stage
-    const block = (x, y, lines, col, key, o = {}) => { if (compact || tac) return; if (!on(x, y, 40)) return; const [a, b] = m(x, y), wmax = Math.max(...lines.map((l) => l.length)) * 11 * 0.62;
-      const dx = o.dx ?? 12, R0 = a + dx, L0 = a - dx - wmax; let left = o.center && ph ? a - wmax / 2 : o.anchor === "end" ? (L0 >= 4 ? L0 : R0) : (R0 + wmax <= W - 4 ? R0 : L0); left = Math.max(4, Math.min(W - 4 - wmax, left));
-      lines.forEach((s2, i) => { const yy = b + (ph && o.phDy != null ? o.phDy : o.dy || 0) + i * 13; if (yy > top + 6 && yy < H - bot + 2) halo(T(G, left, yy, s2, { size: 11, fill: S_(key) ? INK : col, weight: i ? 500 : 700 })); }); };
-    if (on(32, 28, 20)) { apt(32, 28, BLU, { star: true, key: "twr" }); block(32, 28, FIELDS.twr, BLU, "twr", { anchor: "end", dx: 14, dy: 22, center: true }); }
-    if (on(78, 14, 20)) { apt(78, 14, MAG, { key: "ntw" }); block(78, 14, FIELDS.cedar, MAG, "ntw", { dx: 14, dy: -2 }); }
-    if (on(90, 27, 20)) { apt(90, 27, MAG, { rw: false, ticks: false, key: "soft" }); block(90, 27, FIELDS.soft, MAG, "soft", { anchor: "end", dx: 18, dy: -20 }); }
-    // VORTAC with its compass rose and box
-    if (on(62, 38, 60)) { const [a, b] = m(62, 38), rr = Math.max(26, 8 * k), hi = S_("vor"), col = hi ? INK : BLU;
-      C(G, a, b, rr, { stroke: col, sw: hi ? 1.8 : 1.1 }); const vr = 6 * Math.PI / 180;   // rose aligned to magnetic north (6°E variation)
-      for (let d = 0; d < 360; d += 10) { const t = d * Math.PI / 180 - vr, l = d % 30 ? 4 : 8; L(G, a + Math.sin(t) * rr, b - Math.cos(t) * rr, a + Math.sin(t) * (rr - l), b - Math.cos(t) * (rr - l), { stroke: col, w: 1 }); }
-      L(G, a + Math.sin(-vr) * rr, b - Math.cos(-vr) * rr, a + Math.sin(-vr) * (rr + 8), b - Math.cos(-vr) * (rr + 8), { stroke: col, w: 1.6, arrow: hi ? "kahw" : undefined });
-      P(G, [0, 1, 2, 3, 4, 5].map((i) => { const t = (i / 6) * 2 * Math.PI; return (i ? "L" : "M") + (a + Math.cos(t) * 5) + "," + (b + Math.sin(t) * 5); }).join(" ") + " Z", { stroke: col, w: 1.4 }); C(G, a, b, 1.3, { fill: col });
-      if (!compact && !tac) { const bx = b + rr + 16; if (bx < H - bot - 2) { const tt = "STONE 112.4 STN", w = tt.length * 6.9 + 10; R(G, a - w / 2, bx - 12, w, 17, { stroke: col, sw: 1.2, fill: "#000" }); T(G, a, bx, tt, { size: 11, anchor: "middle", fill: col, weight: 600 }); } }
-      items.push(["vor", 62, 38, 20]); }
-    // VFR waypoint over the lake
-    if (on(22, 48, 10)) { const [a, b] = m(22, 48), hi = S_("wpt"), col = hi ? INK : MAG; P(G, `M${a},${b - 8} L${a + 2},${b - 2} L${a + 8},${b} L${a + 2},${b + 2} L${a},${b + 8} L${a - 2},${b + 2} L${a - 8},${b} L${a - 2},${b - 2} Z`, { stroke: col, fill: hi ? INK : "none", w: 1.4 });
-      tx(22, 48, "VPLKE", { dx: 11, dy: 4, fill: col, weight: 600 }); items.push(["wpt", 22, 48, 16]); }
-    // scale bar: 10 NM. Sectional 1 inch ≈ 6.86 NM; terminal area chart 1 inch ≈ 3.43 NM (here 10 NM = 25 units at 1:500,000)
-    { const len = 25 * k, x0 = 12, y = H - bot + (ph ? 22 : 18); L(g, x0, y, x0 + len, y, { stroke: INK, w: 2 }); L(g, x0, y - 4, x0, y + 4, { stroke: INK, w: 1.5 }); L(g, x0 + len, y - 4, x0 + len, y + 4, { stroke: INK, w: 1.5 });
-      T(g, x0 + len + 8, y + 4, `10 NM · ${tac ? "1:250,000" : "1:500,000"}`, { size: 11, fill: GRAY }); }
-    const [cx, cy] = m(32, 28);
-    ringTarget(C(g, cx, cy, 10*k), () => { sel = "clsd"; S.redraw(); });
-    // taps: invisible discs over each symbol
-    for (const [key, x, y, r] of items) { if (!on(x, y)) continue; const [a, b] = m(x, y); const d = C(g, a, b, Math.max(r, 16), { fill: "rgba(0,0,0,0)" }); d.style.pointerEvents = "all"; hit(g, d, IT[key][0], () => { sel = key; S.redraw(); }); }
-    const it = IT[sel] || IT.twr;
-    S.F.caption(it[0], it[1]);
-    S.F.explain(it[2] + ` Tap another symbol to read it. This chart is made up: not for navigation. <span class="src">FAA Aeronautical Chart User's Guide · PHAK 16</span>`);
+const zKey=k=>({twr:28,vor:34,mef:21,tall:22}[k]||19);
+const focus=k=>k==="clsd"?"twr":k==="vig"?"cedar":k;
+export function chartView(key,tac){
+  const z=tac?2:1,[x,y]=POS[focus(key)];
+  const left=tac?Math.min(50,Math.max(0,x-25)):0,top=tac?Math.min(40,Math.max(0,y-20)):0;
+  const at=(x,y)=>[(x-left)*z*3.6,(y-top)*z*3.6];
+  return {at,z};
+}
+function chart(key,tac){
+  const {at,z}=chartView(key,tac);
+  const [dx,dy]=at(0,0),rD=CLSD_R*z*3.6,rE=VIG_R*z*3.6;
+  const show=(k,r=18)=>{
+    const [a,b]=at(...POS[k]);return a>=r&&a<=360-r&&b>=r&&b<=288-r;
+  };
+  const center=k=>at(...POS[k]);
+  const wrap=(k,art)=>group(art,...center(k));
+  const pins=[],targets=[];
+  const pin=(k,x,y,symbol,r=zKey(k))=>{
+    if(x<r*.7||x>360-r*.7||y<r*.72||y>288-r*.72)return;
+    const selectedPin=k===key?selected(x,y,r):"";
+    pins.push(group(symbol,x,y)+selectedPin);
+    targets.push({k,x,y});
+  };
+  const name=(x,y,t,c,size=14,anchor="middle")=>strokeLabel(x,y,t,c,size,anchor);
+  const labels=[];
+  function annotate(x,y,t,c,size=14,anchor="middle"){
+    const w=t.length*size*.66;
+    const a=anchor==="start"?x:x-w/2;
+    if(a>1&&a+w<359&&y>size&&y<284)labels.push(name(x,y,t,c,size,anchor));
   }
-  return { destroy() { S.F.destroy(); } };
+  for(const [k,c,r] of [["clsd","twr",rD],["vig","cedar",rE]]){
+    const [x,y]=center(c);
+    const cy=y+(c==="twr"?-r-12:r);
+    if(c==="twr"&&!show(c,rD+24))continue;
+    if(cy>14&&cy<274&&x>19&&x<341)pin(k,x,cy,"",c==="twr"?19:16);
+  }
+  for(const [k,t] of [["soft","HILLTOP"],["twr","X21"],["cedar","X34"]]){
+    if(!show(k))continue;
+    const [x,y]=center(k);
+    pin(k,x,y,airport(k,tac?1.15:1),k==="twr"?23:19);
+    annotate(x,y+(k==="twr"?rD+19:k==="cedar"?rE+17:32),t,k==="twr"?BLUE:MAG,13);
+  }
+  if(show("wpt",19)){
+    const [x,y]=center("wpt");pin("wpt",x,y,waypoint());
+    annotate(x>290?x-43:x+44,y+5,"VPLKE",ink,14);
+  }
+  if(show("vor",tac?53:37)){
+    const [x,y]=center("vor"),r=tac?46:30;
+    pin("vor",x,y,station(r),r+4);
+    annotate(x,y+r+17,"STN",BLUE);
+  }
+  for(const [k,t,b] of [["obs","1549","(512)"],["tall","2049","(1105)"]]){
+    if(!show(k,20))continue;
+    const [x,y]=center(k);
+    pin(k,x,y,obstruction(k==="tall"));
+    if(x<285){
+      annotate(x+19,y-7,t,BLUE,14,"start");
+      annotate(x+19,y+12,b,BLUE,13,"start");
+    }else{
+      annotate(x-41,y-7,t,BLUE,14);
+      annotate(x-41,y+12,b,BLUE,13);
+    }
+  }
+  if(show("mef",21))pin("mef",...center("mef"),mef(2,5));
+  if(show("iso",16)){
+    const [x,y]=center("iso");
+    pin("iso",x+4,y,name(0,5,"6°E",MAG,14),18);
+  }
+  const [sx,sy]=at(24,24);
+  if(sx>4&&sx<300&&sy>22&&sy<270){
+    pins.push(dot(sx,sy,2,ink));annotate(sx+7,sy+4,"2140",dim,13,"start");
+  }
+  const [a,b]=center("twr"),[x,y]=center("cedar");
+  const overlays=wrap("cedar",vignette(rE))+
+     (show("twr",rD+24)?wrap("twr",delta(rD)):`<circle cx="${a}" cy="${b}" r="${rD}" fill="none" stroke="${BLUE}" stroke-width="1.65" stroke-dasharray="8 5"/>`);
+  const strip=box(0,288,360,37,shadow,"none",0)+line(0,288,360,288,edgeColor)+
+    line(13,306,13+z*72,306,ink,1.8)+many(3,i=>line(13+z*36*i,301,13+z*36*i,311,ink,1.7))+
+    label(24+z*72,311,"10 NM",ink,"start",14)+label(344,311,tac?"1:250,000":"1:500,000",dim,"end",15);
+  return {image:`<svg width="360" height="288" overflow="hidden">${group(land(tac),dx,dy,0,z)+overlays+pins.join("")+labels.join("")}</svg>`+
+    strip,targets,rings:[["clsd",a,b,rD],["vig",x,y,rE]]};
+}
+const edgeColor="#42566a";
+export function mount(host,{draft={}}={}){
+  let key=draft.key??"twr",tac=draft.tac??false;
+  const F=frame(host,{cls:"wx-view sectional capin",heading:true,corners:{tl:"Practice chart",tr:"Fictional"}});
+  F.stage.style.aspectRatio="360 / 325";
+  const svg=s("svg",{class:"full",viewBox:"0 0 360 325",role:"group","aria-label":"Fictional chart. Pick a feature to inspect."},F.stage);
+  chips(F.ctrl,[["sec","Sectional 1:500,000"],["tac","Terminal area 1:250,000"]],tac?"tac":"sec",v=>{tac=v==="tac";render();},{label:"Chart scale"});
+  const select=h("select",{"aria-label":"Inspect chart feature"},Object.entries(features).map(([k,[name]])=>h("option",{value:k},name)));
+  const prev=h("button",{class:"chip",type:"button","aria-label":"Previous feature"},"←");
+  const next=h("button",{class:"chip",type:"button","aria-label":"Next feature"},"→");
+  F.ctrl.append(h("div",{class:"map-feature"},prev,select,next));
+  const data=h("div",{class:"nav-detail"});
+  F.ctrl.append(data);
+  F.root.querySelector(".caption").setAttribute("role","status");
+  function pick(k){key=k;render();}
+  function advance(n){
+    const keys=Object.keys(features);
+    pick(keys[(keys.indexOf(key)+n+keys.length)%keys.length]);
+  }
+  prev.onclick=()=>advance(-1);
+  next.onclick=()=>advance(1);
+  select.onchange=()=>pick(select.value);
+  function render(){
+    Object.assign(draft,{key,tac});
+    select.value=key;
+    const {image,targets,rings}=chart(key,tac);
+    svg.innerHTML=image;
+    const touch=s("svg",{width:360,height:288,overflow:"hidden"},svg);
+    for(const [k,x,y,r] of rings){
+      const ring=s("circle",{cx:x,cy:y,r,fill:"none",stroke:"transparent","stroke-width":16,"pointer-events":"stroke",cursor:"pointer"},touch);
+      ring.onclick=()=>pick(k);
+    }
+    for(const {k,x,y} of targets){
+      const target=s("circle",{cx:x,cy:y,r:k==="clsd"?17:21,fill:"transparent",role:"button","aria-label":features[k][0],
+        "aria-pressed":String(key===k),tabindex:"0",cursor:"pointer","data-point":k},touch);
+      target.onclick=()=>pick(k);
+      target.onkeydown=e=>{
+        if(!["Enter"," "].includes(e.key))return;
+        e.preventDefault();pick(k);svg.querySelector('[data-point="'+k+'"]')?.focus({preventScroll:true});
+      };
+    }
+    const [name,title,block,explain,tip]=features[key];
+    data.className="nav-detail "+(key==="twr"||key==="vor"||key==="clsd"||key==="mef"||key==="obs"||key==="tall"?"blue":key==="wpt"?"neutral":"");
+    data.replaceChildren(...block.map((t,i)=>h(i?"span":"strong",{},t)));
+    F.caption(name,title);
+    F.explain(`<p>${explain}</p><p class="assumptions">${tip}</p>`);
+  }
+  render();
+  return F;
 }

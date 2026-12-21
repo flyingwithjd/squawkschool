@@ -292,7 +292,7 @@ export const PROMPTS = {
   "fl11/ua": ["Which indications would distinguish a nose-high upset from a nose-low one?", "Look for agreement"],
   "fl11/t180": ["How would you check your progress through the turn without a visible horizon?", "When a turn"],
 
-  "gl14/charts": ["Which chart would give you more detail around a busy terminal area? How can you tell from the scale?", "Terminal Area"],
+  "gl14/charts": ["Which chart would give you more detail around a busy terminal area? How can you tell from the scale?", "Start with scale.", 0],
   "gl14/latlong": ["How does converting a local departure time to UTC change during daylight saving time?", "UTC (Zulu)"],
   "gl14/wind": ["Starting with true course, where do wind, variation and deviation each enter the calculation?", "The chain", 1],
   "gl14/calc": ["When the headwind increases, what changes in your estimates of time and fuel?", "Use groundspeed"],

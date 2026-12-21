@@ -66,6 +66,7 @@ const views = {
   "gl7/cloud": ["Ceiling", "Shapes", "Cover"],
   "gl8/taf": ["Read a TAF", "Arrival window"],
   "gl10/overview": ["3D model", "Fly a route"],
+  "gl14/charts": ["Compare scales", "FAA chart hunt"],
   "gl10/chart": ["Read a boundary", "FAA chart hunt"],
   "gl10/sua": ["Symbols", "Check a crossing"],
   "gl10/other": ["Fast traffic", "VFR routes", "TFR"],

@@ -158,7 +158,9 @@ try {
         await click("Nontowered airport");
         assert.match(await explain(),/122.8/);
         await click("Terminal area 1:250,000");
-        assert.match(await caption(),/Towered airport/i);
+        assert.match(await caption(),/Nontowered airport/i);
+        assert.match(await explain(),/122\.8/);
+        assert.match(await fig.locator(".nav-detail").textContent(),/Cedar Flat/);
         await check();
         await click("Sectional 1:500,000");
       }
