@@ -99,7 +99,9 @@ try {
     await click("Reset",".elec3d");
     assert.deepEqual(await meters(),["12 A","10 A","charging"]);
 
-    await visit("lesson/gl1/build",".worked-example");
+    await visit("lesson/gl1/build",".cutaway");
+    await click("Rivet check",".switch-lesson-view");
+    await page.locator(".worked-example").waitFor();
     const desc = () => page.locator(".worked-art svg").getAttribute("aria-label");
     const first = await desc();
     await click("A week later");

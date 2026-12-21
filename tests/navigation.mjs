@@ -92,6 +92,7 @@ await diagramTest(async ({p,press}) => {
   await one("#begin").waitFor();
   assert.equal(await p.evaluate(() => scrollY),0);
   await p.goto(base+"#/lesson/gl1/build");
+  await click(".switch-lesson-view button:nth-child(3)");
   await one(".worked-choice").waitFor();
   await press(one(".worked-choice button").last());
   await click(".worked-toggle");

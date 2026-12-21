@@ -33,7 +33,13 @@ const KIND = { ground: "Ground lesson", flight: "Flight lesson briefing", module
 // Supplement sections (data/text/x/<id>.js) slot in after the section named by `at` ("^" = first), else at the end.
 export function loadLesson(id) { const L0 = LESSONS[id]; if (!L0) return Promise.reject(new Error("Lesson not found."));
   return Promise.all([import(`../../data/text/${id}.js?v=c7741bf882`), LESSON_INFO[id].textx ? import(`../../data/text/x/${id}.js?v=c7741bf882`) : null])
-    .then(([m, x]) => ({ ...L0, ...LESSON_INFO[id], ...m.default, sections: mergeSections(m.default.sections || [], x ? x.default.sections || [] : [], PAGE_ORDER[id]) })); }
+    .then(([m, x]) => ({ ...L0, ...LESSON_INFO[id], ...m.default, reasoning:m.reasoning, sections: mergeSections(m.default.sections || [], x ? x.default.sections || [] : [], PAGE_ORDER[id]) })); }
+// Discussion follows the selected illustration, including a direct teaching link.
+export function pageCases(lesson, page) {
+  const main=lesson.reasoning?.[page.id];
+  return [].concat(page.viz||null).map((_,i)=>
+    i ? lesson.reasoning?.[page.id+"/"+(i+1)] || main : main);
+}
 // Keep one instrument or aircraft on screen at a time. A second view
 // only loads if requested, and keeps its state when switching back.
 const views = {
@@ -59,7 +65,7 @@ const views = {
   "fw1/start": ["Checklist", "Interruption"],
   "gl1/engine": ["Four strokes", "Combustion"],
   "gl3/atmo": ["Standard day", "Hot day"],
-  "gl1/build": ["Rivet check", "Structure"],
+  "gl1/build": ["Cutaway", "Structure", "Rivet check"],
   "gl1/walk": ["Walkaround", "View aircraft"],
   "gl1/runup": ["Cockpit", "Memory aids"],
   "gl1/papers": ["Aircraft papers", "Check records"],
@@ -69,10 +75,10 @@ const views = {
   "gl14/lost": ["Chart", "Memory aid"],
   "gl16/work": ["Workload", "Memory aid"]
 };
-function lessonVisual(el, specs, key, exampleIndex) {
+export function lessonVisual(el, specs, key, exampleIndex, teaching=false) {
   // Only persist deliberate interactions. Never count previewing a diagram as reading.
   const [id, page] = key.split("/");
-  const progress = LESSONS[id] ? lessonState(id) : null;
+  const progress = !teaching && LESSONS[id] ? lessonState(id) : null;
   const saved = progress?.views?.[page] || {};
   function update(change) {
     if (!progress || !el.isConnected) return;
@@ -82,6 +88,8 @@ function lessonVisual(el, specs, key, exampleIndex) {
   specs = specs.map(spec => {
     const name = spec.opts?.ramp ? "ramp" :
       spec.type === "plane3d" && spec.opts?.mode === "walk" ? "walk" : spec.type;
+    if (teaching) return {...spec, opts:{...spec.opts, teaching:true, exploreOnly:true,
+      ...(name==="ramp"?{resume:{part:"struts"}}:{})}};
     if (name === "checklist") {
       // Checks are shared with the standalone tool. This visit remembers its
       // place without duplicating progress or making a new read credit.
@@ -99,7 +107,7 @@ function lessonVisual(el, specs, key, exampleIndex) {
     }
     return {...spec, opts:{...spec.opts, resume:saved[name], onProgress:value => update({[name]:value})}};
   });
-  const selected = exampleIndex == null ? -1 : specs.findIndex(v => v.type === "worked");
+  const selected = teaching || exampleIndex == null ? -1 : specs.findIndex(v => v.type === "worked");
   if (selected >= 0) {
     const spec = specs[selected];
     specs[selected] = { ...spec, opts: { ...spec.opts, initial: exampleIndex } };
@@ -121,6 +129,7 @@ function lessonVisual(el, specs, key, exampleIndex) {
       group.children[i].setAttribute("aria-pressed", String(!pane.hidden));
     });
     if (!next.childElementCount) mountViz(next, specs[index]);
+    el.dataset.pane=String(index+1);
     el.dispatchEvent(new Event("lesson-pane"));
   };
   // Keep both sides of the equipment exercise on the same example, including
@@ -136,7 +145,8 @@ function lessonVisual(el, specs, key, exampleIndex) {
   }
   specs.forEach((v,i) => group.append(h("button", {type:"button", class:"btn", onclick: () => choose(i)}, views[key]?.[i] || `View ${i + 1}`)));
   el.append(group, ...panes);
-  choose(selected >= 0 ? selected : Number.isInteger(saved.tab) && specs[saved.tab] ? saved.tab : 0);
+  const start = teaching ? exampleIndex : saved.tab;
+  choose(selected >= 0 ? selected : Number.isInteger(start) && specs[start] ? start : 0);
 }
 function prose(body) {
   const el = h("div", { class: "prose" });
@@ -149,7 +159,7 @@ const written = new Map(["bstart","start","taxi","runup","preland","secure","efr
   .map(id=>[checklists[id].lesson,["/"+id,checklists[id].title+" checklist"]]));
 for(const key of ["em1/to","em2/eng"])written.set(key,["/emergencies","Emergency checklists"]);
 written.set("mn1/chk",["","172S checklists"]);
-export function renderPage(sec, S0, terms = autoTerms, lesson = null, exampleIndex = null) {
+export function renderPage(sec, S0, terms = autoTerms, lesson = null, exampleIndex = null, reasons = []) {
   const key = lesson + "/" + S0.id;
   const intro = S0.first;
   const full = prose(S0.body);
@@ -164,8 +174,9 @@ export function renderPage(sec, S0, terms = autoTerms, lesson = null, exampleInd
     const opts = [].concat(S0.viz);
     const v = opts[0];
     const vh = h("div", { class:onRamp ? "page-visual ramp-host" : "page-visual" });
-    // Even the first ramp question gets a short introduction on phones.
-    if (v.before && !onRamp) pr.before(vh);
+    // Keep the first heading with its body. Ramp shortcuts use each heading
+    // to connect the selected component to the right part of the reading.
+    if (v.before) pr.before(vh);
     else {
       const at = intro || v.after === "end" ? null : v.after ? pr.querySelector(v.after) : pr.firstElementChild;
       if (at && at.parentNode === pr && at.nextElementSibling) {
@@ -191,7 +202,7 @@ export function renderPage(sec, S0, terms = autoTerms, lesson = null, exampleInd
     }
     k.append(content);
     const tag = S0.label.split(" · ").slice(1).join(" · ");
-    const sources = [tag,...Array.from(sec.querySelectorAll(".prose .src"),n=>n.textContent)];
+    const sources = [tag,...reasons.map(r=>r?.source),...Array.from(sec.querySelectorAll(".prose .src"),n=>n.textContent)];
     const refs = new Map();
     for (const tag of sources) for (const ref of parseSrc(tag)) {
       if (ref.book !== "ACS" && ref.url) refs.set(ref.id,ref);
@@ -336,10 +347,11 @@ function build(p, L, id, secIdx, exampleIndex, prompts, {ACTIVITIES = {}, OPENER
     p.classList.toggle("is-reading",s.kind==="sec");
     if (s.kind === "sec") {
       const spec = sections[s.si];
-      renderPage(sec, spec, terms, id, exampleIndex);
+      const reasons=pageCases(L,spec);
+      renderPage(sec, spec, terms, id, exampleIndex, reasons);
       sec.classList.toggle("lead", !!(spec.viz && [].concat(spec.viz)[0].before));
       const key = id + "/" + spec.id;
-      study = studyPage(sec, {key, spec, cue:prompts[key], answer:answers[key], actions:ACTIVITIES[key], opener:OPENERS[key], progress:prog});
+      study = studyPage(sec, {key, spec, reasons, cue:prompts[key], answer:answers[key], actions:ACTIVITIES[key], opener:OPENERS[key], progress:prog});
     }
     else if (s.kind === "prep") { briefing(sec); terms(sec); }
     else if (s.kind === "cp") checkpoint(sec, s);

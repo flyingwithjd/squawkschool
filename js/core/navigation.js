@@ -96,7 +96,7 @@ function fallback(hash) {
   const [, section, sub, detail] = hash.split("/");
   if (section === "flight" && detail && ["checks","trips"].includes(sub)) return "#/flight/"+sub;
   if (section === "flight" && sub) return "#/flight";
-  if (["lesson","module","notebook","coverage"].includes(section)) return "#/course";
+  if (["lesson","teach","module","notebook","coverage"].includes(section)) return "#/course";
   if (["acs","procedures","accidents","glossary","guide","figures"].includes(section) && sub) return "#/" + section;
   if (["drill","blindspots"].includes(section)) return "#/map";
   if (section === "practice") return "#/review";
@@ -115,7 +115,7 @@ export function goBack() {
 // A bare lesson URL can mean any saved page. Describe the actual entry
 // we're returning to, even after a jump from Contents or a named link.
 const destinations = {
-  course:"Course", flight:"Flight Lab", map:"Blind spots", tools:"Tools", review:"Review",
+  course:"Course", teach:"Teaching view", flight:"Flight Lab", map:"Blind spots", tools:"Tools", review:"Review",
   guide:"Guide", glossary:"Glossary", notebook:"Notes", figures:"Figures", procedures:"Checklists",
   accidents:"Cases", acs:"ACS", practice:"Practice", today:"Today", drill:"Practice",
   blindspots:"Blind spots", ktest:"Test", check:"Practice", sim:"Practice", module:"Module",

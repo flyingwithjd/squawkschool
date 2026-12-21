@@ -506,7 +506,7 @@ export function mount(host, opts = {}) {
   function setMode(m) { mode = m === "practice" ? "practice" : "learn"; reset(); }
   const r1 = row(F.ctrl, "Mode"); const modeChips = chips(r1, [["learn", "Learn"], ["practice", "Practice"]], mode, (v) => setMode(v || "learn"), { label: "Mode" });
   if (FL.panels) { const r2 = row(F.ctrl, null); r2.classList.add("sf-opts"); const o1 = h("div", { class: "sf-opt" }, h("span", { class: "label ctrl-lab" }, "Panel")); r2.append(o1);
-    chips(o1, [["r", "Round"], ["g", "G1000"]], panel, (v) => { panel = v || "r"; rememberPanel(panel); reset(); explain(); }, { label: "Panel" });
+    chips(o1, [["r", "Round"], ["g", "G1000"]], panel, (v) => { panel = v || "r"; if(!opts.teaching) rememberPanel(panel); reset(); explain(); }, { label: "Panel" });
     if (FL.warm) { const o2 = h("div", { class: "sf-opt" }, h("span", { class: "label ctrl-lab" }, "Engine")); r2.append(o2); chips(o2, [["cold", "Cold"], ["warm", "Warm"]], warm ? "warm" : "cold", (v) => { warm = v === "warm"; reset(); }, { label: "Engine" }); } }
   function explain() {
     const P = pn();

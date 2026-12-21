@@ -29,7 +29,7 @@ await diagramTest(async ({p,open,press})=>{
   await check(".cp-tabs button:nth-child(2)",/Check the registration/);
   await check(second,/maintenance logs/);
   await open("gl1/cert",".pp-list");
-  await check(".pp-list li:nth-child(2) button",/Pre-solo knowledge/,"aria-expanded");
+  await check(".pp-list li:nth-child(2) button",/Pre-solo knowledge/,"aria-pressed");
   await open("gl1/axes",".manual-axis");
   await check(".manual-axis [data-v=pitch]",/Lateral axis/);
   await open("gl1/subs","[data-v=brk]");

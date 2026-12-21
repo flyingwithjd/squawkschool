@@ -2,8 +2,7 @@
 export default {
   sections: [
     { id: "parts", label: "Five major components · PHAK 3", title: "The five major components",
-      body: `<p>Try three questions, then explore the five main parts of the Cessna 172S.</p>
-<h3>The body and the wings</h3>
+      body: `<h3>The body and the wings</h3>
 <p>The <strong>[[fuselage]]</strong> carries the people and baggage. It also joins the wings to the tail. Look at the diagonal brace under each wing. That [[lift strut]] transfers some of the wing’s load to the fuselage.</p>
 <p>The <strong>[[wings|Wing]]</strong> make most of the lift. Two kinds of panels move along the back of each wing, called the [[trailing edge]].</p>
 <ul><li>Near the tips, the <strong>[[ailerons]]</strong> move in opposite directions. Turn the [[yoke]] (also called the control wheel) right and the right aileron goes up while the left goes down. In flight, that starts a [[roll]] to the right.</li>
@@ -11,7 +10,7 @@ export default {
 <h3>What moves on the tail?</h3>
 <p>The entire tail group is the <strong>[[empennage]]</strong>. The fixed [[vertical stabilizer]] is the upright fin. The [[rudder]] hinged to it swings the nose left or right. At the back of the fixed [[horizontal stabilizer]], the [[elevator]] pitches the nose up or down.</p>
 <p>The ailerons, rudder and elevator are the [[primary flight controls]]. Flaps and trim tabs are [[secondary controls]]. The <strong>[[elevator trim tab|Trim tab]]</strong> is the small hinged panel on the back edge of the elevator. Adjusting it relieves the pressure you need to hold on the yoke. <span class="src">PHAK 3, 6</span></p>
-<h3>Two wheels behind you, one in front</h3>
+<h3>Where is the third wheel?</h3>
 <p>The <strong>[[landing gear]]</strong> supports the airplane on the ground. The Skyhawk has two main wheels and a steerable [[nosewheel]]. This is <strong>[[tricycle gear]]</strong>. The center of gravity is forward of the main wheels, which helps the airplane track straight.</p>
 <p>A [[tailwheel|Conventional gear]] airplane has <strong>[[conventional gear]]</strong>. Its center of gravity sits behind the mains, so a swerve can tighten into a [[ground loop]].</p>
 <h3>How the airplane moves forward</h3>
@@ -24,17 +23,19 @@ export default {
       viz: { type: "plane3d", before: true, opts: { mode: "explore", ramp: true } },
       kdr: { k: "Name the five major components and the movable surfaces on each.", d: "Point to and name each part during a walkaround.", r: "Look at which panels move together and which move in opposite directions.", codes: "PA.I.G.K1a, PA.II.A.K3a" } },
     { id: "build", label: "Construction · PHAK 3", title: "Airframe construction: truss and monocoque",
-      first: { more: "How the skin carries a load", text: `On a stressed-skin airplane, the metal skin and the frame share the load. A change around one rivet can be a clue that something moved.` },
-      body: `<p>Older airplanes used an open <strong>[[truss structure]]</strong>: tubes of wood, steel or aluminum called <strong>[[longerons|longerons]]</strong>, welded or braced into a rigid framework. It is strong but hard to streamline, so fabric or skin is stretched over [[formers|Former]] to give shape. <span class="src">PHAK 3</span></p>
-      <p>Most modern airplanes use <strong>[[stressed skin|Stressed skin]]</strong>, where the skin itself carries load. <strong>[[Monocoque]]</strong> (French for "single shell") relies on the skin almost entirely. It is strong, but it does not tolerate deformation of the surface. <strong>[[Semimonocoque]]</strong> adds a substructure of <strong>[[bulkheads|bulkheads]]</strong>, [[formers|Former]] and <strong>[[stringers|stringers]]</strong> to reinforce the skin. That is what you will find on almost every training airplane. <span class="src">PHAK 3</span></p>
+      first: { more: "How the skin carries a load", text: `On the Skyhawk, the outer skin does more than keep out the weather. A change around one rivet can be a clue that two parts have moved.` },
+      body: `<p>Look at a fabric-covered <strong>[[truss structure]]</strong> with its covering off. The long members running nose to tail are <strong>[[longerons|longerons]]</strong>. Diagonal braces split each bay into triangles. A rectangle can lean into a diamond, but changing the shape of a triangle means changing the length of a side. That is why a light frame of welded tubes can resist bending and twisting.</p>
+      <p>Most modern trainers have <strong>[[stressed skin|Stressed skin]]</strong>. Think of an empty drink can. Press straight down on its ends and the curved wall resists. Put a crease in the side and it can buckle much more easily.</p>
+      <p>In a true <strong>[[monocoque|Monocoque]]</strong> fuselage the shell carries nearly all the main loads. Rings called [[formers|Former]] maintain the shape. Stronger frames or <strong>[[bulkheads|bulkheads]]</strong> can distribute concentrated loads.</p>
+      <p>A <strong>[[semimonocoque|Semimonocoque]]</strong> fuselage adds lengthwise members, including light <strong>[[stringers|stringers]]</strong> and heavier longerons. These stiffen the skin between frames and share loads with it. A dent or a loose fastener can still weaken the structure. Have new damage evaluated before flight. <span class="src">PHAK 3</span></p>
       <h4>Inside and underneath the wing</h4>
-<p>The wing's principal structural parts are <strong>[[spars|spars]]</strong>, <strong>[[ribs|Rib]]</strong> and <strong>[[stringers|Stringers]]</strong>. The [[ribs|Rib]] give the wing its [[airfoil|Airfoil]] shape. Fuel tanks are usually built into the wing structure or are flexible bladders inside it. <span class="src">PHAK 3</span></p>
+<p>Trace a <strong>[[spar|spars]]</strong> from the wing root toward the tip. Like a beam, it resists the bending that lift produces. <strong>[[Ribs|Rib]]</strong> run from front to back and define the [[airfoil|Airfoil]] shape. Lighter <strong>[[stringers|Stringers]]</strong> support the skin between ribs. The spaces inside can house fuel tanks. <span class="src">PHAK 3</span></p>
       <p>On the Skyhawk, a <strong>[[lift strut]]</strong> runs diagonally from the lower [[fuselage]] to the underside of each wing. These external braces help carry the loads between the wing and the fuselage. This arrangement is called a <strong>[[semi-cantilever|Semi-cantilever]]</strong> wing. A full <strong>[[cantilever|Cantilever]]</strong> wing carries its loads internally with no external bracing. Wings attach high, midway up or low on the fuselage. An airplane with one set of wings is a monoplane. A biplane has two sets. <span class="src">PHAK 3</span></p>
       <h4>Damage you might miss</h4>
 <p><strong>[[Composite]] construction.</strong> Fiberglass or carbon fibers in resin can form a strong, light skin over a honeycomb core. The skin resists corrosion, but metal fittings still need inspection. Some designs use metal mesh in the skin to carry lightning current. Heat can weaken some resins, one reason you see light paint on composite airplanes. <span class="src">PHAK 3-9–3-12</span></p>
 <p><strong>A hangar door bumped the wingtip. The paint looks fine. Ready to go?</strong> An impact can separate bonded layers under an intact surface. This hidden [[delamination]] can be much wider than the mark. Report the impact and have qualified maintenance evaluate it before flight. <span class="src">PHAK 3-10–3-11 · AFH 2</span></p>
 <details class="worked"><summary>Why can a spill and a lightning strike leave different clues?</summary><p>Fiber direction gives a designer strength where loads run, and molds allow smooth, complex shapes. The tradeoff is that each resin, core and bond needs compatible cleaning and repair methods. Identify a spill, keep it out of seams and check approved cleaning guidance. An improvised solvent may damage the finish or resin.</p><p>A metal skin can carry lightning current across the airframe. A composite structure may rely on a conductive mesh and bonding paths. After a suspected strike, report the event for maintenance evaluation even if the entry mark is tiny. <span class="src">PHAK 3</span></p></details>`,
-      viz: [{ type: "worked", opts: { example: "gl1/build" } }, { type: "structure" }],
+      viz: [{ type: "cutaway" }, { type: "structure" }, { type: "worked", opts: { example: "gl1/build" } }],
       kdr: { k: "Explain truss, monocoque and semimonocoque construction and the main parts of a wing.", d: "On the walkaround, look for wrinkled skin, popped or loose rivets and dents, because the skin carries load.", r: "Damage to a stressed skin is structural damage, not cosmetic. Report it before flight.", codes: "PA.II.A.K3c" } },
     { id: "c172", label: "The trainer · C172S POH 1, 2, 7", title: "Meet the Cessna 172S",
       first: { more: "How to recognize the Skyhawk", text: `Two details help you spot a Skyhawk from across the ramp. Look at where the wings meet the cabin and how the wheels are arranged.` },
@@ -44,7 +45,7 @@ export default {
       <tr><td>Wing</td><td>Braced by [[lift struts|Lift strut]], 174 sq ft, maximum wing loading 14.7 lb/sq ft</td></tr>
       <tr><td>Engine</td><td>Lycoming IO-360-L2A: four cylinders, horizontally opposed, air-cooled, [[fuel-injected|Fuel injection]], 180 [[hp|horsepower]] at 2,700 RPM</td></tr>
       <tr><td>Propeller</td><td>Two blades, [[fixed pitch|Fixed pitch]], 76 in diameter</td></tr>
-      <tr><td>Oil</td><td>[[Wet sump|Wet sump]], 8 quarts capacity. The example handbook specifies a 5 quart minimum and 8 for extended flights</td></tr>
+      <tr><td>Oil</td><td>[[Wet sump|Wet sump]], 8 quarts capacity. The example handbook sets a minimum of 5 quarts and calls for 8 on extended flights</td></tr>
       <tr><td>Fuel</td><td>Two vented integral wing tanks, 56.0 gal total, 53.0 gal usable</td></tr>
       <tr><td>Approved fuel</td><td>100LL (blue) or 100 grade (green) aviation gasoline</td></tr>
       <tr><td>[[Flaps|Flaps]]</td><td>Electric, single-slot, stops at 10°, 20° and 30°</td></tr>
@@ -53,13 +54,15 @@ export default {
       <tr><td>Electrical</td><td>28-volt [[DC|direct current]], 60-amp [[alternator|Alternator]] and 24-volt battery in this example</td></tr>
       <tr><td>Size</td><td>Span 36 ft 1 in; length 27 ft 2 in; wheelbase 65 in</td></tr></table></div>
       <p class="src">C172S POH Sec 1, 2, 7 (Information Manual)</p>
-      <h3>Which panel is in your airplane?</h3>
+      <h3>Why can’t I plan on all 56 gallons?</h3>
+<p>Fuel can remain in a tank where it cannot reliably reach the engine in all intended flight conditions. With full tanks, start the fuel plan at 53 usable gallons. Allow for starting, taxiing, the flight and reserves. Never count those last three gallons as your reserve.</p>
+<h3>Which panel is in your airplane?</h3>
       <div class="note">Many 172S airplanes have the Garmin [[G1000]] glass flight deck instead of the conventional "six-pack" instruments. The [[airframe|Airframe]], engine and limitations above are the same family, but instrument and electrical details differ. Learn the version you fly.</div>
       <p>Later in this lesson you'll look inside the engine at what happens in each cylinder.</p>`,
       viz: { type: "plane3d", opts: { mode: "tour" } },
       kdr: { k: "State the engine, fuel, oil and flap facts for your trainer.", d: "Find each item on the airplane: oil dipstick, fuel caps and drains, flap lever and indicator.", r: "Wrong fuel grade or low oil are preflight catches, not in-flight discoveries.", codes: "PA.I.G.K1c, PA.I.G.K1e" } },
     { id: "engine", label: "Inside the engine · PHAK 7", title: "How a reciprocating engine works",
-      first: { more: "What turns the propeller?", text: `One piston moves up and down through four strokes. In that time the crankshaft makes <strong>two full turns</strong>.` },
+      first: { more: "What turns the propeller?", text: `On the 172S the cylinders lie on their sides. Watch one piston shuttle between the cylinder head and the crankshaft. The top of its stroke is the end closest to the spark plugs.` },
       body: `<p>In a <strong>[[reciprocating engine]]</strong>, pistons move back and forth. A connecting rod links each piston to the crankshaft. The crankshaft turns the propeller. On this Skyhawk, four cylinders share the work.</p>
       <ol><li><strong>Intake.</strong> The intake valve opens. The piston moves away from the cylinder head and draws in air and fuel.</li>
       <li><strong>Compression.</strong> The piston moves back toward the head, squeezing the mixture with both valves closed. The spark plugs fire near the end of this stroke.</li>
@@ -79,16 +82,16 @@ export default {
       <li><strong>[[Vertical axis]]</strong>, top to bottom. Movement about it is <strong>[[yaw]]</strong>, controlled by the [[rudder|Rudder]].</li></ul>
       <p>For example, look near the wingtips for the [[ailerons|Ailerons]]. When they move in opposite directions, the airplane starts to [[roll|Roll]] around the line running down the middle of the [[fuselage|Fuselage]].</p>`,
       viz: { type: "axes" },
-      kdr: { k: "Name each axis, the motion about it and the control that produces it.", d: "Describe which way the airplane moves for each control input.", r: "Confusing roll and yaw leads to uncoordinated flight, the setup for a stall-spin.", codes: "PA.I.G.K1a" } },
+      kdr: { k: "Name each axis, the motion about it and the control that produces it.", d: "Describe which way the airplane moves for each control input.", r: "Watch both the nose and the wingtips. A yawing airplane can start a roll even if the yoke is centered.", codes: "PA.I.G.K1a" } },
     { id: "cert", label: "The system · PHAK 1 · 14 CFR 61", title: "How you earn a pilot certificate",
       first: { more: "Your path to a certificate", text: `Your first solo and your private pilot certificate are different milestones. Your instructor can help you plan for each one.` },
       body: `<p>Ask your instructor to show you the plan for your training. Under <strong>[[Part 61]]</strong>, an instructor can build an individual sequence. A certificated <strong>[[Part 141]]</strong> pilot school follows an FAA-approved course outline for that program, with stage checks and a final evaluation.</p>
       <p>Compare two single-engine airplane routes. The usual § 61.109(a) path calls for at least <strong>40 hours</strong> of flight time. The approved private airplane course in Part 141 Appendix B has separate minimums of <strong>35 hours of ground training</strong> and <strong>35 hours of flight training</strong>. These are minimums. Actual training time depends on proficiency. <span class="src">14 CFR 61.109(a) · Part 141 Appendix B §§ 3, 4, 6</span></p>
       <p>Squawk School is independent study. Use the practice checks to discover what to work on. Only an authorized instructor can evaluate you for solo and provide the necessary training and endorsements. <a href="#/lesson/rg1/solo">Review the solo requirements →</a></p>
       <h4>The milestones</h4>
-      <ul><li><strong>Student pilot certificate.</strong> You must be at least 16 and able to read, speak, write and understand English. <span class="src">14 CFR 61.83</span></li>
-      <li><strong>Pre-solo knowledge test and solo [[endorsement|Endorsement]].</strong> Before solo you pass a knowledge test given by your instructor on Parts 61 and 91, local airspace and procedures, and your airplane. Your instructor reviews every miss with you. The [[endorsement|Endorsement]] to solo a make and model must be dated within the preceding 90 days. <span class="src">14 CFR 61.87</span></li>
-      <li><strong>Private pilot certificate.</strong> You must be at least 17, read, speak, write and understand English, receive the required training and instructor endorsements for the knowledge and practical tests, pass the knowledge test, meet the experience requirements and pass the practical test. <span class="src">14 CFR 61.103</span> Under Part 61, for a single-engine airplane: at least 40 hours, including 20 hours of instruction and 10 hours of solo. <span class="src">14 CFR 61.109(a)</span></li></ul>
+      <ul><li><strong>Student pilot certificate.</strong> You can take lessons with an instructor before you have this certificate. For airplanes the certificate requires age 16 and the ability to read, speak, write and understand English. <span class="src">14 CFR 61.83</span></li>
+      <li><strong>Pre-solo knowledge test and solo [[endorsement|Endorsement]].</strong> Before solo you pass a knowledge test given by your instructor on Parts 61 and 91, local airspace and procedures, and your airplane. Your instructor reviews every miss with you. You must also log the required flight training and demonstrate safe proficiency. Check your medical qualifications and all instructor limitations. The [[endorsement|Endorsement]] to solo a make and model must be dated within the preceding 90 days. <span class="src">14 CFR 61.87</span></li>
+      <li><strong>Private pilot certificate.</strong> You must be at least 17, read, speak, write and understand English, receive the required training and instructor endorsements for the knowledge and practical tests, pass the knowledge test, meet the experience requirements and pass the practical test. <span class="src">14 CFR 61.103</span> The usual Part 61 single-engine minimum includes 20 hours of flight training and 10 hours of solo within at least 40 hours total. Specific requirements apply for night, instruments, cross-country and test preparation. <span class="src">14 CFR 61.109(a)</span></li></ul>
       <p>To exercise private pilot privileges in the usual training airplane, you generally need an appropriate medical certificate, or [[BasicMed]] if you meet its eligibility and operating conditions. <span class="src">14 CFR 61.23, 61.113(i)</span></p>
       <h4>The standard you are held to</h4>
       <p>The practical test is graded against the <strong>[[Airman Certification Standards]]</strong> (ACS), currently FAA-S-ACS-6C for private pilot airplane. Every task lists what you must <strong>know</strong> (knowledge), how you <strong>manage the risk</strong> (risk management), and what you must <strong>do</strong> (skills). This course tags each section with the matching ACS elements.</p>`,
@@ -100,4 +103,192 @@ export default {
       viz: { type: "scenario", opts: { set: "gl1" } },
       kdr: { k: "Airworthiness decisions: inoperative equipment and required documents.", d: "Decide go or no-go from 91.205, 91.213 and the papers on board.", r: "Flying with required equipment inoperative.", codes: ["PA.II.B.R2", "PA.II.A.R2"] } },
   ],
+};
+
+// Questions for discussion, a causal explanation and a second case with one change.
+export const reasoning = {
+  "parts": {
+    question: "The air lifts the wings. How does that lift reach your seat?",
+    why: "Follow the load from a wing into its attachments and the diagonal brace underneath. Both carry force into the body of the airplane. The seat is attached to that body, so the wing can support you even though you sit well below it.",
+    change: "After landing, where does the force that supports you come from as the wings lose lift?",
+    answer: "More of it comes up from the ground through the tires and landing gear into the airplane’s structure. The weight is still there. The route the force takes has changed.",
+    find: "five main parts,lift strut,wing brace,airframe load path,parts of an airplane",
+    source: "PHAK 3",
+  },
+  "c172": {
+    question: "Why does the 172 sit nearly level when some airplanes park nose high?",
+    why: "Look for the third wheel. On the 172 it supports the nose, and the main wheels sit just behind the balance point. A small wheel under the tail lets the tail sit low. That changes what the pilot can see straight ahead.",
+    change: "Could you identify the landing gear just by seeing a high wing?",
+    answer: "No. Both wheel arrangements appear on high-wing airplanes. Look for the wheel ahead of the mains or the small wheel under the tail.",
+    find: "cessna skyhawk,how to identify a 172,high wing,tricycle vs conventional gear,nose wheel",
+    source: "PHAK 3 · POH 7",
+  },
+  "axes": {
+    question: "The pilot turns the wheel to the right. Why does one wing go down?",
+    why: "The panels near the wingtips are ailerons. In ordinary flight the right one moves up, reducing lift on that side. The left one moves down, adding lift. The difference starts a roll around a line through the nose and tail.",
+    change: "What if the nose swings right while the wings stay level?",
+    answer: "That movement is yaw, about the vertical axis. Watch the nose against the horizon to see yaw and compare the two wingtips with the horizon to see roll.",
+    find: "yaw vs roll,pitch roll yaw,axis of rotation,turn yoke right,which aileron goes up",
+    source: "PHAK 3, 6",
+  },
+  "aero": {
+    question: "The propeller pulls harder for a moment. Why doesn’t the airplane instantly reach its new speed?",
+    why: "A net forward force starts an acceleration. Speed builds over time. In level cruise the faster airplane usually meets more drag, so the gap between thrust and drag shrinks until the speed settles.",
+    change: "If thrust and drag match again, how fast is the airplane moving?",
+    answer: "That match tells you the speed is steady in straight, level flight. It cannot tell you which speed. Start with the airspeed indicator to find that out.",
+    find: "thrust drag balance,forces equal,acceleration,steady level flight",
+    source: "PHAK 5",
+  },
+  "subs": {
+    question: "How can pressing a pedal slow a wheel several feet away?",
+    why: "The top of a brake pedal pushes a piston. Pressure travels through fluid in a line. A piston at the wheel squeezes pads against a disc, and friction turns motion into heat.",
+    change: "Only the left main wheel brakes on dry pavement. Which way will the nose tend to swing?",
+    answer: "Left. The drag at the left wheel acts to one side of the balance point, so it turns the airplane as well as slowing it. Resolve any unexpected brake response before flight.",
+    find: "toe brakes,hydraulic brakes,disc brakes,differential braking",
+    source: "PHAK 7 · POH 7",
+  },
+  "engine": {
+    question: "Why does a four-stroke engine turn twice for just one power stroke in a cylinder?",
+    why: "The piston draws in a charge as it moves away from the head. It returns to compress it. Expanding gas drives it away again, then it returns to clear the exhaust. Each trip uses half a revolution. The other cylinders take their turns making power.",
+    change: "A four-cylinder, four-stroke engine turns 2,400 times a minute. How many power strokes per minute should each cylinder make?",
+    answer: "Each cylinder has 1,200 power strokes. Together the four make 4,800, spread around the two revolutions. Sharing those strokes helps the propeller turn smoothly.",
+    find: "four stroke cycle,how pistons work,crankshaft revolutions,intake compression power exhaust",
+    source: "PHAK 7",
+  },
+  "engine/2": {
+    question: "Why light the mixture before the piston reaches the very top?",
+    why: "A normal flame takes time to spread from the plugs. The spark starts the burn early enough for pressure to build as the piston comes over the top. The expanding gases can then push it down on the power stroke.",
+    change: "What if a glowing deposit lights the mixture well before the scheduled spark?",
+    answer: "That is preignition. Pressure and temperature can rise while the piston is still coming up, working against it and risking serious damage. Detonation involves the sudden combustion of remaining mixture after ignition begins.",
+    find: "spark timing,why before top dead center,preignition vs detonation,flame front",
+    source: "PHAK 7",
+  },
+  "build/3": {
+    question: "Why might a dark streak beside one rivet deserve a closer look?",
+    why: "A rivet joins parts that transfer load. Tiny movements can rub metal together and leave a dark trail. A growing streak, fretting or a distorted hole gives you a reason to stop and have the joint evaluated.",
+    change: "Someone wipes the streak away. Is that enough evidence that the joint is sound?",
+    answer: "No. Cleaning removes the visible clue. It cannot tighten a fastener or resolve possible damage underneath. Report the finding and get a qualified assessment before flight.",
+    find: "smoking rivet,loose fastener,fretting,rivet trail",
+    source: "PHAK 3 · AFH 2",
+  },
+  "build": {
+    question: "Why can a dent in the outer skin matter when the frame looks straight?",
+    why: "On a semi-monocoque airplane the skin, frames and lengthwise stiffeners share loads. A dent can change how a thin sheet resists buckling or transfers force to its neighbors. Assess it using the applicable maintenance data.",
+    change: "On a fabric-covered truss airplane, would a tear have the same structural meaning?",
+    answer: "The truss carries most of the body’s structural loads, so the load path differs. The covering still matters for shape, airflow and protection. A tear needs evaluation too.",
+    find: "semi monocoque,stressed skin,stringers and formers,truss construction,aircraft dent",
+    source: "PHAK 3",
+  },
+  "insts": {
+    question: "The nose rises. How can you tell whether the airplane is actually climbing?",
+    why: "Pitch tells you where the nose points. Inertia keeps the flight path from changing instantly. Compare the attitude indication with the altimeter trend and vertical speed as they settle. Watch airspeed to see what energy the change costs.",
+    change: "If the nose is high but altitude is falling and airspeed is low, which indication must be wrong?",
+    answer: "They can all agree. A large angle between the wing and the flight path can coexist with a descent. Cross-check the outside picture and instruments and recognize the risk of a stall.",
+    find: "pitch vs flight path,control performance instruments,nose up descending,vertical speed lag",
+    source: "PHAK 3, 8 · AFH 5",
+  },
+  "build/2": {
+    question: "Why does a wing need both spars and ribs?",
+    why: "Lift tries to bend the wing upward. A spar acts like a beam from the root toward the tip. Ribs keep the curved airfoil shape across the chord and pass loads into the spars.",
+    change: "A different airplane has no external lift struts. Where does the bending load go?",
+    answer: "A cantilever wing uses its internal structure and root attachments to transfer the loads into the fuselage. Removing the outside brace changes how the wing carries the load.",
+    find: "wing spar,rib,chord,wing structure,cantilever",
+    source: "PHAK 3",
+  },
+  "walk": {
+    question: "Why check both wing tanks if the gauges agree?",
+    why: "Both gauges can be wrong. Compare what you see in each tank with the indications and the planned usable fuel. A parked airplane that leans can fool even a careful visual check.",
+    change: "You see plenty of fuel, but one vent is blocked. Why could the engine still quit?",
+    answer: "Air must enter as fuel leaves the tank. If the vent system cannot admit enough air, falling tank pressure can restrict fuel flow. Have the obstruction resolved before flight.",
+    find: "fuel vent,blocked vent,fuel starvation,gauge check",
+    source: "AFH 2 · PHAK 7",
+  },
+  "walk/2": {
+    question: "What could a walkaround miss on a tire that looks perfect?",
+    why: "The contact patch is hidden. A flat spot or a cut can be right against the pavement. Inspect the remaining tread using the approved procedure with your instructor.",
+    change: "The tread is sound but there is a wet line near a brake fitting. Ready to taxi?",
+    answer: "Stop and identify the leak. If a brake loses hydraulic pressure the airplane could pull to one side or fail to stop.",
+    find: "tire flat spot,tread,brake leak,wheel pants",
+    source: "AFH 2",
+  },
+  "ground": {
+    question: "The engine sounds fine. Why is the first glance at oil pressure?",
+    why: "The engine can run briefly while its bearings lack lubrication. The gauge checks whether the oil system is building pressure. If it misses the handbook limit, shut down and investigate.",
+    change: "There was enough oil on the dipstick. Does that rule out a pressure problem?",
+    answer: "The dipstick checks quantity in the sump. It cannot tell you whether the pump is delivering oil or the gauge is working. Treat the missing indication seriously.",
+    find: "oil pressure after start,oil pump,dipstick,engine start",
+    source: "POH 4 · AFH 2",
+  },
+  "handprop": {
+    question: "The key is out and the battery is flat. Could the engine still fire?",
+    why: "A magneto generates its own electricity as the engine turns. OFF normally grounds it. A broken ground wire can leave it live, so even a small movement of the propeller may produce a spark. Keep everyone clear.",
+    change: "A passenger offers to sit on the brakes while you move the blade. What changes?",
+    answer: "The risk to the person near the propeller remains. Stop and get qualified help. A briefing on the brakes does not prepare a passenger for a hand start.",
+    find: "hot magneto,live propeller,p lead,broken ground,hand propping",
+    source: "AFH 2 · PHAK 7",
+  },
+  "wind": {
+    question: "Why can the same wind require opposite yoke positions after a taxi turn?",
+    why: "With wind from the left front, turn left to raise the upwind aileron. With wind from the left rear, lower that aileron by turning right. Air from behind is less able to get under the lowered surface.",
+    change: "The wind is now from the right rear. Where should the yoke go in this 172?",
+    answer: "Forward and left. Check that the right aileron and elevator are down. Reassess the wind relative to the airplane as the nose turns.",
+    find: "taxi controls,dive away,quartering tailwind,quartering headwind",
+    source: "AFH 2",
+  },
+  "runup": {
+    question: "How can both magneto drops be below the limit and the check still fail?",
+    why: "This 172S example has two limits. Check each drop against the maximum of 150 RPM, then compare the drops. A difference above 50 RPM is also outside limits. Investigate a rough or abnormal check before departure.",
+    change: "Both sides run smoothly. The drops are 90 and 130 RPM. Do the numbers pass?",
+    answer: "Both drops are within 150 RPM. Their difference is 40 RPM, within 50. The numbers pass these two tests. Follow the rest of the checklist for this airplane.",
+    find: "mag drop,magneto check,150 rpm,50 rpm differential",
+    source: "POH 4 · AFH 2",
+  },
+  "runup/2": {
+    question: "You finish the memory aid and notice the trim is set for landing. Where do you restart?",
+    why: "Stop the sequence. Correct the trim using the airplane’s checklist and recheck the affected items. A memory aid can flag a missed step but cannot supply the required setting.",
+    change: "Everything checks out and tower says “line up and wait.” Ready to take off?",
+    answer: "Enter the assigned runway and line up after checking for conflicts. Hold there. Starting the takeoff roll requires a separate takeoff clearance from tower.",
+    find: "CIGARS check,lights camera action,line up and wait,takeoff clearance",
+    source: "POH 4 · AIM 5-2",
+  },
+  "papers": {
+    question: "When an airplane is sold, which certificate stays with it?",
+    why: "The airworthiness certificate follows the airplane. The seller’s registration ends at transfer. Before flight, check the new registration or valid temporary authority as well as maintenance status and condition.",
+    change: "The old registration has six years left on its printed date. Does that help the buyer?",
+    answer: "No. The date assumes nothing happens to end registration sooner. Transfer of ownership is one of those events. A registry search cannot replace the required evidence aboard.",
+    find: "ARROW aircraft documents,airworthiness certificate,registration transfer,sale",
+    source: "14 CFR 21.179, 47.41, 91.203",
+  },
+  "papers/2": {
+    question: "Why could the same airplane need a 100-hour inspection for one lesson and not another?",
+    why: "For ordinary paid instruction, ask who provides the airplane. If the school supplies both instruction and airplane, the rule applies. Paying an instructor to teach in your own airplane does not by itself trigger it. Check the annual separately.",
+    change: "The school’s trainer is at 103 hours. Can the next student use the extra ten for a local lesson?",
+    answer: "No. The allowance is for reaching a place that can do the inspection. Any extra time used counts toward the next interval. An annual can meet the 100-hour requirement, but a 100-hour inspection alone cannot replace the annual.",
+    find: "100 hour inspection,aircraft rental,annual vs 100 hour,inspection extension",
+    source: "14 CFR 91.409",
+  },
+  "poh": {
+    question: "Why can a takeoff chart give you a distance for a flight you cannot make?",
+    why: "The chart answers a performance question under stated assumptions. Separate limitations govern the airplane. Check weight, balance, configuration and every applicable limit before relying on the distance.",
+    change: "A new installation changes the approved limits. Where would you check first?",
+    answer: "Match the installed equipment to the airplane’s current approved supplements. Apply any changed limits and procedures. Verify the actual empty weight and equipment list as well.",
+    find: "POH limitations,section 5,approved flight manual,airplane supplements",
+    source: "PHAK 9 · 14 CFR 91.9",
+  },
+  "cert": {
+    question: "Why doesn’t passing the FAA knowledge test clear you for solo?",
+    why: "The FAA test checks knowledge across private pilot topics. Before solo your instructor checks local rules and airplane knowledge, observes your flying and must endorse you for the specific make and model. Pilot and medical qualifications also apply.",
+    change: "Your endorsement is 40 days old. Can you use it for another model?",
+    answer: "An endorsement can be current by date and still be wrong for the airplane. Check the make, model, restrictions and required training with your instructor before any solo flight.",
+    find: "solo endorsement,student pilot,90 days,pre solo knowledge test,Part 141",
+    source: "14 CFR 61.87, 61.89, 61.103",
+  },
+  "certs": {
+    question: "Four seats, two friends. Why could one pilot take them and another have to say no?",
+    why: "Count passengers separately from seats. Sport and recreational privileges allow one passenger at most. A qualified and current private pilot can consider taking both, subject to airplane limits and the other flight requirements.",
+    change: "One friend stays home. Does a student pilot’s solo endorsement cover the other friend?",
+    answer: "No. A student acting as pilot in command cannot carry passengers. For a student’s solo, even the front seat next to the pilot stays empty.",
+    find: "sport pilot passenger limit,MOSAIC,four seat airplane,recreational pilot,student solo",
+    source: "14 CFR 61.89, 61.101, 61.315, 61.316",
+  },
 };

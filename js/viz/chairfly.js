@@ -45,7 +45,7 @@ export function mount(host,opts={}) {
   const method=chips(F.ctrl,[["learn","Learn"],["practice","Practice"]],mode,v=>{if(mode!==v){mode=v;setup();}},{label:"Mode"});
   const panelChoice=chips(F.ctrl,[["r","Round gauges"],["g","G1000"]],panel,v=>{
     if(panel===v)return;
-    panel=v;rememberPanel(panel);setup();
+    panel=v;if(!opts.teaching) rememberPanel(panel);setup();
   },{label:"Panel"});
   panelChoice.el.classList.add("cf-panel");
   if(keys.length>1) {

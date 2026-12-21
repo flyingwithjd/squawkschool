@@ -32,6 +32,8 @@ export async function mount(host,opts={}){
   if(!host.isConnected)return;
   const q=s=>root.querySelector(s);
   const phone=matchMedia("(max-width: 460px)");
+  let walkIndex=0;
+  const example=()=>opts.teaching ? walkIndex : walkExample(panel);
   let panel=aircraft(), variant, groups, state, sheet, opened, summary, mapOnly=false;
   let seen=0, answer="", error="", showList=false, expandWhy=false;
   let gumps=-1, zoom=-1;
@@ -42,15 +44,16 @@ export async function mount(host,opts={}){
     ["Propeller","The propeller has fixed pitch. There is no separate propeller lever to move."],
     ["Seat belts & switches","Check every restraint, landing and taxi lights, autopilot and any other switches on the written list.","belts"]
   ];
-  function init(resume,choice=selectedScenario(id,panel)){
+  const initialCase=()=>opts.teaching?(scenarios[id]?.[0]?.[0]||""):selectedScenario(id,panel);
+  function init(resume,choice=initialCase()){
     variant=choice;
     const glass=panel==="g";
     root.dataset.panel=panel;
     root.dataset.variant=variant;
-    sheet=walk ? { groups:make(glass,walkExample(panel)),page:glass?124:82,
+    sheet=walk ? { groups:make(glass,example()),page:glass?124:82,
       intro:"Check the airplane’s stance, skin, surfaces and ground for leaks before you start. Keep everyone clear of the propeller. Stop and resolve discrepancies with your instructor." } : make(id,glass,urgent?variant:variant==="warm");
     groups=sheet.groups;
-    const saved=readPhase(id,panel,variant);
+    const saved=opts.teaching ? null : readPhase(id,panel,variant);
     state=checklistState(groups,saved);
     summary=!!saved?.summary && (state.done.size===state.list.length || state.held.size>0);
     // A reset from the library also invalidates the old visit's cursor.
@@ -95,7 +98,7 @@ export async function mount(host,opts={}){
       </div>
       <div class="cl-bottom">
         <details class="cl-source"><summary>Using this checklist & sources ${chevron}</summary>
-        <p>Choose any line to see how to do it. Say the expected result, perform the illustrated check and verify what you find. Flag interruptions or discrepancies. Marks save your study progress on this device and never mean the aircraft is cleared to fly.</p>
+        <p>Choose any line to see how to do it. Say the expected result, perform the illustrated check and verify what you find. Flag interruptions or discrepancies. ${opts.teaching ? "These practice marks clear when you leave this view." : "Marks save your study progress on this device and never mean the aircraft is cleared to fly."}</p>
         <p>${urgent?"Fly the airplane first. The immediate action groups follow the bold items in this example. Learn your airplane’s immediate actions with an instructor.":esc(sheet.intro)}</p>
         <p>Original study examples based on the Cessna 172S ${link(edition[panel].url+"#page="+sheet.page,edition[panel].manual+" §"+(urgent?"3":"4"))}
         and the FAA ${link(afh,"Airplane Flying Handbook")}.${id==="preland"?" "+link(gumpsRef,"GUMPS memory aid"):""}${walk?" See also the handbook’s fuel system in §7, servicing in §8 and <a href='#/lesson/gl1/papers'>aircraft records</a>.":""}</p>
@@ -111,6 +114,7 @@ export async function mount(host,opts={}){
     update();
   }
   function save(){
+    if(opts.teaching)return;
     const packet={...state.pack(summary),seen};
     writePhase(id,panel,variant,packet);
     opts.onProgress?.({id,panel,variant,active:packet.active,summary});
@@ -324,8 +328,9 @@ export async function mount(host,opts={}){
       case "match": choose(gump[gumps][2]);break;
       case "clear":
         if(walk){
-          nextWalk(panel);
-          groups=make(panel==="g",walkExample(panel));
+          if(opts.teaching) walkIndex++;
+          else nextWalk(panel);
+          groups=make(panel==="g",example());
         }
         opened=new Set();
         state=checklistState(groups);
@@ -439,9 +444,9 @@ export async function mount(host,opts={}){
     const keyboard=e.target.matches(":focus-visible");
     if(isPanel){
       panel=e.target.value;
-      rememberPanel(panel);
+      if(!opts.teaching) rememberPanel(panel);
     }
-    init({},isPanel?selectedScenario(id,panel):e.target.value);save();
+    init({},isPanel?initialCase():e.target.value);save();
     focusResult(q(isPanel?".cl-panel":".cl-temp"),keyboard);
   });
   root.addEventListener("keydown",e=>{

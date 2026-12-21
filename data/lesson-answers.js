@@ -16,7 +16,7 @@ export const ANSWERS = {
   "gl1/runup": "It can flag a missed item, such as trim left in the wrong position. Verify the setting against the airplane’s checklist. The memory aid is a backup.",
   "gl1/papers": "Check the airplane’s documents and the maintenance records. Look for required inspection entries, compliance with applicable airworthiness directives and the status of any open discrepancies.",
   "gl1/poh": "Use Performance for the takeoff chart and Limitations for operating limits. In this handbook those are Sections 5 and 2, respectively.",
-  "gl1/cert": "For the airplane student here, solo requires the right pilot and medical credentials, a pre-solo knowledge test, flight training, demonstrated proficiency and an instructor’s make-and-model endorsement. The private pilot certificate still requires additional experience and knowledge and practical tests.",
+  "gl1/cert": "For the airplane student here, solo requires the right pilot and medical credentials, a pre-solo knowledge test, flight training, demonstrated proficiency and an instructor’s make-and-model endorsement. The FAA knowledge test can come before or after solo. You still need the required experience, endorsements and practical test for the private certificate.",
   "gl1/certs": "You can go from student pilot to private pilot without earning a sport or recreational certificate first.",
 
   "fw1/start": "Pause, find the affected section on the written checklist and verify the items again. If you’re unsure where you stopped, restart that section.",

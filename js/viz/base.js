@@ -14,7 +14,7 @@ const CONTROLS_FIRST = new Set(["slip","wake","rightofway","circulation","fogtyp
 // The picture keeps its own dimensions as feedback changes. Specialized
 // activities (cockpit, scenarios, maps, etc.) handle their own layout.
 const PAIRED = new Set(`
-  structure vg asi gyro airchart chartread sectional wxchart convoutlook airspace
+  pilotpath certladder cutaway structure vg asi gyro airchart chartread sectional wxchart convoutlook airspace
   plane3d axes forces3d engine4 combustion flaptypes magcheck carbice mixture prop fuel3d
   elecsys pitotstatic gear3d heat3d icing3d ap3d press3d aoa flightprinciples
   dragcurve wake loadfactor leftturn stability groundeffect lapse densalt

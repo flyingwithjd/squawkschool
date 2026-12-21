@@ -7,7 +7,7 @@ export const PROMPTS = {
   "gl1/axes": ["Which control surface moves the nose up or down, and which axis does the airplane rotate around?", "Lateral axis"],
   "gl1/aero": ["In this example, which force increases first when you add power? What happens to drag as the airplane settles at a faster cruise?", "Thrust is"],
   "gl1/subs": ["Which system distributes electrical power? Which part of the airplane carries structural loads?", "Electrical system"],
-  "gl1/engine": ["During which stroke do the gases push the piston down? What happens just before it?", "Power. The burning", 0],
+  "gl1/engine": ["During which stroke do the expanding gases drive the crankshaft? What happens just before it?", "Power. The burning", 0],
   "gl1/build": ["How do the skin and the internal frame share the load in this airplane?", "Most modern", 1],
   "gl1/insts": ["Which instrument shows the airplane’s attitude? Where would you look to see what happens to altitude?", "Control instruments"],
   "gl1/walk": ["Where on the airplane would you check the fuel quantity against the gauges?", "Fuel quantity", 1],

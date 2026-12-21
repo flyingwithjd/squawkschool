@@ -1,31 +1,68 @@
-// The pilot's path (GL1 "cert"): milestone cards from student pilot certificate to private pilot certificate. Tap one for
-// what it takes. A two-column note under the path gives the real Part 61 vs Part 141 differences. Pilot certificates, not aircraft papers.
-// Sources: 14 CFR 61.83, 61.87, 61.103, 61.109(a), 61.23, 61.113(i); 14 CFR 141 Appendix B; FAA-S-ACS-6C; PHAK Ch 1.
-import { htmlScene } from "./kit.js?v=c7741bf882";
-import { h } from "../core/util.js?v=c7741bf882";
-const STEPS = [
-  { k: "stu", t: "Student pilot certificate", s: "Age 16 · English", d: "At least 16 for airplanes, and able to read, speak, write and understand English. Apply early, through IACRA with your instructor.", src: "14 CFR 61.83" },
-  { k: "solo", t: "Pre-solo test and solo endorsement", s: "Instructor's test · 90-day endorsement", d: "Your instructor's knowledge test on Parts 61 and 91, the solo airport and your airplane, every miss reviewed; the pre-solo flight training; then a make-and-model endorsement dated within the preceding 90 days. You also need a medical certificate, or BasicMed if eligible.", src: "14 CFR 61.87, 61.23" },
-  { k: "know", t: "Knowledge test", s: "Instructor endorsement · FAA test", d: "An instructor endorses you as prepared, then you pass the FAA knowledge test on the private pilot knowledge areas.", src: "14 CFR 61.103(d), (e)" },
-  { k: "ppl", t: "Private pilot certificate", s: "Age 17 · flight time · practical test", d: "", src: "" },
+// The FAA knowledge test can come before or after first solo. The two
+// tracks have to meet at the practical test. Single-engine airplane example.
+import {frame} from "./base.js?v=c7741bf882";
+import {h,s} from "../core/util.js?v=c7741bf882";
+import {ink,gold,blue,dim,line,box,path,dot,label,arrow,group,many} from "./plot.js?v=c7741bf882";
+import {metal,steel,edge,shadow,aircraft,hangar,mast} from "./drafting.js?v=c7741bf882";
+
+const steps=[
+  ["stu","Student certificate","Before solo","A dual flight lesson can come first. For an airplane student certificate, be at least 16 and meet the English requirement. Apply early with your instructor. Check medical eligibility separately.","14 CFR 61.83, 61.23"],
+  ["solo","First solo","Local test and endorsement","Your instructor tests you on the rules, local procedures and airplane. Review every miss. Demonstrate safe handling and meet the training and endorsement requirements, including the 90-day make-and-model endorsement.","14 CFR 61.87, 61.89"],
+  ["know","FAA knowledge test","With an endorsement","This test covers private pilot knowledge. Your instructor can endorse you when you’re ready, even before solo. Bring the results to your instructor and work through each missed topic.","14 CFR 61.35, 61.39, 61.103"],
+  ["ppl","Practical test","Private pilot · Age 17+","Check the knowledge test, required training and experience, endorsements and other eligibility. The examiner evaluates knowledge, risk management and flight skills against the ACS.","14 CFR 61.103, 61.109 · FAA-S-ACS-6C"]
 ];
-export function mount(host, {draft = {}} = {}) {
-  let sel = draft.sel ?? "stu";
-  const { F, body } = htmlScene(host, { cls: "pilotpath" });
-  body.append(h("div", { class: "hv-tag" }, "Your path · tap a milestone"));
-  const ol = h("ol", { class: "pp-list" }), det = h("div", { class: "pp-det", "aria-live": "polite" }); body.append(ol, det, h("div", { class: "pp-cmp" },
-    h("div", {}, h("b", {}, "Part 61"), h("span", {}, "40 h minimum, including 20 h with an instructor and 10 h solo. No FAA-approved syllabus required."), h("span", { class: "src" }, "14 CFR 61.109(a)")),
-    h("div", {}, h("b", {}, "Part 141 school"), h("span", {}, "35 h flight training (5 h solo) plus 35 h ground, on an FAA-approved syllabus with stage checks and end-of-course tests."), h("span", { class: "src" }, "14 CFR 141 App B"))));   // details sit below the list, so opening one never moves the cards
-  const items = STEPS.map((st, i) => { const b = h("button", { type: "button", class: "pp-card", "aria-expanded": "false" }, h("span", { class: "pp-n" }, String(i + 1)), h("span", { class: "pp-t" }, h("b", {}, st.t), h("small", {}, st.s)));
-    b.onclick = () => { sel = draft.sel = st.k; draw(); }; const li = h("li", {}, b); ol.append(li); return b; });
-  const ppl = () => ({ d: "At least 17, English, the instructor endorsements, a passed knowledge test, the flight experience, and a passed practical test graded to the ACS. The same certificate and practical test whether you train under Part 61 or Part 141.", src: "14 CFR 61.103 · FAA-S-ACS-6C", big: "Practical test" });
-  function draw() {
-    body.dataset.reading = sel;
-    STEPS.forEach((st, i) => { const on = st.k === sel, b = items[i]; b.classList.toggle("on", on); b.setAttribute("aria-expanded", on);
-          });
-    const st = STEPS.find((x) => x.k === sel), info = st.k === "ppl" ? ppl() : st; det.innerHTML = `<b>${st.t}</b> ${info.d} <span class="src">${info.src}</span>`;
-    F.caption(`Milestone ${STEPS.indexOf(st) + 1} of ${STEPS.length}`, st.k === "ppl" ? ppl().big : st.t); }
-  draw();
-  F.explain("Most pilots need well over the minimum hours either way. These are pilot certificates; the white and pink certificates on the Certification page belong to the airplane.");
-  return { destroy() { F.destroy(); } };
+function drawing(sel) {
+  const c=k=>sel===k?gold:metal, node=(k,x,y,art,scale=1)=>
+    dot(x,y,30,sel===k?"#463626":"#152638",c(k),1.4)+group(art,x,y,0,scale);
+  const card=box(-19,-13,38,26,shadow,c("stu"),4)+
+    dot(-10,-2,3,steel)+path("M-15 7Q-10 -3 -5 7Z",steel,1,steel)+
+    line(0,-6,14,-6,c("stu"),1.6)+line(0,-1,10,-1,c("stu"))+line(0,4,7,4,c("stu"));
+  const book=path("M0 13Q-10 6 -20 9V-13Q-10 -16 0 -10Q10 -16 20 -13V9Q10 6 0 13Z",c("know"),1.45,shadow)+
+    line(0,-10,0,12,c("know"))+many(3,i=>path("M-16 "+(-8+i*5)+"q6 -1 12 2M4 "+(-6+i*5)+"q6 -3 12 -2",steel,1));
+  const landing=path("M-10 -17H10L19 17H-19Z",c("ppl"),1.5,shadow)+
+    many(3,i=>line(0,-13+i*9,0,-9+i*9,ink,1.45))+line(-12,12,12,12,ink,2);
+  return label(14,24,"Flight training",blue,"start",14)+
+    line(146,19,346,19,edge,.82)+
+    arrow(91,78,135,78,dim,1.5)+
+    path("M200 78H226L259 120H270",dim,1.4)+arrow(260,120,270,120,dim,1.5,6)+
+    path("M107 194H220L259 155H270",dim,1.4)+arrow(259,155,270,155,dim,1.5,6)+
+    node("stu",58,78,card)+node("solo",167,78,aircraft(0,0,49,9))+
+    node("know",75,194,book)+node("ppl",295,141,landing)+
+    label(58,129,"Student",c("stu"))+label(167,129,"First solo",c("solo"))+
+    label(295,79,"Practical",c("ppl"))+label(295,100,"test",c("ppl"))+
+    label(75,246,"FAA test",c("know"))+
+    label(169,209,"Before or",ink,"middle",14)+label(169,229,"after solo",ink,"middle",14)+
+    hangar(251,242,1.1)+mast(313,242,.9)+line(233,242,346,242,edge,1.5)+
+    label(14,156,"Ground study",blue,"start",14)+line(143,151,229,151,edge,.82);
+}
+export function mount(host,{draft={}}={}) {
+  const F=frame(host,{cls:"pilotpath",heading:true,corners:{tl:"Training path",tr:"Airplane"}});
+  F.stage.style.aspectRatio="360 / 258";
+  const svg=s("svg",{viewBox:"0 0 360 258",class:"full",role:"img"},F.stage);
+  const list=h("ul",{class:"pp-list","aria-label":"Training milestones"});
+  F.ctrl.append(list);
+  const name=h("strong"),details=h("p"),src=h("span",{class:"src"});
+  F.explainEl.style.display="block";
+  F.explainEl.setAttribute("aria-live","polite");
+  F.explainEl.append(name,details,src);
+  const buttons=steps.map(([key,title])=>{
+    const b=h("button",{type:"button",class:"chip",onclick:()=>choose(key)},title);
+    list.append(h("li",{},b));
+    return b;
+  });
+  function choose(key) {
+    const i=steps.findIndex(a=>a[0]===key), [,title,head,body,source]=steps[i];
+    buttons.forEach((button,n)=>{
+      button.classList.toggle("on",i===n);
+      button.setAttribute("aria-pressed",String(i===n));
+    });
+    F.root.dataset.reading=draft.sel=key;
+    svg.innerHTML=drawing(key);
+    svg.setAttribute("aria-label","The student certificate precedes solo. The FAA test can come before or after solo. Both paths meet at the practical test. Selected milestone is "+title+".");
+    name.textContent=head;
+    details.textContent=body;
+    src.textContent=source;
+  }
+  choose(draft.sel||"stu");
+  return F;
 }

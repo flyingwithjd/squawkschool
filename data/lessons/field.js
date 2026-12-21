@@ -1,5 +1,5 @@
 // Applied handbook practice. Keys are permanent because reviews are stored by ID.
-// Each question belongs to its teaching page. The guided first pass is unchanged.
+// Each question belongs to its teaching page. Guided first encounters are selected in path.js.
 export default {
   gl1: [
     { id: "gl1t-01", t: "gl1.parts", sec: "parts",

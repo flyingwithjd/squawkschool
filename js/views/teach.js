@@ -1,0 +1,69 @@
+// Open the course drawing in isolation. Teaching never creates a visit
+// to the lesson, submits a check or marks a saved checklist complete.
+import { loadLesson, lessonVisual, pageCases } from "./lesson.js?v=c7741bf882";
+import { icon, copyPageLink } from "./study-tools.js?v=c7741bf882";
+import { parseSrc } from "../core/reading.js?v=c7741bf882";
+import { h } from "../core/util.js?v=c7741bf882";
+import { LESSONS } from "../../data/catalog.js?v=c7741bf882";
+
+export async function prepareTeaching(id,sid,tab) {
+  const lesson=Object.hasOwn(LESSONS,id)?await loadLesson(id):null;
+  const page=lesson?.sections.find(s=>s.id===sid);
+  const cases=page && pageCases(lesson,page), index=Number(tab||1)-1;
+  if (!cases?.[index]) return host=>host.append(h("section",{class:"page"},h("h1",{},"Topic unavailable"),
+    h("a",{href:"#/course",class:"btn"},"Search the course")));
+  return host=>{
+    const key=id+"/"+sid;
+    const root=h("article",{class:"page reader teaching","data-title":page.title+" · Teaching view"});
+    const copy=h("button",{type:"button",class:"btn"});
+    copy.innerHTML=icon("link")+"Copy link";
+    const links=h("div",{class:"teach-links"},h("a",{href:"#/lesson/"+key},"Open lesson"),copy);
+    const top=h("header",{},h("span",{class:"label"},lesson.code+" · Teaching view"),links);
+    const view=h("div",{class:page.viz?.opts?.ramp?"page-visual ramp-host":"page-visual"});
+    const title=h("h1",{"aria-live":"polite"});
+    const questions=cases.map(item=>h("span",{},item.question));
+    title.append(...questions);
+    root.append(top,h("p",{class:"teach-title"},page.title),title);
+    host.append(root);
+    if (page.viz) {
+      root.append(view);
+      lessonVisual(view,[].concat(page.viz),key,index,true);
+    }
+    const point=(title,answer)=>h("details",{class:"teach-reveal"},h("summary",{},title),h("p",{},answer));
+    const prompts=h("section",{class:"teach-prompts","aria-label":"Discussion"});
+    const sources=h("div",{class:"teach-sources"});
+    root.append(prompts,sources);
+    function sync() {
+      const pane=Number(view.dataset.pane||1);
+      const reason=cases[pane-1];
+      questions.forEach((q,i)=>q.style.visibility=i+1===pane?"visible":"hidden");
+      links.querySelector(".manual-link")?.remove();
+      copy.onclick=()=>copyPageLink(key+(pane>1?"/"+pane:""),links,"teach");
+      const first=point("Show reasoning",reason.why);
+      const second=h("div",{class:"teach-second",hidden:true},h("span",{class:"label"},"Change one thing"),
+        h("h2",{},reason.change),point("Check reasoning",reason.answer));
+      root.classList.remove("revealed");
+      first.ontoggle=()=>{
+        if(!first.isConnected)return;
+        const control=first.firstChild;
+        const y=control.getBoundingClientRect().top;
+        control.textContent=first.open?"Hide reasoning":"Show reasoning";
+        root.classList.toggle("revealed",first.open);
+        second.hidden=!first.open;
+        if(!first.open)second.querySelector("details").open=false;
+        // Some drawings have a live explanation directly below the controls.
+        // Keep the disclosure in reach when this explanation changes height.
+        if(y>0 && y<innerHeight)window.scrollBy({top:control.getBoundingClientRect().top-y,behavior:"instant"});
+      };
+      prompts.replaceChildren(first,second);
+      sources.replaceChildren(h("span",{class:"label"},"Sources"));
+      for(const ref of parseSrc(reason.source)) {
+        sources.append(ref.url?h("a",{href:ref.url,target:"_blank",rel:"noopener",title:ref.title},ref.chapter+" ↗"):
+          h("span",{},ref.chapter));
+      }
+      if(sources.childElementCount===1)sources.append(h("span",{},reason.source));
+    }
+    sync();
+    view.addEventListener("lesson-pane",sync);
+  };
+}

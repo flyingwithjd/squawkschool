@@ -21,8 +21,8 @@ const paths = {
 export function icon(name) {
   return `<svg class="study-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
 }
-export function copyPageLink(key, container) {
-  const url = new URL("#/lesson/" + key, location.href).href;
+export function copyPageLink(key, container, type="lesson") {
+  const url = new URL("#/"+type+"/" + key, location.href).href;
   const fallback = () => {
     if (!container.isConnected) return;
     let field = container.querySelector(".manual-link");

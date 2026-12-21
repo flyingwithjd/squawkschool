@@ -17,29 +17,29 @@ import { h, s, reduced, clamp } from "../core/util.js?v=c7741bf882";
 
 const INK = IVORY, BG = 0x0f1620, D = Math.PI / 180;
 const TYPES = {
-  truss: { big: "Truss", ex: "Piper J-3 Cub", load: "The tube frame carries the load",
-    text: "<b>What carries the load:</b> the welded steel-tube frame. Lengthwise tubes called <b>longerons</b> are tied together by vertical and horizontal struts, and <b>diagonal</b> struts make triangles so the frame resists loads from any direction. <b>Formers</b> and <b>stringers</b> only shape the <b>fabric covering</b>, which carries no structural load. Strong, but not streamlined: seen end-on the frame is square or rectangular. Older and simpler designs. <span class=\"src\">PHAK 3 · AMT Airframe 1</span>" },
-  mono: { big: "Monocoque", ex: "Lockheed Vega", load: "The skin alone carries the load",
-    text: "<b>What carries the load:</b> the skin. Monocoque means “single shell”: a <b>stressed skin</b> supports almost all the loads, like an aluminum beverage can. <b>Formers</b> and <b>bulkheads</b> only give the shape. There are no lengthwise members, so it cannot tolerate deformation: a small <b>dent</b> lets the shell collapse under load. Tap <b>Show a dent</b>. <span class=\"src\">PHAK 3 · AMT Airframe 1</span>" },
-  semi: { big: "Semimonocoque", ex: "Cessna 172", load: "Skin and substructure share the load",
-    text: "<b>What carries the load:</b> both. <b>Bulkheads</b> and <b>formers</b> give the shape; heavy <b>longerons</b> and lighter, more numerous <b>stringers</b> run lengthwise between them; the stressed <b>skin</b> is riveted to all of it. The substructure takes some of the bending, so a dent is no longer critical. Most modern airplanes use it, including the 172. Part of the skin is cut away here to show the inside. <span class=\"src\">PHAK 3 · AMT Airframe 1 · C172S POH Sec 7</span>" },
+  truss: { big: "Truss", ex: "Piper J-3 Cub", load: "The tube frame carries the main loads",
+    text: 'Follow a <b>longeron</b> from nose to tail. Diagonal braces divide the frame into triangles that resist distortion. Light formers support the fabric and give the body a smooth contour. <span class="src">PHAK 3 · AMT Airframe 1</span>' },
+  mono: { big: "Monocoque", ex: "Lockheed Vega", load: "The shell carries most of the load",
+    text: 'Try <b>Show a dent</b>. A smooth curve helps thin skin resist compression. A dent can start a buckle, especially here where there are no lengthwise stiffeners. <span class="src">PHAK 3 · AMT Airframe 1</span>' },
+  semi: { big: "Semimonocoque", ex: "Cessna 172", load: "Skin and frame share the load",
+    text: 'Look along a <b>stringer</b>. It supports the skin between frames and helps the thin sheet resist buckling. A dent can still weaken the structure. Have new damage evaluated before flight. <span class="src">PHAK 3 · AMT Airframe 1 · C172S POH Sec 7</span>' },
 };
 // Labels on the drawing per type: [title, subtitle, focus?, part key (tap to isolate; null = not a part), row "t" top / "b" bottom]
 const LABELS = {
-  truss: [["LONGERON", "main lengthwise tube", true, "lon", "t"], ["FABRIC COVERING", "carries no load", false, "fab", "t"], ["DIAGONAL", "makes triangles", true, "dia", "b"], ["STRUT", "ties the longerons", true, "strut", "b"]],
-  mono: [["STRESSED SKIN", "carries the load", true, "skin", "t"], ["NO STRINGERS", "or longerons", false, null, "t"], ["BULKHEAD", "shape only", false, "bulk", "b"], ["FORMER", "shape only", false, "form", "b"]],
+  truss: [["LONGERON", "lengthwise tube", true, "lon", "t"], ["FABRIC COVERING", "outer contour", false, "fab", "t"], ["DIAGONAL", "makes triangles", true, "dia", "b"], ["STRUT", "ties the longerons", true, "strut", "b"]],
+  mono: [["STRESSED SKIN", "main load path", true, "skin", "t"], ["NO STRINGERS", "or longerons", false, null, "t"], ["BULKHEAD", "local loads", false, "bulk", "b"], ["FORMER", "holds shape", false, "form", "b"]],
   semi: [["SKIN", "shares the load", true, "skin", "t"], ["STRINGER", "light, many", true, "str", "t"], ["LONGERON", "heavy, lengthwise", true, "lon", "b"], ["FORMER", "ring frame", true, "form", "b"]],
 };
 // Parts per type: [key, chip name, one-line description] (PHAK 3 · AMT Airframe 1). Tapping a label or chip isolates the part.
 const PARTS = {
-  truss: [["lon", "Longerons", "The main lengthwise members: four steel tubes at the corners of the frame. With the struts and diagonals they carry the loads."],
+  truss: [["lon", "Longerons", "Four main tubes run lengthwise along the corners of this frame. With the struts and diagonals they carry the loads."],
     ["strut", "Struts", "Vertical and horizontal struts tie the longerons together at each station, dividing the frame into bays."],
     ["dia", "Diagonals", "Diagonal struts brace every bay into triangles, so the frame resists loads from any direction."],
-    ["shape", "Formers & stringers", "Light formers and stringers over the frame give the fabric its rounded shape. They carry no structural load."],
-    ["fab", "Fabric covering", "Fabric stretched over the frame and formers. It makes the shape smooth but carries no structural load."]],
+    ["shape", "Formers & stringers", "Light formers and stringers over the frame give the fabric its rounded shape. The tubes carry the main loads."],
+    ["fab", "Fabric covering", "Fabric stretched over the frame gives the body a smooth outer surface. A tear still affects airworthiness."]],
   mono: [["skin", "Stressed skin", "The shell itself carries nearly all the loads, like an aluminum can. With nothing lengthwise to back it up, a dent can let it buckle."],
     ["form", "Formers", "Ring frames that give the fuselage its cross-section shape. In a monocoque they carry no main loads."],
-    ["bulk", "Bulkhead", "A former that is also a wall across the fuselage. The firewall is the bulkhead between the engine and the cabin."]],
+    ["bulk", "Bulkhead", "A strong transverse frame that can take concentrated loads. The firewall is the bulkhead between the engine and the cabin."]],
   semi: [["skin", "Skin", "Stressed skin riveted to the formers, stringers and longerons. It shares the loads with them."],
     ["lon", "Longerons", "Heavy lengthwise members, usually four. Together with the skin they carry most of the bending loads."],
     ["str", "Stringers", "Lighter, more numerous lengthwise members. They stiffen the skin, help it keep its shape and carry some of the load."],
@@ -49,7 +49,7 @@ const PARTS = {
     ["rib", "Wing ribs", "Chordwise pieces that give the wing its airfoil shape and tie the spars and skin together."],
     ["wstr", "Wing stringers", "Light spanwise members that stiffen the wing skin between the ribs."]],
 };
-const ALL_DESC = "Amber carries the load. Tap a label or a part to see it on its own.";
+const ALL_DESC = "Amber highlights the main load path. Choose a part to isolate it.";
 const DENT_LABEL = ["DENT", "shell can buckle", true, "dent", "t"];
 const VIEW = { az: -72, el: 10, tg: [-5.2, 4.3, 0] };
 

@@ -37,15 +37,34 @@ const charts = {
       label(21,132,"Steady  "+from,cyan,13,"start")+label(277,132,"Gust  "+peak,gold,13,"end");
   },
   rivet(i) {
-    const head = (x,y) => dot(x,y,9,"#17293e","#627c94",1.4)+dot(x,y,6,"#42596f",soft)+line(`M${x-4} ${y-2}q4-5 8 0`,ink,.9);
-    return rect(7,14,286,115,"#223549",9,"#607c98")+
-      line("M7 50H293M7 53H293M7 89H293M7 92H293M48 14V50M241 92V129","#0c1d31",1.6)+
-      times(6,n=>head(n*47+34,32)+head(n*47+34,109))+
-      (i ? times(13,n=>line(`M176 ${64+n}l${30+(n*19)%41} ${(n-7)*.74}`,"#08111c",.9))+
-        dot(175,70,15,"#101820","#1b2634",2) : "")+
-      times(6,n=>head(n*47+34,70))+
-      dot(175,70,18,"none",gold,1.6)+line("M190 59L211 42H273",gold,1.5)+
-      rect(204,18,79,24,"#0c1724",4)+label(243,34,i?"Residue":"Clean",pale);
+    // Stitched lap joint, same lighting and fastener in both views.
+    const head = (x,y) => at(x,y,0,1,
+      dot(.6,.9,7.8,"#34465c")+dot(0,0,7.5,"url(#fastener)",bg,.8)+
+      line("M-6 0Q-5 -6 1 -6","#f1f7ff",.92)+line("M-1 6Q4 6 6 1","#1e344a",.7)+
+      dot(-1.5,-2.5,1.65,"#dceaf8"));
+    const seam=y=>at(0,y,0,1,line("M7 1H293",bg,2)+line("M7 -1H293","#d0e0f1",.72));
+    return `<defs>
+      <linearGradient id="rivet-skin" x2=".17" y2=".93">
+        <stop stop-color="#4d6984"/><stop offset=".29" stop-color="#afc9dd"/>
+        <stop offset=".61" stop-color="#7895b2"/><stop offset="1" stop-color="#364f6b"/>
+      </linearGradient>
+      <radialGradient id="fastener" cx=".35" cy=".27" r=".78">
+        <stop stop-color="#cfe4fa"/><stop offset=".57" stop-color="#819dbb"/>
+        <stop offset="1" stop-color="#2e4762"/>
+      </radialGradient>
+      <linearGradient id="rivet-trail" x2="1" y2=".1">
+        <stop stop-color="#091524"/><stop offset="1" stop-color="#142332" stop-opacity="0"/>
+      </linearGradient>
+    </defs>`+
+    rect(7,9,286,129,"url(#rivet-skin)",7,"#9bb9d6")+seam(48)+seam(92)+
+    line("M53 9V48M241 92V138",bg,1.45)+line("M54 9V47M242 94V137",soft,.7)+
+    times(6,n=>head(n*46+35,29)+head(n*46+35,114))+
+    (i ? at(173,70,0,1,solid("M-10 0Q-12 -14 8 -9Q20 -5 91 -11L91 10Q24 5 6 9Q-10 14 -10 0Z","url(#rivet-trail)")+
+      times(11,n=>line(`M5 ${n-5}L${34+(n*19)%62} ${(n-5)*1.25}`,"url(#rivet-trail)",.63))):"")+
+    times(6,n=>head(n*46+35,70))+
+    dot(173,70,15,"none",bg,3.6)+dot(173,70,15,"none",gold,1.65)+
+    line("M184 60L208 35H270",bg,3.7)+line("M184 60L208 35H270",gold,1.75)+
+    rect(204,15,79,28,bg,5)+label(243,34,i?"Residue":"Clean",pale);
   },
   flow(i) {
     const rows=["Passenger briefing", "Seats and belts","Doors checked","Loose items"];

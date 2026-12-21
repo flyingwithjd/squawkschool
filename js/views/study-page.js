@@ -99,7 +99,7 @@ function followReading(flow, passages, onScroll) {
 
 // The lesson itself always has one scroll position. Index jumps and
 // definition lookups never leave the page or remount the illustration.
-export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress}) {
+export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reasons=[]}) {
   const heading = sec.querySelector("h2");
   const illustration = sec.querySelector(".page-visual");
   const intro = h("div", {class:"study-intro"}, heading);
@@ -112,11 +112,40 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress}) {
   const onRamp = spec.viz?.opts?.ramp;
   // A short lead makes the exercise intelligible at a glance. Retain the
   // complete original passage in the reading, including worked examples.
-  if (opener) intro.append(h("div",{class:"prose"},h("p",{},opener)));
+  const [reason]=reasons;
+  const questions=[];
+  // The first activity already leads with a hands-on question. Let the
+  // load-path question introduce the reading that follows it.
+  if (reason && !onRamp) {
+    opener=reason.question;
+    // Both questions share the space of the taller one. Switching views
+    // never moves the control being pressed. Only the visible one is read.
+    const prompt=h("div",{class:"prose opening-case","aria-live":"polite"});
+    for(const item of reasons) {
+      const line=h("p",{},item.question);
+      questions.push(line);
+      prompt.append(line);
+    }
+    intro.append(prompt);
+  } else if (opener && !onRamp) intro.append(h("div",{class:"prose"},h("p",{},opener)));
   const content = [...sec.children].filter(e=>e.matches(".prose,.lesson-reading"));
   for (const part of content) {
     const before = !illustration || (!opener && part.compareDocumentPosition(illustration) & Node.DOCUMENT_POSITION_FOLLOWING);
     (before ? intro : reading).append(part);
+  }
+  // Use the student's opening question to frame the activity. With the
+  // diagram still in sight, explain what it demonstrates before adding detail.
+  let explain;
+  if (reason) {
+    explain=h("section",{class:"why-reading","aria-label":"Reasoning"},
+      h("p",{},reason.why),h("div",{class:"why-foot"},
+        h("span",{class:"src"},reason.source),
+        h("a",{href:"#/teach/"+key, class:"teach-link"},"Teaching view ↗")));
+    if(onRamp)explain.prepend(h("h3",{},reason.question));
+    const parent=illustration?reading:intro;
+    const after=illustration?null:heading.nextElementSibling;
+    if(after)after.after(explain);
+    else parent.prepend(explain);
   }
   if (!illustration) sec.classList.add("text-page");
   const hasReading = !!reading.childElementCount;
@@ -173,7 +202,7 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress}) {
   // Resolve the course's editorial cues against real passages, so changing
   // text size or switching to a narrow display keeps the destination valid.
   const partReadings = new Map();
-  const passages = [...flow.querySelectorAll(":is(.study-intro,.study-reading) .prose :is(p,li,td,th,h3,h4,.note,[role=row]),.study-reading .lesson-reading > h3")];
+  const passages = [...flow.querySelectorAll(":is(.study-intro,.study-reading) .prose:not(.opening-case) :is(p,li,td,th,h3,h4,.note,[role=row]),.study-reading .lesson-reading > h3")];
   const clean = s => s.replace(/[’‘]/g,"'").replace(/\s+/g," ").toLowerCase();
   const find = phrase => {
     const text = clean(phrase);
@@ -286,10 +315,40 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress}) {
         panel.hidden = !panel.hidden;
         reveal.setAttribute("aria-expanded",String(!panel.hidden));
         reveal.textContent = panel.hidden ? "Show answer" : "Hide answer";
+        if (follow) {
+          follow.hidden=panel.hidden;
+          if(panel.hidden) follow.querySelector("details").open=false;
+        }
       };
+      // The second case exposes a boundary of the first explanation.
+      // Keep its answer hidden even after the first model answer is visible.
+      const follow = reason && h("section",{class:"why-change",hidden:true},
+        h("span",{class:"label"},"Change one thing"),
+        h("p",{},reason.change),
+        h("details",{},h("summary",{},"Check reasoning"),h("p",{},reason.answer)));
       ask.append(h("div",{class:"recall-actions"},reveal,actions),panel);
+      if(follow)ask.append(follow);
     } else ask.append(actions);
     flow.after(ask);
+  }
+
+  if(reason) {
+    const follow=ask?.querySelector(".why-change");
+    const sync=()=>{
+      const pane=Number(illustration?.dataset.pane||1);
+      const item=reasons[pane-1]||reason;
+      questions.forEach((q,i)=>q.style.visibility=i+1===pane?"visible":"hidden");
+      explain.querySelector("p").textContent=item.why;
+      explain.querySelector(".src").textContent=item.source;
+      explain.querySelector(".teach-link").href="#/teach/"+key+(pane>1?"/"+pane:"");
+      if(follow) {
+        follow.querySelector("p").textContent=item.change;
+        follow.querySelector("details").open=false;
+        follow.querySelector("details p").textContent=item.answer;
+      }
+    };
+    sync();
+    illustration?.addEventListener("lesson-pane",sync);
   }
 
   // These are landmarks on the current page. Keep the actions in the same

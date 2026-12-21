@@ -72,7 +72,8 @@ await diagramTest(async ({p,press,width})=>{
     await p.waitForFunction(([s,y])=>Math.abs(document.querySelector(s).getBoundingClientRect().top-y)<3,[mark,top]);
     assert.match(await get(".ramp-feedback").textContent(),/Right/);
   }
-  await goto("gl1/build",".worked-choice button");
+  await goto("gl1/build",".switch-lesson-view button:nth-child(3)");
+  await tap(".switch-lesson-view button:nth-child(3)");
   await press(p.locator(".worked-choice button").last());
   await tap(".worked-toggle");
   await get(".worked-reason").waitFor();
@@ -84,7 +85,7 @@ await diagramTest(async ({p,press,width})=>{
   assert.equal(await get(".switch-lesson-view button:nth-child(2)").getAttribute("aria-pressed"),"true");
   await back(show,b);
   assert.deepEqual(await path(),before);
-  await tap(".switch-lesson-view button:first-child");
+  await tap(".switch-lesson-view button:nth-child(3)");
   await get(".worked-reason").waitFor();
   const within = async name => {
     await tap(".prog-trig");

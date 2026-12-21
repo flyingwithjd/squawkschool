@@ -5,7 +5,7 @@ import { S, save } from "../core/store.js?v=c7741bf882";
 import { CASES } from "../../data/worked.js?v=c7741bf882";
 import { picture } from "./worked-art.js?v=c7741bf882";
 
-export function mount(host, { example, initial = null, resume, onProgress }) {
+export function mount(host, { example, initial = null, resume, onProgress, teaching }) {
   const item = CASES[example];
   const unit = example.split("/")[0];
   const panel = h("section", { class:"worked-example", "aria-label": item.name });
@@ -18,7 +18,7 @@ export function mount(host, { example, initial = null, resume, onProgress }) {
   const result = h("p", {});
   const toggle = h("button", {type:"button", class:"btn worked-toggle"});
   const source = h("a", {class:"worked-ref", href:item.source[1], target:"_blank", rel:"noopener"}, item.source[0] + " ↗");
-  const footer = h("div", { class:"worked-actions" }, record, source);
+  const footer = h("div", { class:"worked-actions" }, teaching ? null : record, source);
   why.append(result, footer);
   const info = h("div", { "aria-live":"polite", "aria-atomic":"true" }, caption, prompt);
   const side = h("div", { class:"worked-body" }, info, toggle, why);

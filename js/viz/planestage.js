@@ -25,7 +25,7 @@ export const VIEWS = {
 // orbit: show the View slider under the stage (true for whole-airplane and scene views). The picture itself never captures a
 // swipe or the mouse wheel, so the page always scrolls over it. viewNames: name the side you look from (airplane models).
 export function planeStage(stage, { view = "iso", orbit = true, viewNames = null, onPick = null, describePick = null, onPreview = null, ortho = false, ground = false, maxFps = 64, transparent = false, model = null, cg = null, fov = 34, accent } = {}) {
-  const renderer = lessonRenderer({ antialias: !model || transparent || !matchMedia("(max-width: 760px)").matches, alpha: transparent, powerPreference: "low-power" });
+  const renderer = lessonRenderer({ antialias: !model || transparent || stage.parentElement.matches(".cyl3d,.eng4") || !matchMedia("(max-width: 760px)").matches, alpha: transparent, powerPreference: "low-power" });
   const canvas=renderer.domElement;
   stage.prepend(canvas);
   renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));   // retina / iPad: 1.5x (+ MSAA on airframes) looks the same as 2x and fills ~45% fewer pixels

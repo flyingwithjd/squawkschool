@@ -58,7 +58,7 @@ export function wireFocus(model, ink, inkLines, resolution, kick) {
   }]));
   const quiet=!!ink.focus;
   // A thin airframe has no filled surfaces to keep the silhouette readable.
-  const attenuation = quiet ? .24 : .755;
+  const attenuation = quiet || model.colorSection ? .24 : .755;
   let baseOpacity = ink.opacity, ready = quiet, dirty = false;
   let start = 0, duration = 0, dim = 0, from = 0, to = 0;
   let selected = new Set(), hovering = new Set(), paintedHover = hovering, ivory = hovering;
@@ -109,7 +109,10 @@ export function wireFocus(model, ink, inkLines, resolution, kick) {
   }
   function update(now) {
     if (!dirty) return false;
-    if (!ready) { surfaceColors(model,parts); ready=true; }
+    if (!ready) {
+      if (!model.colorSection) surfaceColors(model,parts);
+      ready=true;
+    }
     const t = duration ? (now-start)/duration : 1;
     dim = from+(to-from)*ease(t/.88);
     paintedHover = hovering;

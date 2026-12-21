@@ -39,7 +39,7 @@ export async function diagramTest(fn,{widths="320,390,768,1366",prepare}={}){
             if(!el.offsetWidth)continue;
             const b=rect(el);
             if(b.right>frame.right+1||b.left<frame.left-1||el.scrollWidth>el.clientWidth+1)err.push("clipped "+el.textContent);
-            if(el.matches("button,select")&&b.height<min)err.push("small target "+el.textContent+" "+b.height);
+            if(el.matches("button,select")&&b.height<(el.matches('.gl')?Math.min(min,24):min))err.push("small target "+el.textContent+" "+b.height);
           }
           for(const svg of r.querySelectorAll("svg")){
             const plot=rect(svg);

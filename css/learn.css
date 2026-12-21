@@ -2191,7 +2191,7 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   display:grid; flex:none; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%;
 }
 .reader .viz.paired.fus3d .ctrl > .chips {
-  display:grid; grid-template-columns:1fr 1.36fr 1.76fr; width:100%; flex:1 1 100%;
+  display:grid; grid-template-columns:minmax(max-content,.72fr) 1.22fr 1.69fr; width:100%; flex:1 1 100%;
 }
 .reader .viz.paired.fus3d .ctrl .chips > .chip {
   min-width:0; padding-inline:4px; min-height:44px; font-size:13px; line-height:1.22; grid-column:auto;
@@ -2708,24 +2708,24 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 }
 
 /* Weather cross sections. Formulas and operational caveats stay in reflowable text. */
-.viz.wx-view .stage {
+.viz:is(.wx-view,.load-factors,.cutaway,.pilot-seats,.pilotpath) .stage {
   background:radial-gradient(ellipse at 70% 94%,#1d3349,transparent 72%),#0b1521;
   height:auto;
 }
-.viz.wx-view .stage svg { font-family:var(--sans); font-variant-numeric:tabular-nums; }
-.viz.wx-view .ctrl .chip { font-size:15px; min-height:44px; }
-.viz.wx-view .viz-heading .tr { color:var(--acc); }
-.viz.wx-view .explain h3 {
+.viz:is(.wx-view,.load-factors,.cutaway,.pilot-seats,.pilotpath) .stage svg { font-family:var(--sans); font-variant-numeric:tabular-nums; }
+.viz:is(.wx-view,.load-factors,.cutaway,.pilot-seats,.pilotpath) .ctrl .chip { font-size:15px; min-height:44px; }
+.viz:is(.wx-view,.load-factors,.cutaway,.pilot-seats,.pilotpath) .viz-heading .tr { color:var(--acc); }
+.viz:is(.wx-view,.load-factors,.cutaway,.pilot-seats,.pilotpath) .explain h3 {
   font:700 clamp(18px,2cqi,21px)/1.22 var(--sans); letter-spacing:-.025em;
   color:var(--gold); margin:0; text-wrap:balance;
 }
-.viz.wx-view .explain p { color:var(--ink); font-size:16px; line-height:1.45; margin:7px 0 0; }
-.viz.wx-view .explain .assumptions { color:var(--ink2); font-size:15px; }
+.viz:is(.wx-view,.load-factors,.cutaway,.pilot-seats,.pilotpath) .explain p { color:var(--ink); font-size:16px; line-height:1.45; margin:7px 0 0; }
+.viz:is(.wx-view,.load-factors,.cutaway,.pilot-seats,.pilotpath) .explain .assumptions { color:var(--ink2); font-size:15px; }
 @media (max-width:600px) {
-  .viz.wx-view .viz-heading { padding:10px 12px 7px; gap:4px 8px; }
-  .viz.wx-view .viz-heading .corner { letter-spacing:.045em; }
-  .viz.wx-view .ctrl { gap:8px; }
-  .viz.wx-view .ctrl .chip { padding-inline:10px; }
+  .viz:is(.wx-view,.load-factors,.cutaway,.pilot-seats,.pilotpath) .viz-heading { padding:10px 12px 7px; gap:4px 8px; }
+  .viz:is(.wx-view,.load-factors,.cutaway,.pilot-seats,.pilotpath) .viz-heading .corner { letter-spacing:.045em; }
+  .viz:is(.wx-view,.load-factors,.cutaway,.pilot-seats,.pilotpath) .ctrl { gap:8px; }
+  .viz:is(.wx-view,.load-factors,.cutaway,.pilot-seats,.pilotpath) .ctrl .chip { padding-inline:10px; }
 }
 
 .viz.wx-view.fogt .ctrl > .chips {
@@ -2750,3 +2750,108 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.stab3d .readout b { font-size:clamp(17px,2.4cqi,22px); white-space:nowrap; }
 .viz.stab3d .ctrl .chip { min-height:44px; padding-inline:22px; }
 .viz.stab3d .st3-tag[hidden] { display:none!important; }
+
+/* A question opens the page. The explanation sits below the illustration
+   so the learner can make a prediction before seeing it. */
+.why-reading { margin:15px 0 22px; border-left:3px solid var(--acc); padding:0 0 0 clamp(12px,2vw,20px); max-width:76ch; }
+.why-reading p { font:500 clamp(17px,1.4vw,19px)/1.55 var(--sans); margin:0; color:var(--ink); text-wrap:pretty; }
+.why-foot { display:flex; flex-wrap:wrap; gap:2px 15px; align-items:center; margin-top:6px; }
+.why-foot .src { margin:0; }
+.teach-link { color:var(--gold); display:inline-flex; align-items:center; min-height:40px; font-weight:550; font-size:14px; }
+.teach-link:hover { text-decoration:underline; }
+.reader .study-ask .why-change { border-top:1px solid var(--line2); padding-top:15px; }
+.why-change .label { color:#9de3c7; }
+.why-change details summary { min-height:44px; align-content:center; color:#9de3c7; font-size:15px; font-weight:600; }
+.reader .study-ask .why-change details p { font-weight:400; color:#d4e2e6; margin:0; line-height:1.6; }
+
+/* Reuse the lesson figure in a presentation without the course sidebar. */
+#main .page.reader.teaching {
+  display:block; margin-inline:auto; max-width:1050px; padding-top:16px;
+  --read:72ch;
+}
+.teaching header,.teach-links,.teach-sources {
+  display:flex; align-items:center; gap:4px 18px; flex-wrap:wrap;
+}
+.teaching header { justify-content:space-between; padding-bottom:12px; border-bottom:1px solid var(--line); }
+.teaching header .label { color:var(--acc); }
+.teach-links .btn, .teach-links a, .teach-sources a {
+  min-height:44px; display:inline-flex; align-items:center;
+  font:550 15px/1.3 var(--sans);
+}
+.teach-links .btn { padding:6px 12px; gap:8px; }
+.teach-links a { color:var(--ink2); }
+.teach-links a:hover,.teach-sources a:hover { color:var(--gold); text-decoration:underline; }
+.teach-title { margin:22px 0 6px; color:var(--ink2); font-size:16px; }
+.teaching h1 span { grid-area:1/1; }
+.teaching h1 { display:grid; margin:0 0 18px; font:740 clamp(24px,3vw,38px)/1.2 var(--sans); text-wrap:pretty; letter-spacing:-.03em; max-width:45ch; }
+.teach-prompts { margin:16px 0 12px; }
+.teach-reveal summary { font:600 17px/1.4 var(--sans); cursor:pointer; color:var(--gold); padding:14px 0; }
+.teach-reveal summary::marker { color:var(--acc); }
+.teach-reveal p { font:450 clamp(17px,1.75vw,21px)/1.56 var(--sans); margin:0 0 15px; max-width:72ch; text-wrap:pretty; }
+.teach-second { border-block:1px solid var(--line); margin-top:8px; padding:21px 0 5px; }
+.teach-second .label { color:#9de3c7; }
+.teach-second h2 { margin:7px 0 3px; max-width:50ch; font:650 clamp(20px,2.2vw,27px)/1.3 var(--sans); letter-spacing:-.025em; }
+.teach-sources { color:var(--ink2); }
+.teach-sources a { color:#b1cfed; }
+@media(max-width:620px) {
+  .teaching header .label { flex-basis:100%; }
+  .teach-links { width:100%; gap:5px; justify-content:space-between; }
+  .teach-links .btn,.teach-links a { font-size:14px; }
+  .teach-links .btn { padding:6px; gap:4px; }
+  .teach-title { margin-top:14px; }
+}
+
+.reader .study-intro .opening-case { display:grid; }
+.reader .study-intro .opening-case p { grid-area:1/1; margin:0; text-wrap:pretty; }
+.teaching .teach-links .manual-link { flex:1 0 100%; max-width:100%; min-width:0; }
+.teaching:not(.revealed) .expt-result > p,
+.teaching:not(.revealed) .viz:is(.wx-view,.cutaway,.load-factors) > .explain { display:none!important; }
+
+.reader .viz.paired.cutaway .ctrl > .chips {
+  display:grid; grid-template-columns:minmax(max-content,.67fr) minmax(max-content,1.22fr) minmax(max-content,1.68fr);
+  width:100%; flex:1 1 100%; gap:5px;
+}
+.reader .viz.paired.cutaway .ctrl > .chips[aria-label=View] { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.reader .viz.paired.cutaway .ctrl > .chips .chip { padding-inline:5px; min-width:0; font-size:14px; }
+.reader .viz.paired.cutaway .ctrl { container:bay-controls / inline-size; }
+@container bay-controls (max-width:328px) {
+  .reader .viz.paired.cutaway .ctrl > .chips .chip { font-size:13px; padding-inline:3px; }
+}
+@container bay-controls (max-width:276px) {
+  .reader .viz.paired.cutaway .ctrl > .chips:first-child { grid-template-columns:1fr 1.45fr; }
+  .reader .viz.paired.cutaway .ctrl > .chips:first-child .chip:last-child { grid-column:span 2; }
+}
+@container lesson-visual (max-width:375px) {
+  .reader .viz.paired.fus3d .ctrl > .chips {grid-template-columns:1fr 1.3fr}
+  .reader .viz.paired.fus3d .ctrl > .chips > .chip:last-child { grid-column:span 2; }
+}
+@media(max-width:590px) {
+  .switch-lesson-view:has(> .btn:nth-child(3)) { gap:5px; }
+  .switch-lesson-view:has(> .btn:nth-child(3)) > .btn { flex:1 1 auto; padding-inline:6px; font-size:14px; }
+}
+.bay-prompt { display:none; }
+.teaching:not(.revealed) .bay-prompt {
+  display:block; margin:12px 0 0; border-top:1px solid var(--line);
+  padding-top:14px; color:var(--ink); font-size:16px; line-height:1.5;
+}
+
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.reader .viz.pilot-seats .ctrl { display:grid; width:100%; grid-template-columns:minmax(0,1fr); align-content:center; gap:8px; }
+.reader .viz.pilot-seats .ctrl .chips { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.reader .viz.pilot-seats .ctrl .seat-label + .chips { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.reader .viz.pilot-seats .ctrl .chip { padding-inline:3px; font-size:14px; min-width:0; }
+.seat-label { color:var(--ink); font-weight:560; margin-top:6px; }
+.seat-scope { color:var(--ink2); font-size:14px; line-height:1.45; margin:2px 0 0; }
+.reader .viz.pilot-seats .explain strong { color:var(--gold); }
+.reader .viz.pilot-seats .explain .src { display:block; margin-top:8px; }
+.reader .viz.paired.pilotpath .pp-list { list-style:none; margin:0; padding:0; display:grid; gap:6px; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; }
+.reader .viz.paired.pilotpath .pp-list li { margin:0; padding:0; }
+.reader .viz.paired.pilotpath .pp-list .chip { width:100%; height:100%; white-space:normal; font-size:14px; padding-inline:4px; }
+.reader .viz.paired.pilotpath .explain strong { color:var(--gold); }
+.reader .viz.paired.pilotpath .explain .src { display:block; margin-top:6px; }
+@container lesson-visual (max-width:674px) {
+  .reader .viz.paired:is(.pilotpath,.pilot-seats,.cutaway) .stage { min-height:0; }
+}
+@container lesson-visual (min-width:675px) {
+  .reader .viz.paired.pilotpath .pp-list { grid-template-columns:1fr; }
+}

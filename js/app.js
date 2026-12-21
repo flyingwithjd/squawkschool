@@ -18,6 +18,7 @@ const routes = [
   [/^#?\/?$/, "overview", "home", "home"],
   [/^#\/notebook$/, "notebook", "notebook", "course"],
   [/^#\/course$/, "overview", "course", "course"],
+  [/^#\/teach\/([\w-]+)\/([\w-]+)(?:\/(\d+))?$/, "teach", "prepareTeaching", "course"],
   [/^#\/module\/([\w-]+)$/, "overview", "moduleView", "course"],
   [/^#\/lesson\/([\w-]+)(?:\/([\w-]+)(?:\/example\/(\d+))?)?$/, "lesson", "prepareLesson", "course"],
   [/^#\/coverage$/, "checks", "prepareCoverage", "course"],
@@ -77,7 +78,7 @@ async function resolvePage(hash) {
       import(`./views/${file}.js?v=c7741bf882`),
       nav === "flight" || file === "procedures" ? null : studyControls()
     ]);
-    const mount = name === "prepareLesson" || name === "prepareReview" || name === "prepareTrips" || name === "prepareCoverage" || name === "prepareGlossary"
+    const mount = name === "prepareTeaching" || name === "prepareLesson" || name === "prepareReview" || name === "prepareTrips" || name === "prepareCoverage" || name === "prepareGlossary"
       ? await view[name](...args) : host => view[name](host, ...args);
     return {nav, mount};
   }

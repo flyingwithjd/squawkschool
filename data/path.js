@@ -62,10 +62,10 @@ export const PATH = {
 // due reviews and later practice. These IDs never override eligibility.
 export const FIRST_LOOK = {
   gl1: {
-    check1: ["gl1-02", "gl1-04", "gl1-06"],
+    check1: ["gl1-02", "gl1t-01", "gl1-16"],
     check2: ["gl1-21", "gl1-22", "gl1x-19"],
-    check3: ["gl1x-15", "gl1x-13", "gl1c-15"],
-    wrap: ["gl1x-09", "gl1r-04", "gl1x-69"]
+    check3: ["gl1x-61", "gl1x-13", "gl1c-15"],
+    wrap: ["gl1t-04", "gl1t-05", "gl1x-69"]
   },
   fw1: { wrap: ["fw1m-01", "fw1-01", "fw1-02", "fw1-14"] },
   fl1: { wrap: ["fl1-01", "fl1-14", "fl1-05", "fl1-10"] },

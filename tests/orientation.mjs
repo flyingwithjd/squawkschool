@@ -64,7 +64,7 @@ try {
     for (const viewport of [landscape,portrait]){
       const old=await v.elementHandle();
       await page.setViewportSize(viewport);
-      if (type==="densalt" || type==="cloudbase") {
+      if (type==="densalt" || type==="cloudbase" || type==="loadfactor") {
         // This layout now reflows in CSS. Its live readouts stay mounted.
         await page.waitForFunction(w=>innerWidth===w,viewport.width);
         assert.ok(await old.isVisible());
