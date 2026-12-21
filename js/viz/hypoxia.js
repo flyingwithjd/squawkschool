@@ -1,6 +1,7 @@
 // Illustrate one level interval at the selected cabin pressure altitude.
 // §91.211(a) governs the minimums. Equipment and physiological observations
 // are separate, since choosing a system cannot predict a pilot's response.
+import { relativePressure } from "./isa.js?v=c7741bf882";
 import { frame, slider } from "./base.js?v=c7741bf882";
 import { h, s } from "../core/util.js?v=c7741bf882";
 import { ink,dim,bg,blue,gold,fine,muted,line,box,dot,path,label,many,grid } from "./plot.js?v=c7741bf882";
@@ -47,7 +48,7 @@ const advice = a => a>10000 ? "The AIM recommends oxygen at this altitude by day
 function delivery(type,altitude) {
   const plate=bracket(5,5,350,128,8,edge);
   if(type==="air"){
-    const rel=altitude<=36089?Math.pow(1-6.87535e-6*altitude,5.256):.22336*Math.exp((36089-altitude)/20806);
+    const rel=altitude<=36089?relativePressure(altitude):.22336*Math.exp((36089-altitude)/20806);
     const bar=(y,t,f,c)=>label(18,y+5,t,dim,"start",14)+box(125,y-6,150,12,fine)+box(125,y-6,150*f,12,c)+label(340,y+5,Math.round(100*f)+"%",c,"end");
     return plate+label(18,28,"Oxygen pressure in dry air",ink,"start",16)+bar(53,"Sea level",1,steel)+
       bar(82,"This cabin",rel,blue)+label(18,118,"Same fraction · ≈21% of the air",gold,"start",14);

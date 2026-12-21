@@ -115,10 +115,10 @@ export const GLOSSARY = {
   "Rigidity in space": { def: "A spinning rotor tends to keep its axis pointed in the same direction. Attitude and heading indicators use this as a reference.", src: "PHAK Ch 8; Glossary" },
   // Weight and balance
   "Datum": { def: "An imaginary vertical plane, set by the manufacturer, from which all arms are measured.", src: "PHAK Ch 10; Glossary" },
-  "Moment": { def: "The turning effect of a weight about the datum. Multiply weight by its arm. A 15 lb bag 95 inches aft of the datum produces 1,425 lb-in of moment. Divide total moment by total weight to find the airplane’s CG.", src: "PHAK Ch 10" },
+  "Moment": { def: "A force’s turning effect about a reference. Multiply force by the perpendicular arm. A 15 lb bag 95 inches aft of the loading datum adds 1,425 lb-in. In flight, the elevator changes the pitching moment about the CG.", src: "PHAK Ch 5, 10" },
   "Center of gravity": { def: "The point where the airplane would balance: total moment divided by total weight, in inches aft of the datum.", src: "PHAK Ch 10; Glossary" },
-  "Pressure altitude": { def: "The altitude shown with the altimeter set to 29.92 inHg: altitude above the standard datum plane.", src: "PHAK Ch 8" },
-  "Density altitude": { def: "Pressure altitude corrected for nonstandard temperature. It's the altitude the airplane performs as if it were at.", src: "PHAK Glossary" },
+  "Pressure altitude": { def: "Height above the standard pressure datum. On the ground, an altimeter set to 29.92 inHg indicates pressure altitude. Restore the correct local setting afterward.", src: "PHAK Ch 8" },
+  "Density altitude": { def: "The altitude in the standard atmosphere with the same air density. Pilots commonly estimate it by correcting pressure altitude for nonstandard temperature.", src: "PHAK Glossary" },
   // Engine and systems
   "Four-stroke cycle": { def: "Intake, compression, power and exhaust take two crankshaft revolutions in a four-stroke engine. Each cylinder has one power stroke in those two turns.", src: "PHAK Ch 7" },
   "Cylinder": { def: "The chamber in the engine where the fuel-air mixture burns. A piston slides up and down inside it, and the cylinder head holds the valves and spark plugs.", src: "PHAK Ch 7" },
@@ -211,7 +211,7 @@ export const GLOSSARY = {
   "VFR waypoint": { def: "A charted GPS waypoint for VFR navigation, named with five letters beginning VP.", src: "PHAK 16 · AIM 1-1-17" },
   // V-speeds (172S values: Cessna 172S Information Manual, original issue 1998, Revision 5 2004; KIAS)
   "V-speeds": { def: "Airspeed limits and performance speeds named V (velocity) plus a subscript, such as V<sub>FE</sub> or V<sub>Y</sub>. Some are marked on the airspeed indicator; the rest are in the POH.", src: "14 CFR 1.2 · PHAK Ch 8", more: ["#/lesson/vs1", "V-speeds lesson"] },
-  "VS": { def: "Stall speed, or the minimum steady flight speed at which the airplane is controllable. It rises with weight, bank angle and forward CG.", src: "14 CFR 1.2 · C172S POH Sec 1", more: ["#/lesson/vs1", "V-speeds lesson"] },
+  "VS": { def: "Stall speed or minimum steady flight speed at which the airplane is controllable. Increased weight and positive load factor raise it. Bank alone is insufficient to predict it.", src: "14 CFR 1.2 · C172S POH Sec 1", more: ["#/lesson/vs1", "V-speeds lesson"] },
   "VS0": { def: "Stall speed in the landing configuration (full flaps, power off). The bottom of the white arc. 172S: 40 KIAS at maximum weight. Also written VSO.", src: "14 CFR 1.2 · PHAK Ch 8 · C172S POH Fig 2-2", more: ["#/lesson/vs1", "V-speeds lesson"] },
   "VS1": { def: "Stall speed in a specified configuration, for a light airplane usually flaps up. The bottom of the green arc. 172S: 48 KIAS at maximum weight, most forward CG.", src: "14 CFR 1.2 · PHAK Ch 8 · C172S POH Fig 2-2", more: ["#/lesson/vs1", "V-speeds lesson"] },
   "VFE": { def: "Maximum speed with flaps at a specified setting. In the example 172S the limit is 110 KIAS at 10° and 85 KIAS beyond 10°. The white arc ends at the full-flap limit. Excess air loads can damage the flaps.", src: "14 CFR 1.2 · PHAK Ch 8, 11 · C172S POH Fig 2-1", more: ["#/lesson/vs1", "V-speeds lesson"] },

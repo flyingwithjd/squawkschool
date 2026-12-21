@@ -10,14 +10,17 @@ import { tailView, ridges, shadow, edge } from "./drafting.js?v=c7741bf882";
 const POH = {
   up:{ kcas:53, indicated:{0:48,30:52,45:57,60:68} },
   10:{ kcas:50, indicated:{0:42,30:45,45:50,60:59} },
+  // Figure 5-3 lists different rounded speeds at 10° flap only.
+  forward10:{ kcas:51, indicated:{0:43,30:46,45:51,60:61} },
   30:{ kcas:48, indicated:{0:40,30:43,45:48,60:57} }
 };
 const level = bank=>1/Math.cos(rad(bank));
-export function turnLoad(bank, flaps, hold) {
+export function turnLoad(bank, flaps, hold, cg="aft") {
   const n=hold?level(bank):1;
   const vertical=n*Math.cos(rad(bank)), limit=flaps==="up"?3.8:3;
-  const kcas=POH[flaps].kcas*Math.sqrt(n);
-  const kias=POH[flaps].indicated[hold?bank:0];
+  const row=cg==="forward"&&flaps==="10"?POH.forward10:POH[flaps];
+  const kcas=row.kcas*Math.sqrt(n);
+  const kias=row.indicated[hold?bank:0];
   return {n,vertical,limit,kcas,kias,over:n>limit};
 }
 
@@ -63,7 +66,7 @@ export function mount(host) {
   const F=frame(host,{heading:true,cls:"load-factors",corners:{tl:"Bank and lift",tr:"172S · POH 5"}});
   F.stage.style.aspectRatio="360 / 270";
   const svg=s("svg",{viewBox:"0 0 360 270",class:"full",role:"img"},F.stage);
-  let bank=45, flaps="up", hold=true;
+  let bank=45, flaps="up", hold=true, cg="aft";
   const angle=slider(F.ctrl,{label:"Bank angle",min:0,max:80,step:1,value:bank,fmt:v=>v+"°",
     oninput:v=>{bank=v;presets.set(String(v));draw();}});
   const presets=chips(F.ctrl,[["0","0°"],["30","30°"],["45","45°"],["60","60°"]],String(bank),
@@ -71,11 +74,12 @@ export function mount(host) {
   chips(F.ctrl,[["level","Hold altitude"],["unload","Ease to 1 G"]],"level",
     v=>{hold=v==="level";draw();},{label:"Pilot response"});
   chips(F.ctrl,[["up","Flaps up"],["10","10°"],["full","30°"]],flaps,v=>{flaps=v==="full"?"30":v;draw();},{label:"Flaps"});
+  chips(F.ctrl,[["aft","Aft CG"],["forward","Forward CG"]],cg,v=>{cg=v;draw();},{label:"Center of gravity limit"});
   const headline=h("h3"), reason=h("p"), note=h("p",{class:"assumptions"});
   F.explainEl.style.display="block";
   F.explainEl.append(h("div",{"aria-live":"polite","aria-atomic":"true"},headline,reason),note);
   function draw() {
-    const data=turnLoad(bank,flaps,hold);
+    const data=turnLoad(bank,flaps,hold,cg);
     const {n,vertical,kcas,kias,over,limit}=data, up=Math.round(vertical*100);
     svg.innerHTML=forces(bank,data)+graph(bank,data,hold);
     const table=kias!=null?(hold?"POH at "+bank+"°":"POH at 1 G")+" · "+kias+" KIAS":"Stall speed · × "+Math.sqrt(n).toFixed(2);
@@ -85,10 +89,10 @@ export function mount(host) {
       bank===0?"With wings level, all the lift acts upward. Set 60° and compare the two ways of handling the same bank.":
       hold?`The upward component equals ${Math.round(100/n)}% of total lift. Holding altitude takes ${n.toFixed(2)} G, so stall speed rises by a factor of √${n.toFixed(2)}.`:
       `At 1 G, the upward part of lift supports ${up}% of the weight. The airplane starts accelerating downward. The curved line shows the load it would take to stay level.`;
-    note.textContent="Power off · 2,550 lb · aft CG limit. W = weight. "+
+    note.textContent=`Power off · 2,550 lb · ${cg} CG limit. W = weight. `+
       (over||bank>60?"The graph shows load demand only. Check maneuver and load limits in the airplane’s handbook.":
-        `At this load, stall speed corrected for instrument and position error is about ${Math.round(kcas)} knots calibrated. ${kias==null?"Choose a preset for the handbook reading.":"KIAS is what the pilot sees on the dial."}`);
-    svg.setAttribute("aria-label",`${bank}° bank. ${n.toFixed(2)} G. Vertical lift ${up}% of weight. ${over?"Above the load limit.":kias!=null?"Handbook stall speed "+kias+" knots indicated.":"Stall speed times "+Math.sqrt(n).toFixed(2)+"."}`);
+        `About ${Math.round(kcas)} knots calibrated at this load. ${kias==null?"Choose a preset bank for the handbook’s indicated speed.":flaps==="10"?"Compare the indicated speeds for the two CG limits at this flap setting.":"Figure 5-3 gives the same rounded speeds at both CG limits here. Try 10° flaps."}`);
+    svg.setAttribute("aria-label",`${bank}° bank. ${cg} CG. ${n.toFixed(2)} G. Vertical lift ${up}% of weight. ${over?"Above the load limit.":kias!=null?"Handbook stall speed "+kias+" knots indicated.":"Stall speed times "+Math.sqrt(n).toFixed(2)+"."}`);
   }
   draw();
   return F;

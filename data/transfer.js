@@ -268,4 +268,14 @@ export const transfers = {
     "No. Slipstream can still push the vertical tail sideways", "Yes. The blades are now making equal thrust",
     "The blades meeting similar airflow reduces P-factor. Spiraling prop wash can still strike the left side of the fin and push the tail right. Follow the nose and adjust rudder as needed."
   ],
+  "gl3-23": [
+    "The POH shows 48 KIAS with flaps up at both CG limits. Does that mean the airplane has the same pitch stability at both limits?",
+    "No. The aft CG still reduces the restoring tendency", "Yes. The same stall speed implies equal pitch stability",
+    "The table rounds indicated speeds. A 1 G stall speed describes one flight condition. Stability describes the airplane’s tendency to return after a disturbance. Those are separate questions.", "PHAK 5 · C172S POH 5"
+  ],
+  "gl3-27": [
+    "A fast approach brings you into the flare with runway disappearing underneath. How does the same ground effect change the landing?",
+    "It can lengthen the float and use up stopping room", "It rapidly removes excess airspeed near the runway",
+    "Less induced drag makes the excess speed last longer. Go around early if a safe touchdown and stop are in doubt. Forcing the nose down can lead to a bounce or a nosewheel-first landing.", "PHAK 5 · AFH 9"
+  ],
 };

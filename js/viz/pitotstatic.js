@@ -21,8 +21,7 @@ const fmt=(n,unit)=>(unit==="fpm"&&n>0?"+":"")+n.toLocaleString("en-US")+" "+uni
 // Standard troposphere, pressure in inHg. Low-speed, incompressible ASI
 // calibrated at sea-level density. Cabin offset is illustrative only.
 // VSI readings are steady segment rates, after instrument lag has settled.
-const pressure=feet=>29.92126*(1-6.87535e-6*feet)**5.25588;
-const height=p=>(1-(p/29.92126)**(1/5.25588))/6.87535e-6;
+import { pressure, height } from "./isa.js?v=c7741bf882";
 const impact=kt=>.5*1.225*(kt*1852/3600)**2/3386.39;
 const start=pressure(4500);
 export function readings(fault,position){

@@ -1,10 +1,12 @@
 // Density altitude from field elevation, altimeter setting and temperature using the standard atmosphere
-// (pressure altitude ≈ elevation + (29.92 − setting) × 1,000 ft, PHAK 4/11). No rule-of-thumb shortcuts.
+// PHAK 4, 11. The first step uses the near-surface pressure altitude shortcut.
+import { standardC, dryAir } from "./isa.js?v=c7741bf882";
 import { frame, slider } from "./base.js?v=c7741bf882";
 import { h } from "../core/util.js?v=c7741bf882";
-const K = 6.8755856e-6;
-export function compute(elev, alt, tc) { const pa = elev + (29.92 - alt) * 1000, isa = 15 - 1.98 * (pa / 1000);
-  const delta = Math.pow(1 - K * pa, 5.2558797), theta = (tc + 273.15) / 288.15, sigma = delta / theta, da = (1 - Math.pow(sigma, 0.2349690)) / K; return { pa, isa, da, sigma }; }
+export function compute(elev,alt,tc){
+  const pa=elev+(29.92-alt)*1000;
+  return {pa,isa:standardC(pa),...dryAir(pa,tc)};
+}
 // One fixed scale covers the full slider envelope, including cold days
 // when pressure altitude or density altitude can fall below sea level.
 const feet = v => Math.round(v).toLocaleString("en-US") + " ft";

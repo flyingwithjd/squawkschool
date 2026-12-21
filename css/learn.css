@@ -3103,3 +3103,10 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .reader .viz.principle:is(.wake-flow,.prop-effects).paired .viz-picture .stage { min-height:0; }
 .viz.principle:is(.wake-flow,.prop-effects) .stage text { font-family:var(--mono,monospace); }
 .viz.principle.prop-effects .stage { aspect-ratio:360/245; }
+
+.viz.principle.standard-air .stage { aspect-ratio:360/254; height:auto; min-height:0; }
+.reader .viz.principle.standard-air.paired .viz-picture .stage { min-height:0; }
+.viz.principle.standard-air .stage text { font-family:var(--mono,monospace); }
+.viz.principle.standard-air .slider { grid-template-columns:1fr auto; gap:4px; }
+.viz.principle.standard-air .slider input { grid-column:1/-1; grid-row:2; width:100%; }
+.viz.principle.standard-air .slider output { grid-column:2; grid-row:1; }

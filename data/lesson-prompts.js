@@ -73,7 +73,7 @@ export const PROMPTS = {
   "gl3/left": ["Which left-turning tendency comes from the propeller’s airflow striking the tail?", "Spiraling slipstream strikes"],
   "gl3/stab": ["Move the CG aft. What changes about the airplane’s response to a pitch disturbance?", "Pitch takes place about"],
   "gl3/plan": ["Why does it matter whether the root or the tip stalls first?", "A rectangular wing"],
-  "gl3/ge": ["How could the same reduction in drag explain both an early liftoff and a long float?", "Two consequences"],
+  "gl3/ge": ["How could the same reduction in drag explain both an early liftoff and a long float?", "On a soft-field takeoff"],
   "gl3/atmo": ["Hold pressure altitude constant and raise the temperature. What happens to density altitude?", "Density altitude", 1],
 
   "fl2/att": ["What outside reference would you use first, and which instrument would confirm the result?", "Set the attitude"],
