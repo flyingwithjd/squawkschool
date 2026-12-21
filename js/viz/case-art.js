@@ -5,6 +5,7 @@ import { powerLoss, panelSmoke } from "./flight-window.js?v=c7741bf882";
 import { sampleCup } from "./sample-cup.js?v=c7741bf882";
 import { bracket, halo, hangar } from "./drafting.js?v=c7741bf882";
 import { navigationCase } from "./case-navigation.js?v=c7741bf882";
+import { fitnessCase } from "./case-health.js?v=c7741bf882";
 import { nightCase } from "./case-night.js?v=c7741bf882";
 import { instruments } from "./case-instruments.js?v=c7741bf882";
 import { esc, h } from "../core/util.js?v=c7741bf882";
@@ -38,12 +39,6 @@ const ground = pos => path(`M-8 ${pos}H368`,line,1.4) +
 function strip(title, a, b) {
   const col = (x,[label,value],c) => text(x,96,value,c,value.length<=8?26:19)+text(x,127,label,ice,14);
   return text(180,32,title,pale,15)+path("M18 50H342 M180 66V133",line,1)+col(91,a,white)+col(269,b,gold);
-}
-function timeline(left,right,first,last) {
-  return path("M44 76H317",ice,1.6)+N(17,i=>path(`M${45+16.8*i} 77v${i%4?6:12}`,line))+
-    dot(45,76,6,gold)+dot(315,76,6,dark,gold)+dot(315,76,2.5,pale)+
-    text(20,48,left,white,21,"start")+text(340,48,right,gold,21,"end")+
-    text(20,120,first,ice,15,"start")+text(340,120,last,ice,15,"end");
 }
 function taxiway(d) {
   return path(d,"#334963",26)+path(d,"#192a40",24)+path(d,"#e9c45c",1.8);
@@ -419,7 +414,6 @@ function soloWeather(second) {
 function facts(id,second) {
   const a={
     press: second ? ["PREFLIGHT",["LIGHT","Inop"],["MEL","None"]]:["WEATHER",["NOW","At limits"],["LATER","Worse"]],
-    med: ["FITNESS",["MEDICATION",second?"Checked":"Taken"],["SYMPTOMS","Congested"]],
     over:["WEIGHT AND BALANCE",["WEIGHT",second?"In range":"+120 lb"],["CG","Unchecked"]],
     attitude:["DECISION POINT",["AHEAD","Worse"],["BEHIND","Clear"]],
     pave:["RISK CHECK",["PILOT","Tired"],["AIRPLANE","Defect"]],
@@ -458,8 +452,7 @@ export function sketch(unit,id,step) {
     case "accel":case "wingdrop":case "imc":case "fix":case "vac":case "spinrec":
       return instruments(id,next);
     case "tired":return strip("FITNESS",["SLEEP","5 hours"],["SHIFT","12 hours"]);
-    case "alc":return timeline("10 PM","8 AM","LAST DRINK","FLIGHT");
-    case "dive":return strip("POST-DIVE",["SURFACED","8 AM"],["ALTITUDE","6,500 ft"]);
+    case "alc":case "med":case "dive":return fitnessCase(id,next);
     case "eltx":return next?
       rect(13,13,334,130,dark,line,8)+rect(29,47,127,64,faint,line,5)+
       rect(41,56,102,30,dark,line,2)+text(92,77,"1200",pale,20)+

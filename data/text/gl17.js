@@ -202,9 +202,9 @@ export default {
 <p><strong>Suspect DCS in flight?</strong> Use 100% oxygen immediately if available. Begin an emergency descent, land as soon as possible and get urgent medical evaluation. Continue oxygen even if symptoms resolve. Keep any painful joint still and tell responders about altitude and dive exposure. <span class="src">PHAK 17 · Fig. 17-10</span></p>`,
       kdr: { k: "How pressure changes can bring nitrogen out of solution.", d: "Ask about the dive and compare routes before departure.", r: "Using the cabin altitude or dismissing symptoms that go away.", codes: ["PA.I.H.K1l"] } },
     { id: "scn", label: "Flight decisions", title: "Are you fit to fly?",
-      body: `<p>Check the time, symptoms and recent activity before deciding whether to take off.</p>`,
+      body: `<p>In each case, identify what would keep the airplane on the ground. When new information arrives, decide whether waiting alone could solve the problem.</p>`,
       viz: { type: "scenario", opts: { set: "gl17" } },
-      kdr: { k: "Aeromedical decisions: medication, alcohol and diving.", d: "Apply 91.17, the AIM and IMSAFE to a real morning.", r: "Legal is not the same as fit to fly.", codes: ["PA.I.H.R1", "PA.I.H.R2"] } },
+      kdr: { k: "How medicine, alcohol and diving affect flight decisions.", d: "Apply 91.17, the AIM and IMSAFE to a real morning.", r: "Mistaking a minimum time for proof of fitness.", codes: ["PA.I.H.R1", "PA.I.H.R2"] } },
   ],
 };
 

@@ -1,29 +1,12 @@
 // The AIM uses the maximum planned MSL altitude, even with a pressurized
 // cabin. The path below the surface is a schematic, never a dive schedule.
+import {boat,diver} from "./health-art.js?v=c7741bf882";
 import {chips,slider} from "./base.js?v=c7741bf882";
 import {weatherWindow} from "./weather-window.js?v=c7741bf882";
-import {path,line,box,label,group,dot,many,num,gold,ink,blue,dim,red} from "./plot.js?v=c7741bf882";
-import {ridges,aircraft,shadow,metal,steel,edge} from "./drafting.js?v=c7741bf882";
+import {path,line,box,label,dot,many,num,gold,ink,blue,dim} from "./plot.js?v=c7741bf882";
+import {ridges,aircraft,shadow,steel,edge} from "./drafting.js?v=c7741bf882";
 import {sea} from "./weather-art.js?v=c7741bf882";
 
-function boat(){
-  return group(path("M-25 -7L25 -9 16 0H-20Z",metal,1,"#25445e")+
-    path("M-13 -8V-18H3L10 -9M-18 -18H6M-5 -9V-17M-2 -19V-33",metal,1)+
-    path("M-1 -32L12 -31V-22L-1 -23Z",red,.8,"#a34335")+
-    path("M-1 -32L12 -22M-22 -4L20 -6",ink,1.6)+
-    path("M-24 -8H-28V5H-21V0M-30 1H-23",steel,1.1),58,122);
-}
-function diver(){
-  const fin=path("M-10 -1L-26 1 -39 -7 -44 -6 -42 -1 -29 6 -12 7Z",steel,1,shadow)+
-    path("M-41 -6L-51 -17 -56 -12 -44 -1Z",blue,1,"#264659")+path("M-43 -4L-52 -12",metal,.7);
-  return group(group(fin,0,1,-15,.93)+fin+
-    path("M-16 -5L2 -7Q12 -6 13 4L-9 8 -17 5Z",metal,1,shadow)+
-    box(-22,-11,28,8,"#365169",metal,4)+path("M-17 -11V-4M-3 -11V-4M4 -8Q17 -13 19 -4",dim,1.15)+
-    dot(16,-2,7,shadow,steel,1)+path("M16 -6L23 -5V-1H16Z",blue,1,"#305677")+
-    path("M20 2Q25 10 15 9L6 7 -7 2M22 1H24",gold,1.1)+
-    path("M1 1L13 11 30 8",metal,4)+path("M0 1L13 11 26 9",shadow,2.5)+dot(30,8,2,gold),
-    78,184,-16,.94)+many(6,i=>dot(102+2*Math.sin(i*3.5),174-i*6,1+(i%3)*.45,"none",blue,.86));
-}
 function scene(msl,stop,wait){
   const y=122-msl/125,limit=122-8000/125;
   const trace=stop?"M127 204L154 177H186L225 128":"M127 204L225 128";

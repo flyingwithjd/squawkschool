@@ -196,17 +196,17 @@ export const SCEN = {
       deb: "A go-around gives you another opportunity to set up an unhurried approach." },
   ],
   gl17: [
-    { id: "med", t: "Cold medicine", reading: "gl17/med", acs: ["PA.I.H.R1"], src: "14 CFR 61.53 · 14 CFR 91.17 · AIM 8-1 · FAA OTC guide",
+    { id: "med", t: "Cold medicine", reading: "gl17/alc", acs: ["PA.I.H.R1"], src: "14 CFR 61.53 · 14 CFR 91.17 · AIM 8-1 · FAA OTC guide",
       set: "Your cold medicine contains diphenhydramine. You took it this morning, your nose is still blocked and you’re due to fly at noon. You feel alert.",
       steps: [
         { q: "What do you do about the flight?", o: [
-          ["Postpone and check the FAA guidance.", "best", "Diphenhydramine can impair you despite feeling awake. Check the FAA wait guidance and ask an aviation medical examiner if unsure. You must also be well."],
+          ["Postpone and check the FAA guidance.", "best", "Diphenhydramine can slow reactions even when you feel alert. The FAA lists at least 60 hours after the last dose. Check every ingredient and the illness with an AME."],
           ["Wait until the next dose is due.", "poor", "A dosing interval tells you when you may take more medicine. It isn’t a return-to-flight interval."],
-          ["Go if the drowsiness warning has passed.", "poor", "Feeling alert is a poor way to detect slowed reactions. The illness also needs a separate assessment."]] },
-        { q: "Later you’ve met the medication guidance but you’re still congested. Which risk remains?", o: [
-          ["Ear or sinus pain during descent.", "best", "Swelling can prevent pressure equalization and cause severe pain. Wait for recovery before flying."],
-          ["Less risk of an ear block on descent.", "poor", "Congestion makes it harder to equalize pressure as the airplane descends. That raises the risk of a block."],
-          ["A greater need to breathe rapidly.", "poor", "Rapid breathing won’t clear blocked passages and can lead to hyperventilation."]] }],
+          ["Go if you feel alert at the airport.", "poor", "Feeling alert is a poor way to detect slowed reactions. The illness also needs a separate assessment."]] },
+        { q: "Later, the wait is complete. Your nose is still blocked. When could pressure equalization be especially painful?", o: [
+          ["During descent as outside pressure rises.", "best", "As outside pressure increases, air needs to enter the middle ear and sinuses. Swelling can block it. Postpone until you’re well."],
+          ["During climb as air has to enter the ear.", "poor", "In a climb, expanding air usually flows out more easily. On descent, the pressure difference can hold a swollen passage shut."],
+          ["At cruise as outside pressure stabilizes.", "poor", "Steady pressure demands less equalization. Even if cruise feels fine, congestion can cause severe pain when outside pressure rises on descent."]] }],
       deb: "Consider the illness and the treatment separately. A nonprescription label says nothing about fitness to fly." },
     { id: "alc", t: "The morning after", reading: "gl17/alc", acs: ["PA.I.H.R1", "PA.I.H.R2"], src: "14 CFR 91.17 · AIM 8-1-1 · PHAK 17",
       set: "You finished several drinks at 10 p.m. It’s 8 a.m. and you still have a headache and feel foggy. A friend points out that ten hours have passed.",
@@ -215,19 +215,19 @@ export const SCEN = {
           ["Postpone until fully recovered.", "best", "Eight hours is a minimum. The rule also bars crewmember duties while under the influence or at an alcohol concentration of 0.04 or greater. You’re unwell now."],
           ["Proceed after another coffee.", "poor", "Coffee can’t speed the clearance of alcohol or restore lost sleep."],
           ["Go if a breath test reads zero.", "poor", "Residual effects can interfere with performance even at zero. The symptoms alone are a reason to wait."]] },
-        { q: "What’s a more useful plan before a flight day?", o: [
+        { q: "Next Friday you’re invited to dinner before an early Saturday flight. How will you handle the timing?", o: [
           ["Allow ample time and reassess fitness.", "best", "The AIM suggests allowing at least 12 to 24 hours depending on consumption. Allow more when needed and don’t fly impaired."],
           ["Count eight hours back from takeoff.", "poor", "Eight hours is a legal floor, measured from drinking to acting as a crewmember. It cannot predict recovery."],
-          ["Use number of drinks to set a launch time.", "poor", "Consumption matters, but an estimate cannot guarantee clearance or freedom from a hangover."]] }],
+          ["Use drink count to set a launch time.", "poor", "Consumption matters, but an estimate cannot guarantee clearance or freedom from a hangover."]] }],
       deb: "Elapsed time is one test. You also need to be free of impairment and fit for the flight." },
     { id: "dive", t: "Diving trip, flight home", reading: "gl17/dcs", acs: ["PA.I.H.R1"], src: "AIM 8-1-2 · PHAK 17",
-      set: "After one recreational dive that required no decompression stops, you plan to fly home at 6,500 feet. Everyone feels well. You surfaced at 8 a.m.",
+      set: "After one recreational dive that required no decompression stops, you plan to fly home at 6,500 feet. Everyone feels well. You surfaced at 8 a.m. local time.",
       steps: [
         { q: "Under FAA guidance, what is the earliest time that meets the minimum interval for this dive and flight?", o: [
           ["8 p.m. the same day", "best", "Allow at least 12 hours after this single no-stop dive at flight altitudes up to 8,000 feet. Above 8,000 or after a required decompression stop, allow at least 24 hours."],
           ["2 p.m. the same day", "poor", "Six hours is too short. Lower atmospheric pressure during flight can promote bubble formation."],
           ["8 a.m. the next day", "poor", "Waiting 24 hours gives more margin, but the question asks for the minimum in this particular case."]] },
-        { q: "Before departure a passenger who dived reports tingling and joint pain. What do you do?", o: [
+        { q: "Before departure, a passenger who dived reports tingling fingers and deep elbow pain. What do you do?", o: [
           ["Stay down and get emergency medical help.", "best", "Possible decompression sickness requires urgent medical evaluation. Tell responders about the dive. The planning interval assumes no symptoms."],
           ["Wait for the flight interval to expire.", "poor", "Symptoms change the problem. A clock can’t clear a suspected diving injury."],
           ["Use the lowest route to fly them home.", "poor", "Even a relatively low flight can worsen decompression sickness. Get help on the ground."]] }],
