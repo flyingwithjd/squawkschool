@@ -104,13 +104,19 @@ export default {
       viz: [{type:"mtr"}, {type:"vfr-routes"}, {type:"experiment", opts:{id:"avoid"}}],
       kdr: { k: "TFRs, MTRs, published VFR routes, TRSAs, SFRAs.", d: "Check NOTAMs for TFRs; identify MTRs on the route.", r: "TFR violations; low-level military traffic.", codes: ["PA.I.E.K3"] } },
     { id: "rules", label: "Operating rules and equipment · 14 CFR 91", title: "Airspace rules: speed, transponders, altitudes",
-      first: { more: "Speed limits, equipment rules and radar services", text: `Your nose points 174° but your <strong>magnetic course</strong> is 182°. Which one counts? In level VFR cruise more than 3,000 ft above the surface and below 18,000 ft MSL, use the course. Unless ATC authorizes otherwise, 000°–179° takes odd thousands plus 500 ft and 180°–359° takes even thousands plus 500 ft. Compare 179° with 180°.</p><p>Flight following can help spot traffic, but the controller may miss a conflict or see it too late. Keep scanning and stay clear of clouds as required. <span class="src">14 CFR 91.159, 91.113 · AIM 4-1-16</span>` },
-      body: `<p><strong>Speed limits in ordinary operations.</strong> Below 10,000 ft MSL the general limit is 250 KIAS. Allow 200 KIAS beneath Class B or in its designated VFR corridor. Outside Class B, 200 KIAS also applies within 4 NM of the primary airport of a Class C or D area at or below 2,500 ft AGL unless ATC authorizes or requires otherwise. <span class="src">14 CFR 91.117</span></p>
-<p><strong>Where should you check equipment?</strong> In the training airplane, plan on an altitude-reporting transponder and ADS-B Out in A, B and C, in a listed airport’s 30 NM Mode C veil from the surface to 10,000 ft MSL, and above B and C within their lateral boundaries up to 10,000 ft MSL. Over the lower 48, remember the 10,000 ft MSL threshold and 2,500 ft AGL exclusion. Check both regulations for exceptions and additional locations, including the Gulf coast. <span class="src">14 CFR 91.215, 91.225 · AIM 3-2</span></p>
-<h3>Cruising altitudes and radar service</h3>
-<p><strong>VFR cruising altitudes</strong> apply in level cruising flight more than 3,000 ft above the surface, except when turning or holding in a pattern of two minutes or less. Below 18,000 ft MSL, unless otherwise authorized by ATC, use this rule for a <em>magnetic course</em> of 0–179°, odd thousands plus 500 (3,500, 5,500); 180–359°, even thousands plus 500 (4,500, 6,500). Memory aid: "East is odd, west is even plus 500." <span class="src">14 CFR 91.159</span></p>
-<p><strong>VFR flight following.</strong> Radar advisories depend on workload. If a controller recognizes a dangerous conflict with terrain, an obstruction or traffic, a safety alert takes priority. Never count on the controller detecting every conflict. In Class B, ATC separates VFR flights from other aircraft. In Class C, ATC separates VFR from IFR. Basic VFR service in D and E does not include general airborne separation. You remain responsible for seeing and avoiding, and for your cloud clearance, even when receiving radar service. <span class="src">14 CFR 91.113 · AIM 3-2, 4-1-16</span></p>`,
-      viz: { type: "cruisealt" },
+      first: { more: "Equipment, speeds and flight following", text: `Your nose points 174° but your <strong>magnetic course</strong> is 182°. Which one counts? In level VFR cruise more than 3,000 ft above the surface, use the course. Below 18,000 ft MSL, that puts you in the even thousands plus 500 ft group. Step back across 180° and see what changes.</p><p>Now put your route just under a Bravo shelf. You might be clear of Class B and still need an altitude-reporting [[transponder|Transponder]] and [[ADS-B Out]]. Look for the [[Mode C veil]]. <span class="src">14 CFR 91.159, 91.215, 91.225</span>` },
+      body: `<p><strong>VFR cruising altitudes.</strong> The nose can point east of south while you track west of south. The magnetic course over the ground controls. More than 3,000 ft above the surface and below 18,000 ft MSL in level VFR cruise, use the following altitudes unless ATC authorizes otherwise.</p>
+<ul><li><strong>000° through 179°</strong> takes odd thousands plus 500 ft, like 3,500 or 5,500 MSL.</li><li><strong>180° through 359°</strong> takes even thousands plus 500 ft, like 4,500 or 6,500 MSL.</li></ul>
+<p>The rule excepts turns and holding in a holding pattern of two minutes or less. At exactly 3,000 ft AGL the rule doesn’t apply. In every case, check terrain, airspace and weather before accepting any altitude. <span class="src">14 CFR 91.159</span></p>
+<h3>Where do you need both?</h3>
+<p>Take a conventional Skyhawk with an electrical system. Plan on an altitude-reporting transponder and [[ADS-B Out]] in these places.</p>
+<ul><li>In Class A, B and C. Also above B and C within their lateral boundaries up to 10,000 ft MSL.</li><li>In the [[Mode C veil]] around each airport listed in Part 91 Appendix D, section 1. The veil reaches 30 NM from the airport and runs from the surface to 10,000 ft MSL.</li><li>In Class E over the lower 48 and D.C. at or above 10,000 ft MSL when <em>more than</em> 2,500 ft above the surface. The transponder rule at those heights covers all airspace there.</li></ul>
+<p><strong>Check each rule separately.</strong> Over the Gulf of America, Class E from the U.S. coast out to 12 NM at or above 3,000 ft MSL also requires ADS-B Out. The coastal rule alone doesn’t require a transponder. Review the regulations for aircraft exceptions and deviation procedures. A traffic display using [[ADS-B In]] can’t fulfill an Out requirement. <span class="src">14 CFR 91.215, 91.225 · AIM 4-1-20</span></p>
+<h3>Speed and traffic</h3>
+<p><strong>Start with indicated airspeed.</strong> Below 10,000 ft MSL the general cap is 250 KIAS. Beneath Bravo or in a designated VFR corridor through it, the limit is 200 KIAS. Outside Bravo, 200 KIAS also applies within 4 NM of a Class C or D primary airport at or below 2,500 ft above the surface unless ATC authorizes or requires otherwise. If an operation requires a higher minimum safe airspeed, §91.117(d) allows that minimum. <span class="src">14 CFR 91.117</span></p>
+<p><strong>What does [[flight following|Flight following]] buy you?</strong> Another set of eyes. Radar advisories depend on workload. Safety alerts take priority when ATC recognizes dangerous proximity to traffic, terrain or obstructions. There may be no warning if a conflict goes undetected. Keep scanning and maintain VFR weather minimums.</p>
+<p>In Class B, ATC separates VFR flights from other aircraft. In Class C, ATC separates VFR from IFR. Basic advisories in D and E don’t promise separation. Additional services can apply, for example when participating in a TRSA. <span class="src">14 CFR 91.113 · AIM 3-2, 4-1-16, 4-1-18</span></p>`,
+      viz: [{ type: "cruisealt" }, {type:"equipment"}],
       kdr: { k: "Speed limits, transponder/ADS-B rules, VFR cruising altitudes, ATC services.", d: "Pick a legal cruising altitude from the magnetic course.", r: "Relying on ATC for separation in Class D or E.", codes: ["PA.I.E.K1", "PA.I.D.K2", "PA.VI.B.K4"] } },
     { id: "scn", label: "Flight decisions", title: "Are you clear to enter?",
       body: `<p>Listen for the words that change what you can do. Check where the next boundary lies.</p>`,
@@ -120,6 +126,22 @@ export default {
 };
 
 export const reasoning = {
+  "rules": {
+    question: "Why would you change cruising altitude if the nose still points in the same direction?",
+    why: "The magnetic course sets the altitude group. Wind correction can put the nose on the other side of 180°. First check the height above the surface, then use the course for level VFR cruise.",
+    change: "You’re level at 4,500 ft MSL over terrain at 1,500 ft MSL on a course of 095°. Does the odd-plus-500 rule apply right here?",
+    answer: "No. Subtract the terrain elevation. At exactly 3,000 ft AGL you haven’t crossed the threshold. Over lower ground at this altitude, check again before continuing.",
+    find: "hemispheric rule, odd even plus 500, east odd west even, course vs heading, cruising altitude",
+    source: "14 CFR 91.159",
+  },
+  "rules/2": {
+    question: "How can a flight avoid Bravo and still need both pieces of equipment?",
+    why: "The shelf has a floor. The Mode C veil starts at the surface. In a conventional trainer within the veil, ducking under the shelf can change your clearance requirement while leaving the transponder and ADS-B Out requirements in place.",
+    change: "You’re under a Charlie shelf at 700 ft MSL, away from every veil and any other equipment rule. Does Charlie alone require either item here?",
+    answer: "No. Below this shelf, Charlie by itself doesn’t require either. Crossing into it adds both, and you need two-way contact before entry. Being outside a carriage rule is no reason to switch equipment off.",
+    find: "30 mile circle, under Charlie, Mode C veil, ADS-B In vs Out, transponder required",
+    source: "14 CFR 91.215, 91.225 · AIM 4-1-20",
+  },
   "other": {
     question: "Could you encounter military traffic two miles before the line on your chart?",
     why: "Yes. The line is the center of a route that can extend several miles on either side. Check the actual segment width, timing and altitudes in use. Start the scan early.",

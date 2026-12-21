@@ -34,6 +34,7 @@ const topics = {
   "fl8/xwind": {xwind:"Read the wind", slip:"Line up the wheels."},
   "gl10/other": {experiment:"Your route worked yesterday.", mtr:"Crossing VR1207", "vfr-routes":"Flyways, corridors and transition routes"},
   "gl10/sua": {suachart:"Read the label.", "sua-crossing":"Read the margin."},
+  "gl10/rules": {cruisealt:"VFR cruising altitudes", equipment:"Where do you need both?"},
   "gl10/chart": {airchart:"Read the sector.", "sectional-find":"Try Norfolk."},
   "gl10/overview": {airspace:"Start at the runway.", "shelf-flight":"Try a crossing."},
   "gl8/obs": {satellite:"What does the satellite measure?", visible:"Visible light.",infrared:"Infrared.",vapor:"Water vapor.",experiment:"Can a clear radar screen hide rain?"},

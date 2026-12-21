@@ -171,24 +171,24 @@ export const SCEN2 = {
       set: "You’re VFR outside Class D. The tower is open. After your call you hear, “Aircraft calling Tower, stand by.” You have room to remain clear.",
       steps: [
         { q: "May you enter yet?", o: [
-          ["No, stay outside until identified.", "best", "The response was generic. Tower hasn’t established two-way communication with your aircraft yet."],
+          ["No, wait outside for two-way contact.", "best", "The response was generic. Tower hasn’t established two-way communication with your aircraft yet."],
           ["Yes, the reply acknowledged your call.", "poor", "Tower may have heard a transmission without knowing who called."],
           ["Yes, if you keep monitoring Tower.", "poor", "Listening alone doesn’t satisfy the normal two-way requirement."]] },
-        { q: "Now Tower uses your full callsign and says, “Stand by.” No instruction to stay outside. What has changed?", o: [
+        { q: "Now Tower says, “Skyhawk One Seven Two Sierra Papa, stand by.” That’s your callsign. No instruction to remain outside. What has changed?", o: [
           ["You may enter and keep listening.", "best", "Two-way contact is established. Follow later instructions and keep watching for traffic."],
           ["You must wait for “cleared into Delta.”", "poor", "Class D normally requires two-way communication. A specific entry clearance is the Class B rule."],
           ["You may join final and land if clear.", "poor", "Communication establishes entry, but Tower still needs to clear you to land."]] }],
       deb: "Listen for your identification and any restriction before crossing a boundary. Landing still requires a separate clearance." },
     { id: "tfr", t: "A TFR on your route", reading: "gl10/other", acs: ["PA.I.D.R3", "PA.II.A.R5"], src: "14 CFR 91.103 · 14 CFR 91.141 · AIM 3-5",
-      set: "You hear that a presidential visit is planned near tomorrow’s route. A map in a group chat shows one circle west of the airport.",
+      set: "You hear that a presidential visit is planned near tomorrow’s route. A screenshot in a group chat shows one circle west of the airport. Your planned route passes just south of that circle.",
       steps: [
         { q: "What should you base the plan on?", o: [
           ["The current TFR notice and your briefing.", "best", "Check the controlling NOTAM and match it to the chart. There may be multiple rings, locations and activation windows."],
           ["The shared map with a few extra miles.", "poor", "A screenshot can omit vertical limits or restrictions and may already be out of date."],
           ["The nearest airport’s weather broadcast.", "poor", "A local broadcast isn’t a comprehensive source of route restrictions."]] },
-        { q: "A delay puts your route inside an active restriction. You don’t meet its entry conditions. What now?", o: [
+        { q: "The current notice has a second area active from 1600Z. A delay puts you inside it at 1610Z. You don’t meet its entry conditions. What now?", o: [
           ["Reroute clear or wait and check again.", "best", "Work out a route that stays clear for the entire time involved. Verify the latest notice before departure."],
-          ["Request flight following and use the route.", "poor", "Traffic advisories by themselves don’t authorize entry into a restricted area."],
+          ["Request flight following and use the route.", "poor", "Traffic advisories by themselves don’t authorize entry into an active TFR. Check the specific restrictions and conditions in the notice."],
           ["Proceed if the chart still looks clear.", "poor", "An empty overlay can reflect a display, filter or data problem. The active notice still applies."]] }],
       deb: "Read the current notice for times, boundaries, altitudes and conditions. Recheck it after delays or route changes." },
   ],

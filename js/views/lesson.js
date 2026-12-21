@@ -71,6 +71,7 @@ const views = {
   "gl10/other": ["Fast traffic", "VFR routes", "TFR"],
   "gl8/obs": ["Satellite", "Radar beam"],
   "gl10/wx": ["VFR minimums", "Below the clouds"],
+  "gl10/rules": ["Cruise altitude","Equipment"],
   "gl14/gps": ["Navigation sources", "Position check"],
   "gl13/block": ["Blockages", "Shared source"],
   "gl14/vor": ["VOR indicator", "Which radial?"],

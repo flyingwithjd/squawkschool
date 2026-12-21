@@ -3655,3 +3655,7 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.vfr-routes .ctrl .chips { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
 .viz:is(.mtr-view,.vfr-routes) .ctrl .chips .chip { padding-inline:1px; }
 .viz.mtr-view .stage image { filter:brightness(1.7) drop-shadow(0 0 .3px #d9e7ff); }
+.viz.equip-view .ctrl .chips { display:grid; width:100%; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+.viz.equip-view .ctrl .chips:first-child { grid-template-columns:1fr 1fr 1.35fr; }
+.viz.equip-view .ctrl .chips .chip { padding-inline:2px; }
+.viz.equip-view .stage image { filter:brightness(1.45); }

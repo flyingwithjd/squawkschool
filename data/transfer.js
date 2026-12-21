@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl10-03": [
+    "A target appears on your traffic display at your altitude. Approach is busy with another aircraft. What should you do first?",
+    "Scan outside for the traffic and be ready to avoid it.", "Wait to see whether ATC issues an alert first.",
+    "An alert depends on someone recognizing the conflict in time. Use the display to direct your scan and keep looking for traffic it may miss.", "AIM 4-1-16, 4-1-20 · 14 CFR 91.113"
+  ],
   "gl10-32": [
     "An applicable TFR starts at 1630Z. You reach the boundary at 1624Z and need nine minutes to cross. No exception applies. Keep the route at this time?",
     "No. You would have three minutes inside during activation.", "Yes. Entry is six minutes before activation.",

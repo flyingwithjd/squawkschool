@@ -2,7 +2,7 @@
 // as the lessons. All numbers and cues are repeated in the accessible text.
 // Schematic only. No distances or clearance limits are derived from the art.
 import { sampleCup } from "./sample-cup.js?v=c7741bf882";
-import { bracket } from "./drafting.js?v=c7741bf882";
+import { bracket, halo, hangar } from "./drafting.js?v=c7741bf882";
 import { instruments } from "./case-instruments.js?v=c7741bf882";
 import { esc, h } from "../core/util.js?v=c7741bf882";
 
@@ -151,15 +151,52 @@ function profile(id,second) {
     (landing?path(`M350 67Q246 92 220 115Q198 ${second?102:70} 156 ${second?109:78}`,gold,1.5,"none","6 4"):"")+
     plane(146,landing?(second?105:74):109,118,landing?3:0,true,!landing);
 }
+function tower(x,y,k=1){
+  return group(x,y,0,`<g transform="scale(${k})">`+
+    path("M-8 0 -6 -30H6L8 0Z M-13 -31 -16 -42H16L13 -31Z",ice,1,"#1b3449")+
+    path("M-10 -31 -12 -42M-5 -42 -4 -31M4 -31 5 -42M12 -42 10 -31M-15 -44L0 -49 15 -44M-2 -49V-56",ice,1.3)+
+    path("M1 -28H5L6 0H1Z M-12 -35H12",line,1,line)+halo(-2,-56,10,red)+"</g>");
+}
+function bravoSolo(){
+  const x=88,y=80;
+  return dot(x,y,60,"#183350","#79bdff")+dot(x,y,43,dark,"#79bdff")+
+    dot(x,y,21,"#183350","#79bdff")+group(x,y,-42,rect(-4,-16,8,32,ice))+
+    path("M5 132L148 34",gold,1.8,"none","5 5")+plane(32,114,44,55)+
+    rect(174,14,171,128,"#152940",line,6)+path("M185 49H334M185 80H334M185 111H334",line)+
+    text(259,37,"SOLO · BRAVO",gold,16)+text(188,70,"Area",white,16,"start")+
+    text(188,101,"Training",white,16,"start")+text(188,132,"Date",white,16,"start")+
+    N(3,i=>text(318,70+31*i,"?",pale,17));
+}
 function altitudeBand(id,second) {
-  const bravo=id==="classb", restricted=id==="tfr";
-  const color=bravo?"#78b8ff":restricted?red:"#8fcaff";
-  const edge = restricted ? "M172 19H360V133H172Z" : bravo ? "M106 8H363V130H319V66H106Z" : "M188 13H372V133H188Z";
-  const label = bravo ? "CLASS B":restricted?"TFR":"CLASS D";
-  return ground(133) + path(edge,color,1.6,restricted?"#371e29":"#132d48",bravo?"":"7 5")+
-    text(270,46,label,color,17)+plane(88,98,96,0,true,true)+
-    path(bravo?"M147 98l77 -43":"M147 98h28",gold,1.8,"none","5 5")+
-    (!bravo && !restricted?text(273,108,second?"CALLSIGN":"GENERIC",pale,15):"");
+  const bravo=id==="classb", blue="#89c8ff";
+  if(bravo&&second)return bravoSolo();
+  const field=ground(136)+hangar(220,135,.8)+hangar(249,135,1)+tower(317,135,.85);
+  const words=bravo?"Remain clear of Bravo":second?"N172SP · stand by":"Aircraft calling · stand by";
+  const airspace=bravo?
+    path("M52 40H368V136H289V78H52Z",blue,1.6,"#1a3656")+
+    text(96,65,"BRAVO",blue,16)+
+    path("M116 104L226 50",gold,1.9,"none","5 4")+path("M214 48L228 49 221 62",gold,1.9)+
+    dot(169,78,4,gold,dark)+text(218,97,"Planned climb",gold,15):
+    path("M171 41H370V136H171Z",blue,1.7,"#142c45","6 4")+
+    text(227,67,"CLASS D",blue,16)+
+    path("M116 99H163",gold,1.8,"none","6 4")+
+    N(3,i=>path(`M${291-i*7} ${74-i*3}q-9 ${13+i*3} 0 ${23+i*6}`,gold,1.4));
+  return airspace+field+plane(64,bravo?104:99,94,0,true,true)+
+    rect(10,4,340,30,dark,line,5)+text(180,25,words,pale,16);
+}
+function routeRestriction(second){
+  const route=path("M12 112H351",gold,1.8,"none","6 4");
+  return N(6,i=>path(`M0 ${20+25*i}H360M${75*i} 0V155`,faint,1))+
+    path("M18 -10Q107 54 174 39T271 64T366 108","#224564",10)+
+    path("M120 155L249 63 316 52M245 159 262 97 249 63",line,2.5)+
+    dot(292,56,18,dark,ice)+group(292,56,35,rect(-3,-12,6,24,white))+
+    text(292,24,"Airport",ice)+
+    dot(138,61,44,"#47242fbb",red)+text(138,66,"TFR",red,17)+
+    (second?dot(208,102,46,"#47242fd4",red)+text(210,88,"1600Z",red,16):
+      text(13,27,"Shared",ice,15,"start")+text(13,47,"map",ice,15,"start"))+
+    route+plane(49,112,59,90)+
+    (second?dot(208,112,4,gold)+text(208,136,"1610Z",pale,16):
+      text(206,140,"Proposed route",gold));
 }
 function ridge() {
   const land="M0 130L48 110 84 79 113 70 134 47 169 77 194 114 267 131 302 112 360 123V166H0Z";
@@ -361,7 +398,8 @@ export function sketch(unit,id,step) {
     case "xw": return next?wind(0,"10 G 20"):wind(60,"15 G 25");
     case "base": case "dist": case "hole": case "stab": return approach(id,next);
     case "short": case "grass": case "da": case "bounce": return profile(id,next);
-    case "classb": case "classd": case "tfr": return altitudeBand(id,next);
+    case "classb": case "classd": return altitudeBand(id,next);
+    case "tfr": return routeRestriction(next);
     case "fog":return valleyFog(next);
     case "storm":return stormCase(next);
     case "wave": case "front": case "nightwx": case "micro": case "imc": return weather(id);

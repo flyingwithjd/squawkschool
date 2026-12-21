@@ -123,6 +123,8 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Flight following|VFR flight following|radar advisories",
+  "Mode C veil|30 NM veil",
   "VFR flyway|flyway|flyway planning chart",
   "VFR corridor|VFR corridors",
   "VFR transition route|Class B transition|Bravo transition|VFR transition routes",
@@ -586,7 +588,6 @@ group("gl10/overview", "PHAK Ch 15, AIM 3-2", [
 
 group("gl10/rules", "PHAK Ch 15, AIM 4-1", [
   ["Transponder code|squawk code", "Four digits from 0 through 7 identify a radar return. Set the assigned code carefully. The code alone grants no airspace clearance."],
-  ["Mode C", "An altitude-reporting transponder mode that sends standard pressure altitude. It helps surveillance systems distinguish targets at different levels."],
 ]);
 
 group("gl4/radar", "AIM 4-1, FAA Pilot/Controller Glossary", [
