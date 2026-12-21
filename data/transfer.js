@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl17-13": [
+    "A sensor still reports 21% oxygen at 13,000 ft. What happens to the pressure oxygen contributes in this unpressurized cabin?",
+    "It decreases with total pressure", "It stays at the sea level value",
+    "The fraction is similar but the total pressure is lower. Oxygen contributes a smaller pressure, leaving less to drive it into the blood.", "AIM 8-1-2"
+  ],
+  "gl17-17": [
+    "Your usually careful copilot at altitude sounds delighted but struggles with a familiar frequency. Is the cheerful mood reassuring?",
+    "No. Treat possible hypoxia immediately", "Yes. Wait for drowsiness or blue lips",
+    "Euphoria and a drop in performance can arrive together. Maintain control, use oxygen, check delivery, descend safely and seek help.", "PHAK 17 · AIM 8-1-2"
+  ],
   "gl15-39": [
     "One unlit area is a known open field within reach. Another is an unmapped dark patch closer to town. Which fact matters most?",
     "The field is known to be suitable and within gliding range", "The unknown patch is closer to a line of streetlights",

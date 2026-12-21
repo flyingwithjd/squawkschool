@@ -1,10 +1,10 @@
 // Illustrate one level interval at the selected cabin pressure altitude.
 // §91.211(a) governs the minimums. Equipment and physiological observations
 // are separate, since choosing a system cannot predict a pilot's response.
-import { relativePressure } from "./isa.js?v=c7741bf882";
+import { relativePressure, pressure } from "./isa.js?v=c7741bf882";
 import { frame, slider } from "./base.js?v=c7741bf882";
 import { h, s } from "../core/util.js?v=c7741bf882";
-import { ink,dim,bg,blue,gold,fine,muted,line,box,dot,path,label,many,grid } from "./plot.js?v=c7741bf882";
+import { ink,dim,bg,blue,gold,fine,muted,line,box,dot,path,label,many,grid,group } from "./plot.js?v=c7741bf882";
 import { steel,metal,edge,bracket } from "./drafting.js?v=c7741bf882";
 
 // Ordinary exposure only. Never apply these estimates to rapid decompression
@@ -43,12 +43,51 @@ const advice = a => a>10000 ? "The AIM recommends oxygen at this altitude by day
   a>5000 ? "The AIM recommends oxygen at this altitude at night." :
   "The AIM recommends oxygen above 5,000 ft at night and above 10,000 ft by day.";
 
+// ISA through the lower stratosphere. The comparison holds temperature
+// and sample volume fixed so particle count follows pressure. Both samples
+// depict dry ambient air, never blood saturation or predicted performance.
+const pressureRatio=feet=>feet<=36089?relativePressure(feet):relativePressure(36089)*Math.exp((36089-feet)/20806);
+export function airSample(feet){
+  const ratio=pressureRatio(feet);
+  const count=Math.round(72*ratio);
+  return {count,oxygen:Math.round(.21*count),inHg:pressure(0)*.2095*ratio,percent:Math.round(100*ratio)};
+}
+
+// Keep surviving particles in place as the student moves the slider.
+// Order is fixed and spatially scattered. Each prefix keeps a near-21% mix.
+const jitter=i=>{
+  const v=Math.sin(13.45*i+3)*27631.45;
+  return v-Math.floor(v);
+};
+const sites=Array.from({length:72},(_,i)=>i).sort((a,b)=>jitter(a)-jitter(b));
+const particles=sites.map((i,k)=>{
+  const x=11.6+11.6*(i%12)+4.6*jitter(i+72), y=9+10.6*Math.floor(i/12)+4.1*jitter(i+144);
+  const oxygen=Math.round((k+1)*.21)>Math.round(k*.21);
+  return oxygen?group(dot(-1.65,0,2.4,gold)+dot(1.65,0,2.4,"#ffaf39")+dot(-2,-.8,.9,ink),x,y,(i*131)%180):
+    dot(x,y,1.9,"#4e7391","#94acbf",.6);
+});
+function comparison(feet,sample){
+  const chamber=(ux,caption,count,c)=>group(
+    label(78,17,caption,c,"middle",16)+
+    group(box(0,0,156,76,"#081422",edge,13)+box(4,4,148,68,"#152934","#395367",10)+
+      path("M9 66Q5 66 5 56V17Q5 5 16 5H75 M151 27V54Q151 71 140 71H62",steel,.8)+
+      particles.slice(0,count).join("")+
+      path("M7 32V15Q7 8 17 8H33L81 70H45Z","none",0,"#dbeeff09"),0,25),
+    ux,2);
+  return chamber(13,"Sea level",72,dim)+chamber(191,ft(feet),sample.count,ink)+
+    line(180,14,180,103,edge,1,"3 4")+
+    label(91,124,airSample(0).inHg.toFixed(2)+" inHg",blue,"middle",16)+label(269,124,sample.inHg.toFixed(2)+" inHg",blue,"middle",16)+
+    label(180,146,"O₂ partial pressure in dry air",metal,"middle",15)+
+    group(dot(-2,0,3.2,gold)+dot(2,0,3.2,"#ffaf39"),41,165,24)+
+    label(54,170,"≈21% oxygen",gold,"start",15)+dot(205,165,2.8,"#4e7391",dim,.8)+label(217,170,"Other gases",dim,"start",15);
+}
+
 // Supplied oxygen timing over one breath. Height is qualitative. Nasal
 // tubing can carry gas from different systems, so show an explicit example.
 function delivery(type,altitude) {
   const plate=bracket(5,5,350,128,8,edge);
   if(type==="air"){
-    const rel=altitude<=36089?relativePressure(altitude):.22336*Math.exp((36089-altitude)/20806);
+    const rel=pressureRatio(altitude);
     const bar=(y,t,f,c)=>label(18,y+5,t,dim,"start",14)+box(125,y-6,150,12,fine)+box(125,y-6,150*f,12,c)+label(340,y+5,Math.round(100*f)+"%",c,"end");
     return plate+label(18,28,"Oxygen pressure in dry air",ink,"start",16)+bar(53,"Sea level",1,steel)+
       bar(82,"This cabin",rel,blue)+label(18,118,"Same fraction · ≈21% of the air",gold,"start",14);
@@ -73,7 +112,8 @@ function delivery(type,altitude) {
 }
 
 export function mount(host, opts={}) {
-  let altitude = 13000, minutes = 40;
+  const draft=opts.draft??{};
+  let {altitude=13000,minutes=40}=draft;
   const F = frame(host, {cls:"cabin-oxygen",heading:true,
     corners:{tl:"One level segment",tr:"14 CFR 91.211(a)"}});
   const lane = h("div",{class:"oxygen-span"});
@@ -84,6 +124,8 @@ export function mount(host, opts={}) {
   const why = h("p",{class:"oxygen-why"});
   const prompt = h("div", {role:"status","aria-atomic":"true"},decision);
   F.stage.append(h("div",{class:"label"},"Required flight crew · oxygen use"),prompt,track,legend);
+  const study=opts.systems?null:s("svg",{class:"oxygen-samples",viewBox:"0 0 360 180",role:"img"});
+  if(study)F.stage.prepend(study);
   const controls=h("div",{class:"oxygen-sliders"});
   F.stage.append(controls,why);
   const heightControl = slider(controls,{label:"Cabin pressure altitude",min:0,max:45000,step:500,value:altitude,fmt:ft,oninput:a=>{altitude=a;update();}});
@@ -93,6 +135,7 @@ export function mount(host, opts={}) {
   const picker=h("select",{"aria-label":"Compare oxygen delivery"},
     Object.entries(systems).map(([value,[name]])=>h("option",{value},name)));
   if (opts.systems) {
+    picker.value=draft.system??"air";
     F.ctrl.append(h("label",{class:"oxygen-picker"},h("span",{class:"label"},"Compare delivery"),picker));
     picker.onchange=update;
     hint.prepend(s("svg",{viewBox:"0 0 360 138",role:"img",class:"oxygen-trace"}));
@@ -101,7 +144,14 @@ export function mount(host, opts={}) {
   F.explain(opts.systems
     ? 'The timing plots show when added oxygen flows. Only the cabin-air example estimates blood oxygen saturation. Your reading can differ. <span class="src">FAA CAMI · PHAK 7 · FDA pulse oximeters</span>'
     : 'Time of useful consciousness is the estimated time a person can still act effectively without added oxygen. It can be much shorter than the examples. Respond to suspected hypoxia immediately. <span class="src">PHAK 17 · AIM 8-1-2</span>');
+  let shown;
   function update() {
+    if(study&&shown!==altitude){
+      const sample=airSample(altitude);
+      study.innerHTML=comparison(altitude,sample);
+      study.setAttribute("aria-label","Equal volumes of dry air at the same temperature, each about 21% oxygen. At "+ft(altitude)+", oxygen pressure is "+sample.inHg.toFixed(2)+" inches of mercury, about "+sample.percent+"% of its sea level value.");
+      shown=altitude;
+    }
     const {band,use,occupants}=oxygenRule(altitude,minutes);
     heightControl.input.setAttribute("aria-valuetext",ft(altitude));
     timeControl.input.setAttribute("aria-valuetext",minutes+" min");
@@ -137,5 +187,6 @@ export function mount(host, opts={}) {
     }
   }
   update();
-  return {destroy(){F.destroy();}};
+  F.on(()=>Object.assign(draft,{altitude,minutes,system:picker.value}));
+  return F;
 }

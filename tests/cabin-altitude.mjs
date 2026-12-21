@@ -1,6 +1,18 @@
 import assert from "node:assert/strict";
+import {airSample} from "../js/viz/hypoxia.js";
 import {profile} from "../js/viz/pressurization.js";
 import {diagramTest} from "./viz-driver.mjs";
+let pressure=Infinity,molecules=72;
+for(let a=0;a<=45000;a+=100){
+  const {count,oxygen,inHg}=airSample(a);
+  assert.ok(inHg<pressure&&count<=molecules);
+  assert.ok(Math.abs(count*.21-oxygen)<=.501);
+  pressure=inHg;
+  molecules=count;
+}
+assert.equal(airSample(0).inHg.toFixed(2),"6.27");
+assert.equal(airSample(13000).inHg.toFixed(2),"3.83");
+assert.equal(airSample(45000).inHg.toFixed(2),"0.91");
 for(let a=0;a<=30000;a+=100){
   let prev=0;
   for(let n=0;n<=50;n++){
@@ -41,8 +53,18 @@ await diagramTest(async({open,press,fit})=>{
     await o.locator("select").selectOption(type);
     await fit(o);
   }
-  const hyp=await open("gl17/hyp",".cabin-oxygen");
+  // Both routes use the same card. Wait for the course-specific scene
+  // before touching a slider during a hash navigation.
+  const hyp=await open("gl17/hyp",".cabin-oxygen:has(.oxygen-samples)");
   const change=async x=>hyp.locator("input").first().evaluate((e,x)=>{e.value=x;e.dispatchEvent(new Event("input",{bubbles:true}));},x);
+  const samples=hyp.locator(".oxygen-samples");
+  for(const feet of [0,5000,13000,45000]){
+    await change(feet);
+    const {oxygen,inHg}=airSample(feet);
+    assert.equal(await samples.locator('circle[fill="#ffaf39"]').count(),15+oxygen+1);
+    assert.ok((await samples.getAttribute("aria-label")).includes(inHg.toFixed(2)));
+    await fit(hyp);
+  }
   await change(21500);
   assert.doesNotMatch(await hyp.locator(".oxygen-hint").textContent(),/30 min/);
   await change(25000);

@@ -39,22 +39,22 @@ export default {
 <p><strong>Marijuana</strong>: the FAA treats it as an illicit drug for pilots regardless of state law. <span class="src">PHAK 17</span></p>`,
       kdr: { k: "91.17; how alcohol and drugs affect a pilot.", d: "Apply the rule and choose a safe personal limit.", r: "Flying legally but still impaired; overlooking side effects from nonprescription medicines.", codes: ["PA.I.H.K2", "PA.I.H.K3"] } },
 
-    { id: "hyp", label: "Hypoxia · PHAK 17 · AIM 8-1-2 · 14 CFR 91.211", title: "Hypoxia: the higher you fly, the less you notice",
-      first: { more: "Oxygen rules, symptoms and time of useful consciousness", text: `Oxygen stays about 21% of the air as you climb, but its <strong>partial pressure falls</strong>. Less oxygen reaches your body. Night vision can suffer near 5,000 ft. Feeling unusually carefree or euphoric can be a warning. Use oxygen if available and descend safely if you suspect hypoxia.</p><p>In this unpressurized airplane, <strong>above 12,500 through 14,000 ft cabin pressure altitude</strong>, the required crew must use oxygen for time beyond 30 minutes. Compare 30 and 31 minutes at 13,000 ft. Above 14,000 ft the crew must use oxygen the entire time. Above 15,000 ft every occupant must be provided oxygen.` },
-      body: `<p><strong>Hypoxia</strong> means not enough oxygen. Oxygen stays about <strong>21%</strong> of the air at every altitude, but its partial pressure falls as you climb, so each breath delivers less. <span class="src">AIM 8-1-2 · PHAK 17</span></p>
-<p>Night vision starts to deteriorate as low as <strong>5,000 ft</strong> cabin altitude. Other significant effects usually don't appear in a healthy pilot below <strong>12,000 ft</strong>. From 12,000 to 15,000 ft, judgment, memory, alertness, coordination and calculation suffer, and performance can seriously deteriorate within 15 minutes at 15,000 ft. <span class="src">AIM 8-1-2</span></p>
-<p>Compare 30 and 31 minutes at 13,000 ft, then move to 14,500 ft. Watch what changes for required crew. At higher settings you can also see examples of time of useful consciousness (TUC).</p>`,
+    { id: "hyp", label: "Hypoxia · PHAK 17 · AIM 8-1-2 · 14 CFR 91.211", title: "Why a pilot can feel fine on too little oxygen",
+      first: { more: "Oxygen pressure, warning signs and the crew’s time limit", text: `A pilot climbing through 13,000 ft starts missing radio calls and feels unusually good. Would a 30-minute oxygen rule make it safe to wait?</p><p><strong>Act on the symptoms.</strong> [[Hypoxia]] can impair your judgment before you realize it. Maintain control, use supplemental oxygen, descend to a safe lower altitude and get help. Check oxygen delivery if you’re already using it.` },
+      body: `<h3>One breath at two altitudes</h3>
+<p>Compare equal volumes of dry air at the same temperature. The gold pairs stand for oxygen. The fraction stays near 21%, yet fewer molecules fit in the same space at lower pressure. In an unpressurized airplane at 13,000 ft pressure altitude, oxygen’s [[partial pressure]] is about 61% of its sea level value. Less pressure drives oxygen into the blood.</p>
+<p>Night vision can suffer as low as <strong>5,000 ft</strong>. Between 12,000 and 15,000 ft, memory, coordination, calculations and judgment can suffer. Performance can deteriorate seriously within 15 minutes at 15,000 ft. Fatigue, illness or carbon monoxide can make problems show up lower. <span class="src">AIM 8-1-2 · PHAK 17</span></p>
+<p>Compare 30 and 31 minutes at 13,000 ft. The legal minimum changes. The oxygen pressure around you stays the same.</p>`,
       viz: [{ type: "hypoxia" }, { type: "worked", opts: { example: "gl17/hyp" } }],
-      body2: `<h3>Recognizing a change</h3><p><strong>Symptoms vary from person to person</strong>, but common ones include cyanosis (blue fingernails and lips), headache, slower reactions, impaired judgment, euphoria, visual impairment, drowsiness, lightheadedness and tingling or numbness. The first symptoms can feel <em>pleasant</em>, which is why hypoxia is so dangerous. <span class="src">PHAK 17</span></p>
-<p><strong>If you suspect hypoxia, act immediately.</strong> Maintain control, use supplemental oxygen, descend to a safe lower altitude and get help. Check the system and delivery if you are already using oxygen. <span class="src">PHAK 17</span></p>
+      body2: `<h3>Recognizing a change</h3>
+<p>Watch for a change from normal. A pilot may be slow to respond, miss a calculation or feel unusually confident ([[euphoria]]). Headache, drowsiness, visual changes, tingling and blue lips or nail beds ([[cyanosis]]) are other clues. Symptoms vary. Respond immediately if you suspect hypoxia.</p>
+<p><strong>[[Time of useful consciousness]]</strong> ([[TUC]]) estimates how long you might still act effectively after oxygen loss. Impairment starts sooner. A rapid decompression can sharply shorten the time. The FAA’s Civil Aerospace Medical Institute offers supervised training to help pilots recognize their symptoms. <span class="src">PHAK 17 · AIM 8-1-2</span></p>
 <h3>Time and altitude limits</h3>
-<p><strong>The rule (91.211)</strong> uses <strong>cabin pressure altitude</strong>, which follows outside pressure altitude in an unpressurized airplane. These are the requirements for U.S. civil aircraft under §91.211(a).</p>
-<ul><li><strong>Above 12,500 ft, up to and including 14,000 ft:</strong> the required flight crew must use oxygen for any time <strong>beyond 30 minutes</strong>.</li>
-<li><strong>Above 14,000 ft:</strong> the required flight crew must use oxygen <strong>at all times</strong>.</li>
-<li><strong>Above 15,000 ft:</strong> every occupant must be <strong>provided with</strong> oxygen. That means it is <em>made available</em>, not that passengers are legally required to use it.</li></ul>
-<p>The AIM recommends more: oxygen above <strong>10,000 ft by day</strong> and above <strong>5,000 ft at night</strong>. <span class="src">14 CFR 91.211 · AIM 8-1-2</span></p>
-<p class="note">An altitude-chamber or ground-based hypoxia course teaches you <em>your own</em> symptoms. The FAA offers aviation physiology training at its Civil Aerospace Medical Institute (CAMI). <span class="src">AIM 8-1-2 · PHAK 17</span></p>
-<p><strong>Why can oxygen drop if the percentage stays the same?</strong> Pressure falls with altitude. Oxygen is still roughly a fifth of dry air, but its share of a lower total pressure is lower too. Less pressure drives oxygen into the blood. Recognize a change in judgment or performance early, especially at night. The legal oxygen threshold is no guarantee of full performance. <span class="src">PHAK 17 · AIM 8-1</span></p>`,
+<p>For a U.S.-registered civil aircraft, use <strong>[[cabin pressure altitude|Cabin altitude]]</strong>. In an unpressurized airplane it tracks outside pressure altitude. Count time in the band, including any climb and descent through it.</p>
+<ul><li><strong>Above 12,500 through 14,000 ft</strong> the required flight crew must have and use oxygen for the time beyond 30 minutes.</li>
+<li><strong>Above 14,000 ft</strong> the required flight crew must have and use it the entire time.</li>
+<li><strong>Above 15,000 ft</strong> provide oxygen to every occupant. Passengers have to be supplied with it. The rule doesn’t require them to use it.</li></ul>
+<p>The AIM recommends using oxygen above <strong>10,000 ft by day</strong> and above <strong>5,000 ft at night</strong>. Plan ahead for the flight and the people on board. <span class="src">14 CFR 91.211(a) · AIM 8-1-2</span></p>`,
       kdr: { k: "Hypoxia symptoms, TUC, 91.211, and AIM recommendations.", d: "Recognize and correct hypoxia; plan oxygen.", r: "Euphoria hides the problem; night flying above 5,000 ft.", codes: ["PA.I.H.K1a", "PA.I.H.R1", "PA.I.H.S1"] } },
 
     { id: "types", label: "Four kinds of hypoxia · PHAK 17", title: "Four kinds of hypoxia",
@@ -163,4 +163,23 @@ export default {
       viz: { type: "scenario", opts: { set: "gl17" } },
       kdr: { k: "Aeromedical decisions: medication, alcohol and diving.", d: "Apply 91.17, the AIM and IMSAFE to a real morning.", r: "Legal is not the same as fit to fly.", codes: ["PA.I.H.R1", "PA.I.H.R2"] } },
   ],
+};
+
+export const reasoning = {
+  "hyp": {
+    question: "How can oxygen still make up a fifth of the air while a pilot struggles to think?",
+    why: "A smaller total pressure gives oxygen a smaller partial pressure. Less oxygen reaches the blood. The brain can lose the very judgment the pilot needs to notice the change.",
+    change: "After ten minutes at 13,000 ft, your normally sharp copilot misses two calls and laughs it off. Can the oxygen timer rule out hypoxia?",
+    answer: "No. The timer describes the regulatory minimum. Maintain control, use oxygen, verify delivery and descend to a safe lower altitude. Seek help promptly.",
+    find: "hypoxia,euphoria,partial pressure,oxygen percentage,oxygen saturation,TUC",
+    source: "PHAK 17 · AIM 8-1-2",
+  },
+  "hyp/2": {
+    question: "Where does the flight profile’s oxygen clock start?",
+    why: "Count time above 12,500 through 14,000 ft of cabin pressure altitude. A climb or descent inside the band counts just as level cruise does.",
+    change: "Suppose the profile has 30 minutes level at 13,000 ft plus 4 minutes climbing and 4 descending in the band. How long must the required crew use oxygen?",
+    answer: "The total is 38 minutes in the band. The crew must use oxygen for at least the 8 minutes beyond 30. Plan for earlier use when appropriate.",
+    find: "oxygen rule,crew oxygen,30 minutes,cabin pressure altitude,passenger oxygen",
+    source: "14 CFR 91.211(a) · AIM 8-1-2",
+  },
 };

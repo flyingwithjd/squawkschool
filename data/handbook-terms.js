@@ -119,6 +119,9 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Partial pressure|oxygen pressure|oxygen partial pressure",
+  "Cyanosis|blue lips|blue fingernails",
+  "Euphoria|carefree feeling",
   "Civil twilight|evening civil twilight|morning civil twilight|civil dawn|civil dusk",
   "Night|log night time|night logging|night definition|logging night time|logging night hours",
   "Pilot-controlled lighting|PCL|pilot controlled lighting|pilot control of airport lighting",

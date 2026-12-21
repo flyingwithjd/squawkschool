@@ -28,7 +28,7 @@ if (!process.env.BROWSER) {
       await p.addInitScript(()=>localStorage.setItem("sqs.access","1"));
       for(const route of ["gl2/oxygen","gl17/hyp"]){
         await p.goto(base+"#/lesson/"+route);
-        const viz=p.locator(".cabin-oxygen");
+        const viz=p.locator(route==="gl17/hyp"?".cabin-oxygen:has(.oxygen-samples)":".cabin-oxygen:has(.oxygen-picker)");
         await viz.waitFor();
         await p.evaluate(()=>document.fonts.ready);
         const error=await viz.evaluate(el=>{

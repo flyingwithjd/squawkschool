@@ -771,11 +771,22 @@ const charts = {
       line("M169 104V122H116",soft)+label(111,127,"Chock",gold,13,"end");
   },
   altitude(i) {
-    return ground()+rect(12,35,275,33,"#293249",2)+
-      line("M14 68H286M14 35H286",dim,1.2,"4 3")+label(282,30,"14,000",soft,12,"end")+label(282,81,"12,500",soft,12,"end")+
-      line(`M20 117L56 57H${i?199:138}L${i?229:168} 117`,gold,2)+
-      profile(i?173:112,57,0,.78)+ruler(50,i?205:144,11,i?"40 min":"20 min")+
-      label(102,92,"13,000 ft",ink,14)+label(148,139,"Cabin pressure altitude",soft,12);
+    // 4.4 pixels per minute *inside the band*, including both ramps.
+    // A 500 ft climb from the lower boundary takes 5.5 horizontal units.
+    const start=39, stop=start+(i?40:20)*4.4;
+    return rect(0,0,300,150,bg,0)+rect(8,35,284,33,"#233348",2)+
+      line("M8 68H292M8 35H292",dim,1.2,"4 3")+
+      label(290,30,"14,000",soft,12,"end")+label(290,81,"12,500",soft,12,"end")+
+      rect(start,35,stop-start,33,"#deaf5421",0)+
+      line(`M${start} 11V68M${stop} 11V68`,soft,.9,"2 3")+
+      line(`M${start-24} 116L${start+5.5} 57H${stop-5.5}L${stop+24} 116`,soft,2)+
+      line(`M${start} 68L${start+5.5} 57H${stop-5.5}L${stop} 68`,gold,2.3)+
+      dot(start,68,3,gold,bg)+dot(stop,68,3,gold,bg)+
+      ruler(start,stop,11,i?"40 min":"20 min")+
+      label(87,91,"13,000 ft",ink,13)+line("M61 79V57",dim,.8)+
+      at(i?167:83,47,0,1,aircraft(0,0,58))+
+      line("M10 116H278",dim,1.3)+Array.from({length:11},(_,j)=>line(`M${start+j*22} 116v${j%2?4:7}`,soft,1)).join("")+
+      label(146,142,"Cabin pressure altitude",soft,13);
   },
   time(i) {
     const eta=i?220:123;

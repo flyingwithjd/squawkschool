@@ -3117,6 +3117,7 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.ap3d .ctrl .ctrl-row [aria-label="Mode"] > button { flex:1; min-width:36px; }
 .viz.ap3d .ctrl .ctrl-row .chip[hidden] { display:none; }
 
+.oxygen-samples { display:block; width:100%; max-width:418px; margin:0 auto 18px; font-family:var(--sans); font-variant-numeric:tabular-nums; }
 .oxygen-trace { display:block; width:100%; max-width:420px; margin:0 auto 10px; background:#0e1927; border-radius:8px; font-family:var(--mono); }
 
 /* Keep the sources, current readings and all six switches together.

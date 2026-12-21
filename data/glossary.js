@@ -1,6 +1,9 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Partial pressure": { def: "The part of total gas pressure contributed by one gas. Oxygen makes up about 21% of dry air. As the cabin pressure falls, the pressure due to oxygen falls with it.", src: "PHAK 17 · AIM 8-1-2", page: "gl17/hyp" },
+  "Cyanosis": { def: "A bluish appearance of the skin or lips that can occur when blood carries too little oxygen. Impairment can start before any color change is noticeable.", src: "PHAK 17 · AIM 8-1-2", page: "gl17/hyp" },
+  "Euphoria": { def: "An unusually strong sense of well-being. At altitude, unexpected confidence with poor judgment can be a warning of hypoxia.", src: "PHAK 17 · AIM 8-1-2", page: "gl17/hyp" },
   "Civil twilight": { def: "In the evening it runs from sunset until the geometric center of the sun reaches 6° below the horizon. In the morning it runs from that angle to sunrise. The interval varies by date and location.", src: "AFH 11 · 14 CFR 1.1", page: "gl15/def" },
   "Night": { def: "For logging time in the US, use the published end of evening civil twilight through the start of morning civil twilight, converted to local time. Position-light use and passenger currency have separate time rules.", src: "14 CFR 1.1, 61.57, 91.209", page: "gl15/def" },
   "Airport beacon": { def: "A flashing light pattern that helps you locate an airport. Look for alternating white and green at a lighted civilian land airport. Confirm the airport and runway separately.", src: "AIM 2-1-9", page: "gl15/apt" },
