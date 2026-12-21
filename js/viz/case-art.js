@@ -5,6 +5,7 @@ import { powerLoss, panelSmoke } from "./flight-window.js?v=c7741bf882";
 import { sampleCup } from "./sample-cup.js?v=c7741bf882";
 import { bracket, halo, hangar } from "./drafting.js?v=c7741bf882";
 import { navigationCase } from "./case-navigation.js?v=c7741bf882";
+import { nightCase } from "./case-night.js?v=c7741bf882";
 import { instruments } from "./case-instruments.js?v=c7741bf882";
 import { esc, h } from "../core/util.js?v=c7741bf882";
 
@@ -100,7 +101,6 @@ function wind(from,label,taxi=false) {
 }
 function approach(id, second) {
   const onBase = id==="base";
-  const night = id==="hole";
   if (onBase) {
     if(second)return path("M116 0V156",line,1,"none","5 5")+
       path("M32 140H116Q189 140 212 60",gold,1.7,"none","6 4")+
@@ -112,13 +112,12 @@ function approach(id, second) {
       text(20,145,"Base",ice,16,"start")+text(343,145,"Past centerline",pale,15,"end");
   }
   // Side view looking toward the threshold on the left.
-  const low = night && second;
-  const y=low?98:id==="stab"?30:id==="dist"?43:65;
-  return (night ? N(6,i=>path(`M120 ${130+i*5}l252 ${i*1.5}`,faint,1)) : ground(124))+
+  const y=id==="stab"?30:id==="dist"?43:65;
+  return ground(124)+
     rect(-4,116,117,8,"#40526c",line,1)+N(7,i=>dot(i*16+9,115,1.7,white))+
-    (night && !second ? "" : path("M88 114L358 35",ice,1.4,"none","5 6"))+
+    path("M88 114L358 35",ice,1.4,"none","5 6")+
     plane(247,y,111,id==="stab"?-8:0,true)+
-    (low?N(4,i=>dot(40+i*16,91,5.5,red)):text(14,28,night?"DARK WATER":id==="stab"?"300 FT":id==="dist"?"FAST · HIGH":"FINAL",gold,15,"start"));
+    text(14,28,id==="stab"?"300 FT":id==="dist"?"FAST · HIGH":"FINAL",gold,15,"start");
 }
 function climbWarning(briefing) {
   const sky = path("M0 117L37 100L63 105L80 95L119 108L184 83L228 110L289 93L324 108L360 85V145H0Z","#334e6a",1,"#102336")+
@@ -218,11 +217,6 @@ function weather(id) {
       (low?arrow(165,91,180,35):path("M151 11L119 130","#78b8ff",2.4)+
         N(3,i=>path(`M${147-i*10} ${30+i*36}l-6 22 20-5Z`,"#78b8ff",1.5,"#4987cb")));
   }
-  const black=id==="nightwx";
-  return (black?N(20,i=>dot(25+(i*103)%300,80+(i*47)%60,i%2?.8:1.5,i%3?line:ice)):"")+
-    plane(78,68,107,2,true,true)+
-    N(10,i=>path(`M${i*9+123} ${43+i*9}q40 -12 102 0t166 -3`,"#90aec9",1+i*.24))+
-    text(15,29,black?"NIGHT":"HAZE",gold,16,"start");
 }
 function lightSignal(id,second) {
   const groundMode=id==="gun",c=groundMode && !second?mint: red;
@@ -441,16 +435,16 @@ export function sketch(unit,id,step) {
     case "circle": case "inop": case "wake2": return fieldCheck(id,next);
     case "taxiw": return next?wind(45,"RIGHT FRONT",true):wind(225,"LEFT REAR",true);
     case "xw": return next?wind(0,"10 G 20"):wind(60,"15 G 25");
-    case "base": case "dist": case "hole": case "stab": return approach(id,next);
+    case "base": case "dist": case "stab": return approach(id,next);
     case "short": case "grass": case "da": case "bounce": return profile(id,next);
     case "classb": case "classd": return altitudeBand(id,next);
     case "tfr": return routeRestriction(next);
     case "fog":return valleyFog(next);
     case "storm":return stormCase(next);
-    case "wave": case "front": case "nightwx": case "micro": return weather(id);
+    case "wave": case "front": case "micro": return weather(id);
     case "gun": return lightSignal(id,next);
     case "nordo": return next?lightSignal(id,next):radios("10 MI · VFR","TRANSMIT + RECEIVE OUT");
-    case "dark":return radios("NIGHT","PANEL + RADIO OUT");
+    case "dark": case "hole": case "nightwx": return nightCase(id,next);
     case "say":return radios("TOWER · 831FW",next?"HOLD SHORT · 18":"… RUNWAY …");
     case "taf":return taf(next);
     case "gps": case "lost": return navigationCase(id,next);

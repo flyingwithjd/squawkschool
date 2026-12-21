@@ -35,6 +35,11 @@ for (const [unit,list] of Object.entries(SCEN)){
       const opts=decision.o;
       const art=sketch(unit,item.id,n);
       assert.ok(art && !/NaN|Infinity|undefined/.test(art),item.id);
+      if(unit==="gl15"){
+        if(n)assert.notEqual(art,sketch(unit,item.id,0),item.id);
+        if(item.id==="hole")assert.deepEqual([...art.matchAll(/data-papi="(\w+)"/g)].map(m=>m[1]),
+          n?["red","red","red","red"]:["white","white","red","red"]);
+      }
       const key=unit+"/"+item.id;
       const prior=sceneOwners.get(art);
       assert.ok(!prior||prior===key,`${key} reuses the graphic for ${prior}`);

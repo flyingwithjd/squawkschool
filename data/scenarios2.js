@@ -257,7 +257,7 @@ export const SCEN2 = {
       deb: "A working pitot heater can help restore an indication. It can’t remove the ice accumulating elsewhere on the airplane." },
   ],
   gl15: [
-    { id: "dark", t: "The panel goes dark", reading: "gl15/emerg", acs: ["PA.XI.A.R7", "PA.IX.C.R1"], src: "AFH 11, 18 · AIM 4-2-13 · 14 CFR 91.129(d)",
+    { id: "dark", t: "The panel goes dark", reading: "gl15/emerg", acs: ["PA.XI.A.R7", "PA.IX.C.R1"], src: "AFH 11, 18 · AIM 4-2-13, 4-3-13 · 14 CFR 91.125, 91.129(d)",
       set: "At night in clear weather, the panel lights and radios fail. You still see the horizon and the engine runs normally. A flashlight is within reach.",
       steps: [
         { q: "What comes first?", o: [
@@ -265,12 +265,12 @@ export const SCEN2 = {
           ["Search the floor for a spare fuse.", "poor", "Searching in the dark diverts your eyes and hands from the airplane."],
           ["Turn toward the brightest lights.", "poor", "Lights can mark a road or town. Establish control and identify a suitable landing site before turning."]] },
         { q: "An operating Class D tower is your safest landing option. You’re in VFR weather, know the traffic flow and can see the tower. Both radios are out. What authorizes landing?", o: [
-          ["A steady green light directed at you.", "best", "Stay in VFR conditions, watch for traffic and keep the tower in sight. Steady green in flight is clearance to land."],
+          ["A steady green light directed at you.", "best", "Remain in VFR conditions. Establish the traffic flow before entering and stay in visual contact with the tower. In flight, steady green directed at you clears you to land."],
           ["A flashing green light directed at you.", "poor", "In flight, flashing green tells you to return for landing. Watch for the subsequent clearance."],
           ["Steady white runway edge lights.", "poor", "Runway lighting identifies the pavement. It can’t convey a clearance."]] }],
       deb: "Brief a reachable landing option before night flight. Keep a light and the appropriate checklist within reach by feel." },
     { id: "hole", t: "A dark approach over water", reading: "gl15/illus", acs: ["PA.XI.A.R3"], src: "AIM 8-1-5 · AIM 2-1-2 · AFH 11",
-      set: "You’re approaching a well-lit runway at night over dark water. There are no shoreline lights or other references ahead of the threshold.",
+      set: "You’re approaching a well-lit runway at night over dark water. There are no shoreline lights or other references before the threshold. You see two white and two red on the PAPI.",
       steps: [
         { q: "Which error can the dark foreground invite?", o: [
           ["Feeling too high and flying too low.", "best", "Without surface cues, the runway can appear farther below you than it is. A pilot who responds by descending may go dangerously low."],
@@ -279,17 +279,17 @@ export const SCEN2 = {
         { q: "On short final your four-light PAPI is all red and the approach is unstable. What now?", o: [
           ["Go around and reestablish the path.", "best", "Four red lights indicate well below the visual path. Start the go-around with the correct procedure and maintain obstacle clearance."],
           ["Level off until the colors change.", "poor", "Waiting close to the surface for the lights to change gives away your remaining margin."],
-          ["Follow the runway lights to the numbers.", "poor", "Edge lights show runway boundaries, not a reliable vertical path."]] }],
+          ["Follow the runway lights to the numbers.", "poor", "Edge lights show runway boundaries. A low, unstable approach calls for a go-around."]] }],
       deb: "On a featureless approach, cross-check the visual slope and altitude against distance while you can still make an early decision." },
     { id: "nightwx", t: "The town lights fade", reading: "gl15/illus", acs: ["PA.XI.A.R6", "PA.VIII.A.R1"], src: "AFH 11, 18 · PHAK 17 · AIM 6-2",
-      set: "On a night VFR flight, town lights ahead blur and disappear. The horizon vanishes. You have working instruments, but you aren’t qualified for instrument flight.",
+      set: "On a night VFR flight, town lights ahead blur and disappear. The horizon vanishes. Your attitude indicator shows a slight right bank. The instruments work, but you aren’t qualified for instrument flight.",
       steps: [
         { q: "Where should your attention go first?", o: [
           ["Control attitude using reliable instruments.", "best", "Keep the wings level and maintain safe pitch, power and altitude. Call ATC for emergency help promptly and work toward safe visual conditions."],
           ["Hold the last bank angle by feel.", "poor", "In darkness or cloud you can feel level while banking. Trust cross-checked instruments."],
           ["Look through the side window for lights.", "poor", "Searching for outside cues can allow a turn or descent to develop unnoticed."]] },
-        { q: "You’ve regained control. There’s high terrain off one side and you don’t know how wide the cloud is. What help do you request?", o: [
-          ["Declare the emergency and request vectors to VMC.", "best", "Give your position, altitude, limits and the terrain concern. Maintain control and speak up if an instruction is unsafe or beyond your ability."],
+        { q: "With the wings level, you call ATC. There’s high terrain nearby and you don’t know how far the cloud extends. What help do you request?", o: [
+          ["Declare the emergency and request vectors to VMC.", "best", "State that you’re VFR in cloud and lack an instrument rating. Give position, altitude and terrain concerns. Keep flying by the instruments. Say “unable” if an instruction is unsafe or beyond your ability."],
           ["Ask for the weather after trying a blind turn.", "poor", "A return toward known clear air may help if safe. Don’t delay help or assume a turn has terrain clearance."],
           ["Ask for a descent toward the lights below.", "poor", "A descent without verified clearance can take you into terrain before you find the lights."]] }],
       deb: "Set more conservative weather and escape limits for night. Surface lights can disappear long before you recognize cloud." },
