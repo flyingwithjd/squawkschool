@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl14-36": [
+    "You’re lost under a low ceiling but already in contact with ATC. Should you climb first to improve reception?",
+    "Request help now while maintaining safe visual flight", "Climb toward the ceiling before making the call",
+    "You already have radio contact. A climb that costs your weather margin can make the problem worse.", "AIM 6-2-1 · PHAK 16"
+  ],
   "gl14-34": [
     "The chart shows only a stand-alone four-point VFR waypoint symbol and the code VPABC. How should you describe your location to ATC?",
     "Use a recognizable reference with distance and direction", "Spell out the VP code as the radio name",

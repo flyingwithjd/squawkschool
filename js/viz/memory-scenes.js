@@ -241,7 +241,28 @@ function headingSteps(i){
     case 4:return magneticCard(58,50,86,.68)+pair("Steer 086°","Check the track");
   }
 }
-const diagrams={tvmdc:headingSteps,abcde:powerLoss,pilotdocs,limits,arrow:documents,av1ate:inspections,atomato:day,flaps:night,nwkraft:preflight};
+function uncertain(i){
+  switch(i){
+    case 0:return path("M4 86L17 70 30 73 48 47 60 63 67 61 86 76 108 68V94H4Z",steel,1,"#193446")+
+      path("M84 77L88 48 92 75M87 57L91 66 85 62 91 72M79 74H97",dim)+halo(88,48,9,red)+
+      line(25,54,88,48,red,1,"3 2")+line(29,24,88,48,green,1.4,"4 2")+
+      arrow(12,52,12,29,gold,1.6,4)+aircraft(39,21,58,5)+pair("A wider view","If clear and legal");
+    case 1:return box(6,18,105,63,navy,steel,7)+box(12,26,93,28,shadow,edge,3)+
+      label(58,46,"COM 1",green,"middle",17)+dot(21,66,8,bg,steel)+line(21,58,21,63,ink,1.4)+
+      many(13,j=>{const h=2+6*Math.sin(1.7*j)**2;return line(37+5*j,66-h,37+5*j,66+h,gold,1.6)})+
+      pair("Ask early","Use your frequency");
+    case 2:return path("M6 30Q32 10 52 25T110 29M16 87L42 12M6 73L109 64",edge,1.1)+
+      path("M26 61L51 38 83 52",gold,1.6)+dot(26,61,4,shadow,blue,1.6)+
+      dot(84,52,20,"#132438",steel)+label(84,60,"?",gold,"middle",24)+
+      pair("“I’m lost”","Last known position");
+    case 3:return dot(56,50,41,bg,edge)+many(36,j=>group(line(0,-41,0,j%3?-38:-34,j%3?edge:steel,1.1),56,50,10*j))+
+      arrow(30,68,82,27,green,2,6)+overhead(54,49,53,51)+pair("Fly safe vectors","Say unable if unsafe");
+    case 4:return box(7,26,99,47,shadow,steel,6)+box(10,29,35,41,"#6b4d21",gold,4)+
+      many(9,j=>line(17+10*j,28,17+10*j,j%4?34:39,j<3?gold:steel))+
+      label(72,60,"FUEL",ink,"middle",15)+pair("Fuel remaining","Update ATC early");
+  }
+}
+const diagrams={fivec:uncertain,tvmdc:headingSteps,abcde:powerLoss,pilotdocs,limits,arrow:documents,av1ate:inspections,atomato:day,flaps:night,nwkraft:preflight};
 export function addMemoryScene(host,key,index){
   const scene=diagrams[key]?.(index);
   if(!scene||host.querySelector(".mn-scene"))return;

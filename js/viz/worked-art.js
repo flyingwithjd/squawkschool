@@ -1273,6 +1273,38 @@ const charts = {
       label(25,118,"XPDR",soft,12.5,"start")+label(110,120,isolated?"1200":"4312",gold,20)+
       rect(166,104,44,20,"#133733",3,"#3a726c")+label(188,119,"ALT","#98e7ca",13);
   },
+  interceptSignal(i){
+    // Two views of the same daytime signal. Seen from behind, then above.
+    const aft=(x,y,bank,gear=false)=>{
+      const half=solid("M0 -5L12 -4 21 -27 27 -28 23 -4 56 0 62 4 31 2 17 4 23 11 10 8 0 8Z","#223852",cyan)+
+        line("M13 -3L20 4 54 3M18 -3L23 -24M12 5L26 3",soft,.85)+
+        dot(6,2,5.3,bg,soft,1.25)+dot(6,2,3,navy,dim)+
+        (gear?line("M13 5L16 15V18M10 8L16 15",ink,1.6)+rect(14,14,5,8,bg,2,ink):"");
+      return at(x,y,bank,1,half+'<g transform="scale(-1 1)">'+half+'</g>');
+    };
+    const plan=(x,y,a)=>at(x,y,a,.85,
+      solid("M0 -24Q4 -17 4 -8L22 8 21 11 6 7 6 14 12 20 2 18H-2L-12 20 -6 14 -6 7 -21 11 -22 8 -4 -8Q-4 -17 0 -24Z","#1a3747",cyan,1.5)+
+      line("M-4 17L-2 5H2L4 17M-16 6H-5M16 6H5M-8 4L-8 -3M8 4V-3",soft,1)+
+      solid("M-1 -15Q0 -19 1 -15L2 -8H-2Z",cyan));
+    const right=rect(153,4,144,139,bg,5,"#33495c")+
+      times(6,j=>line(`M158 ${18+j*22}h134M${170+j*22} 9v128`,"#183248",.75))+
+      line("M268 133V11",gold,1.5,"4 4")+overhead(268,111,52,0);
+    const view=at(2,70,0,.41,ridges(118,42))+cumulus(106,47,.53)+
+      label(75,20,"Ahead",ink,13);
+    if(i===2)return view+solid("M13 143L64 98H84L135 143Z","#1a2938",dim)+
+      line("M35 139L67 101M112 139L81 101",ink,1.1)+
+      times(4,j=>line(`M74 ${142-18*(1-.54**j)/.46}v-${10*.54**j}`,ink,1.7-.25*j))+
+      aft(76,65,0,true)+right+
+      rect(206,18,23,112,navy,1,soft)+line("M217 19V125",ink,1.2,"7 5")+
+      line("M252 114C233 132 217 123 217 91V39",cyan,1.9)+plan(217,52,0)+arrow(217,30,217,10,cyan,1.8,6);
+    const signal=i?line("M223 130V79Q223 34 180 34H164",cyan,2)+
+      plan(211,47,-48)+arrow(190,34,163,34,cyan,2,6):
+      line("M223 130V94Q223 54 179 18",cyan,2)+plan(221,75,-8)+arrow(198,37,179,18,cyan,2,6);
+    return view+(i?arrow(122,103,107,82,cyan,2.2)+aft(69,65,-36):
+      '<g opacity=".3">'+aft(74,68,15)+'</g>'+aft(74,68,-15)+
+      arrow(16,71,16,92,cyan,1.8,4)+arrow(132,68,132,45,cyan,1.8,4))+
+      label(74,136,i?"Climbing turn":"Wing rock",cyan,13)+right+signal;
+  },
   vfrStatus(i,v){
     // All three views belong to the same flight. Treat radar service, the
     // flight plan and the aircraft’s actual position as separate evidence.

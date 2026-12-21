@@ -7,7 +7,7 @@ import {shadow} from "./drafting.js?v=c7741bf882";
 import {FIELDS} from "./chart-key.js?v=c7741bf882";
 import {land,POS,BLUE,MAG,airport,waypoint,obstruction,station,delta,vignette,mef,selected,strokeLabel,CLSD_R,VIG_R} from "./nav-map.js?v=c7741bf882";
 
-const features={
+export const features={
   twr:["Towered airport","Read the two stars",FIELDS.twr,
     "The star over the blue airport marks a beacon. The star after 119.2 means the tower is part-time. The circled C marks the frequency to use as CTAF when the tower is closed.",
     "1,043 ft MSL · edge lights sunset to sunrise · about 5,500 ft · UNICOM 122.95. Check hours and current notices."],
@@ -45,12 +45,12 @@ const features={
 const zKey=k=>({twr:28,vor:34,mef:21,tall:22}[k]||19);
 const focus=k=>k==="clsd"?"twr":k==="vig"?"cedar":k;
 export function chartView(key,tac){
-  const z=tac?2:1,[x,y]=POS[focus(key)];
+  const z=tac?2:1,[x,y]=POS[focus(key||'twr')];
   const left=tac?Math.min(50,Math.max(0,x-25)):0,top=tac?Math.min(40,Math.max(0,y-20)):0;
   const at=(x,y)=>[(x-left)*z*3.6,(y-top)*z*3.6];
   return {at,z};
 }
-function chart(key,tac){
+export function chart(key,tac,{training=false,track=""}={}){
   const {at,z}=chartView(key,tac);
   const [dx,dy]=at(0,0),rD=CLSD_R*z*3.6,rE=VIG_R*z*3.6;
   const show=(k,r=18)=>{
@@ -110,6 +110,28 @@ function chart(key,tac){
     const [x,y]=center("iso");
     pin("iso",x+4,y,name(0,5,"6°E",MAG,14),18);
   }
+  // More labels, checkpoints, and two additional fields for the diversion
+  // exercise. Use the very same landmarks, chart scale, and variation.
+  if(training){
+    const [w,h]=center("rst");
+    const rect=box(w-32.4,h-28.8,64.8,57.6,"#15395b77",BLUE,0);
+    const teeth=many(9,i=>{
+      const x=w-31+i*7,y=h-27+6.1*i;
+      return line(x,h-28.8,x+3,h-23,BLUE,.9)+line(x,h+28.8,x+3,h+23,BLUE,.9)+
+        line(w-32.4,y,w-27,y+3,BLUE,.9)+line(w+32.4,y,w+27,y+3,BLUE,.9);
+    });
+    pin("rst",w,h,group(rect+teeth,-w,-h)+name(0,5,"R-4401",BLUE,13),25);
+    for(const [k,t] of [["pine","X52"],["pvt","Pvt"]]){
+      const [x,y]=center(k);
+      pin(k,x,y,airport(k));
+      annotate(x,k==="pine"?y+31:y-17,t,MAG,13);
+    }
+    // The additional MEFs can be picked, with their own figures.
+    for(const [k,x,y,a,b] of [["mefNE",247,21,2,2],["mefSW",110,259,1,7],["mefSE",336,173,1,8]])pin(k,x,y,mef(a,b),16);
+    for(const [x,y,t] of [[28,274,"1320"],[232,277,"1480"]]){
+      pins.push(dot(x,y,2,ink));annotate(x+7,y+4,t,dim,13,"start");
+    }
+  }
   const [sx,sy]=at(24,24);
   if(sx>4&&sx<300&&sy>22&&sy<270){
     pins.push(dot(sx,sy,2,ink));annotate(sx+7,sy+4,"2140",dim,13,"start");
@@ -120,7 +142,7 @@ function chart(key,tac){
   const strip=box(0,288,360,37,shadow,"none",0)+line(0,288,360,288,edgeColor)+
     line(13,306,13+z*72,306,ink,1.8)+many(3,i=>line(13+z*36*i,301,13+z*36*i,311,ink,1.7))+
     label(24+z*72,311,"10 NM",ink,"start",14)+label(344,311,tac?"1:250,000":"1:500,000",dim,"end",15);
-  return {image:`<svg width="360" height="288" overflow="hidden">${group(land(tac),dx,dy,0,z)+overlays+pins.join("")+labels.join("")}</svg>`+
+  return {image:`<svg width="360" height="288" overflow="hidden">${group(land(tac),dx,dy,0,z)+overlays+track+pins.join("")+labels.join("")}</svg>`+
     strip,targets,rings:[["clsd",a,b,rD],["vig",x,y,rE]]};
 }
 const edgeColor="#42566a";

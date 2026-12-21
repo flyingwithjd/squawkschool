@@ -91,14 +91,17 @@ export default {
       first: { more: "Diversions, the five Cs and interception signals", text: `<strong>Lost?</strong> Keep control. Protect terrain clearance, airspace, weather margins and fuel. Give ATC your situation, altitude and last known position promptly. Use your current frequency if in contact or 121.5 MHz for emergency assistance if needed. A climb can improve the view and radio range. First check weather, terrain, traffic and airspace.</p><p>Try <strong>Lost</strong> on the practice chart. Match two landmarks, then cross-check your position with a VOR radial. In <strong>Divert</strong>, compare terrain, weather, fuel and airspace before choosing a route.` },
       body: `<p><strong>Lost?</strong> Stabilize the airplane first. Protect terrain clearance, weather margins, airspace boundaries and fuel. Ask ATC for help promptly, using the current frequency if in contact. Tell them your identification, situation, altitude, last known position and any limitations. Use 121.5 for emergency assistance if necessary. <span class="src">AIM 6-2, 6-3 · PHAK 16</span></p>
 <p>Climbing can extend line-of-sight coverage and improve your view <em>if safe and legal</em>. Compare independent clues such as a charted town and a VOR radial or GPS position. Don’t let the search distract you from flying.</p>
-<p><strong>Intercepted by military aircraft</strong>: follow the interceptor's instructions, call on 121.5 (or 243.0) with your identity, position and the nature of your flight, and squawk 7700 unless ATC says otherwise. Rocking wings means "you have been intercepted, follow me"; rock your wings back to acknowledge. <span class="src">AIM 5-6-13, 5-6-14</span></p>
+<p><strong>What would you say?</strong> “Center, Skyhawk Three One Six Mike Foxtrot, unsure of position, last over Pine Bluff ten minutes ago. Heading zero niner zero, four thousand five hundred, VFR, one hour of fuel. Request position assistance.” Tell the controller if weather, terrain, fuel or your qualifications limit what you can do. Declare an emergency if needed.</p>
 <h3>Choosing a diversion</h3>
-<p><strong>Diversion</strong>: first check the route for terrain, airspace, fuel and weather. Choose a safe course toward a suitable airport and refine the numbers as workload permits. Estimate the course with a straightedge or a nearby VOR compass rose, note the time, then work out the heading, groundspeed, ETA and fuel. Start over a prominent landmark if you can. <span class="src">PHAK 16</span></p>`,
-      viz: [{ type: "chartread" }, { type: "mnemo", opts: { set: "fivec" } }],
+<p>A field behind a wall of cloud is a poor option even if it’s closest. Check the route, traffic, runway suitability, airspace, fuel and weather. Pick a safe course, note where and when you turn, then refine the heading, groundspeed, ETA and fuel as workload permits. A line parallel to your route through a nearby VOR rose gives an approximate magnetic course. <span class="src">PHAK 16</span></p>`,
+      viz: [{ type: "chartread" }, { type: "mnemo", opts: { set: "fivec" } }, { type: "worked", opts: { example:"gl14/lost" } }],
       body2: `<p>Use the [[5 Cs|Five Cs]] as reminders. Climb only if safe, communicate promptly, confess uncertainty, comply with instructions you can safely follow, and conserve fuel. If you cannot comply, say so. Use the POH endurance guidance as conditions allow. <span class="src">PHAK 16 · AIM 6-2-1</span></p>
 <h3>Revising the route in flight</h3>
-<p>Practice all three on the practice chart. <strong>Find it</strong> drills the chart symbols. <strong>Divert</strong> gives you a reason to leave the route: pick an airport, then read the course, time, fuel and anything in the way. <strong>Lost</strong> describes what's below you: find it on the chart, then confirm it with a VOR radial. On a real flight, use a current chart and your airplane's POH. <span class="src">FAA Aeronautical Chart User's Guide · PHAK 16</span></p>
-<p><strong>A detour changes the workload.</strong> Check for traffic before turning. If weather threatens an assigned route, request a change early. Tell ATC if you cannot comply. Get an amended clearance when required unless an emergency or a qualifying collision avoidance resolution advisory allows deviation. Advise ATC as soon as possible after such a deviation. <span class="src">14 CFR 91.3, 91.123</span></p>`,
+<p>Use <strong>Find it</strong> for symbols, <strong>Divert</strong> for a change of plan and <strong>Lost</strong> to match two landmarks to a VORTAC radial. On a real flight, check a current chart and your aircraft’s POH.</p>
+<p><strong>What if your assigned heading leads into cloud?</strong> Tell ATC early that you’re unable and request a change. Get an amended clearance when required unless an emergency or a qualifying collision avoidance resolution advisory allows a deviation. Advise ATC as soon as possible after such a deviation. <span class="src">14 CFR 91.3, 91.123</span></p>
+<h3>Intercepted by military aircraft</h3>
+<p>Comply with the interceptor’s signals and instructions until positively released. Try to contact the interceptor or appropriate ATC facility on guard (121.5 MHz, or 243.0 if equipped). Give your identity, position and nature of flight. If transponder equipped, squawk 7700 unless ATC directs otherwise. Seek immediate clarification of conflicting instructions.</p>
+<p>For a daytime airplane intercept, expect wing rocking from slightly above, ahead and usually to the left. Rock your wings to acknowledge, then follow the slow level turn. An abrupt climbing break of at least 90° away from your line of flight releases you to proceed. Rock your wings to acknowledge. Review the full AIM signal tables for landing signals, inability to comply, helicopter intercepts and night differences. <span class="src">AIM 5-6-13, 5-6-14</span></p>`,
       kdr: { k: "Lost procedures; intercept procedures; diversion.", d: "Use all resources to establish position; divert promptly.", r: "Pressing on while low on fuel or daylight.", codes: ["PA.VI.D.K1", "PA.VI.D.K2", "PA.I.D.K6", "PA.VI.C.K1", "PA.VI.C.K2", "PA.VI.C.R1", "PA.VI.C.R2", "PA.VI.C.R4", "PA.VI.D.R1", "PA.VI.D.R4"] } },
     { id: "xc", label: "Capstone: plan a cross-country · PHAK 16 · 14 CFR 91.103", title: "Planning a cross-country flight",
       first: { more: "Preflight responsibilities and planning a diversion", text: `Wind can make your heading 174° while your magnetic course is 182°. In straight, level VFR cruise more than 3,000 ft above the surface and below 18,000 ft MSL, use <strong>magnetic course</strong> unless ATC authorizes otherwise. Courses 000°–179° take odd thousands plus 500 ft. Courses 180°–359° take even thousands plus 500 ft.</p><p>Check weather, fuel, alternatives, known traffic delays, runway lengths and takeoff and landing distances before departure. On this trip, compare actual groundspeed with the plan. Recalculate your arrival time and fuel remaining. If a delay brings you close to forecast thunderstorms, build in margin by delaying or replanning.` },
@@ -118,6 +121,30 @@ export default {
 };
 
 export const reasoning = {
+  "lost": {
+    question: "Why compare two landmarks before committing to a turn?",
+    why: "One stretch of road resembles another. A railroad crossing the road at the right angle and a town in the expected direction narrow the possibilities.",
+    change: "The crossing fits but the centered FROM reading doesn’t. Can you treat the crossing as a fix?",
+    answer: "Hold off on the assumption. Protect clearance, verify the station ID and radial and ask ATC for assistance early. Use another independent feature.",
+    find: "lost procedures,pilotage,divert in flight,choose a diversion airport,position fix,request vectors",
+    source: "PHAK 16 · AIM 6-2-1",
+  },
+  "lost/2": {
+    question: "Do you need to climb before asking for help?",
+    why: "You can communicate right away. A climb may help reception but could also put you in cloud or restricted airspace.",
+    change: "There’s no room to climb while staying in VMC. Approach is already talking to you. What next?",
+    answer: "Keep control, say you’re unsure of position and request help now. Describe your conditions, last known position, altitude and fuel.",
+    find: "five Cs,5 Cs,confess,conserve,guard frequency,121.5,unsure of position",
+    source: "PHAK 16 · AIM 6-2-1, 6-3",
+  },
+  "lost/3": {
+    question: "Does every turn by an interceptor mean follow?",
+    why: "A slow level turn after wing rocking leads you onto the requested heading. An abrupt climbing break away from your flight path can release you.",
+    change: "A controller’s instruction appears to conflict with the interceptor’s signal. Which one do you guess they meant?",
+    answer: "Seek immediate clarification and comply with the interceptor until positively released. Don’t guess at a conflict.",
+    find: "interception signals,intercepted by military aircraft,rock wings,breakaway,7700,guard frequency",
+    source: "AIM 5-6-13, 5-6-14",
+  },
   "gps": {
     question: "The bearing looks right. Why check the time as well?",
     why: "A distant fix on the same bearing can look right on a small screen. Comparing time and distance can expose the wrong selection before you fly past your checkpoint.",

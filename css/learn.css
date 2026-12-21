@@ -3877,3 +3877,10 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.wx-view.dme-triangle .ctrl>:is(.slider,.chips){width:100%}
 .viz.wx-view.dme-triangle .ctrl>.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .viz.wx-view.dme-triangle .ctrl .chip{justify-content:center}
+.viz.wx-view.chartrd .ctrl>:is(.chips,.chip,.chart-actions){width:100%}
+.viz.wx-view.chartrd .ctrl .chips,.viz.wx-view.chartrd .chart-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.viz.wx-view.chartrd .chart-actions{grid-template-columns:1fr 1fr}
+.viz.wx-view.chartrd .ctrl .chip{justify-content:center}
+.viz.wx-view.chartrd .stage text{font-family:var(--mono)}
+.viz.wx-view.chartrd .stage [data-point]:focus-visible{outline:none;stroke:var(--gold);stroke-width:3px}
+.viz.wx-view.chartrd .ctrl [hidden]{display:none!important}

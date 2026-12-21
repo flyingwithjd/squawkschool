@@ -195,12 +195,12 @@ export const SETS = {
       "Belts and harnesses fastened; landing light, boost pump and other switches as your POH says.",
       "Your passenger has loosened a restraint on downwind. Which before-landing reminder catches that?"]
   ] },
-  fivec: { list: true, name: "5 Cs", what: "After you have control, if lost", src: "PHAK 16 · AIM 6-2, 6-3 · Training aid", items: [
+  fivec: { list: true, name: "5 Cs", what: "Lost in flight · keep control first", src: "PHAK 16 · AIM 6-2, 6-3 · Training aid", items: [
     ["C", "Climb",
-      "If it's safe: more altitude gives more radio, navigation and radar range, and a wider view. Stay clear of clouds and out of airspace you can't enter.",
+      "A safe climb can improve the view and radio or radar coverage. Check weather, terrain, traffic, airspace and aircraft performance. Ask for help right away, even if you can’t climb.",
       "Clear of clouds and airspace conflicts, what may improve line of sight to a ground radio and extend your view?"],
     ["C", "Communicate",
-      "Ask ATC for help on the frequency in use. If necessary, use 121.5 MHz. Give your best position, altitude, heading and fuel remaining.",
+      "Ask ATC for help on the frequency in use. If you need emergency assistance and can’t make contact, try 121.5 MHz. Report your identity, situation, best position, altitude and fuel remaining.",
       "You are already monitoring approach. Which step means making contact early?"],
     ["C", "Confess",
       "Say plainly that you are lost. Give your last known position, heading, altitude and fuel.",
