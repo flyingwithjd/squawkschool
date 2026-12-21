@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "fg37-1": [
+    "The 2,800 lb row at 50 ft gives 68 knots or 78 mph. Which figure belongs on a knot-based airspeed indicator?",
+    "68 kt", "78 kt",
+    "Both columns describe one speed. The larger number counts statute miles per hour. Match the units on the airplane’s instrument.", "PHAK 11"
+  ],
+  "fg38-2": [
+    "A different chart lists 500 ft of roll and 1,200 ft total. It says to add 20% of total distance to both figures. What is the new roll?",
+    "740 ft", "600 ft",
+    "The correction is 1,200 × 0.20, or 240 ft. Add those same 240 ft to the 500 ft roll. Read the entire note before deciding which number to multiply.", "PHAK 11"
+  ],
   "fg35-1": [
     "A twin’s cruise table lists 11.5 US gal/hr per engine. For a two-hour cruise at that setting on both engines, how much fuel does the cruise segment need?",
     "46 US gal", "23 US gal",

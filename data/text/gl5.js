@@ -66,6 +66,14 @@ export default {
 };
 
 export const reasoning = {
+  "runway": {
+    question: "A runway rises 60 ft in 2,000 ft. Does that let you shorten the landing figure by 3%?",
+    why: "The gradient describes the land. It tells you which way gravity acts along the runway. It cannot tell you how much braking, tire grip or aerodynamic drag the airplane will have.",
+    change: "The direction that runs uphill also has a tailwind. Which effect wins?",
+    answer: "The slope helps you slow down, while the tailwind raises your groundspeed. Check the conditions and limits in the applicable manual and use supported data for both effects. If those data are missing, choose another option.",
+    find: "runway slope,gradient,uphill downhill,grass runway,wet runway,hydroplaning,headwind component,takeoff roll,landing roll",
+    source: "PHAK 11 · 14 CFR 91.103",
+  },
   "perf": {
     question: "Could a longer runway be the worse choice for takeoff?",
     why: "Consider 2,300 ft to a 50 ft obstacle with 4 kt of tailwind, or 2,100 ft with a 9 kt headwind and the same obstacle. For the 2,035 ft calm-wind example, the handbook gives 2,442 ft with the tailwind and 1,832 ft with the headwind. Only the shorter runway clears that first check. Compare the margins and every other condition before deciding.",

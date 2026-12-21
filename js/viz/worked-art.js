@@ -313,14 +313,37 @@ const charts = {
       label(167,130,"100",forward?soft:gold,12.5)+label(281,130,"Arm (in)",soft,12,"end");
   },
   landing(i) {
-    return solid("M26 125H287V133H26Z","#415167")+line("M26 122H287",ink,2)+
-      times(6,n=>line(`M${113+n*28} 127h13`,ink,1.5))+
-      line("M26 54Q80 112 121 115H276",soft,1.5,"4 3")+
-      line("M26 54V119M121 115V119",cyan,1.5)+label(26,35,"50 ft",cyan)+
-      profile(i?26:121,i?54:115,-4,1.04)+profile(266,115,0,.88,soft)+
-      ruler(i?26:121,266,14,i?"1,460 ft total":"810 ft roll")+
-      label(139,71,"Touchdown",soft,12)+line("M139 77L122 100",dim)+label(245,94,"Stop",soft,12)+
-      line(i?"M26 137H266":"M121 137H266",gold,3);
+    if(i>=2) {
+      const up=i===2, a=up?115:73, b=up?73:115, angle=up?-9.5:9.5;
+      const edge=(x,y,n)=>line(`M${x} ${y}v-21`,dim,1.2)+dot(x,y,2.5,cyan)+
+        label(x===25?7:293,y-26,n+" ft",cyan,13,x===25?"start":"end");
+      return ridges(124,59)+
+        (up?pine(15,117,1.2)+pine(5,120,.88)+hangar(252,77,.78):
+          hangar(12,75,.78)+pine(278,116,1)+pine(292,117,1.33))+
+        solid(`M0 ${a+3}L25 ${a}L275 ${b}L300 ${b+3}V148H0Z`,"#112135")+
+        line(`M25 ${a}H275V${b}`,dim,1,"4 4")+
+        at(150,94,angle,1,rect(-127,0,254,7,"#3c5168",0)+line("M-127 0H127",ink,1.3)+
+          times(12,n=>line(`M${-118+n*21} 3.5h10`,soft,1.25))+
+          arrow(52,-7,97,-7,cyan,2)+aircraft(0,-16,99))+
+        edge(25,a,up?440:500)+edge(275,b,up?500:440)+
+        label(150,21,up?"Toward high end":"Toward low end",gold,14)+
+        ruler(25,275,126,"2,000 ft");
+    }
+    const start=i?37:137, stop=262;
+    return ridges(110,40)+hangar(183,108,.88)+hangar(209,108,.74)+
+      pine(10,111,1.05)+pine(22,111,.82)+pine(287,110,1.3)+
+      rect(0,110,300,38,"#101f31",0)+rect(18,114,268,8,"#3c5168",0)+
+      line("M18 114H286",ink,1.2)+times(10,n=>line(`M${50+n*24} 118h11`,soft,1.6))+
+      times(5,n=>line(`M${34+n*2.5} 115v6`,ink,1.3))+
+      line("M37 50Q111 114 137 114",i?gold:dim,2.1,"5 3")+
+      line("M37 50V114",cyan,1.3,"3 3")+label(8,21,"50 ft",cyan,13,"start")+
+      line("M137 114H262",gold,3.2)+
+      aircraft(37,40,69,0)+
+      `<g opacity="${i ? .62 : 1}">${aircraft(137,102,76,3)}</g>`+aircraft(262,103,69)+
+      dot(37,50,2.7,cyan)+dot(137,114,3,gold)+dot(262,114,3,gold)+
+      label(143,48,"Touchdown",ink,12.8)+line("M143 55V83",soft,1.25,"3 2")+
+      label(262,48,"Stop",ink,12.8)+line("M262 55V83",soft,1.25,"3 2")+
+      ruler(start,stop,127,i?"1,460 ft total":"810 ft roll");
   },
 
   taxi(i, kind){
