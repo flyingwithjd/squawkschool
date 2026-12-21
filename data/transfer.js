@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl16-10": [
+    "The wind is still 12 kt, now 30° off the runway nose. Your personal crosswind limit is 10 kt. What do you know so far?",
+    "The crosswind is 6 kt. Check everything else.", "The full 12 kt still counts as crosswind.",
+    "At 30° off the nose, half the wind speed acts across the runway. The new alignment meets this one limit. Check other conditions, performance and pressure to arrive.", "PHAK 2, 11"
+  ],
   "gl16-05": [
     "Two runways have the same surface and length. One has a wall just beyond the end. What does the wall most directly change for an overrun?",
     "How severe the consequences could be", "How likely the brakes are to lose grip",

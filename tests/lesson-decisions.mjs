@@ -2,6 +2,7 @@
 // list. Keep the data and the answer synchronized across both lesson panes.
 import {createRequire} from "node:module";
 import assert from "node:assert/strict";
+import {CASES} from "../data/worked.js";
 import {relative} from "../js/viz/bearing.js";
 import {verdict} from "../js/viz/koel.js";
 import {balanceChange} from "../js/viz/arm.js";
@@ -58,6 +59,15 @@ for(let i=0;i<4;++i) {
   targets.push(fixed[0]<0?"Left":"Right");
 }
 console.log("PASS · equipment requirements and four traffic geometries");
+// The two 12 kt examples use different headings but the same personal limit.
+// Components also drive the accessible description, independent of zoom.
+const runways=CASES["gl16/pave"].states;
+assert.deepEqual(runways.map(({runway,wind,across,head,personal})=>[runway,wind,across,head,personal]),[
+  [36,9,9,0,10], [36,12,12,0,10], [30,12,6,10,10]
+]);
+runways.forEach(({alt,across,head})=>{
+  assert.ok(alt.includes(`Left crosswind ${across} knots. Headwind ${head} knots.`));
+});
 if (process.env.BROWSER) {
   const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
   const home=process.env.BASE || "http://127.0.0.1:8765/";

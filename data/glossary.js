@@ -1,6 +1,9 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Personal minimums": { def: "Limits you set ahead of time for conditions you can safely handle with your current skill. Allow a margin over legal and aircraft requirements and revisit the limits with an instructor as proficiency changes.", src: "PHAK 2", page: "gl16/pave" },
+  "Demonstrated crosswind": { def: "The crosswind component in which controllability was demonstrated during certification. Check the specific airplane’s limitations and your own proficiency before choosing a runway.", src: "PHAK 2 · POH 1", page: "gl16/pave" },
+  "External pressures": { def: "Influences such as a schedule, a waiting passenger or the desire to get home that make a pilot more willing to overlook hazards. Agree on a backup plan before they affect the decision.", src: "PHAK 2", page: "gl16/pave" },
   "Hazard": { def: "Something you can identify now that could cause trouble. A wet runway is a hazard. An overrun is a possible outcome.", src: "PHAK 2 · RMH 4", page: "gl16/risk" },
   "Risk": { def: "The potential loss from a hazard. Consider both the chance of a specific outcome and the harm it could cause. An engine failure over water can have more severe consequences than one within gliding range of a suitable field.", src: "PHAK 2 · RMH 4", page: "gl16/risk" },
   "Risk matrix": { def: "A table for estimating risk. Cross the likelihood of an event with the severity of its consequences. The result depends on the quality of both judgments.", src: "RMH 4", page: "gl16/risk" },
@@ -469,7 +472,7 @@ export const GLOSSARY = {
   "DCS": { def: "Decompression sickness. Falling pressure can allow dissolved nitrogen to form bubbles in the body. Symptoms such as deep joint pain, tingling or confusion can occur even without a recent dive.", src: "PHAK 17 · AIM 8-1-2" },
   "CO": { def: "Carbon monoxide: a colorless, odorless gas in engine exhaust. A leak into the cabin, often through the cabin heat, causes headache, drowsiness and can be fatal.", src: "PHAK Ch 17 · AIM 8-1-4" },
   "AME": { def: "Aviation medical examiner: a doctor the FAA designates to give pilot medical exams and issue medical certificates.", src: "AIM 8-1-1 · 14 CFR Part 67" },
-  "PAVE": { def: "A risk checklist from the PHAK: Pilot, Aircraft, enVironment and External pressures. You sort a flight's hazards into these four groups.", src: "PHAK Ch 2" },
+  "PAVE": { def: "A checklist for finding hazards in four areas. Consider the Pilot, Aircraft, enVironment and External pressures together before and during flight.", src: "PHAK Ch 2" },
   "CARE": { def: "A PHAK checklist for processing hazards: Consequences, Alternatives, Reality and External factors.", src: "PHAK Ch 2" },
   "TEAM": { def: "A PHAK checklist for dealing with a risk: Transfer, Eliminate, Accept or Mitigate.", src: "PHAK Ch 2" },
   "DECIDE": { def: "A six-step decision model from the PHAK: Detect a change, Estimate the need to react, Choose a course of action, Identify solutions, Do the necessary actions, Evaluate the effect.", src: "PHAK Ch 2" },
@@ -542,7 +545,7 @@ export const GLOSSARY = {
   "CC": { def: "Compass course: magnetic course corrected for compass deviation.", src: "PHAK Ch 8" },
   "E6B": { def: "A flight computer, either a circular slide rule or an electronic version, for time, speed, distance, fuel burn, wind correction and true airspeed problems.", src: "PHAK Ch 16" },
   "VOT": { def: "VOR test facility: a ground transmitter at some airports for checking a VOR receiver. Centered, it should read 0° FROM or 180° TO, within ±4°.", src: "14 CFR 91.171 · AIM 1-1-4" },
-  "SOP": { def: "Standard operating procedure: a written, set way of doing a task, such as your own rules for handling external pressures.", src: "PHAK Ch 2" },
+  "SOP": { def: "A standard operating procedure is an agreed way of handling a recurring task. For example, set a time to switch to a ground ride before the trip.", src: "PHAK Ch 2" },
   "PSI": { def: "Pounds per square inch: the unit for oil pressure and tire pressure gauges.", src: "PHAK Ch 7" },
   "PAN-PAN": { def: "Spoken urgency signal when safety is in question but the situation does not yet call for immediate assistance. Repeat Pan-Pan three times if possible. Only distress traffic has higher priority.", src: "AIM 6-3-1" },
   "Airworthy": { def: "An aircraft is airworthy when it conforms to its type design (including approved changes) and is in condition for safe operation.", src: "14 CFR 3.5(a) · PHAK Ch 9" },

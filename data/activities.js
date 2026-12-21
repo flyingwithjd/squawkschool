@@ -332,7 +332,7 @@ export const ACTIVITIES = {
   // GL16 · Aeronautical Decision Making
   "gl16/why": ["Check the new arrival time at the river. Decide what you’ll do before opening Stop short."],
   "gl16/risk": ["Select a scenario, then change the plan. Compare the highlighted cells before and after."],
-  "gl16/pave": ["Open External pressures. Pick an alternative that would take the deadline out of this flight."],
+  "gl16/pave": ["Hold your limit at 10 kt. Compare the two runways in the same 12 kt wind.", "Open External pressures. Choose a backup plan you could offer your passenger before departure."],
   "gl16/three": ["Run one hazard through CARE. Switch to TEAM and choose what to do about it."],
   "gl16/p5": ["Choose a point halfway through the flight. Open each P and name one change worth checking."],
   "gl16/att": ["Identify the attitude behind the pilot’s words. Say the antidote before selecting an answer."],

@@ -33,14 +33,17 @@ export default {
 <li><strong>Monitor.</strong> Rain reaches the new field. Recheck the plan while you still have options.</li></ol>
 <p>Four principles apply throughout the flight. Avoid unnecessary risk, make decisions at the appropriate level, weigh the benefits against the costs and keep managing risk as conditions change. As PIC, listen to others and own the decision. <span class="src">PHAK 2</span></p>`,
       kdr: { k: "Hazard versus risk; likelihood and severity; the risk management process.", d: "Rate a hazard on the matrix and pick controls.", r: "Skewing the assessment to justify going.", codes: ["PA.I.H.K4", "PA.II.B.S4", "PA.I.D.R4"] } },
-    { id: "pave", label: "PAVE, personal minimums, external pressures · PHAK 2", title: "PAVE, personal minimums and external pressures",
-      body: `<p>The four PAVE categories cover the whole flight. The <a href="#/lesson/ad1">Fitness and Risk</a> unit drills them; here's how they fit together. Set <strong>personal minimums</strong> for each one. Agree on a conservative limit with your instructor before the flight. A 15-knot demonstrated crosswind in a handbook does not cancel your own 10-knot limit. A single landing in 10 knots doesn’t prove you can repeat it in gusts or on a narrow runway. Build proficiency with an instructor before raising the limit. <span class="src">PHAK 2</span></p>`,
-      viz: { type: "mnemo", opts: { set: "pave" } },
-      body2: `<p>The PHAK calls <strong>external pressures</strong> the single most important key to risk management, because they can make you ignore all the other risks. Defuse them in advance with personal SOPs: <span class="src">PHAK 2</span></p>
-<ul><li>Build in time for an extra fuel or weather stop.</li>
-<li>Have a backup plan (an airline reservation, or time to drive).</li>
-<li>Tell people at the destination you may be late, and how you'll let them know.</li>
-<li>Carry an overnight kit so you're not pressured to get home.</li></ul>`,
+    { id: "pave", label: "PAVE, personal minimums, external pressures · PHAK 2", title: "PAVE and the wedding flight",
+      first: { more: "The pilot, the airplane and the promise", text: `Your passenger needs to make a wedding. You’ve trained in a 10 kt crosswind. Your airplane’s handbook shows 15 kt demonstrated. When the wind picks up, what can you change and still keep your margin?</p><p>Try a different runway. Then use [[PAVE]] to find what else needs checking.` },
+      body: `<p><strong>Decide how much margin you need before anyone is waiting.</strong> Set [[personal minimums|Personal minimums]] with an instructor. Your airplane’s [[demonstrated crosswind|Demonstrated crosswind]] describes a certification test. That test cannot tell you how well you’ll land on a narrow runway in gusts. Check actual aircraft limitations separately. <span class="src">PHAK 2 · POH 1</span></p>
+<p><strong>Use PAVE on this flight.</strong> The <strong>pilot</strong> has a 10 kt limit. Check the <strong>aircraft</strong> handbook, load and performance. The <strong>environment</strong> includes the wind, gusts, runway heading and surface. The wedding creates [[external pressure|External pressures]] that can influence how you judge all three.</p>`,
+      viz: [{ type: "worked", opts: { example: "gl16/pave" } }, { type: "mnemo", opts: { set: "pave" } }],
+      body2: `<p><strong>Give the passenger a real backup plan.</strong> The four PAVE categories interact. You may talk yourself into accepting a stronger crosswind once it’s too late to drive. Agree on a personal [[SOP]] in advance. <span class="src">PHAK 2</span></p>
+<ul><li>Set the latest time you can still make the trip by car.</li>
+<li>Leave room for a fuel or weather stop.</li>
+<li>Tell the people meeting you how you’ll handle a delay.</li>
+<li>Bring what you need for an overnight stay.</li></ul>
+<p>One good landing at your limit says little about the next one. Build proficiency with an instructor before raising that limit. Try sorting the risks on a different trip in <a href="#/lesson/ad1/pave">Fitness and Risk</a>.</p>`,
       kdr: { k: "PAVE; personal minimums; managing external pressures.", d: "Write personal minimums and a personal SOP for external pressures.", r: "Get-there-itis overriding everything else.", codes: ["PA.II.A.R4", "PA.I.D.R4", "PA.I.H.S2"] } },
     { id: "three", label: "3P: Perceive, Process, Perform · PHAK 2", title: "The 3P model: PAVE, CARE, TEAM",
       body: `<p>The 3P model turns the six risk-management steps into a loop you can run in flight: <span class="src">PHAK 2</span></p>
@@ -145,6 +148,22 @@ export default {
 };
 
 export const reasoning = {
+  "pave": {
+    question: "Why can the same wind be inside your crosswind limit at one airport and outside it at another?",
+    why: "The part blowing across the runway depends on the angle. At 90° you get all 12 kt across the runway. At 30° only 6 kt blows across. The rest acts along the runway.",
+    change: "What if the new wind is 30° off the tail?",
+    answer: "The crosswind component is still 6 kt, but now you also have about 10 kt of tailwind. Recheck limits and performance and look for a suitable runway into wind.",
+    find: "maximum demonstrated crosswind vs personal limit,wind angle,runway choice,arrival deadline,PAVE",
+    source: "PHAK 2, 11 · POH 1",
+  },
+  "pave/2": {
+    question: "How can a passenger change the risk when the weather stays the same?",
+    why: "A promise to arrive leaves you looking for reasons to go. You may overlook how little you have flown lately or treat the minimum legal visibility as a target.",
+    change: "Before the trip you agree to drive if the weather is marginal. Which risk changed?",
+    answer: "You reduced external pressure by giving your passenger a way to arrive. Check pilot fitness, aircraft and actual weather again before you fly.",
+    find: "external pressure,passenger schedule,personal SOP,PAVE risk categories,backup plan",
+    source: "PHAK 2",
+  },
   "risk": {
     question: "Why does a backup chart change the rating if the tablet can still overheat?",
     why: "The tablet is still sitting in the sun. The chance of shutdown stays the same. A current chart you can read and reach reduces the harm from losing the screen.",

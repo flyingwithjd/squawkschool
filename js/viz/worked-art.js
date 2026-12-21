@@ -788,6 +788,29 @@ const charts = {
       line("M10 116H278",dim,1.3)+Array.from({length:11},(_,j)=>line(`M${start+j*22} 116v${j%2?4:7}`,soft,1)).join("")+
       label(146,142,"Cabin pressure altitude",soft,13);
   },
+  windLimit(i,{runway,wind,across,head,personal}){
+    const angle=runway*10-360,scale=8,x=159,limit=x+personal*scale;
+    const strip=rect(-10,-51,20,102,"#263b52",1,soft)+
+      times(2,j=>at(0,0,j*180,1,
+        times(6,k=>line(`M${k*2.7-6.8} -48v7`,ink,1.5))+line("M0 -36V-20",soft,1.2,"6 4")))+
+      line("M10 -44Q20 -44 20 -35V35Q20 44 10 44M10 -7H20M20 12H30","#324960",5)+
+      line("M10 -44Q20 -44 20 -35V35Q20 44 10 44M10 -7H20M20 12H30",gold,.85)+
+      rect(26,5,11,23,"#2e435a",1)+rect(31,5,7,11,bg,1,soft)+rect(31,18,7,10,bg,1,soft);
+    const bar=across>personal?risk:gold;
+    return dot(73,74,68,"#122235",dim)+
+      times(36,j=>j?at(73,74,j*10,1,line("M0 -66v"+(j%9?3:6),j%9?dim:ink,1.2)):"")+
+      at(73,74,angle,1,strip)+
+      times(3,j=>arrow(10,65+j*14,10+wind*2.65,65+j*14,cyan,1.8))+
+      overhead(73,74,50,angle)+label(73,19,"N",ink,12)+
+      label(222,20,`Wind 270° / ${wind} kt`,cyan,13.2)+
+      label(222,40,`Runway ${runway}`,ink,14)+
+      label(222,60,`${head} kt headwind`,soft,13.5)+
+      label(222,82,`${across} kt from left`,bar,14)+
+      rect(x,91,128,12,"#1d3247",2)+rect(limit,91,128-personal*scale,12,"#593539",1)+
+      rect(x,94,across*scale,6,bar,1)+
+      times(9,j=>line(`M${x+16*j} 104v${j%2?4:6}`,soft,1))+
+      line(`M${limit} 86V116`,ink,1.8)+label(222,133,`Limit ${personal} kt`,ink,13.5);
+  },
   time(i) {
     // Same one-hour scale and fixed decision point. Sunset itself is
     // intentionally unmarked. The cutoff belongs to this pilot.

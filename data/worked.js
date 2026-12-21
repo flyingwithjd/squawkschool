@@ -29,6 +29,14 @@ function compareSpeed(name,pa,headwind,slowing,cue,ask,why) {
   return {...scene(name,alt,cue,ask,why),cas,tas,gs,pa,oat,headwind,slowing};
 }
 
+// Both directions use the same magnetic reference. Headings here are exact.
+function crosswindChoice(name,runway,wind,cue,ask,why){
+  const personal=10,angle=Math.abs(runway*10-270);
+  const across=Math.round(wind*Math.sin(angle*Math.PI/180));
+  const head=Math.round(wind*Math.cos(angle*Math.PI/180));
+  return {...scene(name,`Runway ${runway}, heading ${runway*10} degrees. Wind from 270 degrees at ${wind} knots. Left crosswind ${across} knots. Headwind ${head} knots. Personal crosswind limit ${personal} knots.`,cue,ask,why),runway,wind,across,head,personal};
+}
+
 export const CASES = {
   "gl1/build": example("Follow the rivet line", "rivet", afh(2),
     scene("First look", "Rows of similar rivet heads on a smooth skin panel.", "Each fastener looks like its neighbors. Change the view to see the same spot a week later.",
@@ -364,6 +372,16 @@ export const CASES = {
       "The engine is off and the airplane is secured. Your flashlight catches something under the left wing. The left position light also flickered during the check.",
       "What needs attention before departure?",
       "Keep the airplane secured while you clear the ladder and resolve the intermittent light. Recheck the lights, account for chocks and tiedowns at the proper checklist steps, and sweep the whole ramp and propeller area before start.")),
+  "gl16/pave": example("The wedding flight", "windLimit", phak(2),
+    crosswindChoice("Forecast",36,9,"Your passenger has a wedding to attend. You set a 10 kt crosswind limit with your instructor. The wind is forecast right across Runway 36.",
+      "What backup plan can you agree on now?",
+      "Set a time to switch to driving while your passenger can still make the wedding. A steady 9 kt leaves only 1 kt below your limit. Check gusts and the latest conditions before committing."),
+    crosswindChoice("Wind rises",36,12,"The wind is now steady at 12 kt. The airplane handbook lists 15 kt demonstrated. Your passenger wants to go.",
+      "Which number matters to your decision?",
+      "The crosswind exceeds your 10 kt limit. The demonstration in the handbook tells you what a test pilot did. It gives you no extra practice. Hold the limit and look for a better runway or take the car."),
+    crosswindChoice("Other field",30,12,"A nearby airport has a runway aligned at 300°. Wind is still from 270° at 12 kt. All directions here are magnetic.",
+      "Why does this option give you more room?",
+      "The wind is only 30° off the nose. Half of 12 kt blows across your path, leaving 4 kt below your limit. Check field length, surface, conditions, fuel and ground transport before changing airports.")),
   "gl16/why": example("Will you make your cutoff?", "time", phak(2),
     scene("On time", "Arrival at 17:15 local. Your personal cutoff is 17:30.", "You set 17:30 local as the latest arrival at either field so you have ample daylight. You’ll check the time at the river.",
       "What could use up the 15 minutes you have to spare?",

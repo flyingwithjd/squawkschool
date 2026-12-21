@@ -119,6 +119,9 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Personal minimums|personal minimum|personal limits",
+  "Demonstrated crosswind|maximum demonstrated crosswind|demonstrated crosswind velocity",
+  "External pressures|external pressure",
   "Risk matrix|risk assessment matrix",
   "Residual risk|remaining risk",
   "Judgment|pilot judgment|good judgement|aeronautical judgment",
