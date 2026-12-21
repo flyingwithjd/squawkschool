@@ -28,4 +28,17 @@ for (const {id, t, lesson, sec, src, fig} of Object.values(bank.QUESTIONS)) {
   assert.equal(catalog.secKey(catalog.item(id)), bank.secKey(bank.item(id)));
 }
 assert.deepEqual(FIGURE_ITEMS, figures);
+// Quiz headings and Blind Spots use the topic. A correct reading link can
+// still have an unrelated heading when a new section inherits an old tag.
+for(const [lesson,sections] of Object.entries({
+  gl2:["icing","press","oxygen","airframe","ap","koel","starting","mixture"],
+  ap7:["twr"],gl17:["med"]
+})){
+  for(const section of sections){
+    const rows=Object.values(catalog.QUESTIONS).filter(q=>q.lesson===lesson&&q.sec===section);
+    assert.ok(rows.length);
+    // The tower closing question asks how to find the designated CTAF.
+    for(const q of rows)assert.equal(q.t,q.id==="ap7-20"?"ap7.ctaf":lesson+"."+section,q.id);
+  }
+}
 console.log("Catalog matches the course and", Object.keys(bank.QUESTIONS).length, "questions.");

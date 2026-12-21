@@ -1,7 +1,7 @@
 export default {
   sections: [
     { id: "types", label: "Runway types · AIM 2-3-3", title: "From visual to precision markings",
-      body: `<p>Pick <strong>Visual</strong> first. Find the runway number and the white centerline. Now switch to <strong>Nonprecision</strong> to see the threshold stripes and aiming point. Selecting <strong>Precision</strong> adds touchdown zone bars and side stripes. <span class="src">AIM 2-3-2, 2-3-3, TBL 2-3-1</span></p>
+      body: `<p>Pick <strong>Visual</strong> first. Find the runway number and the centerline. Both are white. Now switch to <strong>Nonprecision</strong> to see the white threshold stripes and aiming point. Selecting <strong>Precision</strong> adds touchdown zone bars and side stripes. <span class="src">AIM 2-3-2, 2-3-3, TBL 2-3-1</span></p>
 <p>Some visual runways have extra markings too. Visual runways used or intended for international commercial transports require threshold markings. Those at least 4,000 ft long used by jets require aiming points. Check the published approaches before assuming what is available.</p>`,
       viz: { type: "rwymarks", opts: { type: "visual" } },
       kdr: { k: "Runway markings by type.", d: "Identify the runway and touchdown zone from the air.", r: "Landing long, or short of the usable runway.", codes: ["PA.II.D.K3", "PA.III.B.S1", "PA.II.D.R2"] } },

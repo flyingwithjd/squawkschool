@@ -128,7 +128,7 @@ export default [
   { id: "ap7", code: "AP7", stage: 1, kind: "module", title: "Towered & Nontowered", short: "Compare the same arrival with the tower open and closed.",
     intro: "At a towered field, ATC sequences you. At a nontowered field, everyone sequences themselves, so everyone must fly the same pattern and say the same things.",
     refs: ["AIM 4-1-9", "AIM 4-3", "AC 90-66C"],
-    topics: { "ap7.ctaf": "CTAF and UNICOM", "ap7.pat": "Nontowered pattern", "ap7.rwy": "Runway selection" },
+    topics: { "ap7.ctaf": "CTAF and UNICOM", "ap7.pat": "Nontowered pattern", "ap7.twr": "Tower clearances and readbacks", "ap7.rwy": "Runway selection" },
     questions: [
       A("ap7-01", "ap7.ctaf", "The part-time tower has closed. What does the CTAF symbol on the chart identify?", ["The frequency for local traffic advisories", "A nationwide channel shared by all closed towers", "The frequency to open a flight plan", "The automated weather broadcast"], "Nearby pilots need one place to listen for traffic. Look for the published common traffic advisory frequency. It may be a tower, UNICOM, MULTICOM or flight service frequency.", "AIM 4-1-9"),
       A("ap7-02", "ap7.ctaf", "The airport has no tower, FSS or UNICOM. Which frequency would you expect to find published for self-announcing?", ["MULTICOM 122.9", "Emergency 121.5", "UNICOM 122.8", "The nearest tower’s frequency"], "Expect MULTICOM 122.9 in this case. Check the airport’s published CTAF before tuning. A neighboring airport may share it.", "AIM 4-1-9"),

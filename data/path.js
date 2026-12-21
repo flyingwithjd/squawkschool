@@ -279,6 +279,7 @@ export const REVISIT = {
 // Earlier teaching pages for previously answered items.
 // Keys are stable question IDs. Never grant access to a whole new page.
 export const PREVIOUS_PAGES = {
+  "ap2-01": "ap2/disp",
   "gl2c-04": "gl2/other",
   "gl2x-16": "gl2/other",
   "gl2c-122": "gl2/other",

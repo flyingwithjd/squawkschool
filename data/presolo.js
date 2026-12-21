@@ -4,8 +4,8 @@ export const ranges = [
   [5, ["rg1.elig","rg1.solo","rg1.lim","rg1.docs","gl11.pic"]],
   [5, ["rg2.pic","rg2.docs","rg2.insp","rg3.eq","rg3.pre","rg3.fuel","rg3.alc","rg3.alt","gl11.maint","gl11.ntsb"]],
   [4, ["gl10.class","gl10.eg","gl10.wx","gl10.chart","gl10.sua"]],
-  [6, ["gl4.legs","gl4.entry","gl4.dir","gl4.tower","gl4.row","gl4.incursion","ap4.mand","ap7.ctaf","ap6.gun"]],
-  [5, ["gl2.lim","gl2.cat","gl2.fuellim","gl2.gauges","gl2.ctrl"]],
+  [6, ["gl4.legs","gl4.entry","gl4.dir","gl4.tower","gl4.row","gl4.incursion","ap4.mand","ap7.ctaf","ap7.twr","ap6.gun"]],
+  [5, ["gl2.lim","gl2.cat","gl2.koel","gl2.fuellim","gl2.gauges","gl2.ctrl"]],
   [5, ["em1.speed","em1.to","fl8.to","fl8.xw","fl8.ld"]]
 ];
 

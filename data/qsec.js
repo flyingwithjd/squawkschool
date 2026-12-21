@@ -1295,7 +1295,7 @@ export default {
 "ap1-10":"prep",
 "ap1-11":"prep",
 "ap1-12":"num",
-"ap2-01":"disp",
+"ap2-01":"types",
 "ap2-02":"types",
 "ap2-03":"types",
 "ap2-04":"types",
