@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl17-39": [
+    "After several demanding flights, you notice jerky corrections and a narrowing scan. You still remember the maneuver perfectly. What could be slipping?",
+    "Your timing and attention, as in skill fatigue", "Only your memory of the maneuver",
+    "Skill fatigue can break up a coordinated sequence and narrow the scan even when you know what to do. Recognize performance changes and get adequate rest before another flight.", "PHAK 17"
+  ],
   "gl17-36": [
     "The CO detector alarms on a smooth flight. Everyone still feels fine. Can you wait for symptoms?",
     "No. Act on the alarm now", "Yes, if there is no exhaust smell",

@@ -140,13 +140,18 @@ export default {
       kdr: { k: "Motion sickness and CO poisoning.", d: "Respond correctly to suspected CO.", r: "Using the cabin heat with an exhaust leak.", codes: ["PA.I.H.K1e", "PA.I.H.K1f"] } },
 
     { id: "stress", label: "Stress and fatigue · PHAK 17 · AIM 8-1-1", title: "Stress and fatigue",
-      body: `<p><strong>Stress</strong> is the body's response to demands. <strong>Acute stress</strong> is an immediate threat response, and a little sharpens you. <strong>Chronic stress</strong> is unrelenting pressure (loneliness, money, relationships, work) that exceeds your ability to cope. Performance falls off sharply, and a pilot in that state shouldn't fly. <span class="src">PHAK 17</span></p>
-<p><strong>Fatigue</strong> is one of the most treacherous hazards because you may not notice it until you make serious errors. <span class="src">AIM 8-1-1</span></p>
-<ul><li><strong>Acute fatigue</strong> can follow exertion or too little sleep. Rest and restorative sleep help. Eight hours in bed cannot guarantee alertness.</li>
-<li><strong>Skill fatigue</strong> can show up as poor timing, a narrow scan and missed checks.</li>
-<li><strong>Persistent fatigue</strong> can have a medical cause. Get an evaluation if rest does not resolve it.</li></ul>
-<p><strong>Would you launch?</strong> You keep losing your place on the checklist. Postpone the flight, rest and reassess before trying again. <span class="src">PHAK 17 · FAA Fatigue in Aviation</span></p>`,
-      viz: { type: "stresscurve" },
+      first: { more: "Stress, skill fatigue and getting enough rest", text: `You’re changing frequencies when a passenger asks a question. By the time you look up the airplane is banking and you’ve missed traffic. What could you have put off?</p><p>Watch the yellow corners in <strong>Attention</strong>. They show where this pilot is looking. Compare that with what’s happening in the rest of the picture.` },
+      body: `<h3>When demands build</h3>
+<p>[[Stress]] can come from noise, vibration, a short night or an argument at home. With an immediate threat, [[acute stress]] can speed up your breathing and heartbeat. A little urgency can sharpen attention. As the demands build you may fixate on one task and miss a more important one.</p>
+<p><strong>Protect control of the airplane.</strong> Postpone a nonessential conversation. Ask ATC to stand by if needed. Use time in cruise to get charts and frequencies ready before a demanding arrival.</p>
+<p>Unrelenting work or personal pressure can become [[chronic stress]]. If it overwhelms your ability to cope, stay on the ground and seek help. <span class="src">PHAK 2 · PHAK 17 · AIM 8-1-1</span></p>`,
+      viz: [{type:"stresscurve"},{type:"sleep-log"}],
+      body2: `<h3>Fatigue can build quietly</h3>
+<p>You might notice a missed call or a repeated checklist item before you <em>feel</em> tired. Consider what your performance is telling you. <span class="src">AIM 8-1-1</span></p>
+<ul><li>[[Acute fatigue]] can follow a long flight, hard work or one short night. You need rest and restorative sleep.</li>
+<li>[[Skill fatigue]] can disrupt timing. A smooth sequence of movements becomes a series of separate corrections. You may concentrate on the center of your view and miss traffic at the edges.</li>
+<li><strong>Persistent fatigue</strong> can build over days without enough recovery. Even eight hours in bed can include long stretches awake. [[Chronic fatigue]] may have a medical cause. Get an evaluation if rest doesn’t help. <span class="src">PHAK 17 · FAA Fatigue in Aviation</span></li></ul>
+<p><strong>Make the decision on the ramp.</strong> If you’re drowsy and keep losing your place in a checklist, postpone the flight, rest and reassess before you fly.</p>`,
       kdr: { k: "Acute and chronic stress and fatigue.", d: "Recognize fatigue in yourself and ground yourself.", r: "Late-day flights; get-there-itis.", codes: ["PA.I.H.K1g", "PA.I.H.K1h"] } },
 
     { id: "dehyd", label: "Dehydration, heat, cold and nutrition · PHAK 17 · FAA Aeromedical Advisory", title: "Dehydration, heat, cold and nutrition",
@@ -192,6 +197,14 @@ export default {
 };
 
 export const reasoning = {
+  "stress": {
+    question: "How can a familiar task become a warning sign of fatigue?",
+    why: "You may still know the checklist and the maneuver. If your timing starts to slip or your attention narrows, you can miss a step without realizing it.",
+    change: "You slept eight hours but keep skipping lines on the checklist. Can the flight go ahead just because you met a sleep goal?",
+    answer: "Time in bed doesn’t establish alertness. Repeated errors call for a pause. Postpone the flight, rest and reassess. Get medical help for persistent fatigue.",
+    find: "timing disruption,overloaded,missed calls,fatigue,work stress,skill fatigue,restorative sleep",
+    source: "PHAK 17 · AIM 8-1-1",
+  },
   "mot": {
     question: "Why suspect a heater leak if the cabin smells normal?",
     why: "You may smell other exhaust products, but carbon monoxide itself has no odor. A cracked exhaust can let CO into heated air. Once in the blood it reduces the oxygen hemoglobin can carry.",

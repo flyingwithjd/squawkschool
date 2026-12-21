@@ -1,23 +1,50 @@
-// Stress and performance (PHAK FAA-H-8083-25C ch 2, 17): a little stress sharpens you, too much and performance falls
-// off fast. Illustrative curve, not data. Slider sets the stress level. Static scene.
-import { slider, row } from "./base.js?v=c7741bf882";
-import { pxScene, T, L, P, C, ACC, INK, GRAY } from "./kit.js?v=c7741bf882";
-const perf = (s) => Math.exp(-((s - 4.5) ** 2) / 8);
-export function mount(host) {
-  let st = 2;
-  const S = pxScene(host, { cls: "stress", corners: { tl: "Stress vs performance · illustrative", tr: "PHAK 2, 17" } }, draw);
-  slider(row(S.F.ctrl), { label: "Stress", min: 0, max: 10, step: 1, value: st, fmt: (v) => (v <= 2 ? "low" : v <= 6 ? "moderate" : "high"), oninput: (v) => { st = +v; S.redraw(); } });
-  function draw(g, W, H, top) {
-    const m = 30, x0 = m, x1 = W - 14, y0 = top + 10, y1 = H - 30, X = (s) => x0 + (s / 10) * (x1 - x0), Y = (p) => y1 - p * (y1 - y0 - 10);
-    L(g, x0, y1, x1, y1, { stroke: GRAY, w: 1 }); L(g, x0, y0, x0, y1, { stroke: GRAY, w: 1 });
-    T(g, X(5), y1 + 18, "more stress →", { size: 11, anchor: "middle", fill: GRAY }); T(g, x0 + 6, y0 + 4, "performance", { size: 11, fill: GRAY });
-    let d = ""; for (let s = 0; s <= 10.001; s += 0.1) d += (s ? "L" : "M") + X(s).toFixed(1) + "," + Y(perf(s)).toFixed(1);
-    P(g, d, { stroke: INK, w: 2 });
-    T(g, X(4.5), Y(1) - 10, "sharp", { size: 11, anchor: "middle", fill: GRAY }); T(g, x0, y1 + 18, "bored", { size: 11, fill: GRAY }); T(g, x1, y1 + 18, "overloaded", { size: 11, anchor: "end", fill: GRAY });
-    C(g, X(st), Y(perf(st)), 7, { fill: ACC });
-    const zone = st <= 2 ? "low" : st <= 6 ? "mid" : "high";
-    S.F.caption(zone === "low" ? "Too little: easy to get complacent" : zone === "mid" ? "Some stress: alert and focused" : "Too much: performance drops fast", zone === "high" ? "Overload" : zone === "mid" ? "The sweet spot" : "Under-stimulated");
-    S.F.explain(`${zone === "high" ? "Cut the load: delegate, use the autopilot if you have one, slow down, or don't fly. Chronic stress or fatigue means staying on the ground." : zone === "mid" ? "A little acute stress sharpens attention. Keep it there by planning ahead and using checklists." : "Low workload, like long cruise legs, invites complacency. Keep scanning and stay ahead of the airplane."} <span class="src">PHAK 2 · PHAK 17 · AIM 8-1-1</span>`);
+// Illustrative attention patterns rather than a score for stress. Keep
+// traffic fixed against the terrain even when the pilot overlooks it.
+import {chips} from "./base.js?v=c7741bf882";
+import {weatherWindow} from "./weather-window.js?v=c7741bf882";
+import {cockpitView} from "./sight-picture.js?v=c7741bf882";
+import {attitude,screw} from "./instrument-art.js?v=c7741bf882";
+import {edge,steel,metal,shadow,bracket} from "./drafting.js?v=c7741bf882";
+import {path,line,group,many,dot,box,label,ink,gold,red,dim,blue} from "./plot.js?v=c7741bf882";
+
+const states={
+  cruise:["Cruise","Eyes outside","A quiet stretch","You’re looking straight ahead. There’s also an airplane to your right. A quiet radio and a stable horizon make it easy to miss traffic at the edge of your scan.",
+    "Use spare time to scan the whole sky, cross-check the instruments and prepare for the next phase."],
+  busy:["Overload","Radio fixation","One task takes over","You’re trying to tune a frequency while answering a passenger. You miss the airplane on the right and drift into a right bank. A late correction can add more work.",
+    "Fly the airplane first. Delay nonessential tasks and ask ATC to stand by if needed. Rebuild the outside scan."],
+  reset:["Simplify","Recheck","Make room to look outside","You’ve deferred the frequency change and asked the passenger to hold questions. Check attitude, look for traffic and monitor the airplane before resuming other tasks.",
+    "A little urgency can focus attention. Too much can narrow it. The brackets illustrate attention in this example."],
+};
+const traffic=group(
+  path("M-20 -1L-6 -3L-1 -6H6L10 -2L18 -1L21 -8H24L23 3L5 4L-14 3Q-21 2 -20 -1Z M-12 -6H8V-4H-12Z",metal,1,ink)+
+  path("M-3 -2L0 -5H5L8 -2Z",shadow,.7,edge)+
+  path("M-11 3L-12 7M3 4L5 7M-22 -4V3",ink,1.15),87,-41,-3,.8);
+function radio(busy){
+  return box(93,158,151,78,"#15273b",steel,6)+box(99,161,139,48,shadow,edge,2)+
+    label(169,177,"STBY",dim,"middle",14)+label(169,203,busy?"121.75":"122.80",busy?gold:ink,"middle",19)+
+    many(2,i=>group(dot(0,0,10,shadow,steel)+dot(0,0,6,edge,steel)+line(0,-9,0,-3,ink,1.5),110+i*118,222,i?40:-12))+
+    many(4,i=>box(132+i*20,217,13,9,"#0b1624",edge,2)+line(134+i*20,221,143+i*20,221,steel,.9));
+}
+function scene(k){
+  const busy=k==="busy",reset=k==="reset",bank=busy?9:0;
+  const panel=attitude(48,200,bank,34)+radio(busy)+
+    box(254,161,95,74,"#142336",edge,6)+screw(260,167)+screw(343,229)+
+    label(301,183,"BANK",dim)+label(301,211,busy?"9° R":"Level",busy?red:ink,"middle",18);
+  const gaze=busy?bracket(87,152,163,90,14,gold):
+    reset?path("M68 158L117 93L228 48",blue,1)+
+      bracket(10,158,76,83,9,gold)+bracket(233,24,66,38,9,gold)+
+      bracket(84,54,62,44,8,gold):
+      bracket(149,44,62,43,9,gold);
+  return cockpitView(1,bank)+group(traffic,180,84,-bank)+panel+gaze;
+}
+
+export function mount(host){
+  const {F,draw}=weatherWindow(host,"attention","Attention",248,"PHAK 2, 17");
+  const phase=chips(F.ctrl,Object.entries(states).map(([key,[name]])=>[key,name]),"cruise",render,{label:"Workload"});
+  function render(){
+    const k=phase.value,[,focus,title,why,action]=states[k];
+    draw(scene(k),focus+". "+why,title,why,action);
   }
-  return { destroy() { S.F.destroy(); } };
+  render();
+  return F;
 }

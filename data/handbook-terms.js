@@ -119,6 +119,11 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Acute stress|fight or flight|stress response",
+  "Chronic stress|long term stress",
+  "Acute fatigue|fatigue|sleep loss",
+  "Skill fatigue|timing disruption|perceptual field|narrow scan",
+  "Chronic fatigue|sleep debt|cumulative fatigue|persistent fatigue",
   "Motion sickness|airsickness|air sickness|motion sick|airsick",
   "Safety Data Sheet|SDS|MSDS|material safety data sheet|chemical exposure|fuel in eyes|avgas splash",
   "Scan|block scan|scanning for traffic|visual scanning|visual scan",
@@ -837,7 +842,6 @@ group("gl9/kinds", "PHAK Glossary, AFH Ch 18", [
 ]);
 
 group("gl17/stress", "PHAK Ch 17", [
-  ["Stress", "A physical and mental response to demands. When demands exceed capacity, attention can narrow and tasks get dropped."],
   ["Stress management", "Notice overload, reduce demands, share work and allow time to recover. Before flight that can mean delaying. In flight an early request for help buys capacity."],
 ]);
 

@@ -1,6 +1,12 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Stress": { def: "The body’s response to demands. A short burst can sharpen attention, but excessive pressure can crowd out important tasks.", src: "PHAK 2 · PHAK 17", page: "gl17/stress" },
+  "Acute stress": { def: "Short-term response to an immediate challenge or threat. Heart rate and breathing may increase as the body prepares to react.", src: "PHAK 17", page: "gl17/stress" },
+  "Chronic stress": { def: "Ongoing demands that overwhelm your ability to cope. They can impair judgment before you notice performance changing.", src: "PHAK 17 · AIM 8-1-1", page: "gl17/stress" },
+  "Acute fatigue": { def: "Short-term tiredness following too little sleep or sustained mental or physical effort. Rest and restorative sleep are important for recovery.", src: "PHAK 17 · AIM 8-1-1", page: "gl17/stress" },
+  "Skill fatigue": { def: "An acute form of fatigue that disrupts the timing of practiced tasks and narrows attention. Your scan can shrink and your control inputs can lose precision.", src: "PHAK 17", page: "gl17/stress" },
+  "Chronic fatigue": { def: "Persistent fatigue that can build when there is too little recovery between demanding days. Seek medical evaluation if rest doesn’t resolve it.", src: "PHAK 17 · AIM 8-1-1", page: "gl17/stress" },
   "Motion sickness": { def: "Nausea or dizziness when motion signals from your eyes, inner ear and body disagree. Tell your instructor, get fresh air, keep your head steady and look outside at a stable reference.", src: "PHAK 17", page: "gl17/mot" },
   "Safety Data Sheet": { def: "The product-specific guide to chemical hazards and handling. Section 4 lists first aid by route of exposure. Have it available when working with fuel, oil and other fluids.", src: "PHAK 17 · OSHA SDS QuickCard", page: "gl17/mot" },
   "Scan": { def: "Looking for traffic in short, regular steps of up to 10 degrees. Pause at least one second per area, check around obstructions and repeat.", src: "AIM 8-1-6", page: "gl17/eyes" },

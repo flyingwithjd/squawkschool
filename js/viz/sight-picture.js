@@ -25,6 +25,7 @@ const windowFrame=path("M0 0H57Q17 54 13 173H0ZM360 0H303Q343 54 347 173H360Z",s
   path("M0 171Q38 150 106 148H255Q322 150 360 171",edge,3)+
   many(7,i=>dot(90+30*i,144,1.1,steel));
 
+export {view as cockpitView};
 function view(pitch,bank){
   const land=box(-180,0,720,240,"#132b35","none",0)+
     group(ridges(0,18),-180,0)+group(ridges(0,18),180,0)+

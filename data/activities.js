@@ -324,7 +324,7 @@ export const ACTIVITIES = {
   "gl17/opt": ["Compare Narrow runway with the reference. Repeat with Wide runway from the same position."],
   "gl17/eyes": ["Step through the blocks and pause in each. Shift your head to check behind the post. Can you find two airplanes?","Try this on the ground. Keep looking at the white airplane as you change your viewing distance.","Advance the replay and choose the traffic that grows larger on the same bearing."],
   "gl17/mot": ["Try Turns and Cruise. What changes when two people feel sick? Then handle a splash on the ramp.","Select a cracked muffler with the heat on. Trace the exhaust path and then cut the heat and admit fresh air."],
-  "gl17/stress": ["Slide from low stress to overload. Watch where performance starts to fall."],
+  "gl17/stress": ["The brackets show where the pilot is looking. Switch to Overload. What slips out of the scan?","Compare Sleep debt and Still tired. Can Thursday night alone tell you whether to fly?"],
   "gl17/dehyd": ["Compare the signs of dehydration and heatstroke. Which clue changes the urgency?"],
   "gl17/alc": ["Move the time forward in both examples. What can’t the clock tell you about fitness to fly?"],
   "gl17/dcs": ["Change the dive profile, then the flight altitude. Compare the two waiting periods."],
