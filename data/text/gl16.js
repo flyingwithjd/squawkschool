@@ -14,26 +14,24 @@ export default {
 <p>Airlines developed [[crew resource management|CRM]] after accidents exposed gaps in teamwork. Bring that habit to a solo flight. Ask another pilot to challenge your plan before departure. Ask ATC for time if a new instruction arrives while you’re busy. You’re still responsible for deciding. <span class="src">PHAK 2 · Risk Management Handbook · AC 60-22</span></p>`,
       viz: { type: "worked", opts: { example: "gl16/why" } },
       kdr: { k: "How time pressure and distraction affect decisions.", d: "Choose a decision point and an alternative before departure.", r: "Assuming experience alone produces good judgment.", codes: ["PA.I.H.K4"] } },
-    { id: "risk", label: "Hazard, risk and the risk matrix · PHAK 2 · RMH 4", title: "A hazard is here now; risk is what it could do",
-      first: { more: "One hazard at a time", text: `A wet runway is a <strong>hazard</strong>. Running past the end is one possible outcome. How <strong>likely</strong> is it, and how <strong>severe</strong> could it be? Find the intersection, then change the plan and see which part of the risk changes.</p><p>These are sample judgments for practice. Make your own assessment with an instructor.` },
-      body: `<p>A <strong>hazard</strong> is a present event, object or circumstance that could contribute to an undesired future event (a forecast of IMC, a tired pilot, a short runway). <strong>Risk</strong> is the future impact of a hazard that isn't controlled or eliminated. <span class="src">PHAK 2</span></p>
-<p>The Risk Management Handbook rates risk by <strong>likelihood</strong> and <strong>severity</strong>. <span class="src">RMH 4</span></p>
-<ul><li><strong>Likelihood</strong>: probable (may occur several times), occasional (may occur sometime), remote (unlikely but possible), improbable (highly unlikely).</li>
-<li><strong>Severity</strong>: catastrophic (fatalities or total loss), critical (severe injury or major damage), marginal (minor injury or damage), negligible (less than minor).</li></ul>`,
+    { id: "risk", label: "Hazard, risk and the risk matrix · PHAK 2 · RMH 4", title: "What changes when you choose a longer runway?",
+      first: { more: "One hazard at a time", text: `A short, wet runway is a [[hazard|Hazard]]. You could run off the end. How <strong>likely</strong> is that, and how <strong>severe</strong> could the damage be? Those two judgments give you the [[risk|Risk]].</p><p>See which part changes when you pick a longer, dry runway. The ratings here are examples to discuss with an instructor.` },
+      body: `<p><strong>Separate the condition from its consequences.</strong> A wet runway can reduce braking. Trees close to the far end can make an overrun more damaging. Name the event you’re rating so you and your instructor are judging the same thing. <span class="src">PHAK 2</span></p>
+<p>To read the [[risk matrix|Risk matrix]], pick a row and a column. <span class="src">RMH 4</span></p>
+<ul><li><strong>Likelihood</strong> runs from probable (could happen several times) through occasional (could happen sometime) and remote (unlikely but possible) to improbable (highly unlikely).</li>
+<li><strong>Severity</strong> runs from catastrophic (fatalities or total loss) through critical (severe injury or major damage) and marginal (minor injury or damage) to negligible (less than minor).</li></ul>`,
       viz: { type: "riskmatrix" },
-      body2: `<p><strong>Read the result.</strong> High or serious means no-go on this matrix. Change the plan and reassess. At medium or low, still look for ways to reduce the risk. A rating for one hazard can’t establish whether the whole trip is safe. <span class="src">RMH 4</span></p>
-<p><strong>The six-step process</strong> (PHAK Fig 2-3): <span class="src">PHAK 2</span></p>
-<ol><li>Identify hazards.</li>
-<li>Assess risks.</li>
-<li>Analyze controls.</li>
-<li>Make control decisions.</li>
-<li>Use controls.</li>
-<li>Monitor results.</li></ol>
-<p><strong>Four principles</strong>: <span class="src">PHAK 2</span></p>
-<ul><li>Accept no unnecessary risk.</li>
-<li>Make risk decisions at the right level. You're PIC, so don't let ATC or passengers decide for you.</li>
-<li>Accept risk when the benefits outweigh the costs.</li>
-<li>Build risk management into every stage of planning and flight.</li></ul>`,
+      body2: `<p><strong>Read the result.</strong> On this matrix, high or serious means change the plan before going. Rate the [[residual risk|Residual risk]] again. At medium or low, still look for ways to reduce it. You’ve assessed just one hazard. Check the rest of the flight too. <span class="src">RMH 4</span></p>
+<p><strong>More stopping room</strong> can lower the chance of an overrun while trees beyond the pavement keep the potential damage high. Check the new cell. Sometimes one step across the matrix leaves you in the same color band.</p>
+<p><strong>When two ratings seem equally plausible, use the more conservative one.</strong> A meeting at the destination can tempt you to call something remote without any new evidence. Ask what actually changed. <span class="src">RMH 4</span></p>
+<p>Run the six steps of [[risk management|Risk management]] on the wet runway. <span class="src">PHAK 2 Fig 2-3</span></p>
+<ol><li><strong>Identify</strong> the short, wet surface.</li>
+<li><strong>Assess</strong> the chance and consequences of an overrun.</li>
+<li><strong>Analyze controls.</strong> Compare delaying with using a different airport.</li>
+<li><strong>Decide.</strong> Pick the longer, dry field after checking performance, weather and fuel.</li>
+<li><strong>Act.</strong> Change course and brief the new arrival.</li>
+<li><strong>Monitor.</strong> Rain reaches the new field. Recheck the plan while you still have options.</li></ol>
+<p>Four principles apply throughout the flight. Avoid unnecessary risk, make decisions at the appropriate level, weigh the benefits against the costs and keep managing risk as conditions change. As PIC, listen to others and own the decision. <span class="src">PHAK 2</span></p>`,
       kdr: { k: "Hazard versus risk; likelihood and severity; the risk management process.", d: "Rate a hazard on the matrix and pick controls.", r: "Skewing the assessment to justify going.", codes: ["PA.I.H.K4", "PA.II.B.S4", "PA.I.D.R4"] } },
     { id: "pave", label: "PAVE, personal minimums, external pressures · PHAK 2", title: "PAVE, personal minimums and external pressures",
       body: `<p>The four PAVE categories cover the whole flight. The <a href="#/lesson/ad1">Fitness and Risk</a> unit drills them; here's how they fit together. Set <strong>personal minimums</strong> for each one. Agree on a conservative limit with your instructor before the flight. A 15-knot demonstrated crosswind in a handbook does not cancel your own 10-knot limit. A single landing in 10 knots doesn’t prove you can repeat it in gusts or on a narrow runway. Build proficiency with an instructor before raising the limit. <span class="src">PHAK 2</span></p>`,
@@ -147,6 +145,14 @@ export default {
 };
 
 export const reasoning = {
+  "risk": {
+    question: "Why does a backup chart change the rating if the tablet can still overheat?",
+    why: "The tablet is still sitting in the sun. The chance of shutdown stays the same. A current chart you can read and reach reduces the harm from losing the screen.",
+    change: "What if the backup chart is packed under the baggage?",
+    answer: "You may be unable to reach it in flight. Put a usable backup within reach and locate yourself on it before relying on that lower rating.",
+    find: "hazard vs risk,how to read a risk matrix,likelihood vs severity,tablet failure,residual risk,skewing",
+    source: "RMH 4 · PHAK 2",
+  },
   "why": {
     question: "Why can an earlier stop become harder to choose as you get closer to home?",
     why: "The time you’ve invested and a friend waiting for you can start to feel like reasons to press on. Neither changes the wind or the daylight. An earlier decision point also leaves fuel and time to turn.",

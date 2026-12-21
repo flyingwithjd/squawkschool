@@ -119,6 +119,8 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Risk matrix|risk assessment matrix",
+  "Residual risk|remaining risk",
   "Judgment|pilot judgment|good judgement|aeronautical judgment",
   "Decision point|diversion trigger|decision trigger",
   "Third-class medical certificate|third class medical|medical certificate duration|third-class medical",
@@ -830,9 +832,7 @@ group("gl16/why", "PHAK Ch 2", [
 ]);
 
 group("gl16/risk", "PHAK Ch 2", [
-  ["Risk", "The possible loss from a hazard, judged by both likelihood and severity. A rare engine failure matters very differently over open fields and mountains at night."],
   ["Risk elements", "Sources of risk include the pilot, aircraft, environment and external pressures. Several individually manageable problems can combine."],
-  ["Risk management", "Identify hazards, judge the consequences and likelihood, choose controls and check the risk left after using them."],
   ["Poor judgment chain|error chain", "A succession of choices that removes escape options. Stopping for fuel early can break the chain before weather and darkness join it."],
 ]);
 

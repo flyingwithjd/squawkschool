@@ -1,6 +1,11 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Hazard": { def: "Something you can identify now that could cause trouble. A wet runway is a hazard. An overrun is a possible outcome.", src: "PHAK 2 · RMH 4", page: "gl16/risk" },
+  "Risk": { def: "The potential loss from a hazard. Consider both the chance of a specific outcome and the harm it could cause. An engine failure over water can have more severe consequences than one within gliding range of a suitable field.", src: "PHAK 2 · RMH 4", page: "gl16/risk" },
+  "Risk matrix": { def: "A table for estimating risk. Cross the likelihood of an event with the severity of its consequences. The result depends on the quality of both judgments.", src: "RMH 4", page: "gl16/risk" },
+  "Residual risk": { def: "The risk left after applying a control. A longer runway can reduce the chance of an overrun, but a tailwind may take away that extra margin.", src: "RMH 4", page: "gl16/risk" },
+  "Risk management": { def: "Find hazards, assess their risks, choose and use controls, then monitor the results. Reassess whenever conditions change.", src: "PHAK 2 · RMH 4", page: "gl16/risk" },
   "Judgment": { def: "Weighing the information and choices you have at the time. Review the decision even after a safe landing. Practice and feedback can improve it.", src: "PHAK 2", page: "gl16/why" },
   "Decision point": { def: "A time, place or condition at which you’ll reassess the plan while a safe alternative is still available. Set it early enough to act on the result.", src: "PHAK 2 · Risk Management Handbook", page: "gl16/why" },
   "Third-class medical certificate": { def: "A common FAA medical for student and private privileges. Its normal duration depends on age at the examination. Check for restrictions and assess whether you are fit today.", src: "14 CFR 61.23(d), 61.53", page: "gl17/med" },

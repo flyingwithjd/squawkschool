@@ -330,7 +330,7 @@ export const PROMPTS = {
   "gl17/med": ["Which date and which age would you use to work out how long the medical is valid for these privileges?", "Which birthday"],
 
   "gl16/why": ["What limit could you set before departure to keep a promise from influencing your decision in flight?", "Recognize pressure"],
-  "gl16/risk": ["Leave severity unchanged and reduce likelihood. How does the risk assessment change?", "Severity:"],
+  "gl16/risk": ["Leave severity unchanged and reduce likelihood. How does the risk assessment change?", "More stopping room"],
   "gl16/pave": ["Which backup plan would remove the pressure to arrive on time in this example?", "backup plan"],
   "gl16/three": ["Pick one hazard. How would you move from recognizing it to choosing what to do about it?", "Perform with TEAM"],
   "gl16/p5": ["At the midpoint of a flight, which of the five factors might have changed since takeoff?", "midpoint of"],

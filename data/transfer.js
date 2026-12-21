@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl16-05": [
+    "Two runways have the same surface and length. One has a wall just beyond the end. What does the wall most directly change for an overrun?",
+    "How severe the consequences could be", "How likely the brakes are to lose grip",
+    "The wall makes leaving the pavement more dangerous. Surface condition and braking performance affect whether you can stop in time.", "RMH 4 · PHAK 2"
+  ],
   "gl16-01": [
     "You planned to turn back if the cloud base kept lowering at a checkpoint. It has, but another pilot says the route was open earlier. Which evidence should drive your decision?",
     "Use the current trend and the limit you briefed", "Use the earlier crossing as proof the route is open",

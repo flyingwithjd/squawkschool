@@ -3,6 +3,10 @@
 import { htmlScene } from "./kit.js?v=c7741bf882";
 import { h } from "../core/util.js?v=c7741bf882";
 
+import { ink,dim,bg,blue,red,gold,line,path,dot,group,box,arrow,many } from "./plot.js?v=c7741bf882";
+import { metal,steel,edge,shadow,overhead } from "./drafting.js?v=c7741bf882";
+import { river,town,hills,lake,runwayIcon } from "./map-ink.js?v=c7741bf882";
+
 const likelihood = [
   ["Probable","Prob.","could happen repeatedly"],
   ["Occasional","Occas.","could happen sometime"],
@@ -43,9 +47,9 @@ export const examples = [
     revised:"The chance drops, but the consequences are still catastrophic. This option is still a no-go. Delay or cancel."
   },
   {
-    key:"Charts", title:"Losing access to a chart",
+    key:"Charts", title:"Tablet shuts down",
     start:[1,1], end:[1,3],
-    brief:"All your charts are on one tablet that could overheat. Can you limit the harm if it shuts down?",
+    brief:"The tablet in direct sun holds all your charts. How could you limit the harm if it overheats?",
     action:"Add current paper charts",
     change:"You laid out current paper charts before departure. What happens now if the tablet fails?",
     initial:"Without another way to check the route, a tablet shutdown could lead to a serious navigation error.",
@@ -53,41 +57,54 @@ export const examples = [
   }
 ];
 
-const own = new URL("../../assets/skyhawk-overhead.png",import.meta.url).href;
-const plane = (x,y) => `<image x="${x-23}" y="${y-32}" width="46" height="64" transform="rotate(90 ${x} ${y})" href="${own}"/>`;
-const gold = "#ffb54f", edge = "#68829e";
-function sketch(key,after){
-  if(key==="Runway"){
-    const width=after?272:185;
-    return `<rect x="24" y="22" width="${width}" height="40" rx="2" fill="#1b3046" stroke="${edge}"/>
-      <path d="M35 25v34m${width-22} -34v34" stroke="#b8cee6" stroke-width="9" stroke-dasharray="3 2"/>
-      <path d="M52 42h${width-56}" stroke="#9cb3cd" stroke-width="2" stroke-dasharray="13 12"/>
-      ${after?"":'<path d="M54 31h14m-9 4h31m39 18h33m-22 4h8m-3-27h20m-8 4h22" stroke="#6caddc"/>'}
-      <path d="M125 42H${width+6}" stroke="${gold}" stroke-width="2.5"/><path d="M${width} 36l7 6-7 6" stroke="${gold}" fill="none" stroke-width="2"/>
-      ${plane(88,42)}`;
-  }
-  if(key==="Weather"){
-    return `<g fill="#17293c" stroke="${edge}">
-        <path d="M65 0l51 27 27-8 30 19 43-23L250 0"/><path d="M97 0l24 15 23-6 30 17L218 0"/>
-      </g>
-      <path d="M101 33q-8-16 19-16 20-18 45-4 22-10 38 7 25-4 16 12 9 12-17 14-18 8-35 0-23 9-41 0-34 0-25-13z" fill="#afcde4" fill-opacity=".17" stroke="#b2c8df"/>
-      <path d="M65 30H285" stroke="${after?edge:gold}" stroke-width="2" stroke-dasharray="6 5"/>
-      ${after?`<path d="M65 30l45 38h122l53-38" stroke="${gold}" stroke-width="2" fill="none"/>`:""}
-      <circle cx="285" cy="30" r="5" stroke="${gold}" fill="#0e1721" stroke-width="2"/>${plane(36,30)}`;
-  }
-  return `<g transform="translate(${after?32:99} 7)">
-    <rect width="122" height="70" rx="8" fill="#132438" stroke="${edge}"/>
-    <rect x="6" y="5" width="106" height="60" rx="3" fill="#09131e" stroke="#283e57"/>
-    <circle cx="117" cy="35" r="1.5" fill="${edge}"/>
-    <path d="M59 17L39 51H79Z M59 28v10m0 4v3" stroke="${gold}" stroke-width="2" fill="none"/>
-    </g>${after?`<g transform="translate(183 12)">
-      <path d="M0 8l37-8 34 9 33-8v55l-33 8-34-10-37 8z" stroke="#a8c3de" fill="#1b2d42"/>
-      <path d="M37 0v54m34 10V9m-65 37 14-9-2-14 22-8 35 31 23-10" stroke="${edge}" fill="none"/>
-      <circle cx="23" cy="24" r="14" stroke="${edge}" fill="none"/>
-      <path d="M23 24l32 16 32-20" stroke="${gold}" stroke-width="2" fill="none"/>
-      <circle cx="23" cy="24" r="3" fill="${gold}"/><circle cx="87" cy="20" r="3" fill="${gold}"/>
-      </g>`:""}`;
+// Given the same aircraft and obstacles, vary pavement and braking room.
+// This is a qualitative comparison, not a landing-distance calculation.
+function strip(dry){
+  const end=dry?279:182;
+  const threshold=x=>many(8,i=>line(x,25+4*i,x+10,25+4*i,ink,2.5));
+  const pool=(x,y,z)=>group(path("M0 0Q12 -3 27 -1L36 1L22 2L15 4L7 2Z","#5988a9",.7,"#264663")+
+    path("M6 0H13 M16 1H25",blue,1),x,y,0,z);
+  const apron=box(42,4,54,10,"#1b3043",edge,1)+path("M69 13V29","#243c52",10)+
+    path("M69 8V18Q69 26 58 31",gold,.9)+many(3,i=>group(
+      box(-7,0,14,9,"#243448",steel,0)+line(-7,5,7,5,dim,.8)+line(-6,9,6,9,ink),51+18*i,1));
+  const forest=many(6,i=>many(4,j=>{
+    const x=end+10+9*j+2*Math.sin(i*7+j*4),y=8+i*13+3*Math.sin(j+3*i);
+    return group(path("M0 -5Q5 -5 4 -1Q6 3 2 4Q-2 7 -4 3Q-7 -1 -4 -3Z","#447276",.9,"#142f37")+
+      path("M-3 -1Q-2 -4 1 -3","#77b0aa",.85),x,y,j*47,.7+.25*Math.cos(i*11+j*8));
+  }));
+  return box(5,15,end-1,49,"#11212e",edge,3)+apron+forest+
+    box(11,20,end-11,39,"#22374d",steel,1)+line(11,22,end,22,metal,.8)+line(11,57,end,57,metal,.8)+
+    threshold(16)+threshold(end-15)+line(35,39.5,end-22,39.5,dim,1.4,"9 10")+
+    (dry?"":pool(30,47,.72)+pool(106,28,.97)+pool(129,49,.79)+pool(37,30,.5))+
+    overhead(78,40,58,90)+arrow(104,39.5,end-19,39.5,gold,2.4,6)+
+    path(`M78 69v7H${end}v-7`,gold,1.4)+dot(78,76,2.5,gold)+dot(end,76,2.5,gold);
 }
+function valley(around){
+  const cloud=(x,y,z)=>group(path("M-62 5Q-73 -9 -46 -12Q-40 -27 -16 -19Q1 -28 31 -12Q60 -16 64 0Q69 9 45 11Q31 24 6 16Q-16 23 -36 10Q-52 15 -62 5Z",metal,1,"#cbe4ff44")+
+    path("M-39 -7Q-35 -17 -18 -13Q4 -24 20 -11 M25 8Q38 10 43 5",ink,.9),x,y,0,z);
+  return river("M3 59Q21 56 39 66T82 68C103 50 109 69 125 60S147 44 144 33Q142 22 157 5",2.5)+
+    town(54,62,.58,19)+lake(233,52,.53,-18)+hills(116,22,.55,19,"#53655f")+hills(182,13,.74,4,"#525e5e")+
+    cloud(167,22,1.05)+cloud(104,29,.72)+
+    line(44,28,297,28,around?dim:gold,around?1.2:2,"6 4")+
+    (around?path("M44 28L107 74H230L297 28",shadow,5)+path("M44 28L107 74H230L297 28",gold,2)+
+      dot(107,74,3,bg,gold,1.6)+dot(230,74,3,bg,gold,1.6):"")+
+    runwayIcon(297,28,42,gold,9)+overhead(24,28,49,around?125:90);
+}
+function charts(backup){
+  const route=lake(25,11,.45)+town(83,39,.39,16)+hills(62,14,.205)+
+    river("M0 37Q24 25 30 36T67 41Q83 31 99 34",1.4)+
+    dot(20,28,14,"none",steel,.9)+path("M20 28L53 39L85 13",gold,1.6)+
+    dot(53,39,2.5,bg,gold)+runwayIcon(20,28,55,blue,5)+runwayIcon(85,13,120,blue,5);
+  const heat=path("M-4 5V-12A4 4 0 0 1 4 -12V5A8 8 0 1 1 -4 5Z",metal,1.4,shadow)+
+    dot(0,12,5.4,red)+line(0,12,0,-9,red,4)+
+    many(3,i=>line(7,-11+5*i,12,-11+5*i,metal,1.4));
+  const screen=box(0,0,122,73,"#172a40",steel,8)+box(6,5,106,63,shadow,edge,4)+dot(117,36,1.6,steel)+
+    group(route,9,10)+box(6,5,106,63,"#040d1c9e","none",4)+dot(59,36,26,shadow,red,1.25)+group(heat,56,33);
+  const paper=path("M0 8L37 0L72 10L106 1V58L72 67L37 57L0 65Z",metal,1.3,"#1a3145")+
+    path("M0 8L37 0V57L0 65Z M72 10L106 1V58L72 67Z",steel,.8,"#9cd8ff11")+group(route,4,7);
+  return group(screen,backup?23:99,5)+(backup?group(paper,189,9):"");
+}
+const sketch=(key,after)=>key==="Runway"?strip(after):key==="Weather"?valley(after):charts(after);
 
 export function mount(host){
   const {F,body}=htmlScene(host,{cls:"risk-lab"});
