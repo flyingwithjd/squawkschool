@@ -2,7 +2,7 @@
 export const SCEN3 = {
   fl1: [
     { id: "mag", t: "A big drop on the mag check", reading: "fl1/run", acs: ["PA.II.B.R2", "PA.II.A.R2"], src: "AFH 2 · PHAK 7 · Aircraft POH",
-      set: "During the run-up the engine loses 250 RPM when you select the left magneto. The drop is well outside this airplane’s published limit. The engine sounds smooth again on BOTH.",
+      set: "During the run-up at 1,800 RPM on BOTH, the engine loses 250 RPM when you select the left magneto. The drop is well outside this airplane’s published limit. The engine sounds smooth again on BOTH.",
       steps: [
         { q: "What’s your next step?", o: [
           ["Stop the departure and use the POH checks.", "best", "A plug may be fouled or there may be another fault. Use only approved troubleshooting within your training. If unresolved, get maintenance help."],

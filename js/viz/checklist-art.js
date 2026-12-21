@@ -1,5 +1,6 @@
 // Lightweight line drawings. All motion follows input, with no render loop.
 // Text equivalents of instrument readings and discrepancies are in the card.
+import { sampleCup as cup } from "./sample-cup.js?v=c7741bf882";
 import { esc } from "../core/util.js?v=c7741bf882";
 const planePath=new URL("../../assets/skyhawk-plan.png",import.meta.url).href;
 const rampPath=new URL("../../assets/skyhawk-ramp.webp",import.meta.url).href;
@@ -66,18 +67,6 @@ function pitot(covered,blocked,heat){
        txt(83,99,"COVER",gold,13)+path("M31 62H80M32 62l7-6m-7 6 7 6",gold,2)
      :path("M44 97L23 119V129M122 112L158 132H184",gold)+txt(45,145,"INLET",gold)+txt(210,136,"DRAIN",blocked?warn:gold))+
     (heat?path("M82 72q-8-8 0-16t0-11m18 27q-8-8 0-16t0-11m18 27q-8-8 0-16t0-11",gold,2):"");
-}
-function cup(full,fault,sediment){
-  const fluid=full?path("M92 60H188L181 133Q140 143 99 133Z",blue,1.3,"#316a9d")+
-    path("M92 60Q140 68 188 60M100 126L96 67",blue)+
-    (fault?(sediment?repeat(18,i=>dot(108+(31*i)%66,127-(7*i)%15,"#182431")):
-      path("M98 115Q142 121 182 115L181 133Q140 143 99 133Z","#d7ebff",1.3,"#b8d2e0")+
-      circle(158,110,4,"#eef8ff","#b8d2e0",1)+circle(112,107,3,"#dfeeff","#b8d2e0",1)):""):"";
-  return path("M43 13H237M57 20H223M87 12L98 20M187 13L198 20",faint)+
-   box(123,13,34,12,metal,dark,4)+box(131,24,18,7,metal,dark,1)+path("M140 34V72",faint,2)+
-   path("M90 42L97 135Q140 147 183 135L190 42",metal,1.8,"#d8eaff0c")+fluid+
-   box(85,39,110,7,metal,dark,2)+repeat(6,i=>path(`M${176+i} ${119-12*i}h${i%2?6:11}`,"#bed4ea",1.2))+
-   path("M102 50L108 121",metal,1.2)+(!full?path("M207 80V45l-6 7m6-7 6 7",gold,2):"");
 }
 // This is a row of sample cups. It deliberately makes no claim about the
 // exact location or spacing of the drains on a particular airframe.

@@ -3,6 +3,7 @@
 // performance instruments follow a moment later (PHAK 3 / AFH attitude flying). Readings are examples, not POH numbers.
 // Faces are simplified from the PHAK Ch 8 figures and a round-gauge C172S panel.
 // Airspeed markings reuse the V-speeds dial (C172S POH Fig 2-2); tachometer markings are C172S POH Fig 2-3 (sea-level green arc).
+import { tachAngle as tA, airspeedAngle as asA } from "./dial-scales.js?v=c7741bf882";
 import { frame, chips, FAINT, FAINT2 } from "./base.js?v=c7741bf882";
 import { s, h, reduced } from "../core/util.js?v=c7741bf882";
 import { rich } from "../core/rich.js?v=c7741bf882";
@@ -43,7 +44,6 @@ const finish = (el) => { el.querySelectorAll(":scope > text").forEach((t) => { t
 const needle = (g, a, len, w = 3.2) => { const n = s("g", { transform: `rotate(${a})` }, g); s("path", { d: `M${-w},14 L${-w * 0.7},${-len + 8} L0,${-len} L${w * 0.7},${-len + 8} L${w},14 Z`, fill: INK }, n); return n; };
 
 // Airspeed: same geometry as the V-speeds dial (30–180 KIAS over ±150°)
-const asA = v => v<30 ? -170+v*2/3 : -150+(v-30)*2;
 export { asi, alt, vsi, ai };
 function asi(v) { const el = base(`Airspeed indicator reading ${v} knots`);
   ticks(el, (mark) => {
@@ -119,7 +119,6 @@ function ai(pitch = 0) { const el = base(`Attitude indicator, wings level, pitch
   s("circle", { cy: 4, r: 3.6, fill: INK }, el); return el; }
 
 // Tachometer: RPM x 100, green arc 2,100–2,500 (sea level), red line 2,700 (POH Fig 2-3)
-const tA = (rpm) => -135 + (rpm / 3500) * 270;
 function tach(rpm) { const el = base(`Tachometer reading ${rpm} RPM`);
   ticks(el, (mark) => {
     for (let r = 0; r <= 3500; r += 100) mark(tA(r), r % 500 ? 85 : 79, 91, r % 500 ? 1.2 : 2);
