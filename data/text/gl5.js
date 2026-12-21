@@ -51,11 +51,12 @@ export default {
       viz: { type: "densalt", opts:{chart:true} },
       kdr: { k: "Pressure and density altitude; their effect on performance.", d: "Compute pressure altitude before using the POH tables.", r: "Hot, high and heavy takeoffs.", codes: ["PA.I.F.K2a"] } },
     { id: "perf", label: "Takeoff and landing · POH 5", title: "Takeoff and landing distance",
-      body: `<p>The POH tables give the ground roll and the distance to clear a 50 ft obstacle for pressure altitude and temperature at maximum weight. Their notes adjust for wind and surface. Try a hot day at a high field, then add a tailwind.</p>`,
+      body: `<p>You have 1,900 ft of pavement. At 3,000 ft pressure altitude and 20 °C in calm air, the chart shows 655 ft of roll <strong>after touchdown</strong> for a 2,550 lb Skyhawk. Can you still count on that runway if you cross the threshold at 50 ft and land with the flaps up?</p>`,
       viz: { type: "perf" },
-      body2: `<p>Tables assume the technique in the POH, a new airplane, and a paved, level, dry runway. Slope, wet grass, soft ground, a tired engine or a late rotation all add distance that the chart does not show. Many instructors teach a personal margin on top of the book number. <span class="src">PHAK 11 · ACS PA.I.F.R3</span></p>
-<p><strong>14 CFR 91.103, preflight action</strong>: before every flight you must become familiar with all available information, including runway lengths at the airports you'll use and takeoff and landing distance data. For IFR or a flight outside the vicinity of an airport, that also includes weather reports and forecasts, fuel requirements, alternatives if the flight can't be completed as planned, and known ATC traffic delays. <span class="src">14 CFR 91.103</span></p>
-<p><strong>Read the fine print before the grid.</strong> Match aircraft, weight, flap setting, technique, wind, surface, slope and units. A chart for a dry, level, paved runway does not supply a correction for standing water. Leave the calculation unfinished if a required adjustment has no support. Choose another option or obtain applicable data. <span class="src">PHAK 11 · PHAK Appendix A · 14 CFR 91.103</span></p>`,
+      body2: `<p><strong>Keep track of the starting point.</strong> With full flaps, the table gives 1,460 ft from 50 ft to a stop, including the 655 ft roll. With the flaps up, add 9 KIAS to the 61 KIAS approach speed and 35% to the distances. That makes 1,971 ft total. You are 71 ft short even before adding a safety margin. <span class="src">C172S POH Sec 5 · Fig 5-11</span></p>
+<p><strong>Tables assume specific conditions.</strong> This handbook uses an airplane and engine in good condition. Match weight, configuration, technique, pressure altitude and outside temperature. The starting figures here assume calm wind and a dry, paved, level runway. The landing chart calls for maximum braking. A late touchdown or gentler braking uses up more pavement. <span class="src">C172S POH Sec 5 · ACS PA.I.F.R3</span></p>
+<p><strong>Read each note.</strong> For takeoff at 2,000 ft pressure altitude and 20 °C the 2,550 lb chart shows 1,195 ft of roll and 2,035 ft to clear 50 ft. With 9 kt straight down the runway as a headwind, reduce both by 10%. On dry grass, add 15% of ground roll for takeoff or 45% of ground roll for landing. Standing water? Get applicable data or change the plan. <span class="src">C172S POH Sec 5 · Fig 5-5, 5-11</span></p>
+<p><strong>Before every flight</strong> the pilot in command must review all available information for the flight, including runway lengths at the airports to be used and takeoff and landing distance data. Use the approved flight manual’s data when such a manual with those data is required. Otherwise, use reliable information appropriate to the airplane and conditions. For any IFR flight or a flight beyond the vicinity of an airport, also review weather reports and forecasts, fuel requirements, alternatives if the plan falls through and known delays advised by ATC. <span class="src">14 CFR 91.103</span></p>`,
       kdr: { k: "Using performance tables and their notes.", d: "Compute takeoff and landing distance for the conditions.", r: "Differences between calculated and actual performance.", codes: ["PA.I.F.S2", "PA.I.F.R3"] } },
     { id: "scn", label: "Flight decisions", title: "Will the numbers work today?",
       body: `<p>A heavier load, a hot afternoon and a grass runway each change the calculation.</p>`,
@@ -65,6 +66,14 @@ export default {
 };
 
 export const reasoning = {
+  "perf": {
+    question: "Could a longer runway be the worse choice for takeoff?",
+    why: "Consider 2,300 ft to a 50 ft obstacle with 4 kt of tailwind, or 2,100 ft with a 9 kt headwind and the same obstacle. For the 2,035 ft calm-wind example, the handbook gives 2,442 ft with the tailwind and 1,832 ft with the headwind. Only the shorter runway clears that first check. Compare the margins and every other condition before deciding.",
+    change: "Your personal rule calls for at least 20% more distance available than the calculated requirement. Can you count on either option?",
+    answer: "No. Even 1,832 ft × 1.20 calls for 2,199 ft rounded up. Delay or change the plan. A positive book margin can still fall short of your own minimum.",
+    find: "short field,wind components,runway available,tailwind vs headwind,runway performance,personal minimums",
+    source: "PHAK 11 · C172S POH Sec 5",
+  },
   "cruise": {
     question: "The blue drag curve bottoms out at a higher speed than the gold power curve. How can slowing down raise drag yet reduce power?",
     why: "Work through one second. Thrust balances drag in steady level flight. At a slower speed you move a shorter distance that second. Until the power minimum, the shorter distance more than offsets the extra force.",

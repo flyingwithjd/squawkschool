@@ -176,7 +176,7 @@ export const ACTIVITIES = {
   "gl5/speeds": ["Switch between After 1 NM and After 1 minute. Which airplane is higher in each comparison?", "Start at 2,000 ft. Compare the climb to 6,000 ft on a standard day and at 10 °C above standard. Which allowance stays fixed?"],
   "gl5/cruise": ["Compare Least power and Least drag. Find the low point of each curve.", "Compare 2,200 and 2,400 RPM in calm air, then with a 40 kt headwind. Can the faster setting get you farther on 10 gallons?"],
   "gl5/stallchart": ["Select 60° and Hold altitude, then Ease to 1 G. Watch the upward part of lift. Which value changes even with the bank fixed?"],
-  "gl5/perf": ["Choose Landing. Compare paved and grass surfaces with the same weather and runway length."],
+  "gl5/perf": ["Choose Landing and set 1,900 ft available. Hold the full-flap case. Try Flaps up and compare the totals."],
   "gl5/runway": ["Switch between Ground roll and Over 50 ft. Find where each distance measurement starts."],
   "gl5/tochart": ["Follow the line across the chart. Change one input and trace the result to the distance scale."],
   // GL6 · Check the departure plan
@@ -466,7 +466,7 @@ export const OPENERS = {
   "gl5/da": "Imagine leaving the same runway on a standard day and on a hotter day.",
   "gl5/speeds": "Are you trying to clear a nearby obstacle or gain height in the least time?",
   "gl5/cruise": "Compare flying farther with staying aloft longer.",
-  "gl5/perf": "Your destination has a grass strip. How much runway will your airplane need?",
+  "gl5/perf": "How much runway does a flap change cost at your destination?",
   "gl5/runway": "Find the difference between the distance in the air and the distance on the ground.",
   "gl5/tochart": "Read the chart one input at a time, beginning on the left.",
   "gl6/what": "A friend arrives with one more bag just before you leave.",

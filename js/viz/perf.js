@@ -7,16 +7,16 @@ import { path,line,box,dot,label,arrow,many,ink,dim,blue,green,gold,red } from "
 const TO = [[860, 1465, 925, 1575, 995, 1690, 1070, 1810, 1150, 1945], [940, 1600, 1010, 1720, 1090, 1850, 1170, 1990, 1260, 2135], [1025, 1755, 1110, 1890, 1195, 2035, 1285, 2190, 1380, 2355], [1125, 1925, 1215, 2080, 1310, 2240, 1410, 2420, 1515, 2605], [1235, 2120, 1335, 2295, 1440, 2480, 1550, 2685, 1660, 2880], [1355, 2345, 1465, 2545, 1585, 2755, 1705, 2975, 1825, 3205], [1495, 2605, 1615, 2830, 1745, 3075, 1875, 3320, 2010, 3585], [1645, 2910, 1785, 3170, 1920, 3440, 2065, 3730, 2215, 4045], [1820, 3265, 1970, 3575, 2120, 3880, 2280, 4225, 2450, 4615]];
 const LD = [[545, 1290, 565, 1320, 585, 1350, 605, 1380, 625, 1415], [565, 1320, 585, 1350, 605, 1385, 625, 1420, 650, 1450], [585, 1355, 610, 1385, 630, 1420, 650, 1455, 670, 1490], [610, 1385, 630, 1425, 655, 1460, 675, 1495, 695, 1530], [630, 1425, 655, 1460, 675, 1495, 700, 1535, 725, 1570], [655, 1460, 680, 1500, 705, 1535, 725, 1575, 750, 1615], [680, 1500, 705, 1540, 730, 1580, 755, 1620, 780, 1660], [705, 1545, 730, 1585, 760, 1625, 785, 1665, 810, 1705], [735, 1585, 760, 1630, 790, 1670, 815, 1715, 840, 1755]];
 
-const starts={mode:"to",pa:3000,t:20,wind:0,grass:false,rwy:3000};
+const starts={mode:"to",flapsUp:false,pa:3000,t:20,wind:0,grass:false,rwy:3000};
 const whole=n=>Math.ceil(n-1e-8);
 const feet=n=>whole(n).toLocaleString("en-US")+" ft";
 const pct=n=>+(100*n).toFixed(2)+"%";
 const windName=n=>n>0?n+" kt head":n<0?-n+" kt tail":"Calm";
-const modeName=m=>m==="to"?"Takeoff":"Landing";
+const modeName=({mode,flapsUp})=>mode==="to"?"Takeoff":flapsUp?"Landing · flaps up":"Landing · full flaps";
 
 // Keep unrounded intermediate values and show the actual cells the two
 // interpolations used. Don't estimate beyond an edge of the example chart.
-export function shortField({mode,pa,t,wind,grass,rwy}){
+export function shortField({mode,pa,t,wind,grass,rwy,flapsUp=false}){
   if(![pa,t,wind,rwy].every(Number.isFinite)||pa<0||pa>8000||t<0||t>40||wind< -10||wind>30||!["to","ld"].includes(mode))
     throw new RangeError("Outside the practice chart");
   const table=mode==="to"?TO:LD;
@@ -35,8 +35,10 @@ export function shortField({mode,pa,t,wind,grass,rwy}){
   const factor=1-.1*wind/(wind>0?9:2);
   const rate=grass?(mode==="to" ? .15 : .45):0;
   const extra=baseRoll*factor*rate;
-  const roll=baseRoll*factor+extra, total=baseTotal*factor+extra;
-  return {baseRoll,baseTotal,rate,extra,factor,roll,total,margin:rwy-total,cells};
+  // Figure 5-11 note 4 applies the allowance to both landing distances.
+  const flapFactor=mode==="ld"&&flapsUp?1.35:1;
+  const roll=(baseRoll*factor+extra)*flapFactor, total=(baseTotal*factor+extra)*flapFactor;
+  return {baseRoll,baseTotal,rate,extra,factor,flapFactor,roll,total,margin:rwy-total,cells};
 }
 
 function backdrop(){
@@ -46,7 +48,7 @@ function backdrop(){
     many(15,i=>line(24*i,147,24*i+5,136,"#2a414f"));
 }
 
-function profile({mode,wind,rwy,grass},{roll,total,margin},held){
+function profile({mode,wind,rwy,grass,flapsUp},{roll,total,margin},held){
   const take=mode==="to",zero=40,top=70,y=132;
   const scale=Math.max(total,held?.total||0)>5000?8000:5000;
   const x=ft=>zero+280*ft/scale;
@@ -56,7 +58,7 @@ function profile({mode,wind,rwy,grass},{roll,total,margin},held){
   const ruler=scale===5000?5:4;
   const track=take?`M${b} ${y}Q${b+(end-b)*.2} ${y} ${end} ${top}`:
     `M${zero} ${top}Q${a-(a-zero)*.27} ${y} ${a} ${y}`;
-  return label(13,23,take?"TAKEOFF":"LANDING",ink,"start",14)+
+  return label(13,23,take?"TAKEOFF":flapsUp?"FLAPS UP":"LANDING",ink,"start",14)+
     label(347,23,windName(wind),gold,"end",14)+
     (wind?arrow(wind>0?227:156,18,wind>0?156:227,18,gold,2.4,9):"")+
     line(zero,top,327,top,"#536f8a",.85,"3 5")+
@@ -69,7 +71,7 @@ function profile({mode,wind,rwy,grass},{roll,total,margin},held){
     line(a,y,b,y,gold,5)+dot(a,y,3.4,gold)+dot(b,y,3.4,gold)+
     (end>limit?line(limit,y+12,end,y+12,red,3,"4 3"):"")+
     aircraft(marker,top-11,66,take?9:-2,true)+dot(marker,top,3,blue)+
-    label(marker+(marker>180?-42:42),top-7,"50 ft",blue,marker>180?"end":"start",14)+
+    label(marker+(marker>180?-42:42),top-7,take?"50 ft":flapsUp?"50 ft · 70 KIAS":"50 ft · 61 KIAS",blue,marker>180?"end":"start",14)+
     line(zero,160,end,160,color,2)+
     path(`M${zero} 155v10M${end} 155v10`,color,1.5)+
     (held?path(`M${x(held.total)} 151v20`,"#ebf1ff",2,"none","2 3"):"")+
@@ -85,12 +87,13 @@ function explain(st,c){
   const rows=c.cells.map(r=>`<tr><td>${feet(r.pa)}</td><td>${r.t} °C</td><td>${feet(r.roll)}</td><td>${feet(r.total)}</td></tr>`).join("");
   const how=c.cells.length===1?"Read both distances from this row.":
     `Interpolate between these cells for ${feet(st.pa)} pressure altitude at ${st.t} °C. That gives ${feet(c.baseRoll)} on the ground and ${feet(c.baseTotal)} total.`;
+  const flap=c.flapFactor===1?"":" For flaps up, add 9 KIAS to the 61 KIAS approach speed and increase both distances by 35%.";
   const assume=st.mode==="to"?
     "Figure 5-5. Flaps 10°, full power before brake release, lift off at 51 KIAS, 56 KIAS at 50 feet. Follow the handbook for mixture at higher fields.":
-    "Figure 5-11. Full flaps, power off, 61 KIAS at 50 feet and maximum braking.";
+    "Figure 5-11 starts with full flaps, power off, 61 KIAS at 50 feet and maximum braking.";
   return `<p><strong>1 · Calm, paved, level and dry</strong><br>${how}</p>
     <table aria-label="Short-field chart values"><thead><tr><th>PA</th><th>Temp</th><th>Roll</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>
-    <p><strong>2 · Wind and surface</strong><br>${wind}${extra} The wind note allows 10% less distance for each 9 knots of headwind. Add 10% for each 2 knots of tailwind, up to 10 knots.</p>
+    <p><strong>2 · Wind, surface and flaps</strong><br>${wind}${extra}${flap} The wind note allows 10% less distance for each 9 knots of headwind. Add 10% for each 2 knots of tailwind, up to 10 knots.</p>
     <p><strong>3 · Compare the total</strong><br>${feet(st.rwy)} available − ${feet(c.total)} required = ${feet(st.rwy-whole(c.total))}. Assume a 50-foot obstacle at the departure end for takeoff or a 50-foot threshold crossing on landing. No safety allowance is included. Required distances display rounded up to the foot. Calculations use unrounded values.</p>
     <p class="pf-source">Cessna 172S Nav III · 2,550 lb · Short field · ${assume} Distances are scaled. The profile and height are schematic. Practice only. Use your airplane’s current handbook, procedures and a suitable margin.</p>`;
 }
@@ -121,6 +124,7 @@ export function mount(host,{draft={}}={}){
   controls.append(save,reset);
   const modes=chips(F.ctrl,[["to","Takeoff"],["ld","Landing"]],state.mode,v=>{state.mode=v;update();},{label:"Mode"});
   const surfaces=chips(F.ctrl,[["paved","Paved, dry"],["grass","Dry grass"]],state.grass?"grass":"paved",v=>{state.grass=v==="grass";update();},{label:"Surface"});
+  const flaps=chips(F.ctrl,[["full","Full flaps"],["up","Flaps up"]],state.flapsUp?"up":"full",v=>{state.flapsUp=v==="up";update();},{label:"Landing configuration"});
   const ranges=[];
   const input=(key,label,min,max,step,fmt)=>ranges.push([key,slider(F.ctrl,{label,min,max,step,value:state[key],fmt,oninput(v){state[key]=v;update();}})]);
   input("pa","Pressure altitude",0,8000,100,feet);
@@ -134,7 +138,8 @@ export function mount(host,{draft={}}={}){
     const c=shortField(state),held=draft.held;
     live.innerHTML=profile(state,c,held);
     const {roll,total,margin}=c;
-    const name=modeName(state.mode);
+    flaps.el.hidden=state.mode!=="ld";
+    const name=modeName(state);
     meters.forEach((v,i)=>v.textContent=feet([roll,total,state.rwy-whole(total)][i]));
     stats.classList.toggle("pf-short",margin<0);
     art.setAttribute("aria-label",`${name}. ${feet(roll)} ground roll. ${feet(total)} total over 50 feet. ${feet(state.rwy)} available. ${feet(state.rwy-whole(total))} margin.`);
@@ -150,7 +155,7 @@ export function mount(host,{draft={}}={}){
   }
   save.onclick=()=>{
     draft.held=draft.held?null:{total:shortField(state).total,
-      name:[modeName(state.mode),feet(state.pa)+" PA",state.t+" °C",windName(state.wind),state.grass?"grass":"paved"].join(" · ")};
+      name:[modeName(state),feet(state.pa)+" PA",state.t+" °C",windName(state.wind),state.grass?"grass":"paved"].join(" · ")};
     update();
   };
   reset.onclick=()=>{
@@ -158,6 +163,7 @@ export function mount(host,{draft={}}={}){
     draft.held=null;
     modes.set(state.mode);
     surfaces.set("paved");
+    flaps.set("full");
     for(const [key,control] of ranges)control.set(state[key],false);
     update();
   };

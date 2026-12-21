@@ -34,10 +34,19 @@ for(const mode of ["to","ld"])for(let pa=0;pa<=8000;pa+=100)for(let t=0;t<=40;t+
     near(a.total,still.total*(1-wind/(wind<0?20:90)));
     assert.ok(a.total<previous&&a.roll>0&&a.roll<a.total&&g.total<8000);
     previous=a.total;
-    count+=2;
+    for(const grass of [false,true]){
+      const plain=grass?g:a;
+      const up=shortField({...v,flapsUp:true,grass});
+      const multiplier=mode==="ld"?1.35:1;
+      near(up.roll,plain.roll*multiplier);
+      near(up.total,plain.total*multiplier);
+      near(up.margin,3000-plain.total*multiplier);
+      assert.ok(up.total<8000);
+    }
+    count+=4;
   }
 }
-console.log(count,"wind, elevation, temperature and surface combinations");
+console.log(count,"wind, elevation, temperature, surface and flap selections");
 await diagramTest(async({p,width,open,press,fit})=>{
   const f=await open("wx1/perf",".field-distance");
   const values=()=>f.locator(".pf-stats b").allTextContents();
@@ -78,6 +87,27 @@ await diagramTest(async({p,width,open,press,fit})=>{
   assert.equal(await f.locator(".pf-compare").isVisible(),false);
   assert.equal(await f.locator(".pf-detail tbody tr").count(),1);
   await check();
+  const lesson=await open("gl5/perf",".field-distance");
+  assert.equal(await lesson.locator("[data-v=up]").isVisible(),false);
+  await sel("ld");
+  await press(lesson.locator(".pf-save"));
+  await sel("up");
+  assert.deepEqual(await values(),["885 ft","1,971 ft","1,029 ft"]);
+  assert.match(await lesson.locator(".pf-compare").innerText(),/511 ft farther.*full flaps/);
+  assert.match(await lesson.locator(".stage").textContent(),/70 KIAS/);
+  await press(lesson.locator("summary"));
+  await lesson.locator(".pf-math p").first().waitFor();
+  assert.match(await lesson.locator(".pf-detail").innerText(),/9 KIAS.*35%/);
+  await fit(lesson);
+  await sel("to");
+  assert.equal(await lesson.locator("[data-v=up]").isVisible(),false);
+  assert.equal((await values())[1],"2,240 ft");
+  await sel("ld");
+  assert.equal((await values())[1],"1,971 ft");
+  await press(lesson.locator(".pf-actions button").last());
+  await sel("ld");
+  assert.match(await lesson.locator(".stage").textContent(),/61 KIAS/);
+  assert.deepEqual(await values(),["655 ft","1,460 ft","1,540 ft"]);
   await open("wx4/eff",".field-distance");
   await wind(18);
   await press(p.locator(".switch-lesson-view button").last());
