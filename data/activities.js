@@ -255,8 +255,8 @@ export const ACTIVITIES = {
   "em2/elec": ["Compare the first two steps on the round-gauge and G1000 panels. Which switch changes the order?"],
   "em2/chg": ["Watch the radio and the battery indication as you switch from First indication to Later."],
   // FL8 · Takeoffs & Landings
-  "fl8/normal": ["Advance the takeoff profile one step at a time. Identify what to check before lifting off."],
-  "fl8/xwind": ["Change the wind direction. Compare the crosswind for each runway end and find the upwind wing."],
+  "fl8/normal": ["Use the step number to pause at rotation. Which indications would make you stop before this point?"],
+  "fl8/xwind": ["Find the upwind wing. Try turning the runway through 180° and see which components reverse.", "Try 310° and 230° at 15 kt on Runway 27. Predict which wheel touches first. What if the wind strengthens?"],
   "fl8/stab": ["Follow the landing profile. Find the aiming point and the touchdown point separately.", "Open each GUMPS item and match it with the airplane’s actual checklist."],
   "fl8/short": ["Follow the short-field profile past the obstacle. Compare the takeoff and landing paths."],
   "fl8/soft": ["Advance past liftoff, then compare the soft-field path with the normal takeoff profile."],

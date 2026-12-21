@@ -51,7 +51,7 @@ if(process.env.BROWSER){
       page.on("response",res=>{if(res.status()>=400)errors.push(res.url());});
       await page.addInitScript(()=>localStorage.setItem("sqs.access","1"));
       await page.goto(base+"#/lesson/fl8/stab");
-      const f=page.locator(".fprof"), seek=f.locator("input"), play=f.locator(".path-time button");
+      const f=page.locator(".fprof"), seek=f.locator("input"), play=f.locator(".path-time button.btn");
       const click=target=>touch?target.tap():target.click();
       const pick=v=>click(f.locator("[data-v='"+v+"']"));
       await play.waitFor();
@@ -63,7 +63,7 @@ if(process.env.BROWSER){
         assert.equal(await play.innerText(),"Step");
         const h=(await f.boundingBox()).height;
         for(let i=1;i<=4;i++){
-          assert.equal(await f.locator(".fp-count").innerText(),i+" / 4");
+          assert.equal(await f.locator(".fp-count").innerText(),i+"/4 "+(i===4?"↺":"›"));
           const {x,y,bad}=await f.locator("svg").evaluate(svg=>{
             const b=svg.getBoundingClientRect(), a=svg.querySelector("image").getBoundingClientRect();
             const bad=[...svg.querySelectorAll("text,image")].filter(el=>{
@@ -83,6 +83,19 @@ if(process.env.BROWSER){
         assert.equal(await seek.inputValue(),"0");
       }
       await page.emulateMedia({reducedMotion:"no-preference"});
+      // Instant phase changes also work without reduced motion. A click
+      // while playing must stop on the new stage, including the replay wrap.
+      for(let i=0;i<4;i++){
+        await click(f.locator(".fp-count"));
+        assert.match(await seek.getAttribute("aria-valuetext"),new RegExp("Step "+((i+1)%4+1)+" of 4"));
+      }
+      const issues=await f.evaluate(frame=>{
+        const els=[...frame.querySelectorAll("button,input")];
+        return els.filter(e=>e.getBoundingClientRect().right>frame.getBoundingClientRect().right+1 || e.clientWidth<e.scrollWidth-1 ||
+          els.some(o=>o!==e && overlap(o.getBoundingClientRect(),e.getBoundingClientRect()))).map(e=>e.textContent||e.type);
+        function overlap(a,b){return a.width&&b.width&&a.right>b.left+1&&b.right>a.left+1&&a.bottom>b.top+1&&b.bottom>a.top+1;}
+      });
+      assert.deepEqual(issues,[]);
       await pick("to");await pick("short");
       await click(play);
       await page.waitForFunction(()=>document.querySelector(".fprof input").valueAsNumber>10);

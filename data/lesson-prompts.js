@@ -261,7 +261,7 @@ export const PROMPTS = {
 
   "fl8/normal": ["Which indications during the roll would make you stop the takeoff?", "Reject the takeoff"],
   "fl8/xwind": ["How would you keep the airplane tracking the centerline while aligning the nose with the runway?", "On final"],
-  "fl8/stab": ["Which items in the memory aid would you check before turning base?", "Before you turn base", 1],
+  "fl8/stab": ["What would you verify at U in a different airplane with retractable gear, and how would you confirm the rest?", "Before you turn base", 1],
   "fl8/short": ["What makes clearing the obstacle a separate question from having enough runway for the ground roll?", "Use the short"],
   "fl8/soft": ["What is the purpose of staying close to the ground just after liftoff in this example?", "Climbing."],
 

@@ -2,6 +2,8 @@
 // Coordinates are normalized to make the changes in slope easy to compare.
 // No distances, obstacle margins or airspeeds are derived from this drawing.
 import { frame, chips } from "./base.js?v=c7741bf882";
+import {hangar, pine, ridges, halo} from "./drafting.js?v=c7741bf882";
+import {many, path, group, line as stroke, dot, box, blue, green, label as lettering} from "./plot.js?v=c7741bf882";
 import { h, s, reduced } from "../core/util.js?v=c7741bf882";
 
 const skyhawk=new URL("../../assets/skyhawk-small.png",import.meta.url).href;
@@ -93,16 +95,70 @@ export function progress(phase,t){
 }
 const amber="#ffb443", white="#f0f3f8", cool="#b7cbe3";
 const set=(el,attrs)=>{for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);};
+// All scenery is a single, static layer. Only the highlights and the
+// aircraft move. Keep the runway surface level with the main tire pivot.
+function setting(W,h,begin,end,soft,ld) {
+  const z=Math.min(1.65,W/340), sz=soft ? .8 : 1;
+  const site=ld?W-68*z:12*z;
+  return `<g opacity=".7" transform="translate(0 ${h-5-66*z})scale(${W/360} ${z})">${ridges(66,soft?44:30)}</g>`+
+    box(0,h-9,W,9,soft?"#1b3438":"#1a2c40","none",0)+
+    `<g opacity=".6">${many(31,j=>pine(j*W/30,h-(j%2)*3,(.23+(j*7%9)/19)*z,soft?"#51817c":"#47617b","#0d2032"))}`+
+    group(hangar(0,0,sz)+hangar(28*sz,0,.76*sz)+
+      stroke(55*sz,0,55*sz,-20*sz,"#708ba1",1)+path(`M${55*sz} ${-20*sz}l11 2-1 3-10-1Z`,"#bc9664",.8,"#935730"),
+      site,h-2,0,z)+"</g>"+
+    box(0,h,W,10,"#142438","none",0)+
+    many(Math.ceil(W/12),j=>stroke(j*12,h,j*12-6,h+9,"#273e4d"))+
+    stroke(0,h,W,h,"#577188",1.1)+
+    box(begin,h,end-begin,10,soft?"#213d3a":"#33475c","none",0)+
+    (soft?many(Math.floor((end-begin)/5),j=>{
+      const x=begin+j*5;
+      return path(`M${x} ${h+7}l-1 -3m1 3l2 ${-2-j*7%4}`,"#60957c",.95);
+    }):stroke(begin+4,h+5,end-4,h+5,"#b6c7dc",1.5,"9 10")+
+      many(2,j=>stroke(j?end-2:begin+2,h+1,j?end-2:begin+2,h+9,white,2.2)))+
+    stroke(begin,h,end,h,soft?green:"#e0eaf7",1.8)+
+    halo(begin,h,10,soft?green:cool)+halo(end,h,10,soft?green:cool);
+}
+// Keep the consequence and the point on the profile in the same view.
+// Distances are schematic. There is no performance comparison across strips.
+function annotation(W,ground,phase,tech,X,Y){
+  const ld=phase==="ld", short=tech==="short", soft=tech==="soft";
+  const span=ld?landing[tech]:null;
+  const start=ld?span.touch-span.flare:soft?.34:short?.40:.30;
+  const stop=ld?span.touch:soft?.55:short?.57:.38;
+  const m=(start+stop)/2, py=x=>Y(profile(phase,tech,x).height);
+  const caption=ld?(soft?"Gentle contact":short?"Limit float":"Round out"):
+    soft?"Build speed":short?"Until clear":"Rotate";
+  const accent=soft?green:short?amber:blue;
+  const x=ld?W*.74:W*.26, y=27;
+  const route=`M${x} ${y+10}V${y+23}L${X(m)} ${py(m)-8}`;
+  const w=caption.length*(W<420?7.5:8.6)+18;
+  const dash=many(15,k=>{
+    const u=start+(stop-start)*k/14;
+    return (k?"L":"M")+X(u)+" "+py(u);
+  });
+  return `<path d="${route}" stroke="${accent}" fill="none" stroke-width="1.2" opacity=".72" stroke-dasharray="3 4"/>`+
+    box(x-w/2,y-15,w,26,"#101f30",accent+"80",6)+
+    lettering(x,y+3,caption,accent,"middle",W<420?12.4:14)+
+    path(dash,accent+"42",10)+
+    [start,stop].map(u=>dot(X(u),py(u),3,"#102335",accent,1.3)).join("");
+}
 export function mount(host,opts={}){
   let phase=opts.phase||"to", tech=opts.tech||"normal";
   const F=frame(host,{cls:"fprof",heading:true,corners:{tl:"Flight path",tr:"Not to scale"}});
   const chart=s("svg",{role:"img",class:"full"},F.stage);
   const field=s("g",{},chart);
   const flown=s("path",{fill:"none",stroke:amber,"stroke-width":2.4,"stroke-linecap":"round",pathLength:1},chart);
-  const craft=s("image",{href:skyhawk},chart);
+  const shadow=s("ellipse",{fill:"#030709a8"},chart);
+  const gear=s("circle",{r:3,fill:amber,stroke:"#ffce8166","stroke-width":5},chart);
+  const craft=s("g",{},chart);
+  // Underpaint the light wireframe. Otherwise the sloped track seems to
+  // pass through the tail on a descent. The tires sit at (0,0) in this group.
+  s("path",{d:"M23 52L59 49 80 37 85 26H121L142 39 155 45 239 45 267 10H280L287 41 258 48 161 63 124 73 89 71 49 66 23 60Z",
+    transform:"translate(-130 -114) scale(1.2)",fill:"#152437",stroke:"#101b2c","stroke-width":6,"stroke-linejoin":"round"},craft);
+  s("image",{href:skyhawk,x:-130,y:-114,width:360,height:120},craft);
   const play=h("button",{type:"button",class:"btn"},"Play");
   const seek=h("input",{type:"range",min:0,max:1000,value:0,step:1,"aria-label":"Flight profile"});
-  const count=h("span",{"aria-hidden":"true",class:"fp-count"});
+  const count=h("button",{type:"button",class:"fp-count"});
   const lead=h("h3"), msg=h("p");
   F.ctrl.append(h("div",{class:"path-time"},play,seek,count));
   const choices=h("div",{class:"fp-choices"});
@@ -122,6 +178,8 @@ export function mount(host,opts={}){
     const {height,pitch,part:index}=profile(phase,tech,x);
     // The main tire contact point is fixed to the path during rotation.
     set(craft,{transform:`translate(${X(x)} ${Y(height)})rotate(${-pitch})scale(${-scale} ${scale})`});
+    set(shadow,{cx:X(x)-17*scale,cy:Y(0)+1.6,rx:126*scale,ry:2.45,opacity:Math.max(0,1-height*2.5)});
+    set(gear,{cx:X(x),cy:Y(height),opacity:height<.0001?".92":"0"});
     const i=Math.min(99,Math.floor(x*100)), d=travel[i]+(travel[i+1]-travel[i])*(x*100-i);
     flown.setAttribute("stroke-dasharray",`${d} 1`);
     seek.value=Math.round(t*1000);
@@ -129,7 +187,10 @@ export function mount(host,opts={}){
       part=index;
       const [label,text]=steps[key][part];
       lead.textContent=label;msg.textContent=text;
-      count.textContent=(part+1)+" / 4";
+      const cue=part<3?"Next step":"Back to start";
+      count.textContent=(part+1)+"/4 "+(part<3?"›":"↺");
+      count.setAttribute("aria-label",`Step ${part+1} of 4. ${cue}`);
+      count.title=cue;
       chart.setAttribute("aria-label",`${pass[tech]} ${phase==="ld"?"landing":"takeoff"}. ${label}. ${text} Heights exaggerated.`);
       seek.setAttribute("aria-valuetext",`Step ${part+1} of 4. ${label}`);
       buttonLabel();
@@ -147,13 +208,12 @@ export function mount(host,opts={}){
     }
     const ld=phase==="ld",soft=tech==="soft",short=tech==="short";
     F.corner("tl",pass[tech]+(ld?" landing":" takeoff"));
-    const iw=Math.min(W*.237,H*.42,140);
+    const iw=Math.min(W*.292,H*.53,156);
     scale=iw/360;
     const left=iw*.67+4, right=W-iw*.47-6;
     X=u=>left+(right-left)*u;
     Y=y=>ground-y*(ground-iw*.49-16);
     set(chart,{viewBox:`0 0 ${W} ${H}`});
-    set(craft,{x:-130,y:-114,width:360,height:120});
     field.replaceChildren();
     function line(d,stroke,width=1,dash=""){
       return s("path",{d,fill:"none",stroke,"stroke-width":width,"stroke-dasharray":dash},field);
@@ -163,18 +223,17 @@ export function mount(host,opts={}){
     };
     // Ground reference, runway markings, and a schematic obstacle.
     const begin=ld?X(short ? .475 : .435):7, end=ld?W-7:X(short ? .42 : .59);
-    line(`M0 ${ground}H${W}`,"#667b90",1.3);
-    for(let i=0;i<W;i+=21)line(`M${i} ${ground}l-9 9`,"#6a8b962f");
-    s("rect",{x:begin,width:end-begin,y:ground,height:9,fill:soft?"#344b42":"#35475c"},field);
-    line(`M${begin} ${ground}H${end}`,soft?"#87bb90":cool,1.5);
-    if(!soft)line(`M${begin+3} ${ground+4.5}H${end-3}`,"#adbed7",1.4,"9 10");
-    for(const x of [begin,end])line(`M${x} ${ground}v9`,white,2.25);
+    field.innerHTML=setting(W,ground,begin,end,soft,ld);
     if(short){
-      const x=X(ld ? .29 : .53), y=Y(.155);
-      s("path",{d:`M${x-6} ${ground}L${x} ${y}L${x+6} ${ground}Z`,stroke:cool,fill:"#1b2c43"},field);
-      s("circle",{cx:x,cy:y-2,r:3,fill:"#ff8878"},field);
-      if(!ld)text(x,ground+28,"Obstacle","start");
+      const x=X(ld ? .29 : .53), y=Y(.255);
+      const trees=group(pine(-7,0,.62,"#447474","#183333")+pine(6,0,.81,"#518580","#193a39")+pine(0,0,1,"#74a8a3","#173539"),
+        x,ground,0,(ground-y)/19);
+      field.insertAdjacentHTML("beforeend",trees);
+      const clearance=Y(profile(phase,tech,ld ? .29 : .53).height);
+      line(`M${x} ${y}V${clearance}m-4 0h8M${x-4} ${y}h8`,green,1.4);
+      if(!ld)text(x,ground+28,"Trees");
     }
+    field.insertAdjacentHTML("beforeend",annotation(W,ground,phase,tech,X,Y));
     if(ld){
       const {aim,touch,slope}=profile(phase,tech,0), ax=X(aim), tx=X(touch);
       // Extend the unflared descent to its ground intercept. This is
@@ -197,7 +256,8 @@ export function mount(host,opts={}){
       last=xy;
     }
     travel=travel.map(n=>n/travel[100]);
-    line(path,"#ffd07f9c",2,"4 4");
+    line(path,"#050e1b90",4.5);
+    line(path,"#ffc15fcd",2.15,"5 4");
     flown.setAttribute("d",path);
     timeAtStep.length=0;
     for(let n=0;n<=100;n++){
@@ -229,6 +289,7 @@ export function mount(host,opts={}){
     if(reduced()){t=timeAtStep[part+1]??1;place();buttonLabel();return;}
     raf=requestAnimationFrame(frameAt);buttonLabel();
   };
+  count.onclick=()=>{pause();t=timeAtStep[part+1]??0;place();buttonLabel();};
   seek.oninput=()=>{pause();t=seek.valueAsNumber/1000;place();buttonLabel();};
   const playback=()=>{if(document.hidden && raf)pause();};
   document.addEventListener("visibilitychange",playback);

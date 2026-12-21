@@ -2,40 +2,38 @@
 export default {
   sections: [
     { id: "normal", label: "Normal takeoff and climb · AFH 6 · ACS PA.IV.A", title: "Normal takeoff and climb",
-      first: { more: "Departure briefing, speeds and the decision to stop", text: `First decide when to stop. Check wind, runway, obstacles and the airplane’s performance. Brief the abort point and your options after liftoff. On the roll, check power, engine indications and rising airspeed. Reject a bad roll while you can stop safely.</p><p>The example 172S normal takeoff checklist allows <strong>0° to 10° of flaps</strong> and prefers 10°. In calm air, use right rudder as needed to counter the left yaw. The checklist calls for lifting the nosewheel at 55 KIAS and climbing at 70–80 KIAS. Check your own airplane’s handbook for its settings.` },
-      body: `<p>A takeoff has three parts: the <strong>ground roll</strong>, the <strong>liftoff</strong> and the <strong>initial climb</strong>. Before you roll, know your plan if the engine quits on the runway or in the climb. <span class="src">AFH 6</span></p>
-<p>Line up on the centerline and add full power smoothly. Check that the engine gauges are in the green and the airspeed is alive. The high power at low speed yaws the nose left, so hold <strong>right rudder</strong>. <span class="src">AFH 6</span></p>`,
+      body: `<p>The nose is tracking the centerline and the engine sounds strong. <strong>The airspeed needle still reads zero.</strong> Where would you stop? Agree on the abort conditions, stopping point and options after liftoff before you line up.</p>
+<p><strong>Brief the departure.</strong> Check runway length, slope, surface, obstacles, wind and gusts, density altitude and aircraft performance. Leave margin. Check for traffic on final and on the runway, wake turbulence and signs of wind shear. Decide where you could land if power failed just after liftoff. A steep turn back at low altitude can cost speed and height. <span class="src">AFH 6, 18 · AIM 7-4</span></p>`,
       viz: { type: "fieldprof", opts: { phase: "to", tech: "normal" } },
-      body2: `<h3>Rotation and the decision to stop</h3><p>At the rotation speed in your airplane's POH, raise the nose to the liftoff attitude and let the airplane fly off. Aim for the manufacturer’s normal climb speed. If none is given, use <strong>VY</strong> for best rate of climb. Correct for drift. The test allows +10/−5 kt around the target, so a target of 78 means a lower edge of 73 and an upper edge of 88. <span class="src">ACS PA.IV.A</span></p>
-<p><strong>Reject the takeoff</strong> if anything looks wrong on the roll: power to idle, keep it straight, brake as needed. Decide on an abort point before you start. <span class="src">AFH 6</span></p>
-<h3>Briefing the departure</h3>
-<p><strong>Brief the departure before lining up.</strong> For a normal, short or soft field, pick a runway you can use with margin. Check surface, wind including gusts, density altitude, available distance and obstacles. A tailwind raises groundspeed. A crosswind must be within your limits. Delay for wake turbulence or suspected wind shear. <span class="src">AFH 6 · AIM 7-3</span></p>
-<p>Check the runway and final for traffic. Brief how to stop if power or acceleration is wrong, and where you could land ahead after a failure just airborne. Keep flying even if a door opens or a warning sounds. A steep turn back low to the ground can cost both speed and height. <span class="src">AFH 6, 18</span></p>
-<p><strong>Read the configuration with the speed.</strong> The example 172S normal takeoff uses 0° to 10° of flap, with 10° preferred in this handbook. After the before-takeoff checks, use the published power and mixture settings for the field elevation. Lift the nosewheel at 55 KIAS and target 70–80 KIAS for the normal initial climb. Retract any takeoff flaps at a safe altitude. Short-field settings and obstacle speeds have their own checklist. Confirm the variant and revision before using any number. <span class="src">C172S POH Sec 4</span></p>`,
+      body2: `<p><strong>Ground roll.</strong> Line up on the centerline and smoothly add takeoff power. Watch engine indications, acceleration and airspeed. In a 172, anticipate left yaw at high power and low speed. Use enough right rudder to track straight in calm air.</p>
+<p><strong>Reject the takeoff</strong> for inadequate power, abnormal engine readings, missing airspeed as you accelerate, poor acceleration or loss of directional control. While on the runway, reduce power to idle, keep straight and brake as needed. An unverified airspeed removes the cue for raising the nose. Don’t wait until the last stopping point to act. <span class="src">AFH 6</span></p>
+<h3>Which speed goes where?</h3>
+<p>In the example Nav III 172S (172SIMAUS-03), use 0°–10° flaps for normal takeoff, with 10° preferred. Set mixture for conditions. At <strong>55 KIAS</strong> lift the nosewheel smoothly and let the airplane fly off. Establish a <strong>70–80 KIAS</strong> climb, correct for drift and retract any takeoff flaps at a safe altitude. <a href="#/procedures/takeoff">Try the normal takeoff flow →</a> <span class="src">C172S POH 4</span></p>
+<p>Use your own airplane’s published normal climb target or [[VY]] if none is given. The private pilot test allows +10/−5 kt. For a target of 78 kt that’s 73–88. Aim for 78. <span class="src">ACS PA.IV.A</span></p>`,
       kdr: { k: "Effects of wind and density altitude on takeoff; VX and VY.", d: "Maintain the recommended climb speed or VY, +10/−5 kt.", r: "Abort criteria; engine failure after takeoff; low-altitude stall.", codes: ["PA.IV.A.K1", "PA.IV.A.K2", "PA.IV.A.S11", "PA.IV.A.R1", "PA.IV.A.R3", "PA.IV.C.R3", "PA.IV.E.R3", "PA.IV.A.R4", "PA.IV.C.R4", "PA.IV.E.R4", "PA.IV.A.R5", "PA.IV.C.R5", "PA.IV.E.R5", "PA.IV.A.R6", "PA.IV.C.R6", "PA.IV.E.R6", "PA.IV.C.R2", "PA.IV.E.R2", "PA.IV.E.R1"] } },
     { id: "xwind", label: "Crosswind takeoffs and landings · AFH 6, 9", title: "Crosswind takeoffs and landings",
-      body: `<p>In a crosswind, the wind tries to lift the upwind wing and push the airplane sideways. On the takeoff roll start with <strong>full aileron into the wind</strong> and ease it off as speed builds. Keep straight with rudder. <span class="src">AFH 6</span></p>
-<p>On final, two methods keep you over the centerline: <strong>crab</strong> (turn the nose into the wind) and <strong>wing-low</strong> (lower the upwind wing with aileron and hold the nose straight with opposite rudder). Most instructors teach a crab on final, then a change to wing-low before touchdown so the wheels touch with no side drift. <span class="src">AFH 9</span></p>`,
-      viz: { type: "xwind", opts: { rwy: 270, wind: 310, kt: 15 } },
-      body2: `<p>Touch down on the <strong>upwind main wheel</strong> first, then keep adding aileron into the wind as you slow. The <strong>demonstrated crosswind</strong> records what was demonstrated during certification. Read the airplane’s actual limitations and operating rules separately. Set a personal limit with your instructor and honor the most restrictive limit. <span class="src">AFH 9 · PHAK 11</span></p>
-<p>On a go-around, keep directional control as power changes. Correct for drift during the climb. The wind that moved you across the centerline on final is still there. <span class="src">AFH 6, 9</span></p>`,
+      body: `<p>Runway 27. Wind from 310° at 15 kt. <strong>Which wing will try to rise?</strong> For this exercise, brief a 10 kt crosswind limit and no tailwind. Compare both runway ends, then open Touchdown with your chosen wind. In practice, check gusts too.</p>
+<p><strong>On the takeoff roll</strong> the wind comes from the right in this example. Start with full right aileron. As speed builds the ailerons become more effective. Ease the input while keeping enough to prevent the upwind wing rising. Maintain direction with rudder. Correct for drift after liftoff. <span class="src">AFH 6</span></p>
+<p><strong>On final</strong> a crab can keep you over the centerline while the nose points into the wind. Before the wheels touch, you also need them pointed down the runway. In a wing-low [[sideslip]], use bank into the wind to stop drift and opposite rudder to align the nose. Change the wind in the first view. Predict which main wheel will touch first. <span class="src">AFH 9</span></p>`,
+      viz: [{type:"xwind",opts:{rwy:270,wind:310,kt:15,personal:10}},{type:"slip",opts:{mode:"side"}}],
+      body2: `<p><strong>With the wing-low method</strong> the upwind main touches first. As the airplane slows the ailerons lose effectiveness. Increase correction into the wind, keeping straight with rudder. This is the reverse of the takeoff trend. Reassess the wind as you turn off the runway. <span class="src">AFH 9</span></p>
+<p>Go around if you can’t hold alignment and stop drift. Correct for wind as you climb. A <strong>demonstrated crosswind</strong> records what was shown in testing. Check the actual limitations and operating rules separately. Set your own limit with your instructor and honor the most restrictive one. <span class="src">AFH 9 · PHAK 11</span></p>`,
       kdr: { k: "Crosswind components; crab and wing-low methods.", d: "Keep the airplane aligned with no side drift at touchdown.", r: "Crosswind beyond your skill or the POH's demonstrated value.", codes: ["PA.IV.A.K3", "PA.IV.B.K3", "PA.IV.B.S8", "PA.IV.B.R2a", "PA.IV.D.K3", "PA.IV.F.K3", "PA.IV.N.K3"] } },
     { id: "stab", label: "Stabilized approach and normal landing · AFH 9 · ACS PA.IV.B", title: "Stabilized approach and normal landing",
-      first: { more: "Approach speeds, landing checks and wind limits", text: `Set a decision point before you turn final. In visual conditions in this light airplane, plan to be stable by <strong>500 ft above the airport</strong>. At a field elevation of 1,400 ft MSL, that’s 1,900 ft MSL. If the airplane isn’t configured, on speed, trimmed and holding a steady path by then, <strong>go around</strong>. Do the same if it becomes unstable lower down.</p><p>In the landing view, follow the aiming point. The flare carries the airplane beyond it to touchdown.` },
-      body: `<p>A <strong>stabilized approach</strong> is one where the airplane is configured, trimmed, on speed and on a constant glidepath, needing only small corrections. In VMC, a typical light airplane should be stabilized by <strong>500 ft above the airport</strong>; if it isn't, or becomes unstabilized lower, go around. <span class="src">AFH 9</span></p>
-<p>Use the published approach speed. In its absence, the ACS uses a target no higher than 1.3 times V<sub>S0</sub> (landing configuration stall speed), with a +10/−5 kt tolerance. Apply an appropriate gust correction using the airplane’s guidance. Excess speed adds float. <span class="src">ACS PA.IV.B · AFH 9</span></p>`,
+      body: `<p>Pick a marking that stays still in the windshield on a steady final. That’s the <strong>aiming point</strong>. Extend your path straight into the runway and that’s where it meets the surface. Now follow the curve as you round out. Where do the main wheels actually touch?</p>
+<p>You’ll travel beyond the aiming point as the descent flattens. Extra speed can make you float farther. Choose a <strong>touchdown point</strong> that leaves room to stop, then plan for that travel when you pick where to aim. Trying to force a fast airplane down can start a bounce. <span class="src">AFH 9</span></p>`,
       viz: [{ type: "fieldprof", opts: { phase: "ld", tech: "normal" } }, { type: "mnemo", opts: { set: "gumps" } }],
-      body2: `<h3>From downwind to touchdown</h3><p><strong>Before you turn base:</strong> complete your before-landing checks, usually on the downwind leg, so your attention is free for the approach. [[GUMPS]] is a training aid some instructors use as a quick mental check: Gas, Undercarriage, Mixture, Propeller, Seat belts and switches. It backs up your airplane's POH landing checklist and does not replace it. <span class="src">AFH 9 · your airplane's POH</span></p>
-<p>Look for the <strong>aim point</strong> that stays fixed in the windshield on a steady path. It shows where that path would meet the runway. As you round out and flare, the airplane travels farther, so the planned touchdown point lies beyond the aim point. <span class="src">AFH 9</span></p>
-<p>On the test, touch down within <strong>400 ft</strong> beyond or on the point, at a proper pitch attitude, with no drift and the airplane aligned with the runway. <span class="src">ACS PA.IV.B.S10</span></p>
-<h3>When the approach changes</h3>
-<p><strong>Decide while there’s time.</strong> With the same indicated approach speed, a tailwind increases groundspeed. High density altitude raises true airspeed. Check landing distance and wind limits. A strong crosswind, uncertain braking, wake or a wind shear alert may call for a different runway, a delay or a diversion. <span class="src">PHAK 11 · AFH 9</span></p>
-<p><strong>Protect the path.</strong> On any approach, including a slip or a short or soft field, check for traffic and obstacles before turning. If you overshoot final, don’t skid or pull the airplane into line. Forget the touchdown target and go around if the approach becomes unstable or you can’t keep the runway clear. <span class="src">AFH 5, 9</span></p>
-<p><strong>Two lines to check on the training 172S.</strong> Verify the fuel selector is on BOTH as part of the before-landing checklist. On a normal approach the handbook gives 65–75 KIAS with flaps up and 60–70 KIAS with full flaps. Match the range to the configuration you actually have. Use your airplane’s checklist and brief the appropriate target with your instructor. <span class="src">C172S POH Sec 4</span></p>`,
+      body2: `<h3>From downwind to touchdown</h3>
+<p><strong>Before you turn base</strong>, use your airplane’s before-landing checklist. Downwind usually leaves time for the checks and a good lookout. GUMPS is an extra memory aid for gas, undercarriage, mixture, propeller, seat belts and switches. See which items apply in your airplane. <a href="#/procedures/preland">Check the 172S panel →</a></p>
+<p>In this Nav III 172S, verify the fuel selector on BOTH. For a normal approach use 65–75 KIAS with flaps up or 60–70 KIAS with full flaps. Verify the mixture for the conditions and any go-around. Brief the target and appropriate gust adjustment from your airplane’s guidance. <span class="src">C172S POH 4</span></p>
+<p><strong>Make the decision early.</strong> In visual conditions, check for a stable approach by 500 ft above airport elevation. At a 1,400 ft airport that’s 1,900 ft MSL. Are you configured, on speed, trimmed and on path with only small corrections needed? Go around for an unstable approach, including one that becomes unstable lower down. Never skid through an overshoot to save the turn. <span class="src">AFH 9</span></p>
+<p>At the same indicated speed, high density altitude raises true airspeed and a tailwind adds groundspeed. Check the landing distance and wind limits. Wind shear, wake turbulence, poor braking or obstacles can call for a delay, diversion or another runway.</p>
+<p><strong>On the private pilot test</strong> use the published approach speed. If none is given, use a target no higher than 1.3 times the stall speed in landing configuration (V<sub>S0</sub>). The tolerance is +10/−5 kt with the appropriate gust correction. Touch down on the specified point or within 400 ft beyond it, aligned with no drift at the proper pitch. Go around if the landing won’t work. <span class="src">ACS PA.IV.B</span></p>`,
       kdr: { k: "A stabilized approach and energy management.", d: "Fly a stabilized approach; touch down within 400 ft of the point.", r: "Unstable approach pressed to a landing; landing expectancy.", codes: ["PA.IV.B.K1", "PA.IV.B.S7", "PA.IV.B.S10", "PA.IV.B.R3a", "PA.IV.B.K2", "PA.IV.D.K2", "PA.IV.F.K2", "PA.IV.M.K2", "PA.IV.B.R4", "PA.IV.D.R4", "PA.IV.F.R4", "PA.IV.M.R4", "PA.IV.B.R5", "PA.IV.D.R5", "PA.IV.M.R5", "PA.IV.D.K1", "PA.IV.F.K1", "PA.IV.D.R2", "PA.IV.F.R2", "PA.IV.M.R2", "PA.IV.D.R6", "PA.IV.F.R6", "PA.IV.M.R6"] } },
     { id: "short", label: "Short-field takeoff and landing · AFH 6, 9 · ACS PA.IV.E, F", title: "Short-field takeoff and landing",
       body: `<p><strong>Would you clear the trees?</strong> Compare the actual distance available with the POH distance over an obstacle. Ground roll alone ends at liftoff. Check the chart assumptions, surface, slope, wind, temperature and loading. Leave margin or change the plan.</p>
-<p>Use the short-field configuration, power technique and speeds for your airplane. Hold its <strong>obstacle clearance speed</strong> (or VX if none is specified) until clear. For a <em>simulated</em> obstacle the ACS uses 50 ft above the surface. Then accelerate toward VY and reconfigure in accordance with the POH. <span class="src">AFH 6 · ACS PA.IV.E</span></p>`,
+<p><strong>Use the short-field procedure.</strong> Use the available runway. For the 172S example, set 10° of flap. Hold the brakes while setting full power and confirm the expected power and indications before release. Use a slightly tail-low attitude for liftoff. With this configuration, climb at <strong>56 KIAS</strong> until clear of obstacles. The example calls for slow flap retraction above 60 KIAS once clear. <a href="#/procedures/shortto">Check the short-field steps →</a> <span class="src">C172S 172SIMAUS-03 §4</span></p>
+<p>Use your airplane’s obstacle speed, or [[VX]] if none is specified. For a simulated obstacle the test uses 50 ft above the surface. Once clear, accelerate toward [[VY]] and reconfigure per the handbook. The greatest height gain per minute matters after you’ve cleared the trees. <span class="src">AFH 6 · ACS PA.IV.E</span></p>`,
       viz: { type: "fieldprof", opts: { phase: "to", tech: "short" } },
       body2: `<p>For a short-field landing, fly the published configuration and approach speed on a stable path. In the private pilot standard the main wheels should touch <strong>on the specified point or within 200 ft beyond it</strong>, aligned and under control. Go around if the approach won’t work. Forcing it down risks a bounce or loss of control. <span class="src">AFH 9 · ACS PA.IV.F</span></p>
 <p>Discuss missed approach and go-around options before committing to a short runway. Never trade stability or a safe exit for a precise touchdown. Check the distance available to any hold-short point separately. As a student, decline land and hold short operations. <span class="src">AFH 9 · AIM 4-3-11</span></p>`,
@@ -54,8 +52,67 @@ export default {
   ],
   prep: {
     expect: ["Normal takeoffs and landings in the pattern, many times each flight.", "Crosswind practice when the wind allows.", "Short-field and soft-field demonstrations, then your own tries."],
-    chairfly: ["Say the takeoff: \"Full power, gauges green, airspeed alive, right rudder, rotate, pitch for the published climb speed.\"", "Picture the aim point staying fixed in the windshield.", "Rehearse the go-around: power, attitude, configuration."],
+    chairfly: ["Talk through power, engine indications, acceleration, airspeed and directional control. Have your instructor give you a reason to stop.", "Picture where the projected path meets the runway and where the tires touch.", "Rehearse adding go-around power while controlling pitch and direction, then the configuration changes."],
     mistakes: ["Not enough right rudder on the roll.", "Chasing the airspeed instead of holding an attitude.", "Flaring too high or too late."],
     debrief: ["Were you stabilized by 500 ft?", "Did the aim point stay fixed?", "Where did you touch down compared with your point?"],
+  },
+};
+
+export const reasoning = {
+  "normal": {
+    question: "Why stop for a dead airspeed indication when the airplane feels fast?",
+    why: "Noise, vibration and ground passing by can all increase while the wing still lacks enough airspeed. A missing indication takes away a key check on acceleration and rotation.",
+    change: "The airspeed is rising, but the engine won’t develop the expected power. Does a live airspeed needle clear you to continue?",
+    answer: "Reject the takeoff while you can stop. Airspeed alone doesn’t tell you whether you have the climb performance you planned for.",
+    find: "airspeed alive,takeoff abort,rejected takeoff,rotation,lift nosewheel",
+    source: "AFH 6 · C172S 172SIMAUS-03 §4",
+  },
+  "xwind": {
+    question: "Why can you get a tailwind after switching runway ends and still have the same crosswind magnitude?",
+    why: "The wind vector stays put. Turning around swaps left and right and reverses the component along the runway. Neither component changes length.",
+    change: "At 15 kt from 310° on Runway 27, the crosswind is about 9.6 kt. Will switching to 09 buy any more room under a 10 kt limit?",
+    answer: "No. You still have 9.6 kt across, now from the left. You also pick up about 11.5 kt of tailwind, outside this exercise’s brief.",
+    find: "crosswind limit,wind component,opposite runway,headwind to tailwind",
+    source: "PHAK 11 · AFH 6, 9",
+  },
+  "xwind/2": {
+    question: "How can the airplane track the centerline and still have its wheels pointing the wrong way for touchdown?",
+    why: "A crab aims the nose into the wind to cancel drift. The ground track can be straight down the runway even with the wheels turned across that track. Use wing-low correction to get both right before contact.",
+    change: "Hold Runway 27 and change the wind from 310° to 230° at 15 kt. What changes for touchdown?",
+    answer: "The wind is now from the left. Left wing low stops drift and right rudder aligns the nose. The left main normally touches first. Go around if you can’t keep both alignment and track.",
+    find: "upwind wheel,side load,crab to slip,crosswind correction,wing low",
+    source: "AFH 9 · ACS PA.IV.B",
+  },
+  "stab": {
+    question: "Why does the airplane touch beyond a marking that held still on final?",
+    why: "The marking shows where the original descent path meets the runway. The roundout makes the path flatter, so you travel farther before reaching the surface.",
+    change: "Cross the threshold with extra speed. Should you push the airplane down to save the touchdown point?",
+    answer: "Extra speed can lengthen the float. Pushing down risks a bounce or a nosewheel arrival. Go around promptly when the landing is in doubt.",
+    find: "aim point,touchdown point,round out,flare,landing float",
+    source: "AFH 9 · ACS PA.IV.B",
+  },
+  "stab/2": {
+    question: "Why use the actual landing checklist even when you remember GUMPS?",
+    why: "The memory aid reminds you where to look. The checklist tells you exactly which items, settings and indications apply to this airplane.",
+    change: "Could the gear handle be down and the airplane still be unsafe to land?",
+    answer: "A selector movement sends a command. Verify the correct indications for down and locked. If the gear position is uncertain, maintain control and use the airplane’s abnormal procedure.",
+    find: "GUMPS,undercarriage,gear unsafe,down and locked,landing checks",
+    source: "AFH 9, 18 · Aircraft POH",
+  },
+  "short": {
+    question: "Why can a faster climb leave you closer to the trees?",
+    why: "A high rate of climb measures height per minute. A faster airplane can reach the trees sooner. Check the height gained over the horizontal distance and the procedure that produced the handbook numbers.",
+    change: "You’ve cleared the trees in the short-field takeoff exercise. Is there still a reason to hold the obstacle speed?",
+    answer: "With the path clear, transition toward best rate. Check the climb, speed and handbook requirements before reconfiguring. Your objective now is height gained per minute.",
+    find: "short field,obstacle speed,50 ft,climb gradient,VX versus VY",
+    source: "AFH 6 · ACS PA.IV.E",
+  },
+  "soft": {
+    question: "What changes in the instant the wheels lift off soft ground?",
+    why: "The wheels stop plowing through the surface. Induced drag is still low in ground effect, so you can accelerate. You may have enough speed to lift off and still be too slow to climb away.",
+    change: "The surface was dry when you planned. It’s now deeply rutted. Does a soft-field technique make the old distance usable?",
+    answer: "The ruts change wheel resistance and braking. Check reliable data for the actual surface. Delay or choose another strip if you can’t establish the margins.",
+    find: "soft field,ground effect,wheel resistance,nose gear,wet grass",
+    source: "AFH 6, 9 · PHAK 11",
   },
 };

@@ -260,7 +260,7 @@ export const ANSWERS = {
 
   "fl8/normal": "Examples include power below expectations, abnormal engine indications, missing airspeed as you accelerate, poor acceleration or loss of directional control.",
   "fl8/xwind": "In a wing-low approach, bank into the wind enough to stop sideways drift and use opposite rudder to align the nose. If you can’t maintain alignment and track within the airplane’s limits, go around.",
-  "fl8/stab": "In this version of GUMPS, check gas, undercarriage, mixture, propeller, seat belts and switches as applicable. Use the aircraft’s before-landing checklist to cover the full set.",
+  "fl8/stab": "At U, verify that the undercarriage is down and locked using that airplane’s indications. Use its before-landing checklist for the full set. The other reminders here are gas, mixture, propeller, seat belts and switches.",
   "fl8/short": "Ground roll only measures travel on the runway. Clearing an obstacle also depends on the airborne distance. Compare the correct performance figures with the runway available and the actual obstacle.",
   "fl8/soft": "Ground effect reduces induced drag. After a soft-field liftoff the airplane can accelerate close to the surface until it has the airspeed needed to climb away.",
 

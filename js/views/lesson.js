@@ -86,6 +86,7 @@ const views = {
   "gl1/runup": ["Cockpit", "Memory aids"],
   "gl1/papers": ["Aircraft papers", "Check records"],
   "gl2/koel": ["Equipment list", "If it fails"],
+  "fl8/xwind": ["Wind", "Touchdown"],
   "fl8/stab": ["Approach", "Memory aid"],
   "gl14/wind": ["Wind triangle", "Memory aid"],
   "gl14/lost": ["Chart", "Memory aid"],
@@ -150,6 +151,16 @@ export function lessonVisual(el, specs, key, exampleIndex, teaching=false) {
   };
   // Keep both sides of the equipment exercise on the same example, including
   // when the second pane is opened before the first has finished loading.
+  if (key === "fl8/xwind") {
+    // The Wind page may never mount when a teacher opens the second view
+    // directly. Start with the same inputs in both cases, then read changes.
+    const {draft, rwy, wind, kt, personal} = specs[0].opts;
+    const conditions = {course:rwy, from:wind, kt, personal, ...draft?.state};
+    specs = specs.map(spec => ({...spec, opts:{...spec.opts, conditions}}));
+    el.addEventListener("lesson-pane",()=>{
+      if (!panes[1].hidden) conditions.render?.();
+    });
+  }
   if (key === "gl2/koel") {
     const equipment = { get selection() { return saved.koel; }, open() {
       const i = specs.findIndex(v => v.type === "inopflow");

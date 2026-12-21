@@ -165,8 +165,8 @@ function triangle(parent,wca) {
 export const mount=responsive(build);
 function build(host,opts,phone,saved) {
   const wca=opts.mode==="wca";
-  let course=saved.course??opts.rwy??270, from=saved.from??opts.wind??310;
-  let kt=saved.kt??opts.kt??15,tas=saved.tas??110,view=saved.view||"plan";
+  let course=opts.conditions?.course??saved.course??opts.rwy??270, from=opts.conditions?.from??saved.from??opts.wind??310;
+  let kt=opts.conditions?.kt??saved.kt??opts.kt??15,tas=saved.tas??110,view=saved.view||"plan";
   const F=frame(host,{cls:"wind-lab",heading:true,corners:{tl:"Plan view",tr:"Wind"}});
   const el=svg(F.stage,phone?"0 0 400 400":"0 0 848 400");
   el.setAttribute("role","img");
@@ -200,7 +200,15 @@ function build(host,opts,phone,saved) {
   F.ctrl.after(note);
   const hdg=slider(F.ctrl,{label:wca?"Course":"Runway",min:10,max:360,step:10,value:course,fmt:bearing,oninput:v=>{course=v;update();}});
   const wd=slider(F.ctrl,{label:"Wind from",min:0,max:355,step:5,value:from,fmt:bearing,oninput:v=>{from=v;update();}});
-  slider(F.ctrl,{label:"Wind speed",min:0,max:30,value:kt,fmt:knots,oninput:v=>{kt=v;update();}});
+  const speed=slider(F.ctrl,{label:"Wind speed",min:0,max:30,value:kt,fmt:knots,oninput:v=>{kt=v;update();}});
+  if(opts.conditions){
+    opts.conditions.apply=(wind,velocity)=>{
+      if(from===wind && kt===velocity)return;
+      wd.set(wind,false); speed.set(velocity,false);
+      from=wind;kt=velocity;update();
+    };
+    F.on(()=>{delete opts.conditions.apply;});
+  }
   let flip;
   if(wca)slider(F.ctrl,{label:"True airspeed",min:60,max:140,step:5,value:tas,fmt:knots,oninput:v=>{tas=v;update();}});
   else {
@@ -210,6 +218,7 @@ function build(host,opts,phone,saved) {
   }
   function update() {
     const t=windTriangle(course,from,kt,tas);
+    if(opts.conditions) Object.assign(opts.conditions,{course,from,kt});
     const cross=knots(t.cross)+(t.cross>0?" from right":t.cross<0?" from left":"");
     const along=knots(t.head)+(t.head<0?" tail":t.head>0?" head":"");
     const hd=bearing(t.heading), corr=round(t.correction)+"°"+(t.cross>0?" right":t.cross<0?" left":"");
@@ -233,7 +242,7 @@ function build(host,opts,phone,saved) {
         Math.abs(Math.abs(t.cross)-opts.personal)<1e-8?"At your limit. ":"Below your crosswind limit. "):"";
       note.textContent=excess?"Both ends exceed your limit. The crosswind stays just as strong from the other side.":warning+
         (!kt?"There is no wind component along or across this runway.":
-        t.head<0?"Tailwind. Compare the other end before deciding.":
+        t.head<0?(opts.conditions?"The tailwind is outside this brief. Compare the other end.":"Tailwind. Compare the other end before deciding."):
         t.head===0?"Direct crosswind. Switching ends only changes which side it comes from.":
         t.cross===0?"Switch ends to see the same wind become a tailwind.":"Switch ends to see the crosswind change sides and the headwind become a tailwind.");
     }

@@ -2,6 +2,36 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "fw1-07": [
+    "You used 10° on a normal takeoff in the training 172S. Does the same flap angle make the short-field speeds interchangeable?",
+    "No, the short-field procedure has its own targets", "Yes, flap angle alone sets the target",
+    "Read the configuration and the maneuver together. In this handbook the obstacle climb calls for 56 KIAS, while a normal initial climb uses 70–80 KIAS.", "C172S 172SIMAUS-03 §4"
+  ],
+  "fl8-01": [
+    "Calm wind, wings level. Takeoff power swings the nose left. Does turning the yoke right directly correct the yaw?",
+    "No, use the rudder needed to stay straight", "Yes, the yoke directly controls yaw",
+    "The yoke commands roll. The rudder controls the yaw you see relative to the centerline.", "AFH 6"
+  ],
+  "fl8-03": [
+    "The left wind is unchanged, but you’re slowing down after touchdown. How should aileron input trend now?",
+    "Increase correction into the wind", "Reduce correction until centered",
+    "Less airflow over the controls means you need more deflection to protect the upwind wing.", "AFH 9"
+  ],
+  "fl8-06": [
+    "A field sits at 4,100 ft MSL. For a visual check 500 ft above it, what altitude goes into your brief?",
+    "4,600 ft MSL", "4,100 ft MSL",
+    "Add the height above the airport to its elevation. Reassess stability continuously, even below the check.", "AFH 9"
+  ],
+  "fl8-09": [
+    "The obstacle is behind you and the rest of the climb path is clear. Which target comes next in the short-field task?",
+    "Best rate of climb", "Keep the obstacle speed",
+    "You have the horizontal clearance. Now gain height per minute. Follow the handbook during the transition.", "ACS PA.IV.E"
+  ],
+  "fl8-11": [
+    "You’ve just lifted off a soft strip below safe climb speed. Why could pulling up now put the wheels back on the strip?",
+    "Induced drag rises as you leave ground effect", "The wheels regain drag while still airborne",
+    "Stay close to the surface while you gain the speed needed to climb. Trying to climb too soon spends the energy you need to accelerate.", "AFH 6 · ACS PA.IV.C"
+  ],
   "fl4-13": [
     "The visual stabilization check is still ahead. A truck stops in your touchdown zone. Wait for the check?",
     "Go around now", "Wait until the check altitude",
