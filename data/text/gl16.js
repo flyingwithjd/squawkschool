@@ -8,7 +8,8 @@ export default {
 <ul><li><strong>Recognize pressure.</strong> A deadline or a passenger can bias a decision. Tell them in advance that you might stop short.</li>
 <li><strong>Protect your attention.</strong> Takeoff and landing leave little time to recover from a distraction. Set up early, defer other tasks and be ready to stop or go around as appropriate.</li>
 <li><strong>Rehearse and review.</strong> Use your instructor, other crewmembers, ATC and the tools you have. Compare the decision with what was knowable at the time. A lucky outcome can hide a poor choice.</li></ul>
-<p>Judgment improves with deliberate practice. Try making a second plan before you reveal the reasoning. <span class="src">PHAK 2 · Risk Management Handbook</span></p>`,
+<p>Judgment improves with deliberate practice. Try making a second plan before you reveal the reasoning. <span class="src">PHAK 2 · Risk Management Handbook</span></p>
+<p><strong>Borrow the crew habit.</strong> Airlines developed crew resource management after accidents exposed problems in teamwork and judgment. A solo pilot can still invite a challenge. Before launching, ask the briefer which part of your return plan looks weakest. Decide in advance what evidence would make you stay. <span class="src">PHAK 2</span></p>`,
       viz: { type: "worked", opts: { example: "gl16/why" } },
       kdr: { k: "How time pressure and distraction affect decisions.", d: "Choose a decision point and an alternative before departure.", r: "Assuming experience alone produces good judgment.", codes: ["PA.I.H.K4"] } },
     { id: "risk", label: "Hazard, risk and the risk matrix · PHAK 2 · RMH 4", title: "A hazard is here now; risk is what it could do",
@@ -84,13 +85,15 @@ export default {
 <p><strong>Bias</strong>: <span class="src">RMH 6</span></p>
 <ul><li><strong>Expectation bias</strong>: you perceive what you expect, such as the usual taxi route or the runway you always use, even when the clearance or NOTAM says otherwise.</li>
 <li><strong>Confirmation bias</strong>: you dismiss information that doesn't fit your plan.</li></ul>
-<p>Fatigue makes both worse. Read clearances back and verify against the diagram.</p>`,
+<p>Fatigue makes both worse. Read clearances back and verify against the diagram.</p>
+<p><strong>Build a restart point.</strong> You’re checking fuel when the fuel truck driver asks for a signature. What will keep “signed for” from turning into “verified”? Return to a known checklist point, confirm quantity and grade at the airplane, and check caps and samples before marking the fuel check complete. <span class="src">PHAK 2</span></p>`,
       kdr: { k: "Human factors; accident-prone traits; stress; expectation and confirmation bias.", d: "Recognize bias and stress in yourself and counter them.", r: "Expectation bias on taxi or approach.", codes: ["PA.I.H.R4", "PA.I.H.K1g", "PA.II.D.R2"] } },
     { id: "decide", label: "Decision-making models · PHAK 2", title: "Decision-making models: analytical and automatic",
       body: `<p><strong>Analytical</strong> models such as <strong>DECIDE</strong> work when there's time: Detect, Estimate, Choose, Identify, Do, Evaluate. Watch out for misidentifying the problem. In the PHAK's twin example, the pilot feathered the wrong engine because he skipped "detect". <span class="src">PHAK 2</span></p>`,
       viz: { type: "mnemo", opts: { set: "decide" } },
       body2: `<p><strong>Automatic or naturalistic</strong> decision-making is what experts do under time pressure: they recognize a familiar pattern and take the first workable option. It's built by training and experience, which is why you rehearse emergencies until the response is automatic. <span class="src">PHAK 2</span></p>
-<p>The same problem can rate differently depending on context. The PHAK's example is a cabin door popping open: minor on a clear VFR day, serious in IMC with a new clearance coming. <span class="src">PHAK 2</span></p>`,
+<p>The same problem can rate differently depending on context. The PHAK's example is a cabin door popping open: minor on a clear VFR day, serious in IMC with a new clearance coming. <span class="src">PHAK 2</span></p>
+<p><strong>Check whether your fix worked.</strong> You choose a closer fuel stop after falling behind schedule. The next checkpoint is late too. Recompute the landing fuel right there and compare it with your agreed minimum. A decision based on the old groundspeed can expire before you reach the next town. <span class="src">PHAK 2</span></p>`,
       kdr: { k: "Analytical (DECIDE) and automatic decision-making.", d: "Pick the right model for the time available.", r: "Acting before detecting the real problem.", codes: ["PA.I.H.K4"] } },
     { id: "pit", label: "Operational pitfalls · PHAK 2, Fig 2-15", title: "Operational pitfalls",
       body: `<p>A pilot who insists on reaching the destination and a pilot who tries to impress a friend may both launch in bad weather. What is driving each one? In Practice, look for the clue that distinguishes one trap from another. <span class="src">PHAK 2</span></p>`,
@@ -105,7 +108,8 @@ export default {
 <li><em>External</em>: ATC and flight service. ATC can give vectors and traffic advisories and help in emergencies.</li></ul>
 <p>Brief passengers with <strong>SAFETY</strong>, and expect a <strong>sterile flight deck</strong> during departure and arrival.</p>`,
       viz: { type: "mnemo", opts: { set: "safety" } },
-      body2: `<p class="note"><strong>Superseded:</strong> the PHAK still mentions "Flight Watch" (EFAS on 122.0 MHz). The FAA realigned EFAS into regular Flight Service in 2015 and ended the 122.0 frequency. Get in-flight weather from Flight Service on its published frequencies or 122.2 MHz. <span class="src">FAA Notice JO 7210.887 (2015)</span></p>`,
+      body2: `<p class="note"><strong>Superseded:</strong> the PHAK still mentions "Flight Watch" (EFAS on 122.0 MHz). The FAA realigned EFAS into regular Flight Service in 2015 and ended the 122.0 frequency. Get in-flight weather from Flight Service on its published frequencies or 122.2 MHz. <span class="src">FAA Notice JO 7210.887 (2015)</span></p>
+<p><strong>Try the next minute.</strong> Point to the airplane’s present position, the next boundary and where the current trend will put you in one minute. If you can point only to the first, simplify the workload. A precise moving symbol can hide a poor prediction. <span class="src">PHAK 2</span></p>`,
       kdr: { k: "Situational awareness; internal and external resources; passenger briefing.", d: "Use passengers, checklists, ATC and Flight Service as resources.", r: "Fixating on a minor problem and losing control.", codes: ["PA.I.H.R3", "PA.II.B.S4", "PA.VI.C.R5"] } },
     { id: "work", label: "Workload management · PHAK 2", title: "Workload management",
       body: `<p><strong>Workload management</strong> means planning, prioritizing and sequencing tasks so the essential ones get done. Prepare during low-workload periods for high-workload ones. <span class="src">PHAK 2</span></p>
@@ -128,7 +132,8 @@ export default {
 <p>Keep your stick-and-rudder skills sharp. Automation doesn't replace basic airmanship, and the PHAK says risk rises when pilots believe gadgets make up for skill. <span class="src">PHAK 2</span></p>`,
       body2: `<p><strong>Try it aloud.</strong> Your course line bends at a waypoint. The airplane keeps flying straight. The display shows <code>HDG</code> active and <code>NAV</code> armed. What is actually steering?</p>
 <details class="worked"><summary>Check the modes</summary><p>Heading mode is still steering. Armed means ready to engage when its conditions are met. Check the flight path first. If necessary, take control using the airplane’s disconnect procedure. When workload permits, verify the selected navigation source, active leg and capture conditions. That’s [[mode awareness]]. Trusting the line over the airplane’s actual path is [[automation bias]]. <span class="src">PHAK 2 · Aircraft flight manual and avionics supplement</span></p></details>
-<p>Before borrowing a familiar model with an unfamiliar panel, practice a frequency change, navigation source change and automation disconnect on the ground. Get an instructor checkout if any step takes all your attention. <span class="src">PHAK 2</span></p>`,
+<p>Before borrowing a familiar model with an unfamiliar panel, practice a frequency change, navigation source change and automation disconnect on the ground. Get an instructor checkout if any step takes all your attention. <span class="src">PHAK 2</span></p>
+<details class="worked"><summary>Does a familiar display make you better at hand-flying?</summary><p>A study described in the handbook found some loss of manual precision among experienced electronic-display users asked to fly manually. Treat the finding as a reason to practice, rather than a verdict about every glass-panel pilot. With an instructor, repeat an ordinary heading change with guidance removed. Compare the actual rollout heading, altitude and airspeed. Then repeat after an interruption. <span class="src">PHAK 2</span></p></details>`,
       kdr: { k: "Automation management; complacency; programming and mode awareness.", d: "Verify programming and call out mode changes.", r: "Complacency and mode confusion.", codes: ["PA.II.B.R1", "PA.II.B.S3", "PA.I.A.R2"] } },
     { id: "scn", label: "Flight decisions", title: "When plans get in the way",
       body: `<p>See what a deadline, a long shift or a conversation can do to your next decision.</p>`,

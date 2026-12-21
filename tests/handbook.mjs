@@ -6,6 +6,7 @@ import { loadSearchText, searchCourse } from "../js/core/course-search.js";
 import { ORDER } from "../data/catalog.js";
 import { entries, alternateNames } from "../data/handbook-terms.js";
 import index from "../data/pageindex.js";
+import topics from "../data/handbook-topics.js";
 import labels from "../data/phak-pages.js";
 
 assert.equal(dictionary.size, Object.keys(G).length, "defer reference articles on ordinary pages");
@@ -20,6 +21,11 @@ for (const entry of entries) {
   }
 }
 assert.ok(await loadSearchText());
+for (const [page, names] of topics) {
+  for (const q of names.split("|")) {
+    assert.ok(searchCourse(q, ORDER).some(hit => hit.href === "#/lesson/" + page), q + " → " + page);
+  }
+}
 const queries = new Set(labels.flatMap(s => s.split("|")).filter(Boolean));
 for (const q of queries) {
   const term = findDefinition(q);

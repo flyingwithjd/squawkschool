@@ -3,7 +3,8 @@ export default {
     { id: "seg", label: "Segmented circle · AIM 4-3-4", title: "Wind sock and segmented circle",
       body: `<p>The large end of the wind sock faces into the wind. The narrow end of a <strong>tetrahedron</strong> points in the indicated landing direction. It may be set manually, so use the sock for wind. <span class="src">AIM 4-3-4</span></p>
 <p>A [[segmented circle]] can show the runway alignment and which way traffic turns. Imagine extending the short arm of each L to fly base, then turning onto final. At a Class G airport without an operating tower, airplanes normally turn left unless approved signals or markings indicate right traffic. Check the published information as well. <span class="src">14 CFR 91.126(b) · PHAK Ch 14</span></p>
-<p>Drag the wind to compare runway choices and pattern direction.</p>`,
+<p>Drag the wind to compare runway choices and pattern direction.</p>
+<p><strong>Turn the diagram into a route.</strong> A landing strip indicator parallels its runway. The short leg of a traffic pattern indicator shows the side from which base turns onto final. Trace base, final and the turn with your finger, then cross-check the chart and published airport information before joining. <span class="src">PHAK 14 · AIM 4-3</span></p>`,
       viz: { type: "segcircle", opts: { wind: 240 } },
       kdr: { k: "Wind indicators and traffic pattern indicators.", d: "Select the runway from wind indicators.", r: "Landing downwind or flying the wrong pattern.", codes: ["PA.II.D.K4", "PA.III.B.K1", "PA.III.B.S1"] } },
     { id: "gun", label: "Light gun · AIM 4-3-13", title: "Light gun signals",

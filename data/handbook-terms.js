@@ -123,6 +123,7 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Dutch roll|free directional oscillations", "T-tail|T-tail configuration",
   "Slot|Fixed slot", "Slat|Movable slat", "Slip-skid indicator|Inclinometer",
   "Frise ailerons|Frise aileron|Frise-type aileron|Frise-type ailerons", "ISA|standard atmosphere",
   "Turbojet|turbojet engine", "Turboprop|turboprop engine", "Turboshaft|turboshaft engine", "Turbofan|turbofan engine",
@@ -155,7 +156,7 @@ export const alternateNames = [
   "REIL|Runway end identifier lights", "RVR|runway visual range", "SRM|Single-pilot resource management",
   "TFR|temporary flight restriction", "TAF|terminal aerodrome forecast|terminal area forecast",
   "TRSA|terminal radar service area|terminal radar service areas (TRSA)", "Thrust|thrust (aerodynamic force)", "Vertical speed indicator|VSI",
-  "VOR|very high frequency omnidirectional range|very high frequency omni-directional radio range",
+  "VOR|very high frequency omnidirectional range|very high frequency omni-directional radio range|Very high frequency (VHF) omnidirectional range (VOR)|very high frequency (VHF) omni-directional radio range (VOR)",
   "VASI|visual approach slope indicator", "VFR|visual flight rules",
   "VMC (weather)|visual meteorological conditions|visual meteorological conditions (VMC)",
   "VMC (speed)|V MC|minimum control speed",
@@ -842,4 +843,25 @@ group("", "AIM 1-1 and 5-4, FAA Pilot/Controller Glossary", [
   ["Precision runway monitor|PRM", "High-update surveillance and dedicated monitoring used to protect simultaneous approaches to closely spaced runways. Specialized procedures apply."],
   ["No-gyro approach", "Radar guidance in which a controller calls when to begin and stop turns, useful after loss of reliable directional gyro information."],
   ["Runway visibility value|RVV", "A legacy runway-specific visibility measurement from a transmissometer. Distinguish it from runway visual range and prevailing visibility."],
+]);
+
+group("gl1/certs", "PHAK Ch 1, 3 and MOSAIC addendum · 14 CFR 1.1", [
+  ["Airship", "A powered, steerable, lighter-than-air aircraft. A lifting gas supplies buoyancy, while engines provide thrust."],
+  ["Rotorcraft", "A heavier-than-air aircraft supported mainly by one or more rotating wings. Helicopters and gyroplanes are different classes within this category."],
+  ["Gyroplane", "A rotorcraft whose rotor normally turns from airflow in forward flight. A separate source of thrust, often a propeller, drives it forward."],
+  ["Powered parachute", "A powered aircraft with a flexible parachute-like wing and a carriage suspended below. Controls change the shape of the wing to steer."],
+  ["Weight-shift-control aircraft|weight shift control", "An airplane-like powered aircraft with a suspended carriage, controlled primarily by changing the relative positions of carriage and wing."],
+]);
+
+group("gl10/other", "PHAK Ch 15 · 14 CFR Parts 101, 103", [
+  ["Ultralight vehicle|ultralight vehicles", "A single-occupant vehicle strictly for sport or recreation meeting Part 103 criteria. A powered vehicle must satisfy weight, fuel capacity, speed and stall-speed conditions."],
+  ["Rocket", "Uses expelled material to produce thrust and can carry its own oxidizer. For a pilot, rocket activity can create a climb-through hazard. Check applicable notices and airspace restrictions."],
+]);
+
+group("gl11/system", "PHAK Ch 1", [
+  ["AOPA|Aircraft Owners and Pilots Association", "A membership association that offers aviation information, safety education and advocacy. Check the governing FAA sources for certification and operating requirements."],
+]);
+
+group("gl1/poh", "PHAK Ch 9", [
+  ["Original equipment manufacturer|OEM", "The maker of equipment originally installed. Confirm the airplane’s current equipment and approved changes before applying the original manufacturer’s data."],
 ]);

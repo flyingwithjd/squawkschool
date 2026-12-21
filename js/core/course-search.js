@@ -67,12 +67,17 @@ const guides = [
   ["gl15/illus", "night illusions|black hole approach|autokinesis|flicker vertigo"]
 ];
 const destinations = new Map();
-for (const [page, names] of guides) {
-  for (const name of names.split("|")) {
-    if (!destinations.has(name)) destinations.set(name, []);
-    destinations.get(name).push(page);
+function indexTopics(rows) {
+  for (const [page, names] of rows) {
+    for (const label of names.split("|")) {
+      const name = normalizeQuery(label).replace(/^the /, "");
+      if (!destinations.has(name)) destinations.set(name, []);
+      const targets = destinations.get(name);
+      if (!targets.includes(page)) targets.push(page);
+    }
   }
 }
+indexTopics(guides);
 const getDefinitions = () => Array.from(dictionary).map(([key, entry]) => {
   const def = entry.def.replace(/<[^>]+>/g, "");
   return { key, entry, name: normalize(entry.term), also: (entry.also || []).map(normalize), def, words: " " + normalize(def) + " " };
@@ -86,6 +91,7 @@ export function loadSearchText() {
   if (!pending) pending = Promise.all([
     import("../../data/searchpages.js?v=c7741bf882").then(m => pageText(m.default)).catch(() => null),
     import("../../data/phak-pages.js?v=c7741bf882").then(m => indexHandbook(m.default)).catch(() => null),
+    import("../../data/handbook-topics.js?v=c7741bf882").then(m => indexTopics(m.default)).catch(() => null),
     loadDictionary().then(() => { definitions = getDefinitions(); })
   ]).then(([text]) => {
     if (!text) pending = null;
@@ -110,7 +116,7 @@ export function searchCourse(q, ids, texts = ready) {
   if (!tokens.length) return [];
   const named = findDefinition(q) || findDefinition(query);
   const entry = dictionary.get(named);
-  const topic = destinations.get(query) || (entry && destinations.get(normalize(entry.term))) || (entry?.page ? [entry.page] : []);
+  const topic = destinations.get(query.replace(/^the /, "")) || (entry && destinations.get(normalize(entry.term))) || (entry?.page ? [entry.page] : []);
   const has = s => tokens.every(t => s.includes(t));
   // Short codes and interior words must match whole words. Permit a final
   // unfinished word while typing, without conflating "cover" and "recovery".

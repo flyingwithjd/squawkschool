@@ -6,7 +6,8 @@ export default {
 <li><strong>Yellow on black</strong> identifies the runway or taxiway you’re on.</li>
 <li><strong>Black on yellow</strong> can give a direction, a destination or information. A diagram of a pavement marking on yellow is a boundary sign, a type of location sign you see as you exit.</li>
 <li><strong>White on black</strong> gives landing runway distance remaining in thousands of feet. <span class="src">AIM 2-3-7 to 2-3-13</span></li></ul>
-<p><strong>“Hold short of the Runway 15 approach area.”</strong> Look for a red sign marked <strong>15-APCH</strong> beside the yellow hold marking. You can still be on a taxiway with no runway pavement ahead. Keep the entire airplane short of the line until ATC lets you proceed. A tall tail here could interfere with a landing airplane. <span class="src">PHAK Appendix C · AIM 2-3-5, 2-3-8</span></p>`,
+<p><strong>“Hold short of the Runway 15 approach area.”</strong> Look for a red sign marked <strong>15-APCH</strong> beside the yellow hold marking. You can still be on a taxiway with no runway pavement ahead. Keep the entire airplane short of the line until ATC lets you proceed. A tall tail here could interfere with a landing airplane. <span class="src">PHAK Appendix C · AIM 2-3-5, 2-3-8</span></p>
+<p><strong>Crossing out.</strong> The yellow runway safety area boundary sign with a black hold-line symbol faces you on exit. Keep moving until the whole airplane, including the tail, is beyond the applicable runway holding position. Stop before entering any other runway. If the space looks too short, tell the tower. <span class="src">PHAK 14 · AIM 2-3, 4-3</span></p>`,
       viz: { type: "signs", opts: { mode: "learn" } },
       kdr: { k: "Airport signs and their meaning.", d: "Use signs to taxi to the correct runway.", r: "Wrong-runway departures; incursions.", codes: ["PA.II.D.K3", "PA.II.D.S7", "PA.II.D.R2"] } },
     { id: "drill", label: "Meaning and action drill", title: "Airport sign drill",

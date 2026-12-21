@@ -142,7 +142,8 @@ export default {
 <li><strong>Systems description.</strong> How the airframe, controls, fuel, electrical, avionics and other systems work.</li>
 <li><strong>Handling, service and maintenance.</strong> Inspection periods, ground handling, servicing, and the preventive maintenance a pilot may do.</li>
 <li><strong>Supplements.</strong> Equipment that isn't part of the basic airplane, such as a GPS or autopilot. Each supplement can add its own limitations and procedures.</li></ol>
-<p>Some handbooks add a tenth section of safety tips. <span class="src">PHAK 9</span></p>`,
+<p>Some handbooks add a tenth section of safety tips. <span class="src">PHAK 9</span></p>
+<details class="worked"><summary>A new autopilot is installed. Does the old manual still tell the whole story?</summary><p>Start with the serial number and revision record in the preliminary pages. Match the installed model to the equipment list, the installation records, revised empty weight and the applicable approved supplement. For that installation, apply the supplement’s changes to the basic manual. Check the added limitations, disconnect procedure and required checks before flight. Resolve missing or conflicting pages with the operator first.</p><p>Some manufacturers include a tenth section of safety tips. Use the actual contents page. A tip cannot change an approved limitation. <span class="src">PHAK 9 · 14 CFR 91.9</span></p></details>`,
       viz: { type: "pohtabs" },
       kdr: { k: "Explain what each POH section holds.", d: "Find a limit, a checklist and a performance chart in your airplane's POH without hunting.", r: "Using a generic POH or one without the airplane's supplements.", codes: ["PA.I.B.K4", "PA.I.F.K1"] } },
     { id: "certs", at: "cert", label: "Certificate types · PHAK 1 · 14 CFR 61.5", title: "Six pilot certificates, from student to airline",
@@ -155,7 +156,8 @@ export default {
 <li><strong>Commercial.</strong> At least 18. The usual Part 61 single-engine airplane route requires 250 hours. You may be paid to fly. Carrying passengers or cargo for hire as a business also needs an FAA operator certificate, such as a charter company's. <span class="src">14 CFR 61.123, 61.129, 61.133</span></li>
 <li><strong>Airline transport pilot.</strong> The standard airplane ATP generally requires age 23 and 1,500 hours. Some applicants qualify for restricted privileges starting at age 21, with experience requirements that depend on the route. <span class="src">14 CFR 61.153, 61.159, 61.160</span></li></ul>
 <h4>Which medical certificate?</h4>
-<p>Common examples are third class for private flying, second class for commercial privileges and first class for airline captains. Check the particular operation and any exceptions, including BasicMed eligibility. <span class="src">14 CFR 61.23</span></p>`,
+<p>Common examples are third class for private flying, second class for commercial privileges and first class for airline captains. Check the particular operation and any exceptions, including BasicMed eligibility. <span class="src">14 CFR 61.23</span></p>
+<p><strong>Read the noun after “category.”</strong> Airplane is a pilot rating category, single-engine land is a class within it, and normal can be an aircraft certification category. An airplane eligible for a sport pilot to fly can have a standard airworthiness certificate. Check the pilot’s privileges, the airplane’s eligibility and its own operating limitations separately. <span class="src">PHAK 1, 3 · MOSAIC addendum · 14 CFR 1.1, 61.5, 61.316</span></p>`,
       viz: { type: "certladder" },
       kdr: { k: "Pilot certificates and their privileges and limits.", d: "Say what each certificate allows and why you're training for a private certificate.", r: "Assuming a sport or recreational limit applies to you, or the reverse.", codes: ["PA.I.A.K1", "PA.I.A.K2", "PA.I.A.K3"] } },
   ],
