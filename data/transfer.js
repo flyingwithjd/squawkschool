@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl17-23": [
+    "The pilot’s fingers tingle at altitude. Oxygen is selected but flow hasn’t been confirmed. What should the pilot rule out immediately?",
+    "Failure of oxygen delivery", "Anxiety before checking the oxygen system",
+    "Low oxygen can cause rapid breathing. Maintain control, correct any oxygen problem, check delivery, descend safely and get help. Both conditions can occur together.", "AIM 8-1-3 · AC 61-107B"
+  ],
   "gl17-19": [
     "A pilot with anemia breathes normal air at sea level but has reduced oxygen-carrying capacity. What type of hypoxia could result?",
     "Hypemic", "Stagnant",

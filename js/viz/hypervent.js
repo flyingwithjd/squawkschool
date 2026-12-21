@@ -1,41 +1,54 @@
-// Hypoxia vs hyperventilation (PHAK FAA-H-8083-25C ch 17): symptoms overlap. Protect against low oxygen
-// first. Drawn as two overlapping boxes (a square Venn). Static scene.
-import { chips, row } from "./base.js?v=c7741bf882";
-import { pxScene, T, R, ACC, INK, GRAY, ACCF } from "./kit.js?v=c7741bf882";
-// These examples do not diagnose either problem.
-const COL = [["Hypoxia", ["blue lips, nails", "headache", "euphoria", "slow reactions", "drowsy"]],
-  ["Can be either", ["lightheaded", "tingling", "vision dims", "can pass out"]],
-  ["Hyperventilation", ["fast breathing", "hot and cold", "muscle spasms"]]];
-const SC = {
-  calm: { n: "Anxious, low altitude", on: [1, 2], cap: "3,000 ft, nervous, breathing fast", big: "Avoid assuming anxiety", t: "Speaking slowly can help control rapid breathing. Watch for other causes, including exhaust in the cabin. Get help for symptoms that persist or worsen." },
-  high: { n: "High, no oxygen", on: [0, 1], cap: "Cabin at 13,000 ft for one hour", big: "Suspect hypoxia", t: "Maintain control, use oxygen, descend to a safe altitude and get help. At 13,000 ft cabin pressure altitude the crew needed oxygen for the time beyond 30 minutes." },
-  oxy: { n: "On oxygen, symptoms", on: [0, 1, 2], cap: "Using oxygen, tingling and lightheaded", big: "Check oxygen first", t: "Maintain control. Select 100% oxygen if the system allows it and check delivery. Control breathing. Suspected hypoxia calls for a safe descent and prompt help." },
+// Different contexts, the same warning signs. Avoid treating fast
+// breathing, tingling or oxygen equipment as a diagnosis.
+import {chips} from "./base.js?v=c7741bf882";
+import {weatherWindow} from "./weather-window.js?v=c7741bf882";
+import {profile} from "./pilot-profile.js?v=c7741bf882";
+import {box,group,arrow,line,path,dot,label,many,ink,blue,dim,gold} from "./plot.js?v=c7741bf882";
+import {edge,metal,shadow,steel,hangar} from "./drafting.js?v=c7741bf882";
+const situations={
+  calm:["Nervous flier","3,000 ft","Breathing fast","Check for other causes",
+    "Stress can lead to overbreathing. It removes more carbon dioxide than the body produces. Maintain control, reassure the passenger and encourage calm speech. Check for other hazards such as exhaust in the cabin."],
+  high:["High cabin","13,000 ft","No added O₂","Suspect hypoxia",
+    "You’ve spent an hour at this cabin altitude without added oxygen. Maintain control, use oxygen, descend safely and get help. The required crew needed oxygen for the time beyond 30 minutes."],
+  oxy:["On oxygen","15,500 ft","Mask on","Is oxygen getting through?",
+    "Keep control. Select 100% oxygen if equipped. Check supply, flow and mask fit. Descend to a safe lower altitude, ask for help and bring breathing back under control. A mask can hide a delivery problem."]
 };
-export function mount(host) {
-  let sc = "calm";
-  const S = pxScene(host, { cls: "hvx", corners: { tl: "Symptoms overlap", tr: "PHAK 17" } }, draw);
-  chips(row(S.F.ctrl), Object.entries(SC).map(([k, v]) => [k, v.n]), sc, (v) => { sc = v || sc; S.redraw(); }, { label: "Situation" });
-  function draw(g, W, H, top) {
-    const u = SC[sc], m = 10, hx = u.on.includes(0), vx = u.on.includes(2), ph = W < 520;
-    const box = (x, y, w, hh, on, dash) => R(g, x, y, w, hh, { stroke: on ? ACC : "rgba(242,241,236,.3)", sw: on ? 2 : 1, fill: on ? ACCF : "none", rx: 10, dash });
-    const item = (x, y, str, lit, anchor) => T(g, x, y, str, { size: 14, mono: false, weight: 500, fill: lit ? INK : "rgba(242,241,236,.45)", anchor });
-    const head = (x, y, str, lit, anchor) => T(g, x, y, str, { size: 12, weight: 700, fill: lit ? INK : GRAY, anchor });
-    if (ph) {
-      // stacked bands: hypoxia box covers bands 1-2, hyperventilation box covers bands 2-3, the overlap is "Can be either"
-      const y0 = top + 2, avail = H - y0 - 8, rows = [3, 2, 2], lh = 21, hb = rows.map((r) => 30 + r * lh), gap = (avail - hb.reduce((a, b) => a + b)) / 2;
-      const ys = [y0, y0 + hb[0] + gap, y0 + hb[0] + hb[1] + 2 * gap];
-      box(m, ys[0], W - 2 * m - 8, ys[1] + hb[1] - ys[0], hx); box(m + 8, ys[1] - 4, W - 2 * m - 8, ys[2] + hb[2] - ys[1] + 4, vx, "5 4");
-      COL.forEach(([hd, items], i) => { const lit = u.on.includes(i), x0 = m + 22, cw = (W - 2 * m - 40) / 2;
-        head(x0, ys[i] + 20, i === 1 ? "Both (the overlap)" : hd, lit);
-        items.forEach((t, j) => item(x0 + (j % 2) * cw, ys[i] + 20 + lh * (1 + Math.floor(j / 2)), t, lit)); });
-    } else {
-      const cw = (W - 2 * m) / 3, y0 = top + 4, bh = H - y0 - 10;
-      box(m, y0, cw * 2 - 4, bh, hx); box(m + cw + 4, y0 + 6, cw * 2 - 4, bh - 12, vx, "5 4");
-      COL.forEach(([hd, items], i) => { const x = m + cw * i + cw / 2, lit = u.on.includes(i), lh = Math.min(23, (bh - 62) / 5);
-        head(x, y0 + 26, hd, lit, "middle"); items.forEach((t, j) => item(x, y0 + 54 + j * lh, t, lit, "middle")); });
-    }
-    S.F.caption(u.cap, u.big);
-    S.F.explain(`${u.t} These symptoms can overlap. Both conditions can occur at the same time. <span class="src">PHAK 17 · 14 CFR 91.211 · AIM 8-1-3</span>`);
+function view(mode){
+  const [,alt,state]=situations[mode];
+  const near=mode==="calm",mask=mode==="oxy";
+  const window=box(0,0,163,200,"#162d43","none",0)+
+    (near?path("M0 100L31 78L71 99L126 91L163 102V194H0Z",steel,.9,"#233f43")+
+      path("M1 151L80 114L162 111M110 99L136 132L162 137M0 112L60 139M117 128L148 123L162 103",edge,.9)+
+      hangar(118,132,.57)+hangar(136,132,.48):
+      path("M0 123Q13 107 30 115Q38 93 58 103Q63 88 97 113Q124 100 128 113Q151 99 163 118V192H0Z",steel,1.15,"#344d68")+
+      path("M0 135Q24 122 52 134M108 125Q133 116 143 127Q153 124 163 128",steel,.9))+
+    path("M6 182V52Q6 10 44 10H120Q156 10 156 52V182",edge,2)+
+    path("M24 90Q5 78 3 109V182H43Z",dim,1.2,"#142334");
+  const stream=mask?"":many(3,j=>path(`M119 ${109+j*3}q13 ${j*3-3} 21 ${6*j-4}`,blue,1.5));
+  const pilot=profile(61,97,1,{headset:!mask,oxygen:mask})+stream+
+    box(95,13,57,24,shadow,edge,5)+label(123.5,30,"Cabin",dim,"middle",14)+
+    box(0,182,163,52,shadow,"none",0)+line(0,182,163,182,steel)+
+    label(81,202,alt,ink,"middle",16)+label(81,222,state,gold,"middle",15);
+  const gas=group(dot(-5,0,5,gold)+dot(3,0,5,"#ffad39")+dot(-6,-1,1.5,ink),187,42,25)+
+    group(dot(0,0,5,steel)+dot(-8,0,4,blue)+dot(8,0,4,blue),187,89,-19);
+  const overlap=label(262,19,"Possible causes",dim,"middle",15)+
+    box(171,27,180,31,"#182534",edge,5)+box(171,73,180,31,"#182534",edge,5)+gas+
+    label(206,48,"Too little O₂",ink,"start",15)+label(206,94,"Extra CO₂ loss",ink,"start",15)+
+    path("M227 59V65H167V126H225V133M285 105V133",metal,1.4)+
+    arrow(225,128,225,140,metal,1.4,5)+arrow(285,123,285,140,metal,1.4,5)+
+    box(171,143,180,78,"#31291e",gold,6)+label(261,163,"Shared clues",gold,"middle",14)+
+    label(261,187,"Lightheaded",ink,"middle",16)+label(261,208,"Tingling hands",ink,"middle",16);
+  return window+pilot+line(163,0,163,234,edge)+overlap;
+}
+export function mount(host,{draft={}}={}){
+  const {F,draw}=weatherWindow(host,"hvx","Symptoms overlap",234,"AIM 8-1-3");
+  const scenario=chips(F.ctrl,Object.entries(situations).map(([k,[n]])=>[k,n]),draft.scenario??"calm",render,{label:"Situation"});
+  function render(){
+    const k=scenario.value,[name,alt,state,title,details]=situations[k];
+    draw(view(k),name+" at "+alt+". "+state+". Lightheadedness and tingling can accompany both low oxygen and excess carbon dioxide loss.",title,details,
+      "Both problems can occur together. Address possible hypoxia immediately. Seek prompt help if symptoms persist or worsen.");
   }
-  return { destroy() { S.F.destroy(); } };
+  F.on(()=>{draft.scenario=scenario.value;});
+  render();
+  return F;
 }

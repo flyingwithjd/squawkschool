@@ -72,8 +72,9 @@ export default {
       kdr: { k: "Hypoxic, hypemic, stagnant and histotoxic hypoxia.", d: "Identify the type from a cause.", r: "Underestimating how factors add up.", codes: ["PA.I.H.K1a"] } },
 
     { id: "hv", label: "Hyperventilation · PHAK 17 · AIM 8-1-3", title: "Hyperventilation",
-      body: `<p>A passenger feels dizzy, breathes fast and reports tingling fingers. Is it anxiety? <strong>The symptoms alone can’t tell you.</strong> When breathing exceeds what the body needs, it removes too much carbon dioxide. This is <strong>hyperventilation</strong>. Low oxygen can cause similar symptoms, and the two can occur together. <span class="src">AIM 8-1-3 · PHAK 17</span></p>
-<p><strong>Keep control of the airplane.</strong> Take possible hypoxia seriously. Use supplemental oxygen. On a system with a 100% setting, select it and check delivery, including flow and mask fit. Descend to a safe lower altitude if hypoxia is suspected. Ask for help early. <span class="src">AIM 8-1-3 · AC 61-107B</span></p>
+      first: { more: "Why breathing changes and how to respond", text: `A passenger feels dizzy, breathes fast and reports tingling fingers. Is it anxiety?</p><p><strong>The symptoms alone can’t tell you.</strong> Low oxygen can make someone breathe faster. Overbreathing can then make the person feel worse. Try the same warning signs in three different situations.` },
+      body: `<p>During [[hyperventilation]], you breathe more than your body needs and exhale too much [[carbon dioxide]]. The falling CO₂ level can cause lightheadedness, tingling and even muscle spasms. [[Hypoxia]] can cause similar symptoms. Both can occur together. <span class="src">AIM 8-1-3 · PHAK 17</span></p>
+<p><strong>Keep control of the airplane.</strong> Take possible hypoxia seriously. Use supplemental oxygen if available. On a system with a 100% setting, select it and check delivery, including flow and mask fit. Descend to a safe lower altitude if hypoxia is suspected. Ask for help early. <span class="src">AIM 8-1-3 · AC 61-107B</span></p>
 <p><strong>Restore a steady breathing rhythm.</strong> Speaking slowly can help control the rate and depth of breathing. Avoid rebreathing exhaled air, which can lower oxygen further. Seek prompt medical help for symptoms that persist or worsen. <span class="src">PHAK 17 · ANZCOR 9.2.8</span></p>`,
       viz: { type: "hypervent" },
       kdr: { k: "Cause, symptoms and treatment of hyperventilation.", d: "Recognize overlapping symptoms and address possible hypoxia first.", r: "Misdiagnosis.", codes: ["PA.I.H.K1b"] } },
@@ -174,6 +175,14 @@ export default {
 };
 
 export const reasoning = {
+  "hv": {
+    question: "If someone is breathing quickly, how could they still be short of oxygen?",
+    why: "Fast breathing can be a response to low oxygen. Breathing more than the body needs also removes too much carbon dioxide. Both processes can produce tingling and lightheadedness.",
+    change: "Your passenger is wearing an oxygen mask. Can you assume this is just anxiety?",
+    answer: "No. A mask can leak or lose its supply. Maintain control, address possible hypoxia, verify delivery, descend safely and get help. A calm breathing rhythm can help with overbreathing.",
+    find: "hyperventilation,rapid breathing,CO2 loss,hyperventilation versus hypoxia,tingling",
+    source: "AIM 8-1-3 · PHAK 17 · AC 61-107B",
+  },
   "types": {
     question: "How could a pilot breathing normal air still be short of oxygen?",
     why: "Getting oxygen into the lungs is one step. Blood must carry it and reach the tissue. Then cells must use it. A problem at any step can impair performance.",

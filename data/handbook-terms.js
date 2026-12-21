@@ -119,6 +119,7 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Hyperventilation|overbreathing|rapid breathing",
   "Hemoglobin|haemoglobin",
   "Dry ice|solid carbon dioxide",
   "Carbon dioxide|CO2|CO₂",
@@ -820,10 +821,6 @@ group("gl9/kinds", "PHAK Glossary, AFH Ch 18", [
 group("gl17/stress", "PHAK Ch 17", [
   ["Stress", "A physical and mental response to demands. When demands exceed capacity, attention can narrow and tasks get dropped."],
   ["Stress management", "Notice overload, reduce demands, share work and allow time to recover. Before flight that can mean delaying. In flight an early request for help buys capacity."],
-]);
-
-group("gl17/hv", "PHAK Ch 17", [
-  ["Hyperventilation", "Breathing more than the body needs can lower carbon dioxide, causing tingling, dizziness and confusion. Hypoxia can look similar. Treat possible oxygen deprivation seriously."],
 ]);
 
 group("gl17/sd", "PHAK Ch 17", [

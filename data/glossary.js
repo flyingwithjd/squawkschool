@@ -1,6 +1,7 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Hyperventilation": { def: "Breathing more than the body needs removes too much carbon dioxide. A person may feel lightheaded or have tingling fingers. Hypoxia can look similar and can occur at the same time.", src: "PHAK 17 · AIM 8-1-3", page: "gl17/hv" },
   "Hemoglobin": { def: "The protein in red blood cells that carries oxygen. Carbon monoxide binds to it, leaving less capacity to carry oxygen to the tissues.", src: "PHAK 17", page: "gl17/types" },
   "Physiological altitude": { def: "A way to compare oxygen stress at different heights. Smoking can produce effects like those of a higher cabin altitude. Use the comparison to recognize risk. It cannot predict a person’s limits.", src: "PHAK 17", page: "gl17/types" },
   "Dry ice": { def: "Solid carbon dioxide. It changes directly into gas, which can build up in a small cabin. A sealed container can rupture as gas pressure rises.", src: "PHAK 17", page: "gl17/types" },
