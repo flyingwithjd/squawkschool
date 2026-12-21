@@ -54,7 +54,7 @@ function asi(v) { const el = base(`Airspeed indicator reading ${v} knots`);
   s("path", { d: arc(asA(48), asA(129), 76), stroke: COL.green, "stroke-width": 5, fill: "none", opacity: 0.6 }, el);
   s("path", { d: arc(asA(129), asA(163), 76), stroke: COL.yellow, "stroke-width": 5, fill: "none", opacity: 0.6 }, el);
   { const [x1, y1] = P(asA(163), 66), [x2, y2] = P(asA(163), 91); s("line", { x1, y1, x2, y2, stroke: COL.red, "stroke-width": 3, opacity: 0.75 }, el); }
-  txt(el, 0, 34, "KNOTS", { size: 11.5, mono: true, w: 500, attrs: { "letter-spacing": 2 } });
+  txt(el, -3, 25, "KNOTS", { size: 11.5, mono: true, w: 500, attrs: { "letter-spacing": 2 } });
   needle(el, asA(v), 84); return finish(el); }
 
 // Altimeter: 0–9 around the dial; 100-ft (long), 1,000-ft (short, wide) and 10,000-ft (thin, triangle tip) hands
