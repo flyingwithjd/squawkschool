@@ -103,8 +103,8 @@ export const ANSWERS = {
 
   "ap3/hold": "On exit, look for the runway holding position marking. All of the airplane, including the tail, must be past it and clear of the runway.",
   "ap3/twy": "The ILS marking looks like a yellow ladder. A runway holding position has four parallel yellow lines, two solid and two dashed.",
-  "ap3/hs": "Look for marked hot spots, complex intersections, crossings and hold lines. Check the signs and pavement markings against the diagram before you reach each one.",
-  "ap3/lahso": "Student pilots should decline LAHSO. A participating pilot must know the available landing distance to the designated hold-short point and be able to land and stop safely within it under the actual conditions.",
+  "ap3/hs": "For a cylinder, brief how to identify the assigned landing surface. For a circle or ellipse, brief surface conflicts and where to stop. Match the HS number to its description.",
+  "ap3/lahso": "The distance begins at the landing threshold and ends at the designated hold-short point. A student should decline. Try “Unable land and hold short, request full length,” followed by your call sign.",
 
   "ap4/learn": "The taxiway location sign has yellow lettering on black. A mandatory instruction sign has a white inscription on red.",
   "ap4/drill": "A black location sign names your current surface. A yellow direction sign points to a route. A red runway holding position sign identifies a boundary to respect before entering the runway.",

@@ -102,10 +102,10 @@ export const PROMPTS = {
   "ap2/elem": ["How would you distinguish the aiming point from the threshold markings?", "two broad"],
   "ap2/disp": ["Look from the other direction. Which uses of the pavement before the threshold change?", "Behind a displaced", 1],
 
-  "ap3/hold": ["How can you tell when the entire airplane is clear of the runway?", "Leaving the runway"],
+  "ap3/hold": ["How can you tell when the entire airplane is clear of the runway?", "Exiting."],
   "ap3/twy": ["What makes the ILS holding position look different from a runway hold line?", "ILS critical"],
-  "ap3/hs": ["Where on your planned taxi route would you expect to need an extra check of your position?", "Write down"],
-  "ap3/lahso": ["What would you need to know about the available distance before accepting a hold-short clearance?", "Read the whole"],
+  "ap3/hs": ["How does a cylinder on the airport diagram change what you brief compared with a circle?", "Landing on the wrong surface."],
+  "ap3/lahso": ["Where does the available landing distance start and end under LAHSO? What should a student pilot say?", "Where does the distance end?"],
 
   "ap4/learn": ["What colors identify your current taxiway? What colors mark a mandatory instruction?", "Airports use"],
   "ap4/drill": ["Pick a sign. Does it tell you where you are, where to go or where to stop?", "What each sign"],

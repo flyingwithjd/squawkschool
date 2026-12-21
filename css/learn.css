@@ -669,8 +669,8 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   position:static; max-width:none; font-size:11px; letter-spacing:.09em; opacity:1; color:var(--ink2);
 }
 .viz .viz-heading .tl { color:var(--ink); }
-.viz.hm .viz-heading + .stage { padding-top:56.25%; }
-.viz.hm .viz-heading + .stage svg.full { top:0; height:100%; }
+.viz.viz.hm .viz-heading + .stage { padding-top:56.25%; }
+.viz.viz.hm .viz-heading + .stage svg.full { top:0; height:100%; }
 .viz.px.lahso .stage { min-height:360px; }
 .viz.px.sturn .stage { min-height:315px; }
 .viz.px.cvo .stage,.viz.px.wxc .stage { min-height:270px; }
@@ -3104,12 +3104,12 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.principle:is(.wake-flow,.prop-effects) .stage text { font-family:var(--mono,monospace); }
 .viz.principle.prop-effects .stage { aspect-ratio:360/245; }
 
-.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view) .stage { aspect-ratio:360/254; height:auto; min-height:0; }
-.reader .viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view).paired .viz-picture .stage { min-height:0; }
-.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view) .stage text { font-family:var(--mono,monospace); }
-.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view) .slider { grid-template-columns:1fr auto; gap:4px; }
-.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view) .slider input { grid-column:1/-1; grid-row:2; width:100%; }
-.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view) .slider output { grid-column:2; grid-row:1; }
+.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view,.hot-spots,.lahso) .stage { aspect-ratio:360/254; height:auto; min-height:0; }
+.reader .viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view,.hot-spots,.lahso).paired .viz-picture .stage { min-height:0; }
+.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view,.hot-spots,.lahso) .stage text { font-family:var(--mono,monospace); }
+.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view,.hot-spots,.lahso) .slider { grid-template-columns:1fr auto; gap:4px; }
+.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view,.hot-spots,.lahso) .slider input { grid-column:1/-1; grid-row:2; width:100%; }
+.viz.principle:is(.standard-air,.turn-space,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view,.hot-spots,.lahso) .slider output { grid-column:2; grid-row:1; }
 .viz.sight-picture .crosscheck { width:100%; min-height:44px; justify-content:center; }
 .worked-art image,.viz.turn-space image { filter:brightness(1.75) contrast(1.06); }
 .viz.principle.spin-path .chips { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -3136,8 +3136,11 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.principle.rowv .yield-question .chip { font-size:16px; }
 .viz.clear-turn.principle .chips { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .viz.clear-turn.principle .chips + .chips { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.viz.hot-spots.principle .chips,
 .viz.surveillance.principle .chips { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .viz.surveillance.principle .chips + .chips { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.viz.principle.lahso .chips { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.viz.principle.lahso .chip,
 .viz.surveillance.principle .chip,
 .viz.clear-turn.principle .chip { padding-inline:3px; }
 

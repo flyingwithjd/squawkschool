@@ -209,7 +209,7 @@ export default {
     { id: "ap3t-03", t: "ap3.lahso", sec: "lahso",
       q: "A qualified private pilot is offered a land-and-hold-short operation. The full runway is 6,000 ft, the available landing distance to the hold point is 3,000 ft and today’s landing plan needs 3,300 ft. What reply fits?",
       c: ["Unable LAHSO, request full length", "Accept if cleared to use maximum braking", "Accept since the full length exceeds 3,300 ft"], a: 0,
-      why: "Use the distance to the assigned hold point. The plan is 300 ft short of the needed margin. Decline the restriction and obtain a clearance that works.", src: "AIM 4-3-11" },
+      why: "The planned stop would be 300 ft beyond the hold point. The last 3,000 ft of this runway are outside the proposed clearance. Decline and wait for a clearance that works.", src: "AIM 4-3-11" },
   ],
   ap4: [
     { id: "ap4t-01", t: "ap4.loc", sec: "learn",

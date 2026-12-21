@@ -69,6 +69,7 @@ const views = {
   "gl17/hyp": ["Oxygen", "Flight profile"],
   "gl13/vsi": ["Instrument", "Cross-check"],
   "rg2/insp": ["Inspections", "Check a date"],
+  "ap3/hs": ["Diagram", "Merge"],
   "ap2/elem": ["Runway plan", "On final"],
   "ap2/disp": ["Runway view", "Reverse direction"],
   "fw1/start": ["Checklist", "Interruption"],

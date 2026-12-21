@@ -2,6 +2,21 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "ap3-01": [
+    "Leaving the runway you see the dashed pair first. Your nose is clear of all four lines. Can you report clear?",
+    "Wait until every part is across", "Yes, the nose passed the marking",
+    "The nose is the first part to cross. Keep moving until the tail and wings are clear too.", "AIM 2-3-5"
+  ],
+  "ap3-07": [
+    "The dashes now run in a pair along the edge beside a run-up pad. What changes?",
+    "They border pavement intended for aircraft", "They indicate a runway hold within 150 ft",
+    "The dashes that warn of a runway flank the centerline. A dashed double edge marks usable adjoining pavement. Check the route before turning.", "AIM 2-3-4"
+  ],
+  "fg64-1": [
+    "You’re offered a landing that would require stopping before the same intersection at D. What should a student pilot do?",
+    "Decline and request a different clearance", "Accept if there’s room before D",
+    "Students should decline LAHSO. Let ATC know early, then wait for another clearance.", "AIM 4-3-11"
+  ],
   "ap2-05": [
     "You pass the first group of three narrow bars and see two broad rectangles ahead. Which pair gives the visual aiming reference?",
     "The broad pair", "The first triple group",

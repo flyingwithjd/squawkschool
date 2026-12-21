@@ -82,8 +82,8 @@ export default {
     ],
     ap3: [
       // Figure 64: airport markings (AIM 2-3-5, 2-3-6)
-      Q("fg64-1", "ap3.fig", "hold", [64], "At D, yellow lines cross the runway before it meets another runway. What do they mark?", ["Where to stop if told to hold short", "The end of the paved runway available for landing", "The place to begin turning onto a taxiway"], "Holding position markings on a runway mark where to stop short of an intersecting runway (also used for land and hold short operations). You stop there only when instructed; otherwise you may roll through.", "AIM 2-3-5"),
-      Q("fg64-2", "ap3.fig", "hold", [64], "The white lines at C, crossing the apron, are", ["A vehicle roadway", "A runway safety area", "The edge of the movement area", "A taxiway centerline"], "Vehicle roadway markings are white: solid lines (or zipper markings) for the edges and a dashed line between lanes. Aircraft markings are yellow.", "AIM 2-3-6"),
+      Q("fg64-1", "ap3.fig", "hold", [64], "You are taxiing on the horizontal runway toward D. What do the yellow lines across that runway tell you?", ["Hold before them unless cleared across", "The landing surface ends there", "Turn onto the next runway at that point"], "D protects the intersecting runway. While taxiing, stop before that marking unless ATC has cleared you to proceed. The same pattern can limit a landing under LAHSO.", "AIM 2-3-5"),
+      Q("fg64-2", "ap3.fig", "hold", [64], "At C the white lines cross pavement also used by aircraft. What should you expect there?", ["Vehicles following a roadway", "Aircraft taking off from the apron", "A ramp boundary requiring clearance", "A taxiway junction hold"], "The white solid edges and the zipper pattern are two ways to mark vehicle roads. Watch for traffic. A yellow solid line alongside a yellow dashed line would mark a nonmovement boundary.", "AIM 2-3-6"),
     ],
     ap4: [
       // Figure 65: airport signs (AIM 2-3-8 to 2-3-13)

@@ -115,10 +115,10 @@ export const ACTIVITIES = {
   "ap2/elem": ["Find the aiming point, then compare the touchdown zone markings against the distance scale.", "Aim before, at or beyond the blocks. Move closer. Do the blocks rise or sink relative to the gold line?"],
   "ap2/disp": ["Zoom in on the white arrows and compare them with the chevrons.", "Switch the landing direction. Which part of the pavement is available for touchdown?"],
   // AP3 · Taxiway Markings
-  "ap3/hold": ["Choose Runway holding position. Compare the lines when taxiing out and exiting the runway."],
+  "ap3/hold": ["Try Taxi to the runway, then Exit the runway. Follow the last part of the airplane across the lines."],
   "ap3/twy": ["Zoom in on the two edge markings. Where do the solid lines become dashed?"],
-  "ap3/hs": ["Switch to Merging traffic. Find where the paths meet and decide when to look for the other airplane."],
-  "ap3/lahso": ["Change the stopping distance. Compare the two pilot profiles before deciding how to respond."],
+  "ap3/hs": ["Compare HS 1 and HS 2 with HS 3. Which one should you brief before lining up to land?", "Switch to Merging traffic. Find where the paths meet and decide when to look for the other airplane."],
+  "ap3/lahso": ["Try 2,500 ft, then touch down 400 ft long. Can a pilot who knows LAHSO still stop in time? What should a student say?"],
   // AP4 · Airport Signs
   "ap4/learn": ["Pick a red sign, a black sign and a yellow sign. Say what each one tells you."],
   "ap4/drill": ["Read the sign before looking at the choices. Try a different group when you’re ready."],

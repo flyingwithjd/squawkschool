@@ -1,9 +1,9 @@
 // Hold-markings visual: zoom to focus, one selection at a time, header never overlaps the picture, phone fit.
 import { createRequire } from "module";
-const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
+const { chromium } = createRequire(import.meta.url)("playwright-core");
 const BASE = process.env.BASE || "http://127.0.0.1:8765/index.html"; let bad = 0;
 const ok = (c, m) => { console.log(c ? "   ok  " : "  FAIL ", m); if (!c) bad++; };
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"), args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
 for (const [W, H] of [[390, 844], [744, 1133], [1280, 800]]) {
   const p = await (await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: W < 800 })).newPage(); const errs = []; p.on("pageerror", (e) => errs.push(String(e)));
   await p.addInitScript(() => localStorage.setItem("sqs.access", "1")); await p.goto(BASE + "#/lesson/ap3/0"); await p.waitForSelector(".viz.hm"); await p.waitForTimeout(800);
@@ -17,7 +17,9 @@ for (const [W, H] of [[390, 844], [744, 1133], [1280, 800]]) {
   if (W < 600) { ok(geo.span <= 700, `${tag} picture to last control ${Math.round(geo.span)}px (<=700)`); ok(geo.small === 0, `${tag} every control is 44px+ tall`); }
   await p.locator('.viz.hm .chip[data-v="nmb"]').tap(); await p.waitForTimeout(1100); s = await st();
   ok(s.w < 800 && s.chipOn === 1 && s.walkOn === 0 && s.hl === 1 && s.back, `${tag} marking: zooms in (${s.w}), one highlight, Full view shown`);
-  await p.locator('.viz.hm .walk[data-v="exit"]').tap(); await p.waitForTimeout(1900); s = await st();
+  await p.locator('.viz.hm .walk[data-v="exit"]').tap(); await p.locator(".taxi-cue").getByText("Tail clear").waitFor(); s = await st();
+  const tail = await p.locator("g.taxi-plane").evaluate(el => el.getCTM().f - el.ownerSVGElement.getCTM().d * 31 > el.ownerSVGElement.getCTM().f + el.ownerSVGElement.getCTM().d * 334);
+  ok(tail, tag + " the tail has passed the last solid line");
   ok(s.chipOn === 0 && s.walkOn === 1 && s.hl === 1 && s.w < 800, `${tag} scenario replaces the marking selection (one focus)`);
   const bb = await p.locator(".viz.hm .zoom-back").boundingBox(); ok(bb.height >= 44 && bb.width >= 44, `${tag} Full view button is 44px+`);
   await p.locator(".viz.hm .zoom-back").tap(); await p.waitForTimeout(1100); s = await st();

@@ -114,7 +114,8 @@ try {
       }
       if(name==="lahso") {
         assert.match(await caption(),/Unable/i);
-        await click("Rated pilot familiar with LAHSO");
+        await click("Private pilot");
+        assert.match(await explain(),/familiar with LAHSO/i);
         await range.fill("2500");
         assert.match(await caption(),/Evaluate/i);
         await range.fill("2800");
