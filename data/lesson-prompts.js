@@ -218,7 +218,7 @@ export const PROMPTS = {
   "gl11/ntsb": ["Which part of the event determines whether the operator must notify the NTSB immediately?", "The operator"],
   "gl11/asrs": ["Which reporting duties would you check separately from filing a NASA report?", "First determine"],
   "gl11/system": ["Where would you look up a certificate requirement, and where would you look up an operating rule?", "Part 61"],
-  "gl11/course": ["How do your approved course and the ACS serve different purposes as you prepare for the test?", "For a single"],
+  "gl11/course": ["How do your approved course and the ACS serve different purposes as you prepare for the test?", "The course"],
   "gl11/presolo": ["Who gives and reviews the pre-solo test, and what does it cover?", "Before your first"],
   "gl11/priv": ["What would you check before agreeing to split the cost of this flight with a passenger?", "Sharing costs"],
   "gl11/current": ["If the return flight is after dark, what would you look for in your logbook?", "Passengers at night"],

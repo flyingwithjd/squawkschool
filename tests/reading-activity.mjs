@@ -108,7 +108,7 @@ await diagramTest(async ({p,press,width})=>{
   await p.waitForFunction(()=>scrollY===0);
   assert.deepEqual(await path(),paperwork);
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem("ppg.v1")).lessons.gl1.read),[]);
-  await goto("gl11/course",".study-ask");
+  await goto("gl19/how",".study-ask");
   assert.equal(await p.locator(".page-visual").count(),0);
   assert(await get(".study-jump").isHidden());
   const plain = await aim(get(find));

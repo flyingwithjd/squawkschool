@@ -887,6 +887,75 @@ const charts = {
       line(i?"M228 61L262 43H279":"M228 88L262 103H279",c,1.2)+dot(228,i?61:88,2.4,c)+
       label(150,134,i?"Spar needs replacement":"Scorched lining only",c,14);
   },
+  ruleSource(i) {
+    if(i===0)return ridges(145,30)+
+      times(13,n=>pine(6+n*6,145,.42+n%4*.11))+
+      line("M10 33H295",soft,1.1,"5 4")+label(12,23,"10,000 ft MSL",soft,13,"start")+
+      label(288,23,"Class E",cyan,14,"end")+cumulus(250,64,.71)+
+      aircraft(78,77,116)+line("M141 77H261M141 71V83M261 71V83",gold,1.5)+
+      label(201,95,"4 SM visibility",gold,13)+label(78,112,"8,500 ft MSL",ink,13.5);
+    if(i===1)return rect(11,19,99,110,navy,8,dim)+rect(211,3,46,143,"#263a50",0,soft)+
+      line("M234 40V144",ink,1.55,"9 7")+label(234,30,"18",ink,20)+
+      line("M76 38H210M76 113H210","#263a50",19)+
+      line("M66 75Q66 38 99 38H222Q234 38 234 50M66 75Q66 113 99 113H222Q234 113 234 125",gold,1.15)+
+      times(2,j=>at(183,38+j*75,0,1,line("M-4 -10V10M-1 -10V10",gold,1.5)+line("M2 -10V10M5 -10V10",gold,1.5,"3 2")))+
+      label(139,21,"Alpha",gold,14)+label(139,139,"Bravo",gold,14)+
+      times(2,j=>at(17,24+j*78,0,.85,hangar(0,16)))+overhead(65,76,59,90)+
+      rect(107,58,90,34,bg,6,dim)+
+      times(22,j=>{const y=j>7&&j<14?1:Math.abs(Math.sin(j*2.3)*10)+1;return line(`M${114+3.6*j} ${75-y}v${2*y}`,j>7&&j<14?risk:cyan,1.7);});
+    const now=36+228*17/31;
+    return times(19,j=>rect(0,j*3.5,300,3.6,`rgba(255,157,93,${j*j/870})`,0))+
+      halo(36,60,36)+dot(36,60,11,pale)+ridges(78,18)+aircraft(now,39,96,3)+
+      line("M36 87H264",soft,1.5)+times(32,j=>line(`M${36+j*228/31} 84v6`,dim,.8))+
+      line(`M${now} 56V110`,gold,1.3,"3 2")+dot(now,87,4,gold)+
+      dot(36,87,3,ink)+dot(264,87,3,ink)+
+      label(36,111,"20:12")+label(36,130,"Sunset",soft)+label(now,125,"20:29",gold,16)+
+      label(264,111,"20:43")+label(288,130,"Twilight ends",soft,12,"end");
+  },
+  landingTask(i) {
+    const c=[gold,risk,cyan][i], tilt=i===2?-6:0, x=i===0?178:150;
+    return ridges(86,24)+rect(0,85,300,63,"#102735",0)+
+      hangar(207,87,.88)+hangar(237,87,.7)+times(12,j=>pine(3+j*6,88,.4+.1*(j%4)))+
+      solid("M131 84H169L257 148H43Z","#2a3c50",dim)+
+      line("M132 84L50 148M168 84L250 148M150 85V92M150 95V100M150 133V145",ink,1.5)+
+      times(7,j=>[-1,1].map(s=>line(`M${150+s*(18+j*3.9)} 117l${s*(3+j*.74)} 9`,ink,2.4)).join(""))+
+      label(150,113,"18",ink,14)+
+      times(2,j=>times(6,n=>halo(150+(j?1:-1)*(22+n*n*3.6),85+n*n*2.4,3+n*.4,pale)))+
+      rect(9,6,119,23,bg,5,dim)+label(68,22,["PA.IV.B.K3","PA.IV.B.R2a","PA.IV.B.S8"][i],c,13.5)+
+      label(289,22,["Drifting right","Limit 10 kt","On center"][i],ink,13,"end")+
+      label(36,43,i===1?"14 kt":"Wind",c,13)+arrow(11,51,55,51,c,1.9)+
+      (i===0?arrow(151,139,179,139,gold):"")+
+      tailView(x,70,tilt,.56);
+  },
+  soloChange(i) {
+    if(!i)return times(2,j=>{
+      const c=j?gold:cyan,y=j?58:92,Y=j?110:40,X=13+144*j;
+      return rect(X,5,131,138,bg,6,dim)+label(X+65,24,j?"Mill Field":"Lake Field",ink,13)+
+        rect(X+14,y-9,103,18,"#2b4056",1,soft)+
+        line(`M${X+38} ${y}h66`,ink,1.2,"5 3")+label(X+26,y+4,"9",ink,12)+
+        line(`M${X+14} ${y}Q${X+7} ${y} ${X+7} ${y+(Y-y)*.3}V${Y}H${X+124}V${y}H${X+117}`,c,1.5)+
+        arrow(X+100,Y,X+78,Y,c)+overhead(X+47,Y,32,-90)+
+        label(X+65,135,j?"Right traffic":"Left traffic",c,12.8);
+    });
+    if(i===1)return times(2,j=>{
+      const x=14+144*j, c=j?gold:cyan;
+      return rect(x+4,10,121,127,"#182b41",5,dim)+rect(x,6,121,127,bg,5,dim)+
+        line(`M${x+7} 8V130`,dim)+label(x+65,28,j?"PA-28-161":"172S",c,15)+
+        (j?at(x+62,66,0,.96,
+          solid("M-50 7L-48 -13H-42L-35 -2 -13 -3 -4 -13 11 -13 26 -3 42 -2 46 5 43 10H-10Z","#253d56",soft,1.15)+
+          line("M-47 1L42 6M-37 -2L-43 -12M47 -7V19M-58 0H-35M-5 10L-7 17M34 10V17M41 0V9",soft)+
+          solid("M-9 -4L-2 -11H10L19 -4Z",bg,soft)+line("M6 -12V-4M-1 -11L-2 -4",soft)+
+          solid("M-14 5H12L21 10H-15Z","#263e57",gold)+dot(-7,18,3.5,bg,soft)+dot(34,18,3,bg,soft))
+          :aircraft(x+65,65,105))+
+        line(`M${x+17} 99h93m-93 6h74`,dim)+label(x+64,123,j?"Today’s plane":"Your notes",soft,12.3);
+    });
+    return rect(23,15,254,124,"#15283b",7,dim)+rect(32,10,236,120,bg,4,dim)+
+      rect(99,4,102,14,"#28405b",3,dim)+label(150,40,"Review with instructor",ink,14)+
+      line("M45 50H253M45 86H253",dim,1)+
+      rect(46,59,17,17,"#17383e",4,cyan)+line("M49 67L54 72 61 63",cyan,2)+
+      label(76,72,"Flight visibility",soft,13.7,"start")+
+      rect(46,97,17,17,"#332e27",4,gold)+label(76,111,"Local radio procedure",gold,13.7,"start");
+  },
   records(i,v) {
     return rect(13,12,274,123,bg,8,dim)+rect(14,13,272,26,navy,7)+
       label(27,31,v.head,soft,12.6,"start")+v.lines.map(([k,n],j)=>

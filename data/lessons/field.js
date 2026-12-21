@@ -444,7 +444,7 @@ export default {
       why: "Look up the person in Part 61, the maintenance approval in Part 43 and how you may operate the flight in Part 91. Check the current text and any cross-references for the specific situation.", src: "14 CFR Parts 43, 61 and 91" },
     { id: "gl11t-06", t: "gl11.course", sec: "course",
       q: "A student reaches the published minimum flight hours but still misses the performance standard for landings. What should the student use to plan the next lesson?",
-      c: ["The completion standards and the instructor’s assessment", "Only the hours shown on the school’s advertising page", "The passing score on the written knowledge test"], a: 0,
+      c: ["The completion standards and the instructor’s assessment", "The minimum hours from the approved school syllabus alone", "The student’s overall score on the knowledge test"], a: 0,
       why: "Minimum time alone cannot show proficiency or replace required endorsements. Compare actual performance with the training and practical test standards and practice the weak task with the instructor.", src: "14 CFR 61.39, 61.109, 141.55" },
     { id: "gl11t-07", t: "gl11.course", sec: "presolo",
       q: "You score 100% on a home practice quiz covering your solo airport and trainer. How does that affect your required pre-solo knowledge test?",

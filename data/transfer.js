@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl11-01": [
+    "You found Class C’s legal boundary in Part 71. Where would you look up the operating rule for entering it?",
+    "Part 91", "Part 61",
+    "Location and entry are separate questions. Part 71 defines the area. Read §91.130 for operation there. Pilot qualifications are another check.", "14 CFR 71.1, 91.130"
+  ],
+  "gl11-34": [
+    "Training moves from Field A to B for your first solo. Both have a Runway 9. Whose pattern procedures must the test include?",
+    "Field B’s", "Field A’s, because that is your base",
+    "The field proposed for solo is the one that matters. Identical runway numbers tell you the directions are similar. They tell you nothing about local turns or airspace.", "14 CFR 61.87(b)"
+  ],
   "gl11-27": [
     "After takeoff a flight control jams, then works again. No injuries or damage. Does the operator still have to notify the NTSB?",
     "Yes, immediately", "Only if the jam recurs",

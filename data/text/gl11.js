@@ -2,22 +2,27 @@
 export default {
   sections: [
     { id: "system", label: "The rule book · PHAK 1", title: "Where the aviation rules live",
-      first: { more: "Rule numbers and the sources behind them", text: `Where would you check whether you can fly today? Use the current version of Title 14 of the Code of Federal Regulations. <strong>Part 61</strong> covers pilot qualifications. <strong>Part 91</strong> covers general operating and flight rules, including weather minimums. <strong>Part 43</strong> covers maintenance. Read the full section and its exceptions before applying a number from memory.` },
-      body: `<p>A friend hands you last year’s rule book. Where do you start? Look up the <strong>rule in effect for your flight</strong>. In 14 CFR 91.103(b)(1), 14 is the title, 91 the part, and 103 the section. Read the opening sentence before applying paragraph (b)(1). <span class="src">PHAK 1</span></p>
-<p>Most pilot rules are in Title 14 of the Code of Federal Regulations (14 CFR). Start with these parts.</p><ul><li><strong>Part 1</strong>: definitions and abbreviations. For example, "night" is the end of evening civil twilight to the beginning of morning civil twilight. <span class="src">14 CFR 1.1</span></li>
-<li><strong>Part 43</strong>: maintenance, preventive maintenance and alterations: who may do what, and how it's recorded.</li>
-<li><strong>Part 61</strong>: certification of pilots and instructors: eligibility, training, privileges and limits, student solo rules.</li>
-<li><strong>Part 71</strong>: designation of Class A–E airspace and routes. The actual list is FAA Order JO 7400.11, incorporated by reference. <span class="src">14 CFR 71.1</span></li>
-<li><strong>Part 91</strong>: general operating and flight rules. Most of what you do in the airplane is here.</li>
-<li><strong>Part 141</strong>: certificated pilot schools, with approved courses, stage checks and end-of-course tests.</li>
-<li><strong>49 CFR Part 830</strong> (NTSB, not FAA): accident and incident notification.</li></ul>`,
-      body2: `<h3>Finding the right source</h3><p><strong>Need to interpret a transmission?</strong> In flight, ask ATC immediately if a clearance is unclear. On the ground, the AIM explains procedures. The Pilot/Controller Glossary defines expressions such as “say again.” <span class="src">14 CFR 91.123(a) · P/CG</span></p>
-<p><strong>Need a method or an example?</strong> Check an advisory circular (AC). In AC 61-65, 61 points to pilot certification and 65 is the sequence number. A letter suffix identifies a revision. Use the FAA listing to check for changes. Guidance can explain a rule. Publishing a circular does not amend the rule. <span class="src">AC 61-65 · FAA Order 1320.46D</span></p>
+      first: { more: "Rule numbers and the sources behind them", text: `You can have the right certificate and still be unable to make the flight today. Check <strong>Part 61</strong> for the pilot’s qualifications and <strong>Part 91</strong> for the operating rules, including weather minimums. Read the whole section that applies to your situation.` },
+      body: `<p>A friend hands you last year’s rule book. Check the <strong>rule in effect for your flight</strong>. Start with the <a href="https://www.ecfr.gov/current/title-14" target="_blank" rel="noopener">current Title 14</a> of the Code of Federal Regulations (CFR). Check effective dates and amendments. For formal legal research, use the official CFR and Federal Register. <span class="src">eCFR</span></p>
+<p><strong>Try 14 CFR 91.103(b)(1).</strong> In Title 14, find Part 91 and open §91.103, “Preflight action.” The opening sentence gives the pilot in command a duty to learn all available information about the flight. Now look for who each paragraph covers.</p>
+<ul><li>Paragraph (a) singles out flights under instrument flight rules and flights away from the vicinity of an airport.</li>
+<li>Paragraph (b) applies to <strong>any</strong> flight. Even for local circuits, check runway lengths and takeoff and landing distances.</li>
+<li>For a civil aircraft required to have an approved flight manual containing that distance data, (b)(1) points you to the manual. For other civil aircraft, read (b)(2). <span class="src">14 CFR 91.103</span></li></ul>
+<p>Reading just the first list could make you think a local flight gets a free pass. Read the opening sentence, the relevant paragraph and any exceptions together.</p>`,
+      body2: `<h3>Where would you start?</h3><ul>
+<li><strong>Part 1</strong> defines terms such as night. A specific rule can also set its own time window. <span class="src">14 CFR 1.1</span></li>
+<li><strong>Part 43</strong> covers who may perform maintenance, how to record it and who may approve the aircraft for return to service.</li>
+<li><strong>Part 61</strong> covers pilot eligibility, training, privileges, limits and solo requirements.</li>
+<li><strong>Part 71</strong> incorporates the FAA’s airspace designations, routes and reporting points by reference. <span class="src">14 CFR 71.1</span></li>
+<li><strong>Part 91</strong> gives the operating rules for flying in those areas.</li>
+<li><strong>Part 141</strong> covers certificated pilot schools and their approved courses.</li>
+<li><strong>49 CFR Part 830</strong> is a different title. Check it for accident and incident notification to the NTSB.</li></ul>
+<h3>Finding the right source</h3>
+<p><strong>Unclear clearance?</strong> Ask ATC for clarification immediately. When studying, use the Aeronautical Information Manual (AIM) for procedures and the Pilot/Controller Glossary for expressions such as “say again.” <span class="src">14 CFR 91.123(a) · P/CG</span></p>
+<p><strong>Need a method or an example?</strong> Check an advisory circular (AC). In AC 61-65, 61 points to pilot certification and 65 is the sequence number. A suffix identifies a revision. Check the FAA listing for its status. Publishing a circular does not amend the regulation. <span class="src">AC 61-65 · FAA Order 1320.46D</span></p>
 <p><strong>Studying a missed topic?</strong> The Airman Certification Standards organize tasks by knowledge (K), risk management (R) and skills (S). Try a code from a knowledge test report in the <a href="#/acs">topic finder</a>. <span class="src">FAA-S-ACS-6C</span></p>
-<p><strong>Who can help on the ground?</strong> For a pilot certification or aircraft airworthiness question, contact your local <a href="https://www.faa.gov/about/office_org/field_offices/fsdo" target="_blank" rel="noopener">Flight Standards District Office</a> ([[FSDO]]). For a safety seminar or refresher, look for the FAA Safety Team ([[FAASTeam]]). <span class="src">PHAK 1</span></p>
-<p>The eCFR is a searchable, daily compilation. Verify applicable dates and amendments. Use the official CFR and Federal Register for formal legal research. <span class="src">eCFR</span></p>
-<details class="worked"><summary>Why are safety oversight and airline pricing different jobs?</summary><p>Early transcontinental air mail needed dependable routes, beacons and landing fields. The Air Commerce Act of 1926 brought federal oversight including pilot and mechanic certification. The Federal Aviation Act of 1958 created the Federal Aviation Agency. It became today’s Administration within the Department of Transportation in 1967.</p><p>The 1978 Airline Deregulation Act reduced federal economic control of airlines. It left safety oversight in place. The 1981 controllers’ strike showed how a shortage of controllers could limit the capacity of the entire system. <span class="src">PHAK 1</span></p></details>
-<p><strong>Find the right person.</strong> Headquarters in Washington sets national policy. Flight Standards aviation safety inspectors work with operators and airmen through field offices. A local [[FSDO]] can help with a certification question. For a safety seminar, look for FAA Safety Team events and email notices through the Safety Program Airmen Notification System. A pilot association can offer advice, but only the responsible authority can issue an approval. <span class="src">PHAK 1</span></p>`,
+<p><strong>Who can help?</strong> For a certification or airworthiness question, contact your local <a href="https://www.faa.gov/about/office_org/field_offices/fsdo" target="_blank" rel="noopener">Flight Standards District Office</a> ([[FSDO]]). For a safety seminar or refresher, look for the FAA Safety Team ([[FAASTeam]]) and its Safety Program Airmen Notification System. <span class="src">PHAK 1</span></p>
+<details class="worked"><summary>Why are safety oversight and airline pricing different jobs?</summary><p>Early transcontinental air mail needed dependable routes, beacons and landing fields. The Air Commerce Act of 1926 brought federal oversight including pilot and mechanic certification. The Federal Aviation Act of 1958 created the Federal Aviation Agency. It became today’s Administration within the Department of Transportation in 1967.</p><p>The 1978 Airline Deregulation Act reduced federal economic control of airlines. It left safety oversight in place. The 1981 controllers’ strike showed how a shortage of controllers could limit the capacity of the entire system. <span class="src">PHAK 1</span></p></details>`,
       viz: { type: "worked", opts: { example: "gl11/system" } },
       kdr: { k: "Rules, operating guidance and testing standards answer different questions.", d: "Find the weather minima for your airspace in §91.155. Read the headings above the row.", r: "An old text or a paragraph read in isolation can change the answer.", codes: ["PA.I.A.K1", "PA.I.A.K2"] } },
     { id: "pic", label: "PIC and the airplane · 14 CFR 91.3, 91.7, 91.9", title: "Pilot in command responsibilities",
@@ -91,17 +96,28 @@ export default {
       viz: [{type:"worked",opts:{example:"gl11/ntsb"}},{type:"hangar-damage"}],
       kdr: { k: "NTSB 830 notification and reporting.", d: "Decide whether an event needs immediate notification.", r: "Moving wreckage or failing to report.", codes: ["PA.I.A.K1", "PA.III.A.K8"] } },
     { id: "course", label: "Part 141 and the ACS · 14 CFR 141 App. B", title: "Part 141 and the ACS",
-      body: `<p><strong>Who issued the plan?</strong> In an approved Part 141 private airplane course, the syllabus identifies objectives, lessons, completion standards, stage checks and end-of-course tests. Under the ordinary Part 61 route your instructor can choose the sequence. Both routes require real instruction and demonstrations of proficiency. <span class="src">14 CFR 141.55 · Part 141 Appendix B §§ 3–6 · 61.109(a)</span></p>
-<p>For a single-engine airplane, compare the standard Part 61 minimum of 40 hours of flight time with the Appendix B minimums of 35 hours of flight training and 35 of ground training. Ask your instructor which program and credit rules apply to you.</p>
-<p>When comparing schools, ask to see a sample lesson and its completion standard. How often can you book an airplane and instructor together? What does the typical graduate spend, including ground instruction and test fees?</p>
-<p>Your instructor checks your progress and signs the required endorsements. For a typical [[checkride]], an FAA inspector or a designated pilot examiner ([[DPE]]) evaluates your decisions and flying against the applicable standards. <span class="src">PHAK 1 · FAA-S-ACS-6C</span></p>
-<p>Use the <a href="#/coverage">study map</a> to find a practice task. Then open the <a href="https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf" target="_blank" rel="noopener">FAA private pilot airplane ACS</a> and find the related knowledge, risk and skill elements. A Squawk School score is a study result only. Your instructor or approved school handles training credit, stage signoffs and endorsements.</p>
-<p><strong>Try a sample lesson.</strong> Ask two instructors what a student who keeps missing the same wind correction would do next. Listen for a different explanation, a chance to try it, a measurable standard and a plan to check it again later. Ask who will take over if your instructor leaves.</p><p><strong>When should I take the knowledge test?</strong> Work back from a realistic practical test date. For the usual private pilot path, document the required ground training or home study, obtain an authorized instructor’s endorsement and check the testing identification requirements. Budget for the 24-calendar-month knowledge-test window. Bring the report back to your instructor. Even a passing score can leave weak areas you must review and have signed off. <span class="src">PHAK 1 · 14 CFR 61.35, 61.39, 61.103, 61.105</span></p>`,
-      kdr: { k: "Training requirements; the ACS.", d: "Use the ACS to prepare for the knowledge test and checkride.", r: "Studying only to pass the test.", codes: ["PA.I.A.K1"] } },
+      body: `<p>Your instructor schedules a progress check on crosswind landings. Where can you find what counts as a good one?</p>
+<p><strong>The course</strong> tells you how to get there. In an approved Part 141 course the syllabus sets objectives, lessons, completion standards, stage checks and end-of-course tests. Under the usual Part 61 route your instructor can choose the sequence.</p>
+<p><strong>The Airman Certification Standards</strong> (ACS) describe what to know, what risks to manage and what to demonstrate for certification. A designated pilot examiner ([[DPE]]) or FAA inspector uses the applicable standards on a typical [[checkride]]. <span class="src">14 CFR 141.55 · FAA-S-ACS-6C</span></p>`,
+      viz: {type:"worked",opts:{example:"gl11/course"}},
+      body2: `<h3>Follow a missed question</h3>
+<p>Try <a href="#/acs/PA.IV.B.K3"><code>PA.IV.B.K3</code></a> in the topic finder. <code>PA</code> means private airplane, <code>IV</code> covers takeoffs, landings and go-arounds, <code>B</code> is the normal approach and landing, and <code>K3</code> is knowledge of wind correction. Open the <a href="#/lesson/fl8/xwind">crosswind lesson</a> and sketch the drift with the wind reversed.</p>
+<p>Now find the same task in the <a href="https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=27" target="_blank" rel="noopener">FAA’s airplane ACS</a>. Explain the risk in a gust and ask your instructor to watch the correction through rollout. A code gives you a topic to practice. It won’t tell you exactly which question you missed. <span class="src">FAA-S-ACS-6C</span></p>
+<h3>Choosing a program</h3>
+<p>For a single-engine airplane, compare the usual Part 61 minimum of 40 hours of flight time with the Part 141 Appendix B minimums of 35 hours of flight training and 35 hours of ground training. Check which approved course and credit rules apply. Meeting a minimum doesn’t establish proficiency. <span class="src">14 CFR 61.109(a), 141.55 · Part 141 Appendix B §§ 3–6</span></p>
+<p>Ask what a student who keeps missing the same wind correction would do next. Look for a new explanation, a chance to try it and a standard to measure against. Ask how often you can book an instructor and aircraft together and what a typical graduate spends including test fees.</p>
+<h3>Timing the knowledge test</h3>
+<p>On the usual private pilot path, document ground training or home study, get your instructor’s endorsement and check testing ID requirements. Work back from the practical test. A knowledge test passed on May 5, 2026 ordinarily covers a practical test completed through May 31, 2028. June 1 is outside that 24-calendar-month window. <span class="src">14 CFR 61.35, 61.39, 61.103, 61.105</span></p>
+<p>Take the report to your instructor. Even with a passing score you need to show you understand any missed subjects. The examiner will cover those deficiencies. Squawk School scores track study. Your instructor or approved school handles credit, signoffs and endorsements. <span class="src">14 CFR 61.39(a)(6) · FAA-S-ACS-6C</span></p>`,
+      kdr: { k: "The syllabus organizes training. The ACS sets the test standards.", d: "Use an ACS code to plan a specific practice task.", r: "Assuming a passing score settles a missed topic.", codes: ["PA.I.A.K1"] } },
     { id: "presolo", label: "Pre-solo knowledge test · 14 CFR 61.87(b)", title: "Pre-solo knowledge test",
-      body: `<p>Before your first solo, your instructor gives you a knowledge test on: the applicable sections of Parts 61 and 91; the <strong>airspace rules and procedures for the airport where you'll solo</strong>; and the flight characteristics and operating limitations of your make and model. Your instructor then reviews every incorrect answer with you. <span class="src">14 CFR 61.87(b)</span></p>
-<p>The <a href="#/presolo">pre-solo practice page</a> has a worksheet for your home airport (pattern altitude, runways, frequencies, airspace, local procedures) and a timed practice test. Your instructor's test is the one that counts.</p>`,
-      kdr: { k: "Pre-solo requirements.", d: "Complete the home-airport worksheet with your CFI.", r: "Soloing without knowing local procedures.", codes: ["PA.I.A.K1"] } },
+      body: `<p>Before your first solo, your authorized instructor gives you a knowledge test. It covers the applicable rules in Parts 61 and 91, the <strong>airspace and procedures at the proposed solo airport</strong> and the flight characteristics and operating limitations of the aircraft make and model you’ll fly.</p>
+<p>Your instructor reviews <strong>every missed answer</strong> with you before authorizing solo. Knowing how to fly a pattern at one field can leave you unprepared for a different one. <span class="src">14 CFR 61.87(b)</span></p>`,
+      viz: {type:"worked",opts:{example:"gl11/presolo"}},
+      body2: `<h3>Brief your actual flight</h3>
+<p>Open the <a href="#/presolo">pre-solo worksheet</a>. Enter the airport and trainer. Use the current sectional, Chart Supplement, notices, aircraft handbook and your logbook. Trace the taxi route and pattern with your instructor. Flag anything you still need to verify. You can print your notes and take them to the airport.</p>
+<p>The untimed 30-question practice test uses a sample trainer. Only your authorized instructor can administer the required test. Solo also requires the applicable training, demonstrated proficiency and endorsements. Check each restriction in your logbook. <span class="src">14 CFR 61.87, 61.89</span></p>`,
+      kdr: { k: "The test connects the rules to this field and this aircraft.", d: "Brief the planned airport and trainer with your instructor.", r: "Transferring a familiar procedure to an unfamiliar field.", codes: ["PA.I.A.K1"] } },
       { id: "asrs", label: "NASA ASRS · 14 CFR 91.25 · AC 00-46F", title: "When to file a NASA safety report",
       first: {more:"Protect the evidence, check your obligations and keep the receipt",text:`You turn toward the wrong taxiway, stop and clarify with ground. No harm done. Then a second airplane makes the same turn. What would help the next crew?</p><p>Describe the instruction, what you expected, where the sign was hard to see and how you caught the error. A voluntary report to [[NASA]]’s Aviation Safety Reporting System ([[ASRS]]) can reveal a recurring hazard even when nobody broke a rule.`},
       body: `<p><strong>First determine whether immediate notification is required.</strong> Check <a href="#/lesson/gl11/ntsb">the NTSB rule</a> and any other reporting duties. Telling NASA does not satisfy those obligations. <span class="src">49 CFR 830.5, 830.15</span></p>
@@ -138,6 +154,30 @@ export default {
 };
 
 export const reasoning = {
+  "system": {
+    question: "Why read the start of a rule if you already found the paragraph with the numbers?",
+    why: "The first lines set the scope. In §91.103, the condition about a trip away from the airport sits in paragraph (a). The runway and performance checks in (b) apply to any flight.",
+    change: "You cancel a cross-country and plan three circuits instead. Can you skip checking runway lengths?",
+    answer: "No. A local flight still comes under paragraph (b). Check distances for the aircraft and conditions too.",
+    find: "preflight action, CFR lookup, flight rules, applicability",
+    source: "14 CFR 91.103",
+  },
+  "course": {
+    question: "Why take a passing test report back to your instructor?",
+    why: "The overall score can hide a gap in a single decision. Each missed code points to a subject to review before the practical test. Your instructor checks your understanding and the examiner covers those deficiencies.",
+    change: "Your report lists PA.IV.B.K3. What would show you understand the subject now?",
+    answer: "Draw the expected drift, explain a correction and reverse the wind. Then practice maintaining the centerline with your instructor. The code points to wind correction on approach and landing.",
+    find: "airman knowledge test report, AKTR, ACS code, wind correction, training standards",
+    source: "14 CFR 61.39(a)(6) · FAA-S-ACS-6C",
+  },
+  "presolo": {
+    question: "Why does the proposed solo airport matter when you’ve already flown the same pattern many times?",
+    why: "The airplane can feel familiar while the airspace, radio calls, pattern direction and taxi routes differ. The required knowledge check includes the proposed field’s rules and procedures.",
+    change: "The usual trainer is available, but your instructor proposes a different airport. What will you verify together?",
+    answer: "Check the destination’s current airspace, runway procedures and local restrictions. Confirm the required knowledge, training and endorsements cover the plan, including any solo flight to another airport.",
+    find: "pre solo written, pre-solo test, airport procedures, first solo, instructor endorsement",
+    source: "14 CFR 61.87, 61.89, 61.93",
+  },
   "ntsb": {
     question: "How can a safe landing still require an immediate NTSB call?",
     why: "Some events tell investigators about a hazard even when nobody is injured and only minor repairs are needed. An in-flight fire qualifies on the event alone. For the written report, see if there was also an accident.",
