@@ -123,6 +123,13 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "VFR flyway|flyway|flyway planning chart",
+  "VFR corridor|VFR corridors",
+  "VFR transition route|Class B transition|Bravo transition|VFR transition routes",
+  "Flight restricted zone|FRZ|DC FRZ|Washington DC FRZ",
+  "Parachute jump area|parachute jump areas|drop zone|skydiving|jumpers away",
+  "Ultralight vehicle|ultralight vehicles|ultralight",
+  "Special military activity route|SMAR|special military activity routes",
   "Special VFR|SVFR|special visual flight rules",
   "Cloud clearance|cloud clearances|VFR cloud separation|3-152|3 152",
   "Victor airway|Victor airways",
@@ -208,6 +215,8 @@ export const alternateNames = [
   "PFD|primary flight display", "RMI|radio magnetic indicator", "RAIM|receiver autonomous integrity monitoring",
   "REIL|Runway end identifier lights", "RVR|runway visual range", "SRM|Single-pilot resource management",
   "TFR|temporary flight restriction", "TAF|terminal aerodrome forecast|terminal area forecast",
+  "SFRA|special flight rules area|special flight rules areas", "UAS|unmanned aircraft system|drone|drones",
+  "Local Airport Advisory|LAA",
   "TRSA|terminal radar service area|terminal radar service areas (TRSA)", "Thrust|thrust (aerodynamic force)", "Vertical speed indicator|VSI",
   "VOR|very high frequency omnidirectional range|very high frequency omni-directional radio range|Very high frequency (VHF) omnidirectional range (VOR)|very high frequency (VHF) omni-directional radio range (VOR)",
   "VASI|visual approach slope indicator", "VFR|visual flight rules",
@@ -954,7 +963,6 @@ group("gl1/certs", "PHAK Ch 1, 3 and MOSAIC addendum · 14 CFR 1.1", [
 ]);
 
 group("gl10/other", "PHAK Ch 15 · 14 CFR Parts 101, 103", [
-  ["Ultralight vehicle|ultralight vehicles", "A single-occupant vehicle strictly for sport or recreation meeting Part 103 criteria. A powered vehicle must satisfy weight, fuel capacity, speed and stall-speed conditions."],
   ["Rocket", "Uses expelled material to produce thrust and can carry its own oxidizer. For a pilot, rocket activity can create a climb-through hazard. Check applicable notices and airspace restrictions."],
 ]);
 

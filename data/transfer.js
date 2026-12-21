@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl10-32": [
+    "An applicable TFR starts at 1630Z. You reach the boundary at 1624Z and need nine minutes to cross. No exception applies. Keep the route at this time?",
+    "No. You would have three minutes inside during activation.", "Yes. Entry is six minutes before activation.",
+    "Add nine minutes to 1624Z. You clear at 1633Z, so replan. Compare the entire crossing with the effective period and build in margin.", "AIM 3-5-3"
+  ],
   "gl10-24": [
     "An active MOA and an active restricted area both cross your VFR route at your altitude. Which requires advance permission to fly through the applicable restriction?",
     "The restricted area", "Both, since they are active",

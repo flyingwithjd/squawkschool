@@ -83,16 +83,25 @@ export default {
 <p>Temporary restricted areas and temporary MOAs can intersect your route with no boundary on the sectional. Check Domestic Notices, FAA special use airspace information and the appropriate ATC facility. Controlled firing areas ([[CFA]]) stay off the chart for a different reason. Observers suspend hazardous activity as soon as a nonparticipating aircraft might approach. <span class="src">AIM 3-4-1, 3-4-7</span></p>`,
       kdr: { k: "Special use airspace types and how to check status.", d: "Find the times and controlling agency in the chart margin.", r: "Entering an active restricted area; assuming a MOA is inactive.", codes: ["PA.I.E.K3", "PA.I.D.K1a"] } },
     { id: "other", label: "Other airspace areas · AIM 3-5", title: "What else crosses your route?",
-      body: `<p>Your route worked yesterday. What could close it today? Look for <strong>temporary flight restrictions (TFRs)</strong> in the current NOTAMs. Read the effective times, boundaries, altitudes and exceptions in the actual notice. Recheck before departure and monitor updates. A disaster, a major event or a VIP movement can change where you can fly. <span class="src">AIM 3-5-3 · 14 CFR 91.137–91.145</span></p>
-<p><strong>Crossing VR1207?</strong> Military training routes (MTRs) generally involve speeds above 250 knots below 10,000 ft MSL. IR routes use IFR and VR routes use VFR. Four digits mean no segment is above 1,500 ft AGL. Three digits mean at least one segment is higher. The actual route can extend miles either side of its line. Ask Flight Service about activity and keep scanning. <span class="src">AIM 3-5-2</span></p>
+      body: `<h3>Crossing VR1207?</h3>
+<p>A [[military training route]] (MTR) can carry traffic faster than 250 knots below 10,000 ft MSL. <strong>IR</strong> operations use IFR even in clear weather. <strong>VR</strong> operations use VFR. The digits tell you something different.</p>
+<ul><li><strong>VR1207</strong> has four digits. No segment is above 1,500 ft <strong>AGL</strong>. At 5,500 ft MSL over terrain at 4,300 ft MSL, you’re only 1,200 ft AGL.</li>
+<li><strong>IR21</strong> represents IR021. The chart drops leading zeros. Three digits or fewer on the chart mean at least one segment is above 1,500 ft AGL. It could be another segment entirely.</li></ul>
+<p>The line shows the center. Traffic may be several miles either side. Ask Flight Service about timing, width and altitudes in use. Check the chart note for a [[special military activity route]] where unmanned operations are possible. <span class="src">AIM 3-5-2 · FAA Aeronautical Chart User’s Guide</span></p>
 <h3>Flyways, corridors and transition routes</h3>
-<p>A VFR <strong>flyway</strong> suggests a way to stay outside Class B. A VFR <strong>corridor</strong> is a published passage excluded from Class B. In either case, verify the exact limits and other applicable rules. A VFR <strong>transition route</strong> requires ATC communication and an explicit clearance where it goes through Class B. <span class="src">AIM 3-5-5</span></p>
-<h3>Radar services, advisories and local rules</h3>
-<p>VFR participation in a <strong>terminal radar service area (TRSA)</strong> is voluntary and encouraged. The underlying airspace rules still apply. In Alaska, Local Airport Advisory service can be available within 10 SM of an airport with an on-field Flight Service station and no operating tower.</p>
-<p>Check Part 93 and local notices for special flight rules areas. Washington, DC also has a separate training requirement for most VFR pilots within 60 NM of the Washington, DC VOR/DME. Look for parachute jump sites in the Chart Supplement. <span class="src">AIM 3-5 · 14 CFR 91.161</span></p>
-<p><strong>“Jumpers away” near your next checkpoint.</strong> Look for the jump aircraft, freefalling jumpers and open canopies that may drift downwind. Give the drop zone room and choose another checkpoint. Near the surface, scan for small, hard-to-see traffic too, including ultralights, drones and unmanned free balloons. A quiet frequency or an empty traffic display cannot establish that the route is clear. <span class="src">PHAK 15-6, 15-11 · AIM 3-5</span></p>
-<p><strong>Route through a jump symbol?</strong> Check published activity, notices and the listed contact. Ask for a status update before reaching the area, plan lateral room for drift and watch above as well as ahead. No reply does not establish that activity has stopped. A wide detour decided early is easier than a last-second turn.</p><details class="worked"><summary>What else may never appear on the traffic display?</summary><p>A qualifying Part 103 ultralight is for one person’s sport or recreation and meets specific weight and performance limits. It differs from a certificated small airplane. Small unmanned aircraft and parachutists may also be hard to see. Scan the surface near the airport for launch or recovery activity as well as looking for airborne traffic. <span class="src">PHAK 15 · AIM 3-5 · 14 CFR 103.1, 105.13</span></p></details>`,
-      viz: { type: "experiment", opts: { id: "avoid" } },
+<p><strong>Where are you relative to Bravo?</strong> A [[VFR flyway]] suggests a path around or beneath it. A [[VFR corridor]] gives you a published opening with vertical and lateral limits. Stay within that opening and watch for traffic funneled into the same space.</p>
+<p>A [[VFR transition route]] gives a specific course. Contact ATC where it crosses B, C or D. Give position, altitude, requested route and direction. Remain outside Bravo until explicitly cleared in. Follow the published or assigned route and altitude. <span class="src">AIM 3-5-5</span></p>
+<h3>What changed overnight?</h3>
+<p><strong>Your route worked yesterday.</strong> Today a wildfire closes part of it at 1400Z. You’ll be inside from 1355Z to 1407Z. That’s seven minutes of overlap even though you arrived before the restriction began. Plan around it or change the timing. Leave room for delays.</p>
+<p>Look for [[temporary flight restrictions|TFR]] in the current route NOTAMs. A hazard, relief flights, a major event or a VIP movement can change the route. Read the actual limits, times and exceptions. Recheck before departure and monitor changes. <span class="src">AIM 3-5-3 · 14 CFR 91.137 · 91.141 · 91.145</span></p>
+<h3>Which services and local rules apply?</h3>
+<ul><li><strong>Radar.</strong> A black [[TRSA]] boundary adds optional, encouraged radar service for VFR pilots. Normal rules still apply, including two-way contact before entering the active Class D around the primary airport.</li>
+<li><strong>Alaska.</strong> An on-field Flight Service station may offer [[Local Airport Advisory]] within 10 statute miles when there’s no operating tower. You make the landing decision. <span class="src">AIM 3-5-1, 3-5-6 · AIM 4-1-9</span></li>
+<li><strong>Special flight rules.</strong> Check Part 93 and current notices for any [[SFRA]]. Near Washington, DC, the inner [[flight restricted zone]] adds tighter restrictions. A separate rule generally requires VFR pilots serving as PIC or second in command within 60 NM of DCA VOR/DME to complete special awareness training and hold the certificate. The training itself gives no entry permission. <span class="src">AIM 3-5-7, 3-5-8 · 14 CFR 91.161 · 93.339</span></li></ul>
+<h3>“Jumpers away” near your checkpoint</h3>
+<p>For a [[parachute jump area]], check the Chart Supplement, notices and listed contact. Ask for an update early. Look above and ahead for the jump airplane, freefalling jumpers and drifting canopies. Allow room downwind and choose another checkpoint. Silence on frequency proves little.</p>
+<p>Keep looking outside for small targets too. A Part 103 [[ultralight vehicle]] is for one person’s sport or recreation and must meet specific limits. An unmanned aircraft system ([[UAS]]) can be hard to see near a launch or recovery site. Neither a quiet radio nor a blank traffic display guarantees an empty sky. <span class="src">PHAK 15 · AIM 3-5-4 · 14 CFR 103.1 · 105.13</span></p>`,
+      viz: [{type:"mtr"}, {type:"vfr-routes"}, {type:"experiment", opts:{id:"avoid"}}],
       kdr: { k: "TFRs, MTRs, published VFR routes, TRSAs, SFRAs.", d: "Check NOTAMs for TFRs; identify MTRs on the route.", r: "TFR violations; low-level military traffic.", codes: ["PA.I.E.K3"] } },
     { id: "rules", label: "Operating rules and equipment · 14 CFR 91", title: "Airspace rules: speed, transponders, altitudes",
       first: { more: "Speed limits, equipment rules and radar services", text: `Your nose points 174° but your <strong>magnetic course</strong> is 182°. Which one counts? In level VFR cruise more than 3,000 ft above the surface and below 18,000 ft MSL, use the course. Unless ATC authorizes otherwise, 000°–179° takes odd thousands plus 500 ft and 180°–359° takes even thousands plus 500 ft. Compare 179° with 180°.</p><p>Flight following can help spot traffic, but the controller may miss a conflict or see it too late. Keep scanning and stay clear of clouds as required. <span class="src">14 CFR 91.159, 91.113 · AIM 4-1-16</span>` },
@@ -111,6 +120,30 @@ export default {
 };
 
 export const reasoning = {
+  "other": {
+    question: "Could you encounter military traffic two miles before the line on your chart?",
+    why: "Yes. The line is the center of a route that can extend several miles on either side. Check the actual segment width, timing and altitudes in use. Start the scan early.",
+    change: "You’re at 5,500 ft MSL over 4,300 ft terrain. Does a four-digit route guarantee all traffic is below you?",
+    answer: "No. You are only 1,200 ft AGL, within the possible height band. Four digits put every segment at or below 1,500 ft AGL. Get current information for this segment.",
+    find: "MTR digits, VR1207, IR21, route width, 1500 feet AGL, military route",
+    source: "AIM 3-5-2 · FAA Aeronautical Chart User’s Guide",
+  },
+  "other/2": {
+    question: "Why can two published VFR routes near the same airport have different clearance requirements?",
+    why: "Look at the airspace the route actually uses. A flyway avoids Bravo. A true corridor is an opening excluded from it. A transition route can go through Bravo, so that segment requires an explicit clearance.",
+    change: "Approach calls you by name and says “stand by” as you approach the Bravo transition. May you enter now?",
+    answer: "No. They have heard you, but you still need explicit authorization to enter Class B. Continue on a path outside until cleared.",
+    find: "Class B transition, corridor vs flyway, Bravo clearance, stand by, TAC",
+    source: "AIM 3-5-5 · 14 CFR 91.131",
+  },
+  "other/3": {
+    question: "Why can an earlier departure still put you inside an active TFR?",
+    why: "The relevant times are when you enter and leave the affected airspace. Compare the whole interval with the notice, including its horizontal and vertical limits. Recheck if timing or the notice changes.",
+    change: "At your altitude a restriction starts at 1400Z. You expect to enter at 1347Z and exit at 1359Z. Does a two-minute delay matter?",
+    answer: "Yes. Now you expect to leave at 1401Z, after activation. A one-minute margin was fragile even before the delay. Change the route or timing.",
+    find: "temporarily restricted flight, TFR time overlap, wildfire, NOTAM, VIP",
+    source: "AIM 3-5-3 · 14 CFR 91.137",
+  },
   "sua": {
     question: "Can you decide whether to cross from the color of a hatched boundary?",
     why: "No. Blue hatching can outline a prohibited, restricted or warning area. Read the label, then check the limits, hours, current status and authority for entry. Hazards such as firing can be invisible from the cockpit.",

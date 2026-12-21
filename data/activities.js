@@ -15,7 +15,7 @@ export const ACTIVITIES = {
   "gl16/hf": ["Try a stop, a delay or a diversion. See which problems each choice actually solves."],
   "gl9/eft": ["Vary the time spent hesitating. See how much height the simplified example leaves."],
   "gl16/auto": ["Watch which mode is steering now. Can you arm the route without turning toward it?"],
-  "gl10/other": ["Slide the departure time. Compare the entire time inside the circle with the active period."],
+  "gl10/other": ["Two miles short of the line, could you already meet military traffic? Add the briefing.", "Try each route. Which puts you inside Bravo, and what would you need before entering?", "Slide the departure time. Compare the entire time inside the circle with the active period."],
   "gl15/climb": ["Change the line of lights while holding the wings level. Which indication should guide your bank?"],
   // GL1 · Introduction to the Airplane
   "gl1/c172": ["Turn the model with View. Find the wing struts and the three wheels."],
@@ -369,7 +369,7 @@ export const OPENERS = {
   "gl16/hf": "There are three ways to interrupt this trip. Which one also addresses the reason you’re running out of options?",
   "gl9/eft": "If the engine quits on climbout, how much height could a few seconds of hesitation cost?",
   "gl16/auto": "The route is loaded and NAV is on the display. Why is the airplane still following the heading bug?",
-  "gl10/other": "The restriction is inactive at departure. Will it stay that way until you’re clear?",
+  "gl10/other": "Which risks extend beyond the lines on your chart?",
   "gl15/climb": "A line of lights rises to the right after takeoff. Are you banked or is the town on a hillside?",
   "gl1/subs": "How does pressure from your foot reach a wheel?",
   "gl1/ground": "Before starting the engine, make sure everyone is clear of the propeller.",

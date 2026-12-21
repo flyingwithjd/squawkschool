@@ -97,12 +97,17 @@ export const modes = {
 };
 
 const utc=t=>digits(Math.floor(t/60))+digits(t%60)+"Z";
-function restriction(start,end,on,off,flip=0) {
+function restriction(start,end,on,off,flip=0,show=false) {
+  // During exploration, color only the part of the track inside at
+  // an active time. Leave the independent prediction exercise unmarked.
+  const x=t=>123+114*(t-start)/(end-start);
+  const a=Math.max(start,on),b=Math.min(end,off);
+  const track=show&&b>=a?line(x(a),102,x(b),102,red,5)+dot(x(a),102,4,shadow,red,2)+dot(x(b),102,4,shadow,red,2):"";
   return {art:mapBackground(flip)+badge(127,22,`TFR  ${utc(on)}–${utc(off)}`,red,229)+compassNorth(332,28,.86)+
-    dot(180,102,57,"#ef6f5430",red,1.6)+
+    dot(180,102,57,"#ef6f5426",red,1.6)+
     many(24,i=>group(line(0,54,0,57,red,1),180,102,i*15))+
     line(35,102,325,102,gold,1.5,"4 2")+runwayIcon(34,102)+runwayIcon(326,102)+
-    plane(82,102,90,.83)+tick(123,102,4)+tick(237,102,4)+
+    plane(82,102,90,.83)+tick(123,102,4)+tick(237,102,4)+track+
     line(123,107,123,164,steel,1.3)+line(237,107,237,164,steel,1.3)+
     badge(86,180,"In "+utc(start),ink,120)+badge(271,180,"Out "+utc(end),ink,129),
     desc:`Restriction ${utc(on)} to ${utc(off)}. Planned entry ${utc(start)}, exit ${utc(end)}.`};
@@ -111,9 +116,11 @@ export const avoid = {
   source:"AIM 3-5 · Fictional TFR, your altitude covered and no exception. Check current NOTAM text and updates.",
   controls:[range("t","Departure time",780,890,5,810,utc)],
   scene({t}){
-    const conflict=t+37>=840&&t+25<=900;
-    return {...restriction(t+25,t+37,840,900),title:conflict?"Conflict or no time buffer":"Outside the published time",
-      why:`The direct route reaches the edge 25 minutes after departure and takes 12 minutes to clear it. ${conflict?"Plan around it or change the time.":"Allow for timing errors and verify the restriction again."}`};
+    const start=t+25,end=t+37,overlap=Math.min(end,900)-Math.max(start,840);
+    const title=overlap>0?`${overlap} min inside the active TFR`:overlap===0?"No time buffer":
+      end<840?`Clear ${840-end} min before activation`:`Enter ${start-900} min after expiry`;
+    return {...restriction(start,end,840,900,0,true),title,
+      why:`You reach the boundary 25 minutes after departure and need 12 minutes to cross. ${overlap>0?"The solid segment is inside during active hours. Go around or change your timing.":overlap===0?"You touch a time limit. Reroute or change the time.":"Allow for changes in wind and timing. Check the current notice again."}`};
   },
   check(n) {
     const on=720+(n%7)*60,off=on+45,enter=on+[-8,18,53,-27][n%4],exit=enter+15;

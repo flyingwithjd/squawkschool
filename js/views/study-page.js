@@ -32,6 +32,7 @@ const topics = {
   "wx4/eff": {perf:"Try a cool morning", experiment:"Will you outclimb"},
   "wx3/mech": {worked:"How big is the gust?",lee:"Follow the wind."},
   "fl8/xwind": {xwind:"Read the wind", slip:"Line up the wheels."},
+  "gl10/other": {experiment:"Your route worked yesterday.", mtr:"Crossing VR1207", "vfr-routes":"Flyways, corridors and transition routes"},
   "gl10/sua": {suachart:"Read the label.", "sua-crossing":"Read the margin."},
   "gl10/chart": {airchart:"Read the sector.", "sectional-find":"Try Norfolk."},
   "gl10/overview": {airspace:"Start at the runway.", "shelf-flight":"Try a crossing."},

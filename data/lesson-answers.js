@@ -207,7 +207,7 @@ export const ANSWERS = {
   "gl10/chart": "The western label reads 40 over 20, so 1,500 ft MSL is below Charlie. The southern label reads 40 over 12, so at the same altitude you’re in Charlie. Follow each boundary to its own altitude pair.",
   "gl10/wx": "Below 10,000 ft MSL, basic VFR in Class E requires 3 SM visibility and cloud clearance of 500 ft below, 1,000 ft above and 2,000 ft horizontally. At and above 10,000, use 5 SM, 1,000 ft below and above, and 1 SM horizontally.",
   "gl10/sua": "Check the restricted area’s limits, times and status. Stay outside an active restriction without authorization. An alert area warns of unusual or intensive activity. Watch closely for other traffic.",
-  "gl10/other": "VR1207 has four digits. All segments are at or below 1,500 ft AGL. A three-digit route has at least one segment higher than that. The label alone won’t tell you if the route is active.",
+  "gl10/other": "VR1207 has four digits. All segments are at or below 1,500 ft AGL. Three or fewer digits on a sectional mean at least one segment is higher. A chart may omit leading zeros. Ask about activity, width and actual altitudes.",
   "gl10/rules": "Use magnetic course. In ordinary VFR level cruise more than 3,000 ft above the surface below 18,000 ft MSL, fly odd thousands plus 500 ft for 000–179° and even thousands plus 500 ft for 180–359°, unless ATC authorizes otherwise.",
 
   "gl11/pic": "Check both conformity to the approved type design, including approved changes, and condition for safe operation. A current inspection alone can’t tell you whether the airplane is safe today.",

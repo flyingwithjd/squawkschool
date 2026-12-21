@@ -3650,3 +3650,8 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.sua-crossing .sua-check { width:100%; white-space:normal; font-size:15px; }
 .viz.sua-crossing .stage { clear:both; }
 .viz.sua-crossing .stage svg { display:block; }
+
+.viz:is(.mtr-view,.vfr-routes) .ctrl .chips { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.viz.vfr-routes .ctrl .chips { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+.viz:is(.mtr-view,.vfr-routes) .ctrl .chips .chip { padding-inline:1px; }
+.viz.mtr-view .stage image { filter:brightness(1.7) drop-shadow(0 0 .3px #d9e7ff); }
