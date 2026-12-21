@@ -261,8 +261,9 @@ export const ACTIVITIES = {
   "fl8/short": ["Follow the short-field profile past the obstacle. Compare the takeoff and landing paths."],
   "fl8/soft": ["Advance past liftoff, then compare the soft-field path with the normal takeoff profile."],
   // FL9 · Steep Turns
-  "fl9/forces": ["Increase the bank while holding altitude in the model. Watch both the load factor and stall speed."],
-  "fl9/fly": ["Compare the two bank angles. Which arrow has to grow to keep the vertical part of lift the same?"],
+  "fl9/forces": ["Compare 45° and 60° at the same speed. Then change only airspeed. Does the turn get wider? Does the load change?"],
+  "fl9/fly": ["Follow the heading on the compass. When would you start rolling out in each direction?"],
+  "fl9/risk": ["Compare the speed trends. In each case, say what you would do first before checking the explanation."],
   // FL10 · Stalls & Spins in Depth
   "fl10/poweroff": ["Track the airflow as you approach the peak of the curve, then lower the angle of attack."],
   "fl10/poweron": ["Switch from Climbing to Sinking while the nose stays fixed. Find the angle between the two lines."],
@@ -525,7 +526,8 @@ export const OPENERS = {
   "fl8/short": "You have limited runway and an obstacle nearby. Trace both parts of the problem.",
   "fl8/soft": "Look at what happens between the wheels leaving the surface and the climb.",
   "fl9/forces": "You’re holding altitude in a steep turn. What changes as bank increases?",
-  "fl9/fly": "Think about the lift needed to hold altitude as you enter the turn.",
+  "fl9/fly": "Account for the turn that continues as you roll level.",
+  "fl9/risk": "Read the speed trend and listen for stall warnings.",
   "fl10/poweroff": "Picture an approach with the power reduced. What happens as you raise the nose?",
   "fl10/spin": "In this illustration, follow the rotation as the airplane descends.",
   "gl12/what": "The forecast changes near midnight. Which conditions apply when you arrive?",

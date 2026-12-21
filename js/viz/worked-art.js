@@ -1,7 +1,7 @@
 // Original teaching diagrams. Angles and distances are schematic except
 // where a marked scale is present. Nothing here is a navigation chart.
 import { esc } from "../core/util.js?v=c7741bf882";
-import {aircraft,hangar,pine,ridges,overhead,halo} from "./drafting.js?v=c7741bf882";
+import {aircraft,hangar,pine,ridges,overhead,halo,tailView,compass,bearing} from "./drafting.js?v=c7741bf882";
 const ink="#e2ebf6", soft="#abc0d7", dim="#4a627d", bg="#0c1724", navy="#17283b",
   gold="#ffc15f", pale="#ffe9b1", cyan="#76d1e6", risk="#ff9780";
 const line=(d,c=dim,w=1,dash="")=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${dash ? `stroke-dasharray="${dash}"`:""}/>`;
@@ -170,14 +170,31 @@ const charts = {
       line(i?"M161 78Q238 109 278 112":"M22 112Q84 108 142 75",cyan,1.9,"5 3")+
       aircraft(x,54,105,i?1:10)+line(`M${x-29} 139h56`,dim,2);
   },
-  turn(i) {
-    const deg=i?60:30;
-    return horizon()+line("M3 85H298","#5e7692",1,"4 3")+
-      at(123,85,deg,1,line("M-63-4L-16 0H16L63-4M-22 2H22M0-18V9",ink,2)+dot(0,0,6,navy,ink))+
-      arrow(123,85,123,27,cyan)+arrow(123,85,123+58*Math.tan(deg*Math.PI/180),27,gold)+
-      line(`M123 27H${123+58*Math.tan(deg*Math.PI/180)}V85`,dim,1,"4 3")+
-      label(11,22,"Vertical",cyan,12,"start")+label(11,40,"Total lift",gold,12,"start")+
-      label(254,110,deg+"°",ink,20)+label(254,133,"bank",soft,12);
+  rollLead(i) {
+    const a=i?112:68, x=81, y=72, sign=i?-1:1;
+    const ray=(d,r)=>bearing(x,y,d,r).join(" ");
+    return compass(x,y,67,5)+
+      solid(`M81 72 L${ray(a,55)} A55 55 0 0 ${+!i} ${ray(90,55)}Z`, "#483828")+
+      line(`M81 72L${ray(a,65)}`,gold,2.5)+line("M81 72H238",cyan,1.6,"4 3")+
+      arrow(...bearing(x,y,90-sign*5,64),145,72,cyan,1.7)+
+      overhead(x,y,58,a)+label(x,29,"N",soft,12)+
+      label(x,122,i?"LEFT":"RIGHT",soft,12)+label(36,y+5,"W",soft,12)+
+      rect(158,7,132,48,bg,6,dim)+label(224,24,"HEADING",soft,12)+label(224,46,i?"112°":"068°",gold,19)+
+      at(223,70,0,.85,line("M-10 10H10M-7 10L-2-4H2L7 10M-5 3H5 M0-4V-9",ink,1.5)+halo(0,-9,10,cyan))+
+      label(223,104,"Landmark",soft,13)+label(223,126,"090°",cyan,18);
+  },
+  turnTrend(i) {
+    const speed=i?123:82, c=i?gold:risk;
+    return rect(0,0,300,144,bg)+
+      rect(0,82,145,65,"#1c3145",0)+line("M0 82H145",soft,1,"4 4")+
+      tailView(73,i?68:64,i?61:48,i?.315:.39)+
+      rect(7,118,130,21,bg,4,c)+label(72,133,i?"NOSE LOW":"STALL HORN",c,12)+
+      line("M145 0V144",dim)+label(222,21,"AIRSPEED · KT",soft,13)+
+      times(4,n=>line(`M157 ${38+n*21}H290`,dim,.8,"2 3"))+
+      solid(i?"M162 90L219 72 282 34V108H162Z":"M162 76L219 86 282 103V108H162Z",c+"16")+
+      line(i?"M162 90L219 72 282 34":"M162 76L219 86 282 103",c,2.6)+
+      times(3,n=>dot([162,219,282][n],(i?[90,72,34]:[76,86,103])[n],4,c,bg))+
+      label(173,132,95,ink,15)+arrow(195,127,242,127,soft,1.6)+label(269,132,speed,c,17);
   },
   mist(i) {
     const sign = rect(21,57,28,9,dim)+rect(49,49,4,17,dim)

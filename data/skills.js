@@ -24,7 +24,7 @@ export const SKILLS = [
   skill("systems", "How airplanes fly", "Can you relate what the airplane does to the control you moved?",
     ["gl1/axes", "Move a control"], ["gl3/lift", "Explain the change in lift"], ["gl2/combust", "Compare engine symptoms"]),
   skill("stalls", "Stalls and spins", "Which clues tell you the wing is approaching a stall?",
-    ["fl3/stall", "Read the warning signs"], ["fl9/fly", "Compare two bank angles"], ["fl10/spin", "Understand spin entry and recovery"]),
+    ["fl3/stall", "Read the warning signs"], ["fl9/risk", "Stall warning or spiral dive?"], ["fl10/spin", "Understand spin entry and recovery"]),
   skill("decisions", "Personal limits", "What would make you change your mind about going?",
     ["ad1/fit", "Check your fitness"], ["gl16/why", "Choose a stopping point"], ["gl16/att", "Spot a hazardous attitude"]),
   skill("trip", "Planning a flight", "How much margin will you have at the destination?",
@@ -43,7 +43,7 @@ export const APPLICATIONS = {
   altitude: ["figures/8", "Read the density altitude chart"],
   balance: ["lesson/gl5/shift/example/1", "Try moving a bag"],
   systems: ["lesson/em2/chg/example/1", "Trace power to the radio"],
-  stalls: ["lesson/fl9/fly/example/1", "Compare two bank angles"],
+  stalls: ["lesson/fl9/risk/example/1", "Stall warning or spiral dive?"],
   decisions: ["lesson/gl16/why/example/1", "Decide when to turn back"],
   trip: ["figures/37", "Check a landing distance"],
 };

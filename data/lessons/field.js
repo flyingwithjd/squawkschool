@@ -508,11 +508,11 @@ export default {
       why: "At 60° only half the lift acts vertically. To support 1,800 lb, the wing must produce twice that much lift. The load is 2 g and stall speed rises even with the same configuration.", src: "PHAK Ch 5 · AFH Ch 10" },
     { id: "fl9t-02", t: "fl9.fly", sec: "fly",
       q: "During a coordinated steep turn the nose stays in the right place and altitude holds, but airspeed slowly decays. What would you adjust to keep the task on target?",
-      c: ["Add enough power to offset the increased drag", "Keep adding back pressure to regain airspeed", "Reduce power until the altimeter starts moving"], a: 0,
+      c: ["Add enough power to offset the increased drag", "Add back pressure to make more lift at this bank", "Hold the same power and steepen the bank"], a: 0,
       why: "Increased lift demand raises induced drag. When the altitude and bank are stable, a small power adjustment can help recover the selected speed. Stay coordinated and keep scanning for traffic.", src: "AFH Ch 10 · ACS PA.V.A" },
     { id: "fl9t-03", t: "fl9.risk", sec: "risk",
       q: "A learner tries to save a steep turn with an abrupt pull. The wing starts to buffet well above the published wings-level stall speed. Which risk now takes priority?",
-      c: ["An accelerated stall from the increased load", "An overspeed because the nose was raised", "A loss of lift caused only by the outside wing"], a: 0,
+      c: ["An accelerated stall from the increased load", "A spiral dive because the turn has tightened", "A normal increase in buffet from overbanking"], a: 0,
       why: "The pull increased angle of attack and load factor. The wing can reach critical angle of attack at a higher airspeed. Respond to the stall warning promptly, reduce angle of attack and recover according to the airplane’s procedure.", src: "AFH Ch 10 · PHAK Ch 5" },
   ],
   fl10: [

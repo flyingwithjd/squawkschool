@@ -2,6 +2,26 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "fl9-01": [
+    "At 60° of bank half the lift acts vertically. You need 2,000 lb upward. How much total lift keeps you level?",
+    "4,000 lb", "2,000 lb",
+    "At 2,000 lb total, only 1,000 lb would support the weight. Double the total to get the needed vertical lift.", "PHAK 5"
+  ],
+  "fl9-02": [
+    "In a coordinated 45° level turn the airplane carries 1.41 g. A 1 g stall occurs at 60 knots. About where is the new stall speed?",
+    "71 knots", "85 knots",
+    "Multiply by the square root of 1.41, about 1.19. Multiplying directly by the load would overstate the change.", "PHAK 5"
+  ],
+  "fl9-04": [
+    "You enter at 3,500 ft and 90 kt. You see 3,450 ft, 96 kt and 51° of bank. Which value needs correction here?",
+    "Bank", "Airspeed",
+    "Six knots is within the ten-knot tolerance. Six degrees off the 45° target exceeds the five-degree allowance.", "ACS PA.V.A.S5"
+  ],
+  "fl9-07": [
+    "You stabilize a steep right turn. Which wing follows the longer path?",
+    "The left wing", "The right wing",
+    "The left wing is farther from the center of a right turn. Its higher speed can increase lift and roll the airplane farther right.", "AFH 10"
+  ],
   "fw1-07": [
     "You used 10° on a normal takeoff in the training 172S. Does the same flap angle make the short-field speeds interchangeable?",
     "No, the short-field procedure has its own targets", "Yes, flap angle alone sets the target",

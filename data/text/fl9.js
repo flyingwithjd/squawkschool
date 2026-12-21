@@ -1,29 +1,60 @@
 // FL9 lesson text · Steep turns. Sources: AFH FAA-H-8083-3C ch 10; PHAK FAA-H-8083-25C ch 5; ACS FAA-S-ACS-6C PA.V.A.
 export default {
   sections: [
-    { id: "forces", label: "Why it's harder · PHAK 5", title: "Steep turns: bank, G and stall speed",
-      body: `<p>In any bank the lift tilts with the wings. Part of it now turns the airplane, so less is left to hold it up. To stay level, you raise the angle of attack until the <strong>vertical part of lift equals the weight</strong> again. Total lift, the <strong>load factor</strong>, grows as 1 ÷ cos(bank). <span class="src">PHAK 5</span></p>`,
+    { id: "forces", label: "Why it's harder · PHAK 5", title: "Why a turn raises stall speed",
+      body: `<p>Picture a 2,000 lb airplane. Bank right without changing the amount of lift. The wing still makes 2,000 lb of lift, but some of it now pulls the airplane into the turn. The vertical part falls short. You start to sink.</p>
+<p>In a coordinated level turn, raise the angle of attack enough to bring <strong>vertical lift back to 2,000 lb</strong>. Divide total lift by weight to get <strong>load factor</strong>. In this turn it equals 1 ÷ cos(bank angle). <span class="src">PHAK 5</span></p>`,
       viz: { type: "steepturn" },
-      body2: `<p>Stall speed rises with the square root of the load factor: about 19% higher at 45° and 41% higher at 60°. An airplane can stall at a speed that's perfectly safe in level flight. That's an <strong>accelerated stall</strong>. <span class="src">PHAK 5 · AFH 5</span></p>`,
+      body2: `<p>Stall speed rises with the square root of load factor for the same weight and configuration. It rises about 19% at 45° and 41% at 60° in a coordinated level turn. The wing can reach its critical angle of attack well above its usual 1 g stall speed. That’s an <strong>accelerated stall</strong>.</p>
+<p>Speed up without changing bank. You’ll need more room to turn, even though the load factor stays the same. The weight you use to look up maneuvering speed matters too. <strong>A lighter airplane has a lower V<sub>A</sub></strong> because it reaches a given load with less lift. <span class="src">PHAK 5 · AFH 5</span></p>`,
       kdr: { k: "Load factor and stall speed in a bank; maneuvering speed.", d: "Explain why a steep turn needs back-pressure and power.", r: "Accelerated stall from excessive back-pressure.", codes: ["PA.V.A.K2d", "PA.V.A.K2c", "PA.V.A.K2e"] } },
     { id: "fly", label: "Flying it · AFH 10 · ACS PA.V.A", title: "Flying a steep turn",
-      body: `<p>Clear the area and keep scanning throughout. Use the manufacturer’s entry speed. If none is published, choose a speed at or below V<sub>A</sub> for today’s weight. Pick a heading and a landmark on the horizon. <span class="src">ACS PA.V.A · AFH 10</span></p>
-<p>Roll smoothly into a coordinated turn of about <strong>45°</strong>. Past about 30°, add back-pressure to hold altitude and a little power to hold speed. Look outside: keep the nose's position on the horizon steady, with quick checks of the altimeter and airspeed. <span class="src">AFH 10</span></p>
-<p>Estimate the rollout lead at half the bank angle (about 22° at 45° of bank). Adapt it to your roll rate. For a right turn ending at 090°, start near 068°, release the back-pressure as the wings level so you don't climb, reduce the power, then do the same turn the other way. <span class="src">AFH 10</span></p>
-<p>The test standard: a coordinated 360° turn at about 45°, bank held within ±5°, the entry altitude ±100 ft and airspeed ±10 kt, and a rollout on the entry heading ±10°; then the opposite direction. <span class="src">FAA-S-ACS-6C PA.V.A</span></p>`,
+      body: `<p>Choose a safe practice altitude with your instructor. Clear the area, choose a heading and pick a distant landmark on it. Use the manufacturer’s recommended entry speed. If none is published, choose a speed at or below V<sub>A</sub> for today’s weight. <span class="src">ACS PA.V.A · AFH 10</span></p>
+<p>Roll smoothly into a coordinated <strong>45° bank</strong>. Start adding back pressure and power as bank builds, generally <strong>before 30°</strong>. Back pressure helps hold altitude. Power offsets the extra induced drag.</p>
+<p>Compare <strong>both the nose and the wings</strong> to the horizon. Scan for traffic and glance inside to check altitude, bank, speed and coordination. The view from the left seat differs in the opposite turn. <span class="src">AFH 10</span></p>`,
       viz: { type: "worked", opts: { example: "fl9/fly" } },
-      kdr: { k: "Entry speed; coordination; rollout lead.", d: "Steep turns at about 45° to ACS standards in both directions.", r: "Fixation on instruments; failure to clear the area.", codes: ["PA.V.A.S1", "PA.V.A.S2", "PA.V.A.S3", "PA.V.A.S5", "PA.V.A.K1"] } },
+      body2: `<p>Estimate the rollout lead at half the bank angle. Start about 22° early at 45° and adjust for your roll rate. Ease out the extra back pressure, power and any trim you added as the wings level. Otherwise you may climb. <span class="src">AFH 10</span></p>
+<p>On the private pilot test, fly a coordinated 360° turn each way as directed. Aim for the entry altitude and airspeed, within ±100 ft and ±10 kt. Hold about 45° of bank within ±5° and finish within ±10° of your entry heading. <span class="src">FAA-S-ACS-6C PA.V.A</span></p>`,
+      kdr: { k: "Entry speed; coordination; rollout lead.", d: "Steep turns at about 45° to ACS standards in both directions.", r: "Fixation on instruments; failure to clear the area.", codes: ["PA.V.A.S1", "PA.V.A.S2", "PA.V.A.S3", "PA.V.A.S4", "PA.V.A.S5", "PA.V.A.K1", "PA.V.A.K2a", "PA.V.A.R1"] } },
     { id: "risk", label: "Hazards · AFH 10", title: "Steep turn hazards",
-      body: `<p><strong>Overbanking tendency</strong>: in a steep turn the outside wing moves faster through the air than the inside wing, so it makes more lift and the bank tends to keep increasing. Hold a little aileron against the turn. <span class="src">AFH 10 · PHAK 5</span></p>
-<p>If the nose drops and you start losing altitude, <strong>shallow the bank first</strong>, then raise the nose and steepen again. Pulling harder at a high bank only tightens the turn and can develop into a <strong>spiral</strong>. Too much back-pressure can also cause an accelerated stall. <span class="src">AFH 10</span></p>
-<p>Steep turns are flown at a safe altitude your CFI chooses, well clear of traffic. <span class="src">AFH 10</span></p>`,
-      body2: `<p>If another airplane appears or a passenger distracts you, attention goes back to the flight path and separation. Discontinue the maneuver when necessary. Recheck height and clear the area again before starting another turn. <span class="src">AFH 10</span></p>`,
-      kdr: { k: "Overbanking tendency; spiral; accelerated stall.", d: "Correct altitude loss by reducing bank first.", r: "Spiral or accelerated stall in a steep turn; collision hazards.", codes: ["PA.V.A.K2b", "PA.V.A.R3", "PA.V.A.R2", "PA.V.A.R5", "PA.V.A.R4"] } },
+      body: `<p>An airplane can keep rolling into the turn even after you center the ailerons. The outside wing travels farther each second and can make more lift. Check this <strong>overbanking tendency</strong> with a small amount of opposite aileron as needed. Keep the ball centered. <span class="src">AFH 10 · PHAK 5</span></p>
+<p>If the nose drops slightly and the bank creeps up at normal speed, reduce the bank to bring more lift upright. Correct pitch and power smoothly. Pulling hard while banked can tighten the turn and increase the load.</p>`,
+      viz: { type: "worked", opts: { example: "fl9/risk" } },
+      body2: `<p><strong>Stall cues or a rapidly accelerating dive?</strong> Stop trying to meet the test limits. Start the appropriate recovery right away. In either case, follow the airplane’s procedure. Review the difference with your instructor well above the ground. <span class="src">AFH 5 · Figs 5-10, 5-18</span></p>
+<p>Avoid steep turns near the ground. Skidding a turn with rudder to catch a missed centerline can set up a spin. If traffic, a distraction or loss of orientation takes your attention away, discontinue the exercise. Recheck altitude and clear the area again before restarting.</p>`,
+      kdr: { k: "Overbanking tendency; spiral; accelerated stall.", d: "Distinguish a small altitude loss from an upset.", r: "Spiral or accelerated stall in a steep turn; collision hazards.", codes: ["PA.V.A.K2b", "PA.V.A.R3", "PA.V.A.R2", "PA.V.A.R5", "PA.V.A.R4"] } },
   ],
   prep: {
     expect: ["Clearing turns, then a steep turn in each direction.", "Your CFI will demonstrate one first.", "Repeats until you can hold altitude and bank."],
-    chairfly: ["Say: \"Clear, entry speed, heading and landmark, roll in, back-pressure, power, lead the rollout by 20°.\"", "Picture the nose's spot on the horizon staying put.", "Practice shallowing the bank before pulling when altitude drops."],
+    chairfly: ["Name a distant landmark. Plan the entry speed and clear the area.", "Roll toward 45°. When do back pressure and power start to come in?", "Call your rollout lead in each direction. As the wings level, what needs to come back out?"],
     mistakes: ["Losing altitude because back-pressure came too late.", "Climbing on the rollout by not releasing back-pressure.", "Letting the bank creep past 50°."],
     debrief: ["Did you stay within ±100 ft?", "Where did you start the rollout?", "Which direction was harder, and why?"],
+  },
+};
+
+export const reasoning = {
+  "forces": {
+    question: "At 45° in a level turn, why do you need both back pressure and power?",
+    why: "You need more total lift because the wing is tilted. Back pressure raises angle of attack to make that lift. Induced drag rises too. Extra power helps keep the same speed.",
+    change: "Hold bank and altitude but fly faster. What happens to the circle?",
+    answer: "It grows. The sideways force still supplies the same acceleration, but the airplane covers more distance and turns fewer degrees each second.",
+    find: "lift components induced drag rate radius turn speed",
+    source: "PHAK 5 · AFH 10",
+  },
+  "fly": {
+    question: "Your heading is still changing as the wings come level. Did you do something wrong?",
+    why: "Some horizontal lift remains until you finish rolling out. Use the landmark to judge the turn still to come.",
+    change: "You roll out more slowly on the second attempt. Should you start earlier or later?",
+    answer: "Earlier. A slow rollout leaves more time in the bank. An estimate based on half the bank angle is a starting point.",
+    find: "roll out rollout lead landmark heading opposite direction",
+    source: "AFH 10 · ACS PA.V.A",
+  },
+  "risk": {
+    question: "Why might a hard pull to save 80 feet cost much more height?",
+    why: "It can load the wing into an accelerated stall. In a steepening dive it can tighten the turn and build a dangerous load. Read the attitude, speed trend and stall cues.",
+    change: "You see a normal cruise speed but get a stall warning as you pull. Is there time to hold the altitude first?",
+    answer: "No. Respond immediately to the warning by reducing angle of attack. Recover per the aircraft procedure. An airspeed value alone cannot rule out a stall.",
+    find: "spiral dive buffet stall warning sudden altitude loss",
+    source: "AFH 5, 10",
   },
 };

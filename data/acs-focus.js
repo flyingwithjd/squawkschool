@@ -134,8 +134,8 @@ group("IV.B.R3 IV.D.R3 IV.F.R3 IV.M.R3", [
 ]);
 group("V.A.K2", [
   ["Coordination in turns", "fl9/fly", "fl2/turn"],
-  ["Overbanking", "fl9/forces"],
-  ["Maneuvering speed and weight", "vs1/va", "fl9/risk"],
+  ["Overbanking", "fl9/risk"],
+  ["Maneuvering speed and weight", "vs1/va", "fl9/forces"],
   ["Load factor and accelerated stalls", "fl9/forces", "gl3/load"],
   ["Turn rate and turn radius", "fl9/forces", "fl2/turn"]
 ]);

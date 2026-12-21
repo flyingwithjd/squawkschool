@@ -1,0 +1,30 @@
+import assert from "node:assert/strict";
+import {turnForces} from "../js/viz/steepturn.js";
+import {diagramTest} from "./viz-driver.mjs";
+
+for(let a=0;a<=60;a++){
+  const ref=turnForces(a,100);
+  for(let k=80;k<=120;k++){
+    const f=turnForces(a,k);
+    assert.ok(Math.abs(Math.hypot(f.side,2000)-f.lift)<1e-8);
+    assert.ok(Math.abs(f.load-f.stall**2)<1e-8);
+    assert.ok(Math.abs(f.lift*Math.cos(a*Math.PI/180)-2000)<1e-8);
+    if(!a){assert.equal(f.radius,null); assert.equal(f.rate,0); continue;}
+    assert.ok(Math.abs(f.rate/ref.rate-100/k)<1e-8);
+    assert.ok(Math.abs(f.radius/ref.radius-(k/100)**2)<1e-8);
+    assert.ok(Math.abs(f.radius*f.rate*Math.PI/180-k*1852/3600/.3048)<1e-8);
+  }
+}
+await diagramTest(async({open,fit})=>{
+  const el=await open("fl9/forces","figure.turn-load");
+  const svg=el.locator("svg.full");
+  for(const a of [0,5,30,45,55,60]){
+    await el.locator("input").first().fill(String(a));
+    await el.locator("input").last().fill("120");
+    const desc=await svg.getAttribute("aria-label");
+    assert.ok(desc.includes(a+"° of bank at 120 kt"),desc);
+    assert.doesNotMatch(desc,/NaN|Infinity/);
+    if(a===60)assert.match(desc,/4,000 lb.*2.00 g.*41%/);
+    await fit(el);
+  }
+});

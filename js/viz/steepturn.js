@@ -1,47 +1,52 @@
-// Steep turn forces (PHAK 5; AFH FAA-H-8083-3C ch 10; ACS PA.V.A): a rear view of an airplane in a level, coordinated
-// turn. Lift tilts with the wings; its vertical part must still equal weight, so total lift (load factor) grows as
-// 1/cos(bank) and the stall speed by √(load factor). Turn rate and radius are shown for 100 knots true airspeed.
-// Static scene: draws only on change.
-import { slider, row } from "./base.js?v=c7741bf882";
-import { pxScene, T, L, C, P, R, ACC, INK, GRAY } from "./kit.js?v=c7741bf882";
-const D = Math.PI / 180;
+// PHAK 5, AFH 10. Level, steady and coordinated in still air.
+// Speed changes the radius and turn rate, not the required load at a given bank.
+import {frame,slider} from "./base.js?v=c7741bf882";
+import {s} from "../core/util.js?v=c7741bf882";
+import {line,rad,label,box,dot,path,arrow,group,many,gold,ink,blue,dim} from "./plot.js?v=c7741bf882";
+import {ridges,edge,steel,shadow,tailView} from "./drafting.js?v=c7741bf882";
+import {levelTurn} from "./turn-space.js?v=c7741bf882";
+
+const cx=165, cy=119, unit=76;
+export function turnForces(bank,kt) {
+  const n=1/Math.cos(rad(bank)), v=levelTurn(kt,bank);
+  return {load:n,lift:2000*n,side:2000*Math.tan(rad(bank)),stall:Math.sqrt(n),rate:v.deg,radius:bank?v.feet:null};
+}
+
+const lbs=l=>Math.round(l).toLocaleString("en-US")+" lb";
+function vectors(a,{lift,side}) {
+  const x=cx+unit*side/2000, y=cy-unit;
+  const tag=(x,y,t,c,w)=>box(x-w/2,y-16,w,22,shadow,c+"70",5)+label(x,y,t,c,"middle",14);
+  return tailView(cx,cy,a,.61)+
+    line(cx-7,cy-unit,cx+7,cy-unit,blue,2)+
+    (a?line(cx,cy,cx,y,blue,2.3,"4 3")+line(cx,y,x,y,blue,1.8,"4 3"):"")+
+    arrow(cx,cy,cx,cy+unit,ink,2.6,9)+arrow(cx,cy,x,y,gold,3,9)+dot(cx,cy,3.8,shadow,ink)+
+    tag(x,28,"Lift "+lbs(lift),gold,118)+tag(cx,215,"Weight 2,000 lb",ink,134)+
+    (a>=20?path("M6 115h24M6 122h24",steel,.9)+label(17,101,a+"°",ink,"middle",14):"");
+}
+
 export function mount(host) {
-  let bank = 45;
-  const S = pxScene(host, { cls: "sturn", corners: { tl: "Rear view", tr: "PHAK 5 · AFH 10" } }, draw);
-  slider(row(S.F.ctrl), { label: "Bank", min: 0, max: 60, step: 5, value: bank, fmt: (v) => `${v}°`, oninput: (v) => { bank = +v; S.redraw(); } });
-  function draw(g, W, H, top) {
-    const ph = W < 520, n = 1 / Math.cos(bank * D), vs = Math.sqrt(n), tn = Math.tan(bank * D);
-    const tp = ph ? top + 86 : top, cx = ph ? W / 2 : W * 0.33, cy = ph ? tp + (H - tp) * 0.5 : top + (H - top) * 0.55, k = Math.min(ph ? W * 0.32 : W * 0.2, (H - tp) * 0.34);
-    // horizon reference
-    L(g, 12, cy, ph ? W - 12 : W * 0.62, cy, { stroke: "rgba(242,241,236,.18)", w: 1, dash: "4 6" });
-    const a = bank * D, ca = Math.cos(a), sa = Math.sin(a), rot = (x, y) => [cx + x * ca - y * sa, cy + x * sa + y * ca];   // right turn: right wing down on screen
-    // airplane, rear view
-    const wl = rot(-k * 0.95, 0), wr = rot(k * 0.95, 0); L(g, ...wl, ...wr, { stroke: INK, w: 3 });
-    C(g, cx, cy, k * 0.13, { fill: "#111113", stroke: INK, sw: 2 });
-        // forces: weight down (fixed), lift along the airplane's vertical axis (scaled by n)
-    const u = k * 0.62, wy = cy + u;
-    L(g, cx, cy + k * 0.15, cx, wy, { stroke: GRAY, w: 2.4, arrow: "kahg" }); T(g, cx - 8, wy - 2, "weight", { size: 11, fill: GRAY, anchor: "end" });
-    const lx = cx + Math.sin(bank * D) * u * n, ly = cy - Math.cos(bank * D) * u * n;
-    L(g, cx, cy, lx, ly, { stroke: ACC, w: 3, arrow: true });
-    if (bank > 0) { L(g, cx, cy, cx, cy - u, { stroke: "rgba(242,241,236,.65)", w: 1.6, dash: "4 4" }); L(g, cx, cy - u, lx, ly, { stroke: "rgba(242,241,236,.65)", w: 1.6, dash: "4 4" });
-      if (bank >= 25) { const tt = T(g, (cx + lx) / 2, cy - u - 8, "turns", { size: 11, fill: INK, anchor: "middle" }); tt.setAttribute("stroke", "#0a0a0a"); tt.setAttribute("stroke-width", 3); tt.setAttribute("paint-order", "stroke"); } }
-    const lt = T(g, lx + (bank > 25 ? 8 : 10), ly + (bank > 25 ? -4 : 10), "lift", { size: 12, weight: 700, fill: ACC }); lt.setAttribute("stroke", "#0a0a0a"); lt.setAttribute("stroke-width", 3); lt.setAttribute("paint-order", "stroke");
-    // readouts
-    const rx = ph ? 16 : W * 0.66, ry = ph ? top + 6 : top + 26, lh = ph ? 18 : 24;
-    const rate = bank ? (1091 * tn) / 100 : 0, rad = bank ? (168.8 * 168.8) / (32.17 * tn) : null;
-    const rows = [["Load factor", `${n.toFixed(2)} G`], ["Stall speed", `+${Math.round((vs - 1) * 100)}%`], ["Turn rate", bank ? `${rate.toFixed(1)}°/s` : "0°/s"], ["Radius", rad ? `${Math.round(rad / 10) * 10} ft` : "straight"]];
-    if (ph) {
-      rows.forEach(([label, value], i) => {
-        const x = 18 + (i%2) * (W - 24)/2, y = ry + Math.floor(i/2)*41;
-        T(g, x, y, label, { size:11, fill:GRAY });
-        T(g, x, y+18, value, { size:15, weight:700 });
-      });
-    }
-    else rows.forEach(([l, v], i) => { T(g, rx, ry + i * lh * 1.6, l, { size: 11, fill: GRAY }); T(g, rx, ry + i * lh * 1.6 + 18, v, { size: 16, weight: 700 }); });
-    if (!ph) T(g, rx, ry + 4 * lh * 1.6 + 4, "Rate & radius · 100 KTAS", { size: 11, fill: GRAY });
-    const band = bank >= 40 && bank <= 50;
-    S.F.caption(band ? "Steep turn range: about 45°, hold ±5°" : bank > 50 ? "Steeper than the steep turn task" : "Shallower than a steep turn", `${bank}° bank · ${n.toFixed(2)} G`);
-    S.F.explain(`To hold altitude in a bank, total lift must grow until its vertical part equals the weight again: load factor = 1 ÷ cos(bank). At 45° that's 1.41 G and the stall speed rises about 19%; at 60° it's 2 G and about 41%. The dashed lines split lift into its vertical part, which holds the airplane up, and its horizontal part (labeled turns), which pulls it around the turn. So in a steep turn, add back-pressure and some power, and stay below your airplane's maneuvering speed. Rate and radius are for 100 knots true airspeed. <span class="src">PHAK 5 · AFH 10 · FAA-S-ACS-6C PA.V.A</span>`);
+  const F=frame(host,{cls:"principle turn-load capin",heading:true,corners:{tl:"Hold altitude",tr:"AFH 10 · PHAK 5"}});
+  const svg=s("svg",{class:"full",role:"img",viewBox:"0 0 360 310"},F.stage);
+  svg.innerHTML=box(0,119,360,110,"#122337","none",0)+ridges(119,29)+
+    many(10,i=>line(180+(i-4.5)*25,120,180+(i-4.5)*95,229,"#1d344d",.8))+
+    many(5,i=>line(0,120+i*i*6,360,120+i*i*6,"#1d344d",.8))+
+    line(0,cy,360,cy,steel,1,"5 5")+line(0,229,360,229,edge);
+  const layer=s("g",{},svg);
+  const bank=slider(F.ctrl,{label:"Bank",min:0,max:60,step:5,value:45,fmt:v=>v+"°",oninput:draw});
+  const speed=slider(F.ctrl,{label:"True airspeed",min:80,max:120,step:5,value:100,fmt:v=>v+" kt",oninput:draw});
+  F.explainEl.setAttribute("aria-live","polite");
+  function draw(){
+    const a=bank.value,v=speed.value,p=turnForces(a,v);
+    const values=[["Load",p.load.toFixed(2)+" g"],["Stall speed","+"+Math.round((p.stall-1)*100)+"%"],
+      ["Turn rate",p.rate.toFixed(1)+"°/s"],["Radius",p.radius?Math.round(p.radius).toLocaleString("en-US")+" ft":"Straight"]];
+    layer.innerHTML=vectors(a,p)+values.map(([name,val],i)=>group(
+      label(12,0,name,dim,"start",14)+label(168,0,val,i<2?gold:ink,"end",15),i%2*180,259+35*Math.floor(i/2))).join("");
+    const cue=a?"Lift still supports 2,000 lb":"Lift acts straight up";
+    const body=a?`The blue dashes show how the lift splits. The vertical part stays at 2,000 lb. The sideways force of ${lbs(p.side)} turns the airplane.`:
+      "With the wings level, the full 2,000 lb acts vertically. Tip the wing and watch how much more lift it takes to hold altitude.";
+    svg.setAttribute("aria-label",`Rear view. ${a}° of bank at ${v} kt true. Lift ${lbs(p.lift)}. ${body} ${values.map(r=>r.join(" ")).join(". ")}.`);
+    F.explain(`<b>${cue}</b><p>${body}</p><p class="assumptions">Steady, coordinated flight in still air. Stall speed change is relative to 1 g. Use 60° only for comparison here.</p>`);
   }
-  return { destroy() { S.F.destroy(); } };
+  draw();
+  return {destroy(){F.destroy();}};
 }
