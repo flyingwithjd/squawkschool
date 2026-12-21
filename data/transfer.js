@@ -2,6 +2,16 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl15-39": [
+    "One unlit area is a known open field within reach. Another is an unmapped dark patch closer to town. Which fact matters most?",
+    "The field is known to be suitable and within gliding range", "The unknown patch is closer to a line of streetlights",
+    "Lights can help rescuers find you, but first protect a safe glide to suitable ground. An unlit patch may be a lake.", "AFH 11"
+  ],
+  "gl15-40": [
+    "With a persistent alternator failure, why wait until landing is assured to extend electric flaps in this 172S NAV III example?",
+    "The motor draws heavily from the remaining battery while it runs", "The flap motor needs the engine to run at cruise RPM",
+    "Protect battery energy for essential loads. Selection moves an electric motor, so use the timing in your own airplane’s procedure.", "C172S POH 3"
+  ],
   "gl15-37": [
     "On base at night the lights look far below. The altimeter shows you are already lower than planned. Should you descend early to see more detail?",
     "No. Recheck position, altitude and the descent plan", "Yes. Increase the descent until landmarks come into view",

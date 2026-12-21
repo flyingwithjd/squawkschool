@@ -1,7 +1,7 @@
 // The prompt and the picture describe the same observation. Diagrams
 // deliberately leave the student to decide how to respond.
 import {path,line,box,dot,group,many,label,arrow,grid,poly,ink,gold,blue,dim,red,bg} from "./plot.js?v=c7741bf882";
-import {aircraft,bracket,tailView,metal,edge,steel,shadow,halo,flip,yoke} from "./drafting.js?v=c7741bf882";
+import {aircraft,bracket,tailView,metal,edge,steel,shadow,halo,flip,yoke,ridges,pine} from "./drafting.js?v=c7741bf882";
 import {attitude,screw} from "./instrument-art.js?v=c7741bf882";
 import {instruments} from "./case-instruments.js?v=c7741bf882";
 import {scenes,sample} from "./oil-trend.js?v=c7741bf882";
@@ -91,18 +91,60 @@ function horizon(){
     attitude(275,79,13,71),
     "Cloud obscures the horizon. The attitude indicator shows a shallow right bank."];
 }
-function night(){
-  return [box(0,0,360,158,"#0c1829")+
-    many(29,i=>dot(6+i*73%350,4+i*41%61,(i%4)*.24,steel))+
-    path("M0 79L38 66 65 77 114 63 160 77 195 63 238 74 291 62 313 66 336 58 360 63V158H0Z",edge,.75,shadow)+
-    aircraft(126,49,123,-4)+
-    many(41,i=>halo(11+i*61%144,98+(i*31)%55,1.9+i%3,i%2?gold:metal))+
-    many(8,i=>halo(231+10*i,89+i*i*.38,3.6,ink)+halo(231+10*i,91+i*i*.54,3.6,ink))+
-    label(178,139,"Dark ground",dim)+
-    label(283,36,"Runway?",gold)+path("M295 44L276 92",gold,1.1),
-    "The engine has stopped at night. Lights suggest a runway in the distance. The unlit surface below is hard to identify."];
+function night(reveal){
+  // The debrief turns up the terrain in the same scene. No new visual
+  // reference appears in flight just because the pilot starts down.
+  const lamps=many(10,i=>{
+    const k=1/(1+.24*i);
+    const x=241+48*k,y=63+42*k;
+    return halo(x,y,2.6+3.3*k,ink)+halo(x+18*k,y,2.6+3.3*k,ink);
+  });
+  const shore="M103 158L140 135L153 128L137 125L118 119L125 115L188 107L173 101L135 99L134 96L161 93L199 96L224 96L237 100L202 108L213 115L195 121L233 126L288 158Z";
+  const water=path(shore,"#6597b8",1.1,"#173753")+
+    many(23,i=>{const x=162+i*29%32,y=113+i*73%43;return line(x,y,x+5+i%9,y,steel,.56)})+
+    path("M142 143L147 141L144 140L158 134 M211 131L217 129L225 132L235 133",blue,.6);
+  const trace=path("M0 146L44 123L90 115L117 94L157 89 M22 111L52 118L77 128L126 134",steel,1.5)+
+    many(9,i=>group(path("M-6 2V-4L-2 -7H4L7 -4V2Z",metal,.9,"#243d50")+
+      box(-3,-2,2,3,shadow,"none",0),11+i*23%77,111+i*39%32,0,.73+i*.027));
+  const wires=many(3,i=>group(path("M-9 0L0 -44L9 0M-6 -13H6M-14 -32H14M-10 -38H10M-6 -13L4 -23L-3 -31M6 -13L-4 -23L3 -31",metal,1.65),26+42*i,155-20*i,0,.98-.25*i))+
+    path("M-5 137Q7 137 13 124Q39 128 58 112Q82 115 103 100Q127 100 144 90 M-3 148Q16 146 39 124Q59 130 78 112 Q102 114 117 100Q130 101 155 90",metal,1.1);
+  const terrain=box(0,76,360,82,"#162738","none",0)+
+    path("M0 121L71 88L121 75L179 83L210 78L292 74L360 91V158H0Z",edge,.6,"#192e32")+
+    many(28,i=>pine(52+i*11,83+(i*61%12),.25+(i%5)*.027,steel,"#1d3a36"))+
+    many(11,i=>pine(259+i*10,118+(i*83%42),.84+i*.028,steel,"#163438"))+
+    trace+water+wires;
+  const overlay=reveal?
+    box(16,67,71,23,bg,edge)+label(51,84,"Wires",gold)+path("M53 90L49 108L58 113",gold,1.2)+
+    box(204,123,79,24,bg,edge)+label(244,140,"Water",blue)+line(204,134,181,130,blue,1.2):
+    many(32,i=>dot(4+i*73%350,3+i*41%53,.4+(i%4)*.19,steel))+
+    box(225,13,117,25,bg,edge)+label(283,31,"Runway?",gold)+path("M291 38L279 81",gold,1.1);
+  const art=box(0,0,360,158,reveal?"#29465f":"#0c1829")+
+    ridges(77,26)+terrain+
+    (reveal?"":box(0,76,360,82,"#061021f6","none",0))+
+    many(26,i=>halo(5+(i*47+3*i*i)%94,93+(i*29+i*i)%58,1.9+i%3,i%3?gold:metal))+
+    lamps+aircraft(112,36,145,-6)+halo(49,25,4.4,ink)+halo(116,38,5,red)+overlay;
+  return [art,reveal?"Debrief with terrain revealed. Power lines run past buildings and a lake fills the dark area ahead.":"After power loss, a possible runway is visible in the distance. A dark patch sits beside scattered lights below."];
 }
 
-export function clue(set,i){
-  return set==="fire"?fire(i):set==="ctrl"?flightControls(i):set==="sys"?instrumentsOut(i):set==="night"?night():horizon();
+function discharge(){
+  // NAV III example. Selected indications, not an exact panel layout.
+  const panel=box(4,4,352,150,"#213248",edge,11)+box(14,14,332,130,"#050c17",steel,5)+
+    [12,348].map(x=>screw(x,12)+screw(x,146)).join("")+
+    box(27,24,138,31,"#c43230","#ff9385",2)+label(96,46,"LOW VOLTS",ink,"middle",19)+
+    label(28,83,"M BUS",dim,"start",16)+label(168,83,"24.1 V","#ff776f","end",18)+
+    line(27,97,167,97,edge)+label(28,122,"M BAT",dim,"start",16)+label(168,122,"−18 A",gold,"end",18);
+  const load=box(205,34,45,29,"#1d3043",steel,2)+box(213,29,8,5,metal,steel,1)+box(235,29,8,5,metal,steel,1)+
+    path("M212 46H222M217 41V51M234 46H244",gold,1.8)+
+    path("M304 27V21M289 33L284 28M319 33L324 28M289 56L285 59M319 56L323 59",gold,1.45)+
+    group(path("M-7 8L-10 -1Q-11 -12 0 -13Q11 -12 10 -1L7 8ZM-6 12H6M-4 16H4M-3 7L-4 -2L0 1L5 -2L3 7",gold,1.3,"#704421")+
+      halo(0,-2,22,gold),304,48)+
+    arrow(254,44,283,44,gold,1.7,5)+arrow(226,67,226,85,gold,1.7,5)+
+    box(200,90,130,42,"#152334",edge,2)+many(3,i=>group(box(-16,-15,33,30,bg,edge,3)+
+      path("M-11 9V-9Q0 -12 11 -9V9Q0 12 -11 9Z",steel,1,"#223754")+
+      line(-6,-5,6,-5,i===2?steel:gold,2),222+43*i,111));
+  return [panel+line(186,23,186,134,edge)+load,"After the 172S NAV III checklist attempt, LOW VOLTS persists. Main bus 24.1 volts. Main battery minus 18 amps. Loads are drawing from the battery."];
+}
+
+export function clue(set,i,reveal=false){
+  return set==="fire"?fire(i):set==="ctrl"?flightControls(i):set==="sys"?instrumentsOut(i):set==="night"?(i?discharge():night(reveal)):horizon();
 }

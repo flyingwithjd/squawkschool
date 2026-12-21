@@ -314,7 +314,7 @@ export const ACTIVITIES = {
   "gl15/equip": ["Match each letter of FLAPS to the airplane’s equipment. Then test yourself in Practice.", "Move the truck across the runway in Synthetic. Then try Sensor and Outside. Which view missed it?"],
   "gl15/prep": ["Compare the two chart lights. Then identify a checkpoint on Route and two hazards on Ramp."],
   "gl15/land": ["Pick A, B or Neither in each view. What do the lights at both ends tell you?", "Change the angle in PAPI. Find the on-path indication, then check what changes when you’re low."],
-  "gl15/emerg": ["Choose a first action after the engine goes quiet. Explain what you can and can’t tell from the lights below."],
+  "gl15/emerg": ["Choose a priority in Power loss. What did the dark area hide? Switch to Low volts and explain the minus sign."],
   // GL17 · Aeromedical Factors
   "gl17/hyp": ["Hold cabin pressure altitude constant. Increase the time and follow the highlighted segment.", "Compare 20 and 40 minutes on the same profile. Which part of the timeline counts?"],
   "gl17/types": ["Open each type of hypoxia. Identify which part of the oxygen supply is affected."],

@@ -124,18 +124,17 @@ export default {
 <p><strong>Roundout.</strong> Beware of starting too high. Reflected light revealing pavement and tire marks can help you judge height. Without a landing light, one cue is the far-end lights appearing to rise above the nose. Practice this emergency technique with your instructor. If you lose the picture or the approach is unstable, go around. <span class="src">AFH 11</span></p>${CFI}`,
       kdr: { k: "Night traffic pattern, approach and landing; landing with and without a landing light.", d: "Identify the runway, fly a stabilized approach on the VASI or PAPI, and round out at the right height.", r: "Low, shallow approach; rounding out too high.", codes: ["PA.XI.A.K5", "PA.XI.A.R3", "PA.XI.A.K8"] } },
     { id: "emerg", label: "Night emergencies · AFH 11 · C172S POH 3", title: "Engine or electrical failure in the dark",
-      body: `<p><strong>Engine failure at night</strong> (AFH): <span class="src">AFH 11</span></p>
-<ul><li>Fly the airplane at best glide, and turn toward an airport or away from congested areas.</li>
-<li>Look for the cause (fuel selector, magnetos, primer) and restart if you can.</li>
-<li>Declare the emergency. If you're already talking to a facility, stay on that frequency unless told to change.</li>
-<li>If you know the terrain is suitable, aim for an <strong>unlighted</strong> part of it. If you can, choose a spot close to public access so rescuers can reach you.</li>
-<li>Land into the wind.</li>
-<li>Run the before-landing checklist. Check the landing light at altitude, and turn it on in time to light up the terrain.</li>
-<li>Touch down at the slowest possible airspeed in a normal landing attitude. If you have no light and no outside reference, hold a level-landing attitude until you touch down.</li>
-<li>After landing, turn off all switches and get out quickly.</li></ul>`,
+      first: { more: "Night glide priorities and electrical failures", text: `The engine stops. Lights ahead might mark an airport. Can you reach them? What is under the dark patch closer in?</p><p><strong>Protect the glide.</strong> Use known terrain and the airplane’s remaining range to choose a landing site. Look at the same scene again after your choice. What did the darkness hide?` },
+      body: `<h3>Engine failure</h3>
+<ol><li><strong>Fly.</strong> Maintain control and establish the recommended best glide. Turn toward a reachable airport or away from congested areas. Check wind and avoid a downwind landing if possible.</li>
+<li><strong>Protect a landing option.</strong> If you know the ground is suitable, the AFH suggests an unlighted portion of that area. Darkness alone can hide water, trees or wires. Nearby public access may help rescuers.</li>
+<li><strong>Use the checklist.</strong> Check for a correctable cause and attempt a restart only if appropriate and time permits. Declare the emergency as workload allows. If already talking to a facility, stay with it unless directed to change.</li>
+<li><strong>Prepare for touchdown.</strong> Use the forced landing checklist. Check the landing light aloft and turn it on in time to see obstacles. Keep control through a normal landing attitude at the lowest safe touchdown speed. With no light or outside cues, the AFH describes holding a level landing attitude through contact. Secure the airplane and evacuate promptly. <span class="src">AFH 11</span></li></ol>`,
       viz: { type: "emergflow", opts: { set: "night" } },
-      body2: `<p><strong>Electrical problems</strong>: the C172S POH says to conserve battery power for the flaps and, at night, for the landing lights during landing. Keep the flashlight within easy reach. A spatial disorientation episode at night is an emergency: trust the attitude indicator. <span class="src">C172S POH 3 · PHAK 17</span></p>
-<p>The AFH notes that continued flight into adverse weather and poor judgment cause more serious accidents than engine failures. The best night emergency plan is a conservative go/no-go decision. <span class="src">AFH 11</span></p>${CFI}`,
+      body2: `<h3>When the engine keeps running</h3>
+<p>In the <strong>172S NAV III</strong> example, a persistent LOW VOLTS warning and a negative main battery current after the checklist attempt mean the battery is discharging. The magnetos can keep the engine running as lighting and avionics lose power.</p>
+<p>Keep a flashlight handy. Use the airplane’s load reduction procedure immediately. Avoid repeated resets and land as soon as practical. The flap motor draws heavily while it runs. This checklist delays extension until a successful landing is assured and reserves the landing light for use as needed. <span class="src">C172S POH 3, 7</span></p>
+<p>Before takeoff, consider what happens if cloud hides the last visible horizon. Keep a clear way out. If disoriented, fly by reliable instruments and get help immediately. <span class="src">AFH 11, 18 · PHAK 17</span></p>${CFI}`,
       kdr: { k: "Night engine failure and electrical failure procedures.", d: "Brief a night engine-out plan and how you'd conserve battery power.", r: "Landing in the dark with no plan; draining the battery.", codes: ["PA.IX.B.K1", "PA.IX.C.K1", "PA.XI.A.R2"] } },
     { id: "scn", label: "Flight decisions", title: "What can you see at night?",
       body: `<p>Separate the cues you can trust from the ones that can fool you after dark.</p>`,
@@ -145,6 +144,14 @@ export default {
 };
 
 export const reasoning = {
+  "emerg": {
+    question: "Why can a dark area be both a useful lead and a dangerous guess?",
+    why: "A dark part of known, suitable terrain may avoid buildings. In unfamiliar country the same darkness could be water or trees. Cross-check what you know about the ground against range, wind and obstacles.",
+    change: "This time the engine runs smoothly but LOW VOLTS stays on and the main battery reads −18 A. What’s running out?",
+    answer: "Stored electrical energy. Use the specific checklist to reduce the load and land as soon as practical. The magnetos can still fire as other equipment loses power.",
+    find: "night emergency,forced landing at night,low volts,main battery discharge,load shedding,glide range",
+    source: "AFH 11 · C172S POH 3, 7",
+  },
   "equip": {
     question: "How could a spare flashlight help with a chart but leave your airplane unfit for a night flight?",
     why: "A flashlight is a backup for the pilot. The airplane’s required position lights help other pilots work out which way it’s moving. The equipment check covers both your ability to see and their ability to see you.",

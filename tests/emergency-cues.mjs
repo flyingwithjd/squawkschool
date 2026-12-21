@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 import {clue} from "../js/viz/emergency-clues.js";
 
-const groups=[["gl9/fire","fire",3],["gl9/ctrl","ctrl",3],["gl9/systems","sys",3],["gl9/imc","imc",1],["gl15/emerg","night",1]];
+const groups=[["gl9/fire","fire",3],["gl9/ctrl","ctrl",3],["gl9/systems","sys",3],["gl9/imc","imc",1],["gl15/emerg","night",2]];
 const seen=new Set();
 for(const [,key,count] of groups)for(let i=0;i<count;i++){
   const [art,alt]=clue(key,i);
@@ -24,6 +24,8 @@ if(process.env.BROWSER)await diagramTest(async({open,press,fit})=>{
       assert.ok(await steps.isHidden());
       await press(buttons.first());
       assert.equal(await f.locator(".em-choices .correct").count(),1);
+      assert.equal(await f.locator(".em-clue").getAttribute("aria-label"),clue(key,i,true)[1]);
+      if(key==="night"&&!i) assert.match(clue(key,i,true)[1],/Power lines.*lake/);
       let shown=1;
       while(await steps.locator(".pri").isVisible()){
         assert.equal(await steps.locator(".hv-step").count(),shown++);
@@ -36,6 +38,7 @@ if(process.env.BROWSER)await diagramTest(async({open,press,fit})=>{
       await press(steps.locator("button:not(.pri)"));
       assert.ok(await steps.isHidden());
       assert.equal(await f.locator(".em-choices .correct").count(),0);
+      assert.equal(await f.locator(".em-clue").getAttribute("aria-label"),clue(key,i)[1]);
     }
   }
 });

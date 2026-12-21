@@ -35,8 +35,10 @@ const SETS = {
       ["Restore wings-level flight, check pitch and airspeed, and trim.", "Make small corrections. Don’t follow the sensation of turning.", "Declare the emergency to ATC. Describe your instrument experience and equipment and ask for help returning to visual conditions.", "For a necessary turn with limited instrument experience, use the shallowest practical bank, up to 10° in the handbook example.", "Avoid combining turns with altitude changes. Confirm safe terrain clearance before descending."], "AFH 18 · AIM 6-2"],
   ],
   night: [
-    ["Engine failure at night", "You lose power in the dark. The lights ahead may be a runway.", ["Establish the recommended glide and check what is reachable", "Head for the brightest lights regardless of distance", "Pitch up to keep the distant lights in sight"], "Lights can be visible well beyond gliding range. Darkness can hide water, high ground and obstacles.",
-      ["Protect glide speed. Select an area in reach, using the terrain information you have.", "Use the aircraft emergency checklist. Attempt a restart only if appropriate and time permits.", "Call for help while able. Give your position and intentions.", "Plan for wind and obstacles. A site near public access can help rescuers.", "Prepare for landing. Check the landing light and use it in time to see the terrain.", "Stay in control through touchdown. Secure the airplane and evacuate as appropriate."], "AFH 11"],
+    ["Power loss", "The engine goes quiet. Two rows of lights are visible beyond a dark area. What comes first?", ["Establish best glide and identify a reachable site", "Turn for the lights before checking glide range", "Keep altitude while searching for the cause"], "Here’s the same view with the terrain revealed for review. Wires and water were hidden. The lights ahead might be beyond gliding range.",
+      ["Protect glide speed. Select a suitable area in reach using known terrain and wind.", "Use the aircraft emergency checklist. Attempt a restart only if appropriate and time permits.", "Call for help while able. Give your position and intentions.", "Check wind and obstacles again. A site near public access can help rescuers.", "Prepare for landing. Check the landing light and use it in time to see the terrain.", "Stay in control through touchdown. Secure the airplane and evacuate as appropriate."], "AFH 11"],
+    ["Low volts", "In night VFR cruise the 172S NAV III engine runs normally. LOW VOLTS stays on after the checklist attempt to restore charging. No smoke. What now?", ["Follow the load reduction checklist and plan a prompt landing", "Repeat the alternator reset while the main battery still works", "Leave the loads on until the standby battery takes over"], "The minus sign shows current leaving the main battery. Without charging, every load draws on the energy left for the approach and landing.",
+      ["Maintain control and keep a flashlight ready. Use the checklist for a persistent warning. Don’t repeat the reset.", "Reduce loads immediately in the specified order. The checklist includes radio selections before turning off an avionics bus.", "Plan to land as soon as practical. Communicate while able. The standby battery powers only the essential bus.", "Conserve power for landing. In this version, defer flap extension until a successful landing is assured and use the light as required."], "C172S NAV III POH 3, 7"],
   ],
 };
 export function mount(host, opts = {}) {
@@ -85,6 +87,7 @@ export function mount(host, opts = {}) {
       h("li",{class:"hv-step "+(i===n-1?"on":"done"),tabindex:-1},t)));
   }
   function explain() {
+    if(opts.set==="night"&&si===0) evidence(true);
     const example=set[si];
     for(const [index,b] of [...choices.children].entries()){
       b.setAttribute("aria-disabled","true");
@@ -96,11 +99,14 @@ export function mount(host, opts = {}) {
     steps.hidden=false;
     advance();
   }
-  function draw(){
-    const example=set[si];
-    const [art,description]=clue(opts.set||"fire",si);
+  function evidence(reveal){
+    const [art,description]=clue(opts.set||"fire",si,reveal);
     picture.setAttribute("aria-label",description);
     picture.innerHTML=art;
+  }
+  function draw(){
+    const example=set[si];
+    evidence(false);
     prompt.textContent=example[1];
     choices.replaceChildren(...order.map(i=>h("button",{class:"btn",type:"button",onclick:()=>{
       if (picked!==null) return;
