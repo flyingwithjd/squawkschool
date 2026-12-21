@@ -3093,12 +3093,13 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.foil-lab .slider { width:100%; }
 .viz.foil-lab .caption .big { font-size:clamp(16px,1.7vw,20px); line-height:1.32; }
 
-/* Wake comparisons share one frame, including the rear view. */
-.viz.principle.wake-flow .stage { aspect-ratio:360/236; height:auto; min-height:0; }
-.viz.principle.wake-flow .chips { grid-template-columns:repeat(2,minmax(0,1fr)); }
-.viz.principle.wake-flow .chip { padding-inline:4px; }
-.viz.principle.wake-flow .slider { grid-template-columns:1fr auto; gap:4px; }
-.viz.principle.wake-flow .slider input { grid-row:2; grid-column:1/-1; width:100%; }
-.viz.principle.wake-flow .slider output { grid-row:1; grid-column:2; }
-.reader .viz.principle.wake-flow.paired .viz-picture .stage { min-height:0; }
-.viz.principle.wake-flow .stage text { font-family:var(--mono,monospace); }
+/* Propeller effects and wake comparisons keep one control layout. */
+.viz.principle:is(.wake-flow,.prop-effects) .stage { aspect-ratio:360/236; height:auto; min-height:0; }
+.viz.principle:is(.wake-flow,.prop-effects) .chips { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.viz.principle:is(.wake-flow,.prop-effects) .chip { padding-inline:4px; }
+.viz.principle:is(.wake-flow,.prop-effects) .slider { grid-template-columns:1fr auto; gap:4px; }
+.viz.principle:is(.wake-flow,.prop-effects) .slider input { grid-row:2; grid-column:1/-1; width:100%; }
+.viz.principle:is(.wake-flow,.prop-effects) .slider output { grid-row:1; grid-column:2; }
+.reader .viz.principle:is(.wake-flow,.prop-effects).paired .viz-picture .stage { min-height:0; }
+.viz.principle:is(.wake-flow,.prop-effects) .stage text { font-family:var(--mono,monospace); }
+.viz.principle.prop-effects .stage { aspect-ratio:360/245; }

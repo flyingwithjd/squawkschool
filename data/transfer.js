@@ -253,9 +253,19 @@ export const transfers = {
     "The heavier one", "Both have the same induced drag",
     "The heavier airplane has to make more lift at the same speed. It needs a higher lift coefficient, so induced drag rises even with the same wing and speed."
   ],
+  "gl3-14": [
+    "In a coordinated level turn, a 2,400 lb airplane needs 4,800 lb of lift. After unloading to 1 G at the same bank, what happens immediately?",
+    "The vertical lift falls short of the weight", "The vertical lift stays the same because the bank is unchanged",
+    "At 2 G the vertical share was half the lift. At 1 G you have only 1,200 lb acting upward against 2,400 lb of weight. The airplane starts accelerating downward."
+  ],
   "gl3x-08": [
     "The jet ahead departs instead of landing. With plenty of separation, you’ll land on that same runway. Which point matters now?",
     "Land well before the jet’s rotation point", "Land just beyond the jet’s rotation point",
     "Picture the start of the wake trail. The jet began leaving vortices at rotation. Plan to land well before that point and get more spacing if you cannot stay clear.", "AIM 7-4-6"
+  ],
+  "gl3-18": [
+    "A clockwise propeller keeps turning as its axis lines up with the oncoming air. Does this take away every reason the nose might yaw left?",
+    "No. Slipstream can still push the vertical tail sideways", "Yes. The blades are now making equal thrust",
+    "The blades meeting similar airflow reduces P-factor. Spiraling prop wash can still strike the left side of the fin and push the tail right. Follow the nose and adjust rudder as needed."
   ],
 };
