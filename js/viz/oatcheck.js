@@ -76,8 +76,7 @@ function scene(k){
   const art=()=>{
     switch(k){
       case "pitot":return group(pitot(true,false,false),31,51,0,1.07);
-      case "static":return group(fitting("port",true),8,40,0,1.21)+
-        path("M94 114L91 149M97 128L207 136M263 120L266 143",gold,1.3);
+      case "static":return group(fitting("port",true),10,43,0,1.21);
       case "oat":return thermometer(20);
       case "asi":return compare(asi(0),vsi(0),"Airspeed","Vertical speed");
       case "alt":return place(alt(1400,"29.92"),105,183)+

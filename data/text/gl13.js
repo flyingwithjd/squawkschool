@@ -117,6 +117,30 @@ export default {
 };
 
 export const reasoning = {
+  "asi/2": {
+    question: "What changes on the tape if you fly the same indicated speed into a 20 kt headwind?",
+    why: "Pick 6,000 ft, then Headwind. Both passes show 90 KIAS. In this 172S example that converts to 87 knots calibrated and about 95 knots through the air. Each hour, the wind takes 20 NM off your progress. You cover about 75 NM each hour over the ground.",
+    change: "Reverse the wind. How long does a 115 NM leg take at the same power, airspeed and altitude with a direct 20 kt tailwind?",
+    answer: "About an hour. Now the air carries you along at 20 kt, so 95 kt through the air becomes about 115 kt over the ground. The airspeed indicator still shows 90 kt.",
+    find: "same indicated speed,indicated calibrated true ground speed,airspeed calibration,wind and groundspeed,airspeed trend vector",
+    source: "PHAK 8 · C172S POH §5",
+  },
+  "vsi/2": {
+    question: "You see zero on the VSI. Which other needles help you tell level flight from a bad static source?",
+    why: "Compare Level and Blocked. A zero rate can mean the airplane is level or the trapped pressure has stopped changing. During a confirmed climb, an altimeter that stays put and an airspeed reading that falls unexpectedly point to their shared static line.",
+    change: "One instrument still reads zero in a sustained climb. Altitude keeps increasing and airspeed looks right for the pitch and power. Does a completely blocked shared line fit?",
+    answer: "A completely blocked line would freeze that altimeter too. Suspect the VSI or its own connection. Maintain control with reliable references and follow the checklist.",
+    find: "vertical speed cross check,VSI reads zero,static pressure instruments,altimeter stuck in climb",
+    source: "PHAK 8 · IFH 5",
+  },
+  "block/2": {
+    question: "How much confidence should you put in two matching altimeters if they share one static port?",
+    why: "Select Blocked and trace both lines back to the same port. The displays are different, but both are responding to one trapped pressure. Change the actual altitude. Both keep showing the altitude where the line blocked, even when you are lower than that.",
+    change: "Leave the port blocked and set actual altitude to 3,000 ft. Both displays now look right. How can you expose the fault in this model?",
+    answer: "Move the slider another 100 ft. A working system follows the new pressure. These displays agree with reality only as you pass the blockage altitude. In flight, use independent cues and your airplane’s checklist.",
+    find: "standby altimeter,backup altimeter,matching altimeters,shared static plumbing,shared static source,common mode failure",
+    source: "PHAK 8 · IFH 5",
+  },
   "oat": {
     question: "The airspeed indicator reads zero on a quiet ramp. Can you rule out a blocked pitot tube?",
     why: "At rest in still air, even a clear inlet produces no ram pressure. Both an open tube and a tube covered before flight could leave the needle at its stop.",
