@@ -8,6 +8,7 @@ import { doorNoise } from "./flight-window.js?v=c7741bf882";
 import { esc } from "../core/util.js?v=c7741bf882";
 import {aircraft,yoke,hangar,pine,ridges,overhead,halo,tailView,compass,bearing} from "./drafting.js?v=c7741bf882";
 import {river,road,town,hills,lake,runwayIcon} from "./map-ink.js?v=c7741bf882";
+import {alphaSign,holdLines,taxiTrainer} from "./runway-boundary.js?v=c7741bf882";
 import {cumulus,layer} from "./weather-art.js?v=c7741bf882";
 const ink="#e2ebf6", soft="#abc0d7", dim="#4a627d", bg="#0c1724", navy="#17283b",
   gold="#ffc15f", pale="#ffe9b1", cyan="#76d1e6", risk="#ff9780";
@@ -318,14 +319,18 @@ const charts = {
       aircraft(54,38,86,12)+line("M57 56V67L65 72",soft,1,"3 2");
   },
   climb(i) {
-    return `<g transform="scale(.83333 1)">${ridges(126,27)}</g>`+times(18,j=>pine(11+j*16,126,.33+(j%4)*.1))+
-      hangar(237,126,.75)+line("M0 126H300",soft)+
-      line(i?"M6 104L83 83M190 54L287 28":"M6 72H82M190 72H288",cyan,1.8,"5 4")+
-      (i?line("M6 104H206",dim,1,"3 5"):"")+
-      aircraft(133,i?70:72,136,i?18:4)+
-      label(13,20,i?"Climbing":"Level",ink,14,"start")+
-      label(286,20,i?"Altitude ↑":"Altitude →",cyan,13,"end")+
-      label(148,144,i?"Height increasing":"Height constant",soft);
+    // Keep speed, the reference altitude and the terrain fixed. A five
+    // degree pitch above the track is a schematic attitude in each case.
+    const angle=[0,4,-4][i], y=x=>70-(x-6)*Math.tan(angle*Math.PI/180);
+    return `<g transform="scale(.83333 1)">${ridges(137,24)}</g>`+times(18,j=>pine(11+j*16,137,.33+(j%4)*.1))+
+      hangar(237,137,.75)+line("M0 137H300",soft)+
+      (i?line("M6 70H288",dim,1,"3 5"):"")+
+      line(`M6 70L71 ${y(71)}M195 ${y(195)}L283 ${y(283)}`,cyan,1.8,"5 4")+
+      arrow(276,y(276),291,y(291),cyan,1.7)+aircraft(133,y(133),129,angle+5).repeat(2)+
+      line("M14 15H45",cyan,1.9,"5 4")+label(53,20,"Flight path",cyan,13,"start")+
+      label(287,20,"78 KIAS",ink,13,"end")+
+      (i?line(`M236 70V${y(236)}`,soft,1.3)+
+        label(251,i===1?44:104,i===1?"Gain":"Loss",ink,13):"");
   },
   balance(i) {
     const forward=i===0, add=i===2, a=116, b=167;
@@ -378,22 +383,34 @@ const charts = {
   },
 
   taxi(i, kind){
-    const cross = kind === "clear", fromRamp = kind === "ramp";
-    const position = cross ? (i?105:85) : 105;
-    return rect(4,5,292,43,"#314356",2)+line("M4 8H296M4 45H296","#b9cdde",1.5)+line("M44 27H255",ink,2,"14 10")+
-      rect(105,46,42,97,navy,0)+rect(105,108,185,32,navy,0)+
-      line("M126 44V143M126 99Q126 124 152 124H290","#e9c74d",1.5)+
-      line("M106 60H146M106 64H146","#ffdc50",2.1,"6 4")+
-      line("M106 68H146M106 72H146","#ffdc50",2.1)+
-      rect(36,55,48,22,"#992e2c",1,ink)+label(60,71,"9–27",ink,13)+
-      rect(84,55,19,22,"#0b1218",1,"#edca55")+label(93,71,"A","#ffdd60")+
-      label(23,31,"9",ink,14)+label(276,31,"27",ink,14)+
-      (cross?plane(126,position,180,1.07):fromRamp&&!i?
-        plane(237,124,-90,1.15)+line("M210 124H152Q126 124 126 98V80",cyan,2,"5 4"):
-        plane(126,position,0,1.1))+
-      (kind==="hot"&&i?plane(208,124,-90,.9,cyan):"")+
-      label(192,72,cross?"Leaving":"Approaching",soft,12,"start")+
-      label(192,89,"the runway",soft,12,"start");
+    const leaving=kind==="clear",hot=kind==="hot",parked=kind==="ramp"&&!i;
+    // The horizontal branch meets the nose in the hot-spot view. On the
+    // exit, the tail straddles the solid lines until the airplane moves on.
+    const x=119,turn=hot?94:120,cy=leaving?(i?115:85):hot?125:98;
+    const paint="#ffda5f",asphalt="#213247";
+    const threshold=(a,b,r,t)=>at(a,b,r,1,times(6,n=>line(`M${-10+n*4} -15v11`,soft,2.35))+label(0,-20,t,ink,12.5));
+    const lights=(x,y)=>dot(x,y,2.45,"#319af52e")+dot(x,y,1,"#69b6ff");
+    const runway=rect(4,5,292,37,"#34475b",1)+
+      line("M5 8H295 M5 39H80 M158 39H295",ink,1.16)+
+      line("M80 39H158",ink,1.1,"6 4")+
+      threshold(5,23.5,90,"9")+threshold(295,23.5,-90,"27")+
+      line("M43 23.5H257",ink,1.65,"12 9")+
+      times(14,n=>dot(10+21.5*n,3.35,.92,ink)+(n>3&&n<7?"":dot(10+21.5*n,43.6,.92,ink)));
+    const junction=solid("M76 42H162Q144 42 144 60V148H94V60Q94 42 76 42",asphalt)+
+      solid(`M143 ${turn-30}q0 12 14 12H296v36H157q-14 0-14 12Z`,asphalt)+
+      line("M119 54Q119 24 87 24M119 54Q119 24 151 24M119 54V151",paint,1.15)+
+      line(`M119 ${turn-23}Q119 ${turn} 145 ${turn}H296`,paint,1.15)+
+      times(6,j=>lights(159+24*j,turn-19)+lights(159+24*j,turn+19))+
+      lights(92,57)+lights(92,77)+lights(92,102)+lights(92,127)+
+      lights(146,57)+(hot?lights(146,126):lights(146,83))+
+      line("M119 53V74",asphalt,3)+holdLines(x,55,50,4.7)+alphaSign(50,62,leaving);
+    const traffic=parked?taxiTrainer(237,120,62,-90)+
+      line("M210 120H145Q119 120 119 97V80",cyan,2,"5 4")+arrow(119,90,119,78,cyan,1.7):
+      taxiTrainer(x,cy,65,leaving?180:0);
+    const merge=hot&&i?taxiTrainer(218,94,58,-90)+arrow(191,94,163,94,cyan,1.8):"";
+    return runway+junction+traffic+merge+
+      (hot?label(214,63,"Junction on A",soft,13):
+        label(222,67,leaving?"Leaving":"Approaching",soft,13)+label(222,84,"the runway",soft,13));
   },
   ramp(i) { return this.taxi(i,"ramp"); },
   rwsl(i) {
@@ -1066,7 +1083,7 @@ const charts = {
       +line("M48 28V6M43 12L48 6L53 12",soft,1.3)+label(34,19,"N",soft,12)
       +arrow(81,14,227,14,cyan,2.5)+line("M85 10L90 14L85 18M96 10L101 14L96 18",cyan,1.4)
       +label(150,34,"270° at 10 kt",cyan,13)
-      +plane(i?71:229,67,i?90:-90,1.33)
+      +taxiTrainer(i?71:229,67,70,i?90:-90)
       +arrow(i?105:195,67,i?204:96,67,gold,3)
       +ruler(9,291,103,"4,100 ft")+label(150,141,i?"Runway 9":"Runway 27",gold,14);
   },
@@ -1077,8 +1094,8 @@ const charts = {
       +rect(1,72,298,10,"#26394c",0)+line("M1 73H299M1 81H299",soft,.92)
       +line("M3 77H297",ink,.85,"11 8")
       +solid("M76 120L117 81H173L226 120Z","#1c2c40",dim)
-      +line("M145 82V117",gold,1.3)
-      +line("M110 89H180M107 92H183",gold,1.5,"6 3")+line("M104 95H186M101 98H189",gold,1.8)
+      +line("M145 82V87M145 100V117",gold,1.3)
+      +line("M110 89H180",gold,1.25,"5.5 3.65")+line("M107 92H183",gold,1.46,"6 4")+line("M104 95H186",gold,1.65)+line("M100 99H190",gold,1.95)
       +rect(59,79,29,17,"#872f31",2,ink)+label(73.5,92,"27",ink,12)
       +times(4,j=>dot(93-j*21,98,1.5,cyan)+dot(195+j*22,98,1.5,cyan));
     const dash=solid("M6 120Q55 96 270 112L296 125V145H6Z",bg,dim)+
@@ -1089,7 +1106,7 @@ const charts = {
       +rect(0,0,300,8,navy,1);
     const phone=at(242,98,12,.88,rect(-20,-37,40,74,"#02080e",6,soft)+rect(-16,-31,32,60,"#193249",4,dim)
       +solid("M-12 -12H-6L-4 -16H4L6 -12H12V6H-12Z",dim,ink,1.4)+dot(0,-3,6,bg,ink,1.3)+dot(0,21,4,ink)+line("M-4 -28H4",soft,2));
-    return sky+dash+pillar+(i?at(200,39,0,1,`<g transform="scale(-1 1)">${profile(0,0,1,1.18,gold)}</g>`)+line("M170 45L130 51L99 61",gold,1,"4 4"):phone);
+    return sky+dash+pillar+(i?aircraft(202,37,85,-4,false).repeat(2)+line("M165 45L130 51L99 61",gold,1.3,"4 4"):phone);
   },
   handoff(i,v) {
     const knob=x=>dot(x,66,16,bg,soft,1)+dot(x,66,10,navy,dim)+times(10,j=>at(x,66,j*36,1,line("M0 -11V-15",soft)))+line(`M${x} 58V64`,ink,2);

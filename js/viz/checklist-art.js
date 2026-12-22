@@ -3,6 +3,7 @@
 import {pitot, fitting} from "./pressure-openings.js?v=c7741bf882";
 import {fuelSelector,fuelShutoff,ventilation,windshield,restraints,seatBack,toeBrakes,cabinAccess,extinguisher} from "./cockpit-details.js?v=c7741bf882";
 import { sampleCup as cup } from "./sample-cup.js?v=c7741bf882";
+import {alphaSign,holdLines,taxiTrainer} from "./runway-boundary.js?v=c7741bf882";
 import {mainWheel,noseWheel,rearTire} from "./wheel-detail.js?v=c7741bf882";
 import { esc } from "../core/util.js?v=c7741bf882";
 const planePath=new URL("../../assets/skyhawk-plan.png",import.meta.url).href;
@@ -247,14 +248,13 @@ function tape(label,value,unit){
     txt(182,87,value,gold,21)+txt(184,48,label,metal,12)+txt(185,120,unit,metal,12);
 }
 function taxiway(id,examined,bad){
-  const exit=id==="clear";
-  const y=exit&&(!examined||bad)?45:95;
-  return path("M87 0V160M193 0V160",dim,2)+path("M140 0V160",gold,1.6)+
-    path("M11 55H269M11 79H269",faint)+
-    [60,65,70,75].map((n,i)=>path(`M14 ${n}H266`,gold,2.3,"none",i<2?'stroke-dasharray="8 6"':"")).join("")+
-    box(213,32,49,20,metal,"#792b27",0)+txt(237,46,"09-27","#fff",12)+
-    group(`translate(140 ${y+26}) rotate(${exit?180:0})`,path("M0 -25Q-4 -24 -4 -19V-11L-33 -9V-3L-4 -2L-2 16L-12 18V21H-2L0 26L2 21H12V18L2 16L4 -2L33 -3V-9L4 -11V-19Q4 -25 0 -25Z",metal,1.4,"#283f59"))+
-    (exit?path("M204 86V145l-4-7m4 7 4-7",gold,2):path("M73 135V92l-4 7m4-7 4 7",gold,2));
+  const exit=id==="clear", y=exit&&(!examined||bad)?79:119;
+  return box(88,-2,104,164,"none","#162638",0)+
+    path("M87 0V160M193 0V160",dim,1.5)+path("M140 0V51M140 83V160",gold,1.8)+
+    holdLines(140,54,104,7)+alphaSign(42,65,exit)+
+    repeat(5,i=>circle(85,12+i*33,1.6,blue,blue,.85)+circle(195,12+i*33,1.6,blue,blue,.85))+
+    taxiTrainer(140,y,104,exit?180:0)+
+    (exit?path("M226 91V136l-5-9m5 9 5-9",gold,2):path("M226 136V91l-5 9m5 -9 5 9",gold,2));
 }
 function runway(id,seen,checked){
   const landed=checked||id==="nose", flat=id==="nose"&&checked;
