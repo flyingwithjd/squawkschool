@@ -345,7 +345,7 @@ export const GLOSSARY = {
   "Rigidity in space": { def: "A spinning rotor tends to keep its axis pointed in the same direction. Attitude and heading indicators use this as a reference.", src: "PHAK Ch 8; Glossary", page: "gl13/gyro" },
   // Weight and balance
   "Datum": { def: "An imaginary vertical plane, set by the manufacturer, from which all arms are measured.", src: "PHAK Ch 10; Glossary", page: "gl5/terms" },
-  "Moment": { def: "A force’s turning effect about a reference. Multiply force by the perpendicular arm. A 15 lb bag 95 inches aft of the loading datum adds 1,425 lb-in. In flight, the elevator changes the pitching moment about the CG.", src: "PHAK Ch 5, 10", page: "gl5/terms" },
+  "Moment": { def: "A force’s turning effect about a reference. Multiply force by the perpendicular arm. A 15 lb bag 95 inches aft of the loading datum adds 1,425 pound-inches (lb-in). In flight, the elevator changes the pitching moment about the CG.", src: "PHAK Ch 5, 10", page: "gl5/terms" },
   "Center of gravity": { def: "The point where the airplane would balance. For longitudinal loading, divide the total moment in lb-in by total weight in lb. The result is an arm in inches relative to the datum.", src: "PHAK Ch 10", page: "gl5/terms" },
   "Pressure altitude": { def: "Height above the standard pressure datum. On the ground, an altimeter set to 29.92 inHg indicates pressure altitude. Restore the correct local setting afterward.", src: "PHAK Ch 8", page: "gl5/da" },
   "Density altitude": { def: "The altitude in the standard atmosphere with the same air density. Pilots commonly estimate it by correcting pressure altitude for nonstandard temperature.", src: "PHAK Glossary", page: "wx4/da" },
@@ -385,7 +385,7 @@ export const GLOSSARY = {
   "PAPI": { def: "Precision approach path indicator. A single row of four or two lights shows equal white and red on path. More red means low and more white means high. Line up visually with the runway.", src: "PHAK 14 · AIM 2-1-2", page: "ap5/papi" },
   "REIL": { def: "Runway end identifier lights. A synchronized pair of flashers, one on either side of the threshold, helps pilots identify the approach end of a runway.", src: "AIM 2-1-3", page: "ap5/rwy" },
   "Pilot-controlled lighting": { def: "On a standard FAA system, key the mic seven times in five seconds for maximum available lighting. Five gives medium or lower and three gives the lowest, where available. Check the published frequency and local instructions.", src: "AIM 2-1-8", page: "ap5/bcn" },
-  "CTAF": { def: "Common traffic advisory frequency. Pilots use it to share position and intentions at an airport without an operating tower. Keep scanning even if the frequency is quiet.", src: "AIM 4-1-9", page: "ap7/ctaf" },
+  "CTAF": { def: "Common traffic advisory frequency. Pilots use it to share position and intentions at an airport without an operating tower. Keep scanning even if the frequency is quiet.", src: "AIM 4-1-9", page: "ap7/ctaf", also: ["common traffic advisory frequency"] },
   "UNICOM": { def: "A nongovernment radio station that may provide airport information on request. Its frequency may also be the published CTAF. A runway suggestion leaves the choice and traffic check with the pilot.", src: "AIM 4-1-9", page: "ap7/ctaf" },
   "Chart Supplement": { def: "FAA publication with airport details such as runway dimensions, lighting, frequencies and local remarks. New editions appear every 56 days. Check current NOTAMs for changes.", src: "PHAK Ch 14", page: "gl4/kinds" },
   // Weather

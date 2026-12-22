@@ -44,7 +44,8 @@ export default {
     { id: "load", label: "Stalls and load factor · PHAK 5", title: "Load factor and stall speed in turns",
       body: `<p>Bank to 60°. Can you still fly at 1 G? Try <strong>Ease to 1 G</strong> and watch the part of lift that acts straight up. You can keep the bank, but the airplane starts to accelerate downward.</p>
 <p>To hold altitude in a steady coordinated turn, tilt the lift <em>and</em> increase it. At 60° only half points upward, so a 2,000 lb airplane needs 4,000 lb of lift. Dividing lift by weight gives the [[load factor]], 2 G here. At other bank angles, divide 1 by the cosine of the bank for this level turn. <span class="src">PHAK 5</span></p>
-<p>Stall speed rises with the square root of load factor at the same weight and configuration. Double the load and the speed rises about 41%. Compare calibrated speeds when doing the math. Look up the indicated speeds in your airplane’s stall table. <span class="src">C172S POH 5</span></p>`,
+<p><strong>Can you stall at cruise speed?</strong> A hard pull can take the wing to its critical angle of attack well above its usual stall speed. An abrupt input can also overload the airplane. <span class="src">PHAK 5</span></p>
+<p>At the same weight and configuration, stall speed rises with the square root of load factor. Double the load and the speed rises about 41%. Compare calibrated speeds when doing the math. Look up the indicated speeds in your airplane’s stall table. <span class="src">C172S POH 5</span></p>`,
       viz: { type: "loadfactor" },
       body2: `<h3>Which force turns the airplane?</h3>
 <p>Picture a steady, coordinated left turn in still air. Seen from the ground, the horizontal part of lift points left, toward the center of the turn. It provides the [[centripetal force]] that bends the flight path.</p>
