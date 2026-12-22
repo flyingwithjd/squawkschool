@@ -84,12 +84,19 @@ if(process.env.BROWSER){
       await go("gl10/rules");
       assert.match(await verdict(),/Check the course/);
       await layout();
+      const series=async () => root.locator("svg text").evaluateAll(ts=>ts
+        .filter(t=>/^(EVEN|ODD)$/.test(t.textContent)&&t.getAttribute("visibility")==="visible"&&t.getAttribute("fill")==="#ffc161")
+        .map(t=>t.textContent).join(""));
+      assert.equal(await series(),"EVEN");
       for(let i=0;i<3;i++)await click("Subtract one degree");
+      assert.equal(await series(),"ODD");
       assert.match(await verdict(),/Matches/);
       await click("Add one degree");
       assert.match(await verdict(),/Check the course/);
+      assert.equal(await series(),"EVEN");
       await click("6,500");assert.match(await verdict(),/Matches/);
       await click("4,500");assert.match(await verdict(),/At the boundary/);
+      assert.equal(await series(),"");
       await input.press("Home");await click("Subtract one degree");
       assert.equal(await input.inputValue(),"359");
       await click("Add one degree");assert.equal(await input.inputValue(),"0");

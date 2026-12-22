@@ -58,6 +58,19 @@ export function mount(host) {
     for(let iy=y%32;iy<H;iy+=32) s("path",{d:`M0 ${iy}H${W}`,stroke:"#8cbdf110"},chart);
     const rim=s("g",{transform:`translate(${x} ${y})`},chart);
     s("circle",{r,fill:"#142437",stroke:faint},rim);
+    // Highlight the course half of the compass. The wind-corrected nose
+    // and its short blue index can sit on the other side of the meridian.
+    const sectors=[];
+    for(const sign of [-1,1]){
+      const odd=sign>0, hand=odd?1:0, low=r-4;
+      const area=s("path",{d:`M0 ${-r}A${r} ${r} 0 0 ${hand} 0 ${r}Z`},rim);
+      const edge=s("path",{d:`M0 ${-low}A${low} ${low} 0 0 ${hand} 0 ${low}`,fill:"none","stroke-width":3},rim);
+      const tx=x+sign*(wide?r-11:Math.min(x-26,r+22)),ty=y-r-4;
+      const word=label(tx,ty,odd?"ODD":"EVEN",ice,13);
+      const plus=label(tx,ty+19,"+500",ice,13);
+      sectors.push({odd,area,edge,word,plus});
+    }
+    s("line",{y1:-r,y2:r,stroke:faint,"stroke-width":1.1,"stroke-dasharray":"2 4"},rim);
     for(let i=0;i<360;i+=5){
       const [xa,ya]=pos(i,r), [xb,yb]=pos(i,r-(i%30===0?10:i%10?3:6));
       s("line",{x1:xa,y1:ya,x2:xb,y2:yb,stroke:i%30?faint:ice,"stroke-width":i%30?1:1.7},rim);
@@ -66,6 +79,7 @@ export function mount(host) {
       const [dx,dy]=pos(i*90,r+13); label(x+dx,y+dy+5,n,"#d7e5f4",14);
     });
     const dashed=bearing(0,ice,x,y,1.6,r-5,"4 3");
+    s("circle",{cx:0,cy:6-r,r:3.2,fill:ice,stroke:"#101925","stroke-width":1},dashed);
     const track=bearing(0,amber,x,y,2,r-7);
     const imageW=1.27*r;
     const aircraft=s("image",{x:-imageW/2,y:-imageW*.35,width:imageW,height:imageW*.70,href:plane},chart);
@@ -76,7 +90,16 @@ export function mount(host) {
       values.push(label(lx,ly+(wide?32:25),"",color,wide?28:21));
     }
     orient=()=>{
-      const course=angle.value, {heading}=leg(course,+alt.value);
+      const course=angle.value, {heading,odd,applies}=leg(course,+alt.value);
+      for(const band of sectors){
+        const active=applies&&band.odd===odd;
+        band.area.setAttribute("fill",active?"#ffc1611b":"none");
+        band.edge.setAttribute("stroke",active?"#ffc16199":"none");
+        for(const el of [band.word,band.plus]){
+          el.setAttribute("fill",active?amber:"#95aabd");
+          el.setAttribute("visibility",applies?"visible":"hidden");
+        }
+      }
       const turn=deg=>`translate(${x} ${y}) rotate(${deg})`;
       track.setAttribute("transform",turn(course));
       dashed.setAttribute("transform",turn(heading));
@@ -90,7 +113,7 @@ export function mount(host) {
     const c=angle.value, msl=+alt.value;
     const {heading,agl,odd,applies,matches}=leg(c,msl);
     angle.input.setAttribute("aria-valuetext",c+" degrees magnetic");
-    chart.setAttribute("aria-label",`Magnetic course ${degrees(c)}, heading ${degrees(heading)}. The nose points 8 degrees left of the course.`);
+    chart.setAttribute("aria-label",`Magnetic course ${degrees(c)}, heading ${degrees(heading)}. The nose points 8 degrees left of the course. ${applies?(odd?"Odd":"Even")+" thousands plus 500 ft MSL.":"The rule does not apply at 3,000 ft AGL."}`);
     title.textContent=feet(agl)+" AGL · "+(!applies?"At the boundary":matches?"Matches the rule":"Check the course");
     const series=odd?"odd":"even";
     explanation.textContent=applies ?
