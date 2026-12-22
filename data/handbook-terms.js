@@ -119,6 +119,8 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Workload management|task management",
+  "Task saturation|work overload|task saturated",
   "Situational awareness|SA",
   "Sterile flight deck|sterile cockpit",
   "SAFETY briefing|passenger briefing|SAFETY passenger briefing",

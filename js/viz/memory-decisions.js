@@ -221,4 +221,15 @@ function safety(i){
       note("Any questions?","Show me the exit");
   }
 }
-export const decisions={pave,care,team,p5,decide,pitfalls,safety};
+function anc(i){
+  switch(i){
+    case 0:return sky(0,48)+aircraft(53,36,89).repeat(2)+
+      path("M18 57H86",steel,1.2)+path("M34 52V62M53 54V60M72 52V62",gold,1.6)+
+      note("Control first","Attitude, airspeed");
+    case 1:return diversion(true,true)+note("Safe flight path","Clear of terrain");
+    case 2:return profile(28,62,.5,{headset:true})+
+      many(3,j=>path(`M${63+7*j} ${42-5*j}q${8+6*j} ${8+5*j} 0 ${16+10*j}`,blue,1.45))+
+      mast(101,80,1.4)+note("Tell ATC","Ask for help");
+  }
+}
+export const decisions={pave,care,team,p5,decide,pitfalls,safety,anc};

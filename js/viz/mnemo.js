@@ -229,15 +229,15 @@ export const SETS = {
       "The heading you actually steer by the compass.",
       "You have applied the aircraft correction card. Which heading do you steer on the magnetic compass?"]
   ] },
-  anc: { list: true, name: "Aviate-navigate-communicate", what: "Priorities when things go wrong (a training aid)", src: "AFH 5 (control of the airplane comes first) · training aid, not an FAA term", items: [
+  anc: { list: true, name: "Aviate-navigate-communicate", what: "Priorities when things go wrong (a training aid)", src: "AFH 5 · FAA Safety Briefing, May/Jun 2020", items: [
     ["A", "Aviate",
-      "Fly the airplane first: attitude, airspeed and altitude.",
+      "Keep the airplane under control. Check attitude and airspeed and keep flying while you handle the problem.",
       "You hear a warning tone and notice the nose dropping. Which priority means regaining control?"],
     ["N", "Navigate",
-      "Then know where you are and where you're going: heading, terrain, nearest airport.",
+      "Locate yourself and choose a safe path. Consider terrain, weather, traffic and nearby landing options.",
       "The airplane is under control. Which priority covers choosing a path clear of rising terrain?"],
     ["C", "Communicate",
-      "Then talk to ATC or others. Radios never come before control of the airplane.",
+      "Tell ATC or nearby pilots what is happening and what you need. Ask for help early while keeping control.",
       "You are in control on a safe path. Which priority means telling approach what you need?"]
   ] },
   limits: { list: true, name: "61.89", what: "Student pilot restrictions", src: "14 CFR 61.89(a)", items: [

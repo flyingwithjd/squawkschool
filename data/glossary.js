@@ -1,6 +1,8 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Workload management": { def: "Planning and sequencing tasks so attention is available when a task becomes urgent. Use quieter phases to prepare for a busy arrival and drop optional work if demands pile up.", src: "PHAK 2", page: "gl16/work" },
+  "Task saturation": { def: "A state in which the demands of the moment exceed your ability to keep up. A common warning is working harder but accomplishing less. Fly first, put optional work aside and ask for help early.", src: "PHAK 2", page: "gl16/work" },
   "Situational awareness": { def: "Noticing the right cues, understanding what they mean together and anticipating what will happen next. A tailwind puts you closer to the next turn than the same airspeed in still air.", src: "PHAK 2", page: "gl16/sa" },
   "Sterile flight deck": { def: "Keeping nonessential conversation and tasks out of busy phases such as departure and arrival. Brief passengers to speak up immediately about traffic and hazards.", src: "PHAK 2", page: "gl16/sa" },
   "SAFETY briefing": { def: "Passenger briefing aid covering seats and restraints, air and comfort, fire extinguisher, exits and evacuation, traffic and talking, and your questions. Demonstrate the actual fittings in your airplane.", src: "PHAK 2", page: "gl16/sa" },
@@ -507,7 +509,7 @@ export const GLOSSARY = {
   "Lights camera action": { def: "A training mnemonic, not an FAA term, for lining up on the runway: Lights appropriate, Camera (verify code and altitude reporting), Action (verify clearance when required and a clear runway before beginning takeoff).", src: "Training aid · your airplane's POH" },
   "Five Cs": { def: "A training mnemonic, not an FAA term, for what to do if you're lost, after flying the airplane: Climb, Communicate, Confess, Comply, Conserve. Climb only if safe. Maintain visual conditions and ask for help early.", src: "Training aid · PHAK Ch 16 · AIM 6-2-1" },
   "TVMDC": { def: "A training aid, not an FAA term, for the order of the heading chain: True, Variation, Magnetic, Deviation, Compass. East variation is subtracted and west is added going from true to magnetic.", src: "Training aid · PHAK Ch 16" },
-  "Aviate navigate communicate": { def: "A training priority list, not an FAA term: first fly the airplane, then work out where you are going, then talk to others. Control of the airplane always comes first.", src: "Training aid · AFH Ch 5" },
+  "Aviate navigate communicate": { def: "A way to set priorities. Maintain aircraft control, choose a safe path and communicate what you need. Keep flying the airplane throughout. Ask for help early when workload permits.", src: "AFH 5 · FAA Safety Briefing, May/Jun 2020" },
   "Undercarriage": { def: "Another word for the landing gear: the wheels and the struts that hold them. The U in GUMPS.", src: "AFH Ch 11" },
   "Variation": { def: "The angle between true north and magnetic north at your location, shown by the chart's isogonic lines. Going from true to magnetic, east variation is subtracted and west variation is added (east is least, west is best).", src: "PHAK Ch 16" },
   "Deviation": { def: "Compass error from magnetic influences in the airplane, including electrical equipment. It can change with heading and configuration. Apply the aircraft’s correction card.", src: "PHAK 8, 16" },

@@ -128,12 +128,10 @@ export default {
 <p>Agree on a [[sterile flight deck|Sterile flight deck]] during departure and arrival. “Save sightseeing questions until we’re settled. If you see another airplane, smell smoke or feel sick, tell me right away.” <span class="src">PHAK 2</span></p>`,
       kdr: { k: "Situational awareness; internal and external resources; passenger briefing.", d: "Use passengers, checklists, ATC and Flight Service as resources.", r: "Fixating on a minor problem and losing control.", codes: ["PA.I.H.R3", "PA.II.B.S4", "PA.VI.C.R5"] } },
     { id: "work", label: "Workload management · PHAK 2", title: "Workload management",
-      body: `<p><strong>Workload management</strong> means planning, prioritizing and sequencing tasks so the essential ones get done. Prepare during low-workload periods for high-workload ones. <span class="src">PHAK 2</span></p>
-<ul><li>Review the chart and set frequencies early.</li>
-<li>Get ATIS, ASOS or AWOS, then monitor tower or CTAF.</li>
-<li>Run checklists well ahead, especially before busy airspace.</li></ul>
-<p>The first sign of overload is <strong>working harder but getting less done</strong>, then fixating on one item. Once you're task-saturated, decisions rest on incomplete information. The fix: stop, think, slow down, prioritize. <span class="src">PHAK 2</span></p>
-<p>When things go wrong, many instructors teach the order <strong>[[aviate, navigate, communicate|Aviate navigate communicate]]</strong>: fly the airplane first, then work out where you're going, then talk. It's a training aid, not an FAA term, and it matches the AFH's point that controlling the airplane is a pilot's most basic responsibility. <span class="src">AFH 5</span></p>`,
+      body: `<p>You’re trying to find a frequency, brief a passenger and locate traffic at the same time. Which job needed to wait until now? <strong>[[Workload management|Workload management]]</strong> means making room for the things you can’t schedule. <span class="src">PHAK 2</span></p>
+<p><strong>Before the rush</strong>, review the airport diagram and brief passengers. In cruise, stage likely frequencies. Listen for current ATIS, ASOS or AWOS when in range. Monitor tower or CTAF as appropriate and verify the actual runway. Run checklists at the proper time without leaving them to the last moment. <span class="src">PHAK 2</span></p>
+<p><strong>Working harder and getting less done?</strong> That can be the first sign of overload. With [[task saturation|Task saturation]], a single job can swallow your attention. Defer the tablet setup, ask ATC for time or help and get the flight back under control. <span class="src">PHAK 2</span></p>
+<p>Use <strong>[[aviate, navigate, communicate|Aviate navigate communicate]]</strong>. Keep the airplane under control throughout. Choose a safe path and tell others what you need as soon as you can. <span class="src">AFH 5</span></p>`,
       viz: [{ type: "workload" }, { type: "mnemo", opts: { set: "anc" } }],
       kdr: { k: "Workload management; task saturation.", d: "Front-load tasks and shed load when saturated.", r: "Task saturation in the terminal area.", codes: ["PA.I.H.R3", "PA.VI.A.R2"] } },
     { id: "auto", label: "Automation management · PHAK 2", title: "Automation management",
@@ -160,6 +158,14 @@ export default {
 };
 
 export const reasoning = {
+  "work": {
+    question: "Why move work earlier if the same jobs still need doing?",
+    why: "A frequency can be staged while workload is low. A traffic call needs attention when it comes. Moving the flexible tasks frees attention for events you cannot schedule.",
+    change: "The standby frequency you prepared is different from the one ATC assigns. Was preparing early a mistake?",
+    answer: "No. The expected frequency was a starting point. Verify the assignment, clarify any doubt and use the correct one. A plan saves time only if you keep it current.",
+    find: "task saturation, task management, workload management, getting behind, aviate navigate communicate, radio setup, ATIS",
+    source: "PHAK 2",
+  },
   "sa": {
     question: "Why can you be behind the airplane while looking at an accurate moving map?",
     why: "The position symbol shows the present. A change in groundspeed changes how soon you’ll reach the next turn. Unless you look ahead you can be exactly on course and still be surprised.",

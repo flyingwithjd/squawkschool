@@ -339,7 +339,7 @@ export const ACTIVITIES = {
   "gl16/decide": ["Work through DECIDE with one change in the weather. What would tell you the decision worked?"],
   "gl16/pit": ["Pick a pitfall you can imagine falling into. Identify the first decision you’d change."],
   "gl16/sa": ["Compare the two groundspeeds. Where will you be in one minute if you keep flying straight?", "Build a passenger briefing with SAFETY. Explain when to speak up and when to hold a question."],
-  "gl16/work": ["Select a task, then an earlier phase. Watch the workload remaining in the pattern.", "Name the first priority during an interruption. Then test the sequence in Practice."],
+  "gl16/work": ["Turn on the traffic call. Move tasks earlier until you have room to spare on arrival.", "Name the first priority during an interruption. Then test the sequence in Practice."],
   // AD1 · Fitness and Risk
   "ad1/fit": ["Use IMSAFE to assess the night of poor sleep. Which factors could make it worse?"],
   "ad1/pave": ["Open all four categories. Name a concern in each before testing your decision in Practice."],

@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl16-42": [
+    "You’re overloaded approaching a busy towered airport. You don’t have time to set up a requested runway change safely. What helps?",
+    "Tell tower you’re unable and request more time or another option", "Accept the change and sort out the new approach while turning",
+    "Maintain control and a safe flight path. Tell ATC about the problem early so you can agree on a workable plan and complete the checks.", "PHAK 2"
+  ],
   "gl16-34": [
     "You’re head-down troubleshooting. The passenger calls out traffic just ahead. Does a sterile cockpit mean they should have stayed quiet?",
     "No. Act on the traffic alert and keep flying the airplane", "Yes. Hold even urgent reports until the gauge is sorted",
