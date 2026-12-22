@@ -4,6 +4,7 @@ import {diagramTest} from "./viz-driver.mjs";
 import {SETS} from "../js/viz/mnemo.js";
 
 assert.deepEqual(routes.map(r=>r[1]),[0,18,32,45]);
+assert.match(routes[1][2],/another airport/);
 assert.match(routes[1][3],/takeoff and landing practice/);
 assert.match(routes[2][3],/even without another landing/);
 assert.match(routes[3][3],/without a fresh endorsement/);
@@ -13,6 +14,16 @@ if(process.env.BROWSER)await diagramTest(async({p,open,fit,press})=>{
   for(const [i,r] of routes.entries()){
     await press(pane.locator(".chip").nth(i));
     await fit(pane);
+    if(i===2){
+      const distance=await pane.locator("path.stream").evaluate(el=>{
+        const length=el.getTotalLength();
+        return Math.max(...Array.from({length:401},(_,j)=>{
+          const p=el.getPointAtLength(j*length/400);
+          return Math.hypot(p.x-54,p.y-98)/5.1;
+        }));
+      });
+      assert.ok(Math.abs(distance-32)<.01,"Turn should reach 32 NM, got "+distance);
+    }
     assert.equal(await pane.locator("h3").textContent(),r[2]);
     assert.ok((await pane.locator("svg").first().getAttribute("aria-label")).includes(r[0]));
   }

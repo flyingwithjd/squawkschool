@@ -7,7 +7,7 @@ import {halo,edge,shadow} from "./drafting.js?v=c7741bf882";
 
 export const routes=[
   ["Pattern",0,"Stay in the home pattern","The student will fly circuits at the training airport. Check the local solo training and endorsement, the airplane, the date and every limit. This plan alone adds no destination or distance requirement under §61.93."],
-  ["18 NM",18,"A different runway counts","Touch-and-go practice at Mill Field needs more than local permission. The within-25-NM option in §61.93(b)(1) requires training both ways and at Mill, a proficiency finding and that instructor’s authorization. It’s only for takeoff and landing practice there."],
+  ["18 NM",18,"A landing at another airport","Touch-and-go practice at Mill Field needs more than local permission. The within-25-NM option in §61.93(b)(1) requires training both ways and at Mill, a proficiency finding and that instructor’s authorization. It’s only for takeoff and landing practice there."],
   ["32 NM",32,"No landing, still beyond 25 NM","Turn back over the lake and land at home. Going more than 25 NM from departure triggers §61.93 even without another landing. Review cross-country training, proficiency, category and make/model endorsements and the plan for this flight with your instructor."],
   ["45 NM",45,"Repeating a specific trip","For repeated trips to Hill Field within 50 NM, §61.93(b)(2) has a special provision. It requires route and airport training both ways, an instructor’s proficiency endorsement and solo and cross-country endorsements. Once qualified for that route, you can repeat it without a fresh endorsement for each flight."]
 ];
@@ -30,14 +30,17 @@ function chart(i){
     path(arc(127.5),blue,1.15)+path(arc(255),edge,1.15)+
     box(114,7,68,22,shadow,edge)+label(148,23,"25 NM",blue)+
     box(261,7,68,22,shadow,edge)+label(295,23,"50 NM",dim);
-  const trip=nm ? stream(`M71 98H${x-(i===2?0:17)}`,[.12,.94],gold) :
+  // The limit is radial distance from home. Put the outside of the
+  // turnaround on the 32 NM point, keeping the entire track inside it.
+  const trip=i===2 ? stream(`M67 87Q72 83 79 83H${x-15}a15 15 0 0 1 0 30H79Q72 113 67 109`,[.14,.38,.6,.88],gold)
+    : nm ? stream(`M71 98H${x-17}`,[.12,.94],gold) :
     stream("M37 98H23Q12 98 12 87V62Q12 52 23 52H85Q96 52 96 62V87Q96 98 85 98H71",[.14,.7,.96],gold);
   return ground+trip+
-    (i===2 ? stream(`M${x} 98a11 11 0 0 1 0 22H88Q76 120 71 109`,[.3,.62],gold)+halo(x,98,16)+dot(x,98,3,gold)
+    (i===2 ? halo(x,98,16)+dot(x,98,3,gold)
     :i ? field(x,98,i===1?22:-36) : "")+
     field(54,98,0)+label(53,137,"Home",ink)+
     box((i?x:175)-53,i?50:88,106,23,shadow,"none",4)+label(i?x:175,i?66:104,["Local","Mill Field","Lake","Hill Field"][i],ink)+
-    (i?airplane((54+x)/2,i===2?120:98,i===2?-90:90):airplane(52,52,90))+
+    (i?airplane((54+x)/2,i===2?113:98,i===2?-90:90):airplane(52,52,90))+
     box(0,160,360,38,bg,"none",0)+label(13,185,["Home airport","Practice landings","Out and back","Repeat trip"][i],ink,"start",16)+
     label(347,185,["Pattern","18 NM away","32 NM away","45 NM away"][i],gold,"end",16);
 }

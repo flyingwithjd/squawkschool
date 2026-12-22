@@ -1354,18 +1354,25 @@ const charts = {
       dot(x(h),69,5,gold,bg,1)+line(`M${x(h)} 62V49`,gold,1.5)+label(x(h),43,h+" h",gold,14)+
       label(150,129,i===2?"Planned time    +2 h":"Inspection completed",gold,14);
   },
-  soloEntry(i) {
-    const age=i===2?95:35, x=22+age*2.56;
+  soloEntry(i,state,show) {
+    const age=i===2?95:35, x=22+age*2.56, end=22+90*2.56;
+    const model=i===1?risk:cyan, date=i===2?risk:cyan;
+    const verdict=(x,y,pass)=>at(x,y,0,1,pass?line("M-5 0l3.5 4 7 -9",cyan,2.2):
+      line("M-4 -4l8 8M-4 4l8 -8",risk,2.2));
     return times(2,j=>{
       const X=11+143*j, other=j&&i===1;
       return rect(X+2,7,133,89,"#1a324b",5,dim)+rect(X,4,133,89,bg,5,dim)+
         label(X+66,22,j?"On schedule":"Endorsed",soft,13)+
         (other?lowWing(X+69,45):aircraft(X+69,45,106))+
-        label(X+66,85,other?"PA-28-161":"172S",j?gold:cyan,14);
-    })+rect(22,106,256,6,"#2a4056")+rect(22,106,230.4,6,cyan+"63")+
+        (show?rect(X+6,69,121,20,(j?model:cyan)+"14",3,j?model:cyan)+(j?verdict(X+17,79,!other):""):"")+
+        label(X+(show&&j?73:66),84,other?"PA-28-161":"172S",show&&j?model:j?gold:cyan,14);
+    })+rect(22,106,256,6,"#2a4056")+rect(22,106,end-22,6,cyan+"63")+
+      (show?rect(22,106,Math.min(x,end)-22,6,cyan,1)+(x>end?rect(end,104,x-end,10,risk,0):""):"")+
       times(11,j=>line(`M${22+j*25.6} 103v12`,j===9?ink:dim,j===9?2:1))+
-      dot(x,109,5,gold,bg,1.3)+label(15,136,"Entry",soft,13,"start")+
-      label(136,136,age+" days ago",gold,13.8)+label(252,136,"90 days",ink,13.2);
+      dot(x,109,5,show?date:gold,bg,1.3)+label(15,136,"Entry",soft,13,"start")+
+      (show?verdict(77,131,age<=90):"")+
+      label(140,136,show?(i===2?"5 days over":"35 days in"):age+" days ago",show?date:gold,13.8)+
+      label(252,136,"90 days",ink,13.2);
   },
   soloChange(i,state,reveal) {
     if(!i)return times(2,j=>{
