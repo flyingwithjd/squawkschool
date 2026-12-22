@@ -87,7 +87,7 @@ export const ACTIVITIES = {
   "gl3/load": ["Choose 60° with flaps up. Compare holding altitude with easing to 1 G. Watch the lift arrow and stall speed."],
   "gl3/left": ["Add power in Torque and Slipstream. Which view shows roll? Which shows yaw?"],
   "gl3/stab": ["Try Gust with the center of gravity forward. Move it aft and try again.", "Keep the air coming from the left. Move its point of application through the CG."],
-  "gl3/plan": ["Switch from a short wing to a long one. What happens to the chord when the area stays the same?"],
+  "gl3/plan": ["Switch from a short wing to a long one. What happens to the chord when the area stays the same?", "Set the root to 17°. Change the twist. Which section still has attached airflow?"],
   "gl3/ge": ["Move the wing closer to the runway. Watch the vortices and the induced drag bar."],
   "gl3/atmo": ["Raise the altitude to 18,000 ft. Compare the pressure with sea level.", "Keep elevation and altimeter setting fixed. Raise the temperature and compare the bars."],
   // FL2 · The Four Fundamentals

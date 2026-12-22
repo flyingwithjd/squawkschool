@@ -178,6 +178,14 @@ export const reasoning = {
     source: "PHAK 5, 10 · POH 6",
   },
   "plan": {
+    question: "A designer stretches the span from 36 to 54 ft and keeps the same wing area. What changes besides the chord?",
+    why: "The chord of this rectangular wing shrinks from 4.5 to 3 ft. The aspect ratio rises from 8 to 18. Spreading the same lift across a longer span reduces downwash and the rearward tilt of the lift force. That reduces induced drag.",
+    change: "The model shows 56% less induced drag. Would the whole airplane have 56% less drag?",
+    answer: "No. The comparison holds lift, airspeed, air density and span efficiency fixed. It only covers the drag from making lift. The fuselage, landing gear and wing surfaces still contribute parasite drag.",
+    find: "aspect ratio,wing area,span squared,chord,induced drag,downwash,long wings,short wings",
+    source: "PHAK 5",
+  },
+  "plan/2": {
     question: "Why design a wing so its root can stall before its tip?",
     why: "The ailerons are usually near the tips. If the root reaches its stall angle first, the outer wing may still have attached flow and some roll control. Designers can twist the tips to a lower angle of incidence to help that happen.",
     change: "What if a wingtip is already close to stalling and its aileron moves down?",

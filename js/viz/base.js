@@ -16,7 +16,7 @@ const CONTROLS_FIRST = new Set(["shelf-flight","convoutlook","gfa","fbcalc","aoa
 const PAIRED = new Set(`
   pilotpath certladder cutaway speeds fueltab structure vg asi gyro mtr vfr-routes suachart sua-crossing airchart chartread sectional wxchart convoutlook airspace shelf-flight
   plane3d axes forces3d engine4 combustion flaptypes magcheck carbice fuel-entry mixture prop fuel3d
-  elecsys standby pitotstatic gear3d heat3d icing3d cabinheat icing ap3d pressurization aoa flightprinciples
+  elecsys standby pitotstatic gear3d heat3d icing3d cabinheat icing ap3d pressurization aoa flightprinciples wing-stall
   dragcurve wake loadfactor leftturn turn-space clear-turn surveillance sight-picture stability groundeffect lapse densalt
   pattern readback wind-chart lee air-mile bounce rightofway compass final-view hot-spots holdmarks lahso lights segcircle lightgun perf slip
   groundref gliderange arm climbcompare climb-plan cruise-table perfchart circulation station cloud-field localwind parcel

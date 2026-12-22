@@ -57,10 +57,11 @@ export default {
 <p><strong>Wingspan</strong> runs from tip to tip. <strong>Chord</strong> runs from front to back. A long, narrow wing has a high <strong>aspect ratio</strong>. Calculate it by squaring the wingspan and dividing by wing area. For a rectangular wing, you can also divide span by chord. In the comparison above, increasing span reduces induced drag. <span class="src">PHAK 5</span></p>
 <p>On a <strong>tapered wing</strong>, the chord gets shorter toward the tip. <strong>Sweepback</strong> describes how far the wing angles back as it extends away from the fuselage.</p>
 <h3>Why the root matters</h3>
-<p>A rectangular wing tends to stall first at the <strong>root</strong>, where it meets the fuselage. The airflow can stay attached longer out near the tips, where the ailerons are. This helps preserve roll control as the stall begins. Designers can also twist a wing so the root reaches its critical angle of attack before the tip. <span class="src">PHAK 5</span></p>
+<p>Switch to <strong>Stall pattern</strong>. Raise the root angle slowly. Watch which airflow breaks up first and how far the disturbed air reaches toward the ailerons.</p>
+<p>A rectangular wing tends to stall first at the <strong>root</strong>, where it meets the fuselage. The airflow can stay attached longer out near the tips, where the ailerons are. This helps preserve roll control as the stall begins. Designers can give the tip a lower angle of incidence than the root. This twist is called <strong>washout</strong>. <span class="src">PHAK 5 · AFH 5</span></p>
 <p><strong>Controllability</strong> describes how the airplane responds to control inputs. <strong>Maneuverability</strong> describes how readily it can change attitude or direction within its structural limits. Greater stability often comes with less maneuverability. <span class="src">PHAK 5</span></p>
 <p><strong>Look at the tip.</strong> A winglet changes the three-dimensional flow there and can reduce induced drag, especially when the wing is working hard. It also adds surface area and bending load. Wing twist addresses a different problem. With washout the outboard wing meets the air at a smaller angle, helping the ailerons remain effective as the root starts to stall. <span class="src">PHAK 5</span></p>`,
-      viz: { type: "flightprinciples", opts: { topic: "plan" }, after: "p:nth-of-type(1)" },
+      viz: [{ type: "flightprinciples", opts: { topic: "plan" }, after: "p:nth-of-type(1)" }, { type:"wing-stall" }],
       kdr: { k: "Define aspect ratio, taper and sweep, and explain why a root-first stall helps.", d: "Compare the location of ailerons with where a stall may begin.", r: "Aggressive aileron use near the stall can still drop a wing.", codes: ["PA.I.F.K3"] } },
   ],
 };

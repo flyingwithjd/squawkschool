@@ -68,6 +68,7 @@ const views = {
   "gl2/primary": ["Control movement", "Rigging check"],
   "gl3/lift": ["Airfoil", "Flight path"],
   "gl3/newton": ["Venturi", "Wing section"],
+  "gl3/plan": ["Span and chord", "Stall pattern"],
   "gl3/stab": ["Pitch stability", "Keel effect"],
   "gl3/drag": ["Drag", "Power and drag"],
   "fl4/dec": ["On final", "Bounce"],

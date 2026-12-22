@@ -106,7 +106,7 @@ const path={
 
 // The fuselage and tail are a fixed reference. Resize only the wing.
 // The rectangular reference area includes the span across the cabin.
-function airframe(scale,width,depth){
+export function airframe(scale,width,depth,showArea=true){
   const fuselage=shape("M0 -42Q-8 -41 -9 -36L-11 -13L-10 7 -4 48 -2 62H2L4 48 10 7 11 -13 9 -36Q8 -41 0 -42Z",metal,.95,"#162f47")+
     shape("M-9 -26L-7 -37Q0 -41 7 -37L9 -26M-10 9Q0 16 10 9L6 24Q0 28 -6 24Z",steel,.7,shadow)+
     shape("M-10 -17L-9 -25Q0 -29 9 -25L10 -17Z",metal,.8,shadow)+
@@ -117,18 +117,19 @@ function airframe(scale,width,depth){
     shape("M-19 -44H17L19 -43H-17Z",metal,.85,metal)+mark(-1,-42,1,-42,steel,1)+
     dot(0,-44,1.8,metal)+halo(0,63,6,"#ffad69");
   const tip=width/2, half=depth/2;
-  const side=shape(`M${-tip+2} ${-half}v${depth}M-2 ${-half}v${depth}`,"#bc9553",.7)+
+  const outline=showArea?gold:metal;
+  const side=shape(`M${-tip+2} ${-half}v${depth}M-2 ${-half}v${depth}`,showArea?"#bc9553":steel,.7)+
     many(Math.max(3,Math.floor(tip/10)),i=>{
       const x=-(i+1)*(tip-8)/Math.max(3,Math.floor(tip/10));
-      return mark(x,-half+1,x,half-1,"#c59b505e",.85);
+      return mark(x,-half+1,x,half-1,showArea?"#c59b505e":"#a6c4ed45",.85);
     })+
-    mark(-tip,-half*.45,0,-half*.45,"#ffe4a9",.82)+
+    mark(-tip,-half*.45,0,-half*.45,showArea?"#ffe4a9":steel,.82)+
     box(-tip+3,depth*.22,tip*.48-3,depth*.28,"#564126",gold,.5)+
-    box(-tip*.52+1,depth*.22,tip*.52-11,depth*.28,"#322c25","#eab262",.5)+
+    box(-tip*.52+1,depth*.22,tip*.52-11,depth*.28,showArea?"#322c25":"#21344b",showArea?"#eab262":steel,.5)+
     dot(-tip*.28,-half*.28,Math.min(depth*.09,2.7),"#281f11",gold,.9);
   return group(fuselage,0,0,0,scale/4.7)+
-    box(-tip,-half,width,depth,"#493a24",gold,1)+side+flip(side)+
-    mark(-tip,half,tip,half,gold,1.2)+halo(-tip,-half*.27,7,"#ff9783")+halo(tip,-half*.27,7,"#90ebb6");
+    box(-tip,-half,width,depth,showArea?"#493a24":"#1a334d",outline,1)+side+flip(side)+
+    mark(-tip,half,tip,half,outline,1.2)+halo(-tip,-half*.27,7,"#ff9783")+halo(tip,-half*.27,7,"#90ebb6");
 }
 
 const plan={

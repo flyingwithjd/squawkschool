@@ -36,6 +36,7 @@ for(const [path,[question,aliases]] of Object.entries(prompts)){
 }
 assert.deepEqual([...lessons].sort(),[...new Set(ORDER)].sort());
 for(const [q,path] of [
+  ["wing washout","gl3/plan/2"],["root stall","gl3/plan/2"],["aspect ratio","gl3/plan"],
   ["main wheel brake","gl1/subs/1/wheel"],["brake rotor","gl1/subs/1/wheel"],
   ["wet hose at the brake","fl1/pre"],["wrinkles and working rivets","gl1/build/3"],
   ["why are loose rivets a concern","gl1/build/3"],
