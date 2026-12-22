@@ -2,8 +2,8 @@
 // from departures when acknowledging the tower in daylight.
 import { frame, chips, svg } from "./base.js?v=c7741bf882";
 import { h, s, shuffle } from "../core/util.js?v=c7741bf882";
-import { aircraft, halo } from "./drafting.js?v=c7741bf882";
-import { path, line, box, dot, many, dim, ink } from "./plot.js?v=c7741bf882";
+import { aircraft, halo, shadow, steel, edge, pine, hangar } from "./drafting.js?v=c7741bf882";
+import { path, line, box, dot, many, dim, ink, group } from "./plot.js?v=c7741bf882";
 import { responsive } from "./phone.js?v=c7741bf882";
 
 const red="#ff656b",green="#66f5a3",white="#fff6da";
@@ -27,20 +27,48 @@ const caution={
   fw:["Go back to your starting point on the airport.","This is a ground signal. Check whether the signal is meant for you. You have no landing clearance from it."],
   rg:["Look for a hazard. This warning grants no movement clearance.","Look for a hazard. The warning does not clear you to land."]
 };
-const tower=path("M284 167L290 77H310L318 167Z",dim,1,"#162739")+
-  path("M288 108H313M286 135H315M293 166L296 81M305 81L309 166","#48647e",.8)+
+// In this side view the tower is on grass beyond the lights. The gear
+// touches the illuminated pavement, with the cab and signal clear above it.
+const tower=path("M284 145L290 77H310L318 145Z",dim,1,"#162739")+
+  path("M285 144L290 82H295L293 144Z",edge,.55,"#284261")+
+  path("M288 108H313M286 135H315M293 143L296 81M305 81L309 143",edge,.8)+
+  many(4,i=>box(299,91+i*12,4,7,shadow,steel,.6))+
   path("M274 72H326L311 83H289Z M273 48H327L323 53H277Z",dim,.9,"#33465e")+
   path("M276 54H324L319 71H281Z","#84add0",1,"#0c1a27")+
+  path("M294 54H324L319 66Z","none",0,"#1f3a57")+
   path("M289 54L291 70 M301 54V70M313 54L311 70M271 72H329M298 48V27M307 48V39M292 33H305",dim,.9)+
-  dot(298,27,1.3,red);
-const field=path("M0 151L18 140 45 151 95 128 136 151 187 134 202 138 236 122 282 140 296 132 337 141 360 126V169H0Z","#2d415a",.9,"#122338")+
-  path("M0 161L45 155 81 157 124 151 162 143 217 158 252 146 304 158 360 146V169H0Z","#374d68",.8,"#172737")+
-  path("M212 163V149L228 142 244 149V163M246 163V154H278V163","#556982",1,"#12202f")+
-  box(216,151,24,11,"#182335","#435e7b",0)+
-  many(5,i=>line(220+i*4,152,220+i*4,161,"#506884",.7))+
-  box(0,163,360,29,"#192738","none",0)+line(0,163,360,163,"#7f98b3",1)+
-  many(10,i=>halo(14+i*36,163,6,white))+line(0,180,360,180,"#778fac",1.5,"30 22")+
-  line(0,190,360,190,"#57718d",1);
+  dot(298,27,1.3,"#728daa");
+const field=path("M0 133L18 122 45 133 95 113 136 133 187 116 202 120 236 102 282 122 296 114 337 123 360 108V150H0Z","#2d415a",.9,"#122338")+
+  path("M0 140L45 135 81 137 124 131 162 123 217 138 252 126 304 138 360 126V150H0Z","#374d68",.8,"#172737")+
+  many(42,j=>pine(8.8*j,141,.33+(j*5%7)*.08,edge,"#122538"))+
+  hangar(213,140,1.18)+hangar(254,140,.87)+
+  box(0,140,360,52,"#0e202b","none",0)+line(0,140,360,140,edge,.9)+tower;
+
+// The image is a 1260 × 420 orthographic profile. Both tire contact
+// patches land on row 400. Place the shadows at their two axle stations.
+const span=172,center=96,pad=173;
+function pavement(kind,ground){
+  const taxi=kind!=="runway",hold=kind==="hold";
+  const yellow="#ebc757",lamp=taxi?"#80bcff":white;
+  const stripes=hold?
+    path("M182 155H205L226 191H183Z",shadow,.9,shadow)+
+    many(4,j=>line(185+j*5,155,188+j*11,191,yellow,2.9,j<2?"":"5 4")):"";
+  const turn=taxi?path("M0 172H182M221 172H360",yellow,1.7)+
+    (hold?"":line(182,172,221,172,yellow,1.7)):
+    line(0,172,360,172,dim,2.3,"32 21");
+  const contact=ground?[455,227].map((px,i)=>{
+    const tx=center+(630-px)*span/1260;
+    return group(`<ellipse cx="0" cy="0" rx="${i?8:9}" ry="1.8" fill="#070e18"/>`+
+      dot(0,i?-3.6:-4.4,i?3.45:4.25,shadow),tx,pad);
+  }).join(""):"";
+  return box(0,154,360,38,taxi?"#192a3f":"#273749","none",0)+
+    line(0,154,360,154,steel,.85)+line(0,191,360,191,steel,.85)+
+    many(7,j=>line(160+(j-3)*46,155,160+(j-3)*79,192,"#31455a",.75))+
+    turn+stripes+many(8,j=>{
+      const x=12+46*j;
+      return line(x,150,x,154,steel,1)+halo(x,150,6,lamp)+dot(x,150,1.1,lamp);
+    })+contact;
+}
 const indicator=(color)=>dot(282,62,23,color+"12")+dot(282,62,16,color+"24")+
   dot(282,62,10,color+"4a")+dot(282,62,7,color)+dot(282,62,3.5,white);
 
@@ -49,9 +77,11 @@ function build(host,opts,_phone,saved){
   const F=frame(host,{cls:"capin light-gun",heading:true,corners:{tl:"Tower signals",tr:"AIM 4-3-13"}});
   F.stage.style.aspectRatio="360/192";
   const el=svg(F.stage,"0 0 360 192");
-  s("g",{},el).innerHTML=field+tower;
+  s("g",{},el).innerHTML=field;
+  const groundView=s("g",{class:"gun-surface"},el);
   const rays=s("g",{},el),plane=s("g",{class:"gun-aircraft"},el);
-  plane.innerHTML=aircraft(0,0,172);
+  plane.innerHTML=path("M-77 -1L-76 -23H-65L-44 0L-11 -4L15 -14H29L42 -5L71 -2L75 7L63 12L40 14L4 13Z","none",0,"#101d30")+
+    aircraft(0,0,span).repeat(2);
   const result=h("span",{role:"status",class:"gun-result"});
   const place=s("text",{"font-size":14,"text-anchor":"middle",x:94,fill:ink},el);
   const strip=h("div",{class:"viz-key gun-key","aria-live":"polite"});
@@ -70,10 +100,13 @@ function build(host,opts,_phone,saved){
     el.setAttribute("aria-label",context+". "+name);
     el.dataset.signal=key;
     el.dataset.location=location;
-    const y=ground?142:69;
-    plane.setAttribute("transform",`translate(96 ${y}) rotate(${ground?0:-2})`);
+    const y=ground?pad-190*span/1260:64;
+    const surface=!ground||key==="fr"?"runway":key==="sg"?"hold":"taxiway";
+    groundView.dataset.surface=surface;
+    groundView.innerHTML=pavement(surface,ground);
+    plane.setAttribute("transform",`translate(${center} ${y}) rotate(${ground?0:-2})`);
     place.textContent=context;
-    place.setAttribute("y",ground?97:114);
+    place.setAttribute("y",ground?92:109);
     const beam=c=>path(`M282 62L109 ${y-26}V${y+16}Z`,"none",0,c+"17")+indicator(c);
     rays.innerHTML=`<g class="gun-primary">${beam(color)}</g>`+(alt?`<g class="gun-second">${beam(green)}</g>`:"");
     const samples=h("span",{class:"gun-samples","aria-hidden":"true"});

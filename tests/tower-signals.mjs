@@ -21,6 +21,15 @@ await diagramTest(async({p,open,press,fit})=>{
       await pick(code);
       assert.deepEqual(await get(),[position,code]);
       assert.match(await f.locator(".caption .big").textContent(),pair[Number(position==="air")]);
+      const ground=position==="ground", pavement=panel.locator(".gun-surface");
+      assert.equal(await pavement.getAttribute("data-surface"),!ground||code==="fr"?"runway":code==="sg"?"hold":"taxiway");
+      const gear=await panel.evaluate(svg=>{
+        const plane=svg.querySelector(".gun-aircraft").transform.baseVal.consolidate().matrix;
+        const tire=[455,227].map(x=>new DOMPoint((630-x)*172/1260,190*172/1260).matrixTransform(plane));
+        const shadows=[...svg.querySelectorAll(".gun-surface ellipse")].map(e=>e.parentNode.transform.baseVal.consolidate().matrix);
+        return tire.map(({x,y},i)=>shadows[i]?Math.hypot(shadows[i].e-x,shadows[i].f-y):null);
+      });
+      assert.ok(gear.every(delta=>ground?delta!==null&&delta<.01:delta===null));
       const hint=await f.locator(".explain").textContent();
       if(position==="ground")assert.match(hint,/ailerons or rudder/);
       if(position==="air"){
