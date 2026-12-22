@@ -289,10 +289,10 @@ export const SCEN3 = {
       set: "You slept poorly. There’s an unresolved maintenance note, rain on the route and a passenger who has to be home tonight. You tell yourself each issue looks small.",
       steps: [
         { q: "What does a PAVE review reveal here?", o: [
-          ["Pilot, aircraft, environment and schedule risks interact.", "best", "Fatigue erodes attention, a fault adds workload and schedule pressure can discourage a diversion. Stop to resolve each item."],
-          ["The passenger deadline is the main weather risk.", "poor", "The schedule is external pressure. Don’t let it crowd the pilot, aircraft and weather out of the decision."],
-          ["A legal weather report resolves the other concerns.", "poor", "The weather can be legal while the pilot is unfit or the airplane unairworthy."]] },
-        { q: "The passenger finds a train. What still needs to happen before you go?", o: [
+          ["All four risks can amplify one another.", "best", "Fatigue erodes attention, a fault adds workload and schedule pressure can discourage a diversion. Stop to resolve each item."],
+          ["Only the passenger deadline needs attention.", "poor", "The deadline adds pressure. Even with a flexible passenger, the tired pilot, open maintenance item and weather still need attention."],
+          ["Legal weather offsets the other risks.", "poor", "The weather can be legal while the pilot is unfit or the airplane unairworthy."]] },
+        { q: "The passenger books a train. What do you still need to do?", o: [
           ["Reassess fitness, the defect and the weather.", "best", "Removing pressure helps. Rest if necessary, establish airworthiness and get an acceptable route briefing before deciding again."],
           ["Launch solo with less weight and more fuel.", "poor", "A lighter airplane doesn’t cure fatigue or establish whether the fault is allowable."],
           ["Wait until the rain stops at the departure field.", "poor", "A dry runway at home answers only a small part of the route weather question."]] }],

@@ -159,16 +159,16 @@ export const SCEN = {
   ],
   gl16: [
     { id: "press", t: "Passengers who need to be home", reading: "gl16/pave", acs: ["PA.I.D.R4", "PA.I.H.R2"], src: "PHAK 2 · 14 CFR 91.213(d) · 14 CFR 91.205",
-      set: "Your friends want to be home for a family event tonight. The forecast is already at your personal minimums and deteriorating. “We have to make it,” one says.",
+      set: "Friends are counting on a flight home for a family event tonight. Your ceiling limit is 2,500 ft AGL. The destination is right at that limit now, with 1,500 ft forecast at arrival. “We have to make it,” one says.",
       steps: [
-        { q: "Which response keeps the plan within your limits?", o: [
-          ["“Let’s drive home today instead.”", "best", "Choose an alternative before schedule pressure starts costing you options. Your limits already accounted for experience and skill."],
+        { q: "Which response protects the limit you set?", o: [
+          ["“Take the car. I’ll fly another day.”", "best", "An alternate ride removes the deadline. The forecast at arrival is already 1,000 ft below the ceiling limit you set for yourself."],
           ["“We’ll use the legal minimums today.”", "poor", "Regulatory minimums don’t account for your individual proficiency or this extra pressure."],
           ["“Let’s launch and beat the weather.”", "poor", "A plan that depends on outrunning deteriorating weather leaves little room for delay."]] },
-        { q: "Next morning the weather is good, but a landing light is out. This small trainer has no approved MEL. What comes before a daytime departure?", o: [
-          ["Verify requirements and handle the defect.", "best", "Check the equipment rules, aircraft documents, airworthiness directives and hazard. Resolve the fault or meet all applicable inoperative equipment requirements."],
-          ["Log it for repair at the next inspection.", "poor", "A written note alone doesn’t make the airplane airworthy with a known defect."],
-          ["Get passenger agreement to return by dusk.", "poor", "A daylight plan addresses only one consideration. Passengers cannot approve a deferral."]] }],
+        { q: "The passengers go by car. Next morning it’s clear but the landing light is out. The small piston trainer has no approved MEL. What comes before day VFR departure?", o: [
+          ["Verify requirements and handle the defect.", "best", "Daylight alone can’t clear a defect. Repair it or verify eligibility under §91.213(d), including equipment requirements, directives, proper removal or deactivation, placarding, any required records and a no-hazard determination."],
+          ["Record the fault and fly in daylight.", "poor", "A written note alone doesn’t make the airplane airworthy with a known defect."],
+          ["Rely on the working taxi light instead.", "poor", "Another light doesn’t settle what’s required for this airplane or whether you can legally defer the fault."]] }],
       deb: "An alternate way home takes the pressure off the next decision." },
     { id: "tired", t: "After a long day", reading: "gl16/hf", acs: ["PA.I.D.R1", "PA.I.H.R1"], src: "PHAK 2, 17 · AIM 8-1-1",
       set: "You slept five hours last night, worked twelve hours today and keep losing your place in the checklist. The sky is clear. You’ve already paid for the booking.",
@@ -177,8 +177,8 @@ export const SCEN = {
           ["Reschedule and get some sleep.", "best", "Losing your place is a warning about performance right now. Clear skies don’t restore attention."],
           ["Shorten it to a few circuits.", "poor", "A circuit still puts you through several high-workload phases close together."],
           ["Have coffee and check again.", "poor", "Caffeine may mask sleepiness for a while. It can’t restore the judgment you lost to fatigue."]] },
-        { q: "What would help you spot this conflict next time?", o: [
-          ["Check sleep and workload when booking.", "best", "Set a rest threshold and a cancellation plan. Recheck how you actually feel on the day."],
+        { q: "You book another flight after work. What planning step could prevent a repeat?", o: [
+          ["Allow time for rest and a fitness check.", "best", "Allow a realistic rest period and agree on a cancellation plan. Recheck your alertness before leaving for the airport."],
           ["Schedule a longer airplane checkout.", "poor", "More time on site won’t replace rest, especially after work."],
           ["Book only in calm afternoon weather.", "poor", "Calm air eases one source of workload. It has little bearing on how rested you are."]] }],
       deb: "Set your personal limits before you have money, passengers or a deadline riding on the flight." },
@@ -186,7 +186,7 @@ export const SCEN = {
       set: "Your passenger is telling a story. On short final you notice you missed the landing checklist. You’re fast and high and the airplane isn’t configured as planned.",
       steps: [
         { q: "What is your next move?", o: [
-          ["Fly a go-around.", "best", "Use your airplane’s procedure, maintain control and coordinate with traffic. Set up again with time for the checks."],
+          ["Fly a go-around.", "best", "Follow the airplane’s go-around procedure and coordinate with ATC or traffic as appropriate. Forcing a landing combines a hurried configuration change, excess speed and a missed check."],
           ["Select full flaps.", "poor", "You may be above the flap limit. A rapid configuration change introduces another task close to the ground."],
           ["Slip to the runway.", "poor", "A slip can manage excess height in the right situation. It won’t sort out the missed checks and excess speed here."]] },
         { q: "Once safely established in the pattern, how do you protect the next approach?", o: [

@@ -1,6 +1,7 @@
 // Small situation sketches, built from the same orthographic 172S renders
 // as the lessons. All numbers and cues are repeated in the accessible text.
 // Schematic only. No distances or clearance limits are derived from the art.
+import { decisionCase } from "./case-decisions.js?v=c7741bf882";
 import { powerLoss, panelSmoke } from "./flight-window.js?v=c7741bf882";
 import { sampleCup } from "./sample-cup.js?v=c7741bf882";
 import { bracket, halo, hangar } from "./drafting.js?v=c7741bf882";
@@ -413,10 +414,7 @@ function soloWeather(second) {
 }
 function facts(id,second) {
   const a={
-    press: second ? ["PREFLIGHT",["LIGHT","Inop"],["MEL","None"]]:["WEATHER",["NOW","At limits"],["LATER","Worse"]],
     over:["WEIGHT AND BALANCE",["WEIGHT",second?"In range":"+120 lb"],["CG","Unchecked"]],
-    attitude:["DECISION POINT",["AHEAD","Worse"],["BEHIND","Clear"]],
-    pave:["RISK CHECK",["PILOT","Tired"],["AIRPLANE","Defect"]],
   }[id];
   return a ? strip(...a) : "";
 }
@@ -429,7 +427,7 @@ export function sketch(unit,id,step) {
     case "circle": case "inop": case "wake2": return fieldCheck(id,next);
     case "taxiw": return next?wind(45,"RIGHT FRONT",true):wind(225,"LEFT REAR",true);
     case "xw": return next?wind(0,"10 G 20"):wind(60,"15 G 25");
-    case "base": case "dist": case "stab": return approach(id,next);
+    case "base": case "stab": return approach(id,next);
     case "short": case "grass": case "da": case "bounce": return profile(id,next);
     case "classb": case "classd": return altitudeBand(id,next);
     case "tfr": return routeRestriction(next);
@@ -451,7 +449,8 @@ export function sketch(unit,id,step) {
     case "static":case "alt":case "pitot":case "turb":case "mag":case "carb":
     case "accel":case "wingdrop":case "imc":case "fix":case "vac":case "spinrec":
       return instruments(id,next);
-    case "tired":return strip("FITNESS",["SLEEP","5 hours"],["SHIFT","12 hours"]);
+    case "press":case "tired":case "dist":case "attitude":case "pave":
+      return decisionCase(id,next);
     case "alc":case "med":case "dive":return fitnessCase(id,next);
     case "eltx":return next?
       rect(13,13,334,130,dark,line,8)+rect(29,47,127,64,faint,line,5)+
