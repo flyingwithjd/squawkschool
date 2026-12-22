@@ -2529,6 +2529,19 @@ a.tool-row > span:first-child { min-width: 0; }
 .concept-demo .viz > .stage { border-radius:10px; }
 .concept-foot { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding-top:var(--gutter); }
 .concept-foot .btn { min-height:44px; font-size:15px; padding:10px 15px; }
+.wheel-probe { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(260px,1fr); gap:var(--gutter); align-items:center; }
+.wheel-probe svg { display:block; width:100%; border:1px solid var(--line); border-radius:11px; font-family:var(--mono); }
+.wheel-lesson { display:grid; gap:8px; min-width:0; font-size:clamp(16px,2vw,19px); line-height:1.4; }
+.wheel-finding { display:grid; }
+.wheel-finding p { grid-area:1 / 1; margin:0; color:var(--ink2); font-size:16px; line-height:1.45; }
+.wheel-lesson .slider { grid-template-columns:auto minmax(0,1fr) 40px; min-height:44px; gap:10px; min-width:0; }
+.wheel-lesson .slider input { width:100%; min-width:0; min-height:44px; }
+.wheel-lesson .slider output { min-width:0; color:var(--gold); }
+.wheel-lesson .chip { min-height:44px; flex:1; }
+@media (max-width:690px) {
+  .wheel-probe { grid-template-columns:minmax(0,1fr); }
+  .wheel-lesson { padding-inline:3px; }
+}
 @media (max-width:540px) {
   .concept-show { font-size:16px; padding:12px 10px; gap:7px; grid-template-columns:31px minmax(0,1fr) auto; }
   .concept-show .label { font-size:10px; }

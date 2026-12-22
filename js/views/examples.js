@@ -6,8 +6,17 @@ import { normalizeQuery } from "../core/course-search.js?v=c7741bf882";
 import { openStudyDialog } from "./studyhelp.js?v=c7741bf882";
 import { esc } from "../core/util.js?v=c7741bf882";
 
-const bag={id:"arm",page:"gl5/terms",lesson:"gl5/terms",name:"Weight, arm and moment",group:"air"};
+// A few diagrams belong directly to a lesson, without a Flight Lab test.
+const lessonDemos={
+  arm:{kind:"arm",page:"gl5/terms",lesson:"gl5/terms",name:"Weight, arm and moment",group:"air"},
+  tread:{kind:"wheel",page:"gl1/walk",lesson:"gl1/walk/view/2",teach:"gl1/walk/2",name:"Checking the whole tire"},
+  disc:{kind:"wheel",page:"gl1/subs",lesson:"gl1/subs",teach:"gl1/subs/1/wheel",name:"Inside the main wheel"},
+  leak:{kind:"wheel",page:"fl1/pre",lesson:"fl1/pre",teach:"fl1/pre",name:"Checking the brake line"}
+};
 const entries=[
+  ["tread","Turn the tire to see what the pavement hides","tire|tires|tyre|tyres|tread|tire cords|cords|tire inspection|inspect the tires|tread inspection|tire wear|tire damage|hidden tread|contact patch|flat spot|wheel pants"],
+  ["disc","Turn the wheel and follow the brake disc","wheel|wheels|main wheel|main wheels|landing gear|brakes|brake|toe brakes|disc brake|disk brake|hydraulic brakes|rotor|caliper|brake pads|brake disc|brake disk"],
+  ["leak","Compare a dry fitting with a leaking one","brake line|brake fluid|brake fluid leak|wet caliper|brake leak|leaking brake|brake leaks|leaking brake line"],
   ["arm","Move a bag and watch the moment change","moment|moments|moment arm|weight times arm|weight and balance|w and b|weight balance|weight distribution|balance arm|datum|arm|reference datum|weight and balance moment|moment in weight and balance|cg shift|weight shift|moving baggage|shift weight|center of gravity|cg"],
   ["moment","Burn fuel and follow the center of gravity","fuel burn|cg limits|aft cg|forward cg|cg envelope|center of gravity limits|aft center of gravity|forward center of gravity|cg calculation"],
   ["aileron","Turn the yoke and check both ailerons","aileron|ailerons|flight control check|free and correct|reversed controls|control check"],
@@ -40,7 +49,7 @@ const entries=[
 ];
 const topics=new Map();
 for(const [id,prompt,names] of entries) {
-  const entry={...(id==="arm"?bag:investigations[id]),prompt};
+  const entry={...(lessonDemos[id]||investigations[id]),id,prompt};
   for (const name of [entry.name,...names.split("|")]) topics.set(normalizeQuery(name),entry);
 }
 export function illustration(raw,allowed) {
@@ -66,10 +75,12 @@ export function showExample(host,trigger,match,existing) {
   const dialog=existing||openStudyDialog(host,trigger,match.name,"");
   dialog.classList.add("concept-dialog");
   const body=dialog.querySelector(".study-body");
-  body.innerHTML=`<div class="concept-demo" aria-busy="true" data-viz="${match.id==="arm"?"arm":"experiment"}">
+  const next=match.teach?`<a class="btn pri" href="#/teach/${match.teach}">Check yourself</a>`:
+    match.kind?"":`<a class="btn pri" href="#/flight/checks/${match.id}">Try a question</a>`;
+  body.innerHTML=`<div class="concept-demo" aria-busy="true" data-viz="${match.kind||"experiment"}">
     <p role="status">Opening diagram…</p></div>
     <div class="concept-foot"><a class="btn arrow" href="#/lesson/${match.lesson}">Open lesson</a>
-    ${match.id==="arm"?"":`<a class="btn pri" href="#/flight/checks/${match.id}">Try a question</a>`}</div>`;
+    ${next}</div>`;
   dialog.querySelector("h2").textContent=match.name;
   dialog.querySelector(".study-head button").focus({preventScroll:true});
   dialog.scrollTop=0;
@@ -84,7 +95,9 @@ export function showExample(host,trigger,match,existing) {
   dialog.addEventListener("close",()=>watch.disconnect(),{once:true});
   async function draw(){
     try{
-      const mod=match.id==="arm"?await import("../viz/arm.js?v=c7741bf882"):await import("../viz/experiment.js?v=c7741bf882");
+      const mod=match.kind==="arm"?await import("../viz/arm.js?v=c7741bf882"):
+        match.kind==="wheel"?await import("../viz/wheel-probe.js?v=c7741bf882"):
+        await import("../viz/experiment.js?v=c7741bf882");
       if(!dialog.isConnected||!dialog.open)return;
       demo.replaceChildren();
       view=await mod.mount(demo,{id:match.id,exploreOnly:true});

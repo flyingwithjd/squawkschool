@@ -90,8 +90,11 @@ export function tirePosition(svg){
     bolts.setAttribute("transform",turn(117,.852));
     rubber.setAttribute("transform",turn(119,.87));
     ramp.setAttribute("transform",`translate(${a*49} 0)`);
-    patch.setAttribute("opacity",String(Math.min(1, Math.max(0, (s-.12)*4))));
-    patch.setAttribute("transform",`translate(${131+34*s} ${60+48*c}) matrix(1 0 ${-.61*c} ${s} 0 0) translate(-165 -60)`);
+    const x=131+34*s,y=Math.min(60+48*c,109.5-14*s);
+    const visible=Math.min(1,Math.max(0,(s-.12)*4));
+    patch.setAttribute("opacity",String(visible));
+    patch.setAttribute("transform",`translate(${x} ${y}) matrix(1 0 ${-.61*c} ${s} 0 0) translate(-165 -60)`);
+    return {x,y,visible};
   };
 }
 
