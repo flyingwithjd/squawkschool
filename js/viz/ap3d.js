@@ -13,7 +13,7 @@ import {verticalModes,climbStep} from "./afcs.js?v=c7741bf882";
 import { frame, chips, row } from "./base.js?v=c7741bf882";
 import { h } from "../core/util.js?v=c7741bf882";
 import { planeStage } from "./planestage.js?v=c7741bf882";
-import { tags3d } from "./tags3d.js?v=c7741bf882";
+import { tags3d, surfaceLabel } from "./tags3d.js?v=c7741bf882";
 const tw = (v, t, s) => (Math.abs(t - v) <= s ? t : v + Math.sign(t - v) * s);
 const STEPS = [["grasp", "1 · Grasp wheel"], ["disc", "2 · Hold A/P DISC"], ["trim", "3 · Trim by hand"], ["cb", "4 · Pull AP breaker"], ["rel", "5 · Release DISC"]];
 const SAY = {
@@ -35,9 +35,28 @@ export function mount(host) {
   F.stage.append(ann);
   const band = () => S.setTopBand(ann.offsetTop + ann.offsetHeight + 6);
   const observe=new ResizeObserver(band);observe.observe(ann);F.on(()=>observe.disconnect());band();
-  const TG = tags3d(F.stage), tR = TG.add("Roll · ailerons", { dx: -30, dy: -44 }), tP = TG.add("Pitch · elevator", { dx: 30, dy: -40 }), tT = TG.add("Trim running", { dx: 30, dy: 44 });
-  const tile = (t) => { const v = h("b"); const el = h("div", { class: "pr-t" }, h("span", {}, t), v); return { el, v }; };
-  const tH = tile("Heading"), tA = tile("Altitude"), tTr = tile("Trim"); const tiles = h("div", { class: "pr-p" }, tH.el, tA.el, tTr.el);
+  const TG=tags3d(F.stage);
+  const tR=TG.add("Roll · ailerons"),tP=TG.add("Pitch · elevator"),tT=TG.add("Trim running");
+  const roll=surfaceLabel(S,"aileronsL",[-3,6.97,-13.4]);
+  const pitchControl=surfaceLabel(S,"elevatorSurf",[-17.45,4.62,3.6]);
+  const trimControl=surfaceLabel(S,"trimTab",[-17.58,4.62,1.6]);
+  const outline=[[.5,7.2,-18],[.5,7.2,18],[-17,9,0],[6,0,0],[-1,0,-4.1],[-1,0,4.1],[-17,4.6,5.7]];
+  S.setOverlay(()=>{
+    const surface=roll(),tail=pitchControl(),tab=trimControl();
+    const ys=outline.map(p=>S.project(p).y).concat(surface.y,tail.y,tab.y);
+    const below=Math.max(...ys)+29;
+    TG.place([
+      {t:tR,q:surface,center:{x:surface.x-19,y:Math.min(...ys)-29}},
+      {t:tP,q:tail,center:{x:tail.x+19,y:below}},
+      {t:tT,q:tab,center:{x:tab.x+19,y:below}}
+    ],ann.offsetTop+ann.offsetHeight+8);
+  });
+  function tile(text){
+    const v=h("b"),el=h("div",{class:"pr-t"},h("span",{},text),v);
+    return {el,set(value){ if(v.textContent!==value)v.textContent=value; }};
+  }
+  const tH=tile("Heading"),tA=tile("Altitude"),tTr=tile("Trim");
+  const tiles=h("div",{class:"pr-p",role:"group","aria-label":"Live flight readings"},tH.el,tA.el,tTr.el);
   const compare=chips(row(F.ctrl,"Type"),[["2","Two-axis"],["1","Single-axis"]],"2",k=>{
     if(Number(k)===axes)return;
     axes=Number(k); vert=axes===2?"PIT":"—"; focus="AP";msg=null;upd();
@@ -106,14 +125,13 @@ export function mount(host) {
       if(next.mode!==vert){vert=next.mode;focus=vert;upd();}
     }
     pitch=tw(pitch,demand,8*dt);
-        const trimRun=run&&step<2;
+    const trimRun=run&&step<2;
     trimA=tw(trimA,trimRun?14:step===2?trimA:0,16*dt);
     S.setAttitude({ yaw: hdg - 90, pitch, bank });
     S.pose({ail:Math.max(-14,Math.min(14,(bank-oldBank)*.45/Math.max(dt,.001))),elev:run&&step===0?10:run&&step<3?-8:-pitch*1.5,trim:trimA});
     const hl = []; if (ap && !run) { hl.push("ailerons"); if (axes === 2) hl.push("elevator"); } if (trimRun) hl.push("trimtab", "elevator");
     const key = hl.join(); if (key !== S._apHl) { S._apHl = key; S.highlight(hl); }
     tR.on = ap && !run; tP.on = ap && !run && axes === 2; tT.on = trimRun;
-    TG.place([{ t: tR, q: S.project([-1.6, 7.2, -14]) }, { t: tP, q: S.project([-17.6, 5.0, 3]) }, { t: tT, q: S.project([-17.8, 4.9, 1.6]) }], ann.offsetTop + ann.offsetHeight + 8);
     const [active,armed]=verticalModes(ap,axes,vert);
     const cells=[[ap?"AP":flash>0?"DISC":"OFF",ap?"g":"y"],[ap?lat:"","g"],[active,"g"],[armed,"w"],[trimRun?"PTRM":cb?"":"OFF",trimRun?"r":"y"]];
     cells.forEach(([t,c],i)=>{
@@ -122,9 +140,9 @@ export function mount(host) {
       if(AC[i].className!==c)AC[i].className=c;
     });
     const feet=x=>Math.round(x).toLocaleString("en-US")+" ft";
-    tH.v.textContent=String(Math.round((hdg+360)%360)).padStart(3,"0")+"°";
-    tA.v.textContent=feet(Math.round(alt/10)*10);
-    tTr.v.textContent=trimRun?"Running":!cb?"Isolated":run&&step===2?"Held":"Normal";
+    tH.set(String(Math.round((hdg+360)%360)).padStart(3,"0")+"°");
+    tA.set(feet(Math.round(alt/10)*10));
+    tTr.set(trimRun?"Running":!cb?"Isolated":run&&step===2?"Held":"Normal");
     tTr.el.classList.toggle("bad",trimRun);
     const cap=msg||(!ap?["Autopilot off","Select AP, then VS. Watch the active pitch mode and the armed mode as you climb."]
       :focus==="HDG"?["Heading mode","HDG follows the 120° heading bug. Watch the heading change. Read the pitch mode separately."]
