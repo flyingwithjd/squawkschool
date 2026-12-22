@@ -78,9 +78,9 @@ export const ACCIDENTS = [
       "About midfield the airplane leveled off, turned left and entered a nose-down dive into the ground. The investigation found no flight-control problem and couldn't confirm a loss of engine power." ],
     cause: "The student pilot's failure to maintain aircraft control during an attempted go-around, which resulted in an exceedance of the airplane's critical angle of attack, aerodynamic stall, and subsequent impact with terrain.",
     breaks: [
-      "After a hard bounce or a porpoise, go around: full power, right rudder, pitch for climb, then raise the flaps in stages as your POH directs (AFH chapter 9).",
-      "Climb straight ahead to a safe altitude before you turn. A climbing turn at low airspeed is how the departure stall happens.",
-      "Practice go-arounds with your CFI until they're automatic, so the decision and the flying come without thought." ],
+      "Go around immediately after a severe bounce or if porpoising is severe or getting worse. Apply full power, maintain direction and set a safe climb attitude. Follow the airplane’s procedure even if the wheels touch again.",
+      "Guard airspeed and keep clear of traffic and obstacles. Pulling hard in a turn can bring the wing to its critical angle of attack, even with the engine at full power.",
+      "With your instructor, rehearse a go-around from the flare. Where will you look for traffic, and what will you do if the mains touch again?" ],
     src: "NTSB WPR21LA080 final report; AFH (FAA-H-8083-3C) chapter 9, Go-Arounds and Rejected Landings; ACS PA.IV.N",
     at: ["fl4/exec", "fl8/stab", "fl10/poweron", "fl4/dec"] },
   { id: "da", pattern: "High density altitude", title: "A takeoff that should have been stopped", ntsb: "DEN90LA006", url: R(17856), year: 1989, state: "New Mexico", type: "Beech A36", hurt: "1 minor injury",

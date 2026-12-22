@@ -4,7 +4,11 @@ export default {
       body: `<p>You’re fast and high. You know the runway well. You tell yourself, “I can fix this in the flare.” That’s <strong>landing expectancy</strong>. Pride can turn the decision into a test of whether you can pull it off. Decide what a safe approach looks like <em>before</em> you turn final.</p>
 <p><strong>Check the trend.</strong> Are speed, descent, alignment and configuration within the limits you briefed? Is the touchdown point still within reach with normal corrections? In [[visual conditions|VMC (weather)]], 500 ft above airport elevation is the usual stabilization check. In instrument conditions the usual point is 1,000 ft above airport elevation. Use the applicable procedure and your instructor’s criteria. <span class="src">AFH 9</span></p>
 <p>Anything that makes a safe landing doubtful can end the approach. Go around promptly for an unstable approach, a runway conflict or a tower instruction. In a typical piston traffic pattern, a loss of stability below 300 ft AGL calls for an immediate go-around. Never wait for 300 ft if a safe landing is already in doubt. <span class="src">AFH 9</span></p>`,
-      viz: { type: "worked", opts: { example: "fl4/dec" } },
+      viz: [{ type: "worked", opts: { example: "fl4/dec" } }, {type:"bounce"}],
+      body2: `<p><strong>What if the airplane bounces?</strong> When the mains hit hard, the tail can keep moving down. That sudden increase in [[angle of attack|Angle of attack]] can add enough lift to put you back in the air. How much the airplane pitches up and how much speed it still has both matter.</p>
+<p>After a <strong>very slight bounce</strong> with little change in pitch, a safe follow-up landing may still be possible. Use sufficient power to cushion the return, smoothly adjust to the proper touchdown attitude and keep correcting for the wind. If a safe landing is in doubt, go around.</p>
+<p><strong>Severe bounce?</strong> Go around immediately. Apply full power, maintain direction and lower a raised nose to a safe climb attitude. Follow the airplane’s procedure. Another wheel contact as power takes effect doesn’t cancel that decision.</p>
+<p>In the <strong>Porpoise</strong> example the pilot forces the nose down. The nosewheel hits first, the nose pitches back up and mistimed corrections make the next strike worse. That pitch cycle is <strong>porpoising</strong>. A severe or worsening one calls for an immediate go-around. Never wait for another strike to confirm it. <span class="src">AFH 9 · Figs. 9-35, 9-36</span></p>`,
       kdr: { k: "Stabilized approach; reasons to go around.", d: "Make a timely decision.", r: "Delayed recognition; landing expectancy.", codes: ["PA.IV.N.K1", "PA.IV.N.S3", "PA.IV.N.R1"] } },
     { id: "exec", label: "Execution · AFH 9, POH 4", title: "Flying the go-around",
       body: `<p><strong>Power, attitude, configuration.</strong> Apply takeoff power smoothly and promptly. Manage pitch and direction as power increases. With landing trim in this 172 the nose tends to pitch up, and propeller effects tend to yaw it left. Use the forward pressure and right rudder needed to control it. Keep flying while you change configuration.</p>
@@ -15,7 +19,7 @@ export default {
 <p><strong>Brief a high airport.</strong> Thinner air means full rich can be too rich for best power. Above 3,000 ft pressure altitude the amplified go-around procedure for this example calls for leaning for maximum RPM. Brief the actual setting with your instructor. <span class="src">C172S POH 4</span></p>`,
       kdr: { k: "Power effects; flap retraction.", d: "Apply takeoff power and control pitch for the appropriate climb speed. Configure per the handbook.", r: "Power application; configuring the airplane.", codes: ["PA.IV.N.S4", "PA.IV.N.S5", "PA.IV.N.R3", "PA.IV.N.R4"] } },
     { id: "after", label: "After the go-around · AFH 9", title: "Climb clear of traffic",
-      body: `<p><strong>A wheel touches again.</strong> Early in a very low go-around you can settle onto the runway even with power coming in. Keep the airplane straight and control pitch. Continue the go-around after a severe bounce. Pulling hard to avoid another touch can cause a stall. As you leave ground effect, induced drag increases. Build and protect the speed for a sustained climb. <span class="src">AFH 9</span></p>
+      body: `<p><strong>A wheel touches again.</strong> Early in a very low go-around you can settle onto the runway even with power coming in. Keep the airplane straight and control pitch. Continue the go-around after a <a href="#/lesson/fl4/dec/view/2">severe bounce</a>. Pulling hard to avoid another touch can cause a stall. As you leave ground effect, induced drag increases. Build and protect the speed for a sustained climb. <span class="src">AFH 9</span></p>
 <p>Watch for another airplane starting its takeoff roll, especially one the nose could hide. Keep it in sight, correct for wind and move to the side when necessary to keep clear. Account for other traffic and obstacles before changing path. Tell the tower or make the appropriate traffic call as workload permits. Report a conflict promptly. <span class="src">ACS PA.IV.N</span></p>
 <p>Even after a qualified pilot accepts a land and hold short clearance, a safe landing may become impossible. Reject the landing if necessary, keep clear of other traffic and advise ATC promptly. Student pilots should decline LAHSO. <span class="src">AIM 4-3-11</span></p>
 <p>Follow the published initial climb and configuration. The private pilot task calls for transitioning to the appropriate climb attitude for [[VX]] or [[VY]], then maintaining V<sub>Y</sub> to a safe maneuvering altitude. The +10/−5 kt checkride tolerance leaves the published target unchanged. <span class="src">ACS PA.IV.N</span></p>`,
@@ -41,6 +45,14 @@ export const reasoning = {
     change: "You’re stable at the visual check. At 200 ft AGL a gust pushes you far outside your limits. Does the earlier check still count?",
     answer: "Reassess now. Start the go-around immediately. The earlier check only described the approach at that moment.",
     find: "unstable approach,landing expectancy,visual gate,500 feet,stabilized approach,300 feet",
+    source: "AFH 9",
+  },
+  "dec/2": {
+    question: "The airplane bounces. Why can pushing the nose down make the next impact worse?",
+    why: "The wing can still make plenty of lift. Forcing the nose down can put the nosewheel on first. The nose pitches up again, and a late correction can amplify the next swing. Watch the blue trace reach the runway ahead of the gold one.",
+    change: "You start a go-around immediately after a severe bounce. The mains touch again as power comes in. Has the plan changed?",
+    answer: "Continue the go-around. Keep directional control and a safe climb attitude, protect airspeed and follow the aircraft procedure. Pulling hard to avoid a second contact risks a stall.",
+    find: "bounced landing, severe bounce, bounce recovery, second bounce, bounced twice, why does an airplane bounce, porpoise, porpoising, nosewheel first, rejected landing after touchdown, bounce go around",
     source: "AFH 9",
   },
   "exec": {

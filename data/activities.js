@@ -153,7 +153,7 @@ export const ACTIVITIES = {
   "wx3/mech": ["Compare the first two reports. Calculate the difference between the steady wind and the peak gust.", "The runway stays put. Reverse the wind. Is the runway still downwind of the hangar?"],
   "wx3/wake": ["Pick Both land and find the jet’s touchdown point. Switch to Crosswind. Which vortex stays over the runway?"],
   // FL4 · Go-Around & Rejected Landing
-  "fl4/dec": ["Switch from Clear ahead to Traffic. Which clue would change your decision first?"],
+  "fl4/dec": ["Switch from Clear ahead to Traffic. Which clue would change your decision first?", "Pause at Return. Compare which wheels touch in Severe and Porpoise."],
   "fl4/exec": ["Increase power in Slipstream. Which way does the nose turn?", "Start at full landing flaps. Rehearse the changes and name the conditions for retracting the last 10°."],
   "fl4/after": ["Compare traffic on final with traffic at the intersection. Where is the conflict in each view?"],
   // FL5 · Intentional Slips

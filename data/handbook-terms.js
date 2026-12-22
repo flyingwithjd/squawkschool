@@ -689,6 +689,13 @@ group("gl4/legs", "PHAK Ch 14", [
   ["Final approach|final leg", "In an airport traffic pattern, the leg aligned with the landing runway and leading to touchdown. On instrument procedures it has a defined segment."],
 ]);
 
+group("fl4/dec", "AFH Ch 9", [
+  ["Bounced landing|bounce|bouncing during touchdown", "The airplane returns to the air after touchdown. A sharp impact on the main wheels can let the tail drop, briefly increasing the wing’s angle of attack and lift. A severe bounce calls for an immediate go-around."],
+  ["Porpoising|porpoise|nosewheel bounce", "Repeated nose-up and nose-down swings during landing, often following a nosewheel-first impact. Mistimed corrections can make the swings grow and damage the nose gear. Go around immediately if severe or getting worse."],
+  ["Go-around|go around|rejected landing", "Ending an approach or landing attempt and flying a controlled transition to a climb. It can start even after the wheels touch. Use the procedure for the airplane."],
+  ["Landing expectancy", "The assumption that an approach will end in a landing. It can delay a go-around even when speed, alignment or runway conditions have changed."],
+]);
+
 group("fl3/spin", "PHAK Ch 5", [
   ["Spin", "A stalled airplane autorotates with yaw and unequal wing stall. At low altitude prevention matters because recovery consumes height. Use the approved aircraft procedure."],
 ]);

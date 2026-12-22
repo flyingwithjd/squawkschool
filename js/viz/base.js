@@ -18,7 +18,7 @@ const PAIRED = new Set(`
   plane3d axes forces3d engine4 combustion flaptypes magcheck carbice mixture prop fuel3d
   elecsys standby pitotstatic gear3d heat3d icing3d cabinheat icing ap3d pressurization aoa flightprinciples
   dragcurve wake loadfactor leftturn turn-space clear-turn surveillance sight-picture stability groundeffect lapse densalt
-  pattern readback wind-chart lee air-mile rightofway compass final-view hot-spots holdmarks lahso lights segcircle lightgun perf slip
+  pattern readback wind-chart lee air-mile bounce rightofway compass final-view hot-spots holdmarks lahso lights segcircle lightgun perf slip
   groundref gliderange arm climbcompare climb-plan cruise-table perfchart circulation station cloud-field localwind parcel
   cloudbase fogtypes fog-sight front front-chart tslife ice-shapes radarage satellite fbcalc gfa efloor vfrmins cruisealt equipment emergency-report safe-altitude solo-route turn-cost landing-choice crashenergy sunset-light maintenance ad-parts hangar-damage
   asrsgate costshare currency fieldprof steepturn spin altimeter
@@ -32,7 +32,7 @@ const FULL_DEBRIEF = new Set(`
   structure vg mtr vfr-routes suachart sua-crossing airchart sectional convoutlook shelf-flight
   forces3d engine4 combustion flaptypes magcheck carbice mixture prop fuel3d elecsys
   standby pitotstatic heat3d icing3d cabinheat icing ap3d pressurization aoa loadfactor stability densalt pattern
-  holdmarks lahso segcircle readback wind-chart lee air-mile lightgun climb-plan cruise-table perf slip groundref perfchart parcel
+  holdmarks lahso segcircle readback wind-chart lee air-mile bounce lightgun climb-plan cruise-table perf slip groundref perfchart parcel
   front fbcalc gfa vfrmins equipment emergency-report safe-altitude solo-route turn-cost landing-choice crashenergy sunset-light maintenance ad-parts hangar-damage asrsgate costshare currency steepturn altimeter vsilag gyro turncoord attind compasserr oatcheck turn180
   earth-grid latlong windtri e6b navlog vor bearing-card dme nightvision poslights nightclock vision-systems night-field oxygen-types hypervent earblock sinus spatialdis turnsense scanblock blindspot cabin-clues stresscurve sleep-log ramp-health alcohol medicine divewait medexpiry basicmed workload flight-ready diversion runway-choice`.trim().split(/\s+/));
 
