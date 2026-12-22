@@ -4,14 +4,18 @@ import { frame, chips } from "./base.js?v=c7741bf882";
 import { planeStage } from "./planestage.js?v=c7741bf882";
 import { h, reduced } from "../core/util.js?v=c7741bf882";
 import { mount as taxiWind } from "./taxiwind.js?v=c7741bf882";
-import { mount as walkaround } from "./walkaround.js?v=c7741bf882";
 import { systems } from "./systems3d.js?v=c7741bf882";
 import { tags3d } from "./tags3d.js?v=c7741bf882";
 import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=c7741bf882";
-export function mount(host, opts = {}) {
+export async function mount(host, opts = {}) {
   const { mode = "explore", draft = {} } = opts;
   if (mode === "taxi") return taxiWind(host, opts);   // taxiing in wind: control positions on the same 3D airplane (AFH Ch 2)
-  if (mode === "walk") return walkaround(host, opts);   // walkaround stations with Spot the defect (AFH Ch 2)
+  if (mode === "walk") {
+    const walk = await import("./walkaround.js?v=c7741bf882");
+    return host.isConnected ? walk.mount(host, opts) : null;
+  }
+  const clues = opts.inspection ? await import("./inspection-art.js?v=c7741bf882") : null;
+  if (clues && !host.isConnected) return null;
   // Dimensions sit top-right on two lines, clear of the part title at bottom-left at every width.
   const SPEC = "Span 36 ft 1 in\nLength 27 ft 2 in".replace(/ /g, "\u00a0");   // each line stays whole on narrow phones
   const F = frame(host, { cls: "capin p3cap", corners: { tl: "Cessna 172S", tr: SPEC } });   // caption under the stage, so it never covers the model on a phone
@@ -83,9 +87,17 @@ export function mount(host, opts = {}) {
   function showSubs(major) { const g = groups[1]; if (!g) return; const list = SUBS[major] || []; g.el.querySelectorAll(".chip").forEach((b) => (b.style.display = list.includes(b.dataset.v) ? "" : "none"));
     if (subHint) subHint.textContent = !major ? "Pick a component to see its parts" : list.length ? "" : "Tap another component to see its parts"; if (subHint) subHint.style.display = subHint.textContent ? "" : "none"; }
   const markChip = (key) => { const major = key ? PARENT[key] || key : null; if (groups[0]) groups[0].set(major); if (groups[1]) groups[1].set(PARENT[key] ? key : null); showSubs(major); };
-  const INTRO = opts.inspection ? ["Preflight inspection", "Find a clue", "Pick <b>Landing gear</b> and imagine a wet streak by the wheel. What could it cost you on the ground? Try another part and name a reason to stop."] : ["Five major components", "Try the wings", "Which parts move in opposite directions when you turn the yoke? Choose <b>Wings</b>, then <b>Ailerons</b> to test your prediction. Compare them with <b>Flaps</b>. Move the View slider to rotate the airplane."];
+  const INTRO = clues ? ["Preflight inspection", "Find a clue", "Pick <b>Landing gear</b> to look behind the wheel. What could go wrong on the ground? Look at the detail before revealing the risk."] : ["Five major components", "Try the wings", "Which parts move in opposite directions when you turn the yoke? Choose <b>Wings</b>, then <b>Ailerons</b> to test your prediction. Compare them with <b>Flaps</b>. Move the View slider to rotate the airplane."];
   function reset() { cur = null; markChip(null); showCowl(); S.highlight([]); S.setView("iso"); animatePose({}); F.caption(INTRO[0], INTRO[1]); F.explain(INTRO[2]); }
-  function select(key) { const P = PARTS[key]; if (!P) return; cur = key; markChip(key); showCowl(); S.highlight(P.hl); S.setView(P.view); animatePose(P.pose || {}); F.caption(P.group, P.name); F.explain(opts.inspection?.[key] || P.text); }
+  function select(key) {
+    const P = PARTS[key];
+    if (!P) return;
+    cur = key;
+    markChip(key); showCowl(); S.highlight(P.hl);
+    S.setView(P.view); animatePose(P.pose || {});
+    F.caption(P.group, P.name);
+    F.explain(clues && opts.inspection[key] ? clues.inspectPart(key,opts.inspection[key]) : P.text);
+  }
   if (mode === "explore") {
     if (!opts.ramp) {
       const option = key => [key, PARTS[key].name];
@@ -195,7 +207,10 @@ export function mount(host, opts = {}) {
     });
     F.caption("Four seats · high wing", "Cessna 172S"); F.explain("Use the View slider to turn the Skyhawk. Compare its features with the specifications in the lesson.");
   }
-  if (mode === "explore" && draft.cur) select(draft.cur);
+  if (mode === "explore" && draft.cur) {
+    select(draft.cur);
+    if (clues && draft.inspected) F.explainEl.querySelector("details")?.setAttribute("open","");
+  }
   if (draft.turn != null) S.viewCtl?.set(draft.turn,true);
-  return { destroy() { Object.assign(draft,{cur, turn:S.viewTurn()}); S.destroy(); F.destroy(); host.querySelector('a[href="#/flight/cockpit"]')?.remove(); } };
+  return { destroy() { Object.assign(draft,{cur,turn:S.viewTurn(),inspected:!!F.explainEl.querySelector(".inspection-detail details[open]")}); S.destroy(); F.destroy(); host.querySelector('a[href="#/flight/cockpit"]')?.remove(); } };
 }

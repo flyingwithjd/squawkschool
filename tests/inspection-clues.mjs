@@ -1,0 +1,71 @@
+// Evidence stays visible before a decision. Only the debrief highlights it.
+// Check the illustrated detail, marker on the aircraft and feedback together.
+import assert from "node:assert/strict";
+import {diagramTest} from "./viz-driver.mjs";
+import {majors,SUBS} from "../js/viz/skyhawk-parts.js";
+
+await diagramTest(async ({p, width, open, press, fit})=>{
+  const pre=await open("fl1/pre",".p3cap");
+  const seen=new Set();
+  const visible=el=>el.evaluate(e=>getComputedStyle(e).visibility==="visible");
+  const checkDrawing=async r=>{
+    const art=r.locator(".inspection-art");
+    const alt=await art.getAttribute("aria-label");
+    assert.ok(alt.length>16,alt);
+    seen.add(alt);
+    const ring=art.locator(".inspection-ring");
+    assert.equal(await visible(ring),false,"Answer given away for "+alt);
+    await fit(r);
+    return ring;
+  };
+  for(const major of majors){
+    for(const key of [major,...(SUBS[major]||[])]){
+      await press(pre.locator(".ctrl [data-v="+key+"]"));
+      const ring=await checkDrawing(pre);
+      const button=pre.locator("summary");
+      await press(button);
+      assert.equal(await visible(ring),true,key);
+      assert.ok((await pre.locator(".inspection-detail p").innerText()).length>35,key);
+      await fit(pre);
+      await press(button);
+      assert.equal(await visible(ring),false,key);
+    }
+  }
+  assert.equal(seen.size,17);
+  const walk=await open("gl1/walk/view/2",".walk.p3cap");
+  const findings=await p.evaluate(async()=> (await import("./js/viz/walkaround.js")).STATIONS.flatMap(s=>s.f.map(f=>({art:f.art,bad:f.bad,title:f.t}))));
+  assert.equal(findings.length,20);
+  const buttons=walk.locator(".wk-btns button"),stage=walk.locator(".stage");
+  for(const [i,f] of findings.entries()){
+    assert.equal(await walk.locator(".wk-f > b").innerText(),f.title);
+    const ring=await checkDrawing(walk);
+    await stage.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+    await p.waitForTimeout(process.env.MOTION?1760:115);
+    if(process.env.SHOTS)await stage.screenshot({path:process.env.SHOTS+width+"-"+i+".png"});
+    const issues=await stage.evaluate(el=>{
+      const box=s=>el.querySelector(s).getBoundingClientRect();
+      const a=el.getBoundingClientRect(),b=box(".wk-mark"),left=box(".tl"),right=box(".tr");
+      return [
+        b.left<a.left-1||b.right>a.right+1||b.top<a.top-1||b.bottom>a.bottom+1?"marker outside aircraft panel":"",
+        left.right>right.left+1&&right.width&&right.height?"overlapping labels":"",
+        b.top<Math.max(left.bottom,right.bottom)?"marker over text":""
+      ].filter(Boolean);
+    });
+    assert.deepEqual(issues,[],width+" "+f.art+" "+issues.join(", "));
+    await press(buttons.nth(Number(!f.bad)));
+    assert.equal(await walk.locator(".wk-v.yes").count(),1,f.art);
+    assert.equal(await visible(ring),true,f.art);
+    assert.equal(await walk.locator(".wk-mark."+(f.bad?"bad":"ok")).count(),1,f.art);
+    await fit(walk);
+    await press(buttons.last());
+  }
+  assert.equal(seen.size,33);
+  assert.match(await stage.locator(".tr").innerText(),/20.*20/);
+  assert.equal(await walk.locator(".wk-f > b").innerText(),findings[0].title);
+  // A poor choice still identifies the safe next step.
+  for(const f of findings){
+    await press(buttons.nth(Number(f.bad)));
+    assert.match(await walk.locator(".wk-v.no").innerText(), f.bad?/Stop for help/:/Keep checking/);
+    await press(buttons.last());
+  }
+});

@@ -2,22 +2,22 @@
 // clues for discussion, not an abbreviated walk-around sequence.
 const inspection = {
   fuselage: "A new wrinkle near the baggage door? A hard load can deform the skin or structure beneath it. Check the latch and show the area to your instructor before flight.",
-  wing: "Sight along both leading edges. A dent, frost or contamination can change the airflow before the wing ever leaves the ground.",
-  ailerons: "Check attachment and full free movement. An aileron that moves but binds near the stop could cost you roll control when you need it most.",
-  flaps: "Compare the two sides and inspect tracks, hinges and attachments. Damage or an obstruction could leave the flaps moving unevenly.",
-  struts: "Trace the load path from wing to fuselage. A loose fitting, crack or suspicious streak at either end needs assessment before flight.",
-  fuel: "Look into both tanks and compare quantity against the gauges. Check cap security and sample every specified drain. A full-looking tank can still contain water.",
-  empennage: "Look for damage near the tail and confirm the tiedown and external locks are off. A lock can keep a perfectly good surface from moving.",
-  fin: "Look along the leading edge and skin. A fresh dent may hide damage. Tell your instructor what changed before the airplane moves.",
-  hstab: "Inspect both sides for contamination and damage. Even a small patch of frost can disturb airflow over a surface you rely on for pitch control.",
-  rudder: "Check attachment and freedom of movement as the handbook directs. Look for a forgotten external gust lock before you move the controls.",
-  elevator: "Check the hinges and linkage. Look for binding, interference or missing fasteners that could limit pitch control.",
-  trimtab: "Inspect the tab and its attachment for looseness or damage. A trim indication in the cockpit can’t tell you whether the linkage outside is secure.",
+  wing: "A dent interrupts the leading edge. It can disturb the airflow or hide damage beneath the skin. Have it evaluated before flight.",
+  ailerons: "The cloth caught in the hinge gap could bind the aileron. You might have some roll control but run out just when you need full travel. Stop and check the surface and its attachments.",
+  flaps: "A twig lies across the flap track. One side could jam and leave the airplane rolling as the flaps move. Resolve the obstruction before operating them.",
+  struts: "That line starts right at a loaded fitting. The strut transfers loads between the wing and fuselage. Stop and have the possible crack evaluated.",
+  fuel: "The separate lower layer could be water. The quantity gauge cannot tell you what is in the tank. Follow the contamination procedure and check every specified drain. Do not fly with unresolved contamination.",
+  empennage: "The tail is still tied down. Moving the airplane could load the tail structure before you even taxi. Check all tiedowns and external locks before moving.",
+  fin: "The crack in the fin tip has grown beyond the drilled hole. Air loads can extend the crack or separate part of the tip. Stop and have it checked.",
+  hstab: "That rough patch is frost. It can disturb the airflow over a surface you rely on for pitch control. The tail needs to be clean before flight.",
+  rudder: "An external lock still connects the fin and rudder. It can block yaw control. Remove the lock before moving the controls and check for free and correct movement.",
+  elevator: "A hinge fastener is missing. A surface can still move with a loose attachment, yet fail under load. Stop and get maintenance help.",
+  trimtab: "The trim linkage is disconnected. Moving the trim wheel cannot reliably position the tab. A cockpit indication alone could hide the problem. Stop for maintenance.",
   gear: "Inspect the tires, struts and brakes. A fresh wet streak at a caliper could mean a leak and uneven braking. Get it checked before taxi.",
-  powerplant: "Check for new leaks and loose parts. Trace any fresh stain to its source with your instructor before deciding whether to fly.",
-  engine: "Check the oil level by the handbook method, then verify the cap and dipstick are secure. A loose cap can leave the oil on the windshield.",
-  propeller: "Look for nicks and cracks. A nick can concentrate stress where a crack could start. Stay clear of the propeller and get damage evaluated.",
-  cowling: "Check fasteners, cooling openings and the air intake. Missing a cowl plug can cut cooling airflow when power is highest."
+  powerplant: "A new drip is coming from under the cowl. An oil leak could cost the engine its lubrication. Find out what is leaking and resolve it before flight.",
+  engine: "The dipstick cap is loose. A good level reading does little if oil can escape in flight. Check the level and secure the cap as the handbook directs.",
+  propeller: "That small nick in the blade concentrates stress where a crack could start. Treat the propeller as live. Stay clear and have the damage evaluated.",
+  cowling: "One cowl plug is still installed. It can block cooling air just when the engine is making takeoff power. Account for every plug before starting."
 };
 
 export default {

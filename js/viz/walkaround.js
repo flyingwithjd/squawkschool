@@ -1,84 +1,154 @@
-// Walkaround with "Spot the defect" (GL1 "walk"): six stations in a generic POH order, counterclockwise from the cabin door.
+// Walkaround with "Spot the defect" (GL1 "walk"): six grouped practice stations.
 // Tap a station: the camera glides there and lights only that area. Each station has a few findings; for each, decide
-// Ground it or All clear, then see why (AFH Ch 2). A ring on the model marks where the finding is. Orbit on the canvas only.
+// whether to stop for help or keep checking, then see why (AFH Ch 2). A ring on the model marks where the finding is. The view also follows the side of each part you need to see.
 // Sources: FAA-H-8083-3C AFH Ch 2 (preflight assessment); C172S POH Sec 4 (oil 5 qt minimum, 8 qt capacity).
 import { frame, chips } from "./base.js?v=c7741bf882";
 import { planeStage } from "./planestage.js?v=c7741bf882";
 import { rich } from "../core/rich.js?v=c7741bf882";
 import { h } from "../core/util.js?v=c7741bf882";
+import { closeUp } from "./inspection-art.js?v=c7741bf882";
 const A = "AFH 2";
 export const STATIONS = [
-  { k: "cabin", t: "Cabin", view: "cabin", hl: ["fuselage"], check: "Papers aboard, [[control lock]] out, switches off, fuel selector in every position including OFF, belts, seats locked in their rails, windows, instruments.",
+  { k: "cabin", t: "Cabin", view: {tg:[.7,4.25,-.65], az:-67, el:7, d:18}, hl: ["fuselage"], check: "Papers aboard, [[control lock]] removed, seat rails and locks, restraints, windows and instruments. Follow the checklist for switches and fuel selection. This 172S preflight calls for BOTH.",
     f: [
-      { t: "Seat-rail holes worn oval", d: "The seat lock pin barely catches; the rail holes are stretched long.", bad: true, why: "Worn rail holes can let the seat slide back on takeoff, away from the controls. A mechanic must fix it first.", p: [1.2, 5.2, -1.6] },
-      { t: "Red X's on the display", d: "Right after master on, a few readouts show red X's, then fill in within a minute.", bad: false, why: "Normal: an X stays until its sensor comes alive. An X that never clears is a failed sensor.", p: [2.2, 5.4, -0.6] },
-      { t: "Cloudy compass with a bubble", d: "The [[magnetic compass]] face is milky and a bubble floats in it.", bad: true, why: "A compass with bubbles or a cloudy face is unusable. Write it up.", p: [2.6, 6.2, 0] } ] },
-  { k: "tail", t: "Tail", view: "tail", hl: ["fin", "hstab", "rudder", "elevator", "trimtab"], check: "Control surfaces and hinges secure and free, [[trim tab]] secure, [[spar|Spars]] lines and attach points smooth, tips and fairings free of cracks.",
+      { art: "rail", t: "Seat attachment",
+        d: "The pin barely catches in a hole worn into an oval.", bad: true,
+        why: "The seat could slide back during takeoff and pull you away from the pedals. Get the rail and locking mechanism checked before flight.", p: [0.53, 3.17, -1.12] },
+      { art: "startup", t: "First power-up",
+        d: "The red X disappears during initialization. The indications then match the expected values and pass the checks.", bad: false,
+        why: "The X means data are unavailable. It can appear during startup. If it remains or an indication looks wrong, resolve it using the handbook before flight.", p: [2.2, 5.4, -0.6] },
+      { art: "compass", t: "Compass fluid",
+        d: "The [[magnetic compass]] is cloudy. An air bubble sits at the top.", bad: true,
+        why: "You need to read a reliable direction. Report the clouding and bubble and have the compass checked before flight.", p: [2.6, 6.2, 0] } ] },
+  { k: "tail", t: "Tail", view: "tail", hl: ["fin", "hstab", "rudder", "elevator", "trimtab"], check: "Control surfaces and hinges secure and free, [[trim tab]] secure, skin smooth along the [[spars|Spars]] and attach points, tips and fairings free of cracks.",
     f: [
-      { t: "Crack past a stop-drill hole", d: "A crack in the fiberglass tip runs on past the small drilled hole at its end.", bad: true, why: "[[Stop-drilling]] is meant to end a crack. One that continues beyond it can lead to in-flight failure.", p: [-17.4, 5.0, -5.4] },
-      { t: "Crack that ends at its stop-drill", d: "An old crack in a fairing stops at its drilled hole. No new cracks beside it.", bad: false, why: "A crack stopped at its stop-drill hole is an accepted repair. Look for any new or longer crack each time.", p: [-17.4, 5.0, 5.4] },
-      { t: "Black ring around rivet heads", d: "Along the stabilizer's spar line, a few [[rivet]] heads have a dark, sooty ring.", bad: true, why: "That black oxide forms when a rivet works loose in its hole. Ground it until inspected.", p: [-16.2, 5.0, -2.5] } ] },
-  { k: "rwing", t: "Right wing", view: "wingR", hl: ["wing", "fuel", "struts"], check: "Fuel quantity by eye, cap secure, [[fuel vent]] clear, drain each sump, skin along the spar line, [[strut]] attach points, aileron and flap.",
+      { art: "fin", t: "A repaired tail fairing",
+        d: "The crack now extends past the hole at the end of the documented repair.", bad: true,
+        why: "The crack is growing again. Air loads can make a damaged tip fail. Keep the airplane on the ground for a maintenance evaluation.", p: [-17.3, 8.58, 0] },
+      { art: "repaired", t: "The same fairing last week",
+        d: "The repair and return to service are documented. The crack still ends at the hole, just as the repair photo shows. No new cracks.", bad: false,
+        why: "There is no sign of growth here. A [[stop-drilled|Stop-drilling]] hole by itself cannot tell you whether a repair is acceptable. If in doubt, ask maintenance.", p: [-17.3, 8.58, 0] },
+      { art: "oxide", t: "Stabilizer skin",
+        d: "Several [[rivet]] heads have dark, sooty trails.", bad: true,
+        why: "A loose rivet can move in its hole and leave a dark oxide trail. Have the attachment inspected before flight.", p: [-15.65, 4.72, -3.2] } ] },
+  { k: "rwing", t: "Right wing", view: {tg:[-.45,6.48,6.3], az:124, el:44, d:23}, hl: ["wing", "fuel", "struts"], check: "Fuel quantity by eye, cap secure, [[fuel vent]] clear, drain each sump, skin along the spar line, [[strut]] attach points, aileron and flap.",
     f: [
-      { t: "Fuel stain along a rivet line", d: "A faint blue streak runs along a rivet line under the wing, near the tank.", bad: true, why: "Any fuel stain near a tank needs a mechanic's look, no matter how old it seems. It is a sign of a leak.", p: [-2.5, 8.4, 6.5] },
-      { t: "Rush of air when you open the cap", d: "The fuel cap hisses as you crack it open.", bad: true, why: "Air rushing in means the tank vent may be blocked. A blocked vent can starve the engine in flight.", p: [-1.5, 9.0, 3.2] },
-      { t: "Tank full, cap seated, vent clear", d: "Fuel at the level you planned, the cap seals and locks, and the vent tube is open.", bad: false, why: "Exactly what you want. Still sample every drain before flight.", p: [-1.5, 9.0, 3.2] } ] },
-  { k: "gear", t: "Main gear", view: "gear", hl: ["gear"], check: "Tires (roll the airplane to see all of them), brake disc and pads, brake line dry, gear leg and attach area, wheel pant with a flashlight.",
+      { art: "stain", view:{tg:[0,6.12,6.4],az:135,el:-22,d:18}, t: "Below the fuel tank",
+        d: "A blue streak follows a rivet line under the wing.", bad: true,
+        why: "Fuel can seep through a seam and leave a stain as it evaporates. Get it checked even if the area feels dry.", p: [0.17,6.52,6.32] },
+      { art: "vent", t: "Opening the tank",
+        d: "Air rushes into the tank as the cap lifts.", bad: true,
+        why: "Air needs to replace the fuel flowing out of the tank. A restricted vent could interrupt fuel flow. Find out why air rushed in before flying.", p: [-.069,7.14,4.72] },
+      { art: "secured", t: "Filler cap and vent",
+        d: "The tank holds the planned quantity, the cap locks and seals, and the vent is clear.", bad: false,
+        why: "These checks look good. They cannot rule out water or sediment. Sample every drain the checklist specifies.", p: [-.069,7.14,4.72] } ] },
+  { k: "gear", t: "Main gear", view: {tg:[-.9,1.88,-3.02], az:-46, el:7, d:14}, hl: ["gear"], check: "Tires (roll the airplane to see all of them), brake disc and pads, brake line dry, gear leg and attach area, wheel pant with a flashlight.",
     f: [
-      { t: "Cords showing through the tread", d: "One spot on the tire is worn through to the fabric cords.", bad: true, why: "Visible cords, cuts or bulges make a tire unairworthy.", p: [-1.3, 0.7, -3.7] },
-      { t: "Wet brake line", d: "A drop of red fluid hangs from the brake line fitting.", bad: true, why: "Any amount of leaking fluid is unacceptable. A leaking brake may not stop you.", p: [-1.3, 1.2, -3.4] },
-      { t: "Even wear, no cuts", d: "You rolled the airplane forward a little; the whole tire has even tread and no damage.", bad: false, why: "Good: moving the airplane lets you see the part of the tire that was sitting on the ramp.", p: [-1.3, 0.7, -3.7] } ] },
+      { art: "cords", t: "Tire tread",
+        d: "A patch of rubber has worn through to the fabric cords.", bad: true,
+        why: "Exposed cords mean the tire is damaged. Get maintenance help before moving the airplane.", p: [-1.21, 0.70, -4.1] },
+      { art: "gear", t: "Behind the wheel",
+        d: "A drop of red fluid hangs from the brake line fitting.", bad: true,
+        why: "A leak can reduce braking on one side. That can cost you directional control as well as stopping distance. Resolve it before taxi.", p: [-1.26, 0.95, -3.87] },
+      { art: "even", t: "The hidden patch",
+        d: "After repositioning the airplane safely, you can see the entire tire. Its tread is even, with no cuts or bulges.", bad: false,
+        why: "The contact patch can hide a worn spot. Still check pressure, the valve stem and the brake assembly.", p: [-1.21, 0.70, -4.1] } ] },
   { k: "nose", t: "Nose", view: "nose", hl: ["engine", "propeller", "cowling"], check: "Oil on the [[dipstick]], cowl fasteners, inside the cowl for leaks and nests, [[spinner]] and prop, air filter, nose strut and tire.",
     f: [
-      { t: "Nick in the prop", d: "A small nick on the propeller's leading edge, near the tip.", bad: true, why: "A nick is a stress riser that can grow into a crack and throw a blade. A mechanic must dress it first.", p: [8.0, 6.6, -0.4] },
-      { t: "Bird nest in the cowl", d: "Twigs and grass behind the cowl inlet.", bad: true, why: "A nest blocks cooling air and can catch fire. Remove it and check for more before you go.", p: [7.4, 3.6, -1.0] },
-      { t: "Crack in the spinner", d: "A hairline crack runs back from a spinner screw.", bad: true, why: "Cracks, missing fasteners or dents make a spinner unairworthy.", p: [8.4, 4.1, -0.2] },
-      { t: "Oil at 6 quarts, engine cold", d: "Clean amber oil reads 6 qt on the dipstick before the first flight of the day.", bad: false, why: "Above the 5 qt minimum (8 qt full) in the 172S POH. Remember it reads lower right after a flight.", p: [6.2, 5.2, 0.6] },
-      { t: "White stain at an exhaust pipe", d: "A chalky white streak by an exhaust stack.", bad: true, why: "White stains mean an exhaust leak, which can bring carbon monoxide into the cabin.", p: [6.4, 2.6, -1.0] } ] },
-  { k: "lwing", t: "Left wing", view: "wingL", hl: ["wing", "fuel", "struts"], check: "Same as the right wing, plus the [[stall warning]] opening and the [[leading edge]] for dents.",
+      { art: "propeller", t: "Propeller blade",
+        d: "There is a small nick in the leading edge near the tip.", bad: true,
+        why: "The notch concentrates stress, which can start a crack. Keep clear of the propeller and get a maintenance evaluation.", p: [7.48, 6.83, -0.04] },
+      { art: "twigs", t: "Cooling inlet",
+        d: "Twigs and grass are visible behind the inlet.", bad: true,
+        why: "A nest can restrict cooling and catch fire. Have the obstruction and any hidden debris removed and check for damage before starting.", p: [7.08, 4.41, -0.97] },
+      { art: "spinner", t: "Spinner fastener",
+        d: "A fine line runs back from a screw in the spinner.", bad: true,
+        why: "Rotation puts the spinner under stress. A crack can spread and release material. Stay clear and have the spinner inspected before starting.", p: [7.62, 4.24, -0.47] },
+      { art: "oil", view:{tg:[5,4.35,.55],az:52,el:32,d:15}, t: "Oil before a short local flight",
+        d: "On level ground with the engine cold, this 172S shows 6 US qt. The cap is secure.", bad: false,
+        why: "That is above the 5 qt minimum in this example. The handbook calls for 8 qt for extended flight. Check any higher school requirement and look for leaks.", p: [4.58,5.14,1.13] },
+      { art: "exhaust", view:{tg:[4.72,3.1,.45],az:72,el:1,d:15}, t: "Lower cowling",
+        d: "A chalky white streak runs back from the exhaust stack.", bad: true,
+        why: "Residue can be a sign of an exhaust leak. Carbon monoxide can reach the cabin. Get the exhaust system checked before flight.", p: [4.05,2.07,.58] } ] },
+  { k: "lwing", t: "Left wing", view: {tg:[.35,6.78,-8.2], az:-60, el:25, d:22}, hl: ["wing", "fuel", "struts"], check: "Same as the right wing, plus the [[stall warning]] opening and the [[leading edge]] for dents.",
     f: [
-      { t: "Dent in the leading edge", d: "A dent the size of a coin in the leading edge, probably hangar rash.", bad: true, why: "Some dents make the structure unairworthy. Let a mechanic decide before flight.", p: [-0.4, 8.3, -10.5] },
-      { t: "Ripples along the spar line", d: "Faint waves in the skin along the rivet line across the wing.", bad: true, why: "Ripples, creases or bubbles on a spar line can mean internal damage.", p: [-2.0, 8.7, -7.5] },
-      { t: "Smooth leading edge", d: "No dents, the stall warning opening is clear, the fuel cap is tight.", bad: false, why: "All good. Finish the wing and the walkaround is done.", p: [-0.4, 8.3, -5.5] } ] },
+      { art: "wing", t: "Leading edge",
+        d: "A new coin-sized dent breaks the smooth curve of the wing.", bad: true,
+        why: "A small dent can hide deeper damage. Have it assessed before flight.", p: [1.47,6.88,-10.5] },
+      { art: "spar", t: "Wing skin",
+        d: "The skin ripples along the line of rivets over the spar.", bad: true,
+        why: "The spar carries wing loads. Waves and creases along it can point to damage underneath. Have it inspected before flight.", p: [.05,7.17,-7.5] },
+      { art: "smooth", t: "Stall warning opening",
+        d: "The leading edge is smooth and the warning opening is clear.", bad: false,
+        why: "Good visual check. Verify stall warning operation as the handbook requires and finish the rest of the checklist.", p: [1.6,6.73,-5.5] } ] },
 ];
 export function mount(host, {resume, onProgress} = {}) {
-  const F = frame(host, { cls: "walk capin p3cap", corners: { tl: "Walkaround · POH order", tr: "" } });
-  const S = planeStage(F.stage, { view: "iso", orbit: false, maxFps: 30 });   // the six station buttons are its views
+  const F = frame(host, { cls: "walk capin p3cap", corners: { tl: "Walkaround", tr: "0 answered" } });
+  const S = planeStage(F.stage, { view: "iso", orbit: false, maxFps: 30 });   // Stations and findings choose the view.
   const band = () => { const c = F.stage.querySelector(".corner.tl"); if (c) S.setTopBand(c.offsetTop + c.offsetHeight + 6); }; band(); requestAnimationFrame(band);   // corner labels never sit over the model
   const mark = h("div", { class: "wk-mark", "aria-hidden": "true" }); F.stage.append(mark);
   let si = 0, fi = 0, answered = false, right = 0, tries = 0;
   const remember = (choice = null) => onProgress?.({si, fi, choice, right, tries});
   const st = chips(F.ctrl, STATIONS.map((s, i) => [String(i), `${i + 1} ${s.t}`]), "0", (v) => go(+v), { label: "Stations" });
   const card = h("div", { class: "wk-card" });
-  const bGround = h("button", { type: "button", class: "btn wk-no" }, "Ground it"), bOk = h("button", { type: "button", class: "btn ghost" }, "All clear"), bNext = h("button", { type: "button", class: "btn ghost arrow" }, "Next finding");
-  const ft = h("div", { class: "wk-f" }); card.append(h("div", { class: "wk-btns" }, bGround, bOk, bNext), ft); F.ctrl.append(card);
-  // the ring follows the model while the camera glides or you orbit
-  const place = () => { const f = STATIONS[si].f[fi]; const q = S.project(f.p); mark.style.transform = `translate(${q.x - 14}px, ${q.y - 14}px)`; mark.style.opacity = q.z < 1 ? 1 : 0; };
-  S.animate(place, { idle: true });   // ring only needs a frame when the camera moves (glide or orbit already kicks)
-  function show() { const s = STATIONS[si], f = s.f[fi]; answered = false; mark.classList.remove("bad", "ok");
-    ft.innerHTML = `<span class="wk-n">Finding ${fi + 1} of ${s.f.length}</span><b>${rich(f.t)}</b><p>${rich(f.d)}</p><p class="wk-v">Your call: ground it, or all clear?</p>`;
-    bGround.disabled = bOk.disabled = false; }
-  function answer(sayBad, restoring = false) { if (answered) return; answered = true; const f = STATIONS[si].f[fi], good = sayBad === f.bad; if (!restoring) { tries++; if (good) right++; remember(sayBad); }
-    mark.classList.add(f.bad ? "bad" : "ok"); bGround.disabled = bOk.disabled = true;
-    ft.querySelector(".wk-v").outerHTML = `<p class="wk-v ${good ? "yes" : "no"}"><b>${good ? "Right" : "Not quite"}: ${f.bad ? "ground it" : "all clear"}.</b> ${rich(f.why)} <span class="src">${A}</span></p>`;
-    F.corner("tr", `${right} of ${tries} right`); }
-  bGround.onclick = () => answer(true); bOk.onclick = () => answer(false);
-  bNext.onclick = () => { const s = STATIONS[si]; fi = (fi + 1) % s.f.length; show(); remember(); };
+  const bGround = h("button", { type:"button", class:"btn ghost wk-no" }, "Stop for help");
+  const bOk = h("button", { type:"button", class:"btn ghost" }, "Keep checking");
+  const bNext = h("button", { type:"button", class:"btn ghost arrow" });
+  const ft = h("div", {class:"wk-f","aria-live":"polite"});
+  card.append(ft,h("div",{class:"wk-btns"},bGround,bOk,bNext));
+  F.ctrl.append(card);
+  // Keep the location on the aircraft as the camera moves between stations.
+  const place = () => { const f = STATIONS[si].f[fi]; const q = S.project(f.p); mark.style.transform = `translate(${q.x - 14}px, ${q.y - 14}px)`; mark.style.opacity = q.z < 1 && q.y>Number(F.stage.dataset.band)+14 ? 1 : 0; };
+  S.animate(place, { idle: true });
+  let view;
+  function show(restoring = false) {
+    const s = STATIONS[si], f = s.f[fi];
+    const target=f.view || s.view;
+    if(target!==view) S.setView(target,restoring ? 1 : 900);
+    view=target;
+    answered = false;
+    mark.classList.remove("bad", "ok");
+    card.classList.remove("reviewed");
+    ft.innerHTML = `<span class="wk-n">${s.t} · ${fi+1} of ${s.f.length}</span>
+      <b>${rich(f.t)}</b>${closeUp(f.art)}<p>${rich(f.d)}</p>
+      <p class="wk-v">Does this need attention before flight?</p>`;
+    bGround.disabled = bOk.disabled = false;
+    bNext.textContent = fi+1<s.f.length ? "Next finding" : si+1<STATIONS.length ? "Next · "+STATIONS[si+1].t : "Back to cabin";
+  }
+  function answer(sayBad, restoring = false) {
+    if (answered) return;
+    answered = true;
+    const f = STATIONS[si].f[fi], good = sayBad === f.bad;
+    if (!restoring) { tries++; if (good) right++; remember(sayBad); }
+    mark.classList.add(f.bad ? "bad" : "ok");
+    card.classList.add("reviewed");
+    bGround.disabled = bOk.disabled = true;
+    const source=f.art==="oil" ? "172S POH 4, 7" : f.art==="repaired" ? "AFH 2 · 14 CFR 91.407" : A;
+    const verdict=(good?"Correct. ":"")+(f.bad?"Stop for help.":"Keep checking.");
+    ft.querySelector(".wk-v").outerHTML = `<p class="wk-v ${good?"yes":"no"}"><b>${verdict}</b> ${rich(f.why)} <span class="src">${source}</span></p>`;
+    F.corner("tr", `${right} / ${tries} right`);
+  }
+  bGround.onclick = () => answer(true);
+  bOk.onclick = () => answer(false);
+  bNext.onclick = () => {
+    if (fi+1===STATIONS[si].f.length) return go((si+1)%STATIONS.length);
+    fi++; show(); remember();
+  };
   S.previewButtons(st.el,b=>STATIONS[b.dataset.v]?.hl);
   function go(i, finding = 0, restoring = false) {
     si = i; fi = finding; st.set(String(i));
     const s = STATIONS[i];
     F.root.dataset.reading = ["rwing","lwing"].includes(s.k) ? "fuel" : s.k;
-    S.highlight(s.hl); S.setView(s.view, restoring ? 1 : undefined);
+    S.highlight(s.hl);
     F.caption(`Station ${i + 1} of 6`, s.t);
-    F.explain(`<b>Check here:</b> ${rich(s.check)} <span class="src">AFH 2 · your POH</span>`);
-    show();
+    F.explain(`${rich(s.check)} <span class="src">AFH 2 · your POH</span>`);
+    show(restoring);
     if (!restoring) remember();
   }
   if (Number.isInteger(resume?.si) && Number.isInteger(resume.fi) && STATIONS[resume.si]?.f[resume.fi]) {
     if (Number.isSafeInteger(resume.tries) && Number.isSafeInteger(resume.right) && resume.right >= 0 && resume.right <= resume.tries) {
       ({right, tries} = resume);
-      if (tries) F.corner("tr", right + " of " + tries + " right");
+      if (tries) F.corner("tr", right + " / " + tries + " right");
     }
     go(resume.si, resume.fi, true);
     if (typeof resume.choice === "boolean") answer(resume.choice, true);

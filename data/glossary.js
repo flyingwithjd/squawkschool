@@ -742,7 +742,7 @@ export const GLOSSARY = {
   "Suction gauge": { def: "Shows the vacuum (in. Hg) driving the gyro instruments. The AFH's typical run-up value is 4.8–5.2 at 2,000 RPM; the 172S gauge's green arc is 4.5–5.5. Use your POH.", src: "AFH Ch 2 · C172S POH Sec 2" },
   "Composite": { def: "A material made of fibers (fiberglass, carbon fiber or aramid) set in a resin. It is light and strong, but damage can hide below an undamaged-looking surface.", src: "PHAK Ch 3" },
   "Delamination": { def: "Separation of the layers in a composite part, often from an impact. The damage can be much larger than what shows on the surface, so have any suspected impact inspected.", src: "PHAK Ch 3" },
-  "Stop-drilling": { def: "Drilling a small hole at the end of a crack so it stops spreading. On preflight, a crack that has grown past a stop-drilled hole makes the part unairworthy.", src: "AFH Ch 2" },
+  "Stop-drilling": { def: "A maintenance technique that uses a small hole to reduce stress at the tip of a crack. A hole alone cannot establish airworthiness. Have any new crack or growth past the hole assessed before flight.", src: "AFH Ch 2" },
   "Stall fence": { def: "A thin plate running chordwise across the top of a wing that stops spanwise airflow, helping keep the ailerons effective near the stall.", src: "AFH Ch 2" },
   "Vortex generator": { def: "Small vanes on the wing (or tail) that stir energetic air into the boundary layer so the airflow stays attached longer.", src: "PHAK Ch 5 · AFH Ch 2" },
   "T-tail": { def: "A tail with the horizontal stabilizer mounted on top of the vertical fin, above most of the wing's downwash and propeller slipstream.", src: "PHAK Ch 6" },
