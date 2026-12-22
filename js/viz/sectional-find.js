@@ -90,9 +90,9 @@ const navigation=[
     "Look immediately to the left of L, between the elevation and runway length.",
     "The star before L means lighting has limitations. Check the Chart Supplement for hours and activation procedures and NOTAMs for outages."],
 ];
-export function mount(host,{draft={},set}={}){
+export function mount(host,{draft={},set,initial}={}){
   const cases=set==="navigation"?navigation:airspace;
-  let index=draft.index??0;
+  let index=draft.index??Math.max(0,cases.findIndex(([,name])=>name===initial?.feature));
   const root=h("figure",{class:"viz sectional-find"});
   const menu=h("select",{"aria-label":"Chart feature"},cases.map(([,label],i)=>h("option",{value:i},label)));
   const count=h("span",{class:"label"});

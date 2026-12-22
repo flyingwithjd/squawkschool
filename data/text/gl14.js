@@ -289,6 +289,7 @@ export const reasoning = {
     source: "PHAK 16 · FAA Chart Users' Guide",
   },
   "charts/2": {
+    initial: {feature:"Eastbound · obstacle"},
     question: "Why can a 216 ft tower matter on a route at 4,000 ft MSL?",
     why: "The tower east of Coeur d’Alene in the excerpt rises from high ground. Its top is at 3,888 ft MSL. A 4,000 ft flight would pass only 112 ft above it with no allowance for errors, turbulence or nearby terrain.",
     change: "The next quadrant shows a large 6 with a small 6. Does that make 6,600 ft a safe cruising altitude?",

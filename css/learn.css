@@ -3968,7 +3968,8 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.wx-view.lost-horizon .ctrl .chip {justify-content:center;font-size:clamp(13px,3.8cqi,16px);padding-inline:3px}
 
 
-.viz.instp.ipx.scan-panel:not(.ippow) .ctrl .chips:is(:first-of-type,:last-child) {grid-template-columns:repeat(3,minmax(0,1fr))}
+.viz.instp.ipx.scan-panel:not(.ippow) .ctrl .chips:first-of-type {grid-template-columns:.9fr 1.08fr 1.15fr .87fr}
+.viz.instp.ipx.scan-panel:not(.ippow) .ctrl .chips:last-child {grid-template-columns:repeat(3,minmax(0,1fr))}
 .viz.instp.ipx.scan-panel .ip-cell.on {border-color:var(--acc)}
 .viz.instp.ipx.scan-panel .ip-cell.on .ip-read {color:var(--gold)}
 

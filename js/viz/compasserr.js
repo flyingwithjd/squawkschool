@@ -106,11 +106,11 @@ function alignment(host,draft){
   render();
   return F;
 }
-export function mount(host,{mode="turn",draft={}}={}){
+export function mount(host,{mode="turn",draft={},initial}={}){
   if(mode==="align")return alignment(host,draft);
   const view=weatherWindow(host,"direction-lab compass-lab","Magnetic compass",269,"PHAK 8");
   const {F}=view;
-  let page=draft.page??"turn",course=draft.course??"n",side=draft.side??1,change=draft.change??"acc",hdg=draft.hdg??90;
+  let page=draft.page??initial?.page??"turn",course=draft.course??"n",side=draft.side??1,change=draft.change??"acc",hdg=draft.hdg??90;
   const menu=(options,value,fn,label)=>chips(F.ctrl,options,value,k=>{fn(k);render();},{label}).el;
   menu([["turn","Turn"],["speed","Speed"],["read","Read cards"]],page,k=>page=k,"Compare");
   const turns=[

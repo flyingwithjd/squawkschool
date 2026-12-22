@@ -7,7 +7,8 @@ import {path,line,box,label,dot,many,num,gold,ink,blue,dim} from "./plot.js?v=c7
 import {ridges,aircraft,shadow,steel,edge} from "./drafting.js?v=c7741bf882";
 import {sea} from "./weather-art.js?v=c7741bf882";
 
-function scene(msl,stop,wait){
+function scene(msl,stop,wait,elapsed){
+  const marker=18+13.5*elapsed;
   const y=122-msl/125,limit=122-8000/125;
   const trace=stop?"M127 204L154 177H186L225 128":"M127 204L225 128";
   return box(0,0,360,122,"#122136","none",0)+ridges(122,27)+
@@ -23,22 +24,27 @@ function scene(msl,stop,wait){
     path("M216 129L225 128 223 137",blue,1.7)+
     label(346,155,"Decompression",dim,"end",14)+
     label(346,175,stop?"Stop required":"No stop needed",stop?gold:ink,"end",14)+
-    box(0,219,360,76,shadow,edge,0)+label(16,240,"After surfacing",dim,"start",14)+
+    box(0,219,360,76,shadow,edge,0)+label(16,240,elapsed+" h since dive",ink,"start",14)+
     label(344,240,"At least "+wait+" h",gold,"end",16)+
     many(24,i=>box(18+13.5*i,250,12,10,i<wait?"#886235":"#1d3046",i<wait?gold:edge,1.25))+
+    line(marker,249,marker,262,shadow,4)+line(marker,249,marker,262,ink,2)+
+    path(`M${marker-5} 244h10l-5 6Z`,"none",0,ink)+
     [0,6,12,18,24].map(t=>label(t===24?338:18+t*13.5,281,t+" h",t===wait?gold:dim,"middle",14)).join("");
 }
 export function mount(host){
   const {F,draw}=weatherWindow(host,"dive","After scuba diving",295,"AIM 8-1-2");
   const dive=chips(F.ctrl,[["n","No stop required"],["d","Stop required"]],"n",render,{label:"Required decompression stop"});
   const alt=slider(F.ctrl,{label:"Highest altitude",min:4000,max:12000,step:500,value:8000,fmt:t=>num(t)+" ft MSL",oninput:render});
+  const hours=slider(F.ctrl,{label:"Since surfacing",min:0,max:24,step:1,value:15,fmt:n=>n+" h",oninput:render});
   function render(){
     const stop=dive.value==="d",msl=alt.value,high=msl>8000,wait=stop||high?24:12;
     const reason=high?"Above 8,000 ft MSL, the FAA recommends at least 24 hours after any scuba dive. Even a pressurized airplane could lose cabin pressure.":
       stop?"The dive required a decompression stop. Even on the lower route, allow at least 24 hours for excess nitrogen to leave the body.":
       "No decompression stop was required and the flight stays at or below 8,000 ft MSL. The FAA recommends at least 12 hours. Going above 8,000 changes the answer.";
-    draw(scene(msl,stop,wait),(stop?"With":"Without")+" a required decompression stop, then flying to "+num(msl)+" ft MSL. "+reason,
-      high?"The higher route controls":stop?"The dive changes the wait":"Both conditions matter",reason,
+    const elapsed=hours.value;
+    const difference=elapsed<wait?`${wait-elapsed} h short of the minimum`:"Minimum time reached";
+    draw(scene(msl,stop,wait,elapsed),elapsed+" hours since surfacing. "+(stop?"With":"Without")+" a required decompression stop, then flying to "+num(msl)+" ft MSL. "+reason,
+      difference,reason,
       "Check everyone on board. These are minimum recommendations. Follow any longer restrictions from your dive plan or medical guidance.");
   }
   render();

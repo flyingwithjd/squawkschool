@@ -67,6 +67,20 @@ await diagramTest(async({p,press,fit})=>{
   await button(envelope,"Utility");
   assert.equal(await envelope.locator('[aria-label="Weight"] .on').textContent(),"2,200 lb");
 
+  const scan=await visit("fl11/cp",".scan-panel");
+  for(const [name,read] of [["alt","4,700 ft"],["hi","120°"],["tc","No turn"],["vsi","+200 fpm"]])
+    assert.equal(await scan.locator(`[data-v="${name}"] .ip-read`).textContent(),read);
+  const compass=await visit("gl13/compass",".compass-lab");
+  assert.equal(await compass.locator('[aria-pressed="true"]').first().innerText(),"Read cards");
+  const chart=await visit("gl14/charts/2",".sectional-find");
+  assert.equal(await chart.locator("select option:checked").textContent(),"Eastbound · obstacle");
+  await button(chart,"Show me");
+  assert.match(await chart.innerText(),/3,888 ft MSL.*216 ft/);
+  for(const [key,tab] of [["gl5/runway","Uphill"],["gl6/how","Tailwind"],["gl13/asi/2","Headwind"],["rg3/alc","At 10 h"]]){
+    const example=await visit(key,".worked-example");
+    assert.equal(await example.locator('.worked-choice [aria-pressed="true"]').innerText(),tab);
+  }
+
   await visit("vs1/dial",".vspd",/40 KIAS.*Stall speed/);
   const dial=await visit("vs1/marked",".vspd",/95 KIAS.*85 KIAS/);
   const margin=dial.locator(".vs-margin");

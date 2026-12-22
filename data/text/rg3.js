@@ -66,6 +66,7 @@ export const reasoning = {
     source: "14 CFR 91.151 · PHAK 16",
   },
   "alc": {
+    initial: 1,
     question: "Why does IMSAFE ask about the last 24 hours if the rule sets an eight-hour waiting period?",
     why: "Elapsed time can rule a flight out. It can’t prove that alcohol concentration, impairment, sleep or fitness are acceptable. Judgment and coordination may still be affected.",
     change: "The pilot has taken no alcohol but is drowsy from a cold medicine. What changes?",

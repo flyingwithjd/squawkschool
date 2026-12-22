@@ -382,7 +382,7 @@ export const CASES = {
       "You’re about 22° short of it. Headings decrease as you turn left toward east. Start rolling level. Watch the landmark and ease out the extra back pressure and power.")),
 
   "fl9/risk": example("Altitude is slipping away", "turnTrend", afh(5),
-    scene("Buffet", "A continuous stall warning with buffet during an abrupt pull. Airspeed has fallen from 95 to 82 knots.", "Hand flying a trainer, you pull hard to stop a descent. The stall horn sounds and the airframe starts shaking.",
+    scene("Buffet", "A continuous stall warning with buffet during an abrupt pull. Airspeed has fallen from 95 to 82 knots.", "Hand flying a trainer, you’re 80 ft low and descending. You pull hard to regain those 80 ft. The stall horn sounds and the airframe starts shaking.",
       "You’re still well above the published 1 g stall speed. What comes first?",
       "Reduce angle of attack immediately. Control yaw, bring the wings level with coordinated inputs and use power as needed. Loading the wing can bring on a stall at a surprisingly high speed. Follow the aircraft’s recovery procedure."),
     scene("Speed rising", "A nose-low, steeply banked airplane accelerates from 95 to 123 knots. There is no stall indication.", "The nose is well below the horizon. Bank and airspeed are increasing rapidly, the controls feel heavy and the wing is flying.",

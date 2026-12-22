@@ -160,6 +160,7 @@ export const reasoning = {
     source: "IFH 5 · PHAK 8",
   },
   "compass": {
+    initial: {page:"read"},
     question: "You see 33 to the right of north on the float compass. If you turn right, will you end up heading 330°?",
     why: "A right turn from north takes the nose toward east. The numbers on the near side of the drum decrease to your right. Read the mark under the fixed line after the card settles.",
     change: "What happens to the compass when you begin that right turn from south instead?",

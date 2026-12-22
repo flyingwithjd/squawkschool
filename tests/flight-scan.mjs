@@ -22,15 +22,15 @@ await diagramTest(async({open,press,fit})=>{
   const panel=await open("fl11/cp",".scan-panel");
   const choose=(g,i)=>press(panel.locator(".chips").nth(g).locator("button").nth(i));
   const value=k=>panel.locator('[data-v="'+k+'"] .ip-read').innerText();
-  for(let drill=0;drill<3;drill++){
+  for(let drill=0;drill<4;drill++){
     await choose(0,drill);
-    assert.equal(await value("asi"),drill===2?"80 KIAS":"100 KIAS");
+    assert.equal(await value("asi"),["100 KIAS","100 KIAS","80 KIAS","92 KIAS"][drill]);
     await choose(1,1);
     assert.deepEqual(await panel.locator(".ip-cell.on").evaluateAll(a=>a.map(b=>b.dataset.v)),["ai","tach"]);
-    assert.equal(await value("vsi"),drill===2?"+600 fpm":"0 fpm");
+    assert.equal(await value("vsi"),["0 fpm","0 fpm","+600 fpm","+200 fpm"][drill]);
     await choose(1,2);
-    assert.equal(await value("vsi"),["+600 fpm","-500 fpm","0 fpm"][drill]);
-    assert.equal(await value("alt"),["4,600 ft","4,400 ft","4,500 ft"][drill]);
+    assert.equal(await value("vsi"),["+600 fpm","-500 fpm","0 fpm","-300 fpm"][drill]);
+    assert.equal(await value("alt"),["4,600 ft","4,400 ft","4,500 ft","4,600 ft"][drill]);
     assert.equal(await panel.locator(".ip-cell.on").count(),5);
     await fit(panel);
   }

@@ -156,15 +156,20 @@ const drills=[
     [climb,"Stop the climb at 4,500 ft","You’re climbing through 4,400 ft at 600 ft/min. Start anticipating the level-off. What might happen if you wait for 4,500 ft?"],
     [{...climb,pitch:0,ft:4460},"Lead the altitude","Pitch is coming down. The airplane still has upward motion and the VSI takes time to respond. Let airspeed build, then set cruise power and retrim."],
     [cruise,"Check the level-off","Altitude holds at 4,500 ft as airspeed settles at 100 knots. Compare with the attitude and power settings and take another look at the heading."]
+  ]],
+  ["Drift",[
+    [{...cruise,pitch:2,ft:4700,fpm:200,kt:92},"Assigned 4,500 ft · heading 120°","Which part of the clearance are you holding? Compare the attitude, altimeter, vertical speed and airspeed."],
+    [{...cruise,pitch:-2,rpm:2100,ft:4700,fpm:200,kt:92},"Set a gentle return","You’re 200 ft high and still climbing. In this example the pilot adjusts pitch and power for a gradual descent. The VSI can lag. Which readings will confirm the change?"],
+    [{...cruise,pitch:-2,rpm:2100,ft:4600,fpm:-300,kt:100},"Closing on 4,500 ft","Airspeed has recovered to 100 knots. The altimeter and VSI now agree on a descent. Anticipate the level-off, cross-check the heading and recheck the trend."]
   ]]
 ];
-function scanPanel(host,draft){
+function scanPanel(host,draft,initial){
   const F=frame(host,{cls:"instp ipx capin scan-panel",corners:{tl:"Sample panel",tr:"Practice"}});
   F.root.insertBefore(F.ctrl,F.stage);
   const grid=h("div",{class:"ip-grid"}),cells={};
   F.stage.append(grid);
   for(const [key,name,g] of CELLS)cells[key]=instrument(grid,key,name,{"data-g":g});
-  let drill=draft.drill??0,phase=draft.phase??0;
+  let drill=draft.drill??Math.max(0,drills.findIndex(([name])=>name===initial?.maneuver)),phase=draft.phase??0;
   chips(F.ctrl,drills.map(([name],i)=>[i,name]),drill,v=>{
     drill=v;phase=0;steps.set(0);render();
   },{label:"Maneuver"});
@@ -187,7 +192,7 @@ function scanPanel(host,draft){
 export function mount(host, opts = {}) {
   const draft=opts.draft || {};
   if (opts.power) return powerMode(host,draft,opts.teaching);
-  if (opts.scan) return scanPanel(host,draft);
+  if (opts.scan) return scanPanel(host,draft,opts.initial);
   const F = frame(host, { cls: "instp ipx capin", corners: { tl: "Round gauges", tr: "Example readings" } }); F.root.insertBefore(F.ctrl, F.stage);
   let {grp=null,sit="level"}=draft;
   let v = { ...SIT[sit].ctl, ...SIT[sit].perf }, tmr = 0;

@@ -48,6 +48,7 @@ export default {
 
 export const reasoning = {
   "cp": {
+    initial: {maneuver:"Drift"},
     question: "The wings are level and the heading is steady. How could you still be 200 feet high?",
     why: "A level bank says little about the vertical path. Your last pitch or power change may have started a slow climb. Include altitude, speed and their trends as you return to attitude.",
     change: "Your eyes keep moving between attitude, heading and altitude in a climb. You never look at airspeed. What changed?",
