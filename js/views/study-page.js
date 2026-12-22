@@ -57,7 +57,7 @@ const topics = {
   "gl3/atmo": {lapse:"Pressure drops about 1 inHg",densalt:"Density altitude"},
   "gl11/maint": {experiment:"Record what was done",maintenance:"Who can sign it off?"},
   "gl11/ntsb": {worked:"Who calls, and when?", "hangar-damage":"What did the wing hit?"},
-  "gl11/asrs": {asrsgate:"Can a finding stand without a penalty?"},
+  "gl11/asrs": {asrsgate:"Can a finding stand without a penalty?", "near-pass":"What if two airplanes nearly collide?"},
   "gl11/ad": {experiment:"Ask when it comes due again.", "ad-parts":"What’s installed?"},
   "rg1/solo": {worked:"Does this entry apply?", "solo-route":"Does the route change anything?"},
   "gl11/inop": {inopflow:"Check four sources.", "sunset-light":"What if you come back late?"},

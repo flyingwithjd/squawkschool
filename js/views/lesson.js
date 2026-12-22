@@ -133,6 +133,7 @@ const views = {
   "gl1/papers": ["Aircraft papers", "Check records"],
   "gl11/maint": ["Records", "Who signs?"],
   "gl11/ad": ["Next due", "Applicability"],
+  "gl11/asrs": ["NASA report", "Near miss"],
   "gl11/ntsb": ["Cabin fire", "Hangar strike"],
   "rg1/solo": ["Check the entry", "Check the route"],
   "gl11/inop": ["Four checks", "Sunset"],

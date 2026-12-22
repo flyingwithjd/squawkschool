@@ -221,7 +221,7 @@ export const ACTIVITIES = {
   "gl11/pic": ["Compare ATC priority with a rule deviation. Change the request. Which report has a 48-hour clock?"],
   "gl11/inop": ["Pick a failed item and a flight. Choose Unsure when the evidence runs out.", "The left position light has failed. Change when the airplane will be parked. What changes at 19:30?"],
   "gl11/ntsb": ["Compare the two fire reports. Which duty stays the same when the damage changes?", "Set the hangar repair to exactly $25,000. What happens if the wing spar needs replacement?"],
-  "gl11/asrs": ["Move the filing date past day ten. Would a prompt report fix a deliberate violation?"],
+  "gl11/asrs": ["Move the filing date past day ten. Would a prompt report fix a deliberate violation?", "Compare the reports after a near miss. What changes if the wingtips touched?"],
   "gl11/system": ["Open Weather, Radio and Night. Decide which source to check and when to ask for help."],
   "gl11/course": ["Compare the three questions about Runway 18. Explain each answer before revealing it."],
   "gl11/presolo": ["Try a different airport and then a different trainer. Which parts of your preparation still apply?"],

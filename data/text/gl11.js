@@ -41,6 +41,7 @@ export default {
 <ol><li>Day VFR items required by its certification rules.</li><li>Items marked required on the airplane’s equipment list or required by its [[KOEL]] for your operation.</li><li>Items required for the flight under §91.205 or another Part 91 rule.</li><li>Items an applicable [[airworthiness directive|AD]] requires to work.</li></ol>
 <p>A single requirement stops this deferral. If unsure, pause and find evidence. On the Nav III example, check Section 2 for limitations and the <a href="#/lesson/gl2/koel">equipment list by kind of operation</a>. Compare Section 6, supplements and the airplane’s current records to confirm what’s installed. <span class="src">14 CFR 91.213(d) · C172S POH 2, 6</span></p>
 <p><strong>Even if the item is optional, there are two jobs left.</strong> Arrange proper removal, cockpit control placarding and a §43.9 record, or deactivation with an “Inoperative” placard. Any maintenance involved must be performed and recorded under Part 43. An appropriately certificated and rated pilot or maintenance person must also determine that the failed item creates no hazard. Involve your instructor and maintenance personnel. <span class="src">14 CFR 91.213(d)(3), (4) · AC 91-67A</span></p>
+<p><strong>Covering a broken clock with tape?</strong> Hiding the dial won’t tell you whether the flight requires the clock or whether the failure creates a hazard. Work through every check. For IFR, §91.205(d) includes a clock showing hours, minutes and seconds with a sweeping second hand or a digital display. <span class="src">14 CFR 91.205, 91.213</span></p>
 <h3>What if you come back late?</h3>
 <p>In the lower 48, operating with a failed position light becomes a problem at <strong>sunset</strong>, even before the end of evening civil twilight. Plan through shutdown. A midday departure time can hide a requirement that matters on the return. <span class="src">14 CFR 1.1, 91.205, 91.209</span></p>`,
       viz: [{type:"inopflow"}, {type:"sunset-light"}],
@@ -50,7 +51,7 @@ export default {
       first: {more:"Pilot privileges, records and modifications",text:`The landing light is working again. A private pilot says, “I changed it.” What else would you want to see?</p><p>Ask what the job involved, whether the person could do it and who approved the return to service. Look for that approval in the maintenance records. The owner or operator remains responsible for keeping the airplane airworthy. <span class="src">14 CFR 43.3, 43.7, 91.403, 91.407</span>`},
       body: `<p><strong>Record what was done.</strong> For routine work, describe it or refer to acceptable data. Include the completion date and, if different from the signer, the name of whoever did the work. The person approving it signs with certificate number and kind. The signature approves just that work. Required inspections have their own entry requirements. <span class="src">14 CFR 43.9, 43.11</span></p>
 <h3>Who can sign it off?</h3>
-<p>Take a standard-category trainer operated privately under Part 91. Replacing a landing-light bulb or cleaning a spark plug can qualify as [[preventive maintenance|Preventive maintenance]] if there’s no complex assembly. Check Part 43 Appendix A(c), applicable maintenance instructions, tools and your competence. If the scope is unclear, get qualified help before starting.</p>
+<p>Take a standard-category trainer operated privately under Part 91. Changing a landing gear tire, replacing a landing-light bulb or cleaning a spark plug can qualify as [[preventive maintenance|Preventive maintenance]] if there’s no complex assembly. Check Part 43 Appendix A(c), applicable maintenance instructions, tools and your competence. If the scope is unclear, get qualified help before starting.</p>
 <ul><li><strong>Do the work.</strong> Under §43.3(g), a Part 61 pilot other than a sport pilot can perform eligible preventive maintenance on an airplane they own or operate that isn’t used under Part 121, 129 or 135. Confirm permission with the owner or school.</li>
 <li><strong>Approve it.</strong> A student pilot meeting those conditions can do the work but cannot sign the trainer back into service on a student certificate alone. Arrange for an authorized person to inspect and approve the work. The pilot privilege to approve your own qualifying work on this trainer requires at least a private pilot certificate.</li></ul>
 <p>Sport pilot privileges under these sections are specific to aircraft they own or operate with a special airworthiness certificate in the light-sport category. <span class="src">14 CFR 43.3(g), 43.7(f), (h), 43.13 · Part 43 App. A(c) · FAA McCreary interpretation, 2018</span></p>
@@ -127,7 +128,12 @@ export default {
 <p><strong>Can a finding stand without a penalty?</strong> Yes. The FAA policy covers a civil penalty or certificate suspension when all the following conditions are met.</p>
 <ul><li>The violation was inadvertent.</li><li>It involved no accident, criminal offense or §44709 action showing a lack of qualification or competency.</li><li>There was no qualifying violation finding in an FAA enforcement action in the five years before this event. Filing a previous safety report by itself doesn’t count.</li><li>The person can prove timely submission of a written report to NASA. The window is 10 days after the violation, or when the person knew or should have known of it.</li></ul>
 <p>Report promptly. Waiting for a letter from the FAA can put you outside the window. Keep NASA’s dated identification strip as evidence of submission. Check <a href="https://asrs.arc.nasa.gov/overview/immunity.html" target="_blank" rel="noopener">NASA’s explanation of the conditions</a> and <a href="https://asrs.arc.nasa.gov/" target="_blank" rel="noopener">reporting options</a>. <span class="src">AC 00-46F · 14 CFR 91.25</span></p>`,
-      viz: { type: "asrsgate" },
+      viz: [{ type: "asrsgate" }, { type: "near-pass" }],
+      body2: `<h3>What if two airplanes nearly collide?</h3>
+<p>Both pilots are safe. You told ATC, “That was close.” Did you start a [[near midair collision]] (NMAC) report? ATC needs you to say so explicitly. Use the direct wording in <a href="https://www.faa.gov/air_traffic/publications/aim_html/chap7_section_7.html" target="_blank" rel="noopener">AIM 7-7-3</a>, shown in the Near miss example.</p>
+<p>A pass closer than 500 feet that creates a collision risk qualifies. A pilot or crew report that a collision hazard existed also qualifies, even if you can’t estimate the distance. The FAA urges an immediate report. Reach the nearest FAA air traffic facility or Flight Service by radio or phone. You can instead write to the nearest FSDO. <span class="src">AIM 7-7-3</span></p>
+<p><strong>Keep the facts separate from estimates.</strong> Note the UTC time, place, altitude, aircraft involved, tracks, conditions, closest spacing and evasive action. Use the full list in AIM 7-7-3. A voluntary NASA report serves a separate purpose.</p>
+<p><strong>What if the wingtips actually touched?</strong> Fly the airplane and get any emergency assistance you need. An in-flight collision calls for immediate NTSB notification by the operator, even with no apparent damage. <span class="src">AIM 6-3-2 · 49 CFR 830.5</span></p>`,
       kdr: { k: "The ASRS program and its penalty waiver.", d: "Distinguish an immediate NTSB duty from a voluntary NASA safety report.", r: "Thinking a report excuses a deliberate violation or replaces an NTSB report." } },
     { id: "priv", label: "Private pilot privileges · 14 CFR 61.113", title: "What your private certificate lets you do",
       body: `<p>You’ve rented an airplane to fly to a race. A friend offers to pay the rental if you take them along. Would that change your privileges?</p>
@@ -231,6 +237,14 @@ export const reasoning = {
     find: "NASA report, ASRS waiver, FAA enforcement, deadline, 10 days, five years, evidence",
     source: "14 CFR 91.25 · AC 00-46F",
   },
+  "asrs/2": {
+    question: "The other airplane passed so close you had to turn away. Do you need a measured distance before reporting the hazard?",
+    why: "A pilot’s report that a collision hazard existed can establish a near midair collision even without a distance estimate. Once safe, say explicitly what you’re reporting to ATC or Flight Service. A casual comment can be missed.",
+    change: "You land safely, then learn the wingtips touched in flight. Can the operator wait for a repair estimate before notifying the NTSB?",
+    answer: "No. The collision itself calls for immediate NTSB notification. Neither the bill nor a voluntary NASA report changes that duty.",
+    find: "near miss,near midair collision,NMAC,close call,report unsafe traffic,wingtip collision,FAA safety report",
+    source: "AIM 7-7-3 · 49 CFR 830.5",
+  },
   "maint": {
     question: "Why doesn’t a maintenance release tell you the whole airplane is airworthy?",
     why: "The signer of a routine entry approves the work described. The entry could cover a single tire. Check separately for other open discrepancies, inspections, required actions and the condition you find today.",
@@ -244,7 +258,7 @@ export const reasoning = {
     why: "Doing preventive work and approving it for return to service are separate privileges. On a privately operated standard trainer, an eligible student owner has the first privilege. A student certificate alone doesn’t confer the second.",
     change: "A private pilot replaces the bulb on their own trainer. Can the same pilot install a new GPS with new panel wiring as preventive maintenance?",
     answer: "No. That installation goes beyond the pilot privilege. A TSO authorization for the receiver doesn’t settle installation approval or authorize the work.",
-    find: "preventive maintenance, aircraft owner, student privileges, TSO, STC, spark plug, bulb replacement",
+    find: "preventive maintenance, aircraft owner, student privileges, TSO, STC, spark plug, bulb replacement, changing a tire, tire repair",
     source: "14 CFR 43.3, 43.7, 91.407 · Part 43 App. A(c)",
   },
   "ad": {
@@ -276,7 +290,7 @@ export const reasoning = {
     why: "The regulation for day VFR is only one source. Certification requirements, the airplane’s lists, other operating rules or an applicable directive can require the item. Its failure can also present a hazard.",
     change: "The item is optional. Removing it changes the empty weight and balance. Will marking its control settle everything?",
     answer: "No. Removal needs proper maintenance and records, including updating affected loading information. The hazard determination still matters.",
-    find: "broken equipment, flight with inoperative equipment, fly with broken equipment, no MEL, placard, deactivation, removal, inoperative, deferral",
+    find: "broken equipment, instrument failure before takeoff, broken clock, flight with inoperative equipment, fly with broken equipment, no MEL, placard, deactivation, removal, inoperative, deferral",
     source: "14 CFR 91.213(d), 43.9 · AC 91-67A",
   },
   "inop/2": {

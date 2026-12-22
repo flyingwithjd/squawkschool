@@ -21,7 +21,7 @@ const PAIRED = new Set(`
   pattern readback wind-chart lee air-mile bounce rightofway compass final-view hot-spots holdmarks lahso lights segcircle lightgun perf slip
   groundref gliderange arm climbcompare climb-plan cruise-table perfchart circulation station cloud-field localwind parcel
   cloudbase fogtypes fog-sight front front-chart tslife ice-shapes radarage satellite fbcalc gfa efloor vfrmins cruisealt equipment emergency-report safe-altitude solo-route turn-cost landing-choice crashenergy sunset-light maintenance ad-parts hangar-damage
-  asrsgate costshare currency fieldprof steepturn spin altimeter
+  asrsgate near-pass costshare currency fieldprof steepturn spin altimeter
   vsilag turncoord attind compasserr oatcheck turn180 earth-grid latlong windtri wind-plot taxi-turn nose-gear e6b navlog
   vor bearing-card dme nightvision approachillusion poslights nightclock vision-systems night-field pilot-ratings radar-shadow sky-scan obstruction oxygen-types hypervent earblock sinus
   spatialdis turnsense scanblock blindspot cabin-clues stresscurve sleep-log ramp-health alcohol medicine divewait medexpiry basicmed workload flight-ready diversion runway-choice`.trim().split(/\s+/));
@@ -33,7 +33,7 @@ const FULL_DEBRIEF = new Set(`
   forces3d engine4 combustion flaptypes magcheck carbice fuel-entry mixture prop fuel3d elecsys
   standby pitotstatic heat3d icing3d cabinheat icing ap3d pressurization aoa loadfactor stability densalt pattern
   holdmarks lahso segcircle readback wind-chart lee air-mile bounce lightgun climb-plan cruise-table perf slip groundref perfchart parcel
-  front fbcalc gfa vfrmins equipment emergency-report safe-altitude solo-route turn-cost landing-choice crashenergy sunset-light maintenance ad-parts hangar-damage asrsgate costshare currency steepturn altimeter vsilag gyro turncoord attind compasserr oatcheck turn180
+  front fbcalc gfa vfrmins equipment emergency-report safe-altitude solo-route turn-cost landing-choice crashenergy sunset-light maintenance ad-parts hangar-damage asrsgate near-pass costshare currency steepturn altimeter vsilag gyro turncoord attind compasserr oatcheck turn180
   earth-grid latlong windtri wind-plot taxi-turn nose-gear e6b navlog vor bearing-card dme nightvision poslights nightclock vision-systems night-field pilot-ratings radar-shadow sky-scan obstruction oxygen-types hypervent earblock sinus spatialdis turnsense scanblock blindspot cabin-clues stresscurve sleep-log ramp-health alcohol medicine divewait medexpiry basicmed workload flight-ready diversion runway-choice`.trim().split(/\s+/));
 
 function pairControls(type, root, stage, ctrl, cap, ex) {
