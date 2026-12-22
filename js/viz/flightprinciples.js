@@ -11,8 +11,10 @@ import { selectedInk as gold, previewInk as ink } from "./wire-palette.js?v=c774
 
 // Resolve weight parallel and perpendicular to a straight, constant-speed,
 // wings-level flight path, with thrust aligned with the path.
+const weight=2000, drag=250;
+export const glideAngle=-Math.asin(drag/weight)*180/Math.PI;
 export function balance(degrees) {
-  const angle=degrees*Math.PI/180, weight=2000, drag=250;
+  const angle=degrees*Math.PI/180;
   const along=weight*Math.sin(angle);
   return {angle, weight, drag, along, lift:weight*Math.cos(angle), thrust:drag+along};
 }
@@ -50,36 +52,55 @@ function arrow(g,x,y,dx,dy,color=ink,width=2) {
 
 const path={
   title:"Steady flight", source:"PHAK 5", control:"Flight path angle",
-  min:-6,max:10,initial:0,format:degree,options:[[-6,"Descend"],[0,"Level"],[10,"Climb"]],
-  note:"Example only. Weight is 2,000 lb and drag is held at 250 lb. Thrust acts along the flight path. Arrows show directions, with lengths exaggerated for clarity.",
-  draw(g,w,h,deg){
+  // Snap the last degree of descent to this example’s exact power-off
+  // glide. Round the angle only for display, after solving the forces.
+  min:-7,max:10,initial:0,format:n=>degree(n===-7?+glideAngle.toFixed(1):n),
+  options:[[-7,"Glide"],[-6,"Descend"],[0,"Level"],[10,"Climb"]],
+  note:"In this example weight is 2,000 lb, drag stays at 250 lb and thrust acts along the path. Arrows show direction, with lengths exaggerated for clarity.",
+  draw(g,w,height,n){
+    const deg=n===-7?glideAngle:n,glide=deg===glideAngle;
     const {angle,lift,weight,drag,thrust,along}=balance(deg);
-    const x=w/2,y=h/2, c=Math.cos(angle),sn=Math.sin(angle);
-    const span=Math.min(175,w*.225), dy=Math.min(85,h*.28);
+    const h=height-58,x=w/2,y=h/2,c=Math.cos(angle),sn=Math.sin(angle);
+    const span=Math.min(164,w*.218), dy=Math.min(111,h*.5-49);
     if(deg)line(g,10,y,w-10,y,rule,"3 5");
     const axis=s("g",{transform:`translate(${x} ${y}) rotate(${-deg})`},g);
     line(axis,-w*.6,0,w*.6,0,muted,"6 6");
-    // Both axial forces share one scale, and the other pair another.
-    const tip=span+(w*.455-span)*drag/600;
-    arrow(axis,-span,0,span-tip,0,ink,2.5);
-    arrow(axis,span,0,(w*.455-span)*thrust/600,0,gold,2.5);
-    arrow(axis,0,-.26*dy,0,-.74*dy*lift/weight,blue,2.5);
-    arrow(g,x,y+.26*dy,0,.74*dy,ink,2.5);
-    s("image",{href:span<117?sideSmall:sideLarge,x:-span,y:-span/3,width:2*span,height:2*span/3,transform:"scale(-1 1)"},axis);
-    const size=w<380?11:12, offset=w*.341;
-    function label(lx,ly,title,n,color){
+    const axial=force=>force<1e-8?0:11+(w*.455-span-11)*force/600;
+    arrow(axis,-span,0,-axial(drag),0,ink,2.5);
+    arrow(axis,span,0,axial(thrust),0,gold,2.5);
+    const clear=Math.min(span*.34,dy*.53);
+    arrow(axis,0,-clear,0,-(dy-clear)*lift/weight,blue,2.5);
+    arrow(g,x,y+clear,0,dy-clear,ink,2.5);
+    const plane={href:span<117?sideSmall:sideLarge,x:-span,y:-span/3,width:2*span,height:2*span/3,transform:"scale(-1 1)"};
+    s("image",plane,axis);s("image",plane,axis);
+    const size=w<380?11:12, offset=w*.345;
+    function label(lx,ly,title,value,color){
       text(g,lx,ly,title,color,size);
-      text(g,lx,ly+16,whole(n)+" lb",color,size+1,650);
+      text(g,lx,ly+16,whole(value)+" lb",color,size+1,650);
     }
-    label(x-offset,y+offset*Math.tan(angle)-34,"DRAG",drag,ink);
-    label(x+offset,y-offset*Math.tan(angle)-34,"THRUST",thrust,gold);
+    // Keep the horizontal reference out of the labels as the path rotates.
+    const rise=offset*sn/c;
+    label(x-offset,y+Math.min(0,rise)-34,"DRAG",drag,ink);
+    label(x+offset,y+Math.min(0,-rise)-34,"THRUST",thrust,gold);
     label(x-dy*sn,20,"LIFT",lift,blue);
     label(x,h-31,"WEIGHT",weight,ink);
+    // Show the part of weight acting along the path in the equation
+    // instead of drawing a fifth force through the aircraft.
+    s("rect",{x:0,y:h,width:w,height:58,fill:"#111f30"},g);
+    line(g,0,h,w,h,"#30445d");
+    const gap=Math.min(w*.335,184);
+    label(x-gap,h+21,"DRAG",drag,ink);
+    label(x,h+21,"GRAVITY",Math.abs(along),blue);
+    label(x+gap,h+21,"THRUST",thrust,gold);
+    text(g,x,h+52,"along path",muted,10);
+    text(g,x-gap/2,h+34,deg<0?"−":"+",muted,18);
+    text(g,x+gap/2,h+34,"=",muted,18);
     const amount=whole(Math.abs(along)),diff=Math.round(Math.abs(along)/weight*100);
-    const result=deg===0? "Thrust balances drag" : deg>0 ? "Weight pulls back along the climb" : "Weight helps pull the airplane forward";
-    const detail=deg===0?"The path is horizontal. Weight acts straight down, so none of it pulls along the path. Try a climb at the same speed."
+    const result=glide?"Gliding at constant speed":deg===0?"Thrust balances drag":deg>0?"Weight pulls back along the climb":"Weight helps pull the airplane forward";
+    const detail=glide?"Weight still points straight down. Its 250 lb pull along this glide balances drag, so the airplane holds speed without engine thrust."
+      :deg===0?"The path is horizontal. Weight acts straight down, so none of it pulls along the path. Try a climb at the same speed."
       :`At ${Math.abs(deg)}°, about ${diff}% of the weight (${amount} lb) acts ${deg>0?"against":"along"} the direction of travel. ${deg>0?"Add it to":"Subtract it from"} the 250 lb of drag to get ${whole(thrust)} lb of thrust.`;
-    return [result,detail,`${degree(deg)} flight path. Lift ${whole(lift)}, weight 2,000, thrust ${whole(thrust)} and drag 250 pounds.`];
+    return [result,detail,`${path.format(n)} flight path. Lift ${whole(lift)}, weight 2,000, thrust ${whole(thrust)} and drag 250 pounds.`];
   }
 };
 
@@ -255,7 +276,7 @@ const flow={
 const experiments={path,plan,flow};
 export function mount(host,{topic}={}) {
   const ex=experiments[topic];
-  const F=frame(host,{cls:"principle capin",heading:true,corners:{tl:ex.title,tr:ex.source}});
+  const F=frame(host,{cls:"principle capin"+(ex===path?" steady-flight":""),heading:true,corners:{tl:ex.title,tr:ex.source}});
   const clock=ex===flow?sceneClock(F):null;
   const svg=s("svg",{class:"full",role:"img"},F.stage);
   const heading=h("b"),detail=h("p");

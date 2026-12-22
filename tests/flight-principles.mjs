@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { balance, rectangle, venturi, areaFraction, travelMap } from "../js/viz/flightprinciples.js";
+import { balance, glideAngle, rectangle, venturi, areaFraction, travelMap } from "../js/viz/flightprinciples.js";
 import { diagramTest } from "./viz-driver.mjs";
 
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} vs ${b}`);
@@ -11,6 +11,10 @@ for(let angle=-6;angle<=10;angle++){
   assert.ok(thrust>0);
 }
 close(balance(0).thrust,250);
+const glide=balance(glideAngle);
+close(glide.thrust,0);
+close(glide.drag,-glide.along);
+close(Math.hypot(glide.drag,glide.lift),glide.weight);
 close(Math.round(balance(10).thrust),597);
 for(let span=24;span<=54;span++){
   const {chord,ratio}=rectangle(span);
@@ -36,7 +40,7 @@ close(venturi(50).drop,735);
 
 await diagramTest(async({open,press,fit})=>{
   for(const [id,label,cases,step] of [
-    ["climb","Flight path angle",[[10,"597 lb"],[-6,"41 lb"],[0,"250 lb"]],"1°"],
+    ["climb","Flight path angle",[[-7,"0 lb"],[10,"597 lb"],[-6,"41 lb"],[0,"250 lb"]],"1°"],
     ["plan","Wingspan",[[54,"3 ft"],[27,"6 ft"],[36,"4.5 ft"]],"37 ft"],
     ["newton","Throat area",[[100,"Same as inlet"],[50,"735 Pa lower"],[75,"191 Pa lower"]],"80%"]
   ]){
@@ -53,6 +57,16 @@ await diagramTest(async({open,press,fit})=>{
       assert.ok((await img.textContent()).includes(value),value);
       assert.ok(before && before!==await img.getAttribute("aria-label"));
       await fit(root,44);
+    }
+    if(id==="climb"){
+      await range.fill("-7");
+      assert.equal(await range.getAttribute("aria-valuetext"),"−7.2°");
+      assert.ok((await img.getAttribute("aria-label")).includes("thrust 0 and drag 250"));
+      for(let a=-6;a<=10;a++){
+        await range.fill(String(a));
+        await fit(root,44);
+      }
+      await range.fill("0");
     }
     if(id==="newton"){
       const trail=img.locator(".tracers");

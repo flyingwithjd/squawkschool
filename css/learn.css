@@ -1670,6 +1670,9 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.principle .ctrl { border-top:1px solid var(--line); padding-block:13px; gap:10px 24px; }
 .viz.principle .chips { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); flex:1 1 280px; }
 .viz.principle .chip { padding:6px 4px; min-height:44px; font-size:clamp(13px,1.5vw,15px); white-space:normal; justify-content:center; }
+.viz.principle.steady-flight .stage { height:clamp(300px,36vw + 58px,396px); }
+.viz.principle.steady-flight .chips { grid-template-columns:1fr 1.35fr 1fr 1fr; flex-basis:318px; }
+.viz.principle.steady-flight .ctrl .chips .chip { padding-inline:2px; min-width:0; }
 .viz.principle .slider { flex:1.2 1 340px; }
 .viz.principle .slider label { white-space:normal; }
 .viz.principle .explain { max-width:none; }

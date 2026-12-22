@@ -46,7 +46,7 @@ export default {
       body: `<p>You’re climbing straight ahead at a steady airspeed. Why do you need more thrust if you’re no longer speeding up? Choose <strong>Climb</strong>, then <strong>Descend</strong>. Watch the gold thrust arrow and the direction of the weight arrow.</p>
 <h3>Which way is gravity pulling?</h3>
 <p>Weight always points straight down. On a climb, part of it pulls <strong>back along the flight path</strong>. In a steady 10° climb with thrust along the path, thrust balances drag plus about 17% of the airplane’s weight. Lift balances the part of weight perpendicular to the path. That makes lift slightly <em>less</em> than weight in this example. <span class="src">PHAK 5</span></p>
-<p>In a descent, part of the weight pulls <strong>forward along the path</strong>. For the same drag and speed, less thrust is needed. The airplane can even glide without engine thrust when that forward component balances drag.</p>
+<p>In a descent, part of the weight pulls <strong>forward along the path</strong>. For the same drag and speed, less thrust is needed. How much thrust would you need if that forward pull matched drag? Choose <strong>Glide</strong> and check the numbers. The airplane can hold its speed with zero thrust by giving up altitude.</p>
 <h3>Steeper or faster?</h3>
 <p>Excess thrust determines how steeply you can climb. Excess power determines how quickly you can gain altitude. If you pitch up without enough power to sustain the climb at that speed, airspeed falls. At the <strong>absolute ceiling</strong>, even the best rate of climb is zero. <span class="src">PHAK 5</span></p>`,
       viz: { type: "flightprinciples", opts: { topic: "path" }, after: "p:nth-of-type(1)" },
