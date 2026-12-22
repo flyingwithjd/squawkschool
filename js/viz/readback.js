@@ -1,8 +1,8 @@
 // A single taxi clearance followed through the holding positions, one
 // transmission at a time. Clicking a wrong answer never moves the airplane.
 import {revealInPlace} from "./reveal-in-place.js?v=c7741bf882";
-import {frame,svg} from "./base.js?v=c7741bf882";
-import {h,shuffle,s} from "../core/util.js?v=c7741bf882";
+import {frame,svg,loop} from "./base.js?v=c7741bf882";
+import {h,shuffle,s,reduced} from "../core/util.js?v=c7741bf882";
 import {lessonVoice} from "./lesson-voice.js?v=c7741bf882";
 import {paintNumber} from "./number-paint.js?v=c7741bf882";
 import {box,line,path,label,group,dot,plane,many,ink,bg,gold,dim,grid} from "./plot.js?v=c7741bf882";
@@ -52,8 +52,9 @@ export const calls=[
     reply:"Runway Two Seven, cleared for takeoff, "+me+"."
   }
 ];
-const stops=[[47,60,90,"West ramp"],[87,60,90,"Short of 18"],[311,87,180,"Short of 27"],[286,144,270,"Lined up"],[53,144,270,"Departing"]];
-const route=["M47 60H87","","M87 60H296Q311 60 311 75V87","M311 87V124Q311 144 291 144H286","M286 144H53"];
+const stops=[[47,60,90,"West ramp"],[87,60,90,"Short of 18"],[311,83,180,"Short of 27"],[286,144,270,"Lined up"],[74,144,270,"Departing"]];
+const route=["M47 60H87","","M87 60H296Q311 60 311 75V83","M311 83V124Q311 144 291 144H286","M286 144H74"];
+const otherCrossing="M87 202H250";
 function runway(length,number,other){
   const half=length/2;
   return box(-half,-17,length,34,"#26394e","#49637c",0)+
@@ -78,10 +79,10 @@ function field(){
     group(runway(330,"9","27"),180,144)+
     path(lead,"#d99d4d",1.6)+hold(112,60,0)+hold(190,60,180)+
     hold(311,108,90)+hold(112,202,0)+hold(190,202,180)+
-    badge(242,40,"B")+badge(95,27,"B")+badge(286,88,"B")+badge(90,172,"A")+
+    badge(242,40,"B")+badge(95,27,"B")+badge(271,88,"B")+badge(90,172,"A")+
     label(41,97,"Ramp",dim,"middle",14)+
     label(325,186,"27",ink,"middle",16)+label(180,21,"18",ink,"start",15)+
-    badge(221,226,"A")+
+    badge(221,175,"A")+
     path("M333 43V20M328 26L333 20 338 26",dim,1.5)+label(333,13,"N",dim,"middle",12);
 }
 export function mount(host,{draft={}}={}){
@@ -102,16 +103,59 @@ export function mount(host,{draft={}}={}){
   const current=()=>calls[state.index];
   const playback=lessonVoice(()=>current().line,"Hear ATC",()=>current().station);
   F.ctrl.append(number,speech,playback.el,title,choices,read,next);
-  function paint(){
+  let advance=null;
+  const motion=loop(F,(time)=>advance?.(time)??false);
+  // Move only after a response. The line and the aircraft always use the
+  // same distance on the cleared taxi route, including the turn onto 27.
+  function move(marker,track,takeoff){
+    const length=track.getTotalLength(),start=performance.now();
+    const duration=takeoff?1100:Math.min(1750,550+length*6);
+    track.setAttribute("stroke-dasharray",length+" "+length);
+    advance=now=>{
+      const f=Math.min(1,Math.max(0,(now-start)/duration));
+      const distance=length*(takeoff?f*f:f*f*(3-2*f));
+      const p=track.getPointAtLength(distance);
+      const a=track.getPointAtLength(Math.max(0,distance-1));
+      const b=track.getPointAtLength(Math.min(length,distance+1));
+      const angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+      track.setAttribute("stroke-dashoffset",length-distance);
+      marker.setAttribute("transform",`translate(${p.x} ${p.y}) rotate(${angle})`);
+      return f<1;
+    };
+    advance(start);
+    motion.start();
+  }
+  function paint(fresh=false){
+    motion.stop();
+    advance=null;
     const call=current(),done=state.pick!=null;
     const i=state.index;
     const [x,y,angle,name]=stops[state.pick===0?call.end:call.at];
     number.textContent=(i+1)+" / "+calls.length+(call.station===tower?" · Tower":" · Ground");
     map.setAttribute("aria-label",`North up. ${name}. Bravo runs east from the ramp across Runway 18, then turns south to 27. Alpha crosses 18 south of Runway 27.`);
     map.dataset.position=name;
-    live.innerHTML=route.slice(0,i+Number(done)).map(d=>d?path(d,"#8cdefd",3):"").join("")+
-      (i===1?dot(90,202,17,"#162335",dim)+plane(90,202,90,.79,dim)+label(90,239,"813FW",dim,"middle",14):"")+
-      dot(x,y,19,"#1d2533",gold,1.1)+plane(x,y,angle,.95,gold);
+    const correct=state.pick===0, cross=i===1&&done;
+    // A missed answer leaves both your marker and track at the last stop.
+    live.replaceChildren();
+    for(const d of route.slice(0,i+Number(correct))){
+      if(d)s("path",{class:"tx-track",d,stroke:"#8cdefd","stroke-width":3,fill:"none"},live);
+    }
+    const ownTrack=live.lastElementChild;
+    const ours=s("g",{class:"tx-own",transform:`translate(${x} ${y}) rotate(${angle-90})`},live);
+    ours.innerHTML=dot(0,0,18,"#1d2533",gold,1.1)+plane(0,0,90,.95,gold);
+    const animate=fresh&&!reduced();
+    if(i===1||i===2){
+      const past=cross||i===2;
+      const otherTrack=past?s("path",{d:otherCrossing,stroke:dim,"stroke-width":2.5,fill:"none"},live):null;
+      const other=s("g",{class:"tx-other",transform:`translate(${past?250:87} 202)`},live);
+      other.innerHTML=dot(0,0,17,"#162335",dim)+plane(0,0,90,.79,dim);
+      // Anchor the callsign beside its stop, clear of the Runway 36 paint.
+      s("g",{},live).innerHTML=label(past?250:87,241,"813FW",dim,"middle",14);
+      map.setAttribute("aria-label",map.getAttribute("aria-label")+
+        (past?" 813FW has crossed 18 on Alpha.":" 813FW is holding short of 18 on Alpha."));
+      if(animate&&cross)move(other,otherTrack,false);
+    }
+    if(animate&&correct&&route[i])move(ours,ownTrack,call.end===4);
     location.replaceChildren(h("b",{},name),h("span",{},"Runway 27"));
     speech.textContent="“"+call.line+"”";
     title.textContent=call.ask;
@@ -123,7 +167,7 @@ export function mount(host,{draft={}}={}){
         if(state.pick!=null)return;
         playback.stop();
         state.pick=id;
-        paint();
+        paint(true);
         revealInPlace(read,{focus:next});
       };
       if(done){
