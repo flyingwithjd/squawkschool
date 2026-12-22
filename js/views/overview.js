@@ -186,7 +186,7 @@ export function course(host) {
     ${focus ? `<section class="study-next"><div><span class="label">${next.started ? "Pick up here" : count ? "Up next" : "Start here"} · ${esc(focus.code)}</span>
     <h2>${esc(focus.title)}</h2><p>${esc(next.detail || "")}</p>
     <a class="btn pri arrow" href="${ns.href}">${action}</a></div><img class="next-plane" src="assets/skyhawk-home.webp" alt=""></section>` : ""}
-    <div class="finder study-find"><div class="field search">${icon("search")}<input type="search" id="cq" placeholder="Search lessons and terms" aria-label="Search the course" autocomplete="off" enterkeyhint="go"></div>
+    <div class="finder study-find"><div class="field search">${icon("search")}<input type="search" id="cq" placeholder="Lessons, terms, diagrams" aria-label="Search the course" autocomplete="off" enterkeyhint="go"></div>
     <label class="subject-filter" title="Filter by subject"><svg class="study-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/><g fill="var(--surface)"><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></g></svg><select id="cf-subj" aria-label="Filter by subject"><option value="">All subjects</option>${SUBJECTS.map(s => `<option value="${esc(s.id)}">${esc(s.title)}</option>`).join("")}</select>
     </label><button class="btn ghost" id="clear-filter" type="button" hidden>Clear</button></div>
     <div class="syllabus"><aside class="course-index">

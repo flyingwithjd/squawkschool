@@ -46,7 +46,7 @@ export const reasoning = {
     why: "A required placard puts a limit where you need it. The applicable approved supplement can add limits and procedures specific to the installation. Check both against the actual airplane.",
     change: "You know the number by heart, but a required placard is unreadable. Is recalling the limit enough?",
     answer: "Have the required placard restored before operating. The next pilot also needs the limit in the required location.",
-    find: "required placards, AFM supplement, aircraft papers, ARROW documents, placard missing",
+    find: "required placards,AFM supplement,aircraft papers,ARROW documents,placard missing,documents on board,required aircraft documents,airworthiness paperwork",
     source: "14 CFR 91.9",
   },
   "insp": {

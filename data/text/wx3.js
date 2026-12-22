@@ -61,7 +61,7 @@ export const reasoning = {
     why: "It was supporting its weight with lift even over the runway. Its vortices can sink and drift. Allow at least two minutes after a larger aircraft’s missed approach and increase the interval whenever needed.",
     change: "The next jet lands long instead. Can you just land short of its touchdown point?",
     answer: "You could fly through wake below its path. Stay at or above the jet’s approach and land beyond its touchdown only with adequate spacing and stopping distance. Otherwise go around clear of the wake.",
-    find: "wake turbulence,touch and go wake,quartering tailwind,wake after missed approach,larger aircraft spacing",
+    find: "wake turbulence,touch and go wake,quartering tailwind,wake after missed approach,larger aircraft spacing,avoid wake turbulence,wake avoidance,wake separation",
     source: "AIM 7-4-4, 7-4-6",
   },
 };

@@ -182,7 +182,7 @@ export const reasoning = {
     why: "With the throttle already partly closed, a little ice takes up a large share of the remaining opening. The pilot already expects low power, so the loss can go unnoticed until the next power change.",
     change: "The propeller governor is holding the selected RPM. Where else might the loss show?",
     answer: "Watch for falling manifold pressure. While the governor can change blade angle, RPM can stay steady even as the flow of air into the engine falls.",
-    find: "carb ice in descent,low manifold pressure,constant speed propeller,carburetor heat",
+    find: "carb ice in descent,low manifold pressure,constant speed propeller,carburetor heat,carb ice,warm weather icing,carburetor icing in warm weather,fixed pitch rpm loss",
     source: "PHAK 7",
   },
   "mixture": {
@@ -254,7 +254,7 @@ export const reasoning = {
     why: "Where the blockage happened matters. If you descend from 4,700 to 4,600 ft after the port blocked at 4,500, the trapped pressure is still higher than outside. The diaphragm sees too little pressure difference. The needle reads low.",
     change: "What changes when you continue down through 4,500 ft?",
     answer: "At the blockage altitude, the trapped pressure matches the outside air again. Below it, outside pressure is higher than the trapped value. The diaphragm sees too much difference and the indicated speed reads high.",
-    find: "static port iced,blocked static airspeed,descent high or low,pitot drain",
+    find: "static port iced,blocked static airspeed,descent high or low,pitot drain,pitot icing,pitot heat,open drain hole",
     source: "PHAK 8",
   },
   "gyro": {

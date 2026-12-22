@@ -168,7 +168,7 @@ export const reasoning = {
     why: "A rivet joins parts that transfer load. Tiny movements can rub metal together and leave a dark trail. A growing streak, fretting or a distorted hole gives you a reason to stop and have the joint evaluated.",
     change: "Someone wipes the streak away. Is that enough evidence that the joint is sound?",
     answer: "No. Cleaning removes the visible clue. It cannot tighten a fastener or resolve possible damage underneath. Report the finding and get a qualified assessment before flight.",
-    find: "smoking rivet,loose fastener,fretting,rivet trail",
+    find: "smoking rivet,loose fastener,fretting,rivet trail,loose rivet,rivet movement,dark streak at rivet",
     source: "PHAK 3 · AFH 2",
   },
   "build": {
@@ -200,7 +200,7 @@ export const reasoning = {
     why: "Both gauges can be wrong. Compare what you see in each tank with the indications and the planned usable fuel. A parked airplane that leans can fool even a careful visual check.",
     change: "You see plenty of fuel, but one vent is blocked. Why could the engine still quit?",
     answer: "Air must enter as fuel leaves the tank. If the vent system cannot admit enough air, falling tank pressure can restrict fuel flow. Have the obstruction resolved before flight.",
-    find: "fuel vent,blocked vent,fuel starvation,gauge check",
+    find: "fuel vent,blocked vent,fuel starvation,gauge check,fuel quantity check,unreliable fuel gauge,visual fuel check",
     source: "AFH 2 · PHAK 7",
   },
   "walk/2": {
@@ -208,7 +208,7 @@ export const reasoning = {
     why: "The contact patch is hidden. A flat spot or a cut can be right against the pavement. Inspect the remaining tread using the approved procedure with your instructor.",
     change: "The tread is sound but there is a wet line near a brake fitting. Ready to taxi?",
     answer: "Stop and identify the leak. If a brake loses hydraulic pressure the airplane could pull to one side or fail to stop.",
-    find: "tire flat spot,tread,brake leak,wheel pants",
+    find: "tire,tire tread,tire inspection,tire flat spot,exposed cords,hidden tread,contact patch,main wheel,wheel pants",
     source: "AFH 2",
   },
   "ground": {
@@ -256,7 +256,7 @@ export const reasoning = {
     why: "The airworthiness certificate follows the airplane. The seller’s registration ends at transfer. Before flight, check the new registration or valid temporary authority as well as maintenance status and condition.",
     change: "The old registration has six years left on its printed date. Does that help the buyer?",
     answer: "No. The date assumes nothing happens to end registration sooner. Transfer of ownership is one of those events. A registry search cannot replace the required evidence aboard.",
-    find: "ARROW aircraft documents,airworthiness certificate,registration transfer,sale",
+    find: "ARROW aircraft documents,airworthiness certificate,registration transfer,sale,documents on board,aircraft documents,aircraft paperwork",
     source: "14 CFR 21.179, 47.41, 91.203",
   },
   "papers/2": {

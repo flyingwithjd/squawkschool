@@ -38,7 +38,7 @@ export const reasoning = {
     why: "You need to identify and use the landing surface. An outage can remove the visual cues you counted on, and the lighted taxiway may be easier to see than the runway.",
     change: "Another pilot says the lights worked yesterday. An active notice lists them out during your arrival. Which changes your plan?",
     answer: "Use the current notice. Check for updates from an appropriate source and verify another suitable lighted field. An earlier observation doesn’t establish present availability.",
-    find: "MIRL U/S, pilot controlled lighting, airport lighting outage, taxiway edge, runway edge lights, Chart Supplement",
+    find: "MIRL U/S,pilot controlled lighting,airport lighting outage,taxiway edge,runway edge lights,Chart Supplement,runway lights out,runway lighting outage,runway lights inoperative",
     source: "AIM 2-1 · AIM 5-1-3",
   },
 };

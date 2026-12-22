@@ -88,7 +88,7 @@ export const reasoning = {
     why: "The marking shows where the original descent path meets the runway. The roundout makes the path flatter, so you travel farther before reaching the surface.",
     change: "Cross the threshold with extra speed. Should you push the airplane down to save the touchdown point?",
     answer: "Extra speed can lengthen the float. Pushing down risks a bounce or a nosewheel arrival. Go around promptly when the landing is in doubt.",
-    find: "aim point,touchdown point,round out,flare,landing float",
+    find: "aim point,touchdown point,round out,flare,landing float,aiming point vs touchdown point,aiming point moves,aiming point stationary",
     source: "AFH 9 · ACS PA.IV.B",
   },
   "stab/2": {

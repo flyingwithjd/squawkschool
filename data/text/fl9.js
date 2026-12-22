@@ -38,7 +38,7 @@ export const reasoning = {
     why: "You need more total lift because the wing is tilted. Back pressure raises angle of attack to make that lift. Induced drag rises too. Extra power helps keep the same speed.",
     change: "Hold bank and altitude but fly faster. What happens to the circle?",
     answer: "It grows. The sideways force still supplies the same acceleration, but the airplane covers more distance and turns fewer degrees each second.",
-    find: "lift components induced drag rate radius turn speed",
+    find: "lift components,induced drag,rate of turn,turn radius,turn speed,steep turn altitude loss,maintain altitude in a steep turn,vertical lift",
     source: "PHAK 5 · AFH 10",
   },
   "fly": {
@@ -46,7 +46,7 @@ export const reasoning = {
     why: "Some horizontal lift remains until you finish rolling out. Use the landmark to judge the turn still to come.",
     change: "You roll out more slowly on the second attempt. Should you start earlier or later?",
     answer: "Earlier. A slow rollout leaves more time in the bank. An estimate based on half the bank angle is a starting point.",
-    find: "roll out rollout lead landmark heading opposite direction",
+    find: "roll out,rollout lead,landmark,heading,opposite direction,steep turn rollout,roll out of a steep turn",
     source: "AFH 10 · ACS PA.V.A",
   },
   "risk": {
@@ -54,7 +54,7 @@ export const reasoning = {
     why: "It can load the wing into an accelerated stall. In a steepening dive it can tighten the turn and build a dangerous load. Read the attitude, speed trend and stall cues.",
     change: "You see a normal cruise speed but get a stall warning as you pull. Is there time to hold the altitude first?",
     answer: "No. Respond immediately to the warning by reducing angle of attack. Recover per the aircraft procedure. An airspeed value alone cannot rule out a stall.",
-    find: "spiral dive buffet stall warning sudden altitude loss",
+    find: "spiral dive,buffet,stall warning,sudden altitude loss",
     source: "AFH 5, 10",
   },
 };

@@ -37,7 +37,7 @@ export const reasoning = {
     why: "Two parallel runways can have the same magnetic direction. The letter identifies which strip you’re lined up with. Check the pavement marking and its location on the diagram against the assignment.",
     change: "You arrive from the west for 9R. Which runway is that strip from the east?",
     answer: "27L. Facing east, the southern strip is on your right. Facing west, that same strip is on your left.",
-    find: "parallel runways, left right center, wrong runway, 9R, 27L, wrong surface",
+    find: "parallel runways,left right center,wrong runway,9R,27L,wrong surface,opposite end,reciprocal runway,runway number reversal,parallel runway letters",
     source: "AIM 2-3-3, 4-3-6",
   },
   "prep": {

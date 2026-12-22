@@ -171,7 +171,7 @@ export const reasoning = {
     why: "No. Blue hatching can outline a prohibited, restricted or warning area. Read the label, then check the limits, hours, current status and authority for entry. Hazards such as firing can be invisible from the cockpit.",
     change: "A second blue boundary is offshore with a W instead of an R. Does W itself require advance permission to enter?",
     answer: "No. It warns of potentially hazardous activity over water. Check conditions and other restrictions before deciding whether the risk is worth it.",
-    find: "special use airspace, blue hatching, warning area, restricted area, prohibited area, MOA",
+    find: "special use airspace,blue hatching,warning area,restricted area,prohibited area,MOA,fly through a MOA,active MOA,military operations area",
     source: "AIM 3-4 · 14 CFR 91.133",
   },
   "sua/2": {

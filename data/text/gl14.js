@@ -134,7 +134,7 @@ export const reasoning = {
     why: "One stretch of road resembles another. A railroad crossing the road at the right angle and a town in the expected direction narrow the possibilities.",
     change: "The crossing fits but the centered FROM reading doesn’t. Can you treat the crossing as a fix?",
     answer: "Hold off on the assumption. Protect clearance, verify the station ID and radial and ask ATC for assistance early. Use another independent feature.",
-    find: "lost procedures,pilotage,divert in flight,choose a diversion airport,position fix,request vectors",
+    find: "lost procedures,lost,get lost,unsure of position,pilotage,divert in flight,choose a diversion airport,position fix,request vectors",
     source: "PHAK 16 · AIM 6-2-1",
   },
   "lost/2": {

@@ -58,7 +58,7 @@ export const reasoning = {
     why: "On approach, respond to an unexpected warning immediately. A planned full stall is a supervised exercise at altitude, with the area cleared and recovery briefed.",
     change: "On the practice flight the terrain rises from 700 to 1,200 ft MSL. Where is the single-engine completion floor above the higher ground?",
     answer: "At 2,700 ft MSL. Start with extra room to finish the entire task at least 1,500 ft above the terrain. A minimum completion height would make a poor starting altitude.",
-    find: "horn buffet power off training real warning stretch glide stall height",
+    find: "stall horn,buffet,power off stall,stall warning,stretch glide,stall height",
     source: "ACS PA.VII.B · AFH 5",
   },
   "poweron": {
@@ -66,7 +66,7 @@ export const reasoning = {
     why: "Angle of attack depends on the angle between the wing chord and the relative wind. A sinking flight path can make that angle large even with a modest nose-up attitude. Raising the nose while still sinking can drive the wing past its critical angle of attack.",
     change: "As the path starts to climb, the chord stays at the same angle to the horizon. What changes?",
     answer: "The angle of attack decreases as the upward path gets closer to the chord line. Check the actual flight path and coordination. A power setting by itself cannot guarantee a climb.",
-    find: "departure stall pitch versus flight path angle takeoff trim",
+    find: "departure stall,power on stall,pitch versus flight path angle,takeoff trim",
     source: "PHAK 5 · AFH 5",
   },
   "other": {
@@ -74,7 +74,7 @@ export const reasoning = {
     why: "In a crosswind sideslip, bank stops drift and rudder keeps the nose aligned. In a skidding turn, excess inside rudder forces the nose around. Opposite aileron and a pull at high angle of attack can lead to a sudden wing drop.",
     change: "A pilot wants to salvage an overshoot with more rudder and back pressure. What breaks the chain?",
     answer: "Go around early while the airplane is under control. If there is already a stall warning, reduce angle of attack immediately and follow the recovery procedure.",
-    find: "overshoot base to final skid cross control stall deliberate sideslip",
+    find: "overshoot,base to final,skid,cross control stall,deliberate sideslip",
     source: "AFH 5, 9",
   },
   "spin": {
@@ -82,7 +82,7 @@ export const reasoning = {
     why: "With yaw, one wing can be more deeply stalled. The combination of unequal lift and drag can sustain roll and yaw. That self-sustaining rotation is called autorotation.",
     change: "In the 172S example the rudder reaches its stop. Should the pilot wait for rotation to stop before moving the wheel forward?",
     answer: "No. Move the wheel briskly forward enough to break the stall just after full opposite rudder. Hold the prescribed inputs until rotation stops. Then center rudder and recover smoothly from the dive.",
-    find: "spin awareness PARE opposite rudder timing rotation developed incipient",
+    find: "spin awareness,PARE,opposite rudder,rotation,developed spin,incipient spin",
     source: "AFH 5 · C172S NAV III POH 3, 4",
   },
 };

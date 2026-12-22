@@ -25,7 +25,7 @@ export const reasoning = {
     why: "Moving the same bag reduces its arm and moment. The scale would still show exactly the same number of pounds.",
     change: "At 2,565 lb your instructor suggests taking out 2.5 gallons of avgas at 6 lb per gallon. Which check did that solve?",
     answer: "Only takeoff weight. The 15 lb reduction brings you to 2,550 lb. Rework fuel needs, reserves, CG, baggage limits, landing weight and performance before accepting that plan.",
-    find: "takeoff weight,baggage limits,weight vs balance,fuel for baggage",
+    find: "takeoff weight,baggage limits,weight vs balance,fuel for baggage,excess baggage,overweight with baggage,too much baggage,over gross weight",
     source: "PHAK 10 · PHAK 11",
   },
   "how": {

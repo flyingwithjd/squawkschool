@@ -143,7 +143,7 @@ export const reasoning = {
     why: "The bag accounts for 15 of the 2,000 pounds. The shift is that same fraction of the distance the bag travels. The bag adds 900 lb-in of moment without adding any weight.",
     change: "Different load. You move 15 lb from station 37 to 95 in an airplane already weighing 2,175 lb with the bag. How far does the CG move?",
     answer: "The arm increases by 58 in. The moment change is 15 × 58 = 870 lb-in. Divide by 2,175 lb for a shift of 0.40 in aft.",
-    find: "moment weight distribution leverage moving a bag change arm",
+    find: "moment,moments,moment arm,weight distribution,weight and balance,weight times arm,leverage,moving a bag,change arm,center of gravity,calculate moment,arm and moment,calculate center of gravity,moment formula",
     source: "PHAK 10",
   },
   "calc": {
@@ -151,7 +151,7 @@ export const reasoning = {
     why: "Ramp includes the fuel you plan to use before takeoff. From 2,558 lb you have to use at least 8 lb in this example to reach the 2,550 lb limit. If only 4 lb are used, takeoff weight is 2,554 lb.",
     change: "Instead of removing the 20 lb extra bag, move it from baggage A to the front. Does that solve the weight problem?",
     answer: "No. The moment and CG change. The extra weight is still aboard. Reduce the load and check fuel needs, compartment limits, takeoff weight and balance through landing.",
-    find: "taxi burn ramp weight maximum takeoff weight takeoff CG excess baggage",
+    find: "taxi burn,ramp weight,maximum takeoff weight,takeoff CG,excess baggage",
     source: "C172S NAV III POH 2, 6",
   },
   "wbgraph": {
@@ -159,7 +159,7 @@ export const reasoning = {
     why: "The first is one load’s contribution. The second includes all loads and the empty airplane. Plot the total index against total weight. The graph shows where the point sits relative to the limits.",
     change: "What if you must enter a chart for this airplane using the arm in inches instead?",
     answer: "Restore the moment by multiplying by 1,000. Divide 104,810 lb-in by 2,452 lb. Use 42.74 in on that chart. Keep the same weight on the vertical axis.",
-    find: "loading graph arm moment index envelope scale pounds fuel",
+    find: "loading graph,moment index,CG envelope,scale,pounds of fuel",
     source: "C172S NAV III POH 6 · PHAK 10",
   },
   "shift": {
@@ -167,7 +167,7 @@ export const reasoning = {
     why: "Moving a bag already aboard changes the moment alone. Adding a bag changes both the moment and the total weight in the denominator. Divide by the new total weight.",
     change: "What if a mechanic removes a 15 lb item at a negative arm of −8 in?",
     answer: "Weight drops 15 lb. Subtracting a negative moment increases total moment by 120 lb-in. On an airplane with the CG behind the datum, this removal shifts the CG aft. Update the records and check loading.",
-    find: "adding removing shifting weight negative arm new total",
+    find: "adding weight,removing weight,shifting weight,weight shift,negative arm,new total weight",
     source: "PHAK 10",
   },
   "effects": {
@@ -175,7 +175,7 @@ export const reasoning = {
     why: "A tank located ahead of the CG contributes a forward balance. As you remove that weight, the CG moves aft. A tank behind the CG has the opposite effect. The envelope can also change with weight.",
     change: "What happens to the balance point if the tank sits exactly at the starting CG and that is the only change?",
     answer: "The weight drops while the CG stays at the same arm. The fuel takes away moment and weight in the same proportion. Still check the limits at the new weight.",
-    find: "fuel burn landing CG aft limit elevator authority lateral balance",
+    find: "fuel burn,landing CG,aft limit,elevator authority,lateral balance",
     source: "PHAK 10",
   },
 };

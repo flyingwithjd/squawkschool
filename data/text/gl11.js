@@ -275,7 +275,7 @@ export const reasoning = {
     why: "The regulation for day VFR is only one source. Certification requirements, the airplane’s lists, other operating rules or an applicable directive can require the item. Its failure can also present a hazard.",
     change: "The item is optional. Removing it changes the empty weight and balance. Will marking its control settle everything?",
     answer: "No. Removal needs proper maintenance and records, including updating affected loading information. The hazard determination still matters.",
-    find: "broken equipment, no MEL, placard, deactivation, removal, inoperative, deferral",
+    find: "broken equipment, flight with inoperative equipment, fly with broken equipment, no MEL, placard, deactivation, removal, inoperative, deferral",
     source: "14 CFR 91.213(d), 43.9 · AC 91-67A",
   },
   "inop/2": {

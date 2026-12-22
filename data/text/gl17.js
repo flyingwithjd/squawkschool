@@ -222,7 +222,7 @@ export const reasoning = {
     why: "Only the elapsed time. Nothing on that clock tells you the pilot’s alcohol concentration, alertness or ability to fly. A hangover can still slow reactions.",
     change: "Move the clock to 12 hours. A separate test shows an alcohol concentration of exactly 0.04. Can this pilot serve as a crewmember?",
     answer: "No. The rule includes 0.04 itself. More time on the clock cannot override that result or any other disqualifying condition.",
-    find: "bottle to throttle,alcohol concentration,hangover,8 hours,0.04,91.17,alcohol and flying",
+    find: "bottle to throttle,alcohol concentration,hangover,8 hours,0.04,91.17,alcohol and flying,alcohol waiting period,duration after drinking,fly after drinking,hours after drinking",
     source: "14 CFR 91.17(a) · AIM 8-1-1",
   },
   "stress": {

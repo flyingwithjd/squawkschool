@@ -202,7 +202,7 @@ export const reasoning = {
     why: "All three gauges share static pressure. Above the blockage altitude, the trapped pressure is too high. The airspeed gauge subtracts that high value from total pressure, leaving a smaller difference.",
     change: "Later, you descend through the altitude where the static port plugged. Can a normal airspeed reading at that point prove that the blockage cleared?",
     answer: "No. At the same outside pressure the reading can look right for a moment. Farther below, the gauge reads high and can hide a slow airplane. Maintain control and use the checklist.",
-    find: "blocked static line,blocked pitot inlet,airspeed reads low,alternate static source,adc,air data computer",
+    find: "blocked static line,blocked pitot inlet,airspeed reads low,alternate static source,adc,air data computer,frozen pitot tube,frozen static port,blocked pitot open drain,blocked pitot closed drain",
     source: "PHAK 8 · C172S POH §§3, 5, 7",
   },
   "alt": {

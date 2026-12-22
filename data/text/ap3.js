@@ -70,7 +70,7 @@ export const reasoning = {
     why: "A hold-short limit reserves the intersection for another operation. Distance beyond the limit cannot count toward your stopping plan.",
     change: "ALD is 2,800 ft. The airplane will use 2,500 ft under today’s conditions. As a student pilot, what do you say?",
     answer: "“Unable land and hold short, request full length,” with your call sign. Students should decline even with distance left over. Wait for an amended clearance.",
-    find: "LAHSO, available landing distance, land and hold short, touchdown, student pilot, runway incursion",
+    find: "LAHSO,available landing distance,land and hold short,touchdown,student pilot,runway incursion,decline lahso,refuse clearance",
     source: "AIM 4-3-11",
   },
 };

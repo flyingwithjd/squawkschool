@@ -124,7 +124,7 @@ export const reasoning = {
     why: "They describe the same interaction. Pressure differences act on the wing. The wing also pushes air downward. If you measure the air’s change in momentum, you account for the reaction on the wing. Counting both as separate lifts would double the result.",
     change: "A drawing shows two air particles parting at the leading edge. Must they meet again at the trailing edge?",
     answer: "No. Nothing ties their travel times together. A longer route over the top by itself cannot explain the speed difference. Look at how the whole flow turns and how pressure changes around the wing.",
-    find: "bernoulli vs newton,equal transit time,air molecules meet,lift pressure,downwash",
+    find: "bernoulli vs newton,equal transit time,air molecules meet,lift pressure,downwash,how wings make lift,lift production,where lift comes from,pressure distribution",
     source: "PHAK 4, 5",
   },
   "drag": {
@@ -156,7 +156,7 @@ export const reasoning = {
     why: "In a steady coordinated 60° bank at constant altitude, the vertical component is half the total lift. The wing must produce twice the lift of level flight with wings level. At the same critical angle it needs twice the dynamic pressure. Pressure varies with speed squared, so speed rises by the square root of two.",
     change: "Keep the 60° bank but unload to 1 G. Is the stall speed still 68 knots in this example?",
     answer: "It returns to about 48 knots for the same weight and configuration. At 1 G the tilted lift can no longer hold altitude. The 2 G result depended on holding a level turn.",
-    find: "accelerated stall,bank angle stall speed,load factor stall speed,square root,two g,60 degree steep turn",
+    find: "accelerated stall,bank angle stall speed,load factor stall speed,square root,two g,60 degree steep turn,altitude loss in a turn,steep turns,wing loading in turns",
     source: "PHAK 5 · POH 5",
   },
   "left": {

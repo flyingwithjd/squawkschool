@@ -43,7 +43,7 @@ export const reasoning = {
     why: "Compare the make and model, then read the entire entry for restrictions. Even with a match, verify the dates and your familiarity with that airplane’s equipment with the instructor.",
     change: "The entry specifically lists a single tail number. May you switch to the second airplane on that entry?",
     answer: "No. A matching model can’t override a narrower instructor limit. Resolve the change with the instructor first.",
-    find: "different tail number, model change, airplane swap, endorsement renewal, pre solo flight training",
+    find: "different tail number,model change,airplane swap,endorsement renewal,pre solo flight training,solo endorsement,solo endorsement duration,90 day endorsement,solo expiration",
     source: "14 CFR 61.87, 61.89",
   },
   "solo/2": {

@@ -69,11 +69,11 @@ export default {
 // Questions for discussion, a causal explanation and a second case with one change.
 export const reasoning = {
   "pre": {
-    question: "A pilot just flew this airplane. Why do your own walk-around?",
-    why: "An earlier flight tells you how the airplane behaved then. You need evidence about its condition now. Fuel has been used, a tire may have picked up a cut, and a leak may appear only after shutdown. Work through the checklist while looking for changes.",
-    change: "A gauge reads full. You see fuel in the tank but cannot tell how much is there. Can you count it as full?",
-    answer: "No. Verify the quantity using an approved method for this tank and the airplane’s attitude. Investigate any discrepancy before you use the figure to plan range and reserves.",
-    find: "preflight inspection reasons,walk around,unreliable fuel gauge,preflight defects,fuel quantity check",
+    question: "The last pilot said the brakes felt fine. Why look behind the wheel?",
+    why: "A flight tells you how the brakes worked earlier. A fresh drop at the fitting now could mean hydraulic fluid is escaping. A leak on one side could leave the airplane pulling to the other side when you brake.",
+    change: "The tire looks dry and firm. You trace a wet streak back to the brake line. Does a good tire settle it?",
+    answer: "No. The tire can hold air while the brake loses fluid. Stop the preflight and get the leak evaluated before taxi. Look at each wheel from both sides when you can.",
+    find: "preflight inspection reasons,preflight defects,uneven braking,brake leak,hydraulic leak,brake fluid,brake line,brake caliper",
     source: "AFH 2 · POH 4 · 14 CFR 91.7",
   },
   "crm": {

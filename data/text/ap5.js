@@ -71,7 +71,7 @@ export const reasoning = {
     why: "The first pilot may have activated the lights almost 15 minutes ago. Keying as published near the airport starts a fresh period when you need it most. Use the frequency listed for the installation.",
     change: "You see a bright white and green beacon but no runway lights. Does the beacon mean you keyed the right frequency?",
     answer: "No. The beacon helps identify the airport. Verify the lighting frequency, system and operating notes separately. A receiver may also require you to be close to the airport.",
-    find: "pilot controlled lighting,seven clicks,PCL timer,airport beacon",
+    find: "pilot controlled lighting,seven clicks,PCL timer,airport beacon,runway light clicks,mic clicks,activate runway lights,turn on runway lights",
     source: "AIM 2-1-8, 2-1-9",
   },
 };

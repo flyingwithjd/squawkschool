@@ -61,7 +61,7 @@ export const reasoning = {
     why: "A coordinated level turn at a given bank supplies the same sideways acceleration. More speed means more time to change heading and more distance covered each second. A small speed increase can use a surprising amount of room.",
     change: "Instead of increasing airspeed, you get a tailwind on base. What happens to the track?",
     answer: "The turn through the air can stay the same size, but the wind moves it across the ground. Allow for the drift early and go around if the approach becomes unstable.",
-    find: "turn radius, turn rate, overbanking, rollout lead, base tailwind, speed squared",
+    find: "turn radius,turn rate,overbanking,rollout lead,base tailwind,speed squared,coordinated turn,turn coordination,turn with rudder",
     source: "PHAK 5 · AFH 3, 9",
   },
   "climb": {
@@ -69,7 +69,7 @@ export const reasoning = {
     why: "The airplane still has upward motion as you lower the pitch. It takes time to curve the flight path back to level. A faster climb usually needs more lead.",
     change: "You’re descending instead. On which side of the target altitude do you start leveling off?",
     answer: "Above it. You will keep losing height during the transition. Set the power and attitude needed to hold the altitude and check airspeed before trimming.",
-    find: "level off lead, climb rate, descent rate, pitch and power",
+    find: "level off lead,climb rate,descent rate,pitch and power,best angle vs best rate,VX vs VY",
     source: "AFH 3, 4",
   },
 };

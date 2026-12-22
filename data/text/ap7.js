@@ -36,7 +36,7 @@ export const reasoning = {
     why: "CTAF gives you clues about pilots who transmit on that frequency. A pilot can be on a different channel or flying without a radio. Build a picture from the calls and verify it outside.",
     change: "You hear “final Two Seven” but miss both airport names. Your field also has a 27. What would you do?",
     answer: "Check final, listen and ask for clarification. A nearby airport may share both the frequency and the runway number. Keep clear until you can resolve the conflict.",
-    find: "silent traffic, shared frequency, self announce, radio, final approach",
+    find: "silent traffic,shared frequency,self announce,radio,final approach,nobody answers on CTAF,no radio traffic,NORDO,quiet frequency,CTAF calls",
     source: "AIM 4-1-9",
   },
   "rwy": {
@@ -52,7 +52,7 @@ export const reasoning = {
     why: "The overflight keeps you clear of the pattern only while you stay above it. Descending early can hide another airplane beneath you as you converge.",
     change: "The trainers fly at 1,000 feet AGL. Jets fly at 1,500. Is 1,500 a good place for the high crossing?",
     answer: "That would put you at jet pattern altitude. Check the published procedures, sky and airspace. Plan a genuinely clear overflight or stay outside and choose another safe route to the entry.",
-    find: "midfield, teardrop, overfly, jet pattern, traffic pattern altitude, 45 degree entry",
+    find: "midfield,teardrop,overfly,jet pattern,traffic pattern altitude,45 degree entry,cross midfield,midfield crossing,overfly midfield,enter on the 45",
     source: "AFH 8",
   },
   "twr": {

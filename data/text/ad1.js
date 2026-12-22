@@ -47,7 +47,7 @@ export const reasoning = {
     why: "Repeated slips give you evidence about your attention. Fatigue and stress can both disrupt concentration, and fatigue can make your own assessment less reliable.",
     change: "A passenger offers to handle the radio. Would that solve the effects of a three-hour night?",
     answer: "No. Extra help might reduce workload, but you still have to fly and make decisions. Rest and reassess before committing.",
-    find: "IMSAFE, sleep loss, fatigue, pilot fitness, distraction, self assessment",
+    find: "IMSAFE,sleep loss,fatigue,pilot fitness,distraction,self assessment,IMSAFE checklist,personal checklist",
     source: "PHAK 2 · AIM 8-1-1",
   },
   "pave": {

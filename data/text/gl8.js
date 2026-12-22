@@ -125,7 +125,7 @@ export const reasoning = {
     why: "A report can cover several layers and the call can come later. Check the altitude in the condition group as well as the altitude of the initial encounter.",
     change: "Two aircraft report different rides at the same spot. A jet was smooth at 15,000 ft. A Skyhawk at 5,000 ft reports moderate turbulence ten minutes later. You fly a trainer at 5,500 ft. Which carries more weight?",
     answer: "The recent trainer report is closer in altitude, time and aircraft type. Plan for a rough ride in that region and look for safer options. One smooth report higher up cannot resolve the risk below.",
-    find: "pilot report decoding, UA UUA, PIREP altitude turbulence, /TB, /FL",
+    find: "pilot report decoding,UA UUA,PIREP altitude turbulence,/TB,/FL,pilot report,submit a PIREP,give a PIREP,file a PIREP,make a pilot report,report turbulence",
     source: "AIM 7-1-18 · AWH 24.5",
   },
   "obs": {

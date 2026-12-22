@@ -53,6 +53,7 @@ const guides = [
   ["gl13/block", "blocked pitot tube|static blockage|pitot blockage|blocked static port"],
   ["wx4/da", "density altitude|high da"],
   ["wx4/eff", "climb rate|climb gradient|rate of climb|climb performance"],
+  ["gl14/lost", "get lost|lost|lost procedures|unsure of position|lost in flight"],
   ["gl14/gps", "gps jamming|gps interference|gps spoofing|lost gps"],
   ["gl14/wind", "wind triangle|wind correction angle|wind drift|drift angle|heading|track|course|heading vs track"],
   ["gl14/vor", "cone of confusion|station passage|homing|adf|rmi"],
@@ -60,6 +61,7 @@ const guides = [
   ["gl4/row", "right of way|who has priority"],
   ["ap2/disp", "displaced threshold|runway arrows"],
   ["ap6/gun", "light gun signals|light gun|light signals"],
+  ["gl11/current", "flight review|biennial flight review|bfr|24 calendar months|flight review expiration"],
   ["gl11/course", "checkride|practical test|dpe|part 61 vs part 141"],
   ["gl11/system", "fsdo|faasteam|flight standards district office|where to find regulations"],
   ["gl16/auto", "automation management|automation bias|mode awareness"],
@@ -86,14 +88,29 @@ let definitions = getDefinitions();
 const pageText = pages => Object.fromEntries(Object.entries(pages).map(([id, raw]) => [id, {
   raw, words: " " + normalize(raw) + " "
 }]));
-let ready, pending;
+// Precompute the small heading index once. A search runs on every keystroke.
+const headings = Object.fromEntries(Object.entries(index.lessons).map(([id,sections])=>{
+  const {code, title, short} = LESSONS[id];
+  return [id,{
+    title: normalize(title), words: normalize([code,title,short].join(" ")),
+    sections: sections.map(([sid,label,t],i)=>({
+      page:id+"/"+sid, line:code+" · "+title+" · page "+(i+1), title:t||label,
+      heading:normalize(t),words:normalize(t+" "+label),
+      description:code+" · Teaching view · "+(t||label)
+    }))
+  }];
+}));
+let ready, pending, discussions;
 export function loadSearchText() {
   if (!pending) pending = Promise.all([
     import("../../data/searchpages.js?v=c7741bf882").then(m => pageText(m.default)).catch(() => null),
     import("../../data/phak-pages.js?v=c7741bf882").then(m => indexHandbook(m.default)).catch(() => null),
     import("../../data/handbook-topics.js?v=c7741bf882").then(m => indexTopics(m.default)).catch(() => null),
+    import("../../data/teaching-index.js?v=c7741bf882").catch(()=>null),
+    import("./study-search.js?v=c7741bf882").catch(()=>null),
     loadDictionary().then(() => { definitions = getDefinitions(); })
-  ]).then(([text]) => {
+  ]).then(([text,,,prompts,search]) => {
+    if (prompts && search) discussions=search.compileDiscussions(prompts.default,text,headings,destinations,normalizeQuery);
     if (!text) pending = null;
     ready = text;
     return text;
@@ -117,23 +134,26 @@ export function searchCourse(q, ids, texts = ready) {
   const named = findDefinition(q) || findDefinition(query);
   const entry = dictionary.get(named);
   const topic = destinations.get(query.replace(/^the /, "")) || (entry && destinations.get(normalize(entry.term))) || (entry?.page ? [entry.page] : []);
-  const has = s => tokens.every(t => s.includes(t));
   // Short codes and interior words must match whole words. Permit a final
   // unfinished word while typing, without conflating "cover" and "recovery".
   const inText = words => tokens.every((t, i) =>
     words.includes(" "+t+" ") || (t.length >= 4 && i === tokens.length-1 && words.includes(" "+t)));
-  const out = [];
+  const has = s => inText(" "+s+" ");
+  const out = [], figures = [];
+  const canonical=entry?normalizeQuery(entry.term):"";
+  const rank=discussions?.(query,canonical);
   for (const id of ids) {
     const L = LESSONS[id];
-    const title = normalize(L.title);
-    if (has(normalize([L.code, L.title, L.short].join(" ")))) {
+    const {title, words, sections} = headings[id];
+    if (has(words)) {
       out.push({ k:"Lesson", href:"#/lesson/"+id, t:L.title,
         s:L.code+" · Stage "+(L.stage || 1)+(L.short ? " · "+L.short : ""), w:title === query ? 1 : has(title) ? 3 : 6 });
     }
-    (index.lessons[id] || []).forEach(([sid, label, title], i) => {
-      const page = id+"/"+sid, intended = topic.indexOf(page);
-      const titleHit = has(normalize(title));
-      const meta = titleHit || has(normalize(title+" "+label));
+    sections.forEach(({page,title,heading,words,line}) => {
+      const intended = topic.indexOf(page);
+      const related=rank?.(page,figures);
+      const titleHit = has(heading);
+      const meta = titleHit || has(words);
       const body = texts?.[page];
       let w;
       if (intended >= 0) w = intended / 10;
@@ -141,9 +161,10 @@ export function searchCourse(q, ids, texts = ready) {
       else if (meta) w = 5;
       else if (body && query.length >= 3 && body.words.includes(" "+query+" ")) w = 7;
       else if (body && query.length >= 4 && inText(body.words)) w = 9;
-      else return;
-      const summary = intended >= 0 || meta ? L.title+" · page "+(i+1) : excerpt(body.raw, tokens);
-      out.push({ k:"Page", href:"#/lesson/"+page, t:title || label, s:L.code+" · "+summary, w });
+      else if (related == null) return;
+      if(related!=null) w=Math.min(w??Infinity,related);
+      const s = intended >= 0 || meta || w===related ? line : L.code+" · "+excerpt(body.raw,tokens);
+      out.push({ k:"Page", href:"#/lesson/"+page, t:title, s, w });
     });
   }
   for (const {key, entry, name, also, def, words} of definitions) {
@@ -153,5 +174,7 @@ export function searchCourse(q, ids, texts = ready) {
     out.push({ k:"Term", term:key, t:entry.term, s:def.length > 90 ? def.slice(0,88)+"…" : def,
       w:exact ? -1 : name.startsWith(query) ? 3 : match ? 6 : 8 });
   }
+  // Keep precise teaching hits without crowding out definitions and reading.
+  out.push(...figures.sort((a,b)=>a.w-b.w).slice(0,3));
   return out.sort((a,b) => a.w-b.w).slice(0,30);
 }
