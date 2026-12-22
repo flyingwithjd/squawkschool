@@ -64,27 +64,30 @@ function plan(parent,F,wca) {
     line(g,"M0 132 V-131",cool,2.4,{"stroke-dasharray":"6 5"});
     line(g,"M-6 -123 L0 -134 6 -123",cool,2.4);
   } else {
-    s("rect",{x:-19,y:-124,width:38,height:248,fill:"#28374b",stroke:"#8ba4c0"},g);
-    line(g,"M-16 -122V122M16 -122V122","#a9bbce",1);
-    line(g,"M0 -86 V86",INK,1.6,{"stroke-dasharray":"8 6"});
+    // Keep all runway paint inside a 101-unit radius. Even a wind
+    // directly along the centerline must leave both numbers readable.
+    s("rect",{class:"dial-runway",x:-19,y:-98,width:38,height:196,fill:"#28374b",stroke:"#8ba4c0"},g);
+    line(g,"M-16 -96V96M16 -96V96","#a9bbce",1);
+    line(g,"M0 -60 V60",INK,1.6,{"stroke-dasharray":"8 6"});
     for(let i=-4;i<=4;i++)if(i) {
       const x=i*3.25;
-      line(g,`M${x} -120 v10 M${x} 120 v-10`,INK,1.85);
+      line(g,`M${x} -94 v10 M${x} 94 v-10`,INK,1.85);
     }
     near=s("g",{},g);
     far=s("g",{},g);
   }
   const airplane=s("g",{},g);
   if(wca)line(airplane,"M0 -34 V-127",INK,2);
-  topPlane(s("g",{transform:"scale(.13)"},airplane),{stroke:"#d5e5f2",w:7,fill:"#162638"});
+  topPlane(s("g",{transform:wca?"scale(.13)":"scale(.119)"},airplane),{stroke:"#d5e5f2",w:7,fill:"#162638"});
   const wind=s("g",{},g);
   // This fixed-length pointer identifies the source. The adjacent velocity
   // plot shows magnitude to scale.
-  line(wind,"M0 -130 V-82","#0b121c",8);
-  line(wind,"M0 -130 V-82",ACC,4);
-  s("path",{d:"M-8 -84 L0 -68 8 -84Z",fill:ACC,stroke:"#0b121c","stroke-width":1},wind);
-  s("circle",{cx:0,cy:-134,r:6,fill:ACC,stroke:"#161b22","stroke-width":2},wind);
-  const grip=s("circle",{cx:0,cy:-124,r:28,fill:"transparent"},wind);
+  const tip=wca?-68:-105,shaft=`M0 -132V${tip-13}`;
+  line(wind,shaft,"#0b121c",8);
+  line(wind,shaft,ACC,4);
+  s("path",{class:"dial-tip",d:`M-8 ${tip-14} L0 ${tip} 8 ${tip-14}Z`,fill:ACC,stroke:"#0b121c","stroke-width":1},wind);
+  s("circle",{cx:0,cy:-135,r:6,fill:ACC,stroke:"#161b22","stroke-width":2},wind);
+  const grip=s("circle",{cx:0,cy:-122,r:31,fill:"transparent"},wind);
   grip.style.cssText="touch-action:none;cursor:grab";
   return {g,grip,update(course,kt,t) {
     turn(rim,-course);
@@ -94,8 +97,8 @@ function plan(parent,F,wca) {
     }
     if(near && near.dataset.course!==String(course)){
       near.dataset.course=course;
-      near.innerHTML=paintNumber(runway(course),0,105,0,.26,INK);
-      far.innerHTML=paintNumber(runway(course+180),0,-105,180,.26,INK);
+      near.innerHTML=paintNumber(runway(course),0,79,0,.26,INK);
+      far.innerHTML=paintNumber(runway(course+180),0,-79,180,.26,INK);
     }
     turn(airplane,wca?t.correction:0);
     turn(wind,t.angle);turn(air,t.angle);

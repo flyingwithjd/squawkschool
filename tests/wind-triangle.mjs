@@ -93,6 +93,29 @@ try {
       await fill(1,wd);await check();
     }
     if(width<=600)await tap(btn("Plan view"));
+    // Sweep every wind bearing against one runway. All other runway
+    // assignments rotate the same dial in multiples of this 5° step.
+    const blocked=await v.evaluate(root=>{
+      const wind=root.querySelectorAll("input")[1],saved=wind.value;
+      const strip=root.querySelector(".dial-runway"),tip=root.querySelector(".dial-tip");
+      const failures=[];
+      for(let n=0;n<360;n+=5){
+        wind.value=n;
+        wind.dispatchEvent(new Event("input",{bubbles:true}));
+        const bounds=strip.getBBox();
+        const m=strip.getCTM().inverse().multiply(tip.getCTM());
+        for(let k=0;k<=24;k++){
+          const p=tip.getPointAtLength(tip.getTotalLength()*k/24).matrixTransform(m);
+          if(p.x>bounds.x-2&&p.x<bounds.x+bounds.width+2&&p.y>bounds.y-2&&p.y<bounds.y+bounds.height+2){
+            failures.push(n);break;
+          }
+        }
+      }
+      wind.value=saved;
+      wind.dispatchEvent(new Event("input",{bubbles:true}));
+      return failures;
+    });
+    assert.deepEqual(blocked,[],"Wind pointer obscures runway paint");
     await fill(1,90);
     if(!touch){
       const grip=v.locator('circle[fill="transparent"]');
