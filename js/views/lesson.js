@@ -24,7 +24,7 @@ import { allLabel, withQuiz } from "./practice.js?v=c7741bf882";
 import { mergeSections } from "./merge-sections.js?v=c7741bf882";
 import { PAGE_ORDER } from "../../data/order.js?v=c7741bf882";
 import { progressMenu, readingHtml } from "./progmenu.js?v=c7741bf882";
-import { lessonReading, parseSrc } from "../core/reading.js?v=c7741bf882";
+import { lessonReading, parseSrc, pohLocator } from "../core/reading.js?v=c7741bf882";
 import { figLinks } from "./figview.js?v=c7741bf882";
 import { accLinks } from "./accidents.js?v=c7741bf882";
 export { mergeSections };
@@ -319,11 +319,13 @@ export function renderPage(sec, S0, terms = autoTerms, lesson = null, target, re
     k.append(content);
     const tag = S0.label.split(" · ").slice(1).join(" · ");
     const sources = [tag,...reasons.map(r=>r?.source),...Array.from(sec.querySelectorAll(".prose .src"),n=>n.textContent)];
-    const refs = new Map();
+    const refs = new Map(), pohSections = new Set();
     for (const tag of sources) for (const ref of parseSrc(tag)) {
       if (ref.book !== "ACS" && ref.url) refs.set(ref.id,ref);
+      if (ref.book === "POH") for (const section of ref.secs) pohSections.add(section);
     }
     if (tag) k.append(h("p", {class:"src"},tag));
+    if (pohSections.size) k.append(h("p",{class:"src"},pohLocator(pohSections)));
     if (refs.size) {
       const links = h("div",{class:"lesson-refs"});
       const anchors = [...refs.values()].map(ref=>h("a",{href:ref.url,target:"_blank",rel:"noopener",

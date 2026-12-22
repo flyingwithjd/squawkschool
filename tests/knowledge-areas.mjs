@@ -23,13 +23,24 @@ const { S, importJSON, exportJSON, reset } = await load("js/core/store");
 const { recordAttempt, PAR_TITLE, ktHistory } = await load("js/core/kthist");
 
 const all = new Set(ORDER.flatMap(id => pagesOf(id).map(page => id+"/"+page.id)));
-const { parseSrc, lessonReading } = await load("js/core/reading");
+const { parseSrc, lessonReading, pohLocator } = await load("js/core/reading");
 const { transfers } = await load("data/transfer");
 const cited = Object.values(QUESTIONS);
 for (const id of ORDER) {
   const { reasoning } = await load("data/text/"+id);
   for (const src of LESSONS[id].refs||[]) cited.push({id,src});
-  for (const [key,row] of Object.entries(reasoning||{})) cited.push({id:id+"/"+key,src:row.source});
+  for (const [key,row] of Object.entries(reasoning||{})) {
+    cited.push({id:id+"/"+key,src:row.source});
+    for(const [name,focus] of Object.entries(row.topics||{}))
+      cited.push({id:id+"/"+key+"/"+name,src:focus.source});
+  }
+  for(const page of (await loadLesson(id)).sections) {
+    const section = id + "/" + page.id;
+    const tag = page.label.split(" · ").slice(1).join(" · ");
+    if(tag)cited.push({id:section,src:tag});
+    const prose = [page.first?.text,page.body,page.body2].join(" ");
+    for(const m of prose.matchAll(/<span class="src">([^<]+)<\/span>/g))cited.push({id:section,src:m[1]});
+  }
 }
 for (const [id,row] of Object.entries(transfers)) cited.push({id:"transfer/"+id,src:row[4]||QUESTIONS[id]?.src});
 for (const it of cited) {
@@ -38,7 +49,9 @@ for (const it of cited) {
   for (const r of refs) {
     assert.ok(r.title && r.chapter, it.src);
     if (r.book==="POH") continue;
-    if (r.book==="Garmin") {
+    if(r.id==="breathing") {
+      assert.equal(r.url,"https://www.anzcor.org/home/first-aid/guideline-9-2-8-first-aid-management-of-rapid-breathing-including-panic-attack");
+    } else if (r.book==="Garmin") {
       assert.equal(r.id,"garmin-nav-iii");
       assert.match(r.url,/^https:\/\/static\.garmincdn\.com\/pumac\/G1000%3ACessnaNavIII_CockpitReferenceGuide_.*\.pdf#page=68$/);
     } else assert.match(r.url,/^https:\/\/(?:www\.(?:faa|ecfr|fda|cdc|weather|ntsb)|www\.wpc\.ncep\.noaa|aviationweather|asrs\.arc\.nasa|www1\.grc\.nasa|www\.noaa|drs\.faa)\.gov\//,it.src);
@@ -56,6 +69,13 @@ assert.deepEqual(sourceIDs("PHAK Ch 1, 3; Glossary"),["phak1","phak3","phak-glos
 assert.deepEqual(sourceIDs("PHAK Appendix C · AIM 2-3"),["phak-app-C","aim2-3"]);
 assert.deepEqual(parseSrc("C172S POH Fig 2-1, 2-2; Sec 4")[0].secs,[2,4]);
 assert.deepEqual(sourceIDs("C172S POH § 7"),["poh"]);
+assert.deepEqual(parseSrc("C172S POH 7 · C172S NAV III POH 2, 7")[0].secs,[2,7]);
+assert.deepEqual(parseSrc("C172S POH 1, Fig 2-2, Sec 5")[0].secs,[1,2,5]);
+assert.deepEqual(parseSrc("C172S POH · Performance specifications, §§4, 5")[0].secs,[4,5]);
+assert.deepEqual(parseSrc("POH 1 · PHAK Fig 5-3").find(r=>r.book==="POH").secs,[1]);
+assert.equal(pohLocator([7,1,7]),"Check your POH · §§ 1, 7");
+assert.deepEqual(sourceIDs("FAA-CT-8080-2H Figures 32 and 33"),["supplement-32","supplement-33"]);
+assert.deepEqual(sourceIDs("FAA Guide for Aviation Medical Examiners · Do Not Issue"),["ame-dni"]);
 assert.deepEqual(parseSrc("C172S 172SIMAUS-03 §4")[0].secs,[4]);
 assert.deepEqual(parseSrc("AWH 10, 19, 22").map(r=>r.url.split("#")[1]),["page=116","page=233","page=256"]);
 assert.equal(parseSrc("AWH 20")[0].title,"Icing");

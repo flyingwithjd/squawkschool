@@ -72,6 +72,13 @@ for(const mission of MISSIONS) {
 }
 assert.deepEqual(sizes,[120,120,120,0]);
 assert.equal(asked.size,360);
+const {transfers} = await load("data/transfer");
+for (const id of asked) {
+  const row = transfers[id];
+  assert.ok(row && row.slice(0,4).length === 4 && row.slice(0,4).every(s => s.trim()), "Missing follow-up for "+id);
+  assert.notEqual(row[0], QUESTIONS[id].q, "Repeat prompt for "+id);
+  assert.notEqual(row[1],row[2], "Duplicate choices for "+id);
+}
 const figures = new Set([...asked].flatMap(id=>QUESTIONS[id].fig || []));
 assert.deepEqual(figures,new Set(Object.keys(FIGS).map(Number)));
 assert.equal([...asked].filter(id=>QUESTIONS[id].fig).length,20);

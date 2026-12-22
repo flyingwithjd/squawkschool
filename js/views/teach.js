@@ -2,7 +2,7 @@
 // to the lesson, submits a check or marks a saved checklist complete.
 import { loadLesson, lessonVisual, pageCases } from "./lesson.js?v=c7741bf882";
 import { icon, copyPageLink, followInspection } from "./study-tools.js?v=c7741bf882";
-import { parseSrc } from "../core/reading.js?v=c7741bf882";
+import { parseSrc, pohLocator } from "../core/reading.js?v=c7741bf882";
 import { h } from "../core/util.js?v=c7741bf882";
 import { LESSONS } from "../../data/catalog.js?v=c7741bf882";
 
@@ -78,7 +78,7 @@ export async function prepareTeaching(id,sid,tab,focus) {
       sources.replaceChildren(h("span",{class:"label"},"Sources"));
       for(const ref of parseSrc(reason.source)) {
         sources.append(ref.url?h("a",{href:ref.url,target:"_blank",rel:"noopener",title:ref.title},ref.chapter+" ↗"):
-          h("span",{},ref.chapter));
+          h("span",{},ref.book==="POH"?pohLocator(ref.secs):ref.chapter));
       }
       if(sources.childElementCount===1)sources.append(h("span",{},reason.source));
     }

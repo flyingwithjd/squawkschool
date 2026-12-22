@@ -1,13 +1,14 @@
 // Optional, unscored practice after a miss or an uncertain answer. Load only
 // on request. Closing the sheet returns to the same explanation and scroll.
 import { h, shuffle } from "../core/util.js?v=c7741bf882";
-import { parseSrc } from "../core/reading.js?v=c7741bf882";
+import { parseSrc, pohLocator } from "../core/reading.js?v=c7741bf882";
 import { transfers } from "../../data/transfer.js?v=c7741bf882";
 
 function citations(value) {
   const list=h("div",{class:"lesson-refs"});
   for (const row of parseSrc(value || "")) {
     if (row.url) list.append(h("a",{target:"_blank",rel:"noopener",href:row.url,title:row.title},row.chapter+" ↗"));
+    else if(row.book==="POH")list.append(h("span",{class:"src"},pohLocator(row.secs)));
   }
   return list.childElementCount ? list : h("p",{class:"src"},value);
 }

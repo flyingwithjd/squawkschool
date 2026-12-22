@@ -8,7 +8,7 @@ export default {
       body2: `<p><strong>In an emergency requiring immediate action in flight,</strong> the PIC can deviate from Part 91 to the extent necessary. If you deviate from a clearance or instruction, tell ATC as soon as possible. Send a written report of the rule deviation if the FAA requests it.</p>
 <p>ATC gives you emergency priority without a rule deviation? If ATC requests a detailed report, submit it within 48 hours to that facility’s manager. <span class="src">14 CFR 91.3, 91.123(c)–(d)</span></p>`,
       kdr: { k: "Pilot-in-command responsibilities.", d: "Determine the airplane is airworthy.", r: "Accepting an unairworthy airplane.", codes: ["PA.I.B.K1e", "PA.I.B.S2", "PA.II.A.K2"] } },
-    { id: "docs", label: "Documents · ARROW", title: "Required aircraft documents (ARROW)",
+    { id: "docs", label: "ARROW · 14 CFR 91.203", title: "Required aircraft documents (ARROW)",
       body: `<p>You find a handbook for the right model in the seat pocket, but the panel has a different autopilot. Check the manual against the airplane’s serial number, revisions and installed equipment.</p>
 <p>Use [[ARROW]] to find the documents. The rule behind each letter tells you where to look and when it applies.</p>
 <ul><li>Display the current [[airworthiness certificate]] at the cabin or cockpit entrance, legible to passengers or crew.</li>
@@ -19,7 +19,7 @@ export default {
       body2: `<p><strong>Back to that autopilot.</strong> Check Section 9 in a standard POH for the applicable [[flight manual supplement]]. Read the installed unit’s limits and emergency procedures. A generic study handbook can leave those out. The maintenance logbooks usually stay on the ground. <span class="src">14 CFR 91.203, 91.9, 47.40, 47.41 · 47 CFR 87.18 · PHAK 9</span></p>`,
       viz: { type: "mnemo", opts: { set: "arrow" } },
       kdr: { k: "Location and expiration of required certificates.", d: "Locate the airworthiness and registration documents.", r: "Missing documents.", codes: ["PA.I.B.K1a", "PA.I.B.S1", "PA.I.B.K4"] } },
-    { id: "insp", label: "Inspections · AV1ATE", title: "Required inspections (AV1ATE)",
+    { id: "insp", label: "AV1ATE · 14 CFR 91.409", title: "Required inspections (AV1ATE)",
       body: `<p><strong>Who supplied the airplane?</strong> Two pilots fly identical trainers with paid instructors. One brings their own airplane. The other pays a school that provides instruction and the airplane. For a typical trainer on annual inspections, the second operation triggers the 100-hour rule. Paying a CFI alone doesn’t.</p>
 <p>Start with the records. An [[annual inspection]] normally covers 12 calendar months. Find the type of inspection, completion date, total [[time in service]], signature, certificate details and return-to-service decision. Check later entries too. <span class="src">14 CFR 43.11, 91.417</span></p>
 <p>For passenger carriage for hire or paid instruction in an airplane the provider supplies, check for an annual or [[100-hour inspection]] within 100 hours in service. An annual can satisfy both. A routine 100-hour entry leaves the annual due date alone.</p>

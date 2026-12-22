@@ -37,6 +37,7 @@ const references = [
   [/\bAC 150\/5340-30J\b/i, "papi-aim", "AC 150/5340-30J", "Aiming angles for two-light and four-light PAPIs", "documentLibrary/media/Advisory_Circular/150-5340-30j.pdf#page=108"],
   [/FAA Order 7930\.2U/i, "notam-order", "FAA Order 7930.2U", "Notice to Airmen", "air_traffic/publications/atpubs/notam_html/index.html"],
   [/FAA Safety Briefing Mar\/Apr 2024/i, "brief2403", "FAA Safety Briefing", "True and magnetic wind directions", "sites/faa.gov/files/Safety_Briefing_MarApr2024.pdf#page=24"],
+  [/FAA Guide for Aviation Medical Examiners · Do Not Issue/i, "ame-dni", "FAA medications", "AME guide · Do Not Issue medications", "ame_guide/media/ame_guide.pdf#page=590"],
   [/FAA AME Guide/i, "ame", "FAA AME Guide", "Guide for Aviation Medical Examiners · Motion sickness medication", "ame_guide/media/ame_guide.pdf#page=627"],
   [/FAA OTC Medications Reference Guide/i, "otc-pilots", "FAA OTC guide", "Over-the-counter medicines and pilot waiting times", "pilots/medical_certification/media/OTCMedicationsforPilots.pdf#page=2"],
   [/FAA CAMI cold survival/i, "cami-cold", "FAA CAMI", "Basic Survival Skills for Aviation · Coldland survival", "pilots/training/airman_education/media/CAMISurvivalManual.pdf#page=50"],
@@ -111,9 +112,11 @@ export function parseSrc(str) {
   }
   if (/\bAWH\s+App(?:endix)?\.?\s+A\b/i.test(s))
     add("awha","AWH",29,"AWH App A","Cloud types",weatherPDF+"#page=473");
-  for (const m of s.matchAll(/\bFAA(?:-CT-8080-2H)?[ ,]+Fig(?:ure)?\.?\s*(\d+)/gi)) {
-    const n=+m[1],fig=FIGS[n];
-    if(fig)add("supplement-"+n,"FAA",100+n,"FAA Figure "+n,fig.t,figLink(n));
+  for (const m of s.matchAll(/\bFAA(?:-CT-8080-2H)?[ ,]+Fig(?:ure)?s?\.?\s*(\d+(?:\s*(?:,|&|and)\s*\d+)*)/gi)) {
+    for (const n of nums(m[1])) {
+      const fig=FIGS[n];
+      if(fig)add("supplement-"+n,"FAA",100+n,"FAA Figure "+n,fig.t,figLink(n));
+    }
   }
   if (/\bNWSI 10-813\b/.test(s))add("nws-taf","Weather",3,"NWSI 10-813","Terminal aerodrome forecasts","https://www.weather.gov/media/directives/010_pdfs/pd01008013curr.pdf"+(/B2\.9\.3\b/.test(s)?"#page=25":""));
   for (const [book,url] of [["IFH",ifhURL],["RMH",riskURL],["AWH",weatherURL],["AFH",FAA+"/regulations_policies/handbooks_manuals/aviation/airplane_handbook"]]) {
@@ -172,16 +175,32 @@ export function parseSrc(str) {
     add(id,"FAA",references.findIndex(row=>row[1]===id),chapter,title,url);
   }
   if (/\bACS\b|FAA-S-ACS/.test(s)) add("acs","ACS",0,"Private Pilot ACS","Airman Certification Standards (FAA-S-ACS-6C)",FAA+"/training_testing/testing/acs/private_airplane_acs_6.pdf");
-  const poh = s.match(/POH\s*§*\s*(?:Sec(?:tion)?s?\.?\s*)?(\d+(?:\s*(?:,|&|and)\s*\d+)*)/i);
-  if (/\bPOH\b/.test(s)) {
-    const secs = new Set(poh ? nums(poh[1]) : []);
-    for (const m of s.matchAll(/\bFig(?:ure)?\.?\s*(\d)-\d+|[;·]\s*Sec(?:tion)?\.?\s*(\d)\b/gi))
-      secs.add(+(m[1]||m[2]));
-    add("poh","POH",0,"Your airplane's POH","Check the applicable handbook",null,[...secs]);
+  if (/\bPOH\b/i.test(s)) {
+    // A second section can be in a separate POH citation. Limit short
+    // forms to their own source so an adjacent PHAK figure stays separate.
+    const secs = new Set();
+    let manual = false;
+    for (const part of s.split(/\s*[;·]\s*/)) {
+      if (/\bPOH\b/i.test(part)) manual = true;
+      else if (!/^(?:Fig(?:ure)?\.?|Sec(?:tion)?s?\.?|§+|Performance specifications|Supplement\b)/i.test(part)) manual = false;
+      if (!manual) continue;
+      for (const m of part.matchAll(/(?:\bPOH\b|\bSec(?:tion)?s?\.?|§+|\bFig(?:ure)?\.?)\s*([1-9](?![\d.])(?:\s*(?:,|&|and)\s*[1-9](?![\d.]))*)/gi)) {
+        for (const n of nums(m[1])) secs.add(n);
+      }
+      if (/\bsupplements?\b/i.test(part)) secs.add(9);
+    }
+    add("poh","POH",0,"Your airplane's POH","Check the applicable handbook",null,[...secs].sort((a,b)=>a-b));
   }
   return [...out.values()];
 }
 
+
+// Aircraft manuals depend on model and serial number. Point students to
+// the section in their own book, even if the same topic has an FAA link.
+export function pohLocator(sections) {
+  const ids = [...new Set(sections)].sort((a,b)=>a-b);
+  return ids.length ? "Check your POH · "+(ids.length===1?"§ ":"§§ ")+ids.join(", ") : "Check your airplane’s POH";
+}
 
 const lessonLabel = (lid) => (LESSONS[lid] && LESSONS[lid].code) || lid;
 // Merge entries into a map: id -> { ...entry, weakCount, count, lessons:Set, sampleTopics:Set, secs:Set }

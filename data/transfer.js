@@ -1432,6 +1432,12 @@ export const transfers = {
     "They border pavement intended for aircraft", "They indicate a runway hold within 150 ft",
     "The dashes that warn of a runway flank the centerline. A dashed double edge marks usable adjoining pavement. Check the route before turning.", "AIM 2-3-4"
   ],
+  "ap3r-01": [
+    "A private pilot familiar with LAHSO has 2,800 ft from the threshold to the hold point. Touchdown would be 900 ft past the threshold. How much pavement would remain to stop?",
+    "1,900 ft", "2,800 ft",
+    "The first 900 ft are already behind the wheels. That leaves 1,900 ft to the hold point. Before accepting, check the whole landing distance with a margin for today’s conditions. A student pilot should decline.",
+    "AIM 4-3-11"
+  ],
   "fg64-1": [
     "You’re offered a landing that would require stopping before the same intersection at D. What should a student pilot do?",
     "Decline and request a different clearance", "Accept if there’s room before D",
