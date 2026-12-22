@@ -30,11 +30,28 @@ function manyDays(start,days,selected){
       return (selected===j+1?rect(x-8,y-10,16,13,gold,3):"")+label(x,y,j+1,selected===j+1?bg:ink,11.2);
     });
 }
-const lowWing=(x,y)=>at(x,y,0,.96,
-          solid("M-50 7L-48 -13H-42L-35 -2 -13 -3 -4 -13 11 -13 26 -3 42 -2 46 5 43 10H-10Z","#253d56",soft,1.15)+
-          line("M-47 1L42 6M-37 -2L-43 -12M47 -7V19M-58 0H-35M-5 10L-7 17M34 10V17M41 0V9",soft)+
-          solid("M-9 -4L-2 -11H10L19 -4Z",bg,soft)+line("M6 -12V-4M-1 -11L-2 -4",soft)+
-          solid("M-14 5H12L21 10H-15Z","#263e57",gold)+dot(-7,18,3.5,bg,soft)+dot(34,18,3,bg,soft));
+// Warrior II profile for the make-and-model comparison (PA-28-161,
+// VB-1180 Fig 1-1). Three side windows, an underslung wing, fixed gear
+// and a swept fin distinguish it even on the small endorsement card.
+function lowWing(x,y){
+  const tire=(cx,cy,r)=>dot(cx,cy,r,"#09121e",soft,.94)+dot(cx,cy,r*.54,"#344a63",soft,.75)+dot(cx,cy,.68,ink);
+  const window=d=>solid(d,"#0d1e2f","#b9d3ea",.76);
+  return at(x,y,0,.96,
+    // Far gear behind the fairing. Keep the tire tread on the same datum.
+    line("M7 8L9 15M34 6L36 16",soft,1.6)+line("M33 7L34 14 36 16M6 11L10 12",dim,1)+
+    tire(36,16.6,2.65)+tire(9,16,3.25)+
+    solid("M-47 4L-49 -1 -53 -18Q-53 -20 -51 -20H-46Q-44 -20 -43 -18C-37 -9 -34 -7 -21 -7L10 -10Q21 -11 30 -3L41 -2Q46 -1 44 5L41 8Q19 11 3 10Z","#293e55","#cad9ea",1.04)+
+    line("M-48 -2L-44 -18M-51 -16L-43 -16M-39 -9L-36 -6M-45 -2Q-14 -3 14 -8L18 -8M-48 3L4 7M31 -2L32 8M-42 2L28 5L44 4M-29 -6V4M-21 -6V6M-18 0L28 2",dim,.65)+
+    solid("M-55 0L-44 -1 -39 1 -54 2Z","#233549",soft,.8)+
+    window("M-7 -6L2 -7V-2L-7 -2Z")+window("M4 -7L11 -8V-2L4 -2Z")+
+    window("M13 -8Q18 -9 22 -7L25 -2H13Z")+window("M24 -7L30 -3H27Z")+
+    line("M12 -9L11 7M22 -8L27 -1V8M14 0h2M-6 -6l3 3M6 -7l4 4M16 -7l4 4",soft,.65)+
+    solid("M-5 7L-1 5Q3 3 14 3L23 5Q27 6 25 8L7 9Z","#1a3044",soft,.9)+
+    line("M-4 7H25M1 5L5 8M6 4L11 8M13 4L17 8M18 5L22 8",dim,.6)+
+    solid("M-1 7Q5 2 16 5L19 6 17 7Z","#35445a",gold,.95)+
+    line("M44 2L42 3M45 -11V15M33 0H39",soft,1)+
+    solid("M45 -1Q55 1 52 2L45 4Z","#344d64",soft,.96));
+}
 const plane=(x,y,deg=0,scale=1,c=gold)=>at(x,y,deg,scale,
   solid("M0-16Q3-16 3-8L18-6L19-2L18 0L3 0L1.5 11L7 12L7 15L1 14L0 16L-1 14L-7 15L-7 12L-1.5 11L-3 0L-18 0L-19-2L-18-6L-3-8Q-3-16 0-16Z",navy,c,1.25)
   +line("M-17-2H17M-2-7H2M0 9V15M-5-16H5M-8-5V0M8-5V0",c,.8));
@@ -1186,20 +1203,31 @@ const charts = {
       label(36,111,"20:12")+label(36,130,"Sunset",soft)+label(now,125,"20:29",gold,16)+
       label(264,111,"20:43")+label(288,130,"Twilight ends",soft,12,"end");
   },
-  landingTask(i) {
-    const c=[gold,risk,cyan][i], tilt=i===2?-6:0, x=i===0?178:150;
-    return ridges(86,24)+rect(0,85,300,63,"#102735",0)+
-      hangar(207,87,.88)+hangar(237,87,.7)+times(12,j=>pine(3+j*6,88,.4+.1*(j%4)))+
-      solid("M131 84H169L257 148H43Z","#2a3c50",dim)+
-      line("M132 84L50 148M168 84L250 148M150 85V92M150 95V100M150 133V145",ink,1.5)+
-      times(7,j=>[-1,1].map(s=>line(`M${150+s*(18+j*3.9)} 117l${s*(3+j*.74)} 9`,ink,2.4)).join(""))+
-      label(150,113,"18",ink,14)+
-      times(2,j=>times(6,n=>halo(150+(j?1:-1)*(22+n*n*3.6),85+n*n*2.4,3+n*.4,pale)))+
+  landingTask(i,state,reveal) {
+    const c=[gold,risk,cyan][i], tilt=i===2?-6:0;
+    const x=i===0&&!reveal?178:150;
+    const touching=i===2&&reveal;
+    const runway=touching?"":shortFinal(150,76,145,105,524,18).surface;
+    const background=ridges(76,22)+rect(0,76,300,72,"#102735",0)+
+      hangar(215,86,.81)+hangar(242,86,.69)+times(15,j=>pine(3+j*6,84,.4+.1*(j%4)))+
+      (touching?rect(0,86,300,62,"#2a3c50",0)+
+        solid("M148 91H152L155 114H145Z M144 122H156L159 148H141Z",ink)+
+        line("M15 148L120 86M285 148L180 86M0 103H300M0 136H300",dim,.8):
+        runway);
+    const which=reveal?["Crab into wind","Go around","Left main first"]:["Drifting right","Limit 10 kt","On center"];
+    const angle=tilt*Math.PI/180, z=.80;
+    const touchX=150-z*(31*Math.cos(angle)+37*Math.sin(angle));
+    const groundY=119, cy=groundY-z*(37*Math.cos(angle)-31*Math.sin(angle));
+    const body=touching?
+      line("M113 119H188","#112437",2)+tailView(150,cy,tilt,z)+
+        dot(touchX,groundY,11,gold+"29")+line(`M${touchX-12} ${groundY}h24`,gold,1.5)+dot(touchX,groundY,3.4,gold,bg,1.2):
+      i===1&&reveal?tailView(150,51,0,.41)+arrow(224,78,244,50,risk,2.1):
+      tailView(x,64,tilt,.56,null,null,reveal?-17:0);
+    return background+body+
       rect(9,6,119,23,bg,5,dim)+label(68,22,["PA.IV.B.K3","PA.IV.B.R2a","PA.IV.B.S8"][i],c,13.5)+
-      label(289,22,["Drifting right","Limit 10 kt","On center"][i],ink,13,"end")+
+      label(289,22,which[i],ink,13,"end")+
       label(36,43,i===1?"14 kt":"Wind",c,13)+arrow(11,51,55,51,c,1.9)+
-      (i===0?arrow(151,139,179,139,gold):"")+
-      tailView(x,70,tilt,.56);
+      (i===0&&!reveal?arrow(151,97,179,97,gold):"");
   },
   release(i) {
     if(i===0)return rect(18,14,266,128,navy,7,dim)+rect(22,6,255,128,bg,6,soft)+
@@ -1265,14 +1293,17 @@ const charts = {
       dot(x,109,5,gold,bg,1.3)+label(15,136,"Entry",soft,13,"start")+
       label(136,136,age+" days ago",gold,13.8)+label(252,136,"90 days",ink,13.2);
   },
-  soloChange(i) {
+  soloChange(i,state,reveal) {
     if(!i)return times(2,j=>{
-      const c=j?gold:cyan,y=j?58:92,Y=j?110:40,X=13+144*j;
+      const c=j?gold:cyan,y=j?58:92,Y=j?110:40,X=13+144*j,d=j?-1:1;
+      const circuit=`M${X+14} ${y}Q${X+7} ${y} ${X+7} ${y-d*13}V${Y+d*13}
+        Q${X+7} ${Y} ${X+22} ${Y}H${X+109}Q${X+124} ${Y} ${X+124} ${Y+d*13}
+        V${y-d*13}Q${X+124} ${y} ${X+117} ${y}`;
       return rect(X,5,131,138,bg,6,dim)+label(X+65,24,j?"Mill Field":"Lake Field",ink,13)+
         rect(X+14,y-9,103,18,"#2b4056",1,soft)+
-        line(`M${X+38} ${y}h66`,ink,1.2,"5 3")+label(X+26,y+4,"9",ink,12)+
-        line(`M${X+14} ${y}Q${X+7} ${y} ${X+7} ${y+(Y-y)*.3}V${Y}H${X+124}V${y}H${X+117}`,c,1.5)+
-        arrow(X+100,Y,X+78,Y,c)+overhead(X+47,Y,32,-90)+
+        line(`M${X+38} ${y}h67`,ink,1.2,"5 3")+label(X+26,y+4,"9",ink,12)+
+        line(circuit,c,1.5)+arrow(X+100,Y,X+78,Y,c)+overhead(X+47,Y,32,-90).repeat(2)+
+        (reveal?arrow(X+60,y,X+90,y,c)+label(X+65,Y+d*18+4,j?"South":"North",c,12.7):"")+
         label(X+65,135,j?"Right traffic":"Left traffic",c,12.8);
     });
     if(i===1)return times(2,j=>{
@@ -1281,14 +1312,18 @@ const charts = {
         line(`M${x+7} 8V130`,dim)+label(x+65,28,j?"PA-28-161":"172S",c,15)+
         (j?lowWing(x+62,66)
           :aircraft(x+65,65,105))+
-        line(`M${x+17} 99h93m-93 6h74`,dim)+label(x+64,123,j?"Today’s plane":"Your notes",soft,12.3);
+        (reveal?line(j?`M${x+61} 72L${x+56} 79V106`:`M${x+70} 55L${x+116} 41V96L${x+96} 106`,c,1.25)+dot(x+(j?61:70),j?72:55,2.3,c,bg,.6):
+          line(`M${x+17} 99h93m-93 6h74`,dim))+
+        label(x+64,123,reveal?(j?"Low wing":"High wing"):(j?"Today’s plane":"Your notes"),reveal?c:soft,12.3);
     });
     return rect(23,15,254,124,"#15283b",7,dim)+rect(32,10,236,120,bg,4,dim)+
-      rect(99,4,102,14,"#28405b",3,dim)+label(150,40,"Review with instructor",ink,14)+
+      rect(99,4,102,14,"#28405b",3,dim)+label(150,40,reveal?"Reviewed together":"Review with instructor",ink,14)+
       line("M45 50H253M45 86H253",dim,1)+
       rect(46,59,17,17,"#17383e",4,cyan)+line("M49 67L54 72 61 63",cyan,2)+
       label(76,72,"Flight visibility",soft,13.7,"start")+
-      rect(46,97,17,17,"#332e27",4,gold)+label(76,111,"Local radio procedure",gold,13.7,"start");
+      rect(46,97,17,17,reveal?"#17383e":"#332e27",4,reveal?cyan:gold)+
+      (reveal?line("M49 105L54 110 61 101",cyan,2):"")+
+      label(76,111,"Local radio procedure",reveal?soft:gold,13.7,"start");
   },
   rescue(i) {
     if (!i) return horizon()+ground()+

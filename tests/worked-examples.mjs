@@ -50,7 +50,7 @@ try {
           const preview=$(".worked-art svg");
           if(preview.getAttribute("aria-label")!==s.alt)issue("wrong prompt image");
           const before=preview.innerHTML;
-          if(key==="gl9/gear"&&!s.afterAlt)issue("missing flat tire comparison");
+          if(["gl9/gear","gl11/course","gl11/presolo"].includes(key)&&!s.afterAlt)issue("missing comparison after reveal");
           toggle.click();
           if(!why.getBoundingClientRect().height || $(".worked-reason p").textContent!==s.why || toggle.getAttribute("aria-expanded")!=="true") issue("wrong reasoning");
           if($(".worked-ref").href!==new URL((s.source||v.source)[1]).href) issue("source");
