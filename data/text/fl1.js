@@ -69,11 +69,142 @@ export default {
 // Questions for discussion, a causal explanation and a second case with one change.
 export const reasoning = {
   "pre": {
+    initialFinding: "gear",
+    topics: {
+      fuselage: {
+        question: "What does this wrinkle beside the baggage door tell you?",
+        why: "Look along the edge of the door. The skin no longer follows a smooth curve. The skin shares loads with the frame, and the change may extend under the surface. Show the distortion to maintenance.",
+        change: "The door still latches. Does that tell you the structure is sound?",
+        answer: "The latch checks one attachment. It cannot tell you whether the frame or the skin around the opening has been damaged.",
+        find: "wrinkle near baggage door,fuselage crease,skin wrinkle,baggage door damage",
+        source: "AFH 2 · PHAK 3"
+      },
+      wing: {
+        question: "Where has the leading edge changed shape?",
+        why: "Follow the reflection along the wing. The dent interrupts the smooth contour the airflow meets first. A small visible change can also hide damage behind the skin.",
+        change: "The dent has been there for months. How would you check whether it was assessed?",
+        answer: "Ask for the maintenance record and compare the documented location and condition with what you see. Resolve any difference before flight.",
+        find: "wing contour,leading edge inspection,dented wing skin,inspect the wing",
+        source: "AFH 2 · C172S POH Sec 4"
+      },
+      ailerons: {
+        question: "What could stop this aileron before it reaches full travel?",
+        why: "Cloth is caught in the hinge gap. As the surfaces move, the gap changes and can pinch the cloth. Resolve the obstruction and verify full, free and correct travel before flight.",
+        change: "The other aileron moves the right way. Is that enough?",
+        answer: "You need both ailerons to move freely through their range and in the correct directions. Check each side.",
+        find: "cloth in hinge,aileron hinge gap,jammed aileron,aileron travel,control obstruction",
+        source: "AFH 2 · C172S POH Sec 4"
+      },
+      flaps: {
+        question: "How could this twig turn a flap selection into a roll?",
+        why: "The twig lies across a track. If one flap binds while the other extends, the wings can produce different lift and drag. Resolve the obstruction before operating the flaps.",
+        change: "The flap indicator shows the selected setting. What else would you look for?",
+        answer: "Look at the actual positions on both wings. A single indication cannot verify that each track is clear and both flaps agree.",
+        find: "twig in flap track,flap roller,asymmetric flap,stuck flap,split flaps",
+        source: "AFH 2 · PHAK 6"
+      },
+      struts: {
+        question: "Why follow that fine line all the way to the strut fitting?",
+        why: "The wing brace transfers load into the body of the airplane at this attachment. A line starting at the fitting could be a crack. Have maintenance identify it before flight.",
+        change: "The line looks like a scratch in paint. Can you tell how deep it goes from here?",
+        answer: "The surface appearance alone cannot rule out an underlying crack. Show the location to someone qualified to assess the attachment.",
+        find: "cracked lift strut,wing strut fitting,strut attachment inspection,wing brace crack",
+        source: "AFH 2 · PHAK 3"
+      },
+      fuel: {
+        question: "Which liquid in the cup would you investigate first?",
+        why: "Look at the boundary below the blue fuel. Denser water can settle underneath avgas. Follow the handbook’s contamination checks. Keep the airplane grounded if contamination persists.",
+        change: "Next time there is only a clear layer. Can you tell from the missing boundary that the fuel is good?",
+        answer: "A sample can be all water. Verify the expected grade and the identity of the liquid and check every required drain. Resolve any doubt before flight.",
+        find: "fuel sample layers,water under avgas,blue fuel clear layer,sampler cup,all water sample",
+        source: "AFH 2 · C172S POH Sec 4"
+      },
+      empennage: {
+        question: "What still connects this airplane to the ramp?",
+        why: "A line runs from the tail to an anchor. Pulling against it can load the airframe. Confirm all tiedowns are off and the area is clear before moving.",
+        change: "Both wing ropes are coiled beside the airplane. What might still be holding it?",
+        answer: "Check the tail separately and look for chocks and equipment around the wheels. Walk the entire route before moving.",
+        find: "tail tie down,tail tiedown,tail rope,tail still tied,remove tiedowns",
+        source: "AFH 2 · C172S POH Sec 4"
+      },
+      fin: {
+        question: "Where would you compare this crack with the repair record?",
+        why: "Look past the drilled hole at the fin tip. The crack continues beyond it. That is evidence of growth since the repair. Keep the airplane down and show the change to maintenance.",
+        change: "Would an old photo showing the crack ending at the hole make you more comfortable?",
+        answer: "It confirms the crack has grown since that photo. A previous repair cannot clear new damage.",
+        find: "fin crack,vertical stabilizer crack,cracked fin tip,tail tip fairing",
+        source: "AFH 2 · C172S POH Sec 4"
+      },
+      hstab: {
+        question: "Why check for frost on the tail when the wings look clean?",
+        why: "The horizontal stabilizer is also an airfoil. Even a thin rough layer can change the airflow and reduce the tail’s ability to control pitch. Resolve all contamination before flight.",
+        change: "Can the tail be colder than the air above the ramp?",
+        answer: "Yes. Surfaces can cool by radiation, so an air temperature just above freezing does not rule out frost. Check the surfaces themselves.",
+        find: "tail frost,frost on stabilizer,tailplane contamination,frost on the tail,horizontal tail ice",
+        source: "AFH 2 · PHAK 7 · PHAK 12"
+      },
+      rudder: {
+        question: "Which two surfaces does that clamp join?",
+        why: "It bridges the fixed fin and moving rudder. Left in place, it could prevent yaw control or damage the linkage. Remove the gust lock before testing the controls.",
+        change: "The cabin control lock is already in your bag. Why check the tail?",
+        answer: "An external lock is separate from the cabin lock. Account for every restraint, then verify free and correct travel.",
+        find: "rudder gust lock,external control lock,rudder clamp,locked rudder",
+        source: "AFH 2 · C172S POH Sec 4"
+      },
+      elevator: {
+        question: "What is missing at this elevator hinge?",
+        why: "An attachment hole is empty. The remaining hinges might let the elevator move during a ground check, yet the missing fastener changes how loads reach the stabilizer. Stop and get help.",
+        change: "The cockpit controls feel normal. What did that check leave out?",
+        answer: "Movement at the yoke cannot establish the security of each attachment. Inspect the hinges themselves.",
+        find: "elevator hinge,missing hinge fastener,missing hinge pin,loose elevator",
+        source: "AFH 2 · C172S POH Sec 4"
+      },
+      trimtab: {
+        question: "Where does the trim linkage stop?",
+        why: "The end of the rod is beside its attachment. The cockpit control can move without positioning the tab properly. Stop and have the connection checked.",
+        change: "The trim pointer is on the takeoff mark. Why might the tab disagree?",
+        answer: "The pointer tells you the selected position. A broken connection farther along can prevent that selection from reaching the tab.",
+        find: "disconnected trim,trim linkage,trim tab rod,trim pointer,loose trim tab",
+        source: "AFH 2 · C172S POH Sec 4"
+      },
+      powerplant: {
+        question: "Why investigate a fresh drip with plenty of oil aboard?",
+        why: "Start with the source. An oil reading gives the quantity at that moment. If the engine is losing oil, that quantity can change after start. Identify the fluid and resolve any leak.",
+        change: "The bottom of the cowl is dry after a wipe. What evidence would you still report?",
+        answer: "Tell maintenance where the drip appeared, its color and whether it returned. Wiping it away cannot establish that the source is secure.",
+        find: "engine oil drip,oil under cowling,cowl leak,aircraft oil leak,fluid under engine",
+        source: "AFH 2 · C172S POH Sec 4"
+      },
+      engine: {
+        question: "What can go wrong after a good dipstick reading?",
+        why: "The cap is sitting crooked on the filler neck. An unsecured cap can let oil escape. Verify the level and secure the cap as the handbook specifies.",
+        change: "The cap will not seat normally. Would adding more oil fix the concern?",
+        answer: "The problem is retention. Stop and have the cap and filler neck checked before starting.",
+        find: "oil filler cap,loose dipstick,unsecured oil cap,dipstick cap,oil cap crooked",
+        source: "AFH 2 · C172S POH Sec 4"
+      },
+      propeller: {
+        question: "Why look closely at the edge of the blade?",
+        why: "A notch interrupts the smooth edge and concentrates stress. Repeated loads can start a crack there. Stay clear and get a maintenance evaluation.",
+        change: "If the blade still looks straight, does that clear the notch?",
+        answer: "A straight blade can still have a sharp local defect. A pilot’s visual check cannot establish a repair limit.",
+        find: "blade nick,propeller edge damage,prop scratch,propeller inspection,propeller blade defect",
+        source: "AFH 2 · C172S POH Sec 4"
+      },
+      cowling: {
+        question: "What is different about the two engine openings?",
+        why: "One cooling plug is still in place. It can restrict the air carrying heat away from the cylinders. Account for every plug before start.",
+        change: "A streamer is already in the baggage compartment. What else would you check?",
+        answer: "Verify each opening on the airplane. A streamer can come loose, and removing one plug leaves the other to check.",
+        find: "cowl plug,cowling plug,engine inlet cover,red streamer,cooling inlet plug",
+        source: "AFH 2 · C172S POH Sec 4"
+      }
+    },
     question: "The last pilot said the brakes felt fine. Why look behind the wheel?",
     why: "A flight tells you how the brakes worked earlier. A fresh drop at the fitting now could mean hydraulic fluid is escaping. A leak on one side could leave the airplane pulling to the other side when you brake.",
     change: "The tire looks dry and firm. You trace a wet streak back to the brake line. Does a good tire settle it?",
     answer: "No. The tire can hold air while the brake loses fluid. Stop the preflight and get the leak evaluated before taxi. Look at each wheel from both sides when you can.",
-    find: "preflight inspection reasons,preflight defects,uneven braking,brake leak,hydraulic leak,brake fluid,brake line,brake caliper",
+    find: "preflight inspection reasons,preflight defects,uneven braking,brake leak,hydraulic leak,brake fluid,brake line,brake caliper,wet brake hose,wet brake fitting,fluid on tire,leaking caliper",
     source: "AFH 2 · POH 4 · 14 CFR 91.7",
   },
   "crm": {

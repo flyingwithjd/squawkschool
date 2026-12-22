@@ -25,7 +25,7 @@ export const ACTIVITIES = {
   "gl1/engine": ["Move Crank through a full cycle. Watch when the valves open and close.", "Pause near the top of the stroke. Switch burns and compare the pressure curves."],
   "gl1/build": ["Switch between the shells. Which one has stiffeners running nose to tail?", "Select Semimonocoque. Find a spar and a rib on the airplane.", "Switch to A week later. What changed around the rivet?"],
   "gl1/insts": ["Choose Nose up, then compare the Control and Performance groups."],
-  "gl1/walk": ["Open a checklist line, inspect the part and flag anything that needs attention.", "Inspect each finding and decide whether to ground the airplane."],
+  "gl1/walk": ["Open a checklist line, inspect the part and flag anything that needs attention.", "Would you stop or keep checking?"],
   "gl1/ground": ["Follow the highlighted controls through a cold start. Then try a warm start."],
   "gl1/handprop": ["Which two clues could give you false confidence about touching the propeller?"],
   "gl1/wind": ["Keep the wind on the left. Switch from a headwind to a tailwind and watch the yoke."],
@@ -38,7 +38,7 @@ export const ACTIVITIES = {
   "fw1/start": ["Trace the before-start checks on the panel. Identify the fuel selector and the separate shutoff.", "Compare the two interruptions. Find the item you would verify before continuing."],
   "fw1/sec": ["Follow the shutdown steps. Find the ignition, master and control lock."],
   // FL1 · Preflight & Ground Ops
-  "fl1/pre": ["Pick an airplane part. Describe one defect that would make you pause and explain what it could affect."],
+  "fl1/pre": ["Pick a part. Spot the defect and explain the risk."],
   "fl1/crm": ["Compare the photo request with the traffic report. What would you say to the passenger?"],
   "fl1/taxi": ["Trace the taxi route to the first stop. Switch to On Alpha to see it up close."],
   "fl1/run": ["After the run-up, the tower offers a different runway. Compare its length and wind with the one you briefed. The blue arrow shows airflow and gold shows takeoff direction."],

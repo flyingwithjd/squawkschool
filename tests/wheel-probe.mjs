@@ -4,9 +4,9 @@ import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 const base=process.env.BASE||"http://127.0.0.1:8765/";
 const cases=[
-  ["tyre","tread","gl1/walk/view/2","gl1/walk/2"],
+  ["tyre","tread","gl1/walk/view/2/cords","gl1/walk/2"],
   ["brake pads","disc","gl1/subs","gl1/subs/1/wheel"],
-  ["brake line","leak","fl1/pre","fl1/pre"]
+  ["brake line","leak","fl1/pre/view/1/gear","fl1/pre"]
 ];
 await diagramTest(async({p,press,fit,width})=>{
   const requested=[];

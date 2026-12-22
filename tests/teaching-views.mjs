@@ -55,7 +55,8 @@ try{
         await step();
         const viz=find("[data-viz]"),why=find(".teach-reveal"),second=find(".teach-second");
         const open=find(".teach-links a").hash;
-        const target="#/lesson/"+id+"/"+sid+((focus||find(".lesson-pane"))?"/view/"+tab+(focus?"/"+focus:""):"");
+        const finding=focus||reason.initialFinding;
+        const target="#/lesson/"+id+"/"+sid+((finding||find(".lesson-pane"))?"/view/"+tab+(finding?"/"+finding:""):"");
         if(!rendered(viz)||viz.getBoundingClientRect().height<36)issues.push("empty illustration");
         if(open!==target)issues.push("links "+open+" rather than "+target);
         if(!find(".teach-sources").children[1])issues.push("missing reference");

@@ -42,4 +42,14 @@ assert.equal(handbookPage("not in the handbook"), undefined);
 for (const [id, page] of [["gl3m-02","gl3/stab"], ["gl5m-01","gl5/terms"], ["gl8m-02","gl8/metar"]]) {
   assert.equal(secKey(QUESTIONS[id]), page);
 }
+for(const [query,page] of [
+  ["how do I steer a 172S","gl1/c172"],
+  ["the magnetic compass has a large bubble in the liquid","gl1/walk"],
+  ["my starter has disengaged where does the alternator get power","gl1/parts"]
+]){
+  const hits=searchCourse(query,ORDER).filter(h=>h.href);
+  const route="#/lesson/"+page;
+  assert.ok(hits.slice(0,3).some(h=>h.href===route),query+" should find "+page);
+  assert.ok(!searchCourse(query,["wx1"]).some(h=>h.href===route));
+}
 console.log("Ground-school search, generated reading text and practice links passed");

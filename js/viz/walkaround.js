@@ -83,7 +83,7 @@ export const STATIONS = [
         d: "The leading edge is smooth and the warning opening is clear.", bad: false,
         why: "Good visual check. Verify stall warning operation as the handbook requires and finish the rest of the checklist.", p: [1.6,6.73,-5.5] } ] },
 ];
-export function mount(host, {resume, onProgress, teaching} = {}) {
+export function mount(host, {resume, onProgress, teaching, focus, onFinding} = {}) {
   const F = frame(host, { cls: "walk capin p3cap", corners: { tl: "Walkaround", tr: "0 answered" } });
   const S = planeStage(F.stage, { view: "iso", orbit: false, maxFps: 30 });   // Stations and findings choose the view.
   const band = () => { const c = F.stage.querySelector(".corner.tl"); if (c) S.setTopBand(c.offsetTop + c.offsetHeight + 6); }; band(); requestAnimationFrame(band);   // corner labels never sit over the model
@@ -99,9 +99,12 @@ export function mount(host, {resume, onProgress, teaching} = {}) {
   const inspect = h("button", {type:"button",class:"btn wk-roll"}, "View hidden tread");
   const ft = h("div", {class:"wk-f","aria-live":"polite"});
   card.append(ft,inspect,h("div",{class:"wk-btns"},bGround,bOk,bNext));
-  // A direct teaching link opens on the tread. Keep the matching
+  // Links can open on any inspected part. Keep the matching
   // observation first in keyboard order as well as on a narrow screen.
-  if(teaching)F.ctrl.prepend(card);
+  if(teaching || focus) {
+    F.root.classList.add("inspection-focus");
+    F.ctrl.prepend(card);
+  }
   else F.ctrl.append(card);
   // Keep the location on the aircraft as the camera moves between stations.
   const place = () => { const f = STATIONS[si].f[fi]; const q = S.project(f.p); mark.style.transform = `translate(${q.x - 14}px, ${q.y - 14}px)`; mark.style.opacity = q.z < 1 && q.y>Number(F.stage.dataset.band)+14 ? 1 : 0; };
@@ -110,6 +113,7 @@ export function mount(host, {resume, onProgress, teaching} = {}) {
   function show(restoring = false) {
     cancelAnimationFrame(frameId);
     const s = STATIONS[si], f = s.f[fi];
+    onFinding?.(f.art);
     const target=f.view || s.view;
     if(target!==view) S.setView(target,restoring ? 1 : 900);
     view=target;
@@ -197,6 +201,10 @@ export function mount(host, {resume, onProgress, teaching} = {}) {
     }
     go(resume.si, resume.fi, true);
     if (typeof resume.choice === "boolean") answer(resume.choice, true);
-  } else go(teaching?STATIONS.findIndex(s=>s.k==="gear"):0, 0, true);
+  } else {
+    const start=STATIONS.findIndex(s=>s.f.some(f=>f.art===focus));
+    if(start>=0)go(start,STATIONS[start].f.findIndex(f=>f.art===focus),true);
+    else go(teaching?STATIONS.findIndex(s=>s.k==="gear"):0,0,true);
+  }
   return { destroy() { cancelAnimationFrame(frameId); S.destroy(); F.destroy(); } };
 }

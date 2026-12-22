@@ -7,6 +7,14 @@ const names = new Map();
 // Fold subscripts before stripping punctuation. Pasting CO₂ from a definition
 // must still mean carbon dioxide, and Δ needs to survive the ASCII word index.
 export const foldSymbols = s => s.normalize("NFKC").replace(/[Δδ]/g," delta ");
+export const searchText = s => foldSymbols(s).toLowerCase()
+  .replace(/\b(?:[a-z]\.)+[a-z]\b\.?/g, m => m.replace(/\./g, ""))
+  .replace(/[’']/g, "").replace(/&/g, " and ")
+  .replace(/[^a-z0-9]+/g, " ").trim();
+// Punctuation distinguishes electrical A.C. from an advisory circular (AC).
+export const normalizeQuery = q => searchText(q.replace(/\ba\.c\b\.?/gi,"alternating current"))
+  .replace(/^(?:what (?:is|are|does)|how (?:do i|to)|explain|define) (?:a |an |the )?/, "")
+  .replace(/\s+mean$/, "");
 const normalize = s => foldSymbols(s).toLowerCase().replace(/[^a-z0-9]/g, "");
 function index(name, key) {
   const token = normalize(name);

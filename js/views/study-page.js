@@ -1,4 +1,4 @@
-import { pageTools, icon } from "./study-tools.js?v=c7741bf882";
+import { pageTools, icon, followInspection } from "./study-tools.js?v=c7741bf882";
 import { h } from "../core/util.js?v=c7741bf882";
 import { showPart } from "../core/rich.js?v=c7741bf882";
 
@@ -407,6 +407,7 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
     };
     sync();
     illustration?.addEventListener("lesson-pane",sync);
+    if(illustration)followInspection(illustration,reasons,questions,sync);
   }
 
   // These are landmarks on the current page. Keep the actions in the same

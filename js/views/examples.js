@@ -9,9 +9,9 @@ import { esc } from "../core/util.js?v=c7741bf882";
 // A few diagrams belong directly to a lesson, without a Flight Lab test.
 const lessonDemos={
   arm:{kind:"arm",page:"gl5/terms",lesson:"gl5/terms",name:"Weight, arm and moment",group:"air"},
-  tread:{kind:"wheel",page:"gl1/walk",lesson:"gl1/walk/view/2",teach:"gl1/walk/2",name:"Checking the whole tire"},
+  tread:{kind:"wheel",page:"gl1/walk",lesson:"gl1/walk/view/2/cords",teach:"gl1/walk/2",name:"Checking the whole tire"},
   disc:{kind:"wheel",page:"gl1/subs",lesson:"gl1/subs",teach:"gl1/subs/1/wheel",name:"Inside the main wheel"},
-  leak:{kind:"wheel",page:"fl1/pre",lesson:"fl1/pre",teach:"fl1/pre",name:"Checking the brake line"}
+  leak:{kind:"wheel",page:"fl1/pre",lesson:"fl1/pre/view/1/gear",teach:"fl1/pre",name:"Checking the brake line"}
 };
 const entries=[
   ["tread","Turn the tire to see what the pavement hides","tire|tires|tyre|tyres|tread|tire cords|cords|tire inspection|inspect the tires|tread inspection|tire wear|tire damage|hidden tread|contact patch|flat spot|wheel pants"],

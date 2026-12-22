@@ -1,13 +1,10 @@
 // Page names and definitions work offline even when the optional lesson
 // text has not arrived. Student vocabulary can point to more than one page.
-import { dictionary, findDefinition, foldSymbols, loadDictionary } from "./dictionary.js?v=c7741bf882";
+import { dictionary, findDefinition, searchText as normalize, normalizeQuery, loadDictionary } from "./dictionary.js?v=c7741bf882";
 import { LESSONS } from "../../data/catalog.js?v=c7741bf882";
 import index from "../../data/pageindex.js?v=c7741bf882";
 
-const normalize = s => foldSymbols(s).toLowerCase()
-  .replace(/\b(?:[a-z]\.)+[a-z]\b\.?/g, m => m.replace(/\./g, ""))
-  .replace(/[’']/g, "").replace(/&/g, " and ")
-  .replace(/[^a-z0-9]+/g, " ").trim();
+export { normalizeQuery };
 // Use the learner's words locally. A reference click sends only the FAA
 // document URL to the publisher. The page fragment stays in the browser.
 const handbook = new Map();
@@ -16,10 +13,6 @@ function indexHandbook(groups) {
     for (const key of group.split("|")) if (key) handbook.set(key, i + 1);
   });
 }
-// Punctuation distinguishes electrical A.C. from an advisory circular (AC).
-export const normalizeQuery = q => normalize(q.replace(/\ba\.c\b\.?/gi,"alternating current"))
-  .replace(/^(?:what (?:is|are|does)|how (?:do i|to)|explain|define) (?:a |an |the )?/, "")
-  .replace(/\s+mean$/, "");
 export function handbookPage(q) {
   const query = normalizeQuery(q);
   return handbook.get(query) || handbook.get(query.replace(/s$/, "")) || handbook.get(normalize(q));
@@ -112,7 +105,7 @@ export function loadSearchText() {
     import("./study-search.js?v=c7741bf882").catch(()=>null),
     loadDictionary().then(() => { definitions = getDefinitions(); })
   ]).then(([text,,,prompts,search]) => {
-    if (prompts && search) discussions=search.compileDiscussions(prompts.default,text,headings,destinations,normalizeQuery);
+    if (prompts && search) discussions=search.compileDiscussions(prompts.default,text,headings,destinations,normalizeQuery,prompts.cues);
     if (!text) pending = null;
     ready = text;
     return text;

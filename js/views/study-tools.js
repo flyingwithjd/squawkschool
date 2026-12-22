@@ -161,3 +161,20 @@ export function lessonOutline(header, lesson, go) {
   }
   return {update,destroy(){observer.disconnect();}};
 }
+
+// The walkaround and component explorer each have several drawings per view. Keep the question, debrief and shared link with the
+// drawing, even after Next or a selection on the aircraft.
+export function followInspection(view, cases, questions, sync) {
+  const defaults=cases.map(item=>item?.inspection||item);
+  if(!defaults.some(item=>item?.initialFinding))return;
+  view.addEventListener("inspection-change",({detail:{pane,key}})=>{
+    const base=defaults[pane];
+    if(!base?.initialFinding)return;
+    const focus=Object.hasOwn(base.topics,key)?key:undefined;
+    if((cases[pane].focus||base.initialFinding)===(focus||base.initialFinding))return;
+    const item=focus?{...base.topics[focus],focus}:base;
+    cases[pane]=item;
+    questions[pane].textContent=item.question;
+    if(Number(view.dataset.pane||1)===pane+1)sync(true);
+  });
+}

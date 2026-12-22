@@ -1,13 +1,18 @@
 // Check each visual's own question, searchable language and stable pane link.
 // This is intentionally separate from the 27 graded scenario pages.
 import assert from "node:assert/strict";
-import { buildIndex } from "../tools/build-pageindex.mjs";
+import { buildIndex, buildCues } from "../tools/build-pageindex.mjs";
 import { ORDER } from "../data/catalog.js";
 import { loadSearchText, searchCourse } from "../js/core/course-search.js";
-import prompts from "../data/teaching-index.js";
+import prompts, { cues } from "../data/teaching-index.js";
 
-const generated={};
-await buildIndex({},generated);
+const generated={},pages={};
+await buildIndex(pages,generated);
+assert.deepEqual(cues,await buildCues(pages),"regenerate the practice search terms");
+for (const terms of Object.values(cues).flat()){
+  assert.match(terms,/^[a-z0-9]+( [a-z0-9]+){1,3}$/);
+  assert.equal(terms,terms.split(" ").sort().join(" "));
+}
 assert.deepEqual(prompts,generated,"run node tools/build-pageindex.mjs after editing a question");
 const questions = new Set(), lessons = new Set();
 const diagrams=(q,ids=ORDER)=>searchCourse(q,ids).filter(h=>h.k==="Diagram").map(h=>h.href);
@@ -32,7 +37,7 @@ for(const [path,[question,aliases]] of Object.entries(prompts)){
 assert.deepEqual([...lessons].sort(),[...new Set(ORDER)].sort());
 for(const [q,path] of [
   ["main wheel brake","gl1/subs/1/wheel"],["brake rotor","gl1/subs/1/wheel"],
-  ["brake leak","fl1/pre"],
+  ["wet hose at the brake","fl1/pre"],["wrinkles and working rivets","gl1/build/3"],
   ["why are loose rivets a concern","gl1/build/3"],
   ["tire inspection","gl1/walk/2"],["brake leak","fl1/pre"],
   ["what if the pitot freezes","gl13/block/1/pitot"],["why does carb ice form in warm weather","gl2/induct"],

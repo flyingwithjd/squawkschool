@@ -42,8 +42,10 @@ export function pageCases(lesson, page, target) {
     if (!target?.focus || target.pane!==i) return base;
     const letter=page.viz?.type==="mnemo" && /^([a-z0-9]+)-([a-z1][1-5]?)$/.exec(target.focus);
     const focus=letter?letter[1]:target.focus;
+    if (base?.initialFinding && base.initialFinding===focus) return {...base,focus};
     if (!Object.hasOwn(base?.topics||{},focus)) return base;
     const reason={...base.topics[focus],focus};
+    if (base.initialFinding) reason.inspection=base;
     return letter&&lesson.memory ? lesson.memory.letterCase(reason,letter[2]) : reason;
   });
 }
@@ -162,6 +164,11 @@ export function lessonVisual(el, specs, key, {exampleIndex, pane, focus, letter}
       spec={...spec,opts:{...spec.opts,focus,letter}};
     const name = spec.opts?.ramp ? "ramp" :
       spec.type === "plane3d" && spec.opts?.mode === "walk" ? "walk" : spec.type;
+    if (name==="walk" || spec.opts?.inspection) {
+      // Send only actual selections. Hover previews leave the question alone.
+      const onFinding=key=>el.dispatchEvent(new CustomEvent("inspection-change",{detail:{pane:i,key}}));
+      spec={...spec,opts:{...spec.opts,onFinding}};
+    }
     if (teaching) return {...spec, opts:{...spec.opts, teaching:true, exploreOnly:true,
       ...(name==="ramp"?{resume:{part:"struts"}}:{})}};
     if (name === "checklist") {
@@ -170,6 +177,13 @@ export function lessonVisual(el, specs, key, {exampleIndex, pane, focus, letter}
       const visit = visitState();
       return {...spec, opts:{...spec.opts, resume:visit.checklist || saved.startflow,
         onProgress:value=>{visit.checklist=value}}};
+    }
+    if (name==="walk" && spec.opts.focus) {
+      // A link from search or a teacher gets its own place. Leave the
+      // student's regular station, inspection count and choice intact.
+      const drafts=visitState().drafts ||= {};
+      const item=key+"/walk/"+spec.opts.focus;
+      return {...spec,opts:{...spec.opts,resume:drafts[item],onProgress:value=>{drafts[item]=value}}};
     }
     if (!["ramp","walk","worked","axes","startflow","koel","inopflow"].includes(name)) {
       if (!progress) return spec;

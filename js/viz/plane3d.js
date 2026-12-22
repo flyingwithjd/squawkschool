@@ -97,12 +97,13 @@ export async function mount(host, opts = {}) {
     S.setView(P.view); animatePose(P.pose || {});
     F.caption(P.group, P.name);
     F.explain(clues && opts.inspection[key] ? clues.inspectPart(key,opts.inspection[key]) : P.text);
+    if(clues)opts.onFinding?.(key);
   }
   if (mode === "explore") {
     if (!opts.ramp) {
       const option = key => [key, PARTS[key].name];
       groups.push(chips(F.ctrl, majors.map(option), null, key => {
-        if (key === cur) reset();
+        if (key === cur && !(clues && opts.teaching)) { reset(); if(clues)opts.onFinding?.(null); }
         else select(key);
       }, {label:"Major components"}));
       const r2 = h("div", {class:"p3subs"});
@@ -218,7 +219,10 @@ export async function mount(host, opts = {}) {
     });
     F.caption("Four seats · high wing", "Cessna 172S"); F.explain("Use the View slider to turn the Skyhawk. Compare its features with the specifications in the lesson.");
   }
-  const initial=draft.cur || (opts.teaching&&opts.inspection?.gear?"gear":null);
+  const focus=clues&&Object.hasOwn(opts.inspection,opts.focus)?opts.focus:null;
+  if(clues)F.root.classList.add("component-inspection");
+  if(clues && (focus||opts.teaching))F.root.classList.add("inspection-focus");
+  const initial=draft.cur || focus || (opts.teaching&&opts.inspection?.gear?"gear":null);
   if (mode === "explore" && initial) {
     select(initial);
     if (clues && draft.inspected) F.explainEl.querySelector("details")?.setAttribute("open","");

@@ -178,7 +178,7 @@ export const reasoning = {
     why: "A rivet joins parts that transfer load. Tiny movements can rub metal together and leave a dark trail. A growing streak, fretting or a distorted hole gives you a reason to stop and have the joint evaluated.",
     change: "Someone wipes the streak away. Is that enough evidence that the joint is sound?",
     answer: "No. Cleaning removes the visible clue. It cannot tighten a fastener or resolve possible damage underneath. Report the finding and get a qualified assessment before flight.",
-    find: "smoking rivet,loose fastener,fretting,rivet trail,loose rivet,rivet movement,dark streak at rivet",
+    find: "smoking rivet,loose fastener,fretting,rivet trail,loose rivet,rivet movement,dark streak at rivet,working rivets,wrinkled skin,wrinkles and working rivets",
     source: "PHAK 3 · AFH 2",
   },
   "build": {
@@ -214,6 +214,161 @@ export const reasoning = {
     source: "AFH 2 · PHAK 7",
   },
   "walk/2": {
+    initialFinding: "cords",
+    topics: {
+      rail: {
+        question: "The seat clicked into place. What else matters at this pin?",
+        why: "The pin has barely caught the worn hole. If the seat slides back on takeoff the pilot can lose reach of the pedals or pull on the yoke. Stop and have the rail and lock checked.",
+        change: "The seat belt is snug. Does that secure the seat to the track?",
+        answer: "The belt restrains the occupant. The lock holds the seat on the track. Check both.",
+        find: "seat rail,seat track,seat lock,seat pin,seat slides back,oval seat hole",
+        source: "AFH 2 · C172S POH Sec 4"
+      },
+      startup: {
+        question: "When is a red X on the screen a reason to stop?",
+        why: "During initialization a display may have no valid input yet. Here the X clears and the readings pass their checks. A flag that stays or returns needs investigation.",
+        change: "The X clears but the altitude makes no sense. Is the display ready?",
+        answer: "A plausible indication is part of the check. Compare the setting, field elevation and independent instrument. Resolve the discrepancy before flight.",
+        find: "red X on startup,first power up,glass cockpit red cross,display initialization,red x on display",
+        source: "AFH 2 · C172S POH Sec 4"
+      },
+      compass: {
+        question: "Why worry about the bubble if there’s a correction card?",
+        why: "The card records a known heading error from the airplane’s own magnetic fields. It cannot correct a loss of damping fluid or make a cloudy compass readable. Report the condition before flight.",
+        change: "The compass looks clear but sticks when the airplane turns. Would the card help?",
+        answer: "No. A card cannot make a stuck compass move. Have the instrument checked before relying on it.",
+        find: "bubble in the compass,air bubble in magnetic compass,large bubble in the liquid,cloudy compass,wet compass leak,compass fluid",
+        source: "AFH 2 · PHAK 8"
+      },
+      fin: {
+        question: "Where does the crack end compared with the repair?",
+        why: "The line extends past the hole. Whatever the earlier repair accomplished, the crack has grown. Keep the airplane on the ground and have maintenance evaluate the change.",
+        change: "A mechanic signed off the repair last week. Does that cover the new growth?",
+        answer: "The entry describes the work and condition at that time. Show maintenance where the crack now ends.",
+        find: "crack past the hole,stop drilled crack,crack growth,tail fairing crack,crack beyond the repair",
+        source: "AFH 2 · 14 CFR 91.7"
+      },
+      repaired: {
+        question: "What makes this small hole useful evidence?",
+        why: "The record identifies the repair and the old picture shows where the crack ended. The line still stops there. With the documented return to service and no new damage visible, continue the inspection.",
+        change: "The picture matches but nobody can confirm the repair was approved for return to service. Now what?",
+        answer: "Stop and verify the records. A hole or an old photo cannot supply the missing approval.",
+        find: "documented repair,compare repair photo,unchanged crack,return to service record",
+        source: "AFH 2 · 14 CFR 91.407"
+      },
+      oxide: {
+        question: "Why follow a dark trail to the rivet head?",
+        why: "Tiny movements can rub the metal and leave a dark oxide trail. That can be a sign of a loose fastener. Show the pattern to maintenance before flight.",
+        change: "The residue wipes off. Has that settled the question?",
+        answer: "Cleaning changes what you see. It cannot restore the fit of a loose fastener. The attachment still needs a check.",
+        find: "dark streaks on tail,sooty rivet heads,dark oxide trail,stabilizer skin,black streak behind rivet",
+        source: "AFH 2 · C172S POH Sec 4"
+      },
+      stain: {
+        question: "What could leave a blue trail on a dry wing?",
+        why: "Blue 100LL can leave dye behind as it evaporates. The location under the tank makes a leak possible. Have it investigated, even if there’s no fresh drip.",
+        change: "The fuel sample is clean. Can that clear the stain?",
+        answer: "The sample checks what came out of a drain. It cannot show whether the tank or a fitting is leaking.",
+        find: "blue fuel stain,wing fuel leak,blue streak on wing,blue stain under tank,dry fuel stain",
+        source: "AFH 2 · C172S POH Sec 4"
+      },
+      vent: {
+        question: "Which way did the air move when the cap came off?",
+        why: "Here air rushed into the tank. Fuel leaving a tank needs replacement air. A vent restriction could let a pressure difference build and slow fuel flow. Find the cause before flight.",
+        change: "The tank is almost full. Can the engine still be starved of fuel?",
+        answer: "Yes. Adequate quantity does not guarantee delivery. Check the vent system and resolve the restriction.",
+        find: "air rushes in,filler cap hisses,tank vacuum,negative tank pressure,fuel cap hiss",
+        source: "AFH 2 · C172S POH Sec 7"
+      },
+      secured: {
+        question: "What can’t this secure cap tell you about the fuel?",
+        why: "The latch, seal and vent look good. That check says little about what has settled to the bottom of the tank. Check quantity and grade and sample each required drain.",
+        change: "The first sample is clear. Can you skip the other drains?",
+        answer: "Water or debris can collect at another low point. Follow the checklist through every sampling location.",
+        find: "filler cap and vent,fuel cap latch,cap seal,secure fuel cap,sampling low points",
+        source: "AFH 2 · C172S POH Sec 4"
+      },
+      gear: {
+        question: "The tire is holding air. Why follow the hose behind it?",
+        why: "The tire supports a load with air. The brake transmits pedal force through fluid. A leak at this fitting could reduce braking on one wheel and cause a swerve. Get help before taxi.",
+        change: "The drop is gone when you return. Is the brake ready?",
+        answer: "A drop can fall away while the fault remains. Report what you saw and resolve the leak before moving the airplane.",
+        find: "drop at brake fitting,red hydraulic fluid,red fluid behind wheel,brake fitting drip,inboard brake leak",
+        source: "AFH 2 · C172S POH Sec 7"
+      },
+      even: {
+        question: "Does a complete look at the tread finish this wheel check?",
+        why: "The exposed patch looks like the rest of the tread. Continue with the sidewalls, pressure, valve stem, wheel and brake checks. Tread alone gives no pressure reading.",
+        change: "The rubber looks fine but there is fresh fluid at the brake. Can you taxi?",
+        answer: "Stop and have the leak evaluated. The tire and brake do different jobs and need separate checks.",
+        find: "even tread,normal tire wear,tire pressure check,good tire,check the whole wheel,main wheel inflation",
+        source: "AFH 2 · C172S POH Sec 4"
+      },
+      propeller: {
+        question: "Why does a tiny nick deserve attention near the blade tip?",
+        why: "A sharp notch concentrates stress in metal that flexes and spins. A crack can start there. Stay clear of the propeller and have the damage evaluated.",
+        change: "The engine is off. Is it safe to move the blade for a closer look?",
+        answer: "Treat the propeller as live. A failed ignition ground can leave a magneto capable of firing. Ask for qualified help.",
+        find: "propeller nick,nicked prop blade,propeller tip damage,prop notch,sharp nick,propeller leading edge",
+        source: "AFH 2 · PHAK 7"
+      },
+      twigs: {
+        question: "What might be hiding behind these few strands of grass?",
+        why: "Nesting material can extend beyond the visible inlet. It can obstruct cooling air or burn near hot parts. Have the full area checked and cleared before starting.",
+        change: "The airplane flew yesterday. Can a new obstruction already be there?",
+        answer: "Yes. Look into the openings on this inspection. Yesterday’s temperatures cannot tell you what is inside today.",
+        find: "nest in cowling,bird nest,twigs in inlet,grass behind inlet,blocked engine cooling",
+        source: "AFH 2 · C172S POH Sec 4"
+      },
+      spinner: {
+        question: "Why trace the line back to this spinner screw?",
+        why: "A fastener hole is a place for a crack to start. Rotation loads the spinner and a crack can spread. Stay clear and have maintenance identify the line before flight.",
+        change: "All the screws are present. What else are you checking?",
+        answer: "Look at the material around each screw and the condition of the spinner. A complete set of screws can still be holding damaged material.",
+        find: "spinner crack,spinner screw,cracked spinner,spinner fastener",
+        source: "AFH 2 · C172S POH Sec 4"
+      },
+      oil: {
+        question: "Does this dipstick tell you enough for the planned flight?",
+        why: "The cold reading on level ground is six quarts. It clears this example’s five-quart operating minimum. For an extended flight the 172S handbook calls for eight. Check the plan as well as the level.",
+        change: "The airplane is parked across a slope. Can you trust the same mark?",
+        answer: "The oil surface stays level while the engine tilts. Recheck under the handbook’s specified conditions before deciding.",
+        find: "six quarts of oil,oil minimum,extended flight oil,dipstick level,how many quarts of oil,172S oil quantity",
+        source: "C172S POH Sec 4 · C172S POH Sec 7"
+      },
+      exhaust: {
+        question: "Why look for a pale trail near the exhaust?",
+        why: "Residue can mark a leak. Exhaust contains carbon monoxide, which can enter the cabin. Have the exhaust system checked before flight.",
+        change: "Nobody smells fumes. Does that rule out carbon monoxide?",
+        answer: "No. You cannot smell carbon monoxide. A quiet cabin or a lack of odor cannot clear a suspected exhaust leak.",
+        find: "chalky exhaust,white exhaust stain,exhaust residue,white streak near stack,exhaust leak clue",
+        source: "AFH 2 · PHAK 17"
+      },
+      wing: {
+        question: "How much can you tell from the outline of a small dent?",
+        why: "The outline shows a change in the leading edge. It cannot show the condition of a rib or attachment beneath it. Have the damage assessed before flight.",
+        change: "Would intact paint rule out a problem under the skin?",
+        answer: "No. The paint can remain intact over bent metal. Look for changes in contour and report the damage.",
+        find: "leading edge dent,coin sized dent,wing leading edge damage,wing dent",
+        source: "AFH 2 · C172S POH Sec 4"
+      },
+      spar: {
+        question: "Why look along the whole row of rivets?",
+        why: "The row follows the spar, which carries major wing loads. Changes in the skin along that line can reveal a problem beneath it. Stop for an assessment.",
+        change: "The rivet heads are all there. What still looks different?",
+        answer: "The skin between them no longer follows a smooth line. Counting heads would miss the change in shape.",
+        find: "spar ripples,wrinkles over spar,wing skin waves,distortion along rivets,spar damage",
+        source: "AFH 2 · C172S POH Sec 4"
+      },
+      smooth: {
+        question: "The opening is clear. What still needs to be tested?",
+        why: "As the angle of attack increases, low pressure at this opening draws air through the horn. The tube and horn still have to work. Check the system as the handbook directs.",
+        change: "The inlet looks clear but the warning does not sound during its check. What next?",
+        answer: "Stop and resolve the failed check. A clear opening alone cannot verify the air path and warning device.",
+        find: "stall warning opening,stall warning inlet,stall warning port,stall horn test,stall warning check",
+        source: "C172S POH Sec 4 · C172S POH Sec 7"
+      }
+    },
     question: "What can the pavement hide on a tire?",
     why: "A cut, flat spot or worn patch can sit against the pavement even if the rest of the tire looks good. Exposed fabric cords mean the tire needs attention before flight. Inspect the remaining tread using the approved procedure with your instructor.",
     change: "The tread is sound but there is a wet line near a brake fitting. Ready to taxi?",

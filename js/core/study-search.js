@@ -53,6 +53,9 @@ for (const group of [
   "letter letters", "appear appears appearing", "practice practise practicing",
   "improve improvement improving", "gain gaining gains", "dial gauge gauges",
   "cross crossed crossing crosses", "1000 thousand",
+  "steer steered steering steerable steers", "tire tires tyre tyres", "brake brakes braking braked",
+  "pivot pivots pivoting", "wrinkle wrinkles wrinkled rippled ripples",
+  "leak leaks leaking leakage", "cord cords", "wear worn wears",
   "memorize mnemonic mnemonics", "signal signals", "class classes", "turn corner turns turning",
   "1 one", "2 two", "3 three", "4 four", "5 five", "6 six", "7 seven", "8 eight", "9 nine"
 ]) {
@@ -96,6 +99,7 @@ function concepts(text) {
     (t.length>4&&/[^sui]s$/.test(t)?t.slice(0,-1):t));
 }
 const distinct = a=>[...new Set(a)];
+export const studyWords = phrase=>distinct(concepts(phrase));
 
 // Preserve individual letters before the ordinary word matching strips out
 // articles such as the A in PAVE. Repeated letters are distinct checks.
@@ -157,7 +161,29 @@ function readingMatch(doc,tokens,total){
   if(hits===2&&tokens.length===3&&!paired&&coverage<.74)return 0;
   return hits>=2&&topic&&coverage>=.37?score*Math.sqrt(coverage):0;
 }
-export function compileDiscussions(rows,pages,lessons,topics,normalize) {
+// Compare with one practice situation at a time. Otherwise, a mention of
+// ice in one question and a carburetor in another can look like "carb ice".
+// One overlapping word is never enough to recommend a related reading.
+function practiceScore(doc,tokens,total){
+  let best=0;
+  for (const cue of doc.cues) {
+    let shared=0,hits=0;
+    for (const [word,w] of tokens) if (cue.words.has(word)) {
+      shared+=w;
+      hits++;
+    }
+    if(hits<2)continue;
+    if(hits===cue.words.size && hits>=3){
+      best=Math.max(best,shared);
+      continue;
+    }
+    if (shared<.55*total)continue;
+    const match=2*shared/(total+cue.weight);
+    if(match>=(hits===2 ? .67 : .43))best=Math.max(best,shared*match*match);
+  }
+  return best;
+}
+export function compileDiscussions(rows,pages,lessons,topics,normalize,practice={}) {
   const byPage=new Map(),terms=new Map(),population=new Map();
   function add(page,phrase) {
     if(!terms.has(page))terms.set(page,[]);
@@ -196,10 +222,15 @@ export function compileDiscussions(rows,pages,lessons,topics,normalize) {
   // Rarer words (“pitot”) carry more weight than terms on nearly every
   // page (“flight”). Scores affect ordering only, never a student’s record.
   const importance=new Map([...population].map(([k,n])=>[k,1+Math.log((documents.size+1)/(n+1))]));
+  const weight=term=>importance.get(term)||4;
+  for(const [key,doc] of documents)doc.cues=(practice[key]||[]).map(terms=>{
+    const words=new Set(terms.split(" "));
+    return {words,weight:[...words].reduce((n,t)=>n+weight(t),0)};
+  });
   return (query,canonical,raw=query)=>{
     const phrase=concepts(query), normalized=phrase.join(" "), words=distinct(phrase);
     if(!words.length)return null;
-    const tokens=words.map(word=>[word,importance.get(word)||4]);
+    const tokens=words.map(word=>[word,weight(word)]);
     const total=tokens.reduce((sum,[,w])=>sum+w,0)||1;
     const memory=raw.length<500&&/\b[a-z1]\b/.test(raw)?memoryWords(raw):null;
     const suggest=words.length>=2 && query.includes(" ") && query.length<500;
@@ -207,7 +238,7 @@ export function compileDiscussions(rows,pages,lessons,topics,normalize) {
       const doc=documents.get(page);
       if(!doc)return;
       if(suggest&&nearby){
-        const score=readingMatch(doc,tokens,total);
+        const score=readingMatch(doc,tokens,total)+4*practiceScore(doc,tokens,total);
         if(score)nearby.push({page,title:doc.title,line:doc.line,score});
       }
       let hit=0,points=0,heading=0;

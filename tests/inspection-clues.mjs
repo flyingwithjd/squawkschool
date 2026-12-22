@@ -3,10 +3,22 @@
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 import {majors,SUBS} from "../js/viz/skyhawk-parts.js";
+import {reasoning as intro} from "../data/text/gl1.js";
+import {reasoning as flight} from "../data/text/fl1.js";
 
 await diagramTest(async ({p, width, open, press, fit})=>{
   const pre=await open("fl1/pre",".p3cap");
   const seen=new Set();
+  let frame=0;
+  async function lessonClue(root,base,path,key) {
+    const item=key===base.initialFinding?base:base.topics[key];
+    assert.ok(item,key+" has a matching question");
+    assert.equal(await p.locator(".opening-case p:visible").innerText(),item.question);
+    assert.equal(await p.locator(".why-reading > p").textContent(),item.why);
+    const link=path+(item===base?"":(path.endsWith("/2")?"/":"/1/")+key);
+    assert.equal(await p.locator(".teach-link").getAttribute("href"),"#/teach/"+link);
+    if(process.env.DETAILS)await root.locator(".inspection-art").screenshot({path:process.env.DETAILS+frame+++".png"});
+  }
   const visible=el=>el.evaluate(e=>getComputedStyle(e).visibility==="visible");
   const checkDrawing=async r=>{
     const art=r.locator(".inspection-art");
@@ -21,6 +33,7 @@ await diagramTest(async ({p, width, open, press, fit})=>{
   for(const major of majors){
     for(const key of [major,...(SUBS[major]||[])]){
       await press(pre.locator(".ctrl [data-v="+key+"]"));
+      await lessonClue(pre,flight.pre,"fl1/pre",key);
       const ring=await checkDrawing(pre);
       const button=pre.locator("summary");
       await press(button);
@@ -56,6 +69,7 @@ await diagramTest(async ({p, width, open, press, fit})=>{
   for(const [i,f] of findings.entries()){
     assert.equal(await walk.locator(".wk-f > b").innerText(),f.title);
     await uncover(f);
+    await lessonClue(walk,intro["walk/2"],"gl1/walk/2",f.art);
     const ring=await checkDrawing(walk);
     await stage.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
     await p.waitForTimeout(process.env.MOTION?1760:115);
@@ -110,9 +124,31 @@ await diagramTest(async ({p, width, open, press, fit})=>{
   await press(buttons.first());
   await press(buttons.last());
   assert.match(await walk.locator(".inspection-art").getAttribute("aria-label"),/fluid/);
+  assert.equal(await p.evaluate(()=>location.hash),"#/teach/gl1/walk/2/gear");
+  assert.equal(await p.locator(".teaching h1").innerText(),intro["walk/2"].topics.gear.question);
   await p.goto(base+"#/teach/fl1/pre");
   await pre.locator(".inspection-detail").waitFor();
   assert.match(await pre.locator(".inspection-art").getAttribute("aria-label"),/fluid/);
   await firstScreen(pre);
+  await press(pre.locator(".ctrl [data-v=wing]"));
+  await press(pre.locator(".ctrl [data-v=flaps]"));
+  assert.equal(await p.locator(".teaching h1").innerText(),flight.pre.topics.flaps.question);
+  assert.equal(await p.locator(".teach-links a").getAttribute("href"),"#/lesson/fl1/pre/view/1/flaps");
   assert.equal(await stored(),before,"teach views must not affect a student’s record");
+  // Saved seat inspection from the ordinary walkaround must not win over
+  // an explicit link. Likewise a link cannot advance that saved station.
+  for (const [target,root,pattern] of [
+    ["fl1/pre/view/1/gear",pre,/fluid/],
+    ["gl1/walk/view/2/cords",walk,/pavement/],
+    ["gl1/walk/view/2/compass",walk,/bubble/],
+    ["fl1/pre/view/1/trimtab",pre,/rod/]
+  ]){
+    await p.goto(base+"#/lesson/"+target);
+    await root.locator(".inspection-art").waitFor();
+    assert.match(await root.locator(".inspection-art").getAttribute("aria-label"),pattern);
+    await firstScreen(root);
+    if(target.endsWith("/compass"))await press(buttons.last());
+  }
+  await open("gl1/walk/view/2",".walk.p3cap");
+  assert.equal(await walk.locator(".wk-f > b").innerText(),findings[0].title);
 });

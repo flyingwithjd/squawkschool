@@ -1,7 +1,7 @@
 // Open the course drawing in isolation. Teaching never creates a visit
 // to the lesson, submits a check or marks a saved checklist complete.
 import { loadLesson, lessonVisual, pageCases } from "./lesson.js?v=c7741bf882";
-import { icon, copyPageLink } from "./study-tools.js?v=c7741bf882";
+import { icon, copyPageLink, followInspection } from "./study-tools.js?v=c7741bf882";
 import { parseSrc } from "../core/reading.js?v=c7741bf882";
 import { h } from "../core/util.js?v=c7741bf882";
 import { LESSONS } from "../../data/catalog.js?v=c7741bf882";
@@ -50,7 +50,8 @@ export async function prepareTeaching(id,sid,tab,focus) {
       if (changed) focus=reason.focus;
       const part=focus?"/"+focus:"";
       const share=key+(pane>1||focus?"/"+pane+part:"");
-      links.querySelector("a").href="#/lesson/"+key+(cases.length>1||focus?"/view/"+pane+part:"");
+      const finding=focus||reason.initialFinding;
+      links.querySelector("a").href="#/lesson/"+key+(cases.length>1||finding?"/view/"+pane+(finding?"/"+finding:""):"");
       copy.onclick=()=>copyPageLink(share,links,"teach");
       // A view change is still part of this teaching visit. Copying the
       // address bar and returning with Back must land on the same diagram.
@@ -83,5 +84,6 @@ export async function prepareTeaching(id,sid,tab,focus) {
     }
     sync();
     view.addEventListener("lesson-pane",sync);
+    followInspection(view,cases,questions,sync);
   };
 }
