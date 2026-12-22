@@ -14,9 +14,10 @@ const diagrams=(q,ids=ORDER)=>searchCourse(q,ids).filter(h=>h.k==="Diagram").map
 assert.equal(diagrams("brake leak").length,0,"the extra index loads only with the readings");
 assert.ok(await loadSearchText());
 for(const [path,[question,aliases]] of Object.entries(prompts)){
-  const [id,sid,pane]=path.split("/");
+  const [id,sid,pane,focus]=path.split("/");
   lessons.add(id);
-  const source=(await import("../data/text/"+id+".js")).reasoning[sid+(pane?"/"+pane:"")];
+  const base=(await import("../data/text/"+id+".js")).reasoning[sid+(+pane>1?"/"+pane:"")];
+  const source=focus?base.topics[focus]:base;
   for (const key of ["question","why","change","answer","source","find"])
     assert.ok(source[key]?.trim(),path+" lacks "+key);
   for (const line of [source.question,source.change]) {
@@ -32,7 +33,7 @@ assert.deepEqual([...lessons].sort(),[...new Set(ORDER)].sort());
 for(const [q,path] of [
   ["why are loose rivets a concern","gl1/build/3"],
   ["tire inspection","gl1/walk/2"],["brake leak","fl1/pre"],
-  ["what if the pitot freezes","gl13/block"],["why does carb ice form in warm weather","gl2/induct"],
+  ["what if the pitot freezes","gl13/block/1/pitot"],["why does carb ice form in warm weather","gl2/induct"],
   ["where does lift come from","gl3/newton"],["can I refuse LAHSO","ap3/lahso"],
   ["runway 27 left opposite end","ap1/par"],["clicks for runway lights","ap5/bcn"],
   ["what if nobody answers on CTAF","ap7/ctaf"],["make a PIREP","gl8/pirep"],

@@ -35,6 +35,11 @@ export async function buildIndex(searchPages = {}, discussions = {}) {
         const reason = m.reasoning?.[key];
         if (!reason?.question || !reason.find) throw Error("Missing teaching example " + id + "/" + key);
         discussions[id + "/" + key] = [reason.question, reason.find];
+        for (const [focus, topic] of Object.entries(reason.topics || {})) {
+          if (!/^[a-z][a-z0-9-]*$/.test(focus) || !topic.question || !topic.find)
+            throw Error("Invalid diagram selection " + id + "/" + key + "/" + focus);
+          discussions[[id, s.id, i+1, focus].join("/")] = [topic.question, topic.find];
+        }
       }
     }
     ss.forEach((s) => text.push([id + "/" + s.id, [s.title, s.first?.text, s.body, s.body2, s.kdr && [s.kdr.k, s.kdr.d, s.kdr.r].join(" ")].join(" ").replace(/<[^>]+>/g, " ").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, a, b) => a + " " + (b || "")).toLowerCase()])); }
@@ -55,5 +60,6 @@ if (import.meta.url === "file://" + process.argv[1]) {
       } else console.log(name, "up to date");
     } else fs.writeFileSync(file, next);
   }
-  console.log(Object.keys(index.lessons).length, "lessons,", Object.keys(pages).length, "pages,", Object.keys(discussions).length, "teaching examples,", Object.keys(index.terms).length, "of", Object.keys(G).length, "terms placed");
+  const focused = Object.keys(discussions).filter(path=>path.split("/").length===4).length;
+  console.log(Object.keys(index.lessons).length, "lessons,", Object.keys(pages).length, "pages,", Object.keys(discussions).length-focused, "teaching examples,", focused, "extra selections,", Object.keys(index.terms).length, "of", Object.keys(G).length, "terms placed");
 }

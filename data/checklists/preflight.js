@@ -159,7 +159,9 @@ const walks=[
 ];
 export function preflight(glass,example=0){
   const groups=walkAround(glass);
-  const issues=walks[example%walks.length];
+  // An instructor can start on one named finding without advancing or
+  // inheriting the student's rotating set of practice problems.
+  const issues=typeof example==="string" ? [example] : walks[example%walks.length];
   if(!issues)return groups;
   return groups.map(({title,items})=>group(title,...items.map(row=>
     row.task?.kind==="inspect"?{...row,task:{...row.task,fault:issues.includes(row.id)}}:row

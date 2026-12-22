@@ -58,7 +58,7 @@ export function compileDiscussions(rows,pages,lessons,topics,normalize) {
     const words=new Set(tokens.flat());
     const keys=tokens.map(tokens=>tokens.join(" ")).filter(Boolean);
     if(!byPage.has(page))byPage.set(page,[]);
-    byPage.get(page).push({path,question,text,tags,keys,words,prompt:new Set(concepts(text))});
+    byPage.get(page).push({path,question,text,tags,keys,words,focused:path.split("/").length===4,prompt:new Set(concepts(text))});
   }
   const documents=new Map();
   for(const {sections} of Object.values(lessons))for(const {page,words,description} of sections) {
@@ -89,7 +89,8 @@ export function compileDiscussions(rows,pages,lessons,topics,normalize) {
       let related;
       for(const d of doc.diagrams){
         let rank;
-        if(d.text===query||d.tags.includes(query))rank=.85;
+        if(d.text===query)rank=.65;
+        else if(d.tags.includes(query))rank=d.focused ? .75 : .85;
         else if(normalized&&d.keys.includes(normalized))rank=1.1;
         else if(canonical&&d.tags.includes(canonical))rank=1.5;
         else if(words.length>=2) {

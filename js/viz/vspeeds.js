@@ -151,7 +151,7 @@ export function mount(host, opts = {}) {
     else if (rad<316 && v>=44 && v<=89) k=v<62?"vs0":"vfe";
     else if (v>=44 && v<=129) k=v<88?"vs1":"vno";
     if (k) { if (k === "vfe") varSel.vfe = "full"; pick(k); } });
-  pick(draft.selected !== undefined ? draft.selected : opts.focus || null);
+  pick(draft.selected !== undefined ? draft.selected : Object.hasOwn(VS,opts.focus) ? opts.focus : null);
   F.on(()=>Object.assign(draft,{selected:cur_k,variants:varSel}));
   return { destroy() { stopTw(); F.destroy(); } };
 }

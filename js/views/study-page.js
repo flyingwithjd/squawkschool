@@ -396,7 +396,7 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
       questions.forEach((q,i)=>q.style.visibility=i+1===pane?"visible":"hidden");
       explain.querySelector("p").textContent=item.why;
       explain.querySelector(".src").textContent=item.source;
-      explain.querySelector(".teach-link").href="#/teach/"+key+(pane>1?"/"+pane:"");
+      explain.querySelector(".teach-link").href="#/teach/"+key+(item.focus?"/"+pane+"/"+item.focus:pane>1?"/"+pane:"");
       if(follow) {
         follow.querySelector("p").textContent=item.change;
         follow.querySelector("details").open=false;

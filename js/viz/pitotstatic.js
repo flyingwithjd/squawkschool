@@ -86,7 +86,7 @@ function explain(mode,position,normal){
   return ["Normal · steady readings",`${fmt(kt,"kt")} with both sources clear`,"Trace the blue pitot line to the airspeed indicator. The green static line reaches all three instruments. Select a fault, predict the first reading to change and try a different point on the flight path."];
 }
 
-export function mount(host,{draft={}}={}){
+export function mount(host,{draft={},focus}={}){
   const f=frame(host,{cls:"px pitot-lesson capin",heading:true,corners:{tl:"Flight path · reference",tr:"PHAK 8"}});
   const route=s("svg",{class:"ps-profile",viewBox:"0 0 360 92","aria-hidden":"true"},f.stage);
   const panel=h("div",{class:"ps-gauges"});
@@ -94,7 +94,7 @@ export function mount(host,{draft={}}={}){
   const tube=s("svg",{class:"ps-lines",viewBox:"0 0 360 111","aria-hidden":"true"},f.stage);
   const read=h("output",{class:"sr-only"});
   f.stage.append(read);
-  let fault=draft.fault||"ok",position=draft.position||"level";
+  let fault=draft.fault||faults.find(([k])=>k===focus)?.[0]||"ok",position=draft.position||"level";
   chips(row(f.ctrl,"Source"),faults,fault,v=>{fault=v;update();},{label:"Source"});
   chips(row(f.ctrl,"Flight"),flight.map(([key,name])=>[key,name]),position,v=>{position=v;update();},{label:"Flight point"});
   const titles=["Airspeed","Altitude","VSI"],units=["kt","ft","fpm"];

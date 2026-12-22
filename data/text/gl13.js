@@ -202,7 +202,25 @@ export const reasoning = {
     why: "All three gauges share static pressure. Above the blockage altitude, the trapped pressure is too high. The airspeed gauge subtracts that high value from total pressure, leaving a smaller difference.",
     change: "Later, you descend through the altitude where the static port plugged. Can a normal airspeed reading at that point prove that the blockage cleared?",
     answer: "No. At the same outside pressure the reading can look right for a moment. Farther below, the gauge reads high and can hide a slow airplane. Maintain control and use the checklist.",
-    find: "blocked static line,blocked pitot inlet,airspeed reads low,alternate static source,adc,air data computer,frozen pitot tube,frozen static port,blocked pitot open drain,blocked pitot closed drain",
+    find: "blocked static line,airspeed reads low,alternate static source,adc,air data computer,frozen static port",
+    topics: {
+      pitot: {
+        question: "If ice blocks the pitot inlet, why does the drain hole matter?",
+        why: "With the drain open, the pressure in the pitot line bleeds away. The pressures on the two sides of the diaphragm become nearly equal. The needle falls toward zero even though the airplane is still moving.",
+        change: "Now select Inlet + drain and Climb. Why does indicated airspeed rise at a steady reference airspeed?",
+        answer: "Total pressure is trapped while outside static pressure falls. The diaphragm expands. The indication follows altitude instead of responding normally to a speed change.",
+        find: "frozen pitot,pitot freezes,pitot icing,blocked pitot tube,blocked pitot inlet,blocked pitot open drain,airspeed zero",
+        source: "PHAK 8",
+      },
+      pitotdrain: {
+        question: "The pitot inlet and drain both freeze. Can the first reading look right?",
+        why: "Total pressure stays trapped. At the same altitude, the static pressure can stay the same too. Select Slow down. The indicated airspeed can stay at 100 knots while the reference speed falls to 75.",
+        change: "Now try Below. The reference speed is back at 100 knots, so why is the indicated speed lower?",
+        answer: "Below the blockage altitude, outside static pressure is higher. It pushes on the airspeed diaphragm from the outside. A smaller pressure difference gives a lower indication.",
+        find: "pitot drain blocked,blocked pitot closed drain,pitot and drain blocked,trapped pitot pressure,pitot behaves like altimeter",
+        source: "PHAK 8",
+      },
+    },
     source: "PHAK 8 · C172S POH §§3, 5, 7",
   },
   "alt": {

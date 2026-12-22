@@ -2912,6 +2912,8 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .teach-links a:hover,.teach-sources a:hover { color:var(--gold); text-decoration:underline; }
 .teach-title { margin:22px 0 6px; color:var(--ink2); font-size:16px; }
 .teaching h1 span { grid-area:1/1; }
+.teaching .page-visual > [data-viz] > :first-child, .teaching .switch-lesson-view { margin-top:0; }
+.teaching:not(.revealed) :is(.vs-notes, .pitot-lesson .explain) { display:none; }
 .teaching h1 { display:grid; margin:0 0 18px; font:740 clamp(24px,3vw,38px)/1.2 var(--sans); text-wrap:pretty; letter-spacing:-.03em; max-width:45ch; }
 .teach-prompts { margin:16px 0 12px; }
 .teach-reveal summary { font:600 17px/1.4 var(--sans); cursor:pointer; color:var(--gold); padding:14px 0; }

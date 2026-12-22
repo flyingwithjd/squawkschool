@@ -9,7 +9,9 @@ import { LESSONS } from "../../data/catalog.js?v=c7741bf882";
 export async function prepareTeaching(id,sid,tab,focus) {
   const lesson=Object.hasOwn(LESSONS,id)?await loadLesson(id):null;
   const page=lesson?.sections.find(s=>s.id===sid);
-  const cases=page && pageCases(lesson,page), index=Number(tab||1)-1;
+  const index=Number(tab||1)-1;
+  const cases=page && pageCases(lesson,page,{pane:index,focus});
+  if (focus && !cases?.[index]?.focus && !/^[A-G]$/.test(focus)) focus=undefined;
   if (!cases?.[index]) return host=>host.append(h("section",{class:"page"},h("h1",{},"Topic unavailable"),
     h("a",{href:"#/course",class:"btn"},"Search the course")));
   return host=>{
@@ -38,10 +40,10 @@ export async function prepareTeaching(id,sid,tab,focus) {
       const reason=cases[pane-1];
       questions.forEach((q,i)=>q.style.visibility=i+1===pane?"visible":"hidden");
       links.querySelector(".manual-link")?.remove();
-      if (changed) focus=undefined;
+      if (changed) focus=reason.focus;
       const part=focus?"/"+focus:"";
       const share=key+(pane>1||focus?"/"+pane+part:"");
-      links.querySelector("a").href="#/lesson/"+key+(cases.length>1?"/view/"+pane+part:"");
+      links.querySelector("a").href="#/lesson/"+key+(cases.length>1||focus?"/view/"+pane+part:"");
       copy.onclick=()=>copyPageLink(share,links,"teach");
       // A view change is still part of this teaching visit. Copying the
       // address bar and returning with Back must land on the same diagram.

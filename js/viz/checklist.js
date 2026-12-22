@@ -33,7 +33,8 @@ export async function mount(host,opts={}){
   const q=s=>root.querySelector(s);
   const phone=matchMedia("(max-width: 460px)");
   let walkIndex=0;
-  const example=()=>opts.teaching ? walkIndex : walkExample(panel);
+  const finding=opts.teaching && walk && opts.teachingFinding;
+  const example=()=>opts.teaching ? (walkIndex || finding || 0) : walkExample(panel);
   let panel=aircraft(), variant, groups, state, sheet, opened, summary, mapOnly=false;
   let seen=0, answer="", error="", showList=false, expandWhy=false;
   let gumps=-1, zoom=-1;
@@ -57,7 +58,9 @@ export async function mount(host,opts={}){
     state=checklistState(groups,saved);
     summary=!!saved?.summary && (state.done.size===state.list.length || state.held.size>0);
     // A reset from the library also invalidates the old visit's cursor.
-    if(saved && resume?.id===id && resume.panel===panel && resume.variant===variant){
+    if(finding && !walkIndex && state.list.some(l=>l.id===finding)){
+      state.jump(finding);
+    }else if(saved && resume?.id===id && resume.panel===panel && resume.variant===variant){
       state.jump(resume.active);
       summary=!!resume.summary && (state.done.size===state.list.length || state.held.size>0);
     }else if(opts.open && !resume){
