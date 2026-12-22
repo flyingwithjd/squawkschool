@@ -3388,6 +3388,9 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.track-scene .ctrl .chips{grid-template-columns:.85fr 1.23fr 1fr}
 .viz.track-scene .track-play{width:100%;display:grid;gap:5px;grid-template-columns:1fr 1fr}
 .track-play .chip:last-child{color:var(--gold)}
+.viz.track-scene .track-play.has-bank{grid-template-columns:1fr 1.45fr 1fr}
+.viz.track-scene .track-play [aria-pressed=true]{background:#3c2a16;border-color:var(--acc);color:var(--gold)}
+.viz.track-scene .track-play [hidden]{display:none}
 .track-values{color:var(--ink);font:500 14px/1.4 var(--mono);margin-bottom:8px;text-align:center;white-space:pre-wrap}
 .viz.track-scene .stage image{filter:brightness(1.9) drop-shadow(0 0 .45px #fff)}
 .viz.track-scene .axes-strip span{font-size:clamp(11px,3.3vw,13px)}

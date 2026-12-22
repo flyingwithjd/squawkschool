@@ -161,7 +161,7 @@ export const ACTIVITIES = {
   "fl5/fwd": ["Compare Sideslip with Forward slip. Watch the nose relative to the runway and check the descent."],
   "fl5/risk": ["Compare Planned and Unplanned. Which clues would stop you from trying to save the approach?"],
   // FL6 · Basic Flight Proficiency
-  "fl6/point": ["Advance around the point using Step. Find where the groundspeed and bank are greatest."],
+  "fl6/point": ["Use Step to find the steepest bank. At 50%, try Hold bank and compare your distance from the barn."],
   "fl6/rect": ["Compare the two long legs, then try S-turns. Step to 50% and check the bank over the road."],
   "fl6/emer": ["Keep the height fixed and compare Calm with Headwind. Can you still reach the field in this model?"],
   // WX4 · Density Altitude

@@ -50,6 +50,10 @@ export function mount(host,{mode="point",draft={}}={}){
   const field=s("g",{},art);
   const wind=windField(F,s("g",{transform:"scale(.3)"},art),{w:1200,h:990,n:70,op:.66});
   const track=s("g",{},art);
+  const marker=s("g",{},art);
+  const arm=s("line",{x1:180,y1:148,stroke:dim,"stroke-width":1.1,"stroke-dasharray":"3 4"},marker);
+  s("rect",{x:100,y:269,width:160,height:24,rx:5,fill:"#081624ed",stroke:edge},marker);
+  const readout=s("text",{x:180,y:286,"text-anchor":"middle","font-size":14},marker);
   const plane=s("g",{},art);
   const vector=s("g",{},art);
   const info=h("div",{class:"viz-key axes-strip"});
@@ -58,14 +62,16 @@ export function mount(host,{mode="point",draft={}}={}){
   });
   F.stage.after(info);
   chips(F.ctrl,[["point","Circle"],["rect","Rectangle"],["s","S-turns"]],st.mode,m=>{
-    stop();st.mode=m;st.u=m==="rect"?stepPosition(m,0):0;draw();
+    stop();st.mode=m;st.fixed=false;st.u=m==="rect"?stepPosition(m,0):0;draw();
   },{label:"Ground track"});
   const action=h("div",{class:"track-play"});
   const fly=h("button",{class:"chip",type:"button"},"Fly");
   const step=h("button",{class:"chip",type:"button"},"Step");
-  action.append(step,fly);
+  const held=h("button",{class:"chip",type:"button","aria-pressed":"false"},"Hold bank");
+  const exercise=()=>st.fixed?"fixed":st.mode;
+  action.append(step,held,fly);
   F.ctrl.append(action);
-  const pos=slider(F.ctrl,{label:"Position",min:0,max:1,step:.001,value:st.u,fmt:n=>Math.round(100*n)+"%",
+  const pos=slider(F.ctrl,{label:"Position",min:0,max:1,step:.001,value:st.u,fmt:n=>st.fixed?Math.round(n*180)+"°":Math.round(100*n)+"%",
     oninput:n=>{stop();st.u=n;place();}});
   slider(F.ctrl,{label:"Wind from",min:0,max:350,step:10,value:st.from,fmt:bearing,oninput:n=>{st.from=n;draw();}});
   slider(F.ctrl,{label:"Wind speed",min:0,max:25,value:st.kt,fmt:n=>n+" kt",oninput:n=>{st.kt=n;draw();}});
@@ -77,9 +83,9 @@ export function mount(host,{mode="point",draft={}}={}){
   // Time compression is fixed. Along-track speed responds to the wind.
   const clock=loop(F,(_,dt)=>{
     elapsed+=dt;if(elapsed<33)return;
-    st.u=advance(st.mode,st.u,st.from,st.kt,elapsed*.003);
+    st.u=advance(exercise(),st.u,st.from,st.kt,elapsed*.003);
     elapsed=0;
-    if(st.mode==="s"&&st.u===1)stop();
+    if((st.mode==="s"||st.fixed)&&st.u===1)stop();
     place();
   },{always:true});
   function stop(){
@@ -89,11 +95,18 @@ export function mount(host,{mode="point",draft={}}={}){
     if(st.u>=1)st.u=0;
     st.fly=true;fly.textContent="Pause";clock.start();
   }
-  step.onclick=()=>{stop();st.u=stepPosition(st.mode,st.u);place();};
+  step.onclick=()=>{stop();st.u=stepPosition(exercise(),st.u);place();};
+  held.onclick=()=>{
+    stop();
+    // Match the entry and upwind endpoints in both directions.
+    st.u=st.fixed?st.u/2:st.u>.5?0:st.u*2;
+    st.fixed=!st.fixed;
+    draw();
+  };
   fly.onclick=()=>st.fly?stop():play();
   function place(){
     const {mode,from,kt,u}=st;
-    const d=groundSample(mode,u,from,kt);
+    const d=groundSample(exercise(),u,from,kt);
     const [x,y]=xy(d,scale[mode]);
     plane.setAttribute("transform",`translate(${x},${y}) rotate(${d.heading})`);
     const hdg=bearing(d.heading),trk=bearing(d.track);
@@ -101,39 +114,58 @@ export function mount(host,{mode="point",draft={}}={}){
     const bank=turnLabel(d.bank),gs=Math.round(d.gs)+" kt";
     [gs,crab,bank].forEach((v,i)=>{if(values[i].textContent!==v)values[i].textContent=v;});
     pos.set(u,false);
+    pos.input.setAttribute("aria-valuetext",pos.el.querySelector("output").textContent);
     const msg=`Track ${trk}  ·  Heading ${hdg}`;
     if(text.textContent!==msg)text.textContent=msg;
-    art.setAttribute("aria-label",`${names[mode]}. North up. ${msg}. Groundspeed ${gs}. Wind correction ${crab}. Bank ${bank}.`);
+    let distance="";
+    if(mode==="point"){
+      const ft=Math.round(Math.hypot(d.x,d.y)).toLocaleString("en-US");
+      arm.setAttribute("x2",x);arm.setAttribute("y2",y);
+      const value=`Barn · ${ft} ft`;
+      if(readout.textContent!==value)readout.textContent=value;
+      distance=` ${st.fixed?"Entry bank held":"Bank adjusted"}. ${ft} feet from the barn.`;
+    }
+    art.setAttribute("aria-label",`${names[mode]}. North up. ${msg}. Groundspeed ${gs}. Nose relative to track ${crab}. Bank ${bank}.${distance}`);
   }
   function draw(){
     const {mode,from,kt}=st,z=scale[mode];
-    const xyAt=u=>xy(groundPath(mode,u),z);
+    const kind=exercise();
+    const xyAt=u=>xy(st.fixed?groundSample(kind,u,from,kt):groundPath(mode,u,from),z);
+    held.hidden=mode!=="point";
+    held.setAttribute("aria-pressed",String(!!st.fixed));
+    action.classList.toggle("has-bank",!held.hidden);
+    values[1].previousElementSibling.textContent=st.fixed?"Nose vs track":"Wind correction";
+    marker.setAttribute("visibility",mode==="point"?"visible":"hidden");
+    readout.setAttribute("fill",st.fixed?gold:ink);
     const lines=many(160,i=>{
       const a=i/160,b=(i+1)/160;
-      const {bank}=groundSample(mode,(a+b)*.5,from,kt);
+      const {bank}=groundSample(kind,(a+b)*.5,from,kt);
       return line(...xyAt(a),...xyAt(b),bank?gold:blue,bank?1.35+Math.abs(bank)*.117:1.8);
     });
     // Time ticks are integrated at half-second intervals.
     let ticks="",u=0;
     for(let n=0;n<400;n++){
       if(n%10===0)ticks+=dot(...xyAt(u),2.55,ink,shadow,.85);
-      const next=advance(mode,u,from,kt,.5);
+      const next=advance(kind,u,from,kt,.5);
       if(next<u||next===1)break;
       u=next;
     }
     field.innerHTML=terrain(mode);
-    track.innerHTML=`<g stroke-linecap="round">${lines}</g>${ticks}`;
+    const goal=st.fixed?`<circle cx="180" cy="148" r="${1300*z}" fill="none" stroke="${blue}" stroke-width="1.5" stroke-dasharray="5 4"/>`:"";
+    track.innerHTML=goal+`<g stroke-linecap="round">${lines}</g>${ticks}`;
     plane.innerHTML=dot(0,0,21,"#06121edd")+
       arrow(0,-13,0,-34,blue,1.9,6)+overhead(0,0,55);
     vector.innerHTML=label(338,23,"N",ink)+arrow(338,49,338,29,ink,1.65,5)+
       (kt?dot(23,25,20,"#101a27ee",edge)+group(arrow(0,-14,0,14,gold,2.4,7),23,25,from):"");
     wind.set(from,kt);
-    F.corner("tl",names[mode]);
+    F.corner("tl",st.fixed?"Fixed bank · 180°":names[mode]);
     F.corner("tr",kt?bearing(from)+" · "+kt+" kt":"Calm");
     const task=mode==="s"?"Cross the road at right angles. Step to halfway to see the bank reverse through level as you cross.":
-      mode==="point"?"Watch the bank as you circle the barn at a steady 90 KTAS.":
+      st.fixed?(kt?"The dashed circle is 1,300 ft from the barn. Hold the downwind bank through half a turn. As you slow over the ground, where does the gold track go?":"Without wind the two paths agree. Add wind and compare the distance from the barn.") :
+      mode==="point"?"Start downwind. Step halfway around, then select Hold bank. Compare your distance from the barn.":
       "Compare the crab on each straight leg, then the bank in each corner.";
-    why.innerHTML=task+" White dots mark 5 seconds of flight. A thicker gold line means a steeper bank. This 90 KTAS model uses 1,300 ft turns and omits roll time. <span class='src'>AFH 7</span>";
+    why.innerHTML=task+" White dots mark 5 seconds of flight. "+(st.fixed?"":"More bank makes the gold line thicker. ")+
+      "This 90 KTAS model omits roll time. <span class='src'>AFH 7</span>";
     place();
   }
   draw();

@@ -17,18 +17,21 @@ let count=0;
 for(const mode of ["point","rect","s"]){
   for(let i=0;i<=1000;i++){
     const u=i/1000;
-    const p=groundPath(mode,u);
-    const q=groundPath(mode,Math.min(1,u+1e-6));
-    if(i<1000)near((Math.atan2(q.x-p.x,p.y-q.y)*180/Math.PI-p.track+540)%360-180,0,.001);
+    for(let from=0;from<360;from+=10){
+      const p=groundPath(mode,u,from);
+      const q=groundPath(mode,Math.min(1,u+1e-6),from);
+      if(i<1000)near((Math.atan2(q.x-p.x,p.y-q.y)*180/Math.PI-p.track+540)%360-180,0,.001);
+    }
     for(let from=0;from<360;from+=10)for(const kt of [0,15,25]){
       count++;
+      const p=groundPath(mode,u,from);
       const c=groundSample(mode,u,from,kt);
       const [hx,hy]=vel(c.heading),[tx,ty]=vel(c.track),[wx,wy]=vel(from);
       near(90*hx-kt*wx,c.gs*tx);near(90*hy-kt*wy,c.gs*ty);
       assert.ok(Math.abs(c.bank)<45);
       near(Math.tan(rad(c.bank))*32.174*Math.cos(rad(c.correction)),p.turn*(c.gs*6076.11549/3600)**2/1300);
       if(i!==1000){
-        const r=advance(mode,u,from,kt,.001),end=groundPath(mode,r);
+        const r=advance(mode,u,from,kt,.001),end=groundPath(mode,r,from);
         near(Math.hypot(p.x-end.x,p.y-end.y)*1000,c.gs*6076.11549/3600,.004);
       }
     }
@@ -41,6 +44,30 @@ for(const u of [0,.5,1]){
 for(const u of [.25,.75])near(groundPath("s",u).x,u===.25?1300:-1300);
 const start=stepPosition("rect",0);
 near(groundSample("rect",start,270,15).gs,105);near(groundSample("rect",start+.5,270,15).gs,75);
+// From a common downwind entry, preserve the bank. Each position's
+// derivative must still equal the sum of air velocity and the given wind.
+for(let from=0;from<360;from+=10) for(let kt=0;kt<=25;kt++){
+  const start=groundSample("point",0,from,kt);
+  near(start.gs,90+kt);
+  near(Math.hypot(start.x,start.y),1300);
+  for(let i=0;i<=100;i++){
+    const u=i/100,s=groundSample("fixed",u,from,kt);
+    near(s.bank,start.bank);
+    if(!i)near(Math.hypot(s.x-start.x,s.y-start.y),0);
+    if(!kt)near(Math.hypot(s.x,s.y),1300);
+    if(i===100){
+      near(s.gs,90-kt);
+      assert.ok(!kt||Math.hypot(s.x,s.y)<1300);
+      near(advance("fixed",u,from,kt,1),1);
+      continue;
+    }
+    const [hx,hy]=vel(s.heading),[tx,ty]=vel(s.track),[wx,wy]=vel(from);
+    near(90*hx-kt*wx,s.gs*tx);near(90*hy-kt*wy,s.gs*ty);
+    const dt=1e-5,q=groundSample("fixed",advance("fixed",u,from,kt,dt),from,kt);
+    near((q.x-s.x)/dt,s.gs*tx*6076.11549/3600,.0003);
+    near((q.y-s.y)/dt,s.gs*ty*6076.11549/3600,.0003);
+  }
+}
 console.log(count,"maneuver, position and wind cases");
 await diagramTest(async({p,open,fit,press})=>{
   const slip=await open("wx2/crab",".slip-scene");
@@ -79,7 +106,22 @@ await diagramTest(async({p,open,fit,press})=>{
   assert.deepEqual(level,["105 kt","None","Level"]);
   await tab(f,"point");await fit(f);
   assert.deepEqual(await read(f),["105 kt","None","37° L"]);
-  await tab(f,"s");await fit(f);
+  const hold=f.getByRole("button",{name:"Hold bank"});
+  const distance=()=>f.locator("svg").getAttribute("aria-label");
+  await f.locator("input").first().fill(".5");
+  assert.match(await distance(),/1,300 feet from the barn/);
+  assert.deepEqual(await read(f),["75 kt","None","21° L"]);
+  await press(hold);
+  assert.deepEqual(await read(f),["75 kt","None","37° L"]);
+  assert.match(await distance(),/789 feet from the barn/);
+  assert.equal(await hold.getAttribute("aria-pressed"),"true");
+  await fit(f);
+  await f.locator("input").last().fill("0");
+  assert.match(await distance(),/1,300 feet from the barn/);
+  await f.locator("input").last().fill("15");
+  await press(hold);
+  assert.equal(await f.locator("input").first().inputValue(),"0.5");
+  await tab(f,"s");assert.ok(await hold.isHidden());await fit(f);
   await go();assert.match((await read(f))[2],/R$/);
   await f.locator("input").first().fill("0.5");
   assert.deepEqual(await read(f),["75 kt","None","Level"]);

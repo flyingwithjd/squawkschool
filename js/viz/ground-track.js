@@ -15,8 +15,9 @@ function circlePart(x,y,deg,dir){
   return {x:x-dir*R*Math.cos(a),y:y-dir*R*Math.sin(a),track:circle(deg),turn:dir};
 }
 
-export function groundPath(mode,u){
-  if(mode==="point")return circlePart(0,0,90-u*360,-1);
+export function groundPath(mode,u,from=270){
+  // Start downwind even when the student turns the wind around.
+  if(mode==="point")return circlePart(0,0,from-180-u*360,-1);
   if(mode==="s"){
     const first=u<.5;
     const p=first?circlePart(0,-R,90+360*u,1):circlePart(0,R,270-360*(u-.5),-1);
@@ -35,8 +36,25 @@ export function groundPath(mode,u){
   throw new RangeError("Ground track position");
 }
 const length=mode=>mode==="rect"?total:4*quarter;
+// Keep exactly the bank used for downwind entry. A constant airspeed
+// and bank give a circular path relative to the *air*. Translate that
+// circle with the air mass for the time taken to turn through 180°.
+// Coordinates are east and south, headings clockwise from north.
+function fixedBank(u,from,kt){
+  const start=groundSample("point",0,from,kt);
+  const a=start.heading*Math.PI/180, b=a-Math.PI*u;
+  const omega=G*Math.tan(-start.bank*Math.PI/180)/(TAS*KT);
+  const r=TAS*KT/omega, seconds=Math.PI/omega, drift=kt*KT*seconds*u;
+  const x=start.x+r*(Math.cos(b)-Math.cos(a))+drift*Math.sin(a);
+  const y=start.y+r*(Math.sin(b)-Math.sin(a))-drift*Math.cos(a);
+  const east=TAS*Math.sin(b)+kt*Math.sin(a), south=-TAS*Math.cos(b)-kt*Math.cos(a);
+  const heading=circle(start.heading-180*u),track=circle(Math.atan2(east,-south)*180/Math.PI);
+  return {x,y,heading,track,turn:-1,bank:start.bank,seconds,gs:Math.hypot(east,south),
+    correction:circle(heading-track+180)-180};
+}
 export function groundSample(mode,u,from,kt){
-  const p=groundPath(mode,u);
+  if(mode==="fixed")return fixedBank(u,from,kt);
+  const p=groundPath(mode,u,from);
   const {gs,heading,correction,along,head}=windTriangle(p.track,from,kt,TAS);
   // With a steady wind the turn acceleration is perpendicular to the
   // heading. Only cos(crab) of it acts normal to the ground path.
@@ -44,6 +62,7 @@ export function groundSample(mode,u,from,kt){
   return {...p,gs,heading,correction,bank,head};
 }
 export function advance(mode,u,from,kt,seconds){
+  if(mode==="fixed")return Math.min(1,u+seconds/fixedBank(0,from,kt).seconds);
   const delta=q=>groundSample(mode,q,from,kt).gs*KT*seconds/length(mode);
   const bound=n=>mode==="s"?Math.min(1,n):n%1;
   return bound(u+delta(bound(u+delta(u)*.5)));
@@ -61,6 +80,7 @@ export function stepPosition(mode,u){
     }
     return A/total;
   }
-  const n=(Math.floor(u*16+.0001)+1)/16;
+  const steps=mode==="fixed"?8:16;
+  const n=(Math.floor(u*steps+.0001)+1)/steps;
   return n>1?0:n;
 }
