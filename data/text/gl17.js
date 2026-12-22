@@ -108,6 +108,7 @@ export default {
 <ul><li><strong>[[Somatogravic illusion]].</strong> Rapid acceleration can feel nose-high. Rapid deceleration can feel nose-low.</li>
 <li><strong>[[Inversion illusion]].</strong> An abrupt level-off from a climb can feel like tumbling backward.</li>
 <li><strong>[[Elevator illusion]].</strong> Sudden upward acceleration in an updraft can feel like a climb. A downdraft can create the opposite sensation. <span class="src">AIM 8-1-5</span></li></ul>
+<p><strong>Can a turn feel like a climb?</strong> The extra load in a level, banked turn can press you into the seat. Without a horizon that pressure may feel like climbing. Cross-check the attitude indicator with heading, altitude and vertical speed before reacting to the sensation. <span class="src">PHAK 17</span></p>
 <h3>When your senses disagree</h3>
 <p>Plan around visibility, terrain and light. Brief the weather, stay within your training and turn back early if the horizon is disappearing. Illness, fatigue, medication, alcohol and mild hypoxia all increase the risk. Practice recognition with an instructor in a suitable training device.</p>
 <p>If you lose outside references, maintain control on reliable flight instruments. Cross-check attitude, heading, altitude and airspeed, keep your head movements small and ask ATC for help promptly. <span class="src">PHAK 17 · AIM 8-1</span></p>

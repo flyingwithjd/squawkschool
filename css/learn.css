@@ -4170,3 +4170,11 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   .viz.pilot-ratings .ctrl .chip { padding-inline:4px; font-size:14px; }
   .viz.pilot-ratings .pair-nav .chip { padding-inline:8px; }
 }
+
+.viz.wind-plot .ctrl { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+.viz.wind-plot .plot-goal { font-weight:650; font-size:16px; line-height:1.38; }
+.viz.wind-plot .chips { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.viz.wx-view.wind-plot .chip { padding-inline:4px; justify-content:center; font-size:clamp(14px,3.8cqi,15px); }
+.viz.wind-plot .slider[hidden] { display:none; }
+.wind-plot .plot-handle { position:absolute; transform:translate(-50%,-50%); width:max(46px,14%); aspect-ratio:1; touch-action:none; cursor:grab; }
+.wind-plot .plot-handle:active { cursor:grabbing; }

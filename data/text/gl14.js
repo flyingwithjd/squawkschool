@@ -26,8 +26,8 @@ export default {
       body: `<p><strong>How can you point 076° and fly due east?</strong> Your [[course]] is the intended path over the ground. Your [[heading]] is where the nose points. Your [[track]] is the path you actually fly over the ground. Use the same north reference for all three. <span class="src">PHAK 16-9–10</span></p>
 <p><strong>See the drift.</strong> Aim east at 120 kt true airspeed. Wind from 045° at 40 kt carries you south as well as slowing your eastward progress. Your track becomes about 107° true. In ten minutes you’re nearly 5 NM right of course.</p>
 <p><strong>Correct for wind.</strong> Turn the nose into the wind. Subtract a left [[wind correction angle|WCA]] or add a right one. Here 090° minus about 14° gives 076° true and about 88 kt groundspeed. The [[drift angle]] from heading to track is now 14° right and your track matches the course. <span class="src">PHAK 16-10, 16-14–15</span></p>
-<p><strong>Draw the triangle.</strong> Draw the course line. From the start draw the wind arrow <em>toward</em> 225°, 40 units long. From its tip, swing a 120-unit radius to meet the course ahead. That last side points along the true heading. The line from the start to the intersection shows distance over the ground in one hour. <span class="src">PHAK 16</span></p>`,
-      viz: [{ type: "windtri" }, { type: "mnemo", opts: { set: "tvmdc" } }],
+<p><strong><a href="#/lesson/gl14/wind/view/3">Plot by hand</a>.</strong> Draw the course line from your starting point E. From E draw the wind arrow <em>toward</em> 225°, 40 units long. From its tip W, swing a 120-unit radius to meet the course ahead at P. The line from W to P points along your true heading. The line from E to P shows how far you travel over the ground in an hour. <span class="src">PHAK 16</span></p>`,
+      viz: [{ type: "windtri" }, { type: "mnemo", opts: { set: "tvmdc" } }, { type:"wind-plot" }],
       body2: `<p><strong>The chain starts with wind.</strong> True course corrected for wind gives [[true heading|TH]] (TH). Then [[TVMDC]] reminds you how to take that true heading to a compass heading. <span class="src">PHAK 16</span></p>
 <p><strong>True to magnetic.</strong> Find the nearest dashed magenta [[isogonic line]]. It connects places of equal [[variation|Variation]]. The [[agonic line]] has zero variation. Going from true to magnetic, add west and subtract east. A 076° true heading with 8° west variation gives a [[magnetic heading|MH]] (MH) of 084°.</p>
 <p><strong>Magnetic to compass.</strong> Check this airplane’s correction card for [[deviation|Deviation]]. If it says to steer 086° for 084° magnetic, steer 086° on the compass. The card already includes that correction. <span class="src">PHAK 8, 16</span></p>
@@ -241,6 +241,14 @@ export const reasoning = {
     answer: "No. Part of the airspeed now cancels the sideways wind. The eastward component is about 113 kt even with no headwind component.",
     find: "wind triangle,course vs heading vs track,drift angle,wind correction angle,WCA,crab,ground speed,groundspeed",
     source: "PHAK 16",
+  },
+  "wind/3": {
+    question: "The forecast says 045° at 40 knots. Which end of the wind line should the airspeed ruler pivot on?",
+    why: "Use W, the downwind end. In an hour the whole air mass moves 40 NM toward 225°. From that moving reference you can fly 120 NM through the air. Aim just north of east to finish on the course line.",
+    change: "Reverse the wind. Do you need a different size correction to keep tracking east?",
+    answer: "The crosswind has the same strength but pushes the other way. Correct about 14° right instead of left. With a tailwind component, your groundspeed rises from about 88 to 145 knots.",
+    find: "draw a wind triangle,wind triangle step by step,wind vector,plot true course,E to W,airspeed line,plotting wind,headwind and tailwind,wind from vs wind to,wind triangle step 1,wind triangle step 2,wind triangle step 3,wind triangle step 4",
+    source: "PHAK 16-14–15",
   },
   "wind/2": {
     question: "Two aircraft need the same magnetic heading. Why might their compass readings differ?",

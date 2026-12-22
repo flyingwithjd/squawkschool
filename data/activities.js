@@ -297,7 +297,7 @@ export const ACTIVITIES = {
   // GL14 · Navigation
   "gl14/charts": ["Select the same feature at both scales. Which view helps you identify details near the airport?", "Find weather and traffic frequencies on the FAA excerpt. Then work east across the terrain."],
   "gl14/latlong": ["Compare 18 minutes at the equator and 60° north. Which direction keeps the same distance?", "Keep the local time fixed. Switch between standard and daylight saving time and check the UTC date."],
-  "gl14/wind": ["Try aiming along course for ten minutes. Which way does the wind move you? Now correct for it.", "Read both cards for 090° magnetic. Which step of TVMDC explains the difference?"],
+  "gl14/wind": ["Try aiming along course for ten minutes. Which way does the wind move you? Now correct for it.", "Read both cards for 090° magnetic. Which step of TVMDC explains the difference?", "Choose the downwind end, then swing the white ruler to put P on your course. Reverse the wind and try again."],
   "gl14/calc": ["Keep distance fixed and reduce groundspeed. Compare the time en route, then choose Fuel needed."],
   "gl14/plan": ["Pick a leg. Change the wind and check the new heading, groundspeed and time to the next checkpoint.", "Use the checkpoint time to revise your groundspeed. See when your reserve starts to disappear."],
   "gl14/fp": ["Move from departure through the detour to parking. Which clock is Flight Service using at each point?"],

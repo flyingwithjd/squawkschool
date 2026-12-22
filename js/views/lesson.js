@@ -136,7 +136,7 @@ const views = {
   "fl8/xwind": ["Wind", "Touchdown"],
   "fl8/stab": ["Approach", "Memory aid"],
   "gl14/latlong": ["Measure distance", "UTC clock"],
-  "gl14/wind": ["Wind triangle", "Memory aid"],
+  "gl14/wind": ["Wind triangle", "Memory aid", "Plot by hand"],
   "gl14/lost": ["Chart", "Memory aid", "Intercept signals"],
   "ad1/pave": ["Rework the trip","PAVE cards"],
   "gl16/pave": ["A deadline", "PAVE cards"],
