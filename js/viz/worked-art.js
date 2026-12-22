@@ -1,5 +1,6 @@
 // Original teaching diagrams. Angles and distances are schematic except
 // where a marked scale is present. Nothing here is a navigation chart.
+import {lateLeg,runwayOutage} from "./late-arrival.js?v=c7741bf882";
 import {trafficProfile} from "./traffic-profile.js?v=c7741bf882";
 import {pressurePanel} from "./case-instruments.js?v=c7741bf882";
 import { doorNoise } from "./flight-window.js?v=c7741bf882";
@@ -534,12 +535,7 @@ const charts = {
       label(19,131,trip+" min trip",cyan,13.5,"start")+
       label(282,131,reserve+" min reserve",pale,13.5,"end");
   },
-  leg(i) {
-    return line("M31 54L268 54",dim,2,"6 5")+field(26,54,"A")+field(274,54,"B")+
-      arrow(95,54,i?196:217,54,gold,2)+plane(78,54,90,1.04)+ruler(26,274,13,"45 nautical miles")+
-      card(8,88,132,49,"Groundspeed",i?"75 kt":"90 kt")+
-      card(160,88,132,49,"Burn rate","9 gal/hr",cyan);
-  },
+  leg: lateLeg,
   route(i) {
     return solid("M1 122L56 48L90 54L135 11L162 52L137 99L56 144Z","#1b3042")+
       times(4,n=>line(`M${6+7*n} 126L${55+5*n} ${59+9*n}L91 ${60+n*8}L132 ${20+n*7}L${158-n*6} 58L${128-n*3} 96L${59+10*n} 140`,dim,.85))+
@@ -1033,14 +1029,7 @@ const charts = {
       arrow(x(0),132,x(gs),132,cyan,2.5)+
       (headwind?line(`M${x(gs)+2} 132H${x(tas)}`,soft,1.3,"2 2"):"");
   },
-  lighting(i,v) {
-    return rect(12,12,276,124,bg,8,dim)+label(26,33,v.head,soft,12.5,"start")+
-      rect(30,56,240,31,"#283746",2)+line("M55 71.5H245",soft,2,"12 8")+
-      at(42,72,90,1,label(0,4,"09",ink,12))+at(258,72,-90,1,label(0,4,"27",ink,12))+
-      times(12,n=>[52,91].map(y=>dot(35+21*n,y,2.5,i?"#263348":ink,i?dim:cyan,1)).join(""))+
-      label(28,119,i?"At arrival":"5,200 ft",soft,12.5,"start")+
-      label(270,119,i?"MIRL U/S":"MIRL · PCL",i?risk:gold,13,"end");
-  },
+  lighting: runwayOutage,
   windLayer(i) {
     // Both arrows are drawn on the right. Their lengths use 3 SVG
     // units per knot. Only the two endpoint winds are known from the TAF.

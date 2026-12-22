@@ -354,7 +354,7 @@ export const ACTIVITIES = {
   "mn1/chk": ["Compare CIGARS with GUMPS. Match the reminders with the written checklists."],
   "mn1/nav": ["Choose the 5 Cs for a missed checkpoint. Compare their purpose with TVMDC."],
   // GL18 · Replan a late arrival
-  "gl18/what": ["Switch from Plan to Observed. Recalculate the time and fuel for the same 45 NM."],
+  "gl18/what": ["Compare the two positions after 30 minutes. How does the slower speed change your arrival?"],
   "gl18/how": ["Read the airport entry, then open Notice. What changed for the arrival after dark?"],
   // GL19 · Course Review
   "gl19/what": ["Compare both routes. Decide what to check about the terrain and each airport before diverting."],
@@ -605,5 +605,7 @@ export const OPENERS = {
   "mn1/adm": "The passenger beside you has a deadline. What pressure does that put on you?",
   "mn1/chk": "You’ve been interrupted. How would you check what’s still left to do?",
   "mn1/nav": "You expected to see your next checkpoint by now. What comes to mind first?",
+  "gl18/what": "It’s 19:27 at checkpoint A. Will you reach Birch (B) before evening civil twilight ends at 20:00?",
+  "gl18/how": "Birch has no runway lights. Cedar has a longer runway with lights listed in the directory. Will they work tonight?",
   "gl19/what": "You’re halfway there when the destination closes. Which airport is your best alternative?",
 };

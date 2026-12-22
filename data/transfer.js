@@ -2,6 +2,66 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl18-01": [
+    "You reset to the local pressure setting before crossing a ridge in very cold air. What error could remain above the reporting airport?",
+    "Your true altitude can still be lower than indicated", "The local setting always cancels the temperature error",
+    "The pressure setting corrects the reference. Cold air compresses the height between pressure levels, which can reduce terrain clearance.", "PHAK 8"
+  ],
+  "gl18-02": [
+    "The pitot opening and drain both ice shut. Static pressure is still available. During a climb at steady actual speed, what may the airspeed indicator do?",
+    "Indicate an apparent increase in speed", "Fall to zero as trapped pressure escapes",
+    "With both openings closed, pitot pressure is trapped. Static pressure falls as you climb. The indicated difference grows. Maintain control, leave icing safely and use the aircraft procedure.", "PHAK 8 · AFH 18"
+  ],
+  "gl18-03": [
+    "The vacuum instruments appear normal but the electrical system fails in a conventional trainer. Can you count on the electric turn coordinator?",
+    "No. Check its own power source and failure indication", "Yes. Normal vacuum pressure keeps its gyro spinning",
+    "Check what powers each instrument in the actual airplane. A normal suction indication says little about an electrically powered gyro.", "PHAK 8"
+  ],
+  "gl18-04": [
+    "True course is 072°. Wind correction is 5° left, variation is 8° west and the card says steer 074° for 075°. What compass heading do you use?",
+    "074° compass", "075° compass",
+    "072° less 5° gives 067° true. Add 8° west for 075° magnetic. The correction card gives the final 074° compass heading.", "PHAK 16"
+  ],
+  "gl18-05": [
+    "A night VFR airplane flight needs 8 gallons to the first intended landing. At 8 gallons per hour in normal cruise, how much usable fuel covers that trip and the required reserve?",
+    "14 gallons before extra margin", "12 gallons before extra margin",
+    "At night plan at least 45 minutes after the first intended landing point. That’s 6 gallons at this rate. Add them to the trip fuel and allow a practical margin.", "§91.151(a)"
+  ],
+  "gl18-06": [
+    "The CDI is centered with 225° selected and a FROM indication. Which radial are you on?",
+    "225° radial", "045° radial",
+    "With a valid centered FROM indication, the OBS reads the radial directly. The airplane’s heading can be different.", "PHAK 16"
+  ],
+  "gl18-07": [
+    "You’re uncertain of position. A cloud layer rules out a safe climb. When should you ask for help?",
+    "While holding a safe flight path in visual conditions", "After finding a way to climb for better radio coverage",
+    "A climb can help reception only if conditions allow. Maintain control, stay clear of hazards and ask early while you still have choices.", "AIM 6-2-1 · PHAK 16"
+  ],
+  "gl18-08": [
+    "A red position light holds nearly the same bearing and grows brighter. What deserves immediate attention?",
+    "Potential traffic conflict on a closing path", "Which landing runway the other aircraft will use",
+    "The color suggests you’re seeing its left side. Little bearing change and apparent closure deserve prompt attention. Keep looking and take action as needed to avoid a collision.", "AFH 11 · §91.113"
+  ],
+  "gl18-09": [
+    "On a dark approach the runway lights are unusually bright. How might this change what you think you see?",
+    "The runway may seem closer than it is", "The runway may seem farther than it is",
+    "Bright lighting against sparse surroundings can make the runway appear closer, inviting a high approach. Check the visual glidepath and altitude.", "AIM 8-1-5"
+  ],
+  "gl18-10": [
+    "Sunset is 19:30 and evening civil twilight ends at 20:00. A full-stop landing at 20:15 is logged at night. Does that landing count toward ordinary night passenger currency?",
+    "No. The currency window starts at 20:30", "Yes. The landing was logged at night",
+    "The window to count these landings begins one hour after sunset and ends one hour before sunrise. Logging night uses the civil twilight boundaries instead.", "§§1.1, 61.57(b)"
+  ],
+  "gl18-11": [
+    "Your friends arrange a ride home. The ceiling stays below your personal minimum. Which risk is still unresolved?",
+    "The environment, because the ceiling is too low", "External pressure, because the friends found a ride",
+    "The change reduces the deadline pressure. The weather still falls outside your limit, so change or postpone the flight.", "PHAK 2"
+  ],
+  "gl18-12": [
+    "Required flight crew spend 20 minutes at a cabin pressure altitude of 13,000 ft and climb to 14,500 ft. When does the rule require them to use oxygen?",
+    "For the entire time above 14,000 ft", "Only after another ten minutes at 14,500 ft",
+    "Above 14,000 ft cabin pressure altitude, required minimum flight crew must have and use supplemental oxygen throughout. The 30-minute allowance no longer applies.", "§91.211(a)"
+  ],
   "mn1-13": [
     "In a small airplane certificated under Part 23 in 2001, a pilot says the anticollision system is only on the night list. Check that claim for day VFR.",
     "Check the approved system under the day rule for this airplane too", "Check the approved system only when the pilot plans night operations",
