@@ -13,40 +13,38 @@
 // Exact routing of wires and lines is schematic; locations of the parts follow the POH.
 import { chips } from "./base.js?v=c7741bf882";
 import { tags3d } from "./tags3d.js?v=c7741bf882";
-import { glowSprite, lightPulse, landingBeam } from "./lightglow.js?v=c7741bf882";
+import { glowSprite, lightPulse } from "./lightglow.js?v=c7741bf882";
 import { buildPitot } from "./pitot3d.js?v=c7741bf882";
 import { rich } from "../core/rich.js?v=c7741bf882";
-import { h } from "../core/util.js?v=c7741bf882";
+import { h, reduced } from "../core/util.js?v=c7741bf882";
 const ACC = 0xffad42, XM = -1.22, WZ = -4.1;
-export function systems(S, F, { draft = {}, cowl, animatePose, setPoseNow }) {
-  const THREE = S.THREE, G = S.cueGroup, groups = { elec: new THREE.Group(), brk: new THREE.Group(), brkLine: new THREE.Group(), pedals: new THREE.Group() };
+export function systems(S, F, { draft = {}, cowl, top, animatePose, setPoseNow }) {
+  const THREE = S.THREE, G = S.cueGroup, groups = { power: new THREE.Group(), lights: new THREE.Group(), brk: new THREE.Group(), brkLine: new THREE.Group(), pedals: new THREE.Group() };
   Object.values(groups).forEach((g) => { g.visible = false; G.add(g); });
   const fill = new THREE.MeshBasicMaterial({ color: 0x663000, transparent: true, opacity: 0.85, depthTest: false, depthWrite: false });
   const edge = new THREE.LineBasicMaterial({ color: ACC, transparent: true, depthTest: false });
   const solid = (geo, at, grp, rot) => { const m = new THREE.Mesh(geo, fill); const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), edge); [m, e].forEach((o) => { o.position.set(...at); if (rot) o.rotation.set(...rot); o.renderOrder = 8; grp.add(o); }); };
-  const lines = []; const wire = (pts, grp, w = 2.2) => { const l = S.cueLine(pts.length, { color: ACC, width: w, opacity: 0.95 }); l.set(pts); l.obj.material.depthTest = false; l.obj.renderOrder = 9; G.remove(l.obj); grp.add(l.obj); lines.push(l); };
+  const lines = []; const wire = (pts, grp, w = 2.2, color = ACC) => { const l = S.cueLine(pts.length, { color, width: w, opacity: 0.95 }); l.set(pts); l.obj.material.depthTest = false; l.obj.renderOrder = 9; G.remove(l.obj); grp.add(l.obj); lines.push(l); };
   // ---- electrical ----
-  const E = groups.elec, BAT = [3.95, 4.2, -0.95], ALT = [6.7, 4.35, -0.65], STR = [6.5, 3.55, 0.45], BUS = [2.15, 4.55, -1.05], AV = [2.15, 5.35, 0];
+  const E = groups.power, L = groups.lights, BAT = [3.95, 4.2, -0.95], ALT = [6.7, 4.35, -0.65], STR = [6.5, 3.55, 0.45], BUS = [2.15, 4.55, -1.05], AV = [2.15, 5.35, 0];
   const LDG = [1.62, 6.72, -7.6], TIPL = [0.1, 7.12, -18.0], TIPR = [0.1, 7.12, 18.0], BCN = [-17.75, 9.05, 0], TAIL = [-18.95, 8.55, 0], STBL = [-0.75, 7.30, -18.65], STBR = [-0.75, 7.30, 18.65];
   solid(new THREE.BoxGeometry(0.75, 0.6, 0.45), BAT, E); solid(new THREE.CylinderGeometry(0.28, 0.28, 0.32, 16), ALT, E, [Math.PI / 2, 0, 0]); solid(new THREE.CylinderGeometry(0.2, 0.2, 0.6, 14), STR, E, [0, 0, Math.PI / 2]);
   solid(new THREE.BoxGeometry(0.12, 0.42, 1.2), BUS, E); solid(new THREE.BoxGeometry(0.12, 0.5, 0.9), AV, E);
-  [LDG, TIPL, TIPR, BCN, TAIL, STBL, STBR].forEach((p) => solid(new THREE.SphereGeometry(0.2, 12, 8), p, E));
+  [LDG, TIPL, TIPR, BCN, TAIL, STBL, STBR].forEach((p) => solid(new THREE.SphereGeometry(0.2, 12, 8), p, L));
   const FW = (z, y = 4.6) => [3.55, y, z];   // through the firewall
-  wire([BAT, FW(-0.95, 4.3), BUS], E); wire([ALT, [5.2, 4.6, -0.8], FW(-0.8), BUS], E); wire([BUS, FW(-0.4, 3.8), [5.6, 3.5, 0.4], STR], E);
-  wire([BUS, AV], E, 1.8); wire([BUS, [1.4, 6.3, -1.1], [1.55, 6.7, -3.5], LDG], E, 1.8); wire([LDG, [0.6, 6.95, -12], TIPL], E, 1.6); wire([[1.4, 6.3, 1.0], [0.6, 6.8, 6], [0.4, 7.0, 12], TIPR], E, 1.6);
-  wire([BUS, [1.4, 6.3, -1.1], [1.4, 6.3, 1.0]], E, 1.6); wire([BUS, [0.5, 3.6, -0.6], [-12, 4.6, 0], [-17.2, 6.0, 0], BCN], E, 1.6); wire([[-17.2, 6.0, 0], TAIL], E, 1.6); wire([[0.4, 7.05, -14], STBL], E, 1.5); wire([[0.4, 7.0, 12], STBR], E, 1.5);
-  const pitot = buildPitot(THREE, { parent: E, fill, edge, depthTest: false, renderOrder: 8 });
+  wire([BAT, FW(-0.95, 4.3), BUS], E); wire([ALT, [5.2, 4.6, -0.8], FW(-0.8), BUS], E); wire([BAT, [4.15,3.68,-.66], [5.6, 3.5, 0.4], STR], E);
+  wire([BUS, AV], E); wire([BUS, [1.4, 6.3, -1.1], [1.55, 6.7, -3.5], LDG], L, 1.8); wire([LDG, [0.6, 6.95, -12], TIPL], L, 1.6); wire([[1.4, 6.3, 1.0], [0.6, 6.8, 6], [0.4, 7.0, 12], TIPR], L, 1.6);
+  wire([BUS, [1.4, 6.3, -1.1], [1.4, 6.3, 1.0]], L, 1.6); wire([BUS, [0.5, 3.6, -0.6], [-12, 4.6, 0], [-17.2, 6.0, 0], BCN], L, 1.6); wire([[-17.2, 6.0, 0], TAIL], L, 1.6); wire([[0.4, 7.05, -14], STBL], L, 1.5); wire([[0.4, 7.0, 12], STBR], L, 1.5);
+  const pitot = buildPitot(THREE, { parent: L, fill, edge, depthTest: false, renderOrder: 8 });
   const PIT = pitot.tip;
-  wire([[1.55, 6.7, -3.5], [1.4, 6.5, -7.2], pitot.plate], E, 1.6);
+  wire([[1.55, 6.7, -3.5], [1.4, 6.5, -7.2], pitot.plate], L, 1.6);
   const glows = {
     land: glowSprite(S, { color: 0xfff4d4, size: 3.2 }),
     navL: glowSprite(S, { color: 0xff2a2a, size: 1.7, tight: true }), navR: glowSprite(S, { color: 0x22c55e, size: 1.7, tight: true }), navT: glowSprite(S, { color: 0xf2f1ec, size: 1.5, tight: true }),
     beacon: glowSprite(S, { color: 0xff2a2a, size: 3.8 }),
     strobesL: glowSprite(S, { color: 0xffffff, size: 3.6 }), strobesR: glowSprite(S, { color: 0xffffff, size: 3.6 })
   };
-  const beam = landingBeam(S);
-  Object.values(glows).forEach((g) => { G.remove(g.obj); groups.elec.add(g.obj); });
-  G.remove(beam.obj); groups.elec.add(beam.obj);
+  Object.values(glows).forEach((g) => { G.remove(g.obj); L.add(g.obj); });
   // ---- brakes: left main wheel close-up (Cleveland single-disc brake, C172) ----
   // Real proportions (ft): 6.00-6 tire ~17.5 in OD (r 0.729, same as the model), 6 in rim, ~10 in disc 1/4 in thick on the
   // INBOARD side, spaced off the wheel half; a compact (~3 x 2.5 in) caliper straddles the disc rim aft: piston housing
@@ -119,44 +117,75 @@ export function systems(S, F, { draft = {}, cowl, animatePose, setPoseNow }) {
   const LINE0 = [FITW, [FITW[0], FITW[1] + 0.03, FITW[2] + 0.07], [XM - 0.24, 1.32, -3.44], [XM - 0.22, 1.7, -3.2]];
   { const curve = new THREE.CatmullRomCurve3(LINE0.map((p) => new THREE.Vector3(...p))); const g = new THREE.TubeGeometry(curve, 40, 0.016, 8, false);
     const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: ACC })); B.add(m); }
-  const LINE = [LINE0[3], [XM - 0.2, 2.2, -2.4], [XM + 0.2, 3.05, -0.7], [1.6, 3.2, -0.65], [3.05, 3.45, -0.62]]; wire(LINE, groups.brkLine, 2.4);
+  // The two master cylinders are independent. No shared junction.
+  const leftMaster=[3.2,3.35,-.85], rightMaster=[3.2,3.35,-.4];
+  const leftLine=[LINE0[3],[XM-.2,2.2,-2.4],[XM+.2,3.05,-1.05],[1.6,3.2,-.85],leftMaster];
+  const rightLine=[[XM,.83,-WZ],[XM-.2,2.2,2.4],[XM+.2,3.05,.7],[1.6,3.2,-.4],rightMaster];
+  wire(leftLine,groups.brkLine,2.4);
+  wire(LINE0,groups.brkLine,2.4);
+  wire(rightLine,groups.brkLine,2.4,0x86ccff);
   const BLP = LINE0[2];
   const mWheel = S.P.meshes.find((m) => m.userData.tag === "wheel" + WZ), mPant = S.P.meshes.find((m) => m.userData.tag === "pant" + WZ), mLeg = S.P.meshes.find((m) => m.userData.tag === "leg" + WZ);
   // the spring-steel leg stays as a faint ink outline in the close-up, so it does not hide the disc it bolts behind
   if (mLeg) { const gl = new THREE.LineSegments(new THREE.EdgesGeometry(mLeg.geometry, 30), new THREE.LineBasicMaterial({ color: 0xf2f1ec, transparent: true, opacity: 0.28 })); B.add(gl); }
   const hideModelWheel = (on) => { if (mWheel) mWheel.parent.visible = !on; if (mPant) mPant.parent.visible = !on; if (mLeg) mLeg.parent.visible = !on; };
   // ---- pedals: two pilot pedals with master cylinders (toe brakes) ----
-  const P = groups.pedals; [-0.85, -0.4].forEach((z) => { solid(new THREE.BoxGeometry(0.08, 0.5, 0.26), [3.1, 3.8, z], P, [0, 0, 0.35]); solid(new THREE.CylinderGeometry(0.07, 0.07, 0.4, 10), [3.2, 3.35, z], P, [0, 0, 0.5]); });
-  wire([[3.05, 3.45, -0.62], [3.2, 3.35, -0.85]], P, 2); wire([[3.05, 3.45, -0.62], [3.2, 3.35, -0.4]], P, 2);
+  const P=groups.pedals;
+  for(const [x,y,z] of [leftMaster,rightMaster]){
+    solid(new THREE.BoxGeometry(.08,.5,.3),[3.1,3.8,z],P,[0,0,.35]);
+    // Raised toe plates, tread, hinge pins and the cylinder pushrods.
+    solid(new THREE.BoxGeometry(.1,.19,.32),[3.04,3.96,z],P,[0,0,.35]);
+    for(let j=0;j<4;j++){
+      const x1=3.004-j*.014,y1=3.88+j*.04;
+      wire([[x1,y1,z-.14],[x1,y1,z+.14]],P,1.2);
+    }
+    solid(new THREE.CylinderGeometry(.038,.038,.36,12),[3.19,3.59,z],P,[Math.PI/2,0,0]);
+    solid(new THREE.CylinderGeometry(.062,.062,.35,12),[x,y,z],P,[0,0,.36]);
+    solid(new THREE.CylinderGeometry(.029,.029,.18,10),[3.145,3.53,z],P,[0,0,.36]);
+  }
   // ---- labels ----
   const CTL = { ail: [-2.9, 7.0, -13.4], flap: [-3.7, 6.75, -5.7], elev: [-17.6, 4.62, -3.6], rud: [-18.85, 6.6, 0], trim: [-17.55, 4.62, 1.75] };
   const TG = tags3d(F.stage); const T = (txt, at, dx, dy, grp, cls = "", tight = false) => ({ t: TG.add(txt, { dx, dy, cls: (tight ? "tight " : "") + cls, tight }), at, grp });
-  const LBL = [T("Battery", BAT, -26, 46, "elec"), T("Alternator", ALT, 24, -46, "elec"), T("Starter", STR, 30, 34, "elec"), T("Master + breakers", BUS, -56, 22, "elec"),
-    T("Landing/taxi lts", LDG, 44, -16, "elec", "", true), T("Nav · red", TIPL, 14, 10, "elec", "nav-l", true), T("Nav · green", TIPR, -16, -16, "elec", "nav-r", true), T("Nav · white", TAIL, 12, 12, "elec", "nav-w", true),
-    T("Beacon", BCN, 10, -16, "elec", "", true), T("Strobe", STBL, 14, 22, "elec", "strobe", true), T("Strobe", STBR, -16, 16, "elec", "strobe", true), T("Pitot tube", PIT, 36, 52, "elec"),
-    T("Disc", DISCW, 40, 40, "brk"), T("Caliper", CAL, -40, -40, "brk"), T("Pads", PADW, -60, 34, "brk"), T("Brake line", BLP, 40, -30, "brk"), T("Brake line", [1.6, 3.2, -0.65], -20, -40, "pedals"),
-    T("Toe brakes", [3.1, 3.95, -0.6], -30, -46, "pedals"), T("Master cylinders", [3.2, 3.35, -0.6], 30, 44, "pedals"),
-    // flight controls: anchors on each surface's trailing edge (left side, nearest the rear-quarter camera)
-    T("Aileron", CTL.ail, -20, -34, "ctl"), T("Flap", CTL.flap, -14, -40, "ctl"), T("Elevator", CTL.elev, -20, 30, "ctl"), T("Rudder", CTL.rud, 22, -30, "ctl"), T("Trim tab", CTL.trim, 26, 26, "ctl")];
+  const LBL = [
+    T("Wing",[-.4,7,10],-17,-37,"air"), T("Strut",[.1,5.5,-6],45,41,"air"),
+    T("Fuselage",[-2,4.2,-1.3],-50,62,"air"), T("Tail",[-17,7,0],25,-40,"air"),
+    T("Battery",BAT,-17,-66,"power"), T("Alternator",ALT,-32,-46,"power"),
+    T("Starter",STR,-46,44,"power"), T("Master + breakers",BUS,42,52,"power"),
+    T("Avionics",AV,46,-49,"power"),
+    T("Landing / taxi",LDG,4,-79,"lights"),
+    T("Nav · red",TIPL,22,-31,"lights","nav-l",true),
+    T("Nav · green",TIPR,-22,-31,"lights","nav-r",true),
+    T("Nav · white",TAIL,18,32,"lights","nav-w",true),
+    T("Beacon",BCN,58,-13,"lights","",true),
+    T("Strobe",STBL,25,32,"lights","strobe",true),
+    T("Strobe",STBR,-22,32,"lights","strobe",true),
+    T("Pitot heat",PIT,-10,72,"lights"),
+    T("Disc",DISCW,40,40,"brk"),T("Caliper",CAL,-40,-40,"brk"),T("Pads",PADW,-60,34,"brk"),
+    T("Brake line",BLP,40,-30,"brk"),T("Left line",leftLine[1],-50,-43,"lines"),
+    T("Right line",rightLine[1],56,-38,"lines"),
+    T("Left main",WC,-13,42,"lines"),T("Right main",rightLine[0],17,41,"lines"),
+    T("Toe brakes",[3.04,3.95,-.85],-40,-42,"pedals"),T("Left cylinder",leftMaster,-41,45,"pedals"),T("Right cylinder",rightMaster,57,73,"pedals"),
+    T("Aileron",CTL.ail,-20,-34,"ctl"), T("Flap",CTL.flap,-14,-40,"ctl"),
+    T("Elevator",CTL.elev,-20,30,"ctl"),T("Rudder",CTL.rud,22,-30,"ctl"), T("Trim tab",CTL.trim,26,26,"ctl")
+  ];
   LBL.forEach((l) => (l.t.on = false));
   // Use the aircraft's render clock for controls, lights and labels. A
   // separate 30 Hz callback can land on the wrong side of a camera update.
   let live = null;
   S.setOverlay(now => {
-    const on = live && live.includes("elec"), t = now / 1000;
-    glows.land.set(LDG, on ? 1 : 0); beam.set(LDG, on ? 1 : 0); glows.navL.set(TIPL, on ? 0.95 : 0); glows.navR.set(TIPR, on ? 0.95 : 0); glows.navT.set(TAIL, on ? 0.8 : 0);
+    const on = live?.includes("lights"), t = reduced()?0:now/1000;
+    glows.land.set(LDG, on ? 1 : 0); glows.navL.set(TIPL, on ? 0.95 : 0); glows.navR.set(TIPR, on ? 0.95 : 0); glows.navT.set(TAIL, on ? 0.8 : 0);
     glows.beacon.set(BCN, on ? lightPulse(t, "beacon") : 0); const fl = on ? lightPulse(t, "strobe") : 0; glows.strobesL.set(STBL, fl); glows.strobesR.set(STBR, fl);
     TG.place(LBL.map(({ t, at, ats }) => ({
       t, q: t.on ? S.project(at) : null, qs: t.on && ats ? ats.map(p => S.project(p)) : []
-    })), live?.includes("brk") ? 62 : 34);
+    })), Math.max(40,top()));
   });
   const show = (keys) => {
     hideModelWheel(keys.includes("brk"));
     Object.entries(groups).forEach(([k, g]) => (g.visible = keys.includes(k)));
     LBL.forEach(l => l.t.on = keys.includes(l.grp));
     live = keys;
-    const cs = keys.includes("ctl");
-    S.setFlow(keys.includes("elec") || cs, cs ? ctlFlow : null);
+    S.setFlow(keys.includes("lights"),null);
     S.kick();
   };
   // Flight controls: each surface in turn deflects and returns, smoothly, over and over while on screen (setFlow keeps the
@@ -164,35 +193,114 @@ export function systems(S, F, { draft = {}, cowl, animatePose, setPoseNow }) {
   // flaps down and back up. The caption names the surface that is moving and the axis it works.
   const CYC = [["ail", "Ailerons · roll", 22], ["elev", "Elevator · pitch", 20], ["rud", "Rudder · yaw", 22], ["flap", "Flaps · extra lift", 30]], SEG = 2600;
   let ctlPose = {}, ctlI = -1, ctlT0 = 0;
-  const ctlFlow = (now) => { if (!ctlT0) ctlT0 = now; const t = (now - ctlT0) % (SEG * CYC.length), i = Math.floor(t / SEG), u = (t - i * SEG) / SEG, [key, cap, amt] = CYC[i];
-    const v = key === "flap" ? amt * (1 - Math.cos(u * 2 * Math.PI)) / 2 : amt * Math.sin(u * 2 * Math.PI);
-    ctlPose = { ail: 0, elev: 0, rud: 0, flap: 0, trim: 0, [key]: v }; setPoseNow(ctlPose);
-    if (i !== ctlI) { ctlI = i; F.caption("Flight controls", cap); S.highlight([{ ail: "ailerons", elev: "elevator", rud: "rudder", flap: "flaps" }[key]]); LBL.forEach((l) => l.grp === "ctl" && l.t.el.classList.toggle("on", l.t.el.textContent.startsWith({ ail: "Aileron", elev: "Elevator", rud: "Rudder", flap: "Flap" }[key]))); } };
-  const VIEW = { ctl: { tg: [-5.6, 5.4, -2.6], az: -150, el: 22, d: 47, fitAll: true }, elec: { tg: [-3.5, 4.8, 0], az: -38, el: 24, d: 52, fitAll: true }, brk: { tg: [XM - 0.08, 0.72, WZ + 0.25], az: 145, el: -8, d: 2.75 }, pedals: { tg: [2.6, 3.55, -0.62], az: -58, el: 22, d: 6.5 } };
-  const SYS = {
-    air: ["Airframe", "The basic structure", ["fuselage", "fairing", "wing", "fin", "hstab", "struts"], "iso", {}, "Fuselage, wings, struts and tail: built to carry the air loads plus the weight of fuel, crew and payload.", "PHAK 3"],
-    elec: ["Electrical system", "28-volt DC", [], VIEW.elec, {}, "The engine-driven alternator and the battery feed the buses through the MASTER switch (ALT and BAT halves); circuit breakers protect each circuit out to the starter, avionics and lights. [[Position lights|Nav lights]] are red on the left wingtip, green on the right and white on the tail. The [[Beacon|beacon]] on top of the fin flashes red; white [[Strobe lights|strobes]] flash at each wingtip. The landing and taxi lights sit in the left wing leading edge. A heated pitot tube hangs under the left wing, just outboard of the strut. Seen x-ray through the cowling and skin; wire routes are schematic.", "C172S POH 7 · PHAK 7 · 14 CFR 91.209"],
-    ctl: ["Flight controls", "Ailerons · roll", ["ailerons", "elevator", "rudder"], VIEW.ctl, null, "The surfaces that change the airplane's attitude, seen from behind so you can watch each one move in turn. The [[ailerons]] move opposite each other to [[roll]] the airplane (yoke turned); the [[elevator]] moves up and down for [[pitch]] (yoke pushed or pulled); the [[rudder]] swings left and right for [[yaw]] (pedals). The [[flaps]] move down together for more lift at low speed, and the [[trim tab]] on the elevator holds a pitch attitude for you.", "PHAK 3, 6"],
-    brk: ["Brakes", "Disc brakes on the main wheels", [], VIEW.brk, {}, "Each main wheel has a single hydraulic disc brake on its inboard side; the nose wheel has none. Press the top of a rudder pedal (toe brake) and its master cylinder pushes fluid down the brake line to squeeze the disc. On the walkaround: no leaks, line secure, disc and pads not worn.", "C172S POH 7 · AFH 2"],
+  const deflect=(i,v)=>{
+    const [key,cap]=CYC[i];
+    ctlPose={ail:0,elev:0,rud:0,flap:0,trim:0,[key]:v};
+    setPoseNow(ctlPose);
+    if(i===ctlI)return;
+    ctlI=i;
+    F.caption("Flight controls",cap);
+    S.highlight([["ailerons","elevator","rudder","flaps"][i]]);
+    LBL.forEach(l=>l.grp==="ctl"&&l.t.el.classList.toggle("on",l.at===CTL[key]));
   };
-  const sub = h("div", { class: "sys-sub" });
-  const brakeView = v => { const p = v === "pedals"; S.setInkOpacity(p ? 0.16 : 0.38); S.setView(p ? VIEW.pedals : VIEW.brk); show(p ? ["brkLine", "pedals"] : ["brk", "brkLine"]); F.caption("Brakes", p ? "Toe brakes and master cylinders" : "Disc brakes on the main wheels"); };
-  const subChips = chips(sub, [["wheel", "Main wheel"], ["pedals", "Rudder pedals"]], "wheel", brakeView, { label: "Brake view" });
-  const pick = (k) => { sub.hidden = k !== "brk"; S.setInkOpacity(0.5);
-    F.root.dataset.reading = k || "";
-    if (!k) { cowl(true); S.highlight([]); S.setView("iso"); setPoseNow(ctlPose); ctlPose = {}; animatePose({}); show([]); F.caption("Four subcomponents", "Pick a system"); F.explain("Each chip lights only that system's parts. Turn it with the View slider."); return; }
-    const [name, big, hl, view, pose, text, src] = SYS[k]; cowl(k !== "elec", k === "elec"); S.highlight(hl); S.setView(view); ctlI = -1; ctlT0 = 0;
-    if (pose) { setPoseNow(ctlPose); ctlPose = {}; animatePose(pose); } show(k === "elec" ? ["elec"] : k === "brk" ? ["brk", "brkLine"] : k === "ctl" ? ["ctl"] : []);
-    if (k === "brk") subChips.set("wheel"); F.caption(name, big); F.explain(`${rich(text)} <span class="src">${src}</span>`); };
-  S.previewButtons(F.ctrl,b=>SYS[b.dataset.v]?.[2]);
-  const system = chips(F.ctrl, Object.keys(SYS).map((k) => [k, SYS[k][0]]), draft.system ?? null, pick, { label: "System", toggle: true }); F.ctrl.append(sub); sub.hidden = true;
-  pick(system.value);
-  if (system.value === "brk" && draft.brake === "pedals") {
-    subChips.set("pedals");
-    brakeView("pedals");
+  const cycle=now=>{
+    if(!ctlT0)ctlT0=now;
+    const t=(now-ctlT0)%(SEG*CYC.length),i=Math.floor(t/SEG),a=2*Math.PI*(t/SEG-i);
+    const [key,,amt]=CYC[i];
+    deflect(i,amt*(key==="flap"?(1-Math.cos(a))/2:Math.sin(a)));
+  };
+  const VIEW = { ctl: { tg: [-5.6, 5.4, -2.6], az: -150, el: 22, d: 47, fitAll: true }, lights: { tg: [-3.5, 4.8, 0], az: -177, el: 42, d: 43, fitAll: true },
+    power: {tg:[4.5,4.46,-.48],az:-75,el:20,d:12},
+    lines: {tg:[.46,2.12,0],az:-165,el:44,d:17},
+    brk: { tg: [XM - 0.08, 0.72, WZ + 0.25], az: 145, el: -8, d: 2.75 }, pedals: { tg: [3.04, 3.63, -.62], az: -161, el: 15, d: 2.84 } };
+  const systems=[
+    ["air","Airframe"],["elec","Electrical system"],["ctl","Flight controls"],["brk","Brakes"]
+  ];
+  const brakeOptions=[["pedals","Rudder pedals"],["lines","Brake lines"],["wheel","Main wheel"]];
+  const electricalOptions=[["power","Power sources"],["lights","Lights & heat"]];
+  const controlOptions=CYC.map(([key,cap])=>[key,cap.split(" · ")[0]]);
+  if(!reduced())controlOptions.unshift(["auto","Cycle"]);
+  const sub=(options,field,label,change)=>{
+    const el=h("div",{class:"sys-sub"});
+    F.ctrl.append(el);
+    const init=options.some(([v])=>v===draft[field])?draft[field]:options[0][0];
+    return {el,control:chips(el,options,init,change,{label})};
+  };
+  const explain=(text,ref="C172S POH 7")=>F.explain(`${rich(text)} <span class="src">${ref}</span>`);
+  function brakeView(v){
+    S.setInkOpacity(v==="pedals" ? .16 : .38);
+    S.setView(v==="wheel"?VIEW.brk:VIEW[v],1050);
+    show(v==="pedals"?["brkLine","pedals"]:v==="lines"?["brkLine","lines"]:["brk","brkLine"]);
+    if(v==="pedals"){
+      F.caption("Brakes","Pressure starts at your toes");
+      explain("Press the top of the left pedal. Its master cylinder pressurizes the fluid in the left brake line. The right pedal has its own cylinder.");
+    }else if(v==="lines"){
+      F.caption("Brakes","Separate paths to the mains");
+      explain("Follow the amber line to the left main wheel and the blue line to the right. Braking one side more than the other helps you turn. There’s no nosewheel brake. The routing is schematic.");
+    }else{
+      F.caption("Brakes","Left main wheel");
+      explain("Pressure at the caliper squeezes the pads against the disc. On the walkaround look for leaks, a loose line or excessive wear. The wheel fairing is removed here.","C172S POH 7 · AFH 2");
+    }
   }
-  return () => {
-    Object.assign(draft,{system:system.value, brake:subChips.value});
+  function electricView(v){
+    const power=v==="power";
+    S.setInkOpacity(power ? .26 : .5);
+    S.setView(VIEW[v],1050);
+    show([v]);
+    if(power){
+      F.caption("Electrical system","Where the power comes from");
+      explain("The battery supplies the starter. With the engine running, the alternator normally supplies the electrical loads and recharges the battery. The BAT and ALT halves of the master switch control different parts of the system. Wire routes are schematic.");
+    }else{
+      F.caption("Electrical system","Where the power goes");
+      explain("Find the red left and green right [[position lights|Nav lights]], then the steady white tail light. The beacon and strobes flash. On this model the left wing also carries the landing and taxi lights and a heated pitot tube.");
+    }
+  }
+  function controlsView(v){
+    ctlI=-1;
+    ctlT0=0;
+    const run=v==="auto";
+    S.setFlow(run,run?cycle:null);
+    if(run)cycle(performance.now());
+    else {
+      const i=CYC.findIndex(([k])=>k===v);
+      deflect(i,CYC[i][2]);
+    }
+    explain("Turn the yoke and the [[ailerons]] move opposite each other to roll the airplane. Push or pull for pitch with the [[elevator]]. Use the pedals for yaw with the [[rudder]]. Flaps move together to change lift and drag. The [[trim tab]] relieves pressure on the yoke.","PHAK 3, 6");
+  }
+  function pick(k){
+    F.root.dataset.reading=k;
+    for(const [key,item] of Object.entries(views))item.el.hidden=k!==key;
+    cowl(k!=="elec",k==="elec");
+    S.setInkOpacity(.5);
+    S.highlight([]);
+    if(k!=="ctl"){
+      setPoseNow(ctlPose);
+      ctlPose={};
+      animatePose({});
+    }
+    if(k==="brk")return brakeView(views.brk.control.value);
+    if(k==="elec")return electricView(views.elec.control.value);
+    if(k==="ctl"){
+      S.setView(VIEW.ctl,1050);
+      show(["ctl"]);
+      return controlsView(views.ctl.control.value);
+    }
+    show(["air"]);
+    S.highlight(["fuselage","fairing","wing","fin","hstab","struts"]);
+    S.setView("iso");
+    F.caption("Airframe","Where do the loads go?");
+    explain("Follow a lift strut from the wing down to the fuselage. The strut and the wing attachment help transfer the flight loads into the fuselage that carries the people and bags.","PHAK 3");
+  }
+  const system=chips(F.ctrl,systems,draft.system||"air",pick,{label:"System"});
+  const views={
+    brk:sub(brakeOptions,"brake","Brake view",brakeView),
+    elec:sub(electricalOptions,"electrical","Electrical view",electricView),
+    ctl:sub(controlOptions,"surface","Control movement",controlsView)
+  };
+  pick(system.value);
+  return ()=>{
+    Object.assign(draft,{system:system.value,brake:views.brk.control.value,
+      electrical:views.elec.control.value,surface:views.ctl.control.value});
     S.setOverlay(null);
   };
 }

@@ -155,7 +155,7 @@ export function mount(host, opts = {}) {
       host.append(inside);
     }
   } else if (mode === "systems") {
-    const stop = systems(S, F, { draft, cowl, animatePose, setPoseNow: (p) => { S.animate(null); curPose = { ...p }; S.pose(curPose); } }); F.on(stop);
+    const stop = systems(S, F, { draft, cowl, top:()=>bandB, animatePose, setPoseNow: (p) => { S.animate(null); curPose = { ...p }; S.pose(curPose); } }); F.on(stop);
   } else {
     // "tour": the 172's key facts all at once, as labels on one view (gl1-fix13: replaces a 7-stop click-through tour that
     // repeated the spec table on the same page). Static scene: no frames while idle.

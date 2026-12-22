@@ -21,7 +21,7 @@ export const ACTIVITIES = {
   "gl1/c172": ["Turn the model with View. Find the wing struts and the three wheels."],
   "gl1/axes": ["Turn the yoke. Try Pitch and Yaw."],
   "gl1/aero": ["Choose Add power. Watch the thrust and drag arrows change as speed builds."],
-  "gl1/subs": ["Select Brakes and trace the lines to the wheels. Then compare Flight controls."],
+  "gl1/subs": ["Select Brakes. Follow the left pedal through Brake lines to Main wheel. Why does the airplane turn if you brake on one side?"],
   "gl1/engine": ["Move Crank through a full cycle. Watch when the valves open and close.", "Pause near the top of the stroke. Switch burns and compare the pressure curves."],
   "gl1/build": ["Switch between the shells. Which one has stiffeners running nose to tail?", "Select Semimonocoque. Find a spar and a rib on the airplane.", "Switch to A week later. What changed around the rivet?"],
   "gl1/insts": ["Choose Nose up, then compare the Control and Performance groups."],
