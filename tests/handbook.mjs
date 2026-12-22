@@ -10,6 +10,9 @@ import topics from "../data/handbook-topics.js";
 import labels from "../data/phak-pages.js";
 
 assert.equal(dictionary.size, Object.keys(G).length, "defer reference articles on ordinary pages");
+for (const [key,entry] of dictionary) {
+  for (const name of entry.also || []) assert.equal(findDefinition(name),key,name);
+}
 assert.ok(await loadDictionary());
 assert.equal(dictionary.size, Object.keys(G).length + entries.length);
 for (const [input, correction] of [
@@ -53,10 +56,22 @@ for(const [page,names] of Object.entries({
   "ap3/hs":["Hot spot"],
   "gl11/current":["WINGS"],
   "gl5/terms":["Moment","Arm","Weight distribution"],
+  "fl8/normal":["takeoff","take off","liftoff","takeoff rotation"],
+  "fl8/stab":["landing","round out","flare","touchdown","landing roll"],
+  "fl8/xwind":["crosswind takeoff","crosswind landing"],
+  "ap1/num":["runway","runway heading","runway number"],
+  "ap2/disp":["threshold","runway threshold"],
+  "ap3/twy":["taxiway"],
+  "ap7/ctaf":["common traffic advisory frequency"],
+  "gl4/tower":["tower","ATCT"],
+  "gl3/atmo":["air pressure","density of air"],
+  "gl2/primary":["aileron","control surface"],
+  "gl5/wbgraph":["cg limits"],
+  "gl1/build":["spar","stringer"],
   "gl2/airframe":["nose gear","oleo strut","shimmy","nosewheel steering","torque links"],
   "gl1/walk":["wheel fairing","tire cord","flat spot"],
   "gl1/subs":["brake fluid","disk brake","brake caliper"],
-  "gl8/metar":["present weather","Cloud cover","AWOS","ASOS"],
+  "gl8/metar":["present weather","Cloud cover","cloud ceiling","wind gust","AWOS","ASOS"],
   "gl14/vor":["TACAN","VORTAC"],
   "vs1/approach":["VYSE","VLO"],
   "gl16/pave":["A = Aircraft","V = EnVironment","E = External Pressures"],
@@ -69,7 +84,7 @@ for(const [page,names] of Object.entries({
   "gl17/hyp":["aeromedical factors","treatment of hypoxia"],
   "gl5/calc":["maximum takeoff weight","MTOW"],
   "gl5/perf":["aircraft performance","takeoff performance"],
-  "gl7/local":["convective currents"],
+  "gl7/local":["convective currents","turbulence","rough air"],
   "gl8/brief":["current conditions","en route forecast"],
   "gl4/see":["Clearing procedures"],
   "gl4/kinds":["private airports","civil airports"],
@@ -79,16 +94,21 @@ for(const [page,names] of Object.entries({
   "gl2/ignition":["ignition system"],
   "gl13/gyro":["sources of power"],
   "gl13/turn":["turn indicators"],
-  "gl13/alt":["altimeter operation"],
   "gl1/certs":["Lighter-than-air aircraft","aircraft category rating","ASEL","ASES","tailwheel endorsement"],
-  "gl2/induct":["Float-type carburetor","Pressure-type carburetor"],
+  "gl2/induct":["Float-type carburetor","Pressure-type carburetor","carb ice","carburetor icing"],
   "gl7/front":["fast-moving cold front"],
   "gl15/apt":["dual lighting","high intensity white obstruction lights"],
   "gl3/vortex":["vortex strength"],
   "gl13/compass":["northerly turning errors"],
-  "gl13/alt":["effect of nonstandard pressure and temperature"]
+  "gl13/alt":["effect of nonstandard pressure and temperature","altimeter operation","above ground level","altitude"]
 })){
   for(const q of names)assert.equal(searchCourse(q,ORDER).find(h=>h.k==="Page")?.href,"#/lesson/"+page,q);
+}
+// Avoid cutting a number, word, or “U.S.” in half on the result card.
+for (const q of ["runway","landing","moment","cloud ceiling","wind direction","turbulence"]) {
+  const hit = searchCourse(q, ORDER)[0];
+  assert.ok(hit.term && hit.s.endsWith(".") && !hit.s.endsWith("U.S."),q);
+  assert.ok(dictionary.get(hit.term).def.startsWith(hit.s),q);
 }
 const queries = new Set(labels.flatMap(s => s.split("|")).filter(Boolean));
 for (const q of queries) {

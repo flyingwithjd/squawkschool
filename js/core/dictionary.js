@@ -21,6 +21,11 @@ function index(name, key) {
   if (token && !names.has(token)) names.set(token, key);
 }
 for (const [key, value] of dictionary) index(value.term, key);
+// Core entries can supply synonyms too. An abbreviation on a study card
+// should resolve even before the optional reference download completes.
+for (const [key, entry] of dictionary) {
+  for (const alias of entry.also || []) index(alias, key);
+}
 
 let request;
 export function loadDictionary() {

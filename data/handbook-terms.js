@@ -41,6 +41,7 @@ group("gl1/poh", "PHAK Ch 9", [
 ]);
 
 group("gl1/walk", "PHAK Ch 9", [
+  ["Preflight inspection|preflight|pre flight inspection|preflight check|walkaround|walk around", "A check of the airplane before flight. Follow its checklist and look for evidence that something changed, such as a fresh leak, new damage or an obstructed opening.", "AFH Ch 2"],
   ["Checklist", "A written sequence of actions or verifications for a phase of operation. Use the version for this airplane and recover deliberately after an interruption."],
   ["Flat spot|tire flat spot|tyre flat spot|flat spotted tire", "One area of tire tread worn flatter than the rest. A locked wheel can rub the same patch along the pavement. That patch may be hidden underneath a parked airplane.", "AFH Ch 2 · AC 43.13-1B Ch 9"],
 ]);
@@ -48,6 +49,11 @@ group("gl1/walk", "PHAK Ch 9", [
 group("gl1/subs", "PHAK Ch 7 · C172S POH Sec 7", [
   ["Disc brake|disk brake|wheel disc brake", "The disc turns with the wheel. Pressing the brake squeezes pads against both sides of the disc. That friction slows the wheel and heats the brake."],
   ["Hydraulic fluid|brake fluid|hydraulic brake fluid", "Liquid that carries pressure through a hydraulic system. In the 172S, pressure from a toe brake travels through a line to the caliper at that main wheel."],
+]);
+
+group("gl3/atmo", "PHAK Ch 4, 11", [
+  ["Atmospheric pressure|air pressure|barometric pressure|pressure", "Force per unit area exerted by the air. Climb higher and there’s less air above you. The lower static pressure is what lets a pressure altimeter sense a climb."],
+  ["Air density|density|density of air", "How much air mass occupies a given volume. Heat a parcel of air at constant pressure and it expands. Each cubic foot then contains less mass, which affects both lift and engine performance."],
 ]);
 
 group("gl3/forces", "PHAK Ch 4–5", [
@@ -89,6 +95,7 @@ group("gl3/drag", "PHAK Ch 5, 11", [
 ]);
 
 group("gl3/left", "PHAK Ch 5", [
+  ["Left-turning tendencies|left turning tendency|left turning forces|why the nose goes left", "In a typical 172, propeller effects can roll or yaw the airplane left, especially with high power and low speed. Torque acts mainly in roll. Spiraling slipstream and P-factor can yaw the nose. The effect of gyroscopic precession depends on how the propeller axis turns."],
   ["Torque|torque reaction", "A turning moment. As the engine turns the propeller, an opposing reaction tends to roll the airframe the other way."],
   ["Asymmetric thrust|unequal thrust", "Thrust acting more on one side creates a yawing moment. A propeller at high angle of attack can load one blade more heavily. Unequal power in a twin is another cause."],
   ["P-factor|asymmetric propeller loading", "At positive angle of attack, the descending blade often takes a larger bite. With a clockwise propeller as seen from the cockpit, the thrust shifts right and the nose tends left."],
@@ -126,6 +133,52 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  // Instructors often point to a single part. A student may know either
+  // the name on the diagram or the spelling used in the lesson.
+  "Empennage|tail|tail assembly",
+  "Horizontal stabilizer|tailplane|horizontal stabiliser",
+  "Spars|spar|wing spar|wing spars",
+  "Stringers|stringer", "Bulkheads|bulkhead", "Longerons|longeron",
+  "Ailerons|aileron", "Differential ailerons|differential aileron",
+  "Flaperons|flaperon", "Flaps|flap|wing flap|wing flaps",
+  "Cowl flaps|cowl flap", "Spoilers|spoiler",
+  "Rudder pedals|rudder pedal",
+  "Primary flight controls|primary flight control|primary controls",
+  "Secondary controls|secondary flight controls|secondary flight control",
+  "Reciprocating engine|piston engine|reciprocating powerplant",
+  "Carburetor ice|carburetor icing|carburettor icing|carb ice|carb icing|carburettor ice",
+  "Carburetor|carburettor",
+  "Wingtip vortices|wingtip vortex|wing tip vortex|wake vortex",
+  "Wake turbulence|wake|aircraft wake",
+  "Tricycle gear|tricycle landing gear|trike gear",
+  "Taxiing|taxi|ground taxi",
+  "Airworthy|airworthiness",
+  "Ceiling|reported ceiling|cloud ceiling|weather ceiling",
+  "AGL|above ground level|above ground",
+  "ATC|air traffic control", "LLWS|low level wind shear",
+  "V-speeds|v speed|reference speeds", "CH|compass heading",
+  "Variation|magnetic variation|magnetic declination",
+  "ELT|emergency locator transmitter", "EFB|electronic flight bag",
+  "OBS|omni bearing selector|omnibearing selector",
+  "CDI|course deviation indicator", "MEF|maximum elevation figure",
+  "KIAS|knots indicated airspeed", "KCAS|knots calibrated airspeed", "KTAS|knots true airspeed",
+  "POH|pilot operating handbook|pilot's operating handbook",
+  "PHAK|pilot's handbook of aeronautical knowledge", "AFH|airplane flying handbook",
+  "GPH|gallons per hour", "RPM|revolutions per minute", "PSI|pounds per square inch",
+  "NM|nautical mile|nautical miles", "SM|statute mile|statute miles",
+  "ETA|estimated time of arrival", "AVGAS|aviation gasoline",
+  "GFA|graphical forecasts for aviation",
+  "MVFR|marginal VFR", "LIFR|low IFR",
+  "LAHSO|land and hold short operations|land and hold short",
+  "CWA|center weather advisory", "SPC|storm prediction center",
+  "TCU|towering cumulus", "ASRS|aviation safety reporting system",
+  "DPE|designated pilot examiner", "SAIB|special airworthiness information bulletin",
+  "TCDS|type certificate data sheet", "KOEL|kinds of operation equipment list",
+  "Deice boots|deice boot|deicing boot|deicing boots",
+  "Runway edge lights|runway edge light", "Runway guard lights|runway guard light",
+  "Taxiway lights|taxiway light", "Obstruction lights|obstruction light",
+  "Position lights|position light", "Strobe lights|strobe light",
+  "Navigation lights|navigation light|nav lights", "Anticollision lights|anticollision light",
   "Pilot class|aircraft class rating|class rating",
   "Pilot category|aircraft category rating|category rating",
   "Tactical air navigation|TACAN",
@@ -133,7 +186,7 @@ export const alternateNames = [
   "Tread|tire tread|tyre tread|tire wear|worn tire|worn tyre",
   "Tire cords|cord|cords|tire cord|exposed cords|cords showing|tyre cords|fabric cords",
   "Wheel pants|wheel fairing|wheel fairings|wheel pant",
-  "Landing gear|gear|undercarriage",
+  "Landing gear|gear|aircraft undercarriage",
   "Nosewheel|nose wheel",
   "Shimmy damper|shimmy dampener|nosewheel damper|nosewheel shimmy damper",
   "Torque link|torque links|scissors|scissor links|scissors linkage",
@@ -401,6 +454,8 @@ export const alternateNames = [
 ];
 
 group("gl2/primary", "PHAK Ch 6", [
+  ["Control surface|flight control surface|control surfaces|flight control surfaces", "A movable part of the wing or tail that changes an aerodynamic force. On a 172, moving the yoke turns a pair of ailerons in opposite directions, making one wing lift more than the other."],
+  ["Flight controls|airplane controls|flight control system", "The controls and connections a pilot uses to change the airplane’s motion or configuration. Trace a turn from the yoke through the cables to the ailerons, then look at how the wings respond."],
   ["Coupled ailerons and rudder|coupled ailerons", "A linkage adds rudder automatically as the ailerons move to help oppose adverse yaw. Check what the airplane actually does before adding rudder."],
   ["Ruddervator", "A movable surface on a V-tail. The two surfaces mix pitch and yaw commands."],
   ["Control pressures", "Forces you apply to the controls. Hold the desired attitude with pressure, then trim away the sustained effort."],
@@ -534,6 +589,7 @@ group("gl13/compass", "PHAK Ch 8", [
 ]);
 
 group("gl5/terms", "PHAK Ch 10", [
+  ["Gross weight|actual gross weight|aircraft gross weight|loaded weight", "The airplane’s total weight at a particular moment, including people, baggage and fuel aboard. Burn fuel and gross weight falls. The published maximum remains a limit."],
   ["Station|station number", "A location measured from a manufacturer’s datum. If distances increase aft, a location 12 inches forward of datum is station −12."],
   ["Standard empty weight|Standard empty weight (GAMA)", "Standard airframe, engines and equipment with specified operating fluids, full oil and unusable fuel. Add installed optional equipment to obtain basic empty weight under this convention."],
   ["Licensed empty weight", "An older empty-weight convention often including only undrainable oil. Read the specific equipment list before adding oil or you may omit it or count it twice."],
@@ -574,12 +630,15 @@ group("", "14 CFR § 1.2, Part 25 §§ 25.107–25.113", [
 ]);
 
 group("gl7/press", "PHAK Ch 12", [
+  ["Wind", "Air moving relative to the ground. A westerly wind comes from the west. Face west and it’s a headwind. Turn east and the same wind becomes a tailwind."],
+  ["Pressure gradient", "How quickly pressure changes with distance. On the same weather map, crossing several equal-interval isobars in a short distance shows a strong gradient. The resulting force pushes air toward lower pressure."],
   ["Absolute pressure", "Pressure measured up from a perfect vacuum. A gauge referenced to surrounding air instead reads zero at ambient pressure."],
   ["Ambient pressure", "The pressure of the surrounding air, which normally decreases as you climb."],
   ["Ambient temperature", "The temperature of the surrounding air. Sun-heated surfaces can make the air above a ramp very different from the air aloft."],
 ]);
 
 group("gl7/circ", "PHAK Ch 12, Aviation Weather Handbook", [
+  ["Atmosphere|earth's atmosphere", "The gases held around Earth by gravity. Most of the mass is near the surface. Near the top of a high mountain there’s less air pressing down and fewer molecules in each breath."],
   ["Troposphere", "The lowest atmospheric layer. Most water vapor, clouds and weather are here. The temperature usually falls with height, with local exceptions."],
   ["Tropopause", "The boundary between the troposphere and stratosphere. Its height varies with latitude, season and weather. Strong jet streams often run nearby."],
   ["Stratosphere|stratoshere", "The layer above the tropopause. Temperatures generally level off and then increase with height as ozone absorbs ultraviolet light."],
@@ -595,6 +654,7 @@ group("gl7/press", "AWH 25", [
 ]);
 
 group("gl7/local", "PHAK Ch 12", [
+  ["Turbulence|rough air", "Irregular air motion that can jolt or roll an airplane. Rising thermals, wind curling behind a ridge and a leading airplane’s wake can all do it. Think about what disturbed the air and where that air will move."],
   ["Valley breeze|daytime upslope wind", "With weak background flow, sunlit slopes can warm more than the valley air. Air flows up the slopes by day and clouds may form near the crest.", "AWH 10"],
   ["Mountain breeze|nighttime downslope wind", "When slopes cool after sunset, denser air can drain downhill and collect in low areas. A different process can drive strong winds across a ridge.", "AWH 10"],
   ["Sea breeze", "When land heats faster than adjacent water, cooler surface air flows inland. A convergence zone can trigger clouds along its leading edge."],
@@ -611,6 +671,7 @@ group("gl7/stab", "AWH 12, 13", [
 ]);
 
 group("gl7/moist", "PHAK Ch 12", [
+  ["Cloud|clouds", "A visible collection of tiny water droplets, ice crystals or both in the air. Water vapor itself is invisible. A rising parcel can cool enough for vapor to condense into droplets you can see."],
   ["Dew point spread|temperature-dew point spread|dewpoint spread|dew point depression", "Air temperature minus dew point. A small spread means high relative humidity and warrants a check for low cloud or fog, especially if the air is cooling.", "AWH 6"],
   ["Saturation", "At saturation, actual vapor pressure equals the saturation vapor pressure and relative humidity is 100%. The temperature minus the dew point then equals zero.", "AWH 6"],
   ["Condensation nuclei|cloud condensation nuclei", "Tiny suspended particles such as salt or dust on which water vapor can condense into cloud droplets."],
@@ -663,6 +724,7 @@ group("gl7/front", "PHAK Ch 12", [
 ]);
 
 group("gl7/precip", "PHAK Ch 12, Aviation Weather Handbook", [
+  ["Rain", "Liquid drops falling from a cloud. Rain can reduce visibility both in the air ahead and on the windshield. Drops that are still liquid below freezing can turn to ice on contact."],
   ["Precipitation", "Water in liquid or solid form falling from clouds. If it evaporates before reaching the surface it can still cool the air and drive downdrafts."],
   ["Drizzle|DZ", "Closely spaced tiny falling drops, typically under 0.02 inch across. Often falls from low stratus. Visibility can be surprisingly poor."],
   ["Freezing drizzle|FZDZ", "Small supercooled liquid drops of drizzle freeze on impact. They can form entirely within a subfreezing cloud.", "AWH 20, 24"],
@@ -674,6 +736,9 @@ group("gl7/precip", "PHAK Ch 12, Aviation Weather Handbook", [
 ]);
 
 group("gl7/ts", "PHAK Ch 12, AWH 20, 22", [
+  ["Thunderstorm|thunderstorms|electrical storm", "A convective storm with lightning and thunder. Moisture, instability and lift support its development. Turbulence, hail and outflow can reach beyond the visible rain."],
+  ["Lightning", "A sudden electrical discharge within a cloud, between clouds or between a cloud and the ground. A flash inside a cloud can reveal thunderstorm activity even when the rain shaft is hidden."],
+  ["Icing|aircraft icing|in flight icing", "Ice forming on an airplane or in one of its systems. Supercooled droplets can freeze on a wing and change its shape. Ice can also form inside a carburetor in clear air.", "PHAK Ch 7, 12 · AC 91-74B"],
   ["Thunderstorm life cycle|stages of a thunderstorm|cumulus stage|mature stage|dissipating stage", "Updrafts build the cell, downdrafts join them as precipitation falls, and sinking air eventually dominates. Even then outflow can cross your runway."],
   ["Embedded thunderstorm|embedded cell", "A thunderstorm hidden by other cloud layers. Visual avoidance may be impossible. Stay well clear of the area."],
   ["Tornado|tornadic circulation", "A violently rotating column of air extending from the base of a convective cloud to the ground. The funnel may be hidden or incomplete."],
@@ -681,7 +746,17 @@ group("gl7/ts", "PHAK Ch 12, AWH 20, 22", [
   ["St. Elmo’s fire|Saint Elmos fire", "A glow from an intense electric field near points such as propeller tips or antennas. It signals an electrically charged environment."],
 ]);
 
+group("wx3/mech", "PHAK Ch 12 · Aviation Weather Handbook", [
+  ["Mechanical turbulence|obstacle turbulence", "Disturbed air where wind passes trees, buildings or terrain. A smooth headwind can become bumpy on short final downwind of a row of hangars."],
+]);
+
+group("gl8/brief", "PHAK Ch 12, 13", [
+  ["Weather|aviation weather", "The state of the atmosphere at a place and time. A flight crosses several places and times. Compare observations with forecasts for the route and the hour you expect to arrive."],
+]);
+
 group("gl8/metar", "AWH 24, AIM 7-1", [
+  ["Wind direction|reported wind direction", "The direction wind comes from. In a U.S. METAR, 27012KT means wind from 270° true at 12 knots. A tower reports wind relative to magnetic north for runway use.", "AIM 7-1 · FAA Safety Briefing Mar/Apr 2024"],
+  ["Gust|wind gust|gusts|gusting", "A brief increase in wind speed. In 27012G22KT, 12 knots is the reported average and 22 knots is the peak. The two speeds differ by 10 knots."],
   ["AUTO|automatic report|automated observation", "After the time in a METAR or SPECI, AUTO means a fully automatic observation without human intervention. COR flags a correction."],
   ["AO1 and AO2|AO1|AO2|precipitation discriminator", "Weather station equipment. AO2 indicates a sensor that distinguishes liquid from frozen precipitation. AO1 indicates a station without it. Look after RMK."],
   ["CLR|SKC|clear sky|clear below 12000", "In a U.S. automated METAR, CLR indicates no cloud layers detected through 12,000 ft AGL. A manual observer uses SKC for a clear sky."],
@@ -721,8 +796,64 @@ group("gl8/fb", "Aviation Weather Handbook", [
 ]);
 
 
+group("gl10/overview", "PHAK Ch 15 · AIM 3", [
+  ["Airspace|airspace class|airspace classification", "A volume of sky with horizontal and vertical boundaries. In the U.S. the class you are in affects communication, clearance, equipment and weather requirements. Check both your position and altitude."],
+]);
+
+group("gl4/kinds", "PHAK Ch 14 · FAA Pilot/Controller Glossary", [
+  ["Airport|airfield", "A place used for takeoffs and landings. It may have paved runways, grass strips or even a water landing area. Check the airport information for surfaces and services before you plan a visit."],
+  ["Airport elevation|field elevation", "Height of the highest point on the airport’s usable runways above mean sea level. An individual runway threshold can be lower."],
+]);
+
+group("ap1/num", "AIM 2-3 · FAA Pilot/Controller Glossary", [
+  ["Runway", "A strip prepared for aircraft to take off and land. Runways 9 and 27 can be the same strip. The numbers tell you which way you’re using it."],
+  ["Runway number|runway designator|runway designation|runway numbers", "The number identifies a runway end. It usually comes from the runway’s magnetic direction rounded to the nearest ten degrees, with the last zero dropped. A direction of 273° gives Runway 27."],
+  ["Runway heading", "The magnetic direction along the extended runway centerline. If Runway 27 actually points 273°, an instruction to fly runway heading means fly 273° without adding a wind correction."],
+]);
+
+group("ap2/types", "AIM 2-3", [
+  ["Runway markings|runway markings and signs", "Painted clues to the runway’s identity, edges and landing area. Centerline stripes and runway numbers are white on a paved civil runway. Look for extra markings as the approach capability changes."],
+  ["Runway centerline|runway centreline|runway center line", "The line halfway between the runway edges, running the length of the strip. A dashed white stripe marks it on a marked paved runway."],
+]);
+
+group("ap2/disp", "AIM 2-3 · FAA Pilot/Controller Glossary", [
+  ["Threshold|runway threshold|landing threshold", "The start of the part you may land on from that direction. With a displaced threshold, there can be pavement and white arrows before you reach the landing area."],
+]);
+
+group("ap3/twy", "AIM 2-3", [
+  ["Taxiway|taxi way", "A route for aircraft moving on the ground between areas such as the ramp and runway. A continuous yellow line normally marks its center. Following it can lead you to a runway holding position."],
+]);
+
+group("ap3/hold", "AIM 2-3, 4-3 · FAA Pilot/Controller Glossary", [
+  ["Hold short|hold short line|runway hold line", "Stop before the specified boundary. Approaching a runway from the solid side of its holding position marking, keep the entire airplane behind the lines until authorized to proceed at a towered airport."],
+]);
+
 group("gl4/legs", "PHAK Ch 14", [
   ["Final approach|final leg", "In an airport traffic pattern, the leg aligned with the landing runway and leading to touchdown. On instrument procedures it has a defined segment."],
+]);
+
+group("fl8/normal", "AFH Ch 6", [
+  ["Takeoff|take off|normal takeoff", "The transition from rolling on the ground to climbing away. The takeoff roll builds speed, the airplane lifts off, then the initial climb takes it clear of the runway environment."],
+  ["Rotation|rotate|takeoff rotation", "Raising the nose to the takeoff attitude. Rotation changes pitch and angle of attack. An airplane can have its nosewheel up with both main wheels still rolling."],
+  ["Liftoff|lift off", "The moment the airplane leaves the surface. Watch the main wheels. In a normal 172 takeoff, the nosewheel can leave the pavement before liftoff."],
+]);
+
+group("fl8/stab", "AFH Ch 9", [
+  ["Landing|normal landing", "The transition from flight to rolling on the surface. A normal approach leads into a roundout, touchdown and rollout. Keep flying the controls as the airplane slows."],
+  ["Stabilized approach|stable approach|stabilised approach", "An approach on the desired path, at the planned speed, in landing configuration and needing only small corrections. If you can’t establish or maintain it, go around."],
+  ["Roundout|round out|flare|landing flare", "The gradual change in pitch just above the runway that makes the flight path shallower and reduces the descent rate before touchdown."],
+  ["Touchdown|touch down", "The moment the airplane contacts the surface. In a normal 172 landing, the main wheels touch first. Keep controlling pitch as the nose comes down."],
+  ["Landing roll|rollout|roll out|after landing roll", "The part on the ground from touchdown until the airplane can stop or turn off. As speed falls, the controls become less effective and wind correction still matters."],
+]);
+
+group("fl8/xwind", "AFH Ch 6, 9", [
+  ["Crosswind landing|landing in a crosswind", "Landing with wind blowing across the runway. In the wing-low method, bank into the wind to arrest drift and use rudder to align the airplane with the runway. The upwind main wheel can touch first."],
+  ["Crosswind takeoff|takeoff in a crosswind", "Taking off with wind across the runway. Start with aileron into the wind and use rudder to track the centerline. As airflow builds, adjust the controls to keep the upwind wing from rising."],
+]);
+
+group("gl5/perf", "PHAK Ch 11 · AFH Ch 6, 9", [
+  ["Ground roll", "The distance traveled on the surface. On takeoff it ends at liftoff. On a landing performance chart it begins at touchdown. A distance measured over a 50-foot obstacle also includes travel through the air."],
+  ["Landing distance", "How much runway a landing needs under specified conditions. Check the chart’s start point. A figure from 50 feet above the surface includes the approach to touchdown as well as the ground roll."],
 ]);
 
 group("fl4/dec", "AFH Ch 9", [
@@ -760,6 +891,7 @@ group("gl4/radar", "AIM 4-1, FAA Pilot/Controller Glossary", [
 ]);
 
 group("gl4/tower", "FAA Pilot/Controller Glossary, AIM 4", [
+  ["Control tower|tower|airport traffic control tower|air traffic control tower|ATCT", "The local facility that directs traffic on the airport’s movement areas and nearby. Check its hours. An airport can have a tower building and operate as non-towered when the tower is closed."],
   ["Clearance|ATC clearance", "ATC authorization for a specific operation under stated conditions. A taxi instruction to a runway gives no authority to enter that runway."],
   ["Clearance delivery", "A position that issues departure clearances and, at some airports, VFR departure instructions. Check the airport information before calling."],
   ["Flight strips|flight progress strips", "Paper or electronic records controllers use to track and coordinate flight details, instructions and changes."],
@@ -797,6 +929,10 @@ group("gl14/latlong", "PHAK Ch 16", [
 ]);
 
 group("gl14/wind", "PHAK Ch 16", [
+  ["True north|geographic north|TN", "The direction along a meridian toward the geographic North Pole. Measure a course from a longitude line on the chart and you start with a true course."],
+  ["Magnetic north|MN", "The north direction set by the local magnetic field. The angle between that direction and true north is variation. The compass in the airplane can have its own additional error, deviation."],
+  ["True course|TC", "The direction you plan to travel over the ground, measured clockwise from true north. With a crosswind, your nose may need to point to one side of that course."],
+  ["Wind triangle", "A drawing that adds the airplane’s velocity through the air to the wind’s velocity over the ground. The resulting arrow gives track and groundspeed. Change the wind and the same heading takes you somewhere else."],
   ["Vector", "An arrow with direction and magnitude. Adding the wind vector to velocity through the air gives velocity over the ground. In ATC speech, a vector is an assigned heading."],
   ["Tracking", "Holding a desired path over the ground, correcting heading for wind. Pointing at the destination without correcting can produce a curved track."],
 ]);
@@ -960,6 +1096,7 @@ group("gl10/sua", "AIM 3-4", [
 ]);
 
 group("gl13/alt", "PHAK Ch 8, 10, FAA Pilot/Controller Glossary", [
+  ["Altitude", "A vertical distance measured from a stated reference. Flying at 3,000 feet MSL over terrain at 2,000 feet MSL puts you 1,000 feet above that terrain. As the terrain rises, the clearance shrinks."],
   ["DA", "In performance planning, density altitude describes the air’s effect on performance. On an instrument approach, decision altitude marks a decision point. Look at the chart’s purpose and units."],
 ]);
 

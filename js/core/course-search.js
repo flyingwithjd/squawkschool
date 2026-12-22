@@ -23,6 +23,7 @@ const guides = [
   ["gl3/stab", "moment arm|moment of force|rolling moment|dutch roll|spiral instability"],
   ["gl5/terms", "moment|moments|arm|arm and moment|moment arm|datum|weight distribution|weight and balance|weight balance|weight and balance moment|moment in weight and balance|center of gravity|centre of gravity|cg|w and b|weight moment|weight times arm"],
   ["gl5/calc", "moment|moments|moment index|total moment|calculate cg|cg calculation|weight and balance calculation"],
+  ["gl5/wbgraph", "cg limits|center of gravity limits"],
   ["gl5/effects", "aft cg|forward cg|aft center of gravity|forward center of gravity|cg limits"],
   ["gl5/shift", "weight distribution|weight shift|shifting weight|move baggage|moving baggage|cg shift"],
   ["gl8/metar", "cloud cover|sky cover|cloudcover|cloud coverage|sky coverage|sky condition|cloud amount|cloud layers|cloud codes|cloud ceiling|ceiling|ceiling height|cloud cover codes|metar cloud cover|cloud cover metar|few|sct|bkn|ovc|broken clouds|scattered clouds|overcast|oktas|eighths"],
@@ -75,9 +76,21 @@ function indexTopics(rows) {
   }
 }
 indexTopics(guides);
+function preview(text) {
+  if (text.length <= 108) return text;
+  // Prefer a complete thought. A period in “U.S. airspace” or 29.92
+  // is part of the term. Keep units with their values when space allows.
+  const lead = text.slice(0, 109);
+  const sentence = lead.match(/^.{18,}(?<!\b[A-Za-z])[.!?](?=\s)/u) ||
+    text.match(/^.{18,146}?(?<!\b[A-Za-z])[.!?](?=\s|$)/u);
+  if (sentence) return sentence[0];
+  const cut = lead.lastIndexOf(" ");
+  if (cut < 1) return text.split(" ", 1)[0] + "…";
+  return lead.slice(0, cut).replace(/\s+\d+(?:[.,]\d+)*$/u, "").replace(/[,;:–—\s]+$/u, "") + "…";
+}
 const getDefinitions = () => Array.from(dictionary).map(([key, entry]) => {
   const def = entry.def.replace(/<[^>]+>/g, "");
-  return { key, entry, name: normalize(entry.term), also: (entry.also || []).map(normalize), def, words: " " + normalize(def) + " " };
+  return { key, entry, name: normalize(entry.term), also: (entry.also || []).map(normalize), summary:preview(def), words: " " + normalize(def) + " " };
 });
 let definitions = getDefinitions();
 const pageText = pages => Object.fromEntries(Object.entries(pages).map(([id, raw]) => [id, {
@@ -118,7 +131,10 @@ function excerpt(raw, tokens) {
   const hit = lower.indexOf(tokens.join(" "));
   const start = Math.max(0, (hit >= 0 ? hit : lower.indexOf(tokens[0])) - 35);
   const left = start ? raw.lastIndexOf(" ", start) + 1 : 0;
-  return (left ? "…" : "") + raw.slice(left, left + 114).trim() + (left + 114 < raw.length ? "…" : "");
+  // The hit can follow a sentence boundary. Always keep the matching word.
+  const right = raw.length <= left + 114 ? raw.length : raw.indexOf(" ",left + 109);
+  return (left ? "…" : "") + raw.slice(left, right < 0 ? raw.length : right).trim() +
+    (right >= 0 && right < raw.length ? "…" : "");
 }
 
 export function searchCourse(q, ids, texts = ready) {
@@ -164,11 +180,11 @@ export function searchCourse(q, ids, texts = ready) {
       out.push({ k:"Page", href:"#/lesson/"+page, t:title, s, w });
     });
   }
-  for (const {key, entry, name, also, def, words} of definitions) {
+  for (const {key, entry, name, also, summary, words} of definitions) {
     const exact = key === named;
     const match = has(name) || (query.length >= 4 && also.some(s => s.startsWith(query)));
     if (!exact && !match && !(query.length >= 4 && words.includes(" "+query+" "))) continue;
-    out.push({ k:"Term", term:key, t:entry.term, s:def.length > 90 ? def.slice(0,88)+"…" : def,
+    out.push({ k:"Term", term:key, t:entry.term, s:summary,
       w:exact ? -1 : name.startsWith(query) ? 3 : match ? 6 : 8 });
   }
   // Keep precise teaching hits without crowding out definitions and reading.
