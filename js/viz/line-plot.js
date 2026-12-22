@@ -4,10 +4,17 @@
 // The depth buffer holds reciprocal clip-space w (nearer = larger).
 import { Matrix4, Vector3, Color, GreaterDepth } from "three";
 
+// Convert a linear-light channel to display bytes. Keep color-space math
+// out of the scanline loop, including on phones without GPU acceleration.
+const gray=new Color();
+const srgb=Uint8Array.from({length:4097},(_,i)=>gray.setRGB(0,0,i/4096).getHex()&255);
+const display=v=>srgb[Math.max(0,Math.min(4096,Math.round(v*4096)))];
+
 export function plotter(ctx,info){
   let w=0,h=0,image,rgba,depth,vertices=new Float32Array(3072);
   const clip=new Matrix4(),local=new Matrix4(),view=new Matrix4();
   const point=new Vector3(),color=new Color();
+  const ca=new Color(),cb=new Color(),cc=new Color();
   const items=[];
   const cameraPosition=new Vector3(),eye=new Vector3(),inverse=new Matrix4();
   let occluded=false, tint;
@@ -66,7 +73,14 @@ export function plotter(ctx,info){
     const zx=(dz*ey-ez*dy)/det,zy=(dx*ez-ex*dz)/det;
     // Give coplanar edges the same advantage as polygonOffset in the lesson.
     const bias=offset?Math.min(.013*az,.65*(Math.abs(zx)+Math.abs(zy)))+.00004*az:0;
-    if(colors)vertexInk(colors,i/3);
+    // The top vertex changes as the model rotates. Interpolate the three
+    // colors across the surface so highlights stay on the tread and rim.
+    if(colors){
+      ca.fromBufferAttribute(colors,i/3);
+      cb.fromBufferAttribute(colors,j/3);
+      cc.fromBufferAttribute(colors,k/3);
+      if(tint){ca.multiply(tint);cb.multiply(tint);cc.multiply(tint);}
+    }
     const long=ex/ey,upper=dy?dx/dy:0,lower=cy!==by?(cx-bx)/(cy-by):0;
     for(let y=start;y<end;y++){
       const t=y+.5;
@@ -76,7 +90,15 @@ export function plotter(ctx,info){
       for(let x=left;x<right;x++,p++,z+=zx){
         if(test&&depth[p]>z)continue;
         if(write)depth[p]=z;
-        if(paint)pixel(p,alpha);
+        if(!paint)continue;
+        if(colors){
+          const rx=x+.5-ax,ry=t-ay,scale=1/(det*(z+bias));
+          const b=(rx*ey-ry*ex)*v[j+2]*scale,c=(ry*dx-rx*dy)*v[k+2]*scale,a=1-b-c;
+          red=display(a*ca.r+b*cb.r+c*cc.r);
+          green=display(a*ca.g+b*cb.g+c*cc.g);
+          blue=display(a*ca.b+b*cb.b+c*cc.b);
+        }
+        pixel(p,alpha);
       }
     }
   }

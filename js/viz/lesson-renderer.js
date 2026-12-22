@@ -34,6 +34,9 @@ export function releaseLessonRenderer(renderer){
   gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);
   canvas.width=canvas.height=1;
   canvas.removeAttribute("style");
+  // A reused diagram must never announce the previous lesson's parts.
+  canvas.removeAttribute("aria-label");
+  canvas.removeAttribute("role");
   delete canvas._flowPhase;
   idle.set(key,gl);
   // Leave a short window for another diagram. Long reading sessions,

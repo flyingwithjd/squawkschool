@@ -146,6 +146,16 @@ export const reasoning = {
     answer: "Left. The drag at the left wheel acts to one side of the balance point, so it turns the airplane as well as slowing it. Resolve any unexpected brake response before flight.",
     find: "toe brakes,hydraulic brakes,disc brakes,differential braking",
     source: "PHAK 7 · POH 7",
+    topics: {
+      wheel: {
+        question: "Where’s the left main brake? Turn the view to find it.",
+        why: "The brake is on the inboard face, toward the cabin. Trace the amber hydraulic line to the blue caliper. The disc turns with the wheel. The caliper stays put and squeezes the pads against the disc when you press the toe brake.",
+        change: "There’s a fresh wet streak at the left caliper. Could a firm right brake pedal rule out a leak on the left?",
+        answer: "No. Choose Brake lines and trace the two paths. Each main brake has its own line and master cylinder. A leak on one side can leave the other working and make the airplane pull to one side. Get the leak checked before taxi.",
+        find: "main wheel brake,wheel brake location,inboard brake,brake disc,disc and caliper,brake pads,brake rotor,where are the brakes",
+        source: "POH 7 · AFH 2",
+      },
+    },
   },
   "engine": {
     question: "Why does a four-stroke engine turn twice for just one power stroke in a cylinder?",

@@ -60,6 +60,9 @@ export function tags3d(stage) {
     for (const {t, q, qs, center} of items) {
       if (!t.on || !q || q.z >= 1) {
         t.lastY = null;
+        // Keep its measurement but exclude off-camera labels from
+        // assistive technology and keyboard navigation.
+        t.el.style.visibility = "hidden";
         t.el.style.opacity = 0;
         t.el.style.transform = "";
         drawLeader(t);
@@ -74,6 +77,7 @@ export function tags3d(stage) {
     arrangeLabels(boxes, top, bottom);
     for (const b of boxes) {
       const t = b.tag;
+      t.el.style.visibility = "";
       t.el.style.opacity = 1;
       t.el.style.transform = `translate3d(${(b.x - b.w / 2).toFixed(2)}px,${(b.y - b.h / 2).toFixed(2)}px,0)`;
       drawLeader(t, b.q, b);

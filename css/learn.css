@@ -2964,6 +2964,9 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   .teaching .viz.paired.walk .wk-card { padding:6px 9px; }
   .teaching .viz.paired.p3cap:has(.inspection-detail) > .caption { order:-2; }
   .teaching .viz.paired.p3cap:has(.inspection-detail) > .explain { order:-1; }
+  .teaching .viz.p3cap .p3-systems {
+    min-height:clamp(280px,100svh - 358px,352px);
+  }
 }
 
 .reader .study-intro .opening-case { display:grid; }

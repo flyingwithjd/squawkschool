@@ -9,9 +9,20 @@ const SIDES = ["Front", "Front right", "Right side", "Rear right", "Rear", "Rear
 export function sideName(az) { const a = ((az % 360) + 360) % 360; return SIDES[Math.round(a / 45) % 8]; }
 export function viewControl(stage, { name = null, oninput } = {}) {
   const row = h("div", { class: "viewctl" });
-  const fmt = (v) => (name ? name(v) : v === 0 ? "0°" : (v > 0 ? "+" : "−") + Math.abs(v) + "°");
+  let aspect=null;
+  const fmt = (v) => aspect || (name ? name(v) : v === 0 ? "0°" : (v > 0 ? "+" : "−") + Math.abs(v) + "°");
   const sl = slider(row, { label: "View", min: -180, max: 180, step: 1, value: 0, fmt, oninput });
   sl.input.setAttribute("aria-label", "Turn the view");
   stage.after(row); stage.classList.add("has-viewctl");
-  return { el: row, get value() { return sl.value; }, set: (v, fire = false) => sl.set(v, fire), refresh: () => sl.set(sl.value, false) };
+  return {
+    el:row,get value(){return sl.value;},
+    set:(v,fire=false)=>sl.set(v,fire),refresh:()=>sl.set(sl.value,false),
+    // A close-up may have a more useful orientation than aircraft heading.
+    setAspect(label){
+      aspect=label;
+      if(label)sl.input.setAttribute("aria-valuetext",label);
+      else sl.input.removeAttribute("aria-valuetext");
+      sl.set(sl.value,false);
+    }
+  };
 }

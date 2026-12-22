@@ -167,7 +167,18 @@ export async function mount(host, opts = {}) {
       host.append(inside);
     }
   } else if (mode === "systems") {
-    const stop = systems(S, F, { draft, cowl, top:()=>bandB, animatePose, setPoseNow: (p) => { S.animate(null); curPose = { ...p }; S.pose(curPose); } }); F.on(stop);
+    if(opts.focus==="wheel"){
+      // Start outside the airplane. The student turns the wheel view
+      // toward the fuselage to find the brake, then can retrace the line.
+      draft.brake??="wheel";
+      draft.turn??=115;
+    }
+    const stop=systems(S,F,{
+      draft, initial:opts.teaching||opts.focus==="wheel"?"brk":"air",
+      cowl,top:()=>bandB,animatePose,
+      setPoseNow:p=>{ S.animate(null); curPose={...p}; S.pose(curPose); }
+    });
+    F.on(stop);
   } else {
     // "tour": the 172's key facts all at once, as labels on one view (gl1-fix13: replaces a 7-stop click-through tour that
     // repeated the spec table on the same page). Static scene: no frames while idle.

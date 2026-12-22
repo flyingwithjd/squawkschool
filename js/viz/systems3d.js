@@ -18,7 +18,36 @@ import { buildPitot } from "./pitot3d.js?v=c7741bf882";
 import { rich } from "../core/rich.js?v=c7741bf882";
 import { h, reduced } from "../core/util.js?v=c7741bf882";
 const ACC = 0xffad42, XM = -1.22, WZ = -4.1;
-export function systems(S, F, { draft = {}, cowl, top, animatePose, setPoseNow }) {
+// One continuous casing from the outboard rim to the inboard rim.
+// The two grooves are recesses in the crown. Color the vertices once
+// so the relief is also legible with the software lesson renderer.
+export function brakeTire(THREE) {
+  // [radius, distance from wheel center plane, rubber color] in ft.
+  // Both lips tuck just inside the .30 ft radius, .40 ft wide rim.
+  const half=[
+    [17.5/24,0,0x28435d],[.728,.045,0x2d4861],[.726,.050,0x68839f],
+    [.721,.055,0x101c2b],[.704,.056,0x070e16],[.703,.070,0x070e16],
+    [.719,.073,0x263d55],[.723,.078,0x617c98],[.718,.113,0x304963],
+    [.706,.145,0x41607c],[.684,.171,0x7996b4],[.654,.191,0x3b5976],
+    [.616,.203,0x22364d],[.535,.213,0x162638],[.441,.209,0x101d2b],
+    [.405,.206,0x132336],[.398,.209,0x43607c],[.388,.21,0x1a2b41],
+    [.344,.207,0x101d2b],[.32,.203,0x263e55],[.296,.192,0x0d1521]
+  ];
+  const section=half.slice(1).reverse().map(([r,z,c])=>[r,-z,c]).concat(half);
+  const geo=new THREE.LatheGeometry(section.map(([r,z])=>new THREE.Vector2(r,z)),56);
+  geo.rotateX(Math.PI/2);
+  const pos=geo.attributes.position, colors=new Float32Array(pos.count*3);
+  const palette=section.map(([,,c])=>new THREE.Color(c));
+  const paint=new THREE.Color();
+  for(let i=0;i<pos.count;i++){
+    const light=.74+.58*pos.getY(i)-.22*pos.getX(i);
+    paint.copy(palette[i%section.length]).multiplyScalar(light).toArray(colors,3*i);
+  }
+  geo.setAttribute("color",new THREE.BufferAttribute(colors,3));
+  return geo;
+}
+
+export function systems(S, F, { draft = {}, initial, cowl, top, animatePose, setPoseNow }) {
   const THREE = S.THREE, G = S.cueGroup, groups = { power: new THREE.Group(), lights: new THREE.Group(), brk: new THREE.Group(), brkLine: new THREE.Group(), pedals: new THREE.Group() };
   Object.values(groups).forEach((g) => { g.visible = false; G.add(g); });
   const fill = new THREE.MeshBasicMaterial({ color: 0x663000, transparent: true, opacity: 0.85, depthTest: false, depthWrite: false });
@@ -52,25 +81,30 @@ export function systems(S, F, { draft = {}, cowl, top, animatePose, setPoseNow }
   // top and the brake line into the housing. The model's coarse left wheel and its fairing hide while this close-up shows
   // (fairing drawn removed, as on a brake inspection); the close-up draws its own ink wheel with depth.
   const B = groups.brk, WC = [XM, 17.5 / 24, WZ], DR = 0.42, DZL = 0.30, DC = [XM, WC[1], WZ + DZL];
-  const ink = (geo, at, grp, rot, { lines = null, op = 0.55, thr = 30 } = {}) => {
-    const m = new THREE.Mesh(geo, inkFill); const l = new THREE.LineSegments(lines || new THREE.EdgesGeometry(geo, thr), new THREE.LineBasicMaterial({ color: 0xf2f1ec, transparent: true, opacity: op }));
-    [m, l].forEach((o) => { o.position.set(...at); if (rot) o.rotation.set(...rot); grp.add(o); }); return m; };
-  const inkFill = new THREE.MeshBasicMaterial({ color: 0x0a0a0b, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
   const W3 = new THREE.Group(); W3.position.set(...WC); B.add(W3);
-  { // tire: elliptical-section lathe, axis along z; ink rings for tread, shoulders and bead
-    const prof = []; for (let i = 0; i <= 24; i++) { const a = -Math.PI / 2 + (i / 24) * Math.PI; prof.push(new THREE.Vector2(0.515 + 0.214 * Math.cos(a), 0.21 * Math.sin(a))); }
-    const tg = new THREE.LatheGeometry(prof, 48); tg.rotateX(Math.PI / 2);
-    const ring = (r, z, n = 64) => { const s = []; for (let i = 0; i < n; i++) { const a0 = (i / n) * 2 * Math.PI, a1 = ((i + 1) / n) * 2 * Math.PI; s.push(r * Math.cos(a0), r * Math.sin(a0), z, r * Math.cos(a1), r * Math.sin(a1), z); } return s; };
-    const at = (a) => [0.515 + 0.214 * Math.cos(a), 0.21 * Math.sin(a)];
-    const segs = [...ring(...at(0)), ...ring(...at(0.5)), ...ring(...at(-0.5)), ...ring(...at(1.15)), ...ring(...at(-1.15)), ...ring(0.302, 0.205), ...ring(0.302, -0.205)];
-    for (let i = 0; i < 24; i++) { const a = (i / 24) * 2 * Math.PI, [r1, z1] = at(-0.35), [r2, z2] = at(0.35); segs.push(r1 * Math.cos(a), r1 * Math.sin(a), z1, r2 * Math.cos(a + 0.08), r2 * Math.sin(a + 0.08), z2); }   // tread grooves
-    const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(segs, 3));
-    ink(tg, [0, 0, 0], W3, null, { lines: lg, op: 0.5 });
-    // rim / wheel halves (6 in), inboard hub boss that carries the disc, six through-bolts
-    ink(new THREE.CylinderGeometry(0.30, 0.30, 0.40, 40).rotateX(Math.PI / 2), [0, 0, 0], W3, null, { op: 0.6 });
-    ink(new THREE.CylinderGeometry(0.205, 0.225, 0.10, 32).rotateX(Math.PI / 2), [0, 0, 0.245], W3, null, { op: 0.6 });
-    ink(new THREE.CylinderGeometry(0.07, 0.07, 0.06, 20).rotateX(Math.PI / 2), [0, 0, 0.33], W3, null, { op: 0.6 });
-    for (let i = 0; i < 6; i++) { const a = (i / 6) * 2 * Math.PI + 0.26; ink(new THREE.CylinderGeometry(0.018, 0.018, 0.03, 6).rotateX(Math.PI / 2), [0.175 * Math.cos(a), 0.175 * Math.sin(a), DZL + 0.025], W3, null, { op: 0.6 }); }
+  W3.add(new THREE.Mesh(brakeTire(THREE),new THREE.MeshBasicMaterial({vertexColors:true})));
+  // Rim, hub boss, axle and six through-bolts. The lip meets the bead
+  // all the way around, even viewed from the side opposite the brake.
+  const rim=new THREE.MeshBasicMaterial({color:0x293f56,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+  const outline=new THREE.LineBasicMaterial({color:0xb1cee8,transparent:true,opacity:.74});
+  function hardware(r1,r2,depth,segments,z,x=0,y=0){
+    const geo=new THREE.CylinderGeometry(r1,r2,depth,segments).rotateX(Math.PI/2);
+    const m=new THREE.Mesh(geo,rim),l=new THREE.LineSegments(new THREE.EdgesGeometry(geo,30),outline);
+    m.position.set(x,y,z);
+    l.position.copy(m.position);
+    W3.add(m,l);
+  }
+  hardware(.30,.30,.40,48,0);
+  hardware(.205,.225,.10,32,.245);
+  hardware(.07,.07,.06,20,.33);
+  // The opposite face has only the wheel half, through-bolts and axle cap.
+  hardware(.27,.253,.029,40,-.214);
+  hardware(.127,.096,.06,32,-.252);
+  hardware(.075,.074,.016,24,-.286);
+  for(let i=0;i<6;i++){
+    const a=i*Math.PI/3+.26;
+    hardware(.018,.018,.03,6,DZL+.025,.175*Math.cos(a),.175*Math.sin(a));
+    hardware(.021,.021,.022,6,-.24,.175*Math.cos(a),.175*Math.sin(a));
   }
   // disc: pale, semi-transparent blue so the caliper reads in front of it; center hole + six bolt holes + six lightening holes
   const discFill = new THREE.MeshBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide });
@@ -82,7 +116,9 @@ export function systems(S, F, { draft = {}, cowl, top, animatePose, setPoseNow }
     const m = new THREE.Mesh(dg, discFill), l = new THREE.LineSegments(new THREE.EdgesGeometry(dg, 30), discEdge); m.renderOrder = 4; l.renderOrder = 5; W3.add(m, l); }
   // caliper (local frame: x radial out, y along the rim, z axial inboard from the disc mid-plane). A matcap (no lights
   // needed) shades the cast body so its rounded form reads; light edges outline it.
-  const matcap = (c0, c1, c2) => { const cv = document.createElement("canvas"); cv.width = cv.height = 128; const x = cv.getContext("2d");
+  const matcap = (c0, c1, c2) => {
+    if(S.renderer.isDiagram)return new THREE.MeshBasicMaterial({color:c1,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+    const cv = document.createElement("canvas"); cv.width = cv.height = 128; const x = cv.getContext("2d");
     const g = x.createRadialGradient(48, 40, 4, 64, 64, 66); g.addColorStop(0, c0); g.addColorStop(0.55, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshMatcapMaterial({ matcap: t, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }); };
   const calFill = matcap("#ffe2a9", "#2f6fe8", "#0b1f55");
@@ -160,7 +196,14 @@ export function systems(S, F, { draft = {}, cowl, top, animatePose, setPoseNow }
     T("Strobe",STBL,25,32,"lights","strobe",true),
     T("Strobe",STBR,-22,32,"lights","strobe",true),
     T("Pitot heat",PIT,-10,72,"lights"),
-    T("Disc",DISCW,40,40,"brk"),T("Caliper",CAL,-40,-40,"brk"),T("Pads",PADW,-60,34,"brk"),
+    T("Disc",DISCW,66,54,"brk"),T("Caliper",CAL,-88,-45,"brk"),T("Pads",PADW,-118,26,"brk"),
+    T("Tire",[XM,WC[1]+.50,WZ-.21],-115,-36,"outer"),
+    T("Rim",[XM,WC[1]-.21,WZ-.227],105,42,"outer"),
+    // Seen edge-on, the pad and rim labels would point through the rubber.
+    ...[-1,1].flatMap(s=>[
+      T("Tread",[XM+s*.701,WC[1]-.2,WZ],s*70,35,"edge"+s),
+      T("Caliper",toW(.38,0,.158),-s*64,-32,"edge"+s)
+    ]),
     T("Brake line",BLP,40,-30,"brk"),T("Left line",leftLine[1],-50,-43,"lines"),
     T("Right line",rightLine[1],56,-38,"lines"),
     T("Left main",WC,-13,42,"lines"),T("Right main",rightLine[0],17,41,"lines"),
@@ -171,16 +214,60 @@ export function systems(S, F, { draft = {}, cowl, top, animatePose, setPoseNow }
   LBL.forEach((l) => (l.t.on = false));
   // Use the aircraft's render clock for controls, lights and labels. A
   // separate 30 Hz callback can land on the wrong side of a camera update.
-  let live = null;
+  let live=null,side;
+  const hub=new THREE.Vector3(...WC);
+  const surface=S.renderer.domElement;
+  const dimensions=F.stage.querySelector(".corner.tr").textContent;
+  surface.setAttribute("role","img");
+  // A line drawn through the tire can make the disc look as if it is
+  // bolted to the outside face. Change the labels as the axle turns away.
+  function updateWheelSide(){
+    if(!B.visible)return;
+    const close=S.camera.position.distanceToSquared(hub)<49;
+    S.P.root.visible=!close;
+    const dz=S.camera.position.z-WZ;
+    const next=!close?"approach":Math.abs(dz)<.78?"edge"+(S.camera.position.x<XM?-1:1):dz<0?"outer":"brk";
+    if(next===side)return;
+    side=next;
+    LBL.forEach(l=>l.t.on=side===l.grp);
+    if(close){
+      const view=side==="outer"?"Outboard":side==="brk"?"Inboard":"Edge on";
+      F.corner("tr","Left\u00a0main\nFairing\u00a0off");
+      S.viewCtl?.setAspect(view);
+    }
+    surface.setAttribute("aria-label",!close?systemName.brk:side.startsWith("edge")?
+      "The tread runs around one tire. The brake caliper sits beside it on the inboard side.":
+      side==="outer"?
+      "Outboard face of the left main wheel. The brake is hidden on the other side.":
+      "Left main wheel, inboard side. The line reaches a caliper with a pad on either side of the disc.");
+  }
   S.setOverlay(now => {
     const on = live?.includes("lights"), t = reduced()?0:now/1000;
     glows.land.set(LDG, on ? 1 : 0); glows.navL.set(TIPL, on ? 0.95 : 0); glows.navR.set(TIPR, on ? 0.95 : 0); glows.navT.set(TAIL, on ? 0.8 : 0);
     glows.beacon.set(BCN, on ? lightPulse(t, "beacon") : 0); const fl = on ? lightPulse(t, "strobe") : 0; glows.strobesL.set(STBL, fl); glows.strobesR.set(STBR, fl);
+    updateWheelSide();
     TG.place(LBL.map(({ t, at, ats }) => ({
       t, q: t.on ? S.project(at) : null, qs: t.on && ats ? ats.map(p => S.project(p)) : []
     })), Math.max(40,top()));
   });
+  const systemName={
+    air:"Wing, supporting strut, fuselage and tail of the Skyhawk.",
+    pedals:"Each toe brake connects to a separate master cylinder.",
+    lines:"An amber line runs to the left main brake and a blue line to the right main brake.",
+    ctl:"Highlighted flight controls on the wings and tail.",
+    lights:"Position, anti-collision and landing lights and the heated pitot tube.",
+    power:"Engine compartment electrical components and wiring to the instrument panel.",
+    brk:"Left main wheel with the fairing removed."
+  };
   const show = (keys) => {
+    if(side){
+      F.corner("tr",dimensions);
+      S.viewCtl?.setAspect(null);
+    }
+    side=null;
+    S.P.root.visible=true;
+    const label=keys.find(k=>Object.hasOwn(systemName,k));
+    surface.setAttribute("aria-label",systemName[label]);
     hideModelWheel(keys.includes("brk"));
     Object.entries(groups).forEach(([k, g]) => (g.visible = keys.includes(k)));
     LBL.forEach(l => l.t.on = keys.includes(l.grp));
@@ -212,7 +299,7 @@ export function systems(S, F, { draft = {}, cowl, top, animatePose, setPoseNow }
   const VIEW = { ctl: { tg: [-5.6, 5.4, -2.6], az: -150, el: 22, d: 47, fitAll: true }, lights: { tg: [-3.5, 4.8, 0], az: -177, el: 42, d: 43, fitAll: true },
     power: {tg:[4.5,4.46,-.48],az:-75,el:20,d:12},
     lines: {tg:[.46,2.12,0],az:-165,el:44,d:17},
-    brk: { tg: [XM - 0.08, 0.72, WZ + 0.25], az: 145, el: -8, d: 2.75 }, pedals: { tg: [3.04, 3.63, -.62], az: -161, el: 15, d: 2.84 } };
+    brk: { tg: [XM - 0.03, 0.76, WZ + 0.135], az: 131, el: 6, d: 2.85 }, pedals: { tg: [3.04, 3.63, -.62], az: -161, el: 15, d: 2.84 } };
   const systems=[
     ["air","Airframe"],["elec","Electrical system"],["ctl","Flight controls"],["brk","Brakes"]
   ];
@@ -230,7 +317,7 @@ export function systems(S, F, { draft = {}, cowl, top, animatePose, setPoseNow }
   function brakeView(v){
     S.setInkOpacity(v==="pedals" ? .16 : .38);
     S.setView(v==="wheel"?VIEW.brk:VIEW[v],1050);
-    show(v==="pedals"?["brkLine","pedals"]:v==="lines"?["brkLine","lines"]:["brk","brkLine"]);
+    show(v==="pedals"?["brkLine","pedals"]:v==="lines"?["brkLine","lines"]:["brk"]);
     if(v==="pedals"){
       F.caption("Brakes","Pressure starts at your toes");
       explain("Press the top of the left pedal. Its master cylinder pressurizes the fluid in the left brake line. The right pedal has its own cylinder.");
@@ -239,7 +326,7 @@ export function systems(S, F, { draft = {}, cowl, top, animatePose, setPoseNow }
       explain("Follow the amber line to the left main wheel and the blue line to the right. Braking one side more than the other helps you turn. There’s no nosewheel brake. The routing is schematic.");
     }else{
       F.caption("Brakes","Left main wheel");
-      explain("Pressure at the caliper squeezes the pads against the disc. On the walkaround look for leaks, a loose line or excessive wear. The wheel fairing is removed here.","C172S POH 7 · AFH 2");
+      explain("Move View to see both sides. Follow the amber line to the caliper. It squeezes the pads against the turning disc. Look for leaks, a loose line or excessive wear on the walkaround.","C172S POH 7 · AFH 2");
     }
   }
   function electricView(v){
@@ -291,7 +378,7 @@ export function systems(S, F, { draft = {}, cowl, top, animatePose, setPoseNow }
     F.caption("Airframe","Where do the loads go?");
     explain("Follow a lift strut from the wing down to the fuselage. The strut and the wing attachment help transfer the flight loads into the fuselage that carries the people and bags.","PHAK 3");
   }
-  const system=chips(F.ctrl,systems,draft.system||"air",pick,{label:"System"});
+  const system=chips(F.ctrl,systems,draft.system||initial||"air",pick,{label:"System"});
   const views={
     brk:sub(brakeOptions,"brake","Brake view",brakeView),
     elec:sub(electricalOptions,"electrical","Electrical view",electricView),

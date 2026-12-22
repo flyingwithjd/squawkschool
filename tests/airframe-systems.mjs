@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
-await diagramTest(async({p,open,press,fit})=>{
+await diagramTest(async({p,width,open,press,fit})=>{
   const fig=await open("gl1/subs","figure.p3cap");
   const tag=async(names)=>{
     await fig.locator(".stage").evaluate(e=>e.scrollIntoView({block:"center",behavior:"instant"}));
@@ -39,8 +39,21 @@ await diagramTest(async({p,open,press,fit})=>{
   await tag(["Left line","Right line","Left main","Right main"]);
   await choose("wheel");
   await tag(["Caliper","Brake line","Pads","Disc"]);
+  const turn=fig.locator(".viewctl input"),canvas=fig.locator(".stage canvas");
+  assert.match(await canvas.getAttribute("aria-label"),/inboard/);
+  for(const angle of [49,115,-133,-46]){
+    await turn.fill(String(angle));
+    const edge=angle===49||angle===-133;
+    await tag(edge?["Tread","Caliper"]:angle===115?["Tire","Rim"]:["Caliper","Brake line","Pads","Disc"]);
+    assert.match(await canvas.getAttribute("aria-label"),edge?/tread/:angle===115?/Outboard/:/inboard/);
+    assert.equal(await turn.getAttribute("aria-valuetext"),edge?"Edge on":angle===115?"Outboard":"Inboard");
+    assert.equal(await fig.locator(".t3-tag:visible").count(),edge||angle===115?2:4);
+  }
   await choose("elec");
   await tag(["Battery","Master + breakers","Alternator","Avionics","Starter"]);
+  assert.match(await canvas.getAttribute("aria-label"),/electrical/);
+  assert.equal(await turn.getAttribute("aria-valuetext"),null);
+  assert.match(await fig.locator(".corner.tr").textContent(),/Span/);
   await choose("lights");
   await tag(["Landing / taxi","Nav · green","Nav · red","Nav · white","Strobe","Strobe","Beacon","Pitot heat"]);
   await choose("ctl");
@@ -53,4 +66,21 @@ await diagramTest(async({p,open,press,fit})=>{
     await choose(k);
     assert.equal(await fig.locator(".sys-sub:not([hidden]) .chip.on").getAttribute("data-v"),l);
   }
+  await open("fl1/pre","figure.p3cap");
+  await press(fig.locator('.chip[data-v="gear"]'));
+  await press(fig.locator(".inspection-detail summary"));
+  const wheelLink=fig.locator('a[href="#/teach/gl1/subs/1/wheel"]');
+  await press(wheelLink);
+  await p.locator(".teaching .p3-systems").waitFor();
+  await tag(["Tire","Rim"]);
+  if(width<=620){
+    await p.evaluate(async()=>{await document.fonts.ready;scrollTo({top:0,behavior:"instant"});});
+    const box=await turn.boundingBox();
+    assert.ok(box.y+box.height<=p.viewportSize().height-55,"rotate the wheel on the first screen");
+  }
+  await turn.fill("0");
+  await tag(["Caliper","Brake line","Pads","Disc"]);
+  await press(p.locator('.teaching a[href="#/lesson/gl1/subs/view/1/wheel"]'));
+  await p.locator(".sec .p3-systems").waitFor();
+  await tag(["Tire","Rim"]);
 });

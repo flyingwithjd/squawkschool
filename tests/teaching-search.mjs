@@ -31,6 +31,8 @@ for(const [path,[question,aliases]] of Object.entries(prompts)){
 }
 assert.deepEqual([...lessons].sort(),[...new Set(ORDER)].sort());
 for(const [q,path] of [
+  ["main wheel brake","gl1/subs/1/wheel"],["brake rotor","gl1/subs/1/wheel"],
+  ["brake leak","fl1/pre"],
   ["why are loose rivets a concern","gl1/build/3"],
   ["tire inspection","gl1/walk/2"],["brake leak","fl1/pre"],
   ["what if the pitot freezes","gl13/block/1/pitot"],["why does carb ice form in warm weather","gl2/induct"],
