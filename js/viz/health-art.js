@@ -2,7 +2,7 @@
 import {path,line,box,label,group,dot,many,gold,ink,blue,dim,red} from "./plot.js?v=c7741bf882";
 import {shadow,metal,steel,edge} from "./drafting.js?v=c7741bf882";
 
-export function packageArt(ingredient,known,prompt="Interval",value="4–6 hours"){
+export function medicinePack(known=true){
   const carton=path("M17 16L31 8H99L87 16Z",metal,1,"#29445d")+
     path("M17 16H87V96H17Z",steel,1,"#1b3045")+
     path("M87 16L99 8V87L87 96Z",steel,1,shadow)+path("M88 30L99 22V38L88 46Z",steel,.7,"#695134")+
@@ -14,7 +14,10 @@ export function packageArt(ingredient,known,prompt="Interval",value="4–6 hours
     const x=-18+i%3*18,y=-9+Math.floor(i/3)*18;
     return dot(x,y,7,shadow,edge,1)+dot(x-1,y-1,5.25,"#7797b7",metal,1)+line(x-4,y+2,x+2,y-4,shadow,.7);
   }),70,92,-12);
-  return carton+pack+path("M79 51L121 25M79 65L121 82",gold,1)+
+  return carton+pack;
+}
+export function packageArt(ingredient,known,prompt="Interval",value="4–6 hours"){
+  return medicinePack(known)+path("M79 51L121 25M79 65L121 82",gold,1)+
     box(121,12,224,90,shadow,edge,5)+label(135,34,"Active ingredient",dim,"start",14)+
     label(135,55,ingredient,gold,"start",17)+line(135,67,330,67,edge,.9)+
     label(135,88,prompt,dim,"start",14)+label(330,88,value,ink,"end",15);

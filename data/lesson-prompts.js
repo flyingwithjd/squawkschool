@@ -343,8 +343,8 @@ export const PROMPTS = {
   "gl16/auto": ["After selecting a new mode, how would you check what the automation is actually doing?", "Always know"],
 
   "ad1/fit": ["Which part of your fitness check would three hours of sleep affect? What else would you ask yourself?", "You slept"],
-  "ad1/pave": ["Place one concern from this flight in each of the four PAVE categories. Which could you change?", "P is you"],
-  "ad1/att": ["A pilot says, “Nothing I do will help.” What attitude is that, and how could you respond?", "The five,"],
+  "ad1/pave": ["Place one concern from this flight in each of the four PAVE categories. Which could you change?", "look for connections", 0],
+  "ad1/att": ["A pilot says, “Nothing I do will help.” What attitude is that, and how could you respond?", "If you’ve given up"],
 
   "ad2/p3": ["Choose one risk. How would transferring it differ from reducing it?", "In TEAM"],
   "ad2/dec": ["Which step asks you to look back and see whether your action solved the problem?", "The six steps"],

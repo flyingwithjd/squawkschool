@@ -342,7 +342,7 @@ export const ACTIVITIES = {
   "gl16/work": ["Turn on the traffic call. Move tasks earlier until you have room to spare on arrival.", "Name the first priority during an interruption. Then test the sequence in Practice."],
   // AD1 · Fitness and Risk
   "ad1/fit": ["Use IMSAFE to assess the night of poor sleep. Which factors could make it worse?"],
-  "ad1/pave": ["Open all four categories. Name a concern in each before testing your decision in Practice."],
+  "ad1/pave": ["Arrange fuel. What still keeps you on the ground? Try removing the deadline first instead.", "Put each concern in one PAVE category. Check the cards, then try Practice."],
   "ad1/att": ["Name the attitude first. Pick its antidote and decide what to do in this airplane."],
   // AD2 · Decision Models
   "ad2/p3": ["Apply all three steps to the same hazard. Open Practice to try another situation."],

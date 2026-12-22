@@ -4,6 +4,7 @@ import {ink,gold,dim,bg,blue,red,green,group,path,box,line,dot,many,label,arrow,
 import {flip,metal,edge,steel,shadow,overhead,aircraft,hangar,mast,pine,bearing,halo} from "./drafting.js?v=c7741bf882";
 import {airspeedAngle} from "./dial-scales.js?v=c7741bf882";
 import {ventFace,restraints,extinguisher,cabinAccess} from "./cockpit-details.js?v=c7741bf882";
+import {medicinePack} from "./health-art.js?v=c7741bf882";
 import {profile} from "./pilot-profile.js?v=c7741bf882";
 import {river,town,hills,runwayIcon} from "./map-ink.js?v=c7741bf882";
 
@@ -232,4 +233,29 @@ function anc(i){
       mast(101,80,1.4)+note("Tell ATC","Ask for help");
   }
 }
-export const decisions={pave,care,team,p5,decide,pitfalls,safety,anc};
+function imsafe(i){
+  switch(i){
+    case 0:return profile(41,51,.57,{tied:true})+halo(62,44,15,red)+halo(68,52,13,red)+
+      path("M77 33Q89 27 79 21T82 10M90 36Q100 28 92 21T94 7",red,1.3)+
+      note("Fever","Blocked sinuses");
+    case 1:return group(medicinePack(),3,-3,0,.85)+
+      path("M70 42L89 30M70 51L89 62",gold,1.2)+
+      box(85,29,28,34,shadow,gold,5)+many(4,j=>line(90,36+j*6,j%2?104:108,36+j*6,metal,1.4))+
+      note("New medicine","Which ingredient?");
+    case 2:return phone(31,42,.81)+clock(80,58,.84,17,50)+
+      path("M53 10L60 4M57 16L67 14M51 18L56 23",gold,1.5)+note("Work deadline","Thoughts elsewhere");
+    case 3:return path("M9 13H47L44 40Q43 57 28 57Q13 57 12 40ZM28 58V82M14 82H42",metal,1.65,navy)+
+      path("M13 31Q25 34 43 31L41 40Q41 53 28 53Q16 53 15 40Z",red,1.15,"#6a3136")+
+      path("M17 18L18 26M18 36L19 41",ink,1.1)+clock(82,53,.91,7,0)+
+      note("Last night’s drink","Still impaired?");
+    case 4:return dot(31,25,17,blue)+dot(37,19,14,bg)+
+      many(3,j=>dot(54+j*13,13+j%2*14,1.45,metal))+
+      box(10,56,96,34,navy,steel,5)+box(15,61,86,24,shadow,edge,2)+
+      many(8,j=>box(19+10*j,64,8,18,j<3?"#73522a":navy,j<3?gold:edge,1))+
+      note("Three hours asleep","Safe to fly?");
+    case 5:return profile(27,64,.39,{tied:true})+
+      group(flip(profile(0,64,.39)),88,0)+
+      path("M36 8L50 34M77 8L63 34M52 6L56 18 61 6",red,2.1)+note("After an argument","Still angry?");
+  }
+}
+export const decisions={pave,care,team,p5,decide,pitfalls,safety,anc,imsafe};

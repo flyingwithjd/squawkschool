@@ -122,6 +122,8 @@ const views = {
   "gl14/latlong": ["Measure distance", "UTC clock"],
   "gl14/wind": ["Wind triangle", "Memory aid"],
   "gl14/lost": ["Chart", "Memory aid"],
+  "ad1/pave": ["Rework the trip","PAVE cards"],
+  "gl16/pave": ["A deadline", "PAVE cards"],
   "gl16/work": ["Workload", "Memory aid"]
 };
 export function lessonVisual(el, specs, key, {exampleIndex, pane, focus}={}, teaching=false) {

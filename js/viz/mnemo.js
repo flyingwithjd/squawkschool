@@ -268,13 +268,13 @@ export const SETS = {
   ] },
   imsafe: { name: "IMSAFE", what: "Am I fit to fly?", src: "PHAK Ch 2", items: [
     ["I", "Illness",
-      "Am I sick?",
+      "A minor cold can block pressure equalization. If I’m ill, what could worsen in a climb or descent?",
       "You woke up with a fever and blocked sinuses. Which personal check starts here?"],
     ["M", "Medication",
-      "Am I taking anything that could affect my judgment or make me drowsy?",
+      "Check every active ingredient, including in nonprescription medicines. Could the illness or its treatment affect my alertness?",
       "You took a new allergy tablet. Where do you consider its side effects?"],
     ["S", "Stress",
-      "Pressure from work, money, health or family hurts concentration.",
+      "How often am I losing my place in the briefing? Worries about work, money or family can leave less attention for flying.",
       "Work deadlines and money worries keep interrupting your thoughts. Which item is that?"],
     ["A", "Alcohol",
       "No crew duty within eight hours of drinking, while under the influence or at a concentration of 0.04 or higher. Residual symptoms matter too. See §91.17.",
@@ -283,7 +283,7 @@ export const SETS = {
       "Short sleep and a long workday can slow decisions. Consider postponing even when the weather is perfect.",
       "You slept three hours after a long shift and are struggling to stay alert. Which check applies?"],
     ["E", "Emotion",
-      "Am I emotionally upset?",
+      "Would I make the same decision after I’ve calmed down? If I’m preoccupied by the argument, postpone the flight.",
       "You are still furious after an argument at the airport. Which item catches that?"]
   ] },
   pave: { name: "PAVE", what: "Four risk categories", src: "PHAK Ch 2", items: [

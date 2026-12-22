@@ -2,6 +2,26 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "ad1-02": [
+    "You keep thinking about an argument and miss the same item twice on the ramp. What would help most?",
+    "Stop the preflight and reassess whether you can focus on flying", "Restart the checklist more slowly to make up for lost attention",
+    "A checklist catches the missed item. It can’t keep an unresolved worry from stealing attention again in flight. Delay if you can’t focus.", "AIM 8-1-1 · PHAK 2"
+  ],
+  "ad1-04": [
+    "After several short nights, the pilot feels fine. A crewmate notices late calls and a missed turn. Which evidence matters?",
+    "The missed tasks are warning signs even if the pilot feels fine", "Feeling fine is stronger evidence because sleep needs vary by pilot",
+    "Fatigue can impair self-monitoring. Speak up and make a safe plan to stop the flight and rest.", "PHAK 17 · AIM 8-1-1"
+  ],
+  "ad1-06": [
+    "Only one aircraft is available tomorrow. You’ll lose the booking if you cancel today. In PAVE, where does the urge to go belong?",
+    "External pressures, because the schedule is pushing the decision", "Aircraft, because the issue is how often the airplane is available",
+    "The airplane’s condition hasn’t changed. The booking creates a reason to accept a risk you might otherwise avoid.", "PHAK 2"
+  ],
+  "ad1-12": [
+    "A pilot is unsure of position and thinks, “Nobody can do anything now.” Which thought helps break that pattern?",
+    "I can keep flying, check my position and ask for help right away", "I have nothing to prove to anyone about my navigation skills",
+    "Counter resignation with an action that can influence the outcome. Asking for help early preserves choices.", "PHAK 2 Fig 2-4"
+  ],
   "gl16-41": [
     "Both panel displays agree on a 75-mile leg. Your independently plotted log shows 25 miles. Which evidence needs checking?",
     "The destination identifier and each leg against the chart", "Whether the two displays match when you change their scale",
