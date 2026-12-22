@@ -502,21 +502,30 @@ const charts = {
       label(192,22,i?"Tower closed":"Tower open",i?soft:pale,14)+
       (show?label(150,140,i?"CTAF · announce intentions":"Ground · request taxi",gold,13):label(150,140,"Squawk Field · on the ramp",soft,12));
   },
-  signal(i) {
-    // Leave a visibly quiet beat for the readback. A pause by itself
-    // sounds free, but another pilot still owes a reply.
-    const say=(x,w,t,c,phase)=>rect(x,44,w,57,c+"14",6,c+"80")+
-      times(Math.floor((w-10)/3),k=>{
-        const amp=2+Math.abs(Math.sin(k*.71+phase)*Math.cos(k*.19+phase))*19;
-        return line(`M${x+6+3*k} ${73-amp}v${amp*2}`,c,1.65);
-      })+label(x+w/2,31,t,c,12.8);
-    const now=i?218:115;
-    return line("M10 73H290",dim,1.2)+
-      say(10,83,"Ground",cyan,.1)+say(115,82,"Readback",ink,3.7)+
-      (i?say(219,71,"Your call",gold,4):"")+
-      line(`M${now-11} 38V109`,gold,1.25,"3 3")+
-      solid(`M${now-16} 111h10l-5 -7Z`,gold)+
-      label(150,134,i?"After the exchange":"Pause before the readback",ink,13);
+  signal(i,v,show) {
+    const wave=(x,y,w,c,phase)=>rect(x,y-16,w,32,c+"14",4,c+"80")+
+      times(Math.floor((w-8)/2.6),k=>{
+        const amp=1.5+Math.abs(Math.sin(k*.71+phase)*Math.cos(k*.19+phase))*11;
+        return line(`M${x+5+2.6*k} ${y-amp}v${amp*2}`,c,1.55);
+      });
+    const now=i?207:104;
+    const traffic=line("M10 45H290",dim,1.2)+wave(10,45,83,cyan,.1)+label(51,20,"Ground",cyan)+
+      (i||show?wave(115,45,81,ink,3.7)+label(155,20,"Readback"):"");
+    if(!show)return traffic+
+      line(`M${now} 24V79`,gold,1.25,"3 3")+
+      solid(`M${now-5} 85h10l-5 -7Z`,gold)+
+      label(now,102,"Now",gold,14)+
+      label(150,133,i?"After the exchange":"Silence after Ground",ink,13);
+    // Align the two lanes in time. The shaded strip marks only the
+    // portion of the readback the early transmission could cover.
+    if(!i)return traffic+rect(115,25,81,89,"#f8816f24",0)+
+      line("M115 26V114M196 26V114",risk,1,"3 3")+
+      wave(104,94,129,risk,4)+label(54,99,"Your call",risk)+
+      label(150,135,"Two pilots at once",risk,14);
+    return traffic+wave(218,45,72,gold,4)+label(254,20,"Your call",gold)+
+      line("M218 64V71L10 88M290 64V88",dim,1)+
+      [ [10,74,"Station"],[87,41,"ID"],[131,69,"Where"],[203,87,"Request"] ].map(([x,w,t])=>
+        rect(x,89,w,35,gold+"12",3,gold+"78")+label(x+w/2,111,t,ink,13)).join("");
   },
   shear(i,v,show) {
     if(show&&i===1){
