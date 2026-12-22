@@ -26,6 +26,24 @@ for (const [page, names] of topics) {
     assert.ok(searchCourse(q, ORDER).some(hit => hit.href === "#/lesson/" + page), q + " → " + page);
   }
 }
+// A generic match to "pilot", "action" or "weather" can bury the part
+// a student was actually looking up. Check the first reading as well.
+for(const [page,names] of Object.entries({
+  "gl16/pave":["A = Aircraft","V = EnVironment","E = External Pressures"],
+  "gl16/decide":["Estimate (the need to react)","Do (the necessary actions)","Evaluate (the effect of the action)"],
+  "gl10/other":["unmanned free balloons","terminal radar service area (TRSA)"],
+  "gl8/atcwx":["airborne radar"],
+  "gl8/obs":["WSR-88D NEXRAD radar"],
+  "gl8/metar":["present weather"],
+  "gl2/induct":["Float-type carburetor","Pressure-type carburetor"],
+  "gl7/front":["fast-moving cold front"],
+  "gl15/apt":["dual lighting","high intensity white obstruction lights"],
+  "gl3/vortex":["vortex strength"],
+  "gl13/compass":["northerly turning errors"],
+  "gl13/alt":["effect of nonstandard pressure and temperature"]
+})){
+  for(const q of names)assert.equal(searchCourse(q,ORDER).find(h=>h.k==="Page")?.href,"#/lesson/"+page,q);
+}
 const queries = new Set(labels.flatMap(s => s.split("|")).filter(Boolean));
 for (const q of queries) {
   const term = findDefinition(q);

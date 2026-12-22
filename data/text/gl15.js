@@ -80,7 +80,8 @@ export default {
 <ul><li>On equipped runways, white [[runway centerline lights]] begin alternating with red at 3,000 ft remaining. All red means you’re in the last 1,000 ft.</li>
 <li>White [[runway edge lights]] turn yellow on instrument runways for the last 2,000 ft or half the runway, whichever is shorter.</li>
 <li>Blue marks taxiway edges. Green lights can trace the centerline. Never cross a lit red [[stop bar]], even with a clearance. Stop and tell ATC. <span class="src">AIM 2-1-10</span></li>
-<li>Watch for obstructions marked with red lights, steady or flashing, or flashing white lights that dim after dark. <span class="src">AIM 2-2-1</span></li></ul>
+</ul>
+<p><strong>Same tower, different lights.</strong> High-intensity white [[obstruction lights]] flash by day and dim after dark. A tower with [[dual lighting]] switches from flashing white by day to red at night. Check charted obstructions and notices for light outages. The dark space between two towers can still contain wires. <span class="src">AIM 2-2-3</span></p>
 <p><strong>Try [[pilot-controlled lighting]].</strong> Check the Chart Supplement for the frequency and local instructions, then check NOTAMs. On the standard system, key the mic <strong>7 times within 5 seconds</strong> for maximum available intensity. Try 5 for medium or lower, or 3 for lowest, where supported. Use a fresh five-second window for each setting.</p>
 <p>Already lit when you arrived? Another pilot’s 15 minutes may be nearly up. Activate the lights again before final to start a fresh interval. <span class="src">AIM 2-1-8 · AFH 11</span></p>`,
       kdr: { k: "Beacons, runway, taxiway and obstruction lights; pilot-controlled lighting.", d: "Identify an airport by its beacon and turn on its lights.", r: "Mistaking a highway for a runway; lights timing out on short final.", codes: ["PA.XI.A.K2"] } },

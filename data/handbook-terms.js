@@ -91,6 +91,7 @@ group("gl3/left", "PHAK Ch 5", [
 ]);
 
 group("gl3/vortex", "PHAK Ch 5, AIM 7-4", [
+  ["Vortex strength|wake strength|strongest wake|heavy clean slow", "Strength of the rolling wake left by a lifting wing. For the same airplane, expect the strongest vortices when it is heavy, clean and slow."],
   ["Wingtip vortices|wake vortices", "Paired rotating air masses trailing a lifting wing. They tend to sink, drift with the wind and can roll a following airplane."],
 ]);
 
@@ -119,6 +120,14 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Float-type carburetor|float carburetor|float type carb|float carb",
+  "Pressure-type carburetor|pressure carburetor|pressure type carb",
+  "Fast-moving cold front|fast cold front",
+  "Airborne radar|airborne weather radar|onboard weather radar",
+  "Present weather|weather group|METAR weather codes",
+  "Obstruction lights|obstruction lighting|tower lights|high intensity white obstruction lights|obstacle lights",
+  "Dual lighting|dual obstruction lighting|dual lighting system",
+  "Unmanned free balloon|unmanned free balloons|weather balloon|free balloon",
   "Minimum fuel|minimum fuel advisory|minimum fuel call",
   "Workload management|task management",
   "Task saturation|work overload|task saturated",
@@ -271,7 +280,7 @@ export const alternateNames = [
   "Flight category|Weather flight categories|flight category colors|flight categories|airport color|VFR MVFR IFR LIFR",
   "dBZ|radar reflectivity",
   "WARP|Weather and radar processor|weather and radar processor",
-  "Radar shadow|radar attenuation|attenuation|airborne weather radar",
+  "Radar shadow|radar attenuation|attenuation",
   "Surface analysis chart|surface analysis",
   "Isobars|isobar",
   "Surface prog chart|surface prognostic chart|prog chart|short range surface prog",
@@ -342,7 +351,7 @@ export const alternateNames = [
   "TFR|temporary flight restriction", "TAF|terminal aerodrome forecast|terminal area forecast",
   "SFRA|special flight rules area|special flight rules areas", "UAS|unmanned aircraft system|drone|drones",
   "Local Airport Advisory|LAA",
-  "TRSA|terminal radar service area|terminal radar service areas (TRSA)", "Thrust|thrust (aerodynamic force)", "Vertical speed indicator|VSI",
+  "TRSA|terminal radar service area|terminal radar service area (TRSA)|terminal radar service areas (TRSA)|terminal radar service areas (TRSAs)", "Thrust|thrust (aerodynamic force)", "Vertical speed indicator|VSI",
   "VOR|very high frequency omnidirectional range|very high frequency omni-directional radio range|Very high frequency (VHF) omnidirectional range (VOR)|very high frequency (VHF) omni-directional radio range (VOR)",
   "VASI|visual approach slope indicator", "VFR|visual flight rules",
   "VMC (weather)|visual meteorological conditions|visual meteorological conditions (VMC)",
@@ -358,7 +367,7 @@ export const alternateNames = [
   "Maneuvering speed|maneuvering speed (V A)", "ETE|estimated time en route",
   "NOAA|National Oceanic and Atmospheric Administration", "FADEC|Full authority digital engine control",
   "EMAS|Engineered materials arresting systems", "NASA|National Aeronautics and Space Administration",
-  "TSO|Technical Standard Order", "STC|Supplemental type certificate", "FCC|Federal Communications Commission", "NEXRAD|next generation weather radar system",
+  "TSO|Technical Standard Order", "STC|Supplemental type certificate", "FCC|Federal Communications Commission", "NEXRAD|next generation weather radar system|WSR-88D|WSR-88D NEXRAD radar",
   "SIGMET|significant meteorological information", "DCS|altitude-induced decompression sickness|decompression sickness|the bends|scuba diving|flying after diving|decompression stop",
   "TAF|terminal aerodrome forecasts (TAF)", "CFA|controlled firing area", "NEXRAD|Doppler weather radar network",
   "FSDO|Flight Standards District Office", "SUA|special use airspace", "TAC|VFR terminal area chart",
@@ -742,7 +751,6 @@ group("ap5/rwy", "AIM 2-1", [
   ["Taxiway lights", "Blue edge lights and green centerline lights identify taxiways where installed. Locate the hold line before following lights onto a runway."],
   ["Taxiway turnoff lights|taxiway centerline lead-off lights", "A lighted path toward a runway exit. Where installed, alternating green and yellow lead-off lights mark the transition through the protected area."],
   ["Sequenced flashing lights|rabbit|the rabbit|rabbit, the", "Flashes in succession along an approach lighting system give the impression of a light moving toward the threshold."],
-  ["Obstruction lights", "Lights on towers and other obstacles. A visible light may be only part of a hazard, with nearly invisible guy wires extending outward."],
 ]);
 
 group("ap6/seg", "AIM 2-3, 4-3", [
