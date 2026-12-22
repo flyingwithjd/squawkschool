@@ -3427,6 +3427,9 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .air-mile .mile-plane image {filter:brightness(1.9) drop-shadow(0 0 .4px #cfebff)}
 .viz.air-mile .stage text {font-variant-numeric:tabular-nums}
 .viz.air-mile .distance-compare {display:block;border-block:1px solid var(--line);background:#0b1420;color:var(--gold);text-align:center;font:600 16px/1.35 var(--sans);padding:11px 4px}
+.viz.air-mile .fly-both {width:100%;min-height:44px;justify-content:center;gap:9px;color:var(--gold);border-color:#7c6132;background:#241f17}
+.viz.air-mile .fly-both::before {content:"";border-left:9px solid;border-block:6px solid transparent}
+.viz.air-mile .fly-both.flying::before {width:9px;height:12px;border:0;border-inline:3px solid}
 .viz.air-mile .ctrl .slider {width:100%;min-height:44px}
 .viz.air-mile .explain {font:450 16px/1.5 var(--sans);text-align:left}
 .viz.air-mile .density-shift {font:600 clamp(14px,4.9cqi,16px)/1.4 var(--mono);color:var(--ink)}
