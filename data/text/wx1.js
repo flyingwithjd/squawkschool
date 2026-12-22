@@ -46,7 +46,7 @@ export const reasoning = {
     why: "The pilots who demonstrated it did so in a particular airplane and configuration. They didn’t test your skill, today’s surface or the variation in today’s wind. A solo endorsement can restrict you further.",
     change: "You have an 8 kt limit. Wind is 30° off the runway at 12 gusting to 20. How does the gust affect your plan?",
     answer: "The steady crosswind is 6 kt and the gust could give 10 kt. Pick an alternative while you have room to do so.",
-    find: "demonstrated crosswind, personal minimums, gusts, solo restrictions",
+    find: "demonstrated crosswind, personal minimums, gusts, solo restrictions, POH crosswind value, crosswind number",
     source: "PHAK 2, 11 · 14 CFR 61.89",
   },
   "perf": {

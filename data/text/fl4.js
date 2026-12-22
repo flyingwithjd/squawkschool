@@ -60,7 +60,7 @@ export const reasoning = {
     why: "The airplane was trimmed for a slow descent. Power can lift the nose so rapidly that the angle of attack gets too high. Controlling that rise lets the airplane gain or keep the speed for climb.",
     change: "The nose stays under control but starts to swing left. Would more forward pressure solve it?",
     answer: "Use the right rudder needed to control yaw. Set pitch for the climb and relieve control pressure with trim when the attitude is established.",
-    find: "go-around pitch up,trim stall,power yaw,slipstream,right rudder",
+    find: "go-around pitch up,trim stall,power yaw,slipstream,right rudder,first step in a go-around",
     source: "AFH 5, 9 · PHAK 5",
   },
   "exec/2": {

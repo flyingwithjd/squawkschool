@@ -14,7 +14,7 @@ export default {
       body2: `<p>[[NWKRAFT]] adds [[NOTAMs|NOTAM]] to help you remember temporary changes. Take a real runway, check the current Chart Supplement and NOTAMs, then compare the usable length with your airplane’s performance today. Ask what a tailwind, uphill slope or wet surface would change. <span class="src">14 CFR 91.103 · AIM 5-1-3</span></p>`,
       kdr: { k: "Preflight action.", d: "Gather the information for the flight.", r: "Departing without key information.", codes: ["PA.I.C.K1", "PA.II.A.K4", "PA.II.A.R3"] } },
     { id: "fuel", label: "Fuel · 14 CFR 91.151", title: "Fuel requirements and reserves",
-      body: `<p>Day VFR in an airplane requires fuel to reach your first point of intended landing and fly at least 30 minutes more at normal cruising speed. At night that [[VFR fuel reserve]] rises to 45 minutes. Allow for wind and forecast weather. <span class="src">14 CFR 91.151</span></p>
+      body: `<p><strong>How much fuel should be left after landing?</strong> The rule sets a minimum for starting the flight. For day VFR in an airplane, you must have enough fuel to reach your first point of intended landing and fly at least 30 minutes more at normal cruising speed. At night that [[VFR fuel reserve]] rises to 45 minutes. Allow for wind and forecast weather. <span class="src">14 CFR 91.151</span></p>
 <p>At 8 gallons per hour, 30 minutes is 4 gallons. For 45 minutes, multiply 8 by ¾ to get 6 gallons. Add the actual fuel for each phase, include ground use and choose extra margin for uncertainty.</p>`,
       viz: { type: "worked", opts: { example: "rg3/fuel" } },
       kdr: { k: "Fuel requirements.", d: "Plan fuel with reserves.", r: "Fuel exhaustion.", codes: ["PA.I.F.K2a", "PA.II.A.R2"] } },
@@ -62,7 +62,7 @@ export const reasoning = {
     why: "The aircraft covers fewer miles over the ground each hour. More time at the same fuel flow uses more gallons before the first landing. Recheck reserve and alternatives as the trip unfolds.",
     change: "The wind adds 15 minutes at 8 gallons per hour. What happens to a two-gallon cushion above the legal minimum?",
     answer: "A quarter hour times 8 gallons per hour consumes 2 gallons. The entire cushion disappears. Replan for a larger margin before you launch.",
-    find: "fuel reserve day night, VFR fuel requirements, groundspeed headwind, endurance, extra gallons",
+    find: "fuel reserve day night, VFR fuel requirements, groundspeed headwind, endurance, extra gallons, fuel left at landing, remaining fuel",
     source: "14 CFR 91.151 · PHAK 16",
   },
   "alc": {

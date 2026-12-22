@@ -5,7 +5,7 @@ const filler = new Set(("a an the i my we you your our me in of to on at for thi
   "with and or by as if when can should could would will do does did has had have is are be am was "+
   "what why how who where which it vs versus about between difference compare mean means happen happens "+
   "get gets many much must concern concerns very please some anyone often "+
-  "whos whats youre they their them him its theres were might may just then also any those these "+
+  "whos whats youre they their them him us its theres were might may just then also any those these "+
   "really someone another got lot most such both while still like supposed "+
   "im ive wont cant didnt dont doesnt not something than there same within again "+
   "affect affects getting seems seem even having during so "+
@@ -56,6 +56,15 @@ for (const group of [
   "steer steered steering steerable steers", "tire tires tyre tyres", "brake brakes braking braked",
   "pivot pivots pivoting", "wrinkle wrinkles wrinkled rippled ripples",
   "leak leaks leaking leakage", "cord cords", "wear worn wears",
+  "shake shakes shaking shook", "vibrate vibrates vibrating vibration vibrations",
+  "release released releasing releases", "pull pulls pulling pulled",
+  "measure measures measured measuring measurement measurements", "unit units",
+  "steep steeper steepest steeply", "warm warmer", "cold colder",
+  "temporary temporarily tempo", "fixate fixated fixation fixating",
+  "passenger passengers pax", "seat seating seats seated", "pound pounds lbs lb",
+  "inch inches", "tree trees", "layer layers", "obstacle obstacles obstruction obstructions",
+  "windshield windscreen", "growing grow grows", "call calls calling",
+  "tailwind tailwinds", "sign signs", "chart charts",
   "memorize mnemonic mnemonics", "signal signals", "class classes", "turn corner turns turning",
   "1 one", "2 two", "3 three", "4 four", "5 five", "6 six", "7 seven", "8 eight", "9 nine"
 ]) {
@@ -78,6 +87,16 @@ function concepts(text) {
     .replace(/\b(?:you have|i have|got|has) (?:the )?(?:airplane|aircraft|controls)\b/g,"transfer control")
     .replace(/\b(?:my|your|both) feet crossed\b/g,"cross control")
     .replace(/\b(?:after dark|at night)\b/g,"night")
+    .replace(/\b(?:let|lets|letting) go of\b/g,"release")
+    .replace(/\b(?:tail|n) numbers?\b/g,"registration")
+    .replace(/\bcall signs?\b/g,"callsign")
+    .replace(/\bpilots? operating handbook\b/g,"poh")
+    .replace(/\bhow far (?!back)\b/g,"distance ")
+    .replace(/\b(?:wind (?:from )?behind (?:me|us|you)|wind at (?:our|my|your) back)\b/g,"tailwind")
+    .replace(/\b(?:isnt|arent|not) moving\b/g,"stationary")
+    .replace(/\b(?:make|makes|making) (?:a|any) difference\b/g,"effect")
+    .replace(/\b(?:first thing|first step|what (?:comes|goes) first)\b/g,"first")
+    .replace(/\b(?:multiple|several) (?:cloud )?layers\b/g,"cloud layers")
     .replace(/\b(?:en route|on the way)\b/g,"enroute")
     .replace(/\b(roll|take) (out|off)\b/g,"$1$2")
     .replace(/\b(nose|tail) wheels?\b/g,"$1wheel")

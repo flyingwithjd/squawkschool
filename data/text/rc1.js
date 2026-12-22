@@ -53,7 +53,7 @@ export const reasoning = {
     why: "Digits identify a particular airplane. In an altitude report the words “thousand” and “hundred” carry place value and help distinguish the altitude from a heading or code.",
     change: "You’re N4500 at 4,500 feet. Say the airplane and altitude, using Skyhawk.",
     answer: "“Skyhawk four five zero zero, four thousand five hundred.” One group identifies you. The other tells the controller how high you are.",
-    find: "phonetics, ICAO alphabet, aircraft registration, digits, altitude, N-number",
+    find: "phonetics, ICAO alphabet, aircraft registration, digits, altitude, N-number, pronounce a callsign, say the tail number",
     source: "AIM 4-2-4, 4-2-7, 4-2-9",
   },
   "call": {

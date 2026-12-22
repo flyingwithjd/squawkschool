@@ -1,7 +1,7 @@
 export default {
   sections: [
     { id: "learn", label: "Six sign types · AIM 2-3-7", title: "Airport sign colors and types",
-      body: `<p>Airports use six kinds of signs. Start with the colors and ask what the sign changes about your next move.</p>
+      body: `<p>The taxi sign says B. Is that where you are or where you’re going? Check the colors and look for an arrow. Airports use six kinds of signs.</p>
 <ul><li><strong>White on red.</strong> A mandatory instruction marks a limit. Two numbers such as <code>15-33</code> identify the thresholds to your left and right. At the beginning of the takeoff runway you may see one number. A circle with a bar means no entry for aircraft.</li>
 <li><strong>Yellow on black.</strong> A location sign confirms your surface. A yellow B means you’re on Bravo. A yellow 22 means you’re on Runway 22.</li>
 <li><strong>Black on yellow.</strong> Look for a taxiway letter and arrow for direction, a place and arrow for a destination, or local information such as a frequency. A picture of hold lines is a special location sign at a boundary.</li>
@@ -26,7 +26,7 @@ export const reasoning = {
     why: "Yellow numerals on black identify Runway 22 under you. Black numerals with an arrow on yellow point along a route toward 22. White numerals on red mark a mandatory instruction at a boundary.",
     change: "A white 2 on black passes your wing during rollout on 22. What changed?",
     answer: "You just passed a distance sign indicating about 2,000 ft remaining. Confirm your stopping limit separately, especially if you have accepted LAHSO.",
-    find: "runway sign color, location vs destination, runway distance remaining, red yellow black",
+    find: "runway sign color, location vs destination, runway distance remaining, red yellow black, taxi signs, taxiway location sign, location and direction signs",
     source: "AIM 2-3-8 · AIM 2-3-9 · AIM 2-3-11 · AIM 2-3-13",
   },
   "drill": {
@@ -34,7 +34,7 @@ export const reasoning = {
     why: "Start with the black location panel. In the multi-branch example, look to its left for the left turn and its right for the right turn. Match the arrow and letter with your clearance and the airport diagram.",
     change: "Your clearance says Bravo then Charlie. The black B panel is flanked by A to your left and C to your right. Does that clear you to cross 15 on Charlie?",
     answer: "Turn right onto Charlie if the way is clear. Hold short of 15 unless you have an explicit crossing clearance. If you’re unsure, stop and ask Ground.",
-    find: "taxiway sign array, left and right arrows, direction signs, runway crossing, readable taxi instructions",
+    find: "taxiway sign array, left and right arrows, direction signs, runway crossing, readable taxi instructions, taxiway direction sign, taxi route arrows",
     source: "AIM 2-3-10 · AIM 4-3-18",
   },
 };

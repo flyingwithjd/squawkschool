@@ -295,7 +295,7 @@ export const reasoning = {
     why: "The air/oil strut shortens to absorb the bump. The torque links fold while keeping the fork aligned with the steering collar. A spring-loaded bungee connects the pedals to that collar.",
     change: "The pedals are steady on smooth pavement. Now the nosewheel shakes rapidly left and right. Which part resists that motion?",
     answer: "The shimmy damper resists rapid steering oscillations. Report the shaking and have it checked. The symptom alone doesn’t tell you which part needs attention.",
-    find: "nose gear,nosewheel steering,steering bungee,scissors torque links,shimmy damper,oleo strut,shock strut",
+    find: "nose gear,nosewheel steering,steering bungee,scissors torque links,shimmy damper,oleo strut,shock strut,nosewheel vibration,shaking on rollout,wheel shakes side to side",
     source: "AFH 2 · C172S POH 7",
   },
   "gyro/2": {
@@ -327,7 +327,7 @@ export const reasoning = {
     why: "The heater protects the probe. Ice on the wing can disturb the flow, reduce maximum lift and raise the speed needed to support the same load. This trainer prohibits flight into known icing. Leave icing immediately if encountered and follow the handbook.",
     change: "You leave visible moisture. Is the wing back to normal?",
     answer: "Some ice can remain and still change handling. Keep using the aircraft’s icing procedure, plan the landing accordingly and avoid further accumulation.",
-    find: "pitot heat in icing,stall speed with ice,known icing,anti ice versus deice",
+    find: "pitot heat in icing,stall speed with ice,known icing,anti ice versus deice,effect of frost,wing frost,rough wing",
     source: "POH 2, 3 · PHAK 7 · AC 91-74B",
   },
   "icing/2": {

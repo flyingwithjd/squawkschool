@@ -139,7 +139,7 @@ export const reasoning = {
     why: "Movement draws your eye. A converging airplane can grow without sliding across the windshield. A deliberate scan with brief stops brings that quiet spot into central vision.",
     change: "The traffic display stays empty. What changes about the growing speck?",
     answer: "Nothing about the collision risk. A display can miss traffic. Take prompt avoiding action and check that separation is increasing.",
-    find: "constant bearing decreasing range, collision course, traffic scan, see and avoid, collision avoidance",
+    find: "constant bearing decreasing range, collision course, traffic scan, see and avoid, collision avoidance, stationary airplane on windshield, traffic getting bigger",
     source: "AIM 4-4-15, 8-1-8 · AC 90-48E",
   },
   "see/2": {

@@ -1,4 +1,4 @@
-// Two plain-language questions for each subject area. Several questions can
+// Plain-language questions for each subject area. Several questions can
 // lead to either the explanation or an applied example. Count only internal
 // teaching and lesson links, with teaching tabs credited to their own page.
 import assert from "node:assert/strict";
@@ -109,6 +109,23 @@ const questions=[
   ["which airport is still within reach", "gl18/how", "gl14/lost"],
   ["our destination field shut down en route", "gl19/what", "gl14/lost"],
   ["divert to the longer runway or into the wind", "gl19/how", "gl5/runway"],
+  // A student can describe an observation or ask in classroom language
+  // without first knowing terms such as "shimmy" or "constant bearing".
+  ["what causes my nose to shake side to side on the roll","gl2/airframe"],
+  ["does frost really make a difference","gl2/icing"],
+  ["what happens if you let go of the stick","gl3/stab"],
+  ["why is the other airplane not moving on my windshield","gl4/see"],
+  ["is that taxi sign where I am or where I'm going","ap4/learn","ap4/drill"],
+  ["how should I say my tail number","rc1/phon"],
+  ["why do I turn steeper with the wind behind me","fl6/point"],
+  ["what units are moments measured in","gl5/terms"],
+  ["two identical passengers front seats or back seats","gl5/shift"],
+  ["do the book numbers include clearing a tree","gl5/perf","gl5/tochart"],
+  ["how do I tell the ceiling when there are multiple layers","gl8/metar"],
+  ["what does temporarily mean in a forecast","gl8/taf"],
+  ["can I report turbulence even in a Cessna","gl8/pirep"],
+  ["does a chart use true or magnetic north","gl14/latlong"],
+  ["how to avoid getting fixated on one gauge","gl16/sa","gl16/work"],
 ];
 assert.ok(await loadSearchText());
 for(const [query,...pages] of questions) {

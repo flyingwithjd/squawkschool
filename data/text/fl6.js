@@ -38,7 +38,7 @@ export const reasoning = {
     why: "Your speed through the air stays about the same but you cover less ground each second. The turning force that bent the fast downwind path now bends the slower ground path too sharply.",
     change: "Your first turn would already require excessive bank. What can you change before trying again?",
     answer: "Exit safely and choose a larger radius. At the same speed a wider path takes less bank. Clear the area again, confirm a safe altitude and keep the scan going.",
-    find: "turns around a point, ground reference, bank, wind drift, downwind entry",
+    find: "turns around a point, ground reference, bank, wind drift, downwind entry, steeper turns with a tailwind, wind and bank angle",
     source: "AFH 7 · ACS PA.V.B",
   },
   "rect": {

@@ -104,7 +104,7 @@ export const reasoning = {
     why: "Evaporation helps cool the descending air. When that dense air hits the ground, it spreads sideways. Its leading edge can reach the airport while the rain is still miles away.",
     change: "You can see the field through a bright gap under the anvil. What could still cross your route?",
     answer: "Hail, gusts and turbulent air extend beyond the visible cloud. Keep well clear. Allow at least 20 NM around thunderstorms, extra room for change, or wait it out.",
-    find: "cumulus mature dissipating stages, gust front, anvil, storm avoidance distance, thunderstorm outflow, funnel cloud",
+    find: "cumulus mature dissipating stages, gust front, anvil, storm avoidance distance, thunderstorm outflow, funnel cloud, thunderstorm avoidance distance, storm separation",
     source: "AWH 22 · AIM 7-1-27 · AC 91-92 §8.2",
   },
   "ts/2": {

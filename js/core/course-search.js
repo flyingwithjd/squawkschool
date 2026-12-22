@@ -19,7 +19,7 @@ export function handbookPage(q) {
 }
 
 const guides = [
-  ["gl3/stab", "keel effect|keel|dihedral|dihedral effect|lateral stability|roll stability|directional stability|yaw stability|longitudinal stability|static stability|dynamic stability"],
+  ["gl3/stab", "keel effect|keel|dihedral|dihedral effect|lateral stability|roll stability|directional stability|yaw stability|longitudinal stability|static stability|dynamic stability|release the stick|release the yoke|hands off stability"],
   ["gl3/stab", "moment arm|moment of force|rolling moment|dutch roll|spiral instability"],
   ["gl5/terms", "moment|moments|arm|arm and moment|moment arm|datum|weight distribution|weight and balance|weight balance|weight and balance moment|moment in weight and balance|center of gravity|centre of gravity|cg|w and b|weight moment|weight times arm"],
   ["gl5/calc", "moment|moments|moment index|total moment|calculate cg|cg calculation|weight and balance calculation"],

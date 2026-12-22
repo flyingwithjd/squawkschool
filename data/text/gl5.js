@@ -27,6 +27,7 @@ export default {
       kdr: { k: "How to compute weight, moment and CG and read the envelope.", d: "Compute W&B before every flight, including the landing CG.", r: "Mental math and 'it's always fine' with full seats and baggage.", codes: ["PA.I.F.S1"] } },
     { id: "shift", label: "Moving weight · PHAK 10", title: "Move weight, move CG",
       body: `<p><strong>Moving a load?</strong> Multiply the weight you move by the distance it travels. Divide by the airplane’s loaded weight, which already includes that load. The CG moves in the same direction. Moving 100 lb back 120 in in an 8,000 lb airplane shifts its CG 1.5 in aft. <span class="src">PHAK 10</span></p>
+<details class="worked"><summary>Two passengers swap the front and back seats before takeoff. Does the CG move?</summary><p>Equal weights? Each seat still carries the same load, so the moments stay the same. Now put a 180 lb passenger in front and a 140 lb passenger 36 in farther aft. Predict the direction before you swap them.</p><p>After the swap, the back seat carries 40 lb more and the front seat 40 lb less. That’s like moving 40 lb aft by 36 in. The moment increases by 1,440 lb-in. In a 2,000 lb airplane that moves the CG <strong>0.72 in aft</strong>. Check the new loading against the limits. <span class="src">PHAK 10</span></p></details>
 <p><strong>Adding or removing a load?</strong> Add or subtract both its weight and its moment. Divide the new total moment by the <strong>new</strong> total weight. For example, a 2,000 lb airplane balances at 42 in. Adding 50 lb at station 100 gives (84,000 + 5,000) ÷ 2,050 = 43.41 in. Removing the bag would bring the CG back to 42 in.</p>
 <p>Secure each load and check station limits, total weight and the CG envelope at takeoff and landing. Check intermediate fuel states when the fuel sequence matters. Keep the fuel you need for the flight and reserves.</p>
 <p><strong>Maximum zero fuel weight</strong> is a separate limit on some airplanes. Subtract usable fuel from loaded weight and compare with that limit if published. Suppose the limit is 2,100 lb. At 2,310 lb with 180 lb usable fuel you’re 30 lb over. Leave 30 lb of fuel behind and 2,280 − 150 still gives 2,130 lb. Reduce payload and recheck. <span class="src">PHAK 10</span></p>`,
@@ -56,6 +57,7 @@ export default {
       viz: { type: "perf" },
       body2: `<p><strong>Keep track of the starting point.</strong> With full flaps, the table gives 1,460 ft from 50 ft to a stop, including the 655 ft roll. With the flaps up, add 9 KIAS to the 61 KIAS approach speed and 35% to the distances. That makes 1,971 ft total. You are 71 ft short even before adding a safety margin. <span class="src">C172S POH Sec 5 · Fig 5-11</span></p>
 <p><strong>Tables assume specific conditions.</strong> This handbook uses an airplane and engine in good condition. Match weight, configuration, technique, pressure altitude and outside temperature. The starting figures here assume calm wind and a dry, paved, level runway. The landing chart calls for maximum braking. A late touchdown or gentler braking uses up more pavement. <span class="src">C172S POH Sec 5 · ACS PA.I.F.R3</span></p>
+<p><strong>Do the book numbers include the trees?</strong> A ground roll ends at liftoff. To check obstacle clearance, find the total distance to clear the stated height and compare the actual obstacles along your path.</p>
 <p><strong>Read each note.</strong> For takeoff at 2,000 ft pressure altitude and 20 °C the 2,550 lb chart shows 1,195 ft of roll and 2,035 ft to clear 50 ft. With 9 kt straight down the runway as a headwind, reduce both by 10%. On dry grass, add 15% of ground roll for takeoff or 45% of ground roll for landing. Standing water? Get applicable data or change the plan. <span class="src">C172S POH Sec 5 · Fig 5-5, 5-11</span></p>
 <p><strong>Before every flight</strong> the pilot in command must review all available information for the flight, including runway lengths at the airports to be used and takeoff and landing distance data. Use the approved flight manual’s data when such a manual with those data is required. Otherwise, use reliable information appropriate to the airplane and conditions. For any IFR flight or a flight beyond the vicinity of an airport, also review weather reports and forecasts, fuel requirements, alternatives if the plan falls through and known delays advised by ATC. <span class="src">14 CFR 91.103</span></p>`,
       kdr: { k: "Using performance tables and their notes.", d: "Compute takeoff and landing distance for the conditions.", r: "Differences between calculated and actual performance.", codes: ["PA.I.F.S2", "PA.I.F.R3"] } },
@@ -72,7 +74,7 @@ export const reasoning = {
     why: "Check the last axis. On the practice chart the result already includes the climb to 50 ft. On FAA Figure 40 there is a separate obstacle panel. Its zero-height edge gives the ground roll.",
     change: "You get 1,375 ft of roll and 2,300 ft total. There is a 50 ft tree line 2,000 ft from brake release. Can you count on the 625 ft past liftoff to climb clear?",
     answer: "No. You need 925 ft beyond liftoff in this example. The 625 ft remaining leaves you 300 ft short of the distance needed, before any safety margin.",
-    find: "nomograph,takeoff graph,reference line,guide line,obstacle panel,ground roll,total distance over 50 ft,Figure 40",
+    find: "nomograph,takeoff graph,reference line,guide line,obstacle panel,ground roll,total distance over 50 ft,Figure 40,obstacle clearance,takeoff distance over trees,POH performance numbers",
     source: "PHAK 11 · FAA-CT-8080-2H Fig 40",
   },
   "runway": {
@@ -128,7 +130,7 @@ export const reasoning = {
     why: "It reaches the point earlier. At 80 kt over the ground, 1 NM takes 45 seconds. Three quarters of 700 is 525 ft. At 60 kt, you get a full minute to gain 600 ft.",
     change: "Now give both airplanes a full minute. Which is higher? Which used more horizontal space?",
     answer: "The 700 ft/min climb is 100 ft higher, but traveled about 1.33 NM. The 600 ft/min climb went 1 NM. Choose the objective, then use the actual handbook speed for the configuration.",
-    find: "best angle,best rate,excess thrust,excess power,climb gradient,Vx vs Vy",
+    find: "best angle,best rate,excess thrust,excess power,climb gradient,Vx vs Vy,best climb speed to clear an obstacle,clearing trees",
     source: "PHAK 11 · C172S POH 4",
   },
   "speeds/2": {
@@ -144,7 +146,7 @@ export const reasoning = {
     why: "The bag accounts for 15 of the 2,000 pounds. The shift is that same fraction of the distance the bag travels. The bag adds 900 lb-in of moment without adding any weight.",
     change: "Different load. You move 15 lb from station 37 to 95 in an airplane already weighing 2,175 lb with the bag. How far does the CG move?",
     answer: "The arm increases by 58 in. The moment change is 15 × 58 = 870 lb-in. Divide by 2,175 lb for a shift of 0.40 in aft.",
-    find: "moment,moments,moment arm,weight distribution,weight and balance,weight times arm,leverage,moving a bag,change arm,center of gravity,calculate moment,arm and moment,calculate center of gravity,moment formula",
+    find: "moment,moments,moment arm,weight distribution,weight and balance,weight times arm,leverage,moving a bag,change arm,center of gravity,calculate moment,arm and moment,calculate center of gravity,moment formula,moment units,pound inches,lb in,measure moment",
     source: "PHAK 10",
   },
   "calc": {

@@ -66,7 +66,7 @@ export default {
 <p>Use the runway or another outside reference. Correct the unwanted left yaw with right rudder as needed and use coordinated aileron to control bank. Adjust as the pitch, power and airspeed change. A fixed amount of rudder will rarely fit the whole climb. <span class="src">AFH 9</span></p>`,
       kdr: { k: "Torque, spiraling slipstream, P-factor, gyroscopic precession.", d: "Compare the roll from torque with the yaw from the slipstream.", r: "The amount of correction changes with the flight conditions.", codes: ["PA.IV.C.K6"] } },
     { id: "stab", label: "CG, dihedral and keel effect · PHAK 5", title: "Stability in pitch, roll and yaw",
-      body: `<p>A gust nudges the nose up. Does the airplane initially tend to pitch back toward trim? That’s positive [[static stability]]. If there’s no initial tendency either way it’s neutral. A tendency to move farther from trim is negative. Watch the next few swings. If each gets smaller, you’re seeing positive [[dynamic stability]]. If they grow, dynamic stability is negative. A first swing toward trim can still be followed by larger swings.</p>
+      body: `<p>Imagine a trimmed trainer. A gust nudges the nose up. With no new pressure on the yoke or stick, does the airplane initially tend to pitch back toward trim? That’s positive [[static stability]]. If there’s no initial tendency either way it’s neutral. A tendency to move farther from trim is negative. Watch the next few swings. If each gets smaller, you’re seeing positive [[dynamic stability]]. If they grow, dynamic stability is negative. A first swing toward trim can still be followed by larger swings.</p>
 <p>Pitch takes place about the <strong>center of gravity</strong> (CG). In this model the wing lifts just behind the CG, tending to lower the nose. Farther back, the tail pushes down and tends to raise the nose. Each turning effect is a [[moment]]. Multiply the force by the perpendicular distance from the CG to its line of action, the [[moment arm]]. A small force on a long arm can balance a much larger one on a short arm.</p>
 <p>Select <strong>Gust</strong> at two CG positions. Compare the pitch response about the wingtip-to-wingtip axis. The tendency to recover in pitch is [[longitudinal stability]]. <span class="src">PHAK 5-13–5-17</span></p>
 <h3>What changes when the bag moves aft?</h3>
@@ -165,7 +165,7 @@ export const reasoning = {
     why: "At a high positive angle between the propeller axis and the oncoming air, the descending blade on this 172’s right takes a more effective bite. Its extra thrust acts to the right of the CG and yaws the nose left. That part of the effect is P-factor.",
     change: "If the propeller axis lines up with the oncoming air, will every left-turning tendency disappear?",
     answer: "No. The blade asymmetry from that angle decreases, but spiraling slipstream can still push the vertical tail sideways. Watch the actual yaw and keep the airplane coordinated.",
-    find: "asymmetric blade effect,p factor,why right rudder,propeller left turning,spiraling slipstream",
+    find: "asymmetric blade effect,p factor,why right rudder,propeller left turning,spiraling slipstream,pulling left on takeoff",
     source: "PHAK 5",
   },
   "stab": {
@@ -213,7 +213,7 @@ export const reasoning = {
     why: "Picture air coming from the left in a sideslip. A force pushing right above the center of gravity tips the top of the airplane right. Move that force below the center of gravity and it tips the bottom right instead. This is one contribution to roll stability.",
     change: "What if the sideways force acts right through the center of gravity?",
     answer: "There is no rolling moment from that force. The sideways push remains, but its lever arm is zero. Wing dihedral and other effects can still influence the actual roll.",
-    find: "keel effect,side area above cg,sideslip stability,lateral stability,rolling moment,keel vs dihedral",
+    find: "keel effect,side area above cg,sideslip stability,lateral stability,rolling moment,keel vs dihedral,vertical tail in a sideslip,weather vane effect,tail lines up with relative wind",
     source: "PHAK 5",
   },
   "drag/2": {
