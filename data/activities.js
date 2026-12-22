@@ -309,7 +309,7 @@ export const ACTIVITIES = {
   "gl15/vision": ["Switch between looking directly at the light and looking just beside it. What stays visible?"],
   "gl15/illus": ["Choose Black hole. Compare the approach with the reference and judge your apparent height."],
   "gl15/poslights": ["Rotate the other airplane. Predict which lights you’ll see before checking the view."],
-  "gl15/apt": ["Compare the beacon patterns, then choose Runway and trace the lights from one end to the other."],
+  "gl15/apt": ["The lights are on. Start a new interval, then compare the airport beacon patterns.", "Step through three flashes. Trace what crosses the river. How much can you see after dark?"],
   "gl15/def": ["Compare 20:15 in Evening with 05:45 in Morning. Change the length of civil twilight. Which two windows stay put?"],
   "gl15/equip": ["Find the dark wingtip. Which item in FLAPS are you missing?", "Move the truck across the runway in Synthetic. Then try Sensor and Outside. Which view missed it?"],
   "gl15/prep": ["Compare the two chart lights. Then identify a checkpoint on Route and two hazards on Ramp."],

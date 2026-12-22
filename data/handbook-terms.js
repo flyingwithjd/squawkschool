@@ -134,6 +134,7 @@ export const alternateNames = [
   "Fast-moving cold front|fast cold front",
   "Airborne radar|airborne weather radar|onboard weather radar",
   "Present weather|weather group|METAR weather codes",
+  "Catenary|catenary lighting|catenary wire|wire span|power line crossing|transmission line crossing|wires across a river|power lines over a river|middle top bottom flashes|middle top lower",
   "Obstruction lights|obstruction lighting|tower lights|high intensity white obstruction lights|obstacle lights",
   "Dual lighting|dual obstruction lighting|dual lighting system",
   "Unmanned free balloon|unmanned free balloons|weather balloon|free balloon",

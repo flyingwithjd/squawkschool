@@ -8,7 +8,7 @@ export const FAINT = "rgba(184,207,230,.29)", FAINT2 = "rgba(201,220,241,.57)";
 // These captions range from a single label to several lines of feedback.
 // Keep the controls above them, including when text wraps on a phone.
 const CONTROLS_FIRST = new Set(["shelf-flight","convoutlook","gfa","fbcalc","aoa","speeds","pressurization","cabinheat","icing","standby","pitotstatic","fueltab","slip","wake","rightofway","circulation","station","cloud-field","fogtypes","fog-sight","front-chart","ice-shapes",
-  "tslife","airspace","airchart","asi","sectional","lights","chartread","earth-grid","latlong","windtri","e6b","navlog","vor","bearing-card","dme","nightvision","poslights","nightclock","vision-systems","night-field","oxygen-types","hypervent","earblock","sinus","spatialdis","turnsense","scanblock","blindspot","cabin-clues","stresscurve","sleep-log","ramp-health","alcohol","medicine","divewait","medexpiry","basicmed","workload","flight-ready","diversion","runway-choice"]);
+  "tslife","airspace","airchart","asi","sectional","lights","chartread","earth-grid","latlong","windtri","e6b","navlog","vor","bearing-card","dme","nightvision","poslights","nightclock","vision-systems","night-field","obstruction","oxygen-types","hypervent","earblock","sinus","spatialdis","turnsense","scanblock","blindspot","cabin-clues","stresscurve","sleep-log","ramp-health","alcohol","medicine","divewait","medexpiry","basicmed","workload","flight-ready","diversion","runway-choice"]);
 
 // On wider lesson pages, put a diagram and its controls in one working area.
 // The picture keeps its own dimensions as feedback changes. Specialized
@@ -23,7 +23,7 @@ const PAIRED = new Set(`
   cloudbase fogtypes fog-sight front front-chart tslife ice-shapes radarage satellite fbcalc gfa efloor vfrmins cruisealt equipment emergency-report safe-altitude solo-route turn-cost landing-choice crashenergy sunset-light maintenance ad-parts hangar-damage
   asrsgate costshare currency fieldprof steepturn spin altimeter
   vsilag turncoord attind compasserr oatcheck turn180 earth-grid latlong windtri e6b navlog
-  vor bearing-card dme nightvision approachillusion poslights nightclock vision-systems night-field oxygen-types hypervent earblock sinus
+  vor bearing-card dme nightvision approachillusion poslights nightclock vision-systems night-field obstruction oxygen-types hypervent earblock sinus
   spatialdis turnsense scanblock blindspot cabin-clues stresscurve sleep-log ramp-health alcohol medicine divewait medexpiry basicmed workload flight-ready diversion runway-choice`.trim().split(/\s+/));
 
 // Long debriefs need a full reading line. Keep the choice of layout stable
@@ -34,7 +34,7 @@ const FULL_DEBRIEF = new Set(`
   standby pitotstatic heat3d icing3d cabinheat icing ap3d pressurization aoa loadfactor stability densalt pattern
   holdmarks lahso segcircle readback wind-chart lee air-mile bounce lightgun climb-plan cruise-table perf slip groundref perfchart parcel
   front fbcalc gfa vfrmins equipment emergency-report safe-altitude solo-route turn-cost landing-choice crashenergy sunset-light maintenance ad-parts hangar-damage asrsgate costshare currency steepturn altimeter vsilag gyro turncoord attind compasserr oatcheck turn180
-  earth-grid latlong windtri e6b navlog vor bearing-card dme nightvision poslights nightclock vision-systems night-field oxygen-types hypervent earblock sinus spatialdis turnsense scanblock blindspot cabin-clues stresscurve sleep-log ramp-health alcohol medicine divewait medexpiry basicmed workload flight-ready diversion runway-choice`.trim().split(/\s+/));
+  earth-grid latlong windtri e6b navlog vor bearing-card dme nightvision poslights nightclock vision-systems night-field obstruction oxygen-types hypervent earblock sinus spatialdis turnsense scanblock blindspot cabin-clues stresscurve sleep-log ramp-health alcohol medicine divewait medexpiry basicmed workload flight-ready diversion runway-choice`.trim().split(/\s+/));
 
 function pairControls(type, root, stage, ctrl, cap, ex) {
   if (stage.parentElement !== root || !ctrl.children.length && !root.querySelector(".ctrl-live")) return;

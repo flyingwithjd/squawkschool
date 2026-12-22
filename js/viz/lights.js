@@ -20,7 +20,10 @@ const levels = { 7:[1,"High"], 5:[.58,"Medium"], 3:[.27,"Low"] };
 export const mount = responsive(build);
 function build(host, opts, _phone, saved) {
   const values = {papi:3,units:"4",vasi:"on",runway:"1",taxi:"stop",beacon:"land",...saved.values};
-  const pcl = saved.pcl ?? { start:0, count:0, level:0, until:0 };
+  // On the night arrival another pilot activated the lamps. A late
+  // arrival can see their intensity but has no countdown in the cockpit.
+  const pcl = saved.pcl ?? { start:0, count:0, level:opts.inUse?5:0,
+    until:opts.inUse?performance.now()+64000:0, inherited:!!opts.inUse };
   let mode = saved.mode ?? opts.mode ?? "papi";
   let lights, timer, count, white, guide;
   const scene = pxScene(host, { cls:"airport-lighting", corners:{tl:"Airport lighting",tr:"AIM 2-1"} }, paint);
@@ -161,19 +164,20 @@ function build(host, opts, _phone, saved) {
       pcl.count=0;
       if(levels[n]){
         pcl.level=n;
+        pcl.inherited=false;
         pcl.until=(n===7?now:pcl.start+5000)+15*60000;
         pcl.result=n+" clicks received";
       }else pcl.result=n+(n===1?" click":" clicks")+". Try 7, 5 or 3.";
     }
     if(pcl.until && now>=pcl.until){
-      pcl.level=0; pcl.until=0; pcl.result="Lights timed out";
+      pcl.level=0; pcl.until=0; pcl.inherited=false; pcl.result="Lights timed out";
     }
     lights?.setAttribute("opacity",levels[pcl.level]?.[0]??.03);
     status("Pilot view",pcl.level?levels[pcl.level][1]+" intensity":"Lights off");
-    F.caption("Pilot-controlled lighting",pcl.level?levels[pcl.level][1]+" intensity":"Start with 7 clicks");
+    F.caption("Pilot-controlled lighting",pcl.inherited?"Already on":pcl.level?levels[pcl.level][1]+" intensity":"Start with 7 clicks");
     count.textContent=pcl.count?
       pcl.count+(pcl.count===1?" click":" clicks")+" · "+Math.ceil((pcl.start+5000-now)/1000)+" s left":
-      pcl.result||"5 seconds per set";
+      pcl.result||(pcl.inherited?"Time left unknown":"5 seconds per set");
     if(pcl.count){
       const next=1000-((now-pcl.start)%1000);
       timer=setTimeout(()=>update(performance.now()),Math.max(8,next));

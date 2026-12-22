@@ -2865,6 +2865,12 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 @media(max-width:360px) {
   .viz.wx-view:is(.fogt,.night-field) .ctrl > .chips .chip { font-size:14px; }
 }
+.viz.wx-view.obstruction .ctrl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+.viz.wx-view.obstruction .ctrl > .chips { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-column:1/-1; gap:5px; }
+.viz.wx-view.obstruction .ctrl > .chips:nth-child(2) { grid-template-columns:1fr 1fr; }
+.viz.wx-view.obstruction .ctrl .chip { white-space:normal; padding:5px 3px; justify-content:center; line-height:1.18; font-size:14px; min-width:0; }
+.viz.wx-view.obstruction .ctrl > button[hidden] { display:none; }
+.viz.wx-view.obstruction .ctrl > button:has(+[hidden]) { grid-column:1/-1; }
 .viz.wx-view.tsl .ctrl > .chips { width:100%; }
 .viz.wx-view.tsl .ctrl > .chips .chip { flex:1 0 auto; padding-inline:5px; }
 .viz.wx-view.tsl .ctrl > .chips:has([data-v="auto"]) {

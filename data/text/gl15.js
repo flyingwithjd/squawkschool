@@ -75,13 +75,14 @@ export default {
 <li><strong>Two quick whites</strong> between green flashes identify a military airport.</li>
 <li><strong>Green, yellow and white</strong> identify a lighted heliport.</li></ul>
 <p>A daytime beacon in Class B, C, D or E surface airspace can suggest ground visibility below 3 SM, a ceiling below 1,000 ft, or both. Check the actual weather. A beacon can also run on a timer. <span class="src">AIM 2-1-9</span></p>`,
-      viz: { type: "lights", opts: { mode: "beacon" } },
+      viz: [{ type: "lights", opts: { mode: "pcl", inUse:true } }, { type: "obstruction" }],
       body2: `<p><strong>Runway ends</strong> show different colors depending on which way you look. On approach, find the green row at the threshold and the red row at the far end. On rollout, ask which row of lights changed color. <span class="src">AIM 2-1-4, 2-1-5</span></p>
 <ul><li>On equipped runways, white [[runway centerline lights]] begin alternating with red at 3,000 ft remaining. All red means you’re in the last 1,000 ft.</li>
 <li>White [[runway edge lights]] turn yellow on instrument runways for the last 2,000 ft or half the runway, whichever is shorter.</li>
 <li>Blue marks taxiway edges. Green lights can trace the centerline. Never cross a lit red [[stop bar]], even with a clearance. Stop and tell ATC. <span class="src">AIM 2-1-10</span></li>
 </ul>
-<p><strong>Same tower, different lights.</strong> High-intensity white [[obstruction lights]] flash by day and dim after dark. A tower with [[dual lighting]] switches from flashing white by day to red at night. Check charted obstructions and notices for light outages. The dark space between two towers can still contain wires. <span class="src">AIM 2-2-3</span></p>
+<p><strong>Same tower, different lights.</strong> High-intensity white [[obstruction lights]] flash by day and dim after dark. A tower with [[dual lighting]] switches from flashing white by day to red at night. Check charted obstructions and notices for light outages. <span class="src">AIM 2-2-3</span></p>
+<p><strong>Lights across a river.</strong> Some towers supporting transmission lines use three levels of white lights. The flashes run <strong>middle, top, lower</strong>. They warn of the hanging wire span, or [[catenary]]. The bottom lights mark roughly the low point of the span. Wires may be higher, and some crossings have no lights. Compare a tall tower where the white lights flash together. <span class="src">AIM 2-2-3</span></p>
 <p><strong>Try [[pilot-controlled lighting]].</strong> Check the Chart Supplement for the frequency and local instructions, then check NOTAMs. On the standard system, key the mic <strong>7 times within 5 seconds</strong> for maximum available intensity. Try 5 for medium or lower, or 3 for lowest, where supported. Use a fresh five-second window for each setting.</p>
 <p>Already lit when you arrived? Another pilot’s 15 minutes may be nearly up. Activate the lights again before final to start a fresh interval. <span class="src">AIM 2-1-8 · AFH 11</span></p>`,
       kdr: { k: "Beacons, runway, taxiway and obstruction lights; pilot-controlled lighting.", d: "Identify an airport by its beacon and turn on its lights.", r: "Mistaking a highway for a runway; lights timing out on short final.", codes: ["PA.XI.A.K2"] } },
@@ -224,6 +225,14 @@ export const reasoning = {
     answer: "The lighting frequency may differ from CTAF, and some airports use a different system. Verify the published procedure, check outages and preserve room to go around or divert if you cannot identify a safe landing surface.",
     find: "PCL,runway lights timing out,clicks on CTAF,airport beacon,runway edge lights,RCLS,stop bar",
     source: "AIM 2-1-8 to 2-1-10",
+  },
+  "apt/2": {
+    question: "Two towers flash across a river. What could you miss in the dark gap?",
+    why: "Power lines. Here the white lights flash middle, top, then lower on the supports. Trace the wires and compare their height at the bank with their height over the river. The low lights only approximate the low point of the span.",
+    change: "You saw a white flash on a different tower this afternoon. Now you see red lights there. Could it be the same tower?",
+    answer: "Yes. A dual system flashes white by day and uses flashing and steady red lights at night. A high-intensity white system can instead keep flashing white at reduced intensity. Check the position against the chart.",
+    find: "catenary,catenary lighting,wire span,wires across a river,power lines over a river,overhead transmission lines,middle top bottom,middle top lower,flashing white lights on towers,obstruction lighting sequence,wire strike,dual lighting,white obstruction lights",
+    source: "AIM 2-2-3",
   },
   "poslights": {
     question: "A green light appears left of a red one on traffic straight ahead. Why consider a head-on encounter?",
