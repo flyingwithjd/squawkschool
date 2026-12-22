@@ -5,8 +5,7 @@ import {weatherWindow} from "./weather-window.js?v=c7741bf882";
 import {box,path,line,label,many,dot,grid,ink,gold,blue,green,red,dim} from "./plot.js?v=c7741bf882";
 import {halo,overhead,shadow,edge} from "./drafting.js?v=c7741bf882";
 
-const fmt=m=>Math.floor(m/60)+":"+String(m%60).padStart(2,"0");
-const sunset=19*60+30, dusk=20*60, ends=[18*60+45,19*60+45,20*60+15];
+import {fmt,sunset,dusk,ends,times} from "./position-light.js?v=c7741bf882";
 
 export function lightCase(end){
   if(end>=dusk)return {
@@ -47,10 +46,25 @@ function lighting(end){
     label(342,98,end>=dusk?"Night":after?"Twilight":"Daylight",ink,"end",15)+clock(end);
 }
 
-export function mount(host,{draft={}}={}){
+export function mount(host,{draft={},lightPlan}={}){
   const {F,draw}=weatherWindow(host,"sunset-light","Failed position light",222,"Day VFR start");
-  let end=draft.end??ends[1];
-  chips(F.ctrl,ends.map(t=>[t,fmt(t)]),end,v=>{end=v;render();},{label:"End of operation, local time"});
+  let end=lightPlan?.end??draft.end;
+  if(!ends.includes(end))end=ends[1];
+  if(lightPlan)lightPlan.end=end;
+  const choices=chips(F.ctrl,times,end,v=>{
+    end=v;
+    lightPlan?.set(v);
+    render();
+  },{label:"End of operation, local time"});
+  if(lightPlan){
+    lightPlan.updateClock=()=>{
+      if(lightPlan.end===end)return;
+      end=lightPlan.end;
+      choices.set(end);
+      render();
+    };
+    F.on(()=>delete lightPlan.updateClock);
+  }
   function render(){
     draft.end=end;
     const {title,detail}=lightCase(end);

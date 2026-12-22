@@ -203,6 +203,23 @@ export function lessonVisual(el, specs, key, {exampleIndex, pane, focus}={}, tea
       if (!panes[1].hidden) conditions.render?.();
     });
   }
+  if (key === "gl11/inop") {
+    // Changing the planned arrival can change the first applicable rule.
+    // Keep the value across tabs, including a direct link to the clock.
+    const lightPlan={
+      end:saved.inopflow?.end??specs[1].opts?.draft?.end,
+      set(end){
+        if(end===this.end)return;
+        this.end=end;
+        update({inopflow:{end}});
+      }
+    };
+    specs=specs.map(spec=>({...spec,opts:{...spec.opts,lightPlan}}));
+    el.addEventListener("lesson-pane",()=>{
+      if(panes[0].hidden)lightPlan.updateClock?.();
+      else lightPlan.updateChecks?.();
+    });
+  }
   if (key === "gl2/koel") {
     const equipment = { get selection() { return saved.koel; }, open() {
       const i = specs.findIndex(v => v.type === "inopflow");

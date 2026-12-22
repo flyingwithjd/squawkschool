@@ -4,6 +4,8 @@ import { revealInPlace } from "./reveal-in-place.js?v=c7741bf882";
 import { htmlScene } from "./kit.js?v=c7741bf882";
 import { h, s } from "../core/util.js?v=c7741bf882";
 import { evidencePath } from "./equipment-art.js?v=c7741bf882";
+import { chips } from "./base.js?v=c7741bf882";
+import { fmt, ends, times, lightEvidence, lightPlanArt } from "./position-light.js?v=c7741bf882";
 import { equipmentCase } from "./koel.js?v=c7741bf882";
 
 const checks = [
@@ -17,7 +19,7 @@ const checks = [
     "Review the applicable directives and compliance records for the aircraft and equipment with a qualified person."],
 ];
 
-export function mount(host, {equipment, resume, onProgress} = {}) {
+export function mount(host, {equipment, resume, onProgress, lightPlan} = {}) {
   const { F, body } = htmlScene(host,{cls:"inop-check"});
   const list = h("div", {class:"hv-steps"});
   const result = h("div", {class:"hv-out","aria-live":"polite",tabindex:"-1"});
@@ -30,17 +32,45 @@ export function mount(host, {equipment, resume, onProgress} = {}) {
   const nav = h("div",{class:"hv-row inop-nav"},position,back,reset);
   let step=0;
   const intro = h("p",{class:"inop-intro"});
-  body.append(h("div",{class:"hv-tag"},"Small piston trainer · No MEL"),intro,
-    nav,meter,list,result);
+  const lead=h("div",{class:"inop-lead"},h("div",{class:"hv-tag"},"Small piston trainer · No MEL"));
+  const task=h("div",{class:"inop-task"},nav,meter,list,result);
+  body.append(lead,task);
+  let evidence;
+  if(lightPlan){
+    body.classList.add("with-flight");
+    const diagram=s("svg",{viewBox:"0 0 360 100",role:"img"});
+    lead.append(diagram);
+    const choose=chips(lead,times,lightPlan.end,v=>{
+      lightPlan.set(v);
+      lightPlan.updateChecks();
+    },{label:"Parked by, local time"});
+    let selected;
+    lightPlan.updateChecks=()=>{
+      const end=ends.includes(lightPlan.end)?lightPlan.end:ends[0];
+      if(end===selected)return;
+      const changed=selected!=null;
+      lightPlan.end=selected=end;
+      choose.set(end);
+      diagram.innerHTML=lightPlanArt(end);
+      diagram.setAttribute("aria-label","Left position light failed at preflight. Parked by "+fmt(end)+" local.");
+      evidence=lightEvidence(end);
+      if(changed)go(0,null,true);
+    };
+    lightPlan.updateChecks();
+    F.on(()=>delete lightPlan.updateChecks);
+  }
+  lead.append(intro);
   function go(i, answer, initial = false) {
     const scenario = equipment && (equipment.case || equipmentCase(equipment.selection));
-    const name = scenario?.name || "";
+    const name = lightPlan ? "Position light · "+fmt(lightPlan.end) : scenario?.name || "";
     intro.textContent = scenario
       ? scenario.name + (scenario.prohibited ? " · Known icing" : " · Equipment list minimum " + scenario.minimum)
-      : "Use the same failed item and flight for all four checks.";
+      : lightPlan ? "Depart at 18:00 local in the lower 48. Sunset is 19:30. Civil twilight ends at 20:00." : "Use the same failed item and flight for all four checks.";
     // Never carry a later step over from a different equipment selection.
     if (scenario?.prohibited || (initial && resume?.name!==name)) { i=0; answer=null; }
     if (scenario?.minimum && i>1) { i=1; answer="no"; }
+    const stop=evidence?.findIndex(item=>item.required)??-1;
+    if(stop>=0&&i>stop){i=stop;answer=null;}
     step=i;
     if (list.contains(result)) list.after(result);
     list.replaceChildren();
@@ -50,20 +80,20 @@ export function mount(host, {equipment, resume, onProgress} = {}) {
     position.textContent = i===checks.length ? "Next" : "Check "+(i+1)+" / "+checks.length;
     route.innerHTML=evidencePath(i,!!answer && answer!=="unsure");
     nav.hidden = meter.hidden = list.hidden = !!scenario?.prohibited;
-    if (!initial) onProgress?.({name,step,answer});
+    if (!initial) onProgress?.({name,step,answer,...(lightPlan?{end:lightPlan.end}:{})});
     let active;
     if (scenario?.prohibited) {
       result.append(h("h4",{},"Stop at the limitations"), h("p",{},"This example prohibits flight into known icing. Change the planned flight in Equipment list before checking individual items."));
       return;
     }
     // A student cannot dismiss a known requirement by guessing No.
-    const conflict = i===1 && scenario?.minimum===1;
+    const conflict = i===stop || (i===1 && scenario?.minimum===1);
     if (i<checks.length) {
       // All four prompts share one grid cell. The longest sets its height at
       // the current font size, so choosing an answer never moves the buttons.
       const question=checks[i][1];
       const prompts=checks.map(([title,copy],j)=>h("div",{"aria-hidden":j!==i?"true":null},
-        h("b",{},title),h("span",{},copy)));
+        h("b",{},title),...(evidence?[h("span",{class:"evidence"},evidence[j].clue)]:[]),h("span",{},copy)));
       active=h("div",{class:"hv-step on",tabindex:"-1"},
         h("div",{class:"inop-prompts"},prompts),
         h("div",{class:"hv-row",role:"group","aria-label":question},
@@ -78,6 +108,9 @@ export function mount(host, {equipment, resume, onProgress} = {}) {
       if (active) active.append(result);
       const [title,reason] = !active
         ? ["Two more checks", "Have the item properly removed, the control placarded and the maintenance recorded, or have it deactivated and placarded “Inoperative.” Any maintenance involved must be performed and recorded under Part 43."]
+        : evidence && answer!=="unsure"
+          ? [evidence[i].required?"Required for this flight":"Check this source again",
+              evidence[i].why+(evidence[i].required?" You cannot defer this light for the selected trip. Change the plan or arrange a repair.":"")]
         : answer==="no"
           ? ["Look at the selected column", "The equipment list for this airplane requires one working unit. This one has failed, so you cannot defer it for this flight."]
           : answer==="yes"
