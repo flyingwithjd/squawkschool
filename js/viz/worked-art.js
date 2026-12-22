@@ -593,33 +593,48 @@ const charts = {
       (i?`<ellipse cx="${tx+2}" cy="${ty}" rx="29" ry="2.6" fill="#07111fbb"/>`+aircraft(tx,ty-8,61,0,false).repeat(2)+
         halo(tx-26,ty-8,11,risk)+line(`M${tx-31} ${ty-8}H91L72 91`,risk,1.4)+rect(6,88,78,23,bg,4)+label(45,104,"Traffic",risk,13):"");
   },
-  fitness(i) {
+  fitness(i,state,show) {
     if(i===2)return rect(15,12,270,124,bg,10,dim)+
       at(64,72,-9,1,rect(-26,-30,52,75,"#513926",6,gold)+rect(-29,-46,58,18,"#cad7e2",4,soft)+
-        times(11,k=>line(`M${-25+5*k} -43v12`,dim,.8))+rect(-26,-11,52,38,navy,1,dim)+label(0,13,"OTC",ink,16))+
-      label(118,42,"Read the label",soft,14,"start")+
-      line("M117 50H266M117 108H266",dim)+label(118,72,"May cause",gold,14,"start")+
-      label(118,94,"drowsiness",gold,14,"start");
+        times(11,k=>line(`M${-25+5*k} -43v12`,dim,.8))+rect(-26,-11,52,38,navy,1,dim)+label(0,13,"OTC",ink,16)+
+        line("M-20 -23H18M-20 -18H4",gold+"78",1.5))+
+      label(117,42,show?"Stay grounded":"Read the label",show?risk:soft,14,"start")+
+      (show?rect(110,52,156,58,risk+"12",4,risk):line("M117 50H266M117 108H266",dim))+
+      label(118,74,"May cause",gold,14,"start")+label(118,96,"drowsiness",gold,14,"start");
     const now=i?10:7;
     return rect(13,12,274,124,bg,8,dim)+
       dot(68,65,39,navy,dim)+dot(68,65,33,bg,dim)+
+      (show?line("M68 29A36 36 0 1 1 36.82 83",risk,4)+
+        line("M44.62 78L31.63 86",ink,1.4)+label(34,103,"8 h",ink,12):"")+
       times(12,k=>at(68,65,k*30,1,line("M0 -32V-28",soft,1.8)))+
-      at(68,65,now*30,1,line("M0 0V-20",gold,3))+line("M68 65V39",ink,2)+dot(68,65,3,gold)+
+      at(68,65,now*30,1,line("M0 0V-25",gold,3))+line("M68 65V39",ink,1.7)+dot(68,65,3,gold)+
       label(68,123,"Elapsed",soft,13)+
-      label(128,49,now+" hours",ink,19,"start")+line("M128 65H267",dim)+
-      label(128,91,i?"Headache":"Feels well",gold,14,"start")+
-      label(128,112,i?"Poor focus":"Wants to fly",soft,14,"start");
+      label(125,49,now+" hours",ink,19,"start")+line("M125 65H271",dim)+
+      label(125,91,show?(i?"Time met":"Too soon"):i?"Headache":"Feels well",show&&!i?risk:gold,14,"start")+
+      label(125,112,show?(i?"Still unfit":"Under 8 hours"):i?"Poor focus":"Wants to fly",show?risk:soft,13,"start");
   },
-  fuel(i) {
-    const start=i===1?55:67, trip=i===3?40:30, reserve=i===2?45:30, x=v=>21+v*3.38, limit=x(trip+reserve);
+  fuel(i,state,show) {
+    const start=i===1?55:67, trip=i===3?40:30, reserve=i===2?45:30;
+    const left=start-trip,margin=left-reserve, x=v=>21+v*3.38, limit=x(trip+reserve);
+    const tally=margin>0?rect(limit,82,margin*3.38,16,ink,1):
+      rect(x(start),82,-margin*3.38,16,"#703738",0)+
+        times(Math.floor(-margin*3.38/4),k=>line(`M${x(start)+4*k} 97l4 -14`,risk,1.7));
+    const route=at(0,68,0,1,line("M15 0H285",dim,1)+
+        times(10,j=>pine(20+7*j,0,.36+(j*3%5)*.04))+hangar(89,0,.58)+
+        line("M202 -1H276",soft,1.6)+
+        (i===2?times(11,k=>halo(203+7*k,-2,5,gold)):""))+
+      (i===3?times(3,k=>arrow(253-8*k,33+k*10,204-8*k,33+k*10,cyan,1.45)):"")+
+      (i===2?dot(41,45,11,pale)+dot(46,41,10,bg):"")+
+      aircraft(i===3?119:142,44,102).repeat(2);
     return label(19,21,i===2?"NIGHT VFR":"DAY VFR",soft,13,"start")+
       label(281,21,start+" min usable",gold,14,"end")+
-      line("M23 51H277",dim,1.4,"5 5")+dot(23,51,4,navy,cyan,1.7)+
-      aircraft(126,46,91)+rect(259,44,29,14,navy,1,soft)+line("M261 51H286",ink,1,"4 2")+
-      rect(21,82,258,16,navy,3,dim)+rect(21,82,trip*3.38,16,cyan,1)+rect(x(trip),82,(start-trip)*3.38,16,gold,1)+
-      line(`M${limit} 70V110`,ink,1.6,"3 2")+
-      label(19,131,trip+" min trip",cyan,13.5,"start")+
-      label(282,131,reserve+" min reserve",pale,13.5,"end");
+      (show?label(150,50,left+" min left · "+reserve+" required",ink,14)+
+        label(150,71,Math.abs(margin)+(margin>0?" min extra":" min short"),margin>0?ink:risk,14):route)+
+      rect(21,82,258,16,navy,3,dim)+
+      rect(21,82,trip*3.38,16,cyan,1)+rect(x(trip),82,(show?Math.min(left,reserve):left)*3.38,16,gold,1)+
+      (show?tally:"")+line(`M${limit} 72V110`,ink,1.6,"3 2")+
+      label(19,131,trip+" min trip",cyan,13,"start")+
+      label(282,131,reserve+" min reserve",pale,13,"end");
   },
   leg: lateLeg,
   route: routeOptions,
