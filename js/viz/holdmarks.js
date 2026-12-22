@@ -4,8 +4,9 @@ import {frame,chips,row,svg,tween,FAINT,FAINT2,INK} from "./base.js?v=c7741bf882
 import {s} from "../core/util.js?v=c7741bf882";
 import {T} from "./shapes.js?v=c7741bf882";
 import {zoomer} from "./zoom.js?v=c7741bf882";
-import {overhead,steel,edge,shadow} from "./drafting.js?v=c7741bf882";
-import {box,grid,path,line,group,many,label as tag,green,gold,ink} from "./plot.js?v=c7741bf882";
+import {taxiTrainer} from "./runway-boundary.js?v=c7741bf882";
+import {steel,edge,shadow} from "./drafting.js?v=c7741bf882";
+import {box,dot,arrow,grid,path,line,group,many,label as tag,green,gold,ink} from "./plot.js?v=c7741bf882";
 const Y = "#f2cf60", TX = 800, TW = 46, RY = 170, RH = 80, HOLD = 330;
 const INFO = {
   center: ["Centerline","Allow for your wings","The yellow line guides the nosewheel. Where a parked aircraft extends toward your path, check both wingtips and stop if in doubt."],
@@ -20,8 +21,19 @@ const INFO = {
   road: ["Vehicle road","Look for service vehicles","White edges or a zipper pattern outline vehicle routes across the apron. A dashed white line can separate lanes. Check for vehicles on both sides."],
 };
 // Zoom boxes [centerX, centerY, width] (16:9): each fills the picture with that marking and its nearby labels.
-const BOX = {center:[752,698,540],enh:[TX-30,376,344],hold:[TX-43,318,453],ils:[TX,607,350],twy:[633,700,370],edge:[TX+26,450,351],edged:[TX-58,485,357],nmb:[850,730,414],sps:[TX,418,207],road:[1324,743,480]};
+const BOX = {center:[752,698,540],enh:[TX-30,376,344],hold:[TX-43,318,453],ils:[TX,607,350],twy:[633,700,370],edge:[TX+4,450,388],edged:[TX-58,485,357],nmb:[850,730,414],sps:[TX,399,183],road:[1324,743,480]};
 const WALK = [TX,HOLD+11,462];
+
+// The second lane is oncoming. In the vehicle view the white zipper,
+// lane divider and amber beacons should all be distinct from taxi paint.
+function serviceTruck(x,y,reverse){
+  const tire=many(4,j=>box(j%2?-15:10,j<2?-17:10,5,10,shadow,"none",1.5));
+  return group(tire+box(-13,-26,26,53,"#47617a",ink,1.7)+
+    path("M-10 -20Q0 -24 10 -20L8 -12H-8ZM-11 -15V-5L-9 -12ZM11 -15V-5L9 -12Z",steel,1,shadow)+
+    box(-10,0,20,24,"#203348",steel,1)+many(4,j=>line(-7,3+j*5,7,3+j*5,edge,1))+
+    line(-11,-24,-4,-24,ink,2.6)+line(4,-24,11,-24,ink,2.6)+
+    dot(0,-7,3.1,gold,shadow),x,y,reverse?180:0);
+}
 export function mount(host,opts={}) {
   const edges=opts.start==="edged";
   const F=frame(host,{heading:true,cls:"capin hm",corners:{tl:"Taxiway markings",tr:"AIM 2-3-4 to 2-3-6"}});
@@ -69,28 +81,30 @@ export function mount(host,opts={}) {
   label(1047,781,"Nonmovement","middle");
   // markings
   let p = mk("center"); L(p, TX, RY + RH, TX, HOLD - 39); L(p, TX, HOLD + 10, TX, 592); L(p,TX,622,TX,900); L(p, 608,700,100,700); hit(p, TX - 14, HOLD + 110, 28, 520);
-  p = mk("enh"); for (const dx of [-12, 12]) L(p, TX + dx, HOLD + 12, TX + dx, HOLD + 110, "14 10", 3); hit(p, TX - 24, HOLD + 10, 48, 100);
-  p = mk("hold"); [HOLD - 30, HOLD - 20].forEach((y) => L(p, TX - TW, y, TX + TW, y, "10 8", 4)); [HOLD - 8, HOLD + 2].forEach((y) => L(p, TX - TW, y, TX + TW, y, null, 4)); hit(p, TX - TW, HOLD - 40, TW * 2, 50);
+  p = mk("enh"); for (const dx of [-12, 12]) L(p, TX + dx, HOLD + 12, TX + dx, HOLD + 110, "14 7", 3); hit(p, TX - 24, HOLD + 10, 48, 100);
+  p = mk("hold"); [HOLD - 30, HOLD - 20].forEach((y) => L(p, TX - TW, y, TX + TW, y, "12 8", 4)); [HOLD - 8, HOLD + 2].forEach((y) => L(p, TX - TW, y, TX + TW, y, null, 4)); hit(p, TX - TW, HOLD - 40, TW * 2, 50);
   p = mk("ils"); [600, 614].forEach((y) => L(p, TX - TW, y, TX + TW, y, null, 3)); for (let x = TX - TW + 8; x < TX + TW; x += 22) { L(p, x, 600, x, 614, null, 3); L(p, x + 5, 600, x + 5, 614, null, 3); } hit(p, TX - TW, 590, TW * 2, 34);
   p = mk("twy"); L(p, 620, 660, 620, 740, "10 8", 4); hit(p, 604, 660, 32, 80);
   p = mk("edge"); for (const dx of [0, 7]) { L(p, TX + TW - dx, RY + RH, TX + TW - dx, 560, null, 2.5); L(p, TX - TW + dx, RY + RH, TX - TW + dx, 440, null, 2.5); L(p, TX - TW + dx, 550, TX - TW + dx, 660, null, 2.5); } hit(p, TX + TW - 16, 300, 26, 250);
   p = mk("edged"); for (const dx of [0, 7]) L(p, TX - TW + dx, 440, TX - TW + dx, 550, "10 8", 2.5); hit(p, TX - TW - 12, 440, 26, 110);
   p = mk("nmb"); L(p, TX + TW + 12, 560, TX + TW + 12, 900, null, 3); L(p, TX + TW + 4, 560, TX + TW + 4, 900, "10 8", 3); hit(p, TX + TW - 4, 600, 30, 300);
   p = mk("sps"); s("rect", { x: TX - 37, y: HOLD + 64, width: 22, height: 40, fill: "#b53435", stroke: "none" }, p); s("rect", { x: TX + 15, y: HOLD + 64, width: 22, height: 40, fill: "rgba(20,20,20,1)", stroke: Y, "stroke-width": 2 }, p);
-  T(p, TX - 26, HOLD + 87, "9-27", { anchor: "middle", size: 8.5, op: 1, sans: true, weight: 700 }); T(p, TX + 26, HOLD + 91, "A", { anchor: "middle", size: 20, op: 0.9, fill: "#e8c547", sans: true, weight: 700 });
+  const surface=T(p, TX - 26, HOLD + 84, "9-27", { anchor: "middle", size: 8.5, op: 1, sans: true, weight: 700 });
+  surface.setAttribute("transform",`translate(0 ${HOLD+84}) scale(1 2) translate(0 ${-HOLD-81})`);
+  T(p, TX + 26, HOLD + 91, "A", { anchor: "middle", size: 20, op: 0.9, fill: "#e8c547", sans: true, weight: 700 });
   p=mk("road");
   p.innerHTML=many(2,i=>line(1233+i*9,560+18*i,1233+i*9,900,INK,6,"18 18"))+line(1291,560,1291,900,INK,4,"18 12")+
     many(2,i=>line(1340+i*9,560+18*i,1340+i*9,900,INK,6,"18 18"))+
-    group(box(-13,-27,26,54,"#536a81",INK,2)+box(-9,-20,18,11,shadow)+line(-10,-4,10,-4,INK,2),1266,700);
+    serviceTruck(1266,710,true)+serviceTruck(1316,794,false);
   hit(p,1212,560,156,340);
   const plane=s("g",{class:"taxi-plane","pointer-events":"none"},g);
-  plane.innerHTML=path("M0 -29Q5 -29 4 -12L38 -10V-4L4 -3 2 18 12 20V26H-12V20L-2 18 -4 -3 -38 -4V-10L-4 -12Q-5 -29 0 -29Z",ink,1.6,shadow)+overhead(0,0,100);
+  plane.innerHTML=taxiTrainer(0,0,100);
   const cue=s("g",{class:"taxi-cue","pointer-events":"none"},g);
   let focus=null,stopPlane=null;
   const Z=zoomer(el,"0 0 1600 900",{onchange:z=>{
     el.classList.toggle("mark-zoom",z);
     back.classList.toggle("show",z);
-    back.tabIndex=z?0:-1;
+    back.hidden=!z;
     // Offscreen markings must not intercept keyboard focus during a close-up.
     for(const [k,gg] of Object.entries(G))gg.setAttribute("tabindex",!z||k===focus?"0":"-1");
   }});
@@ -104,9 +118,14 @@ export function mount(host,opts={}) {
   const wr = row(F.ctrl); const wrap = document.createElement("div"); wrap.className = "walk-row"; wrap.setAttribute("role", "group"); wrap.setAttribute("aria-label", "Walk through it"); wr.append(wrap);
   const W = {}; for (const [v, t] of [["out", "Taxi to the runway"], ["exit", "Exit the runway"]]) { const b = document.createElement("button"); b.type = "button"; b.className = "walk"; b.setAttribute("aria-pressed", "false"); b.dataset.v = v;
     b.innerHTML = `<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 1 L11 6 L2 11 Z" fill="currentColor"/></svg><span>${t}</span>`; b.addEventListener("click", () => walk(v)); wrap.append(b); W[v] = b; }
-  const back = document.createElement("button"); back.type = "button"; back.className = "zoom-back"; back.textContent = "Full view"; back.setAttribute("aria-label", "Zoom out to the full view"); back.addEventListener("click", () => full()); F.stage.append(back);
+  const back = document.createElement("button"); back.type = "button"; back.className = "zoom-back plan-reset"; back.textContent = "Full view"; back.setAttribute("aria-label", "Zoom out to the full view"); back.addEventListener("click", () => {
+    const was=F.root.querySelector('.ctrl [aria-pressed="true"]');
+    full();
+    was?.focus({preventScroll:true});
+  });
+  F.root.querySelector(".viz-heading").append(back);
   function mark(k) { focus = k; C.set(INFO[k] ? k : null); for (const [v, b] of Object.entries(W)) { const on = v === k; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); } }
-  back.tabIndex=-1;
+  back.hidden=true;
   if(edges)wr.remove();
   else F.ctrl.prepend(wr);
   function clear(){
@@ -120,7 +139,7 @@ export function mount(host,opts={}) {
     // Crop on whole signs. An orphaned runway number beside a detail
     // of a different marking is easy to mistake for its label.
     sign.style.display=!focus||W[focus]||focus==="hold"?"":"none";
-    G.sps.style.display=!focus||["enh","edge","edged","sps"].includes(focus)?"":"none";
+    G.sps.style.display=!focus||focus==="sps"?"":"none";
   }
   function full(){
     mark(null);
@@ -137,10 +156,22 @@ export function mount(host,opts={}) {
     Z.to(BOX[k]);
     const [name,headline,why]=INFO[k];
     const [x,y,w]=BOX[k],z=w/360;
-    const badge=(a,b,text,c=gold)=>group(box(-68,-12,136,24,shadow,c,3)+tag(0,5,text,c,"middle",14),a,b,0,z);
+    const badge=(a,b,text,c=gold)=>{
+      const half=Math.max(46,Math.min(68,10+text.length*4.45));
+      return group(box(-half,-12,2*half,24,shadow,c,3)+tag(0,5,text,c,"middle",14),a,b,0,z);
+    };
     cue.innerHTML=badge(x-w*.284,y-w*.222,name);
-    if(k==="edged")cue.innerHTML+=badge(657,496,"Run-up area",ink);
-    if(k==="edge")cue.innerHTML+=badge(924,414,"Shoulder",ink);
+    // Close-ups include the object the student must clear. Keep the
+    // aircraft out of the markings being compared.
+    if(k==="edged")cue.innerHTML+=badge(656,461,"Run-up area",ink)+
+      taxiTrainer(607,514,77,45)+taxiTrainer(692,514,77,45);
+    if(k==="edge")cue.innerHTML+=badge(924,442,"Shoulder",ink);
+    if(k==="center")cue.innerHTML+=taxiTrainer(TX,724,122)+taxiTrainer(912,724,119,0)+
+      dot(856,714,19,"none",gold,2.6)+line(870,728,890,761,gold,2.4)+badge(909,783,"Wingtip gap",ink);
+    if(k==="nmb")cue.innerHTML+=taxiTrainer(963,727,105,-90)+
+      arrow(924,727,873,727,gold,2.3,10)+badge(952,816,"Ramp",ink);
+    if(k==="twy")cue.innerHTML+=taxiTrainer(545,700,76,90)+badge(545,767,"Bravo",ink);
+    if(k==="enh")cue.innerHTML+=arrow(738,401,776,401,gold,1.8,7)+arrow(862,401,824,401,gold,1.8,7);
     F.caption(name,headline);
     F.explain(why);
   }

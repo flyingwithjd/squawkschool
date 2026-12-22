@@ -2575,9 +2575,11 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 
 /* The runway itself stays horizontal. The type selector and markings
    keep their places when a student changes a threshold stripe pattern. */
-.viz.rwy-plan .viz-heading { min-height:48px; padding-block:2px; }
-.viz.rwy-plan .viz-heading:has(.plan-reset:not([hidden])) .tr { display:none; }
-.viz.rwy-plan .plan-reset { color:var(--gold); font-size:14px; font-weight:550; min-height:44px; padding-inline:8px; }
+.viz.hm .zoom-back.plan-reset { position:static; background:none; padding:0; border:none; }
+.viz.hm .plan-reset[hidden] { display:none; }
+.viz:is(.rwy-plan,.hm) .viz-heading { min-height:48px; padding-block:2px; }
+.viz:is(.rwy-plan,.hm) .viz-heading:has(.plan-reset:not([hidden])) .tr { display:none; }
+.viz:is(.rwy-plan,.hm) .plan-reset { color:var(--gold); font-size:14px; font-weight:550; min-height:44px; padding-inline:8px; }
 .viz.rwy-plan .plan-types { padding:12px 16px; }
 .viz.rwy-plan .plan-types .chips { width:100%; gap:6px; display:grid; grid-template-columns:1fr 1.4fr 1fr 1.9fr; }
 .viz.rwy-plan .stage { aspect-ratio:1600 / 540; padding:0; height:auto; min-height:0; background:radial-gradient(ellipse at 52% 55%,#17283a,#0c1622); }
