@@ -879,6 +879,8 @@ button.rd-tile,button.rd-seg{cursor:pointer}
 .wk-btns {display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:10px}
 .wk-btns button:last-child {grid-column:1/-1; justify-self:center}
 .wk-card .inspection-art {margin:7px auto 10px}
+.walk .wk-card .wk-roll {width:100%;min-height:44px;margin-top:10px;border:1px solid #755737;background:#2e2416;color:var(--gold);font-size:15px}
+.walk .wk-card .wk-roll:disabled {opacity:.65}
 .walk .ctrl>.chips {display:grid; width:100%; grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr)); gap:6px}
 .walk .ctrl>.chips .chip {font-size:14px; justify-content:center; min-height:44px; padding:6px 4px; white-space:normal; line-height:1.2}
 .walk .wk-card p.wk-v {margin-top:6px; color:var(--ink)}

@@ -207,8 +207,9 @@ export async function mount(host, opts = {}) {
     });
     F.caption("Four seats · high wing", "Cessna 172S"); F.explain("Use the View slider to turn the Skyhawk. Compare its features with the specifications in the lesson.");
   }
-  if (mode === "explore" && draft.cur) {
-    select(draft.cur);
+  const initial=draft.cur || (opts.teaching&&opts.inspection?.gear?"gear":null);
+  if (mode === "explore" && initial) {
+    select(initial);
     if (clues && draft.inspected) F.explainEl.querySelector("details")?.setAttribute("open","");
   }
   if (draft.turn != null) S.viewCtl?.set(draft.turn,true);

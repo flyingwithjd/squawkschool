@@ -36,8 +36,26 @@ await diagramTest(async ({p, width, open, press, fit})=>{
   const findings=await p.evaluate(async()=> (await import("./js/viz/walkaround.js")).STATIONS.flatMap(s=>s.f.map(f=>({art:f.art,bad:f.bad,title:f.t}))));
   assert.equal(findings.length,20);
   const buttons=walk.locator(".wk-btns button"),stage=walk.locator(".stage");
+  const uncover=async f=>{
+    const tire=["cords","even"].includes(f.art);
+    const inspect=walk.locator(".wk-roll");
+    assert.equal(await inspect.isVisible(),tire);
+    if(!tire)return;
+    const svg=walk.locator(".inspection-art");
+    assert.match(await svg.getAttribute("aria-label"),/pavement/);
+    const patch=svg.locator("[data-patch]"),hub=svg.locator("[data-bolts]");
+    const line=await hub.getAttribute("transform");
+    assert.equal(await patch.getAttribute("opacity"),"0");
+    assert.ok(!(await buttons.first().isVisible()));
+    await press(inspect);
+    await buttons.first().waitFor();
+    assert.equal(await patch.getAttribute("opacity"),"1");
+    assert.notEqual(await hub.getAttribute("transform"),line);
+    assert.match(await svg.getAttribute("aria-label"),f.bad?/cords/:/even/);
+  };
   for(const [i,f] of findings.entries()){
     assert.equal(await walk.locator(".wk-f > b").innerText(),f.title);
+    await uncover(f);
     const ring=await checkDrawing(walk);
     await stage.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
     await p.waitForTimeout(process.env.MOTION?1760:115);
@@ -64,8 +82,25 @@ await diagramTest(async ({p, width, open, press, fit})=>{
   assert.equal(await walk.locator(".wk-f > b").innerText(),findings[0].title);
   // A poor choice still identifies the safe next step.
   for(const f of findings){
+    await uncover(f);
     await press(buttons.nth(Number(f.bad)));
     assert.match(await walk.locator(".wk-v.no").innerText(), f.bad?/Stop for help/:/Keep checking/);
     await press(buttons.last());
   }
+  const stored=()=>p.evaluate(()=>localStorage.getItem("ppg.v1"));
+  const base=process.env.BASE||"http://127.0.0.1:8765/";
+  await p.goto(base+"#/teach/gl1/walk/2");
+  await walk.locator(".wk-roll").waitFor();
+  assert.equal(await walk.locator(".wk-f > b").innerText(),"Tire tread");
+  const before=await stored();
+  await walk.locator(".wk-roll").press("Enter");
+  await buttons.first().waitFor();
+  assert.ok(await buttons.first().evaluate(el=>el===document.activeElement));
+  await press(buttons.first());
+  await press(buttons.last());
+  assert.match(await walk.locator(".inspection-art").getAttribute("aria-label"),/fluid/);
+  await p.goto(base+"#/teach/fl1/pre");
+  await pre.locator(".inspection-detail").waitFor();
+  assert.match(await pre.locator(".inspection-art").getAttribute("aria-label"),/fluid/);
+  assert.equal(await stored(),before,"teach views must not affect a student’s record");
 });

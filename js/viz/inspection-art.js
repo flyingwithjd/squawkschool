@@ -254,8 +254,8 @@ const clues={
   stain: [()=>rivets("stain"),139,69,22,"A blue stain follows a line of rivets."],
   vent: [()=>cap(true),83,43,25,"Air rushes into a tank as the filler cap lifts."],
   secured: [()=>cap(false),127,61,30,"The filler cap is seated and latched."],
-  cords: [()=>mainWheel("wear"),165,59,17,"Parallel cords show through a worn patch of tire tread."],
-  even: [()=>mainWheel("clear"),168,60,17,"The tire grooves are even across the tread."],
+  cords: [roll=>mainWheel("wear",roll),165,59,17,"Parallel cords show through a worn patch of tire tread."],
+  even: [roll=>mainWheel("clear",roll),168,60,17,"The tire grooves are even across the tread."],
   twigs: [()=>cowl(false),198,48,28,"Twigs and dry grass lie behind a cooling inlet."],
   spinner: [spinner,157,50,30,"A fine crack radiates from a spinner screw."],
   oil: [dipstick,148,61,16,"The cold oil level reaches the six quart mark."],
@@ -264,9 +264,9 @@ const clues={
   smooth: [()=>edgeView("smooth"),123,50,24,"The leading edge is smooth and the stall warning opening clear."]
 };
 
-export function closeUp(id){
+export function closeUp(id,roll=false){
   const [draw,x,y,r,alt]=clues[id];
-  const body=`<g opacity=".52">${grid(0,0,260,120,13,6)}</g>`+draw()+ring(x,y,r);
+  const body=`<g opacity=".52">${grid(0,0,260,120,13,6)}</g>`+draw(roll)+ring(x,y,r);
   return `<svg viewBox="0 0 260 120" class="inspection-art" role="img" aria-label="${esc(alt)}">${body}</svg>`;
 }
 

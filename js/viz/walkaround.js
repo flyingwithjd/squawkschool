@@ -5,8 +5,9 @@
 import { frame, chips } from "./base.js?v=c7741bf882";
 import { planeStage } from "./planestage.js?v=c7741bf882";
 import { rich } from "../core/rich.js?v=c7741bf882";
-import { h } from "../core/util.js?v=c7741bf882";
+import { h, reduced } from "../core/util.js?v=c7741bf882";
 import { closeUp } from "./inspection-art.js?v=c7741bf882";
+import { tirePosition } from "./wheel-detail.js?v=c7741bf882";
 const A = "AFH 2";
 export const STATIONS = [
   { k: "cabin", t: "Cabin", view: {tg:[.7,4.25,-.65], az:-67, el:7, d:18}, hl: ["fuselage"], check: "Papers aboard, [[control lock]] removed, seat rails and locks, restraints, windows and instruments. Follow the checklist for switches and fuel selection. This 172S preflight calls for BOTH.",
@@ -42,7 +43,7 @@ export const STATIONS = [
       { art: "secured", t: "Filler cap and vent",
         d: "The tank holds the planned quantity, the cap locks and seals, and the vent is clear.", bad: false,
         why: "These checks look good. They cannot rule out water or sediment. Sample every drain the checklist specifies.", p: [-.069,7.14,4.72] } ] },
-  { k: "gear", t: "Main gear", view: {tg:[-.9,1.88,-3.02], az:-46, el:7, d:14}, hl: ["gear"], check: "Tires (roll the airplane to see all of them), brake disc and pads, brake line dry, gear leg and attach area, wheel pant with a flashlight.",
+  { k: "gear", t: "Main gear", view: {tg:[-.9,1.88,-3.02], az:-46, el:7, d:14}, hl: ["gear"], check: "Check the whole tire, the brake disc, pads, lines and gear attachment. Use a light inside the wheel fairing. Ask your instructor how to reposition the airplane safely to inspect the hidden tread.",
     f: [
       { art: "cords", t: "Tire tread",
         d: "A patch of rubber has worn through to the fabric cords.", bad: true,
@@ -82,26 +83,29 @@ export const STATIONS = [
         d: "The leading edge is smooth and the warning opening is clear.", bad: false,
         why: "Good visual check. Verify stall warning operation as the handbook requires and finish the rest of the checklist.", p: [1.6,6.73,-5.5] } ] },
 ];
-export function mount(host, {resume, onProgress} = {}) {
+export function mount(host, {resume, onProgress, teaching} = {}) {
   const F = frame(host, { cls: "walk capin p3cap", corners: { tl: "Walkaround", tr: "0 answered" } });
   const S = planeStage(F.stage, { view: "iso", orbit: false, maxFps: 30 });   // Stations and findings choose the view.
   const band = () => { const c = F.stage.querySelector(".corner.tl"); if (c) S.setTopBand(c.offsetTop + c.offsetHeight + 6); }; band(); requestAnimationFrame(band);   // corner labels never sit over the model
   const mark = h("div", { class: "wk-mark", "aria-hidden": "true" }); F.stage.append(mark);
   let si = 0, fi = 0, answered = false, right = 0, tries = 0;
-  const remember = (choice = null) => onProgress?.({si, fi, choice, right, tries});
+  let inspected=false, frameId;
+  const remember = (choice = null) => onProgress?.({si, fi, choice, right, tries, inspected});
   const st = chips(F.ctrl, STATIONS.map((s, i) => [String(i), `${i + 1} ${s.t}`]), "0", (v) => go(+v), { label: "Stations" });
   const card = h("div", { class: "wk-card" });
   const bGround = h("button", { type:"button", class:"btn ghost wk-no" }, "Stop for help");
   const bOk = h("button", { type:"button", class:"btn ghost" }, "Keep checking");
   const bNext = h("button", { type:"button", class:"btn ghost arrow" });
+  const inspect = h("button", {type:"button",class:"btn wk-roll"}, "View hidden tread");
   const ft = h("div", {class:"wk-f","aria-live":"polite"});
-  card.append(ft,h("div",{class:"wk-btns"},bGround,bOk,bNext));
+  card.append(ft,inspect,h("div",{class:"wk-btns"},bGround,bOk,bNext));
   F.ctrl.append(card);
   // Keep the location on the aircraft as the camera moves between stations.
   const place = () => { const f = STATIONS[si].f[fi]; const q = S.project(f.p); mark.style.transform = `translate(${q.x - 14}px, ${q.y - 14}px)`; mark.style.opacity = q.z < 1 && q.y>Number(F.stage.dataset.band)+14 ? 1 : 0; };
   S.animate(place, { idle: true });
   let view;
   function show(restoring = false) {
+    cancelAnimationFrame(frameId);
     const s = STATIONS[si], f = s.f[fi];
     const target=f.view || s.view;
     if(target!==view) S.setView(target,restoring ? 1 : 900);
@@ -109,9 +113,47 @@ export function mount(host, {resume, onProgress} = {}) {
     answered = false;
     mark.classList.remove("bad", "ok");
     card.classList.remove("reviewed");
+    const tire=f.art==="cords"||f.art==="even";
+    inspected=tire&&restoring&&!teaching&&(resume?.inspected===true||typeof resume?.choice==="boolean");
+    const hidden=tire&&!inspected;
     ft.innerHTML = `<span class="wk-n">${s.t} · ${fi+1} of ${s.f.length}</span>
-      <b>${rich(f.t)}</b>${closeUp(f.art)}<p>${rich(f.d)}</p>
+      <b>${rich(f.t)}</b>${closeUp(f.art,tire)}<p class="wk-detail">${rich(f.d)}</p>
       <p class="wk-v">Does this need attention before flight?</p>`;
+    inspect.hidden=!hidden;
+    inspect.disabled=false;
+    inspect.onclick=null;
+    bGround.hidden=bOk.hidden=hidden;
+    if(tire){
+      const svg=ft.querySelector("svg");
+      const position=tirePosition(svg);
+      position(hidden?0:1);
+      if(hidden){
+        const alt=svg.getAttribute("aria-label");
+        svg.setAttribute("aria-label","An amber mark on the tire sidewall points to the pavement. The visible grooves look even.");
+        const note=ft.querySelector(".wk-detail"),question=ft.querySelector(".wk-v");
+        note.textContent="The grooves look even. Follow the amber mark to see what the pavement hides.";
+        question.hidden=true;
+        inspect.onclick=()=>{
+          const keyboard=inspect.matches(":focus-visible");
+          inspect.disabled=true;
+          const start=performance.now();
+          const tick=now=>{
+            const t=reduced()?1:Math.min(1,Math.max(0,(now-start)/770));
+            position(t*t*(3-2*t));
+            if(t<1){frameId=requestAnimationFrame(tick);return}
+            svg.setAttribute("aria-label",alt);
+            note.innerHTML=rich(f.d);
+            question.hidden=false;
+            inspected=true;
+            inspect.hidden=true;
+            bGround.hidden=bOk.hidden=false;
+            remember();
+            if(keyboard)bGround.focus({preventScroll:true});
+          };
+          tick(start);
+        };
+      }
+    }
     bGround.disabled = bOk.disabled = false;
     bNext.textContent = fi+1<s.f.length ? "Next finding" : si+1<STATIONS.length ? "Next · "+STATIONS[si+1].t : "Back to cabin";
   }
@@ -152,6 +194,6 @@ export function mount(host, {resume, onProgress} = {}) {
     }
     go(resume.si, resume.fi, true);
     if (typeof resume.choice === "boolean") answer(resume.choice, true);
-  } else go(0, 0, true);
-  return { destroy() { S.destroy(); F.destroy(); } };
+  } else go(teaching?STATIONS.findIndex(s=>s.k==="gear"):0, 0, true);
+  return { destroy() { cancelAnimationFrame(frameId); S.destroy(); F.destroy(); } };
 }

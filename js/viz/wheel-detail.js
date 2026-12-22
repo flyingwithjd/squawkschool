@@ -1,4 +1,4 @@
-// One static SVG detail for the walkaround, the first flight
+// One SVG detail for the walkaround, the first flight
 // lesson and the checklist. Dimensions are schematic, not service limits.
 import {path,line,dot,box,many,group} from "./plot.js?v=c7741bf882";
 import {edge,shadow,metal,steel} from "./drafting.js?v=c7741bf882";
@@ -37,14 +37,15 @@ function cords(){
     many(3,i=>line(158+i,55+3.5*i,171+i,50+3.8*i,"#c99256",.97));
 }
 
-function hub(){
+function hub(roll=false){
+  const bolts=many(6,i=>{const a=i*Math.PI/3;return bolt(117+9.2*Math.cos(a),60+10.8*Math.sin(a),1.7)});
   return oval(120,60,20.7,24,black,edge,1.4)+
     oval(120,60,19,22.1,slate,metal,1.35)+
     oval(118,60,16.7,20,iron,shadow,1.1)+
     oval(117,60,15.8,18.6,"#849bb0",metal,1.2)+
     path("M106 48Q113 38 124 44M120 77Q130 75 132 64","#dce6ef",1)+
     oval(117,60,11.5,13.7,iron,shadow,1)+
-    many(6,i=>{const a=i*Math.PI/3;return bolt(117+9.2*Math.cos(a),60+10.8*Math.sin(a),1.7)});
+    (roll?`<g data-bolts>${bolts}</g>`:bolts);
 }
 function brake(wet) {
   // Inboard side. The spring leg meets the axle. A flexible hose follows
@@ -66,9 +67,32 @@ function brake(wet) {
       fluid(80,81,1)+shape("M67 111Q69 109 78 109L84 109Q94 110 89 112L81 113Q77 111 73 112Z","#953e37","#f1a378",.7):"");
 }
 
-export function mainWheel(kind){
-  return oval(133,109,64,5.2,"#06101bc4")+line(22,110,238,110,edge,1.05)+
-    rubber(kind==="wear")+hub()+brake(kind==="leak");
+export function mainWheel(kind,roll=false){
+  // Follow the axle. A short pavement mark and a single amber witness
+  // mark on the sidewall let a student track the same part of the tire.
+  const pavement=roll?`<g data-ramp>${line(126,113,147,113,steel,2)+
+    many(8,i=>line(-64+40*i,116,-59+40*i,116,edge,1.3))}</g>`:"";
+  const tread=roll?`<g data-rubber>${line(119,88,119,93,"#ffcb65",3.4)}</g>
+    <g data-patch opacity="0">${kind==="wear"?cords():""}</g>`:"";
+  return oval(133,109,64,5.2,"#06101bc4")+line(roll?0:22,110,roll?260:238,110,edge,1.05)+pavement+
+    rubber(!roll&&kind==="wear")+tread+hub(roll)+brake(kind==="leak");
+}
+
+// A quarter turn uncovers the contact patch. The axle, brake and
+// reflections stay put. Project the circular rim into the oblique view
+// and foreshorten the tread as it curves under the wheel.
+export function tirePosition(svg){
+  const get=key=>svg.querySelector("[data-"+key+"]");
+  const ramp=get("ramp"),rubber=get("rubber"),bolts=get("bolts"),patch=get("patch");
+  return t=>{
+    const a=t*Math.PI/2,c=Math.cos(a),s=Math.sin(a);
+    const turn=(x,k)=>`translate(${x} 60) matrix(${c} ${-s/k} ${s*k} ${c} 0 0) translate(${-x} -60)`;
+    bolts.setAttribute("transform",turn(117,.852));
+    rubber.setAttribute("transform",turn(119,.87));
+    ramp.setAttribute("transform",`translate(${a*49} 0)`);
+    patch.setAttribute("opacity",String(Math.min(1, Math.max(0, (s-.12)*4))));
+    patch.setAttribute("transform",`translate(${131+34*s} ${60+48*c}) matrix(1 0 ${-.61*c} ${s} 0 0) translate(-165 -60)`);
+  };
 }
 
 // The nose fork straddles a smaller, unbraked wheel. A collapsed strut
