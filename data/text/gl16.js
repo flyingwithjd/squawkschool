@@ -169,7 +169,7 @@ export const reasoning = {
     change: "You have control and a clear path, but you still need help finding the airport. Do you wait until you’ve tried every display?",
     answer: "Ask for help early. You can tell ATC where you are and what you need while continuing to fly. The priorities tell you which task gets interrupted when the workload rises.",
     find: "aviate navigate communicate,ANC,task saturation,stand by,managing distractions,task priorities",
-    source: "PHAK 2",
+    source: "PHAK 2 · AFH 5",
   },
   "auto": {
     question: "The airplane flies straight past the turn. How could both screens still show the right route?",
