@@ -65,7 +65,7 @@ export function mount(host,opts={}){
   const F=frame(host,{cls:"capin principle rowv",heading:true,corners:{tl:"Who gives way?",tr:"14 CFR 91.113"}});
   const plot=s("svg",{role:"img",class:"full",viewBox:"0 0 360 254"},F.stage);
   const draft=opts.draft?.state||{};
-  const scene=chips(F.ctrl,Object.entries(cases).map(([id,c])=>[id,c[0]]),draft.scene||"conv",()=>{
+  const scene=chips(F.ctrl,Object.entries(cases).map(([id,c])=>[id,c[0]]),draft.scene??opts.initial?.scene??"conv",()=>{
     answer.set(null);draw();
   },{label:"Traffic situation"});
   const field=h("div",{class:"yield-question"});

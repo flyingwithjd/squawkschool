@@ -7,7 +7,7 @@ import { responsive } from "./phone.js?v=c7741bf882";
 import { path,box,dot,group,many,line,arrow,poly,label,tick,blue,dim,gold,ink,red,bg,rad } from "./plot.js?v=c7741bf882";
 import { metal,steel,edge,halo,hangar,ridges,pine,aircraft,flip } from "./drafting.js?v=c7741bf882";
 
-const choices=[["land","Both land"],["dep","Both depart"],["after","Land after takeoff"],["xw","Crosswind"]];
+const choices=[["land","Both land"],["dep","Both depart"],["after","Land after takeoff"],["miss","Go-around"],["xw","Crosswind"]];
 const cases={
   land:["Land beyond the jet’s touchdown",
     "Note its final approach path and stay at or above it. Check the pavement you’ll have left beyond the jet’s touchdown point. If there’s too little room or you can’t keep clear, go around early."],
@@ -90,6 +90,29 @@ function spiral(dir){
   return dot(0,0,22,"#e66f4633",red+"70",.8)+dot(0,0,3,red)+
     `<g data-core="${dir}">${path(poly(pts),red,1.75)}${arrow(...pts.at(-3),x,y,red,1.3,5)}</g>`;
 }
+// A continuous flight path. The airliner bottoms out well above
+// the runway. The wake already shed keeps settling as it climbs away.
+// The slider is position in the illustration, never elapsed seconds.
+const progress=t=>t<32?"On final":t<52?"Power on":t<83?"Climbing":"Climbing away";
+function goAround(t){
+  const x=61+2.51*t;
+  const height=u=>143-.00304*(u-179)**2;
+  const along=(a,b)=>Array.from({length:36},(_,i)=>{
+    const u=i/35*b;
+    return [u,Math.min(182,height(u)+a*Math.min(57,(x-u)*.67))];
+  });
+  const left=x-14;
+  const flown=along(0,left);
+  const band=poly([...flown,...along(1,left).reverse()])+"Z";
+  const pitch=Math.max(-4,Math.min(15,(x-124)*.116));
+  return airfield()+path(band,"none",0,"#ff876e38")+
+    `<g stroke-dasharray="4 3">${many(3,i=>path(poly(along((i+1)/3,left)),red+"b5",1))}</g>`+
+    path(poly(flown),blue,2)+
+    label(13,22,"Jet path",blue,"start",14)+line(13,30,48,30,blue,2)+
+    label(347,22,"Possible wake",red,"end",14)+line(307,30,347,30,red,2,"4 3")+
+    transport(x,height(x),pitch,.88)+
+    label(180,219,t<32?"On final":t<52?"Wheels still above the runway":"Wake can linger over the runway",t<32?ink:gold,"middle",14);
+}
 const windName=v=>v?Math.abs(v)+" kt from "+(v>0?"left":"right"):"Calm";
 function rear(wind){
   const heading=wind>0?"Wind from left":wind<0?"Wind from right":"Calm";
@@ -114,13 +137,17 @@ function build(host,opts,phone,state){
   const F=frame(host,{cls:"principle wake-flow capin",heading:true,corners:{tl:"Wake turbulence",tr:"AIM 7-4"}});
   const plot=s("svg",{viewBox:"0 0 360 236",class:"full",role:"img"},F.stage);
   let clock=null;
-  let mode=state.mode??opts.mode??"land";
+  let mode=state.mode??opts.initial?.mode??opts.mode??"land";
   chips(F.ctrl,choices,mode,key=>{mode=key;draw();},{label:"Same-runway situation"});
   const wind=slider(F.ctrl,{label:"Crosswind",min:-8,max:8,value:state.wind??3,fmt:windName,oninput:draw});
+  const position=slider(F.ctrl,{label:"Jet position",min:0,max:100,value:state.position??72,fmt:progress,oninput:draw});
   function draw(){
-    const cross=mode==="xw", v=wind.value;
+    const cross=mode==="xw", missed=mode==="miss", v=wind.value;
     const windSide=v>0?"left":"right";
-    const [title,body]=cross?
+    const [title,body]=missed?
+      ["The jet never touches down",
+        "The wings keep producing lift, so the wake trail continues. Move the Jet position slider. The jet climbs away while the air it disturbed can sink onto the runway. After a larger aircraft’s low approach, missed approach or touch-and-go, allow at least two minutes before taking off or landing. Wait longer if needed."]:
+      cross?
       (!v?["The two cores spread apart",
           "Close to the surface each vortex tends to move outward at about 2 or 3 kt. Set 3 kt from the left. Which vortex now stays near the runway?"]:
         [Math.abs(v)<=5?`The ${windSide} vortex can linger`:"Both cores can drift downwind",
@@ -129,10 +156,15 @@ function build(host,opts,phone,state){
     wind.el.hidden=!cross;
     wind.el.style.display=cross?"":"none";
     wind.input.setAttribute("aria-valuetext",windName(v));
-    plot.innerHTML=cross?rear(v):profile(mode);
-    plot.setAttribute("aria-label",cross?`Rear view. ${windName(v)}. ${title}.`:
+    position.el.hidden=!missed;
+    position.el.style.display=missed?"":"none";
+    position.input.setAttribute("aria-valuetext",progress(position.value));
+    plot.innerHTML=missed?goAround(position.value):cross?rear(v):profile(mode);
+    plot.setAttribute("aria-label",missed?
+      `Go-around. ${progress(position.value)}. The wheels stay above the runway. ${position.value<46?"Wake trails the jet on final.":"Wake can settle over the runway behind the jet."}`:
+      cross?`Rear view. ${windName(v)}. ${title}.`:
       `${choices.find(([key])=>key===mode)[1]}. ${title}. ${mode==="dep"?"You rotate earlier and climb above the jet’s departure path.":""}`);
-    F.explain(`<div aria-live="polite"><b>${title}</b><p>${body}</p></div><p class="assumptions">${cross?"A snapshot of possible drift. Terrain and changing wind can move wake in other directions.":"Two flights at different times. The paths show where wake may form. Angles and distances are exaggerated."}</p>`);
+    F.explain(`<div aria-live="polite"><b>${title}</b><p>${body}</p></div><p class="assumptions">${missed?"Side view. The position slider shows the sequence, with no scale for distance or time.":cross?"A snapshot of possible drift. Terrain and changing wind can move wake in other directions.":"Two flights at different times. The paths show where wake may form. Angles and distances are exaggerated."}</p>`);
     if(cross) {
       clock??=sceneClock(F);
       const spirals=plot.querySelectorAll("[data-core]");
@@ -145,5 +177,5 @@ function build(host,opts,phone,state){
     }
   }
   draw();
-  return {destroy:()=>F.destroy(),snapshot:()=>({mode,wind:wind.value})};
+  return {destroy:()=>F.destroy(),snapshot:()=>({mode,wind:wind.value,position:position.value})};
 }

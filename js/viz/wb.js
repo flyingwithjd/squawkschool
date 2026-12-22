@@ -98,8 +98,9 @@ function notes(id,v,d) {
     `Ramp weight is ${digits(d.ramp.w)} lb. Subtract 8 lb for start, taxi and runup. Change Fuel burned to compare takeoff and landing.`];
 }
 
-export function mount(host,{draft={}}={}){
+export function mount(host,{draft={},initial}={}){
   const F=frame(host,{cls:"wb-lab"});
+  const taxiCase=initial?.taxiLb!=null;
   const choices=h("div",{class:"wb-options"});
   F.root.prepend(choices);
   const select=chips(choices,[["sample","Sample"],["heavy","Extra bag"],["trip","Fuel burn"],["utility","Utility"]],
@@ -132,7 +133,7 @@ export function mount(host,{draft={}}={}){
   const table=h("div",{class:"wbtable"}),fix=h("p",{class:"wb-fix",role:"status"});
   const detail=h("div",{class:"wb-assumptions"});
   const sheet=h("details",{class:"wbsheet"},h("summary",{class:"label"},"Empty weight and worksheet"),
-    settings,detail,fix,table,h("p",{},"Moment index = weight in pounds × arm in inches ÷ 1,000. The exercise starts with an 8 lb allowance for start, taxi and runup. Check trip fuel and reserves separately."));
+    settings,detail,fix,table,h("p",{},"Moment index = weight in pounds × arm in inches ÷ 1,000. The sample budgets 8 lb for start, taxi and runup. Check how much you actually used. Check trip fuel and reserves separately."));
   feedback.after(sheet);
   F.explain('Practice loading only. For a flight, use the airplane’s current records, actual arms and approved limits. <span class="src">C172S POH 2, 6</span>');
 
@@ -145,6 +146,7 @@ export function mount(host,{draft={}}={}){
   ]) controls[key]=slider(F.ctrl,{label,min:0,max,value:loads.sample[key],fmt:n=>n+" "+unit,oninput:()=>update(key)});
   controls.frontArm=slider(detail,{label:"Front arm",min:34,max:46,value:ARM.front,fmt:v=>v+" in",oninput:()=>update("front")});
   controls.taxiLb=slider(detail,{label:"Start + taxi",min:0,max:12,value:TAXI,fmt:v=>v+" lb",oninput:()=>update("taxiLb")});
+  if(taxiCase)sketch.after(controls.taxiLb.el);
   for(const [key,c] of Object.entries(controls)){
     c.input.addEventListener("focus",()=>refreshStation(key==="frontArm"?"front":key));
   }
@@ -158,11 +160,12 @@ export function mount(host,{draft={}}={}){
   }
   let current;
   function reset(id,state){
-    const v={frontArm:ARM.front,taxiLb:TAXI,...loads[id],...state};
+    const compare=taxiCase&&id==="sample";
+    const v={frontArm:ARM.front,taxiLb:compare?initial.taxiLb:TAXI,...loads[id],...state};
     empty.value=v.empty;index.value=v.index;
     controls.burn.input.max=maxBurn(v.fuel,v.taxiLb);
     for(const [key,control] of Object.entries(controls))control.set(v[key],false);
-    update((state&&draft.station)||({sample:"front",heavy:"bagA",utility:"bagA",trip:"burn"})[id]);
+    update((state&&draft.station)||({sample:compare?"taxiLb":"front",heavy:"bagA",utility:"bagA",trip:"burn"})[id]);
   }
   function update(key){
     const cap=maxBurn(controls.fuel.value,controls.taxiLb.value);

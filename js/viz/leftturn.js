@@ -71,10 +71,10 @@ function precession(pitch){
 }
 
 
-export function mount(host){
+export function mount(host,{initial}={}){
   const F=frame(host,{cls:"prop-effects principle capin",heading:true,corners:{tl:"Overhead",tr:"PHAK 5"}});
   const chart=s("svg",{viewBox:"0 0 360 245",class:"full",role:"img"},F.stage);
-  let mode="slip";
+  let mode=initial?.mode??"slip";
   chips(F.ctrl,[["torque","Torque"],["slip","Slipstream"],["pf","P-factor"],["gyro","Precession"]],mode,v=>{mode=v;draw();},{label:"Propeller effect"});
   const power=slider(F.ctrl,{label:"Power",min:10,max:100,step:5,value:80,fmt:n=>n+"%",oninput:draw});
   const angle=slider(F.ctrl,{label:"Axis above airflow",min:0,max:15,value:12,fmt:n=>n+"°",oninput:draw});

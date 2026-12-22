@@ -1,6 +1,6 @@
 // Taxiway and holding position markings (AIM 2-3-4, 2-3-5, 2-3-6; FAA hot spots). Plan view, schematic, not to scale.
 // Tap a marking; switch between taxiing out and exiting the runway to see which side of the hold line you are on.
-import {frame,chips,row,svg,tween,FAINT,FAINT2,INK} from "./base.js?v=c7741bf882";
+import {frame,chips,row,slider,svg,tween,FAINT,FAINT2,INK} from "./base.js?v=c7741bf882";
 import {s} from "../core/util.js?v=c7741bf882";
 import {T} from "./shapes.js?v=c7741bf882";
 import {zoomer} from "./zoom.js?v=c7741bf882";
@@ -129,8 +129,22 @@ export function mount(host,opts={}) {
   back.hidden=true;
   if(edges)wr.remove();
   else F.ctrl.prepend(wr);
+  // Let the student inspect the instant the cabin has crossed but
+  // the tail is still over the marking, even with reduced motion.
+  const exitStart=273,exitEnd=392;
+  const tailClear=y=>y-31>HOLD+4;
+  const progress=y=>tailClear(y)?"Tail clear":y>HOLD+11?"Mains past":y>HOLD-24?"Nose past":"Exiting";
+  let replayPose;
+  const replay=edges?null:slider(F.ctrl,{label:"Exit replay",min:exitStart,max:exitEnd,value:exitStart,fmt:progress,
+    oninput:y=>{stopPlane?.();replayPose?.(y);}});
+  if(replay){
+    replay.el.classList.add("exit-replay");
+    wr.after(replay.el);
+  }
   function clear(){
     stopPlane?.();
+    if(replay)replay.el.style.display="none";
+    replayPose=null;
     extremity.setAttribute("visibility","hidden");
     cue.replaceChildren();
     for(const [k,gg] of Object.entries(G)){
@@ -177,18 +191,24 @@ export function mount(host,opts={}) {
     F.caption(name,headline);
     F.explain(why);
   }
-  function walk(v){
+  function walk(v,still=false){
     if(v===focus)return full();
     mark(v);
     clear();
-    Z.to(WALK);
     const exit=v==="exit";
+    // Keep the sign, nose and tail visible at both ends of the scrub.
+    Z.to(exit?[743,HOLD,360]:WALK);
     // Overhead artwork is 100 units wide. Extreme nose/tail stations are
     // within 31 of its centre. The last stripe ends at HOLD + 4.
-    const end=exit?424:388;
+    const end=exit?exitEnd:388;
     let state="";
     const pose=y=>{
-      const clear=exit&&y-31>HOLD+4;
+      const clear=exit&&tailClear(Math.round(y));
+      if(exit){
+        const where=Math.round(y);
+        replay.set(where,false);
+        replay.input.setAttribute("aria-valuetext",progress(where));
+      }
       plane.setAttribute("transform",`translate(${TX} ${y}) rotate(${exit?180:0})`);
       const next=exit?(clear?"Tail clear":"Keep moving"):"Hold short";
       if(next===state)return;
@@ -201,12 +221,20 @@ export function mount(host,opts={}) {
         line(740,HOLD+4,750,HOLD+4,c,2)+line(850,HOLD+4,860,HOLD+4,c,2);
       F.caption(exit?"Exiting the runway":"Taxiing out",state);
     };
-    const start=exit?235:448;
-    pose(start);
-    stopPlane=tween({y:start},{y:end},exit?2200:1450,o=>pose(o.y));
+    const start=exit?exitStart:448;
+    if(exit){
+      replayPose=pose;
+      replay.el.style.display="";
+    }
+    if(still)pose(HOLD+21);
+    else{
+      pose(start);
+      stopPlane=tween({y:start},{y:end},exit?2200:1450,o=>pose(o.y));
+    }
     F.explain(exit?"Dashed lines first. The nose crosses while the tail still occupies the protected area. Continue until <b>every part</b> is beyond the marking.":"Solid lines first. Stop with room for the nose, even though your seat is farther back. At an operating tower, wait for explicit clearance.");
   }
-  if(opts.start&&INFO[opts.start])pick(opts.start);
+  if(!edges&&opts.initial?.exit==="mains")walk("exit",true);
+  else if(opts.start&&INFO[opts.start])pick(opts.start);
   else full();
   return { destroy: () => { stopPlane && stopPlane(); F.destroy(); } };
 }

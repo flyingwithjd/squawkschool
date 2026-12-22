@@ -57,6 +57,7 @@ export const reasoning = {
     source: "PHAK 12",
   },
   "wake": {
+    initial: {mode:"miss"},
     question: "The jet ahead goes around without touching down. Can it still leave a wake across the runway?",
     why: "It was supporting its weight with lift even over the runway. Its vortices can sink and drift. Allow at least two minutes after a larger aircraft’s missed approach and increase the interval whenever needed.",
     change: "The next jet lands long instead. Can you just land short of its touchdown point?",

@@ -155,6 +155,7 @@ export const reasoning = {
     source: "PHAK 10",
   },
   "calc": {
+    initial: {taxiLb:4},
     question: "How could the loading meet the ramp limit but fail the takeoff check?",
     why: "Ramp includes the fuel you plan to use before takeoff. From 2,558 lb you have to use at least 8 lb in this example to reach the 2,550 lb limit. If only 4 lb are used, takeoff weight is 2,554 lb.",
     change: "Instead of removing the 20 lb extra bag, move it from baggage A to the front. Does that solve the weight problem?",

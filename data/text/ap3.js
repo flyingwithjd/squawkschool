@@ -34,6 +34,7 @@ export default {
 
 export const reasoning = {
   "hold": {
+    initial: {exit:"mains"},
     question: "Why is “nosewheel past the stripes” a poor test for reporting clear?",
     why: "The holding position protects the space an arriving or departing airplane may need. When your nose reaches the far side, the rest of your airplane may still be in that space.",
     change: "Your main wheels have crossed, but the tail is over the last stripe. Report clear?",

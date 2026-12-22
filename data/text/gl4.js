@@ -151,6 +151,7 @@ export const reasoning = {
     source: "AIM 4-4-15",
   },
   "row": {
+    initial: {scene:"head"},
     question: "How can two pilots both turn right and move away from each other?",
     why: "In a head-on meeting their noses point in opposite directions. Each pilot’s right side lies on the other side of the original line of flight. Both must alter course to the right.",
     change: "You’re catching another airplane from behind instead. Do both pilots turn?",

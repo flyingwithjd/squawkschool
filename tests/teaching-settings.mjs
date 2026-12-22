@@ -22,6 +22,41 @@ await diagramTest(async({p,press,fit})=>{
   };
   const button=(f,name)=>press(f.getByRole("button",{name,exact:true}));
 
+  const head=await visit("gl4/row",".rowv");
+  assert.equal(await head.locator('[data-v="head"]').getAttribute("aria-pressed"),"true");
+  await visit("gl3/vortex",".wake-flow",/3 kt from left/);
+  const wake=await visit("wx3/wake",".wake-flow",/Go-around.*Climbing/);
+  const jet=wake.getByRole("slider",{name:"Jet position"});
+  for(const t of [0,32,45,72,100]){
+    await jet.fill(String(t));
+    await fit(wake,44);
+    await check(wake,t<46?/Wake trails the jet/:/Wake can settle/);
+  }
+  await button(wake,"Both land");
+  assert.ok(await jet.isHidden());
+  await button(wake,"Crosswind");
+  assert.equal(await wake.getByRole("slider").count(),1);
+  await visit("gl3/left",".prop-effects",/descending blade/i);
+  await visit("gl3/drag",".drag-cost",/62 knots/);
+  const wb=await visit("gl5/calc",".wb-lab");
+  const taxi=wb.getByRole("slider",{name:"Start + taxi",exact:true});
+  assert.equal(await taxi.inputValue(),"4");
+  const takeoffWeight=wb.locator(".wb-points b").first();
+  assert.match(await takeoffWeight.innerText(),/2,554 lb/);
+  await taxi.fill("8");
+  assert.match(await takeoffWeight.innerText(),/2,550 lb/);
+  await button(wb,"Sample");
+  assert.equal(await taxi.inputValue(),"4");
+  const exit=await visit("ap3/hold",".hm");
+  const slide=exit.getByRole("slider",{name:"Exit replay"});
+  assert.equal(await slide.getAttribute("aria-valuetext"),"Mains past");
+  for(const y of [273,340,365,366,392,351]){
+    await slide.fill(String(y));
+    assert.equal(await exit.locator(".taxi-cue").textContent(),y>365?"Tail clear":"Keep moving");
+  }
+  await button(exit,"Zoom out to the full view");
+  assert.ok(await slide.isHidden());
+
   const attitude=await visit("gl1/insts",".instp");
   const gauge=id=>attitude.locator('[data-v="'+id+'"] .ip-read');
   await gauge("vsi").getByText("+500 fpm").waitFor();

@@ -129,6 +129,7 @@ export const reasoning = {
     source: "PHAK 4, 5",
   },
   "drag": {
+    initial: {speed:62},
     question: "Why can it take more power to fly slower?",
     why: "In level flight the wing still has to support the load. With less airspeed it needs a higher lift coefficient, usually from a higher angle of attack. Induced drag grows. Far enough down the slow side of the power curve, that cost outweighs the drop in parasite drag.",
     change: "You slow down from fast cruise while holding altitude. Does required power rise immediately?",
@@ -145,6 +146,7 @@ export const reasoning = {
     source: "PHAK 5, 11",
   },
   "vortex": {
+    initial: {mode:"xw"},
     question: "Why might a light crosswind make one runway edge more dangerous after a large airplane lands?",
     why: "The two vortices descend, then tend to spread out near the ground. A light crosswind can oppose the outward motion of the upwind vortex, leaving it over the pavement. The other one may travel toward a parallel runway.",
     change: "The wind is now from the right. Which vortex could linger on the runway?",
@@ -162,6 +164,7 @@ export const reasoning = {
     source: "PHAK 5 · POH 5",
   },
   "left": {
+    initial: {mode:"pf"},
     question: "Why can a small change of pitch change the right rudder you need at high power?",
     why: "At a high positive angle between the propeller axis and the oncoming air, the descending blade on this 172’s right takes a more effective bite. Its extra thrust acts to the right of the CG and yaws the nose left. That part of the effect is P-factor.",
     change: "If the propeller axis lines up with the oncoming air, will every left-turning tendency disappear?",

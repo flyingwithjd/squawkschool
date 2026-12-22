@@ -35,7 +35,7 @@ function chart(w,height,v,selected){
     ordered.map(([k,,color])=>dot(x(v),y(values[k]),k===selected?5:3.7,color,bg,1.65)).join("")+
     (v===100?dot(x(v),y(.5),2,selected==="induced"?green:blue):"");
 }
-export function mount(host){
+export function mount(host,{initial}={}){
   const F=frame(host,{cls:"principle drag-cost capin",heading:true,corners:{tl:"Drag vs airspeed",tr:"PHAK 5, 11"}});
   const svg=s("svg",{class:"full",role:"img"},F.stage);
   const title=h("b"), detail=h("p");
@@ -43,7 +43,7 @@ export function mount(host){
     h("p",{class:"assumptions"},"Each value is a multiple of minimum total drag. This example holds weight, air density and configuration fixed in steady level flight. The curve leaves out the stall limit."));
   F.explainEl.style.display="";
   let selected="total";
-  const speed=slider(F.ctrl,{label:"Airspeed",min:lo,max:hi,value:ref,fmt:v=>v+" kt",oninput:render});
+  const speed=slider(F.ctrl,{label:"Airspeed",min:lo,max:hi,value:initial?.speed??ref,fmt:v=>v+" kt",oninput:render});
   chips(F.ctrl,series.map(([key,title])=>[key,title]),selected,v=>{selected=v;render();},{label:"Highlight curve"});
   function render(){
     const w=F.stage.clientWidth, height=F.stage.clientHeight, v=speed.value;
