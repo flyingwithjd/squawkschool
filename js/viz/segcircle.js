@@ -5,16 +5,16 @@
 // AC 150/5345-27F 3.2.2 (sock fully extends at 15 kt) and 3.5 (swings to the wind within 5 deg at 3 kt or more).
 // Both fields have 9-27. A keeps both patterns north and B keeps them south.
 import { paintNumber } from "./number-paint.js?v=c7741bf882";
-import { path,box,group } from "./plot.js?v=c7741bf882";
+import { path,box,group,line,dot,many } from "./plot.js?v=c7741bf882";
 // Runway choice has a dead band: within 5 deg of a direct crosswind the shown runway is kept (no flip-flop at 360/180).
 import { frame, chips, slider, svg, loop, ACC, FAINT, FAINT2, INK } from "./base.js?v=c7741bf882";
 import { h, s, reduced } from "../core/util.js?v=c7741bf882";
-import { T } from "./shapes.js?v=c7741bf882";
+import { T,topPlane } from "./shapes.js?v=c7741bf882";
 const D2R = Math.PI / 180, BAND = 5;
 // two compositions: wide (16:9 stage) and narrow (phones, taller stage); everything is placed from these numbers
 const LAY = {
-  wide: { W: 1600, H: 900, rx0: 440, rx1: 1160, ry: 400, rw: 56, dy: 130, bx0: 230, bx1: 1370, cr: 70, cx: 800, cy: 700, R: 96, gap: 16, lsi: 88, tpi: 58, iw: 13, num: 40, lab: 24, leg: 24, vs: 7, sockL: 82, tetS: 1 },
-  narrow: { W: 1000, H: 880, rx0: 250, rx1: 750, ry: 375, rw: 52, dy: 135, bx0: 70, bx1: 930, cr: 56, cx: 500, cy: 670, R: 74, gap: 14, lsi: 70, tpi: 46, iw: 11, num: 38, lab: 33, leg: 33, vs: 6, sockL: 64, tetS: 0.85 },
+  wide: { W: 1600, H: 900, rx0: 440, rx1: 1160, ry: 400, rw: 56, dy: 130, bx0: 230, bx1: 1370, cr: 70, cx: 800, cy: 713, R: 111, gap: 23, lsi: 76, tpi: 54, iw: 14, lab: 30, leg: 30, vs: 5.5, sockL: 91, tetS: 1.33 },
+  narrow: { W: 1000, H: 880, rx0: 250, rx1: 750, ry: 375, rw: 52, dy: 135, bx0: 70, bx1: 930, cr: 56, cx: 500, cy: 692, R: 103, gap: 21, lsi: 69, tpi: 48, iw: 13, lab: 34, leg: 34, vs: 4.95, sockL: 86, tetS: 1.27 },
 };
 const n180 = (a) => ((a % 360) + 540) % 360 - 180;           // -180..180
 const pt = (b, r) => [Math.sin(b * D2R) * r, -Math.cos(b * D2R) * r];   // compass bearing -> screen vector
@@ -42,16 +42,31 @@ export function mount(host, opts = {}) {
     L=south?{...layout,ry:layout.H-layout.ry,dy:layout.H-layout.dy,cy:layout.H-layout.cy}:layout;
     if(el)el.remove();
     el = svg(F.stage, `0 0 ${L.W} ${L.H}`); el.classList.add("seg-svg"); E = {};
-    const cid = "segclip" + Math.random().toString(36).slice(2, 7); s("clipPath", { id: cid }, el.querySelector("defs")).appendChild(s("rect", { x: 0, y: 0, width: L.W, height: L.H }));
+    const cid = "segclip" + Math.random().toString(36).slice(2, 7);
+    const cut=s("clipPath", { id: cid }, el.querySelector("defs"));
     const root = s("g", {}, el);
     const pad=s("g",{},root),mid=L.W/2,band=L.rw*.67;
     // Clear of the flight path, a parallel taxiway helps anchor the plan view.
     const pavement=(south?-1:1), apronY=L.ry+pavement*L.rw*1.7;
     const a=L.rx0+24,b=L.rx1-24;
     const center=`M${a} ${L.ry} V${apronY-pavement*20} q0 ${pavement*20} 20 ${pavement*20} H${b-20}q20 0 20 ${-pavement*20} V${L.ry}M${mid} ${apronY}V${L.ry}`;
+    const turnOff=pavement*L.rw;
+    const split=L.ry+pavement*L.rw*2.53;
+    const ramp=box(a+46,apronY-26,b-a-92,52,"#274056","#41586e",5)+
+      many(4,i=>group(
+        box(-17,-10,34,20,"#415973","#64819a",1)+line(-16,-1,16,-1,"#91a4b4",2)+
+        line(-13,8,12,8,"#162537",4),
+        a+70+i*42,apronY+pavement*20,south?0:180))+
+      many(3,i=>group(path("M-9 -7V6H9V-7M0 6V12","#ac935b",2),b-68-i*32,apronY+pavement*15,south?180:0));
+    const hold=path("M-12 3H12M-12 8H12","#eac570",2)+
+      many(2,i=>line(-12,-2-i*5,12,-2-i*5,"#eac570",2,"4 3"));
     pad.innerHTML=box(L.rx0-25,L.ry-band,L.rx1-L.rx0+50,band*2,"#192934","#2c4355",18)+
-      path(center,"#32495d",22)+path(center,"#b19660",2);
-    // wind streamlines: short arrows in rows, rotated to the wind; one transform per frame drifts them downwind
+      path(center,"#32495d",22)+ramp+path(center,"#b19660",2)+
+      [a,mid,b].map(x=>group(hold,x,L.ry+turnOff,south?180:0)).join("")+
+      box(0,south?0:split,L.W,south?split:L.H-split,"#0c1826","none",0)+line(0,split,L.W,split,"#31455a",2);
+    // Clip the drifting wind arrows to the airport, leaving the enlarged
+    // segmented circle undisturbed on the other side of the rule.
+    s("rect",{x:0,y:south?split:0,width:L.W,height:south?L.H-split:split},cut);
     const wg = s("g", { "clip-path": `url(#${cid})` }, root); E.wrot = s("g", {}, wg); E.wmov = s("g", {}, E.wrot);
     const span = Math.hypot(L.W, L.H) / 2 + 240;
     let dd = ""; for (let y = -span; y <= span; y += 140) for (let x = -span - 220; x <= span; x += 220) { const o = (Math.round(y / 140) % 2) * 110 + x;
@@ -59,7 +74,7 @@ export function mount(host, opts = {}) {
     s("path", { d: dd, fill: "none", stroke: INK, "stroke-opacity": 0.12, "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" }, E.wmov);
     // runway 9-27: edges, threshold bars, numbers read by the pilot landing on each end, dashed centerline
     const { rx0, rx1, ry, rw } = L, g = s("g", {}, root);
-    s("rect", { x: rx0, y: ry - rw / 2, width: rx1 - rx0, height: rw, fill: "#121214", stroke: FAINT2, "stroke-width": 2 }, g);
+    s("rect", { class:"seg-runway", x: rx0, y: ry - rw / 2, width: rx1 - rx0, height: rw, fill: "#1d2f42", stroke: "#7a93aa", "stroke-width": 2 }, g);
     for (const [x, k] of [[rx0 + 10, 1], [rx1 - 10, -1]]) for (let i = 0; i < 4; i++) { const yy = ry - rw / 2 + 7 + i * (rw - 14) / 3; s("line", { x1: x, y1: yy, x2: x + k * 18, y2: yy, stroke: FAINT2, "stroke-width": 3 }, g); }
     for(const [number,x,angle] of [["9",rx0+38,90],["27",rx1-38,-90]]){
       const panel = s("g",{},g);
@@ -69,17 +84,23 @@ export function mount(host, opts = {}) {
     s("line", { x1: rx0 + 96, y1: ry, x2: rx1 - 96, y2: ry, stroke: FAINT2, "stroke-width": 3, "stroke-dasharray": "34 26" }, g);
     // traffic pattern (active runway), leg labels, airplane
     E.pat = s("path", { d: "", fill: "none", stroke: ACC, "stroke-width": 3, "stroke-opacity": 0.75, "stroke-dasharray": "2 10", "stroke-linecap": "round" }, root);
+    root.insertBefore(E.pat,g);
     E.trace=s("g",{"aria-hidden":"true"},root);
     E.legs = {}; for (const k of ["downwind", "base", "final"]) E.legs[k] = T(root, 0, 0, k, { anchor: "middle", size: L.leg, op: 0.6 });
-    // The readout gives the numbers. Keep this view clear for reading the runway.
-    // component vectors from midfield: wind (dashed), headwind along the runway, crosswind across it
-    const vg = s("g", {}, root); const ar = (dash) => s("line", { x1: 0, y1: 0, x2: 0, y2: 0, stroke: INK, "stroke-width": 3.3, "stroke-linecap": "round", "marker-end": "url(#ahw)", ...(dash ? { "stroke-dasharray": "10 9", "stroke-opacity": 0.55 } : {}) }, vg);
-    E.vW = ar(true); E.vH = ar(false); E.vX = ar(false);
-    E.plane = s("g", {}, root); s("path", { d: "M22,0 L12,-3 L4,-3 L2,-22 L-4,-22 L-6,-3 L-16,-3 L-20,-9 L-24,-9 L-22,0 L-24,9 L-20,9 L-16,3 L-6,3 L-4,22 L2,22 L4,3 L12,3 Z", fill: ACC, stroke: "#cfe0ff", "stroke-width": 1.5, filter: "url(#gw)" }, E.plane).setAttribute("transform", `scale(${L.W > 1200 ? 1.35 : 1.45})`);
+    // The projected wind triangle fits inside the circuit. It never
+    // obscures the runway or crosses the moving airplane.
+    E.wind=s("g",{class:"seg-wind","aria-hidden":"true"},root);
+    E.plane = s("g", {class:"seg-aircraft"}, root);
+    const icon=topPlane(E.plane,{stroke:"#fff1c9",fill:ACC,w:29});
+    icon.setAttribute("transform","rotate(90) scale(.087)");
     // segmented circle: 12 segments, landing strip indicators in line with the runway, L-shaped traffic pattern indicators at the outer ends
     const { cx, cy, R } = L, c = s("g", {}, root);
-    for (let i = 0; i < 12; i++) { const P = (a) => [cx + R * Math.sin(a * D2R), cy - R * Math.cos(a * D2R)]; const [x0, y0] = P(i * 30 + 4), [x1, y1] = P(i * 30 + 26);
-      s("path", { d: `M${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1}`, stroke: FAINT2, "stroke-width": 11, fill: "none" }, c); }
+    // Individual rectangular panels, with air between them as seen
+    // from above. Keep the outline separate from both L-shaped arms.
+    c.innerHTML=dot(cx,cy,R-13,"#122334","#2c4256",1.6)+many(16,i=>{
+      const a=i*22.5+11.25,[x,y]=pt(a,R);
+      return group(box(-12,-5.5,24,11,"#a0b6c8","none",0),cx+x,cy+y,a);
+    });
     // AC 150/5340-5D Fig. 1: each landing strip indicator (16-24 ft) sits 4-12 ft outside the circle in line with the runway; the
     // traffic pattern indicator (12-20 ft, shorter) is joined at its outer end at a right angle, making an L. Mentally enlarged
     // (AIM 4-3-4), the long in-line arm is final and the short arm is base. 27's approach end is east and its base arm points
@@ -89,10 +110,13 @@ export function mount(host, opts = {}) {
       const xe2 = xe;
       E.ind[k].t = T(c, xe2 + sg * 42, cy + L.lab * 0.35, k+" · "+turn(k), { anchor: sg > 0 ? "start" : "end", size: L.lab, op: 0.73 }); }
     // wind sock (big end into the wind, fills with speed) and tetrahedron (small end toward the landing direction)
-    E.sock = s("g", {}, root); E.limp = s("circle", { r: 9, fill: "none", stroke: INK, "stroke-width": 3, "stroke-opacity": 0.7 }, E.sock);
-    E.cone = s("g", {}, E.sock); E.coneP = s("path", { d: "", fill: "#ee8c49", stroke: INK, "stroke-width": 3, "stroke-linejoin": "round" }, E.cone); E.stripes = s("path", { d: "", stroke: INK, "stroke-width": 2, "stroke-opacity": 0.6 }, E.cone);
+    E.sock = s("g", {class:"seg-sock"}, root);
+    E.limp = s("g", {class:"seg-limp"}, E.sock);
+    E.limp.innerHTML=dot(0,0,15,"#945533",INK,3)+dot(0,0,9,"#452c20")+
+      path("M-10 9L-6 17L1 14L7 18L12 10","#ee8c49",4);
+    E.cone = s("g", {class:"seg-cone"}, E.sock); E.coneP = s("path", { d: "", fill: "#ee8c49", stroke: INK, "stroke-width": 3, "stroke-linejoin": "round" }, E.cone); E.stripes = s("path", { d: "", stroke: INK, "stroke-width": 2, "stroke-opacity": 0.6 }, E.cone);
     s("circle", { r: 5, fill: INK }, E.sock);
-    E.tet = s("g", {}, root);
+    E.tet = s("g", {class:"seg-tet"}, root);
     E.tet.innerHTML=path("M-38 -32L52 0L-38 32Z",INK,3,"#ce914c")+
       path("M-38 32L-16 0L52 0Z",INK,2,"#804e28")+path("M-38 -32L-16 0L-38 32Z",INK,2,"#593f2c");
     E.tetT = T(root, 0, 0, "Landing", { anchor: "middle", size: L.lab, op: 0.88 });
@@ -141,18 +165,20 @@ export function mount(host, opts = {}) {
   function update() {
     st = choose(wdir, wkt, use); use = st.use; const lab = turn(use);
     F.root.dataset.field=south?"B":"A";
-    el.setAttribute("aria-label",`Field ${south?"B":"A"}. Runway ${use}. ${lab} traffic, downwind on the ${south?"south":"north"} side.`);
+    const wind=wkt?`Wind from ${wdir} degrees at ${wkt} knots.`:"Calm wind. The sock hangs limp.";
+    const direction=showTet?` Tetrahedron pointing ${use==="27"?"west":"east"}.`:"";
+    el.setAttribute("aria-label",`Field ${south?"B":"A"}. ${wind} Showing Runway ${use}, ${lab} traffic, downwind on the ${south?"south":"north"} side.${direction}`);
     F.root.dataset.rw = use; F.root.dataset.state = st.state; F.root.dataset.hd = st.hd; F.root.dataset.xd = st.xd;
     // highlight: active runway number + its indicator; everything else stays white
     E.n27.setAttribute("color", use === "27" ? ACC : INK); E.n9.setAttribute("color", use === "9" ? ACC : INK);
     for (const k of ["27", "9"]) { const on = k === use; E.ind[k].forEach((l) => { l.setAttribute("stroke", on ? ACC : FAINT2); on ? l.setAttribute("filter", "url(#gw)") : l.removeAttribute("filter"); }); E.ind[k].t.setAttribute("fill", on ? ACC : INK); E.ind[k].t.setAttribute("opacity", on ? 1 : 0.6); }
     if (!E.path || E.path.u !== use) { E.path = pattern(use); E.path.u = use; E.pat.setAttribute("d", E.path.d); placeLegs(); E.legNow = ""; }
     // sock + tetrahedron placement (tetrahedron takes the circle's center when shown)
-    const sockAt = showTet ? [L.cx + L.R * 3.18, L.cy + (south?-1:1)*(L.R + 28)] : [L.cx, L.cy];
+    const sockAt = showTet ? [L.cx-115,(L.ry+L.dy)/2] : [L.cx,L.cy];
     E.sock.setAttribute("transform", `translate(${sockAt[0]} ${sockAt[1]})`); drawSock(0);
     E.tet.style.display = E.tetT.style.display = showTet ? "" : "none";
     E.tet.setAttribute("transform", `translate(${L.cx} ${L.cy}) rotate(${use === "27" ? 180 : 0}) scale(${L.tetS})`); E.tetT.setAttribute("x", L.cx); E.tetT.setAttribute("y", L.cy + (south?-L.R-L.lab*.72:L.R+L.lab*1.52));
-    // wind: streamlines and component vectors
+    // Wind and the matching sock move toward the same end of the airport.
     E.wrot.style.display = wkt > 0 ? "" : "none"; E.wrot.setAttribute("transform", `translate(${L.W / 2} ${L.H / 2}) rotate(${wdir + 90})`);
     vectors(); readouts(lab); words(lab); frameFn(performance.now(), !running || reduced());
   }
@@ -168,12 +194,19 @@ export function mount(host, opts = {}) {
       group(arrow,bx0+(bx1-bx0)*.27,dy,along<0?0:180)+
       group(arrow,end+axSign*19,L.cy-travel*L.tpi*.48,travel*90,.8)+
       group(arrow,end-axSign*L.lsi*.45,L.cy+travel*19,along<0?180:0,.8);
-    set(E.legs.downwind,(bx0+bx1)/2,dy+L.leg*(south?1.68:-.9)); set(E.legs.base, bx + (east ? -1 : 1) * L.leg * 1.0, (dy + ry) / 2); E.legs.base.setAttribute("text-anchor", east ? "end" : "start");
+    set(E.legs.downwind,(bx0+bx1)/2,dy+L.leg*(south?2.35:-1.68)); set(E.legs.base, bx + (east ? -1 : 1) * L.leg * 1.0, (dy + ry) / 2); E.legs.base.setAttribute("text-anchor", east ? "end" : "start");
     set(E.legs.final, (bx + ax) / 2 + (east ? 18 : -18), ry + (south?-L.rw/2-L.leg*.56:L.rw/2+L.leg*1.4)); }
   function set(t, x, y) { t.setAttribute("x", x); t.setAttribute("y", y); }
-  function vectors() { const ox = (L.rx0 + L.rx1) / 2, oy = L.ry, [wx, wy] = pt(wdir + 180, wkt * L.vs);
-    const line = (a, x2, y2, show) => { a.style.display = show ? "" : "none"; a.setAttribute("x1", ox); a.setAttribute("y1", oy); a.setAttribute("x2", x2); a.setAttribute("y2", y2); };
-    line(E.vW, ox + wx, oy + wy, Math.hypot(wx, wy) > 16 && Math.abs(wx) > 8 && Math.abs(wy) > 8); line(E.vH, ox + wx, oy, Math.abs(wx) > 16); line(E.vX, ox, oy + wy, Math.abs(wy) > 16);
+  function vectors(){
+    const [wx,wy]=pt(wdir+180,wkt?Math.max(21,wkt*L.vs):0);
+    const d=Math.hypot(wx,wy),ox=L.cx+(showTet?80:0),oy=(L.dy+L.ry)/2;
+    const x=ox-wx/2,y=oy-wy/2;
+    const guides=Math.min(Math.abs(wx),Math.abs(wy))>9?
+      path(`M${x} ${y}h${wx}v${wy}`,"#81a2c1",3):"";
+    const tip=Math.min(16,d*.4);
+    E.wind.innerHTML=wkt?guides+group(
+      line(0,0,d-tip*.74,0,INK,4)+dot(0,0,3.8,INK)+
+      path(`M${d-tip} ${-tip*.58}L${d} 0L${d-tip} ${tip*.58}Z`,INK,1,INK),x,y,wdir+90):"";
   }
   function readouts(lab) {
     RO.rw(use, st.state === "into" ? "runway" : "runway shown");
@@ -184,10 +217,10 @@ export function mount(host, opts = {}) {
   function words(lab) { const dir = String(wdir).padStart(3, "0") + "°", src = `<span class="src">AIM 4-3-4 · AC 90-66C 11.5 · AC 150/5345-27F</span>`;
     const shown = `The diagram shows Runway ${use} with ${lab} traffic.`;
     const light = wkt>0&&wkt<3?" Below 3 kt the windsock may be unreliable.":wkt>=15?" This sock is fully extended. Stronger winds can give the same picture.":"";
-    const tet=showTet?" The tetrahedron’s tip shows the example landing direction. It can be set by hand. Use the sock for wind and check the designated runway in calm conditions.":"";
+    const tet=showTet?" The tetrahedron points in the landing direction. The windsock beside the white arrow shows the wind.":"";
     if(st.state==="calm"){
       F.caption("Wind calm","Calm wind");
-      F.explain(`The sock hangs limp. Check for traffic and a designated calm-wind runway. ${shown}${tet} ${src}`);
+      F.explain(`The sock hangs limp. Check for traffic and a designated calm-wind runway. ${shown}${showTet?" The tetrahedron can point away from the designated calm-wind runway.":""} ${src}`);
       return;
     }
     const wind=`Wind ${dir} at ${wkt} kt`;

@@ -43,6 +43,22 @@ await diagramTest(async({p:pg,open,width:w,fit})=>{
       if (txt("tp") !== (side === "right" ? "Right" : "Left")) probs.push(`${tag}: pattern readout ${txt("tp")}`);
       const ex = v.querySelector(".explain").textContent; if (want !== "into" && /most nearly into the wind: runway/.test(ex)) probs.push(`${tag}: explain picks a runway by wind in ${want}`);
       if (want === "into" && !ex.includes(`runway ${rw}, ${hd} kt headwind`)) probs.push(`${tag}: explain does not match components`);
+      // Wind flows from the selected bearing toward the sock's tip. At
+      // calm, fold the sock and hide the arrow. The tetrahedron always
+      // faces down the selected runway, even in a direct crosswind.
+      const cone=v.querySelector(".seg-cone"),ind=v.querySelector(".seg-tet");
+      const heading=el=>{
+        const m=el.transform.baseVal.consolidate().matrix;
+        return Math.atan2(m.b,m.a)/D;
+      };
+      if((cone.style.display!=="none")!==(kt>0))probs.push(tag+" sock extension");
+      if(ind.style.display!=="none" && Math.abs(n180(heading(ind)-(rw==="27"?180:0)))>.1)probs.push(tag+" wrong landing direction");
+      const wind=v.querySelector(".seg-wind"),arr=wind.querySelector("g");
+      if(kt){
+        if(!arr||Math.abs(n180(heading(arr)-(wd+90)))>.1||Math.abs(n180(heading(cone)-(wd+90)))>4.1)probs.push(tag+" reversed wind");
+        const shaft=wind.getBoundingClientRect(),strip=v.querySelector(".seg-runway").getBoundingClientRect();
+        if(shaft.top<strip.bottom&&shaft.bottom>strip.top)probs.push(tag+" wind over runway");
+      }else if(arr)probs.push(tag+" arrow in calm wind");
       // SVG labels: inside the stage, never overlapping
       const S = sr(), T = [...v.querySelectorAll("svg text")].filter((t) => t.textContent.trim() && getComputedStyle(t).display !== "none").map((t) => ({ t: t.textContent, r: t.getBoundingClientRect() }));
       for (const a of T) if (a.r.left < S.left - 1 || a.r.right > S.right + 1 || a.r.top < S.top - 1 || a.r.bottom > S.bottom + 1) probs.push(`${tag}: "${a.t}" outside stage`);
