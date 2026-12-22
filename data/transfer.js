@@ -2,6 +2,46 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "mn1-13": [
+    "In a small airplane certificated under Part 23 in 2001, a pilot says the anticollision system is only on the night list. Check that claim for day VFR.",
+    "Check the approved system under the day rule for this airplane too", "Check the approved system only when the pilot plans night operations",
+    "The small civil airplane here was certificated under Part 23 after March 11, 1996. See §91.205(b)(11) and check the other requirements for this airplane.", "§91.205(b)(11)"
+  ],
+  "mn1-07": [
+    "A pilot is still angry after a confrontation and wants to prove a point. Which IMSAFE question addresses the anger itself?",
+    "Emotion, because the argument may affect judgment", "Fatigue, because the argument demands attention",
+    "An intense emotion can bias a risk decision even after a full night of sleep. Resolve the issue and reassess fitness before flying.", "PHAK 2"
+  ],
+  "mn1-06": [
+    "A U.S. aircraft station is carried voluntarily and flies and communicates only domestically. How is it normally licensed?",
+    "By rule, without an individual station license", "By the pilot’s restricted radio operator permit",
+    "Voluntary carriage and entirely domestic flights and communications meet the licensing-by-rule conditions in §87.18(b). The operator’s permit is separate.", "47 CFR 87.18(b)"
+  ],
+  "mn1-08": [
+    "You have a reachable landing site after a power loss. Workload permits an emergency call now, before the checklist is complete. Should you wait for D in ABCDE?",
+    "Declare distress now while protecting the glide and landing option", "Complete every checklist item before making the emergency call",
+    "Declare as soon as practicable. The reminder helps organize tasks. Aircraft control and the landing plan remain priorities throughout.", "AIM 6-3 · AFH 18"
+  ],
+  "mn1-25": [
+    "After a run-up interruption you recall saying “seats,” but one passenger’s belt is open. What evidence completes the check?",
+    "Seeing the seat secure and restraints correctly fastened", "Recalling that you read the item and heard a reply",
+    "Confirm the actual cabin condition. If an interruption leaves doubt, return to a known point on the written checklist and repeat the affected items.", "AFH 2 · §91.107"
+  ],
+  "mn1-27": [
+    "At a towered airport you’ve verified the code and altitude reporting. Tower says “line up and wait.” What does action allow?",
+    "Line up as cleared and wait for a takeoff clearance", "Start the takeoff once you can see the runway is clear",
+    "The memory aid doesn’t grant takeoff authority. Continue to scan, and wait for the separate clearance.", "AIM 4-3 · §91.129"
+  ],
+  "mn1-29": [
+    "Your true heading after correcting for wind is 164°. Local variation is 6° west. Which magnetic heading goes into the compass card?",
+    "170° magnetic", "158° magnetic",
+    "Add west variation when converting from true to magnetic. Use the compass card for the resulting magnetic heading.", "PHAK 16"
+  ],
+  "mn1-31": [
+    "You’ve told ATC you’re unsure of position. Which detail would help a controller narrow down where to look?",
+    "Last confirmed position, time over it, heading and altitude", "Planned destination, planned arrival time and parking request",
+    "State what you actually know. Details of the last fix and your motion since then help narrow the search. Give additional information as requested and workload allows.", "AIM 6-2-1 · PHAK 16"
+  ],
   "ad2-14": [
     "You switch to an into-wind runway and receive new taxi instructions. What should happen next in 3P?",
     "Look for new hazards, including any runway crossing and the usable length", "Finish taxiing before evaluating the decision because the wind is favorable",

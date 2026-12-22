@@ -279,4 +279,20 @@ function p3(i){
       arrow(10,45,41,45,gold,2,6)+arrow(68,45,101,45,gold,2,6)+note("Runway 9","Wind from right"));
 }
 
-export const decisions={p3,pave,care,team,p5,decide,pitfalls,safety,anc,imsafe};
+function attitudes(i){
+  switch(i){
+    case 0:return ticklist(47,55,1.17,2)+path("M75 42L108 9M75 9L108 42",red,3)+
+      note("Rejecting a rule","What’s it for?");
+    case 1:return clock(41,52,1.14,11,58)+many(2,k=>group(path("M0 -16L14 0 0 16",gold,2.9),82+k*14,51))+
+      note("Must act now?","Think first");
+    case 2:return sky(0,53)+cloud(80,34,1.12,"#374f6a",steel)+
+      path("M73 50L62 64H70L62 78L85 59H75L86 50Z",gold,1,gold)+aircraft(25,11,44).repeat(2)+
+      note("Bad luck for others?","You’re exposed too");
+    case 3:return aircraft(47,23,70).repeat(2)+
+      profile(21,74,.34,{tied:true})+profile(50,80,.44,{coat:true})+sock(78,83,.81)+
+      note("An audience","Stay within limits");
+    case 4:return avionics(label(-10,-7,"APP",dim)+label(-10,16,"126.5",gold,"middle",18))+
+      note("Out of options?","Ask for help");
+  }
+}
+export const decisions={attitudes,p3,pave,care,team,p5,decide,pitfalls,safety,anc,imsafe};

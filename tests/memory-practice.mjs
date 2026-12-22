@@ -21,6 +21,7 @@ try {
     await card.locator("summary").first().waitFor();
     await click(card.locator("summary").first());
     assert.ok(await card.locator("details[open] .mn-w").isVisible());
+    await card.locator("details[open] .mn-scene svg").waitFor();
     await click(card.getByRole("button",{name:"Try 3 situations"}));
     await card.locator("select").selectOption("arrow");
     assert.equal(await card.locator('[data-v="practice"]').getAttribute("aria-pressed"),"true");
@@ -39,6 +40,7 @@ try {
 
     const stats=await card.evaluate(async root=>{
       const {SETS,mount}=await import("./js/viz/mnemo.js");
+      const {addMemoryScene}=await import("./js/viz/memory-scenes.js");
       const host=root.parentElement;
       const error = message=>{ throw new Error(message); };
       const checkFit=(el,label)=>{
@@ -55,8 +57,16 @@ try {
           found.click();
         };
         if (!s.items.every(x=>x.length===4 && x.every(Boolean))) error(k+" no cue");
-        for (const row of $$("details")) {
+        const art=[];
+        for (const [index,row] of $$("details").entries()) {
           row.open=true;
+          // Toggle events are posted after this synchronous traversal.
+          // Render each card now and compare with the live practice answer.
+          addMemoryScene(row,k,index);
+          const view=row.querySelector(".mn-scene svg");
+          if(!view||!view.querySelector("path,rect,circle,image")) error(k+" missing art "+index);
+          art.push(view.innerHTML);
+          if(row.querySelectorAll(".mn-scene > svg").length!==1) error(k+" duplicate cue "+index);
           checkFit(row,k+" reference");
           row.open=false;
         }
@@ -74,7 +84,8 @@ try {
           if ($(".mn-pick.right").textContent!==item[1] || $(".mn-feedback p").textContent!==item[2]) error(k+" feedback");
           checkFit($(".mn-feedback"),k+" feedback");
           const svg=$(".mn-feedback svg");
-          if(svg){
+          if(!svg || svg.innerHTML!==art[s.items.indexOf(item)]) error(k+" inconsistent art "+item[1]);
+          {
             const r=svg.getBoundingClientRect(),boxes=[];
             for(const t of svg.querySelectorAll("text")){
               const a=t.getBoundingClientRect(), label=k+" "+item[1]+" "+t.textContent;

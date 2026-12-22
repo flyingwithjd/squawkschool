@@ -1,5 +1,6 @@
 // Each small sketch supports an explanation already in the reference.
 // In practice it stays hidden until after a choice.
+import {flightChecks} from "./memory-flight.js?v=c7741bf882";
 import {decisions,speedFace} from "./memory-decisions.js?v=c7741bf882";
 import {oxygenStage} from "./oxygen-route.js?v=c7741bf882";
 import {h} from "../core/util.js?v=c7741bf882";
@@ -259,7 +260,7 @@ function hypoxia(i){
   ];
   return group(oxygenStage(i,i),57,50,0,1.17)+pair(...prompts[i]);
 }
-const diagrams={...decisions,hypoxia,fivec:uncertain,tvmdc:headingSteps,abcde:powerLoss,pilotdocs,limits,arrow:documents,av1ate:inspections,atomato:day,flaps:night,nwkraft:preflight};
+const diagrams={...flightChecks,...decisions,hypoxia,fivec:uncertain,tvmdc:headingSteps,abcde:powerLoss,pilotdocs,limits,arrow:documents,av1ate:inspections,atomato:day,flaps:night,nwkraft:preflight};
 export function addMemoryScene(host,key,index){
   const scene=diagrams[key]?.(index);
   if(!scene||host.querySelector(".mn-scene"))return;

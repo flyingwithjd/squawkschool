@@ -350,7 +350,7 @@ export const PROMPTS = {
   "ad2/dec": ["Which step asks you to look back and see whether your action solved the problem?", "Evaluate."],
   "ad2/sbt": ["Choose a scenario. What new information would change your decision?", "Recheck the plan"],
 
-  "mn1/reg": ["What do you need to know about the flight before deciding whether that landing light must work?", "working landing"],
+  "mn1/reg": ["What do you need to know about the flight before deciding whether that landing light must work?", "The landing light failed."],
   "mn1/adm": ["Which memory aid would you use to check your own fitness, and which would include pressure from a passenger?", "Start with IMSAFE"],
   "mn1/chk": ["After the interruption, how would you verify which checklist items you completed?", "interrupts"],
   "mn1/nav": ["Which memory aid fits a missed checkpoint, and which one fits planning a heading?", "Planning a leg"],
