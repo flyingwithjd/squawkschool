@@ -51,20 +51,30 @@ export async function buildIndex(searchPages = {}, discussions = {}) {
   }
   return { lessons };
 }
-// Search can point back to a reading from part of a practice question.
-// Only retain unordered topic words. Omit choice text, explanations and
+// Match a fragment of a practice, recall or teaching follow-up question.
+// Keep each question separate. Omit word order, choices, explanations and
 // item IDs. The full question bank stays out of the course browser.
 export async function buildCues(pages) {
   const { normalizeQuery } = await import(R+"js/core/dictionary.js");
   const { studyWords } = await import(R+"js/core/study-search.js");
+  const { PROMPTS } = await import(R+"data/lesson-prompts.js");
   const cues = {}, counts = new Map();
-  for (const item of Object.values(D.QUESTIONS)) {
-    const page = D.secKey(item);
-    if(!pages[page])throw Error("Missing reading for " + item.id);
-    const words = studyWords(normalizeQuery(item.q));
-    if (words.length < 2) continue;
+  function add(page,question) {
+    if(!pages[page])throw Error("Missing reading for " + page);
+    const words = studyWords(normalizeQuery(question));
+    if (words.length < 2) return;
     for(const word of words)counts.set(word,(counts.get(word)||0)+1);
     (cues[page] ||= []).push(words);
+  }
+  for (const item of Object.values(D.QUESTIONS)) add(D.secKey(item), item.q);
+  for (const [page,[question]] of Object.entries(PROMPTS)) add(page,question);
+  for (const id of new Set(Object.keys(pages).map(page=>page.split("/")[0]))) {
+    const { reasoning } = await import(R+`data/text/${id}.js`);
+    for (const [key,example] of Object.entries(reasoning||{})) {
+      const page = id+"/"+key.split("/")[0];
+      add(page,example.change);
+      for(const topic of Object.values(example.topics||{}))add(page,topic.change);
+    }
   }
   // Drop incidental words like “airplane” and “flight” from long setups.
   for(const [page,items] of Object.entries(cues))
